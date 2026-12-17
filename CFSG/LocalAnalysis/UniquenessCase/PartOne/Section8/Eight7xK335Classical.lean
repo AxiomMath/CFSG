@@ -8,6 +8,11 @@ import CFSG.CharacterTheory.Wreathed.CentralSL2.NonsplitField
 import CFSG.ClassicalGroups.Orthogonal.OmegaMinus8ThreeLocalFrame
 public import CFSG.ClassicalGroups.SpecialLinear.SLnThreeLocalDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixComponentsDomain
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -361,7 +366,7 @@ private theorem k335psp_core {X : Type} [Group X] {p f : ℕ}
   have hpP : p.Prime := hadm.1
   have h3K : ¬ 3 ∣ Nat.card K := by
     rw [hKcard]
-    exact k335_three_not_dvd hpP hp
+    exact not_three_dvd_pow hpP hp
   obtain ⟨T, hTcomm, hTcard, w, hw⟩ :=
     @htor K hKfield (Fintype.ofFinite K) h3K
   have hcoord : K335Coord ↥(CFSG.Open.StatedSp 3 K)
@@ -384,22 +389,6 @@ end K335PspAux
 theorem k335_coord_psp6 {X : Type} [Group X] {p f : ℕ} (h : LieModel X .PSp 3 p f)
     (hp : p ≠ 3) : K335Coord X (((p ^ f) ^ 2 - 1).factorization 3) :=
   k335psp_core k335_sl2_torus h hp
-
-private theorem k335o7s_sq_sub_one (q : ℕ) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-  symm
-  have h1 : (q + 1) * (q - 1) = (q + 1) * q - (q + 1) := Nat.mul_sub_one (q+1) q
-  have h2 : (q + 1) * q = q * q + q := by rw [Nat.add_mul, one_mul]
-  have h3 : q * q + q - (q + 1) = q * q - 1 := by omega
-  rw [mul_comm, h1, h2, h3, sq]
-
-private theorem k335o7s_factorization_sq_sub_one {q : ℕ} (h2 : 2 ≤ q) (hq : q % 3 = 1) :
-    (q ^ 2 - 1).factorization 3 = (q - 1).factorization 3 := by
-  have hq1 : ¬ 3 ∣ q + 1 := by
-    intro hd
-    have h0 : (q + 1) % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp hd
-    omega
-  rw [k335o7s_sq_sub_one q, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd hq1, add_zero]
 
 private def k335o7s_block (σ : Equiv.Perm (Fin 3)) : Equiv.Perm (Fin 3 ⊕ Fin 3 ⊕ Unit) :=
   Equiv.sumCongr σ (Equiv.sumCongr σ (Equiv.refl Unit))
@@ -568,28 +557,10 @@ private theorem k335o7s_dφ_diag_injective {K : Type} [Field K] {C : Subgroup K�
   simp only [coe_diagGL, Matrix.diagonal_apply_eq, k335o7s_dφ_inl] at h1
   exact Subtype.ext (Units.ext h1)
 
-private theorem k335o7s_isometry_of_mem_statedOmega {ι : Type} [Fintype ι] [DecidableEq ι]
-    {K : Type} [Field K] {Q : (ι → K) → K} {g : GL ι K} (hg : g ∈ CFSG.Open.StatedOmega Q)
-    (v : ι → K) : Q ((g : Matrix ι ι K) *ᵥ v) = Q v := by
-  let I : Subgroup (GL ι K) :=
-    { carrier := {A | ∀ v, Q ((A : Matrix ι ι K) *ᵥ v) = Q v}
-      one_mem' := fun v => by simp
-      mul_mem' := fun {a b} ha hb v => by
-        simp only [Units.val_mul, ← Matrix.mulVec_mulVec]
-        rw [ha, hb]
-      inv_mem' := fun {a} ha v => by
-        have := ha (((a⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ v)
-        simpa [Matrix.mulVec_mulVec, ← Units.val_mul] using this.symm }
-  have hcl : Subgroup.closure {A : GL ι K | ∀ v, Q ((A : Matrix ι ι K) *ᵥ v) = Q v} ≤ I :=
-    (Subgroup.closure_le I).mpr fun A hA => hA
-  have hg' : g ∈ Subgroup.closure {A : GL ι K | ∀ v, Q ((A : Matrix ι ι K) *ᵥ v) = Q v} :=
-    Subgroup.commutator_le_self _ hg
-  exact hcl hg' v
-
-private theorem k335o7s_scalar_sq {K : Type} [Field K] {c : Kˣ}
+public theorem k335o7s_scalar_sq {K : Type} [Field K] {c : Kˣ}
     (hc : Matrix.GeneralLinearGroup.scalar (Fin 3 ⊕ Fin 3 ⊕ Unit) c ∈
       CFSG.Open.StatedOmega (CFSG.Open.StatedQuadOdd 3 K)) : c ^ 2 = 1 := by
-  have hiso := k335o7s_isometry_of_mem_statedOmega hc
+  have hiso := LieType.Steinberg.preserves_of_mem_statedOmega hc
   let v : Fin 3 ⊕ Fin 3 ⊕ Unit → K := Pi.single (.inr (.inr ())) 1
   have hmul : ((Matrix.GeneralLinearGroup.scalar (Fin 3 ⊕ Fin 3 ⊕ Unit) c :
       Matrix (Fin 3 ⊕ Fin 3 ⊕ Unit) (Fin 3 ⊕ Fin 3 ⊕ Unit) K) *ᵥ v) =
@@ -698,7 +669,7 @@ theorem k335_coord_omega7_split {X : Type} [Group X] {p f : ℕ}
     dsimp only [a]
     rw [Sylow.card_eq_multiplicity C, Nat.card_units, hK]
     congr 1
-    exact (k335o7s_factorization_sq_sub_one hq2 hq).symm
+    exact (k335v3_A_eq_sub hq2 hq).symm
   have hCpow : ∀ c : C, c ^ (3 ^ a) = 1 := by
     intro c
     rw [← hCcard]
@@ -1244,24 +1215,6 @@ private lemma k335o7n_blk_mem_statedOmega {K : Type} [Field K] (ν : K)
     (k335o7n_blk_mem_isometryCore ν _ fun _ => hFiso)
     (k335o7n_blk_mem_isometryCore ν _ hB)
 
-private theorem k335o7n_isometry_of_mem_statedOmega {ι : Type} [Fintype ι] [DecidableEq ι]
-    {K : Type} [Field K] {f : (ι → K) → K} {g : GL ι K} (hg : g ∈ CFSG.Open.StatedOmega f)
-    (v : ι → K) : f ((g : Matrix ι ι K) *ᵥ v) = f v := by
-  let I : Subgroup (GL ι K) :=
-    { carrier := {A | ∀ v, f ((A : Matrix ι ι K) *ᵥ v) = f v}
-      one_mem' := fun v => by simp
-      mul_mem' := fun {a b} ha hb v => by
-        simp only [Units.val_mul, ← Matrix.mulVec_mulVec]
-        rw [ha, hb]
-      inv_mem' := fun {a} ha v => by
-        have := ha (((a⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ v)
-        simpa [Matrix.mulVec_mulVec, ← Units.val_mul] using this.symm }
-  have hcl : Subgroup.closure {A : GL ι K | ∀ v, f ((A : Matrix ι ι K) *ᵥ v) = f v} ≤ I :=
-    (Subgroup.closure_le I).mpr fun A hA => hA
-  have hg' : g ∈ Subgroup.closure {A : GL ι K | ∀ v, f ((A : Matrix ι ι K) *ᵥ v) = f v} :=
-    Subgroup.commutator_le_self _ hg
-  exact hcl hg' v
-
 private def k335o7n_Qstd {K : Type} [Field K] (v : k335o7n_σ → K) : K :=
   (∑ i : Fin 3, k335o7n_pair v i 0 * k335o7n_pair v i 1) + v (.inr ()) ^ 2
 
@@ -1609,49 +1562,6 @@ private lemma k335o7n_Phi_statedOmega {K : Type} [Field K] :
       GL (Fin 3 ⊕ Fin 3 ⊕ Unit) K) : GL k335o7n_σ K → GL (Fin 3 ⊕ Fin 3 ⊕ Unit) K) =
     ⇑k335o7n_Phi from rfl, k335o7n_Phi_isoSet (K := K)]
 
-private theorem k335o7n_scalar_sq {K : Type} [Field K] {c : Kˣ}
-    (hc : Matrix.GeneralLinearGroup.scalar (Fin 3 ⊕ Fin 3 ⊕ Unit) c ∈
-      CFSG.Open.StatedOmega (CFSG.Open.StatedQuadOdd 3 K)) : c ^ 2 = 1 := by
-  have hiso := k335o7n_isometry_of_mem_statedOmega hc
-  let v : Fin 3 ⊕ Fin 3 ⊕ Unit → K := Pi.single (.inr (.inr ())) 1
-  have hmul : ((Matrix.GeneralLinearGroup.scalar (Fin 3 ⊕ Fin 3 ⊕ Unit) c :
-      Matrix (Fin 3 ⊕ Fin 3 ⊕ Unit) (Fin 3 ⊕ Fin 3 ⊕ Unit) K) *ᵥ v) =
-      fun j => (c : K) * v j := by
-    ext j
-    rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.mulVec_diagonal]
-  have h := hiso v
-  rw [hmul] at h
-  have hL : CFSG.Open.StatedQuadOdd 3 K (fun j => (c : K) * v j) = (c : K) ^ 2 := by
-    simp only [CFSG.Open.StatedQuadOdd]
-    rw [Finset.sum_eq_zero (fun i _ => by simp [v])]
-    simp [v]
-  have hR : CFSG.Open.StatedQuadOdd 3 K v = 1 := by
-    simp only [CFSG.Open.StatedQuadOdd]
-    rw [Finset.sum_eq_zero (fun i _ => by simp [v])]
-    simp [v]
-  rw [hL, hR] at h
-  exact Units.ext h
-
-private theorem k335o7n_exists_sq_sub_eq_neg_one {F : Type} [Field F] [Finite F]
-    (hF2 : ringChar F ≠ 2) (l : F) (hl : l ≠ 0) :
-    ∃ a b : F, a ^ 2 - l * b ^ 2 = -1 := by
-  have : Fintype F := Fintype.ofFinite F
-  have hdeg : (Polynomial.X ^ 2 : Polynomial F).degree = 2 := by
-    rw [Polynomial.degree_X_pow]; rfl
-  have hdeg2 :
-      (Polynomial.C (-l) * Polynomial.X ^ 2 + Polynomial.C 1 : Polynomial F).degree = 2 := by
-    rw [Polynomial.degree_add_C (by
-      rw [Polynomial.degree_C_mul_X_pow 2 (neg_ne_zero.2 hl)]; norm_num)]
-    rw [Polynomial.degree_C_mul_X_pow 2 (neg_ne_zero.2 hl)]
-    rfl
-  obtain ⟨a, b, h⟩ := FiniteField.exists_root_sum_quadratic
-    (f := (Polynomial.X ^ 2 : Polynomial F))
-    (g := (Polynomial.C (-l) * Polynomial.X ^ 2 + Polynomial.C 1)) hdeg hdeg2
-    (FiniteField.odd_card_of_char_ne_two hF2)
-  refine ⟨a, b, ?_⟩
-  simp at h
-  linear_combination h
-
 theorem k335_coord_omega7_nonsplit {X : Type} [Group X] {p f : ℕ}
     (h : LieModel X .POmegaOdd 3 p f) (hq : p ^ f % 3 = 2) :
     K335Coord X (((p ^ f) ^ 2 - 1).factorization 3) := by
@@ -1677,7 +1587,7 @@ theorem k335_coord_omega7_nonsplit {X : Type} [Group X] {p f : ℕ}
   have hcard : Nat.card K % 3 = 2 := by rw [hK]; exact hq
   obtain ⟨ν, C, F, hν, hCcomm, hCcard, hFinv, hCiso, hFiso⟩ := k335o7n_torus h2 hcard
   have hν0 : ν ≠ 0 := fun h0 => hν (h0 ▸ ⟨0, by ring⟩)
-  obtain ⟨r', p', hp'⟩ := k335o7n_exists_sq_sub_eq_neg_one hchar ν hν0
+  obtain ⟨r', p', hp'⟩ := exists_sq_sub_eq_neg_one hchar ν hν0
   have hp : ν * p' ^ 2 - r' ^ 2 = 1 := by linear_combination -hp'
   let a : ℕ := (Nat.card K ^ 2 - 1).factorization 3
   let CG : CommGroup ↥C := { (inferInstance : Group ↥C) with
@@ -1847,27 +1757,11 @@ theorem k335_coord_omega7_nonsplit {X : Type} [Group X] {p f : ℕ}
     k335_coord_statedProj
       (CFSG.Open.StatedAPI.not_dvd_card_statedScalars_subgroupOf
         (CFSG.Open.StatedOmega (CFSG.Open.StatedQuadOdd 3 K)) Nat.prime_three (by norm_num)
-        (fun c hc => k335o7n_scalar_sq hc)) hcoord_odd
+        (fun c hc => k335o7s_scalar_sq hc)) hcoord_odd
   have hgoal : a = ((p ^ f) ^ 2 - 1).factorization 3 := by
     simp only [a, hK]
   rw [hgoal] at hproj
   exact K335Coord.of_mulEquiv eX.symm hproj
-
-private theorem k335o8s_sq_sub_one (q : ℕ) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-  symm
-  have h1 : (q + 1) * (q - 1) = (q + 1) * q - (q + 1) := Nat.mul_sub_one (q + 1) q
-  have h2 : (q + 1) * q = q * q + q := by rw [Nat.add_mul, one_mul]
-  have h3 : q * q + q - (q + 1) = q * q - 1 := by omega
-  rw [mul_comm, h1, h2, h3, sq]
-
-private theorem k335o8s_factorization_sq_sub_one {q : ℕ} (h2 : 2 ≤ q) (hq : q % 3 = 1) :
-    (q ^ 2 - 1).factorization 3 = (q - 1).factorization 3 := by
-  have hq1 : ¬ 3 ∣ q + 1 := by
-    intro hd
-    have h0 : (q + 1) % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp hd
-    omega
-  rw [k335o8s_sq_sub_one q, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd hq1, add_zero]
 
 private def k335o8s_block (σ : Equiv.Perm (Fin 3)) : Equiv.Perm (Fin 3 ⊕ Fin 3 ⊕ Fin 2) :=
   Equiv.sumCongr σ (Equiv.sumCongr σ (Equiv.refl (Fin 2)))
@@ -2137,28 +2031,10 @@ private theorem k335o8s_permGL_conj_diagGL {ι : Type} [Fintype ι] [DecidableEq
     _ = diagGL (fun j => e (τ⁻¹ j)) * (permGL τ * (permGL τ)⁻¹) := by rw [mul_assoc]
     _ = diagGL (fun j => e (τ⁻¹ j)) := by rw [mul_inv_cancel, mul_one]
 
-private theorem k335o8s_isometry_of_mem_statedOmega {ι : Type} [Fintype ι] [DecidableEq ι]
-    {K : Type} [Field K] {Q : (ι → K) → K} {g : GL ι K} (hg : g ∈ CFSG.Open.StatedOmega Q)
-    (v : ι → K) : Q ((g : Matrix ι ι K) *ᵥ v) = Q v := by
-  let I : Subgroup (GL ι K) :=
-    { carrier := {A | ∀ v, Q ((A : Matrix ι ι K) *ᵥ v) = Q v}
-      one_mem' := fun v => by simp
-      mul_mem' := fun {a b} ha hb v => by
-        simp only [Units.val_mul, ← Matrix.mulVec_mulVec]
-        rw [ha, hb]
-      inv_mem' := fun {a} ha v => by
-        have := ha (((a⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ v)
-        simpa [Matrix.mulVec_mulVec, ← Units.val_mul] using this.symm }
-  have hcl : Subgroup.closure {A : GL ι K | ∀ v, Q ((A : Matrix ι ι K) *ᵥ v) = Q v} ≤ I :=
-    (Subgroup.closure_le I).mpr fun A hA => hA
-  have hg' : g ∈ Subgroup.closure {A : GL ι K | ∀ v, Q ((A : Matrix ι ι K) *ᵥ v) = Q v} :=
-    Subgroup.commutator_le_self _ hg
-  exact hcl hg' v
-
-private theorem k335o8s_scalar_sq {K : Type} [Field K] {b c : K} {z : Kˣ}
+public theorem k335o8s_scalar_sq {K : Type} [Field K] {b c : K} {z : Kˣ}
     (hc : Matrix.GeneralLinearGroup.scalar (Fin 3 ⊕ Fin 3 ⊕ Fin 2) z ∈
       CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 4 K b c)) : z ^ 2 = 1 := by
-  have hiso := k335o8s_isometry_of_mem_statedOmega hc
+  have hiso := LieType.Steinberg.preserves_of_mem_statedOmega hc
   let v : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → K := Pi.single (.inr (.inr 0)) 1
   have hmul : ((Matrix.GeneralLinearGroup.scalar (Fin 3 ⊕ Fin 3 ⊕ Fin 2) z :
       Matrix (Fin 3 ⊕ Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 3 ⊕ Fin 2) K) *ᵥ v) =
@@ -2195,7 +2071,7 @@ theorem k335_coord_omegaMinus8_split {X : Type} [Group X] {p f : ℕ}
     dsimp only [a]
     rw [Sylow.card_eq_multiplicity C, Nat.card_units, hK]
     congr 1
-    exact (k335o8s_factorization_sq_sub_one hq2 hq).symm
+    exact (k335v3_A_eq_sub hq2 hq).symm
   have hCpow : ∀ z : C, z ^ (3 ^ a) = 1 := by
     intro z
     rw [← hCcard]
@@ -2640,38 +2516,6 @@ private theorem k335o8n_blockPerm_conj_psi {K : Type} [Field K] {C : Type} [Grou
   rw [mul_apply_eq_comp, mul_apply_eq_comp, k335o8n_blockPerm_apply, k335o8n_psi_apply,
     k335o8n_blockPerm_apply, k335o8n_psi_apply]
 
-private theorem k335o8n_factorization_sq_sub_one {q : ℕ} (h2 : 2 ≤ q) (hq : q % 3 = 2) :
-    (q ^ 2 - 1).factorization 3 = (q + 1).factorization 3 := by
-  have hq1 : ¬ 3 ∣ q - 1 := by
-    intro hd
-    have h0 : (q - 1) % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp hd
-    omega
-  rw [k335o7s_sq_sub_one q, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd hq1, zero_add]
-
-private theorem k335o8n_scalar_sq {K : Type} [Field K] {b c : K} {u : Kˣ}
-    (hu : Matrix.GeneralLinearGroup.scalar (Fin 3 ⊕ Fin 3 ⊕ Fin 2) u ∈
-      StatedOmega (StatedQuadMinus 4 K b c)) : u ^ 2 = 1 := by
-  have hiso := k335o7s_isometry_of_mem_statedOmega hu
-  let v : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → K := Pi.single (.inr (.inr 0)) 1
-  have hmul : ((Matrix.GeneralLinearGroup.scalar (Fin 3 ⊕ Fin 3 ⊕ Fin 2) u :
-      Matrix (Fin 3 ⊕ Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 3 ⊕ Fin 2) K) *ᵥ v) =
-      fun j => (u : K) * v j := by
-    ext j
-    rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.mulVec_diagonal]
-  have h := hiso v
-  rw [hmul] at h
-  have hL : StatedQuadMinus 4 K b c (fun j => (u : K) * v j) = (u : K) ^ 2 := by
-    simp only [StatedQuadMinus]
-    rw [Finset.sum_eq_zero (fun i _ => by simp [v])]
-    simp [v]
-  have hR : StatedQuadMinus 4 K b c v = 1 := by
-    simp only [StatedQuadMinus]
-    rw [Finset.sum_eq_zero (fun i _ => by simp [v])]
-    simp [v]
-  rw [hL, hR] at h
-  exact Units.ext h
-
 private theorem k335o8n_planeExtend_conj_psi {K : Type} [Field K] {C : Type} [Group C]
     (m : C →* (K × K) ≃ₗ[K] (K × K)) (j : Fin 3)
     (h : (K × K) ≃ₗ[K] (K × K)) (hh : ∀ t, h * m t * h⁻¹ = m t⁻¹) (x : Fin 3 → C) :
@@ -2739,7 +2583,7 @@ theorem k335_coord_omegaMinus8_nonsplit {X : Type} [Group X] {p f : ℕ}
     rw [h1, card_normOne K _ bE]
     congr 1
     dsimp only [a]
-    exact (k335o8n_factorization_sq_sub_one (Finite.one_lt_card.trans_le (le_refl _)) hqK).symm
+    exact (k335v3_A_eq_add (Finite.one_lt_card.trans_le (le_refl _)) hqK).symm
   have hCa : ∀ t : ↥C, t ^ (3 ^ a) = 1 := by
     intro t
     rw [← hCcard]
@@ -2859,7 +2703,7 @@ theorem k335_coord_omegaMinus8_nonsplit {X : Type} [Group X] {p f : ℕ}
   refine K335Coord.of_mulEquiv e.symm
     (k335_coord_statedProj ?_ (by simpa only [a, hK] using hH))
   refine CFSG.Open.StatedAPI.not_dvd_card_statedScalars_subgroupOf _ Nat.prime_three
-    (by norm_num) (fun u hu => k335o8n_scalar_sq hu)
+    (by norm_num) (fun u hu => k335o8s_scalar_sq hu)
 
 section K335L67Aux
 
@@ -2965,7 +2809,7 @@ private theorem k335l67_core {X : Type} [Group X] {n p f : ℕ}
   have hp3 : p ≠ 3 := k335_ne_three h (by omega)
   have h3K : ¬ 3 ∣ Nat.card K := by
     rw [hKcard]
-    exact k335_three_not_dvd hpP hp3
+    exact not_three_dvd_pow hpP hp3
   obtain ⟨T, hTcomm, hTcard, w, hw⟩ := @htor K _ _ h3K
   let CG : CommGroup ↥T :=
     { (inferInstance : Group ↥T) with
@@ -3088,23 +2932,6 @@ private lemma k335u67_reindexMap {ι κ : Type} [Fintype ι] {K : Type} [Field K
     (Matrix.reindex e e A).map φ = Matrix.reindex e e (A.map φ) := by
   ext i j
   simp [Matrix.reindex_apply, Matrix.map_apply]
-
-private theorem k335u67_sq_sub_one (q : ℕ) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-  symm
-  have h1 : (q + 1) * (q - 1) = (q + 1) * q - (q + 1) := Nat.mul_sub_one (q + 1) q
-  have h2 : (q + 1) * q = q * q + q := by rw [Nat.add_mul, one_mul]
-  have h3 : q * q + q - (q + 1) = q * q - 1 := by omega
-  rw [mul_comm, h1, h2, h3, sq]
-
-private theorem k335u67_fact_sq_sub_one {q : ℕ} (hq2 : 2 ≤ q) (hq : q % 3 = 1) :
-    (q ^ 2 - 1).factorization 3 = (q - 1).factorization 3 := by
-  have hq1 : ¬ 3 ∣ q + 1 := by
-    intro hd
-    have h0 : (q + 1) % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp hd
-    rw [Nat.add_mod, hq] at h0
-    norm_num at h0
-  rw [k335u67_sq_sub_one q, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd hq1, add_zero]
 
 private structure k335u67_TwoData (K : Type) [Field K] [Finite K] (p f : ℕ) [Fact p.Prime]
     [CharP K p] where
@@ -3561,7 +3388,7 @@ private theorem k335u67_core {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p
     have h := Sylow.card_eq_multiplicity C
     rw [h1] at h
     exact h
-  have haeq : a = (p ^ f - 1).factorization 3 := k335u67_fact_sq_sub_one hq2 hq
+  have haeq : a = (p ^ f - 1).factorization 3 := k335v3_A_eq_sub hq2 hq
   have h3dvd : 3 ^ a ∣ p ^ f - 1 := by
     rw [haeq]
     exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three (by omega)).mpr le_rfl
@@ -3950,7 +3777,7 @@ private theorem k335l4_coord_matrix {K : Type} [Field K] [Finite K]
   have hCcard : Nat.card C = 3 ^ ((Nat.card K ^ 2 - 1).factorization 3) := by
     rw [Sylow.card_eq_multiplicity C, Nat.card_units]
     congr 1
-    exact (k335o7s_factorization_sq_sub_one hq2 hq).symm
+    exact (k335v3_A_eq_sub hq2 hq).symm
   refine ⟨↥C, inferInstance, inferInstance, hCcard, k335l4_φ (K := K) (C := C),
     k335l4_φ_injective (K := K) (C := C), k335l4_s (K := K), k335l4_s_pow_three (K := K),
     ?_, ?_⟩
@@ -3959,7 +3786,7 @@ private theorem k335l4_coord_matrix {K : Type} [Field K] [Finite K]
   · intro c hc3 hc1
     exact k335l4_move (K := K) (C := C) c hc3 hc1
 
-private theorem k335l4_core {X : Type} [Group X] {p f : ℕ}
+public theorem k335l4_core {X : Type} [Group X] {p f : ℕ}
     (h : LieModel X .PSL 4 p f) (hq : p ^ f % 3 = 1) :
     K335Coord X (((p ^ f) ^ 2 - 1).factorization 3) := by
   obtain ⟨-, K, hKfield, hKfin, hKcard, ⟨e⟩⟩ :=
@@ -3990,31 +3817,11 @@ private theorem k335l4_core {X : Type} [Group X] {p f : ℕ}
 
 end K335L4Aux
 
-theorem k335_coord_psl4 {X : Type} [Group X] {p f : ℕ} (h : LieModel X .PSL 4 p f)
-    (hq : p ^ f % 3 = 1) : K335Coord X (((p ^ f) ^ 2 - 1).factorization 3) :=
-  k335l4_core h hq
-
 section K335U4Aux
-
-private theorem k335u4_sq_sub_one (q : ℕ) : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-  symm
-  have h1 : (q + 1) * (q - 1) = (q + 1) * q - (q + 1) := Nat.mul_sub_one (q + 1) q
-  have h2 : (q + 1) * q = q * q + q := by rw [Nat.add_mul, one_mul]
-  have h3 : q * q + q - (q + 1) = q * q - 1 := by omega
-  rw [mul_comm, h1, h2, h3, sq]
-
-private theorem k335u4_factorization_sq_sub_one {q : ℕ} (h2 : 2 ≤ q) (hq : q % 3 = 2) :
-    (q ^ 2 - 1).factorization 3 = (q + 1).factorization 3 := by
-  have hq1 : ¬ 3 ∣ q - 1 := by
-    intro hd
-    have h0 : (q - 1) % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp hd
-    omega
-  rw [k335u4_sq_sub_one q, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd hq1, zero_add]
 
 private theorem k335u4_three_pow_dvd_succ {q : ℕ} (h2 : 2 ≤ q) (hq : q % 3 = 2) :
     3 ^ ((q ^ 2 - 1).factorization 3) ∣ q + 1 := by
-  rw [k335u4_factorization_sq_sub_one h2 hq]
+  rw [k335v3_A_eq_add h2 hq]
   exact (Nat.Prime.pow_dvd_iff_le_factorization (p := 3)
     (k := (q + 1).factorization 3) (n := q + 1) Nat.prime_three (by omega)).mpr le_rfl
 
@@ -4142,20 +3949,12 @@ private theorem k335u4_tau_inv : k335u4_tau⁻¹ = k335u4_tau := by
 private lemma k335u4_coe_permGL {K : Type} [Field K] (σ : Equiv.Perm (Fin 4)) :
     ((permGL σ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) = (σ⁻¹).permMatrix K := rfl
 
-private lemma k335u4_permMatrix_apply {K : Type} [Field K] (σ : Equiv.Perm (Fin 4))
-    (i j : Fin 4) :
-    (σ.permMatrix K : Matrix (Fin 4) (Fin 4) K) i j = if σ i = j then 1 else 0 := by
-  rw [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
-  by_cases h : σ i = j
-  · rw [ite_eq_left (by simpa [Equiv.toPEquiv_apply] using h), ite_eq_left h]
-  · rw [ite_eq_right (by simpa [Equiv.toPEquiv_apply] using h), ite_eq_right h]
-
 private lemma k335u4_permGL_map {K : Type} [Field K] {q : ℕ} (hq0 : q ≠ 0)
     (σ : Equiv.Perm (Fin 4)) :
     (((permGL σ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).map (· ^ q)) =
       ((permGL σ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) := by
   ext i j
-  rw [Matrix.map_apply, k335u4_coe_permGL, k335u4_permMatrix_apply]
+  rw [Matrix.map_apply, k335u4_coe_permGL, l4_permMatrix_apply]
   by_cases h : (σ⁻¹ : Equiv.Perm (Fin 4)) i = j
   · simp [h]
   · simp [zero_pow hq0]
@@ -4178,11 +3977,6 @@ private lemma k335u4_permGL_mem {K : Type} [Field K] {q : ℕ} (hq0 : q ≠ 0)
     (σ : Equiv.Perm (Fin 4)) (hσ : Equiv.Perm.sign σ = 1) :
     permGL σ ∈ CFSG.Open.StatedSU 4 q K :=
   Subgroup.subset_closure ⟨k335u4_permGL_det σ hσ, k335u4_permGL_unitary hq0 σ⟩
-
-private lemma k335u4_permGL_conj {K : Type} [Field K] (σ : Equiv.Perm (Fin 4)) (e : Fin 4 → Kˣ) :
-    (permGL σ : GL (Fin 4) K) * diagGL e * (permGL σ)⁻¹ =
-      diagGL (fun j => e (σ⁻¹ j)) := by
-  rw [permGL_mul_diagGL, mul_assoc, mul_inv_cancel, mul_one]
 
 private noncomputable def k335u4_s {K : Type} [Field K] {q : ℕ} (hq0 : q ≠ 0) :
     ↥(CFSG.Open.StatedSU 4 q K) :=
@@ -4223,7 +4017,7 @@ private lemma k335u4_s_conj_phi {K : Type} [Field K] {C : Subgroup Kˣ} {q : ℕ
   apply Subtype.ext
   show (permGL k335u4_perm : GL (Fin 4) K) * diagGL (k335u4_dφ x) *
       (permGL k335u4_perm)⁻¹ = diagGL (k335u4_dφ (fun i => x (i - 1)))
-  rw [k335u4_permGL_conj]
+  rw [k335l4_permGL_conj_diagGL]
   congr 1
   funext j
   fin_cases j
@@ -4288,7 +4082,7 @@ private lemma k335u4_move {K : Type} [Field K] {C : Subgroup Kˣ} {q : ℕ}
   · apply Subtype.ext
     show (permGL k335u4_tau : GL (Fin 4) K) * diagGL (k335u4_dφ (fun _ => c)) *
         (permGL k335u4_tau)⁻¹ = diagGL (k335u4_dφ (![c, c, 1] : Fin 3 → C))
-    rw [k335u4_permGL_conj, k335u4_tau_inv]
+    rw [k335l4_permGL_conj_diagGL, k335u4_tau_inv]
     congr 1
     exact k335u4_move_diag c hc3
 
@@ -4351,7 +4145,7 @@ theorem k335_noStrong_of_classical (hO : LieOrderFormulasInput) {X : Type} [Grou
     (hc : K335Coord X (((p ^ f) ^ 2 - 1).factorization 3)) : K335NoStrongE9 X := by
   obtain ⟨hpp, hf, -⟩ := h.admissible
   have h2 : 2 ≤ p ^ f := hpp.two_le.trans (Nat.le_self_pow (by omega) p)
-  refine k335_noStrong_of_coordData (k335_one_le_v3 h2 (k335_three_not_dvd hpp hp)) hc ?_
+  refine k335_noStrong_of_coordData (k335_one_le_v3 h2 (not_three_dvd_pow hpp hp)) hc ?_
   rw [Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three Nat.card_pos.ne',
     k335_v3_card_classical hO h hp ht]
   omega
@@ -4362,7 +4156,7 @@ theorem k335_noStrong_psp6 (hO : LieOrderFormulasInput) {X : Type} [Group X] [Fi
 
 theorem k335_noStrong_omega7 (hO : LieOrderFormulasInput) {X : Type} [Group X] [Finite X]
     {p f : ℕ} (h : LieModel X .POmegaOdd 3 p f) (hp : p ≠ 3) : K335NoStrongE9 X := by
-  have h3 := k335_three_not_dvd (f := f) h.admissible.1 hp
+  have h3 := not_three_dvd_pow (f := f) h.admissible.1 hp
   refine k335_noStrong_of_classical hO h hp (Or.inr (Or.inl ⟨rfl, rfl⟩)) ?_
   rcases (by omega : p ^ f % 3 = 1 ∨ p ^ f % 3 = 2) with hq | hq
   · exact k335_coord_omega7_split h hq
@@ -4370,7 +4164,7 @@ theorem k335_noStrong_omega7 (hO : LieOrderFormulasInput) {X : Type} [Group X] [
 
 theorem k335_noStrong_omegaMinus8 (hO : LieOrderFormulasInput) {X : Type} [Group X] [Finite X]
     {p f : ℕ} (h : LieModel X .POmegaMinus 4 p f) (hp : p ≠ 3) : K335NoStrongE9 X := by
-  have h3 := k335_three_not_dvd (f := f) h.admissible.1 hp
+  have h3 := not_three_dvd_pow (f := f) h.admissible.1 hp
   refine k335_noStrong_of_classical hO h hp (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))) ?_
   rcases (by omega : p ^ f % 3 = 1 ∨ p ^ f % 3 = 2) with hq | hq
   · exact k335_coord_omegaMinus8_split h hq
@@ -4379,7 +4173,7 @@ theorem k335_noStrong_omegaMinus8 (hO : LieOrderFormulasInput) {X : Type} [Group
 theorem k335_noStrong_psl4 (hO : LieOrderFormulasInput) {X : Type} [Group X] [Finite X]
     {p f : ℕ} (h : LieModel X .PSL 4 p f) (hq : p ^ f % 3 = 1) : K335NoStrongE9 X :=
   k335_noStrong_of_classical hO h (k335_ne_three h (by omega))
-    (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl, hq⟩)))) (k335_coord_psl4 h hq)
+    (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl, hq⟩)))) (k335l4_core h hq)
 
 theorem k335_noStrong_psu4 (hO : LieOrderFormulasInput) {X : Type} [Group X] [Finite X]
     {p f : ℕ} (h : LieModel X .PSU 4 p f) (hq : p ^ f % 3 = 2) : K335NoStrongE9 X :=

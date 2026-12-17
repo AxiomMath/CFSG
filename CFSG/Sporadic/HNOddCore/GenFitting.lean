@@ -1,27 +1,14 @@
 module
 
 public import CFSG.Sporadic.HNOddCore.AlmostSimple
-public import Certificates.Certificate2083
-public import Certificates.Certificate2084
-public import Certificates.Certificate2086
-public import Certificates.Certificate2087
-public import Certificates.Certificate2088
-public import Certificates.Certificate2089
-public import Certificates.Certificate2091
-public import Certificates.Certificate2093
-public import Certificates.Certificate2094
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
-public import Certificates.Certificate2098
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
-public import Certificates.Certificate2103
 public import Certificates.Certificate2104
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate16041
 public import Certificates.Certificate2107
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -31,7 +18,7 @@ open CFSG.Sporadic.HNSchreier CFSG.Sporadic.FischerOddCore
 
 theorem center_bot_of_mulEquiv_sub {G G0 : Type*} [Group G] [Group G0] {J : Subgroup G0}
     (e : G ≃* J) (h : Subgroup.center J = ⊥) : Subgroup.center G = ⊥ :=
-  center_eq_bot_of_mulEquiv e h
+  GorensteinWalter.center_eq_bot_of_mulEquiv e h
 
 theorem ctuc_hn_generalized_fitting_involution_centralizer_odd_core_trivial
     {X : Type*}

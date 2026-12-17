@@ -37,7 +37,7 @@ theorem heart_class_pair {φ : (Fin 8 → ZMod 2) → G} {A M : Subgroup G}
   intro x hx
   rw [← hat] at hx
   obtain ⟨σ, -, hσ⟩ := (sec5b_mem_conj_iff hd haE).mp hx
-  exact ⟨permVec σ a, isEvenVec_permVec σ haE, hσ.symm, by rw [vecWeight_permVec, ha2]⟩
+  exact ⟨permVec σ a, permVec_even σ haE, hσ.symm, by rw [vecWeight_permVec, ha2]⟩
 
 theorem heart_z_weight_four {φ : (Fin 8 → ZMod 2) → G} {A M : Subgroup G}
     {Alt : Subgroup (Equiv.Perm (Fin 8))} (hAlt : alternatingGroup (Fin 8) ≤ Alt)
@@ -57,9 +57,6 @@ theorem heart_z_weight_four {φ : (Fin 8 → ZMod 2) → G} {A M : Subgroup G}
   · exact hc4
 
 theorem vecWeight_heartZVec : vecWeight heartZVec = 4 := by
-  decide +kernel
-
-theorem isEvenVec_heartZVec : IsEvenVec heartZVec := by
   decide +kernel
 
 @[expose] def heartSwap : Equiv.Perm (Fin 8) :=

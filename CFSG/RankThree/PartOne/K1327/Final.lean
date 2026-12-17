@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.K1327.Assemble
 public import CFSG.RankThree.PartOne.K1320.L4CentT8
 public import CFSG.RankThree.PartOne.K1320.L4Sl3
 public import CFSG.RankThree.PartOne.U4F.Main
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -71,7 +74,7 @@ theorem kf1320L4'_holds_Q
         calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf2
       omega)
-  have hr2 : r ≠ 2 := prime_ne_two_of_dvd_two_pow_sub_one hf1 hrf
+  have hr2 : r ≠ 2 := ne_two_of_dvd_two_pow_sub_one hf1 hrf
   have hrq : r ∣ Nat.card K - 1 := by rw [fr.hK]; exact hrf
   have hpq : p ∣ Nat.card K + 1 := by rw [fr.hK]; exact hpf
   have hM7 : ∀ g : ↥(M8 K), g ∈ (blk8M (K := K)).range →
@@ -141,7 +144,7 @@ theorem kf1320L4'_holds_Q
     rw [hUeq]
     refine kZero_le_pElementSubgroup zs ?_
     have hc : kZero p E zs ≤ Subgroup.centralizer ((kZero p E fr.r₀ ⊔ kZero p E fr.r₀' :
-        Subgroup G) : Set G) := fun x hx => mem_centralizer_sup.2 ⟨hcore.cent₀ hx, hcore.cent₀' hx⟩
+        Subgroup G) : Set G) := fun x hx => mem_centralizer_sup_iff.2 ⟨hcore.cent₀ hx, hcore.cent₀' hx⟩
     refine hc.trans (Subgroup.centralizer_le ?_)
     rw [hK1eq, hK1'eq]
     exact hlftR
@@ -215,7 +218,7 @@ theorem kf1320L4'_holds_Q
   have hUmod : StatedClassicalModel ↥(fr.lft (slB K 1 2) ⊔ kZero p E zs) .PSU 4 2 f := by
     have : fr.lft (slB K 1 2) ⊔ kZero p E zs = conjBy (hl : G) J := by
       rw [sup_comm]; exact hgen
-    exact Equivariance.statedClassicalModel_of_mulEquiv (MulEquiv.subgroupCongr this.symm) hUmodel
+    exact Open.StatedAPI.statedClassicalModel_of_mulEquiv (MulEquiv.subgroupCongr this.symm) hUmodel
   exact ⟨r, fr.lft (torusF K r), kZero p E fr.r₀, fr.lft (slB K 1 2), kZero p E zs, hr, hrf, hFe,
     hFI, hK1I, hK2I, hK3I, hI₀eq, hm1, hm2, hm3, hcomm13, hL3, hUmod, hCT, hnotle⟩
 

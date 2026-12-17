@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.B5Sec
 public import CFSG.Quasithin.Background.F7Basic
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.Background.B5Basic
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -45,20 +46,13 @@ theorem fixV_inv {g : MulAut V} (hg : ∀ l ∈ L, g⁻¹ * l * g ∈ L) :
   exact this
 
 
-theorem mem_stabSub_of_inv {W : Subgroup V} {g : MulAut V} (h1 : ∀ w ∈ W, g w ∈ W)
-    (h2 : ∀ w ∈ W, g⁻¹ w ∈ W) : g ∈ stabSub W := by
-  intro u
-  refine ⟨fun hu => ?_, h1 u⟩
-  have := h2 _ hu
-  simpa using this
-
 theorem le_stabSub_commV (hn : ∀ g ∈ G, ∀ l ∈ L, g * l * g⁻¹ ∈ L) (hGn : ∀ g ∈ G, g⁻¹ ∈ G) :
     G ≤ stabSub (commV L) := fun g hg =>
-  mem_stabSub_of_inv (commV_inv (hn g hg)) (commV_inv (hn g⁻¹ (hGn g hg)))
+  LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (commV_inv (hn g hg)) (commV_inv (hn g⁻¹ (hGn g hg)))
 
 theorem le_stabSub_fixV_inf_commV (hn : ∀ g ∈ G, ∀ l ∈ L, g * l * g⁻¹ ∈ L)
     (hGn : ∀ g ∈ G, g⁻¹ ∈ G) : G ≤ stabSub (fixV L ⊓ commV L) := fun g hg => by
-  refine mem_stabSub_of_inv (fun w hw => ⟨fixV_inv (fun l hl => ?_) w hw.1,
+  refine LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (fun w hw => ⟨fixV_inv (fun l hl => ?_) w hw.1,
     commV_inv (hn g hg) w hw.2⟩) (fun w hw => ⟨fixV_inv (fun l hl => ?_) w hw.1,
     commV_inv (hn g⁻¹ (hGn g hg)) w hw.2⟩)
   · have := hn g⁻¹ (hGn g hg) l hl
@@ -105,7 +99,7 @@ theorem isSubnormal_L : CFSG.Open.IsSubnormal L G := by
 theorem normal_two_subgroup_bot {N : Subgroup (MulAut V)} (hNL : N ≤ L)
     (hNn : ∀ l ∈ L, ∀ n ∈ N, l * n * l⁻¹ ∈ N) (hN2 : IsPGroup 2 N) : N = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnorm : L ≤ Subgroup.normalizer (N : Set (MulAut V)) := le_normalizer_of_conj hNn
+  have hnorm : L ≤ Subgroup.normalizer (N : Set (MulAut V)) := LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem hNn
   have h1 : N ≤ pCoreOf 2 L :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hNL hnorm hN2
   have h2 : pCoreOf 2 L ≤ pCoreOf 2 G := A4.pCoreOf_le_of_subnormal 2 (isSubnormal_L h)
@@ -122,7 +116,7 @@ theorem L_inf_centSec_eq_bot (hV : ∀ v : V, v ^ 2 = 1) :
   apply normal_two_subgroup_bot h inf_le_left
   · intro l hl k hk
     exact ⟨L.mul_mem (L.mul_mem hl hk.1) (L.inv_mem hl),
-      conj_mem_centSec (hGU (hLG hl)) (hGC (hLG hl)) hk.2⟩
+      StabLat.conj_mem_centSec (hGU (hLG hl)) (hGC (hLG hl)) hk.2⟩
   · intro k
     refine ⟨2, ?_⟩
     have hkL : (k : MulAut V) ∈ L := k.2.1
@@ -171,7 +165,7 @@ theorem sup_inf_centSec_eq_bot (hV : ∀ v : V, v ^ 2 = 1) {T : Subgroup (MulAut
   have hNn : ∀ m ∈ L ⊔ T, ∀ x ∈ N, m * x * m⁻¹ ∈ N := by
     intro m hm x hx
     exact ⟨(L ⊔ T).mul_mem ((L ⊔ T).mul_mem hm hx.1) ((L ⊔ T).inv_mem hm),
-      conj_mem_centSec (hGU (hMG hm)) (hGC (hMG hm)) hx.2⟩
+      StabLat.conj_mem_centSec (hGU (hMG hm)) (hGC (hMG hm)) hx.2⟩
   have hLn' := sup_normal_L h hTG
   have hcomm : ⁅N, L⁆ ≤ N ⊓ L :=
     B1Red.commutator_le_inf_of_normalizes (fun n hn l hl => hLn' n hn.1 l hl)
@@ -246,7 +240,7 @@ theorem exists_offender (h : B51Hyp G L) : ∃ A, IsFFStarOffender G A := by
   have hG : G = ⊥ := h.2.2.2.2.2.trans hJ
   have hLG := le_G h
   have hnt : Nontrivial ↥L := CFSG.ComponentClassification.Quasisimple.nontrivial
-    (B1Red.isQuasisimple_to_open (quasi_L h))
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (quasi_L h))
   obtain ⟨x, hx⟩ := exists_ne (1 : ↥L)
   apply hx
   apply Subtype.ext
@@ -290,3 +284,23 @@ end B42Section
 end B5
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.B5
+variable {V : Type} [CommGroup V] [Finite V]
+
+omit [Finite V] in
+public theorem le_stabSub_sup {X : Subgroup (MulAut V)} {P Q : Subgroup V} (hP : X ≤ stabSub P)
+    (hQ : X ≤ stabSub Q) : X ≤ stabSub (P ⊔ Q) := by
+  intro g hg
+  have key : ∀ g : MulAut V, g ∈ stabSub P → g ∈ stabSub Q → ∀ w ∈ P ⊔ Q, g w ∈ P ⊔ Q := by
+    intro g hgP hgQ w hw
+    obtain ⟨p, hp, q, hq, rfl⟩ := Subgroup.mem_sup.1 hw
+    rw [map_mul]
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ((hgP p).2 hp))
+      (Subgroup.mem_sup_right ((hgQ q).2 hq))
+  exact LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (key g (hP hg) (hQ hg))
+    (key g⁻¹ ((stabSub P).inv_mem (hP hg)) ((stabSub Q).inv_mem (hQ hg)))
+
+end CFSG.Quasithin.B5

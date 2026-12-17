@@ -39,7 +39,7 @@ theorem j2Tbl_eq {k : Nat} (hk : k < 3) : j2Tbl k = tabT (unpack 315 9 (TC3HJ2T.
 
 theorem j3Tbl_eq {k : Nat} (hk : k < 2) : j3Tbl k = tabT (unpack 6156 13 (TC3HJ3P k)) := by
   have h : natArr (j3Tbl k) = unpack 6156 13 (TC3HJ3P k) := by
-    have h := CFSG.KS.Join.hexT_join_sound (d := 4) (n₀ := 513) (w := 13) (c := 12) (N := 2)
+    have h := CFSG.KS.Join.hexT_join_core (d := 4) (n₀ := 513) (w := 13) (c := 12) (N := 2)
       TC3HJ3T.all tc3h_join (by norm_num) k hk
     rw [← TC3HJ3T.eq] at h
     exact h

@@ -116,8 +116,6 @@ theorem commute_iff_codeS (g h : H8) : g * h = h * g ↔ mulS (codeS g) (codeS h
 theorem fin_four_vals : ((0 : Fin 4) : ℕ) = 0 ∧ ((1 : Fin 4) : ℕ) = 1 ∧ ((2 : Fin 4) : ℕ) = 2 ∧
     ((3 : Fin 4) : ℕ) = 3 := ⟨rfl, rfl, rfl, rfl⟩
 
-theorem neg_zmod2 (x : ZMod 2) : -x = x := by fin_cases x <;> rfl
-
 theorem jM_mulVec (x : ι8 → ZMod 2) (i : ι8) : (jM *ᵥ x) i = x i.swap := by
   rcases i with a | a <;>
     simp [jM, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Matrix.one_apply]

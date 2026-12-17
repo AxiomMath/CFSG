@@ -60,7 +60,7 @@ theorem toMatrix_map (b : Module.Basis (Fin 6) (ZMod 2) V) (e γ : V ≃ₗ[ZMod
   rw [coe_phi]
   ext i j
   simp only [LinearMap.toMatrix_apply, Module.Basis.map_apply, Module.Basis.map_repr,
-    LinearEquiv.coe_coe]
+    LinearEquiv.coe_toLinearMap]
   rfl
 
 theorem phi_surjective (b : Module.Basis (Fin 6) (ZMod 2) V) : Function.Surjective (phi b) := by

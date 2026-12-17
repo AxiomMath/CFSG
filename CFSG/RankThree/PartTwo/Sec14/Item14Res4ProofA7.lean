@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec14.Concl142NHJInner
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.Asc83Table.Reduction
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofInnerBar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -34,32 +37,15 @@ namespace Res4A7
 
 open Equiv KFacts.KP2
 
-theorem vOne_le_alternatingGroup : vOne ≤ alternatingGroup (Fin 7) :=
-  vOne_le_centOne.trans inf_le_right
-
-theorem vTwo_le_alternatingGroup : vTwo ≤ alternatingGroup (Fin 7) :=
-  vTwo_le_centTwo.trans inf_le_right
-
 theorem eNineF_conj_vOneF : ∀ (i j : Fin 3) (m : Fin 4), ∃ m' : Fin 4,
     eNineF i j * vOneF m * (eNineF i j)⁻¹ = vOneF m' := by
   decide +kernel
 
-theorem eNineF_conj_vTwoF : ∀ (i j : Fin 3) (m : Fin 4), ∃ m' : Fin 4,
-    eNineF i j * vTwoF m * (eNineF i j)⁻¹ = vTwoF m' := by
-  decide +kernel
-
 theorem eNine_le_normalizer_vOne : eNine ≤ Subgroup.normalizer (vOne : Set (Perm (Fin 7))) := by
-  refine Item148PtRes2.le_normalizer_of_conj_mem' fun g hg v hv => ?_
+  refine le_normalizer_of_forall_conj fun g hg v hv => ?_
   obtain ⟨i, j, rfl⟩ := hg
   obtain ⟨m, rfl⟩ := hv
   obtain ⟨m', hm'⟩ := eNineF_conj_vOneF i j m
-  exact ⟨m', hm'⟩
-
-theorem eNine_le_normalizer_vTwo : eNine ≤ Subgroup.normalizer (vTwo : Set (Perm (Fin 7))) := by
-  refine Item148PtRes2.le_normalizer_of_conj_mem' fun g hg v hv => ?_
-  obtain ⟨i, j, rfl⟩ := hg
-  obtain ⟨m, rfl⟩ := hv
-  obtain ⟨m', hm'⟩ := eNineF_conj_vTwoF i j m
   exact ⟨m', hm'⟩
 
 @[expose] def tr : Fin 7 → Perm (Fin 7) :=
@@ -92,13 +78,13 @@ theorem isPretransitive_sup : MulAction.IsPretransitive ↥(vOne ⊔ vTwo) (Fin 
 theorem isThreeCycle_threeCycle : threeCycle.IsThreeCycle := by
   have h3 : threeCycle ^ 3 = 1 := by decide +kernel
   have h1 : threeCycle ≠ 1 := by decide +kernel
-  have hs : threeCycle.support.card = 3 := by decide +kernel
+  have hs : threeCycle.supportFinset.card = 3 := by decide +kernel
   change threeCycle.cycleType = {3}
   rw [cycleType_of_pow_three h3 h1, hs]
   rfl
 
 theorem vOne_sup_vTwo : vOne ⊔ vTwo = alternatingGroup (Fin 7) := by
-  refine le_antisymm (sup_le vOne_le_alternatingGroup vTwo_le_alternatingGroup) ?_
+  refine le_antisymm (sup_le LocalAnalysis.RankThreeTheoremC.vOne_le_alternatingGroup LocalAnalysis.RankThreeTheoremC.vTwo_le_alternatingGroup) ?_
   have := isPretransitive_sup
   have h7 : (Nat.card (Fin 7)).Prime := by
     rw [Nat.card_eq_fintype_card, Fintype.card_fin]
@@ -150,7 +136,7 @@ theorem sSup_eq_top_of_mulEquiv {X : Type*} [Group X] (φ : X ≃* ↥(alternati
         Subgroup.card_map_of_injective (MulAut.conj g).injective,
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVA).toEquiv, hV4]
       norm_num
-    · refine Item148PtRes2.le_normalizer_of_conj_mem' fun x hx y hy => ?_
+    · refine le_normalizer_of_forall_conj fun x hx y hy => ?_
       obtain ⟨e, he, hge⟩ := hgE x hx
       rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm] at hy ⊢
       obtain ⟨v, hv, hgv⟩ := hy
@@ -162,11 +148,11 @@ theorem sSup_eq_top_of_mulEquiv {X : Type*} [Group X] (φ : X ≃* ↥(alternati
         group
   set Y₁ := ((vOne.subgroupOf A7).map (MulAut.conj g).toMonoidHom).map φ.symm.toMonoidHom
   set Y₂ := ((vTwo.subgroupOf A7).map (MulAut.conj g).toMonoidHom).map φ.symm.toMonoidHom
-  have hY₁ := key vOne vOne_le_alternatingGroup eNine_le_normalizer_vOne card_vOne
-  have hY₂ := key vTwo vTwo_le_alternatingGroup eNine_le_normalizer_vTwo card_vTwo
+  have hY₁ := key vOne LocalAnalysis.RankThreeTheoremC.vOne_le_alternatingGroup eNine_le_normalizer_vOne card_vOne
+  have hY₂ := key vTwo LocalAnalysis.RankThreeTheoremC.vTwo_le_alternatingGroup LocalAnalysis.RankThreeTheoremC.eNine_le_normalizer_vTwo card_vTwo
   have htop : Y₁ ⊔ Y₂ = ⊤ := by
-    rw [← Subgroup.map_sup, ← Subgroup.map_sup, ← Subgroup.subgroupOf_sup vOne_le_alternatingGroup
-      vTwo_le_alternatingGroup, vOne_sup_vTwo, Subgroup.subgroupOf_self,
+    rw [← Subgroup.map_sup, ← Subgroup.map_sup, ← Subgroup.subgroupOf_sup LocalAnalysis.RankThreeTheoremC.vOne_le_alternatingGroup
+      LocalAnalysis.RankThreeTheoremC.vTwo_le_alternatingGroup, vOne_sup_vTwo, Subgroup.subgroupOf_self,
       Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective,
       Subgroup.map_top_of_surjective _ φ.symm.surjective]
   exact eq_top_iff.mpr (htop.ge.trans (sup_le (le_sSup hY₁) (le_sSup hY₂)))
@@ -179,7 +165,7 @@ theorem step142LowerGenA7_of (h131 : Item131) (hspor : SporadicModels131) :
   intro G _ _ A c L h ⟨φ⟩
   have hD := h.toSec13Data
   obtain ⟨-, h9, hAc⟩ := point_facts_of_inner h131 hspor hD
-    (center_eq_bot_of_mulEquiv φ isPerfect_center_alt7.2)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv φ isPerfect_center_alt7.2)
     (not_isLThreePi_of_mulEquiv φ not_isoLThreePi_alternating_seven)
   have hLc := hD.le_centralizer
   have hcA := hD.mem_A

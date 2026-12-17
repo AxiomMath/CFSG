@@ -92,7 +92,7 @@ theorem exists_conj_of_odd_outer {Γ : Type} [Group Γ]
     refine ⟨a, Subtype.ext ?_⟩
     change (α ^ i) ^ 2 ^ a = 1
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hα, one_zpow]
-  obtain ⟨j, hj⟩ := A38c8.le_inner_of_isPGroup_two_odd hodd _ hP (Subgroup.mem_zpowers α)
+  obtain ⟨j, hj⟩ := ProperTwoGeneratedCore.HighRankPair.le_inner_of_isPGroup_two hodd _ hP (Subgroup.mem_zpowers α)
   exact ⟨j, fun x => by rw [← hj]; simp [MulAut.conj_apply]⟩
 
 theorem threeCLocConcl_3d4 {G : Type} [Group G] [Finite G] {L S : Subgroup G}

@@ -49,7 +49,7 @@ theorem s1611e3_ti_local (D : Data G) {V₀ V : Subgroup G} (h : Hyp125 D V₀ V
           calc V₀ = V₀ ⊓ CFSG.CGT.Timmesfeld75.conjSubgroup g⁻¹ V₀ := heq.symm
             _ ≤ CFSG.CGT.Timmesfeld75.conjSubgroup g⁻¹ V₀ := inf_le_right
         have hEq : conjSubgroup V₀ g = V₀ :=
-          (Subgroup.eq_of_le_of_card_ge hle (E3.card_conjSubgroup V₀ g).le).symm
+          (Subgroup.eq_of_le_of_card_ge hle (S153E.card_conjSubgroup153 V₀ g).le).symm
         exact hg (by rw [← hnorm]; exact conjSubgroup_eq_iff_mem_normalizer.1 hEq)
       have huV₀ : g * w * g⁻¹ ∈ V₀ := mem_conjSubgroup_iff.1 hwV₀
       have hu1 : g * w * g⁻¹ ≠ 1 := by
@@ -80,13 +80,6 @@ theorem s1611e3_ti_local (D : Data G) {V₀ V : Subgroup G} (h : Hyp125 D V₀ V
         (hcent hbot w hwI hw0).trans (Subgroup.card_dvd_of_le hle)
       have hg'inv : g⁻¹ ∉ D.M := fun hh => hg (by simpa using D.M.inv_mem hh)
       exact hq.2.2 g⁻¹ hg'inv hdvd
-
-private theorem s1611e3_sq_mem_centralizer_of_relIndex_le_two {V : Subgroup G} {t : G}
-    (hV : IsElemAbelian 2 V) (ht : t ∈ Subgroup.normalizer (V : Set G))
-    (hi : (V ⊓ Subgroup.centralizer ({t} : Set G)).relIndex V ≤ 2) :
-    t ^ 2 ∈ Subgroup.centralizer (V : Set G) :=
-  CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.sq_mem_centralizer_of_relIndex_le_two
-    hV ht hi
 
 theorem s1611e3_comm_mem_conj_of_hyperplane (D : Data G) {V₀ V : Subgroup G} (h : Hyp125 D V₀ V)
     {g : G} (hAM : conjSubgroup V g ≤ D.M) (hm : MBarGT D.M V₀ V 1)
@@ -151,7 +144,7 @@ theorem s1611e3_comm_mem_conj_of_hyperplane (D : Data G) {V₀ V : Subgroup G} (
     rw [hD'rel] at hdvd
     exact Nat.le_of_dvd (by norm_num : 0 < 2) hdvd
   have hsqC_A : u ^ 2 ∈ Subgroup.centralizer (conjSubgroup V g : Set G) :=
-    s1611e3_sq_mem_centralizer_of_relIndex_le_two hAel huN hrel
+    EmptyFaithful.Stellmacher.OrdinaryProofs.sq_mem_centralizer_of_relIndex_le_two hAel huN hrel
   have hsqC : CentralizesMod (conjSubgroup V₀ g) (conjSubgroup V g) (u * u) := by
     intro v hv
     have hcomm' : (u * u) * v = v * (u * u) := by

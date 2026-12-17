@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.NbrPOmegaMinusLeafCore
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -11,88 +12,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.StandardType.ClassicalPosition
 
 open scoped commutatorElement
-
-private theorem nbrpmmx_stdSylow_eq_upperUnipotent {F : Type*} [Field F] :
-    CFSG.Quasithin.SL2Sylow.stdSylow F = CFSG.Timmesfeld.upperUnipotent F := by
-  ext g
-  rw [CFSG.Quasithin.SL2Sylow.mem_stdSylow,
-    CFSG.Timmesfeld.RankOne.mem_upperUnipotent_iff]
-  constructor
-  · rintro ⟨t, rfl⟩
-    exact ⟨t, by
-      apply CFSG.Quasithin.SL2Sylow.ext_entries <;>
-        simp [CFSG.Quasithin.SL2Sylow.upperElt_00, CFSG.Quasithin.SL2Sylow.upperElt_01,
-          CFSG.Quasithin.SL2Sylow.upperElt_10, CFSG.Quasithin.SL2Sylow.upperElt_11,
-          CFSG.Timmesfeld.RankOne.upperElt]⟩
-  · rintro ⟨t, rfl⟩
-    exact ⟨t, by
-      apply CFSG.Quasithin.SL2Sylow.ext_entries <;>
-        simp [CFSG.Quasithin.SL2Sylow.upperElt_00, CFSG.Quasithin.SL2Sylow.upperElt_01,
-          CFSG.Quasithin.SL2Sylow.upperElt_10, CFSG.Quasithin.SL2Sylow.upperElt_11,
-          CFSG.Timmesfeld.RankOne.upperElt]⟩
-
-private theorem nbrpmmx_eq_top_of_stdSylow_le {F : Type*} [Field F]
-    {A : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)} (hperf : commutator ↥A = ⊤)
-    (hU : CFSG.Quasithin.SL2Sylow.stdSylow F ≤ A) : A = ⊤ := by
-  have : Group.IsPerfect ↥A := ⟨hperf⟩
-  by_cases hle : A ≤ CFSG.Quasithin.SL2Sylow.borel F
-  · exfalso
-    have hne1 : CFSG.Quasithin.SL2Sylow.upperElt (1 : F) ≠ 1 := by
-      intro h
-      have h0 : (1 : F) = 0 := by
-        apply CFSG.Quasithin.SL2Sylow.upperElt_injective
-        rw [h, CFSG.Quasithin.SL2Sylow.upperElt_zero]
-      exact one_ne_zero h0
-    have : Nontrivial ↥A :=
-      (Subgroup.nontrivial_iff_exists_ne_one A).mpr
-        ⟨CFSG.Quasithin.SL2Sylow.upperElt (1 : F),
-          hU (CFSG.Quasithin.SL2Sylow.upperElt_mem_stdSylow 1), hne1⟩
-    have : Group.IsSolvable ↥A :=
-      Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
-        (Subgroup.inclusion_injective hle)
-    exact Group.IsPerfect.not_isSolvable ↥A inferInstance
-  · obtain ⟨g, hgA, hgB⟩ := Set.not_subset.mp hle
-    have hc : (g : Matrix (Fin 2) (Fin 2) F) 1 0 ≠ 0 := by
-      simpa [CFSG.Quasithin.SL2Sylow.mem_borel] using hgB
-    have hlow : ∀ s : F, CFSG.Quasithin.SL2Sylow.lowerElt s ∈ A := by
-      intro s
-      have hconj := CFSG.Quasithin.SL2Sylow.conj_upperElt_conj_eq_lowerElt g hc
-        (-(s / (g : Matrix (Fin 2) (Fin 2) F) 1 0 ^ 2))
-      have ht : -((-(s / (g : Matrix (Fin 2) (Fin 2) F) 1 0 ^ 2)) *
-          (g : Matrix (Fin 2) (Fin 2) F) 1 0 ^ 2) = s := by
-        field_simp
-      rw [ht] at hconj
-      rw [← hconj]
-      exact mul_mem (mul_mem (hU (CFSG.Quasithin.SL2Sylow.upperElt_mem_stdSylow _))
-        (mul_mem (mul_mem hgA (hU (CFSG.Quasithin.SL2Sylow.upperElt_mem_stdSylow _)))
-          (inv_mem hgA)))
-        (hU (CFSG.Quasithin.SL2Sylow.upperElt_mem_stdSylow _))
-    exact CFSG.Quasithin.SL2Sylow.eq_top_of_unitriangular_mem
-      (fun t => hU (CFSG.Quasithin.SL2Sylow.upperElt_mem_stdSylow t)) hlow
-
-private theorem nbrpmmx_eq_top_of_conj_stdSylow_le {F : Type*} [Field F]
-    {A : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)} (hperf : commutator ↥A = ⊤)
-    (v : Matrix.SpecialLinearGroup (Fin 2) F)
-    (hU : ∀ x ∈ CFSG.Quasithin.SL2Sylow.stdSylow F, v * x * v⁻¹ ∈ A) : A = ⊤ := by
-  have : Group.IsPerfect ↥A := ⟨hperf⟩
-  let e : Matrix.SpecialLinearGroup (Fin 2) F ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
-    MulAut.conj v⁻¹
-  have hU1 : CFSG.Quasithin.SL2Sylow.stdSylow F ≤ A.map e.toMonoidHom := by
-    intro x hx
-    refine Subgroup.mem_map.mpr ⟨v * x * v⁻¹, hU x hx, ?_⟩
-    show (MulAut.conj v⁻¹) (v * x * v⁻¹) = x
-    rw [MulAut.conj_apply]
-    group
-  have : Group.IsPerfect ↥(A.map e.toMonoidHom) :=
-    Group.IsPerfect.map (H := A) (f := e.toMonoidHom)
-  have hmap : A.map e.toMonoidHom = ⊤ :=
-    nbrpmmx_eq_top_of_stdSylow_le (A := A.map e.toMonoidHom)
-      (Group.IsPerfect.commutator_eq_top (G := ↥(A.map e.toMonoidHom))) hU1
-  have htop : (⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)).map e.symm.toMonoidHom = A :=
-    (Subgroup.map_symm_eq_iff_map_eq (H := ⊤) A (e := e)).mpr hmap
-  rw [Subgroup.map_top_of_surjective e.symm.toMonoidHom
-    (EquivLike.surjective e.symm)] at htop
-  exact htop.symm
 
 local notation "Ix" n:max => (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2)
 local notation "Mx" n:max f:max => Matrix (Ix n) (Ix n) (GaloisField 2 f)
@@ -126,7 +45,7 @@ theorem nbrpmmx_plus_four (n f : ℕ) (_hf : 1 ≤ f) (ι : (ggU .PSL 2 f).K →
     rw [hHdef, Subgroup.map_comap_eq, inf_eq_right.mpr hJι]
   have hcenter : Subgroup.center ((ggU .PSL 2 f).K) = ⊥ := by
     change Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) = ⊥
-    exact CFSG.Timmesfeld.RankOne.center_SL2_eq_bot (GaloisField 2 f)
+    exact center_sl_eq_bot (GaloisField 2 f)
   have hιinj : Function.Injective ι := by
     rw [injective_iff_map_eq_one]
     intro y hy

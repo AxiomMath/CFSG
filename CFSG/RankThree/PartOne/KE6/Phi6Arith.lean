@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.KE.E6FourArith
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -41,9 +43,9 @@ theorem e6Six_data {p q : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     have := (ZMod.intCast_zmod_eq_zero_iff_dvd ((q : ℤ) ^ 2 - (q : ℤ) + 1) p).2 h
     simpa using this
   have h2 : (2 : ZMod p) ≠ 0 := by
-    exact_mod_cast CTE6.natCast_ne_zero_of_lt (p := p) (c := 2) (by norm_num) (by omega)
+    exact_mod_cast natCast_zmod_ne_zero (p := p) (c := 2) (by norm_num) (by omega)
   have h3 : (3 : ZMod p) ≠ 0 := by
-    exact_mod_cast CTE6.natCast_ne_zero_of_lt (p := p) (c := 3) (by norm_num) (by omega)
+    exact_mod_cast natCast_zmod_ne_zero (p := p) (c := 3) (by norm_num) (by omega)
   have hQ0 : (q : ZMod p) ≠ 0 := fun h0 => by
     rw [h0] at hx
     simp at hx
@@ -99,7 +101,7 @@ theorem e6Six_ordProj (K : Type) [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
   have hnd3 : ¬ p ∣ q ^ 2 + q + 1 := fun hd => hc3 (by exact_mod_cast hd)
   have hordN : ordProj[p] (n₀ ^ 2 * (q ^ 2 + q + 1)) = ordProj[p] n₀ * ordProj[p] n₀ := by
     rw [sq, Nat.ordProj_mul p (mul_ne_zero hn₀ hn₀) (by positivity), Nat.ordProj_mul p hn₀ hn₀,
-      CTE6.ordProj_eq_one_of_not_dvd hnd3, mul_one]
+      ordProj_eq_one hnd3, mul_one]
   rw [key]
   exact hordN.symm
 

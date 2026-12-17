@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2PieceTorus
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -74,7 +75,7 @@ theorem sum_iform_q2FrameRoot
         iform v (Pi.single 0 1) *
           iform (Pi.single 0 1 : Fin (Tag.rank .E8) → ℤ) (Pi.single i 1) := by
   have hv : ∀ b : Fin (Tag.rank .E8) → ℤ, iform v b = ∑ j, v j * iform b (Pi.single j 1) :=
-    fun b => by rw [iform_comm, F4Pilot.iform_eq_sum_mul_iform_single]
+    fun b => by rw [iform_comm, HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
   have key : ∀ j : Fin (Tag.rank .E8), ∑ k : Fin 7, v j * iform (q2FrameRoot k) (Pi.single j 1) *
       iform (q2FrameRoot k) (Pi.single i 1) =
         2 * (v j * iform (Pi.single i 1 : Fin (Tag.rank .E8) → ℤ) (Pi.single j 1)) -

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2E6
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3ThetaExc
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -27,7 +29,7 @@ theorem oddCoreExp_E6_t1 {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Pri
   have he : e ^ (Nat.card K - 1) = 1 := by
     funext i
     rw [Pi.pow_apply, Pi.one_apply]
-    exact PSL.units_pow_card_sub_one (e i)
+    exact GroupTheory.WeirSylow.units_pow_card_sub_one (e i)
   rw [← map_pow, he, map_one]
 
 theorem burgRowExp_E6_innerDiag {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
@@ -173,7 +175,7 @@ theorem pow_eq_one_of_mem_oddCentralizerCore_E6 (X : Type) [Group X] [Finite X]
     obtain ⟨K, _, _, hK, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .E6 hU
     have h1 := pow_eq_one_of_rows hsimple hnab center_adjointGroup_eq_bot e
       (burgRowExp_E6 hp hp2 hK) ht hy
-    obtain ⟨c, hc⟩ := PSL.card_sub_one_dvd_sq_sub_one (p ^ f)
+    obtain ⟨c, hc⟩ := LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one (p ^ f)
     rw [hc, pow_mul, ← hK, h1, one_pow]
   · exfalso
     simp [reeTitsTags] at hree

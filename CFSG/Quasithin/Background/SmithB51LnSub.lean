@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB51LnB42
 public import CFSG.Quasithin.Background.SmithB51LnRealB
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -113,7 +114,7 @@ theorem mem_irrPlus_of_sec {L : Subgroup (MulAut V)} {U : Subgroup V} (hLU : L �
   refine mem_irrPlus_top_iff.2 ⟨fun x hx w hw => (hLU hx w).2 hw, hcomm, ?_, ?_⟩
   ·
     rw [top_inf_eq] at hlt'
-    obtain ⟨s, -, hs⟩ := IsConcreteLE.exists_of_lt hlt'
+    obtain ⟨s, -, hs⟩ := exists_mem_notMem_of_lt hlt'
     obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective s
     refine lt_of_le_of_ne inf_le_left fun heq => hs ?_
     rw [mk_secBot_fixed hLU]
@@ -216,7 +217,7 @@ variable {V : Type} [CommGroup V] [Finite V] {G L : Subgroup (MulAut V)}
 
 theorem commV_ne_bot (h : B51Hyp G L) : commV L ≠ ⊥ := by
   have hLnt : Nontrivial ↥L := CFSG.ComponentClassification.Quasisimple.nontrivial
-    (B1Red.isQuasisimple_to_open (quasi_L h))
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (quasi_L h))
   intro h0
   rw [commV_eq_commSub, commSub_eq_bot_iff] at h0
   obtain ⟨l, hl⟩ := exists_ne (1 : ↥L)

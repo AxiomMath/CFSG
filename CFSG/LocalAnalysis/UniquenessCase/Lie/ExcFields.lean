@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.Lie.ExcE6
 import CFSG.LocalAnalysis.UniquenessCase.Lie.ExcRee
 import CFSG.LocalAnalysis.UniquenessCase.Lie.ExcTwisted
 import CFSG.LocalAnalysis.UniquenessCase.Lie.ExcShared
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem uc22pwex_card_center_dvd_three {K : Type} [Group K] [Finite K]
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   rcases h with h | h
   · obtain ⟨F, _, _, hF, ⟨e⟩⟩ := uc22pwex_e6_model h
-    have h1 := uc22p20r_card_center_dvd_hopf e
+    have h1 := StandardType.l05nL4s_card_center_dvd_hopfMultiplier e
     obtain ⟨-, ⟨eM⟩⟩ := CFSG.LieType.Steinberg.CentralExt.MinusculeClosed.e6_hopfMultiplier
       (K := F) (by rw [hF]; omega)
     rw [← Nat.card_congr (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess _).toEquiv,
@@ -38,7 +39,7 @@ theorem uc22pwex_card_center_dvd_three {K : Type} [Group K] [Finite K]
       Nat.card_zmod] at h1
     exact h1.trans (Nat.gcd_dvd_left _ _)
   · obtain ⟨F, _, _, hF, σ, hσ, ⟨e⟩⟩ := (h.chevalleyExceptionalModel (by decide)).2
-    have h1 := uc22p20r_card_center_dvd_hopf e
+    have h1 := StandardType.l05nL4s_card_center_dvd_hopfMultiplier e
     obtain ⟨-, ⟨eM⟩⟩ :=
       CFSG.LieType.Steinberg.CentralExt.GriessExceptional.twistedE6_hopfMultiplier
         (K := F) (θ := σ) (q := 2 ^ n) (by omega) hF hσ
@@ -109,7 +110,7 @@ theorem uc22pwex_d4two_holds (hN : uc22p20rNativeGriess) :
   have hNo : uc22p20oNoOddMult .trialityD4 0 1 := by
     unfold uc22p20oNoOddMult; simp
   have hZ : center K = ⊥ := uc22p20r_center_of_native hN K hq hodd .trialityD4 0 1 hNo hL
-  obtain ⟨e⟩ := uc22pwex_equiv_quot_of_center_eq_bot hZ
+  obtain ⟨e⟩ := nonempty_mulEquiv_quot_center hZ
   obtain ⟨E, hE, hc⟩ := uc22pwex_d4two_rankWit hL
   exact uc22pwex_rankWit_of_equiv e E hE hc
 

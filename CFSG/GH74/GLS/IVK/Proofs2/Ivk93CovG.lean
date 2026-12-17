@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Lift
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Sylow
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Kinds
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Sections
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,17 +20,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.Blueprint CFSG
   ∀ (J : Type) [Group J] [Finite J],
     (NativeSporadic.IsSporadic J .McL ∨ NativeSporadic.IsSporadic J .Ly) →
     ∀ u v : J, orderOf u = 2 → orderOf v = 2 → IsConj u v
-
-theorem ivk93cov_eq_one_of_two_group_odd {Y : Type} [Group Y] {T : Subgroup Y} (hT : IsPGroup 2 ↥T)
-    {k : Y} (hk : k ∈ T) (hodd : Odd (orderOf k)) : k = 1 := by
-  obtain ⟨m, hm⟩ := hT ⟨k, hk⟩
-  have h1 : orderOf k ∣ 2 ^ m := by
-    apply orderOf_dvd_of_pow_eq_one
-    have := congrArg Subtype.val hm
-    simpa using this
-  have h2 : orderOf k = 1 :=
-    Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right m (Nat.coprime_two_right.2 hodd)) h1
-  exact orderOf_eq_one_iff.1 h2
 
 theorem ivk93cov_conj_into_sylow {Y : Type} [Group Y] [Finite Y] (T : Sylow 2 Y) (u : Y)
     (hu : orderOf u = 2) : ∃ g : Y, g * u * g⁻¹ ∈ (T : Subgroup Y) := by
@@ -73,7 +64,7 @@ theorem ivk93cov_le_of_subnormal_surj {Y Q : Type} [Group Y] [Finite Y] [Group Q
   have hk : s⁻¹ * t ∈ ρ.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, hs, inv_mul_cancel]
   have hkT : s⁻¹ * t ∈ (T : Subgroup Y) := (T : Subgroup Y).mul_mem ((T : Subgroup Y).inv_mem hsT) ht
-  have h1' : s⁻¹ * t = 1 := ivk93cov_eq_one_of_two_group_odd T.isPGroup hkT (hodd _ hk)
+  have h1' : s⁻¹ * t = 1 := Quasithin.F53Push.eq_one_of_odd_of_mem T.isPGroup hkT (hodd _ hk)
   have : t = s := by
     have := congrArg (fun w => s * w) h1'
     simpa using this
@@ -122,7 +113,7 @@ theorem ivk93cov_cfg_of_lift {G : Type} [Group G] [Finite G] {z : G} {k : Kind} 
     have := hodd (u : ↥C') (MonoidHom.mem_ker.2 hu1)
     rwa [Subgroup.orderOf_coe] at this
   have hcovA : IsDoubleCoverOfAlt (↥A ⧸ pPrimeCore 2 ↥A) n :=
-    ivk93cov_isDoubleCoverOfAlt_of_equiv (quotEquivOfHom ρ₁ hρ₁ hodd₁ hY).symm hcov
+    Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv (quotEquivOfHom ρ₁ hρ₁ hodd₁ hY).symm hcov
   have e₂ : ↥A ≃* ↥(B.subgroupOf (generalizedFitting (HBar H))) :=
     (Subgroup.subgroupOfEquivOfLe hBC).trans (Subgroup.subgroupOfEquivOfLe hBJ).symm
   have comp : IsPCompIn 2 (centralizer ({(⟨x, hxJ⟩ : ↥(generalizedFitting (HBar H)))} :
@@ -133,7 +124,7 @@ theorem ivk93cov_cfg_of_lift {G : Type} [Group G] [Finite G] {z : G} {k : Kind} 
   refine ⟨?_, hn8, hn11, comp, Subgroup.mem_subgroupOf.2 hxB, ?_⟩
   · rw [← Subgroup.orderOf_coe]
     exact hx2
-  · exact ivk93cov_isDoubleCoverOfAlt_of_equiv
+  · exact Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv
       (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2 e₂) hcovA
 
 theorem ivk93Kind_sporadic_of (hJ : Ivk93CovJ) (hOne : Ivk93CovOneClass) {k : Kind}
@@ -205,7 +196,7 @@ theorem ivk93Kind_sporadic_of (hJ : Ivk93CovJ) (hOne : Ivk93CovOneClass) {k : Ki
     have hconj : IsConj u (g * u * g⁻¹) := (isConj_iff.2 ⟨g, rfl⟩)
     refine ⟨g, hgJ, hconj, ?_⟩
     rw [← Subgroup.orderOf_coe]
-    exact (orderOf_eq_of_isConj' hconj).symm.trans hu
+    exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hconj).symm.trans hu
   obtain ⟨a, b, ha, hb, hab⟩ := h2cl
   obtain ⟨g, hga, hca, hoa⟩ := hmove a ha
   obtain ⟨h, hhb, hcb, hob⟩ := hmove b hb

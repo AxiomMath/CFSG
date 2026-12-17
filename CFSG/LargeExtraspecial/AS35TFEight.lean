@@ -52,7 +52,7 @@ theorem fiveEight (hS : S.SixHyp) {g : G} (ht : g * S.z * g⁻¹ ∈ S.DSet)
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h1
     have h2 : Nat.card (CFSG.oddCore X ⊓ R : Subgroup X) ∣ Nat.card (CFSG.oddCore X) :=
       Subgroup.card_dvd_of_le inf_le_left
-    have h3 := CFSG.ABGLocalTools.odd_card_oddCore (H := X)
+    have h3 := GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := X)
     rw [hk] at h2
     have hk0 : k = 0 := by
       by_contra hk0
@@ -160,7 +160,7 @@ theorem fiveEight (hS : S.SixHyp) {g : G} (ht : g * S.z * g⁻¹ ∈ S.DSet)
     exact Group.IsPerfect.not_isSolvable (CFSG.layer X) inferInstance
   have hXodd : Odd (Nat.card X) := by
     have h1 : CFSG.oddCore X = ⊤ := by rw [← hOE, hE, sup_bot_eq]
-    have h2 := CFSG.ABGLocalTools.odd_card_oddCore (H := X)
+    have h2 := GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := X)
     rwa [h1, Subgroup.card_top] at h2
   have hKbot : Φ.ker = ⊥ := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hK2

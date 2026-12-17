@@ -24,7 +24,7 @@ theorem map_rootPairSL2_eq_inf_fixed_of_charTwo (τ : Tag) (ι : k →+* K) (σ 
   · intro hR
     obtain ⟨R0, hR0, rfl⟩ := Subgroup.mem_map.1 hR
     change (R0 : ModGL τ k) ∈ rootSubgroup τ k β ⊔ rootSubgroup τ k (-β) at hR0
-    rw [← CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ] at hR0
+    rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hβ] at hR0
     obtain ⟨A0, hA0⟩ := hR0
     have hImage : (adjointBaseChangeHom τ ι R0 : ModGL τ K) =
         rootSL2 τ K β (Matrix.SpecialLinearGroup.map ι A0) := by
@@ -42,7 +42,7 @@ theorem map_rootPairSL2_eq_inf_fixed_of_charTwo (τ : Tag) (ι : k →+* K) (σ 
     constructor
     · change (adjointBaseChangeHom τ ι R0 : ModGL τ K) ∈
         rootSubgroup τ K β ⊔ rootSubgroup τ K (-β)
-      rw [← CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+      rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
       exact ⟨_, hImage.symm⟩
     · change adjointBaseChangeHom τ σ.toRingHom (adjointBaseChangeHom τ ι R0) =
         adjointBaseChangeHom τ ι R0
@@ -52,7 +52,7 @@ theorem map_rootPairSL2_eq_inf_fixed_of_charTwo (τ : Tag) (ι : k →+* K) (σ 
       rw [CFSG.RankThree.Chevalley.baseChangeGL_rootSL2_of_charTwo σ.toRingHom hβ, hcoeff]
   · rintro ⟨hR, hRF⟩
     change (R : ModGL τ K) ∈ rootSubgroup τ K β ⊔ rootSubgroup τ K (-β) at hR
-    rw [← CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ] at hR
+    rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hβ] at hR
     obtain ⟨A, hA⟩ := hR
     change adjointBaseChangeHom τ σ.toRingHom R = R at hRF
     have hRFcoe := congrArg Subtype.val hRF
@@ -65,7 +65,7 @@ theorem map_rootPairSL2_eq_inf_fixed_of_charTwo (τ : Tag) (ι : k →+* K) (σ 
     let R0 : adjointGroup τ k := ⟨rootSL2 τ k β A0, rootSL2_mem_adjointGroup β A0⟩
     have hR0 : R0 ∈ rootPairSL2 τ k β := by
       change rootSL2 τ k β A0 ∈ rootSubgroup τ k β ⊔ rootSubgroup τ k (-β)
-      rw [← CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hβ]
+      rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hβ]
       exact ⟨_, rfl⟩
     refine Subgroup.mem_map.2 ⟨R0, hR0, ?_⟩
     apply Subtype.ext

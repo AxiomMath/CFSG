@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPStep
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -12,7 +14,7 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {Q : Type} [Group Q] [Finite Q] {T A B R L₀ : Subgroup Q}
 
-private theorem wc813pbor_eq_of_isSylowIn_ge {H P K : Subgroup Q} (hP : IsSylowIn 2 P H)
+public theorem wc813pbor_eq_of_isSylowIn_ge {H P K : Subgroup Q} (hP : IsSylowIn 2 P H)
     (hKH : K ≤ H) (hK : IsPGroup 2 K) (hPK : P ≤ K) : K = P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine (Subgroup.eq_of_le_of_card_ge hPK ?_).symm
@@ -64,12 +66,12 @@ private theorem wc813pbor_isSylowIn_sup_of_commute {L L' P R : Subgroup Q}
     have hL : (Nat.card (L ⊔ L' : Subgroup Q) * Nat.card (L ⊓ L' : Subgroup Q)).factorization 2 =
         (Nat.card (L ⊔ L' : Subgroup Q)).factorization 2 := by
       rw [Nat.factorization_mul (Nat.card_pos (α := ↥(L ⊔ L'))).ne'
-        (Nat.card_pos (α := ↥(L ⊓ L'))).ne', Finsupp.add_apply,
+        (Nat.card_pos (α := ↥(L ⊓ L'))).ne', add_apply,
         Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat, add_zero]
     have hR : (Nat.card L * Nat.card L').factorization 2 =
         (Nat.card L).factorization 2 + (Nat.card L').factorization 2 := by
       rw [Nat.factorization_mul (Nat.card_pos (α := ↥L)).ne' (Nat.card_pos (α := ↥L')).ne',
-        Finsupp.add_apply]
+        add_apply]
     have h := congrArg (fun n => n.factorization 2) hcardLL'
     rw [hL, hR] at h
     exact h
@@ -149,23 +151,6 @@ theorem Cfg813.inf_layer_le_iSup (h : Cfg813 T A B R L₀) :
   exact le_of_eq (iSup_subtype (p := fun J : Subgroup Q => IsComponentOf J ⊤)
     (f := fun J : idx => T ⊓ J.1))
 
-omit [Finite Q] in
-private theorem wc813pbor_mem_normalizer_iSup {ι : Sort*} {U : ι → Subgroup Q} {g : Q}
-    (h : ∀ i, g ∈ Subgroup.normalizer (U i : Set Q)) :
-    g ∈ Subgroup.normalizer ((⨆ i, U i : Subgroup Q) : Set Q) := by
-  have key : ∀ g' : Q, (∀ i, g' ∈ Subgroup.normalizer (U i : Set Q)) →
-      ∀ x ∈ ⨆ i, U i, g' * x * g'⁻¹ ∈ ⨆ i, U i := by
-    intro g' hg' x hx
-    have hle : (⨆ i, U i) ≤ (⨆ i, U i).comap (MulAut.conj g').toMonoidHom :=
-      iSup_le fun i y hy => Subgroup.mem_iSup_of_mem i
-        (((Subgroup.mem_normalizer_iff).mp (hg' i) y).mp hy)
-    exact hle hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨key g h x, fun hx => by
-    have := key g⁻¹ (fun i => Subgroup.inv_mem _ (h i)) _ hx
-    simpa [mul_assoc] using this⟩
-
 theorem Cfg813.normalizer_component_le (h : Cfg813 T A B R L₀) {J : Subgroup Q}
     (hJ : IsComponentOf J ⊤) (hS : T ⊓ J ≠ ⊥) :
     J ⊓ normalizer ((T ⊓ J : Subgroup Q) : Set Q) ≤ B := by
@@ -212,7 +197,7 @@ theorem Cfg813.normalizer_component_le (h : Cfg813 T A B R L₀) {J : Subgroup Q
         ⨆ (J' : {K : Subgroup Q // IsComponentOf K ⊤}), T ⊓ J'.1 from
       (iSup_subtype (p := fun J' : Subgroup Q => IsComponentOf J' ⊤)
         (f := fun J' : {K : Subgroup Q // IsComponentOf K ⊤} => T ⊓ J'.1)).symm]
-    refine wc813pbor_mem_normalizer_iSup fun J' => ?_
+    refine mem_normalizer_iSup_of_forall fun J' => ?_
     by_cases hJ' : J'.1 = J
     · rw [hJ']
       exact hnN
@@ -508,23 +493,6 @@ private theorem wc813pbor_mem_of_mem_normalizer_of_isSylowIn {S' H T : Subgroup 
     (sup_le hS'.le (Subgroup.zpowers_le.mpr hℓH)) h2 le_sup_left
   exact heq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers ℓ)
 
-omit [Finite Q] in
-private theorem wc813pbor_eq_one_of_odd_of_two {O T : Subgroup Q} (hO : Odd (Nat.card O))
-    {ℓ : Q} (hℓO : ℓ ∈ O) (hT2 : IsPGroup 2 T) (hℓT : ℓ ∈ T) : ℓ = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hT2 ⟨ℓ, hℓT⟩
-  have hk2 : ℓ ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk2)
-  have hℓodd : Odd (orderOf ℓ) := hO.of_dvd_nat (Subgroup.orderOf_dvd_natCard O hℓO)
-  rw [hj] at hℓodd
-  have hj0 : j = 0 := by
-    rcases j with _ | j
-    · rfl
-    · exact absurd (Nat.even_pow.mpr ⟨even_two, Nat.succ_ne_zero j⟩)
-        (Nat.not_even_iff_odd.mpr hℓodd)
-  rw [hj0, pow_zero] at hj
-  exact orderOf_eq_one_iff.mp hj
-
 theorem Cfg813.tis_astar (hF0 : OddSchurMultiplierFact) (hF1 : InvolutionCentralizerFact)
     (hF2 : FourGroupInnerFact) (hF3 : BorelOvergroupFact) (h : Cfg813 T A B R L₀)
     {J : Subgroup Q} (hJ : IsComponentOf J ⊤) (hne : ¬ A ≤ centralizer (J : Set Q)) :
@@ -622,7 +590,7 @@ theorem Cfg813.tis_astar (hF0 : OddSchurMultiplierFact) (hF1 : InvolutionCentral
     have hoddZ : Odd (Nat.card ((Subgroup.center ↥J).map J.subtype)) := by
       rw [Subgroup.card_map_of_injective J.subtype_injective]
       exact h.center_odd hJ
-    exact wc813pbor_eq_one_of_odd_of_two hoddZ hℓZ h.sylow.isPGroup (hAstarTJ hℓA).1
+    exact wc820pq_eq_one_of_odd_of_two hoddZ hℓZ h.sylow.isPGroup (hAstarTJ hℓA).1
   · right
     intro ℓ hℓ
     obtain ⟨c, hc, hℓcA⟩ := (mem_Astar.mp hℓ).2

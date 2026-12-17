@@ -8,6 +8,12 @@ public section
 
 namespace CFSG.OddStandard.AltStdSec.SylowSn
 
+/-- `CommRing R8` needs this instance, which typeclass search no longer finds by itself (the
+`(DualNumber (DualNumber ℤ))ᵐᵒᵖ`-action it finds is not reducibly the multiplication action). -/
+instance isCentralScalar_dualNumber_dualNumber_int :
+    IsCentralScalar (DualNumber (DualNumber ℤ)) (DualNumber (DualNumber ℤ)) :=
+  ⟨fun a b => mul_comm b a⟩
+
 abbrev R8 : Type := DualNumber (DualNumber (DualNumber ℤ))
 
 noncomputable def eR : Fin 3 → R8 := fun j =>

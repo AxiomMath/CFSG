@@ -7,6 +7,7 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsLie
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -75,48 +76,9 @@ end Witnesses
 
 section Arith
 
-theorem uc22p20v_two_pow_mod_three_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem uc22p20v_two_pow_mod_three_even {n : ℕ} (hn : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem uc22p20v_four_pow_mod_five (k : ℕ) : 4 ^ k % 5 = 1 ∨ 4 ^ k % 5 = 4 := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ]
-    generalize 4 ^ k = N at *
-    omega
-
-theorem uc22p20v_two_pow_mod_five_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 5 = 2 ∨ 2 ^ n % 5 = 3 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h : 2 ^ (2 * k + 1) = 4 ^ k * 2 := by
-    rw [pow_succ, pow_mul]
-    norm_num
-  rw [h]
-  have := uc22p20v_four_pow_mod_five k
-  generalize 4 ^ k = N at *
-  omega
-
 theorem uc22p20v_not_three_dvd_sub_one {n : ℕ} (hn : Odd n) : ¬ 3 ∣ 2 ^ n - 1 := by
-  have h := uc22p20v_two_pow_mod_three_odd hn
+  have h := two_pow_mod_three_odd hn
   have hp : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  generalize 2 ^ n = N at *
-  omega
-
-theorem uc22p20v_not_five_dvd_sub_one {n : ℕ} (hn : Odd n) : ¬ 5 ∣ 2 ^ n - 1 := by
-  have h := uc22p20v_two_pow_mod_five_odd hn
-  have hp : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  generalize 2 ^ n = N at *
-  omega
-
-theorem uc22p20v_not_three_dvd_add_one {n : ℕ} (hn : Even n) : ¬ 3 ∣ 2 ^ n + 1 := by
-  have h := uc22p20v_two_pow_mod_three_even hn
   generalize 2 ^ n = N at *
   omega
 
@@ -132,12 +94,6 @@ theorem uc22p20v_ne_two_of_dvd_add_one {n p : ℕ} (hn : 1 ≤ n) (hp : p.Prime)
   rintro rfl
   have hev : Even (2 ^ n) := (Nat.even_pow.2 ⟨even_two, by omega⟩)
   exact (Nat.not_even_iff_odd.2 hev.add_one) (even_iff_two_dvd.2 h)
-
-theorem uc22p20v_exists_prime_dvd_sub_one {n : ℕ} (hn : 2 ≤ n) : ∃ p : ℕ, p.Prime ∧ p ∣ 2 ^ n - 1 := by
-  have h4 : 4 ≤ 2 ^ n := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  exact ⟨(2 ^ n - 1).minFac, Nat.minFac_prime (by omega), Nat.minFac_dvd _⟩
 
 theorem uc22p20v_cast_eq_one {n p : ℕ} (h : p ∣ 2 ^ n - 1) : ((2 ^ n : ℕ) : ZMod p) = 1 := by
   have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
@@ -172,33 +128,6 @@ theorem uc22p20v_cast_three (n : ℕ) : ((2 ^ n : ℕ) : ZMod 3) = if Even n the
 theorem uc22p20v_orderOf_neg_one_three : orderOf (-1 : ZMod 3) = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact orderOf_eq_prime (by decide) (by decide)
-
-theorem uc22p20v_eP_three (n : ℕ) : eP (2 ^ n) 3 = if Even n then 1 else 2 := by
-  unfold eP
-  rw [uc22p20v_cast_three]
-  by_cases h : Even n
-  · rw [ite_eq_left h, ite_eq_left h, orderOf_one]
-  · rw [ite_eq_right h, ite_eq_right h]
-    exact uc22p20v_orderOf_neg_one_three
-
-theorem uc22p20v_eM_three (n : ℕ) : eM (2 ^ n) 3 = if Even n then 2 else 1 := by
-  unfold eM
-  rw [uc22p20v_cast_three]
-  by_cases h : Even n
-  · rw [ite_eq_left h, ite_eq_left h]
-    exact uc22p20v_orderOf_neg_one_three
-  · rw [ite_eq_right h, ite_eq_right h]
-    have h1 : (-(-1 : ZMod 3)) = 1 := by decide
-    exact (congrArg orderOf h1).trans orderOf_one
-
-theorem uc22p20v_eS_three (n : ℕ) : eS (2 ^ n) 3 = 1 := by
-  unfold eS
-  rw [uc22p20v_cast_three]
-  by_cases h : Even n
-  · rw [ite_eq_left h, one_pow, orderOf_one]
-  · rw [ite_eq_right h]
-    have h1 : ((-1 : ZMod 3)) ^ 2 = 1 := by decide
-    exact (congrArg orderOf h1).trans orderOf_one
 
 theorem uc22p20v_eP_of_dvd {n p : ℕ} (h : p ∣ 2 ^ n - 1) : eP (2 ^ n) p = 1 := by
   unfold eP
@@ -263,11 +192,11 @@ theorem uc22p20v_rkG2_of_eS {Q r : ℕ} (h : eS Q r = 1) : rkG2 Q r = 2 := by
   simp [h]
 
 theorem uc22p20v_eP_three_cases (n : ℕ) : eP (2 ^ n) 3 = 1 ∨ eP (2 ^ n) 3 = 2 := by
-  rw [uc22p20v_eP_three]
+  rw [S15.eP_two_pow_three]
   split_ifs <;> simp
 
 theorem uc22p20v_eM_three_cases (n : ℕ) : eM (2 ^ n) 3 = 1 ∨ eM (2 ^ n) 3 = 2 := by
-  rw [uc22p20v_eM_three]
+  rw [S15.eM_two_pow_three]
   split_ifs <;> simp
 
 theorem uc22p20v_four_le_rkLin_true_one {m Q r z : ℕ} (hr : r.Prime) (h : eP Q r = 1) (hm : 5 ≤ m)
@@ -355,9 +284,9 @@ theorem uc22p20v_card_center_dvd (hN : uc22p20rNativeGriess) {K : Type} [Group K
     rw [← hk, ← uc22p20v_card_table_eq,
       ← Nat.card_congr (hopfMultiplierEquivGriess (K ⧸ center K)).toEquiv]
     exact Nat.card_congr eM.toEquiv
-  have hdvd := uc22p20r_card_center_dvd_hopf (MulEquiv.refl (K ⧸ center K))
+  have hdvd := StandardType.l05nL4s_card_center_dvd_hopfMultiplier (MulEquiv.refl (K ⧸ center K))
   rw [hM'] at hdvd
-  exact CFSG.LocalAnalysis.RankThreeUC.S15.ksm_odd_dvd hodd hdvd
+  exact ksm_odd_dvd hodd hdvd
 
 theorem uc22p20v_center_eq_bot (hN : uc22p20rNativeGriess) {K : Type} [Group K] [Finite K]
     (hq : CFSG.Open.IsQuasisimple K) (hodd : Odd (Nat.card (center K))) {t : StatedLieTag} {m n : ℕ}
@@ -381,8 +310,8 @@ theorem uc22p20v_center_e7 (hN : uc22p20rNativeGriess) {K : Type} [Group K] [Fin
     (hM : LieModel (K ⧸ center K) .E7 m 2 n) : center K = ⊥ := by
   refine uc22p20v_center_eq_bot hN hq hodd hM ?_
   change (Nat.gcd 2 (2 ^ n - 1), 1) = (1, 1)
-  rw [CFSG.LocalAnalysis.RankThreeUC.S15.ksm_gcd_two_odd
-    (CFSG.LocalAnalysis.RankThreeUC.S15.ksm_odd_two_pow_sub_one hn)]
+  rw [ksm_gcd_two_odd
+    (odd_two_pow_sub_one' hn)]
 
 theorem uc22p20v_center_dvd_three_psl (hN : uc22p20rNativeGriess) {K : Type} [Group K] [Finite K]
     (hq : CFSG.Open.IsQuasisimple K) (hodd : Odd (Nat.card (center K))) {n : ℕ}
@@ -418,15 +347,6 @@ theorem uc22p20v_five_dvd_center_psu (hN : uc22p20rNativeGriess) {K : Type} [Gro
 end Centre
 
 section Models
-
-theorem uc22p20v_exc_model {G : Type} [Group G] {t : StatedLieTag} {m p f : ℕ}
-    (h : LieModel G t m p f) (ht : t ∈ CFSG.Blueprint.chevalleyExceptionalTags) :
-    m = 0 ∧ CFSG.Blueprint.ChevalleyExceptionalModel G t p f := by
-  rcases h with ⟨h, -⟩ | ⟨hm, -, h⟩ | ⟨-, h, -⟩ | ⟨-, h, -⟩
-  · exact absurd h (by revert ht; cases t <;> decide)
-  · exact ⟨hm, h⟩
-  · exact absurd h (by revert ht; cases t <;> decide)
-  · exact absurd h (by revert ht; cases t <;> decide)
 
 end Models
 

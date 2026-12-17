@@ -73,11 +73,6 @@ theorem exists_central_involution_of_normal {G : Type*} [Group G] [Finite G] {T 
     exact congrArg Subtype.val this
 
 
-theorem mem_autOn_iff_exists_conj {G : Type*} [Group G] {X V : Subgroup G} {a : MulAut V} :
-    a ∈ autOn X V ↔ ∃ (x : G) (hx : x ∈ Subgroup.normalizer (V : Set G)), x ∈ X ∧
-      conjAct V ⟨x, hx⟩ = a :=
-  CFSG.Quasithin.AutOn.mem_autOn_iff_exists
-
 namespace Hyp1421
 
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G}
@@ -133,7 +128,7 @@ theorem inf_centralizer_yOfL22_eq_bot (h : Hyp1421 G T M) (f : Facts1422 T M) :
   have hbot : autOn (yOfL22 T M) (VZ T M) = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
     intro σ hσ
-    obtain ⟨g, hgN, hgY, rfl⟩ := mem_autOn_iff_exists_conj.mp hσ
+    obtain ⟨g, hgN, hgY, rfl⟩ := AutOn.mem_autOn_iff_exists.mp hσ
     exact A4.conjAct_eq_one_iff.mpr (Subgroup.mem_centralizer_iff.mpr fun v hv =>
       (Subgroup.mem_centralizer_iff.mp (hVC hv) g hgY).symm)
   have := f.y_card
@@ -217,7 +212,7 @@ theorem vz_le_pCoreOf (h : Hyp1421 G T M) (f : Facts1422 T M) {H : Subgroup G}
   have hvU : v ∈ conjClosure (VZ T M) H := le_conjClosure (VZ T M) H hv
   have h1 := secMk_mem_secImg (A := Subgroup.normalizer (quasithinOmegaOneCenter T : Set G))
     (B := quasithinOmegaOneCenter T) (x := ⟨v, hvN⟩) hvU
-  have h2 := omegaOneCenterOf_le _ (h26.1 h1)
+  have h2 := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ (h26.1 h1)
   exact (secMk_mem_secImg_iff hZQ).mp h2
 
 theorem lemma1422Data (h : Hyp1421 G T M) (f : Facts1422 T M) :

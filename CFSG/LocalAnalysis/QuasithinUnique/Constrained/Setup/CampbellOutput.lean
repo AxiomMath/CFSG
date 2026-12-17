@@ -35,7 +35,7 @@ theorem natural_center_Sylow_translate_produces_output [Finite G] [Finite k]
     Vmod_le_Ecore.trans (Ecore_le_core.trans (core_le_sylow S))
   have hVn : ((Vmod G).subgroupOf (S : Subgroup G)).Normal := inferInstance
   have hVe : CFSG.IsElementaryAbelian 2 (Vmod G) :=
-    isElementaryAbelian_iff.mpr ⟨fun a ha b hb =>
+    RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mpr ⟨fun a ha b hb =>
       Ecore_commute (Vmod_le_Ecore ha) (Vmod_le_Ecore hb), fun a ha => Vmod_sq ha⟩
   have hSV : ⁅(S : Subgroup G), Vmod G⁆ ≤ Subgroup.centralizer ((S : Subgroup G) : Set G) := by
     rw [h.sylow_commutator_Vmod]; exact inf_le_right

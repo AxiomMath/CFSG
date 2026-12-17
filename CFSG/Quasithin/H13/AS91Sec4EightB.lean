@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.AS91Sec4EightC
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -428,7 +430,7 @@ theorem mem_Bb_of_centralizes {φ : ↥D.Mb} (hφ : φ ∈ D.Cb) (hcent : ∀ b 
     exact mem_normalizer_fintype fun b hb => D.conj_mem_Bb hsK.1 hb
   have hsup : K ≤ D.Bb ⊔ zpowers (s : ↥D.Mb) := by
     have hle : D.Bb ⊔ zpowers (s : ↥D.Mb) ≤ K := sup_le hBK ((zpowers_le).mpr hsK)
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hN
+    have h1 := nfCard_sup_mul_card_inf hN
     have hinf : Nat.card ↥(zpowers (s : ↥D.Mb) ⊓ D.Bb) = 1 := by
       have h7 : Nat.card ↥(zpowers (s : ↥D.Mb) ⊓ D.Bb) ∣ 7 := by
         rw [← hs', ← Nat.card_zpowers]
@@ -441,7 +443,7 @@ theorem mem_Bb_of_centralizes {φ : ↥D.Mb} (hφ : φ ∈ D.Cb) (hcent : ∀ b 
     rw [Subgroup.eq_of_le_of_card_ge hle (by rw [h1, hcardK])]
   have hconj : ∀ {x : ↥D.Mb}, x ∈ D.C3 → ∃ a : ℤ, x * (s : ↥D.Mb) * x⁻¹ = (s : ↥D.Mb) ^ a := by
     intro x hx
-    obtain ⟨n, hn, y, hy, hny⟩ := exists_mul_of_mem_sup hN (hsup (hnorm hx.2 hsK))
+    obtain ⟨n, hn, y, hy, hny⟩ := sixK_mem_sup_factor hN (hsup (hnorm hx.2 hsK))
     obtain ⟨a, rfl⟩ := mem_zpowers_iff.mp hy
     refine ⟨a, ?_⟩
     have hcomm : Commute n ((s : ↥D.Mb) ^ a) :=

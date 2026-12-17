@@ -8,6 +8,8 @@ public import CFSG.Certificates.Kernel.BabyMonster.PairSound
 public import CFSG.Monster.B.Pinned.Primes.ThreeWords
 public import CFSG.Monster.B.Pinned.Primes.Data
 public import CFSG.Monster.B.Cbar.SimpleBase
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -78,24 +80,22 @@ theorem bcomm_of {G : Type*} [Group G] {a b z : G} {k : ℕ} (h : a * b = b * a 
   rw [bcomm, mul_assoc (a⁻¹ * b⁻¹), h]
   group
 
-theorem conj_ne_one {G : Type*} [Group G] {a b : G} (h : b ≠ 1) : a⁻¹ * b * a ≠ 1 := by
-  intro e
-  apply h
-  calc b = a * (a⁻¹ * b * a) * a⁻¹ := by group
-    _ = 1 := by rw [e]; group
-
+set_option maxRecDepth 100000 in
 theorem x20_ne_one (t : ℕ) (h0 : 0 < t) (h40 : t < 40) :
     xThree ^ t ≠ 1 := by
   intro e
   have h := orbOK_sound (V := CFSG.KC.BM.Three.Vox) (A := CFSG.KC.BM.Three.t79) (m := 40)
-    (m₁ := 39) rfl (by norm_num) CFSG.KC.BM.Three.wf_t79 CFSG.KC.BM.Three.ox_orb t h0 h40
+    (m₁ := 39) rfl (by norm_num) CFSG.KC.BM.Three.wf_t79
+    (by unfold CFSG.KC.BM.orbOK; convert CFSG.KC.BM.Three.ox_orb using 0) t h0 h40
   rw [← three_bridge.1, ← map_pow, e, map_one] at h
   exact h rfl
 
+set_option maxRecDepth 100000 in
 theorem h4_ne_one : hThree ^ 4 ≠ 1 := by
   intro e
   have h := orbOK_sound (V := CFSG.KC.BM.Three.Voh) (A := CFSG.KC.BM.Three.t58) (m := 8)
-    (m₁ := 7) rfl (by norm_num) CFSG.KC.BM.Three.wf_t58 CFSG.KC.BM.Three.oh_orb 4 (by norm_num)
+    (m₁ := 7) rfl (by norm_num) CFSG.KC.BM.Three.wf_t58
+    (by unfold CFSG.KC.BM.orbOK; convert CFSG.KC.BM.Three.oh_orb using 0) 4 (by norm_num)
     (by norm_num)
   rw [← three_bridge.2, ← map_pow, e, map_one] at h
   exact h rfl
@@ -143,13 +143,13 @@ theorem fact3161 :
   · rw [qThree_eq]; exact C.pow i.val (by omega)
   · fin_cases i
     · exact hq0
-    · exact conj_ne_one (a := xThree) hq0
-    · exact conj_ne_one (a := hThree) hq0
-    · exact conj_ne_one (a := xThree * xThree) hq0
-    · exact conj_ne_one (a := xThree * hThree) hq0
-    · exact conj_ne_one (a := hThree * xThree) hq0
-    · exact conj_ne_one (a := hThree * hThree) hq0
-    · exact conj_ne_one (a := xThree * xThree * xThree) hq0
+    · exact CFSG.Sporadic.SuzRecog.SuzL34.conj_ne_one (g := xThree) hq0
+    · exact CFSG.Sporadic.SuzRecog.SuzL34.conj_ne_one (g := hThree) hq0
+    · exact CFSG.Sporadic.SuzRecog.SuzL34.conj_ne_one (g := xThree * xThree) hq0
+    · exact CFSG.Sporadic.SuzRecog.SuzL34.conj_ne_one (g := xThree * hThree) hq0
+    · exact CFSG.Sporadic.SuzRecog.SuzL34.conj_ne_one (g := hThree * xThree) hq0
+    · exact CFSG.Sporadic.SuzRecog.SuzL34.conj_ne_one (g := hThree * hThree) hq0
+    · exact CFSG.Sporadic.SuzRecog.SuzL34.conj_ne_one (g := xThree * xThree * xThree) hq0
   · rw [zThree_eq]; exact C.pow 8 le_rfl
   · rw [qThree_eq, zThree_eq]; exact C.cen i.val i.isLt
   · rw [qThree_eq, qThree_eq, zThree_eq]

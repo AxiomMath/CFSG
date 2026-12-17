@@ -42,7 +42,7 @@ theorem weylAct_f4PhiSix (x : RootSpace .F4) :
   have h : (weylAct .F4 f4PhiSix).toLinearEquiv.toLinearMap =
       -(weylAct .F4 (f4Coxeter ^ 4)).toLinearEquiv.toLinearMap := by
     refine (basis .F4).ext fun k => ?_
-    simp only [LinearEquiv.coe_coe, LinearIsometryEquiv.coe_toLinearEquiv, LinearMap.neg_apply,
+    simp only [LinearEquiv.coe_toLinearMap, LinearIsometryEquiv.coe_toLinearEquiv, LinearMap.neg_apply,
       basis_apply, weylAct_ofLattice, f4PhiSix_smul, ofLattice_neg]
   exact congrArg (fun f : RootSpace .F4 →ₗ[ℝ] RootSpace .F4 => f x) h
 

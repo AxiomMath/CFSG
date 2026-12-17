@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.Misc.L52
 public import Mathlib.Tactic.IntervalCases
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -22,23 +25,6 @@ theorem map_rel {α β γ : Type} {R : β → γ → Prop} {f : α → β} {g : 
     (h : ∀ x, R (f x) (g x)) : ∀ L : List α, List.Forall₂ R (L.map f) (L.map g)
   | [] => .nil
   | a :: L => .cons (h a) (map_rel h L)
-
-theorem filter_rel {α β : Type} {R : α → β → Prop} {p : α → Bool} {q : β → Bool}
-    (hpq : ∀ a b, R a b → p a = q b) :
-    ∀ {L : List α} {M : List β}, List.Forall₂ R L M → List.Forall₂ R (L.filter p) (M.filter q)
-  | _, _, .nil => .nil
-  | _, _, .cons (a := a) (b := b) h t => by
-    rw [List.filter_cons, List.filter_cons, hpq a b h]
-    split
-    · exact .cons h (filter_rel hpq t)
-    · exact filter_rel hpq t
-
-theorem all_rel {α β : Type} {R : α → β → Prop} {f : α → Bool} {g : β → Bool}
-    (hfg : ∀ a b, R a b → f a = g b) :
-    ∀ {L : List α} {M : List β}, List.Forall₂ R L M → L.all f = M.all g
-  | _, _, .nil => rfl
-  | _, _, .cons (a := a) (b := b) h t => by
-    rw [List.all_cons, List.all_cons, hfg a b h, all_rel hfg t]
 
 theorem testBit_pkR (f : ℕ → Bool) : ∀ n p, (pkR f n).testBit p = (decide (p < n) && f p)
   | 0, p => by
@@ -82,16 +68,12 @@ theorem testBit_31 (j : ℕ) : Nat.testBit 31 j = decide (j < 5) := by
   have h := Nat.testBit_two_pow_sub_one 5 j
   simpa using h
 
-theorem lor_eq (a b : ℕ) : Nat.lor a b = a ||| b := rfl
-theorem xor_eq (a b : ℕ) : Nat.xor a b = a ^^^ b := rfl
-theorem land_eq (a b : ℕ) : Nat.land a b = a &&& b := rfl
-theorem shiftLeft_eq' (a b : ℕ) : Nat.shiftLeft a b = a <<< b := rfl
 theorem shiftRight_eq' (a b : ℕ) : Nat.shiftRight a b = a >>> b := rfl
 
 theorem testBit_selN (A i k B j : ℕ) :
     (selN A i k B).testBit j = (decide (j < 5) && A.testBit (5 * i + k) && B.testBit (5 * k + j)) := by
   unfold selN rowN
-  simp only [Nat.add_eq, Nat.mul_eq, land_eq, shiftRight_eq']
+  simp only [Nat.add_eq, Nat.mul_eq, CFSG.raw_land, shiftRight_eq']
   cases A.testBit (5 * i + k)
   · simp
   · simp only [_root_.Bool.cond_true, Nat.testBit_and, Nat.testBit_shiftRight, testBit_31, Bool.and_true]
@@ -105,7 +87,7 @@ theorem mMulN_bit (X Y : ℕ) {i j : ℕ} (hi : i < 5) (hj : j < 5) :
         (X.testBit (5 * i + 3) && Y.testBit (5 * 3 + j)) ^^
         (X.testBit (5 * i + 4) && Y.testBit (5 * 4 + j))) := by
   interval_cases i <;> interval_cases j <;>
-    simp only [mMulN, prodRowN, lor_eq, xor_eq, shiftLeft_eq', Nat.testBit_or, Nat.testBit_xor,
+    simp only [mMulN, prodRowN, CFSG.raw_lor, CFSG.raw_xor, CFSG.r_shl, Nat.testBit_or, Nat.testBit_xor,
       Nat.testBit_shiftLeft, testBit_selN] <;> simp
 
 theorem rep_mMul {A B : List Bool} {X Y : ℕ} (hA : Rep A X) (hB : Rep B Y) :
@@ -186,15 +168,15 @@ theorem l52CheckY_eq {y : List Bool} {Y : ℕ} (hy : Rep y Y) : l52CheckY y = l5
   unfold l52StepN
   have hp : RepL ((List.range 8).map (mPow (mPow y k))) ((List.range 8).map (mPowN (mPowN Y k))) :=
     rep_pw fun m => rep_mPow (rep_mPow hy k) m
-  have hc := filter_rel (p := fun u => (List.range' 1 6).all fun i =>
+  have hc := fa_filter (p := fun u => (List.range' 1 6).all fun i =>
       isUT (cj5 ((List.range 8).map (mPow (mPow y k))) u i))
     (q := fun u => (List.range' 1 6).all fun i =>
       isUTN (cj5N ((List.range 8).map (mPowN (mPowN Y k))) u i))
     (fun a X ha => all_congr' _ fun i _ => rep_isUT (rep_cj5 hp ha i))
     (map_rel rep_ofCode (bools 10))
-  exact all_rel (fun a X ha => all_rel (fun b Y hb => by rw [commAll5_eq hp ha hb])
-      (filter_rel (fun b Y hb => condB5_eq hp hb) hc))
-    (filter_rel (fun a X ha => condA5_eq hp ha) hc)
+  exact all_f2 (fun a X ha => all_f2 (fun b Y hb => by rw [commAll5_eq hp ha hb])
+      (fa_filter (fun b Y hb => condB5_eq hp hb) hc))
+    (fa_filter (fun a X ha => condA5_eq hp ha) hc)
 
 theorem l52Check_eq : l52Check = l52CheckN := by
   unfold l52Check l52CheckN

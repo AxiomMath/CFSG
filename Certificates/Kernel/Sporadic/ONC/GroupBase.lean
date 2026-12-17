@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.Sporadic.ON2.Split
 public import CFSG.Sporadic.Bridge.ONSurjBase
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,24 +14,15 @@ open Matrix CFSG.Sporadic.ON CFSG.Sporadic.ON.Native CFSG.F3.Native CFSG.Sporadi
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Perm.Native CFSG.Sporadic.Bridge
 open CFSG.Sporadic.Bridge.ON CFSG.Sporadic.Bridge.ONGPL.Native TauCeti CFSG.Sporadic.ON.Kernel
 
-theorem facts : matrixChecks () = true ∧
-    CFSG.Sporadic.ON.Native.orbitOK nPts (colsA ()) (colsB ()) (orbitData ()) posOrb 3 = true ∧
-    negOK nPts (orbitData ()) (negTable (orbitData ()) posOrb) = true ∧
-    basisChecks (basisRows (orbitData ())) basisXLit = true ∧
-    supportChecks (orbitData ()) (basisRows (orbitData ())) basisXLit = true ∧
-    invOK nPts (orbitData ()).alpha (invT nPts (orbitData ()).alpha) = true ∧
-    invOK nPts (orbitData ()).beta (invT nPts (orbitData ()).beta) = true :=
-  CertificateChecks.KernelSpor.ON2.facts272164
-
 theorem mA_sq : mA * mA = 1 := by
-  have h := facts.1
+  have h := CertificateChecks.KernelSpor.ON2.facts272164.1
   unfold matrixChecks at h
   simp only [Bool.and_eq_true] at h
   have e := toMat_eq_of_eqM h.1
   rwa [toMat_mul rowsA_size rowsWF_rowsA rowsWF_rowsA, toMat_idM, toMat_rowsA] at e
 
 theorem mB_pow : mB ^ 4 = 1 := by
-  have h := facts.1
+  have h := CertificateChecks.KernelSpor.ON2.facts272164.1
   unfold matrixChecks at h
   simp only [Bool.and_eq_true] at h
   have e := toMat_eq_of_eqM h.2
@@ -74,7 +66,7 @@ theorem mat0_ga : mat0 ga0 = mA := rfl
 theorem mat0_gb : mat0 gb0 = mB := rfl
 
 theorem closure_gab0 : Subgroup.closure ({ga0, gb0} : Set J0) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({gA0, gB0} : Set (GL (Fin 154) (ZMod 3)))
   convert h using 2
   ext x
@@ -94,7 +86,7 @@ theorem orbit_parts : (orbitData ()).keys.size = nPts ∧ (orbitData ()).alpha.s
       (orbitData ()).keys[ap (orbitData ()).alpha i]! = mulVecT (colsA ()) (orbitData ()).keys[i]! ∧
       ap (orbitData ()).beta i < nPts ∧
       (orbitData ()).keys[ap (orbitData ()).beta i]! = mulVecT (colsB ()) (orbitData ()).keys[i]! := by
-  have h := facts.2.1
+  have h := CertificateChecks.KernelSpor.ON2.facts272164.2.1
   unfold CFSG.Sporadic.ON.Native.orbitOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
@@ -188,7 +180,7 @@ theorem rep_gb0 : Rep nPts (orbitData ()).beta gb0 := by
 theorem basis_parts0 : chainQ.size = 154 ∧ (∀ t < chainQ.size, chainQ[t]! < nPts) ∧
     basisXLit.size = 154 ∧ (∀ x ∈ basisXLit, x.wf = true) ∧
     mulW 154 basisXLit (basisRows (orbitData ())) = idW 154 := by
-  have h := facts.2.2.2.1
+  have h := CertificateChecks.KernelSpor.ON2.facts272164.2.2.2.1
   unfold basisChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, Array.all_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
@@ -255,7 +247,7 @@ theorem eq_of_tupleEq0 {g h : J0} {X Y : Table} (hX : Rep nPts X g) (hY : Rep nP
     apply sep0
     intro t ht
     simp only [tupleEq, Bool.and_eq_true, beq_iff_eq, apT_size] at e
-    have := (allIn_eq_true.1 e.2) t (Nat.zero_le _) ht
+    have := (CFSG.KS.PK.mth_allIn_iff.1 e.2) t (Nat.zero_le _) ht
     simp only [beq_iff_eq] at this
     rw [apT_get _ _ ht, apT_get _ _ ht, hX _ (chainQ_lt0 ht), hY _ (chainQ_lt0 ht)] at this
     rw [idx_mul, this, idx_inv_idx]
@@ -267,7 +259,7 @@ theorem eq_one_of_tupleEq0 {g : J0} {X : Table} (hX : Rep nPts X g)
   apply sep0
   intro t ht
   simp only [tupleEq, Bool.and_eq_true, beq_iff_eq] at h
-  have := (allIn_eq_true.1 h.2) t (Nat.zero_le _) ht
+  have := (CFSG.KS.PK.mth_allIn_iff.1 h.2) t (Nat.zero_le _) ht
   simp only [beq_iff_eq] at this
   rw [apT_get _ _ ht, hX _ (chainQ_lt0 ht)] at this
   exact this
@@ -279,9 +271,9 @@ theorem rep_genT0 (z : ℤ) : Rep nPts (genT (orbitData ()) z) (genG0 z) := by
   unfold genT genG0
   split_ifs
   · exact rep_ga0
-  · exact Rep.inv_of_invOK rep_ga0 facts.2.2.2.2.2.1
+  · exact Rep.inv_of_invOK rep_ga0 CertificateChecks.KernelSpor.ON2.facts272164.2.2.2.2.2.1
   · exact rep_gb0
-  · exact Rep.inv_of_invOK rep_gb0 facts.2.2.2.2.2.2
+  · exact Rep.inv_of_invOK rep_gb0 CertificateChecks.KernelSpor.ON2.facts272164.2.2.2.2.2.2
 
 @[expose] noncomputable def img0 (k : ℕ) : J0 := wordG genG0 imgWords[k]!
 

@@ -26,8 +26,6 @@ theorem f4_add_sq_eq_zero_iff (a : F4) : a + a ^ 2 = 0 ↔ a ^ 2 = a := by
 
 theorem f4_omega_add_sq : F4.ω + F4.ω ^ 2 = 1 := by decide
 
-theorem f4_one_add_one : (1 : F4) + 1 = 0 := by decide
-
 theorem f4_sq_add {a b : F4} (ha : a ^ 2 = a) (hb : b ^ 2 = b) : (a + b) ^ 2 = a + b := by
   linear_combination ha + hb + F4.two_eq_zero * (a * b)
 

@@ -5,19 +5,14 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 public import CFSG.LocalAnalysis.ComponentInitial.DerivedFixedLayer
 public import CFSG.LocalAnalysis.StandardType.GGLayerCenterCyclicTransfer
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.Open
-
-private theorem ggFix_conj_eq_centralizer_aux {X : Type*} [Group X] (d : X) :
-    ggFix (MulAut.conj d) = Subgroup.centralizer ({d} : Set X) := by
-  ext x
-  rw [mem_ggFix, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul]
-  exact eq_comm
 
 private theorem isComponentOf_map_centralizer_of_central_cover_aux
     {X Y : Type*} [Group X] [Group Y] (f : X →* Y) (hf : Function.Surjective f)
@@ -65,24 +60,6 @@ private theorem eq_one_of_mem_ker_of_pow_three_eq_one {X Y : Type*} [Group X] [G
   have hzmem : z ∈ (⊥ : Subgroup X) := hzbot ▸ Subgroup.mem_zpowers z
   simpa using hzmem
 
-private theorem mem_normalizer_map_aux {G H : Type*} [Group G] [Group H] (f : G →* H)
-    {K : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (K : Set G)) :
-    f g ∈ Subgroup.normalizer (K.map f : Set H) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨g * x * g⁻¹, (hg x).1 hx, by simp only [map_mul, map_inv]⟩
-  · rintro ⟨x, hx, hxeq⟩
-    have hy : y = f (g⁻¹ * x * g) := by
-      calc y = (f g)⁻¹ * (f g * y * (f g)⁻¹) * f g := by group
-        _ = (f g)⁻¹ * f x * f g := by rw [← hxeq]
-        _ = f (g⁻¹ * x * g) := by simp only [map_mul, map_inv]
-    rw [hy]
-    refine ⟨g⁻¹ * x * g, ?_, rfl⟩
-    exact (hg (g⁻¹ * x * g)).2 (by
-      rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group])
-
 
 private theorem mem_ggAutomizer_map_of_mem {G₁ G₂ : Type} [Group G₁] [Group G₂]
     {f : G₁ →* G₂} {A B : Subgroup G₁} {B' : Subgroup G₂} (hB : B.map f = B')
@@ -98,40 +75,6 @@ private theorem mem_ggAutomizer_map_of_mem {G₁ G₂ : Type} [Group G₁] [Grou
   obtain ⟨b, rfl⟩ := e.surjective b'
   simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
   rw [he (φ b), he b, hgind b, map_mul, map_mul, map_inv]
-
-private theorem map_subtype_centralizer_singleton_aux {G : Type*} [Group G]
-    (C : Subgroup G) (b : C) :
-    (Subgroup.centralizer ({b} : Set C)).map C.subtype =
-      C ⊓ Subgroup.centralizer ({(b : G)} : Set G) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, (commute_iff_eq (y : G) (b : G)).mpr
-      (by simpa using congrArg Subtype.val hy)⟩
-  · rintro ⟨hx, hxb⟩
-    exact ⟨⟨x, hx⟩, Subtype.ext hxb, rfl⟩
-
-private theorem mem_normalizer_subgroupOf_of_map_subtype {G : Type} [Group G]
-    {L : Subgroup G} {H' : Subgroup ↥L} {g : ↥L}
-    (hg : (g : G) ∈ Subgroup.normalizer (H'.map L.subtype : Set G)) :
-    g ∈ Subgroup.normalizer (H' : Set ↥L) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro x
-  constructor
-  · intro hx
-    have hmap : L.subtype (g * x * g⁻¹) ∈ H'.map L.subtype := by
-      have h1 := (hg (L.subtype x)).1 (Subgroup.mem_map_of_mem L.subtype hx)
-      convert h1 using 2
-      rfl
-    exact (Subgroup.mem_map_iff_mem L.subtype_injective).1 hmap
-  · intro hx
-    have h1 : L.subtype x ∈ H'.map L.subtype :=
-      (hg (L.subtype x)).2 (by
-        convert Subgroup.mem_map_of_mem L.subtype hx using 2
-        rfl)
-    exact (Subgroup.mem_map_iff_mem L.subtype_injective).1 h1
 
 private theorem mem_normalizer_of_map_mem_normalizer {X Y : Type*} [Group X] [Group Y]
     [Finite X] (f : X →* Y) (hker : f.ker ≤ Subgroup.center X)
@@ -298,11 +241,11 @@ theorem ggTBCReflCoreIn_iff {G : Type} [Group G] [Finite G] {r : ℕ} (L : Subgr
         (L ⊓ Subgroup.centralizer ({d} : Set G)) := by
       have h1 := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff
         (f := L.subtype) L.subtype_injective).2 hJ'
-      rwa [map_subtype_centralizer_singleton_aux L d'] at h1
+      rwa [map_subtype_centralizer L d'] at h1
     have hφmem : φ ∈ ggAutomizer (L ⊓ Subgroup.centralizer ({d} : Set G)) H := by
       have h := mem_ggAutomizer_map_of_mem (f := L.subtype)
         (A := Subgroup.centralizer ({d'} : Set ↥L)) (B := H') (B' := H) rfl eH heH hφ'mem
-      rw [map_subtype_centralizer_singleton_aux L d'] at h
+      rw [map_subtype_centralizer L d'] at h
       exact h
     have hφrefl : GGIsReflection 3 φ :=
       ggIsReflection_congr_of_mulEquiv eH hφ'refl.1 hφ'refl.2
@@ -312,7 +255,7 @@ theorem ggTBCReflCoreIn_iff {G : Type} [Group G] [Finite G] {r : ℕ} (L : Subgr
       obtain ⟨g, hgJ, hgN, hgind⟩ := mem_ggAutomizer_iff.mp hmem
       obtain ⟨g', hg'J', rfl⟩ := Subgroup.mem_map.mp hgJ
       refine mem_ggAutomizer_iff.mpr ⟨g', hg'J', ?_, ?_⟩
-      · exact mem_normalizer_subgroupOf_of_map_subtype hgN
+      · exact RankThree.PartTwo.Sec6.mem_normalizer_of_mem_normalizer_map hgN
       · intro b'
         apply L.subtype_injective
         rw [map_mul, map_inv]
@@ -362,7 +305,7 @@ theorem ggTBCReflCoreIn_iff {G : Type} [Group G] [Finite G] {r : ℕ} (L : Subgr
         (Subgroup.centralizer ({d'} : Set ↥L)) := by
       refine (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff
         (f := L.subtype) L.subtype_injective).mp ?_
-      rw [map_subtype_centralizer_singleton_aux L d',
+      rw [map_subtype_centralizer L d',
         Subgroup.map_subgroupOf_eq_of_le hJleL]
       exact hJ
     have hφeq : MulAut.congr eH φ' = φ := by
@@ -382,7 +325,7 @@ theorem ggTBCReflCoreIn_iff {G : Type} [Group G] [Finite G] {r : ℕ} (L : Subgr
             (show g ∈ Subgroup.centralizer ({d} : Set G) from hgC.2)
         simpa only [Subgroup.coe_mul] using hgd
       have hg'N : g' ∈ Subgroup.normalizer (H' : Set ↥L) := by
-        apply mem_normalizer_subgroupOf_of_map_subtype
+        apply RankThree.PartTwo.Sec6.mem_normalizer_of_mem_normalizer_map
         rw [Subgroup.map_subgroupOf_eq_of_le hHL]
         exact hgN
       refine mem_ggAutomizer_iff.mpr ⟨g', hg'C, hg'N, ?_⟩
@@ -424,7 +367,7 @@ theorem ggTBCReflCoreIn_iff {G : Type} [Group G] [Finite G] {r : ℕ} (L : Subgr
           MulEquiv.apply_symm_apply]
       have hψ'mem : MulAut.congr eH.symm ψ ∈ ggAutomizer J' H' := by
         refine mem_ggAutomizer_iff.mpr ⟨g', hg'J', ?_, ?_⟩
-        · apply mem_normalizer_subgroupOf_of_map_subtype
+        · apply RankThree.PartTwo.Sec6.mem_normalizer_of_mem_normalizer_map
           rw [Subgroup.map_subgroupOf_eq_of_le hHL]
           exact hjN
         · intro b'

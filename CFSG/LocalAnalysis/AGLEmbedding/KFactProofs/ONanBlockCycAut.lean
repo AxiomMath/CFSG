@@ -11,7 +11,7 @@ open CFSG.Open
 theorem aut5Le_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (h : Aut5Le X) :
     Aut5Le Y := by
   intro W hW
-  have h1 := h (W.map (MulAut.congr e).symm.toMonoidHom) (isElemAbelian_map _ hW)
+  have h1 := h (W.map (MulAut.congr e).symm.toMonoidHom) (StandardType.ExcFrames.isElemAbelian_map_frame _ hW)
   rwa [Subgroup.card_map_of_injective (MulAut.congr e).symm.injective] at h1
 
 theorem aut5Le_of_not_sq_dvd {Y : Type*} [Group Y] [Finite Y] (h : ¬ 25 ∣ Nat.card (MulAut Y)) :

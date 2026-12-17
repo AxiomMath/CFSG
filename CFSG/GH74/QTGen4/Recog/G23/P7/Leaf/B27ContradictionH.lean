@@ -45,13 +45,13 @@ theorem orderOf_e4 (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H₂ e) :
 
 theorem orderOf_e4z (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H₂ e) :
     orderOf (e 4 * zOf e) = 2 := by
-  have hcomm : e 4 * zOf e = zOf e * e 4 := zOf_central hone hlet (e 4) (e4_mem_H hlet)
+  have hcomm : e 4 * zOf e = zOf e * e 4 := zOf_central hone hlet (e 4) (MS.letters_mem_H hlet)
   apply orderOf_eq_prime
   · rw [pow_two]
     calc e 4 * zOf e * (e 4 * zOf e) = e 4 * (zOf e * e 4) * zOf e := by group
       _ = e 4 * (e 4 * zOf e) * zOf e := by rw [← hcomm]
       _ = (e 4 * e 4) * (zOf e * zOf e) := by group
-      _ = 1 := by rw [e4_sq hlet, zOf_mul_self hone hlet, mul_one]
+      _ = 1 := by rw [e4_sq hlet, zOf_sq hone hlet, mul_one]
   · intro h
     apply e4_not_mem_K hone hlet
     have h' : e 4 = (zOf e)⁻¹ := by

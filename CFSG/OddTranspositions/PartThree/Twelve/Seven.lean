@@ -10,6 +10,8 @@ import CFSG.OddTranspositions.PartThree.Twelve.Five
 import CFSG.OddTranspositions.PartThree.Nine.Setup
 import CFSG.OddTranspositions.O4PairTenWidth
 import CFSG.OddTranspositions.Width
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -23,17 +25,6 @@ section Dihedral
 
 variable {X : Type} [Group X] [Finite X] {E : Set X}
 
-omit [Finite X] in
-theorem conj_pow_mul_eq_inv {a b : X} (ha : a * a = 1) (hb : b * b = 1) (m : ℕ) :
-    a * (a * b) ^ m * a⁻¹ = ((a * b) ^ m)⁻¹ := by
-  have hai : a⁻¹ = a := (eq_inv_of_mul_eq_one_left ha).symm
-  have hbi : b⁻¹ = b := (eq_inv_of_mul_eq_one_left hb).symm
-  have h1 : a * (a * b) * a⁻¹ = (a * b)⁻¹ := by
-    rw [mul_inv_rev, hai, hbi]
-    calc a * (a * b) * a = (a * a) * b * a := by group
-      _ = b * a := by rw [ha, one_mul]
-  rw [← conj_pow, h1, inv_pow]
-
 theorem orderOf_mul_le_ncard_inter_closure (hE : IsOddTransp E)
     (hN : ∀ g : X, ∀ x ∈ E, g * x * g⁻¹ ∈ E) {a b : X} (ha : a ∈ E) (hb : b ∈ E)
     (hab : ¬ Commute a b) :
@@ -46,7 +37,7 @@ theorem orderOf_mul_le_ncard_inter_closure (hE : IsOddTransp E)
   have hkpos : 0 < k := hodd.pos
   have hconj : ∀ j : ℕ, (a * b) ^ (2 * j) * a = (a * b) ^ j * a * ((a * b) ^ j)⁻¹ := by
     intro j
-    have h1 := conj_pow_mul_eq_inv ha2 hb2 j
+    have h1 := dih_left_pow ha2 hb2 j
     have hai : a⁻¹ = a := (eq_inv_of_mul_eq_one_left ha2).symm
     rw [hai] at h1
     calc (a * b) ^ (2 * j) * a = (a * b) ^ j * ((a * b) ^ j * a) := by
@@ -134,7 +125,7 @@ theorem orderOf_mul_mk_eq (hE : IsOddTransp E) {N : Subgroup X} [N.Normal]
   have hz : (a * b) ^ m ∈ N := by
     rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_pow, hm, pow_orderOf_eq_one]
   have hzc := hNZ hz
-  have h1 := conj_pow_mul_eq_inv ha2 hb2 m
+  have h1 := dih_left_pow ha2 hb2 m
   rw [show a * (a * b) ^ m * a⁻¹ = (a * b) ^ m by
     rw [Subgroup.mem_center_iff.mp hzc a, mul_inv_cancel_right]] at h1
   have h2 : (a * b) ^ (2 * m) = 1 := by

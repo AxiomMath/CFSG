@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddR
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdNineLin
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.LocalAnalysis.SectionRank.ClassicalEven.Torus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankProj
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -40,55 +44,9 @@ theorem torusDiag_spFam_mem (t : Fin 2 → Fˣ) : torusDiag (spFam t) ∈ Stated
   rw [torusDiag_spFam]
   exact (torusHom t : StatedSp 2 F).2
 
-theorem two_le_pRank_psp_of_dvd {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
-    (hdvd : p ∣ Nat.card F - 1) :
-    2 ≤ CFSG.Open.pRank p (⊤ : Subgroup (StatedProj (StatedSp 2 F))) := by
-  obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) p (by rw [Nat.card_units]; exact hdvd)
-  have hζ1 : ζ ≠ 1 := by
-    rintro rfl
-    rw [orderOf_one] at hζ
-    exact hp.out.one_lt.ne hζ
-  have hpow (i : Fin 2) : torusDiag (spFam (Pi.mulSingle i ζ)) ^ p = 1 := by
-    rw [← map_pow, spFam_pow, ← Pi.mulSingle_pow, ← hζ, pow_orderOf_eq_one, Pi.mulSingle_one]
-    have : spFam (1 : Fin 2 → Fˣ) = 1 := by
-      funext j
-      rcases j with j | j <;> simp [spFam]
-    rw [this, map_one]
-  have hent {d d' : (Fin 2 ⊕ Fin 2) → Fˣ} (h : torusDiag d = torusDiag d') (i : Fin 2 ⊕ Fin 2) :
-      d i = d' i := congrFun (torusDiag_injective h) i
-  refine two_le_pRank_statedProj (H := StatedSp 2 F) (x := torusDiag (spFam (Pi.mulSingle 0 ζ)))
-    (y := torusDiag (spFam (Pi.mulSingle 1 ζ))) (torusDiag_spFam_mem _) (torusDiag_spFam_mem _)
-    (hpow 0) (hpow 1) ((Commute.all _ _).map torusDiag) ?_ ?_
-  · rintro ⟨c, hc⟩
-    rw [scalar_eq_torusDiag] at hc
-    have e0 := hent hc (Sum.inl 0)
-    have e1 := hent hc (Sum.inl 1)
-    simp [spFam] at e0 e1
-    exact hζ1 (e0.symm.trans e1)
-  · rintro n c ⟨c', rfl⟩ h
-    rw [← map_pow, spFam_pow, scalar_eq_torusDiag, ← map_mul] at h
-    have e0 := hent h (Sum.inl 0)
-    have e1 := hent h (Sum.inl 1)
-    have e2 := hent h (Sum.inr 0)
-    simp [spFam, Pi.mulSingle_apply] at e0 e1 e2
-    rw [e1] at e0 e2
-    have hn1 : ζ ^ n = ζ⁻¹ := eq_inv_of_mul_eq_one_left e0
-    rw [hn1, inv_inv] at e2
-    have h2 : ζ ^ 2 = 1 := by
-      calc ζ ^ 2 = ζ * ζ := by simp only [pow_succ, pow_zero, one_mul]
-        _ = 1 := e2
-    have hd2 : p ∣ 2 := hζ ▸ orderOf_dvd_of_pow_eq_one h2
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp hd2)
-
 end Torus
 
 section Interface
-
-theorem three_dvd_two_pow_sub_one_of_even {n : ℕ} (hn : Even n) : 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h : 2 ^ (k + k) - 1 = 4 ^ k - 1 := by rw [← two_mul, pow_mul]; norm_num
-  rw [h]
-  simpa using Nat.sub_one_dvd_pow_sub_one 4 k
 
 theorem exists_prime_pRank_psp4 {X : Type} [Group X] [Finite X] {m n : ℕ} (hn : 2 ≤ n)
     (hX : ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 2 ^ m ∧
@@ -103,7 +61,7 @@ theorem exists_prime_pRank_psp4 {X : Type} [Group X] [Finite X] {m n : ℕ} (hn 
     exact le_pRank (by norm_num) le_top hA (k := 2) (by rw [hc]; norm_num)
   · have h4 : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
     obtain ⟨ℓ, hℓ, hℓn⟩ := Nat.exists_prime_and_dvd (n := 2 ^ n - 1) (by omega)
-    have hℓ2 : ℓ ≠ 2 := ne_two_of_dvd_two_pow_sub_one (by omega) hℓn
+    have hℓ2 : ℓ ≠ 2 := uc22p218c_ne_two_of_dvd (by omega) hℓn
     have hℓ2n : ℓ ∣ 2 ^ (2 * n) - 1 := hℓn.trans (pow_sub_one_dvd (dvd_mul_left n 2))
     have hcardX : Nat.card X ∣ Nat.card (StatedSp 2 F) := by
       rw [Nat.card_congr e.toEquiv]
@@ -136,7 +94,7 @@ theorem exists_prime_pRank_psp4 {X : Type} [Group X] [Finite X] {m n : ℕ} (hn 
     refine ⟨ℓ, hℓ, hℓn, ?_⟩
     have : Fact ℓ.Prime := ⟨hℓ⟩
     rw [pRank_top_eq_of_mulEquiv hℓ.one_lt e]
-    exact two_le_pRank_psp_of_dvd hℓ2 hpm
+    exact Quasithin.H13.KGInsp4316.two_le_pRank_psp4 hℓ2 hpm
 
 end Interface
 

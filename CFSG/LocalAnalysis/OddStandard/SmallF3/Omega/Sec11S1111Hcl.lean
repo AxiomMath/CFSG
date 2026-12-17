@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11S1111Odd
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private lemma sec11_hcl_conj_apply (a θ : G) :
-    (MulAut.conj a⁻¹).toMonoidHom θ = a⁻¹ * θ * a := by
-  show (MulAut.conj a⁻¹) θ = a⁻¹ * θ * a
-  rw [MulAut.conj_apply, inv_inv]
 
 theorem sec11_hcl_core [Finite G] {H R : Subgroup G} {t z : G} {Θ : Set G}
     (hR : IsSylow2Of R H) (hΘ : ∀ s, s ∈ Θ ↔ s ∈ R ∧ ∃ h ∈ H, s = h⁻¹ * t * h)
@@ -68,15 +64,15 @@ theorem sec11_hcl_core [Finite G] {H R : Subgroup G} {t z : G} {Θ : Set G}
       sec11_isPGroup_sup hD2 hzp hnorm
     have hsup_le_H : D ⊔ Subgroup.zpowers x ≤ H :=
       sup_le hDH (Subgroup.zpowers_le.mpr hxH)
-    obtain ⟨R', hR', hleR'⟩ := exists_isSylow2Of_ge hsup2 hsup_le_H
+    obtain ⟨R', hR', hleR'⟩ := sec68_exists_sylow_ge hsup2 hsup_le_H
     obtain ⟨a, haH, hconjmem⟩ := hR.exists_conj_mem hR'
     have hconjΘ : ∀ θ ∈ Θ, (MulAut.conj a⁻¹).toMonoidHom θ ∈ Θ := by
       intro θ hθ
-      rw [sec11_hcl_conj_apply]
+      rw [conj_inv_toMonoidHom_apply]
       obtain ⟨hθR, hθ0, hhθ0H, hθeq⟩ := (hΘ θ).mp hθ
       have hθR' : θ ∈ R' := hleR' (Subgroup.mem_sup_left (hΘD hθ))
       have hcθR : a⁻¹ * θ * a ∈ R := by
-        simpa [sec11_hcl_conj_apply] using (hconjmem θ).mp hθR'
+        simpa [conj_inv_toMonoidHom_apply] using (hconjmem θ).mp hθR'
       refine (hΘ (a⁻¹ * θ * a)).mpr ⟨hcθR, hθ0 * a, H.mul_mem hhθ0H haH, ?_⟩
       rw [hθeq]
       group
@@ -95,7 +91,7 @@ theorem sec11_hcl_core [Finite G] {H R : Subgroup G} {t z : G} {Θ : Set G}
       Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
     have hxR' : x ∈ R' := hleR' hxsup
     have haxaR : a⁻¹ * x * a ∈ R := by
-      simpa [sec11_hcl_conj_apply] using (hconjmem x).mp hxR'
+      simpa [conj_inv_toMonoidHom_apply] using (hconjmem x).mp hxR'
     have haxaΘ : a⁻¹ * x * a ∈ Θ := by
       refine (hΘ (a⁻¹ * x * a)).mpr
         ⟨haxaR, (hd0 * g⁻¹) * a, H.mul_mem hhxH haH, ?_⟩
@@ -108,7 +104,7 @@ theorem sec11_hcl_core [Finite G] {H R : Subgroup G} {t z : G} {Θ : Set G}
     rw [Subgroup.mem_map] at haxaDmap
     obtain ⟨u, huD, hueq⟩ := haxaDmap
     have hu_eq : u = x := by
-      rw [sec11_hcl_conj_apply] at hueq
+      rw [conj_inv_toMonoidHom_apply] at hueq
       calc u = a * (a⁻¹ * u * a) * a⁻¹ := by group
         _ = a * (a⁻¹ * x * a) * a⁻¹ := by rw [hueq]
         _ = x := by group

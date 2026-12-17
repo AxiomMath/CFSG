@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.Generic.S1.SL2Facts
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 public import CFSG.GH74.KGroups.L3EpsOuterLin
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -12,70 +16,13 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12
 
 section Aux
 
-theorem exists_mul_of_mem_sup_of_commute' {Y : Type*} [Group Y] {A B : Subgroup Y}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : Y} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, y, hy, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul y₁ y₂ _ _ h₁ h₂ =>
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := h₁
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := h₂
-    refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-    have := h a₂ ha₂ b₁ hb₁
-    calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-      _ = a₁ * (a₂ * b₁) * b₂ := by rw [← this]
-      _ = a₁ * a₂ * (b₁ * b₂) := by group
-  | inv y _ h₁ =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := h₁
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have := h a⁻¹ (A.inv_mem ha) b hb
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-      _ = a⁻¹ * b⁻¹ := by
-        have h2 : a⁻¹ * b = b * a⁻¹ := this
-        calc b⁻¹ * a⁻¹ = b⁻¹ * (a⁻¹ * b) * b⁻¹ := by group
-          _ = b⁻¹ * (b * a⁻¹) * b⁻¹ := by rw [h2]
-          _ = a⁻¹ * b⁻¹ := by group
-
-theorem commutes_of_exponent_two {Q : Type*} [Group Q] (h : ∀ x : Q, x * x = 1) (a b : Q) :
-    a * b = b * a := by
-  have h1 : ∀ x : Q, x⁻¹ = x := fun x => inv_eq_of_mul_eq_one_right (h x)
-  calc a * b = (a * b)⁻¹ := (h1 (a * b)).symm
-    _ = b⁻¹ * a⁻¹ := by group
-    _ = b * a := by rw [h1, h1]
-
 theorem not_exponent_two_of_isQuasisimple {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) :
     ¬ ∀ x : Q, x * x = 1 := by
   intro h
   obtain ⟨-, -, a, b, hab⟩ := hQ
   obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
   obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, commutes_of_exponent_two h])
-
-theorem mem_center_of_commutators_central {Q : Type*} [Group Q] (hQ : IsQuasisimple Q) {x : Q}
-    (h : ∀ y : Q, x * y * x⁻¹ * y⁻¹ ∈ center Q) : x ∈ center Q := by
-  obtain ⟨-, hs, a, b, hab⟩ := hQ
-  have hx : (QuotientGroup.mk' (center Q)) x ∈ center (Q ⧸ center Q) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (center Q) g
-    have h1 : (QuotientGroup.mk' (center Q)) (x * y * x⁻¹ * y⁻¹) = 1 :=
-      (QuotientGroup.eq_one_iff _).2 (h y)
-    simp only [map_mul, map_inv] at h1
-    have h2 : (QuotientGroup.mk' (center Q)) x * (QuotientGroup.mk' (center Q)) y =
-        (QuotientGroup.mk' (center Q)) y * (QuotientGroup.mk' (center Q)) x :=
-      mul_inv_eq_iff_eq_mul.1 (mul_inv_eq_one.1 h1)
-    exact h2.symm
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (Q ⧸ center Q)) with h0 | h0
-  · rw [h0, Subgroup.mem_bot] at hx
-    exact (QuotientGroup.eq_one_iff x).1 hx
-  · exfalso
-    have : a ∈ center (Q ⧸ center Q) := h0 ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 this b).symm
+  exact hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, Quasithin.SzN31.comm_of_sq_eq_one h])
 
 end Aux
 
@@ -119,7 +66,7 @@ theorem card_le_two_of_normal_sq {Y : Type} [Group Y] {L₁ L₂ : Subgroup Y} {
     · exact h'
   have key : ∀ b ∈ B, b = 1 ∨ b = s := by
     intro b hb
-    obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := exists_mul_of_mem_sup_of_commute' hcomm (hle hb)
+    obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hle hb)
     have hNn : (B.subgroupOf L₁).Normal := hB.subgroupOf L₁
     have hNc : B.subgroupOf L₁ ≤ center ↥L₁ := by
       rcases CFSG.LocalCores.quasisimple_normal_subgroups hq1 hNn with htop | hcent

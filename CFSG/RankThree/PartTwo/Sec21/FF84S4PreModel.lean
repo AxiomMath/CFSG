@@ -77,7 +77,7 @@ theorem X_le_cenS_L {b : G} {L : Subgroup G} (h : FF84Hyp b L) (hA : A8Model L) 
     Opp 3 (Cen b) ≤ CenS L := by
   apply S3.B_perfect_comm L (Opp 3 (Cen b)) (perfect_L h)
   · exact le_nor_Opp 3 h.hLC
-  · intro x hx; exact h.hLN (Opp_le 3 _ hx)
+  · intro x hx; exact h.hLN (FF79.L14.Opp_le 3 _ hx)
   · intro x hx l hl
     refine normal_three'_central h hA (N := Opp 3 (Cen b) ⊓ L) inf_le_right ?_ ?_ x hx l hl
     · intro l hl x hx
@@ -95,7 +95,7 @@ theorem X_le_cenS_B {b b₁ b₂ : G} {L B K : Subgroup G} (hA : A8Model L)
     (h : FF84Sec4 b L B K b₁ b₂) : Opp 3 (Cen b) ≤ CenS B := by
   intro x hx y hy
   have hX := X_le_cenS_L h.hyp hA hx
-  have hxb : x ∈ Cen b := Opp_le 3 _ hx
+  have hxb : x ∈ Cen b := FF79.L14.Opp_le 3 _ hx
   have hB : B ≤ Cen x := B_le_of_mem' h
     (Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_singleton_iff.1 hxb).symm)
     (Subgroup.mem_centralizer_singleton_iff.2

@@ -46,7 +46,7 @@ theorem characterPairing_two_sub_sub_one_sub_label {H : Type*} [Group H] [Fintyp
       2 - 2 * (if o = ψ then 1 else 0) - (if φ = o then 1 else 0) + (if φ = ψ then 1 else 0) -
         (if φ' = o then 1 else 0) + (if φ' = ψ then 1 else 0) := by
   rw [characterPairing_two_sub_sub_one_sub, ← ho]
-  simp only [characterPairing_label_label, ↓reduceIte, mul_one]
+  simp only [KleinFourColumns.pairing_basis, ↓reduceIte, mul_one]
 
 variable {G : Type*} [Group G] [Fintype G]
 
@@ -128,7 +128,7 @@ theorem abelian_inversion_family_decomposition (hp2 : p ≠ 2) (hP : InvertedAbe
       funext h
       rw [hprincipal, hprincipalP]
       rfl
-    rw [h1, characterPairing_label_label] at h
+    rw [h1, KleinFourColumns.pairing_basis] at h
     exact h.symm
   have hgram : ∀ φ ψ : basisP.index, φ ∈ T → ψ ∈ T →
       ((∑ x ∈ B, ((m x principalP : ℤ) - m x φ) * ((m x principalP : ℤ) - m x ψ) : ℤ) : ℂ) =

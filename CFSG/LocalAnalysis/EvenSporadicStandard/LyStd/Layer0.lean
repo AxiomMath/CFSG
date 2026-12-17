@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.SylowTwo
 public import CFSG.Sporadic.Schreier.SteinbergBSLyOuterTrivial
 public import CFSG.Assembly.OddCoreBalance
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -49,9 +52,9 @@ theorem smallNormalFree_of_isDoubleCoverOfAlt {C : Type} [Group C] [Finite C] {n
 
 theorem center_eq_bot_ly : center NativeSporadic.Ly = ⊥ := by
   obtain ⟨hfin, -, hsimple⟩ := CFSG.Sporadic.Ly.fam_ly_simplicity
-  refine center_eq_bot_of_isSimpleGroup fun hp => ?_
-  have h2 := hp.eq_one_or_self_of_dvd 2 (by rw [CFSG.Sporadic.Ly.card_Ly]; norm_num)
-  rw [CFSG.Sporadic.Ly.card_Ly] at h2
+  refine ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime fun hp => ?_
+  have h2 := hp.eq_one_or_self_of_dvd 2 (by rw [CFSG.Sporadic.Ly.card_Ly']; norm_num)
+  rw [CFSG.Sporadic.Ly.card_Ly'] at h2
   omega
 
 theorem hypothesisOne_native :
@@ -59,7 +62,7 @@ theorem hypothesisOne_native :
   have hc := center_eq_bot_ly
   have : Finite NativeSporadic.Ly := (CFSG.Sporadic.Ly.fam_ly_simplicity).1
   have htop := ComponentClassification.RestrictedStd.Spor.lyOuterTrivialInput
-  refine hypothesisOne_of_inner (conj_injective_of_center_eq_bot hc) (fun α => ?_) fun y hy => ?_
+  refine hypothesisOne_of_inner (conj_injective_of_center_bot hc) (fun α => ?_) fun y hy => ?_
   · have : α ∈ ComponentClassification.OuterAutomorphisms.inner NativeSporadic.Ly := by
       rw [htop]; trivial
     obtain ⟨g, hg⟩ := this

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalCentralizerAnalysis.
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -90,17 +91,6 @@ section D8
 
 variable {X : Type*} [Group X]
 
-theorem comm_of_conj_eq {a b : X} (ha : a * a = 1) (h : a * b * a = b) : a * b = b * a := by
-  calc a * b = a * b * a * a := by rw [mul_assoc (a * b) a a, ha, mul_one]
-    _ = b * a := by rw [h]
-
-theorem comm_of_rel_eval {y e : X} (he : e * e = 1) (h : y * e * y⁻¹ * e = 1) : e * y = y * e := by
-  have h1 : y * e * y⁻¹ = e := by
-    have := eq_inv_of_mul_eq_one_left h
-    rw [this, inv_eq_of_mul_eq_one_right he]
-  calc e * y = (y * e * y⁻¹) * y := by rw [h1]
-    _ = y * e := by group
-
 theorem d8_facts {t : Fin 7 → X} (h : ∀ r ∈ d8Rels, evalWord t r = 1) :
     t 1 * t 1 = 1 ∧ t 2 * t 2 = 1 ∧ t 3 * t 3 = 1 ∧ t 0 * t 0 * t 0 = 1 ∧
       t 1 * t 3 = t 3 * t 1 ∧ t 2 * t 3 = t 3 * t 2 ∧
@@ -127,7 +117,7 @@ theorem d8_facts {t : Fin 7 → X} (h : ∀ r ∈ d8Rels, evalWord t r = 1) :
     have h' : t 1 * t 3 * t 1 * t 3 = 1 := by simpa [mul_assoc] using h24
     have h'' : t 1 * t 3 * t 1 = (t 3)⁻¹ := eq_inv_of_mul_eq_one_left h'
     rw [i4] at h''
-    exact comm_of_conj_eq e2 h''
+    exact KC.MinusSecondKind.comm_of e2 h''
   have c34 : t 2 * t 3 = t 3 * t 2 := by
     have r1 : t 2 * t 1 * t 2 = t 1 * t 3 := by
       have h' : t 2 * t 1 * t 2 * (t 3 * t 1) = 1 := by simpa [mul_assoc] using hR1
@@ -150,7 +140,7 @@ theorem d8_facts {t : Fin 7 → X} (h : ∀ r ∈ d8Rels, evalWord t r = 1) :
     have hx' : t 3 * (t 2 * t 3 * t 2) = 1 := mul_left_cancel hx
     have hx'' : t 2 * t 3 * t 2 = (t 3)⁻¹ := eq_inv_of_mul_eq_one_right hx'
     rw [i4] at hx''
-    exact comm_of_conj_eq e3 hx''
+    exact KC.MinusSecondKind.comm_of e3 hx''
   refine ⟨e2, e3, e4, by simpa [mul_assoc] using h111, c24, c34, ?_, ?_, ?_⟩
   · exact comm_of_rel_eval e2 (by simpa [mul_assoc] using h12)
   · exact comm_of_rel_eval e3 (by simpa [mul_assoc] using h13)

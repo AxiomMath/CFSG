@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Defs
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Tools
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusTwoElt
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Thm11Skeleton
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,7 +53,7 @@ theorem exists_isAhatIntr_subgroupOf_of_covered {u : X} {Lu E H : Subgroup X}
   have hJ'C : J' ≤ centralizer ({u} : Set X) := hJ'CH.trans inf_le_left
   have hJ'H : J' ≤ H := hJ'CH.trans inf_le_right
   have hcen : centralizer ({(⟨u, huH⟩ : ↥H)} : Set ↥H) =
-      (centralizer ({u} : Set X)).subgroupOf H := centralizer_singleton_subgroup huH
+      (centralizer ({u} : Set X)).subgroupOf H := StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf huH
   have hu2 : u ^ 2 ^ 1 = 1 := by
     rw [pow_one, ← hu]
     exact pow_orderOf_eq_one _
@@ -62,8 +63,8 @@ theorem exists_isAhatIntr_subgroupOf_of_covered {u : X} {Lu E H : Subgroup X}
     exact Subgroup.subgroupOf_mono H hJ'C
   · rw [hcen]
     exact (isPComponent_subgroupOf_subgroupOf_iff hJ'C hJ'H).2 hJ'pc
-  · obtain ⟨q₀⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe hJ'H)
-    exact GH74.GLS.Stage12.McLRec.isDoubleCoverOfAlt_congr (q₀.trans q).symm hdc
+  · obtain ⟨q₀⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe hJ'H)
+    exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv (q₀.trans q).symm hdc
 
 theorem SolMinCEx.le_KProdIn_of_isIntrinsicIn (h : SolMinCEx X) {H H' L : Subgroup X} {u : X}
     (hH : H ≠ ⊤) (hH'H : H' ≤ H) (hL : IsIntrinsicIn X H' L u) : L ≤ KProdIn H := by
@@ -129,23 +130,60 @@ theorem SolMinCEx.le_KProdIn_of_isIntrinsicIn (h : SolMinCEx X) {H H' L : Subgro
   have h2 := Subgroup.map_mono (f := H.subtype) hLK
   rwa [Subgroup.map_subgroupOf_eq_of_le hLH] at h2
 
-theorem centralizer_ne_top_of_involution {Y : Type} [Group Y] [IsSimpleGroup Y]
-    (hnonab : ∃ a b : Y, a * b ≠ b * a) {s : Y} (hs : orderOf s = 2) :
-    centralizer ({s} : Set Y) ≠ ⊤ := by
-  intro htop
-  have hc : s ∈ center Y := by
-    have := Subgroup.centralizer_eq_top_iff_subset.1 htop
-    simpa using this
-  have hZ : center Y = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Y) with h1 | h1
-    · exact h1
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnonab
-      exact hab (Subgroup.mem_center_iff.mp (by rw [h1]; exact Subgroup.mem_top b) a)
-  rw [hZ, Subgroup.mem_bot] at hc
-  rw [hc, orderOf_one] at hs
-  exact absurd hs (by norm_num)
-
 end Reduce
+
+end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+
+public theorem ec_core_le_of_pc {X : Type} [Group X] [Finite X] {H J : Subgroup X}
+    (hJ : IsPCompIn 2 H J) : pPrimeCoreOf 2 J ≤ oddCoreOf H := by
+  obtain ⟨-, -, hsub, -⟩ := hJ.2
+  exact pPrimeCoreOf_le_oddCoreOf hJ.1 hsub
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem l66_oddCoreOf_eq_bot {H F : Subgroup X} (hF : IsPCompIn 2 H F)
+    (hH : oddCoreOf H = ⊥) : oddCoreOf F = ⊥ := by
+  have h : oddCoreOf F ≤ oddCoreOf H :=
+    pPrimeCoreOf_le_oddCoreOf hF.1 (isPComponent_two_iff.1 hF.2).1
+  rw [hH] at h
+  exact le_bot_iff.1 h
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem ctl_sSup_le_normalizer {H M : Subgroup X} {S : Set (Subgroup X)}
+    (hM : IsPCompIn 2 H M) (hS : ∀ J ∈ S, IsPCompIn 2 H J) :
+    sSup S ≤ normalizer (M : Set X) := by
+  refine sSup_le fun J hJ => ?_
+  by_cases hne : M = J
+  · rw [← hne]
+    exact Subgroup.le_normalizer
+  intro j hj
+  have hOMM : pPrimeCoreOf 2 M ≤ M := Subgroup.map_subtype_le _
+  have hc : ∀ g ∈ J, ∀ m ∈ M, ⁅m, g⁆ ∈ pPrimeCoreOf 2 M := fun g hg m hm =>
+    ctl_commutatorElement_mem hM (hS J hJ) hne hm hg
+  exact cn_mem_normalizer (fun m hm => hOMM (hc j hj m hm))
+    (fun m hm => hOMM (hc j⁻¹ (J.inv_mem hj) m hm))
 
 end CFSG.OddStandard.Solomon75

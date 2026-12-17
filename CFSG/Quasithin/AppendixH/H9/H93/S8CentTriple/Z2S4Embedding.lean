@@ -65,7 +65,7 @@ theorem cycleType_stdTripleTransposition : stdTripleTransposition.cycleType = {2
     Perm.cycleType_swap_mul_swap_of_nodup (by decide)
   have h2 : (swap (4 : Fin 8) 5).cycleType = {2} := by
     rw [(Perm.isCycle_swap (by decide : (4 : Fin 8) ≠ 5)).cycleType,
-      Perm.card_support_swap (by decide : (4 : Fin 8) ≠ 5)]
+      Perm.card_supportFinset_swap (by decide : (4 : Fin 8) ≠ 5)]
   have hd : Perm.Disjoint (swap (0 : Fin 8) 1 * swap 2 3) (swap 4 5) := by
     intro x; revert x; decide
   show (swap (0 : Fin 8) 1 * swap 2 3 * swap 4 5).cycleType = {2, 2, 2}

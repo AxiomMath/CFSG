@@ -39,7 +39,7 @@ theorem GGSecFiveRestHyp.mem_sup_of_twA5_of_card_six
   have hcyc : ∀ S : Subgroup G, IsPGroup 3 S → S ≤ Subgroup.centralizer (L : Set G) →
       IsCyclic S := fun S hSp hSL => hcfg.1.2.2.2.2.2.2.1.2.2.2.2 S hSL hSp
   have hKn : Bs ≤ Subgroup.normalizer (K : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn (hR.2.2.1.2 y K hN)
+    ggInnerDiagOn_le_normalizer (hR.2.2.1.2 y K hN)
   obtain ⟨hperf, F, _, _, θ, hF4, hBsN, hI⟩ := exists_unitaryDatum_of_innerDiagOnLabel_twA5 hlab
   have hBL : Bs ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers x :=
     inf_centralizer_eq_zpowers_of_elemAbelian Nat.prime_three hBs hxB hx1 hLx
@@ -47,7 +47,7 @@ theorem GGSecFiveRestHyp.mem_sup_of_twA5_of_card_six
   let M : Subgroup G := L ⊔ Subgroup.centralizer (L : Set G)
   have hLM : L ≤ M := le_sup_left
   have hcardBin : Nat.card ↥(Bs ⊓ M) = 3 ^ 5 :=
-    E6QTwo.card_inf_sup_centralizer_of_card_six hF4 θ hperf hBs hcard hxB hBL hBsN hI
+    E6QTwo.e6QTwoSixCardInfSupCentralizer hF4 θ hperf hBs hcard hxB hBL hBsN hI
   have hxM : x ∈ M := by
     refine Subgroup.mem_sup_right (Subgroup.mem_centralizer_iff.mpr fun l hl => ?_)
     exact Subgroup.mem_centralizer_singleton_iff.mp (hLx hl)
@@ -68,7 +68,7 @@ theorem GGSecFiveRestHyp.mem_sup_of_twA5_of_card_six
   have hWcard : Nat.card (E6QTwo.e6Weyl hα) = 51840 := by
     rw [E6QTwo.card_e6Weyl_eq ι e hα he]
     rw [show Nat.card A₀ = Nat.card (CoxeterMatrix.E₆).Group from
-      (Nat.card_congr e.toEquiv).symm, card_coxeterE6_group]
+      (Nat.card_congr e.toEquiv).symm, OrthF3.ct_od2_card_coxeterE6]
   let vx : V := ι (Additive.ofMul (⟨x, hxB⟩ : ↥Bs))
   have hvx : vx ≠ 0 := by
     intro h0
@@ -146,10 +146,10 @@ theorem GGSecFiveRouteCfg.le_card_ggAutomizerJoin_of_weylOfType_E6
   have hjoin : ggAutomizerJoin L Bs {K} = ggAutomizer L Bs ⊔ ggAutomizer K Bs := by
     simp [ggAutomizerJoin]
   have hmax := hcfg.2.2.2.2.2 {K} (ggNbrSet_singleton hN)
-    (by rw [hjoin]; exact hW.weylReflectionGroup ggIsWeylMatrix_E6)
+    (by rw [hjoin]; exact hW.weylReflectionGroup ggResII_isWeyl_E6)
   rw [hjoin] at hmax
   obtain ⟨e, -⟩ := hW
-  rw [← Nat.card_congr e.toEquiv, card_coxeterE6_group] at hmax
+  rw [← Nat.card_congr e.toEquiv, OrthF3.ct_od2_card_coxeterE6] at hmax
   exact hmax
 
 theorem weylOfType_E6_of_pow_five_lt_card {Bs : Subgroup G} {A : Subgroup (MulAut ↥Bs)}
@@ -223,7 +223,9 @@ theorem weylOfType_E6_of_pow_five_lt_card {Bs : Subgroup G} {A : Subgroup (MulAu
     have hr := hup (ggIntCartan_D n) hno6 (ggDForkPar n) ⟨0, by omega⟩ (fun i => i.1) hpar hdepth
       hW
     rw [rank_eq_card_of_isUnit_det (by
-      rw [CartanMatrix.D_det (by omega), Int.cast_ofNat]
+      rw [show (CartanMatrix.D n).submatrix Fin.rev Fin.rev =
+          (CartanMatrix.D n).submatrix Fin.revPerm Fin.revPerm from rfl,
+        Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega), Int.cast_ofNat]
       exact isUnit_iff_ne_zero.mpr h4), Fintype.card_fin] at hr
     obtain rfl : n = 6 := by omega
     rw [hcardW hW, OrthF3.card_coxeterD_eq 6 (by norm_num)] at hord
@@ -278,7 +280,7 @@ theorem GGSecFiveRouteCfg.weylAt_E6_of_weylOfType_E6
   obtain ⟨y, K, hN, hsup⟩ := hcfg.exists_nbr_sup_le
   have hdvd : Nat.card ↥(ggAutomizer L Bs ⊔ ggAutomizer K Bs) ∣ 51840 := by
     obtain ⟨e, -⟩ := hW
-    rw [← card_coxeterE6_group, Nat.card_congr e.toEquiv]
+    rw [← OrthF3.ct_od2_card_coxeterE6, Nat.card_congr e.toEquiv]
     exact Subgroup.card_dvd_of_le hsup
   exact ⟨y, K, hN, weylOfType_E6_of_pow_five_lt_card hcfg.1.1.2.1.2.1 hcfg.1.2.2.2.1
     (hcfg.1.2.2.2.2.1 y K hN (hcfg.2.1 y K hN) (Or.inr hcfg.2.1))
@@ -354,11 +356,11 @@ theorem ggSecFiveQTwoInternalE6Input_of_inputs
       IsCyclic S := fun S hSL hSp => hS.2.2.2.2 S hSL hSp
   have hcardA₀ : Nat.card ↥(ggAutomizer L Bs ⊔ ggAutomizer K Bs) = 51840 := by
     obtain ⟨e₀, -⟩ := hWp
-    exact (Nat.card_congr e₀.toEquiv).symm.trans card_coxeterE6_group
+    exact (Nat.card_congr e₀.toEquiv).symm.trans OrthF3.ct_od2_card_coxeterE6
   have hbig := hcfg.le_card_ggAutomizerJoin_of_weylOfType_E6 hN hWp
   obtain ⟨e, hrefl⟩ := hcfg.weylOfType_E6_of_card_six hTBF hWI hbig hcard
   have hpres : GGCoxeterPres 3 (ggAutomizerJoin L Bs 𝒦) CoxeterMatrix.E₆ e :=
-    ⟨ggIsWeylMatrix_E6, hrefl⟩
+    ⟨ggResII_isWeyl_E6, hrefl⟩
   have hle3 : ∀ i j : Fin 6, i ≠ j → CoxeterMatrix.E₆.M i j ≤ 3 := by
     intro i j hij
     fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
@@ -440,8 +442,8 @@ theorem ggSecFiveQTwoInternalE6Input_of_inputs
       obtain ⟨t, r, n⟩ := lab
       simp only at ht hr hn
       subst ht hr hn
-      exact ⟨⟨4 - ggTorEnn 3 ⟨.D, 4, 1⟩, ggTorMpm 3 ⟨.D, 4, 1⟩, 4, CartanMatrix.D 4,
-        ggCoxeterMatrixD 4, GGTBTorRowAt.d (Or.inl ⟨rfl, Or.inr ⟨by decide, by decide⟩⟩), rfl⟩,
+      exact ⟨⟨4 - ggTorEnn 3 ⟨.D, 4, 1⟩, ggTorMpm 3 ⟨.D, 4, 1⟩, 4,
+        (CartanMatrix.D 4).submatrix Fin.rev Fin.rev, ggCoxeterMatrixD 4, GGTBTorRowAt.d (Or.inl ⟨rfl, Or.inr ⟨by decide, by decide⟩⟩), rfl⟩,
         hnorm, hinds⟩
     ·
       refine (hR.omegaMinusEnd_false' hFSE
@@ -488,7 +490,7 @@ theorem ggSecFiveQTwoInternalE6Input_of_inputs
       ggTwE6Bad_weylOfType hR hE6b
     obtain ⟨f, -⟩ := hWL
     have hcardL : Nat.card ↥(ggAutomizer L Bs) = 51840 :=
-      (Nat.card_congr f.toEquiv).symm.trans card_coxeterE6_group
+      (Nat.card_congr f.toEquiv).symm.trans OrthF3.ct_od2_card_coxeterE6
     have hEq : ggAutomizer L Bs = ggAutomizer L Bs ⊔ ggAutomizer K Bs :=
       Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [hcardL, hcardA₀])
     have hb : ∀ φ ∈ ggAutomizer L Bs ⊔ ggAutomizer K Bs, φ ⟨x, hxB⟩ = ⟨x, hxB⟩ := by

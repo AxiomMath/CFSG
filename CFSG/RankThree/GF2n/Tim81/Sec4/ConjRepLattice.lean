@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Tim81.Sec4.ConjRep
 public import CFSG.RankThree.GF2n.Tim81.Setting
 public import CFSG.RankThree.GF2n.Tim81.Overgroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,8 +26,8 @@ theorem subW_sup {hW : Assembly.IsElemAbelian 2 (Tim79a.xOf V H)}
   constructor
   · intro hx
     change (toW hW x : G) ∈ E ⊔ F at hx
-    obtain ⟨e, he, f, hf, hef⟩ := exists_mul_of_mem_sup
-      (V := E) (U := F) (le_normalizer_of_comm fun b hb a ha => (hcomm a ha b hb).symm) hx
+    obtain ⟨e, he, f, hf, hef⟩ := exists_mul_of_sup
+      (N := E) (H := F) (shift_le_normalizer_of_comm fun b hb a ha => (hcomm a ha b hb).symm) hx
     have hsum : ofW hW ⟨e, hE he⟩ + ofW hW ⟨f, hF hf⟩ = x := by
       have h1 : toW hW (ofW hW ⟨e, hE he⟩ + ofW hW ⟨f, hF hf⟩) = toW hW x := by
         rw [toW_add, toW_ofW, toW_ofW]

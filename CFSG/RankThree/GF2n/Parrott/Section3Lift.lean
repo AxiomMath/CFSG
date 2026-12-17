@@ -57,7 +57,7 @@ theorem qH_sigma2Nine (D : QuotientData (z := z) hN) :
   show qH D (uH D * sigma1Nine (z := z) D * (uH D)⁻¹) = _
   rw [map_mul, map_mul, map_inv, qH_uH, qH_sigma1Nine]
   apply Subtype.ext
-  exact sigma1_conj_u
+  exact CertificateChecks.Parrott946.Alg.sigma1_conj_u
 
 theorem orderOf_sigma2Nine (D : QuotientData (z := z) hN) :
     orderOf (sigma2Nine (z := z) D) = 3 := by
@@ -100,5 +100,42 @@ theorem card_centralizerJ_sigma2Nine (h : Tim79a.ParrottHyp z)
         J z)).symm).toEquiv
   rw [← Nat.card_congr he2]
   exact hconj
+
+end CFSG.RankThree.GF2n.Parrott
+
+end
+
+namespace CFSG.RankThree.GF2n.Parrott
+open CFSG
+variable {G : Type} [Group G] [Finite G] {z : G} [hN : ((J z).subgroupOf (H z)).Normal] (D : QuotientData (z := z) hN)
+
+public theorem CJ_sigma1Nine_le_CJ_mul_inv {σ₂ : ↥(H z)}
+    (hEq : centralizerJ (sigma1Nine (z := z) D) = centralizerJ σ₂) :
+    CJ z (sigma1Nine (z := z) D : G) ≤ CJ z ((sigma1Nine (z := z) D * σ₂⁻¹ : ↥(H z)) : G) := by
+  intro y hy
+  obtain ⟨hy1, hyJ⟩ := mem_CJ.mp hy
+  have h1 : Commute y ((sigma1Nine (z := z) D : ↥(H z)) : G) :=
+    Subgroup.mem_centralizer_singleton_iff.mp hy1
+  have h2' : (⟨y, hyJ⟩ : ↥(J z)) ∈ centralizerJ σ₂ := by
+    rw [← hEq]
+    exact mem_centralizerJ_iff.mpr h1
+  have h2 : Commute y (σ₂ : G) := mem_centralizerJ_iff.mp h2'
+  refine mem_CJ.mpr ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_, hyJ⟩
+  rw [Subgroup.coe_mul, Subgroup.coe_inv]
+  exact (h1.mul_right h2.inv_right).eq
+
+end CFSG.RankThree.GF2n.Parrott
+
+namespace CFSG.RankThree.GF2n.Parrott
+open CFSG
+open CFSG.ComponentClassification.CatFactsSmall.PSp43
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {z : G} [hN : ((J z).subgroupOf (H z)).Normal] (D : QuotientData (z := z) hN)
+
+public theorem conjZ_sigma1Nine_mul_inv (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
+    (hq₂ : qH D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
+    conjZ z (sigma1Nine (z := z) D * σ₂⁻¹) = 1 := by
+  rw [map_mul, map_inv, conjZ_sigma1Nine h D, conjZ_sigma2_of_qH (z := z) D h hq₂,
+    inv_one, mul_one]
 
 end CFSG.RankThree.GF2n.Parrott

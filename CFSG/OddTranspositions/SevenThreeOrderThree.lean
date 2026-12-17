@@ -2,6 +2,8 @@ module
 
 public import CFSG.OddTranspositions.SevenThreeKind
 public import CFSG.OddTranspositions.SixSevenLocalStep
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -205,7 +207,7 @@ theorem exists_mem_alpha_ne_of_not_threeTranspositions (hC : HypothesisC D)
       have e : x * y = g⁻¹ * (hC.d * y') * g := by rw [e1, e2]; group
       calc orderOf (x * y) = orderOf (g⁻¹ * (hC.d * y') * g) := by rw [e]
         _ = orderOf (hC.d * y') := by
-          simpa using orderOf_conj_eq (g⁻¹) (hC.d * y')
+          simpa using Monster.GMS.orderOf_conj_aux (g⁻¹) (hC.d * y')
     rw [hxy_eq, h3 y' hy'A]
     simp
 

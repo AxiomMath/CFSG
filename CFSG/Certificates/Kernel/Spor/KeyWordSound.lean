@@ -16,10 +16,6 @@ variable {n w : Nat}
   | 0 => 1
   | j + 1 => f (rf w (mask w) R (o + (j + 1))) * wE w f R o j
 
-theorem strictN_eqK (y : Nat) (f : Nat → Nat) : strictN y f = f y := by cases y <;> rfl
-
-theorem strictB_eqK (y : Nat) (f : Nat → Bool) : strictB y f = f y := by cases y <;> rfl
-
 theorem lettersK_spec {nL R o len : Nat} (h : lettersK w (mask w) nL R o len = true) :
     ∀ j < len, rf w (mask w) R (o + (j + 1)) < nL := by
   intro j hj
@@ -41,7 +37,7 @@ theorem wApp_eq {L : Nat → Nat} {f : Nat → Equiv.Perm (Fin n)} {nL R o : Nat
     have ih := wApp_eq hL j (fun i hi => hl i (by omega)) x
     change strictN (wApp w (mask w) L R o j x)
       (fun v => pg w (mask w) (L (rf w (mask w) R (Nat.add o (Nat.succ j)))) v) = _
-    rw [strictN_eqK, ih]
+    rw [QMdlK.strictN_q, ih]
     exact hL _ (hl j (by omega)) _
 
 theorem wInv_eq {LI : Nat → Nat} {f : Nat → Equiv.Perm (Fin n)} {nL R o : Nat}
@@ -52,7 +48,7 @@ theorem wInv_eq {LI : Nat → Nat} {f : Nat → Equiv.Perm (Fin n)} {nL R o : Na
   | j + 1, hl, x => by
     change strictN (pg w (mask w) (LI (rf w (mask w) R (Nat.add o (Nat.succ j)))) x)
       (wInv w (mask w) LI R o j) = _
-    rw [strictN_eqK]
+    rw [QMdlK.strictN_q]
     have e : pg w (mask w) (LI (rf w (mask w) R (Nat.add o (Nat.succ j)))) x =
         ((f (rf w (mask w) R (o + (j + 1))))⁻¹ x : Nat) := hL _ (hl j (by omega)) x
     rw [e, wInv_eq hL j (fun i hi => hl i (by omega))]
@@ -92,7 +88,7 @@ theorem cjRowK_spec {nL r KP Y R : Nat} {L LI : Nat → Nat} {f : Nat → Equiv.
         ((wE w f R r (rf w (mask w) R r) * y * (wE w f R r (rf w (mask w) R r))⁻¹)
           ⟨pg w (mask w) KP t, hKP t ht⟩ : Nat) := by
   unfold cjRowK at h
-  rw [strictB_eqK] at h
+  rw [Raw.Orb.strictB_eq] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   have hl := lettersK_spec h1
   refine ⟨hl, fun t ht => ?_⟩
@@ -111,11 +107,11 @@ theorem cjSlK_spec {nL r KM KP Y N lo len : Nat} {L LI C : Nat → Nat}
   intro d hd hN
   have e := allN_spec h d hd
   change strictB (lo + d) _ = true at e
-  rw [strictB_eqK] at e
+  rw [Raw.Orb.strictB_eq] at e
   change bIf(Nat.blt (lo + d) N, _, true) = true at e
   rw [show Nat.blt (lo + d) N = true by simpa [Nat.blt_eq] using hN] at e
   change strictB (C (lo + d)) _ = true at e
-  rw [strictB_eqK] at e
+  rw [Raw.Orb.strictB_eq] at e
   obtain ⟨e1, e2⟩ := (bAnd_iff _ _).1 e
   refine ⟨e1, fun hN' => ?_⟩
   rw [show Nat.blt (Nat.succ (lo + d)) N = true by simpa [Nat.blt_eq] using hN'] at e2
@@ -216,7 +212,7 @@ theorem syRowK_spec (hG : ∀ j < nS, Raw.Orb.PRep n w (G j) (σ j))
       ∀ t (ht : t < r), (sE w r nS σ E i * uE w r nS f E i) ⟨_, hKP t ht⟩ =
         (uE w r nS f E i * y (rf w (mask w) (E i) (r + nS) - 1)) ⟨_, hKP t ht⟩) := by
   unfold syRowK at h
-  rw [strictB_eqK, strictB_eqK, strictB_eqK] at h
+  rw [Raw.Orb.strictB_eq, Raw.Orb.strictB_eq, Raw.Orb.strictB_eq] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h2
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h3
@@ -230,7 +226,7 @@ theorem syRowK_spec (hG : ∀ j < nS, Raw.Orb.PRep n w (G j) (σ j))
     exact wApp_eq hG _ hl ⟨_, hKP t ht⟩
   refine ⟨hl, hkey, fun j hj => ?_, fun hN => ?_, fun hcube hne => ?_⟩
   · have e := allN_spec h3 j hj
-    rw [strictB_eqK] at e
+    rw [Raw.Orb.strictB_eq] at e
     obtain ⟨e1, e2⟩ := (bAnd_iff _ _).1 e
     refine ⟨by simpa [Nat.blt_eq] using e1, fun t ht => ?_⟩
     have e3 := allN_spec e2 t ht
@@ -264,7 +260,7 @@ theorem syRowK_spec (hG : ∀ j < nS, Raw.Orb.PRep n w (G j) (σ j))
       (rf w (mask w) (E i) (Nat.add r (Nat.succ nS))) (rf w (mask w) (E i) (Nat.add r nS)) =
         true at h5
     unfold witK at h5
-    rw [strictB_eqK, strictB_eqK] at h5
+    rw [Raw.Orb.strictB_eq, Raw.Orb.strictB_eq] at h5
     obtain ⟨w1, w2⟩ := (bAnd_iff _ _).1 h5
     obtain ⟨w2, w3⟩ := (bAnd_iff _ _).1 w2
     obtain ⟨w3, w4⟩ := (bAnd_iff _ _).1 w3
@@ -275,7 +271,7 @@ theorem syRowK_spec (hG : ∀ j < nS, Raw.Orb.PRep n w (G j) (σ j))
     have hl' := lettersK_spec w3
     refine ⟨hc0, hcn, hl', fun t ht => Fin.ext ?_⟩
     have e := allN_spec w4 t ht
-    rw [strictB_eqK, Nat.beq_eq] at e
+    rw [Raw.Orb.strictB_eq, Nat.beq_eq] at e
     have hu := wApp_eq hL _ hl' ⟨_, hKP t ht⟩
     have hy := hY _ (by omega : rf w (mask w) (E i) (r + nS) - 1 < nY) ⟨_, hKP t ht⟩
     change pg w (mask w) (Y (Nat.sub (rf w (mask w) (E i) (Nat.add r nS)) (nat_lit 1)))

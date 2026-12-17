@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.NativePinFinalPart2
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.SelectedPair
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.RationalA1Part1
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 @[expose] public section
 
@@ -36,7 +37,7 @@ theorem conjugatedRootRange_one_le_range_phiA1_pos
   refine MonoidHom.mem_range.mpr ⟨uSL t, ?_⟩
   rw [phiA1, MonoidHom.comp_apply, MonoidHom.comp_apply]
   rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  rw [map_uSL_a1,
+  rw [Chevalley.map_uSL,
     CFSG.LieType.Chevalley.E6GraphInvolution.rootSL2_uSL_of_two
       (CharP.cast_eq_zero Ω 2) γ (algebraMap k Ω t)]
   simp
@@ -52,7 +53,7 @@ theorem conjugatedRootRange_one_le_range_phiA1_neg
   refine MonoidHom.mem_range.mpr ⟨vSL t, ?_⟩
   rw [phiA1, MonoidHom.comp_apply, MonoidHom.comp_apply]
   rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  rw [map_vSL_a1,
+  rw [Chevalley.map_vSL,
     CFSG.LieType.Chevalley.E6GraphInvolution.rootSL2_vSL_of_two
       (CharP.cast_eq_zero Ω 2) hγ (algebraMap k Ω t)]
   simp
@@ -129,7 +130,7 @@ theorem f4_a1_selected_pair_output
     have hk2 : Nat.card k = 2 := by rw [hk, hf1]; norm_num
     have hNsolv : Group.IsSolvable ↥(phiA1 (k := k) z γ).range := by
       have : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) k) :=
-        CFSG.StandardType.F4ExplicitPos.RationalA1.isSolvable_SL2_card_two hk2
+        isSolvable_SL_two hk2
       let e := MonoidHom.ofInjective
         (CFSG.StandardType.F4ExplicitPos.RationalA1.phiA1_injective (Ω := Ω) (k := k) z γ)
       exact Group.isSolvable_of_isSolvable_injective (f := e.symm.toMonoidHom) e.symm.injective

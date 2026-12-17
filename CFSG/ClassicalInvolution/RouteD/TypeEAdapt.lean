@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TypeEMain
 public import CFSG.ClassicalInvolution.RouteD.LocalTwinAdaptConj
 public import CFSG.ClassicalInvolution.RouteD.GapsEnd4Final
+import CFSG.Shared.ClassicalInvolution.ModelFacts.OddCover.Standard
 
 public section
 
@@ -57,7 +58,7 @@ theorem NodeSystem.conjSub {r : ℕ} {adj : Fin r → Fin r → Prop} {j : Fin r
   comm a b hab h1 h2 := (hj.comm a b hab h1 h2).conjSub y
   pair a b h := by
     obtain ⟨W, hW⟩ := hj.pair a b h
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW y⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW y⟩
 
 end NodeSystems
 
@@ -268,7 +269,7 @@ theorem routeD_typeE6_of_toral [Finite G] (hMFZ : Gaps.FundNoncentral p) (hp2 : 
   obtain ⟨d⟩ := LocalShapeT.nonempty_dictT (by decide) hsc hΩ hK hz hshape
   let c : ETCtx p f .PSL 6 Ω K z :=
     { hp2 := hp2, hq := hq, hΩ := hΩ, hex := hex, hK := hK, hz := hz, hP1 := hP1, d := d,
-      hF := oddCoverSL3_of_five_le hq, hY := yData_A5 hadmY (by omega) }
+      hF := NonClassical.oddCoverSL3 hq, hY := yData_A5 hadmY (by omega) }
   obtain ⟨j, hj, hjimg⟩ := c.exists_nodeSystem_A5' hadmY
   obtain ⟨β, hβΩ, hKβ, hβ0⟩ :=
     c.exists_partner_transport hsingle (hj.mem 0).1 (hj.ne_K 0) (hj.commK 0)
@@ -310,7 +311,7 @@ theorem routeD_typeE7_of_toral [Finite G] (hMFZ : Gaps.FundNoncentral p) (hp2 : 
   obtain ⟨d⟩ := LocalShapeT.nonempty_dictT (by decide) hsc hΩ hK hz hshape
   let c : ETCtx p f .POmegaPlus 6 Ω K z :=
     { hp2 := hp2, hq := hq, hΩ := hΩ, hex := hex, hK := hK, hz := hz, hP1 := hP1, d := d,
-      hF := oddCoverSL3_of_five_le hq, hY := yData_D6 hadmY (by omega) }
+      hF := NonClassical.oddCoverSL3 hq, hY := yData_D6 hadmY (by omega) }
   obtain ⟨j, hj, hjimg⟩ := c.exists_nodeSystem_D6' hadmY
   obtain ⟨β, hβΩ, hKβ, hβ0⟩ :=
     c.exists_partner_transport hsingle (hj.mem 0).1 (hj.ne_K 0) (hj.commK 0)
@@ -353,7 +354,7 @@ theorem routeD_typeE8_of_toral [Finite G] (hMFZ : Gaps.FundNoncentral p) (hp2 : 
   obtain ⟨d⟩ := LocalShapeT.nonempty_dictT (by decide) hsc hΩ hK hz hshape
   let c : ETCtx p f .E7 0 Ω K z :=
     { hp2 := hp2, hq := hq, hΩ := hΩ, hex := hex, hK := hK, hz := hz, hP1 := hP1, d := d,
-      hF := oddCoverSL3_of_five_le hq, hY := yData_E7 hadmY (by omega) }
+      hF := NonClassical.oddCoverSL3 hq, hY := yData_E7 hadmY (by omega) }
   obtain ⟨j, hj, hjimg⟩ := c.exists_nodeSystem_E7' hadmY
   obtain ⟨β, hβΩ, hKβ, hβ0⟩ :=
     c.exists_partner_transport hsingle (hj.mem 0).1 (hj.ne_K 0) (hj.commK 0)

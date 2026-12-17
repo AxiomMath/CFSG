@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.ClassTwoRank
 import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisTools
 import CFSG.LocalAnalysis.AGLEmbeddingD2.OddCoreScalar
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,11 +46,6 @@ theorem zpowers_eq_of_ne_one_of_card_eq_prime {G : Type*} [Group G] {p : ℕ} [F
   · rw [Nat.card_zpowers, orderOf_eq_one_iff] at h
     exact absurd h hz1
   · rw [h, hZ]
-
-theorem mem_zpowers_of_orderOf_eq_prime {G : Type*} [Group G] {p : ℕ} [Fact p.Prime] {ζ y : G}
-    (hζ : orderOf ζ = p) (hy : y ∈ zpowers ζ) (hy1 : y ≠ 1) : ζ ∈ zpowers y := by
-  rw [zpowers_eq_of_ne_one_of_card_eq_prime (Z := zpowers ζ) (by rw [Nat.card_zpowers, hζ]) hy hy1]
-  exact Subgroup.mem_zpowers ζ
 
 theorem le_center_of_card_eq_prime_of_commutator {R : Type*} [Group R] [Finite R] {p : ℕ}
     [Fact p.Prime] {Z : Subgroup R} (hZc : Nat.card Z = p) (hRR : commutator R = Z)
@@ -131,11 +128,6 @@ open Subgroup
 
 variable {R D : Type*} [Group R] [Finite R] [Group D] [Finite D]
 
-theorem mem_zpowers_of_coe_mem_zpowers {G : Type*} [Group G] {A : Subgroup G} {ζ y : A}
-    (h : (y : G) ∈ zpowers (ζ : G)) : y ∈ zpowers ζ := by
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp h
-  exact Subgroup.mem_zpowers_iff.mpr ⟨n, Subtype.ext (by simpa using hn)⟩
-
 theorem exists_isMulCommutative_pow_four_le_card_of_derived {s p : ℕ} [Fact s.Prime]
     [Fact p.Prime] (hp5 : 5 ≤ p) (hsp : s ≠ p) {Z : Subgroup R} (hZc : Nat.card Z = p)
     (hRR : commutator R = Z) (hexp : ∀ r : R, r ^ p = 1) (hD : ∀ d : D, d ^ s = 1)
@@ -186,7 +178,7 @@ theorem exists_isMulCommutative_pow_four_le_card_of_derived {s p : ℕ} [Fact s.
   have hαx : ∀ (k : ℕ) (x : A), (α ^ k) x * x⁻¹ ∈ zpowers ζA := fun k x => by
     refine mem_zpowers_of_coe_mem_zpowers ?_
     have h1 : (((α ^ k) x * x⁻¹ : A) : R) = ⁅b ^ k, (x : R)⁆ := by
-      rw [Subgroup.coe_mul, Subgroup.coe_inv, coe_normalizerMonoidHom_pow_apply hbA k x,
+      rw [Subgroup.coe_mul, Subgroup.coe_inv, normalizerMonoidHom_pow_apply_coe hbA k x,
         commutatorElement_def]
     have h2 : ⁅b ^ k, (x : R)⁆ ∈ Z := hRR ▸ (_root_.commutator_def R ▸
       Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _))
@@ -195,7 +187,7 @@ theorem exists_isMulCommutative_pow_four_le_card_of_derived {s p : ℕ} [Fact s.
   have hαa : ∀ k : ℕ, 0 < k → k < p → (α ^ k) ⟨a, haA⟩ ≠ ⟨a, haA⟩ := by
     intro k hk0 hkp h
     have h1 := congrArg Subtype.val h
-    rw [coe_normalizerMonoidHom_pow_apply hbA k] at h1
+    rw [normalizerMonoidHom_pow_apply_coe hbA k] at h1
     have hcomm : Commute (b ^ k) a := mul_inv_eq_iff_eq_mul.mp h1
     have hpk : Nat.Coprime p k := (Nat.Prime.coprime_iff_not_dvd hp).mpr fun hd =>
       Nat.not_le.mpr hkp (Nat.le_of_dvd hk0 hd)
@@ -343,7 +335,7 @@ theorem stmtOddCoreRankHeis {Y : Type} [Group Y] [Finite Y] {s p m : ℕ} (hs : 
   have hψ : ∃ r : R, φR r ≠ 1 := by
     by_contra hall
     push Not at hall
-    obtain ⟨x, hxR, hx⟩ := IsConcreteLE.not_le_iff_exists.mp hnc
+    obtain ⟨x, hxR, hx⟩ := not_le_iff_exists_mem_notMem.mp hnc
     apply hx
     let θ : MulAut Sg := Sg.normalizerMonoidHom ⟨x, hRS hxR⟩
     have hθfix : θ ∈ fixingSubgroup (MulAut Sg) (D : Set Sg) := by
@@ -388,7 +380,7 @@ theorem stmtOddCoreRankHeis {Y : Type} [Group Y] [Finite Y] {s p m : ℕ} (hs : 
   have hσ : ∀ r : R, ∃ z ∈ Z.subgroupOf R, (σ ^ m) r = r ^ lam * z := fun r => by
     obtain ⟨z, hz, hzr⟩ := hscal r r.2
     refine ⟨⟨z, hZR hz⟩, Subgroup.mem_subgroupOf.mpr hz, Subtype.ext ?_⟩
-    rw [coe_normalizerMonoidHom_pow_apply htR m r, hzr]
+    rw [normalizerMonoidHom_pow_apply_coe htR m r, hzr]
     rfl
   have hlen : ∀ k : ℕ, 0 < k → k < m → ∀ F : Subgroup R, Z.subgroupOf R ≤ F → F.index = p →
       F.map (σ ^ k).toMonoidHom ≠ F := by

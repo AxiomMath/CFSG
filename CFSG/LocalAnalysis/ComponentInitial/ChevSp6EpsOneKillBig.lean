@@ -5,26 +5,15 @@ public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneGqFacts
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneKillCoset
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneKillSignBase
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneKillSylowBase
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOne
 
 open Subgroup
-
-theorem inv_mem_of_closed {H : Type*} [Group H] [Finite H] {S : Set H} (h1 : (1 : H) ∈ S)
-    (hmul : ∀ a ∈ S, ∀ b ∈ S, a * b ∈ S) {x : H} (hx : x ∈ S) : x⁻¹ ∈ S := by
-  have hpow : ∀ k : ℕ, x ^ k ∈ S := by
-    intro k
-    induction k with
-    | zero => rw [pow_zero]; exact h1
-    | succ k ih => rw [pow_succ]; exact hmul _ ih _ hx
-  have hn := orderOf_pos x
-  have e : x⁻¹ = x ^ (orderOf x - 1) := by
-    apply inv_eq_of_mul_eq_one_right
-    rw [← pow_succ', Nat.sub_add_cancel hn, pow_orderOf_eq_one]
-  rw [e]
-  exact hpow _
 
 theorem exists_subgroup_of_list {u : Bool} {L : List (List ℕ)} (hid : idT ∈ L)
     (hmul : ∀ a ∈ L, ∀ b ∈ L, compT a b ∈ L) (hL : ∀ x ∈ L, ∃ σ ∈ Gq u, tupleOf σ = x)
@@ -39,7 +28,7 @@ theorem exists_subgroup_of_list {u : Bool} {L : List (List ℕ)} (hid : idT ∈ 
     { carrier := S
       mul_mem' := fun ha hb => hm _ ha _ hb
       one_mem' := h1
-      inv_mem' := fun hx => inv_mem_of_closed h1 hm hx }
+      inv_mem' := fun hx => inv_mem_of_mul_closed h1 hm hx }
   refine ⟨R, fun σ => Iff.rfl, ?_⟩
   have hbij : Function.Bijective (fun σ : R => (⟨tupleOf σ, σ.2.2⟩ : {x // x ∈ L})) := by
     refine ⟨fun σ σ' hs => Subtype.ext (tupleOf_injective σ.2.1.1 σ'.2.1.1
@@ -79,14 +68,6 @@ theorem validCert_spec {u : Bool} {l : List ℕ} (hl : Good l) {c : List (List �
       (good_compT (hgood a ha) (hgood b hb)) (hcl a ha b hb), hcomm, hfix, hv, hw, hfv, hfw,
     fun e he hbe => hβ e he hbe⟩
 
-theorem isPGroup_zpowers_of_sq {G : Type*} [Group G] {t : G} (ht2 : t * t = 1) :
-    IsPGroup 2 (zpowers t) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hg
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_two, ht2, one_zpow]
-
 namespace KillData
 
 variable {G : Type*} [Group G] {u : Bool} {Jh E : Subgroup G} {cV cE : G → ℕ}
@@ -112,8 +93,8 @@ theorem actP_inv {x : G} (hx : x ∈ normalizer (Jh : Set G)) : h.actP x⁻¹ = 
 
 theorem actP_eq_one_of_mem_Jh {j : G} (hj : j ∈ Jh) : h.actP j = 1 := by
   obtain ⟨y, hy, hyj⟩ := h.Jh_le_Kk hj
-  rw [h.actP_of_mem (Jh_le_X hj)]
-  have : (⟨j, Jh_le_X hj⟩ : normalizer (Jh : Set G)) = y := Subtype.ext hyj.symm
+  rw [h.actP_of_mem (Subgroup.le_normalizer hj)]
+  have : (⟨j, Subgroup.le_normalizer hj⟩ : normalizer (Jh : Set G)) = y := Subtype.ext hyj.symm
   rw [this]
   exact MonoidHom.mem_ker.1 hy
 
@@ -153,16 +134,16 @@ theorem exists_lift {Rb : Subgroup (Equiv.Perm (Fin 64))} (hRb : IsPGroup 2 Rb)
     have hxY : x ∈ YG := ⟨hx, by rw [h.actP_of_mem hx, hxτ]; exact τ.2⟩
     exact ⟨⟨x, hxY⟩, Subtype.ext (by show h.actP x = τ; rw [h.actP_of_mem hx, hxτ])⟩
   have hJY : Jh ≤ YG := fun j hj =>
-    ⟨Jh_le_X hj, by rw [h.actP_eq_one_of_mem_Jh hj]; exact one_mem _⟩
+    ⟨Subgroup.le_normalizer hj, by rw [h.actP_eq_one_of_mem_Jh hj]; exact one_mem _⟩
   have htY : t ∈ YG := ⟨ht, htR⟩
   have hJz : IsPGroup 2 (Jh ⊔ zpowers t : Subgroup G) :=
-    h.isPGroup_Jh.to_sup_of_normal_left' (isPGroup_zpowers_of_sq ht2) (zpowers_le.2 ht)
+    h.isPGroup_Jh.to_sup_of_normal_left' (isPGroup_two_zpowers_of_mul_self ht2) (zpowers_le.2 ht)
   have hJzY : (Jh ⊔ zpowers t : Subgroup G) ≤ YG := sup_le hJY (zpowers_le.2 htY)
   obtain ⟨R₀, hR₀⟩ :=
     (hJz.comap_of_injective YG.subtype (Subgroup.subtype_injective _)).exists_le_sylow
   refine ⟨(R₀ : Subgroup YG).map YG.subtype, R₀.isPGroup.map _, fun j hj => ⟨⟨j, hJY hj⟩,
-    hR₀ (Subgroup.mem_subgroupOf.2 (mem_sup_left hj)), rfl⟩, ⟨⟨t, htY⟩,
-    hR₀ (Subgroup.mem_subgroupOf.2 (mem_sup_right (mem_zpowers t))), rfl⟩, ?_, ?_⟩
+    hR₀ (Subgroup.mem_subgroupOf.2 (Subgroup.mem_sup_left hj)), rfl⟩, ⟨⟨t, htY⟩,
+    hR₀ (Subgroup.mem_subgroupOf.2 (Subgroup.mem_sup_right (mem_zpowers t))), rfl⟩, ?_, ?_⟩
   · rintro _ ⟨y, -, rfl⟩
     exact y.2
   ·
@@ -178,7 +159,7 @@ theorem exists_lift {Rb : Subgroup (Equiv.Perm (Fin 64))} (hRb : IsPGroup 2 Rb)
     have hker : 2 ^ 15 ≤ Nat.card (f.comp (R₀ : Subgroup YG).subtype).ker := by
       rw [← h.card_Jh]
       refine Nat.card_le_card_of_injective (fun j : Jh => (⟨⟨⟨j, hJY j.2⟩,
-        hR₀ (Subgroup.mem_subgroupOf.2 (mem_sup_left j.2))⟩, MonoidHom.mem_ker.2 (Subtype.ext ?_)⟩ :
+        hR₀ (Subgroup.mem_subgroupOf.2 (Subgroup.mem_sup_left j.2))⟩, MonoidHom.mem_ker.2 (Subtype.ext ?_)⟩ :
           (f.comp (R₀ : Subgroup YG).subtype).ker)) ?_
       · show h.actP j = 1
         exact h.actP_eq_one_of_mem_Jh j.2
@@ -309,12 +290,12 @@ theorem exists_big_of_validCert {t : G} (ht : t ∈ normalizer (Jh : Set G)) (ht
   have hI := h.card_inv_lt ht ht2 hv₀ hw₀ hfv hfw fun x hx hxe => hβ x hx (by
     rw [← hactE x hx]; exact hxe)
   have hcV : Nat.card {v : Fin 64 // h.actV t v = v} = (fixV (tupleOf σ)).length := by
-    rw [fixV, card_filter_range]
+    rw [fixV, ggE6c_length_filter_range]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun v => ?_)
     rw [beq_iff_eq, evalV_tupleOf hσG.1 v.2, fn, dite_eq_left v.2, hσdef, h.ρV_apply]
   have hcE : Nat.card {e : Fin 512 // h.actE t e = e} =
       ((List.range 512).filter fun e => evalE (bOf u (tupleOf σ)) e == e).length := by
-    rw [card_filter_range]
+    rw [ggE6c_length_filter_range]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun e => ?_)
     rw [beq_iff_eq, hactE e e.2]
   rw [hcV, hcE] at hI

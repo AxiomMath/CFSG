@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Background.F918Z4bL2Syl
 public import CFSG.Quasithin.Background.A3StructureDefs
 import CFSG.Adapters.LinearFieldTransport
 import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful_2
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -13,19 +17,6 @@ namespace CFSG.Quasithin
 open CFSG.GorensteinWalter CFSG.ComponentClassification.CatalogueSchreierLinearTwo
 open CFSG.ComponentClassification.OuterAutomorphisms (inner_map_congr)
 open scoped MatrixGroups
-
-theorem conj_injective_of_finite_psl2 (K : Type) [Field K] [Finite K] :
-    Function.Injective (MulAut.conj : PSL2 K →* MulAut (PSL2 K)) := by
-  intro x y h
-  apply Matrix.ProjectiveSpecialLinearGroup.toPGL_injective
-  apply pglAction_injective_of_finite K
-  rw [pglAction_toPGL, pglAction_toPGL]
-  exact h
-
-theorem mulAut_mul_conj_mul_inv_eq_conj {G : Type*} [Group G] (α : MulAut G) (g : G) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext y
-  simp [MulAut.conj_apply]
 
 theorem rk_map_congr_inf_inner {L M : Type*} [Group L] [Group M] (e : L ≃* M)
     (E : Subgroup (MulAut L)) :
@@ -48,12 +39,12 @@ theorem rk_le_of_isElemAb2_psl2_galoisField {n : ℕ} (hn : 2 ≤ n)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hinj : Function.Injective
       (MulAut.conj : PSL2 (GaloisField 2 n) →* MulAut (PSL2 (GaloisField 2 n))) :=
-    conj_injective_of_finite_psl2 _
+    RankThree.PartTwo.Sec8.Hering611.conj_injective_psl2 _
   set Inn : Subgroup (MulAut (PSL2 (GaloisField 2 n))) := (MulAut.conj :
     PSL2 (GaloisField 2 n) →* MulAut (PSL2 (GaloisField 2 n))).range with hInn
   have hP : rk (PSL2 (GaloisField 2 n)) = n := by
     unfold rk
-    rw [CFSG.Walter.psl2_even_card (by omega)]
+    rw [EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)]
     have h2 : 2 ≤ 2 ^ n := Nat.le_self_pow (by omega) 2
     have hq : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
     have h1 : ¬ 2 ∣ (2 ^ n) ^ 2 - 1 := by
@@ -104,7 +95,7 @@ theorem rk_le_of_isElemAb2_psl2_galoisField {n : ℕ} (hn : 2 ≤ n)
           rw [map_mul, map_mul]
           exact hE.1 _ (hmem a ha) _ (hmem b hb)))
         φ (fun x hx => hinj (by
-          rw [← mulAut_mul_conj_mul_inv_eq_conj φ x]
+          rw [← Fischer.mul_conj_mul_inv φ x]
           have := hE.1 φ hφ _ (hmem x hx)
           rw [this, mul_assoc, mul_inv_cancel, mul_one]))
       exact ⟨s, hs.symm⟩

@@ -35,7 +35,6 @@ public import CFSG.RankThree.PartOne.FOC.PSLLie
 public import CFSG.RankThree.PartOne.FOCD.G2OddQPlus
 public import CFSG.RankThree.PartOne.FOCD.PRank
 public import CFSG.RankThree.PartOne.KC.UnitaryDefining
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KF.U4Model
 public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
@@ -43,9 +42,6 @@ public import CFSG.RankThree.PartOne.SEITZ11.G2SevenAPI
 public import CFSG.RankThree.PartOne.SEITZ7.SlPair
 public import CFSG.RankThree.PartOne.SEITZ7.SzPairK
 public import CFSG.RankThree.PartTwo.Census.Spin.Main
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -81,6 +77,9 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 

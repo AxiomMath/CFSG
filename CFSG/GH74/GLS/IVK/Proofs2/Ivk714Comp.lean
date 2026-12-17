@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk714Stmt
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorReduction
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -220,10 +221,6 @@ end CFSG.GH74.GLS.IVK.Proofs2
 namespace CFSG.GH74.GLS.IVK
 
 open Subgroup CFSG CFSG.GH74.GLS.IVK.Proofs2 CFSG.ComponentClassification.ExcSelector
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem Ivk714Hyp.two_five_two_zero_dvd {K : Type} [Group K] [Finite K] {z : MulAut K}
     (h : Ivk714Hyp K z) : 2520 ∣ Nat.card ↥(fixedSubgroup K z) := by

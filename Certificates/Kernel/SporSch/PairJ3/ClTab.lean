@@ -3,8 +3,8 @@ module
 public import Certificates.Kernel.SporSch.PairJ3.ClFns
 public import Certificates.Kernel.SporSch.Ru.RowsGen
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Certificates.Kernel.SporSch.PairClTSound
 public import CFSG.Certificates.Kernel.SporSch.PairKSound
+public import CFSG.Certificates.Kernel.SporSch.PairClTDefs
 
 public section
 

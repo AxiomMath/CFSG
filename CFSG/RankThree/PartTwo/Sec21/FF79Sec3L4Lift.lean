@@ -103,3 +103,41 @@ theorem cq_lift_fixed {U : Subgroup G} {b : G} (hb : b ∈ Nor U) (hb3 : b ^ 3 =
 end Lift
 
 end CFSG.RankThree.PartTwo.Sec21.FF79
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF79.H4
+open CFSG
+open CFSG.RankThree.PartTwo.Sec21
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem cqβ_mk_of_cen {U : Subgroup G} {b : G} (hb : b ∈ Nor U) (x : ↥(CenS U))
+    (hx : (x : G) ∈ Cen b) : cqβ U b hb (QuotientGroup.mk x : CQ U) = QuotientGroup.mk x := by
+  rw [mk_conjAut_eq]
+  congr 1
+  apply Subtype.ext
+  show b * (x : G) * b⁻¹ = x
+  exact mul_inv_eq_iff_eq_mul.mpr (Subgroup.mem_centralizer_iff.mp hx b (Set.mem_singleton b))
+
+end CFSG.RankThree.PartTwo.Sec21.FF79.H4
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF79.H4
+open CFSG
+open CFSG.RankThree.PartTwo.Sec21
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem cqβ_pow_three {U : Subgroup G} {b : G} (hb : b ∈ Nor U) (hb3 : b ^ 3 = 1) :
+    cqβ U b hb ^ 3 = 1 := by
+  ext y
+  obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective y
+  have : (cqβ U b hb ^ 3) (QuotientGroup.mk c : CQ U) =
+      cqβ U b hb (cqβ U b hb (cqβ U b hb (QuotientGroup.mk c : CQ U))) := by
+    simp [pow_succ, MulAut.mul_apply]
+  rw [this]
+  simp only [mk_conjAut_eq]
+  rw [conjAut_pow3 (nor_cenS_of_nor hb) hb3]
+  rfl
+
+end CFSG.RankThree.PartTwo.Sec21.FF79.H4

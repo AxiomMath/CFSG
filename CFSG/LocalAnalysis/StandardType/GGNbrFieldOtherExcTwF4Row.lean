@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherExcTwF4WeylLarge
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherExcTwF4WeylThree
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATorus
 public import CFSG.RankThree.SteinbergR3ELargeReeOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -47,7 +48,7 @@ theorem ggCenterPrime_twF4Row
     eR.trans (centerQuotEquivOfBot hZree).symm
   intro L' _ _ ψ hψ hker hperf hdvd
   have hkc : ψ.ker = Subgroup.center L' :=
-    TableBUR.ker_eq_center_of_surjective hψ hker (center_twF4Row_eq_bot ha hK)
+    ker_eq_center_of_surjective_of_center_eq_bot hψ hker (center_twF4Row_eq_bot ha hK)
   let θ : L' ⧸ Subgroup.center L' ≃* LargeEvenCenterQuot (LargeEvenTwF4H a K) :=
     (QuotientGroup.quotientMulEquivOfEq hkc.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)

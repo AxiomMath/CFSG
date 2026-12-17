@@ -16,19 +16,6 @@ open scoped commutatorElement Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-omit [Finite W] in
-private theorem w1369_mQuot_eq_rk_section (I Z : Subgroup W) :
-    E3.mQuot I Z = rk ↥(⊤ : Subgroup (Sect I Z)) := by
-  rw [CFSG.Quasithin.rk_top]
-  rfl
-
-private theorem w1369_commutator_eq_self_of_quasisimple {G : Type*} [Group G]
-    {L : Subgroup G} (h : CFSG.IsQuasisimple ↥L) : ⁅L, L⁆ = L := by
-  have h1 : (commutator ↥L).map L.subtype = ⁅L, L⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-  rw [h.1.commutator_eq_top] at h1
-  rw [← h1, Subgroup.map_top, Subgroup.range_subtype]
-
 theorem move_gl3 (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : MulAut W}
     {L : Subgroup (MulAut W)} {I : Subgroup W} (S : Move136 Y t L I) :
     secSub I (Cd L) L = ⊤ ∧ Nat.card (Sect I (Cd L)) = 2 ^ 3 := by
@@ -55,9 +42,9 @@ theorem move_gl3 (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : Mul
   have hqH : CFSG.IsQuasisimple ↥(secSub I (Cd L) L) :=
     isQuasisimple_secSub hStab hLq hnt
   have hperf : ⁅secSub I (Cd L) L, secSub I (Cd L) L⁆ = secSub I (Cd L) L :=
-    w1369_commutator_eq_self_of_quasisimple hqH
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hqH
   have hrk : rk ↥(⊤ : Subgroup (Sect I (Cd L))) ≤ 3 := by
-    rw [← w1369_mQuot_eq_rk_section I (Cd L)]
+    rw [← w1369_mQuot_eq_rk_sect I (Cd L)]
     exact le_of_eq hmQuot
   have hne : secSub I (Cd L) L ≠ ⊥ := by
     intro hbot

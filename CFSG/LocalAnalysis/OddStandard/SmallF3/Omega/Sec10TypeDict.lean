@@ -117,7 +117,7 @@ theorem conjHom_range (hdim : Module.finrank (ZMod 3) V = 5) (hσ : quadSign Q =
     exact conjOf_mem hL F hQ ε y
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm, natCard_projOrth_five hQ hdim,
-    card_QA45]
+    RankThree.GF2n.Parrott.card_QA45]
 
 theorem exists_conjOf_eq (hdim : Module.finrank (ZMod 3) V = 5) (hσ : quadSign Q = 1) {a : P45}
     (ha : a ∈ QA45.originalSubgroup) : ∃ y : ProjOrth Q, conjOf hL F hQ ε y = a := by

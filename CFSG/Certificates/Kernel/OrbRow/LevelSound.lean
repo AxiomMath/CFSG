@@ -18,15 +18,11 @@ theorem getLs_eq : ∀ (L : List (List ℕ)) (j : ℕ), getLs L j = L.getD j []
   | _ :: _, 0 => rfl
   | _ :: L, j + 1 => getLs_eq L j
 
-theorem lenS_eq : ∀ L : List ℕ, lenS L = L.length
-  | [] => rfl
-  | _ :: L => congrArg Nat.succ (lenS_eq L)
-
 theorem levelK_eq (n w m : ℕ) (S : List ℕ) (k : ℕ) (B K M D : List ℕ) (R : List (List ℕ))
     (i : ℕ) : levelK n w m S k B K M D R i =
       rowsK n w m S k (getS M i) (getS D i) (getS B i) (getS K i) (getLs R i) := by
   unfold levelK
-  rw [strictB_apply, strictB_apply, strictB_apply, strictB_apply]
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP]
 
 end CFSG.KC.OrbRow
 

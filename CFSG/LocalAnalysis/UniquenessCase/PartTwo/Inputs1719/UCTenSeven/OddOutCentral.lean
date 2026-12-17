@@ -5,6 +5,7 @@ public import CFSG.LieType.OutStructureRankFreeFive
 import CFSG.LocalAnalysis.GLTheoremA.S6.Setup
 import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCSymplecticCore
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.Char3Bridge
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S10EightF
 public import CFSG.LargeExtraspecial.S10EightOA
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -37,7 +38,7 @@ theorem exists_ystar (hCE : CentralExtInput.{u}) {F : Frame X} {y : S.O} (hyY : 
   by_cases hyv : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v
   · exact ⟨y, hyL, hπy, hyv, by rw [hyn]⟩
   have hya : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v + S.cl (g * S.z * g⁻¹) := by
-    rcases mem_span_singleton_zmod2.mp (Lbar_apply_sub_mem_span' haQ hvP hyL) with h | h
+    rcases mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span' haQ hvP hyL) with h | h
     · exact absurd (sub_eq_zero.mp h) hyv
     · exact sub_eq_iff_eq_add'.mp h
   obtain ⟨e, heA, hev⟩ : ∃ e ∈ S.Lbar g ⊓ Nbar S g t, (e : S.Qt ≃ₗ[ZMod 2] S.Qt) v ≠ v := by
@@ -48,7 +49,7 @@ theorem exists_ystar (hCE : CentralExtInput.{u}) {F : Frame X} {y : S.O} (hyY : 
     rw [clSub_inf_fixSub_Abar X] at hmem
     exact hvV hmem.2
   have hea : (e : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v + S.cl (g * S.z * g⁻¹) := by
-    rcases mem_span_singleton_zmod2.mp (Lbar_apply_sub_mem_span' haQ hvP heA.1) with h | h
+    rcases mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span' haQ hvP heA.1) with h | h
     · exact absurd (sub_eq_zero.mp h) hev
     · exact sub_eq_iff_eq_add'.mp h
   have hyfa : (y : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) = S.cl (g * S.z * g⁻¹) :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CBkE
 public import CFSG.Quasithin.EmptyFaithful.S1417Glue
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -50,9 +51,9 @@ theorem natData_of_autI {W X : Subgroup G} (hel : IsElemAbelian 2 W)
   have hW2 : IsPGroup 2 W := fun g => ⟨1, Subtype.ext (by simpa using hel.2 g g.2)⟩
   refine ⟨CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       (Subgroup.le_normalizer_iff_commutator_le_right.mp hWX)
-      (SecA.le_normalizer_commutator hXW Subgroup.le_normalizer) (hW2.to_le hWX'),
+      (A5.le_normalizer_commutator hXW Subgroup.le_normalizer) (hW2.to_le hWX'),
     fun u hu => ?_, fun u hu => hel.2 u (hWX' hu),
-    SecA.le_normalizer_commutator hXW Subgroup.le_normalizer, F, inferInstance, inferInstance, hF,
+    A5.le_normalizer_commutator hXW Subgroup.le_normalizer, F, inferInstance, inferInstance, hF,
     α, hαs, hαk, β.comp ψ.symm.toMonoidHom, ⟨?_, hβs.comp ψ.symm.surjective⟩, ?_⟩
   · rw [Subgroup.mem_centralizer_iff]
     intro q hq

@@ -8,15 +8,7 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.StandardType
 
-private lemma c2slomqmfo_spIsSign_ite_one {n : ℕ} (a : Fin n) {e : ℤ}
-    (he : e = 1 ∨ e = -1) : SpIsSign (fun x : Fin n => if x = a then e else 1) := by
-  intro x
-  change (if x = a then e else 1) = 1 ∨ (if x = a then e else 1) = -1
-  by_cases hx : x = a
-  · rw [ite_eq_left hx]; exact he
-  · rw [ite_eq_right hx]; exact Or.inl rfl
-
-private lemma c2slomqmfo_spIsSign_ite_two {n : ℕ} (a b : Fin n) {e e' : ℤ}
+public lemma c2slomqmfo_spIsSign_ite_two {n : ℕ} (a b : Fin n) {e e' : ℤ}
     (he : e = 1 ∨ e = -1) (he' : e' = 1 ∨ e' = -1) :
     SpIsSign (fun x : Fin n => if x = a then e else if x = b then e' else 1) := by
   intro x
@@ -28,10 +20,6 @@ private lemma c2slomqmfo_spIsSign_ite_two {n : ℕ} (a b : Fin n) {e e' : ℤ}
     by_cases hx' : x = b
     · rw [ite_eq_left hx']; exact he'
     · rw [ite_eq_right hx']; exact Or.inl rfl
-
-private lemma c2slomqmfo_spIsSign_mul {n : ℕ} {s u : Fin n → ℤ} (hs : SpIsSign s)
-    (hu : SpIsSign u) : SpIsSign (fun c => s c * u c) := by
-  simpa using hs.mul hu (Equiv.refl (Fin n))
 
 private lemma c2slomqmfo_injective_vec_four {α : Type*} (f0 f1 f2 f3 : α)
     (h01 : f0 ≠ f1) (h02 : f0 ≠ f2) (h03 : f0 ≠ f3) (h12 : f1 ≠ f2)
@@ -51,9 +39,6 @@ private lemma c2slomqmfo_ne_of_vals {l : ℕ} {u v : Fin l → ℤ} {c : Fin l} 
   have hc := congrFun h c
   rw [hu, hv] at hc
   exact hab hc
-
-private lemma c2slomqmfo_fin_ne {l : ℕ} {a b : Fin l} (h : a.val ≠ b.val) : a ≠ b :=
-  fun hab => h (by rw [hab])
 
 private lemma c2slomqmfo_ne_shapeA {l : ℕ} (z p : Fin l) {π : Equiv.Perm (Fin l)}
     {s : Fin l → ℤ} (hs1 : ∀ a, s a = 1) (hπz : π z = p) {u u' : Fin l → ℤ}
@@ -94,15 +79,15 @@ theorem omq_minus_exists_four_flag {l : ℕ} (hl : 3 ≤ l) {j : ℕ} (hj1 : 1 �
   let z : Fin l := ⟨0, by omega⟩
   let p : Fin l := ⟨1, by omega⟩
   let q : Fin l := ⟨2, by omega⟩
-  have hzp : z ≠ p := c2slomqmfo_fin_ne (by simp only [z, p]; omega)
-  have hzq : z ≠ q := c2slomqmfo_fin_ne (by simp only [z, q]; omega)
-  have hpq : p ≠ q := c2slomqmfo_fin_ne (by simp only [p, q]; omega)
+  have hzp : z ≠ p := Fin.ne_of_val_ne (by simp only [z, p]; omega)
+  have hzq : z ≠ q := Fin.ne_of_val_ne (by simp only [z, q]; omega)
+  have hpq : p ≠ q := Fin.ne_of_val_ne (by simp only [p, q]; omega)
   rcases hsh with ⟨hs1, hπ2, hπz, hπp⟩ | ⟨hπ1, hsz, hodd⟩
   ·
     let v : Fin l → ℤ := omqMinusFlag l j
     let w : Fin l := ⟨j + 1, by omega⟩
-    have hwp : w ≠ p := c2slomqmfo_fin_ne (by simp only [w, p]; omega)
-    have hwz : w ≠ z := c2slomqmfo_fin_ne (by simp only [w, z]; omega)
+    have hwp : w ≠ p := Fin.ne_of_val_ne (by simp only [w, p]; omega)
+    have hwz : w ≠ z := Fin.ne_of_val_ne (by simp only [w, z]; omega)
     have hπz' : π z = p := by simpa [z, p] using hπz
     let π' : Equiv.Perm (Fin l) := Equiv.swap p w
     have hπ'symm_z : π'.symm z = z := by
@@ -235,9 +220,9 @@ theorem omq_minus_exists_four_flag {l : ℕ} (hl : 3 ≤ l) {j : ℕ} (hj1 : 1 �
         rw [Equiv.swap_apply_right p q]
         simp [t, hv_p]
       have hfA_orbit : ∀ e, (e = 1 ∨ e = -1) → OmqFormalInOrbit v (fA e) :=
-        fun e he => ⟨1, t e, c2slomqmfo_spIsSign_ite_one p he, rfl⟩
+        fun e he => ⟨1, t e, c2slomqsg_spIsSign_ite p he, rfl⟩
       have hfB_orbit : ∀ e, (e = 1 ∨ e = -1) → OmqFormalInOrbit v (fB e) :=
-        fun e he => ⟨Equiv.swap p q, t e, c2slomqmfo_spIsSign_ite_one p he, rfl⟩
+        fun e he => ⟨Equiv.swap p q, t e, c2slomqsg_spIsSign_ite p he, rfl⟩
       refine ⟨![fA 1, fA (-1), fB 1, fB (-1)], ?_, ?_, ?_⟩
       · exact c2slomqmfo_injective_vec_four _ _ _ _
           (c2slomqmfo_ne_of_vals (hfA_p 1) (hfA_p (-1)) (by norm_num))
@@ -268,9 +253,9 @@ theorem omq_minus_exists_four_cube {l : ℕ} (hl : 3 ≤ l) {π : Equiv.Perm (Fi
   let z : Fin l := ⟨0, by omega⟩
   let p : Fin l := ⟨1, by omega⟩
   let q : Fin l := ⟨2, by omega⟩
-  have hzp : z ≠ p := c2slomqmfo_fin_ne (by simp only [z, p]; omega)
-  have hzq : z ≠ q := c2slomqmfo_fin_ne (by simp only [z, q]; omega)
-  have hpq : p ≠ q := c2slomqmfo_fin_ne (by simp only [p, q]; omega)
+  have hzp : z ≠ p := Fin.ne_of_val_ne (by simp only [z, p]; omega)
+  have hzq : z ≠ q := Fin.ne_of_val_ne (by simp only [z, q]; omega)
+  have hpq : p ≠ q := Fin.ne_of_val_ne (by simp only [p, q]; omega)
   rcases hsh with ⟨hs1, hπ2, hπz, hπp⟩ | ⟨hπ1, hsz, hodd⟩
   ·
     have hl4 : 4 ≤ l := by
@@ -281,9 +266,9 @@ theorem omq_minus_exists_four_cube {l : ℕ} (hl : 3 ≤ l) {π : Equiv.Perm (Fi
         rw [hπz] at hz_eq
         exact hzp hz_eq.symm
     let r : Fin l := ⟨3, by omega⟩
-    have hzr : z ≠ r := c2slomqmfo_fin_ne (by simp only [z, r]; omega)
-    have hpr : p ≠ r := c2slomqmfo_fin_ne (by simp only [p, r]; omega)
-    have hqr : q ≠ r := c2slomqmfo_fin_ne (by simp only [q, r]; omega)
+    have hzr : z ≠ r := Fin.ne_of_val_ne (by simp only [z, r]; omega)
+    have hpr : p ≠ r := Fin.ne_of_val_ne (by simp only [p, r]; omega)
+    have hqr : q ≠ r := Fin.ne_of_val_ne (by simp only [q, r]; omega)
     have hπz' : π z = p := by simpa [z, p] using hπz
     let v : Fin l → ℤ := omqMinusCube l
     let t : ℤ → ℤ → Fin l → ℤ := fun e e' b =>
@@ -309,10 +294,10 @@ theorem omq_minus_exists_four_cube {l : ℕ} (hl : 3 ≤ l) {π : Equiv.Perm (Fi
       simp [t, hpr.symm, hqr.symm, hv]
     have hf_orbit : ∀ e e', (e = 1 ∨ e = -1) → (e' = 1 ∨ e' = -1) →
         OmqFormalInOrbit v (f e e') := fun e e' he he' =>
-      ⟨1, t e e', c2slomqmfo_spIsSign_mul
-        (c2slomqmfo_spIsSign_mul (c2slomqmfo_spIsSign_ite_one p (Or.inr rfl))
-          (c2slomqmfo_spIsSign_ite_one q he))
-        (c2slomqmfo_spIsSign_ite_one r he'), rfl⟩
+      ⟨1, t e e', c2slomqsg_spIsSign_mul
+        (c2slomqsg_spIsSign_mul (c2slomqsg_spIsSign_ite p (Or.inr rfl))
+          (c2slomqsg_spIsSign_ite q he))
+        (c2slomqsg_spIsSign_ite r he'), rfl⟩
     refine ⟨![f 1 1, f 1 (-1), f (-1) 1, f (-1) (-1)], ?_, ?_, ?_⟩
     · exact c2slomqmfo_injective_vec_four _ _ _ _
         (c2slomqmfo_ne_of_vals (hf_r 1 1) (hf_r 1 (-1)) (by norm_num))
@@ -351,8 +336,8 @@ theorem omq_minus_exists_four_cube {l : ℕ} (hl : 3 ≤ l) {π : Equiv.Perm (Fi
       intro e e'; change t e e' q * v q = e'; simp [t, hpq.symm, hv]
     have hf_orbit : ∀ e e', (e = 1 ∨ e = -1) → (e' = 1 ∨ e' = -1) →
         OmqFormalInOrbit v (f e e') := fun e e' he he' =>
-      ⟨1, t e e', c2slomqmfo_spIsSign_mul
-        (c2slomqmfo_spIsSign_ite_one p he) (c2slomqmfo_spIsSign_ite_one q he'), rfl⟩
+      ⟨1, t e e', c2slomqsg_spIsSign_mul
+        (c2slomqsg_spIsSign_ite p he) (c2slomqsg_spIsSign_ite q he'), rfl⟩
     refine ⟨![f 1 1, f 1 (-1), f (-1) 1, f (-1) (-1)], ?_, ?_, ?_⟩
     · exact c2slomqmfo_injective_vec_four _ _ _ _
         (c2slomqmfo_ne_of_vals (hf_q 1 1) (hf_q 1 (-1)) (by norm_num))
@@ -382,9 +367,9 @@ theorem omq_minus_exists_two_cube {l : ℕ} (hl : 3 ≤ l) {π : Equiv.Perm (Fin
   let z : Fin l := ⟨0, by omega⟩
   let p : Fin l := ⟨1, by omega⟩
   let q : Fin l := ⟨2, by omega⟩
-  have hzp : z ≠ p := c2slomqmfo_fin_ne (by simp only [z, p]; omega)
-  have hzq : z ≠ q := c2slomqmfo_fin_ne (by simp only [z, q]; omega)
-  have hpq : p ≠ q := c2slomqmfo_fin_ne (by simp only [p, q]; omega)
+  have hzp : z ≠ p := Fin.ne_of_val_ne (by simp only [z, p]; omega)
+  have hzq : z ≠ q := Fin.ne_of_val_ne (by simp only [z, q]; omega)
+  have hpq : p ≠ q := Fin.ne_of_val_ne (by simp only [p, q]; omega)
   rcases hsh with ⟨hs1, hπ2, hπz, hπp⟩ | ⟨hπ1, hsz, hodd⟩
   ·
     let v : Fin l → ℤ := omqMinusCube l
@@ -399,9 +384,9 @@ theorem omq_minus_exists_two_cube {l : ℕ} (hl : 3 ≤ l) {π : Equiv.Perm (Fin
     have hf_q : ∀ e, f e q = e := by
       intro e; change t e q * v q = e; simp [t, hpq.symm, hv]
     have hf_orbit : ∀ e, (e = 1 ∨ e = -1) → OmqFormalInOrbit v (f e) := fun e he =>
-      ⟨1, t e, c2slomqmfo_spIsSign_mul
-        (c2slomqmfo_spIsSign_ite_one p (Or.inr rfl))
-        (c2slomqmfo_spIsSign_ite_one q he), rfl⟩
+      ⟨1, t e, c2slomqsg_spIsSign_mul
+        (c2slomqsg_spIsSign_ite p (Or.inr rfl))
+        (c2slomqsg_spIsSign_ite q he), rfl⟩
     refine ⟨![f 1, f (-1)], ?_, ?_, ?_⟩
     · exact c2slomqmfo_injective_vec_two _ _
         (c2slomqmfo_ne_of_vals (hf_q 1) (hf_q (-1)) (by norm_num))
@@ -427,7 +412,7 @@ theorem omq_minus_exists_two_cube {l : ℕ} (hl : 3 ≤ l) {π : Equiv.Perm (Fin
     have hf_p : ∀ e, f e p = e := by
       intro e; change t e p * v p = e; simp [t, hv]
     have hf_orbit : ∀ e, (e = 1 ∨ e = -1) → OmqFormalInOrbit v (f e) := fun e he =>
-      ⟨1, t e, c2slomqmfo_spIsSign_ite_one p he, rfl⟩
+      ⟨1, t e, c2slomqsg_spIsSign_ite p he, rfl⟩
     refine ⟨![f 1, f (-1)], ?_, ?_, ?_⟩
     · exact c2slomqmfo_injective_vec_two _ _
         (c2slomqmfo_ne_of_vals (hf_p 1) (hf_p (-1)) (by norm_num))
@@ -449,7 +434,7 @@ theorem omq_minus_exists_four_two_one_one {l : ℕ} (hl : 3 ≤ l) {π : Equiv.P
   classical
   let z : Fin l := ⟨0, by omega⟩
   let p : Fin l := ⟨1, by omega⟩
-  have hzp : z ≠ p := c2slomqmfo_fin_ne (by simp only [z, p]; omega)
+  have hzp : z ≠ p := Fin.ne_of_val_ne (by simp only [z, p]; omega)
   have hπp : π p = z := by simpa [z, p] using hA.2.2.2
   let v : Fin l → ℤ := fun b => if b.val = 0 then 2 else 1
   let t : ℤ → ℤ → Fin l → ℤ :=
@@ -463,8 +448,8 @@ theorem omq_minus_exists_four_two_one_one {l : ℕ} (hl : 3 ≤ l) {π : Equiv.P
     intro e e'; change t e e' p * v p = e'; simp [t, hzp.symm, hv_p]
   have hf_orbit : ∀ e e', (e = 1 ∨ e = -1) → (e' = 1 ∨ e' = -1) →
       OmqFormalInOrbit v (f e e') := fun e e' he he' =>
-    ⟨1, t e e', c2slomqmfo_spIsSign_mul
-      (c2slomqmfo_spIsSign_ite_one z he) (c2slomqmfo_spIsSign_ite_one p he'), rfl⟩
+    ⟨1, t e e', c2slomqsg_spIsSign_mul
+      (c2slomqsg_spIsSign_ite z he) (c2slomqsg_spIsSign_ite p he'), rfl⟩
   refine ⟨![f 1 1, f 1 (-1), f (-1) 1, f (-1) (-1)], ?_, ?_, ?_⟩
   · exact c2slomqmfo_injective_vec_four _ _ _ _
       (c2slomqmfo_ne_of_vals (hf_p 1 1) (hf_p 1 (-1)) (by norm_num))

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Facts
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.CtxCommute
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements
 
 public section
 
@@ -32,7 +34,7 @@ theorem sec5_exists_rctx [Finite G] (h52b : Asc82Lemma52b) (h56 : Asc82Lemma56)
     h56 G t L S₀ z₀ { toSec5Setting := h, toAsc82Notation := hz₀ }
   have hr2 : orderOf r = 2 := by
     rw [← hg]
-    exact (orderOf_conjugate_eq t g).trans h.involution
+    exact (GF2Type.CenterFour.orderOf_conj_eq' t g).trans h.involution
   obtain ⟨B, hBle, hBE, htB, hinf, hBeq⟩ :=
     hB G L h.isOm6Z2 t (sec5_t_mem_centerIn h52b h) h.involution r hr2 hrtype
   have htr : t * r = r * t := Subgroup.mem_centralizer_singleton_iff.mp (hBle htB).2
@@ -50,7 +52,7 @@ theorem sec5_exists_rctx [Finite G] (h52b : Asc82Lemma52b) (h56 : Asc82Lemma56)
   have hB2 : IsPGroup 2 B := IsPGroup.of_card (n := 5) hBE.2
   have hA2 : IsPGroup 2 ↥(zpowers r ⊔ B) :=
     CFSG.OddStandard.SmallF3.HarrisU33.isPGroup_sup_of_commute hrB h2r hB2
-  obtain ⟨S, hS, hAS⟩ := exists_isSylow2Of_ge hA2 hAC
+  obtain ⟨S, hS, hAS⟩ := sec68_exists_sylow_ge hA2 hAC
   obtain ⟨z, hz⟩ := hZ G t L h.toSec3SettingLB S hS
   exact ⟨S, z, r, B, zpowers r ⊔ B,
     { toSec5Ctx := { toSec5Setting := h, toAsc82Notation := hz }

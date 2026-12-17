@@ -6,7 +6,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7Der
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7Model
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7Odd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7Skel
-public import Certificates.Certificate27267
+import Certificates.Kernel.HSStd.PumpH39Glue
+import Certificates.Kernel.HSStd.PumpU3Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7H39Data
 
 public section
 
@@ -24,11 +26,6 @@ theorem h39Facts_of_check (h : h39OK = true) : H39Facts := by
   simp only [h39OK, Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   exact ⟨h1, h2, h3⟩
-
-theorem tKeys_lt : ∀ p ∈ tKeys, p < 182 := by
-  intro p hp
-  simp only [tKeys, List.mem_cons, List.not_mem_nil, or_false] at hp
-  omega
 
 theorem tW_mem {w : List ℤ} (hw : lettersOK tS.size w = true) :
     Rep 182 (tW w) (permOfArr 182 (tW w)) ∧ permOfArr 182 (tW w) ∈ tT :=
@@ -55,11 +52,11 @@ theorem fixSet_eq_fixF (z : Equiv.Perm (Fin 182)) : fixSet z = fixF z := rfl
 theorem involution_fixF_card
     {w : Equiv.Perm (Fin 182)} (hw : w ∈ tT) (hw2 : orderOf w = 2) : (fixF w).card = 22 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have f := h39Facts_of_check Certificates.certificate27267
+  have f := h39Facts_of_check CertificateChecks.KernelHSStd.PumpH39.h39OK_true
   have hs2 := f.s2
   simp only [s2OK, Bool.and_eq_true, beq_iff_eq] at hs2
   obtain ⟨⟨⟨hlet, henum⟩, hsize⟩, hall⟩ := hs2
-  obtain ⟨hmem, hcard, hval⟩ := enumOK_spec tKeys_lt (enumOK_of_enumOKL henum)
+  obtain ⟨hmem, hcard, hval⟩ := enumOK_spec CertificateChecks.KernelHSStd.PumpU3.hps (enumOK_of_enumOKL henum)
   set S := Subgroup.closure (permsA 182 s2Gens) with hS
   have hST : S ≤ tT := closure_permsA_le_tT (ws := s2Words) hlet
   have hScard : Nat.card (S.subgroupOf tT) = 2 ^ 7 := by
@@ -108,8 +105,8 @@ theorem exists_conj_uCert
     ∃ c : ↥tT, ∃ i < uCert.pts.size, validA 182 uCert.pts[i]! = true ∧
       permOfArr 182 uCert.pts[i]! = (c : Equiv.Perm (Fin 182))⁻¹ * y * c := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have f := u3Facts_of_check Certificates.certificate27266
-  obtain ⟨hmem, hcard, hval⟩ := enumOK_spec tKeys_lt (enumOK_of_enumOKL f.enum)
+  have f := u3Facts_of_check CertificateChecks.KernelHSStd.PumpU3.u3OK_true
+  obtain ⟨hmem, hcard, hval⟩ := enumOK_spec CertificateChecks.KernelHSStd.PumpU3.hps (enumOK_of_enumOKL f.enum)
   set U := Subgroup.closure (permsA 182 uGens) with hU
   have hUT : U ≤ tT := closure_permsA_le_tT (ws := uWords) (by decide)
   have hUcard : Nat.card (U.subgroupOf tT) = 3 ^ 6 := by
@@ -150,7 +147,7 @@ theorem closure_gsT : Subgroup.closure (permsA 182 gsT) = tT := by
 theorem mem_xClass_of_fix_twenty
     {z : Equiv.Perm (Fin 182)} (hz : z ∈ tT) (hz3 : orderOf z = 3)
     (hfz : (fixF z).card = 20) : ∃ m < xCert.pts.size, permOfArr 182 xCert.pts[m]! = z := by
-  have f := h39Facts_of_check Certificates.certificate27267
+  have f := h39Facts_of_check CertificateChecks.KernelHSStd.PumpH39.h39OK_true
   have hx := f.x
   simp only [xOK, Bool.and_eq_true] at hx
   obtain ⟨⟨⟨hlet, hgs⟩, hcert⟩, hU⟩ := hx
@@ -215,7 +212,7 @@ theorem odd_inf_centralizer_of_two_fixed
 
 theorem xCert_valid {m : ℕ} (hm : m < xCert.pts.size) :
     validA 182 xCert.pts[m]! = true := by
-  have f := h39Facts_of_check Certificates.certificate27267
+  have f := h39Facts_of_check CertificateChecks.KernelHSStd.PumpH39.h39OK_true
   have hx := f.x
   simp only [xOK, Bool.and_eq_true] at hx
   exact arrCertOK_valid (arrCertOK_of_arrCertOKL hx.1.2) hm
@@ -224,7 +221,7 @@ theorem survivor_repPerm
     {j : ℕ} (hj : j < 11) (hnone : exclTab.getD j none = none) :
     SurvivorProp autT (repPerm j) := by
   intro z hz hz3 hzc
-  have f := h39Facts_of_check Certificates.certificate27267
+  have f := h39Facts_of_check CertificateChecks.KernelHSStd.PumpH39.h39OK_true
   have hrep := f.rep j hj
   simp only [repOK, hnone, survOK, List.all_eq_true] at hrep
   have hzp : z ^ 3 = 1 := by
@@ -251,13 +248,13 @@ theorem survivor_repPerm
 theorem excluded_repPerm {j : ℕ}
     (hj : j < 11) {ws : List (List ℤ)} {k : ℕ} (hsome : exclTab.getD j none = some (ws, k)) :
     ExcludedProp tT (repPerm j) := by
-  have f := h39Facts_of_check Certificates.certificate27267
+  have f := h39Facts_of_check CertificateChecks.KernelHSStd.PumpH39.h39OK_true
   have hrep := f.rep j hj
   simp only [repOK, hsome, exclOK, groupOK, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true',
     decide_eq_false_iff_not, List.all_eq_true] at hrep
   obtain ⟨⟨⟨⟨hlet, henum⟩, hsize⟩, hcomm⟩, hk⟩ := hrep
   have hlet' : ws.all (lettersOK tS.size) = true := List.all_eq_true.2 hlet
-  obtain ⟨hmem, hcard, hval⟩ := enumOK_spec tKeys_lt (enumOK_of_enumOKL henum)
+  obtain ⟨hmem, hcard, hval⟩ := enumOK_spec CertificateChecks.KernelHSStd.PumpU3.hps (enumOK_of_enumOKL henum)
   have hr := (repPerm_spec hj).1
   refine ⟨Subgroup.closure (permsA 182 (ws.map tW).toArray), le_inf
     (closure_permsA_le_tT hlet') ?_, ?_⟩

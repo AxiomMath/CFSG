@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MP5B
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidualLin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,16 +12,6 @@ namespace CFSG.Quasithin.Ch3E213M.P5
 open Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 variable {k : Type} [Field k]
-
-theorem map_symm_map {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (X : Subgroup G) :
-    (X.map e.toMonoidHom).map e.symm.toMonoidHom = X := by
-  ext x
-  simp
-
-theorem map_map_symm {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (X : Subgroup G') :
-    (X.map e.symm.toMonoidHom).map e.toMonoidHom = X := by
-  ext x
-  simp
 
 variable (k) in
 @[expose] def wz : Matrix.SpecialLinearGroup (Fin 3) k :=
@@ -74,7 +66,7 @@ theorem map_pa1_eq_pa2 [Finite k] [CharP k 2] (hk : ∃ m : ℕ, Nat.card k = 2 
     (pa1 k).map α.toMonoidHom = pa2 k := by
   have hU' : (projUnitriangular 3 k).map α.symm.toMonoidHom = projUnitriangular 3 k := by
     conv_lhs => rw [← hU]
-    exact map_symm_map α _
+    exact map_symm_map_mulEquiv α _
   have key : ∀ β : MulAut (projectiveSL 3 k),
       (projUnitriangular 3 k).map β.toMonoidHom = projUnitriangular 3 k →
       ∀ X : Subgroup (projectiveSL 3 k), X ≤ projUnitriangular 3 k → (∀ x ∈ X, x * x = 1) →

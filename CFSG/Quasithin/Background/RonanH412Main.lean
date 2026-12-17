@@ -46,10 +46,6 @@ theorem zpow_cases_of_pow_three {G : Type*} [Group G] {y : G} (hy : y ^ 3 = 1) (
   · exact Or.inr (Or.inl (zpow_one y))
   · exact Or.inr (Or.inr (zpow_two y))
 
-theorem card_wmod : Nat.card WMod = 2 ^ 9 := by
-  show Nat.card (Matrix (Fin 3) (Fin 3) (ZMod 2)) = 2 ^ 9
-  rw [Matrix.card_matrix, Nat.card_zmod, Nat.card_fin]
-
 theorem h412_one {Y : Subgroup (MulAut WMod)} (hY : Y ≤ GW) (hcard : Nat.card Y = 3) :
     HasChiefCount {f | ∃ y ∈ Y, f = fun v => y v} ⊤ 3 := by
   obtain ⟨y, hyY, hy1, hy3, hgen⟩ := exists_gen_of_card_three hcard
@@ -101,7 +97,7 @@ theorem h412_one {Y : Subgroup (MulAut WMod)} (hY : Y ≤ GW) (hcard : Nat.card 
     rw [hfix]
     exact card_fixV_eq_eight_of_three hynorm hy3 hy1
   have hc : Nat.card WMod = 4 ^ 3 * Nat.card ↥(fixSub ψ ⊤) := by
-    rw [h8, card_wmod]
+    rw [h8, CFSG.Quasithin.H.L3Wr.card_WMod]
     norm_num
   rw [hset]
   exact exists_hasChiefCount wmod_sq hψ3 3 hc
@@ -130,7 +126,7 @@ theorem h412_two {P : Subgroup (MulAut WMod)} (hP1 : P ≤ stabE) (hP0 : P ≤ i
       Subgroup.one_mem _⟩, rfl⟩)
   let : CommGroup ↥Shat :=
     { (inferInstance : Group ↥Shat) with
-      mul_comm := fun x y => Subtype.ext (Shat_comm x.2 y.2) }
+      mul_comm := fun x y => Subtype.ext (H.L3Wr.mul_comm_of_mem_Shat x.2 y.2) }
   let φ : MulAut WMod →* MulAut WMod := (MulAut.conj (rho (a, b))).toMonoidHom
   let ψ : ↥Shat →* ↥Shat :=
     MonoidHom.codRestrict (φ.comp Shat.subtype) Shat (fun s => conj_mem_Shat hpS s.2)

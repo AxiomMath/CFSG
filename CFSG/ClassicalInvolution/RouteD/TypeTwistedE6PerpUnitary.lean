@@ -6,6 +6,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.ClassicalGroups.Unitary.Finite
 public import CFSG.ClassicalInvolution.Phan.Geometry.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -68,11 +69,6 @@ variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p] 
 abbrev Aniso (K : Type) [Field K] (p f : ℕ) [Fact p.Prime] [CharP K p] [Finite K] {m : ℕ}
     (W : Submodule K (Fin m → K)) : Type :=
   {v : W // herm (unitaryInvolution K p f) (v : Fin m → K) v ≠ 0}
-
-theorem card_subtype_add_compl {α : Type*} [Finite α] (P : α → Prop) :
-    Nat.card {x // P x} + Nat.card {x // ¬ P x} = Nat.card α := by
-  classical
-  rw [← Nat.card_sum, Nat.card_congr (Equiv.sumCompl P)]
 
 theorem card_aniso_add (h : UnitaryFieldData p f K) {W : Submodule K (Fin m → K)}
     (hW : Nondeg (unitaryInvolution K p f) W) {n : ℕ} (hn : finrank K W = n) (hn1 : 1 ≤ n) :

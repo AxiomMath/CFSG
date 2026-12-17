@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidPoly
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -327,7 +328,7 @@ theorem twisted_char_sum (ι : K →+* L) (c : ℕ) (P P' : A[X]) (z : Aˣ)
 theorem card_pred_eq_mul {q s : ℕ} (hq : 2 ≤ q) (hs : 0 < s) :
     1 ≤ ∑ k ∈ Finset.range s, q ^ k ∧
       q ^ s - 1 = (q - 1) * ∑ k ∈ Finset.range s, q ^ k := by
-  have h := geom_sum_aux q s (by omega)
+  have h := geom_two_pow q s (by omega)
   refine ⟨?_, by omega⟩
   exact (Finset.single_le_sum (f := fun k => q ^ k) (fun _ _ => Nat.zero_le _)
     (Finset.mem_range.2 hs)).trans' (by simp)

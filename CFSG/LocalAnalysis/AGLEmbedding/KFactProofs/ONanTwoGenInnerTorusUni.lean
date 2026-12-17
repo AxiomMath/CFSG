@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerSylowTransfer
 public import CFSG.ClassicalGroups.UnitaryFlag.OrderSylow
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,22 +10,6 @@ namespace CFSG.AGLEmbedding.TwoGenInner
 
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
-
-theorem exists_unit_orderOf_eq {K : Type} [Field K] [Finite K] {f p : ℕ}
-    (hK : Nat.card K = (2 ^ f) ^ 2) (hp : p.Prime) (hpq : p ∣ 2 ^ f + 1) :
-    ∃ ω : Kˣ, orderOf ω = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hunits : Nat.card Kˣ = Nat.card K - 1 := by
-    classical
-    have := Fintype.ofFinite K
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_units]
-  have hdvd : p ∣ Nat.card Kˣ := by
-    rw [hunits, hK]
-    have h1 : (2 ^ f) ^ 2 - 1 = (2 ^ f + 1) * (2 ^ f - 1) := by
-      have := Nat.sq_sub_sq (2 ^ f) 1
-      simpa using this
-    exact h1 ▸ Dvd.dvd.mul_right hpq _
-  exact exists_prime_orderOf_dvd_card' p hdvd
 
 section Torus
 

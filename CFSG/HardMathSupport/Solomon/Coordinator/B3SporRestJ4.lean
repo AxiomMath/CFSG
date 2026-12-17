@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4CentCE
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4ThreeClass
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4Fusion
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Sporadic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,14 +26,11 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem orderOf_conj_eq' (k x : G) : orderOf (k * x * k⁻¹) = orderOf x := by
-  simpa [MulAut.conj_apply] using (MulAut.conj k).orderOf_eq x
-
 theorem b3Phi_centralizer_conj [Finite G] {p : ℕ} (hp : p.Prime) (k x : G)
     (h : B3Phi p (Subgroup.centralizer ({x} : Set G))) :
     B3Phi p (Subgroup.centralizer ({k * x * k⁻¹} : Set G)) := by
   have h1 := (b3Phi_map_iff hp (MulAut.conj k).toMonoidHom (MulAut.conj k).injective).2 h
-  rwa [map_centralizer_mulEquiv, MulAut.conj_apply] at h1
+  rwa [map_centralizer_singleton_eq, MulAut.conj_apply] at h1
 
 theorem commute_of_mem_gLAPPrimeCoreOf_of_conj {S : Type*} [Group S] [Finite S] {G₀ : Type*}
     [Group G₀] {H : Subgroup G₀} {p : ℕ} (hp : p.Prime) (e : S ≃* ↥H) {c : ↥H}
@@ -48,7 +48,7 @@ theorem commute_of_mem_gLAPPrimeCoreOf_of_conj {S : Type*} [Group S] [Finite S] 
   have hqs : CFSG.IsQuasisimple ↥(Subgroup.centralizer ({φ s} : Set ↥H)) := hφ ▸ hq
   let ψ : ↥(Subgroup.centralizer ({s} : Set S)) ≃* ↥(Subgroup.centralizer ({φ s} : Set ↥H)) :=
     (Subgroup.equivMapOfInjective _ φ.toMonoidHom φ.injective).trans
-      (MulEquiv.subgroupCongr (map_centralizer_mulEquiv φ s))
+      (MulEquiv.subgroupCongr (map_centralizer_singleton_eq φ s))
   have hqC : CFSG.Open.IsQuasisimple ↥(Subgroup.centralizer ({s} : Set S)) :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2
       (CFSG.IsQuasisimple.of_mulEquiv ψ hqs)
@@ -100,10 +100,6 @@ theorem gLAPPrimeCoreOf_centralizer_qz_eq_bot :
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hQC).2 centralizer_qz_le_normalizer_J4)
     (IsPGroup.of_card card_Q11) (inf_le_left.trans centralizer_Q11_le)
 
-theorem not_eleven_pow_four_dvd_card_J : ¬ 11 ^ 4 ∣ Nat.card ↥J := by
-  rw [card_J_eq]
-  norm_num
-
 theorem b3Phi_eleven_Q11 (u : ↥J) (hu : u ∈ Q11) (huo : orderOf u = 11) :
     B3Phi 11 (Subgroup.centralizer ({u} : Set ↥J)) := by
   by_cases hz : u ∈ Subgroup.zpowers qz
@@ -132,9 +128,9 @@ theorem b3Phi_eleven_Q11 (u : ↥J) (hu : u ∈ Q11) (huo : orderOf u = 11) :
 
 theorem b3Phi_eleven_J (x : ↥J) (hx : orderOf x = 11) :
     B3Phi 11 (Subgroup.centralizer ({x} : Set ↥J)) := by
-  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf Q11 card_Q11 not_eleven_pow_four_dvd_card_J hx
+  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf Q11 card_Q11 Quasithin.H13.NQCat.not_dvd_card_J4J_eleven hx
   have huo : orderOf (h⁻¹ * x * h) = 11 := by
-    have := orderOf_conj_eq' h⁻¹ x
+    have := Monster.GMS.orderOf_conj_aux h⁻¹ x
     rw [inv_inv] at this
     rw [this, hx]
   have key := b3Phi_centralizer_conj (by norm_num) h _ (b3Phi_eleven_Q11 _ hh huo)

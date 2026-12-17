@@ -52,7 +52,7 @@ theorem Good101.isRoot_of_mem_Vt {hc : Ctx M Q Z B} {n : ℕ} (H : Sec10Hyp hc n
   obtain ⟨m, hm2, hsl⟩ := SLlike.exists_SLMNat (H.slLike ht)
   obtain ⟨b, hbB, hb1⟩ := hc.exists_ne_one
   have hBV : B ≤ Vt M (LB M Q B) B Z t := by
-    have h := sec39_conjB_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) M.one_mem
+    have h := aux_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) M.one_mem
       (by rw [conjSubgroup_one]; exact ht.mem_LB)
     rwa [conjSubgroup_one] at h
   have hbZ : b ∉ Z := fun hbZ => hb1 (by
@@ -193,7 +193,7 @@ theorem Good101.mem_Vt_of_isRoot (h34 : Stroth34Statement) (hspread : StrothNoA2
   have htm : t ∈ conjSubgroup m (LB M Q B) := by
     rw [← hc.LB_conj hm, hmB]
     exact htLB
-  exact sec39_conjB_le_Vt hm htm (by rw [hmB]; exact hαC)
+  exact aux_le_Vt hm htm (by rw [hmB]; exact hαC)
 
 theorem Good101.exists_conj_of_isRoot (h34 : Stroth34Statement)
     (hspread : StrothNoA2SpreadStatement) {hc : Ctx M Q Z B} {n : ℕ} (H : Sec10Hyp hc n)

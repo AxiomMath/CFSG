@@ -32,12 +32,12 @@ theorem sixFF_ff8_factor2 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ 
   have hcomm : ∀ x ∈ Z₀ φ, ∀ z ∈ Z₀ φ, x * z = z * x := fun x hx z hz =>
     FullCenterTorus.comm_ZP hFC (FullCenterTorus.ZP_le_H hx) hz
   have hZ : ∃ c : G → K, ScalarLayer μ (Z₀ φ) (U φ i) c := by
-    refine ScalarLayer.of_sup (Y := U φ i.swap) (cY := c₁) (pull_mono φ (rootU_le_center i))
-      (pull_mono φ (rootU_le_center i.swap)) (fun x hx => ?_) (fun y hy m hm => ?_)
+    refine ScalarLayer.of_sup (Y := U φ i.swap) (cY := c₁) (pull_mono φ (OneAxisRadical.rootU_le_center i))
+      (pull_mono φ (OneAxisRadical.rootU_le_center i.swap)) (fun x hx => ?_) (fun y hy m hm => ?_)
       (fun l => ffLayer_U_normalizer φ i hμ l) (fun l => ffLayer_U_normalizer φ i.swap hμ l) ?_
     · obtain ⟨u, hu, v, hv, e⟩ := RootStandard.exists_U_mul_U i hx
       exact ⟨u, hu, v, hv, e⟩
-    · rw [hcomm y (pull_mono φ (rootU_le_center i.swap) hy) m (pull_mono φ (rootU_le_center i) hm),
+    · rw [hcomm y (pull_mono φ (OneAxisRadical.rootU_le_center i.swap) hy) m (pull_mono φ (OneAxisRadical.rootU_le_center i) hm),
         mul_inv_cancel_right]
       exact hm
     · rw [FullCenterTorus.U_inf_U_swap]
@@ -54,7 +54,7 @@ theorem sixFF_ff8_factor2 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ 
         exact hx
       obtain ⟨w, hw, u, hu, rfl⟩ := Set.mem_mul.mp hx'
       rw [hswap] at hu
-      have huZ : u ∈ Z₀ φ := pull_mono φ (rootU_le_center i) hu
+      have huZ : u ∈ Z₀ φ := pull_mono φ (OneAxisRadical.rootU_le_center i) hu
       refine ⟨u, huZ, w, hw, ?_⟩
       exact FullCenterTorus.comm_ZP hFC
         ((FullCenterTorus.W_le_F i.swap).trans (FullCenterTorus.F_le_H hFC) hw) huZ
@@ -76,7 +76,7 @@ theorem sixFF_ff8_factor2 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ 
   have := (f7.2.2.1 1).choose_spec
   refine ffBridge_scalar_section_two hcard μ hv2 (hfrob hv2 hvF) h1 h0 (Z₀ φ) ?_ ?_ ?_ ?_ ?_
     hc₂ hc₃
-  · exact pull_mono φ (rootU_le_center i)
+  · exact pull_mono φ (OneAxisRadical.rootU_le_center i)
   · exact FullCenterTorus.ZP_le_Fi hFC i.swap
   · intro l
     exact ffTorus_normalizer_of_conj (hμJ l) (fun g hg x hx => mem_inf.mpr

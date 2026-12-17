@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.TitsOver.Base
 public import CFSG.Certificates.Kernel.TitsOver.Cover
 public import CFSG.LocalAnalysis.StandardType.TitsOvergroupPairSound
 public import CFSG.Quasithin.Vol2.KGFactC31ArrChain
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -17,10 +19,10 @@ open Certificates.MaxD2Perm (fpTab fpOK)
 
 theorem tabRep_invTab {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : TabRep t g) :
     TabRep (invTab n t) g⁻¹ := by
-  have h := CFSG.Quasithin.KGC31.rep_invCand_of_rep (n := n) ht.2
+  have h := ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_rep_invCand (n := n) ht.2
   refine ⟨?_, ?_⟩
   · change (CFSG.Monster.B.Co2.Native.invCand n t).size = n
-    rw [CFSG.Quasithin.KGC31.invCand_eq_foldl']
+    rw [KC.YModel.Sem.invCand_eq_foldl]
     have key : ∀ (l : List ℕ) (r : Array ℕ),
         (l.foldl (fun r i => r.set! t[i]! i) r).size = r.size := by
       intro l
@@ -36,7 +38,7 @@ theorem invsOK_invTab {n : ℕ} {A : Array Tab} {L : List (Equiv.Perm (Fin n))}
     invsOK n A (A.map (invTab n)) = true := by
   unfold invsOK
   simp only [Bool.and_eq_true, beq_iff_eq, Array.size_map, true_and]
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro k hk
   have hk' := h k
   rw [show A.getD k (idTab n) = A[k]! by
@@ -85,7 +87,7 @@ theorem checkInv_ofT (hGs : D.gT.size = kG) (hGb : ∀ j < kG, D.gT[j]! = unpack
     (hGp : allN kG (fun j => permOK D.n w (mask w) (D.n * w) (Gp j) (GIp j)) = true) :
     checkInv D = true := by
   unfold checkInv
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro j hj
   have hj' : j < kG := by rw [← hGs]; exact hj
   have hp := (PK.allN_iff.1 hGp) j hj'
@@ -107,7 +109,7 @@ theorem checkP_ofT
       enumOK D.n (pGens D) (penumRec D.n w cnt T PL) = true) (hc : cnt = D.pOrder) :
     checkP D = true := by
   unfold checkP pEnum
-  rw [hE.1, hE.2, rec_size, hc]
+  rw [hE.1, hE.2, KD.LQT.TL.penumRec_size, hc]
   simp
 
 theorem checkN_ofT
@@ -115,7 +117,7 @@ theorem checkN_ofT
       enumOK D.n (nGens D) (penumRec D.n w cnt T PL) = true) (hc : cnt = D.nOrder) :
     checkN D = true := by
   unfold checkN nEnum
-  rw [hE.1, hE.2, rec_size, hc]
+  rw [hE.1, hE.2, KD.LQT.TL.penumRec_size, hc]
   simp
 
 end
@@ -129,24 +131,24 @@ theorem checkSide_ofT {w : Nat} {scnt : Nat → Nat} {ST SPL : Nat → Nat → N
     checkSide D = true := by
   unfold checkSide
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨hl, allBelow_iff'.2 fun k hk => ?_⟩
+  refine ⟨hl, BfsReplay.allBelow_iff.2 fun k hk => ?_⟩
   obtain ⟨e, hok, hc⟩ := hE k hk
   unfold sideEnum
-  rw [e, hok, rec_size, hc]
+  rw [e, hok, KD.LQT.TL.penumRec_size, hc]
   simp
 
 theorem found_recT {n w cnt X : Nat} {T PL : Nat → Nat} (hT : ∀ i < cnt, Cn n w (T i))
     (hX : Cn n w X) :
     found (indexOf (penumRec n w cnt T PL).tabs) (penumRec n w cnt T PL).tabs (unpack n w X) =
       true ↔ ∃ i < cnt, T i = X := by
-  rw [found_iff]
+  rw [CFSG.KS.PEnum.found_indexOf_iff]
   constructor
   · rintro ⟨i, hi, e⟩
-    rw [rec_size] at hi
-    rw [rec_get hi] at e
+    rw [KD.LQT.TL.penumRec_size] at hi
+    rw [KD.LQT.TL.penumRec_get hi] at e
     exact ⟨i, hi, u_inj (hT i hi) hX e⟩
   · rintro ⟨i, hi, rfl⟩
-    exact ⟨i, by rw [rec_size]; exact hi, rec_get hi⟩
+    exact ⟨i, by rw [KD.LQT.TL.penumRec_size]; exact hi, KD.LQT.TL.penumRec_get hi⟩
 
 theorem checkNormal_ofT {w kP kN pcnt : Nat} {PG NG NGI PT PPL : Nat → Nat}
     (hn : szOK D.n w = true)
@@ -179,14 +181,14 @@ theorem checkNormal_ofT {w kP kN pcnt : Nat} {PG NG NGI PT PPL : Nat → Nat}
   refine ⟨?_, ?_⟩
   · unfold invsOK
     simp only [Bool.and_eq_true, beq_iff_eq]
-    refine ⟨by rw [hs, hsi], allBelow_iff'.2 fun j hj => ?_⟩
+    refine ⟨by rw [hs, hsi], BfsReplay.allBelow_iff.2 fun j hj => ?_⟩
     rw [hs] at hj
     rw [hngi j hj, (hgN.2 j hj).1, inv_comp (hNI j hj)]
     simp [size_u]
-  · rw [allBelow_iff']
+  · rw [BfsReplay.allBelow_iff]
     intro j hj
     rw [hs] at hj
-    rw [allBelow_iff']
+    rw [BfsReplay.allBelow_iff]
     intro i hi
     rw [hgP.1] at hi
     rw [(hgN.2 j hj).1, hngi j hj, (hgP.2 i hi).1]
@@ -211,7 +213,7 @@ theorem repT_bindT (hn : szOK D.n w = true) (hGs : D.gT.size = kG)
   refine ⟨by simp [repT, hnr], fun i hi => ?_⟩
   rw [e, getElem!_pos _ i (by simp; omega)]
   rcases i with _ | j
-  · simp [hR0, id_u hn]
+  · simp [hR0, PEnum.idTab_unpack hn]
   · have hj : j < D.repW.length := by omega
     simp only [List.getElem_toArray, List.getElem_cons_succ, List.getElem_map]
     rw [← getElem!_pos D.repW j hj]
@@ -260,7 +262,7 @@ variable {S : List (Equiv.Perm (Fin D.n))} {w nr : Nat} {P PI REP REPI : Nat →
 theorem PairB.invs (hb : PairB D w nr P PI REP REPI) : invsOK D.n (repT D) (repI D) = true := by
   unfold invsOK
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨by rw [hb.hri.1, hb.hr.1], allBelow_iff'.2 fun k hk => ?_⟩
+  refine ⟨by rw [hb.hri.1, hb.hr.1], BfsReplay.allBelow_iff.2 fun k hk => ?_⟩
   rw [hb.hr.1] at hk
   rw [hb.hri.2 k hk, hb.hr.2 k hk, inv_comp (hb.hRi k hk)]
   simp [size_u]
@@ -307,13 +309,13 @@ theorem pairLetter_eval (hS : Sound D S) (hb : PairB D w nr P PI REP REPI) {i : 
         pg w (mask w) (REP (i + 1)) (pg w (mask w) a (pg w (mask w) (REPI (i + 1)) y)) := by
     intro a ha y hy
     unfold conjTab
-    rw [comp_u hgc.1 ha, comp_u (cc hgc.1 ha) hgc.2, get_u hy, pg_pc hn hy,
+    rw [comp_u hgc.1 ha, comp_u (cc hgc.1 ha) hgc.2, SporSch.unpack_getT hy, pg_pc hn hy,
       pg_pc hn (canon_lt hgc.2 hy)]
   refine ⟨fun l hl y hy => ?_, fun l hl y hy => ?_⟩
   · rcases (by omega : l = 0 ∨ l = 1 ∨ l = 2 ∨ l = 3) with rfl | rfl | rfl | rfl
-    · rw [hL 0 (by decide), get_u hy]
+    · rw [hL 0 (by decide), SporSch.unpack_getT hy]
       rfl
-    · rw [hL 1 (by decide), get_u hy]
+    · rw [hL 1 (by decide), SporSch.unpack_getT hy]
       rfl
     · rw [hLc 0 (by decide), hconj (hP 0 (by decide)).1 y hy]
       rfl
@@ -343,9 +345,9 @@ theorem pairLetter_eval (hS : Sound D S) (hb : PairB D w nr P PI REP REPI) {i : 
           ((D.pW.map (wordVal S)).getD l 1)⁻¹ * ((pairReps D S).getD (i + 1) 1)⁻¹ by group]
     rw [getD_map_array _ _ _ (by rw [hal]; exact hl)]
     rcases (by omega : l = 0 ∨ l = 1 ∨ l = 2 ∨ l = 3) with rfl | rfl | rfl | rfl
-    · rw [hL 0 (by decide), inv_u (hb.hgP 0 (by decide)).2, get_u hy]
+    · rw [hL 0 (by decide), inv_u (hb.hgP 0 (by decide)).2, SporSch.unpack_getT hy]
       rfl
-    · rw [hL 1 (by decide), inv_u (hb.hgP 1 (by decide)).2, get_u hy]
+    · rw [hL 1 (by decide), inv_u (hb.hgP 1 (by decide)).2, SporSch.unpack_getT hy]
       rfl
     · rw [hLc 0 (by decide), hLi 0 (by decide), hconj (hP 0 (by decide)).2 y hy]
       rfl
@@ -391,7 +393,7 @@ theorem checkGen_ofT (hS : Sound D S) {bs : List Nat} {nb : Nat} {B : Nat → Na
     checkGen D = true := by
   unfold checkGen
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨⟨hlen, hglen⟩, allBelow_iff'.2 fun i hi => ?_⟩
+  refine ⟨⟨hlen, hglen⟩, BfsReplay.allBelow_iff.2 fun i hi => ?_⟩
   rw [Bool.or_eq_true]
   by_cases hk : D.kind[i]! = 0
   · right
@@ -402,19 +404,14 @@ theorem checkGen_ofT (hS : Sound D S) {bs : List Nat} {nb : Nat} {B : Nat → Na
     have hAli := pairLetters_inv_rep hS hinvs hi hInv
     have hev := pairLetter_eval hS hb hi
     simp only [Bool.and_eq_true, beq_iff_eq]
-    refine ⟨hl.trans hGs.symm, hInv, allBelow_iff'.2 fun j hj => ?_⟩
+    refine ⟨hl.trans hGs.symm, hInv, BfsReplay.allBelow_iff.2 fun j hj => ?_⟩
     have hj' : j < kG := by rw [← hGs]; exact hj
     obtain ⟨ht, hgm⟩ := gT_repT hS hj
     rw [beq_iff_eq]
     exact wordBK_sound hF hB hAl hAli hev.1 hev.2 (pairLetterVals_mem hi) ht hgm
-      (fun s hs => by rw [hGb j hj', get_u (hB.1 s hs)]) (hw j hj')
+      (fun s hs => by rw [hGb j hj', SporSch.unpack_getT (hB.1 s hs)]) (hw j hj')
   · left
     simpa using hk
-
-theorem getD_mem_listT {α : Type*} {L : List α} {d : α} {j : Nat} (h : j < L.length) :
-    L.getD j d ∈ L := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h, Option.getD_some]
-  exact List.getElem_mem _
 
 theorem checkSideGen_ofT (hS : Sound D S) {bs : List Nat} {nb : Nat} {B : Nat → Nat}
     (hF : BaseFaithful (pairG D S) bs) (hB : BaseOK D.n nb B bs) (hb : PairB D w nr P PI REP REPI)
@@ -431,7 +428,7 @@ theorem checkSideGen_ofT (hS : Sound D S) {bs : List Nat} {nb : Nat} {B : Nat �
     checkSideGen D sg = true := by
   unfold checkSideGen
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨hsgl, allBelow_iff'.2 fun i hi => ?_⟩
+  refine ⟨hsgl, BfsReplay.allBelow_iff.2 fun i hi => ?_⟩
   rw [Bool.or_eq_true]
   by_cases hk : D.kind[i]! = 0
   · left
@@ -444,7 +441,7 @@ theorem checkSideGen_ofT (hS : Sound D S) {bs : List Nat} {nb : Nat} {B : Nat �
     have hAli := pairLetters_inv_rep hS hinvs hi hInv
     have hev := pairLetter_eval hS hb hi
     simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
-    refine ⟨⟨hkl, hl⟩, hInv, allBelow_iff'.2 fun j hj => ?_⟩
+    refine ⟨⟨hkl, hl⟩, hInv, BfsReplay.allBelow_iff.2 fun j hj => ?_⟩
     have ht := sideGens_rep hS (D.kind[i]! - 1) j
     rw [getD_eq_get hj] at ht
     have hgm : (((D.sideW.getD (D.kind[i]! - 1) []).map (wordVal S)).getD j 1) ∈ pairG D S := by
@@ -454,7 +451,7 @@ theorem checkSideGen_ofT (hS : Sound D S) {bs : List Nat} {nb : Nat} {B : Nat �
       exact getD_mem_listT hj'
     rw [beq_iff_eq]
     exact wordBK_sound hF hB hAl hAli hev.1 hev.2 (pairLetterVals_mem hi) ht hgm
-      (fun s hs => by rw [hSG _ hkl j hj, get_u (hB.1 s hs)]) (hw j hj)
+      (fun s hs => by rw [hSG _ hkl j hj, SporSch.unpack_getT (hB.1 s hs)]) (hw j hj)
 
 theorem checkSideMem_ofT {scnt : Nat → Nat} {ST SPL : Nat → Nat → Nat}
     (hb : PairB D w nr P PI REP REPI)
@@ -464,7 +461,7 @@ theorem checkSideMem_ofT {scnt : Nat → Nat} {ST SPL : Nat → Nat → Nat}
       ∃ q < scnt (D.kind[i]! - 1), ST (D.kind[i]! - 1) q = REP (i + 1)) :
     checkSideMem D = true := by
   unfold checkSideMem
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro i hi
   rw [Bool.or_eq_true]
   by_cases hk : D.kind[i]! = 0
@@ -495,14 +492,14 @@ theorem checkMemW_ofT (hS : Sound D S) {bs : List Nat} {nb : Nat} {B : Nat → N
     checkMemW D memW = true := by
   unfold checkMemW
   simp only [Bool.and_eq_true, decide_eq_true_eq]
-  refine ⟨hml, allBelow_iff'.2 fun k hk => ?_⟩
+  refine ⟨hml, BfsReplay.allBelow_iff.2 fun k hk => ?_⟩
   rw [List.all_eq_true]
   intro wd hwd
   obtain ⟨q, hq, hw⟩ := hK k hk wd hwd
   obtain ⟨hc, g, hg, ht⟩ := hIn k hk q hq
   have hLf : ∀ l < kG, ∀ y < D.n, genLf w (mask w) Gp l y = (D.gT.getD l (idTab D.n))[y]! := by
     intro l hl y hy
-    rw [getD_eq_get (by rw [hGs]; exact hl), hGb l hl, get_u hy]
+    rw [getD_eq_get (by rw [hGs]; exact hl), hGb l hl, SporSch.unpack_getT hy]
     rfl
   have hLi : ∀ l < kG, ∀ y < D.n, genLf w (mask w) GIp l y = ((giT D).getD l (idTab D.n))[y]! := by
     intro l hl y hy
@@ -510,10 +507,10 @@ theorem checkMemW_ofT (hS : Sound D S) {bs : List Nat} {nb : Nat} {B : Nat → N
     rw [getD_eq_get (by simp [giT]; exact hl'), show (giT D)[l]! = invTab D.n D.gT[l]! by
       unfold giT
       rw [getElem!_pos _ l (by simpa using hl'), Array.getElem_map, ← getElem!_pos D.gT l hl'],
-      hGb l hl, inv_u ((PK.allN_iff.1 hGp) l hl), get_u hy]
+      hGb l hl, inv_u ((PK.allN_iff.1 hGp) l hl), SporSch.unpack_getT hy]
     rfl
   have e := wordBK_sound hF hB hS.rep hS.gi hLf hLi (fun _ hg => Subgroup.subset_closure hg) ht hg
-    (fun s hs => by rw [get_u (hB.1 s hs)]) hw
+    (fun s hs => by rw [SporSch.unpack_getT (hB.1 s hs)]) hw
   change found (indexOf (sideEnum D k).tabs) (sideEnum D k).tabs
     (Certificates.FusD2Perm.wordT D.n D.gT (giT D) wd) = true
   rw [e, hE k hk, found_recT (fun q hq => (hIn k hk q hq).1) hc]

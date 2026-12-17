@@ -14,7 +14,7 @@ theorem lieOrder_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : �
     (ht : t = .PSL ∨ t = .PSU ∨ t = .PSp) (hp2 : p ≠ 2) (hn : n ≠ 0) (h : LieModel X t n p f) :
     Nat.card X * lieOrderDivisor t n (p ^ f) = lieOrderNumerator t n (p ^ f) ∧
       (Nat.card X).factorization p = lieSylowExponent t n * f := by
-  have hadm : StatedLieAdmissible t n p f := (GH74.statedClassicalModel_of_lieModel hn h).1
+  have hadm : StatedLieAdmissible t n p f := (LieModel.statedClassicalModel_of_ne_zero hn h).1
   have hp : p.Prime := hadm.1
   have hc : Nat.card X = lieOrderNumerator t n (p ^ f) / lieOrderDivisor t n (p ^ f) := by
     rcases ht with rfl | rfl | rfl
@@ -35,7 +35,7 @@ theorem lieOrder_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : �
   have hX : Nat.card X ≠ 0 := fun h0 => hnum (by rw [← hmul, h0, zero_mul])
   refine ⟨hmul, ?_⟩
   have hfac := congrArg (fun m => m.factorization p) hmul
-  rwa [Nat.factorization_mul hX (lieOrderDivisor_ne_zero hadm), Finsupp.add_apply,
+  rwa [Nat.factorization_mul hX (lieOrderDivisor_ne_zero hadm), add_apply,
     Nat.factorization_eq_zero_of_not_dvd (not_dvd_lieOrderDivisor hadm), add_zero,
     factorization_lieOrderNumerator hadm] at hfac
 
@@ -49,10 +49,6 @@ theorem lieOrder_of_two_lieModels {Y : Type} [Group Y] {t t' : StatedLieTag} {n 
   obtain ⟨h1, h1p⟩ := lieOrder_of_lieModel ht hp2 hn h
   obtain ⟨h2, h2p⟩ := lieOrder_of_lieModel ht' hp2 hn' h'
   exact ⟨h1, h2, h1p.symm.trans h2p⟩
-
-theorem isSimpleGroup_of_lieModel_psl {X : Type} [Group X] {n p f : ℕ} (hn : n ≠ 0)
-    (h : LieModel X .PSL n p f) : IsSimpleGroup X :=
-  (LieType.Simplicity.fam_PSL_simplicity X n p f (GH74.statedClassicalModel_of_lieModel hn h)).2
 
 theorem eq_one_of_mem_center {L : Type*} [Group L] [Finite L] (hZO : center L = pPrimeCore 2 L)
     {z : L} (hz : z ∈ center L) (hzz : z * z = 1) : z = 1 := by

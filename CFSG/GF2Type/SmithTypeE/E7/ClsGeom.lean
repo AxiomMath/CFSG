@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.SmithTypeE.E7.ClsPair
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,10 +19,6 @@ theorem mem_Wp_iff (v : V12) : v ∈ Wp ↔ (∀ i : Fin 6, i ≠ 5 → v.1 i = 
 theorem mem_Cc_iff (v : V12) : v ∈ Cc ↔ (∀ i : Fin 6, i ≠ 5 → v.1 i = 0) ∧ v.1 5 = v.2 5 :=
   Iff.rfl
 
-theorem B12_zero_single_right (x y : Fin 6 → ZMod 2) (j : Fin 6) :
-    B12 (x, y) (0, Pi.single j 1) = x j := by
-  simp [B12, Pi.single_apply]
-
 theorem B12_E_right (x y : Fin 6 → ZMod 2) (j : Fin 6) :
     B12 (x, y) (Pi.single j 1, 0) = y j := by
   simp [B12, Pi.single_apply]
@@ -38,7 +35,7 @@ theorem Wp_perp (v : V12) (h : ∀ y ∈ Wp, B12 v y = 0) : v ∈ Wp := by
       rw [mem_Wp_iff]
       exact ⟨fun _ _ => rfl, by simp [Ne.symm hi]⟩
     have h0 := h _ hy
-    rwa [B12_zero_single_right] at h0
+    rwa [CFSG.GF2Type.SmithTypeE.E7.B12_F_right] at h0
   have hb5 : b 5 = 0 := by
     have hy : ((Pi.single 5 1 : Fin 6 → ZMod 2), (0 : Fin 6 → ZMod 2)) ∈ Wp := by
       rw [mem_Wp_iff]
@@ -56,7 +53,7 @@ theorem Cc_perp (v : V12) (h : ∀ y ∈ Cc, B12 v y = 0) : v ∈ Cc := by
       rw [mem_Cc_iff]
       exact ⟨fun _ _ => rfl, by simp [Ne.symm hi]⟩
     have h0 := h _ hy
-    rwa [B12_zero_single_right] at h0
+    rwa [CFSG.GF2Type.SmithTypeE.E7.B12_F_right] at h0
   have hab5 : a 5 = b 5 := by
     have hy : ((Pi.single 5 1 : Fin 6 → ZMod 2), (Pi.single 5 1 : Fin 6 → ZMod 2)) ∈ Cc := by
       rw [mem_Cc_iff]
@@ -87,7 +84,7 @@ theorem Cc_singular_iff (v : V12) (hv : v ∈ Cc) : q12 v = 0 ↔ v.1 = 0 ∧ v.
     · intro h
       exact absurd (Finset.mem_univ _) h
   have hq : q12 v = v.1 5 := by
-    rw [q12_apply, hs, ← h2, zmod2_mul_self]
+    rw [q12_apply, hs, ← h2, CFSG.zmod2_mul_self]
   rw [hq]
   constructor
   · intro h0
@@ -200,7 +197,7 @@ theorem mem_UFix_Cc_iff (x : Stab0) {v : Fin 6 → ZMod 2} (hv : v 5 = 0)
     have : (fun i => nS x i 5) + v = 0 := by
       rw [hz]
       funext i
-      exact zmod2_add_self_eq_zero _
+      exact two_add_self _
     simp [this]
 
 end Cert

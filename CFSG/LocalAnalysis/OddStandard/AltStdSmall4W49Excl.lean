@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4GL62Defs
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
 
 public section
 
@@ -10,9 +12,6 @@ namespace CFSG.OddStandard.AltStdSmall4.W49
 
 open Subgroup Matrix GL62
 open scoped Pointwise
-
-theorem mat_ext' {M N : Matrix (Fin 6) (Fin 6) (ZMod 2)} (h : ∀ x, M *ᵥ x = N *ᵥ x) : M = N :=
-  Matrix.toLin'.injective (LinearMap.ext h)
 
 @[expose] def BlockScalar (M : GL (Fin 6) (ZMod 2)) (P : ZMod 2 × ZMod 2 × ZMod 2 × ZMod 2) :
     Prop :=
@@ -41,7 +40,7 @@ theorem BlockScalar.mul {M N : GL (Fin 6) (ZMod 2)} {P P' : ZMod 2 × ZMod 2 × 
 theorem BlockScalar.comm_dg {M : GL (Fin 6) (ZMod 2)} {P : ZMod 2 × ZMod 2 × ZMod 2 × ZMod 2}
     (hM : BlockScalar M P) (A : GL (Fin 3) (ZMod 2)) : dg A * M = M * dg A := by
   apply Units.ext
-  apply mat_ext'
+  apply mat_ext
   intro x
   rw [Units.val_mul, Units.val_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
     ← append_fst_snd x, hM, dg_mulVec, dg_mulVec, hM, Matrix.mulVec_add, Matrix.mulVec_add,
@@ -50,7 +49,7 @@ theorem BlockScalar.comm_dg {M : GL (Fin 6) (ZMod 2)} {P : ZMod 2 × ZMod 2 × Z
 theorem BlockScalar.eq {M N : GL (Fin 6) (ZMod 2)} {P : ZMod 2 × ZMod 2 × ZMod 2 × ZMod 2}
     (hM : BlockScalar M P) (hN : BlockScalar N P) : M = N := by
   apply Units.ext
-  apply mat_ext'
+  apply mat_ext
   intro x
   rw [← append_fst_snd x, hM, hN]
 
@@ -117,18 +116,13 @@ theorem S3sub_le_normalizer : S3sub ≤ normalizer (dg.range : Set (GL (Fin 6) (
       rw [mul_left_cancel h2]
       exact hx
 
-theorem card_GL3' : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Matrix.card_GL_field (𝔽 := ZMod 2) 3, ZMod.card, Fin.prod_univ_three]
-  norm_num
-
 theorem card_MN_le : Nat.card MN ≤ 2688 := by
   have hle : MN ≤ dg.range ⊔ S3sub := sup_le (sup_le le_sup_left (zpowers_le.2
-    (mem_sup_right (subset_closure (Set.mem_insert z₀ {gN})))))
-    (zpowers_le.2 (mem_sup_right (subset_closure (Set.mem_insert_of_mem z₀ rfl))))
+    (Subgroup.mem_sup_right (subset_closure (Set.mem_insert z₀ {gN})))))
+    (zpowers_le.2 (Subgroup.mem_sup_right (subset_closure (Set.mem_insert_of_mem z₀ rfl))))
   have hm := Subgroup.coe_mul_of_right_le_normalizer_left dg.range S3sub S3sub_le_normalizer
   have hsurj : Function.Surjective (fun p : dg.range × S3sub =>
-      (⟨(p.1 : GL (Fin 6) (ZMod 2)) * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩ :
+      (⟨(p.1 : GL (Fin 6) (ZMod 2)) * p.2, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩ :
         (dg.range ⊔ S3sub : Subgroup (GL (Fin 6) (ZMod 2))))) := by
     rintro ⟨x, hx⟩
     have hx' : x ∈ (dg.range : Set (GL (Fin 6) (ZMod 2))) *
@@ -138,7 +132,7 @@ theorem card_MN_le : Nat.card MN ≤ 2688 := by
     obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hx'
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
   have hdg : Nat.card dg.range ≤ 168 := by
-    rw [← card_GL3']
+    rw [← card_GL_three_two]
     exact Nat.card_le_card_of_surjective _ dg.rangeRestrict_surjective
   calc Nat.card MN ≤ Nat.card (dg.range ⊔ S3sub : Subgroup (GL (Fin 6) (ZMod 2))) :=
         Subgroup.card_le_of_le hle
@@ -155,7 +149,7 @@ theorem z0Lit_mulVec : ∀ x : Fin 6 → ZMod 2, z0Lit *ᵥ x = Fin.append (fst 
   decide
 
 theorem coe_z0 : (z₀ : Matrix (Fin 6) (Fin 6) (ZMod 2)) = z0Lit :=
-  mat_ext' fun x => by rw [z0_mulVec', z0Lit_mulVec]
+  mat_ext fun x => by rw [z0_mulVec', z0Lit_mulVec]
 
 @[expose] def A5 : GL (Fin 3) (ZMod 2) :=
   ⟨!![1, 1, 1; 0, 0, 1; 1, 0, 0], !![0, 0, 1; 1, 1, 1; 0, 1, 0], by decide, by decide⟩
@@ -194,13 +188,13 @@ theorem dgA52Lit_mulVec : ∀ x : Fin 6 → ZMod 2, dgA52Lit *ᵥ x =
   decide
 
 theorem coe_dg_A5 : (dg A5 : Matrix (Fin 6) (Fin 6) (ZMod 2)) = dgA5Lit :=
-  mat_ext' fun x => by rw [dg_mulVec', dgA5Lit_mulVec]; rfl
+  mat_ext fun x => by rw [dg_mulVec', dgA5Lit_mulVec]; rfl
 
 theorem coe_dg_A51 : (dg A51 : Matrix (Fin 6) (Fin 6) (ZMod 2)) = dgA51Lit :=
-  mat_ext' fun x => by rw [dg_mulVec', dgA51Lit_mulVec]; rfl
+  mat_ext fun x => by rw [dg_mulVec', dgA51Lit_mulVec]; rfl
 
 theorem coe_dg_A52 : (dg A52 : Matrix (Fin 6) (Fin 6) (ZMod 2)) = dgA52Lit :=
-  mat_ext' fun x => by rw [dg_mulVec', dgA52Lit_mulVec]; rfl
+  mat_ext fun x => by rw [dg_mulVec', dgA52Lit_mulVec]; rfl
 
 theorem orderOf_eq_five {x : GL (Fin 6) (ZMod 2)}
     (h5 : (x : Matrix (Fin 6) (Fin 6) (ZMod 2)) ^ 5 = 1)
@@ -220,8 +214,8 @@ theorem w5'_ne : gGMat * dgA51Lit * gGMat * dgA52Lit ≠ 1 := by decide
 
 theorem five_dvd_card_MS : 5 ∣ Nat.card MS := by
   have hw : gS * z₀ * dg A5 ∈ MS :=
-    mul_mem (mul_mem (mem_sup_right (mem_zpowers gS)) (mem_sup_left (mem_sup_right
-      (mem_zpowers z₀)))) (mem_sup_left (mem_sup_left ⟨A5, rfl⟩))
+    mul_mem (mul_mem (Subgroup.mem_sup_right (mem_zpowers gS)) (Subgroup.mem_sup_left (Subgroup.mem_sup_right
+      (mem_zpowers z₀)))) (Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨A5, rfl⟩))
   have hval : ((gS * z₀ * dg A5 : GL (Fin 6) (ZMod 2)) : Matrix (Fin 6) (Fin 6) (ZMod 2)) =
       gSMat * z0Lit * dgA5Lit := by
     rw [Units.val_mul, Units.val_mul, coe_z0, coe_dg_A5]
@@ -234,10 +228,10 @@ theorem five_dvd_card_MS : 5 ∣ Nat.card MS := by
   exact Subgroup.orderOf_dvd_natCard MS hw
 
 theorem five_dvd_card_MG : 5 ∣ Nat.card MG := by
-  have hgG : gG ∈ MG := mem_sup_right (mem_zpowers gG)
+  have hgG : gG ∈ MG := Subgroup.mem_sup_right (mem_zpowers gG)
   have hw : gG * dg A51 * gG * dg A52 ∈ MG :=
-    mul_mem (mul_mem (mul_mem hgG (mem_sup_left (mem_sup_left ⟨A51, rfl⟩))) hgG)
-      (mem_sup_left (mem_sup_left ⟨A52, rfl⟩))
+    mul_mem (mul_mem (mul_mem hgG (Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨A51, rfl⟩))) hgG)
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨A52, rfl⟩))
   have hval : ((gG * dg A51 * gG * dg A52 : GL (Fin 6) (ZMod 2)) :
       Matrix (Fin 6) (Fin 6) (ZMod 2)) = gGMat * dgA51Lit * gGMat * dgA52Lit := by
     rw [Units.val_mul, Units.val_mul, Units.val_mul, coe_dg_A51, coe_dg_A52]

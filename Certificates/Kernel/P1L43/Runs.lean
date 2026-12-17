@@ -136,7 +136,7 @@ theorem test_of_cover {mem : ℕ → Bool} {N ng : ℕ} {G GI T E D S : ℕ → 
   unfold coverK at hc
   rw [CFSG.KS.Raw.Orb.allN_iff] at hc
   have h1 := hc i hi
-  rw [strictB_eq', (isInvK_iff hn80 hPs).2 hs2, Bool.not_true, Bool.false_or] at h1
+  rw [CFSG.KS.PF.strictB_eqP, (isInvK_iff hn80 hPs).2 hs2, Bool.not_true, Bool.false_or] at h1
   exact hmem _ h1 s hPs
 
 theorem ucl_of {mem : ℕ → Bool} {U P : ℕ} {R : Run} {T : Table} (hsU : selfInv U = true)

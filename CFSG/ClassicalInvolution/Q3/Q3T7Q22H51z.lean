@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2205
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24V01
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -30,11 +31,11 @@ theorem hyp22Hyp51z_proved : Q3T8.Asc77.Hyp22Hyp51z := by
   obtain ⟨h13₁, h13z⟩ := Q3T8.Asc77.T7S22.mul_ne_one_of_twins hΩ hKΩ hK₃Ω h.hK₃K.symm hz
     h.hu₁.1 h.hu₃.1 h.hu₃.2
   have hzB : z ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) :=
-    CFSG.ClassicalInvolution.Asc77.T7B.mem_closure_snd
+    mem_closure_snd
   have hxB12 : u₁ * u₂ ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) :=
-    CFSG.ClassicalInvolution.Asc77.T7B.mem_closure_fst
+    mem_closure_fst
   have hxB23 : u₂ * u₃ ∈ Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) :=
-    CFSG.ClassicalInvolution.Asc77.T7B.mem_closure_thd
+    mem_closure_thd
   have hxB13 := h.mem_B_13
   have he₁K : u₂ * u₃ ∈ trivialOnQuot K :=
     Subgroup.mul_mem _

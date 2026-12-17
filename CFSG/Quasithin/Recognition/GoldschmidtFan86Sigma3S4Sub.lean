@@ -3,26 +3,16 @@ module
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Off10
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3S4Rec
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Off8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.Quasithin.Fan86.Sigma3
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique.Setup
-
-theorem card_sup_of_inf_eq_bot {G : Type*} [Group G] [Finite G] (A B : Subgroup G) [B.Normal]
-    (h : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_sup_right A B
-  have h2 : B.relIndex A = Nat.card A := by
-    rw [← Subgroup.inf_relIndex_right B A, inf_comm, h, Subgroup.relIndex_bot_left]
-  have h3 := Subgroup.card_mul_index (B.subgroupOf (A ⊔ B))
-  have h4 : Nat.card ↥(B.subgroupOf (A ⊔ B)) = Nat.card B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h4] at h3
-  have h5 : (B.subgroupOf (A ⊔ B)).index = Nat.card A := by
-    rw [← h2, ← h1]; rfl
-  rw [h5] at h3
-  rw [← h3, mul_comm]
 
 abbrev permSub (H : Type*) [Group H] (t : H) : Subgroup H := oL H ⊔ Subgroup.zpowers t
 
@@ -53,22 +43,11 @@ theorem Hyp3.t_not_mem_oL (h : Hyp3 H S x) (htQ : t ∉ oQ H) (ht2 : t * t = 1) 
   rw [hker] at h4
   exact htQ h4
 
-omit [Finite H] in
-theorem zpowers_of_sq {w : H} (ht2 : t * t = 1) (hw : w ∈ Subgroup.zpowers t) :
-    w = 1 ∨ w = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht2
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, h2, one_zpow]
-  · right
-    rw [hm, zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
-
 theorem Hyp3.inf_zpowers_eq_bot (h : Hyp3 H S x) (htQ : t ∉ oQ H) (ht2 : t * t = 1) :
     oL H ⊓ Subgroup.zpowers t = ⊥ := by
   rw [Subgroup.eq_bot_iff_forall]
   rintro w ⟨hwL, hwZ⟩
-  rcases zpowers_of_sq ht2 hwZ with h1 | h1
+  rcases mem_zpowers_involution ht2 hwZ with h1 | h1
   · exact h1
   · exact absurd (h1 ▸ hwL) (h.t_not_mem_oL htQ ht2)
 
@@ -81,7 +60,7 @@ theorem Hyp3.card_permSub (h : Hyp3 H S x) (htQ : t ∉ oQ H) (ht2 : t * t = 1) 
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (by rw [pow_two]; exact ht2) ht1
   have h12 : Nat.card ↥(oL H) = 12 := h.card_oddOrder
-  have h1 := card_sup_of_inf_eq_bot (Subgroup.zpowers t) (oL H)
+  have h1 := cfg_card_sup (Subgroup.zpowers t) (oL H)
     (by rw [inf_comm]; exact h.inf_zpowers_eq_bot htQ ht2)
   rw [sup_comm] at h1
   rw [h1, hZ, h12]
@@ -103,12 +82,12 @@ theorem Hyp3.exists_moved_nQ (h : Hyp3 H S x) (htS : t ∈ S) (htQ : t ∉ oQ H)
 theorem Hyp3.klein24 (h : Hyp3 H S x) (htS : t ∈ S) (htQ : t ∉ oQ H) (ht2 : t * t = 1) :
     Klein24 ↥(permSub H t) ((nQ H x).subgroupOf (permSub H t)) ⟨x, h.x_mem_permSub⟩
       ⟨t, mem_permSub_self⟩ := by
-  have hx3 := mul_mul_eq_one_of_orderOf h.ord
+  have hx3 := mul_self_mul_self_eq_one h.ord
   refine ⟨h.card_permSub htQ ht2, (h.sig.nQ_normal h.ord).subgroupOf _, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h.nQ_le_permSub).toEquiv]
     exact h.offender.1
   · intro a ha b hb
-    exact Subtype.ext (elem_comm (nQ_elem x) (Subgroup.mem_subgroupOf.1 ha)
+    exact Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm (nQ_elem x) (Subgroup.mem_subgroupOf.1 ha)
       (Subgroup.mem_subgroupOf.1 hb))
   · rw [← Subgroup.orderOf_coe]
     exact h.ord

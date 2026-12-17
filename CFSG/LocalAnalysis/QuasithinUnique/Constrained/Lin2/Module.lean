@@ -4,24 +4,13 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.QuasithinUnique.Lin2
 
 open CFSG.Open CFSG.Quasithin
-
-theorem card_sl2 (F : Type) [Field F] [Fintype F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Fintype.card F * (Fintype.card F ^ 2 - 1) := by
-  rw [Matrix.card_SL_field]
-  simp only [Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  set q := Fintype.card F with hq
-  have hq1 : 2 ≤ q := Fintype.one_lt_card
-  have h1 : q ^ 2 - q = q * (q - 1) := by
-    rw [Nat.mul_sub_one]; ring_nf
-  have h2 : (q ^ 2 - 1) * (q * (q - 1)) = (q * (q ^ 2 - 1)) * (q - 1) := by ring
-  rw [h1, h2]
-  exact Nat.mul_div_cancel _ (by omega)
 
 variable {G : Type*} [Group G]
 
@@ -43,7 +32,7 @@ theorem lin2_card_L {L : Subgroup G} {n : ℕ} (h : IsLin2Type L n) :
     Nat.card L = Nat.card (pCoreOf 2 L) * (2 ^ n * ((2 ^ n) ^ 2 - 1)) := by
   obtain ⟨F, _, _, hcard, α, hα, hker, β, hβ, hβker, hequiv⟩ := h
   have h1 := Subgroup.card_ker_mul_card_of_surjective hα
-  rw [hker, card_sl2, hcard] at h1
+  rw [hker, card_sl_two_of_fintype, hcard] at h1
   rw [← h1]
   congr 1
   unfold pCoreOf

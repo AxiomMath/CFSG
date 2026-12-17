@@ -27,7 +27,7 @@ theorem blockQ_comm_pCoreOf_of (hL : IsShort2 L) (h5 : IsAltType L 5) (hLX : L �
     have hqH : q ∈ X ⊓ Subgroup.centralizer (blockU L : Set G) := by
       rw [C1.inf_centralizer_blockU_eq hL hLX hXN hX2]; exact hq
     exact (Subgroup.mem_centralizer_iff.1 hqH.2 u hu).symm
-  have hnL : n ∈ L := C1.blockQ_le L hn
+  have hnL : n ∈ L := Setup.Campbell.blockQ_le_self L hn
   set e : G := q * n * q⁻¹ * n⁻¹ with he
   have heU : e ∈ blockU L := hbb1 n hnL
   have hcent : ∀ ℓ ∈ L, ℓ * e * ℓ⁻¹ = e := by
@@ -88,7 +88,7 @@ theorem split_of_A5block (hL : IsShort2 L) (h5 : IsAltType L 5) (hLX : L ≤ X)
     C1.commutator_mem_blockU_of_mem_blockQ hL
       (fun l hl => C1.commutator_mem_blockQ_of_mem_pCoreOf hLX hXN hq hl) ℓ hℓ
   have hUP : blockU L ≤ pCoreOf 2 X :=
-    (C1.blockU_le_blockQ hL).trans (C1.le_pCoreOf_of_normalized ((C1.blockQ_le L).trans hLX)
+    (Ch4.G2Ru.blockU_le_blockQ hL).trans (C1.le_pCoreOf_of_normalized ((Setup.Campbell.blockQ_le_self L).trans hLX)
       (fun _ hg => C1.mem_normalizer_blockQ (hXN hg)) (C1.blockQ_isPGroup L))
   let cU : ↥L → ↥(blockU L) := fun γ => ⟨q * γ * q⁻¹ * (γ : G)⁻¹, hbb1 γ γ.2⟩
   let ρ : ↥L →* Perm (Fin 5) := (alternatingGroup (Fin 5)).subtype.comp P.α
@@ -124,7 +124,7 @@ theorem split_of_A5block (hL : IsShort2 L) (h5 : IsAltType L 5) (hLX : L ≤ X)
     have hαk : P.α k = 1 := Subtype.ext hk
     have hk' : k ∈ P.α.ker := hαk
     rw [P.hαk] at hk'
-    have hkQ : (k : G) ∈ blockQ L := (mem_pCore_iff_mem_blockQ k).1 hk'
+    have hkQ : (k : G) ∈ blockQ L := (ModA5.mem_pCore_iff_mem_blockQ' k).1 hk'
     have hcomm := blockQ_comm_pCoreOf_of hL h5 hLX hXN hX2 hq hkQ
     have hc1 : cU k = 1 := by
       apply Subtype.ext

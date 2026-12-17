@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.FourFiveE
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -24,7 +25,7 @@ theorem not_mem_dCore_of_sylow {P : Subgroup (MulAut V)} {D : Set (Subgroup (Mul
   intro hAc
   obtain ⟨hLP, ⟨n, hn1, hSL⟩, hΛ2, hΛ3⟩ := hL
   obtain ⟨A', hA', hne⟩ := hSL.exists_sylow_ne hn1 hA
-  obtain ⟨x, hxL, rfl⟩ := IsSLNatSection.sylow_conj hA hA'
+  obtain ⟨x, hxL, rfl⟩ := NatSL2.sylow_conj_aux hA hA'
   have hAc' := h.conjSub_mem_dCore hAc (hLP hxL)
   have hAD : A ∈ dInter D L := (hΛ2 A).2 hA
   have hA'D : conjSub x A ∈ dInter D L := (hΛ2 _).2 hA'
@@ -124,7 +125,7 @@ theorem four_seventeen {P : Subgroup (MulAut V)}
     · exact absurd h1 d.ne
     · exact h1
   have hcardAB : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-    have := card_sup_mul_card_inf' (X := A) (Y := B) d.comm
+    have := card_sup_mul_card_inf_of_forall_commute (H := A) (K := B) d.comm
     rwa [hinf, Subgroup.card_bot, mul_one] at this
   have hXpos : 0 < Nat.card ↥(fixV (A ⊔ B)) := Nat.card_pos
   have hEle : Nat.card ↥(A ⊔ Bk) ≤ Nat.card ↥(A ⊔ B) := by
@@ -148,7 +149,7 @@ theorem four_seventeen {P : Subgroup (MulAut V)}
     rcases h416 _ (h.conj_mem B d.memB k (hKP hk)) ((hBkle k hk).trans hBkAB) with h1 | h1
     · exfalso
       have hBA : B = A := by
-        rw [← FourTwoTools.conjSub_inv_conjSub k B, h1, hKnorm k⁻¹ (K.inv_mem hk)]
+        rw [← E1.conjSub_inv_left_cancel k B, h1, hKnorm k⁻¹ (K.inv_mem hk)]
       exact d.ne hBA.symm
     · exact h1
   have hYK : ∀ k ∈ K, ∀ y ∈ fixV B, k y ∈ fixV B := by
@@ -166,17 +167,17 @@ theorem four_seventeen {P : Subgroup (MulAut V)}
   have hcop := (coprime_decomp hKodd hV (W := fixV B) hYK).1
   have hXW : fixV (A ⊔ B) ≤ commV L ⊔ fixV (L ⊔ B) := by
     rw [← d.commV_sup_eq]
-    exact sup_le_sup_right (B19.commV_mono d.leA) _
+    exact sup_le_sup_right (H13.Mat.commV_mono_mat d.leA) _
   have hBfixW : fixV B ≤ commV L ⊔ fixV (L ⊔ B) := by
     rw [← hcop]
     refine sup_le ?_ ?_
     · have h1 : commSub (fixV B) K ≤ commV K := by
         rw [commV_eq_commSub]
         exact commSub_mono le_top le_rfl
-      exact h1.trans ((B19.commV_mono hKL).trans le_sup_left)
+      exact h1.trans ((H13.Mat.commV_mono_mat hKL).trans le_sup_left)
     · intro x hx
       have : x ∈ fixV L ⊓ fixV B := ⟨hfixK hx.2, hx.1⟩
-      rw [← fixV_sup] at this
+      rw [← RankThree.S4Free.Stell.fixV_sup_eq_inf] at this
       exact Subgroup.mem_sup_right this
   have hcardY : Nat.card ↥(fixV B) = (2 ^ n) ^ 2 * Nat.card ↥(fixV (L ⊔ B)) := by
     have h1 := h.card_eq B d.memB
@@ -215,8 +216,8 @@ theorem four_seventeen {P : Subgroup (MulAut V)}
       FourOneTools.commute_of_commV_le (hcB.trans (hfixBl l hl).ge) (hcBl.trans hWeq.ge)
     have hprod := h.card_prod B d.memB (conjSub l B) hDl hne hcomm'
     have hfix2 : fixV (B ⊔ conjSub l B) = commV L ⊔ fixV (L ⊔ B) := by
-      rw [fixV_sup, hfixBl l hl, ← hWeq, inf_idem]
-    rw [hfix2, d.card_W, card_conjSub, d.card_B, d.card_V_star] at hprod
+      rw [RankThree.S4Free.Stell.fixV_sup_eq_inf, hfixBl l hl, ← hWeq, inf_idem]
+    rw [hfix2, d.card_W, BHS7.OMS.card_conjSub_eq, d.card_B, d.card_V_star] at hprod
     have hFpos : 0 < Nat.card ↥(fixV (L ⊔ B)) := Nat.card_pos
     have hpos : 0 < (2 ^ n) ^ 3 * Nat.card ↥(fixV (L ⊔ B)) := by positivity
     have hq1 : 2 ^ n = 1 := by
@@ -227,7 +228,7 @@ theorem four_seventeen {P : Subgroup (MulAut V)}
         _ = (2 ^ n) ^ 3 * Nat.card ↥(fixV (L ⊔ B)) * 1 := (mul_one _).symm
     omega
   obtain ⟨D', hD', hD'ne⟩ := d.sl.exists_sylow_ne hn1 hAsyl
-  obtain ⟨x, hxL, hD'x⟩ := IsSLNatSection.sylow_conj hAsyl hD'
+  obtain ⟨x, hxL, hD'x⟩ := NatSL2.sylow_conj_aux hAsyl hD'
   have hsupLA : A ⊔ D' = L := d.sl.sylow_sup_eq hn1 hAsyl hD' hD'ne.symm
   have hcommD' : ∀ d' ∈ D', ∀ b ∈ B, d' * b = b * d' := by
     intro d' hd' b hb

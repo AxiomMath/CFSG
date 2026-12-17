@@ -7,6 +7,7 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -15,36 +16,6 @@ namespace CFSG.CGT.A8S
 open Equiv Equiv.Perm
 
 namespace Perm8
-
-theorem map_subtype_centralizer {G : Type*} [Group G] (K : Subgroup G) (x : K) :
-    (Subgroup.centralizer {x}).map K.subtype = K ⊓ Subgroup.centralizer {(x : G)} := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, congrArg Subtype.val hy⟩
-  · rintro ⟨hyK, hy⟩
-    exact ⟨⟨y, hyK⟩, Subtype.ext hy, rfl⟩
-
-theorem card_centralizer_subtype {G : Type*} [Group G] (K : Subgroup G) (x : K) :
-    Nat.card (Subgroup.centralizer {x}) = Nat.card ↥(K ⊓ Subgroup.centralizer {(x : G)}) := by
-  rw [← map_subtype_centralizer, Subgroup.card_map_of_injective K.subtype_injective]
-
-theorem card_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    Nat.card (Subgroup.centralizer {a}) = Nat.card (Subgroup.centralizer {e a}) := by
-  have h : (Subgroup.centralizer {a}).map e.toMonoidHom = Subgroup.centralizer {e a} := by
-    ext b
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro hb
-      have h1 := congrArg e hb
-      rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h1
-    · intro hb
-      apply e.injective
-      rwa [map_mul, map_mul, MulEquiv.apply_symm_apply]
-  rw [← h, Subgroup.card_map_of_injective e.injective]
 
 theorem cycleType_eq_replicate {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1) (h1 : σ ≠ 1) :
     ∃ k, σ.cycleType = Multiset.replicate k 2 ∧ 1 ≤ k ∧ k ≤ 4 := by
@@ -98,7 +69,7 @@ theorem two_mul_card_centralizer {σ : alternatingGroup (Fin 8)} (h2 : σ ^ 2 = 
       Nat.card (Subgroup.centralizer {(σ : Perm (Fin 8))}) := by
   have h2' : (σ : Perm (Fin 8)) ^ 2 = 1 := by rw [← Subgroup.coe_pow, h2]; rfl
   have h1' : (σ : Perm (Fin 8)) ≠ 1 := fun h => h1 (Subtype.ext h)
-  rw [card_centralizer_subtype, ← relIndex_alternatingGroup_centralizer h2' h1',
+  rw [card_centralizer_subgroup, ← relIndex_alternatingGroup_centralizer h2' h1',
     Subgroup.relIndex_mul_card]
 
 theorem ninetySix_le_card_centralizer {σ : alternatingGroup (Fin 8)} (h2 : σ ^ 2 = 1)
@@ -122,8 +93,8 @@ theorem card_centralizer_eq_of_forall_ne {σ : alternatingGroup (Fin 8)} (h2 : �
   have h1' : (σ : Perm (Fin 8)) ≠ 1 := fun h => hσ 0 (by rw [h]; rfl)
   have h1 : σ ≠ 1 := fun h => h1' (by rw [h]; rfl)
   obtain ⟨k, hk, -, -⟩ := cycleType_eq_replicate h2' h1'
-  have hsupp : (σ : Perm (Fin 8)).support = Finset.univ :=
-    Finset.eq_univ_of_forall fun i => mem_support.2 (hσ i)
+  have hsupp : (σ : Perm (Fin 8)).supportFinset = Finset.univ :=
+    Finset.eq_univ_of_forall fun i => mem_supportFinset_iff.2 (hσ i)
   have hsum := sum_cycleType (σ : Perm (Fin 8))
   rw [hk, hsupp, Multiset.sum_replicate, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at hsum
   obtain rfl : k = 4 := by omega
@@ -137,9 +108,9 @@ theorem card_fixedPoints_eq_four {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1) (h1 : σ 
     Fintype.card (Function.fixedPoints σ) = 4 := by
   obtain ⟨k, hk, hk1, hk4⟩ := cycleType_eq_replicate h2 h1
   obtain ⟨j, rfl⟩ := even_of_sign_eq_one hk hs
-  have hlt : σ.support.card < 8 := by
-    have := Finset.card_lt_univ_of_notMem (s := σ.support) (x := i) (by
-      rw [mem_support, not_not]; exact hi)
+  have hlt : σ.supportFinset.card < 8 := by
+    have := Finset.card_lt_univ_of_notMem (s := σ.supportFinset) (x := i) (by
+      rw [mem_supportFinset_iff, not_not]; exact hi)
     rwa [Fintype.card_fin] at this
   rw [← sum_cycleType, hk, Multiset.sum_replicate, smul_eq_mul] at hlt
   rw [card_fixedPoints, hk, Multiset.sum_replicate, smul_eq_mul, Fintype.card_fin]
@@ -176,7 +147,7 @@ theorem cycleType_eq_of_forall_ne {σ : Perm (Fin 8)} (h2 : σ ^ 2 = 1) (hσ : �
     σ.cycleType = Multiset.replicate 4 2 := by
   have h1 : σ ≠ 1 := fun h => hσ 0 (by rw [h]; rfl)
   obtain ⟨k, hk, -, -⟩ := cycleType_eq_replicate h2 h1
-  have hsupp : σ.support = Finset.univ := Finset.eq_univ_of_forall fun i => mem_support.2 (hσ i)
+  have hsupp : σ.supportFinset = Finset.univ := Finset.eq_univ_of_forall fun i => mem_supportFinset_iff.2 (hσ i)
   have hsum := sum_cycleType σ
   rw [hk, hsupp, Multiset.sum_replicate, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at hsum
   obtain rfl : k = 4 := by omega

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.A7S5S3Split
 public import CFSG.Quasithin.H13.A7InvolutionSeed
 public import CFSG.Quasithin.Background.BlueprintB2Thompson
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -79,23 +82,6 @@ def toMulImage (U : Subgroup G) (S : AddSubgroup (Additive U)) : Subgroup G wher
     rintro _ ⟨w, hw, rfl⟩
     exact ⟨-w, S.neg_mem hw, by simp⟩
 
-theorem centralizer_subgroupOf_eq {X L : Subgroup G} (hXL : X ≤ L) :
-    centralizer ((X.subgroupOf L : Subgroup L) : Set L) =
-      (centralizer (X : Set G)).subgroupOf L := by
-  ext t
-  rw [mem_centralizer_iff, mem_subgroupOf, mem_centralizer_iff]
-  constructor
-  · intro h x hx
-    exact congrArg Subtype.val (h ⟨x, hXL hx⟩ (by rw [SetLike.mem_coe, mem_subgroupOf]; exact hx))
-  · intro h s hs
-    rw [SetLike.mem_coe, mem_subgroupOf] at hs
-    exact Subtype.ext (h s hs)
-
-theorem inf_subgroupOf_eq (H K L : Subgroup G) :
-    (H ⊓ K).subgroupOf L = H.subgroupOf L ⊓ K.subgroupOf L := by
-  ext x
-  simp [mem_subgroupOf]
-
 theorem A7_involution_local_action_data_gives_split_witness [Finite G]
     (hG : CFSG.IsEvenCharacteristic G) (T : Sylow 2 G) {e : G} (heT : e ∈ (T : Subgroup G))
     (heZ : ∀ t ∈ (T : Subgroup G), t * e = e * t) (he2 : orderOf e = 2)
@@ -155,7 +141,7 @@ theorem A7_involution_local_action_data_gives_split_witness [Finite G]
   have hsplit : ⁅U, K⁆ ⊓ ⁅U, D⁆ = ⊥ := by
     have hUcomm : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb =>
       congrArg Subtype.val (hUel.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-    have instU : IsElementaryAbelian 2 U := isElementaryAbelian_iff.2 ⟨hUcomm, hUel.2⟩
+    have instU : IsElementaryAbelian 2 U := RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.2 ⟨hUcomm, hUel.2⟩
     set φ : Y →* (Additive U ≃ₗ[ZMod 2] Additive U) := (conjLin U).comp (inclusion hYN)
       with hφdef
     have hφ : ∀ (y : Y) (w : Additive U), ((Additive.toMul (φ y w) : U) : G) =
@@ -230,12 +216,12 @@ theorem A7_involution_local_action_data_gives_split_witness [Finite G]
         (isElementaryAbelian_subgroupOf hAel) (fun E hE => by
           have h1 := hAmax (E.map (T : Subgroup G).subtype) (map_subtype_le E)
             (isElementaryAbelian_map hE _)
-          rwa [card_map_of_injective (subtype_injective _), ← card_subgroupOf_eq hAT] at h1)
-      rw [centralizer_subgroupOf_eq hAT, centralizer_subgroupOf_eq hUT, ← inf_subgroupOf_eq,
-        ← inf_subgroupOf_eq, relIndex_subgroupOf hUT, relIndex_subgroupOf hAT] at h
+          rwa [card_map_of_injective (subtype_injective _), ← LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAT] at h1)
+      rw [StandardSubgroupAPI.centralizer_subgroupOf hAT, StandardSubgroupAPI.centralizer_subgroupOf hUT, ← inf_subgroupOf,
+        ← inf_subgroupOf, relIndex_subgroupOf hUT, relIndex_subgroupOf hAT] at h
       exact h
     have hidxA : (A ⊓ centralizer (U : Set G)).relIndex A = Nat.card B := by
-      rw [← relIndex_subgroupOf hAY, inf_subgroupOf_eq, ← hρker, inf_relIndex_left,
+      rw [← relIndex_subgroupOf hAY, inf_subgroupOf, ← hρker, inf_relIndex_left,
         relIndex_ker]
     have hfixmem : ∀ w : Additive U, w ∈ fixSpace ρlin B ↔
         ((Additive.toMul w : U) : G) ∈ centralizer (A : Set G) := by

@@ -17,6 +17,7 @@ import CFSG.CGT.PushingUpLit.BHS7.VFacts
 import CFSG.CGT.PushingUpLit.Glue.ModuleTrivial
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import CFSG.Sporadic.Schreier.J4SNoCompCover
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -113,7 +114,7 @@ theorem centralizersUnique (D : Data G) (hU : IsTI D.U) : CentralizersUnique D.M
     rw [h, orderOf_one] at hyo'
     exact absurd hyo' (by norm_num)
   have hyZ : z ^ j ∈ D.Z := by
-    refine CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.2 ⟨hyT, fun k hk => ?_, hy2⟩
+    refine CGT.PushingUp.mem_omegaOneCenterIn_iff.2 ⟨hyT, fun k hk => ?_, hy2⟩
     exact ((Commute.zpow_left (hzc k hk) j)).symm.eq
   have hyU : z ^ j ∈ D.U := by
     have : D.Z ≤ D.U := by
@@ -124,7 +125,7 @@ theorem centralizersUnique (D : Data G) (hU : IsTI D.U) : CentralizersUnique D.M
     exact this hyZ
   have hCy : centralizer ({z ^ j} : Set G) ≤ D.M :=
     CFSG.LocalAnalysis.RankThreeUC.centralizer_le_of_isTI D.maxLocal hUV.1
-      (uc22p22e_isPGroup_of_elem hUV.2.2.2) hUV.2.2.1 hU hyU hy1
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hUV.2.2.2) hUV.2.2.1 hU hyU hy1
   refine ⟨fun g hg => hCy ?_, fun g hg hle => hg (mem_of_le_map_conj D (le_trans ?_ hle))⟩
   · rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
     exact ((Commute.zpow_right hg j)).eq
@@ -148,7 +149,7 @@ theorem exists_inCalV_lt (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
   · exact Or.inl hX
   · refine Or.inr ?_
     by_contra hXne
-    exact hno ⟨X, ⟨hX, hXV.trans hV.2.1, hMX, uc22p22n_isElemAbelian_of_le hXV hV.2.2.2⟩,
+    exact hno ⟨X, ⟨hX, hXV.trans hV.2.1, hMX, RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hXV hV.2.2.2⟩,
       lt_of_le_of_ne hXV hXne⟩
 
 theorem closure_conj_eq (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
@@ -185,7 +186,7 @@ theorem closure_conj_eq (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
     Subgroup.mem_normalizer_iff_map_conj_eq.2 (hconj m hm)
   have hv1 : v ≠ 1 := fun h => hv₀ (h ▸ V₀.one_mem)
   have hWin : InCalV D.M W := ⟨fun h => hv1 (by rw [h] at hvW; exact Subgroup.mem_bot.1 hvW),
-    hWV.trans hV.2.1, hMW, uc22p22n_isElemAbelian_of_le hWV hV.2.2.2⟩
+    hWV.trans hV.2.1, hMW, RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hWV hV.2.2.2⟩
   by_contra hne
   have hWlt : W < V := lt_of_le_of_ne hWV hne
   have hsupV : V₀ ⊔ W = V := by
@@ -200,7 +201,7 @@ theorem closure_conj_eq (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
       rw [h1, h2] at h3
       exact h3
     have hsupIn : InCalV D.M (V₀ ⊔ W) := ⟨fun h => hV₀.1 (le_bot_iff.1 (h ▸ le_sup_left)),
-      hsup_le.trans hV.2.1, hMsup, uc22p22n_isElemAbelian_of_le hsup_le hV.2.2.2⟩
+      hsup_le.trans hV.2.1, hMsup, RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hsup_le hV.2.2.2⟩
     by_contra hsne
     have h0 := hmax _ hsupIn (lt_of_le_of_ne hsup_le hsne) le_sup_left
     exact hv₀ (h0 ▸ (le_sup_right : W ≤ V₀ ⊔ W) hvW)

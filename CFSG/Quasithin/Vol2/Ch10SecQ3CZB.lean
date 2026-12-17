@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ3CZA
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CZ
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CV
 public import CFSG.Quasithin.Vol2.Ch10SecEL0
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -44,15 +45,6 @@ theorem apply_mem_fixV_autI {V X : Subgroup Γ} (hV : IsElemAbelian 2 V)
     _ = (g : Γ) * (c.val * ((g : Γ)⁻¹ * x * g)) * (g : Γ)⁻¹ := by rw [h]
     _ = (g : Γ) * c.val * (g : Γ)⁻¹ * x := by group
 
-theorem exists_pair_of_card_two {Y : Type*} [DecidableEq Y] {I : Finset Y} (h2 : I.card = 2)
-    {K₀ : Y} (hK₀ : K₀ ∈ I) : ∃ K₁, K₁ ≠ K₀ ∧ I = {K₀, K₁} := by
-  obtain ⟨A, B, hAB, rfl⟩ := Finset.card_eq_two.mp h2
-  rcases Finset.mem_insert.mp hK₀ with rfl | h
-  · exact ⟨B, Ne.symm hAB, rfl⟩
-  · rw [Finset.mem_singleton] at h
-    subst h
-    exact ⟨A, hAB, Finset.pair_comm _ _⟩
-
 theorem mem_fixV_of_E23 {H T W : Subgroup Γ} {hW : IsElemAbelian 2 W}
     {I : Finset (Subgroup (MulAut (IntMod W hW)))} (hD : E23Data H T W hW I)
     {K₀ : Subgroup (MulAut (IntMod W hW))} (hK₀ : K₀ ∈ I) {m : ℕ}
@@ -73,7 +65,7 @@ theorem mem_fixV_of_E23 {H T W : Subgroup Γ} {hW : IsElemAbelian 2 W}
       have := hD.span
       rwa [hL, Finset.iSup_singleton, ← hKL] at this
     exact mem_of_fix_one hnat hspan hφK hφ2 hφC' hφw
-  · obtain ⟨K₁, hne, hI⟩ := exists_pair_of_card_two h2 hK₀
+  · obtain ⟨K₁, hne, hI⟩ := exists_pair_of_mem h2 hK₀
     have hK₁ : K₁ ∈ I := by rw [hI]; simp
     have hspan : C ⊔ (commV K₀ ⊔ commV K₁) = ⊤ := by
       have := hD.span
@@ -103,11 +95,11 @@ theorem b_mem_normalizer : b ∈ Subgroup.normalizer (VZ T H : Set G) :=
 theorem T_le_H : T ≤ H := c.hHK ▸ le_sup_right
 
 theorem K_le_twoResidual : K ≤ twoResidual H := by
-  rw [SecE.twoResidual_eq_oTwoUpper, eq_oTwoUpper_of_perfect (perfect_of_mem_cComp c.hKc)]
+  rw [H13.twoResidual_eq_oTwoUpper', eq_oTwoUpper_of_perfect (perfect_of_mem_cComp c.hKc)]
   exact oTwoUpper_mono (le_of_mem_cComp c.hKc)
 
 theorem b_mem_twoResidual : b ∈ twoResidual H := by
-  rw [SecE.twoResidual_eq_oTwoUpper]
+  rw [H13.twoResidual_eq_oTwoUpper']
   exact mem_oTwoUpper_of_odd c.hbHM.1 c.hbo
 
 noncomputable abbrev autB : MulAut (IntMod (VZ T H) hel) := convI hel ⟨b, c.b_mem_normalizer⟩
@@ -155,13 +147,13 @@ theorem T_apply_mem_fixV : ∀ s ∈ autI hel T, ∀ w ∈ fixV (autI hel (twoRe
   have hRN : twoResidual H ≤ Subgroup.normalizer (VZ T H : Set G) :=
     (twoResidual_le H).trans (le_normalizer_conjClosure _ H)
   refine apply_mem_fixV_autI hel hRN ?_ hw
-  rw [SecE.twoResidual_eq_oTwoUpper]
+  rw [H13.twoResidual_eq_oTwoUpper']
   exact le_normalizer_oTwoUpper H (c.T_le_H hgT)
 
 theorem mem_centralizer_of_fix {z : G} (hz : z ∈ quasithinOmegaOneCenter T)
     (hbz : b * z * b⁻¹ = z) : z ∈ Subgroup.centralizer (H : Set G) := by
   have hzW : z ∈ VZ T H := le_conjClosure _ H hz
-  have hzT := quasithinOmegaOneCenter_le_center T hz
+  have hzT := SzF53B2.B2Base.zb_le_S T hz
   set w : IntMod (VZ T H) hel := IntMod.mk hel ⟨z, hzW⟩ with hw
   have hwv : w.val = z := rfl
   have hφw : c.autB w = w := IntMod.val_injective (by rw [convI_apply_val, hwv]; exact hbz)

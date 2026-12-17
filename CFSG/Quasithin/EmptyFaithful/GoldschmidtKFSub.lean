@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFEnd
 public import CFSG.Quasithin.Background.E2Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
@@ -11,24 +14,6 @@ namespace CFSG.Quasithin.SBd19F
 open CFSG CFSG.LocalCores CFSG.Open CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G] {Hs : Subgroup G}
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {K : Subgroup G} (hK : CFSG.Assembly.IsElemAbelian p K) :
-    CFSG.Assembly.IsElemAbelian p (K.subgroupOf Hs) := CFSG.Open.IsElemAbelian.subgroupOf hK Hs
-
-omit [Finite G] in
-theorem card_subgroupOf_of_le {K : Subgroup G} (hK : K ≤ Hs) :
-    Nat.card (K.subgroupOf Hs) = Nat.card K :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK).toEquiv
-
-omit [Finite G] in
-theorem mem_normalizer_subgroupOf {K : Subgroup G} {g : ↥Hs}
-    (hg : (g : G) ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((K.subgroupOf Hs : Subgroup ↥Hs) : Set ↥Hs) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have := Subgroup.mem_normalizer_iff.mp hg (h : G)
-  exact this
 
 theorem endgame_false_sub (hsqtk : SQTKGroup ↥Hs)
     (hlist : ∀ C : Subgroup ↥Hs, IsComponent C → A23List (↥C ⧸ Subgroup.center ↥C))
@@ -73,9 +58,9 @@ theorem endgame_false_sub (hsqtk : SQTKGroup ↥Hs)
     apply Subtype.ext
     exact hvLx _ hl
   · intro g hg
-    exact mem_normalizer_subgroupOf (hnorm g g.2 (congrArg Subtype.val hg))
-  · rw [card_subgroupOf_of_le hUH]; exact hU4
-  · exact isElemAbelian_subgroupOf hUel
+    exact uc22pwex_mem_normalizer_subgroupOf (hnorm g g.2 (congrArg Subtype.val hg))
+  · rw [toAConfig_aux_card hUH]; exact hU4
+  · exact H13.L34Br.isElemAbelian_subgroupOf' hUel
   · intro u hu hu1
     have hu' : (u : G) ∈ U := hu
     have hu1' : (u : G) ≠ 1 := fun h => hu1 (Subtype.ext h)
@@ -91,17 +76,17 @@ theorem endgame_false_sub (hsqtk : SQTKGroup ↥Hs)
       Subtype.ext (Subtype.ext
         (congrArg (fun z : ↥(Subgroup.centralizer ({(u : G)} : Set G) ⊓ Hs) => (z : G)) h))
     exact Group.isSolvable_of_isSolvable_injective hinj
-  · exact mem_normalizer_subgroupOf hyN
+  · exact uc22pwex_mem_normalizer_subgroupOf hyN
   · obtain ⟨u, hu, hne⟩ := hyU
     refine ⟨⟨u, hUH hu⟩, hu, fun h => hne ?_⟩
     exact congrArg Subtype.val h
-  · exact isElemAbelian_subgroupOf hFel
-  · rw [card_subgroupOf_of_le hFH]; exact hF9
+  · exact H13.L34Br.isElemAbelian_subgroupOf' hFel
+  · rw [toAConfig_aux_card hFH]; exact hF9
   · intro a ha w hw
     exact Subtype.ext (hFU a ha w hw)
   · intro u hu hu1 g hg
     have hu' : (u : G) ∈ U := hu
     have hu1' : (u : G) ≠ 1 := fun h => hu1 (Subtype.ext h)
-    exact mem_normalizer_subgroupOf (hFnorm u hu' hu1' g g.2 (congrArg Subtype.val hg))
+    exact uc22pwex_mem_normalizer_subgroupOf (hFnorm u hu' hu1' g g.2 (congrArg Subtype.val hg))
 
 end CFSG.Quasithin.SBd19F

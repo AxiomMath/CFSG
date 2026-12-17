@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.W19TwelveEnd
 import CFSG.LocalAnalysis.WeakClosure81.W19CommNeBot
 import CFSG.LocalAnalysis.WeakClosure81.W15Defs
 public import CFSG.LocalAnalysis.WeakClosure81.SixThirteen
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -300,7 +302,7 @@ theorem mem_pCoreOf_of_forall_comm_mem (c : MinCex193 D V₀ V p X) {t : G}
   have hR2 : IsPGroup 2 R := IsPGroup.to_sup_of_normal_right' hS2 hO2 hSN
   have hXT : X ≤ normalizer (S : Set G) := by
     intro x hx
-    refine mem_normalizer_of_conj_mem_fin fun s hs => ?_
+    refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     have hxH : x ∈ H := Subgroup.mem_sup_left hx
     have hcomm : ⁅x, s⁆ ∈ O := by
       have h1 : ⁅s, x⁆ ∈ O :=
@@ -320,7 +322,7 @@ theorem mem_pCoreOf_of_forall_comm_mem (c : MinCex193 D V₀ V p X) {t : G}
     exact D.T.mul_mem (c.hyp.pCoreOf_le_T hcomm) hs.1
   have hDTS : D.T ≤ normalizer (S : Set G) := by
     intro t' ht'
-    refine mem_normalizer_of_conj_mem_fin fun s hs => ?_
+    refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.1 (Subgroup.le_normalizer ht') s).1 hs.1
     · exact (Subgroup.mem_normalizer_iff.1 (hCH (Subgroup.mem_sup_right ht')) s).1 hs.2
@@ -611,7 +613,7 @@ private theorem comm_mem_pCoreOf_of_centralizes (c : MinCex193 D V₀ V p X)
     Subgroup.set_mul_normalizer_comm (X : Set G) O
       (fun z hz => hOn (Subgroup.mem_sup_left hz))
   have hset : ((X ⊔ O : Subgroup G) : Set G) = (X : Set G) * (O : Set G) :=
-    W19Aux.coe_sup_eq_mul_of_perm hperm
+    coe_sup_of_mul_comm hperm
   have hmem : c' ∈ (X : Set G) * (O : Set G) := by
     rw [← hset]
     exact hcXO
@@ -681,7 +683,7 @@ private theorem step8_relIndex (c : MinCex193 D V₀ V p X)
     Subgroup.set_mul_normalizer_comm (X : Set G) O
       (fun z hz => hHO (Subgroup.mem_sup_left hz))
   have hXO_set : ((X ⊔ O : Subgroup G) : Set G) = (X : Set G) * (O : Set G) :=
-    W19Aux.coe_sup_eq_mul_of_perm hXO_perm
+    coe_sup_of_mul_comm hXO_perm
   have hcyc : IsCyclic ↥(X ⊓ K) := isCyclic_inf_centralizerQuot c hE hXE
   obtain ⟨y0, hygen0⟩ := IsCyclic.exists_monoid_generator (α := ↥(X ⊓ K))
   let y : G := (y0 : G)
@@ -745,7 +747,7 @@ private theorem eq_one_or_eq_u_of_mem_conj (h2 : Nat.card ↥V₀ = 2) {g v u : 
     rw [h] at e
     simpa using e
   have hcard : Nat.card ↥(conjSubgroup V₀ g) = 2 := by
-    rw [E3.card_conjSubgroup, h2]
+    rw [S153E.card_conjSubgroup153, h2]
   obtain ⟨a, ha1, ha⟩ := (Nat.card_eq_two_iff' (1 : ↥(conjSubgroup V₀ g))).1 hcard
   by_cases hx1 : x = 1
   · exact Or.inl hx1
@@ -880,7 +882,7 @@ theorem gap1912_of_hyp198 (c : MinCex193 D V₀ V p X) (h2 : Nat.card ↥V₀ = 
       _ = I := hIg
   have hIeq : V₀ ⊔ conjSubgroup V₀ g = I := by
     refine W19Aux.sup_eq_of_card hV₀I hconjI hInter ?_
-    rw [hIcard, h2, E3.card_conjSubgroup, h2]
+    rw [hIcard, h2, S153E.card_conjSubgroup153, h2]
   have hUT : conjSubgroup V g ≤ D.T :=
     (conjSubgroup_le_wClos_of_is1911 c h2 hgN hg2M hvV hu hcent).trans
       (E3.wClos_le 1 D.T)

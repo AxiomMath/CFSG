@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Prof
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.LitCyclic
 import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Final
 import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.SolStdInL
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -53,10 +55,6 @@ structure Hyp31RowFacts (IsK : GroupClass) (S Up Lo : List TauCeti.SporadicName)
 variable {H : Type} [Group H] [Finite H]
 
 omit [Finite H] in
-theorem inL_of_solStd {L : Subgroup H} (h : SolStd L) : InL L :=
-  h.inL
-
-omit [Finite H] in
 theorem _root_.CFSG.EvenSporadicStandard.Induction.Sol78Link5bData.le_left
     {K₁ L₁ T : Subgroup H} {s : H} (h : Sol78Link5bData K₁ L₁ T s) : K₁ ≤ L₁ := by
   have := h.incl.1
@@ -78,7 +76,7 @@ theorem _root_.CFSG.EvenSporadicStandard.Induction.Sol78Link5bData.lt_of_ne
       exact Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hy)
   · refine h.incl.1.trans (sup_le ?_ ?_)
     · exact le_iSup₂_of_le 1 (one_mem _) fun x hx => ⟨x, hx, by simp⟩
-    · exact le_iSup₂_of_le s (mem_sup_right (mem_zpowers _)) le_rfl
+    · exact le_iSup₂_of_le s (Subgroup.mem_sup_right (mem_zpowers _)) le_rfl
 
 theorem _root_.CFSG.EvenSporadicStandard.Induction.Sol78Link5bData.inL_left
     {K₁ L₁ T : Subgroup H} {s : H} (h : Sol78Link5bData K₁ L₁ T s) (hT : T ≠ ⊥) : InL K₁ := by
@@ -100,7 +98,7 @@ theorem hyp31OfBelow_of_rowFacts {IsK : GroupClass} {S Up Lo : List TauCeti.Spor
     { rr with evenOut := rf.evenOut }
   have c : DescCtx H N IsK S Up Lo R :=
     ⟨hjunc, lit.thm22.sec ih.uHered, ih, hUp, rc, hrow.isK_inv, hN, hidx, hkp⟩
-  have hL₀ : InL L := inL_of_solStd hL
+  have hL₀ : InL L := SolStd.inL hL
   obtain ⟨Q, tw, htw, hQinj, hlam, hfix, hsec⟩ := rf.four_a
   have htab : TwoAdicTable IsK S H := fun L P T s hL hT hdata hPq hK =>
     (rf.std_row H L P T s hL hT hdata hPq hK).2
@@ -111,7 +109,7 @@ theorem hyp31OfBelow_of_rowFacts {IsK : GroupClass} {S Up Lo : List TauCeti.Spor
       (hrow.quasi_L ↥L₁ ⟨s', hs', hcov₁⟩).2.2
     have hstd : StdBare L₁ :=
       stdBare_of_maximal (lit.thm22 H ih.uHered) hkp hN hidx hmax hrank
-    have hsol : SolStd L₁ := solStd_of_inL_of_stdBare hL₁ hstd
+    have hsol : SolStd L₁ := InL.solStd hL₁ hstd
     exact ⟨hsol, cyclic_sylow_of_lit lit.toSol78LitCore lx.oddLie hN hidx hkp hsol
       (rf.inRows s' hs') hcov₁⟩
   refine ⟨⟨hN, hidx, ?_, ?_, ?_, ?_⟩, ⟨?_⟩⟩

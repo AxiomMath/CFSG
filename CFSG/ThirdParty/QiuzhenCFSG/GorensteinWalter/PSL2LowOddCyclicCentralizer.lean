@@ -108,7 +108,7 @@ public theorem psl2_low_odd_cyclic_centralizer_eq_bot
     exact hpodd.pow
   let P : Sylow p (PSL2 K) := default
   obtain ⟨U, S, hUcyclic, hUcard, hScyclic, hScard, hpartition⟩ :=
-    Glauberman.Dickson.huppert_II_8_5_a_psl2_partition hKcard P
+    Glauberman.Dickson.huppert_II_8_5_a_psl2_cover hKcard P
   have hgcd : Nat.gcd (Nat.card K - 1) 2 = 2 := by
     have htwo : 2 ∣ Nat.card K - 1 := by
       rcases hqOdd with ⟨a, ha⟩

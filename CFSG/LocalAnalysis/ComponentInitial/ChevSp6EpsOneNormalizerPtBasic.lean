@@ -95,3 +95,23 @@ structure PtBase (D₂ C₂ E₂ : Subgroup G) (ν₂ : G → ↥(binarySymMatri
   hD₁₂ : Nat.card (D₁ ⊓ D₂ : Subgroup G) = 128
 
 end CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64.EpsOne
+
+end
+
+namespace CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64.EpsOne
+open Subgroup
+open Module
+open Matrix
+open SymplecticFlag
+open RadicalLabels
+open LinearMap (BilinForm)
+open scoped Pointwise
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {b : BilinForm (ZMod 2) V} {e : Basis (Fin 3 ⊕ Fin 3) (ZMod 2) V} {he : IsSymplecticBasis b e} {hb : b.IsAlt} {G : Type} [Group G] {L : Subgroup G} {φ : L ≃* bilinIsometryGroup b} {z : G} {hzC : z ∈ centralizer (L : Set G)} {hz : orderOf z = 2} {D₂ : Subgroup G} {C₂ : Subgroup G} {E₂ : Subgroup G} {ν₂ : G → ↥(binarySymMatrices 3)} {σ : ↥(normalizer ((radSub φ z e : Subgroup G) : Set G) ⊓ centralizer ({z} : Set G)) →*
+  GL (Fin 3) (ZMod 2)} {D₁ : Subgroup G} {C₁ : Subgroup G} {F₁ : Subgroup G} {ν₁ : G → pairOrth b (e (Sum.inl 0)) (e (Sum.inr 0)) × ZMod 2}
+
+public theorem PtBase.ptN_sq_mem (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν₁) {c : G}
+    (hc : c ∈ C₁) : c ^ 2 ∈ zpowers (ptB₁ he hb φ hzC hz) := by
+  rw [← h.hC₁sq]
+  exact subset_closure ⟨c, hc, rfl⟩
+
+end CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64.EpsOne

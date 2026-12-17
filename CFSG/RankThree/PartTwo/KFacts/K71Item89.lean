@@ -7,6 +7,8 @@ import CFSG.LieType.Chevalley.ExactG2FiniteOrder
 public import CFSG.LieType.Steinberg.G2.Perfect
 public import CFSG.LieType.Universal.Symplectic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -18,30 +20,15 @@ open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 open Matrix
 open scoped commutatorElement
 
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
-
-theorem perfectResidual_eq_top_of_isPerfect {H : Type*} [Group H] (h : Group.IsPerfect H) :
-    perfectResidual H = ⊤ := by
-  have hD : ∀ n, Subgroup.derivedSeries H n = ⊤ := by
-    intro n
-    induction n with
-    | zero => exact Subgroup.derivedSeries_zero H
-    | succ n ih =>
-      rw [Subgroup.derivedSeries_succ, ih, ← commutator_def]
-      exact h.commutator_eq_top
-  simp only [perfectResidual, hD, iInf_top]
-
 theorem dvd_card_of_perfectResidual_mulEquiv {H : Type*} [Group H]
     (ι : perfectResidual H ≃* alternatingGroup (Fin 6)) : 360 ∣ Nat.card H := by
-  rw [← card_alternatingGroup_six, ← Nat.card_congr ι.toEquiv]
+  rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, ← Nat.card_congr ι.toEquiv]
   exact Subgroup.card_subgroup_dvd_card _
 
 theorem card_eq_of_perfectResidual_mulEquiv {H : Type*} [Group H] (h : Group.IsPerfect H)
     (ι : perfectResidual H ≃* alternatingGroup (Fin 6)) : Nat.card H = 360 := by
-  rw [← card_alternatingGroup_six, ← Nat.card_congr ι.toEquiv,
-    perfectResidual_eq_top_of_isPerfect h, Subgroup.card_top]
+  rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, ← Nat.card_congr ι.toEquiv,
+    LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect h, Subgroup.card_top]
 
 theorem eq_one_of_perfectResidual_mulEquiv_alternatingGroup_six_of_projSp {H : Type*} [Group H]
     {m : ℕ} (hm : 1 ≤ m) (hH : Nonempty (H ≃* projSp 2 (GaloisField 2 m)))

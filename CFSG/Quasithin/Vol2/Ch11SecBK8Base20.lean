@@ -13,25 +13,10 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H CFSG.Quasithin.H13 CFSG.Assembly.
 
 variable {G : Type} [Group G] {W : Subgroup G} {hW : IsElemAbelian 2 W} {K : Type} [Field K]
 
-theorem autI_zpowers' (hW : IsElemAbelian 2 W) {e : G}
-    (he : e ∈ Subgroup.normalizer (W : Set G)) :
-    autI hW (Subgroup.zpowers e) = Subgroup.zpowers (convI hW ⟨e, he⟩) := by
-  ext φ
-  rw [mem_autI hW, Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hg
-    refine ⟨k, ?_⟩
-    rw [← map_zpow]
-    congr 1
-    exact Subtype.ext (by simpa using hk)
-  · rintro ⟨k, rfl⟩
-    exact ⟨⟨e, he⟩ ^ k, Subgroup.mem_zpowers_iff.mpr ⟨k, by simp⟩, map_zpow _ _ _⟩
-
 theorem map_autI_zpowers (Φ : IntMod W hW ≃* W6 K) {e : G}
     (he : e ∈ Subgroup.normalizer (W : Set G)) :
     (autI hW (Subgroup.zpowers e)).map (congrHom Φ) = Subgroup.zpowers (hat Φ e he) := by
-  rw [autI_zpowers' hW he, MonoidHom.map_zpowers]
+  rw [autI_zpowers hW he, MonoidHom.map_zpowers]
   rfl
 
 theorem commutator_zpowers_eq (Φ : IntMod W hW ≃* W6 K) {e : G}

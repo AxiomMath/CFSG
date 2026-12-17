@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Loc442QCount
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Loc442QSyl
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -155,7 +157,7 @@ theorem card_orb₁ (D : F431LieK T M1 M2 I z) (C : F431Comp M1 M2 b1 b2)
   · intro c hc
     have hc1 : c ∈ M1 := hS hc
     have hco : orderOf c = 2 := by
-      rw [← CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hc.1]
+      rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc.1]
       exact D.order_two t ht
     refine ⟨?_, ?_⟩
     · have := (hfus hc1 hco).mp hc.1
@@ -170,7 +172,7 @@ theorem card_orb₁ (D : F431LieK T M1 M2 I z) (C : F431Comp M1 M2 b1 b2)
       exact congrArg Subtype.val (C.inj₁ h)
     have hwo : orderOf (w : Mb) = 2 := by
       rw [Subgroup.orderOf_coe, ← orderOf_injective b1 C.inj₁ w, hw,
-        ← CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hc'.1, hto]
+        ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc'.1, hto]
     have hconj : IsConj t (w : Mb) := by
       refine (hfus w.2 hwo).mpr ?_
       rw [amalgamMap_of_mem₁ b1 b2 w.2]
@@ -209,7 +211,7 @@ theorem card_orb₂ (D : F431LieK T M1 M2 I z) (C : F431Comp M1 M2 b1 b2)
   · intro c hc
     have hc2 : c ∈ M2 := hS hc
     have hco : orderOf c = 2 := by
-      rw [← CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hc.1]
+      rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc.1]
       exact D.order_two z D.z_mem
     refine ⟨?_, mem_xt.mpr ⟨⟨c, hc2⟩, hc.2, rfl⟩⟩
     have := (hfus hc2 hco).mp hc.1
@@ -218,7 +220,7 @@ theorem card_orb₂ (D : F431LieK T M1 M2 I z) (C : F431Comp M1 M2 b1 b2)
     obtain ⟨x, hx, hxc⟩ := mem_xt.mp hc'.2
     have hxo : orderOf (x : Mb) = 2 := by
       rw [Subgroup.orderOf_coe, ← orderOf_injective b2 C.inj₂ x, hxc,
-        ← CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hc'.1, hzo]
+        ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc'.1, hzo]
     have hconj : IsConj z (x : Mb) := by
       refine (hfus x.2 hxo).mpr ?_
       rw [amalgamMap_of_mem₂ b1 b2 C.agree x.2]

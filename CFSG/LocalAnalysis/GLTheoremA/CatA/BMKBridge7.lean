@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Up7A8Main
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.BMKSporFalseK
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -43,7 +44,7 @@ theorem i1415Seven_of_sporK
       obtain ⟨m, k, hm5, hk0, hnk, ⟨eJ⟩⟩ := up7a8_psimple_root hn hK hyN hyp hCM hJ e
       obtain ⟨eA⟩ := hA
       obtain ⟨eP7⟩ := up7a8_psimple_iso_of_pQuot (by norm_num) eA
-      have hm7 : m = 7 := up7a8_alt_iso_eq hm5 (by norm_num) (eJ.symm.trans eP7)
+      have hm7 : m = 7 := Prop95Iv.alt_deg_eq hm5 (by norm_num) (eJ.symm.trans eP7)
       subst hm7
       have hn8 : 8 ≤ n := by omega
       obtain ⟨eK⟩ := up7a8_pQuot_alt_of_center hK hn8 e
@@ -52,7 +53,7 @@ theorem i1415Seven_of_sporK
     | sporadic s =>
       exact (up7a8_spor_falseK (m := 7) h (by norm_num) hK hyN hyp hCM hJ s e hA (isKGroup_pSimple hX hK)).elim
     | lie d =>
-      have hr : d.1.characteristic.Prime := up7a8_char_prime d.1
+      have hr : d.1.characteristic.Prime := TauCeti.LieTypeIndex.characteristic_prime d.1
       have hKr : IsChevSimple d.1.characteristic (PSimple 3 K) :=
         Or.inl ⟨TauCeti.CFSGIndex.lie d, by simp [onLie], ⟨e⟩⟩
       have hJr := up7a8_closure hr hX hK hyN hyp hKr hJ

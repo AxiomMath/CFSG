@@ -16,36 +16,6 @@ noncomputable def bar2Equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
   QuotientGroup.congr (CFSG.pCore 2 A) (CFSG.pCore 2 B) e (CFSG.pCore_map_iso 2 e)
 
 omit [Finite G] in
-theorem mem_normalizer_iff_map_conj {L : Subgroup G} {g : G} :
-    g ∈ normalizer (L : Set G) ↔ L.map (MulAut.conj g).toMonoidHom = L := by
-  constructor
-  · intro hg
-    ext x
-    simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.1 hg y).1 hy
-    · intro hx
-      refine ⟨g⁻¹ * x * g, ?_, by group⟩
-      have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) x).1 hx
-      simpa using this
-  · intro h
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    constructor
-    · intro hx
-      rw [← h]
-      exact ⟨x, hx, rfl⟩
-    · intro hx
-      rw [← h] at hx
-      obtain ⟨y, hy, hyx⟩ := hx
-      have : y = x := by
-        have h1 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-        simpa using h1
-      rw [← this]
-      exact hy
-
-omit [Finite G] in
 theorem calC_map (M : Subgroup G) (f : MulAut G) (hM : M.map f.toMonoidHom = M) {L : Subgroup G}
     (hL : L ∈ calC M) : L.map f.toMonoidHom ∈ calC M := by
   obtain ⟨hsn, hp, hq⟩ := hL
@@ -89,9 +59,9 @@ theorem calCRankTwice (M : Subgroup G) : CalCRankTwice M := by
     exact hnN h
   let f : MulAut G := MulAut.conj m
   have hM : M.map f.toMonoidHom = M :=
-    mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hmM)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hmM)
   have hL' : L.map f.toMonoidHom ∈ calC M := calC_map M f hM hL
-  have hne : L ≠ L.map f.toMonoidHom := fun h => hmN (mem_normalizer_iff_map_conj.2 h.symm)
+  have hne : L ≠ L.map f.toMonoidHom := fun h => hmN (sz32b_mem_normalizer_iff_map.2 h.symm)
   obtain ⟨hsn, hp, hqs, hcen⟩ := calC_subgroupOf hL
   obtain ⟨hsn', hp', hqs', hcen'⟩ := calC_subgroupOf hL'
   have hLM : L ≤ M := hL.1.le
@@ -113,7 +83,7 @@ theorem calCRankTwice (M : Subgroup G) : CalCRankTwice M := by
     (hEel.subgroupOf M) (hE'el.subgroupOf M)
     (by rw [← hEc]; exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEM).toEquiv)
     (by rw [← hE'c]; exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE'M).toEquiv)
-  have hW := le_pRank' hq (E := W.map M.subtype) (H := M) (Subgroup.map_subtype_le W)
+  have hW := GLTheoremA.S11.y10xE_le_pRank hq (E := W.map M.subtype) (H := M) (Subgroup.map_subtype_le W)
     (hWel.map _) (by rw [Subgroup.card_map_of_injective M.subtype_injective, hWcard])
   omega
 

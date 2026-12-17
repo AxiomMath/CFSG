@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.PhanESLMatrix
+import CFSG.Shared.ClassicalInvolution.WeakCT.Sides
 
 public section
 
@@ -19,7 +20,7 @@ namespace StdLevi
 theorem stdTau_ε (i : Fin D.rank) (A : SL(2, L.Fld)) :
     stdTau F n₀ (L.ε i A) = L.ε i (slSigma L.θ 2 A) := by
   have h : (stdTau F n₀).comp (L.ε i) = (L.ε i).comp (slSigma L.θ 2) := by
-    apply sl2_hom_ext
+    apply SectionRank.EvenCover.sl2_hom_ext
     · intro c
       simp only [MonoidHom.coe_comp, Function.comp_apply]
       rw [stdTau_apply, L.phi_upper, L.conj_upper, slSigma_sl2Upper]

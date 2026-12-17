@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S3bWeak
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -16,24 +17,6 @@ section Generic
 
 variable {X : Type*} [Group X] [Finite X]
 
-private theorem exists_mem_normalizer_of_lt_of_isPGroup {p : ℕ} [Fact p.Prime]
-    {P S₀ : Subgroup X} (hP : IsPGroup p P) (hlt : S₀ < P) :
-    ∃ x ∈ P, x ∉ S₀ ∧ x ∈ normalizer (S₀ : Set X) := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt' : S₀.subgroupOf P < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hlt.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : P) ∈ S₀.subgroupOf P := by
-      rw [htop]
-      trivial
-    exact mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := P) _ hlt')
-  refine ⟨y, y.2, fun h => hyP (mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (normalizer (S₀ : Set X)).subgroupOf P := by
-    rw [subgroupOf_normalizer_eq hlt.le]
-    exact hyN
-  exact mem_subgroupOf.mp hy
-
 noncomputable def sylowOfMaximal {p : ℕ} {K R : Subgroup X} (hRK : R ≤ K) (hR : IsPGroup p R)
     (hRmax : ∀ R' : Subgroup X, R ≤ R' → R' ≤ K → IsPGroup p R' → R' = R) : Sylow p K where
   toSubgroup := R.subgroupOf K
@@ -45,14 +28,6 @@ noncomputable def sylowOfMaximal {p : ℕ} {K R : Subgroup X} (hRK : R ≤ K) (h
     intro y hy
     rw [mem_subgroupOf, ← h1]
     exact ⟨y, hy, rfl⟩
-
-omit [Finite X] in
-theorem conj_mem_of_smul_eq {p : ℕ} {K : Subgroup X} {T T' : Sylow p K} {c : K}
-    (hc : c • T' = T) {y : K} (hy : y ∈ (T' : Subgroup K)) : c * y * c⁻¹ ∈ (T : Subgroup K) := by
-  have h1 : MulAut.conj c • y ∈ ((c • T' : Sylow p K) : Subgroup K) := by
-    rw [Sylow.coe_subgroup_smul]
-    exact smul_mem_pointwise_smul _ _ _ hy
-  rwa [hc, MulAut.smul_def, MulAut.conj_apply] at h1
 
 theorem exists_mem_map_conj_eq_of_maximal {p : ℕ} [Fact p.Prime] {K P P' : Subgroup X}
     (hPK : P ≤ K) (hP : IsPGroup p P)
@@ -99,7 +74,7 @@ theorem maximal_of_not_conj {x : G} (hxQ : x ∈ S.QG) (hx1 : x ≠ 1) (hxz : x 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hne
   obtain ⟨n, hnP, hnS₀, hnN⟩ :=
-    exists_mem_normalizer_of_lt_of_isPGroup hP (lt_of_le_of_ne hS₀P (Ne.symm hne))
+    S4.exists_mem_normalizer_not_mem_of_lt hP (lt_of_le_of_ne hS₀P (Ne.symm hne))
   have hnx : n * x = x * n := mem_centralizer_singleton_iff.mp (hPC hnP)
   have hw : ∀ s ∈ S₀, n * S.z * n⁻¹ * s = s * (n * S.z * n⁻¹) := by
     intro s hs

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MP2A
 public import CFSG.Quasithin.H13.QRCPairedBorel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -82,7 +86,7 @@ theorem isSylowOf_inf_left [Finite A] (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * 
   have h1 : IsSylowOf 2 (S ⊓ (K₁ ⊔ K₂)) (K₁ ⊔ K₂) :=
     hS.inf_of_le_normalizer le_top (by rw [normalizer_eq_top_iff.2 hn])
   have h2 := h1.inf_of_le_normalizer (le_sup_left : K₁ ≤ K₁ ⊔ K₂)
-    (sup_le le_normalizer (H13.QRC.le_normalizer_of_commute hc))
+    (sup_le le_normalizer (le_normalizer_of_elementwise_commute hc))
   rwa [inf_assoc, inf_eq_right.2 (le_sup_left : K₁ ≤ K₁ ⊔ K₂)] at h2
 
 theorem borel_inf_left [Finite A] (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a)
@@ -104,8 +108,8 @@ theorem borel_inf_left [Finite A] (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = 
   have hNW : K₁ ⊓ normalizer (U : Set A) ≤ normalizer (W : Set A) := by
     rintro x ⟨hx₁, hxU⟩
     rw [hW]
-    exact H13.QRC.mem_normalizer_sup hxU
-      (H13.QRC.mem_normalizer_of_commute fun y hy => hc x hx₁ y hy.2)
+    exact mem_normalizer_sup' hxU
+      (mem_normalizer_of_commutes fun y hy => hc x hx₁ y hy.2)
   have hNtop : normalizer (W : Set A) ≠ ⊤ := by
     intro htop
     apply hD.stronglyEmbedded.1
@@ -115,10 +119,10 @@ theorem borel_inf_left [Finite A] (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = 
     have h1 : (y : A) ∈ K₁ ⊓ normalizer (U : Set A) := by
       refine ⟨y.2, mem_normalizer_iff.2 fun z => ⟨fun hz => ?_, fun hz => ?_⟩⟩
       · have h2 : (y : A) * z * (y : A)⁻¹ ∈ W := hWn.conj_mem z
-          ⟨hz.1, mem_sup_left hz.2⟩ y
+          ⟨hz.1, Subgroup.mem_sup_left hz.2⟩ y
         exact ⟨h2.1, K₁.mul_mem (K₁.mul_mem y.2 hz.2) (K₁.inv_mem y.2)⟩
       · have h2 : (y : A)⁻¹ * ((y : A) * z * (y : A)⁻¹) * (y : A)⁻¹⁻¹ ∈ W :=
-          hWn.conj_mem _ ⟨hz.1, mem_sup_left hz.2⟩ (y : A)⁻¹
+          hWn.conj_mem _ ⟨hz.1, Subgroup.mem_sup_left hz.2⟩ (y : A)⁻¹
         rw [show (y : A)⁻¹ * ((y : A) * z * (y : A)⁻¹) * (y : A)⁻¹⁻¹ = z by group] at h2
         refine ⟨h2.1, ?_⟩
         have h3 := K₁.mul_mem (K₁.mul_mem (K₁.inv_mem y.2) hz.2) y.2

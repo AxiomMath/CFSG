@@ -2,6 +2,10 @@ module
 
 public import CFSG.LinearAlgebra.SteinbergBQShearGroup
 public import CFSG.ClassicalGroups.Alternating.Transvections
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public noncomputable section
 
@@ -12,10 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial (bilinIsometryGroup mem_bilinIsometryGr
 open CFSG.ClassicalGroups.Alternating (symplecticTransvection symplecticTransvection_apply)
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem bilin_symm_of_isAlt {b : LinearMap.BilinForm (ZMod 2) V} (halt : b.IsAlt) (x y : V) :
-    b x y = b y x := by
-  rw [← halt.neg_eq, zmod2_neg]
 
 theorem symplecticTransvection_one_apply {b : LinearMap.BilinForm (ZMod 2) V} (halt : b.IsAlt)
     (u x : V) : (symplecticTransvection b halt u 1 : V →ₗ[ZMod 2] V) x = x + b x u • u := by
@@ -57,7 +57,7 @@ theorem binary_symplectic_small_nonalternating_involution {V : Type*} [AddCommGr
       (g : V →ₗ[ZMod 2] V) x) hT2
     simpa [pow_two] using h
   have hiso := mem_bilinIsometryGroup.1 hT
-  have hsym := bilin_symm_of_isAlt halt
+  have hsym := alt_comm halt
   have hsa : ∀ x y, b (N x) y = b x (N y) := fun x y => by
     have h := hiso x ((T : V →ₗ[ZMod 2] V) y)
     rw [hTT] at h
@@ -82,7 +82,7 @@ theorem binary_symplectic_small_nonalternating_involution {V : Type*} [AddCommGr
     omega
   obtain ⟨x₀, hx₀⟩ : ∃ x₀, b x₀ a = 1 := by
     by_contra hcon
-    exact ha (hb.2 a fun x => (zmod2_eq_zero_or_one _).resolve_right fun h => hcon ⟨x, h⟩)
+    exact ha (hb.2 a fun x => (zmod2_cases _).resolve_right fun h => hcon ⟨x, h⟩)
   set u := N x₀ with hudef
   have hux₀ : b u x₀ = 1 := by
     rw [hsym, ← hx₀]
@@ -121,7 +121,7 @@ theorem binary_symplectic_small_nonalternating_involution {V : Type*} [AddCommGr
       refine lt_of_le_of_ne ((Submodule.span_singleton_le_iff_mem _ _).2 huU) fun h => ?_
       rw [← h, finrank_span_singleton hu0] at h2
       exact absurd h2 (by norm_num)
-    obtain ⟨w, hwU, hwu⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨w, hwU, hwu⟩ := exists_mem_notMem_of_lt hlt
     obtain ⟨yw, rfl⟩ := LinearMap.mem_range.1 hwU
     set yv := yw - b (N yw) x₀ • x₀ with hyvdef
     set v := N yv with hvdef
@@ -147,7 +147,7 @@ theorem binary_symplectic_small_nonalternating_involution {V : Type*} [AddCommGr
       rw [zero_smul, zero_add] at hst
       exact ⟨rfl, (smul_eq_zero.1 hst).resolve_right hv0⟩
     have hspan : Submodule.span (ZMod 2) {u, v} = LinearMap.range N := by
-      refine Submodule.eq_of_le_of_finrank_eq ?_ (by rw [finrank_span_pair hli, h2])
+      refine Submodule.eq_of_le_of_finrank_eq ?_ (by rw [LargeExtraspecial.OrthoF2.finrank_span_pair hli, h2])
       rw [Submodule.span_le]
       rintro z (rfl | rfl)
       · exact huU
@@ -157,7 +157,7 @@ theorem binary_symplectic_small_nonalternating_involution {V : Type*} [AddCommGr
     have huyv : b u yv = 0 := by rw [hudef, hsa, ← hvdef, hsym, hvx₀]
     have hvyv : b v yv = 1 := by
       by_contra hcon
-      have h0 : b v yv = 0 := (zmod2_eq_zero_or_one _).resolve_right hcon
+      have h0 : b v yv = 0 := (zmod2_cases _).resolve_right hcon
       apply hv0
       refine hker yv fun z => ?_
       obtain ⟨s, t, hst⟩ := hpair z

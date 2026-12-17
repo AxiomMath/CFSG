@@ -13,7 +13,6 @@ import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194Mult
 public import CFSG.Blueprint.LieModelAPI
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.CurtisTits.Symplectic
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDispatch
@@ -22,6 +21,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
 import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockInputs
 import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194Core
 import CFSG.RankThree.PartTwo.Sec19.Item194Used
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -30,10 +32,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 open CFSG.Open (StatedProj StatedSL StatedSU)
 open CFSG.Blueprint (LieModel)
 open CFSG.LocalAnalysis.UniquenessCase.UCK (ThreeCover)
-
-private theorem eight60FieldNTC_isQuasisimple {K : Type} [Group K]
-    (hq : CFSG.Open.IsQuasisimple K) : CFSG.IsQuasisimple K :=
-  ⟨⟨hq.1⟩, hq.2, CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hq⟩
 
 private theorem eight60FieldNTC_finite {X : Type} [Group X] {Q : Type} [Group Q] [Finite Q]
     (e : X ⧸ Subgroup.center X ≃* Q) (hc : Nat.card (Subgroup.center X) = 3) : Finite X := by
@@ -59,7 +57,7 @@ private theorem eight60FieldNTC_psl {X : Type} [Group X] {p f : ℕ}
       ⟨(Nat.gcd_pos_of_pos_left _ (by norm_num)).ne'⟩
     simp
   have hdvd := CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.card_center_dvd_of_row
-    (eight60FieldNTC_isQuasisimple hq) e' ⟨row⟩ hcard
+    (Quasithin.E2.isQuasisimple_of_open hq) e' ⟨row⟩ hcard
   rw [hc] at hdvd
   have h35 : 3 ∣ 5 := hdvd.trans (Nat.gcd_dvd_left _ _)
   omega
@@ -80,7 +78,7 @@ private theorem eight60FieldNTC_psu
     have : NeZero (Nat.gcd 5 (p ^ f + 1)) := ⟨(Nat.gcd_pos_of_pos_left _ (by norm_num)).ne'⟩
     simp
   have hdvd := CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.card_center_dvd_of_row
-    (eight60FieldNTC_isQuasisimple hq) e ⟨row⟩ hcard
+    (Quasithin.E2.isQuasisimple_of_open hq) e ⟨row⟩ hcard
   rw [hc] at hdvd
   have h35 : 3 ∣ 5 := hdvd.trans (Nat.gcd_dvd_left _ _)
   omega

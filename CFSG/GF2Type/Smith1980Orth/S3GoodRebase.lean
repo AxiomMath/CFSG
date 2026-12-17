@@ -10,7 +10,6 @@ public import CFSG.CGT.Timmesfeld75.Main
 public import CFSG.Fischer.NoF25.Local
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityDefs
 public import CFSG.GroupTheory.HyperplaneGeneration
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.PSL10Fix
 public import CFSG.LargeExtraspecial.S12InspUse
 public import CFSG.LargeExtraspecial.S14C12Lit
@@ -53,10 +52,11 @@ public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -104,7 +104,7 @@ theorem Lbar_g₁ : S.Lbar T.g₁ = S.Lbar D.g := S.Lbar_eq_of_conj_eq T.hg₁
 
 theorem z_mem_Qa : S.z ∈ S.Qa T.g₁ := S.z_mem_Qa T.g₁_conj_mem T.g₁_conj_ne
 
-theorem c_mem_QG : T.c ∈ S.QG := (SME.mem_Qa_iff S T.g₁ S.z).mp T.z_mem_Qa
+theorem c_mem_QG : T.c ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S T.g₁ S.z).mp T.z_mem_Qa
 
 theorem c_ne_z : T.c ≠ S.z := by
   intro h
@@ -219,7 +219,7 @@ theorem Phi_mem_Lbar {w : S.Qt} (hw : w ∈ T.perp) : T.Phi w ∈ S.Lbar D.g := 
   obtain ⟨y, hyQ, hy, rfl⟩ := T.exists_pre hw
   rw [T.Phi_cl hyQ hy, T.Psi_apply, ← T.Lbar_g₁]
   have hQa : T.g₁ * y * T.g₁⁻¹ ∈ S.Qa T.g₁ := by
-    rw [SME.mem_Qa_iff, show T.g₁⁻¹ * (T.g₁ * y * T.g₁⁻¹) * T.g₁ = y by group]
+    rw [Quasithin.H13.AS91.mem_Qa_iff_conj, show T.g₁⁻¹ * (T.g₁ * y * T.g₁⁻¹) * T.g₁ = y by group]
     exact hyQ
   exact S.ρ_mem_Lbar (y := T.g₁ * y * T.g₁⁻¹) (Subgroup.mem_inf.mpr ⟨hQa, hy.2⟩)
 
@@ -227,7 +227,7 @@ theorem Phi_eq_one_iff {w : S.Qt} (hw : w ∈ T.perp) :
     T.Phi w = 1 ↔ w ∈ S.clSub (S.QG ⊓ S.Qa T.g₁⁻¹) := by
   obtain ⟨y, hyQ, hy, rfl⟩ := T.exists_pre hw
   have hiff : T.Phi (S.cl y) = 1 ↔ y ∈ S.Qa T.g₁⁻¹ := by
-    rw [T.Phi_cl hyQ hy, T.Psi_apply, S.ρ_eq_one_iff, SME.mem_Qa_iff, inv_inv]
+    rw [T.Phi_cl hyQ hy, T.Psi_apply, S.ρ_eq_one_iff, Quasithin.H13.AS91.mem_Qa_iff_conj, inv_inv]
   rw [hiff]
   constructor
   · intro h
@@ -244,7 +244,7 @@ theorem Phi_eq_one_iff {w : S.Qt} (hw : w ∈ T.perp) :
 theorem exists_Phi_eq {ℓ : S.O} (hℓ : ℓ ∈ S.Lbar D.g) : ∃ w ∈ T.perp, T.Phi w = ℓ := by
   rw [← T.Lbar_g₁, S.mem_Lbar_iff] at hℓ
   obtain ⟨x, hxL, rfl⟩ := hℓ
-  have hxQ : T.g₁⁻¹ * (x : G) * T.g₁ ∈ S.QG := (SME.mem_Qa_iff S T.g₁ x).mp hxL.1
+  have hxQ : T.g₁⁻¹ * (x : G) * T.g₁ ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S T.g₁ x).mp hxL.1
   have hxM : (x : G) ∈ S.M := x.2
   have hyH : T.g₁⁻¹ * (x : G) * T.g₁ ∈ T.H := by
     refine T.mem_H.mpr ⟨S.QG_le_M hxQ, ?_⟩
@@ -319,7 +319,7 @@ theorem psi_zero : T.psi 0 = 1 := by
   exact T.Phi_zero
 
 theorem psi_mul_self (τ : T.P.perp) : T.psi τ * T.psi τ = 1 := by
-  rw [← T.psi_mul, OrthoF2.vec_add_self, T.psi_zero]
+  rw [← T.psi_mul, f2_add_self, T.psi_zero]
 
 theorem psi_mem_Lbar (τ : T.P.perp) : T.psi τ ∈ S.Lbar D.g :=
   T.Phi_mem_Lbar (T.coord_zero_mem_perp τ)
@@ -339,7 +339,7 @@ theorem psi_injective {τ τ' : T.P.perp} (h : T.psi τ = T.psi τ') : τ = τ' 
   have h1 : T.psi (τ + τ') = 1 := by
     rw [T.psi_mul, ← h, T.psi_mul_self]
   have h2 := T.psi_eq_one h1
-  rw [eq_neg_of_add_eq_zero_left h2, OrthoF2.vec_neg]
+  rw [eq_neg_of_add_eq_zero_left h2, neg_eq_self']
 
 end Rebase
 

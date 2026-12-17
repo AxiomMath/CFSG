@@ -74,7 +74,7 @@ theorem exists_mem_nsSet_qimg_eq (h : KSetting p A G) (hG : G ≤ nrm N) (hA : A
       himg]
     exact hY'.2.2.2.2.2
   have hk : Group.IsSolvable ↥((Y ⊓ Subgroup.centralizer (A : Set Γ)) ⊓ N) :=
-    isSolvable_of_le (fun x hx => Subgroup.mem_inf.mpr ⟨hx.2, hx.1.2⟩) hN.2.2.2.2.2
+    Near.Thm211.isSolvable_of_le (fun x hx => Subgroup.mem_inf.mpr ⟨hx.2, hx.1.2⟩) hN.2.2.2.2.2
   exact (isSolvable_qimg_iff_of_inf hk (inf_le_left.trans hYN)).mp hsolq
 
 theorem nsOf_qimg (h : KSetting p A G) (hG : G ≤ nrm N) (hA : A ≤ nrm N)

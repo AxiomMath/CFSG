@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4NStmt
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4SU3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4FA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -54,8 +57,8 @@ theorem mem_ctxWN_iff {w : G} :
       (Subgroup.mem_set_normalizer_iff.mp hw.2 t).mp
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers t))
     obtain ⟨a, ha, c, hc, hac⟩ :=
-      mem_sup_of_normalizes (A := ctxQ t tau x₁ x₂ rho) (C := zpowers t) hnormC hwt
-    rcases z4_mem_zpowers_of_mul_self hz.t_mul_self hc with hc1 | hct
+      mem_sup_of_normalizes (N := ctxQ t tau x₁ x₂ rho) (A := zpowers t) hnormC hwt
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz.t_mul_self hc with hc1 | hct
     · exfalso
       have htQ : w * t * w⁻¹ ∈ ctxQ t tau x₁ x₂ rho := by rw [hac, hc1, mul_one]; exact ha
       exact (hz.tG_Qtau w (w * t * w⁻¹) (Subgroup.mem_sup_left htQ)) rfl
@@ -66,7 +69,7 @@ theorem mem_ctxWN_iff {w : G} :
     apply Subgroup.mem_normalizer_fintype
     intro n hn
     obtain ⟨a, ha, c, hc, hac⟩ :=
-      mem_sup_of_normalizes (A := ctxQ t tau x₁ x₂ rho) (C := zpowers t) hnormC hn
+      mem_sup_of_normalizes (N := ctxQ t tau x₁ x₂ rho) (A := zpowers t) hnormC hn
     have hwa : w * a * w⁻¹ = a := by
       have hcomm := mem_centralizer_iff.mp hwC a ha
       rw [← hcomm, mul_assoc, mul_inv_cancel, mul_one]
@@ -157,8 +160,8 @@ theorem ctxWN_inf_centralizer_t :
       rw [← conj_zpow, hct]
       exact zpow_mem (Subgroup.mem_zpowers t) k
     obtain ⟨a, ha, c, hc, hwac⟩ :=
-      mem_sup_of_normalizes (A := zpowers t) (C := baseGrp x₁ x₂) hnormB hwW'
-    rcases z4_mem_zpowers_of_mul_self hz.t_mul_self ha with ha1 | hat
+      mem_sup_of_normalizes (N := zpowers t) (A := baseGrp x₁ x₂) hnormB hwW'
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz.t_mul_self ha with ha1 | hat
     · rw [hwac, ha1, one_mul]; exact hc
     · exfalso
       apply t_not_mem_ctxCQ_aux hz
@@ -210,7 +213,7 @@ theorem sigma_not_mem_ctxCQ : lam * t ∉ ctxCQ t tau x₁ x₂ rho := by
 
 theorem P0_inf_ctxCQ : ∀ g ∈ closure ({t, tau} : Set G), g ∈ ctxCQ t tau x₁ x₂ rho → g = 1 := by
   intro g hg hgC
-  rcases (S4B.mem_closure_pair_of_invol hz.t_mul_self hz.tau_mul_self hz.t_comm_tau).mp hg
+  rcases (mem_closure_pair_of_invol hz.t_mul_self hz.tau_mul_self hz.t_comm_tau).mp hg
     with h1 | h1 | h1 | h1
   · exact h1
   · exact absurd hgC (by rw [h1]; exact hz.t_not_mem_ctxCQ)

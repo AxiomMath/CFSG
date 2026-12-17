@@ -3,17 +3,11 @@ module
 public import Mathlib.Algebra.Module.Submodule.Union
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.SetTheory.Cardinal.NatCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.ClassicalInvolution.Phan.PhanE
-
-private lemma plh_exists_notMem_of_natCard_lt {α : Type*} [Finite α] (s : Finset α)
-    (h : s.card < Nat.card α) : ∃ a, a ∉ s := by
-  have : Fintype α := Fintype.ofFinite α
-  obtain ⟨a, -, ha⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := s) (t := Finset.univ)
-    (by simpa only [Finset.card_univ, Nat.card_eq_fintype_card] using h)
-  exact ⟨a, ha⟩
 
 private lemma plh_exists_notMem_union_image {K ι : Type*} [Field K] [Finite K] [DecidableEq K]
     (B : Finset K) (C : Finset ι) (p : ι → Prop) [DecidablePred p] (f : ι → K)
@@ -23,7 +17,7 @@ private lemma plh_exists_notMem_union_image {K ι : Type*} [Field K] [Finite K] 
     le_trans Finset.card_image_le (Finset.card_filter_le C p)
   have hle : (B ∪ (C.filter p).image f).card ≤ B.card + C.card :=
     le_trans (Finset.card_union_le B _) (Nat.add_le_add_left hI B.card)
-  exact plh_exists_notMem_of_natCard_lt _ (lt_of_le_of_lt hle h)
+  exact CFSG.exists_avoid _ (lt_of_le_of_lt hle h)
 
 theorem exists_notMem_of_card_lt {K V : Type*} [Field K] [Finite K] [AddCommGroup V] [Module K V]
     (S : Finset (Submodule K V)) (hS : ∀ T ∈ S, T ≠ ⊤) (hcard : S.card < Nat.card K) :

@@ -25,14 +25,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.E6 Polynomia
 
 @[expose] def e8F5J : Set (Fin Tag.E8.rank) := {0, 2, 3, 4}
 
-theorem weylMatrix_wordProd_of {τ : Tag} {ω : List (Fin τ.rank)}
-    {M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ}
-    (h : ∀ j : Fin τ.rank, ω.foldr (reflect τ) (Pi.single j 1) = fun i => M i j) :
-    weylMatrix ((coxeterSystem τ).wordProd ω) = M := by
-  ext i j
-  rw [weylMatrix_apply, wordProd_smul]
-  exact congrFun (h j) i
-
 theorem weylMatrix_e8F5C : weylMatrix e8F5C = toMat Tag.E8.rank e8F5CList :=
   weylMatrix_wordProd_of (by decide +kernel)
 
@@ -292,7 +284,7 @@ theorem e8F5_conj_smul (ω : List (Fin Tag.E8.rank)) (x : Fin Tag.E8.rank → �
     ((coxeterSystem Tag.E8).wordProd ω * e8F5U * ((coxeterSystem Tag.E8).wordProd ω)⁻¹) • x =
       (e8F5ConjWord ω).foldr (reflect Tag.E8) x := by
   rw [e8F5U_eq_wordProd, ← CoxeterSystem.wordProd_reverse, ← CoxeterSystem.wordProd_append,
-    ← CoxeterSystem.wordProd_append, wordProd_smul]
+    ← CoxeterSystem.wordProd_append, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rfl
 
 theorem e8_smul_neg (g : WeylGroup Tag.E8) (x : Fin Tag.E8.rank → ℤ) : g • (-x) = -(g • x) := by
@@ -334,7 +326,7 @@ theorem e8F5_transport_of_checks {i : ℕ} (hi : i < 12) (ω : List (Fin Tag.E8.
     rcases h2 with h2 | h2
     · exact absurd ((mem_e8F5J k).2 h2) hk
     · show ((coxeterSystem Tag.E8).wordProd ω • α) k = 0
-      rw [wordProd_smul]
+      rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
       rwa [toVec_ofFn] at h2
   have hcard : (a • ·) '' e8F5ClassSet i = parabolicRoots Tag.E8 e8F5J := by
     refine Set.eq_of_subset_of_ncard_le hsub ?_ ((finite_setOf_isRoot Tag.E8).subset

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusionGraphNonalt
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusionField
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -89,9 +91,6 @@ theorem altPermSL_inv_transpose (σ : alternatingGroup (Fin 5)) :
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_transpose, coe_altPermSL, coe_altPermSL,
     Matrix.transpose_permMatrix, Subgroup.coe_inv, inv_inv]
-
-theorem isPerfect_alternatingGroup_fin_five : Group.IsPerfect (alternatingGroup (Fin 5)) :=
-  ⟨commutator_alternatingGroup_eq_top (α := Fin 5) (by simp)⟩
 
 @[expose] def fusionTau : alternatingGroup (Fin 5) :=
   ⟨Equiv.swap 0 1 * Equiv.swap 2 3, by
@@ -194,7 +193,7 @@ end Five
 
 theorem perfectTwistedFusionIn_dualAut_of_five_le [CharP K 2] (hn : 5 ≤ n) :
     PerfectTwistedFusionIn (dualAut n K) (IsInvolutionClass 2) := by
-  have := isPerfect_alternatingGroup_fin_five
+  have := isPerfect_alternatingGroup_five
   set φ : alternatingGroup (Fin 5) →* projectiveSL n K :=
     (proj n K).comp ((cornerSL hn).comp (altPermSL (K := K))) with hφ
   have hfix : ∀ p ∈ φ.range, dualAut n K p = p := by
@@ -237,6 +236,6 @@ theorem perfectTwistedFusionIn_dualAut_of_five_le [CharP K 2] (hn : 5 ≤ n) :
       (by simp [hd, ha, Fin.ext_iff]) (by simp [ha, hc, Fin.ext_iff])
       (by simp [hb, hd, Fin.ext_iff])).conjAut _
   refine ⟨proj n K (cornerSL hn fusionM5), φ fusionTau, hcl.ne_one two_ne_zero, hfus, hcl,
-    φ.range, commutator_range_eq_range_of_isPerfect φ, ⟨fusionTau, rfl⟩, hfix⟩
+    φ.range, range_perfect φ, ⟨fusionTau, rfl⟩, hfix⟩
 
 end CFSG.SeitzReduction.LinearPilot

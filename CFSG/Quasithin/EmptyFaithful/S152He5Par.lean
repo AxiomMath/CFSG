@@ -45,7 +45,7 @@ theorem insp15227ParGood_holds : Insp15227ParGood := by
   have hMc : pCoreOf 2 Mc ≠ ⊥ := pCoreOf_ne_bot_of_isTwoLocal hs.qtfe.mc_max.1
   have hTX : T ≤ conjClosure (oTwoUpper H) Mc ⊔ T := le_sup_right
   have hsylX : IsSylowTwoOf T (conjClosure (oTwoUpper H) Mc ⊔ T) :=
-    isSylowTwoOf_of_le151 hs.qtfe.sylow hTX
+    isSylowTwoOf_of_isSylowTwo hs.qtfe.sylow hTX
   have hmaxP : IsMaxSubgroupIn P T :=
     isMaxSubgroupIn_of_overBool2 hsylX (overBool2_of_goodShape hsylX hgood) P hP
   refine isHStar_of_uFamHat_of_max_le hs.qtfe.sylow hXMc hTMc hMc hP hPM fun N hN hTN => ?_

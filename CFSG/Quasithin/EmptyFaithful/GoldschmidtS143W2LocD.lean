@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2LocC
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2LocA
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -39,7 +41,7 @@ theorem card_Cw_eq (h : Ctx T M g A t d x) : Nat.card ↥(Cw T d x) = 384 := by
   have h2' : ¬ 2 ^ 8 ∣ Nat.card ↥(Cw T d x) := by
     intro hdv
     obtain ⟨hSle, -, hodd⟩ := h.hSyl
-    have hG := card_eq_card_mul_relIndex hSle
+    have hG := C5.card_eq_card_mul_relIndex hSle
     have hCdvd : Nat.card ↥(Cw T d x) ∣ Nat.card ↥(Gw d x) := Subgroup.card_dvd_of_le hCG
     have hTc : Nat.card ↥(T ⊓ Gw d x) = 2 ^ 7 := card_Tw_eq h
     rw [hTc] at hG
@@ -76,27 +78,13 @@ theorem K0_normal_of_ctx (T : Subgroup G) (d x : G) :
   · exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_oTwoUpper (mcOf T) g'.2.1) n).mp hn.1
   · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ g'.2.2 hn.2) (Subgroup.inv_mem _ g'.2.2)
 
-theorem sq_mem_K0 (h : Ctx T M g A t d x) : d * d ∈ K0 T d x := by
-  have hzZ := sq_mem_omegaOneCenter h.c h.hD h.hd4
-  have hzU : d * d ∈ uOfL22 T M :=
-    Hyp1281Two.VZ_le_uOfL22 T M (Hyp1281Two.omegaOneCenter_le_VZ T M hzZ)
-  have hzw : (d * d) * wOfX d x = wOfX d x * (d * d) := by
-    have hd : d ∈ dOf T M := h.hD ▸ Subgroup.mem_zpowers d
-    have hzX : d * d ∈ Xgen T M := (Xgen T M).mul_mem (le_Wgen (dOf_mem_delta h.c) hd)
-      (le_Wgen (dOf_mem_delta h.c) hd)
-    exact Xgen_comm h.c h.hD h.hd4 _ hzX _ (wOfX_mem_Xgen h.c h.hD h.hx)
-  refine ⟨uOfL22_le_oTwoUpper h.c hzU, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-  rw [Set.mem_singleton_iff] at hy
-  subst hy
-  exact hzw.symm
-
 theorem K0_contains_z_of_ctx (h : Ctx T M g A t d x) :
     ∀ N : Subgroup G, N ≤ K0 T d x → (N.subgroupOf (K0 T d x)).Normal → N ≠ ⊥ →
       d * d ∈ N := by
   intro N hNK hNn hN1
   have hzZ := sq_mem_omegaOneCenter h.c h.hD h.hd4
   have hdd := dd_facts h.hd4
-  have hzK := sq_mem_K0 h
+  have hzK := Ctx.z_mem_K0 h
   have hbot : N.subgroupOf (K0 T d x) ≠ ⊥ := by
     intro hb
     apply hN1

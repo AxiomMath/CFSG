@@ -9,6 +9,7 @@ public import CFSG.Sporadic.SmallOddCore.Co3Catalogue
 public import CFSG.Sporadic.Schreier.PairMcLOut
 public import CFSG.RankThree.PartOne.KP.Co3Aut
 public import CFSG.RankThree.PartOne.SPOR.Outer
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
 
 public section
 

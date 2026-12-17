@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K713SOrth
 import CFSG.Blueprint.SourceClassicalTransportOrthogonal
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.Basic.Finite.Prod_2
 
 public section
 
@@ -64,7 +66,7 @@ theorem rootFree_of_odd_finrank {K : Type} [Field K] [Finite K] (k : Subfield K)
 theorem exists_fixed_rootFree_quadratic {K : Type} [Field K] [Finite K]
     (H : Subgroup (K ≃+* K)) (hodd : Odd (Nat.card H)) :
     ∃ b c : K, (∀ σ ∈ H, σ b = b ∧ σ c = c) ∧ ∀ s : K, s ^ 2 + b * s + c ≠ 0 := by
-  have := finite_ringAut K
+  have := Quasithin.Vol2.Ch10Reselect.finite_ringAut K
   have : Fintype H := Fintype.ofFinite H
   have hdeg : Module.finrank (FixedPoints.subfield H K) K = Nat.card H := by
     rw [Nat.card_eq_fintype_card]
@@ -82,7 +84,7 @@ theorem liftClause_classical_POmegaMinus {n p f : ℕ} :
   have h0 := h
   obtain ⟨⟨hp, hf, hn4⟩, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := h0
   have hn1 : 1 ≤ n := by omega
-  have := finite_ringAut K
+  have := Quasithin.Vol2.Ch10Reselect.finite_ringAut K
   have : Fact ℓ.Prime := ⟨hℓ⟩
   obtain ⟨P⟩ : Nonempty (Sylow ℓ (K ≃+* K)) := inferInstance
   have hcard : Nat.card (P : Subgroup (K ≃+* K)) = ℓ ^ (Nat.card (K ≃+* K)).factorization ℓ :=

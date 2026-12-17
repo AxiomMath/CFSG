@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK423D4Aux
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityFacts
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNF2
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTorus
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -95,7 +96,7 @@ theorem Bsub_facts
       apply Subtype.ext
       simp only [map_mul, hy]
       exact hcent (e m : C0 σ) (e m).2
-    rw [CFSG.RankThree.PartOne.CTP.center_sl2_eq_bot, Subgroup.mem_bot] at hyc
+    rw [center_SL2_eq_bot', Subgroup.mem_bot] at hyc
     have : (⟨x, hx⟩ : ↥(Bsub σ)) = 1 := by rw [← hy, hyc, map_one]
     exact congrArg Subtype.val this
 
@@ -173,7 +174,7 @@ theorem alphaVanishes_C0_big
     (hDexp : ∀ x ∈ D, x ^ 3 = 1) (hD9 : Nat.card D = 9) : AlphaVanishes (C0 σ) D := by
   classical
   have : Finite (C0 σ) := finite_C0
-  have hZ : Subgroup.center (C0 σ) = ⊥ := center_C0_eq_bot P
+  have hZ : Subgroup.center (C0 σ) = ⊥ := Sec19.center_C0_eq_bot P
   have hDel : CFSG.IsElementaryAbelian 3 D := isElementaryAbelian_three_of hDc hDexp
   by_cases hY : ∃ y ∈ D, y ≠ 1 ∧ ∃ g : C0 σ, g * y * g⁻¹ ∈ Bsub σ
   · obtain ⟨y, hyD, hy1, hyB⟩ := hY

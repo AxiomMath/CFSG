@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommGeneric
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsSpTwo
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -210,7 +212,7 @@ theorem centralizes_omegaMinusEight {Y P : Subgroup A} (hPY : P ≤ Y)
     rw [(CFSG.Timmesfeld.card_statedClassicalModel_two hMY).2.2.2.2 rfl]
     decide
   obtain ⟨q', hq2', hdq'⟩ := hd'
-  obtain ⟨hqp', hqe'⟩ := primePower_eq_two hq2'
+  obtain ⟨hqp', hqe'⟩ := primePower_card_two hq2'
   have : IsSimpleGroup (TauCeti.CFSGIndex.lie d').Group :=
     (kFactSpTwoSimple_holds 3 d' le_rfl ⟨q', hq2', hdq'⟩).1
   have : IsSimpleGroup (↥P ⧸ CFSG.pCore 2 ↥P) := eP.isSimpleGroup

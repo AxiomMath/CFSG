@@ -90,7 +90,7 @@ theorem ggTBJ_f4_torusJNoncomm
       rw [MulEquiv.symm_apply_eq]
   have hcardA : Nat.card ↥A = p ^ 4 := by
     rw [← Nat.card_congr Θ.toEquiv]
-    exact CFSG.RankThree.CentralCover.card_multiplicative_fin_zmod (p := p) 4
+    exact SectionRank.OddCover.card_multiplicative_zmod (r := p) 4
   have hcount' : p ^ 2 * Nat.card {f : Multiplicative (Fin 4 → ZMod p) //
       ∀ j ∈ J, σ f * j = j * σ f} ≤ p ^ 4 := by
     rw [← hcardB, ← hcardA]
@@ -102,7 +102,7 @@ theorem ggTBJ_f4_torusJNoncomm
   obtain ⟨hn₂, heq₂⟩ :=
     exists_ggConjAut_eq_congr (n := m₂) (s := s₂) hstd.1 Θ hΘ hform₂
   have hcardV : Nat.card (Multiplicative (Fin 4 → ZMod p)) = p ^ 4 :=
-    CFSG.RankThree.CentralCover.card_multiplicative_fin_zmod (p := p) 4
+    SectionRank.OddCover.card_multiplicative_zmod (r := p) 4
   have hfixV₁ : Nat.card {f : Multiplicative (Fin 4 → ZMod p) // s₁ f = f} * p =
       Nat.card (Multiplicative (Fin 4 → ZMod p)) := by
     rw [hcardV]; exact hfix₁

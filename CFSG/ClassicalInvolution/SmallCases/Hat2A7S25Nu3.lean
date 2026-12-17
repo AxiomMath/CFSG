@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25N1
 public import CFSG.ClassicalInvolution.Asc77.AscC25H1
 public import CFSG.ClassicalInvolution.Asc77.AscC25V30
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25Nu
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -241,7 +243,7 @@ theorem eq_one_or_eq_z_of_mem_S (h11 : Hat2A7M.Asc77.C25_11)
     rw [← h11 G Ω K K' W S R R' z t u₁ u₂ h.hyp]
     exact Subgroup.mem_inf.mpr ⟨hsS, hcent⟩
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  exact C25H.zpow_eq_one_or_self h.hz.sq j
+  exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq h.hz.sq j
 
 theorem eq_one_or_eq_z_of_triv (h11 : Hat2A7M.Asc77.C25_11)
     (h : Hyp25T Ω K K' W S R R' z t u₁ u₂ t') (cov : IsDoubleCoverA7 π zE) {y : G}

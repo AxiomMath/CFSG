@@ -32,12 +32,6 @@ theorem form_smul_right (s : F) (u v : Fin 2 ⊕ Fin 2 → F) : form u (s • v)
 theorem form_zero_right (u : Fin 2 ⊕ Fin 2 → F) : form u 0 = 0 := by
   simp [form]
 
-theorem eq_zero_of_forall_form {u : Fin 2 ⊕ Fin 2 → F} (h : ∀ v, form u v = 0) : u = 0 := by
-  funext a
-  have h1 := h (Pi.single (par a) 1)
-  rw [form_single_right, par_par] at h1
-  exact (mul_eq_zero.1 h1).resolve_right (sgn_ne_zero _)
-
 theorem exists_form_ne_zero {u : Fin 2 ⊕ Fin 2 → F} (hu : u ≠ 0) : ∃ v, form u v ≠ 0 := by
   by_contra h
   push Not at h

@@ -63,57 +63,10 @@ private theorem exists_relIndex_three_of_card {E : Subgroup G} (hc : Nat.card E 
   norm_num at h1
   omega
 
-private theorem exists_fixed_subfield_of_sq (q : ℕ) (K : Type) [Field K] [Finite K]
-    (σ : K ≃+* K) (hK : Nat.card K = q ^ 2) (hσ : ∀ c : K, σ c = c ^ q) (hq2 : 2 ≤ q) :
-    ∃ (k : Type) (_ : Field k) (_ : Finite k) (_ : Algebra k K), Nat.card k = q ∧
-      ringChar k = ringChar K ∧ ∀ c : k, σ (algebraMap k K c) = algebraMap k K c := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hpr, hKcard⟩ := FiniteField.card K (ringChar K)
-  have hpr' : Fact (ringChar K).Prime := ⟨hpr⟩
-  have hdvd : q ∣ ringChar K ^ (n : ℕ) := by
-    rw [← hKcard, ← Nat.card_eq_fintype_card, hK]
-    exact dvd_pow_self q two_ne_zero
-  obtain ⟨i, -, hqi⟩ := (Nat.dvd_prime_pow hpr).1 hdvd
-  have hi : i ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hqi
-    omega
-  have hkcard : Nat.card (GaloisField (ringChar K) i) = q := by
-    rw [GaloisField.card (ringChar K) i hi, hqi]
-  obtain ⟨ιk⟩ := nonempty_ringHom_of_card_sq (ℓ := ringChar K) (f := i) (hkcard.trans hqi)
-    (by rw [hqi] at hK; exact hK)
-  let : Algebra (GaloisField (ringChar K) i) K := ιk.toAlgebra
-  refine ⟨GaloisField (ringChar K) i, inferInstance, inferInstance, inferInstance, hkcard, ?_, ?_⟩
-  · exact ringChar.eq _ _
-  · intro c
-    rw [hσ]
-    have hc : c ^ q = c := by
-      rw [← hkcard]
-      have : Fintype (GaloisField (ringChar K) i) := Fintype.ofFinite _
-      rw [Nat.card_eq_fintype_card]
-      exact FiniteField.pow_card c
-    rw [← map_pow, hc]
-
 end Generic
 
 section Sylow
 
-
-theorem range_embE6F4_eq (K : Type) [Field K] : (embE6F4 K).range = fixE6 K := by
-  ext x
-  constructor
-  · rintro ⟨y, rfl⟩
-    exact (isoE6F4 K y).2
-  · intro hx
-    exact ⟨(isoE6F4 K).symm ⟨x, hx⟩, by simp [embE6F4]⟩
-
-theorem embE6F4_inj (K : Type) [Field K] : Function.Injective (embE6F4 K) :=
-  Subtype.val_injective.comp (isoE6F4 K).injective
-
-private theorem card_fixE6_eq (K : Type) [Field K] [Finite K] :
-    Nat.card (fixE6 K) = CFSG.Open.ordF4 (Nat.card K) := by
-  rw [Nat.card_congr (isoE6F4 K).symm.toEquiv,
-    CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4]
 
 private theorem conj_le_fixE6_of_mod_two (K : Type) [Field K] [Finite K]
     (hK : Nat.card K % 3 = 2) {E₀ : Subgroup (adjointGroup .E6 K)}
@@ -125,10 +78,10 @@ private theorem conj_le_fixE6_of_mod_two (K : Type) [Field K] [Finite K]
     apply Subtype.ext
     simpa using hexp x x.2⟩
   have hcard := Subgroup.card_mul_index (fixE6 K)
-  rw [card_fixE6_eq, CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E6,
+  rw [ExcHighThree.card_fixE6, CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_E6,
     ordE6_eq_ordF4_mul_of_mod_two hK] at hcard
   have hpos : 0 < CFSG.Open.ordF4 (Nat.card K) := by
-    rw [← card_fixE6_eq]
+    rw [← ExcHighThree.card_fixE6]
     exact Nat.card_pos
   have hind := Nat.eq_of_mul_eq_mul_left hpos hcard
   obtain ⟨c, hc⟩ := ExcHighThree.exists_conj_le_of_not_dvd_index (fixE6 K)
@@ -151,7 +104,7 @@ theorem e6InnerCubeGenAt_two_of_d4
   obtain ⟨hE₁, hc₁, hN₁⟩ := cube_map_conj g hE₀ hc hN
   set E₁ := E₀.map (MulAut.conj g).toMonoidHom with hE₁def
   have hle : E₁ ≤ (embE6F4 K).range := by
-    rw [range_embE6F4_eq K]
+    rw [ExcHighThree.range_embE6F4 K]
     exact hg
   obtain ⟨hmap, hE₃, hc₃, hN₃⟩ := cube_comap_of_le_range (embE6F4_inj K) hle hE₁ hc₁ hN₁
   set E₃ := E₁.comap (embE6F4 K) with hE₃def
@@ -161,7 +114,7 @@ theorem e6InnerCubeGenAt_two_of_d4
     omega
   have hclose : HyperGen 3 ⊤ E₃ → fixE6 K ≤ hyperClosure 3 ⊤ E₁ := by
     intro hgen x hx
-    rw [← range_embE6F4_eq K] at hx
+    rw [← ExcHighThree.range_embE6F4 K] at hx
     obtain ⟨y, rfl⟩ := hx
     have h0 : embE6F4 K y ∈ (hyperClosure 3 ⊤ E₃).map (embE6F4 K) :=
       ⟨y, hyperGen_iff_le.1 hgen (Subgroup.mem_top y), rfl⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.FeitThompson.OddOrder.AbelianIrreducibleEnvelopingField
 public import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
 public import CFSG.FeitThompson.Foundations.FiniteFieldUnitsCyclic
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 namespace CFSG.FeitThompson
 
@@ -97,7 +99,7 @@ theorem isCyclic_of_abelian_irreducible [Finite k] [IsMulCommutative A]
     [(linearGroupRep A).IsIrreducible] [FiniteDimensional k V] : IsCyclic A := by
   have : Finite ↥(envelopingSubalgebra A) := Module.finite_of_finite (R := k)
   have : IsCyclic (↥(envelopingSubalgebra A))ˣ :=
-    isCyclic_units_of_finite_field ↥(envelopingSubalgebra A)
+    isCyclic_units_of_finite ↥(envelopingSubalgebra A)
   exact isCyclic_of_injective (unitsHom A) injective_unitsHom
 
 theorem natCard_mul_natCard_sub_one_dvd [Finite k] [IsMulCommutative A]
@@ -113,7 +115,7 @@ theorem natCard_mul_natCard_sub_one_dvd [Finite k] [IsMulCommutative A]
   have hHK : ((H ⊔ K : Subgroup Fˣ) : Set Fˣ) = (H : Set Fˣ) * (K : Set Fˣ) :=
     Subgroup.mul_normal H K
   have h1 : Nat.card ((H : Set Fˣ) * (K : Set Fˣ)) * Nat.card (H ⊓ K : Subgroup Fˣ)
-      = Nat.card H * Nat.card K := natCard_mul_mul_natCard_inf H K
+      = Nat.card H * Nat.card K := card_setMul_mul_card_inf H K
   rw [hbot, Subgroup.card_bot, mul_one] at h1
   have h2 : Nat.card (H ⊔ K : Subgroup Fˣ) = Nat.card H * Nat.card K := by
     rw [← h1]; exact Nat.card_congr (Set.equivOfEq hHK)

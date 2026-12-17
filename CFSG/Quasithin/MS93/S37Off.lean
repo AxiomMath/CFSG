@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S37Gal
 public import CFSG.Quasithin.MS93.S36Frat
 public import CFSG.Quasithin.MS93.S37T1
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -57,11 +58,6 @@ theorem tImage_inf_centralizer (θ : MulAut ↥T) {K : Subgroup G} (hK : K ≤ T
       exact this
     · show ((θ (θ⁻¹ ⟨x, hxT⟩) : ↥T) : G) = x
       simp
-
-omit [Finite G] in
-theorem tImage_mono' (θ : MulAut ↥T) {K K' : Subgroup G} (h : K ≤ K') :
-    tImage θ K ≤ tImage θ K' :=
-  Subgroup.map_mono (Subgroup.map_mono fun _ hx => h hx)
 
 omit [Finite G] in
 theorem tImage_inv_tImage' (θ : MulAut ↥T) {K : Subgroup G} (hK : K ≤ T) :
@@ -256,9 +252,9 @@ theorem act_eq_of_linear (hQS : pCoreOf 2 M ≤ S) (hST : S ≤ T) (θ : MulAut 
 end Sub
 
 theorem omegaOneCenterOf_le_Qt (θ : MulAut ↥T) : omegaOneCenterOf T ≤ Qt M θ := by
-  rw [← tImage_of_characteristic θ (PU.omegaOneCenterOf_le T)
+  rw [← tImage_of_characteristic θ (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T)
     (CFSG.QuasithinUnique.Setup.characteristic_omegaOneCenterOf T)]
-  exact tImage_mono' θ ((omegaOneCenterOf_le_Z0q M T C.h.le).trans C.h.Z0q_le_pCoreOf)
+  exact S36.tImage_mono θ ((omegaOneCenterOf_le_Z0q M T C.h.le).trans C.h.Z0q_le_pCoreOf)
 
 theorem Z0q_le_Qt_iff (θ : MulAut ↥T) : Z0q M T ≤ Qt M θ ↔ Uq M T L ≤ Qt M θ := by
   rw [C.h.Z0q_eq_sup]
@@ -420,14 +416,6 @@ section Lin
 
 variable {S : Subgroup G}
 
-omit [Field F] [Fintype F] C in
-theorem relIndex_pos' (H K : Subgroup G) : 0 < H.relIndex K := by
-  have h := Subgroup.relIndex_mul_card H K
-  by_contra h0
-  push Not at h0
-  rw [Nat.le_zero.1 h0, zero_mul] at h
-  exact (Nat.card_pos (α := ↥K)).ne' h.symm
-
 theorem relIndex_centralizer_le (hQS : pCoreOf 2 M ≤ S) (hST : S ≤ T) (θ : MulAut ↥S) {x : G}
     (hx : x ∈ Ut M T L θ) :
     (Subgroup.centralizer ({x} : Set G)).relIndex (Uq M T L) ≤ (Qt M θ).relIndex (Uq M T L) := by
@@ -446,7 +434,7 @@ theorem relIndex_Qt_eq (hQS : pCoreOf 2 M ≤ S) (θ : MulAut ↥S) :
   rw [← relIndex_tImage θ⁻¹ (tImage_le θ _) (C.Uq_le_S hQS), tImage_inv_tImage' θ hQS]
 
 theorem sig_of_mem_pCore {x : G} (hx : x ∈ pCoreOf 2 M) :
-    C.sig (pCoreOf_le' M hx) = RingHom.id F :=
+    C.sig (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hx) = RingHom.id F :=
   (C.linear_iff _).1 fun c v => by rw [C.act_of_mem_pCore hx, C.act_of_mem_pCore hx]
 
 theorem relIndex_le_of_nonlinear (hQS : pCoreOf 2 M ≤ S) (hST : S ≤ T) (θ : MulAut ↥S)
@@ -463,8 +451,8 @@ theorem relIndex_le_of_nonlinear (hQS : pCoreOf 2 M ≤ S) (hST : S ≤ T) (θ :
     have hq : ((y⁻¹ * y' : ↥H) : G) ∈ pCoreOf 2 M := Subgroup.mem_subgroupOf.1 h
     have e2 : (y' : G) = (y : G) * ((y⁻¹ * y' : ↥H) : G) := by simp
     show C.sig hyM = C.sig hy'M
-    rw [C.sig_congr e2 hy'M (M.mul_mem hyM (pCoreOf_le' M hq)),
-      C.sig_mul hyM (pCoreOf_le' M hq), C.sig_of_mem_pCore hq, RingHom.comp_id]
+    rw [C.sig_congr e2 hy'M (M.mul_mem hyM (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq)),
+      C.sig_mul hyM (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hq), C.sig_of_mem_pCore hq, RingHom.comp_id]
   have hinj : ∀ y y' : ↥H, f y = f y' → (y⁻¹ * y' : ↥H) ∈ (pCoreOf 2 M).subgroupOf H := by
     intro y y' h
     have hyM := C.Ut_le_M hST θ y.2

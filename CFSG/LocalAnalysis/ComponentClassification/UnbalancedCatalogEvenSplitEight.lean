@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticSingularImage
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 
@@ -61,11 +64,11 @@ theorem even_split_eight_linear_involution_centralizer_count_witness {K : Type*}
     obtain ⟨u, hu⟩ : ∃ u, u = c • w := ⟨_, rfl⟩
     have huN : u ∈ LinearMap.ker N := hu ▸ Submodule.smul_mem _ c hwN
     have hQu : quadPlus 4 K u = 1 := by
-      rw [hu, map_smul_eq_sq, hc, inv_mul_cancel₀ hw0]
+      rw [hu, ClassicalGroups.Orthogonal.map_smul_eq_sq, hc, inv_mul_cancel₀ hw0]
     have hu0 : u ≠ 0 := fun h => by
       rw [h, QuadraticMap.map_zero] at hQu
       exact zero_ne_one hQu
-    have huu : polar (quadPlus 4 K) u u = 0 := polar_self_charTwo _ u
+    have huu : polar (quadPlus 4 K) u u = 0 := polar_self_char_two _ u
     set W := LinearMap.ker N ⊓ LinearMap.ker (polarBilin (quadPlus 4 K) u) with hW
     have hWdim : 3 ≤ finrank K W := by
       have h1 := LinearMap.finrank_range_add_finrank_ker (polarBilin (quadPlus 4 K) u)
@@ -94,7 +97,7 @@ theorem even_split_eight_linear_involution_centralizer_count_witness {K : Type*}
     obtain ⟨v, hv⟩ : ∃ v, v = y + a • u := ⟨_, rfl⟩
     have hvN : v ∈ LinearMap.ker N := hv ▸ add_mem hyN (Submodule.smul_mem _ a huN)
     have hQv : quadPlus 4 K v = 1 := by
-      rw [hv, QuadraticMap.map_add (quadPlus 4 K), map_smul_eq_sq, hQu, polar_smul_right_eq,
+      rw [hv, QuadraticMap.map_add (quadPlus 4 K), ClassicalGroups.Orthogonal.map_smul_eq_sq, hQu, polar_smul_right_eq,
         polar_comm, hyB', mul_zero, add_zero, mul_one, ha]
       linear_combination (quadPlus 4 K y) * (CharTwo.two_eq_zero : (2 : K) = 0)
     have hBuv : polar (quadPlus 4 K) u v = 0 := by

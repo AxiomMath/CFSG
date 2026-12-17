@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Counterexample
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Defs
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -148,3 +149,59 @@ variable (Y X : Subgroup G)
 end Vocabulary
 
 end CFSG.SignalizerFunctorTheorem.McBride.Near
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm211
+open scoped Pointwise
+universe u
+variable {Γ : Type u} [Group Γ]
+
+public theorem admits_iff {Q X : Subgroup Γ} :
+    Admits Q X ↔ ∀ q ∈ Q, ∀ x ∈ X, q * x * q⁻¹ ∈ X :=
+  Subgroup.le_normalizer_iff
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm211
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near
+open scoped Pointwise commutatorElement
+universe u
+variable {Γ : Type u} [Group Γ]
+
+public theorem admits_bot (Q : Subgroup Γ) : Admits Q ⊥ := fun g _ => by
+  rw [Subgroup.mem_normalizer_iff]
+  intro x
+  simp
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6S33
+open scoped commutatorElement
+universe u
+variable {G : Type u} [Group G]
+
+public theorem le_perfRes_of_isPerfect {P X : Subgroup G} (hP : Group.IsPerfect ↥P) (h : P ≤ X) :
+    P ≤ perfRes X :=
+  RankThree.Classical2.le_map_perfectResidual hP h
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6S33
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6S33
+open scoped commutatorElement
+universe u
+variable {G : Type u} [Group G]
+
+public theorem isPerfect_perfRes [Finite G] (X : Subgroup G) : Group.IsPerfect ↥(perfRes X) :=
+  Nonsolvable.isPerfect_perfectResidual_map X
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6S33
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6S33
+open scoped commutatorElement
+universe u
+variable {G : Type u} [Group G]
+
+public theorem perfRes_le (X : Subgroup G) : perfRes X ≤ X :=
+  Subgroup.map_subtype_le _
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6S33

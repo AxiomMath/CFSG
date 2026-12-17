@@ -10,10 +10,6 @@ namespace CFSG.Monster.B.E6.FieldInvF4
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Chevalley.C2E6Std
 open CFSG.LieType.Chevalley.C2E6Overlap CFSG.Monster.B.E6.StdF4 CFSG.Monster.B.E6.StdF4Radical
 
-theorem stdRadical_firstJ_le_stdGroup :
-    stdRadical firstJ ≤ stdGroup :=
-  (stdRadical_le_nativeParabolic firstJ).trans (nativeParabolic_le_stdGroup firstJ)
-
 theorem stdLevi_firstJ_le_stdGroup :
     stdLevi firstJ ≤ stdGroup :=
   (stdLevi_le_nativeParabolic two_mem_firstJ).trans (nativeParabolic_le_stdGroup firstJ)

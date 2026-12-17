@@ -4,6 +4,8 @@ public import TauCeti.LinearAlgebra.CliffordAlgebra.Spin.SpinorNorm.Basic
 import TauCeti.Algebra.Group.Units.Basic
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LieType.Universal.SpinOmega.Reflections
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -16,11 +18,6 @@ open scoped commutatorElement
 section Helpers
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-
-theorem map_hypPair_add_smul {Q : QuadraticForm K V} (P : HypPair Q) (c : K) :
-    Q (P.e + c • P.f) = c := by
-  rw [QuadraticMap.map_add Q, map_smul_eq_sq, polar_smul_right_eq, P.Q_e, P.Q_f, P.polar_ef]
-  ring
 
 instance finite_orthogonalGroup_of_finite [Finite K] [FiniteDimensional K V]
     {Q : QuadraticForm K V} :
@@ -59,47 +56,6 @@ end Helpers
 section GroupLemma
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_or_eq_or_eq_mul_of_mem_closure_pair {a b : G} (haa : a * a = 1) (hbb : b * b = 1)
-    (hab : a * b = b * a) {x : G} (hx : x ∈ Subgroup.closure ({a, b} : Set G)) :
-    x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have e1 : a * (a * b) = b := by rw [← mul_assoc, haa, one_mul]
-  have e2 : b * (a * b) = a := by rw [hab, ← mul_assoc, hbb, one_mul]
-  have e3 : (a * b) * a = b := by rw [mul_assoc, ← hab, ← mul_assoc, haa, one_mul]
-  have e4 : (a * b) * b = a := by rw [mul_assoc, hbb, mul_one]
-  have e5 : (a * b) * (a * b) = 1 := by rw [← mul_assoc, e3, hbb]
-  have ia : a⁻¹ = a := inv_eq_of_mul_eq_one_right haa
-  have ib : b⁻¹ = b := inv_eq_of_mul_eq_one_right hbb
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with hx | hx | hx | hx <;> rcases hy with hy | hy | hy | hy <;> subst hx hy
-    · simp
-    · simp
-    · simp
-    · simp
-    · simp
-    · simp [haa]
-    · simp
-    · simp [e1]
-    · simp
-    · simp [hab.symm]
-    · simp [hbb]
-    · simp [e2]
-    · simp
-    · simp [e3]
-    · simp [e4]
-    · simp [e5]
-  | inv x _ hx =>
-    rcases hx with hx | hx | hx | hx <;> subst hx
-    · simp
-    · simp [ia]
-    · simp [ib]
-    · simp [mul_inv_rev, ia, ib, hab.symm]
 
 end GroupLemma
 
@@ -166,8 +122,8 @@ theorem orthogonalGroup_index_four (hQ : (polarBilin Q).Nondegenerate) {P₁ P�
   have hν0 : ν ≠ 0 := fun h => hν (by rw [h]; exact ⟨0, by simp⟩)
   set v₁ : V := P₁.e + (1 : K) • P₁.f with hv₁def
   set vν : V := P₁.e + ν • P₁.f with hvνdef
-  have hv₁ : Q v₁ = 1 := map_hypPair_add_smul P₁ 1
-  have hvν : Q vν = ν := map_hypPair_add_smul P₁ ν
+  have hv₁ : Q v₁ = 1 := LieType.Universal.Spin.map_hyp P₁ 1
+  have hvν : Q vν = ν := LieType.Universal.Spin.map_hyp P₁ ν
   have inv1 : Invertible (Q v₁) := invertibleOfNonzero (by rw [hv₁]; exact one_ne_zero)
   have invν : Invertible (Q vν) := invertibleOfNonzero (by rw [hvν]; exact hν0)
   set σν : Multiplicative (SquareClassGroup K) := squareClassHom (unitOfInvertible (Q vν))
@@ -225,7 +181,7 @@ theorem orthogonalGroup_index_four (hQ : (polarBilin Q).Nondegenerate) {P₁ P�
     intro x
     obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
     have hg : g ∈ H := by rw [hHtop]; exact Subgroup.mem_top g
-    exact eq_one_or_eq_or_eq_mul_of_mem_closure_pair haa hbb hab (Subgroup.mem_comap.1 hg)
+    exact CFSG.closure_pair_subset haa hbb hab (Subgroup.mem_comap.1 hg)
   let Ψ : O ⧸ E' →* Kˣ × Multiplicative (SquareClassGroup K) := QuotientGroup.lift E' Φ hΦ1
   have hΨ : ∀ g : O, Ψ (π g) = Φ g := fun g => rfl
   have hu₁ : unitOfInvertible (Q v₁) = 1 := Units.ext (by simp [hv₁])

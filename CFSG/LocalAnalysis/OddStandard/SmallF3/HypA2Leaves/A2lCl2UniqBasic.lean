@@ -3,6 +3,7 @@ module
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulZsigmondy
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -112,17 +113,12 @@ theorem cl24_size_of_digit {D D' j : ℕ}
   refine h2.trans ?_
   rcases hs with rfl | rfl <;> rcases hs' with rfl | rfl <;> omega
 
-theorem cl24_bernoulli (m : ℕ) : 2 * m + 1 ≤ 3 ^ m := by
-  induction m with
-  | zero => simp
-  | succ k ih => rw [pow_succ]; omega
-
 theorem cl24_pow_two_mul (j : ℕ) : 3 ^ (2 * j) = 3 ^ j * 3 ^ j := by
   rw [two_mul, pow_add]
 
 theorem cl24_digit_contra4 {D D' j : ℕ} (hj : 1 ≤ j) (hD : D ≤ 3 ^ j + 1) (hD' : D' ≤ 4 * j) :
     D + D' < 3 ^ (2 * j) := by
-  have h1 := cl24_bernoulli j
+  have h1 := three_pow_ge j
   rw [cl24_pow_two_mul]
   rcases Nat.lt_or_ge j 2 with h | h
   · obtain rfl : j = 1 := by omega
@@ -135,15 +131,12 @@ theorem cl24_digit_contra4 {D D' j : ℕ} (hj : 1 ≤ j) (hD : D ≤ 3 ^ j + 1) 
 
 theorem cl24_digit_contra6 {D D' j : ℕ} (hj : 2 ≤ j) (hD : D ≤ 3 ^ j + 1) (hD' : D' ≤ 6 * j) :
     D + D' < 3 ^ (2 * j) := by
-  have h1 := cl24_bernoulli j
+  have h1 := three_pow_ge j
   rw [cl24_pow_two_mul]
   have h9 : 9 ≤ 3 ^ j :=
     calc 9 = 3 ^ 2 := by norm_num
       _ ≤ 3 ^ j := Nat.pow_le_pow_right (by norm_num) hj
   nlinarith [Nat.mul_le_mul_right (3 ^ j) h9]
-
-theorem cl24_tri (n : ℕ) : 2 * (n * (n - 1) / 2) = n * (n - 1) :=
-  Nat.mul_div_cancel' (even_iff_two_dvd.mp (Nat.even_mul_pred_self n))
 
 theorem cl24_cross_NE {N N' E E' j d : ℕ} (hj : 0 < j) (hd : 0 < d) (hN : N * j = N' * d)
     (hE : j * E = d * E') : N * E' = N' * E := by
@@ -222,5 +215,25 @@ theorem cl24CofMod_of_prod {ι : Type*} [DecidableEq ι] {j : ℕ} {s : Finset �
   refine cl24CofMod_of_mul hj ?_
   rw [Nat.cast_prod]
   exact cl24PM_prod _ _ h
+
+end CFSG.OddStandard.SmallF3.HypA2Leaves
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HypA2Leaves
+
+public theorem cl24_ppd_le_add {j e k ℓ : ℕ}
+    (hk : ∀ i : ℕ, ℓ ∣ 3 ^ i - 1 ↔ k ∣ i) (h : ℓ ∣ (3 ^ j) ^ e + 1)
+    (hj : 0 < j) (he : 0 < e) : k ≤ 2 * (j * e) :=
+  Nat.le_of_dvd (by positivity) (cl24_dvd_of_dvd_add hk h)
+
+end CFSG.OddStandard.SmallF3.HypA2Leaves
+
+namespace CFSG.OddStandard.SmallF3.HypA2Leaves
+
+public theorem cl24_ppd_le_sub {j e k ℓ : ℕ}
+    (hk : ∀ i : ℕ, ℓ ∣ 3 ^ i - 1 ↔ k ∣ i) (h : ℓ ∣ (3 ^ j) ^ e - 1)
+    (hj : 0 < j) (he : 0 < e) : k ≤ j * e :=
+  Nat.le_of_dvd (Nat.mul_pos hj he) (cl24_dvd_of_dvd_sub hk h)
 
 end CFSG.OddStandard.SmallF3.HypA2Leaves

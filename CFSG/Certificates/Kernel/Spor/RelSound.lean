@@ -13,27 +13,9 @@ open CFSG.Sporadic.Bridge.TwoGen.Native CFSG.Sporadic.Th.Native CFSG.KC.Enum CFS
 
 private def Good (n : Nat) (t : Table) : Prop := t.size = n ∧ ∀ x ∈ t.toList, x.toNat < n
 
-private theorem lenU_eq' (l : List UInt32) : lenU l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    show Nat.succ (lenU l) = l.length + 1
-    rw [ih]
-
-private theorem allLtU_iff' (n : Nat) (l : List UInt32) :
-    allLtU n l = true ↔ ∀ x ∈ l, x.toNat < n := by
-  induction l with
-  | nil => exact ⟨fun _ x hx => absurd hx (by simp), fun _ => rfl⟩
-  | cons x l ih =>
-    have h : allLtU n (x :: l) = (Nat.blt x.toNat n && allLtU n l) := by
-      rw [← bAnd_eq]
-      rfl
-    rw [h, Bool.and_eq_true, Nat.blt_eq, ih]
-    simp
-
 private theorem good_of_tabOK {n : Nat} {t : Table} (h : tabOK n t = true) : Good n t := by
   unfold tabOK at h
-  rw [bAnd_eq, Bool.and_eq_true, Nat.beq_eq, lenU_eq', allLtU_iff'] at h
+  rw [bAnd_eq, Bool.and_eq_true, Nat.beq_eq, PK.lenU_eq, PK.allLtU_iff] at h
   exact ⟨by simpa using h.1, h.2⟩
 
 private theorem Good.ap_lt {n : Nat} {t : Table} (h : Good n t) {i : Nat} (hi : i < n) :
@@ -144,7 +126,7 @@ theorem relK_sound {n w : Nat} {α αi β βi : Array UInt32} {rels : List (List
   have hαi := good_of_tabOK hαi
   have hβ := good_of_tabOK hβ
   have hβi := good_of_tabOK hβi
-  rw [mask_eq] at hm
+  rw [Raw.Orb.mask_eq'] at hm
   have hw : n < 2 ^ w := by omega
   have hn24 : n < 2 ^ 24 := by simpa using hn
   have hn32 : n < 2 ^ 32 := Nat.lt_trans hn24 (by decide)

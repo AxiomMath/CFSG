@@ -9,6 +9,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 public import CFSG.RankThree.PartTwo.Late.Transitivity
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,8 +21,7 @@ namespace CFSG.RankThree.PartTwo.Sec16.Proof1624
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec14
   CFSG.RankThree.PartTwo.Sec15 CFSG.RankThree.PartTwo.Sec16
 open CFSG.ABGLocalTools (IsSylowOf isSylowOf_of_card)
-open CFSG.RankThree.PartTwo.Sec13.Item134SylowBarProof (exists_isSylowOf_le
-  exists_conj_of_isSylowOf)
+open CFSG.RankThree.PartTwo.Sec13.Item134SylowBarProof (exists_conj_of_isSylowOf)
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
@@ -45,11 +48,6 @@ theorem coe_conjEnd_iterate {Q : Subgroup G} {x : G}
     change x * (((conjEnd hxQ)^[k] q : Q) : G) * x⁻¹ = _
     rw [ih, pow_succ']
     group
-
-omit [Finite G] in
-theorem map_commutator_subtype (Q : Subgroup G) :
-    (_root_.commutator Q).map Q.subtype = ⁅Q, Q⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem inf_centralizer_le_commutator {Q : Subgroup G} {x : G}
     (hxQ : x ∈ Subgroup.normalizer (Q : Set G)) (hQ : Q = ⁅Q, Subgroup.zpowers x⁆) :
@@ -119,20 +117,6 @@ theorem inf_centralizer_le_commutator {Q : Subgroup G} {x : G}
   rw [← map_commutator_subtype]
   exact ⟨_, hker, rfl⟩
 
-omit [Finite G] in
-theorem zpowers_eq_of_card_eq_three {D : Subgroup G} (hD : Nat.card D = 3) {d : G}
-    (hd : d ∈ D) (hd1 : d ≠ 1) : Subgroup.zpowers d = D := by
-  have : Finite D := Nat.finite_of_card_ne_zero (by rw [hD]; norm_num)
-  have hle : Subgroup.zpowers d ≤ D := Subgroup.zpowers_le.mpr hd
-  have hdvd : Nat.card (Subgroup.zpowers d) ∣ 3 := hD ▸ Subgroup.card_dvd_of_le hle
-  have hne : Nat.card (Subgroup.zpowers d) ≠ 1 := by
-    rw [Ne, Subgroup.card_eq_one]
-    intro hbot
-    exact hd1 (by simpa [hbot] using Subgroup.mem_zpowers d)
-  rcases Nat.prime_three.eq_one_or_self_of_dvd _ hdvd with h1 | h3
-  · exact absurd h1 hne
-  · exact Subgroup.eq_of_le_of_card_ge hle (by rw [hD, h3])
-
 theorem le_sup_commutator_of_forall_not_mem {Q E : Subgroup G} {c : G}
     (hE : CFSG.Assembly.IsElemAbelian 3 E) (hE9 : 9 ≤ Nat.card E)
     (hEQ : E ≤ Subgroup.normalizer (Q : Set G)) (hQ3 : ¬ 3 ∣ Nat.card Q)
@@ -178,7 +162,7 @@ theorem le_of_le_sup_commutator {Q H : Subgroup G} {p : ℕ} [Fact p.Prime] (hQ 
       exact Subgroup.mem_subgroupOf.mpr (hle q.2)
     rw [Subgroup.subgroupOf_sup hHQ hQQ, hcomm] at h1
     exact h1.trans (sup_le_sup_left (CFSG.commutator_le_frattini_of_isPGroup (p := p)) _)
-  have htop := CFSG.lemma_1_7_a (p := p) _ hsup
+  have htop := frattini_nongenerating_of_isPGroup (p := p) _ hsup
   intro q hq
   have hq' : (⟨q, hq⟩ : Q) ∈ H.subgroupOf Q := htop ▸ Subgroup.mem_top _
   exact Subgroup.mem_subgroupOf.mp hq'
@@ -254,7 +238,7 @@ theorem le_normalizer_of_frattini {M D K : Subgroup G} {c : G} (hcD : c ∈ D) (
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcP : IsPGroup 3 (Subgroup.zpowers c) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hc, pow_one])
-  obtain ⟨S, hS, hcS⟩ := exists_isSylowOf_le (Subgroup.zpowers_le.mpr hcD) hcP
+  obtain ⟨S, hS, hcS⟩ := Ronan148D.exists_isSylowOf_ge (Subgroup.zpowers_le.mpr hcD) hcP
   have hScyc : IsCyclic ↥S := by
     obtain ⟨S₀, hS₀⟩ := hS
     have := hcyc S₀
@@ -265,7 +249,7 @@ theorem le_normalizer_of_frattini {M D K : Subgroup G} {c : G} (hcD : c ∈ D) (
   set S' := S.map (MulAut.conj m).toMonoidHom with hS'
   have hS'D : S' ≤ D := by
     calc S' ≤ D.map (MulAut.conj m).toMonoidHom := Subgroup.map_mono hS.le
-      _ = D := Late.map_conj_eq_of_mem_normalizer (hMD hm)
+      _ = D := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hMD hm)
   have hS'syl : IsSylowOf 3 S' D := isSylowOf_of_card hS'D (by
     rw [hS', Subgroup.card_map_of_injective (MulAut.conj m).injective]
     exact hS.card_eq)
@@ -275,7 +259,7 @@ theorem le_normalizer_of_frattini {M D K : Subgroup G} {c : G} (hcD : c ∈ D) (
     have h1 : (S.map (MulAut.conj m).toMonoidHom).map (MulAut.conj d⁻¹).toMonoidHom =
         (S.map (MulAut.conj d).toMonoidHom).map (MulAut.conj d⁻¹).toMonoidHom := by
       rw [← hS', hdS]
-    rwa [Late.map_conj_map_conj, Late.map_conj_map_conj, inv_mul_cancel, Late.map_conj_one]
+    rwa [Late.map_conj_map_conj, Late.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
       at h1
   have hncS : n * c * n⁻¹ ∈ S := by
     rw [← hnS]

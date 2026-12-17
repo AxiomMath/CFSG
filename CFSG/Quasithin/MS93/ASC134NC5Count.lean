@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.ASC134NC5Rep
 public import CFSG.Quasithin.MS93.ASC134NCLin
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -107,43 +109,6 @@ theorem card_fixAE_le [Finite F] [CharP F 2] {a : (Fin 2 → Fin 3 → F) ≃+ (
   nlinarith
 
 
-theorem mem_qPt_iff {g : SL3 F} : g ∈ (qPt : Subgroup (SL3 F)) ↔ ∃ a b : F, uniTri a b 0 = g := by
-  constructor
-  · intro hg
-    let P : Subgroup (SL3 F) :=
-      { carrier := {g | ∃ a b : F, uniTri a b 0 = g}
-        mul_mem' := by
-          rintro _ _ ⟨a, b, rfl⟩ ⟨a', b', rfl⟩
-          exact ⟨a + a', b + b', by rw [uniTri_mul, mul_zero, add_zero, add_zero]⟩
-        one_mem' := ⟨0, 0, uniTri_zero⟩
-        inv_mem' := by
-          rintro _ ⟨a, b, rfl⟩
-          exact ⟨-a, -b, by rw [uniTri_inv, mul_zero, zero_sub, neg_zero]⟩ }
-    have hle : (qPt : Subgroup (SL3 F)) ≤ P := by
-      rw [qPt]
-      refine sup_le ?_ ?_
-      · rintro _ ⟨a, rfl⟩
-        exact ⟨a, 0, (rootElt01_eq_uniTri a).symm⟩
-      · rintro _ ⟨b, rfl⟩
-        exact ⟨0, b, (rootElt02_eq_uniTri b).symm⟩
-    exact hle hg
-  · rintro ⟨a, b, rfl⟩
-    rw [uniTri_eq_prod, mul_zero, sub_zero, rootElt_zero, mul_one]
-    exact Subgroup.mul_mem_sup (rootElt_mem_rootGroup _ _ _) (rootElt_mem_rootGroup _ _ _)
-
-theorem card_qPt [Finite F] : Nat.card (qPt : Subgroup (SL3 F)) = Nat.card F ^ 2 := by
-  have e : F × F ≃ (qPt : Subgroup (SL3 F)) :=
-    Equiv.ofBijective (fun p => ⟨uniTri p.1 p.2 0, mem_qPt_iff.mpr ⟨_, _, rfl⟩⟩)
-      ⟨fun p p' h => by
-        have h' : uniTri p.1 p.2 0 = uniTri p'.1 p'.2 0 := congrArg Subtype.val h
-        have := @uniTri_injective F _ (p.1, p.2, 0) (p'.1, p'.2, 0) h'
-        simp only [Prod.mk.injEq, and_true] at this
-        exact Prod.ext this.1 this.2, by
-        rintro ⟨g, hg⟩
-        obtain ⟨a, b, rfl⟩ := mem_qPt_iff.mp hg
-        exact ⟨(a, b), rfl⟩⟩
-  rw [← Nat.card_congr e, Nat.card_prod, sq]
-
 theorem card_bounds_of_le_qPt [Finite F] {B : Subgroup (SL3 F)} (hB : B ≤ qPt) (hB1 : B ≠ ⊥) :
     Nat.card (fixN B) ≤ Nat.card F ^ 2 ∧ Nat.card B * Nat.card (fixN B) ≤ Nat.card F ^ 3 ∧
       (Nat.card F < Nat.card B → Nat.card (fixN B) ≤ Nat.card F) := by
@@ -165,7 +130,7 @@ theorem card_bounds_of_le_qPt [Finite F] {B : Subgroup (SL3 F)} (hB : B ≤ qPt)
     rw [Module.natCard_eq_pow_finrank (K := F)]
     exact Nat.pow_le_pow_right Nat.card_pos hfr
   by_cases hle : fixN B ≤ pt0
-  · have hH : Nat.card (fixN B) = Nat.card F := by rw [le_antisymm hle hpt, card_pt0]
+  · have hH : Nat.card (fixN B) = Nat.card F := by rw [le_antisymm hle hpt, ML3.card_pt0]
     refine ⟨hcardH, ?_, fun _ => hH.le⟩
     rw [hH]
     calc Nat.card B * Nat.card F ≤ Nat.card F ^ 2 * Nat.card F := Nat.mul_le_mul_right _ hcardB
@@ -175,7 +140,7 @@ theorem card_bounds_of_le_qPt [Finite F] {B : Subgroup (SL3 F)} (hB : B ≤ qPt)
     have hform : ∀ g ∈ B, ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) 0 1 * h 1 +
         ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) 0 2 * h 2 = 0 := by
       intro g hg
-      obtain ⟨a, b, rfl⟩ := mem_qPt_iff.mp (hB hg)
+      obtain ⟨a, b, rfl⟩ := ML3.mem_qPt_iff_uniTri.mp (hB hg)
       have := congrFun (hh _ hg) 0
       rw [coe_uniTri] at this ⊢
       simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three] at this ⊢
@@ -185,8 +150,8 @@ theorem card_bounds_of_le_qPt [Finite F] {B : Subgroup (SL3 F)} (hB : B ≤ qPt)
         ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) 0 1 else
         ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) 0 2) ?_
       rintro ⟨g, hg⟩ ⟨g', hg'⟩ hgg
-      obtain ⟨a, b, rfl⟩ := mem_qPt_iff.mp (hB hg)
-      obtain ⟨a', b', rfl⟩ := mem_qPt_iff.mp (hB hg')
+      obtain ⟨a, b, rfl⟩ := ML3.mem_qPt_iff_uniTri.mp (hB hg)
+      obtain ⟨a', b', rfl⟩ := ML3.mem_qPt_iff_uniTri.mp (hB hg')
       have e := hform _ hg
       have e' := hform _ hg'
       simp only [coe_uniTri] at hgg e e'
@@ -269,18 +234,18 @@ theorem two_mul_card_fixAE_lt [Finite F] {a : (Fin 2 → Fin 3 → F) ≃+ (Fin 
       left_inv := fun n => by
         funext i
         simp only [dg_apply]
-        rw [← sl3_mulVec_mul, inv_mul_cancel, sl3_one_mulVec]
+        rw [← M16.coe_mul_mulVec, inv_mul_cancel, sl3_one_mulVec]
       right_inv := fun n => by
         funext i
         simp only [dg_apply]
-        rw [← sl3_mulVec_mul, mul_inv_cancel, sl3_one_mulVec] }
+        rw [← M16.coe_mul_mulVec, mul_inv_cancel, sl3_one_mulVec] }
   map_one' := by
     ext n i
     simp only [Equiv.coe_fn_mk, dg_apply, sl3_one_mulVec, Equiv.Perm.coe_one, id_eq]
   map_mul' := fun g h => by
     ext n i
     simp only [Equiv.coe_fn_mk, dg_apply, Equiv.Perm.coe_mul, Function.comp_apply]
-    rw [sl3_mulVec_mul]
+    rw [M16.coe_mul_mulVec]
 
 theorem dgPerm_apply (g : SL3 F) (n : Fin 2 → Fin 3 → F) : dgPerm g n = dg g n := rfl
 
@@ -290,11 +255,6 @@ theorem dgPerm_injective : Function.Injective (dgPerm : SL3 F →* Equiv.Perm _)
 
 @[expose] def fixP (𝒜 : Subgroup (Equiv.Perm (Fin 2 → Fin 3 → F))) : Set (Fin 2 → Fin 3 → F) :=
   {n | ∀ a ∈ 𝒜, a n = n}
-
-theorem eq_one_of_mul_self_eq_one [CharP F 2] {x : F} (hx : x * x = 1) : x = 1 := by
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have h0 : (x - 1) ^ 2 = 0 := by linear_combination hx + (1 - x) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h0)
 
 theorem card_le_of_isPGroup_GL [Fintype F] {n : ℕ} (hF : Fintype.card F = 2 ^ n)
     {U : Subgroup (GL (Fin 2) F)} (hU : IsPGroup 2 U) : Nat.card U ≤ Fintype.card F := by
@@ -477,7 +437,7 @@ theorem offender_eq_bot [Fintype F] [CharP F 2] {n₀ : ℕ} (hF : Fintype.card 
           have : c ^ 2 = 1 := by
             have := mul_right_cancel₀ hdet (e.symm.trans (one_mul _).symm)
             exact this
-          exact eq_one_of_mul_self_eq_one (by rw [← sq]; exact this)
+          exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (by rw [← sq]; exact this)
         rw [hc1, one_smul] at hc
         have htab : ∀ w, tf a a.2 (tf b b.2 w) = tf b b.2 (tf a a.2 w) := fun w => by
           have := htc w
@@ -523,7 +483,7 @@ theorem offender_eq_bot [Fintype F] [CharP F 2] {n₀ : ℕ} (hF : Fintype.card 
         refine Matrix.ext_of_mulVec_single fun j => ?_
         rw [← Matrix.mulVec_mulVec, hM, hM, (hΛf a a.2).2.2, Matrix.one_mulVec]
       have hdet : M.det = 1 :=
-        eq_one_of_mul_self_eq_one (by rw [← Matrix.det_mul, hMM, Matrix.det_one])
+        RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (by rw [← Matrix.det_mul, hMM, Matrix.det_one])
       let g : SL3 F := ⟨M, hdet⟩
       have hgM : ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) = M := rfl
       have hga : dgPerm g = a := by
@@ -543,10 +503,10 @@ theorem offender_eq_bot [Fintype F] [CharP F 2] {n₀ : ℕ} (hF : Fintype.card 
           invFun := fun w => ((g⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ w
           left_inv := fun w => by
             simp only
-            rw [← sl3_mulVec_mul, inv_mul_cancel, sl3_one_mulVec]
+            rw [← M16.coe_mul_mulVec, inv_mul_cancel, sl3_one_mulVec]
           right_inv := fun w => by
             simp only
-            rw [← sl3_mulVec_mul, mul_inv_cancel, sl3_one_mulVec]
+            rw [← M16.coe_mul_mulVec, mul_inv_cancel, sl3_one_mulVec]
           map_add' := fun x y => Matrix.mulVec_add _ x y }
       have hn : IsNRep (⇑(a : Equiv.Perm (Fin 2 → Fin 3 → F))) 1 tg := by
         refine ⟨⟨fun μ w => Matrix.mulVec_smul _ μ w, fun h => ⟨g * h * g⁻¹, fun w => ?_⟩,
@@ -554,13 +514,13 @@ theorem offender_eq_bot [Fintype F] [CharP F 2] {n₀ : ℕ} (hF : Fintype.card 
         · show ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ (((h : SL3 F) :
             Matrix (Fin 3) (Fin 3) F) *ᵥ w) = ((g * h * g⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
               (((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ w)
-          rw [← sl3_mulVec_mul, ← sl3_mulVec_mul, show g * h * g⁻¹ * g = g * h by group]
+          rw [← M16.coe_mul_mulVec, ← M16.coe_mul_mulVec, show g * h * g⁻¹ * g = g * h by group]
         · rw [← hga, dgPerm_apply, dg_apply]
           simp [Matrix.one_apply]
           rfl
         · show ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
             (((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ w) = w
-          rw [← sl3_mulVec_mul, hgg, sl3_one_mulVec]
+          rw [← M16.coe_mul_mulVec, hgg, sl3_one_mulVec]
       exact Units.ext (IsNRep.unique (Equiv.surjective _) (hΛf a a.2) hn).1
   have hcardA₀ : Nat.card A₀ ≤ q * Nat.card A₁ := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker

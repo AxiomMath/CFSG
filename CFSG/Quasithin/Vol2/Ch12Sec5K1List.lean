@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec5L8
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma3K1
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2
 
 public section
 
@@ -86,7 +88,7 @@ theorem l1_inner (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V)
       inf_le_right
   have hperf : ⁅li L F.V1, li L F.V1⁆ = li L F.V1 := S125K6.commutator_li L _
   have hB := l1_mem_lFamily h1222 F hH
-  have hL₁2 : ¬ IsPGroup 2 ↥(li L F.V1) := U3.not_isPGroup_of_perfect hperf hB.1
+  have hL₁2 : ¬ IsPGroup 2 ↥(li L F.V1) := not_isPGroup_two_of_perfect hperf hB.1
   obtain ⟨hPx, hPsnd⟩ := exists_lift_of_prod π hπ hker hL₁M hML hperf hL₁2
   set t' : ↥(mi T L F.V1) := ⟨t, hTM ht⟩ with ht'
   obtain ⟨l, hl, hlx⟩ := hPx (π t').1
@@ -148,7 +150,7 @@ theorem list_of
   have hTL₁ := T_le_normalizer_l1 h1222 F hH
   have hBH : li L F.V1 ≤ Subgroup.normalizer (F.V1 : Set G) := S125K6.li_le_normalizer L _
   have hS : QuasithinUnique.IsSylowTwoOf T (Subgroup.normalizer (F.V1 : Set G)) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTG₁
+    isSylowTwoOf_of_isSylowTwo hyp.sylow hTG₁
   have hcard := S125L9a.card_V1 F
   have hO : pCoreOf 2 (Subgroup.normalizer (F.V1 : Set G)) ≠ ⊥ := by
     intro hb
@@ -174,8 +176,8 @@ theorem list_of
     exfalso
     refine hLK.ne (eq_of_modO2Image_eq hLK.le hK₁G₁ (perfect_of_mem_cComp hKc) ?_ heq)
     have hP : pCoreOf 2 (Subgroup.normalizer (F.V1 : Set G)) ≤ T :=
-      pCoreOf_two_le_of_isSylowTwoOf hS
-    exact L1295.oTwoUpper_le_of_normal_sup le_sup_left
+      F53Push.pCoreOf_le_of_sylow hS
+    exact oTwoUpper_le_of_normal_sup_ch6 le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
         (sup_le Subgroup.le_normalizer (hP.trans hTL₁)))
       (LieType.BorelTits.pCoreOf_isPGroup 2 _) le_sup_right le_rfl

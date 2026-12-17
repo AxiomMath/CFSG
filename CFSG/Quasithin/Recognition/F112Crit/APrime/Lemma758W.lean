@@ -109,7 +109,7 @@ theorem AmalgamA.false_of_elemAbelian (hA : AmalgamA G₀ G₁ G₂ T L) {W : Su
     intro g hg
     by_cases hgG₂ : g ∈ G₂
     · have hQ2fix : conjSub g Q2 = Q2 :=
-        F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 G₂ hgG₂)
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 G₂ hgG₂)
       rw [hQ2fix]
       exact hWD'.trans inf_le_right
     · by_contra hnot
@@ -117,7 +117,7 @@ theorem AmalgamA.false_of_elemAbelian (hA : AmalgamA G₀ G₁ G₂ T L) {W : Su
       let Q2' : Subgroup G := conjSub g Q2
       let T' : Subgroup G := conjSub g T
       have hgQ1 : conjSub g Q1 = Q1 :=
-        F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 G₁ hg)
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 G₁ hg)
       have hWT' : W ≤ T' := by
         have h : Q1 ≤ T' := by
           rw [← hgQ1]
@@ -265,7 +265,7 @@ theorem AmalgamA.false_of_elemAbelian (hA : AmalgamA G₀ G₁ G₂ T L) {W : Su
         intro y hy
         rw [Set.mem_singleton_iff] at hy
         subst hy
-        exact (F7.isElemAbelian_comm hW'ea hw'W' hzW').symm
+        exact (StandardType.a8nr_comm_of_mem hW'ea hw'W' hzW').symm
       have hTCz : T ≤ Subgroup.centralizer ({z} : Set G) := by
         rw [hTeq]
         exact sup_le hQ2Cz (Subgroup.zpowers_le.mpr hw'Cz)
@@ -281,7 +281,7 @@ theorem AmalgamA.false_of_elemAbelian (hA : AmalgamA G₀ G₁ G₂ T L) {W : Su
         intro y hy
         rw [Set.mem_singleton_iff] at hy
         subst hy
-        exact (F7.isElemAbelian_comm hW hw₀W hzW).symm
+        exact (StandardType.a8nr_comm_of_mem hW hw₀W hzW).symm
       have hT'Cz : T' ≤ Subgroup.centralizer ({z} : Set G) := by
         rw [hT'eq]
         exact sup_le hQ2'Cz (Subgroup.zpowers_le.mpr hw₀Cz)

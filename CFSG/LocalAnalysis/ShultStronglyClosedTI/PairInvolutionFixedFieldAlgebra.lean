@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -8,34 +11,11 @@ namespace CFSG.ShultStronglyClosedTI.PairInvolutionFixedField
 
 variable {G : Type*} [Group G]
 
-theorem exists_fixed_of_involutive {α : Type*} [Finite α] {f : α → α}
-    (hf : Function.Involutive f) (hodd : Odd (Nat.card α)) : ∃ a, f a = a := by
-  classical
-  let := Fintype.ofFinite α
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnot : ¬ 2 ∣ Fintype.card α := by
-    rw [← Nat.card_eq_fintype_card]
-    exact fun h2 => (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
-  have hsq : hf.toPerm f ^ 2 ^ 1 = 1 := by
-    ext x
-    simp only [pow_one, pow_two, Equiv.Perm.mul_apply, Function.Involutive.coe_toPerm, hf x,
-      Equiv.Perm.one_apply]
-  exact Equiv.Perm.exists_fixed_point_of_prime (p := 2) (n := 1) hnot hsq
-
 theorem card_diff_one (Q : Subgroup G) :
     Nat.card ↥((Q : Set G) \ {1}) = Nat.card Q - 1 := by
   rw [Nat.card_coe_set_eq, Set.ncard_sdiff_singleton_of_mem (s := (Q : Set G)) Q.one_mem,
     ← Nat.card_coe_set_eq]
   rfl
-
-theorem odd_two_pow_sub_one {e : ℕ} (he : 1 ≤ e) : Odd (2 ^ e - 1) :=
-  Nat.Even.sub_odd Nat.one_le_two_pow ((Nat.even_pow' (by omega)).mpr even_two) odd_one
-
-theorem conj_ne_one {a w : G} (ha : a ≠ 1) : w⁻¹ * a * w ≠ 1 := by
-  intro h
-  apply ha
-  have h' := congrArg (fun x : G => w * x * w⁻¹) h
-  simpa only [mul_assoc, mul_inv_cancel_left, mul_inv_cancel, mul_one] using h'
 
 theorem mem_centralizer_of_conj_eq {a w : G} (h : w⁻¹ * a * w = a) :
     a ∈ Subgroup.centralizer ({w} : Set G) := by
@@ -46,10 +26,6 @@ theorem mem_centralizer_of_conj_eq {a w : G} (h : w⁻¹ * a * w = a) :
 theorem conj_eq_of_mem_centralizer {a w : G}
     (h : a ∈ Subgroup.centralizer ({w} : Set G)) : w⁻¹ * a * w = a := by
   rw [mul_assoc, Subgroup.mem_centralizer_singleton_iff.mp h, inv_mul_cancel_left]
-
-theorem mul_self_eq_one_of_orderOf_eq_two {w : G} (hw : orderOf w = 2) : w * w = 1 := by
-  have h := pow_orderOf_eq_one w
-  rwa [hw, pow_two] at h
 
 theorem exists_nonidentity_commute [Finite G] {Q : Subgroup G} {e : ℕ}
     (hQcard : Nat.card Q = 2 ^ e) (he : 1 ≤ e) {w : G} (hw : orderOf w = 2)
@@ -63,13 +39,13 @@ theorem exists_nonidentity_commute [Finite G] {Q : Subgroup G} {e : ℕ}
     apply Subtype.ext
     change w⁻¹ * (w⁻¹ * v * w) * w = v
     rw [hwinv]
-    have hww : w * w = 1 := mul_self_eq_one_of_orderOf_eq_two hw
+    have hww : w * w = 1 := mul_self_of_orderOf_eq_two hw
     calc
       w * (w * (v : G) * w) * w = (w * w) * v * (w * w) := by simp only [mul_assoc]
       _ = v := by rw [hww, one_mul, mul_one]
   have hodd : Odd (Nat.card S) := by
     rw [card_diff_one, hQcard]
-    exact odd_two_pow_sub_one he
+    exact odd_two_pow_sub_one' he
   obtain ⟨v, hv⟩ := exists_fixed_of_involutive hf hodd
   exact ⟨v, v.2.1, v.2.2, mem_centralizer_of_conj_eq (congrArg Subtype.val hv)⟩
 
@@ -121,7 +97,7 @@ theorem card_le_card_fixed_sq [Finite G] {Q : Subgroup G} (hQ : CFSG.Open.IsElem
     congrArg Subtype.val (hQ.1.is_comm.comm (⟨a, ha⟩ : Q) ⟨b, hb⟩)
   have hinv : ∀ a ∈ Q, a⁻¹ = a := fun a ha =>
     inv_eq_of_mul_eq_one_left (by rw [← pow_two]; exact hQ.2 a ha)
-  have huu : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu
+  have huu : u * u = 1 := mul_self_of_orderOf_eq_two hu
   let E : Subgroup G := Q ⊓ Subgroup.centralizer ({u} : Set G)
   let c : Q →* Q :=
     { toFun := fun v => ⟨(v : G)⁻¹ * (u⁻¹ * v * u), Q.mul_mem (Q.inv_mem v.2) (hQu v v.2)⟩

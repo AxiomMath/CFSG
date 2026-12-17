@@ -13,10 +13,6 @@ open Subgroup CFSG
 
 universe u
 
-theorem layer_eq_top_of_isQuasisimple {M : Type*} [Group M] (hM : IsQuasisimple M) :
-    layer M = ⊤ :=
-  CFSG.WholeGroup.layer_eq_top_of_isQuasisimple hM
-
 theorem evenRank_le_of_pRank_le {Y : Type*} [Group Y] [Finite Y] {m : ℕ}
     (h : ∀ r : ℕ, r.Prime → r ≠ 2 → pRank r Y ≤ m) : CFSG.Assembly.evenRank Y ≤ m := by
   apply csSup_le'
@@ -25,15 +21,6 @@ theorem evenRank_le_of_pRank_le {Y : Type*} [Group Y] [Finite Y] {m : ℕ}
     _ ≤ CFSG.Open.pRank r (⊤ : Subgroup Y) := CFSG.SectionRank.pRank_mono hr.one_lt le_top
     _ = pRank r Y := (CFSG.SectionRank.pRank_eq_open_pRank_top r Y).symm
     _ ≤ m := h r hr hr2
-
-theorem isElementaryAbelian_map_mulEquiv {A B : Type*} [Group A] [Group B] {p : ℕ}
-    (e : A ≃* B) {U : Subgroup A} (hU : IsElementaryAbelian p U) :
-    IsElementaryAbelian p (U.map e.toMonoidHom) ∧
-      Nat.card (U.map e.toMonoidHom) = Nat.card U :=
-  ⟨(CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p _).mpr
-      (CFSG.SectionRank.isElemAbelian_map
-        ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p U).mp hU) e.toMonoidHom),
-    Subgroup.card_map_of_injective e.injective⟩
 
 theorem even_center_section_small_rank_central_cover {G : Type u} [Group G] [Finite G] (m : ℕ)
     (he : CFSG.Assembly.evenRank G ≤ m) {M : Type*} [Group M] [Finite M] (hM : IsQuasisimple M)
@@ -66,7 +53,7 @@ theorem even_center_section_small_rank_central_cover {G : Type u} [Group G] [Fin
     obtain ⟨y', hy', hyy⟩ := h2 y.2
     rwa [show y' = y from Subtype.ext hyy] at hy'
   obtain ⟨hKperf, hCn, hCnil, hCsyl, -, -, -, -, -⟩ :=
-    CFSG.SectionRank.minimal_semisimple_cover (layer_eq_top_of_isQuasisimple hM) πK hπKs hmin
+    CFSG.SectionRank.minimal_semisimple_cover (WholeGroup.layer_eq_top_of_isQuasisimple hM) πK hπKs hmin
   set C : Subgroup K := (center M).comap πK with hC
   have hCZ : Function.Surjective ((πK.comp C.subtype).codRestrict (center M)
       (fun x => x.2)) := by
@@ -159,7 +146,7 @@ theorem even_center_section_small_rank_central_cover {G : Type u} [Group G] [Fin
     have := congrArg iso h
     simpa using this
   obtain ⟨U, hU, hUcard⟩ := hS
-  obtain ⟨hU', hUcard'⟩ := isElementaryAbelian_map_mulEquiv iso.symm hU
+  obtain ⟨hU', hUcard'⟩ := PartOne.isElementaryAbelian_map_of_mulEquiv iso.symm hU
   exact high_two_rank_simple_odd_kernel_centralization m hYperf hYe φ.ker hkernil hkerodd hsimple
     hnonab ⟨_, hU', hUcard'.trans hUcard⟩
 

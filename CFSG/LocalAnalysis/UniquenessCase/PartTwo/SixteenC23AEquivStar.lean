@@ -24,7 +24,7 @@ theorem c23a_equiv_star (D : Data G) (h1217 : R1217 D) {V₀ V L K₀ : Subgroup
     le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
   have hMs1 : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer
-      (s15_Infra_le_normalizer_v1Sub (L := L) h.hyp125 hV)
+      (s15_LP_le_normalizer_v1Sub (L := L) h.hyp125 hV)
   have hle : V₀ ≤ v1Sub D.M V₀ V hV L := by rw [hV0]; exact bot_le
   let f : Vtil V₀ V hV →* Vtil (v1Sub D.M V₀ V hV L) V hV :=
     QuotientGroup.map (modNull V₀ V hV) (modNull (v1Sub D.M V₀ V hV L) V hV)

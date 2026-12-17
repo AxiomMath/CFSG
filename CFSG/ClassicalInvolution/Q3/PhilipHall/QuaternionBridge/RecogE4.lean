@@ -35,7 +35,7 @@ theorem tightCentTwinLift_of_q8RecogLie (h : Q8TwinRecogEx (fun Y _ _ => ExLie Y
     intro g
     exact Subtype.ext (Subgroup.mem_center_iff.mp hcZ g)
   have hNbot : TA3.fstarCenter Y ≠ ⊥ := fun hb' => hc1 (by simpa [hb'] using hcN)
-  rcases h _ B.simple B.nonab (cit3Below_mono hle hA) (tightBelow_mono hle hb) _ _ _
+  rcases h _ B.simple B.nonab (CFSG.ClassicalInvolution.Q3.CIT3Below.mono hle hA) (tightBelow_mono hle hb) _ _ _
       B.quot.datum B.quot.cls.1 B.quot.cls.2.1 B.quot.hyp B.aEmpty
       (isSubnormal_tightCore_map hd B.central B.two B.not_mem) B.quot.twin with hl | hx
   · exact good_of_hasLift_twin hd B.central B.two B.not_mem hl

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1421QA12Defs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Case2bD
 public import CFSG.Quasithin.EmptyFaithful.S1421QEx
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalStrong
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

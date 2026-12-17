@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeCfg
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111ElevenThreeAt
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81JZeroTwoHolds
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2Ambient3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -160,10 +162,10 @@ theorem AGL81CfgData.prime_dvd_card_jOne_of_two_dvd {p : ℕ} {P : Sylow p G}
   have hRJ₀ : R ≤ Subgroup.normalizer (J₀ : Set G) := hRHL.trans (le_normalizer_jZero H L)
   set D := J₀ ⊔ R with hD
   have hQD : Q ≤ Subgroup.normalizer (D : Set G) :=
-    CFSG.Goldschmidt.G310.le_normalizer_sup hQJ₀ hRmax.2.1
+    le_normalizer_sup' hQJ₀ hRmax.2.1
   have hpD : ¬ p ∣ Nat.card D := by
     intro hdvd
-    have hprod := card_sup_mul_card_inf_of_le_normalizer hRJ₀
+    have hprod := card_sup_mul_card_inf_of_normalizes hRJ₀
     rw [sup_comm] at hprod
     have h1 : p ∣ Nat.card R * Nat.card J₀ :=
       hprod ▸ Dvd.dvd.mul_right hdvd _

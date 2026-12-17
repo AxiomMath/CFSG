@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T6SylN
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -69,13 +71,6 @@ theorem exists_vb (h : T6Ctx N u p) {v : G} (hv : v = u ∨ v = N.z * u) :
         _ = (N.a * k * N.a⁻¹ * k) * w := by group
 
 
-omit [Finite G] in
-theorem sq_eq_one_of_odd {x : G} (hodd : Odd (orderOf x)) (h : x * x = 1) : x = 1 := by
-  have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h4 | h4
-  · exact orderOf_eq_one_iff.1 h4
-  · rw [h4] at hodd; exact absurd hodd (by decide)
-
 theorem v_inv_X (h : T6Ctx N u p) {v : G} (hv : v = u ∨ v = N.z * u) :
     (∀ x ∈ N.X₁, v * x * v⁻¹ = x⁻¹) ∧ (∀ x ∈ N.X₂, v * x * v⁻¹ = x⁻¹) := by
   obtain ⟨hz2, hu2, hzu, -⟩ := zu_facts h
@@ -100,9 +95,9 @@ theorem v_inv_X (h : T6Ctx N u p) {v : G} (hv : v = u ∨ v = N.z * u) :
 theorem v_fix_X (h : T6Ctx N u p) {v : G} (hv : v = u ∨ v = N.z * u) :
     (∀ x ∈ N.X₁, v * x = x * v → x = 1) ∧ (∀ x ∈ N.X₂, v * x = x * v → x = 1) := by
   obtain ⟨h1, h2⟩ := v_inv_X h hv
-  have hodd₁ : ∀ x ∈ N.X₁, Odd (orderOf x) := fun x hx => t6_odd_of_pGroup h.prime h.p_ne_two (X₁_pGroup h) hx
+  have hodd₁ : ∀ x ∈ N.X₁, Odd (orderOf x) := fun x hx => odd_orderOf_of_isPGroup h.prime h.p_ne_two (X₁_pGroup h) hx
   have hodd₂ : ∀ x ∈ N.X₂, Odd (orderOf x) := fun x hx =>
-    t6_odd_of_pGroup h.prime h.p_ne_two (R₂_pGroup N h.prime) (X₂_le_R₂ h hx)
+    odd_orderOf_of_isPGroup h.prime h.p_ne_two (R₂_pGroup N h.prime) (X₂_le_R₂ h hx)
   have key : ∀ x : G, (v * x * v⁻¹ = x⁻¹) → Odd (orderOf x) → v * x = x * v → x = 1 := by
     intro x hx hodd hc
     have : v * x * v⁻¹ = x := by rw [hc]; group
@@ -188,7 +183,7 @@ theorem Yv_K (h : T6Ctx N u p) {v b : G} (hv : v = u ∨ v = N.z * u) (hb1 : b *
       have := MulEquiv.orderOf_eq (MulAut.conj b) y
       simpa [MulAut.conj_apply] using this
     rw [this]
-    exact t6_odd_of_pGroup h.prime h.p_ne_two (R₂_pGroup N h.prime) hy.1
+    exact odd_orderOf_of_isPGroup h.prime h.p_ne_two (R₂_pGroup N h.prime) hy.1
   have hyv : y * v = v * y := Subgroup.mem_centralizer_singleton_iff.1 hy.2
   refine t6_pelt_K h ?_ hodd (v := N.z * v)
     (N.S.mul_mem h.sec5.loc.z_mem_S (v_mem_S h hv)) ?_
@@ -344,19 +339,6 @@ theorem Yv_inv_sub (h : T6Ctx N u p) (hq : N.q₁ = N.q₂) {v b : G} (hv : v = 
       omega
   exact Subgroup.eq_of_le_of_card_ge hB (by rw [hcard, hBc])
 
-
-theorem U_norm_X₁ (h : T6Ctx N u p) {g : G} (hg : g ∈ t2U N.z u) {x : G} (hx : x ∈ N.X₁) :
-    g * x * g⁻¹ ∈ N.X₁ := by
-  obtain ⟨hz2, hu2, hzu, -⟩ := zu_facts h
-  rcases (t2U_mem hz2 hu2 hzu).1 hg with rfl | rfl | rfl | rfl
-  · simpa using hx
-  · have := z_cent_X₁ h hx
-    rw [show N.z * x * N.z⁻¹ = x by rw [← this]; group]
-    exact hx
-  · rw [(v_inv_X h (Or.inl rfl)).1 x hx]
-    exact N.X₁.inv_mem hx
-  · rw [(v_inv_X h (Or.inr rfl)).1 x hx]
-    exact N.X₁.inv_mem hx
 
 theorem H_cent_X₁ (h : T6Ctx N u p) {k : G} (hk : k ∈ N.H) {y : G} (hy : ∀ x ∈ N.X₁, x * y = y * x) :
     ∀ x ∈ N.X₁, x * (k * y * k⁻¹) = (k * y * k⁻¹) * x := by

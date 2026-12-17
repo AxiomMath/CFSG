@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.CTP.StrongPL2
 public import CFSG.RankThree.PartOne.K159F.Witness
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -18,7 +20,7 @@ theorem card_ringEquiv_galoisField {p m : ℕ} [Fact p.Prime] (hm : m ≠ 0) :
   let : Fintype K := Fintype.ofFinite K
   let e : (K ≃+* K) ≃* (K ≃ₐ[ZMod p] K) := {
     toFun := fun sigma =>
-      AlgEquiv.ofRingEquiv (f := sigma) (by
+      AlgEquiv.ofCommutes (e := sigma) (by
         intro x
         have h :
             (sigma.toRingHom.comp (algebraMap (ZMod p) K) :

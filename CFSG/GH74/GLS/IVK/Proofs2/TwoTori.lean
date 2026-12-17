@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma118
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -10,16 +12,6 @@ open Subgroup CFSG.GH74.GLS.IVK CFSG.GorensteinWalter
 open scoped commutatorElement Pointwise
 
 section Arith
-
-theorem eight_dvd_sq_sub_one {u : ℕ} (hu : Odd u) : 8 ∣ u ^ 2 - 1 := by
-  obtain ⟨k, rfl⟩ := hu
-  have h : (2 * k + 1) ^ 2 - 1 = 8 * (k * (k + 1) / 2) := by
-    have h2 : 2 ∣ k * (k + 1) := (Nat.even_mul_succ_self k).two_dvd
-    obtain ⟨j, hj⟩ := h2
-    have : (2 * k + 1) ^ 2 = 8 * j + 1 := by nlinarith
-    rw [hj, Nat.mul_div_cancel_left _ (by norm_num)]
-    omega
-  exact ⟨_, h⟩
 
 end Arith
 
@@ -52,10 +44,10 @@ theorem pPrimeCore_dihedral_odd [NeZero k] (hk : Odd k) (φ : C ≃* DihedralGro
     have hodd : Odd (orderOf (φ c)) := by
       rw [MulEquiv.orderOf_eq]
       exact odd_orderOf_pPrimeCore (⟨c, hc⟩ : pPrimeCore 2 C)
-    obtain ⟨i, hi⟩ := exists_r_of_odd_orderOf hodd
+    obtain ⟨i, hi⟩ := exists_r_of_odd hodd
     rw [hR, Subgroup.mem_map_equiv]
     rw [MulEquiv.symm_symm, hi]
-    exact r_mem_zpowers i
+    exact GorensteinWalter.r_mem_zpowers_r_one i
   rw [← hRcard, le_antisymm hle hge]
 
 end PrimeCore

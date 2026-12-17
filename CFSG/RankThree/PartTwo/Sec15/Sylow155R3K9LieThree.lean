@@ -12,6 +12,7 @@ import CFSG.RankThree.PartTwo.Sec17.G1724J2
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import Certificates.Data.ExceptionalSL3
 import CFSG.RankThree.PartTwo.Sec4.RonanK429Rows
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -87,7 +88,7 @@ theorem k9_nine_G2_of_bridge (hb : LieOrderBridge) :
 theorem isCyclic_sylow_quotient {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (h : ∀ R : Sylow p G, IsCyclic R) {P : Subgroup G} (N : Subgroup P) [N.Normal] :
     ∀ R : Sylow p (P ⧸ N), IsCyclic R := fun R =>
-  Quasithin.F134.isCyclic_of_isPGroup_of_surjective (f := QuotientGroup.mk' N)
+  isCyclic_of_isPGroup_of_surjective (f := QuotientGroup.mk' N)
     (QuotientGroup.mk'_surjective N) (KFacts.isCyclic_sylow_subgroup P h) R R.isPGroup
 
 theorem isEmpty_quotEquiv_j2_of_isCyclic_sylow_five
@@ -98,7 +99,7 @@ theorem isEmpty_quotEquiv_j2_of_isCyclic_sylow_five
   refine ⟨fun e => ?_⟩
   have : Finite Blueprint.NativeSporadic.J2 := Finite.of_equiv _ e.toEquiv
   have hcyc : ∀ R : Sylow 5 Blueprint.NativeSporadic.J2, IsCyclic R := fun R =>
-    Quasithin.F134.isCyclic_of_isPGroup_of_surjective (f := e.toMonoidHom) e.surjective
+    isCyclic_of_isPGroup_of_surjective (f := e.toMonoidHom) e.surjective
       (isCyclic_sylow_quotient hS N) R R.isPGroup
   obtain ⟨T⟩ : Nonempty (Sylow 5 Blueprint.NativeSporadic.J2) := inferInstance
   exact absurd h5 (not_le.mpr (Nat.lt_succ_of_le
@@ -127,7 +128,7 @@ theorem isCyclic_sylow_five_projSL_two_three {e : ℕ} (he : 2 ≤ e) :
   have hPSL := CFSG.GorensteinWalter.psl2_sylow_isCyclic_of_coprime_field_card
     (GaloisField 3 e) hK h7 5 (by norm_num) hcop
   intro R
-  exact Quasithin.F134.isCyclic_of_isPGroup_of_surjective
+  exact isCyclic_of_isPGroup_of_surjective
     (f := (projSLEquivPSL (GaloisField 3 e)).symm.toMonoidHom)
     (MulEquiv.surjective _) hPSL R R.isPGroup
 
@@ -141,7 +142,7 @@ theorem rowOfK9_projSL_two_three_of_pRank
     have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     have : Finite (projSL 2 (GaloisField 3 e)) := Finite.of_equiv S eS.toEquiv
     have hS : ∀ R : Sylow 5 S, IsCyclic R := fun R =>
-      Quasithin.F134.isCyclic_of_isPGroup_of_surjective (f := eS.symm.toMonoidHom)
+      isCyclic_of_isPGroup_of_surjective (f := eS.symm.toMonoidHom)
         eS.symm.surjective (isCyclic_sylow_five_projSL_two_three h2) R R.isPGroup
     exact isEmpty_quotEquiv_j2_of_isCyclic_sylow_five h5 hS P N
 

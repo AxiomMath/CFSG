@@ -20,10 +20,6 @@ theorem isCharacteristicP_two_of_oddCore_noComponent {M : Type*} [Group M] [Fini
     rw [this, sSup_empty]
   exact isCharacteristicP_of_pPrimeCore_eq_bot_of_layer_eq_bot M 2 h1 h2
 
-theorem oddCore_eq_bot_of_pPrimeCore_two {G : Type*} [Group G] (h : CFSG.pPrimeCore 2 G = ⊥) :
-    CFSG.oddCore G = ⊥ :=
-  ((CFSG.oddCore_eq_piCore G).trans (CFSG.pPrimeCore_eq_piCore G 2).symm).trans h
-
 theorem oddCore_centralizer_eq_bot_of_innerModel {X C : Type} [Group X] [Group C] (θ : X ≃* C)
     (hZ : Subgroup.center C = ⊥)
     (h : ∀ H : Subgroup (MulAut C), (MulAut.conj : C →* MulAut C).range ≤ H →
@@ -51,30 +47,6 @@ theorem oddCore_centralizer_eq_bot_of_innerModel {X C : Type} [Group X] [Group C
   have h1 := h ρ.range hrange.ge (ρ z) hα hα2
   exact UnbalancedCatalog.EvenCatalog.oddCore_eq_bot_of_mulEquiv
     (UnbalancedCatalog.EvenCatalog.centralizerMapEquiv hinj z).symm
-    (oddCore_eq_bot_of_pPrimeCore_two h1)
-
-theorem center_eq_bot_of_simple_of_nonabelian {X : Type*} [Group X] [IsSimpleGroup X]
-    (h : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have ha : a ∈ Subgroup.center X := h1 ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
-
-theorem center_eq_bot_of_mulEquiv {X C : Type*} [Group X] [Group C] (θ : X ≃* C)
-    (h : Subgroup.center X = ⊥) : Subgroup.center C = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro c hc
-  have : θ.symm c ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff] at hc ⊢
-    intro y
-    have := hc (θ y)
-    apply θ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact this
-  rw [h, Subgroup.mem_bot] at this
-  have h2 := congrArg θ this
-  rwa [MulEquiv.apply_symm_apply, map_one] at h2
+    (CatalogueU.oddCore_eq_bot_of_pPrimeCore_two h1)
 
 end CFSG.RankThree.PartOne.K133X

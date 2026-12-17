@@ -148,9 +148,9 @@ theorem exists_central_mul_mem_normalizer
       _ = z := by rw [mul_assoc, ← hcz, inv_mul_cancel_left]
   refine ⟨c, hcK, hcC, Gen.mem_normalizer_sup_zpowers ?_ ?_⟩
   · rw [hconjf]
-    exact Subgroup.mul_mem _ (Subgroup.zpow_mem _ (mem_sup_right (mem_zpowers z)) s)
-      (mem_sup_left (mem_zpowers f))
+    exact Subgroup.mul_mem _ (Subgroup.zpow_mem _ (Subgroup.mem_sup_right (mem_zpowers z)) s)
+      (Subgroup.mem_sup_left (mem_zpowers f))
   · rw [hconjz]
-    exact mem_sup_right (mem_zpowers z)
+    exact Subgroup.mem_sup_right (mem_zpowers z)
 
 end GL83.I243

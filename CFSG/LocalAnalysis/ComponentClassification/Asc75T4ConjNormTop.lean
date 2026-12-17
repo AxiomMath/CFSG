@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Top
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -20,7 +21,7 @@ theorem normalIn_twoPrimeLayerIn_of_normalIn {A D M : Subgroup G} (hA : TightlyE
   have hinf : K ⊓ oddCoreIn M = oddCoreIn K := by
     refine le_antisymm (le_oddCoreIn (normalIn_of_le_normalizer inf_le_left ?_)
       ((odd_card_oddCoreIn _).of_dvd_nat (card_dvd_of_le inf_le_right))) ?_
-    · exact (le_inf le_normalizer (hKM.trans hON)).trans (inf_normalizer_le_normalizer_inf _ _)
+    · exact (le_inf le_normalizer (hKM.trans hON)).trans (normalizer_inf_le_normalizer_inf _ _)
     · exact le_inf (oddCoreIn_le K)
         ((oddCoreIn_le_of_normalIn hKD).trans (oddCoreIn_le_of_normalIn hDM))
   have hKsub : (quotImage M K).IsSubnormal :=

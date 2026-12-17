@@ -3,19 +3,13 @@ module
 public import CFSG.Quasithin.SteinbergBQDegreeThreeAutomizer
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.Quasithin.H13.NQCat
 
 open Subgroup Module
-
-theorem derivedSeries_eq_top_of_isPerfect {G : Type*} [Group G] [Group.IsPerfect G] (n : ℕ) :
-    Subgroup.derivedSeries G n = ⊤ := by
-  induction n with
-  | zero => exact Subgroup.derivedSeries_zero G
-  | succ n ih =>
-    rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, Group.IsPerfect.commutator_eq_top]
 
 theorem map_perfectResidual_comap_eq {G X : Type*} [Group G] [Group X] [Finite G] (π : G →* X)
     (hπ : Function.Surjective π) {B : Subgroup X} (hB : ⁅B, B⁆ = B) :
@@ -93,7 +87,7 @@ theorem commute_of_normal_coprime_of_finrank_three {k V : Type*} [Field k] {p : 
     (normal_subgroupOf_iff_le_normalizer hNB).mp hNn
   have hBP : B.comap π ≤ normalizer (P : Set Γ) :=
     ((comap_mono hBN).trans (le_normalizer_comap π)).trans
-      (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   set H : Subgroup Γ := (CFSG.perfectResidual (B.comap π)).map (B.comap π).subtype with hHdef
   have hHB : H.map π = B := map_perfectResidual_comap_eq π hπs hB
   have hHperf : ⁅H, H⁆ = H := by

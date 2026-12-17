@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Misc.YamakiS7
 public import CFSG.Certificates.Kernel.LocalQTPermSound
 public import Certificates.Data.YamakiS7
+import CFSG.Init.Core
 
 public section
 
@@ -87,7 +88,7 @@ theorem evalK_code (σ : Perm (Fin 7)) :
     rfl
 
 theorem isOrd5_of_ord5K (y : Perm (Fin 7)) (h : ord5K (code y) = true) : IsOrd5 y := by
-  rw [ord5K, letB_eq, letB_eq, code_mul (by norm_num), code_mul (by norm_num),
+  rw [ord5K, Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', code_mul (by norm_num), code_mul (by norm_num),
     code_mul (by norm_num), one_eq, andB_iff, notB_iff, beq_code (by norm_num),
     beq_code (by norm_num)] at h
   have e : y ^ 5 = y * y * (y * y) * y := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
@@ -98,7 +99,7 @@ theorem wordsK_iff (s : ℕ) :
   | [] => by simp [wordsK]
   | w :: W => by
     change orB (letB (evalK s w) ord5K) (wordsK s W) = true ↔ _
-    rw [orB_iff, letB_eq, wordsK_iff s W]
+    rw [orB_iff, Misc.E6Std.letB_eq', wordsK_iff s W]
     simp
 
 theorem mem_wordsOfLength : ∀ (k : ℕ) (v : List (Fin 5)), v.length = k → v ∈ wordsOfLength k
@@ -135,7 +136,7 @@ theorem s7Ok_of_s7F (σ : Perm (Fin 7)) (h : s7F (code σ) = true) :
   simp only [s7Ok, Bool.or_eq_true, decide_eq_true_eq, List.any_eq_true]
   rcases h with h0 | h1 | h2 | ⟨w, hw, h3⟩
   · refine Or.inl (Or.inl (Or.inl (Fin.ext ?_)))
-    exact (img_code (by norm_num) σ 0).symm.trans (beq_iff.mp h0)
+    exact (img_code (by norm_num) σ 0).symm.trans (beq_eq_true.mp h0)
   · exact Or.inl (Or.inl (Or.inr (inL32_of_l32K _ h1)))
   · exact Or.inl (Or.inr (inL32_of_l32K _ h2))
   · right

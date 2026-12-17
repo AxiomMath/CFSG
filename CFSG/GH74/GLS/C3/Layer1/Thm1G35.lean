@@ -34,7 +34,7 @@ theorem b_thm1_L35_rel_proved
     · exact E.false_of_card8 hG hVW h8 hA7
   ·
     have hle : layerI K f ⊔ pPrimeCoreOf 2 (pumpJ K f) ≤ pumpJ K f :=
-      sup_le (Thm1.layerI_le_pumpJ K f) (Thm1.pPrimeCoreOf_le_self _)
+      sup_le (Thm1.layerI_le_pumpJ K f) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _)
     have hlt : layerI K f ⊔ pPrimeCoreOf 2 (pumpJ K f) < pumpJ K f :=
       lt_of_le_of_ne hle (Ne.symm hJ)
     obtain ⟨⟨w, -, hw⟩, hS⟩ := hL34r G hG hNo x y K T f cfg.fmax cfg.setup cfg.mem hlt h5
@@ -55,7 +55,7 @@ theorem b_thm1_L35_rel_proved
         have hshapeJ := Thm1.kBar_model_of_U2 hG h102 hL34 hw
         have h5J : ¬ HasL2Model (kBar (pumpJ K f)) (fun q => q = 5) := by
           intro h'
-          have := Thm1L34.ordA_one_inj (q := 5 ^ 2) (q' := 5) (by decide) (by decide)
+          have := ComponentClassification.GSThmB.Catalog7Std.Om8.eq_of_ordA_one_eq_odd (q := 5 ^ 2) (q' := 5) (by decide) (by decide)
             ((Thm1L34.card_kBar_of_hasL2Model h).symm.trans (Thm1L34.card_kBar_of_hasL2Model h'))
           omega
         obtain ⟨T', hT'⟩ := Thm1.exists_setup1D f (pumpJ K f)

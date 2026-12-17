@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2FamilyPair
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapParam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,16 +46,7 @@ theorem map_conj_perfectCore_inf_centralizer [Finite G] (g : G) (X Y : Subgroup 
       perfectCore (centralizer ((X.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) ⊓
         centralizer ((Y.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G)) := by
   rw [CFSG.Quasithin.map_perfectCore, Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective,
-    ← centralizer_map_mulAut_ovl, ← centralizer_map_mulAut_ovl]
-
-theorem map_conj_mul {N : Type*} [Group N] (H : Subgroup N) (a b : N) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  refine MonoidHom.ext fun x => ?_
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
+    ← centralizer_map_mulAut, ← centralizer_map_mulAut]
 
 end Conj
 
@@ -71,10 +65,6 @@ theorem ovlRoot_eq_tri :
     ovlRoot 2 = triRootA4 ∧ ovlRoot 1 = triRootG3 ∧ ovlRoot 0 = triRootEps := by
   refine ⟨?_, ?_, ?_⟩ <;> funext i <;> fin_cases i <;> rfl
 
-theorem map_conj_inv_eq_of_map_conj_eq {M : Type*} [Group M] {H H' : Subgroup M} {n : M}
-    (h : H.map (MulAut.conj n).toMonoidHom = H') : H'.map (MulAut.conj n⁻¹).toMonoidHom = H := by
-  rw [← h, Subgroup.map_map, conj_inv_comp_conj, Subgroup.map_id]
-
 variable {k : Type} [Field k] (ι : k →+* K) {A : Subgroup (ModGL TwistTag.E6.tag K)}
   (hA : A ≤ thetaRankOneGroup ι)
 
@@ -90,7 +80,7 @@ theorem triN2_facts (σ : K →+* K) :
   refine ⟨?_, ?_⟩
   · rw [h2']
     exact map_conj_le_rootRankOneGroup_tri hA triWord2 t2 t2'
-  · rw [h0', ← map_conj_inv_eq_of_map_conj_eq (map_conj_rootRankOneGroup_tri ι triWord2 hrE e2 e2'),
+  · rw [h0', ← map_conj_inv_eq (map_conj_rootRankOneGroup_tri ι triWord2 hrE e2 e2'),
       ← thetaRankOneGroup_eq_rootRankOneGroup_tri]
     exact Subgroup.map_mono hA
 
@@ -106,7 +96,7 @@ theorem triN3_facts (σ : K →+* K) :
   refine ⟨?_, ?_⟩
   · rw [h1']
     exact map_conj_le_rootRankOneGroup_tri hA triWord3 t3 t3'
-  · rw [h0', ← map_conj_inv_eq_of_map_conj_eq (map_conj_rootRankOneGroup_tri ι triWord3 hrE e3 e3'),
+  · rw [h0', ← map_conj_inv_eq (map_conj_rootRankOneGroup_tri ι triWord3 hrE e3 e3'),
       ← thetaRankOneGroup_eq_rootRankOneGroup_tri]
     exact Subgroup.map_mono hA
 
@@ -131,13 +121,13 @@ theorem triN23_facts (σ : K →+* K) :
         TwistedE6Pilot.rootRankOneGroup ι triRootA4 :=
     map_conj_rootRankOneGroup_tri ι triWord3 hrA4 a3 a3'
   refine ⟨?_, ?_⟩
-  · rw [Subgroup.coe_mul, Subgroup.coe_inv, map_conj_mul, h2',
-      ← map_conj_inv_eq_of_map_conj_eq hJ2]
+  · rw [Subgroup.coe_mul, Subgroup.coe_inv, map_conj_mul_eq, h2',
+      ← map_conj_inv_eq hJ2]
     refine Subgroup.map_mono ?_
     rw [← h1']
     exact hN3.1
-  · rw [Subgroup.coe_mul, Subgroup.coe_inv, _root_.mul_inv_rev, inv_inv, map_conj_mul, h2',
-      ← map_conj_inv_eq_of_map_conj_eq hJ3]
+  · rw [Subgroup.coe_mul, Subgroup.coe_inv, _root_.mul_inv_rev, inv_inv, map_conj_mul_eq, h2',
+      ← map_conj_inv_eq hJ3]
     refine Subgroup.map_mono ?_
     rw [← h2']
     exact hN2.1
@@ -224,7 +214,7 @@ theorem twistOn_pair_n23 [Finite K] [CharP K 2] (hk : Nat.card k = 2)
     have hn' : (triN2 σ : ModGL TwistTag.E6.tag K) * (m : ModGL TwistTag.E6.tag K) =
         (triN3 σ : ModGL TwistTag.E6.tag K) := by rw [← Subgroup.coe_mul, hn]
     rw [map_conj_perfectCore_inf_centralizer, ← modelToG_map_conj, ← modelToG_map_conj,
-      ← map_conj_mul, hn', triOverlap]
+      ← map_conj_mul_eq, hn', triOverlap]
   have hF : ∀ x, twistHom TwistTag.E6 K σ ((triN2 σ : ModGL TwistTag.E6.tag K) * x *
       (triN2 σ : ModGL TwistTag.E6.tag K)⁻¹) = (triN2 σ : ModGL TwistTag.E6.tag K) *
         twistHom TwistTag.E6 K σ x * (triN2 σ : ModGL TwistTag.E6.tag K)⁻¹ := fun x => by

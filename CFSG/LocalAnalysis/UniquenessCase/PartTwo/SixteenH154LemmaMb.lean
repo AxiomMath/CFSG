@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154LemmaMa
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC34UniqueP
 public import CFSG.Goldschmidt.Steps.G37Proj
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,135 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma s16h_mb_conj_eq_self {K : Subgroup G} {g : G}
-    (h : ∀ z ∈ K, g * z = z * g) {z : G} (hz : z ∈ K) :
-    g * z * g⁻¹ = z := by
-  rw [h z hz]
-  group
-
-omit [Finite G] in
-private lemma s16h_mb_map_conj_eq_of_centralizes {K : Subgroup G} {g : G}
-    (h : ∀ z ∈ K, g * z = z * g) : K.map (MulAut.conj g).toMonoidHom = K := by
-  apply le_antisymm
-  · intro z hz
-    obtain ⟨z', hz', hz'eq⟩ := Subgroup.mem_map.mp hz
-    rw [← hz'eq]
-    change g * z' * g⁻¹ ∈ K
-    rw [s16h_mb_conj_eq_self h hz']
-    exact hz'
-  · intro z hz
-    refine Subgroup.mem_map.mpr ⟨z, hz, ?_⟩
-    change g * z * g⁻¹ = z
-    exact s16h_mb_conj_eq_self h hz
-
-omit [Finite G] in
-private lemma s16h_mb_Z₁_le {M B₀ Y Z₁ : Subgroup G} {x : G}
-    (hB : s16h_MixedCfg M B₀ Y Z₁ x) : Z₁ ≤ Y := by
-  rw [hB.sup]; exact le_sup_left
-
-omit [Finite G] in
-private lemma s16h_mb_Z₂_le {M B₀ Y Z₁ : Subgroup G} {x : G}
-    (hB : s16h_MixedCfg M B₀ Y Z₁ x) :
-    Z₁.map (MulAut.conj x).toMonoidHom ≤ Y := by
-  rw [hB.sup]; exact le_sup_right
-
-omit [Finite G] in
-private lemma s16h_mb_Z₂_ne_Z₁ {Z₁ : Subgroup G} {x e : G}
-    (heZ₁ : ∀ z ∈ Z₁, e * z = z * e)
-    (heZ₂ : ∃ z ∈ Z₁.map (MulAut.conj x).toMonoidHom, e * z ≠ z * e) :
-    Z₁.map (MulAut.conj x).toMonoidHom ≠ Z₁ := by
-  intro h
-  obtain ⟨z, hz, hne⟩ := heZ₂
-  exact hne (heZ₁ z (h ▸ hz))
-
-omit [Finite G] in
-private lemma s16h_mb_Z₂_map_conj_e {M B₀ Y Z₁ : Subgroup G} {x e : G}
-    (hB : s16h_MixedCfg M B₀ Y Z₁ x) (heM : e ∈ M)
-    (heZ₁ : ∀ z ∈ Z₁, e * z = z * e)
-    (heZ₂ : ∃ z ∈ Z₁.map (MulAut.conj x).toMonoidHom, e * z ≠ z * e) :
-    (Z₁.map (MulAut.conj x).toMonoidHom).map (MulAut.conj e).toMonoidHom =
-      Z₁.map (MulAut.conj x).toMonoidHom := by
-  rcases hB.perm e heM with ⟨-, h2⟩ | ⟨h1, -⟩
-  · exact h2
-  · exact absurd (h1 ▸ s16h_mb_map_conj_eq_of_centralizes heZ₁)
-      (s16h_mb_Z₂_ne_Z₁ heZ₁ heZ₂)
-
-omit [Finite G] in
-private lemma s16h_mb_Z₂_map_conj_x {M B₀ Y Z₁ : Subgroup G} {x e : G}
-    (hB : s16h_MixedCfg M B₀ Y Z₁ x)
-    (heZ₁ : ∀ z ∈ Z₁, e * z = z * e)
-    (heZ₂ : ∃ z ∈ Z₁.map (MulAut.conj x).toMonoidHom, e * z ≠ z * e) :
-    (Z₁.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x).toMonoidHom = Z₁ := by
-  rcases hB.perm x hB.mem with ⟨h1, -⟩ | ⟨-, h2⟩
-  · exact absurd h1 (s16h_mb_Z₂_ne_Z₁ heZ₁ heZ₂)
-  · exact h2
-
-omit [Finite G] in
-private lemma s16h_mb_f_mem_M {M B₀ Y Z₁ : Subgroup G} {x e : G}
-    (hB : s16h_MixedCfg M B₀ Y Z₁ x) (heM : e ∈ M) : x * e * x⁻¹ ∈ M :=
-  M.mul_mem (M.mul_mem hB.mem heM) (M.inv_mem hB.mem)
-
-omit [Finite G] in
-private lemma s16h_mb_f_pow {x e : G} {q : ℕ} (heq : e ^ q = 1) :
-    (x * e * x⁻¹) ^ q = 1 := by
-  have h : ((MulAut.conj x).toMonoidHom e) ^ q = 1 := by
-    rw [← map_pow, heq, map_one]
-  simpa using h
-
-omit [Finite G] in
-private lemma s16h_mb_f_centralizes_Z₂ {Z₁ : Subgroup G} {x e : G}
-    (heZ₁ : ∀ z ∈ Z₁, e * z = z * e) :
-    ∀ z ∈ Z₁.map (MulAut.conj x).toMonoidHom,
-      (x * e * x⁻¹) * z = z * (x * e * x⁻¹) := by
-  intro z hz
-  obtain ⟨z', hz', rfl⟩ := Subgroup.mem_map.mp hz
-  change (MulAut.conj x).toMonoidHom e * (MulAut.conj x).toMonoidHom z' =
-    (MulAut.conj x).toMonoidHom z' * (MulAut.conj x).toMonoidHom e
-  rw [← map_mul, heZ₁ z' hz', map_mul]
-
-omit [Finite G] in
-private lemma s16h_mb_f_moves_Z₁ {M B₀ Y Z₁ : Subgroup G} {x e : G}
-    (hB : s16h_MixedCfg M B₀ Y Z₁ x)
-    (heZ₁ : ∀ z ∈ Z₁, e * z = z * e)
-    (heZ₂ : ∃ z ∈ Z₁.map (MulAut.conj x).toMonoidHom, e * z ≠ z * e) :
-    ∃ z₁ ∈ Z₁, (x * e * x⁻¹) * z₁ * (x * e * x⁻¹)⁻¹ ≠ z₁ := by
-  have heZ₂' := heZ₂
-  obtain ⟨z₂, hz₂, hne⟩ := heZ₂'
-  refine ⟨x * z₂ * x⁻¹, ?_, ?_⟩
-  · have hZ₂x : (Z₁.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x).toMonoidHom = Z₁ :=
-      s16h_mb_Z₂_map_conj_x (M := M) (B₀ := B₀) (Y := Y) (Z₁ := Z₁) (x := x) (e := e)
-        hB heZ₁ heZ₂
-    rw [← hZ₂x]
-    exact Subgroup.mem_map_of_mem _ hz₂
-  · intro h
-    apply hne
-    have h' := congrArg (fun t => x⁻¹ * t * x) h
-    have hconj : e * z₂ * e⁻¹ = z₂ := by
-      rw [show x⁻¹ * ((x * e * x⁻¹) * (x * z₂ * x⁻¹) * (x * e * x⁻¹)⁻¹) * x
-            = e * z₂ * e⁻¹ from by group,
-          show x⁻¹ * (x * z₂ * x⁻¹) * x = z₂ from by group] at h'
-      exact h'
-    calc e * z₂ = e * z₂ * e⁻¹ * e := by group
-      _ = z₂ * e := by rw [hconj]
-
-omit [Finite G] in
-private lemma s16h_mb_f_mem_B₀ {M B₀ Y Z₁ : Subgroup G} {x e : G}
-    (hB : s16h_MixedCfg M B₀ Y Z₁ x) (heM : e ∈ M)
-    (heZ₁ : ∀ z ∈ Z₁, e * z = z * e)
-    (heZ₂ : ∃ z ∈ Z₁.map (MulAut.conj x).toMonoidHom, e * z ≠ z * e) :
-    x * e * x⁻¹ ∈ B₀ := by
-  rw [hB.stab _ (s16h_mb_f_mem_M hB heM)]
-  rcases hB.perm (x * e * x⁻¹) (s16h_mb_f_mem_M hB heM) with ⟨h1, -⟩ | ⟨-, h2⟩
-  · exact h1
-  · exfalso
-    have hZ₂f : (Z₁.map (MulAut.conj x).toMonoidHom).map
-        (MulAut.conj (x * e * x⁻¹)).toMonoidHom = Z₁.map (MulAut.conj x).toMonoidHom :=
-      s16h_mb_map_conj_eq_of_centralizes
-        (K := Z₁.map (MulAut.conj x).toMonoidHom) (g := x * e * x⁻¹)
-        (s16h_mb_f_centralizes_Z₂ (x := x) heZ₁)
-    exact (s16h_mb_Z₂_ne_Z₁ heZ₁ heZ₂) (h2.symm.trans hZ₂f).symm
 
 omit [Finite G] in
 private lemma s16h_mb_dvd_of_zpow_centralizes {x z : G} {q : ℕ} (hq : q.Prime)
@@ -185,12 +57,12 @@ private lemma s16h_mb_commutator_mem_centralizer {M B₀ Y Z₁ : Subgroup G} {x
     (heZ₁ : ∀ z ∈ Z₁, e * z = z * e)
     (heZ₂ : ∃ z ∈ Z₁.map (MulAut.conj x).toMonoidHom, e * z ≠ z * e) :
     e * (x * e * x⁻¹) * e⁻¹ * (x * e * x⁻¹)⁻¹ ∈ centralizer (Y : Set G) := by
-  have hfM : x * e * x⁻¹ ∈ M := s16h_mb_f_mem_M hB heM
-  have hfB : x * e * x⁻¹ ∈ B₀ := s16h_mb_f_mem_B₀ hB heM heZ₁ heZ₂
+  have hfM : x * e * x⁻¹ ∈ M := s16h_mixed_f_mem_M hB heM
+  have hfB : x * e * x⁻¹ ∈ B₀ := s16h_mixed_f_mem_B₀ hB heM heZ₁ heZ₂
   have hfZ₁map : Z₁.map (MulAut.conj (x * e * x⁻¹)).toMonoidHom = Z₁ :=
     (hB.stab _ hfM).mp hfB
   have heZ₂map : (Z₁.map (MulAut.conj x).toMonoidHom).map (MulAut.conj e).toMonoidHom =
-      Z₁.map (MulAut.conj x).toMonoidHom := s16h_mb_Z₂_map_conj_e hB heM heZ₁ heZ₂
+      Z₁.map (MulAut.conj x).toMonoidHom := s16h_mixed_Z₂_map_conj_e hB heM heZ₁ heZ₂
   have hfN : x * e * x⁻¹ ∈ normalizer (Z₁ : Set G) :=
     (Subgroup.mem_normalizer_iff_map_conj_eq).mpr hfZ₁map
   have hf_invN : (x * e * x⁻¹)⁻¹ ∈ normalizer (Z₁ : Set G) :=
@@ -324,11 +196,11 @@ theorem s16h_mixed_uniqueMax (D : Data G) (h61 : UC6.R6_1 D) {B₀ Y Z₁ : Subg
   let N : Subgroup G := D.M ⊓ normalizer (S : Set G)
   change UniqueMax D.M N
   let f : G := x * e * x⁻¹
-  have hfM : f ∈ D.M := s16h_mb_f_mem_M hB heM
+  have hfM : f ∈ D.M := s16h_mixed_f_mem_M hB heM
   have hnormC : D.M ≤ normalizer (C : Set G) := by
     have h1 : D.M ≤ normalizer (D.M : Set G) := D.M.le_normalizer
     have h2 : D.M ≤ normalizer (centralizer (Y : Set G) : Set G) :=
-      CFSG.Goldschmidt.G37.normalizer_le_normalizer_centralizer hB.norm
+      seven_eight_core_mod_le_normalizer_centralizer hB.norm
     have h3 := (le_inf h1 h2).trans
       (Subgroup.inf_normalizer_le_normalizer_inf (H := D.M)
         (K := centralizer (Y : Set G)))
@@ -345,7 +217,7 @@ theorem s16h_mixed_uniqueMax (D : Data G) (h61 : UC6.R6_1 D) {B₀ Y Z₁ : Subg
     have h := D.sylowM.inf_of_le_normalizer (N := C) inf_le_left hnormC
     rwa [hSyleq] at h
   have hfr : D.M ≤ C ⊔ N :=
-    uc22p22t_frattini_sup (q := 2) (H := D.M) (K := C) (S := S) inf_le_left hnormC hSylC
+    RankThreeUC.AGL81C.frattini_le_sup_normalizer (q := 2) (H := D.M) (K := C) (S := S) inf_le_left hnormC hSylC
   have hsup : C ⊔ N = D.M := le_antisymm (sup_le inf_le_left inf_le_left) hfr
   let C' : Subgroup ↥D.M := C.subgroupOf D.M
   let N' : Subgroup ↥D.M := N.subgroupOf D.M
@@ -386,7 +258,7 @@ theorem s16h_mixed_uniqueMax (D : Data G) (h61 : UC6.R6_1 D) {B₀ Y Z₁ : Subg
     intro hmem
     obtain ⟨z, hz, hne'⟩ := heZ₂
     exact hne' (((Subgroup.mem_centralizer_iff.mp hmem.2) z
-      (s16h_mb_Z₂_le hB hz)).symm)
+      (s16h_mixed_Z₂_le hB hz)).symm)
   have hehatne : ehat ≠ 1 := by
     intro h1
     apply he_notC
@@ -394,8 +266,8 @@ theorem s16h_mixed_uniqueMax (D : Data G) (h61 : UC6.R6_1 D) {B₀ Y Z₁ : Subg
     exact Subgroup.mem_subgroupOf.mp h2
   have hf_notC : f ∉ C := by
     intro hmem
-    obtain ⟨z₁, hz₁, hne₁⟩ := s16h_mb_f_moves_Z₁ hB heZ₁ heZ₂
-    have hcommz := (Subgroup.mem_centralizer_iff.mp hmem.2) z₁ (s16h_mb_Z₁_le hB hz₁)
+    obtain ⟨z₁, hz₁, hne₁⟩ := s16h_mixed_f_moves_Z₁ hB heZ₁ heZ₂
+    have hcommz := (Subgroup.mem_centralizer_iff.mp hmem.2) z₁ (s16h_mixed_Z₁_le hB hz₁)
     apply hne₁
     calc f * z₁ * f⁻¹ = z₁ * f * f⁻¹ := by rw [← hcommz]
       _ = z₁ := by group
@@ -471,7 +343,7 @@ theorem s16h_mixed_uniqueMax (D : Data G) (h61 : UC6.R6_1 D) {B₀ Y Z₁ : Subg
       simpa [e', f'] using h
     obtain ⟨z₂, hz₂, hne₂⟩ := heZ₂
     have hcentral : f * (e ^ k)⁻¹ ∈ centralizer (Y : Set G) := hmemG.2
-    have hcommz := (Subgroup.mem_centralizer_iff.mp hcentral) z₂ (s16h_mb_Z₂_le hB hz₂)
+    have hcommz := (Subgroup.mem_centralizer_iff.mp hcentral) z₂ (s16h_mixed_Z₂_le hB hz₂)
     have hfz₂ : f * z₂ = z₂ * f := s16h_mb_f_centralizes_Z₂ (x := x) heZ₁ z₂ hz₂
     have h1 : z₂ * (f * (e ^ k)⁻¹) = f * z₂ * (e ^ k)⁻¹ := by
       rw [hfz₂]; group
@@ -539,7 +411,7 @@ theorem s16h_mixed_uniqueMax (D : Data G) (h61 : UC6.R6_1 D) {B₀ Y Z₁ : Subg
   have hS₁N : S₁ ≤ N := by
     rintro a ⟨b, hb, rfl⟩
     exact Subgroup.mem_subgroupOf.mp b.2
-  exact s16c34_uniqueMax_of_noncyclic D h61 hq hS₁p hS₁c hS₁N inf_le_left
+  exact c23_uniqueMax_of_noncyclic D h61 hq hS₁p hS₁c hS₁N inf_le_left
 
 theorem s16h_inCalW_of_mixed (D : Data G) (h61 : UC6.R6_1 D) {B₀ Y Z₁ : Subgroup G} {x : G}
     (hB : s16h_MixedCfg D.M B₀ Y Z₁ x) {q : ℕ} (hq : q ∈ D.sig) {e : G} (heM : e ∈ D.M)

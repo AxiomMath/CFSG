@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.BkP89J2Spec
 public import CFSG.GH74.Generic.S45.LEvSporLeaf23
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -273,21 +274,6 @@ theorem j2CentFacts_model : J2CentFacts ↥j2P tAj Ej := by
 end Model
 
 
-theorem card_cent_subtype {G : Type*} [Group G] (H : Subgroup G) (s : ↥H) :
-    Nat.card ↥(centralizer ({s} : Set ↥H)) =
-      Nat.card ↥(H ⊓ centralizer ({(s : G)} : Set G)) := by
-  have h : centralizer ({s} : Set ↥H) = (H ⊓ centralizer ({(s : G)} : Set G)).subgroupOf H := by
-    ext x
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro hx
-      exact ⟨x.2, congrArg Subtype.val hx⟩
-    · intro hx
-      exact Subtype.ext hx.2
-  rw [h]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-
 theorem card_cent_symm {Q Q' : Type*} [Group Q] [Group Q'] (φ : Q ≃* Q') (t' : Q') :
     Nat.card ↥(centralizer ({φ.symm t'} : Set Q)) = Nat.card ↥(centralizer ({t'} : Set Q')) := by
   rw [centralizer_singleton_symm, Subgroup.card_map_of_injective φ.symm.injective]
@@ -324,7 +310,7 @@ theorem j2_cent_facts
     have h240 : Nat.card ↥(j2P ⊓ centralizer ({tp 315 j2Row2B.rep} : Set (Equiv.Perm (Fin 315)))) =
         240 := ((j2_rows_spec.1 j2Row2B j2Row2B_mem).2.2.2.2).trans j2Row2B_centOrder
     have hc : Nat.card ↥(centralizer ({φ₀ t} : Set ↥j2P)) = 240 := by
-      rw [card_cent_subtype j2P (φ₀ t), hgt, inf_comm, card_cent_conj hg, inf_comm]
+      rw [card_centralizer_subgroup j2P (φ₀ t), hgt, inf_comm, card_cent_conj hg, inf_comm]
       exact h240
     rw [← hcardC, hc] at h128
     omega

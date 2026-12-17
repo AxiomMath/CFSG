@@ -106,10 +106,6 @@ theorem maskOf_mul (u v : W11) : maskOf (u * v) = maskOf u ^^^ maskOf v := by
   refine toW_inj (maskOf_lt _) (Nat.xor_lt_two_pow (maskOf_lt u) (maskOf_lt v)) ?_
   rw [toW_maskOf, toW_xor, toW_maskOf, toW_maskOf]
 
-theorem inv_eq_self_W11 (v : W11) : v⁻¹ = v := by
-  conv_lhs => rw [← toW_maskOf v]
-  rw [toW_inv, toW_maskOf]
-
 theorem mem_W0_iff_maskOf (v : W11) : v ∈ W0 ↔ maskOf v ∈ combos w0Basis := by
   constructor
   · rintro ⟨m, hm, e⟩
@@ -127,7 +123,7 @@ theorem qv_mul (u v : W11) : qv (u * v) = qv u ^^^ qv v := by
   rw [qv, qv, qv, maskOf_mul]
   exact actM_xor _ _ _
 
-theorem qv_inv (v : W11) : qv v⁻¹ = qv v := by rw [inv_eq_self_W11]
+theorem qv_inv (v : W11) : qv v⁻¹ = qv v := by rw [H13.AS91.W11_inv_eq_self]
 
 theorem qv_eq_zero_iff (v : W11) : qv v = 0 ↔ v ∈ W0 := by
   rw [mem_W0_iff_maskOf]
@@ -233,26 +229,19 @@ theorem homVanish_model (ψ : MulAut W11 → W11)
     · exact a1Aut_mem_Abar
     · exact a2Aut_mem_Abar) k hk
 
-theorem homVanishX_model :
-    ∀ ψ : MulAut W11 → W11,
-      (∀ k₁ ∈ img11 KSp, ∀ k₂ ∈ img11 KSp, (ψ (k₁ * k₂))⁻¹ * (ψ k₁ * ψ k₂) ∈ W0) →
-      (∀ a ∈ Abar, ∀ k ∈ img11 KSp, (ψ (a * k * a⁻¹))⁻¹ * a (ψ k) ∈ W0) →
-      ∀ k ∈ img11 KSp, ψ k ∈ W0 :=
-  fun ψ hhom hequiv => homVanish_model ψ hhom hequiv
-
 theorem lzX_mul_r0 : lzX * r0 = ksP 34 * r0 * lzX := by
   have h1 := hasArr_mul hasArr_lzX hasArr_r0
   have h2 : HasArr (ksP 34 * r0 * lzX) (cArr lzXArr r0Arr) := by
     rw [cArr_central_x]
     exact hasArr_mul (hasArr_mul (hasArr_ksP 34) hasArr_r0) hasArr_lzX
-  exact perm_eq_of_hasArr h1 h2
+  exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr h1 h2
 
 theorem lzY_mul_r0 : lzY * r0 = ksP 3 * r0 * lzY := by
   have h1 := hasArr_mul hasArr_lzY hasArr_r0
   have h2 : HasArr (ksP 3 * r0 * lzY) (cArr lzYArr r0Arr) := by
     rw [cArr_central_y]
     exact hasArr_mul (hasArr_mul (hasArr_ksP 3) hasArr_r0) hasArr_lzY
-  exact perm_eq_of_hasArr h1 h2
+  exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr h1 h2
 
 theorem commutator_r0_mem_KSp {g : Equiv.Perm (Fin 24)} (hg : g ∈ Lz) :
     g * r0 * g⁻¹ * r0⁻¹ ∈ KSp := by
@@ -354,7 +343,7 @@ theorem eq_W0_of_apply_mem_of_card_eq {Y : Subgroup W11}
   rcases eq_of_forall_apply_mem hY with h | h | h | h
   · rw [h, Subgroup.card_bot] at hc
     norm_num at hc
-  · rw [h, lat_card_zpowers_z0] at hc
+  · rw [h, H153.card_zpowers_z0] at hc
     norm_num at hc
   · exact h
   · rw [h, Subgroup.card_top, natCard_W11] at hc

@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSUAlmo
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSCSuzukiOddCore
 public import CFSG.Timmesfeld.Orders.Classical
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -48,7 +50,7 @@ theorem kaAll_of_oddCore_outer_le_four {Y : Type} [Group Y] [Finite Y] (hs : IsS
   have hOfin : Finite (Outer Y) := inferInstance
   exact kaAll_of_oddCore_aut hs hna hY (kaOutCyc_of_card_outer_le_four hc4)
     (outAbelian_of_outer_comm
-      (CFSG.ComponentClassification.CatalogueSchreierAlternating.commutative_of_card_le_four hc4))
+      (commutative_of_card_le_four hc4))
     hα2 hα1
 
 theorem oddCoreAut_linear_two {Y : Type} [Group Y] [Finite Y]
@@ -57,8 +59,8 @@ theorem oddCoreAut_linear_two {Y : Type} [Group Y] [Finite Y]
   refine oddCoreAut_of_fitting hs hna fun X _ _ _ hnonab hFY t ht => ?_
   obtain ⟨e⟩ := hFY
   have hmodel : StatedClassicalModel (CFSG.generalizedFitting X) .PSL 2 2 f :=
-    LieType.CurtisTits.statedClassicalModel_of_mulEquiv e.symm
-      (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   obtain ⟨-, hiff, -⟩ :=
     ComponentClassification.UnbalancedCatalog.even_linear_two_almost_simple_unbalanced_outcome
       hnonab hmodel
@@ -71,8 +73,8 @@ theorem oddCoreAut_unitary_three_four {Y : Type} [Group Y] [Finite Y] (hs : IsSi
   refine oddCoreAut_of_fitting hs hna fun X _ _ _ hnonab hFY t ht => ?_
   obtain ⟨e⟩ := hFY
   have hmodel : StatedClassicalModel (CFSG.generalizedFitting X) .PSU 3 2 2 :=
-    LieType.CurtisTits.statedClassicalModel_of_mulEquiv e.symm
-      (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
   exact (ComponentClassification.UnbalancedCatalog.even_unitary_almost_simple_odd_core_vanishing
     hnonab hmodel).2 t ht
 
@@ -100,7 +102,7 @@ theorem kaAll_of_linear_two
   have hc : Nat.card Y = (2 ^ f + 1) * (2 ^ f * (2 ^ f - 1)) := by
     simpa using hB.card_eq
   have hna : ∃ a b : Y, a * b ≠ b * a := by
-    refine exists_noncomm_of_simple_of_not_prime hs ?_
+    refine nonab_of_simple hs ?_
     rw [hc]
     interval_cases f <;> norm_num
   have hout : Nat.card (Outer Y) ≤ 4 := by rw [hB.outer_linear.2]; exact hf4
@@ -116,7 +118,7 @@ theorem kaAll_of_Sz8 {Y : Type} [Group Y] [Finite Y]
     norm_num at this
     exact this
   have hna : ∃ a b : Y, a * b ≠ b * a :=
-    exists_noncomm_of_simple_of_not_prime hs (by rw [hc]; norm_num)
+    nonab_of_simple hs (by rw [hc]; norm_num)
   have hout : Nat.card (Outer Y) ≤ 4 :=
     (Nat.le_of_dvd (by norm_num) hB.outer_suzuki.2.1).trans (by norm_num)
   exact kaAll_of_oddCore_outer_le_four hs hna (oddCoreAut_suzuki_eight hs hna h) hout hα2 hα1
@@ -138,7 +140,7 @@ theorem kaAll_of_U34 {Y : Type} [Group Y] [Finite Y] (hs : IsSimpleGroup Y)
     rw [h1]
     decide
   have hna : ∃ a b : Y, a * b ≠ b * a :=
-    exists_noncomm_of_simple_of_not_prime hs (by rw [hc]; norm_num)
+    nonab_of_simple hs (by rw [hc]; norm_num)
   have hout : Nat.card (Outer Y) ≤ 4 := by
     obtain ⟨Dd, hn, -, hDcard, -, hqcard⟩ := hB.outer_unitary
     have h1 := Dd.card_eq_card_quotient_mul_card_subgroup

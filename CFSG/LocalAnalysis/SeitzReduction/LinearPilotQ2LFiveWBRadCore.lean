@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotInvolutionCentralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -34,15 +35,6 @@ theorem one_add_single_mul_mul_one_add_single_apply_of_ne_col {i j l : Fin n} (h
   · subst hr
     rw [single_mul_apply_same, ite_eq_left rfl]
   · rw [single_mul_apply_of_ne _ _ _ _ _ hr, ite_eq_right hr]
-
-omit [Field K] in
-private theorem eq_one_of_ne_zero_of_natCard_eq_two_aux [Field K] (hK : Nat.card K = 2) {x : K}
-    (hx : x ≠ 0) : x = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card x
-  rw [← Nat.card_eq_fintype_card, hK, sq] at h
-  exact mul_left_cancel₀ hx (h.trans (mul_one x).symm)
 
 namespace InvPlacement
 
@@ -198,7 +190,7 @@ theorem exists_mem_freeRowCol_eq_zero_single [CharP K 2] (hK : Nat.card K = 2)
     {B : SpecialLinearGroup (Fin n) K} (hB : B ∈ R') {j : P.free}
     (hj : (B : Matrix (Fin n) (Fin n) K) j (P.w 0) ≠ 0) (k : P.free) :
     ∃ D ∈ R', P.freeRowCol D = (0, Pi.single k 1) := by
-  have hj1 := eq_one_of_ne_zero_of_natCard_eq_two_aux hK hj
+  have hj1 := omegaTwo_eq_one_of_ne_zero hK hj
   obtain ⟨i, hij, -⟩ := P.exists_free_ne_ne hJ j j
   obtain ⟨i', hi'i, hi'j⟩ := P.exists_free_ne_ne hJ i j
   obtain ⟨C₁, hC₁, hψ₁⟩ := P.exists_mem_freeRowCol_eq_single hR hN hB hij
@@ -221,7 +213,7 @@ theorem exists_mem_freeRowCol_eq_single_zero [CharP K 2] (hK : Nat.card K = 2)
     {B : SpecialLinearGroup (Fin n) K} (hB : B ∈ R') {i : P.free}
     (hi : (B : Matrix (Fin n) (Fin n) K) (P.u 0) i ≠ 0) (k : P.free) :
     ∃ E ∈ R', P.freeRowCol E = (Pi.single k 1, 0) := by
-  have hi1 := eq_one_of_ne_zero_of_natCard_eq_two_aux hK hi
+  have hi1 := omegaTwo_eq_one_of_ne_zero hK hi
   obtain ⟨j, hji, -⟩ := P.exists_free_ne_ne hJ i i
   obtain ⟨j', hj'i, hj'j⟩ := P.exists_free_ne_ne hJ i j
   obtain ⟨C₁, hC₁, hψ₁⟩ := P.exists_mem_freeRowCol_eq_single hR hN hB (Ne.symm hji)
@@ -251,7 +243,7 @@ theorem card_le_of_forall_exists_freeRowCol (hK : Nat.card K = 2)
   have h01 : ∀ x : K, x = 0 ∨ x = 1 := fun x => by
     by_cases hx : x = 0
     · exact Or.inl hx
-    · exact Or.inr (eq_one_of_ne_zero_of_natCard_eq_two_aux hK hx)
+    · exact Or.inr (omegaTwo_eq_one_of_ne_zero hK hx)
   have hfst : ∀ x : P.free → K, (x, (0 : P.free → K)) ∈ S := by
     intro x
     have hx : (x, (0 : P.free → K)) = ∑ k, (Pi.single k (x k), (0 : P.free → K)) := by

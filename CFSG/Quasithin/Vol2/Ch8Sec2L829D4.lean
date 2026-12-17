@@ -30,7 +30,7 @@ theorem card_autOn_mQuot_sd4 {G : Type} [Group G] [Finite G] {A V : Subgroup G}
 
 theorem card_U_eq_16_sd4 {G : Type} [Group G] [Finite G] {V U : Subgroup G}
     (hV : IsElemAbelian 2 V) (hUV : U ≤ V) (hrk : rk ↥U = 4) : Nat.card ↥U = 2 ^ 4 := by
-  have hVp : IsPGroup 2 ↥V := CFSG.Quasithin.F7.isPGroup_of_isElemAbelian hV
+  have hVp : IsPGroup 2 ↥V := G92.isPGroup_two_of_elem hV
   have hp' : IsPGroup 2 ↥(U.subgroupOf V) := IsPGroup.to_subgroup hVp (U.subgroupOf V)
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp hp'
   have hc : Nat.card ↥U = 2 ^ k :=

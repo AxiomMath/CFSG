@@ -115,7 +115,7 @@ theorem closure_eq_top_of_words {k : ℕ}
     (hw : ∀ j, wordEvalM (fun i => (c i : Matrix (Fin 5) (Fin 5) (ZMod 2))) (w j) = mats5 j) :
     Subgroup.closure (Set.range c) = ⊤ := by
   have htop : Subgroup.closure (Set.range gens5) = ⊤ :=
-    closure_range_eq_top (tw := tw5) (by rw [gens5_coe]; exact tw5_spec)
+    closure_range_eq_top (tw := tw5) (by rw [gens5_coe]; exact CertificateChecks.Batch17001.tw5_spec_3)
   rw [eq_top_iff, ← htop, Subgroup.closure_le]
   rintro _ ⟨j, rfl⟩
   have h : gens5 j = wordEval c (w j) := by

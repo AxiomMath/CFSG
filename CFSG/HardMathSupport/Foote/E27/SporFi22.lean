@@ -7,7 +7,7 @@ public import CFSG.HardMathSupport.Foote.E27.TableSylow
 public import CFSG.HardMathSupport.Foote.E27.TableMat
 public import CFSG.HardMathSupport.Foote.E27.SporSylowBound
 public import CFSG.HardMathSupport.Foote.E27.SporKill
-public import Certificates.Certificate131101
+import Certificates.Kernel.Fi22S0.Facts
 
 public section
 
@@ -20,7 +20,7 @@ section Certificates
 
 theorem fi22S0Check_parts :
     shapeOK = true ∧ killOK = true ∧ canonOK = true ∧ leftOK = true ∧ distinctOK = true := by
-  have h := Certificates.certificate131101
+  have h := CertificateChecks.KernelFi22S0.fi22S0Check_true
   unfold fi22S0Check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
@@ -67,7 +67,7 @@ theorem regs_spec :
       toMat 77 (mul 77 (r[(ops[r.size - 3]!).1]!) (r[(ops[r.size - 3]!).2]!)) =
         matJ (regJ r.size)
     rw [e]
-    refine ⟨by rw [mul_size, hs1], RowsWF.mul _ 77 hw1 hw2, ?_⟩
+    refine ⟨by rw [KS.ONOut.mul_size', hs1], RowsWF.mul _ 77 hw1 hw2, ?_⟩
     rw [regJ_succ (k := r.size) ⟨by omega, by rw [e]; omega, by rw [e]; omega⟩, e,
       toMat_mul hs1 hw1 hw2, matJ_mul, ht1, ht2]
 
@@ -93,7 +93,7 @@ theorem elts_spec :
       have : k < 1 := hk
       omega
     subst hk1
-    refine ⟨idM_size 77, RowsWF.idM 77, ?_⟩
+    refine ⟨F3.Native.idM_size' 77, RowsWF.idM 77, ?_⟩
     show toMat 77 (idM 77) = matJ (tabElt gJ par 0)
     rw [toMat_idM, tabElt_zero, matJ_one]
   · intro n hn r hr hP
@@ -109,7 +109,7 @@ theorem elts_spec :
       RowsWF (mul 77 (genM (par[r.size]!).2) (r[(par[r.size]!).1]!)) ∧
       toMat 77 (mul 77 (genM (par[r.size]!).2) (r[(par[r.size]!).1]!)) =
         matJ (tabElt gJ par r.size)
-    refine ⟨by rw [mul_size, hs1], RowsWF.mul _ 77 hw1 hw2, ?_⟩
+    refine ⟨by rw [KS.ONOut.mul_size', hs1], RowsWF.mul _ 77 hw1 hw2, ?_⟩
     rw [tabElt_succ gJ par hp', toMat_mul hs1 hw1 hw2, matJ_mul, ht1, ht2]
 
 theorem tabData : TabData gJ par L nS 3 := by

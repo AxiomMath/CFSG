@@ -4,6 +4,11 @@ public import Mathlib.GroupTheory.Transfer
 public import CFSG.Assembly.OrderReductions.InvariantSylow
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,18 +21,6 @@ variable {M : Type*} [Group M]
 @[expose] def conjOn {E Y : Subgroup M} (h : E ≤ Subgroup.normalizer (Y : Set M)) :
     ↥E →* MulAut ↥Y :=
   Y.normalizerMonoidHom.comp (Subgroup.inclusion h)
-
-theorem orderOf_conj_eq (y x : M) : orderOf (y * x * y⁻¹) = orderOf x := by
-  simpa only [MulAut.conj_apply] using MulEquiv.orderOf_eq (MulAut.conj y) x
-
-theorem le_normalizer_inf' {A X Y : Subgroup M} (hX : A ≤ Subgroup.normalizer (X : Set M))
-    (hY : A ≤ Subgroup.normalizer (Y : Set M)) :
-    A ≤ Subgroup.normalizer ((X ⊓ Y : Subgroup M) : Set M) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp (hX ha) h,
-    Subgroup.mem_normalizer_iff.mp (hY ha) h]
 
 theorem coprime_orderOf_of_mem [Finite M] {U : Subgroup M} (hU3 : ¬ 3 ∣ Nat.card U) {x : M}
     (hx : x ∈ U) : Nat.Coprime 3 (orderOf x) := by
@@ -49,20 +42,6 @@ theorem map_sylow_ne_bot [Finite M] {Y : Subgroup M} {r : ℕ} [Fact r.Prime] (S
   · exact hk h2
 
 variable [Finite M]
-
-theorem exists_invariant_sylow {E Y : Subgroup M} (hE : IsPGroup 3 E) (hY3 : ¬ 3 ∣ Nat.card Y)
-    (hEY : E ≤ Subgroup.normalizer (Y : Set M)) (r : ℕ) [Fact r.Prime] :
-    ∃ S : Sylow r ↥Y,
-      E ≤ Subgroup.normalizer ((((S : Subgroup Y).map Y.subtype : Subgroup M)) : Set M) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨S, hS⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime 3 r hE
-    hY3 (conjOn hEY)
-  refine ⟨S, fun e he => Subgroup.mem_normalizer_fintype fun x hx => ?_⟩
-  obtain ⟨y, hy, rfl⟩ := hx
-  have h1 : conjOn hEY ⟨e, he⟩ y ∈ (S : Subgroup Y) := by
-    rw [← hS ⟨e, he⟩]
-    exact ⟨y, hy, rfl⟩
-  exact ⟨_, h1, rfl⟩
 
 theorem exists_normal_complement {Y : Subgroup M} {r : ℕ} [Fact r.Prime] (S : Sylow r ↥Y)
     (hcomm : ∀ x ∈ Y,
@@ -167,7 +146,7 @@ theorem exists_le_of_family {E : Subgroup M} (hE3 : IsPGroup 3 E) (Θ : M → Su
   obtain ⟨b, hbE, hb1, -, hRn⟩ := ha r hr3 R hRr hR1 hSE
   have hNYE : E ≤ Subgroup.normalizer
       ((Y ⊓ Subgroup.normalizer (R : Set M) : Subgroup M) : Set M) :=
-    le_normalizer_inf' hEY (hSE.trans Subgroup.le_normalizer)
+    le_normalizer_inf_of_le hEY (hSE.trans Subgroup.le_normalizer)
   have hNYR : Y ⊓ Subgroup.normalizer (R : Set M) ≤ Θ b :=
     hRn _ inf_le_right (fun h => hY3 (h.trans (Subgroup.card_dvd_of_le inf_le_left))) hNYE
   have hcomm : ∀ x ∈ Y, x ∈ Subgroup.normalizer (R : Set M) → ∀ s ∈ R, x * s = s * x :=
@@ -179,12 +158,12 @@ theorem exists_le_of_family {E : Subgroup M} (hE3 : IsPGroup 3 E) (Θ : M → Su
     Subgroup.mem_normalizer_fintype fun x hx => by
       obtain ⟨hxY, hxo⟩ := (hNmem x).mp hx
       exact (hNmem _).mpr ⟨Y.mul_mem (Y.mul_mem hy hxY) (inv_mem hy), by
-        rwa [orderOf_conj_eq]⟩
+        rwa [Monster.GMS.orderOf_conj_aux]⟩
   have hEN : E ≤ Subgroup.normalizer (N : Set M) := fun e he =>
     Subgroup.mem_normalizer_fintype fun x hx => by
       obtain ⟨hxY, hxo⟩ := (hNmem x).mp hx
       exact (hNmem _).mpr ⟨(Subgroup.mem_normalizer_iff.mp (hEY he) x).mp hxY, by
-        rwa [orderOf_conj_eq]⟩
+        rwa [Monster.GMS.orderOf_conj_aux]⟩
   have hN3 : ¬ 3 ∣ Nat.card N := fun h => hY3 (h.trans (Subgroup.card_dvd_of_le hNY))
   have hS1 : 1 < Nat.card S := by
     rw [← hRcard]
@@ -220,26 +199,8 @@ theorem exists_le_of_family {E : Subgroup M} (hE3 : IsPGroup 3 E) (Θ : M → Su
         (coprime_orderOf_of_mem hN3 hx)
     have hY'' : Y ⊓ Subgroup.normalizer (R' : Set M) ≤ Θ b'' :=
       hR'n _ inf_le_right (fun h => hY3 (h.trans (Subgroup.card_dvd_of_le inf_le_left)))
-        (le_normalizer_inf' hEY (hS'E.trans Subgroup.le_normalizer))
+        (le_normalizer_inf_of_le hEY (hS'E.trans Subgroup.le_normalizer))
     exact ⟨b'', hb''E, hb''1, (le_sup_inf_normalizer hNY hYNN S').trans (sup_le hNb'' hY'')⟩
-
-omit [Finite M] in
-theorem pow_apply_ne_of_cube' {τ : MulAut M} {a : M} (h3 : (τ ^ 3) a = a) (h1 : τ a ≠ a)
-    (h2 : (τ ^ 2) a ≠ a) {n : ℕ} (hn : ¬ 3 ∣ n) : (τ ^ n) a ≠ a := by
-  have hk : ∀ m r : ℕ, (τ ^ (3 * m + r)) a = (τ ^ r) a := by
-    intro m r
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [show 3 * (m + 1) + r = 3 + (3 * m + r) by ring, pow_add, MulAut.mul_apply, ih]
-      rw [show (τ ^ 3) ((τ ^ r) a) = (τ ^ r) ((τ ^ 3) a) by
-        rw [← MulAut.mul_apply, ← MulAut.mul_apply, ← pow_add, ← pow_add, add_comm], h3]
-  have hn' : n = 3 * (n / 3) + n % 3 := (Nat.div_add_mod n 3).symm
-  have hr : n % 3 = 1 ∨ n % 3 = 2 := by omega
-  rw [hn', hk]
-  rcases hr with hr | hr <;> rw [hr]
-  · simpa using h1
-  · exact h2
 
 omit [Finite M] in
 theorem three_dvd_orderOf_of_cycle {u t₁ t₂ t₃ : M} (h1 : u * t₁ * u⁻¹ = t₂)
@@ -251,7 +212,7 @@ theorem three_dvd_orderOf_of_cycle {u t₁ t₂ t₃ : M} (h1 : u * t₁ * u⁻�
     rw [pow_two, MulAut.mul_apply, hτ1, MulAut.conj_apply, h2]
   have hτ3 : (MulAut.conj u ^ 3) t₁ = t₁ := by
     rw [pow_succ', MulAut.mul_apply, hτ2, MulAut.conj_apply, h3]
-  have key := pow_apply_ne_of_cube' hτ3 (by rw [hτ1]; exact Ne.symm h12)
+  have key := pow_apply_ne hτ3 (by rw [hτ1]; exact Ne.symm h12)
     (by rw [hτ2]; exact Ne.symm h13) hn
   apply key
   rw [← map_pow, pow_orderOf_eq_one, map_one, MulAut.one_apply]

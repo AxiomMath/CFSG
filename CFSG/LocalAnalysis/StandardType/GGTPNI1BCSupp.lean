@@ -12,6 +12,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SympInnerExport
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.SympInner
 import CFSG.LocalAnalysis.StandardType.GGLieModelPSULabel
 public import CFSG.LieType.SemisimpleCentralizers.HeldUCDField
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,40 +25,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Sym
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 
 open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple (quasisimple_or_solvable_spSupported)
-
-theorem tpbcc_fixSubgroup_conj_eq_centralizer {G : Type} [Group G] (x : G) :
-    CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x) =
-      Subgroup.centralizer ({x} : Set G) := by
-  ext g
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul, Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
-theorem tpbcc_map_centralizer_singleton {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set H) := by
-  ext y
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    calc e g * e x = e (g * x) := (map_mul e g x).symm
-      _ = e (x * g) := by
-        rw [show g * x = x * g from Subgroup.mem_centralizer_singleton_iff.mp hg]
-      _ = e x * e g := map_mul e x g
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    apply e.injective
-    rw [map_mul, map_mul]
-    simp only [MulEquiv.apply_symm_apply]
-    exact show y * e x = e x * y from Subgroup.mem_centralizer_singleton_iff.mp hy
-
-theorem tpbcc_prime_ne_zero {K : Type} [Field K] [CharP K 2] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) : (p : K) ≠ 0 := by
-  intro h
-  rw [CharP.cast_eq_zero_iff K 2] at h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h).symm
 
 theorem tpbcc_component_eq_derived {p m n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 1 ≤ n)
     {K : Type} [Field K] [Finite K] (hchar : CharP K 2) (_hK : Nat.card K = 2 ^ n)
@@ -76,10 +44,10 @@ theorem tpbcc_component_eq_derived {p m n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     (Set.Finite.image _ (Finset.finite_toSet _)).to_subtype
   have hcent : (Subgroup.centralizer ({x} : Set (StatedSp (m + 1) K))).map e.toMonoidHom =
       Subgroup.centralizer ({e x} : Set (StatedProj (StatedSp (m + 1) K))) :=
-    tpbcc_map_centralizer_singleton e x
+    lmap_centralizer e x
   have hJmapA : CFSG.Assembly.IsComponentOf (J.map e.toMonoidHom)
       (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj (e x))) := by
-    rw [tpbcc_fixSubgroup_conj_eq_centralizer (e x), ← hcent]
+    rw [LocalAnalysis.GLTheoremA.u42_fix_conj (e x), ← hcent]
     exact ⟨Subgroup.map_mono hJ.1, CFSG.Assembly.IsSubnormal.map e.toMonoidHom hJ.2.1,
       CFSG.Assembly.IsQuasisimple.of_mulEquiv
         (Subgroup.equivMapOfInjective J e.toMonoidHom e.injective).symm hJ.2.2⟩
@@ -91,7 +59,7 @@ theorem tpbcc_component_eq_derived {p m n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) 
     exact spScalars_le_center
   have hp3 : 3 ≤ p := by have := hp.two_le; omega
   have hcksq : Squarefree (minpoly K (spEnd x)) :=
-    (altPrimaryData_spLin (tpbcc_prime_ne_zero hp hp2) hxp).squarefree
+    (altPrimaryData_spLin (natCast_ne_zero_of_odd hp hp2) hxp).squarefree
   have hc : ∀ i j : reciprocalOrbits (spEnd x), i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, Commute a b :=
     fun i j hij a ha b hb =>
       H.directProduct.1 i i.2 j j.2 (fun h => hij (Subtype.ext h)) a ha b hb

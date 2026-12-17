@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S12.InputsLinear
 public import CFSG.RankThree.PartOne.KF.BloomCyclic
 public import CFSG.RankThree.PartOne.KF.BloomAut
 public import CFSG.RankThree.PartOne.KF.BloomOmega
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,13 +32,6 @@ theorem eleven_le_of_mod_seven {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
 theorem seven_le_of_mod_thirty {p : ℕ} (hmod : p % 30 = 1 ∨ p % 30 = 19) (h5 : 5 ≤ p) :
     7 ≤ p := by
   omega
-
-theorem normalizerMonoidHom_pow_eq_one {Γ : Type*} [Group Γ] {H : Subgroup Γ} {g : Γ}
-    (hg : g ∈ Subgroup.normalizer (H : Set Γ)) {p : ℕ} (hgp : g ^ p = 1) :
-    (H.normalizerMonoidHom ⟨g, hg⟩) ^ p = 1 := by
-  rw [← map_pow]
-  have : (⟨g, hg⟩ : Subgroup.normalizer (H : Set Γ)) ^ p = 1 := Subtype.ext (by simpa using hgp)
-  rw [this, map_one]
 
 theorem commute_of_normalizerMonoidHom_eq_one {Γ : Type*} [Group Γ] {H : Subgroup Γ} {g : Γ}
     (hg : g ∈ Subgroup.normalizer (H : Set Γ)) (hα : H.normalizerMonoidHom ⟨g, hg⟩ = 1) :
@@ -68,7 +62,7 @@ theorem eq_one_of_normalizer_aut_trivial {p : ℕ} [Fact p.Prime]
     (htriv : ∀ α : MulAut H, α ^ p = 1 → α = 1) : g = 1 :=
   eq_one_of_commute_irreducible (by norm_num) H hirr hgp
     (commute_of_normalizerMonoidHom_eq_one hg
-      (htriv _ (normalizerMonoidHom_pow_eq_one hg hgp)))
+      (htriv _ (conjAut_pow_eq_one hg hgp)))
 
 end KFBloom
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearModelOuterTwoPart
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticPerfectCoverOuterPrime
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public noncomputable section
 
@@ -11,15 +12,11 @@ open Finset Matrix
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.Assembly.LowTwoRank
 
-theorem scalar_mem_statedSp_iff {K : Type} [Field K] {r : ℕ} (hr : 1 ≤ r) (c : Kˣ) :
-    GeneralLinearGroup.scalar (Fin r ⊕ Fin r) c ∈ StatedSp r K ↔ c ^ 2 = 1 :=
-  CFSG.Open.StatedAPI.scalar_mem_statedSp_iff hr c
-
 theorem card_spScalars_eq_gcd (K : Type) [Field K] [Finite K] {r : ℕ} (hr : 1 ≤ r) :
     Nat.card (SymplecticHigher.spScalars r K) = Nat.gcd 2 (Nat.card K - 1) := by
   let φ : (powMonoidHom 2 : Kˣ →* Kˣ).ker → SymplecticHigher.spScalars r K := fun c =>
     ⟨⟨GeneralLinearGroup.scalar (Fin r ⊕ Fin r) (c : Kˣ),
-      (scalar_mem_statedSp_iff hr (c : Kˣ)).mpr c.2⟩, ⟨(c : Kˣ), rfl⟩⟩
+      (ComponentClassification.OddSelector.scalar_mem_statedSp_iff' hr (c : Kˣ)).mpr c.2⟩, ⟨(c : Kˣ), rfl⟩⟩
   have hφ : Function.Bijective φ := by
     refine ⟨fun c c' h => ?_, fun z => ?_⟩
     · have h0 := congrArg (fun z : SymplecticHigher.spScalars r K =>
@@ -28,7 +25,7 @@ theorem card_spScalars_eq_gcd (K : Type) [Field K] [Finite K] {r : ℕ} (hr : 1 
       simp only [φ, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, diagonal_apply_eq] at h0
       exact Subtype.ext (Units.ext h0)
     · obtain ⟨c, hc⟩ := z.2
-      have hc2 : c ^ 2 = 1 := (scalar_mem_statedSp_iff hr c).mp (by
+      have hc2 : c ^ 2 = 1 := (ComponentClassification.OddSelector.scalar_mem_statedSp_iff' hr c).mp (by
         rw [hc]
         exact (z : StatedSp r K).2)
       exact ⟨⟨c, hc2⟩, Subtype.ext (Subtype.ext hc)⟩
@@ -85,7 +82,7 @@ theorem symplectic_model_outer_two_part_bound (T : Type) [Group T] (n p f : ℕ)
     ordProj_two_prod _ _ hfac0
   have hfbounds := (lie_order_two_adic_arithmetic).2.2 f hf
   have hf2pos : 0 < ordProj[2] f := Nat.ordProj_pos f 2
-  have h2 : ordProj[2] 2 = 2 := ordProj_two_two_pow 1
+  have h2 : ordProj[2] 2 = 2 := ordProj_two_pow 1
   have hf0 : f ≠ 0 := by omega
   have ho := ordProj_two_le_of_dvd (mul_ne_zero (mul_ne_zero two_ne_zero hf0) hd0) hout
   rw [Nat.ordProj_mul 2 (mul_ne_zero two_ne_zero hf0) hd0, Nat.ordProj_mul 2 two_ne_zero hf0,
@@ -94,15 +91,15 @@ theorem symplectic_model_outer_two_part_bound (T : Type) [Group T] (n p f : ℕ)
   ·
     have hqeven : Even q := (Nat.even_pow' (by omega)).mpr even_two
     have hd1 : ordProj[2] d = 1 :=
-      ordProj_two_eq_one_of_odd (Odd.of_dvd_nat (Nat.Even.sub_odd (by omega) hqeven odd_one)
+      ordProj_two_of_odd (Odd.of_dvd_nat (Nat.Even.sub_odd (by omega) hqeven odd_one)
         (Nat.gcd_dvd_right 2 (q - 1)))
     have hP1 : ordProj[2] P = 1 := by
       rw [hPprod]
-      refine prod_eq_one fun j hj => ordProj_two_eq_one_of_odd ?_
+      refine prod_eq_one fun j hj => ordProj_two_of_odd ?_
       have hqje : Even (q ^ (2 * j)) := (Nat.even_pow' (by simp at hj; omega)).mpr hqeven
       exact Nat.Even.sub_odd (by have := hqj j hj; omega) hqje odd_one
     have ha : ordProj[2] (Nat.card T) = 2 ^ (f * n ^ 2) := by
-      rw [hd1, mul_one, hP1, mul_one, hq, ← pow_mul, ordProj_two_two_pow] at h2adic
+      rw [hd1, mul_one, hP1, mul_one, hq, ← pow_mul, ordProj_two_pow] at h2adic
       exact h2adic
     rw [hd1, mul_one] at ho
     have hn2 : 3 ≤ n ^ 2 := le_trans (by norm_num) (Nat.pow_le_pow_left hn 2)
@@ -116,7 +113,7 @@ theorem symplectic_model_outer_two_part_bound (T : Type) [Group T] (n p f : ℕ)
   ·
     have hqodd : Odd q := (hp.odd_of_ne_two hp2).pow
     have hd2 : d = 2 := Nat.gcd_eq_left (even_iff_two_dvd.mp (Nat.Odd.sub_odd hqodd odd_one))
-    have hqN1 : ordProj[2] (q ^ (n ^ 2)) = 1 := ordProj_two_eq_one_of_odd hqodd.pow
+    have hqN1 : ordProj[2] (q ^ (n ^ 2)) = 1 := ordProj_two_of_odd hqodd.pow
     rw [hqN1, one_mul, hd2, h2, hPprod] at h2adic
     rw [hd2, h2] at ho
     have h8 := ((lie_order_two_adic_arithmetic).1 p f hp hp2 hf).2

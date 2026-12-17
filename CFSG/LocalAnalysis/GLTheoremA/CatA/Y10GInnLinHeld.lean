@@ -76,7 +76,7 @@ theorem held_linear_components_gl (hSL : SLComponentsTrivial) {F : Type} [Field 
     simpa [MonoidHom.mulSingle_apply] using this
   have hJ'T : J.comap θ ≤ (StatedSL (d i) (D i)).map
       (MonoidHom.mulSingle (fun k => GL (Fin (d k)) (D k)) i) := by
-    have h1 := commutator_eq_self_of_isComponentOf_top hJ'top
+    have h1 := AGLEmbedding.commutator_eq_self_of_component hJ'top
     have h2 := Subgroup.commutator_mono hi hi
     rw [h1] at h2
     exact h2.trans (commutator_factorSub_le (H := fun k => GL (Fin (d k)) (D k))
@@ -104,9 +104,9 @@ theorem held_linear_components_gl (hSL : SLComponentsTrivial) {F : Type} [Field 
       rw [hJeq] at ha
       obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp ha
       obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-      have hy1 := eq_one_of_mem_statedSL_of_le_one (by omega) hy
+      have hy1 := RankThree.GF2n.Smith81.eq_one_of_mem_statedSL (by omega) hy
       rw [hy1, map_one, map_one]
-    exact not_isQuasisimple_of_comm
+    exact Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm
       (fun a b => Subtype.ext (by simp [hall a a.2, hall b b.2])) hJ.2.2
   have eJ : ↥J ≃* ↥(StatedSL (d i) (D i)) :=
     (MulEquiv.subgroupCongr hJeq).trans

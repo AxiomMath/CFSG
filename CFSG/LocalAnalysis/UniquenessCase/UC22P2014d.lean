@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2014a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20i
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,7 +74,7 @@ theorem uc22p2014d_map_barImage {L A : Subgroup G} {x : G} (hxL : x ∈ normaliz
   have hle : (barImage L A).map (UC6S846.rhoL L ⟨x, hxL⟩).toMonoidHom ≤ barImage L A := by
     rintro _ ⟨_, ⟨a, ha, rfl⟩, rfl⟩
     refine ⟨Subgroup.normalizerMonoidHom L ⟨x, hxL⟩ a, ?_, (UC6S846.rhoL_mk L _ a).symm⟩
-    rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, UC6S846.rhoL_mk_coe]
+    rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, actN_mk_coe]
     exact (Subgroup.mem_normalizer_iff.1 hxA _).1 (Subgroup.mem_subgroupOf.1 ha)
   exact Subgroup.eq_of_le_of_card_ge hle
     (Subgroup.card_map_of_injective (MulEquiv.injective _)).ge
@@ -89,7 +90,7 @@ theorem uc22p2014d_mem_of_inv_mul_mem (D : Data G) {p : ℕ} (hp : p.Prime)
   rw [UC6S846.rhoL_mk, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
     uc22p2014d_mem_barImage_iff D hL] at h
   have h1 : (l : G)⁻¹ * (x * l * x⁻¹) ∈ D.M := by
-    simpa [UC6S846.rhoL_mk_coe] using h
+    simpa [CFSG.actN_mk_coe] using h
   have h' : (l : G)⁻¹ * x * (l : G)⁻¹⁻¹ ∈ D.M := by
     have e : (l : G)⁻¹ * x * (l : G)⁻¹⁻¹ = (l : G)⁻¹ * (x * l * x⁻¹) * x := by group
     rw [e]

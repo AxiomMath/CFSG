@@ -74,7 +74,7 @@ theorem factSp4R2Big_holds : FactSp4R2Big := by
     rwa [add_zero, mul_eq_left] at h1
   have hΨf : ∀ t w, f (Ψ t w) =
       mat 2 K g *ᵥ (mat 2 K (qSp t.1 t.2.1 t.2.2) *ᵥ (mat 2 K g⁻¹ *ᵥ f w)) := fun t w => by
-    rw [hΨ, hf.act4, KA.gconj_mulVec_sp]
+    rw [hΨ, hf.act4, SecA.C11P9B.mat_conj_mulVec]
   have hθ : ∀ a (ha : a ∈ A), ∃ t, SecA.conjV V a (hAV ha) = Ψ t := by
     intro a ha
     obtain ⟨x, y, z, hq⟩ := exists_qSp_of_mem_r2 hfl hK hf hV₂ (hA ha)

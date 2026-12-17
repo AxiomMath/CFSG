@@ -4,6 +4,8 @@ public import Certificates.Kernel.Sporadic.OddCore.SuzMG
 public import Certificates.Kernel.Sporadic.OddCore.SuzTwCF
 public import Certificates.Kernel.LocalComp.B0SuzData
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
+import CFSG.Certificates.Kernel.SporSch.KeySearch
 
 public section
 
@@ -130,22 +132,6 @@ theorem negA : Bool.not (allN 12 (fun i => Nat.beq (Nat.xor (SuzMGA i) 1) (a4K i
 theorem negE8 : Bool.not (allN 8 (fun i => allN 8 fun j => i == j ||
     !Nat.beq (SuzMGEC (i % 7)) (SuzMGEC (j % 7)))) = true := by
   quickRfl
-
-theorem allLt_of {n : Nat} {f : Nat → Bool} (h : ∀ i < n, f i = true) : allLt n f = true := by
-  unfold allLt
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Nat.all_succ, Bool.and_eq_true]
-    exact ⟨ih fun i hi => h i (by omega), h n (by omega)⟩
-
-theorem find_congr {l : List Nat} {p q : Nat → Bool} (h : ∀ j ∈ l, p j = q j) :
-    l.find? p = l.find? q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.find?_cons, List.find?_cons, h a List.mem_cons_self,
-      ih fun j hj => h j (List.mem_cons_of_mem _ hj)]
 
 theorem p_invR {a : Array Nat} {A AI : Nat} (ha : P a A) (hi : ie A AI = true)
     (hc : cn AI = true) : P (invCand 1782 a) AI ∧ isInvA 1782 a (invCand 1782 a) = true := by
@@ -331,7 +317,7 @@ theorem pairA_P {g : Array Nat} {G GI : Nat} (hg : P g G) (hgi : P (invCand 1782
 
 theorem a4Idx_P {x : Array Nat} {X : Nat} (hx : P x X) : a4Idx x = idxK X := by
   unfold a4Idx idxK
-  rw [find_congr fun j hj => eqA_P hx (pAi (List.mem_range.1 hj))]
+  rw [CFSG.find?_congr' fun j hj => eqA_P hx (pAi (List.mem_range.1 hj))]
 
 theorem perms15099 : CFSG.Sporadic.SuzRecog.ModelGroupsCheck.permsOK = true := by
   unfold CFSG.Sporadic.SuzRecog.ModelGroupsCheck.permsOK
@@ -374,7 +360,7 @@ theorem pair15099 : CFSG.Sporadic.SuzRecog.ModelGroupsCheck.pairOK = true := by
 theorem a415099 : CFSG.Sporadic.SuzRecog.ModelGroupsCheck.a4OK = true := by
   unfold CFSG.Sporadic.SuzRecog.ModelGroupsCheck.a4OK CFSG.Sporadic.SuzRecog.ModelGroupsCheck.permOK
   rw [Bool.and_eq_true]
-  refine ⟨allLt_of fun i hi => ?_, allLt_of fun i hi => allLt_of fun j hj => ?_⟩
+  refine ⟨SporSch.KeySearch.allLt_true fun i hi => ?_, SporSch.KeySearch.allLt_true fun i hi => SporSch.KeySearch.allLt_true fun j hj => ?_⟩
   · have h1 := p_comp pRho (pAi hi)
     have h2 := p_comp pR2 (pAi hi)
     rw [(pAI hi).2, Bool.true_and, a4Idx_P h1, eqA_P h1 (pA4 _), a4Idx_P h2, eqA_P h2 (pA4 _),
@@ -386,7 +372,7 @@ theorem a415099 : CFSG.Sporadic.SuzRecog.ModelGroupsCheck.a4OK = true := by
 theorem cos815099 : CFSG.Sporadic.SuzRecog.ModelGroupsCheck.cos8OK = true := by
   unfold CFSG.Sporadic.SuzRecog.ModelGroupsCheck.cos8OK
   rw [Bool.and_eq_true]
-  refine ⟨allLt_of fun i hi => (pEI hi).2, allLt_of fun i hi => allLt_of fun j hj => ?_⟩
+  refine ⟨SporSch.KeySearch.allLt_true fun i hi => (pEI hi).2, SporSch.KeySearch.allLt_true fun i hi => SporSch.KeySearch.allLt_true fun j hj => ?_⟩
   rw [eqA_P (pEC hi) (pEC hj)]
   exact allN_spec (allN_spec kE8 i hi) j hj
 

@@ -44,8 +44,8 @@ theorem mem_zpowers_sup_zpowers_of_mem_sup {L : Subgroup G} {t u : G}
       _ = b * a := by group
   rcases hZ a ha hau haB with rfl | rfl
   · rw [one_mul]
-    exact mem_sup_left hc
-  · exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hc)
+    exact Subgroup.mem_sup_left hc
+  · exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hc)
 
 theorem commute_of_relIndex_dvd_two {L : Subgroup G} {t u : G}
     (ht : t ∈ centralizer (L : Set G)) (hu : u ∈ L)

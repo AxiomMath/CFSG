@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.NQS13410O
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -11,16 +15,6 @@ open CFSG.Quasithin.H13.A6
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-omit [Finite G] in
-theorem le_normalizer_centralizer_of {X N : Subgroup G} (h : N ≤ normalizer (X : Set G)) :
-    N ≤ normalizer (centralizer (X : Set G) : Set G) :=
-  A5.le_normalizer_of_forall_conj_mem fun g hg c hc => mem_centralizer_iff.2 fun x hx => by
-    have hx' : g⁻¹ * x * g⁻¹⁻¹ ∈ X := (mem_normalizer_iff.mp (inv_mem (h hg)) x).mp hx
-    have h1 := mem_centralizer_iff.mp hc _ hx'
-    calc x * (g * c * g⁻¹) = g * ((g⁻¹ * x * g⁻¹⁻¹) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * x * g⁻¹⁻¹)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * x := by group
 
 theorem not_two_copies_of_a6 (hC137 : U3.C137StatementFiveZ)
     (h1332 : Stmt13_3_2) (h1228 : Stmt12_2_8) (S : A6.Setting134 G T L V)
@@ -50,8 +44,8 @@ theorem not_two_copies_of_a6 (hC137 : U3.C137StatementFiveZ)
   have hcomm : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hWe.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hIU : I ≤ normalizer (U : Set G) :=
-    A5.le_normalizer_of_forall_conj_mem fun i hi u hu => by
-      rw [hcomm i (mem_sup_right hi) u (mem_sup_left hu), mul_inv_cancel_right]
+    CFSG.le_normalizer_of_conj fun i hi u hu => by
+      rw [hcomm i (Subgroup.mem_sup_right hi) u (Subgroup.mem_sup_left hu), mul_inv_cancel_right]
       exact hu
   have hKW : K ≤ normalizer (W : Set G) := le_normalizer_sup_of hIU hKU hKI
   have hRT : R ≤ T := s134_R_le_T S
@@ -61,7 +55,7 @@ theorem not_two_copies_of_a6 (hC137 : U3.C137StatementFiveZ)
   have hUT : U ≤ T := hUR.trans hRT
   obtain ⟨C⟩ := exists_l3Coords hnatU
   have htop := autOn_eq_top_of_l32 hnatU
-  have hU8 : Nat.card ↥U = 8 := card_eq_eight_of_l32 hnatU
+  have hU8 : Nat.card ↥U = 8 := L32NSym.card_of_natural hnatU
   have hI8 : Nat.card ↥I = 8 := by rw [← Nat.card_congr φ.toEquiv, hU8]
   have hW64 : Nat.card ↥W = 64 := by
     rw [hWdef, card_sup_eq_mul hUI hIU, hU8, hI8]
@@ -74,7 +68,7 @@ theorem not_two_copies_of_a6 (hC137 : U3.C137StatementFiveZ)
   have hKTW : K ⊔ T ≤ normalizer (W : Set G) := sup_le hKW hTW
   have hQ2 : IsPGroup 2 ↥Q := isPGroup_sup_inf_centralizer hTsyl.2.1 hTK hCW2
   have hQn : K ⊔ T ≤ normalizer (Q : Set G) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun g hg c hc => ?_
+    refine CFSG.le_normalizer_of_conj fun g hg c hc => ?_
     obtain ⟨hcKT, hcW⟩ := mem_inf.1 hc
     refine mem_inf.2 ⟨mul_mem (mul_mem hg hcKT) (inv_mem hg), mem_centralizer_iff.2 fun x hx => ?_⟩
     have hgW : g ∈ normalizer (W : Set G) := hKTW hg
@@ -102,12 +96,12 @@ theorem not_two_copies_of_a6 (hC137 : U3.C137StatementFiveZ)
       simp only [Subgroup.coe_pow, Subgroup.coe_one] at h2
       exact h2
     have hm' : (y ^ 3) ^ m = 1 := by rw [← pow_mul, mul_comm, pow_mul, hym, one_pow]
-    exact mem_bot.1 (mem_of_pow_odd_mem hs' hm (by rw [hm']; exact one_mem _))
+    exact mem_bot.1 (LocalAnalysis.GLTheoremB.MovingAround.Inputs141f.mem_of_two_of_odd_pow_mem hs' hm (by rw [hm']; exact one_mem _))
   have hy1 : y ≠ 1 := fun h => hyU (h ▸ one_mem _)
   have hyZ := mem_centralizer_Z_of hTU hZ hyK hyfix
   have hyL1 : y ∈ L₁ := mem_L1_of_pow_three h1332 h1228 S he hyZ (k := 1) (by simpa using hy3)
   have hyR : y ∈ normalizer (R : Set G) :=
-    LieType.BorelTits.le_normalizer_pCoreOf 2 (L₁ ⊔ T) (mem_sup_left hyL1)
+    LieType.BorelTits.le_normalizer_pCoreOf 2 (L₁ ⊔ T) (Subgroup.mem_sup_left hyL1)
   set yN : ↥(normalizer (U : Set G)) := ⟨y, hKU hyK⟩ with hyN
   have hρy3 : C.ρ yN ^ 3 = 1 := by
     rw [← map_pow]
@@ -132,7 +126,7 @@ theorem not_two_copies_of_a6 (hC137 : U3.C137StatementFiveZ)
   have hcontra : ∀ X : Subgroup G, X ≠ ⊥ → X ≤ T → L ⊔ T ≤ normalizer (X : Set G) →
       K ≤ normalizer (X : Set G) → False := by
     intro X hX1 hXT hLX hKX
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨X, hX1, S.h13.sylow.1.to_le hXT, rfl⟩ : IsTwoLocal (normalizer (X : Set G)))
     have hM := S.uniqueM.2 M' ⟨hM', hLX.trans hle⟩
     exact hKM (hKX.trans (hM ▸ hle))
@@ -150,14 +144,14 @@ theorem not_two_copies_of_a6 (hC137 : U3.C137StatementFiveZ)
       rw [hW64] at hle
       omega
     have hRCW : R ⊓ centralizer (W : Set G) = Q :=
-      le_antisymm (fun r hr => mem_inf.2 ⟨mem_sup_right (hRT (mem_inf.1 hr).1), (mem_inf.1 hr).2⟩)
+      le_antisymm (fun r hr => mem_inf.2 ⟨Subgroup.mem_sup_right (hRT (mem_inf.1 hr).1), (mem_inf.1 hr).2⟩)
         (le_inf hQR hQW)
     have hBQ : baum R = baum Q := by rw [baum_eq_baum_centralizer hWe hWR hJ, hRCW]
     rw [← hRR1, hBQ] at hCB hCchar
     have := hCchar
     refine hcontra Cc hC1 (hCB.trans (inf_le_left.trans hQT)) hCN ?_
     have h2 : normalizer (baum Q : Set G) ≤ normalizer (Cc : Set G) := by
-      have h3 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+      have h3 := Holt.General.NoRelevant.normalizer_le_normalizer_map
         (Cc.subgroupOf (baum Q))
       rwa [Subgroup.map_subgroupOf_eq_of_le hCB] at h3
     exact (le_sup_left.trans hQn).trans ((normalizer_le_normalizer_baum Q).trans h2)
@@ -167,9 +161,9 @@ theorem not_two_copies_of_a6 (hC137 : U3.C137StatementFiveZ)
     set QU := R ⊓ centralizer (U : Set G) with hQUdef
     have hQUR : QU ≤ R := inf_le_left
     have hRQn : R ≤ normalizer (QU : Set G) := fun r hr =>
-      inf_normalizer_le_normalizer_inf ⟨le_normalizer hr, le_normalizer_centralizer_of hRU hr⟩
+      inf_normalizer_le_normalizer_inf ⟨le_normalizer hr, CFSG.le_normalizer_centralizer_of_le hRU hr⟩
     have hyQ : y ∈ normalizer (QU : Set G) :=
-      inf_normalizer_le_normalizer_inf ⟨hyR, le_normalizer_centralizer_of hKU hyK⟩
+      inf_normalizer_le_normalizer_inf ⟨hyR, CFSG.le_normalizer_centralizer_of_le hKU hyK⟩
     have hRCy : R ⊓ centralizer ({y} : Set G) ≤ QU := by
       intro r hr
       obtain ⟨hrR, hry⟩ := mem_inf.1 hr

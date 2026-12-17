@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S32Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,24 +12,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.Fan86.Univ
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem commutator_lt_of_isPGroup [Finite G] {p : ℕ} [Fact p.Prime] {V P : Subgroup G}
-    (hP : IsPGroup p P) (hVP : V ≤ P) (hPN : P ≤ Subgroup.normalizer (V : Set G))
-    (hV : V ≠ ⊥) : ⁅V, P⁆ < V := by
-  have hle : ⁅V, P⁆ ≤ V := (Subgroup.le_normalizer_iff_commutator_le_left).mp hPN
-  refine lt_of_le_of_ne hle fun heq => hV ?_
-  have hnil : Group.IsNilpotent ↥P := hP.isNilpotent
-  obtain ⟨n, hn⟩ := (Subgroup.isNilpotent_iff_lowerCentralSeries P).mp hnil
-  have key : ∀ k, V ≤ P.lowerCentralSeries k := by
-    intro k
-    induction k with
-    | zero => exact hVP
-    | succ k ih =>
-      rw [Subgroup.lowerCentralSeries_succ]
-      calc V = ⁅V, P⁆ := heq.symm
-        _ ≤ ⁅P.lowerCentralSeries k, P⁆ := Subgroup.commutator_mono ih le_rfl
-  rw [eq_bot_iff, ← hn]
-  exact key n
 
 variable [Finite G] {M T L : Subgroup G}
 
@@ -43,7 +27,7 @@ theorem inf_centralizer_Uq (h : PUHyp M T L) :
       · refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
         rw [Set.mem_singleton_iff.mp hx]
         exact Subgroup.mem_centralizer_iff.mp
-          ((PU.omegaOneCenterOf_le_centerOf T ha).2) t htT
+          ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T ha).2) t htT
       · refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
         rw [Set.mem_singleton_iff.mp hx]
         exact (Subgroup.mem_centralizer_iff.mp htU u hu).symm
@@ -57,7 +41,7 @@ theorem commutator_Z0q_eq (h : PUHyp M T L) {Y : Subgroup G} (hY : Y ≤ T) :
   refine le_antisymm ?_ (Subgroup.commutator_mono (Uq_le_Z0q h.L_le) le_rfl)
   rw [Subgroup.commutator_le]
   intro z hz y hy
-  have hcomm := isMulCommutative_subgroup_iff.mp h.isElemAbelian_Z0q.1
+  have hcomm := wsup_isMulCommutative_iff.mp h.isElemAbelian_Z0q.1
   have hUY : ⁅Uq M T L, Y⁆ ≤ Uq M T L :=
     (Subgroup.le_normalizer_iff_commutator_le_left).mp
       ((hY.trans h.le).trans (le_normalizer_Uq h.le_normalizer))
@@ -90,7 +74,7 @@ theorem commutator_Z0q_eq (h : PUHyp M T L) {Y : Subgroup G} (hY : Y ≤ T) :
     refine sup_le (fun a ha => ⟨omegaOneCenterOf_le_Z0q M T h.le ha, ?_⟩)
       (fun u hu => ⟨Uq_le_Z0q h.L_le hu, Subgroup.commutator_mem_commutator hu hy⟩)
     have hc := Subgroup.mem_centralizer_iff.mp
-      ((PU.omegaOneCenterOf_le_centerOf T ha).2) y (hY hy)
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T ha).2) y (hY hy)
     rw [commutatorElement_def, ← hc, mul_inv_cancel_right, mul_inv_cancel]
     exact one_mem _
   exact (hle hz).2
@@ -99,7 +83,7 @@ theorem commutator_Uq_lt (h : PUHyp M T L) {K : Subgroup G} (hK : K ≤ T) :
     ⁅Uq M T L, K⁆ < Uq M T L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine lt_of_le_of_lt (Subgroup.commutator_mono le_rfl hK) ?_
-  exact commutator_lt_of_isPGroup h.isPGroup ((h.Uq_le_Xq.trans (Xq_le_pCoreOf M)).trans h.pCore_le)
+  exact commutator_lt_of_pGroup h.isPGroup ((h.Uq_le_Xq.trans (Xq_le_pCoreOf M)).trans h.pCore_le)
     (h.le.trans (le_normalizer_Uq h.le_normalizer)) h.Uq_ne_bot
 
 end CFSG.Quasithin.MS93.S33

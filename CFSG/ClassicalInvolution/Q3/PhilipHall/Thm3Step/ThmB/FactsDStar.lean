@@ -159,7 +159,7 @@ theorem mem_dstarComp_of_four_le {K J : Subgroup Y} (hK : K ∈ Φ) (hJ : J ∈ 
     omega
   · exact Relation.ReflTransGen.single ⟨hJ, Or.inl ⟨hJ, hJK, V, hVU, hVJ, hVN⟩⟩
   ·
-    have hVJ' : V = J := ((Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΦ hJ hVR hVJ).eq_of_le
+    have hVJ' : V = J := ((Sec6Gen.isSylow2In_of_mem_RSet_of_le hΦ hJ hVR hVJ).eq_of_le
       (h.isPGroup J hJ) le_rfl hVJ).symm
     rw [hVJ', h.oddCoreOf_eq_bot hK] at hVK
     refine Relation.ReflTransGen.single ⟨hJ, Or.inl (Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΦ K

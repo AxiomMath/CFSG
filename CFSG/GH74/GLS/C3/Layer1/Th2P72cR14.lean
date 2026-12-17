@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR12
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -66,26 +67,6 @@ theorem exists_index_two {V : Subgroup G} (hV : CFSG.IsElementaryAbelian 2 ↥V)
   rw [hr]
   simp [pow_succ, mul_comm]
 
-theorem eq_sup_zpowers_of_index_two {V F : Subgroup G} (hFV : F ≤ V)
-    (hcard : Nat.card V = 2 * Nat.card F) {v : G} (hv : v ∈ V) (hvF : v ∉ F) :
-    V = F ⊔ zpowers v := by
-  have hSV : F ⊔ zpowers v ≤ V := sup_le hFV (zpowers_le.2 hv)
-  have h1 : Nat.card F ∣ Nat.card ↥(F ⊔ zpowers v) := Subgroup.card_dvd_of_le le_sup_left
-  have h2 : Nat.card ↥(F ⊔ zpowers v) ∣ Nat.card V := Subgroup.card_dvd_of_le hSV
-  obtain ⟨d, hd⟩ := h1
-  have hFpos : 0 < Nat.card F := Nat.card_pos
-  have h3 : d ∣ 2 := by
-    rw [hd, hcard] at h2
-    exact Nat.dvd_of_mul_dvd_mul_left hFpos (by rwa [mul_comm 2 (Nat.card F)] at h2)
-  rcases (Nat.dvd_prime Nat.prime_two).1 h3 with h | h
-  · exfalso
-    rw [h, mul_one] at hd
-    have hFS : F = F ⊔ zpowers v := Subgroup.eq_of_le_of_card_ge le_sup_left hd.le
-    exact hvF (hFS ▸ Subgroup.mem_sup_right (mem_zpowers v))
-  · symm
-    refine Subgroup.eq_of_le_of_card_ge hSV ?_
-    rw [hd, h, hcard, mul_comm]
-
 theorem assemble_core {p : ℕ} [Fact p.Prime] {P A B Hc : Subgroup G} (hP : IsPGroup p ↥P)
     (hPO : P ≤ pPrimeCoreOf 2 Hc) {x₁ b : G} (hx₁Hc : x₁ ∈ Hc)
     (hx₁N : x₁ ∈ normalizer (P : Set G)) (hBN : B ≤ normalizer (P : Set G))
@@ -103,7 +84,7 @@ theorem assemble_core {p : ℕ} [Fact p.Prime] {P A B Hc : Subgroup G} (hP : IsP
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hle0 : P ⊓ centralizer (A : Set G) ≤ pPrimeCoreOf 2 Hc := inf_le_left.trans hPO
   refine ⟨?_, ?_, hle0, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd Hc) (Subgroup.card_dvd_of_le hle0)
+  · exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O Hc) (Subgroup.card_dvd_of_le hle0)
   · rw [Nat.card_zpowers]; exact hx₁odd
   · exact (Subgroup.zpowers_le.2 hx₁Hc)
   · intro a ha z hz
@@ -183,7 +164,7 @@ theorem p79_assemble {p : ℕ} [Fact p.Prime] {P V B Hc : Subgroup G} (hP : IsPG
       exact mul_inv_eq_iff_eq_mul.2 hvw
     obtain ⟨z', hz'X, hz'v, hz'nq⟩ := exists_fixed_nq hP hp2
       hx₁N hvN hv2 hvx (fun w hw => conj_mem_inf_centralizer hvN hvF' hw) hzX hznq hfix
-    have hVeq : V = F ⊔ zpowers v := eq_sup_zpowers_of_index_two hFV hFcard hv hvF
+    have hVeq : V = F ⊔ zpowers v := eq_sup_zpowers_of_card_eq hFV hFcard hv hvF
     have hz'V : (z' : G) ∈ centralizer (V : Set G) := by
       have hz'F := (Subgroup.mem_inf.1 hz'X).2
       have hle : V ≤ centralizer ({(z' : G)} : Set G) := by

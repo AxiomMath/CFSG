@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushPRFrat
 public import CFSG.Quasithin.EmptyFaithful.SzF53MSecA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -54,17 +56,11 @@ theorem PushHyp.P_le_normalizer_core (h : PushHyp X P Z) :
   h.le_self.trans PushHyp.le_normalizer_core
 
 omit [Finite G] in
-theorem inv_conj_mem_of_mem_normalizer {P : Subgroup G} {y p : G}
-    (hy : y ∈ Subgroup.normalizer (P : Set G)) (hp : p ∈ P) : y⁻¹ * p * y ∈ P := by
-  have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hy) p).mp hp
-  simpa using this
-
-omit [Finite G] in
 theorem PushHyp.P_le_normalizer_cj (h : PushHyp X P Z) (hy : y ∈ Subgroup.normalizer (P : Set G)) :
     P ≤ Subgroup.normalizer ((cj y (pCoreOf 2 X) : Subgroup G) : Set G) := by
   intro p hp
   rw [mem_normalizer_cj_iff]
-  exact h.P_le_normalizer_core (inv_conj_mem_of_mem_normalizer hy hp)
+  exact h.P_le_normalizer_core (conj_inv_mem_of_mem_normalizer hy hp)
 
 theorem PushHyp.inf_centralizer_cj (h : PushHyp X P Z) (hy : y ∈ Subgroup.normalizer (P : Set G)) :
     P ⊓ Subgroup.centralizer ((cj y Z : Subgroup G) : Set G) = cj y (pCoreOf 2 X) := by
@@ -144,7 +140,7 @@ theorem PushHyp.hcZ (h : PushHyp X P Z) (hy : y ∈ Subgroup.normalizer (P : Set
 theorem prop41_le_c (h : PushHyp X P Z) (hN : NatFacts X P Z)
     (hy : y ∈ Subgroup.normalizer (P : Set G)) (hne : ⁅Z, cj y Z⁆ ≠ ⊥) :
     (pCoreOf 2 X).relIndex P ≤ (cj y (pCoreOf 2 X) ⊓ Z).relIndex Z := by
-  obtain ⟨x, hxZ', hxQ⟩ := IsConcreteLE.not_le_iff_exists.mp (prop41_not_le h hy hne).1
+  obtain ⟨x, hxZ', hxQ⟩ := not_le_iff_exists_mem_notMem.mp (prop41_not_le h hy hne).1
   exact (hN.tr x (h.hZ'P hy hxZ') hxQ).trans
     (relIndex_le_of_le Z (prop41_inf_le_fix h hy hxZ'))
 
@@ -156,7 +152,7 @@ theorem prop41_d_le (h : PushHyp X P Z) (hy : y ∈ Subgroup.normalizer (P : Set
   have h2 := Subgroup.relIndex_mul_relIndex (pCoreOf 2 X) (pCoreOf 2 X ⊔ cj y Z) P le_sup_left
     (sup_le h.core_le (h.hZ'P hy))
   rw [← h1]
-  exact Nat.le_of_dvd (relIndex_pos _ _) (Dvd.intro _ h2)
+  exact Nat.le_of_dvd (relIndex_pos_of_finite _ _) (Dvd.intro _ h2)
 
 theorem prop41_eq (h : PushHyp X P Z) (hN : NatFacts X P Z)
     (hy : y ∈ Subgroup.normalizer (P : Set G)) (hne : ⁅Z, cj y Z⁆ ≠ ⊥)
@@ -170,7 +166,7 @@ theorem prop41_eq (h : PushHyp X P Z) (hN : NatFacts X P Z)
 theorem eq_of_relIndex_eq {A B C : Subgroup G} (hAB : A ≤ B) (hBC : B ≤ C)
     (h : A.relIndex B = A.relIndex C) : C ≤ B := by
   have h1 := Subgroup.relIndex_mul_relIndex A B C hAB hBC
-  have hpos := relIndex_pos A B
+  have hpos := relIndex_pos_of_finite A B
   have : B.relIndex C = 1 := by
     rw [← h] at h1
     have h2 : A.relIndex B * B.relIndex C = A.relIndex B * 1 := by rw [h1, mul_one]
@@ -217,8 +213,8 @@ theorem prop41_hG (h : PushHyp X P Z) (hB : BaumannC X Z) (hN : NatFacts X P Z)
   have hceq := (prop41_eq h hN hy hne hle).1
   have hmul := Subgroup.relIndex_mul_relIndex _ _ Z hsub hCZ
   rw [hceq] at hmul
-  have hpos := relIndex_pos (cj y (pCoreOf 2 X) ⊓ Z) (fixSecIn (Subgroup.zpowers b) (zZero X Z) Z)
-  have hq0 := relIndex_pos (pCoreOf 2 X) P
+  have hpos := relIndex_pos_of_finite (cj y (pCoreOf 2 X) ⊓ Z) (fixSecIn (Subgroup.zpowers b) (zZero X Z) Z)
+  have hq0 := relIndex_pos_of_finite (pCoreOf 2 X) P
   have ha1 : (cj y (pCoreOf 2 X) ⊓ Z).relIndex (fixSecIn (Subgroup.zpowers b) (zZero X Z) Z) = 1 := by
     by_contra hne1
     have h2 : 2 ≤ (cj y (pCoreOf 2 X) ⊓ Z).relIndex

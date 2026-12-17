@@ -1,9 +1,7 @@
 module
 
-public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporClsSpec
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67RedAut
 public import CFSG.CharacterTheory.Blocks.Defs
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der61a
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der69
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Fam
@@ -36,6 +34,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_6
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Nilpotent
+public import CFSG.Certificates.NativeSchreierCard
+public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporAbs2
+public import CFSG.Sporadic.Schreier.PairClasses
+public import CFSG.Sporadic.SmallOddCore.CentSpec
+public import Certificates.Data.CFSGNative.HeldB.Tests
 
 public section
 
@@ -64,13 +67,5 @@ theorem triples_false_of_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
   have hay' : e a * e y = e y * e a := by rw [← map_mul, ← map_mul, hay]
   have hby' : e b * e y = e y * e b := by rw [← map_mul, ← map_mul, hby]
   exact h r s (e a) (e b) (e y) hr hs hrodd hsodd hrs ha' hb' hy' ha1' hb1' hy1' hab' hay' hby'
-
-theorem center_eq_bot_of_simple_card {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (hY : ¬ (Nat.card Y).Prime) : Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    have hc : IsMulCommutative Y := Subgroup.center_eq_top_iff.mp h
-    exact hY (Group.is_simple_iff_prime_card.mp inferInstance)
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1.Cls67

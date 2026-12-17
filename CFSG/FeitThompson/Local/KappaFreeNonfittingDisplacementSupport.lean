@@ -33,6 +33,9 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -115,7 +118,7 @@ theorem FTS_kappa_free_nonfitting_displacement_support
         let _ : CommGroup ↥(A₀.map E.subtype) := IsMulCommutative.instCommGroup
         exact CommGroup.isNilpotent
       have hAF : A₀.map E.subtype ≤ (fittingRaw ↥E).map E.subtype :=
-        le_map_fittingRaw_subtype hAE (normal_subgroupOf_of_le_normalizer hAE hAnorm) hAnil
+        le_map_fittingRaw_subtype hAE (resX_normal hAE hAnorm) hAnil
       exact hQF (hQA.trans (hFeq ▸ hAF))
     · exfalso
       obtain ⟨E₁, E₂, E₃, hsplit, -⟩ :=
@@ -135,7 +138,7 @@ theorem FTS_kappa_free_nonfitting_displacement_support
         exact CommGroup.isNilpotent
       have hE₃F : E₃ ≤ (fittingRaw ↥E).map E.subtype :=
         le_map_fittingRaw_subtype hsplit.le_E₃
-          (normal_subgroupOf_of_le_normalizer hsplit.le_E₃ hsplit.outer.le_normalizer) hE₃nil
+          (resX_normal hsplit.le_E₃ hsplit.outer.le_normalizer) hE₃nil
       exact hQF (hQE₃.trans (hFeq ▸ hE₃F))
   have hrM1 : elementaryAbelianPRank q ↥M = 1 :=
     elementaryAbelianPRank_eq_one_of_mem_tau1Primes hqτ₁
@@ -160,7 +163,7 @@ theorem FTS_kappa_free_nonfitting_displacement_support
   have hcycE : ∀ S : Sylow q ↥E, IsCyclic ((S : Subgroup ↥E)) := fun S =>
     isCyclic_sylow_of_elementaryAbelianPRank_le_one hqp hqodd (le_of_eq hrE1) S
   have hQ'card : Nat.card ↥(Q.subgroupOf E) = q := by
-    rw [natCard_subgroupOf_of_le' hQE, hQcard]
+    rw [natCard_subgroupOf hQE, hQcard]
   have hQ'F : ¬ Q.subgroupOf E ≤ fittingRaw ↥E := by
     intro hle
     have hmap := Subgroup.map_mono (f := E.subtype) hle
@@ -221,7 +224,7 @@ theorem FTS_kappa_free_nonfitting_displacement_support
       (le_inf (hQE.trans hEND) hQM) hQcard hSQ
   rw [hDQself] at hDcentS hDcyc hMND
   have hDnormM : ((⁅E, Q⁆ : Subgroup G).subgroupOf M).Normal :=
-    normal_subgroupOf_of_le_normalizer hDM hMND
+    resX_normal hDM hMND
   have hDS : ⁅(⁅E, Q⁆ : Subgroup G), sigmaCore M⁆ = ⊥ :=
     commutator_eq_bot_iff_le_centralizer.2 hDcentS
   have hτ₂ : ∀ r ∈ (Nat.card ↥(⁅E, Q⁆ : Subgroup G)).primeFactors, r ∈ tauTwoPrimes M := by

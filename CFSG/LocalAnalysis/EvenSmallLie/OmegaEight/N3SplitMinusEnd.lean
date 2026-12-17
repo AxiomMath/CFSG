@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitMinus
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitEnd
+import Certificates.Kernel.OmegaEight.N3MChecksB
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -15,14 +17,6 @@ section Branches
 
 variable {G : Type*} [Group G] {t : G} {TH W : Subgroup G}
   {φ : W ≃* Multiplicative (Fin 12 → ZMod 2)} {a : G}
-
-theorem genG_append_left {xs ys : Array (ℕ × ℕ)} {j : ℕ} (hj : j < xs.size) :
-    genG (xs ++ ys) j = genG xs j := by
-  simp only [genG, genK, Array.getD_eq_getD_getElem?, Array.getElem?_append_left hj]
-
-theorem genG_append_right {xs ys : Array (ℕ × ℕ)} {j : ℕ} (hj : xs.size ≤ j) :
-    genG (xs ++ ys) j = genG ys (j - xs.size) := by
-  simp only [genG, genK, Array.getD_eq_getD_getElem?, Array.getElem?_append_right hj]
 
 theorem cGens_size : cGens.size = 8 := by
   simp [cGens, splitCGens]
@@ -58,14 +52,8 @@ theorem false_of_bray (h : Stage2Hyp (splitModel .minus) t TH W φ) {i : ℕ}
     (hr : glOf (reps.getD i (idK, idK)).1 (reps.getD i (idK, idK)).2 ∈ Xof W φ)
     {prog : List (ℕ × ℕ × ℕ)} {out : ℕ} (hb : brayCheck (base i) prog out phiK cEnumW = true) :
     False := by
-  obtain ⟨z, hzX, hzt, hzC⟩ := exists_of_brayCheck c_parts.1 hb (base_mem_X h hr) rep_tbar
+  obtain ⟨z, hzX, hzt, hzC⟩ := exists_of_brayCheck c_parts.1 hb (base_mem_X h hr) CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG
   exact hzC (h.mem_CC_of_commute hzX hzt)
-
-theorem relIndex_of_card {Y S : Subgroup GL12} (hYS : Y ≤ S) {n : ℕ} (hY : Nat.card Y = n)
-    (hS : Nat.card S = 2 * n) (hn : 0 < n) : Y.relIndex S = 2 := by
-  have h := Subgroup.relIndex_mul_card (H := Y) (K := S)
-  rw [inf_of_le_left hYS, hY, hS] at h
-  exact Nat.eq_of_mul_eq_mul_right hn h
 
 theorem cand_classes {gs : Array (ℕ × ℕ)} {E : Enum} (hE : enumOK gs E = true) {rs : List ℕ}
     {B : ℕ → List ℕ} {R Y : ℕ → ℕ} (hcl : classCertW E rs [phiK, tauK] B R Y = true) {τ : GL12}
@@ -77,18 +65,9 @@ theorem cand_classes {gs : Array (ℕ × ℕ)} {E : Enum} (hE : enumOK gs E = tr
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with hr | hr
   · rw [hr] at hrG
-    exact ⟨y, hy, Or.inl (by rw [e, hrG.unique rep_tbar])⟩
+    exact ⟨y, hy, Or.inl (by rw [e, hrG.unique CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG])⟩
   · rw [hr] at hrG
     exact ⟨y, hy, Or.inr (by rw [e, hrG.unique hτ])⟩
-
-theorem cand_classesS2 {gs : Array (ℕ × ℕ)} {E : Enum} (hE : enumOK gs E = true) {rs : List ℕ}
-    {B : ℕ → List ℕ} {R Y : ℕ → ℕ} (hcl : classCertW E rs [phiK] B R Y = true) :
-    ∀ s ∈ grpOf gs, IsCand (grpOf gs) s → ∃ y ∈ grpOf gs, s = y * tbarG * y⁻¹ := by
-  intro s hs hc
-  obtain ⟨r, hr, rG, hrG, -, y, hy, e⟩ := cand_of_classCertW hE hcl hs hc
-  rw [List.mem_singleton] at hr
-  rw [hr] at hrG
-  exact ⟨y, hy, by rw [e, hrG.unique rep_tbar]⟩
 
 end Branches
 
@@ -171,7 +150,7 @@ theorem x0_parts : invPair x0K x0invK = true ∧ mulK (mulK x0K phiK) x0invK = t
     ((List.range 8).all fun j => (cGens.getD j (0, 0)).1 == idK ||
       (runK (baseK (base 0)) x0Prog).getD (x0Outs.getD j 0) idK ==
         mulK (mulK x0K (cGens.getD j (0, 0)).1) x0invK) = true := by
-  have h := x0_check
+  have h := CertificateChecks.KernelO8.x0_okN3M
   simp only [x0Chk, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
@@ -182,7 +161,7 @@ theorem rep_x0 : Rep x0K x0G := rep_glOf x0_parts.1
 theorem rep_x0_inv : Rep x0invK x0G⁻¹ := rep_glOf_inv x0_parts.1
 
 theorem tau_eq : tauG = x0G * tbarG * x0G⁻¹ :=
-  rep_tau.unique (x0_parts.2.1 ▸ (rep_x0.mul rep_tbar).mul rep_x0_inv)
+  rep_tau.unique (x0_parts.2.1 ▸ (rep_x0.mul CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG).mul rep_x0_inv)
 
 theorem x0_conj_mem_X (h : Stage2Hyp (splitModel .minus) t TH W φ)
     (hr : glOf (reps.getD 0 (idK, idK)).1 (reps.getD 0 (idK, idK)).2 ∈ Xof W φ) :
@@ -263,7 +242,7 @@ theorem false_of_wreath [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ a b : G, a
     exact false_of_cand1 hG hnab h splitFacts hX hS2X
       (IsPGroup.of_card (n := 15) (by rw [hcard2]; norm_num))
       (grpOf_le_of_gensIn (Enum.of_enumOK tc_parts.1).1 hs2E hTS2)
-      (cand_classesS2 hs2E hcl2) hidx
+      (Plus.cand_classes1 hs2E hcl2) hidx
       (not_isCand_of_classCertW hs2E hcl2 hm2E (by rw [hm2z]; norm_num) hYS hidx hav2)
   ·
     obtain ⟨hτmem, hτc, -, hτk, -⟩ := tau_parts0
@@ -332,19 +311,19 @@ theorem false_of_l44 [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ a b : G, a * 
   obtain ⟨hcs, hfix, hker⟩ := tau_data hsE hτc hτk
   have hcardM : Nat.card (grpOf mGens1) = 8192 := by rw [Enum.card_eq hmE, hmz]
   have hYS : grpOf mGens1 ≤ grpOf sGens1 := grpOf_le_of_gensIn (Enum.of_enumOK hmE).1 hsE hMS
-  obtain ⟨z, hzX, hz9', hz3', hzτ'⟩ := z_facts h hr z_check
+  obtain ⟨z, hzX, hz9', hz3', hzτ'⟩ := z_facts h hr CertificateChecks.KernelO8.z_okN3M
   have hno : ∀ c ∈ (splitModel .minus).CC, c ^ 7 = 1 → c ^ 1 = 1 := by
     intro c hc hc9
     obtain ⟨i, hi, hri⟩ := Enum.exists_key c_parts.1 hc
     have h1 : (cEnumW.keys.all fun c => fpowK c 7 != idK || c == idK) = true := no_check
     simp only [Array.all_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq, beq_iff_eq] at h1
     rcases h1 i hi with h2 | h2
-    · rw [← getD_mem hi] at h2
+    · rw [← KS.Prim77.getD_of_lt hi] at h2
       have h3 : Rep idK (c ^ 7) := by
         rw [hc9]
         exact rep_one
       exact absurd ((hri.fpow (n := 7) (by norm_num)).key_unique h3 (fpowK_lt _ _) idK_lt) h2
-    · rw [← getD_mem hi] at h2
+    · rw [← KS.Prim77.getD_of_lt hi] at h2
       rw [h2] at hri
       rw [pow_one]
       exact hri.unique rep_one
@@ -412,10 +391,10 @@ theorem exists_rep {m : GL12}
     refine List.mem_flatMap.2 ⟨z₁, List.mem_filter.2 ⟨?_, by simpa using hz₁1⟩,
       List.mem_map.2 ⟨z₂, List.mem_filter.2 ⟨?_, ?_⟩, rfl⟩⟩
     · show p3EnumW.keys.getD i₁ 0 ∈ p3EnumW.keys.toList
-      rw [getD_mem hi₁]
+      rw [KS.Prim77.getD_of_lt hi₁]
       exact Array.getElem_mem_toList hi₁
     · show p3EnumW.keys.getD i₂ 0 ∈ p3EnumW.keys.toList
-      rw [getD_mem hi₂]
+      rw [KS.Prim77.getD_of_lt hi₂]
       exact Array.getElem_mem_toList hi₂
     · simp only [Bool.and_eq_true, bne_iff_ne, ne_eq]
       exact ⟨⟨hz₂1, hz₂₁⟩, hz₂₁₁⟩
@@ -437,7 +416,7 @@ theorem exists_rep {m : GL12}
     rcases hc with rfl | rfl | rfl | rfl
     · exact h₁
     · exact h₂
-    · exact key_eq_of_conj (rep_tbar.mul rep_b) rep_tbar e1
+    · exact key_eq_of_conj (CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG.mul rep_b) CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG e1
     · exact key_eq_of_conj rep_b rep_b e2
   · refine exists_rep_of_candCheckW c_parts.1 c2_parts.1 (by rw [c2_parts.2.1]; norm_num) hcand
       hreps hsamp (a := 1) (by decide) hb ?_ hm2 hm256 hC2
@@ -448,8 +427,8 @@ theorem exists_rep {m : GL12}
     rcases hc with rfl | rfl | rfl | rfl
     · exact h₁
     · exact h₂
-    · exact key_eq_of_conj rep_b rep_tbar e1
-    · exact key_eq_of_conj rep_tbar rep_b e2
+    · exact key_eq_of_conj rep_b CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG e1
+    · exact key_eq_of_conj CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG rep_b e2
 
 theorem s_parts3 : gensOK (base 3) = true ∧ gensOK sGens3 = true ∧
     enumOK sGens3 sEnum3W = true ∧ sEnum3W.keys.size = 512 ∧ gensIn tGens sEnum3W = true ∧
@@ -476,7 +455,7 @@ theorem false_of_third [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ a b : G, a 
   have hcardM : Nat.card (grpOf mGens3) = 256 := by rw [Enum.card_eq hmE, hmz]
   have hYS : grpOf mGens3 ≤ grpOf sGens3 := grpOf_le_of_gensIn (Enum.of_enumOK hmE).1 hsE hMS
   have hSmax := isMax_of_inv h splitFacts hSX hS2 hTCS
-    (fun s hs hs2 hfix hcs hbn => conj_of_maxCheckW hsE hmax rep_tbar hs hs2 hfix hcs hbn)
+    (fun s hs hs2 hfix hcs hbn => conj_of_maxCheckW hsE hmax CFSG.EvenSmallLie.OmegaEight.Stage2.rep_tbarG hs hs2 hfix hcs hbn)
   exact false_of_offender_cand hG hnab h splitFacts hX hSX hS2 hTCS hSmax
     (fun A hA hsq hne => offender_bound hsE (fun v hv _ => List.mem_range.2 hv) hoff hA hsq hne)
     (relIndex_of_card hYS hcardM (by rw [hcardS]) (by norm_num))

@@ -421,3 +421,59 @@ variable {X : Type} [Group X] [Finite X] {W K S : Subgroup X} [W.Normal]
 end CaseOneTwo
 
 end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.A5Ind
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.LocalAnalysis.GLTheoremB.Prop95Iv
+open scoped commutatorElement
+variable {X : Type} [Group X] {W : Subgroup X} {K : Subgroup X} {S : Subgroup X} [W.Normal]
+
+public theorem commutator_K (h : Setup28 W K S) : commutator ↥K = ⊤ := by
+  have h1 : (commutator ↥K).map K.subtype = K := by
+    rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
+    exact h.hK.2.1
+  have h2 : (⊤ : Subgroup ↥K).map K.subtype = K := by
+    rw [Subgroup.map_top, Subgroup.range_subtype]
+  exact Subgroup.map_injective K.subtype_injective (h1.trans h2.symm)
+
+end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.A5Ind
+
+namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksChief
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.LocalAnalysis.GLTheoremB.Prop95Iv
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X] {W : Subgroup X} {K : Subgroup X} {S : Subgroup X} [W.Normal]
+
+omit [Finite X] in
+public theorem K_sup_S_le_normalizer (h : Setup28 W K S) : K ⊔ S ≤ Subgroup.normalizer (K : Set X) :=
+  sup_le Subgroup.le_normalizer h.hN
+
+end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksChief
+
+namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.OmegaCentre
+open CFSG.LocalAnalysis.GLTheoremB
+open CFSG.LocalAnalysis.GLTheoremB.Prop95Iv
+variable {X : Type} [Group X] [Finite X] {W : Subgroup X} {K : Subgroup X} {S : Subgroup X} [W.Normal]
+
+public theorem centre_odd (h : Setup28 W K S) : Odd (Nat.card ↥(Subgroup.center ↥(bar W K))) := by
+  by_contra hev
+  have h2 : 2 ∣ Nat.card ↥(Subgroup.center ↥(bar W K)) :=
+    (even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hev))
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
+  set c : ↥(bar W K) := (x : ↥(bar W K)) with hc
+  have hcc : c ∈ Subgroup.center ↥(bar W K) := x.2
+  have hco : orderOf c = 2 := by rw [hc, Subgroup.orderOf_coe]; exact hx
+  have hnorm : (Subgroup.zpowers c).Normal :=
+    Subgroup.normal_of_le_center (by rw [Subgroup.zpowers_le]; exact hcc)
+  have hp : IsPGroup 2 ↥(Subgroup.zpowers c) := IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hco]; norm_num)
+  have hle : Subgroup.zpowers c ≤ CFSG.pCore 2 ↥(bar W K) := le_sSup ⟨hnorm, hp⟩
+  rw [h.hO] at hle
+  have : c = 1 := Subgroup.mem_bot.1 (hle (Subgroup.mem_zpowers _))
+  rw [this, orderOf_one] at hco
+  exact absurd hco (by norm_num)
+
+end CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.OmegaCentre

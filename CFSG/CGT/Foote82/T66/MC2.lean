@@ -7,6 +7,7 @@ import CFSG.CGT.Foote82.T66.MC2Spor
 import CFSG.CGT.Foote82.T66.MC2Case24
 import CFSG.CGT.Foote82.T66.MC2F2
 import CFSG.CGT.Foote82.OddCover
+import CFSG.Shared.CGT.Foote82.Setup
 
 public section
 
@@ -37,7 +38,7 @@ theorem caseMC2 (hF : FrontierRankTwoF) (h5 : SporadicNoFComponent) (h24 : Foote
     rcases h.extremal.fmod with ⟨n, hn, hA⟩ | hA | hA | hA | hA | hA
     · exact MC2.case_alt h24 h hqE hd hn hA
     · exact MC2.case_a7four h13 h hd hA
-    · exact MC2.case_alt h24 h hqE hd (by norm_num) (MC2.isAltNaturalModule_of_omegaPlus_three hA)
+    · exact MC2.case_alt h24 h hqE hd (by norm_num) (BranchAAux.altNatural_of_omegaPlus hA)
     · exact MC2.case_omegaMinus hd (Or.inl rfl) hA
     · exact MC2.case_omegaMinus hd (Or.inr rfl) hA
     · exact MC2.case_a6z3 h6 h hd hA

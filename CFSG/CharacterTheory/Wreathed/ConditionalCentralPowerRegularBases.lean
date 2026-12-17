@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.GeneralCentralTwoCoverRegularBasis
 public import CFSG.CharacterTheory.Wreathed.ConditionalLocalHyp
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -154,7 +155,7 @@ theorem centralizerOddCoreQuotient_principal_regular_integral_basis_of_layerNonc
     congr 1
     exact congrArg _ hΦ1
   · rw [hgram D hD, hZcard, show n + 1 - 2 = n - 1 by omega,
-      ← wreathed_two_pow_div_two n (by omega)]
+      ← half_two_pow_eq n (by omega)]
     push_cast
     rfl
 
@@ -395,7 +396,7 @@ theorem conditional_actual_central_power_principal_regular_integral_bases_of_loc
     have hπj := hdata.map_surjective
     have hRjodd : Odd (Nat.card (centralSylowPowerMap n hn S e j hj).ker) := by
       rw [hdata.map_ker]
-      exact weakClosure_oddCore_card _
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
     obtain ⟨hCdata, -⟩ := principalRegularIntegralBasisData_comp
       (centralSylowPowerMap n hn S e j hj) hπj hRjodd basisC basisH ideal principalC principalH
       bijC hbijC hH

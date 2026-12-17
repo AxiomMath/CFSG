@@ -20,19 +20,6 @@ open CFSG.ClassicalInvolution.Asc77.T7F2
 section Aux
 variable {G : Type} [Group G] [Finite G]
 
-open CFSG.ClassicalInvolution.Asc77.T7F2 in
-theorem false_of_fusion_gen (U : Set G) (hG : ∀ f : G →* Multiplicative (ZMod 2),
-      (∀ u ∈ U, f u = 1) → f = 1)
-    (S : Sylow 2 G) (B : Subgroup G) (hB : B.relIndex (S : Subgroup G) = 2) (a : G)
-    (haS : a ∈ (S : Subgroup G))
-    (h1 : ∀ x : G, x⁻¹ * a * x ∈ (S : Subgroup G) → x⁻¹ * a * x ∉ B)
-    (h2 : ∀ (i : ℕ) (x : G), x⁻¹ * a ^ (2 ^ (i + 1)) * x ∈ (S : Subgroup G) →
-      x⁻¹ * a ^ (2 ^ (i + 1)) * x ∈ B)
-    (hU : ∀ u ∈ U, u ∈ (S : Subgroup G) ∧
-      (∀ x : G, x⁻¹ * u * x ∈ (S : Subgroup G) → x⁻¹ * u * x ∈ B) ∧
-      (∀ (i : ℕ) (x : G), x⁻¹ * u ^ (2 ^ (i + 1)) * x ∈ (S : Subgroup G) →
-        x⁻¹ * u ^ (2 ^ (i + 1)) * x ∈ B)) : False :=
-  CFSG.ClassicalInvolution.T7F25.Asc77.T7F2.false_of_fusion_gen U hG S B hB a haS h1 h2 hU
 end Aux
 variable {G : Type} [Group G] [Finite G] [CoreLike G] {Ω : Set (Subgroup G)} {K K' W :
     Subgroup G} {S : Sylow 2 G} {R R' : Subgroup G}
@@ -68,7 +55,7 @@ theorem false_of_d8 (h16 : C25_16)
     (hlt : 2 * Nat.card ↥(R ⊔ R') < Nat.card ↥(Nsub S R)) : False := by
   obtain ⟨a, haC, haR', ha2⟩ := h.exists_a h11 h16 hlt
   have d := h.bdata h11 h16 hlt haC haR'
-  refine false_of_fusion_gen (R' : Set G) (fun f hf => ?_) S d.B d.relIndex_B a
+  refine T7F25.Asc77.T7F2.false_of_fusion_gen (R' : Set G) (fun f hf => ?_) S d.B d.relIndex_B a
     (mem_Csub.mp haC).1 (fun x hx => h.conj_not_mem_B h11 d haC ha2 hx)
     (fun i x hx => h.pow_conj_mem_B h11 d haC i hx) (fun u hu => ⟨h.hR'S hu, fun x hx =>
       h.conj_mem_B_of_mem_R' h11 d hu hx, fun i x hx => h.conj_mem_B_of_mem_R' h11 d

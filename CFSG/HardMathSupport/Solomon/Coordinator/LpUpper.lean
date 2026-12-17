@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.WeakModel
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -118,7 +120,7 @@ theorem heisUpper_of_model (hp : p.Prime) (hpK : (p : K) ≠ 0)
     hDA hA
   refine ⟨?_, hmem⟩
   obtain ⟨Cc, _, _, α, hα⟩ := hcyc A hA
-  have hle := card_le_mul_card_ker' hp (fun h : A => Subtype.ext (hA.2 h h.2)) α
+  have hle := card_le_mul_card_ker hp (fun h : A => Subtype.ext (hA.2 h h.2)) α
   have hkerD : Nat.card α.ker ≤ Nat.card D := by
     refine Nat.card_le_card_of_injective
       (fun k => (⟨(k.1 : MulAut S), hmem _ k.1.2 (hα k.1 k.2)⟩ : D)) ?_
@@ -188,14 +190,14 @@ theorem heisUpper_projectiveSL (hp : p.Prime) (hp2 : p ≠ 2) (hpF : p ∣ Nat.c
     rw [MonoidHom.mem_range, mem_linearAutGroup_iff]
   rw [← hR]
   refine heisUpper_of_model hp
-    (CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp hpF') (MonoidHom.id _)
+    (LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpF') (MonoidHom.id _)
     (fun _ _ h => h) (conjAut p F) (fun g hg => ?_) (fun g c hg => ?_) ?_ ?_
     (fun A hA => exists_cyclic_quotient_linear hn hp hp2 A hA)
   · obtain ⟨c, hc⟩ := Heis.eq_scalar_of_conjAut_eq_one hn hg
     exact ⟨c, hc.symm⟩
   · rw [MonoidHom.id_apply] at hg
     rw [hg]
-    exact conjAut_scalar_eq_one c
+    exact GH74.GLS.Stage2.Bender.Thm1.Ln.conjAut_scalar' c
   · intro A B hAB hAp hBp hA1 hBA H hH hnorm
     exact diagAbelianPlaneBalance_holds p F hn p hp hp2 hpF dvd_rfl A B hAB hAp hBp hA1 hBA H hH
       hnorm
@@ -221,7 +223,7 @@ theorem heisUpper_primeFormP (hp : p.Prime) (hp2 : p ≠ 2) (hne : ¬(p = 3 ∧ 
     have h1 : p ∣ ℓ ^ f := hd.trans (dvd_pow_self ℓ (by have := h.one_le; omega))
     exact hp.one_lt.ne' (Nat.dvd_one.1 ((Nat.dvd_add_right h1).1 hpq))
   have hpK : ((p : ℕ) : K) ≠ 0 := by
-    refine CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp ?_
+    refine LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp ?_
     rw [h.card]
     exact fun hd => hpℓ (hp.dvd_of_dvd_pow hd)
   have hq3 := three_lt_of_dvd_add_one h hp hp2 hne hpq
@@ -237,7 +239,7 @@ theorem heisUpper_primeFormP (hp : p.Prime) (hp2 : p ≠ 2) (hne : ¬(p = 3 ∧ 
       (not_three_pow_div_eq_two h hne h8 hD hDl) hD hDl hH
   · intro A hA
     have hcyc : IsCyclic (K ≃+* K) :=
-      CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+      fieldAut_isCyclic K
     refine ⟨K ≃+* K, inferInstance, hcyc,
       (primeFormFieldFactor h isPrimeFormGram_one hn hne).comp A.subtype, fun x hx => ?_⟩
     have hx' : (x : MulAut (primeFormP h (idGram K p))) ∈

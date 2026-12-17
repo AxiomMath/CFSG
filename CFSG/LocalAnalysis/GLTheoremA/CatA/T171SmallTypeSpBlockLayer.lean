@@ -49,7 +49,7 @@ theorem center_pointwiseStab_eq_bot
     Subgroup.center ↥(pointwiseStab (linIsometryGroup B) P) = ⊥ := by
   obtain ⟨e⟩ := nonempty_mulEquiv_pointwiseStab_statedSp hB hBn n P hPnd hV hP2
   have h := Subgroup.map_center_eq e
-  rw [CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (n - 1)] at h
+  rw [RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (n - 1)] at h
   have h' : Subgroup.map e.toMonoidHom (Subgroup.center
       ↥(pointwiseStab (linIsometryGroup B) P)) =
       Subgroup.map e.toMonoidHom (⊥ : Subgroup ↥(pointwiseStab (linIsometryGroup B) P)) := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2Neighbour
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRowsTransport
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotMainInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -78,7 +79,7 @@ theorem spTwoInput_of_rows (hcat : ∀ m : ℕ, 3 ≤ m → Sp2mCatalogueClauses
   intro G _ _ L hset n K _ _ _ hK hn e t ht hKt
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hm : 3 ≤ m := by omega
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   obtain ⟨κ, hκ⟩ := exists_nsKindSp_of_not_normal (hcat m hm) hset hK hm e htC ht 0
     (hpos G L hset m K hK hm e t ht htC)
   exact hrows κ G L hset m K hK hm e t ht hKt fun k => (nsKindSp_iff e htC 0 k κ).1 hκ

@@ -143,8 +143,8 @@ theorem isPGroup_radGL {X : Fin 4 → K} (hX : (uF h 4).β X X = 0) :
     intro v
     rw [hN, Matrix.sub_mulVec, Matrix.one_mulVec]
   have hN3 : N ^ 3 = 0 := by
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.zero_mulVec, pow_succ, pow_succ,
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.zero_mulVec, pow_succ, pow_succ,
       pow_one, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     have h1 : (uF h 4).β X (N *ᵥ v) = 0 := by rw [hNv]; exact hg3 v
     obtain ⟨t, ht⟩ := hg2 _ h1
@@ -190,14 +190,14 @@ theorem exists_two_subgroup_blk3SU (hf1 : 1 < f) {ω : K} (hω3 : ω ^ 3 = 1) (h
   have hXe0 : (uF h 4).β X e0 = 0 := by rw [hβ]; simp [hXdef, he0, hbar0]
   have he0e0 : (uF h 4).β e0 e0 = 1 := by rw [hβ]; simp [he0, hbar0, hbar1]
   have hc : ω + unitaryInvolution K 2 f ω =
-      -(unitaryForm 2 f (card_sq_of_unitary h) 4).β e0 e0 := by
+      -(unitaryForm 2 f (HardMathSupport.Curtis.UnitaryLevi.card_unitary h) 4).β e0 e0 := by
     change ω + unitaryInvolution K 2 f ω = -(uF h 4).β e0 e0
     rw [he0e0, unitaryInvolution_apply, ← UnitaryFieldData.bar_apply h, hωbar]
     have e : ω⁻¹ = ω ^ 2 :=
       (eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact hω3)).symm
     rw [e]
     linear_combination hωω
-  obtain ⟨T, hTS, hT⟩ := exists_mem_statedSU_eichler (card_sq_of_unitary h) hXX hXe0 hc
+  obtain ⟨T, hTS, hT⟩ := exists_mem_statedSU_eichler (HardMathSupport.Curtis.UnitaryLevi.card_unitary h) hXX hXe0 hc
   change ∀ v, (T : Matrix (Fin 4) (Fin 4) K) *ᵥ v =
     v + (uF h 4).β X v • (e0 + ω • X) - (uF h 4).β e0 v • X at hT
   have hTuS : T ∈ uS h 4 := statedSU_eq_uS h 4 ▸ hTS

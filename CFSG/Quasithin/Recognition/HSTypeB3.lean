@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Recognition.HSTypeB2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,13 +42,13 @@ theorem card_normalizer_H_hsB [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH
   obtain ⟨w, hwZ, hw1, hwz', -⟩ := h.exists_mem_ZQ_ne
   have hwz : w ∉ Subgroup.zpowers z := by
     intro hwz
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_z hwz with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hwz with h1 | h1
     · exact hw1 h1
     · exact hwz' h1
   have hle : hsH z ⊓ Subgroup.centralizer ({s} : Set G) ≤
       Subgroup.normalizer (hsQ z : Set G) :=
     inf_le_left.trans (le_normalizer_quasithinGenFitting (hsH z))
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hle
+  have hprod := card_sup_mul_card_inf_of_normalizes hle
   have hinf : hsH z ⊓ Subgroup.centralizer ({s} : Set G) ⊓ hsQ z =
       hsQ z ⊓ Subgroup.centralizer ({s} : Set G) := by
     ext x
@@ -106,7 +110,7 @@ theorem card_hsQ_inf_hsB [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z)
   obtain ⟨n, hn, rfl⟩ := h.exists_normalizer_conj_hsB hsmemH hsnotK hss hg₀ hx hx1
   have hBn : (hsB z s).map (MulAut.conj n).toMonoidHom = hsB z s := by
     ext y
-    rw [mem_map_conj_iff]
+    rw [mem_map_conj_iff']
     constructor
     · intro hy
       have := (Subgroup.mem_normalizer_iff.mp hn _).mp hy
@@ -129,13 +133,13 @@ theorem mem_hsQ_symm_of_mem_hsB [Finite G] (h : HSSetting z V) (hsmemH : s ∈ h
 
 theorem mem_hsQ_conj_of_normalizer (x y n : G) :
     y ∈ hsQ x ↔ n * y * n⁻¹ ∈ hsQ (n * x * n⁻¹) := by
-  rw [hsQ_conj, mem_map_conj_iff]
+  rw [hsQ_conj, mem_map_conj_iff']
   have e : n⁻¹ * (n * y * n⁻¹) * n = y := by group
   rw [e]
 
 theorem mem_hsQ_self [Finite G] (h : HSSetting z V) (a : G) :
     a * z * a⁻¹ ∈ hsQ (a * z * a⁻¹) := by
-  rw [hsQ_conj, mem_map_conj_iff]
+  rw [hsQ_conj, mem_map_conj_iff']
   have e : a⁻¹ * (a * z * a⁻¹) * a = z := by group
   rw [e]
   exact h.mem_Q

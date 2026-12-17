@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosCommCornerLeafBI
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosCommAux
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosCommCornerLeafBShear
 import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosCommCornerLeafBTrans
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -22,18 +24,6 @@ private theorem ggNSPosPF3C_omega_cube_of_quadratic {K : Type} [CommRing K] {ω 
     rw [← h]
     ring
   exact sub_eq_zero.mp h'
-
-private theorem ggNSPosPF3C_eq_one_of_mul_self_eq_one {K : Type} [Field K] [CharP K 2] {a : K}
-    (h : a * a = 1) : a = 1 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have hzero : (a - 1) * (a - 1) = 0 := by
-    have h1 : (a - 1) * (a - 1) = a * a + 1 := by
-      have e : (a - 1) * (a - 1) = a * a - 2 * a + 1 := by ring
-      rw [e, h2]
-      ring
-    rw [h1, h]
-    rw [one_add_one_eq_two, h2]
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp hzero)
 
 variable {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {K : Type} [Field K] [Finite K]
   [CharP K 2] {f : ℕ} {ψ : Su K 2 f 6 →* G}
@@ -116,7 +106,7 @@ theorem ggNSPosPF3C_false_of_shearData (h : GGNSLocalHyp 3 B Bs K f 6 ψ) {ω : 
       have h3sq : (ζ : K) ^ 3 * (ζ : K) ^ 3 = 1 := by
         rw [← h6]
         ring
-      exact ggNSPosPF3C_eq_one_of_mul_self_eq_one h3sq
+      exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h3sq
     obtain ⟨j, _, hcommj⟩ := hsh ℓ ζ hℓc hζ hζ3
     refine ⟨hℓc, ζ ^ 2, j, ?_, ?_⟩
     · apply Units.ext

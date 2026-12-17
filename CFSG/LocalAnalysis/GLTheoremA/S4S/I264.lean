@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,35 +24,16 @@ section CoverTransport
 
 variable {Q Q' : Type} [Group Q] [Group Q']
 
-private theorem catalogIs_of_mulEquiv' {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
-    {P : TauCeti.CFSGIndex → Prop} (h : catalogIs S P) : catalogIs S' P := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
-private theorem center_map_of_mulEquiv (e : Q ≃* Q') :
-    (Subgroup.center Q).map e.toMonoidHom = Subgroup.center Q' :=
-  Subgroup.map_center_eq e
-
-private theorem card_center_of_mulEquiv (e : Q ≃* Q') :
-    Nat.card (Subgroup.center Q') = Nat.card (Subgroup.center Q) := by
-  rw [← center_map_of_mulEquiv e, Subgroup.card_map_of_injective e.injective]
-
-private theorem isChevSimple_of_mulEquiv' {r : ℕ} {S S' : Type} [Group S] [Group S']
-    (e : S ≃* S') (h : IsChevSimple r S) : IsChevSimple r S' := by
-  rcases h with h | h
-  · exact Or.inl (catalogIs_of_mulEquiv' e h)
-  · exact Or.inr (catalogIs_of_mulEquiv' e h)
-
 private theorem k1Cover_of_mulEquiv {p : ℕ} (e : Q ≃* Q') (h : K1Cover p Q) : K1Cover p Q' := by
   obtain ⟨hq, hc⟩ := h
-  refine ⟨CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hq, ?_⟩
-  exact isChevSimple_of_mulEquiv' (QuotientGroup.congr _ _ e (center_map_of_mulEquiv e)) hc
+  refine ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hq, ?_⟩
+  exact I141F.isChevSimple_congr' (QuotientGroup.congr _ _ e (map_center_equiv e)) hc
 
 private theorem simpleCoverList_of_mulEquiv {P : TauCeti.CFSGIndex → Prop} (e : Q ≃* Q')
     (h : SimpleCoverList Q P) : SimpleCoverList Q' P := by
   obtain ⟨hc, hP⟩ := h
-  refine ⟨?_, catalogIs_of_mulEquiv' e hP⟩
-  rw [← center_map_of_mulEquiv e, hc, Subgroup.map_bot]
+  refine ⟨?_, ys03_catalogIs_of_mulEquiv e hP⟩
+  rw [← map_center_equiv e, hc, Subgroup.map_bot]
 
 private theorem fullLinearCover_of_mulEquiv {u : Bool} {d q : ℕ} (e : Q ≃* Q')
     (h : FullLinearCover u d q Q) : FullLinearCover u d q Q' := by
@@ -84,7 +67,7 @@ private theorem k3LinearCover_of_mulEquiv {p : ℕ} (e : Q ≃* Q') (h : K3Linea
 private theorem maximalOddCover_of_mulEquiv {i : TauCeti.CFSGIndex} (e : Q ≃* Q')
     (h : MaximalOddCover Q i) : MaximalOddCover Q' i := by
   obtain ⟨hfin, hqs, hsimp, hnon, π, hπs, hker, hcyc, hodd, huniv⟩ := h
-  have hc := center_map_of_mulEquiv e
+  have hc := map_center_equiv e
   have hmem : ∀ x : Q', x ∈ Subgroup.center Q' ↔ e.symm x ∈ Subgroup.center Q := by
     intro x
     rw [← hc, Subgroup.mem_map]
@@ -107,9 +90,9 @@ private theorem maximalOddCover_of_mulEquiv {i : TauCeti.CFSGIndex} (e : Q ≃* 
       (MulEquiv.subgroupMap e (Subgroup.center Q)).trans (MulEquiv.subgroupCongr hc)
     exact isCyclic_of_surjective ec ec.surjective
   refine ⟨Finite.of_equiv Q e.toEquiv,
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hqs, hsimp, hnon,
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hqs, hsimp, hnon,
     π.comp e.symm.toMonoidHom, hπs.comp e.symm.surjective, hkerQ', hcycQ',
-    (card_center_of_mulEquiv e).symm ▸ hodd, ?_⟩
+    (Y10F.card_center_congr e).symm ▸ hodd, ?_⟩
   intro U _ _ hUq ρ hρs hρk hρodd
   obtain ⟨f, hfs, hf⟩ := huniv U hUq ρ hρs hρk hρodd
   refine ⟨f.comp e.symm.toMonoidHom, hfs.comp e.symm.surjective, ?_⟩
@@ -121,11 +104,11 @@ private theorem hatCoverList_of_mulEquiv {P : TauCeti.CFSGIndex → Prop} (e : Q
     (h : HatCoverList Q P) : HatCoverList Q' P := by
   obtain ⟨i, hP, hmo, hcard⟩ := h
   exact ⟨i, hP, maximalOddCover_of_mulEquiv e hmo, by
-    rw [card_center_of_mulEquiv e, hcard]⟩
+    rw [Y10F.card_center_congr e, hcard]⟩
 
 private theorem k2Cover_of_mulEquiv {p : ℕ} (e : Q ≃* Q') (h : K2Cover p Q) : K2Cover p Q' := by
   obtain ⟨hq, h⟩ := h
-  refine ⟨CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hq, ?_⟩
+  refine ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hq, ?_⟩
   rcases h with h | h | h | h
   · exact Or.inl (simpleCoverList_of_mulEquiv e h)
   · exact Or.inr (Or.inl (simpleCoverList_of_mulEquiv e h))
@@ -134,7 +117,7 @@ private theorem k2Cover_of_mulEquiv {p : ℕ} (e : Q ≃* Q') (h : K2Cover p Q) 
 
 private theorem k3Cover_of_mulEquiv {p : ℕ} (e : Q ≃* Q') (h : K3Cover p Q) : K3Cover p Q' := by
   obtain ⟨hq, h⟩ := h
-  refine ⟨CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e hq, ?_⟩
+  refine ⟨RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e hq, ?_⟩
   rcases h with h | h | h
   · exact Or.inl (simpleCoverList_of_mulEquiv e h)
   · exact Or.inr (Or.inl (k3LinearCover_of_mulEquiv e h))

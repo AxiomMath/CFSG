@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneBender
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

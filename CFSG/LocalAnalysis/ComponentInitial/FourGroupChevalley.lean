@@ -35,10 +35,6 @@ theorem end_ext_single {f g : Module.End K (RootModule τ K)}
     (h : ∀ b : Label τ, f (Finsupp.single b 1) = g (Finsupp.single b 1)) : f = g :=
   Finsupp.lhom_ext' fun b => LinearMap.ext_ring (h b)
 
-theorem rootVec_eq_single {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    rootVec τ K α = Finsupp.single (Sum.inr ⟨α, hα⟩) 1 :=
-  dite_eq_left hα
-
 @[expose] def torusSign (i : Fin τ.rank) (α : Fin τ.rank → ℤ) : Kˣ :=
   (-1 : Kˣ) ^ (∑ j, τ.cartan i j * α j)
 
@@ -60,10 +56,6 @@ theorem torusSign_sq (i : Fin τ.rank) (α : Fin τ.rank → ℤ) :
     rw [torusSign, h.neg_one_zpow, Units.val_one]
   · right
     rw [torusSign, h.neg_one_zpow, Units.val_neg, Units.val_one]
-
-theorem sum_cartan_single (i k : Fin τ.rank) :
-    ∑ j, τ.cartan i j * (Pi.single k (1 : ℤ) : Fin τ.rank → ℤ) j = τ.cartan i k := by
-  simp [Pi.single_apply]
 
 theorem torusElt_neg_one_mul_self (i : Fin τ.rank) :
     torusElt τ K i (-1) * torusElt τ K i (-1) = 1 := by
@@ -107,7 +99,7 @@ theorem exists_four_of_indices (hK : ringChar K ≠ 2) (i j k₁ k₂ : Fin τ.r
   let e : Fin τ.rank → {v : Fin τ.rank → ℤ // IsRoot τ v} := fun k => ⟨Pi.single k 1, .basis k⟩
   have hsign : ∀ (l k : Fin τ.rank), ((torusSign l (e k).1 : Kˣ) : K) =
       if τ.cartan l k % 2 = 1 then -1 else 1 := fun l k => by
-    rw [torusSign, sum_cartan_single]
+    rw [torusSign, LieType.Chevalley.sum_cartan_mul_pi_single]
     split_ifs with h
     · rw [(Int.odd_iff.2 h).neg_one_zpow, Units.val_neg, Units.val_one]
     · rw [(Int.even_iff.2 (by omega)).neg_one_zpow, Units.val_one]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -19,25 +20,6 @@ theorem IsElemAbelian.comap {H : Type*} [Group H] {E : Subgroup H} (h : IsElemAb
   · rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
     exact h.comm a.2 b.2
   · rw [map_pow, h.2 _ hx, map_one]
-
-theorem IsElemAbelian.closure_of_commute {s : Set G} (hc : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a)
-    (hp : ∀ a ∈ s, a ^ p = 1) : IsElemAbelian p (Subgroup.closure s) := by
-  have hcomm : Subgroup.closure s ≤ Subgroup.centralizer (Subgroup.closure s : Set G) := by
-    rw [Subgroup.centralizer_closure]
-    refine (Subgroup.closure_le _).2 fun a ha => ?_
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    exact fun b hb => hc b hb a ha
-  have hall : ∀ g ∈ Subgroup.closure s, g ^ p = 1 := by
-    intro g hg
-    induction hg using Subgroup.closure_induction with
-    | mem a ha => exact hp a ha
-    | one => simp
-    | mul a b ha hb iha ihb =>
-        have hab : a * b = b * a := Subgroup.mem_centralizer_iff.1 (hcomm hb) a ha
-        rw [Commute.mul_pow hab, iha, ihb, one_mul]
-    | inv a ha iha => simp [inv_pow, iha]
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => hall x hx⟩
-  exact Subgroup.mem_centralizer_iff.1 (hcomm b.2) a a.2
 
 theorem IsElemAbelian.sup_of_commute (hE : IsElemAbelian p E) (hF : IsElemAbelian p F)
     (hc : ∀ a ∈ E, ∀ b ∈ F, a * b = b * a) : IsElemAbelian p (E ⊔ F) := by
@@ -68,9 +50,57 @@ theorem IsElementaryAbelian.of_forall {G : Type*} [Group G] {p : ℕ} {E : Subgr
   Open.isElemAbelian_iff_isElementaryAbelian.mp
     ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, hp⟩
 
-theorem IsElementaryAbelian.two_of_forall_mul_self {G : Type*} [Group G] {E : Subgroup G}
-    (hc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hsq : ∀ a ∈ E, a * a = 1) :
-    IsElementaryAbelian 2 E :=
-  IsElementaryAbelian.of_forall hc fun a ha => by rw [pow_two]; exact hsq a ha
-
 end CFSG
+
+end
+
+namespace CFSG.Quasithin.H13.NQCat.LieThompson
+open CFSG.Open
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Quasithin.ineq_isElemAbelian_sup {H K : Subgroup G} (hH : IsElemAbelian 2 H) (hK : IsElemAbelian 2 K)
+    (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) : IsElemAbelian 2 (H ⊔ K) :=
+  CFSG.Open.IsElemAbelian.sup_of_commute hH hK hc
+
+end CFSG.Quasithin.H13.NQCat.LieThompson
+
+namespace CFSG.Quasithin.F53.Stellmacher.S29.S29Step6
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.S151S8.isElemAbelian_sup_of_comm {B C : Subgroup G} (hB : IsElemAbelian 2 B) (hC : IsElemAbelian 2 C)
+    (h : ∀ b ∈ B, ∀ c ∈ C, b * c = c * b) : IsElemAbelian 2 (B ⊔ C) :=
+  CFSG.Open.IsElemAbelian.sup_of_commute hB hC h
+
+end CFSG.Quasithin.F53.Stellmacher.S29.S29Step6
+
+namespace CFSG.QuasithinUnique.DoubleA3
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.QuasithinUnique.DoubleA3
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.Generation228.FactorData
+open CFSG.Open
+variable {p : ℕ} {G : Type} [Group G] {B : Subgroup G}
+
+public theorem api_comm (hB : IsElemAbelian p B) {b e : G} (hb : b ∈ B) (he : e ∈ B) :
+    b * e = e * b := CFSG.Open.IsElemAbelian.comm hB hb he
+
+end CFSG.HardMathSupport.Solomon.Coordinator.Generation228.FactorData
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecC.O8S
+
+end CFSG.Quasithin.Vol2.Ch11.SecC.O8S
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.Open
+
+public theorem _root_.CFSG.HardMathSupport.Timmesfeld.CrossChar.isElemAbelian_comap' {M N : Type*} [Group M] [Group N] (f : M →* N)
+    (hf : Function.Injective f) {p : ℕ} {E : Subgroup N} (hE : IsElemAbelian p E) :
+    IsElemAbelian p (E.comap f) := CFSG.Open.IsElemAbelian.comap hE hf
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar

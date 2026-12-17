@@ -123,7 +123,7 @@ theorem exists_exc_setup {τ : Tag} (d : ℕ) (hτ : (τ = .E7 ∧ d = 2) ∨ (�
     have hnorm : (ι.range.subgroupOf D.fix).Normal := by
       have hder : ⁅D.fix, D.fix⁆ = ι.range := hd'.derived
       rw [← hder]
-      rw [Subgroup.normal_subgroupOf_iff_le_normalizer (commutator_le_self_of_subgroup D.fix)]
+      rw [Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.commutator_le_self D.fix)]
       exact Subgroup.normalizer_commutator_ge_left (H₁ := D.fix) (H₂ := D.fix)
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hPfix : P.map (MulAut.conj D.g0).toMonoidHom ≤ D.fix := by
@@ -147,24 +147,12 @@ section Torus
 
 variable {τ : Tag} {L : Type} [Field L]
 
-theorem rootChar_neg_eq_inv' (a : Fin τ.rank → Lˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  have := rootChar_sub a 0 v
-  rwa [zero_sub, rootChar_zero, one_mul] at this
-
 theorem rootChar_pow_two' (a : Fin τ.rank → Lˣ) (v : Fin τ.rank → ℤ) :
     rootChar (fun i => a i ^ 2) v = rootChar a v ^ 2 := by
   unfold rootChar
   rw [← Finset.prod_pow]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast]
-
-theorem rootChar_pow_three_eq_one' {a : Fin τ.rank → Lˣ} (ha : ∀ i, a i ^ 3 = 1)
-    (v : Fin τ.rank → ℤ) : rootChar a v ^ 3 = 1 := by
-  unfold rootChar
-  rw [← Finset.prod_pow]
-  refine Finset.prod_eq_one fun i _ => ?_
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha i, one_zpow]
 
 variable [IsAlgClosed L]
 
@@ -174,13 +162,13 @@ theorem rootDiagUnit_mem_langTorus {p : ℕ} (S : LangSetup τ L p) (Fr : L →+
     (hw : ∀ x : Fin τ.rank → ℤ, w • x = -x)
     {a : Fin τ.rank → Lˣ} (ha : ∀ i, a i ^ 3 = 1) : rootDiagUnit τ a ∈ S.D.torus := by
   refine mem_twistedTorusOf.2 ⟨rootDiagUnit_mem_torusGroup a, ?_⟩
-  rw [hn, hΦ, units_map_entrywiseHom_rootDiagUnit Fr a]
+  rw [hn, hΦ, RankThree.PartOne.KE.qplus_map_rootDiagUnit Fr a]
   have hsq : (fun i => Units.map Fr.toMonoidHom (a i)) = fun i => a i ^ 2 := by
     funext i
     exact Units.ext (by simp [hFr])
   rw [hsq]
   refine ((rootDiagUnit_eq_conj_canonicalRep_iff a (fun i => a i ^ 2) w).2 fun v => ?_).symm
-  rw [hw, rootChar_neg_eq_inv', rootChar_pow_two']
+  rw [hw, ClassicalInvolution.G2D4Models.rootChar_neg_inv, rootChar_pow_two']
   have h3 := rootChar_pow_three_eq_one' ha v
   rw [pow_succ, pow_two] at h3
   rw [inv_eq_iff_eq_inv]

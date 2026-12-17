@@ -5,6 +5,9 @@ public meta import CFSG.Quasithin.Background.HMathieuCent
 public meta import CFSG.Monster.Code.Basis
 public import CFSG.Quasithin.Background.HMathieuO2CertInputs
 public import Certificates.Certificate7066
+import Certificates.Kernel.MathieuAut.K7066
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,18 +19,6 @@ open CFSG.Monster.Code
   Subgroup.closure {w | ∃ y ∈ Y, ∃ u : V, w = y u * u⁻¹}
 
 variable {n : ℕ} {V : Type*} [CommGroup V]
-
-theorem mem_zpowers_of_mul_self {G : Type*} [Group G] {p : G} (hp : p * p = 1) (m : G) :
-    m ∈ Subgroup.zpowers p ↔ m = 1 ∨ m = p := by
-  constructor
-  · rintro ⟨k, rfl⟩
-    have h2 : p ^ (2 : ℤ) = 1 := by rw [zpow_two, hp]
-    change p ^ k = 1 ∨ p ^ k = p
-    rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul, h2, one_zpow, mul_one]
-    rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h] <;> simp
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
 
 theorem MaskCoords.vm_inv (c : MaskCoords V n) (m : ℕ) : (c.vm m)⁻¹ = c.vm m :=
   inv_eq_of_mul_eq_one_right (by rw [← c.vm_xor, Nat.xor_self, c.vm_zero])
@@ -141,7 +132,7 @@ theorem centralizer_eq_bot_of_masks_fix (c : MaskCoords V n) {X : Subgroup (MulA
       · rw [h, mul_right_comm, mul_inv_cancel, one_mul, hX0 x hx]
         exact Subgroup.mem_zpowers _
   have hδz : ∀ w, δ w = 1 ∨ δ w = c.vm x0 := fun w =>
-    (mem_zpowers_of_mul_self hzz (δ w)).1 (show w ∈ D by rw [hD]; exact Subgroup.mem_top w)
+    (mem_zpowers_two hzz (δ w)).1 (show w ∈ D by rw [hD]; exact Subgroup.mem_top w)
   have hker : commV X ≤ δ.ker := by
     rw [commV, Subgroup.closure_le]
     rintro _ ⟨y, hy, u, rfl⟩
@@ -225,10 +216,6 @@ theorem o2cert10_comm :
     ∀ m < 2 ^ 10, m ∈ combos (o2C_10.map fun p => act10 p.1 p.2 ^^^ p.2) :=
   Certificates.certificate7066.2.2.2.2.2.1
 
-theorem pairMask_cc10_zero_two :
-    actM cc10Cols (pairMask 0 ((2 : Fin 24) : ℕ)) = 48 :=
-  Certificates.certificate7066.2.2.2.2.2.2.1
-
 theorem o2cert11_mem :
     ∀ a ∈ o2H0_11 ++ o2H1_11 ++ o2S_11 ++ o2C_11.map Prod.fst,
     inAutOK a = true ∧ a[0]! = 0 ∧ a[1]! = 1 :=
@@ -255,13 +242,9 @@ theorem o2cert11_comm :
     ∀ m < 2 ^ 11, m ∈ combos (o2C_11.map fun p => act11 p.1 p.2 ^^^ p.2) :=
   Certificates.certificate7066.2.2.2.2.2.2.2.2.2.2.2.2.1
 
-theorem pairImg11_zero_one :
-    pairImg11 ((0 : Fin 24) : ℕ) ((1 : Fin 24) : ℕ) = 95 :=
-  Certificates.certificate7066.2.2.2.2.2.2.2.2.2.2.2.2.2
-
 theorem kappa22_pairVec_zero_two :
     cocode22Coords.κ (pairVec 0 2) = toW 10 48 := by
-  rw [cc10_pairVec_mask 2 (by decide), pairMask_cc10_zero_two]
+  rw [cc10_pairVec_mask 2 (by decide), CertificateChecks.KernelMathieuAut.k7066_pair10]
 
 theorem img10_mog21_fix :
     ∀ x ∈ img10 mog21, x (toW 10 48) = toW 10 48 := by
@@ -288,7 +271,7 @@ theorem centralizer_img10_mog21 :
 
 theorem kappa11_pairVec_zero_one :
     cocodeCoords.κ (pairVec 0 1) = toW 11 95 := by
-  rw [kappa11_pairVec_mask 0 1 (by decide), pairImg11_zero_one]
+  rw [kappa11_pairVec_mask 0 1 (by decide), CertificateChecks.KernelMathieuAut.k7066_pair11]
 
 theorem img11_mog22_fix :
     ∀ x ∈ img11 mog22, x (toW 11 95) = toW 11 95 := by
@@ -315,3 +298,16 @@ theorem centralizer_img11_mog22 :
   exact ⟨x, hx, fun m _ => hxa m⟩
 
 end CFSG.Quasithin.H.Mathieu
+
+end
+
+namespace CFSG.Quasithin.H156
+open scoped Matrix
+open CFSG.Quasithin.H.Mathieu
+open CFSG.Monster.Code
+open CFSG.Quasithin
+
+public theorem img11_mono {A B : Subgroup (Equiv.Perm (Fin 24))} (h : A ≤ B) : img11 A ≤ img11 B :=
+  Subgroup.map_mono fun _x hx => h hx
+
+end CFSG.Quasithin.H156

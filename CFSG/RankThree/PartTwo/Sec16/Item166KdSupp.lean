@@ -225,7 +225,7 @@ theorem mem_of_perfect_le_sSup {d : G} {𝒳 : Set (Subgroup G)}
     exact h.symm
   have hJθ : J ≤ inSubgroup (aschbacherSolvableCore 3) (sSup 𝒳) := hJJ ▸ hcomm
   have : Group.IsSolvable ↥(inSubgroup (aschbacherSolvableCore 3) (sSup 𝒳)) :=
-    (Sec6.theta_solvable_and_not_dvd (sSup 𝒳)).1
+    (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime (sSup 𝒳)).1
   have hJsolv : Group.IsSolvable ↥J :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hJθ)
   exact hJ1 (CFSG.RankThree.GroupTheory.eq_bot_of_isPerfect_of_isSolvable hJp hJsolv)
@@ -328,7 +328,7 @@ private theorem eq_bot_of_range_le_center {d : G} {K X : Subgroup G} (hKX : K �
     exact h.symm
   have hKθ : K ≤ inSubgroup (aschbacherSolvableCore 3) X := hKK ▸ hcomm
   have : Group.IsSolvable ↥(inSubgroup (aschbacherSolvableCore 3) X) :=
-    (Sec6.theta_solvable_and_not_dvd X).1
+    (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime X).1
   have hKsolv : Group.IsSolvable ↥K :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKθ)
   exact CFSG.RankThree.GroupTheory.eq_bot_of_isPerfect_of_isSolvable
@@ -360,7 +360,7 @@ theorem not_isTripleCover_ON_of_mem {d : G}
         (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥(sSup 𝒳))) from hφrange]
     exact hKn.map _ (QuotientGroup.mk'_surjective _)
   have hVdvd : Nat.card V ∣ 1080 := by
-    rw [← Sec13.card_eq_of_isTripleCover_six hKA6]
+    rw [← Res7DescFix.card_eq_of_isTripleCover_a6 hKA6]
     exact hcard
   obtain ⟨e⟩ := hQ.2
   have hWn : (V.map (QuotientGroup.mk' (Subgroup.center Q))).Normal :=
@@ -381,7 +381,7 @@ theorem not_isTripleCover_ON_of_mem {d : G}
   · have h : Nat.card CFSG.Blueprint.NativeSporadic.ON ∣ 1080 :=
       (card_ON_dvd_of_map_eq_top (QuotientGroup.mk' (Subgroup.center Q)) e.toMonoidHom
         e.injective htop).trans hVdvd
-    rw [CFSG.Sporadic.ON.card_ON] at h
+    rw [CFSG.Sporadic.ON.card_ON_eq] at h
     exact absurd h (by norm_num)
 
 theorem exists_Kd_isTripleCover

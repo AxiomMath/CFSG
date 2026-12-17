@@ -262,16 +262,6 @@ theorem fix_diag1 (A : GeneralLinearGroup (Fin 3) K) (a b : Kˣ)
 @[expose] def x13 : SpecialLinearGroup (Fin 3) K :=
   ⟨!![1, 0, 1; 0, 1, 0; 0, 0, 1], by simp [Matrix.det_fin_three]⟩
 
-theorem conjAut_toGL (d : SpecialLinearGroup (Fin 3) K) :
-    conjAut 3 K (Matrix.SpecialLinearGroup.toGL d) = MulAut.conj (proj 3 K d) := by
-  ext p
-  obtain ⟨g, rfl⟩ := proj_surjective 3 K p
-  have hc : CatalogueBHigherLinearAction.slConjugation 3 K (Matrix.SpecialLinearGroup.toGL d) g =
-      d * g * d⁻¹ :=
-    Matrix.SpecialLinearGroup.toGL_injective (by
-      rw [CatalogueBHigherLinearAction.toGL_slConjugation, map_mul, map_mul, map_inv])
-  rw [conjAut_proj, hc, map_mul, map_mul, map_inv, MulAut.conj_apply]
-
 theorem coe_x13 : ((x13 : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
     !![1, 0, 1; 0, 1, 0; 0, 0, 1] := rfl
 

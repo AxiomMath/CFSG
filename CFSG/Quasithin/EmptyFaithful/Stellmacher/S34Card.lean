@@ -28,19 +28,6 @@ theorem Cb_le_fixSecIn {δ : Geo H M} {A : Subgroup G}
     have h1 := (Subgroup.mem_normalizer_iff.mp (hA ha) x).mp hx
     exact (Cb δ).mul_mem h1 ((Cb δ).inv_mem hx)⟩
 
-theorem Zv_le_fixSecIn_edge (hG : Glob H M S) {δ μ : Geo H M} (hδ : vtype δ = false)
-    (hμ : μ ∈ nbrs δ) : Zv μ ≤ fixSecIn (stab δ ⊓ stab μ) (Cb δ) (Vn δ) := by
-  intro z hz
-  have hzV : z ∈ Vn δ :=
-    le_iSup₂_of_le (f := fun (ν : Geo H M) (_ : ν ∈ nbrs δ) => Zv ν) μ hμ le_rfl hz
-  refine Subgroup.subset_closure ⟨hzV, fun t ht => ?_⟩
-  by_cases htQ : t ∈ Qv μ
-  · have h := Subgroup.mem_centralizer_iff.mp (Zv_le_centerOf_Qv hG.amalg μ hz).2 t htQ
-    have e : t * z * t⁻¹ * z⁻¹ = 1 := by rw [h]; group
-    rw [e]
-    exact (Cb δ).one_mem
-  · exact Zv_le_Cb hG hδ (comm_Zv_into hG.amalg hδ hμ (hG.central δ hδ) ⟨ht.2, ht.1⟩ htQ z hz)
-
 theorem card_Zv_eq_two_of_good (hG : Glob H M S) {δ : Geo H M} (hδ : vtype δ = false)
     (hgood : Good δ) : Nat.card (Zv δ) = 2 := by
   obtain ⟨μ, hμ⟩ := exists_adj δ
@@ -82,7 +69,7 @@ theorem card_Zv_eq_two_of_good (hG : Glob H M S) {δ : Geo H M} (hδ : vtype δ 
     rw [h1, h2, ← hc, h3] at hmul
     rw [mul_comm 2] at hmul
     exact Nat.eq_of_mul_eq_mul_left hpos (by rw [mul_comm]; exact hmul)
-  have hZF : Zv μ ≤ F := Zv_le_fixSecIn_edge hG hδ hμ'
+  have hZF : Zv μ ≤ F := Zv_nbr_le_fixSecIn hG hδ hμ'
   have hle : (Cb δ).relIndex (Zv μ) ≤ 2 := by
     rw [← hFC]
     exact Subgroup.relIndex_le_of_le_right hZF Subgroup.index_ne_zero_of_finite

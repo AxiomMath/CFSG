@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.ComponentInitial.BlockSylowOrder
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -14,36 +16,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open scoped Pointwise
 
 variable {K : Type*} [Group K]
-
-theorem isElementaryAbelian_of_le {p : ℕ} {A B : Subgroup K} (hA : CFSG.IsElementaryAbelian p A)
-    (hBA : B ≤ A) : CFSG.IsElementaryAbelian p B := CFSG.IsElementaryAbelian.of_le hA hBA
-
-theorem mulAut_smul_eq_map (α : MulAut K) (H : Subgroup K) : α • H = H.map α.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_smul_pointwise_iff_exists]
-  rfl
-
-theorem exists_sylow_two_smul_eq [Finite K] (α : MulAut K) (hα : α * α = 1) :
-    ∃ S : Sylow 2 K, α • S = S := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype (Sylow 2 K) := Fintype.ofFinite _
-  let f : Function.End (Sylow 2 K) := fun S => α • S
-  have hf : f ^ 2 ^ 1 = 1 := by
-    funext S
-    show α • α • S = S
-    rw [smul_smul, hα, one_smul]
-  have h := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 2) (n := 1) hf
-  have h1 := card_sylow_modEq_one 2 K
-  rw [Nat.card_eq_fintype_card] at h1
-  by_contra hne
-  push Not at hne
-  have hempty : Fintype.card (Function.fixedPoints f) = 0 := by
-    rw [Fintype.card_eq_zero_iff]
-    exact ⟨fun S => hne S.1 S.2⟩
-  rw [hempty] at h
-  have h2 := h.symm.trans h1
-  exact absurd h2 (by decide)
 
 theorem map_conjSub_characteristic_eq {S : Subgroup K} {A : Subgroup S} [hA : A.Characteristic]
     (g : K) {σ : MulAut K} (hσ : (conjSub g S).map σ.toMonoidHom = conjSub g S) :
@@ -133,7 +105,7 @@ theorem characteristic_Sylow_eight_subgroup_fixed_four_group [Finite K] (S : Syl
       2 ≤ CFSG.pRank 2 (fixedSubgroup α) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S₁, hS₁⟩ := exists_sylow_two_smul_eq α hα
+  obtain ⟨S₁, hS₁⟩ := exists_sylow_two_fixed α hα
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq K S S₁
   have hS₁G : ((g • S : Sylow 2 K) : Subgroup K) = conjSub g (S : Subgroup K) := by
     rw [Sylow.coe_subgroup_smul, conjSub_eq_mulAut_smul]
@@ -169,7 +141,7 @@ theorem characteristic_Sylow_eight_subgroup_fixed_four_group [Finite K] (S : Syl
   have hVcard : Nat.card V = 4 := by
     rw [hVdef, Subgroup.card_map_of_injective F.subtype_injective, hV']
     norm_num
-  have hVel : CFSG.IsElementaryAbelian 2 V := isElementaryAbelian_of_le hAG (hVF.trans inf_le_left)
+  have hVel : CFSG.IsElementaryAbelian 2 V := IsElementaryAbelian.of_le hAG (hVF.trans inf_le_left)
   have hVfix : V ≤ fixedSubgroup α := hVF.trans inf_le_right
   refine ⟨⟨V, hVfix, hVel, hVcard⟩, ?_⟩
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top]

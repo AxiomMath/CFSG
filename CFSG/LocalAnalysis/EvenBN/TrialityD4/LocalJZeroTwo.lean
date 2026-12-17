@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalJZeroTwoPrelim
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalJZero
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,15 +17,6 @@ namespace CFSG.LocalAnalysis.EvenBN.TrialityD4
 open Subgroup CFSG.Open
 open CFSG.ABGLocalTools (IsSylowOf isSylowOf_of_card)
 open scoped Pointwise
-
-theorem card_le_of_isPGroup_of_le_D4 {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-    {P K : Subgroup G} (hPK : P ≤ K) (hP : IsPGroup p P) :
-    Nat.card P ≤ p ^ (Nat.card K).factorization p := by
-  obtain ⟨n, hn⟩ := hP.exists_card_eq
-  have hdvd : p ^ n ∣ Nat.card K := hn ▸ Subgroup.card_dvd_of_le hPK
-  rw [hn]
-  exact Nat.pow_le_pow_right hp.out.pos
-    ((hp.out.pow_dvd_iff_le_factorization Nat.card_pos.ne').1 hdvd)
 
 namespace Setup
 
@@ -50,13 +48,6 @@ theorem mem_centralizer_of_coe_mem {E : Subgroup L} {l : L}
     l ∈ centralizer (E : Set L) :=
   mem_centralizer_iff.2 fun e he => Subtype.ext (mem_centralizer_iff.1 hl _ ⟨e, he, rfl⟩)
 
-omit [Finite G] in
-theorem coe_mem_centralizer_of_mem {E : Subgroup L} {l : L} (hl : l ∈ centralizer (E : Set L)) :
-    (l : G) ∈ centralizer ((E.map L.subtype : Subgroup G) : Set G) := by
-  rw [mem_centralizer_iff]
-  rintro _ ⟨e, he, rfl⟩
-  exact congrArg Subtype.val (mem_centralizer_iff.1 hl e he)
-
 theorem leviJ₀_map_le_centralizer_J₀_inf_centralizer (h : Setup G L f t)
     (d : TrialityD4Data L (2 ^ f)) :
     d.leviJ₀.map L.subtype ≤
@@ -69,10 +60,10 @@ theorem centralizer_J₀_inf_centralizer_le_normalizer_leviJ₀ (h : Setup G L f
     centralizer ((d.J₀.map L.subtype : Subgroup G) : Set G) ⊓ centralizer ({t} : Set G) ≤
       normalizer ((d.leviJ₀.map L.subtype : Subgroup G) : Set G) := by
   rw [h.centralizer_J₀_inf_centralizer_eq d]
-  refine sup_le (map_le_normalizer_map fun g hg => mem_normalizer_fintype fun x hx => ?_)
+  refine sup_le (map_subtype_le_normalizer fun g hg => mem_normalizer_fintype fun x hx => ?_)
     ((zpowers_le).2 (Subgroup.centralizer_le_normalizer _ (h.t_mem_centralizer_leviJ₀ d)))
   rw [← d.commutator_centralizer_J₀] at hx ⊢
-  exact conj_mem_commutator (le_normalizer hg) hx
+  exact conj_mem_commutator_of_mem_normalizer (le_normalizer hg) hx
 
 end CentralizerJ₀
 
@@ -89,7 +80,7 @@ theorem isSylowOf_sylowJ₀_sup_zpowers (h : Setup G L f t) (d : TrialityD4Data 
   rw [h.centralizer_J₀_inf_centralizer_eq d]
   refine isSylowOf_of_card (sup_le_sup_right (map_mono inf_le_right) _) ?_
   rw [hcardQ, h.card_sup_zpowers (map_subtype_le _), card_map_of_injective L.subtype_injective,
-    Nat.factorization_mul two_ne_zero Nat.card_pos.ne', Finsupp.add_apply,
+    Nat.factorization_mul two_ne_zero Nat.card_pos.ne', add_apply,
     Nat.Prime.factorization_self Nat.prime_two, pow_add, pow_one, ← hQcard, d.card_sylowJ₀]
 
 theorem two_pow_factorization_card_centralizer_J₀_inf_centralizer (h : Setup G L f t)
@@ -105,23 +96,23 @@ section R₂
 theorem J₀_map_le_normalizer_yamadaL₂ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
     d.J₀.map L.subtype ≤ normalizer (yamadaL₂ d t : Set G) := fun _ hj =>
   le_normalizer_yamadaL₂ d t (h.centralizer_inf_normalizer_Y_le d
-    ⟨h.J₀_map_le_centralizer d hj, map_le_normalizer_map (d.J₀_le_J.trans d.J_le_normalizer_Y) hj⟩)
+    ⟨h.J₀_map_le_centralizer d hj, map_subtype_le_normalizer (d.J₀_le_J.trans d.J_le_normalizer_Y) hj⟩)
 
 omit [Finite G] in
 theorem J₀_map_le_normalizer_S {q : ℕ} (d : TrialityD4Data L q) :
     d.J₀.map L.subtype ≤ normalizer ((d.S.map L.subtype : Subgroup G) : Set G) :=
-  map_le_normalizer_map (d.J₀_le_J.trans d.J_le_normalizer_S)
+  map_subtype_le_normalizer (d.J₀_le_J.trans d.J_le_normalizer_S)
 
 theorem J₀_map_le_normalizer_tM (h : Setup G L f t) {q : ℕ} (d : TrialityD4Data L q) :
     d.J₀.map L.subtype ≤ normalizer ((d.M.map L.subtype ⊔ zpowers t : Subgroup G) : Set G) :=
-  fun _ hj => mem_normalizer_sup (map_le_normalizer_map (d.J₀_le_J.trans d.J_le_normalizer_M) hj)
-    (mem_normalizer_zpowers_of_comm_D4
+  fun _ hj => conj_sup_mem (map_subtype_le_normalizer (d.J₀_le_J.trans d.J_le_normalizer_M) hj)
+    (normalizer_zpowers_of_commute
       (mem_centralizer_singleton_iff.1 (h.J₀_map_le_centralizer d hj)))
 
 theorem S_map_le_normalizer_tM (h : Setup G L f t) {q : ℕ} (d : TrialityD4Data L q) :
     d.S.map L.subtype ≤ normalizer ((d.M.map L.subtype ⊔ zpowers t : Subgroup G) : Set G) :=
-  fun _ hs => mem_normalizer_sup (map_le_normalizer_map d.S_le_normalizer_M hs)
-    (mem_normalizer_zpowers_of_comm_D4 (mem_centralizer_singleton_iff.1 (h.S_le_centralizer d hs)))
+  fun _ hs => conj_sup_mem (map_subtype_le_normalizer d.S_le_normalizer_M hs)
+    (normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.1 (h.S_le_centralizer d hs)))
 
 theorem yamadaL₂_le_normalizer_tM (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
     yamadaL₂ d t ≤ normalizer ((d.M.map L.subtype ⊔ zpowers t : Subgroup G) : Set G) := by
@@ -134,7 +125,7 @@ theorem yamadaR₂_le_normalizer_tM (h : Setup G L f t) (d : TrialityD4Data L (2
 
 theorem J₀_map_le_normalizer_yamadaR₂ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
     d.J₀.map L.subtype ≤ normalizer (yamadaR₂ d t : Set G) := fun _ hj =>
-  mem_normalizer_sup (h.J₀_map_le_normalizer_yamadaL₂ d hj) (J₀_map_le_normalizer_S d hj)
+  conj_sup_mem (h.J₀_map_le_normalizer_yamadaL₂ d hj) (J₀_map_le_normalizer_S d hj)
 
 omit [Finite G] in
 theorem J₀_map_le_centralizer_Y {q : ℕ} (d : TrialityD4Data L q) :
@@ -190,7 +181,7 @@ theorem inv_mul_conj_mem_tM_of_mem_yamadaR₂ (h : Setup G L f t) (d : TrialityD
   have e : (l * s)⁻¹ * (a * (l * s) * a⁻¹) =
       s⁻¹ * (l⁻¹ * (a * l * a⁻¹)) * s * (s⁻¹ * (a * s * a⁻¹)) := by group
   rw [e]
-  exact mul_mem h3 (mem_sup_left h2)
+  exact mul_mem h3 (Subgroup.mem_sup_left h2)
 
 theorem tM_inf_centralizer_J₀ (h : Setup G L f t) {q : ℕ} (d : TrialityD4Data L q) :
     (d.M.map L.subtype ⊔ zpowers t) ⊓ centralizer ((d.J₀.map L.subtype : Subgroup G) : Set G) =
@@ -203,7 +194,7 @@ theorem tM_inf_centralizer_J₀ (h : Setup G L f t) {q : ℕ} (d : TrialityD4Dat
       have hmY : m ∈ d.Y := by
         rw [← d.M_inf_centralizer_J₀]
         exact ⟨hm, mem_centralizer_of_coe_mem hxc⟩
-      exact mem_sup_left ⟨m, hmY, rfl⟩
+      exact Subgroup.mem_sup_left ⟨m, hmY, rfl⟩
     · obtain ⟨m, hm, hmx⟩ := h1
       have htx : t * x ∈ centralizer ((d.J₀.map L.subtype : Subgroup G) : Set G) :=
         mul_mem (h.t_mem_centralizer_J₀ d) hxc
@@ -213,9 +204,9 @@ theorem tM_inf_centralizer_J₀ (h : Setup G L f t) {q : ℕ} (d : TrialityD4Dat
         exact ⟨hm, mem_centralizer_of_coe_mem htx⟩
       exact (h.mem_sup_zpowers_iff (map_subtype_le _)).2 (Or.inr ⟨m, hmY, hmx⟩)
   · refine sup_le (le_inf (le_sup_of_le_left (map_mono hYM)) ?_)
-      ((zpowers_le).2 ⟨mem_sup_right (mem_zpowers t), h.t_mem_centralizer_J₀ d⟩)
+      ((zpowers_le).2 ⟨Subgroup.mem_sup_right (mem_zpowers t), h.t_mem_centralizer_J₀ d⟩)
     rintro _ ⟨y, hy, rfl⟩
-    exact coe_mem_centralizer_of_mem (d.Y_le_centralizer_J₀ hy)
+    exact coe_mem_centralizer_map (d.Y_le_centralizer_J₀ hy)
 
 theorem relIndex_tM_yamadaL₂ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
     (d.M.map L.subtype ⊔ zpowers t).relIndex (yamadaL₂ d t) = (2 ^ f) ^ 2 := by
@@ -296,10 +287,10 @@ theorem not_le_centralizer_of_isSylowOf_centralizer_J₀ (h : Setup G L f t)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 : Nat.card T ≤ 2 * (2 ^ f) ^ 3 := by
     rw [← h.two_pow_factorization_card_centralizer_J₀_inf_centralizer d]
-    exact card_le_of_isPGroup_of_le_D4 (le_inf hT.le hTt) hT.isPGroup
+    exact card_le_of_isPGroup (le_inf hT.le hTt) hT.isPGroup
   have h2 : 2 * (2 ^ f) ^ 5 ≤ Nat.card T := by
     rw [← h.card_yamadaR₂_inf_centralizer_J₀ d, hT.card_eq]
-    exact card_le_of_isPGroup_of_le_D4 inf_le_right ((h.isPGroup_yamadaR₂ d).to_le inf_le_left)
+    exact card_le_of_isPGroup inf_le_right ((h.isPGroup_yamadaR₂ d).to_le inf_le_left)
   have hq : 2 ≤ 2 ^ f := by
     calc 2 = 2 ^ 1 := (pow_one 2).symm
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) h.one_le

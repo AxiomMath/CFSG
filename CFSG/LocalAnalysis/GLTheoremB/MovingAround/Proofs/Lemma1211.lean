@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec10Closed4
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1111
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -10,38 +15,6 @@ namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1211
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.MovingAround
 open CFSG.HardMathSupport.Solomon.Coordinator (IsEkIn)
 open CFSG.HardMathSupport.Solomon.LocalBalance (barOf)
-
-theorem isSylowIn_top_gLBConj {G : Type} [Group G] {p : ℕ} {P : Subgroup G}
-    (hP : IsSylowIn p ⊤ P) (g : G) : IsSylowIn p ⊤ (GLBConj g P) := by
-  refine ⟨le_top, hP.2.1.map (MulAut.conj g⁻¹).toMonoidHom, fun R' _ hR'p hR'le => ?_⟩
-  have h1 : P ≤ GLBConj g⁻¹ R' := by
-    intro x hx
-    rw [mem_gLBConj]
-    refine hR'le ?_
-    rw [mem_gLBConj]
-    have e : g * (g⁻¹ * x * g⁻¹⁻¹) * g⁻¹ = x := by group
-    rw [e]
-    exact hx
-  have h2 : GLBConj g⁻¹ R' = P :=
-    hP.2.2 _ le_top (hR'p.map (MulAut.conj g⁻¹⁻¹).toMonoidHom) h1
-  calc R' = GLBConj g (GLBConj g⁻¹ R') := by
-          rw [gLBConj_gLBConj, inv_mul_cancel, gLBConj_one]
-    _ = GLBConj g P := by rw [h2]
-
-theorem mem_centerOf_iff' {G : Type} [Group G] (H : Subgroup G) (z : G) :
-    z ∈ centerOf H ↔ z ∈ H ∧ ∀ h ∈ H, h * z = z * h := by
-  unfold centerOf
-  constructor
-  · intro hz
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hz
-    refine ⟨x.2, fun h hh => ?_⟩
-    have := congrArg Subtype.val ((Subgroup.mem_center_iff.1 hx) ⟨h, hh⟩)
-    simpa using this
-  · rintro ⟨hz, hcomm⟩
-    refine Subgroup.mem_map.2 ⟨⟨z, hz⟩, ?_, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hcomm g.1 g.2)
 
 section Extraspecial
 
@@ -88,14 +61,14 @@ theorem exists_E27 {F : Subgroup G} (hF : IsExtraspecialThreeFive F) :
   have hyc : ∀ h ∈ Subgroup.zpowers y, ∀ k ∈ Subgroup.zpowers a, h * k = k * h :=
     fun h hh k hk => Lemma1111.central_of_mem hEF hk ((Subgroup.zpowers_le.2 hyF) hh)
   have hVel : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers y ⊔ Subgroup.zpowers a) :=
-    Lemma1111.isElemAbelian_sup (Lemma1111.isElemAbelian_zpowers hy3)
-      (Lemma1111.isElemAbelian_zpowers ha3) hyc
+    QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hy3)
+      (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers ha3) hyc
   have hay : a ∉ Subgroup.zpowers y := by
     intro hay
     apply hy
-    rw [Lemma1111.zpowers_eq_of_mem hy3 hy1 hay ha1]
+    rw [uc611_zpowers_eq_of_mem hy3 hy1 hay ha1]
     exact Subgroup.mem_zpowers y
-  have hprod1 := Lemma1111.card_sup_mul_card_inf (Subgroup.zpowers y) (Subgroup.zpowers a) hyc
+  have hprod1 := ComponentClassification.Sol76.Sig.GSYard02.L4U4.card_sup_mul_card_inf_of_comm (Subgroup.zpowers y) (Subgroup.zpowers a) hyc
   rw [Lemma1111.inf_zpowers_trivial ha3 ha1 hay, Lemma1111.card_zpowers_of_ne_one hy3
     (Subgroup.mem_zpowers y) hy1, Lemma1111.card_zpowers_three ha1 ha3] at hprod1
   have hVcard : Nat.card ↥(Subgroup.zpowers y ⊔ Subgroup.zpowers a) = 9 := by omega
@@ -132,13 +105,13 @@ theorem exists_E27 {F : Subgroup G} (hF : IsExtraspecialThreeFive F) :
     have hcomm : Commute h y' := (Subgroup.mem_centralizer_iff.1 (hVc hh) y' (Set.mem_singleton y')).symm
     exact (hcomm.zpow_right m).eq
   have hinf2 := Lemma1111.inf_zpowers_trivial hy'3 hy'1 hy'V
-  have hprod2 := Lemma1111.card_sup_mul_card_inf (Subgroup.zpowers y ⊔ Subgroup.zpowers a)
+  have hprod2 := ComponentClassification.Sol76.Sig.GSYard02.L4U4.card_sup_mul_card_inf_of_comm (Subgroup.zpowers y ⊔ Subgroup.zpowers a)
     (Subgroup.zpowers y') hc'
   rw [hinf2, hVcard, Lemma1111.card_zpowers_of_ne_one hy'3 (Subgroup.mem_zpowers y') hy'1] at hprod2
   refine ⟨Subgroup.zpowers y ⊔ Subgroup.zpowers a ⊔ Subgroup.zpowers y', ?_, ?_, ?_, ?_⟩
   · exact sup_le (sup_le (Subgroup.zpowers_le.2 hyF) (Lemma1111.zpowers_le_of_ext hEF))
       (Subgroup.zpowers_le.2 hy'F)
-  · exact Lemma1111.isElemAbelian_sup hVel (Lemma1111.isElemAbelian_zpowers hy'3) hc'
+  · exact QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hVel (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hy'3) hc'
   · omega
   · rw [hcen]
     exact (le_sup_right : Subgroup.zpowers a ≤ Subgroup.zpowers y ⊔ Subgroup.zpowers a).trans le_sup_left
@@ -175,41 +148,6 @@ variable {G : Type} [Group G] [Finite G]
   ∀ S T : Subgroup G, IsSylowIn 3 C S → IsSylowIn 3 C T → S ⊔ O ≠ T ⊔ O →
     (S ⊔ O) ⊓ (T ⊔ O) ≤ O
 
-omit [Finite G] in
-theorem isElemAbelian_map_val {C : Subgroup G} {E : Subgroup ↥C}
-    (hE : CFSG.Open.IsElemAbelian 3 E) : CFSG.Open.IsElemAbelian 3 (E.map C.subtype) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨a', ha', ha'eq⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨b', hb', hb'eq⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    show (a : G) * (b : G) = (b : G) * (a : G)
-    rw [← ha'eq, ← hb'eq, ← MonoidHom.map_mul, ← MonoidHom.map_mul]
-    exact congrArg C.subtype (congrArg Subtype.val (hE.1.is_comm.comm (⟨a', ha'⟩ : E) ⟨b', hb'⟩))
-  · intro x hx
-    obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.1 hx
-    rw [← MonoidHom.map_pow, hE.2 x' hx', map_one]
-
-theorem mem_of_pow_three_of_cyclic {C Z : Subgroup G} [IsCyclic ↥C] (hZC : Z ≤ C)
-    (hZ : Nat.card Z = 3) {c : G} (hcC : c ∈ C) (hc3 : c ^ 3 = 1) : c ∈ Z := by
-  by_cases hc1 : c = 1
-  · rw [hc1]; exact Z.one_mem
-  have hcZ : Nat.card (Subgroup.zpowers (⟨c, hcC⟩ : ↥C)) = 3 := by
-    have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    rw [Nat.card_zpowers]
-    refine orderOf_eq_prime ?_ ?_
-    · exact Subtype.ext hc3
-    · intro h
-      apply hc1
-      exact congrArg Subtype.val h
-  have hZ' : Nat.card (Z.subgroupOf C) = 3 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZC).toEquiv, hZ]
-  have heq : Subgroup.zpowers (⟨c, hcC⟩ : ↥C) = Z.subgroupOf C :=
-    (IsCyclic.subgroup_eq_iff_card_eq).2 (by rw [hcZ, hZ'])
-  have hmem : (⟨c, hcC⟩ : ↥C) ∈ Z.subgroupOf C := by
-    rw [← heq]
-    exact Subgroup.mem_zpowers _
-  exact Subgroup.mem_subgroupOf.1 hmem
-
 theorem R1_structure (hI : Input31_2_three) (hcyc : Input_cyc3)
     {R₁ R₃ : Subgroup G} (hR₁ : IsPGroup 3 ↥R₁) (hR₃ : R₃ ≤ R₁) (hn : (R₃.subgroupOf R₁).Normal)
     (hext : IsExtraspecialThreeFive R₃) (hcomm : ⁅R₁, R₃⁆ ≤ centerOf R₃)
@@ -227,7 +165,7 @@ theorem R1_structure (hI : Input31_2_three) (hcyc : Input_cyc3)
   have hsup : R₁ = R₃ ⊔ C := by
     apply le_antisymm
     · intro x hx
-      obtain ⟨s, hs, k, hk, rfl⟩ := Lemma1111.mem_sup_prod
+      obtain ⟨s, hs, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm
         (fun h hh k hk => (Subgroup.mem_centralizer_iff.1 hk) h hh) (hsup' hx)
       have hkR1 : k ∈ R₁ := by
         have e : k = s⁻¹ * (s * k) := by group
@@ -238,7 +176,7 @@ theorem R1_structure (hI : Input31_2_three) (hcyc : Input_cyc3)
     · exact sup_le hR₃ hC_le
   have hZC : centerOf R₃ ≤ C := by
     intro z hz
-    obtain ⟨hzR3, hzc⟩ := (mem_centerOf_iff' R₃ z).1 hz
+    obtain ⟨hzR3, hzc⟩ := (Lemma1314b.mem_centerOf_iff_aux R₃ z).1 hz
     exact Subgroup.mem_inf.2 ⟨hR₃ hzR3, Subgroup.mem_centralizer_iff.2 (fun h hh => hzc h hh)⟩
   have hCE : ∀ E : Subgroup G, E ≤ C → CFSG.Open.IsElemAbelian 3 E → Nat.card E ≤ 3 := by
     intro E hEC hE
@@ -248,21 +186,21 @@ theorem R1_structure (hI : Input31_2_three) (hcyc : Input_cyc3)
     have hcEΩ : ∀ e ∈ E, ∀ w ∈ Ω, e * w = w * e := fun e he w hw =>
       (hCcent e (hEC he) w (hΩF hw)).symm
     have hEΩel : CFSG.Open.IsElemAbelian 3 (E ⊔ Ω) :=
-      Lemma1111.isElemAbelian_sup hE hΩel (fun h hh k hk => hcEΩ h hh k hk)
+      QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hE hΩel (fun h hh k hk => hcEΩ h hh k hk)
     have hEΩR : E ⊔ Ω ≤ R₁ := sup_le (hEC.trans hC_le) (hΩF.trans hR₃)
     have hmE := hm3 (E ⊔ Ω) hEΩR hEΩel
     have hinter : E ⊓ Ω ≤ centerOf R₃ := by
       intro x hx
       obtain ⟨hxE, hxΩ⟩ := Subgroup.mem_inf.1 hx
-      rw [mem_centerOf_iff']
+      rw [Lemma1314b.mem_centerOf_iff_aux]
       exact ⟨hΩF hxΩ, fun h hh => (hCcent x (hEC hxE) h hh)⟩
     have hcardI : Nat.card ↥(E ⊓ Ω) ≤ 3 := by
       have := Subgroup.card_le_of_le hinter
       rw [hext.2.2.2] at this
       exact this
-    have hprod := Lemma1111.card_sup_mul_card_inf E Ω (fun h hh k hk => hcEΩ h hh k hk)
+    have hprod := ComponentClassification.Sol76.Sig.GSYard02.L4U4.card_sup_mul_card_inf_of_comm E Ω (fun h hh k hk => hcEΩ h hh k hk)
     rw [hΩcard] at hprod
-    have hEp : IsPGroup 3 ↥E := Lemma1111.isPGroup_of_elemAbelian hE
+    have hEp : IsPGroup 3 ↥E := GLTheoremA.H1017.isPGroup_of_elemAbelian3' hE
     obtain ⟨k, hk⟩ := exists_card_eq_pow hEp
     have hk2 : 2 ≤ k := by
       by_contra hk2
@@ -291,10 +229,10 @@ theorem R1_structure (hI : Input31_2_three) (hcyc : Input_cyc3)
   have hZ1 : centerOf R₁ = C := by
     apply le_antisymm
     · intro x hx
-      obtain ⟨hxR1, hxc⟩ := (mem_centerOf_iff' R₁ x).1 hx
+      obtain ⟨hxR1, hxc⟩ := (Lemma1314b.mem_centerOf_iff_aux R₁ x).1 hx
       exact Subgroup.mem_inf.2 ⟨hxR1, Subgroup.mem_centralizer_iff.2 (fun h hh => hxc h (hR₃ hh))⟩
     · intro c hc
-      rw [mem_centerOf_iff']
+      rw [Lemma1314b.mem_centerOf_iff_aux]
       refine ⟨hC_le hc, fun h hh => ?_⟩
       have hcen : R₃ ⊔ C ≤ Subgroup.centralizer ({c} : Set G) := by
         refine sup_le (fun r hr => ?_) (fun c' hc' => ?_)
@@ -314,14 +252,14 @@ theorem R1_structure (hI : Input31_2_three) (hcyc : Input_cyc3)
       apply (Subgroup.closure_le R₃).2
       rintro x ⟨hxR1, hx3⟩
       rw [hsup] at hxR1
-      obtain ⟨s, hs, c, hc, rfl⟩ := Lemma1111.mem_sup_prod (fun h hh k hk => hCcent k hk h hh) hxR1
+      obtain ⟨s, hs, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_comm (fun h hh k hk => hCcent k hk h hh) hxR1
       have hsc : Commute s c := hCcent c hc s hs
       have hpow : s ^ 3 * c ^ 3 = 1 := by
         rw [← hsc.mul_pow]
         exact hx3
       rw [hext.2.1 s hs, one_mul] at hpow
       have hcZ : c ∈ centerOf R₃ := mem_of_pow_three_of_cyclic hZC hext.2.2.2 hc hpow
-      exact R₃.mul_mem hs ((mem_centerOf_iff' R₃ c).1 hcZ).1
+      exact R₃.mul_mem hs ((Lemma1314b.mem_centerOf_iff_aux R₃ c).1 hcZ).1
     · intro s hs
       exact Subgroup.subset_closure ⟨hR₃ hs, hext.2.1 s hs⟩
   rw [hZ1, hΩ]
@@ -346,19 +284,6 @@ end Structure
 section Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_isSylowIn_above' {p : ℕ} [Fact p.Prime] {X P : Subgroup G} (hPX : P ≤ X)
-    (hP : IsPGroup p ↥P) : ∃ Q : Subgroup G, IsSylowIn p X Q ∧ P ≤ Q := by
-  obtain ⟨Q, hPQ, hQmax⟩ :=
-    (Set.toFinite {R : Subgroup G | R ≤ X ∧ IsPGroup p ↥R}).exists_le_maximal ⟨hPX, hP⟩
-  exact ⟨Q, ⟨hQmax.1.1, hQmax.1.2, fun R' hR'X hR'p hQR' =>
-    le_antisymm (hQmax.2 ⟨hR'X, hR'p⟩ hQR') hQR'⟩, hPQ⟩
-
-omit [Finite G] in
-theorem isPGroup_of_le' {p : ℕ} {P H : Subgroup G} (hP : IsPGroup p ↥P) (hHP : H ≤ P) :
-    IsPGroup p ↥H := fun g => by
-  obtain ⟨n, hn⟩ := hP ⟨g.1, hHP g.2⟩
-  exact ⟨n, Subtype.ext (by simpa using congrArg Subtype.val hn)⟩
 
 end Helpers
 
@@ -440,16 +365,16 @@ theorem lemma1211_i_of_lemma129 (h129 : Lemma129PrintedStatement) :
     intro g hg
     rw [Set.mem_singleton_iff] at hg
     rw [hg]
-    exact ((mem_centerOf_iff' R0 z).1 hzR0).2 r hr |>.symm
+    exact ((Lemma1314b.mem_centerOf_iff_aux R0 z).1 hzR0).2 r hr |>.symm
   have hAK : A ≤ Cg z ⊓ M := fun a ha => ⟨hAC ha, hAM ha⟩
   have hR0K : R0 ≤ Cg z ⊓ M := fun r hr => ⟨hR0C hr, hR0M.1 hr⟩
   have hAp : IsPGroup p ↥A := fun g => ⟨1, Subtype.ext (by simpa using hAel.2 g.1 g.2)⟩
   obtain ⟨x, -, S, hSp, hSK, hAS, hconjS⟩ :=
     exists_conj_le_pGroup' (p := p) hAK hAp hR0K hR0M.2.1
-  have hSeq : S = GLBConj x R0 := (isSylowIn_top_gLBConj hR0G x).2.2 S le_top hSp hconjS
+  have hSeq : S = GLBConj x R0 := (isSylowIn_gLBConj' hR0G x).2.2 S le_top hSp hconjS
   have hS_top : IsSylowIn p ⊤ S := by
     rw [hSeq]
-    exact isSylowIn_top_gLBConj hR0G x
+    exact isSylowIn_gLBConj' hR0G x
   refine ⟨S, ⟨hSK.trans inf_le_left, hSp, fun R' _ hR'p hSR' => hS_top.2.2 R' le_top hR'p hSR'⟩,
     hAS, hSK.trans inf_le_right⟩
 
@@ -479,8 +404,8 @@ theorem lemma1211_iii_iv_of_inputs (hI : Input31_2_three) (hcyc : Input_cyc3)
     refine Subgroup.mem_centralizer_iff.2 (fun g hg => ?_)
     rw [Set.mem_singleton_iff] at hg
     rw [hg]
-    exact (((mem_centerOf_iff' Q z).1 hzQ).2 x hx).symm
-  obtain ⟨R', hR'C, hQR'⟩ := exists_isSylowIn_above' hQC hQN.2.1
+    exact (((Lemma1314b.mem_centerOf_iff_aux Q z).1 hzQ).2 x hx).symm
+  obtain ⟨R', hR'C, hQR'⟩ := Claims1110.exists_sylowIn_above'' hQC hQN.2.1
   exact le_inf_of_TI3 (hTI h hK hz hz1 hz2) (hOM h hK hz hz1 hz2) hRM hR hR'C
     (fun hR'M => hQM (hQR'.trans hR'M)) hAR (hAQ.trans hQR')
 

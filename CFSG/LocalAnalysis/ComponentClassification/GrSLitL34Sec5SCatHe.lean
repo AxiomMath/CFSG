@@ -14,7 +14,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeModel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnitaryFix
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.StrongEmbedding
 public import CFSG.Sporadic.HeldB.AllFixed
-public import CFSG.Walter.J1
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.Walter.J1.Local
 
 public section
 
@@ -77,7 +79,7 @@ theorem two_le_pRank_of_he
   let θ : S ≃* heP := e.trans heEquivP
   have hσ2' : σ * σ = 1 := MulEquiv.ext fun t => hσ t
   have hσ2 : orderOf σ = 2 := orderOf_eq_prime (by rw [pow_two]; exact hσ2') hσ1
-  have hβ : orderOf (MulAut.congr θ σ) = 2 := by rw [orderOf_congr, hσ2]
+  have hβ : orderOf (MulAut.congr θ σ) = 2 := by rw [gdf_orderOf_congr, hσ2]
   have hd : 20160 ∣ Nat.card (fixedSubgroup σ) :=
     (L34PF.dvd_card_of_isL34Type htype).trans (Subgroup.card_dvd_of_le hPF)
   suffices key : ∀ φ : fixedSubgroup σ ≃* centralizerIn heP (heGenPerm 0),
@@ -85,10 +87,10 @@ theorem two_le_pRank_of_he
     by_cases hinn : MulAut.congr θ σ ∈ (MulAut.conj : heP →* MulAut heP).range
     · obtain ⟨t, ht⟩ := hinn
       have ht2 : orderOf t = 2 := by
-        rw [← orderOf_injective _ (conj_injective_of_center heP_center_eq_bot) t, ht, hβ]
+        rw [← orderOf_injective _ (conj_injective_of_center_bot heP_center_eq_bot) t, ht, hβ]
       let f : fixedSubgroup σ ≃* centralizerIn heP (t : Equiv.Perm (Fin 8330)) :=
         ((fixedSubgroupCongr θ σ).trans
-          (MulEquiv.subgroupCongr (by rw [← ht, fixedSubgroup_conj]))).trans
+          (MulEquiv.subgroupCongr (by rw [← ht, AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]))).trans
           (heCentralizerEquiv t)
       rcases involution_conj_cases t.2 (by rw [Subgroup.orderOf_coe]; exact ht2) with
         ⟨c, hc, hct⟩ | ⟨c, hc, hct⟩
@@ -115,11 +117,11 @@ theorem two_le_pRank_of_he
   have hL' : IsPComponent 2 (L.map φ.toMonoidHom) :=
     LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2 φ hP
   have hO : pPrimeCore 2 ↥(centralizerIn heP (heGenPerm 0)) = ⊥ := by
-    rw [HeldFix.pPrimeCore_two_eq_oddCore]
+    rw [ClassicalInvolution.pPrimeCore_two_eq_oddCore]
     exact heInner0_oddCore card_heP_cent0
   have hr : 2 ≤ pRank 2 ↥(Open.fusionZStar ↥(L.map φ.toMonoidHom)) := by
     rw [HeldFix.fusionZStar_eq_center_of_isPComponent hO hL']
-    exact two_le_pRank_center_of_component (HeldFix.isComponent_of_isPComponent hO hL')
+    exact two_le_pRank_center_of_component (GSThmB.B5a.isComponent_of_isPComponent hO hL')
   let ε : ↥P ≃* ↥(L.map φ.toMonoidHom) :=
     (subgroupOfEquivOfLe hPF).symm.trans (L.equivMapOfInjective φ.toMonoidHom φ.injective)
   have hker : ¬ 2 ∣ Nat.card ε.toMonoidHom.ker := by

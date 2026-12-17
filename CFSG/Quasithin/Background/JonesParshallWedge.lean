@@ -49,7 +49,7 @@ theorem wedgeCoord_map (g : Matrix (Fin 5) (Fin 5) K) (x : ⋀[K]^2 (Fin 5 → K
       exteriorPower.map_apply_ιMulti, Matrix.mulVecLin_apply]
     rw [wedgeCoord_ιMulti]
     simp only [mulVec, dotProduct, Fin.sum_univ_succ, Fin.sum_univ_zero, wedgeCoord_ιMulti,
-      Function.comp_apply, Matrix.toLin'_apply]
+      Function.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     fin_cases k <;> simp [wedgeMat, pr5] <;> ring
   exact LinearMap.congr_fun h x
 
@@ -90,3 +90,17 @@ theorem wedgeEquiv_apply (x : ⋀[K]^2 (Fin 5 → K)) : wedgeEquiv K x = wedgeCo
 end Minors
 
 end CFSG.Quasithin.JonesParshall
+
+end
+
+namespace CFSG.Quasithin.H13.S125W
+open CFSG.Quasithin
+open Matrix
+
+public theorem wedgeMat_transpose (g : Matrix (Fin 5) (Fin 5) (ZMod 2)) :
+    JonesParshall.wedgeMat gᵀ = (JonesParshall.wedgeMat g)ᵀ := by
+  ext k l
+  simp only [JonesParshall.wedgeMat, Matrix.of_apply, Matrix.transpose_apply]
+  ring
+
+end CFSG.Quasithin.H13.S125W

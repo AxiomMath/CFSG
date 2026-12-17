@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148BA6Sylow
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
 import CFSG.RankThree.PartTwo.Sec14.Item148MainProofHyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,17 +15,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec14
 
 variable {G : Type} [Group G] [Finite G] {A Y : Subgroup G} [(ker148 A Y).Normal]
 
-omit [Finite G] in
-theorem subgroupOf_map_subtype_eq {M : Subgroup G} (X : Subgroup ↥M) :
-    (X.map M.subtype).subgroupOf M = X := by
-  ext x
-  rw [Subgroup.mem_subgroupOf]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    rwa [← Subtype.ext hyx]
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
 theorem exists_le_img148_eq {U : Subgroup G}
     {E : Subgroup (↥(Y ⊔ A) ⧸ ker148 A Y)} (hEU : E ≤ img148 A Y U) (hE : IsPGroup 3 E) :
     ∃ P : Subgroup G, P ≤ U ∧ IsPGroup 3 P ∧ img148 A Y P = E ∧ Nat.card P = Nat.card E := by
@@ -33,7 +24,7 @@ theorem exists_le_img148_eq {U : Subgroup G}
   refine ⟨P'.map (Y ⊔ A).subtype, fun x hx => ?_, hP'p.map _, ?_, ?_⟩
   · obtain ⟨y, hy, rfl⟩ := hx
     exact hP'U hy
-  · rw [img148, subgroupOf_map_subtype_eq]
+  · rw [img148, EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq]
     exact hP'E
   · rw [Subgroup.card_map_of_injective (Y ⊔ A).subtype_injective, hP'c]
 
@@ -68,32 +59,9 @@ theorem eq_of_mk'_eq_of_isPGroup {F : Subgroup G} (hF : IsPGroup 3 F) {x y : G} 
   have hN := mk'_ker148_eq_iff.mp h
   obtain ⟨k, hk⟩ := hF ⟨x⁻¹ * y, F.mul_mem (F.inv_mem hx) hy⟩
   have hk' : (x⁻¹ * y) ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 := eq_one_of_pow_three_pow_eq_one148 (coprime_card_pPrimeCoreOf 3 Y) hN hk'
+  have h1 := eq_one_of_pow_three_pow (coprime_card_pPrimeCoreOf 3 Y) hN hk'
   calc x = x * (x⁻¹ * y) := by rw [h1, mul_one]
     _ = y := by group
-
-omit [Finite G] in
-theorem img148_map_conj {X : Subgroup G} (hX : X ≤ Y ⊔ A) {y : G} (hy : y ∈ Y ⊔ A) :
-    img148 A Y (X.map (MulAut.conj y).toMonoidHom) =
-      (img148 A Y X).map (MulAut.conj (QuotientGroup.mk' (ker148 A Y) ⟨y, hy⟩)).toMonoidHom := by
-  ext z
-  constructor
-  · intro hz
-    obtain ⟨g, hg, ⟨x, hx, hxg⟩, rfl⟩ := mem_img148_iff.mp hz
-    have hxM : x ∈ Y ⊔ A := hX hx
-    refine ⟨QuotientGroup.mk' (ker148 A Y) ⟨x, hxM⟩, mem_img148_iff.mpr ⟨x, hxM, hx, rfl⟩, ?_⟩
-    simp only [MulAut.conj_apply, MulEquiv.coe_toMonoidHom] at hxg ⊢
-    rw [← map_inv, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (by simp [hxg])
-  · rintro ⟨w, hw, rfl⟩
-    obtain ⟨x, hxM, hx, rfl⟩ := mem_img148_iff.mp hw
-    have hyx : y * x * y⁻¹ ∈ Y ⊔ A :=
-      (Y ⊔ A).mul_mem ((Y ⊔ A).mul_mem hy hxM) ((Y ⊔ A).inv_mem hy)
-    refine mem_img148_iff.mpr ⟨y * x * y⁻¹, hyx, ⟨x, hx, rfl⟩, ?_⟩
-    simp only [MulAut.conj_apply, MulEquiv.coe_toMonoidHom]
-    rw [← map_inv, ← map_mul, ← map_mul]
-    rfl
 
 omit [Finite G] in
 theorem img148_zpowers {a : G} (ha : a ∈ Y ⊔ A) :

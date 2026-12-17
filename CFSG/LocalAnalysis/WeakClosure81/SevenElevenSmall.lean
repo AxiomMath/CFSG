@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenFischerLift
 public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenBar
 public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenLift
 public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,15 +13,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Quasithin CFSG.Open CFSG.CGT.Timmesfeld75 Subgroup
 open CFSG.LocalAnalysis.WeakClosure81.SevenK
-
-theorem seven_eleven_small_eq_of_mem {X : Type} [Group X] {S : Subgroup X} (hS : Nat.card S = 2)
-    {s t : X} (hs : s ∈ S) (hs1 : s ≠ 1) (ht : t ∈ S) (ht1 : t ≠ 1) : t = s := by
-  obtain ⟨y, -, hyuniq⟩ := (Nat.card_eq_two_iff' (1 : ↥S)).mp hS
-  have hyt : (⟨t, ht⟩ : ↥S) = y :=
-    hyuniq ⟨t, ht⟩ (fun h => ht1 (Subtype.ext_iff.mp h))
-  have hys : (⟨s, hs⟩ : ↥S) = y :=
-    hyuniq ⟨s, hs⟩ (fun h => hs1 (Subtype.ext_iff.mp h))
-  exact Subtype.ext_iff.mp (hyt.trans hys.symm)
 
 theorem seven_eleven_small_zpowers_eq {X : Type} [Group X] {S : Subgroup X}
     (hS : Nat.card S = 2) {s : X} (hs : s ∈ S) (hs1 : s ≠ 1) : Subgroup.zpowers s = S := by
@@ -46,7 +38,7 @@ theorem seven_eleven_small_hyps (h : Hyp711 V H E) {X : Type} [Group X]
     orderOf s = 2 ∧ CFSG.Timmesfeld.Bridge.Asc72.IsOddTransp {x : X | IsConj s x} ∧
       Subgroup.normalClosure ({s} : Set X) = ⊤ ∧ CFSG.pCore 2 X = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hss : s * s = 1 := elemAbelian_mul_self (isElemAbelian_barSub h.elemAbelian φ) hs
+  have hss : s * s = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_barSub h.elemAbelian φ) hs
   have hpow : s ^ 2 = 1 := by rwa [pow_two]
   have hord : orderOf s = 2 := orderOf_eq_prime hpow hs1
   have htransp : CFSG.Timmesfeld.Bridge.Asc72.IsOddTransp {x : X | IsConj s x} :=

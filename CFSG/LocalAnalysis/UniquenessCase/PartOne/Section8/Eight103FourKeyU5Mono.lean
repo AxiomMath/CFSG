@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUModel
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisFamUSylow
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.LinearAlgebra.TensorProduct.Graded.External
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -140,18 +142,6 @@ private theorem coe_u5Cycle_pow (k : ℕ) :
       (((finRotate 5)⁻¹) ^ k) := by
     rw [u5Cycle, map_pow]
   rw [h, MonoidHom.coe_toHomUnits, Matrix.permMatrixHom_apply, inv_pow, inv_inv]
-
-private theorem orderOf_finRotate_five : orderOf (finRotate 5) = 5 := by
-  have hdvd : orderOf (finRotate 5) ∣ 5 :=
-    orderOf_dvd_iff_pow_eq_one.mpr (by decide)
-  have hne : orderOf (finRotate 5) ≠ 1 := by
-    intro h
-    have h1 : finRotate 5 = 1 := orderOf_eq_one_iff.mp h
-    have h2 : (finRotate 5) 0 = (1 : Equiv.Perm (Fin 5)) 0 := by rw [h1]
-    simp at h2
-  rcases (Nat.dvd_prime Nat.prime_five).mp hdvd with h | h
-  · exact absurd h hne
-  · exact h
 
 private theorem u5CycleU_pow_not_torus (h : UnitaryFieldData 2 2 K) {k : ℕ} (hk0 : 0 < k)
     (hk5 : k < 5) : u5CycleU h ^ k ∉ u5Torus h := by
@@ -359,7 +349,7 @@ private noncomputable def u5MonoEquiv (h : UnitaryFieldData 2 2 K) :
 private theorem card_rootsOfUnity_five (h : UnitaryFieldData 2 2 K) :
     Nat.card (rootsOfUnity 5 K) = 5 := by
   have hfin : Finite K := h.finite
-  rw [CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd, h.card]
+  rw [natCard_rootsOfUnity_eq_gcd, h.card]
   norm_num
 
 private theorem card_u5Torus (h : UnitaryFieldData 2 2 K) : Nat.card (u5Torus h) = 5 ^ 5 := by

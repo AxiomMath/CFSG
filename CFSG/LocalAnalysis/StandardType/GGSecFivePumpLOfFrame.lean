@@ -11,28 +11,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Open CFSG.LieType.RootSystem CFSG.LieType.Universal
 
-private lemma ct_pl_ggNbr_one_bot {G : Type} [Group G] [Finite G] (p : ℕ) (B : Subgroup G) (y : G)
-    (K : Subgroup G) : ¬ GGNbr p B 1 ⊥ ⊥ y K := by
-  intro h
-  obtain ⟨-, hneigh⟩ := h
-  obtain ⟨-, -, hnc⟩ := hneigh
-  exact hnc (by
-    rw [Subgroup.zpowers_one_eq_bot, Subgroup.commutator_bot_right]
-    exact bot_le)
-
-private lemma ct_pl_ggAInf_one_bot {G : Type} [Group G] [Finite G] (p : ℕ) (B Bs L : Subgroup G) :
-    ggAInf p B Bs 1 L ⊥ ⊥ = ggAutomizer L Bs := by
-  rw [ggAInf]
-  have hbot : (⨆ (y : G) (K : Subgroup G) (_ : GGNbr p B 1 ⊥ ⊥ y K), ggAutomizer K Bs) = ⊥ := by
-    apply iSup_eq_bot.mpr
-    intro y
-    apply iSup_eq_bot.mpr
-    intro K
-    apply iSup_eq_bot.mpr
-    intro hNbr
-    exact (ct_pl_ggNbr_one_bot p B y K hNbr).elim
-  rw [hbot, sup_bot_eq]
-
 theorem ggSecFivePumpLInput_holds :
     GGSecFivePumpLInput := by
   intro G _ _ p B Bs x L D J 𝒦 hcfg hsplit
@@ -73,7 +51,7 @@ theorem ggSecFivePumpLInput_holds :
       (D := ⊥) (J := ⊥) (ιA := Fin 2) (M := CoxeterMatrix.G₂)
       (ιL := Fin (ggU t n f).D.rank) (ML := coxeterMatrix (ggU t n f).D.isFiniteType)
       htype ⟨ε, hrefl⟩ hle f'
-    exact hcontra ⟨Equiv.refl (Fin 2), by ext i j; simp [CoxeterMatrix.reindex_apply]⟩
+    exact hcontra ⟨Equiv.refl (Fin 2), by ext i j; simp⟩
 
 end CFSG.StandardType
 

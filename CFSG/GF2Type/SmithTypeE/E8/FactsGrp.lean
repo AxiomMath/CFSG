@@ -4,6 +4,9 @@ public import CFSG.GF2Type.SmithTypeE.E8.ModFacts
 public import CFSG.GF2Type.SmithTypeE.E8.FactsData
 public import CFSG.RankThree.PartOne.S11c.EvenRootInverters
 public import CFSG.GF2Type.SmithTypeE.E8.SfAct
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -74,26 +77,6 @@ theorem pinnedElt_mul_self (β : Fin (Tag.rank .E7) → ℤ) :
   have h2 : (1 : ZMod 2) + 1 = 0 := by decide
   rw [← pinnedX_add, h2, pinnedX_zero]
 
-theorem nWC_mul_xtheta_mul_inv (w : WeylGroup .E7) :
-    nWC .E7 (ZMod 2) w * pinnedElt .E7 (highRoot .E7) (1 : ZMod 2) * (nWC .E7 (ZMod 2) w)⁻¹ =
-      pinnedElt .E7 (w • highRoot .E7) (1 : ZMod 2) := by
-  obtain ⟨ε, hε, h⟩ :=
-    exists_canonicalRep_mul_pinnedX_mul_inv (ZMod 2) w (isRoot_highRoot .E7)
-  have hε1 : ε = 1 := by
-    have key : ∀ e : ZMod 2, e * e = 1 → e = 1 := by decide
-    exact key ε hε
-  refine Subtype.ext ?_
-  have h1 := h 1
-  rw [hε1, one_mul] at h1
-  exact h1
-
-theorem isRootInvol_pinnedElt {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β) :
-    IsRootInvol (pinnedElt .E7 β (1 : ZMod 2)) := by
-  obtain ⟨w, hw⟩ := exists_smul_highRoot_eq (τ := .E7) (Or.inr (Or.inl rfl)) hβ
-  show IsConj _ _
-  refine isConj_iff.2 ⟨nWC .E7 (ZMod 2) w, ?_⟩
-  rw [nWC_mul_xtheta_mul_inv, hw]
-
 theorem isRootInvol_mul_self {r : ↥(adjointGroup .E7 (ZMod 2))} (hr : IsRootInvol r) :
     r * r = 1 := by
   unfold IsRootInvol at hr
@@ -128,27 +111,6 @@ theorem nC_eq_prod (i : Fin (Tag.rank .E7)) :
   exact congrArg (fun y => CFSG.Blueprint.Chevalley.xUnit .E7 (ZMod 2) i 1 * y *
     CFSG.Blueprint.Chevalley.xUnit .E7 (ZMod 2) i 1) hY
 
-private theorem one_add_mul_comm_of_mul_comm {R : Type*} [Ring R] {a b : R} (h : a * b = b * a) :
-    (1 + a) * (1 + b) = (1 + b) * (1 + a) := by
-  have e1 : (1 + a) * (1 + b) = 1 + a + b + a * b := by noncomm_ring
-  have e2 : (1 + b) * (1 + a) = 1 + b + a + b * a := by noncomm_ring
-  rw [e1, e2, h]
-  abel
-
-private theorem mul_three_comm_of_involutions {G : Type*} [Group G] {a b : G}
-    (ha : a * a = 1) (hb : b * b = 1) (h3 : (a * b) ^ 3 = 1) : a * b * a = b * a * b := by
-  have hPP : a * b * a * (a * b * a) = 1 := by
-    calc a * b * a * (a * b * a) = a * (b * (a * a)) * (b * a) := by simp only [mul_assoc]
-      _ = a * (b * 1) * (b * a) := by rw [ha]
-      _ = a * (b * b) * a := by simp only [mul_one, mul_assoc]
-      _ = a * 1 * a := by rw [hb]
-      _ = a * a := by simp only [mul_one]
-      _ = 1 := ha
-  have hPQ : a * b * a * (b * a * b) = 1 := by
-    calc a * b * a * (b * a * b) = (a * b) ^ 3 := by simp only [pow_three', mul_assoc]
-      _ = 1 := h3
-  exact (mul_left_cancel (hPQ.trans hPP.symm)).symm
-
 theorem dihedral_of_nilpotent {R : Type*} [Ring R] (h2 : ∀ x : R, x + x = 0) (a b : R)
     (ha : a * a = 0) (hb : b * b = 0) (hab : a * b * a = 0) (hba : b * a * b = 0) :
     (1 + a) * (1 + b) * (1 + a) * (1 + b) = (1 + b) * (1 + a) * (1 + b) * (1 + a) := by
@@ -180,7 +142,7 @@ theorem pinnedElt_commute {γ δ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7
       e7Rep56 (ZMod 2) (pinnedElt .E7 δ (1 : ZMod 2)) *
       e7Rep56 (ZMod 2) (pinnedElt .E7 γ (1 : ZMod 2)) := by
     simp only [e7Rep56_pinnedElt hγ, e7Rep56_pinnedElt hδ, one_smul]
-    exact one_add_mul_comm_of_mul_comm (hc hn)
+    exact one_add_mul_comm (hc hn)
   rw [map_mul, map_mul, hkey]
 
 set_option maxRecDepth 20000 in
@@ -218,24 +180,17 @@ theorem pinnedElt_braid {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ) 
     have h := pow_orderOf_eq_one (CFSG.RankThree.PartOne.evenH .E7 (ZMod 2) γ)
     rw [CFSG.RankThree.PartOne.orderOf_evenH (K := ZMod 2) hγ] at h
     exact Subtype.ext h
-  exact mul_three_comm_of_involutions (pinnedElt_mul_self γ) (pinnedElt_mul_self (-γ)) h3
+  exact braid_of_pow_three (pinnedElt_mul_self γ) (pinnedElt_mul_self (-γ)) h3
 
 theorem finsupp_eq_sum_single (u : Fin e7Data.d →₀ ZMod 2) :
     u = ∑ b ∈ u.support, (Finsupp.single b 1 : Fin e7Data.d →₀ ZMod 2) := by
   have h1 : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by decide
   ext c
-  rw [Finsupp.finsetSum_apply]
-  simp only [Finsupp.single_apply, Finset.sum_ite_eq', Finsupp.mem_support_iff]
+  rw [sum_apply]
+  simp only [Finsupp.single_apply, Finset.sum_ite_eq, Finsupp.mem_support_iff]
   by_cases h : u c = 0
   · simp [h]
   · simp [h1 _ h]
-
-theorem rep_mul_apply (g h : ↥(adjointGroup .E7 (ZMod 2))) (v : Fin e7Data.d →₀ ZMod 2) :
-    e7Rep56 (ZMod 2) (g * h) v = e7Rep56 (ZMod 2) g (e7Rep56 (ZMod 2) h v) := by
-  rw [map_mul, mul_apply_eq_comp]
-
-theorem rep_one_apply (v : Fin e7Data.d →₀ ZMod 2) : e7Rep56 (ZMod 2) 1 v = v := by
-  rw [map_one]; rfl
 
 theorem rep_inv_apply (g : ↥(adjointGroup .E7 (ZMod 2))) (v : Fin e7Data.d →₀ ZMod 2) :
     e7Rep56 (ZMod 2) g (e7Rep56 (ZMod 2) g⁻¹ v) = v := by
@@ -250,17 +205,6 @@ theorem rep_conj_sub (g x : ↥(adjointGroup .E7 (ZMod 2))) (c : Fin e7Data.d �
       e7Rep56 (ZMod 2) g
         (e7Rep56 (ZMod 2) x (e7Rep56 (ZMod 2) g⁻¹ c) - e7Rep56 (ZMod 2) g⁻¹ c) := by
   rw [map_sub, rep_inv_apply, ← rep_mul_apply g x, rep_mul_apply (g * x) g⁻¹ c]
-
-theorem list_prod_conj {G : Type*} [Group G] (g : G) (l : List G) :
-    (l.map fun s => g * s * g⁻¹).prod = g * l.prod * g⁻¹ := by
-  induction l with
-  | nil => simp
-  | cons s t ih =>
-    simp only [List.map_cons, List.prod_cons, ih]
-    group
-
-theorem isRoot_neg {β : Fin (Tag.rank .E7) → ℤ} (hβ : IsRoot .E7 β) : IsRoot .E7 (-β) :=
-  CFSG.LieType.Chevalley.IsRoot.neg hβ
 
 theorem isRoot_ne_zero {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ) : γ ≠ 0 :=
   forall_root_of_listed (P := fun γ => γ ≠ 0) (by decide +kernel) hγ

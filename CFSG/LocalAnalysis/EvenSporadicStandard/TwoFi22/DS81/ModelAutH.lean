@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelAutTheta
-public import Certificates.Certificate25290
+import Certificates.Kernel.Sporadic.Fi22.AutH25290G
 
 public section
 
@@ -14,7 +14,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 theorem exists_centralizerCore_elementary_abelian :
     ∃ N0 : Subgroup fi22P, (∀ v ∈ N0, v ^ 2 = 1) ∧ Nat.card N0 = 2 ^ 10 ∧ CentralizerCore N0 := by
-  obtain ⟨N, hNP, hsq, hcomm, hcard, hreg, huniq, hgen⟩ := Certificates.certificate25290
+  obtain ⟨N, hNP, hsq, hcomm, hcard, hreg, huniq, hgen⟩ := CertificateChecks.KernelSpor.AH25.facts
   have hmem : ∀ v : fi22P, v ∈ N.subgroupOf fi22P ↔ (v : Equiv.Perm (Fin 3510)) ∈ N :=
     fun v => Subgroup.mem_subgroupOf
   refine ⟨N.subgroupOf fi22P, fun v hv => ?_, ?_, ?_⟩

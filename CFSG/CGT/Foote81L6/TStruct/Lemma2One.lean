@@ -1,6 +1,10 @@
 module
 
 public import CFSG.CGT.Foote81L6.TStruct.Normal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
@@ -61,7 +65,7 @@ theorem elemBound_CT₀ {a₁ : G} (ha₁ : a₁ ∈ D.A) :
 theorem le_T₀_of_mul_self {F : Subgroup G} (hFT : F ≤ T) (hF2 : ∀ x ∈ F, x * x = 1)
     (hcard : 16 < Nat.card F) : F ≤ D.T₀ := by
   by_contra hle
-  obtain ⟨g, hgF, hg0⟩ := IsConcreteLE.not_le_iff_exists.1 hle
+  obtain ⟨g, hgF, hg0⟩ := not_le_iff_exists_mem_notMem.1 hle
   obtain ⟨h, hh, hconj⟩ := D.exists_conj_t (hFT hgF) hg0 (hF2 g hgF)
   have := D.elemBound_CTt.card_le_of_conj hFT hF2 hgF (D.T₀_le_T hh) hconj
   omega
@@ -70,14 +74,14 @@ theorem le_T₁_of_mul_self {F : Subgroup G} (hFT : F ≤ T) (hF2 : ∀ x ∈ F,
     (hcard : 32 < Nat.card F) : F ≤ D.T₁ := by
   have hF0 : F ≤ D.T₀ := D.le_T₀_of_mul_self hFT hF2 (by omega)
   by_contra hle
-  obtain ⟨g, hgF, hg1⟩ := IsConcreteLE.not_le_iff_exists.1 hle
+  obtain ⟨g, hgF, hg1⟩ := not_le_iff_exists_mem_notMem.1 hle
   obtain ⟨a₁, ha₁, -, u, hu, hconj⟩ := D.exists_conj_mul_s (hF0 hgF) hg1 (hF2 g hgF)
   have := (D.elemBound_CT₀ ha₁).card_le_of_conj hF0 hF2 hgF (D.B_le_T₀ (D.B₀_le_B hu)) hconj
   omega
 
 theorem le_T₁_of_isElemAbelian {F : Subgroup G} (hFT : F ≤ T) (hF : CFSG.Open.IsElemAbelian 2 F)
     (hcard : Nat.card F = 2 ^ 6) : F ≤ D.T₁ :=
-  D.le_T₁_of_mul_self hFT (isElemAbelian_two_iff.1 hF) (by rw [hcard]; norm_num)
+  D.le_T₁_of_mul_self hFT (KC.G2Three.Sec1T3.isElemAbelian_iff_sq.1 hF) (by rw [hcard]; norm_num)
 
 theorem elem64_of_four {V V₀ V₁ : Subgroup G} (hV : V ≤ D.A) (hV₀ : V₀ ≤ D.B₀)
     (hV₁ : V₁ ≤ D.B₁) (h2 : ∀ x ∈ V, x * x = 1) (h20 : ∀ x ∈ V₀, x * x = 1)
@@ -96,8 +100,8 @@ theorem elem64_of_four {V V₀ V₁ : Subgroup G} (hV : V ≤ D.A) (hV₀ : V₀
     fun x hx => mul_self_of_mem_sup h2 (fun y hy => mul_self_of_mem_sup h20 h21 hc01 hy) hcA hx,
     ?_⟩
   have h : Nat.card ↥(V ⊔ (V₀ ⊔ V₁)) = 4 * (4 * 4) := by
-    rw [card_sup_of_le_normalizer (le_normalizer_of_comm hcA) hiA,
-      card_sup_of_le_normalizer (le_normalizer_of_comm hc01) hi01, hc, hc₀, hc₁]
+    rw [inv_card_sup (le_normalizer_of_elementwise_commute hcA) hiA,
+      inv_card_sup (le_normalizer_of_elementwise_commute hc01) hi01, hc, hc₀, hc₁]
   exact h.trans (by norm_num)
 
 theorem T₁_le_of_forall_elem64 {X : Subgroup G}
@@ -146,19 +150,19 @@ theorem exists_elem32_s :
       Nat.card_congr (subgroupOfEquivOfLe hV₀).toEquiv, hV₀4]
   have hs2 : ∀ x ∈ zpowers D.s, x * x = 1 := by
     intro x hx
-    rcases eq_one_or_eq_of_mem_zpowers D.s_mul_s hx with rfl | rfl
+    rcases mem_zpowers_involution D.s_mul_s hx with rfl | rfl
     · exact mul_one 1
     · exact D.s_mul_s
   have hCs : ∀ x ∈ C, ∀ y ∈ zpowers D.s, x * y = y * x := by
     intro x hx y hy
-    rcases eq_one_or_eq_of_mem_zpowers D.s_mul_s hy with rfl | rfl
+    rcases mem_zpowers_involution D.s_mul_s hy with rfl | rfl
     · rw [mul_one, one_mul]
     · exact mem_centralizer_singleton_iff.1 (mem_inf.1 (hCC hx)).2
   have hiCs : C ⊓ zpowers D.s = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxC, hxs⟩ := mem_inf.1 hx
-    rcases eq_one_or_eq_of_mem_zpowers D.s_mul_s hxs with rfl | rfl
+    rcases mem_zpowers_involution D.s_mul_s hxs with rfl | rfl
     · exact one_mem _
     · exact absurd (mem_inf.1 (hCC hxC)).1 D.s_not_mem_B₀B₁
   have hCsB : C ⊔ zpowers D.s ≤ D.B :=
@@ -168,12 +172,12 @@ theorem exists_elem32_s :
   have hiA : V ⊓ (C ⊔ zpowers D.s) = ⊥ :=
     eq_bot_iff.2 ((inf_le_inf hV hCsB).trans D.A_inf_B.le)
   have h : Nat.card ↥(V ⊔ (C ⊔ zpowers D.s)) = 4 * (4 * 2) := by
-    rw [card_sup_of_le_normalizer (le_normalizer_of_comm hcA) hiA,
-      card_sup_of_le_normalizer (le_normalizer_of_comm hCs) hiCs, hV4, hC4, Nat.card_zpowers,
+    rw [inv_card_sup (le_normalizer_of_elementwise_commute hcA) hiA,
+      inv_card_sup (le_normalizer_of_elementwise_commute hCs) hiCs, hV4, hC4, Nat.card_zpowers,
       D.orderOf_s]
   exact ⟨V ⊔ (C ⊔ zpowers D.s), sup_le_sup hV hCsB,
     fun x hx => mul_self_of_mem_sup hV2 (fun y hy => mul_self_of_mem_sup hC2 hs2 hCs hy) hcA hx,
-    h.trans (by norm_num), mem_sup_right (mem_sup_right (mem_zpowers _))⟩
+    h.trans (by norm_num), Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers _))⟩
 
 theorem T₀_le_of_forall_elem32 {X : Subgroup G}
     (hX : ∀ F : Subgroup G, F ≤ D.T₀ → (∀ x ∈ F, x * x = 1) → Nat.card F = 2 ^ 5 → F ≤ X) :
@@ -230,7 +234,7 @@ theorem exists_elem64_of_mem_T₁ {x : G} (hx : x ∈ D.T₁) (hx2 : x * x = 1) 
       _ = y * (w₀ * w₁) * (y * (w₀ * w₁)) := by group
       _ = 1 := hx2
   have hwB : (w₀ * w₀) * (w₁ * w₁) ∈ D.B :=
-    D.B₀B₁_le_B (mul_mem (mem_sup_left (mul_mem hw₀ hw₀)) (mem_sup_right (mul_mem hw₁ hw₁)))
+    D.B₀B₁_le_B (mul_mem (Subgroup.mem_sup_left (mul_mem hw₀ hw₀)) (Subgroup.mem_sup_right (mul_mem hw₁ hw₁)))
   obtain ⟨hyy, hww⟩ := D.mul_eq_one_T₀ (mul_mem hy hy) hwB hsq
   obtain ⟨hw₀₀, hw₁₁⟩ := D.mul_eq_one_B₀B₁ (mul_mem hw₀ hw₀) (mul_mem hw₁ hw₁) hww
   obtain ⟨eA⟩ := D.A_iso
@@ -242,9 +246,9 @@ theorem exists_elem64_of_mem_T₁ {x : G} (hx : x ∈ D.T₁) (hx2 : x * x = 1) 
   obtain ⟨V₀, hV₀, hV₀2, hV₀4, hwV₀⟩ := exists_four_of_mulEquiv_dihedral hn e₀ hw₀ hw₀₀
   obtain ⟨V₁, hV₁, hV₁2, hV₁4, hwV₁⟩ := exists_four_of_mulEquiv_dihedral hn e₁ hw₁ hw₁₁
   obtain ⟨hle, hsq', hcard⟩ := D.elem64_of_four hV hV₀ hV₁ hV2 hV₀2 hV₁2 hV4 hV₀4 hV₁4
-  exact ⟨_, hle, isElemAbelian_two_iff.2 hsq', hcard,
-    mul_mem (mem_sup_left hyV) (mul_mem (mem_sup_right (mem_sup_left hwV₀))
-      (mem_sup_right (mem_sup_right hwV₁)))⟩
+  exact ⟨_, hle, KC.G2Three.Sec1T3.isElemAbelian_iff_sq.2 hsq', hcard,
+    mul_mem (Subgroup.mem_sup_left hyV) (mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_left hwV₀))
+      (Subgroup.mem_sup_right (Subgroup.mem_sup_right hwV₁)))⟩
 
 end FooteCore
 

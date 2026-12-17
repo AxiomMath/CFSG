@@ -59,7 +59,7 @@ theorem gm_repr (g : SUid σ 6) (x : Fin 6 → F) :
 
 private theorem repr_smul_fam (g : SUid σ 6) (p q : Fin 3 ⊕ Fin 3) :
     (fb hσ hf).repr (g • fam a b p) q = gm hσ hf g q p := by
-  rw [← fb_apply hσ hf p, gm_repr, Basis.repr_self, Finsupp.single_eq_pi_single,
+  rw [← fb_apply hσ hf p, gm_repr, Basis.repr_self, Finsupp.coe_single,
     Matrix.mulVec_single_one]
   rfl
 
@@ -91,7 +91,7 @@ theorem gm_det (g : SUid σ 6) : (gm hσ hf g).det = 1 := by
   have h : gLin g = Matrix.toLin' ((g : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) :=
     LinearMap.ext fun v => rfl
   unfold gm
-  rw [LinearMap.det_toMatrix, h, LinearMap.det_toLin']
+  rw [LinearMap.det_toMatrix, h, Matrix.toLin'_apply', Matrix.det_mulVecLin]
   exact (mem_SUid.mp g.2).1
 
 theorem gm_injective : Function.Injective (gm hσ hf : SUid σ 6 → Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F) := by
@@ -146,5 +146,19 @@ theorem smul_fam (g : SUid σ 6) (p : Fin 3 ⊕ Fin 3) :
         ((fb hσ hf).sum_repr _).symm
     _ = ∑ q, gm hσ hf g q p • fam a b q :=
         Finset.sum_congr rfl fun q _ => by rw [repr_smul_fam, fb_apply]
+
+end CFSG.RankThree.GF2n.Smith81.S81V
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.S81V
+open CFSG.LieType.Universal.Unitary
+open Matrix
+variable {F : Type} [Field F] [CharP F 2] {σ : F ≃+* F}
+
+omit [CharP F 2] in
+public theorem gu3_map_one (W : Submodule F (Fin 6 → F)) : W.map (gLin (1 : SUid σ 6)) = W := by
+  have e : gLin (1 : SUid σ 6) = LinearMap.id := LinearMap.ext (gLin_one)
+  rw [e, Submodule.map_id]
 
 end CFSG.RankThree.GF2n.Smith81.S81V

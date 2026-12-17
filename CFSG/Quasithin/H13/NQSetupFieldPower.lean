@@ -83,31 +83,6 @@ theorem borel_power_action {B T U A : Subgroup G} (hTB : T ≤ B) (hUB : U ≤ B
         mul_inv_cancel_right]
     exact hAinj _ hx _ (pow_mem ha n) (hmodU _ _ (h2.trans h1))
 
-theorem exists_pow_two_pow_of_ringEquiv {k : Type} [Field k] {f : ℕ} (hf : 1 ≤ f)
-    (hk : Nat.card k = 2 ^ f) (δ : k ≃+* k) : ∃ i < f, ∀ c, δ c = c ^ 2 ^ i := by
-  obtain ⟨σ, hσ, hord, hz, -⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
-      Nat.prime_two hf hk
-  have : Finite (k ≃+* k) := by
-    have : Finite k := Nat.finite_of_card_ne_zero (by rw [hk]; positivity)
-    exact Finite.of_injective (fun e : k ≃+* k => (e : k → k)) DFunLike.coe_injective
-  have hmem : δ ∈ Submonoid.powers σ := by
-    rw [mem_powers_iff_mem_zpowers, hz]
-    exact mem_top δ
-  obtain ⟨m, rfl⟩ := hmem
-  have hpow : ∀ (j : ℕ) (c : k), (σ ^ j) c = c ^ 2 ^ j := by
-    intro j
-    induction j with
-    | zero => intro c; simp
-    | succ j ih =>
-      intro c
-      rw [pow_succ]
-      change (σ ^ j) (σ c) = _
-      rw [hσ, ih, ← pow_mul, ← pow_succ']
-  refine ⟨m % f, Nat.mod_lt m (by omega), fun c => ?_⟩
-  change (σ ^ m) c = _
-  rw [← pow_mod_orderOf σ m, hord, hpow]
-
 theorem exists_subgroup_mul_eq {X : Type*} [Group X] (A U : Subgroup X)
     (h : (A : Set X) * (U : Set X) = (U : Set X) * (A : Set X)) (hd : Disjoint A U) :
     ∃ D : Subgroup X, A ≤ D ∧ U ≤ D ∧ Nat.card D = Nat.card A * Nat.card U := by

@@ -4,7 +4,7 @@ import CFSG.Certificates.Kernel.Misc.RankOneSq
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.G6Natural
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
-public import Certificates.Certificate3172
+public import Certificates.Data.CFSGNative.Ru.Data
 
 public section
 

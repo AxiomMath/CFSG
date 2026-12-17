@@ -2,7 +2,10 @@ module
 
 public import CFSG.Sporadic.SuzRecog.LevelTwoDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3B0Model
-public import Certificates.Certificate15088Base
+import CFSG.Init.Data.Array.Basic
+import Certificates.Kernel.Sporadic.L2.G1
+import Certificates.Kernel.Sporadic.L2.G5
+import Certificates.Kernel.Sporadic.L2.Vtx
 
 public section
 
@@ -18,7 +21,7 @@ theorem aOK_parts :
     aPts.size = 2835 ∧ eqA 1782 aPts[0]! t1Arr = true ∧
     (∀ i < 2835, isInvA 1782 aPts[i]! aPts[i]! = true ∧ aIdx.getD (fp aPts[i]!) 2835 = i) ∧
     ∀ s < 2, ∀ i < 2835, sendsB gens[s]! gensInv[s]! i (vtab s)[i]! = true := by
-  have h := a_check
+  have h := CertificateChecks.KernelSpor.L2G.aOK_k
   simp only [aOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   refine ⟨h1, h2, fun i hi => ?_, fun s hs i hi => allLt_spec (allLt_spec h4 hs) hi⟩
@@ -30,7 +33,7 @@ theorem vOK_parts :
     (∀ j < 162, isInvA 1782 wPts[j]! wPts[j]! = true ∧ eqA 1782 (trip j)[0]! (trip j)[1]! = false ∧
       ∀ k < 3, vIdx.getD (fp (trip j)[k]!) 162 = j) ∧
     ∀ s < 2, ∀ j < 162, sendsB gens[s]! gensInv[s]! (2835 + j) (vtab s)[2835 + j]! = true := by
-  have h := v_check
+  have h := CertificateChecks.KernelSpor.L2G.vOK_k
   simp only [vOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   refine ⟨h1, h2, fun j hj => ?_, fun s hs j hj => allLt_spec (allLt_spec h4 hs) hj⟩
@@ -74,19 +77,8 @@ theorem rep_wP {j : ℕ} (hj : j < 162) :
 
 theorem rep_rhoConj {w : Array ℕ} {W : Equiv.Perm (Fin 1782)}
     (hw : Rep 1782 w W) : Rep 1782 (rhoConj w) (ρ * W * ρ⁻¹) := by
-  have := rep_compA rep_rho1 (rep_compA hw rep_rhoInv)
+  have := rep_compA CFSG.Sporadic.SuzRecog.Q3A.rep_rho (rep_compA hw rep_rhoInv)
   rwa [← mul_assoc] at this
-
-theorem getElem!_map' {α β : Type} [Inhabited α] [Inhabited β] {L : Array α} (f : α → β)
-    {i : ℕ} (hi : i < L.size) : (L.map f)[i]! = f L[i]! := by
-  rw [getElem!_pos (L.map f) i (by simpa using hi), Array.getElem_map, getElem!_pos L i hi]
-
-theorem trip_get {j : ℕ} (hj : j < 162) :
-    trip j = tripOf wPts[j]! := by
-  unfold trip trips
-  exact getElem!_map' _ (by rw [vOK_parts.1]; exact hj)
-
-theorem tripOf_get0 (w : Array ℕ) : (tripOf w)[0]! = w := by simp [tripOf]
 
 theorem tripOf_get1 (w : Array ℕ) : (tripOf w)[1]! = rhoConj w := by simp [tripOf]
 
@@ -95,19 +87,14 @@ theorem tripOf_get2 (w : Array ℕ) : (tripOf w)[2]! = rhoConj (rhoConj w) := by
 theorem rep_trip {j : ℕ} (hj : j < 162) :
     Rep 1782 (trip j)[0]! (wP j) ∧ Rep 1782 (trip j)[1]! (ρ * wP j * ρ⁻¹) ∧
       Rep 1782 (trip j)[2]! (ρ * (ρ * wP j * ρ⁻¹) * ρ⁻¹) := by
-  rw [trip_get hj, tripOf_get0, tripOf_get1, tripOf_get2]
+  rw [CertificateChecks.KernelSpor.L2G.trip_eq hj, CertificateChecks.KernelSpor.L2G.tripOf_get0, tripOf_get1, tripOf_get2]
   exact ⟨rep_wP hj, rep_rhoConj (rep_wP hj), rep_rhoConj (rep_rhoConj (rep_wP hj))⟩
-
-theorem rho_cube : ρ * ρ * ρ = 1 := by
-  have := eq_of_eqA (rep_compA rep_rho1 (rep_compA rep_rho1 rep_rho1)) rep_idA
-    basicOK_parts.2.1
-  rwa [← mul_assoc] at this
 
 theorem rhoTrip_eq_of_mem {w u : Equiv.Perm (Fin 1782)}
     (hu : u ∈ rhoTrip w) : rhoTrip u = rhoTrip w := by
   have e : ∀ a : Equiv.Perm (Fin 1782), ρ * (ρ * (ρ * a * ρ⁻¹) * ρ⁻¹) * ρ⁻¹ = a := fun a => by
     calc ρ * (ρ * (ρ * a * ρ⁻¹) * ρ⁻¹) * ρ⁻¹ = (ρ * ρ * ρ) * a * (ρ * ρ * ρ)⁻¹ := by group
-      _ = a := by rw [rho_cube, one_mul, inv_one, mul_one]
+      _ = a := by rw [CFSG.Sporadic.SuzRecog.LevelTwo.rho1_cube, one_mul, inv_one, mul_one]
   simp only [rhoTrip, Set.mem_insert_iff, Set.mem_singleton_iff] at hu
   rcases hu with rfl | rfl | rfl
   · rfl
@@ -370,7 +357,7 @@ abbrev Γ : SimpleGraph (Fin 2997) := nbrGraph 2997 nbr
 theorem graphOK_parts :
     ∀ s < 2, ∀ x < 2997, ∀ k < (nbr[x]!).size,
       adjB nbr (vtab s)[x]! (vtab s)[(nbr[x]!)[k]!]! = true := by
-  have h := graph_check
+  have h := CertificateChecks.KernelSpor.L2G.graphOK_k
   simp only [graphOK, Bool.and_eq_true, beq_iff_eq] at h
   intro s hs x hx k hk
   have := Array.all_eq_true.1 (allLt_spec (allLt_spec h.2 hs) hx) k hk
@@ -445,10 +432,10 @@ theorem admT_of_triB {x y z : Fin 2997} (h : triB x y z = true) : admT {x, y, z}
     · exact absurd rfl hne
 
 theorem preconnected_Γ : Γ.Preconnected :=
-  preconnected_of_ok elim_check
+  preconnected_of_ok CertificateChecks.KernelSpor.L2G.elimOK_k
 
 theorem triangulableBy_Γ : TriangulableBy Γ admT :=
-  triangulableBy_of_ok (fun _ _ _ h => admT_of_triB h) elim_check
+  triangulableBy_of_ok (fun _ _ _ h => admT_of_triB h) CertificateChecks.KernelSpor.L2G.elimOK_k
 
 theorem eltG_mem {g gi : Array ℕ} (h : elemOK g gi = true) :
     permC 1782 g ∈ xGroup := by
@@ -497,7 +484,7 @@ theorem locOK_parts :
     ∀ k < 4, pElemOK (cellC k) 2835 cellReps[k]! = true ∧
       pElemOK (cellC' k) 2835 (actV (cellC' k).1 (cellC' k).2 2835) = true ∧
       sendsB swapE.1 swapE.2 (actV (cellC' k).1 (cellC' k).2 2835) cellReps[k]! = true := by
-  have h := loc_check
+  have h := CertificateChecks.KernelSpor.L2G.locOK_true
   simp only [locOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h
   refine ⟨h1, h2, h3, h4, h5, h6, h7, h8, fun k hk => ?_⟩
@@ -657,9 +644,6 @@ theorem locp (y : Fin 2997) (hy : Γ.Adj pV y) :
   · exact Or.inl ⟨g, hg, (h1 hlt).trans hy'⟩
   · exact Or.inr ⟨g, hg, (h2 hlt).trans hy'⟩
 
-theorem nbQ_size : nbQ.size = 315 := by
-  simp [nbQ, hexTable]
-
 theorem nbQ_reach :
     ∀ d, ∀ m < 315, nbQDep[m]! = d → ∃ hm : nbQ[m]! < 2997, ∃ g ∈ Xq,
       g • pV = ⟨nbQ[m]!, hm⟩ := by
@@ -681,7 +665,7 @@ theorem locq (y : Fin 2997) (hy : Γ.Adj qV y) :
     ∃ g ∈ Xq, g • pV = y := by
   obtain ⟨-, -, hocc, -⟩ := nbQOK_parts
   obtain ⟨m, hm, he⟩ := exists_of_occB (hocc y.1 y.2 (nbrGraph_adj_iff.1 hy))
-  rw [nbQ_size] at hm
+  rw [CertificateChecks.KernelSpor.L2G.nbQ_size] at hm
   obtain ⟨hm', g, hg, h1⟩ := nbQ_reach _ m hm rfl
   exact ⟨g, hg, h1.trans (Fin.ext he)⟩
 
@@ -739,7 +723,7 @@ theorem triOK_parts :
     ∀ a < 18, ∀ b < 18, adjB nbr (nbr[0]!)[a]! (nbr[0]!)[18 + b]! = true →
       triIdx[18 * a + b]! < 180 ∧ triY1[triIdx[18 * a + b]!]! = (nbr[0]!)[a]! ∧
         triY2[triIdx[18 * a + b]!]! = (nbr[0]!)[18 + b]! := by
-  have h := tri_check
+  have h := CertificateChecks.KernelSpor.L2G.triOK_true
   simp only [triOK, Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨fun k hk => ?_, fun t ht => ?_, fun a ha b hb hadj => ?_⟩

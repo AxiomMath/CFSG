@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofLin
 import CFSG.LocalAnalysis.StandardType.GGRCSignedCoxeterB
 import CFSG.LocalAnalysis.StandardType.GGSpJoinSignedPermGen
 import CFSG.LocalAnalysis.StandardType.GGOrthKStructClass4CombAux2
+import CFSG.Mathlib.Data.ZMod.IntUnitsPower
 
 public section
 
@@ -30,11 +31,6 @@ private lemma coxeterB_entry_even {n : ℕ} {i j : Fin n}
     omega
   · exact ⟨1, rfl⟩
 
-private lemma neg_one_pow_eq_one_of_even {m : ℕ} (h : Even m) : (-1 : ℤˣ) ^ m = 1 := by
-  obtain ⟨k, hk⟩ := h
-  rw [hk, ← two_mul, pow_mul]
-  norm_num
-
 private lemma coxeterB_liftable (n : ℕ) :
     (CoxeterMatrix.B n).IsLiftable
       (fun i : Fin n => if i.val + 1 < n then (1 : ℤˣ) else -1) := by
@@ -53,12 +49,12 @@ private lemma coxeterB_liftable (n : ℕ) :
       have hfi : (if i.val + 1 < n then (1 : ℤˣ) else -1) = 1 := ite_eq_left hi
       have hfj : (if j.val + 1 < n then (1 : ℤˣ) else -1) = -1 := ite_eq_right hj
       rw [hfi, hfj, one_mul]
-      exact neg_one_pow_eq_one_of_even (coxeterB_entry_even (Or.inr hlast) hij)
+      exact neg_one_pow_units_of_even (coxeterB_entry_even (Or.inr hlast) hij)
     · have hlast : (i : ℕ) + 1 = n := by have := i.isLt; omega
       have hfi : (if i.val + 1 < n then (1 : ℤˣ) else -1) = -1 := ite_eq_right hi
       have hfj : (if j.val + 1 < n then (1 : ℤˣ) else -1) = 1 := ite_eq_left hj
       rw [hfi, hfj, mul_one]
-      exact neg_one_pow_eq_one_of_even (coxeterB_entry_even (Or.inl hlast) hij)
+      exact neg_one_pow_units_of_even (coxeterB_entry_even (Or.inl hlast) hij)
     · exfalso
       have h1 : (i : ℕ) + 1 = n := by have := i.isLt; omega
       have h2 : (j : ℕ) + 1 = n := by have := j.isLt; omega
@@ -237,12 +233,6 @@ private lemma ofAdd_inv_ne_one [Fact p.Prime] :
   have h' : (-1 : ZMod p) = 0 := Multiplicative.ofAdd.injective (by simp at h)
   exact (neg_ne_zero.mpr (one_ne_zero : (1 : ZMod p) ≠ 0)) h'
 
-private lemma ofAdd_one_ne_one [Fact p.Prime] :
-    (Multiplicative.ofAdd (1 : ZMod p) : Multiplicative (ZMod p)) ≠ 1 := by
-  intro h
-  have h' : (1 : ZMod p) = 0 := Multiplicative.ofAdd.injective h
-  exact (one_ne_zero : (1 : ZMod p) ≠ 0) h'
-
 private theorem mem_coordSupp_iff [Fact p.Prime] (hp2 : p ≠ 2) (D : SignedElt n p)
     (t : Fin n) :
     t ∈ coordSupp D.toPerm ↔ t ∈ D.supp := by
@@ -290,7 +280,7 @@ private theorem mem_coordSupp_iff [Fact p.Prime] (hp2 : p ≠ 2) (D : SignedElt 
       · rw [SignedElt.toPerm_apply, ite_eq_left hflip, Pi.mulSingle_eq_same, h1]
         exact ofAdd_inv_ne_one
       · rw [SignedElt.toPerm_apply, ite_eq_right hflip, Pi.mulSingle_eq_same, h1]
-        exact ofAdd_one_ne_one
+        exact chi_ofAdd_one_ne_one
 
 private theorem SignedElt.mul_comm_perm {D E : SignedElt n p} (h : Disjoint D.supp E.supp) :
     D.perm * E.perm = E.perm * D.perm := by
@@ -631,7 +621,7 @@ private def Ctx.K (C : Ctx n p κ) : Subgroup (Equiv.Perm (Fin n)) where
     have h : coordPermEl (p := p) (1 : Equiv.Perm (Fin n)) = 1 := by
       apply Subtype.ext
       rw [coordPermEl_coe]
-      exact okCl_coordPerm_one n p
+      exact SpJoin.coordPerm_one n p
     rw [h]
     exact C.H.one_mem
   mul_mem' := by
@@ -640,7 +630,7 @@ private def Ctx.K (C : Ctx n p κ) : Subgroup (Equiv.Perm (Fin n)) where
     have h : coordPermEl (p := p) (σ * τ) =
         coordPermEl (p := p) σ * coordPermEl (p := p) τ := by
       apply Subtype.ext
-      rw [coordPermEl_coe, okCl_coordPerm_mul]
+      rw [coordPermEl_coe, SpJoin.coordPerm_mul]
       rfl
     rw [h]
     exact C.H.mul_mem hσ hτ
@@ -649,7 +639,7 @@ private def Ctx.K (C : Ctx n p κ) : Subgroup (Equiv.Perm (Fin n)) where
     show coordPermEl (p := p) σ⁻¹ ∈ C.H
     have h : coordPermEl (p := p) σ⁻¹ = (coordPermEl (p := p) σ)⁻¹ := by
       apply Subtype.ext
-      rw [coordPermEl_coe, okCl_coordPerm_inv]
+      rw [coordPermEl_coe, SpJoin.coordPerm_inv]
       rfl
     rw [h]
     exact C.H.inv_mem hσ

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalYEighteen
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -58,7 +59,7 @@ theorem W_mul_self (d : G2Data L K) {u : G} (hu : u ∈ d.W) : u * u = 1 := by
 
 omit [Finite K] in
 theorem W_le_normalizer_Y (d : G2Data L K) : d.W ≤ normalizer (d.Y : Set G) := fun a ha =>
-  mem_normalizer_of_conj_mem fun y hy => by
+  StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun y hy => by
     rw [W_mul_comm d ha (d.inclusions.2.2.1 hy), mul_inv_cancel_right]
     exact hy
 
@@ -124,7 +125,7 @@ theorem mem_centralizerW₂Y₂_iff (hW : CFSG.Walter.WalterOrderForm) (h : Setu
 theorem normalizer_le_normalizer_centralizerW₂Y₂ (hW : CFSG.Walter.WalterOrderForm)
     (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hD : h.DoublingFacts d) :
     normalizer (yamadaV₂ d t : Set G) ≤ normalizer (centralizerW₂Y₂ d t : Set G) := fun _ hg =>
-  mem_normalizer_of_conj_mem fun _ hx => Common.conj_mem_centralizerMod
+  StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun _ hx => Common.conj_mem_centralizerMod
     (Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨hg, (h.normalizer_yamadaV₂_le hW d hK hD).1 hg⟩,
       h.normalizer_yamadaV₂_le_normalizer_yamadaY₂ hW d hK hD hg⟩) hx
 
@@ -177,16 +178,16 @@ theorem yamadaL₂_le_centralizerW₂Y₂ (hW : CFSG.Walter.WalterOrderForm) (h 
   have hWY := h.W_le_centralizer_yamadaY₂ d hK hD
   rw [h.yamadaL₂_eq_sup d hK hD] at hL₂V ⊢
   refine sup_le (sup_le (fun m hm => ?_) (fun y hy => ?_)) ((zpowers_le).2 ?_)
-  · refine h.mem_centralizerW₂Y₂_of hW d hK hD (hL₂V (mem_sup_left (mem_sup_left hm)))
+  · refine h.mem_centralizerW₂Y₂_of hW d hK hD (hL₂V (Subgroup.mem_sup_left (Subgroup.mem_sup_left hm)))
       fun a ha => ?_
     have := (d.mem_F_iff_commutator (by omega) (hDS (hFD (hWF ha)))).1 (hWF ha) m (hMS hm)
     rw [show m * a * m⁻¹ * a⁻¹ = ⁅a, m⁆⁻¹ by rw [commutatorElement_def]; group]
     exact h.Y_le_yamadaY₂ d hK hD (inv_mem this)
-  · refine h.mem_centralizerW₂Y₂_of hW d hK hD (hL₂V (mem_sup_left (mem_sup_right hy)))
+  · refine h.mem_centralizerW₂Y₂_of hW d hK hD (hL₂V (Subgroup.mem_sup_left (Subgroup.mem_sup_right hy)))
       fun a ha => ?_
     rw [mem_centralizer_iff.1 (hWY ha) y hy, mul_inv_cancel_right, mul_inv_cancel]
     exact one_mem _
-  · refine h.mem_centralizerW₂Y₂_of hW d hK hD (hL₂V (mem_sup_right (mem_zpowers t)))
+  · refine h.mem_centralizerW₂Y₂_of hW d hK hD (hL₂V (Subgroup.mem_sup_right (mem_zpowers t)))
       fun a ha => ?_
     rw [← mem_centralizer_singleton_iff.1 (h.L_le_centralizer (d.image_le _ ha)),
       mul_inv_cancel_right, mul_inv_cancel]
@@ -199,7 +200,7 @@ theorem yamadaR₃star_le_centralizerW₂Y₂ (hW : CFSG.Walter.WalterOrderForm)
   refine h.mem_centralizerW₂Y₂_of hW d hK hD
     (Subgroup.mem_inf.1 (h.yamadaR₃star_le_normalizer hW d hK hD hg)).1 fun a ha => ?_
   have := (h.commutator_mem_of_mem_yamadaRstar d hK hD (Subgroup.mem_inf.1 hg).1).2 a
-    (mem_sup_left (hWF ha))
+    (Subgroup.mem_sup_left (hWF ha))
   exact (sup_le (h.Y_le_yamadaY₂ d hK hD) (yamadaU₁_le_yamadaY₂ d t)) this
 
 theorem exists_mem_centralizerW₂Y₂_crossed_eq (hW : CFSG.Walter.WalterOrderForm)
@@ -216,7 +217,7 @@ theorem normalizer_le_normalizer_kernelTW₂ (hW : CFSG.Walter.WalterOrderForm)
     normalizer (yamadaV₂ d t : Set G) ≤ normalizer (kernelTW₂ d t : Set G) := fun g hg => by
   have hgX := h.normalizer_le_normalizer_centralizerW₂Y₂ hW d hK hD hg
   have hgY := h.normalizer_yamadaV₂_le_normalizer_Y hW d hK hD hg
-  refine mem_normalizer_of_conj_mem fun k hk => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun k hk => ?_
   obtain ⟨hkX, hkN⟩ := Subgroup.mem_inf.1 hk
   have hkV := centralizerW₂Y₂_le d t hkX
   have hx : g * k * g⁻¹ ∈ centralizerW₂Y₂ d t := (mem_normalizer_iff.1 hgX k).1 hkX
@@ -256,7 +257,7 @@ theorem normalizer_le_normalizer_yamadaL₂ (hW : CFSG.Walter.WalterOrderForm)
     LieType.BorelTits.pCore_characteristic 2
   have hNP : normalizer (kernelTW₂ d t : Set G) ≤
       normalizer (pCoreOf 2 (kernelTW₂ d t) : Set G) :=
-    LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.Open.pCore 2 (kernelTW₂ d t))
   have heq : pCoreOf 2 (kernelTW₂ d t) = yamadaL₂ d t := by
     apply le_antisymm
@@ -276,7 +277,7 @@ theorem leviB_le_kernelTW₂ (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f
     ((h.normalizer_tY_le d hK hD).2.2 hbN) fun a ha => ?_, hbN⟩
   have hbL : b ∈ normalizer (L : Set G) := Subgroup.le_normalizer (d.image_le _ hb)
   have hsec := (d.act_sectionCentralizer_eq Model.Y_le_W (Model.yamada_3_23_W_Y hK h.two_le)
-    hbL).2 (mem_sup_left (d.image_mono le_sup_right hb)) a ha
+    hbL).2 (Subgroup.mem_sup_left (d.image_mono le_sup_right hb)) a ha
   have := (mem_normalizer_iff.1 (W_le_normalizer_Y d ha) _).1 hsec
   rw [show a * (a⁻¹ * (b * a * b⁻¹)) * a⁻¹ = b * a * b⁻¹ * a⁻¹ by group] at this
   exact h.Y_le_yamadaY₂ d hK hD this
@@ -310,7 +311,7 @@ theorem kernelTW₂_le (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d
   rw [d.image_sup Model.M_le_adjointGroup (Model.leviB_le_adjointGroup K)] at hc'
   have hML : d.M ⊔ d.leviB ≤ L := sup_le (d.image_le _) (d.image_le _)
   have hZ : centralizer (L : Set G) ≤ normalizer ((d.M ⊔ d.leviB : Subgroup G) : Set G) :=
-    fun z hz => mem_normalizer_of_conj_mem fun x hx => by
+    fun z hz => StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => by
       rw [← mem_centralizer_iff.1 hz x (hML hx), mul_inv_cancel_right]
       exact hx
   obtain ⟨a', ha', z, hz, rfl⟩ := Common.exists_mul_of_le_normalizer hZ c hc'
@@ -321,15 +322,15 @@ theorem kernelTW₂_le (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d
     rw [← h.centralizer_L_inf]
     exact Subgroup.mem_inf.2 ⟨hz, hzt⟩
   have hML₂ : d.M ≤ yamadaL₂ d t := le_sup_left.trans (h.tM_le_yamadaL₂ d hK)
-  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (mem_sup_right (mem_zpowers t))
-  exact mul_mem (mem_sup_left hl) (mul_mem ((sup_le_sup_right hML₂ _) ha')
-    (mem_sup_left ((zpowers_le.2 htL₂) hzt')))
+  have htL₂ : t ∈ yamadaL₂ d t := h.tM_le_yamadaL₂ d hK (Subgroup.mem_sup_right (mem_zpowers t))
+  exact mul_mem (Subgroup.mem_sup_left hl) (mul_mem ((sup_le_sup_right hML₂ _) ha')
+    (Subgroup.mem_sup_left ((zpowers_le.2 htL₂) hzt')))
 
 theorem J₄_le_normalizer_tY (h : Setup G L f t) (d : G2Data L K) :
     d.J₄ ≤ normalizer ((d.Y ⊔ zpowers t : Subgroup G) : Set G) := fun j hj => by
   have hj' : j ∈ L ⊓ normalizer (d.Y : Set G) := by
     rw [(d.yamada_3_13_3_G).1]
-    exact mem_sup_right (mem_sup_right hj)
+    exact Subgroup.mem_sup_right (Subgroup.mem_sup_right hj)
   exact h.centralizer_inf_normalizer_Y_le d (Subgroup.mem_inf.2
     ⟨h.L_le_centralizer (Subgroup.mem_inf.1 hj').1, (Subgroup.mem_inf.1 hj').2⟩)
 
@@ -368,7 +369,7 @@ theorem mem_translationsW₂_iff (hW : CFSG.Walter.WalterOrderForm) (h : Setup G
 theorem normalizer_le_normalizer_translationsW₂ (hW : CFSG.Walter.WalterOrderForm)
     (h : Setup G L f t) (d : G2Data L K) (hK : Nat.card K = 2 ^ f) (hD : h.DoublingFacts d) :
     normalizer (yamadaV₂ d t : Set G) ≤ normalizer (translationsW₂ d t : Set G) := fun g hg => by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_
   obtain ⟨hxX, hxK⟩ := (h.mem_translationsW₂_iff hW d hK hD).1 hx
   have hgK := h.normalizer_le_normalizer_kernelTW₂ hW d hK hD hg
   have hgL₂ := h.normalizer_le_normalizer_yamadaL₂ hW d hK hD hg
@@ -552,7 +553,7 @@ theorem exists_mem_translationsW₂_crossed (hW : CFSG.Walter.WalterOrderForm) (
     exact hs (g2N_injective e').2.2.2.1
   rw [← (d.yamada_defs).2.2.1] at hw
   obtain ⟨r₀, hr₀, y, hy, rfl⟩ := Common.exists_mul_of_le_normalizer
-    (fun y hy => mem_normalizer_of_conj_mem fun u hu => by
+    (fun y hy => StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun u hu => by
       rw [W_mul_comm d (hYW hy) (hRW hu), mul_inv_cancel_right]
       exact hu) w hw
   have key : ∃ p ∈ translationsW₂ d t, ∃ y' ∈ d.Y, t * p * t * p⁻¹ = r₀ * y' := by

@@ -153,7 +153,7 @@ theorem odd_orderOf_mul_of_actions
   have hbb : b * b = 1 := Subtype.ext hsb.x_sq
   have hwρ : ρ ((a * b) ^ k) = 1 := by rw [map_pow, map_mul]; exact hρk
   have hwQ : (((a * b) ^ k : ↥(H0 M Z)) : G) ∈ Q := (hρker _).mp hwρ
-  obtain ⟨n, hn⟩ := isPGroup_Q' H ⟨_, hwQ⟩
+  obtain ⟨n, hn⟩ := Stroth80.isPGroup_Q H ⟨_, hwQ⟩
   have hkN : (a * b) ^ (k * 2 ^ n) = 1 := by
     rw [pow_mul]
     apply Subtype.ext

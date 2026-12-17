@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2FieldCT
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2FieldNormalize
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -123,8 +125,8 @@ theorem false_of_fieldRow_E8_two_of_pieceInput (hP : E8TwoFieldPieceInput)
         (QuotientGroup.mk' (oddCore (centralizer
           (((A.map e.symm.toMonoidHom).map L.subtype : Subgroup G) : Set G))))) 1) :
     False := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   obtain ⟨K₂, _, _, _, σ, hK₂, hσ, -, hk⟩ := F4Pilot.exists_quadraticFrobenius_F4 (f := 1) le_rfl
   have : Finite (fixSubfield σ) := Nat.finite_of_card_ne_zero (by rw [hk]; positivity)
   let := Fintype.ofFinite K

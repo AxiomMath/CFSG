@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFRSmallSL2
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRestrictionField
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -55,7 +56,7 @@ theorem radical_le_commutator_core_of_card_free_eq_one (hk : 2 ≤ k) (hJ : P.fr
 
 theorem commutator_core_of_card_free_eq_one [Group.IsPerfect (SpecialLinearGroup (Fin k) K)]
     (hk : 2 ≤ k) (hJ : P.free.card = 1) : ⁅P.core K, P.core K⁆ = P.core K := by
-  refine le_antisymm (commutator_self_le' _) ?_
+  refine le_antisymm (Subgroup.commutator_le_self _) ?_
   refine sup_le (P.radical_le_commutator_core_of_card_free_eq_one hk hJ) (sup_le ?_ ?_)
   · have : Group.IsPerfect (P.leviOne K) := Group.IsPerfect.range _
     calc P.leviOne K = ⁅P.leviOne K, P.leviOne K⁆ := Subgroup.commutator_eq_self.symm

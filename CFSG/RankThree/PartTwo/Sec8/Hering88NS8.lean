@@ -105,31 +105,6 @@ theorem perfectResidual_reeFixed_zero (hk : Nat.card k = 2) :
   have h := iInf_le (fun i => Subgroup.derivedSeries (reeFixed ReeTag.F4 k 0) i) 1
   rwa [Subgroup.derivedSeries_one] at h
 
-theorem isSimpleGroup_commutator_reeFixed_zero (hk : Nat.card k = 2) :
-    IsSimpleGroup (commutator (reeFixed ReeTag.F4 k 0)) := by
-  have hT := CFSG.LieType.Simplicity.titsData k hk
-  set D := commutator (reeFixed ReeTag.F4 k 0) with hD
-  have : Nontrivial D := ⟨⟨⟨hT.g₀, hT.g₀_mem⟩, 1, fun h => hT.g₀_ne_one (congrArg Subtype.val h)⟩⟩
-  refine ⟨fun N hN => ?_⟩
-  rcases hT.eq_bot_or_eq_of_le hk (N.map D.subtype) (Subgroup.map_subtype_le N)
-      (by
-        rintro d hd _ ⟨m, hm, rfl⟩
-        exact ⟨⟨d, hd⟩ * m * ⟨d, hd⟩⁻¹, hN.conj_mem m hm ⟨d, hd⟩, rfl⟩) with h | h
-  · left
-    rw [eq_bot_iff]
-    intro m hm
-    have hm' : (m : reeFixed ReeTag.F4 k 0) ∈ N.map D.subtype := ⟨m, hm, rfl⟩
-    rw [h, Subgroup.mem_bot] at hm'
-    exact (Subgroup.mem_bot).2 (Subtype.ext hm')
-  · right
-    rw [eq_top_iff]
-    intro m _
-    have hm' : (m : reeFixed ReeTag.F4 k 0) ∈ N.map D.subtype := by
-      rw [h]
-      exact m.2
-    obtain ⟨m₁, hm₁, he⟩ := hm'
-    rwa [← Subtype.ext he]
-
 theorem card_commutator_reeFixed_zero (hk : Nat.card k = 2) :
     Nat.card (reeFixed ReeTag.F4 k 0) = 35942400 ∧
       Nat.card (reeFixed ReeTag.F4 k 0) ≤ 2 * Nat.card (commutator (reeFixed ReeTag.F4 k 0)) := by
@@ -174,7 +149,7 @@ theorem isSimpleGroup_inSubgroup_perfectResidual_of_reeGamma_zero {C : Subgroup 
     (hk : Nat.card k = 2) (φ : C ≃* ReeTag.F4.reeGamma k 0) :
     IsSimpleGroup (inSubgroup perfectResidual C) := by
   set ψ : C ≃* reeFixed ReeTag.F4 k 0 := φ.trans (ReeTag.reeFixedEquivReeGamma k 0).symm
-  have := isSimpleGroup_commutator_reeFixed_zero hk
+  have := Sporadic.Schreier.Tits.commutator_reeFixed_simple hk
   have e : inSubgroup perfectResidual C ≃* commutator (reeFixed ReeTag.F4 k 0) :=
     ((perfectResidual C).equivMapOfInjective C.subtype C.subtype_injective).symm.trans
       ((Item8KFacts2Proof.perfectResidualEquivOfMulEquiv ψ).trans

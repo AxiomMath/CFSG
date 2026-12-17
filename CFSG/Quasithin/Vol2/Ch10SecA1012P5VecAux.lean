@@ -10,21 +10,11 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
-theorem comm_of_mem_fsuVM (hyp : Ch10.Hyp10 G T L I) {a b : G} (ha : a ∈ fsuVM T L I)
-    (hb : b ∈ fsuVM T L I) : a * b = b * a := by
-  have h := (isElemAbelian_fsuVM hyp).1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩
-  simpa using congrArg Subtype.val h
-
-omit [Finite G] in
-theorem fsuUL_le_fsuVM (T L I : Subgroup G) : fsuUL T L I ≤ fsuVM T L I :=
-  Subgroup.le_normalizer_iff_commutator_le_left.mp
-    ((le_fsuL0 T L).trans (fsuL0_le_normalizer_fsuVM T L I))
-
 omit [Finite G] in
 theorem conjugate_fsuUL_le {t : G} (ht : t ∈ fsuM T L) :
     CFSG.conjugate (fsuUL T L I) t ≤ fsuVM T L I := by
   intro x hx
-  rw [mem_conjugate_iff] at hx
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
   have := (Subgroup.mem_normalizer_iff.mp (fsuM_le_normalizer_fsuVM T L I
     ((fsuM T L).inv_mem ht)) _).mp (fsuUL_le_fsuVM T L I hx)
   simpa [mul_assoc] using this
@@ -37,11 +27,11 @@ theorem conjugate_fsuUL_le_centralizer (h37 : Vol2Native.A37ForSQTKCat)
   have hUt := (ha t ht htn).2.2
   have htt := mul_self_mem_normalizer h37 h38 hyp ht htn
   intro u hu
-  rw [mem_conjugate_iff] at hu
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hu
   rw [Subgroup.mem_centralizer_iff]
   intro l hl
   have hl' : t * l * t⁻¹ ∈ CFSG.conjugate L t := by
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have := (Subgroup.mem_normalizer_iff.mp htt l).mp hl
     simpa [mul_assoc] using this
   have h1 := Subgroup.mem_centralizer_iff.mp (hUt hu) _ hl'
@@ -73,12 +63,12 @@ theorem exists_mul_of_mem_fsuVM (h37 : Vol2Native.A37ForSQTKCat)
     intro u
     constructor
     · intro hu
-      rw [comm_of_mem_fsuVM hyp hxV (fsuUL_le_fsuVM T L I hu), mul_inv_cancel_right]
+      rw [SecC.fsuVM_comm hyp hxV (fsuUL_le_fsuVM T L I hu), mul_inv_cancel_right]
       exact hu
     · intro hu
       have hu' : x * u * x⁻¹ ∈ fsuVM T L I := fsuUL_le_fsuVM T L I hu
       have h1 : u = x⁻¹ * (x * u * x⁻¹) * x := by group
-      rw [h1, mul_assoc, ← comm_of_mem_fsuVM hyp hxV hu', ← mul_assoc, inv_mul_cancel,
+      rw [h1, mul_assoc, ← SecC.fsuVM_comm hyp hxV hu', ← mul_assoc, inv_mul_cancel,
         one_mul]
       exact hu
   have hv' : v ∈ ((fsuUL T L I ⊔ CFSG.conjugate (fsuUL T L I) t : Subgroup G) : Set G) := by
@@ -143,3 +133,21 @@ theorem le_normalizer_B0 (T L : Subgroup G) : T ≤ Subgroup.normalizer (B0 T L 
     ⟨le_fsuM T L hr, Subgroup.le_normalizer (le_normalizer_T0 T L hr)⟩
 
 end CFSG.Quasithin.Vol2.Ch10.SecA
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS.K7
+open CFSG.Quasithin
+open CFSG.Quasithin.H13
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G}
+
+omit [Finite G] in
+public theorem conj_mem_of_mem {y t : G} (ht : t ∈ T) (hyL0 : y ∈ fsuL0 T L)
+    (hyN : y ∈ Subgroup.normalizer (T0 T L : Set G)) :
+    t * y * t⁻¹ ∈ fsuL0 T L ∧ t * y * t⁻¹ ∈ Subgroup.normalizer (T0 T L : Set G) :=
+  ⟨(Subgroup.mem_normalizer_iff.mp (SecA.le_fsuM T L ht) y).mp hyL0,
+    Subgroup.mul_mem _ (Subgroup.mul_mem _ (SecA.le_normalizer_T0 T L ht) hyN)
+      (Subgroup.inv_mem _ (SecA.le_normalizer_T0 T L ht))⟩
+
+end CFSG.Quasithin.Vol2.Ch10.SecB.C11AmS.K7

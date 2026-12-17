@@ -22,7 +22,7 @@ theorem twinStrong3_psu_four (hadm : StatedLieAdmissible .PSU 4 3 1) :
     TwinStrong3 (Generic.fundamentalSubgroups .PSU
       (Generic.modelUniv .PSU 4 3 1 Nat.prime_three).D) := by
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨e, hfund⟩ := psu_model_equiv (p := 3) (f := 1) hp2 hadm
   have hK : Nat.card (GaloisField 3 (2 * 1)) = (3 ^ 1) ^ 2 := by
     rw [GaloisField.card 3 (2 * 1) (by norm_num)]
@@ -61,7 +61,7 @@ theorem twinStrong3_psu_ne_four {k : ℕ} (hadm : StatedLieAdmissible .PSU k 3 1
       (Generic.modelUniv .PSU k 3 1 Nat.prime_three).D) := by
   have hk3 : 3 ≤ k := hadm.2.2.1
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hodd := odd_natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨e, hfund⟩ := psu_model_equiv (p := 3) (f := 1) hp2 hadm
   have hK : Nat.card (GaloisField 3 (2 * 1)) = (3 ^ 1) ^ 2 := by
     rw [GaloisField.card 3 (2 * 1) (by norm_num)]

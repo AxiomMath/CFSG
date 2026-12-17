@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSubspaceIndex
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismTransport
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -16,12 +17,6 @@ variable {K : Type*} [Field K]
 @[expose] def IsRadicalMatrix (A : Submodule K (Fin 3 → K)) (N : Matrix (Fin 3) (Fin 3) K) :
     Prop :=
   (∀ v, N *ᵥ v ∈ A) ∧ ∀ v ∈ A, N *ᵥ v = 0
-
-theorem matrix_eq_zero_of_mulVec {M : Matrix (Fin 3) (Fin 3) K} (h : ∀ v, M *ᵥ v = 0) :
-    M = 0 := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  rwa [mulVec_single_one] at this
 
 section IsRadicalMatrix
 

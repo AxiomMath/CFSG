@@ -9,6 +9,7 @@ namespace CFSG.Quasithin.H.Coc24
 open CFSG.Open CFSG.Monster.Code CFSG.Quasithin.H.Mathieu CFSG.Quasithin.H.ModChk
   CFSG.Quasithin.H.Parab CFSG.Quasithin.H.Coc CFSG.Quasithin.H.ZTrans
 
+set_option maxRecDepth 100000 in
 theorem fix_ktCols_ok : ∀ m < 2 ^ 11, (∀ i < 6, actM (ktCols i) m = m) → m ∈ uTMasks := by
   decide +kernel
 

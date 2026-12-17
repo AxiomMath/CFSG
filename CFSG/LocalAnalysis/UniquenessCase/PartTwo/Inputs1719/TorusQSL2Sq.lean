@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TorusQSSL2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KFacts1919Torus
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.UniquenessCase.UC22P22g
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -13,10 +17,6 @@ section Bridge
 open CFSG.LocalAnalysis.UniquenessCase.UC22 CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19 (IsZModSq)
 open scoped commutatorElement
-
-private theorem le_pCore_of_normal {G : Type*} [Group G] {N : Subgroup G} (hN : N.Normal)
-    (hp : IsPGroup 2 N) : N ≤ CFSG.pCore 2 G :=
-  le_sSup ⟨hN, hp⟩
 
 section BarMap
 
@@ -31,7 +31,7 @@ private theorem ker_barMap {I J : Subgroup X} (hJI : J ≤ I) :
 
 theorem ker_barMap_le {I J : Subgroup X} (hJI : J ≤ I) :
     (barMap hJI).ker ≤ CFSG.pCore 2 ↥J := by
-  refine le_pCore_of_normal (MonoidHom.normal_ker _) ?_
+  refine ASVolI.burnsideC4h_le_pCore_two (MonoidHom.normal_ker _) ?_
   rw [ker_barMap]
   exact (CFSG.pCore_isPGroup (p := 2) (G := ↥I)).comap_of_injective _
     (Subgroup.inclusion_injective hJI)
@@ -106,7 +106,7 @@ private theorem ker_eq_pCore_of_range {G Y : Type*} [Group G] [Group Y] (f : G �
     (hk : IsPGroup 2 f.ker)
     (hO : ∀ P : Subgroup ↥f.range, P.Normal → IsPGroup 2 P → P = ⊥) :
     f.ker = CFSG.pCore 2 G := by
-  refine le_antisymm (le_pCore_of_normal (MonoidHom.normal_ker _) hk) ?_
+  refine le_antisymm (ASVolI.burnsideC4h_le_pCore_two (MonoidHom.normal_ker _) hk) ?_
   have hmap := hO ((CFSG.pCore 2 G).map f.rangeRestrict)
     ((CFSG.pCore_normal (p := 2) (G := G)).map _ (MonoidHom.rangeRestrict_surjective _))
     ((CFSG.pCore_isPGroup (p := 2) (G := G)).map _)
@@ -120,41 +120,7 @@ private theorem nonempty_quot_pCore_equiv_range {G Y : Type*} [Group G] [Group Y
   ⟨(QuotientGroup.quotientMulEquivOfEq (ker_eq_pCore_of_range f hk hO).symm).trans
     (QuotientGroup.quotientKerEquivRange f)⟩
 
-private theorem nontrivial_of_isQuasisimple {G : Type*} [Group G] (h : CFSG.Open.IsQuasisimple G) :
-    Nontrivial G := by
-  have := h.2.toNontrivial
-  exact (QuotientGroup.mk'_surjective (Subgroup.center G)).nontrivial
-
-private theorem eq_bot_of_normal_isPGroup_of_mulEquiv {G Y : Type*} [Group G] [Group Y] (e : G ≃* Y)
-    (hY : ∀ P : Subgroup Y, P.Normal → IsPGroup 2 P → P = ⊥) {P : Subgroup G} (hP : P.Normal)
-    (h2 : IsPGroup 2 P) : P = ⊥ :=
-  (Subgroup.map_eq_bot_iff_of_injective _ e.injective).mp
-    (hY (P.map e.toMonoidHom) (hP.map e.toMonoidHom e.surjective) (h2.map e.toMonoidHom))
-
-private theorem commutator_eq_top_of_commutator_eq_self {G : Type*} [Group G] {H : Subgroup G}
-    (h : ⁅H, H⁆ = H) : commutator ↥H = ⊤ := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype,
-    h]
-
-private theorem commutator_range_eq_self {G Y : Type*} [Group G] [Group Y] (hG : commutator G = ⊤)
-    (f : G →* Y) : ⁅f.range, f.range⁆ = f.range := by
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def, hG]
-
-private theorem injective_of_isPGroup_ker_of_odd {G Y : Type*} [Group G] [Group Y] [Finite G]
-    (f : G →* Y) (hk : IsPGroup 2 f.ker) (hG : Odd (Nat.card G)) : Function.Injective f := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk'⟩ := hk.exists_card_eq
-  have hdvd : Nat.card f.ker ∣ Nat.card G := Subgroup.card_subgroup_dvd_card _
-  rw [hk'] at hdvd
-  have hk0 : k = 0 := by
-    by_contra hk0
-    exact (Nat.not_even_iff_odd.mpr hG) (even_iff_two_dvd.mpr ((dvd_pow_self 2 hk0).trans hdvd))
-  rw [hk0, pow_zero] at hk'
-  exact Subgroup.eq_bot_of_card_eq _ hk'
-
-private theorem odd_card_of_isZModSq {X : Type} [Group X] [Finite X] {A : Subgroup X} {n : ℕ}
+public theorem odd_card_of_isZModSq {X : Type} [Group X] [Finite X] {A : Subgroup X} {n : ℕ}
     (hn : 1 ≤ n)
     (hA : IsZModSq A n) : Odd (Nat.card A) := by
   rw [S19.card_eq_of_isZModSq hA]
@@ -187,7 +153,7 @@ theorem nonempty_bar2_equiv_of_map_eq (hk : IsPGroup 2 φ.ker) {H : Subgroup X} 
     Nonempty (Bar2 H ≃* ↥R) := by
   have e := MulEquiv.subgroupCongr ((range_restr φ hHI).trans hHR)
   obtain ⟨e'⟩ := nonempty_quot_pCore_equiv_range (restr φ hHI) (isPGroup_ker_restr φ hk hHI)
-    fun P hP h2 => eq_bot_of_normal_isPGroup_of_mulEquiv e hO hP h2
+    fun P hP h2 => eq_bot_of_normal_isPGroup_of_mulEquiv' e hO hP h2
   exact ⟨e'.trans e⟩
 
 theorem ker_restr_eq_pCore_of_map_eq (hk : IsPGroup 2 φ.ker) {H : Subgroup X} (hHI : H ≤ I)
@@ -195,7 +161,7 @@ theorem ker_restr_eq_pCore_of_map_eq (hk : IsPGroup 2 φ.ker) {H : Subgroup X} (
     (hO : ∀ P : Subgroup ↥R, P.Normal → IsPGroup 2 P → P = ⊥) :
     (restr φ hHI).ker = CFSG.pCore 2 ↥H :=
   ker_eq_pCore_of_range _ (isPGroup_ker_restr φ hk hHI) fun _ hP h2 =>
-    eq_bot_of_normal_isPGroup_of_mulEquiv
+    eq_bot_of_normal_isPGroup_of_mulEquiv'
       (MulEquiv.subgroupCongr ((range_restr φ hHI).trans hHR)) hO hP h2
 
 end Restr
@@ -235,7 +201,7 @@ theorem conclusion_of_normal_image {X Y : Type} [Group X] [Group Y] {I J : Subgr
   obtain ⟨eK⟩ := nonempty_bar2_equiv_of_map_eq φ hk hKI hImK hOR
   have hkerK := ker_restr_eq_pCore_of_map_eq φ hk hKI hImK hOR
   refine ⟨N.map I.subtype, hKI, by rw [hKN]; exact hNn, by rw [← Subgroup.map_commutator, hNN],
-    CFSG.Open.IsQuasisimple.of_mulEquiv eK (isQuasisimple_of_simple (center_eq_bot_of_isL2 hL)),
+    CFSG.Open.IsQuasisimple.of_mulEquiv eK (ASVolI.burnsideB46_w1g_isQuasisimple (UC22.uc22p22g_center_bot hL)),
     hJK, ?_⟩
   refine le_antisymm (sup_le hJK (Subgroup.map_subtype_le _)) ?_
   intro k hk'
@@ -273,7 +239,7 @@ theorem torusQS_l2sq_qs {X : Type} [Group X] [Finite X]
   have := isSimpleGroup_of_isL2 hn h₁
   have := isSimpleGroup_of_isL2 hn h₂
   have hJ : commutator ↥J = ⊤ :=
-    commutator_eq_top_of_commutator_eq_self (commutator_eq_self_of_oUpperTwo hO hq.1)
+    Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect (commutator_eq_self_of_oUpperTwo hO hq.1)
   let φ : ↥I →* P₁ × P₂ := eI.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 ↥I))
   have hφ : Function.Surjective φ := eI.surjective.comp (QuotientGroup.mk'_surjective _)
   have hk : IsPGroup 2 φ.ker := (CFSG.pCore_isPGroup (p := 2) (G := ↥I)).to_le fun x hx => by
@@ -281,7 +247,7 @@ theorem torusQS_l2sq_qs {X : Type} [Group X] [Finite X]
     have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥I) x = 1 := (MulEquiv.map_eq_one_iff eI).mp h0
     exact (QuotientGroup.eq_one_iff x).mp h1
   have hginj : Function.Injective (restr φ hAI) :=
-    injective_of_isPGroup_ker_of_odd _ (isPGroup_ker_restr φ hk hAI)
+    injective_of_isPGroup_ker_of_odd' _ (isPGroup_ker_restr φ hk hAI)
       (odd_card_of_isZModSq (by omega) hA)
   have hT : IsZModSq ↥((A.subgroupOf I).map φ) n := by
     obtain ⟨e⟩ := hA
@@ -301,7 +267,7 @@ theorem torusQS_l2sq_qs {X : Type} [Group X] [Finite X]
   rcases perfect_of_l2sq hn h₁ h₂ hT hRR hTR with hR | hR | hR | hR
   ·
     exfalso
-    have := nontrivial_of_isQuasisimple hq
+    have := ComponentClassification.Quasisimple.nontrivial hq
     have hker : (restr φ hJI).ker = ⊤ := by
       rw [eq_top_iff]
       intro x _
@@ -310,7 +276,7 @@ theorem torusQS_l2sq_qs {X : Type} [Group X] [Finite X]
       exact hx
     have htop : CFSG.pCore 2 ↥J = ⊤ := by
       rw [eq_top_iff, ← hker]
-      exact le_pCore_of_normal (MonoidHom.normal_ker _) (isPGroup_ker_restr φ hk hJI)
+      exact ASVolI.burnsideC4h_le_pCore_two (MonoidHom.normal_ker _) (isPGroup_ker_restr φ hk hJI)
     obtain ⟨u, v, huv⟩ := exists_pair_ne (Bar2 J)
     induction u using QuotientGroup.induction_on
     induction v using QuotientGroup.induction_on
@@ -332,11 +298,11 @@ theorem torusQS_l2sq_qs {X : Type} [Group X] [Finite X]
     have e : ↥((J.subgroupOf I).map φ) ≃* P₁ × P₂ :=
       (MulEquiv.subgroupCongr hR).trans Subgroup.topEquiv
     have hOR : ∀ P : Subgroup ↥((J.subgroupOf I).map φ), P.Normal → IsPGroup 2 P → P = ⊥ :=
-      fun P hP h2 => eq_bot_of_normal_isPGroup_of_mulEquiv e
+      fun P hP h2 => eq_bot_of_normal_isPGroup_of_mulEquiv' e
         (fun Q hQ hQ2 => eq_bot_of_normal_isPGroup_prod (not_isPGroup_two_of_isL2 hn h₁)
           (not_isPGroup_two_of_isL2 hn h₂) hQ hQ2) hP h2
     obtain ⟨eJ⟩ := nonempty_bar2_equiv_of_map_eq φ hk hJI rfl hOR
-    exact not_isQuasisimple_prod (center_eq_bot_of_isL2 h₁) (center_eq_bot_of_isL2 h₂)
+    exact not_isQuasisimple_prod (UC22.uc22p22g_center_bot h₁) (UC22.uc22p22g_center_bot h₂)
       (CFSG.Open.IsQuasisimple.of_mulEquiv (eJ.trans e).symm hq)
 
 end Bridge
@@ -347,33 +313,6 @@ open Subgroup CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19
 open scoped Pointwise commutatorElement
-
-private theorem exists_prime_dvd_two_pow_sub_one_ne_three {n : ℕ} (hn : 3 ≤ n) :
-    ∃ r : ℕ, r.Prime ∧ r ∣ 2 ^ n - 1 ∧ r ≠ 3 := by
-  by_contra h
-  push Not at h
-  have h8 : 8 ≤ 2 ^ n := by
-    calc 8 = 2 ^ 3 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have hpos : 2 ^ n - 1 ≠ 0 := by omega
-  have heq := Nat.eq_prime_pow_of_unique_prime_dvd hpos (fun hd hdvd => h _ hd hdvd)
-  set k := (2 ^ n - 1).primeFactorsList.length
-  have h3k : ∀ m : ℕ, 3 ^ m % 8 = 1 ∨ 3 ^ m % 8 = 3 := by
-    intro m
-    induction m with
-    | zero => left; rfl
-    | succ m ih =>
-      rw [pow_succ, Nat.mul_mod]
-      rcases ih with h' | h' <;> rw [h'] <;> norm_num
-  have h2n : 2 ^ n % 8 = 0 := by
-    have : 2 ^ n = 2 ^ (n - 3) * 8 := by
-      rw [show (8 : ℕ) = 2 ^ 3 by norm_num, ← pow_add]
-      congr 1
-      omega
-    rw [this, Nat.mul_mod_left]
-  have h7 : (2 ^ n - 1) % 8 = 7 := by omega
-  rw [heq] at h7
-  rcases h3k k with h' | h' <;> omega
 
 theorem torusQS_l2sq_three {X : Type} [Group X] [Finite X]
     (I A J : Subgroup X) (n : ℕ) (hn : 3 ≤ n) (hsq : IsL2Square (Bar2 I) n)
@@ -467,7 +406,7 @@ theorem torusQS_l2sq_three {X : Type} [Group X] [Finite X]
     rw [Subgroup.orderOf_coe, ← orderOf_injective ψ hψinj x, hx, hzord]
   have hCzI : Subgroup.centralizer ({barMap hAI x} : Set (Bar2 I)) = (barMap hAI).range := by
     apply Subgroup.map_injective (f := eI.toMonoidHom) eI.injective
-    rw [← CFSG.GroupTheory.CoprimeTransport.centralizer_image_mulEquiv, Set.image_singleton]
+    rw [← centralizer_image_mulEquiv, Set.image_singleton]
     have h1 : eI (barMap hAI x) = z := hx
     rw [h1, hCz, hψdef, MonoidHom.range_comp]
   exact subset_pCore_mul_of_regular_three hAI hAcomm hAodd hJI hAJ hgroup h3 hpr hr2 hr3 x

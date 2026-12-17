@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.SteinbergCBI16Coords
 public import CFSG.Quasithin.SteinbergCBI16Dn
 public import CFSG.Quasithin.SteinbergCBI16Gen
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,7 +59,7 @@ theorem rels6_perm : ∀ r ∈ rels6, wordEval (fun i => (gens6 i : Perm (Fin 6)
   decide +kernel
 
 theorem rels6_eq : ∀ r ∈ rels6, wordEval gens6 r = 1 := fun r hr =>
-  Subtype.ext ((val_wordEval gens6 r).trans (rels6_perm r hr))
+  Subtype.ext ((JonesParshall.coe_wordEval_sub gens6 r).trans (rels6_perm r hr))
 
 theorem class6 : ∀ v₀ < 2 ^ 4, ∀ v₁ < 2 ^ 4, (∀ r ∈ rels6, foxCode cols6 [v₀, v₁] r = 0) →
     ∃ x < 2 ^ 4, ∃ ε < 2, v₀ = mApp (cols6.getD 0 []) x ^^^ x ^^^ ε * [3, 0].getD 0 0 ∧
@@ -73,7 +75,7 @@ theorem no6 : ∀ x < 2 ^ 4, ¬([3, 0].getD 0 0 = mApp (cols6.getD 0 []) x ^^^ x
   decide +kernel
 
 theorem card_Z1A_6 : Nat.card (Z1A coords6.actA) = 2 * Nat.card (B1A coords6.actA) :=
-  card_Z1A_eq_two_mul vec_add_self (coords6.f0_mem 0)
+  card_Z1A_eq_two_mul inv_add_self_fin (coords6.f0_mem 0)
     (not_mem_B1A_of_codes cols6_lt act6 (by decide) f0_gens6 no6)
     (classify_Z1A closure_gens6 cols6_lt act6 rels6_eq (coords6.f0_mem 0) f0_gens6 class6)
 

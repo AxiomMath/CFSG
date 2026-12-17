@@ -13,6 +13,10 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOuterIdxExc
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOuterIdxExcTwisted
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.UnitaryInner
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55UDesc
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -30,10 +34,6 @@ open Polynomial CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.Component
 open CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 
 variable {K : Type} [Field K]
-
-theorem two_pow_two_mul_eq_four_pow (d : ℕ) : 2 ^ (2 * d) = 4 ^ d := by
-  rw [pow_mul]
-  norm_num
 
 theorem coprime_card_normOneScalars_four {n : ℕ} (h : UnitaryFieldData 2 2 K) :
     Nat.Coprime (Nat.card (normOneScalars h (gramSU h (idGram K n)) n)) 2 := by
@@ -84,7 +84,7 @@ theorem twoElement_mem_glaLayer_primeFormConjHom {n : ℕ} (h : UnitaryFieldData
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hker : π.ker = normOneScalars h (gramSU h (idGram K n)) n := QuotientGroup.ker_mk' _
   have : Finite (LinearMap.GeneralLinearGroup K (Fin n → K)) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.finite_gl_of_unitaryFieldData h
+    HardMathSupport.Dickson.Sec6.Up34Chev2.finite_gl_of_unitaryFieldData h
   have : Finite ↥(gramSU h (idGram K n)) := inferInstance
   have : Finite π.ker := inferInstance
   have hcop : Nat.Coprime (Nat.card π.ker) 2 := by
@@ -142,7 +142,7 @@ theorem twoElement_mem_glaLayer_primeFormConjHom {n : ℕ} (h : UnitaryFieldData
       have hdeg : 1 ≤ (b : K[X]).natDegree :=
         Irreducible.natDegree_pos (irreducible_of_mem_primaryFactors b.2)
       have h4 : 4 ≤ 2 ^ (2 * (b : K[X]).natDegree) := by
-        rw [two_pow_two_mul_eq_four_pow]
+        rw [KS.Fi24Pc.two_pow_two_mul']
         exact Nat.le_self_pow (by omega) 4
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq] at hmem
       omega
@@ -195,7 +195,7 @@ theorem twoElement_mem_glaLayer_primeFormConjHom {n : ℕ} (h : UnitaryFieldData
     (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.mem_fixSubgroup_primeFormConjSU_iff A hx g').mpr
       (specialBlock_le_unitaryCentralizer (Subgroup.mem_comap.mp hg')).2
   have hDperf : ⁅(⨆ a, F a).map π, (⨆ a, F a).map π⁆ = (⨆ a, F a).map π := by
-    rw [← Subgroup.map_commutator, commutator_iSup_eq_self_of_perfect F hFperf]
+    rw [← Subgroup.map_commutator, Quasithin.A3.commutator_iSup_eq_of_perfect F hFperf]
   have hDle : (⨆ a, F a).map π ≤ fixSubgroup (primeFormConjHom h (idGram K n) A) := by
     rintro _ ⟨g', hg', rfl⟩
     have hg'fix : α g' = g' := iSup_le hFfix hg'
@@ -232,7 +232,7 @@ theorem isGF4Comp_of_isComponentOf_primeFormConjHom {n : ℕ} (h : UnitaryFieldD
       (slFactorFacts_holds F 2 le_rfl (fun _ => h4)).perfect
     have hcat := (CFSG.LocalAnalysis.GLTheoremA.KD264Lie.catalogueOver_sl F 2 le_rfl
       (fun _ => h4)).of_surjective hperf g hg hk
-    rw [hcharF, hcardF, two_pow_two_mul_eq_four_pow] at hcat
+    rw [hcharF, hcardF, KS.Fi24Pc.two_pow_two_mul'] at hcat
     exact isGF4Comp_of_catalogueOver hT hdd hcat
   · let : Field E := hE
     let : Fintype E := hEt
@@ -240,7 +240,7 @@ theorem isGF4Comp_of_isComponentOf_primeFormConjHom {n : ℕ} (h : UnitaryFieldD
       (suFactorFacts_holds E m (2 ^ (2 * dd)) hcardE hm hne).perfect
     have hcat := (CFSG.LocalAnalysis.GLTheoremA.KD264Lie.catalogueOver_su E m (2 ^ (2 * dd)) hcardE hm
       hne).of_surjective hperf g hg hk
-    rw [hcharE, two_pow_two_mul_eq_four_pow] at hcat
+    rw [hcharE, KS.Fi24Pc.two_pow_two_mul'] at hcat
     exact isGF4Comp_of_catalogueOver hT hdd hcat
   · let : Field E := hE
     let : Fintype E := hEt
@@ -248,7 +248,7 @@ theorem isGF4Comp_of_isComponentOf_primeFormConjHom {n : ℕ} (h : UnitaryFieldD
       (slFactorFacts_holds E m hm2 (fun _ => h4)).perfect
     have hcat := (CFSG.LocalAnalysis.GLTheoremA.KD264Lie.catalogueOver_sl E m hm2
       (fun _ => h4)).of_surjective hperf g hg hk
-    rw [hcharE, hcardE, two_pow_two_mul_eq_four_pow] at hcat
+    rw [hcharE, hcardE, KS.Fi24Pc.two_pow_two_mul'] at hcat
     exact isGF4Comp_of_catalogueOver hT (by omega) hcat
 
 theorem gf4Gen_primeFormP {n : ℕ} (hn : 3 ≤ n) (h : UnitaryFieldData 2 2 K)
@@ -265,7 +265,7 @@ theorem gf4Gen_primeFormP {n : ℕ} (hn : 3 ≤ n) (h : UnitaryFieldData 2 2 K)
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hσp : orderOf (primeFormFieldFactor h hC hn hq' β) = 3 :=
       orderOf_eq_prime (by rw [← map_pow, hβ3, map_one]) hσ
-    obtain ⟨h32, -⟩ := CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.unitary_prime_descent_char h hn hq'
+    obtain ⟨h32, -⟩ := RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hq'
       Nat.prime_three (by norm_num) β hβ _ rfl hσp
     norm_num at h32
   have hβD : β ∈ (primeFormFieldFactor h hC hn hq').ker := hσ
@@ -289,7 +289,7 @@ theorem gf4CompsOn_unitary :
   have hr2 : 2 ≤ r :=
     ((TauCeti.LieTypeIndex.inStandardRange_iff _).1 ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1).1
   have hmodel := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv eS
-  obtain ⟨hp2, he2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 2)
+  obtain ⟨hp2, he2⟩ := primePower_eq_of_card_pow (r := 2) (s := 2)
     Nat.prime_two (by norm_num) (hq4.trans (by norm_num))
   rw [hp2, he2] at hmodel
   obtain ⟨K, _, hU, -, ⟨eP⟩⟩ :=
@@ -303,35 +303,20 @@ section GF4Arith
 
 open CFSG.LocalAnalysis.GLTheoremA.KD264Lie
 
-theorem pow_three_ne_four (x : ℕ) : x ^ 3 ≠ 4 := by
-  intro h
-  have hx : x ≤ 4 := by
-    by_contra hx
-    have : 5 ^ 3 ≤ x ^ 3 := Nat.pow_le_pow_left (by omega) 3
-    omega
-  interval_cases x <;> norm_num at h
-
 theorem not_subRelC_three_of_fieldSize_four {d : TauCeti.LieTypeIndex} (hd4 : fieldSize d = 4)
     (i : TauCeti.CFSGIndex) : ¬ subRelC 3 d i := by
   intro hi
   cases i with
   | lie e =>
     rcases hi with ⟨-, h⟩ | ⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨-, -, h⟩
-    · exact pow_three_ne_four _ (h.trans hd4)
-    · exact pow_three_ne_four _ (h.trans hd4)
+    · exact no_cube_four _ (h.trans hd4)
+    · exact no_cube_four _ (h.trans hd4)
     all_goals (rw [hd4] at h; norm_num at h)
   | alternating n hn =>
     rcases hi with ⟨-, -, h | h⟩ | ⟨-, ⟨-, h⟩ | ⟨-, h⟩⟩ | ⟨-, -, h⟩
     all_goals (rw [hd4] at h; norm_num at h)
   | cyclic p hp => exact hi
   | sporadic s => exact hi
-
-theorem exists_conj_eq_of_conj_eq_mulAutCongr {S G : Type*} [Group S] [Group G] (e : S ≃* G) {β : MulAut S}
-    {g : G} (hg : MulAut.conj g = MulAut.congr e β) : ∃ a : S, MulAut.conj a = β := by
-  refine ⟨e.symm g, (MulAut.congr e).injective ?_⟩
-  rw [← hg]
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 end GF4Arith
 
@@ -503,7 +488,7 @@ theorem isGF4Comp_of_isComponentOf_triality_outer {S : Type} [Group S] [Finite S
   simp only at hq
   subst hq
   have hq4 : q.card = 4 := hd4
-  obtain ⟨hp2, he2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 2)
+  obtain ⟨hp2, he2⟩ := primePower_eq_of_card_pow (r := 2) (s := 2)
     Nat.prime_two (by norm_num) (hq4.trans (by norm_num))
   have hβ3 : β ^ 3 = 1 := by
     rw [← hβ]

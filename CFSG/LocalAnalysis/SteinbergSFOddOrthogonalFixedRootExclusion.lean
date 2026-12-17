@@ -58,7 +58,7 @@ theorem orth_component_quotient {k : Type} [Field k] [Finite k] (hk : Odd (Nat.c
     Nat.card k = 5 ∧ (finrank k W = 3 ∨ finrank k W = 4 ∧ Nat.card A = 2) := by
   set ι : Y ≃* Y.map Φ.toMonoidHom := Y.equivMapOfInjective Φ.toMonoidHom Φ.injective
   obtain ⟨-, hn', ⟨eQ'⟩⟩ := nonempty_quotient_map ι A eQ
-  have hB := LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent Φ hY
+  have hB := LocalCores.isComponent_map_mulEquiv Φ hY
   have hscal : ∀ a ∈ A.map ι.toMonoidHom, ∃ c : k, ∀ w,
       ((a : TauCeti.QuadraticMap.orthogonalGroup q) : W ≃ₗ[k] W) w = c • w := by
     rintro _ ⟨a, ha, rfl⟩
@@ -248,7 +248,7 @@ theorem paired_case_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (
         positiveSquareKernel T b) : positiveSquareKernel T b →ₗ[F] positiveSquareKernel T b) =
           c • LinearMap.id := by
       refine LinearMap.ext fun x => Subtype.ext ?_
-      rw [LinearEquiv.coe_coe, hE, ← hι, MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply, hcv]
+      rw [LinearEquiv.coe_toLinearMap, hE, ← hι, MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply, hcv]
       rfl
     refine ⟨c, ?_⟩
     change LinearMap.toMatrixAlgEquiv bP ((E (ι.symm.toMonoidHom a) : positiveSquareKernel T b ≃ₗ[F]

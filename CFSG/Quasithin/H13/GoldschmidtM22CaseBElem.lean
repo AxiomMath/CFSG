@@ -2,19 +2,14 @@ module
 
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.Quasithin.H13.GM22
 
 variable {G : Type} [Group G]
-
-theorem eq_of_card_two {Z : Subgroup G} (hZ : Nat.card Z = 2) {a b : G} (ha : a ∈ Z) (hb : b ∈ Z)
-    (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : ↥Z)).mp hZ
-  have h1 := hy ⟨a, ha⟩ (fun h => ha1 (congrArg Subtype.val h))
-  have h2 := hy ⟨b, hb⟩ (fun h => hb1 (congrArg Subtype.val h))
-  exact congrArg Subtype.val (h1.trans h2.symm)
 
 theorem relIndex_le_two_of_E {V T D E Z : Subgroup G}
     (hQab : ∀ x ∈ Subgroup.centralizer (V : Set G), ∀ y ∈ Subgroup.centralizer (V : Set G),

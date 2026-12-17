@@ -14,8 +14,6 @@ open CFSG.StandardType.TableBExcTwo CFSG.StandardType.TableBExcTwoTB
 
 section
 
-private theorem two_ne_zero_zmod_three : (2 : ZMod 3) ≠ 0 := by decide
-
 
 private theorem nGen_mul_self (i : Fin 7) :
     nGen (ZMod 2) frameE7 i * nGen (ZMod 2) frameE7 i = 1 := by
@@ -112,7 +110,7 @@ private theorem eq_single_of_forall_update_neg_eq_smul {v : Fin 7 → ZMod 3} (h
       exact h
     have h2 : v j + v j = 0 := neg_eq_iff_add_eq_zero.mp hk₂
     have h3 : (2 : ZMod 3) * v j = 0 := by rwa [two_mul]
-    exact (mul_eq_zero.mp h3).resolve_left two_ne_zero_zmod_three
+    exact (mul_eq_zero.mp h3).resolve_left two_ne_zero_z3
   refine ⟨i₀, ?_⟩
   funext j
   by_cases hj : j = i₀
@@ -132,7 +130,7 @@ private theorem exists_conj_rho_mem_highRootSL2 (K : Type) [Field K]
     canonicalRep_mem_adjointGroup (coxeterSystem .E7) K w
   have hmem : rootSL2 .E7 K (frameE7.root i) A ∈
       rootSubgroup .E7 K (frameE7.root i) ⊔ rootSubgroup .E7 K (-(frameE7.root i)) := by
-    rw [← CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (frameE7.isRoot i)]
+    rw [← ComponentClassification.ExcSelector.range_rootSL2_eq (frameE7.isRoot i)]
     exact ⟨A, rfl⟩
   have hmap : (rootSubgroup .E7 K (frameE7.root i) ⊔
         rootSubgroup .E7 K (-(frameE7.root i))).map (MulAut.conj n).toMonoidHom =

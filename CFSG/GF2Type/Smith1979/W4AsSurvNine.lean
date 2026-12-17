@@ -4,34 +4,13 @@ public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Data.ZMod.QuotientGroup
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
 
 public section
 
 namespace CFSG.GF2Type.Smith1979.W4As.Surv
 
 open Module
-
-theorem card_dvd_ncard_of_free {G α : Type*} [Group G] [MulAction G α] [Finite G] {S : Set α}
-    (hfin : S.Finite) (hS : ∀ g : G, ∀ a ∈ S, g • a ∈ S)
-    (hfree : ∀ g : G, ∀ a ∈ S, g • a = a → g = 1) : Nat.card G ∣ S.ncard := by
-  classical
-  let act : MulAction G S :=
-    { smul := fun g a => ⟨g • (a : α), hS g a a.2⟩
-      one_smul := fun a => Subtype.ext (one_smul G (a : α))
-      mul_smul := fun g h a => Subtype.ext (mul_smul g h (a : α)) }
-  have : Finite S := hfin.to_subtype
-  let _ : Fintype (MulAction.orbitRel.Quotient G S) := Fintype.ofFinite _
-  have hstab : ∀ a : S, MulAction.stabilizer G a = ⊥ := fun a => by
-    rw [eq_bot_iff]
-    intro g hg
-    rw [MulAction.mem_stabilizer_iff] at hg
-    exact (Subgroup.mem_bot).mpr (hfree g a a.2 (congrArg Subtype.val hg))
-  have horb : ∀ a : S, Nat.card (MulAction.orbit G a) = Nat.card G := fun a => by
-    rw [Nat.card_congr (MulAction.orbitEquivQuotientStabilizer G a), hstab a,
-      ← Subgroup.index, Subgroup.index_bot]
-  rw [← Nat.card_coe_set_eq, Nat.card_congr (MulAction.selfEquivSigmaOrbits G S),
-    Nat.card_sigma]
-  exact Finset.dvd_sum fun ω _ => (horb _).symm ▸ dvd_rfl
 
 theorem six_le_finrank_of_orderOf_eq_nine {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V] {σ : V ≃ₗ[ZMod 2] V} (hσ : orderOf σ = 9) :

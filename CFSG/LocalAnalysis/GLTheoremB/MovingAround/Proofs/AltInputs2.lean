@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltInputs
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma118T
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,7 +19,7 @@ section PCycles
 
 variable {α : Type} [Fintype α] [DecidableEq α]
 
-@[expose] def PCyc (p : ℕ) (g : Equiv.Perm α) : Prop := g.IsCycle ∧ g.support.card = p
+@[expose] def PCyc (p : ℕ) (g : Equiv.Perm α) : Prop := g.IsCycle ∧ g.supportFinset.card = p
 
 section Orbits
 
@@ -225,16 +227,16 @@ theorem exists_pcyc {p : ℕ} [hp : Fact p.Prime] (hp3 : 3 ≤ p) {E : Subgroup 
         rw [← h] at hy
         exact hy (mem_oSet_mk y)
       exact hfixit _ hne y (mem_oSet_mk y)
-    have hsupp : ((g0 : Perm α).support : Set α) = oSet E ω := by
+    have hsupp : ((g0 : Perm α).supportFinset : Set α) = oSet E ω := by
       ext y
-      rw [Finset.mem_coe, Equiv.Perm.mem_support]
+      rw [Finset.mem_coe, Equiv.Perm.mem_supportFinset_iff]
       constructor
       · intro hy
         by_contra hny
         exact hy (hout y hny)
       · intro hy
         exact hmoves y hy
-    have hcardsupp : (g0 : Perm α).support.card = p := by
+    have hcardsupp : (g0 : Perm α).supportFinset.card = p := by
       rw [← Set.ncard_coe_finset, hsupp, ← Nat.card_coe_set_eq, ← oStab_index, hJ ω, hω, pow_one]
     have hpow : (g0 : Perm α) ^ p = 1 := hE.2 _ g0.2
     refine ⟨(g0 : Perm α), g0.2, ⟨isCycle_of_pow_eq_one hpow hcardsupp, hcardsupp⟩, ?_, ?_⟩
@@ -274,19 +276,19 @@ theorem closure_pcyc {p : ℕ} [_hp : Fact p.Prime] {k : ℕ} {x : Fin k → Per
     intro i
     rw [Subgroup.disjoint_def]
     intro g hg hg'
-    set F : Subgroup (Perm α) := fixingSubgroup (Perm α) (((x i).support : Set α))
+    set F : Subgroup (Perm α) := fixingSubgroup (Perm α) (((x i).supportFinset : Set α))
       with hF
     have hle : (⨆ (j) (_ : j ≠ i), Subgroup.zpowers (x j)) ≤ F := by
       refine iSup₂_le fun j hj => Subgroup.zpowers_le.2 ?_
       rw [hF, mem_fixingSubgroup_iff]
       intro y hy
-      rw [Finset.mem_coe, Equiv.Perm.mem_support] at hy
+      rw [Finset.mem_coe, Equiv.Perm.mem_supportFinset_iff] at hy
       exact (hdisj i j (Ne.symm hj) y).resolve_left hy
     have hgF : g ∈ F := hle hg'
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
     ext y
     rw [Equiv.Perm.one_apply]
-    by_cases hy : y ∈ (x i).support
+    by_cases hy : y ∈ (x i).supportFinset
     · have := (mem_fixingSubgroup_iff _).1 hgF y (by simpa using hy)
       exact this
     · have hy' : (x i) y = y := by simpa using hy
@@ -356,11 +358,11 @@ theorem pow_dvd_factorial_le_one {p m : ℕ} (hp : p.Prime) (h : p ^ m ∣ p.fac
 theorem pcycle_mem_zpowers {p : ℕ} [hp : Fact p.Prime] {P : Subgroup (Equiv.Perm α)}
     (hP : ∀ g ∈ P, ∃ k : ℕ, g ^ p ^ k = 1)
     {c d : Equiv.Perm α} (hc : PCyc p c) (hd : PCyc p d)
-    (hcP : c ∈ P) (hdP : d ∈ P) {x0 : α} (hxc : x0 ∈ c.support) (hxd : x0 ∈ d.support) :
+    (hcP : c ∈ P) (hdP : d ∈ P) {x0 : α} (hxc : x0 ∈ c.supportFinset) (hxd : x0 ∈ d.supportFinset) :
     d ∈ Subgroup.zpowers c := by
   classical
-  replace hc : c.IsCycle ∧ c.support.card = p := hc
-  replace hd : d.IsCycle ∧ d.support.card = p := hd
+  replace hc : c.IsCycle ∧ c.supportFinset.card = p := hc
+  replace hd : d.IsCycle ∧ d.supportFinset.card = p := hd
   set H : Subgroup (Equiv.Perm α) := Subgroup.closure {c, d} with hHdef
   have hcH : c ∈ H := Subgroup.subset_closure (by simp)
   have hdH : d ∈ H := Subgroup.subset_closure (by simp)
@@ -374,18 +376,18 @@ theorem pcycle_mem_zpowers {p : ℕ} [hp : Fact p.Prime] {P : Subgroup (Equiv.Pe
   have hcyc : Nat.card (Subgroup.zpowers c) = p := by
     rw [Nat.card_zpowers, hc.1.orderOf, hc.2]
   have hle : Subgroup.zpowers c ≤ H := Subgroup.zpowers_le.2 hcH
-  by_cases hST : c.support = d.support
+  by_cases hST : c.supportFinset = d.supportFinset
   ·
-    have hfix : ∀ g ∈ H, ∀ x, x ∉ c.support → g x = x := by
+    have hfix : ∀ g ∈ H, ∀ x, x ∉ c.supportFinset → g x = x := by
       apply fixOut_closure
       intro g hg x hx
       rcases Set.mem_insert_iff.1 hg with rfl | hg'
-      · exact Equiv.Perm.notMem_support.1 hx
+      · exact Equiv.Perm.notMem_supportFinset_iff.1 hx
       · obtain rfl := Set.mem_singleton_iff.1 hg'
-        exact Equiv.Perm.notMem_support.1 (hST ▸ hx)
-    have hrange : H ≤ (Equiv.Perm.ofSubtype (p := fun x => x ∈ c.support)).range := by
+        exact Equiv.Perm.notMem_supportFinset_iff.1 (hST ▸ hx)
+    have hrange : H ≤ (Equiv.Perm.ofSubtype (p := fun x => x ∈ c.supportFinset)).range := by
       intro g hg
-      have h1 : ∀ x, g x ∈ c.support ↔ x ∈ c.support := by
+      have h1 : ∀ x, g x ∈ c.supportFinset ↔ x ∈ c.supportFinset := by
         intro x
         constructor
         · intro hgx
@@ -394,28 +396,28 @@ theorem pcycle_mem_zpowers {p : ℕ} [hp : Fact p.Prime] {P : Subgroup (Equiv.Pe
           rw [this] at hgx
           exact hx hgx
         · intro hx
-          exact mapsTo_of_fixOut (U := c.support) (fun y hy => hfix g hg y hy) hx
-      have h2 : ∀ x, g x ≠ x → x ∈ c.support := by
+          exact mapsTo_of_fixOut (U := c.supportFinset) (fun y hy => hfix g hg y hy) hx
+      have h2 : ∀ x, g x ≠ x → x ∈ c.supportFinset := by
         intro x hx
         by_contra hx'
         exact hx (hfix g hg x hx')
       exact MonoidHom.mem_range.2 ⟨Equiv.Perm.subtypePerm g h1, Equiv.Perm.ofSubtype_subtypePerm h1 h2⟩
-    have hmap : (H.comap (Equiv.Perm.ofSubtype (p := fun x => x ∈ c.support))).map
-        (Equiv.Perm.ofSubtype (p := fun x => x ∈ c.support)) = H := by
+    have hmap : (H.comap (Equiv.Perm.ofSubtype (p := fun x => x ∈ c.supportFinset))).map
+        (Equiv.Perm.ofSubtype (p := fun x => x ∈ c.supportFinset)) = H := by
       rw [Subgroup.map_comap_eq, inf_eq_right.2 hrange]
     have hcardH : Nat.card H =
-        Nat.card (H.comap (Equiv.Perm.ofSubtype (p := fun x => x ∈ c.support))) := by
+        Nat.card (H.comap (Equiv.Perm.ofSubtype (p := fun x => x ∈ c.supportFinset))) := by
       have := Subgroup.card_map_of_injective
-        (f := Equiv.Perm.ofSubtype (p := fun x => x ∈ c.support))
-        (K := H.comap (Equiv.Perm.ofSubtype (p := fun x => x ∈ c.support)))
+        (f := Equiv.Perm.ofSubtype (p := fun x => x ∈ c.supportFinset))
+        (K := H.comap (Equiv.Perm.ofSubtype (p := fun x => x ∈ c.supportFinset)))
         Equiv.Perm.ofSubtype_injective
       rw [hmap] at this
       exact this
-    have hSc : Nat.card {x // x ∈ c.support} = p := by
+    have hSc : Nat.card {x // x ∈ c.supportFinset} = p := by
       rw [Nat.card_eq_fintype_card, Fintype.card_coe, hc.2]
     have hdvd : Nat.card H ∣ p.factorial := by
       have h1 := Subgroup.card_subgroup_dvd_card
-        (H.comap (Equiv.Perm.ofSubtype (p := fun x => x ∈ c.support)))
+        (H.comap (Equiv.Perm.ofSubtype (p := fun x => x ∈ c.supportFinset)))
       rw [← hcardH, Nat.card_perm, hSc] at h1
       exact h1
     rw [hm] at hdvd
@@ -430,16 +432,16 @@ theorem pcycle_mem_zpowers {p : ℕ} [hp : Fact p.Prime] {P : Subgroup (Equiv.Pe
     exact hdH
   ·
     exfalso
-    set U : Finset α := c.support ∪ d.support with hU
+    set U : Finset α := c.supportFinset ∪ d.supportFinset with hU
     have hfixU : ∀ g ∈ H, ∀ x, x ∉ U → g x = x := by
       apply fixOut_closure
       intro g hg x hx
-      have hxc' : x ∉ c.support := fun h => hx (Finset.mem_union_left _ h)
-      have hxd' : x ∉ d.support := fun h => hx (Finset.mem_union_right _ h)
+      have hxc' : x ∉ c.supportFinset := fun h => hx (Finset.mem_union_left _ h)
+      have hxd' : x ∉ d.supportFinset := fun h => hx (Finset.mem_union_right _ h)
       rcases Set.mem_insert_iff.1 hg with rfl | hg'
-      · exact Equiv.Perm.notMem_support.1 hxc'
+      · exact Equiv.Perm.notMem_supportFinset_iff.1 hxc'
       · obtain rfl := Set.mem_singleton_iff.1 hg'
-        exact Equiv.Perm.notMem_support.1 hxd'
+        exact Equiv.Perm.notMem_supportFinset_iff.1 hxd'
     have hx0U : x0 ∈ U := Finset.mem_union_left _ hxc
     have hOU : MulAction.orbit (↥H) x0 = (U : Set α) := by
       ext y
@@ -451,13 +453,13 @@ theorem pcycle_mem_zpowers {p : ℕ} [hp : Fact p.Prime] {P : Subgroup (Equiv.Pe
       · intro hy
         rw [Finset.mem_coe] at hy
         rcases Finset.mem_union.1 hy with hyc | hyd
-        · have hcx0 : c x0 ≠ x0 := Equiv.Perm.mem_support.1 hxc
-          have hcy : c y ≠ y := Equiv.Perm.mem_support.1 hyc
+        · have hcx0 : c x0 ≠ x0 := Equiv.Perm.mem_supportFinset_iff.1 hxc
+          have hcy : c y ≠ y := Equiv.Perm.mem_supportFinset_iff.1 hyc
           obtain ⟨i, hi⟩ := hc.1.exists_pow_eq hcx0 hcy
           refine MulAction.mem_orbit_iff.2 ⟨⟨c ^ i, Subgroup.pow_mem H hcH i⟩, ?_⟩
           exact hi
-        · have hdx0 : d x0 ≠ x0 := Equiv.Perm.mem_support.1 hxd
-          have hdy : d y ≠ y := Equiv.Perm.mem_support.1 hyd
+        · have hdx0 : d x0 ≠ x0 := Equiv.Perm.mem_supportFinset_iff.1 hxd
+          have hdy : d y ≠ y := Equiv.Perm.mem_supportFinset_iff.1 hyd
           obtain ⟨i, hi⟩ := hd.1.exists_pow_eq hdx0 hdy
           refine MulAction.mem_orbit_iff.2 ⟨⟨d ^ i, Subgroup.pow_mem H hdH i⟩, ?_⟩
           exact hi
@@ -469,18 +471,18 @@ theorem pcycle_mem_zpowers {p : ℕ} [hp : Fact p.Prime] {P : Subgroup (Equiv.Pe
     obtain ⟨i, _, hi⟩ := (Nat.dvd_prime_pow hp.out).1 hdvd
     have hUi : U.card = p ^ i := by
       rw [← Set.ncard_coe_finset, ← hOU, ← hidx, hi]
-    have hUc := Finset.card_union_add_card_inter c.support d.support
+    have hUc := Finset.card_union_add_card_inter c.supportFinset d.supportFinset
     rw [← hU, hc.2, hd.2] at hUc
-    have hinter : 0 < (c.support ∩ d.support).card :=
+    have hinter : 0 < (c.supportFinset ∩ d.supportFinset).card :=
       Finset.card_pos.2 ⟨x0, Finset.mem_inter.2 ⟨hxc, hxd⟩⟩
     have hUlt : U.card < 2 * p := by omega
     have hUgt : p < U.card := by
       by_contra hcon
       push Not at hcon
-      have hSU : c.support ⊆ U := Finset.subset_union_left
-      have hTU : d.support ⊆ U := Finset.subset_union_right
-      have hUS : c.support = U := Finset.eq_of_subset_of_card_le hSU (by rw [hc.2]; exact hcon)
-      have hTS : d.support ⊆ c.support := by rw [hUS]; exact hTU
+      have hSU : c.supportFinset ⊆ U := Finset.subset_union_left
+      have hTU : d.supportFinset ⊆ U := Finset.subset_union_right
+      have hUS : c.supportFinset = U := Finset.eq_of_subset_of_card_le hSU (by rw [hc.2]; exact hcon)
+      have hTS : d.supportFinset ⊆ c.supportFinset := by rw [hUS]; exact hTU
       exact hST (Finset.eq_of_subset_of_card_le hTS (le_of_eq (by rw [hc.2, hd.2]))).symm
     have hp2 := hp.out.two_le
     have hpow : ∀ j, U.card = p ^ j → False := by
@@ -494,18 +496,18 @@ theorem pcycle_mem_zpowers {p : ℕ} [hp : Fact p.Prime] {P : Subgroup (Equiv.Pe
     exact hpow i hUi
 
 theorem exists_meet {p k : ℕ} (hp : 2 ≤ p) {x : Fin k → Equiv.Perm α} {y : Equiv.Perm α}
-    (hy : y.support.card = p) (hx : ∀ i, (x i).support.card = p)
+    (hy : y.supportFinset.card = p) (hx : ∀ i, (x i).supportFinset.card = p)
     (hxd : ∀ i j, i ≠ j → Equiv.Perm.Disjoint (x i) (x j))
-    (hk : Fintype.card α < (k + 1) * p) : ∃ i, ∃ z, z ∈ y.support ∧ z ∈ (x i).support := by
+    (hk : Fintype.card α < (k + 1) * p) : ∃ i, ∃ z, z ∈ y.supportFinset ∧ z ∈ (x i).supportFinset := by
   by_contra hcon
   push Not at hcon
   have hdisjS : ∀ i ∈ (Finset.univ : Finset (Fin k)), ∀ j ∈ (Finset.univ : Finset (Fin k)),
-      i ≠ j → Disjoint (x i).support (x j).support := fun i _ j _ hij =>
-    Equiv.Perm.disjoint_iff_disjoint_support.1 (hxd i j hij)
-  have hA : (Finset.univ.biUnion fun i => (x i).support).card = k * p := by
+      i ≠ j → Disjoint (x i).supportFinset (x j).supportFinset := fun i _ j _ hij =>
+    Equiv.Perm.disjoint_iff_disjoint_supportFinset.1 (hxd i j hij)
+  have hA : (Finset.univ.biUnion fun i => (x i).supportFinset).card = k * p := by
     rw [Finset.card_biUnion hdisjS]
     simp [hx]
-  have hsub : y.support ⊆ (Finset.univ.biUnion fun i => (x i).support)ᶜ := by
+  have hsub : y.supportFinset ⊆ (Finset.univ.biUnion fun i => (x i).supportFinset)ᶜ := by
     intro z hz
     simp only [Finset.mem_compl, Finset.mem_biUnion, Finset.mem_univ, true_and, not_exists]
     intro i hi
@@ -557,53 +559,6 @@ theorem isPGroup_of_pow_forall {G : Type} [Group G] {p : ℕ} (H : Subgroup G)
   intro g
   obtain ⟨k, hk⟩ := h g.1 g.2
   exact ⟨k, Subtype.ext (by simpa using hk)⟩
-
-theorem card_map_of_injOn (f : X →* Y) (K : Subgroup X) (hK : ∀ x ∈ K, f x = 1 → x = 1) :
-    Nat.card (K.map f) = Nat.card K := by
-  have hinj : Function.Injective
-      (fun x : K => (⟨f x, Subgroup.mem_map_of_mem f x.2⟩ : K.map f)) := by
-    intro x y hxy
-    have h1 : f x = f y := congrArg Subtype.val hxy
-    have h2 : f ((x : X)⁻¹ * y) = 1 := by rw [map_mul, map_inv, h1, inv_mul_cancel]
-    have h3 : (x : X)⁻¹ * y = 1 := hK _ (K.mul_mem (K.inv_mem x.2) y.2) h2
-    exact Subtype.ext (inv_mul_eq_one.1 h3)
-  have hsurj : Function.Surjective
-      (fun x : K => (⟨f x, Subgroup.mem_map_of_mem f x.2⟩ : K.map f)) := by
-    rintro ⟨z, hz⟩
-    obtain ⟨x, hx, hfx⟩ := Subgroup.mem_map.1 hz
-    exact ⟨⟨x, hx⟩, Subtype.ext hfx⟩
-  exact (Nat.card_congr (Equiv.ofBijective _ ⟨hinj, hsurj⟩)).symm
-
-theorem isElemAbelian_map_hom {p : ℕ} (f : X →* Y) {E : Subgroup X} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.map f) := by
-  refine ⟨IsMulCommutative.of_comm fun a b => ?_, fun y hy => ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨z, hz, hzb⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    have hxz : x * z = z * x := congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨z, hz⟩)
-    simp only [Subgroup.coe_mul]
-    rw [← hxa, ← hzb, ← map_mul, ← map_mul, hxz]
-  · obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
-    rw [← map_pow, hE.2 x hx, map_one]
-
-theorem isElemAbelian_of_map_injOn {p : ℕ} (f : X →* Y) {E : Subgroup X}
-    (hinj : ∀ x ∈ E, f x = 1 → x = 1) (hE : IsElemAbelian p (E.map f)) :
-    IsElemAbelian p E := by
-  have hcomm : ∀ x ∈ E, ∀ z ∈ E, x * z = z * x := by
-    intro x hx z hz
-    have h1 : f x * f z = f z * f x :=
-      congrArg Subtype.val
-        (hE.1.is_comm.comm ⟨f x, Subgroup.mem_map_of_mem f hx⟩ ⟨f z, Subgroup.mem_map_of_mem f hz⟩)
-    have h2 : f (x * z) = f (z * x) := by rw [map_mul, map_mul]; exact h1
-    have h3 : (z * x)⁻¹ * (x * z) = 1 :=
-      hinj _ (E.mul_mem (E.inv_mem (E.mul_mem hz hx)) (E.mul_mem hx hz))
-        (by rw [map_mul, map_inv, h2, inv_mul_cancel])
-    exact (inv_mul_eq_one.1 h3).symm
-  refine ⟨IsMulCommutative.of_comm fun a b => Subtype.ext (hcomm a.1 a.2 b.1 b.2), fun x hx => ?_⟩
-  have hfp : f (x ^ p) = 1 := by
-    rw [map_pow]
-    exact hE.2 _ (Subgroup.mem_map_of_mem f hx)
-  exact hinj _ (E.pow_mem hx p) hfp
 
 end Transport
 
@@ -671,7 +626,7 @@ theorem core_of_hom {p n : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {X : Type} [
     exact hdecomp.symm
   obtain ⟨T⟩ : Nonempty (Sylow p W) := Sylow.nonempty
   have hTcard : Nat.card T = p ^ (n / p) := by
-    rw [Sylow.card_eq_multiplicity T, hcardW, Nat.factorization_mul hkerne hpowne, Finsupp.add_apply,
+    rw [Sylow.card_eq_multiplicity T, hcardW, Nat.factorization_mul hkerne hpowne, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hnd, Nat.factorization_pow_self hp.out, zero_add]
   set R : Subgroup X := T.toSubgroup.map W.subtype with hRdef
   have hRW : R ≤ W := Subgroup.map_subtype_le _
@@ -690,9 +645,9 @@ theorem core_of_hom {p n : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {X : Type} [
     apply Subgroup.eq_of_le_of_card_ge
     · rintro _ ⟨x, hx, rfl⟩
       exact (hWmem x).1 (hRW hx)
-    · exact le_of_eq (by rw [card_map_of_injOn Φ R hinjR, hRcard, hE₀card])
+    · exact le_of_eq (by rw [card_map_injOn Φ R hinjR, hRcard, hE₀card])
   have hRab : IsElemAbelian p R := by
-    apply isElemAbelian_of_map_injOn Φ hinjR
+    apply RankThree.PartTwo.Sec18.isElemAbelian_of_ker_trivial Φ hinjR
     rw [hRmapE]
     exact hE₀ab
   obtain ⟨S', hRS'⟩ := IsPGroup.exists_le_sylow hRp
@@ -707,7 +662,7 @@ theorem core_of_hom {p n : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {X : Type} [
     rw [← hSconj] at hmem
     exact hmem
   have hE₁ab : IsElemAbelian p (R.map (MulAut.conj g).toMonoidHom) :=
-    isElemAbelian_map_hom _ hRab
+    GLTheoremA.S9.l94t_isElemAbelian_map _ hRab
   have hE₁card : Nat.card (R.map (MulAut.conj g).toMonoidHom) = p ^ (n / p) := by
     rw [Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective,
       hRcard]
@@ -736,9 +691,9 @@ theorem core_of_hom {p n : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) {X : Type} [
   rintro F ⟨hFQ, hFab, hFcard⟩
   apply hmapEq F _ hFQ hE₁Q
   apply elemAb_eq_of_pgroup hp3 hPbar (Subgroup.map_mono hFQ) (Subgroup.map_mono hE₁Q)
-    (isElemAbelian_map_hom Φ hFab) (isElemAbelian_map_hom Φ hE₁ab)
-  · rw [card_map_of_injOn Φ F (fun x hx => hinj x (hFQ hx)), hFcard, Fintype.card_fin]
-  · rw [card_map_of_injOn Φ _ (fun x hx => hinj x (hE₁Q hx)), hE₁card, Fintype.card_fin]
+    (GLTheoremA.S9.l94t_isElemAbelian_map Φ hFab) (GLTheoremA.S9.l94t_isElemAbelian_map Φ hE₁ab)
+  · rw [card_map_injOn Φ F (fun x hx => hinj x (hFQ hx)), hFcard, Fintype.card_fin]
+  · rw [card_map_injOn Φ _ (fun x hx => hinj x (hE₁Q hx)), hE₁card, Fintype.card_fin]
 
 end Core
 
@@ -764,7 +719,7 @@ theorem exists_unique_transfer {G : Type} [Group G] [Finite G] {p m : ℕ} [hp :
       exact hEP hx
     have hcardE' : Nat.card (E.subgroupOf K) = p ^ m := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEK).toEquiv, hj, hjm]
-    have hEq : E.subgroupOf K = E₀ := huniq _ ⟨hE', isElemAbelian_subgroupOf hE K, hcardE'⟩
+    have hEq : E.subgroupOf K = E₀ := huniq _ ⟨hE', IsElemAbelian.subgroupOf hE K, hcardE'⟩
     have hE_eq : E = (E.subgroupOf K).map K.subtype := by
       rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hEK]
     rw [hE_eq, hEq]

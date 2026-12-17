@@ -31,7 +31,7 @@ theorem center_unitary_three {F : Type} [Field F] [Finite F] [CharP F 3]
   rw [(Unitary.isQuasisimple_statedSU_of_card hF (by norm_num) (by decide)).2] at hz'
   have hsc : ((e z : StatedSU 3 (3 ^ 1) F) : GL (Fin 3) F) ∈ StatedScalars (Fin 3) F :=
     Subgroup.mem_subgroupOf.mp hz'
-  have hdet := Unitary.det_eq_one_of_mem_statedSU (e z).2
+  have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated (e z).2
   have h3 : ((e z : StatedSU 3 (3 ^ 1) F) : GL (Fin 3) F) ^ 3 = 1 := by
     obtain ⟨u, hu⟩ := hsc
     rw [← hu] at hdet ⊢
@@ -172,9 +172,9 @@ theorem secIdLieEdgeless3Below_of {n : ℕ} (hCIT : CITBelowT (.sl2 3 1) n) :
     obtain ⟨-, hLie⟩ := ModelFacts.modelClauseZero t' k 3 1 Nat.prime_three M.isFundTag
       M.admissible
     have hLK : LieModel (modelUniv t' k 3 1 Nat.prime_three).K t' k 3 1 :=
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+      LieModel.of_mulEquiv
         ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hLie
-    have hLY : LieModel Y t' k 3 1 := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (eK.trans eG) hLK
+    have hLY : LieModel Y t' k 3 1 := LieModel.of_mulEquiv (eK.trans eG) hLK
     rcases htag with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact Or.inl hLY
     · exact Or.inr (Or.inl hLY)
@@ -189,7 +189,7 @@ theorem secIdLieEdgeless3Below_of {n : ℕ} (hCIT : CITBelowT (.sl2 3 1) n) :
     have hinj : Function.Injective φ := by
       rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
       exact (castHom_ker_le_center hD (D.hom 0) (D.ker_le_center 0)).trans
-        Q3W.center_m11_eq_bot.le
+        ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot.le
     exact ⟨((MulEquiv.ofBijective φ ⟨hinj, hsurj⟩).trans eG).symm⟩
 
 end Lie

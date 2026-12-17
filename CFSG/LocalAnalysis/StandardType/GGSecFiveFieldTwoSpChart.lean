@@ -13,13 +13,15 @@ public import CFSG.RankThree.PartOne.KC.LinearDegreeFive
 public import CFSG.RankThree.PartOne.KC.LinearEndpointStatements
 public import CFSG.RankThree.PartOne.KC.PlaneReductionGeneral
 public import CFSG.RankThree.PartOne.S11d.OutLinear
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public section
 
 namespace CFSG.StandardType.FieldTwoPSp
 
 open Matrix
-open CFSG.LieType.Steinberg (sl2Upper sl2Lower coe_sl2Upper coe_sl2Lower)
+open CFSG.LieType.Steinberg (sl2Upper sl2Lower)
 open CFSG.StandardType.RankOneXfer (sl2UpperUniSub mem_sl2UpperUniSub_iff)
 open CFSG.StandardType.ClassicalPosition (matTransvGroup altSiegelGroup)
 open CFSG.LieType.Universal (UniversalRootDatum)
@@ -100,18 +102,6 @@ theorem form_self (x : Fin n ⊕ Fin n → F) :
     x ⬝ᵥ (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ x = 0 :=
   CFSG.ClassicalInvolution.Models.SymplecticPairs.form_self x
 
-theorem sl2_transpose_swap (A : Matrix.SpecialLinearGroup (Fin 2) F) :
-    (A : Matrix (Fin 2) (Fin 2) F)ᵀ * !![0, 1; 1, 0] * (A : Matrix (Fin 2) (Fin 2) F) =
-      !![0, 1; 1, 0] := by
-  have hneg : !![(0 : F), 1; 1, 0] = !![0, 1; -1, 0] := by rw [CharTwo.neg_eq]
-  have key : ∀ B : Matrix (Fin 2) (Fin 2) F,
-      Bᵀ * !![0, 1; -1, 0] * B = B.det • !![0, 1; -1, 0] := by
-    intro B
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.det_fin_two] <;> ring
-  rw [hneg, key, A.2, one_smul]
-
 end Form
 
 section ShortChart
@@ -155,7 +145,7 @@ theorem blk2_isometry (A : Matrix.SpecialLinearGroup (Fin 2) F) :
       shortG := by
   simp only [blk2, shortG, Matrix.fromBlocks_transpose, Matrix.fromBlocks_multiply,
     Matrix.transpose_zero, Matrix.zero_mul, Matrix.mul_zero, add_zero, zero_add]
-  rw [sl2_transpose_swap]
+  rw [sl2_symp]
 
 variable {G : Matrix ι ι F} {a₁ a₂ b₁ b₂ : ι → F}
 
@@ -271,7 +261,7 @@ theorem coe_shortChartGL_sl2Upper (hT : Gᵀ = G) (halt : ∀ x, x ⬝ᵥ G *ᵥ
   rw [coe_shortChartGL, gramChart]
   congr 1
   ext x y
-  simp [blk2, shortM, shortN, shortCol, shortRow, coe_sl2Upper, Matrix.mul_apply,
+  simp [blk2, shortM, shortN, shortCol, shortRow, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.mul_apply,
     Fintype.sum_sum_type, Fin.sum_univ_two, Matrix.vecMulVec_apply, Matrix.fromBlocks]
   ring
 
@@ -283,7 +273,7 @@ theorem coe_shortChartGL_sl2Lower (hT : Gᵀ = G) (halt : ∀ x, x ⬝ᵥ G *ᵥ
   rw [coe_shortChartGL, gramChart]
   congr 1
   ext x y
-  simp [blk2, shortM, shortN, shortCol, shortRow, coe_sl2Lower, Matrix.mul_apply,
+  simp [blk2, shortM, shortN, shortCol, shortRow, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_apply,
     Fintype.sum_sum_type, Fin.sum_univ_two, Matrix.vecMulVec_apply, Matrix.fromBlocks]
   ring
 
@@ -345,9 +335,9 @@ theorem coe_spTransvection (u : Fin n ⊕ Fin n → F) (c : F) :
         GL (Fin n ⊕ Fin n) F) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
       1 + c • Matrix.vecMulVec u ((Matrix.fromBlocks 0 1 (-1) 0 :
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *ᵥ u) := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun y => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, one_add_smul_vecMulVec_mulVec]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, one_add_smul_vecMulVec_mulVec]
   have h := CFSG.RankThree.PartOne.KCSpFull.spEnd_spTransvection u c y
   rw [CFSG.RankThree.Classical.spEnd_apply, CFSG.RankThree.Classical.spForm_apply] at h
   rw [h, dotProduct_comm ((Matrix.fromBlocks 0 1 (-1) 0 :
@@ -360,30 +350,15 @@ theorem spSL2Hom_sl2Upper (hvw : CFSG.RankThree.Classical.spForm n F v w = 1) (t
     spSL2Hom hvw (sl2Upper t) = CFSG.RankThree.PartOne.KCSpFull.spTransvection v (-t) := by
   have h : sl2Upper t = CFSG.RankThree.PartOne.CTP.u2 t :=
     Matrix.SpecialLinearGroup.ext _ _ fun i j => by
-      rw [coe_sl2Upper, CFSG.RankThree.PartOne.CTP.u2_coe]
+      rw [HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.RankThree.PartOne.CTP.u2_coe]
   rw [h, CFSG.LieType.SeitzGeneration.RootPair.spSL2Hom_u2]
 
 theorem spSL2Hom_sl2Lower (hvw : CFSG.RankThree.Classical.spForm n F v w = 1) (t : F) :
     spSL2Hom hvw (sl2Lower t) = CFSG.RankThree.PartOne.KCSpFull.spTransvection w t := by
   have h : sl2Lower t = CFSG.RankThree.PartOne.CTP.l2 t :=
     Matrix.SpecialLinearGroup.ext _ _ fun i j => by
-      rw [coe_sl2Lower, CFSG.RankThree.PartOne.CTP.l2_coe]
+      rw [HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, CFSG.RankThree.PartOne.CTP.l2_coe]
   rw [h, CFSG.LieType.SeitzGeneration.RootPair.spSL2Hom_l2]
-
-theorem spSL2Hom_injective (hvw : CFSG.RankThree.Classical.spForm n F v w = 1) :
-    Function.Injective (spSL2Hom hvw) := by
-  intro g g' h
-  have hv : ∀ a : Fin 2 → F,
-      (g : Matrix (Fin 2) (Fin 2) F) *ᵥ a = (g' : Matrix (Fin 2) (Fin 2) F) *ᵥ a := by
-    intro a
-    have h1 := CFSG.LieType.SeitzGeneration.RootPair.spEnd_spSL2Hom hvw g (planeEmb v w a)
-    have h2 := CFSG.LieType.SeitzGeneration.RootPair.spEnd_spSL2Hom hvw g' (planeEmb v w a)
-    rw [h] at h1
-    have h3 := congrArg (planeProj v w) (h1.symm.trans h2)
-    rwa [planeProj_ext hvw, planeProj_ext hvw, planeProj_emb hvw] at h3
-  refine Matrix.SpecialLinearGroup.ext g g' fun i j => ?_
-  have h4 := congrFun (hv (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single] using h4
 
 theorem spSL2Hom_sl2Upper_map (hvw : CFSG.RankThree.Classical.spForm n F v w = 1) :
     ((sl2UpperUniSub F).map (spSL2Hom hvw)).map (CFSG.Open.StatedSp n F).subtype =
@@ -439,7 +414,7 @@ theorem exists_models_of_chart {K K' : Type*} [Group K] [Group K'] {D : Universa
         obtain ⟨y, -, hy⟩ := Subgroup.mem_map.mp ht
         exact ⟨y, hy⟩
       · exact hcL t
-    exact hle (by rw [RankOneXfer.closure_sl2Upper_sl2Lower_eq_top]; trivial)
+    exact hle (by rw [HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top]; trivial)
   let e := MonoidHom.ofInjective hι
   let phi' : Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 1) →* K' :=
     e.symm.toMonoidHom.comp (c.codRestrict ι.range hrange)

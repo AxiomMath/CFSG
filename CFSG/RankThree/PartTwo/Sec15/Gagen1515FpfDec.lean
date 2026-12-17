@@ -12,6 +12,7 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec14.Concl142HJ
 public import CFSG.RankThree.PartTwo.Sec16.Item169HJ
 import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,7 +49,7 @@ theorem deltaZero_normalizer_le (h142 : Item142R) (h : Ctx A c L d) :
     (N₀ := L ⊔ V) ?_ ?_ ?_ ?_
   · have hAH : A ≤ H :=
       h.conf.sec15R.toSec13Data.A_le_centralizer.trans
-        (CFSG.Walter.centralizer_singleton_le_normalizer_zpowers c)
+        (ggCentralizer_le_normalizer_zpowers c)
     have hAV : A ≤ Subgroup.normalizer (V : Set G) :=
       hAH.trans (le_normalizer_pPrimeCoreOf 3 H)
     exact (le_inf h.conf.sec15R.toSec13Data.le_normalizer hAV).trans
@@ -59,7 +60,7 @@ theorem deltaZero_normalizer_le (h142 : Item142R) (h : Ctx A c L d) :
     have hO'L : O' ≤ Subgroup.normalizer (L : Set G) :=
       hO'c.trans (centralizer_le_normalizer_of_j2 h.conf.sec15R.toSec14Std h.conf.j2)
     have hO'H : O' ≤ H :=
-      hO'c.trans (CFSG.Walter.centralizer_singleton_le_normalizer_zpowers c)
+      hO'c.trans (ggCentralizer_le_normalizer_zpowers c)
     have hO'V : O' ≤ Subgroup.normalizer (V : Set G) :=
       hO'H.trans (le_normalizer_pPrimeCoreOf 3 H)
     exact (le_inf hO'L hO'V).trans (Subgroup.inf_normalizer_le_normalizer_sup L V)
@@ -77,7 +78,7 @@ theorem sup_inf_centralizer_le
   change (L ⊔ V) ⊓ Subgroup.centralizer ({d} : Set G) ≤ x₀ L d ⊔ V
   have hLH : L ≤ H :=
     h.conf.sec15R.toSec13Data.le_centralizer.trans
-      (CFSG.Walter.centralizer_singleton_le_normalizer_zpowers c)
+      (ggCentralizer_le_normalizer_zpowers c)
   have hLV : L ≤ Subgroup.normalizer (V : Set G) :=
     hLH.trans (le_normalizer_pPrimeCoreOf 3 H)
   have hdL : d ∈ L := h.mem_L

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec79BA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Orders
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Facts2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -88,7 +89,7 @@ theorem sec711M_layer_involution [Finite G] (h36 : Asc82Lemma36) (hP : Asc82Tab6
   have hyN : y ∈ normalizer (L : Set G) := Subgroup.le_normalizer hyL
   have hLy : IsL29 (layerCent L y) := hP.layer_i2 G L hctx.isOm6P y hy2 hyN hyt
   refine ⟨y, hyX, hyL, hy2, ?_, ?_⟩
-  · rw [centralizer_pair_eq_inf]
+  · rw [l5_centralizer_pair]
     exact isComponentIn_pair_layerCent h36 hctx (Or.inr (Or.inl hLy))
   · refine Or.inr ⟨(isComponentIn_layerCent (Or.inr (Or.inl hLy))).isQuasisimple, ?_⟩
     exact Or.inl hLy

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S8SplStep2A
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,8 +16,8 @@ variable {P : Type} [Group P] {V1 V2 : Subgroup P} {φ1 φ2 : (Fin 5 → ZMod 2)
 
 theorem sup_comm_mem (h : S8Data V1 V2 φ1 φ2 α β) {y y' : P} (hy : y ∈ V1 ⊔ V2)
     (hy' : y' ∈ V1 ⊔ V2) : y * y' = y' * y := by
-  obtain ⟨a1, ha1, a2, ha2, rfl⟩ := s8_mem_sup_of_commute h.comm hy
-  obtain ⟨b1, hb1, b2, hb2, rfl⟩ := s8_mem_sup_of_commute h.comm hy'
+  obtain ⟨a1, ha1, a2, ha2, rfl⟩ := exists_mul_of_mem_sup_of_comm h.comm hy
+  obtain ⟨b1, hb1, b2, hb2, rfl⟩ := exists_mul_of_mem_sup_of_comm h.comm hy'
   have h11 : Commute a1 b1 := h.coord1.comm_mem ha1 hb1
   have h12 : Commute a1 b2 := h.comm a1 ha1 b2 hb2
   have h21 : Commute a2 b1 := (h.comm b1 hb1 a2 ha2).symm
@@ -26,7 +27,7 @@ theorem sup_comm_mem (h : S8Data V1 V2 φ1 φ2 α β) {y y' : P} (hy : y ∈ V1 
 theorem act_mod (h : S8Data V1 V2 φ1 φ2 α β) {n y : P} (hn : n ∈ centralizer (V2 : Set P))
     (hy : y ∈ V1 ⊔ V2) : ((n * y * n⁻¹ : P) : P ⧸ V1) = (y : P ⧸ V1) := by
   have := h.normal1
-  obtain ⟨v1, hv1, v2, hv2, rfl⟩ := s8_mem_sup_of_commute h.comm hy
+  obtain ⟨v1, hv1, v2, hv2, rfl⟩ := exists_mul_of_mem_sup_of_comm h.comm hy
   have h2 : n * v2 * n⁻¹ = v2 := by
     rw [← Subgroup.mem_centralizer_iff.mp hn v2 hv2]; group
   have e : n * (v1 * v2) * n⁻¹ = (n * v1 * n⁻¹) * v2 := by
@@ -124,7 +125,7 @@ theorem H_inf_V2 (h : S8Data V1 V2 φ1 φ2 α β) : s8H V2 ⊓ V2 = ⊥ := by
     obtain ⟨w, hw, rfl⟩ := h.coord2.surj y hy
     obtain ⟨a1, a2, hw12⟩ := s8_fin_irred u w hu hw hu0
     rcases hw12 with hw12 | hw12
-    · rw [hw12, h.coord2.mul _ _ (s8_isEvenVec_permVec _ hu) (s8_isEvenVec_permVec _ hu)]
+    · rw [hw12, h.coord2.mul _ _ (kl_even_perm _ hu) (kl_even_perm _ hu)]
       exact mul_mem (htr a1) (htr a2)
     · rw [hw12]; exact htr a1
   have hVH : V1 ⊔ V2 ≤ s8H V2 := sup_le h.V1_le_H hV2H
@@ -157,12 +158,12 @@ theorem H_inf_V2 (h : S8Data V1 V2 φ1 φ2 α β) : s8H V2 ⊓ V2 = ⊥ := by
   intro v hv
   have h4 := h.act2 g v hv
   rw [hcent g hg _ (h.coord2.mem v hv), hg2] at h4
-  exact (h.coord2.eq_of_eq' hv (s8_isEvenVec_permVec _ hv) h4).symm
+  exact (h.coord2.eq_of_eq' hv (kl_even_perm _ hv) h4).symm
 
 theorem H_inf_V (h : S8Data V1 V2 φ1 φ2 α β) : s8H V2 ⊓ (V1 ⊔ V2) = V1 := by
   apply le_antisymm
   · rintro x ⟨hxH, hxV⟩
-    obtain ⟨v1, hv1, v2, hv2, rfl⟩ := s8_mem_sup_of_commute h.comm hxV
+    obtain ⟨v1, hv1, v2, hv2, rfl⟩ := exists_mul_of_mem_sup_of_comm h.comm hxV
     have h2 : v2 ∈ s8H V2 ⊓ V2 := ⟨by
       have := mul_mem (inv_mem (h.V1_le_H hv1)) hxH
       simpa using this, hv2⟩

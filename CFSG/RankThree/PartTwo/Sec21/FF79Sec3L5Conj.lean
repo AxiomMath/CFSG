@@ -53,7 +53,7 @@ theorem mem_layer_quot_iff {A B : Type*} [Group A] [Group B] (e : A ≃* B) (x :
     QuotientGroup.congr _ _ e (pPrimeCore_map_iso 3 e)
   have hq : q (x : A ⧸ pPrimeCore 3 A) = ((e x : B) : B ⧸ pPrimeCore 3 B) := rfl
   rw [← hq]
-  have h := WholeGroup.layer_map_mulEquiv q
+  have h := Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer q
   constructor
   · intro hx
     rw [← h]
@@ -111,7 +111,7 @@ noncomputable def layerQuotEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B
     ↥(layer (A ⧸ pPrimeCore 3 A)) ≃* ↥(layer (B ⧸ pPrimeCore 3 B)) :=
   let q : (A ⧸ pPrimeCore 3 A) ≃* (B ⧸ pPrimeCore 3 B) :=
     QuotientGroup.congr _ _ e (pPrimeCore_map_iso 3 e)
-  (q.subgroupMap (layer _)).trans (MulEquiv.subgroupCongr (WholeGroup.layer_map_mulEquiv q))
+  (q.subgroupMap (layer _)).trans (MulEquiv.subgroupCongr (Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer q))
 
 theorem isLnq_layerQuot {N N' : Type} [Group N] [Group N'] (e : N ≃* N') {n p f : ℕ}
     (h : IsLnq n p f (⊤ : Subgroup ↥(layer (N ⧸ pPrimeCore 3 N)))) :

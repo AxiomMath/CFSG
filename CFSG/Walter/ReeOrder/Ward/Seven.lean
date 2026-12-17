@@ -10,15 +10,6 @@ namespace CFSG.Walter.Ward
 
 open CFSG.SmallDefect CFSG.BlockSectionOrthogonality.Helpers
 
-theorem exists_deg {G : Type} [Group G] {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) :
-    ∃ n : ℕ, 0 < n ∧ χ 1 = n := by
-  obtain ⟨V, _, _, _, ρ, hirr, rfl⟩ := hχ
-  refine ⟨Module.finrank ℂ V, ?_, Representation.char_one ρ⟩
-  have h := blocksIrr_identity_re_pos ⟨ρ.character, ⟨V, inferInstance, inferInstance,
-    inferInstance, ρ, hirr, rfl⟩⟩
-  simp only [Representation.char_one, Complex.natCast_re] at h
-  exact_mod_cast h
-
 theorem conj_one {G : Type} [Group G] {χ : G → ℂ} (hχ : χ ∈ BlocksIrr G) :
     starRingEnd ℂ (χ 1) = χ 1 := by
   obtain ⟨n, -, hn⟩ := exists_deg hχ

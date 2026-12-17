@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G44Fin
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GR41Form
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1GR41Sym
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -53,24 +55,6 @@ theorem s16c1G44_qB_eq_of_qModel_eq {a b : ℕ} (h : qModel true (vec a) = qMode
     qB true a = qB true b := by
   rw [qModel_vec, qModel_vec] at h
   cases ha : qB true a <;> cases hb : qB true b <;> simp_all
-
-theorem s16c1G44_exists_code (g : V₀ ≃ₗ[ZMod 2] V₀) :
-    ∃ m, m < 2 ^ 36 ∧ HasCode (g : V₀ →ₗ[ZMod 2] V₀) m := by
-  have hinj : Function.Injective (fun m : Fin (2 ^ 36) => mat m.val) := by
-    intro m m' h
-    exact Fin.ext (Code.eq_of_mat_eq m.isLt m'.isLt h)
-  have hcard : Fintype.card (Fin (2 ^ 36)) =
-      Fintype.card (Matrix (Fin 6) (Fin 6) (ZMod 2)) := by
-    rw [Fintype.card_fin]
-    show 2 ^ 36 = Fintype.card (Fin 6 → Fin 6 → ZMod 2)
-    simp only [Fintype.card_fun, Fintype.card_fin, ZMod.card]
-    norm_num
-  have hsurj : Function.Surjective (fun m : Fin (2 ^ 36) => mat m.val) := by
-    by_contra hns
-    have hlt := Fintype.card_lt_of_injective_not_surjective _ hinj hns
-    omega
-  obtain ⟨m, hm⟩ := hsurj (LinearMap.toMatrix' (g : V₀ →ₗ[ZMod 2] V₀))
-  exact ⟨m.val, m.isLt, hm.symm⟩
 
 theorem s16c1G44_pack_col {m : ℕ} (hm : m < 2 ^ 36) :
     pack (col m 0) (col m 1) (col m 2) (col m 3) (col m 4) (col m 5) = m := by
@@ -136,7 +120,7 @@ theorem s16c1G44_mem_goodList {g : V₀ ≃ₗ[ZMod 2] V₀} {m : ℕ} (hm : m <
     (hc : HasCode (g : V₀ →ₗ[ZMod 2] V₀) m) (hiso : ∀ v, qModel true (g v) = qModel true v)
     (hfix : g (vec 16) = vec 16) (hgood : ∀ u < 32, qModel true (g (vec u) + vec u) = 0) :
     m ∈ s16c1G44_goodList := by
-  have hact : ∀ n, g (vec n) = vec (act m n) := s16c1G_apply_vec hc
+  have hact : ∀ n, g (vec n) = vec (act m n) := GF2Type.Smith1979W3.Cert690.apply_vec_of_hasCode hc
   have hfull : ∀ v < 64, qB true (act m v) = qB true v ∧
       (v < 32 → qB true (act m v ^^^ v) = false) := by
     intro v hv
@@ -145,7 +129,7 @@ theorem s16c1G44_mem_goodList {g : V₀ ≃ₗ[ZMod 2] V₀} {m : ℕ} (hm : m <
       rw [← hact v]
       exact hiso (vec v)
     · apply s16c1G_qB_eq_false
-      rw [s16c1G_vec_xor, ← hact v]
+      rw [GF2Type.Smith1979W3.Cert690.vec_xor, ← hact v]
       exact hgood v hv32
   have h16 : act m 16 = 16 := by
     apply s16c1G44_vec_inj _ (act_lt m 16) 16 (by norm_num)
@@ -187,8 +171,8 @@ theorem s16c1G44_card_le_four_normal (E : Subgroup (V₀ ≃ₗ[ZMod 2] V₀))
   have htc : HasCode ((refl (vec 16) : V₀ ≃ₗ[ZMod 2] V₀) : V₀ →ₗ[ZMod 2] V₀) s16c1G44_tCode :=
     hasCode_refl 16
   refine s16c1G44_card_le_four_of_pairs E (refl (vec 16)) fun g hg k hk => ?_
-  obtain ⟨mg, hmg, hcg⟩ := s16c1G44_exists_code g
-  obtain ⟨mk, hmk, hck⟩ := s16c1G44_exists_code k
+  obtain ⟨mg, hmg, hcg⟩ := GF2Type.Smith1979W3.Cert690.exists_code g
+  obtain ⟨mk, hmk, hck⟩ := GF2Type.Smith1979W3.Cert690.exists_code k
   have hgk : HasCode ((g * k : V₀ ≃ₗ[ZMod 2] V₀) : V₀ →ₗ[ZMod 2] V₀) (mul mg mk) :=
     hcg.mul hck
   have hkg : HasCode ((k * g : V₀ ≃ₗ[ZMod 2] V₀) : V₀ →ₗ[ZMod 2] V₀) (mul mk mg) :=
@@ -216,7 +200,7 @@ theorem s16c1G44_card_le_four_normal (E : Subgroup (V₀ ≃ₗ[ZMod 2] V₀))
     exact P.mul_mem hx hy
   zero_mem' := P.one_mem
   smul_mem' := fun c x hx => by
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · show Multiplicative.ofAdd ((0 : ZMod 2) • x) ∈ P
       rw [zero_smul]
       exact P.one_mem
@@ -295,9 +279,9 @@ theorem s16c1G44_comm_fix {t e : V₀ ≃ₗ[ZMod 2] V₀} {c : V₀} (hqc : qMo
     have hall : ∀ x, polar (qModel true) x c = 0 := fun x => by
       by_contra hne
       exact hcon ⟨x, hne⟩
-    exact hc0 (forall_polar_of_nondegenerate (qModel_nondegenerate true) c
+    exact hc0 (polar_eq_zero_imp (qModel_nondegenerate true) c
       (fun y => by rw [polar_comm]; exact hall y))
-  have h1 : polar (qModel true) x c = 1 := (zmod2_eq_zero_or_eq_one _).resolve_left hx
+  have h1 : polar (qModel true) x c = 1 := (zmod2_cases _).resolve_left hx
   have htx : t x = x + c := by rw [ht x, h1, one_smul]
   have h2 : e c = polar (qModel true) (e x) c • c := by
     have h3 : e (t x) = t (e x) := by
@@ -305,7 +289,7 @@ theorem s16c1G44_comm_fix {t e : V₀ ≃ₗ[ZMod 2] V₀} {c : V₀} (hqc : qMo
     rw [htx, map_add, ht (e x)] at h3
     exact add_left_cancel h3
   have hec0 : e c ≠ 0 := fun h => hc0 (e.injective (by rw [h, map_zero]))
-  rcases zmod2_eq_zero_or_eq_one (polar (qModel true) (e x) c) with h | h
+  rcases zmod2_cases (polar (qModel true) (e x) c) with h | h
   · rw [h, zero_smul] at h2
     exact absurd h2 hec0
   · rw [h, one_smul] at h2
@@ -317,7 +301,7 @@ theorem s16c1G44_polar_perp : ∀ u < 32, polar (qModel true) (vec u) (vec 16) =
     decide +kernel
   intro u hu
   have h1 := h u hu
-  rw [QuadraticMap.polar, ← s16c1G_vec_xor, qModel_vec, qModel_vec, qModel_vec]
+  rw [QuadraticMap.polar, ← GF2Type.Smith1979W3.Cert690.vec_xor, qModel_vec, qModel_vec, qModel_vec]
   exact h1
 
 theorem s16c1G44_axisBound_lin (E : Subgroup (V₀ ≃ₗ[ZMod 2] V₀))

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.Loc5B
 public import CFSG.GH74.QTGen4.Recog.G23.P7.OpenLeaves
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -163,7 +167,7 @@ theorem leafLoc5 : LeafLoc5 := by
     Subgroup.mem_centralizer_singleton_iff.mpr hz_e0
   have hzC2 : z ∈ Subgroup.centralizer ({e 2} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hz_e2
-  have hc02 : e 0 * e 2 = e 2 * e 0 := loc5_comm_of_rel rel8
+  have hc02 : e 0 * e 2 = e 2 * e 0 := comm_of_form rel8
   have hPH : Psub e ≤ H := by
     apply (Subgroup.closure_le _).mpr
     intro x hx
@@ -335,7 +339,7 @@ theorem leafLoc5 : LeafLoc5 := by
     obtain ⟨x, hx⟩ := exists_ne (1 : ↥Am1)
     have hxA := (hAm1 x.1).mp x.2
     exact loc5_not_central rel5 hz23 (M₁ ⊓ Subgroup.centralizer (M₁ : Set G))
-      (fun a ha => loc5_conj_center he3N1 ha) hc (fun a ha => hM.exp₁ a ha.1)
+      (fun a ha => conj_mem_inf_centralizer_self he3N1 ha) hc (fun a ha => hM.exp₁ a ha.1)
       ⟨x.1, hxA.1, fun h => hx (Subtype.ext h), hxA.2⟩
   obtain ⟨Fix1, hFix1, hFix1card, hK1card⟩ :=
     loc5_tau_part z (e 0) (e 2) M₁ Am1 hM.exp₁ hA1 hσA1 hAm1 hAm1card hdec1 hzN1 hτN1
@@ -349,7 +353,7 @@ theorem leafLoc5 : LeafLoc5 := by
     obtain ⟨x, hx⟩ := exists_ne (1 : ↥Am2)
     have hxA := (hAm2 x.1).mp x.2
     exact loc5_not_central rel3 hzz (M₂ ⊓ Subgroup.centralizer (M₂ : Set G))
-      (fun a ha => loc5_conj_center he1N2 ha) hc (fun a ha => hM.exp₂ a ha.1)
+      (fun a ha => conj_mem_inf_centralizer_self he1N2 ha) hc (fun a ha => hM.exp₂ a ha.1)
       ⟨x.1, hxA.1, fun h => hx (Subtype.ext h), hxA.2⟩
   obtain ⟨Fix2, hFix2, hFix2card, hK2card⟩ :=
     loc5_tau_part z (e 2) (e 0) M₂ Am2 hM.exp₂ hA2 hσA2 hAm2 hAm2card hdec2 hzN2 hτN2
@@ -536,14 +540,14 @@ theorem leafLoc5 : LeafLoc5 := by
     refine Subgroup.mem_inf.mpr ⟨hv1.compl.conj_mem z hzC1 y hy.1, ?_⟩
     have hyc : Commute y (e 2) := Subgroup.mem_centralizer_singleton_iff.mp hy.2
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact loc5_conj_commute hz_e2 hyc.eq
+    exact conj_mul_comm hz_e2 hyc.eq
   have hzY2 : ∀ y ∈ M₂ ⊓ Subgroup.centralizer ({e 0} : Set G),
       z * y * z⁻¹ ∈ M₂ ⊓ Subgroup.centralizer ({e 0} : Set G) := by
     intro y hy
     refine Subgroup.mem_inf.mpr ⟨hv2.compl.conj_mem z hzC2 y hy.1, ?_⟩
     have hyc : Commute y (e 0) := Subgroup.mem_centralizer_singleton_iff.mp hy.2
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact loc5_conj_commute hz_e0 hyc.eq
+    exact conj_mul_comm hz_e0 hyc.eq
   have hnorm0 : ∀ t ∈ Subgroup.zpowers (e 0), ∀ y ∈ M₂ ⊓ Subgroup.centralizer ({e 0} : Set G),
       t * y * t⁻¹ ∈ M₂ ⊓ Subgroup.centralizer ({e 0} : Set G) := by
     intro t ht y hy
@@ -844,7 +848,7 @@ theorem leafLoc5 : LeafLoc5 := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hxord : orderOf x = 3 := orderOf_eq_prime hx3 hx1
     have htxL : e 4 * x * (e 4)⁻¹ ∈ W ⊓ (M₁ ⊓ Subgroup.centralizer (M₁ : Set G)) := by
-      refine Subgroup.mem_inf.mpr ⟨(hW _).mpr ⟨hPbt x hxPb, ?_⟩, loc5_conj_center ht_N1 hxA1⟩
+      refine Subgroup.mem_inf.mpr ⟨(hW _).mpr ⟨hPbt x hxPb, ?_⟩, conj_mem_inf_centralizer_self ht_N1 hxA1⟩
       calc z * (e 4 * x * (e 4)⁻¹) * z⁻¹ = (z * e 4) * x * (z * e 4)⁻¹ := by group
         _ = (e 4 * z) * x * (e 4 * z)⁻¹ := by rw [hzt]
         _ = e 4 * (z * x * z⁻¹) * (e 4)⁻¹ := by group
@@ -896,7 +900,7 @@ theorem leafLoc5 : LeafLoc5 := by
         apply hx'1
         calc g⁻¹ * x * g = c0⁻¹ * (c0 * (g⁻¹ * x * g) * c0⁻¹) * c0 := by group
           _ = 1 := by rw [h]; group
-      have hcp := loc5_card_centralizer_conj (c0 * g⁻¹) x
+      have hcp := nat_card_centralizer_conj (c0 * g⁻¹) x
       have hpeq : (c0 * g⁻¹) * x * (c0 * g⁻¹)⁻¹ = c0 * (g⁻¹ * x * g) * c0⁻¹ := by group
       rw [hpeq] at hcp
       have hbound := hPbound _ hc0 hp1

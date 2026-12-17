@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommFieldFusionNormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,31 +26,11 @@ theorem sixFF_ff6_aux_diagTorus_dSp {K : Type} [Field K] [CharP K 2] {j : antiSp
   ext i k
   fin_cases i <;> fin_cases k <;> simp [GomiFusion.diagMat, Sp4.dSpMat, Matrix.diagonal]
 
-theorem sixFF_ff6_aux_mem_normalizer_zpowers {t g : G}
-    (hC : g ∈ Subgroup.centralizer ({t} : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
-  have ht : g * t * g⁻¹ = t := by
-    rw [Subgroup.mem_centralizer_singleton_iff.1 hC, mul_inv_cancel_right]
-  have ht' : g⁻¹ * t * g = t := by
-    have hC' := Subgroup.mem_centralizer_singleton_iff.1 (inv_mem hC)
-    rw [hC', mul_assoc, inv_mul_cancel, mul_one]
-  have hz : ∀ h : G, h * t * h⁻¹ = t → ∀ x ∈ Subgroup.zpowers t,
-      h * x * h⁻¹ ∈ Subgroup.zpowers t := by
-    intro h hh x hx
-    have hle : Subgroup.zpowers t ≤ (Subgroup.zpowers t).comap (MulAut.conj h).toMonoidHom :=
-      Subgroup.zpowers_le.2 (by
-        show h * t * h⁻¹ ∈ Subgroup.zpowers t
-        rw [hh]; exact Subgroup.mem_zpowers t)
-    exact hle hx
-  refine FieldInvolution.mem_normalizer_of_conj_mem_of_inv (hz g ht) fun x hx => ?_
-  have := hz g⁻¹ (by rw [inv_inv]; exact ht') x hx
-  rwa [inv_inv] at this
-
 theorem sixFF_ff6_aux_normalizer_sup_zpowers {A : Subgroup G} {t g : G}
     (hA : g ∈ Subgroup.normalizer (A : Set G)) (hC : g ∈ Subgroup.centralizer ({t} : Set G)) :
     g ∈ Subgroup.normalizer ((A ⊔ Subgroup.zpowers t : Subgroup G) : Set G) :=
   Subgroup.inf_normalizer_le_normalizer_sup _ _
-    (Subgroup.mem_inf.mpr ⟨hA, sixFF_ff6_aux_mem_normalizer_zpowers hC⟩)
+    (Subgroup.mem_inf.mpr ⟨hA, mem_normalizer_zpowers_of_mem_centralizer hC⟩)
 
 end Aux
 

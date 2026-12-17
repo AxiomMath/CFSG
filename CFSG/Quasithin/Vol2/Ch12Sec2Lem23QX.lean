@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22T
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -12,23 +15,6 @@ open scoped IsMulCommutative commutatorElement
 namespace Lem22
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_pow_eq {V : Subgroup G} {g t : G} (ht : t ∈ Subgroup.normalizer (V : Set G))
-    (heq : ∀ x ∈ V, g * x * g⁻¹ = t * x * t⁻¹) :
-    ∀ m : ℕ, ∀ x ∈ V, g ^ m * x * (g ^ m)⁻¹ = t ^ m * x * (t ^ m)⁻¹ := by
-  intro m
-  induction m with
-  | zero => intro x _; simp
-  | succ k ih =>
-    intro x hx
-    have h1 : t ^ k * x * (t ^ k)⁻¹ ∈ V :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ ht k) x).mp hx
-    calc g ^ (k + 1) * x * (g ^ (k + 1))⁻¹ = g * (g ^ k * x * (g ^ k)⁻¹) * g⁻¹ := by
-          rw [pow_succ']; group
-      _ = g * (t ^ k * x * (t ^ k)⁻¹) * g⁻¹ := by rw [ih x hx]
-      _ = t * (t ^ k * x * (t ^ k)⁻¹) * t⁻¹ := heq _ h1
-      _ = t ^ (k + 1) * x * (t ^ (k + 1))⁻¹ := by rw [pow_succ']; group
 
 namespace Extra3
 
@@ -46,7 +32,7 @@ theorem frattini_le_normalizer_CT (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hmin := Lem7.minParabolic h331 e.hyp hHs
   have hTH : T ≤ H := hmin.isSylow.1
   have hT2 : IsPGroup 2 ↥T := hmin.isSylow.2.1
-  have hQT : Q ≤ T := pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+  have hQT : Q ≤ T := F53Push.pCoreOf_le_of_sylow hmin.isSylow
   have hHQ : H ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
   have hΦP : Φ ≤ P := frattini_map_le P
@@ -56,7 +42,7 @@ theorem frattini_le_normalizer_CT (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   intro f hf
   have hfV : f ∈ Subgroup.normalizer (V : Set G) := e.ΦV hf
   have hfH : f ∈ H := hPH (hΦP hf)
-  refine Sec121Swap.mem_normalizer_of_conj_mem fun c hc => ?_
+  refine mem_normalizer_of_forall_conj_mem fun c hc => ?_
   have hcT : c ∈ T := hc.1
   have hfcV : f * c * f⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -102,7 +88,7 @@ theorem frattini_le_normalizer_CT (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
   have hφk : φ ^ 2 ^ k ∈ Subgroup.centralizer (V : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
-    have h1 := conj_pow_eq (hTV htT) heq (2 ^ k) x hx
+    have h1 := forall_conj_pow_eq (hTV htT) heq (2 ^ k) x hx
     rw [htk] at h1
     simp only [one_mul, inv_one, mul_one] at h1
     calc x * φ ^ 2 ^ k = (φ ^ 2 ^ k * x * (φ ^ 2 ^ k)⁻¹) * φ ^ 2 ^ k := by rw [h1]

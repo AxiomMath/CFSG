@@ -5,6 +5,7 @@ public import CFSG.RankThree.Theta.CompletionCentralizers
 public import CFSG.RankThree.Coprime.ThetaCentralizerSignalizer
 public import CFSG.RankThree.LocalRank.ThetaPlaneCentralLine
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +25,7 @@ theorem raw_plane_containment_of_central_line {p : ℕ} (hp : p.Prime) (A : Subg
     thetaPlaneAlpha p (E.subgroupOf (centralizer ({a} : Set X))) ≤
       solvablePrimeComplementCore (centralizer ({a} : Set X)) p := by
   have : Fact p.Prime := ⟨hp⟩
-  have hAC := commutative_plane_le_element_centralizer A hA.1 a ha
+  have hAC := abelian_actor_le_element_centralizer A hA.1 a ha
   have hkerLe : (QuotientGroup.mk' (centralLine a)).ker ≤
       A.subgroupOf (centralizer ({a} : Set X)) := by
     rw [QuotientGroup.ker_mk']
@@ -44,7 +45,7 @@ theorem raw_plane_containment_of_central_line {p : ℕ} (hp : p.Prime) (A : Subg
     mem_subgroupOf.mpr (hE (mem_subgroupOf.mp hx))
   have hcomm : IsMulCommutative (E.subgroupOf (centralizer ({a} : Set X))) :=
     elementary_plane_commutative_of_le p _ _
-      (isElemAbelian_subgroupOf p A (centralizer ({a} : Set X)) hA) hplaneLe
+      (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf p A (centralizer ({a} : Set X)) hA) hplaneLe
   have hplaneCard : Nat.card (E.subgroupOf (centralizer ({a} : Set X))) = p ^ 2 := by
     rw [← hEcard]
     exact Nat.card_congr (subgroupOfEquivOfLe (hE.trans hAC)).toEquiv

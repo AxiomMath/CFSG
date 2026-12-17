@@ -6,6 +6,8 @@ public import CFSG.Walter.Ree.Model.PSL2
 public import CFSG.LocalAnalysis.SectionRank.OddCover.PSL2
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -188,7 +190,7 @@ theorem small_Ree_central_extension_split (a : ℕ) (ha : 1 ≤ a) (K : Type) [F
       rw [map_commutatorElement, map_commutatorElement]
       have hx : t x = t x * (s x)⁻¹ * s x := by group
       have hy : t y = t y * (s y)⁻¹ * s y := by group
-      rw [hx, hy, CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center (hcen' x)
+      rw [hx, hy, commutatorElement_mul_central' (hcen' x)
         (hcen' y)]
   ·
     change commutator E = ((commutator E).subtype.comp eD.symm.toMonoidHom).range

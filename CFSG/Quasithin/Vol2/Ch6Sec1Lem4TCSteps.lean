@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCFin
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TB
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -38,12 +40,12 @@ theorem sylImg614_spec {K T X : Subgroup G} (hXK : X ≤ K)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsylK : IsSylowTwoOf (T ⊓ K) K :=
     A4.isSylowTwoOf_inf_normal hsyl le_sup_left (sup_le Subgroup.le_normalizer hTK)
-  have hOK : pCoreOf 2 K ≤ T ⊓ K := B6.pCoreOf_two_le_of_isSylowTwoOf hsylK
+  have hOK : pCoreOf 2 K ≤ T ⊓ K := pCoreOf_le_of_isSylowTwoOf hsylK
   have hkerS : (mk614 K).ker ≤ (T ⊓ K).subgroupOf K := by
     intro k hk
     rw [QuotientGroup.ker_mk'] at hk
     rw [Subgroup.mem_subgroupOf]
-    exact hOK (mem_pCoreOf_of_mem_pCore614 hk)
+    exact hOK (Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hk)
   have hH₀K : X ⊔ (T ⊓ K) ≤ K := sup_le hXK inf_le_right
   have hSH : (T ⊓ K).subgroupOf K ≤ (X ⊔ (T ⊓ K)).subgroupOf K := fun k hk => by
     rw [Subgroup.mem_subgroupOf] at hk ⊢
@@ -63,7 +65,7 @@ theorem sylImg614_spec {K T X : Subgroup G} (hXK : X ≤ K)
   have hTKX : T ⊓ K ≤ Subgroup.normalizer (X : Set G) := inf_le_left.trans hTX
   have hXT : X ⊓ (T ⊓ K) = X ⊓ T := by
     rw [inf_comm T K, ← inf_assoc, inf_eq_left.mpr hXK]
-  have h1 := B6.relIndex_sup_eq_of_le_normalizer hTKX
+  have h1 := relIndex_sup_of_le_normalizer_ctl hTKX
   rw [sup_comm] at h1
   have h2 := Subgroup.relIndex_mul_relIndex _ _ _ (inf_le_left : X ⊓ (T ⊓ K) ≤ X)
     (le_sup_left : X ≤ X ⊔ (T ⊓ K))
@@ -220,11 +222,6 @@ theorem not_thompsonJ_le_centralizerMod614 (hT0 : TitsOrderFact) (hB : TitsBasic
     exact hzc
   exact hZne hZbot
 
-omit [Finite G] in
-theorem conjAct_apply614 {V : Subgroup G} (n : Subgroup.normalizer (V : Set G)) (v : V) :
-    ((conjAct V n : MulAut V) v : G) = (n : G) * (v : G) * (n : G)⁻¹ := by
-  rfl
-
 theorem autOn_pCoreOf_le614 {V H : Subgroup G} (_hHV : H ≤ Subgroup.normalizer (V : Set G)) :
     autOn (pCoreOf 2 H) V ≤ pCoreOf 2 (autOn H V) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -280,7 +277,7 @@ theorem zV_le_omegaOne614 (hO3 : L216CoreFact) {T M L V K X : Subgroup G}
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsylKT : IsSylowTwoOf T (K ⊔ T) := h.toHyp5_0_1.isSylowTwoOf le_sup_right
-  have hQT : pCoreOf 2 (K ⊔ T) ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hsylKT
+  have hQT : pCoreOf 2 (K ⊔ T) ≤ T := pCoreOf_le_of_isSylowTwoOf hsylKT
   have hQN : X ⊔ T ≤ Subgroup.normalizer ((pCoreOf 2 (K ⊔ T) : Subgroup G) : Set G) :=
     (sup_le (hXK.trans le_sup_left) le_sup_right).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (K ⊔ T))
@@ -307,7 +304,7 @@ theorem zV_le_omegaOne614 (hO3 : L216CoreFact) {T M L V K X : Subgroup G}
     have hzw : (w : G) * z = z * (w : G) := (Subgroup.mem_centralizer_iff.mp hzC) w hwT
     have hact : (w : G) * z * (w : G)⁻¹ = q * z * q⁻¹ := by
       have := congrArg (fun φ : MulAut V => ((φ ⟨z, hzV⟩ : V) : G)) hwq
-      simp only [conjAct_apply614] at this
+      simp only [Ch4.G2Ru.conjAct_apply_coe] at this
       exact this
     have hz1 : (w : G) * z * (w : G)⁻¹ = z := by
       rw [hzw, mul_assoc, mul_inv_cancel, mul_one]

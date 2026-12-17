@@ -12,13 +12,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.RankThree.Classical2 CFSG.HardMathSupport.Lang.E6Descent
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem ggL45E67_torusElt_pow {F : Type} [Field F]
-    (i : Fin Tag.E6.rank) (u : Fˣ) (m : ℕ) :
-    torusElt Tag.E6 F i u ^ m = torusElt Tag.E6 F i (u ^ m) := by
-  induction m with
-  | zero => rw [pow_zero, pow_zero, torusElt_one]
-  | succ n ih => rw [pow_succ, ih, ← torusElt_mul, ← pow_succ]
-
 private theorem ggL45E67_torusElt_pow_eq_one {K : Type} [Field K]
     (i : Fin Tag.E6.rank)
     {u : Kˣ} {m : ℕ} (hu : u ^ m = 1) :
@@ -88,17 +81,6 @@ private theorem ggL45E67_pow_sub_one {F : Type} [Field F] {ω : Fˣ} {s : ℕ}
     have hlt : 3 ^ (s - 1) < 3 ^ s := Nat.pow_lt_pow_right (by norm_num) (by omega)
     have hle : 3 ^ s ≤ 3 ^ (s - 1) := Nat.le_of_dvd (by positivity) hdvd
     omega
-
-private theorem ggL45E67_mem_map_conj {G : Type} [Group G] (T : Subgroup G) (x y : G) :
-    y ∈ T.map (MulAut.conj x).toMonoidHom ↔ x⁻¹ * y * x ∈ T := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨t, ht, hty⟩
-    rw [← hty, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    convert ht using 1
-    group
-  · intro h
-    exact ⟨x⁻¹ * y * x, h, by rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
 
 private theorem ggL45E67_pair_exists_E6 {K : Type} [Field K] [Finite K]
     {R : Type} [Group R]
@@ -179,7 +161,7 @@ private theorem ggL45E67_twE6_elt
       hD.tor_eq]
     change baseChangeGL (τ := Tag.E6) (algebraMap K Ω) c ∈
       (torusGroup Tag.E6 Ω).map (MulAut.conj x).toMonoidHom
-    rw [ggL45E67_mem_map_conj, hceq,
+    rw [gamma_le_of_le_lift_aux_mem_map_conj, hceq,
       show x⁻¹ * (x * torusElt Tag.E6 Ω i ω * x⁻¹) * x = torusElt Tag.E6 Ω i ω by group]
     exact torusElt_mem_torusGroup i ω
   · have h1 : (⟨c, hc⟩ : ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)) ^ 3 ^ s = 1 := by
@@ -344,7 +326,7 @@ theorem ggL45E67_frame_exists_twE6
   refine ⟨D.map ε.symm, hgood.map ε.symm, ?_, ?_⟩
   · intro r
     rw [E6ThreeModel.FrameData.mem_map_tor, hD.tor_eq]
-    exact ggL45E67_mem_map_conj _ x _
+    exact gamma_le_of_le_lift_aux_mem_map_conj _ x _
   · intro s hs1 hs3
     exact ggL45E67_pair_exists_twE6 hK σ hσ hn h3 Fr hFr hx hζ hD ε s hs1 hs3
 

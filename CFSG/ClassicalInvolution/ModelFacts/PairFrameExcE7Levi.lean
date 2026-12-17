@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE7Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Levi
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -23,7 +24,7 @@ theorem toralCentralizer_le_toralRootGroup_thetaE7 {F : Type} [Field F] (hF : ri
     have h := hw (Pi.single j 1)
     rw [rootChar_thetaDiag, rootChar_thetaDiag] at h
     have h2 : iform thetaE7 (w • Pi.single j 1) = iform (w⁻¹ • thetaE7) (Pi.single j 1) := by
-      rw [← iform_smul_smul w⁻¹ thetaE7 (w • Pi.single j 1), inv_smul_smul]
+      rw [← CFSG.LieType.Chevalley.iform_smul w⁻¹ thetaE7 (w • Pi.single j 1), inv_smul_smul]
     rw [iform_sub_left, ← h2]
     have h3 : (-1 : Fˣ) ^ (iform thetaE7 (w • Pi.single j 1) -
         iform thetaE7 (Pi.single j 1)) = 1 := by
@@ -58,7 +59,7 @@ theorem toralCentralizer_le_toralRootGroup_thetaE7 {F : Type} [Field F] (hF : ri
     exact hle hstab
   have hsθ : rootReflection thetaE7 ∈ kernelReflectionGroup (thetaDiag thetaE7 (-1 : Fˣ)) :=
     rootReflection_mem_kernelReflectionGroup ⟨isRoot_thetaE7, by
-      rw [rootChar_thetaDiag, iform_self_isRoot_E7 isRoot_thetaE7]; simp⟩
+      rw [rootChar_thetaDiag, HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 isRoot_thetaE7]; simp⟩
   rcases hρ with h | h
   · refine hstab w ?_
     calc w • thetaE7 = w • (w⁻¹ • thetaE7) := by rw [h]
@@ -95,8 +96,8 @@ theorem eq_or_iform_eq_zero_of_even_E7 {σ : Fin (Tag.rank .E7) → ℤ} (hσ : 
     by_contra h
     have := iform_self_pos h
     omega
-  have hθ := iform_self_isRoot_E7 isRoot_thetaE7
-  have hσ2 := iform_self_isRoot_E7 hσ
+  have hθ := HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 isRoot_thetaE7
+  have hσ2 := HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hσ
   by_cases h2 : iform thetaE7 σ = 2
   · left
     have : iform (σ - thetaE7) (σ - thetaE7) = 0 := by

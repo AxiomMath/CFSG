@@ -48,6 +48,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.S4S.Inputs
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Defs
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -307,24 +309,17 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
 
 variable {K : Type} [Field K]
 
-theorem pow_sq_of_card [Finite K] {q : ℕ} (hK : Nat.card K = q ^ 2) (u : K) :
-    u ^ (q ^ 2) = u := by
-  have : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = q ^ 2 := by rw [← Nat.card_eq_fintype_card, hK]
-  rw [← hc]
-  exact FiniteField.pow_card u
-
 theorem edge_pow_five_mem [Finite K] {q : ℕ} (hK : Nat.card K = q ^ 2) {σ : K →+* K}
     (hσ : ∀ c, σ c = c ^ q) (g : Kˣ) :
     edge σ (g ^ ((5 : ℤ) - 4 * (q : ℤ))) ∈ torus₀ σ := by
-  have hσσ := sigma_sigma hK hσ
+  have hσσ := LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card hK hσ
   obtain ⟨c, hc⟩ : ∃ c : Kˣ, c = g ^ 3 := ⟨_, rfl⟩
   obtain ⟨α, hα⟩ : ∃ α : Kˣ, α = g ^ (q + 1) := ⟨_, rfl⟩
   have hcK : ((c : K)) = (g : K) ^ 3 := by rw [hc, Units.val_pow_eq_pow_val]
   have hαK : ((α : K)) = (g : K) ^ (q + 1) := by rw [hα, Units.val_pow_eq_pow_val]
   have hσc : σ (c : K) = (c : K) ^ q := hσ _
   have hσα : σ (α : K) = (α : K) := by
-    rw [hσ, hαK, ← pow_mul, show (q + 1) * q = q ^ 2 + q by ring, pow_add, pow_sq_of_card hK,
+    rw [hσ, hαK, ← pow_mul, show (q + 1) * q = q ^ 2 + q by ring, pow_add, pow_sq_card_eq hK,
       ← pow_succ']
   have hrel : (c : K) ^ (q + 1) = (α : K) ^ 3 := by
     rw [hcK, hαK, ← pow_mul, ← pow_mul]; ring_nf
@@ -379,7 +374,7 @@ theorem edge_mem_torus_even [Finite K] {q : ℕ} (hK : Nat.card K = q ^ 2) (hq3 
     {σ : K →+* K} (hσ : ∀ c, σ c = c ^ q) (g : Kˣ) : edge σ g ∈ torus₀ σ := by
   obtain ⟨t, rfl⟩ : ∃ t, q = 3 * t + 1 := ⟨q / 3, by omega⟩
   have h5 := edge_pow_five_mem hK hσ g
-  have h3 : edge σ (g ^ 3) ∈ torus₀ σ := edge_pow_three_mem (sigma_sigma hK hσ) g
+  have h3 : edge σ (g ^ 3) ∈ torus₀ σ := edge_pow_three_mem (LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card hK hσ) g
   have key : g ^ ((5 : ℤ) - 4 * ((3 * t + 1 : ℕ) : ℤ)) * (g ^ 3) ^ (4 * t) = g := by
     rw [← pow_mul, ← zpow_natCast, ← zpow_add]
     have hexp : (5 : ℤ) - 4 * ((3 * t + 1 : ℕ) : ℤ) + ((3 * (4 * t) : ℕ) : ℤ) = 1 := by
@@ -401,11 +396,6 @@ theorem compat_subset_torus_even [Finite K] {q : ℕ} (hq : 2 ≤ q) (hK : Nat.c
 
 
 
-theorem two_pow_mod_three_of_even {n : ℕ} (hev : n % 2 = 0) : 2 ^ n % 3 = 1 := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = 2 * k := ⟨n / 2, by omega⟩
-  rw [pow_mul]
-  norm_num [Nat.pow_mod]
-
 
 theorem diagRealizedOn_E6_even {n : ℕ} (hn : 1 ≤ n) (hev : n % 2 = 0) {K : Type} [Field K]
     [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2) :
@@ -417,7 +407,7 @@ theorem diagRealizedOn_E6_even {n : ℕ} (hn : 1 ≤ n) (hev : n % 2 = 0) {K : T
   have hq : 2 ≤ 2 ^ n :=
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have hq3 : 2 ^ n % 3 = 1 := two_pow_mod_three_of_even hev
+  have hq3 : 2 ^ n % 3 = 1 := two_pow_mod_three_of_even_chev2 hev
   have hC : MarkChev.twistedH TwistTag.E6.tag.cartan (IsRoot TwistTag.E6.tag) K TwistTag.E6.perm
       n = graphFixedRootGroup TwistTag.E6 K σ := by
     rw [twistedH_eq_commutator K .E6 n σ hσ]
@@ -512,12 +502,6 @@ end Labels
 section Canon
 
 open CFSG.Assembly CFSG.StandardType
-
-theorem three_dvd_two_pow_add_one_of_odd {n : ℕ} (hodd : n % 2 = 1) : 3 ∣ 2 ^ n + 1 := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = 2 * k + 1 := ⟨n / 2, by omega⟩
-  apply Nat.dvd_of_mod_eq_zero
-  rw [pow_succ, pow_mul]
-  norm_num [Nat.add_mod, Nat.mul_mod, Nat.pow_mod]
 
 theorem canon_outdiag {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : LargeEvenLabel}
     (hlab : LargeEvenInLambda2 lab) (hns : ¬ LargeEvenSplit16 p lab) :

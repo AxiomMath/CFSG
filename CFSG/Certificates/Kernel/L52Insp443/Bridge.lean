@@ -7,6 +7,10 @@ public import CFSG.Sporadic.Th.TableSpec
 public import CFSG.Certificates.Kernel.Misc.GL52Ech
 import CFSG.Certificates.Kernel.Misc.GL52MatProved
 import CFSG.Certificates.Kernel.Misc.GL52Sol
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Certificates.Kernel.Misc.GL52MatElimProved
+import CFSG.Shared.Certificates.Kernel.Misc.GL52MatProved
 
 public section
 
@@ -15,9 +19,6 @@ namespace CFSG.KC.L52I
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc.GLM CFSG.KC.Misc.GLM.Ech CFSG.KC.Misc.GLM.Pf
   CFSG.Literature.GL52 CFSG.Sporadic.Th CFSG.Sporadic.Th.Native Matrix
 
-theorem andB_true {a b : Bool} : CFSG.KC.Ord.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
 theorem recAnd_iff (p : ℕ → Bool) : ∀ k : ℕ,
     (Nat.rec (motive := fun _ => Bool) true (fun i acc => CFSG.KC.Ord.andB (p i) acc) k : Bool) = true ↔
       ∀ i < k, p i = true
@@ -25,7 +26,7 @@ theorem recAnd_iff (p : ℕ → Bool) : ∀ k : ℕ,
   | k + 1 => by
     change CFSG.KC.Ord.andB (p k) (Nat.rec (motive := fun _ => Bool) true (fun i acc => CFSG.KC.Ord.andB (p i) acc) k) =
       true ↔ _
-    rw [andB_true, recAnd_iff p k]
+    rw [LQT.P.andB_iff, recAnd_iff p k]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | rfl
@@ -47,7 +48,7 @@ theorem recLor_testBit (f : ℕ → ℕ) (hf : ∀ i, f i ≤ 1) : ∀ k j : ℕ
   | k + 1, j => by
     change (Nat.lor (Nat.rec (motive := fun _ => ℕ) 0
       (fun i acc => Nat.lor acc (Nat.shiftLeft (f i) i)) k) (f k <<< k)).testBit j = _
-    rw [lor_testBit, recLor_testBit f hf k j, Nat.testBit_shiftLeft]
+    rw [tb_lor, recLor_testBit f hf k j, Nat.testBit_shiftLeft]
     rcases Nat.lt_trichotomy j k with h | rfl | h
     · have h1 : ¬ (k ≤ j) := by omega
       simp [h, h1, show j < k + 1 by omega]
@@ -63,14 +64,6 @@ theorem recLor_testBit (f : ℕ → ℕ) (hf : ∀ i, f i ≤ 1) : ∀ k j : ℕ
 theorem rowK_lt (c i : ℕ) : rowK c i < 32 := by
   unfold rowK
   exact Nat.lt_of_le_of_lt Nat.and_le_right (by norm_num)
-
-theorem bvo_row' (A : Mat) (i : Fin 5) : bvo 5 0 (rowK (mcode A) i) = A i := by
-  funext j
-  change (if (rowK (mcode A) i).testBit (j + 0) then (1 : ZMod 2) else 0) = A i j
-  rw [Nat.add_zero, rowK_bit, decide_eq_true j.isLt, Bool.true_and, mcode_bit]
-  generalize A i j = x
-  revert x
-  decide
 
 theorem mvK_mcode (A : Mat) {v : ℕ} (hv : v < 32) :
     mvK (mcode A) v < 32 ∧ bvo 5 0 (mvK (mcode A) v) = A *ᵥ bvo 5 0 v := by
@@ -121,13 +114,13 @@ open scoped Classical in
 
 theorem unitK_iff {c : ℕ} : unitK c = true ↔ c < 2 ^ 25 ∧ rankK c = 5 := by
   unfold unitK
-  rw [andB_true, Nat.blt_eq, Nat.beq_eq]
+  rw [LQT.P.andB_iff, Nat.blt_eq, Nat.beq_eq]
   exact Iff.rfl
 
 theorem gD_val {c : ℕ} (h : unitK c = true) : ((gD c : G) : Mat) = mdec c := by
   obtain ⟨hc, hr⟩ := unitK_iff.mp h
   have hu : IsUnit (mdec c) := by
-    rw [isUnit_iff_rank5, ← rankK_mcode, mcode_mdec hc, hr]
+    rw [isUnit_iff_rank5, ← Misc.GLM.rankK_mcode_proved, mcode_mdec hc, hr]
   unfold gD
   rw [dite_eq_left hu]
   rfl
@@ -169,7 +162,7 @@ theorem forall₂_of_tabsK : ∀ {cs : List ℕ} {Ts : List Table}, tabsK cs Ts 
   | [], _ :: _, h => absurd h Bool.false_ne_true
   | _ :: _, [], h => absurd h Bool.false_ne_true
   | c :: cs, T :: Ts, h => by
-    rw [tabsK_cons, andB_true, andB_true] at h
+    rw [tabsK_cons, LQT.P.andB_iff, LQT.P.andB_iff] at h
     obtain ⟨⟨hu, hT⟩, hr⟩ := h
     obtain ⟨h1, h2⟩ := forall₂_of_tabsK hr
     refine ⟨List.Forall₂.cons ?_ h1, ?_⟩
@@ -219,7 +212,7 @@ theorem length_psF (f : ℕ → G) (bs : List ℕ) : (psF f bs).length = (diagK 
 
 theorem card_cent_of_codes (f : ℕ → G) {bs : List ℕ} (hf : ∀ b ∈ bs, mcode ((f b : G) : Mat) = b) :
     Nat.card {g : G // ∀ b ∈ bs, g * f b = f b * g} = solCntK (diagK bs) := by
-  have h := solCnt_sound (psF f bs)
+  have h := Misc.GLM.solCnt_sound_proved (psF f bs)
   rw [codes_psF f hf, length_psF] at h
   rw [solCntK_eq, ← h]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun g => (mem_psF_iff f bs g).symm)

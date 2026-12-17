@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperElt
 import CFSG.RankThree.PartOne.S15K.CentralCover
 public import CFSG.LocalAnalysis.ComponentInitial.BlockNormalizerControl
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -187,7 +188,7 @@ theorem ggStdSubTwoTorusNorm_of_elt {p r : ℕ} (hp : p.Prime) {R : Type} [Group
       exact Subgroup.commutator_mono hYc hYc
     exact hle ⟨k, hk, rfl⟩
   have hKcomp : IsComponentOf K C := by
-    refine ⟨hKC, IsSubnormal.step hKC ?_ (IsSubnormal.refl C), (isQuasisimple_iff _).mpr hKq⟩
+    refine ⟨hKC, IsSubnormal.step hKC ?_ (IsSubnormal.refl C), (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hKq⟩
     rw [Subgroup.normal_subgroupOf_iff hKC]
     intro k c hk hc
     exact hnormK c (fun d hd => hDn _ (hψC c hc) d hd) k hk
@@ -198,7 +199,7 @@ theorem ggStdSubTwoTorusNorm_of_elt {p r : ℕ} (hp : p.Prime) {R : Type} [Group
     rw [hE, hfix]
     exact le_sSup hKcomp
   have hKEeq : K = E :=
-    CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_le hKcomp hEcomp' hKE
+    QTwo.plh_eq_of_isComponentOf_of_le hKcomp hEcomp' hKE
   have hAbC : ∀ a' : A, χ a' ∈ Subgroup.centralizer ({χ a₀} : Set R) := by
     intro a'
     rw [Subgroup.mem_centralizer_singleton_iff]

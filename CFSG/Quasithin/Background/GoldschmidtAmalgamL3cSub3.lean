@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cSub3C
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Red
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -162,7 +164,7 @@ theorem YDat.card_inf_NA_NB (hU : Nat.card (conjClosure V B) = 8)
   have hTA : A ⊓ B ≤ Subgroup.normalizer ((𝐍A : Subgroup D) : Set D) := inf_le_left.trans hAnorm
   have hTB : A ⊓ B ≤ Subgroup.normalizer ((𝐍B : Subgroup D) : Set D) := inf_le_right.trans hBnorm
   have hUM : conjClosure V B ≤ 𝐍A ⊓ 𝐍B := le_inf le_sup_left (g.U_le_NB hsq)
-  have hprod := card_sup_mul_card_inf_of_le_normalizer (hAT.trans hTB)
+  have hprod := card_sup_mul_card_inf_of_normalizes (hAT.trans hTB)
   rw [hcA, hcB] at hprod
   have hsupT : 𝐍A ⊔ 𝐍B ≤ A ⊓ B := sup_le hAT hBT
   have hsupcard : Nat.card ↥(𝐍A ⊔ 𝐍B) ≤ 128 := hT ▸ Subgroup.card_le_of_le hsupT
@@ -269,7 +271,7 @@ theorem YDat.autCoh (hU : Nat.card (conjClosure V B) = 8) (hT : Nat.card ↥(A �
   have hTA : A ⊓ B ≤ Subgroup.normalizer ((𝐍A : Subgroup D) : Set D) := inf_le_left.trans hAnorm
   have hTB : A ⊓ B ≤ Subgroup.normalizer ((𝐍B : Subgroup D) : Set D) := inf_le_right.trans hBnorm
   have hM := d.card_inf_NA_NB g hsq hU hT hyA hy3 hK
-  have hprod := card_sup_mul_card_inf_of_le_normalizer (hAT.trans hTB)
+  have hprod := card_sup_mul_card_inf_of_normalizes (hAT.trans hTB)
   rw [hcA, hcB, hM] at hprod
   have hsupc : Nat.card ↥(𝐍A ⊔ 𝐍B) = 64 := by omega
   have hsupT : 𝐍A ⊔ 𝐍B ≤ A ⊓ B := sup_le hAT hBT
@@ -307,7 +309,7 @@ theorem YDat.autCoh (hU : Nat.card (conjClosure V B) = 8) (hT : Nat.card ↥(A �
       exact (𝐍B).mul_mem hnM.2 hm
     · exact le_inf le_sup_right (g.NB_le_QB hsq)
   refine ⟨hsupT, ?_, ?_, ?_, ?_, ?_⟩
-  · have := card_eq_relIndex_mul hsupT
+  · have := card_eq_relIndex_mul_card hsupT
     rw [hT, hsupc] at this
     omega
   · intro hle
@@ -369,7 +371,7 @@ theorem exists_hKU_of_inf_conjSub_le (h : GoldHyp3 A B z V) (hU : Nat.card (conj
     have h2 := h.card_inf_eq_two_mul_card_pCoreOf_left
     omega
   have hKT : ∀ t ∈ A ⊓ B, conjSub t 𝐊 = 𝐊 := fun t ht =>
-    conjSub_eq_of_mem_normalizer (le_normalizer_coreIn _ _ ht.2)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_coreIn _ _ ht.2)
   have hKy : 𝐊 ⊓ conjSub y 𝐊 ≤ V := by
     rcases coset_decomp h.gold.relIndex_left hyA hyT hy2T hy₁A with ht | ⟨t, ht, rfl⟩ |
         ⟨t, ht, rfl⟩

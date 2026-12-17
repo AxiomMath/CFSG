@@ -86,7 +86,7 @@ theorem exists_mem_cenK_of_kFact (hK : KFactL3OddParabolicInner) {K P : Subgroup
       π (k₀ * ⟨x, hx⟩ * k₀⁻¹) := by
     rw [← hαmk ⟨x, hx⟩, hy, MulAut.conj_apply, map_mul, map_mul, map_inv]
   rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, eq_comm, QuotientGroup.eq] at h1
-  have h2' := (Sec18.mem_pCore_iff_mem_pCoreOf _).mp h1
+  have h2' := (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp h1
   have h2 : (k₀ : G) * x⁻¹ * (k₀ : G)⁻¹ * (d * x * d⁻¹) ∈ CFSG.Open.pCoreOf 2 K := by
     convert h2' using 1
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -135,19 +135,6 @@ theorem exists_two_subgroup_of_le_autIn {H B : Subgroup G} {Q : Subgroup (MulAut
     refine Sec4.mem_autIn_iff.mpr ⟨((w : NB) : G), (w : NB).2, ⟨_, ⟨w, hwP, rfl⟩, rfl⟩, ?_⟩
     have := congrArg Subtype.val hwσ
     exact this
-
-omit [Finite G] in
-theorem exists_pow_eq_mul {K : Subgroup G} {d : G} (hd : d ∈ Subgroup.normalizer (K : Set G))
-    {k : G} (hk : k ∈ K) (m : ℕ) : ∃ k' ∈ K, (d * k) ^ m = d ^ m * k' := by
-  induction m with
-  | zero => exact ⟨1, K.one_mem, by simp⟩
-  | succ m ih =>
-    obtain ⟨k', hk', he⟩ := ih
-    refine ⟨d⁻¹ * k' * d * k, K.mul_mem ?_ hk, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp (inv_mem hd) k').mp hk'
-      simpa using this
-    · rw [pow_succ, he, pow_succ]
-      group
 
 end Res6
 

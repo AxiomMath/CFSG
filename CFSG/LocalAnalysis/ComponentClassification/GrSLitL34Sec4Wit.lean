@@ -1,8 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCover
-public import Certificates.Certificate22900
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverAutBase
+import Certificates.Kernel.L34Cov.Wit22900
+public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4WitCertInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,7 +19,7 @@ structure WitParts : Prop where
   syl : syl3WitOK = true
 
 theorem witParts : WitParts :=
-  ⟨Certificates.certificate22900.1, Certificates.certificate22900.2⟩
+  ⟨CertificateChecks.KernelL34Cov.facts22900.1, CertificateChecks.KernelL34Cov.facts22900.2⟩
 
 theorem cv_witSpec
     {s : List (Fin 2 × Bool) × ℕ × ℕ × ℕ} (hs : s ∈ witSpecs) :
@@ -37,18 +39,6 @@ theorem sigma_witU : sigma (cv witU) = wordPerm (tg 4) := by
     show abPerm zTwo = abPerm (zword 0 1 0) by simp [zword, wpow], abPerm_zword, mul_one,
     mul_one]
 
-private theorem tabRep_rep_inv' {k : ℕ} (hk : k < wReps.length) :
-    TabRep (invTab 42 (wordTab (wReps.getD k []))) (wordPerm (wReps.getD k []))⁻¹ := by
-  have hk' : k < (wordTabs wReps).size := by rw [size_wordTabs]; exact hk
-  have hrep := tabRep_wordTabs wReps hk
-  rw [← List.getD_eq_getElem _ [] hk] at hrep
-  have h := invsOK_spec parabolicParts.invs hk' hrep
-  have he : ((wordTabs wReps).map (invTab 42))[k]! = invTab 42 (wordTab (wReps.getD k [])) := by
-    rw [getElem!_pos _ k (by simpa using hk'), Array.getElem_map,
-      ← getElem!_pos (wordTabs wReps) k hk', wordTabs_getElem! wReps hk,
-      List.getD_eq_getElem _ [] hk]
-  rwa [he] at h
-
 private theorem tabRep_invTab_of_invOK3 {x : Tab} {g : Equiv.Perm (Fin 42)}
     (h : invOK3 x = true) (hx : TabRep x g) : TabRep (invTab 42 x) g⁻¹ := by
   simp only [invOK3, Bool.and_eq_true, beq_iff_eq] at h
@@ -60,28 +50,9 @@ private theorem tabRep_r3Conj {k : ℕ} (hk : k < wReps.length) :
   have hy : TabRep (wordTab (wReps.getD k [])) ((wordPerm (wReps.getD k []))⁻¹)⁻¹ := by
     rw [_root_.inv_inv]
     exact tabRep_wordTab _
-  have h := (tabRep_rep_inv' hk).conjTab tabRep_r₃ hy
+  have h := (L34Facts.tabRep_rep_inv hk).conjTab tabRep_r₃ hy
   rw [_root_.inv_inv] at h
   exact h
-
-private theorem conj_normalizes_aux' {X : Type*} [Group X] {T : Subgroup X} {y b r : X}
-    (hbN : b ∈ normalizer (T : Set X))
-    (hr : ∀ t ∈ T, (y * b)⁻¹ * (r * (y * b * t * (y * b)⁻¹) * r⁻¹) * (y * b) ∈ T) :
-    ∀ t ∈ T, y⁻¹ * r * y * t * (y⁻¹ * r * y)⁻¹ ∈ T := by
-  intro t ht
-  have h1 := hr _ ((mem_normalizer_iff''.mp hbN t).mp ht)
-  refine (mem_normalizer_iff''.mp hbN _).mpr ?_
-  have e : b⁻¹ * (y⁻¹ * r * y * t * (y⁻¹ * r * y)⁻¹) * b =
-      (y * b)⁻¹ * (r * (y * b * (b⁻¹ * t * b) * (y * b)⁻¹) * r⁻¹) * (y * b) := by group
-  rw [e]
-  exact h1
-
-private theorem conj_iff_aux' {X : Type*} [Group X] {T : Subgroup X} {c y b : X}
-    (hd : c⁻¹ * y * b ∈ normalizer (T : Set X)) (t : X) :
-    (y * b)⁻¹ * t * (y * b) ∈ T ↔ c⁻¹ * t * c ∈ T := by
-  rw [mem_normalizer_iff''.mp hd (c⁻¹ * t * c)]
-  have e : (c⁻¹ * y * b)⁻¹ * (c⁻¹ * t * c) * (c⁻¹ * y * b) = (y * b)⁻¹ * t * (y * b) := by group
-  rw [e]
 
 theorem exists_conj_T0_of_r3
     {s : Equiv.Perm (Fin 42)} (hs : s ∈ S)
@@ -92,10 +63,10 @@ theorem exists_conj_T0_of_r3
   have hz := conj_normalizes_aux' (B0_le_normalizer hbB) hr
   have hr3 : r₃⁻¹ = r₃ := inv_eq_of_mul_eq_one_right r₃_mul_self
   have hsyl := witParts.syl
-  simp only [syl3WitOK, allBelow_eq_true] at hsyl
+  simp only [syl3WitOK, KS.BfsReplay.allBelow_iff] at hsyl
   rcases Bool.or_eq_true _ _ ▸ hsyl k hk with hnot | hwit
   · exfalso
-    simp only [r3NotNormalizes, anyBelow_eq_true] at hnot
+    simp only [r3NotNormalizes, KS.MaxD2.anyBelow_iff] at hnot
     obtain ⟨i, hi, hni⟩ := hnot
     have hi' : i < wT₀.length := by rwa [size_wordTabs] at hi
     have hzrep := tabRep_r3Conj hk

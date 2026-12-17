@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNA6Gen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNLift
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -17,12 +20,8 @@ variable {G₁ G₂ : Type} [Group G₁] [Group G₂] {ι : G₁ →* G₂}
 theorem nineFrattini_map (hι : Function.Injective ι) (Z : Subgroup G₁) :
     (nineFrattini Z).map ι = nineFrattini (Z.map ι) := by
   unfold nineFrattini
-  rw [← NFW.map_frattini_mulEquiv (Z.equivMapOfInjective _ hι), map_map, map_map]
+  rw [← map_frattini_mulEquiv (Z.equivMapOfInjective _ hι), map_map, map_map]
   rfl
-
-theorem mem_normalizer_map_iff (hι : Function.Injective ι) {H : Subgroup G₁} {t : G₁} :
-    ι t ∈ normalizer ((H.map ι : Subgroup G₂) : Set G₂) ↔ t ∈ normalizer (H : Set G₁) :=
-  ⟨NFA6.mem_normalizer_of_map hι, NFA6.mem_normalizer_map⟩
 
 theorem irredOnFrattiniQuot_map_iff (hι : Function.Injective ι) {S Z : Subgroup G₁} :
     IrredOnFrattiniQuot (S.map ι) (Z.map ι) ↔ IrredOnFrattiniQuot S Z := by
@@ -32,7 +31,7 @@ theorem irredOnFrattiniQuot_map_iff (hι : Function.Injective ι) {S Z : Subgrou
   · have hinv : ∀ s ∈ S.map ι ⊓ normalizer ((Z.map ι : Subgroup G₂) : Set G₂),
         ∀ y ∈ W.map ι, s * y * s⁻¹ ∈ W.map ι := by
       rintro _ ⟨⟨s, hs, rfl⟩, hsN⟩ _ ⟨w, hw, rfl⟩
-      refine ⟨s * w * s⁻¹, hW s ⟨hs, (mem_normalizer_map_iff hι).1 hsN⟩ w hw, ?_⟩
+      refine ⟨s * w * s⁻¹, hW s ⟨hs, (mem_normalizer_map_iff_of_injective hι).1 hsN⟩ w hw, ?_⟩
       simp [map_mul, map_inv]
     rcases h (W.map ι) (map_mono hΦW) (map_mono hWZ) hinv with h1 | h1
     · exact Or.inl (map_injective hι h1)
@@ -42,7 +41,7 @@ theorem irredOnFrattiniQuot_map_iff (hι : Function.Injective ι) {S Z : Subgrou
     rw [map_le_map_iff_of_injective hι] at hΦW hWZ
     have hinv : ∀ s ∈ S ⊓ normalizer (Z : Set G₁), ∀ y ∈ W₀, s * y * s⁻¹ ∈ W₀ := by
       intro s hs w hw
-      have h1 := hW (ι s) ⟨mem_map_of_mem ι hs.1, (mem_normalizer_map_iff hι).2 hs.2⟩ (ι w)
+      have h1 := hW (ι s) ⟨mem_map_of_mem ι hs.1, (mem_normalizer_map_iff_of_injective hι).2 hs.2⟩ (ι w)
         (mem_map_of_mem ι hw)
       rwa [← map_inv, ← map_mul, ← map_mul, mem_map_iff_mem hι] at h1
     rcases h W₀ hΦW hWZ hinv with h1 | h1
@@ -180,13 +179,6 @@ section Conj
 
 variable {X : Type} [Group X]
 
-theorem conjSub_eq_of_mem_normalizer {n : X} {M : Subgroup X}
-    (hn : n ∈ normalizer (M : Set X)) : conjSub n M = M :=
-  mem_normalizer_iff_map_conj_eq.mp hn
-
-theorem conjSub_eq_of_mem {g : X} {M : Subgroup X} (hg : g ∈ M) : conjSub g M = M :=
-  conjSub_eq_of_mem_normalizer (le_normalizer hg)
-
 @[expose] def orb (C M : Subgroup X) : Subgroup X := ⨆ c : C, conjSub (c : X) M
 
 theorem conjSub_le_orb {C M : Subgroup X} {c : X} (hc : c ∈ C) : conjSub c M ≤ orb C M :=
@@ -223,13 +215,13 @@ theorem conjSub_orb_le {C M Nm : Subgroup X} (hNm : Nm ≤ normalizer (M : Set X
   refine iSup_le fun i => ?_
   obtain ⟨j, hj, n, hn, he⟩ := hg i i.2
   have h : (conjSub (i : X) M).map (MulAut.conj g).toMonoidHom = conjSub j M := by
-    rw [← conjSub, ← conjSub_mul, he, conjSub_mul, conjSub_eq_of_mem_normalizer (hNm hn)]
+    rw [← conjSub, ← conjSub_mul, he, conjSub_mul, Quasithin.conjSub_eq_self152 (hNm hn)]
   rw [h]
   exact conjSub_le_orb hj
 
 theorem le_normalizer_orb {C M Nm T : Subgroup X} (hNm : Nm ≤ normalizer (M : Set X))
     (hT : ∀ t ∈ T, PermBy C Nm t) : T ≤ normalizer (orb C M : Set X) :=
-  NFW.le_normalizer_of_conj_mem fun t ht _ hx => conjSub_orb_le hNm (hT t ht) (mul_mem_conjSub hx)
+  le_normalizer_of_forall_conj fun t ht _ hx => conjSub_orb_le hNm (hT t ht) (mul_mem_conjSub hx)
 
 end Conj
 

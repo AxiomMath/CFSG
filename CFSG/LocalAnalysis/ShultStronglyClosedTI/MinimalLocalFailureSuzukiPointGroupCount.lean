@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSuzukiPointGroupSemilinear
+import CFSG.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -10,19 +11,15 @@ open scoped Pointwise
 
 variable {G : Type} [Group G]
 
-theorem card_eq_relIndex_mul_card {A K : Subgroup G} (h : A ≤ K) :
-    Nat.card K = A.relIndex K * Nat.card A := by
-  rw [← Subgroup.relIndex_mul_card, inf_eq_left.mpr h]
-
 variable [Finite G]
 
 theorem odd_relIndex_of_card {H B J L M : Subgroup G} (hBH : B ≤ H) (hJB : J ≤ B) (hLJ : L ≤ J)
     (hMH : M ≤ H) {q N : ℕ} (hq : 0 < q) (hHB : B.relIndex H = q ^ 3 * N) (hN : Odd N)
     (hBJ : Odd (J.relIndex B)) (hJL : Odd (L.relIndex J))
     (hM : Nat.card M = q ^ 3 * Nat.card L) : Odd (M.relIndex H) := by
-  have h1 := card_eq_relIndex_mul_card hMH
-  rw [card_eq_relIndex_mul_card hBH, card_eq_relIndex_mul_card hJB,
-    card_eq_relIndex_mul_card hLJ, hHB, hM] at h1
+  have h1 := asf_card_eq_relIndex_mul hMH
+  rw [asf_card_eq_relIndex_mul hBH, asf_card_eq_relIndex_mul hJB,
+    asf_card_eq_relIndex_mul hLJ, hHB, hM] at h1
   have hpos : 0 < q ^ 3 * Nat.card L := Nat.mul_pos (pow_pos hq 3) Nat.card_pos
   have h2 : M.relIndex H = N * (J.relIndex B * L.relIndex J) := by
     apply Nat.eq_of_mul_eq_mul_right hpos
@@ -58,9 +55,9 @@ theorem relIndex_sup_eq {T J P : Subgroup G} (hTJ : T ≤ Subgroup.centralizer (
   have hTP : T ≤ Subgroup.centralizer (P : Set G) :=
     hTJ.trans (Subgroup.centralizer_le hPJ)
   have hinfP : T ⊓ P = ⊥ := eq_bot_iff.mpr ((inf_le_inf_left T hPJ).trans hinf.le)
-  have h1 := card_eq_relIndex_mul_card (sup_le_sup_left hPJ T)
+  have h1 := asf_card_eq_relIndex_mul (sup_le_sup_left hPJ T)
   rw [card_sup_of_commute hTJ hinf, card_sup_of_commute hTP hinfP,
-    card_eq_relIndex_mul_card hPJ] at h1
+    asf_card_eq_relIndex_mul hPJ] at h1
   have hpos : 0 < Nat.card T * Nat.card P := Nat.mul_pos Nat.card_pos Nat.card_pos
   apply Nat.eq_of_mul_eq_mul_right hpos
   rw [← h1]

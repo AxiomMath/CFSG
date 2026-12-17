@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.H2.Recog1b
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.H2.Recog2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -17,7 +18,7 @@ theorem mem_normalizer (cfg : H2Cfg G t v J) (hF : fittingSubgroup G = ⊥)
     (hs : H2Two G t v J S₁) (φ : ↥S₁ ≃* alternatingGroup (Fin 5)) (g : G) :
     g ∈ normalizer (S₁ : Set G) := by
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  rcases hs.comps _ (isComponent_conj hs.comp₁ g) with h | h
+  rcases hs.comps _ (CGT.PushingUpLit.CGT6.isComponent_map_conj hs.comp₁ g) with h | h
   · exact h
   · exfalso
     have hMleC : (jOne t S₁).map (MulAut.conj g).toMonoidHom ≤
@@ -41,7 +42,7 @@ theorem mem_normalizer (cfg : H2Cfg G t v J) (hF : fittingSubgroup G = ⊥)
       rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
       exact card_jOne cfg hF hs φ
     have hle := Subgroup.card_le_of_le hMleS
-    rw [hcard, card_of_equiv_alt5 φ] at hle
+    rw [hcard, card_of_alt5 φ] at hle
     exact absurd hle (by decide)
 
 theorem exists_equiv (cfg : H2Cfg G t v J) (hF : fittingSubgroup G = ⊥)

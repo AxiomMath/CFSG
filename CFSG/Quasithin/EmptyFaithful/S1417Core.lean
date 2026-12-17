@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.EmptyFaithful.S1412
 public import CFSG.Quasithin.EmptyFaithful.S1417Factor
 public import CFSG.Quasithin.EmptyFaithful.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -96,7 +99,7 @@ theorem core_K (h : quasithinQTFE14Cat G T Mc) (hM : InM T M) (hV : IsTwoReduced
   have h3 : m ∈ Subgroup.centralizer ({u₀.val} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact mul_inv_eq_iff_eq_mul.mp h2
-  exact centralizer_singleton_le_mc h hu₂ (fun h1 => hu₁ (IntMod.val_injective (by simpa using h1))) h3
+  exact S14110.centralizer_singleton_le_mc h hu₂ (fun h1 => hu₁ (IntMod.val_injective (by simpa using h1))) h3
 
 theorem core_fix_eq_bot (h : quasithinQTFE14Cat G T Mc) (hM : InM T M) (hV : IsTwoReducedIn M V)
     (hS : BlockSystem (autI hVe M) (autI hVe (thompsonJ M)) I)
@@ -125,7 +128,7 @@ theorem core_fix_eq_bot (h : quasithinQTFE14Cat G T Mc) (hM : InM T M) (hV : IsT
     rcases hcase with hne | h2
     · exact hne
     · exfalso
-      obtain ⟨s, -, -, hsu⟩ := exists_eq_of_card_eq_two h2
+      obtain ⟨s, -, -, hsu⟩ := exists_of_card_two h2
       have e1 : z.val = s := (hsu _ hzZ).resolve_left hz1'
       have e2 : w.val = s := (hsu _ hwZ).resolve_left hw1'
       exact hzw (IntMod.val_injective (e1.trans e2.symm))
@@ -140,7 +143,7 @@ theorem core_fix_eq_bot (h : quasithinQTFE14Cat G T Mc) (hM : InM T M) (hV : IsT
     have h3 : y ∈ Subgroup.centralizer ({z.val} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact mul_inv_eq_iff_eq_mul.mp h2
-    exact centralizer_singleton_le_mc h hzZ hz1' h3
+    exact S14110.centralizer_singleton_le_mc h hzZ hz1' h3
   have hK := core_K h hM hV hS hr
   have hMle : M ≤ Mc := by
     intro m hm
@@ -176,7 +179,7 @@ theorem ne_mc_of_two_Z {z w : G} (hz : z ∈ quasithinOmegaOneCenter T)
   rcases hcase with hne | h2
   · exact hne
   · exfalso
-    obtain ⟨s, -, -, hsu⟩ := exists_eq_of_card_eq_two h2
+    obtain ⟨s, -, -, hsu⟩ := exists_of_card_two h2
     exact hzw (((hsu _ hz).resolve_left hz1).trans ((hsu _ hw).resolve_left hw1).symm)
 
 private theorem sup_le_normalizer_left {W : Type*} [CommGroup W] {L₁ L₂ : Subgroup (MulAut W)}
@@ -295,9 +298,9 @@ theorem core_two (h : quasithinQTFE14Cat G T Mc) (hM : InM T M) (hV : IsTwoReduc
   ·
     exfalso
     have hfixL₁ : ∀ g ∈ L₁ ⊔ L₂, B1.conjAut g L₁ = L₁ := fun g hg =>
-      conjAut_eq_iff_mem_normalizer.mpr (sup_le_normalizer_left hc hg)
+      H13.A6.A6Tv.conjAut_eq_iff.mpr (sup_le_normalizer_left hc hg)
     have hfixL₂ : ∀ g ∈ L₁ ⊔ L₂, B1.conjAut g L₂ = L₂ := fun g hg =>
-      conjAut_eq_iff_mem_normalizer.mpr (sup_le_normalizer_right hc hg)
+      H13.A6.A6Tv.conjAut_eq_iff.mpr (sup_le_normalizer_right hc hg)
     have hst₁ : ∀ g ∈ autI hVe T, ∀ u ∈ commV L₁, g u ∈ commV L₁ := by
       intro g hg u hu
       have hgX : g ∈ autI hVe M := autI_mono hVe hTM hg
@@ -326,7 +329,7 @@ theorem core_two (h : quasithinQTFE14Cat G T Mc) (hM : InM T M) (hV : IsTwoReduc
       have hmN : m ∈ Subgroup.normalizer (V : Set G) := hMN hm
       have hX : convI hVe ⟨m, hmN⟩ ∈ autI hVe M := convI_mem_autI hVe hm hmN
       have hX' : convI hVe ⟨m, hmN⟩ ∈ L₁ ⊔ L₂ := hXeq ▸ hX
-      obtain ⟨l₁, hl₁, l₂, hl₂, hprod⟩ := exists_mul_of_mem_sup_of_commute hc hX'
+      obtain ⟨l₁, hl₁, l₂, hl₂, hprod⟩ := mem_sup_of_comm hc hX'
       have hl₁Y : l₁ ∈ autI hVe (thompsonJ M) := hY ▸ Subgroup.mem_sup_left hl₁
       have hl₂Y : l₂ ∈ autI hVe (thompsonJ M) := hY ▸ Subgroup.mem_sup_right hl₂
       obtain ⟨m₁, hm₁, hm₁eq⟩ := (mem_autI hVe).1 hl₁Y
@@ -340,7 +343,7 @@ theorem core_two (h : quasithinQTFE14Cat G T Mc) (hM : InM T M) (hV : IsTwoReduc
         group
       have hkC : (kN : G) ∈ Subgroup.centralizer (V : Set G) := (convI_eq_one_iff hVe kN).1 hkconv
       have hkMc : (kN : G) ∈ Mc := by
-        refine centralizer_singleton_le_mc h hz₁Z hz₁1' ?_
+        refine S14110.centralizer_singleton_le_mc h hz₁Z hz₁1' ?_
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact (Subgroup.mem_centralizer_iff.mp hkC _ z₁.val_mem).symm
       have hm₁Mc : (m₁ : G) ∈ Mc := by
@@ -351,7 +354,7 @@ theorem core_two (h : quasithinQTFE14Cat G T Mc) (hM : InM T M) (hV : IsTwoReduc
           have := convI_apply_val hVe m₁ z₂
           rw [e1] at this
           exact this.symm
-        refine centralizer_singleton_le_mc h hz₂Z hz₂1' ?_
+        refine S14110.centralizer_singleton_le_mc h hz₂Z hz₂1' ?_
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact mul_inv_eq_iff_eq_mul.mp e2
       have hm₂Mc : (m₂ : G) ∈ Mc := by
@@ -362,7 +365,7 @@ theorem core_two (h : quasithinQTFE14Cat G T Mc) (hM : InM T M) (hV : IsTwoReduc
           have := convI_apply_val hVe m₂ z₁
           rw [e1] at this
           exact this.symm
-        refine centralizer_singleton_le_mc h hz₁Z hz₁1' ?_
+        refine S14110.centralizer_singleton_le_mc h hz₁Z hz₁1' ?_
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact mul_inv_eq_iff_eq_mul.mp e2
       have hm_eq : m = (m₁ : G) * (m₂ : G) * (kN : G) := by

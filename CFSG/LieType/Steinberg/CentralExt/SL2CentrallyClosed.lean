@@ -4,6 +4,10 @@ public import CFSG.LieType.Steinberg.CentralExt.TorusLift
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.SLTwo
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,24 +18,12 @@ namespace CFSG.LieType.Steinberg.CentralExt.SL2Closed
 
 variable {k : Type} [Field k] [Finite k]
 
-omit [Field k] in
-theorem exists_four_of_five_le (hk : 5 ≤ Nat.card k) : ∃ s : Finset k, s.card = 4 := by
-  have : Fintype k := Fintype.ofFinite k
-  obtain ⟨s, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset k)) (n := 4)
-    (by rw [Finset.card_univ, Fintype.card_eq_nat_card]; omega)
-  exact ⟨s, hs.2⟩
-
-theorem exists_sq_ne_one (hk : 5 ≤ Nat.card k) : ∃ u : k, u ≠ 0 ∧ u ^ 2 ≠ 1 := by
-  obtain ⟨l, hl⟩ := LinearGroups.field_scalar_with_nontrivial_square (exists_four_of_five_le hk)
-  refine ⟨l, l.ne_zero, fun h => hl (Units.ext ?_)⟩
-  simpa using h
-
 omit [Finite k] in
 theorem sl2_cells_one : ∀ a t : k, t ≠ 0 → (sl2Rels k).x a * (sl2Rels k).h t = 1 →
     a = 0 ∧ t = 1 := by
   intro a t ht h
   have h' := congrArg (fun M : SpecialLinearGroup (Fin 2) k => (M : Matrix (Fin 2) (Fin 2) k)) h
-  simp only [Matrix.SpecialLinearGroup.coe_mul, sl2Rels_x, coe_sl2Upper, coe_sl2Rels_h ht,
+  simp only [Matrix.SpecialLinearGroup.coe_mul, sl2Rels_x, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, coe_sl2Rels_h ht,
     Matrix.SpecialLinearGroup.coe_one] at h'
   have h00 := congrFun (congrFun h' 0) 0
   have h01 := congrFun (congrFun h' 0) 1
@@ -44,7 +36,7 @@ theorem sl2_cells_two : ∀ a b t : k, t ≠ 0 →
     (sl2Rels k).x a * (sl2Rels k).w 1 * (sl2Rels k).x b * (sl2Rels k).h t ≠ 1 := by
   intro a b t ht h
   have h' := congrArg (fun M : SpecialLinearGroup (Fin 2) k => (M : Matrix (Fin 2) (Fin 2) k)) h
-  simp only [Matrix.SpecialLinearGroup.coe_mul, sl2Rels_x, coe_sl2Upper, coe_sl2Rels_h ht,
+  simp only [Matrix.SpecialLinearGroup.coe_mul, sl2Rels_x, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, coe_sl2Rels_h ht,
     coe_sl2Rels_w one_ne_zero, Matrix.SpecialLinearGroup.coe_one] at h'
   have h10 := congrFun (congrFun h' 1) 0
   simp [Matrix.mul_apply, Fin.sum_univ_two] at h10
@@ -75,8 +67,8 @@ theorem ker_eq_bot_of_section {U E : Type*} [Group U] [Group E] [Group.IsPerfect
   have hcomm : ∀ u v : U, ⁅u, v⁆ ∈ σ.range := fun u v => by
     have e1 : ⁅u, v⁆ = ⁅σ (f u), σ (f v)⁆ := by
       conv_lhs => rw [hdec u, hdec v]
-      rw [TorusLift.commutatorElement_mul_central_left (hker (hz u)),
-        TorusLift.commutatorElement_mul_central_right (hker (hz v))]
+      rw [commutatorElement_mul_center_left (hker (hz u)),
+        commutator_mul_central_right (hker (hz v))]
     rw [e1, ← map_commutatorElement]
     exact ⟨_, rfl⟩
   have hrange : σ.range = ⊤ := by
@@ -116,7 +108,7 @@ theorem sl2_hopfMultiplier_mulEquiv_ker
     (hker : q.ker ≤ Subgroup.center (SpecialLinearGroup (Fin 2) k)) :
     Nonempty (CFSG.RankThree.PerfectCover.hopfMultiplier X ≃* q.ker) := by
   have : Group.IsPerfect (SpecialLinearGroup (Fin 2) k) :=
-    LinearGroups.special_linear_dimension_two_perfect (exists_four_of_five_le hk)
+    LinearGroups.special_linear_dimension_two_perfect (exists_card_eq_four hk)
   have : Group.IsPerfect X := Group.IsPerfect.ofSurjective hq
   exact ⟨MulEquiv.ofBijective _ (hopfMultiplierToKer_bijective q hq hker fun π hπ hcen =>
     sl2_exists_section_of_central hk hk9 hπ hcen)⟩

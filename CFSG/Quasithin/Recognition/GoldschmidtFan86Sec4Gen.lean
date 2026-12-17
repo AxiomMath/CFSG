@@ -8,39 +8,6 @@ namespace CFSG.Quasithin.Fan86
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_of_characteristic {R K : Subgroup G} (hKR : K ≤ R)
-    (hchar : (K.subgroupOf R).Characteristic) {n : G} (hn : n ∈ Subgroup.normalizer (R : Set G)) :
-    n ∈ Subgroup.normalizer (K : Set G) := by
-  have key : ∀ n ∈ Subgroup.normalizer (R : Set G), ∀ x ∈ K, n * x * n⁻¹ ∈ K := by
-    intro n hn x hx
-    let φ : R ≃* R := R.normalizerMonoidHom ⟨n, hn⟩
-    have hfix := Subgroup.characteristic_iff_map_eq.mp hchar φ
-    have hy : (⟨x, hKR hx⟩ : R) ∈ K.subgroupOf R := hx
-    have hyK : φ ⟨x, hKR hx⟩ ∈ K.subgroupOf R := by
-      rw [← hfix]
-      exact Subgroup.mem_map_of_mem _ hy
-    have := R.normalizerMonoidHom_apply_apply_coe ⟨n, hn⟩ ⟨x, hKR hx⟩
-    exact this ▸ hyK
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key n hn x, fun hx => ?_⟩
-  have := key n⁻¹ (inv_mem hn) _ hx
-  simpa [mul_assoc] using this
-
-theorem mem_normalizer_of_normal_subgroupOf {K M : Subgroup G} (hKM : K ≤ M)
-    (hN : (K.subgroupOf M).Normal) {g : G} (hg : g ∈ M) :
-    g ∈ Subgroup.normalizer (K : Set G) := by
-  have key : ∀ g ∈ M, ∀ x ∈ K, g * x * g⁻¹ ∈ K := by
-    intro g hg x hx
-    have hx' : (⟨x, hKM hx⟩ : M) ∈ K.subgroupOf M := hx
-    have := hN.conj_mem _ hx' ⟨g, hg⟩
-    exact this
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
 theorem exists_mem_normalizer_not_mem {p : ℕ} [Fact p.Prime] {B R : Subgroup G} [Finite B]
     (hB : IsPGroup p B) (hRB : R ≤ B) (hne : ∃ x ∈ B, x ∉ R) :
     ∃ n ∈ B, n ∉ R ∧ n ∈ Subgroup.normalizer (R : Set G) := by
@@ -51,7 +18,7 @@ theorem exists_mem_normalizer_not_mem {p : ℕ} [Fact p.Prime] {B R : Subgroup G
     refine lt_top_iff_ne_top.2 fun h => hxR ?_
     have : (⟨x, hxB⟩ : B) ∈ R.subgroupOf B := h ▸ Subgroup.mem_top _
     exact this
-  obtain ⟨n', hn', hn'R⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
+  obtain ⟨n', hn', hn'R⟩ := exists_mem_notMem_of_lt (hnc _ hlt)
   refine ⟨n'.1, n'.2, hn'R, ?_⟩
   have key : ∀ m : B, m ∈ Subgroup.normalizer ((R.subgroupOf B : Subgroup B) : Set B) →
       ∀ x ∈ R, (m : G) * x * (m : G)⁻¹ ∈ R := by

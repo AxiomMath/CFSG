@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOPlusEight
 public import CFSG.RankThree.SteinbergR3ECAEvenD4Centralizer
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -119,7 +121,7 @@ end Swap
 open CFSG.RankThree.EvenD4Centralizer in
 theorem omegaPlusEightThreeA1Similarity : OmegaPlusEightThreeA1Similarity := by
   intro K _ _ _ _ hSL β _ hL
-  obtain ⟨f, hf, hK⟩ := CFSG.RankThree.PartOne.KCOrthogonalAut.exists_card_eq_pow K
+  obtain ⟨f, hf, hK⟩ := card_eq_pow_ringChar K
   rw [ringChar.eq K 2] at hK
   have hmod : StatedClassicalModel (StatedProj (StatedOmega (StatedQuadPlus 4 K))) .POmegaPlus 4
       2 f := ⟨⟨Nat.prime_two, hf, le_rfl⟩, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
@@ -160,7 +162,7 @@ theorem omegaPlusEightThreeA1Similarity : OmegaPlusEightThreeA1Similarity := by
   have hu : coordinateQuadPlus 4 K (ρ u₀) = 1 := by rw [hr]; exact hq1 0
   have hv : coordinateQuadPlus 4 K (ρ v₀) = 1 := by rw [hr]; exact hq1 1
   have huv : polar (coordinateQuadPlus 4 K) (ρ u₀) (ρ v₀) = 0 := by
-    rw [polar_map_isometry ρ hr, hpol]
+    rw [polar_iso ρ hr, hpol]
     simp [u₀]
   have hlin : LinearIndependent K ![ρ u₀, ρ v₀] := by
     refine LinearIndependent.pair_iff.mpr fun s t hst => ?_
@@ -178,7 +180,7 @@ theorem omegaPlusEightThreeA1Similarity : OmegaPlusEightThreeA1Similarity := by
         (Fin (2 + 2) ⊕ Fin (2 + 2)) K (g₀ : GL (Fin (2 + 2) ⊕ Fin (2 + 2)) K) x) :=
       statedDerivedReindexEquiv_vector (plusIndexEquiv 4) (quadPlus 4 K) (coe_quadPlus 4 K) g₀ x
     have h2 := hvec (ρ x)
-    rw [polar_map_isometry ρ hr, polar_map_isometry ρ hr, hpol, hpol] at h2
+    rw [polar_iso ρ hr, polar_iso ρ hr, hpol, hpol] at h2
     change matrixLinearEquiv ĝ.val (ρ x) = matrixLinearEquiv g'.val (ρ x)
     rw [h1, h2, hg₀x x]
     simp only [map_add, map_smul]

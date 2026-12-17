@@ -37,7 +37,7 @@ private theorem s16k_mulVecAddEquiv_apply {K : Type} [Field K] {ι : Type}
     s16k_mulVecAddEquiv M v = (M : Matrix ι ι K) *ᵥ v := by
   change ((Matrix.toLinearEquiv' (M : Matrix ι ι K) (Units.invertible M) :
     Module.End K (ι → K)) : (ι → K) → (ι → K)) v = (M : Matrix ι ι K) *ᵥ v
-  rw [Matrix.toLinearEquiv'_apply, Matrix.toLin'_apply]
+  rw [Matrix.toLinearEquiv'_apply, Matrix.mulVecLin_apply]
 
 private noncomputable def s16k_mulVecMulEquiv {K : Type} [Field K] {ι : Type}
     [Fintype ι] [DecidableEq ι] (M : GL ι K) :

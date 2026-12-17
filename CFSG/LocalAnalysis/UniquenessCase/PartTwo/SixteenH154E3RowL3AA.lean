@@ -18,31 +18,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W]
 
-private theorem s16h_card_sec_of_l3Data [Finite W] {L : Subgroup (MulAut W)} {I Z : Subgroup W}
-    (D : CFSG.Quasithin.L3Data L I Z) (hZI : Z ≤ I) :
-    Nat.card (Sec I Z) = 8 := by
-  classical
-  have hβ := Subgroup.card_ker_mul_card_range D.β
-  have hker : D.β.ker = Z.subgroupOf I := by
-    ext u
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    exact D.ker_β u
-  have hkerCard : Nat.card ↥D.β.ker = Nat.card ↥Z := by
-    rw [hker]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZI).toEquiv
-  have hrange : D.β.range = ⊤ := MonoidHom.range_eq_top.mpr D.β_surj
-  have hrangeCard : Nat.card ↥D.β.range = 8 := by
-    rw [hrange, Subgroup.card_top]
-    exact CFSG.Quasithin.L3Data.card_vec
-  have hI : Nat.card ↥I = Nat.card ↥Z * 8 := by
-    rw [hkerCard, hrangeCard] at hβ
-    exact hβ.symm
-  have hsec := CFSG.Quasithin.card_sec_mul (V := W) (W := I) (U := Z) hZI
-  have hpos : 0 < Nat.card ↥Z := Nat.card_pos
-  have : Nat.card (Sec I Z) * Nat.card ↥Z = 8 * Nat.card ↥Z := by
-    rw [hsec, hI]; ring
-  exact Nat.eq_of_mul_eq_mul_right hpos this
-
 private noncomputable def s16h_secEquivOfL3Data [Finite W] {L : Subgroup (MulAut W)}
     {I Z : Subgroup W} (D : CFSG.Quasithin.L3Data L I Z) (_hZI : Z ≤ I) :
     Sec I Z ≃* Multiplicative CFSG.Quasithin.L3.Vec := by
@@ -93,21 +68,6 @@ private theorem s16h_secEquivOfL3Data_secHom [Finite W] {L : Subgroup (MulAut W)
 
 private def s16h_img (Z I U : Subgroup W) : Subgroup (Sec U Z) :=
   Subgroup.map (QuotientGroup.mk' (Z.subgroupOf U)) (I.subgroupOf U)
-
-private theorem s16h_iSup_fin_two {α : Type*} [CompleteLattice α] (f : Fin 2 → α) :
-    (⨆ i, f i) = f 0 ⊔ f 1 := by
-  apply le_antisymm
-  · refine iSup_le fun i => ?_
-    fin_cases i <;> simp
-  · exact sup_le (le_iSup _ _) (le_iSup _ _)
-
-private theorem s16h_iSup_ne_zero {α : Type*} [CompleteLattice α] (f : Fin 2 → α) :
-    (⨆ (j : Fin 2) (_ : j ≠ 0), f j) = f 1 := by
-  apply le_antisymm
-  · refine iSup_le fun j => iSup_le fun hj => ?_
-    have hj1 : j = 1 := by fin_cases j <;> simp_all
-    rw [hj1]
-  · exact le_iSup_of_le 1 (le_iSup_of_le (by norm_num) le_rfl)
 
 private theorem s16h_img_inf_eq_bot [Finite W] {Z I J U : Subgroup W}
     (_hZI : Z ≤ I) (hZJ : Z ≤ J) (_hIU : I ≤ U) (_hJU : J ≤ U) (hinf : I ⊓ J ≤ Z) :
@@ -163,65 +123,6 @@ private theorem s16h_img_card [Finite W] {L : Subgroup (MulAut W)} {Z I U : Subg
       exact ⟨x, Subtype.ext hx⟩⟩
   rw [← Nat.card_congr e]
   exact s16h_card_sec_of_l3Data D hZI
-
-private theorem s16h_eq_of_mul_eq_mul {Q : Type*} [CommGroup Q] {A B : Subgroup Q}
-    (hinf : A ⊓ B = ⊥) {a a' b b' : Q} (ha : a ∈ A) (ha' : a' ∈ A) (hb : b ∈ B) (hb' : b' ∈ B)
-    (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have hA : a'⁻¹ * a ∈ A := mul_mem (A.inv_mem ha') ha
-  have hB : b' * b⁻¹ ∈ B := mul_mem hb' (B.inv_mem hb)
-  have hbot : a'⁻¹ * a ∈ (⊥ : Subgroup Q) := by
-    rw [← hinf]
-    refine ⟨hA, ?_⟩
-    rw [h1]
-    exact hB
-  have h2 : a'⁻¹ * a = 1 := Subgroup.mem_bot.mp hbot
-  have haeq : a = a' := by
-    calc a = a' * (a'⁻¹ * a) := by group
-      _ = a' * 1 := by rw [h2]
-      _ = a' := mul_one _
-  have hbeq : b = b' := by
-    rw [haeq] at h
-    exact mul_left_cancel h
-  exact ⟨haeq, hbeq⟩
-
-private theorem s16h_card_dvd_of_free {G X : Type*} [Group G] [Finite G] [MulAction G X] [Finite X]
-    (hfree : ∀ g : G, g ≠ 1 → ∀ x : X, g • x ≠ x) : Nat.card G ∣ Nat.card X := by
-  classical
-  have : Fintype G := Fintype.ofFinite G
-  have : Fintype X := Fintype.ofFinite X
-  have hsum := MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group G X
-  have hfixed : ∀ g : G, Fintype.card (MulAction.fixedBy X g) =
-      if g = 1 then Fintype.card X else 0 := by
-    intro g
-    by_cases hg : g = 1
-    · subst hg
-      rw [ite_eq_left rfl]
-      have hone : MulAction.fixedBy X (1 : G) = Set.univ := by
-        ext x
-        simp
-      exact Fintype.card_congr ((Set.equivOfEq hone).trans (Equiv.Set.univ X))
-    · rw [ite_eq_right hg]
-      have hempty : MulAction.fixedBy X g = ∅ := by
-        ext x
-        constructor
-        · intro hx
-          exact (hfree g hg x ((MulAction.mem_fixedBy).mp hx)).elim
-        · intro hx
-          simp at hx
-      have : IsEmpty ↥(MulAction.fixedBy X g) := by
-        refine ⟨fun x => ?_⟩
-        have hx : (x : X) ∈ (∅ : Set X) := hempty ▸ x.2
-        simp at hx
-      exact Fintype.card_eq_zero_iff.mpr inferInstance
-  rw [Finset.sum_congr rfl (fun g _ => hfixed g)] at hsum
-  rw [Finset.sum_ite_eq' Finset.univ (1 : G) (fun _ => Fintype.card X)] at hsum
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  simp only [Finset.mem_univ, ite_true] at hsum
-  exact ⟨_, by rw [hsum, mul_comm]⟩
 
 theorem s16h_twoNat_covering [Finite W] {L : Subgroup (MulAut W)} {U Z : Subgroup W}
     (hS : SumOfNat (fun H U Z => CFSG.Quasithin.BinaryNaturalSL H U Z 3 1) L U Z 2)

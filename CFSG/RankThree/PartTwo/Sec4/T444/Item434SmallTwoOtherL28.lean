@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporKit
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISL28
 import CFSG.RankThree.PartTwo.KFacts.K71L28Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,7 +52,7 @@ theorem psl28_eq_bot_of_normalizes_conj {u : PSL(2, GaloisField 2 3)} (hu3 : u ^
   rw [eq_bot_iff]
   intro ν hν
   rw [Subgroup.mem_bot]
-  obtain ⟨y, rfl⟩ := KFacts.exists_conj_of_pow_eq_one_psl28 hY3 (KFacts.pow_card_eq_one_of_mem hν)
+  obtain ⟨y, rfl⟩ := KFacts.exists_conj_of_pow_eq_one_psl28 hY3 (pow_card_eq_one_of_mem hν)
   have hy : y ∈ Y₀ := hν
   rw [hY₀bot, Subgroup.mem_bot] at hy
   rw [hy, map_one]
@@ -65,7 +67,7 @@ theorem exists_conj_mem_map_quotConj_l28 (h : Ctx434Core G A M Q)
   choose g σ hgσ using fun β : MulAut PSL(2, GaloisField 2 3) =>
     KFacts.exists_pglAction_mul_psl2FieldAut β
   have hcard : 9 ≤ Nat.card (A.map (quotConj e₀)) := by
-    rw [Item434Spor.card_map_quotConj h e₀]
+    rw [Item434Cover.card_map_quotConj_eq h e₀]
     rcases h.card_layerStar with h9 | ⟨h27, -⟩ <;> omega
   have : Finite (GaloisField 2 3 ≃+* GaloisField 2 3) :=
     Nat.finite_of_card_ne_zero (by rw [KFacts.card_ringAut_galoisField_two_three]; norm_num)

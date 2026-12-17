@@ -3,16 +3,13 @@ module
 public import CFSG.RankThree.PartOne.CTP.Su4Det
 public import CFSG.RankThree.PartOne.CTP.Su4Node
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.LieType.TitsSimplicity
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
 public import CFSG.RankThree.PartOne.CTP.Su4Plane
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 public section
 

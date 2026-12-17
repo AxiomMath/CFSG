@@ -14,32 +14,6 @@ namespace KD8ab
 
 open KD7
 
-theorem aff8_comm_k8 : ∀ u : (ZMod 8)ˣ, ∀ b : ZMod 8, dbit8 b = 1 →
-    aff8 u b * k8 * (aff8 u b)⁻¹ * k8⁻¹ ≠ 1 := by decide
-
-theorem aff8_comm_refl_even : ∀ u : (ZMod 8)ˣ, ∀ c e : ZMod 8, dbit8 e = 0 →
-    aff8 u c * aff8 (-1) e = aff8 (-1) e * aff8 u c → dbit8 c = 0 := by decide
-
-theorem R8_comm_refl_one : ∀ c e : ZMod 8, dbit8 e = 0 →
-    aff8 1 (2 * c) * aff8 (-1) e = aff8 (-1) e * aff8 1 (2 * c) →
-      aff8 1 (2 * c) = 1 ∨ aff8 1 (2 * c) = z8 := by decide
-
-theorem R8_comm_refl_neg : ∀ c e : ZMod 8, dbit8 e = 0 →
-    aff8 (-1) (2 * c) * aff8 (-1) e = aff8 (-1) e * aff8 (-1) (2 * c) →
-      aff8 (-1) (2 * c) = aff8 (-1) e ∨ aff8 (-1) (2 * c) = z8 * aff8 (-1) e := by decide
-
-theorem R8_comm_refl {u : (ZMod 8)ˣ} {c e : ZMod 8} (hu : u = 1 ∨ u = -1) (he : dbit8 e = 0)
-    (h : aff8 u (2 * c) * aff8 (-1) e = aff8 (-1) e * aff8 u (2 * c)) :
-    aff8 u (2 * c) = 1 ∨ aff8 u (2 * c) = z8 ∨ aff8 u (2 * c) = aff8 (-1) e ∨
-      aff8 u (2 * c) = z8 * aff8 (-1) e := by
-  rcases hu with rfl | rfl
-  · rcases R8_comm_refl_one c e he h with h1 | h1
-    · exact Or.inl h1
-    · exact Or.inr (Or.inl h1)
-  · rcases R8_comm_refl_neg c e he h with h1 | h1
-    · exact Or.inr (Or.inr (Or.inl h1))
-    · exact Or.inr (Or.inr (Or.inr h1))
-
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L}
   {C : A.CaseKD} (S : KDBase A C)
 
@@ -47,7 +21,7 @@ theorem B_eq : S.B = zpowers S.z ⊔ zpowers t ⊔ zpowers S.k := Sec7.closure_t
 
 theorem B_le_T : S.B ≤ A.T := by
   rw [B_eq]
-  exact sup_le (sup_le (zpowers_le.mpr (z_mem_T S)) (zpowers_le.mpr A.t_mem_T))
+  exact sup_le (sup_le (zpowers_le.mpr (KD46.z_mem_T S)) (zpowers_le.mpr A.t_mem_T))
     (zpowers_le.mpr C.k_mem)
 
 theorem B_comm_R {b r : X} (hb : b ∈ S.B) (hr : r ∈ A.R) : b * r = r * b := by
@@ -82,10 +56,10 @@ theorem B_comm_B {b c : X} (hb : b ∈ S.B) (hc : c ∈ S.B) : b * c = c * b := 
 
 theorem elemAbelianTwo_B : ElemAbelianTwo S.B := by
   have hzt : ElemAbelianTwo (zpowers S.z ⊔ zpowers t : Subgroup X) :=
-    Sec7.elemAbelianTwo_sup (elemAbelianTwo_z S) (SD.t_sq (A := A))
+    ComponentClassification.HSDihedral.elem_sup_zpowers (elemAbelianTwo_z S) (SD.t_sq (A := A))
       fun _ ha => comm_zpowers_z S A.t_mem_T ha
   rw [B_eq]
-  refine Sec7.elemAbelianTwo_sup hzt C.k_sq fun a ha => ?_
+  refine ComponentClassification.HSDihedral.elem_sup_zpowers hzt C.k_sq fun a ha => ?_
   have hle : (zpowers S.z ⊔ zpowers t : Subgroup X) ≤ centralizer ({S.k} : Set X) := by
     refine sup_le (zpowers_le.mpr ?_) (zpowers_le.mpr ?_) <;> rw [mem_centralizer_singleton_iff]
     · exact (z_comm_T S C.k_mem).symm
@@ -113,12 +87,12 @@ theorem exists_eq_of_mem_TE {g : X} (hg : g ∈ S.TE) :
     ∃ r ∈ A.R, ∃ a e : ℕ, a < 2 ∧ e < 2 ∧ g = r * t ^ a * S.k ^ e := by
   have hgT : g ∈ A.T := ((mem_TE_iff S).mp hg).1
   have hgk : S.k * g = g * S.k := ((mem_TE_iff S).mp hg).2 S.k (Frame.k_mem_B)
-  obtain ⟨u, b, hub⟩ := SDKD.ψX_mem_H8 (A := A) hgT
-  rcases SDKD.dbit8_eq b with hb | hb
+  obtain ⟨u, b, hub⟩ := SD.ψX_mem_H8' (A := A) hgT
+  rcases L2KD.dbit8_eq b with hb | hb
   · obtain ⟨r, hr, a, e, ha, he, hg', -⟩ := SDKD.exists_eq_of_mem_T C hgT hub.symm hb
     exact ⟨r, hr, a, e, ha, he, hg'⟩
   · exfalso
-    apply aff8_comm_k8 u b hb
+    apply KD8ab.aff8_comm_k8 u b hb
     have hgk' : C.k * g = g * C.k := hgk
     have h1 : g * C.k * g⁻¹ * C.k⁻¹ = 1 := by rw [← hgk']; group
     have h2 := SD.ψX_comm hgT C.k_mem
@@ -129,19 +103,14 @@ theorem TE_eq : S.TE = A.R ⊔ S.B := by
   apply le_antisymm
   · intro g hg
     obtain ⟨r, hr, a, e, -, -, rfl⟩ := exists_eq_of_mem_TE S hg
-    exact mul_mem (mul_mem (mem_sup_left hr) (pow_mem (mem_sup_right Frame.t_mem_B) a))
-      (pow_mem (mem_sup_right Frame.k_mem_B) e)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left hr) (pow_mem (Subgroup.mem_sup_right Frame.t_mem_B) a))
+      (pow_mem (Subgroup.mem_sup_right Frame.k_mem_B) e)
   · refine sup_le (fun r hr => (mem_TE_iff S).mpr ⟨hr.1, fun b hb => B_comm_R S hb hr⟩)
       (fun b hb => (mem_TE_iff S).mpr ⟨B_le_T S hb, fun c hc => B_comm_B S hc hb⟩)
 
 theorem R_le_TE : A.R ≤ S.TE := by rw [TE_eq]; exact le_sup_left
 
 theorem B_le_TE : S.B ≤ S.TE := by rw [TE_eq]; exact le_sup_right
-
-theorem TE_le_T : S.TE ≤ A.T := inf_le_left
-
-theorem central_of_mem_B {b g : X} (hb : b ∈ S.B) (hg : g ∈ S.TE) : b * g = g * b :=
-  ((mem_TE_iff S).mp hg).2 b hb
 
 theorem commutator_TE {g h : X} (hg : g ∈ S.TE) (hh : h ∈ S.TE) :
     g * h * g⁻¹ * h⁻¹ = 1 ∨ g * h * g⁻¹ * h⁻¹ = S.z := by
@@ -172,7 +141,7 @@ theorem commutator_TE {g h : X} (hg : g ∈ S.TE) (hh : h ∈ S.TE) :
   rw [hc]
   have hm : r * r' * r⁻¹ * r'⁻¹ ∈ A.R :=
     mul_mem (mul_mem (mul_mem hr hr') (inv_mem hr)) (inv_mem hr')
-  rcases SD.comm_mem_R8 (SD.ψX_mem_R8 hr) (SD.ψX_mem_R8 hr') with h | h
+  rcases L2K.comm_mem_R8 (SD.ψX_mem_R8 hr) (SD.ψX_mem_R8 hr') with h | h
   · left
     refine SD.eq_one_of_ψX hm ?_
     rw [SD.ψX_comm hr.1 hr'.1, h]
@@ -182,12 +151,12 @@ theorem commutator_TE {g h : X} (hg : g ∈ S.TE) (hh : h ∈ S.TE) :
 
 theorem mem_TE_of_comm_refl {r g : X} (h : IsRefl S r) (hg : g ∈ A.T) (hgr : g * r = r * g) :
     g ∈ S.TE := by
-  obtain ⟨u, c, huc⟩ := SDKD.ψX_mem_H8 (A := A) hg
+  obtain ⟨u, c, huc⟩ := SD.ψX_mem_H8' (A := A) hg
   obtain ⟨e, he, hψr⟩ := h.ψX
   have hc : aff8 u c * aff8 (-1) e = aff8 (-1) e * aff8 u c := by
     rw [huc, ← hψr, ← SD.ψX_mul hg h.mem.1, ← SD.ψX_mul h.mem.1 hg, hgr]
   obtain ⟨s, hs, a, e', -, -, rfl, -⟩ :=
-    SDKD.exists_eq_of_mem_T C hg huc.symm (aff8_comm_refl_even u c e he hc)
+    SDKD.exists_eq_of_mem_T C hg huc.symm (KD8ab.aff8_comm_refl_even u c e he hc)
   refine mul_mem (mul_mem (R_le_TE S hs) (pow_mem (B_le_TE S Frame.t_mem_B) a))
     (pow_mem (B_le_TE S Frame.k_mem_B) e')
 
@@ -209,12 +178,12 @@ theorem mem_E_of_comm {r g : X} (h : IsRefl S r) (hg : g ∈ S.TE) (hgr : g * r 
     obtain ⟨e', he', hψr⟩ := h.ψX
     have hc : aff8 u (2 * c) * aff8 (-1) e' = aff8 (-1) e' * aff8 u (2 * c) := by
       rw [hψs, ← hψr, ← SD.ψX_mul hs.1 h.mem.1, ← SD.ψX_mul h.mem.1 hs.1, hsr]
-    rcases R8_comm_refl hu he' hc with h1 | h1 | h1 | h1 <;> rw [hψs] at h1
+    rcases KD8ab.R8_comm_refl hu he' hc with h1 | h1 | h1 | h1 <;> rw [hψs] at h1
     · rw [SD.eq_one_of_ψX hs h1]; exact one_mem _
     · rw [SD.eq_of_ψX_eq hs (z_mem_R S) (h1.trans (ψX_z S).symm)]; exact Frame.z_mem_E r
     · rw [SD.eq_of_ψX_eq hs h.mem (h1.trans hψr.symm)]; exact Frame.yi_mem_E r
     · rw [SD.eq_of_ψX_eq hs (mul_mem (z_mem_R S) h.mem)
-        (by rw [h1, SD.ψX_mul (z_mem_T S) h.mem.1, ψX_z S, hψr])]
+        (by rw [h1, SD.ψX_mul (KD46.z_mem_T S) h.mem.1, ψX_z S, hψr])]
       exact mul_mem (Frame.z_mem_E r) (Frame.yi_mem_E r)
   rw [show s * t ^ a * S.k ^ e = s * (t ^ a * S.k ^ e) by group]
   exact mul_mem hsE hbE
@@ -232,7 +201,7 @@ theorem mem_T_of_mem_T₁ {T₁ : Subgroup X} (h4 : S.Sec4 T₁) {g : X} (hg : g
   rw [hn, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same] at hcard
   have heq : A.T = H := Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [hcard, hn])
   rw [heq]
-  exact mem_sup_right (mem_zpowers g)
+  exact Subgroup.mem_sup_right (mem_zpowers g)
 
 theorem mem_TE_of_mem_T₁ {T₁ : Subgroup X} (h4 : S.Sec4 T₁) {g : X} (hg : g ∈ T₁)
     (hgt : g * t = t * g) (hgk : g * S.k = S.k * g) : g ∈ S.TE :=
@@ -258,3 +227,18 @@ variable {S} in
 end KD8ab
 
 end CFSG.OddStandard.SmallF3.L33.KD
+
+end
+
+namespace CFSG.OddStandard.SmallF3.L33.KD.KD8ab
+open CFSG
+open Subgroup
+open KD7
+variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t L} {C : A.CaseKD} (S : KDBase A C)
+
+public theorem B_le_E (r : X) : S.B ≤ S.E r := by
+  rw [B_eq]
+  exact sup_le (sup_le (zpowers_le.mpr (Frame.z_mem_E r)) (zpowers_le.mpr (Frame.t_mem_E r)))
+    (zpowers_le.mpr (Frame.k_mem_E r))
+
+end CFSG.OddStandard.SmallF3.L33.KD.KD8ab

@@ -305,3 +305,45 @@ end IsPrimeCyclicTIHyp
 end
 
 end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson.PrimeFixedTIPGroupTransport
+open Subgroup
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G] {L : Subgroup G}
+
+public theorem isCyclic_map_subtype {X : Subgroup ↥L} (hX : IsCyclic ↥X) :
+    IsCyclic ↥(X.map L.subtype) :=
+  isCyclic_of_surjective
+    (X.equivMapOfInjective L.subtype (Subgroup.subtype_injective L)).toMonoidHom
+    (X.equivMapOfInjective L.subtype (Subgroup.subtype_injective L)).surjective
+
+end CFSG.FeitThompson.PrimeFixedTIPGroupTransport
+
+namespace CFSG.FeitThompson
+
+public theorem _root_.CFSG.FeitThompson.Proofs.isCyclic_subgroupOf_of_isCyclic {X : Type*} [Group X] {A B : Subgroup X} (h : A ≤ B)
+    (hA : IsCyclic A) : IsCyclic (A.subgroupOf B) :=
+  isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe h).symm
+    (Subgroup.subgroupOfEquivOfLe h).symm.surjective
+
+end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson.Proofs
+open Subgroup
+open CFSG.FeitThompson (IsTIWithNormalizer)
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G]
+
+public theorem centralizer_singleton_le_of_isTIWithNormalizer
+    {D : Set G} {L : Subgroup G} (h : IsTIWithNormalizer D L) {y : G} (hy : y ∈ D) :
+    centralizer {y} ≤ L := by
+  intro c hc
+  by_contra hcL
+  refine Set.disjoint_left.1 (h.disjoint_conj_image c hcL) hy ⟨y, hy, ?_⟩
+  have hcy : c * y = y * c := mem_centralizer_singleton_iff.1 hc
+  simp only [MulAut.conj_apply]
+  rw [hcy, mul_inv_cancel_right]
+
+end CFSG.FeitThompson.Proofs

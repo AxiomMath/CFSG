@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLRestField
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinberg
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutGraph
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitarySemi
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
@@ -190,7 +191,7 @@ theorem exists_conj_mem_centralizer_split {G : Type} [Group G] [Finite G] {p : �
     rw [e]
     rfl
   have hθσ : ∀ i, θ ((σ i : Fˣ) : F) = σ i := fun i =>
-    OrdPRest.ringAut_fix_of_pow_eq_one hpp hθp (by
+    ringAut_fix_of_pow_eq_one hpp hθp (by
       rw [← Units.val_pow_eq_pow_val, ← Pi.pow_apply, hσp, Pi.one_apply, Units.val_one])
   have hfD : primeFormFieldHom h hC1 θ (π D) = π D := by
     rw [hπdef, projP_apply h hn1 D (mem_gramSU_one h D)]

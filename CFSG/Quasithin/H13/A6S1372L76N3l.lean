@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S1372L76N3e
 public import CFSG.Quasithin.H13.A6S1372L76N3k
 public import CFSG.Quasithin.H13.A6S1372L76N3d
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,13 +26,6 @@ theorem inf_ne_inf_of {G : Type} [Group G] {A B C : Subgroup G} {x : G} (hA : x 
   have hx : x ∈ A ⊓ B := ⟨hA, hB⟩
   rw [h] at hx
   exact hx.2)
-
-theorem not_mem_of_cube {G : Type} [Group G] {P : Subgroup G} (hP : IsPGroup 2 ↥P) {x : G}
-    (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) : x ∉ P := by
-  intro hx
-  obtain ⟨n, hn⟩ := hP ⟨x, hx⟩
-  have hn' : x ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  exact hx1 (eq_one_of_pow_two_pow hn' hx3 (by decide))
 
 end A6L76N3
 
@@ -74,13 +68,13 @@ theorem lem1376NThreeC3_of
     rintro x ⟨⟨hx1, hx2⟩, hx3⟩
     exact ⟨⟨hx1, hEN hx2⟩, hKTH hx3⟩
   have hTP : T ≤ (L ⊔ T) ⊓ E₁ ⊓ (K ⊔ T) := le_inf (le_inf le_sup_right hTE) le_sup_right
-  have hℓP := A6L76N3.not_mem_of_cube hP2 hℓ3 hℓ1
-  have hcP := A6L76N3.not_mem_of_cube hP2 hc3 hc1
-  have hkP := A6L76N3.not_mem_of_cube hP2 hk03 hk01
+  have hℓP := not_mem_of_cube hP2 hℓ3 hℓ1
+  have hcP := not_mem_of_cube hP2 hc3 hc1
+  have hkP := not_mem_of_cube hP2 hk03 hk01
   have hsylT : ∀ X : Subgroup G, T ≤ X → (L ⊔ T) ⊓ E₁ ⊓ (K ⊔ T) ≤ X →
       IsSylowTwoOf ((L ⊔ T) ⊓ E₁ ⊓ (K ⊔ T)) X := by
     intro X hTX hPX
-    have hT := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTX
+    have hT := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTX
     exact ⟨hPX, hP2, fun hd => hT.2.2 (hd.trans (Subgroup.index_dvd_of_le fun x hx => hTP hx))⟩
   have hsys : IsDSystemIn .C3 ![L ⊔ T, E₁, K ⊔ T] := by
     refine isDSystemIn_C3_of _ (S.d1_LT hhat) hD2a (D.d2b hH) ?_ ?_ ?_ ?_ ?_ (Or.inr hQ)

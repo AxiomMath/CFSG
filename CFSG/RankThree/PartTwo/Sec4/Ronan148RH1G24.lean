@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1G24P
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1G2Even
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -86,7 +87,7 @@ theorem good427_threeA_four
     (CFSG.RankThree.Classical2.isQuasisimple_specialLinearGroup (by norm_num))
   have hodd : Odd (Nat.card (Subgroup.center φ.range)) := by
     rw [← Nat.card_congr (Subgroup.centerCongr eR).toEquiv]
-    exact G2Even.odd_card_center_sl3
+    exact GH74.Generic.S1.odd_card_center_lin3
   have hcard : Nat.card φ.range = 60480 := by
     rw [← Nat.card_congr eR.toEquiv, ← CFSG.Open.StatedAPI.card_statedSL,
       CFSG.Open.StatedAPI.card_statedSL_three, card_F4]
@@ -163,7 +164,7 @@ theorem center_eq_bot_g24
     (θ : L ⧸ Subgroup.center L ≃* adjointGroup .G2 F) : Subgroup.center L = ⊥ := by
   have : Group.IsPerfect L := hL.1
   set ψ : L →* adjointGroup .G2 F := θ.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))
-  have hψker : ψ.ker = Subgroup.center L := Res6Seitz.ker_centralQuotient θ
+  have hψker : ψ.ker = Subgroup.center L := SectionRank.center_eq_ker_of_mulEquiv θ
   have hψs : Function.Surjective ψ := θ.surjective.comp (QuotientGroup.mk'_surjective _)
   have hodd : Odd (Nat.card ψ.ker) := by
     rw [hψker]
@@ -192,7 +193,7 @@ theorem rowOf427_g2_four
   rw [hq2, hexp] at hF
   have hF4 : Nat.card F = 4 := by rw [hF]; norm_num
   let eG : S ≃* adjointGroup .G2 F := eA.trans (Ronan148H.adjointQuotientEquivG2 F)
-  obtain ⟨σ⟩ := nonempty_ringEquiv_F4 hF4
+  obtain ⟨σ⟩ := EvenSporadicStandard.Induction.nonempty_ringEquiv_F4' hF4
   let eS : S ≃* grp := eG.trans (adjEquiv σ hF4)
   refine row427_of_e9MoveBad ?_ (RankTwoData.of_mulEquiv eS rankTwo_grp)
     (e9MoveBad_grp.of_mulEquiv eS) ?_

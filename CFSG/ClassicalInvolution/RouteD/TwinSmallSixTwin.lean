@@ -41,7 +41,7 @@ theorem not_commutes_twin_of_adj (hodd : Odd (Nat.card K)) {A B L' : Subgroup (V
       · exact absurd e' hLB
       · apply hnc
         rw [e, ← e'] at *
-        exact commutes_symm hBL
+        exact Commutes.symm hBL
 
 end Twin
 
@@ -65,22 +65,22 @@ theorem twin_of_leaves_six (hodd : Odd (Nat.card F))
     have hM' : IsFundamental (quadMinus 6 F b c) LM i₃ := e ▸ hM
     rcases huniq LM hM' with e' | e'
     · exact hMne3 e'
-    · exact not_commutes_twin_of_adj hodd h₂ h₃ hM' hne23 hMne3 hnc23 (commutes_symm hM3)
-        (commutes_symm hM2)
+    · exact not_commutes_twin_of_adj hodd h₂ h₃ hM' hne23 hMne3 hnc23 (Commutes.symm hM3)
+        (Commutes.symm hM2)
   have hM4i : iM ≠ i₄ := by
     intro e
     obtain ⟨L'', hL'', hne', hcomm, huniq⟩ := IsFundamental.exists_twin hodd h₄
     have hM' : IsFundamental (quadMinus 6 F b c) LM i₄ := e ▸ hM
     rcases huniq LM hM' with e' | e'
     · exact hMne4 e'
-    · exact not_commutes_twin_of_adj hodd h₂ h₄ hM' hne24 hMne4 hnc24 (commutes_symm hM4)
-        (commutes_symm hM2)
+    · exact not_commutes_twin_of_adj hodd h₂ h₄ hM' hne24 hMne4 hnc24 (Commutes.symm hM4)
+        (Commutes.symm hM2)
   obtain ⟨F₃, rfl, rfl⟩ := h₃
   obtain ⟨F₄, rfl, rfl⟩ := h₄
   obtain ⟨FM, rfl, rfl⟩ := hM
   have o34 := span_orth_of_commutes_ne hodd hc34 (fun e => hne e.symm)
-  have o3M := span_orth_of_commutes_ne hodd (commutes_symm hM3) (fun e => hM3i e.symm)
-  have o4M := span_orth_of_commutes_ne hodd (commutes_symm hM4) (fun e => hM4i e.symm)
+  have o3M := span_orth_of_commutes_ne hodd (Commutes.symm hM3) (fun e => hM3i e.symm)
+  have o4M := span_orth_of_commutes_ne hodd (Commutes.symm hM4) (fun e => hM4i e.symm)
   exact false_of_three_frames_minus hirr hodd F₃ F₄ FM o34 o3M o4M
 
 end Six

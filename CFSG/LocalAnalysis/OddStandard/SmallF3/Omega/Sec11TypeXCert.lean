@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ModelInv
-public import Certificates.Certificate442306
+import Certificates.Kernel.A45Cls.CheckT11
+public import Certificates.Data.OmegaT11
 
 public section
 
@@ -35,7 +36,7 @@ theorem t11_check_parts :
       k3Chk (elemsT QA45) (elemsT QP45) (centL (elemsT QA45) (r3 ()))
         (cubeL (centL (elemsT QA45) (r3 ()))) (zeta0 ()) = true ∧
       k4Chk (elemsT QA45) (cubeL (centL (elemsT QA45) (r3 ()))) (zeta0 ()) = true := by
-  have h := Certificates.certificate442306
+  have h := CertificateChecks.KernelA45.omegaT11_check
   simp only [Certificates.OmegaT11.check, Bool.and_eq_true] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 

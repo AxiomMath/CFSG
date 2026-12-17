@@ -52,9 +52,6 @@ include F in
 theorem fixV_autI_X_eq_L : fixV (autI h.hVe X) = fixV (autI h.hVe L) :=
   F.toC137B.fixV_autI_X_eq_L
 
-theorem card_fixV_R2 : Nat.card (fixV (R2.map (Mod.act 6 Mod.ut0))) = 4 :=
-  C137FrameB.card_fixV_R2
-
 theorem line_five (hR : autI h.hVe (pCoreOf 2 P) = R2.map F.ρ)
     (hA : ∃ A : Subgroup G, IsMaxElemAbelian T A ∧ 2 < Nat.card ↥(autOn A V)) :
     Concl X T V L P := by
@@ -69,7 +66,7 @@ theorem line_five (hR : autI h.hVe (pCoreOf 2 P) = R2.map F.ρ)
     exact u.val_mem
   · rw [h.V_inf_centralizer_L, Subgroup.card_map_of_injective (inclV_injective _),
       Subgroup.card_map_of_injective (inclV_injective _), F.card_fixV_autI_L, hR,
-      F.card_fixV_ρ, card_fixV_R2]
+      F.card_fixV_ρ, CFSG.Quasithin.H13.U3.GC137.C137FrameB.card_fixV_R2]
     ring
 
 theorem line_block (hC132 : CFSG.Quasithin.ASInputs.AS_C_1_32)
@@ -80,7 +77,7 @@ theorem line_block (hC132 : CFSG.Quasithin.ASInputs.AS_C_1_32)
   have hJ1 := F.line_J_eq hP hR h5 hJ
   have hRS : autI h.hVe (pCoreOf 2 P) ≤ autI h.hVe (baum (pCoreOf 2 P)) := by
     rw [hR, ← hJ1]
-    exact autI_mono h.hVe (B2F.thompsonJ_le_baum _)
+    exact autI_mono h.hVe (C5.thompsonJ_le_baum' _)
   have hn1 : ∀ C : Subgroup G, C ≤ baum (pCoreOf 2 P) → C ≠ ⊥ →
       (C.subgroupOf (baum (pCoreOf 2 P))).Characteristic → ¬ X ≤ normalizer (C : Set G) :=
     fun C h1 h2 h3 h4 => hCN ⟨C, h1, h2, h3, h4⟩

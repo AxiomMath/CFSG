@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515gA
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -8,26 +12,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped Pointwise commutatorElement
-
-theorem a7_constWeight_eq_bot : constWeight 7 = ⊥ := by
-  ext x
-  simp only [AddSubgroup.mem_bot]
-  constructor
-  · intro hx
-    have hsum : ∑ i, (x : Fin 7 → ZMod 2) i = 0 := by
-      have := x.2
-      simpa [evenWeight] using this
-    have h0 : ∀ i, (x : Fin 7 → ZMod 2) i = (x : Fin 7 → ZMod 2) 0 := fun i => hx i 0
-    have h1 : ∑ i, (x : Fin 7 → ZMod 2) i = ∑ _i : Fin 7, (x : Fin 7 → ZMod 2) 0 :=
-      Finset.sum_congr rfl fun i _ => h0 i
-    rw [h1, Finset.sum_const, Finset.card_univ, Fintype.card_fin] at hsum
-    have h7 : ∀ a : ZMod 2, (7 : ℕ) • a = a := by decide
-    rw [h7] at hsum
-    ext i
-    rw [h0 i, hsum]
-    rfl
-  · rintro rfl i j
-    rfl
 
 theorem a7_permWeight_eTheta (σ : Equiv.Perm (Fin 7)) (d : Fin 7) :
     permWeight 7 σ (a7ETheta d) = a7ETheta d ↔ σ d = d := by
@@ -118,7 +102,7 @@ theorem a7_action_of_mem_bSub {G : Type} [Group G] {S L : Subgroup G} {u : G} (h
     rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff]
     have h1 := Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer huS)
     have h2 := Subgroup.mem_normalizer_iff.mp
-      (normalizer_le_normalizer_centralizer L (Subgroup.le_normalizer huL))
+      (normalizer_le_centralizer_normalizer L (Subgroup.le_normalizer huL))
     intro x
     simp only [Subgroup.mem_inf]
     rw [h1 x, h2 x]
@@ -211,11 +195,8 @@ noncomputable def a7St_equiv (d : Fin 7) : ↥(a7St d) ≃* alternatingGroup (Fi
   ((MonoidHom.ofInjective alternatingGroup.ofSubtype_injective).symm).trans
     (Equiv.altCongrHom (Fintype.equivFinOfCardEq (a7_card_Pts d)))
 
-theorem a7_isSimple_alt6 : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
 theorem a7_isSimple_St (d : Fin 7) : IsSimpleGroup ↥(a7St d) :=
-  haveI := a7_isSimple_alt6
+  haveI := isSimpleGroup_alt6
   (a7St_equiv d).isSimpleGroup
 
 theorem a7_card_St (d : Fin 7) : Nat.card ↥(a7St d) = 360 := by
@@ -223,26 +204,9 @@ theorem a7_card_St (d : Fin 7) : Nat.card ↥(a7St d) = 360 := by
     Nat.card_eq_fintype_card (α := Fin 6), Fintype.card_fin]
   decide
 
-theorem a7_eq_top_of_perfect_pquot {H : Type*} [Group H] [Finite H] (hH : commutator H = ⊤)
-    (N : Subgroup H) [N.Normal] (hN : IsPGroup 2 (H ⧸ N)) : N = ⊤ := by
-  by_contra hne
-  have hnt : Nontrivial (H ⧸ N) := by
-    rw [QuotientGroup.nontrivial_iff]
-    exact hne
-  have hnil : Group.IsNilpotent (H ⧸ N) := hN.isNilpotent
-  have hsolv : Group.IsSolvable (H ⧸ N) := inferInstance
-  have hlt := Group.IsSolvable.commutator_lt_top_of_nontrivial (H ⧸ N)
-  have hperf : commutator (H ⧸ N) = ⊤ := by
-    have h1 : (commutator H).map (QuotientGroup.mk' N) = ⊤ := by
-      rw [hH, ← MonoidHom.range_eq_map]
-      exact MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective N)
-    rw [map_commutator_eq, MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective N)] at h1
-    exact h1
-  exact absurd hperf hlt.ne
-
 theorem a7_eq_top_of_perfect_sup {H : Type*} [Group H] [Finite H] (hH : commutator H = ⊤)
     (N : Subgroup H) [N.Normal] (h : N ⊔ CFSG.pCore 2 H = ⊤) : N = ⊤ := by
-  refine a7_eq_top_of_perfect_pquot hH N ?_
+  refine eq_top_of_isPGroup_quotient hH N ?_
   intro q
   induction q using QuotientGroup.induction_on with
   | H x =>
@@ -302,37 +266,10 @@ theorem a7_nonab_of_simple {X : Type*} [Group X] [Finite X] (hs : IsSimpleGroup 
   let _ : CommGroup X := { (inferInstance : Group X) with mul_comm := hcon }
   exact hc IsSimpleGroup.prime_card
 
-theorem a7_commutator_top_of_simple {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hnab : ∃ a b : X, a * b ≠ b * a) : commutator X = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with hb | ht
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have h1 : ⁅a, b⁆ ∈ commutator X := Subgroup.commutator_mem_commutator trivial trivial
-    rw [hb, Subgroup.mem_bot] at h1
-    exact commutatorElement_eq_one_iff_mul_comm.mp h1
-  · exact ht
-
-theorem a7_isQuasisimple_of_simple {X : Type*} [Group X] (hs : IsSimpleGroup X)
-    (hnab : ∃ a b : X, a * b ≠ b * a) : CFSG.IsQuasisimple X := by
-  have hz : Subgroup.center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with hb | ht
-    · exact hb
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab ((Subgroup.mem_center_iff.mp (ht ▸ Subgroup.mem_top a) b).symm)
-  let e : X ⧸ Subgroup.center X ≃* X :=
-    (QuotientGroup.quotientMulEquivOfEq hz).trans QuotientGroup.quotientBot
-  refine ⟨Group.isPerfect_def.mpr (a7_commutator_top_of_simple hs hnab), e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := hnab
-  refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
-  have := congrArg e h
-  simpa using this
-
 theorem a7_St_perfect (d : Fin 7) : ⁅a7St d, a7St d⁆ = a7St d := by
   have hs := a7_isSimple_St d
   have hcomm : commutator ↥(a7St d) = ⊤ :=
-    a7_commutator_top_of_simple hs
+    ssexc_commutator_eq_top_of_simple hs
       (a7_nonab_of_simple hs (by rw [a7_card_St]; norm_num))
   have h1 := Subgroup.map_commutator (H₁ := (⊤ : Subgroup ↥(a7St d))) (H₂ := ⊤) (a7St d).subtype
   have h2 : (⁅(⊤ : Subgroup ↥(a7St d)), ⊤⁆ : Subgroup ↥(a7St d)) = ⊤ := hcomm
@@ -340,8 +277,8 @@ theorem a7_St_perfect (d : Fin 7) : ⁅a7St d, a7St d⁆ = a7St d := by
   exact h1.symm
 
 theorem a7_isQuasisimple_alt6 : CFSG.IsQuasisimple (alternatingGroup (Fin 6)) :=
-  a7_isQuasisimple_of_simple a7_isSimple_alt6
-    (a7_nonab_of_simple a7_isSimple_alt6 (by
+  H13.S126T2.isQuasisimple_of_simple_nc isSimpleGroup_alt6
+    (a7_nonab_of_simple isSimpleGroup_alt6 (by
       rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card (α := Fin 6), Fintype.card_fin]
       norm_num [Nat.factorial]))
 
@@ -378,11 +315,11 @@ theorem a7_top_le_oPrimeResidualOf_of_simple {X : Type} [Group X] [Finite X] {p 
 
 theorem a7KStep : A7KStep := by
   intro G _ _ L S V₁ α β hshort hstr hSL hUS d u hu hVB h3 hCN
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hshort).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hshort).trans (Setup.Campbell.blockQ_le_self L)
   have huL : (u : G) ∈ L := hUL u.2
   have huS : (u : G) ∈ S := hUS u.2
   have hu2 : (u : G) ^ 2 = 1 := C1.blockU_sq hshort u u.2
-  obtain ⟨v₀, hv₀V, hv₀L⟩ := IsConcreteLE.not_le_iff_exists.mp h3
+  obtain ⟨v₀, hv₀V, hv₀L⟩ := not_le_iff_exists_mem_notMem.mp h3
   have hv₀act : ∀ l ∈ L, v₀ * l * v₀⁻¹ = (u : G) * l * (u : G)⁻¹ := by
     rcases a7_action_of_mem_bSub huL huS hu2 (hVB hv₀V) with h | h
     · exfalso
@@ -427,7 +364,7 @@ theorem a7KStep : A7KStep := by
     have h2 : permWeight 7 ((α ⟨l, hl⟩ : alternatingGroup (Fin 7)) : Equiv.Perm (Fin 7))
         (a7ETheta d) = a7ETheta d := by
       have := QuotientAddGroup.eq.mp h1
-      rw [a7_constWeight_eq_bot, AddSubgroup.mem_bot] at this
+      rw [H13.Ch4.A7.constWeight_seven, AddSubgroup.mem_bot] at this
       exact neg_add_eq_zero.mp this
     exact (a7_permWeight_eTheta _ d).mp h2
   have hαsurj : Function.Surjective α := hstr.1

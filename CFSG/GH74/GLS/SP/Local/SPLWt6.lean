@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.SP.Local.SPLWt5
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -116,7 +119,7 @@ theorem w₂_inv_H₂ (h1 : SPL2Set D.toSPLNot1) :
 theorem w0_inv_H (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) :
     ∀ h ∈ D.H, (D.w₁ * D.w₂) * h * (D.w₁ * D.w₂)⁻¹ = h⁻¹ := by
   intro h hh
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute (H₁_H₂_comm D hs h1) hh
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (H₁_H₂_comm D hs h1) hh
   have ha1 : D.w₁ * a * D.w₁⁻¹ = a⁻¹ := h1.w₁_inv a ha
   have ha2 : D.w₂ * a = a * D.w₂ :=
     (hs.comps.comm a (H₁_le_K₁ D h1 ha) D.w₂ (w₂_mem_K₂ D hs h1)).symm
@@ -158,7 +161,7 @@ theorem w0_sq (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) :
 theorem w0_norm_H (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) :
     D.w₁ * D.w₂ ∈ normalizer (D.H : Set G) := by
   have hsub : D.w₁ * D.w₂ ∈ normalizer (D.H : Set G) := by
-    apply mem_normalizer_of_conj_le
+    apply od_mem_normalizer_of_conj_subset
     intro x hx
     rw [w0_inv_H D hs h1 x hx]
     exact D.H.inv_mem hx
@@ -299,7 +302,7 @@ theorem ch_diff_two (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (h3 :
       rw [e] at h2
       exact h2
     have hYH : Normalizes D.H (conjBy (D.w₁ * D.w₂) A) := hAH.map_conjBy hw0n
-    have hYc : Nat.card ↥(conjBy (D.w₁ * D.w₂) A) = D.q := by rw [card_conjBy]; exact hAc
+    have hYc : Nat.card ↥(conjBy (D.w₁ * D.w₂) A) = D.q := by rw [Stage4.Rest.card_conjBy']; exact hAc
     have hYne : conjBy (D.w₁ * D.w₂) A ≠ ⊥ := by
       intro h
       rw [h, Subgroup.card_bot] at hYc

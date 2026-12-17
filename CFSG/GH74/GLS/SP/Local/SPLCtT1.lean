@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.SP.Local.SPLCt0
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -31,21 +35,6 @@ theorem exists_maximal_two_subgroup {G : Type} [Group G] [Finite G] (X P : Subgr
       rw [hmax] at this
       exact ⟨_, this, rfl⟩
     · exact hle
-
-theorem isPGroup_two_sup_of_comm {G : Type} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hA : IsPGroup 2 ↥A) (hB : IsPGroup 2 ↥B) :
-    IsPGroup 2 ↥(A ⊔ B) :=
-  hA.to_sup_of_normal_right' hB fun a ha =>
-    Subgroup.centralizer_le_normalizer _
-      (Subgroup.mem_centralizer_iff.mpr fun b hb => (hc a ha b hb).symm)
-
-theorem sup_decomp_of_le_normalizer {G : Type} [Group G] {N H : Subgroup G}
-    (h : H ≤ normalizer (N : Set G)) {g : G} (hg : g ∈ N ⊔ H) : ∃ n ∈ N, ∃ k ∈ H, g = n * k := by
-  have hset := Subgroup.coe_mul_of_right_le_normalizer_left N H h
-  have hg' : g ∈ (↑(N ⊔ H) : Set G) := hg
-  rw [hset] at hg'
-  obtain ⟨n, hn, k, hk, hnk⟩ := Set.mem_mul.mp hg'
-  exact ⟨n, hn, k, hk, hnk.symm⟩
 
 theorem pow_mul_mem_aux {G : Type} [Group G] (I F : Subgroup G)
     (hnorm : ∀ f ∈ F, ∀ i ∈ I, f * i * f⁻¹ ∈ I) {i f : G} (hi : i ∈ I) (hf : f ∈ F) (k : ℕ) :
@@ -140,13 +129,13 @@ theorem ctT_pre (hs : SPLSetup D.toSPLNot0) :
       have hbM : b ∈ D.C ⊓ D.Ct := by
         rw [CCt_eq D hs]; exact Subgroup.mem_sup_right hb
       exact zt_comm_CCt D hbM a ha
-    obtain ⟨a, ha, w, hw, hcw⟩ := mem_sup_of_commute hcomm hcM
+    obtain ⟨a, ha, w, hw, hcw⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hcM
     have hcw' : c = a * w := hcw
     have haT : a ∈ T := hztT ha
     have hwT : w ∈ T := by
       have : w = a⁻¹ * c := by rw [hcw']; group
       rw [this]; exact T.mul_mem (T.inv_mem haT) hcT
-    obtain ⟨i, hi, f, hf, hwif⟩ := sup_decomp_of_le_normalizer (F₀_le_normalizer_I D hs) hw
+    obtain ⟨i, hi, f, hf, hwif⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer (F₀_le_normalizer_I D hs) hw
     rw [hwif] at hwT
     have hiI : i * f ∈ D.Ict :=
       mem_of_two_element D.Ict D.F₀ T (F₀_norm D hs) (F₀_odd D) hTp hi hf hwT

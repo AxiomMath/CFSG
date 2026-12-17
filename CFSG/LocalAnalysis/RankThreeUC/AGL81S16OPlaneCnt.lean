@@ -96,7 +96,7 @@ private theorem sum_fin_sub_two (g : Fin (3 - 1) → F) :
   Fin.sum_univ_two g
 
 omit [Finite F] [CharP F 2] in
-private theorem quadMinus_three_apply (v : OW F) :
+public theorem quadMinus_three_apply (v : OW F) :
     CFSG.LieType.Universal.Spin.quadMinus 3 F b c v =
       v (Sum.inl idx0) * v (Sum.inr (Sum.inl idx0)) + v (Sum.inl idx1) * v (Sum.inr (Sum.inl idx1)) +
         v (Sum.inr (Sum.inr 0)) ^ 2 + b * v (Sum.inr (Sum.inr 0)) * v (Sum.inr (Sum.inr 1)) +

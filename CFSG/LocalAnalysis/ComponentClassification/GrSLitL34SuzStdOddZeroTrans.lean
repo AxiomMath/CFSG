@@ -14,6 +14,8 @@ public import CFSG.GroupTheory.ConjugatePairSubnormality
 public import CFSG.GroupTheory.QuasiDihedralFusion.InvolutionCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18Classes
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -240,23 +242,6 @@ private theorem le_map_center_of_commutes {A P : Subgroup G} (hPA : P ≤ A)
   exact hcomm y y.2 p hp
 
 omit [Finite G] in
-private theorem isMulCommutative_of_le_map_center {P A : Subgroup G}
-    (hPZ : P ≤ (Subgroup.center ↥A).map A.subtype) : IsMulCommutative ↥P := by
-  refine ⟨⟨fun p q => Subtype.ext ?_⟩⟩
-  obtain ⟨zp, hzp, hzpeq⟩ := hPZ p.2
-  obtain ⟨zq, hzq, hzqeq⟩ := hPZ q.2
-  have h1 : zp * zq = zq * zp := (Subgroup.mem_center_iff.mp hzp zq).symm
-  have hpq : (p : G) * (q : G) = (zp : G) * (zq : G) := by
-    rw [← hzpeq, ← hzqeq]
-    rfl
-  have hqp : (zq : G) * (zp : G) = (q : G) * (p : G) := by
-    rw [← hzqeq, ← hzpeq]
-    rfl
-  calc (p : G) * (q : G) = (zp : G) * (zq : G) := hpq
-    _ = (zq : G) * (zp : G) := by simpa using congrArg Subtype.val h1
-    _ = (q : G) * (p : G) := hqp
-
-omit [Finite G] in
 private theorem false_of_isQuasisimple_of_le_map_center {P A : Subgroup G}
     (hPq : IsQuasisimple ↥P) (hPZ : P ≤ (Subgroup.center ↥A).map A.subtype) : False := by
   have hcommP : IsMulCommutative ↥P := isMulCommutative_of_le_map_center hPZ
@@ -481,7 +466,7 @@ private theorem exists_conj_base_of_card_centralizer
     have hcardM : Nat.card (Subgroup.centralizer ({e y} : Set ↥suzM)) =
         Nat.card (Subgroup.centralizer
           ({⟨suzInv 1, h1mem'⟩} : Set ↥suzM)) := by
-      rw [hey_eq, ← CFSG.QuasiDihedralFusion.map_conj_centralizer_singleton (⟨m, hm⟩ : ↥suzM)
+      rw [hey_eq, ← map_conj_cen (⟨m, hm⟩ : ↥suzM)
           (⟨suzInv 1, h1mem'⟩ : ↥suzM),
         Subgroup.card_map_of_injective (MulAut.conj (⟨m, hm⟩ : ↥suzM)).injective]
     rw [card_centralizer_suzM_suzInv 1 (by norm_num) h1mem'] at hcardM
@@ -517,7 +502,7 @@ private theorem card_eq_161280_of_dvd_seven
       simpa using hconj
     have hcardM : Nat.card (Subgroup.centralizer ({e y} : Set ↥suzM)) =
         Nat.card (Subgroup.centralizer ({⟨suzInv 0, h0mem⟩} : Set ↥suzM)) := by
-      rw [hey_eq, ← CFSG.QuasiDihedralFusion.map_conj_centralizer_singleton (⟨m, hm⟩ : ↥suzM)
+      rw [hey_eq, ← map_conj_cen (⟨m, hm⟩ : ↥suzM)
           (⟨suzInv 0, h0mem⟩ : ↥suzM),
         Subgroup.card_map_of_injective (MulAut.conj (⟨m, hm⟩ : ↥suzM)).injective]
     rw [card_centralizer_suzM_suzInv 0 (by norm_num) h0mem] at hcardM
@@ -530,7 +515,7 @@ private theorem card_eq_161280_of_dvd_seven
       simpa using hconj
     have hcardM : Nat.card (Subgroup.centralizer ({e y} : Set ↥suzM)) =
         Nat.card (Subgroup.centralizer ({⟨suzInv 1, h1mem⟩} : Set ↥suzM)) := by
-      rw [hey_eq, ← CFSG.QuasiDihedralFusion.map_conj_centralizer_singleton (⟨m, hm⟩ : ↥suzM)
+      rw [hey_eq, ← map_conj_cen (⟨m, hm⟩ : ↥suzM)
           (⟨suzInv 1, h1mem⟩ : ↥suzM),
         Subgroup.card_map_of_injective (MulAut.conj (⟨m, hm⟩ : ↥suzM)).injective]
     rw [card_centralizer_suzM_suzInv 1 (by norm_num) h1mem] at hcardM
@@ -699,7 +684,7 @@ private theorem l34SuzOddData_conj {V K : Subgroup G} {y h : G}
     change Nat.card (Subgroup.centralizer
       ({(QuotientGroup.mk' (center ↥A)) (φA ⟨w, hD.le_A hw⟩)} :
         Set (↥A ⧸ center ↥A))) = 161280
-    rw [hqconj, MulAut.conj_apply, ← CFSG.QuasiDihedralFusion.map_conj_centralizer_singleton
+    rw [hqconj, MulAut.conj_apply, ← map_conj_cen
         ((QuotientGroup.mk' (center ↥A)) ⟨h, hh⟩)
         ((QuotientGroup.mk' (center ↥A)) ⟨w, hD.le_A hw⟩),
       Subgroup.card_map_of_injective (MulAut.conj _).injective]
@@ -778,11 +763,6 @@ private theorem l34SuzOddData_conj {V K : Subgroup G} {y h : G}
     exact mul_right_cancel h2
 
 omit [Finite G] in
-private theorem sq_eq_one_of_orderOf_eq_two {x : G} (hx : orderOf x = 2) : x * x = 1 := by
-  rw [← pow_two, ← hx]
-  exact pow_orderOf_eq_one x
-
-omit [Finite G] in
 private theorem sq_eq_one_normalizerMonoidHom {x : G} (hx : orderOf x = 2)
     (hxA : x ∈ normalizer (A : Set G)) :
     (Subgroup.normalizerMonoidHom (H := A) ⟨x, hxA⟩) *
@@ -790,7 +770,7 @@ private theorem sq_eq_one_normalizerMonoidHom {x : G} (hx : orderOf x = 2)
   rw [← map_mul]
   have h1 : (⟨x, hxA⟩ : normalizer (A : Set G)) * ⟨x, hxA⟩ = 1 := by
     ext
-    simpa [pow_two] using sq_eq_one_of_orderOf_eq_two hx
+    simpa [pow_two] using mul_self_eq_one_of_orderOf_eq_two hx
   rw [h1, map_one]
 
 private def centerQuotient_fixSubHom {x : G} (hxA : x ∈ normalizer (A : Set G)) :

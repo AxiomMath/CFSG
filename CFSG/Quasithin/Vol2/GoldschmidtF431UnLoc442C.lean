@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLoc442B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -38,7 +39,7 @@ theorem bender_case {X Uh K : Subgroup H} (hU1 : Uh ≠ ⊥)
   have hu0z : (⟨u0, hUL hu0⟩ : ↥L) ∉ Z := by
     intro hz
     exact hu01 (Subtype.ext (congrArg (fun y : ↥L => (y : H))
-      (eq_one_of_mem_odd hZodd hz
+      (eq_one_of_two_pow_of_odd_card hZodd hz
         ⟨1, by simpa using hxsq ⟨u0, hUL hu0⟩ (Subgroup.mem_subgroupOf.mpr hu0)⟩)))
   have hVb : Vb ≠ ⊥ := by
     intro hbot

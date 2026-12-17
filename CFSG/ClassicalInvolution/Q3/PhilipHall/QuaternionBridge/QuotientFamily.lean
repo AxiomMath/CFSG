@@ -85,7 +85,7 @@ theorem q8TwinDatum_map (hd : TightDatum R S t) (hN2 : IsPGroup 2 ↥N) (htN : t
     · rw [← map_pow, ← hd.order, pow_orderOf_eq_one, map_one]
     · rw [QuotientGroup.mk'_apply, Ne, QuotientGroup.eq_one_iff]
       exact htN
-  · have he := CFSG.ABGLocalTools.oddCore_map_mulEquiv (TwistQ.mapEquiv (N := N) hRN)
+  · have he := ABGTheoremB.Setting.oddCore_map_mulEquiv_aux (TwistQ.mapEquiv (N := N) hRN)
     exact hd.twoGroup.of_equiv (QuotientGroup.congr _ _ (TwistQ.mapEquiv hRN) he)
 
 theorem tightCls_map (hd : TightDatum R S t) (hNc : N ≤ Subgroup.center Y)

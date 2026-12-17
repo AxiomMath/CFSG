@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80L3Mod
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80Quat
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80Abs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,15 +72,10 @@ theorem commute_of_piL_commute {A B : GL (Fin 2) (ZMod p)}
   calc A * B = A * B * A⁻¹ * B⁻¹ * (B * A) := by group
     _ = B * A := by rw [this, one_mul]
 
-theorem two_ne_zero_zmod (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp (by exact_mod_cast h)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp this)
-
 theorem zOf_comm_levi (hp2 : p ≠ 2) {U : Subgroup (PSL3 p)} {c d : SL(2, ZMod p)}
     (hQ : QuatPair c d) (hc : ofSL2 p c ∈ U) (hd : ofSL2 p d ∈ U) (hUB : U ≤ leviC p)
     {w b : PSL3 p} (hw : w ∈ zOf U) (hb : b ∈ leviC p) : w * b = b * w := by
-  have h2 := two_ne_zero_zmod hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   obtain ⟨gw, ⟨A, rfl⟩, rfl⟩ := hUB hw.1
   obtain ⟨gb, ⟨B, rfl⟩, rfl⟩ := hb
   have hQ' := hQ.map (Matrix.SpecialLinearGroup.toGL : SL(2, ZMod p) →* GL (Fin 2) (ZMod p))
@@ -135,7 +132,7 @@ theorem mem_leviC_of_commute_z (hp2 : p ≠ 2) {g : PSL3 p} (h : g * zc p = zc p
     have : r = -1 := by linear_combination h0
     rw [this] at hr3
     simp at hr3
-    exact two_ne_zero_zmod hp2 (by linear_combination -hr3)
+    exact two_ne_zero_of_ne_two hp2 (by linear_combination -hr3)
   have e02 := congrFun (congrFun hm 0) 2
   have e12 := congrFun (congrFun hm 1) 2
   have e20 := congrFun (congrFun hm 2) 0
@@ -165,7 +162,7 @@ theorem zc_comm_levi {b : PSL3 p} (hb : b ∈ leviC p) : zc p * b = b * zc p := 
 
 theorem zc_eq_sq (hp2 : p ≠ 2) {c d : SL(2, ZMod p)} (hQ : QuatPair c d) :
     zc p = ofSL2 p c * ofSL2 p c := by
-  have h2 := two_ne_zero_zmod hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   have hQ' := hQ.map (Matrix.SpecialLinearGroup.toGL : SL(2, ZMod p) →* GL (Fin 2) (ZMod p))
     Matrix.SpecialLinearGroup.toGL_injective
   obtain ⟨hC, -, -⟩ := quat_relations h2
@@ -197,7 +194,7 @@ theorem centralizer_zOf_eq_leviC (hp2 : p ≠ 2) {U : Subgroup (PSL3 p)} (hU : I
   obtain ⟨g, hg, hUg⟩ := isSylowTwoOf_exists_conj (isSylowTwoOf_mono hU₀ hU₀B le_top)
     (isSylowTwoOf_mono hU hUB le_top)
   have hUeq : U = U₀.map (MulAut.conj g).toMonoidHom := hUg
-  rw [hUeq, ← map_zOf, ← map_centralizer_eq, centralizer_zOf_eq_special hp2 hQ hc hd hU₀B]
+  rw [hUeq, ← map_zOf, ← map_centralizer_aut, centralizer_zOf_eq_special hp2 hQ hc hd hU₀B]
   exact conjSub_eq_self (Subgroup.le_normalizer hg)
 
 end CFSG.Quasithin.E2P.Asc80

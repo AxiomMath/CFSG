@@ -12,6 +12,10 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNormalizeSp
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoSchreier
 public import CFSG.LocalAnalysis.EvenSmallLie.Children
 import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,18 +29,6 @@ open CFSG.SeitzReduction.F4Pilot (HasBLift)
 variable {K : Type} [Field K] {n : ℕ}
 
 section Model
-
-theorem center_eq_bot_of_mulEquiv {D S : Type*} [Group D] [Group S] (ψ : D ≃* S)
-    (h : center S = ⊥) : center D = ⊥ := by
-  refine eq_bot_iff.2 fun z hz => ?_
-  have hz' : ψ z ∈ center S := by
-    rw [mem_center_iff] at hz ⊢
-    intro g
-    obtain ⟨g', rfl⟩ := ψ.surjective g
-    rw [← map_mul, ← map_mul, hz g']
-  rw [h, mem_bot] at hz'
-  rw [mem_bot]
-  exact ψ.injective (hz'.trans (map_one ψ).symm)
 
 theorem isSolvable_outer_statedSp [Finite K] [CharP K 2] (hn : 2 ≤ n) :
     Group.IsSolvable (Outer (StatedSp n K)) := by
@@ -70,12 +62,12 @@ theorem neighbour_data_rootTorusSp (hq : 4 ≤ Nat.card K) (hn : 2 ≤ n)
   have : Group.IsSolvable (Outer (StatedSp n K)) := isSolvable_outer_statedSp hn
   exact ⟨map_subtype_le _, LinearPilot.mem_centralizer_map_symm e _ htC,
     LinearPilot.isCyclic_map_symm e (isCyclic_rootTorusSp k), hXc,
-    hXc ▸ LinearPilot.odd_natCard_sub_one,
+    hXc ▸ odd_card_sub_one_of_charTwo,
     (layer_inf_centralizer_rootTorusSp hq (by omega) e k).symm,
     le_inf (LinearPilot.map_symm_le_centralizer_map_symm e (complSp_le_centralizer_rootTorusSp k))
       (LinearPilot.map_symm_le_centralizer_singleton e _ htC),
     isQuasisimple_open_map_complSp hq (by omega) e k, ⟨ψ⟩,
-    center_eq_bot_of_mulEquiv ψ (center_statedSp_eq_bot n), solvable_of_equiv ψ.symm⟩
+    GorensteinWalter.center_eq_bot_of_mulEquiv ψ (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot n), solvable_of_equiv ψ.symm⟩
 
 variable [Finite G]
 
@@ -290,7 +282,7 @@ theorem neighbour_standard_rootTorusSp_of_seitzSetting (hset : SeitzSetting G L)
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   exact neighbour_standard_rootTorusSp hset.standardSetting.standard htC ht
     (inf_centralizer_eq_zpowers_of_mulEquiv hset hKc (by omega) e htC ht) hq hn e k hX htX hDe
@@ -311,7 +303,7 @@ theorem bLift_neighbour_rootTorusSp_of_seitzSetting (hset : SeitzSetting G L) {f
           normalizer (E : Set (centralizer (X : Set G) ⧸ oddCore (centralizer (X : Set G)))) →
         E ≤ ⁅E, zpowers (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)⁆ →
         HasBLift E := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   exact bLift_neighbour_rootTorusSp hset.standardSetting.standard htC ht
     (inf_centralizer_eq_zpowers_of_mulEquiv hset hKc (by omega) e htC ht) hq hn e k hX htX hDe
@@ -335,7 +327,7 @@ theorem neighbour_standard_siegelTorus_of_seitzSetting (hset : SeitzSetting G L)
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   exact neighbour_standard_siegelTorus hset.standardSetting.standard htC ht
     (inf_centralizer_eq_zpowers_of_mulEquiv hset hKc hn e htC ht) hq hn e hX htX hDe
@@ -356,7 +348,7 @@ theorem bLift_neighbour_siegelTorus_of_seitzSetting (hset : SeitzSetting G L) {f
           normalizer (E : Set (centralizer (X : Set G) ⧸ oddCore (centralizer (X : Set G)))) →
         E ≤ ⁅E, zpowers (QuotientGroup.mk' (oddCore (centralizer (X : Set G))) ⟨t, htX⟩)⁆ →
         HasBLift E := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   exact bLift_neighbour_siegelTorus hset.standardSetting.standard htC ht
     (inf_centralizer_eq_zpowers_of_mulEquiv hset hKc hn e htC ht) hq hn e hX htX hDe

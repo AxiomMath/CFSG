@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S38EAQuot
 public import CFSG.Quasithin.MS93.ASGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,7 +20,7 @@ section SMap
 
 include hS in
 theorem le_normalizer_v0 : G₀ ≤ Subgroup.normalizer ((⁅V, Lt⁆ : Subgroup U₀) : Set U₀) :=
-  le_normalizer_comm_of hS.nV hS.nLt
+  LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hS.nV hS.nLt
 
 theorem mk_mem_commV {x : U₀} (hx : x ∈ ⁅V, Lt⁆) :
     (QuotientGroup.mk (⟨x, hS.commV_le hx⟩ : ↥V) : hS.YM lam) ∈ commV (hS.kY lam hlam1) := by
@@ -180,11 +182,11 @@ theorem commutator_v0_lt : ⁅⁅V, Lt⁆, Lt⁆ = ⁅V, Lt⁆ := by
   refine le_antisymm (Subgroup.commutator_mono hS.commV_le le_rfl) ?_
   set N := ⁅⁅V, Lt⁆, Lt⁆
   have hN : G₀ ≤ Subgroup.normalizer (N : Set U₀) :=
-    le_normalizer_comm_of (le_normalizer_v0 hS) hS.nLt
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator (le_normalizer_v0 hS) hS.nLt
   have h1 : ⁅⁅Lt, V⁆, Lt⁆ ≤ N := by rw [Subgroup.commutator_comm Lt V]
   have h2 : ⁅⁅V, Lt⁆, Lt⁆ ≤ N := le_rfl
   have h : ⁅⁅Lt, Lt⁆, V⁆ ≤ N :=
-    three_subgroups_le (hS.lt_le.trans hN) (hS.lt_le.trans hN) (hS.v_le.trans hN) h1 h2
+    covtwoc_three_subgroups_le (hS.lt_le.trans hN) (hS.lt_le.trans hN) (hS.v_le.trans hN) h1 h2
   rwa [hS.perf, Subgroup.commutator_comm] at h
 
 include hS in

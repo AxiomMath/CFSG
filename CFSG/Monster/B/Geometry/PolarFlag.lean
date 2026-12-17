@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.Geometry.PolarCoxeter
 public import CFSG.Monster.B.Geometry.ProductModel
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -12,21 +13,6 @@ open Module CoxeterSystem CFSG.LieType.Chevalley.CosetBuilding
 section LinAlg
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-
-theorem finrank_sup_span_of_not_mem {U : Submodule K V} {v : V} (hv : v ∉ U) :
-    finrank K ↥(U ⊔ K ∙ v) = finrank K U + 1 := by
-  have hv0 : v ≠ 0 := fun h => hv (h ▸ U.zero_mem)
-  have h := Submodule.finrank_sup_add_finrank_inf_eq U (K ∙ v)
-  have hinf : U ⊓ K ∙ v = ⊥ := by
-    rw [eq_bot_iff]
-    intro w hw
-    obtain ⟨hwU, hwv⟩ := Submodule.mem_inf.mp hw
-    obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hwv
-    by_cases hc : c = 0
-    · rw [hc, zero_smul]; exact Submodule.zero_mem _
-    · exact absurd (by simpa [hc] using U.smul_mem c⁻¹ hwU) hv
-  rw [hinf, finrank_bot, finrank_span_singleton hv0] at h
-  omega
 
 theorem exists_mem_not_mem_of_finrank_lt {U U' : Submodule K V}
     (h : finrank K U < finrank K U') : ∃ v ∈ U', v ∉ U := by
@@ -48,15 +34,6 @@ theorem exists_between_finrank {U U' : Submodule K V} (hUU' : U ≤ U') {m : ℕ
       U').mpr hv), ?_⟩
     rw [finrank_sup_span_of_not_mem hvL, h3]
     omega
-
-theorem finrank_le_finrank_inf_ker_add_one (U : Submodule K V) (φ : V →ₗ[K] K) :
-    finrank K U ≤ finrank K ↥(U ⊓ LinearMap.ker φ) + 1 := by
-  have h := Submodule.finrank_sup_add_finrank_inf_eq U (LinearMap.ker φ)
-  have hle := Submodule.finrank_le (U ⊔ LinearMap.ker φ)
-  have hk := LinearMap.finrank_range_add_finrank_ker φ
-  have hr := Submodule.finrank_le (LinearMap.range φ)
-  rw [Module.finrank_self] at hr
-  omega
 
 theorem eq_of_le_of_finrank_le {U U' : Submodule K V} (h : U ≤ U')
     (h' : finrank K U' ≤ finrank K U) : U = U' :=
@@ -199,17 +176,6 @@ theorem exists_line_between {Q S : Submodule K V} (hQ : finrank K Q = 1) (hS : f
     (hQS : Q ≤ S) : ∃ L : Submodule K V, Q ≤ L ∧ L ≤ S ∧ finrank K L = 2 :=
   exists_between_finrank hQS (by omega) (by omega)
 
-theorem finrank_sup_of_ne' {Q Q' : Submodule K V} (hQ : finrank K Q = 1)
-    (hQ' : finrank K Q' = 1) (hne : Q ≠ Q') : finrank K ↥(Q ⊔ Q') = 2 := by
-  have h := Submodule.finrank_sup_add_finrank_inf_eq Q Q'
-  have hle : finrank K ↥(Q ⊓ Q') ≤ 1 := hQ ▸ Submodule.finrank_mono inf_le_left
-  have hne' : finrank K ↥(Q ⊓ Q') ≠ 1 := by
-    intro h1
-    have h₁ : Q ⊓ Q' = Q := Submodule.eq_of_le_of_finrank_eq inf_le_left (h1.trans hQ.symm)
-    have h₂ : Q ⊓ Q' = Q' := Submodule.eq_of_le_of_finrank_eq inf_le_right (h1.trans hQ'.symm)
-    exact hne (h₁.symm.trans h₂)
-  omega
-
 section Residues
 
 variable (hpl : p ≠ l) (hlπ : l ≠ π) (hpπ : p ≠ π)
@@ -246,7 +212,7 @@ theorem mem_residue_pl_iff {x y : PFlag P} :
       · rw [polarChamber_adj_p]; exact ⟨rfl, h.symm⟩
     · have hne : x.V₁ ≠ y.V₁ := fun e => hxy (e ▸ y.le₁₂)
       set L := x.V₁ ⊔ y.V₁
-      have hL : finrank K L = 2 := finrank_sup_of_ne' x.finrank₁ y.finrank₁ hne
+      have hL : finrank K L = 2 := finrank_sup_eq_two_of_ne x.finrank₁ y.finrank₁ hne
       have hLS : L ≤ x.V₃ := sup_le (x.le₁₂.trans x.le₂₃) (h ▸ y.le₁₂.trans y.le₂₃)
       let z₁ : PFlag P := ⟨x.V₁, L, x.V₃, x.finrank₁, hL, x.finrank₃, le_sup_left, hLS, x.isTI⟩
       let z₂ : PFlag P := ⟨y.V₁, L, x.V₃, y.finrank₁, hL, x.finrank₃, le_sup_right, hLS, x.isTI⟩
@@ -336,7 +302,7 @@ theorem mem_residue_lπ_iff {x y : PFlag P} :
         (x.le₂₃ (x.le₁₂ hq)))
     obtain ⟨L, hQL, hL, hL2⟩ := exists_between_finrank (m := 2) hQ (by rw [x.finrank₁]; omega)
       (by
-      have := finrank_le_finrank_inf_ker_add_one y.V₃ (P.pair w)
+      have := finrank_inf_ker_ge y.V₃ (P.pair w)
       rw [y.finrank₃] at this
       omega)
     have hLS : L ≤ y.V₃ := hL.trans inf_le_left
@@ -376,11 +342,6 @@ end Residues
 
 
 section Frame
-
-theorem eq_span_of_finrank_eq_one {U : Submodule K V} (hU : finrank K U = 1) {v : V} (hv : v ∈ U)
-    (hv0 : v ≠ 0) : U = K ∙ v :=
-  (eq_of_le_of_finrank_le ((Submodule.span_singleton_le_iff_mem v U).mpr hv)
-    (by rw [hU, finrank_span_singleton hv0])).symm
 
 omit [FiniteDimensional K V] in
 theorem exists_ne_zero_of_finrank_pos {U : Submodule K V} (h : 0 < finrank K U) :
@@ -449,14 +410,14 @@ theorem exists_frame {x y : PFlag P} (h3 : x.V₃ ⊓ y.V₃ = ⊥)
   clear_value e₀
   obtain ⟨w, hw, hw0⟩ := exists_ne_zero_of_finrank_pos
     (U := x.V₂ ⊓ LinearMap.ker (P.pair f₀)) (by
-      have := finrank_le_finrank_inf_ker_add_one x.V₂ (P.pair f₀)
+      have := finrank_inf_ker_ge x.V₂ (P.pair f₀)
       rw [x.finrank₂] at this
       omega)
   obtain ⟨hwx, hwk⟩ := Submodule.mem_inf.mp hw
   rw [LinearMap.mem_ker] at hwk
   obtain ⟨f₁, hf₁', hf₁0⟩ := exists_ne_zero_of_finrank_pos
     (U := y.V₂ ⊓ LinearMap.ker (P.pair e₀)) (by
-      have := finrank_le_finrank_inf_ker_add_one y.V₂ (P.pair e₀)
+      have := finrank_inf_ker_ge y.V₂ (P.pair e₀)
       rw [y.finrank₂] at this
       omega)
   obtain ⟨hf₁y, hf₁k⟩ := Submodule.mem_inf.mp hf₁'
@@ -496,8 +457,8 @@ theorem exists_frame {x y : PFlag P} (h3 : x.V₃ ⊓ y.V₃ = ⊥)
   clear_value e₁
   obtain ⟨z, hz, hz0⟩ := exists_ne_zero_of_finrank_pos
     (U := x.V₃ ⊓ LinearMap.ker (P.pair f₀) ⊓ LinearMap.ker (P.pair f₁)) (by
-      have a1 := finrank_le_finrank_inf_ker_add_one x.V₃ (P.pair f₀)
-      have a2 := finrank_le_finrank_inf_ker_add_one (x.V₃ ⊓ LinearMap.ker (P.pair f₀))
+      have a1 := finrank_inf_ker_ge x.V₃ (P.pair f₀)
+      have a2 := finrank_inf_ker_ge (x.V₃ ⊓ LinearMap.ker (P.pair f₀))
         (P.pair f₁)
       rw [x.finrank₃] at a1
       omega)
@@ -506,8 +467,8 @@ theorem exists_frame {x y : PFlag P} (h3 : x.V₃ ⊓ y.V₃ = ⊥)
   rw [LinearMap.mem_ker] at hz₀ hz₁
   obtain ⟨f₂, hf₂', hf₂0⟩ := exists_ne_zero_of_finrank_pos
     (U := y.V₃ ⊓ LinearMap.ker (P.pair e₀) ⊓ LinearMap.ker (P.pair e₁)) (by
-      have a1 := finrank_le_finrank_inf_ker_add_one y.V₃ (P.pair e₀)
-      have a2 := finrank_le_finrank_inf_ker_add_one (y.V₃ ⊓ LinearMap.ker (P.pair e₀))
+      have a1 := finrank_inf_ker_ge y.V₃ (P.pair e₀)
+      have a2 := finrank_inf_ker_ge (y.V₃ ⊓ LinearMap.ker (P.pair e₀))
         (P.pair e₁)
       rw [y.finrank₃] at a1
       omega)
@@ -661,7 +622,7 @@ theorem polar_opposite_point {c d : C} (hcd : δ c d = longest cs Set.univ) {u v
     exact huv
   obtain ⟨L₀, hQL₀, hL₀, hL₀2⟩ := exists_between_finrank (m := 2) hQ
     (by rw [(f c).finrank₁]; omega) (by
-      have := finrank_le_finrank_inf_ker_add_one (f c).V₃ (P.pair v)
+      have := finrank_inf_ker_ge (f c).V₃ (P.pair v)
       rw [(f c).finrank₃] at this
       omega)
   have hL₀3 : L₀ ≤ (f c).V₃ := hL₀.trans inf_le_left

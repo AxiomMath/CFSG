@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Foote.ModuleExclusions.Common
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.PSpCore
 public import CFSG.CGT.PushingUpLit.CGT6M.FiveInspSp4
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

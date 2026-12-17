@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3RankLeTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3SevenGlue
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3TenGlue
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyTwoSmall
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -29,7 +30,7 @@ theorem s16c167_two_lt_rk_corr (D : Data G) (h13 : R16_13_1 D) (h13b : R16_13_2 
   obtain ⟨hAT, g, hAg, hmQ⟩ := E3.mem_gammaSet_iff.1 hA'
   have hAM : A ≤ D.M := hAT.trans D.sylowM.le
   have hAel : IsElemAbelian 2 A :=
-    B2F.isElemAbelian_mono hAg (E3.isElemAbelian_conjSubgroup hV g)
+    Fan86.Sigma3.elem_mono hAg (E3.isElemAbelian_conjSubgroup hV g)
   obtain ⟨hVg, himp⟩ := (h13 ⊥ V L hV hc).2 A hA g hAg
   by_cases hstrict : ((D.k + 2 : ℕ) : ℕ∞) < rMV D.M V
   · obtain ⟨-, hVM⟩ := s16c167_le_conj_of_rk_le D hV hc hstrict hAM hAg hmQ hle
@@ -60,7 +61,7 @@ theorem s16c167_rk_le_two_of_cases (D : Data G) {V L : Subgroup G} (hV : IsElemA
   obtain ⟨hAT, g, hAg, -⟩ := E3.mem_gammaSet_iff.1 hA
   have hAM : A ≤ D.M := hAT.trans D.sylowM.le
   have hAel : IsElemAbelian 2 A :=
-    B2F.isElemAbelian_mono hAg (E3.isElemAbelian_conjSubgroup hV g)
+    Fan86.Sigma3.elem_mono hAg (E3.isElemAbelian_conjSubgroup hV g)
   have hXM : barSub ⊥ V hV A ≤ Mbar D.M ⊥ V hV := barSub_mono ⊥ V hV hAM
   have hXel : IsElemAbelian2 (barSub ⊥ V hV A) := isElemAbelian2_barSub hV hAel
   rcases hcase with h | h | h | h
@@ -107,7 +108,7 @@ theorem r16_15_of_corr (D : Data G) (h12 : R16_12 D) (h13 : R16_13_1 D) (h13b : 
     obtain ⟨hAT, g, hAg, -⟩ := E3.mem_gammaSet_iff.1 hA'
     have hAM : A ≤ D.M := hAT.trans D.sylowM.le
     have hAel : IsElemAbelian 2 A :=
-      B2F.isElemAbelian_mono hAg (E3.isElemAbelian_conjSubgroup hV g)
+      Fan86.Sigma3.elem_mono hAg (E3.isElemAbelian_conjSubgroup hV g)
     exact absurd (s16c167_rk_le_two_of_case168_8 D hV h
       (barSub_mono ⊥ V hV hAM) (isElemAbelian2_barSub hV hAel)) (not_le.2 hrk)
   · exact Or.inr (Or.inr (Or.inr h))

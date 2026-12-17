@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.AS35ZMLin
 public import CFSG.LargeExtraspecial.AS35HSixEightC
 public import CFSG.LargeExtraspecial.AS35MKer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,16 +16,6 @@ namespace CFSG.LargeExtraspecial
 open Subgroup Module CFSG.RankThree.OrthogonalInvolutions
 
 namespace AS35ZM
-
-theorem braid_of_pow_three {X : Type*} [Group X] {a b : X} (ha : a * a = 1) (hb : b * b = 1)
-    (h3 : (a * b) ^ 3 = 1) : a * b * a = b * a * b := by
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have e : a * b * a * (b * a * b) = 1 := by
-    rw [← h3]
-    simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-  calc a * b * a = (b * a * b)⁻¹ := eq_inv_of_mul_eq_one_left e
-    _ = b * a * b := by rw [mul_inv_rev, mul_inv_rev, hainv, hbinv, mul_assoc]
 
 end AS35ZM
 
@@ -100,7 +92,7 @@ theorem torus_data_ZM :
   have ha := (S.rhoL_typeA_ZM hS hr hrM).2.2.1
   have hb := (S.rhoL_typeA_ZM hS ht htM).2.2.1
   have h3' := S.rhoL_mul_pow_three_ZM hrM htM h3
-  have hbr := AS35ZM.braid_of_pow_three ha hb h3'
+  have hbr := braid_of_pow_three ha hb h3'
   refine ⟨fun v => by rw [← mul_apply_eq_comp, ha]; rfl, fun v => ?_, fun v => ?_,
     fun v => ?_, (S.commSpace_rt_ZM hS hr ht hrM htM h3).2.2.1.le⟩
   · simp only [mul_apply_eq_comp]

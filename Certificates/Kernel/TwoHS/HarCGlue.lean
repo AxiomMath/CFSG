@@ -25,6 +25,7 @@ public import CFSG.Certificates.Kernel.Misc.RuInvHash
 public import CFSG.Certificates.Kernel.Spor.ClassOneH
 public import CFSG.Certificates.Kernel.Spor.PackFld
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -51,8 +52,6 @@ open CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore.Native
 #kc_forall_chunks hsQF_all (fun k => ch7291hsF k = true) 2 CFSG.KD.TwoHS.ch7291hsF 1
 #kc_forall_chunks clPQ_all (fun k => clPQ k = true) 2 CFSG.KD.TwoHS.clPQ 1
 #kc_forall_chunks nqQ_all (fun k => nqQ k = true) 2 CFSG.KD.TwoHS.nqQ 1
-
-theorem bIf_ft (c : Bool) : bIf(c, false, true) = !c := by cases c <;> rfl
 
 theorem invYK_parts {c : Nat → Bool} {e f : Nat → Nat → Bool}
     (hf : f = fun p r => bAnd(c p, bAnd(c r, e p r))) {p r : Nat} (h : f p r = true) :
@@ -238,7 +237,7 @@ theorem sH : ∀ i < TE.cnt, hsortPtK 11200 14 (mask 14) TE.cnt TE.T TE.HS TE.HS
 theorem ntE_at {r i : Nat} (k : Nat) (h : ntE r k = true) (h1 : 16 * k ≤ i)
     (h2 : i < 16 * k + 16) (h3 : i < 2 ^ r) : pcTK 11200 14 (mask 14) TE.T TEP r i = true :=
   slK_spec h i h1 h2
-    (by rw [shl_one]; exact h3)
+    (by rw [shlOne]; exact h3)
 
 theorem ntE_spec : ∀ r < 10, ∀ i < 2 ^ r, pcTK 11200 14 (mask 14) TE.T TEP r i = true := by
   intro r hr i hi
@@ -326,12 +325,12 @@ theorem sE : ∀ i < TE.cnt, penumPtK 11200 14 (mask 14) (11200 * 14) true TE.G 
     (by omega) (fun j hj => (base_parts.1 j hj).2.1) (fun j hj => ?_)
     (fun j hj => (invYK_spec (base_parts.1 j hj).2.2).1) ch7291t0 sCl sC
   unfold bothK
-  rw [CFSG.KS.Raw.Orb.nIf_eq, ite_eq_left (Nat.blt_eq.mpr hj)]
+  rw [KC.SlpM.chk_nIf, ite_eq_left (Nat.blt_eq.mpr hj)]
 
 theorem ntQ_at {r i : Nat} (k : Nat) (h : ntQ r k = true) (h1 : 16 * k ≤ i)
     (h2 : i < 16 * k + 16) (h3 : i < 2 ^ r) : pcTK 11200 14 (mask 14) TQ.T TQP r i = true :=
   slK_spec h i h1 h2
-    (by rw [shl_one]; exact h3)
+    (by rw [shlOne]; exact h3)
 
 theorem ntQ_spec : ∀ r < 7, ∀ i < 2 ^ r, pcTK 11200 14 (mask 14) TQ.T TQP r i = true := by
   intro r hr i hi
@@ -412,7 +411,7 @@ theorem qE : ∀ i < TQ.cnt, penumPtK 11200 14 (mask 14) (11200 * 14) true TQ.G 
     (by omega) (fun j hj => (base_parts.2.2.2.1 j hj).2.1) (fun j hj => ?_)
     (fun j hj => (invYK_spec (base_parts.2.2.2.1 j hj).2.2).1) cnQ0 qCl qC
   unfold bothK
-  rw [CFSG.KS.Raw.Orb.nIf_eq, ite_eq_left (Nat.blt_eq.mpr hj)]
+  rw [KC.SlpM.chk_nIf, ite_eq_left (Nat.blt_eq.mpr hj)]
 
 theorem qH : ∀ i < TQ.cnt, hsortPtK 11200 14 (mask 14) TQ.cnt TQ.T TQ.HS TQ.HSI i = true := by
   intro i hi
@@ -422,6 +421,7 @@ theorem qH : ∀ i < TQ.cnt, hsortPtK 11200 14 (mask 14) TQ.cnt TQ.T TQ.HS TQ.HS
   exact slK_spec (hsQF_all (i / 64) hk) i (by change 64 * (i / 64) ≤ i; omega)
     (by change i < 64 * (i / 64) + 64; omega) hi
 
+set_option shiftLeft.threshold 120000 in
 theorem qN : ∀ c < TQ.cnt * 5, findPtK TQ.cnt TQ.T (conjQK 11200 14 (mask 14) 5 TQ.T TCG TCGI) TQN
     c = true := by
   have hc := base_parts.2.2.2.2.1
@@ -478,7 +478,10 @@ theorem c3 : ∀ i < TE.cnt, c3At i = true := by
   have ho := CFSG.KS.Raw.Orb.allN_iff.1 harC_o0
   have hm := CFSG.KS.Raw.Orb.allN_iff.1 harC_m
   have hz : TE.T 898 = Z2K := Nat.eq_of_beq_eq_true harC_TZ2
-  have h0c : pg 14 (mask 14) CKI 0 = 0 := Nat.eq_of_beq_eq_true harC_ci0
+  have h0c : pg 14 (mask 14) CKI 0 = 0 := by
+    have h := harC_ci0
+    generalize pg 14 (mask 14) CKI 0 = a at h ⊢
+    exact Nat.eq_of_beq_eq_true h
   unfold c3P at h
   unfold c3At
   rw [CFSG.KS.Raw.Orb.strictB_eq, hz] at h
@@ -589,7 +592,7 @@ theorem harCOK1_true : harCOK1 () = true := by
     tblEq_eq (cPc (cPc (cPc (cPc k5 k5) k5) k5) k5) cId, tblEq_eq k5 cId,
     commTT_eq k3 kz, commTT_eq k5 kz, commTT_eq kc kz, permOK_unpack kc hcc.2.2, invT_eq hcc.2.2,
     invOK_unpack kc hcc.2.1 hcc.2.2]
-  rw [bIf_ft] at n3 n5
+  rw [KC.TitsDSound.bNotD] at n3 n5
   simp only [o3, o5, c3z, c5z, ccz, n3, n5, Bool.and_true]
 
 theorem harCOK2_true : harCOK2 () = true := by
@@ -630,7 +633,7 @@ theorem harCOK3_true : harCOK3 () = true := by
   have hy := hT i hi
   have h := c3 i hi
   unfold c3At at h
-  simp only [CFSG.KS.PEnum.strictB_app'] at h
+  simp only [KC.C690.gcSB] at h
   unfold conjT
   rw [comp_eq hy hy, tblEq_eq (cPc hy hy) kz, comp_eq kc hy, comp_eq (cPc kc hy) kci]
   cases e : Nat.beq (pc (TE.T i) (TE.T i)) Z2K

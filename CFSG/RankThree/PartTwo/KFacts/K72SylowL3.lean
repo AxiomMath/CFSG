@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Notation
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDefs
 import CFSG.ClassicalInvolution.ModelFacts.OddCover.ThreeQ
 import CFSG.RankThree.PartTwo.Census.Classical.Bridges
+import CFSG.Open.PGLModelStated
 
 public section
 
@@ -44,7 +45,7 @@ theorem isCyclic_sylow_three_of_mulEquiv_projSU {X : Type*} [Group X] {p f : ℕ
     rw [Nat.pow_mod, Nat.mod_self, zero_pow hf] at hq
     simp at hq
   exact isCyclic_sylow_of_mulEquiv_projImage
-    (e.trans (MulEquiv.subgroupCongr (Census.projImage_statedSU 3 p f).symm))
+    (e.trans (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 3 p f).symm))
     (ClassicalInvolution.ModelFacts.OddCover.statedSU_three_isCyclic_sylow hK (by norm_num) hp3
       (by omega)) Q
 
@@ -64,11 +65,6 @@ theorem isCyclic_sylow_three_of_isoLThreeMinusPi {X : Type} [Group X] {n : ℕ} 
     (h : Sec8.IsoLThreeMinusPi X 2 (3 * n)) (Q : Sylow 3 X) : IsCyclic Q :=
   isCyclic_sylow_three_of_isoLThreeMinusPi_of_ne_zero (by omega) h Q
 
-theorem cycThree_pow_three {K : Type} [Field K] : (Sec4.cycThree : GL (Fin 3) K) ^ 3 = 1 := by
-  ext i j
-  rw [Units.val_pow_eq_pow_val, Sec4.coe_cycThree, Units.val_one]
-  fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_three]
-
 theorem mk_cycThree_ne_one {K : Type} [Field K] :
     ProjGenLinGroup.mk (Sec4.cycThree : GL (Fin 3) K) ≠ 1 := by
   rw [Ne, ProjGenLinGroup.mk_eq_one, GeneralLinearGroup.center_eq_range_scalar]
@@ -84,7 +80,7 @@ theorem three_dvd_card_of_mulEquiv_projImage {X : Type*} [Group X] {K : Type} [F
   have hx1 : x ≠ 1 := fun hx => mk_cycThree_ne_one (congrArg Subtype.val hx)
   have hx3 : x ^ 3 = 1 := Subtype.ext (by
     change ProjGenLinGroup.mk Sec4.cycThree ^ 3 = 1
-    rw [← map_pow, cycThree_pow_three, map_one])
+    rw [← map_pow, Sec13.RonanItem137PGL.cycThree_cube, map_one])
   have hx := orderOf_dvd_natCard x
   rw [orderOf_eq_prime hx3 hx1] at hx
   rwa [Nat.card_congr e.toEquiv]
@@ -102,7 +98,7 @@ theorem three_dvd_card_of_mulEquiv_projSU {X : Type*} [Group X] {p f : ℕ} [Fac
   have hK : LocalAnalysis.ComponentInitial.UnitaryFieldData p f (GaloisField p (2 * f)) :=
     ⟨Fact.out, Nat.one_le_iff_ne_zero.mpr hf, GaloisField.card p (2 * f) (by omega)⟩
   exact three_dvd_card_of_mulEquiv_projImage
-    (e.trans (MulEquiv.subgroupCongr (Census.projImage_statedSU 3 p f).symm))
+    (e.trans (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 3 p f).symm))
     (Sec4.cycThree_mem_slPi (π := false) fun _ => hK)
 
 theorem three_dvd_card_of_isoLThreeMinusPi_of_ne_zero {X : Type} [Group X] {p e : ℕ}

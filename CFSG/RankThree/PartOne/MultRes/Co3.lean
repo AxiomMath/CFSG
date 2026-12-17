@@ -11,10 +11,6 @@ namespace CFSG.RankThree.PartOne.MultRes
 open CFSG.SectionRank CFSG.SectionRank.Native CFSG.Blueprint CFSG.RankThree.PartOne.Mult
 open scoped commutatorElement
 
-theorem co3_mult_check :
-    (ops2 22).cubicCheck co3MultData = true :=
-  Certificates.certificate14994
-
 theorem Co3_sylow5_cubic_witness :
     ∃ x y h : NativeSporadic.Co3,
       x ^ 5 = 1 ∧ y ^ 5 = 1 ∧ ⁅x, y⁆ ≠ 1 ∧ Commute ⁅x, y⁆ x ∧ Commute ⁅x, y⁆ y ∧
@@ -22,7 +18,7 @@ theorem Co3_sylow5_cubic_witness :
       h * x * h⁻¹ = x ^ 1 * y ^ 2 * ⁅x, y⁆ ^ 2 ∧
       h * y * h⁻¹ = x ^ 2 * y ^ 2 * ⁅x, y⁆ ^ 4 ∧
       h * ⁅x, y⁆ * h⁻¹ = ⁅x, y⁆ ^ 3 :=
-  (spec2 22).cubic_of_check co3MultData co3_mult_check
+  (spec2 22).cubic_of_check co3MultData Certificates.certificate14994
 
 theorem sporadicKernelTrivial_co3_five :
     SporadicKernelTrivial .Co3 5 := by

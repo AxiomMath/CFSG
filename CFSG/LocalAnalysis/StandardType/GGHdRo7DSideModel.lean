@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGHdRo7DLModelDefs
 import CFSG.LocalAnalysis.StandardType.GGHdRo7DSideDirs
 import CFSG.LocalAnalysis.StandardType.GGHdRo7CLCoordModelH
 import CFSG.LocalAnalysis.StandardType.GGHdRo7CLCoordModelI
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

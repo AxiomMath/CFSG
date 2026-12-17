@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.DSGen4.LeafWrappers
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -149,28 +150,6 @@ private theorem dszu_unique {G : Type} [Group G] {R : Subgroup G}
     fun h => hb1 (congrArg (fun u : ↥(Subgroup.center ↥R) => ((u : ↥R) : G)) h)
   have e := (huniq _ hA1).trans (huniq _ hB1).symm
   exact congrArg (fun u : ↥(Subgroup.center ↥R) => ((u : ↥R) : G)) e
-
-private theorem dszu_le_normalizer_zpowers {G : Type} [Group G] {g z : G} (hg : g * z = z * g) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hc : ∀ k : ℤ, Commute g (z ^ k) := fun k => Commute.zpow_right hg k
-  have hc' : ∀ k : ℤ, Commute g⁻¹ (z ^ k) := fun k => (hc k).inv_left
-  constructor
-  · intro hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    have e : g * z ^ k * g⁻¹ = z ^ k := by
-      rw [(hc k).eq, mul_assoc, mul_inv_cancel, mul_one]
-    rw [e]
-    exact hh
-  · intro hh
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hh
-    have e : h = z ^ k := by
-      calc h = g⁻¹ * (g * h * g⁻¹) * g := by group
-        _ = g⁻¹ * z ^ k * g := by rw [← hk]
-        _ = z ^ k := by rw [(hc' k).eq, mul_assoc, inv_mul_cancel, mul_one]
-    rw [e]
-    exact Subgroup.mem_zpowers_iff.mpr ⟨k, rfl⟩
 
 theorem leafDSBZSU (hSylowS : DSLeaf LeafSylowS) (_hZiStructure : DSLeaf LeafZiStructure)
     (hRankBounds : DSLeaf LeafRankBounds) : LeafDSBZSU := by
@@ -343,9 +322,9 @@ theorem leafDSBZSU (hSylowS : DSLeaf LeafSylowS) (_hZiStructure : DSLeaf LeafZiS
   have hXle : Subgroup.zpowers z ≤ L1 ⊔ L2 ⊔ S :=
     Subgroup.zpowers_le.mpr ((le_sup_right : S ≤ L1 ⊔ L2 ⊔ S) hzS)
   have hX := coreFree h.hyp hXpg hXle
-    (fun g hg => dszu_le_normalizer_zpowers (hzL1 g hg))
-    (fun g hg => dszu_le_normalizer_zpowers (hzL2 g hg))
-    (fun g hg => dszu_le_normalizer_zpowers (hzc g hg))
+    (fun g hg => CGT.Hall82.Setting.normalizer_zpowers_of_commute (hzL1 g hg))
+    (fun g hg => CGT.Hall82.Setting.normalizer_zpowers_of_commute (hzL2 g hg))
+    (fun g hg => CGT.Hall82.Setting.normalizer_zpowers_of_commute (hzc g hg))
   exact hz1 (Subgroup.zpowers_eq_bot.mp hX)
 
 end CFSG.GH74.QTGen4.DSGen4

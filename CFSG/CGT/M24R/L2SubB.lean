@@ -1,6 +1,10 @@
 module
 
 public import CFSG.CGT.M24R.L2Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.M24L2.L2
 
 public section
 
@@ -28,7 +32,7 @@ include hcard
 
 theorem bFacts : bb0 * bb0 = 1 ∧ bb1 * bb1 = 1 ∧ bb0 * bb1 = bb1 * bb0 ∧ bb0 ≠ 1 ∧ bb1 ≠ 1 ∧
     bb0 ≠ bb1 ∧ bb0 * bb1 ≠ 1 ∧ bb0 * bb1 ≠ bb0 ∧ bb0 * bb1 ≠ bb1 ∧ bb0 ∉ T8 := by
-  have hb := Certificates.certificate21193.2.2.2.2.1
+  have hb := CertificateChecks.KernelM24L2.l2_facts.2.2.2.2.1
   simp only [bCheck, Bool.and_eq_true, Bool.not_eq_true'] at hb
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := hb
   have s0 : b0T.size = 16 := wTab_size _
@@ -53,7 +57,7 @@ theorem bFacts : bb0 * bb0 = 1 ∧ bb1 * bb1 = 1 ∧ bb0 * bb1 = bb1 * bb0 ∧ b
 
 theorem mem_B8_iff (x : N8) : x ∈ B8 ↔ x = 1 ∨ x = bb0 ∨ x = bb1 ∨ x = bb0 * bb1 := by
   obtain ⟨h1, h2, h3, -⟩ := bFacts hcard
-  exact mem_closure_pair_iff h1 h2 h3 x
+  exact mem_closure_klein_iff h1 h2 h3 x
 
 theorem isBt_iff {X : Table} {x : N8} (hX : IsTab X x) (hXs : X.size = 16) :
     isBt X = true ↔ x ∈ B8 := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.OrthoF2Eichler
 public import CFSG.LieType.SeitzGeneration.OrthCommutator
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
 
 public section
 
@@ -26,8 +29,8 @@ theorem orderOf_eichler_mul_eichler_of_nonsingular {a b c : V} (ha : q a = 0) (h
   have : Fact (Nat.Prime 3) := Nat.fact_prime_three
   set t₁ := eichler q a c with ht₁def
   set t₂ := eichler q b c with ht₂def
-  have ht₁ : t₁ * t₁ = 1 := by rw [ht₁def]; exact eichler_mul_self hac
-  have ht₂ : t₂ * t₂ = 1 := by rw [ht₂def]; exact eichler_mul_self hbc
+  have ht₁ : t₁ * t₁ = 1 := by rw [ht₁def]; exact AS35YR.siegel_mul_self hac
+  have ht₂ : t₂ * t₂ = 1 := by rw [ht₂def]; exact AS35YR.siegel_mul_self hbc
   have ht₁inv : t₁⁻¹ = t₁ := inv_eq_iff_mul_eq_one.mpr ht₁
   have ht₂inv : t₂⁻¹ = t₂ := inv_eq_iff_mul_eq_one.mpr ht₂
   have ht₁a : t₁ a = a := by rw [ht₁def]; exact eichler_apply_self a c
@@ -48,7 +51,7 @@ theorem orderOf_eichler_mul_eichler_of_nonsingular {a b c : V} (ha : q a = 0) (h
   have ht₁_acb : t₁ (a + c + b) = b := by
     rw [map_add, map_add, ht₁a, ht₁c, ht₁b]
     rw [show a + c + (b + c + a) = (a + a) + (c + c) + b from by abel]
-    simp [vec_add_self]
+    simp [f2_add_self]
   have hconj₁ : t₁ * t₂ * t₁⁻¹ = eichler q (t₁ b) (t₁ c) := by
     rw [ht₁def, ht₂def]
     exact eichler_conj (eichler_mem_orthogonalGroup q a c) b c
@@ -95,8 +98,8 @@ theorem orderOf_eichler_mul_eichler_of_hyperbolic {a b c d : V} (ha : q a = 0) (
   have : Fact (Nat.Prime 3) := Nat.fact_prime_three
   set t₁ := eichler q a c with ht₁def
   set t₂ := eichler q b d with ht₂def
-  have ht₁ : t₁ * t₁ = 1 := by rw [ht₁def]; exact eichler_mul_self hac
-  have ht₂ : t₂ * t₂ = 1 := by rw [ht₂def]; exact eichler_mul_self hbd
+  have ht₁ : t₁ * t₁ = 1 := by rw [ht₁def]; exact AS35YR.siegel_mul_self hac
+  have ht₂ : t₂ * t₂ = 1 := by rw [ht₂def]; exact AS35YR.siegel_mul_self hbd
   have ht₁inv : t₁⁻¹ = t₁ := inv_eq_iff_mul_eq_one.mpr ht₁
   have ht₂inv : t₂⁻¹ = t₂ := inv_eq_iff_mul_eq_one.mpr ht₂
   have ht₁a : t₁ a = a := by rw [ht₁def]; exact eichler_apply_self a c
@@ -124,8 +127,8 @@ theorem orderOf_eichler_mul_eichler_of_hyperbolic {a b c d : V} (ha : q a = 0) (
       polar_comm q c a, hac]
     decide
   have hswap : eichler q (b + c) (d + a) = eichler q (a + d) (c + b) := by
-    rw [CFSG.LieType.SeitzGeneration.OrthBlk.eichler_swap hqbc hqda hpol]
-    rw [vec_neg, show d + a = a + d from by abel, show b + c = c + b from by abel]
+    rw [SeitzReduction.OmegaPilot.eichler_eq_eichler_neg hqbc hqda hpol]
+    rw [neg_eq_self', show d + a = a + d from by abel, show b + c = c + b from by abel]
   have hconj₁ : t₁ * t₂ * t₁⁻¹ = eichler q (t₁ b) (t₁ d) := by
     rw [ht₁def, ht₂def]
     exact eichler_conj (eichler_mem_orthogonalGroup q a c) b d
@@ -142,7 +145,7 @@ theorem orderOf_eichler_mul_eichler_of_hyperbolic {a b c d : V} (ha : q a = 0) (
   have ht₁_ad : t₁ (a + d) = d := by
     rw [map_add, ht₁a, ht₁d]
     rw [show a + (d + a) = (a + a) + d from by abel]
-    simp [vec_add_self]
+    simp [f2_add_self]
   have hcube : (t₁ * t₂) ^ 3 = 1 := by
     have h3 : (t₁ * t₂) ^ 3 = (t₁ * t₂ * t₁) * (t₂ * t₁ * t₂) := by
       rw [pow_three']
@@ -184,15 +187,15 @@ theorem commute_eichler_mul_eichler_of_hyperbolic {a b c d : V} (ha : q a = 0) (
   have h₁₃ : Commute (eichler q a c) (eichler q a d) :=
     rootGroup_commute (eichler_mem_rootGroup hac) (eichler_mem_rootGroup had)
   have h₁₄ : Commute (eichler q a c) (eichler q b c) := by
-    rw [CFSG.LieType.SeitzGeneration.OrthBlk.eichler_swap ha hc hac,
-      CFSG.LieType.SeitzGeneration.OrthBlk.eichler_swap hb hc hbc]
-    simp only [vec_neg]
+    rw [SeitzReduction.OmegaPilot.eichler_eq_eichler_neg ha hc hac,
+      SeitzReduction.OmegaPilot.eichler_eq_eichler_neg hb hc hbc]
+    simp only [neg_eq_self']
     exact rootGroup_commute (eichler_mem_rootGroup (by rw [polar_comm q c a, hac]))
       (eichler_mem_rootGroup (by rw [polar_comm q c b, hbc]))
   have h₂₃ : Commute (eichler q b d) (eichler q a d) := by
-    rw [CFSG.LieType.SeitzGeneration.OrthBlk.eichler_swap hb hd hbd,
-      CFSG.LieType.SeitzGeneration.OrthBlk.eichler_swap ha hd had]
-    simp only [vec_neg]
+    rw [SeitzReduction.OmegaPilot.eichler_eq_eichler_neg hb hd hbd,
+      SeitzReduction.OmegaPilot.eichler_eq_eichler_neg ha hd had]
+    simp only [neg_eq_self']
     exact rootGroup_commute (eichler_mem_rootGroup (by rw [polar_comm q d b, hbd]))
       (eichler_mem_rootGroup (by rw [polar_comm q d a, had]))
   have h₂₄ : Commute (eichler q b d) (eichler q b c) :=
@@ -230,7 +233,7 @@ theorem eichler_mul_eichler_not_mem_zpowers_of_hyperbolic {a b c d : V} (ha : q 
   have ht₁_ad : t₁ (a + d) = d := by
     rw [map_add, ht₁a, ht₁d]
     rw [show a + (d + a) = (a + a) + d from by abel]
-    simp [vec_add_self]
+    simp [f2_add_self]
   have hτa : τ a = d := by
     rw [hτdef, mul_apply_eq_comp, ht₂a, ht₁_ad]
   have ht₂d : t₂ d = d := by
@@ -251,7 +254,7 @@ theorem eichler_mul_eichler_not_mem_zpowers_of_hyperbolic {a b c d : V} (ha : q 
   have hσa : σ a = c := by
     rw [hσdef, mul_apply_eq_comp, ht₄a, map_add, ht₃a, ht₃c]
     rw [show a + (c + a) = (a + a) + c from by abel]
-    simp [vec_add_self]
+    simp [f2_add_self]
   have hm0 : 0 ≤ k % (3 : ℤ) := Int.emod_nonneg k (by norm_num)
   have hmlt : k % (3 : ℤ) < 3 := Int.emod_lt_of_pos k (by norm_num)
   interval_cases h : k % (3 : ℤ)

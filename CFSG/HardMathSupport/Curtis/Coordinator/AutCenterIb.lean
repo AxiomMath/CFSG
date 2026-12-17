@@ -12,6 +12,7 @@ import CFSG.HardMathSupport.Curtis.Coordinator.BlockGlue
 import CFSG.HardMathSupport.Curtis.Coordinator.AutBounds
 import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDispatchIb
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIIASix
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -75,7 +76,7 @@ theorem relIndex_le_twentySeven_of_nineThree (hC : KFactFixCensusThree)
     rintro hZ3 ⟨e⟩
     refine relIndex_le_twentySeven_of_le_sup hU hU3 (fun y hy => ?_) ?_
     · obtain ⟨k, hk⟩ := hU3 ⟨y, hy⟩
-      exact (kFactBlockThreeASix_holds G M L hL.toIsTwoPrimeComponent hZ3 ⟨e⟩).1 y (hU hy)
+      exact (CFSG.AGLEmbedding.kFactBlockThreeASix_of_exp G M L hL.toIsTwoPrimeComponent hZ3 ⟨e⟩).1 y (hU hy)
         ⟨k, by simpa using congrArg Subtype.val hk⟩
     · rw [Nat.card_congr e.toEquiv]
       exact not_dvd_card_alternatingGroup (by norm_num)
@@ -141,7 +142,7 @@ theorem relIndex_le_twentySeven_of_nineThree (hC : KFactFixCensusThree)
         (not_dvd_card_alternatingGroup (by omega)))
   ·
     exfalso
-    have hn5 := five_le_of_isPerfect_mulEquiv_alternatingGroup e
+    have hn5 := five_le_of_perfect_mulEquiv_alternatingGroup e
     have h9A : 9 ∣ Nat.card (↥(barM M L) ⧸ Subgroup.center ↥(barM M L)) := by
       rw [Nat.card_congr e.toEquiv]
       exact nine_dvd_card_alternatingGroup (by omega)
@@ -150,7 +151,7 @@ theorem relIndex_le_twentySeven_of_nineThree (hC : KFactFixCensusThree)
       (not_nine_dvd_card_of_quotient_perm_ib hperf eP)
   ·
     exfalso
-    have hn5 := five_le_of_isPerfect_mulEquiv_alternatingGroup e
+    have hn5 := five_le_of_perfect_mulEquiv_alternatingGroup e
     have h9L : 9 ∣ Nat.card ↥(barM M L) := by
       rw [Nat.card_congr e.toEquiv]
       exact nine_dvd_card_alternatingGroup (by omega)

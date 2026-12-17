@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.MaxD2.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -41,7 +42,7 @@ theorem fpK_of_fpTab {n w np : Nat} {pts : List Nat} {PT : Nat → Nat} (hP : Pt
   have hpt : pts[t] = PT t := by
     have := (hp t ht).1
     rwa [getElem!_pos pts t htl] at this
-  rw [hpt, get_u (hp t ht).2, get_u (hp t ht).2] at e
+  rw [hpt, SporSch.unpack_getT (hp t ht).2, SporSch.unpack_getT (hp t ht).2] at e
   exact e
 
 section
@@ -58,7 +59,7 @@ theorem sort_pt (hs : ∀ s < cnt, sortK w np kw cnt PT T FS KS s = true) {s : N
   obtain ⟨h1, e⟩ := band_e e
   obtain ⟨h2, h3⟩ := band_e e
   exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2,
-    fun hc => Nat.blt_eq.mp (bif_t (Nat.blt_eq.mpr hc) h3)⟩
+    fun hc => Nat.blt_eq.mp (Raw.bIf_of_true (Nat.blt_eq.mpr hc) h3)⟩
 
 theorem sort_mono (hs : ∀ s < cnt, sortK w np kw cnt PT T FS KS s = true) {s s' : Nat}
     (h : s < s') (h' : s' < cnt) : (K s) < (K s') := by
@@ -143,7 +144,7 @@ theorem testK_spec {n w np kw cnt : Nat} {PT T FS KS RB : Nat → Nat} {RP RPI k
   unfold testK at ht
   rw [PK.strictB_eq] at ht
   by_cases h1 : Nat.beq (Nat.land h 1) 1 = true
-  · have ht' := bif_t h1 ht
+  · have ht' := Raw.bIf_of_true h1 ht
     rw [PK.strictB_eq] at ht'
     obtain ⟨he, hq⟩ := band_e ht'
     exact ⟨fun _ => Nat.eq_of_beq_eq_true h1,
@@ -153,7 +154,7 @@ theorem testK_spec {n w np kw cnt : Nat} {PT T FS KS RB : Nat → Nat} {RP RPI k
     have hne : Nat.land h 1 ≠ 1 := fun e => h1 (by rw [e]; rfl)
     refine ⟨fun ⟨e, he, hEq⟩ => absurd ?_ hne, fun e => absurd e hne⟩
     by_cases h2 : Nat.beq (Nat.land h 2) 0 = true
-    · have h3 := bif_t h2 ht'
+    · have h3 := Raw.bIf_of_true h2 ht'
       rw [PK.strictB_eq] at h3
       obtain ⟨hq, h3⟩ := band_e h3
       obtain ⟨h0, h1'⟩ := band_e h3

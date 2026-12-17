@@ -89,7 +89,7 @@ theorem nst5_centerOf_perfectCore_eq (hf : 2 ≤ f) {K₀ : Subgroup (MulAut (hy
   have := h.finite
   have : Finite (hypPSU h 2 1) := finite_hypPSU_five h
   rw [nst5_perfectCore_eq h hf hinn hB]
-  exact centerOf_map_of_injective (MulAut.conj : hypPSU h 2 1 →* MulAut (hypPSU h 2 1))
+  exact ASVolI.burnsideB46_centerOf_map (MulAut.conj : hypPSU h 2 1 →* MulAut (hypPSU h 2 1))
     (CFSG.RankThree.PartOne.U5K.Hyp.conj_injective (u5_center_eq_bot h)) (perfectCore B)
 
 theorem nst5_conj_mem_centerOf {Y : Type*} [Group Y] [Finite Y] {H : Subgroup Y} {p c : Y}

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporM24Nine
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporRuNine
+import Certificates.Kernel.Item434Gen.RuFinal
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -23,7 +25,7 @@ theorem glbCore_one_eq_top_of_fixGen_map {K X : Type*} [Group K] [Finite K] [Gro
     have ha1 : a ≠ 1 := fun h1 => hq1 (by rw [h1, map_one])
     have hap : a ^ p = 1 := hA.2 a haA
     have hrank : 1 ≤ CFSG.Open.pRank p (Subgroup.zpowers a) :=
-      CFSG.SectionRank.le_pRank hp.one_lt le_rfl (CFSG.Open.isElemAbelian_zpowers hap)
+      CFSG.SectionRank.le_pRank hp.one_lt le_rfl (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hap)
         (by rw [Nat.card_zpowers, orderOf_eq_prime hap ha1, pow_one])
     have hN : Subgroup.normalizer ((Subgroup.zpowers a : Subgroup K) : Set K) ≤ GLBCore p 1 A :=
       le_sSup ⟨Subgroup.zpowers a, Subgroup.zpowers_le.2 haA, hrank, rfl⟩
@@ -45,8 +47,7 @@ theorem glbCore_one_eq_top_of_fixGen_map {K X : Type*} [Group K] [Finite K] [Gro
 section M24
 
 
-open CFSG.RankThree.PartTwo.Sec4.Item434SporGen (m24_check rep_m24GenA rep_m24GenB
-  factorization_card_m24)
+open CFSG.RankThree.PartTwo.Sec4.Item434SporGen (rep_m24GenA rep_m24GenB)
 
 theorem glbCore_one_eq_top_M24 (K : Type) [Group K] [Finite K]
     (hK : Nonempty (K ≃* (TauCeti.CFSGIndex.sporadic .M24).Group)) (A : Subgroup K)
@@ -61,15 +62,15 @@ theorem glbCore_one_eq_top_M24 (K : Type) [Group K] [Finite K]
     norm_num
   exact glbCore_one_eq_top_of_fixGen_map Nat.prime_three φ hA
     (fixGen_of_ex27Check rep_m24GenA rep_m24GenB CFSG.Sporadic.Mathieu.m24_eq
-      factorization_card_m24 m24_check _ h9)
+      RankThree.PartTwo.Sec21.Hering214.factorization_three_card_m24 CertificateChecks.Batch9563.m24_check_0 _ h9)
 
 end M24
 
 section Ru
 
 
-open CFSG.RankThree.PartTwo.Sec4.Item434SporGen (ru_check factorization_card_ruP)
-open CFSG.Sporadic.RuSchreier (ruP ruArr4060 rep_ruA0 rep_ruA1 ruEquivP card_ruP')
+open CFSG.RankThree.PartTwo.Sec4.Item434SporGen (factorization_card_ruP)
+open CFSG.Sporadic.RuSchreier (ruP ruArr4060 rep_ruA0 rep_ruA1 ruEquivP)
 
 theorem glbCore_one_eq_top_Ru (K : Type) [Group K] [Finite K]
     (hK : Nonempty (K ≃* (TauCeti.CFSGIndex.sporadic .Ru).Group)) (A : Subgroup K)
@@ -77,13 +78,13 @@ theorem glbCore_one_eq_top_Ru (K : Type) [Group K] [Finite K]
   obtain ⟨e₁⟩ := hK
   obtain ⟨e₂⟩ := CFSG.Sporadic.Bridge.Ru.nonempty_mulEquiv
   let φ : K ≃* ruP := (e₁.trans e₂.symm).trans ruEquivP
-  have : Finite ruP := Nat.finite_of_card_ne_zero (by rw [card_ruP']; norm_num)
+  have : Finite ruP := Nat.finite_of_card_ne_zero (by rw [Sporadic.RuSchreier.card_ruP]; norm_num)
   have h9 : Nat.card (A.map φ.toMonoidHom) = 9 := by
     rw [Subgroup.card_map_of_injective φ.injective, hc]
     norm_num
   exact glbCore_one_eq_top_of_fixGen_map Nat.prime_three φ hA
     (fixGen_of_ex27Check (ga := ruArr4060 0) (gb := ruArr4060 1) (X := ruP) rep_ruA0 rep_ruA1
-      rfl factorization_card_ruP ru_check _ h9)
+      rfl factorization_card_ruP CertificateChecks.KernelItem434.Ru.ruCheck_true _ h9)
 
 end Ru
 

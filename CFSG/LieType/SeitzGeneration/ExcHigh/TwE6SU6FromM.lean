@@ -32,8 +32,8 @@ theorem torusAB_mem_of_orbit {Y : Subgroup (ModGL TwistTag.E6.tag K)}
     rw [orb0_card]; exact sigma_sq_of_normOne σ hu
   have hv2 : (σ ^ (TwistTag.E6.orbit orb1).card) (v : K) = v := by
     rw [orb1_card]; exact sigma_sq_of_normOne σ hv
-  have e0 := orbitH_two σ orb0 orb0_card (orbUnit σ orb0 u hu2)
-  have e1 := orbitH_two σ orb1 orb1_card (orbUnit σ orb1 v hv2)
+  have e0 := SeitzReduction.coe_orbitH_of_card_two σ orb0 orb0_card (orbUnit σ orb0 u hu2)
+  have e1 := SeitzReduction.coe_orbitH_of_card_two σ orb1 orb1_card (orbUnit σ orb1 v hv2)
   rw [orb0_perm, orb0_min] at e0
   rw [orb1_perm, orb1_min] at e1
   have hu0 : Units.map (orbitField TwistTag.E6 K σ orb0).subtype.toMonoidHom

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveBars
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -87,10 +88,10 @@ theorem conjSubgroup_eq_of_inv_mul_mem_eCentSet (h : Hyp83 V H T) (hKT : H = kGe
     rw [he] at hmem
     rwa [h.conjClosure_eq_kGenIn hKT] at hmem
   have hx2 : x * x = 1 := by
-    have := (isElemAbelian_conjSubgroup' h.elemAbelian a).2 x hx
+    have := (Quasithin.conjSubgroup_isElemAbelian h.elemAbelian a).2 x hx
     simpa [pow_two] using this
   have hx'2 : x' * x' = 1 := by
-    have := (isElemAbelian_conjSubgroup' h.elemAbelian a').2 x' hx'
+    have := (Quasithin.conjSubgroup_isElemAbelian h.elemAbelian a').2 x' hx'
     simpa [pow_two] using this
   let c : G := x⁻¹ * x'
   have hcK : c ∈ kGenIn V H := by

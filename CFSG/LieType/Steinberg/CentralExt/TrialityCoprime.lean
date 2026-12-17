@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SectionRank.TrialityEvenCover
 public import CFSG.LieType.HighestRoot.GenModels
 public import CFSG.LieType.Chevalley.GraphFixedOddPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -62,6 +63,6 @@ theorem twistedGroup_center_eq_bot_of_card [Finite K] {q : ℕ} (hq : 2 ≤ q)
       (Subgroup.equivMapOfInjective (twistedGroup σ) (adjointGroup d4 K).subtype
         Subtype.val_injective).trans
         (MulEquiv.subgroupCongr (map_twistedGroup_eq_graphFixedRootGroup h2 hq hK hσq))
-    exact SectionRank.center_eq_bot_of_mulEquiv' e.symm hZ
+    exact center_eq_bot_congr e.symm hZ
 
 end CFSG.LieType.Steinberg.CentralExt.TrialityClosed

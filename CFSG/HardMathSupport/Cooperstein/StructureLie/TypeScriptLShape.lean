@@ -63,7 +63,7 @@ theorem models_of_transvection_rep [Nontrivial W]
     ⟨_, ?_, range_eq_closure_conj ρ s hgen⟩ ?_ (Subgroup.map_le_range ρ L)
     (relIndex_map_eq_two ρ L s htr hM hs) ?_ ?_
   · rintro _ ⟨g, -, rfl⟩
-    exact isF2Transvection_conj htr g
+    exact CGT.PushingUpLit.CGT6.isF2Transvection_conj htr g
   · intro P hP
     refine hirr P fun m w hw => hP (ρ m) ⟨m, rfl⟩ w hw
   · apply le_antisymm

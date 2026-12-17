@@ -4,6 +4,8 @@ public import CFSG.GH74.Uniqueness.Section13Gen
 public import CFSG.GH74.Uniqueness.Section126Basic
 public import CFSG.GH74.Uniqueness.Section128Bender
 public import CFSG.GH74.Uniqueness.Bender.UnitaryIrreducible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,27 +16,6 @@ open Subgroup
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
 
 section Generic
-
-omit [Finite X] in
-theorem A6.subgroupOf_map_subtype_eq (K : Subgroup X) (Q : Subgroup ↥K) :
-    (Q.map K.subtype).subgroupOf K = Q :=
-  Subgroup.comap_map_eq_self_of_injective K.subtype_injective Q
-
-theorem A6.card_map_of_ker {G K : Type*} [Group G] [Group K] (f : G →* K) (H : Subgroup G)
-    (hinj : ∀ x ∈ H, f x = 1 → x = 1) : Nat.card (H.map f) = Nat.card H := by
-  have hinj' : Function.Injective (f.comp H.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    exact Subtype.ext (hinj x x.2 hx)
-  have h1 : H.map f = (f.comp H.subtype).range := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [h1]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj').toEquiv).symm
-
-omit [Finite X] in
-theorem A6.card_subgroupOf {H K : Subgroup X} (h : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 end Generic
 
@@ -52,7 +33,7 @@ theorem A6.exists_dict {F : Subgroup X} {n e : ℕ} (hB : BenderSub Z M F n 3 e)
   obtain ⟨Tb, hTb⟩ := hB.borel
   obtain ⟨Q, hQ⟩ := A6.exists_sylow_map_eq (center ↥F) Tb
   refine ⟨Tb, (Q : Subgroup ↥F).map F.subtype, hB, hTb, map_subtype_le _, Q.isPGroup.map _, ?_⟩
-  rw [A6.subgroupOf_map_subtype_eq]
+  rw [TS16RYPG_subgroupOf_map]
   exact hQ
 
 namespace A6.Dict
@@ -60,7 +41,7 @@ namespace A6.Dict
 variable {F T : Subgroup X} {n e : ℕ} {Tb : Sylow 2 (↥F ⧸ center ↥F)}
 
 theorem odd (h : A6.Dict Z M F n e Tb T) : Odd (Nat.card (center ↥F)) :=
-  A2.odd_card_center_of_benderSub h.bsub
+  Cor166.benderSub_odd_card_center h.bsub
 
 omit [Finite X] in
 theorem mk_mem (h : A6.Dict Z M F n e Tb T) {x : X} (hxT : x ∈ T) :
@@ -111,12 +92,12 @@ theorem mem_of_mem_M (S : ZDSetup X Z M) (h : A6.Dict Z M F n e Tb T) {x : X} (h
 theorem card_eq
     (h : A6.Dict Z M F n e Tb T) : Nat.card T = (2 ^ n) ^ 3 := by
   obtain ⟨t, hc⟩ := h.bsub.bender.exists_benderCore Tb
-  have h1 := A6.card_map_of_ker (QuotientGroup.mk' (center ↥F)) (T.subgroupOf F) (by
+  have h1 := card_map_of_forall_eq_one (QuotientGroup.mk' (center ↥F)) (T.subgroupOf F) (by
     intro x hx hx1
     have hx' : (x : X) ∈ T := hx
     have h2 := h.eq_of_mk_eq hx' T.one_mem (by rw [hx1]; exact (map_one _).symm)
     exact Subtype.ext h2)
-  rw [h.map, hc.card_eq, A6.card_subgroupOf h.le] at h1
+  rw [h.map, hc.card_eq, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf h.le] at h1
   exact h1.symm
 
 theorem zHull_le {c : Ctx12 Z M} {n' i : ℕ} (S : ZDSetup X Z M) (h : A6.Dict Z M F n e Tb T)
@@ -141,10 +122,10 @@ theorem map_zHull
       have : m * m = 1 := Subtype.ext (hL.sec126_zHull_sq hm)
       rw [this, map_one]
   apply Subgroup.eq_of_le_of_card_ge hle
-  rw [hc.card_center, A6.card_map_of_ker _ _ (fun x hx hx1 => by
+  rw [hc.card_center, card_map_of_forall_eq_one _ _ (fun x hx hx1 => by
       have hx' : (x : X) ∈ T := hMT hx
       exact Subtype.ext (h.eq_of_mk_eq hx' T.one_mem (by rw [hx1]; exact (map_one _).symm))),
-    A6.card_subgroupOf hMF, hL.m_card]
+    LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hMF, hL.m_card]
 
 theorem mem_zHull_iff
     {c : Ctx12 Z M} {i : ℕ} (S : ZDSetup X Z M) (h : A6.Dict Z M F n e Tb T)
@@ -282,7 +263,7 @@ theorem A6.ncard_Z_inter
     (hB : BenderSub Z M F n i e) :
     (Z ∩ (F : Set X)).ncard = (2 ^ n - 1) * ((2 ^ n) ^ i + 1) := by
   have hcount := Cor713.ncard_involutions_eq (QuotientGroup.mk' (center ↥F))
-    (QuotientGroup.mk'_surjective _) (QuotientGroup.ker_mk' _) (A2.odd_card_center_of_benderSub hB)
+    (QuotientGroup.mk'_surjective _) (QuotientGroup.ker_mk' _) (Cor166.benderSub_odd_card_center hB)
     (fun o ho g => (mem_center_iff.mp ho g).symm) (B := ⊤) (Y := ⊤) (fun g => by simp)
   have e1 : {k : ↥F ⧸ center ↥F | k ∈ (⊤ : Subgroup (↥F ⧸ center ↥F)) ∧ orderOf k = 2} =
       {k : ↥F ⧸ center ↥F | orderOf k = 2} := by

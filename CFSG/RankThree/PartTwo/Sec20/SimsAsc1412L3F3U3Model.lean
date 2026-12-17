@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.IsPerfect
 public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1412L3F3U3ModelTools
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 

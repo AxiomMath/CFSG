@@ -43,8 +43,8 @@ theorem leafM2 (hFrattiniChief : DSLeaf LeafFrattiniChief) (hFrattiniFaithful : 
   intro G _ _ L P S h hS hQS
   have hC := frattini_chief hFrattiniChief h
   have hpre := hC.toPre
-  have hF := a5Facts
-  have hF2 := a5Facts2
+  have hF := Certificates.certificate320030
+  have hF2 := Certificates.certificate320031
   have hfaith := frattini_faithful hFrattiniFaithful h.charTwo
   rcases hpre.exists_model hF with ⟨_, ⟨M⟩⟩ | ⟨_, ⟨M⟩⟩
   · exact m2_of_model h hS hQS hF.groupN hF2.normN hF2.centN hpre hfaith M

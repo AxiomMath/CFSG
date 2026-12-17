@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHypSixD4RankOmega
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -77,41 +78,38 @@ noncomputable abbrev x0 : Om8 K := X8 rA 1 * X8 rAm 1 * X8 rB 1 * X8 rBm 1
 noncomputable abbrev cd (y : Fin (2 * 4) → K) (k : Fin 4) (r : Bool) : K :=
   polar (coordinateQuadPlus 4 K) y (AutOm.pvec k r)
 
-theorem idx01 : (0 : Fin 4) ≠ 1 := by decide
-theorem idx23 : (2 : Fin 4) ≠ 3 := by decide
-
 theorem x0_cd0f (y : Fin (2 * 4) → K) : cd (act (x0 (K := K)) y) 0 false = cd y 0 true := by
-  simp only [cd, x0, act_mul, polar_act_X8 idx01 toStdD_rA, polar_act_X8 idx01 toStdD_rAm,
-    polar_act_X8 idx01 toStdD_rB, polar_act_X8 idx01 toStdD_rBm]
+  simp only [cd, x0, act_mul, polar_act_X8 fin4_zero_ne_one toStdD_rA, polar_act_X8 fin4_zero_ne_one toStdD_rAm,
+    polar_act_X8 fin4_zero_ne_one toStdD_rB, polar_act_X8 fin4_zero_ne_one toStdD_rBm]
   simp
   simp only [CharTwo.neg_eq]
 
 theorem x0_cd1f (y : Fin (2 * 4) → K) :
     cd (act (x0 (K := K)) y) 1 false = cd y 0 true + cd y 1 true := by
-  simp only [cd, x0, act_mul, polar_act_X8 idx01 toStdD_rA, polar_act_X8 idx01 toStdD_rAm,
-    polar_act_X8 idx01 toStdD_rB, polar_act_X8 idx01 toStdD_rBm]
+  simp only [cd, x0, act_mul, polar_act_X8 fin4_zero_ne_one toStdD_rA, polar_act_X8 fin4_zero_ne_one toStdD_rAm,
+    polar_act_X8 fin4_zero_ne_one toStdD_rB, polar_act_X8 fin4_zero_ne_one toStdD_rBm]
   simp
   simp only [CharTwo.neg_eq, CharTwo.sub_eq_add]
 
 theorem x0_cd0t (y : Fin (2 * 4) → K) :
     cd (act (x0 (K := K)) y) 0 true = cd y 0 false + cd y 1 false + cd y 0 true + cd y 1 true := by
-  simp only [cd, x0, act_mul, polar_act_X8 idx01 toStdD_rA, polar_act_X8 idx01 toStdD_rAm,
-    polar_act_X8 idx01 toStdD_rB, polar_act_X8 idx01 toStdD_rBm]
+  simp only [cd, x0, act_mul, polar_act_X8 fin4_zero_ne_one toStdD_rA, polar_act_X8 fin4_zero_ne_one toStdD_rAm,
+    polar_act_X8 fin4_zero_ne_one toStdD_rB, polar_act_X8 fin4_zero_ne_one toStdD_rBm]
   simp
   simp only [CharTwo.sub_eq_add]
   ring
 
 theorem x0_cd1t (y : Fin (2 * 4) → K) :
     cd (act (x0 (K := K)) y) 1 true = cd y 1 false + cd y 0 true := by
-  simp only [cd, x0, act_mul, polar_act_X8 idx01 toStdD_rA, polar_act_X8 idx01 toStdD_rAm,
-    polar_act_X8 idx01 toStdD_rB, polar_act_X8 idx01 toStdD_rBm]
+  simp only [cd, x0, act_mul, polar_act_X8 fin4_zero_ne_one toStdD_rA, polar_act_X8 fin4_zero_ne_one toStdD_rAm,
+    polar_act_X8 fin4_zero_ne_one toStdD_rB, polar_act_X8 fin4_zero_ne_one toStdD_rBm]
   simp
   simp only [CharTwo.neg_eq]
 
 theorem x0_cd_other (y : Fin (2 * 4) → K) {l : Fin 4} (hl0 : l ≠ 0) (hl1 : l ≠ 1) (u : Bool) :
     cd (act (x0 (K := K)) y) l u = cd y l u := by
-  simp only [cd, x0, act_mul, polar_act_X8 idx01 toStdD_rA, polar_act_X8 idx01 toStdD_rAm,
-    polar_act_X8 idx01 toStdD_rB, polar_act_X8 idx01 toStdD_rBm]
+  simp only [cd, x0, act_mul, polar_act_X8 fin4_zero_ne_one toStdD_rA, polar_act_X8 fin4_zero_ne_one toStdD_rAm,
+    polar_act_X8 fin4_zero_ne_one toStdD_rB, polar_act_X8 fin4_zero_ne_one toStdD_rBm]
   simp [hl0.symm, hl1.symm]
 
 theorem x0_pow_three : (x0 (K := K)) ^ 3 = 1 := by
@@ -133,9 +131,9 @@ theorem x0_pow_three : (x0 (K := K)) ^ 3 = 1 := by
       · rw [x0_cd_other _ hl0 hl1, x0_cd_other _ hl0 hl1, x0_cd_other _ hl0 hl1]
   apply Subtype.ext
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun y => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   exact (h3 y).trans (by rw [Subgroup.coe_one, Units.val_one, Matrix.one_mulVec])
 
 omit [CharP K 2] in
@@ -217,17 +215,17 @@ variable [CharP K 2] [Finite K]
 
 theorem theta_x0 : theta (x0 (K := K)) =
     X8 (tri rA) 1 * X8 (tri rAm) 1 * X8 (tri rB) 1 * X8 (tri rBm) 1 := by
-  simp only [x0, map_mul, theta_X8 (mem_rootsD4_of_toStdD idx01 toStdD_rA),
-    theta_X8 (mem_rootsD4_of_toStdD idx01 toStdD_rAm),
-    theta_X8 (mem_rootsD4_of_toStdD idx01 toStdD_rB),
-    theta_X8 (mem_rootsD4_of_toStdD idx01 toStdD_rBm)]
+  simp only [x0, map_mul, theta_X8 (mem_rootsD4_of_toStdD fin4_zero_ne_one toStdD_rA),
+    theta_X8 (mem_rootsD4_of_toStdD fin4_zero_ne_one toStdD_rAm),
+    theta_X8 (mem_rootsD4_of_toStdD fin4_zero_ne_one toStdD_rB),
+    theta_X8 (mem_rootsD4_of_toStdD fin4_zero_ne_one toStdD_rBm)]
 
 theorem eq_zero_of_act_theta_x0 {y : Fin (2 * 4) → K} (h : act (theta (x0 (K := K))) y = y) :
     y = 0 := by
   have e : ∀ l u, cd (act (theta (x0 (K := K))) y) l u = cd y l u := fun l u => by rw [h]
   rw [theta_x0] at e
-  simp only [cd, act_mul, polar_act_X8 idx23 toStdD_tri_rA, polar_act_X8 idx23 toStdD_tri_rAm,
-    polar_act_X8 idx01 toStdD_tri_rB, polar_act_X8 idx01 toStdD_tri_rBm] at e
+  simp only [cd, act_mul, polar_act_X8 fin4_two_ne_three toStdD_tri_rA, polar_act_X8 fin4_two_ne_three toStdD_tri_rAm,
+    polar_act_X8 fin4_zero_ne_one toStdD_tri_rB, polar_act_X8 fin4_zero_ne_one toStdD_tri_rBm] at e
   have e0f := e 0 false
   have e0t := e 0 true
   have e1f := e 1 false
@@ -252,3 +250,23 @@ end Theta
 end D4Rank
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.OrdPTriLayer
+open Module
+open CFSG.StandardType.Triality
+open CFSG.StandardType.D4Rank
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
+variable {K : Type} [Field K]
+
+public theorem eq_of_act {x z : Om8 K} (h : ∀ y, act x y = act z y) : x = z := by
+  apply Subtype.ext
+  apply Units.ext
+  apply Matrix.mulVecLin_injective
+  refine LinearMap.ext fun y => ?_
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
+  exact h y
+
+end CFSG.StandardType.OrdPTriLayer

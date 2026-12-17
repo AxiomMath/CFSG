@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 public import CFSG.LieType.BorelTits.Basic
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks_3
 
 public section
 
@@ -38,19 +41,6 @@ end HallWitt
 section Block
 
 variable {G : Type} [Group G]
-
-theorem szN4_mem_normalizer_commutator {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  show Subgroup.map (MulAut.conj g).toMonoidHom ⁅A, B⁆ = ⁅A, B⁆
-  rw [Subgroup.map_commutator]
-  exact congrArg₂ (fun A B => ⁅A, B⁆) hA hB
-
-theorem szN4_mem_normalizer_blockU {L : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (L : Set G)) :
-    g ∈ Subgroup.normalizer (blockU L : Set G) :=
-  szN4_mem_normalizer_commutator (normalizer_le_normalizer_pCoreOf 2 L hg) hg
 
 theorem szN4_blockU_le {L : Subgroup G} : blockU L ≤ L := by
   rw [blockU, Subgroup.commutator_le]
@@ -95,7 +85,7 @@ theorem szN4_conj_comm_mem_blockU {L : Subgroup G} {c : G} (hperf : ⁅L, L⁆ =
     (hcQ : ∀ x ∈ L, c * x * c⁻¹ * x⁻¹ ∈ pCoreOf 2 L) :
     ∀ x ∈ L, c * x * c⁻¹ * x⁻¹ ∈ blockU L := by
   have hUN : ∀ g, g ∈ Subgroup.normalizer (L : Set G) → ∀ n ∈ blockU L, g * n * g⁻¹ ∈ blockU L :=
-    fun g hg n hn => (Subgroup.mem_normalizer_iff.mp (szN4_mem_normalizer_blockU hg) n).mp hn
+    fun g hg n hn => (Subgroup.mem_normalizer_iff.mp (S153F.mem_normalizer_blockU hg) n).mp hn
   have hcQ' := szN4_inv_comm_mem hcN hcQ
   let K : Subgroup G :=
     { carrier := {g | g ∈ L ∧ c * g * c⁻¹ * g⁻¹ ∈ blockU L}
@@ -157,8 +147,8 @@ theorem szN4_blockU_le_commutator {L : Subgroup G} (hperf : ⁅L, L⁆ = L) :
     blockU L ≤ ⁅blockU L, L⁆ := by
   set N : Subgroup G := ⁅blockU L, L⁆ with hN
   have hNn : ∀ g ∈ L, ∀ n ∈ N, g * n * g⁻¹ ∈ N := fun g hg n hn =>
-    (Subgroup.mem_normalizer_iff.mp (szN4_mem_normalizer_commutator
-      (szN4_mem_normalizer_blockU (Subgroup.le_normalizer hg)) (Subgroup.le_normalizer hg)) n).mp hn
+    (Subgroup.mem_normalizer_iff.mp (mem_normalizer_commutator_of_mem
+      (S153F.mem_normalizer_blockU (Subgroup.le_normalizer hg)) (Subgroup.le_normalizer hg)) n).mp hn
   let K : Subgroup G :=
     { carrier := {g | g ∈ L ∧ ∀ q ∈ pCoreOf 2 L, ⁅g, q⁆ ∈ N}
       one_mem' := ⟨L.one_mem, fun q _ => by simp⟩
@@ -276,27 +266,11 @@ end Scalar
 
 section PCoreBridge
 
-theorem szN4_mem_pCore_iff {G : Type} [Group G] {L : Subgroup G} (x : ↥L) :
-    x ∈ CFSG.pCore 2 ↥L ↔ (x : G) ∈ pCoreOf 2 L := (CFSG.mem_openPCoreOf_iff x).symm
-
 end PCoreBridge
 
 section Quotient
 
 variable {G : Type} [Group G]
-
-theorem szN4_conj_mem_centralizer {L : Subgroup G} {g z : G}
-    (hg : g ∈ Subgroup.normalizer (L : Set G)) (hz : z ∈ Subgroup.centralizer (L : Set G)) :
-    g * z * g⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  have h1 : g⁻¹ * l * g ∈ L := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) l).mp hl
-    simpa using this
-  have h2 := Subgroup.mem_centralizer_iff.mp hz _ h1
-  calc l * (g * z * g⁻¹) = g * ((g⁻¹ * l * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * l * g)) * g⁻¹ := by rw [h2]
-    _ = g * z * g⁻¹ * l := by group
 
 theorem szN4_lin2_trivial_on_quot {L : Subgroup G} {n : ℕ} (hlin : IsLin2Type L n)
     {c : G} (hcN : c ∈ Subgroup.normalizer (L : Set G))
@@ -306,7 +280,7 @@ theorem szN4_lin2_trivial_on_quot {L : Subgroup G} {n : ℕ} (hlin : IsLin2Type 
     ∀ u ∈ blockU L, c * u * c⁻¹ * u⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
   obtain ⟨F, hF, hFin, hcard, α, hαs, hαk, β, hβs, hβk, hβc⟩ := hlin
   have hcU : ∀ u ∈ blockU L, c * u * c⁻¹ ∈ blockU L := fun u hu =>
-    (Subgroup.mem_normalizer_iff.mp (szN4_mem_normalizer_blockU hcN) u).mp hu
+    (Subgroup.mem_normalizer_iff.mp (S153F.mem_normalizer_blockU hcN) u).mp hu
   let φ : ↥(blockU L) →* ↥(blockU L) :=
     { toFun := fun u => ⟨c * u * c⁻¹, hcU u u.2⟩
       map_one' := by apply Subtype.ext; simp
@@ -319,7 +293,7 @@ theorem szN4_lin2_trivial_on_quot {L : Subgroup G} {n : ℕ} (hlin : IsLin2Type 
     show β (φ u) = 1
     have : φ u ∈ β.ker := by
       rw [hβk, Subgroup.mem_subgroupOf]
-      exact ⟨hcU u u.2, szN4_conj_mem_centralizer hcN hu'.2⟩
+      exact ⟨hcU u u.2, EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hcN hu'.2⟩
     exact MonoidHom.mem_ker.mp this
   let Θ' : Multiplicative (Fin 2 → F) →* Multiplicative (Fin 2 → F) :=
     (MonoidHom.liftOfRightInverse β (Function.surjInv hβs) (Function.rightInverse_surjInv hβs))
@@ -344,7 +318,7 @@ theorem szN4_lin2_trivial_on_quot {L : Subgroup G} {n : ℕ} (hlin : IsLin2Type 
     obtain ⟨u, hu⟩ := hβs (Multiplicative.ofAdd v)
     have hℓN : (ℓ : G) ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer ℓ.2
     have hu'mem : (ℓ : G) * u * (ℓ : G)⁻¹ ∈ blockU L :=
-      (Subgroup.mem_normalizer_iff.mp (szN4_mem_normalizer_blockU hℓN) u).mp u.2
+      (Subgroup.mem_normalizer_iff.mp (S153F.mem_normalizer_blockU hℓN) u).mp u.2
     let u' : ↥(blockU L) := ⟨(ℓ : G) * u * (ℓ : G)⁻¹, hu'mem⟩
     have h1 : Multiplicative.toAdd (β u') = (α ℓ : Matrix (Fin 2) (Fin 2) F).mulVec v := by
       rw [hβc ℓ u u' rfl, hu]; simp
@@ -440,7 +414,7 @@ theorem szN4_lin2_central_of_fixed [Finite G] {L : Subgroup G} {n : ℕ} (hsh : 
     (Subgroup.mem_centralizer_iff.mp (hUQ ha).2 b (szN4_blockU_le_pCoreOf hb)).symm
   have hUL : blockU L ≤ L := szN4_blockU_le
   have hUnorm : ∀ g ∈ L, ∀ n ∈ blockU L, g * n * g⁻¹ ∈ blockU L := fun g hg n hn =>
-    (Subgroup.mem_normalizer_iff.mp (szN4_mem_normalizer_blockU (Subgroup.le_normalizer hg)) n).mp hn
+    (Subgroup.mem_normalizer_iff.mp (S153F.mem_normalizer_blockU (Subgroup.le_normalizer hg)) n).mp hn
   have hcomm : ⁅blockU L, L⁆ ≤ Subgroup.centralizer ({c} : Set G) := by
     rw [Subgroup.commutator_le]
     intro u hu x hx

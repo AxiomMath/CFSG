@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.Stroth77.Section43C
 public import CFSG.CGT.Stroth77.Section44L6Exit
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -161,7 +164,7 @@ theorem StrothFrame.IsD.isConj_of_t201 {F : StrothFrame G} {D : Subgroup G} {m :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hm := Stroth44.one_le h
   have hoc : orderOf (dD.c : G) = 2 ^ m := by rw [Stroth42.orderOf_c_coe]; rfl
-  obtain ⟨hz2, hz1⟩ := Stroth42.pow_mul_self_eq_one hm hoc
+  obtain ⟨hz2, hz1⟩ := pow_mul_self_eq_one hm hoc
   set c₁ := (dD.c : G) ^ 2 ^ (m - 1) with hc₁
   set za := (dD.a : G) ^ 2 ^ (m + 1) with hza
   set w := za * (dD.b : G) ^ 2 ^ (m + 1) with hw
@@ -235,7 +238,7 @@ theorem StrothFrame.IsD.false_of_t201_noE16 {F : StrothFrame G} {D : Subgroup G}
     False := by
   have hm := Stroth44.one_le h
   have hoc : orderOf (dD.c : G) = 2 ^ m := by rw [Stroth42.orderOf_c_coe]; rfl
-  obtain ⟨hz2, hz1⟩ := Stroth42.pow_mul_self_eq_one hm hoc
+  obtain ⟨hz2, hz1⟩ := pow_mul_self_eq_one hm hoc
   have hx := h.isConj_of_t201 hE hu hzu hC2 hC2c hl hx2 hxl hxlu
   have hza := h.not_isConj_of_omega hnc h3
   have h3' : ∀ y ∈ D, y * y = 1 → y ≠ 1 → IsConj y ((dD.c : G) ^ 2 ^ (m - 1)) →
@@ -323,7 +326,7 @@ theorem StrothFrame.IsD.false_of_t201_iii {F : StrothFrame G} {D : Subgroup G} {
   have hm := Stroth44.one_le h
   have hx := h.isConj_of_t201 hE hu hzu hC2 hC2c hl hx2 hxl hxlu
   have hoc : orderOf (dD.c : G) = 2 ^ m := by rw [Stroth42.orderOf_c_coe]; rfl
-  obtain ⟨hz2, hz1⟩ := Stroth42.pow_mul_self_eq_one hm hoc
+  obtain ⟨hz2, hz1⟩ := pow_mul_self_eq_one hm hoc
   have hza := h.not_isConj_of_omega hnc h3
   set P := Subgroup.closure {dD.uv, dD.t, dD.u} with hP
   set U := D ⊔ P with hU
@@ -406,7 +409,7 @@ theorem StrothFrame.IsD.false_of_t201_iii {F : StrothFrame G} {D : Subgroup G} {
     calc dD.u * e = e * (e⁻¹ * dD.u * e) := by group
       _ = e * dD.u := by rw [heu]
   have hcpow : ∀ k : ℕ, e⁻¹ * (dD.c : G) ^ k * e = ((dD.c : G) ^ k)⁻¹ := fun k => by
-    rw [← Stroth42.conj_pow', hec, inv_pow]
+    rw [← Wreathed.BrauerWong.inv_conj_pow, hec, inv_pow]
   have hc₁inv : e⁻¹ * c₁ * e = c₁ := by rw [hc₁, hcpow, inv_eq_of_mul_eq_one_right hz2]
   have hc₁e : c₁ * e = e * c₁ := by
     calc c₁ * e = e * (e⁻¹ * c₁ * e) := by group

@@ -6,7 +6,6 @@ public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.GH74.GLS.SP.Local
 
@@ -173,7 +172,7 @@ private theorem dih_sup_eq_ker {Q : Type} [Group Q] [NeZero k] (hk : 2 ∣ k)
         push_cast
         linear_combination (-(2 * b)) * hs
       rw [h1]
-      exact mem_sup_left (pow_mem (mem_zpowers _) _)
+      exact Subgroup.mem_sup_left (pow_mem (mem_zpowers _) _)
     · obtain ⟨b, hb⟩ := dihEven hk ((dihPar_sr_eq_one hk j a).mp hg')
       have h1 : φ.symm (sr a) = z * (x ^ 2) ^ (b * s).val := by
         apply φ.injective
@@ -183,7 +182,7 @@ private theorem dih_sup_eq_ker {Q : Type} [Group Q] [NeZero k] (hk : 2 ∣ k)
         push_cast
         linear_combination hb + (-(2 * b)) * hs
       rw [h1]
-      exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (pow_mem (mem_zpowers _) _))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (pow_mem (mem_zpowers _) _))
 
 private theorem dih_rotation_abs {Q : Type} [Group Q] {m : ℕ} (hk : k = 2 * m) (hm : 2 ≤ m)
     (φ : Q ≃* DihedralGroup k) (t z : Q) (ht : orderOf t = 2) (htc : ∀ a : Q, t * a = a * t)
@@ -218,7 +217,7 @@ private theorem dih_rotation_abs {Q : Type} [Group Q] {m : ℕ} (hk : k = 2 * m)
         apply φ.injective
         rw [MulEquiv.apply_symm_apply, map_pow, hx1, r_one_pow, ZMod.natCast_zmod_val]
       rw [h1]
-      exact mem_sup_left (pow_mem (mem_zpowers _) _)
+      exact Subgroup.mem_sup_left (pow_mem (mem_zpowers _) _)
     · have h1 : φ.symm (sr a) = z * (φ.symm (r 1)) ^ (a - c).val := by
         apply φ.injective
         rw [MulEquiv.apply_symm_apply, map_mul, map_pow, hx1, hc, r_one_pow,
@@ -226,7 +225,7 @@ private theorem dih_rotation_abs {Q : Type} [Group Q] {m : ℕ} (hk : k = 2 * m)
         congr 1
         ring
       rw [h1]
-      exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (pow_mem (mem_zpowers _) _))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (pow_mem (mem_zpowers _) _))
   · intro hxmem
     have hker := dih_sup_eq_ker hk2 φ (x := φ.symm (r 1)) (z := z) (i := 1) isUnit_one hx1 hc
     rw [hker, MonoidHom.mem_ker] at hxmem
@@ -354,8 +353,8 @@ theorem dihedral_index_two_sub {G : Type} [Group G] {n : ℕ} (hn : 3 ≤ n) (Y 
   obtain ⟨k, hk2n, -, ⟨φ⟩⟩ := hY
   obtain ⟨k', hk'2n, -, ⟨ψ⟩⟩ := hX
   obtain ⟨hkn, hn2, hm⟩ := two_pow_dihedral hn hk2n
-  have hxY : x ∈ Y := hYgen ▸ mem_sup_left (mem_zpowers x)
-  have hzY : z ∈ Y := hYgen ▸ mem_sup_right (mem_zpowers z)
+  have hxY : x ∈ Y := hYgen ▸ Subgroup.mem_sup_left (mem_zpowers x)
+  have hzY : z ∈ Y := hYgen ▸ Subgroup.mem_sup_right (mem_zpowers z)
   have hzz : z * z = 1 := by
     rw [← sq]
     exact hz ▸ pow_orderOf_eq_one z

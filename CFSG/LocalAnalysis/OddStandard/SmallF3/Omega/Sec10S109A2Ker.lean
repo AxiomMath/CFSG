@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109A2Ctx
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10BData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -21,7 +23,7 @@ omit [Finite G] in
 theorem sec10A2_cases_cent_K0 {w : G} (hw : w = 1 ∨ w = t ∨ w = z ∨ w = t * z) :
     ∀ x ∈ secK0 t z, w * x = x * w := by
   intro x hx
-  obtain ⟨hxt, hxz⟩ := Subgroup.mem_inf.mp (sec10D_K0_le t z hx)
+  obtain ⟨hxt, hxz⟩ := Subgroup.mem_inf.mp (sec11_K0_le t z hx)
   have ht : x * t = t * x := Subgroup.mem_centralizer_singleton_iff.mp hxt
   have hz : x * z = z * x := Subgroup.mem_centralizer_singleton_iff.mp hxz
   rcases hw with rfl | rfl | rfl | rfl
@@ -68,7 +70,7 @@ theorem sec10A2_ker_S (h3 : Asc82Sec3Res10) (h : Asc82Res10a) (hf : Asc82Facts10
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
     have hzc : z * c = c * z := Subgroup.mem_centralizer_iff.mp hc z hzL
     exact (Commute.zpow_right (show Commute c z from hzc.symm) n).eq
-  obtain ⟨c, hc, w, hw, huc⟩ := exists_mul_of_mem_sup_of_commute hcz hyC
+  obtain ⟨c, hc, w, hw, huc⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcz hyC
   have hwS : w ∈ S := Subgroup.zpowers_le.mpr hctx.mem_S hw
   have hcS : c ∈ S := by
     have e : c = (u : G) * w⁻¹ := by rw [huc]; group
@@ -79,8 +81,8 @@ theorem sec10A2_ker_S (h3 : Asc82Sec3Res10) (h : Asc82Res10a) (hf : Asc82Facts10
     rw [← this]
     exact ⟨hc, hcS⟩
   rw [huc]
-  rcases sec10D_eq_one_or_of_mem_zpowers ht2 hct with h1 | h1 <;>
-    rcases sec10D_eq_one_or_of_mem_zpowers hz2 hw with h2 | h2 <;> rw [h1, h2]
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hct with h1 | h1 <;>
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hw with h2 | h2 <;> rw [h1, h2]
   · exact Or.inl (by simp)
   · exact Or.inr (Or.inr (Or.inl (by simp)))
   · exact Or.inr (Or.inl (by simp))
@@ -134,7 +136,7 @@ theorem sec10A2_ker_le_S (h3 : Asc82Sec3Res10) (h : Asc82Res10a) (hf : Asc82Fact
     exact Subgroup.mul_mem _ hmem ha
   have hyM : (y : G) ∈ secM t S L := by
     show (y : G) ∈ normalizer ((secA t S L : Subgroup G) : Set G)
-    refine sec10W_mem_normalizer_of (key y hy) (fun a ha => ?_)
+    refine mem_normalizer_of_conj' (key y hy) (fun a ha => ?_)
     have := key y⁻¹ (by rw [map_inv, hy, inv_one]) a ha
     simpa using this
   have hg : g ∈ secM t S L := by

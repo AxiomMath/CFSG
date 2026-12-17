@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecC8X
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
 public import CFSG.Quasithin.Vol2.Ch10SecBL32Over
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -46,11 +48,11 @@ theorem exists_mem_inf_acts_fsuUL (hyp : Hyp10 G T L I) (h1011 : Stmt10_1_1)
       _ = s * (d * (s⁻¹ * v * s) * d⁻¹) * s⁻¹ := (hx₀s _ hw).symm
       _ = (s * d * s⁻¹) * v * (s * d * s⁻¹)⁻¹ := by group
   obtain ⟨γ, hγ⟩ := D.π_surj ⟨conjAct (fsuUL T L I) ⟨x₀, hLN hx₀⟩,
-    SecB.mem_autOn_iff.mpr ⟨⟨x₀, hLN hx₀⟩, hx₀, rfl⟩⟩
+    SecA.mem_autOn_iff'.mpr ⟨⟨x₀, hLN hx₀⟩, hx₀, rfl⟩⟩
   have hγU : γ ∈ SecB.L32.U3 := by
     refine SecB.L32.normalizer_U3_aux γ fun u hu => ?_
     have hu' := (hD u).mpr ((SecB.L32.mem_uList_iff u).mp hu)
-    obtain ⟨⟨d, hdN⟩, hdTL, hdu⟩ := SecB.mem_autOn_iff.mp hu'
+    obtain ⟨⟨d, hdN⟩, hdTL, hdu⟩ := SecA.mem_autOn_iff'.mp hu'
     have hsd : s * d * s⁻¹ ∈ T ⊓ L :=
       ⟨T.mul_mem (T.mul_mem hs.1 hdTL.1) (T.inv_mem hs.1),
         (Subgroup.mem_normalizer_iff.mp hs.2 d).mp hdTL.2⟩
@@ -66,8 +68,8 @@ theorem exists_mem_inf_acts_fsuUL (hyp : Hyp10 G T L I) (h1011 : Stmt10_1_1)
         (s * d * s⁻¹) * (v : G) * (s * d * s⁻¹)⁻¹
       exact hconj d hdTL v v.2
     rw [← SecB.L32.mem_U3, ← hD, key, key2]
-    exact SecB.mem_autOn_iff.mpr ⟨⟨s * d * s⁻¹, hLN hsd.2⟩, hsd, rfl⟩
-  obtain ⟨⟨d, hdN⟩, hdTL, hdx⟩ := SecB.mem_autOn_iff.mp ((hD γ).mpr hγU)
+    exact SecA.mem_autOn_iff'.mpr ⟨⟨s * d * s⁻¹, hLN hsd.2⟩, hsd, rfl⟩
+  obtain ⟨⟨d, hdN⟩, hdTL, hdx⟩ := SecA.mem_autOn_iff'.mp ((hD γ).mpr hγU)
   refine ⟨d, hdTL, fun v hv => ?_⟩
   rw [hx₀s v hv]
   have h1 := congrArg (fun f : MulAut ↥(fsuUL T L I) => ((f ⟨v, hv⟩ : ↥(fsuUL T L I)) : G)) hdx
@@ -87,13 +89,13 @@ theorem exists_mem_inf_acts_V2 (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
   obtain ⟨d', hd', hd's⟩ := exists_mem_inf_acts_fsuUL hyp h1011 h3 D hD hs'
   refine ⟨t⁻¹ * d' * t, Subgroup.mem_inf.mpr ⟨T.mul_mem (T.mul_mem (T.inv_mem ht) hd'.1) ht, ?_⟩,
     fun w hw => ?_⟩
-  · rw [SecA.mem_conjugate_iff]
+  · rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : t * (t⁻¹ * d' * t) * t⁻¹ = d' := by group
     rw [e]
     exact hd'.2
   · have hw' : t * w * t⁻¹ ∈ fsuUL T L I := by
       rw [← SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht)] at hw
-      exact SecA.mem_conjugate_iff.mp hw
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hw
     have h1 := hd's _ hw'
     calc s * w * s⁻¹ = t⁻¹ * ((t * s * t⁻¹) * (t * w * t⁻¹) * (t * s * t⁻¹)⁻¹) * t := by group
       _ = t⁻¹ * (d' * (t * w * t⁻¹) * d'⁻¹) * t := by rw [h1]
@@ -146,7 +148,7 @@ theorem exists_decomp_T1 (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
       _ = (d₁ * d₂) * x * (d₁ * d₂)⁻¹ := by group
   · have hy' : d₂ * y * d₂⁻¹ ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ := by
       rw [← h₂ y hy]
-      exact (Subgroup.mem_normalizer_iff.mp (SecA.le_normalizer_commutator
+      exact (Subgroup.mem_normalizer_iff.mp (A5.le_normalizer_commutator
         (inf_le_left.trans (SecA.le_normalizer_fsuVM T L I))
         (T1_le_normalizer_conjugate h37 h38 hyp ht htn) hs) y).mp hy
     have hc : d₁ * (d₂ * y * d₂⁻¹) * d₁⁻¹ = d₂ * y * d₂⁻¹ := by
@@ -164,13 +166,13 @@ theorem mem_centralizer_fsuL0_of_inf (h37 : QuasithinUnique.Vol2Native.A37ForSQT
   obtain ⟨D⟩ := hnat.toL3Coord
   have hS : QuasithinUnique.IsSylowTwoOf (autOn (T ⊓ L) (fsuUL T L I))
       (autOn L (fsuUL T L I)) :=
-    QuasithinUnique.Setup.isSylowTwoOf_autOn (SecA.isSylowTwoOf_inf hyp.fsu.maximal.1)
+    AutOn.isSylowTwoOf_autOn (SecA.isSylowTwoOf_inf hyp.fsu.maximal.1)
       (le_normalizer_fsuUL T L I)
   have hfix := fixV_sylow_fsuUL h37 h38 hyp h1011 h484 D hnat hne hS
   have h1 : (⟨v, hv⟩ : ↥(fsuUL T L I)) ∈ fixV (autOn (T ⊓ L) (fsuUL T L I)) := by
     rw [mem_fixV]
     intro g hg
-    obtain ⟨⟨d, hdN⟩, hdTL, rfl⟩ := SecB.mem_autOn_iff.mp hg
+    obtain ⟨⟨d, hdN⟩, hdTL, rfl⟩ := SecA.mem_autOn_iff'.mp hg
     exact Subtype.ext (hvc d hdTL)
   rw [hfix] at h1
   exact h1
@@ -214,11 +216,11 @@ theorem fsuVM_inf_centralizer_T1_le (h37 : QuasithinUnique.Vol2Native.A37ForSQTK
     have hw : t * v₂ * t⁻¹ ∈ fsuUL T L I := by
       have := hv₂
       rw [← SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht)] at this
-      exact SecA.mem_conjugate_iff.mp this
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp this
     have hw' := mem_centralizer_fsuL0_of_inf h37 h38 hyp h1011 h484 h3 hne hw fun d hd => by
       have hd' : t⁻¹ * d * t ∈ T ⊓ CFSG.conjugate L t := by
         refine Subgroup.mem_inf.mpr ⟨T.mul_mem (T.mul_mem (T.inv_mem ht) hd.1) ht, ?_⟩
-        rw [SecA.mem_conjugate_iff]
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         have e : t * (t⁻¹ * d * t) * t⁻¹ = d := by group
         rw [e]
         exact hd.2

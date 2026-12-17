@@ -53,7 +53,7 @@ theorem atK_eq_memK {S T : Nat → Nat} {n NS L : Nat} (hn : n < 131072) (hL : n
 theorem cntStepR_ge {T S R : Nat → Nat} {n w k c : Nat} (hc : failC ≤ c) :
     failC ≤ cntStepR T S R n w k c := by
   unfold cntStepR
-  simp only [Orb.nIf_eq, Orb.strictN_eq]
+  simp only [KC.SlpM.chk_nIf, QMdlK.strictN_q]
   split_ifs <;> omega
 
 theorem cntStepR_eq {S T R : Nat → Nat} {n NS L : Nat} (hn : n < 131072) (hL : n ≤ NS * L)
@@ -62,7 +62,7 @@ theorem cntStepR_eq {S T R : Nat → Nat} {n NS L : Nat} (hn : n < 131072) (hL :
     cntStepR T S R n w k c =
       nIf(Nat.blt k n, nIf(memK T S n (Nat.xor (ptK T k) w), Nat.succ c, c), c) := by
   unfold cntStepR at h ⊢
-  simp only [Orb.strictN_eq] at h ⊢
+  simp only [QMdlK.strictN_q] at h ⊢
   cases hk : Nat.blt k n
   · rfl
   · rw [hk] at h
@@ -99,7 +99,7 @@ theorem cntSl_of_R {S T R : Nat → Nat} {n NS L : Nat} (hn : Nat.blt n 131072 =
   have e := Nat.eq_of_beq_eq_true h2
   unfold cntSl
   rw [← foldUp_of_lt _ _ (fun d c hc => cntStepR_ge hc)
-    (fun d c hc => by rw [Orb.strictN_eq]; exact cntStepR_eq hn' hL' hp hc) len c₀
+    (fun d c hc => by rw [QMdlK.strictN_q]; exact cntStepR_eq hn' hL' hp hc) len c₀
     (e ▸ Nat.blt_eq.mp h1)]
   exact h2
 

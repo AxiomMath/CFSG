@@ -18,7 +18,7 @@ theorem t6_exists_normalizer_elt {G : Type} [Group G] [Finite G] {p : ℕ} [Fact
     intro x hx
     have : (⟨x, hx⟩ : ↥Q) ∈ T.subgroupOf Q := by rw [htop]; trivial
     exact this
-  obtain ⟨⟨n, hnQ⟩, hn1, hn2⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
+  obtain ⟨⟨n, hnQ⟩, hn1, hn2⟩ := exists_mem_notMem_of_lt (hnc _ hlt)
   refine ⟨n, hnQ, fun hnT => hn2 hnT, fun t ht => ?_⟩
   have := (Subgroup.mem_normalizer_iff.1 hn1 ⟨t, hTQ ht⟩).1 ht
   exact this

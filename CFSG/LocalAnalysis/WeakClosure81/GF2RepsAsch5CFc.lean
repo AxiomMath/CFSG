@@ -30,7 +30,7 @@ theorem ker_eq_solvableRadical_of_mem_cComp {Q : Type} [Group Q] [Finite Q] {H C
         have h1 := congrArg Subtype.val hab
         exact Subtype.ext (Subtype.ext h1)
       exact Group.isSolvable_of_isSolvable_injective hf
-    exact A3.le_solvableRadical inferInstance hsolv
+    exact Timmesfeld.Bridge.le_solvableRadical' inferInstance hsolv
   · intro c hc
     have h1 : (c : Q) ∈ solvRad C := by
       rw [solvRad_eq_map_solvableRadical]

@@ -4,6 +4,7 @@ public import Certificates.Kernel.UnitarySix.Sec3.Elt3606
 public import CFSG.Certificates.Kernel.U6Sec3ChainSound
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Kernel.UnitarySix.Sec3.K3606
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -28,7 +29,7 @@ theorem c11b_L' : c11bAt (unpack 693 10 (prodL 693 10 (mask 10) L)) =
   have hl : chZ2S.gens.length = 3 := rfl
   rw [hl]
   congr 1
-  refine range_any_congr fun j hj => ?_
+  refine KernelS63.P4237.any_congr' fun j hj => ?_
   have hj' := PermK.canon (chZ2S_P j (hl ▸ hj))
   congr 1
   refine allLt_congrN fun p hp => ?_

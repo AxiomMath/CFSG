@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5StatementsC
 public import CFSG.Quasithin.Vol2.Ch5Sec1Borel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -30,23 +31,6 @@ theorem exists_maximal_proper_ge {K B₀ : Subgroup G} (hB : B₀ ≤ K) (hne : 
   obtain ⟨⟨hBP, hPK, hPne⟩, hmax⟩ := hP
   exact ⟨P, hBP, hPK, hPne, fun Q hPQ hQK hQne =>
     le_antisymm (hmax ⟨hBP.trans hPQ, hQK, hQne⟩ hPQ) hPQ⟩
-
-theorem eq_of_isSylowTwoOf_of_le {S₀ P K : Subgroup G} (hS : IsSylowTwoOf S₀ K) (hSP : S₀ ≤ P)
-    (hPK : P ≤ K) (hP : IsPGroup 2 P) : P = S₀ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := Subgroup.relIndex_mul_relIndex S₀ P K hSP hPK
-  have hodd : ¬ 2 ∣ S₀.relIndex P := fun h2 => hS.2.2 (h2.trans (Dvd.intro _ h1))
-  have hS'2 : IsPGroup 2 ↥(S₀.subgroupOf P) := by
-    have hPP : IsPGroup 2 ↥P := hP
-    exact hPP.to_subgroup _
-  obtain ⟨m, hm⟩ := hP.index (S₀.subgroupOf P)
-  have h1' : S₀.relIndex P = 1 := by
-    rw [Subgroup.relIndex] at hodd ⊢
-    rw [hm] at hodd ⊢
-    rcases m with _ | m
-    · rfl
-    · exact absurd (dvd_pow_self 2 (Nat.succ_ne_zero m)) hodd
-  exact le_antisymm (Subgroup.relIndex_eq_one.mp h1') hSP
 
 end General
 
@@ -94,7 +78,7 @@ theorem ch5L2ChoiceExists_of (h510 : Stmt5_1_10) (hRP : RankTwoParabolicFact) :
     have hS₀O : S₀ ≤ pCoreOf 2 (M ⊓ oTwoUpper H) :=
       le_pCoreOf_of_le_normalizer 2 hS₀MK hMKS hS₀.2.1
     have hS₀T : S₀ ≤ T ⊓ oTwoUpper H := hS₀O.trans (F7.isSylowTwoOf_pCoreOf_le hTsyl)
-    exact eq_of_isSylowTwoOf_of_le hS₀ hS₀T inf_le_right hTK.2.1
+    exact KGC31.eq_of_isSylowTwoOf_le hS₀ hS₀T inf_le_right hTK.2.1
   have hB₀ : oTwoUpper H ⊓ Subgroup.normalizer ((T ⊓ oTwoUpper H : Subgroup G) : Set G) =
       M ⊓ oTwoUpper H := by
     rw [hMK, hS₀eq]
@@ -146,7 +130,7 @@ theorem ch5L2ChoiceExists_of (h510 : Stmt5_1_10) (hRP : RankTwoParabolicFact) :
         exact sup_eq_left.mpr hPS
       rw [hcomap] at hx1
       have hxN : (x : G) ∈ Subgroup.normalizer ((T ⊓ oTwoUpper H : Subgroup G) : Set G) :=
-        mem_normalizer_of_mem_normalizer_subgroupOf inf_le_right hx1
+        OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf inf_le_right hx1
       have hxP : x ∈ P.subgroupOf (oTwoUpper H) := by
         rw [Subgroup.mem_subgroupOf]
         exact hBP ⟨x.2, hxN⟩

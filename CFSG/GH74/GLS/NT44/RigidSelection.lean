@@ -18,6 +18,7 @@ import CFSG.GH74.GLS.NT44.ConjugateClosure
 import CFSG.GH74.GLS.Stage1.Thm4.Alt51Q1
 public import CFSG.GH74.GLS.Bg.Rank
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -257,7 +258,7 @@ theorem exists_rigid_selection_of_center_card_sixteen
       intro p hp
       have hK' : IsRigidOfType (kBar K0) x (cmap t K) := by
         have h := isRigidOfType_conj (Q := kBar K0) hK t
-        rwa [conj_fix_of_mem_centralizer (hT.le ht)] at h
+        rwa [t_conj_of_mem_C (hT.le ht)] at h
       have hmem : t * p * t⁻¹ ∈ T ⊓ cmap t K := by
         refine ⟨T.mul_mem (T.mul_mem ht hp.1) (T.inv_mem ht), mem_cmap.2 ?_⟩
         have e : t⁻¹ * (t * p * t⁻¹) * t = p := by group
@@ -397,7 +398,7 @@ theorem exists_rigid_actor_of_center_card_sixteen
         (conjugatesOf x) (gammaK 2 B 1) hInv hPD
     have hMsol : Group.IsSolvable ↥(gammaK 2 B 1) := by
       rw [hM_eq]
-      exact CFSG.GH74.GLS.C3.Layer1.U1a.isSolvable_normalizer_sylow_two S
+      exact Generic.S1.isSolvable_normalizer_sylow S
     have hx_B : x ∈ B := by
       rw [hBdef]
       exact Subgroup.subset_closure ⟨hxT, IsConj.refl x⟩

@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.DcKN
 public import CFSG.Certificates.Kernel.E64FSound
 public import CFSG.Certificates.Kernel.Spor.KeyBfsGen
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Init.Data.List.Control
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -32,23 +35,6 @@ theorem good_tabW {n : Nat} {T : Array (Array Nat)} {L : Nat → Nat → Nat} {w
 
 section BfsEnum
 open CFSG.KS.KeyBfsG
-
-private theorem bfsEnumL_forIn_rel {β γ : Type} (Rl : Nat → β → γ → Prop)
-    (f : Nat → β → Id (ForInStep β)) (g : Nat → γ → Id (ForInStep γ))
-    (h : ∀ x b c, Rl x b c → ∃ b' c', f x b = pure (ForInStep.yield b') ∧
-      g x c = pure (ForInStep.yield c') ∧ Rl (x + 1) b' c') :
-    ∀ (n s : Nat) (b : β) (c : γ), Rl s b c →
-      Rl (s + n) (Id.run (forIn (List.range' s n) b f)) (Id.run (forIn (List.range' s n) c g)) := by
-  intro n
-  induction n with
-  | zero => intro s b c h0; exact h0
-  | succ n ih =>
-    intro s b c h0
-    obtain ⟨b', c', hf, hg, h1⟩ := h s b c h0
-    rw [List.range'_succ, List.forIn_cons, List.forIn_cons, hf, hg]
-    have := ih (s + 1) b' c' h1
-    rw [show s + (n + 1) = s + 1 + n by omega]
-    exact this
 
 private abbrev BfsLSt := Array (List Nat) × Array Nat × Array Nat × Std.HashSet Nat × Nat
 
@@ -117,9 +103,9 @@ private theorem bfsEnumL_rel_step (n : Nat) (B : List Nat) (G : Array (Array Nat
         · simp only [Array.size_push]
           omega
         · simp only
-          rw [CFSG.KS.KeyBfs.push_lt hb]
+          rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt hb]
           exact hr
-    obtain ⟨e, hsz, -⟩ := bfsEnumL_forIn_rel
+    obtain ⟨e, hsz, -⟩ := forIn_rel
       (fun _ (b c : GSt (List Nat)) => c = b ∧ i < b.1.size ∧ b.1[i]! = rows[i]!)
       (bfsEnumL_inner n B G rows[i]! i)
       (innerG (keyNat n B.length) (fun t r => r.map (img (G.getD t #[]))) i) hstep G.size 0
@@ -142,7 +128,7 @@ private theorem bfsEnumL_eq_keyBfsG (n : Nat) (B : List Nat) (G : Array (Array N
         (keyBfsG (keyNat n B.length) (fun t r => r.map (img (G.getD t #[]))) G.size B
           (keyNat n B.length B) cap).2.2) := by
   rw [bfsEnumL_eq_loop, keyBfsG_eq]
-  obtain ⟨e, -⟩ := bfsEnumL_forIn_rel bfsEnumL_rel (bfsEnumL_outer n B G)
+  obtain ⟨e, -⟩ := forIn_rel bfsEnumL_rel (bfsEnumL_outer n B G)
     (outerG (keyNat n B.length) (fun t r => r.map (img (G.getD t #[]))) G.size)
     (bfsEnumL_rel_step n B G) cap 0
     ((#[B], #[0], #[0], (∅ : Std.HashSet Nat).insert (keyNat n B.length B), 0) : BfsLSt)
@@ -745,14 +731,10 @@ structure Rel (D : DcData) (K : DcKData) : Prop where
 
 section ChkAll
 
-private theorem chkAll_of_chkAllK_good_congr {n : Nat} {s : Array Nat} {f g : Nat → Nat}
-    (h : Good n s f) (hfg : ∀ p < n, f p = g p) : Good n s g :=
-  ⟨h.1, fun p hp => by rw [← hfg p hp]; exact h.2 p hp⟩
-
-private theorem chkAll_of_chkAllK_img {n : Nat} {s : Array Nat} {f : Nat → Nat} (h : Good n s f)
+public theorem chkAll_of_chkAllK_img {n : Nat} {s : Array Nat} {f : Nat → Nat} (h : Good n s f)
     {p : Nat} (hp : p < n) : img s p = f p ∧ f p < n := h.2 p hp
 
-private theorem chkAll_of_chkAllK_strictInc : ∀ l : List Nat, l.Pairwise (· < ·) → strictInc l = true
+public theorem chkAll_of_chkAllK_strictInc : ∀ l : List Nat, l.Pairwise (· < ·) → strictInc l = true
   | [], _ => rfl
   | [_], _ => rfl
   | a :: b :: l, h => by
@@ -760,7 +742,7 @@ private theorem chkAll_of_chkAllK_strictInc : ∀ l : List Nat, l.Pairwise (· <
     have h2 := chkAll_of_chkAllK_strictInc (b :: l) h.of_cons
     simp [strictInc, h1, h2]
 
-private theorem chkAll_of_chkAllK_distinctNat {l : List Nat} (h : l.Nodup) : distinctNat l = true := by
+public theorem chkAll_of_chkAllK_distinctNat {l : List Nat} (h : l.Nodup) : distinctNat l = true := by
   unfold distinctNat
   apply chkAll_of_chkAllK_strictInc
   have hs := List.pairwise_mergeSort (le := fun a b : Nat => decide (a ≤ b))
@@ -807,27 +789,18 @@ private theorem chkAll_of_chkAllK_cntK (f : Nat → Option Bool) (g : Nat → Bo
       simp [hk.2 hf]
     · simp at h
 
-private theorem chkAll_of_chkAllK_forall₂_mem {α β : Type} {R : α → β → Prop} :
-    ∀ {l1 : List α} {l2 : List β}, List.Forall₂ R l1 l2 → ∀ a ∈ l1, ∃ b ∈ l2, R a b
-  | _, _, .nil, a, ha => by simp at ha
-  | _, _, .cons (a := a') (b := b') r h, a, ha => by
-    rcases List.mem_cons.mp ha with rfl | ha
-    · exact ⟨b', List.mem_cons_self, r⟩
-    · obtain ⟨b, hb, hr⟩ := chkAll_of_chkAllK_forall₂_mem h a ha
-      exact ⟨b, List.mem_cons_of_mem _ hb, hr⟩
-
-private theorem chkAll_of_chkAllK_ptsArr_succ (G : Array (Array Nat)) (par lab : Array Nat) (M q : Nat) :
+public theorem chkAll_of_chkAllK_ptsArr_succ (G : Array (Array Nat)) (par lab : Array Nat) (M q : Nat) :
     ptsArr G par lab (M + 1) q = ptsStep G par lab q (ptsArr G par lab M q) M := by
   simp [ptsArr, List.range_succ, List.foldl_append]
 
-private theorem chkAll_of_chkAllK_ptsArr_size (G : Array (Array Nat)) (par lab : Array Nat) (q : Nat) :
+public theorem chkAll_of_chkAllK_ptsArr_size (G : Array (Array Nat)) (par lab : Array Nat) (q : Nat) :
     ∀ M, (ptsArr G par lab M q).size = M
   | 0 => rfl
   | M + 1 => by
     rw [chkAll_of_chkAllK_ptsArr_succ]
     simp [ptsStep, chkAll_of_chkAllK_ptsArr_size G par lab q M]
 
-private theorem chkAll_of_chkAllK_ptsArr_getD_le (G : Array (Array Nat)) (par lab : Array Nat) (q : Nat)
+public theorem chkAll_of_chkAllK_ptsArr_getD_le (G : Array (Array Nat)) (par lab : Array Nat) (q : Nat)
     {k M : Nat} (hk : k < M) : ∀ N, M ≤ N →
       (ptsArr G par lab N q).getD k 0 = (ptsArr G par lab M q).getD k 0 := by
   intro N hN
@@ -839,7 +812,7 @@ private theorem chkAll_of_chkAllK_ptsArr_getD_le (G : Array (Array Nat)) (par la
     simp only [ptsStep, Array.getD_eq_getD_getElem?, Array.getElem?_push, hs]
     rw [ite_eq_right (by omega)]
 
-private theorem chkAll_of_chkAllK_ptsArr_getD (G : Array (Array Nat)) (par lab : Array Nat) (q : Nat)
+public theorem chkAll_of_chkAllK_ptsArr_getD (G : Array (Array Nat)) (par lab : Array Nat) (q : Nat)
     {k N : Nat} (hk : k < N) : (ptsArr G par lab N q).getD k 0 =
       if k = 0 then q else img (G.getD (lab.getD k 0) #[]) ((ptsArr G par lab k q).getD (par.getD k 0) 0) := by
   rw [chkAll_of_chkAllK_ptsArr_getD_le G par lab q (Nat.lt_succ_self k) N hk,
@@ -848,7 +821,7 @@ private theorem chkAll_of_chkAllK_ptsArr_getD (G : Array (Array Nat)) (par lab :
   simp only [ptsStep, Array.getD_eq_getD_getElem?, Array.getElem?_push, hs]
   simp
 
-private theorem chkAll_of_chkAllK_elemK {n : Nat} {B : List Nat} {G : Nat → Nat → Nat} {m : Nat}
+public theorem chkAll_of_chkAllK_elemK {n : Nat} {B : List Nat} {G : Nat → Nat → Nat} {m : Nat}
     {E : EnumK} {k : Nat} (h : elemK n B G m E k = true) :
     (k = 0 → E.row 0 = B) ∧
     (k ≠ 0 → E.par k < k ∧ E.lab k < m ∧ E.row k = (E.row (E.par k)).map (G (E.lab k))) ∧
@@ -873,7 +846,7 @@ section Pts
 variable {n : Nat} {G : Array (Array Nat)} {Lm : Nat → Nat → Nat} {m : Nat} {E : EnumK}
   {par lab : Array Nat}
 
-private theorem chkAll_of_chkAllK_pts (hG : ∀ t < m, Good n (G.getD t #[]) (Lm t))
+public theorem chkAll_of_chkAllK_pts (hG : ∀ t < m, Good n (G.getD t #[]) (Lm t))
     (hpl : ∀ k < E.N, k ≠ 0 → E.par k < k ∧ E.lab k < m)
     (hpar : ∀ k < E.N, par.getD k 0 = E.par k) (hlab : ∀ k < E.N, lab.getD k 0 = E.lab k)
     {q : Nat} (hq : q < n) : ∀ k < E.N, (ptsArr G par lab E.N q).getD k 0 < n ∧
@@ -924,7 +897,7 @@ section Keys
 
 variable {n : Nat} {B : List Nat} {Lm : Nat → Nat → Nat} {m : Nat} {E : EnumK}
 
-private theorem chkAll_of_chkAllK_skey_lt (he : ∀ k < E.N, elemK n B Lm m E k = true) {a : Nat} :
+public theorem chkAll_of_chkAllK_skey_lt (he : ∀ k < E.N, elemK n B Lm m E k = true) {a : Nat} :
     ∀ b, a < b → b < E.N → E.skey n B.length a < E.skey n B.length b := by
   intro b hab
   induction b, hab using Nat.le_induction with
@@ -946,14 +919,14 @@ private theorem chkAll_of_chkAllK_skey_le (he : ∀ k < E.N, elemK n B Lm m E k 
   · exact Nat.le_refl _
   · exact (chkAll_of_chkAllK_skey_lt he b h hb).le
 
-private theorem chkAll_of_chkAllK_key_skey (he : ∀ k < E.N, elemK n B Lm m E k = true) {k : Nat}
+public theorem chkAll_of_chkAllK_key_skey (he : ∀ k < E.N, elemK n B Lm m E k = true) {k : Nat}
     (hk : k < E.N) : E.key n B.length k = E.skey n B.length (E.sinv k) ∧ E.sinv k < E.N := by
   have h := chkAll_of_chkAllK_elemK (he k hk)
   refine ⟨?_, h.2.2.2.2.2.1⟩
   unfold EnumK.skey
   rw [h.2.2.2.2.2.2.1]
 
-private theorem chkAll_of_chkAllK_key_inj (he : ∀ k < E.N, elemK n B Lm m E k = true) {k k' : Nat}
+public theorem chkAll_of_chkAllK_key_inj (he : ∀ k < E.N, elemK n B Lm m E k = true) {k k' : Nat}
     (hk : k < E.N) (hk' : k' < E.N) (h : E.key n B.length k = E.key n B.length k') : k = k' := by
   obtain ⟨e1, l1⟩ := chkAll_of_chkAllK_key_skey he hk
   obtain ⟨e2, l2⟩ := chkAll_of_chkAllK_key_skey he hk'
@@ -966,7 +939,7 @@ private theorem chkAll_of_chkAllK_key_inj (he : ∀ k < E.N, elemK n B Lm m E k 
       ← (chkAll_of_chkAllK_elemK (he k' hk')).2.2.2.2.2.2.1, c]
   · exact absurd h.symm (Nat.ne_of_lt (chkAll_of_chkAllK_skey_lt he _ c l1))
 
-private theorem chkAll_of_chkAllK_keys_nodup (he : ∀ k < E.N, elemK n B Lm m E k = true) :
+public theorem chkAll_of_chkAllK_keys_nodup (he : ∀ k < E.N, elemK n B Lm m E k = true) :
     ((List.range E.N).map (E.key n B.length)).Nodup := by
   refine List.nodup_range.map_on fun x hx y hy h => ?_
   exact chkAll_of_chkAllK_key_inj he (List.mem_range.mp hx) (List.mem_range.mp hy) h
@@ -1010,16 +983,16 @@ section Rec
 variable {n : Nat} {B : List Nat} {G : Array (Array Nat)} {Lm : Nat → Nat → Nat} {m : Nat}
   {E : EnumK} {par lab : Array Nat}
 
-private theorem chkAll_of_chkAllK_hpl (he : ∀ k < E.N, elemK n B Lm m E k = true) :
+public theorem chkAll_of_chkAllK_hpl (he : ∀ k < E.N, elemK n B Lm m E k = true) :
     ∀ k < E.N, k ≠ 0 → E.par k < k ∧ E.lab k < m := fun k hk h0 =>
   let h := (chkAll_of_chkAllK_elemK (he k hk)).2.1 h0
   ⟨h.1, h.2.1⟩
 
-private theorem chkAll_of_chkAllK_rowOf (P : Nat → Array Nat) (k : Nat) :
+public theorem chkAll_of_chkAllK_rowOf (P : Nat → Array Nat) (k : Nat) :
     rowOf (B.map P) k = B.map fun b => (P b).getD k 0 := by
   simp [rowOf, List.map_map, Function.comp_def]
 
-private theorem chkAll_of_chkAllK_rec_row (hG : ∀ t < m, Good n (G.getD t #[]) (Lm t))
+public theorem chkAll_of_chkAllK_rec_row (hG : ∀ t < m, Good n (G.getD t #[]) (Lm t))
     (hB : ∀ b ∈ B, b < n) (he : ∀ k < E.N, elemK n B Lm m E k = true)
     (hpar : ∀ k < E.N, par.getD k 0 = E.par k) (hlab : ∀ k < E.N, lab.getD k 0 = E.lab k) :
     ∀ k < E.N, rowOf (B.map (ptsArr G par lab E.N)) k = E.row k := by
@@ -1041,7 +1014,7 @@ private theorem chkAll_of_chkAllK_rec_row (hG : ∀ t < m, Good n (G.getD t #[])
       rw [(chkAll_of_chkAllK_pts hG hpl hpar hlab (hB q hq) k hk).2]
       simp [h0]
 
-private theorem chkAll_of_chkAllK_rec_lt (hG : ∀ t < m, Good n (G.getD t #[]) (Lm t))
+public theorem chkAll_of_chkAllK_rec_lt (hG : ∀ t < m, Good n (G.getD t #[]) (Lm t))
     (hB : ∀ b ∈ B, b < n) (he : ∀ k < E.N, elemK n B Lm m E k = true)
     (hpar : ∀ k < E.N, par.getD k 0 = E.par k) (hlab : ∀ k < E.N, lab.getD k 0 = E.lab k) :
     ∀ k < E.N, ∀ x ∈ E.row k, x < n := by
@@ -1050,7 +1023,7 @@ private theorem chkAll_of_chkAllK_rec_lt (hG : ∀ t < m, Good n (G.getD t #[]) 
   obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hx
   exact (chkAll_of_chkAllK_pts hG (chkAll_of_chkAllK_hpl he) hpar hlab (hB b hb) k hk).1
 
-private theorem chkAll_of_chkAllK_rec_keys (hG : ∀ t < m, Good n (G.getD t #[]) (Lm t))
+public theorem chkAll_of_chkAllK_rec_keys (hG : ∀ t < m, Good n (G.getD t #[]) (Lm t))
     (hB : ∀ b ∈ B, b < n) (he : ∀ k < E.N, elemK n B Lm m E k = true)
     (hpar : ∀ k < E.N, par.getD k 0 = E.par k) (hlab : ∀ k < E.N, lab.getD k 0 = E.lab k) :
     rowKeys n B G par lab E.N = (List.range E.N).map (E.key n B.length) := by
@@ -1060,7 +1033,7 @@ private theorem chkAll_of_chkAllK_rec_keys (hG : ∀ t < m, Good n (G.getD t #[]
   unfold rowOf at this
   simp only [EnumK.key, this]
 
-private theorem chkAll_of_chkAllK_rec_enumOK (hGs : G.size = m)
+public theorem chkAll_of_chkAllK_rec_enumOK (hGs : G.size = m)
     (he : ∀ k < E.N, elemK n B Lm m E k = true)
     (hpar : ∀ k < E.N, par.getD k 0 = E.par k) (hlab : ∀ k < E.N, lab.getD k 0 = E.lab k) :
     enumOK E.N G par lab = true := by
@@ -1074,14 +1047,14 @@ private theorem chkAll_of_chkAllK_rec_enumOK (hGs : G.size = m)
     rw [hpar k hk, hlab k hk, hGs]
     exact Or.inr this
 
-private theorem chkAll_of_chkAllK_rec_distinct (hG : ∀ t < m, Good n (G.getD t #[]) (Lm t))
+public theorem chkAll_of_chkAllK_rec_distinct (hG : ∀ t < m, Good n (G.getD t #[]) (Lm t))
     (hB : ∀ b ∈ B, b < n) (he : ∀ k < E.N, elemK n B Lm m E k = true)
     (hpar : ∀ k < E.N, par.getD k 0 = E.par k) (hlab : ∀ k < E.N, lab.getD k 0 = E.lab k) :
     distinctNat (rowKeys n B G par lab E.N) = true := by
   rw [chkAll_of_chkAllK_rec_keys hG hB he hpar hlab]
   exact chkAll_of_chkAllK_distinctNat (chkAll_of_chkAllK_keys_nodup he)
 
-private theorem chkAll_of_chkAllK_rec_closed (hG : ∀ t < m, Good n (G.getD t #[]) (Lm t))
+public theorem chkAll_of_chkAllK_rec_closed (hG : ∀ t < m, Good n (G.getD t #[]) (Lm t))
     (hGs : G.size = m) (hB : ∀ b ∈ B, b < n) (he : ∀ k < E.N, elemK n B Lm m E k = true)
     (hpar : ∀ k < E.N, par.getD k 0 = E.par k) (hlab : ∀ k < E.N, lab.getD k 0 = E.lab k) :
     closedOK n B G par lab E.N = true := by
@@ -1187,7 +1160,7 @@ private theorem chkAll_of_chkAllK_chkBasic (hr : Rel D K) (h : K.basicOK = true)
   obtain ⟨h1, -, h3, h4, h5, h6, h7⟩ := chkAll_of_chkAllK_basic_parts h
   unfold DcData.chkBasic
   rw [hr.B_eq, hr.n_eq, hr.ab_size, hr.rt_size, hr.rti_size, hr.reps_eq, hr.c0_eq, hr.reach_eq,
-    hr.Vs.length_eq, fa_all (Q := fun V => V.1.all fun w => w.all fun l => decide (l < 4))
+    hr.Vs.length_eq, all_f2 (g := fun V => V.1.all fun w => w.all fun l => decide (l < 4))
       (fun a b r => by rw [r.1]) hr.Vs, ← Array.all_toList]
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_self_eq_true]
   exact ⟨⟨⟨⟨⟨⟨⟨h1, trivial⟩, trivial⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩
@@ -1228,10 +1201,6 @@ private theorem chkAll_of_chkAllK_dcInv (hr : Rel D K) {w : List Nat} (hw : ∀ 
   have e := chkAll_of_chkAllK_img (good_tabW (n := K.n) fun l hl => hr.ab l (hw l hl)) hq
   rw [e.1, hr.lb q hq, hr.lb _ e.2]
 
-private theorem chkAll_of_chkAllK_list_getD {l : List Nat} {i : Nat} (h : i < l.length) :
-    l.getD i 0 = l[i] := by
-  simp [List.getD_eq_getElem?_getD, h]
-
 private theorem chkAll_of_chkAllK_chkDist (hr : Rel D K) (hb : K.basicOK = true) {I : List Nat}
     (hd : K.distOK I = true) : D.chkDist = true := by
   simp only [DcKData.distOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at hd
@@ -1256,7 +1225,7 @@ private theorem chkAll_of_chkAllK_chkDist (hr : Rel D K) (hb : K.basicOK = true)
   · exact Or.inl (Or.inl hji)
   · refine Or.inl (Or.inr ?_)
     rw [hI i hi, hI j hj, bne_iff_ne, ne_eq,
-      chkAll_of_chkAllK_list_getD (by omega), chkAll_of_chkAllK_list_getD (by omega),
+      getD0_of_lt (by omega), getD0_of_lt (by omega),
       hnd.getElem_inj_iff]
     omega
 
@@ -1364,7 +1333,7 @@ private theorem chkAll_of_chkAllK_V_keys (hr : Rel D K) (hb : K.basicOK = true)
 private theorem chkAll_of_chkAllK_V_rel (hr : Rel D K) (hb : K.basicOK = true) :
     ∀ V ∈ D.Vs, ∃ W ∈ K.Vs, chkAll_of_chkAllK_VRel K V W ∧ ∀ w ∈ V.1, ∀ l ∈ w, l < 4 := by
   intro V hV
-  obtain ⟨W, hW, hVW⟩ := chkAll_of_chkAllK_forall₂_mem hr.Vs V hV
+  obtain ⟨W, hW, hVW⟩ := fa_left hr.Vs V hV
   refine ⟨W, hW, hVW, ?_⟩
   rw [hVW.1]
   exact (chkAll_of_chkAllK_basic_parts hb).2.2.2.2.2.2 W hW
@@ -1455,7 +1424,7 @@ private theorem chkAll_of_chkAllK_map_range (f : Nat → Nat) (l : List Nat) :
     (List.range l.length).map (fun j => f (l.getD j 0)) = l.map f := by
   refine List.ext_getElem (by simp) fun i h1 h2 => ?_
   simp only [List.getElem_map, List.getElem_range]
-  rw [chkAll_of_chkAllK_list_getD (by simpa using h1)]
+  rw [getD0_of_lt (by simpa using h1)]
 
 private theorem chkAll_of_chkAllK_filter_le {p q : Nat → Bool} :
     ∀ l : List Nat, (∀ x ∈ l, p x = true → q x = true) →

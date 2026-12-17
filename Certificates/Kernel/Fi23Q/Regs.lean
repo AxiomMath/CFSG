@@ -29,14 +29,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
@@ -45,15 +37,9 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.Co2Schreier.ThirdChain
-public import CFSG.Sporadic.Fi22
 public import CFSG.Sporadic.FischerOddCore.Fi23T2Card
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyFixedSet
@@ -63,17 +49,15 @@ public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import CFSG.Walter.JRFacts
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
-public import Certificates.Certificate131101Base
-public import Certificates.Certificate13620Base
 public import Certificates.Certificate16018
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9124
+import Certificates.Kernel.Fi23C.Final
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -95,19 +79,16 @@ theorem ρ_acts (g : CFSG.Sporadic.Fi23.J) : ActsAs (ρ g) (idx 31671 g) :=
     rw [idx_of_lt g hx]
     rfl
 
-theorem orb_eq : orb = orbLit :=
-  orbitData_eq'
-
 theorem a_acts :
     ActsAs (ρ a) (tb G 39) := by
   intro x hx
-  rw [ρ_acts a x hx, ← CFSG.Sporadic.Fi23.rep_alpha x hx, orb_eq]
+  rw [ρ_acts a x hx, ← CFSG.Sporadic.Fi23.rep_alpha x hx, CFSG.KD.Fi23Cov.orb_eq]
   exact ap_tabOf 39 hx
 
 theorem b_acts :
     ActsAs (ρ b) (tb G 40) := by
   intro x hx
-  rw [ρ_acts b x hx, ← CFSG.Sporadic.Fi23.rep_beta x hx, orb_eq]
+  rw [ρ_acts b x hx, ← CFSG.Sporadic.Fi23.rep_beta x hx, CFSG.KD.Fi23Cov.orb_eq]
   exact ap_tabOf 40 hx
 
 theorem rels_img :
@@ -160,7 +141,7 @@ theorem τ_bijective :
     rintro x (rfl | rfl)
     · exact ⟨wα, τ_wα⟩
     · exact ⟨wβ, τ_wβ⟩
-  obtain ⟨hf, hc⟩ := CFSG.Sporadic.Presentation.Fi23.finite_card_le
+  obtain ⟨hf, hc⟩ := Certificates.certificate9111
   have : Finite PG := hf
   have hc' : Nat.card PG ≤ Nat.card CFSG.Sporadic.Fi23.J := by
     rw [card_J]
@@ -206,7 +187,7 @@ theorem letter_acts
     omega
   rw [← rep_pairG_all l hsz x hx]
   have e : CFSG.Sporadic.Fi23.letters = chainLetters orbLit := by
-    rw [← orb_eq]
+    rw [← CFSG.KD.Fi23Cov.orb_eq]
   rw [e]
   exact ((letters_TR.2 l hl).2 x hx).1
 
@@ -215,10 +196,10 @@ theorem conjPt_acts
     ∀ m < 31671, idx 31671 (conjPt k) m = CFSG.KC.Fi23R.tA G k m := by
   intro m hm
   have hal : Rep 31671 orbLit.alpha a := by
-    rw [← orb_eq]
+    rw [← CFSG.KD.Fi23Cov.orb_eq]
     exact CFSG.Sporadic.Fi23.rep_alpha
   have hbe : Rep 31671 orbLit.beta b := by
-    rw [← orb_eq]
+    rw [← CFSG.KD.Fi23Cov.orb_eq]
     exact CFSG.Sporadic.Fi23.rep_beta
   have hbi : Rep 31671 (genTables orbLit (-2)) b⁻¹ := by
     have h := rep_gen (-2)
@@ -226,18 +207,18 @@ theorem conjPt_acts
       unfold genG
       simp only [show (-2 : ℤ) ≠ 1 by decide, show (-2 : ℤ) ≠ -1 by decide,
         show (-2 : ℤ) ≠ 2 by decide, ite_false]
-    rw [e, orb_eq] at h
+    rw [e, CFSG.KD.Fi23Cov.orb_eq] at h
     exact h
   have hD : Rep 31671 (dTable orbLit) d := by
     have h : Rep 31671 (dTable orb) d := Rep.powT (by norm_num) (rep_dWordTab dWord) 7
-    rw [orb_eq] at h
+    rw [CFSG.KD.Fi23Cov.orb_eq] at h
     exact h
   have hc : ∀ k, conjPt k = if 0 < k ∧ ap orbLit.par k < k then
       (if ap orbLit.lab k = 1 then a else b) * conjPt (ap orbLit.par k) *
         (if ap orbLit.lab k = 1 then a else b)⁻¹ else d := by
     intro k
-    rw [conjPt_eq, orb_eq]
-  have hspec := treeAct_spec hal hbe hbi hD a_inv conjPt hc k m hm
+    rw [conjPt_eq, CFSG.KD.Fi23Cov.orb_eq]
+  have hspec := KernelFi23C.treeAct_rep hal hbe hbi hD a_inv conjPt hc k m hm
   rw [← hspec]
   exact CertificateChecks.KernelFi23R.tAf_treeAct
     (fun _ hm => CertificateChecks.KernelFi23C.dTable_ap hm)

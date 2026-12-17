@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3CIIExact
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLateCfg
 public import CFSG.ClassicalInvolution.Asc77.AscT3RAct
 public import CFSG.ClassicalInvolution.Asc77.AscT3WStmt
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -20,13 +23,6 @@ open scoped MatrixGroups commutatorElement
 section Pure
 
 variable {F : Type} [Field F]
-
-theorem x_trace_inv_sl2 (A : SL(2, F)) :
-    ((A⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F).trace =
-      (A : Matrix (Fin 2) (Fin 2) F).trace := by
-  rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two, Matrix.trace_fin_two,
-    Matrix.trace_fin_two]
-  simp [add_comm]
 
 theorem x_mul_self_eq_neg_one_of_trace_eq_zero (A : SL(2, F))
     (h : (A : Matrix (Fin 2) (Fin 2) F).trace = 0) : A * A = -1 := by
@@ -72,7 +68,7 @@ theorem x_not_conj_modular (h2 : (2 : F) ≠ 0) (G : GL (Fin 2) F) {A : SL(2, F)
     have : 2 ^ k < 2 ^ (k + 1) := Nat.pow_lt_pow_right (by norm_num) (by omega)
     omega
   have hneg : A ^ (2 ^ k) = -1 := by
-    rcases sl2_sq_eq_one h2 hA2k with h' | h'
+    rcases sl2_eq_one_or_neg_one_of_mul_self h2 hA2k with h' | h'
     · exact absurd h' hA2k1
     · exact h'
   have htr : (A : Matrix (Fin 2) (Fin 2) F).trace = -(A : Matrix (Fin 2) (Fin 2) F).trace := by
@@ -93,7 +89,7 @@ theorem x_not_conj_modular (h2 : (2 : F) ≠ 0) (G : GL (Fin 2) F) {A : SL(2, F)
           -((A⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) := by
         rw [Matrix.SpecialLinearGroup.coe_mul]
         simp
-      rw [this, Matrix.trace_neg, x_trace_inv_sl2]
+      rw [this, Matrix.trace_neg, trace_inv_sl2]
   have h0 : (A : Matrix (Fin 2) (Fin 2) F).trace = 0 := by
     have : (2 : F) * (A : Matrix (Fin 2) (Fin 2) F).trace = 0 := by linear_combination htr
     exact (mul_eq_zero.mp this).resolve_left h2
@@ -167,7 +163,7 @@ theorem Std20.x_fieldData (d : Std20 p f K K' J S R R' W V z t)
   have hf : f ≠ 0 := by
     rintro rfl
     simp at hq
-  have hFodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp hq
+  have hFodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp hq
   have h2 : (2 : GaloisField p f) ≠ 0 :=
     CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card _ hFodd
   have hbN : b ∈ Subgroup.normalizer (K : Set G) :=

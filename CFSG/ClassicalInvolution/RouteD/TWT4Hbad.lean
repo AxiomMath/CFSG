@@ -52,6 +52,12 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -70,19 +76,6 @@ namespace CFSG.ClassicalInvolution.RouteD.TWT4
 section Normalizer
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_iSup_of_forall {Φ : Set (Subgroup G)} {S : Subgroup G}
-    (h : ∀ c ∈ S, ∀ N ∈ Φ, conjSub c N ∈ Φ) :
-    S ≤ Subgroup.normalizer ((⨆ N ∈ Φ, N : Subgroup G) : Set G) := by
-  refine TWZ.le_normalizer_of_forall_conj_mem fun c hc y hy => ?_
-  have hle : conjSub c (⨆ N ∈ Φ, N : Subgroup G) ≤ (⨆ N ∈ Φ, N : Subgroup G) := by
-    unfold conjSub
-    rw [Subgroup.map_le_iff_le_comap]
-    refine iSup₂_le fun L hL l hl => ?_
-    have : conjSub c L ≤ (⨆ N ∈ Φ, N : Subgroup G) :=
-      le_iSup₂_of_le (conjSub c L) (h c hc L hL) le_rfl
-    exact this (conj_mem_conjSub hl)
-  exact hle (conj_mem_conjSub hy)
 
 theorem mem_normalizer_iSup_of_forall {Φ : Set (Subgroup G)} {k : G}
     (hk : ∀ N ∈ Φ, ∀ n ∈ N, k * n = n * k) :
@@ -111,13 +104,13 @@ theorem false_of_member_containing_u (hnab : ∃ x y : G, x * y ≠ y * x)
     (clsT : IsClassicalMember p f T z) (e : TwinElt K T z) (hMF : TwinMFGeneration p f tY nY)
     {M : Subgroup G} (hM : M ∈ 𝒞 K) (huM : e.u ∈ M) : False := by
   classical
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hKΩ : K ∈ 𝒞 K := CoreAssembly.mem_conjClass_self K
   have hKT' : Commutes K T := hT.comm_K T hT.mem hT.ne
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField S.odd S.five
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField S.odd S.five
   have hKex := S.exact K hKΩ
   have hz2 : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two S.cls.orderOf_eq_two
-  have hz1 : z ≠ 1 := ne_one_of_orderOf_eq_two S.cls.orderOf_eq_two
+  have hz1 : z ≠ 1 := OddStandard.Solomon75.sca_ne_one S.cls.orderOf_eq_two
   have hu2 : e.u * e.u = 1 := e.u_mul_self hKT' hz2
   have hu1 : e.u ≠ 1 := e.u_ne_one S.cls hKex hodd hKT'
   have hzu : z * e.u = e.u * z :=
@@ -325,7 +318,7 @@ theorem false_of_member_containing_u (hnab : ∃ x y : G, x * y ≠ y * x)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal X with h | h
   · have hmem : t ∈ X := hΦle J hJΦ hJt.mem
     rw [h, Subgroup.mem_bot] at hmem
-    exact ne_one_of_orderOf_eq_two hJt.orderOf_eq_two hmem
+    exact OddStandard.Solomon75.sca_ne_one hJt.orderOf_eq_two hmem
   · have hzc : z ∈ Subgroup.center G := by
       rw [Subgroup.mem_center_iff]
       intro g'

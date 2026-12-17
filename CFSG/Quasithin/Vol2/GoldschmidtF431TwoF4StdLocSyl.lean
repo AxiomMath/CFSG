@@ -18,33 +18,6 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem sylowTwoOf_of_card_mul [Finite G] {S H : Subgroup G} (hSH : S ≤ H) (hp : IsPGroup 2 S)
-    {m : ℕ} (hm : ¬ 2 ∣ m) (hc : Nat.card H = Nat.card S * m) : IsSylowTwoOf S H := by
-  refine ⟨hSH, hp, ?_⟩
-  have h := Subgroup.relIndex_mul_card S H
-  rw [inf_of_le_left hSH, hc] at h
-  have hpos : 0 < Nat.card S := Nat.card_pos
-  have h1 : S.relIndex H = m := Nat.eq_of_mul_eq_mul_right hpos (by rw [h, mul_comm])
-  show ¬ 2 ∣ S.relIndex H
-  rw [h1]
-  exact hm
-
-theorem sylowTwoOf_of_le {P S H : Subgroup G} (hP : IsSylowTwoOf P H) (hPS : P ≤ S) (hSH : S ≤ H)
-    (hp : IsPGroup 2 S) : IsSylowTwoOf S H := by
-  refine ⟨hSH, hp, fun hdvd => hP.2.2 ?_⟩
-  exact hdvd.trans (Subgroup.relIndex_dvd_of_le_left H hPS)
-
-theorem sylowTwoOf_subgroupOf {S X C : Subgroup G} (h : IsSylowTwoOf S X) (hXC : X ≤ C) :
-    IsSylowTwoOf (S.subgroupOf C) (X.subgroupOf C) := by
-  have hSC : S ≤ C := h.1.trans hXC
-  refine ⟨fun x hx => h.1 hx, h.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hSC).symm, fun hd => ?_⟩
-  apply h.2.2
-  have e : (S.subgroupOf C).relIndex (X.subgroupOf C) = S.relIndex X :=
-    Subgroup.relIndex_subgroupOf hXC
-  have hd' : 2 ∣ (S.subgroupOf C).relIndex (X.subgroupOf C) := hd
-  rw [e] at hd'
-  exact hd'
-
 theorem mem_centralizer_singleton_subgroup {H : Subgroup G} (x y : H) :
     x ∈ Subgroup.centralizer ({y} : Set H) ↔
       (x : G) ∈ Subgroup.centralizer ({(y : G)} : Set G) := by
@@ -102,7 +75,7 @@ theorem sylow_invF_modgl (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
   have hleP : S4 K a ⊔ rootV K a .i3 ≤
       F4.reeFixedPosUnipotent K a ⊓ Subgroup.centralizer {invF K a} :=
     le_inf (sup_le hS4P hV3P) fun x hx => (hle hx).2
-  have hSyl := sylowTwoOf_of_card_mul hle (hP.to_le (sup_le hS4P hV3P)) (odd_sq_sub_one a)
+  have hSyl := D4q.StdLoc.syl_of_card_mul hle (hP.to_le (sup_le hS4P hV3P)) (odd_sq_sub_one a)
     (by rw [card_centralizer_invF ha hK, hcard])
   exact sylowTwoOf_of_le hSyl hleP
     (inf_le_inf_right _ (reeFixedPosUnipotent_le_reeGamma (t := F4) (K := K) (a := a)))
@@ -139,3 +112,39 @@ theorem sylow_tg (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
 end Model
 
 end CFSG.Quasithin.H13.F431.TwoF4
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+open CFSG.Quasithin.H13.F431.TwoF4
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+public theorem burnsideF4h_invree_coe_tg (hK : Nat.card K = 2 ^ (2 * a + 1)) :
+    (tg hK : ModGL F4.tag K) = sylowL a K 1 := by
+  rw [coe_tg]
+  exact (CFSG.LocalAnalysis.EvenBN.TwoF4.invE_eq_centralZ (K := K) (a := a)).2
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+open CFSG.Quasithin.H13.F431.TwoF4
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+public theorem burnsideF4h_invree_coe_zg (hK : Nat.card K = 2 ^ (2 * a + 1)) :
+    (zg hK : ModGL F4.tag K) = centralZ K a 1 := by
+  rw [coe_zg]
+  exact (CFSG.LocalAnalysis.EvenBN.TwoF4.invE_eq_centralZ (K := K) (a := a)).1
+
+end CFSG.ASVolI

@@ -29,10 +29,10 @@ theorem item1514_l3Odd_of
   have hD := h.toSec13Data
   have hAHY : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
       Subgroup.normalizer (Y : Set G) :=
-    le_inf (hD.A_le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c))
+    le_inf (hD.A_le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c))
       hY.prop.1.1.2
   have hA3 : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [hD.card_eq]; norm_num)
-  obtain ⟨P, hP, hAP⟩ := Item134SylowBarProof.exists_isSylowOf_le hAHY hA3
+  obtain ⟨P, hP, hAP⟩ := Ronan148D.exists_isSylowOf_ge hAHY hA3
   obtain ⟨hprod', -, hYL, hcases, -⟩ := h1511 p e he hiso Y hY.prop hm P hAP hP
   rcases hcases with hε | hY7
   ·
@@ -41,7 +41,7 @@ theorem item1514_l3Odd_of
         concl1515 := ⟨p, e, inferInstance, he, hiso, hprod', hYL, hε, hΩ'⟩ }
     have h22 := not_isoLThreePi_two_two_of_ne_two hp2 he hiso
     have h1517 := step1517_at h135 h142 h138 hgen h152 h153 hobs h1411 hq0 hsimp h h22
-    have h1516 := step1516_at h h153 hobs h149 h1411 hloc
+    have h1516 := rank3II_15_16_of h h153 hobs h149 h1411 hloc
     exact hp2 (step1518_at h1516 h1517 hTL hN h Y hctx p e he hiso)
   ·
     obtain ⟨hU, hno, hsimpL, hodd⟩ := step1515LA7_at h148 hbot h135 h142 hgen h152 h153 hobs

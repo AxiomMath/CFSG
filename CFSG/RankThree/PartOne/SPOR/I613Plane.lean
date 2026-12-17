@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.S11.CatalogLeaves
 public import CFSG.RankThree.PartOne.SPOR.PlanesGeneric
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -38,7 +41,7 @@ theorem exists_plane_containing {X : Type*} [Group X] [Finite X] {p : ℕ} (hp :
 theorem nonabelian_of_plane {X : Type*} [Group X] [Finite X] [IsSimpleGroup X] {p : ℕ}
     (hp : p.Prime) {E : Subgroup X} [IsElementaryAbelian p E] (hcard : p ^ 2 ≤ Nat.card E) :
     ∃ a b : X, a * b ≠ b * a := by
-  apply not_commutative_of_simple_of_not_prime
+  apply PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
   intro hq
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (IsElementaryAbelian.isPGroup p E)
@@ -60,7 +63,7 @@ theorem item613_false_of_planes {X : Type} [Group X] [Finite X] [IsSimpleGroup X
   have : Fact p.Prime := ⟨hp⟩
   have hnab := nonabelian_of_plane hp hcard
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    conj_injective_of_trivial_center (trivial_center_of_simple hnab)
+    conj_injective_of (trivial_center_of_simple hnab)
   have hcent : ∀ x ∈ E, ∀ u ∈ S, x * u * x⁻¹ = u := by
     intro x hx u hu
     by_cases hx1 : x = 1

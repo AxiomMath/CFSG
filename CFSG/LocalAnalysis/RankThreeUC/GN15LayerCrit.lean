@@ -3,25 +3,13 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
 import CFSG.GroupTheory.LocalCores.Layer
 import CFSG.RankThree.PartTwo.Sec15.Sylow155T51Constr
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC.S15.GN15
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem eq_bot_of_commutator_eq_self {Q : Type*} [Group Q] [hQ : Group.IsSolvable Q]
-    {R : Subgroup Q} (h : ⁅R, R⁆ = R) : R = ⊥ := by
-  obtain ⟨n, hn⟩ := hQ.solvable
-  have : ∀ m, R ≤ Subgroup.derivedSeries Q m := by
-    intro m
-    induction m with
-    | zero => exact le_top
-    | succ m ih =>
-      rw [Subgroup.derivedSeries_succ]
-      calc R = ⁅R, R⁆ := h.symm
-        _ ≤ ⁅Subgroup.derivedSeries Q m, Subgroup.derivedSeries Q m⁆ := Subgroup.commutator_mono ih ih
-  exact le_bot_iff.mp (hn ▸ this n)
 
 theorem isPConstrained_three_of_two_quotient {N F : Subgroup G} [hN : N.Normal] [hFn : F.Normal]
     (hF3 : IsPGroup 3 F) (hGN : IsPGroup 2 (G ⧸ N))
@@ -54,7 +42,7 @@ theorem isPConstrained_three_of_two_quotient {N F : Subgroup G} [hN : N.Normal] 
     have := hL.1.1
     exact Subgroup.commutator_eq_self
   have hLN : L ≤ N.map π := by
-    have h1 : L.map g = ⊥ := eq_bot_of_commutator_eq_self (by
+    have h1 : L.map g = ⊥ := eq_bot_of_commutator_eq (by
       rw [← Subgroup.map_commutator, hLperf])
     rw [Subgroup.map_eq_bot_iff, hg, QuotientGroup.ker_mk'] at h1
     exact h1

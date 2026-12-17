@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.J2Cover.M22LamS
 public import Certificates.Kernel.J2Cover.M22Fold
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -25,10 +26,10 @@ theorem cBit_lam {a i : Nat} (ha : a < 128) (hi : i < 4725) :
       (stL (LTP 0) (LTP 1) FRP ACP i (pg 7 (mask 7) (DP a) i) (pg 13 (mask 13) (DI a) i)).testBit 0 := by
   have ep : pK i a = pg 7 (mask 7) (DP a) i := by
     unfold pK
-    rw [blt_true ha]
+    rw [CFSG.blt_t ha]
   have ei : iK i a = pg 13 (mask 13) (DI a) i := by
     unfold iK
-    rw [blt_true ha]
+    rw [CFSG.blt_t ha]
   rw [cBitG_eq, ep, ei, stL_bit _ hi (pg7_lt _ _)]
 
 theorem lamC22 : lambdaCheck = true := by
@@ -44,7 +45,7 @@ theorem lamC22 : lambdaCheck = true := by
     exact h
   unfold lambdaCheckG
   rw [q4]
-  simp only [allLt_eq_allN]
+  simp only [KernelTitsW.allLt_allN]
   quickRfl
 
 end CertificateChecks.KernelJ2Cover

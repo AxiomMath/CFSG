@@ -83,16 +83,12 @@ theorem keyTab_foldl (L : List (Nat × Nat)) (A : Nat) :
   | cons c L ih =>
     rw [List.foldl_cons, List.foldl_cons, ih, ih (0 ^^^ _), Nat.zero_xor, Nat.xor_assoc]
 
-theorem keyTab_append (A B : List (Nat × Nat)) : keyTab (A ++ B) = keyTab A ^^^ keyTab B := by
-  unfold keyTab
-  rw [List.foldl_append, keyTab_foldl]
-
 noncomputable def kr (r lo len : Nat) : Nat :=
   keyTab (comboContribs (tabOf TW) (((decC (CB r)).drop lo).take len))
 
 theorem kr_add (r lo a b : Nat) : kr r lo (a + b) = kr r lo a ^^^ kr r (lo + a) b := by
   unfold kr
-  rw [List.take_add, comboContribs, List.flatMap_append, keyTab_append, List.drop_drop]
+  rw [List.take_add, comboContribs, List.flatMap_append, CFSG.KC.M24Def.keyTab_append, List.drop_drop]
   rfl
 
 theorem ln_zero (w P : Nat) : ln w P 0 = P % 2 ^ w := by

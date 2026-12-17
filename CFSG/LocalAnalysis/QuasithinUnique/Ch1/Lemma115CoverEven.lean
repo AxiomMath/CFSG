@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115CoverDihedral
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Datum
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,19 +16,13 @@ open scoped Pointwise commutatorElement
 
 section TwoElements
 
-theorem isPGroup_zpowers_of_pow {G : Type*} [Group G] {ζ : G} {n : ℕ} (h : ζ ^ 2 ^ n = 1) :
-    IsPGroup 2 (Subgroup.zpowers ζ) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h)
-  exact IsPGroup.of_card (by rw [Nat.card_zpowers, hm])
-
 variable {L A : Type*} [Group L] [Finite L] [Group A]
 
 omit [Finite L] in
 theorem mem_sylow_of_central_pow {ζ : L} (hζ : ζ ∈ Subgroup.center L) {n : ℕ} (h : ζ ^ 2 ^ n = 1)
     (P : Sylow 2 L) : ζ ∈ P :=
   central_pSubgroup_le_sylow P (Subgroup.zpowers ζ) (Subgroup.zpowers_le.2 hζ)
-    (isPGroup_zpowers_of_pow h) (Subgroup.mem_zpowers ζ)
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two h) (Subgroup.mem_zpowers ζ)
 
 omit [Finite L] in
 theorem mem_sylow_of_map_mem (π : L →* A) (hker : π.ker ≤ Subgroup.center L) (P : Sylow 2 L)
@@ -76,7 +74,7 @@ theorem exists_conj_mem_sylow_of_le (S : Sylow 2 A) (C : Subgroup A)
     Sylow.ofCard SC (by rw [hcardSC, hSA, le_antisymm hle hge])
   let tC : C := ⟨t, htC⟩
   have ht2 : tC ^ 2 ^ 1 = 1 := Subtype.ext (by simpa [sq] using ht)
-  obtain ⟨R, hR⟩ := (isPGroup_zpowers_of_pow ht2).exists_le_sylow
+  obtain ⟨R, hR⟩ := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two ht2).exists_le_sylow
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq C SylSC R
   have htR : tC ∈ (R : Subgroup C) := hR (Subgroup.mem_zpowers tC)
   rw [← hc, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at htR
@@ -271,18 +269,6 @@ section Main
 variable {A L : Type} [Group A] [Finite A] [Group L] [Finite L]
 
 omit [Finite L] in
-theorem central_conj_eq {ζ : L} (hζ : ζ ∈ Subgroup.center L) (g : L) : ζ * g * ζ⁻¹ = g := by
-  rw [(Subgroup.mem_center_iff.1 hζ g).symm, mul_inv_cancel_right]
-
-omit [Finite L] in
-theorem commutatorElement_mul_central_left' {q g ζ : L} (hζ : ζ ∈ Subgroup.center L) :
-    ⁅q * ζ, g⁆ = ⁅q, g⁆ := by
-  have h1 := central_conj_eq hζ g
-  rw [commutatorElement_def, commutatorElement_def]
-  calc q * ζ * g * (q * ζ)⁻¹ * g⁻¹ = q * (ζ * g * ζ⁻¹) * q⁻¹ * g⁻¹ := by group
-    _ = q * g * q⁻¹ * g⁻¹ := by rw [h1]
-
-omit [Finite L] in
 theorem commutatorElement_mul_central_right' {q g ζ : L} (hζ : ζ ∈ Subgroup.center L) :
     ⁅g, q * ζ⁆ = ⁅g, q⁆ := by
   have h1 := central_conj_eq hζ g⁻¹
@@ -370,7 +356,7 @@ theorem odd_card_ker [Group.IsPerfect L]
       have e₂ : (g₂ : L) = q₂ * (q₂⁻¹ * g₂) := by group
       rw [Subgroup.mem_subgroupOf]
       change ⁅(g₁ : L), (g₂ : L)⁆ ∈ Q₁
-      rw [e₁, e₂, commutatorElement_mul_central_left' c₁, commutatorElement_mul_central_right' c₂]
+      rw [e₁, e₂, commutator_mul_central_left c₁, commutatorElement_mul_central_right' c₂]
       rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hq₁ hq₂) (inv_mem hq₁)) (inv_mem hq₂)
     exact Subgroup.mem_subgroupOf.1 (hle hcomm)

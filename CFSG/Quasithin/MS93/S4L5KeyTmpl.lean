@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S4LCoreC
 public import CFSG.Quasithin.MS93.M15Lift
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -23,19 +25,19 @@ theorem le_center_of_le_sup_lift (h : PUHyp M T L) (hmin : PUMin M T L)
   set T₁ := T ⊓ Subgroup.centralizer (W : Set G) with hT₁
   have hT₁T : T₁ ≤ T := inf_le_left
   have hDU : Dq M L ≤ Subgroup.normalizer (Uq M T L : Set G) :=
-    (inf_le_left.trans (pCoreOf_le' M)).trans (le_normalizer_Uq h.le_normalizer)
+    (inf_le_left.trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)).trans (le_normalizer_Uq h.le_normalizer)
   have hUQ : Uq M T L ≤ Xq M := h.Uq_le_Xq
   have hgood : (L ⊔ T₁) ⊓ pCoreOf 2 M ≤ T₁ := by
     rintro x ⟨hxLT, hxQ⟩
     refine ⟨h.pCore_le hxQ, Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩
     obtain ⟨ℓ, hℓ, t, ht, rfl⟩ :=
-      S34D.exists_mul_of_mem_sup (hT₁T.trans (h.le.trans h.le_normalizer)) hxLT
-    obtain ⟨u, hu, d, hd, rfl⟩ := S34D.exists_mul_of_mem_sup hDU (hW hw)
+      SBd8.mem_sup_of_le_normalizer (hT₁T.trans (h.le.trans h.le_normalizer)) hxLT
+    obtain ⟨u, hu, d, hd, rfl⟩ := SBd8.mem_sup_of_le_normalizer hDU (hW hw)
     have htw : u * d * t = t * (u * d) :=
       Subgroup.mem_centralizer_iff.mp ht.2 (u * d) hw
     have hdℓ : d * ℓ = ℓ * d := Subgroup.mem_centralizer_iff.mp hd.2 ℓ hℓ |>.symm
     have huZ : u ∈ Subgroup.centralizer (pCoreOf 2 M : Set G) :=
-      A4.centerOf_le_centralizer _ (A4.omegaOneCenterOf_le_centerOf _ (hUQ hu))
+      A4.centerOf_le_centralizer _ (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ (hUQ hu))
     have hux : u * (ℓ * t) = ℓ * t * u := (Subgroup.mem_centralizer_iff.mp huZ _ hxQ).symm
     have hud : u * d = d * u := (Subgroup.mem_centralizer_iff.mp huZ _ hd.1).symm
     have e1 : ⁅u * d, ℓ * t⁆ = ⁅u, ℓ⁆ := by
@@ -56,7 +58,7 @@ theorem le_center_of_le_sup_lift (h : PUHyp M T L) (hmin : PUMin M T L)
       calc ⁅u * d, ℓ * t⁆ = u * (d * (ℓ * t) * d⁻¹) * u⁻¹ * (ℓ * t)⁻¹ := by
             simp only [commutatorElement_def]; group
         _ = ⁅d, ℓ * t⁆ := by rw [hc, commutatorElement_def]; group
-    have hxM : ℓ * t ∈ M := pCoreOf_le' M hxQ
+    have hxM : ℓ * t ∈ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hxQ
     have hcD : ⁅u * d, ℓ * t⁆ ∈ Dq M L := by
       rw [e2, commutatorElement_def]
       have : d * (ℓ * t) * d⁻¹ * (ℓ * t)⁻¹ = d * ((ℓ * t) * d⁻¹ * (ℓ * t)⁻¹) := by group
@@ -95,12 +97,12 @@ theorem qv_le_centralizer_of_le_uloc_sup_dloc_lift (h : PUHyp M T L) (hmin : PUM
   have hW₀T := Core.pre_le_of_le_qv_baseB h hWT
   have hW₀c := Core.characteristic_pre h hWn
   have hUD : Uloc h.le L (baseA _) ⊔ Dloc h.le L (baseA _) ≤ imM h.le (Uq M T L ⊔ Dq M L) := by
-    rw [Uloc, Dloc, puTrans_baseA h.le (S4A.Uq_normal h), puTrans_baseA h.le (S4A.Dq_normal h)]
+    rw [Uloc, Dloc, puTrans_baseA h.le (S36.Uq_normal h), puTrans_baseA h.le (S4A.Dq_normal h)]
     exact sup_le (imM_mono h.le le_sup_left) (imM_mono h.le le_sup_right)
   have hW₀UD : S33.pre h.le W ≤ Uq M T L ⊔ Dq M L := by
     intro x hx
     obtain ⟨m, hmW, rfl⟩ := (S33.mem_pre_iff' h.le).mp hx
-    exact (S33.ofA_mem_imM_iff h.le m).mp (hUD (hW hmW))
+    exact (S512N.ofA_mem_imM_iff h.le m).mp (hUD (hW hmW))
   have hcen := le_center_of_le_sup_lift h hmin hlift hW₀T hW₀c hW₀UD
   rw [puAmalgam.qv_baseB, ← himW]
   exact S34E.imM_le_centralizer h hcen

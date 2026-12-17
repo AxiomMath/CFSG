@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SpecialLinear.BorelStd
 public import CFSG.LargeExtraspecial.SL4ModCodes
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,24 +54,10 @@ theorem borelGraph_wordProd {w : List ℕ} (hw : ∀ s ∈ w, s < 6) :
     rw [wordProd_cons, map_mul, borelGraph_genN hs, ih hw', List.map_cons, wordProd_cons]
 
 
-theorem eq_one_of_isUnit_zmod_two {a : ZMod 2} (h : IsUnit a) : a = 1 := by
-  by_contra hne
-  have h0 : a = 0 := by
-    revert a
-    decide
-  rw [h0] at h
-  exact not_isUnit_zero h
-
-theorem det_gl_eq_one {n : ℕ} (B : GL (Fin n) (ZMod 2)) :
-    (B : Matrix (Fin n) (Fin n) (ZMod 2)).det = 1 := by
-  apply eq_one_of_isUnit_zmod_two
-  have h := (Matrix.GeneralLinearGroup.det B).isUnit
-  simpa using h
-
 theorem exists_uSL_of_isUpperGL {B : GL (Fin 4) (ZMod 2)} (hB : IsUpperGL B) :
     ∃ k < 64, ((uSL k : SL4) : Matrix (Fin 4) (Fin 4) (ZMod 2)) =
       (B : Matrix (Fin 4) (Fin 4) (ZMod 2)) := by
-  have hdet : (B : Matrix (Fin 4) (Fin 4) (ZMod 2)).det = 1 := det_gl_eq_one B
+  have hdet : (B : Matrix (Fin 4) (Fin 4) (ZMod 2)).det = 1 := Quasithin.H13.L32A.det_GL_zmod_two B
   have hup : (B : Matrix (Fin 4) (Fin 4) (ZMod 2)).BlockTriangular id :=
     fun i j hij => hB i j hij
   have hdiag : ∀ i, (B : Matrix (Fin 4) (Fin 4) (ZMod 2)) i i = 1 := by

@@ -15,11 +15,11 @@ private lemma eq_of_smul_basis_eq_smul_basis {k l : Fin n} {a a' : ZMod p} (ha :
   · subst hkl
     refine ⟨rfl, ?_⟩
     have hc := congrArg (fun v => b.repr v k) h
-    simpa [Module.Basis.repr_self_apply, Finsupp.smul_apply] using hc
+    simpa [Module.Basis.repr_self_apply, smul_apply] using hc
   · exfalso
     apply ha
     have hc := congrArg (fun v => b.repr v k) h
-    simpa [Module.Basis.repr_self_apply, Finsupp.smul_apply, hkl] using hc
+    simpa [Module.Basis.repr_self_apply, smul_apply, hkl] using hc
 
 private def word (u v : U ≃ₗ[ZMod p] U) : Fin 6 → U ≃ₗ[ZMod p] U :=
   ![1, u, v, u * v, v * u, u * v * u]

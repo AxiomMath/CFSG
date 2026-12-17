@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -22,7 +23,7 @@ omit hp [Finite M₀] in
 theorem restrict_isMulCommutative (M' : Subgroup M₀)
     (hM₀ : ∀ _P : Subgroup M₀, IsPGroup p _P → IsMulCommutative _P) :
     ∀ _P : Subgroup M', IsPGroup p _P → IsMulCommutative _P := fun _P hP =>
-  isMulCommutative_of_map_injective M'.subtype M'.subtype_injective (hM₀ _ (hP.map _))
+  isMulCommutative_of_map M'.subtype M'.subtype_injective (hM₀ _ (hP.map _))
 
 theorem restrict_le_pRank (M' : Subgroup M₀) (hcont : ∀ g : M₀, g ^ p = 1 → g ∈ M') {d : ℕ}
     (hd : d ≤ CFSG.Open.pRank p (⊤ : Subgroup M₀)) :

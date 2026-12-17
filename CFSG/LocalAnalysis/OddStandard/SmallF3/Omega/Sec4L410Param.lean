@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4CombCard
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4L44
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,18 +19,6 @@ private lemma vecWeight_zero' {n : ℕ} : vecWeight (0 : Fin n → ZMod 2) = 0 :
 private lemma ne_zero_of_vecWeight_ne_zero {v : Fin 7 → ZMod 2} (h : vecWeight v ≠ 0) :
     v ≠ 0 :=
   fun hv => h (by rw [hv]; exact vecWeight_zero')
-
-private lemma zpowers_eq_one_or_of_orderOf_two {t : G} (ht : orderOf t = 2) {p : G}
-    (hp : p ∈ Subgroup.zpowers t) : p = 1 ∨ p = t := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hp
-  have ht2 : t ^ (2 : ℤ) = 1 := by
-    rw [zpow_two, ← pow_two, ← ht]
-    exact pow_orderOf_eq_one t
-  rcases Int.even_or_odd' k with ⟨m, hm | hm⟩
-  · left
-    rw [← hk, hm, zpow_mul, ht2, one_zpow]
-  · right
-    rw [← hk, hm, zpow_add, zpow_mul, ht2, one_zpow, one_mul, zpow_one]
 
 private lemma conj_mem_conjClassIn {M : Subgroup G} {x y k : G} (hk : k ∈ M)
     (h : y ∈ conjClassIn M x) : k * y * k⁻¹ ∈ conjClassIn M x := by
@@ -105,7 +94,7 @@ theorem sec4_Delta_param [Finite G] {t : G} {L S : Subgroup G} {z : G} {A B : Su
           exact (hbt.zpow_right k).eq
         obtain ⟨b, hbB, p, hp, hδbp⟩ :=
           (CFSG.OddStandard.SmallF3.HarrisU33.mem_sup_iff_of_commute hcommBt).mp hδsup
-        rcases zpowers_eq_one_or_of_orderOf_two hctx.involution hp with hp1 | hpt
+        rcases sft_zpowers_cases hctx.involution hp with hp1 | hpt
         · exfalso
           have hδb : m * t * m⁻¹ ∈ B := by rw [hδbp, hp1, mul_one]; exact hbB
           have htb : t ∈ B := by

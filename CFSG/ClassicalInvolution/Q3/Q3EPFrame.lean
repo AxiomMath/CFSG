@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3EPQuot
 public import CFSG.ClassicalInvolution.RouteD.GapsFrPair
 public import CFSG.ClassicalInvolution.RouteD.TypeEPatternTorGeom
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.ClassicalInvolution.Q3.Q3TY10
 
 public section
 
@@ -32,7 +34,7 @@ theorem CentralQuot3.adjPerp [Finite KY] (hC : ¬ 3 ∣ Nat.card (Subgroup.cente
     (h.modelAdj hA hB hAB) (S.map π) (h.map_mem S hS) ((h.commutes_iff hS).mpr hSA)
     ((h.commutes_iff hS).mpr hSB)
   obtain ⟨N, hN, rfl⟩ := h.surj N' hN'
-  exact ⟨N, hN, exists_lin_of_map3 hC π h.ker_le (h.pow3 S hS) (h.pow3 N hN) ⟨W, hW⟩,
+  exact ⟨N, hN, Q3TC.exists_lin_of_map_pow3 hC π h.ker_le (h.pow3 S hS) (h.pow3 N hN) ⟨W, hW⟩,
     (h.commutes_iff hN).mp hc⟩
 
 theorem adjPerp3_plus6 :
@@ -42,7 +44,7 @@ theorem adjPerp3_plus6 :
   have hdim : 11 ≤ Module.finrank (GaloisField 3 1) (Fin 6 ⊕ Fin 6 → GaloisField 3 1) := by
     rw [finrank_plus]
     omega
-  have hG := adjPerp_model (Q := quadPlus 6 (GaloisField 3 1)) odd_gf3
+  have hG := adjPerp_model (Q := quadPlus 6 (GaloisField 3 1)) Quasithin.Ch3E213M.OLB.odd_card_gf3
     (nondegenerate_polarBilin_quadPlus 6 (GaloisField 3 1)) hdim
   have : Finite (spinGroup (quadPlus 6 (GaloisField 3 1))) :=
     ModelFacts.finite_spinGroup_of_ker _ coe_ker_spinMatrix_quadPlus
@@ -89,13 +91,13 @@ theorem hasSingularVector_of_linearPair3
     rw [GaloisField.card 3 (2 * 1) (by omega)]
     norm_num
   obtain ⟨W, hW⟩ := hlin
-  obtain ⟨-, hd⟩ := lemma_6_10_dichotomy hK hK' odd_gf3 h₁ h₂ hc hN hC
+  obtain ⟨-, hd⟩ := lemma_6_10_dichotomy hK hK' Quasithin.Ch3E213M.OLB.odd_card_gf3 h₁ h₂ hc hN hC
   rcases hd with ⟨hs, -⟩ | ⟨-, hu⟩
   · exact hs
   · exfalso
     have hW' : LinearBlockStandardPair (GaloisField 3 1) (L₁ ⊔ L₂) L₁ L₂ :=
       linear_eq_sup hW ▸ hW
-    exact not_linear_and_unitary hK hK' odd_gf3 hW' hu
+    exact not_linear_and_unitary hK hK' Quasithin.Ch3E213M.OLB.odd_card_gf3 hW' hu
 
 end Linear
 
@@ -116,7 +118,7 @@ theorem exists_spin_pair3
         (by norm_num) (by norm_num) true false).map (MulAut.conj x).toMonoidHom) := by
   classical
   have hm3 : 3 ≤ 6 := by norm_num
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have : Invertible (2 : GaloisField 3 1) := invertibleOfNonzero h2
   have hdim : 9 ≤ Module.finrank (GaloisField 3 1) (Fin 6 ⊕ Fin 6 → GaloisField 3 1) := by
@@ -219,7 +221,7 @@ theorem spin_chain_recognition3
         (2 + 3) (by omega) (by omega) (by omega) true t).map (MulAut.conj x).toMonoidHom) := by
   classical
   have hm3 : 3 ≤ 2 + 4 := by omega
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have : Invertible (2 : GaloisField 3 1) := invertibleOfNonzero h2
   have hdim : 9 ≤ Module.finrank (GaloisField 3 1)
@@ -265,7 +267,7 @@ theorem spin_chain_recognition3
       · exact absurd h.symm (hdist a b hab (by omega) _ _ (hi a (by omega)) (hi b (by omega)))
   have hcM : ∀ a ≤ 2, Commutes ((R a).map (spinAction (quadPlus (2 + 4) (GaloisField 3 1))))
       (RM.map (spinAction (quadPlus (2 + 4) (GaloisField 3 1)))) := fun a ha =>
-    (cq.commutes_iff (hRf a ha)).mpr (commutes_symm (hM a ha))
+    (cq.commutes_iff (hRf a ha)).mpr (Commutes.symm (hM a ha))
   have hMne : ∀ a ≤ 2, iM ≠ i a := by
     intro a ha
     by_cases has : a < 2
@@ -279,7 +281,7 @@ theorem spin_chain_recognition3
       · exact (ModelInvComm.of_adj (hadjV a has)).symm'
       · exact modelInvComm_of_commutes hodd hD hiM (hcM (a + 1) (by omega))
       · intro hiff
-        exact (hadjV a has).2.1 (commutes_symm (hiff.mpr (hcM (a + 1) (by omega))))
+        exact (hadjV a has).2.1 (Commutes.symm (hiff.mpr (hcM (a + 1) (by omega))))
     · have has' : a = 2 := by omega
       subst has'
       have hD := hi 1 (by omega)
@@ -293,7 +295,7 @@ theorem spin_chain_recognition3
         apply hadj'.2.1
         have := hcM 2 ha
         rw [← e] at this
-        exact commutes_symm this
+        exact Commutes.symm this
       · exact ModelInvComm.of_adj hadj'
       · exact modelInvComm_of_commutes hodd hD hiM (hcM 1 (by omega))
       · intro hiff
@@ -347,7 +349,7 @@ theorem spin6_chain_frame3
         (by norm_num) (by norm_num) true t).map (MulAut.conj x).toMonoidHom := by
   classical
   have hm3 : 3 ≤ 6 := by norm_num
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hdim : 9 ≤ Module.finrank (GaloisField 3 1) (Fin 6 ⊕ Fin 6 → GaloisField 3 1) := by
     rw [finrank_plus]
     omega
@@ -386,10 +388,10 @@ theorem spin6_chain_frame3
       rw [← e] at hc02V
       exact hadjV.2.1 hc02V
     · exact fun e => hadjV.1 e.symm
-    · exact modelInvComm_of_commutes hodd hiN hj (commutes_symm hcV)
+    · exact modelInvComm_of_commutes hodd hiN hj (Commutes.symm hcV)
     · exact (ModelInvComm.of_adj hadjV).symm'
     · intro hiff
-      exact hadjV.2.1 (commutes_symm (hiff.mp (commutes_symm hcV)))
+      exact hadjV.2.1 (Commutes.symm (hiff.mp (Commutes.symm hcV)))
   let R : ℕ → Subgroup (spinGroup (quadPlus (2 + 4) (GaloisField 3 1))) := fun a =>
     if a = 0 then R0 else if a = 1 then R1 else R2
   have hR0 : R 0 = R0 := by simp [R]

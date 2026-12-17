@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.C61.Fin6
 public import CFSG.Milestones.ASVolI.C61.Fin3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -75,7 +76,7 @@ theorem burnsideC56_fin_c6 (hι : Function.Injective ι) (hκ : Function.Injecti
   have hC' : CL.map Λ.subtype = Λ ⊓ H := burnsideC56_finL_C'
   have hQ' := burnsideC56_finL_Q hι hag hQ
   have hQ'' : QL.map Λ.subtype = pCoreOf 2 H := burnsideC56_finL_Q' hQ
-  have hΛt : (⊤ : Subgroup ↥Λ).map Λ.subtype = Λ := burnsideC56_fin_top Λ
+  have hΛt : (⊤ : Subgroup ↥Λ).map Λ.subtype = Λ := map_top_subtype Λ
   rcases c6 with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3, h4⟩
   · left
     rw [hC, burnsideC56_tr_relIndex hκ] at h1

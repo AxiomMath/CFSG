@@ -15,6 +15,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item1413Res3ProofPoints
 public import Certificates.Certificate18952
 public import Certificates.Certificate8165
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -61,7 +62,7 @@ theorem step1422CentR_of_c
   have hD := hS.toSec13Data
   have hA : IsE27 A := hS.isE27
   obtain ⟨-, h9, hAa, -⟩ := Proof1413Res2.m22_point h131 hD φ
-  have h3 : 3 ∣ Nat.card L := three_dvd_card_of_card_inf h9
+  have h3 : 3 ∣ Nat.card L := three_dvd_card_L h9
   have hθ := theta_eq_bot_of_gammaC h1413 h135 hR hfail hcΓ hL (Or.inr (Or.inr ⟨φ⟩))
   have ψ : ↥L ≃* ↥CFSG.Blueprint.NativeSporadic.M22 := QuotientGroup.quotientBot.symm.trans
     ((QuotientGroup.quotientMulEquivOfEq hθ.symm).trans φ)
@@ -115,7 +116,7 @@ theorem step1422CentR_of_c
     centralizer_le_normalizer_of_mem_lA hS hcΓ.1 hL h3
   have hKN : K ≤ Subgroup.normalizer ((L ⊓ Subgroup.centralizer ({d} : Set G) : Subgroup G) :
       Set G) :=
-    le_normalizer_inf (hKc.trans hLN) (hKd.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hKc.trans hLN) (hKd.trans Subgroup.le_normalizer)
   have hPO : P ≤ O := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hLdK)
     (hKN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _))
@@ -139,7 +140,7 @@ theorem step1422CentR_of_c
     (le_inf hOL (hOK.trans hKd)) (hLdK.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K))
     hO2
   have hAP : A ≤ Subgroup.normalizer (P : Set G) :=
-    (le_normalizer_inf hD.le_normalizer ((hAK.trans hKd).trans Subgroup.le_normalizer)).trans
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hD.le_normalizer ((hAK.trans hKd).trans Subgroup.le_normalizer)).trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   have hPmem : P ∈ scriptQPi A (lB A) L (piOf 2) :=
     Proof1413Res2.mem_scriptQPi_of_concl142 h142 hR.toSec14Std hcΓ.1 hL

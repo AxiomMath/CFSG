@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.KF.F122Lift
 public import CFSG.RankThree.PartOne.KF.F122Outer
 public import CFSG.RankThree.PartOne.KF.ClsBasic
 public import CFSG.RankThree.PartOne.S10.PlaneAuxiliary
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -114,7 +117,7 @@ theorem kf122_of_rows (hc : KF123Classify) (hpsl2 : KF122PSLTwo)
       rw [← h2]
       exact Subgroup.pow_mem _ h1 m
     have h3 := three_le_localRank_of_fixed_plane hp hZ hx'N hx'p hx'L R hRe hRc
-      (fun r hr => by rw [hΦ]; exact pow_apply_eq_of_fix (hRfix r hr) k)
+      (fun r hr => by rw [hΦ]; exact HardMathSupport.Dickson.Sec6.I923.mulAut_pow_apply_of_fixed (hRfix r hr) k)
       U hU1 hU2 (fun u hu => by rw [hΦ]; exact pow_apply_mem_of_inv hUinv k u hu) hRU
     have hle : L ⊔ Subgroup.zpowers x' ≤ L ⊔ Subgroup.zpowers x :=
       sup_le le_sup_left ((Subgroup.zpowers_le).mpr hx'mem)

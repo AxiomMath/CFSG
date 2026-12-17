@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivial
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivialSporadicMcL
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SignalizerTrivialSporadicTits
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporM11
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -53,9 +55,9 @@ theorem kFactNineThreeNoTwoAt_m11 :
     simp [hψ, MulAut.conj_apply]
   have hcen : Subgroup.center NativeSporadic.M11 = ⊥ := by
     have : IsSimpleGroup NativeSporadic.M11 := CFSG.Sporadic.Mathieu.fam_m11_simplicity.2.2
-    exact CFSG.RankThree.PartTwo.Sec4.Item434Spor.center_eq_bot_of_simple
+    exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card
       (by rw [CFSG.Sporadic.Mathieu.card_M11]; norm_num)
-  have hinj := CFSG.RankThree.PartTwo.Sec4.Item434Kit.conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   set R : Subgroup (MulAut NativeSporadic.M11) :=
     sylowR.map (MulAut.conj : NativeSporadic.M11 →* MulAut NativeSporadic.M11) with hR
   have hRe : IsElemAbelian 3 R := by

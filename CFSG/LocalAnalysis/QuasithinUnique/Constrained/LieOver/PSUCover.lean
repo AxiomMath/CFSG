@@ -258,7 +258,7 @@ theorem psuCover_all_of_torus (hT : PSUTorusOvergroup) (f : ℕ) (K : Type) [Fie
       simp at hmem
     exact hMtop (lg_eq_top_of_torus h (by omega) hε hc hc0 _ hUM
       (hT f K h r ε hr hε c hc hc0 _ hUM hn) hn)
-  obtain ⟨i, hi⟩ := Set.nonempty_iff_ne_empty.mpr hne
+  obtain ⟨i, hi⟩ := Set.ne_empty_iff_nonempty.mp hne
   obtain ⟨hi1, hi2⟩ := overgroupCuts_subset h hc _ hi
   refine ⟨i, hi1, hi2, ?_⟩
   intro p hp

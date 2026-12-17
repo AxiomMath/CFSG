@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec93VanishSwap
 public import CFSG.RankThree.GF2n.Stroth80.Sec93VanishCountAbs
 public import CFSG.RankThree.GF2n.Stroth80.Sec7CardBeta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -53,7 +54,7 @@ theorem S_eq_of_le {hc : Ctx M Q Z B} {t : G} {B₁ B₂ : Subgroup G} (hc₁ : 
       (QB B₂ ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔ Vt M (LB M Q B) B Z t := by
   obtain ⟨p, hp, rfl⟩ := hc₂.exists_conj_of_le_ZB hc₁ hle
   rw [QB_conj]
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hc2Q : QB B₂ ⊓ Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_right.trans inf_le_left
   apply le_antisymm
@@ -75,7 +76,7 @@ theorem S_eq_of_le {hc : Ctx M Q Z B} {t : G} {B₁ B₂ : Subgroup G} (hc₁ : 
     rintro y ⟨hy1, hy2⟩
     have hcz : ⁅p, y⁆ ∈ Z := hc.hyp.toHyp79.comm_mem_V hp hy2.1
     have hpy : p * y * p⁻¹ ∈ conjSubgroup p (QB B₂) ⊓ Wt Q (Vt M (LB M Q B) B Z t) :=
-      ⟨conj_mem' p hy1, conj_mem_Wt_of_mem_Q hc hVQ hp hy2⟩
+      ⟨Tim78.mul_mul_inv_mem_conjSubgroup p hy1, conj_mem_Wt_of_mem_Q hc hVQ hp hy2⟩
     have e : y = ⁅p, y⁆⁻¹ * (p * y * p⁻¹) := by
       simp only [commutatorElement_def]
       group
@@ -114,7 +115,7 @@ theorem conj_S_eq {hc : Ctx M Q Z B} {t r x : G} (hrM : r ∈ M) (hxM : x ∈ M)
         Vt M (LB M Q B) B Z t) =
         (QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) ⊔ Vt M (LB M Q B) B Z t := by
   have hxVn : x ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-    conjSubgroup_eq_self_iff.mp hxV
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxV
   have hxV1 : ∀ v ∈ Vt M (LB M Q B) B Z t, x * v * x⁻¹ ∈ Vt M (LB M Q B) B Z t := fun v hv =>
     (Subgroup.mem_normalizer_iff.mp hxVn v).mp hv
   have hxV2 : ∀ v ∈ Vt M (LB M Q B) B Z t, x⁻¹ * v * x ∈ Vt M (LB M Q B) B Z t := fun v hv => by
@@ -132,9 +133,9 @@ theorem conj_S_eq {hc : Ctx M Q Z B} {t r x : G} (hrM : r ∈ M) (hxM : x ∈ M)
     rw [← conjSubgroup_mul]
     exact hc.conj_of_mem (M.mul_mem hxM hrM)
   constructor
-  · rw [conjSubgroup_sup', conjSubgroup_inf, ← QB_conj, hxW, hxV]
+  · rw [Tim77.conjSubgroup_sup_t77, conjSubgroup_inf, ← QB_conj, hxW, hxV]
     exact S_eq_of_le (hc := hc) (t := t) hcx hcr (by rw [sup_comm]; exact hsw₁)
-  · rw [conjSubgroup_sup', conjSubgroup_inf, ← QB_conj, hxW, hxV]
+  · rw [Tim77.conjSubgroup_sup_t77, conjSubgroup_inf, ← QB_conj, hxW, hxV]
     exact S_eq_of_le (hc := hc) (t := t) hcxr hc (by rw [sup_comm]; exact hsw₂)
 
 theorem count_core (hCentre : Step95CentreStatement) (h91b : Stroth91bStatement)
@@ -158,11 +159,11 @@ theorem count_core (hCentre : Step95CentreStatement) (h91b : Stroth91bStatement)
   set SA := (QB (conjSubgroup r B) ⊓ W) ⊔ V with hSA
   set SB := (QB B ⊓ W) ⊔ V with hSB
   have hVQ : V ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hZQ : Z ≤ Q := hc.Z_le_Q
   have hWQ : W ≤ Q := inf_le_left
   have hZW : Z ≤ W := Z_le_Wt_of_le_Q hc hVQ
-  have hxVn : x ∈ Subgroup.normalizer (V : Set G) := conjSubgroup_eq_self_iff.mp hxVeq
+  have hxVn : x ∈ Subgroup.normalizer (V : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hxVeq
   have hxV1 : ∀ v ∈ V, x * v * x⁻¹ ∈ V := fun v hv =>
     (Subgroup.mem_normalizer_iff.mp hxVn v).mp hv
   obtain ⟨K, fK, finK, chK, γ, M₀, h⟩ := stroth_globalModelData hc.hyp
@@ -232,7 +233,7 @@ theorem count_core (hCentre : Step95CentreStatement) (h91b : Stroth91bStatement)
     rintro a ⟨y, hySB, hyQ, rfl⟩ v ⟨w, hwV, hwQ, rfl⟩
     exact hperp y (hSBW hySB) w hwV
   have hSAnormB : SA ≤ Subgroup.normalizer (SB : Set G) := fun a ha =>
-    mem_normalizer_of (fun b hb => by
+    mem_normalizer_of_conj' (fun b hb => by
       have e : a * b * a⁻¹ = ⁅a, b⁆ * b := by simp only [commutatorElement_def]; group
       rw [e]
       exact SB.mul_mem (hVSB (hZV (hc.hyp.toHyp79.comm_mem_V (hSAQ ha) (hSBQ hb)))) hb)
@@ -267,13 +268,13 @@ theorem count_core (hCentre : Step95CentreStatement) (h91b : Stroth91bStatement)
     rintro a ⟨y, hy, hyQ, rfl⟩
     rw [← hTπ y hyQ]
     refine M₀.pi_mem_img ?_ (norm_Q hc hxM hyQ)
-    have := conj_mem' x hy
+    have := Tim78.mul_mul_inv_mem_conjSubgroup x hy
     rwa [hSw2] at this
   have hTB' : ∀ b ∈ M₀.img SB, T b ∈ M₀.img SA := by
     rintro a ⟨y, hy, hyQ, rfl⟩
     rw [← hTπ y hyQ]
     refine M₀.pi_mem_img ?_ (norm_Q hc hxM hyQ)
-    have := conj_mem' x hy
+    have := Tim78.mul_mul_inv_mem_conjSubgroup x hy
     rwa [hSw1] at this
   have hWimg : ∀ w, w ∈ W' ↔ w ∈ M₀.img W := by
     intro w
@@ -324,7 +325,7 @@ theorem count_core (hCentre : Step95CentreStatement) (h91b : Stroth91bStatement)
     have := (Subgroup.mem_normalizer_iff.mp (hc.hyp.Z_normal.2 (M.inv_mem hT.z_mem)) ζ).mp hζ
     exact hZV (by simpa using this)
   have hcZ := M₀.card_eq (S := conjSubgroup z V) hzV hZzV
-  have hcardzV : Nat.card (conjSubgroup z V) = Nat.card V := card_conjSubgroup z V
+  have hcardzV : Nat.card (conjSubgroup z V) = Nat.card V := natCard_conjSubgroup z V
   have hrange : ∀ e ∈ LinearMap.range (T.toLinearMap - LinearMap.id),
       e ∈ M₀.img (conjSubgroup z V) := by
     rintro _ ⟨e₀, rfl⟩
@@ -335,7 +336,7 @@ theorem count_core (hCentre : Step95CentreStatement) (h91b : Stroth91bStatement)
     have e : ⁅x, y⁆ = (x * y * x⁻¹) * y⁻¹ := by simp only [commutatorElement_def, mul_assoc]
     have hπ : M₀.π ⁅x, y⁆ = T (M₀.π y) - M₀.π y := by
       rw [e, M₀.π_mul _ hxy _ (Q.inv_mem hyQ), M₀.pi_inv hyQ, ← hTπ y hyQ, sub_eq_add_neg]
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, ← hπ]
+    rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, ← hπ]
     exact M₀.pi_mem_img hcm hcmQ
   have : Finite M₀.E := Module.finite_of_finite K
   have hcardR : Nat.card (LinearMap.range (T.toLinearMap - LinearMap.id)) ≤

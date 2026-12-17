@@ -1,6 +1,10 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -9,23 +13,6 @@ namespace CFSG.GH74.GLS.Bg
 open Subgroup
 
 namespace L1621
-
-theorem cyclic_invol_unique {C : Type*} [Group C] [Finite C] [IsCyclic C] {a b : C}
-    (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  have := Fintype.ofFinite C
-  have h := IsCyclic.card_pow_eq_one_le (α := C) (n := 2) (by norm_num)
-  by_contra hab
-  have hsub : ({1, a, b} : Finset C) ⊆ Finset.univ.filter (fun x => x ^ 2 = 1) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl <;> simp [ha, hb]
-  have hcard : ({1, a, b} : Finset C).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simpa using hab
-    · simp [ha1.symm, hb1.symm]
-  have := Finset.card_le_card hsub
-  omega
 
 variable {X : Type*} [Group X]
 
@@ -73,8 +60,8 @@ theorem Hyp.of_cyclic [Finite X] {P U : Subgroup X} {z u : X} (hP : IsPGroup 2 �
     have hvZ : (⟨v, hv⟩ : ↥P) ∈ center ↥P := mem_center_iff.mpr fun g => Subtype.ext (hvc g g.2)
     have hzZ : (⟨z, hzP⟩ : ↥P) ∈ center ↥P :=
       mem_center_iff.mpr fun g => Subtype.ext (hzc g g.2)
-    have key := cyclic_invol_unique (C := ↥(center ↥P))
-      (a := ⟨⟨v, hv⟩, hvZ⟩) (b := ⟨⟨z, hzP⟩, hzZ⟩)
+    have key := eq_of_sq_eq_one_of_isCyclic (C := ↥(center ↥P))
+      (x := ⟨⟨v, hv⟩, hvZ⟩) (y := ⟨⟨z, hzP⟩, hzZ⟩)
       (by ext; simpa [pow_two] using hv2) (by ext; simpa [pow_two] using hzsq)
       (by intro e; apply hv1; simpa using congrArg (fun w : ↥(center ↥P) => (w : ↥P).1) e)
       (by intro e; apply hz1; simpa using congrArg (fun w : ↥(center ↥P) => (w : ↥P).1) e)
@@ -454,11 +441,6 @@ theorem conj_mem_U {n : X} (hn : n ∈ normalizer ((Qs P U : Subgroup X) : Set X
 end
 
 
-theorem mem_smul_sylow (P : Sylow 2 X) (g y : X) :
-    y ∈ ((g • P : Sylow 2 X) : Subgroup X) ↔ g⁻¹ * y * g ∈ (P : Subgroup X) := by
-  rw [Sylow.smul_def, Sylow.pointwise_smul_def, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
-
 theorem card_eq_of_index_odd [Finite X] {P : Subgroup X} (hP : IsPGroup 2 ↥P)
     (hi : ¬ 2 ∣ P.index) : Nat.card P = 2 ^ (Nat.card X).factorization 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -576,15 +558,6 @@ theorem exists_conj_sylow [Finite X] (hpg : IsPGroup 2 ↥P) (hsyl : ¬ 2 ∣ P.
 end
 
 
-theorem mem_conjSub {P : Subgroup X} {e g : X} :
-    g ∈ P.map (MulAut.conj e).toMonoidHom ↔ e⁻¹ * g * e ∈ P := by
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    have e0 : e⁻¹ * (e * p * e⁻¹) * e = p := by group
-    simpa [MulAut.conj_apply, e0] using hp
-  · intro hg
-    exact ⟨e⁻¹ * g * e, hg, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-
 section
 variable {P U : Subgroup X} {z u : X} (h : Hyp P U z u)
 include h
@@ -689,7 +662,7 @@ theorem hyp_conj [Finite X] {e : X} (hez : e * z * e⁻¹ = u)
   Unorm := fun g hg _ hv => conj_mem_U h (R_mem_normalizer h hQR hg) hv
   Ucard := h.Ucard
   Uexp := h.Uexp
-  zP := mem_conjSub.mpr (by
+  zP := mem_map_conj_iff'.mpr (by
     have : e⁻¹ * u * e = z := by rw [← hez]; group
     rw [this]; exact h.zP)
   zsq := h.Uexp u h.uU
@@ -703,11 +676,11 @@ theorem hyp_conj [Finite X] {e : X} (hez : e * z * e⁻¹ = u)
       _ = e * z * e⁻¹ * (e * p * e⁻¹) := by group
   cinv := by
     intro v hv hvc hv2 hv1
-    have hvP : e⁻¹ * v * e ∈ P := mem_conjSub.mp hv
+    have hvP : e⁻¹ * v * e ∈ P := mem_map_conj_iff'.mp hv
     have hc : ∀ g ∈ P, g * (e⁻¹ * v * e) = (e⁻¹ * v * e) * g := by
       intro g hg
       have hgR : e * g * e⁻¹ ∈ P.map (MulAut.conj e).toMonoidHom :=
-        mem_conjSub.mpr (by
+        mem_map_conj_iff'.mpr (by
           have e0 : e⁻¹ * (e * g * e⁻¹) * e = g := by group
           rw [e0]; exact hg)
       have := hvc _ hgR

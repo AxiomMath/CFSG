@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaNormal
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatEvenOuterClassical
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -24,7 +25,7 @@ variable {X : Type} [Group X]
 
 theorem isComponent_top_of_lieModel_PSp {m f : ℕ} (h : LieModel X .PSp m 2 f) :
     IsComponent (⊤ : Subgroup X) ∧ LieModel (⊤ : Subgroup X) .PSp m 2 f := by
-  have hs : IsSimpleGroup X := F4Pilot.isSimpleGroup_of_lieModel_PSp h
+  have hs : IsSimpleGroup X := GSThmB.Seven.isSimpleGroup_of_lieModel_psp h
   have hnab : ∃ a b : X, a * b ≠ b * a := by
     by_contra hc
     push Not at hc
@@ -38,7 +39,7 @@ theorem isComponent_top_of_lieModel_PSp {m f : ℕ} (h : LieModel X .PSp m 2 f) 
   have hq : IsQuasisimple X := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab).1
   exact ⟨⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hq,
       Subgroup.IsSubnormal.top⟩,
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv Subgroup.topEquiv.symm h⟩
+    LieModel.of_mulEquiv Subgroup.topEquiv.symm h⟩
 
 theorem isPComponent_top_of_lieModel_PSp [Finite X] {m f : ℕ} (h : LieModel X .PSp m 2 f) :
     IsPComponent 2 (⊤ : Subgroup X) :=
@@ -70,7 +71,7 @@ theorem exists_conj_eq_symmetryAut_of_lieModel_PSp {f n : ℕ} (hf : 1 ≤ f)
   set γ := β⁻¹ * α * β with hγdef
   have hc : MulAut.congr β⁻¹ α = γ := MulEquiv.ext fun _ => rfl
   have hγo : γ ∉ inner (matrixProjectiveDerived Q) := by
-    rw [← hc, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [← hc, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hout
   have hγ1 : γ ≠ 1 := fun h1 => hγo (h1 ▸ one_mem _)
   have hγγ : γ * γ = 1 := by
@@ -79,7 +80,7 @@ theorem exists_conj_eq_symmetryAut_of_lieModel_PSp {f n : ℕ} (hf : 1 ≤ f)
       _ = 1 := by rw [hα2]; group
   have hγ2 : orderOf γ = 2 := orderOf_eq_prime (by rw [_root_.sq]; exact hγγ) hγ1
   have hγfix : LieModel (fixedSubgroup γ) .PSp m 2 f' :=
-    LieType.CurtisTits.lieModel_of_mulEquiv ((fixedSubgroupCongrEquiv β⁻¹ α).trans
+    LieModel.of_mulEquiv ((fixedSubgroupCongrEquiv β⁻¹ α).trans
       (MulEquiv.subgroupCongr (congrArg fixedSubgroup hc))) hfix
   have hP : IsPComponent 2 (⊤ : Subgroup (fixedSubgroup γ)) :=
     isPComponent_top_of_lieModel_PSp hγfix
@@ -117,7 +118,7 @@ theorem exists_conj_eq_symmetryAut_of_lieModel_PSp {f n : ℕ} (hf : 1 ≤ f)
         (fixedInnerEquiv hcj _).symm
         (CatLeafProof.isCharacteristicP_inner_centralizer_of_two_le_rank hQ hT hE s hs2 hr)
       rw [hs'] at hch
-      exact CatLeafProof.not_isPComponent_of_isCharacteristicP hch _ hP
+      exact Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch _ hP
     · obtain ⟨w, hw, hsw⟩ :=
         exists_symmetry_of_rank_le_one hQ s.2 (congrArg Subtype.val hss) hs1 (by omega)
       have hsym : s = symmetryIsometry Q w := Subtype.ext hsw

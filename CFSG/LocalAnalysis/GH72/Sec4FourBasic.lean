@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.GH72.Sec2
 public import CFSG.LocalAnalysis.GH72.GWForm
 public import CFSG.LocalAnalysis.GH72.Sec4A
 public import CFSG.LocalAnalysis.GH72.Sec4Residual
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,17 +37,10 @@ private def permCongrMulEquiv {α β : Type*} (e : α ≃ β) : Equiv.Perm α �
 
 variable [IsKleinFour V]
 
-private theorem card_ne_one : Nat.card {x : V // x ≠ 1} = 3 := by
-  classical
-  have : Finite V := Nat.finite_of_card_ne_zero (by rw [IsKleinFour.card_four]; norm_num)
-  let _ := Fintype.ofFinite V
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype_compl, Fintype.card_subtype_eq,
-    ← Nat.card_eq_fintype_card, IsKleinFour.card_four]
-
 private theorem exists_mulAut_hom :
     ∃ ψ : MulAut V →* Equiv.Perm (Fin 3), Function.Injective ψ := by
   have : Finite V := Nat.finite_of_card_ne_zero (by rw [IsKleinFour.card_four]; norm_num)
-  let e : {x : V // x ≠ 1} ≃ Fin 3 := Finite.equivFinOfCardEq card_ne_one
+  let e : {x : V // x ≠ 1} ≃ Fin 3 := Finite.equivFinOfCardEq card_nontrivial
   exact ⟨(permCongrMulEquiv e).toMonoidHom.comp (kfPermHom V),
     (permCongrMulEquiv e).injective.comp kfPermHom_injective⟩
 
@@ -126,7 +122,7 @@ theorem le_sup_inf_normalizer_of_isSylowOf {p : ℕ} [Fact p.Prime] {J L P : Sub
       rwa [← e]
   have e : j = l⁻¹ * (l * j) := by group
   rw [e]
-  exact mul_mem (mem_sup_left (inv_mem hlL)) (mem_sup_right (mem_inf.2 ⟨mul_mem (hLJ hlL) hj, hn⟩))
+  exact mul_mem (Subgroup.mem_sup_left (inv_mem hlL)) (Subgroup.mem_sup_right (mem_inf.2 ⟨mul_mem (hLJ hlL) hj, hn⟩))
 
 theorem eq_bot_of_odd_of_le_normalizer (hO : CFSG.oddCore Y = ⊥) {J N : Subgroup Y}
     (hKJ : twoResidualOf (⊤ : Subgroup Y) ≤ J) (hJN : J ≤ normalizer (N : Set Y))
@@ -135,7 +131,7 @@ theorem eq_bot_of_odd_of_le_normalizer (hO : CFSG.oddCore Y = ⊥) {J N : Subgro
   set K := twoResidualOf (⊤ : Subgroup Y)
   have hOK : CFSG.oddCore K = ⊥ := CFSG.ABGDGroups.oddCore_eq_bot_of_normal hO K
   have hle : (N ⊓ K).subgroupOf K ≤ CFSG.oddCore K := by
-    apply le_oddCore_of_normal
+    apply ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal
     · constructor
       intro n hn k
       rw [mem_subgroupOf] at hn ⊢
@@ -228,7 +224,7 @@ theorem isPGroup_of_isSylowOf_le_centralizer (hO : CFSG.oddCore Y = ⊥) {J C P 
       rintro g hg _ ⟨n, hn, rfl⟩
       have hgC : g * (n : Y) * g⁻¹ ∈ C := (mem_normalizer_iff.1 (hJC hg) n).1 n.2
       refine ⟨⟨_, hgC⟩, hodd_mem _ ?_, rfl⟩
-      rw [Subgroup.orderOf_mk, orderOf_conj_eq, Subgroup.orderOf_coe]
+      rw [Subgroup.orderOf_mk, Monster.GMS.orderOf_conj_aux, Subgroup.orderOf_coe]
       have h1 := orderOf_dvd_natCard (⟨n, hn⟩ : N)
       rw [Subgroup.orderOf_mk] at h1
       exact Odd.of_dvd_nat hNodd' h1
@@ -258,12 +254,12 @@ theorem le_centralizer_of_isIsolatedIn {Y : Type} [Group Y] [Finite Y] {F : Subg
   set X := F ⊔ zpowers t
   have hFX : F ≤ X := le_sup_left
   have hle : (O X ⊓ F).subgroupOf F ≤ CFSG.oddCore F := by
-    apply le_oddCore_of_normal
+    apply ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal
     · constructor
       intro n hn k
       rw [mem_subgroupOf] at hn ⊢
       obtain ⟨hnO, hnF⟩ := mem_inf.1 hn
-      exact mem_inf.2 ⟨(mem_normalizer_iff.1 (le_normalizer_O X (hFX k.2)) n).1 hnO,
+      exact mem_inf.2 ⟨(mem_normalizer_iff.1 (G4c.le_normalizer_O X (hFX k.2)) n).1 hnO,
         mul_mem (mul_mem k.2 hnF) (inv_mem k.2)⟩
     · rw [show Nat.card ((O X ⊓ F).subgroupOf F) = Nat.card (O X ⊓ F : Subgroup Y) from
         Nat.card_congr (subgroupOfEquivOfLe inf_le_right).toEquiv]
@@ -289,7 +285,7 @@ theorem oddCore_eq_bot_of_isSimpleGroup {F : Subgroup Y} [IsSimpleGroup F]
   rcases (CFSG.oddCore_normal F).eq_bot_or_eq_top with h | h
   · exact h
   · exfalso
-    have hodd : Odd (Nat.card (CFSG.oddCore F)) := odd_card_oddCore
+    have hodd : Odd (Nat.card (CFSG.oddCore F)) := GH74.GLS.SP.Local.zstar_odd_card_oddCore
     rw [h, card_top] at hodd
     exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h2)
 
@@ -298,60 +294,6 @@ end Generic
 section Tools
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem mem_normalizer_sup {A B : Subgroup Y} {g : Y} (hA : g ∈ normalizer (A : Set Y))
-    (hB : g ∈ normalizer (B : Set Y)) : g ∈ normalizer ((A ⊔ B : Subgroup Y) : Set Y) := by
-  have key : ∀ h : Y, h ∈ normalizer (A : Set Y) → h ∈ normalizer (B : Set Y) →
-      ∀ x ∈ A ⊔ B, h * x * h⁻¹ ∈ A ⊔ B := by
-    intro h hA hB x hx
-    have hle : (A ⊔ B).map (MulAut.conj h).toMonoidHom ≤ A ⊔ B := by
-      rw [Subgroup.map_sup]
-      refine sup_le_sup ?_ ?_
-      · rintro _ ⟨a, ha, rfl⟩
-        exact (mem_normalizer_iff.1 hA a).1 ha
-      · rintro _ ⟨b, hb, rfl⟩
-        exact (mem_normalizer_iff.1 hB b).1 hb
-    exact hle ⟨x, hx, rfl⟩
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key g hA hB x hx, fun hx => ?_⟩
-  have h1 := key g⁻¹ (inv_mem hA) (inv_mem hB) _ hx
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at h1
-
-omit [Finite Y] in
-theorem le_normalizer_sup {K A B : Subgroup Y} (hA : K ≤ normalizer (A : Set Y))
-    (hB : K ≤ normalizer (B : Set Y)) : K ≤ normalizer ((A ⊔ B : Subgroup Y) : Set Y) :=
-  fun _ hg => mem_normalizer_sup (hA hg) (hB hg)
-
-omit [Finite Y] in
-theorem mem_normalizer_inf_of_mem {A B : Subgroup Y} {g : Y} (hA : g ∈ normalizer (A : Set Y))
-    (hB : g ∈ normalizer (B : Set Y)) : g ∈ normalizer ((A ⊓ B : Subgroup Y) : Set Y) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro x
-  exact ⟨fun hx => ⟨(hA x).1 hx.1, (hB x).1 hx.2⟩, fun hx => ⟨(hA x).2 hx.1, (hB x).2 hx.2⟩⟩
-
-omit [Finite Y] in
-theorem mem_normalizer_centralizer_of_mem {A : Subgroup Y} {g : Y}
-    (hA : g ∈ normalizer (A : Set Y)) : g ∈ normalizer (centralizer (A : Set Y) : Set Y) := by
-  rw [mem_normalizer_iff]
-  intro x
-  simp only [SetLike.mem_coe, mem_centralizer_iff]
-  constructor
-  · intro hx a ha
-    have ha' : g⁻¹ * a * g ∈ A := by
-      have h := (mem_normalizer_iff.1 (inv_mem hA) a).1 ha
-      rwa [inv_inv] at h
-    have h := hx _ ha'
-    calc a * (g * x * g⁻¹) = g * ((g⁻¹ * a * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * a * g)) * g⁻¹ := by rw [h]
-      _ = g * x * g⁻¹ * a := by group
-  · intro hx a ha
-    have h := hx _ ((mem_normalizer_iff.1 hA a).1 ha)
-    have e1 : g * a * g⁻¹ * (g * x * g⁻¹) = g * (a * x) * g⁻¹ := by group
-    have e2 : g * x * g⁻¹ * (g * a * g⁻¹) = g * (x * a) * g⁻¹ := by group
-    rw [e1, e2] at h
-    exact mul_left_cancel (mul_right_cancel h)
 
 theorem le_normalizer_O_of_le_normalizer {J L : Subgroup Y}
     (hJL : J ≤ normalizer (L : Set Y)) : J ≤ normalizer (O L : Set Y) := by
@@ -370,8 +312,8 @@ theorem le_normalizer_O_of_le_normalizer {J L : Subgroup Y}
       show h * (h⁻¹ * (y : Y) * h) * h⁻¹ = y
       group
     have hle : (CFSG.oddCore L).map φ ≤ CFSG.oddCore L :=
-      le_oddCore_of_normal ((CFSG.oddCore_normal L).map φ hφs)
-        (Odd.of_dvd_nat odd_card_oddCore (card_map_dvd _ _))
+      ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal ((CFSG.oddCore_normal L).map φ hφs)
+        (Odd.of_dvd_nat GH74.GLS.SP.Local.zstar_odd_card_oddCore (card_map_dvd _ _))
     obtain ⟨y, hy, rfl⟩ := hx
     exact ⟨φ y, hle ⟨y, hy, rfl⟩, rfl⟩
   intro h hh
@@ -419,7 +361,7 @@ theorem isIsolatedIn_of_forall_conj_mem {X R : Subgroup Y} (hR : IsSylowOf 2 R X
       _ = t * r := by rw [h]
   have hRsyl : IsSylowOf 2 R (X ⊓ C t) := hR.of_le (le_inf hR.le hRC) inf_le_left
   refine ⟨htX, ht2, fun h hh hc => ?_⟩
-  have hu2 : orderOf (h * t * h⁻¹) = 2 := by rw [orderOf_conj_eq]; exact ht2
+  have hu2 : orderOf (h * t * h⁻¹) = 2 := by rw [Monster.GMS.orderOf_conj_aux]; exact ht2
   have huC : h * t * h⁻¹ ∈ X ⊓ C t :=
     mem_inf.2 ⟨mul_mem (mul_mem hh htX) (inv_mem hh), mem_centralizer_singleton_iff.2 hc.eq⟩
   obtain ⟨c, hcC, hcR⟩ := exists_mem_conj_mem_of_isSylowOf hRsyl huC

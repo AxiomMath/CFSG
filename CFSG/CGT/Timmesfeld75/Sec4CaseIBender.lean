@@ -73,17 +73,10 @@ theorem inf_sylow_eq_bot (hK : IsBenderGroup B) {Q Q' : Sylow 2 B} (hne : Q ≠ 
     le_of_isPGroup_of_le_normalizer Q'.isPGroup Q (hQ'C.trans hC)
   exact hne (Sylow.ext (Q'.maximal_isPGroup.eq_of_le Q.isPGroup hle)).symm
 
-omit [Finite B] in
-theorem coe_smul_sylow (g : B) (Q : Sylow 2 B) :
-    ((g • Q : Sylow 2 B) : Subgroup B) = conjSubgroup g (Q : Subgroup B) := by
-  ext x
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, mem_conjSubgroup]
-  rfl
-
 theorem exists_card_conj_gt (hK : IsBenderGroup B) {q k : ℕ} (hB : fusionBenderBorel B q k)
     {A : Subgroup B} (hA : IsElemAbelian 2 A) (hAq : Nat.card A = q) (hq : 1 < q) :
     q ^ k < Set.ncard {C : Subgroup B | ∃ g : B, C = conjSubgroup g A} := by
-  obtain ⟨Q, hAQ⟩ := (isPGroup_two_of_isElemAbelian hA).exists_le_sylow
+  obtain ⟨Q, hAQ⟩ := (Quasithin.G92.isPGroup_two_of_elem hA).exists_le_sylow
   have hAbot : A ≠ ⊥ := by
     rintro rfl
     rw [Subgroup.card_bot] at hAq
@@ -95,11 +88,11 @@ theorem exists_card_conj_gt (hK : IsBenderGroup B) {q k : ℕ} (hB : fusionBende
       exact hall ⟨x, hx⟩
     exact (hB Q).1.1 (eq_top_iff.2 fun x _ => hall' x)
   have hAle : ∀ x : B, conjSubgroup x A ≤ ((x • Q : Sylow 2 B) : Subgroup B) := fun x => by
-    rw [coe_smul_sylow]
+    rw [PushingUpLit.T2KR.coe_smul_eq_conjSubgroup]
     exact Subgroup.map_mono hAQ
   have hbot : ∀ x : B, conjSubgroup x A ≠ ⊥ := fun x h => hAbot (by
     have := congrArg (fun C : Subgroup B => Nat.card C) h
-    simp only [card_conjSubgroup, Subgroup.card_bot] at this
+    simp only [RankThree.GF2n.Stroth80.natCard_conjSubgroup, Subgroup.card_bot] at this
     exact Subgroup.eq_bot_of_card_eq A this)
   let φ : ↥(Q : Subgroup B) → Subgroup B := fun u => conjSubgroup ((u : B) * g) A
   have hQ'ne : ∀ u : ↥(Q : Subgroup B), (((u : B) * g) • Q : Sylow 2 B) ≠ Q := by

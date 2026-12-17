@@ -72,7 +72,7 @@ theorem s16c11_v1_cover_section_alt_eight (D : Data G) (hin : In10 D) (h1217 : R
     rw [hD'] at hReal
     exact hReal
   have hsq : ∀ v : ↥J₀, v ^ 2 = 1 := fun v =>
-    Subtype.ext (s15_Infra_vtil_sq_eq_one ⊥ V hV (v : Vtil ⊥ V hV))
+    Subtype.ext (s15_LP_vtil_sq_eq_one ⊥ V hV (v : Vtil ⊥ V hV))
   rcases VolI.altNaturalCoverEight_holds ↥J₀ hsq φ.range (fixV φ.range) le_rfl hcomm hAN with
     hbot | ⟨_, hJcard, hR⟩
   · exact absurd hbot hfix
@@ -102,7 +102,7 @@ theorem s16c11_v1_alt_eight_exists_B (D : Data G) (hin : In10 D) (h1217 : R1217 
     exact (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hk).2) l hl
   obtain ⟨hJ, Θ, hΘ⟩ := s16c11_v1_model_pair hM hLX hLK
   have hsq : ∀ v : ↥J₀, v ^ 2 = 1 := fun v =>
-    Subtype.ext (s15_Infra_vtil_sq_eq_one ⊥ V hV (v : Vtil ⊥ V hV))
+    Subtype.ext (s15_LP_vtil_sq_eq_one ⊥ V hV (v : Vtil ⊥ V hV))
   obtain ⟨E, hEH, hE3, hEnc, hEcard⟩ := s16c11_v1_blocks_eight_of_realizes hsq hR
   have hφeq : φ = CFSG.Quasithin.H13.VolI.resHom (lBar ⊥ V hV L) J₀ hJ := by
     refine MonoidHom.ext fun x => ?_
@@ -188,7 +188,7 @@ theorem s16c11_v1_alt_eight_aSet_fixV (D : Data G) (hin : In10 D) (h1217 : R1217
     rw [kBar] at hk
     exact (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hk).2) l hl
   have hLL₀ : lBar ⊥ V hV L ≤ L₀ := s16c11_v1_le_right_of_centralizes hK hdir hLX hLK
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := fun w => s15_Infra_vtil_sq_eq_one ⊥ V hV w
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := fun w => s15_LP_vtil_sq_eq_one ⊥ V hV w
   have hcore : ∀ F ∈ E3.aSet 2 (G6.coreAct 8).range, IsPGroup 2 ↥F → F ≠ ⊥ →
       3 ≤ rkIdx (fixV F) := fun F hF h2 hne => s16c11_v1_coreMod_eight_dimD1 hF h2 hne
   have h6 := s16c11_v1_rkIdx_aSet_alt (n := 8) (by norm_num) hcore hW hM hK hdir hL₀ hA

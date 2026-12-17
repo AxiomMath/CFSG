@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23FiveSp
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSp48Grp
+import CFSG.Mathlib.Data.Matrix.Block
 
 public section
 
@@ -24,24 +25,9 @@ theorem coe_glMap (r : F →+* F') (g : GL (Fin 2 ⊕ Fin 2) F) :
       (g : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F).map r := by
   simp [Matrix.GeneralLinearGroup.map]
 
-theorem gram_map (r : F →+* F') :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F).map r =
-      Matrix.fromBlocks 0 1 (-1) 0 := by
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.fromBlocks, Matrix.one_apply]
-
-theorem map_mem_statedSp (r : F →+* F') {g : GL (Fin 2 ⊕ Fin 2) F} (hg : g ∈ StatedSp 2 F) :
-    Matrix.GeneralLinearGroup.map r g ∈ StatedSp 2 F' := by
-  rw [SymplecticTorusWeyl.mem_statedSp_iff] at hg ⊢
-  rw [coe_glMap]
-  have h := congrArg (fun M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F => M.map r) hg
-  simp only [Matrix.map_mul, Matrix.transpose_map, gram_map] at h
-  exact h
-
 @[expose] noncomputable def spMap (r : F →+* F') : StatedSp 2 F →* StatedSp 2 F' :=
   ((Matrix.GeneralLinearGroup.map r).comp (StatedSp 2 F).subtype).codRestrict (StatedSp 2 F')
-    fun g => map_mem_statedSp r g.2
+    fun g => RankThree.PartTwo.Sec6.BThreeCensus.map_mem_statedSp_two r g.2
 
 theorem coe_spMap (r : F →+* F') (g : StatedSp 2 F) :
     (((spMap r g : StatedSp 2 F') : GL (Fin 2 ⊕ Fin 2) F') :
@@ -66,10 +52,6 @@ theorem coe_spMap (r : F →+* F') (g : StatedSp 2 F) :
   map_mul' := map_mul _
 
 end SpCongr
-
-theorem card_gf8 : Nat.card GF8 = 8 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
 
 theorem exists_equiv_sp8 {K : Type} [Group K] {d : TauCeti.ValidLieTypeIndex}
     (hd : IsSpFourEightIndex d) (e : K ≃* CatGroup d) :

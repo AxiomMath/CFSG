@@ -150,7 +150,7 @@ theorem exists_noncomm_pair : ∃ d e : G, memS B Q d ∧ memS B Q e ∧ d * e �
   push Not at hcon
   have hcomm : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x := by
     intro x hx y hy
-    exact (commute_of_mem_closure (S := {x | memS B Q x}) (S' := {x | memS B Q x}) (G := G)
+    exact (ComponentClassification.CatLeafProof.commute_of_mem_closure (S := {x | memS B Q x}) (T := {x | memS B Q x}) (N := G)
         (fun a ha b hb => hcon a b ha hb) (H.P_le_closure_S hx) (H.P_le_closure_S hy)).eq
   have hPB : P ≤ B := fun p hp => H.center_P_le_B p hp (fun p' hp' => hcomm p hp p' hp')
   exact absurd (le_antisymm hPB H.B_le_P ▸ H.B_lt_P) (lt_irrefl _)
@@ -336,7 +336,7 @@ theorem false_of_hyp_gen {B U : Subgroup G} {t : G} (hs : CorB.Setup t)
     obtain ⟨A₀, P, P', S⟩ := CaseH.exists_setup hARS hH' hT hA h3
     exact hc.false_of_setup S h23
   · obtain ⟨f, -, -, hLM⟩ := CFSG.CGT.T75G.caseL_psl3 hARS hno hA hmax
-    exact hL3 f (statedClassicalModel_of_lieModel_of_ne_zero (by norm_num) hLM)
+    exact hL3 f (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hLM)
 
 end Main
 

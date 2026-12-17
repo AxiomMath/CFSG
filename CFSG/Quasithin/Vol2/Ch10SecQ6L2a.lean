@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B4L3Coord
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -33,35 +34,6 @@ theorem exists_isL2Coord {Λ : Subgroup (MulAut W)}
     congrArg Multiplicative.toAdd (hβe (e γ) ⟨w, Subgroup.mem_top w⟩ (Subgroup.mem_top _))⟩
   obtain ⟨⟨w, hw0⟩, hw⟩ := hβs (Multiplicative.ofAdd v)
   exact ⟨w, congrArg Multiplicative.toAdd hw⟩
-
-theorem exists_sl2_mulVec_single {v : Fin 2 → K} (hv : v ≠ 0) :
-    ∃ γ : SpecialLinearGroup (Fin 2) K,
-      (γ : Matrix (Fin 2) (Fin 2) K).mulVec (Pi.single 0 1) = v := by
-  by_cases h0 : v 0 = 0
-  · have h1 : v 1 ≠ 0 := by
-      intro h1
-      apply hv
-      funext i
-      fin_cases i
-      · exact h0
-      · exact h1
-    refine ⟨⟨!![0, -(v 1)⁻¹; v 1, 0], by simp [det_fin_two, h1]⟩, ?_⟩
-    funext i
-    fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_two, h0]
-  · refine ⟨⟨!![v 0, 0; v 1, (v 0)⁻¹], by simp [det_fin_two, h0]⟩, ?_⟩
-    funext i
-    fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_two]
-
-theorem exists_sl2_mulVec {v x : Fin 2 → K} (hv : v ≠ 0) (hx : x ≠ 0) :
-    ∃ γ : SpecialLinearGroup (Fin 2) K, (γ : Matrix (Fin 2) (Fin 2) K).mulVec v = x := by
-  obtain ⟨γv, hγv⟩ := exists_sl2_mulVec_single hv
-  obtain ⟨γx, hγx⟩ := exists_sl2_mulVec_single hx
-  refine ⟨γx * γv⁻¹, ?_⟩
-  have h1 : ((γv⁻¹ : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *
-      (γv : Matrix (Fin 2) (Fin 2) K) = 1 := by
-    rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
-  rw [← hγv, Matrix.SpecialLinearGroup.coe_mul, mulVec_mulVec, Matrix.mul_assoc, h1,
-    Matrix.mul_one, hγx]
 
 theorem neg_vec_char_two [CharP K 2] (x : Fin 2 → K) : -x = x :=
   funext fun i => CharTwo.neg_eq (x i)
@@ -98,7 +70,7 @@ theorem eq_one_of_centralizes [CharP K 2] {Λ : Subgroup (MulAut W)}
     · apply hw0
       rw [hx0]
       exact (hker _).mpr (hZ _ ((hker _).mp hx0))
-    · obtain ⟨γ, hγ⟩ := exists_sl2_mulVec hv0 hx0
+    · obtain ⟨γ, hγ⟩ := exists_sl2_mulVec_eq hv0 hx0
       have hew : e ((π γ : MulAut W) (w0 * e w0)) = (π γ : MulAut W) (w0 * e w0) := by
         rw [← MulAut.mul_apply, hec _ (π γ).2, MulAut.mul_apply, hw1]
       have hΨw : Ψ ((π γ : MulAut W) (w0 * e w0)) = Ψ w0 := by rw [heq, hγ]

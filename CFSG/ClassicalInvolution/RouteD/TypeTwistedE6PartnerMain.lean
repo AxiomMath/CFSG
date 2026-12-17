@@ -35,7 +35,7 @@ theorem not_subset_center_mul (hMFZ : Gaps.FundNoncentral p) (c : UCtx p f 5 Ω 
     ¬ ({z * nd.w 0} : Set G) ⊆ Subgroup.center G := by
   intro hcen
   have hx : z * nd.w 0 ∈ Subgroup.center G := hcen rfl
-  have h2' : (2 : GaloisField p f) ≠ 0 := two_ne_zero_of_charP_ne_two c.hp2
+  have h2' : (2 : GaloisField p f) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP c.hp2
   obtain ⟨g, hg⟩ := hsingle (nd.j 0) (nd.mem 0 (by norm_num)).1
   have hw0 : nd.w 0 = g * z * g⁻¹ :=
     unique_involution_of_isClassicalMember h2' (c.hex (nd.j 0) (nd.mem 0 (by norm_num)).1)

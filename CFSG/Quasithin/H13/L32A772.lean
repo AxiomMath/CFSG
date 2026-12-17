@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A774j
 public import CFSG.Quasithin.H13.U3L134
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -56,9 +57,9 @@ theorem lemma14_7_72 :
     exact (C.commutator_sL_eq C.u0_eq C.vh63 C.vh65 C.l71).symm
   · intro u hu hK
     have hu0 : u ∈ u0 T V := mem_centralizerMod.mpr ⟨hu, by
-      rw [normalizer_eq_centralizer_of_card_two hV1, Subgroup.mem_centralizer_iff]
+      rw [CFSG.normalizer_eq_centralizer_of_card_two hV1, Subgroup.mem_centralizer_iff]
       intro w hw
-      exact F7.isElemAbelian_comm hUe (v_le_fsuU (Subgroup.mem_inf.mp hw).1) hu,
+      exact StandardType.a8nr_comm_of_mem hUe (L1447.V_le_U (Subgroup.mem_inf.mp hw).1) hu,
       fun k hk => by
         have := inv_mem (hK k hk)
         rwa [show (k * u * k⁻¹ * u⁻¹)⁻¹ = u * k * u⁻¹ * k⁻¹ by group] at this⟩

@@ -15,7 +15,7 @@ theorem three_dvd_card_of_type {X : Subgroup G}
     (htype : IsAltType X 3 ∨ ∃ n : ℕ, 1 < n ∧ IsLin2Type X n) : 3 ∣ Nat.card X := by
   rcases htype with ⟨α, hαs, -⟩ | ⟨n, hn, F, hFf, hFfin, hcard, α, hαs, -⟩
   · have h := Subgroup.card_dvd_of_surjective hαs
-    rwa [S15221.card_alternatingGroup_three] at h
+    rwa [CFSG.QuasithinUnique.L246.card_alt3] at h
   · have h := Subgroup.card_dvd_of_surjective hαs
     refine dvd_trans ?_ h
     rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, Nat.card_eq_fintype_card, hcard]
@@ -23,9 +23,6 @@ theorem three_dvd_card_of_type {X : Subgroup G}
     have h4 : (2 ^ n) ^ 2 = 4 ^ n := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
     rw [h4]
     simpa using Nat.sub_dvd_pow_sub_pow 4 1 n
-
-theorem card_conjByElt (g : G) (X : Subgroup G) : Nat.card (conjByElt g X) = Nat.card X :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 theorem not_three_blocks [Finite G] {I A B C : Subgroup G}
     (hC19 : DistinctBlocksCommuteStatement (G := G)) (hchar : CharTwo I)
@@ -71,7 +68,7 @@ theorem oTwoUpper_le_normalizer_of_block [Finite G] {I X K : Subgroup G}
     rw [h1] at h
     have h2 : conjByElt x (conjByElt x X) = conjByElt x X := h.symm
     exact ((conjSub_inj x).mp (show conjSub x (conjByElt x X) = conjSub x X from h2)).symm
-  exact not_three_blocks hC19 hchar hrank hX hY₁ hY₂ h3 (by rw [card_conjByElt]; exact h3)
-    (by rw [card_conjByElt]; exact h3) hXY₁ hXY₂ hY₁₂
+  exact not_three_blocks hC19 hchar hrank hX hY₁ hY₂ h3 (by rw [C116Two.card_conjByElt]; exact h3)
+    (by rw [C116Two.card_conjByElt]; exact h3) hXY₁ hXY₂ hY₁₂
 
 end CFSG.Quasithin.S15223

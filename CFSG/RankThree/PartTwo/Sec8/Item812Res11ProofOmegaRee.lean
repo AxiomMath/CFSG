@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res11ProofOmegaD4
 import CFSG.RankThree.PartTwo.Sec8.Item812Res8ProofArith
 import CFSG.RankThree.PartTwo.KFacts.K71Item89
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -69,7 +72,7 @@ theorem trichotomy_of_normal_form {M : Type*} [Group M] {K : Type*} [Field K] [F
       ext c
       rw [h1, h2]
   have e1 : Φ ε * MulAut.conj g = MulAut.conj (Φ ε g) * Φ ε := by
-    rw [← mul_mulAutConj_mul_inv, inv_mul_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, inv_mul_cancel_right]
   rcases hcases with heq | hinv
   · left
     subst heq
@@ -155,7 +158,7 @@ theorem kF89OmegaFixInvRee_of (h45 : Sec4.Item4_5) (hFix : KF89ReeFixInv) :
   obtain ⟨-, k', hk'1, hkk', K, _, _, _, hK, ⟨e₁⟩⟩ := Sec4.exists_mulEquiv_reeGamma hR
   set E := e₀.trans e₁ with hE
   have hZ := ReeTag.large_Ree_fixed_group_center_trivial k' K hK
-  have hinj := Item812Res7.conj_injective_of_center_trivial hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hK3m : 2 * k' + 1 = 3 * m' := by omega
   have hxout : InducesOuterTheta x Le := by
     rcases hxk with hk | hk
@@ -169,7 +172,7 @@ theorem kF89OmegaFixInvRee_of (h45 : Sec4.Item4_5) (hFix : KF89ReeFixInv) :
   have hdin : ¬ InducesOuterTheta d Le := by
     intro hout
     obtain ⟨bb, k'', _, _, _, hk'', hrel, ⟨φ⟩⟩ :=
-      exists_barCentralizer_mulEquiv_reeGamma' hk'1 hK E hd3 hout
+      Item812Res2.exists_barCentralizer_mulEquiv_reeGamma_index hk'1 hK E hd3 hout
     have hb : 2 * bb + 1 = m' := by omega
     have hC := Item86ResProof.card_of_mulEquiv_reeGamma bb k'' hk'' φ
     rw [hb, Item86ResProof.ordTwistedF4_eq_factored' (two_le_two_pow hm'1)] at hC
@@ -225,7 +228,7 @@ theorem kF89OmegaFixInvRee_of (h45 : Sec4.Item4_5) (hFix : KF89ReeFixInv) :
         (2 ^ (3 * m')) ^ 3 * (((2 ^ (3 * m')) ^ 2 - 1) * ((2 ^ (3 * m')) ^ 3 + 1)) := by
       rw [← mul_assoc, ← card_of_isoSUThree hSU, himg, hC, inSubgroup,
         Subgroup.card_map_of_injective (Subgroup.subtype_injective _),
-        KFacts.perfectResidual_eq_top_of_isPerfect
+        LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect
           (hperf.ofSurjective (f := (Subgroup.topEquiv).symm.toMonoidHom)
             (MulEquiv.surjective _)),
         Subgroup.card_top, Subgroup.card_top]
@@ -240,7 +243,7 @@ theorem kF89OmegaFixInvRee_of (h45 : Sec4.Item4_5) (hFix : KF89ReeFixInv) :
       exact Nat.odd_mul.mpr ⟨Nat.Even.sub_odd h1 h2 odd_one, h3.add_one⟩
     exact (hF4 ⟨k, hk, hkm, ⟨e₀⟩⟩).profile.ne_of_ne hodd2 (a := 3 * m' * 3) (by omega)
       (by rw [hcard, ← pow_mul])
-  have hτw₀ : ρ ⟨x, hxA⟩ w₀ = w₀ := Item812Res7.apply_eq_of_commute_conj hinj hττc
+  have hτw₀ : ρ ⟨x, hxA⟩ w₀ = w₀ := apply_eq_of_commute hinj hττc
   obtain ⟨v, hv1, hv2, hτv, hvw⟩ := hFix k' hk'1 K hK _ w₀ hτ3 hτin hτw₀ hw₀3 hres'
   have hekr : ρ ⟨e, heA⟩ = 1 := by
     rw [hρapply, inducedAutHom_apply]

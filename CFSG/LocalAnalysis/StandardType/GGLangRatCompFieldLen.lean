@@ -51,10 +51,8 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 import CFSG.LocalAnalysis.StandardType.GGLangRatFieldTypeA
@@ -100,6 +98,7 @@ import CFSG.RankThree.Lattice.SteinbergBIE6Qplus
 import CFSG.RankThree.PartOne.KEXC.Basic
 import CFSG.RankThree.PartOne.TCX.Ree.Perm
 import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -116,8 +115,8 @@ theorem langRatCompFieldLen_holds
   intro τ L _ _ _ p₀ S hτ p hp hp2 a hT hap h1 i hq
   classical
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)

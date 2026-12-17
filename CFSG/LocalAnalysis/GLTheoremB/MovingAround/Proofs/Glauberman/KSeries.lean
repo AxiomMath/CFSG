@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Glauberman.Basic
 public import CFSG.GH74.GLS.Stage2.Signalizer.L53Kfam
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,7 +11,7 @@ namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.GlaubermanB
 open Subgroup
 open CFSG.GH74.GLS.Bg (kLowInfty Kfam Klow Kup classTwo zOf gen)
 open CFSG.GH74.GLS.Stage2.Signalizer.L53 (le_gen gen_le gen_mono Kfam_succ_even Kfam_succ_odd
-  Kfam_subset_classTwo Kfam_mono_aux)
+  Kfam_mono_aux)
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
@@ -27,12 +28,6 @@ theorem comm_eq_one_of_mem_centralizer {B : Subgroup G} {w g : G}
     (hw : w ∈ centralizer (B : Set G)) (hg : g ∈ B) : ⁅w, g⁆ = 1 := by
   rw [commutatorElement_eq_one_iff_mul_comm]
   exact (Subgroup.mem_centralizer_iff.mp hw g hg).symm
-
-theorem comm_mem_of_normalizer {B : Subgroup G} {x g : G} (hx : x ∈ normalizer (B : Set G))
-    (hg : g ∈ B) : ⁅x, g⁆ ∈ B := by
-  have e : ⁅x, g⁆ = (x * g * x⁻¹) * g⁻¹ := by simp only [commutatorElement_def]
-  rw [e]
-  exact B.mul_mem ((Subgroup.mem_normalizer_iff.mp hx g).mp hg) (B.inv_mem hg)
 
 theorem exists_element_ab [Finite G] {S T A : Subgroup G} (hTS : T ≤ S) (hAn : A.Normal)
     (hAT : A ≤ T) (hA2 : ⁅⁅A, A⁆, A⁆ = ⊥) (hTA : ⁅T, A⁆ ≤ A ⊓ centralizer (A : Set G))
@@ -68,8 +63,8 @@ theorem exists_element_ab [Finite G] {S T A : Subgroup G} (hTS : T ≤ S) (hAn :
       by_contra hc
       push Not at hc
       exact hnbad (gen_le hc)
-    obtain ⟨g, hgB, hgT⟩ := IsConcreteLE.not_le_iff_exists.mp hBT
-    have hBcl := Kfam_subset_classTwo S _ hB
+    obtain ⟨g, hgB, hgT⟩ := not_le_iff_exists_mem_notMem.mp hBT
+    have hBcl := GH74.GLS.Stage2.Bender.Thm2.Kfam_subset_classTwo S _ hB
     have hgS : g ∈ S := hBcl.1 hgB
     by_cases hk : Even k
     · rw [Kfam_succ_even S hk] at hB
@@ -79,7 +74,7 @@ theorem exists_element_ab [Finite G] {S T A : Subgroup G} (hTS : T ≤ S) (hAn :
       ·
         intro x hx
         show ⁅⁅⁅x, g⁆, g⁆, g⁆ ∈ _
-        have h1 : ⁅x, g⁆ ∈ B := comm_mem_of_normalizer (hAB hx) hgB
+        have h1 : ⁅x, g⁆ ∈ B := r65l_commutator_mem_right (hAB hx) hgB
         have h2' : ⁅⁅⁅x, g⁆, g⁆, g⁆ ∈ ⁅⁅B, B⁆, B⁆ :=
           Subgroup.commutator_mem_commutator (Subgroup.commutator_mem_commutator h1 hgB) hgB
         rw [hBcl.2, Subgroup.mem_bot] at h2'
@@ -167,15 +162,15 @@ theorem exists_element_ab [Finite G] {S T A : Subgroup G} (hTS : T ≤ S) (hAn :
       ·
         intro x hx
         show ⁅⁅⁅x, g⁆, g⁆, g⁆ ∈ _
-        have hxg : ⁅x, g⁆ ∈ A₂ := comm_mem_of_normalizer (hAA₂ hx) hg
-        have hxgA : ⁅x, g⁆ ∈ A := comm_mem_of_normal hAn hx g
+        have hxg : ⁅x, g⁆ ∈ A₂ := r65l_commutator_mem_right (hAA₂ hx) hg
+        have hxgA : ⁅x, g⁆ ∈ A := comm_mem_normal hAn hx g
         have hc : ⁅A₂, A₂⁆ ≤ centralizer (A : Set G) := by
           have : ⁅⁅A₂, A₂⁆, A⁆ = ⊥ := by rw [Subgroup.commutator_comm]; exact hc1
           exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp this
         have hZ : ⁅⁅x, g⁆, g⁆ ∈ A ⊓ centralizer (A : Set G) :=
-          Subgroup.mem_inf.mpr ⟨comm_mem_of_normal hAn hxgA g,
+          Subgroup.mem_inf.mpr ⟨comm_mem_normal hAn hxgA g,
             hc (Subgroup.commutator_mem_commutator hxg hg)⟩
-        exact comm_mem_of_normal hZn hZ g
+        exact comm_mem_normal hZn hZ g
       · intro z hz
         show ⁅⁅z, g⁆, g⁆ = 1
         have : ⁅⁅z, g⁆, g⁆ ∈ ⁅⁅zOf A, A₂⁆, A₂⁆ :=

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThirteenAltTenUnique
 import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Assembly.Subnormal
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -13,31 +14,6 @@ open CFSG.Open CFSG.AGLEmbedding Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_pCoreOf_two (X : Subgroup G) : X ≤ normalizer (pCoreOf 2 X : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨⟨x, hx⟩ * w * (⟨x, hx⟩ : ↥X)⁻¹,
-      (CFSG.pCore_normal (G := ↥X) (p := 2)).conj_mem w hw _, rfl⟩
-  · intro hy
-    obtain ⟨w, hw, hwy⟩ := hy
-    have hwy' : (w : G) = x * y * x⁻¹ := hwy
-    have hyX : y ∈ X := by
-      have h2 : x⁻¹ * (x * y * x⁻¹) * x = y := by group
-      rw [← h2, ← hwy']
-      exact X.mul_mem (X.mul_mem (X.inv_mem hx) w.2) hx
-    refine ⟨⟨y, hyX⟩, ?_, rfl⟩
-    have h3 := (CFSG.pCore_normal (G := ↥X) (p := 2)).conj_mem w hw (⟨x, hx⟩ : ↥X)⁻¹
-    have h4 : (⟨x, hx⟩ : ↥X)⁻¹ * w * ((⟨x, hx⟩ : ↥X)⁻¹)⁻¹ = ⟨y, hyX⟩ := by
-      apply Subtype.ext
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv]
-      rw [hwy']
-      group
-    rwa [h4] at h3
-
 theorem pCoreOf_le_of_isTwoRadicalIn {X S : Subgroup G} (hS : CFSG.Quasithin.IsTwoRadicalIn X S) :
     pCoreOf 2 X ≤ S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -45,7 +21,7 @@ theorem pCoreOf_le_of_isTwoRadicalIn {X S : Subgroup G} (hS : CFSG.Quasithin.IsT
   · rintro _ ⟨x, -, rfl⟩
     exact x.2
   · exact (CFSG.pCore_isPGroup (G := ↥X) (p := 2)).map X.subtype
-  · exact inf_le_left.trans (le_normalizer_pCoreOf_two X)
+  · exact inf_le_left.trans (AGLEmbeddingD2.le_normalizer_twoCore X)
 
 theorem barM_inf_normalizer_ne {X S L : Subgroup G} (hA : Asc81bHyp X S)
     (hL : IsWeakSBlock X S L) : barM X (normalizer (S : Set G) ⊓ L) ≠ barM X L := by

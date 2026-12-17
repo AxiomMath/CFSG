@@ -12,9 +12,6 @@ namespace CFSG.KS.PK
 open CFSG.KC.Enum CFSG.KC.Misc CFSG.KC.Misc.O73 CFSG.LieType.Multipliers.O73 CFSG.Monster.B.Co2
   CFSG.Monster.B.Co2.Native Matrix
 
-private theorem letB_eq' (y : Nat) (k : Nat → Bool) : CFSG.KC.LQT.P.letB y k = k y := by
-  cases y <;> rfl
-
 theorem matM7_eq (A : Matrix Idx Idx (ZMod 3)) : matM7 A = mEnc A := rfl
 
 theorem getD_matM7 {Ms : List (Matrix Idx Idx (ZMod 3))} {j : ℕ} (hj : j < Ms.length) :
@@ -36,7 +33,7 @@ theorem tabOf_eq_unpack {w P : ℕ} {M : Matrix Idx Idx (ZMod 3)} (h : tabM7 w P
   · intro i h1 h2
     have hi : i < 2187 := by rwa [tabOf_size] at h1
     unfold tabM7 at h
-    rw [letB_eq'] at h
+    rw [letB_eq] at h
     have e := Nat.eq_of_beq_eq_true (allN_spec h i hi)
     rw [appM7_mEnc M hi] at e
     simp only [tabOf, CFSG.KS.Raw.unpack, Array.getElem_ofFn]
@@ -129,7 +126,7 @@ private theorem tabOf_inj {M : Matrix Idx Idx (ZMod 3)} (dM : M.det = 1) :
 private theorem tabOf_lt (M : Matrix Idx Idx (ZMod 3)) : ∀ i < 2187, (tabOf M)[i]! < 2187 :=
   fun i hi => by
     rw [tabOf_get M hi]
-    exact code_lt _
+    exact HardMathSupport.Dickson.I271.TabFi23O7.code_lt _
 
 theorem isInvA_tabOf {M : Matrix Idx Idx (ZMod 3)} (dM : M.det = 1) :
     isInvA 2187 (tabOf M) (invCand 2187 (tabOf M)) = true :=

@@ -55,7 +55,7 @@ private lemma u_comm_of_swap {q₁ q₂ : Perm (Fin 8)} {a b : Fin 8} (hab : a �
 
 private lemma u_comm_swap_of_central {P : Subgroup (Perm (Fin 8))} {ρ : Perm (Fin 8)}
     (hZ : ∀ q ∈ P, (∀ p ∈ P, q * p = p * q) → q = 1 ∨ q = ρ)
-    (hρsupp : ρ.support.card = 8)
+    (hρsupp : ρ.supportFinset.card = 8)
     {q : Perm (Fin 8)} {a b : Fin 8} (hab : a ≠ b)
     (hc : IsCentralIn P ⁅q, swap a b⁆) : q * swap a b = swap a b * q := by
   have hmem : ⁅q, swap a b⁆ ∈ P := hc.1
@@ -63,16 +63,16 @@ private lemma u_comm_swap_of_central {P : Subgroup (Perm (Fin 8))} {ρ : Perm (F
   rcases hZ _ hmem hcen with h1 | hρ
   · exact commutatorElement_eq_one_iff_mul_comm.1 h1
   · exfalso
-    have hle : (⁅q, swap a b⁆).support.card ≤ 4 := by
+    have hle : (⁅q, swap a b⁆).supportFinset.card ≤ 4 := by
       rw [commutatorElement_def, Equiv.swap_inv, ← Equiv.swap_apply_apply]
-      calc (swap (q a) (q b) * swap a b).support.card
-          ≤ ((swap (q a) (q b)).support ∪ (swap a b).support).card :=
-            Finset.card_le_card (Equiv.Perm.support_mul_le _ _)
-        _ ≤ (swap (q a) (q b)).support.card + (swap a b).support.card :=
+      calc (swap (q a) (q b) * swap a b).supportFinset.card
+          ≤ ((swap (q a) (q b)).supportFinset ∪ (swap a b).supportFinset).card :=
+            Finset.card_le_card (Equiv.Perm.supportFinset_mul_subset _ _)
+        _ ≤ (swap (q a) (q b)).supportFinset.card + (swap a b).supportFinset.card :=
             Finset.card_union_le _ _
         _ = 4 := by
-            rw [Equiv.Perm.card_support_swap (show q a ≠ q b from fun h => hab (q.injective h)),
-              Equiv.Perm.card_support_swap hab]
+            rw [Equiv.Perm.card_supportFinset_swap (show q a ≠ q b from fun h => hab (q.injective h)),
+              Equiv.Perm.card_supportFinset_swap hab]
     rw [hρ, hρsupp] at hle
     omega
 
@@ -143,7 +143,7 @@ theorem exists_sylow_eight_swaps :
     rw [Sylow.card_eq_multiplicity]
     congr 1
     rw [show Nat.card (↥C) = Nat.card C from rfl, hcardC]
-    rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.factorization_pow_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3), add_zero]
   have hPpg : IsPGroup 2 P := by
@@ -219,7 +219,7 @@ theorem z2_comm {P : Subgroup (Perm (Fin 8))} (h01 : swap 0 1 ∈ P) (h23 : swap
     {q₁ q₂ : Perm (Fin 8)} (_hq₁ : q₁ ∈ P) (_hq₂ : q₂ ∈ P)
     (hc₁ : ∀ q ∈ P, IsCentralIn P ⁅q₁, q⁆) (hc₂ : ∀ q ∈ P, IsCentralIn P ⁅q₂, q⁆) :
     q₁ * q₂ = q₂ * q₁ := by
-  have hρsupp : ρ₄'.support.card = 8 := by decide
+  have hρsupp : ρ₄'.supportFinset.card = 8 := by decide
   have h₁ : q₁ * swap 0 1 = swap 0 1 * q₁ ∧ q₁ * swap 2 3 = swap 2 3 * q₁ ∧
       q₁ * swap 4 5 = swap 4 5 * q₁ ∧ q₁ * swap 6 7 = swap 6 7 * q₁ :=
     ⟨u_comm_swap_of_central hZ hρsupp (by decide) (hc₁ _ h01),

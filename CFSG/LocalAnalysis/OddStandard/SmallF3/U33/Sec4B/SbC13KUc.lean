@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13KU0
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,23 +11,6 @@ open Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
-
-omit [Finite G] in
-private lemma c13K_inv_eq_self_of_sq {a : G} (h : a ^ 2 = 1) : a⁻¹ = a := by
-  rw [pow_two] at h
-  exact inv_eq_of_mul_eq_one_right h
-
-omit [Finite G] in
-private lemma c13K_fourGrp_le_baseGrp (x₁ x₂ : G) : fourGrp x₁ x₂ ≤ baseGrp x₁ x₂ := by
-  change closure ({x₁ ^ 2, (x₁ * x₂) ^ 2} : Set G) ≤ baseGrp x₁ x₂
-  refine (Subgroup.closure_le (K := baseGrp x₁ x₂)).mpr ?_
-  intro a ha
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
-  rcases ha with rfl | rfl
-  · exact (baseGrp x₁ x₂).pow_mem (Subgroup.subset_closure (by simp)) 2
-  · have hx1 : x₁ ∈ baseGrp x₁ x₂ := Subgroup.subset_closure (by simp)
-    have hx2 : x₂ ∈ baseGrp x₁ x₂ := Subgroup.subset_closure (by simp)
-    exact (baseGrp x₁ x₂).pow_mem (mul_mem hx1 hx2) 2
 
 theorem c13K_U_comm_le (hc : Ctx13M t L S x₁ x₂ lam rho tau om) :
     ⁅ctxU t tau x₁ x₂ lam, ctxU t tau x₁ x₂ lam⁆ ≤
@@ -70,7 +54,7 @@ theorem c13K_U_comm_ge (hc : Ctx13M t L S x₁ x₂ lam rho tau om) :
     hQsplit ▸ (le_sup_right : V' ≤ baseGrp x₁ x₂ ⊔ V')
   have hV'U : V' ≤ U := hV'Q.trans hQU
   have hfourQ : fourGrp x₁ x₂ ≤ ctxQ t tau x₁ x₂ rho :=
-    (c13K_fourGrp_le_baseGrp x₁ x₂).trans hc.base_le_Q
+    (fourGrp_le_baseGrp x₁ x₂).trans hc.base_le_Q
   have htU : t ∈ U :=
     Subgroup.mem_sup_left (hc.R_le_O (hc.X_le_R (Subgroup.subset_closure (by simp))))
   have hlamU : lam ∈ U := Subgroup.mem_sup_right (Subgroup.mem_zpowers lam)
@@ -89,8 +73,8 @@ theorem c13K_U_comm_ge (hc : Ctx13M t L S x₁ x₂ lam rho tau om) :
   have hv1U : v₁ ∈ U := hV'U hv1_mem
   have hv2U : v₂ ∈ U := hV'U hv2_mem
   have hlamtU : lam * t ∈ U := U.mul_mem hlamU htU
-  have htinv : t⁻¹ = t := c13K_inv_eq_self_of_sq (c13K_rel hc).1
-  have hominv : om⁻¹ = om := c13K_inv_eq_self_of_sq (c13K_rel hc).2.2.1
+  have htinv : t⁻¹ = t := sq_eq_one_inv (c13K_rel hc).1
+  have hominv : om⁻¹ = om := sq_eq_one_inv (c13K_rel hc).2.2.1
   have ht2 : t * t = 1 := by simpa [pow_two] using (c13K_rel hc).1
   have hom2 : om * om = 1 := by simpa [pow_two] using (c13K_rel hc).2.2.1
   have htom : ⁅t, om⁆ = tau := by

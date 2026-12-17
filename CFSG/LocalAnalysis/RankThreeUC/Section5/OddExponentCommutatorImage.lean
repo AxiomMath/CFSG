@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.ActionVocabulary
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.FaithfulPImageVocabulary.FaithfulPImageVocabulary
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.OpenPCoreEq
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -56,7 +57,7 @@ theorem pCoreOf_sup_eq {p : ℕ} {P T B : Subgroup G} {e : ℕ} (h51 : OddPrimeC
     apply Set.eq_univ_of_forall
     intro x
     have hx : x ∈ B.subgroupOf M ⊔ T.subgroupOf M := by rw [hsup]; trivial
-    obtain ⟨b, hb, t, ht, rfl⟩ := OddActorSylowFactorization.mem_sup_mul hperm hx
+    obtain ⟨b, hb, t, ht, rfl⟩ := mem_sup_mul hperm hx
     exact Set.mem_mul.mpr ⟨b, hb, t, ht, rfl⟩
   have hcompl : Subgroup.IsComplement' (B.subgroupOf M) (T.subgroupOf M) :=
     Subgroup.isComplement'_of_disjoint_and_mul_eq_univ (disjoint_iff.mpr hdisj) hmul

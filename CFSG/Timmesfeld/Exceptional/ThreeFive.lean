@@ -26,7 +26,7 @@ theorem mk_pow_ten_235 : PresentedGroup.mk (wordRels rels235)
     (ft := H3Data.ft) (fo := H3Data.fo) (refs := H3Data.refs) (pl := H3Data.pl)
     (ffi := H3Data.ffi) (live := H3Data.live) (rels := wordRels rels235) rels235 H3Data.words
     (fun w hw => ⟨w, hw, rfl⟩) (by decide +kernel) H3Data.live_zero (by norm_num)
-    H3Data.facts_all H3Data.cover_all _ (by decide +kernel)
+    CFSG.Timmesfeld.Moufang.Exc.H3Data.facts_0 CFSG.Timmesfeld.Moufang.Exc.H3Data.cover_0 _ (by decide +kernel)
 
 end Exc
 

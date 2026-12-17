@@ -3,6 +3,9 @@ module
 public import CFSG.Milestones.ASVolI.F431.A42Engine
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLocCore
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnLocV
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,18 +54,18 @@ theorem burnsideF4m_A42_engineU (hyp : HypF_4_31 κ f Gp M₁ M₂ β ε z) (hκ
   have hcen := burnsideF4m_center_Gp hyp.amalgam.toHypF_4_4g
   have hodd' := burnsideF4m_not_two_dvd hyp.amalgam.toHypF_4_4g hyam hgen hcen hodd
   set A := (burnsideF4d_lieExtE hyp.amalgam.toHypF_4_4g hyam).toLieAmalgamExt with hA
-  have hU : A.TD.map ψ.symm.toMonoidHom = U := burnsideF4m_A42_map_symm_map ψ U
+  have hU : A.TD.map ψ.symm.toMonoidHom = U := map_symm_map_equiv ψ U
   have hQP : A.P1.map ψ.symm.toMonoidHom = P := by
     show (M₁.subgroupOf Gp).map ψ.symm.toMonoidHom = P
     rw [hP]
-    exact burnsideF4m_A42_map_symm_map ψ P
+    exact map_symm_map_equiv ψ P
   have hQP' : A.P2.map ψ.symm.toMonoidHom = P' := by
     show (M₂.subgroupOf Gp).map ψ.symm.toMonoidHom = P'
     rw [hP']
-    exact burnsideF4m_A42_map_symm_map ψ P'
+    exact map_symm_map_equiv ψ P'
   have H := Lift.twoClassD_of_std A ψ.symm S1 (Or.inl ⟨rfl, rfl⟩) hQP hQP' hU
   have hinj : Function.Injective (MulAut.conj : ↥Gp →* MulAut ↥Gp) :=
-    F45.conj_injective_of_center hcen
+    conj_inj_of_center_bot hcen
   have habove' := Lift.above_of_std A ψ.symm habove hQP hQP' hU
   have hag : ∀ E' : Subgroup ↥A.K, IsAGMember (A.TD.map (Lift.iK A hgen)) E' →
       Subgroup.normalizer (E' : Set ↥A.K) ≤ A.Mb1 ∨
@@ -81,10 +84,10 @@ theorem burnsideF4m_A42_engineU (hyp : HypF_4_31 κ f Gp M₁ M₂ β ε z) (hκ
   have hTD : A.TD = U.map ψ.symm.symm.toMonoidHom := (Lift.map_symm_eq_of_map_eq ψ.symm hU).symm
   have hcent : (Subgroup.centralizer ({t₀} : Set C)).map ψ.symm.symm.toMonoidHom =
       Subgroup.centralizer ({ψ.symm.symm t₀} : Set ↥Gp) :=
-    Lift.map_centralizer_singleton ψ.symm.symm t₀
+    lmap_centralizer ψ.symm.symm t₀
   have hsyl0 : IsSylowTwoOf (A.TD ⊓ Subgroup.centralizer ({ψ.symm.symm t₀} : Set ↥Gp))
       (Subgroup.centralizer ({ψ.symm.symm t₀} : Set ↥Gp)) := by
-    have := Lift.isSylowTwoOf_map_inj ψ.symm.symm.toMonoidHom ψ.symm.symm.injective SL.sylow_t
+    have := HardMathSupport.Meierfrankenfeld.AGL81.I56.isSylowTwoOf_map ψ.symm.symm.toMonoidHom ψ.symm.symm.injective SL.sylow_t
     rwa [Subgroup.map_inf _ _ _ ψ.symm.symm.injective, ← hTD, hcent] at this
   have hSylt := Lift.sylow_cent_K A hgen hcen hodd' hsyl0
   have hV4T := Un.lamK_V4_le A hgen ψ.symm SV hU

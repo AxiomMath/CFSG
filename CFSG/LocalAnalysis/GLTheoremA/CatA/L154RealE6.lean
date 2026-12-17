@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154RealE6Layer
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154RealE6Outer
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -36,7 +37,7 @@ theorem l154_realE6_of_form {τ : Tag} [M27Ok τ] [E6Sub τ] {L : Type} [Field L
     exact l154_realizedMarking_inner hf (card_frobeniusFixedField_pow hf) hj hqi
   ·
     have : Finite (K2 L 2 f) := finite_frobeniusFixedField (by omega)
-    have := certificate123_of_kernel
+    have := Certificates.certificate123
     have hL := hstd.stdLayer_eq_range_of_rho (f := f) h1
     have hpsi : psi2 τ L 2 f = (baseChangeGL (frobeniusFixedField L 2 (2 * f)).subtype).comp
         (e6Iota τ L f) := rfl
@@ -90,21 +91,8 @@ theorem l154_form_E8 {L : Type} [Field L] [IsAlgClosed L] {p₀ p : ℕ} (S : La
 
 end Kac
 
-theorem l154_compRank_le {τ : Tag} (Ψ : Set (Fin τ.rank → ℤ)) : compRank Ψ ≤ τ.rank := by
-  unfold compRank
-  calc Module.finrank ℚ ↥(Submodule.span ℚ ((fun γ (i : Fin τ.rank) => (γ i : ℚ)) '' Ψ)) ≤
-      Module.finrank ℚ (Fin τ.rank → ℚ) := Submodule.finrank_le _
-    _ = τ.rank := by simp
-
 section Excl
 
-
-theorem l154_ncard_isRoot_E6 : {γ : Fin Tag.E6.rank → ℤ | IsRoot Tag.E6 γ}.ncard = 72 := by
-  have h := CFSG.Timmesfeld.ExceptionalOrders.ncard_setOf_isRoot_and (τ := Tag.E6) fun _ => True
-  simp only [and_true, decide_true, List.countP_true] at h
-  rw [h, CFSG.Timmesfeld.ExceptionalOrders.rootList, List.length_map, List.length_range,
-    Tag.rootCertificate_length]
-  rfl
 
 theorem l154_not_E6 {L : Type} [Field L] {a : Fin Tag.E6.rank → Lˣ}
     (ha1 : rootDiagUnit Tag.E6 a ≠ 1) (i : KernelComponent (rootCharHom a))
@@ -129,24 +117,15 @@ theorem l154_not_E6 {L : Type} [Field L] {a : Fin Tag.E6.rank → Lˣ}
 
 end Excl
 
-theorem l154_rootDiagUnit_pow {τ : Tag} {L : Type} [Field L] {p : ℕ} {a : Fin τ.rank → Lˣ}
-    (hap : ∀ i, a i ^ p = 1) : rootDiagUnit τ a ^ p = 1 := by
-  have key : ∀ n : ℕ, rootDiagUnit τ a ^ n = rootDiagUnit τ (a ^ n) := by
-    intro n
-    induction n with
-    | zero => rw [pow_zero, pow_zero, rootDiagUnit_one]
-    | succ n ih => rw [pow_succ, ih, ← rootDiagUnit_mul, ← pow_succ]
-  rw [key p, show a ^ p = 1 from funext fun i => by simpa using hap i, rootDiagUnit_one]
-
 section Main
 
 
 theorem l154RealE6_holds : L154RealE6 := by
   intro τ L _ _ _ p₀ S p a i hp _ hT hap ha1 hqi h6
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap ha1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := l154_rootDiagUnit_pow hap
-  have hle := l154_compRank_le (componentRoots (rootCharHom a) i)
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
+  have hle := CFSG.HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank (componentRoots (rootCharHom a) i)
   have h6r := h6.1
   cases τ with
   | G2 =>

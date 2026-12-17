@@ -2,7 +2,6 @@ module
 
 public import CFSG.Literature.Janko67
 public import CFSG.RankThree.GF2n.Parrott.A1TheoremA
-public import CFSG.RankThree.GF2n.Parrott.ParrottFi22CitedS
 public import CFSG.RankThree.GF2n.Parrott.Section2Theorem1EqualityBranchHolds
 public import CFSG.RankThree.GF2n.Parrott.Section5Theorem5Inputs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFInduces
@@ -12,6 +11,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Facts
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Facts2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Facts3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Defs
+public import CFSG.RankThree.GF2n.Parrott.ParrottFi22CitedL345
 
 public section
 

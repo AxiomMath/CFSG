@@ -17,7 +17,7 @@ theorem sporadic_no_rank1 : SporadicNoRank1 := by
   have hcov := hsp.cover
   have hq : CFSG.IsQuasisimple (CentralizerBar z) := hcov.1
   have hK'top : K' = ⊤ := by
-    rcases TwoThin.eq_top_or_le_center_of_subnormal hq hK'c.2 with h | h
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq hK'c.2 with h | h
     · exact h
     · exfalso
       obtain ⟨a, b, hab⟩ := hK'c.1.2.2

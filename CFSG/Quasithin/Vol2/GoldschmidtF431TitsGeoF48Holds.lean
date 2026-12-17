@@ -19,8 +19,8 @@ theorem phiD_mem_B {x : Equiv.Perm (Fin 1755)} (hD : x ∈ titsD) (hH : x ∈ ti
     (hN : x ∈ titsN) :
     phiD ⟨x, hD⟩ ∈ stv titsSetting.ι titsSetting.ι.xv ⊓ stv titsSetting.ι titsSetting.ι.lv := by
   refine Subgroup.mem_inf.2 ⟨MulAction.mem_stabilizer_iff.2 ?_, MulAction.mem_stabilizer_iff.2 ?_⟩
-  · exact (smul_xv_iff' _ _).2 ((mem_range_φ1_iff _).2 (by rw [toPermD_phiD]; exact hH))
-  · exact (smul_lv_iff' _ _).2 ((mem_range_φ2_iff _).2 (by rw [toPermD_phiD]; exact hN))
+  · exact (H13.F431.F45.smul_xv_iff _ _).2 ((mem_range_φ1_iff _).2 (by rw [toPermD_phiD]; exact hH))
+  · exact (H13.F431.F45.smul_lv_iff _ _).2 ((mem_range_φ2_iff _).2 (by rw [toPermD_phiD]; exact hN))
 
 include h hc in
 theorem fixed_point_eq_xv {v : titsSetting.ι.Γ} (hv : CosetGeom.vtype v = false)

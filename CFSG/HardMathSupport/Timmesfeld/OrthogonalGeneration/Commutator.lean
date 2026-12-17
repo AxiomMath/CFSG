@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.F2
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -18,7 +19,7 @@ theorem add_self_eq_zero_f2 (K : Type*) [Field K] [IsF2 K] {V : Type*} [AddCommG
     _ = 0 := add_neg_cancel x
 
 theorem polar_self_f2 (x : V) : polar Q x x = 0 := by
-  rw [polar_self_eq_two_mul, IsF2.two_eq_zero, zero_mul]
+  rw [Solomon.Coordinator.LBID4.polar_self_eq, IsF2.two_eq_zero, zero_mul]
 
 theorem reflect_mul_reflect_mem_of_polar_eq_zero {a w : V} (ha : Q a = 1) (hw : Q w = 1)
     (haw : polar Q a w = 0) : reflect Q a * reflect Q w ∈ elementaryGroup Q := by

@@ -7,7 +7,8 @@ public import Certificates.Kernel.F4Syl3.PhiInv
 public import CFSG.Certificates.Kernel.F4Inv.Parabolic
 public import CFSG.Certificates.Kernel.F4RankSound
 import all CFSG.LieType.Simplicity.TitsBits
-public import CFSG.RankThree.PartTwo.Sec21.FF81F4CenCard
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -32,7 +33,7 @@ theorem comm_iff_commN {x : F42C} {X : ℕ} (hx : HasBits (ZMod 2) x X) (i : Fin
       commN X (i + 4) = 1 := by
   rw [weylElement_eq_letter, ((hasBitsS_letS _).mul (hasBitsS_saltOf hx)).eq_iff
     ((hasBitsS_saltOf hx).mul (hasBitsS_letS _))]
-  simp only [commN, strictN_eq]
+  simp only [commN, KS.Ord.strictN_eqO]
   cases eqS (mulS (letS (i + 4)) (saltOf X)) (mulS (saltOf X) (letS (i + 4))) <;> simp
 
 theorem commN_of_allN {X : ℕ} {f : ℕ → ℕ} (h : allN 4 (fun i => commN X (i + 4) == f i) = true)
@@ -84,7 +85,7 @@ theorem classes_of_cen' (x : F42C) (hx : orderOf x = 2)
   · exact Or.inr h
   · exact Or.inl h
   · rw [← tuE_eq] at h
-    have h1 := card_cen_isConj h
+    have h1 := natCard_centralizer_eq_of_isConj h
     have h2 := card_cen_tuE_lt
     rw [h1, hc] at h2
     exact absurd h2 (lt_irrefl _)
@@ -93,7 +94,7 @@ theorem long_of_row {W L a n : ℕ} (h : (longN W L a == n) = true) (hn : n = 1)
     (hab : a = b) {y : F42C} (hy : HasBits (ZMod 2) y (rb b)) : IsConj tE y := by
   subst hab hn
   have h := beq_iff_eq.1 h
-  simp only [longN, strictN_eq] at h
+  simp only [longN, KS.Ord.strictN_eqO] at h
   have h' := toNat_eq_one h
   refine isConj_iff.2 ⟨wE W L, ?_⟩
   have e := (((hasBitsS_wE W L).mul (hasBitsS_saltOf (invT_zero ▸ hasBits_tE))).eq_iff

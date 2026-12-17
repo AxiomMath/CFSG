@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109Ca
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109Cc
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-theorem sec10C_pgroup_zpowers_of_sq {x : G} (hx : x * x = 1) : IsPGroup 2 (zpowers x) := by
-  have hd : orderOf x ∣ 2 ^ 1 :=
-    orderOf_dvd_of_pow_eq_one (by rw [pow_one, pow_two]; exact hx)
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  exact IsPGroup.of_card (n := i) (by rw [Nat.card_zpowers]; exact hi)
 
 theorem sec10C_part2 [Finite G] (h : Asc82Res10a) (hf : Asc82Facts10) (hb : Asc82Basic10)
     {t : G} {L S : Subgroup G} {z : G} {K1 K2 : Subgroup G} {g : G}
@@ -58,7 +53,7 @@ theorem sec10C_part2 [Finite G] (h : Asc82Res10a) (hf : Asc82Facts10) (hb : Asc8
   have hsA : ∀ a ∈ secA t S L, s⁻¹ * a * s ∈ secA2 t r K1 K2 := by
     intro a ha
     rw [← hconj]
-    refine mem_conjugate_iff'.mpr ?_
+    refine ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_
     have h1 : y⁻¹ * a * y⁻¹⁻¹ ∈ secA t S L := hAn' a y⁻¹ ha (S.inv_mem hy)
     have e : g * (s⁻¹ * a * s) * g⁻¹ = y⁻¹ * a * y⁻¹⁻¹ := by rw [hsyg]; group
     rw [e]
@@ -108,7 +103,7 @@ theorem sec10C_part2 [Finite G] (h : Asc82Res10a) (hf : Asc82Facts10) (hb : Asc8
   have hy''X : y'' ∈ centralizer ({t} : Set G) ⊓ centralizer ({z} : Set G) :=
     ⟨Subgroup.mem_centralizer_singleton_iff.mpr hy''t,
       Subgroup.mem_centralizer_singleton_iff.mpr hy''z.eq.symm⟩
-  obtain ⟨Q, hQ, hyQ⟩ := exists_isSylow2Of_ge (sec10C_pgroup_zpowers_of_sq hy''2)
+  obtain ⟨Q, hQ, hyQ⟩ := sec68_exists_sylow_ge (isPGroup_zpowers_of_mul_self hy''2)
     (Subgroup.zpowers_le.mpr hy''X)
   obtain ⟨a, haX, haQ⟩ := IsSylow2Of.exists_conj_mem hSX hQ
   have hy'''S : a⁻¹ * y'' * a ∈ S := (haQ y'').mp (hyQ (Subgroup.mem_zpowers y''))

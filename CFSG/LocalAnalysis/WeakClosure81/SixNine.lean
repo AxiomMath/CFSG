@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SixTen
 public import CFSG.Quasithin.Background.E3Gen
 public import CFSG.ThirdParty.QiuzhenCFSG.BaerSuzuki.FinalTheorem
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -35,7 +36,7 @@ omit [Finite G] in
 theorem exists_sq_mem_of_not_le {Q C : Subgroup G} (_hCQ : C ≤ Q) (hQ2 : IsPGroup 2 Q)
     (h : ¬ Q ≤ C) : ∃ q ∈ Q, q ∉ C ∧ q * q ∈ C := by
   obtain ⟨q, hqQ, hqC⟩ : ∃ q ∈ Q, q ∉ C := by
-    rw [_root_.IsConcreteLE.le_iff] at h
+    rw [_root_.IsMemLE.le_iff_mem_imp_mem] at h
     push Not at h
     exact h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -102,7 +103,7 @@ theorem le_cTilde_of_lt_mBar {M V₀ V Q W : Subgroup G}
         simpa using h))
   have h2 : 2 ^ (n + 1) * Nat.card W ≤ Nat.card V :=
     (Nat.mul_le_mul_left _ hcardW).trans hcard
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hpow := E3.card_eq_two_pow_mul hV2 hW
   rw [hpow] at h2
   have hle1 : 2 ^ (n + 1) ≤ 2 ^ (E3.mQuot V W) :=
@@ -190,7 +191,7 @@ theorem exists_not_isPGroup_sup_conj_of_not_le_pCore {E H : Subgroup G}
     (hEH : E ≤ H) (hE2 : IsPGroup 2 E) (hEne : ¬ E ≤ pCoreOf 2 H) :
     ∃ g ∈ H, ¬ IsPGroup 2 (E ⊔ conjSubgroup E g : Subgroup G) := by
   obtain ⟨a, haE, haO⟩ : ∃ a ∈ E, a ∉ pCoreOf 2 H := by
-    rw [_root_.IsConcreteLE.le_iff] at hEne
+    rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hEne
     push Not at hEne
     exact hEne
   have haH : a ∈ H := hEH haE
@@ -232,7 +233,7 @@ theorem exists_not_isPGroup_sup_conj_of_not_le_pCore {E H : Subgroup G}
   rwa [Subgroup.comap_map_eq_self_of_injective H.subtype_injective] at hc
 
 omit [Finite G] in
-private theorem conjSubgroup_inv_le_iff (B M : Subgroup G) (g : G) :
+public theorem conjSubgroup_inv_le_iff (B M : Subgroup G) (g : G) :
     conjSubgroup B g⁻¹ ≤ M ↔ B ≤ conjSubgroup M g := by
   have h := E3.conjSubgroup_le_conjSubgroup_iff (A := conjSubgroup B g⁻¹) (B := M) g
   have e : conjSubgroup (conjSubgroup B g⁻¹) g = B := by
@@ -281,7 +282,7 @@ theorem exists_commElt_ne_bot_of_commutator_ne_bot {A Q : Subgroup G} (h : ⁅A,
   have h' : ¬ A ≤ Subgroup.centralizer (Q : Set G) := by
     rwa [← Subgroup.commutator_eq_bot_iff_le_centralizer]
   obtain ⟨a, haA, haQ⟩ : ∃ a ∈ A, a ∉ Subgroup.centralizer (Q : Set G) := by
-    rw [_root_.IsConcreteLE.le_iff] at h'
+    rw [_root_.IsMemLE.le_iff_mem_imp_mem] at h'
     push Not at h'
     exact h'
   rw [Subgroup.mem_centralizer_iff] at haQ
@@ -302,17 +303,12 @@ theorem exists_commElt_ne_bot_of_commutator_ne_bot {A Q : Subgroup G} (h : ⁅A,
     simpa [mul_assoc] using this
   exact h3.symm
 
-omit [Finite G] in
-theorem mQuot_bot (B : Subgroup G) : E3.mQuot B ⊥ = rk ↥B := by
-  unfold E3.mQuot rk
-  rw [Subgroup.relIndex_bot_left]
-
 theorem exists_le_mQuot_eq {B : Subgroup G} (hB : IsElemAbelian 2 B) {c : ℕ}
     (hc : c ≤ rk ↥B) : ∃ D : Subgroup G, D ≤ B ∧ E3.mQuot B D = c := by
   rcases lt_or_eq_of_le hc with hlt | heq
   · obtain ⟨D, hDB, -, hDc⟩ := E3.exists_mem_le_mQuot_eq hB hlt (Subgroup.one_mem B)
     exact ⟨D, hDB, hDc⟩
-  · exact ⟨⊥, bot_le, by rw [heq, mQuot_bot]⟩
+  · exact ⟨⊥, bot_le, by rw [heq, nineStep6b_mQuot_bot]⟩
 
 theorem six_nine_two_core {M V H S A : Subgroup G}
     (hV : IsElemAbelian 2 V)
@@ -344,12 +340,12 @@ theorem six_nine_two_core {M V H S A : Subgroup G}
   have hQ2 : IsPGroup 2 Q := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_left
   have hcomm := E3.e3_17_comm_ne hV hS hijk hr hkV hAS hAV hAi hK hne
   have hEne : ⁅A, Q⁆ ≠ ⊥ := hcomm.2
-  have hAab : IsElemAbelian 2 A := B2F.isElemAbelian_mono hAV hV
-  have hBab : IsElemAbelian 2 B := B2F.isElemAbelian_mono inf_le_left hAab
-  have hB2 : IsPGroup 2 B := B2F.isPGroup_of_isElemAbelian hBab
+  have hAab : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAV hV
+  have hBab : IsElemAbelian 2 B := Fan86.Sigma3.elem_mono inf_le_left hAab
+  have hB2 : IsPGroup 2 B := G92.isPGroup_two_of_elem hBab
   have hBAm : E3.mQuot A B ≤ k := by
     obtain ⟨-, hcard⟩ := E3.card_le_of_isE hS hAS hAab hK
-    have hA2 : IsPGroup 2 A := B2F.isPGroup_of_isElemAbelian hAab
+    have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAab
     have e := E3.card_eq_two_pow_mul hA2 (inf_le_left : B ≤ A)
     rw [e] at hcard
     have := Nat.le_of_mul_le_mul_right hcard Nat.card_pos
@@ -378,7 +374,7 @@ theorem six_nine_two_core {M V H S A : Subgroup G}
       simp only [commutatorElement_def]; group
     rw [e]
     exact V.mul_mem hv h2
-  have hA2 : IsPGroup 2 A := B2F.isPGroup_of_isElemAbelian hAab
+  have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAab
   obtain ⟨g, hgH, hgnon2⟩ := exists_not_isPGroup_sup_conj_of_not_le_pCore hASH hA2 hAne
   have hWnorm : H ≤ Subgroup.normalizer (W : Set G) := by
     rw [hW]
@@ -426,7 +422,7 @@ theorem six_nine_two_core {M V H S A : Subgroup G}
     exact ((Subgroup.mem_centralizer_iff.1 (heC_of_Q (hE_le_Q he)) b (hBginv_le_W hb))).symm
   have hBg_le_M : conjSubgroup B g ≤ M := hBg_le_CGE.trans hCGE
   have hBginv_le_M : conjSubgroup B g⁻¹ ≤ M := hBginv_le_CGE.trans hCGE
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hnotVg : ¬ conjSubgroup V g ≤ M :=
     not_conjSubgroup_le_normalizer_of_not_isPGroup hV2 hAV hM hgnon2
   have hnotVMg : ¬ V ≤ conjSubgroup M g :=
@@ -448,9 +444,9 @@ theorem six_nine_two_core {M V H S A : Subgroup G}
     · intro h; exact absurd rfl h
     · intro h; exact absurd rfl h
   have hrkB : rk ↥V = E3.mQuot V B + rk ↥B := by
-    have h := E3.card_eq_two_pow_mul (B2F.isPGroup_of_isElemAbelian hV)
+    have h := E3.card_eq_two_pow_mul (G92.isPGroup_two_of_elem hV)
       (inf_le_left.trans hAV : B ≤ V)
-    rw [card_eq_two_pow_of_isPGroup (B2F.isPGroup_of_isElemAbelian hV),
+    rw [card_eq_two_pow_of_isPGroup (G92.isPGroup_two_of_elem hV),
       card_eq_two_pow_of_isPGroup hB2, ← pow_add] at h
     exact Nat.pow_right_injective (le_refl 2) h
   have hTwoFirst : TwoFirst n M V g := by
@@ -487,9 +483,9 @@ theorem six_nine_two_core {M V H S A : Subgroup G}
       have h1 : rk ↥(conjSubgroup V g) = E3.mQuot (conjSubgroup V g) (conjSubgroup B g) +
           rk ↥(conjSubgroup B g) := by
         have h := E3.card_eq_two_pow_mul
-          (E3.isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV) g)
+          (E3.isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV) g)
           (E3.conjSubgroup_mono_left g (inf_le_left.trans hAV) : conjSubgroup B g ≤ conjSubgroup V g)
-        rw [card_eq_two_pow_of_isPGroup (E3.isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV) g),
+        rw [card_eq_two_pow_of_isPGroup (E3.isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV) g),
           card_eq_two_pow_of_isPGroup hBg2, ← pow_add] at h
         exact Nat.pow_right_injective (le_refl 2) h
       rw [E3.rk_conjSubgroup] at h1

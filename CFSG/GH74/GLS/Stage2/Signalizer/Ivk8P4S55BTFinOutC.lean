@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinGlue
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,16 +11,6 @@ open Subgroup CFSG FinGlue
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer inner_normal)
 
 namespace FinOut
-
-theorem card_outer_le {G : Type} [Group G] [Finite G] (hc : center G = ⊥)
-    (h : Nat.card (MulAut G) ≤ 2 * Nat.card G) : Nat.card (Outer G) ≤ 2 := by
-  have hinn : Nat.card (inner G) = Nat.card G :=
-    (Nat.card_congr (MonoidHom.ofInjective (conj_injective_of_center' hc)).toEquiv).symm
-  have hcard := (inner G).card_eq_card_quotient_mul_card_subgroup
-  rw [hinn] at hcard
-  have hpos : 0 < Nat.card G := Nat.card_pos
-  have : Nat.card (Outer G) * Nat.card G ≤ 2 * Nat.card G := hcard ▸ h
-  exact Nat.le_of_mul_le_mul_right this hpos
 
 theorem exists_conj_of_orderOf {Y : Type} [Group Y] [Finite Y] (hO : Nat.card (Outer Y) ≤ 2)
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x : MulAut Y} (hx : orderOf x = p) :

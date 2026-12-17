@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2207
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24H03
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -651,7 +654,7 @@ theorem B_isElemAbelian
     (hs : Q3T8.Asc77.Hyp23Setting Ω K K' z) (hd : Q3T8.Asc77.Hyp23bData Ω K K'
     W z u e g) :
     IsElemAbelian 2 (Subgroup.closure ({u * e, u, z} : Set G)) := by
-  have hcomm := T7A.commutes_closure (Q3T8.Asc77.T7K.comm_gen hs hd)
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm (Q3T8.Asc77.T7K.comm_gen hs hd)
   have hue : u * e = e * u := comm_e_of_mem_W hd hd.huW
   have hsq : ∀ a ∈ ({u * e, u, z} : Set G), a * a = 1 := by
     intro a ha
@@ -664,7 +667,7 @@ theorem B_isElemAbelian
     · exact hs.hz.sq
   refine ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
   rw [pow_two]
-  exact T7A.sq_closure hsq (Q3T8.Asc77.T7K.comm_gen hs hd) x hx
+  exact sq_closure hsq (Q3T8.Asc77.T7K.comm_gen hs hd) x hx
 
 theorem B_natCard
     (hs : Q3T8.Asc77.Hyp23Setting Ω K K' z) (hd : Q3T8.Asc77.Hyp23bData Ω K K' W z u
@@ -709,7 +712,7 @@ theorem B_natCard
   have hinf : Subgroup.closure ({u, z} : Set G) ⊓ Subgroup.zpowers e = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases T7A.eq_one_or_eq_of_mem_zpowers he2 hx.2 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two he2 hx.2 with h1 | h1
     · rw [h1]
       exact Subgroup.one_mem _
     · exfalso
@@ -722,7 +725,7 @@ theorem B_natCard
         · exact Subgroup.mem_sup_left hs.hz.mem
       rw [← h1]
       exact hle hx.1
-  have hN := T7A.card_sup_mul_card_inf (T7A.le_normalizer_of_commutes hcomm)
+  have hN := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer (T7A.le_normalizer_of_commutes hcomm)
   rw [hinf, Subgroup.card_bot, Nat.card_zpowers, he2, hD.1, mul_one] at hN
   rw [hcl, sup_comm, hN]
   norm_num
@@ -786,7 +789,7 @@ theorem c23_4X_of_tsf
   have hz' : IsUniqueInvolution K' z := isUniqueInvolution_of_mem_twinSet hz hs.hK'
   have hBelow : Q3T8.Generic.CITBelowU (Nat.card G) := hst.below
   have hcpg : IsPGroup 2 (Subgroup.zpowers e) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hd.he2
+      isPGroup_two_zpowers_of_sq hd.he2
   obtain ⟨R, R', b, b', hR, hR', hRD, hR'D, hRR', hbR, hb'R', hb4, hb'4, hu⟩ :=
       Q3T8.Asc77.T7H.layer_frame hs hd
 
@@ -830,11 +833,11 @@ theorem c23_4X_of_tsf
 
   have hbK : b ∈ K := hR.1 hbR
   have hb'K' : b' ∈ K' := hR'.1 hb'R'
-  have hbb : b * b = z := T7A.sq_eq_of_orderOf_four hz hbK hb4
-  have hb'b' : b' * b' = z := T7A.sq_eq_of_orderOf_four hz' hb'K' hb'4
+  have hbb : b * b = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hbK hb4
+  have hb'b' : b' * b' = z := Uniform.U4.mul_self_eq_of_orderOf_four hz' hb'K' hb'4
   have hzc : ∀ x ∈ K, z * x = x * z := fun x hx => hz.commute_of_mem hx
   have hzKe : z ∈ Q3T8.Asc77.ExactLayer.exactCore e K :=
-      (Q3T8.Asc77.T7H.isUniqueInvolution_exactCore hΩ hcpg hKt hz).mem
+      (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hKt hz).mem
   obtain ⟨b₁, hb₁, ob₁, hub₁, hbc⟩ : ∃ b₁ ∈ Q3T8.Asc77.ExactLayer.exactCore e K, b₁ * b₁ = z ∧ u =
       b₁ * b' ∧
       ∀ r ∈ R, r * b₁ = b₁ * r → r * b = b * r := by
@@ -893,7 +896,7 @@ theorem c23_4X_of_tsf
     intro hsub
     obtain ⟨x, -, y, -, hxy⟩ := hQ.exists_not_commute
     have hecen : e ∈ Subgroup.center G := hsub (Set.mem_singleton e)
-    exact hd.he1 (T7B.eq_one_of_central ⟨x, y, hxy⟩ (fun g' => Subgroup.mem_center_iff.mp hecen g'))
+    exact hd.he1 (T7A.eq_one_of_central ⟨x, y, hxy⟩ (fun g' => Subgroup.mem_center_iff.mp hecen g'))
   have hperp : KPerp Ω K = {K, K'} := hs.perp
   have hperp' : KPerp Ω K' = {K', K} := by
     rw [hs.perp_of_twin hs.hK', Set.pair_comm]

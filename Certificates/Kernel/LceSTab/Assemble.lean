@@ -14,9 +14,6 @@ namespace CFSG.Certificates.LCE
 
 open CFSG.KC CFSG.KC.LceS CFSG.KC.Loop
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem runFacts_append (blk WT : Nat → Nat) (INV nC L : Nat) : ∀ (l1 l2 : List Nat) (x : Nat),
     runFacts blk WT INV nC L (List.append l1 l2) x =
       runFacts blk WT INV nC L l2 (runFacts blk WT INV nC L l1 x)
@@ -24,7 +21,7 @@ theorem runFacts_append (blk WT : Nat → Nat) (INV nC L : Nat) : ∀ (l1 l2 : L
   | C :: l1, l2, x => by
     change strictN (runChunk blk WT INV nC L C x) (runFacts blk WT INV nC L (List.append l1 l2)) =
       runFacts blk WT INV nC L l2 (strictN (runChunk blk WT INV nC L C x) (runFacts blk WT INV nC L l1))
-    rw [strictN_eq, strictN_eq]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
     exact runFacts_append blk WT INV nC L l1 l2 _
 
 theorem facts_step (blk WT : Nat → Nat) (INV nC L : Nat) (l1 l2 : List Nat) (x y z : Nat)
@@ -41,7 +38,7 @@ theorem runCover_append (blk LVs : Nat → Nat) (nf L : Nat) : ∀ (l1 l2 : List
   | C :: l1, l2, x => by
     change strictN (covChunk blk LVs nf L C x) (runCover blk LVs nf L (List.append l1 l2)) =
       runCover blk LVs nf L l2 (strictN (covChunk blk LVs nf L C x) (runCover blk LVs nf L l1))
-    rw [strictN_eq, strictN_eq]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
     exact runCover_append blk LVs nf L l1 l2 _
 
 theorem cover_step (blk LVs : Nat → Nat) (nf L : Nat) (l1 l2 : List Nat) (x y z : Nat)
@@ -50,10 +47,6 @@ theorem cover_step (blk LVs : Nat → Nat) (nf L : Nat) (l1 l2 : List Nat) (x y 
     Nat.beq (runCover blk LVs nf L (List.append l1 l2) x) z = true := by
   rw [Nat.beq_eq] at h1 h2 ⊢
   rw [runCover_append, h1, h2]
-
-theorem andB_intro {a b : Bool} (ha : a = true) (hb : b = true) : andB a b = true := by
-  rw [ha, hb]
-  rfl
 
 theorem andB_right {a b : Bool} (h : andB a b = true) : b = true := by
   cases a
@@ -73,7 +66,7 @@ theorem chunkLoop_append (g : Nat → Nat → Nat) : ∀ (l1 l2 : List Nat) (x :
       List.rec (motive := fun _ => Nat → Nat) (fun S => S) (fun C _ ih S => strictN (g C S) ih) l2
         (strictN (g C x) (List.rec (motive := fun _ => Nat → Nat) (fun S => S)
           (fun C _ ih S => strictN (g C S) ih) l1))
-    rw [strictN_eq, strictN_eq]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
     exact chunkLoop_append g l1 l2 _
 
 theorem loop_join (F : List Nat → Nat → Nat)

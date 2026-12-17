@@ -72,14 +72,6 @@ public theorem Subgroup.le_centralizer_sup_of_le_centralizers
   · exact Subgroup.mem_centralizer_iff.mp (hRA hr) x hxA
   · exact Subgroup.mem_centralizer_iff.mp (hRB hr) x hxB
 
-public theorem Subgroup.le_normalizer_inf
-    {G : Type*} [Group G] {A H K : Subgroup G}
-    (hAH : A ≤ Subgroup.normalizer (H : Set G))
-    (hAK : A ≤ Subgroup.normalizer (K : Set G)) :
-    A ≤ Subgroup.normalizer (H ⊓ K : Set G) := by
-  intro a ha
-  exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hAH ha, hAK ha⟩
-
 public lemma CFSG.pPrimeCore_le_centralizer_of_normal_pgroup {G : Type*} [Group G] [Finite G]
     (p : ℕ) [Fact p.Prime] (R : Subgroup G) [R.Normal] (hRp : IsPGroup p (↥R)) :
     pPrimeCore p G ≤ Subgroup.centralizer (R : Set G) := by
@@ -575,3 +567,90 @@ public theorem CFSG.centralizer_sylow_subgroup_le_op_p_prime_p_of_solvable
       Subgroup.centralizer (TG : Set G) ≤ Subgroup.comap q (pCore p (G ⧸ M)) :=
     (Subgroup.map_le_iff_le_comap).1 hmap_cent_le
   simpa [TG, Op_p'p, q, M] using hcent_le_comap
+
+namespace CFSG.LocalAnalysis.RankThreeUC
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.mem_normalizer_zpowers_of_mul_eq_mul {v c : G} (h : v * c = c * v) :
+    c ∈ normalizer ((zpowers v : Subgroup G) : Set G) := by
+  refine centralizer_le_normalizer _ ?_
+  rw [mem_centralizer_iff]
+  intro y hy
+  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
+  exact (Commute.zpow_left (show Commute v c from h) k).eq
+
+end CFSG.LocalAnalysis.RankThreeUC
+
+namespace CFSG.BenderSuzuki.PFchapter2
+
+public theorem chapter2_claim17_commutative
+    {G : Type*} [Group G] (P Sigma Z1 LV : Subgroup G)
+    (hPcard : Nat.card P = 3)
+    (hP_le_LV : P ≤ LV)
+    (hcenter : LV ⊓ Subgroup.centralizer (LV : Set G) = Z1 ⊔ Sigma) :
+    IsMulCommutative (Z1 ⊔ P ⊔ Sigma : Subgroup G) := by
+  let A : Subgroup G := Z1 ⊔ Sigma
+  have hA_le_LV : A ≤ LV := by
+    change Z1 ⊔ Sigma ≤ LV
+    rw [← hcenter]
+    exact inf_le_left
+  have hA_le_CLV : A ≤ Subgroup.centralizer (LV : Set G) := by
+    change Z1 ⊔ Sigma ≤ Subgroup.centralizer (LV : Set G)
+    rw [← hcenter]
+    exact inf_le_right
+  let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  let : IsMulCommutative P :=
+    (isCyclic_of_prime_card hPcard).isMulCommutative
+  have hA_le_CA : A ≤ Subgroup.centralizer (A : Set G) := by
+    intro a ha
+    rw [Subgroup.mem_centralizer_iff]
+    intro b hb
+    exact Subgroup.mem_centralizer_iff.mp (hA_le_CLV ha) b (hA_le_LV hb)
+  have hA_le_CP : A ≤ Subgroup.centralizer (P : Set G) := by
+    intro a ha
+    rw [Subgroup.mem_centralizer_iff]
+    intro b hb
+    exact Subgroup.mem_centralizer_iff.mp (hA_le_CLV ha) b (hP_le_LV hb)
+  have hP_le_CA : P ≤ Subgroup.centralizer (A : Set G) := by
+    intro p hp
+    rw [Subgroup.mem_centralizer_iff]
+    intro a ha
+    exact (Subgroup.mem_centralizer_iff.mp (hA_le_CP ha) p hp).symm
+  have hP_le_CP : P ≤ Subgroup.centralizer (P : Set G) :=
+    Subgroup.le_centralizer_iff_isMulCommutative.mpr inferInstance
+  have hA_le_Csup :
+      A ≤ Subgroup.centralizer ((A ⊔ P : Subgroup G) : Set G) :=
+    Subgroup.le_centralizer_sup_of_le_centralizers hA_le_CA hA_le_CP
+  have hP_le_Csup :
+      P ≤ Subgroup.centralizer ((A ⊔ P : Subgroup G) : Set G) :=
+    Subgroup.le_centralizer_sup_of_le_centralizers hP_le_CA hP_le_CP
+  rw [show Z1 ⊔ P ⊔ Sigma = A ⊔ P by
+    simp only [A]
+    ac_rfl]
+  exact Subgroup.le_centralizer_iff_isMulCommutative.mp
+    (sup_le hA_le_Csup hP_le_Csup)
+
+end CFSG.BenderSuzuki.PFchapter2
+
+namespace CFSG.LocalAnalysis.ComponentInitial.SuzukiEightZStar
+open Subgroup
+variable {G : Type*} [Group G] {L : Subgroup G}
+
+public theorem _root_.CFSG.SeitzReduction.LinearPilot.le_normalizer_centralizer_self' :
+    L ≤ normalizer (centralizer (L : Set G) : Set G) :=
+  le_trans (le_centralizer_iff.2 le_rfl) (centralizer_le_normalizer _)
+
+end CFSG.LocalAnalysis.ComponentInitial.SuzukiEightZStar
+
+namespace CFSG.LocalAnalysis.SteinbergBV.OneOrTwoLayer
+open Subgroup
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem le_normalizer_of_le_centralizer {N X : Subgroup G}
+    (h : X ≤ centralizer (N : Set G)) : X ≤ normalizer (N : Set G) :=
+  h.trans (centralizer_le_normalizer _)
+
+end CFSG.LocalAnalysis.SteinbergBV.OneOrTwoLayer

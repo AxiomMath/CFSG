@@ -1,8 +1,10 @@
 module
 
-public import Certificates.Certificate7192
 public import CFSG.Assembly.Defs
 public import CFSG.Quasithin.H13.L32NG5Model
+import CFSG.Init.Data.List.Basic
+import Certificates.Kernel.H13.G5A
+public import CFSG.Quasithin.H13.L32A1410Inputs
 
 public section
 
@@ -10,17 +12,12 @@ namespace CFSG.Quasithin.H13.G5ACert
 
 open Mat8Cert CFSG.Quasithin.H13.L1442M S7Cert S8Cert G5Cert CFSG.Quasithin
 
-theorem g5aCheck_eq : g5aCheck = true :=
-  Certificates.certificate7192
-
 theorem g5aCheck_parts :
     basicAB = true ∧ pAB = true ∧ ovAB = true ∧ oAB = true ∧ kAB = true := by
-  have h := g5aCheck_eq
+  have h := CertificateChecks.KernelH13.g5aCheck_true
   simp only [g5aCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, h3, h4, h5⟩
-
-theorem mem_tf (b : Bool) : b ∈ [true, false] := by cases b <;> simp
 
 theorem gSAG_cols : gSAG = [colsOf (g5s0 : Matrix (Fin 8) (Fin 8) (ZMod 2)),
     colsOf (g5s1 : Matrix (Fin 8) (Fin 8) (ZMod 2)),

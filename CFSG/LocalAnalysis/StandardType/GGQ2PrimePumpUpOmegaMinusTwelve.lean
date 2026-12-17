@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGQ2PrimePumpUpTwelveLin
 import CFSG.LocalAnalysis.StandardType.GGRawAutRestCore
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanO10CentOut
 import CFSG.RankThree.PartOne.S11d.LieCentralizerPOmega
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -49,47 +50,6 @@ private theorem exists_omegaMinus_model {K : Type} [Group K] (hZ : center K = �
     exact (ψ k).2
   · intro hg
     exact ⟨ψ.symm ⟨g, hg⟩, by simp⟩
-
-private theorem inner_of_card_outer_dvd_two {L : Type*} [Group L] [Finite L]
-    (hL : Nat.card (Outer L) ∣ 2) {ζ : MulAut L} (hζ : ζ ^ 3 = 1) {Q : Subgroup (MulAut L)}
-    (hQ : Nat.card Q = 4) (hζQ : ζ ∈ normalizer (Q : Set (MulAut L)))
-    (hfpf : ∀ q ∈ Q, ζ * q * ζ⁻¹ = q → q = 1) : ζ ∈ inner L ∧ Q ≤ inner L := by
-  have : Finite (MulAut L) :=
-    Finite.of_injective (fun e : MulAut L => (e : L → L)) fun a b h => MulEquiv.ext (congrFun h)
-  set π := QuotientGroup.mk' (inner L)
-  have hπ : ∀ g, π g = 1 ↔ g ∈ inner L := fun g => QuotientGroup.eq_one_iff g
-  refine ⟨?_, ?_⟩
-  · refine CFSG.StandardType.RawAut.mem_inner_of_isPGroup_outer ?_ (by decide) hζ
-    rcases (Nat.dvd_prime Nat.prime_two).1 hL with h | h
-    · exact IsPGroup.of_card (n := 0) (by rw [h, pow_zero])
-    · exact IsPGroup.of_card (n := 1) (by rw [h, pow_one])
-  · let πQ : Q →* Outer L := π.comp Q.subtype
-    have hkr := Subgroup.card_ker_mul_card_range πQ
-    have hrange : Nat.card πQ.range ∣ 2 := (card_subgroup_dvd_card _).trans hL
-    have hmemker : ∀ q : Q, q ∈ πQ.ker ↔ (q : MulAut L) ∈ inner L := fun q => hπ q
-    rw [hQ] at hkr
-    have hker : Nat.card πQ.ker = 4 ∨ Nat.card πQ.ker = 2 := by
-      rcases (Nat.dvd_prime Nat.prime_two).1 hrange with h | h <;> rw [h] at hkr <;> omega
-    rcases hker with h4 | h2
-    · have htop : πQ.ker = ⊤ := Subgroup.eq_top_of_card_eq _ (h4.trans hQ.symm)
-      intro q hq
-      exact (hmemker ⟨q, hq⟩).1 (htop ▸ mem_top _)
-    · exfalso
-      obtain ⟨x, hx1, hxu⟩ := (Nat.card_eq_two_iff' (1 : πQ.ker)).1 h2
-      have hxinn : ((x : Q) : MulAut L) ∈ inner L := (hmemker x).1 x.2
-      set q : MulAut L := ((x : Q) : MulAut L)
-      have hqQ : q ∈ Q := (x : Q).2
-      have hq1 : q ≠ 1 := fun h => hx1 (Subtype.ext (Subtype.ext h))
-      have hq'Q : ζ * q * ζ⁻¹ ∈ Q := (mem_normalizer_iff.1 hζQ q).1 hqQ
-      have hq'inn : ζ * q * ζ⁻¹ ∈ inner L := (inner_normal L).conj_mem q hxinn ζ
-      let x' : πQ.ker := ⟨⟨ζ * q * ζ⁻¹, hq'Q⟩, (hmemker _).2 hq'inn⟩
-      have hx'1 : x' ≠ 1 := fun h => hq1 (by
-        have h' : ζ * q * ζ⁻¹ = 1 := congrArg (fun u : πQ.ker => ((u : Q) : MulAut L)) h
-        calc q = ζ⁻¹ * (ζ * q * ζ⁻¹) * ζ := by group
-          _ = 1 := by rw [h']; group)
-      have hxx : x' = x := hxu x' hx'1
-      have hfix : ζ * q * ζ⁻¹ = q := congrArg (fun u : πQ.ker => ((u : Q) : MulAut L)) hxx
-      exact hq1 (hfpf q hqQ hfix)
 
 private theorem mem_normalizer_comap_conj {L : Type} [Group L] {Q : Subgroup (MulAut L)} {g : L}
     (hg : MulAut.conj g ∈ normalizer (Q : Set (MulAut L))) :
@@ -162,7 +122,7 @@ theorem pumpUpOmegaMinusTwelveInput_holds :
     obtain ⟨-, hc | ⟨h0, -⟩⟩ := h.Wk_model
     · exact hc
     · omega
-  have : IsSimpleGroup Wk := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hWkcl
+  have : IsSimpleGroup Wk := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hWkcl
   have hWkc : Nat.card Wk = 25920 :=
     CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_four_two hWkcl
   let eWk : Wk ≃* Wk.map φ := Wk.equivMapOfInjective φ hφ
@@ -182,11 +142,11 @@ theorem pumpUpOmegaMinusTwelveInput_holds :
     obtain ⟨-, hc | ⟨h0, -⟩⟩ := h.W_model
     · exact hc
     · omega
-  have : IsSimpleGroup W := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hWcl
+  have : IsSimpleGroup W := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hWcl
   have hWcK : Nat.card W = 13685760 :=
     CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_five_two hWcl
   have hWZK : Subgroup.center W = ⊥ :=
-    CFSG.EvenSporadicStandard.HypOne.center_eq_bot_of_isSimpleGroup (by rw [hWcK]; norm_num)
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hWcK]; norm_num)
   have hcentg : ∀ p ∈ PQ, (w * z ^ j) * p = p * (w * z ^ j) := fun p hp => by
     have h1 := (mem_centralizer_iff.1 h.ξ_Q) _ hp
     rw [hξ', ← map_mul, ← map_mul] at h1

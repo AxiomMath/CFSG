@@ -232,8 +232,6 @@ theorem hypsH : HypsH mclFiveDataP KH (r32 ZP) (r32 ZX) (r32 CZ) where
   hGen := fun i hi => ⟨Nat.eq_of_beq_eq_true (band_e ((PK.allN_iff.1 k_gen) i hi)).1,
     fun j hj => (PK.allN_iff.1 (band_e ((PK.allN_iff.1 k_gen) i hi)).2) j hj⟩
 
-theorem mcl_heis : checkHeis mclFiveDataP = true := checkHeis_of hypsH
-
 end CertificateChecks.KernelMaxD2.McLP
 
 end

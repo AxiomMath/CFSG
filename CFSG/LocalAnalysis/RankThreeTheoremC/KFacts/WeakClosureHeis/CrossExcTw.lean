@@ -18,11 +18,6 @@ open CFSG.RankThree.Chevalley
 open CFSG.RankThree.PartOne.K128
   (sylowShape_D4 pRank_le_one_D4_twelve dvd_phiNat_of_dvd_cycloVal)
 
-private theorem degCountTw_eq_two' {e : ℕ} (h : degCountTw e = 2) : e = 3 ∨ e = 4 := by
-  have h60 := le_sixty_of_degCountTw_pos (e := e) (by omega)
-  have key : ∀ e ≤ 60, degCountTw e = 2 → e = 3 ∨ e = 4 := by decide
-  exact key e h60 h
-
 section TwistedE6
 
 private theorem sdAt_twistedE6_group {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (F : Type) [Field F]

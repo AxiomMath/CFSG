@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13Reduce
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma313
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7SuzTau
 public import CFSG.GroupTheory.ThompsonIndexTwo
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -102,7 +103,7 @@ theorem factorization_centralizer_quotient_add_le {x : Q} (hx : x * x = 1)
   have hv := congrArg (fun n => n.factorization 2) hD'
   rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
     Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne'] at hv
-  simp only [Finsupp.add_apply] at hv
+  simp only [add_apply] at hv
   have hr : (Nat.card φ.range).factorization 2 ≤ 1 := by
     have hpos : 0 < Nat.card φ.range := Nat.card_pos
     interval_cases h : Nat.card φ.range
@@ -477,7 +478,7 @@ theorem false_of_sylow_card_four [Group.IsPerfect Q] (hZ2 : 2 ∣ Nat.card ↥(c
         (T' : Subgroup (Q ⧸ center Q)) := T'.maximal_isPGroup.2 hsup le_sup_left
     have hgmW : g ^ m ∈ W := by
       have h : g ^ m ∈ (T' : Subgroup (Q ⧸ center Q)) ⊔ zpowers (g ^ m) :=
-        mem_sup_right (mem_zpowers (g ^ m))
+        Subgroup.mem_sup_right (mem_zpowers (g ^ m))
       exact heq h
     rw [mem_centralizer_iff]
     intro t ht
@@ -609,7 +610,7 @@ theorem false_of_sylow_card_four [Group.IsPerfect Q] (hZ2 : 2 ∣ Nat.card ↥(c
     obtain ⟨w', hw', hwz'⟩ := hdec y' hy'
     have e1 : y = w * (w⁻¹ * y) := by group
     have e2 : y' = w' * (w'⁻¹ * y') := by group
-    rw [e1, e2, commutatorElement_def, Sol76.commutator_mul_mul_eq
+    rw [e1, e2, commutatorElement_def, mul_commutator_mul_eq
       (mem_center_iff.mp hwz w').symm
       (mem_center_iff.mp hwz' _)
       (mem_center_iff.mp hwz' w⁻¹).symm]

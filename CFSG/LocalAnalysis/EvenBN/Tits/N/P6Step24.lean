@@ -46,7 +46,7 @@ theorem step24_of_tail
     rw [h2, ht2] at h1
     exact hd.s56_z_ne_one h1.symm
   have htV : d.t ∉ d.s56V := fun htV =>
-    hz0t ((hd.s56_V_shape h49 hz).2.2.2.2.1 z₀ (mem_sup_right (mem_zpowers z₀)) d.t htV)
+    hz0t ((hd.s56_V_shape h49 hz).2.2.2.2.1 z₀ (Subgroup.mem_sup_right (mem_zpowers z₀)) d.t htV)
   have heps : ∀ e ∈ d.E, ∃ v ∈ d.s56V, v * d.t * v⁻¹ = d.t * e := fun e he => by
     obtain ⟨v, hv, hve⟩ := hd.s56_V_eps_surj h49 hz e he
     exact ⟨v, hv, by rw [hd.s56_conj_t v, hve]⟩
@@ -58,7 +58,7 @@ theorem step24_of_tail
     · exfalso
       have hV : IsElemAbelian 2 d.s56V := by
         rw [hVk]
-        exact P6.isElemAbelian_map_conj hP1 k
+        exact StandardType.GGSFCore.isElemAbelian_map_conj hP1 k
       have hz0sq : z₀ * z₀ = 1 := by rw [← sq]; exact hV.2 z₀ hz0V
       have hzsq : d.z * d.z = 1 := by rw [← sq, ← hd.s56_orderOf_z, pow_orderOf_eq_one]
       have hzV : d.z ∈ d.s56V := hEV hzE
@@ -71,10 +71,10 @@ theorem step24_of_tail
         exact (Commute.zpow_left (show Commute d.z d.t from hEc d.z hzE) n).eq
       have hZ4 : Nat.card (Zz d z₀) = 4 := by
         have hn : ∀ p ∈ zpowers d.z, z₀ * p * z₀⁻¹ ∈ zpowers d.z := fun p hp => by
-          have hpV : p ∈ d.s56V := hZV (mem_sup_left hp)
+          have hpV : p ∈ d.s56V := hZV (Subgroup.mem_sup_left hp)
           have : z₀ * p * z₀⁻¹ = p := by
             rw [mul_inv_eq_iff_eq_mul]
-            exact P6.mul_comm_of_isElemAbelian hV hz0V hpV
+            exact StandardType.a8nr_comm_of_mem hV hz0V hpV
           rwa [this]
         have h := P6.card_sup_zpowers hz0sq hn hznot
         rw [hd.s56_card_zpowers_z] at h

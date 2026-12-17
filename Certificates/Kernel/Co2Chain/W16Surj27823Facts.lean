@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Co2Chain.W16Surj27823
 public import CFSG.Certificates.Kernel.BfsPinSetSound
 public import CFSG.Certificates.Kernel.J2CoverSnd.Packed
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -23,8 +24,6 @@ theorem testBit_maskL : ∀ (l : List Nat) (x : Nat), (maskL l).testBit x = deci
       simp
     · simp [h, List.mem_cons, Ne.symm h]
 
-theorem lt_of_blt' {a b : Nat} (h : Nat.blt a b = true) : a < b := by simpa using h
-
 theorem sameSet_of_mask {S T : Array Nat} (h : maskL S.toList = maskL T.toList)
     (hs : S.size = T.size) : sameSet S T = true := by
   have hm : ∀ x, x ∈ S.toList ↔ x ∈ T.toList := fun x => by
@@ -41,7 +40,7 @@ theorem imgL_list (G : Nat) : ∀ l : List Nat, (∀ x ∈ l, x < 128) →
   | x :: l, h => by
     change Nat.lor (Nat.shiftLeft 1 ((unpack 128 8 G)[x]!)) (maskL (l.map fun x =>
       (unpack 128 8 G)[x]!)) = Nat.lor (Nat.shiftLeft 1 (pg 8 (mask 8) G x)) (imgL G l)
-    rw [unpack_get' (h x List.mem_cons_self),
+    rw [SporSch.unpack_getT (h x List.mem_cons_self),
       imgL_list G l (fun y hy => h y (List.mem_cons_of_mem _ hy))]
 
 theorem om_eq {j : Nat} (hj : j < 216) : OM j = maskL omegaSets[j]!.toList :=
@@ -121,7 +120,7 @@ theorem treeOK_of {r : Nat} (hr : r < 10) (h : treeK' r = true) : treeOK r = tru
     have hw := allN_spec h4 j hj'
     simp only [Bool.and_eq_true] at hw
     rw [List.any_eq_true]
-    exact ⟨_, List.mem_range.2 (lt_of_blt' hw.1), hw.2⟩
+    exact ⟨_, List.mem_range.2 (CFSG.lt_of_blt hw.1), hw.2⟩
 
 theorem omega_ok : omegaClosed = true := by
   unfold omegaClosed
@@ -136,9 +135,9 @@ theorem omega_ok : omegaClosed = true := by
   have hc := allN_spec (allN_spec kClosed gi hgi') j hj'
   rw [bAnd_iff] at hc
   rw [List.any_eq_true]
-  refine ⟨_, List.mem_range.2 (lt_of_blt' hc.1), ?_⟩
+  refine ⟨_, List.mem_range.2 (CFSG.lt_of_blt hc.1), ?_⟩
   rw [unpack_eq_of_bindArrK (allN_spec kStrong gi hgi')]
-  exact same_of hj' (lt_of_blt' hc.1) hc.2
+  exact same_of hj' (CFSG.lt_of_blt hc.1) hc.2
 
 theorem g0_ok : g0Check = true := by
   unfold g0Check
@@ -165,8 +164,8 @@ theorem g0_ok : g0Check = true := by
           Nat.beq (imgL (G0 g0Par[j]!.2) omegaSets[g0Par[j]!.1]!.toList) (OM j))) = true := h
       simp only [bAnd_iff] at h'
       obtain ⟨p1, p2, p3⟩ := h'
-      have p1' := lt_of_blt' p1
-      have p2' := lt_of_blt' p2
+      have p1' := CFSG.lt_of_blt p1
+      have p2' := CFSG.lt_of_blt p2
       right
       refine ⟨⟨p1', p2'⟩, ?_⟩
       rw [g0_eq p2']

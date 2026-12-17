@@ -1,14 +1,14 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res6ProofMat
+import CFSG.Init.Core
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec21.Item2130Res7Proof
 
 open Matrix
-open CFSG.RankThree.PartTwo.Sec21.Item2130Res6Proof (mul_apply_of_distinct
-  eq_or_eq_or_eq_of_distinct)
+open CFSG.RankThree.PartTwo.Sec21.Item2130Res6Proof (mul_apply_of_distinct)
 
 variable {K : Type} [Field K]
 

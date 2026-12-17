@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.AlgebraicGroups.OddG2F4E8AllInvolutionComponents
 public import CFSG.LieType.AlgebraicGroups.RationalInnerInvolutionFixedComponents
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -9,20 +10,6 @@ namespace CFSG.LieType.AlgebraicGroups
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-theorem isAlgebraic_zmod_of_isAlgClosure (p : ℕ) [Fact p.Prime] (K : Type) [Field K] [Finite K]
-    [CharP K p] (L : Type) [Field L] [Algebra K L] [IsAlgClosure K L] [CharP L p] :
-    letI := ZMod.algebra L p; Algebra.IsAlgebraic (ZMod p) L := by
-  let _ : Algebra (ZMod p) L := ZMod.algebra L p
-  let _ : Algebra (ZMod p) K := ZMod.algebra K p
-  have : IsScalarTower (ZMod p) K L := IsScalarTower.of_algebraMap_eq fun x => by
-    have h : algebraMap (ZMod p) L = (algebraMap K L).comp (algebraMap (ZMod p) K) :=
-      Subsingleton.elim _ _
-    exact RingHom.congr_fun h x
-  have : Module.Finite (ZMod p) K := Module.Finite.of_finite
-  have : Algebra.IsAlgebraic (ZMod p) K := Algebra.IsAlgebraic.of_finite (ZMod p) K
-  have : Algebra.IsAlgebraic K L := IsAlgClosure.isAlgebraic
-  exact Algebra.IsAlgebraic.trans (ZMod p) K L
 
 theorem isPComponent_subgroupOf_of_eq {G : Type*} [Group G] {ℓ : ℕ} {A B L : Subgroup G}
     (h : A = B) (hL : CFSG.IsPComponent ℓ (L.subgroupOf B)) :
@@ -98,7 +85,7 @@ theorem E7_inner_diagonal_involution_fixed_p_components
   have hxG : x ∈ adjointGroup .E7 L :=
     mul_mem hgG (exceptional_Lang_adjoint_diagonal_lift .E7 L b).1
   have hdb : baseChangeGL ι (rootDiagUnit .E7 a) = rootDiagUnit .E7 b :=
-    baseChangeGL_rootDiagUnit ι a
+    SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hxconj : ∀ h : adjointGroup .E7 K,
       x * baseChangeGL ι (h : ModGL .E7 K) * x⁻¹ = baseChangeGL ι (α h : ModGL .E7 K) := by
     intro h
@@ -136,7 +123,7 @@ theorem E7_inner_diagonal_involution_fixed_p_components
         (x * (x * baseChangeGL ι h * x⁻¹) * x⁻¹) * (x * x) := by group
       _ = baseChangeGL ι h * (x * x) := by rw [h1, h2]
   obtain ⟨h7, -, -⟩ := e7_twisted_e6_triality_rational_inner_involution_fixed_p_components p L
-    hp2 (isAlgebraic_zmod_of_isAlgClosure p K L) n n.pos
+    hp2 (RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K L) n n.pos
   have hF1 : frobTwistGL .E7 L p n 1 = Units.map (entrywiseHom Fr) :=
     MonoidHom.ext fun y => by rw [frobTwistGL_apply, one_mul, inv_one, mul_one]
   have hRR : fixedPointsIn (adjointGroup .E7 L) (frobTwistGL .E7 L p n 1) =

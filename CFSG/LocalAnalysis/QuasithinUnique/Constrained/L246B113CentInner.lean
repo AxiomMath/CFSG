@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113Rank2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -45,27 +46,11 @@ section Inner
 
 variable {S : Type} [Group S] [Finite S]
 
-omit [Finite S] in
-theorem conj_injective_of_center_eq_bot (hc : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [MonoidHom.mem_ker] at hx
-  have hxc : x ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have := congrArg (fun f : MulAut S => f z) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc z * x = (x * z * x⁻¹) * x := by rw [this]
-      _ = x * z := by group
-  rw [hc] at hxc
-  exact hxc
-
 theorem mem_inner_of_odd_of_card (hc : Subgroup.center S = ⊥) {a : ℕ}
     (hcard : Nat.card (MulAut S) = 2 ^ a * Nat.card S) (α : MulAut S)
     (hα : Odd (orderOf α)) : α ∈ inner S := by
   have h1 : Nat.card (inner S) = Nat.card S :=
-    (Nat.card_congr (MonoidHom.ofInjective (conj_injective_of_center_eq_bot hc)).toEquiv).symm
+    (Nat.card_congr (MonoidHom.ofInjective (conj_inj_of_center_bot hc)).toEquiv).symm
   have h2 : Nat.card (inner S) * (inner S).index = Nat.card (MulAut S) :=
     Subgroup.card_mul_index (inner S)
   have hpos : 0 < Nat.card S := Nat.card_pos
@@ -135,7 +120,7 @@ theorem sylowAutTrivial_of_overgroups [IsSimpleGroup S] (hnc : ∃ x y : S, x * 
       have : Nontrivial S := ⟨⟨x, y, fun h => hxy (by rw [h])⟩⟩
       have := hP2.center_nontrivial
       exact (Subgroup.nontrivial_iff_ne_bot _).1 this hcen
-  have hSyl : IsSylowTwoOf P ⊤ := isSylowTwoOf_top_of_sylow P₀
+  have hSyl : IsSylowTwoOf P ⊤ := Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
   have hCh : CharTwo N := hOv P N hSyl hPN hNtop
   have hSN : IsSylowTwoOf P N := isSylowTwoOf_of_le hSyl hPN
   have hcore : pCoreOf 2 N = P :=

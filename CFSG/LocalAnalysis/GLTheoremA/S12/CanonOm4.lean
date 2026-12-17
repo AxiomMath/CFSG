@@ -17,18 +17,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.CanonOm4
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremA.Y10F
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 
-private theorem fixSubgroup_conj_eq {S : Type} [Group S] (a : S) :
-    fixSubgroup (MulAut.conj a) = Subgroup.centralizer ({a} : Set S) := by
-  ext s
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    calc s * a = (a * s * a⁻¹) * a := by rw [h]
-      _ = a * s := by group
-  · intro h
-    calc a * s * a⁻¹ = (s * a) * a⁻¹ := by rw [h]
-      _ = s := by group
-
 private theorem card_quot_of_label_a {X : Type} [Group X] (h : HasLabel X (· = ⟨.A, 5, 2⟩)) :
     Nat.card (X ⧸ Subgroup.center X) = ordA 5 4 := by
   obtain ⟨hΛ, -, hX⟩ := Y10GInnLin.ggHasLabel_of_hasLabel h
@@ -139,7 +127,7 @@ private theorem exists_quot_bound {Γ : Type} [Group Γ] [Finite Γ] {L K : Subg
   ·
     obtain ⟨-, a, ha⟩ := Y10GInnOrthMark.innDiagKind_orth_data hcen
       (Or.inr ⟨htag, by omega, by omega⟩) hin
-    rw [← ha, fixSubgroup_conj_eq] at hKb
+    rw [← ha, u42_fix_conj] at hKb
     have ha5 : a ^ 5 = 1 := by
       have h1 : MulAut.conj (a ^ 5) = 1 := by rw [map_pow, ha, hpow]
       have hz : a ^ 5 ∈ Subgroup.center (↥L ⧸ Subgroup.center ↥L) := by

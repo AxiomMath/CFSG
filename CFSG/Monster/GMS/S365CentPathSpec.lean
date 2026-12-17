@@ -8,14 +8,11 @@ public import CFSG.Monster.GMS.S365CentBasic
 public import CFSG.Monster.GMS.S365Facts
 public import Certificates.Data.CFSGNative.Co1.S365CentPath
 public import CFSG.Monster.GMS.S365CentPathSpecInputs
-public import Certificates.Certificate10037
 public meta import CFSG.Sporadic.Co1.Module.PairsCheck
 public meta import CFSG.Sporadic.Co1.Module.InvData
 public meta import CFSG.Monster.GMS.S365CosetSpec
 public meta import Certificates.Data.CFSGNative.Co1.S365CentPath
-public import Certificates.Certificate10037Base
-public meta import Certificates.Certificate10042Base
-public import Certificates.Certificate10042Base
+import Certificates.Kernel.Co1M.C10037
 
 public section
 
@@ -30,15 +27,12 @@ open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1.Module
   CFSG.Sporadic.Co1.Module.Pairs CFSG.Sporadic.Co1.S365Native CFSG.Sporadic.Co1.InvNative
   CFSG.Sporadic.Co1.S365CentNative
 
-theorem pathCheck_ok : pathCheck = true :=
-  Certificates.certificate10037
-
 theorem cosetElems_fix {gl : ℕ → Co1}
     (hgl : ∀ l < cosetRowsT.size, ∀ u, gl l • toVecD 24 u =
       toVecD 24 (vecMulN 24 cosetRowsT[l]! u)) :
     ∀ l < cosetRowsT.size, gl l • toVecD 24 2 = toVecD 24 2 ∧
       gl l • toVecD 24 4 = toVecD 24 4 := by
-  have hc := pathCheck_ok
+  have hc := CertificateChecks.KernelCo1M.c10037_path
   unfold pathCheck at hc
   simp only [Bool.and_eq_true, beq_iff_eq] at hc
   obtain ⟨⟨⟨⟨-, -⟩, -⟩, hfixall⟩, -⟩ := hc
@@ -57,7 +51,7 @@ theorem exists_translation
     ∃ τ : Co1, τ • toVecD 24 2 = toVecD 24 2 ∧ τ • toVecD 24 4 = toVecD 24 4 ∧
       τ • toVecD 24 cosetBase = toVecD 24 cosetBase + κ := by
   obtain ⟨gl, hgl⟩ := exists_cosetElems
-  have hc := pathCheck_ok
+  have hc := CertificateChecks.KernelCo1M.c10037_path
   unfold pathCheck at hc
   simp only [Bool.and_eq_true, beq_iff_eq] at hc
   obtain ⟨⟨⟨⟨hp1, hp2⟩, hp3⟩, -⟩, -⟩ := hc
@@ -141,7 +135,7 @@ theorem co1FourTV :
 
 theorem ncard_PatSet_ref :
     (PatSet (toVecD 24 2) (toVecD 24 4)).ncard = 1995840 := by
-  have hc := pathCheck_ok
+  have hc := CertificateChecks.KernelCo1M.c10037_path
   unfold pathCheck at hc
   simp only [Bool.and_eq_true, beq_iff_eq] at hc
   obtain ⟨-, hcnt⟩ := hc

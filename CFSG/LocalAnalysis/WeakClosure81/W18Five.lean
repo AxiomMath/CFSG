@@ -70,7 +70,7 @@ theorem coprime_card_kerMV (c : MinCex183 D V₀ V H i)
     exact h3S.trans (Subgroup.card_dvd_of_le hSle)
   apply c.hyp.notLe
   intro h hh
-  obtain ⟨k, hk, n, hn, rfl⟩ := frattini_argument hKH hKn hS hh
+  obtain ⟨k, hk, n, hn, rfl⟩ := nineMinimal_frattini_argument hKH hKn hS hh
   exact D.M.mul_mem (hKM hk) (hNM n hn.2)
 
 theorem kerMV_eq_relPPrimeCore (c : MinCex183 D V₀ V H i)

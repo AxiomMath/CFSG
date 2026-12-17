@@ -64,11 +64,11 @@ theorem prop19_1_of_lemmas (h26 : Leaf_Lemma26) (h192 : Lemma19_2) (h195 : Lemma
   apply hcon
   refine ⟨?_, fun _ => ?_⟩
   · show pLayerOf 2 (Cen z) = Em (Cen z)
-    rw [pLayerOf_eq_map, Em_eq]
+    rw [P34.pLayerOf_eq_map_P34, Em_eq]
     congr 1
     refine pLayer_eq_layer_of_centralizes fun j hj f hf => ?_
     have hj' : (j : G) ∈ pLayerOf 2 (Cen z) := by
-      rw [pLayerOf_eq_map]
+      rw [P34.pLayerOf_eq_map_P34]
       exact ⟨j, hj, rfl⟩
     exact Subtype.ext (hB1 (j : G) hj' (f : G) ⟨f, hf, rfl⟩)
   · exact isInternalDirectProduct_of_sylow_of_centralizes hSyl fun s hs f hf => hB2 s hs f hf

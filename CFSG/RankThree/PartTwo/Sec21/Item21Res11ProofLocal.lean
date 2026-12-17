@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec6.Item612Core
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res5ProofCyclic
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -109,12 +112,6 @@ theorem no_comm_of_item45 (h45 : Sec4.Item4_5) {A E U L : Subgroup G} {c : G}
   have hcz : c ∈ zpowers (h * c * h⁻¹) := heq ▸ mem_zpowers c
   exact (zpowers_le.mpr hhcL) hcz
 
-omit [Finite G] in
-theorem mem_normalizer_sup {S O : Subgroup G} {g : G} (hS : g ∈ normalizer (S : Set G))
-    (hO : g ∈ normalizer (O : Set G)) : g ∈ normalizer ((S ⊔ O : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hS hO ⊢
-  rw [Subgroup.map_sup, hS, hO]
-
 theorem eq_bot_of_le_normalClosureIn
     (h432 : Sec4.Item4_32Comp) (h41 : Sec4.Item4_1LargePrime) (hG2 : Sec17.KS176GTwo)
     (h45 : Sec4.Item4_5)
@@ -159,13 +156,13 @@ theorem eq_bot_of_le_normalClosureIn
       _ = C.theta d * (x * c ^ k) := by rw [h1]; group
       _ = C.theta d * c ^ k * x := by rw [h2]; group
   set Cf := centralizer ({f} : Set G) with hCfdef
-  have hCf : Cf ≠ ⊤ := Sec6.centralizer_ne_top_of_ne_one hG hf1
+  have hCf : Cf ≠ ⊤ := Sec17.Proof1711.centralizer_ne_top hG hf1
   have hcCf : c ∈ Cf := mem_centralizer_singleton_iff.mpr (hAc c C.hcA f (hFA hfF))
   have hrank : CFSG.Open.pRank 3 (Late.normalClosureIn Cf c) ≤ 1 :=
     Sec20.Res5.pRank_normalClosureIn_le_one h432 h41 hG2 hG hCf hco hcCf
       (Item21Res9Proof.weak_of_fus hfus) (no_comm_of_item45 h45 hpair hn1 eL C hPsyl hfus)
   set X := Late.normalClosureIn Cf c with hXdef
-  have hXtop : X ≠ ⊤ := fun h => hCf (eq_top_iff.mpr (h ▸ normalClosureIn_le hcCf))
+  have hXtop : X ≠ ⊤ := fun h => hCf (eq_top_iff.mpr (h ▸ Sec20.normalClosureIn_le hcCf))
   have hK : CFSG.IsKGroup ↥X := (hG.sectionFourHyp hXtop).kGroup
   have hrA : r ∈ A := C.theta_mem_A _
   have hr3 : r ^ 3 = 1 := hAe.2 r hrA
@@ -187,7 +184,7 @@ theorem eq_bot_of_le_normalClosureIn
   set O : Subgroup G := (CFSG.pPrimeCore 3 ↥Y).map Y.subtype with hO
   set Γ : Subgroup G := S ⊔ O with hΓ
   have hcF' : c ∈ centralizer (F : Set G) := hAF C.hcA
-  have hYF : Y ≤ centralizer (F : Set G) := normalClosureIn_le hcF'
+  have hYF : Y ≤ centralizer (F : Set G) := Sec20.normalClosureIn_le hcF'
   have hOY : O ≤ Y := map_subtype_le _
   have hΓY : Γ ≤ Y := sup_le hSY hOY
   have hFΓ : F ≤ normalizer (Γ : Set G) := by
@@ -198,9 +195,9 @@ theorem eq_bot_of_le_normalClosureIn
     have : x * g * x⁻¹ = g := by rw [hgx]; group
     rw [this]
     exact hg
-  have hcY : c ∈ Y := self_mem_normalClosureIn _ c
+  have hcY : c ∈ Y := Sec20.self_mem_normalClosureIn _ c
   have hcΓ : c ∈ normalizer (Γ : Set G) :=
-    mem_normalizer_sup hcS (mem_normalizer_core (le_normalizer hcY))
+    mem_normalizer_sup_of_mem hcS (mem_normalizer_core (le_normalizer hcY))
   have hddO : dd ∈ normalizer (O : Set G) := mem_normalizer_core (hAY hddA)
   have hddΓ : dd ∈ normalizer (Γ : Set G) := by
     apply mem_normalizer_fintype
@@ -212,10 +209,10 @@ theorem eq_bot_of_le_normalClosureIn
         have h1 := hddY s (hSY hs)
         have e : dd * s * dd⁻¹ = (dd * s * dd⁻¹ * s⁻¹) * s := by group
         rw [e]
-        exact Γ.mul_mem (mem_sup_right h1) (mem_sup_left hs)
+        exact Γ.mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left hs)
       · rintro _ ⟨o, ho, rfl⟩
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        exact mem_sup_right ((mem_normalizer_iff.mp hddO o).mp ho)
+        exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp hddO o).mp ho)
     intro g hg
     exact hmap ⟨g, hg, rfl⟩
   have hrΓ : r ∈ normalizer (Γ : Set G) := by
@@ -243,7 +240,7 @@ theorem eq_bot_of_le_normalClosureIn
   have hAΓ : A ≤ normalizer (Γ : Set G) :=
     hAgen.trans (sup_le (sup_le hFΓ (zpowers_le.mpr hcΓ)) (zpowers_le.mpr hrΓ))
   have hΓ3 := not_three_dvd_card_sup hS2 hSY
-  obtain ⟨P, hP⟩ := exists_sylow_two_normalized (Sec5.isPGroup_of_isElemAbelian hAe) hAΓ hΓ3
+  obtain ⟨P, hP⟩ := exists_sylow_two_normalized (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAe) hAΓ hΓ3
   by_contra hS1
   have h2 : 2 ∣ Nat.card Γ := by
     obtain ⟨m, hm⟩ := hS2.exists_card_eq
@@ -335,7 +332,7 @@ theorem item2115U4Local_of_res11
       rw [hSdef, commutator_le]
       intro t ht w hw
       obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hw
-      have hcY := self_mem_normalClosureIn (centralizer (H : Set G)) c
+      have hcY := Sec20.self_mem_normalClosureIn (centralizer (H : Set G)) c
       have hgen : t * c * t⁻¹ ∈ Late.normalClosureIn (centralizer (H : Set G)) c :=
         Subgroup.subset_closure ⟨t, ht.2, rfl⟩
       have h1 : t * c ^ m * t⁻¹ ∈ Late.normalClosureIn (centralizer (H : Set G)) c := by

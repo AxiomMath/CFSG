@@ -20,8 +20,10 @@ public import CFSG.RankThree.PartOne.KF.R1Final
 public import CFSG.RankThree.PartOne.LSTD.StdFam
 public import CFSG.RankThree.PartOne.LSTD.Transport
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,16 +34,6 @@ namespace StdSubRestThree
 section Groups
 
 variable {G : Type} [Group G]
-
-theorem exists_ne_comm_of_isQuasisimple {D : Subgroup G} (hD : CFSG.IsQuasisimple D) :
-    ∃ a ∈ D, ∃ b ∈ D, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hD
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a', a'.2, b', b'.2, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  congr 1
-  exact Subtype.ext h
 
 theorem commute_of_commutator_central {D : Subgroup G} (hD : ⁅D, D⁆ = D) {b : G}
     (hbD : ∀ y ∈ D, b * y * b⁻¹ ∈ D)
@@ -115,7 +107,7 @@ theorem le_or_commute_of_quasisimple {C D B : Subgroup G} (hDC : D ≤ C) (hBC :
       exact D.mul_mem (D.mul_mem g.2 hn.1) (D.inv_mem g.2)
     · show ((g : G) * n * (g : G)⁻¹) ∈ B
       exact hBn g (hDC g.2) n hn.2
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hD hNn with h | h
+  rcases LocalCores.quasisimple_normal_subgroups hD hNn with h | h
   · left
     intro d hd
     have h1 : (⟨d, hd⟩ : D) ∈ N := h ▸ Subgroup.mem_top _
@@ -145,7 +137,7 @@ theorem eq_of_le_of_quasisimple {D B : Subgroup G} (hDB : D ≤ B)
     intro n hn g
     rw [hN, Subgroup.mem_subgroupOf] at hn ⊢
     exact hBn g g.2 n hn
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hB hNn with h | h
+  rcases LocalCores.quasisimple_normal_subgroups hB hNn with h | h
   · refine le_antisymm hDB fun b hb => ?_
     have h1 : (⟨b, hb⟩ : B) ∈ N := h ▸ Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp h1
@@ -362,7 +354,7 @@ theorem eltSmall_diag_two (hK : Nat.card K = (2 ^ 1) ^ 2) (hd3 : ¬ 3 ∣ d) (hd
     rw [← hyτ, h1, Subgroup.coe_zpow, hσx, map_zpow]
   have hDeq : 4 ≤ S.card → D = B k := by
     intro hS4
-    have hBq : CFSG.IsQuasisimple (B k) := (TableBSymp.isQuasisimple_iff _).mp
+    have hBq : CFSG.IsQuasisimple (B k) := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp
       (SUTorus.isQuasisimple_map_blockSU h hker (show 3 ≤ (Sof k).card by rw [← hSdef]; omega)
         (by
           intro he
@@ -507,7 +499,7 @@ theorem eltSmall_diag_two (hK : Nat.card K = (2 ^ 1) ^ 2) (hd3 : ¬ 3 ∣ d) (hd
       have h1 : π (swapSU h s t) ∈ U := ⟨_, Subgroup.mem_zpowers _, rfl⟩
       rw [hbot, Subgroup.mem_bot] at h1
       exact h1
-    have hU2 : IsPGroup 2 U := (isPGroup_two_zpowers (swapSU_sq h s t)).map π
+    have hU2 : IsPGroup 2 U := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (swapSU_sq h s t)).map π
     have hAU : ∀ b ∈ A.map π, ∀ u ∈ U, b * u * b⁻¹ ∈ U := by
       rintro _ ⟨y, hy, rfl⟩ _ ⟨u, hu, rfl⟩
       obtain ⟨σ', hσ'⟩ := hdiag y hy
@@ -692,11 +684,11 @@ theorem eltSmall_diag_two (hK : Nat.card K = (2 ^ 1) ^ 2) (hd3 : ¬ 3 ∣ d) (hd
           fun h' => htS (h' ▸ Finset.mem_of_mem_erase i.2)⟩)]
         simp [hv', i.2]
       have h1 := Nat.card_le_card_of_surjective f hf
-      rw [Nat.card_fun, TypeA.card_rootsOfUnity_of_dvd hp hpK, Nat.card_eq_finsetCard] at h1
+      rw [Nat.card_fun, card_rootsOfUnity_prime hp hpK, Nat.card_eq_finsetCard] at h1
       calc 3 ^ 3 ≤ 3 ^ F.card := Nat.pow_le_pow_right (by norm_num) hFcard
         _ ≤ Nat.card T := h1
     have hE : IsElemAbelian 3 (T.map π) :=
-      TableB.isElemAbelian_map (TableB.isElemAbelian_mono hA inf_le_left) π
+      TableB.isElemAbelian_map (RankThree.PartTwo.Sec5.isElemAbelian_of_le hA inf_le_left) π
     have hED : T.map π ≤ D := by
       rw [hDB]
       exact Subgroup.map_mono inf_le_right
@@ -796,7 +788,7 @@ theorem ggStdSubTwoTorusEltNormSmall_unitary_two (hK : Nat.card K = (2 ^ 1) ^ 2)
   have hD'C : D' ≤ Subgroup.centralizer ({π x} : Set (LargeEvenProj (unitarySU 2 1 K d))) := by
     rintro _ ⟨y, hy, rfl⟩
     rw [hxa]
-    exact StdSubSp.apply_mem_centralizer_singleton e (hDC hy)
+    exact map_mem_centralizer e (hDC hy)
   have hD'n : ∀ c' ∈ Subgroup.centralizer ({π x} : Set (LargeEvenProj (unitarySU 2 1 K d))),
       ∀ y ∈ D', c' * y * c'⁻¹ ∈ D' := by
     rintro c' hc' _ ⟨y, hy, rfl⟩

@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.PerfThreeOrth.Resi
 public import CFSG.Quasithin.Background.GoldschmidtS146PPerf
 public import CFSG.LargeExtraspecial.S5Gen2
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitOmSmallMain
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -170,13 +172,13 @@ theorem GGTwoPlaneThree.orderOf_eq_three {K V : Type} [Field K] [CharP K 2]
     change (2 : K) • w = 0
     rw [hk2, zero_smul]
   have hself1 : polar Q v₁ v₁ = 0 := by
-    rw [polar_self_eq_two_mul, h.Q_v₁, hk2, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h.Q_v₁, hk2, zero_mul]
   have hselfy1 : polar Q (y v₁) (y v₁) = 0 := by
-    rw [polar_self_eq_two_mul, h.Q_yv₁, hk2, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h.Q_yv₁, hk2, zero_mul]
   have hself2 : polar Q v₂ v₂ = 0 := by
-    rw [polar_self_eq_two_mul, h.Q_v₂, hk2, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h.Q_v₂, hk2, zero_mul]
   have hselfy2 : polar Q (y v₂) (y v₂) = 0 := by
-    rw [polar_self_eq_two_mul, h.Q_yv₂, hk2, zero_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h.Q_yv₂, hk2, zero_mul]
   have hP11 : polar Q v₁ v₁ = 0 := hself1
   have hPy11 : polar Q (y v₁) v₁ = 1 := by rw [polar_comm]; exact h.polar_v₁_yv₁
   have hP1y1 : polar Q v₁ (y v₁) = 1 := h.polar_v₁_yv₁
@@ -339,7 +341,7 @@ private theorem components_le_map_of_sup {A : Type*} [Group A] [Finite A]
     exact Group.isSolvable_of_surjective hf
   intro C hC
   have hperf : ⁅C, C⁆ = C :=
-    CFSG.LargeExtraspecial.S5.commutator_eq_self_of_isQuasisimple hC.2.2
+    AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hC.2.2
   have := CFSG.Quasithin.GoldS146P.perfect_le_of_solvable_quotient N hperf
   simpa [N, π, O] using this
 
@@ -481,7 +483,7 @@ private theorem exists_levi_three_frame {K V : Type} [Field K] [Finite K] [CharP
       have eAG : ↥AG ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
         (RCSTOm.Φ_equiv hσ φ hφ hL₁E).trans (leviFixEquiv P₁ P₂ h₁₂ hE)
       have : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) K) :=
-        SevOmSmall.isSolvable_SL_two hK
+        isSolvable_SL_two hK
       exact Group.isSolvable_of_isSolvable_injective (f := eAG.toMonoidHom) eAG.injective
     have hLsol : Group.IsSolvable ↥(AG.subgroupOf A₀) := by
       have e : ↥(AG.subgroupOf A₀) ≃* ↥AG := Subgroup.subgroupOfEquivOfLe hAG_A

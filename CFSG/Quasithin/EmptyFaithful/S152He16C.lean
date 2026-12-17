@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.F1Basic
 public import CFSG.Quasithin.EmptyFaithful.S152He9A5
 public import CFSG.Quasithin.Vol2.Ch1ModO2
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Quasithin.Background.C2Defs
 
 public section
 
@@ -38,7 +39,7 @@ theorem c2_6_two_used (hC129 : ASC129StatementUsed G) {H R M : Subgroup G} (h : 
     have hA3 : IsAltType (Lb i) 3 := C2Six.isAltType_three_of_isChi0Block hchi (hLY i)
     refine ⟨⟨hchi.1.1, hLY i, ?_⟩, hA3⟩
     have hsub : IsSubnormal (Lb i) (oTwoFIn H ⊔ R) := IsBlock2.isSubnormal hchi.1
-    exact (isSubnormal_iff_subgroupOf (hLY i)).mp (A3.subnormal_of_le_of_le hsub (hLY i) hYX)
+    exact (IsSubnormal.iff_subgroupOf (hLY i)).mp (A3.subnormal_of_le_of_le hsub (hLY i) hYX)
   · obtain ⟨m, hm, y, hy, hxy⟩ := hprod x (hYX hx)
     have hprodY : (List.ofFn y).prod ∈ oTwoFIn H := by
       refine Subgroup.list_prod_mem _ fun z hz => ?_
@@ -93,13 +94,13 @@ theorem le_of_threePrime (hC129 : ASC129StatementUsed G) {G₀ R M₁ F₁ : Sub
     obtain ⟨e⟩ := C2Push.nonempty_mulEquiv_pCore_quotient_imageOTwoQuot (IsBlock2.isSubnormal (hLb' i))
     have hcard : Nat.card ↥(imageOTwoQuot G₀ (Lb i)) = 3 ^ 1 :=
       ((Nat.card_congr e.toEquiv).symm.trans
-        (C2Six.natCard_pCore_quotient_of_isAltType_three (hLb i).2)).trans (pow_one 3).symm
+        (H13.Sec77.card_quot_of_isAltType_three (hLb i).2)).trans (pow_one 3).symm
     exact IsPGroup.of_card hcard
   have hBsub : ∀ i, (imageOTwoQuot G₀ (Lb i)).IsSubnormal := fun i =>
     (hLb' i).2.2.map (QuotientGroup.mk'_surjective _)
   have hBQ : ∀ i, imageOTwoQuot G₀ (Lb i) ≤ pCoreOf 3 (⊤ : Subgroup (OTwoQuot G₀)) := by
     intro i
-    have hsub : IsSubnormal (imageOTwoQuot G₀ (Lb i)) ⊤ := A3.subnormal_top_iff.mpr (hBsub i)
+    have hsub : IsSubnormal (imageOTwoQuot G₀ (Lb i)) ⊤ := IsSubnormal.top_iff.mpr (hBsub i)
     have h1 : imageOTwoQuot G₀ (Lb i) ≤ pCoreOf 3 (imageOTwoQuot G₀ (Lb i)) :=
       le_pCoreOf_of_le_normalizer 3 le_rfl Subgroup.le_normalizer (hB3 i)
     exact h1.trans (A4.pCoreOf_le_of_subnormal 3 hsub)
@@ -180,7 +181,7 @@ theorem Y_le_of_centralizes {G₀ F₁ Y : Subgroup G} (hY5 : (pCoreOf 2 Y).relI
       obtain ⟨a, ha, p, hp, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hPN).1 (hYZ hx)
       obtain ⟨k, hk⟩ := (pCoreOf_isPGroup 2 Y) ⟨p, hp⟩
       have hk' : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-      obtain ⟨x', hx', hxe⟩ := A4.exists_pow_mul_eq ha (hPN hp) (2 ^ k)
+      obtain ⟨x', hx', hxe⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow ha (hPN hp) (2 ^ k)
       exact ⟨k, by rw [hxe, hk', mul_one]; exact hx'⟩
     rw [← hYo] at hle
     exact fun x hx => (hle hx).2
@@ -199,17 +200,6 @@ theorem Y_le_of_centralizes {G₀ F₁ Y : Subgroup G} (hY5 : (pCoreOf 2 Y).relI
       F₁.mul_mem ((Subgroup.mem_normalizer_iff.mp (hF₁N (hYG hy)) f).mp hf) (F₁.inv_mem hf)
     obtain ⟨k, hk⟩ := (pCoreOf_isPGroup 2 Y) ⟨_, hYF ⟨hc1, hc2⟩⟩
     exact hO2 _ hc2 k (by simpa using congrArg Subtype.val hk)
-
-omit [Finite G] in
-theorem mem_preimageModTwoCore {H : Subgroup G} {P : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)} {x : G} :
-    x ∈ preimageModTwoCore H P ↔
-      ∃ hx : x ∈ H, (QuotientGroup.mk (⟨x, hx⟩ : ↥H) : ↥H ⧸ CFSG.pCore 2 ↥H) ∈ P := by
-  unfold preimageModTwoCore
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, hy⟩
-  · rintro ⟨hx, hmem⟩
-    exact ⟨⟨x, hx⟩, hmem, rfl⟩
 
 omit [Finite G] in
 theorem preimageModTwoCore_le {H : Subgroup G} {P : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)} :
@@ -251,12 +241,6 @@ theorem mem_modO2Image_iff {H X : Subgroup G} {u : ↥H ⧸ CFSG.pCore 2 ↥H} :
     exact ⟨y.1, y.2, Subgroup.mem_subgroupOf.mp hy, rfl⟩
   · rintro ⟨x, hx, hxX, rfl⟩
     exact ⟨⟨x, hx⟩, Subgroup.mem_subgroupOf.mpr hxX, rfl⟩
-
-omit [Finite G] in
-theorem mk_eq_one_iff_mem_pCoreOf' {H : Subgroup G} (x : ↥H) :
-    (QuotientGroup.mk x : ↥H ⧸ CFSG.pCore 2 ↥H) = 1 ↔ (x : G) ∈ pCoreOf 2 H := by
-  rw [QuotientGroup.eq_one_iff]
-  exact C2Six.mem_pCore_two_iff
 
 omit [Finite G] in
 theorem mk_commute_iff' {H : Subgroup G} (a b : ↥H) :

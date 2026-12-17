@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Co2Schreier.OddCore
 public import CFSG.Sporadic.Co2Schreier.FullAut
 public import CFSG.Sporadic.FischerOddCore.Fi23AlmostSimple
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueUSporadic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -25,7 +26,7 @@ theorem CTUC_Co2_model_simple_generalized_fitting_centralizer_exclusion
       have ha : a ∈ Subgroup.center (CFSG.generalizedFitting X) := h ▸ Subgroup.mem_top a
       exact hab (Subgroup.mem_center_iff.1 ha b).symm
   have hZ : Subgroup.center CFSG.Blueprint.NativeSporadic.Co2 = ⊥ :=
-    CFSG.Sporadic.FischerOddCore.center_eq_bot_of_mulEquiv e.symm hZF
+    GorensteinWalter.center_eq_bot_of_mulEquiv e.symm hZF
   exact CFSG.Sporadic.FischerOddCore.generalized_fitting_of_inner hZ
     (CTUC_Co2_full_automorphisms_inner_model _ (MulEquiv.refl _))
     (fun t ht => CTUC_Co2_all_involution_centralizers_odd_core_free_Co2 t ht) ⟨e⟩

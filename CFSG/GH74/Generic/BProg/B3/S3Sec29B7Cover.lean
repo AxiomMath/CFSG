@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29BLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,15 +22,15 @@ theorem cover_of_mem_cSec {I : Subgroup G} {t : G} (ht : t ∈ cSec I) (ht2 : or
     ∃ i' : ↥I, (i' : G) * t = t * (i' : G) ∧ i⁻¹ * i' ∈ pPrimeCore 2 ↥I := by
   obtain ⟨htN, htO, htc⟩ := ht
   set H : Subgroup G := normalizer (I : Set G) with hH
-  have hOI : pPrimeCoreOf 2 I ≤ I := TwoThin.pPrimeCoreOf_le I
+  have hOI : pPrimeCoreOf 2 I ≤ I := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le I
   have hIH : I ≤ H := Subgroup.le_normalizer
   have hHN : H ≤ normalizer (pPrimeCoreOf 2 I : Set G) := fun q hq =>
     TwoThin.mem_normalizer_pPrimeCoreOf hq
   set N : Subgroup ↥H := (pPrimeCoreOf 2 I).subgroupOf H with hN
   have hNn : N.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer (hOI.trans hIH)).2 hHN
   have hNodd : Odd (Nat.card N) := by
-    rw [hN, S3Sec29BLayer.card_subgroupOf_of_le (hOI.trans hIH)]
-    exact TwoThin.card_pPrimeCoreOf_odd I
+    rw [hN, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (hOI.trans hIH)]
+    exact Stage2.Signalizer.L52Two.odd_card_O I
   set iH : ↥H := ⟨(i : G), hIH i.2⟩ with hiH
   set tH : ↥H := ⟨t, htN⟩ with htHdef
   have htH2 : orderOf tH = 2 := by
@@ -52,7 +54,7 @@ theorem cover_of_mem_cSec {I : Subgroup G} {t : G} (ht : t ∈ cSec I) (ht2 : or
     exact (Commute.zpow_left (show Commute (QuotientGroup.mk' N tH) (QuotientGroup.mk' N iH)
       from hcomm) n).eq
   obtain ⟨g', hg'1, hg'2⟩ := B1.centralizer_quotient_of_pGroup N hNodd
-    (B1.isPGroup_two_zpowers_of_orderOf htH2) (c := QuotientGroup.mk' N iH) hc'
+    (isPGroup_zpowers_of_orderOf_two htH2) (c := QuotientGroup.mk' N iH) hc'
   have hg't : (g' : G) * t = t * (g' : G) :=
     (congrArg Subtype.val (hg'2 tH (Subgroup.mem_zpowers tH))).symm
   have hzO : (g' : G)⁻¹ * (i : G) ∈ pPrimeCoreOf 2 I := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Recognition.M12AmalAutIso
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,24 +16,6 @@ section Exists
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAbelian_bot : IsElemAbelian 2 (⊥ : Subgroup G) :=
-  CFSG.Open.isElemAbelian_bot _
-
-theorem exists_isMaxElemAbelian (H : Subgroup G) : ∃ A : Subgroup G, IsMaxElemAbelian H A := by
-  classical
-  have : Fintype (Subgroup G) := Fintype.ofFinite _
-  set s := (Finset.univ : Finset (Subgroup G)).filter (fun A => A ≤ H ∧ IsElemAbelian 2 A)
-    with hs
-  have hbot : (⊥ : Subgroup G) ∈ s := by
-    rw [hs, Finset.mem_filter]
-    exact ⟨Finset.mem_univ _, bot_le, isElemAbelian_bot⟩
-  obtain ⟨A, hAs, hmax⟩ := s.exists_max_image (fun A => Nat.card A) ⟨⊥, hbot⟩
-  rw [hs, Finset.mem_filter] at hAs
-  refine ⟨A, hAs.2.1, hAs.2.2, fun B hB hBe => hmax B ?_⟩
-  rw [hs, Finset.mem_filter]
-  exact ⟨Finset.mem_univ _, hB, hBe⟩
-
 end Exists
 
 section Prod
@@ -38,41 +23,20 @@ section Prod
 variable {P Q : Type*} [Group P] [Group Q] [Finite P] [Finite Q]
 
 omit [Finite P] [Finite Q] in
-theorem card_prod' (A : Subgroup P) (B : Subgroup Q) :
-    Nat.card (A.prod B) = Nat.card A * Nat.card B := by
-  rw [Nat.card_congr (Subgroup.prodEquiv A B).toEquiv, Nat.card_prod]
-
-omit [Finite P] [Finite Q] in
-theorem isElemAbelian_prod {A : Subgroup P} {B : Subgroup Q} (hA : IsElemAbelian 2 A)
-    (hB : IsElemAbelian 2 B) : IsElemAbelian 2 (A.prod B) := by
-  obtain ⟨hAc, hAp⟩ := hA
-  obtain ⟨hBc, hBp⟩ := hB
-  refine ⟨⟨⟨fun x y => Subtype.ext (Prod.ext ?_ ?_)⟩⟩, fun x hx => Prod.ext ?_ ?_⟩
-  · exact congrArg Subtype.val (hAc.is_comm.comm ⟨x.1.1, x.2.1⟩ ⟨y.1.1, y.2.1⟩)
-  · exact congrArg Subtype.val (hBc.is_comm.comm ⟨x.1.2, x.2.2⟩ ⟨y.1.2, y.2.2⟩)
-  · exact hAp x.1 hx.1
-  · exact hBp x.2 hx.2
-
-omit [Finite P] [Finite Q] in
 theorem le_prod_map_fst_snd (A : Subgroup (P × Q)) :
     A ≤ (A.map (MonoidHom.fst P Q)).prod (A.map (MonoidHom.snd P Q)) :=
   fun x hx => ⟨⟨x, hx, rfl⟩, ⟨x, hx, rfl⟩⟩
-
-theorem card_le_card_mul_of_elemAbelian (A : Subgroup (P × Q)) :
-    Nat.card A ≤ Nat.card (A.map (MonoidHom.fst P Q)) * Nat.card (A.map (MonoidHom.snd P Q)) := by
-  rw [← card_prod']
-  exact Subgroup.card_le_of_le (le_prod_map_fst_snd A)
 
 theorem isMaxElemAbelian_map_of_prod {A : Subgroup (P × Q)} {AP' : Subgroup P}
     {AQ' : Subgroup Q} (hP : IsMaxElemAbelian ⊤ AP') (hQ : IsMaxElemAbelian ⊤ AQ')
     (hA : IsMaxElemAbelian ⊤ A) :
     IsMaxElemAbelian ⊤ (A.map (MonoidHom.fst P Q)) ∧
       IsMaxElemAbelian ⊤ (A.map (MonoidHom.snd P Q)) := by
-  have h1 := hA.2.2 (AP'.prod AQ') le_top (isElemAbelian_prod hP.2.1 hQ.2.1)
-  rw [card_prod'] at h1
-  have h2 := card_le_card_mul_of_elemAbelian A
-  have hfe : IsElemAbelian 2 (A.map (MonoidHom.fst P Q)) := isElemAbelian_map _ hA.2.1
-  have hse : IsElemAbelian 2 (A.map (MonoidHom.snd P Q)) := isElemAbelian_map _ hA.2.1
+  have h1 := hA.2.2 (AP'.prod AQ') le_top (OddStandard.Solomon75.Sec6SigOdd.isElemAbelian_prod hP.2.1 hQ.2.1)
+  rw [card_subgroup_prod] at h1
+  have h2 := card_le_card_map_prod A
+  have hfe : IsElemAbelian 2 (A.map (MonoidHom.fst P Q)) := KC.FixBoundK.isElemAbelian_map _ hA.2.1
+  have hse : IsElemAbelian 2 (A.map (MonoidHom.snd P Q)) := KC.FixBoundK.isElemAbelian_map _ hA.2.1
   have h3 := hP.2.2 _ le_top hfe
   have h4 := hQ.2.2 _ le_top hse
   have hp1 : 0 < Nat.card (A.map (MonoidHom.fst P Q)) := Nat.card_pos
@@ -92,10 +56,6 @@ theorem isMaxElemAbelian_map_of_prod {A : Subgroup (P × Q)} {AP' : Subgroup P}
   refine ⟨⟨le_top, hfe, fun B hB hBe => e1 ▸ hP.2.2 B hB hBe⟩,
     ⟨le_top, hse, fun B hB hBe => e2 ▸ hQ.2.2 B hB hBe⟩⟩
 
-theorem le_thompsonJ_of_isMaxElemAbelian {G : Type*} [Group G] {H A : Subgroup G}
-    (hA : IsMaxElemAbelian H A) : A ≤ thompsonJ H :=
-  le_iSup₂_of_le A hA le_rfl
-
 theorem thompsonJ_top_prod :
     thompsonJ (⊤ : Subgroup (P × Q)) =
       (thompsonJ (⊤ : Subgroup P)).prod (thompsonJ (⊤ : Subgroup Q)) := by
@@ -104,24 +64,24 @@ theorem thompsonJ_top_prod :
   have hbound : ∀ B : Subgroup (P × Q), IsElemAbelian 2 B →
       Nat.card B ≤ Nat.card (AP.prod AQ) := by
     intro B hB
-    rw [card_prod']
-    exact (card_le_card_mul_of_elemAbelian B).trans (Nat.mul_le_mul
-      (hAP.2.2 _ le_top (isElemAbelian_map _ hB)) (hAQ.2.2 _ le_top (isElemAbelian_map _ hB)))
+    rw [card_subgroup_prod]
+    exact (card_le_card_map_prod B).trans (Nat.mul_le_mul
+      (hAP.2.2 _ le_top (KC.FixBoundK.isElemAbelian_map _ hB)) (hAQ.2.2 _ le_top (KC.FixBoundK.isElemAbelian_map _ hB)))
   apply le_antisymm
   · refine iSup₂_le fun A hA => ?_
     obtain ⟨h1, h2⟩ := isMaxElemAbelian_map_of_prod hAP hAQ hA
     exact (le_prod_map_fst_snd A).trans (Subgroup.prod_mono
-      (le_thompsonJ_of_isMaxElemAbelian h1) (le_thompsonJ_of_isMaxElemAbelian h2))
+      (B6.le_thompsonJ h1) (B6.le_thompsonJ h2))
   · have hmaxP : ∀ A : Subgroup P, IsMaxElemAbelian ⊤ A → IsMaxElemAbelian ⊤ (A.prod AQ) :=
-      fun A hA => ⟨le_top, isElemAbelian_prod hA.2.1 hAQ.2.1, fun B _ hB => by
+      fun A hA => ⟨le_top, OddStandard.Solomon75.Sec6SigOdd.isElemAbelian_prod hA.2.1 hAQ.2.1, fun B _ hB => by
         have := hbound B hB
-        rwa [card_prod', ← le_antisymm (hAP.2.2 A le_top hA.2.1)
-          (hA.2.2 AP le_top hAP.2.1), ← card_prod'] at this⟩
+        rwa [card_subgroup_prod, ← le_antisymm (hAP.2.2 A le_top hA.2.1)
+          (hA.2.2 AP le_top hAP.2.1), ← card_subgroup_prod] at this⟩
     have hmaxQ : ∀ A : Subgroup Q, IsMaxElemAbelian ⊤ A → IsMaxElemAbelian ⊤ (AP.prod A) :=
-      fun A hA => ⟨le_top, isElemAbelian_prod hAP.2.1 hA.2.1, fun B _ hB => by
+      fun A hA => ⟨le_top, OddStandard.Solomon75.Sec6SigOdd.isElemAbelian_prod hAP.2.1 hA.2.1, fun B _ hB => by
         have := hbound B hB
-        rwa [card_prod', ← le_antisymm (hAQ.2.2 A le_top hA.2.1)
-          (hA.2.2 AQ le_top hAQ.2.1), ← card_prod'] at this⟩
+        rwa [card_subgroup_prod, ← le_antisymm (hAQ.2.2 A le_top hA.2.1)
+          (hA.2.2 AQ le_top hAQ.2.1), ← card_subgroup_prod] at this⟩
     rintro ⟨x, y⟩ ⟨hx, hy⟩
     have hx' : (x, (1 : Q)) ∈ thompsonJ (⊤ : Subgroup (P × Q)) := by
       have hle : (thompsonJ (⊤ : Subgroup P)).map (MonoidHom.inl P Q) ≤
@@ -131,7 +91,7 @@ theorem thompsonJ_top_prod :
         rw [Subgroup.map_iSup]
         refine iSup_le fun hA => ?_
         rintro _ ⟨a, ha, rfl⟩
-        exact le_thompsonJ_of_isMaxElemAbelian (hmaxP A hA) ⟨ha, Subgroup.one_mem _⟩
+        exact B6.le_thompsonJ (hmaxP A hA) ⟨ha, Subgroup.one_mem _⟩
       exact hle ⟨x, hx, rfl⟩
     have hy' : ((1 : P), y) ∈ thompsonJ (⊤ : Subgroup (P × Q)) := by
       have hle : (thompsonJ (⊤ : Subgroup Q)).map (MonoidHom.inr P Q) ≤
@@ -141,7 +101,7 @@ theorem thompsonJ_top_prod :
         rw [Subgroup.map_iSup]
         refine iSup_le fun hA => ?_
         rintro _ ⟨a, ha, rfl⟩
-        exact le_thompsonJ_of_isMaxElemAbelian (hmaxQ A hA) ⟨Subgroup.one_mem _, ha⟩
+        exact B6.le_thompsonJ (hmaxQ A hA) ⟨Subgroup.one_mem _, ha⟩
       exact hle ⟨y, hy, rfl⟩
     have := Subgroup.mul_mem _ hx' hy'
     simpa using this
@@ -221,32 +181,16 @@ theorem thompsonJ_ne_bot {R : Subgroup G} (hR : IsPGroup 2 ↥R) (hne : R ≠ �
   have hle : Subgroup.zpowers (t : G) ≤ R := (Subgroup.zpowers_le).mpr t.2
   have h3 := hA.2.2 _ hle hZ
   intro hJ
-  have hAbot : A = ⊥ := le_bot_iff.mp (hJ ▸ le_thompsonJ_of_isMaxElemAbelian hA)
+  have hAbot : A = ⊥ := le_bot_iff.mp (hJ ▸ B6.le_thompsonJ hA)
   rw [hAbot, Subgroup.card_bot, hcard] at h3
   omega
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {X Y : Subgroup G} (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x)
-    {g : G} (hg : g ∈ X ⊔ Y) : ∃ x ∈ X, ∃ y ∈ Y, g = x * y := by
-  have hcomm : ∀ (x : ↥X) (y : ↥Y), Commute (X.subtype x) (Y.subtype y) := fun x y => by
-    show (x : G) * (y : G) = (y : G) * (x : G)
-    exact hc x x.2 y y.2
-  set φ : ↥X × ↥Y →* G := MonoidHom.noncommCoprod X.subtype Y.subtype hcomm with hφ
-  have hle : X ⊔ Y ≤ φ.range := by
-    refine sup_le ?_ ?_
-    · intro x hx
-      exact ⟨(⟨x, hx⟩, 1), by simp [hφ]⟩
-    · intro y hy
-      exact ⟨(1, ⟨y, hy⟩), by simp [hφ]⟩
-  obtain ⟨⟨x, y⟩, rfl⟩ := hle hg
-  exact ⟨x, x.2, y, y.2, rfl⟩
 
 omit [Finite G] in
 theorem centerOf_sup_of_commute {X Y : Subgroup G} (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) :
     centerOf (X ⊔ Y) = centerOf X ⊔ centerOf Y := by
   apply le_antisymm
   · rintro g ⟨hg, hgc⟩
-    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup hc hg
+    obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hg
     have hxc : x ∈ centerOf X := ⟨hx, Subgroup.mem_centralizer_iff.mpr fun x' hx' => by
       have h1 := Subgroup.mem_centralizer_iff.mp hgc x' (Subgroup.mem_sup_left hx')
       have h2 := hc x' hx' y hy
@@ -265,7 +209,7 @@ theorem centerOf_sup_of_commute {X Y : Subgroup G} (hc : ∀ x ∈ X, ∀ y ∈ 
   · refine sup_le ?_ ?_
     · rintro z ⟨hz, hzc⟩
       refine ⟨Subgroup.mem_sup_left hz, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩
-      obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup hc hg
+      obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hg
       have h1 := Subgroup.mem_centralizer_iff.mp hzc x hx
       have h2 := hc z hz y hy
       calc x * y * z = x * (z * y) := by rw [mul_assoc, ← h2]
@@ -273,7 +217,7 @@ theorem centerOf_sup_of_commute {X Y : Subgroup G} (hc : ∀ x ∈ X, ∀ y ∈ 
         _ = z * (x * y) := mul_assoc _ _ _
     · rintro z ⟨hz, hzc⟩
       refine ⟨Subgroup.mem_sup_right hz, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩
-      obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup hc hg
+      obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hg
       have h1 := Subgroup.mem_centralizer_iff.mp hzc y hy
       have h2 := hc x hx z hz
       calc x * y * z = x * (z * y) := by rw [mul_assoc, h1]
@@ -286,7 +230,7 @@ theorem omegaOneOf_sup_of_commute {X Y : Subgroup G} (hc : ∀ x ∈ X, ∀ y �
   apply le_antisymm
   · refine (Subgroup.closure_le _).mpr ?_
     rintro g ⟨hg, hg2⟩
-    obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup hc hg
+    obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hg
     have hxy2 : x ^ 2 * y ^ 2 = 1 := by
       rw [← hg2, pow_two, pow_two, pow_two]
       calc x * x * (y * y) = x * (x * y) * y := by group

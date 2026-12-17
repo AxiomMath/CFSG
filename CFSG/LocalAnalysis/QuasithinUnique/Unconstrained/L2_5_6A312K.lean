@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6A312Ord
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6
 public import CFSG.Adapters.LinearFieldTransport
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Quasithin.Background.F420Orders
+import CFSG.Shared.Adapters.StatedClassicalOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,32 +18,6 @@ namespace A312Sub
 
 open CFSG.Open CFSG.Quasithin
 open CFSG.QuasithinUnique.Vol2Native.A312L
-
-theorem isSimpleGroup_of_stated {X : Type} [Group X] {t : CFSG.Assembly.LowTwoRank.StatedLieTag}
-    {n p f : ℕ} (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel X t n p f) : IsSimpleGroup X :=
-  (CFSG.LieType.Simplicity.fam_classical_converse X
-    ((CFSG.Milestones.fam_classical_model_membership_alltags X).2 ⟨t, n, p, f, h⟩)).2.2
-
-theorem not_isPGroup_two_of_quasisimple {Q : Type*} [Group Q] [Finite Q]
-    (hQ : CFSG.IsQuasisimple Q) : ¬ IsPGroup 2 Q := by
-  intro h2
-  have : Group.IsNilpotent Q := h2.isNilpotent
-  have hs : Group.IsSolvable Q := inferInstance
-  obtain ⟨a, b, hab⟩ := hQ.2.2
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := ⟨⟨a, b, fun h => hab (by rw [h])⟩⟩
-  have hne : Nontrivial Q := (QuotientGroup.mk_surjective (s := Subgroup.center Q)).nontrivial
-  exact (Group.IsSolvable.commutator_lt_top_of_nontrivial (G := Q)).ne (Group.isPerfect_def.mp hQ.1)
-
-theorem pCore_eq_bot_of_simple {Q : Type*} [Group Q] [Finite Q] [IsSimpleGroup Q]
-    (hnp : ¬ IsPGroup 2 Q) : CFSG.pCore 2 Q = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 Q) with h | h
-  · exact h
-  · exfalso
-    apply hnp
-    have := CFSG.pCore_isPGroup (p := 2) (G := Q)
-    rw [h] at this
-    exact IsPGroup.of_equiv this Subgroup.topEquiv
 
 theorem fusionIsBenderGroup_of_isPSL {X : Type} [Group X] {n : ℕ} (h : IsPSL 2 2 n X) :
     fusionIsBenderGroup X := by
@@ -68,16 +47,16 @@ theorem simple_or_cover
   rcases hKl with hB | hR | ⟨h33 | ⟨⟨e⟩⟩⟩ | ⟨p, -, -, hp⟩
   · exact absurd hB hKnb
   · rcases hR with ⟨n, -, h⟩ | ⟨n, -, h⟩ | ⟨⟨e⟩⟩ | h
-    · exact Or.inl (isSimpleGroup_of_stated (t := .PSL) h)
-    · exact Or.inl (isSimpleGroup_of_stated (t := .PSp) h)
+    · exact Or.inl (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple (t := .PSL) h)
+    · exact Or.inl (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple (t := .PSp) h)
     · have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
       exact Or.inl e.isSimpleGroup
     · exact Or.inr h
-  · exact Or.inl (isSimpleGroup_of_stated (t := .PSL) h33)
+  · exact Or.inl (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple (t := .PSL) h33)
   · have hs : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .M11) :=
       (CFSG.Sporadic.Mathieu.fam_m11_simplicity).2.2
     exact Or.inl (e.isSimpleGroup)
-  · exact Or.inl (isSimpleGroup_of_stated (t := .PSL) hp)
+  · exact Or.inl (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple (t := .PSL) hp)
 
 theorem quot_equiv {K B : Type*} [Group K] [Group B] [Finite K] [Finite B] (ψ : K →* B)
     (hψs : Function.Surjective ψ) (hψk : IsPGroup 2 ψ.ker)
@@ -123,23 +102,6 @@ theorem quot_equiv {K B : Type*} [Group K] [Group B] [Finite K] [Finite B] (ψ :
     (QuotientGroup.quotientKerEquivOfSurjective θ hθs)⟩
 
 
-theorem card_alt_five_loc : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
-theorem card_alt_six_loc : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
-theorem two_pow_mul_ne_20160 (n : ℕ) : 2 ^ n * (4 ^ n - 1) ≠ 20160 := by
-  by_cases hn : n ≤ 4
-  · interval_cases n <;> norm_num
-  · push Not at hn
-    have h1 : 2 ^ 5 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-    have h2 : 4 ^ 5 ≤ 4 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-    have h3 : 32 * 1023 ≤ 2 ^ n * (4 ^ n - 1) := Nat.mul_le_mul (by simpa using h1) (by omega)
-    omega
-
 theorem K_side
     {G : Type} [Group G] {K : Subgroup G} (hKq : CFSG.IsQuasisimple ↥K)
     (hKl : IsListed25 K) (hKnb : ¬ fusionIsBenderGroup ↥K) {B : Type} [Group B] [Finite B]
@@ -149,7 +111,7 @@ theorem K_side
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rcases simple_or_cover hKl hKnb with hS | hC
   ·
-    have hKnp : ¬ IsPGroup 2 ↥K := not_isPGroup_two_of_quasisimple hKq
+    have hKnp : ¬ IsPGroup 2 ↥K := Vol2.Ch10.A312A.not_isPGroup_two_of_quasisimple hKq
     have hkerbot : ψ.ker = ⊥ := by
       have := hS
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ψ.ker with h | h
@@ -161,7 +123,7 @@ theorem K_side
     let e : ↥K ≃* B := MulEquiv.ofBijective ψ ⟨(MonoidHom.ker_eq_bot_iff ψ).mp hkerbot, hψs⟩
     have hBs : IsSimpleGroup B := @MulEquiv.isSimpleGroup B _ ↥K _ hS e.symm
     have hBnp : ¬ IsPGroup 2 B := fun h => hKnp (IsPGroup.of_equiv h e.symm)
-    have hpc : CFSG.pCore 2 B = ⊥ := @pCore_eq_bot_of_simple B _ _ hBs hBnp
+    have hpc : CFSG.pCore 2 B = ⊥ := @H13.pCore_eq_bot_of_isSimple B _ _ hBs hBnp
     let q : (B ⧸ CFSG.pCore 2 B) ≃* B :=
       (QuotientGroup.quotientMulEquivOfEq hpc).trans QuotientGroup.quotientBot
     refine ⟨?_, ?_, ?_⟩
@@ -174,8 +136,8 @@ theorem K_side
       obtain ⟨f⟩ := h6
       exact ⟨e.trans f⟩
   ·
-    have hYs : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := isSimpleGroup_of_stated (t := .PSL) hC
-    have hY := card_psl_three_four (X := ↥K ⧸ CFSG.pCore 2 ↥K) hC
+    have hYs : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple (t := .PSL) hC
+    have hY := StatedAPI.card_of_statedClassicalModel_psl_three_four (X := ↥K ⧸ CFSG.pCore 2 ↥K) hC
     have hYnp : ¬ IsPGroup 2 (↥K ⧸ CFSG.pCore 2 ↥K) := by
       intro h2
       obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp h2
@@ -186,19 +148,19 @@ theorem K_side
     have hq : Nat.card (B ⧸ CFSG.pCore 2 B) = 20160 := by rw [Nat.card_congr q.toEquiv, hY]
     refine ⟨?_, ?_, ?_⟩
     · rintro ⟨n, hn⟩
-      have := card_psl_two_even hn
+      have := F420.card_of_statedPSL_two_two hn
       rw [hq] at this
       exact two_pow_mul_ne_20160 n this.symm
     · intro h5
       obtain ⟨f⟩ := h5
-      have h60 : Nat.card B = 60 := (Nat.card_congr f.toEquiv).trans card_alt_five_loc
+      have h60 : Nat.card B = 60 := (Nat.card_congr f.toEquiv).trans card_alternatingGroup_fin_five
       have := Subgroup.card_quotient_dvd_card (CFSG.pCore 2 B)
       rw [hq, h60] at this
       omega
     · intro h6
       exfalso
       obtain ⟨f⟩ := h6
-      have h360 : Nat.card B = 360 := (Nat.card_congr f.toEquiv).trans card_alt_six_loc
+      have h360 : Nat.card B = 360 := (Nat.card_congr f.toEquiv).trans CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
       have := Subgroup.card_quotient_dvd_card (CFSG.pCore 2 B)
       rw [hq, h360] at this
       omega

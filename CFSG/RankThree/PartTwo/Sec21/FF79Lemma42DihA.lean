@@ -2,21 +2,14 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42MFacts
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Perm.Sign.CentralizerTTypeAll
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec21.FF79
 
 open CFSG CFSG.RankThree.PartTwo.Sec21
-
-set_option synthInstance.maxSize 20000 in
-set_option synthInstance.maxHeartbeats 1000000 in
-private theorem s5CenV4 :
-    ∀ a c : Equiv.Perm (Fin 5), a * a = 1 → c * c = 1 → a ≠ 1 → c ≠ 1 → a ≠ c →
-      a * c = c * a → Equiv.Perm.sign a = 1 → Equiv.Perm.sign c = 1 →
-      ∀ g : Equiv.Perm (Fin 5), g * a = a * g → g * c = c * g →
-        g = 1 ∨ g = a ∨ g = c ∨ g = a * c := by
-  decide +kernel
 
 variable {G : Type} [Group G]
 
@@ -118,7 +111,7 @@ theorem m42_aut_V4 {L : Subgroup G} (hL : M42A5 L) {u v : G} (hu : u ∈ L) (hv 
       congr 1
       ext; simpa using hc
     simpa using congrArg Subtype.val this
-  rcases s5CenV4 a c ha2 hc22 hc1 hc2 hac1 hac
+  rcases centralizer_T_type_all a c ha2 hc22 hc1 hc2 hac1 hac
       (Equiv.Perm.mem_alternatingGroup.mp a.2) (Equiv.Perm.mem_alternatingGroup.mp c.2)
       σ hσa hσc with h | h | h | h
   · refine ⟨1, by simp, key 1 L.one_mem ?_⟩
@@ -132,32 +125,6 @@ theorem m42_aut_V4 {L : Subgroup G} (hL : M42A5 L) {u v : G} (hu : u ∈ L) (hv 
     have : (⟨u * v, L.mul_mem hu hv⟩ : ↥L) = ⟨u, hu⟩ * ⟨v, hv⟩ := rfl
     rw [h, this, map_mul]
     rfl
-
-theorem m42_mem_closure_inv_pair {u v : G} (hu2 : u * u = 1) (hv2 : v * v = 1)
-    (hc : u * v = v * u) :
-    ∀ y ∈ Subgroup.closure ({u, v} : Set G), y = 1 ∨ y = u ∨ y = v ∨ y = u * v := by
-  have hvu : v * u = u * v := hc.symm
-  have e1 : ∀ z, u * (u * z) = z := fun z => by rw [← mul_assoc, hu2, one_mul]
-  have e2 : ∀ z, v * (v * z) = z := fun z => by rw [← mul_assoc, hv2, one_mul]
-  have e4 : v * (u * v) = u := by rw [← hvu, e2]
-  intro y hy
-  induction hy using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with hx | hx | hx | hx <;> rcases hy with hy | hy | hy | hy <;> rw [hx, hy] <;>
-      simp [mul_assoc, hu2, hv2, e1, hvu, e4]
-  | inv x _ hx =>
-    have hi : (u * v)⁻¹ = u * v := by
-      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hu2, inv_eq_of_mul_eq_one_right hv2, hc]
-    rcases hx with hx | hx | hx | hx <;> rw [hx]
-    · simp
-    · exact Or.inr (Or.inl (inv_eq_of_mul_eq_one_right hu2))
-    · exact Or.inr (Or.inr (Or.inl (inv_eq_of_mul_eq_one_right hv2)))
-    · exact Or.inr (Or.inr (Or.inr hi))
 
 theorem m42_U_cen_V [Finite G] {u v b : G} {V : Subgroup G} (hVp : IsPGroup 2 V)
     (hu : u ∈ V) (hv : v ∈ V) (hu2 : u * u = 1) (hv2 : v * v = 1) (hu1 : u ≠ 1)

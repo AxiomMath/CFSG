@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29Exc
 public import CFSG.LieType.SeitzGeneration.ExcTorusE6Four
 public import CFSG.LieType.SeitzGeneration.ExcTorusE7Four
 public import CFSG.Sporadic.HNSchreier.Algebra
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,18 +28,6 @@ theorem dvd_sub_one_of_orderOf_eq_one {p q : ℕ} (hp : p.Prime) (hq1 : 1 ≤ q)
   have : Fact p.Prime := ⟨hp⟩
   rw [orderOf_eq_one_iff] at h
   rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub hq1, h, Nat.cast_one, sub_self]
-
-theorem dvd_add_one_of_orderOf_eq_two {p q : ℕ} (hp : p.Prime)
-    (h : orderOf ((q : ℕ) : ZMod p) = 2) : p ∣ q + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hsq : ((q : ℕ) : ZMod p) ^ 2 = 1 := h ▸ pow_orderOf_eq_one _
-  have hne : ((q : ℕ) : ZMod p) ≠ 1 := fun h1 => by rw [h1, orderOf_one] at h; omega
-  have hm : (((q : ℕ) : ZMod p) + 1) * (((q : ℕ) : ZMod p) - 1) = 0 := by
-    linear_combination hsq
-  rcases mul_eq_zero.1 hm with h1 | h1
-  · rw [← ZMod.natCast_eq_zero_iff, Nat.cast_add, Nat.cast_one]
-    exact h1
-  · exact absurd (sub_eq_zero.1 h1) hne
 
 section Catalog
 

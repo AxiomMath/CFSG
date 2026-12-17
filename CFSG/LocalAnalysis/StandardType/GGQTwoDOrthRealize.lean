@@ -28,12 +28,6 @@ private lemma pmor_pow_val_neg {M : Type*} [Group M] {p : ℕ} (hp : p.Prime) {�
       rw [← pow_add, hsum, hζ]
     exact eq_inv_of_mul_eq_one_left h1
 
-private lemma pmor_sigma_eq_inv {K : Type*} [Field K] {σ : K ≃+* K} (u : normOne σ) :
-    σ (((u : Kˣ) : K)) = (((u⁻¹ : normOne σ) : Kˣ) : K) := by
-  have hu : σ (((u : Kˣ) : K)) * (((u : Kˣ) : K)) = 1 := (mem_normOne σ).1 u.2
-  rw [Subgroup.coe_inv, Units.val_inv_eq_inv_val]
-  exact eq_inv_of_mul_eq_one_left hu
-
 theorem OrthFrameCore.exists_realize {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
     {Bs X : Subgroup G} (Φ : OrthFrameCore p Bs X) (hF : Nat.card Φ.F = 2)
     {w : MulAut (Fin Φ.r → Multiplicative (ZMod p))} (hw : w ∈ omSigned p Φ.r) :
@@ -112,7 +106,7 @@ theorem OrthFrameCore.exists_realize {G : Type} [Group G] {p : ℕ} [Fact p.Prim
         by_cases hj : j = i
         · simp only [mul_apply_eq_comp, diagHom_apply, tauAt_apply, hj,
             Function.update_self, ite_true, map_mul, E.isUnitary.invol,
-            pmor_sigma_eq_inv]
+            QTwo.qtg_sigma_eq_inv]
         · simp only [mul_apply_eq_comp, diagHom_apply, tauAt_apply,
             Function.update_of_ne hj, ite_eq_right hj]
       refine ⟨tauAt E i, tauAt_mem_orthogonalGroup E i, fun f => ?_⟩

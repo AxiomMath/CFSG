@@ -3,6 +3,7 @@ module
 public import CFSG.LinearAlgebra.FixedAxisCoordinates
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoCartan
 public import TauCeti.LinearAlgebra.Pi
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -176,7 +177,7 @@ theorem exists_e6_dependent_six_coordinates
     rw [hmat]
     decide +kernel
   have hli : LinearIndependent (ZMod 3) (fun j : Fin 5 => h j.succ) :=
-    linearIndependent_of_det_ne_zero _ (fun i : Fin 5 => α i.succ) hdet
+    alg_linearIndependent_of_det_ne_zero _ (fun i : Fin 5 => α i.succ) hdet
   have hxsub : x ∉ Submodule.span (ZMod 3) (Set.range fun j : Fin 5 => h j.succ) := by
     intro hm
     apply hxspan

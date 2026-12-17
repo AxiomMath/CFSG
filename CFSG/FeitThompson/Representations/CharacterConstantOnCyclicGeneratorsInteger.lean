@@ -5,6 +5,7 @@ import CFSG.FeitThompson.Representations.CharacterValuesAlgebraicIntegers
 import CFSG.FeitThompson.Representations.CliffordIsotypicDecomposition
 public import CFSG.FeitThompson.Representations.VirtualCharacterNormCyclicGenerators
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import CFSG.Shared.FeitThompson.Representations.CharacterValuesAlgebraicIntegers
 
 public section
 
@@ -151,16 +152,6 @@ theorem exists_int_sum_Icc_orderOf [Finite G] {f : G → ℂ}
   have : Fintype (Subgroup.zpowers y) := Fintype.ofFinite _
   obtain ⟨n, hn⟩ := exists_int_sum_subgroup (Subgroup.zpowers y) hf
   exact ⟨n, by rw [sum_Icc_orderOf_eq_sum_zpowers hy, hn]⟩
-
-theorem isIntegral_of_mem_span_Irr [Finite G] {f : G → ℂ}
-    (hf : f ∈ Submodule.span ℤ (Irr G)) (x : G) : IsIntegral ℤ (f x) := by
-  have h : f ∈ Submodule.comap (LinearMap.proj x (R := ℤ) (φ := fun _ : G => ℂ))
-      ((integralClosure ℤ ℂ).toSubmodule.restrictScalars ℤ) := by
-    refine Submodule.span_le.2 ?_ hf
-    rintro χ hχ
-    obtain ⟨V, -, rfl⟩ := mem_Irr.1 hχ
-    exact FDRep.isIntegral_character V x
-  exact h
 
 private def intSubring : Subring ℂ := (Int.castRingHom ℂ).range
 

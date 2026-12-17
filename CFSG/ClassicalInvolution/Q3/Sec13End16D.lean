@@ -51,12 +51,12 @@ private theorem e16d_ofPerm_mem_aeSub {σ : Equiv.Perm (Fin 6)}
 theorem exists_complement (c : Sit16 Ω K K' W z u e g)
     (h : EndHyp Ω) (h9 : Perp9 Ω) (h13 : zGroup Ω ≠ eGroup Ω K) :
     ∃ H : Subgroup G, (zGroup Ω).IsComplement' H := by
-  have hDN : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant h.thmD.hyp.conjInvariant
+  have hDN : (zGroup Ω).Normal := deb_zGroup_normal_of h.thmD.hyp.conjInvariant
   have hDc : IsMulCommutative ↥(zGroup Ω) :=
     ⟨⟨fun a b => Subtype.ext (h.zGroup_comm h9 a.1 a.2 b.1 b.2)⟩⟩
   have hD2 : IsPGroup 2 (zGroup Ω) := IsPGroup.to_le CFSG.pCore_isPGroup h.zGroup_le_pCore
   have hD64 := natCard_zGroup_eq_sixtyFour c h h9 h13
-  have hG := natCard_eq c h h9 h13
+  have hG := natCard_eq_of_frame c h h9 h13
   obtain ⟨-, ψ, -, -, -, -, hψD⟩ := exists_equiv_X c h h9 h13
   have hA6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup]
@@ -119,24 +119,12 @@ theorem exists_complement (c : Sit16 Ω K K' W z u e g)
   rw [hH.2, Subgroup.coe_top] at hu
   exact hu.symm
 
-theorem exists_member_seven (c : Sit16 Ω K K' W z u e g)
-    (h : EndHyp Ω) (h9 : Perp9 Ω) (h13 : zGroup Ω ≠ eGroup Ω K) {H : Subgroup G}
-    {σ : H →* Equiv.Perm (Fin 7)} {β : Multiplicative (Fin 7 → ZMod 2) →* G}
-    (hS : AESplitHyp (zGroup Ω) H σ β)
-    (hA : σ.range = alternatingGroup (Fin 7))
-    (hβ : ∀ i, ∃ x : G, β (Multiplicative.ofAdd (Pi.single i 1)) = x * e * x⁻¹) :
-    ∃ K₀ ∈ Ω, ∃ (α : Finset (Fin 7)) (hα : α.card = 4) (b : Bool) (φ : G →* AE.AEQ 7),
-      (∀ f : Multiplicative (Fin 7 → ZMod 2), ∑ i, f.toAdd i = 0 →
-        φ (β f) = AE.mkQ 7 (AE.Wr.ofVec f.toAdd)) ∧
-      (∀ x : H, φ x = AE.mkQ 7 (AE.Wr.ofPerm (σ x))) ∧ K₀.map φ = AE.memBar α hα b :=
-  exists_member_seven_of_points c h h9 h13 hS hA hβ
-
 theorem exists_aeRecog_seven (c : Sit16 Ω K K' W z u e g)
     (h : EndHyp Ω) (h9 : Perp9 Ω) (h13 : zGroup Ω ≠ eGroup Ω K) : Nonempty (AERecog Ω 7) := by
   obtain ⟨pt, hinj, hptD, -, hconj, hprod, hspan, hinv⟩ := exists_points c h h9 h13
   obtain ⟨H, hcompl⟩ := exists_complement c h h9 h13
   have hD64 := natCard_zGroup_eq_sixtyFour c h h9 h13
-  have hG := natCard_eq c h h9 h13
+  have hG := natCard_eq_of_frame c h h9 h13
   have hfaith : ∀ x ∈ H, (∀ i, x * pt i * x⁻¹ = pt i) → x = 1 := by
     intro x hxH hfix
     have hsub : zGroup Ω ≤ Subgroup.centralizer ({x} : Set G) := by
@@ -184,7 +172,7 @@ theorem exists_aeRecog_seven (c : Sit16 Ω K K' W z u e g)
     omega
   have hsurj : σ.range = alternatingGroup (Fin 7) :=
     Equiv.Perm.eq_alternatingGroup_of_index_eq_two hidx
-  obtain ⟨K₀, hK₀, α, hα, b, φ, h1, h2, h3⟩ := exists_member_seven c h h9 h13 hsplit hsurj hβ7
+  obtain ⟨K₀, hK₀, α, hα, b, φ, h1, h2, h3⟩ := exists_member_seven_of_points c h h9 h13 hsplit hsurj hβ7
   exact ⟨⟨zGroup Ω, H, σ, β, hsplit, hsurj, ⟨K₀, hK₀, α, hα, b, φ, h1, h2, h3⟩⟩⟩
 
 end Sit16

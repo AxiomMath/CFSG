@@ -11,14 +11,11 @@ public meta import Certificates.Data.CFSGNative.MonsterB.Co2Matrix
 public import CFSG.Monster.B.TwoA.Unitary.TransvSwitchInputs
 public import Certificates.Certificate3127
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3175
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate16016
@@ -46,21 +43,14 @@ theorem wAct_swG :
   rw [swG, wAct_mul, wAct_mul, wAct_mul, wAct_alphaKv, wAct_alphaKv, wAct_alphaKv, wAct_alphaKv,
     rowsEnd_mul, rowsEnd_mul, rowsEnd_mul, swGRows]
 
-theorem swGRows_tau : Native.actD 22 swGRows 60 = 6144 :=
-  Certificates.certificate3127.1
-
 theorem wAct_swG_tauW :
     wAct v0 swG tauW = sigmaW := by
-  rw [wAct_swG, tauW, o14Tau, rowsEnd_decW, swGRows_tau, sigmaW_eq_decW]
-
-theorem swG_mul_inv_rows :
-    Co2Inv.rowsMul swGRows swGInvRows = Co2Inv.idRows :=
-  Certificates.certificate3127.2.1
+  rw [wAct_swG, tauW, o14Tau, rowsEnd_decW, CertificateChecks.Batch3127.swGRows_tau, sigmaW_eq_decW]
 
 theorem wAct_swG_inv :
     wAct v0 swG⁻¹ = rowsEnd swGInvRows := by
   have h1 : rowsEnd swGInvRows * wAct v0 swG = 1 := by
-    rw [wAct_swG, rowsEnd_mul, swG_mul_inv_rows, rowsEnd_idRows]
+    rw [wAct_swG, rowsEnd_mul, CertificateChecks.Batch3127.swG_mul_inv_rows, rowsEnd_idRows]
   have h2 : wAct v0 swG * wAct v0 swG⁻¹ = 1 := by
     rw [← wAct_mul, inv_mul_cancel, wAct_one]
   calc wAct v0 swG⁻¹ = (rowsEnd swGInvRows * wAct v0 swG) * wAct v0 swG⁻¹ := by
@@ -70,37 +60,25 @@ theorem wAct_swG_inv :
 @[expose] def swQ :
     Kstab v0 := swG⁻¹ * rK * swG
 
-theorem wAct_rK_alpha :
-    wAct v0 rK = rowsEnd (genQuotMatrix 12) := wAct_alpha 12
-
 theorem wAct_swQ :
     wAct v0 swQ = rowsEnd swQRows := by
-  rw [swQ, wAct_mul, wAct_mul, wAct_swG, wAct_swG_inv, wAct_rK_alpha, rowsEnd_mul, rowsEnd_mul,
+  rw [swQ, wAct_mul, wAct_mul, wAct_swG, wAct_swG_inv, CFSG.Monster.B.TwoA.Co2Inv.wAct_rK, rowsEnd_mul, rowsEnd_mul,
     swQRows]
-
-theorem swQRows_sigma : Native.actD 22 swQRows 6144 = 6144 :=
-  Certificates.certificate3127.2.2.1
 
 theorem swQ_mem_Usig :
     swQ ∈ Usig := by
   change wAct v0 swQ sigmaW = sigmaW
-  rw [wAct_swQ, sigmaW_eq_decW, rowsEnd_decW, swQRows_sigma]
+  rw [wAct_swQ, sigmaW_eq_decW, rowsEnd_decW, CertificateChecks.Batch3127.swQRows_sigma]
 
 @[expose] def swU :
     Usig := ⟨swQ, swQ_mem_Usig⟩
 
-theorem swMat_det : swMat.det = 1 :=
-  Certificates.certificate3127.2.2.2.1
-
-theorem swMat_gram : swMat * hGram * (barM swMat)ᵀ = hGram :=
-  Certificates.certificate3127.2.2.2.2.1
-
 theorem barM_swMat_det : (barM swMat).det = 1 := by rw
-    [det_barM, swMat_det, bar_one]
+    [det_barM, CertificateChecks.Batch3127.swMat_det, bar_one]
 
 theorem barM_swMat_gram : barM swMat * hGram * (barM (barM swMat))ᵀ =
     hGram := by
-  have h := congrArg barM swMat_gram
+  have h := congrArg barM CertificateChecks.Batch3127.swMat_gram
   rw [barM_mul, barM_mul, barM_hGram] at h
   exact h
 
@@ -129,7 +107,7 @@ theorem sigmaAct_swElt_plane
     rfl
   have hli : LinearIndependent F4 fun a => barV (planeRow p a) ᵥ* swMat := by
     have h1 := linearIndependent_vecMul (linearIndependent_barPowV (linearIndependent_planeRow p) 1)
-      (A := swMat) (by rw [swMat_det]; exact one_ne_zero)
+      (A := swMat) (by rw [CertificateChecks.Batch3127.swMat_det]; exact one_ne_zero)
     simpa only [barPowV_one] using h1
   rw [hspan]
   refine Submodule.eq_of_le_of_finrank_eq ?_ ?_
@@ -138,26 +116,20 @@ theorem sigmaAct_swElt_plane
     exact (mem_plane_iff _ _).2 (h a)
   · rw [finrank_span_eq_card hli, Fintype.card_fin, finrank_plane]
 
-theorem swIdx_ok : ∀ j : Fin 891,
-    n6VecArr[(swIdx j : ℕ)]! = Native.actD 22 swQRows n6VecArr[(j : ℕ)]! ∧
-    ∀ a : Fin 3, expand (b6Iso (swIdx j)) (barV (planeRow (b6Iso j) a) ᵥ* swMat) =
-      barV (planeRow (b6Iso j) a) ᵥ* swMat :=
-  Certificates.certificate3127.2.2.2.2.2
-
 theorem natIdx_swU
     (j : Fin 891) : natIdx swU j =
     swIdx j := by
   apply n6vec_injective
   rw [n6vec_natIdx]
   change wAct v0 swQ (decW n6VecArr[(j : ℕ)]!) = decW n6VecArr[(swIdx j : ℕ)]!
-  rw [wAct_swQ, rowsEnd_decW, (swIdx_ok j).1]
+  rw [wAct_swQ, rowsEnd_decW, (CertificateChecks.Batch3127.swIdx_ok j).1]
 
 theorem phiU_swU :
     phiU swU = swElt := by
   have hall : ∀ j : Fin 891,
       sigmaAct (plane (b6Iso j)) (phiU swU) = sigmaAct (plane (b6Iso j)) swElt := by
     intro j
-    rw [← plane_natIdx, natIdx_swU j, sigmaAct_swElt_plane (swIdx_ok j).2]
+    rw [← plane_natIdx, natIdx_swU j, sigmaAct_swElt_plane (CertificateChecks.Batch3127.swIdx_ok j).2]
   have h1 : phiU swU * swElt⁻¹ = 1 := eq_one_of_sigmaAct_plane _ fun p => by
     obtain ⟨j, rfl⟩ := b6Iso_bijective.2 p
     rw [sigmaAct_mul, hall j, sigmaAct_inv_cancel]
@@ -216,7 +188,7 @@ theorem native_unitary_transvection_switches_to_field_involution :
     (∀ u : Usig, u ∈ linU ↔ (phiU u).right = 1) ∧
     swU ∉ linU :=
   ⟨Amalgam.genK_six, rfl, by rw [phiU_genU, transvSig_e6_two], rfl, wAct_swG_tauW, swQ_mem_Usig,
-    rfl, fun _ => rfl, swMat_det, swMat_gram, rfl, rfl, sigmaAct_swElt, phiU_swU, index_linU,
+    rfl, fun _ => rfl, CertificateChecks.Batch3127.swMat_det, CertificateChecks.Batch3127.swMat_gram, rfl, rfl, sigmaAct_swElt, phiU_swU, index_linU,
     nonempty_linU_equiv, fun _ => mem_linU, swU_not_mem_linU⟩
 
 end CFSG.Monster.B.TwoA.Unitary

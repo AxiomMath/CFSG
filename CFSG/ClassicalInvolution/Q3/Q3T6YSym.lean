@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T6YGood
 public import CFSG.ClassicalInvolution.Q3.Q3T6BSym
 public import CFSG.ClassicalInvolution.Q3.Q3T6YNontriv
 public import CFSG.ClassicalInvolution.Q3.Q3T6BOuter
+import CFSG.ClassicalInvolution.Q3.Q3T6XTriv
 
 public section
 
@@ -25,7 +26,7 @@ theorem symOuterOn_of_bal368 (h368 : Bal368 F) (S : Set F) : SymOuterOn F S := b
   by_contra hy
   have hxy : x * y = y * x := Mem3.comm_of_mem_normalizer hY hxY
   have hs : Swap X x y :=
-    ⟨hX, hY.mul_self, hxy.symm, fun he => hy (AscHypOmega.mem_normalizer_of_conjSub_eq he)⟩
+    ⟨hX, hY.mul_self, hxy.symm, fun he => hy (Asc77.ih8_mem_normalizer_of_conjSub_eq he)⟩
   obtain ⟨R, hR⟩ := hs.exists_swapSylow
   obtain ⟨e, he, f, hf, he2, hf2, hfe⟩ := hR.exists_anticomm hs
   have hxx := hX.mul_self
@@ -35,7 +36,7 @@ theorem symOuterOn_of_bal368 (h368 : Bal368 F) (S : Set F) : SymOuterOn F S := b
     diag_comm_x hex (hs.twin.mul_comm_of_mem (conj_mem_conjSub he.2))
   have hd2 : diag y e * diag y e = 1 := diag_mul_self hxx hs.comm he2 hc
   obtain ⟨Y', hY', hxY', hout', hdtriv⟩ := exists_good_member' hs hR hY hxY hout he hf he2 hf2 hfe
-  have hdN : diag y e ∈ Subgroup.normalizer (Y' : Set F) := mem_normalizer_of_trivial hd2 hdtriv
+  have hdN : diag y e ∈ Subgroup.normalizer (Y' : Set F) := Q3T6X.mem_normalizer_of_trivial hd2 hdtriv
   obtain ⟨κ, hκY, hκx, hκd⟩ :=
     exists_inverting_commuting hY' hxx hd2 hdx hxY' hdN hout' hdtriv
   obtain ⟨g, hg, hgx⟩ := exists_conj_diag_eq_y hs hR he hf he2 hfe hκd hκx
@@ -48,7 +49,7 @@ theorem symOuterOn_of_bal368 (h368 : Bal368 F) (S : Set F) : SymOuterOn F S := b
   have hdyN : diag y e * y ∈ Subgroup.normalizer (Y' : Set F) :=
     Subgroup.mul_mem _ hdN (Subgroup.le_normalizer hY'.mem)
   have hxI : x ∈ Subgroup.normalizer (conjSub g⁻¹ Y' : Set F) := by
-    apply AscHypOmega.mem_normalizer_of_conjSub_eq
+    apply Asc77.ih8_mem_normalizer_of_conjSub_eq
     have h1 : x * g⁻¹ = g⁻¹ * (diag y e * y) := by rw [← hgx]; group
     calc conjSub x (conjSub g⁻¹ Y') = conjSub (x * g⁻¹) Y' := (conjSub_mul _ _ _).symm
       _ = conjSub (g⁻¹ * (diag y e * y)) Y' := by rw [h1]

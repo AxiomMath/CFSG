@@ -17,11 +17,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem mem_glaPPrimeCoreOf_iff {p : ℕ} {J : Subgroup G} {g : G} :
-    g ∈ GLAPPrimeCoreOf p J ↔ ∃ h ∈ GLAPPrimeCore p ↥J, (h : G) = g := by
-  unfold GLAPPrimeCoreOf
-  simp [Subgroup.mem_map]
-
 theorem le_glaPPrimeCore_of_normal {p : ℕ} {H : Type} [Group H] (M : Subgroup H) [M.Normal]
     (hM : Nat.Coprime p (Nat.card M)) : M ≤ GLAPPrimeCore p H :=
   le_sSup ⟨inferInstance, hM⟩
@@ -116,7 +111,7 @@ theorem psiI_comp_inclusion_surjective {p : ℕ} {I I₀ : Subgroup G} (hI₀I :
         exact Subgroup.mem_map_of_mem I.subtype
           (Subgroup.mem_sup_left (show (⟨g, hI₀I hg⟩ : ↥I) ∈ I₀.subgroupOf I from hg))
       · intro g hg
-        obtain ⟨h, hh, rfl⟩ := mem_glaPPrimeCoreOf_iff.1 hg
+        obtain ⟨h, hh, rfl⟩ := H81.mem_glaPPrimeCoreOf_iff'.1 hg
         exact Subgroup.mem_map_of_mem I.subtype (Subgroup.mem_sup_right hh)
     intro x
     have hx : (x : G) ∈ ((I₀.subgroupOf I) ⊔ GLAPPrimeCore p ↥I).map I.subtype :=
@@ -155,7 +150,7 @@ theorem piJ_conj_mem_barX {p : ℕ} {J S : Subgroup G} (hSJ : S ≤ J) {a s : �
     exact mem_barX_iff.2 ⟨⟨g, hgJ⟩, hg, rfl⟩
   have hO_le : GLAPPrimeCoreOf p J ≤ W := by
     intro g hg
-    obtain ⟨h, hh, rfl⟩ := mem_glaPPrimeCoreOf_iff.1 hg
+    obtain ⟨h, hh, rfl⟩ := H81.mem_glaPPrimeCoreOf_iff'.1 hg
     refine Subgroup.mem_map.2 ⟨h, ?_, rfl⟩
     show piJ p J h ∈ barX p J S
     have h1 : piJ p J h = 1 := by
@@ -210,7 +205,7 @@ theorem barX_map_ne_bot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [Finite G] {J S
   have hgJ : g ∈ J := hSJ hg
   have hmem : piJ p J ⟨g, hgJ⟩ ∈ barX p J S := mem_barX_iff.2 ⟨⟨g, hgJ⟩, hg, rfl⟩
   have h1 : piJ p J ⟨g, hgJ⟩ = 1 := Subgroup.mem_bot.1 (hle hmem)
-  rw [mem_glaPPrimeCoreOf_iff]
+  rw [H81.mem_glaPPrimeCoreOf_iff']
   refine ⟨⟨g, hgJ⟩, ?_, rfl⟩
   unfold piJ at h1
   exact (QuotientGroup.eq_one_iff _).1 h1

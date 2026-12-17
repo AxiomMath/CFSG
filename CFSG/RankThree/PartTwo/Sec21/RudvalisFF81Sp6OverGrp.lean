@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.RudvalisFF81Sp6OverMax
 import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFSp8
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Certificates.Kernel.Misc.Sp6OverSound
+import Certificates.Kernel.Misc.Sp6Over.Facts
 
 public section
 
@@ -118,7 +121,7 @@ theorem case_parts {x : List ℕ} (hx : x = xSc ∨ x = xIc) :
     (∀ g ∈ rGens x, mulN g (bbarC x) = mulN (bbarC x) g) ∧
     (∀ m ∈ [6, 8, 17, 33], mulN (kC m) (kC m) = oneN 7) ∧
     Nat.card (genSubN 7 (rGens x)) = 32 :=
-  cert899108_parts.2.2.1 x hx
+  Certificates.certificate899108.2.2.1 x hx
 
 theorem genSubN_le_range {σ : H6 →* GL7} (hg : ((σ gamH : GL7) : M7) = decN 7 nGc)
     (hh : ((σ hH : GL7) : M7) = decN 7 nHc) {x : List ℕ}
@@ -170,7 +173,7 @@ section Over
 
 theorem validN_of_case {x : List ℕ} (hx : x = xSc ∨ x = xIc) : ValidN 7 x := by
   rcases hx with rfl | rfl
-  exacts [validN_xSc, validN_xIc]
+  exacts [KC.Sp6Over.validN_xSc, KC.Sp6Over.validN_xIc]
 
 theorem dvd_of_K {σ : H6 →* GL7} (hg : ((σ gamH : GL7) : M7) = decN 7 nGc)
     (hh : ((σ hH : GL7) : M7) = decN 7 nHc) {x : List ℕ} (hx : x = xSc ∨ x = xIc)
@@ -181,9 +184,9 @@ theorem dvd_of_K {σ : H6 →* GL7} (hg : ((σ gamH : GL7) : M7) = decN 7 nGc)
   have hxv := validN_of_case hx
   obtain ⟨-, -, hcomm, -, hcard⟩ := case_parts hx
   have hb : colsN ((σ (wordH wZ1) : GL7) : M7) = bbarC x :=
-    colsN_wordH σ validN_nGc validN_nHc hxv hg hh hc wZ1
+    colsN_wordH σ KC.Sp6Over.validN_nGc KC.Sp6Over.validN_nHc hxv hg hh hc wZ1
   have hp : colsN ((σ (wordH wP1) : GL7) : M7) = evalW 7 [nGc, nHc, x] wP1 :=
-    colsN_wordH σ validN_nGc validN_nHc hxv hg hh hc wP1
+    colsN_wordH σ KC.Sp6Over.validN_nGc KC.Sp6Over.validN_nHc hxv hg hh hc wP1
   have hkm : ∀ m ∈ [6, 8, 17, 33], ∃ u ∈ Y, (u : M7) = decN 7 (kC m) := by
     intro m hm
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
@@ -214,16 +217,11 @@ theorem dvd_of_K {σ : H6 →* GL7} (hg : ((σ gamH : GL7) : M7) = decN 7 nGc)
   rw [← hcard]
   exact Subgroup.card_dvd_of_le (le_inf hRY hRC)
 
-theorem uChk_parts : piC xIc = piC xSc ∧
-    (∀ u ∈ uGens, mulN u u = oneN 6 ∧ mulN u pibbarC = mulN pibbarC u) ∧
-    Nat.card (genSubN 6 uGens) = 32 :=
-  cert899108_parts.2.2.2.1
-
-theorem card_U : Nat.card (genSubN 6 uGens) = 32 := uChk_parts.2.2
+theorem card_U : Nat.card (genSubN 6 uGens) = 32 := KC.Sp6Over.ov_u_facts.2.2
 
 theorem U_le_centralizer {pb : GL6} (hpb : colsN (pb : M6) = pibbarC) :
     genSubN 6 uGens ≤ Subgroup.centralizer {pb} := by
-  obtain ⟨-, hinv, -⟩ := uChk_parts
+  obtain ⟨-, hinv, -⟩ := KC.Sp6Over.ov_u_facts
   refine (Subgroup.closure_le _).mpr fun u hu => ?_
   have hu' : colsN (u : M6) ∈ uGens := hu
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
@@ -246,7 +244,7 @@ theorem dvd_or_eq_of_inj {σ : H6 →* GL7} (hg : ((σ gamH : GL7) : M7) = decN 
     (hY : Y ≤ stab7) (hinj : ∀ y : ↥stab7, (y : GL7) ∈ Y → piHom y = 1 → y = 1) :
     Y = σ.range ∨ 32 ∣ Nat.card ↥(Y ⊓ Subgroup.centralizer {σ (wordH wZ1)}) := by
   have hxv := validN_of_case hx
-  obtain ⟨hpx, -, -⟩ := uChk_parts
+  obtain ⟨hpx, -, -⟩ := KC.Sp6Over.ov_u_facts
   set σ₁ : H6 →* ↥stab7 := σ.codRestrict stab7 fun g => hY (hSY ⟨g, rfl⟩)
   have hσ₁v : ∀ g, ((σ₁ g : ↥stab7) : GL7) = σ g := fun _ => rfl
   set τ : H6 →* GL6 := piHom.comp σ₁ with hτ
@@ -256,8 +254,8 @@ theorem dvd_or_eq_of_inj {σ : H6 →* GL7} (hg : ((σ gamH : GL7) : M7) = decN 
     rw [← decN_colsN ((τ g : GL6) : M6)]
     congr 1
     rw [hτ, MonoidHom.comp_apply, colsN_piHom, hσ₁v, hgc, colsN_decN hcv]
-  have hτg := hτc gamH nGc hg validN_nGc
-  have hτh := hτc hH nHc hh validN_nHc
+  have hτg := hτc gamH nGc hg KC.Sp6Over.validN_nGc
+  have hτh := hτc hH nHc hh KC.Sp6Over.validN_nHc
   have hτx : ((τ cH : GL6) : M6) = decN 6 (piC xSc) := by
     rw [hτc cH x hc hxv]
     rcases hx with rfl | rfl
@@ -286,7 +284,7 @@ theorem dvd_or_eq_of_inj {σ : H6 →* GL7} (hg : ((σ gamH : GL7) : M7) = decN 
   have hσinj : Function.Injective σ := by
     refine injective_of_ne σ fun e => ?_
     have e' := congrArg (fun u : GL7 => colsN (u : M7)) e
-    simp only [hg, colsN_decN validN_nGc, Units.val_one, colsN_one] at e'
+    simp only [hg, colsN_decN KC.Sp6Over.validN_nGc, Units.val_one, colsN_one] at e'
     exact absurd e' (by decide)
   have hcardS : 1451520 ≤ Nat.card Sbar := by
     rw [← card_H6]

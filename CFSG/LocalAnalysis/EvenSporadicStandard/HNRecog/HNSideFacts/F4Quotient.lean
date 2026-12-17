@@ -87,11 +87,11 @@ theorem Vfam_subset_Qbar (i : Fin 10) : Vfam i ⊆ Qbar := by
 @[expose] def sigPerm (k : ℕ) : Perm (Fin 10) := CFSG.ONSchreier.permOfArr 10 sigArrs[k]!
 
 theorem prep_sigPerm {k : ℕ} (hk : k < 10) : PRep 10 sigArrs[k]! (sigPerm k) :=
-  (prep_permOfArr ((sideF4FamOK_parts sideF4FamOK_true).2.2.2.2.1 k hk)).1
+  (prep_permOfArr ((sideF4FamOK_parts CertificateChecks.Batch26777.fam_ok).2.2.2.2.1 k hk)).1
 
 theorem Vfam_action (s : Fin 10) (i : Fin 10) (y : Perm (Fin 800)) :
     actQ (gJ s) y ∈ Vfam (sigPerm s i) ↔ y ∈ Vfam i := by
-  have hdata := (sideF4FamOK_parts sideF4FamOK_true).2.2.1
+  have hdata := (sideF4FamOK_parts CertificateChecks.Batch26777.fam_ok).2.2.1
   have hr : rhoJ (gJ s) = rhoGen s := rhoJ_gJ s
   rw [actQ_apply, hr]
   by_cases hy : y ∈ Qbar
@@ -116,7 +116,7 @@ theorem Vfam_action (s : Fin 10) (i : Fin 10) (y : Perm (Fin 800)) :
     exact ⟨fun h => absurd (Vfam_subset_Qbar _ h) h2, fun h => absurd (Vfam_subset_Qbar _ h) hy⟩
 
 theorem Vfam_injective : Function.Injective Vfam := by
-  have hdist := (sideF4FamOK_parts sideF4FamOK_true).2.2.2.1
+  have hdist := (sideF4FamOK_parts CertificateChecks.Batch26777.fam_ok).2.2.2.1
   have key : ∀ i j : Fin 10, i ≠ j → Vfam i ≠ Vfam j := by
     intro i j hij hV
     have hne : (i : ℕ) ≠ (j : ℕ) := fun h => hij (Fin.ext h)
@@ -176,7 +176,7 @@ theorem range_phi_le : phiQ.range ≤ a5WrTwoImage := by
   exact mem_a5WrTwoImage_of_prep_sigArrs s.2 (prep_sigPerm s.2)
 
 theorem card_range_phi : Nat.card phiQ.range = 7200 := by
-  have hsz : sigArrs.size = 10 := (sideF4FamOK_parts sideF4FamOK_true).2.1
+  have hsz : sigArrs.size = 10 := (sideF4FamOK_parts CertificateChecks.Batch26777.fam_ok).2.1
   have hO : ∀ k < sigArrs.size, PRep 10 sigArrs[k]! (sigPerm k) := fun k hk =>
     prep_sigPerm (by omega)
   have hset : (Set.range fun s : Fin 10 => sigPerm s) =
@@ -189,7 +189,7 @@ theorem card_range_phi : Nat.card phiQ.range = 7200 := by
       exact ⟨⟨k, by rw [← hsz]; exact k.2⟩, rfl⟩
   have hcard := card_arrGen_of_chainCheck (n := 10) (by norm_num) (O := sigArrs) (W := sigWords)
     (base := sigBase) (sizes := sigSizes) (by decide)
-    (sideF4FamOK_parts sideF4FamOK_true).2.2.2.2.2
+    (sideF4FamOK_parts CertificateChecks.Batch26777.fam_ok).2.2.2.2.2
   rw [range_phi_eq, hset, ← arrGen_eq hO, hcard]
   decide
 

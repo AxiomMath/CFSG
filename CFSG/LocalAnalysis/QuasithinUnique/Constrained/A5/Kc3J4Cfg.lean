@@ -2,6 +2,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Q
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,10 +43,6 @@ theorem d5Rho_tate : ∀ u : Fin 5 → ZMod 2, isEven u → pact d5Rho u = u →
 
 theorem a0_d5Rho_fixed : ∃ u : Fin 5 → ZMod 2, isEven u ∧ u ≠ 0 ∧ pact (a0 * d5Rho) u = u := by
   decide +kernel
-
-theorem zmod_two_self_add (t : ZMod 2) : t + t = 0 := by
-  revert t
-  decide
 
 theorem zmod_two_four_terms (a b : ZMod 2) : a + (b + a) + b = 0 := by
   revert a b
@@ -130,7 +127,7 @@ theorem d5Core_config {G : Type} [Group G] {L : Subgroup G} (hD : D5Core L) :
       generalize Multiplicative.toAdd (β ⟨a, ha⟩) = u
       apply Subtype.ext
       funext i
-      exact zmod_two_self_add (u.1 i)
+      exact two_add_self (u.1 i)
     have h' : (⟨a, ha⟩ : ↥V) * ⟨a, ha⟩ = 1 := β.injective (by rw [map_mul, h, map_one])
     exact congrArg Subtype.val h'
   have hfixvec : ∀ (l : ↥L) (v : ↥V), (l : G) * v = v * l →

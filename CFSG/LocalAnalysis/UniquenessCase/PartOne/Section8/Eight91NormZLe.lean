@@ -19,7 +19,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -62,7 +61,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.Chevalley.SteinbergBITrialitySingularOdd
 public import CFSG.RankThree.OddKernel.CentralCoverComponentModels
@@ -123,8 +121,8 @@ import CFSG.RankThree.PartOne.KC.OrthogonalBlockProduct
 import CFSG.RankThree.PartOne.KC.OrthogonalKernelSectorRigiditySelfDual
 import CFSG.RankThree.PartOne.KC.PlaneReductionGeneral
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -134,35 +132,6 @@ open CFSG.Open Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
 open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (SigmaStd)
-
-private theorem k891normzle_normalizer_map_conj {G : Type} [Group G] (H : Subgroup G) (g : G) :
-    Subgroup.normalizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
-      (Subgroup.normalizer (H : Set G)).map (MulAut.conj g).toMonoidHom := by
-  refine le_antisymm ?_ (Subgroup.le_normalizer_map (H := H)
-    (f := (MulAut.conj g).toMonoidHom))
-  have hcomp : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
-      MonoidHom.id G := by
-    ext x
-    simp [MulAut.conj_apply]
-    group
-  have hH : (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = H := by
-    rw [Subgroup.map_map, hcomp, Subgroup.map_id]
-  have hle := Subgroup.le_normalizer_map (H := H.map (MulAut.conj g).toMonoidHom)
-    (f := (MulAut.conj g⁻¹).toMonoidHom)
-  rw [hH] at hle
-  have h2 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hle
-  rw [Subgroup.map_map] at h2
-  have hcomp' : (MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom =
-      MonoidHom.id G := by
-    ext x
-    simp [MulAut.conj_apply]
-    group
-  rw [hcomp', Subgroup.map_id] at h2
-  exact h2
-
-private theorem k891normzle_map_conj_self {G : Type} [Group G] {H : Subgroup G} {h : G}
-    (hh : h ∈ H) : H.map (MulAut.conj h).toMonoidHom = H :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hh)
 
 private theorem k891normzle_eq_one_or_eq_of_card_two {M : Type} [Group M] [Finite M]
     (hcard : Nat.card M = 2) {y : M} (hy : y ≠ 1) (x : M) : x = 1 ∨ x = y := by
@@ -546,14 +515,14 @@ theorem s891_norm_z_not_le {G : Type} [Group G] [Finite G] (D : Data G)
         Subgroup.normalizer (B : Set G) ≤ D.M := by
       intro B hBL hBcard
       rcases hctx.classes.classes B hBL hBcard with ⟨l, hlL, rfl⟩ | ⟨l, hlL, rfl⟩
-      · rw [k891normzle_normalizer_map_conj]
+      · rw [sec8t84_normalizer_map]
         calc (Subgroup.normalizer (ZOf (S ⊓ L) : Set G)).map (MulAut.conj l).toMonoidHom
             ≤ D.M.map (MulAut.conj l).toMonoidHom := Subgroup.map_mono hNZ
-          _ = D.M := k891normzle_map_conj_self (hLM hlL)
-      · rw [k891normzle_normalizer_map_conj]
+          _ = D.M := k891centaz_map_conj_self (hLM hlL)
+      · rw [sec8t84_normalizer_map]
         calc (Subgroup.normalizer (A : Set G)).map (MulAut.conj l).toMonoidHom
             ≤ D.M.map (MulAut.conj l).toMonoidHom := Subgroup.map_mono hNA
-          _ = D.M := k891normzle_map_conj_self (hLM hlL)
+          _ = D.M := k891centaz_map_conj_self (hLM hlL)
     have hNE : ∀ E : Subgroup G, E ≤ S ⊓ L → IsElemAbelian 3 E → Nat.card E = 9 →
         Subgroup.normalizer (E : Set G) ≤ D.M := by
       intro E hESL hEel hEcard
@@ -608,7 +577,7 @@ theorem s891_norm_z_not_le {G : Type} [Group G] [Finite G] (D : Data G)
       have hNZg : Subgroup.normalizer
           (((ZOf (S ⊓ L)).map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) ≤ D.M :=
         hNB _ hZg_L hZg_card
-      rw [k891normzle_normalizer_map_conj] at hNZg
+      rw [sec8t84_normalizer_map] at hNZg
       have hNZ_le : Subgroup.normalizer (ZOf (S ⊓ L) : Set G) ≤
           D.M ⊓ D.M.map (MulAut.conj g⁻¹).toMonoidHom := by
         refine le_inf hNZ ?_
@@ -624,7 +593,7 @@ theorem s891_norm_z_not_le {G : Type} [Group G] [Finite G] (D : Data G)
     have hE9 : ∀ E : Subgroup G, E ≤ S ⊓ L → IsElemAbelian 3 E → Nat.card E = 9 →
         rankThreeGamma 1 3 E ≤ D.M := by
       intro E hESL hEel hEcard
-      refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall ?_
+      refine UniqueFourCatalog.glbCore_le_of ?_
       intro Q hQE hQrank
       by_cases hQeq : Q = E
       · exact hQeq ▸ hNE E hESL hEel hEcard

@@ -5,6 +5,8 @@ public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieDatum
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5InvolutionRankOne
 import CFSG.RankThree.GF2n.Tim78Normal
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -25,18 +27,6 @@ section Datum
 
 variable {G : Type} [Group G] [Finite G] {K : Subgroup G}
 
-omit [Finite G] in
-private theorem le_sylow_of_normal_pGroup {P K A : Subgroup G} (hP : IsSylowOf 2 P K)
-    (hAK : A ≤ K) (hKA : K ≤ Subgroup.normalizer (A : Set G)) (hA : IsPGroup 2 A) : A ≤ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := hP.exists_sylow_eq_subgroupOf
-  have : (Subgroup.comap K.subtype A).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hAK).mpr hKA
-  have hle : A.subgroupOf K ≤ (Q : Subgroup K) := (hA.comap_subtype (K := K)).le_sylow_of_normal Q
-  rw [hQ] at hle
-  intro x hx
-  exact hle (show (⟨x, hAK hx⟩ : K) ∈ A.subgroupOf K from hx)
-
 theorem lt3_datum (S : STSetting G K) (R : Sylow 2 K) (hq : IsQuaternionTwoGroup (sylowImg R)) :
     ∃ t : G, orderOf t = 2 ∧ t ∈ pCoreOf 2 K ∧ IsQuaternionTwoGroup (pCoreOf 2 K) ∧
       (∀ u ∈ pCoreOf 2 K, orderOf u = 2 → u = t) ∧
@@ -52,7 +42,7 @@ theorem lt3_datum (S : STSetting G K) (R : Sylow 2 K) (hq : IsQuaternionTwoGroup
   have hKP : K ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 K
   have hsyl : IsSylowOf 2 (sylowImg R) K := ⟨R, rfl⟩
-  have hPR : pCoreOf 2 K ≤ sylowImg R := le_sylow_of_normal_pGroup hsyl hPK hKP hP2
+  have hPR : pCoreOf 2 K ≤ sylowImg R := le_sylow_of_le_normalizer_aux hsyl hPK hKP hP2
   have hPnc : ¬ IsCyclic ↥(pCoreOf 2 K) := by
     intro hcyc
     have hodd : ∀ a ∈ K, Odd (orderOf a) → a = 1 := fun a ha hao =>
@@ -120,45 +110,6 @@ theorem exists_noncomm_of_isQuaternionTwoGroup {G : Type} [Group G] {P : Subgrou
   have := Nat.le_of_dvd (by norm_num) h4
   omega
 
-theorem sl2_center_of_sq_eq_one {F : Type} [Field F] (h2 : (2 : F) ≠ 0) {y : SL(2, F)}
-    (hy : y ^ 2 = 1) : y ∈ Subgroup.center SL(2, F) := by
-  have hm : (y : Matrix (Fin 2) (Fin 2) F) * y = 1 := by
-    have := congrArg (fun z : SL(2, F) => (z : Matrix (Fin 2) (Fin 2) F)) hy
-    simpa [pow_two] using this
-  have hdet : (y : Matrix (Fin 2) (Fin 2) F).det = 1 := y.2
-  rw [Matrix.det_fin_two] at hdet
-  have e00 := congrFun (congrFun hm 0) 0
-  have e01 := congrFun (congrFun hm 0) 1
-  have e10 := congrFun (congrFun hm 1) 0
-  have e11 := congrFun (congrFun hm 1) 1
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e10 e11
-  set a := (y : Matrix (Fin 2) (Fin 2) F) 0 0
-  set b := (y : Matrix (Fin 2) (Fin 2) F) 0 1
-  set c := (y : Matrix (Fin 2) (Fin 2) F) 1 0
-  set d := (y : Matrix (Fin 2) (Fin 2) F) 1 1
-  by_cases had : a + d = 0
-  · exfalso
-    have hd : d = -a := by linear_combination had
-    apply h2
-    rw [hd] at hdet
-    linear_combination -e00 - hdet
-  · have hb : b = 0 := by
-      have : b * (a + d) = 0 := by linear_combination e01
-      exact (mul_eq_zero.mp this).resolve_right had
-    have hc : c = 0 := by
-      have : c * (a + d) = 0 := by linear_combination e10
-      exact (mul_eq_zero.mp this).resolve_right had
-    have ha1 : a * a = 1 := by rw [hb] at e00; linear_combination e00
-    have hda : d = a := by
-      have : a * (d - a) = 0 := by rw [hb, hc] at hdet; linear_combination hdet - ha1
-      have ha0 : a ≠ 0 := fun h => by rw [h] at ha1; simp at ha1
-      exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left ha0)
-    rw [Matrix.SpecialLinearGroup.mem_center_iff]
-    refine ⟨a, ?_, ?_⟩
-    · rw [Fintype.card_fin, pow_two]; exact ha1
-    · ext i j
-      fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply, a, b, c, d, hb, hc, hda]
-
 section Bridge
 
 
@@ -195,7 +146,7 @@ theorem lt3_central_of_involution {τ : StatedLieTag} {n : ℕ} (hf : IsFundTag 
     rw [← map_pow]
     have : (⟨r, hrR⟩ : R) ^ 2 = 1 := Subtype.ext hr2
     rw [this, map_one]
-  have hcen := sl2_center_of_sq_eq_one
+  have hcen := mem_center_of_sq_eq_one
     (CFSG.ClassicalInvolution.ModelFacts.two_ne_zero_galoisField 1 (by norm_num)) hy2
   intro j hj
   obtain ⟨s, hsR, rfl⟩ := Subgroup.mem_map.mp hj

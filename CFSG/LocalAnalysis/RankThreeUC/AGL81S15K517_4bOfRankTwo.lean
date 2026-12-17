@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K517_4bNotRankTwo
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -9,13 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
 open KFactsPair
 
-theorem odd_two_pow_sub_one {e : ℕ} (he : 1 ≤ e) : Odd (2 ^ e - 1) := by
-  obtain ⟨k, rfl⟩ : ∃ k, e = k + 1 := ⟨e - 1, by omega⟩
-  refine ⟨2 ^ k - 1, ?_⟩
-  have h1 : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-  rw [pow_succ]
-  omega
-
 theorem odd_indexQ_sub_one_of_isRankTwoPlus {d : TauCeti.LieTypeIndex}
     (hd : IsRankTwoPlus d) : Odd (indexQ d - 1) := by
   cases d with
@@ -23,32 +17,32 @@ theorem odd_indexQ_sub_one_of_isRankTwoPlus {d : TauCeti.LieTypeIndex}
       simp only [IsRankTwoPlus] at hd
       simp only [indexQ]
       rw [TauCeti.PrimePower.card_def, hd.1]
-      exact odd_two_pow_sub_one Q.exponent_pos
+      exact odd_two_pow_sub_one' Q.exponent_pos
   | B m Q =>
       simp only [IsRankTwoPlus] at hd
       simp only [indexQ]
       rw [TauCeti.PrimePower.card_def, hd.1]
-      exact odd_two_pow_sub_one Q.exponent_pos
+      exact odd_two_pow_sub_one' Q.exponent_pos
   | D m Q =>
       simp only [IsRankTwoPlus] at hd
       simp only [indexQ]
       rw [TauCeti.PrimePower.card_def, hd.1]
-      exact odd_two_pow_sub_one Q.exponent_pos
+      exact odd_two_pow_sub_one' Q.exponent_pos
   | twistedD m Q =>
       simp only [IsRankTwoPlus] at hd
       simp only [indexQ]
       rw [TauCeti.PrimePower.card_def, hd.1]
-      exact odd_two_pow_sub_one Q.exponent_pos
+      exact odd_two_pow_sub_one' Q.exponent_pos
   | twistedA m Q =>
       simp only [IsRankTwoPlus] at hd
       simp only [indexQ]
       rw [TauCeti.PrimePower.card_def, hd.1]
-      exact odd_two_pow_sub_one Q.exponent_pos
+      exact odd_two_pow_sub_one' Q.exponent_pos
   | G2 Q =>
       simp only [IsRankTwoPlus] at hd
       simp only [indexQ]
       rw [TauCeti.PrimePower.card_def, hd]
-      exact odd_two_pow_sub_one Q.exponent_pos
+      exact odd_two_pow_sub_one' Q.exponent_pos
   | C l Q => simp only [IsRankTwoPlus] at hd
   | E6 Q => simp only [IsRankTwoPlus] at hd
   | E7 Q => simp only [IsRankTwoPlus] at hd

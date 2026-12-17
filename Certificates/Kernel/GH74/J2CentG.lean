@@ -1,6 +1,9 @@
 module
 
 public import Certificates.Kernel.GH74.J2CentF
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 public section
 
@@ -42,8 +45,8 @@ theorem orb_tabs {L : List (List Nat)} {r : List Nat} {m : Nat} {GI C : Nat → 
       simp
     rw [e]
     unfold conjOrbit
-    rw [getElem!_map_toArray _ _ [] hkL, c3]
-    exact conj_word (hw _ (getD_mem hkL)) hr c1 c2
+    rw [CFSG.map_toArray_get _ _ [] hkL, c3]
+    exact conj_word (hw _ (CFSG.q125m_mem_getD hkL)) hr c1 c2
 
 theorem o1_tabs : TabsOK 315 9 11 J2O1.GI (j2TA :: conjOrbit j2Orb1Root j2Orb1Conj).toArray :=
   orb_tabs (m := 10) rfl words_o1.1 words_o1.2 gens.2.1.1 gens.2.2.1
@@ -55,7 +58,7 @@ theorem pf_tabs : TabsOK 315 9 3 J2PF.GI j2PerfComm.toArray := by
   refine ⟨rfl, fun k hk => ?_⟩
   obtain ⟨c1, c2, c3, c4, c5⟩ := gens.2.2.2.2.2.2.1 k hk
   have hkL : k < j2PerfPairs.length := by change k < 3; exact hk
-  have hp := words_pf _ (getD_mem (d := ([], [])) hkL)
+  have hp := words_pf _ (CFSG.q125m_mem_getD (d := ([], [])) hkL)
   obtain ⟨ta, ca⟩ := word_tab hp.1
   obtain ⟨tb, cb⟩ := word_tab hp.2
   have ecm : cmK (wK (j2PerfPairs.getD k ([], [])).1) (wK (j2PerfPairs.getD k ([], [])).2)
@@ -63,7 +66,7 @@ theorem pf_tabs : TabsOK 315 9 3 J2PF.GI j2PerfComm.toArray := by
         (pcomp 315 9 (mask 9) (wK (j2PerfPairs.getD k ([], [])).1) (wK (j2PerfPairs.getD k ([], [])).2))
         (pcomp 315 9 (mask 9) (J2PFW (2 * k)) (J2PFW (2 * k + 1))) := rfl
   unfold j2PerfComm
-  rw [getElem!_map_toArray _ _ ([], []) hkL, c5, ecm]
+  rw [CFSG.map_toArray_get _ _ ([], []) hkL, c5, ecm]
   unfold commutatorT
   rw [ta, tb, invT_unpack (by norm_num) c3, invT_unpack (by norm_num) c4, compT_unpack ca cb,
     compT_unpack c1 c2, compT_unpack (CFSG.KC.BfsPin.canonK_pcomp ca cb)

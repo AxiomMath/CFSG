@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTable
 public import CFSG.LieType.SeitzGeneration.ExcTorusNeg
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -49,7 +50,7 @@ private lemma eM_two_pow_of_odd {r n : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
   have : Fact r.Prime := ⟨hr⟩
   rw [eM_two_pow_eq_orderOf]
   exact CFSG.LieType.SeitzGeneration.orderOf_neg_of_odd
-    (CFSG.LieType.SeitzGeneration.neg_one_ne_one_zmod hr hr2) rfl hm
+    (linAlg_neg_one_ne hr hr2) rfl hm
     (rk2Ord_pos_of_prime hr hr2).ne'
 
 private lemma eM_two_pow_of_four_dvd {r n : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
@@ -76,24 +77,10 @@ private lemma eS_two_pow_of_even {r n : ℕ} (hm : 2 ∣ rk2Ord r n) :
   rw [eS_two_pow_eq, orderOf_pow_of_dvd (x := (2 : ZMod r) ^ n) (by norm_num) hm]
   rfl
 
-private lemma rkLin_true_eq (m Q r z : ℕ) :
-    rkLin m true Q r z = (if eP Q r = 1 then
-      m - 1 - (if ¬ r ∣ z ∧ r ∣ m ∧ 4 ≤ m ∧
-        padicValNat r (Q - 1) ≤ padicValNat r m then 1 else 0)
-      else m / eP Q r) := by
-  simp [rkLin]
-
-private lemma rkLin_false_eq (m Q r z : ℕ) :
-    rkLin m false Q r z = (if eM Q r = 1 then
-      m - 1 - (if ¬ r ∣ z ∧ r ∣ m ∧ 4 ≤ m ∧
-        padicValNat r (Q + 1) ≤ padicValNat r m then 1 else 0)
-      else m / eM Q r) := by
-  simp [rkLin]
-
 theorem rkLin_true_le_rk2Mult {r : ℕ} (_hr : r.Prime) (_hr2 : r ≠ 2) (lab : GLALabel)
     (h : lab.tag = .A) (z : ℕ) :
     rkLin (lab.rank + 1) true (2 ^ lab.n) r z ≤ rk2Mult lab (rk2Ord r lab.n) := by
-  rw [rkLin_true_eq, eP_two_pow]
+  rw [RankThreeUC.S15.rank_eq_two_of_in1512_aux_rkLin_true, eP_two_pow]
   simp only [rk2Mult, h]
   by_cases hm1 : rk2Ord r lab.n = 1
   · rw [ite_eq_left hm1, ite_eq_left hm1]
@@ -103,7 +90,7 @@ theorem rkLin_true_le_rk2Mult {r : ℕ} (_hr : r.Prime) (_hr2 : r ≠ 2) (lab : 
 theorem rkLin_false_le_rk2Mult {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (lab : GLALabel)
     (h : lab.tag = .twA) (z : ℕ) :
     rkLin (lab.rank + 1) false (2 ^ lab.n) r z ≤ rk2Mult lab (rk2Ord r lab.n) := by
-  rw [rkLin_false_eq]
+  rw [RankThreeUC.S15.rank_eq_two_of_in1512_aux_rkLin_false]
   simp only [rk2Mult, h]
   by_cases hm2 : rk2Ord r lab.n = 2
   · have hm4 : rk2Ord r lab.n % 4 = 2 := by rw [hm2]

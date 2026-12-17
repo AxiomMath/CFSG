@@ -28,7 +28,7 @@ theorem w162_inf_conj_V_eq (h1 : W16One G) (hS : Std15 G) (h : Cex16 M V₀ V U 
     refine h.w162_not_conj_le_M h1 hS hg hc fun y hy => hle ?_
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    exact B2F.isElemAbelian_comm (E3.isElemAbelian_conjSubgroup h.hyp.h6.elemAbelian g) hz.2 hy
+    exact RankThreeTheoremC.parity_comm (E3.isElemAbelian_conjSubgroup h.hyp.h6.elemAbelian g) hz.2 hy
   exact h.w162_eq_of_not_centralizer_le hUC inf_le_left hnot
 
 section Certified
@@ -67,7 +67,7 @@ theorem w162_not_inCalOStar (h1 : W16One G) (hS : Std15 G) (h : Cex16 M V₀ V U
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
     have hbC : b ∈ F11.CTilde M V₀ V := hB hb
-    have h1' : b * u * b⁻¹ * u⁻¹ ∈ V₀ := (FourteenTwo.mem_cTilde_iff_comm.1 hbC).2.2 u hu.1
+    have h1' : b * u * b⁻¹ * u⁻¹ ∈ V₀ := (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hbC).2.2 u hu.1
     have huN : u ∈ normalizer (conjSubgroup V g : Set G) := by
       rw [← E3.conjSubgroup_normalizer, h65.normalizer_eq]
       exact hu.2

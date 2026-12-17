@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightElation
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightInputs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -15,13 +16,6 @@ open scoped commutatorElement
 
 variable {X : Type} [Group X] [Finite X]
 variable {G T S Q H : Subgroup X} {g y : X}
-
-omit [Finite X] in
-theorem isSylowOf_rightConjugate' [Finite X] {p : ℕ} [Fact p.Prime] {P K : Subgroup X}
-    (hP : IsSylowOf p P K) (x : X) :
-    IsSylowOf p (rightConjugate P x) (rightConjugate K x) := by
-  apply isSylowOf_of_card (rightConjugate_le_rightConjugate hP.le x)
-  rw [rightConjugate_card, rightConjugate_card, CFSG.ABGLocalTools.IsSylowOf.card_eq hP]
 
 omit [Finite X] in
 theorem rightConjugate_inf_centralizer {G : Subgroup X} {x z w : X} (hx : x ∈ G)
@@ -299,7 +293,7 @@ theorem exists_involution_of_not_weaklyClosed (c : ElemCtx G T S Q H g y) {h : X
   have hrel : (rightConjugate T y ⊔ (T ⊔ rightConjugate T g)).relIndex
       (rightConjugate ((T ⊔ rightConjugate T g) ⊓ G) h) ≤ 2 := by
     have := Subgroup.relIndex_le_of_le_right (hle.trans inf_le_left)
-      (Elem47.relIndex_ne_zero_of_finite (rightConjugate T y ⊔ (T ⊔ rightConjugate T g)) S)
+      (Quasithin.Stroth.s1_relIndex_ne_zero (rightConjugate T y ⊔ (T ⊔ rightConjugate T g)) S)
     rwa [e.index_eq] at this
   have hcard := Subgroup.relIndex_mul_card (rightConjugate T y ⊔ (T ⊔ rightConjugate T g))
     (rightConjugate ((T ⊔ rightConjugate T g) ⊓ G) h)
@@ -382,9 +376,9 @@ theorem exists_involution_of_weaklyClosed (c : ElemCtx G T S Q H g y) (hin : The
         exact mem_Z_of_sq e hvR.1 hvR.2
           (by simpa using congrArg Subtype.val (sq_eq_one_of_mem_rightConjugate hU2 hvU))
       have h1 := Subgroup.relIndex_le_of_le_left (L := rightConjugate U h) hRU
-        (Elem47.relIndex_ne_zero_of_finite _ _)
+        (Quasithin.Stroth.s1_relIndex_ne_zero _ _)
       rw [Subgroup.inf_relIndex_right] at h1
-      have h2 := Subgroup.relIndex_le_of_le_right hUhQ (Elem47.relIndex_ne_zero_of_finite
+      have h2 := Subgroup.relIndex_le_of_le_right hUhQ (Quasithin.Stroth.s1_relIndex_ne_zero
         (((rightConjugate T y ⊔ (T ⊔ rightConjugate T g)) ⊓ G).subgroupOf G) _)
       have h3 : (((rightConjugate T y ⊔ (T ⊔ rightConjugate T g)) ⊓ G).subgroupOf G).relIndex
           (Q₀ : Subgroup G) = 2 := by

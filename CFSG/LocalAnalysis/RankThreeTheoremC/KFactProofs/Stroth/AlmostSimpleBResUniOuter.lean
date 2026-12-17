@@ -56,7 +56,7 @@ theorem unitary_outer_fixesPair {ℓ f n : ℕ} {K : Type} [Field K] (hU : Unita
   classical
   have : Fact p.Prime := ⟨hp⟩
   have : Finite K := hU.finite
-  have hC1 : IsPrimeFormGram (1 : GL (Fin n) K) := isPrimeFormGram_one' (n := n)
+  have hC1 : IsPrimeFormGram (1 : GL (Fin n) K) := RankThree.PartOne.KCUnitaryModel.isPrimeFormGram_idGram (n := n)
   have hα1 : α ≠ 1 := fun h => hα (h ▸ (inner (primeFormP hU (idCn n K))).one_mem)
   have hao : orderOf α = p := orderOf_eq_prime hαp hα1
   have hThree : p ∣ ℓ ^ f + 1 → 5 ≤ n → False := by
@@ -91,7 +91,7 @@ theorem unitary_outer_fixesPair {ℓ f n : ℕ} {K : Type} [Field K] (hU : Unita
     have hσp : σ ^ p = 1 := by rw [hσdef, ← map_pow, hαp, map_one]
     have hσo : orderOf σ = p := orderOf_eq_prime hσp hσ1
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
-      CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' hU hn hq hp hp2
+      RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core hU hn hq hp hp2
         α hao σ rfl hσo
     have hpair : FixesIndepPair p (primeFormFieldHom hU hC1 σ) := by
       by_cases hpq : p ∣ ℓ ^ f + 1

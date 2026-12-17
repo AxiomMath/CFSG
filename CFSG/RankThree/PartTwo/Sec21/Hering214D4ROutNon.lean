@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering214D4RPGL
 public import CFSG.RankThree.PartTwo.Sec21.Hering214KEig
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityAB
 public import CFSG.RankThree.PartTwo.Sec21.LangTwisted3ProofD4Even
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -35,7 +37,7 @@ theorem outer_nonstd_four (P : D4Par n F σ) (hev : Even n) {β : MulAut (C0 σ)
       (by omega) hK'c
   have h3 : 3 ∣ Nat.card K' - 1 := by
     rw [hK'c]
-    exact three_dvd_two_pow_sub_one hev
+    exact three_dvd_two_pow_sub_one_of_even hev
   obtain ⟨ω, hω, hω1⟩ := exists_primitive_cube_root h3
   have hgS : g ∈ Sec4.autFix β := hβg
   have hxS : x ∈ Sec4.autFix β := hβx

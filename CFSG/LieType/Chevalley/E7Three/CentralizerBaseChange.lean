@@ -65,7 +65,7 @@ omit [CharP K 2] [CharP L 2] in
 theorem baseChangeGL_rootDiagUnit_cubeChar (f : K →+* L) (ζ : Kˣ) (a : Fin Tag.E7.rank → ℤ) :
     baseChangeGL f (rootDiagUnit .E7 (cubeChar ζ a)) =
       rootDiagUnit .E7 (cubeChar (Units.map f.toMonoidHom ζ) a) := by
-  rw [baseChangeGL_rootDiagUnit]
+  rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   congr 1
   funext i
   exact map_zpow _ ζ (a i)

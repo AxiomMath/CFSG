@@ -10,7 +10,7 @@ namespace CFSG.ClassicalInvolution.RouteD.Gaps
 
 open CFSG.LieType.Universal.Spin CFSG.ClassicalInvolution.Models.OrthogonalPairs
   CFSG.ClassicalGroups.Orthogonal QuadraticMap
-open CFSG.ClassicalInvolution.ModelFacts (map_conj_map map_longSL2_range La_range_eq_map_conj)
+open CFSG.ClassicalInvolution.ModelFacts (map_longSL2_range La_range_eq_map_conj)
 open CFSG.ClassicalInvolution.ModelFacts.OrthAut (IsHypFam exists_spin_normalization)
 open scoped MatrixGroups
 
@@ -39,11 +39,6 @@ theorem isHypFam_famVec (P : Fin m → HypPair Q) (h : ∀ i j, i ≠ j → (P i
 
 theorem isHypFam_hypFrame (F : HypFrame Q m) : IsHypFam Q F.vec :=
   ⟨F.map_vec, fun _ _ hij s t => F.polar_vec_of_ne hij s t, F.polar_vec_not⟩
-
-theorem hypPair_ext {P P' : HypPair Q} (he : P.e = P'.e) (hf : P.f = P'.f) : P = P' := by
-  cases P
-  cases P'
-  simp_all
 
 @[expose] noncomputable def rootSL2 (F₀ : HypFrame Q m) (a b : ℕ) (ha : a < m) (hb : b < m)
     (hab : a ≠ b) (s t : Bool) : Subgroup (spinGroup Q) :=
@@ -123,8 +118,8 @@ theorem La_range_eq_of_pairs (F₀ : HypFrame Q m) {a b : ℕ} (ha : a < m) (hb 
   have hij : (⟨a, ha⟩ : Fin m) ≠ ⟨b, hb⟩ := fun h => hab (congrArg Fin.val h)
   have hg : spinAction Q x ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => map_spinAction _ x v
-  have hP1 : P = ((F₀.toFrame hij s t).map hg).P := hypPair_ext hP.1 hP.2
-  have hP2 : P' = ((F₀.toFrame hij s t).map hg).P' := hypPair_ext hP'.1 hP'.2
+  have hP1 : P = ((F₀.toFrame hij s t).map hg).P := NonClassical.hypPair_ext hP.1 hP.2
+  have hP2 : P' = ((F₀.toFrame hij s t).map hg).P' := NonClassical.hypPair_ext hP'.1 hP'.2
   have hfr : mkFrame P P' h = (F₀.toFrame hij s t).map hg := by
     unfold mkFrame
     generalize (F₀.toFrame hij s t).map hg = F at hP1 hP2 ⊢
@@ -135,7 +130,7 @@ theorem La_range_eq_of_pairs (F₀ : HypFrame Q m) {a b : ℕ} (ha : a < m) (hb 
       spinAction Q x * (F₀.toFrame hij s t).La A * (spinAction Q x)⁻¹ := fun A => by
     rw [hfr]
     exact Frame.map_La _ hg A
-  rw [La_range_eq_map_conj hLa, map_conj_map]
+  rw [La_range_eq_map_conj hLa, k330c_map_conj_map]
   unfold rootSL2
   rw [map_longSL2_range]
 

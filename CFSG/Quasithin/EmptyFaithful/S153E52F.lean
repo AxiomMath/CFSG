@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E51A
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,27 +16,6 @@ namespace S153E
 section Coprime
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem inf_eq_bot_of_pGroup_two_three {P Q : Subgroup G} (hP : IsPGroup 2 P) (hQ : IsPGroup 3 Q) :
-    P ⊓ Q = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have h2 : IsPGroup 2 ↥(P ⊓ Q) := hP.to_inf_left
-  have h3 : IsPGroup 3 ↥(P ⊓ Q) := hQ.to_inf_right
-  obtain ⟨a, ha⟩ := (IsPGroup.iff_orderOf.mp h2) ⟨x, hx⟩
-  obtain ⟨b, hb⟩ := (IsPGroup.iff_orderOf.mp h3) ⟨x, hx⟩
-  have hab : 2 ^ a = 3 ^ b := ha.symm.trans hb
-  have ha0 : a = 0 := by
-    by_contra hne
-    have : 2 ∣ 3 ^ b := by
-      rw [← hab]
-      exact dvd_pow_self 2 hne
-    have := Nat.Prime.dvd_of_dvd_pow Nat.prime_two this
-    omega
-  rw [ha0, pow_zero] at ha
-  have : (⟨x, hx⟩ : ↥(P ⊓ Q)) = 1 := orderOf_eq_one_iff.mp ha
-  exact (Subgroup.mem_bot).2 (congrArg Subtype.val this)
 
 end Coprime
 
@@ -64,7 +45,7 @@ theorem Y_eq_sup_of_sylow (cx : Ctx15350 T Mc M V₁ V₂ t) {D : Subgroup G}
   set A := pCoreOf 2 Y with hA
   have hA2 : IsPGroup 2 A := pCoreOf_isPGroup 2 Y
   have hAY : A ≤ Y := pCoreOf_le 2 Y
-  have hinf : A ⊓ D = ⊥ := inf_eq_bot_of_pGroup_two_three hA2 hD3
+  have hinf : A ⊓ D = ⊥ := inf_eq_bot_of_two_three hA2 hD3
   obtain ⟨k, hk⟩ := hA2.exists_card_eq
   obtain ⟨m, hm⟩ := hD3.exists_card_eq
   have hY9 : Nat.card ↥Y = Nat.card ↥A * 9 := card_Y_eq cx
@@ -87,7 +68,7 @@ theorem Y_eq_sup_of_sylow (cx : Ctx15350 T Mc M V₁ V₂ t) {D : Subgroup G}
     rw [hm]
     exact Nat.dvd_antisymm hd1 hd2
   have hDN : D ≤ Subgroup.normalizer (A : Set G) := hDY.trans (le_normalizer_pCoreOf 2 Y)
-  have h1 := A4.relIndex_sup_eq_of_le_normalizer' hDN
+  have h1 := relIndex_sup_of_le_normalizer_ctl hDN
   have h2 := Subgroup.relIndex_mul_card A (D ⊔ A)
   have h3 := Subgroup.relIndex_mul_card A D
   rw [inf_of_le_left le_sup_right, h1] at h2

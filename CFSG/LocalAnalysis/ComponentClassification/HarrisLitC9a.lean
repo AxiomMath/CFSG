@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitC311a
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingLocalBetween
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -79,7 +81,7 @@ theorem center_eq_pPrimeCore (hle : pPrimeCore 2 J ≤ center J)
     intro y
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, (mem_center_iff.mp hz) y]
-  rw [FooteLit.center_eq_bot_of_isSimpleGroup hna, mem_bot, QuotientGroup.eq_one_iff] at hz'
+  rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna, mem_bot, QuotientGroup.eq_one_iff] at hz'
   exact hz'
 
 theorem card_eq_mul [Finite J] {p f : ℕ} (hm : Blueprint.LieModel (J ⧸ pPrimeCore 2 J) .PSL 2 p f)
@@ -120,7 +122,7 @@ theorem pPrimeCore_eq_bot_of_alternating [IsSimpleGroup (GeneralizedFitting.subg
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨K, hK, e, -⟩ :=
     CatalogueBAlternating.generalizedFitting_between_alternating_symmetric hnab hn θ
-  have hNC := normalizer_zpowers_eq_centralizer ha
+  have hNC := normalizer_zpowers_eq ha
   have hJN : J ≤ normalizer (zpowers a : Set G) := hNC ▸ hJ.1
   have hJ' : IsTwoComponentIn J (normalizer (zpowers a : Set G)) := hNC ▸ hJ
   have hP : IsPComponent 2 (J.subgroupOf (normalizer (zpowers a : Set G))) :=

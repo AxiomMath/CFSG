@@ -8,6 +8,9 @@ public import Certificates.Kernel.SmithL6K.ChecksS4
 public import Certificates.Kernel.SmithL6K.GlueF
 public import Certificates.Kernel.SmithL6K.GlueA
 public import CFSG.Certificates.Kernel.SmithL6KSSound
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -22,10 +25,6 @@ theorem sTvArr_eq {k : Nat} (hk : k < 1953) : tvArr[k]! = (tcl.getD k []).toArra
 theorem sTcl_len {k : Nat} (hk : k < 1953) : (tcl.getD k []).length = 20 := by
   rw [← tvCols_eq hk, Array.length_toList, tvCols_size]
 
-theorem sMap_get {α β : Type} [Inhabited α] [Inhabited β] (T : Array α) (f : α → β) {k : Nat}
-    (hk : k < T.size) : (T.map f)[k]! = f T[k]! := by
-  rw [getElem!_pos _ k (by rw [Array.size_map]; exact hk), Array.getElem_map, getElem!_pos T k hk]
-
 theorem sSpanArr_eq {k : Nat} (hk : k < 1953) :
     mfSpanArr[k]! = spanData (tcl.getD k []).toArray := by
   have hs : k < tvArr.size := by
@@ -33,12 +32,12 @@ theorem sSpanArr_eq {k : Nat} (hk : k < 1953) :
     rw [Array.size_ofFn]
     exact hk
   unfold mfSpanArr
-  rw [sMap_get tvArr spanData hs, sTvArr_eq hk]
+  rw [CFSG.getElem!_map_lt tvArr spanData hs, sTvArr_eq hk]
 
 theorem sZip_get {l : Nat} (hl : l < 1953) (h3 : l < (tvc.zip tcl).length) :
     (tvc.zip tcl)[l] = (tvc.getD l 0, tcl.getD l []) := by
-  rw [List.getElem_zip, getD_of_lt (by rw [tvc_length]; exact hl),
-    getD_of_lt (by rw [sTcl_length]; exact hl)]
+  rw [List.getElem_zip, CFSG.KC.U6Three.getD_lt (by rw [tvc_length]; exact hl),
+    CFSG.KC.U6Three.getD_lt (by rw [sTcl_length]; exact hl)]
 
 theorem sZip_mem_chunk {l lo n : Nat} (hl : l < 1953) (h1 : lo ≤ l) (h2 : l < lo + n) :
     (tvc.getD l 0, tcl.getD l []) ∈ ((tvc.zip tcl).drop lo).take n := by
@@ -99,7 +98,7 @@ theorem sIsWt_of (v : Nat) (h : (maskOf wtd).testBit v = true) : mfIsWt v = true
   have hi' : i < 1395 := by rw [wtd_length] at hi; exact hi
   rw [isWt_iff]
   refine ⟨i, hi', ?_⟩
-  rw [← wtd_get hi', getD_of_lt hi]
+  rw [← wtd_get hi', CFSG.KC.U6Three.getD_lt hi]
   exact e
 
 theorem mfChkInt0_holds : mfChkInt0 = true := by

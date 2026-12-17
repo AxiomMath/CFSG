@@ -4,6 +4,9 @@ public import CFSG.RankThree.GF2n.Parrott.Section5LocalWOrbitsJ
 public import CFSG.RankThree.GF2n.Parrott.Section5LocalWOrbitsOut
 public import CFSG.RankThree.GF2n.Parrott.Section5NoFusionO4
 import all CFSG.RankThree.GF2n.Parrott.Section5Lemma54Orbits
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -187,47 +190,19 @@ private lemma mem_lemma54O3F {z σ τ z₁ a : G} :
   simp [lemma54O3F]
 
 omit [Finite G] hN in
-private lemma lemma54_z_sq (h : Tim79a.ParrottHyp z) : z * z = 1 := by
-  have := pow_orderOf_eq_one z
-  rwa [h.1, pow_two] at this
-
-omit [Finite G] in
-private lemma lemma54_z₁_sq {z₁ : G} (hord : orderOf z₁ = 2) : z₁ * z₁ = 1 := by
-  have := pow_orderOf_eq_one z₁
-  rwa [hord, pow_two] at this
-
-omit hN [Finite G] in
-private lemma lemma54_z_comm_z₁ (h : Tim79a.ParrottHyp z) {z₁ : G}
-    (hz₁ : z₁ ∈ centerIn (J z)) : z * z₁ = z₁ * z :=
-  (Subgroup.mem_centralizer_iff.mp (z_centralizes_H h) z₁ (J_le_H hz₁.1)).symm
-
-omit [Finite G] hN in
-private lemma lemma54_z_ne_one (h : Tim79a.ParrottHyp z) : z ≠ 1 := by
-  intro hz
-  have := h.1
-  rw [hz, orderOf_one] at this
-  norm_num at this
-
-omit [Finite G] in
-private lemma lemma54_z₁_ne_one {z₁ : G} (hord : orderOf z₁ = 2) : z₁ ≠ 1 := by
-  intro hz
-  rw [hz, orderOf_one] at hord
-  norm_num at hord
-
-omit [Finite G] hN in
 private lemma lemma54_z₁z_ne_one (h : Tim79a.ParrottHyp z) {z₁ : G}
     (_hz₁ : z₁ ∈ centerIn (J z)) (hz₁z : z₁ ∉ Subgroup.zpowers z) :
     z₁ * z ≠ 1 := by
   intro hz
   have hz₁eq : z₁ = z := by
-    calc z₁ = (z₁ * z) * z := by rw [mul_assoc, lemma54_z_sq h, mul_one]
+    calc z₁ = (z₁ * z) * z := by rw [mul_assoc, z_mul_self h, mul_one]
       _ = 1 * z := by rw [hz]
       _ = z := one_mul z
   exact hz₁z (hz₁eq ▸ Subgroup.mem_zpowers z)
 
 private lemma lemma54_tA_ne_one : (⟨t, t_mem_A⟩ : A45) ≠ 1 := by
   intro hq
-  exact t_ne_one (congrArg Subtype.val hq)
+  exact CertificateChecks.Parrott946.Alg.t_ne_one (congrArg Subtype.val hq)
 
 omit [Finite G] in
 private lemma lemma54_tau_not_mem_J (_h : Tim79a.ParrottHyp z) {τ : ↥(H z)}
@@ -275,17 +250,17 @@ private lemma lemma54_outer_label_data [DecidableEq G]
         by_contra hℓz
         have hlam_eq : lam = z₁ := by simp only [lam, ite_eq_right hℓz]
         rw [hlam_eq] at hlam1
-        exact lemma54_z₁_ne_one hord hlam1
+        exact OddStandard.Solomon75.sca_ne_one hord hlam1
       rw [hlam1, hℓz]; simp
     · have hℓ1 : ℓ₀ = 1 := by
         by_contra hℓ1
         have hℓz : ℓ₀ = z := hℓ₀.resolve_left hℓ1
         have hlam_eq : lam = 1 := by simp only [lam, ite_eq_left hℓz]
         rw [hlam_eq] at hlamz₁
-        exact lemma54_z₁_ne_one hord hlamz₁.symm
+        exact OddStandard.Solomon75.sca_ne_one hord hlamz₁.symm
       have hgH : g ∈ H z := (Subgroup.mem_inf.mp hgN).2
       have hconj := conj_z1_eq_of_not_mem_centralizer h hz₁ hz₁z hord hgH hgz₁
-      rw [hlamz₁, hℓ1, hconj, lemma54_z_comm_z₁ h hz₁]; simp
+      rw [hlamz₁, hℓ1, hconj, mul_comm_of_mem_centerIn_J h hz₁]; simp
   exact ⟨ℓ₀, lam, hℓ₀, hlam, hlabel', hkey⟩
 
 private lemma lemma54_mu_data
@@ -312,7 +287,7 @@ private lemma lemma54_mu_data
     rw [hcomm, mul_inv_cancel_right]
   have hμz₁' : μ * z₁ * μ⁻¹ = z₁ * z := by
     rw [conj_z1_eq_of_not_mem_centralizer h hz₁ hz₁z hord hμH hμz₁,
-      lemma54_z_comm_z₁ h hz₁]
+      mul_comm_of_mem_centerIn_J h hz₁]
   exact ⟨μ, hμN', hμz₁, hμH, hμz, hμz₁'⟩
 
 private structure Lemma54Basic (z z₁ σ τG ℓ₀ lam μ : G) : Prop where
@@ -406,11 +381,11 @@ private lemma lemma54_basic [DecidableEq G] (h : Tim79a.ParrottHyp z)
     hlam := hlam
     hlabel := hlabel
     hkey := hkey
-    hz2 := lemma54_z_sq h
-    hz₁sq := lemma54_z₁_sq hord
-    hzz₁ := lemma54_z_comm_z₁ h hz₁
-    hz_ne_one := lemma54_z_ne_one h
-    hz₁_ne_one := lemma54_z₁_ne_one hord
+    hz2 := z_mul_self h
+    hz₁sq := mul_self_eq_one_of_orderOf_eq_two hord
+    hzz₁ := mul_comm_of_mem_centerIn_J h hz₁
+    hz_ne_one := z_ne_one_of_parrottHyp h
+    hz₁_ne_one := OddStandard.Solomon75.sca_ne_one hord
     hz₁z_ne_one := lemma54_z₁z_ne_one h hz₁ hz₁z
     hτJ := by simpa only [hτG] using lemma54_tau_not_mem_J (D := D) h hqτ
     hμN := hμN
@@ -463,7 +438,7 @@ private lemma lemma54_blackA (h : Tim79a.ParrottHyp z)
           hqτ hτ hτ₁ hτ₂ hgN hgz₁
       hconjz₁ := fun g hgH hgz₁ => by
         rw [conj_z1_eq_of_not_mem_centralizer h hz₁ hz₁z hord hgH hgz₁,
-          lemma54_z_comm_z₁ h hz₁]
+          mul_comm_of_mem_centerIn_J h hz₁]
       heq_self_centerIn := fun g hgN hgz₁ e he =>
         conj_eq_self_of_mem_centerIn_of_mem_centralizer_z1 h hz₁ hz₁z hord
           (Subgroup.mem_inf.mp hgN).2 hgz₁ he }

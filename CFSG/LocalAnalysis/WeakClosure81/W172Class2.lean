@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.OddInversion
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -34,27 +37,9 @@ structure W172MinInv (p : ℕ) (X : Subgroup Γ) (d : Γ) (S Y : Subgroup Γ) : 
     (∀ s ∈ S, ∀ z ∈ Z, s * z * s⁻¹ ∈ Z) → (∃ z ∈ Z, d * z * d⁻¹ ≠ z) → Z = Y
 
 omit [Finite Γ] in
-private theorem w172_mul_self_eq_one_of_sq_eq_one {d : Γ} (h : d ^ 2 = 1) : d * d = 1 := by
-  simpa [pow_two] using h
-
-omit [Finite Γ] in
-private theorem w172_inv_eq_self_of_sq_eq_one {d : Γ} (h : d ^ 2 = 1) : d⁻¹ = d :=
-  inv_eq_of_mul_eq_one_right (w172_mul_self_eq_one_of_sq_eq_one h)
-
-omit [Finite Γ] in
-private theorem w172_conj_conj_eq_self {d y : Γ} (hd : d * d = 1) :
-    d * (d * y * d⁻¹) * d⁻¹ = y := by
-  have hd_inv : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
-  rw [hd_inv, show d * (d * y * d) * d = (d * d) * y * (d * d) by group, hd, one_mul, mul_one]
-
-omit [Finite Γ] in
-private theorem w172_conj_eq_self_of_comm {d s : Γ} (h : s * d = d * s) : d * s * d⁻¹ = s := by
-  rw [← h, mul_assoc, mul_inv_cancel, mul_one]
-
-omit [Finite Γ] in
 private theorem w172_conj_inv_eq_inv_of_comm {d s : Γ} (h : s * d = d * s) :
     d * s⁻¹ * d⁻¹ = s⁻¹ := by
-  have h1 := w172_conj_eq_self_of_comm h
+  have h1 := comm_of_conj_eq_inv h
   simpa [mul_assoc] using congrArg Inv.inv h1
 
 omit [Finite Γ] in
@@ -62,7 +47,7 @@ private theorem w172_conj_conj_mul {d s y : Γ} (h : s * d = d * s) :
     d * (s * y * s⁻¹) * d⁻¹ = s * (d * y * d⁻¹) * s⁻¹ := by
   rw [show d * (s * y * s⁻¹) * d⁻¹ =
       (d * s * d⁻¹) * (d * y * d⁻¹) * (d * s⁻¹ * d⁻¹) by group,
-    w172_conj_eq_self_of_comm h, w172_conj_inv_eq_inv_of_comm h]
+    comm_of_conj_eq_inv h, w172_conj_inv_eq_inv_of_comm h]
 
 omit [Finite Γ] in
 private theorem w172_conj_tau {d s y : Γ} (h : s * d = d * s) :
@@ -117,7 +102,7 @@ private theorem w172_mem_normalizer_of_normalizes {Y : Subgroup Γ} {d : Γ}
   intro y
   exact ⟨hd y, fun hy => by
     have h := hd (d * y * d⁻¹) hy
-    rwa [w172_conj_conj_eq_self hd_mul] at h⟩
+    rwa [EvenSporadicStandard.HNRecog.Section4.conj_mul_conj_inv hd_mul] at h⟩
 
 omit [Finite Γ] in
 private theorem w172_minInv_centralizes_of_ne {p : ℕ} {X : Subgroup Γ} {d : Γ} {S Y : Subgroup Γ}
@@ -142,12 +127,6 @@ private theorem w172_commutator_lt_self {p : ℕ} {X : Subgroup Γ} {d : Γ} {S 
     simpa [MonoidHom.range_eq_map] using (Y.range_subtype : Y.subtype.range = Y)
   simpa [Subgroup.map_subtype_commutator, htop] using hlt
 
-omit [Finite Γ] in
-private theorem w172_mem_commutator_of_conj {Y : Subgroup Γ} {a q : Γ} (ha : a ∈ Y)
-    (hq : q ∈ (⁅Y, Y⁆ : Subgroup Γ)) : a * q * a⁻¹ ∈ (⁅Y, Y⁆ : Subgroup Γ) :=
-  (Subgroup.mem_normalizer_iff.mp
-    (Subgroup.normalizer_commutator_ge_left (H₁ := Y) (H₂ := Y) ha) q).mp hq
-
 theorem w172_exists_minInv {p : ℕ} {X : Subgroup Γ} {d : Γ} {S : Subgroup Γ}
     (hset : W172InvSetup p X d S) (hnt : ∃ x ∈ X, d * x * d⁻¹ ≠ x) :
     ∃ Y : Subgroup Γ, W172MinInv p X d S Y := by
@@ -167,7 +146,7 @@ theorem w172_exists_minInv {p : ℕ} {X : Subgroup Γ} {d : Γ} {S : Subgroup Γ
 
 theorem w172_minInv_gen {p : ℕ} {X : Subgroup Γ} {d : Γ} {S Y : Subgroup Γ}
     (h : W172MinInv p X d S Y) : Subgroup.closure (W172Inv d Y) = Y := by
-  have hd_mul : d * d = 1 := w172_mul_self_eq_one_of_sq_eq_one h.sq
+  have hd_mul : d * d = 1 := OddStandard.SmallF3.HarrisU33.S4B.mul_self_eq_one_of_sq h.sq
   have : Fact p.Prime := ⟨h.prime⟩
   have hYp : IsPGroup p Y := h.pgroup.to_le h.le
   have hYodd : Odd (Nat.card Y) := by
@@ -194,7 +173,7 @@ theorem w172_minInv_gen {p : ℕ} {X : Subgroup Γ} {d : Γ} {S Y : Subgroup Γ}
       obtain ⟨y, hy, rfl⟩ := hw
       rw [w172_conj_inv_conj_inv_mul hd_mul]
       exact Subgroup.subset_closure
-        ⟨d * y * d⁻¹, h.d_mem y hy, by rw [w172_conj_conj_eq_self hd_mul]⟩
+        ⟨d * y * d⁻¹, h.d_mem y hy, by rw [EvenSporadicStandard.HNRecog.Section4.conj_mul_conj_inv hd_mul]⟩
     · simp
     · intro a b ha hb iha ihb
       rw [show d * (a * b) * d⁻¹ = (d * a * d⁻¹) * (d * b * d⁻¹) by group]
@@ -303,7 +282,7 @@ theorem w172_minInv_pow_fixed {p : ℕ} {X : Subgroup Γ} {d : Γ} {S Y : Subgro
 theorem w172_minInv_centralizer {p : ℕ} {X : Subgroup Γ} {d : Γ} {S Y : Subgroup Γ}
     (h : W172MinInv p X d S Y) :
     ∀ y ∈ Y, d * y * d⁻¹ = y ↔ y ∈ (⁅Y, Y⁆ : Subgroup Γ) := by
-  have hd_mul : d * d = 1 := w172_mul_self_eq_one_of_sq_eq_one h.sq
+  have hd_mul : d * d = 1 := OddStandard.SmallF3.HarrisU33.S4B.mul_self_eq_one_of_sq h.sq
   have hYp : IsPGroup p Y := h.pgroup.to_le h.le
   have : Fact p.Prime := ⟨h.prime⟩
   have hYodd : Odd (Nat.card Y) := by
@@ -359,12 +338,12 @@ theorem w172_minInv_centralizer {p : ℕ} {X : Subgroup Γ} {d : Γ} {S Y : Subg
           rw [commutatorElement_def]; group]
       exact (⁅Y, Y⁆ : Subgroup Γ).mul_mem
         ((⁅Y, Y⁆ : Subgroup Γ).mul_mem iha (by
-          simpa using w172_mem_commutator_of_conj (Y.inv_mem haY) ihb))
+          simpa using mul_mul_inv_mem_commutator_of_mem (Y.inv_mem haY) ihb))
         (Subgroup.commutator_mem_commutator (Y.inv_mem haY) (Y.inv_mem hbY))
     · intro a ha iha
       have haY : a ∈ Y := hclosure.symm ▸ ha
       rw [show d * a⁻¹ * d⁻¹ * a⁻¹ = a * (d * a * d⁻¹ * a)⁻¹ * a⁻¹ by group]
-      exact w172_mem_commutator_of_conj haY ((⁅Y, Y⁆ : Subgroup Γ).inv_mem iha)
+      exact mul_mul_inv_mem_commutator_of_mem haY ((⁅Y, Y⁆ : Subgroup Γ).inv_mem iha)
   intro y hy
   constructor
   · intro hfix
@@ -392,7 +371,7 @@ theorem w172_minInv_transversal {p : ℕ} {X : Subgroup Γ} {d : Γ} {S Y : Subg
     obtain ⟨n, hn⟩ := hYp.exists_card_eq
     rw [hn]
     exact (h.prime.odd_of_ne_two h.odd).pow
-  have hd_mul : d * d = 1 := w172_mul_self_eq_one_of_sq_eq_one h.sq
+  have hd_mul : d * d = 1 := OddStandard.SmallF3.HarrisU33.S4B.mul_self_eq_one_of_sq h.sq
   have hd_norm : d ∈ Subgroup.normalizer (Y : Set Γ) :=
     w172_mem_normalizer_of_normalizes h.d_mem hd_mul
   have hd_ne_one : d ≠ 1 := by
@@ -457,7 +436,7 @@ theorem w172_minInv_center {p : ℕ} {X : Subgroup Γ} {d : Γ} {S Y : Subgroup 
       intro v
       apply Subtype.ext
       have hv : d⁻¹ * (v : Γ) * d ∈ Y := by
-        simpa [w172_inv_eq_self_of_sq_eq_one h.sq] using h.d_mem (v : Γ) v.2
+        simpa [sq_eq_one_inv h.sq] using h.d_mem (v : Γ) v.2
       have hcu := Subgroup.mem_center_iff.mp hu ⟨d⁻¹ * (v : Γ) * d, hv⟩
       have hcuv : (d⁻¹ * (v : Γ) * d) * (u : Γ) = (u : Γ) * (d⁻¹ * (v : Γ) * d) :=
         congrArg Subtype.val hcu

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeOmMinusStep
+import CFSG.Mathlib.Algebra.Group.Action.Defs
 
 public section
 
@@ -86,11 +87,6 @@ theorem cubeHom_apply (t₁ t₂ t₃ : G) (h₁ : t₁ ^ 3 = 1) (h₂ : t₂ ^ 
     cubeHom t₁ t₂ t₃ h₁ h₂ h₃ c₁₂ c₁₃ c₂₃ (a, b, c) =
       t₁ ^ a.toAdd.val * (t₂ ^ b.toAdd.val * t₃ ^ c.toAdd.val) := rfl
 
-theorem pow_smul_eq_self' {t : G} {x : X} (h : t • x = x) (n : ℕ) : t ^ n • x = x := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, mul_smul, h, ih]
-
 theorem eq_zero_of_pow_smul {t : G} {x : X} (ht : t ^ 3 = 1) (hx : t • x ≠ x) {n : ℕ}
     (hn : n < 3) (h : t ^ n • x = x) : n = 0 := by
   interval_cases n
@@ -119,7 +115,7 @@ theorem cubeHom_injective (t₁ t₂ t₃ : G) (h₁ : t₁ ^ 3 = 1) (h₂ : t�
     refine eq_zero_of_pow_smul h₁ n₁ (hval a) ?_
     have := congrArg (fun k : G => k • x₁) habc
     simp only [mul_smul, one_smul] at this
-    rwa [pow_smul_eq_self' f₁₃, pow_smul_eq_self' f₁₂] at this
+    rwa [pow_smul_eq_self f₁₃, pow_smul_eq_self f₁₂] at this
   have hb : b = 1 := by
     apply hzero
     refine eq_zero_of_pow_smul h₂ n₂ (hval b) ?_
@@ -128,7 +124,7 @@ theorem cubeHom_injective (t₁ t₂ t₃ : G) (h₁ : t₁ ^ 3 = 1) (h₂ : t�
       exact habc
     have := congrArg (fun k : G => k • x₂) habc'
     simp only [mul_smul, one_smul] at this
-    rwa [pow_smul_eq_self' f₂₃, pow_smul_eq_self' f₂₁] at this
+    rwa [pow_smul_eq_self f₂₃, pow_smul_eq_self f₂₁] at this
   have hc : c = 1 := by
     apply hzero
     refine eq_zero_of_pow_smul h₃ n₃ (hval c) ?_
@@ -138,7 +134,7 @@ theorem cubeHom_injective (t₁ t₂ t₃ : G) (h₁ : t₁ ^ 3 = 1) (h₂ : t�
       exact habc
     have := congrArg (fun k : G => k • x₃) habc'
     simp only [mul_smul, one_smul] at this
-    rwa [pow_smul_eq_self' f₃₂, pow_smul_eq_self' f₃₁] at this
+    rwa [pow_smul_eq_self f₃₂, pow_smul_eq_self f₃₁] at this
   rw [ha, hb, hc]
   rfl
 

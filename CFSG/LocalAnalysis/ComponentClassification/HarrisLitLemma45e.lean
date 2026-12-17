@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma45b
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public noncomputable section
 
@@ -68,7 +70,7 @@ theorem mem_of_mem_ker_inf (hσ : Setup42 h hS w z) (i j : ℕ) {s : X}
     rw [this]
     exact mul_mem hsM (inv_mem hyM)
   rw [← hsy]
-  refine mul_mem (mem_sup_left ⟨hoM, ⟨o, ho, rfl⟩⟩) (mem_sup_right ?_)
+  refine mul_mem (Subgroup.mem_sup_left ⟨hoM, ⟨o, ho, rfl⟩⟩) (Subgroup.mem_sup_right ?_)
   exact (zpowers_le.mpr (subset_closure (by simp))) hy
 
 theorem solvableRadical_M (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2CentralizerInput)
@@ -96,7 +98,7 @@ theorem solvableRadical_M (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Cen
   · intro s hs
     have hsM : s ∈ M := map_subtype_le _ hs
     have hL := hσ.lieModel_bar_K hFC hKC i j
-    have hsimp := isSimpleGroup_of_lieModel_psl2 hL
+    have hsimp := Blueprint.LieModel.isSimpleGroup_psl_two hL
     have hnonab := nonabelian_of_lieModel_psl2 hL
     have hSK : (solvableRadical ↥M).map M.subtype ⊓ K ≤ (pPrimeCore 2 ↥K).map K.subtype := by
       have hNn : (((solvableRadical ↥M).map M.subtype ⊓ K).subgroupOf K).Normal := by
@@ -135,7 +137,7 @@ theorem solvableRadical_M (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Cen
         rw [map_mul, map_inv, h1, inv_mul_cancel]
       have h3 := hσ.mem_of_mem_ker_inf i j hbs ((h.mem_ker_rho _).mp h2)
       rw [show s = β * (β⁻¹ * s) by group]
-      exact mul_mem (mem_sup_right (subset_closure (by simp))) h3
+      exact mul_mem (Subgroup.mem_sup_right (subset_closure (by simp))) h3
   ·
     have hAM : M ⊓ OH ≤ M := inf_le_left
     have hBM : closure {t, β} ≤ M := by

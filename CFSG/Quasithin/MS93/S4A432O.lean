@@ -4,6 +4,9 @@ public import CFSG.Quasithin.MS93.S4A432M
 public import CFSG.Quasithin.MS93.S4A432
 import CFSG.Quasithin.MS93.S45Vtx
 import CFSG.Quasithin.MS93.S45Path
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -107,7 +110,7 @@ theorem critR0_le_pv {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') : critR0 𝔛 �
     fun X hX => ((hX.trans hVc).trans (Subgroup.centralizer_le (pv_le_vv h hα))).trans
       (Subgroup.centralizer_le_normalizer _)
   rw [critR0, ← hPB]
-  exact commutator_sup_left_le (hcn _ (pv_le_vv h hα)) (hcn _ (bloc_le_vv h α))
+  exact CFSG.commutator_sup_le_of (hcn _ (pv_le_vv h hα)) (hcn _ (bloc_le_vv h α))
     (Subgroup.le_normalizer_iff_commutator_le_left.mp (hZs.trans (stab_le_normalizer_pv _ α)))
     (((Subgroup.commutator_mono le_rfl hZs).trans hBG).trans (zm_le_pv _ α))
 
@@ -139,7 +142,7 @@ theorem zm_le_pv_of_critR0_le {α α' : Vtx 𝔛} (hs : Star 𝔛 α α')
   have hR₀P := c.critR0_le_pv hs
   obtain ⟨ψ, -, hU, -, hVB, hcomm, hfix⟩ := c.exists_edge_coords' hα hαβ
   set N := NatSec.ofIsSum hVB with hNdef
-  obtain ⟨a, haZ, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp (c.not_zm_le_qv hs)
+  obtain ⟨a, haZ, haQ⟩ := not_le_iff_exists_mem_notMem.mp (c.not_zm_le_qv hs)
   have has : a ∈ stab 𝔛 α := zm_le_stab_of_isCritical _ h20 hb0 hs.1 haZ
   have haT : ((⟨a, has⟩ : ↥(stab 𝔛 α)) : 𝔘) ∈ Qv 𝔛 β := zm_le_qv_geo_one _ h20 hb0 hs.1 haZ
   have ha1 : toSL3 ψ ⟨a, has⟩ ≠ 1 := fun h1 =>
@@ -248,7 +251,7 @@ theorem not_zm_le_centralizer_pv {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') :
   have hgα : 𝔄 τ (g • α) := by
     have := (adj_smul _ g β α).mpr hαβ.symm
     rwa [hgβ] at this
-  have hgαM : IsMVtx 𝔛 (g • α) := (isMVtx_smul _ g α).mpr hα
+  have hgαM : IsMVtx 𝔛 (g • α) := (PU.isMVtx_smul _ g α).mpr hα
   have hgxZ : g * x * g⁻¹ ∈ ZM 𝔛 (g • α) := by
     rw [zm_smul]
     exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
@@ -330,7 +333,7 @@ theorem false_of_six' (hb6 : critDist 𝔛 = 6) : False := by
     isSumOfNaturalModulesVia_dualSL hP
   set N₁ := NatSec.ofIsSum hPn with hN₁
   have hTs : Qv 𝔛 τ ≤ stab 𝔛 δ := qv_le_stab_of_adj _ hδτ.symm
-  have hfinS := finite_stab h hδM
+  have hfinS := S310.finite_stab_of_isMVtx h hδM
   set X := Uloc h.le L e ⊔ ZM 𝔛 δ with hXdef
   have hXP : X ≤ Pv 𝔛 δ := sup_le (hUeZ.trans hZeP) (zm_le_pv _ δ)
   have hptU : ∀ u ∈ Uloc h.le L e, N₁.coord u ∈ pt0 := by
@@ -352,7 +355,7 @@ theorem false_of_six' (hb6 : critDist 𝔛 = 6) : False := by
       natAct_false, toSL3_dualSL, coe_transposeInv, neg_add_eq_zero] at h0
     exact h0.symm
   have hfinU : Finite ↥(Uloc h.le L e) := by
-    have := finite_stab h heM
+    have := S310.finite_stab_of_isMVtx h heM
     exact Finite.of_injective _ (Subgroup.inclusion_injective
       (hUeZ.trans ((zm_le_qv_self _ heM hb0).trans (qv_le_stab _ e))))
   have hfinW : Finite ↥(Usup 𝔛 δ τ) := Finite.of_injective _ (Subgroup.inclusion_injective
@@ -482,12 +485,12 @@ theorem false_of_six' (hb6 : critDist 𝔛 = 6) : False := by
     have hZδe : ZM 𝔛 δ ≤ stab 𝔛 e := ((zm_le_qv_self _ hδM hb0).trans
       (qv_le_qv _ h20 hδM hδτ)).trans (qv_le_stab_of_adj _ hτe)
     have hNn₁ : ZM 𝔛 e ≤ Subgroup.normalizer ((⁅ZM 𝔛 e, Qv 𝔛 δ⁆ : Subgroup 𝔘) : Set 𝔘) :=
-      le_normalizer_commutator Subgroup.le_normalizer (hZes.trans (stab_le_normalizer_qv _ δ))
+      CFSG.le_normalizer_commutator_of Subgroup.le_normalizer (hZes.trans (stab_le_normalizer_qv _ δ))
     have hNn₂ : ZM 𝔛 δ ≤ Subgroup.normalizer ((⁅ZM 𝔛 e, Qv 𝔛 δ⁆ : Subgroup 𝔘) : Set 𝔘) :=
-      le_normalizer_commutator (hZδe.trans (stab_le_normalizer_zm _ e))
+      CFSG.le_normalizer_commutator_of (hZδe.trans (stab_le_normalizer_zm _ e))
         (hZδs.trans (stab_le_normalizer_qv _ δ))
     have hle : ⁅X, Qv 𝔛 δ⁆ ≤ ⁅ZM 𝔛 e, Qv 𝔛 δ⁆ := by
-      refine commutator_sup_left_le (hUeZ.trans hNn₁) hNn₂
+      refine CFSG.commutator_sup_le_of (hUeZ.trans hNn₁) hNn₂
         (Subgroup.commutator_mono hUeZ le_rfl) ?_
       rw [(Subgroup.commutator_eq_bot_iff_le_centralizer).mpr (zm_le_centralizer_qv _ h20 hδM)]
       exact bot_le
@@ -496,7 +499,7 @@ theorem false_of_six' (hb6 : critDist 𝔛 = 6) : False := by
       _ = Nat.card F ^ 2 := by rw [(c.edge hδM hδτ).2.1, Nat.card_eq_fintype_card]
   have h17 := ms17ii_holds 𝔘 F n hn (stab 𝔛 δ) (Uloc h.le L δ) (Qv 𝔛 δ) (Pv 𝔛 δ) X α₁ hα₁s hZd
     hUn (stab_le_normalizer_qv _ δ) hZU hZW hUW hXP hcl hstab hlevi hXW hXWc
-  obtain ⟨w, hwZ, hwC⟩ := IsConcreteLE.not_le_iff_exists.mp (c.not_zm_le_centralizer_pv hs)
+  obtain ⟨w, hwZ, hwC⟩ := not_le_iff_exists_mem_notMem.mp (c.not_zm_le_centralizer_pv hs)
   have hdα'δ : (puAmalgam h.le).treeGraph.dist α' δ < critDist 𝔛 := by
     rw [tdist_comm, hδdef, dist_geo_right _ (by omega), hd]; omega
   have hdα'e : (puAmalgam h.le).treeGraph.dist α' e < critDist 𝔛 := by
@@ -540,7 +543,7 @@ theorem false_of_six' (hb6 : critDist 𝔛 = 6) : False := by
   have hWR : Usup 𝔛 δ τ ≤ Usup 𝔛 γ ρ := by
     rw [← (c.critR0_eq hs).1]
     exact (hWle.trans hZ₀.ge).trans hPR
-  have hfinSγ := finite_stab h hγM
+  have hfinSγ := S310.finite_stab_of_isMVtx h hγM
   have hfinR : Finite ↥(Usup 𝔛 γ ρ) := Finite.of_injective _ (Subgroup.inclusion_injective
     ((c.usup_le_uloc hγM hργ.symm).trans ((uloc_le_zm h c.full hγM).trans
       ((zm_le_qv_self _ hγM hb0).trans (qv_le_stab _ γ)))))

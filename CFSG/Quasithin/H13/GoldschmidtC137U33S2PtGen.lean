@@ -14,7 +14,7 @@ variable {W : Type} [CommGroup W]
 
 theorem conj_map_eq (ρ : Gam →* MulAut W) (c : Gam) (K : Subgroup Gam) :
     B1.conjAut (ρ c) (K.map ρ) = (K.map (MulAut.conj c).toMonoidHom).map ρ := by
-  rw [B15P4.conjAut_eq_map, Subgroup.map_map, Subgroup.map_map]
+  rw [B3.conjAut_eq_map_conj, Subgroup.map_map, Subgroup.map_map]
   congr 1
   ext g
   simp [MulAut.conj_apply]
@@ -28,7 +28,7 @@ theorem g2Point_of (ρ : Gam →* MulAut W) (hρ : Function.Injective ρ)
     (hCR : ∀ r ∈ Rsub, (∀ w ∈ fixV (Asub.map ρ), ρ r w = w) → r ∈ Asub) :
     G2Point ρ.range ((g2Derived (ZMod 2)).map ρ) (Ppt.map ρ) := by
   have hpc : pCoreOf 2 (Ppt.map ρ) = Rsub.map ρ := by
-    rw [pCoreOf_map_injective ρ hρ, pCoreOf_Ppt]
+    rw [ASVolI.burnsideB46_pCoreOf_map ρ hρ, pCoreOf_Ppt]
   have hcardA : Nat.card ↥(Asub.map ρ) = 8 := by
     rw [Subgroup.card_map_of_injective hρ, card_Asub]
   refine ⟨Asub.map ρ, ?_, ⟨Subgroup.map_le_range _ _, ?_, ?_, hff⟩, ?_, ?_, hcardA, hrk, ?_⟩
@@ -69,7 +69,7 @@ theorem g2Point_of (ρ : Gam →* MulAut W) (hρ : Function.Injective ρ)
       apply hBo.2.1
       rw [← hBB, h0, Subgroup.map_bot]
     have hff' := hBo.2.2.2 ⊥ bot_le
-    rw [B1.fixV_bot, Subgroup.card_bot, Subgroup.card_top, one_mul] at hff'
+    rw [S146zU.UF0.fixV_bot, Subgroup.card_bot, Subgroup.card_top, one_mul] at hff'
     rw [← hBB] at hff'
     have := hcls B' hB'R hne (by rw [hBB]; exact hBo.2.2.1) hff'
     rw [← hBB, this]

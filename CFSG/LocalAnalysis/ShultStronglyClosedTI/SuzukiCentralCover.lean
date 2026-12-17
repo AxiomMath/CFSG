@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiCoverCentralizer
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.RankOneModelTransport
 public import CFSG.StronglyEmbedded.MatrixGroups.SzModel
 public import CFSG.Models.BenderSuzuki
+public import CFSG.Shared.Open.Catalog
 
 public noncomputable section
 

@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -79,7 +83,7 @@ theorem exists_heis_data (hK : PiField π p f K) (hq : ModThree π (p ^ f)) :
   have cn₁ : (n₁ : ProjGenLinGroup (Fin 3) K) = ProjGenLinGroup.mk F := rfl
   have cn₂ : (n₂ : ProjGenLinGroup (Fin 3) K) = ProjGenLinGroup.mk (T * F * T⁻¹) := rfl
   have hd3 : d ^ 3 = 1 := diagTau_pow_three hτ
-  have hc3 : c ^ 3 = 1 := cycThree_pow_three
+  have hc3 : c ^ 3 = 1 := RonanItem137PGL.cycThree_cube
   have hx12 : x₁ * x₂ = x₂ * x₁ := Subtype.ext (by
     simp only [Subgroup.coe_mul, cx₁, cx₂]
     exact mk_diagTau_cycThree hτ)
@@ -163,16 +167,6 @@ theorem exists_heis_data (hK : PiField π p f K) (hq : ModThree π (p ^ f)) :
   rw [Subgroup.coe_pow, coe_projOf, ← map_pow, Subgroup.coe_one,
     mk_eq_one_iff_mem_statedScalars]
   exact hsc
-
-theorem exists_model_of_isoLThreePi {X : Type} [Group X] {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e)
-    (hL : IsoLThreePi X p e) :
-    ∃ (π : Bool) (K : Type) (_ : Field K), PiField π p e K ∧ ModThree π (p ^ e) ∧
-      Nonempty (X ≃* projImage (slPi π 3 (p ^ e) K)) := by
-  rcases hL with ⟨h3, ⟨φ⟩⟩ | ⟨h3, ⟨φ⟩⟩
-  · exact ⟨true, GaloisField p e, inferInstance, Sec13.piField_galoisField p e he, h3,
-      ⟨φ.trans (MulEquiv.subgroupCongr (Sec13.projSL_eq p e))⟩⟩
-  · exact ⟨false, GaloisField p (2 * e), inferInstance, Sec13.piField_galoisField_two p e he, h3,
-      ⟨φ.trans (MulEquiv.subgroupCongr (Sec13.projSU_eq p e))⟩⟩
 
 theorem exists_heis_data_of_isoLThreePi {X : Type} [Group X] {p e : ℕ} [Fact p.Prime]
     (he : 1 ≤ e) (hL : IsoLThreePi X p e) :

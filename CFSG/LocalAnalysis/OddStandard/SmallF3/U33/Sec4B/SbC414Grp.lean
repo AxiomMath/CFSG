@@ -66,7 +66,7 @@ theorem card_eq_of_isSylowIn {K T : Subgroup G} (hT : IsSylowIn 2 T K) :
     omega
   have hTne : Nat.card ↥T ≠ 0 := (Nat.card_pos (α := ↥T)).ne'
   have hfac : (Nat.card ↥K).factorization 2 = n := by
-    rw [← hrel, Nat.factorization_mul hrelne hTne, Finsupp.add_apply,
+    rw [← hrel, Nat.factorization_mul hrelne hTne, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hndvd, zero_add]
     rw [hn]
     exact Nat.factorization_pow_self Nat.prime_two

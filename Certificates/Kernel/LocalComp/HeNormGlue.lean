@@ -5,6 +5,8 @@ public import Certificates.Kernel.SporSch.HeT.B2114
 public import Certificates.Kernel.LocalComp.HeFix2329.Glue
 public import CFSG.Certificates.Kernel.MaxD2.Basic
 public import CFSG.Certificates.Kernel.HeFixKSnd.Basic
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -18,15 +20,6 @@ open CFSG.KC.LocalComp.ConjPin CertificateChecks.KernelLC.HeFix
 open CertificateChecks.KernelSporSch.HeB14 (C1 C1I C1_word c1_parts)
 open Certificates.HeNorm (words wt wti hT hTi cj)
 open CertificateChecks.KernelLC.HePtW
-
-theorem allN_false {n : Nat} {f : Nat → Bool} (h : allN n f = false) : ∃ k < n, f k = false := by
-  by_contra hne
-  have : allN n f = true := CFSG.KS.Raw.Orb.allN_iff.2 fun k hk => by
-    cases e : f k
-    · exact absurd ⟨k, hk, e⟩ hne
-    · rfl
-  rw [this] at h
-  exact absurd h (by decide)
 
 theorem letters : ∀ w ∈ words, ∀ j ∈ w, j < 9 := by decide
 
@@ -64,7 +57,7 @@ theorem wparts : (∀ j < 9, cn (C1 j) = true ∧ cn (C1I j) = true) ∧
   exact (hnPt hi hx).1.2
 
 theorem c1T {k : Nat} (hk : k < 9) : hfC1Tabs[k]! = unpack 8330 14 (C1 k) := by
-  rw [hfC1Tabs, ofFn_get _ hk]
+  rw [hfC1Tabs, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
   exact (C1_word hk).1
 
 theorem cmp {p q : Nat} (hp : cn p = true) (hq : cn q = true) :
@@ -145,7 +138,7 @@ theorem hTi_eq {i j : Nat} (hi : i < 8) (hj : j < 8) : hTi i j = unpack 8330 14 
 
 theorem tt_eq {k : Nat} (hk : k < 5) : hfTTabs[k]! = unpack 8330 14 (T0K k) := by
   have h := (T0_get (j := k) (by omega)).1
-  rw [hfT0Tabs, ofFn_get _ (by omega)] at h
+  rw [hfT0Tabs, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega)] at h
   simpa [hk] using h
 
 theorem res_eq {i j k : Nat} (hi : i < 8) (hj : j < 8) (hk : k < 5) :
@@ -171,7 +164,7 @@ theorem out_notIn {X : Nat} (h : outK X = true) :
     (CFSG.KC.HeFixKSnd.pin_pts_PP CertificateChecks.KernelLC.HeFix2329.pinT i hi).1
   unfold outK at h
   rw [Bool.not_eq_true'] at h
-  obtain ⟨x, hx, hpx⟩ := allN_false h
+  obtain ⟨x, hx, hpx⟩ := KernelSporSch.Rank4193.exists_of_allN_false h
   have hge : ¬ pg 6 (mask 6) X x < 32 := fun hl => by
     rw [Nat.blt_eq.mpr hl] at hpx
     exact absurd hpx (by decide)
@@ -179,12 +172,12 @@ theorem out_notIn {X : Nat} (h : outK X = true) :
   rw [List.all_eq_true]
   intro k hk
   rw [List.mem_range, Array.size_ofFn] at hk
-  rw [ofFn_get _ hk, Bool.not_eq_true']
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk, Bool.not_eq_true']
   apply beq_false_of_ne
   intro e
   have e2 := congrArg (fun t : Tab => t[x]!) e
   simp only at e2
-  rw [CFSG.KS.MaxD2.get_u hx, CFSG.KS.MaxD2.get_u hx] at e2
+  rw [SporSch.unpack_getT hx, SporSch.unpack_getT hx] at e2
   exact hge (e2 ▸ CFSG.KS.MaxD2.canon_lt (hc k hk) hx)
 
 theorem kN_all {i : Nat} (hi : i < 8) : nK i = true := by
@@ -199,7 +192,7 @@ theorem notIn {i j : Nat} (hi : i < 8) (hj : j < 8) (hij : i ≠ j) :
     · rfl
     · exact absurd (Nat.eq_of_beq_eq_true e) hij
   rw [hb, Bool.false_or, Bool.not_eq_true'] at g
-  obtain ⟨k, hk, hf'⟩ := allN_false g
+  obtain ⟨k, hk, hf'⟩ := KernelSporSch.Rank4193.exists_of_allN_false g
   have hf : (outK (R i j k) || notInK 32 6 HeT32.N HeT32.T (R i j k)) = true := by
     rw [Bool.not_eq_false'] at hf'
     exact hf'

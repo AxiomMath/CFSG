@@ -12,12 +12,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem s15_Twelve_conjSubgroup_sup (A B : Subgroup G) (g : G) :
-    conjSubgroup (A ⊔ B) g = conjSubgroup A g ⊔ conjSubgroup B g := by
-  unfold conjSubgroup
-  exact Subgroup.map_sup _ _ _
-
 theorem s15_Twelve_nine_core (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V₀ V L)
     (hV : IsElemAbelian 2 V) (hL : barSub V₀ V hV L ≠ ⊥) {g : G}
     (hBM : conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) g ≤ D.M)
@@ -34,7 +28,7 @@ theorem s15_Twelve_nine_core (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D 
   have hVg : ¬ V ≤ conjSubgroup D.M g := fun hVg => hWg (hWV.trans hVg)
   have hBV0 : B ⊓ V = ⊥ := hBdef ▸ s15_Glue_inf_V_eq_bot D h hV hVg
   have hMs : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V :=
-    le_stabTil h125.pairFacts.le_normalizer (s15_Infra_le_normalizer_v1Sub h125 hV)
+    le_stabTil h125.pairFacts.le_normalizer (s15_LP_le_normalizer_v1Sub h125 hV)
   have hBs : B ≤ stabTil (v1Sub D.M V₀ V hV L) V := hBM'.trans hMs
   have hS : gamma15 D.M V₀ V hV L ≤
       rk ↥(autSub (barSub (v1Sub D.M V₀ V hV L) V hV B) (wStar D.M V₀ V hV L)) := by
@@ -43,7 +37,7 @@ theorem s15_Twelve_nine_core (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D 
     rw [s15_LP_rk_autSub_eq_mQuot hst]
     have hCB : barSub (v1Sub D.M V₀ V hV L) V hV B ⊓ centSub (wStar D.M V₀ V hV L) ≤
         barSub (v1Sub D.M V₀ V hV L) V hV B := inf_le_left
-    rw [s15_LP_mQuot_barSub_preBarSub hV hBs hCB]
+    rw [WeakClosure81.mQuot_barSub_preBarSub_gen hV hBs hCB]
     obtain ⟨E, hEdef⟩ : ∃ E : Subgroup G, E = preBarSub B (v1Sub D.M V₀ V hV L) V hV
         (barSub (v1Sub D.M V₀ V hV L) V hV B ⊓ centSub (wStar D.M V₀ V hV L)) := ⟨_, rfl⟩
     rw [← hEdef]
@@ -66,8 +60,8 @@ theorem s15_Twelve_nine_core (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D 
     have h2 := s15_FiveTen_mQuot_conj_bot (L := L) D h125 hV g
     rw [← hBdef] at h2
     rw [inf_bot_eq, h2] at h1
-    have e1 := s15_FiveTen_mQuot_bot_eq_rk (v1Sub D.M V₀ V hV L)
-    have e2 := s15_FiveTen_mQuot_bot_eq_rk E
+    have e1 := WeakClosure81.nineStep6b_mQuot_bot (v1Sub D.M V₀ V hV L)
+    have e2 := WeakClosure81.nineStep6b_mQuot_bot E
     have h3 : mSub E = rk ↥E := rfl
     omega
   have hQ : ∀ E : Subgroup G, E ≤ B → E3.mQuot B E < gamma15 D.M V₀ V hV L →
@@ -132,7 +126,7 @@ theorem s15_Twelve_whole (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
   have h151 : Hyp151 D V₀ V L := h.hyp151
   have hWV : wSub V₀ V hV L ≤ V := preTil_le V₀ V hV _
   have hMN : D.M ≤ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-    s15_Infra_le_normalizer_v1Sub h151.hyp125 hV
+    s15_LP_le_normalizer_v1Sub h151.hyp125 hV
   have hVk : ¬ V ≤ conjSubgroup D.M k := hk.2.1
   obtain ⟨Z, hZ, hZk⟩ : ∃ Z ∈ wConj D.M V₀ V hV L, ¬ Z ≤ conjSubgroup D.M k := by
     by_contra hcon
@@ -155,7 +149,7 @@ theorem s15_Twelve_whole (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
   have hFconj : fSub15 D.M V₀ V hV L (conjSubgroup (wSub V₀ V hV L) m) =
       conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) m := by
     unfold fSub15
-    rw [s15_Twelve_conjSubgroup_sup, hV1m]
+    rw [WeakClosure81.nineThree_conj_sup, hV1m]
   have hFk : conjSubgroup (fSub15 D.M V₀ V hV L (conjSubgroup (wSub V₀ V hV L) m)) k =
       conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) (m * k) := by
     rw [hFconj, conjSubgroup_conjSubgroup]

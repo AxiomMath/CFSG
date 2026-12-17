@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L51Main
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps678.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,7 +33,7 @@ theorem exists_inv (hne : ⁅T, K⁆ ≠ ⊥) :
       (fun g hg n hn => by
         refine Subgroup.mem_inf.2 ⟨K.mul_mem (K.mul_mem hg (Subgroup.mem_inf.1 hn).1)
           (K.inv_mem hg), ?_⟩
-        exact conj_mem_centralizer_of_mem_normalizer (c.K_norm_W hg) (Subgroup.mem_inf.1 hn).2)
+        exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (c.K_norm_W hg) (Subgroup.mem_inf.1 hn).2)
       (fun g hg h2 => hcon g hg h2)
     apply hne
     have hKcent : K ≤ Subgroup.centralizer (W : Set G) := fun k hk =>
@@ -143,7 +144,7 @@ theorem false_of_ne (hne : ⁅T, K⁆ ≠ ⊥) : False := by
     exact dl_eq_one_iff.1 (c.dl_dl_eq_one hne hg₀W2 (c.T_le_W ht) hg₀K)
   have hDconj : ∀ k ∈ K, ∀ g ∈ D, k * g * k⁻¹ ∈ D := fun k hk g hg =>
     Subgroup.mem_inf.2 ⟨K.mul_mem (K.mul_mem hk (Subgroup.mem_inf.1 hg).1) (K.inv_mem hk),
-      conj_mem_centralizer_of_mem_normalizer (le_normalizer_blockU K hk) (Subgroup.mem_inf.1 hg).2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (le_normalizer_blockU K hk) (Subgroup.mem_inf.1 hg).2⟩
   have hK2 : ∀ k ∈ K, (∃ a : ℕ, k ^ 2 ^ a = 1) → k ∈ D := by
     intro k hk hk2
     by_contra hkD

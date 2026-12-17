@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeSymThreeBase
 import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThreeSU
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.LocalAnalysis.AGLEmbedding.CZeroDefs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -55,7 +56,7 @@ theorem false_of_three_members {A : Type} [Group A] [Finite A] {Y P : Subgroup A
   have hcard : Nat.card (↥P ⧸ CFSG.pCore 2 ↥P) = 36 := by
     rw [Nat.card_congr e.toEquiv, Nat.card_pi, Finset.prod_eq_mul i j hij ?_
       (fun h => absurd (Finset.mem_univ i) h) (fun h => absurd (Finset.mem_univ j) h)]
-    · rw [SymThree.card_eq_six_of_mulEquiv ei, SymThree.card_eq_six_of_mulEquiv ej]
+    · rw [card_six_of_equiv ei, card_six_of_equiv ej]
       norm_num
     · rintro k - ⟨hki, hkj⟩
       exact natCard_gl_fin_of_le_one hK (by have := hk0 k hki hkj; omega)

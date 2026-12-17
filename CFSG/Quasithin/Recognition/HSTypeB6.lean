@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Recognition.HSTypeB5
 public import CFSG.Quasithin.Recognition.HSTypeS6b
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -55,14 +61,6 @@ theorem Φ_zero : M.Φ 0 = 1 := by
 theorem mem_Q_iff (v : SpV) : M.Φ v ∈ hsQ z ↔ spForm (spE 0) v = 0 := by
   have := M.polar (spE 0) v (by decide)
   rwa [M.e0] at this
-
-theorem comm_of_mul_invol {t b : G} (htt : t * t = 1) (hb : b * b = 1)
-    (htb : t * b * (t * b) = 1) : t * b = b * t := by
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_left htt
-  have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_left hb
-  have e : (t * b)⁻¹ = t * b := inv_eq_of_mul_eq_one_left htb
-  rw [mul_inv_rev, htinv, hbinv] at e
-  exact e.symm
 
 theorem π_w [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z) (hsnotK : s ∉ hsK z)
     (hss : s * s = 1) {w : G} (hwZ : w ∈ hsZQ z) (hwz : w ∉ Subgroup.zpowers z)
@@ -151,7 +149,7 @@ theorem conj_z_of_fpf [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z)
   obtain ⟨w, hwZ, hw1, hwz', -⟩ := h.exists_mem_ZQ_ne
   have hwz : w ∉ Subgroup.zpowers z := by
     intro hwz
-    rcases eq_one_or_eq_of_mem_zpowers h.orderOf_z hwz with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements h.orderOf_z hwz with h1 | h1
     · exact hw1 h1
     · exact hwz' h1
   have hQN := h.Q_le_normalizer_hsB hsmemH hsnotK hss
@@ -163,7 +161,7 @@ theorem conj_z_of_fpf [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z)
   have hcardCw : Nat.card ↥(C ⊔ hsZQ z) = 16 := by
     have hle : C ≤ Subgroup.normalizer (hsZQ z : Set G) :=
       (inf_le_left.trans h.Q_le_H).trans h.H_le_normalizer_ZQ
-    have hprod := card_sup_mul_card_inf_of_le_normalizer hle
+    have hprod := card_sup_mul_card_inf_of_normalizes hle
     rw [hCZ, Nat.card_zpowers, h.orderOf_z, h.card_ZQ,
       h.card_centralizer_invol hsmemH hsnotK hss] at hprod
     omega
@@ -273,7 +271,7 @@ theorem conj_z_of_fpf [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z)
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     group
   have hcc : c * c = 1 := h.hsB_sq hsmemH hsnotK hss hcB
-  have hic : i * c = c * i := comm_of_mul_invol hii hcc (by
+  have hic : i * c = c * i := comm_of_sq_eq_one hii hcc (by
     rw [← hmn]
     calc (m : G) * n * (m : G)⁻¹ * ((m : G) * n * (m : G)⁻¹) = m * ((n : G) * n) * (m : G)⁻¹ := by
           group

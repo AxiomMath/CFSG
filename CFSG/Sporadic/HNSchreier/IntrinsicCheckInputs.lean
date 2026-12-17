@@ -1,10 +1,10 @@
 
 module
 
-public import CFSG.Sporadic.HNSchreier.SylowCheckBase
 public import CFSG.Sporadic.HNSchreier.IntrinsicData
-public meta import CFSG.Sporadic.HNSchreier.SylowCheckBase
 public meta import CFSG.Sporadic.HNSchreier.IntrinsicData
+public import CFSG.Sporadic.HNSchreier.SylowCheckInputs
+public meta import CFSG.Sporadic.HNSchreier.SylowCheckInputs
 
 public section
 

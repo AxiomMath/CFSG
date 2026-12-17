@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item47Lift
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,10 +13,6 @@ open CFSG.RankThree.PartTwo.KFacts
 section Abstract
 
 variable {X Y : Type*} [Group X] [Group Y]
-
-theorem mulAut_congr_apply (e : X ≃* Y) (α : MulAut X) (y : Y) :
-    MulAut.congr e α y = e (α (e.symm y)) :=
-  rfl
 
 @[expose] def IsLocalWitness (α : MulAut X) (y₁ y₂ : X) (U : Subgroup X) : Prop :=
   α y₁ = y₁ ∧ α y₂ = y₂ ∧ y₁ ^ 3 = 1 ∧ y₂ ^ 3 = 1 ∧ y₁ * y₂ = y₂ * y₁ ∧ y₁ ≠ 1 ∧
@@ -30,8 +27,8 @@ theorem IsLocalWitness.congr {α : MulAut X} {y₁ y₂ : X} {U : Subgroup X}
     IsLocalWitness (MulAut.congr e α) (e y₁) (e y₂) (U.map e.toMonoidHom) := by
   obtain ⟨h₁, h₂, h₁3, h₂3, hc, h₁1, h₂₁, hU2, hU1, hUy₁, hUy₂, hUα⟩ := h
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, hU2.map _, ?_, ?_, ?_, ?_⟩
-  · rw [mulAut_congr_apply, MulEquiv.symm_apply_apply, h₁]
-  · rw [mulAut_congr_apply, MulEquiv.symm_apply_apply, h₂]
+  · rw [congr_apply', MulEquiv.symm_apply_apply, h₁]
+  · rw [congr_apply', MulEquiv.symm_apply_apply, h₂]
   · rw [← map_pow, h₁3, map_one]
   · rw [← map_pow, h₂3, map_one]
   · rw [← map_mul, hc, map_mul]
@@ -55,7 +52,7 @@ theorem IsLocalWitness.congr {α : MulAut X} {y₁ y₂ : X} {U : Subgroup X}
     exact ⟨y₂ * u * y₂⁻¹, hUy₂ u hu, by simp⟩
   · rintro _ ⟨u, hu, rfl⟩
     refine ⟨α u, hUα u hu, ?_⟩
-    rw [mulAut_congr_apply, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply]
+    rw [congr_apply', MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply]
 
 theorem HasLocalWitness.congr {α : MulAut X} (h : HasLocalWitness α) (e : X ≃* Y) :
     HasLocalWitness (MulAut.congr e α) := by
@@ -68,17 +65,13 @@ theorem hasLocalWitness_congr_iff {α : MulAut X} (e : X ≃* Y) :
   have h' := h.congr e.symm
   have hα : MulAut.congr e.symm (MulAut.congr e α) = α := by
     ext x
-    rw [mulAut_congr_apply, mulAut_congr_apply, MulEquiv.symm_symm, MulEquiv.symm_apply_apply,
+    rw [congr_apply', congr_apply', MulEquiv.symm_symm, MulEquiv.symm_apply_apply,
       MulEquiv.symm_apply_apply]
   rwa [hα] at h'
 
-theorem mulAut_congr_eq_conj (d α : MulAut X) : MulAut.congr d α = d * α * d⁻¹ := by
-  ext x
-  rfl
-
 theorem HasLocalWitness.conj {α : MulAut X} (h : HasLocalWitness α) (d : MulAut X) :
     HasLocalWitness (d * α * d⁻¹) := by
-  rw [← mulAut_congr_eq_conj]
+  rw [← mulAut_congr_eq]
   exact h.congr d
 
 end Abstract

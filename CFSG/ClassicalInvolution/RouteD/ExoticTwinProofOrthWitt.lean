@@ -38,10 +38,10 @@ theorem isHypFam_of_table (u w : Fin 4 → V) (hu : ∀ i, Q (u i) = 0) (hw : �
 theorem isHypFam_of_orth (F₀ F₁ : OFrame Q) (h : F₁.span ≤ F₀.perp) :
     IsHypFam Q (fun (i : Fin 4) (s : Bool) =>
       if s then ![F₀.e₁, F₀.e₂, F₁.e₁, F₁.e₂] i else ![F₀.f₁, F₀.f₂, F₁.f₁, F₁.f₂] i) := by
-  obtain ⟨a11, a12, a13, a14⟩ := (mem_perp_iff_four F₀).mp (h F₁.e₁_mem_span)
-  obtain ⟨a21, a22, a23, a24⟩ := (mem_perp_iff_four F₀).mp (h F₁.f₁_mem_span)
-  obtain ⟨a31, a32, a33, a34⟩ := (mem_perp_iff_four F₀).mp (h F₁.e₂_mem_span)
-  obtain ⟨a41, a42, a43, a44⟩ := (mem_perp_iff_four F₀).mp (h F₁.f₂_mem_span)
+  obtain ⟨a11, a12, a13, a14⟩ := (Gaps.mem_perp_frame_iff F₀).mp (h F₁.e₁_mem_span)
+  obtain ⟨a21, a22, a23, a24⟩ := (Gaps.mem_perp_frame_iff F₀).mp (h F₁.f₁_mem_span)
+  obtain ⟨a31, a32, a33, a34⟩ := (Gaps.mem_perp_frame_iff F₀).mp (h F₁.e₂_mem_span)
+  obtain ⟨a41, a42, a43, a44⟩ := (Gaps.mem_perp_frame_iff F₀).mp (h F₁.f₂_mem_span)
   have c11 : polar Q F₀.e₁ F₁.e₁ = 0 := by rw [polar_comm]; exact a11
   have c12 : polar Q F₀.f₁ F₁.e₁ = 0 := by rw [polar_comm]; exact a12
   have c13 : polar Q F₀.e₂ F₁.e₁ = 0 := by rw [polar_comm]; exact a13

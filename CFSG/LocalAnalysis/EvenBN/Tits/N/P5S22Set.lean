@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5S20Set
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5S22Abs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,15 +22,15 @@ theorem star_x5_mem_Ks (h49 : d.Thm49Statement) (hd : d.Hyp) : star d d.x₅ ∈
   have hxUs : star d d.x₅ ∈ normalizer ((Us d : Subgroup (MulAut ↥d.s56V)) : Set _) := by
     rw [Us_eq h49 hd]
     exact CFSG.LocalAnalysis.EvenBN.Tits.S56.commutator_normalized _ _
-      (mem_sup_right (mem_zpowers _))
+      (Subgroup.mem_sup_right (mem_zpowers _))
   have hxt : star d d.x₅ ∈ normalizer ((zpowers (star d d.t) : Subgroup (MulAut ↥d.s56V)) :
       Set _) :=
     normalizer_zpowers_of_commute (actFun_comm_of_comm d.s56V hd.s56_x5_comm_t)
-  exact normalizer_sup_of_mem hxUs hxt
+  exact mem_normalizer_sup' hxUs hxt
 
 theorem star_t_mem_Ks (h49 : d.Thm49Statement) (hd : d.Hyp) : star d d.t ∈ Ks d := by
   refine ⟨?_, actFun_mem_imgIn (t_mem_Hg h49 hd) (t_mem_Hg h49 hd)⟩
-  exact Subgroup.le_normalizer (mem_sup_right (mem_zpowers _) : star d d.t ∈ U0s d)
+  exact Subgroup.le_normalizer (Subgroup.mem_sup_right (mem_zpowers _) : star d d.t ∈ U0s d)
 
 theorem card_centralizer_star_t_dvd (h49 : d.Thm49Statement) (hd : d.Hyp)
     (hC : img d (CMt d) = centralizer ({star d d.t} : Set (MulAut ↥d.s56V)) ⊓ Hs d) :

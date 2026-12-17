@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4CubeHyperGen
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4CubeHyperDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest8b
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -132,16 +133,6 @@ theorem exists_toGL_eq_mul_scalar {γ : GL (Fin 3) K} {μ : Kˣ}
     rw [← GeneralLinearGroup.val_det_apply, hu, Units.val_one]
   exact ⟨⟨_, hdet⟩, Units.ext rfl⟩
 
-open scoped Pointwise in
-private theorem exists_mul_of_mem_sup_of_le_normalizer {H N : Subgroup G}
-    (hLE : N ≤ Subgroup.normalizer (H : Set G)) {g : G} (hg : g ∈ H ⊔ N) :
-    ∃ x ∈ H, ∃ t ∈ N, g = x * t := by
-  have h : g ∈ (H : Set G) * (N : Set G) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left H N hLE]
-    exact hg
-  obtain ⟨x, hx, t, ht, hxt⟩ := Set.mem_mul.1 h
-  exact ⟨x, hx, t, ht, hxt.symm⟩
-
 end Pairs
 
 section Det
@@ -236,7 +227,7 @@ theorem exists_langPlaneData_w_one {τ : Tag} {K : Type} [Field K] [Finite K]
   have hFix : ∀ y : ModGL τ K,
       Units.map (entrywiseHom Fr) (baseChangeGL (algebraMap K (AlgebraicClosure K)) y) =
         baseChangeGL (algebraMap K (AlgebraicClosure K)) y := fun y => by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hcomp]
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hcomp]
   refine ⟨⟨1, Fr, hFr, 1, one_mem _, ?_, c, ?_⟩, rfl⟩
   · rw [map_one, canonicalRep_one, one_mul]
   · intro x hx
@@ -307,34 +298,6 @@ section Core
 
 variable {K : Type} [Field K]
 
-private theorem rootCharKernel_mulSingle_one' {ω : Kˣ} (hω : orderOf ω = 3) :
-    rootCharKernel (Pi.mulSingle (1 : Fin Tag.F4.rank) ω) = cosetRoots Tag.F4 1 3 := by
-  have hchar : ∀ α : Fin Tag.F4.rank → ℤ,
-      rootChar (Pi.mulSingle (1 : Fin Tag.F4.rank) ω) α = ω ^ (α 1) := by
-    intro α
-    unfold rootChar
-    rw [Finset.prod_eq_single (1 : Fin Tag.F4.rank)]
-    · simp
-    · intro j _ hj
-      simp [Pi.mulSingle_eq_of_ne hj]
-    · intro h
-      exact absurd (Finset.mem_univ _) h
-  ext α
-  simp only [rootCharKernel, cosetRoots, Set.mem_ofPred_eq, hchar]
-  rw [← orderOf_dvd_iff_zpow_eq_one, hω]
-
-private theorem toralRootGroup_mulSingle_one' {ω : Kˣ} (hω : orderOf ω = 3) :
-    toralRootGroup Tag.F4 K (Pi.mulSingle (1 : Fin Tag.F4.rank) ω) =
-      torusGroup Tag.F4 K ⊔ XS K := by
-  rw [toralRootGroup, rootCharKernel_mulSingle_one' hω]
-
-private theorem xs_le_centralizer_zSplit' {ω : Kˣ} (hω : orderOf ω = 3) :
-    XS K ≤ Subgroup.centralizer
-      ({rootDiagUnit Tag.F4 (Pi.mulSingle (1 : Fin Tag.F4.rank) ω)} : Set (ModGL Tag.F4 K)) := by
-  refine ExcHighThree.rootSpan_le_centralizer_rootDiagUnit _ fun α hα => ?_
-  rw [← rootCharKernel_mulSingle_one' hω] at hα
-  exact hα
-
 theorem exists_conj_torus_of_zSplit_mem [Finite K] (hK : Nat.card K % 3 = 1) {ω : Kˣ}
     (hω : orderOf ω = 3) {E : Subgroup (adjointGroup Tag.F4 K)} (hE : IsElemAbelian 3 E)
     (hc : Nat.card E = 3 ^ 3) (hz : zSplit K ω ∈ E) :
@@ -347,7 +310,7 @@ theorem exists_conj_torus_of_zSplit_mem [Finite K] (hK : Nat.card K % 3 = 1) {ω
   obtain ⟨ψA, ψB, σA, σB, hA, hB, hcomm, hSA, hSB⟩ := exists_splitFrame_F4' K
   have hrA : ψA.range = X1 K := by rw [hA.range, hSA]
   have hrB : ψB.range = X2 K := by rw [hB.range, hSB]
-  have hMeq := toralRootGroup_mulSingle_one' (K := K) hω
+  have hMeq := SeitzExcOpenRest8Aux.toralRootGroup_mulSingle_one (K := K) hω
   have h3a : ∀ i, (Pi.mulSingle (1 : Fin Tag.F4.rank) ω : Fin Tag.F4.rank → Kˣ) i ^ 3 = 1 := by
     intro i
     by_cases hi : i = 1
@@ -378,14 +341,14 @@ theorem exists_conj_torus_of_zSplit_mem [Finite K] (hK : Nat.card K % 3 = 1) {ω
     rw [XS_eq, ← hrA, ← hrB]
     refine sup_le (fun t ht => ?_) (sup_le ?_ ?_)
     · obtain ⟨β, rfl⟩ :=
-        CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup ht
+        StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup ht
       refine mem_frameDetSub.2 ⟨_, _, rootDiagUnit_mem_frameActPairs hA β,
         rootDiagUnit_mem_frameActPairs hB β, ?_⟩
       have e : ∀ σ : Fin 3 → Fin 3 → Fin Tag.F4.rank → ℤ,
           GeneralLinearGroup.det (diagGL3 fun j => rootChar β (σ j 0)) =
             rootChar β (∑ j, σ j 0) := fun σ => by
         rw [det_diagGL3_eq_prod, rootChar_sum]
-      rw [hQ, e σA, e σB, ← rootChar_zsmul, ← rootChar_add, hnw, rootChar_zsmul]
+      rw [hQ, e σA, e σB, ← E6ThreeInner.fd_rootChar_zsmul, ← rootChar_add, hnw, E6ThreeInner.fd_rootChar_zsmul]
       exact (hC _).2 ⟨rootChar β w, (zpow_ofNat _ 3).symm⟩
     · rintro _ ⟨a, rfl⟩
       refine mem_frameDetSub.2 ⟨_, 1, toGL_mem_frameActPairs ψA a,
@@ -410,7 +373,7 @@ theorem exists_conj_torus_of_zSplit_mem [Finite K] (hK : Nat.card K % 3 = 1) {ω
     by_cases hall : E ≤ S'
     · rw [inf_of_le_left hall, hc]
       norm_num
-    obtain ⟨u, huE, huS⟩ := IsConcreteLE.not_le_iff_exists.1 hall
+    obtain ⟨u, huE, huS⟩ := not_le_iff_exists_mem_notMem.1 hall
     obtain ⟨γA, γB, hγA, hγB, hγQ⟩ := mem_frameDetSub.1 (hMR (hcent u huE))
     have hγQ' := (hQ _ _).1 hγQ
     have hnc : ¬ ∃ v : Kˣ, v ^ 3 = GeneralLinearGroup.det γA := by
@@ -448,7 +411,7 @@ theorem exists_conj_torus_of_zSplit_mem [Finite K] (hK : Nat.card K % 3 = 1) {ω
   have hnle : ¬ E ⊓ S' ≤ Subgroup.zpowers (zSplit K ω) := fun hle => by
     have h93 : 9 ≤ 3 := hcard.trans ((Subgroup.card_le_of_le hle).trans hzc)
     omega
-  obtain ⟨x, hxES, hxz⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+  obtain ⟨x, hxES, hxz⟩ := not_le_iff_exists_mem_notMem.1 hnle
   obtain ⟨hxE, hxS⟩ := Subgroup.mem_inf.1 hxES
   obtain ⟨γA, γB, hγA, hγB, hdA, hdB⟩ := (hS _).1 ((hS' x).1 hxS)
   obtain ⟨μA, hμA⟩ := (hC _).1 hdA
@@ -512,15 +475,15 @@ theorem exists_conj_torus_of_zSplit_mem [Finite K] (hK : Nat.card K % 3 = 1) {ω
   have hX2N : X2 K ≤ Subgroup.normalizer (X1 K : Set (ModGL Tag.F4 K)) := fun b hb =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun a ha =>
       X1_X2_commute K a ha b hb)
-  obtain ⟨s, hs, t, ht, hst⟩ := exists_mul_of_mem_sup_of_le_normalizer hTN hyM
+  obtain ⟨s, hs, t, ht, hst⟩ := exists_mul_of_sup hTN hyM
   rw [XS_eq] at hs
-  obtain ⟨a', ha', b', hb', hab⟩ := exists_mul_of_mem_sup_of_le_normalizer hX2N hs
+  obtain ⟨a', ha', b', hb', hab⟩ := exists_mul_of_sup hX2N hs
   rw [← hrA] at ha'
   rw [← hrB] at hb'
   obtain ⟨a, rfl⟩ := ha'
   obtain ⟨b, rfl⟩ := hb'
   obtain ⟨β, rfl⟩ :=
-    CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup ht
+    StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup ht
   subst hab
   have hdA : (y, SpecialLinearGroup.toGL a * diagGL3 fun j => rootChar β (σA j 0)) ∈
       frameActPairs ψA := by
@@ -549,7 +512,7 @@ theorem exists_conj_torus_of_zSplit_mem [Finite K] (hK : Nat.card K % 3 = 1) {ω
     (fun i j hij => by rw [SpecialLinearGroup.coe_GL_coe_matrix]; exact hPB i j hij) hcB)
   refine ⟨x, hxE, hxz, k, ?_, ?_⟩
   · apply Subtype.ext
-    have hkz := Subgroup.mem_centralizer_singleton_iff.1 (xs_le_centralizer_zSplit' hω hkXS)
+    have hkz := Subgroup.mem_centralizer_singleton_iff.1 (SeitzExcOpenRest8Aux.xs_le_centralizer_zSplit hω hkXS)
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hk]
     exact mul_inv_eq_of_eq_mul hkz
   · rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, ← hy, hst]

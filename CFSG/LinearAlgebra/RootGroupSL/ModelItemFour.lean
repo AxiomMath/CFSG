@@ -3,6 +3,7 @@ module
 public import CFSG.LinearAlgebra.RootGroupSL.ModelAutP
 public import CFSG.LinearAlgebra.RootGroupSL.ModelGenerateU
 public import CFSG.LinearAlgebra.RootGroupSL.DetCoprime
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -24,18 +25,10 @@ private lemma transport_mulAut {G : Type*} [Group G] {H H' : Subgroup G} (h : H 
   rw [hfix]
   simp
 
-private lemma smulOfUnit_mul_comm {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
-    (μ : kˣ) (y : V ≃ₗ[k] V) :
-    LinearEquiv.smulOfUnit μ * y = y * LinearEquiv.smulOfUnit μ := by
-  apply LinearEquiv.ext
-  intro v
-  change (μ : k) • y v = y ((μ : k) • v)
-  rw [map_smul]
-
 private lemma smulOfUnit_conj {k V : Type*} [Field k] [AddCommGroup V] [Module k V]
     (μ : kˣ) (y : V ≃ₗ[k] V) :
     LinearEquiv.smulOfUnit μ * y * (LinearEquiv.smulOfUnit μ)⁻¹ = y := by
-  rw [smulOfUnit_mul_comm μ y, mul_assoc, mul_inv_cancel, mul_one]
+  rw [smulOfUnit_comm μ y, mul_assoc, mul_inv_cancel, mul_one]
 
 omit [Finite E] [CharP k 2] in
 private lemma exists_conj_of_sup_eq_modelP

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd14Mid
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,32 +16,6 @@ open scoped commutatorElement Pointwise
 namespace SylowX
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_smul_sylow_iff {H : Type*} [Group H] {p : ℕ} (Q : Sylow p H) (h x : H) :
-    x ∈ (h • Q : Sylow p H) ↔ h⁻¹ * x * h ∈ Q := by
-  have : x ∈ ((h • Q : Sylow p H) : Subgroup H) ↔ x ∈ MulAut.conj h • (Q : Subgroup H) := by
-    rw [Sylow.coe_subgroup_smul]
-  rw [show (x ∈ (h • Q : Sylow p H)) ↔ x ∈ ((h • Q : Sylow p H) : Subgroup H) from Iff.rfl, this,
-    Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp
-  exact Iff.rfl
-
-omit [Finite G] in
-theorem eq_one_of_isPGroup_two_three {A B : Subgroup G} (hA : IsPGroup 2 ↥A) (hB : IsPGroup 3 ↥B)
-    {x : G} (hxA : x ∈ A) (hxB : x ∈ B) : x = 1 := by
-  obtain ⟨j, hj⟩ := hA ⟨x, hxA⟩
-  obtain ⟨i, hi⟩ := hB ⟨x, hxB⟩
-  have hj' : x ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-  have hi' : x ^ 3 ^ i = 1 := by simpa using congrArg Subtype.val hi
-  have hcop : Nat.Coprime (2 ^ j) (3 ^ i) := Nat.Coprime.pow j i (by norm_num)
-  have := pow_gcd_eq_one.2 ⟨hj', hi'⟩
-  rwa [hcop.gcd_eq_one, pow_one] at this
-
-theorem isPGroup_zpowers_of_pow_three {H : Type*} [Group H] {z : H} (hz : z ^ 3 = 1) :
-    IsPGroup 3 ↥(Subgroup.zpowers z) :=
-  IsPGroup.of_card_dvd_pow (n := 1) (by
-    rw [Nat.card_zpowers, pow_one]
-    exact orderOf_dvd_of_pow_eq_one hz)
 
 omit [Finite G] in
 theorem mem_map_subtype_iff {Y : Subgroup G} (P : Subgroup ↥Y) {z : G} (hz : z ∈ Y) :
@@ -64,12 +42,12 @@ theorem mem_normalizer_of_forall_iff {Y X : Subgroup G} (hXY : X ≤ Y) {n : G}
 
 theorem exists_conj_mem_sylow_three {H : Type*} [Group H] [Finite H] (P : Sylow 3 H) {z : H}
     (hz : z ^ 3 = 1) : ∃ h : H, h⁻¹ * z * h ∈ P := by
-  obtain ⟨Q, hQ⟩ := (isPGroup_zpowers_of_pow_three hz).exists_le_sylow
+  obtain ⟨Q, hQ⟩ := (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hz).exists_le_sylow
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq H P Q
   refine ⟨h, ?_⟩
   have hzQ : z ∈ Q := hQ (Subgroup.mem_zpowers z)
   rw [← hh] at hzQ
-  exact (mem_smul_sylow_iff P h z).mp hzQ
+  exact (mem_sylow_smul_iff_inv_mul_mul_mem P h z).mp hzQ
 
 theorem exists_mul_mem_normalizer_sylow {Y : Subgroup G} (P : Sylow 3 ↥Y) {g : G}
     (hg : g ∈ Subgroup.normalizer (Y : Set G)) :
@@ -86,7 +64,7 @@ theorem exists_mul_mem_normalizer_sylow {Y : Subgroup G} (P : Sylow 3 ↥Y) {g :
   obtain ⟨h, hh⟩ := MulAction.exists_smul_eq ↥Y Q P
   have key : ∀ x : ↥Y, x ∈ P ↔ φ (h⁻¹ * x * h) ∈ P := by
     intro x
-    rw [← hQ, ← mem_smul_sylow_iff Q h x, hh]
+    rw [← hQ, ← mem_sylow_smul_iff_inv_mul_mul_mem Q h x, hh]
   have hmY : g * ((h : ↥Y) : G)⁻¹ ∈ Subgroup.normalizer (Y : Set G) :=
     Subgroup.mul_mem _ hg (inv_mem (Subgroup.le_normalizer h.2))
   refine ⟨(((h⁻¹ : ↥Y)) : G), (h⁻¹).2, ?_⟩
@@ -213,7 +191,7 @@ theorem RestHyp.centralizer_Q_X (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : 
     exact Subgroup.one_mem _
   have hcomm2 : ∀ a ∈ V₂, ∀ b ∈ centerOf L, a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.mp hb.2 a ((r.V₂_le_Q ha).2)
-  obtain ⟨v₂, hv₂, v₁, hv₁, hcv⟩ := mem_sup_of_commute' hcomm2 hcmem
+  obtain ⟨v₂, hv₂, v₁, hv₁, hcv⟩ := exists_mul_of_mem_sup_of_comm hcomm2 hcmem
   have hv₁V : v₁ ∈ V₁ := hV₁ ▸ hv₁
   have hyc : y * c * y⁻¹ = c := by
     calc y * c * y⁻¹ = c * y * y⁻¹ := by rw [hXc y hyX]
@@ -269,7 +247,7 @@ theorem RestHyp.exists_sylow_X (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : S
   obtain ⟨d, hdD, hd3, hdN0⟩ := r.exists_outer h113 ht'T hc2
   have hdYp : d ∈ Yp := r.D_le_Yp ht'T hdD
   have hdY3 : (⟨d, hdYp⟩ : ↥Yp) ^ 3 = 1 := Subtype.ext (by simpa using hd3)
-  obtain ⟨P, hdP⟩ := (isPGroup_zpowers_of_pow_three hdY3).exists_le_sylow
+  obtain ⟨P, hdP⟩ := (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hdY3).exists_le_sylow
   set X : Subgroup G := (P : Subgroup ↥Yp).map Yp.subtype with hX
   have hXY : X ≤ Yp := Subgroup.map_subtype_le _
   have hX3 : IsPGroup 3 ↥X := P.isPGroup.map Yp.subtype

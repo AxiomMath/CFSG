@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7NQ0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -21,7 +22,7 @@ theorem ElemAbelianTwo.sup' {G : Type*} [Group G] {A B : Subgroup G} (hA : ElemA
   have hcomm : ∀ a ∈ A ⊔ B, ∀ b ∈ A ⊔ B, a * b = b * a := by
     intro a ha b hb
     rw [hcl] at ha hb
-    exact comm_of_mem_closure hs ha hb
+    exact closure_comm hs ha hb
   refine ⟨hcomm, fun a ha => ?_⟩
   have ha' := ha
   rw [hcl] at ha'
@@ -40,13 +41,13 @@ theorem ElemAbelianTwo.sup' {G : Type*} [Group G] {A B : Subgroup G} (hA : ElemA
 
 theorem elem_closure {G : Type*} [Group G] {s : Set G} (hc : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a)
     (h2 : ∀ a ∈ s, a ^ 2 = 1) : ElemAbelianTwo (closure s) := by
-  refine ⟨fun a ha b hb => comm_of_mem_closure hc ha hb, fun a ha => ?_⟩
+  refine ⟨fun a ha b hb => closure_comm hc ha hb, fun a ha => ?_⟩
   have ha' := ha
   induction ha' using Subgroup.closure_induction with
   | mem x hx => exact h2 x hx
   | one => simp
   | mul x y hx hy ihx ihy =>
-    rw [(Commute.mul_pow (comm_of_mem_closure hc hx hy) 2), ihx hx, ihy hy, one_mul]
+    rw [(Commute.mul_pow (closure_comm hc hx hy) 2), ihx hx, ihy hy, one_mul]
   | inv x hx ihx => rw [inv_pow, ihx hx, inv_one]
 
 theorem t_part : ∀ p q : V4, q.2.2.1 = 1 → (addV (addV (0, 0, 1, 0) q) p).2.2.1 = 1 →
@@ -132,7 +133,7 @@ theorem conjTo_of_triple (hO : S.Fus) {a b ζ : X} (hab : a * b = b * a) (haζ :
   have hFT := sup_le hPT S.B_le_T
   have hmem : ∀ {x : X}, x ∈ closure {S.t, b₁, ζ₁} →
       h * x * h⁻¹ ∈ (closure {S.t, b₁, ζ₁}).map (MulAut.conj h).toMonoidHom ⊔ S.B :=
-    fun hx => mem_sup_left ⟨_, hx, rfl⟩
+    fun hx => Subgroup.mem_sup_left ⟨_, hx, rfl⟩
   have hht : h * S.t * h⁻¹ = S.t := by rw [mem_centralizer_singleton_iff.mp hh]; group
   have hb₂ : ConjTo S.t (h * b₁ * h⁻¹) := by rw [conjTo_conj_iff, hb₁, hinv]; exact hb
   have habζ₂ : ConjTo S.t (S.t * (h * b₁ * h⁻¹) * (h * ζ₁ * h⁻¹)) := by

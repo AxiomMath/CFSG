@@ -15,10 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {E : Subgroup G} {c : E}
 
-theorem fiveT_comm (M : Model p E c) (x y : Fin 5) : fiveT M x y = fiveT M y x := by
-  unfold fiveT
-  rw [Equiv.swap_comm]
-
 theorem swap_eq_of_fiveT_eq (M : Model p E c) {a b u v : Fin 5}
     (h : fiveT M a b = fiveT M u v) : Equiv.swap a b = Equiv.swap u v := by
   unfold fiveT at h
@@ -37,7 +33,7 @@ theorem exists_conj_fiveT (M : Model p E c) (σ : Equiv.Perm (Fin 5)) :
       conjAut E w hw = ((M.ψ.symm σ : ↥(reflectionGroup p E)) : MulAut E) := by
   have hg : ((M.ψ.symm σ : ↥(reflectionGroup p E)) : MulAut E) ∈ torusWeyl E :=
     WeylIso.closure_le_weyl (M.ψ.symm σ).2
-  exact WeylIso.exists_lift hg
+  exact Sec1322.exists_lift hg
 
 theorem fiveT_conj (M : Model p E c) {w : G} (hw : w ∈ Subgroup.normalizer (E : Set G))
     (σ : Equiv.Perm (Fin 5))

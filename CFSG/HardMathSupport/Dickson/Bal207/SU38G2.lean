@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Dickson.Bal207.SU38Reduction
 public import CFSG.HardMathSupport.Dickson.Bal207.ExcG28
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434G28TwentySeven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,18 +18,6 @@ section Rank
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem su38_isElemAbelian_of_le {p : ℕ} {B E : Subgroup X} (hB : IsElemAbelian p B) (hE : E ≤ B) :
-    IsElemAbelian p E := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => hB.2 x (hE hx)⟩
-  apply Subtype.ext
-  change (a : X) * b = b * a
-  exact congrArg Subtype.val (hB.1.is_comm.comm ⟨a, hE a.2⟩ ⟨b, hE b.2⟩)
-
-omit [Finite X] in
-theorem su38_isPGroup_three {E : Subgroup X} (hE : IsElemAbelian 3 E) :
-    IsPGroup 3 E := fun g => ⟨1, Subtype.ext (by simpa using hE.2 g g.2)⟩
-
 theorem twentySeven_le_card_of_pRank {A B C : Subgroup X} (hB : IsElemAbelian 3 B) (hAB : A ≤ B)
     (hCB : C ≤ B) (hAC : A ⊓ C = ⊥) (hsup : A ⊔ C = B)
     (hpr : CFSG.Open.pRank 3 C + 3 ≤ CFSG.Open.pRank 3 B) : 27 ≤ Nat.card A := by
@@ -36,8 +26,8 @@ theorem twentySeven_le_card_of_pRank {A B C : Subgroup X} (hB : IsElemAbelian 3 
     congrArg Subtype.val (hB.1.is_comm.comm ⟨x, hAB hx⟩ ⟨y, hCB hy⟩)
   obtain ⟨hprod, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute A C hcomm
   rw [hsup, hAC, Subgroup.card_bot, mul_one] at hprod
-  have hCe : IsElemAbelian 3 C := su38_isElemAbelian_of_le hB hCB
-  obtain ⟨k, hk⟩ := (su38_isPGroup_three hCe).exists_card_eq
+  have hCe : IsElemAbelian 3 C := MovingAround.l1110_isElemAbelian_of_le hB hCB
+  obtain ⟨k, hk⟩ := (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hCe).exists_card_eq
   have hkC : k ≤ CFSG.Open.pRank 3 C := CFSG.SectionRank.le_pRank (by norm_num) le_rfl hCe hk
   obtain ⟨E, hEB, -, hEcard⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) B
   have h1 : 3 ^ CFSG.Open.pRank 3 B ≤ Nat.card B := by
@@ -61,7 +51,7 @@ theorem twentySeven_le_card_of_pRank {A B C : Subgroup X} (hB : IsElemAbelian 3 
 theorem exists_subgroup_card_twentySeven {A : Subgroup X} (hA : IsElemAbelian 3 A)
     (h27 : 27 ≤ Nat.card A) : ∃ A₀ : Subgroup X, A₀ ≤ A ∧ Nat.card A₀ = 27 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨m, hm⟩ := (su38_isPGroup_three hA).exists_card_eq
+  obtain ⟨m, hm⟩ := (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hA).exists_card_eq
   have hm3 : 3 ≤ m := by
     have : 3 ^ 3 ≤ 3 ^ m := by rw [← hm]; exact h27
     exact (Nat.pow_le_pow_iff_right (by norm_num)).1 this
@@ -78,7 +68,7 @@ theorem autImageRankThree_of_pRank {K B A : Subgroup X} (hperf : ⁅K, K⁆ = K)
   have hAC : A ⊓ (B ⊓ Subgroup.centralizer (K : Set X)) = ⊥ :=
     eq_bot_iff.2 ((inf_le_inf_left A inf_le_right).trans hdisj.le)
   have h27 := twentySeven_le_card_of_pRank hB hAB inf_le_left hAC hsup hpr
-  obtain ⟨A₀, hA₀A, hA₀⟩ := exists_subgroup_card_twentySeven (su38_isElemAbelian_of_le hB hAB) h27
+  obtain ⟨A₀, hA₀A, hA₀⟩ := exists_subgroup_card_twentySeven (MovingAround.l1110_isElemAbelian_of_le hB hAB) h27
   have hA₀B : A₀ ≤ B := hA₀A.trans hAB
   have hA₀N : A₀ ≤ Subgroup.normalizer (K : Set X) := hA₀B.trans hBN
   let φ : ↥A₀ →* MulAut (↥K ⧸ Subgroup.center ↥K) :=
@@ -124,7 +114,7 @@ theorem mem_normalizer_of_normalizes_sub {K J : Subgroup X}
       CFSG.Open.IsSubnormal.top_iff.1 hK.2.1⟩
   have hK'c := CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj s) hKc
   rcases CFSG.LocalCores.distinct_components_commute hKc hK'c with h | h
-  · exact mem_normalizer_of_map_conj_eq h.symm
+  · exact mem_normalizer_of_map_conj_eq' h.symm
   · exfalso
     apply hJ
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
@@ -142,33 +132,6 @@ theorem mem_normalizer_of_normalizes_sub {K J : Subgroup X}
       Subgroup.commutator_mem_commutator hc hyK'
     rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h2
     exact h2.symm
-
-omit [Finite X] in
-theorem ne_bot_of_glaPComponent {p : ℕ} {Y J : Subgroup X} (hJ : GLAPComponent p Y J) :
-    J ≠ ⊥ := by
-  intro h
-  have hq := hJ.2.2.1.2.2
-  change CFSG.Open.IsQuasisimple ↥((J.subgroupOf Y).map (QuotientGroup.mk' (GLAPPrimeCore p Y)))
-    at hq
-  rw [h, Subgroup.bot_subgroupOf, Subgroup.map_bot] at hq
-  exact (Subgroup.nontrivial_iff_ne_bot _).1
-    (CFSG.ComponentClassification.Quasisimple.nontrivial hq) rfl
-
-theorem su38_map_le_normalizer_map {M M' : Type*} [Group M] [Group M'] (f : M ≃* M')
-    {E Y : Subgroup M} (h : E ≤ Subgroup.normalizer (Y : Set M)) :
-    E.map f.toMonoidHom ≤
-      Subgroup.normalizer ((Y.map f.toMonoidHom : Subgroup M') : Set M') := by
-  have key : ∀ z : M, f z ∈ Y.map f.toMonoidHom ↔ z ∈ Y := fun z =>
-    ⟨fun ⟨w, hw, hwz⟩ => (f.injective hwz) ▸ hw, fun hz => ⟨z, hz, rfl⟩⟩
-  rintro _ ⟨n, hn, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro y'
-  obtain ⟨y, rfl⟩ := f.surjective y'
-  have e : (f.toMonoidHom n) * f y * (f.toMonoidHom n)⁻¹ = f (n * y * n⁻¹) := by simp
-  show f y ∈ Y.map f.toMonoidHom ↔ (f.toMonoidHom n) * f y * (f.toMonoidHom n)⁻¹ ∈
-    Y.map f.toMonoidHom
-  rw [e, key, key]
-  exact Subgroup.mem_normalizer_iff.1 (h hn) y
 
 end Normalizer
 
@@ -205,7 +168,7 @@ theorem g28K0 {Q : Type} [Group Q]
   have hY3' : ¬ 3 ∣ Nat.card (Y.map f.toMonoidHom) := by
     rw [Subgroup.card_map_of_injective f.injective]
     exact hY3
-  have hYN := su38_map_le_normalizer_map f hEY
+  have hYN := map_le_normalizer_map_of_le f hEY
   have hY0 : Y.map f.toMonoidHom = ⊥ := by
     refine CFSG.RankThree.PartTwo.Sec4.Item434G28.eq_bot_of_hyperplanes hZK hO hN hN27 hEN ?_ ?_
       hY3' hYN
@@ -239,7 +202,7 @@ theorem isStronglyLocallyOneBalanced_of_g28
   have hJK : J ≤ K := hJ.1.trans inf_le_left
   have hJab : ⁅J, J⁆ ≠ ⊥ := by
     rw [glaPComponent_perfect hJ]
-    exact ne_bot_of_glaPComponent hJ
+    exact MovingAround.glaPComponent_ne_bot' hJ
   refine KSF4Kit.isStronglyLocallyOneBalanced_of_centralizes fun S hS hcop hBS => ?_
   have hSJ : S ≤ Subgroup.normalizer (J : Set X) := hS.trans inf_le_left
   have hSK : S ≤ Subgroup.normalizer (K : Set X) := fun s hs =>

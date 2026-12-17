@@ -4,18 +4,13 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan431Transfer
 public import CFSG.RankThree.PartTwo.Sec4.Ronan431RowsEasy
 public import CFSG.RankThree.PartTwo.Sec4.Ronan431RowsW
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430LieDefs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.Ronan431
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
-
-theorem mod_three_of_prime {p : ℕ} (hp : p.Prime) (h3 : 3 < p) : p % 3 = 1 ∨ p % 3 = 2 := by
-  have h0 : p % 3 ≠ 0 := by
-    intro h0
-    rcases hp.eq_one_or_self_of_dvd 3 (Nat.dvd_of_mod_eq_zero h0) with h | h <;> omega
-  omega
 
 section Rows
 

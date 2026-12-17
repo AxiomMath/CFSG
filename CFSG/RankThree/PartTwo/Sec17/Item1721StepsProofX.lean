@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 public import CFSG.RankThree.PartTwo.Sec17.Item1722Proof
 public import CFSG.RankThree.PartTwo.Sec17.Item17HeadProof
+import CFSG.RankThree.PartTwo.Sec16.Item167Proof
 
 public section
 
@@ -25,19 +26,6 @@ namespace Proof1721
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem oPrimeResidualOf_three_eq_bot {X : Subgroup G} (hX : ¬ 3 ∣ Nat.card X) :
-    oPrimeResidualOf 3 X = ⊥ := by
-  rw [oPrimeResidualOf_eq_closure, Subgroup.closure_eq_bot_iff]
-  rintro x ⟨hxX, k, hk⟩
-  have hdvd : orderOf (⟨x, hxX⟩ : X) ∣ Nat.gcd (3 ^ k) (Nat.card X) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hk)))
-      (orderOf_dvd_natCard _)
-  rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_left k
-    ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hX)), Nat.dvd_one,
-    orderOf_eq_one_iff] at hdvd
-  exact congrArg Subtype.val hdvd
-
 theorem pCoreOf_le_of_mem_scriptQPiStar {A Y S : Subgroup G} (hY : Y ∈ scriptQ A (lB A))
     (hS : S ∈ scriptQPiStar A (lB A) Y (piOf 2)) : CFSG.Open.pCoreOf 2 Y ≤ S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -54,7 +42,7 @@ theorem pCoreOf_le_of_mem_scriptQPiStar {A Y S : Subgroup G} (hY : Y ∈ scriptQ
   have hAS : A ≤ Subgroup.normalizer (S : Set G) := hS.prop.1.1.1.2.2
   have hSO2 : IsPGroup 2 (S ⊔ O : Subgroup G) := IsPGroup.to_sup_of_normal_right' hS2 hO2 hSO
   have hmem : S ⊔ O ∈ scriptQPi A (lB A) Y (piOf 2) :=
-    ⟨⟨mem_scriptQ_of_le hY (sup_le hSY hOY) (Sec14.le_normalizer_sup hAS hAO), sup_le hSY hOY⟩,
+    ⟨⟨mem_scriptQ_of_le hY (sup_le hSY hOY) (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAS hAO), sup_le hSY hOY⟩,
       (isPiSubgroup_piOf_iff Nat.prime_two _).mpr hSO2⟩
   exact le_sup_right.trans (hS.2 hmem le_sup_left)
 
@@ -80,7 +68,7 @@ theorem claim1722X_of (hX3 : Claim1722XThree) (h146 : Item146S14) (h166 : Item16
     (pPrimeCoreOf_le 3 _).trans (HeadProof.centralizer_le_M hs)
   have hXM : X ≤ Subgroup.normalizer (Y₀ : Set G) := sup_le hxAM hSM
   have hAX : A ≤ Subgroup.normalizer (X : Set G) :=
-    Sec14.le_normalizer_sup hxAQ.1.2.2 hSQ.1.2.2
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hxAQ.1.2.2 hSQ.1.2.2
   have hXΔ : X = delta A (lB A) X :=
     le_antisymm (sup_le (le_delta hxAQ le_sup_left) (le_delta hSQ le_sup_right)) (delta_le X)
   have hXtop : X ≠ ⊤ := by
@@ -102,7 +90,7 @@ theorem claim1722X_of (hX3 : Claim1722XThree) (h146 : Item146S14) (h166 : Item16
   have hOX : O ⊓ X ≤ CFSG.Open.pCoreOf 2 X := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left)
-    exact Late.le_normalizer_inf
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
       (hXM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)) Subgroup.le_normalizer
   have hUX : U ≤ CFSG.Open.pCoreOf 2 X := (le_inf hUM.2 (hUS.trans le_sup_right)).trans hOX
   have hU1 : U ≠ ⊥ := by
@@ -111,6 +99,6 @@ theorem claim1722X_of (hX3 : Claim1722XThree) (h146 : Item146S14) (h166 : Item16
     rw [hbot, Subgroup.card_bot] at h4
     omega
   have hO2X : CFSG.Open.pCoreOf 2 X ≠ ⊥ := fun hbot => hU1 (le_bot_iff.mp (hbot ▸ hUX))
-  exact ⟨⟨⟨⟨hXtop, hAX⟩, hO2X⟩, hXΔ⟩, oPrimeResidualOf_three_eq_bot hX3'⟩
+  exact ⟨⟨⟨⟨hXtop, hAX⟩, hO2X⟩, hXΔ⟩, Proof176Steps.oPrimeResidualOf_eq_bot hX3'⟩
 
 end CFSG.RankThree.PartTwo.Sec17

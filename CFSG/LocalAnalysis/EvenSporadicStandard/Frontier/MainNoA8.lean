@@ -1,7 +1,5 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSporadicStandard.Frontier.Child1
-public import CFSG.LocalAnalysis.EvenSporadicStandard.Frontier.Child2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Frontier.Child4
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Frontier.Child5
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Frontier.Child7
@@ -74,7 +72,7 @@ theorem modelsStatement_of_frontier'
   have hLx : Induction.Hyp.Hyp31LitX :=
     ⟨CFSG.ComponentClassification.CatFC.oddLieCompNotSporadic_holds⟩
   have hChild1 : CentralTwoBound :=
-    child1_of_frontier
+    CFSG.EvenSporadicStandard.centralTwoBound
   have hChild7 : TwoHSGivesHN :=
     (child7_of_frontier hHaradaHN hGH312)
   have hChild10 : TwoFi22Gives :=
@@ -102,7 +100,7 @@ theorem modelsStatement_of_frontier'
     (child12_of_frontier hCatZ2A6 hCatM10 hS16Loc hS84)
   exact modelsStatement_of_children
     hChild1
-    child2_of_frontier
+    CFSG.EvenSporadicStandard.m11Exclusion
     (hFS79 hChild4 hChild5 hChild6 hChild7 hLarge hChild9 hChild10 hChild11 hChild12)
     hChild4
     hChild5

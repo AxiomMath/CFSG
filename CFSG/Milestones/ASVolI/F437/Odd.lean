@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F437.Kinds
 public import CFSG.Milestones.ASVolI.F431.Final
 public import CFSG.Milestones.ASVolI.F431.ATopSp
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -62,7 +63,7 @@ theorem burnsideF437_F437KindDeg_of_odd {κ : GLKind} {degree : ℕ}
   have := hyp.amalgam.finite
   have := hyp.amalgam.normal
   have hfG : (fb : E) ∉ Gp := burnsideF437_not_mem_Gp hsyl (fun h => hfbS h.1) hsq
-  exact absurd (burnsideF4d_two_elt_mem (hodd E Gp M₁ M₂ Y β M ε z hyp) (k := 1)
+  exact absurd (mem_of_two_pow_eq_one_of_odd_index (hodd E Gp M₁ M₂ Y β M ε z hyp) (k := 1)
     (by rw [pow_one, sq]; exact hsq)) hfG
 
 section Odd

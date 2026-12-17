@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianMatrix
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public noncomputable section
 
@@ -68,7 +69,7 @@ theorem hyperbolic_isometry_gram
 
 theorem exists_antifixed_unit (hsigma : sigma ^ 2 = 1) (hne : sigma ≠ 1) :
     ∃ t : Eˣ, sigma (t : E) = -(t : E) := by
-  obtain ⟨z, hz⟩ := CatalogueBUnitaryNorm.exists_not_fixed sigma hne
+  obtain ⟨z, hz⟩ := spUFix_exists_apply_ne_of_ne_one sigma hne
   refine ⟨Units.mk0 (z - sigma z) (sub_ne_zero.mpr hz.symm), ?_⟩
   change sigma (z - sigma z) = -(z - sigma z)
   rw [map_sub, CatalogueBUnitaryNorm.involutive sigma hsigma]

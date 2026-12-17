@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5SumGlue
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5SumOm4
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5SumAlt5
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKSumConv
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -37,37 +38,6 @@ theorem s16h_card_mulAut_alt5_dvd {X : Type} [Group X] (h : UC22.IsAlt X 5) :
         rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
         norm_num
 
-private theorem s16h_center_eq_bot_of_isAlt5 {X : Type} [Group X] (h : UC22.IsAlt X 5) :
-    Subgroup.center X = ⊥ := by
-  obtain ⟨e⟩ := h
-  rw [eq_bot_iff]
-  intro x hx
-  have hxe : e x ∈ Subgroup.center (alternatingGroup (Fin 5)) := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hx z]
-  rw [alternatingGroup.center_eq_bot (by norm_num)] at hxe
-  exact Subgroup.mem_bot.mpr
-    (e.injective ((Subgroup.mem_bot.mp hxe).trans (map_one e).symm))
-
-private theorem s16h_not_sq_dvd_120 {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) :
-    ¬ q ^ 2 ∣ 120 := by
-  intro h
-  have hle : q ^ 2 ≤ 120 := Nat.le_of_dvd (by norm_num) h
-  have hq2le : 2 ≤ q := hq.two_le
-  have hq10 : q ≤ 10 := by nlinarith
-  interval_cases q
-  · exact hq2 rfl
-  · norm_num at h
-  · norm_num at h
-  · norm_num at h
-  · norm_num at h
-  · norm_num at h
-  · norm_num at h
-  · norm_num at h
-  · norm_num at h
-
 theorem s16h_H5_row_A5_rank [Finite W] {A L : Subgroup (MulAut W)} {t : MulAut W}
     (hc : s16h_H5Cfg A L t)
     (h : s16h_H5RowA5 L (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L)) :
@@ -81,15 +51,15 @@ theorem s16h_H5_row_A5_rank [Finite W] {A L : Subgroup (MulAut W)} {t : MulAut W
     exact s16h_H5_sum_glue hc
       (N := fun H U Z => NatOmegaMinus H U Z 4 1)
       (fun I hI => s16h_simpleScalar_natOmegaMinus4 hq hOM hI) hk hS
-      (s16h_center_eq_bot_of_isAlt5 hAlt) (s16h_card_mulAut_alt5_dvd hAlt)
-      (fun q hq' hq2 => s16h_not_sq_dvd_120 hq' hq2)
+      (InS3.UC49.centerless_range49_center_eq_bot hAlt) (s16h_card_mulAut_alt5_dvd hAlt)
+      (fun q hq' hq2 => not_sq_dvd_120 hq' hq2)
   · obtain ⟨hAlt, hS⟩ := hsum
     have hq := hc.comp.2.2
     exact s16h_H5_sum_glue hc
       (N := fun H U Z => AlternatingNatural H U Z 5)
       (fun I hI => s16h_simpleScalar_alt5 hq hAlt hI) hk hS
-      (s16h_center_eq_bot_of_isAlt5 hAlt) (s16h_card_mulAut_alt5_dvd hAlt)
-      (fun q hq' hq2 => s16h_not_sq_dvd_120 hq' hq2)
+      (InS3.UC49.centerless_range49_center_eq_bot hAlt) (s16h_card_mulAut_alt5_dvd hAlt)
+      (fun q hq' hq2 => not_sq_dvd_120 hq' hq2)
 
 theorem s16h_H5_row_A5 [Finite W] {A L : Subgroup (MulAut W)} {t : MulAut W}
     (hc : s16h_H5Cfg A L t)

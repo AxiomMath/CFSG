@@ -9,6 +9,7 @@ import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.RingTheory.SimpleModule.Isotypic
 import Mathlib.RingTheory.ZMod.UnitsCyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 namespace CFSG
 end CFSG
@@ -246,7 +247,7 @@ private noncomputable def theorem_9_7_ringAutEquivAlgEquivZMod_sec9
     RingAut F ≃ (F ≃ₐ[ZMod p] F) := by
   letI : Algebra (ZMod p) F := ZMod.algebra F p
   refine
-    { toFun := fun σ => AlgEquiv.ofRingEquiv (f := σ) ?_
+    { toFun := fun σ => AlgEquiv.ofCommutes (e := σ) ?_
       invFun := fun σ => σ.toRingEquiv
       left_inv := ?_
       right_inv := ?_ }
@@ -1363,7 +1364,7 @@ private theorem theorem_9_7_W1_card_coprime_U_card_of_hypothesis_9_2_sec9
   rcases hW1hall with ⟨hW1leM, hHallW1M⟩
   have hDleM : D ≤ M := by
     dsimp [D]
-    exact section12_ambientDerivedSubgroup_le
+    exact section15_ambientDerived_le
   have hDnormalM : (D.subgroupOf M).Normal := by
     dsimp [D]
     exact (section12_normalIn_ambientDerivedSubgroup (E := M)).2
@@ -1395,10 +1396,10 @@ private theorem theorem_9_7_W1_card_coprime_U_card_of_hypothesis_9_2_sec9
       (D.subgroupOf M) (W1.subgroupOf M) hDdisjW1 hDsupW1
   have hW1index : (W1.subgroupOf M).index = Nat.card D := by
     have hidx := hDcompW1.index_eq_card
-    rw [natCard_subgroupOf_eq D M hDleM] at hidx
+    rw [rankThree_card_subgroupOf_eq D M hDleM] at hidx
     exact hidx
   have hW1cardSub : Nat.card (W1.subgroupOf M) = Nat.card W1 :=
-    natCard_subgroupOf_eq W1 M hW1leM
+    rankThree_card_subgroupOf_eq W1 M hW1leM
   have hcopD : Nat.Coprime (Nat.card W1) (Nat.card D) := by
     have hcopSub : Nat.Coprime (Nat.card (W1.subgroupOf M)) (Nat.card D) := by
       simpa [Nat.card_eq_fintype_card, hW1index] using hHallW1M.card_coprime_index
@@ -2006,35 +2007,6 @@ private theorem theorem_9_7_quotient_action_fixed_of_iSup_factors_fixed_sec9
   intro h
   exact htop_le (Subgroup.mem_top _)
 
-private theorem theorem_9_7_conj_inv_mem_of_conj_mem_finite_sec9
-    {G : Type u} [Group G] [Finite G]
-    {MF : Subgroup G} {g : G}
-    (hconjMF : ∀ h : MF, g⁻¹ * (h : G) * g ∈ MF) :
-    ∀ h : MF, g * (h : G) * g⁻¹ ∈ MF := by
-  classical
-  let : Fintype MF := Fintype.ofFinite MF
-  let f : MF → MF := fun h => ⟨g⁻¹ * (h : G) * g, hconjMF h⟩
-  have hf_inj : Function.Injective f := by
-    intro x y hxy
-    apply Subtype.ext
-    have hval := congrArg Subtype.val hxy
-    dsimp [f] at hval
-    calc
-      (x : G) = g * (g⁻¹ * (x : G) * g) * g⁻¹ := by group
-      _ = g * (g⁻¹ * (y : G) * g) * g⁻¹ := by rw [hval]
-      _ = (y : G) := by group
-  have hf_surj : Function.Surjective f := by
-    exact (Fintype.bijective_iff_injective_and_card f).2 ⟨hf_inj, rfl⟩ |>.2
-  intro h
-  rcases hf_surj h with ⟨k, hk⟩
-  have hkval := congrArg Subtype.val hk
-  dsimp [f] at hkval
-  have hk_eq : (k : G) = g * (h : G) * g⁻¹ := by
-    calc
-      (k : G) = g * (g⁻¹ * (k : G) * g) * g⁻¹ := by group
-      _ = g * (h : G) * g⁻¹ := by rw [hkval]
-  simp [← hk_eq, k.property]
-
 
 private theorem theorem_9_7_quotientSubgroupConjugateByElement_equiv_bi_sec9
     {G : Type u} [Group G] [Finite G]
@@ -2060,7 +2032,7 @@ private theorem theorem_9_7_quotientSubgroupConjugateByElement_equiv_bi_sec9
   let e0 : Q ≃* Q.map action.toMonoidHom := action.subgroupMap Q
   let e : Q ≃* R := e0.trans (MulEquiv.subgroupCongr hR.symm)
   have hconjInvMF : ∀ h : MF, g * (h : G) * g⁻¹ ∈ MF :=
-    theorem_9_7_conj_inv_mem_of_conj_mem_finite_sec9 hconjMF
+    conj_inv_mem_of_conj_mem_finite_sec9 hconjMF
   refine ⟨e, hconjMF, hconjInvMF, ?_, ?_⟩
   · intro h hhQ
     change action (QuotientGroup.mk' (H0.subgroupOf MF) h) = _
@@ -2267,7 +2239,7 @@ public theorem theorem_9_7_successorTransportFactorAction_eq_of_action_field_sec
       hactionTransport hactionσ⟩
 
 
-private theorem theorem_9_7_quotientSubgroupConjugateByElement_symm_sec9
+public theorem theorem_9_7_quotientSubgroupConjugateByElement_symm_sec9
     {G : Type u} [Group G] [Finite G]
     {MF H0 : Subgroup G}
     [hnormal : (H0.subgroupOf MF).Normal]
@@ -2277,7 +2249,7 @@ private theorem theorem_9_7_quotientSubgroupConjugateByElement_symm_sec9
   classical
   rcases hQR with ⟨hconjMF, action, haction, hR⟩
   have hconjInvMF : ∀ h : MF, g * (h : G) * g⁻¹ ∈ MF :=
-    theorem_9_7_conj_inv_mem_of_conj_mem_finite_sec9 hconjMF
+    conj_inv_mem_of_conj_mem_finite_sec9 hconjMF
   refine ⟨?_, action.symm, ?_, ?_⟩
   · intro h
     simpa only [inv_inv] using hconjInvMF h
@@ -2311,7 +2283,7 @@ private theorem theorem_9_7_quotientSubgroupConjugateByElement_symm_sec9
         simpa using congrArg action hyx
       simpa [← hzx] using hzQ
 
-private theorem theorem_9_7_quotientSubgroupConjugateByElement_one_sec9
+public theorem theorem_9_7_quotientSubgroupConjugateByElement_one_sec9
     {G : Type u} [Group G] [Finite G]
     {MF H0 : Subgroup G}
     [hnormal : (H0.subgroupOf MF).Normal]
@@ -2325,7 +2297,7 @@ private theorem theorem_9_7_quotientSubgroupConjugateByElement_one_sec9
   · ext x
     simp [Subgroup.mem_map]
 
-private theorem theorem_9_7_quotientSubgroupConjugateByElement_trans_sec9
+public theorem theorem_9_7_quotientSubgroupConjugateByElement_trans_sec9
     {G : Type u} [Group G] [Finite G]
     {MF H0 : Subgroup G}
     [hnormal : (H0.subgroupOf MF).Normal]
@@ -2498,7 +2470,7 @@ public theorem theorem_9_7_successor_conjugates_pow_sec9
           hprev hsucc_target
       simpa [pow_succ] using htrans
 
-private theorem
+public theorem
     theorem_9_7_quotientSubgroupNormalizedBy_of_generator_conjugates_self_sec9
     {G : Type u} [Group G] [Finite G]
     {MF H0 W1 : Subgroup G}
@@ -5279,7 +5251,7 @@ private theorem
     theorem_9_7_zmod_submodule_internal_direct_sum_of_iSupIndep_span_sec9
       (V := MF ⧸ H0.subgroupOf MF) (p := p) H hHindep hHsup
 
-private theorem
+public theorem
     theorem_9_7_zmod_submodule_iSupIndep_of_minimal_generator_orbit_source_bridge_sec9
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
     {MF H0 U W1 C : Subgroup G}
@@ -5358,77 +5330,6 @@ private theorem
       (R := ZMod p) (ι := Fin q) (M := Additive (MF ⧸ H0.subgroupOf MF))
       (A := fun i => η (H i))).mp hInternal).1
 
-
-private theorem
-    theorem_9_7_orderedCliffordZModSubmoduleIndep_of_minimal_generator_orbit_source_bridge_sec9
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    {MF H0 U W1 C : Subgroup G}
-    (p q : ℕ)
-    [hnormalH0 : (H0.subgroupOf MF).Normal]
-    [hW1normU : Subgroup.Normalizes W1 U]
-    (hpprime : Nat.Prime p)
-    (hqprime : Nat.Prime q)
-    (hbarElem : IsElementaryAbelian p (MF ⧸ H0.subgroupOf MF))
-    (hbarFinrank :
-      letI : Fact p.Prime := ⟨hpprime⟩
-      letI : (H0.subgroupOf MF).Normal := hnormalH0
-      letI : IsElementaryAbelian p (MF ⧸ H0.subgroupOf MF) := hbarElem
-      Module.finrank (ZMod p) (Additive (MF ⧸ H0.subgroupOf MF)) = q)
-    (hUnormMF : U ≤ Subgroup.normalizer (MF : Set G))
-    (hH0invU :
-      letI : Subgroup.Normalizes U MF := ⟨hUnormMF⟩
-      IsInvariant U MF (H0.subgroupOf MF))
-    (hW1normMF : W1 ≤ Subgroup.normalizer (MF : Set G))
-    (hH0invW1 :
-      letI : Subgroup.Normalizes W1 MF := ⟨hW1normMF⟩
-      IsInvariant W1 MF (H0.subgroupOf MF))
-    (w0 : W1)
-    (hW1card : Nat.card W1 = q)
-    (hw0gen : Subgroup.zpowers w0 = ⊤)
-    (hUW1minimal :
-      ∀ R : Subgroup (MF ⧸ H0.subgroupOf MF),
-        quotientSubgroupNormalizedBy MF H0 U R →
-          quotientSubgroupNormalizedBy MF H0 W1 R →
-            R = ⊥ ∨ R = ⊤)
-    (Q : Subgroup (MF ⧸ H0.subgroupOf MF))
-    (hQnorm : quotientSubgroupNormalizedBy MF H0 U Q)
-    (hQneBot : Q ≠ ⊥)
-    (hQneTop : Q ≠ ⊤)
-    (hQminimal :
-      ∀ R : Subgroup (MF ⧸ H0.subgroupOf MF),
-        quotientSubgroupNormalizedBy MF H0 U R →
-          R ≠ ⊥ → R ≤ Q → Q ≤ R)
-    (hQnotW1 : ¬ quotientSubgroupNormalizedBy MF H0 W1 Q)
-    (H : Fin q → Subgroup (MF ⧸ H0.subgroupOf MF))
-    (hHzero_eq_Q : H ⟨0, hqprime.pos⟩ = Q)
-    (hHnorm : ∀ i, quotientSubgroupNormalizedBy MF H0 U (H i))
-    (hHneBot : ∀ i, H i ≠ ⊥)
-    (hHneTop : ∀ i, H i ≠ ⊤)
-    (hHnotW1 : ∀ i, ¬ quotientSubgroupNormalizedBy MF H0 W1 (H i))
-    (hHcardEqQ : ∀ i, Nat.card (H i) = Nat.card Q)
-    (hHsup : iSup H = ⊤)
-    (hsucc :
-      ∀ i : Fin q,
-        quotientSubgroupConjugateByElement MF H0
-          (H i) (H (theorem_9_7_fin_cyclic_succ_sec9 hqprime.pos i)) (w0 : G))
-    (hHsucc_ne :
-      ∀ i : Fin q, H (theorem_9_7_fin_cyclic_succ_sec9 hqprime.pos i) ≠ H i) :
-    letI : Fact p.Prime := ⟨hpprime⟩
-    letI : IsElementaryAbelian p (MF ⧸ H0.subgroupOf MF) := hbarElem
-    let η : Subgroup (MF ⧸ H0.subgroupOf MF) ≃o
-        Submodule (ZMod p) (Additive (MF ⧸ H0.subgroupOf MF)) :=
-      Subgroup.toAddSubgroup.trans (AddSubgroup.toZModSubmodule (n := p))
-    iSupIndep fun i => η (H i) := by
-  classical
-  let : Fact p.Prime := ⟨hpprime⟩
-  let : IsElementaryAbelian p (MF ⧸ H0.subgroupOf MF) := hbarElem
-  simpa using
-    theorem_9_7_zmod_submodule_iSupIndep_of_minimal_generator_orbit_source_bridge_sec9
-      (MF := MF) (H0 := H0) (U := U) (W1 := W1) (C := C)
-      p q hpprime hqprime hbarElem hbarFinrank hUnormMF hH0invU
-      hW1normMF hH0invW1 w0 hW1card hw0gen hUW1minimal Q hQnorm
-      hQneBot hQneTop hQminimal hQnotW1 H hHzero_eq_Q hHnorm hHneBot hHneTop hHnotW1
-      hHcardEqQ hHsup hsucc hHsucc_ne
 
 private theorem
     theorem_9_7_orderedCliffordSubrepresentationIndep_of_minimal_generator_orbit_source_bridge_sec9
@@ -5520,7 +5421,7 @@ private theorem
       Subgroup.toAddSubgroup.trans (AddSubgroup.toZModSubmodule (n := p))
     have hSindep : iSupIndep fun i => η (H i) := by
       simpa [η] using
-        theorem_9_7_orderedCliffordZModSubmoduleIndep_of_minimal_generator_orbit_source_bridge_sec9
+        theorem_9_7_zmod_submodule_iSupIndep_of_minimal_generator_orbit_source_bridge_sec9
           (MF := MF) (H0 := H0) (U := U) (W1 := W1) (C := C)
           p q hpprime hqprime hbarElem hbarFinrank
           hUnormMF hH0invU hW1normMF hH0invW1 w0 hW1card hw0gen
@@ -6404,7 +6305,7 @@ private theorem
       (q := q) (a := a) hnormalC hCinv w0 H hqprime.pos hW1card hw0gen
       hfac hsucc
 
-private theorem
+public theorem
     theorem_9_7_clifford_case_a_quotient_component_generator_character_transition_ordered_from_reducible_factor_source_bridge_sec9
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
     (M MF U W1 W2 H0 C : Subgroup G)
@@ -6531,111 +6432,6 @@ private theorem
       hχtransition⟩
 
 private theorem
-    theorem_9_7_clifford_case_a_quotient_component_generator_character_transition_ordered_source_bridge_sec9
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    (M MF U W1 W2 H0 C : Subgroup G)
-    (p q u : ℕ) :
-    hypothesis_9_2_statement M MF U W1 W2 q →
-      (∃ hp : Nat.Primes,
-        hp.val = p ∧
-          hoReductionData M MF U W2 H0 hp ∧
-          quotientChiefFactorData_9_6 M MF H0 W1 hp) →
-          quotientCentralizerIn MF H0 U C →
-            quotientBarUCardinality U C u →
-              (hpprime : Nat.Prime p) →
-                (hqprime : Nat.Prime q) →
-                  (hnormalH0 : (H0.subgroupOf MF).Normal) →
-                    (hbarElem :
-                      letI : (H0.subgroupOf MF).Normal := hnormalH0
-                      IsElementaryAbelian p (MF ⧸ H0.subgroupOf MF)) →
-                    (letI : Fact p.Prime := ⟨hpprime⟩
-                    letI : (H0.subgroupOf MF).Normal := hnormalH0
-                    letI : IsElementaryAbelian p
-                      (MF ⧸ H0.subgroupOf MF) := hbarElem
-                    Module.finrank (ZMod p)
-                      (Additive (MF ⧸ H0.subgroupOf MF)) = q) →
-                    (hUnormMF : U ≤ Subgroup.normalizer (MF : Set G)) →
-                    (hH0invU :
-                      letI : Subgroup.Normalizes U MF := ⟨hUnormMF⟩
-                      IsInvariant U MF (H0.subgroupOf MF)) →
-                    (hnormalC : (C.subgroupOf U).Normal) →
-                      (letI : (C.subgroupOf U).Normal := hnormalC
-                      IsMulCommutative (U ⧸ C.subgroupOf U)) →
-                    (hW1normU : W1 ≤ Subgroup.normalizer (U : Set G)) →
-                    (hCinv :
-                        letI : Subgroup.Normalizes W1 U := ⟨hW1normU⟩
-                        IsInvariant W1 U (C.subgroupOf U)) →
-                    (w0 : W1) →
-                    (hw0gen : Subgroup.zpowers w0 = ⊤) →
-                    letI : Subgroup.Normalizes W1 U := ⟨hW1normU⟩
-                    letI : MulDistribMulAction W1 (U ⧸ C.subgroupOf U) :=
-                      quotientMulDistribMulAction (A := W1) (G := U)
-                        (C.subgroupOf U) hCinv
-                    letI : (C.subgroupOf U).Normal := hnormalC
-                    ∀ Q : Subgroup (MF ⧸ H0.subgroupOf MF),
-                      quotientSubgroupNormalizedBy MF H0 U Q →
-                        Q ≠ ⊥ →
-                          Q ≠ ⊤ →
-                            ¬ quotientSubgroupNormalizedBy MF H0 W1 Q →
-                            ∃ a : ℕ,
-                      letI : (H0.subgroupOf MF).Normal := hnormalH0
-                      ∃ H : Fin q → Subgroup (MF ⧸ H0.subgroupOf MF),
-                          (∀ i, Nat.card (H i) = p) ∧
-                            (∀ i, quotientSubgroupNormalizedBy MF H0 U (H i)) ∧
-                            iSupIndep H ∧
-                            iSup H = ⊤ ∧
-                            (∀ i, quotientFactorActionCentralizerData MF H0 U C
-                              (H i) a) ∧
-                            (∀ i : Fin q,
-                              quotientSubgroupConjugateByElement MF H0 (H i)
-                                (H (theorem_9_7_fin_cyclic_succ_sec9
-                                  hqprime.pos i)) (w0 : G)) ∧
-                            ∃ χbar : Fin q →
-                                (U ⧸ C.subgroupOf U) →* Multiplicative (ZMod a),
-                              (∀ i,
-                                ∃ ρ : (U ⧸ C.subgroupOf U) →* MulAut (H i),
-                                  IsCyclic ρ.range ∧
-                                    Nat.card ρ.range = a ∧
-                                    (∀ x : U ⧸ C.subgroupOf U,
-                                      ∀ u : U,
-                                        QuotientGroup.mk' (C.subgroupOf U) u = x →
-                                        ∃ hconjMF : ∀ h : MF,
-                                          (u : G)⁻¹ * (h : G) * (u : G) ∈ MF,
-                                          ∀ h : MF,
-                                          ∀ hhQ :
-                                            QuotientGroup.mk'
-                                              (H0.subgroupOf MF) h ∈ H i,
-                                            (ρ x
-                                              ⟨QuotientGroup.mk'
-                                                (H0.subgroupOf MF) h, hhQ⟩ :
-                                                MF ⧸ H0.subgroupOf MF) =
-                                              QuotientGroup.mk'
-                                                (H0.subgroupOf MF)
-                                                ⟨(u : G)⁻¹ * (h : G) * (u : G),
-                                                  hconjMF h⟩) ∧
-                                    (∀ x : U ⧸ C.subgroupOf U,
-                                      ρ x = 1 ↔
-                                        ∀ u : U,
-                                          QuotientGroup.mk' (C.subgroupOf U) u =
-                                            x →
-                                          quotientSubgroupCentralizedByElement
-                                            MF H0 (H i) (u : G)) ∧
-                                    ∀ x y : U ⧸ C.subgroupOf U,
-                                      χbar i x = χbar i y → ρ x = ρ y) ∧
-                                ∀ x : U,
-                                  ∀ i,
-                                    χbar i
-                                        (QuotientGroup.mk' (C.subgroupOf U)
-                                          (w0 • x)) =
-                                      χbar
-                                        (theorem_9_7_fin_cyclic_succ_sec9
-                                          hqprime.pos i)
-                                        (QuotientGroup.mk' (C.subgroupOf U) x) := by
-  exact
-    theorem_9_7_clifford_case_a_quotient_component_generator_character_transition_ordered_from_reducible_factor_source_bridge_sec9
-      M MF U W1 W2 H0 C p q u
-
-private theorem
     theorem_9_7_clifford_case_a_quotient_component_generator_character_transition_from_reducible_factor_source_bridge_sec9
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
     (M MF U W1 W2 H0 C : Subgroup G)
@@ -6745,7 +6541,7 @@ private theorem
   let : (C.subgroupOf U).Normal := hnormalC
   let : (H0.subgroupOf MF).Normal := hnormalH0
   rcases
-      theorem_9_7_clifford_case_a_quotient_component_generator_character_transition_ordered_source_bridge_sec9
+      theorem_9_7_clifford_case_a_quotient_component_generator_character_transition_ordered_from_reducible_factor_source_bridge_sec9
         M MF U W1 W2 H0 C p q u h92 hp96 hC hBarU hpprime hqprime
         hnormalH0 hbarElem hbarFinrank hUnormMF hH0invU hnormalC hbarComm
         hW1normU hCinv w0 hw0gen Q hQnorm hQneBot hQneTop hQnotW1 with
@@ -6892,7 +6688,7 @@ public theorem theorem_9_7_orderedCaseAComponentTransitionData_of_case_a_sec9
         ⟨_hMFsource, _hW1cyc, _hW1ne, _hW1hall, _hcompMW1, hUleD,
           _hUnil, _hW1normU, _hcompDU, _hMFnotcyc, _hsecond, _hfitEq,
           _hfitLeD, _hW2le, _hW2cyc, _hW2ne, _hcentW1, _hnormX⟩
-      exact hUleD.trans section12_ambientDerivedSubgroup_le
+      exact hUleD.trans section15_ambientDerived_le
     exact
       subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF U H0
         hMFM96 hUleM hH0normalM_hp hUnormMF
@@ -6957,7 +6753,7 @@ public theorem theorem_9_7_orderedCaseAComponentTransitionData_of_case_a_sec9
   let : MulDistribMulAction W1 (U ⧸ C.subgroupOf U) :=
     quotientMulDistribMulAction (A := W1) (G := U) (C.subgroupOf U) hCinv
   rcases
-      theorem_9_7_clifford_case_a_quotient_component_generator_character_transition_ordered_source_bridge_sec9
+      theorem_9_7_clifford_case_a_quotient_component_generator_character_transition_ordered_from_reducible_factor_source_bridge_sec9
         M MF U W1 W2 H0 C p q u h92 hp96Full hC hBarU hpprime hqprime
         hnormalH0 hbarElem hbarFinrank hUnormMF hH0invU hnormalC hbarComm
         hW1normU hCinv w0 hw0gen Q hQnorm hQneBot hQneTop hQnotW1 with
@@ -7639,7 +7435,7 @@ private theorem
       ⟨_hMFsource, _hW1cyc, _hW1ne, _hW1hall, _hcompMW1, hUleD,
         _hUnil, _hW1normU, _hcompDU, _hMFnotcyc, _hsecond, _hfitEq,
         _hfitLeD, _hW2le, _hW2cyc, _hW2ne, _hcentW1, _hnormX⟩
-    exact hUleD.trans section12_ambientDerivedSubgroup_le
+    exact hUleD.trans section15_ambientDerived_le
   rcases hpData with
     ⟨_hH0MF_hp, hMFM_hp, hH0normalM_hp, _hH0normalMF_hp, _hH0lt_hp,
       _hbarElemRaw, _htypeIIIIVData_hp⟩
@@ -12289,7 +12085,7 @@ private theorem theorem_9_7_irreducible_field_model_data_source_bridge_sec9
       ⟨_hMFsource, _hW1cyc, _hW1ne, _hW1hall, _hcompMW1, hUleD,
         _hUnil, _hW1normU, _hcompDU, _hMFnotcyc, _hsecond, _hfitEq,
         _hfitLeD, _hW2le, _hW2cyc, _hW2ne, _hcentW1, _hnormX⟩
-    exact hUleD.trans section12_ambientDerivedSubgroup_le
+    exact hUleD.trans section15_ambientDerived_le
   have hH0invU : IsInvariant U MF (H0.subgroupOf MF) :=
     subgroupOf_MF_isInvariant_of_subgroupOf_M_normal_sec9 M MF U H0
       _hMFM hUleM _hH0normalM_hp hUnormMF

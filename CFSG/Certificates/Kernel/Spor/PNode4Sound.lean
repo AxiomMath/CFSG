@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Spor.PNode4
 public import CFSG.Certificates.Kernel.Spor.PNodeSound
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -19,7 +21,7 @@ theorem nodes4K_spec {n w m N : Nat} {T PL : Nat → Nat} {PP SQ : List Nat} :
       true at h
     cases h1 : node4K n w m N T PL PP SQ i0 nw
     · rw [h1] at h
-      exact ff h
+      exact false_ne h
     · rw [h1] at h
       cases k with
       | zero => exact h1
@@ -33,7 +35,7 @@ theorem node4K_even {n w m N : Nat} {T PL : Nat → Nat} {PP SQ : List Nat} {i n
     (∃ x < n, pg w m (T i) (pg w m (T i) (pg w m (T i) (pg w m (T i) x))) ≠ x) ∨
       ∃ j < N, (j = 0 ∨ j ∈ SQ) ∧ pcomp n w m (T i) (T i) = T j := by
   unfold node4K at h
-  rw [beq_false hev, strictB_app, strictB_app] at h
+  rw [nbeqF hev, KC.C690.gcSB, KC.C690.gcSB] at h
   change bIf(Nat.beq (Nat.land nw 1) 1,
     bAnd(Nat.blt (nw >>> 1) n, bIf(Nat.beq (pg w m (T i) (pg w m (T i) (pg w m (T i)
       (pg w m (T i) (nw >>> 1))))) (nw >>> 1), false, true)),
@@ -41,7 +43,7 @@ theorem node4K_even {n w m N : Nat} {T PL : Nat → Nat} {PP SQ : List Nat} {i n
       bAnd(Nat.blt j N, bAnd(bIf(Nat.beq j 0, true, memK j SQ),
         Nat.beq (pcomp n w m (T i) (T i)) (T j))))) = true at h
   cases hb : Nat.beq (Nat.land nw 1) 1
-  · rw [hb, strictB_app] at h
+  · rw [hb, KC.C690.gcSB] at h
     change bAnd(Nat.blt (nw >>> 1 - 1) N, bAnd(bIf(Nat.beq (nw >>> 1 - 1) 0, true,
       memK (nw >>> 1 - 1) SQ), Nat.beq (pcomp n w m (T i) (T i)) (T (nw >>> 1 - 1)))) = true at h
     obtain ⟨h1, h2, h3⟩ := (by simpa only [bAnd_iff] using h :
@@ -59,7 +61,7 @@ theorem node4K_even {n w m N : Nat} {T PL : Nat → Nat} {PP SQ : List Nat} {i n
         (pg w m (T i) (nw >>> 1))))) (nw >>> 1), false, true) = true)
     refine Or.inl ⟨_, Nat.le_of_ble_eq_true h1, fun he => ?_⟩
     rw [he, Nat.beq_refl] at h2
-    exact ff h2
+    exact false_ne h2
 
 end CFSG.KS.PNode4
 

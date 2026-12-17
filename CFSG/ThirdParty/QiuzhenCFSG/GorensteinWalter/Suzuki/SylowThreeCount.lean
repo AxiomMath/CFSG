@@ -11,6 +11,7 @@ public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.PGroup
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 namespace CFSG
 end CFSG
@@ -54,21 +55,10 @@ section
 
 variable {G : Type u} [Group G] [Finite G] (c : CentralizerSetup G)
 
-private lemma conjugateSubgroup_mul {G : Type u} [Group G] (H : Subgroup G) (g h : G) :
+public lemma conjugateSubgroup_mul {G : Type u} [Group G] (H : Subgroup G) (g h : G) :
     conjugateSubgroup (conjugateSubgroup H h) g = conjugateSubgroup H (g * h) := by
   ext x
   simp [conjugateSubgroup, Subgroup.map_map]
-
-private lemma conjugateSubgroup_one {G : Type u} [Group G] (H : Subgroup G) :
-    conjugateSubgroup H (1 : G) = H := by
-  ext x
-  constructor
-  · rintro ⟨u, hu, hx⟩
-    rw [← hx]
-    simpa using hu
-  · intro hx
-    refine ⟨x, hx, ?_⟩
-    simp
 
 /-- The base point `U` of the conjugacy class. -/
 @[expose]
@@ -107,7 +97,7 @@ public theorem smul_def (g : G) (V : UConjugates c) :
   rfl
 
 /-- The stabilizer of `U` in the conjugation action is its normalizer. -/
-theorem stabilizer_eq_normalizer :
+public theorem stabilizer_eq_normalizer :
     MulAction.stabilizer G (base c) = Subgroup.normalizer (c.U : Set G) := by
   ext g
   constructor
@@ -168,7 +158,7 @@ public theorem firstCase_UConjugates_card
     Nat.card (UConjugates c) = 35 := by
   classical
   have hklein : IsKleinFour (pCore 2 c.Hhat) := firstCase_twoCore_isKleinFour hmin c hfirst
-  have hVK : IsKleinFour (twoCoreOf c.Hhat) := firstCase_klein_V_klein c hklein
+  have hVK : IsKleinFour (twoCoreOf c.Hhat) := twoCoreOf_isKleinFour_of_centralizerStructure c hklein
   have hO2 : twoCoreOf c.Hhat ≠ ⊥ := by
     intro hbot
     have hcard : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
@@ -176,7 +166,7 @@ public theorem firstCase_UConjugates_card
     omega
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNorm : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hO2 hUne
+    branch_one_normalizer_U_eq_Hhat hmin c hO2 hUne
   rcases firstCase_index_card_of_countData c d with ⟨hHidx, _⟩
   have hNidx : (Subgroup.normalizer (c.U : Set G)).index = 35 := by
     rw [hNorm, hHidx]
@@ -271,30 +261,12 @@ public theorem firstCase_sylow3_card_nine
   norm_num at hP
   exact hP
 
-private lemma order3_subgroup_zpowers_eq {G : Type u} [Group G] [Finite G]
-    {X : Subgroup G} (hX : Nat.card X = 3) {x : G} (hx : x ∈ X) (hxne : x ≠ 1) :
-    Subgroup.zpowers x = X := by
-  apply Subgroup.eq_of_le_of_card_ge
-  · intro y hy
-    rcases Subgroup.mem_zpowers_iff.mp hy with ⟨n, rfl⟩
-    exact X.zpow_mem hx n
-  · have hord : orderOf x = 3 := by
-      have hdvd : orderOf x ∣ 3 := by
-        have hd := Subgroup.orderOf_dvd_natCard X hx
-        rwa [hX] at hd
-      rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
-      · exfalso
-        apply hxne
-        exact orderOf_eq_one_iff.mp h1
-      · exact h3
-    rw [Nat.card_zpowers, hord, hX]
-
 private lemma order3_subgroups_eq_of_common_nonidentity {G : Type u} [Group G] [Finite G]
     {X Y : Subgroup G} (hX : Nat.card X = 3) (hY : Nat.card Y = 3)
     {x : G} (hxX : x ∈ X) (hxY : x ∈ Y) (hxne : x ≠ 1) :
     X = Y := by
-  exact (order3_subgroup_zpowers_eq hX hxX hxne).symm.trans
-    (order3_subgroup_zpowers_eq hY hxY hxne)
+  exact (zpowers_eq_of_card_three hX hxX hxne).symm.trans
+    (zpowers_eq_of_card_three hY hxY hxne)
 
 /-- A group of order nine has at most four subgroups of order three. -/
 private lemma card_order3_subgroups_le_four {G : Type u} [Group G] [Finite G]
@@ -430,7 +402,7 @@ private lemma fixedPoint_iff_le {G : Type u} [Group G] [Finite G]
 /-- Every Sylow 3-subgroup of the first-case group has exactly two conjugates
 of `U` inside it: the fixed-point congruence `≡ 35 ≡ 2 [MOD 3]` and the bound
 `≤ 4` (a group of order nine has at most four order-three subgroups). -/
-private lemma uConjugates_card_three {G : Type u} [Group G] [Finite G]
+public lemma uConjugates_card_three {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
     (c : CentralizerSetup G) (hfirst : FirstCase c) (d : FirstCaseCountData c)
     (V : UConjugates c) : Nat.card V.1 = 3 := by
@@ -617,7 +589,7 @@ private lemma firstCase_normalizer_U_card
     Nat.card (Subgroup.normalizer (c.U : Set G)) = 72 := by
   classical
   have hklein : IsKleinFour (pCore 2 c.Hhat) := firstCase_twoCore_isKleinFour hmin c hfirst
-  have hVK : IsKleinFour (twoCoreOf c.Hhat) := firstCase_klein_V_klein c hklein
+  have hVK : IsKleinFour (twoCoreOf c.Hhat) := twoCoreOf_isKleinFour_of_centralizerStructure c hklein
   have hO2 : twoCoreOf c.Hhat ≠ ⊥ := by
     intro hbot
     have hcard : Nat.card (twoCoreOf c.Hhat) = 1 := by rw [hbot]; simp
@@ -625,7 +597,7 @@ private lemma firstCase_normalizer_U_card
     omega
   have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
   have hNorm : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-    theorem26_normalizer_U_eq_Hhat hmin c hO2 hUne
+    branch_one_normalizer_U_eq_Hhat hmin c hO2 hUne
   rw [hNorm]
   rcases firstCase_index_card_of_countData c d with ⟨hHidx, hGcard⟩
   have hm := c.Hhat.index_mul_card
@@ -735,7 +707,7 @@ private lemma fiberV_card_eq_of_conjugate
         simp only [Sylow.coe_ofCard]
         have h := UConjugates.conjugateSubgroup_mul (P.1 : Subgroup G) g g⁻¹
         rw [h, mul_inv_cancel]
-        exact UConjugates.conjugateSubgroup_one (P.1 : Subgroup G)
+        exact conjugateSubgroup_one (P.1 : Subgroup G)
       right_inv := by
         intro P
         apply Subtype.ext
@@ -743,10 +715,10 @@ private lemma fiberV_card_eq_of_conjugate
         simp only [Sylow.coe_ofCard]
         have h := UConjugates.conjugateSubgroup_mul (P.1 : Subgroup G) g⁻¹ g
         rw [h, inv_mul_cancel]
-        exact UConjugates.conjugateSubgroup_one (P.1 : Subgroup G) }
+        exact conjugateSubgroup_one (P.1 : Subgroup G) }
   exact Nat.card_congr e
 
-private lemma sylow3_count
+public lemma sylow3_count
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
     (c : CentralizerSetup G) (hfirst : FirstCase c) (d : FirstCaseCountData c) :
@@ -848,14 +820,6 @@ private lemma sylow3_count
     interval_cases m <;> omega
   simpa [n3] using hres
 
-/-- In the first case the number of Sylow 3-subgroups is 70. -/
-public theorem firstCase_sylow3_count
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G)
-    (c : CentralizerSetup G) (hfirst : FirstCase c) (d : FirstCaseCountData c) :
-    Nat.card (Sylow 3 G) = 70 := by
-  exact sylow3_count hmin c hfirst d
-
 /-- In the first case, each conjugate of `U` lies in exactly four Sylow
 3-subgroups.  This is the fiber cardinal `k = 4` of the double count that
 gave `n₃ = 70`: the pair count `35 · k = 2 · 70`, the bound `k ≤ 8`, and
@@ -921,7 +885,7 @@ public theorem firstCase_UConjugates_fiber_card
       rw [Nat.card_sigma]
       simp only [firstCase_sylow3_inside_card_eq_two hmin c hfirst d,
         Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
-      rw [← Nat.card_eq_fintype_card, firstCase_sylow3_count hmin c hfirst d]
+      rw [← Nat.card_eq_fintype_card, sylow3_count hmin c hfirst d]
       norm_num [mul_comm]
     simpa [PairsP] using hcard.trans hsum
   have heq : 35 * k = 2 * 70 := by

@@ -11,42 +11,6 @@ open CFSG Subgroup CFSG.Blueprint CFSG.Open CFSG.ComponentClassification
 open CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
-theorem cl24_orderOf_two {S : Type} [Group S] [Finite S] [IsSimpleGroup S] {σ : MulAut S}
-    {P : Subgroup S} (hP : HypA2.ProperFixedComp σ P) : orderOf σ = 2 := by
-  have hpow : σ ^ 2 = 1 := by
-    ext x
-    simpa [pow_two] using hP.1 x
-  have hσ1 : σ ≠ 1 := by
-    rintro rfl
-    have hFtop : fixedSubgroup (1 : MulAut S) = ⊤ := by
-      rw [eq_top_iff]
-      intro x _
-      rfl
-    have : IsSimpleGroup (fixedSubgroup (1 : MulAut S)) :=
-      ((MulEquiv.subgroupCongr hFtop).trans Subgroup.topEquiv).isSimpleGroup
-    have hcomp : IsComponent (P.subgroupOf (fixedSubgroup (1 : MulAut S))) := hP.2.2.2
-    have htop : P.subgroupOf (fixedSubgroup (1 : MulAut S)) = ⊤ := by
-      rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup inferInstance hcomp.2 with h' | h'
-      · exfalso
-        have hnt : Nontrivial (P.subgroupOf (fixedSubgroup (1 : MulAut S))) :=
-          CFSG.LocalCores.isQuasisimple_nontrivial hcomp.1
-        rw [h'] at hnt
-        exact not_nontrivial_iff_subsingleton.mpr inferInstance hnt
-      · exact h'
-    apply hP.2.2.1
-    rw [eq_top_iff]
-    intro x _
-    have hmem : (⟨x, hFtop ▸ mem_top x⟩ : fixedSubgroup (1 : MulAut S)) ∈
-        P.subgroupOf (fixedSubgroup (1 : MulAut S)) := htop ▸ mem_top _
-    exact hmem
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime hpow hσ1
-
-theorem cl24_card_psl_two_two_three {G : Type} [Group G] (h : LieModel G .PSL 2 2 3) :
-    Nat.card G = 504 := by
-  rw [GH74.card_of_lieModel_PSL (G := G) (n := 2) (p := 2) (f := 3) (by norm_num) h]
-  decide
-
 theorem cl24_not_lieModel_three_of_card_dvd (hO : LieOrderFormulasInput) {X : Type} [Group X]
     (hX : Nat.card X ∣ 504) {τ : StatedLieTag} {n d : ℕ} (h : LieModel X τ n 3 d) : False := by
   have hadm := h.admissible
@@ -96,7 +60,7 @@ theorem a2l_cl2_of_tracked (hO : LieOrderFormulasInput)
     subst hdf
     exact hrel
   · exfalso
-    have hK504 := cl24_card_psl_two_two_three hK
+    have hK504 := SeitzReduction.F4Pilot.card_of_lieModel_PSL_two_two_three hK
     have hτ'K : LieModel (P.subgroupOf (fixedSubgroup σ) ⧸
         center (P.subgroupOf (fixedSubgroup σ))) τ' n' 3 d :=
       LieModel.of_mulEquiv (Sol78.centerQuotCongr e).symm hτ'

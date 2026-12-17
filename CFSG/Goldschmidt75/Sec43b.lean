@@ -2,6 +2,11 @@ module
 
 public import CFSG.Goldschmidt75.Sec43
 public import CFSG.Goldschmidt75.Sec42K
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Goldschmidt.Steps.G75Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -49,7 +54,7 @@ theorem MinCE.step_43 (h : MinCE G T S₁ S₂) {B : Subgroup G} (hB : B ≤ S�
     hQ₁c hQ₂c hQc hQd
   set N := normalClosureIn L S₂ with hN
   have hNL : N ≤ L := map_subtype_le _
-  have hLN : L ≤ normalizer (N : Set G) := le_normalizer_normalClosureIn L S₂
+  have hLN : L ≤ normalizer (N : Set G) := G75.le_normalizer_normalClosureIn L S₂
   have hmono : normalClosureIn L S₂ ≤ normalClosureIn L Q₂ :=
     map_mono (normalClosure_mono fun x hx => mem_subgroupOf.mpr (hSQ (mem_subgroupOf.mp hx)))
   have hQ₁N : Q₁ ≤ normalClosureIn L Q₁ := fun x hx =>
@@ -58,7 +63,7 @@ theorem MinCE.step_43 (h : MinCE G T S₁ S₂) {B : Subgroup G} (hB : B ≤ S�
     rw [commutator_comm]
     exact (commutator_mono (hBQ.trans hQ₁N) hmono).trans hA
   have hcommN : ⁅N, B₁⁆ ≤ oddCoreOf N :=
-    (le_inf hcommL (commutator_le_of_le_normalizer (hB₁L.trans hLN))).trans
+    (le_inf hcommL (AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.commutator_le_of_le_normalizer (hB₁L.trans hLN))).trans
       (oddCoreOf_inf_le_of_le hNL)
   set ON := oddCoreOf N with hON
   have hONN : ON ≤ N := map_subtype_le _
@@ -80,7 +85,7 @@ theorem MinCE.step_43 (h : MinCE G T S₁ S₂) {B : Subgroup G} (hB : B ≤ S�
   have hYK : ∀ y ∈ Y, ∀ k ∈ K₂, y * k * y⁻¹ ∈ K₂ ⊔ OY := by
     intro y hy k hk
     have h1 : y * k * y⁻¹ ∈ K₂ ⊔ oddCoreOf L₁ :=
-      (mem_normalizer_iff.mp (ih (hYL₁ hy)) k).mp (mem_sup_left hk)
+      (mem_normalizer_iff.mp (ih (hYL₁ hy)) k).mp (Subgroup.mem_sup_left hk)
     have hK₂L₁ : K₂ ≤ normalizer (oddCoreOf L₁ : Set G) :=
       (hK₂B₁.trans (centralizer_le_normalizer _)).trans (Completion.le_normalizer_oddCoreOf L₁)
     have h1' : y * k * y⁻¹ ∈ ((K₂ ⊔ oddCoreOf L₁ : Subgroup G) : Set G) := h1
@@ -92,7 +97,7 @@ theorem MinCE.step_43 (h : MinCE G T S₁ S₂) {B : Subgroup G} (hB : B ≤ S�
       exact mul_mem (inv_mem (hK₂Y hk')) (mul_mem (mul_mem hy (hK₂Y hk)) (inv_mem hy))
     have hoOY : o ∈ OY := oddCoreOf_inf_le_of_le hYL₁ (mem_inf.mpr ⟨ho, hoY⟩)
     rw [← hko]
-    exact mul_mem (mem_sup_left hk') (mem_sup_right hoOY)
+    exact mul_mem (Subgroup.mem_sup_left hk') (Subgroup.mem_sup_right hoOY)
   have hK₂ON : K₂ ≤ normalizer (ON : Set G) := (hK₂N.trans hNL).trans hLON
   have hYKN : Y ≤ normalizer ((K₂ ⊔ ON : Subgroup G) : Set G) :=
     le_normalizer_sup_of_maps hK₂ON (fun y hy k hk => (sup_le_sup_left hOYN _) (hYK y hy k hk))
@@ -107,7 +112,7 @@ theorem MinCE.step_43 (h : MinCE G T S₁ S₂) {B : Subgroup G} (hB : B ≤ S�
       exact mul_mem ho this
     have e : o * k * o⁻¹ = (o * k * o⁻¹ * k⁻¹) * k := by group
     rw [e]
-    exact mul_mem (mem_sup_right h1) (mem_sup_left hk)
+    exact mul_mem (Subgroup.mem_sup_right h1) (Subgroup.mem_sup_left hk)
   have hNK : N ≤ normalizer ((K₂ ⊔ ON : Subgroup G) : Set G) := by
     intro n hn
     have hn' : n ∈ ((Y ⊔ ON : Subgroup G) : Set G) := hNY hn
@@ -121,7 +126,7 @@ theorem MinCE.step_43 (h : MinCE G T S₁ S₂) {B : Subgroup G} (hB : B ≤ S�
     le_antisymm (sup_le_sup_right hK₂N _)
       (sup_le (hNeq.trans (sup_le le_sup_left (hONL.trans le_sup_right))) le_sup_right)
   rw [heq]
-  exact le_normalizer_sup hLN (Completion.le_normalizer_oddCoreOf L)
+  exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hLN (Completion.le_normalizer_oddCoreOf L)
 
 theorem MinCE.le_normalizer_kSub_sup (h : MinCE G T S₁ S₂) {B : Subgroup G} (hB : B ≤ S₁)
     (hB1 : B ≠ ⊥) : normalizer (B : Set G) ≤
@@ -136,7 +141,7 @@ theorem MinCE.le_normalizer_kSub_sup (h : MinCE G T S₁ S₂) {B : Subgroup G} 
   intro B hB hB1 hn
   by_cases hBS : B = S₁
   · subst hBS
-    exact le_normalizer_sup (fun x hx => mem_normalizer_of_forall
+    exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (fun x hx => normalizer_of_both
       (fun y hy => conj_mem_kSub hx hy) (fun y hy => by simpa using conj_mem_kSub (inv_mem hx) hy))
       (Completion.le_normalizer_oddCoreOf _)
   · have hlt : B < S₁ := lt_of_le_of_ne hB hBS

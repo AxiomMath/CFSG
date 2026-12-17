@@ -12,6 +12,7 @@ import Certificates.Kernel.HN3166.Seed
 import CFSG.Certificates.Kernel.Orders.HN.Checks.K
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Group
+import Certificates.Kernel.HNLocal.Fix
 
 set_option maxRecDepth 400000
 
@@ -197,14 +198,8 @@ theorem gWord_ok : WZL 70 = hnGWord.map pcode ++ [2 * 85] ∧
     ∀ z ∈ hnGWord, z ≠ 0 ∧ z.natAbs ≤ 63 := by
   decide +kernel
 
-theorem mat_wordG' {f : ℤ → J Dt} (w : List ℤ) :
-    mat Dt (wordG f w) = (w.map fun z => mat Dt (f z)).prod := by
-  unfold wordG
-  rw [mat_prod, List.map_map]
-  rfl
-
 theorem mat_gZ : mat Dt gZ = Mr 85 := by
-  rw [← word_root (k := 70) (by norm_num) (by norm_num) gWord_ok.1, gZ, mat_wordG', List.map_map]
+  rw [← word_root (k := 70) (by norm_num) (by norm_num) gWord_ok.1, gZ, CertificateChecks.KernelHNLocal.mat_wordG, List.map_map]
   congr 1
   exact List.map_congr_left fun z hz =>
     mat_progZ (gWord_ok.2 z hz).1 (gWord_ok.2 z hz).2
@@ -575,10 +570,6 @@ theorem t_mem_sylT : wG 13 ∈ sylT := t_eq ▸ conj_mem_sylT (F_mem 1)
 theorem t_sq : wG 13 * wG 13 = 1 := by
   rw [t_eq, ← conj_mul, zJ_sq, conj_one]
 
-theorem t_ne_one : wG 13 ≠ 1 := by
-  rw [t_eq, ← conj_one, Ne, conj_inj]
-  exact zJ_ne_one
-
 theorem wT_ne_one : wT ≠ 1 := by
   rw [wT, ← conj_one, Ne, conj_inj]
   exact w0J_ne_one
@@ -702,7 +693,7 @@ theorem word_eq {w : List ℤ} {g k : ℕ} (hk : k < 127) (hg : g < 63)
     (hs : WZL k = w.map pcode ++ [2 * g])
     (hw : ∀ z ∈ w, z ≠ 0 ∧ (z.natAbs = 64 ∨ z.natAbs ≤ 63)) : wordG topZ w = wG g := by
   apply mat_injective Dt
-  rw [mat_wordG', mat_wG g hg, ← word_root hk (by omega) hs, List.map_map]
+  rw [CertificateChecks.KernelHNLocal.mat_wordG, mat_wG g hg, ← word_root hk (by omega) hs, List.map_map]
   congr 1
   exact List.map_congr_left fun z hz => mat_topZ (hw z hz).1 (hw z hz).2
 
@@ -740,7 +731,7 @@ theorem hn75346_facts : ∃ (T : Subgroup (J Dt)) (w : J Dt) (hc : ∀ p ∈ T, 
       a Dt = wordG topZ hnAWord ∧ b Dt = wordG topZ hnBWord ∧
       ∀ z ∈ hnAWord ++ hnBWord, z ≠ 0 ∧ (z.natAbs = 64 ∨
         (z.natAbs ≤ 63 ∧ wG (z.natAbs - 1) * wG 13 = wG 13 * wG (z.natAbs - 1))) :=
-  ⟨sylT, wT, t_central, t_sq, card_sylT, t_mem_sylT, t_ne_one, fun _ => mem_center_sylT,
+  ⟨sylT, wT, t_central, t_sq, card_sylT, t_mem_sylT, KernelHNLocal.t4_ne_one, fun _ => mem_center_sylT,
     wT_ne_one, wT_ne_t, fun _ => mem_VT, gZ_conj_t, gZ_conj_w, gZ_mem_normalizer, a_b_eq.1,
     a_b_eq.2, letters_ok⟩
 

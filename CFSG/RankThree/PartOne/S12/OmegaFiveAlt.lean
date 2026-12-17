@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.LIT.KF126
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -122,20 +124,13 @@ theorem sign_phiFun (x : Kfive) : Perm.sign (phiFun x) = 1 := by
   rw [phiFun_spec hw hwe]
   exact even_table w hw
 
-theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 5)
-  have e : Nat.card (Fin 5) = 5 := by simp
-  rw [Nat.card_perm, e] at h
-  have h5 : Nat.factorial 5 = 120 := by decide
-  omega
-
 noncomputable def phiAlt : Kfive →* alternatingGroup (Fin 5) :=
   phiHom.codRestrict _ fun x => Equiv.Perm.mem_alternatingGroup.mpr (sign_phiFun x)
 
 theorem phiAlt_bijective : Function.Bijective phiAlt := by
   have hinj : Function.Injective phiAlt := fun x y h =>
     phiHom_injective (congrArg Subtype.val h)
-  exact hinj.bijective_of_nat_card_le (by rw [card_alt_five, natCard_Kfive])
+  exact hinj.bijective_of_nat_card_le (by rw [card_alternatingGroup_fin_five, natCard_Kfive])
 
 noncomputable def kfiveEquiv : Kfive ≃* alternatingGroup (Fin 5) :=
   MulEquiv.ofBijective phiAlt phiAlt_bijective
@@ -159,19 +154,12 @@ theorem omegaGL_equiv_alternating (M : Matrix (Fin 3) (Fin 3) (ZMod 5)) (hMt : M
     MulEquiv.subgroupCongr (omega_eq_Kfive natCard_soGL_one_five)
   exact ⟨e1.symm.trans (e2.trans kfiveEquiv)⟩
 
-theorem alt_five_noncomm : ∃ x y : alternatingGroup (Fin 5), x * y ≠ y * x :=
-  ⟨⟨swap 0 1 * swap 1 2, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩,
-    ⟨swap 2 3 * swap 3 4, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩, fun h => by
-      have h' := congrArg Subtype.val h
-      revert h'
-      decide⟩
-
 theorem not_isCyclic_of_equiv_alternating {H : Type*} [Group H]
     (e : H ≃* alternatingGroup (Fin 5)) : ¬ IsCyclic H := by
   intro hc
   have hc' : IsCyclic (alternatingGroup (Fin 5)) := isCyclic_of_surjective e e.surjective
   have hcomm : IsMulCommutative (alternatingGroup (Fin 5)) := IsCyclic.isMulCommutative
-  obtain ⟨x, y, hxy⟩ := alt_five_noncomm
+  obtain ⟨x, y, hxy⟩ := PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
   exact hxy (hcomm.is_comm.comm x y)
 
 end OmegaAlt

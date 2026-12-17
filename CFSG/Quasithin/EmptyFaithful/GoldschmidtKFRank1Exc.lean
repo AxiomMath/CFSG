@@ -20,7 +20,7 @@ theorem outThreeBound_sz {a : ℕ} {K : Type} [Field K]
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
   have : IsCyclic (K ≃+* K) := ringAut_isCyclic
   exact outThreeBound_of_isCyclic
-    (isCyclic_outer_of_normal_form _ (exists_conj_mul_szFieldAut ha hK))
+    (RankThree.PartTwo.KFacts.isCyclic_outer_of_normalForm _ (exists_conj_mul_szFieldAut ha hK))
 
 theorem outThreeOrElemNine_of_suzukiModel {S : Type} [Group S]
     {f : ℕ} (h : SuzukiModel S 2 f) : OutThreeOrElemNine S := by
@@ -36,7 +36,7 @@ theorem outThreeBound_g2 (K : Type) [Field K] [Finite K] (hK3 : ringChar K ≠ 3
     (hK4 : 4 ≤ Nat.card K) : OutThreeBound (adjointGroup Tag.G2 K) := by
   have : IsCyclic (K ≃+* K) := ringAut_isCyclic
   exact outThreeBound_of_isCyclic
-    (isCyclic_outer_of_normal_form (g2FieldHom K) (g2_automorphism_normal_form hK3 hK4).1)
+    (RankThree.PartTwo.KFacts.isCyclic_outer_of_normalForm (g2FieldHom K) (g2_automorphism_normal_form hK3 hK4).1)
 
 theorem outThreeBound_largeRee {a : ℕ} {K : Type} [Field K] [Finite K]
     [CharP K CFSG.LieType.Ree.ReeTag.F4.prime] (ha : 1 ≤ a)
@@ -44,7 +44,7 @@ theorem outThreeBound_largeRee {a : ℕ} {K : Type} [Field K] [Finite K]
     OutThreeBound (CFSG.LieType.Ree.ReeTag.F4.reeGamma K a) := by
   have : IsCyclic (K ≃+* K) := ringAut_isCyclic
   exact outThreeBound_of_isCyclic
-    (isCyclic_outer_of_normal_form (CFSG.LieType.Ree.ReeTag.F4.reeGammaFieldAutHom K a)
+    (RankThree.PartTwo.KFacts.isCyclic_outer_of_normalForm (CFSG.LieType.Ree.ReeTag.F4.reeGammaFieldAutHom K a)
       (largeRee_automorphism_normal_form ha hK).1)
 
 theorem outThreeBound_triality {f : ℕ} {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
@@ -52,7 +52,7 @@ theorem outThreeBound_triality {f : ℕ} {K : Type} [Field K] [Finite K] {σ : K
     OutThreeBound (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
   have : IsCyclic (K ≃+* K) := ringAut_isCyclic
   exact outThreeBound_of_isCyclic
-    (isCyclic_outer_of_normal_form (fieldActorHom (t := TwistTag.D4) σ)
+    (RankThree.PartTwo.KFacts.isCyclic_outer_of_normalForm (fieldActorHom (t := TwistTag.D4) σ)
       (exists_conj_mul_fieldActor hf hK hσ))
 
 theorem outThreeOrElemNine_of_g2 {S : Type} [Group S] {f : ℕ} (hf : 2 ≤ f)

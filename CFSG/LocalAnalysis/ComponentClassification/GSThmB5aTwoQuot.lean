@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aConjFix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -37,12 +40,12 @@ theorem isPComponent_map_of_le_centralizer (f : G →* G') {L Y : Subgroup G} (h
       ⟨by rw [subgroupOf_self]; exact IsSubnormal.top, hres, hq⟩
   have h2 := CatalogueBCentralQuotient.pComponent_map 2 (f.subgroupMap L)
     (f.subgroupMap_surjective L) (ker_subgroupMap_le_center f hLc) _ hLL
-  rw [OddQuot.map_subgroupOf_subgroupMap f le_rfl] at h2
+  rw [map_subgroupMap_subgroupOf f le_rfl] at h2
   obtain ⟨-, hres', hq'⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 _ _ le_rfl).mp h2
   rw [CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 _ _ (map_mono hLY)]
   refine ⟨?_, hres', hq'⟩
   have h1 := hsub.map (f.subgroupMap_surjective Y)
-  rwa [OddQuot.map_subgroupOf_subgroupMap f hLY] at h1
+  rwa [map_subgroupMap_subgroupOf f hLY] at h1
 
 theorem map_oddCoreIn_le (f : G →* G') (L : Subgroup G) :
     (oddCoreIn L).map f ≤ oddCoreIn (L.map f) := by
@@ -98,17 +101,6 @@ theorem map_mem_coreActionKernel [Finite G] [Finite G'] (f : G →* G') {L : Sub
     exact h3
 
 omit [Finite G] [Finite G'] in
-theorem eq_one_of_isPerfect' {M Q : Type*} [Group M] [Group Q] [Group.IsPerfect M] (c : M →* Q)
-    (hc : ∀ u v : M, c u * c v = c v * c u) (u : M) : c u = 1 := by
-  have hle : commutator M ≤ c.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g₁ _ g₂ _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hc g₁ g₂
-  rw [Group.IsPerfect.commutator_eq_top] at hle
-  exact hle (mem_top u)
-
-omit [Finite G] [Finite G'] in
 theorem commutator_mem_of_isPerfect {V N : Subgroup G} [Group.IsPerfect V] (hNV : N ≤ V)
     (hN : (N.subgroupOf V).Normal) {w : G} (hwV : w ∈ normalizer (V : Set G))
     (hA : ∀ v ∈ V, ∃ o ∈ N, ∃ z ∈ centralizer (V : Set G), v⁻¹ * w⁻¹ * v * w = o * z) :
@@ -155,7 +147,7 @@ theorem commutator_mem_of_isPerfect {V N : Subgroup G} [Group.IsPerfect V] (hNV 
         rw [mul_assoc ((v : ↥V ⧸ N.subgroupOf V)⁻¹), hcen u v, ← mul_assoc, inv_mul_cancel,
           one_mul] }
   intro v hv
-  have h1 := eq_one_of_isPerfect' c (fun u u' => hcen u (δ u')) ⟨v, hv⟩
+  have h1 := map_eq_one_of_isPerfect_of_commute c (fun u u' => hcen u (δ u')) ⟨v, hv⟩
   have h2 : ((δ ⟨v, hv⟩ : ↥V) : ↥V ⧸ N.subgroupOf V) = 1 := h1
   rw [QuotientGroup.eq_one_iff, mem_subgroupOf] at h2
   exact h2
@@ -187,14 +179,6 @@ theorem mem_coreActionKernel_of_map [Finite G'] (f : G →* G') {L : Subgroup G}
   have hk : o⁻¹ * (j⁻¹ * g⁻¹ * j * g) ∈ f.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, hoe, inv_mul_cancel]
   exact mem_centralizer_iff.mpr fun l hl => (mem_centralizer_iff.mp (hLc hl) _ hk).symm
-
-omit [Finite G] [Finite G'] in
-theorem map_inf_comap (f : G →* G') (L : Subgroup G) (M : Subgroup G') :
-    (L ⊓ M.comap f).map f = L.map f ⊓ M := by
-  apply le_antisymm
-  · exact le_inf (map_mono inf_le_left) (map_le_iff_le_comap.mpr inf_le_right)
-  · rintro y ⟨⟨l, hl, rfl⟩, hy⟩
-    exact ⟨l, mem_inf.mpr ⟨hl, hy⟩, rfl⟩
 
 theorem layerIn_eq_of_isPGroup {C C' : Subgroup G} (hCC' : C ≤ C')
     (hN : (C.subgroupOf C').Normal) (h2 : IsPGroup 2 (↥C' ⧸ C.subgroupOf C')) :
@@ -295,7 +279,7 @@ theorem map_fixedLayer_of_ker_le (f : G →* G') {L E : Subgroup G}
           rw [h4]
       _ = (l : G) ^ 2 ^ m * e := by group
   have h3 : (L.map f) ⊓ centralizer ((E.map f : Subgroup G') : Set G') = C'.map f :=
-    (map_inf_comap f L _).symm
+    (map_inf_comap_eq f L _).symm
   show (layerIn C).map f = layerIn ((L.map f) ⊓ centralizer ((E.map f : Subgroup G') : Set G'))
   rw [h3, ← map_layerIn_of_le_centralizer f (inf_le_left.trans hLc),
     layerIn_eq_of_isPGroup hCC' hN h2]
@@ -313,7 +297,7 @@ theorem eq_of_map_eq_of_le_centralizer (f : G →* G') [Group.IsSolvable f.ker] 
       have h3 : f m ∈ M₂.map f := hmap ▸ mem_map_of_mem f hm
       obtain ⟨m₂, hm₂, he⟩ := mem_map.mp h3
       rw [show m = m₂ * (m₂⁻¹ * m) by group]
-      refine mul_mem (mem_sup_left hm₂) (mem_sup_right ?_)
+      refine mul_mem (Subgroup.mem_sup_left hm₂) (Subgroup.mem_sup_right ?_)
       rw [MonoidHom.mem_ker, map_mul, map_inv, he, inv_mul_cancel]
     have hM₂U : M₂ ≤ U := le_sup_left
     have hUN : U ≤ normalizer (M₂ : Set G) := by
@@ -334,7 +318,7 @@ theorem eq_of_map_eq_of_le_centralizer (f : G →* G') [Group.IsSolvable f.ker] 
       rw [QuotientGroup.eq, mem_subgroupOf]
       simp only [coe_mul, coe_inv, coe_inclusion]
       rw [show k⁻¹ * (m * k) = k⁻¹ * m * k by group]
-      have h4 := (mem_normalizer_iff.mp (hUN (mem_sup_right (inv_mem hk))) m).mp hm
+      have h4 := (mem_normalizer_iff.mp (hUN (Subgroup.mem_sup_right (inv_mem hk))) m).mp hm
       rwa [inv_inv] at h4
     have : Group.IsSolvable (↥U ⧸ M₂.subgroupOf U) := Group.isSolvable_of_surjective hφ
     have : Group.IsPerfect (M₁.subgroupOf U) :=
@@ -351,14 +335,6 @@ end General
 section Star
 
 variable {G G' : Type*} [Group G] [Group G'] [Finite G] [Finite G']
-
-omit [Finite G] [Finite G'] in
-theorem map_mem_center (f : G →* G') (hf : Function.Surjective f) {z : G} (hz : z ∈ center G) :
-    f z ∈ center G' := by
-  rw [mem_center_iff]
-  intro w
-  obtain ⟨w', rfl⟩ := hf w
-  rw [← map_mul, ← map_mul, mem_center_iff.mp hz w']
 
 omit [Finite G] [Finite G'] in
 theorem mem_center_of_commutator_mem_center {Q : Type*} [Group Q] (hq : IsQuasisimple Q) {x : Q}
@@ -404,7 +380,7 @@ theorem comap_fusionZStar_of_central (f : G →* G') (hf : Function.Surjective f
           exact ho
         rw [map_mul, map_inv, ho1, inv_one, one_mul]
       rw [← map_commutatorElement, h3]
-      exact map_mem_center _ (QuotientGroup.mk'_surjective _) (hcentral hk)
+      exact map_mem_center_of_surj _ (QuotientGroup.mk'_surjective _) (hcentral hk)
     have h4 := mem_center_of_commutator_mem_center hq
       (x := QuotientGroup.mk' (pPrimeCore 2 G) x) (fun z => by
         obtain ⟨m', rfl⟩ := QuotientGroup.mk'_surjective _ z
@@ -432,62 +408,11 @@ theorem injective_of_central (f : G →* G') (hcentral : f.ker ≤ center G)
     (hk2 : IsPGroup 2 f.ker) (hZ : center (G ⧸ pPrimeCore 2 G) = ⊥) : Function.Injective f := by
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
   intro k hk
-  have h1 := map_mem_center (QuotientGroup.mk' (pPrimeCore 2 G)) (QuotientGroup.mk'_surjective _)
+  have h1 := map_mem_center_of_surj (QuotientGroup.mk' (pPrimeCore 2 G)) (QuotientGroup.mk'_surjective _)
     (hcentral hk)
   rw [hZ, mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  exact mem_bot.mpr (B5a.eq_one_of_isPGroup_of_odd hk2
+  exact mem_bot.mpr (eq_one_of_mem_of_mem_odd hk2
     (Nat.coprime_two_left.mp pPrimeCore_coprime_card) hk h1)
-
-omit [Finite G] [Finite G'] in
-theorem nonempty_fusionZStar_equiv_of_pPrimeCore_equiv {X₁ X₂ : Type*} [Group X₁] [Group X₂]
-    (e : X₁ ⧸ pPrimeCore 2 X₁ ≃* X₂ ⧸ pPrimeCore 2 X₂) :
-    Nonempty (X₁ ⧸ Open.fusionZStar X₁ ≃* X₂ ⧸ Open.fusionZStar X₂) := by
-  set Q₂ := X₂ ⧸ pPrimeCore 2 X₂
-  let ψ₂ : X₂ →* Q₂ ⧸ center Q₂ :=
-    (QuotientGroup.mk' (center Q₂)).comp (QuotientGroup.mk' (pPrimeCore 2 X₂))
-  let ψ₁ : X₁ →* Q₂ ⧸ center Q₂ :=
-    (QuotientGroup.mk' (center Q₂)).comp (e.toMonoidHom.comp (QuotientGroup.mk' _))
-  have hs₂ : Function.Surjective ψ₂ :=
-    (QuotientGroup.mk'_surjective _).comp (QuotientGroup.mk'_surjective _)
-  have hs₁ : Function.Surjective ψ₁ :=
-    (QuotientGroup.mk'_surjective _).comp (e.surjective.comp (QuotientGroup.mk'_surjective _))
-  have hk₂ : Open.fusionZStar X₂ = ψ₂.ker := by
-    ext x
-    rw [OddQuot.mem_fusionZStar_iff, MonoidHom.mem_ker]
-    change _ ↔ QuotientGroup.mk' (center Q₂) (QuotientGroup.mk' (pPrimeCore 2 X₂) x) = 1
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_center_iff]
-    constructor
-    · intro h z
-      obtain ⟨m, rfl⟩ := QuotientGroup.mk'_surjective _ z
-      have h1 := (QuotientGroup.eq_one_iff _).mpr (h m)
-      rw [← QuotientGroup.mk'_apply, map_commutatorElement,
-        commutatorElement_eq_one_iff_mul_comm] at h1
-      exact h1.symm
-    · intro h m
-      rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
-        commutatorElement_eq_one_iff_mul_comm]
-      exact (h _).symm
-  have hk₁ : Open.fusionZStar X₁ = ψ₁.ker := by
-    ext x
-    rw [OddQuot.mem_fusionZStar_iff, MonoidHom.mem_ker]
-    change _ ↔ QuotientGroup.mk' (center Q₂) (e (QuotientGroup.mk' (pPrimeCore 2 X₁) x)) = 1
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_center_iff]
-    constructor
-    · intro h z
-      obtain ⟨m, rfl⟩ := (e.surjective.comp (QuotientGroup.mk'_surjective _)) z
-      have h1 := (QuotientGroup.eq_one_iff _).mpr (h m)
-      rw [← QuotientGroup.mk'_apply, map_commutatorElement,
-        commutatorElement_eq_one_iff_mul_comm] at h1
-      have h2 := congrArg e h1
-      simp only [map_mul] at h2
-      exact h2.symm
-    · intro h m
-      rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
-        commutatorElement_eq_one_iff_mul_comm]
-      apply e.injective
-      simp only [map_mul]
-      exact (h _).symm
-  exact ⟨(QuotientGroup.liftEquiv _ hs₁ hk₁).trans (QuotientGroup.liftEquiv _ hs₂ hk₂).symm⟩
 
 theorem nonempty_fusionZStar_equiv_map (f : G →* G') {L : Subgroup G}
     (hLc : L ≤ centralizer (f.ker : Set G)) (hq : IsQuasisimple (L ⧸ pPrimeCore 2 L)) :

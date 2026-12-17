@@ -13,16 +13,6 @@ open scoped MatrixGroups
 
 variable {p : ℕ} [Fact p.Prime]
 
-theorem rankOne_oddDatum {K : Type} [Field K] {n : ℕ} {k j : Fin n} (hk : k.val + 1 < n)
-    (hj : j.val = k.val + 1) (hkj : k ≠ j) :
-    rankOne (oddDatum n K).rootGroup k = ((oddFrame n K).longSL2 hkj true false).range := by
-  have h1 : rankOne (oddRootGroup n K) k = (rankOneB K k).range :=
-    le_antisymm (OddCT.rankOne_le_range k) (by
-      rintro _ ⟨M, rfl⟩
-      exact OddCT.rankOneB_mem_rankOne k M)
-  show rankOne (oddRootGroup n K) k = _
-  rw [h1, rankOneB_of_lt K hk hj hkj]
-
 @[expose] def StdPair {F V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V}
     {m : ℕ} (F₀ : HypFrame Q m) {i₀ i₁ i₂ : Fin m} (h01 : i₀ ≠ i₁) (h12 : i₁ ≠ i₂)
     (θ : SL(3, F) →* spinGroup Q) (c : SL(3, F)) : Prop :=

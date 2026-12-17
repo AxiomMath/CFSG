@@ -232,7 +232,7 @@ theorem card_bstar_le
   have hact : ∀ (x y : Bs) (u : Matrix.SpecialLinearGroup (Fin (m + 1)) F),
       ((x : G) * y)⁻¹ * ψ u * ((x : G) * y) = ψ (InnerDiagA.conjSL (N y * N x) u) := by
     intro x y u
-    rw [RootPlaneA.conjSL_mul, ← hNact y, ← hNact x]
+    rw [LinFusion.conjSL_mul, ← hNact y, ← hNact x]
     group
   have hNcomm : ∀ b c : Bs, N b * N c = N c * N b := by
     intro b c

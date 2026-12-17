@@ -31,12 +31,12 @@ theorem normIn_conj_eq (hKL : SzTriangleInput)
   have hLT : normIn T T₁ ≤ T := normIn_le T T₁
   have hAn : ∀ z ∈ Subgroup.normalizer (T : Set G), conjSubgroup z (normIn T T₁) = normIn T T₁ :=
     fun z hz => conj_normIn_eq hD hB hz
-  obtain ⟨t₀, ht₀T, ht₀M⟩ := IsConcreteLE.not_le_iff_exists.1 hS'.not_le_cfgM
+  obtain ⟨t₀, ht₀T, ht₀M⟩ := not_le_iff_exists_mem_notMem.1 hS'.not_le_cfgM
   have hC2 : normIn T (conjSubgroup g T) ≤ normIn T T₁ := by
     intro ℓ hℓ
     obtain ⟨u, hu, rfl⟩ := exists_comm_eq hS' ht₀T ht₀M ℓ hℓ
     have huN : u ∈ Subgroup.normalizer (T : Set G) := (mem_normIn.1 hu).2
-    have hu2 : u * u = 1 := elemAbelian_mul_self (isElemAbelian_conjSubgroup hcfg.wc.1 g)
+    have hu2 : u * u = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup hcfg.wc.1 g)
       (normIn_le _ _ hu)
     exact comm_mem_normIn_of_normalizes hD (mem_normalizer_sup hKL hnab hD hB huN)
       (mem_normalizer_cfgM hD hB huN) huN hu2 t₀ ht₀T
@@ -52,7 +52,7 @@ theorem normIn_conj_eq (hKL : SzTriangleInput)
     rwa [h] at h1
   have hC1 : normIn T T₁ ≤ normIn T (conjSubgroup g T) := by
     by_contra hLn
-    obtain ⟨ℓ, hℓL, hℓ'⟩ := IsConcreteLE.not_le_iff_exists.1 hLn
+    obtain ⟨ℓ, hℓL, hℓ'⟩ := not_le_iff_exists_mem_notMem.1 hLn
     have hℓM : ℓ ∉ cfgM T (conjSubgroup g T) := fun hM => hℓ' (by
       rw [← hcfg'.inf_cfgM]; exact ⟨hLT hℓL, hM⟩)
     have hout : ∀ t ∈ T, t ∉ normIn T (conjSubgroup g T) → t ∈ normIn T T₁ := by
@@ -66,7 +66,7 @@ theorem normIn_conj_eq (hKL : SzTriangleInput)
         rw [this]
         exact hℓL
       rwa [hAn z hzN] at h1
-    obtain ⟨t₁, ht₁T, ht₁n⟩ := IsConcreteLE.not_le_iff_exists.1 (not_le_of_gt hlt)
+    obtain ⟨t₁, ht₁T, ht₁n⟩ := not_le_iff_exists_mem_notMem.1 (not_le_of_gt hlt)
     have hTL : T ≤ normIn T T₁ := by
       intro τ hτ
       by_cases hτn : τ ∈ normIn T (conjSubgroup g T)
@@ -93,7 +93,7 @@ theorem false_of_hA1 [IsSimpleGroup G] (hTO : CFSG.Timmesfeld.Bridge.Asc72.Theor
     (hA1 : ∀ g : G, conjSubgroup g T ≠ T → normIn T (conjSubgroup g T) ≠ ⊥ →
       normIn T (conjSubgroup g T) = normIn T T₁) : False := by
   have hT : IsWC T := hS.cfg.wc
-  obtain ⟨t₀, ht₀T, ht₀M⟩ := IsConcreteLE.not_le_iff_exists.1 hS.not_le_cfgM
+  obtain ⟨t₀, ht₀T, ht₀M⟩ := not_le_iff_exists_mem_notMem.1 hS.not_le_cfgM
   have ht₀L : t₀ ∉ normIn T T₁ := fun h => ht₀M (Cfg.normIn_le_cfgM_left T T₁ h)
   have ht₀1 : t₀ ≠ 1 := fun h => ht₀L (h ▸ (normIn T T₁).one_mem)
   have hE : eqE T (normIn T T₁) = {x | IsConj t₀ x} := by

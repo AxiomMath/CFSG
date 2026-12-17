@@ -46,18 +46,6 @@ section Ident
 variable {P : Set (Subgroup G)} {n : ℕ}
 
 omit [Finite G] in
-private theorem endY_map_comm (I : AEIdent P n) {L M : Subgroup G} (hL : L ∈ P) (hM : M ∈ P)
-    (hc : Commutes L M) :
-    ∀ x ∈ (L.subgroupOf (pSpan P)).map I.φ, ∀ y ∈ (M.subgroupOf (pSpan P)).map I.φ,
-      x * y = y * x := by
-  intro x hx y hy
-  obtain ⟨l, hl, rfl⟩ := I.exists_of_mem_map hL hx
-  obtain ⟨m, hm, rfl⟩ := I.exists_of_mem_map hM hy
-  rw [← map_mul, ← map_mul]
-  congr 1
-  exact Subtype.ext (hc l hl m hm)
-
-omit [Finite G] in
 private theorem endY_comm_of_map_comm (I : AEIdent P n) (hinj : Function.Injective I.φ)
     {L M : Subgroup G} (hL : L ∈ P) (hM : M ∈ P)
     (hc : ∀ x ∈ (L.subgroupOf (pSpan P)).map I.φ, ∀ y ∈ (M.subgroupOf (pSpan P)).map I.φ,
@@ -139,7 +127,7 @@ namespace CaseBU
 variable {K : Subgroup G} {P₁ P₂ : Set (Subgroup G)} {g u h e : G} {T : Subgroup G}
 
 omit [Finite G] in
-private theorem endY_mem_omega₂ (c : CaseBU Ω K P₁ P₂ g u h e T) {M : Subgroup G}
+public theorem endY_mem_omega₂ (c : CaseBU Ω K P₁ P₂ g u h e T) {M : Subgroup G}
     (hM : M ∈ P₂) : M ∈ Ω := by
   have key : ∀ {N : Subgroup G},
       Relation.ReflTransGen (fun A B : Subgroup G => B ∈ Ω ∧ Disconnected.dAdj Ω A B) K N →

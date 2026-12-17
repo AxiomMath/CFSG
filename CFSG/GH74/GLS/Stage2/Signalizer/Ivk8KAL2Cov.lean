@@ -76,7 +76,7 @@ theorem kaFix_slMap_eq_range (σ : F ≃+* F) : kaFix (kaSlMap σ) = (kaSlIncl �
 theorem kaFix_slMap_quasisimple [Finite F] (σ : F ≃+* F)
     (h4 : 4 ≤ Nat.card (fixedField σ)) : CFSG.IsQuasisimple ↥(kaFix (kaSlMap σ)) :=
   CFSG.LocalCores.isQuasisimple_of_mulEquiv (kaFixSlEquiv σ).symm
-    (CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le h4)
+    (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4)
 
 end FixSL
 

@@ -2,29 +2,14 @@ module
 
 public import Certificates.Data.CFSGNative.TwoNodeSmall.Verify
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallSem
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.LocalAnalysis.StandardType.GGTwoNodeSmallSem
 
 public section
 
 namespace CFSG.TwoNodeSmall
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma pwk_foldl_range_map (p D : ℕ) (F : ℕ → ℕ) :
-    ((((List.range D).map F).foldl (· + ·) 0 : ℕ) : ZMod p)
-      = ∑ i : Fin D, (F i.val : ZMod p) := by
-  induction D with
-  | zero => simp
-  | succ D ih =>
-      rw [List.range_succ, List.map_append, List.foldl_append]
-      simp only [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil]
-      rw [Nat.cast_add, ih, Fin.sum_univ_castSucc]
-      simp
-
-private lemma pwk_dotv_cast (P : Pt) (f v : Vec) :
-    ((P.dotv f v : ℕ) : ZMod P.p) = P.dot (P.vec f) (P.vec v) := by
-  simp only [Pt.dotv]
-  rw [ZMod.natCast_mod, pwk_foldl_range_map]
-  simp only [Pt.dot, Pt.vec, Nat.cast_mul]
 
 private lemma pwk_ent_cast (P : Pt) (v : Vec) (i : Fin P.D) :
     ((P.ent v i.val : ℕ) : ZMod P.p) = P.vec v i := by
@@ -42,7 +27,7 @@ theorem wfCheck_sound {P : Pt} (h : wfCheck P = true) : P.WF := by
     have h' : P.dotv r.f r.h = 2 % P.p := by
       have := (List.all_eq_true.mp h1) r hr
       simpa using this
-    rw [← pwk_dotv_cast P r.f r.h, h']
+    rw [← pff_dotv_cast P r.f r.h, h']
     simp [ZMod.natCast_mod]
   exact key
 
@@ -60,7 +45,7 @@ theorem verifyK_sound {P : Pt} {w : Vec} (h : verifyK P w = true) : P.FrameViola
   · intro r hr
     have h1r := h1 r hr
     rw [beq_iff_eq] at h1r
-    rw [← pwk_dotv_cast P r.f w, h1r]
+    rw [← pff_dotv_cast P r.f w, h1r]
     simp
   · intro hmem
     rw [Submodule.mem_span_singleton] at hmem

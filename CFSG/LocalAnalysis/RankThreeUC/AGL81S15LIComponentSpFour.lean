@@ -114,7 +114,7 @@ theorem odd_centralizer_centralizes_of_component_sp_card_four
   have hxhat_center : xhat ∈ Subgroup.center (StatedSp m F) :=
     odd_centralizer_sylow_le_center_sp (F := F) hm Vhat hxhat_odd hxhat_central
   have hcenter : Subgroup.center (StatedSp m F) = ⊥ :=
-    center_statedSp_eq_bot_of_charP_two (m := m) (F := F) (by omega)
+    Timmesfeld.Transvection.center_statedSp_eq_bot (n := m) (K := F) (by omega)
   rw [hcenter] at hxhat_center
   have hxhat_one : xhat = 1 := Subgroup.mem_bot.mp hxhat_center
   have hy_one : y = 1 := by

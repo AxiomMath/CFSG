@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelAut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelUniqueCP
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelUniqueFC
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.ModelUniqueGlue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,19 +14,6 @@ namespace CFSG.EvenSporadicStandard.TwoFi22.DS81
 open Subgroup FrameJ CFSG.Sporadic.Fi22 CFSG.Monster.B.Fischer
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem mem_map_conj_iff {G : Type*} [Group G] (K : Subgroup G) (g y : G) :
-    y ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ K := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
-theorem map_conj_map {G : Type*} [Group G] (K : Subgroup G) (g h : G) :
-    (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      K.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem exists_conj_transport {G H : Type*} [Group G] [Group H] (e : H ≃* G)
     (hG : ∀ W₁ W₂ : Subgroup G, (∀ w ∈ W₁, w ^ 2 = 1) → Nat.card W₁ = 2 ^ 10 →
@@ -44,7 +32,7 @@ theorem exists_conj_transport {G H : Type*} [Group G] [Group H] (e : H ≃* G)
   have e1 : x ∈ V₁ ↔ e x ∈ V₁.map e.toMonoidHom := by
     rw [Subgroup.mem_map_equiv]
     simp
-  rw [e1, hg, mem_map_conj_iff, mem_map_conj_iff, Subgroup.mem_map_equiv]
+  rw [e1, hg, ffTorus_mem_map_conj_iff, ffTorus_mem_map_conj_iff, Subgroup.mem_map_equiv]
   simp
 
 section J
@@ -68,7 +56,7 @@ theorem J_unique (V : Subgroup J) (hV2 : ∀ v ∈ V, v ^ 2 = 1) (hVcard : Nat.c
   have hcard := card_closure_D_slvl
   have hsyl : Nat.card (slvl 0) = 2 ^ (Nat.card J).factorization 2 := by
     rw [card_slvl_zero, card_J, show (64561751654400 : ℕ) = 2 ^ 17 * 492567075 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
@@ -82,7 +70,7 @@ theorem J_conj (V₁ V₂ : Subgroup J) (h₁ : ∀ v ∈ V₁, v ^ 2 = 1) (c₁
   obtain ⟨g₀, hg₀⟩ := J_unique V₂ h₂ c₂
   refine ⟨g₁ * g₀⁻¹, ?_⟩
   have e : g₁ * g₀⁻¹ * g₀ = g₁ := inv_mul_cancel_right g₁ g₀
-  rw [hg₁, hg₀, map_conj_map, e]
+  rw [hg₁, hg₀, Subgroup.map_conj_map_conj, e]
 
 
 theorem exists_conj_P (V₁ V₂ : Subgroup fi22P) (h₁ : ∀ v ∈ V₁, v ^ 2 = 1)

@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.LargeReeParab
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.BorelTorusAbelianHolds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFour
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenThirtyOne
+import CFSG.Shared.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -448,7 +449,7 @@ theorem seventeen_thirtyone_normal_ne_bot
       (Mbar D.M V₀ V hV.isElemAbelian)).Normal :=
     barSub_subgroupOf_mbar_normal hV.isElemAbelian hL.1.le hMN
   have hpow : ∀ w : Vtil V₀ V hV.isElemAbelian, w ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one V₀ V hV.isElemAbelian
+    s15_LP_vtil_sq_eq_one V₀ V hV.isElemAbelian
   have hC117 := ElevenNine.c117_of_hyp11 D h869 (hV.hyp11 h127)
   have hk := TwelveSeven.k_le_two D
   constructor
@@ -536,7 +537,7 @@ theorem false_of_not_normal_2F4
     CFSG.Blueprint.LieModel.of_mulEquiv e.symm hLie
   have hchev : CIsChevOver (BarInf L) n := ⟨.twistedF4, 0, hadm, hLieInf⟩
   obtain ⟨S, hS⟩ := CFSG.GroupTheory.PermSylowTwo.exists_isSylowTwoOf_top (Bar2 L)
-  obtain ⟨e'⟩ := uc22p21k_quotCenter_equiv hZbot
+  obtain ⟨e'⟩ := nonempty_quotCenter_mulEquiv hZbot
   have hLieQ : LieModel (Bar2 L ⧸ Subgroup.center (Bar2 L)) .twistedF4 0 2 n :=
     CFSG.Blueprint.LieModel.of_mulEquiv e'.symm hLie
   have hoddc : Odd (Nat.card (Subgroup.center (Bar2 L))) := by

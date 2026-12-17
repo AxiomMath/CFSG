@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431G2CentSyl
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2CentZ
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TSStd
 public import CFSG.Quasithin.Vol2.GoldschmidtF431G2QOneCard
+import CFSG.Shared.Quasithin.Vol2.GoldschmidtF431G2ModelPar
 
 public noncomputable section
 

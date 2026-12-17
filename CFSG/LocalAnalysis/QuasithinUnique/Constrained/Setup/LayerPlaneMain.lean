@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerPlane
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderSemilinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -89,11 +90,11 @@ theorem threePlane : ∃ I : Submodule k V, ThreePlane G N A I := by
   have hmaxA : ∀ B : Subgroup ↥A, weight ((MonoidHom.id (V ≃ₗ[k] V)).comp A.subtype) B ≤
       weight ((MonoidHom.id (V ≃ₗ[k] V)).comp A.subtype) ⊤ := by
     intro B
-    rw [weight_comp_subtype, weight_comp_subtype, map_subtype_top]
+    rw [weight_comp_subtype, weight_comp_subtype, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
     exact h.hmax _ (Subgroup.map_subtype_le B)
   have hw : weight ((MonoidHom.id (V ≃ₗ[k] V)).comp A.subtype) ⊤ =
       weight (MonoidHom.id (V ≃ₗ[k] V)) A := by
-    rw [weight_comp_subtype, map_subtype_top]
+    rw [weight_comp_subtype, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
   have hstrictA : ∀ B : Subgroup ↥A, ⊥ < B → B < ⊤ →
       weight ((MonoidHom.id (V ≃ₗ[k] V)).comp A.subtype) B <
         weight ((MonoidHom.id (V ≃ₗ[k] V)).comp A.subtype) ⊤ := by
@@ -103,7 +104,7 @@ theorem threePlane : ∃ I : Submodule k V, ThreePlane G N A I := by
       exact bot_lt_iff_ne_bot.1 hB1
     have h2 : B.map A.subtype < A :=
       ((Subgroup.map_lt_map_iff_of_injective A.subtype_injective).2 hB2).trans_eq
-        (map_subtype_top A)
+        (LieType.Chevalley.RootWeightDatum.top_map_subtype_eq A)
     have h3 := h.strict _ h1 h2
     rw [weight_comp_subtype, hw]
     exact h3
@@ -126,7 +127,7 @@ theorem threePlane : ∃ I : Submodule k V, ThreePlane G N A I := by
   obtain ⟨hCA, hVsup⟩ := (minimal_fixedWeight_restriction_faithful_splitting
     ((MonoidHom.id (V ≃ₗ[k] V)).comp A.subtype) I hW' hmaxA hstrictA hWAne).2.2 heq
   have hfixA : fixSub ((MonoidHom.id (V ≃ₗ[k] V)).comp A.subtype) ⊤ = fixGL A := by
-    rw [fixSub_comp_subtype, map_subtype_top]
+    rw [fixSub_comp_subtype, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
   have hVeq : I ⊔ fixGL A = ⊤ := by rw [← hfixA]; exact hVsup
   have hinjA : Function.Injective rA := by
     rw [← MonoidHom.ker_eq_bot_iff]
@@ -214,7 +215,7 @@ theorem threePlane : ∃ I : Submodule k V, ThreePlane G N A I := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro g hg
     rw [MonoidHom.mem_ker] at hg
-    obtain ⟨l, hl, a, ha, hga⟩ := mem_sup_mul h.A_le_normalizer_L g.2
+    obtain ⟨l, hl, a, ha, hga⟩ := exists_mul_of_sup h.A_le_normalizer_L g.2
     have h1 : rL ⟨l, hl⟩ * rA ⟨a, ha⟩ = 1 := by
       rw [hL_r l hl, hA_r a ha, ← map_mul]
       have : (⟨l, Subgroup.mem_sup_left hl⟩ * ⟨a, Subgroup.mem_sup_right ha⟩ :

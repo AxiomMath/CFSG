@@ -105,3 +105,17 @@ end Words
 end CFSG.KC.Th.Spec.FwdRel
 
 end
+
+namespace CFSG.KC.Th.Spec.SylowOrbit
+open CFSG.KC.Th
+open CFSG.KC.Th.BigS
+open CFSG.KC.Th.Spec
+
+public theorem regsIn_spec {L n r : ℕ} (h : regsIn L n r = true) :
+    ∀ k < n, 0 < regAt L k ∧ regAt L k < r := by
+  have hf := (CFSG.KC.Th.Spec.Dce.allB_iff (fun k => regBelow (regAt L k) r) n).1 h
+  intro k hk
+  obtain ⟨h1, h2⟩ := stAndB.1 (hf k hk)
+  exact ⟨Nat.blt_eq.mp h1, Nat.blt_eq.mp h2⟩
+
+end CFSG.KC.Th.Spec.SylowOrbit

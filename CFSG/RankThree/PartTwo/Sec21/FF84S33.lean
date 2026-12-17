@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongTh
 public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res5ProofFaithRank
 public import CFSG.Quasithin.EmptyFaithful.SBc17L45Syl
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -381,14 +382,6 @@ theorem cen_b_of_nor (hs : FF84Sec3 b L B b₁ b₂) {U : Subgroup G} (hU2 : IsP
     rw [hbord] at hd
     have h3 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hd
     norm_num at h3
-
-omit [Finite G] in
-theorem cen_le_of_mem_zpowers {a w : G} (hw : w ∈ Subgroup.zpowers a) :
-    Subgroup.centralizer ({a} : Set G) ≤ Subgroup.centralizer ({w} : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-  exact ((Commute.zpow_right (show Commute x a from hx) k)).eq
 
 theorem mem_zpowers_of_mem_zpowers_ne_one {a w : G} (ha : a ∈ Subgroup.zpowers w)
     (hw3 : w ^ 3 = 1) (hw1 : w ≠ 1) (ha1 : a ≠ 1) : w ∈ Subgroup.zpowers a := by

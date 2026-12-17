@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOuter
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_4
 
 public section
 

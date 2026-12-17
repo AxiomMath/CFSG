@@ -85,14 +85,6 @@ theorem SLsub_le_of_E {H : Subgroup (Matrix.GeneralLinearGroup (Fin 3) F4)}
   rw [Subgroup.mem_comap, hsg] at hmem
   exact hmem
 
-theorem det_Xd : (Xd).det = 1 := by
-  rw [← toMat_XdL, det_toMat]
-  decide
-
-theorem det_Wm1 : (Wm 1).det = 1 := by
-  rw [← toMat_WmL, det_toMat]
-  decide
-
 theorem det_Zs : (Zs).det = 1 := by
   rw [← toMat_ZsL, det_toMat]
   decide

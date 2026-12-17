@@ -103,7 +103,7 @@ theorem centralizer_le_of_mem {M E H : Subgroup G} {q : ℕ} (h : HypCGen G M q 
   have : Fact q.Prime := ⟨h.prime⟩
   have hdq : d ^ q = 1 := h.elem.2 d hdE
   have hElem : CFSG.Open.IsElemAbelian q (Subgroup.zpowers d) :=
-    CFSG.Open.isElemAbelian_zpowers hdq
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hdq
   have hcard : Nat.card (Subgroup.zpowers d) = q ^ 1 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hdq hd1, pow_one]
   have hrank : 1 ≤ CFSG.Open.pRank q (Subgroup.zpowers d) :=
@@ -295,7 +295,7 @@ theorem exists_sylow_stepThree (h : HypCGen G M 3 E H) (hC3 : CaseThree M H)
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 hOKcop.symm
   have hUfac : (Nat.card (((E ⊔ A) ⊔ OK : Subgroup G))).factorization 3 = kY := by
     rw [hcardU, Nat.factorization_mul (Nat.card_pos (α := (E ⊔ A : Subgroup G))).ne'
-      (Nat.card_pos (α := OK)).ne', Finsupp.add_apply, hYk,
+      (Nat.card_pos (α := OK)).ne', add_apply, hYk,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd h3notdvd]
     simp

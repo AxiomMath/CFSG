@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsHarrisIdx
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitTheorem1
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,23 +18,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem center_isPGroup [Finite G] (hO : pPrimeCore 2 G = ⊥) : IsPGroup 2 (center G) := by
-  intro z
-  obtain ⟨a, b, hb, hab⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos z).ne'
-  refine ⟨a, ?_⟩
-  have hyc : (z : G) ^ (2 ^ a) ∈ center G := (center G).pow_mem z.2 _
-  have hN : (zpowers ((z : G) ^ (2 ^ a))).Normal :=
-    normal_of_le_center (zpowers_le.mpr hyc)
-  have hord : orderOf ((z : G) ^ (2 ^ a)) = b := by
-    rw [orderOf_pow' _ (pow_ne_zero _ two_ne_zero), Subgroup.orderOf_coe, hab,
-      Nat.gcd_eq_right (dvd_mul_right _ _), Nat.mul_div_cancel_left _ (pow_pos two_pos _)]
-  have hcop : Nat.Coprime 2 (Nat.card (zpowers ((z : G) ^ (2 ^ a)))) := by
-    rw [Nat.card_zpowers, hord]
-    exact (Nat.coprime_two_left).mpr hb
-  have hle := le_pPrimeCore_of_normal_coprime hN hcop
-  rw [hO, le_bot_iff, zpowers_eq_bot] at hle
-  exact Subtype.ext (by rw [SubmonoidClass.coe_pow, hle, OneMemClass.coe_one])
-
 theorem center_ne_bot (hq : IsQuasisimple G) (hns : ¬ IsSimpleGroup G) : center G ≠ ⊥ := by
   intro h
   apply hns
@@ -39,7 +26,7 @@ theorem center_ne_bot (hq : IsQuasisimple G) (hns : ¬ IsSimpleGroup G) : center
 
 theorem eq_one_of_quotAut_eq_one [Group.IsPerfect G] {τ : MulAut G} (h : quotAut τ = 1) :
     τ = 1 := by
-  apply eq_one_of_mul_inv_mem_center
+  apply GrSLit.L34Facts.eq_one_of_mul_inv_mem_center
   intro y
   have hy : (QuotientGroup.mk (τ y) : G ⧸ center G) = QuotientGroup.mk y := by
     rw [← quotAut_mk, h, MulAut.one_apply]
@@ -82,18 +69,6 @@ theorem exists_center_mul {τ : MulAut G} {x : G}
   have hc := mem_center_iff.mp ((center G).inv_mem h2) x
   rw [← hc]
   group
-
-theorem commutatorElement_center_mul {c d x y : G} (hc : c ∈ center G) (hd : d ∈ center G) :
-    ⁅c * x, d * y⁆ = ⁅x, y⁆ := by
-  have h1 : ∀ z, c * z = z * c := fun z => (mem_center_iff.mp hc z).symm
-  have h2 : ∀ z, d * z = z * d := fun z => (mem_center_iff.mp hd z).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc c * x * (d * y) * (c * x)⁻¹ * (d * y)⁻¹
-      = c * (x * (d * y) * x⁻¹) * c⁻¹ * (d * y)⁻¹ := by group
-    _ = x * (d * y) * x⁻¹ * (d * y)⁻¹ := by rw [h1]; group
-    _ = d * (x * y * x⁻¹ * y⁻¹) * d⁻¹ := by
-        rw [show x * (d * y) = d * (x * y) by rw [← mul_assoc, ← h2 x, mul_assoc]]; group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [h2]; group
 
 theorem commutator_le_barFix (τ : MulAut G) :
     ⁅fixedPoints (quotAut τ), fixedPoints (quotAut τ)⁆ ≤ barFix τ := by
@@ -144,8 +119,8 @@ theorem range_fixHom (τ : MulAut G) :
 theorem inf_center_eq_bot [Finite G] (hO : pPrimeCore 2 G = ⊥) {K : Subgroup G} {p m : ℕ}
     (hL : Blueprint.LieModel (↥K ⧸ pPrimeCore 2 ↥K) .PSL 2 p m) : K ⊓ center G = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hs := isSimpleGroup_of_lieModel_psl2 hL
-  have hZ := CatLeaf.center_eq_bot_of_simple (nonabelian_of_lieModel_psl2 hL)
+  have hs := Blueprint.LieModel.isSimpleGroup_psl_two hL
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (nonabelian_of_lieModel_psl2 hL)
   rw [eq_bot_iff]
   rintro z ⟨hzK, hzZ⟩
   rw [mem_bot]
@@ -163,7 +138,7 @@ theorem inf_center_eq_bot [Finite G] (hO : pPrimeCore 2 G = ⊥) {K : Subgroup G
   have hkO : k ∈ pPrimeCore 2 ↥K := (QuotientGroup.eq_one_iff k).mp hk
   have hodd : Nat.Coprime 2 (orderOf k) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.orderOf_dvd_natCard _ hkO) pPrimeCore_coprime_card
-  obtain ⟨j, hj⟩ := (IsPGroup.iff_orderOf.mp (center_isPGroup hO)) ⟨z, hzZ⟩
+  obtain ⟨j, hj⟩ := (IsPGroup.iff_orderOf.mp (OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO)) ⟨z, hzZ⟩
   have hkz : orderOf k = orderOf z := (Subgroup.orderOf_coe k).symm
   have hzz : orderOf (⟨z, hzZ⟩ : center G) = orderOf z :=
     (Subgroup.orderOf_coe (⟨z, hzZ⟩ : center G)).symm
@@ -248,7 +223,7 @@ theorem catalog_or_chevalley [Finite G] (hq : IsQuasisimple G) (hO : pPrimeCore 
   cases hY with
   | base hb =>
     obtain ⟨t, n, f, hm⟩ := hb
-    exact Or.inr ⟨t, n, f, GSThmB.OddQuot.lieModel_of_equiv e'.symm hm⟩
+    exact Or.inr ⟨t, n, f, Blueprint.LieModel.of_mulEquiv e'.symm hm⟩
   | blowup _ hcat _ =>
     exact Or.inl ((SectionRank.catalog_congr e').mpr hcat)
 

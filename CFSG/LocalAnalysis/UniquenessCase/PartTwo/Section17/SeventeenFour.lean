@@ -13,6 +13,8 @@ public import CFSG.Dihedral.DisconnectedInvolutionGraph.CoprimeFixedIndex
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DataKParam
 public import CFSG.GroupTheory.TwoResidualOddOrder
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyThree
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
 
 public section
 
@@ -52,12 +54,6 @@ private theorem le_of_sup_eq_of_uniqueMax {M L T L₁ L₂ : Subgroup G} (hU : U
   have hLM : L ⊔ T ≤ M := uniqueMax_le hU
   have h : L₁ ⊔ L₂ ≤ M := hsup ▸ hLM
   exact ⟨le_sup_left.trans h, le_sup_right.trans h⟩
-
-private theorem isStronglyPEmbedded_of_k_eq_one (D : Data G) (hk : D.k = 1) :
-    CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 D.M := by
-  by_contra hns
-  have h2 : D.k = 2 := D.k_eq_two_iff.2 hns
-  omega
 
 theorem seventeen_four_v0eq1 (D : Data G) (h111 : W3Thm111 G) (h126 : R126 D)
     (h618 : W3_6_18 G) {V₀ V : Subgroup G} (hV : Hyp125 D V₀ V)
@@ -128,8 +124,8 @@ private theorem card_sylow_two_eq_pcore {L T : Subgroup G} (hTL : T ≤ L) (hSyl
   obtain ⟨m, hm⟩ : ∃ m, Nat.card T = Nat.card (pCoreOf 2 L) * m :=
     Subgroup.card_dvd_of_le hO2T
   have hrel : T.relIndex L * Nat.card T = Nat.card L := by
-    have h := CFSG.DisconnectedInvolutionGraph.Helpers.relIndex_mul_card_inf
-      (subgroup := T) (ambient := L)
+    have h := Subgroup.relIndex_mul_card
+      (H := T) (K := L)
     rwa [inf_eq_left.mpr hTL] at h
   have hmul : m * T.relIndex L = 6 := by
     have h1 : Nat.card (pCoreOf 2 L) * (m * T.relIndex L) = Nat.card (pCoreOf 2 L) * 6 := by
@@ -201,7 +197,7 @@ private theorem exists_order_three_subgroup {K T : Subgroup G} (hTK : T ≤ K)
     have h := Subgroup.disjoint_of_coprime_natCard hcop
     rwa [disjoint_iff_inf_le, le_bot_iff] at h
   have hcardXT : Nat.card ↥((X : Set G) * (T : Set G)) = Nat.card K := by
-    have h1 := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf X T
+    have h1 := card_setMul_mul_card_inf X T
     have h2 : Nat.card ↥(X ⊓ T) = 1 := by rw [hXinfT, Subgroup.card_bot]
     rw [h2, mul_one] at h1
     rw [h1, hXcard]
@@ -218,7 +214,7 @@ private theorem exists_order_three_subgroup {K T : Subgroup G} (hTK : T ≤ K)
     rintro _ ⟨a, ha, b, hb, rfl⟩
     exact K.mul_mem (hTK ha) (hXle hb)
   have hcardTX : Nat.card ↥((T : Set G) * (X : Set G)) = Nat.card K := by
-    have h1 := CFSG.GroupTheory.FT63ChII.card_setMul_mul_card_inf T X
+    have h1 := card_setMul_mul_card_inf T X
     have h2 : Nat.card ↥(T ⊓ X) = 1 := by rw [inf_comm, hXinfT, Subgroup.card_bot]
     rw [h2, mul_one] at h1
     rw [h1, hXcard]
@@ -419,7 +415,7 @@ theorem seventeen_four_of_bBound (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D
     apply hLbar_ne
     have hle : barSub V₀ V hV.isElemAbelian L ≤
         barSub V₀ V hV.isElemAbelian (UC22.conjClosure D.M L) :=
-      barSub_mono V₀ V hV.isElemAbelian (TwelveTwentyThree.le_conjClosure D.M L)
+      barSub_mono V₀ V hV.isElemAbelian (InS3.Campbell340.le_conjClosure_self D.M L)
     exact le_bot_iff.mp (hle.trans (le_of_eq hbot))
   have hfix : fixV (barSub V₀ V hV.isElemAbelian (UC22.conjClosure D.M L)) = ⊥ :=
     SeventeenFour.fixV_conjClosure_eq_bot_of_ne_bot D hV hV0 hL.1.le hH

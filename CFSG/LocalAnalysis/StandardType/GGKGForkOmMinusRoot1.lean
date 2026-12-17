@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGKGForkLayerGen
 public import CFSG.LocalAnalysis.StandardType.GGOmegaMinusRootGenWeyl
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -11,14 +12,6 @@ namespace CFSG.StandardType
 open CFSG.SeitzReduction CFSG.SeitzReduction.SymplecticPilot SpCoord Multiplicative TableBSymp
 
 abbrev ggKGOmM_Idx (m : ℕ) : Type := Fin (m + 1 - 1) ⊕ Fin (m + 1 - 1) ⊕ Fin 2
-
-private theorem ggKGOmM_exists_ne_zero_col {K : Type} [Field K] {ι : Type} [Fintype ι]
-    [DecidableEq ι] (g : GL ι K) (x : ι) : ∃ y, (g : Matrix ι ι K) y x ≠ 0 := by
-  by_contra h
-  push Not at h
-  have h1 := congrFun (congrFun g.inv_mul x) x
-  rw [Matrix.mul_apply, Matrix.one_apply_eq] at h1
-  simp [h] at h1
 
 private theorem ggKGOmM_weight_eq_of_mul_eq {K : Type} [Field K] {m : ℕ} {t t' : Fin m → Kˣ}
     {g : GL (ggKGOmM_Idx m) K} (h : g * kOmMDiag K m t = kOmMDiag K m t' * g)

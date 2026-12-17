@@ -32,7 +32,7 @@ theorem gen45W_of_type (h : SextetType L A) :
     ∃ a₁ ∈ A, a₁ ≠ 1 ∧
       Subgroup.closure {x : G | x ∈ A ∧ x ∈ egOrb L A a₁ ∧ a₁ * x ∈ egOrb L A a₁} = A := by
   obtain ⟨hAL, e, he⟩ := h
-  obtain ⟨hgs, hA1, hA1l, hX, hcov⟩ := Certificates.certificate24847
+  obtain ⟨hgs, hA1, hA1l, hX, hcov⟩ := CertificateChecks.Batch24847.qdGen45Data_0
   have hnorm : ∀ g ∈ qdGens, QdNorm g := fun g hg => (hgs g hg).norm
   have horb : ∀ y ∈ qdReach qdGens qdA1 qdDepth, qdIota e y ∈ egOrb L A (qdIota e qdA1) := by
     intro y hy

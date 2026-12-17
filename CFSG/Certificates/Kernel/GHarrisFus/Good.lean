@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.GHarrisFus.Defs
 public import Certificates.Data.Kernel.GHarrisFus.GoodDefs
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisFusSound
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisFusDataA
+import CFSG.Init.Prelude
 
 public section
 
@@ -11,22 +12,11 @@ open CFSG.ComponentClassification.GHarris.SCert CFSG.KC.Enum
 
 namespace CFSG.KC.GHFus.Good
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem and'_eq (a b : Bool) : _root_.Bool.and a b = (a && b) := by cases a <;> cases b <;> rfl
-
-theorem or'_eq (a b : Bool) : _root_.Bool.or a b = (a || b) := by cases a <;> cases b <;> rfl
-
 theorem recOr_any (P : Nat → Bool) (l : List Nat) :
     List.rec (motive := fun _ => Bool) false (fun s _ ih => P s || ih) l = l.any P := by
   induction l with
   | nil => rfl
   | cons s l ih => rw [List.any_cons, ← ih]
-
-theorem enc_inj {a b : SE} (h : a.enc = b.enc) : a = b := by
-  rw [← SE.dec_enc a, ← SE.dec_enc b, h]
 
 variable {dm mv CT Q : Nat} {q : Array SE}
 
@@ -34,7 +24,7 @@ theorem evalFrom_cons (acc i : Nat) (w : List Nat) :
     evalFrom dm mv Q acc (i :: w) =
       evalFrom dm mv Q (mulK dm mv acc (Nat.land (Nat.shiftRight Q i) 511)) w := by
   unfold evalFrom
-  exact strictN_eq _ _
+  exact CFSG.KS.PF.strictN_eqP _ _
 
 theorem evalFrom_enc (hmul : ∀ a b : SE, mulK dm mv a.enc b.enc = (a * b).enc)
     (hQ : ∀ i < 4, Nat.land (Nat.shiftRight Q (9 * i)) 511 = (q.getD i 1).enc)
@@ -157,7 +147,7 @@ theorem goodAZ_of (hmul : ∀ a b : SE, mulK dm mv a.enc b.enc = (a * b).enc)
   have eb := img_enc hmul hQ hw (by norm_num) e4
   have ec := img_enc hmul hQ hw (by norm_num) e2
   unfold goodAZK at h
-  simp only [strictB_eq, recOr_any, Bool.and_eq_true, Bool.or_eq_true,
+  simp only [CFSG.KS.PF.strictB_eqP, recOr_any, Bool.and_eq_true, Bool.or_eq_true,
     List.any_eq_true] at h
   obtain ⟨h1, h2, h3, s, hs, hs1, hs2⟩ := h
   have es := codesB_mem hwit hs
@@ -199,7 +189,7 @@ theorem goodA34_of (hmul : ∀ a b : SE, mulK dm mv a.enc b.enc = (a * b).enc)
   have ed := img_enc hmul hQ hw (by norm_num) e4
   have ha1' := (beq_iff_eq.mp ha1).symm
   unfold goodA34K at h
-  simp only [strictB_eq, recOr_any, Bool.and_eq_true, Bool.or_eq_true,
+  simp only [CFSG.KS.PF.strictB_eqP, recOr_any, Bool.and_eq_true, Bool.or_eq_true,
     List.any_eq_true] at h
   obtain ⟨h1, h2, h3, s, hs, hs1, hs2, hs3, w, hw', hs4⟩ := h
   have es := codesB_mem hwit hs

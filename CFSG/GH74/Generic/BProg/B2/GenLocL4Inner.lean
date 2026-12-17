@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4Ext
 public import CFSG.GH74.Generic.BProg.B2.GenLocDiag
 public import CFSG.GH74.Generic.BProg.B2.GenLoc4Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -105,26 +106,12 @@ theorem gammaAct_eq_of_range_eq {A A' : Type} [Group A] [Group A'] [Finite A] [F
     rfl
   rw [h1, h2, h3 _ _ h]
 
-theorem gammaAct_eq_top_of_conj {A : Type} [Group A] (α : A →* MulAut J) (β : MulAut J)
-    (h : gammaAct ((MulAut.conj β).toMonoidHom.comp α) = ⊤) : gammaAct α = ⊤ := by
-  let α' : A →* MulAut J := (MulAut.conj β).toMonoidHom.comp α
-  have hc : ∀ a x, α' a (β x) = β (α a x) := by
-    intro a x
-    change (β * α a * β⁻¹) (β x) = β (α a x)
-    simp
-  have h2 := GenLocBasic.gammaAct_map_equiv (β : J ≃* J) α α' hc
-  have h4 : (gammaAct α).map (β : J ≃* J).toMonoidHom = ⊤ := h2.symm.trans h
-  have h5 := Subgroup.comap_map_eq_self_of_injective (f := (β : J ≃* J).toMonoidHom)
-    (β : J ≃* J).injective (gammaAct α)
-  rw [h4, Subgroup.comap_top] at h5
-  exact h5.symm
-
 theorem gammaAct_eq_top_of_range_conj {A A' : Type} [Group A] [Group A'] [Finite A] [Finite A']
     (hA : CFSG.IsElementaryAbelian 2 A) (hA' : CFSG.IsElementaryAbelian 2 A')
     (α : A →* MulAut J) (α' : A' →* MulAut J) (β : MulAut J)
     (h : α'.range = α.range.map (MulAut.conj β).toMonoidHom) (htop : gammaAct α' = ⊤) :
     gammaAct α = ⊤ := by
-  refine gammaAct_eq_top_of_conj α β ?_
+  refine GenLocL3Lin.gammaAct_eq_top_of_conj α β ?_
   rw [gammaAct_eq_of_range_eq hA hA' _ α' (by rw [MonoidHom.range_comp, h])]
   exact htop
 
@@ -212,7 +199,7 @@ theorem gammaAct_of_commuting_squares [Finite F] (hF : ringChar F ≠ 2) {A : Ty
     rw [hS₁] at hs
     exact hs
   have hA₁ : CFSG.IsElementaryAbelian 2 ↥S₁ := by
-    refine WeakSigGen.isElementaryAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
+    refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
     · obtain ⟨x, hx, rfl⟩ := hS₁mem u hu
       obtain ⟨y, hy, rfl⟩ := hS₁mem v hv
       rw [← map_mul, ← map_mul, hcomm₀ x hx y hy]
@@ -289,11 +276,6 @@ section Inner
               ((y⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)) →
         (x * y : Matrix (Fin 4) (Fin 4) F) = -(y * x : Matrix (Fin 4) (Fin 4) F) →
         gammaAct α = ⊤
-
-theorem not_isSquare_neg_one [Finite F] (hF4 : Nat.card F % 4 = 3) : ¬ IsSquare (-1 : F) := by
-  have := Fintype.ofFinite F
-  rw [FiniteField.isSquare_neg_one_iff, ← Nat.card_eq_fintype_card, hF4]
-  simp
 
 theorem gammaAct_sl4_inner_of_quat [Finite F] (hF : ringChar F ≠ 2) (hF4 : Nat.card F % 4 = 3)
     (h7 : 7 ≤ Nat.card F) (hQuat : Sl4QuatStmt F) {A : Type} [Group A] [Finite A]

@@ -57,7 +57,7 @@ theorem transvectionModel_of_rep {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
   obtain ⟨hLeq, hshape⟩ := shape_of_perfect_index_two Module.finrank_pos ρ.range (L.map ρ)
     ⟨_, (by
       rintro _ ⟨g, -, rfl⟩
-      exact isF2Transvection_conj htr g), range_eq_closure_conj ρ s hgen⟩
+      exact CGT.PushingUpLit.CGT6.isF2Transvection_conj htr g), range_eq_closure_conj ρ s hgen⟩
     (fun P hP => hirr P fun m w hw => hP (ρ m) ⟨m, rfl⟩ w hw)
     (Subgroup.map_le_range ρ L) hidx hperf' hne
   refine ⟨hLeq, ⟨s, rfl⟩, htr, ?_, ?_, ?_, ?_, hshape⟩
@@ -65,12 +65,5 @@ theorem transvectionModel_of_rep {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
   · rw [← hLeq]; exact hidx
   · rw [← hLeq]; exact hperf'
   · rw [← hLeq]; exact hne
-
-theorem nonempty_mulEquiv_of_ker_eq {A B C : Type*} [Group A] [Group B] [Group C]
-    (f : A →* B) (g : A →* C) (hf : Function.Surjective f) (hg : Function.Surjective g)
-    (h : f.ker = g.ker) : Nonempty (B ≃* C) :=
-  ⟨(QuotientGroup.quotientKerEquivOfSurjective f hf).symm.trans
-    ((QuotientGroup.quotientMulEquivOfEq h).trans
-      (QuotientGroup.quotientKerEquivOfSurjective g hg))⟩
 
 end CFSG.HardMathSupport.Curtis.Coordinator.PLType

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23NeDefs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,25 +12,12 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem c23ne_pairconj_mem_cTilde {M V₀ V : Subgroup G} {x : G} :
-    x ∈ F11.CTilde M V₀ V ↔
-      x ∈ M ∧ x ∈ Subgroup.normalizer (V₀ : Set G) ∧ ∀ v ∈ V, x * v * x⁻¹ * v⁻¹ ∈ V₀ := by
-  unfold F11.CTilde
-  simp only [Subgroup.mem_iInf]
-  constructor
-  · intro h
-    have h1 := h 1 V.one_mem
-    exact ⟨h1.1, h1.2.1, fun v hv => (h v hv).2.2⟩
-  · rintro ⟨h1, h2, h3⟩ v hv
-    exact ⟨h1, h2, h3 v hv⟩
-
-omit [Finite G] in
 theorem c23ne_cTilde_conj (M Y V : Subgroup G) (g : G) :
     F11.CTilde (conjSubgroup M g) (conjSubgroup Y g) (conjSubgroup V g) =
       conjSubgroup (F11.CTilde M Y V) g := by
   ext x
   rw [mem_conjSubgroup_iff]
-  simp only [c23ne_pairconj_mem_cTilde]
+  simp only [c23ne_mem_cTilde_iff]
   constructor
   · rintro ⟨hxM, hxN, hx⟩
     refine ⟨mem_conjSubgroup_iff.1 hxM, ?_, ?_⟩
@@ -77,41 +65,6 @@ private theorem c23ne_pairconj_commElt_conj (W : Subgroup G) (t g : G) :
       rwa [h]
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
       group
-
-omit [Finite G] in
-private theorem c23ne_pairconj_mSub_conjSubgroup (A : Subgroup G) (g : G) :
-    mSub (conjSubgroup A g) = mSub A := by
-  unfold mSub rk
-  rw [E3.card_conjSubgroup]
-
-omit [Finite G] in
-private theorem c23ne_pairconj_centralizer_singleton_conj (w g : G) :
-    conjSubgroup (Subgroup.centralizer ({g * w * g⁻¹} : Set G)) g =
-      Subgroup.centralizer ({w} : Set G) := by
-  ext x
-  rw [mem_conjSubgroup_iff, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' : g * (x * w) * g⁻¹ = g * (w * x) * g⁻¹ := by
-      calc g * (x * w) * g⁻¹ = (g * x * g⁻¹) * (g * w * g⁻¹) := by group
-        _ = (g * w * g⁻¹) * (g * x * g⁻¹) := h
-        _ = g * (w * x) * g⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h')
-  · intro h
-    calc (g * x * g⁻¹) * (g * w * g⁻¹) = g * (x * w) * g⁻¹ := by group
-      _ = g * (w * x) * g⁻¹ := by rw [h]
-      _ = (g * w * g⁻¹) * (g * x * g⁻¹) := by group
-
-omit [Finite G] in
-private theorem c23ne_pairconj_mul_comm_conj {t y g : G}
-    (h : (g * t * g⁻¹) * (g * y * g⁻¹) = (g * y * g⁻¹) * (g * t * g⁻¹)) :
-    t * y = y * t := by
-  have h' : g * (t * y) * g⁻¹ = g * (y * t) * g⁻¹ := by
-    calc g * (t * y) * g⁻¹ = (g * t * g⁻¹) * (g * y * g⁻¹) := by group
-      _ = (g * y * g⁻¹) * (g * t * g⁻¹) := h
-      _ = g * (y * t) * g⁻¹ := by group
-  exact mul_left_cancel (mul_right_cancel h')
 
 omit [Finite G] in
 private theorem c23ne_pairconj_mQuot_conj {M Y V N₁ N₂ : Subgroup G} (g : G)
@@ -188,11 +141,11 @@ theorem c23ne_pair_conj {M V₀ V N₁ N₂ Y : Subgroup G} (g : G) (h : C23NePa
     exact (Subgroup.map_sup N₁ N₂ (MulAut.conj g⁻¹).toMonoidHom).symm
   · rw [← h.inf]
     exact (E3.conjSubgroup_inf N₁ N₂ g).symm
-  · rw [c23ne_pairconj_mSub_conjSubgroup V g]; exact h.rank_V
-  · rw [c23ne_pairconj_mSub_conjSubgroup N₁ g]; exact h.rank_N₁
-  · rw [c23ne_pairconj_mSub_conjSubgroup N₂ g]; exact h.rank_N₂
-  · rw [c23ne_pairconj_mSub_conjSubgroup V₀ g]; exact h.rank_V₀
-  · rw [c23ne_pairconj_mSub_conjSubgroup Y g]; exact h.rank_Y
+  · rw [c23a_mSub_conjSubgroup V g]; exact h.rank_V
+  · rw [c23a_mSub_conjSubgroup N₁ g]; exact h.rank_N₁
+  · rw [c23a_mSub_conjSubgroup N₂ g]; exact h.rank_N₂
+  · rw [c23a_mSub_conjSubgroup V₀ g]; exact h.rank_V₀
+  · rw [c23a_mSub_conjSubgroup Y g]; exact h.rank_Y
   · rintro m' hm'
     have hm : g * m' * g⁻¹ ∈ M := mem_conjSubgroup_iff.1 hm'
     have e₁ : conjSubgroup (conjSubgroup N₁ g) m' =
@@ -220,7 +173,7 @@ theorem c23ne_pair_conj {M V₀ V N₁ N₂ Y : Subgroup G} (g : G) (h : C23NePa
       apply hw1
       have h2 : g * w * g⁻¹ = g * 1 * g⁻¹ := by simpa using h1
       exact mul_left_cancel (mul_right_cancel h2)
-    rw [← c23ne_pairconj_centralizer_singleton_conj w g]
+    rw [← c23a_centralizer_singleton_conj w g]
     exact E3.conjSubgroup_mono_left g (h.cent (g * w * g⁻¹) hw₀ hw₀1)
   · rintro t' ht' ht'2 ht'V ht'm
     have ht : g * t' * g⁻¹ ∈ M := mem_conjSubgroup_iff.1 ht'
@@ -234,35 +187,35 @@ theorem c23ne_pair_conj {M V₀ V N₁ N₂ Y : Subgroup G} (g : G) (h : C23NePa
       intro hV
       apply ht'V
       have h1 := E3.conjSubgroup_mono_left g hV
-      rwa [c23ne_pairconj_centralizer_singleton_conj t' g] at h1
+      rwa [c23a_centralizer_singleton_conj t' g] at h1
     have htm : mSub (commElt V (g * t' * g⁻¹)) ≤ 2 := by
       have h1 := ht'm
       rwa [c23ne_pairconj_commElt_conj V t' g,
-        c23ne_pairconj_mSub_conjSubgroup (commElt V (g * t' * g⁻¹)) g] at h1
+        c23a_mSub_conjSubgroup (commElt V (g * t' * g⁻¹)) g] at h1
     rcases h.oneSided (g * t' * g⁻¹) ht ht2 htV htm with ⟨h1, hY⟩ | ⟨h2, hinf, hblock⟩
     · left
       refine ⟨?_, ?_⟩
       · rwa [c23ne_pairconj_commElt_conj V t' g,
-          c23ne_pairconj_mSub_conjSubgroup (commElt V (g * t' * g⁻¹)) g]
+          c23a_mSub_conjSubgroup (commElt V (g * t' * g⁻¹)) g]
       · rw [c23ne_pairconj_commElt_conj V t' g, hY]
     · right
       refine ⟨?_, ?_, ?_⟩
       · rwa [c23ne_pairconj_commElt_conj V t' g,
-          c23ne_pairconj_mSub_conjSubgroup (commElt V (g * t' * g⁻¹)) g]
+          c23a_mSub_conjSubgroup (commElt V (g * t' * g⁻¹)) g]
       · rw [c23ne_pairconj_commElt_conj V t' g, ← E3.conjSubgroup_inf, hinf,
           E3.conjSubgroup_bot]
       · rcases hblock with ⟨hcomm, hle⟩ | ⟨hcomm, hle⟩
         · left
           refine ⟨?_, ?_⟩
           · intro y hy
-            exact c23ne_pairconj_mul_comm_conj
+            exact c23a_mul_comm_conj
               (hcomm (g * y * g⁻¹) (mem_conjSubgroup_iff.1 hy))
           · rw [c23ne_pairconj_commElt_conj V t' g]
             exact E3.conjSubgroup_mono_left g hle
         · right
           refine ⟨?_, ?_⟩
           · intro y hy
-            exact c23ne_pairconj_mul_comm_conj
+            exact c23a_mul_comm_conj
               (hcomm (g * y * g⁻¹) (mem_conjSubgroup_iff.1 hy))
           · rw [c23ne_pairconj_commElt_conj V t' g]
             exact E3.conjSubgroup_mono_left g hle

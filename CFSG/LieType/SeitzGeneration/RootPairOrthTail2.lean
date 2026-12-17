@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.RootPairOrthGen
 public import CFSG.LieType.SeitzGeneration.RootPairOrthTailCenter
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -121,7 +122,7 @@ theorem HypCoord.phi_tail_tail (h2 : (2 : K) ≠ 0) (hQk : ∀ a, Q (Pi.single a
       Phi Q g μ (Pi.single r 1) (Pi.single s 1) x₀ y₀ ∈ k := fun r s hrs =>
     S.phi_row_ext h2 hQk hcol hrs
   have hc2 : polar Q (Pi.single t 1 : Fin d → K) (Pi.single t 1) ≠ 0 := by
-    rw [polar_self_eq_two_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     exact mul_ne_zero h2 (hQT t ht)
   have hxy := hcol2 _ _ (IsTail2.mk ha hj hja hjs ht ht')
   have hpw : ∀ u : Fin d → K, polar Q (wT Q t t') u =

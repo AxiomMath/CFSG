@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item413Eigen
 import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 public import CFSG.RankThree.PartTwo.Sec4.Item413AutGen
 public import CFSG.RankThree.PartTwo.Sec4.Item47CasesEven
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -139,13 +140,6 @@ theorem card_le_27_of_det {K : Type} [Field K] [Finite K] (h3 : (3 : K) ≠ 0)
     Nat.card P ≤ 27 := by
   have := card_le_of_det_eq_one h3 0 P hcomm hexp hdet
   simpa using this
-
-theorem pow_four_of_det_scalar {K : Type} [Field K] {c : Kˣ}
-    (h : ((GeneralLinearGroup.scalar (Fin 4) c : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).det =
-      1) : c ^ 4 = 1 := by
-  have h' : GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 4) c) = 1 :=
-    Units.ext (by rw [GeneralLinearGroup.val_det_apply, h, Units.val_one])
-  rwa [GeneralLinearGroup.det_scalar, Fintype.card_fin] at h'
 
 theorem rankL4_holds : ∀ (p : ℕ) [Fact p.Prime], 3 < p → p % 3 = 2 →
     CFSG.pRank 3 (projSL 4 (GaloisField p 1) ⧸

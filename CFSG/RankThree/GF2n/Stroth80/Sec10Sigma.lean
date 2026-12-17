@@ -153,7 +153,7 @@ private theorem pi_comm_action (hc : Ctx M Q Z B) {K : Type} [Field K] [CharP K 
     simp only [commutatorElement_def]
     group
   rw [e, M₀.π_mul _ hx _ hx'd, hφπ ⟨d, hd⟩ _ (Q.inv_mem hx), M₀.pi_inv hx, map_neg, hneg,
-    sub_eq_add_neg, hneg, LinearEquiv.coe_coe, add_comm]
+    sub_eq_add_neg, hneg, LinearEquiv.coe_toLinearMap, add_comm]
 
 omit [Finite G] in
 private theorem pi_Ut_mem_range (hc : Ctx M Q Z B) {t : G} (ht : Good103 M Q Z B t)
@@ -453,7 +453,7 @@ theorem Good103.comm_Ut_or_of_SL2 (h34 : Stroth34Statement) (h311a : Stroth311aS
   have hτeq : τ = φ ⟨t, hc.LB_le_H0 ht.1.mem_LB⟩ := rfl
   have hτπ : ∀ x ∈ Q, M₀.π (t * x * t⁻¹) = τ (M₀.π x) := fun x hx => hφπ tH x hx
   have hτB : ∀ e f, M₀.B (τ e) (τ f) = M₀.B e f := fun e f =>
-    quadModel_B_iso M₀ τ (hφQf tH) e f
+    LinFour.B_eq_of_Qf_eq M₀ τ (hφQf tH) e f
   have hτ2 : ∀ e, τ (τ e) = e := by
     have h := hc.actionHom_sq_eq_one φ hφQ ht.1.mem_LB
     intro e
@@ -469,7 +469,7 @@ theorem Good103.comm_Ut_or_of_SL2 (h34 : Stroth34Statement) (h311a : Stroth311aS
     exact mem_imgSub.mpr (M₀.pi_mem_img haV (hc.Vt_le_Q t haV))
   have hVmem : ∀ v, v ∈ V ↔ v ∈ M₀.img (Vt M (LB M Q B) B Z t) := fun v => Iff.rfl
   have hρB : ∀ h e f, M₀.B (φ h e) (φ h f) = M₀.B e f :=
-    fun h e f => quadModel_B_iso M₀ (φ h) (hφQf h) e f
+    fun h e f => LinFour.B_eq_of_Qf_eq M₀ (φ h) (hφQf h) e f
   exact comm_Ut_or_of_model h34 H ht hm hs hD hD₀ hDnorm hD₀U hcard hDH0 hD₀H0
     hM hφπ (V := V) b hb τ hτeq hτπ hτB hτ2 hNV hVA hVmem hρB hK
 end CFSG.RankThree.GF2n.Stroth80

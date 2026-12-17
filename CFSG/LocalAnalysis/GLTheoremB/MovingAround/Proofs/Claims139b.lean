@@ -11,6 +11,11 @@ public import CFSG.LocalAnalysis.ComponentInitial.BinaryNonsingularStabilizer
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16FactsA6Model
 public import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
 import all CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec13a
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,7 +30,7 @@ variable {Q : Type} [Group Q] [Finite Q]
 theorem exists_isMaxEA {p : ℕ} (hp : p.Prime) (Y : Subgroup Q) : ∃ E, Sec13h.IsMaxEA p Y E := by
   obtain ⟨E, hEY, hE, hcard⟩ := CFSG.SectionRank.exists_pRank hp.one_lt Y
   refine ⟨E, hEY, hE, fun F hFY hF => ?_⟩
-  rw [hcard, Claims139.card_eq_pow_pRank hp hF]
+  rw [hcard, Claims1116.card_eq_pow_pRank' hp hF]
   exact Nat.pow_le_pow_right hp.pos (CFSG.SectionRank.pRank_mono hp.one_lt hFY)
 
 theorem card_le_of_split {p : ℕ} {Y C B : Subgroup Q}
@@ -112,14 +117,14 @@ theorem card_le_of_split {p : ℕ} {Y C B : Subgroup Q}
     exact huniq _ (Y.mul_mem hy hy') _ (Y.mul_mem hy' hy) _ (C.mul_mem hc hc') _
       (C.mul_mem hc' hc) h1
   have hP₁ : IsElemAbelian p P₁ := by
-    refine isElemAbelian_of_comm_pow (fun x hx y hy => ?_) (fun x hx => ?_)
+    refine GLTheoremA.elemAbelian_of_comm_exp (fun x hx y hy => ?_) (fun x hx => ?_)
     · obtain ⟨hxY, c, hc, hxc⟩ := hx
       obtain ⟨hyY, d, hd, hyd⟩ := hy
       exact (hcomm x hxY c hc hxc y hyY d hd hyd).1
     · obtain ⟨hxY, c, hc, hxc⟩ := hx
       exact (hpow x hxY c hc hxc).1
   have hP₂ : IsElemAbelian p P₂ := by
-    refine isElemAbelian_of_comm_pow (fun x hx y hy => ?_) (fun x hx => ?_)
+    refine GLTheoremA.elemAbelian_of_comm_exp (fun x hx y hy => ?_) (fun x hx => ?_)
     · obtain ⟨hxC, a, ha, hax⟩ := hx
       obtain ⟨hyC, b, hb, hby⟩ := hy
       exact (hcomm a ha x hxC hax b hb y hyC hby).2
@@ -133,15 +138,15 @@ theorem card_le_of_split {p : ℕ} {Y C B : Subgroup Q}
     exact (P₁ ⊔ P₂).mul_mem (Subgroup.mem_sup_left ⟨hy, c, hc, hb⟩)
       (Subgroup.mem_sup_right ⟨hc, y, hy, hb⟩)
   have hBeq : B = P₁ ⊔ P₂ :=
-    Subgroup.eq_of_le_of_card_ge hBP (hmax _ (Claims137.isElemAbelian_sup hP₁ hP₂ hc12))
+    Subgroup.eq_of_le_of_card_ge hBP (hmax _ (RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hP₁ hP₂ hc12))
   have hcB : Nat.card ↥B = Nat.card ↥P₁ * Nat.card ↥P₂ := by
     rw [hBeq]
-    exact Claims137.card_sup_of_comm hc12 hbot12
+    exact card_sup_of_commute_of_inf hc12 hbot12
   have hP₁B : P₁ ≤ B ⊓ Y := le_inf (hBeq ▸ le_sup_left) hP₁Y
   have hcE : ∀ x ∈ E, ∀ y ∈ P₂, x * y = y * x := fun x hx y hy => hYC x (hEY hx) y hy.1
   have hbotE : E ⊓ P₂ = ⊥ := le_bot_iff.1 (hYC1 ▸ inf_le_inf hEY hP₂C)
-  have h1 := hmax _ (Claims137.isElemAbelian_sup hE hP₂ hcE)
-  rw [Claims137.card_sup_of_comm hcE hbotE, hcB] at h1
+  have h1 := hmax _ (RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hE hP₂ hcE)
+  rw [card_sup_of_commute_of_inf hcE hbotE, hcB] at h1
   have hpos : 0 < Nat.card ↥P₂ := Nat.card_pos
   exact (Nat.le_of_mul_le_mul_right h1 hpos).trans (Subgroup.card_le_of_le hP₁B)
 
@@ -236,7 +241,7 @@ theorem conjMaxEA_sSup {p : ℕ} (hp : p.Prime) {𝒞 : Set (Subgroup Q)}
     by_cases hLL : L = L'
     · subst hLL
       exact CFSG.Open.IsElemAbelian.comm (hF L).2.1 hx hy
-    · exact Claims139.mul_comm_of_ne_comp (hc𝓛 L hL) (hc𝓛 L' hL') hLL ((hF L).1 hx) ((hF L').1 hy)
+    · exact RankFourTheoremC.PEmpty.P64Asm.component_commute (hc𝓛 L hL) (hc𝓛 L' hL') hLL ((hF L).1 hx) ((hF L').1 hy)
   obtain ⟨-, hEA, hbound, hcj⟩ := Claims137.conj_join 𝓛
     (fun L hL L' hL' => le_normalizer_of_comp (hc𝓛 L hL) (hc𝓛 L' hL'))
     (fun L hL S hS hLS => by
@@ -265,7 +270,7 @@ theorem conjMaxEA_sSup {p : ℕ} (hp : p.Prime) {𝒞 : Set (Subgroup Q)}
       rw [← hY']
       exact Subgroup.map_subtype_le F'
     · rw [hcardmap, ← hEFc]
-      exact hm _ (CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_subgroupOf hEA Y)
+      exact hm _ (IsElemAbelian.subgroupOf hEA Y)
   obtain ⟨g, hg, hgE⟩ := hcj (F₁.map Y.subtype) (F₂.map Y.subtype)
     (by rw [← hY']; exact Subgroup.map_subtype_le F₁) (by rw [← hY']; exact Subgroup.map_subtype_le F₂)
     (CFSG.SectionRank.isElemAbelian_map hF₁ _) (CFSG.SectionRank.isElemAbelian_map hF₂ _)
@@ -324,7 +329,7 @@ theorem exists_mul_centralizer {𝒞 𝒞₀ : Set (Subgroup Q)} (h0 : 𝒞₀ �
     rintro rfl
     exact hX.2 hX₀
   rw [hsplit] at hy
-  obtain ⟨a, ha, c, hc, rfl⟩ := Lemma137.mem_sup_of_comm
+  obtain ⟨a, ha, c, hc, rfl⟩ := sup_eq_mul_of_comm
     (fun a ha c hc => Subgroup.mem_centralizer_iff.1 (hle hc) a ha) y hy
   refine ⟨a, ha, ?_⟩
   rw [inv_mul_cancel_left]
@@ -333,23 +338,6 @@ theorem exists_mul_centralizer {𝒞 𝒞₀ : Set (Subgroup Q)} (h0 : 𝒞₀ �
 end QLevel
 
 section Types
-
-theorem isMulCommutative_of_card_le_three {H : Type*} [Group H] [Finite H] (h : Nat.card H ≤ 3) :
-    IsMulCommutative H := by
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  interval_cases hc : Nat.card H
-  · have : Subsingleton H := (Finite.card_le_one_iff_subsingleton).1 hc.le
-    exact ⟨⟨fun a b => Subsingleton.elim _ _⟩⟩
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have := isCyclic_of_prime_card hc
-    infer_instance
-  · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    have := isCyclic_of_prime_card hc
-    infer_instance
-
-theorem isMulCommutative_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : IsMulCommutative Y) : IsMulCommutative X :=
-  ⟨⟨fun a b => e.injective (by rw [map_mul, map_mul]; exact hY.is_comm.comm (e a) (e b))⟩⟩
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.A6Facts CFSG.QuasithinUnique.Unc25K1.A6Model in
 theorem pPowInner_alt6 {p : ℕ} (hp : Odd p) : Inputs71.PPowInner p ↥(alternatingGroup (Fin 6)) := by
@@ -443,9 +431,9 @@ theorem isMulCommutative_commutator_statedSp_one :
     have hsolv : Group.IsSolvable ↥S :=
       CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two
         (by rw [h6]; decide +kernel)
-    exact OmegaFacts.not_isSolvable_of_perfect htop hsolv
+    exact not_isSolvable_of_perfect htop hsolv
   have hlt : Nat.card ↥(commutator ↥S) < 6 := by
-    have := card_lt_of_lt' (lt_top_iff_ne_top.2 hne)
+    have := SignalizerFunctor.Helpers.subgroup_card_strict_mono (lt_top_iff_ne_top.2 hne)
     rwa [Subgroup.card_top, h6] at this
   have hdvd : Nat.card ↥(commutator ↥S) ∣ 6 := by
     rw [← h6]
@@ -457,7 +445,7 @@ theorem isMulCommutative_commutator_statedSp_one :
 
 theorem nonempty_commutator_statedSp_two_mulEquiv :
     Nonempty (↥(commutator ↥(StatedSp 2 (ZMod 2))) ≃* ↥(alternatingGroup (Fin 6))) := by
-  obtain ⟨e0⟩ := OmegaFacts.nonempty_statedSp_two_mulEquiv_perm_six
+  obtain ⟨e0⟩ := HardMathSupport.RichardWeiss.Proving.PLType.nonempty_statedSp_two_mulEquiv_perm_six
   have hmap : (commutator ↥(StatedSp 2 (ZMod 2))).map e0.toMonoidHom =
       alternatingGroup (Fin 6) := by
     rw [_root_.commutator_def, Subgroup.map_commutator,
@@ -521,18 +509,6 @@ section GLevel
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem barX_iSup' {p : ℕ} {C : Subgroup G} {ι : Sort*} (X : ι → Subgroup G)
-    (hX : ∀ i, X i ≤ C) : barX p C (⨆ i, X i) = ⨆ i, barX p C (X i) := by
-  have h1 : (⨆ i, X i).subgroupOf C = ⨆ i, (X i).subgroupOf C := by
-    apply Subgroup.map_injective C.subtype_injective
-    rw [Subgroup.map_iSup]
-    simp only [Subgroup.subgroupOf, Subgroup.map_comap_eq, Subgroup.range_subtype]
-    rw [inf_eq_right.2 (iSup_le hX)]
-    exact iSup_congr fun i => (inf_eq_right.2 (hX i)).symm
-  unfold barX
-  rw [h1, Subgroup.map_iSup]
-
 theorem gLBConj_sSup_le {Q : Type} [Group Q] (q : Q) {S S' : Set (Subgroup Q)}
     (h : ∀ X ∈ S, GLBConj q X ∈ S') : GLBConj q (sSup S) ≤ sSup S' := by
   unfold GLBConj
@@ -540,12 +516,6 @@ theorem gLBConj_sSup_le {Q : Type} [Group Q] (q : Q) {S S' : Set (Subgroup Q)}
   refine sSup_le fun X hX => ?_
   rw [← Subgroup.map_le_iff_le_comap]
   exact le_sSup (h X hX)
-
-theorem center_eq_bot_of_simple {H : Type*} [Group H] [IsSimpleGroup H] (hnc : ¬ IsMulCommutative H) :
-    Subgroup.center H = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center H) with h | h
-  · exact h
-  · exact absurd (Subgroup.center_eq_top_iff.1 h) hnc
 
 @[expose] def kTilde0 (p : ℕ) (M D T : Subgroup G) :
     Set (Subgroup (↥(Nof T) ⧸ GLAPPrimeCore p ↥(Nof T))) :=
@@ -561,7 +531,7 @@ theorem kTilde0_subset (p : ℕ) (M D T : Subgroup G) : kTilde0 p M D T ⊆ kTil
   exact ⟨L, hL, 1, (gLBConj_one _).symm⟩
 
 theorem kBig_le (p : ℕ) (M D T : Subgroup G) : Prop139.KBig p M D T ≤ Nof T :=
-  iSup₂_le fun _ _ => (Sec13d.derivedInf_le _).trans inf_le_left
+  iSup₂_le fun _ _ => (Claims126b.dinf_le _).trans inf_le_left
 
 theorem kBig_le_kstar (p : ℕ) (M D T : Subgroup G) :
     Prop139.KBig p M D T ≤ Claims139.KstarOf p M D T := by
@@ -573,9 +543,9 @@ theorem kBig_le_kstar (p : ℕ) (M D T : Subgroup G) :
 theorem barX_kBig (p : ℕ) (M D T : Subgroup G) :
     barX p (Nof T) (Prop139.KBig p M D T) = sSup (kTilde0 p M D T) := by
   have hle : ∀ L : Subgroup G, (⨆ (_ : Prop139.BigComp p M D L), derivedInf (Nof T ⊓ L)) ≤ Nof T :=
-    fun L => iSup_le fun _ => (Sec13d.derivedInf_le _).trans inf_le_left
+    fun L => iSup_le fun _ => (Claims126b.dinf_le _).trans inf_le_left
   have hle' : ∀ L : Subgroup G, ∀ _ : Prop139.BigComp p M D L, derivedInf (Nof T ⊓ L) ≤ Nof T :=
-    fun L _ => (Sec13d.derivedInf_le _).trans inf_le_left
+    fun L _ => (Claims126b.dinf_le _).trans inf_le_left
   unfold Prop139.KBig
   rw [barX_iSup' _ hle]
   refine le_antisymm (iSup_le fun L => ?_) (sSup_le ?_)
@@ -596,7 +566,7 @@ theorem barX_kstar (p : ℕ) (M D T : Subgroup G) :
   refine le_antisymm (iSup_le fun n => ?_) (sSup_le ?_)
   · rw [barX_iSup' _ (fun hn => hconjN n hn)]
     refine iSup_le fun hn => ?_
-    rw [barX_gLBConj_eq p hn, barX_kBig]
+    rw [HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p hn, barX_kBig]
     refine gLBConj_sSup_le _ ?_
     rintro X ⟨L, hL, rfl⟩
     exact ⟨L, hL, _, rfl⟩
@@ -605,7 +575,7 @@ theorem barX_kstar (p : ℕ) (M D T : Subgroup G) :
     refine le_iSup_of_le (n : G) ?_
     rw [barX_iSup' _ (fun hn => hconjN _ hn)]
     refine le_iSup_of_le n.2 ?_
-    rw [barX_gLBConj_eq p n.2, barX_kBig]
+    rw [HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p n.2, barX_kBig]
     exact gLBConj_mono _ (le_sSup ⟨L, hL, rfl⟩)
 
 theorem kTildeStar_data (h138 : Lemma138Statement) (h137 : Lemma137_ii_iiiStatement)
@@ -618,7 +588,7 @@ theorem kTildeStar_data (h138 : Lemma138Statement) (h137 : Lemma137_ii_iiiStatem
   have := hs
   have : IsSimpleGroup ↥(GLBConj q (barX p (Nof T) (derivedInf (Nof T ⊓ L)))) :=
     (conjEquiv q (barX p (Nof T) (derivedInf (Nof T ⊓ L)))).symm.isSimpleGroup
-  exact center_eq_bot_of_simple fun hab =>
+  exact TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative fun hab =>
     hnc (isMulCommutative_of_mulEquiv (conjEquiv q _) hab)
 
 theorem kt_conj_inner (h133 : Lemma133Statement) (h137 : Lemma137_ii_iiiStatement)
@@ -666,7 +636,7 @@ theorem kt_conj_inner (h133 : Lemma133Statement) (h137 : Lemma137_ii_iiiStatemen
     (Lemma137.dvd_card_of_pPrimeCore_eq_bot hp hPiL.2.1).trans (Subgroup.card_quotient_dvd_card _)
   have hJt1 : 1 ≤ CFSG.Open.pRank p (barX p (Nof T) (Nof T ⊓ L)) := by
     have hBLp : IsPGroup p ↥(B ⊓ L) :=
-      Lemma137.isPGroup_of_isElemAbelian (Lemma137.isElemAbelian_mono (E := B ⊓ L) (F := B)
+      RankThreeTheoremC.isPGroup_of_openIsElemAbelian (l119_isElemAbelian_of_le (H := B ⊓ L) (K := B)
         inf_le_left hBel)
     have hBLN : B ⊓ L ≤ Nof T := inf_le_left.trans hBN
     have h1 : 1 ≤ CFSG.Open.pRank p (barX p (Nof T) (B ⊓ L)) := by
@@ -674,7 +644,7 @@ theorem kt_conj_inner (h133 : Lemma133Statement) (h137 : Lemma137_ii_iiiStatemen
       exact Lemma137.one_le_pRank_of_dvd hp hdvdL
     exact h1.trans (CFSG.SectionRank.pRank_mono hp1 (barX_mono_of_le p (inf_le_inf_right L hBN)))
   have hdvdJt : p ∣ Nat.card ↥(barX p (Nof T) (Nof T ⊓ L)) :=
-    Lemma137.dvd_card_of_one_le_pRank hp hJt1
+    RankFourTheoremC.dvd_card_of_one_le_pRank hp hJt1
   have hJtTypes : (∃ k : ℕ, IsAltType (k * p + 2) ↥(barX p (Nof T) (Nof T ⊓ L))) ∨
       (∃ k : ℕ, Nonempty (↥(barX p (Nof T) (Nof T ⊓ L)) ≃* Equiv.Perm (Fin (k * p)))) ∨
       (∃ (ε : Bool) (n : ℕ), 1 ≤ n ∧ HasFixedPointFreeOrder ε n p ∧
@@ -794,7 +764,7 @@ theorem inputFactKstar139_of_siblings (h138 : Lemma138Statement) :
     rw [hmk]
     exact Subgroup.centralizer_le (SetLike.coe_subset_coe.2 (barX_mono_of_le p inf_le_right)) hc
   have hPp : IsPGroup p ↥(B ⊓ Prop139.KBig p M D T) :=
-    Lemma137.isPGroup_of_isElemAbelian (Lemma137.isElemAbelian_mono inf_le_left hBel)
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (l119_isElemAbelian_of_le inf_le_left hBel)
   obtain ⟨c, hcK, hcO⟩ := exists_centralizer_of_bar hp hKsN hNKs (inf_le_right.trans hKKs) hPp
     hx'Ks hx'c
   have hxeq : x = (k : G) * (c * (c⁻¹ * x')) := by rw [hx']; group
@@ -875,7 +845,7 @@ theorem inputMaxBKstar139_of_siblings (h138 : Lemma138Statement) (h137 : Lemma13
   have : Fact p.Prime := ⟨hp⟩
   have hp1 : 1 < p := hp.one_lt
   have hBel : IsElemAbelian p B := h.bOne.1.1
-  have hBp : IsPGroup p ↥B := Lemma137.isPGroup_of_isElemAbelian hBel
+  have hBp : IsPGroup p ↥B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel
   obtain ⟨hKsN, hNKs⟩ := ClassicalEA2.kstar_le_and_normal p M D T
   have hT2 : IsPGroup 2 ↥T := (isPGroup_gammaStar p D).to_le h.hT2
   have hTne : T ≠ ⊥ := by
@@ -886,13 +856,13 @@ theorem inputMaxBKstar139_of_siblings (h138 : Lemma138Statement) (h137 : Lemma13
   have hrankN : CFSG.Open.pRank p (Nof T) ≤ m :=
     (pRank_le_glaTwoLocalRank hp1 hN2).trans hS.rank_eq.le
   have hcardBt : Nat.card ↥(barX p (Nof T) B) = p ^ m :=
-    (Lemma138b.card_barX_of_isPGroup hp hBp hBN).trans (hS.card_eq h.bOne)
+    (Lemma1315b.card_barX_eq hp hBp hBN).trans (hS.card_eq h.bOne)
   have hmaxQ : ∀ A' : Subgroup (↥(Nof T) ⧸ GLAPPrimeCore p ↥(Nof T)), IsElemAbelian p A' →
       Nat.card ↥A' ≤ Nat.card ↥(barX p (Nof T) B) := fun A' hA' => by
     rw [hcardBt]
     exact Lemma138b.card_le_pow_of_isElemAbelian_quot hp hrankN hA'
-  refine ⟨inf_le_right, Lemma137.isElemAbelian_mono inf_le_left hBel, fun F hFKs hF => ?_⟩
-  have hFp : IsPGroup p ↥F := Lemma137.isPGroup_of_isElemAbelian hF
+  refine ⟨inf_le_right, l119_isElemAbelian_of_le inf_le_left hBel, fun F hFKs hF => ?_⟩
+  have hFp : IsPGroup p ↥F := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hF
   have hFle : barX p (Nof T) F ≤ sSup (kTildeStar p M D T) := by
     rw [← barX_kstar]
     exact barX_mono_of_le p hFKs
@@ -915,13 +885,13 @@ theorem inputMaxBKstar139_of_siblings (h138 : Lemma138Statement) (h137 : Lemma13
         (by rw [pow_one]; exact hBel.2 _ hbB)
     exact (mem_barX_iff p _).2 ⟨b, ⟨hbB, hbK⟩, rfl⟩
   have hBKp : IsPGroup p ↥(B ⊓ Claims139.KstarOf p M D T) :=
-    Lemma137.isPGroup_of_isElemAbelian (Lemma137.isElemAbelian_mono inf_le_left hBel)
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (l119_isElemAbelian_of_le inf_le_left hBel)
   calc Nat.card ↥F = Nat.card ↥(barX p (Nof T) F) :=
-        (Lemma138b.card_barX_of_isPGroup hp hFp (hFKs.trans hKsN)).symm
+        (Lemma1315b.card_barX_eq hp hFp (hFKs.trans hKsN)).symm
     _ ≤ Nat.card ↥(barX p (Nof T) B ⊓ barX p (Nof T) (Claims139.KstarOf p M D T)) := h1
     _ ≤ Nat.card ↥(barX p (Nof T) (B ⊓ Claims139.KstarOf p M D T)) := Subgroup.card_le_of_le hle
     _ = Nat.card ↥(B ⊓ Claims139.KstarOf p M D T) :=
-        Lemma138b.card_barX_of_isPGroup hp hBKp (inf_le_right.trans hKsN)
+        Lemma1315b.card_barX_eq hp hBKp (inf_le_right.trans hKsN)
 
 theorem inputFrattini139_of_siblings (h138 : Lemma138Statement) (h137 : Lemma137_ii_iiiStatement)
     (h133 : Lemma133Statement) (hNo7 : Lemma137_noA7Statement) (hPi : InputPiCenter)

@@ -80,7 +80,7 @@ theorem inf_ne_bot_of_dvd_card {p : ℕ} [hp : Fact p.Prime] {P N : Subgroup G}
     by_contra hle
     push Not at hle
     have heq : P = P ⊔ zpowers (u : G) := eq_of_le_of_card_ge le_sup_left hle
-    have hmem : (u : G) ∈ P ⊔ zpowers (u : G) := mem_sup_right (mem_zpowers (u : G))
+    have hmem : (u : G) ∈ P ⊔ zpowers (u : G) := Subgroup.mem_sup_right (mem_zpowers (u : G))
     rw [← heq] at hmem
     exact huP hmem
   rw [hPc, hk] at hlt

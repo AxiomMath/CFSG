@@ -73,7 +73,7 @@ theorem cover_classes {S₀ A₁ A₂ : Subgroup W} (hS : IsSylowTwoOf S₀ L)
     (hcov : CoveredByTwo L S₀ A₁ A₂) (hbq : BorelQuotient D n H π M) :
     ∃ π' : K →* ↥L ⧸ Subgroup.center ↥L, BorelQuotient D n H π' M ∧
       ∀ i, NodeIn (D := D) L A₁ π' i ∨ NodeIn (D := D) L A₂ π' i := by
-  obtain ⟨π', hπ', hT⟩ := exists_borelQuotient_conj hS hbq
+  obtain ⟨π', hπ', hT⟩ := AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.exists_conj_borelQuotient hS hbq
   exact ⟨π', hπ', fun i =>
     CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.cover_of_borelQuotient hS hcov hπ' hT i⟩
 

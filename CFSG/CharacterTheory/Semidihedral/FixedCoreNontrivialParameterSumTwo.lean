@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialParameterSumLocal
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicSylowComplement
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.LinearTwo
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,7 +43,7 @@ theorem not_scalar_of_odd {F : Type} [Field F] [Finite F]
   have hsq' : x * x = 1 := by
     apply ι.injective
     rw [map_mul, hsq, map_one]
-  exact hx1 (eq_one_of_mul_self_eq_one_of_odd hodd hsq')
+  exact hx1 (eq_one_of_odd_of_mul_self hodd hsq')
 
 theorem eq_of_commute_of_mem_centralizer
     (hne : Nat.card (torusU G t s₀ d) ≠ Nat.card (torusW G t s₀)) {a b : G}
@@ -77,7 +79,7 @@ theorem isCyclic_of_isPGroup_le_centralizer_torusU
     rw [h1, orderOf_one] at hvP2
     exact absurd hvP2 (by decide)
   obtain ⟨z, hz2, hzc⟩ :=
-    CFSG.TwoRankLowerBound.Helpers.exists_central_involution_of_two_group P hP2
+    exists_central_involution_of_two_group P hP2
   have hzv : z = vP := hcomm2 z vP hz2 hvP2 (Subgroup.mem_center_iff.mp hzc vP).symm
   have huniq : ∀ x : P, orderOf x = 2 → x = vP := by
     intro x hx

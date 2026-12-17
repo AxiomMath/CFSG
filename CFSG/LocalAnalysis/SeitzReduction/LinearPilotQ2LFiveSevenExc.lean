@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSevenBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveExE6
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveExD4
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -84,7 +85,7 @@ theorem false_of_sevenL3_E6 {S : Type} [Group S] [Finite S] {m f : ℕ}
     (hA : SevenL3Group (fixedSubgroup τ)) : False := by
   obtain rfl := RankOne.FiveEx.eq_zero_of_lieModel_exc (by decide) hSm
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .E6
-    ((GH74.chevalleyExceptionalModel_of_lieModel (by decide) hSm).2 :
+    ((ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hSm).2 :
       UntwistedChevalleyModel S .E6 (7 ^ f))
   let e' : S ≃* adjointGroup TwistTag.E6.tag F := e
   have : Finite (adjointGroup TwistTag.E6.tag F) := Finite.of_equiv S e'.toEquiv
@@ -99,7 +100,7 @@ theorem false_of_sevenL3_E6 {S : Type} [Group S] [Finite S] {m f : ℕ}
     have hD' := RankOne.FiveEx.f4OrC4_of_isComponent_E6_graph F 7 f (by norm_num) (by norm_num)
       hF β g a hga hβ D hD
     exact SevenList.not_lieModel_PSL_three_one_of_f4OrC4 (by norm_num) (by norm_num)
-      (RankOne.FiveEx.one_le_of_card hF) hD' hDm
+      (one_le_of_card_eq_pow hF) hD' hDm
 
 theorem lFiveSevenListFamilyInput_E6 : LFiveSevenListFamilyInput .E6 :=
   fun _ _ _ _ _ _ _ _ hSm _ hτ _ hD hDm h2 =>
@@ -113,7 +114,7 @@ theorem lFiveSevenListFamilyInput_twistedE6_of_inner
   have hA := sevenL3Group_of_hyp hD hDm h2
   by_cases hi : τ ∈ (MulAut.conj : S →* MulAut S).range
   · exact absurd (hinner f S hSm τ hτ hi) hA.not_dvd
-  · have hadm := SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hSm
+  · have hadm := LieModel.admissible hSm
     exact (SevenList.not_lieModel_PSL_three_one_of_f4OrC4 (by norm_num) (by norm_num) hadm.2.1
       (RankOne.FiveEx.f4OrC4_of_isComponent_twistedE6_outer (by norm_num) (by norm_num) hadm hSm
         τ hτ hi D hD) hDm).elim
@@ -123,12 +124,12 @@ theorem lFiveSevenListFamilyInput_trialityD4_of_seven (h7 : TrialityInnerTwoPart
   intro S _ _ _ _ m f _ hSm τ hτ D hD hDm h2
   obtain rfl := RankOne.FiveEx.eq_zero_of_lieModel_exc (by decide) hSm
   have hA := sevenL3Group_of_hyp hD hDm h2
-  have hadm := SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hSm
+  have hadm := LieModel.admissible hSm
   by_cases hi : τ ∈ (MulAut.conj : S →* MulAut S).range
   · obtain ⟨d, -, hDd⟩ := RankOne.FiveEx.exists_lieModel_PSL_of_isComponent_trialityD4_inner
       (by norm_num) (by norm_num) hadm hSm τ hτ hi D hD
     obtain ⟨-, -, h7'⟩ := eq_seven_of_lieModel_PSL_three_two hDm (by norm_num)
-      (SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hDd) hDd
+      (LieModel.admissible hDd) hDd
     have hf1 : f = 1 := Nat.eq_one_of_mul_eq_one_right (SevenList.eq_one_of_seven_pow_eq_seven h7')
     subst hf1
     exact absurd (h7 S hSm τ hτ hi) hA.not_dvd

@@ -45,20 +45,6 @@ private theorem h15_1_pair_eq_iff (p q i j : Fin 24) :
   simp only [Finset.coe_insert, Finset.coe_singleton]
   exact Set.pair_eq_pair_iff
 
-private theorem h15_1_mctx_cases {d : ℕ} {a b : Fin 24} {O : Finset (Fin 24)}
-    {Tr S : Finset (Finset (Fin 24))} {B : Finset (Fin 24)} {T₀ Γ : Subgroup S24} {V : Type}
-    [CommGroup V] {ρ : ↥Γ →* MulAut V}
-    {β : ↥(⊤ : Subgroup V) →* ↥(mathModel false d a b Γ).sec ⧸
-      (mathModel false d a b Γ).ker.subgroupOf (mathModel false d a b Γ).sec}
-    (hM : MCtx false d a b O Tr S B T₀ Γ ρ β) :
-    (d = 24 ∧ Γ = M24g) ∨ (d = 23 ∧ Γ = M23g a) ∨ (d = 22 ∧ M22g a b ≤ Γ ∧ Γ ≤ M2ab a b) := by
-  rcases hM.d_mem with rfl | rfl | rfl
-  · exact Or.inr (Or.inr ⟨rfl, by simpa [Ld] using hM.L_le, by simpa [AutLd] using hM.le_Aut⟩)
-  · exact Or.inr (Or.inl ⟨rfl, le_antisymm (by simpa [AutLd, Ld] using hM.le_Aut)
-      (by simpa [Ld] using hM.L_le)⟩)
-  · exact Or.inl ⟨rfl, le_antisymm (by simpa [AutLd, Ld] using hM.le_Aut)
-      (by simpa [Ld] using hM.L_le)⟩
-
 private theorem h15_1_mem_cenM_iff {V : Type*} [CommGroup V] {Γ : Subgroup S24}
     (ρ : ↥Γ →* MulAut V) (v : V) (g : ↥Γ) :
     g ∈ cenM ρ (Subgroup.zpowers v) ↔ ρ g v = v := by
@@ -91,7 +77,7 @@ theorem as_H_15_1 : H_15_1 := by
   intro d hd a b O Tr S B T₀ Γ V _ ρ β hM
   have hab : a ≠ b := hM.cfg.ne
   have hreal := hM.real
-  rcases h15_1_mctx_cases hM with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, hK, hP⟩
+  rcases AppH.mctx_cases hM with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, hK, hP⟩
   ·
     have hreal' : RealizesBy (FFModel.golaySec M24g (G6.coreMod 24) golayC) ρ.range ⊤ ⊥
         ρ.rangeRestrict β := hreal
@@ -101,7 +87,7 @@ theorem as_H_15_1 : H_15_1 := by
     · obtain ⟨v₀, hv₀⟩ := exists_vecOf hreal' (e := pairVec 0 1) (pairVec_mem_coreMod 0 1)
       refine ⟨v₀, ⟨0, 1, by decide, Or.inl rfl, hv₀⟩, ?_⟩
       rintro v ⟨i, j, hij, -, hv⟩
-      obtain ⟨τ, hτ, hτ0, hτ1⟩ := CFSG.Monster.B.TwoA.autPerm_maps_two i j hij
+      obtain ⟨τ, hτ, hτ0, hτ1⟩ := Monster.Schur.autPerm_maps_two' i j hij
       refine ⟨⟨τ, hτ⟩, ?_⟩
       have h1 := vecOf_act_pair hreal' hv₀ ⟨τ, hτ⟩
       have h2 : ((⟨τ, hτ⟩ : ↥M24g) : Equiv.Perm (Fin 24)) 0 = i := hτ0

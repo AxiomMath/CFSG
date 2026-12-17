@@ -15,6 +15,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.Sporadic.Schreier.TitsIso
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,18 +56,6 @@ theorem nonempty_statedProj_equiv_of_card_two {K : Type} [Field K] (hK : Nat.car
   ext x
   simp
 
-theorem nonempty_ringEquiv_zmod_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nonempty (K ≃+* ZMod 2) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : Nat.card K = 2 ^ 1 := by rw [pow_one]; exact hK
-  exact ⟨(CFSG.ClassicalModels.finiteFieldEquivGaloisField K 2 1 Nat.one_pos h1).trans
-    (GaloisField.equivZmodP 2).toRingEquiv⟩
-
-theorem eq_one_of_irreducible_zmod_two (B C : ZMod 2)
-    (h : ∀ s : ZMod 2, s ^ 2 + B * s + C ≠ 0) : B = 1 ∧ C = 1 := by
-  revert B C
-  decide
-
 theorem nonempty_statedProj_of_isOmegaTwo_true {n : ℕ} {L : Type} [Group L]
     (h : CFSG.LocalAnalysis.GLTheoremB.IsOmegaTwo true n L) :
     Nonempty (L ≃* StatedProj (StatedOmega (StatedQuadPlus n (ZMod 2)))) := by
@@ -94,7 +83,7 @@ theorem nonempty_D_of_isOmegaTwo_true {n : ℕ} (hn : 4 ≤ n) {L : Type} [Group
   let eT := CFSG.RankThree.PartOne.statedProjEquivOfGLEquiv
     (CFSG.Adapters.RankTwoModelTransports.glCongr (ι := Fin n ⊕ Fin n) φ)
     (CFSG.ClassicalInvolution.Upgrade.map_statedOmega φ
-      (CFSG.RankThree.PartTwo.Census.Carrier.SpinD.statedQuadPlus_comp φ n))
+      (Blueprint.EvenSource.statedQuadPlus_map φ n))
     (CFSG.Adapters.RankTwoModelTransports.glCongr_statedScalars φ)
     (CFSG.RankThree.PartTwo.Census.Carrier.SpinD.projImage_statedOmegaPlus_eq_projOmegaPlus n
       (GaloisField 2 1))
@@ -107,15 +96,15 @@ theorem nonempty_twistedD_of_isOmegaTwo_false {n : ℕ} (hn : 4 ≤ n) {L : Type
   obtain ⟨eL⟩ := nonempty_statedProj_of_isOmegaTwo_false h
   have hv := valid_twistedD_of_four_le hn twoPP
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.twistedD n twoPP, hv⟩
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.twistedD n twoPP, hv⟩
   obtain ⟨b, c, hbc, ⟨eD⟩⟩ :=
     CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj n
       twoPP hv rfl
   have hF : Nat.card (TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD n twoPP, hv⟩) = 2 := by
     rw [TauCeti.ValidLieTypeIndex.card_fixedField]
     simp [TauCeti.ValidLieTypeIndex.fieldOrder, twoPP]
-  obtain ⟨φ⟩ := nonempty_ringEquiv_zmod_two hF
-  obtain ⟨hb, hc⟩ := eq_one_of_irreducible_zmod_two (φ b) (φ c)
+  obtain ⟨φ⟩ := s16k_field_two hF
+  obtain ⟨hb, hc⟩ := zmod_two_no_root (φ b) (φ c)
     (CFSG.ClassicalInvolution.Upgrade.irreducible_map φ hbc)
   let eT := CFSG.Adapters.RankTwoModelTransports.statedProjCongr
     (CFSG.Adapters.RankTwoModelTransports.glCongr φ)

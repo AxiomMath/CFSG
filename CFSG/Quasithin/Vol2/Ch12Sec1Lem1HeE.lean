@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1HeB
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -12,49 +16,6 @@ open CFSG.QuasithinUnique.Setup.X6 (ResidualOvergroupsAt)
 open scoped Pointwise
 
 namespace Sec1211He
-
-theorem sl2_sq_eq_one_of_pow_four {F : Type*} [Field F] [CharP F 2]
-    (x : SpecialLinearGroup (Fin 2) F) (h : x ^ 4 = 1) : x ^ 2 = 1 := by
-  have hdet : (x : Matrix (Fin 2) (Fin 2) F) 0 0 * (x : Matrix (Fin 2) (Fin 2) F) 1 1 -
-      (x : Matrix (Fin 2) (Fin 2) F) 0 1 * (x : Matrix (Fin 2) (Fin 2) F) 1 0 = 1 := by
-    rw [← Matrix.det_fin_two]
-    exact x.2
-  have htwo : (2 : F) = 0 := CharTwo.two_eq_zero
-  generalize hM : (x : Matrix (Fin 2) (Fin 2) F) = M at hdet
-  have hsq : M ^ 2 = (M 0 0 + M 1 1) • M + 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [sq, Matrix.mul_apply, Fin.sum_univ_two]
-    · linear_combination -hdet - htwo
-    · ring
-    · ring
-    · linear_combination -hdet - htwo
-  have h4 : M ^ 4 = 1 := by
-    rw [← hM]
-    have := congrArg (fun g : SpecialLinearGroup (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F)) h
-    simpa using this
-  have hM4 : M ^ 4 = ((M 0 0 + M 1 1) • M + 1) * ((M 0 0 + M 1 1) • M + 1) := by
-    rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, hsq]
-  have e := hM4.symm.trans h4
-  have e00 := congrFun (congrFun e 0) 0
-  have e11 := congrFun (congrFun e 1) 1
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at e00 e11
-  have ht4 : (M 0 0 + M 1 1) ^ 4 = 0 := by
-    linear_combination e00 + e11 + ((M 0 0 + M 1 1) ^ 2 * M 0 0 * M 1 1 -
-      (M 0 0 + M 1 1) * M 0 0 - (M 0 0 + M 1 1) * M 1 1 -
-      (M 0 0 + M 1 1) ^ 2 * M 0 1 * M 1 0) * htwo
-  have ht : M 0 0 + M 1 1 = 0 := pow_eq_zero_iff (n := 4) (by norm_num) |>.mp ht4
-  ext i j
-  have := congrFun (congrFun hsq i) j
-  rw [ht, zero_smul, zero_add] at this
-  simpa [← hM] using this
-
-theorem sq_eq_one_of_pow_two_pow {Q : Type*} [Group Q] (h4 : ∀ x : Q, x ^ 4 = 1 → x ^ 2 = 1) :
-    ∀ (a : ℕ) (x : Q), x ^ 2 ^ a = 1 → x ^ 2 = 1
-  | 0, x, hx => by rw [pow_zero, pow_one] at hx; rw [hx, one_pow]
-  | a + 1, x, hx => by
-    have h1 : (x ^ 2) ^ 2 ^ a = 1 := by rw [← pow_mul, ← pow_succ']; exact hx
-    have h2 := sq_eq_one_of_pow_two_pow h4 a (x ^ 2) h1
-    exact h4 x (by rw [← h2, ← pow_mul])
 
 theorem exists_sl_three {m : ℕ} (hm : m = 3 ∨ m = 4) :
     ∃ t : SpecialLinearGroup (Fin m) (ZMod 2), t ^ 3 = 1 ∧ t ≠ 1 := by
@@ -203,13 +164,13 @@ theorem noLinOver_of_residual [Finite X] {U : Subgroup X} {P : Fin 2 → Subgrou
     exact not_isSolvable_sl hm (Group.isSolvable_of_surjective (f := ρ) hρ)
   obtain ⟨j, -, hd⟩ := hP.2.2.2.2.1 M hUM hM hMs
   have hMP : perfectCore M = perfectCore (P j) := by
-    rw [← Vol2Native.A312L.dInf_eq_perfectCore, ← Vol2Native.A312L.dInf_eq_perfectCore, hd]
+    rw [← A5.Kc3G2.dInf_eq_perfectCore', ← A5.Kc3G2.dInf_eq_perfectCore', hd]
   obtain ⟨Q, _, g, hg, hQ⟩ := hL j
   set Z : Subgroup ↥Y := perfectCore (⊤ : Subgroup ↥Y) with hZ
   have hZY : Z.map Y.subtype = perfectCore Y := by
     rw [hZ, map_perfectCore, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hρZ : Z.map ρ = ⊤ := by
-    have hperf := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect
+    have hperf := ClassicalModels.specialLinear_isPerfect_of_three_le
       (K := ZMod 2) (n := m) (by omega)
     rw [hZ, map_perfectCore, ← MonoidHom.range_eq_map, MonoidHom.range_eq_top.mpr hρ]
     exact perfectCore_eq_self_of_perfect hperf.commutator_eq_top
@@ -238,7 +199,7 @@ theorem le_normalizer_sup' [Finite X] {A B C : Subgroup X}
       H.map (MulAut.conj y).toMonoidHom ≤ H := by
     rintro H hH _ ⟨a, ha, rfl⟩
     exact (Subgroup.mem_normalizer_iff.mp hH a).mp ha
-  refine Sec121Swap.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   have h1 : (A ⊔ B).map (MulAut.conj y).toMonoidHom ≤ A ⊔ B := by
     rw [Subgroup.map_sup]
     exact sup_le_sup (hmap A (hA hy)) (hmap B (hB hy))
@@ -276,15 +237,6 @@ theorem not_heInspCfg_of_noLinOver [Finite X] (hBT : CFSG.LieType.BorelTits.Hold
   obtain ⟨g, hg⟩ := exists_conj_eq_of_sylow hU S
   have hN' : NoLinOver (S : Subgroup X) := hg ▸ hN.map (MulAut.conj g)
   exact hN' P hSP hP Y (hYV.trans hNP) m hm C₁.ρ C₁.ρ_surj
-
-theorem isSylowTwoOf_top_map {X' : Type} [Group X'] (e : X ≃* X') {U : Subgroup X}
-    (hU : IsSylowTwoOf U ⊤) : IsSylowTwoOf (U.map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, hU.2.1.map _, ?_⟩
-  show ¬ 2 ∣ (U.map e.toMonoidHom).relIndex ⊤
-  rw [Subgroup.relIndex_top_right, Subgroup.index_map_eq _ e.surjective
-    (by rw [(MonoidHom.ker_eq_bot_iff _).mpr e.injective]; exact bot_le)]
-  have := hU.2.2
-  rwa [show (U.subgroupOf ⊤).index = U.index from Subgroup.relIndex_top_right U] at this
 
 theorem not_heInspCfg_of_model [Finite X] {X' : Type} [Group X'] (e : X ≃* X')
     (hBT : CFSG.LieType.BorelTits.HoldsTits X 2) {U : Subgroup X'} (hU : IsSylowTwoOf U ⊤)

@@ -47,22 +47,11 @@ theorem h1408GenPerm_last : h1408GenPerm 6 = h1408VPerm := rfl
 section Cert
 
 
-theorem h1408PermOK_true : h1408PermOK = true := Certificates.certificate26760.1
-
-theorem h1408RelOK_true : h1408RelOK = true := Certificates.certificate26760.2.1
-
-theorem h1408SigmaOK_true : h1408SigmaOK = true := Certificates.certificate26760.2.2.1
-
-theorem h1408CentralOK_true : h1408CentralOK = true :=
-  Certificates.certificate26760.2.2.2.1
-
-theorem h1408BlockOK_true : h1408BlockOK = true := Certificates.certificate26760.2.2.2.2
-
 private theorem h1408PermOK_parts :
     ((∀ i : Fin 6, permOK 1408 (h1408X i) = true ∧
         invOK 1408 (h1408X i) (h1408XI i) = true) ∧
       permOK 1408 h1408V = true) ∧ invoOK 1408 h1408V = true := by
-  have h := h1408PermOK_true
+  have h := CertificateChecks.Batch26760.perm_ok
   simpa only [h1408PermOK, Bool.and_eq_true, List.all_eq_true, List.mem_finRange,
     forall_const] using h
 
@@ -70,28 +59,28 @@ private theorem h1408RelOK_parts :
     (∀ r ∈ hsRels, ∀ i : Fin 6,
         commTT 1408 (h1408X i) (evalW 1408 h1408X h1408XI r) = true) ∧
       ∀ i : Fin 6, tblEq 1408 (evalW 1408 h1408X h1408XI (hsCommWord i)) (h1408X i) = true := by
-  have h := h1408RelOK_true
+  have h := CertificateChecks.Batch26760.rel_ok
   simpa only [h1408RelOK, Bool.and_eq_true, List.all_eq_true, List.mem_finRange,
     forall_const] using h
 
 private theorem h1408SigmaOK_parts :
     ∀ i : Fin 6, tblEq 1408 (conjT 1408 h1408V h1408V (h1408X i))
       (wordTbl 1408 h1408Xs (sigWords.getD i.val [])) = true := by
-  have h := h1408SigmaOK_true
+  have h := CertificateChecks.Batch26760.sigma_ok
   simpa only [h1408SigmaOK, List.all_eq_true, List.mem_finRange, forall_const] using h
 
 private theorem h1408CentralOK_parts :
     involOK 1408 h1408T25 = true ∧
       ∀ p : ℕ, p ∈ List.range 1408 → ap h1408T25 p ≠ p := by
-  have h := h1408CentralOK_true
+  have h := CertificateChecks.Batch26760.central_ok
   simp only [h1408CentralOK, Bool.and_eq_true, List.all_eq_true] at h
   exact ⟨h.1, fun p hp => by simpa only [bne_iff_ne, ne_eq] using h.2 p hp⟩
 
-private theorem h1408BlockOK_parts :
+public theorem h1408BlockOK_parts :
     (∀ i : Fin 6, (∀ k : ℕ, k < 704 → ap (h1408X i) k < 704) ∧
         (∀ k : ℕ, k < 704 → 704 ≤ ap (h1408X i) (704 + k))) ∧
       (∀ k : ℕ, k < 704 → ap h1408V k = 704 + k ∧ ap h1408V (704 + k) = k) := by
-  have h := h1408BlockOK_true
+  have h := CertificateChecks.Batch26760.block_ok
   simp only [h1408BlockOK, Bool.and_eq_true, List.all_eq_true, List.mem_finRange,
     List.mem_range, decide_eq_true_eq, beq_iff_eq, forall_const] at h
   exact h
@@ -133,7 +122,7 @@ theorem h1408X_relators :
   · intro i
     have := rep_evalW hn (g := h1408X) (gi := h1408XI) (f := h1408XPerm)
       (fun i => (rep_h1408X i).1) (fun i => (rep_h1408X i).2) (hsCommWord i)
-    exact (tblEq_iff_eq this (rep_h1408X i).1).1 (hcomm i)
+    exact (KS.Tbl.tblEq_iff_eq this (rep_h1408X i).1).1 (hcomm i)
 
 noncomputable def rho1408 : HSCover →* Equiv.Perm (Fin 1408) :=
   PresentedGroup.toGroup (f := h1408XPerm) (lift_coverRelators_eq_one_iff.2 h1408X_relators)
@@ -161,7 +150,7 @@ theorem h1408VPerm_conj (i : Fin 6) :
     (sigWords.getD i.val []) hw
   have hmap : h1408Xs.map (tp 1408) = (List.finRange 6).map h1408XPerm := rfl
   rw [hmap] at hrep
-  exact (tblEq_iff_eq hconj hrep).1 hSig
+  exact (KS.Tbl.tblEq_iff_eq hconj hrep).1 hSig
 
 theorem h1408R25_mem : h1408R25 ∈ hsRels := by
   decide

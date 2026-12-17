@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.GoldschmidtS146RArith
 public import CFSG.Quasithin.Vol2.Ch1EightFourInit
 public import CFSG.Quasithin.EmptyFaithful.SBc11List
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -79,10 +80,6 @@ theorem card (h : Type3312R W) :
   · exact Or.inr (Or.inl (SBc11.card_of_isPSL_three_two h))
   · exact Or.inr (Or.inr (Ch1Four.card_of_isPSL_four_two h))
 
-theorem three_le_pow {n : ℕ} (hn : 2 ≤ n) : 4 ≤ 2 ^ n :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
 theorem le_sq_sub_one {a m : ℕ} (hm : a ≤ m) : a ^ 2 - 1 ≤ m ^ 2 - 1 :=
   Nat.sub_le_sub_right (Nat.pow_le_pow_left hm 2) 1
 
@@ -93,7 +90,7 @@ theorem three_dvd_card (h : Type3312R W) : 3 ∣ Nat.card W := by
     have h1 : (2 ^ n) ^ 2 % 3 = 1 := by
       rw [← pow_mul, mul_comm, pow_mul]
       norm_num [Nat.pow_mod]
-    have h4 := three_le_pow hn
+    have h4 := four_le_two_pow hn
     have h2 : 1 ≤ (2 ^ n) ^ 2 := Nat.one_le_pow _ _ (by omega)
     omega
   · rw [hc]; norm_num
@@ -108,7 +105,7 @@ theorem not_comm (h : Type3312R W) : ∃ a b : W, a * b ≠ b * a := by
   have h3 := h.three_dvd_card
   have h3' : Nat.card W = 3 := ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp h3).symm
   rcases h.card with ⟨n, hn, hc'⟩ | hc' | hc' <;> rw [hc'] at h3'
-  · have h4 := three_le_pow hn
+  · have h4 := four_le_two_pow hn
     have h15 : 4 ^ 2 - 1 ≤ (2 ^ n) ^ 2 - 1 := le_sq_sub_one h4
     have : 4 * 15 ≤ 2 ^ n * ((2 ^ n) ^ 2 - 1) := Nat.mul_le_mul h4 (by simpa using h15)
     omega
@@ -119,7 +116,7 @@ theorem false_of_two_pow_mul (h : Type3312R W) {k N : ℕ} (hN : N = 360 ∨ N =
     (hk : 2 ^ k * Nat.card W = N) : False := by
   have hk1 : 1 ≤ 2 ^ k := Nat.one_le_two_pow
   rcases h.card with ⟨n, hn, hc⟩ | hc | hc <;> rw [hc] at hk
-  · have h4 := three_le_pow hn
+  · have h4 := four_le_two_pow hn
     have h15 : 4 ^ 2 - 1 ≤ (2 ^ n) ^ 2 - 1 := le_sq_sub_one h4
     have hle : 2 ^ n * ((2 ^ n) ^ 2 - 1) ≤ 1080 := by
       have := Nat.le_mul_of_pos_left (2 ^ n * ((2 ^ n) ^ 2 - 1)) (Nat.one_le_two_pow (n := k))
@@ -155,7 +152,7 @@ theorem isPSL_two_two_two_of_card (h : Type3312R W) (hc : Nat.card W = 60) : IsP
   · have h2 := GoldS146R.card_isPSL_two_two h'
     rw [hc] at h2
     have hn2 : n = 2 := by
-      have h4 := three_le_pow hn
+      have h4 := four_le_two_pow hn
       by_contra hne
       have h8 : 8 ≤ 2 ^ n :=
         calc 8 = 2 ^ 3 := by norm_num

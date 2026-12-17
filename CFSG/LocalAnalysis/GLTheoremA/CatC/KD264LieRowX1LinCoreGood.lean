@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1LinCoreLink
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1LinCoreGlue
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 

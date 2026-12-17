@@ -19,11 +19,10 @@ open T7
 
 variable {L : Type} [Field L] [CharP L 2] {Fr : L →+* L} {H : Subgroup (ModGL Tag.F4 L)}
 
-theorem rB23_deg' : rB23 0 = 1 := by decide
 theorem pB23_deg : pB23 0 = 1 := by decide
 theorem isRoot_rB23 : IsRoot Tag.F4 rB23 := mem_rootFinset.1 rB23_root
 theorem isRoot_pB23 : IsRoot Tag.F4 pB23 := mem_rootFinset.1 pB23_root'
-theorem rB23_mem_Deg1 : rB23 ∈ Deg1 Tag.F4 := ⟨isRoot_rB23, rB23_deg'⟩
+theorem rB23_mem_Deg1 : rB23 ∈ Deg1 Tag.F4 := ⟨isRoot_rB23, CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.F4Even.rB23_deg⟩
 theorem pB23_mem_Deg1 : pB23 ∈ Deg1 Tag.F4 := ⟨isRoot_pB23, pB23_deg⟩
 
 theorem commPairs_rB23_pB23 : commPairs Tag.F4 rB23 pB23 = [] := commPairs_eq_of (by decide +kernel)
@@ -45,8 +44,8 @@ theorem sig_vA {a : L} (ha : InE Fr a) : sigHom Fr (vA a (Fr a)) = vA a (Fr a) :
 
 theorem heisCoord_vA (a : L) : vA a (Fr a) ∈ Qθ Tag.F4 L ∧
     heisCoord Tag.F4 L (vA a (Fr a)) = fv Fr rB23 a := by
-  have h1 := pinnedX_mem_Qθ_of_mem_Deg1 (K := L) rB23_mem_Deg1 a
-  have h2 := pinnedX_mem_Qθ_of_mem_Deg1 (K := L) pB23_mem_Deg1 (Fr a)
+  have h1 := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 (F := L) rB23_mem_Deg1 a
+  have h2 := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 (F := L) pB23_mem_Deg1 (Fr a)
   refine ⟨mul_mem h1 h2, ?_⟩
   unfold vA
   rw [(heisCoord_spec Tag.F4 L).mul _ h1 _ h2, (heisCoord_spec Tag.F4 L).pinnedX_deg1 _ rB23_mem_Deg1,

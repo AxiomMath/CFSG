@@ -9,8 +9,6 @@ import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotTorus
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNormalizeSp
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 import CFSG.LieType.CurtisTits.SpecialLinear
-import CFSG.LieType.Universal.Spin.Roots
-import CFSG.LieType.Universal.Unitary
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalDescentEndpoint
@@ -39,6 +37,10 @@ import CFSG.Walter.JRFacts
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -89,7 +91,7 @@ noncomputable def spProjEquivSp [CharP K 2] [NeZero m] :
 
 theorem center_spProj_eq_bot [CharP K 2] [NeZero m] :
     Subgroup.center (LargeEvenProj (LargeEvenSpGroup K m)) = ⊥ := by
-  have h := CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := K) m
+  have h := LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := K) m
   rw [eq_bot_iff]
   intro x hx
   set e := spProjEquivSp (K := K) (m := m) with he
@@ -103,16 +105,6 @@ theorem center_spProj_eq_bot [CharP K 2] [NeZero m] :
     exact Subgroup.mem_bot.mp h'
   rw [Subgroup.mem_bot, ← e.map_eq_one_iff]
   exact this
-
-theorem exists_orderOf_eq_of_dvd [Finite K] {p : ℕ} [Fact p.Prime] (hpq : p ∣ Nat.card K - 1) :
-    ∃ ζ : Kˣ, orderOf ζ = p :=
-  exists_prime_orderOf_dvd_card' p (by rw [Nat.card_units]; exact hpq)
-
-theorem natCast_ne_zero_of_charTwo [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    (p : K) ≠ 0 := by
-  rw [Ne, CharP.cast_eq_zero_iff K 2]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h).symm
 
 theorem card_le_of_isElemAbelian_spProj [Finite K] [CharP K 2] [NeZero m] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K - 1)
@@ -129,7 +121,7 @@ theorem card_le_of_isElemAbelian_spProj [Finite K] [CharP K 2] [NeZero m] {p : �
       ← Nat.card_congr (A.equivMapOfInjective _
         (spProjEquivSp (K := K) (m := m)).injective).toEquiv]
   rw [← hcard]
-  exact card_le_of_isElemAbelian_sp (natCast_ne_zero_of_charTwo hp hp2) hζo
+  exact card_le_of_isElemAbelian_sp (natCast_ne_zero_of_odd hp hp2) hζo
     (Subgroup.map_subtype_le _) hA'
 
 section Inner
@@ -140,7 +132,7 @@ theorem exists_of_subset_inn [Finite R] (hR : Subgroup.center R = ⊥) {p : ℕ}
     {E : Subgroup (MulAut R)} (hEI : (E : Set (MulAut R)) ⊆ Set.range (MulAut.conj : R →* _))
     (hE : IsElemAbelian p E) :
     ∃ A : Subgroup R, IsElemAbelian p A ∧ Nat.card A = Nat.card E := by
-  have hinj := mulAut_conj_injective hR
+  have hinj := conj_injective_of_center_bot hR
   refine ⟨E.comap MulAut.conj, ⟨⟨⟨fun a b => Subtype.ext (hinj ?_)⟩⟩, fun x hx => hinj ?_⟩, ?_⟩
   · rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
     exact TableB.IsElemAbelian.comm hE a.2 b.2
@@ -153,15 +145,11 @@ theorem exists_of_subset_inn [Finite R] (hR : Subgroup.center R = ⊥) {p : ℕ}
     rw [Nat.card_congr ((E.comap (MulAut.conj : R →* MulAut R)).equivMapOfInjective _
       hinj).toEquiv, hmap]
 
-omit [Group R] in
-theorem finite_mulAut [Group R] [Finite R] : Finite (MulAut R) :=
-  Finite.of_injective (fun φ : MulAut R => (φ : R → R)) DFunLike.coe_injective
-
 open CFSG.ComponentClassification.OuterAutomorphisms in
 theorem card_le_of_isCyclic_outer [Finite R] {p : ℕ} (hp : 0 < p) (hcyc : IsCyclic (Outer R))
     {E : Subgroup (MulAut R)} (hE : IsElemAbelian p E) :
     Nat.card E ≤ p * Nat.card (E ⊓ inner R : Subgroup (MulAut R)) := by
-  have := finite_mulAut (R := R)
+  have := finite_mulAut_82 (G := R)
   set f : E →* Outer R := (QuotientGroup.mk' (inner R)).comp E.subtype with hf
   have h1 := TableB.card_range_mul_card_ker f
   have hker : Nat.card f.ker = Nat.card (E ⊓ inner R : Subgroup (MulAut R)) := by
@@ -202,7 +190,7 @@ theorem ggBstarBound_symplectic [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) 
     obtain ⟨A', hA', hA'c⟩ := exists_of_subset_inn hZ
       (fun φ hφ => (inf_le_right : Eh ⊓ ComponentClassification.OuterAutomorphisms.inner _ ≤
         ComponentClassification.OuterAutomorphisms.inner _) hφ)
-      (TableB.isElemAbelian_mono hEh inf_le_left)
+      (RankThree.PartTwo.Sec5.isElemAbelian_of_le hEh inf_le_left)
     have h2 : Nat.card (Eh ⊓ ComponentClassification.OuterAutomorphisms.inner
         (LargeEvenProj (LargeEvenSpGroup K m)) :
         Subgroup (MulAut _)) ≤ p ^ m := hA'c ▸ card_le_of_isElemAbelian_spProj hp hp2 hpq hA'

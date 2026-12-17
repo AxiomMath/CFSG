@@ -27,8 +27,8 @@ theorem exists_fixed_perfect_even_conjAut_of_mul_self_eq_nonsquare
   set T : Module.End K (Fin n → K) := toLin' (A : Matrix (Fin n) (Fin n) K) with hTdef
   have hT : aeval T q = 0 := by
     rw [hqdef, map_sub, map_pow, aeval_X, aeval_C, sq, hTdef, Module.End.mul_eq_comp,
-      ← Matrix.toLin'_mul, hA, Algebra.algebraMap_eq_smul_one, map_smul, Matrix.toLin'_one]
-    exact sub_eq_zero.2 rfl
+      Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hA, Algebra.algebraMap_eq_smul_one]
+    exact sub_eq_zero.2 (LinearMap.ext fun v => by simp)
   let φ : AdjoinRoot q →ₐ[K] Module.End K (Fin n → K) :=
     Ideal.Quotient.liftₐ (Ideal.span {q}) (aeval T) fun a ha => by
       obtain ⟨r, rfl⟩ := Ideal.mem_span_singleton'.1 ha
@@ -64,11 +64,13 @@ theorem exists_fixed_perfect_even_conjAut_of_mul_self_eq_nonsquare
       (Matrix.toLinAlgEquiv b ((((blockGL K 2 m (SpecialLinearGroup.toGL X) :
         GL (Fin (2 + m)) K) : Matrix (Fin (2 + m)) (Fin (2 + m)) K)).map
           (algebraMap K (AdjoinRoot q)))).restrictScalars K := fun X =>
-    Matrix.toLin'_toMatrix' _
+    LinearMap.mulVecLin_toMatrix' _
   have hcomm : ∀ X, (A : Matrix (Fin n) (Fin n) K) * (ρ X : Matrix (Fin n) (Fin n) K) =
       (ρ X : Matrix (Fin n) (Fin n) K) * A := fun X => by
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, hρ, ← hTdef]
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul,
+      ← Matrix.toLin'_apply' ((ρ X : GL (Fin n) K) : Matrix (Fin n) (Fin n) K), hρ,
+      ← Matrix.toLin'_apply' (A : Matrix (Fin n) (Fin n) K), ← hTdef]
     refine LinearMap.ext fun v => ?_
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
       LinearMap.restrictScalars_apply, ← hroot, ← hroot, LinearMap.map_smul]
@@ -89,16 +91,16 @@ theorem exists_fixed_perfect_even_conjAut_of_mul_self_eq_nonsquare
     rw [hρ, LinearMap.restrictScalars_apply, Matrix.toLinAlgEquiv_self] at hL
     have hs : toLin' (scalar (Fin n) c') (b i₀) =
         algebraMap K (AdjoinRoot q) c' • b i₀ := by
-      rw [algebraMap_smul, scalar_apply, ← smul_one_eq_diagonal, map_smul, Matrix.toLin'_one,
+      rw [algebraMap_smul, scalar_apply, ← smul_one_eq_diagonal, map_smul, Matrix.toLin'_apply', Matrix.mulVecLin_one,
         LinearMap.smul_apply, LinearMap.id_apply]
     rw [hs] at hL
     have h1 := congrArg (fun v => b.repr v i₁) hL
     have hne : i₀ ≠ i₁ := fun h => by
       have := finSumFinEquiv.injective h
       simp at this
-    simp only [map_sum, map_smul, Basis.repr_self, Finsupp.coe_finsetSum, Finset.sum_apply,
-      Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
-      Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, hne] at h1
+    simp only [map_sum, map_smul, Basis.repr_self, FunLike.coe_sum, Finset.sum_apply,
+      _root_.smul_apply, Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
+      Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, hne.symm] at h1
     rw [map_apply, hi₁, hi₀, blockGL_apply_inl, SpecialLinearGroup.coe_GL_coe_matrix] at h1
     change algebraMap K (AdjoinRoot q) (QuaternionMatrices.quatI K 1 0) = 0 at h1
     simp [QuaternionMatrices.quatI] at h1

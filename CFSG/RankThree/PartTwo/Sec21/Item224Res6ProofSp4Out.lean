@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item224Res6ProofNine
 public import CFSG.RankThree.PartTwo.Sec21.Item224Res5ProofDefs
 public import CFSG.RankThree.PartTwo.KFacts.K71Sp48Class
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -65,7 +66,7 @@ theorem conj_injective_sp4 :
     have h1 : proj 2 F g * proj 2 F h * (proj 2 F g)⁻¹ = proj 2 F h := by
       have := congrArg (fun φ : MulAut (StatedProj (StatedSp 2 F)) => φ (proj 2 F h)) hx
       simpa [MulAut.conj_apply] using this
-    apply proj_injective_of_charTwo
+    apply Quasithin.Sp4.proj_injective
     rw [map_mul, map_mul]
     calc proj 2 F h * proj 2 F g = proj 2 F g * proj 2 F h * (proj 2 F g)⁻¹ * proj 2 F g := by
           rw [h1]

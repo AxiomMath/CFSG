@@ -23,6 +23,7 @@ public import CFSG.HardMathSupport.Dickson.Bal207.OrthSU38Comp
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209F4
 public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -71,109 +72,6 @@ private lemma ggJSo3_isPrimIdemIn_map_toLin {K : Type} [Field K] {ι : Type} [Fi
     · left; rw [h, map_zero]
     · right; exact congrArg (Matrix.toLinAlgEquiv' (R := K) (n := ι)) h
 
-private lemma ggJSo3_eq_primaryProjection_of_adjoin {K V : Type} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] {x : Module.End K V}
-    (hsq : Squarefree (minpoly K x)) {e : Module.End K V}
-    (heA : e ∈ Algebra.adjoin K ({x} : Set (Module.End K V)))
-    (heid : IsIdempotentElem e) (he0 : e ≠ 0)
-    (hprim : ∀ g ∈ Algebra.adjoin K ({x} : Set (Module.End K V)),
-      IsIdempotentElem g → g * e = g → g = 0 ∨ g = e) :
-    ∃ a ∈ primaryFactors x, e = primaryProjection x a := by
-  classical
-  let A : Subalgebra K (Module.End K V) := Algebra.adjoin K ({x} : Set (Module.End K V))
-  have hAcomm : A ≤ commutant x := by
-    intro z hz
-    refine Algebra.adjoin_le ?_ hz
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    rw [hy]
-    exact Iff.mpr (mem_commutant x) (Commute.refl x)
-  have hcentral : ∀ g ∈ A, ∀ b : commutant x, b.1 * g = g * b.1 := by
-    intro g hg b
-    refine Algebra.adjoin_induction (p := fun g _ => b.1 * g = g * b.1) ?_ ?_ ?_ ?_ hg
-    · intro y hy
-      rw [Set.mem_singleton_iff] at hy
-      rw [hy]
-      exact (Iff.mp (mem_commutant x) b.2).eq
-    · intro c
-      rw [Algebra.algebraMap_eq_smul_one, mul_smul_comm, smul_mul_assoc, mul_one, one_mul]
-    · intro y z hy hz ihy ihz
-      rw [mul_add, add_mul, ihy, ihz]
-    · intro y z hy hz ihy ihz
-      calc b.1 * (y * z) = (b.1 * y) * z := (mul_assoc _ _ _).symm
-        _ = (y * b.1) * z := by rw [ihy]
-        _ = y * (b.1 * z) := mul_assoc _ _ _
-        _ = y * (z * b.1) := by rw [ihz]
-        _ = (y * z) * b.1 := (mul_assoc _ _ _).symm
-  have hcomm : ∀ g ∈ A, ∀ h ∈ A, g * h = h * g := by
-    intro g hg h hh
-    exact ((hcentral g hg ⟨h, hAcomm hh⟩).symm)
-  have hpaA : ∀ a ∈ primaryFactors x, primaryProjection x a ∈ A := by
-    intro a ha
-    change primaryProjection x a ∈ Algebra.adjoin K ({x} : Set (Module.End K V))
-    rw [Algebra.adjoin_singleton_eq_range_aeval]
-    exact ⟨primaryIdempotent x a, rfl⟩
-  have hpa_prim : ∀ a ∈ primaryFactors x,
-      ∀ g ∈ A, IsIdempotentElem g → g * primaryProjection x a = g →
-        g = 0 ∨ g = primaryProjection x a := by
-    intro a ha g hgA hgid hga
-    have hpc := (isPrimitiveCentralIdempotent_iff hsq (primaryProjectionR x a)).mpr
-      ⟨a, ha, rfl⟩
-    let gR : commutant x := ⟨g, hAcomm hgA⟩
-    have hgmem : gR ∈ Subalgebra.center K (commutant x) := by
-      rw [Subalgebra.mem_center_iff]
-      intro b
-      exact Subtype.ext (hcentral g hgA b)
-    have hgidR : IsIdempotentElem gR := Subtype.ext hgid.eq
-    have hgmul : gR * primaryProjectionR x a = gR := Subtype.ext hga
-    rcases hpc.2.2.2 gR hgmem hgidR hgmul with h | h
-    · left
-      exact congrArg Subtype.val h
-    · right
-      exact congrArg Subtype.val h
-  have hdecomp : e = ∑ a ∈ primaryFactors x, e * primaryProjection x a := by
-    calc e = e * 1 := (mul_one e).symm
-      _ = e * (∑ a ∈ primaryFactors x, primaryProjection x a) := by rw [sum_primaryProjection hsq]
-      _ = ∑ a ∈ primaryFactors x, e * primaryProjection x a := by rw [Finset.mul_sum]
-  have hterm : ∀ a ∈ primaryFactors x,
-      e * primaryProjection x a = 0 ∨ e * primaryProjection x a = e := by
-    intro a ha
-    have hmem : e * primaryProjection x a ∈ A := A.mul_mem heA (hpaA a ha)
-    have hid : IsIdempotentElem (e * primaryProjection x a) := by
-      have h1 : e * e = e := heid.eq
-      have h2 : primaryProjection x a * primaryProjection x a = primaryProjection x a :=
-        primaryProjection_mul_self hsq ha
-      have h3 : e * primaryProjection x a = primaryProjection x a * e :=
-        hcomm e heA (primaryProjection x a) (hpaA a ha)
-      show (e * primaryProjection x a) * (e * primaryProjection x a) = e * primaryProjection x a
-      calc (e * primaryProjection x a) * (e * primaryProjection x a)
-          = e * (primaryProjection x a * (e * primaryProjection x a)) := mul_assoc _ _ _
-        _ = e * (primaryProjection x a * (primaryProjection x a * e)) := by rw [h3]
-        _ = e * ((primaryProjection x a * primaryProjection x a) * e) := by
-              rw [mul_assoc, ← mul_assoc]
-        _ = e * (primaryProjection x a * e) := by rw [h2]
-        _ = e * (e * primaryProjection x a) := by rw [← h3]
-        _ = (e * e) * primaryProjection x a := (mul_assoc _ _ _).symm
-        _ = e * primaryProjection x a := by rw [h1]
-    have hEe : (e * primaryProjection x a) * e = e * primaryProjection x a := by
-      rw [hcomm (e * primaryProjection x a) hmem e heA, ← mul_assoc, heid.eq]
-    exact hprim (e * primaryProjection x a) hmem hid hEe
-  have hex : ∃ a ∈ primaryFactors x, e * primaryProjection x a = e := by
-    by_contra h
-    push Not at h
-    have hz : ∀ a ∈ primaryFactors x, e * primaryProjection x a = 0 := fun a ha =>
-      (hterm a ha).resolve_right (h a ha)
-    apply he0
-    rw [hdecomp, Finset.sum_eq_zero hz]
-  obtain ⟨a, ha, hae⟩ := hex
-  exact ⟨a, ha, (hpa_prim a ha e heA heid hae).resolve_left he0⟩
-
-private lemma ggJSo3_toLin'_eq_toLinAlgEquiv' {K : Type} [Field K] {ι : Type} [Fintype ι]
-    [DecidableEq ι] (M : Matrix ι ι K) :
-    (Matrix.toLin' M : (ι → K) →ₗ[K] ι → K) = Matrix.toLinAlgEquiv' M := by
-  ext v
-  rfl
-
 private lemma ggJSo3_squarefree_minpoly {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     [CharP K 2] (b : GL ι K) (hodd : Odd (orderOf b)) :
     Squarefree (minpoly K (Matrix.toLin' (b : Matrix ι ι K))) := by
@@ -185,7 +83,7 @@ private lemma ggJSo3_squarefree_minpoly {ι K : Type} [Fintype ι] [DecidableEq 
         = 1 := by
       rw [← map_pow]
       exact h
-    rwa [← ggJSo3_toLin'_eq_toLinAlgEquiv'] at h2
+    rwa [← ggJS2_toLin'_eq_toLinAlgEquiv'] at h2
   have hoK : ((orderOf b : ℕ) : K) ≠ 0 := by
     intro h0
     exact hodd.not_two_dvd_nat ((CharP.cast_eq_zero_iff K 2 (orderOf b)).mp h0)
@@ -225,38 +123,10 @@ private lemma ggJSo3_exists_primaryProjection {ι K : Type} [Fintype ι] [Decida
   rw [hmapA] at hprimE
   have hsq : Squarefree (minpoly K (Matrix.toLin' (b : Matrix ι ι K))) :=
     ggJSo3_squarefree_minpoly b hodd
-  obtain ⟨h, hh, heq⟩ := ggJSo3_eq_primaryProjection_of_adjoin hsq hprimE.1 hprimE.2.1
+  obtain ⟨h, hh, heq⟩ := ggJS2_eq_primaryProjection_of_adjoin hsq hprimE.1 hprimE.2.1
     hprimE.2.2.1 hprimE.2.2.2
   refine ⟨h, hh, ?_⟩
-  rwa [ggJSo3_toLin'_eq_toLinAlgEquiv'] at heq
-
-private lemma ggJSo3_primaryProjection_ne_zero {K V : Type} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] {x : Module.End K V}
-    (hsq : Squarefree (minpoly K x)) {a : K[X]} (ha : a ∈ primaryFactors x) :
-    primaryProjection x a ≠ 0 := by
-  intro h0
-  obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (primaryComponent_ne_bot hsq ha)
-  have h := primaryProjection_of_mem hsq ha hv
-  simp [h0] at h
-  exact hv0 h.symm
-
-private lemma ggJSo3_oddOrderIsometry {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    [CharP K 2] (Φ : QuadraticForm K (ι → K))
-    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) (b : GL ι K)
-    (hb : b ∈ StatedOmega ⇑Φ) (hodd : Odd (orderOf b)) :
-    OddOrderIsometry Φ (orderOf b) (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K b) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · have h := hb
-    rw [statedOmega_eq_comap (Q := Φ) (Q₀ := ⇑Φ) rfl, Subgroup.mem_comap] at h
-    exact CFSG.RankThree.PartOne.KCOrthogonal.orthDerived_le_orthogonalGroup (Q := Φ) h
-  · show (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K b) ^ orderOf b = 1
-    rw [← MulEquiv.orderOf_eq (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K) b]
-    exact pow_orderOf_eq_one (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K b)
-  · intro h0
-    have h2 : 2 ∣ orderOf b := (CharP.cast_eq_zero_iff K 2 (orderOf b)).mp h0
-    exact hodd.not_two_dvd_nat h2
-  · intro v hv
-    exact hΦ.1 v hv
+  rwa [ggJS2_toLin'_eq_toLinAlgEquiv'] at heq
 
 theorem selfDual_primaryProjection_of_prim_adjoint
     {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
@@ -286,10 +156,10 @@ theorem selfDual_primaryProjection_of_prim_adjoint
     rw [← hrec, hε.2.2.2.1, haeAlg]
   by_contra hne
   have hne' : h ≠ reciprocalPolynomial h := fun hh' => hne hh'.symm
-  have hzero := ggOmegaBlk_primaryProjection_mul_eq_zero hx.squarefree_minpoly hh'
+  have hzero := ggJS2_primaryProjection_mul_eq_zero hx.squarefree_minpoly hh'
     (hx.reciprocalPolynomial_mem hh') hne'
   rw [hproj, primaryProjection_mul_self hx.squarefree_minpoly hh'] at hzero
-  exact ggJSo3_primaryProjection_ne_zero hx.squarefree_minpoly hh' hzero
+  exact ggJS2_primaryProjection_ne_zero hx.squarefree_minpoly hh' hzero
 
 lemma ggJSo3_ne_one {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     [CharP K 2] (b : GL ι K) (hodd : Odd (orderOf b))
@@ -303,7 +173,7 @@ lemma ggJSo3_ne_one {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
   have hsq := ggJSo3_squarefree_minpoly b hodd
   have haeAlg : Matrix.toLinAlgEquiv' ε =
       primaryProjection (Matrix.toLinAlgEquiv' (b : Matrix ι ι K)) h := by
-    rw [← ggJSo3_toLin'_eq_toLinAlgEquiv', ← ggJSo3_toLin'_eq_toLinAlgEquiv']
+    rw [← ggJS2_toLin'_eq_toLinAlgEquiv', ← ggJS2_toLin'_eq_toLinAlgEquiv']
     exact hae
   have hxpa : Matrix.toLinAlgEquiv' (b : Matrix ι ι K) *
       primaryProjection (Matrix.toLinAlgEquiv' (b : Matrix ι ι K)) h
@@ -311,7 +181,7 @@ lemma ggJSo3_ne_one {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     apply LinearMap.ext
     intro v
     have hX1 : (X - 1 : K[X]) ∈ primaryFactors (Matrix.toLinAlgEquiv' (b : Matrix ι ι K)) := by
-      rw [← ggJSo3_toLin'_eq_toLinAlgEquiv']
+      rw [← ggJS2_toLin'_eq_toLinAlgEquiv']
       exact ha1 ▸ hh
     have hv := primaryProjection_mem hsq hX1 v
     rw [mem_primaryComponent_X_sub_one] at hv
@@ -322,32 +192,6 @@ lemma ggJSo3_ne_one {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     rw [map_mul, haeAlg]
     exact hxpa
   exact hbε
-
-private lemma ggJSo3_GUFull_eq_primeFormUnitary {E : Type} [Field E] {m p f Q : ℕ}
-    (h : UnitaryFieldData p f E) (hbar : ∀ x : E, h.bar x = x ^ Q) :
-    GUFull m Q E = primeFormUnitary h (idGram E m) := by
-  apply le_antisymm
-  · rw [GUFull, Subgroup.closure_le]
-    intro A hA
-    rw [Set.mem_ofPred_eq] at hA
-    change A ∈ primeFormUnitary h (idGram E m)
-    rw [mem_primeFormUnitary]
-    have hmap : (A : Matrix (Fin m) (Fin m) E).map h.bar =
-        (A : Matrix (Fin m) (Fin m) E).map (· ^ Q) := by
-      ext i j
-      simp only [Matrix.map_apply, hbar]
-    rw [hmap]
-    simpa only [idGram, Units.val_one, Matrix.mul_one] using hA
-  · intro A hA
-    refine Subgroup.subset_closure ?_
-    rw [Set.mem_ofPred_eq]
-    have hA' := (mem_primeFormUnitary.mp hA)
-    have hmap : (A : Matrix (Fin m) (Fin m) E).map h.bar =
-        (A : Matrix (Fin m) (Fin m) E).map (· ^ Q) := by
-      ext i j
-      simp only [Matrix.map_apply, hbar]
-    rw [idGram, Units.val_one, Matrix.mul_one] at hA'
-    rwa [hmap] at hA'
 
 noncomputable def sesqUnitaryGroupCoordinateEquiv
     {E W : Type} [Field E] [AddCommGroup W] [Module E W] {m : ℕ}
@@ -491,7 +335,7 @@ theorem exists_selfDual_supportedBlock_coordinateEquiv_hermitian
   let e : ↥(supportedBlock Q x h) ≃*
       ↥(GUFull m (Nat.card K ^ d) (AdjoinRoot h)) :=
     e₁.trans (eU.trans (MulEquiv.subgroupCongr
-      (ggJSo3_GUFull_eq_primeFormUnitary hU hbarQ).symm))
+      (ggJS2_GUFull_eq_primeFormUnitary hU hbarQ).symm))
   have hbB : ∀ i j : Fin m, B (b i) (b j) = if i = j then 1 else 0 := by
     intro i j
     rw [hbG, idGram, Units.val_one, Matrix.one_apply]
@@ -593,7 +437,7 @@ theorem exists_selfDual_supportedBlock_unitary_action
     semMat_unitary _b hU hbB hTorth
   have hBmem : ((semMatUnit _b T hTsmul : GL (Fin m) (AdjoinRoot h)) :
       GL (Fin m) (AdjoinRoot h)) ∈ GUFull m (Nat.card K ^ d) (AdjoinRoot h) := by
-    rw [ggJSo3_GUFull_eq_primeFormUnitary hU hbar]
+    rw [ggJS2_GUFull_eq_primeFormUnitary hU hbar]
     rw [mem_primeFormUnitary]
     rw [coe_semMatUnit]
     simpa [idGram] using hBmat
@@ -747,7 +591,7 @@ theorem map_glBlockCentralizer_eq_supportedBlock_selfDual
     · intro v hv
       have hfix' : ∀ w, Matrix.toLin' (((u : ↥(StatedOmega ⇑Φ)) : GL ι K) : Matrix ι ι K)
           (Matrix.toLin' (1 - ε) w) = Matrix.toLin' (1 - ε) w :=
-        (ggOmegaBlk_mem_glFixing_iff (((u : ↥(StatedOmega ⇑Φ)) : GL ι K)) (1 - ε)).mp hfix
+        (ggJS2_mem_glFixing_iff (((u : ↥(StatedOmega ⇑Φ)) : GL ι K)) (1 - ε)).mp hfix
       rw [← ggJSo3_range_one_sub_selfDual hx hh hself htoLinε] at hv
       obtain ⟨w, rfl⟩ := hv
       rw [← hgu]
@@ -781,7 +625,7 @@ theorem map_glBlockCentralizer_eq_supportedBlock_selfDual
         intro v
         rw [mul_apply_eq_comp, mul_apply_eq_comp]
         exact hcommv v
-      · rw [ggOmegaBlk_mem_glFixing_iff]
+      · rw [ggJS2_mem_glFixing_iff]
         intro z
         have hzmem : Matrix.toLin' (1 - ε) z ∈ LinearMap.range (Matrix.toLin' (1 - ε)) :=
           ⟨z, rfl⟩

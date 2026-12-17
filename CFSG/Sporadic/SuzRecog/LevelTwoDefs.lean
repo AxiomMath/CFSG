@@ -5,6 +5,8 @@ public import CFSG.Sporadic.SuzRecog.LevelTwoDefsBase
 
 public import Certificates.Certificate15090
 public import CFSG.Certificates.NativeSchreierLowerBound
+import Certificates.Kernel.Sporadic.L2.G6
+import Certificates.Kernel.Sporadic.L2.XC
 
 public section
 
@@ -12,36 +14,6 @@ namespace CFSG.Sporadic.SuzRecog.LevelTwo
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
   CFSG.Sporadic.SuzOddCore CFSG.Sporadic.SuzRecog.LevelTwoData
-
-theorem chain_check : chainOK = true :=
-  Certificates.certificate15090.1
-
-theorem basic_check : basicOK = true :=
-  Certificates.certificate15090.2.1
-
-theorem a_check : aOK = true :=
-  Certificates.certificate15090.2.2.1
-
-theorem v_check : vOK = true :=
-  Certificates.certificate15090.2.2.2.1
-
-theorem graph_check : graphOK = true :=
-  Certificates.certificate15090.2.2.2.2.1
-
-theorem elim_check : elimOK = true :=
-  Certificates.certificate15090.2.2.2.2.2.1
-
-theorem loc_check : locOK = true :=
-  Certificates.certificate15090.2.2.2.2.2.2.1
-
-theorem tri_check : triOK = true :=
-  Certificates.certificate15090.2.2.2.2.2.2.2.1
-
-theorem class_check : classOK = true :=
-  Certificates.certificate15090.2.2.2.2.2.2.2.2.1
-
-theorem group_check : groupOK = true :=
-  Certificates.certificate15090.2.2.2.2.2.2.2.2.2
 
 theorem basicOK_parts :
     isInvA 1782 rhoArr rhoInv = true ∧
@@ -52,7 +24,7 @@ theorem basicOK_parts :
     isInvA 1782 t1Arr t1Arr = true ∧ memX t1Arr = true ∧ isInvA 1782 w0Arr w0Arr = true ∧
     commA w0Arr t1Arr = true ∧ commA w0Arr (rhoConj w0Arr) = true ∧
     eqA 1782 w0Arr (rhoConj w0Arr) = false := by
-  have h := basic_check
+  have h := CertificateChecks.KernelSpor.L2G.basicOK_true
   simp only [basicOK, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩ := h
   refine ⟨h1, h2, h3, h4, fun s hs => ?_, h6, h7, h8, h9, h10, h11⟩
@@ -70,16 +42,13 @@ theorem rep_x1 : Rep 1782 gens[0]! x1 :=
 theorem rep_x2 : Rep 1782 gens[1]! x2 :=
   (rep_gens (s := 1) (by norm_num)).1
 
-theorem rep_rho1 : Rep 1782 rhoArr Model.rho1 :=
-  (rep_permC basicOK_parts.1).1
-
 theorem rep_rhoInv : Rep 1782 rhoInv Model.rho1⁻¹ :=
   (rep_permC basicOK_parts.1).2
 
 theorem chainOK_parts :
     rawChainOK 1782 gens xStrongArrs xBase.toArray xWords 0 = true ∧
       rawOrbitSizes 1782 xStrongArrs xBase.toArray = [162, 105, 64, 3, 3] := by
-  have h := chain_check
+  have h := CertificateChecks.KernelSpor.L2XCG.chainOK_true
   simp only [chainOK, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.2, h.2⟩
 
@@ -107,7 +76,7 @@ theorem gens_comm_rho1 {s : ℕ} (hs : s < 2) :
     permC 1782 gens[s]! * Model.rho1 = Model.rho1 * permC 1782 gens[s]! := by
   have h := (basicOK_parts.2.2.2.2.1 s hs).2.1
   rw [commA] at h
-  exact eq_of_eqA (rep_compA (rep_gens hs).1 rep_rho1) (rep_compA rep_rho1 (rep_gens hs).1) h
+  exact eq_of_eqA (rep_compA (rep_gens hs).1 CFSG.Sporadic.SuzRecog.Q3A.rep_rho) (rep_compA CFSG.Sporadic.SuzRecog.Q3A.rep_rho (rep_gens hs).1) h
 
 theorem x1_comm_rho1 : x1 * Model.rho1 = Model.rho1 * x1 :=
   gens_comm_rho1 (s := 0) (by norm_num)
@@ -147,17 +116,17 @@ theorem classOK_parts :
       inM ModelGroupsData.s1Arr = true ∧
       conjEq ModelGroupsData.s1Arr (invCand 1782 ModelGroupsData.s1Arr) rhoArr
         (compA 1782 rhoArr rhoArr) = true := by
-  have h := class_check
+  have h := CertificateChecks.KernelSpor.L2G.classOK_true
   simp only [classOK, Bool.and_eq_true] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
 theorem rho1_cube : Model.rho1 * Model.rho1 * Model.rho1 = 1 := by
-  have := eq_of_eqA (rep_compA rep_rho1 (rep_compA rep_rho1 rep_rho1)) rep_idA basicOK_parts.2.1
+  have := eq_of_eqA (rep_compA CFSG.Sporadic.SuzRecog.Q3A.rep_rho (rep_compA CFSG.Sporadic.SuzRecog.Q3A.rep_rho CFSG.Sporadic.SuzRecog.Q3A.rep_rho)) rep_idA basicOK_parts.2.1
   rwa [← mul_assoc] at this
 
 theorem rho1_ne_one : Model.rho1 ≠ 1 := by
   intro h
-  have := (eqA_iff rep_rho1 rep_idA).2 h
+  have := (eqA_iff CFSG.Sporadic.SuzRecog.Q3A.rep_rho rep_idA).2 h
   rw [basicOK_parts.2.2.1] at this
   exact Bool.false_ne_true this
 
@@ -166,7 +135,7 @@ theorem exists_inverting :
   obtain ⟨-, hi, hm, hc⟩ := classOK_parts
   obtain ⟨hs, hsi⟩ := rep_permC hi
   exact ⟨_, (mem_suzM_iff_siftA hs).1 hm,
-    (eq_of_conjEq hs hsi rep_rho1 (rep_compA rep_rho1 rep_rho1) hc).symm⟩
+    (eq_of_conjEq hs hsi CFSG.Sporadic.SuzRecog.Q3A.rep_rho (rep_compA CFSG.Sporadic.SuzRecog.Q3A.rep_rho CFSG.Sporadic.SuzRecog.Q3A.rep_rho) hc).symm⟩
 
 theorem card_Crho1_le :
     Nat.card Model.Crho1 ≤ 9797760 := by
@@ -219,5 +188,18 @@ theorem card_xGroup : Nat.card xGroup = 9797760 :=
 theorem xGroup_eq_Crho1 :
     xGroup = Model.Crho1 :=
   Subgroup.eq_of_le_of_card_ge xGroup_le_Crho1 (by rw [card_xGroup]; exact card_Crho1_le)
+
+end CFSG.Sporadic.SuzRecog.LevelTwo
+
+end
+
+namespace CFSG.Sporadic.SuzRecog.LevelTwo
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+open CFSG.Sporadic.SuzOddCore
+open CFSG.Sporadic.SuzRecog.LevelTwoData
+
+public theorem rep_w0 : Rep 1782 w0Arr Model.w0 :=
+  (rep_permC basicOK_parts.2.2.2.2.2.2.2.1).1
 
 end CFSG.Sporadic.SuzRecog.LevelTwo

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL319Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

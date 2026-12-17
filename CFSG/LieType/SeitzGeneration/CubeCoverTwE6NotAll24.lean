@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.CubeCoverTwE6Rest
 public import CFSG.LieType.SeitzGeneration.CoverDerivedPreimage
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz6
 public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -219,7 +220,7 @@ theorem coverComponent_le_hyperGamma
           have hL34 : ¬ IsLThreeFour (Jt ⧸ Subgroup.center Jt) := by
             intro hL
             exact (hci hcov).2
-              (CFSG.HardMathSupport.Solomon.LocalBalance.isLThreeFour_of_mulEquiv eqt hL)
+              (HardMathSupport.Solomon.Coordinator.I28_8.isLThreeFour_of_equiv eqt hL)
           have hgenD : CFSG.LieType.Seitz.seitzHyperGamma 3 ρ.range = ⊤ :=
             hS 3 Nat.prime_three (by norm_num) Jt hJtQ d ⟨e'⟩ hdp
               (fun h => hL34 h.2) ρ.range hDab hD9 (Or.inl hExc)

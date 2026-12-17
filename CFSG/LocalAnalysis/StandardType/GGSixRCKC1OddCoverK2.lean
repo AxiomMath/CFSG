@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1CentralCover
 public import CFSG.GroupTheory.CommutingConjugatePair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 namespace CFSG.StandardType.RCKC1
@@ -17,7 +18,7 @@ theorem k2At_of_map_of_odd_central_ker
       Subgroup.normalizer ((V.subgroupOf K).map ε : Set C)) :
     K2At K V r := by
   intro y hy
-  have hyK : y ∈ K := (GGRootNorm.pCoreOf_le _ hy).1
+  have hyK : y ∈ K := (rckGL1_pCoreOf_le _ hy).1
   let yK : ↥K := ⟨y, hyK⟩
   have hyInner : yK ∈ pCoreOf 2 (Subgroup.centralizer ({⟨r, hrK⟩} : Set ↥K)) := by
     have hMap := CFSG.GroupTheory.map_pCoreOf_inf_centralizer_mulEquiv
@@ -50,6 +51,6 @@ theorem k2At_of_map_of_odd_central_ker
   have hyNorm : yK ∈
       Subgroup.normalizer ((V.subgroupOf K : Subgroup ↥K) : Set ↥K) :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr hmapconj
-  exact (GGRootNorm.mem_normalizer_subgroupOf_iff hVK yK).mp hyNorm
+  exact (mem_normalizer_subgroupOf_iff_coe_mem hVK yK).mp hyNorm
 
 end CFSG.StandardType.RCKC1

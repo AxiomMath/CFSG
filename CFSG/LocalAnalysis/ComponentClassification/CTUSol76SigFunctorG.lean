@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigPumpG
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -11,19 +14,6 @@ open CFSG Subgroup CFSG.ComponentClassification.FooteLit
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G] {N K K' : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    mem_normalizer_iff_map_conj_eq.mp hA, mem_normalizer_iff_map_conj_eq.mp hB]
-
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  rw [mem_inf, mem_inf, mem_normalizer_iff.mp hA, mem_normalizer_iff.mp hB]
 
 theorem theta_inf_centralizer_le_of_mem (hq : QuasisimpleTwoPartInput)
     (hR1 : Lemma32ConditionTwoInputFor simpleAmbient) (hG : SimpleAmbient G)
@@ -41,10 +31,10 @@ theorem theta_inf_centralizer_le_of_mem (hq : QuasisimpleTwoPartInput)
   have hVc : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := comm_of_isKleinFour hV
   have hVOb : V ≤ normalizer (Ob : Set G) := hbV.trans (le_normalizer_oddCoreIn _)
   have hObodd : Odd (Nat.card Ob) := Nat.coprime_two_left.mp (coprime_card_oddCoreIn _)
-  have hXOb : X ≤ Ob := CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing Ob V hVOb
+  have hXOb : X ≤ Ob := commutator_le_of_normalized Ob V hVOb
   have hXodd : Odd (Nat.card X) := Nat.coprime_two_left.mp
     (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hXOb) (coprime_card_oddCoreIn _))
-  have hVX : V ≤ normalizer (X : Set G) := le_normalizer_commutator hVOb
+  have hVX : V ≤ normalizer (X : Set G) := normalizer_commutator_of_normalizes hVOb
   have hXX : ⁅X, V⁆ = X :=
     CFSG.ClassicalInvolution.Balance.commutator_commutator_eq_of_isPGroup hV2 hObodd hVOb
   have hεCb : ε ∈ normalizer (centralizer ({b} : Set G) : Set G) :=
@@ -54,18 +44,18 @@ theorem theta_inf_centralizer_le_of_mem (hq : QuasisimpleTwoPartInput)
     have hεC : ε ∈ centralizer (V : Set G) := mem_centralizer_iff.mpr fun v hv =>
       mem_centralizer_singleton_iff.mp (hVε hv)
     exact Subgroup.centralizer_le_normalizer (V : Set G) hεC
-  have hεX : ε ∈ normalizer (X : Set G) := mem_normalizer_commutator hεOb hεV
+  have hεX : ε ∈ normalizer (X : Set G) := mem_normalizer_commutator_of_mem hεOb hεV
   have hCX : X ⊓ centralizer (V : Set G) ≤ oddCoreIn (centralizer (V : Set G)) := by
     rw [inf_centralizer_eq_iSup_of_isKleinFour hV hVX hXodd hXX]
     refine iSup₂_le fun w hw => iSup_le fun hw1 => ?_
-    have hw2 : orderOf w = 2 := orderOf_eq_two_of_isKleinFour hV hw hw1
+    have hw2 : orderOf w = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hw hw1
     have hVw : V ≤ centralizer ({w} : Set G) := fun v hv =>
       mem_centralizer_singleton_iff.mpr (hVc v hv w hw)
     set Y := ⁅X ⊓ centralizer ({w} : Set G), V⁆ with hY
     have hVXw : V ≤ normalizer ((X ⊓ centralizer ({w} : Set G) : Subgroup G) : Set G) :=
-      fun v hv => mem_normalizer_inf (hVX hv) (le_normalizer (hVw hv))
+      fun v hv => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hVX hv) (le_normalizer (hVw hv))
     have hYle : Y ≤ X ⊓ centralizer ({w} : Set G) :=
-      CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing _ V hVXw
+      commutator_le_of_normalized _ V hVXw
     have hXwodd : Odd (Nat.card (X ⊓ centralizer ({w} : Set G) : Subgroup G)) :=
       Nat.coprime_two_left.mp (Nat.Coprime.coprime_dvd_right
         (Subgroup.card_dvd_of_le (inf_le_left.trans hXOb)) (coprime_card_oddCoreIn _))
@@ -74,20 +64,20 @@ theorem theta_inf_centralizer_le_of_mem (hq : QuasisimpleTwoPartInput)
     have hwb : w * b = b * w := mem_centralizer_singleton_iff.mp (hbV hw)
     have hεw : ε * w = w * ε := (mem_centralizer_singleton_iff.mp (hVε hw)).symm
     have hεY : ε ∈ normalizer (Y : Set G) :=
-      mem_normalizer_commutator (mem_normalizer_inf hεX
+      mem_normalizer_commutator_of_mem (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hεX
         (le_normalizer (mem_centralizer_singleton_iff.mpr hεw))) hεV
     have hYO := le_oddCoreIn_of_pump_of_mem hq hR1 hG hN hK hK' hne (hVK' hw) hw2 hb2 hbQ hwb hεK
       hε2 hεb hεw hVK' hV2 hVw hVε (hYle.trans (inf_le_inf_right _ hXOb))
-      (le_normalizer_commutator hVXw) hεY hYY
+      (normalizer_commutator_of_normalizes hVXw) hεY hYY
     have hzw : zpowers w ≤ V := zpowers_le.mpr hw
     have h2 : oddCoreIn (centralizer ({w} : Set G)) ⊓ centralizer (V : Set G) ≤
         oddCoreIn (centralizer (V : Set G)) := by
       have := oddCoreIn_inf_centralizer_le (U₁ := zpowers w) (V₁ := V) hzw
-      rwa [centralizer_zpowers_eq] at this
+      rwa [centralizer_zpowers'] at this
     exact (inf_le_inf_right _ hYO).trans h2
   have hTX : T ≤ normalizer (X : Set G) := inf_le_left.trans
     (CFSG.SignalizerFunctor.Helpers.normalized_commutator_target_normalizes V Ob hVOb)
-  have hVT : V ≤ normalizer (T : Set G) := fun v hv => mem_normalizer_inf (hVOb hv)
+  have hVT : V ≤ normalizer (T : Set G) := fun v hv => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hVOb hv)
     (le_normalizer_oddCoreIn _ (le_centralizer_of_le_of_comm le_rfl hVc hv))
   intro y hy
   have hθ : ((theta V b : Subgroup G) : Set G) = (X : Set G) * (T : Set G) := by
@@ -105,15 +95,6 @@ theorem theta_inf_centralizer_le_of_mem (hq : QuasisimpleTwoPartInput)
   obtain ⟨x, hx, t, ht, rfl⟩ := hy'
   have hx' : x ∈ Ob ⊓ oddCoreIn (centralizer (V : Set G)) := ⟨hXOb hx.1, hCX hx⟩
   exact mul_mem hx' ht.1
-
-omit [Finite G] in
-theorem exists_mem_ne_one_of_isKleinFour {E : Subgroup G} (hE : IsKleinFour E) :
-    ∃ e ∈ E, e ≠ 1 := by
-  by_contra h
-  push Not at h
-  have h4 := hE.card_four
-  rw [show E = ⊥ from eq_bot_iff.mpr fun x hx => (mem_bot).mpr (h x hx), card_bot] at h4
-  norm_num at h4
 
 theorem theta_inf_centralizer_le_of_two_actual_hulls
     {B E F : Subgroup G} {b : G}
@@ -142,33 +123,33 @@ theorem theta_inf_centralizer_le_of_two_actual_hulls
   have hFOb : F ≤ normalizer (Ob : Set G) := hbF.trans (le_normalizer_oddCoreIn _)
   have hObodd : Odd (Nat.card Ob) := Nat.coprime_two_left.mp (coprime_card_oddCoreIn _)
   have hXOb : X ≤ Ob :=
-    CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing Ob F hFOb
+    commutator_le_of_normalized Ob F hFOb
   have hXodd : Odd (Nat.card X) := Nat.coprime_two_left.mp
     (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hXOb) (coprime_card_oddCoreIn _))
-  have hFX : F ≤ normalizer (X : Set G) := le_normalizer_commutator hFOb
+  have hFX : F ≤ normalizer (X : Set G) := normalizer_commutator_of_normalizes hFOb
   have hXX : ⁅X, F⁆ = X :=
     CFSG.ClassicalInvolution.Balance.commutator_commutator_eq_of_isPGroup hF2 hObodd hFOb
-  obtain ⟨ε, hεE, hε1⟩ := exists_mem_ne_one_of_isKleinFour hE
-  have hε2 : orderOf ε = 2 := orderOf_eq_two_of_isKleinFour hE hεE hε1
+  obtain ⟨ε, hεE, hε1⟩ := exists_ne_one_of_isKleinFour hE
+  have hε2 : orderOf ε = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE hεE hε1
   have hεb : ε * b = b * ε := (hB.comm hb (hEB hεE)).symm
   have hεCb : ε ∈ normalizer (centralizer ({b} : Set G) : Set G) :=
     le_normalizer (mem_centralizer_singleton_iff.mpr hεb)
   have hεOb : ε ∈ normalizer (Ob : Set G) := mem_normalizer_oddCoreIn hεCb
   have hεF : ε ∈ centralizer (F : Set G) := hEF hεE
   have hεX : ε ∈ normalizer (X : Set G) :=
-    mem_normalizer_commutator hεOb (Subgroup.centralizer_le_normalizer (F : Set G) hεF)
+    mem_normalizer_commutator_of_mem hεOb (Subgroup.centralizer_le_normalizer (F : Set G) hεF)
   obtain ⟨Jε, hJε, hFJε, hBJε⟩ := hleft ε hεE hε1
   have hCX : X ⊓ centralizer (F : Set G) ≤ oddCoreIn (centralizer (F : Set G)) := by
     rw [inf_centralizer_eq_iSup_of_isKleinFour hF hFX hXodd hXX]
     refine iSup₂_le fun w hw => iSup_le fun hw1 => ?_
-    have hw2 : orderOf w = 2 := orderOf_eq_two_of_isKleinFour hF hw hw1
+    have hw2 : orderOf w = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hF hw hw1
     have hFw : F ≤ centralizer ({w} : Set G) := fun x hx =>
       mem_centralizer_singleton_iff.mpr (hFc x hx w hw)
     set Y : Subgroup G := ⁅X ⊓ centralizer ({w} : Set G), F⁆ with hY
     have hFY : F ≤ normalizer ((X ⊓ centralizer ({w} : Set G) : Subgroup G) : Set G) :=
-      fun v hv => mem_normalizer_inf (hFX hv) (le_normalizer (hFw hv))
+      fun v hv => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hFX hv) (le_normalizer (hFw hv))
     have hYle : Y ≤ X ⊓ centralizer ({w} : Set G) :=
-      CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing _ F hFY
+      commutator_le_of_normalized _ F hFY
     have hXwodd : Odd (Nat.card (X ⊓ centralizer ({w} : Set G) : Subgroup G)) :=
       Nat.coprime_two_left.mp (Nat.Coprime.coprime_dvd_right
         (Subgroup.card_dvd_of_le (inf_le_left.trans hXOb)) (coprime_card_oddCoreIn _))
@@ -177,25 +158,25 @@ theorem theta_inf_centralizer_le_of_two_actual_hulls
     have hwb : w * b = b * w := mem_centralizer_singleton_iff.mp (hbF hw)
     have hεw : ε * w = w * ε := (mem_centralizer_iff.mp hεF w hw).symm
     have hεY : ε ∈ normalizer (Y : Set G) :=
-      mem_normalizer_commutator (mem_normalizer_inf hεX
+      mem_normalizer_commutator_of_mem (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hεX
         (le_normalizer (mem_centralizer_singleton_iff.mpr hεw)))
         (Subgroup.centralizer_le_normalizer (F : Set G) hεF)
     obtain ⟨I, hI, hEI, hIF⟩ := hright w hw hw1
     have hYO : Y ≤ oddCoreIn (centralizer ({w} : Set G)) :=
       le_oddCoreIn_of_two_actual_hulls hw2 hb2 hε2 hwb hεb hF2 hFw
         (le_inf (hYle.trans (inf_le_left.trans hXOb)) (hYle.trans inf_le_right))
-        (le_normalizer_commutator hFY) hεY hYY
+        (normalizer_commutator_of_normalizes hFY) hεY hYY
         hI (hEI hεE) hIF hJε hFJε (hBJε hb)
     have hzw : zpowers w ≤ F := zpowers_le.mpr hw
     have h2 : oddCoreIn (centralizer ({w} : Set G)) ⊓ centralizer (F : Set G) ≤
         oddCoreIn (centralizer (F : Set G)) := by
       have := oddCoreIn_inf_centralizer_le (U₁ := zpowers w) (V₁ := F) hzw
-      rwa [centralizer_zpowers_eq] at this
+      rwa [centralizer_zpowers'] at this
     exact (inf_le_inf_right _ hYO).trans h2
   have hTX : T ≤ normalizer (X : Set G) := inf_le_left.trans
     (CFSG.SignalizerFunctor.Helpers.normalized_commutator_target_normalizes F Ob hFOb)
   have hFT : F ≤ normalizer (T : Set G) := fun v hv =>
-    mem_normalizer_inf (hFOb hv)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hFOb hv)
       (le_normalizer_oddCoreIn _ (le_centralizer_of_le_of_comm le_rfl hFc hv))
   have hFθ : F ≤ normalizer (theta F b : Set G) :=
     le_normalizer_theta (hbF.trans le_normalizer) le_normalizer
@@ -225,8 +206,8 @@ theorem theta_inf_le_theta_of_mem (hq : QuasisimpleTwoPartInput)
     {E : Subgroup G} (hE : IsKleinFour E) (hEK : E ≤ K) (hEa : E ≤ centralizer ({a} : Set G))
     (hEb : E ≤ centralizer ({b} : Set G)) (hEV : E ≤ centralizer (V : Set G)) :
     theta V b ⊓ centralizer ({a} : Set G) ≤ theta V a := by
-  obtain ⟨ε, hεE, hε1⟩ := exists_mem_ne_one_of_isKleinFour hE
-  have hε2 : orderOf ε = 2 := orderOf_eq_two_of_isKleinFour hE hεE hε1
+  obtain ⟨ε, hεE, hε1⟩ := exists_ne_one_of_isKleinFour hE
+  have hε2 : orderOf ε = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hE hεE hε1
   have hεb : ε * b = b * ε := mem_centralizer_singleton_iff.mp (hEb hεE)
   have hVε : V ≤ centralizer ({ε} : Set G) := fun v hv =>
     mem_centralizer_singleton_iff.mpr ((mem_centralizer_iff.mp (hEV hεE)) v hv)

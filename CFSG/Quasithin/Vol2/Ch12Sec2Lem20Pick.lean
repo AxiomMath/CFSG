@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Vol2.Ch12Sec1Thm
 public import CFSG.Quasithin.Background.InternalSecIso
 public import CFSG.Quasithin.Background.I62Main
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -170,93 +174,6 @@ theorem card_transvAxis_le {W : Type*} [CommGroup W] [Finite W] {A : Subgroup W}
     rw [map_mul, map_mul, h1] at e1
     exact mul_right_cancel e1
 
-theorem exists_ne_one_mem_centralizer {P X : Subgroup G} (hP : IsPGroup 2 P) (hXP : X ≤ P)
-    (hnorm : P ≤ Subgroup.normalizer (X : Set G)) (hX : X ≠ ⊥) :
-    ∃ x ∈ X, x ≠ 1 ∧ x ∈ Subgroup.centralizer (P : Set G) := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have : (X.subgroupOf P).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hnorm
-  have hne : X.subgroupOf P ≠ ⊥ := by
-    intro h
-    apply hX
-    rw [eq_bot_iff]
-    intro v hv
-    have : (⟨v, hXP hv⟩ : P) ∈ X.subgroupOf P := hv
-    rw [h, Subgroup.mem_bot] at this
-    have := congrArg Subtype.val this
-    simpa using this
-  obtain ⟨w, hw⟩ := Subgroup.ne_bot_iff_exists_ne_one.1
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  refine ⟨(w.1 : P), w.2.1, fun h => hw (Subtype.ext (Subtype.ext h)), ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro t ht
-  have := Subgroup.mem_center_iff.1 w.2.2 ⟨t, ht⟩
-  exact congrArg Subtype.val this
-
-omit [Finite G] in
-theorem mem_normalizer_of_conjugate_eq {V : Subgroup G} {g : G} (h : CFSG.conjugate V g = V) :
-    g ∈ Subgroup.normalizer (V : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have := (Subgroup.ext_iff.mp h x)
-  rw [Lem21Post.mem_conjugate_iff] at this
-  exact this.symm
-
-omit [Finite G] in
-theorem conj_eq_of_card_two {W : Subgroup G} (hW : Nat.card W = 2) {g : G}
-    (hg : g ∈ Subgroup.normalizer (W : Set G)) {x : G} (hx : x ∈ W) : g * x * g⁻¹ = x := by
-  by_cases hx1 : x = 1
-  · rw [hx1, mul_one, mul_inv_cancel]
-  have hy : g * x * g⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-  have hy1 : g * x * g⁻¹ ≠ 1 := fun h => hx1 (by simpa using h)
-  obtain ⟨a, b, -, huniv⟩ := Nat.card_eq_two_iff.mp hW
-  have hmem : ∀ c : ↥W, c = a ∨ c = b := fun c => by
-    have : c ∈ ({a, b} : Set ↥W) := huniv ▸ Set.mem_univ c
-    simpa using this
-  have hu1 : (⟨x, hx⟩ : ↥W) ≠ 1 := fun h => hx1 (congrArg Subtype.val h)
-  have hw1 : (⟨g * x * g⁻¹, hy⟩ : ↥W) ≠ 1 := fun h => hy1 (congrArg Subtype.val h)
-  have key : (⟨x, hx⟩ : ↥W) = ⟨g * x * g⁻¹, hy⟩ := by
-    rcases hmem 1 with h1 | h1
-    · rw [(hmem _).resolve_left (fun h => hu1 (h.trans h1.symm)),
-        (hmem ⟨g * x * g⁻¹, hy⟩).resolve_left (fun h => hw1 (h.trans h1.symm))]
-    · rw [(hmem _).resolve_right (fun h => hu1 (h.trans h1.symm)),
-        (hmem ⟨g * x * g⁻¹, hy⟩).resolve_right (fun h => hw1 (h.trans h1.symm))]
-  exact (congrArg Subtype.val key).symm
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer_of_inv {g c : G} (hcg : c * g * c⁻¹ = g⁻¹) :
-    c ∈ Subgroup.normalizer (Subgroup.centralizer ({g} : Set G) : Set G) := by
-  have hcg' : c⁻¹ * g * c = g⁻¹ := by
-    have h1 : g = c⁻¹ * g⁻¹ * c := by rw [← hcg]; group
-    calc c⁻¹ * g * c = (c⁻¹ * g⁻¹ * c)⁻¹ := by group
-      _ = g⁻¹ := by rw [← h1]
-  have hcg2 : c * g⁻¹ * c⁻¹ = g := by
-    calc c * g⁻¹ * c⁻¹ = (c * g * c⁻¹)⁻¹ := by group
-      _ = g := by rw [hcg, inv_inv]
-  have hcg2' : c⁻¹ * g⁻¹ * c = g := by
-    calc c⁻¹ * g⁻¹ * c = (c⁻¹ * g * c)⁻¹ := by group
-      _ = g := by rw [hcg', inv_inv]
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [Subgroup.mem_centralizer_singleton_iff]
-  have hcomm : ∀ y : G, y * g = g * y → y * g⁻¹ = g⁻¹ * y := fun y hy => by
-    calc y * g⁻¹ = g⁻¹ * (g * y) * g⁻¹ := by group
-      _ = g⁻¹ * (y * g) * g⁻¹ := by rw [hy]
-      _ = g⁻¹ * y := by group
-  constructor
-  · intro hx
-    calc c * x * c⁻¹ * g = c * x * (c⁻¹ * g * c) * c⁻¹ := by group
-      _ = c * (x * g⁻¹) * c⁻¹ := by rw [hcg']; group
-      _ = c * (g⁻¹ * x) * c⁻¹ := by rw [hcomm x hx]
-      _ = (c * g⁻¹ * c⁻¹) * (c * x * c⁻¹) := by group
-      _ = g * (c * x * c⁻¹) := by rw [hcg2]
-  · intro hx
-    have h1 := hcomm _ hx
-    calc x * g = c⁻¹ * ((c * x * c⁻¹) * (c * g * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * x * c⁻¹) * g⁻¹) * c := by rw [hcg]
-      _ = c⁻¹ * (g⁻¹ * (c * x * c⁻¹)) * c := by rw [h1]
-      _ = (c⁻¹ * g⁻¹ * c) * x := by group
-      _ = g * x := by rw [hcg2']
-
 end Basic
 
 end Lem20Pick
@@ -297,7 +214,7 @@ theorem pre12_2_21_of_inv (h1222 : Stmt12_2_2) (h1216 : Stmt12_2_16)
   have hv2 : v ^ 2 = 1 := hV2 v hvV
   have hvinv : v⁻¹ = v := hinv2 hv2
   set A := CFSG.conjugate V h with hAdef
-  have hAmem : ∀ y : G, y ∈ A ↔ h * y * h⁻¹ ∈ V := fun y => Lem21Post.mem_conjugate_iff
+  have hAmem : ∀ y : G, y ∈ A ↔ h * y * h⁻¹ ∈ V := fun y => ASVolI.ChIJK.burnsideI2BN_mem_conjugate
   have hA2 : ∀ y ∈ A, y ^ 2 = 1 := fun y hy => by
     have := hV2 _ ((hAmem y).mp hy)
     rw [conj_pow] at this
@@ -317,7 +234,7 @@ theorem pre12_2_21_of_inv (h1222 : Stmt12_2_2) (h1216 : Stmt12_2_16)
   have hTIV : IsTISetIn V ⊤ := by
     refine ⟨le_top, fun g _ hg => ?_⟩
     rcases hTI g with h1 | h1
-    · exact absurd (mem_normalizer_of_conjugate_eq h1) hg
+    · exact absurd (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h1) hg
     · exact h1
   have hAV : A ≠ V := fun h1 => hvN (h1 ▸ Subgroup.le_normalizer hvV)
   have hVA : V ⊓ A = ⊥ := (hTI h).resolve_left hAV
@@ -332,12 +249,12 @@ theorem pre12_2_21_of_inv (h1222 : Stmt12_2_2) (h1216 : Stmt12_2_16)
     have hk : ∀ y : G, (h * g * h⁻¹) * (h * y * h⁻¹) * (h * g * h⁻¹)⁻¹ =
         h * (g * y * g⁻¹) * h⁻¹ := fun y => by group
     have hy2' : h * x * h⁻¹ ∈ CFSG.conjugate V (h * g * h⁻¹) := by
-      rw [Lem21Post.mem_conjugate_iff, hk]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hk]
       exact hy2
     rcases hTI (h * g * h⁻¹) with h1 | h1
     · exfalso
       apply hg
-      have hkN := mem_normalizer_of_conjugate_eq h1
+      have hkN := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h1
       rw [Subgroup.mem_normalizer_iff] at hkN ⊢
       intro y
       rw [hAmem, hAmem, ← hk]
@@ -390,7 +307,7 @@ theorem pre12_2_21_of_inv (h1222 : Stmt12_2_2) (h1216 : Stmt12_2_16)
     rw [hUBc, Subgroup.mem_bot] at this
     exact commutatorElement_eq_one_iff_mul_comm.mp this
   have hYdec : ∀ y ∈ Y, ∃ a ∈ U₀, ∃ b ∈ B, a * b = y := fun y hy =>
-    Sec121Thm.exists_mul_of_mem_sup hUBcomm hy
+    exists_mul_of_mem_sup' hUBcomm hy
   have hYc : ∀ x ∈ Y, ∀ y ∈ Y, x * y = y * x := by
     intro x hx y hy
     obtain ⟨a, ha, b, hb, rfl⟩ := hYdec x hx
@@ -656,7 +573,7 @@ theorem pre12_2_21_of_inv (h1222 : Stmt12_2_2) (h1216 : Stmt12_2_16)
       · rw [hk, zpow_one]
         exact ⟨⟨a, ha⟩, rfl⟩
   have hcardA : Nat.card (autOn Y V) = Nat.card U₀ := by
-    rw [card_autOn_eq_relIndex hYNV, hYCV]
+    rw [AutOn.card_autOn_eq_relIndex hYNV, hYCV]
     show (U₀.subgroupOf Y).index = _
     rw [← hker, Subgroup.index_ker, hrange]
   have hle : autOn Y V ≤ transvAxis (U₀.subgroupOf V) := by

@@ -183,7 +183,7 @@ theorem map_le_Lbar_inf_Nbar (hNo : NoA2 S g) {ht : t ∈ S.Lbar g} (ht1 : t ≠
     exact congrArg S.ρ (Subtype.ext hxτ)
   have hU : ((S.ρ x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl c) - S.cl c ∈
       commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) :=
-    sub_mem (apply_mem_commSpace_of_commute hxt hw) hw
+    sub_mem (S7.apply_mem_commSpace_of_comm hxt hw) hw
   have hP : ((S.ρ x : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl c) - S.cl c ∈
       S.clSub (S.QG ⊓ S.Qa u) := by
     rw [← hcl]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A1CfgB
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6Char
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -11,9 +13,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t d : G}
-
-private lemma y7a_s_t_inv (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : t⁻¹ = t :=
-  inv_eq_of_mul_eq_one_right (y7a_t_sq h)
 
 private lemma y7a_s_t_ne_z (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : t ≠ z := by
   intro htz
@@ -29,25 +28,6 @@ private lemma y7a_s_conj_t_order (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) (
   have h1 := MulEquiv.orderOf_eq (MulAut.conj x) t
   rw [MulAut.conj_apply] at h1
   rw [h1, h.cfg.t_ord]
-
-private lemma y7a_s_mem_normalizer_of_conj {H : Subgroup G} {x : G}
-    (h1 : ∀ c ∈ H, x * c * x⁻¹ ∈ H) (h2 : ∀ c ∈ H, x⁻¹ * c * x ∈ H) :
-    x ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨h1 c, fun hc => ?_⟩
-  have := h2 (x * c * x⁻¹) hc
-  rwa [show x⁻¹ * (x * c * x⁻¹) * x = c by group] at this
-
-private lemma y7a_s_conj_mem_closure {S : Set G} {K : Subgroup G} {x : G}
-    (hgen : ∀ y ∈ S, x * y * x⁻¹ ∈ K) :
-    ∀ c ∈ Subgroup.closure S, x * c * x⁻¹ ∈ K := by
-  have hle : Subgroup.closure S ≤ K.comap (MulAut.conj x).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    intro y hy
-    exact Subgroup.mem_comap.mpr (show x * y * x⁻¹ ∈ K from hgen y hy)
-  intro c hc
-  exact Subgroup.mem_comap.mp (hle hc)
 
 private lemma y7a_s_conj_At_mem (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) {x : G}
     (hx1 : x ∈ normalizer ((A ⊔ C0 : Subgroup G) : Set G))
@@ -174,14 +154,14 @@ theorem y7a_K_le_NC0 (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) :
   have h1 : ∀ c ∈ C0, x * c * x⁻¹ ∈ C0 := by
     intro c hc
     rw [h.cfg.hC0] at hc
-    exact y7a_s_conj_mem_closure hgen c hc
+    exact fzl59c_conj_closure hgen c hc
   have h2 : ∀ c ∈ C0, x⁻¹ * c * x ∈ C0 := by
     intro c hc
     rw [h.cfg.hC0] at hc
-    have := y7a_s_conj_mem_closure (x := x⁻¹) (K := C0)
+    have := fzl59c_conj_closure (x := x⁻¹) (K := C0)
       (fun y hy => by simpa using hgen2 y hy) c hc
     simpa using this
-  exact y7a_s_mem_normalizer_of_conj h1 h2
+  exact y6_mem_normalizer_of_conj h1 h2
 
 theorem y7a_mem_NAt_iff (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) {x : G}
     (hx1 : x ∈ normalizer ((A ⊔ C0 : Subgroup G) : Set G)) :
@@ -206,7 +186,7 @@ theorem y7a_mem_NAt_iff (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) {x : G}
             obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
             exact (Commute.zpow_right (show Commute a t from h.cfg.t_cent a ha) k).eq
           obtain ⟨a, ha, c', hc', rfl⟩ :=
-            CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_commute hcomm hc
+            HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hc
           obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc'
           have hta : t * a = a * t := (h.cfg.t_cent a ha).symm
           have htk : t * t ^ k = t ^ k * t := (Commute.zpow_right (Commute.refl t) k).eq
@@ -253,7 +233,7 @@ theorem y7a_mem_NAt_iff (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) {x : G}
         calc x⁻¹ * t * x = (z * z) * (x⁻¹ * t * x) := by rw [y7a_z_sq h, one_mul]
           _ = z * (z * (x⁻¹ * t * x)) := by group
           _ = z * t := by rw [← h1]
-    refine y7a_s_mem_normalizer_of_conj (y7a_s_conj_At_mem h hx1 hxt) ?_
+    refine y6_mem_normalizer_of_conj (y7a_s_conj_At_mem h hx1 hxt) ?_
     have hx1i : x⁻¹ ∈ normalizer ((A ⊔ C0 : Subgroup G) : Set G) := Subgroup.inv_mem _ hx1
     have hc := y7a_s_conj_At_mem h hx1i (x := x⁻¹) (by simpa using hxit)
     intro c hc'
@@ -262,7 +242,7 @@ theorem y7a_mem_NAt_iff (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) {x : G}
 theorem y7a_stab_iff (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) {x : G}
     (hx1 : x ∈ normalizer ((A ⊔ C0 : Subgroup G) : Set G)) :
     t⁻¹ * (x * t * x⁻¹) ∈ V ↔ x ∈ normalizer ((A ⊔ zpowers t : Subgroup G) : Set G) := by
-  have ht_inv : t⁻¹ = t := y7a_s_t_inv h
+  have ht_inv : t⁻¹ = t := y7a_t_inv h
   have htz : t * z = z * t := (h.cfg.t_cent z (y7a_z_mem_A h)).symm
   have hzd_comm : z * d = d * z := y7a_d_cent h z (y7a_z_mem_A h)
   have htd_sq : (t * d) * (t * d) = z := by

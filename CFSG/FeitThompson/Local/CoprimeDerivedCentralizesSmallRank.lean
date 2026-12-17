@@ -6,6 +6,8 @@ import CFSG.FeitThompson.Local.RankTwoSectionChiefFactorCentralization
 import CFSG.FeitThompson.Local.PrimePowerActionFromNormalFactors
 import CFSG.FeitThompson.Local.LowRankFittingDerivedNilpotent
 import CFSG.FeitThompson.Foundations.HomPreservesGeneratedCommutators
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson
 
@@ -15,11 +17,6 @@ set_option autoImplicit true
 set_option maxSynthPendingDepth 3
 
 variable {G : Type*} [Group G]
-
-private theorem card_lt_card_of_lt [Finite G] {H K : Subgroup G} (h : H < K) :
-    Nat.card ↥H < Nat.card ↥K :=
-  lt_of_le_of_ne (Subgroup.card_le_of_le h.le) fun he =>
-    h.ne (Subgroup.eq_of_le_of_card_ge h.le he.ge)
 
 theorem commutator_eq_bot_of_commutator_le_of_commutator_eq_bot [Finite G] {N Y D : Subgroup G}
     [N.Normal] [Y.Normal] [Group.IsSolvable ↥N]
@@ -90,7 +87,7 @@ theorem commutator_eq_bot_of_le_commutator_of_coprime [Finite G] [Group.IsSolvab
           ⟨k, hk⟩ le_rfl
       have hYM : Y ≤ M := hY.le
       have hcardY : Nat.card ↥Y ≤ n := by
-        have := card_lt_card_of_lt hY.lt
+        have := SignalizerFunctor.Helpers.subgroup_card_strict_mono hY.lt
         omega
       have hDY : ⁅D, Y⁆ = ⊥ := ih Y hY.normal_den hcardY
         (fun r hr => (elementaryAbelianPRank_le_of_le hr.one_lt hYM).trans (hrankM r hr))

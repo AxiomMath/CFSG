@@ -53,7 +53,7 @@ theorem natMat_apply_eq_zero_of_bigCellDet_ne_zero
   apply hΔ
   refine Finset.prod_eq_zero (Finset.mem_univ s) ?_
   refine Matrix.det_eq_zero_of_column_eq_zero ⟨s, by simp⟩ fun r => ?_
-  rw [Matrix.toBlock_apply, natMat_apply, hσ, Finsupp.smul_apply,
+  rw [Matrix.toBlock_apply, natMat_apply, hσ, smul_apply,
     Finsupp.single_eq_of_ne, smul_zero]
   intro e
   have hr := r.2
@@ -81,17 +81,17 @@ theorem natMat_eq_zero_of_isMono {f : (Module.End K (Fin d →₀ K))ˣ}
     simp [Ne.symm hne] at this
     exact hc a' this
   rw [natMat_apply, hσ, natMat_apply_eq_zero_of_bigCellDet_ne_zero hσ hinj hΔ s,
-    Finsupp.smul_apply, Finsupp.single_eq_of_ne hrs, smul_zero]
+    smul_apply, Finsupp.single_eq_of_ne hrs, smul_zero]
 
 theorem apply_single_eq_of_diag {f : Module.End K (Fin d →₀ K)}
     (hdiag : ∀ r s, r ≠ s → natMat K f r s = 0) (s : Fin d) :
     f (Finsupp.single s 1) = natMat K f s s • Finsupp.single s 1 := by
   ext r
-  rw [Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply]
+  rw [smul_apply, smul_eq_mul, Finsupp.single_apply]
   by_cases h : s = r
   · subst h
     rw [natMat_apply, ite_eq_left rfl, mul_one]
-  · rw [ite_eq_right h, mul_zero, ← natMat_apply, hdiag r s (Ne.symm h)]
+  · rw [ite_eq_right (Ne.symm h), mul_zero, ← natMat_apply, hdiag r s (Ne.symm h)]
 
 end Mono
 
@@ -176,7 +176,7 @@ theorem mem_iSup_torus_of_diag
       map_smul,
       LinearMap.add_apply, one_apply_eq_self, LinearMap.smul_apply, one_smul, hEa, map_smul,
       map_add, map_smul, hscale, hscale]
-    simp only [Finsupp.smul_apply, Finsupp.add_apply, smul_eq_mul]
+    simp only [smul_apply, add_apply, smul_eq_mul]
     rw [Finsupp.single_eq_same]
     field_simp [hμ a]
   rw [hc, hR] at hL

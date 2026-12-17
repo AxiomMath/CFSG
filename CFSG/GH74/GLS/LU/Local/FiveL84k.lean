@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.LU.Local.FiveL84j
 public import CFSG.GH74.GLS.LU.Local.FiveL84e
 public import CFSG.GH74.GLS.LU.Local.FiveL84a
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -23,7 +27,7 @@ theorem leaf84''_aux (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y)
   have hHt : ∀ l ∈ zpowers t, ∀ e ∈ H, l * e * l⁻¹ ∈ H := by
     intro l hl e he
     have : t ∈ normalizer (H : Set G) := by
-      apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro x hx
       have h1 : t * x * t⁻¹ ∈ cjL t H := mem_cjL_self hx
       rw [c.b66.t_normH] at h1
@@ -33,7 +37,7 @@ theorem leaf84''_aux (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y)
     rw [Subgroup.mem_normalizer_iff] at hl'
     exact (hl' e).1 he
   obtain ⟨h0, hh0, l, hl, hvl⟩ := mem_sup_of_normalizes hHt bw.v_sq
-  rcases mem_zpowers_of_sq_eq_one ht2 hl with hl1 | hlt
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 hl with hl1 | hlt
   · exact hv2 (by rw [hvl, hl1, mul_one]; exact hh0)
   rw [hlt] at hvl
   obtain ⟨a, ha, ha1⟩ : ∃ a ∈ X₁, a ≠ 1 := by

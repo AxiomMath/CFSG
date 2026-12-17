@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153QPD6
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S152He17D
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.SBc17Inn4
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Main
+import CFSG.Shared.Quasithin.Background.B6Sections
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_lie_data_F4 (hC27 : ∀ (G : Type) [Group G] [CFSG.GH74.QTGen4.Fi
     have hk1 : SBc17.actHom hJV ⟨(k : G), tail.le k.2⟩ = 1 := hk
     have hkc := centralizer_of_actHom_eq_one hJV ⟨(k : G), tail.le k.2⟩ hk1
     have hkZ : (k : G) ∈ oTwoZIn Lc := hD ⟨tail.le k.2, hkc⟩
-    obtain ⟨-, hkcomm⟩ := mem_oTwoZIn_iff_commutator.mp hkZ
+    obtain ⟨-, hkcomm⟩ := SmithC27.mem_oTwoZIn_iff.mp hkZ
 
     let S₂ : Subgroup ↥K₁ := (pCoreOf 2 Lc).subgroupOf K₁
     have hS₂n : S₂.Normal := by
@@ -95,7 +96,7 @@ theorem exists_lie_data_F4 (hC27 : ∀ (G : Type) [Group G] [CFSG.GH74.QTGen4.Fi
   let Pk : Sylow 2 ↥(autOn Lc V) := Sylow.mapSurjective (SBc17.actHom_surjective hJV) Pl
   have hPk : (Pk : Subgroup ↥(autOn Lc V)) = ((S ⊓ Lc).subgroupOf Lc).map (SBc17.actHom hJV) :=
     Sylow.coe_mapSurjective _ Pl
-  refine ⟨(Pk : Subgroup ↥(autOn Lc V)), φ.range, θ, isSylowTwoOf_top_of_sylow Pk, ?_, hθs hψs, hθk
+  refine ⟨(Pk : Subgroup ↥(autOn Lc V)), φ.range, θ, H13.L32A.C.SkPf.isSylowTwoOf_sylow Pk, ?_, hθs hψs, hθk
     (hψk ▸ CFSG.LieType.BorelTits.pCore_isPGroup 2)⟩
 
   have hconj : ∀ s ∈ (Pk : Subgroup ↥(autOn Lc V)), ∀ h ∈ φ.range, s * h * s⁻¹ ∈ φ.range := by
@@ -179,11 +180,11 @@ theorem five_dvd_of_Y_F4 (hC27 : ∀ (G : Type) [Group G] [CFSG.GH74.QTGen4.Fini
     refine ⟨π₁ k, ?_, rfl⟩
     show ((π₁ k : ↥(autOn Lc V)) : MulAut ↥V) ∈ autOn ((M ⊓ g0Of T Mc M K₁) ⊓ Lc) V
     rw [SBc17.actHom_apply]
-    exact SBc17.mem_autOn_iff.2 ⟨k, hJV k.2, hYM1 hk, rfl⟩
+    exact FLc.mem_autOn_iff.2 ⟨k, hJV k.2, hYM1 hk, rfl⟩
   have hnorm : ∀ p ∈ P, ∀ y' ∈ Nh, p * y' * p⁻¹ ∈ Nh := by
     rintro _ ⟨s, hs, rfl⟩ _ ⟨k, hk, rfl⟩
     have hs' : (s : MulAut ↥V) ∈ autOn ((M ⊓ g0Of T Mc M K₁) ⊓ Lc) V := hs
-    obtain ⟨b, hbV, hb, hbs⟩ := SBc17.mem_autOn_iff.mp hs'
+    obtain ⟨b, hbV, hb, hbs⟩ := FLc.mem_autOn_iff.mp hs'
     have hbJ : b ∈ Lc := hb.2
     have hsπ : s = π₁ ⟨b, hbJ⟩ := Subtype.ext (by rw [SBc17.actHom_apply]; exact hbs.symm)
     refine ⟨⟨b, hbJ⟩ * k * ⟨b, hbJ⟩⁻¹, ?_, ?_⟩

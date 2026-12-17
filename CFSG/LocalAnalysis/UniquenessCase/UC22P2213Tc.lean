@@ -23,6 +23,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214a
 import CFSG.Adapters.Certificate43Check
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsComponents
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsEightK
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -48,7 +50,7 @@ theorem uc22p2213t_not_stronglyEmbedded_three (D : Data G) (Ch : Choice2011 G)
     rw [c.hpi]
     refine ⟨Nat.prime_three, ?_⟩
     have h := Nat.dvd_sub_mod (n := 3) (2 ^ c.n)
-    rwa [CFSG.two_pow_mod_three_of_even hev] at h
+    rwa [two_pow_mod_three_even hev] at h
   obtain ⟨b, hb, hbo⟩ := uc22p22i_exists_elt_of_mem_piSet h3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hAB : zpowers b ≤ c.B0 := zpowers_le.2 hb

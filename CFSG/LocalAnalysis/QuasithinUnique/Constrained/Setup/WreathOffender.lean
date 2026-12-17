@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -43,10 +44,6 @@ theorem PlaneFamily.finite_W (hF : PlaneFamily I) : Finite W := by
   have : ∀ i, Finite ↥(I i) := fun i =>
     Nat.finite_of_card_ne_zero (by rw [hF.card_I i]; norm_num)
   exact Finite.of_equiv _ hF.coordEquiv.toEquiv
-
-omit [Fintype ι] [DecidableEq ι] in
-theorem finite_mulAut_of_finite [Finite W] : Finite (MulAut W) :=
-  Finite.of_injective (fun g : MulAut W => (g : W → W)) DFunLike.coe_injective
 
 structure ElemAbelianData (hF : PlaneFamily I) (A : Subgroup (MulAut W)) : Prop where
   le_permuting : A ≤ permuting I
@@ -130,7 +127,7 @@ theorem isPGroup_range_stabRes (i₀ : ι) : IsPGroup 2 ↥(stabRes h i₀).rang
 omit [DecidableEq ι] in
 theorem ElemAbelianData.finite (_h : ElemAbelianData hF A) : Finite ↥A := by
   have := hF.finite_W
-  have := finite_mulAut_of_finite (W := W)
+  have := finite_mulAut_z (W := W)
   infer_instance
 
 omit [DecidableEq ι] in
@@ -324,13 +321,6 @@ theorem four_mul_le_four_pow (n : ℕ) : 4 * n ≤ 4 ^ n := by
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · simp
     · nlinarith
-
-theorem four_mul_lt_four_pow {n : ℕ} (hn : 2 ≤ n) : 4 * n < 4 ^ n := by
-  induction n, hn using Nat.le_induction with
-  | base => norm_num
-  | succ n hn ih =>
-    rw [pow_succ]
-    nlinarith
 
 omit [DecidableEq ι] in
 theorem orbit_eq_orbit_out (h : ElemAbelianData hF A) (ω : OrbitQuot h) :
@@ -876,7 +866,7 @@ omit [DecidableEq ι] in
 theorem PlaneFamily.finite_subgroup (hF : PlaneFamily I) (B : Subgroup (MulAut W)) :
     Finite ↥B := by
   have := hF.finite_W
-  have := finite_mulAut_of_finite (W := W)
+  have := finite_mulAut_z (W := W)
   infer_instance
 
 theorem IsCoordProduct.card_A (hF : PlaneFamily I) {J : Finset ι} {t : ∀ i, MulAut ↥(I i)}

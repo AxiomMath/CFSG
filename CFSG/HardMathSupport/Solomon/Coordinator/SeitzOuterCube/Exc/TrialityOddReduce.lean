@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator.TrialityThreeAssembly
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.TrialityThree
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -12,7 +15,6 @@ open CFSG.HardMathSupport.Seitz.TrialityOdd (exists_trialityD4_model_odd)
 open CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator
   (seitzExcAnisotropicForAt_trialityOdd_proved)
 open CFSG.LieType.Chevalley (graphFixedRootGroup odd_triality_exact_automorphism_normal_form)
-open CFSG.RankThree.PartOne.CTP (eq_conj_of_congr_eq_conj)
 open CFSG.RankThree.PartOne.SEITZ2
   (exists_conj_mem_of_plane_of_cyclic_outer isCyclic_outer_of_hom)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
@@ -30,7 +32,7 @@ theorem OutRankOne.of_mulEquiv {K P : Type} [Group K] [Group P] (e : K ≃* P) {
   obtain ⟨g, hg1, hgF⟩ := h _ hF' hc'
   obtain ⟨φ, hφF, hφ⟩ := hgF
   refine ⟨e.symm g, fun h1 => hg1 (by simpa using congrArg e h1), ?_⟩
-  have := eq_conj_of_congr_eq_conj e (σ := φ) hφ
+  have := eq_conj_of_congr_eq_conj e (φ := φ) hφ
   rw [← this]
   exact hφF
 
@@ -81,7 +83,7 @@ theorem card_inf_eq_of_outRank (hC : Subgroup.centralizer (K : Set Y) = ⊥)
     have hF₁c : Nat.card F₁ = p ^ 2 := by
       rw [Subgroup.card_map_of_injective F.subtype_injective, hF₀]
     have hF₁a : IsElemAbelian p F₁ := hFa.mono hF₁F
-    have hinj := conjNormal_injective (K := K) hC
+    have hinj := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective (S := K) hC
     have hE' : IsElemAbelian p (F₁.map (MulAut.conjNormal : Y →* MulAut K)) := hF₁a.map _
     have hc' : Nat.card (F₁.map (MulAut.conjNormal : Y →* MulAut K)) = p ^ 2 := by
       rw [Subgroup.card_map_of_injective hinj, hF₁c]
@@ -215,7 +217,7 @@ theorem trialityOuterCubesThreeOdd_of_localGen (h : TrialityOddLocalGen) :
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAK).toEquiv, hA]
   have hinj : Function.Injective (MulAut.conj : Cat ⟨.trialityD4 q, hv⟩ →*
       MulAut (Cat ⟨.trialityD4 q, hv⟩)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_mulEquiv e.symm
+    conj_injective_of_mulEquiv e.symm
       (conj_injective_subgroup_of_centralizer_eq_bot hC)
   have hnoC : ¬ ∃ F : Subgroup (Cat ⟨.trialityD4 q, hv⟩), IsElemAbelian 3 F ∧
       Nat.card F = 3 ^ 3 := by

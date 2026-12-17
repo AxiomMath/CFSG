@@ -5,8 +5,9 @@ public import CFSG.RankThree.PartTwo.Census.TripleCoverLift
 public import CFSG.LieType.Multipliers.U43
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
-import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.NineCover
+public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.NineCover
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -82,15 +83,10 @@ theorem tmat_mul_tmat : tmat * tmat = 1 := by
   ⟨GeneralLinearGroup.mk'' A (by rw [hdet]; exact isUnit_one),
     Subgroup.subset_closure ⟨hdet, hu⟩⟩
 
-theorem ext_matrix {x y : StatedSU 4 3 F9}
-    (h : ((x : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9) =
-      ((y : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9)) : x = y :=
-  CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix h
-
 @[expose] noncomputable def theta0 : Multiplicative (ZMod 3 × ZMod 3) →* StatedSU 4 3 F9 where
   toFun x := toSU (mat x.toAdd.1 x.toAdd.2) (det_mat _ _) (mat_unitary _ _)
-  map_one' := ext_matrix mat_zero
-  map_mul' _ _ := ext_matrix (mat_mul _ _ _ _).symm
+  map_one' := HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix mat_zero
+  map_mul' _ _ := HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix (mat_mul _ _ _ _).symm
 
 theorem coe_theta0 (x : Multiplicative (ZMod 3 × ZMod 3)) :
     (((theta0 x : StatedSU 4 3 F9) : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9) =
@@ -105,18 +101,18 @@ theorem coe_theta0 (x : Multiplicative (ZMod 3 × ZMod 3)) :
 
 theorem pSU_mul_theta0 (a b : ZMod 3) :
     pSU * theta0 (Multiplicative.ofAdd (a, b)) = theta0 (Multiplicative.ofAdd (b, a)) * pSU :=
-  ext_matrix (pmat_mul_mat a b)
+  HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix (pmat_mul_mat a b)
 
 theorem nSU_mul_theta0 (x : Multiplicative (ZMod 3 × ZMod 3)) :
     nSU * theta0 x = theta0 x⁻¹ * nSU :=
-  ext_matrix (nmat_mul_mat _ _)
+  HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix (nmat_mul_mat _ _)
 
 theorem tSU_mul_theta0 (x : Multiplicative (ZMod 3 × ZMod 3)) :
     tSU * theta0 x = theta0 x * tSU :=
-  ext_matrix (tmat_mul_mat _ _)
+  HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix (tmat_mul_mat _ _)
 
 theorem tSU_sq : tSU ^ 2 = 1 :=
-  ext_matrix (by rw [pow_two]; exact tmat_mul_tmat)
+  HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix (by rw [pow_two]; exact tmat_mul_tmat)
 
 @[expose] noncomputable def theta : Multiplicative (ZMod 3 × ZMod 3) →* X₀ :=
   (QuotientGroup.mk' _).comp theta0
@@ -162,11 +158,8 @@ theorem range_theta_le : theta.range ≤ Subgroup.closure {u1, u2} := by
   rw [e]
   exact mul_mem (pow_mem h1 _) (pow_mem h2 _)
 
-theorem pow_three_eq_one_gen : ∀ x : Multiplicative (ZMod 3 × ZMod 3), x ^ 3 = 1 := by
-  decide
-
 theorem theta_pow_three (x : Multiplicative (ZMod 3 × ZMod 3)) : theta x ^ 3 = 1 := by
-  rw [← map_pow, pow_three_eq_one_gen, map_one]
+  rw [← map_pow, LocalAnalysis.UniquenessCase.PartOne.Section7.ThreeKIB.cube_nine, map_one]
 
 @[expose] noncomputable def pBar : X₀ := QuotientGroup.mk pSU
 
@@ -267,9 +260,6 @@ theorem lieModel_U43 : Blueprint.LieModel (projSU 4 3 1) .PSU 4 3 1 := by
     · exact h
     · exact absurd h0 (by norm_num)
   exact Or.inl ⟨by decide, hcl⟩
-
-theorem pow_twelve_eq_one : ∀ w : Multiplicative (ZMod 4 × ZMod 3 × ZMod 3), w ^ 12 = 1 := by
-  decide
 
 theorem pow_twelve_eq_one_of_mem_center
     {X : Type} [Group X]

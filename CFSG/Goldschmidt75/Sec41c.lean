@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Goldschmidt75.Sec41b
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,7 +15,7 @@ omit [Finite G] in
 theorem mem_sylow_of_mem_center (T : Sylow 2 G) {n : G} (hn : n ∈ center G)
     (hn2 : orderOf n = 2) : n ∈ (T : Subgroup G) := by
   have : (zpowers n).Normal := normal_of_le_center (zpowers_le.mpr hn)
-  exact ((isPGroup_zpowers hn2).le_sylow_of_normal T) (mem_zpowers n)
+  exact ((isPGroup_zpowers_of_two hn2).le_sylow_of_normal T) (mem_zpowers n)
 
 theorem minimal_normal_central (hO : goldschmidtOddCore G = ⊥) {N S : Subgroup G}
     (hNn : N.Normal) (hN1 : N ≠ ⊥) (hmin : ∀ M : Subgroup G, M.Normal → M ≤ N → M = ⊥ ∨ M = N)
@@ -45,7 +46,7 @@ theorem minimal_normal_central (hO : goldschmidtOddCore G = ⊥) {N S : Subgroup
   have hNab : IsMulCommutative N := isMulCommutative_iff.mpr fun a b =>
     Subtype.ext (mem_centralizer_iff.mp (hab b.2) a a.2)
   have hNp : IsPGroup 2 N := CFSG.isPGroup_of_nilpotent_normal N hNn inferInstance
-    (by rwa [← goldschmidtOddCore_eq_pPrimeCore])
+    (by rwa [← EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local])
   have hPp : IsPGroup 2 (N ⊔ S : Subgroup G) := hNp.to_sup_of_normal_left hS
   have hNP : (N.subgroupOf (N ⊔ S)).Normal := Subgroup.normal_subgroupOf
   have hNP1 : N.subgroupOf (N ⊔ S) ≠ ⊥ := by
@@ -53,7 +54,7 @@ theorem minimal_normal_central (hO : goldschmidtOddCore G = ⊥) {N S : Subgroup
     apply hN1
     rw [eq_bot_iff]
     intro x hx
-    have : (⟨x, mem_sup_left hx⟩ : (N ⊔ S : Subgroup G)) ∈ N.subgroupOf (N ⊔ S) := hx
+    have : (⟨x, Subgroup.mem_sup_left hx⟩ : (N ⊔ S : Subgroup G)) ∈ N.subgroupOf (N ⊔ S) := hx
     rw [h, mem_bot] at this
     exact (mem_bot).mpr (congrArg Subtype.val this)
   have : Group.IsNilpotent (N ⊔ S : Subgroup G) := hPp.isNilpotent
@@ -66,7 +67,7 @@ theorem minimal_normal_central (hO : goldschmidtOddCore G = ⊥) {N S : Subgroup
       refine sup_le (fun c hc => mem_centralizer_singleton_iff.mpr
         (mem_centralizer_iff.mp hc _ hzN).symm) (fun s hs => ?_)
       rw [mem_centralizer_singleton_iff]
-      exact congrArg Subtype.val (mem_center_iff.mp hz.2 ⟨s, mem_sup_right hs⟩)
+      exact congrArg Subtype.val (mem_center_iff.mp hz.2 ⟨s, Subgroup.mem_sup_right hs⟩)
     rw [mem_center_iff]
     intro g
     exact mem_centralizer_singleton_iff.mp (hle (hG ▸ mem_top g))

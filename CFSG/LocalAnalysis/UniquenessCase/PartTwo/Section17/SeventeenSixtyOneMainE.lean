@@ -87,7 +87,7 @@ theorem false_of_main_17_61
     (fun h hh => mem_M_of_map_conj_eq D ctx h59 h63 hKcalM hKne hXK hXcard hh
       ((centralizer_le_normalizer _).trans hNZ))
   obtain ⟨P, hP⟩ := CFSG.LocalAnalysis.AGL81TheoremCD.exists_sylow_eq_of_normalizer_le hRsyl hNR
-  obtain ⟨k, hkM, hk⟩ := UC6.exists_conj_le_of_isSylowOf hRsyl hYM
+  obtain ⟨k, hkM, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hRsyl hYM
     (IsPGroup.of_card (n := 1) (by rw [hYcard, pow_one]))
   exact false_of_conj_order_seven_of_normalizer P (Y := Y.map (MulAut.conj k⁻¹).toMonoidHom)
     (g := k⁻¹ * g) (hP.symm ▸ hXR)
@@ -126,13 +126,13 @@ theorem false_of_two_thin_components_17_61_e3
     have hK₂le : K₂ ≤ L ⊔ K₁ := by
       rw [← hOpp, ← hK₂7]
       exact s13_Thirteen2_pElementSubgroup_mono (p := 7) hK₂M
-    have hLcomp : CFSG.IsComponent (barImage D.M L) := s13_barImage_isComponent ctx.memC
-    have hK₁comp : CFSG.IsComponent (barImage D.M K₁) := s13_barImage_isComponent hK₁calM
-    have hK₂comp : CFSG.IsComponent (barImage D.M K₂) := s13_barImage_isComponent hK₂calM
+    have hLcomp : CFSG.IsComponent (barImage D.M L) := UC22.uc22p22l_barImage_isComponent ctx.memC
+    have hK₁comp : CFSG.IsComponent (barImage D.M K₁) := UC22.uc22p22l_barImage_isComponent hK₁calM
+    have hK₂comp : CFSG.IsComponent (barImage D.M K₂) := UC22.uc22p22l_barImage_isComponent hK₂calM
     have hLne : barImage D.M L ≠ barImage D.M K₂ := fun h =>
-      hK₂neL (barImage_injOn_calC ctx.memC hK₂calM h).symm
+      hK₂neL (UC22.uc22p22u_calC_ext ctx.memC hK₂calM h).symm
     have hK₁ne : barImage D.M K₁ ≠ barImage D.M K₂ := fun h =>
-      hne (barImage_injOn_calC hK₁calM hK₂calM h)
+      hne (UC22.uc22p22u_calC_ext hK₁calM hK₂calM h)
     have hinter : barImage D.M K₂ ⊓ (barImage D.M L ⊔ barImage D.M K₁) = ⊥ := by
       have h := s13_inf_iSup_eq_bot hns hK₂comp {barImage D.M L, barImage D.M K₁}
         (by
@@ -154,7 +154,7 @@ theorem false_of_two_thin_components_17_61_e3
             (le_iSup₂_of_le _ (by simp) le_rfl)
       rwa [hsup] at h
     have hK₂X : barImage D.M K₂ ≤ barImage D.M L ⊔ barImage D.M K₁ := by
-      rw [← s13_barImage_sup hLM hK₁M]
+      rw [← UC22.u4x_barImage_sup hLM hK₁M]
       intro y hy
       obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
       exact Subgroup.mem_map_of_mem _ (hK₂le hx)

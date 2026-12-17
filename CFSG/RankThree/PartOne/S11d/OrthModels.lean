@@ -128,7 +128,7 @@ theorem exists_lieModel_quotient_of_orthDerived (hR : (polarBilin R).Nondegenera
       have h1 := Subgroup.map_center_eq φ'
       rw [hZ] at h1
       exact (Subgroup.map_eq_bot_iff_of_injective _ φ'.injective).mp h1
-    exact ⟨.POmegaPlus, m, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    exact ⟨.POmegaPlus, m, Blueprint.LieModel.of_mulEquiv
       (centerQuotientEquivSelf hZG).symm (lieModel_of_orthDerived_plus hm hf hcard e φ)⟩
   · obtain ⟨e⟩ := he
     obtain ⟨hnd, hT⟩ := CFSG.ClassicalGroups.Orthogonal.regular_quadMinus (n := m) hm hirr
@@ -141,7 +141,7 @@ theorem exists_lieModel_quotient_of_orthDerived (hR : (polarBilin R).Nondegenera
       have h1 := Subgroup.map_center_eq φ'
       rw [hZ] at h1
       exact (Subgroup.map_eq_bot_iff_of_injective _ φ'.injective).mp h1
-    exact ⟨.POmegaMinus, m, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    exact ⟨.POmegaMinus, m, Blueprint.LieModel.of_mulEquiv
       (centerQuotientEquivSelf hZG).symm (lieModel_of_orthDerived_minus hm hf hcard hirr e φ)⟩
 
 end Model

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.F135LastParts
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR2Plane
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,25 +27,6 @@ theorem r5gl_Y_inf_eq_bot {p : ℕ} (hp : p.Prime) {Y Φ : Subgroup G} (hY : Nat
     exact inf_le_right
 
 omit [Finite G] in
-theorem r5gl_conj_mem_centralizer {S : Set G} {g x : G} (hg : g ∈ Subgroup.centralizer S)
-    (hx : x ∈ Subgroup.centralizer S) : g * x * g⁻¹ ∈ Subgroup.centralizer S := by
-  rw [Subgroup.mem_centralizer_iff] at hg hx ⊢
-  intro h hh
-  have h1 : h * g = g * h := hg h hh
-  have h2 : h * x = x * h := hx h hh
-  have h3 : g⁻¹ * h = h * g⁻¹ := by
-    calc g⁻¹ * h = g⁻¹ * (h * g) * g⁻¹ := by group
-      _ = g⁻¹ * (g * h) * g⁻¹ := by rw [h1]
-      _ = h * g⁻¹ := by group
-  calc h * (g * x * g⁻¹) = (h * g) * x * g⁻¹ := by group
-    _ = (g * h) * x * g⁻¹ := by rw [h1]
-    _ = g * (h * x) * g⁻¹ := by group
-    _ = g * (x * h) * g⁻¹ := by rw [h2]
-    _ = g * x * (h * g⁻¹) := by group
-    _ = g * x * (g⁻¹ * h) := by rw [h3]
-    _ = (g * x * g⁻¹) * h := by group
-
-omit [Finite G] in
 theorem r5gl_mem_centralizer_sup {f u : G} {Y : Subgroup G}
     (hfY : f ∈ Subgroup.centralizer (Y : Set G)) (hfu : f ∈ Subgroup.centralizer ({u} : Set G)) :
     f ∈ Subgroup.centralizer ((Y ⊔ Subgroup.zpowers u : Subgroup G) : Set G) := by
@@ -61,30 +44,6 @@ theorem r5gl_mem_centralizer_sup {f u : G} {Y : Subgroup G}
   rw [Subgroup.mem_centralizer_iff]
   intro h hh
   exact (Subgroup.mem_centralizer_iff.mp (hle hh) f (Set.mem_singleton f)).symm
-
-omit [Finite G] in
-theorem r5gl_commutator_le {A B : Subgroup G}
-    (hBA : ∀ b ∈ B, ∀ x ∈ A, b * x * b⁻¹ ∈ A) : ⁅A, B⁆ ≤ A := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have h := mul_mem ha (hBA b hb a⁻¹ (inv_mem ha))
-  rw [commutatorElement_def, show a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) by group]
-  exact h
-
-omit [Finite G] in
-theorem r5gl_commutator_conj {A B : Subgroup G} {g : G}
-    (hA : ∀ x ∈ A, g * x * g⁻¹ ∈ A) (hB : ∀ x ∈ B, g * x * g⁻¹ ∈ B) {n : G}
-    (hn : n ∈ ⁅A, B⁆) : g * n * g⁻¹ ∈ ⁅A, B⁆ := by
-  have hle : Subgroup.map (MulAut.conj g).toMonoidHom ⁅A, B⁆ ≤ ⁅A, B⁆ := by
-    rw [Subgroup.map_commutator]
-    refine Subgroup.commutator_mono ?_ ?_
-    · intro y hy
-      obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
-      exact hA x hx
-    · intro y hy
-      obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
-      exact hB x hx
-  exact hle (Subgroup.mem_map_of_mem _ hn)
 
 omit [Finite G] in
 theorem r5gl_A_conj {u : G} {Y D : Subgroup G} {b x : G}
@@ -174,7 +133,7 @@ theorem r5g_U_facts {u : G} {Y D U : Subgroup G}
   subst hU
   have hpA : IsPGroup 2 (CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({u} : Set G)) ⊓
       Subgroup.centralizer (Y : Set G) : Subgroup G) :=
-    (CFSG.RankThree.PartTwo.Sec13.F135Last.isPGroup_pCoreOf 2
+    (RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2
       (Subgroup.centralizer ({u} : Set G))).to_inf_left
   refine ⟨hpA.to_le (r5gl_commutator_le fun b hb x hx => r5gl_A_conj hb hx), ?_⟩
   intro f hf
@@ -186,10 +145,10 @@ theorem r5g_U_facts {u : G} {Y D U : Subgroup G}
   intro n
   constructor
   · intro hn
-    exact r5gl_commutator_conj (fun x hx => r5gl_A_conj hfB hx)
+    exact conj_mem_commutator_VL (fun x hx => r5gl_A_conj hfB hx)
       (fun x hx => r5gl_B_conj hfB hx) hn
   · intro hn
-    have h := r5gl_commutator_conj (fun x hx => r5gl_A_conj hfinvB hx)
+    have h := conj_mem_commutator_VL (fun x hx => r5gl_A_conj hfinvB hx)
       (fun x hx => r5gl_B_conj hfinvB hx) hn
     have e : f⁻¹ * (f * n * f⁻¹) * f⁻¹⁻¹ = n := by group
     rwa [e] at h

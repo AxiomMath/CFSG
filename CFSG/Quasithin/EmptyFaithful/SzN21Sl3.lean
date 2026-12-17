@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN21Tr
 public import CFSG.Quasithin.EmptyFaithful.SzN2Lin
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -66,19 +67,6 @@ theorem torusSL3_mem_upperTriangular (p : Kˣ × Kˣ) : torusSL3 K p ∈ upperTr
   rw [Matrix.diagonal_apply_ne _ (ne_of_gt hij)]
 
 variable {K}
-
-omit [Field K] in
-theorem exists_finset_card_four [Finite K] (h4 : 4 ≤ Nat.card K) : ∃ s : Finset K, s.card = 4 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
-    (by simpa [Finset.card_univ, Nat.card_eq_fintype_card] using h4)
-  exact ⟨s, hs⟩
-
-omit [Field K] in
-theorem four_le_card_of_two_pow {e : ℕ} (hK : Nat.card K = 2 ^ e) (he : 2 ≤ e) : 4 ≤ Nat.card K := by
-  rw [hK]
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ e := Nat.pow_le_pow_right (by norm_num) he
 
 theorem exists_units_orderThree [Finite K] (hK : ∃ k : ℕ, Nat.card K = 2 ^ k)
     {y : SpecialLinearGroup (Fin 3) K} (hy : y ∈ upperTriangular 3 K) (hy3 : orderOf y = 3) :
@@ -150,7 +138,7 @@ theorem rankTwoBorel_sl3 {Ω : Type} [Group Ω] {X S : Subgroup Ω} [Finite K] {
   have hcard : Fintype.card K = 2 ^ e := by rw [← Nat.card_eq_fintype_card]; exact hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcp : CharP K 2 := charP_of_card_eq_prime_pow hcard
-  have h4 := exists_finset_card_four (four_le_card_of_two_pow hK he)
+  have h4 := exists_finset_four (four_le_of_card hK he)
   exact rankTwoBorel_of_model (iso.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 K).symm) hS
     (isSylowTwoOf_unitriangular (by norm_num)) (rbProp_unitriangular_three ⟨e, hK⟩ h4)
 

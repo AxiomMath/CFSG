@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S38G2Crit
 public import CFSG.Quasithin.MS93.S38G2Nat
 public import CFSG.Quasithin.MS93.S38G2Codim
+import CFSG.Shared.Quasithin.MS93.SkHyp_2
 
 public section
 
@@ -28,34 +29,25 @@ theorem commutator_Z0q_M_le (h : PUHyp M T L) : ⁅Z0q M T, M⁆ ≤ Uq M T L :=
   rw [← commutatorElement_inv]
   exact (Uq M T L).inv_mem ((key hm).2 z hz)
 
-theorem finite_stab (h : PUHyp M T L) {γ : Vtx (puAmalgam h.le)} (hγ : IsMVtx _ γ) :
-    Finite ↥(stab (puAmalgam h.le) γ) := by
-  obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hγ
-  rw [stab_smul, puAmalgam.stab_baseA]
-  have : Finite ↥(imM h.le M) := Finite.of_surjective _
-    (Subgroup.equivMapOfInjective _ _ (puAmalgam h.le).ofA_injective).surjective
-  exact Finite.of_surjective _
-    (Subgroup.equivMapOfInjective _ _ (MulAut.conj g).injective).surjective
-
 theorem lt_perf (h : PUHyp M T L) {γ : Vtx (puAmalgam h.le)} (hγ : IsMVtx _ γ) :
     ⁅puTrans h.le L γ, puTrans h.le L γ⁆ = puTrans h.le L γ := by
   obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hγ
-  rw [puTrans_smul h.le (l_normal h), ← Subgroup.map_commutator, puTrans_baseA h.le (l_normal h),
-    ← S33.imM_commutator h.le h.L_le h.L_le, h.perfect]
+  rw [puTrans_smul h.le (PUHyp.L_subgroupOf_normal h), ← Subgroup.map_commutator, puTrans_baseA h.le (PUHyp.L_subgroupOf_normal h),
+    ← imM_commutator h.le h.L_le h.L_le, h.perfect]
 
 theorem lt_sup (h : PUHyp M T L) {γ ρ : Vtx (puAmalgam h.le)} (hγ : IsMVtx _ γ)
     (hγρ : (puAmalgam h.le).treeGraph.Adj γ ρ) :
     stab (puAmalgam h.le) γ = puTrans h.le L γ ⊔ Qv (puAmalgam h.le) ρ := by
   obtain ⟨g, rfl, rfl⟩ := exists_smul_edge_of_isMVtx _ (PU.isMVtx_baseA _) (adj_baseA_baseB _)
     hγ hγρ
-  rw [stab_smul, puTrans_smul h.le (l_normal h), qv_smul, ← Subgroup.map_sup,
-    puAmalgam.stab_baseA, puTrans_baseA h.le (l_normal h), puAmalgam.qv_baseB,
+  rw [PU.stab_smul, puTrans_smul h.le (PUHyp.L_subgroupOf_normal h), qv_smul, ← Subgroup.map_sup,
+    puAmalgam.stab_baseA, puTrans_baseA h.le (PUHyp.L_subgroupOf_normal h), puAmalgam.qv_baseB,
     ← S33.imM_sup h.le h.L_le h.le, ← h.eq_sup]
 
 theorem ut_le (h : PUHyp M T L) {γ : Vtx (puAmalgam h.le)} (hγ : IsMVtx _ γ) :
     puTrans h.le (Uq M T L) γ ≤ ZM (puAmalgam h.le) γ := by
   obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hγ
-  rw [puTrans_smul h.le (uq_normal h), zm_smul, puTrans_baseA h.le (uq_normal h),
+  rw [puTrans_smul h.le (S36.Uq_normal h), zm_smul, puTrans_baseA h.le (S36.Uq_normal h),
     puAmalgam.zm_baseA h.le]
   exact Subgroup.map_mono (imM_mono h.le (Uq_le_Z0q h.L_le))
 
@@ -63,17 +55,17 @@ theorem wt_eq (h : PUHyp M T L) {γ : Vtx (puAmalgam h.le)} (hγ : IsMVtx _ γ) 
     puTrans h.le (Uq M T L ⊓ Zq M L) γ = puTrans h.le (Uq M T L) γ ⊓
       Subgroup.centralizer (puTrans h.le L γ : Set (puAmalgam h.le).Universal) := by
   obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hγ
-  rw [puTrans_smul_baseA (uqzq_normal h), puTrans_smul_baseA (uq_normal h),
-    puTrans_smul_baseA (l_normal h), PU.centralizer_map_mulEquiv,
+  rw [puTrans_smul_baseA (uqzq_normal h), puTrans_smul_baseA (S36.Uq_normal h),
+    puTrans_smul_baseA (PUHyp.L_subgroupOf_normal h), centralizer_map_mulEquiv_toMonoidHom,
     ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ← imM_inf_centralizer h.le _ h.L_le,
     ← h.Uq_inf_Zq]
 
 theorem zm_comm (h : PUHyp M T L) {γ : Vtx (puAmalgam h.le)} (hγ : IsMVtx _ γ) :
     ⁅ZM (puAmalgam h.le) γ, stab (puAmalgam h.le) γ⁆ ≤ puTrans h.le (Uq M T L) γ := by
   obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hγ
-  rw [zm_smul, stab_smul, ← Subgroup.map_commutator, puTrans_smul h.le (uq_normal h),
-    puAmalgam.zm_baseA h.le, puAmalgam.stab_baseA, ← S33.imM_commutator h.le (Z0q_le M T) le_rfl,
-    puTrans_baseA h.le (uq_normal h)]
+  rw [zm_smul, PU.stab_smul, ← Subgroup.map_commutator, puTrans_smul h.le (S36.Uq_normal h),
+    puAmalgam.zm_baseA h.le, puAmalgam.stab_baseA, ← imM_commutator h.le (Z0q_le M T) le_rfl,
+    puTrans_baseA h.le (S36.Uq_normal h)]
   exact Subgroup.map_mono (imM_mono h.le (commutator_Z0q_M_le h))
 
 theorem xm_eq (h : PUHyp M T L) (hX : Xq M = Z0q M T) {γ : Vtx (puAmalgam h.le)}
@@ -91,7 +83,7 @@ theorem natHyp_at
     NatHyp (stab (puAmalgam h.le) γ) (puTrans h.le L γ) (Qv (puAmalgam h.le) γ) := by
   have hbase : NatHyp (stab (puAmalgam h.le) (baseA _)) (puTrans h.le L (baseA _))
       (Qv (puAmalgam h.le) (baseA _)) := by
-    rw [puAmalgam.stab_baseA, puTrans_baseA h.le (l_normal h),
+    rw [puAmalgam.stab_baseA, puTrans_baseA h.le (PUHyp.L_subgroupOf_normal h),
       puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le]
     let e₀ : ↥M →* ↥(imM h.le M) := (puAmalgam h.le).ofA.codRestrict (imM h.le M)
       fun m => ⟨m, Subgroup.mem_subgroupOf.mpr m.2, rfl⟩
@@ -100,10 +92,10 @@ theorem natHyp_at
       rintro ⟨_, m, -, rfl⟩
       exact ⟨m, rfl⟩
     refine NatHyp.of_equiv (MulEquiv.ofBijective e₀ he₀) (fun x => ?_) (fun x => ?_) hR.natHyp
-    · exact (S33.ofA_mem_imM_iff h.le x).symm
-    · exact (S33.ofA_mem_imM_iff h.le x).symm
+    · exact (S512N.ofA_mem_imM_iff h.le x).symm
+    · exact (S512N.ofA_mem_imM_iff h.le x).symm
   obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hγ
-  rw [stab_smul, puTrans_smul h.le (l_normal h), qv_smul]
+  rw [PU.stab_smul, puTrans_smul h.le (PUHyp.L_subgroupOf_normal h), qv_smul]
   exact NatHyp.of_equiv (Subgroup.equivMapOfInjective _ _ (MulAut.conj g).injective)
     (fun _ => conj_mem_map_conj_iff.symm) (fun _ => conj_mem_map_conj_iff.symm) hbase
 
@@ -126,7 +118,7 @@ theorem commOff_base (hR : G2Rep h f φ) :
   · obtain ⟨a, ha, rfl⟩ := hJ hx
     obtain ⟨b, hb, rfl⟩ := hJ hy
     rw [← map_commutatorElement]
-    exact (S33.ofA_mem_imM_iff h.le _).mpr
+    exact (S512N.ofA_mem_imM_iff h.le _).mpr
       (hKc _ (Subgroup.mem_subgroupOf.mp ha) _ (Subgroup.mem_subgroupOf.mp hb))
 
 theorem commOff (hR : G2Rep h f φ) {γ ρ : Vtx (puAmalgam h.le)} (hγ : IsMVtx _ γ)

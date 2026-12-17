@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec715LayerSplitTorus
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -57,8 +58,8 @@ theorem exists_root_param [Finite K] [CharP K 2] (φ : H →* GL8)
     obtain ⟨A, hAΩ, hAu, hAw⟩ := exists_torus8 h2 huw (Units.mk0 κ hκ)
     obtain ⟨s, hs⟩ : A ∈ φ.range := hφ ▸ hAΩ
     have hφr₀ : φ r₀ ∈ StatedOmega (StatedQuadPlus 4 K) := hφ ▸ ⟨r₀, rfl⟩
-    obtain ⟨hconj, hlr⟩ := conj_longRoot8 huw (isometry_of_mem_statedOmega hφr₀) hr₀
-      (isometry_of_mem_statedOmega hAΩ) hAu hAw
+    obtain ⟨hconj, hlr⟩ := conj_longRoot8 huw (ClassicalInvolution.Q3.Q3T.quadPlus_mulVec_of_mem_statedOmega hφr₀) hr₀
+      (ClassicalInvolution.Q3.Q3T.quadPlus_mulVec_of_mem_statedOmega hAΩ) hAu hAw
     refine ⟨s * r₀ * s⁻¹, ?_, ?_⟩
     · rw [map_mul, map_mul, map_inv, hs]
       exact hlr
@@ -72,9 +73,6 @@ theorem act_eq_of_phi_eq (φ : H →* GL8) (act : H →* (X ≃ₗ[K] X))
   exact h2
 
 end Root
-
-theorem add_self_eq_zero' [CharP K 2] {V : Type*} [AddCommGroup V] [Module K V] (x : V) : x + x = 0 := by
-  rw [← two_smul K x, CharTwo.two_eq_zero, zero_smul]
 
 theorem sq_eq_one_of_longRoot8 [CharP K 2] (huw : IsTSLine8 u w) {g : GL8} (hg : IsLongRoot8 u w g) :
     g * g = 1 := by
@@ -91,7 +89,7 @@ theorem sq_eq_one_of_longRoot8 [CharP K 2] (huw : IsTSLine8 u w) {g : GL8} (hg :
     rw [sub_eq_iff_eq_add] at this
     rw [this]
     abel
-  rw [e1, add_self_eq_zero' (K := K), zero_sub, neg_eq_of_add_eq_zero_left (add_self_eq_zero' (K := K) v)]
+  rw [e1, Smith81.MinuscT.add_self_eq_zero_of_charTwo (K := K), zero_sub, neg_eq_of_add_eq_zero_left (Smith81.MinuscT.add_self_eq_zero_of_charTwo (K := K) v)]
 
 section Sigma
 
@@ -107,7 +105,7 @@ theorem act_sub_sq_eq_zero [CharP K 2] (φ : H →* GL8) (act : H →* (X ≃ₗ
     rw [← mul_apply_eq_comp, hsq, linEquiv_one_apply]
   rw [map_sub, h1]
   calc y - act r₀ y - (act r₀ y - y) = (y + y) - (act r₀ y + act r₀ y) := by abel
-    _ = 0 := by rw [add_self_eq_zero' (K := K) y, add_self_eq_zero' (K := K) (act r₀ y), sub_zero]
+    _ = 0 := by rw [Smith81.MinuscT.add_self_eq_zero_of_charTwo (K := K) y, Smith81.MinuscT.add_self_eq_zero_of_charTwo (K := K) (act r₀ y), sub_zero]
 
 theorem exists_ringEquiv_root [Finite K] [CharP K 2] (φ : H →* GL8)
     (hφ : φ.range = StatedOmega (StatedQuadPlus 4 K)) (act : H →* (X ≃ₗ[K] X))
@@ -186,9 +184,9 @@ theorem exists_ringEquiv_root [Finite K] [CharP K 2] (φ : H →* GL8)
     obtain ⟨s, hs⟩ : A ∈ φ.range := hφ ▸ hAΩ
     obtain ⟨r₂, hr₂, hr₂κ⟩ := exists_root_param φ hφ huw hr₀ κ₂
     have hiso : ∀ r : H, ∀ v, quadPlus 4 K ((φ r : M8) *ᵥ v) = quadPlus 4 K v := fun r =>
-      isometry_of_mem_statedOmega (hφ ▸ ⟨r, rfl⟩)
-    obtain ⟨hc₀, hl₀⟩ := conj_longRoot8 huw (hiso r₀) hr₀ (isometry_of_mem_statedOmega hAΩ) hAu hAw
-    obtain ⟨hc₂, -⟩ := conj_longRoot8 huw (hiso r₂) hr₂ (isometry_of_mem_statedOmega hAΩ) hAu hAw
+      ClassicalInvolution.Q3.Q3T.quadPlus_mulVec_of_mem_statedOmega (hφ ▸ ⟨r, rfl⟩)
+    obtain ⟨hc₀, hl₀⟩ := conj_longRoot8 huw (hiso r₀) hr₀ (ClassicalInvolution.Q3.Q3T.quadPlus_mulVec_of_mem_statedOmega hAΩ) hAu hAw
+    obtain ⟨hc₂, -⟩ := conj_longRoot8 huw (hiso r₂) hr₂ (ClassicalInvolution.Q3.Q3T.quadPlus_mulVec_of_mem_statedOmega hAΩ) hAu hAw
     have hconj : ∀ r : H, φ (s * r * s⁻¹) = A * φ r * A⁻¹ := fun r => by
       rw [map_mul, map_mul, map_inv, hs]
     rw [Units.val_mk0] at hc₀ hc₂

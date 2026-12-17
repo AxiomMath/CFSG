@@ -2,25 +2,20 @@ module
 
 public import CFSG.Monster.B.CTIB.Defs
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3098
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3027
 public import CFSG.Monster.B.TwoA.Unitary.Semilinear
+import Certificates.Kernel.BabyMonster.CTIB.Act
+import Certificates.Kernel.BabyMonster.Pair.Max2C
+public import CFSG.Monster.B.Dyadic.CTIBK
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -56,7 +51,7 @@ theorem xs_mul_self : xs * xs = 1 := by
   rw [xs, ← op_mul, xbar_mul_self, op_one]
 
 theorem xs_comm {s : Sbp} (hs : s ∈ Qs) : xs * s = s * xs := by
-  have h := xbar_comm_of_mem_Ebar (y := s.unop) hs
+  have h := EvenSporadicStandard.Solomon78.ebar_comm_xbar (q := s.unop) hs
   apply unop_injective
   rw [unop_mul, unop_mul, xs, unop_op, h]
 
@@ -74,7 +69,7 @@ theorem es_mul_self (i : ℕ) : es i * es i = 1 := by
 theorem es_comm
     (i j : Fin 22) :
     es i * es j = es j * es i * xpow xs ((gArr.getD j 0).testBit i) := by
-  have hc := commutator_eS betaS_explicit i j
+  have hc := commutator_eS CFSG.Monster.B.betaS_explicit i j
   rw [decMat_gram] at hc
   have hx : xpow xs ((gArr.getD j 0).testBit i) =
       op xbar ^ (if (gArr.getD j 0).testBit i then (1 : ZMod 2) else 0).val := by
@@ -197,7 +192,7 @@ theorem testBit_eq_of_psiS
     {n m : ℕ} (h : psiS (qS n) = psiS (qS m)) {i : ℕ} (hi : i < 22) :
     n.testBit i = m.testBit i := by
   rw [psiS_qS_fin, psiS_qS_fin] at h
-  have hind := linearIndependent_eE betaS_explicit
+  have hind := linearIndependent_eE CFSG.Monster.B.betaS_explicit
   have h0 : ∑ i : Fin 22, ((if n.testBit i then (1 : ZMod 2) else 0) -
       (if m.testBit i then (1 : ZMod 2) else 0)) • Multiplicative.toAdd (psiBar (eE i)) = 0 := by
     simp only [sub_smul, Finset.sum_sub_distrib, h, sub_self]
@@ -229,7 +224,7 @@ theorem qS_injOn :
 
 instance finite_Sbp :
     Finite Sbp :=
-  haveI : Finite Cbar := Dyadic.finite_Cbar
+  haveI : Finite Cbar := CFSG.Monster.B.instFiniteCbar
   Finite.of_equiv _ MulOpposite.opEquiv
 
 theorem natCard_Qs :
@@ -340,17 +335,17 @@ local notation "βr" s => ((betaRow Dyadic.betaS s : MatBˣ) : MatB)
 
 theorem beta_xs :
     (βr xs) = Xm Qn :=
-  betaRow_xbar Dyadic.betaS gSeq betaS_explicit.gen gSeq_zero_mem gSeq_mem_Jbar
+  betaRow_xbar Dyadic.betaS gSeq CFSG.Monster.B.betaS_explicit.gen gSeq_zero_mem gSeq_mem_Jbar
 
 theorem beta_es
-    (i : ℕ) : (βr (es i)) = Em Qn i := betaRow_eS Dyadic.betaS gSeq betaS_explicit.gen i
+    (i : ℕ) : (βr (es i)) = Em Qn i := betaRow_eS Dyadic.betaS gSeq CFSG.Monster.B.betaS_explicit.gen i
 
 theorem beta_g0 :
     (βr (gs 0)) = G1m Qn Tmat cMat dMat := by
   have h : gs 0 = etaS gSeq iotaS cB := by
     rw [gs, ite_eq_left rfl]
   rw [h]
-  exact betaRow_eta_cB Dyadic.betaS gSeq betaS_explicit.gen gSeq_zero_mem gSeq_mem_Jbar iotaS
+  exact betaRow_eta_cB Dyadic.betaS gSeq CFSG.Monster.B.betaS_explicit.gen gSeq_zero_mem gSeq_mem_Jbar iotaS
     iotaS_beta
 
 theorem beta_g1 :
@@ -358,12 +353,12 @@ theorem beta_g1 :
   have h : gs 1 = etaS gSeq iotaS dB := by
     rw [gs, ite_eq_right one_ne_zero, ite_eq_left rfl]
   rw [h]
-  exact betaRow_eta_dB Dyadic.betaS gSeq betaS_explicit.gen gSeq_zero_mem gSeq_mem_Jbar iotaS
+  exact betaRow_eta_dB Dyadic.betaS gSeq CFSG.Monster.B.betaS_explicit.gen gSeq_zero_mem gSeq_mem_Jbar iotaS
     iotaS_beta
 
 theorem qn_isUnit :
     ∀ j < 26, IsUnit (Qn j) :=
-  Qn_isUnit _ _ betaS_explicit.gen
+  Qn_isUnit _ _ CFSG.Monster.B.betaS_explicit.gen
 
 theorem beta_xsK :
     (βr xs) = Dyadic.XK := by
@@ -387,12 +382,12 @@ theorem beta_g1iK :
 
 theorem gs0_mem_Jbar :
     (gs 0).unop ∈ Jbar :=
-  eta_cB_mem_Jbar Dyadic.betaS betaS_explicit.injective gSeq betaS_explicit.gen gSeq_zero_mem
+  eta_cB_mem_Jbar Dyadic.betaS CFSG.Monster.B.betaS_explicit.injective gSeq CFSG.Monster.B.betaS_explicit.gen gSeq_zero_mem
     gSeq_mem_Jbar iotaS iotaS_beta
 
 theorem gs1_mem_Jbar :
     (gs 1).unop ∈ Jbar :=
-  eta_dB_mem_Jbar Dyadic.betaS betaS_explicit.injective gSeq betaS_explicit.gen gSeq_zero_mem
+  eta_dB_mem_Jbar Dyadic.betaS CFSG.Monster.B.betaS_explicit.injective gSeq CFSG.Monster.B.betaS_explicit.gen gSeq_zero_mem
     gSeq_mem_Jbar iotaS iotaS_beta
 
 theorem beta_qS
@@ -415,17 +410,12 @@ theorem beta_qS
     · simp
   rw [qS, qOf, map_mul, Units.val_mul, ordProd, key, h1, h2]
 
-theorem prodK_eq (l : List MatB) : Dyadic.prodK l = l.prod := by
-  induction l with
-  | nil => rfl
-  | cons M l ih => rw [Dyadic.prodK, ih, List.prod_cons]
-
 theorem beta_qSK
     (m : ℕ) : (βr (qS m)) = Dyadic.qK m := by
   have h : ((List.range 22).map fun j => if m.testBit j then (βr (es j)) else 1) =
       (List.range 22).map fun j => if m.testBit j then Dyadic.EK j else 1 :=
     List.map_congr_left fun j hj => by rw [beta_esK (List.mem_range.1 hj)]
-  rw [beta_qS, h, beta_xsK, Dyadic.qK, prodK_eq]
+  rw [beta_qS, h, beta_xsK, Dyadic.qK, CertificateChecks.KernelBM.Pair.br_prodK_eq]
 
 theorem eq_of_row0
     {a b : Sbp} (hab : a = b ∨ a = xs * b)
@@ -433,7 +423,7 @@ theorem eq_of_row0
   rcases hab with h | h
   · exact h
   · exfalso
-    obtain ⟨-, -, -, -, -, -, -, -, -, hvx, -⟩ := max2K.1
+    obtain ⟨-, -, -, -, -, -, -, -, -, hvx, -⟩ := CertificateChecks.KernelBM.Pair.factMax2_of.1
     apply hvx
     have hinj := Matrix.vecMul_injective_iff_isUnit.2 (Units.isUnit (betaRow Dyadic.betaS b))
     apply hinj
@@ -457,10 +447,6 @@ theorem psiS_signedImg {rows : Array ℕ} {rows' : List ℕ}
     · simp
   rw [hb, Max2.decMat, Matrix.of_apply, hrows i i.2, Code.bvec_apply]
 
-theorem quotRows1_lt : ∀ i < 22, quotRows1.getD i 0 < 2 ^ 22 := by decide
-
-theorem quotRows2_lt : ∀ i < 22, quotRows2.getD i 0 < 2 ^ 22 := by decide
-
 theorem conj_mem_Qs {g s : Sbp} (hg : g.unop ∈ Jbar) (hs : s ∈ Qs) : g⁻¹ * s * g ∈ Qs := by
   have h := conj_mem_Ebar (Jbar.inv_mem hg) hs
   show (g⁻¹ * s * g).unop ∈ Ebar
@@ -471,7 +457,7 @@ theorem conj_g0
     {i : ℕ} (hi : i < 22) :
     (gs 0)⁻¹ * es i * gs 0 = qS (signedImg quotRows1 3711077 i) := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hR1, -⟩ :=
-    pinned_B_max2_native_centralizer_and_quotient_action betaS_explicit iotaS iotaS_beta
+    pinned_B_max2_native_centralizer_and_quotient_action CFSG.Monster.B.betaS_explicit iotaS iotaS_beta
   obtain ⟨hmem, hpsi⟩ := hR1 ⟨i, hi⟩
   have hq : psiS ((gs 0)⁻¹ * es i * gs 0) = psiS (qS (signedImg quotRows1 3711077 i)) := by
     rw [show (gs 0)⁻¹ * es i * gs 0 = (etaS gSeq iotaS cB)⁻¹ * eS gSeq i * etaS gSeq iotaS cB
@@ -480,13 +466,13 @@ theorem conj_g0
   have hinv : (gs 0)⁻¹ = gs 0 := etaS_cB_inv gSeq iotaS
   refine eq_of_row0 (eq_of_psiS_eq hmem (qS_mem _) hq) ?_
   rw [map_mul, map_mul, Units.val_mul, Units.val_mul, hinv, beta_g0K, beta_esK hi, beta_qSK]
-  exact Certificates.certificate3098.1 i hi
+  exact CertificateChecks.KernelBM.CTIB.factAct.1 i hi
 
 theorem conj_g1
     {i : ℕ} (hi : i < 22) :
     (gs 1)⁻¹ * es i * gs 1 = qS (signedImg quotRows2 3015616 i) := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hR2, -⟩ :=
-    pinned_B_max2_native_centralizer_and_quotient_action betaS_explicit iotaS iotaS_beta
+    pinned_B_max2_native_centralizer_and_quotient_action CFSG.Monster.B.betaS_explicit iotaS iotaS_beta
   obtain ⟨hmem, hpsi⟩ := hR2 ⟨i, hi⟩
   have hq : psiS ((gs 1)⁻¹ * es i * gs 1) = psiS (qS (signedImg quotRows2 3015616 i)) := by
     rw [show (gs 1)⁻¹ * es i * gs 1 = (etaS gSeq iotaS dB)⁻¹ * eS gSeq i * etaS gSeq iotaS dB
@@ -494,7 +480,7 @@ theorem conj_g1
       psiS_signedImg r2Rows_eq 3015616 ⟨i, hi⟩]
   refine eq_of_row0 (eq_of_psiS_eq hmem (qS_mem _) hq) ?_
   rw [map_mul, map_mul, Units.val_mul, Units.val_mul, beta_g1iK, beta_g1K, beta_esK hi, beta_qSK]
-  exact Certificates.certificate3098.2.1 i hi
+  exact CertificateChecks.KernelBM.CTIB.factAct.2.1 i hi
 
 @[expose] noncomputable def conjS (g : Sbp) : Sbp →* Sbp := (MulAut.conj g⁻¹).toMonoidHom
 
@@ -619,7 +605,7 @@ theorem liftData_eq {k : ℕ} (hk : k = 6 ∨ k = 8 ∨ k = 10) :
 
 theorem lift_autWord {k : ℕ} (hk : k = 6 ∨ k = 8 ∨ k = 10) :
     (autWord gArr genImgs (liftWordK k)).toList = liftImgsK k := by
-  have h := (Certificates.certificate3098.2.2.1 k hk).1
+  have h := (CertificateChecks.KernelBM.CTIB.factAct.2.2.1 k hk).1
   rwa [liftData_eq hk] at h
 
 theorem lift_rows {k : ℕ} (hk : k = 6 ∨ k = 8 ∨ k = 10) :
@@ -654,23 +640,19 @@ theorem hs_mem_Jbar
 
 @[expose] def quotM (k : ℕ) : Matrix (Fin 22) (Fin 22) (ZMod 2) := Max2.decMat (liftRowsK k).toArray
 
-theorem toArray_getElem! {l : List ℕ} {i : ℕ} : l.toArray[i]! = l.getD i 0 := by
-  rw [getElem!_def, List.getD_eq_getElem?_getD, List.getElem?_toArray]
-  cases l[i]? <;> rfl
-
 theorem quotM_eq (k : ℕ) : quotM k = Dyadic.matRows (liftRowsK k) := by
   ext i j
-  rw [quotM, Max2.decMat, Matrix.of_apply, Code.bvec_apply, toArray_getElem!, Dyadic.matRows,
+  rw [quotM, Max2.decMat, Matrix.of_apply, Code.bvec_apply, getElem!_toArray_nat, Dyadic.matRows,
     Matrix.of_apply]
 
 theorem quotM_sq
     {k : ℕ} (hk : k = 6 ∨ k = 8 ∨ k = 10) : quotM k * quotM k = 1 := by
-  have h := (Certificates.certificate3098.2.2.1 k hk).2.1
+  have h := (CertificateChecks.KernelBM.CTIB.factAct.2.2.1 k hk).2.1
   rwa [liftData_eq hk, ← quotM_eq] at h
 
 theorem rank_quotM
     {k : ℕ} (hk : k = 6 ∨ k = 8 ∨ k = 10) : (quotM k - 1).rank = k := by
-  have h := (Certificates.certificate3098.2.2.1 k hk).2.2
+  have h := (CertificateChecks.KernelBM.CTIB.factAct.2.2.1 k hk).2.2
   rwa [liftData_eq hk, ← quotM_eq] at h
 
 theorem psiS_conj_hs
@@ -679,7 +661,7 @@ theorem psiS_conj_hs
   have hrows := lift_rows hk
   rw [conj_hs hk i.2, psiS_qS_fin]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [psiS_es, quotM, Max2.decMat, Matrix.of_apply, Code.bvec_apply, toArray_getElem!, ← hrows]
+  rw [psiS_es, quotM, Max2.decMat, Matrix.of_apply, Code.bvec_apply, getElem!_toArray_nat, ← hrows]
   have hb : (((liftImgsK k).map (· % 2 ^ 22)).getD i 0).testBit j =
       ((liftImgsK k).getD i 0).testBit j := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getD_eq_getElem?_getD]
@@ -695,7 +677,7 @@ theorem hs6_sq :
   have e : hs 6 = gs 1 ^ 12 := by rw [hs, ite_eq_left rfl]
   rw [e, ← pow_mul, show gs 1 = etaS gSeq iotaS dB from rfl, ← map_pow, show 12 * 2 = 24 from rfl,
     etaS_apply, show iotaS (dB ^ 24) = zS iotaS from rfl,
-    z_conj_u betaS_explicit iotaS iotaS_beta]
+    z_conj_u CFSG.Monster.B.betaS_explicit iotaS iotaS_beta]
   rfl
 
 theorem hs8_sq :
@@ -707,7 +689,7 @@ theorem beta_seed :
     (βr (liftWordS seed10)) = Dyadic.seedK := by
   have key := map_list_prod ((Units.coeHom MatB).comp (betaRow Dyadic.betaS)) (seed10.map gs)
   simp only [MonoidHom.coe_comp, Function.comp_apply, Units.coeHom_apply, List.map_map] at key
-  rw [liftWordS, key, Dyadic.seedK, prodK_eq]
+  rw [liftWordS, key, Dyadic.seedK, CertificateChecks.KernelBM.Pair.br_prodK_eq]
   refine congrArg List.prod (List.map_congr_left fun l hl => ?_)
   have hl' : l = 0 ∨ l = 1 := by
     simp only [seed10, List.mem_cons, List.mem_nil_iff, or_false] at hl
@@ -742,9 +724,9 @@ theorem hs10_sq :
     hs 10 ^ 2 = xs := by
   have h10 : (10 : ℕ) = 6 ∨ (10 : ℕ) = 8 ∨ (10 : ℕ) = 10 := Or.inr (Or.inr rfl)
   have hr : rs 12 * rs 12 = 1 := by
-    apply betaRow_inj betaS_explicit.injective
+    apply betaRow_inj CFSG.Monster.B.betaS_explicit.injective
     rw [map_mul, map_one, Units.val_mul, Units.val_one, beta_rs]
-    exact Certificates.certificate3098.2.2.2
+    exact CertificateChecks.KernelBM.CTIB.factAct.2.2.2
   have hr12 : rs 12 = hs 10 * qS 107 := rfl
   have hc : (hs 10)⁻¹ * qS 107 * hs 10 = qS (autApply gArr (liftImgsK 10).toArray 107) :=
     conj_qS (hs_mem_Jbar h10) (fun i hi => by

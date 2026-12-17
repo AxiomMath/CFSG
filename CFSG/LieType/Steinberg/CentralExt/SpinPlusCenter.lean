@@ -340,7 +340,7 @@ theorem spinAction_eq_smul_of_actsBy {x : spinGroup (quadPlus n K)} {c : K}
   have h : ((spinAction _ x : (Fin n ⊕ Fin n → K) ≃ₗ[K] Fin n ⊕ Fin n → K) :
       (Fin n ⊕ Fin n → K) →ₗ[K] Fin n ⊕ Fin n → K) = c • LinearMap.id :=
     LinearMap.ext_on_range (span_plusFrame hn) fun p => by
-      rw [LinearEquiv.coe_coe, hx p.1 p.2, LinearMap.smul_apply, LinearMap.id_apply]
+      rw [LinearEquiv.coe_toLinearMap, hx p.1 p.2, LinearMap.smul_apply, LinearMap.id_apply]
   exact LinearMap.congr_fun h v
 
 theorem mem_ker_of_forall_eq {x : spinGroup (quadPlus n K)} (hx : ∀ v, spinAction _ x v = v) :

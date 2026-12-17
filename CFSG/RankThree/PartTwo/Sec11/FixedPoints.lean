@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Final
 public import CFSG.RankThree.PartTwo.Sec11.Coprime
 public import CFSG.RankThree.PartTwo.Sec11.WreathSupplement
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,97 +14,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem commutator_closure_le {T : Set G} {V : Subgroup G}
-    (hN : Subgroup.closure T ≤ Subgroup.normalizer (V : Set G))
-    (hT : ∀ a ∈ T, ∀ b ∈ T, ⁅a, b⁆ ∈ V) :
-    ⁅Subgroup.closure T, Subgroup.closure T⁆ ≤ V := by
-  have hconj : ∀ y ∈ Subgroup.closure T, ∀ v ∈ V, y * v * y⁻¹ ∈ V := fun y hy v hv =>
-    (Subgroup.mem_normalizer_iff.mp (hN hy) v).mp hv
-  have h1 : ∀ a ∈ T, ∀ y ∈ Subgroup.closure T, ⁅a, y⁆ ∈ V := by
-    intro a ha y hy
-    induction hy using Subgroup.closure_induction with
-    | mem b hb => exact hT a ha b hb
-    | one => simp
-    | mul y z hy hz ihy ihz =>
-      have e : ⁅a, y * z⁆ = ⁅a, y⁆ * (y * ⁅a, z⁆ * y⁻¹) := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact V.mul_mem ihy (hconj y hy _ ihz)
-    | inv y hy ihy =>
-      have e : ⁅a, y⁻¹⁆ = y⁻¹ * ⁅a, y⁆⁻¹ * y⁻¹⁻¹ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact hconj y⁻¹ (inv_mem hy) _ (V.inv_mem ihy)
-  have h2 : ∀ y ∈ Subgroup.closure T, ∀ x ∈ Subgroup.closure T, ⁅x, y⁆ ∈ V := by
-    intro y hy x hx
-    induction hx using Subgroup.closure_induction with
-    | mem a ha => exact h1 a ha y hy
-    | one => simp
-    | mul x w hx hw ihx ihw =>
-      have e : ⁅x * w, y⁆ = x * ⁅w, y⁆ * x⁻¹ * ⁅x, y⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact V.mul_mem (hconj x hx _ ihw) ihx
-    | inv x hx ihx =>
-      have e : ⁅x⁻¹, y⁆ = x⁻¹ * ⁅x, y⁆⁻¹ * x⁻¹⁻¹ := by
-        simp only [commutatorElement_def]
-        group
-      rw [e]
-      exact hconj x⁻¹ (inv_mem hx) _ (V.inv_mem ihx)
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  exact h2 y hy x hx
-
-theorem commutator_mem_of_mem_left {V : Subgroup G} {a b : G} (ha : a ∈ V)
-    (hb : b ∈ Subgroup.normalizer (V : Set G)) : ⁅a, b⁆ ∈ V := by
-  rw [commutatorElement_def, mul_assoc, mul_assoc]
-  refine V.mul_mem ha ?_
-  rw [← mul_assoc]
-  exact (Subgroup.mem_normalizer_iff.mp hb a⁻¹).mp (V.inv_mem ha)
-
-theorem commutator_mem_of_mem_right {V : Subgroup G} {a b : G}
-    (ha : a ∈ Subgroup.normalizer (V : Set G)) (hb : b ∈ V) : ⁅a, b⁆ ∈ V := by
-  rw [commutatorElement_def]
-  exact V.mul_mem ((Subgroup.mem_normalizer_iff.mp ha b).mp hb) (V.inv_mem hb)
-
-theorem le_normalizer_commutator (P X : Subgroup G) :
-    P ≤ Subgroup.normalizer ((⁅P, X⁆ : Subgroup G) : Set G) := by
-  have hgen : ∀ p ∈ P, ∀ q ∈ P, ∀ k ∈ X, p * ⁅q, k⁆ * p⁻¹ ∈ ⁅P, X⁆ := by
-    intro p hp q hq k hk
-    have e : p * ⁅q, k⁆ * p⁻¹ = ⁅p * q, k⁆ * ⁅p, k⁆⁻¹ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.mul_mem _ (Subgroup.commutator_mem_commutator (P.mul_mem hp hq) hk)
-      (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator hp hk))
-  have hconj : ∀ p ∈ P, ∀ z ∈ ⁅P, X⁆, p * z * p⁻¹ ∈ ⁅P, X⁆ := by
-    intro p hp z hz
-    rw [Subgroup.commutator_def] at hz
-    induction hz using Subgroup.closure_induction with
-    | mem w hw =>
-      obtain ⟨q, hq, k, hk, rfl⟩ := hw
-      exact hgen p hp q hq k hk
-    | one => simp
-    | mul y z _ _ ihy ihz =>
-      have e : p * (y * z) * p⁻¹ = (p * y * p⁻¹) * (p * z * p⁻¹) := by group
-      rw [e]
-      exact Subgroup.mul_mem _ ihy ihz
-    | inv y _ ihy =>
-      have e : p * y⁻¹ * p⁻¹ = (p * y * p⁻¹)⁻¹ := by group
-      rw [e]
-      exact Subgroup.inv_mem _ ihy
-  intro p hp
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · exact hconj p hp z
-  · intro hz
-    have := hconj p⁻¹ (P.inv_mem hp) _ hz
-    simpa [mul_assoc] using this
 
 theorem false_of_wreath_quotient_of_le {P : Subgroup G} {K : Subgroup P} [K.Normal]
     (e : P ⧸ K ≃* W33) {r g s x : G} (hr : r ∈ P) (hg : g ∈ P) (hs : s ∈ P) (hx : x ∈ P)
@@ -235,7 +146,7 @@ theorem rank3II_11_15_of {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G
     rcases hy with hy | hy | hy | hy <;> rw [hy]
     exacts [hNVr, hgV, hVN s hsV, hVN x hxV]
   have hPP : ⁅sec11P R g, sec11P R g⁆ ≤ V := by
-    refine (Subgroup.commutator_mono hPT hPT).trans (commutator_closure_le ?_ ?_)
+    refine (Subgroup.commutator_mono hPT hPT).trans (commutator_le_of_gens ?_ ?_)
     · rw [Subgroup.closure_le]
       exact hTN
     · have hrg' : ⁅r, g⁆ = 1 := by rw [commutatorElement_eq_one_iff_mul_comm, hrg]
@@ -250,17 +161,17 @@ theorem rank3II_11_15_of {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G
           exact V.one_mem
         · rw [hy, hz, hrg']
           exact V.one_mem
-        · exact commutator_mem_of_mem_right hyN (by rw [hz]; exact hsV)
-        · exact commutator_mem_of_mem_right hyN (by rw [hz]; exact hxV)
+        · exact commutator_mem_of_mem_normalizer hyN (by rw [hz]; exact hsV)
+        · exact commutator_mem_of_mem_normalizer hyN (by rw [hz]; exact hxV)
       · rcases hz with hz | hz | hz | hz
         · rw [hy, hz, hgr']
           exact V.one_mem
         · rw [hy, hz, commutatorElement_self]
           exact V.one_mem
-        · exact commutator_mem_of_mem_right hyN (by rw [hz]; exact hsV)
-        · exact commutator_mem_of_mem_right hyN (by rw [hz]; exact hxV)
-      · exact commutator_mem_of_mem_left (by rw [hy]; exact hsV) hzN
-      · exact commutator_mem_of_mem_left (by rw [hy]; exact hxV) hzN
+        · exact commutator_mem_of_mem_normalizer hyN (by rw [hz]; exact hsV)
+        · exact commutator_mem_of_mem_normalizer hyN (by rw [hz]; exact hxV)
+      · exact commutator_mem_of_left (by rw [hy]; exact hsV) hzN
+      · exact commutator_mem_of_left (by rw [hy]; exact hxV) hzN
   rcases rank3II_11_14_mem h hcdN hNd htrans hVP hPP hNV hrP hcen with ⟨K, hK, ⟨e⟩⟩ | hr
   · refine false_of_wreath_quotient_of_le e hrP hgP hsP hxP hrg hsx hPP ?_
     refine sup_le ?_ ?_

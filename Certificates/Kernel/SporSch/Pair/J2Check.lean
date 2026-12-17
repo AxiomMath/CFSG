@@ -8,6 +8,7 @@ meta import CFSG.Sporadic.Schreier.PairJ2CheckInputs
 public import Certificates.Kernel.SporSch.Pair.Nil
 import CFSG.Certificates.Kernel.Common.Harness
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.GetElem
 
 public section
 
@@ -61,10 +62,6 @@ theorem gbind : allN 2 (fun l => bAnd(Nat.beq (PJ2C.G l) (PJ2.S l), Nat.beq (PJ2
 theorem gperm : allN 2 (fun l => permOK 315 9 (mask 9) (315 * 9) (PJ2C.G l) (PJ2C.GI l)) = true := by
   quickRfl
 
-private theorem get0_pair {α : Type} [Inhabited α] (a b : α) : #[a, b][0]! = a := rfl
-
-private theorem get1_pair {α : Type} [Inhabited α] (a b : α) : #[a, b][1]! = b := rfl
-
 theorem gens_eq (l : Nat) (hl : l < 2) :
     gens[l]! = unpack 315 9 (PJ2C.G l) ∧ gensInv[l]! = unpack 315 9 (PJ2C.GI l) := by
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 (allN_spec gbind l hl)
@@ -75,9 +72,9 @@ theorem gens_eq (l : Nat) (hl : l < 2) :
   refine ⟨?_, ?_⟩
   · rw [gens]
     rcases (by omega : l = 0 ∨ l = 1) with rfl | rfl
-    · rw [get0_pair]
+    · rw [CFSG.arr2_get0]
       exact hS
-    · rw [get1_pair]
+    · rw [CFSG.arr2_get1]
       exact hS
   · rw [← hI, ← hS]
     have hm : (rawInvs 315 (j2StrongArrs ()))[l]! = invCand 315 (j2StrongArrs ())[l]! := by
@@ -85,8 +82,8 @@ theorem gens_eq (l : Nat) (hl : l < 2) :
         getElem!_pos (j2StrongArrs ()) l (by omega), Array.getElem_map]
     rw [← hm, gensInv]
     rcases (by omega : l = 0 ∨ l = 1) with rfl | rfl
-    · exact get0_pair _ _
-    · exact get1_pair _ _
+    · exact CFSG.arr2_get0 _ _
+    · exact CFSG.arr2_get1 _ _
 
 theorem hg : gens.size = 2 ∧ gensInv.size = 2 ∧
     ∀ l < 2, gens[l]! = unpack 315 9 (PJ2C.G l) ∧ gensInv[l]! = unpack 315 9 (PJ2C.GI l) :=
@@ -102,7 +99,6 @@ theorem canon0 : canonL 315 9 RP0 = true := by quickRfl
 theorem canon1 : canonL 315 9 RP1 = true := by quickRfl
 theorem canonQ1 : canonL 315 9 RQ1 = true := by quickRfl
 theorem agQ1 : allN 315 (fun p => Nat.beq (evRK 9 RP1 p) (evRK 9 RQ1 p)) = true := by quickRfl
-theorem ltbs : ltL 315 bs = true := by quickRfl
 theorem st0 : startNF 315 9 PJ2.LR PJ2.TRI 3 bs RP0 (rowGet PJ2C.XT0 76 0) = true := by quickRfl
 theorem st1 : startNF 315 9 PJ2.LR PJ2.TRI 3 bs RP1 (rowGet PJ2C.XT1 76 0) = true := by quickRfl
 theorem k0 : Nat.beq (nfKey 315 9 PJ2.LR PJ2.TR 3 bs (nfX 3 (rowGet PJ2C.XT0 76 0)))
@@ -117,13 +113,13 @@ theorem c1N : Nat.beq (PJ2C.C1 (Nat.mul PJ2C.nS1 16)) PJ2C.c1 = true := by quick
 theorem ok0 : ClosNFOK 315 9 7 3 PJ2.BP PJ2.S PJ2.SI PJ2.LR PJ2.TR PJ2.TRI bs 2 PJ2C.G PJ2C.GI RP0
     PJ2C.c0 3000 PJ2C.nS0 16 10 PJ2C.nB0 32 (rowGet PJ2C.XT0 76) (rowGet PJ2C.WT0 40) PJ2C.C0 :=
   ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-    fun l hl => allN_spec gperm l hl, canon0, ltbs, st0, k0, PJ2C.hnf0,
+    fun l hl => allN_spec gperm l hl, canon0, PJ2C260410G.ltbs, st0, k0, PJ2C.hnf0,
     Nat.eq_of_beq_eq_true c00, Nat.eq_of_beq_eq_true c0N, PJ2C.hrun0⟩
 
 theorem ok1 : ClosNFOK 315 9 7 3 PJ2.BP PJ2.S PJ2.SI PJ2.LR PJ2.TR PJ2.TRI bs 2 PJ2C.G PJ2C.GI RP1
     PJ2C.c1 3000 PJ2C.nS1 16 10 PJ2C.nB1 32 (rowGet PJ2C.XT1 76) (rowGet PJ2C.WT1 40) PJ2C.C1 :=
   ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
-    fun l hl => allN_spec gperm l hl, canon1, ltbs, st1, k1, PJ2C.hnf1,
+    fun l hl => allN_spec gperm l hl, canon1, PJ2C260410G.ltbs, st1, k1, PJ2C.hnf1,
     Nat.eq_of_beq_eq_true c10, Nat.eq_of_beq_eq_true c1N, PJ2C.hrun1⟩
 
 theorem o0 : ordWK 315 9 bs RP0 2 = true := by quickRfl

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualShared
 import CFSG.LocalAnalysis.AGLEmbedding.PushingUpLemmas
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -110,7 +111,7 @@ theorem injective_conj_pow_of_inf_preimage_centralizer {M X : Subgroup G}
     have htbk : tb ^ (j - i) ∈ Subgroup.normalizer (Lb : Set _) := by
       rw [Subgroup.mem_normalizer_iff_map_conj_eq]
       have hj : tb ^ j = tb ^ i * tb ^ (j - i) := by rw [← pow_add]; congr 1; omega
-      rw [hj, map_conj_mul_eq] at he
+      rw [hj, RankThreeEvenClassification.Helpers.subgroup_map_conj_mul] at he
       exact (Subgroup.map_injective (MulAut.conj (tb ^ i)).injective he).symm
     have htk : t ^ (j - i) ∈ Subgroup.normalizer (CX : Set G) := by
       have hle : Subgroup.zpowers (t ^ (j - i)) ≤ Subgroup.normalizer (CX : Set G) := by

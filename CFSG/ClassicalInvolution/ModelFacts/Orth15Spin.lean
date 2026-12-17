@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Frame
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,14 +17,6 @@ open CFSG.ClassicalGroups.Orthogonal.Small QuadraticMap
 section Abstract
 
 variable {S G₀ H : Type} [Group S] [Group G₀] [Group H]
-
-theorem eq_one_of_perfect_center' {K G : Type*} [Group K] [Group.IsPerfect K] [Group G]
-    (f : K →* Subgroup.center G) : f = 1 := by
-  have hp : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have hs : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
-  ext x
-  have h1 : (⟨f x, x, rfl⟩ : f.range) = 1 := Subsingleton.elim _ _
-  simpa using congrArg Subtype.val h1
 
 theorem mem_center_of_commutators_central [Group.IsPerfect S] {s : S}
     (h : ∀ t : S, ⁅s, t⁆ ∈ Subgroup.center S) : s ∈ Subgroup.center S := by
@@ -138,7 +132,7 @@ theorem exists_hom_inducedAutOn [Group.IsPerfect S] (π : S →* G₀)
                 (ψ s * ((n : H) * ψ t * (n : H)⁻¹ * (ψ t)⁻¹) * (ψ s)⁻¹) := by
                 simp only [map_mul, mul_inv_rev]; group
             _ = _ := by rw [hct s t, mul_inv_cancel_right])) }
-    have hf : f = 1 := eq_one_of_perfect_center' f
+    have hf : f = 1 := eq_one_of_perfect_center f
     have hcommn : ∀ y ∈ L, (n : H) * y = y * (n : H) := by
       rintro _ ⟨s, rfl⟩
       have := congrArg
@@ -180,7 +174,7 @@ theorem exists_hom_spin (hodd : Odd (Nat.card F)) (hQ : (polarBilin Q).Nondegene
   refine ⟨e, fun s hs => he s, ?_, hnorm, hcent⟩
   intro g hg
   have hgc := hker g hg
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := nb_two_ne_zero_of_odd_card hodd
   have hA := hasAnisoPerp_of_three_le_finrank hQ h3
   obtain ⟨P, -, -⟩ := CFSG.ClassicalInvolution.Asc77.exists_hypPair_le hodd
     (polarNondegOn_top hQ) (by rwa [finrank_top])

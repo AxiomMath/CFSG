@@ -3,19 +3,12 @@ module
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalPrincipalCriterion
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.SubgroupCoefficients
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.ProjectionTransitivity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 open CFSG
 namespace CFSG.BrauerThirdMainTheorem.Helpers
-
-theorem normalizer_le_normalizer_centralizer {G : Type*} [Group G] (subgroup : Subgroup G) :
-    Subgroup.normalizer (subgroup : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (subgroup : Set G) : Set G) := by
-  intro element helement
-  apply Subgroup.mem_normalizer_iff.mpr
-  intro factor
-  exact (centralizer_conj_iff subgroup helement).symm
 
 theorem centralizerInclusion_range {G : Type*} [Group G]
     (subgroup overgroup : Subgroup G) (hsubgroup : subgroup ≤ overgroup)
@@ -43,7 +36,7 @@ theorem centralizerInclusion_conjugation {G : Type*} [Group G]
         conjugator * Subgroup.inclusion hcentralizer element * conjugator⁻¹ := by
   intro conjugator
   refine ⟨subgroupConjugation (Subgroup.centralizer (subgroup : Set G)) conjugator.val
-    (normalizer_le_normalizer_centralizer subgroup (hnormalizer conjugator.property)), ?_⟩
+    (normalizer_le_centralizer_normalizer subgroup (hnormalizer conjugator.property)), ?_⟩
   intro element
   exact Subtype.ext rfl
 

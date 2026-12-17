@@ -8,6 +8,11 @@ import CFSG.RankThree.PartTwo.Sec4.Item47WitnessU4
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec21.Item22Tools
 import CFSG.Models.PGLOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -336,14 +341,6 @@ theorem pow_three_of_isDiag {g : SU42} (hg : (mat g).IsDiag) : g ^ 3 = 1 := by
   simp only [Pi.pow_apply, diag_apply]
   exact h1 i
 
-theorem eq_one_of_pow_three {G : Type*} [Group G] {Y : Subgroup G} (hY : ¬ 3 ∣ Nat.card Y)
-    {g : G} (hg : g ∈ Y) (h3 : g ^ 3 = 1) : g = 1 := by
-  have h1 : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have h2 : orderOf g ∣ Nat.card Y := Subgroup.orderOf_dvd_natCard Y hg
-  rcases (Nat.dvd_prime Nat.prime_three).mp h1 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · exact absurd (h ▸ h2) hY
-
 theorem entry_mul_of_commute {w h : SU42} (hh : (mat h).IsDiag) (hc : h * w = w * h)
     (k m : Fin 4) : mat w k m * mat h m m = mat h k k * mat w k m := by
   have h1 := congrFun (congrFun (congrArg mat hc) k) m
@@ -384,14 +381,10 @@ theorem entry_cube_of_mem_E₀ {h : SU42} (hh : h ∈ E₀) (i : Fin 4) : mat h 
   have h1 := col_cube h i
   rwa [Fintype.sum_eq_single i (fun j hj => by rw [hd hj, zero_pow (by norm_num)])] at h1
 
-theorem exists_fourth : ∀ j k l : Fin 4, j ≠ k → k ≠ l → j ≠ l →
-    ∃ n : Fin 4, n ≠ j ∧ n ≠ k ∧ n ≠ l ∧ ∀ i, i = j ∨ i = k ∨ i = l ∨ i = n := by
-  decide
-
 theorem false_of_three_eq (hHE : H ≤ E₀) (h9 : Nat.card H = 9) {j k l : Fin 4} (hjk : j ≠ k)
     (hkl : k ≠ l) (hjl : j ≠ l) (h1 : ∀ h ∈ H, mat h j j = mat h k k)
     (h2 : ∀ h ∈ H, mat h k k = mat h l l) : False := by
-  obtain ⟨n, -, -, -, hcov⟩ := exists_fourth j k l hjk hkl hjl
+  obtain ⟨n, -, -, -, hcov⟩ := exists_fourth_of_three j k l hjk hkl hjl
   have hval : ∀ h ∈ H, ∀ i, i ≠ n → mat h i i = mat h j j := by
     intro h hh i hi
     rcases hcov i with rfl | rfl | rfl | rfl
@@ -488,7 +481,7 @@ theorem inf_centralizer_le_bot {Y₁ : Subgroup SU42} (hY : ¬ 3 ∣ Nat.card Y�
     (hN : E₀ ≤ Subgroup.normalizer (Y₁ : Set SU42)) (hHE : H ≤ E₀) (h9 : Nat.card H = 9) :
     Y₁ ⊓ Subgroup.centralizer (H : Set SU42) ≤ ⊥ := by
   have key : ∀ g ∈ Y₁, (mat g).IsDiag → g = 1 := fun g hg hd =>
-    eq_one_of_pow_three hY hg (pow_three_of_isDiag hd)
+    eq_one_of_pow_three_eq_one_of_mem hY hg (pow_three_of_isDiag hd)
   rintro w ⟨hwY, hwC⟩
   have hw : ∀ h ∈ H, h * w = w * h := Subgroup.mem_centralizer_iff.mp hwC
   have hww : w * w = 1 := key _ (mul_mem hwY hwY) (by
@@ -555,12 +548,9 @@ theorem nonempty_mulEquiv : Nonempty (projSU 4 2 1 ≃* SU42) := by
   exact ⟨(projSUEquivStatedProj 4 2 1).trans
     ((unitaryPSUEquiv uData (by norm_num)).symm.trans (e₃.symm.trans κ.symm))⟩
 
-theorem card_projSU_four_two : Nat.card (projSU 4 2 1) = 25920 :=
-  CFSG.PGLModel.card_projSU_four_two
-
 theorem card_SU42 : Nat.card SU42 = 25920 := by
   obtain ⟨θ⟩ := nonempty_mulEquiv
-  rw [← Nat.card_congr θ.toEquiv, card_projSU_four_two]
+  rw [← Nat.card_congr θ.toEquiv, PGLModel.card_projSU_four_two]
 
 theorem factorization_card_SU42 : (Nat.card SU42).factorization 3 = 4 := by
   rw [card_SU42, show (25920 : ℕ) = 3 ^ 4 * 320 by norm_num]
@@ -570,7 +560,7 @@ theorem center_SU42 : Subgroup.center SU42 = ⊥ := by
   obtain ⟨θ⟩ := nonempty_mulEquiv
   have : IsSimpleGroup (projSU 4 2 1) := Sec21.isSimpleGroup_projSU (by norm_num) le_rfl
   have hZ : Subgroup.center (projSU 4 2 1) = ⊥ :=
-    Item434Spor.center_eq_bot_of_simple (by rw [card_projSU_four_two]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [PGLModel.card_projSU_four_two]; norm_num)
   rw [eq_bot_iff]
   intro g hg
   have h1 : θ.symm g ∈ Subgroup.center (projSU 4 2 1) := by
@@ -673,7 +663,7 @@ theorem mul_conj_mul_inv (y : MulAut SU42) (g : SU42) :
 theorem eq_bot_of_le_normalizer {Y : Subgroup (MulAut SU42)} (hY : ¬ 3 ∣ Nat.card Y)
     (hN : E₀.map (MulAut.conj : SU42 →* MulAut SU42) ≤
       Subgroup.normalizer (Y : Set (MulAut SU42))) : Y = ⊥ := by
-  have hinj := conj_injective_of_center_eq_bot center_SU42
+  have hinj := conj_injective_of_center_bot center_SU42
   set Y₁ := Y.comap (MulAut.conj : SU42 →* MulAut SU42) with hY₁
   have hY₁3 : ¬ 3 ∣ Nat.card Y₁ := by
     intro h3

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec5KGJ4Bar
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -218,7 +221,7 @@ theorem card_CV_sup_P0
   have hF : J4Facts := j4Facts
   have hM := hF.mat
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     P0_le_normalizer_CV
   rw [J4Rad.card_CV hF, card_P0 hM hF] at h1
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp ((IsPGroup.of_card (card_P0 hM hF)).to_le

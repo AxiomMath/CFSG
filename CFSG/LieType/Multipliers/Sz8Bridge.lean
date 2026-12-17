@@ -6,6 +6,8 @@ public import CFSG.LieType.Multipliers.Sz8BridgeInputs
 public import Certificates.Certificate10008
 public meta import CFSG.LieType.Multipliers.Sz8Matrix
 public meta import CFSG.Certificates.CosetTablePresented
+import Certificates.Kernel.Misc.Coset.C10008
+import Certificates.Kernel.Misc.Coset.C10008M
 
 public section
 
@@ -27,30 +29,20 @@ theorem rootMat_eq_wordMat_of_genCheck (h : genCheck = true) (c d : F8) :
   rw [List.all_eq_true] at h'
   rw [wordMat, ← of_decide_eq_true (h' d (mem_allF8 d)), toMat_ofMat]
 
-theorem matCheck_rels : matCheck rels = true :=
-  Certificates.certificate10008.1
-
-theorem genCheck_eq_true : genCheck = true :=
-  Certificates.certificate10008.2.1
-
-theorem card_le :
-    Finite (PG 2 rels) ∧ Nat.card (PG 2 rels) ≤ 29120 :=
-  Certificates.certificate10008.2.2
-
 theorem lift_genSz_rels :
     ∀ r ∈ wordSet rels, FreeGroup.lift genSz r = 1 := by
   intro r hr
   obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hr
-  have h := matCheck_rels
+  have h := CertificateChecks.KernelMiscCoset.C10008.matCheck_rels
   rw [matCheck, List.all_eq_true] at h
   exact lift_genSz_eq_one (wordMat_eq_one (of_decide_eq_true (h w hw)))
 
 theorem closure_genSz : Subgroup.closure (Set.range genSz) = ⊤ :=
-  closure_range_genSz (rootMat_eq_wordMat_of_genCheck genCheck_eq_true)
+  closure_range_genSz (rootMat_eq_wordMat_of_genCheck CertificateChecks.KernelMiscCoset.C10008.genCheck_eq_true)
 
 theorem isPresentation_genSz :
     IsPresentation genSz (wordSet rels) := by
-  obtain ⟨hfin, hle⟩ := card_le
+  obtain ⟨hfin, hle⟩ := CertificateChecks.KernelMiscCoset.C10008.card_le
   exact IsPresentation.of_card_le lift_genSz_rels closure_genSz
     (hle.trans (by rw [card_suzukiGroup]))
 

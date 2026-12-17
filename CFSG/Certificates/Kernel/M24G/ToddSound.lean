@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.M24G.Todd
 public import CFSG.Certificates.Kernel.M24G.ImgSound
 public import CFSG.Certificates.Kernel.M24G.ListsSound
 public import CFSG.Certificates.Kernel.O8PopcProved
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -30,16 +33,9 @@ theorem packBits_lt : ∀ l : List Bool, packBits l < 2 ^ l.length
     rw [packBits, List.length_cons, Nat.pow_succ]
     split <;> omega
 
-theorem getD_lt {α : Type} (l : List α) (d : α) {n : Nat} (h : n < l.length) :
-    l.getD n d = l[n] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h, Option.getD_some]
-
 theorem getD_map_lt {β : Type} (f : Nat → β) {V : List Nat} {w : Nat} (hw : w < V.length)
     (d : β) : (V.map f).getD w d = f (V.getD w 0) := by
   rw [getD_lt _ _ (by simpa using hw), List.getElem_map, getD_lt _ _ hw]
-
-theorem getD_range {n w : Nat} (hw : w < n) : (List.range n).getD w 0 = w := by
-  rw [getD_lt _ _ (by simpa using hw), List.getElem_range]
 
 def xorBits : Nat → Nat → Bool
   | 0, _ => false
@@ -56,19 +52,13 @@ theorem toddEven_eq : ∀ k a, Native.toddEven k a = !xorBits k a
       simp only [h, h'] at ih ⊢ <;>
       cases hx : xorBits k (a / 2) <;> simp_all <;> omega
 
-theorem and_div_two (u v : Nat) : (u &&& v) / 2 = u / 2 &&& v / 2 := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_and, ← Nat.testBit_add_one, ← Nat.testBit_add_one, ← Nat.testBit_add_one,
-    Nat.testBit_and]
-
 theorem testBit_actM_colsOf : ∀ (n : Nat) (V : List Nat) (u w : Nat), w < V.length →
     (Native.actM (colsOf n V) u).testBit w = xorBits n (u &&& V.getD w 0)
   | 0, V, u, w, _ => by simp [colsOf, Native.actM, xorBits]
   | n + 1, V, u, w, hw => by
     have ih := testBit_actM_colsOf n (V.map (· / 2)) (u / 2) w (by simpa using hw)
     rw [getD_map_lt _ hw] at ih
-    rw [colsOf, Native.actM, Nat.testBit_xor, ih, xorBits, and_div_two, Nat.testBit_and]
+    rw [colsOf, Native.actM, Nat.testBit_xor, ih, xorBits, land_div_two, Nat.testBit_and]
     congr 1
     by_cases hu : u % 2 = 1
     · have h1 : u.testBit 0 = true := by simp [Nat.testBit_zero, hu]
@@ -114,8 +104,6 @@ theorem nzMask_lt {N : Nat} (u : Nat) : ∀ CS : List (List Nat),
     unfold nzMask at ih ⊢
     rw [List.foldr_cons]
     exact Nat.or_lt_two_pow (actM_lt cs (h cs List.mem_cons_self) u) ih
-
-theorem lTabs_lt : ∀ a ∈ Native.lTabs, ∀ x ∈ a.toList, x < 24 := by decide
 
 theorem toddVals_length : ∀ V ∈ toddVals, V.length = 2048 := by
   intro V hV

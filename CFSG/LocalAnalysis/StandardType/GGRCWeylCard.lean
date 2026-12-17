@@ -18,12 +18,6 @@ lemma l05nK3a_card_reindex_le {ι ι' : Type} [Fintype ι] {M : CoxeterMatrix ι
         Nat.card_congr (N.reindexGroupEquiv e).toEquiv
     _ ≤ B := hcard
 
-lemma l05nK3a_card_coxeterA (n : ℕ) :
-    Nat.card (CoxeterMatrix.A n).Group = (n + 1).factorial := by
-  rw [← coxeterMatrix_isFiniteType_A_eq n]
-  rw [← Nat.card_congr (typeAWeylEquiv n).toEquiv]
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-
 lemma l05nK3a_coxeterA_le (n : ℕ) :
     Nat.card (CoxeterMatrix.A n).Group ≤ 2 ^ n * n.factorial := by
   rw [l05nK3a_card_coxeterA n]
@@ -39,26 +33,6 @@ lemma l05nK3a_coxeterD_le (r : ℕ) (hr : 2 ≤ r) :
     _ ≤ 2 ^ r * r.factorial :=
         Nat.mul_le_mul_right r.factorial
           (Nat.pow_le_pow_right (by norm_num) (Nat.sub_le r 1))
-
-private theorem l05nK3a_ord_card_coxeterE8 :
-    Nat.card (CoxeterMatrix.E₈).Group = 696729600 := by
-  have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E8 = CartanMatrix.E 8 :=
-    CFSG.LieType.Chevalley.cartanE_eq 8
-  have hmat : CoxeterMatrix.E₈ = CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E8) := by
-    have h := coxeterMatrix_eq_of_ggIntCartan
-      (C := CFSG.Blueprint.Chevalley.Tag.cartan .E8)
-      (M := CoxeterMatrix.E₈)
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E8)
-      (hc.symm ▸ ggIntCartan_E₈)
-    exact h.symm
-  have hgroup : CFSG.LieType.Chevalley.WeylGroup .E8 = (CoxeterMatrix.E₈).Group :=
-    congrArg CoxeterMatrix.Group hmat.symm
-  have hcardW : Nat.card (CFSG.LieType.Chevalley.WeylGroup .E8) =
-      Nat.card (CoxeterMatrix.E₈).Group :=
-    Nat.card_congr (Equiv.cast hgroup)
-  rw [← hcardW]
-  exact NoOffExc.card_weyl_E8
 
 theorem ggRC_card_weyl_le
     {ι : Type} [Fintype ι] [DecidableEq ι] (M : CoxeterMatrix ι)
@@ -103,7 +77,7 @@ theorem ggRC_card_weyl_le
     refine ⟨?_, ?_⟩
     · rw [← Fintype.card_congr e, Fintype.card_fin]
     · rw [hE8, Nat.card_congr (CoxeterMatrix.E₈.reindexGroupEquiv e).toEquiv]
-      exact l05nK3a_ord_card_coxeterE8
+      exact OrthF3.ct_od2_card_coxeterE8
   ·
     exfalso
     have h4 : Fintype.card ι = 4 := by

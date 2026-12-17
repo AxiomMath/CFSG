@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabGraph
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,21 +15,6 @@ open scoped MatrixGroups
 section Basic
 
 variable {K G : Type} [Group K] [Group G]
-
-theorem muTab_mem_normalizer_map (ψ : K →* G) {R : Subgroup K} {x : K}
-    (hx : x ∈ Subgroup.normalizer (R : Set K)) :
-    ψ x ∈ Subgroup.normalizer ((R.map ψ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro h
-  constructor
-  · rintro ⟨r, hr, rfl⟩
-    exact ⟨x * r * x⁻¹, (hx r).mp hr, by simp⟩
-  · rintro ⟨r, hr, hrh⟩
-    refine ⟨x⁻¹ * r * x, ?_, ?_⟩
-    · exact (hx (x⁻¹ * r * x)).mpr (by simpa [mul_assoc] using hr)
-    · simp only [map_mul, map_inv]
-      rw [hrh]
-      group
 
 theorem muTab_invol_comm {F₁ F₂ : Type} [Field F₁] [Finite F₁] [Field F₂] [Finite F₂]
     (hodd₁ : Odd (Nat.card F₁)) (hodd₂ : Odd (Nat.card F₂)) {R S : Subgroup K}
@@ -146,7 +132,7 @@ theorem muTab_star_trichotomy {lin uni : Prop}
   have hRl := ModelFacts.fundamentalSubgroups_subset_longest hG2 hD4 _ (M.cls_sub hR)
   have hSl := ModelFacts.fundamentalSubgroups_subset_longest hG2 hD4 _ (M.cls_sub hS)
   have hx : M.ψ s ∈ S.map M.ψ := Subgroup.mem_map_of_mem _ hsS
-  have hxN := muTab_mem_normalizer_map M.ψ hsN
+  have hxN := ka_map_mem_normalizer M.ψ hsN
   have hxo : orderOf (M.ψ s) = 2 ^ a := (M.muTab_orderOf_map hnpsl hS hsS).trans hord
   rcases hdich.map_of_commute hp2 hq' M.ψ M.ker_le_center hRl hSl (sl2Inv_mem eR) (sl2Inv_mem eS)
     (orderOf_sl2Inv hodd eR) (orderOf_sl2Inv hodd eS) hzcomm.symm with h | h | ⟨hl, W, hW⟩ |

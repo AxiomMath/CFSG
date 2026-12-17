@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLangCorootPair
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ExcRoots
 public import CFSG.HardMathSupport.Timmesfeld.RootAut.Count
 public import CFSG.RankThree.PartOne.KE.CTTorus
+import CFSG.Shared.LocalAnalysis.ComponentInitial.RootDiagonalConjugation
 
 public section
 
@@ -15,11 +16,11 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.RankThree.PartOne.KE CFSG.RankThree.Chevalley CFSG.HardMathSupport.Timmesfeld.LangTorus
   CFSG.HardMathSupport.Timmesfeld.RootAut
 
-private theorem torOrb_rootChar_corootPair
+public theorem torOrb_rootChar_corootPair
     {τ : Tag} {L : Type} [Field L] {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) {ζ : Lˣ}
     (v : Fin τ.rank → ℤ) :
     rootChar (fun j => ζ ^ corootPair α (Pi.single j 1)) v = ζ ^ corootPair α v := by
-  rw [rootChar_zpow]
+  rw [LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sylow5Omega.rootChar_zpow_dotProduct]
   congr 1
   rw [dotProduct]
   have hv : v = ∑ i, v i • (Pi.single i 1 : Fin τ.rank → ℤ) := by
@@ -62,7 +63,7 @@ private theorem torOrb_zpow_eq_pow_of_dvd
   conv_rhs => rw [hq, show c * (ε + p * k) = p * (c * k) + ε * c by ring, zpow_add, zpow_mul,
     zpow_natCast, hζ, one_zpow, one_mul]
 
-private theorem torOrb_mem_torus_single
+public theorem torOrb_mem_torus_single
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ p : ℕ} (S : LangSetup τ L p₀)
     (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {ε : ℤ} (hε : ε = 1 ∨ ε = -1)
     (hpq : (p : ℤ) ∣ (S.D.q : ℤ) - ε) {ζ : Lˣ} (hζ : ζ ^ p = 1)
@@ -88,7 +89,7 @@ private theorem torOrb_mem_torus_pair
     intro v
     rw [show (fun j => ζ ^ corootPair α (Pi.single j 1) * ζ ^ corootPair β (Pi.single j 1)) =
         (fun j => ζ ^ corootPair α (Pi.single j 1)) *
-          (fun j => ζ ^ corootPair β (Pi.single j 1)) from rfl, CTTorus.rootChar_mul,
+          (fun j => ζ ^ corootPair β (Pi.single j 1)) from rfl, ClassicalInvolution.ModelFacts.Levi.rootChar_mul,
       torOrb_rootChar_corootPair hα v, torOrb_rootChar_corootPair hβ v]
   apply rootDiagUnit_mem_torus_of_rootChar S hτ
   intro γ hγ
@@ -100,14 +101,6 @@ private theorem torOrb_mem_torus_pair
     ← mul_pow, hroot γ]
   congr 1
   exact mul_comm _ _
-
-theorem langCorootFactor_mem_torus
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ p : ℕ} (S : LangSetup τ L p₀)
-    (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {ε : ℤ} (hε : ε = 1 ∨ ε = -1)
-    (hpq : (p : ℤ) ∣ (S.D.q : ℤ) - ε) {ζ : Lˣ} (hζ : ζ ^ p = 1) {α : Fin τ.rank → ℤ}
-    (hα : IsRoot τ α) (hρα : S.ρ α = ε • α) :
-    rootDiagUnit τ (fun j => ζ ^ corootPair α (Pi.single j 1)) ∈ S.D.torus :=
-  torOrb_mem_torus_single S hτ hε hpq hζ hα hρα
 
 theorem langCorootPairFactor_mem_torus
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ p : ℕ} (S : LangSetup τ L p₀)

@@ -6,12 +6,6 @@ public section
 
 namespace CFSG.StandardType
 
-private lemma ggKGCASplit_add_self {W : Type} [AddCommGroup W] [Module GGKGCF W]
-    (x : W) : x + x = 0 := by
-  have h : (2 : GGKGCF) = 0 := CharP.cast_eq_zero GGKGCF 2
-  calc x + x = (2 : GGKGCF) • x := (two_smul GGKGCF x).symm
-    _ = 0 := by rw [h, zero_smul]
-
 private lemma ggKGCASplit_fix_iff
     {V : Type} [AddCommGroup V] [Module GGKGCF V] [FiniteDimensional GGKGCF V]
     {k : V ≃ₗ[GGKGCF] V} {w : V} :
@@ -61,7 +55,7 @@ theorem ggKGCASplit_isCompl
     rw [Submodule.mem_inf, ggKGCASplit_fix_iff, ggKGCASplit_plane_iff] at hw
     obtain ⟨hfix, hplane⟩ := hw
     rw [hfix] at hplane
-    rw [add_assoc, ggKGCASplit_add_self, add_zero] at hplane
+    rw [add_assoc, ggKGCACent_add_self, add_zero] at hplane
     rw [← hfix]
     exact hplane
   · rw [eq_top_iff]
@@ -75,9 +69,9 @@ theorem ggKGCASplit_isCompl
     · rw [ggKGCASplit_plane_iff]
       simp only [map_add, hK3]
       abel_nf
-      simp [two_zsmul, ggKGCASplit_add_self]
+      simp [two_zsmul, ggKGCACent_add_self]
     · abel_nf
-      simp [two_zsmul, ggKGCASplit_add_self]
+      simp [two_zsmul, ggKGCACent_add_self]
 
 theorem ggKGCASplit_stable
     {V : Type} [AddCommGroup V] [Module GGKGCF V] [FiniteDimensional GGKGCF V]
@@ -124,7 +118,7 @@ private lemma ggKGCASplit_linIndep {W : Type} [AddCommGroup W] [Module GGKGCF W]
   change φ v ≠ 0 ∧ ∀ a : GGKGCF, a • φ v ≠ v
   constructor
   · intro h0
-    have hv0 : v = 0 := by simpa [h0, ggKGCASplit_add_self] using hrel
+    have hv0 : v = 0 := by simpa [h0, ggKGCACent_add_self] using hrel
     exact hv hv0
   · intro a
     rcases ggKGCASplit_field_eq_zero_or_one a with rfl | rfl
@@ -132,12 +126,7 @@ private lemma ggKGCASplit_linIndep {W : Type} [AddCommGroup W] [Module GGKGCF W]
       exact hv (by simpa using h.symm)
     · intro h
       have h' : φ v = v := by simpa using h
-      exact hv (by simpa [h', ggKGCASplit_add_self] using hrel)
-
-private lemma ggKGCASplit_neg_eq {W : Type} [AddCommGroup W] [Module GGKGCF W]
-    (x : W) : -x = x := by
-  rw [neg_eq_iff_add_eq_zero]
-  exact ggKGCASplit_add_self x
+      exact hv (by simpa [h', ggKGCACent_add_self] using hrel)
 
 private lemma ggKGCASplit_comm
     {V : Type} [AddCommGroup V] [Module GGKGCF V] [FiniteDimensional GGKGCF V]
@@ -177,7 +166,7 @@ private theorem ggKGCASplit_gen_aux :
         · have hvv : φ (φ v) = φ v + v := by
             have h := hrel v
             rw [add_assoc] at h
-            rw [eq_neg_of_add_eq_zero_left h, ggKGCASplit_neg_eq]
+            rw [eq_neg_of_add_eq_zero_left h, ggKGCFive_neg_eq]
           change φ (φ v) ∈ U
           rw [hvv]
           exact Submodule.add_mem _ hφv_mem hv_mem

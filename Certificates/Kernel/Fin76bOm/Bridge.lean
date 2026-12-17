@@ -7,7 +7,9 @@ public import CFSG.Certificates.Kernel.Fin76bOm.Transport
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.WJ2Check
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.WJ3Check
 public import CFSG.Sporadic.SmallOddCore.J2
-public import CFSG.Sporadic.SmallOddCore.J3Check
+import Certificates.Kernel.SporSch.PairJ3.C81Facts
+import Certificates.Kernel.Sporadic.OddCore.J2CnF
+public import CFSG.Sporadic.SmallOddCore.J3CentFacts
 
 public section
 
@@ -41,9 +43,6 @@ theorem j2Gs_lt {l : ℕ} (hl : l < 4) : j2Gs l = tp 315 (j2CentTbl (32 + l)) :=
 
 theorem j2Gs_four : j2Gs 4 = tp 315 (j2CentTbl 31) := by
   rw [j2Gs, j2OmI, ite_eq_right (by norm_num)]
-
-theorem j2_permOK {k : ℕ} (hk : k < 42) : permOK 315 (j2CentTbl k) = true :=
-  List.all_eq_true.1 j2_permOK_all k (List.mem_range.2 hk)
 
 theorem j2Om_permR {l : ℕ} (hl : l < 5) : permOK 32 (tabN 32 6 (J2OmT l)) = true := by
   rcases Nat.lt_or_ge l 4 with h | h
@@ -90,7 +89,7 @@ theorem j2Om_hg : ∀ l < 5, ∀ i : Fin 315,
     ((j2Gs l i : Fin 315) : ℕ) = pg 9 (mask 9) (j2OmG l) i := by
   intro l hl i
   rw [j2OmG_eq hl, j2Gs]
-  exact tp_unpack (j2_permOK (j2OmI_lt hl)) (j2CentTbl_eq (j2OmI_lt hl)) i
+  exact tp_unpack (J2Cn.permF (j2OmI_lt hl)) (j2CentTbl_eq (j2OmI_lt hl)) i
 
 theorem j2_omega : ∃ Ω : Fin 32 → Fin 315, Function.Injective Ω ∧
     ∀ l < 5, ∀ j, j2Gs l (Ω j) = Ω (j2Rs l j) :=
@@ -173,9 +172,6 @@ theorem j3OmG_eq {l : ℕ} (hl : l < 6) : j3OmG l = J3CentP (j3OmI l) := by
 theorem j3Gs_lt {l : ℕ} (hl : l < 5) : j3Gs l = tp 6156 (j3CentTbl (10 + l)) := by
   rw [j3Gs, j3OmI, ite_eq_left hl]
 
-theorem j3_permOK {k : ℕ} (hk : k < 31) : permOK 6156 (j3CentTbl k) = true :=
-  List.all_eq_true.1 j3_permOK_all k (List.mem_range.2 hk)
-
 theorem j3Om_permR {l : ℕ} (hl : l < 6) : permOK 80 (tabN 80 7 (J3OmT l)) = true := by
   rcases Nat.lt_or_ge l 5 with h | h
   · have h1 := j3Om_perm.2.1
@@ -248,7 +244,7 @@ theorem j3_data :
       closure (j3Gs '' {l | l < 5}) =
         j3P ⊓ centralizer ({tp 6156 (j3CentTbl 9)} : Set (Perm (Fin 6156))) ∧
       Nat.card (closure (j3Gs '' {l | l < 5})) = Nat.card (closure (j3Rs '' {l | l < 5})) := by
-  obtain ⟨-, -, -, -, -, -, -, -, hrows, -⟩ := j3_centData
+  obtain ⟨-, -, -, -, -, -, -, -, hrows, -⟩ := KernelSporSch.PJ3C81.concl
   obtain ⟨-, -, h3, h4, h5, -⟩ := hrows _ List.mem_cons_self
   dsimp only at h3 h4 h5
   have ht0 : tp 6156 (j3CentTbl 9) ∈ j3P := by

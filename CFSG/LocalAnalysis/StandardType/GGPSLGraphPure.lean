@@ -335,7 +335,7 @@ theorem pslGraph_norm_card_II {F : Type} [Field F] [Finite F] (θ : F ≃+* F) (
   have : Module.Finite K F := Module.Finite.of_finite
   have : Algebra.IsAlgebraic K F := Algebra.IsAlgebraic.of_finite K F
   let θA : F ≃ₐ[K] F :=
-    AlgEquiv.ofRingEquiv (f := θ) (fun x => by
+    AlgEquiv.ofCommutes (e := θ) (fun x => by
       have hx : (⟨θ, Subgroup.mem_zpowers θ⟩ : Subgroup.zpowers θ) • (x : F) = (x : F) :=
         x.2 ⟨θ, Subgroup.mem_zpowers θ⟩
       change θ (x : F) = (x : F)

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.HZCode22Gen
 public import CFSG.Quasithin.Background.HZCoc24
 public import CFSG.Quasithin.Background.H16TwoM22PfA
 public import Certificates.Certificate7228
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -71,7 +72,7 @@ theorem rep_lY : CFSG.Sporadic.Th.Rep 24 Native.l22Data.tB (⟨lY, lY_mem_L22⟩
 
 theorem card_L22 : Nat.card L22 = 5760 := by
   have H : Hyp L22 Native.l22Data ⟨lX, lX_mem_L22⟩ ⟨lY, lY_mem_L22⟩ :=
-    ⟨by norm_num, closure_pair_eq_top rfl _ _, rep_lX, rep_lY,
+    ⟨by norm_num, closure_pair_top rfl _ _, rep_lX, rep_lY,
       Certificates.certificate7228⟩
   rw [card_eq H]
   rfl
@@ -103,14 +104,12 @@ theorem commutator_L22 : ⁅L22, L22⁆ = L22 := by
   rintro _ (rfl | rfl)
   · have h := hw xWord
     rw [perfect_words.1] at h
-    have hx := perm_eq_of_hasArr hasArr_lX h
+    have hx := CFSG.Quasithin.H.Mathieu.eq_of_hasArr hasArr_lX h
     exact hx ▸ wPerm_mem hc _
   · have h := hw yWord
     rw [perfect_words.2] at h
-    have hy := perm_eq_of_hasArr hasArr_lY h
+    have hy := CFSG.Quasithin.H.Mathieu.eq_of_hasArr hasArr_lY h
     exact hy ▸ wPerm_mem hc _
-
-theorem hasArr_koPerm (t : Fin 16) : HasArr (koPerm t) (koArr t) := hasArr_permOfArr _
 
 theorem koPerm_injective : Function.Injective koPerm := fun s t h => by
   have hs := koPerm_eight s
@@ -128,7 +127,7 @@ theorem card_fixO : Nat.card fixO = 16 := by
 theorem koPerm_mem_L22 (t : Fin 16) : koPerm t ∈ L22 := by
   have h := hasArr_wPerm (Coc24.hasArr_getD₂ hasArr_lX hasArr_lY) (koWord t)
   rw [koWord_ok t t.2] at h
-  rw [perm_eq_of_hasArr (hasArr_koPerm t) h]
+  rw [CFSG.Quasithin.H.Mathieu.eq_of_hasArr (hasArr_koPerm t) h]
   refine wPerm_mem (fun p hp => ?_) _
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl

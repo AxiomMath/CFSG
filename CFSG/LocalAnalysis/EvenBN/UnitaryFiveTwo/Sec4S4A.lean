@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S3E
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -96,7 +98,7 @@ theorem conj_t_cases {D : Subgroup G} {t : G} (ht : t * t = 1) (htD : ∀ k ∈ 
     {g : G} (hg : g ∈ normalizer ((D ⊔ zpowers t : Subgroup G) : Set G)) :
     g * t * g⁻¹ ∈ D ∨ ∃ e ∈ D, g * t * g⁻¹ = e * t ∧ e * t * e * t = 1 := by
   have hm : g * t * g⁻¹ ∈ D ⊔ zpowers t :=
-    (mem_normalizer_iff.1 hg t).1 (mem_sup_right (mem_zpowers t))
+    (mem_normalizer_iff.1 hg t).1 (Subgroup.mem_sup_right (mem_zpowers t))
   rcases (mem_sup_zpowers_iff ht htD).1 hm with h1 | h1
   · exact Or.inl h1
   · have hett : (g * t * g⁻¹ * t) * t = g * t * g⁻¹ := by rw [mul_assoc _ t t, ht, mul_one]
@@ -119,7 +121,7 @@ theorem crossed_eq_mul_self (h : d.Hyp) {x : G} (hx : x * d.t * x * d.t = 1) :
 
 theorem mem_normalizer_withT_of_comm {D : Subgroup G} {t n : G} (hn : n ∈ normalizer (D : Set G))
     (hnt : n * t = t * n) : n ∈ normalizer ((D ⊔ zpowers t : Subgroup G) : Set G) := by
-  refine mem_normalizer_sup hn (mem_normalizer_fintype fun x hx => ?_)
+  refine conj_sup_mem hn (mem_normalizer_fintype fun x hx => ?_)
   obtain ⟨k, rfl⟩ := hx
   have : n * t * n⁻¹ = t := by rw [hnt, mul_inv_cancel_right]
   rw [← conj_zpow, this]

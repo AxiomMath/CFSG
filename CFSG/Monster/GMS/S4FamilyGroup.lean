@@ -4,13 +4,15 @@ public import CFSG.Monster.GMS.S4Fusion
 public import CFSG.Monster.GMS.S342
 public import CFSG.Monster.GMS.TwoCentral
 public import CFSG.Monster.GMS.S4FamilyIso
-public import Certificates.Certificate3024
 public import CFSG.Monster.GMS.F1Basic
 public import CFSG.Monster.GMS.NotConj
 public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
 public import Certificates.Certificate10035
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,29 +29,16 @@ variable {G : Type} [Group G] [Finite G] {d₀ : B} {a z₀ : G}
 omit [Finite G] in
 theorem orderOf_eq_two_of_isConj_a (hG : GMSF1Type d₀ a z₀) {x : G} (hx : IsConj a x) :
     orderOf x = 2 :=
-  (orderOf_eq_of_isConj hx).symm.trans hG.1.1
+  (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hx).symm.trans hG.1.1
 
 omit [Finite G] in
 theorem orderOf_eq_two_of_isConj_z₀ (hG : GMSF1Type d₀ a z₀) {x : G} (hx : IsConj z₀ x) :
     orderOf x = 2 :=
-  (orderOf_eq_of_isConj hx).symm.trans hG.2.1
+  (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hx).symm.trans hG.2.1
 
 theorem not_isConj_of_isConj (hG : GMSF1Type d₀ a z₀) {x : G} (h1 : IsConj a x)
     (h2 : IsConj z₀ x) : False :=
   hG.not_isConj (h1.trans h2.symm)
-
-omit [Finite G] in
-theorem orderOf_mul_eq_two {x y : G} (hx : orderOf x = 2) (hy : orderOf y = 2)
-    (hc : x * y = y * x) (hne : x ≠ y) : orderOf (x * y) = 2 := by
-  have hxx := mul_self_eq_one_of_orderOf hx
-  have hyy := mul_self_eq_one_of_orderOf hy
-  refine orderOf_eq_two_of_mul_self ?_ ?_
-  · calc x * y * (x * y) = x * (y * x) * y := by group
-      _ = x * (x * y) * y := by rw [hc]
-      _ = 1 := by rw [← mul_assoc, hxx, one_mul, hyy]
-  · intro h1
-    apply hne
-    rw [eq_inv_of_mul_eq_one_left h1, inv_eq_of_mul_eq_one_right hyy]
 
 theorem isConj_or_isConj_z₀
     (I : GMSInterfaces d₀ G) (hG : GMSF1Type d₀ a z₀) {x t : G}
@@ -89,7 +78,7 @@ theorem apply_self_twoB (hG' : GMSF1Type d₀ a' z₀') {t : G} {t' : G'} (ht2 :
   refine eq_of_forall_comm_twoB hG' ht' (hf.map_mem t htC) ?_ ?_
   · intro h1
     have : f t = f 1 := h1.trans (iso_map_one hf).symm
-    exact ne_one_of_orderOf ht2 (hf.injOn htC (Subgroup.one_mem _) this)
+    exact fendel_ne_one ht2 (hf.injOn htC (Subgroup.one_mem _) this)
   · intro y hy
     obtain ⟨y₀, hy₀, rfl⟩ := hf.surjOn y hy
     have hc : y₀ * t = t * y₀ := Subgroup.mem_centralizer_singleton_iff.mp hy₀
@@ -146,14 +135,14 @@ theorem exists_eight_data
   have hyA : IsConj a y := hT.isConj_b
   have ha2 : orderOf a = 2 := hG.1.1
   have hy2 : orderOf y = 2 := orderOf_eq_two_of_isConj_a hG hyA
-  have haa : a * a = 1 := mul_self_eq_one_of_orderOf ha2
-  have hyy : y * y = 1 := mul_self_eq_one_of_orderOf hy2
+  have haa : a * a = 1 := mul_self_of_orderOf_eq_two ha2
+  have hyy : y * y = 1 := mul_self_of_orderOf_eq_two hy2
   have hay2 : orderOf (a * y) = 2 := orderOf_eq_two_of_isConj_a hG hay
   have hcay : a * y = y * a :=
-    mul_comm_of_mul_self_eq_one haa hyy (mul_self_eq_one_of_orderOf hay2)
+    mul_comm_of_mul_self_eq_one haa hyy (mul_self_of_orderOf_eq_two hay2)
   obtain ⟨s, ⟨hss, hsa, hsy, hs1, hsne_a, hsne_y, hsne_ay⟩, hcount⟩ :=
     hEX a y ⟨IsConj.refl a, hyA, hay⟩ 3 (Or.inr (Or.inl rfl))
-  have hs2 : orderOf s = 2 := orderOf_eq_two_of_mul_self hss hs1
+  have hs2 : orderOf s = 2 := orderOf_eq_two' hss hs1
   have c_sa : Commute s a := hsa
   have c_sy : Commute s y := hsy
   have c_ay : Commute a y := hcay
@@ -168,14 +157,14 @@ theorem exists_eight_data
       Subgroup.mem_centralizer_singleton_iff.mpr hsy, hyA, hay,
       isConj_a_of_not_isConj_z₀ I hG hs2 h0, h1, h2, h3⟩
   ·
-    have hp2 : orderOf (s * a) = 2 := orderOf_mul_eq_two hs2 ha2 hsa hsne_a
+    have hp2 : orderOf (s * a) = 2 := orderOf_mul_of_commute hs2 ha2 hsa hsne_a
     refine ⟨y, s * a, hyC, Subgroup.mem_centralizer_singleton_iff.mpr
       (c_sa.mul_left (Commute.refl a)).eq, Subgroup.mem_centralizer_singleton_iff.mpr
       (c_sy.mul_left c_ay).eq, hyA, hay, isConj_a_of_not_isConj_z₀ I hG hp2 h1, ?_, h3, ?_⟩
     · rw [i1]; exact h0
     · rw [i2]; exact h2
   ·
-    have hp2 : orderOf (s * y) = 2 := orderOf_mul_eq_two hs2 hy2 hsy hsne_y
+    have hp2 : orderOf (s * y) = 2 := orderOf_mul_of_commute hs2 hy2 hsy hsne_y
     refine ⟨y, s * y, hyC, Subgroup.mem_centralizer_singleton_iff.mpr
       (c_sa.mul_left c_ya).eq, Subgroup.mem_centralizer_singleton_iff.mpr
       (c_sy.mul_left (Commute.refl y)).eq, hyA, hay, isConj_a_of_not_isConj_z₀ I hG hp2 h2,
@@ -186,7 +175,7 @@ theorem exists_eight_data
   ·
     have hp2 : orderOf (s * a * y) = 2 := by
       rw [mul_assoc]
-      exact orderOf_mul_eq_two hs2 hay2 hsay hsne_ay
+      exact orderOf_mul_of_commute hs2 hay2 hsay hsne_ay
     refine ⟨y, s * a * y, hyC, Subgroup.mem_centralizer_singleton_iff.mpr
       ((c_sa.mul_left (Commute.refl a)).mul_left c_ya).eq,
       Subgroup.mem_centralizer_singleton_iff.mpr

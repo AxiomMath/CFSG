@@ -189,3 +189,26 @@ theorem Evis_le_Hvis : Evis ≤ Hvis := Evis_le_Nvis.trans Nvis_le_Hvis
 theorem kGen_smul (j : Fin 15) (x : L2) : kGen j • x = modTwoEnd (frameGen j) x := rfl
 
 end CFSG.Monster.VisCert
+
+end
+
+namespace CFSG.Monster.VisQuot
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.SpinLattice
+open CFSG.Monster.VisCert
+
+public theorem GLV_ext_ellCls {u v : GLV} (h : ∀ i, u • ellCls i = v • ellCls i) : u = v :=
+  Units.ext (ellBasis.ext fun i => by rw [ellBasis_apply]; exact h i)
+
+end CFSG.Monster.VisQuot
+
+namespace CFSG.Monster.B.Co2
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.SpinLattice
+open CFSG.Monster.VisCert
+
+public theorem glv_smul (u : GLV) (x : L2) : u • x = (u : Module.End (ZMod 2) L2) x := rfl
+
+end CFSG.Monster.B.Co2

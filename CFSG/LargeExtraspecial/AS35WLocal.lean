@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS35WDefs
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 public import CFSG.LargeExtraspecial.AS35DQ
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -208,22 +209,6 @@ theorem selfCentralizing_of_normal [Finite L] {c : L}
     have := S.eq_one_of_odd hzL hyz hyR (hord ▸ hm)
     simpa using this
 
-omit [Finite G] hzL in
-theorem conjNormal_injective (hC : centralizer (L : Set G) = ⊥) :
-    Function.Injective (MulAut.conjNormal : G →* MulAut L) := by
-  intro g g' hgg
-  have hcen : g'⁻¹ * g ∈ centralizer (L : Set G) := by
-    rw [mem_centralizer_iff]
-    intro l hl
-    have := congrArg (fun φ : MulAut L => ((φ ⟨l, hl⟩ : L) : G)) hgg
-    simp only [MulAut.conjNormal_apply] at this
-    calc l * (g'⁻¹ * g) = g'⁻¹ * (g' * l * g'⁻¹) * g := by group
-      _ = g'⁻¹ * (g * l * g⁻¹) * g := by rw [this]
-      _ = g'⁻¹ * g * l := by group
-  rw [hC, Subgroup.mem_bot] at hcen
-  calc g = g' * (g'⁻¹ * g) := by group
-    _ = g' := by rw [hcen, mul_one]
-
 theorem w2Data_of_normal (hw : S.width = 2)
     (hW : ∀ g : G, g * S.z * g⁻¹ ∈ S.QG → g * S.z * g⁻¹ = S.z)
     (hO : ∀ t ∈ S.QG, orderOf t = 2 → S.ZInOTwo t) (hC : centralizer (L : Set G) = ⊥) :
@@ -290,7 +275,7 @@ theorem w2Data_of_normal (hw : S.width = 2)
     · exact Or.inr (Subtype.ext (by rw [Subgroup.coe_pow, h]))
   aut := by
     refine ⟨S.QG.map (MulAut.conjNormal : G →* MulAut L), ?_, ?_, ?_⟩
-    · rw [Subgroup.card_map_of_injective (conjNormal_injective hC), S.card_QG_eq_card_Q,
+    · rw [Subgroup.card_map_of_injective (EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC), S.card_QG_eq_card_Q,
         S.card_Q_eq, hw]
       norm_num
     · rintro _ ⟨q, hq, rfl⟩
@@ -300,7 +285,7 @@ theorem w2Data_of_normal (hw : S.width = 2)
       rw [S.mem_M_iff.mp (S.QG_le_M hq), mul_inv_cancel_right]
     · rintro x ⟨q, hq, hqx⟩
       have hqx' : q = (x : G) := by
-        apply conjNormal_injective hC
+        apply EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC
         rw [hqx]
         ext l
         simp [MulAut.conjNormal_apply, MulAut.conj_apply]

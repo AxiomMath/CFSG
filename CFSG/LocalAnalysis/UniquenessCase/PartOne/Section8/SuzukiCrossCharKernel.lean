@@ -7,6 +7,9 @@ public import CFSG.RepresentationTheory.FaithfulScalarNormal
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res11ProofPGroup
 public import CFSG.GroupTheory.SteinbergCBFTCritical
 public import CFSG.RankThree.PartTwo.Sec16.SuzukiSectionProofGL
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -26,7 +29,7 @@ theorem critical_elementary_action_eq_one
   classical
   have : CFSG.IsElementaryAbelian p E := hE
   obtain ⟨d, hd⟩ := (CFSG.IsElementaryAbelian.isPGroup p E).exists_card_eq
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary
     (fun a b => (IsMulCommutative.is_comm (M := E)).comm a b)
     (Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
       (CFSG.IsElementaryAbelian.exponent_dvd_p p E)) hd
@@ -67,7 +70,7 @@ theorem critical_action_eq_one_of_center_quotient
     constructor
     · exact DFunLike.congr_fun hbar h
     · exact (mem_fixingSubgroup_iff _).mpr (hZ h)
-  exact CFSG.RankThree.PartTwo.Sec20.Res11.eq_one_of_isPGroup_range φ
+  exact eq_one_of_isPGroup_range φ
     ((isPGroup_criticalKernelFixing hQ).to_le hrange)
 
 theorem normal_critical_subgroup_fixed
@@ -198,7 +201,7 @@ theorem minimal_suzuki_kernel_le_center_of_scalar_bounds
   have h3 : ¬ 3 ∣ Nat.card π.ker := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     exact CFSG.RankThree.PartTwo.Sec16.SuzukiSectionProof.not_dvd_card_ker_of_minimal
-      hπ hmin (three_not_dvd_card_of_isSz' hS)
+      hπ hmin (Quasithin.H13.A6.SzCase.not_three_dvd_of_isSz hS)
   let Z : Subgroup π.ker := (Subgroup.center H).comap π.ker.subtype
   have hZtop : Z = ⊤ := CFSG.GroupTheory.WielandtProduct.eq_top_of_forall_sylow_le (by
     intro p hp

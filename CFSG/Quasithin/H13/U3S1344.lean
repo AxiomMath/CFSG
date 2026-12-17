@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.U3S1344A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -100,7 +102,7 @@ theorem s134_H1_of_Y (h1222 : Stmt12_2_2) (S : A6.Setting134 G T L V) {H Y : Sub
             exact K4_inv _ ha }
       have hKY : K ≤ Y := fun x hx => hx.1
       have hKO : K ≤ O := by
-        refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ hKY
+        refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ hKY
           ?_ ?_
         · refine (normal_subgroupOf_iff_le_normalizer hKY).2 fun g hg => ?_
           have key : ∀ g ∈ Y, ∀ x ∈ K, g * x * g⁻¹ ∈ K := by
@@ -405,28 +407,6 @@ theorem s134_not_L2_le (S : A6.Setting134 G T L V) {z : G} (hz : z ∈ fsuV1 T V
   · exact s134_not_mem_Gz S hz hzL hxN (by rw [h']; exact n1) (by rw [h']; exact n2) (h hxL2)
   · exact s134_not_mem_Gz S hz hzL hxN (by rw [h']; exact m1) (by rw [h']; exact m2) (h hxL2)
 
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer' (X : Subgroup G) :
-    normalizer (X : Set G) ≤ normalizer (centralizer (X : Set G) : Set G) := by
-  have key : ∀ g ∈ normalizer (X : Set G), ∀ c ∈ centralizer (X : Set G),
-      g * c * g⁻¹ ∈ centralizer (X : Set G) := by
-    intro g hg c hc
-    rw [mem_centralizer_iff] at hc ⊢
-    intro x hx
-    have hx' : g⁻¹ * x * g ∈ X := by
-      have := (mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-      simpa using this
-    have h1 := hc _ hx'
-    calc x * (g * c * g⁻¹) = g * ((g⁻¹ * x * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * x := by group
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun hc => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hc
-  simpa [mul_assoc] using this
-
 theorem stmt13_4_4_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1226 : Stmt12_2_6)
     (h1228 : Stmt12_2_8) (h1338 : A6.Stmt13_3_8) (hL1 : Stmt13_2_2_9L1) : Stmt13_4_4 := by
   intro G _ _ T L V S z hz hzL H VH hHz hred hX
@@ -439,7 +419,7 @@ theorem stmt13_4_4_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1226 : Stmt12_
   set Y := oTwoRes (H ⊓ centralizer (VH : Set G)) with hYdef
   have hYH : Y ≤ H := (oTwoRes_le _).trans inf_le_left
   have hHN : H ≤ normalizer ((H ⊓ centralizer (VH : Set G) : Subgroup G) : Set G) := fun h hh =>
-    mem_normalizer_inf (le_normalizer hh) (normalizer_le_normalizer_centralizer' VH (hred.2.1 hh))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hh) (normalizer_le_normalizer_CE VH (hred.2.1 hh))
   have hHY : H ≤ normalizer (Y : Set G) := hHN.trans (normalizer_le_normalizer_oTwoRes _)
   have hY2 : oTwoRes Y = Y := le_antisymm (oTwoRes_le _) (oTwoRes_le_oTwoRes _)
   have hYv : Y ≤ normalizer (L : Set G) ⊓ centralizer ({z} : Set G) :=
@@ -452,9 +432,9 @@ theorem stmt13_4_4_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1226 : Stmt12_
   refine ⟨h1, ?_, ?_⟩
   · rcases core with hY | ⟨hAut, hA6c, hhatc, hYC2⟩
     · left
-      have hP : IsPGroup 2 ↥(H ⊓ centralizer (VH : Set G)) := isPGroup_of_oTwoRes_eq_bot hY
+      have hP : IsPGroup 2 ↥(H ⊓ centralizer (VH : Set G)) := A5.isPGroup_of_oTwoRes_eq_bot hY
       have hle1 : H ⊓ centralizer (VH : Set G) ≤ pCoreOf 2 H :=
-        CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ inf_le_left
+        RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ inf_le_left
           ((normal_subgroupOf_iff_le_normalizer inf_le_left).2 hHN) hP
       have hle2 : pCoreOf 2 H ≤ H ⊓ centralizer (VH : Set G) := by
         refine le_inf (LieType.BorelTits.pCoreOf_le 2 H) (hred.2.2.2 _
@@ -465,7 +445,7 @@ theorem stmt13_4_4_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1226 : Stmt12_
         have : d ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
         rw [this]
         exact one_mem _
-      have hOT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTsyl
+      have hOT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hTsyl
       have hO2 : pCoreOf 2 H ≤ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) :=
         LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hOT.trans le_sup_right)
           (hL1TH.trans (LieType.BorelTits.le_normalizer_pCoreOf 2 H))

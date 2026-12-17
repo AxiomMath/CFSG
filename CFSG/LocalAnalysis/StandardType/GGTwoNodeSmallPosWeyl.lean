@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosWeylSys
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallPosWeylLemmas
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallVerifyO
 public import Certificates.Data.CFSGNative.TwoNodeSmall.VerifyPos
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs
+import CFSG.Shared.LocalAnalysis.StandardType.GGTwoNodeSmallSem
 
 public section
 
@@ -46,7 +49,7 @@ theorem verifyWPos_sound {P : Pt}
     rw [hσi i, Module.reflection_apply]
   have hσapply : ∀ i v, σ i (P.vec v) = P.vec (P.sigmaApply (pww2_cb P c i) v) := by
     intro i v
-    rw [hσi i, Module.reflection_apply, pww2_vec_sigmaApply, hβdef, hccdef]
+    rw [hσi i, Module.reflection_apply, pww_vec_sigmaApply, hβdef, hccdef]
     rw [show (pww2_dotLM P (P.vec (pww2_cb P c i).2)) (P.vec v)
         = P.dot (P.vec (pww2_cb P c i).2) (P.vec v) from rfl]
     rw [← Pt.dotv_spec P (pww2_cb P c i).2 v]
@@ -79,23 +82,23 @@ theorem verifyWPos_sound {P : Pt}
       rw [hcbeq]; simp only [Pt.sigmaVecs, List.getD_eq_getElem _ _ hk]
     obtain ⟨γ, hγmem, hγapp⟩ := Pt.applyWord_spec P hwf (c.sigma.getD i.val ([], 0)).1 hwOK
     obtain ⟨δ, hδmem, hδapp⟩ := Pt.applyWord_spec P hwf (c.sigma.getD i.val ([], 0)).1.reverse
-      (pww2_wordOK_reverse P _ hwOK)
+      (pff_wordOK_reverse P _ hwOK)
     have hγδ : γ * δ = 1 := by
-      apply pww2_le_eq_one_of_unit P
+      apply pff_le_eq_one_of_unit P
       intro j
       show (γ * δ) (P.vec (P.unit j)) = P.vec (P.unit j)
       rw [mul_apply_eq_comp, hδapp, hγapp,
-        pww2_applyWord_reverse_inv P hwf _ hwOK (P.unit j)]
+        pff_applyWord_reverse_inv P hwf _ hwOK (P.unit j)]
     have hform : pww2_dotLM P (P.vec (pww2_cb P c i).2)
         = (pww2_dotLM P (P.vec (P.gens[(c.sigma.getD i.val ([], 0)).2]'hk).f)).comp
             (δ : P.V →ₗ[ZMod P.p] P.V) := by
-      apply pww2_lin_ext_unit P
+      apply pff_lin_ext_unit P
       intro j
       have hLHS : P.dot (P.vec (pww2_cb P c i).2) (P.vec (P.unit j))
           = ((P.dotv (P.gens[(c.sigma.getD i.val ([], 0)).2]'hk).f
                 (P.applyWord (c.sigma.getD i.val ([], 0)).1.reverse (P.unit j)) : ℕ)
               : ZMod P.p) := by
-        rw [hcb2, Pt.vec_unit, pww2_dot_single]
+        rw [hcb2, Pt.vec_unit, PosBK.OKS.dot_single]
         simp only [Pt.vec, pww2_getD_range_map]
       change P.dot (P.vec (pww2_cb P c i).2) (P.vec (P.unit j))
         = P.dot (P.vec (P.gens[(c.sigma.getD i.val ([], 0)).2]'hk).f) (δ (P.vec (P.unit j)))
@@ -134,9 +137,9 @@ theorem verifyWPos_sound {P : Pt}
     have hvec' : ∀ j : Fin P.D,
         P.vec (P.sigmaWord (pww2_S P c) w (P.unit j)) = P.vec (P.applyRefl r (P.unit j)) := by
       intro j
-      exact pww2_vec_of_vecEq P _ _ (hvec j.val (List.mem_range.mpr j.isLt))
+      exact pww_vec_of_vecEq P _ _ (hvec j.val (List.mem_range.mpr j.isLt))
     have hprod : pww2_sigmaProd P σ w hw8 = pww2_reflLE P hwf r hr := by
-      apply pww2_le_ext_unit P
+      apply pff_le_ext_unit P
       intro j
       rw [← pww2_sigmaWord_vec P (pww2_S P c) (by rw [pww2_S_length]; exact hlen) σ hσapply w hw8
           (P.unit j),
@@ -256,7 +259,7 @@ theorem verifyWPos_sound {P : Pt}
       omega
     have : Finite (CoxeterMatrix.B P.D).Group := pws_finite_coxeterB P.D hD2
     exact pws_linWeyl_of_simple_system (CoxeterMatrix.B P.D)
-      (pws_ggIsWeylMatrix_B P.D hD2) P.group σ hσR cc β hσ hβc hrel hgen hcard
+      (StandardType.TypeBDatum.tbT_isWeyl_B P.D hD2) P.group σ hσR cc β hσ hβc hrel hgen hcard
   ·
     have hD4 : 4 ≤ P.D := by omega
     have hrel : ∀ i j : Fin P.D, i ≠ j →
@@ -278,7 +281,8 @@ theorem verifyWPos_sound {P : Pt}
             rw [ite_eq_left hadj] at hh
             simpa only [beq_iff_eq, pww2_cb, pww2_S] using hh
           rw [CFSG.StandardType.ggCoxeterMatrixD_apply, ite_eq_right hij,
-            ite_eq_right (pww2_cartanD_ne_of P.D hD4 i j hij (by simpa using hadj))]
+            ite_eq_right (show CartanMatrix.D P.D i.rev j.rev ≠ 0 from
+              pww2_cartanD_ne_of P.D hD4 i j hij (by simpa using hadj))]
           rw [hσi i, hσi j]
           have hprod : β i (cc j) * β j (cc i) = 1 := by
             rw [hbij i j, hbji i j, ← Nat.cast_mul,
@@ -291,7 +295,8 @@ theorem verifyWPos_sound {P : Pt}
             rw [ite_eq_right hadj] at hh
             simpa only [Bool.and_eq_true, beq_iff_eq, pww2_cb, pww2_S] using hh
           rw [CFSG.StandardType.ggCoxeterMatrixD_apply, ite_eq_right hij,
-            ite_eq_left (pww2_cartanD_eq_of_not P.D hD4 i j hij (by simpa using hadj))]
+            ite_eq_left (show CartanMatrix.D P.D i.rev j.rev = 0 from
+              pww2_cartanD_eq_of_not P.D hD4 i j hij (by simpa using hadj))]
           rw [hσi i, hσi j]
           have hfy : β i (cc j) = 0 := by rw [hbij i j, h0.1, Nat.cast_zero]
           have hgx : β j (cc i) = 0 := by rw [hbji i j, h0.2, Nat.cast_zero]
@@ -390,7 +395,7 @@ theorem verifyWPos_sound {P : Pt}
           have hgx : β' j (cc' i) = 0 := by rw [hbji' i j, h0.2, Nat.cast_zero]
           exact CFSG.StandardType.reflection_mul_reflection_pow_two (hβc' i) (hβc' j) hfy hgx
     have hcard : Nat.card (CoxeterMatrix.E₇).Group ≤ Nat.card P.group := by
-      rw [pws_card_coxeterE7]
+      rw [StandardType.OrthF3.ct_od2_card_coxeterE7]
       rw [hk3] at hO
       rw [ite_eq_right (by decide : ¬ ((3:ℕ) = 0)),
         ite_eq_right (by decide : ¬ ((3:ℕ) = 1)),
@@ -399,6 +404,6 @@ theorem verifyWPos_sound {P : Pt}
       omega
     have : Finite (CoxeterMatrix.E₇).Group := pws_finite_coxeterE7
     exact pws_linWeyl_of_simple_system (CoxeterMatrix.E₇)
-      pws_ggIsWeylMatrix_E7 P.group σ' hσR' cc' β' hσ' hβc' hrel' hgen' hcard
+      StandardType.ggIsWeylMatrix_E7 P.group σ' hσR' cc' β' hσ' hβc' hrel' hgen' hcard
 
 end CFSG.TwoNodeSmall

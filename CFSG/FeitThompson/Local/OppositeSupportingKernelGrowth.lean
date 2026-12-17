@@ -39,10 +39,6 @@ theorem conjSubgroup_eq_self_of_forall_commute {Y : Subgroup G} {y : G}
       _ = y⁻¹ * (y * x) := by rw [← h x hx]
       _ = x := by group
 
-theorem conjSubgroup_sup (Y Z : Subgroup G) (g : G) :
-    conjSubgroup (Y ⊔ Z) g = conjSubgroup Y g ⊔ conjSubgroup Z g := by
-  rw [conjSubgroup_eq, conjSubgroup_eq, conjSubgroup_eq, Subgroup.map_sup]
-
 end OppositeSupportingKernelGrowth
 
 open OppositeSupportingKernelGrowth

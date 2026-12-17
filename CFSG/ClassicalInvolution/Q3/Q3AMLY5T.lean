@@ -150,7 +150,7 @@ theorem e3tY_of_dich (hinv : InvolDichSect) : Q3AM.VertexTLeafY := by
     exact hstd.hJ.2.1 (hnt K hstd.stand.mem J ⟨hstd.hJ.1, z, hstd.hz, this⟩)
   obtain ⟨J₁, hJ₁, hv₁⟩ := hs.nbr₁
   obtain ⟨J₂, hJ₂, hv₂⟩ := hs.nbr₂
-  have hB := T8T.isElemAbelian_closure_three hz2 ht2 hs.sq hzt hs.comm_z hs.comm_t
+  have hB := ConnectedA2.isElemAbelian_closure_triple hz2 ht2 hs.sq hzt hs.comm_z hs.comm_t
   have hzB : z ∈ Subgroup.closure ({z, t, s} : Set G) := Subgroup.subset_closure (by simp)
   have htB : t ∈ Subgroup.closure ({z, t, s} : Set G) := Subgroup.subset_closure (by simp)
   have hsB : s ∈ Subgroup.closure ({z, t, s} : Set G) := Subgroup.subset_closure (by simp)

@@ -10,10 +10,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.H13
   CFSG.Quasithin.Background.Harris.F112S3Big
 open scoped commutatorElement
 
-theorem mem_dsCentMod_iff {G : Type} [Group G] {P L Q : Subgroup G} {p : G} :
-    p ∈ dsCentMod P L Q ↔ p ∈ P ∧ p ∈ Subgroup.normalizer (Q : Set G) ∧ ∀ l ∈ L, ⁅p, l⁆ ∈ Q :=
-  Iff.rfl
-
 private theorem mem_of_odd_relIndex_of_isPGroup {G : Type} [Group G] [Finite G] {Q D : Subgroup G}
     (hDN : D ≤ Subgroup.normalizer (Q : Set G)) (hodd : Odd (Q.relIndex D)) {x : G} (hxD : x ∈ D)
     (hx : IsPGroup 2 (Subgroup.zpowers x)) : x ∈ Q := by
@@ -175,7 +171,7 @@ theorem leafZiChief (hZiStructure : DSLeaf LeafZiStructure) (hFaithfulA5 : DSLea
       Subgroup.mem_centralizer_iff.mpr fun e he =>
         (commutatorElement_eq_one_iff_mul_comm.mp (hxc e he)).symm
     have hxD : x ∈ dsCentMod (L1 ⊔ bigB L1 L2 S) L1 (pCoreOf 2 (L1 ⊔ bigB L1 L2 S)) := by
-      refine mem_dsCentMod_iff.mpr ⟨hx, CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ hx,
+      refine DSBS3.mem_centMod.mpr ⟨hx, CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ hx,
         fun l hl => ?_⟩
       have hxl : ⁅x, l⁆ ∈ L1 := by
         rw [commutatorElement_def]
@@ -188,13 +184,13 @@ theorem leafZiChief (hZiStructure : DSLeaf LeafZiStructure) (hFaithfulA5 : DSLea
         rw [e1]
         exact h2
       exact hkey _ hxl (Subgroup.mem_centralizer_iff.mp hxlC)
-    obtain ⟨T, hT, hQT⟩ := F1.exists_isSylowTwoOf_ge
+    obtain ⟨T, hT, hQT⟩ := Loc442Q.exists_sylowTwo_ge
       (CFSG.LieType.BorelTits.pCoreOf_le 2 (L1 ⊔ bigB L1 L2 S))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L1 ⊔ bigB L1 L2 S))
     have hodd := (m2 hM2 hA5par hT hQT).2.1
     have hDN : dsCentMod (L1 ⊔ bigB L1 L2 S) L1 (pCoreOf 2 (L1 ⊔ bigB L1 L2 S)) ≤
         Subgroup.normalizer (pCoreOf 2 (L1 ⊔ bigB L1 L2 S) : Set G) :=
-      fun d hd => (mem_dsCentMod_iff.mp hd).2.1
+      fun d hd => (DSBS3.mem_centMod.mp hd).2.1
     exact mem_of_odd_relIndex_of_isPGroup hDN hodd hxD hx2
   exact ⟨hfa, hconj2, hconj3, hconj4⟩
 

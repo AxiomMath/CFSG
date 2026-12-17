@@ -41,7 +41,7 @@ theorem qtwoOrthRankOne_of_cfg {G : Type} [Group G] [Finite G] {p : ℕ}
   have hle3 : ∀ i j : ι, i ≠ j → M.M i j ≤ 3 := by
     intro i j hij
     have hne : e'.symm i ≠ e'.symm j := fun h => hij (e'.symm.injective h)
-    have h23 := CFSG.ClassicalInvolution.PhanDn.QTwo.ggCoxeterMatrixD_two_or_three _ _ hne
+    have h23 := ClassicalInvolution.PhanDn.ggCoxeterMatrixD_simplyLaced _ _ hne
     rw [hM, CoxeterMatrix.reindex_apply]
     omega
   obtain ⟨lab, hΛ, hhas, hn, htag⟩ := hcell
@@ -61,7 +61,7 @@ theorem qtwoOrthRankTwo_of_cfg {G : Type} [Group G] [Finite G] {p : ℕ}
   have hle3 : ∀ i j : ι, i ≠ j → M.M i j ≤ 3 := by
     intro i j hij
     have hne : e'.symm i ≠ e'.symm j := fun h => hij (e'.symm.injective h)
-    have h23 := CFSG.ClassicalInvolution.PhanDn.QTwo.ggCoxeterMatrixD_two_or_three _ _ hne
+    have h23 := ClassicalInvolution.PhanDn.ggCoxeterMatrixD_simplyLaced _ _ hne
     rw [hM, CoxeterMatrix.reindex_apply]
     omega
   obtain ⟨lab, hΛ, hhas, hn, htag⟩ := hcell
@@ -105,7 +105,7 @@ theorem qtwoMemberFacts_of_orthogonal_cfg {G : Type} [Group G] [Finite G] {p : �
   have hle3 : ∀ i j : ι, i ≠ j → M.M i j ≤ 3 := by
     intro i j hij
     have hne : e'.symm i ≠ e'.symm j := fun h => hij (e'.symm.injective h)
-    have h23 := CFSG.ClassicalInvolution.PhanDn.QTwo.ggCoxeterMatrixD_two_or_three _ _ hne
+    have h23 := ClassicalInvolution.PhanDn.ggCoxeterMatrixD_simplyLaced _ _ hne
     rw [hM, CoxeterMatrix.reindex_apply]
     omega
   have hMF := qtwoOrthMemberFacts_of_cfg hcfg hle3 hcell

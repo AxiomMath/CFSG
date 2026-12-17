@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20ya
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -56,30 +58,6 @@ end Stab
 
 section Quasisimple
 
-theorem uc22pwt_quasisimple_normal {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map (QuotientGroup.mk' (Subgroup.center Q)))
-    with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hZ : ⁅Subgroup.center Q, Subgroup.center Q⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.center_le_centralizer _)
-    have hmap : (⊤ : Subgroup Q).map (QuotientGroup.mk' N) =
-        (Subgroup.center Q).map (QuotientGroup.mk' N) := by
-      rw [← hsup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-    have hcomm : commutator Q ≤ N := by
-      rw [_root_.commutator_def, ← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff,
-        Subgroup.map_commutator, hmap, ← Subgroup.map_commutator, hZ, Subgroup.map_bot]
-    rw [hp] at hcomm
-    exact eq_top_iff.mpr hcomm
-
 theorem uc22pwt_nc_of_quasisimple {X : Type*} [Group X] {A : Subgroup X}
     (hq : CFSG.Open.IsQuasisimple ↥A) {K : Subgroup X} (hKA : K ≤ A)
     (hKn : ∀ x ∈ A, ∀ y ∈ K, x * y * x⁻¹ ∈ K) :
@@ -87,7 +65,7 @@ theorem uc22pwt_nc_of_quasisimple {X : Type*} [Group X] {A : Subgroup X}
   have hN : (K.subgroupOf A).Normal := ⟨fun n hn g => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     exact hKn g g.2 n hn⟩
-  rcases uc22pwt_quasisimple_normal hq hN with h | h
+  rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hq hN with h | h
   · right
     intro x hx
     have : (⟨x, hx⟩ : ↥A) ∈ K.subgroupOf A := by rw [h]; trivial
@@ -161,36 +139,6 @@ section Pair
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem uc22pwt_le_normalizer_of_comm {A B : Subgroup X} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ≤ normalizer (B : Set X) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [h a ha x hx, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have h1 := h a⁻¹ (A.inv_mem ha) _ hx
-    have h2 : x = a * x * a⁻¹ := by
-      have h3 : x * a⁻¹ = (a * x * a⁻¹) * a⁻¹ := by
-        calc x * a⁻¹ = a⁻¹ * (a * x * a⁻¹) := by group
-          _ = (a * x * a⁻¹) * a⁻¹ := h1
-      exact mul_right_cancel h3
-    rw [h2]
-    exact hx
-
-omit [Finite X] in
-theorem uc22pwt_exists_mul_of_comm {A B : Subgroup X} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : X}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b :=
-  uc22pws_exists_mul_of_mem_sup (uc22pwt_le_normalizer_of_comm h) hx
-
-theorem uc22pwt_isMulCommutative {X : Type*} [Group X] {H : Subgroup X}
-    (h : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x) : IsMulCommutative H :=
-  Subgroup.le_centralizer_iff_isMulCommutative.1 fun x hx =>
-    Subgroup.mem_centralizer_iff.2 fun y hy => h y hy x hx
-
 structure UC22pwtPair (h h' : X) (m a b : ℕ) (α : Set ℕ) : Prop where
   comm : Commute h h'
   ord : orderOf h = m
@@ -236,7 +184,7 @@ omit [Finite X] in
 theorem isMulCommutative_M : IsMulCommutative ↥(zpowers h ⊔ zpowers h') := by
   have key : ∀ x ∈ zpowers h ⊔ zpowers h', ∃ s t : ℤ, x = h ^ s * h' ^ t := by
     intro x hx
-    obtain ⟨y, hy, z, hz, rfl⟩ := uc22pwt_exists_mul_of_comm (A := zpowers h) (B := zpowers h')
+    obtain ⟨y, hy, z, hz, rfl⟩ := RankThreeTheoremC.u3l42_decomp (B := zpowers h) (C := zpowers h')
       (fun a ha b hb => by
         obtain ⟨s, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
         obtain ⟨t, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
@@ -244,7 +192,7 @@ theorem isMulCommutative_M : IsMulCommutative ↥(zpowers h ⊔ zpowers h') := b
     obtain ⟨s, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     obtain ⟨t, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
     exact ⟨s, t, rfl⟩
-  refine uc22pwt_isMulCommutative fun x hx y hy => ?_
+  refine isMulCommutative_of_comm fun x hx y hy => ?_
   obtain ⟨s, t, rfl⟩ := key x hx
   obtain ⟨s', t', rfl⟩ := key y hy
   have hAC : Commute (h ^ s) (h ^ s') := (Commute.refl h).zpow_zpow s s'
@@ -256,7 +204,7 @@ theorem isMulCommutative_M : IsMulCommutative ↥(zpowers h ⊔ zpowers h') := b
 omit [Finite X] in
 theorem exists_zpow_of_mem_M {x : X} (hx : x ∈ zpowers h ⊔ zpowers h') :
     ∃ s t : ℤ, x = h ^ s * h' ^ t := by
-  obtain ⟨y, hy, z, hz, rfl⟩ := uc22pwt_exists_mul_of_comm (A := zpowers h) (B := zpowers h')
+  obtain ⟨y, hy, z, hz, rfl⟩ := RankThreeTheoremC.u3l42_decomp (B := zpowers h) (C := zpowers h')
     (fun a ha b hb => by
       obtain ⟨s, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       obtain ⟨t, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
@@ -286,10 +234,10 @@ theorem exists_exps_of_mem_E {x : X} (hx : x ∈ uc22pwtE h h' a b) :
     Subgroup.zpowers_le.2 (Subgroup.mul_mem _
       (Subgroup.mem_sup_left (Subgroup.pow_mem _ (Subgroup.mem_zpowers h) b))
       (Subgroup.mem_sup_right (Subgroup.pow_mem _ (Subgroup.mem_zpowers h') b)))
-  obtain ⟨y, hy, z, hz, rfl⟩ := uc22pws_exists_mul_of_mem_sup (uc22pws_le_normalizer hM h1 h2) hx
+  obtain ⟨y, hy, z, hz, rfl⟩ := mem_sup_decomp (uc22pws_le_normalizer hM h1 h2) hx
   have h3 : zpowers (h ^ a) ≤ zpowers h ⊔ zpowers h' := le_trans le_sup_left h1
   have h4 : zpowers (h' ^ a) ≤ zpowers h ⊔ zpowers h' := le_trans le_sup_right h1
-  obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := uc22pws_exists_mul_of_mem_sup (uc22pws_le_normalizer hM h3 h4) hy
+  obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := mem_sup_decomp (uc22pws_le_normalizer hM h3 h4) hy
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy₁
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy₂
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
@@ -385,7 +333,7 @@ theorem rank_E : ∀ p : ℕ, p.Prime → ∃ Q : Sylow p ↥(uc22pwtE h h' a b)
         (Nat.factorization_le_iff_dvd hc0 (mul_ne_zero hm0 hm0)).2 P.card_E_dvd p
       rw [Nat.factorization_mul hm0 hm0] at h1
       have h2 : m.factorization p ≤ 1 := P.sqf.natFactorization_le_one p
-      simp only [Finsupp.add_apply] at h1
+      simp only [add_apply] at h1
       omega
     exact Nat.pow_le_pow_right hp.pos hf
 

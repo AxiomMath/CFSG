@@ -28,7 +28,7 @@ theorem lat_cov_of_slices {W : ℕ → ℕ} {m0 : ℕ} (h : ∀ s < 50, covS W m
       true := by
   have h1 := h (10 * d + k / 2016) (by omega)
   unfold covS at h1
-  simp only [P.letB_eq] at h1
+  simp only [CFSG.KC.Misc.E6Std.letB_eq'] at h1
   have e1 : Nat.div (10 * d + k / 2016) 10 = d := by
     change (10 * d + k / 2016) / 10 = d
     omega
@@ -64,8 +64,6 @@ theorem lat_join (i : ℕ) (hi : i < 40) (j : ℕ) (hj : j < nR i) :
   gh23_joinAt_sound (NA := NN 40) (R := rcd i j) (EA := eM 40) (NQ := NN) (NGQ := NG) (EQ := eM)
     (GQ := gM) (Qg := fun t => (members.getD t ⟨[], .top⟩).gens) (gens_ok i (by omega)) (member_exact i (by omega)).2 gens_ok
     (fun t ht => (member_exact t ht).2) ((P.allN_iff (nR i) (joinJ i)).1 (JK.all i hi) j hj)
-
-theorem members_length : members.length = 41 := rfl
 
 theorem lat_getD_mem (t : ℕ) (ht : t < 41) : members.getD t ⟨[], .top⟩ ∈ members := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (lt_of_lt_of_eq ht members_length.symm),

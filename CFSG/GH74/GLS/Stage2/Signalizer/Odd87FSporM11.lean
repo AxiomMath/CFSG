@@ -4,7 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FSpor
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3Glue
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87F3Spec
 public import CFSG.LocalAnalysis.OddStandard.MathieuInvolution
-public import Certificates.Certificate5161
+import Certificates.Kernel.SporSch.Mathieu.M11WFacts
+public import Certificates.Data.Odd87F3M11
+public meta import Certificates.Data.Odd87F3M11
 
 public section
 
@@ -26,7 +28,7 @@ theorem m11_F3S :
     · exact m11b.2
   have hrows : Certificates.Odd87F3.rowsOK 11 m11Certificate
       [m11gA, m11gB] (m11InvReps.getD 0 1)
-      Certificates.Odd87F3.M11.rows = true := Certificates.certificate5161
+      Certificates.Odd87F3.M11.rows = true := CertificateChecks.KernelSporSch.M11W.f3OK
   intro p hp
   have key : ∀ r ∈ Certificates.Odd87F3.M11.rows, r.prime.Prime →
       F3S NativeSporadic.M11 (m11InvReps.getD 0 1) r.prime := by
@@ -46,7 +48,7 @@ theorem sporKL_M11 :
   intro Y _ _ hY p α Xh h
   obtain ⟨e⟩ := hY
   have e' : Y ≃* ↥NativeSporadic.M11 := e
-  have hcenter : Subgroup.center ↥NativeSporadic.M11 = ⊥ := m11_center_eq_bot'
+  have hcenter : Subgroup.center ↥NativeSporadic.M11 = ⊥ := ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
   have hcard : Nat.card (MulAut ↥NativeSporadic.M11) ≤ Nat.card ↥NativeSporadic.M11 :=
     m11_mulAut_card
   have hrec := m11_innerRecordsValid
@@ -75,7 +77,7 @@ theorem sporKL_M11 :
     obtain ⟨g, hg⟩ := hin
     exact F3.of_inner hq'.1 hq'.2 hcenter (hF q hq) hg.symm hβ2
   · intro q hq hq2 hd
-    rw [m11_card] at hd
+    rw [CFSG.Sporadic.Mathieu.card_M11] at hd
     have := prime_mem_of_dvd (by norm_num : (7920 : ℕ) ≠ 0)
       (by norm_num : Nat.primeFactorsList 7920 = [2, 2, 2, 2, 3, 3, 5, 11]) hq hd
     simp only [List.mem_cons, List.not_mem_nil, or_false] at this ⊢

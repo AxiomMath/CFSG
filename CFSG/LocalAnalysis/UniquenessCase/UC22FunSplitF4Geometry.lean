@@ -165,9 +165,9 @@ theorem fixes_long_root_of_rootCharStabilizer_f4
     have hp : ∀ i : Fin Tag.F4.rank, iform (w⁻¹ • β - β) (Pi.single i 1) = 0 := by
       intro i
       have hact : iform (w⁻¹ • β) (Pi.single i 1) = iform β (w • Pi.single i 1) := by
-        rw [← iform_smul_smul w (w⁻¹ • β) (Pi.single i 1), smul_inv_smul]
+        rw [← CFSG.LieType.Chevalley.iform_smul w (w⁻¹ • β) (Pi.single i 1), smul_inv_smul]
       rw [iform_sub_left, hact, hpairs', sub_self]
-    rw [CFSG.ClassicalInvolution.ModelFacts.Levi.iform_eq_sum_single] at hpos
+    rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right] at hpos
     simp only [hp, mul_zero, Finset.sum_const_zero] at hpos
     exact lt_irrefl _ hpos
   have hfix : w⁻¹ • β = β := sub_eq_zero.mp hzero
@@ -326,7 +326,7 @@ theorem mem_torus_mul_rankOne_of_commutes_other_f4
         rw [rootChar_corootDiagF4 (isRoot_orthRoot j) (iform_orthRoot_self j)]
         rcases hγ with rfl | rfl
         · rw [horth j k hj]; simp
-        · rw [iform_neg_right, horth j k hj]; simp
+        · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, horth j k hj]; simp
   have hstab : CFSG.RankThree.PartOne.KE8F.famStabilizer T ⊆
       (Subgroup.closure {s | ∃ γ ∈ CFSG.RankThree.PartOne.KE8F.famKernel T,
         s = rootReflection γ} : Set (WeylGroup .F4)) := by

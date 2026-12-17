@@ -17,14 +17,6 @@ open CFSG.Blueprint.Chevalley
 open CFSG.RankThree.PartTwo.Sec19
 open scoped commutatorElement
 
-theorem eq_of_sl3Order_eq {s t : ℕ} (hs : 2 ≤ s) (ht : 2 ≤ t)
-    (h : s ^ 3 * ((s ^ 2 - 1) * (s ^ 3 - 1)) = t ^ 3 * ((t ^ 2 - 1) * (t ^ 3 - 1))) : s = t := by
-  rw [← mul_assoc, ← mul_assoc] at h
-  rcases lt_trichotomy s t with hst | hst | hst
-  · exact absurd h (KFacts.sl3Order_lt (by omega) hst).ne
-  · exact hst
-  · exact absurd h.symm (KFacts.sl3Order_lt (by omega) hst).ne
-
 section InnX
 
 
@@ -47,7 +39,7 @@ theorem inner_classX_four (P : D4Par n F σ) (hn : 2 ≤ n) (hev : Even n) {g₁
     have hq4 : 2 ≤ 2 ^ n := by
       calc 2 = 2 ^ 1 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
-    exact eq_of_sl3Order_eq (by omega) hq4 hD'
+    exact LocalAnalysis.GLTheoremA.CatB.SL3Tor.sl_card_inj (by omega) hq4 hD'
   have : CharP Fq 2 :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two
       (by omega) hcard

@@ -87,3 +87,30 @@ abbrev fsuU (T V : Subgroup G) : Subgroup G :=
     quasithinIsSylowTwo T → quasithinIsLocal T L → ¬ LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 3 2 1
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13
+open CFSG.Quasithin
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem not_le_centralizer_of_isIrrPlusIn {X A Y I : Subgroup G} (hI : IsIrrPlusIn X A Y I) :
+    ¬ X ≤ Subgroup.centralizer (I : Set G) := by
+  intro hXC
+  apply hI.2.2.2.2.1.ne
+  refine le_antisymm inf_le_left (le_inf le_rfl fun v hv => ?_)
+  rw [Subgroup.mem_centralizer_iff]
+  intro x hx
+  exact ((Subgroup.mem_centralizer_iff.mp (hXC hx)) v hv).symm
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.Quasithin.H13.L1447
+open CFSG.Quasithin
+variable {G : Type} [Group G]
+
+public theorem V_le_U {T V : Subgroup G} : V ≤ fsuU T V := le_conjClosure V _
+
+end CFSG.Quasithin.H13.L1447

@@ -126,7 +126,7 @@ theorem card_le_nine [Finite G] (h : Ext3 T y)
     (hE3 : ∀ x ∈ E, x ^ 3 = 1) : Nat.card E ≤ 9 := by
   by_cases hET : E ≤ T
   · exact hT9 E hET hE3
-  obtain ⟨e, heE, heT⟩ := IsConcreteLE.not_le_iff_exists.1 hET
+  obtain ⟨e, heE, heT⟩ := not_le_iff_exists_mem_notMem.1 hET
   obtain ⟨t₀, ht₀, k, hk3, he⟩ := (mem_extSub_iff_lt h).1 (hE heE)
   have hk0 : k ≠ 0 := by
     rintro rfl

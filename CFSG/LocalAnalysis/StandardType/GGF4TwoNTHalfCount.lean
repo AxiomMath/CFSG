@@ -48,7 +48,7 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 section Count
 
 
-private theorem exists_rational_of_fixed_F4 {K L : Type} [Field K] [Finite K] [CharP K 2]
+public theorem exists_rational_of_fixed_F4 {K L : Type} [Field K] [Finite K] [CharP K 2]
     [Field L] [Algebra K L] [Algebra.IsAlgebraic K L] (Fr : L →+* L)
     (hFr : ∀ c, Fr c = c ^ Nat.card K) {y : ModGL .F4 L} (hy : y ∈ adjointGroup .F4 L)
     (hyF : Units.map (entrywiseHom Fr) y = y) :
@@ -74,7 +74,7 @@ private theorem exists_rational_of_fixed_F4 {K L : Type} [Field K] [Finite K] [C
   obtain ⟨a, ha, hay⟩ := Subgroup.mem_map.1 hmem
   exact ⟨⟨a, ha⟩, hay⟩
 
-private theorem natCard_eq_torsion_F4 {K L : Type} [Field K] [Finite K] [CharP K 2]
+public theorem natCard_eq_torsion_F4 {K L : Type} [Field K] [Finite K] [CharP K 2]
     [Field L] [Algebra K L] [Algebra.IsAlgebraic K L] [IsAlgClosed L] {p : ℕ} (_hp : p.Prime)
     (_hp2 : p ≠ 2) (E : Subgroup (adjointGroup .F4 K)) (hE : IsElemAbelian p E)
     (hSC : ∀ x ∈ Subgroup.centralizer (E : Set (adjointGroup .F4 K)), x ^ p = 1 → x ∈ E)
@@ -173,7 +173,7 @@ private theorem natCard_eq_torsion_F4 {K L : Type} [Field K] [Finite K] [CharP K
     group
   exact Nat.card_congr (Equiv.ofBijective f ⟨hinj, hsurj⟩)
 
-private theorem false_of_fixed_root_F4 {K L : Type} [Field K] [Finite K]
+public theorem false_of_fixed_root_F4 {K L : Type} [Field K] [Finite K]
     [CharP K 2] [Field L] [Algebra K L] [Algebra.IsAlgebraic K L] [IsAlgClosed L] {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K + 1) (E : Subgroup (adjointGroup .F4 K))
     (hE : IsElemAbelian p E)
@@ -284,7 +284,7 @@ private theorem false_of_fixed_root_F4 {K L : Type} [Field K] [Finite K]
     · exact (rootSL2_injective_of_field β (hcommA (uSL 1)))
     · exact (rootSL2_injective_of_field β (hcommA (vSL 1)))
   have hb1 : b = 1 := by
-    apply ExcFramesHalf.map_specialLinearGroup_injective (algebraMap K L)
+    apply sl2_map_injective (algebraMap K L)
     rw [hbL1, map_one]
   rw [hb1, orderOf_one] at hb
   exact hp.one_lt.ne hb

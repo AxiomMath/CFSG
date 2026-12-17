@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutModel
 public import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import Certificates.Kernel.J2Cover.K19A
 
 public section
 
@@ -33,19 +35,19 @@ theorem permU_ne_one : permU ≠ 1 := by
 
 theorem permU_not_mem : permU ∉ P := by
   intro h
-  have h1 := outer_check.1
+  have h1 := CertificateChecks.KernelJ2Cover.outerC.1
   rw [(mem_P_iff rep_permU).2 h] at h1
   exact Bool.noConfusion h1
 
 theorem conj_a_mem : permU * permA * permU⁻¹ ∈ P := by
   rw [permU_inv, mul_assoc]
   exact (mem_P_iff (rep_compA rep_permU (rep_compA (rep_strong (j := 0) (by norm_num))
-    rep_permU))).1 outer_check.2.1
+    rep_permU))).1 CertificateChecks.KernelJ2Cover.outerC.2.1
 
 theorem conj_b_mem : permU * permB * permU⁻¹ ∈ P := by
   rw [permU_inv, mul_assoc]
   exact (mem_P_iff (rep_compA rep_permU (rep_compA (rep_strong (j := 1) (by norm_num))
-    rep_permU))).1 outer_check.2.2
+    rep_permU))).1 CertificateChecks.KernelJ2Cover.outerC.2.2
 
 theorem permU_conj_mem : ∀ h ∈ P, permU * h * permU⁻¹ ∈ P :=
   conj_mem_of_closure rfl fun s hs => by
@@ -270,9 +272,6 @@ theorem card_outer_P : Nat.card (Outer P) = 2 := by
   rw [card_mulAut_P, card_P] at h
   exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 604800) (h.symm.trans (by norm_num))
 
-theorem card_multiplicative_zmod_two : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
-
 theorem ctuc_j2_full_automorphism_permutation_model :
     Function.Bijective rConj ∧ (P.subgroupOf R).map rConj = inner P ∧
       Nat.card (MulAut P) = 1209600 ∧ Nonempty (Outer P ≃* Multiplicative (ZMod 2)) ∧
@@ -284,3 +283,52 @@ theorem ctuc_j2_full_automorphism_permutation_model :
   rw [Nat.card_congr mulAutEquivP, card_mulAut_P]
 
 end CFSG.ComponentClassification.J2Cover
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec17
+
+open CFSG.ComponentClassification.OuterAutomorphisms in
+public theorem j2_mem_range_conj_of_pow_eq_one
+    {X : Type} [Group X]
+    (hX : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2)) {σ : MulAut X} {k : ℕ}
+    (hσ : σ ^ (3 ^ k) = 1) : σ ∈ (MulAut.conj : X →* MulAut X).range := by
+  obtain ⟨e⟩ := hX
+  obtain ⟨f⟩ :=
+    CFSG.ComponentClassification.J2Cover.ctuc_j2_full_automorphism_permutation_model.2.2.2.2.2
+  set φ : Outer X ≃* Multiplicative (ZMod 2) := (equivalence e).trans f
+  have hsq : ∀ y : Multiplicative (ZMod 2), y ^ 2 = 1 := by decide
+  have h1 : φ (σ : Outer X) = 1 := by
+    have h3 : φ (σ : Outer X) ^ (3 ^ k) = 1 := by
+      rw [← map_pow, ← QuotientGroup.mk_pow, hσ, QuotientGroup.mk_one, map_one]
+    have hcop : Nat.Coprime (3 ^ k) 2 := Nat.Coprime.pow_left k (by norm_num)
+    have h := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) (orderOf_dvd_of_pow_eq_one (hsq _))
+    rw [hcop.gcd_eq_one, Nat.dvd_one, orderOf_eq_one_iff] at h
+    exact h
+  have h2 : (σ : Outer X) = 1 := φ.injective (h1.trans (map_one φ).symm)
+  have h4 : σ ∈ inner X := (QuotientGroup.eq_one_iff σ).mp h2
+  exact h4
+
+end CFSG.RankThree.PartTwo.Sec17
+
+namespace CFSG.SeitzReduction.SporadicRefine
+open CFSG
+open Subgroup
+open CFSG.Blueprint
+set_option linter.unusedSectionVars false
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec15.Proof15Res8Diag.center_eq_bot_j2 {S : Type} [Group S] (e : S ≃* NativeSporadic.J2) : center S = ⊥ := by
+  set θ : S ≃* ComponentClassification.J2Cover.P :=
+    e.trans ComponentClassification.J2Cover.nativeEquivP with hθ
+  rw [eq_bot_iff]
+  intro z hz
+  have hθz : θ z ∈ center ComponentClassification.J2Cover.P := by
+    rw [mem_center_iff]
+    intro y
+    obtain ⟨x, rfl⟩ := θ.surjective y
+    rw [← map_mul, ← map_mul, mem_center_iff.1 hz x]
+  rw [ComponentClassification.J2Cover.center_P, mem_bot] at hθz
+  rw [mem_bot]
+  exact θ.injective (by rw [hθz, map_one])
+
+end CFSG.SeitzReduction.SporadicRefine

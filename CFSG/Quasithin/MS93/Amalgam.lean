@@ -61,3 +61,62 @@ theorem zv_of_not_isMVtx {δ : Vtx X} (h : ¬ IsMVtx X δ) : Zv X δ = ZH X δ :
   simp [Zv, h']
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.PU
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+universe u v
+variable {A : Type u} {B : Type u} {C : Type v} [Group A] [Group C] [Group B] (X : GoldAmalgam A C B)
+
+public theorem stab_smul (g : X.Universal) (δ : Vtx X) :
+    stab X (g • δ) = (stab X δ).map (MulAut.conj g).toMonoidHom :=
+  MulAction.stabilizer_smul_eq_stabilizer_map_conj g δ
+
+end CFSG.Quasithin.MS93.PU
+
+namespace CFSG.Quasithin.MS93.PU
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+universe u v
+variable {A : Type u} {B : Type u} {C : Type v} [Group A] [Group C] [Group B] (X : GoldAmalgam A C B)
+
+public theorem isMVtx_baseA : IsMVtx X (baseA X) := rfl
+
+end CFSG.Quasithin.MS93.PU
+
+namespace CFSG.Quasithin.MS93.PU
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+universe u v
+variable {A : Type u} {B : Type u} {C : Type v} [Group A] [Group C] [Group B] (X : GoldAmalgam A C B)
+
+public theorem isMVtx_smul (g : X.Universal) (δ : Vtx X) : IsMVtx X (g • δ) ↔ IsMVtx X δ := by
+  rcases δ with q | q <;> rfl
+
+end CFSG.Quasithin.MS93.PU
+
+namespace CFSG.Quasithin.MS93.PU
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+universe u v
+variable {A : Type u} {B : Type u} {C : Type v} [Group A] [Group C] [Group B] (X : GoldAmalgam A C B)
+
+public theorem not_isMVtx_baseB : ¬ IsMVtx X (baseB X) := by
+  simp [IsMVtx, baseB, GoldAmalgam.vtx]
+
+end CFSG.Quasithin.MS93.PU
+
+namespace CFSG.Quasithin.MS93.S45
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+open SimpleGraph
+universe u v
+variable {A : Type u} {B : Type u} {C : Type v} [Group A] [Group C] [Group B] (X : GoldAmalgam A C B)
+
+public theorem zv_le_vi {δ ρ : Vtx X} {i : ℕ} (hd : X.treeGraph.dist δ ρ ≤ i) : Zv X ρ ≤ Vi X δ i :=
+  le_iSup₂_of_le (f := fun ρ (_ : ρ ∈ {ρ : Vtx X | X.treeGraph.dist δ ρ ≤ i}) => Zv X ρ) ρ hd
+    le_rfl
+
+end CFSG.Quasithin.MS93.S45

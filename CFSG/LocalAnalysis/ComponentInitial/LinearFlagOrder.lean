@@ -220,3 +220,193 @@ theorem linear_order [Finite K] (p : ℕ) [CharP K p] (q : ℕ) (hq : Nat.card K
 end LinearFlag
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.Quasithin.H13.Ch4
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {F : Type} [Field F]
+
+public theorem _root_.CFSG.Quasithin.B610T.sl2_card_le_of_isPGroup [Finite F] [CharP F 2]
+    {H : Subgroup (SpecialLinearGroup (Fin 2) F)} (hH : IsPGroup 2 H) :
+    Nat.card H ≤ Nat.card F := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨P, hP⟩ := hH.exists_le_sylow
+  obtain ⟨P₀, hP₀⟩ := exists_sylow_unitriangular (K := F) 2 (n := 2) (by norm_num)
+  have h1 : Nat.card P = Nat.card P₀ := by
+    rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity]
+  have h2 : Nat.card P₀ = Nat.card F := by
+    have h3 := card_unitriangular (K := F) 2
+    rw [← hP₀] at h3
+    rw [h3]
+    norm_num
+  calc Nat.card H ≤ Nat.card P := Subgroup.card_le_of_le hP
+    _ = Nat.card P₀ := h1
+    _ = Nat.card F := h2
+
+end CFSG.Quasithin.H13.Ch4
+
+namespace CFSG.Quasithin.H13.NQCore.L3Odd
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open scoped MatrixGroups
+
+public theorem card_projectiveSL_mul {K : Type} [Field K] [Finite K] :
+    Nat.card (projectiveSL 3 K) * Nat.card (scalars 3 K) =
+      Nat.card K ^ 3 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1)) := by
+  have h1 : Nat.card SL(3, K) = Nat.card K ^ (3 * (3 - 1) / 2) *
+      ∏ j ∈ Finset.Icc 2 3, (Nat.card K ^ j - 1) := card_SL_eq (by norm_num)
+  have h2 : Nat.card (scalars 3 K) ∣ Nat.card SL(3, K) := Subgroup.card_subgroup_dvd_card _
+  rw [card_projectiveSL, Nat.div_mul_cancel h2, h1,
+    show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)]
+
+end CFSG.Quasithin.H13.NQCore.L3Odd
+
+namespace CFSG.Quasithin.E9P2.FinInst
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open Matrix
+
+public theorem _root_.CFSG.Quasithin.H13.L32A.C.Lin.upper_eq_uni (n : ℕ) :
+    upperTriangular n (ZMod 2) = unitriangular n (ZMod 2) := by
+  apply le_antisymm
+  · intro A hA
+    refine ⟨hA, fun i => ?_⟩
+    have hdet : (A : Matrix (Fin n) (Fin n) (ZMod 2)).det =
+        ∏ i, (A : Matrix (Fin n) (Fin n) (ZMod 2)) i i :=
+      det_of_isUpperTriangular (mem_upperTriangular_iff_isUpperTriangular.1 hA)
+    rw [A.prop] at hdet
+    have hne : (A : Matrix (Fin n) (Fin n) (ZMod 2)) i i ≠ 0 := by
+      intro h0
+      rw [Finset.prod_eq_zero (f := fun j => (A : Matrix (Fin n) (Fin n) (ZMod 2)) j j)
+        (Finset.mem_univ i) h0] at hdet
+      exact one_ne_zero hdet
+    revert hne
+    generalize (A : Matrix (Fin n) (Fin n) (ZMod 2)) i i = x
+    revert x
+    decide
+  · exact fun A hA => hA.1
+
+end CFSG.Quasithin.E9P2.FinInst
+
+namespace CFSG.GH74.Generic.S1
+open Matrix
+open CFSG
+open scoped MatrixGroups commutatorElement
+variable {G : Type} [Group G] [Finite G] {F : Type} [Field F] [Finite F]
+
+omit [Finite G] in
+public theorem card_sl3_three (hF3 : Nat.card F = 3) : Nat.card SL(3, F) = 5616 := by
+  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (K := F) (n := 3) (by norm_num), hF3]
+  rw [show Finset.Icc 2 3 = {2, 3} by rfl, Finset.prod_pair (by norm_num)]
+  norm_num
+
+end CFSG.GH74.Generic.S1
+
+namespace CFSG.Quasithin.H13.S125Aut
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+
+public theorem _root_.CFSG.Quasithin.H13.S126C.proj_injective_l52 : Function.Injective (proj 5 (ZMod 2)) := by
+  have hscal : scalars 5 (ZMod 2) = ⊥ := by
+    have h := card_scalars_dvd (K := ZMod 2) (n := 5) (by norm_num)
+    rw [Nat.card_zmod] at h
+    exact Subgroup.eq_bot_of_card_eq _ (Nat.dvd_one.mp h)
+  rw [← MonoidHom.ker_eq_bot_iff, ker_proj, hscal]
+
+end CFSG.Quasithin.H13.S125Aut
+
+namespace CFSG.Quasithin.E6.E68Proof.Lin3
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {F : Type} [Field F]
+
+public theorem _root_.CFSG.Quasithin.H13.KG4413.isPGroup_projUnitriangular_three [Finite F] [CharP F 2] :
+    IsPGroup 2 (projUnitriangular 3 F) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := F) 2 (n := 3) (by norm_num)
+  rw [← hP]
+  exact P.isPGroup
+
+end CFSG.Quasithin.E6.E68Proof.Lin3
+
+namespace CFSG.StandardType
+open CFSG
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+
+public theorem tptdB_sylow_two_card_projectiveSL {F : Type} [Field F] [Finite F] [CharP F 2]
+    {n : ℕ} (hn : 1 ≤ n) :
+    ∃ T : Sylow 2 (projectiveSL n F),
+      Nat.card (T : Subgroup (projectiveSL n F)) = Nat.card F ^ (n * (n - 1) / 2) := by
+  obtain ⟨T, hT⟩ := exists_sylow_projUnitriangular (K := F) 2 (n := n) hn
+  exact ⟨T, by rw [hT, card_projUnitriangular]⟩
+
+end CFSG.StandardType
+
+namespace CFSG.Quasithin.H13
+
+public theorem card_sl_zmod_two_flag {n : ℕ} (hn : 1 ≤ n) :
+    Nat.card (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) =
+      2 ^ (n * (n - 1) / 2) * ∏ j ∈ Finset.Icc 2 n, (2 ^ j - 1) := by
+  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq hn, Nat.card_zmod]
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.RankThree.PartTwo.Sec4.RonanK429F.W6
+open Matrix
+open scoped MatrixGroups
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec4.RonanK429F.card_SL6_zmod_two : Nat.card SL(6, ZMod 2) = 20158709760 := by
+  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num), Nat.card_zmod]
+  decide
+
+end CFSG.RankThree.PartTwo.Sec4.RonanK429F.W6
+
+namespace CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb
+open CFSG.LocalAnalysis.ComponentInitial
+open LinearFlag
+
+public theorem card_projectiveSL_three_of_card_four {K : Type} [Field K] [Finite K]
+    (hK : Nat.card K = 4) : Nat.card (projectiveSL 3 K) = 20160 := by
+  have hZ : Nat.card (scalars 3 K) = 3 := by
+    have hu : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
+    rw [scalars_eq_center, Nat.card_congr
+      (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (⟨0, by norm_num⟩ : Fin 3)).toEquiv]
+    have htop : rootsOfUnity (Fintype.card (Fin 3)) K = ⊤ := by
+      rw [eq_top_iff]
+      intro u _
+      rw [mem_rootsOfUnity, Fintype.card_fin, ← hu]
+      exact pow_card_eq_one'
+    rw [htop, Subgroup.card_top, hu]
+  rw [card_projectiveSL, card_SL_eq (by norm_num), hZ, hK]
+  decide
+
+end CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb
+
+namespace CFSG.Quasithin.SLnTwo
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {n : ℕ}
+
+public theorem transvection_mem_unitriangular {i j : Fin n} (hij : i < j) :
+    SpecialLinearGroup.transvection (ne_of_lt hij) (1 : ZMod 2) ∈ unitriangular n (ZMod 2) := by
+  refine ⟨fun a b hab => ?_, fun a => ?_⟩
+  · rw [SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply_ne (ne_of_gt hab),
+      Matrix.single_apply]
+    have : ¬ (i = a ∧ j = b) := by
+      rintro ⟨rfl, rfl⟩
+      exact absurd (lt_trans hab hij) (lt_irrefl _)
+    simp [this]
+  · rw [SpecialLinearGroup.transvection_coe, Matrix.add_apply, Matrix.one_apply_eq,
+      Matrix.single_apply]
+    have : ¬ (i = a ∧ j = a) := by
+      rintro ⟨rfl, h⟩
+      exact absurd h (ne_of_gt hij)
+    simp [this]
+
+end CFSG.Quasithin.SLnTwo

@@ -16,6 +16,7 @@ public import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import Certificates.Data.CFSGNative.MonsterB.Co2Matrix
 public import CFSG.Monster.B.TwoA.Unitary.Bridge
 public import CFSG.Monster.B.TwoA.Unitary.ActionInputs
+import CFSG.Shared.Monster.VisCert.Basis
 
 @[expose] public noncomputable section
 
@@ -128,7 +129,7 @@ theorem rep20_apply
 
 theorem sigmaCls_eq_ellCls : sigmaCls = ellCls 12 + ellCls 14 := by
   rw [sigmaCls_eq_dec, show (20480 : ℕ) = (1 <<< ((12 : Fin 24) : ℕ)) ^^^
-    (1 <<< ((14 : Fin 24) : ℕ)) from rfl, dec_xor, dec_one_shiftLeft, dec_one_shiftLeft]
+    (1 <<< ((14 : Fin 24) : ℕ)) from rfl, dec_xor, Schur.dec_one_shiftLeft, Schur.dec_one_shiftLeft]
 
 theorem bW_sigmaW_decW
     (c : ℕ) :
@@ -221,18 +222,13 @@ theorem b20_apply
     (t : Fin 20) : b20 t = b20v t :=
   congrFun (coe_basisOfLinearIndependentOfCardEqFinrank _ _) t
 
-theorem decW_actD (d : ℕ) (rows : Array ℕ) (c : ℕ) :
-    decW (Native.actD d rows c) =
-      ∑ i ∈ Finset.range d, if c.testBit i then decW rows[i]! else 0 := by
-  rw [Native.actD, xorHom_actGo decW decW_xor, decW_zero, zero_add]
-
 def comb20
     (r : ℕ) : sigmaPerp := ∑ s : Fin 20, bvec 20 r s • q20P s
 
 theorem coe_comb20
     (r : ℕ) : (comb20 r : Wv v0) = decW
     (Native.actD 20 u20Basis r) := by
-  rw [comb20, decW_actD, Submodule.coe_sum,
+  rw [comb20, Sp8.decW_actD, Submodule.coe_sum,
     ← Fin.sum_univ_eq_sum_range (fun i => if r.testBit i then decW u20Basis[i]! else 0) 20]
   refine Finset.sum_congr rfl fun s _ => ?_
   rw [Submodule.coe_smul, bvec_apply]
@@ -246,10 +242,6 @@ theorem decB_b20
   (Finset.sum_congr rfl fun t _ => (congrArg (bvec 20 r t • ·) (b20_apply t)).trans
     (map_smul sigLine.mkQ (bvec 20 r t) (q20P t)).symm).trans
     (map_sum sigLine.mkQ (fun t => bvec 20 r t • q20P t) Finset.univ).symm
-
-theorem neg_W (x : Wv v0) : -x = x := by
-  have h : x + x = 0 := by rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
-  exact neg_eq_of_add_eq_zero_right h
 
 theorem mk_eq_of_xor
     {x : ℕ} {y : sigmaPerp} (hx : decW x ∈ sigmaPerp) {y' : ℕ}
@@ -274,9 +266,6 @@ theorem genRows20_ok : ∀ k : Fin 17, ∀ t : Fin 20,
       Native.actD 22 n6RowArr[(k : ℕ)]! u20Basis[(t : ℕ)]! ^^^
         Native.actD 20 u20Basis (u20Gens[(k : ℕ)]!)[(t : ℕ)]! = 6144 := by
   decide +kernel
-
-theorem u20Words_lt : ∀ j < 400, ∀ k ∈ u20Words[j]!, k < 17 :=
-  Certificates.certificate3083
 
 theorem range_rep20 :
     Set.range rep20 = Set.range w20End := by

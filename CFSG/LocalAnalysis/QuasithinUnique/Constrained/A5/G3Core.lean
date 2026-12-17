@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -10,11 +13,6 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem perfect_coe {K : Subgroup G} (hperf : ⁅K, K⁆ = K) : _root_.commutator ↥K = ⊤ := by
-  apply Subgroup.map_injective K.subtype_injective
-  show Subgroup.map K.subtype ⁅(⊤ : Subgroup ↥K), ⊤⁆ = _
-  rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype, hperf]
-
 theorem no_index_two {K : Subgroup G} (hperf : ⁅K, K⁆ = K) (N : Subgroup ↥K) (hN : N.index = 2) :
     False := by
   have hnorm : N.Normal := Subgroup.normal_of_index_eq_two hN
@@ -23,7 +21,7 @@ theorem no_index_two {K : Subgroup G} (hperf : ⁅K, K⁆ = K) (N : Subgroup ↥
   have : IsCyclic (↥K ⧸ N) := isCyclic_of_prime_card rfl
   let _ : CommGroup (↥K ⧸ N) := IsCyclic.commGroup
   have h1 := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' N)
-  rw [perfect_coe hperf, QuotientGroup.ker_mk'] at h1
+  rw [Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hperf, QuotientGroup.ker_mk'] at h1
   have : N = ⊤ := top_le_iff.mp h1
   rw [this, Subgroup.index_top] at hN
   omega
@@ -34,7 +32,7 @@ theorem eq_top_of_perfect_of_solvable_quotient [Finite G] {K : Subgroup G} (hper
     rw [← MonoidHom.range_eq_map]
     exact MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective M)
   have hcomm : _root_.commutator (↥K ⧸ M) = ⊤ := by
-    have h1 := perfect_coe hperf
+    have h1 := Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hperf
     have h2 := Subgroup.map_commutator (⊤ : Subgroup ↥K) ⊤ (QuotientGroup.mk' M)
     rw [h3] at h2
     have h4 : _root_.commutator ↥K = ⁅(⊤ : Subgroup ↥K), ⊤⁆ := rfl

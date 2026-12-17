@@ -8,6 +8,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4OddCore
 public import CFSG.ClassicalInvolution.Q3.Q3ExcCenterD4
 public import CFSG.ClassicalInvolution.RouteD.G2D4TD4Edge
 public import CFSG.LieType.HighestRoot.CentTrialityThree
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -39,7 +40,7 @@ theorem td4_component (hK : (-1 : K0ˣ) ≠ 1) [Finite K0] (h4 : 4 ≤ Nat.card 
   set Q := (slB σ hσ).range with hQ
   have hBc : ∀ B : SL(2, K0), slB σ hσ B ∈ C := fun B => by
     rw [hC, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← slB_neg_one hσ, ← map_mul,
-      ← map_mul, ← neg_one_mul_comm_SL2]
+      ← map_mul, ← neg_one_comm]
   have hQC : Q ≤ C := by
     rintro _ ⟨B, rfl⟩
     exact hBc B
@@ -54,7 +55,7 @@ theorem td4_component (hK : (-1 : K0ˣ) ≠ 1) [Finite K0] (h4 : 4 ≤ Nat.card 
     exact hB'.symm⟩
   have hQqs : CFSG.IsQuasisimple Q :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (slB_injective hσ))
-      (CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le h4)
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4)
   exact ⟨Q, hQC, hQn, hQqs⟩
 
 end TD4
@@ -73,7 +74,7 @@ theorem negModel_TD4 : NegModel .trialityD4 0 := by
   have : Fact (Nat.Prime 3) := ⟨hp⟩
   have hch : (StatedLieTag.trialityD4) ∈ chevalleyExceptionalTags := by decide
   have hadm : StatedLieAdmissible .trialityD4 0 3 1 :=
-    (CFSG.ClassicalInvolution.Upgrade.chevalleyExceptionalModel_of_lieModel hch hm).1
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional hch hm).1
   have : IsSimpleGroup X := hK.simple
   obtain ⟨ψ, hψs, hψk⟩ := CFSG.ClassicalInvolution.Upgrade.lieModelCentralCover .trialityD4 0 3 1
     hp (by norm_num) trivial hadm X hm
@@ -108,7 +109,7 @@ theorem negModel_TD4 : NegModel .trialityD4 0 := by
     norm_num
   set σ := iterateFrobenius (GaloisField 3 (3 * 1)) 3 1 with hσdef
   have hτ2 : slLong σ hσ (-1) * slLong σ hσ (-1) = 1 := by
-    rw [← map_mul, neg_one_mul_neg_one_SL2, map_one]
+    rw [← map_mul, neg_one_mul_neg_one_sl2, map_one]
   have hτ1 : slLong σ hσ (-1) ≠ 1 := by
     intro h
     have h' := twistedIncl_slLong_neg_one hσ

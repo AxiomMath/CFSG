@@ -29,10 +29,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
@@ -40,16 +38,23 @@ public import CFSG.RankThree.PartTwo.Sec21.Item21Statements
 public import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.RuSylow
-public import Certificates.Certificate7233Base
 import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 import CFSG.RankThree.LocalRank.SelectorCases
 import CFSG.RankThree.PartOne.Assembly
 import CFSG.RankThree.PartTwo.Sec15.Item15Statements
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Tactic.Group_3
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Basic
 
 public section
 
@@ -94,19 +99,10 @@ theorem conj_eq_of_mem_zpowers_of_pow_three_pow {g d : G} (hd3 : d ^ 3 = 1)
       exact key k
     exact (ZMod.intCast_eq_intCast_iff' _ _ 3).mp this
   calc g * d * g⁻¹ = d ^ m := hm.symm
-    _ = d ^ (m % 3) := zpow_eq_zpow_emod_of_pow_three hd3 m
+    _ = d ^ (m % 3) := GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three hd3 m
     _ = d ^ ((m ^ 3 ^ k) % 3) := by rw [hmod]
-    _ = d ^ (m ^ 3 ^ k) := (zpow_eq_zpow_emod_of_pow_three hd3 _).symm
+    _ = d ^ (m ^ 3 ^ k) := (GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three hd3 _).symm
     _ = d := h1.symm
-
-theorem mem_thetaQuotCentralizer_of_commute {L : Subgroup G} {x : G}
-    (hx : ∀ l ∈ L, x * l = l * x) : x ∈ Sec4.thetaQuotCentralizer L := by
-  have hxN : x ∈ Subgroup.normalizer (L : Set G) :=
-    Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun l hl =>
-      (hx l hl).symm)
-  refine Sec6.mem_thetaQuotCentralizer_iff.mpr ⟨hxN, fun l hl => ?_⟩
-  rw [hx l hl, mul_inv_cancel_right, inv_mul_cancel]
-  exact one_mem _
 
 end Small
 
@@ -167,7 +163,7 @@ theorem normalizer_zpowers_le_normalizer_of_m12 (h131 : Item131) (hspor : Sporad
   obtain ⟨-, ⟨-, hM12z⟩, -⟩ := hspor'
   obtain ⟨φ⟩ := hM
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    center_eq_bot_of_mulEquiv φ hM12z
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ hM12z
   have hAcL : A ≤ Subgroup.zpowers c ⊔ L := le_zpowers_sup_of_m12 h131 hspor h ⟨φ⟩
   have hmax : ∀ F' : Subgroup G, CFSG.Assembly.IsElemAbelian 3 F' → A ≤ F' →
       Nat.card F' ≤ Nat.card A := fun F' hF' hAF' =>
@@ -182,7 +178,7 @@ theorem normalizer_zpowers_le_normalizer_of_m12 (h131 : Item131) (hspor : Sporad
     exact h3L
   have heq := eq_of_mem_thetaComponentsAt_of_maximal h.orderOf_eq h.mem_thetaComponentsAt hZ hAcL
     h.isElemAbelian hmax hL' h3L'
-  exact map_conj_eq_iff_mem_normalizer.mp heq
+  exact dcm_map_conj_eq_iff.mp heq
 
 end LSide
 
@@ -242,7 +238,7 @@ theorem item137PGLSylow_of_not_mem (h131 : Item131) (hspor : SporadicModels131)
   obtain ⟨-, ⟨-, hM12z⟩, -⟩ := hspor'
   obtain ⟨φM⟩ := hM
   have hZL : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    center_eq_bot_of_mulEquiv φM hM12z
+    GorensteinWalter.center_eq_bot_of_mulEquiv φM hM12z
   obtain ⟨-, -, hinnL, -⟩ := hK18 (L ⧸ aschbacherSolvableCore 3 L) ⟨φM⟩
   have hinn : ∀ σ : MulAut (L ⧸ aschbacherSolvableCore 3 L), (∃ k : ℕ, σ ^ 3 ^ k = 1) →
       ∃ y : L ⧸ aschbacherSolvableCore 3 L, σ = MulAut.conj y := hinnL
@@ -250,8 +246,8 @@ theorem item137PGLSylow_of_not_mem (h131 : Item131) (hspor : SporadicModels131)
   have hLH := normalizer_zpowers_le_normalizer_of_m12 h131 hspor h ⟨φM⟩
   have hLc : ∀ l ∈ L, l * c = c * l := fun l hl =>
     Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hl)
-  have hθL3 := (Sec6.theta_solvable_and_not_dvd L).2
-  have hθK3 := (Sec6.theta_solvable_and_not_dvd K).2
+  have hθL3 := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L).2
+  have hθK3 := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K).2
   have hcE : c ∈ E := hEdec ▸ Subgroup.mem_sup_left (Subgroup.mem_zpowers c)
   have hEL9 : Nat.card (E ⊓ L : Subgroup G) = 9 := by
     have hcomm : ∀ x ∈ Subgroup.zpowers c, ∀ y ∈ E ⊓ L, x * y = y * x := by
@@ -283,7 +279,7 @@ theorem item137PGLSylow_of_not_mem (h131 : Item131) (hspor : SporadicModels131)
       exact hσ1 (MulEquiv.ext hall)
     rw [← hkσ] at ha
     have ha' : k * (a : G) * k⁻¹ ≠ a := fun h' => ha (Subtype.ext (by
-      rw [Sec4.normalizerMonoidHom_apply_coe]; exact h'))
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]; exact h'))
     refine ⟨k * a * k⁻¹ * (a : G)⁻¹, ?_, ?_, ?_⟩
     · exact mul_mem ((Subgroup.mem_normalizer_iff.mp hkN a).mp a.2) (inv_mem a.2)
     · have haK : (a : G) * k⁻¹ * (a : G)⁻¹ ∈ K :=
@@ -362,7 +358,7 @@ theorem item137PGLSylow_of_not_mem (h131 : Item131) (hspor : SporadicModels131)
         rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, hc3,
           one_zpow]
       rwa [h2, one_mul] at h1
-    have hl1 : l = 1 := eq_one_of_mem_of_pow_three_pow' hθL3 hlθ (k := 1) (by simpa using hl3)
+    have hl1 : l = 1 := eq_one_of_mem_of_pow hθL3 hlθ (k := 1) (by simpa using hl3)
     rw [hl1, mul_one]
     exact Subgroup.zpow_mem_zpowers c m
   have hCP : ∀ x ∈ P, x ∈ Sec4.thetaQuotCentralizer K → x ∈ Subgroup.zpowers e := by
@@ -389,7 +385,7 @@ theorem item137PGLSylow_of_not_mem (h131 : Item131) (hspor : SporadicModels131)
         calc x * a = x * a * x⁻¹ * a⁻¹ * (a * x) := by group
           _ = a * x := by rw [h4, one_mul]
       exact this.symm
-    have hsup := Sec15.isElemAbelian_sup_zpowers hE3 (hPexp x hx) hxcomm
+    have hsup := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hE3 (hPexp x hx) hxcomm
     rw [← hEmax _ hsup le_sup_left]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
   have heA : e ∈ A := Sec15.mem_of_mem_partTwoF h.mem_partTwoF he3 (fun y hy =>
@@ -523,14 +519,14 @@ theorem item137PGLSylow_of_not_mem (h131 : Item131) (hspor : SporadicModels131)
   have hbn : ProjGenLinGroup.mk sb ∉ Subgroup.zpowers (ProjGenLinGroup.mk y₀) := by
     intro hmem
     obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hmem
-    rw [zpow_eq_zpow_emod_of_pow_three hy₀cube] at hm
+    rw [GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three hy₀cube] at hm
     have hm3 : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2 := by omega
     rcases hm3 with h0 | h1 | h2
     · rw [h0, zpow_zero] at hm
       apply hb1
       have hbC := hbact.mem_thetaQuotCentralizer hm.symm
       have hbθ := Sec17.inf_thetaQuotCentralizer_le hZK ⟨hbK, hbC⟩
-      exact eq_one_of_mem_of_pow_three_pow' hθK3 hbθ (k := 1) (by simpa using hE3.2 b hbE)
+      exact eq_one_of_mem_of_pow hθK3 hbθ (k := 1) (by simpa using hE3.2 b hbE)
     · rw [h1, zpow_one] at hm
       exact hy₀n (hm ▸ hsbPSL)
     · rw [h2] at hm
@@ -551,7 +547,7 @@ theorem item137PGLSylow_of_not_mem (h131 : Item131) (hspor : SporadicModels131)
     obtain ⟨g₀, hg₀N, hg₀P⟩ :
         ∃ g₀ ∈ Subgroup.normalizer ((P.subgroupOf T : Subgroup T) : Set T),
           g₀ ∉ P.subgroupOf T :=
-      IsConcreteLE.not_le_iff_exists.mp (fun h => lt_irrefl _ (lt_of_lt_of_le hlt h))
+      not_le_iff_exists_mem_notMem.mp (fun h => lt_irrefl _ (lt_of_lt_of_le hlt h))
     set g : G := (g₀ : G) with hgdef
     have hgT : g ∈ T := g₀.2
     have hgP : g ∉ P := fun h' => hg₀P (Subgroup.mem_subgroupOf.mpr h')
@@ -625,7 +621,7 @@ theorem item137PGLSylow_of_not_mem (h131 : Item131) (hspor : SporadicModels131)
       have h2 : w⁻¹ * (g' * w * g'⁻¹) ∈ P :=
         mul_mem (inv_mem hw.1) ((Subgroup.mem_normalizer_iff.mp hg'N w).mp hw.1)
       have h3 : w⁻¹ * (g' * w * g'⁻¹) = 1 :=
-        eq_one_of_mem_of_pow_three_pow' hθL3 h1 (k := 1) (by simpa using hPexp _ h2)
+        eq_one_of_mem_of_pow hθL3 h1 (k := 1) (by simpa using hPexp _ h2)
       have h4 : g' * w * g'⁻¹ = w := by
         calc g' * w * g'⁻¹ = w * (w⁻¹ * (g' * w * g'⁻¹)) := by group
           _ = w := by rw [h3, mul_one]
@@ -679,29 +675,6 @@ end Main
 section InL
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem apply_eq_of_mem_zpowers_of_pow_three {E : Type*} [Group E] (σ : MulAut E)
-    (hσ : σ ^ 3 = 1) {c : E} (hc3 : c ^ 3 = 1) (hσc : σ c ∈ Subgroup.zpowers c) : σ c = c := by
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hσc
-  have hpow : ∀ n : ℕ, (σ ^ n) c = c ^ (m ^ n) := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ', MulAut.mul_apply, ih, map_zpow, ← hm, ← _root_.zpow_mul, pow_succ']
-  have h2 := hpow 3
-  rw [hσ, MulAut.one_apply] at h2
-  have hmod : (m ^ 3) % 3 = m % 3 := by
-    have : ((m ^ 3 : ℤ) : ZMod 3) = (m : ZMod 3) := by
-      push_cast
-      exact ZMod.pow_card _
-    exact (ZMod.intCast_eq_intCast_iff' _ _ 3).mp this
-  calc σ c = c ^ m := hm.symm
-    _ = c ^ (m % 3) := zpow_eq_zpow_emod_of_pow_three hc3 m
-    _ = c ^ ((m ^ 3) % 3) := by rw [hmod]
-    _ = c ^ (m ^ 3) := (zpow_eq_zpow_emod_of_pow_three hc3 _).symm
-    _ = c := h2.symm
 
 theorem false_of_mem (h131 : Item131) (hspor : SporadicModels131) (h414 : Sec4.Item4_14_local)
     {A L : Subgroup G} {c : G} (h : Sec13Data G A c L)
@@ -787,11 +760,11 @@ theorem false_of_mem (h131 : Item131) (hspor : SporadicModels131) (h414 : Sec4.I
       (Subgroup.mem_normalizer_iff.mp (hU hkN) c).mp (Subgroup.mem_zpowers c)
     obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp h1
     refine Subgroup.mem_zpowers_iff.mpr ⟨m, Subtype.ext ?_⟩
-    rw [Subgroup.coe_zpow, Sec4.normalizerMonoidHom_apply_coe]
+    rw [Subgroup.coe_zpow, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact hm
   have hkc : k * c * k⁻¹ = c := by
     have := congrArg Subtype.val hσc
-    rwa [← hkσ, Sec4.normalizerMonoidHom_apply_coe] at this
+    rwa [← hkσ, StandardType.GGRootNorm.coe_normalizerMonoidHom] at this
   obtain ⟨a, ha⟩ : ∃ a : E, (σ : MulAut E) a ≠ a := by
     by_contra hall
     push Not at hall
@@ -807,7 +780,7 @@ theorem false_of_mem (h131 : Item131) (hspor : SporadicModels131) (h414 : Sec4.I
     intro hkl
     apply ha
     apply Subtype.ext
-    rw [← hkσ, Sec4.normalizerMonoidHom_apply_coe, hal]
+    rw [← hkσ, StandardType.GGRootNorm.coe_normalizerMonoidHom, hal]
     calc k * (c ^ m * l) * k⁻¹ = (k * c * k⁻¹) ^ m * (k * l * k⁻¹) := by rw [conj_zpow]; group
       _ = c ^ m * l := by rw [hkc, hkl]
   set v := k * l * k⁻¹ * l⁻¹ with hvdef

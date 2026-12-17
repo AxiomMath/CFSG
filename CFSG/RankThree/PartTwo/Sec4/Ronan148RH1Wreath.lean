@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1E27
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434KitWreath
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SRowM24
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,7 +23,7 @@ theorem vecElt_zero : vecElt T 0 = 1 := by
 
 theorem mem_normalizer_baseA [Finite X] {n : X} (h : ∀ i, n * T i * n⁻¹ ∈ baseA T) :
     n ∈ Subgroup.normalizer (baseA T : Set X) := by
-  refine Ronan148S.mem_normalizer_of_map_le ?_
+  refine mem_normalizer_of_map_le ?_
   rw [baseA, Subgroup.map_sup, Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers,
     MonoidHom.map_zpowers]
   refine sup_le (sup_le ?_ ?_) ?_ <;> rw [Subgroup.zpowers_le] <;> exact h _
@@ -36,7 +38,7 @@ theorem e27Move_of_wreath (hf : WreathFacts T tw) (hW : Nat.card (wreathW T tw) 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine e27Move_of_rep (E₀ := baseA T) (fun A hA hA27 => ?_) (fun s hs hs1 => ?_)
   · obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card (P₀ := wreathW T tw)
-      (by rw [hW, h3]; norm_num) (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian hA)
+      (by rw [hW, h3]; norm_num) (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA)
     have hle := Item434AltPerm.map_conj_inv_le hg
     have hcard : Nat.card (A.map (MulAut.conj g⁻¹).toMonoidHom) = 27 := by
       rw [Subgroup.card_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom)

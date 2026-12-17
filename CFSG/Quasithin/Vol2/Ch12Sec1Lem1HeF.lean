@@ -25,7 +25,7 @@ theorem not_heInspCfg_L2 {f : ℕ} (hf : 2 ≤ f)
   obtain ⟨-, K, hF, hFin, hcard, ⟨e⟩⟩ := hX
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
   obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 2) (by norm_num)
-  have hT₀ : IsSylowTwoOf (projUnitriangular 2 K) ⊤ := hP ▸ isSylowTwoOf_top_of_sylow P
+  have hT₀ : IsSylowTwoOf (projUnitriangular 2 K) ⊤ := hP ▸ L32A.C.SkPf.isSylowTwoOf_sylow P
   exact not_heInspCfg_of_model (e.trans (statedSLEquivProjectiveSL 2 K)) hBT hT₀
     (noLinOver_of_solvable fun M hM hne =>
       Vol2Native.A312L.isSolvable_of_overgroup_two ⟨f, hcard⟩ M hM hne) hm
@@ -35,7 +35,7 @@ theorem not_heInspCfg_of_bender (hBT : CFSG.LieType.BorelTits.HoldsTits X 2)
   have : IsSimpleGroup X := RankOneRecog.isSimpleGroup_of_fusionIsBenderGroup hB
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q⟩ := (Sylow.nonempty : Nonempty (Sylow 2 X))
-  exact not_heInspCfg_of_noLinOver hBT (isSylowTwoOf_top_of_sylow Q)
+  exact not_heInspCfg_of_noLinOver hBT (L32A.C.SkPf.isSylowTwoOf_sylow Q)
     (noLinOver_of_solvable fun M hQM hM => Unc25G2.A312Sub.bender_overgroups hB Q hQM hM) hm
 
 theorem not_heInspCfg_U3 {f : ℕ} (hf : 2 ≤ f)
@@ -62,7 +62,7 @@ theorem not_heInspCfg_Tits
   have hBT := CFSG.LieType.BorelTits.holdsTits_of_reeTitsModel_tits hX
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P₀⟩ := (Sylow.nonempty : Nonempty (Sylow 2 X))
-  have hT := isSylowTwoOf_top_of_sylow P₀
+  have hT := L32A.C.SkPf.isSylowTwoOf_sylow P₀
   generalize (P₀ : Subgroup X) = U at hT
   obtain ⟨H, N, -, -, -, -, -, hlat, hHs, hNs⟩ :=
     CFSG.QuasithinUnique.Setup.X6.titsSylowOvergroupLattice X hX U hT

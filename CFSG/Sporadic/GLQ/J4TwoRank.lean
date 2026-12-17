@@ -7,8 +7,8 @@ public meta import Certificates.Data.CFSGNative.SectionRank.F2
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4Action
 import CFSG.Blueprint.NativeSporadic
 public import CFSG.Sporadic.GLQ.J4TwoRankInputs
-public import Certificates.Certificate2082
 public import Certificates.Certificate8023
+import Certificates.Kernel.GLQ.J4TwoFacts
 
 public noncomputable section
 
@@ -18,9 +18,6 @@ open CFSG.SectionRank CFSG.SectionRank.Native CFSG.SectionRank.LocalWitness CFSG
 open scoped Matrix
 
 namespace J4TwoRank
-
-theorem j4_check : j4Check = true :=
-  Certificates.certificate2082
 
 theorem rep_a : Rep (spec2 112) J4Order.ν J4Order.a
     ((ops2 112).decode NativeSporadic.J4Seed1, (ops2 112).decode NativeSporadic.J4Seed1) :=
@@ -35,7 +32,7 @@ theorem rep_b : Rep (spec2 112) J4Order.ν J4Order.b
 
 theorem exists_elemAbelian :
     ∃ E : Subgroup NativeSporadic.J4, CFSG.IsElementaryAbelian 2 E ∧ Nat.card E = 2 ^ 11 := by
-  have h := j4_check
+  have h := CertificateChecks.KernelGLQ.J4Two.j4_ok
   unfold j4Check at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨hprog, hel⟩ := h

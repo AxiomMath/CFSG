@@ -66,12 +66,12 @@ theorem n24_conj_z0 (τ : GL (Fin 6) (ZMod 2)) (hτ : τ * τ = 1)
   let N : E →ₗ[ZMod 2] E := Matrix.toLin' (M + 1)
   have hr' : Module.finrank (ZMod 2) (LinearMap.range N) = 3 := hr
   have hτ' : τ' * τ' = 1 := by
-    rw [show τ' = Matrix.toLin' M from rfl, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hM,
-      Matrix.toLin'_one]
+    rw [show τ' = Matrix.toLin' M from rfl, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hM,
+      Matrix.mulVecLin_one]
     rfl
   have hN' : N = τ' + 1 := by
     show Matrix.toLin' (M + 1) = Matrix.toLin' M + 1
-    rw [map_add, Matrix.toLin'_one]
+    rw [map_add, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have hadd : ∀ x : E, x + x = 0 := by
     intro x
@@ -215,7 +215,7 @@ theorem n24_conj_z0 (τ : GL (Fin 6) (ZMod 2)) (hτ : τ * τ = 1)
   have hzlin : (Matrix.GeneralLinearGroup.toLin z₀ : E →ₗ[ZMod 2] E) = zLin := by
     rw [Matrix.GeneralLinearGroup.coe_toLin, ← Matrix.toLin'_apply']
     change Matrix.toLin' (LinearMap.toMatrix' zLin) = zLin
-    rw [Matrix.toLin'_toMatrix']
+    rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
   have hgroup : E' * Matrix.GeneralLinearGroup.toLin τ * E'⁻¹ =
       Matrix.GeneralLinearGroup.toLin z₀ := by
     apply Units.ext

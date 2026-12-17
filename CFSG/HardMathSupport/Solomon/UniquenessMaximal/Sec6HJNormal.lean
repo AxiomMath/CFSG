@@ -45,7 +45,7 @@ theorem zclaim (iL3 : InputL3U3Facts) {C K J D F X : Subgroup G}
   have hs : IsSimpleGroup (barOf 3 K) := (iL3 (barOf 3 K) ht).1 hq.1
   have hcen : Subgroup.center (barOf 3 K) = ⊥ := center_eq_bot_of_quasisimple_simple hq hs
   have hJtop : barX 3 K J = ⊤ := barX_eq_top_of_cover hJK hcov
-  have hDJ' : IsSubnormal D J := isSubnormal_of_le_of_le hDX.2.1 hDJ hJX
+  have hDJ' : IsSubnormal D J := Quasithin.A3.subnormal_of_le_of_le hDX.2.1 hDJ hJX
   have hsub : IsSubnormal (barX 3 K D) (⊤ : Subgroup (barOf 3 K)) := by
     have := isSubnormal_barX (C := K) 3 hDJ'
     rwa [hJtop] at this
@@ -57,7 +57,7 @@ theorem zclaim (iL3 : InputL3U3Facts) {C K J D F X : Subgroup G}
   have hDnorm : (D.subgroupOf D).Normal := by
     rw [Subgroup.subgroupOf_self]
     infer_instance
-  rcases subnormal_bot_or_top_of_simple hsub rfl with hbot | htop
+  rcases Quasithin.H13.L14413.subnormal_eq_bot_or_top hsub rfl with hbot | htop
   · have hDO : D ≤ GLAPPrimeCoreOf 3 K := by
       intro d hd
       have h1 : QuotientGroup.mk' (GLAPPrimeCore 3 ↥K) ⟨d, hDK hd⟩ ∈ barX 3 K D :=
@@ -149,7 +149,7 @@ theorem jLayer_le_conj (iL3 : InputL3U3Facts) (iK : InputKType) (h514 : Lemma514
     rw [hh]
     exact Subgroup.mem_centralizer_iff.1 hy b hx.b_A
   have hSsn : IsSubnormal S X := by
-    have := isSubnormal_inf hx.L_comp.2.1 X
+    have := IsSubnormal.inf hx.L_comp.2.1 X
     rwa [inf_eq_right.2 hbX] at this
   have hcomp : ∀ D, GLAPComponent 3 S D → GLAPComponent 3 X D := fun D hD =>
     glaPComponent_of_subnormal Nat.prime_three hSsn hD
@@ -210,7 +210,7 @@ theorem jLayer_le_conj (iL3 : InputL3U3Facts) (iK : InputKType) (h514 : Lemma514
       _ = 1 := by rw [h3]; group
   have hP3 : IsPGroup 3 ↥P := fun g => ⟨1, Subtype.ext (by simpa using hPexp g g.2)⟩
   have hPD : P ≤ Subgroup.normalizer (D : Set G) := fun p hp => hN3 p (hPN hp)
-  have h3D : 3 ∣ Nat.card D := three_dvd_card_of_glaPComponent hDX
+  have h3D : 3 ∣ Nat.card D := LieComp.three_dvd_card_of_glaPComponent hDX
   have hfact : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨T, hTD, hT3, hTord, hPT⟩ :=
     Sec6C.exists_sylow_normalized_of_isPGroup (p := 3) D P hP3 hPD
@@ -279,12 +279,12 @@ theorem jLayer_le_conj (iL3 : InputL3U3Facts) (iK : InputKType) (h514 : Lemma514
     have ha' : n * a * n⁻¹ ∈ A := by
       have : a ∈ GLBConj n A := by rw [hnA]; exact ha
       exact mem_gLBConj.1 this
-    have hcomm := ea_comm hx.Bel (hx.AB ha') hp'.1
+    have hcomm := LocalAnalysis.RankThreeUC.S15.tiPair_comm hx.Bel (hx.AB ha') hp'.1
     calc p * a = n⁻¹ * ((n * p * n⁻¹) * (n * a * n⁻¹)) * n := by group
       _ = n⁻¹ * ((n * a * n⁻¹) * (n * p * n⁻¹)) * n := by rw [← hcomm]
       _ = a * p := by group
   rw [hBn] at hsB
-  obtain ⟨a', ha', p', hp', hsap⟩ := exists_mul_of_mem_sup hcentP hsB
+  obtain ⟨a', ha', p', hp', hsap⟩ := exists_mul_of_mem_sup_of_le_centralizer' hcentP hsB
   have hz : ∀ d ∈ D, s * d * s⁻¹ * d⁻¹ ∈ GLAPPrimeCoreOf 3 X := by
     intro d hd
     have hp'N : p' ∈ N := hPN hp'

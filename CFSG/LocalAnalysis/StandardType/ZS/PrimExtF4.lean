@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtBond
 public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtSetting
 import CFSG.LocalAnalysis.StandardType.ZS.ExcMatricesRefl
 import CFSG.LocalAnalysis.StandardType.ZS.BlockSuccRankOne
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -12,11 +13,6 @@ public section
 namespace CFSG.StandardType.ZS
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
-
-private theorem isUnit_det_of_mul_self' {n : ℕ} {K : Type} [Field K]
-    (M : Matrix (Fin n) (Fin n) K) (h : M * M = 1) : IsUnit M.det :=
-  isUnit_iff_exists.mpr ⟨M.det, by rw [← Matrix.det_mul, h, Matrix.det_one],
-    by rw [← Matrix.det_mul, h, Matrix.det_one]⟩
 
 private theorem isUnit_det_blockSucc_diagSign (i : Fin 4) :
     IsUnit (Matrix.blockSucc (diagSignMat i) : Matrix (Fin 5) (Fin 5) (ZMod p)).det := by
@@ -34,7 +30,7 @@ private theorem isUnit_det_blockSucc_pij01 :
     IsUnit (Matrix.blockSucc (pijMat (0 : Fin 4) 1 (1 : ZMod p)) :
       Matrix (Fin 5) (Fin 5) (ZMod p)).det := by
   rw [Matrix.det_blockSucc]
-  refine isUnit_det_of_mul_self' _ ?_
+  refine isUnit_det_of_mul_self _ ?_
   ext r c
   fin_cases r <;> fin_cases c <;>
     simp [pijMat, Matrix.mul_apply, Fin.sum_univ_four]
@@ -43,7 +39,7 @@ private theorem isUnit_det_blockSucc_pij12 :
     IsUnit (Matrix.blockSucc (pijMat (1 : Fin 4) 2 (1 : ZMod p)) :
       Matrix (Fin 5) (Fin 5) (ZMod p)).det := by
   rw [Matrix.det_blockSucc]
-  refine isUnit_det_of_mul_self' _ ?_
+  refine isUnit_det_of_mul_self _ ?_
   ext r c
   fin_cases r <;> fin_cases c <;>
     simp [pijMat, Matrix.mul_apply, Fin.sum_univ_four]
@@ -51,7 +47,7 @@ private theorem isUnit_det_blockSucc_pij12 :
 private theorem isUnit_det_blockSucc_halfOnes (hp2 : p ≠ 2) :
     IsUnit (Matrix.blockSucc (halfOnesMat 4) : Matrix (Fin 5) (Fin 5) (ZMod p)).det := by
   rw [Matrix.det_blockSucc]
-  refine isUnit_det_of_mul_self' _ ?_
+  refine isUnit_det_of_mul_self _ ?_
   ext r c
   fin_cases r <;> fin_cases c <;>
     simp [halfOnesMat, Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply]
@@ -112,13 +108,6 @@ private theorem p23_d2_p23 :
   ext r c
   fin_cases r <;> fin_cases c <;>
     simp [pijMat, diagSignMat, Matrix.mul_apply, Fin.sum_univ_four]
-
-private theorem p12_p01_p12 :
-    (pijMat (1 : Fin 4) 2 (1 : ZMod p) * pijMat (0 : Fin 4) 1 1) *
-      pijMat (1 : Fin 4) 2 1 = pijMat (0 : Fin 4) 2 1 := by
-  ext r c
-  fin_cases r <;> fin_cases c <;>
-    simp [pijMat, Matrix.mul_apply, Fin.sum_univ_four]
 
 private theorem p23_p02_p23 :
     (pijMat (2 : Fin 4) 3 (1 : ZMod p) * pijMat (0 : Fin 4) 2 1) *
@@ -270,7 +259,7 @@ private theorem memF4_p02b (f : Module.Basis (Fin 5) (ZMod p) U) :
         Matrix.blockSucc (pijMat (0 : Fin 4) 2 (1 : ZMod p)) := by
   obtain ⟨g, hg, hgm⟩ := memF4_mul (memF4_mul (memF4_gP12 f) (memF4_gP01 f)) (memF4_gP12 f)
   refine ⟨g, hg, ?_⟩
-  rwa [p12_p01_p12] at hgm
+  rwa [FourThreeData.zs4h_conj_pij01] at hgm
 private theorem memF4_p02mb (f : Module.Basis (Fin 5) (ZMod p) U) :
     ∃ g ∈ basisClosure f f4ExtMats,
       LinearMap.toMatrix f f (g : U →ₗ[ZMod p] U) =

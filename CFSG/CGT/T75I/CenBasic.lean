@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Sec4NineProof
 public import CFSG.CGT.T75I.Conj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,19 +21,6 @@ theorem hnine_of_ctx (h1 : Sec4NoA) (hc : Sec6Ctx T T₁ 2 2) :
   have h4 : 4 < Nat.card T := by rw [hc.hT]; norm_num
   rw [← sec58 h1 hc.hy hc.hS hc.hI] at hcH hxH
   exact sec4Nine_of_noA h1 G T T₁ hc.hy hc.hS hc.hI h4 c hcH hct x hxH
-
-theorem conj_mem_centralizer {n c : G} (hn : n ∈ Subgroup.normalizer (T : Set G))
-    (hc : c ∈ Subgroup.centralizer (T : Set G)) :
-    n * c * n⁻¹ ∈ Subgroup.centralizer (T : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro t ht
-  have ht' : n⁻¹ * t * n ∈ T := by
-    have := conj_mem_of_mem_normalizer ((Subgroup.normalizer (T : Set G)).inv_mem hn) ht
-    simpa using this
-  have h1 := hc (n⁻¹ * t * n) ht'
-  calc t * (n * c * n⁻¹) = n * ((n⁻¹ * t * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * t * n)) * n⁻¹ := by rw [h1]
-    _ = n * c * n⁻¹ * t := by group
 
 theorem barSub_le_commutator {H : Subgroup G} [(T.subgroupOf H).Normal]
     (hHN : H ≤ Subgroup.normalizer (T : Set G))
@@ -119,7 +107,7 @@ theorem comm_mem_of_centralizer (h1 : Sec4NoA) (hc : Sec6Ctx T T₁ 2 2)
       rw [this]
       exact H.mul_mem hxH h2
     have hc'C : ⁅x, c⁆ ∈ C := by
-      have h2 : x * c * x⁻¹ ∈ C := conj_mem_centralizer hxN hcC
+      have h2 : x * c * x⁻¹ ∈ C := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxN hcC
       simp only [commutatorElement_def]
       exact C.mul_mem h2 (C.inv_mem hcC)
     have hct : ∀ t ∈ T, ⁅x, c⁆ * t = t * ⁅x, c⁆ := fun t ht =>

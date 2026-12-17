@@ -35,9 +35,6 @@ theorem muK_g2TwoEquiv
     (γ : ↥⁅quasithinG2 (ZMod 2), quasithinG2 (ZMod 2)⁆) (w : Ix3 → ZMod 2) :
     muK (g2TwoEquiv γ) w = g2Act (inclusion (g2Derived_le (ZMod 2)) γ) w := rfl
 
-theorem g2Derived_two_le : ⁅quasithinG2 (ZMod 2), quasithinG2 (ZMod 2)⁆ ≤ quasithinG2 (ZMod 2) :=
-  (g2Derived_le (ZMod 2)).trans (G11.P3G2.quasithinG2_eq_cayleyGroup (K := ZMod 2)).symm.le
-
 theorem coverG2_two_bound
     : ∀ (W : Type) [CommGroup W] [Finite W], (∀ w : W, w ^ 2 = 1) →
     ∀ C : ModelCover (FFModel.zornQ ⁅quasithinG2 (ZMod 2), quasithinG2 (ZMod 2)⁆) W,

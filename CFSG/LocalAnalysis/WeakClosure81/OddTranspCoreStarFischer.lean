@@ -5,6 +5,7 @@ import CFSG.Milestones.CL_LIT_Fischer_3T_existence_uniqueness
 import CFSG.GroupTheory.ThreeTranspositions.NoLine
 import all CFSG.Fischer.F4
 public import CFSG.Fischer.Unitary
+import CFSG.Shared.Fischer.UnitaryPerm
 
 public section
 

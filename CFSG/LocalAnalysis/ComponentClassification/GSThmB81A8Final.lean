@@ -2,10 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81A8Dih
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81Frontier
-public import Certificates.Certificate2007
-public import Certificates.Certificate2013
-public import Certificates.Certificate2014
-public import Certificates.Certificate2019
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -24,9 +26,9 @@ theorem mem_sup_cases {G : Type*} [Group G] {x y w : G} (hx : x * x = 1) (hy : y
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hu
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hv
     exact (Commute.zpow_zpow hc i j).eq
-  obtain ⟨u, hu, v, hv, rfl⟩ := Eight.exists_mul_of_mem_sup₂ hcomm hw
-  rcases Hyp59.L81Hyp.Data.eq_one_or_of_mem_zpowers_of_mul_self hx hu with rfl | rfl <;>
-    rcases Hyp59.L81Hyp.Data.eq_one_or_of_mem_zpowers_of_mul_self hy hv with rfl | rfl
+  obtain ⟨u, hu, v, hv, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hw
+  rcases mem_zpowers_involution hx hu with rfl | rfl <;>
+    rcases mem_zpowers_involution hy hv with rfl | rfl
   · left; rw [one_mul]
   · right; right; left; rw [one_mul]
   · right; left; rw [mul_one]
@@ -96,7 +98,7 @@ theorem gs81Step8Input_of_in81 (I : In81) : GS81Step8Input := by
     have hw' : w ∈ h.D ⊓ h.P := mem_inf.mpr ⟨hX₂D (mem_inf.mp hw).2, hX₁P (mem_inf.mp hw).1⟩
     rwa [hDP] at hw'
   set X : Subgroup H := X₁ ⊔ X₂ with hX
-  have hX16 : Nat.card X = 16 := by rw [hX, Seven.card_sup_of_commute hc12 hd12, hX₁4, hX₂4]
+  have hX16 : Nat.card X = 16 := by rw [hX, card_sup_eq_mul hc12 hd12, hX₁4, hX₂4]
   have hX2 : ∀ w ∈ X, w * w = 1 := Seven.sup_sq_eq_one hX₁2 hX₂2 hc12
   have hXC : X ≤ centralizer ({h.a * d.sigma} : Set H) :=
     sup_le (fun w hw => A8.mem_C_of_mem_P I F h3 (hX₁P hw))
@@ -110,18 +112,18 @@ theorem gs81Step8Input_of_in81 (I : In81) : GS81Step8Input := by
       _ = (h.a * h.a) * (d.sigma * d.sigma) := by group
       _ = 1 := by rw [haa, d.sigma_mul_self, one_mul]
   have hsX : h.a * d.sigma ∉ X := fun h1 => d.sigma_not_mem_DP I.cf1 I.cf2 F (by
-    have := mul_mem (inv_mem (mem_sup_right haP : h.a ∈ h.D ⊔ h.P)) (hXDP h1)
+    have := mul_mem (inv_mem (Subgroup.mem_sup_right haP : h.a ∈ h.D ⊔ h.P)) (hXDP h1)
     rwa [inv_mul_cancel_left] at this)
   have hs1 : h.a * d.sigma ≠ 1 := fun h1 => hsX (h1 ▸ one_mem _)
   have hcs : ∀ x ∈ X, ∀ y ∈ zpowers (h.a * d.sigma), x * y = y * x := by
     intro x hx y hy
-    rcases Hyp59.L81Hyp.Data.eq_one_or_of_mem_zpowers_of_mul_self hss hy with rfl | rfl
+    rcases mem_zpowers_involution hss hy with rfl | rfl
     · rw [one_mul, mul_one]
     · exact mem_centralizer_singleton_iff.mp (hXC hx)
   have hds : X ⊓ zpowers (h.a * d.sigma) = ⊥ := by
     rw [eq_bot_iff]
     intro w hw
-    rcases Hyp59.L81Hyp.Data.eq_one_or_of_mem_zpowers_of_mul_self hss (mem_inf.mp hw).2 with
+    rcases mem_zpowers_involution hss (mem_inf.mp hw).2 with
       h1 | h1
     · exact h1
     · exact absurd (h1 ▸ (mem_inf.mp hw).1) hsX
@@ -133,17 +135,17 @@ theorem gs81Step8Input_of_in81 (I : In81) : GS81Step8Input := by
   refine ⟨X ⊔ zpowers (h.a * d.sigma), le_inf (hAS.trans le_sup_left)
     (sup_le hXC (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl))),
     Seven.sup_sq_eq_one hX2 (fun w hw => ?_) hcs, ?_, ?_⟩
-  · rcases Hyp59.L81Hyp.Data.eq_one_or_of_mem_zpowers_of_mul_self hss hw with rfl | rfl
+  · rcases mem_zpowers_involution hss hw with rfl | rfl
     · rw [one_mul]
     · exact hss
-  · rw [Seven.card_sup_of_commute hcs hds, hX16, hcs2]
+  · rw [card_sup_eq_mul hcs hds, hX16, hcs2]
   intro t ht htn
   obtain ⟨htA, htJ⟩ := mem_inf.mp ht
   have htP : t ∈ h.P := mem_inf.mpr ⟨hAS htA, htJ⟩
-  obtain ⟨x, hx, y, hy, rfl⟩ := Eight.exists_mul_of_mem_sup₂ hcs htA
-  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := Eight.exists_mul_of_mem_sup₂ hc12 hx
+  obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcs htA
+  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc12 hx
   have hxy : x₂ = 1 ∧ y = 1 := by
-    rcases Hyp59.L81Hyp.Data.eq_one_or_of_mem_zpowers_of_mul_self hss hy with rfl | rfl
+    rcases mem_zpowers_involution hss hy with rfl | rfl
     · refine ⟨?_, rfl⟩
       have h1 : x₂ ∈ h.P := by
         have := mul_mem (inv_mem (hX₁P hx₁)) htP
@@ -151,7 +153,7 @@ theorem gs81Step8Input_of_in81 (I : In81) : GS81Step8Input := by
       have h2 : x₂ ∈ h.D ⊓ h.P := mem_inf.mpr ⟨hX₂D hx₂, h1⟩
       rwa [hDP] at h2
     · exfalso
-      have hx₂a : x₂ * h.a = h.a * x₂ := h.toHyp52.comm_a (hXS (mem_sup_right hx₂))
+      have hx₂a : x₂ * h.a = h.a * x₂ := h.toHyp52.comm_a (hXS (Subgroup.mem_sup_right hx₂))
       have h1 : x₂ * d.sigma ∈ h.P := by
         have heq : x₂ * d.sigma = h.a⁻¹ * x₁⁻¹ * (x₁ * x₂ * (h.a * d.sigma)) := by
           calc x₂ * d.sigma = h.a⁻¹ * x₁⁻¹ * (x₁ * (h.a * x₂) * d.sigma) := by group
@@ -159,11 +161,11 @@ theorem gs81Step8Input_of_in81 (I : In81) : GS81Step8Input := by
         rw [heq]
         exact mul_mem (mul_mem (inv_mem haP) (inv_mem (hX₁P hx₁))) htP
       have h2 : x₂ * d.sigma ∈ (h.D ⊔ zpowers d.sigma) ⊓ h.P :=
-        mem_inf.mpr ⟨mul_mem (mem_sup_left (hX₂D hx₂)) (mem_sup_right (mem_zpowers _)), h1⟩
+        mem_inf.mpr ⟨mul_mem (Subgroup.mem_sup_left (hX₂D hx₂)) (Subgroup.mem_sup_right (mem_zpowers _)), h1⟩
       rw [Hyp59.L81Hyp.Data.DSig_inf_P I F, mem_bot] at h2
       apply d.sigma_not_mem_DP I.cf1 I.cf2 F
       rw [show d.sigma = x₂⁻¹ from eq_inv_of_mul_eq_one_right h2]
-      exact mem_sup_left (inv_mem (hX₂D hx₂))
+      exact Subgroup.mem_sup_left (inv_mem (hX₂D hx₂))
   obtain ⟨rfl, rfl⟩ := hxy
   rw [mul_one, mul_one] at htn ⊢
   rcases A8.mem_sup_cases haa hpb2 hcapb hx₁ with rfl | rfl | rfl | rfl

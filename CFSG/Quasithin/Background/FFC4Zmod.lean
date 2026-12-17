@@ -54,9 +54,6 @@ section Nat
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
   {Γ : Subgroup (Matrix.GeneralLinearGroup ι K)}
 
-theorem natAct_one_right (γ : ↥Γ) : natAct Γ γ 1 = 1 := by
-  simp [natAct]
-
 @[expose] noncomputable def natQuot (Γ : Subgroup (Matrix.GeneralLinearGroup ι K)) :
     Multiplicative (ι → K) →* (FFModel.nat Γ).Mod :=
   (QuotientGroup.mk' _).comp (Subgroup.topEquiv.symm.toMonoidHom)
@@ -115,25 +112,10 @@ theorem exists_natMap {H : Subgroup (MulAut V)} {U Z : Subgroup V} {π : ↥Γ �
 end Nat
 
 
-theorem mem_statedSL_zmod {n : ℕ} (x : GL (Fin n) (ZMod 2)) : x ∈ StatedSL n (ZMod 2) :=
-  CFSG.Open.StatedAPI.mem_statedSL_zmod_two x
-
 @[expose] noncomputable def ringEquivZModTwo (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = 2) : K ≃+* ZMod 2 :=
   let _ : Fintype K := Fintype.ofFinite K
   FiniteField.ringEquivOfCardEq (by rw [ZMod.card, ← Nat.card_eq_fintype_card, hK])
-
-theorem det_map_symm {K : Type} [Field K] (e : K ≃+* ZMod 2) {n : ℕ} (g : GL (Fin n) (ZMod 2)) :
-    ((Matrix.GeneralLinearGroup.map e.symm.toRingHom g : GL (Fin n) K) :
-      Matrix (Fin n) (Fin n) K).det = 1 := by
-  have h1 : ((Matrix.GeneralLinearGroup.map e.symm.toRingHom g : GL (Fin n) K) :
-      Matrix (Fin n) (Fin n) K) =
-        e.symm.toRingHom.mapMatrix (g : Matrix (Fin n) (Fin n) (ZMod 2)) := rfl
-  have h2 : (Matrix.GeneralLinearGroup.det g : (ZMod 2)ˣ) = 1 := Subsingleton.elim _ _
-  have h3 : (g : Matrix (Fin n) (Fin n) (ZMod 2)).det = 1 := by
-    have := congrArg Units.val h2
-    simpa [Matrix.GeneralLinearGroup.val_det_apply] using this
-  rw [h1, ← RingHom.map_det, h3, map_one]
 
 @[expose] noncomputable def slOfZMod {K : Type} [Field K] (e : K ≃+* ZMod 2) (n : ℕ) :
     ↥(StatedSL n (ZMod 2)) →* ↥(StatedSL n K) where
@@ -152,7 +134,7 @@ theorem slOfZMod_surjective {K : Type} [Field K] (e : K ≃+* ZMod 2) (n : ℕ) 
     Function.Surjective (slOfZMod e n) := by
   intro g
   refine ⟨⟨Matrix.GeneralLinearGroup.map e.toRingHom (g : GL (Fin n) K),
-    mem_statedSL_zmod _⟩, ?_⟩
+    Open.StatedAPI.mem_statedSL_zmod_two _⟩, ?_⟩
   apply Subtype.ext
   apply Units.ext
   rw [slOfZMod_coe]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S22b
 import CFSG.LocalAnalysis.GLTheoremB.TwoGroupTools
 import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge3
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -366,7 +367,7 @@ theorem uc22p22r_lift {M V T : Subgroup G} (hVM : M ≤ normalizer (V : Set G))
   have hθ : ∀ (t : ↥T) (x : ↥N), θ t (QuotientGroup.mk x) = QuotientGroup.mk (ρ₀ t x) :=
     fun t x => quotAutHom_mk _ _ _ t x
   have hT2 : IsPGroup 2 ↥T := hTM.isPGroup
-  obtain ⟨Ps, hPs⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime 2 p hT2 hÑodd θ
+  obtain ⟨Ps, hPs⟩ := exists_invariant 2 p hT2 hÑodd θ
   set Ñ := ↥N ⧸ S.subgroupOf N with hÑ
   set P0 : Subgroup Ñ := (Ps : Subgroup Ñ) with hP0
   let E : Subgroup Ñ :=
@@ -474,7 +475,7 @@ theorem uc22p22r_lift {M V T : Subgroup G} (hVM : M ≤ normalizer (V : Set G))
   obtain ⟨kS, hkS⟩ := hS2.exists_card_eq
   have hA₀card : Nat.card ↥A₀ = Nat.card ↥E := by
     rw [hA₀, Subgroup.card_map_of_injective Bt.subtype_injective, Q.card_eq_multiplicity, hBtcard, hkS,
-      hkE, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) (pow_ne_zero _ hp.ne_zero), Finsupp.add_apply,
+      hkE, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) (pow_ne_zero _ hp.ne_zero), add_apply,
       Nat.factorization_pow_self hp]
     have h0 : (2 ^ kS).factorization p = 0 := by
       refine Nat.factorization_eq_zero_of_not_dvd fun h => hp2 ?_

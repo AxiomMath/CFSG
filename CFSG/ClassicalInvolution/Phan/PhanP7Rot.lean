@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.PhanP6PlaneB
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -319,7 +320,7 @@ theorem exists_regular_tor_zero (hK : Nat.card K = (p ^ f) ^ 2) (hg : GoodFamily
         ext i j
         fin_cases i <;> fin_cases j <;>
           simp [Matrix.mul_apply, Fin.sum_univ_two, h1, h2', hb', ha]
-      exact sq_eq_one_sl2 h2 hsq
+      exact eq_one_or_neg_of_mul_self h2 hsq
     rcases hM1 with rfl | rfl
     · have h1' : tor S 0 x₀ = 1 := by
         refine hS.inj 0 _ ht₀R ?_

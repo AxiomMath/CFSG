@@ -21,7 +21,7 @@ theorem isE22LieType_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : IsE22LieType k Y) : IsE22LieType k X := by
   rcases h with ⟨hk, h | h | h⟩ | h | h
   · exact Or.inl ⟨hk, Or.inl (CFSG.SectionRank.statedClassicalModel_of_mulEquiv e h)⟩
-  · exact Or.inl ⟨hk, Or.inr (Or.inl (CFSG.SectionRank.suzukiModel_of_mulEquiv e h))⟩
+  · exact Or.inl ⟨hk, Or.inr (Or.inl (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e h))⟩
   · exact Or.inl ⟨hk, Or.inr (Or.inr (CFSG.SectionRank.statedClassicalModel_of_mulEquiv e h))⟩
   · exact Or.inr (Or.inl (CFSG.SectionRank.statedClassicalModel_of_mulEquiv e h))
   · exact Or.inr (Or.inr (CFSG.SectionRank.statedClassicalModel_of_mulEquiv e h))
@@ -73,3 +73,16 @@ theorem hasE22LieQuot_of_star {M H K : Subgroup Γ} (hKH : K ≤ H) {k : ℕ} (h
 end E2
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.E2.E22N
+open scoped Pointwise commutatorElement
+variable {Γ : Type} [Group Γ]
+
+public theorem plumb_star_sup {M H S S' : Subgroup Γ} (hS : S ≤ H) (hS' : S' ≤ H) :
+    E2.star M H (S ⊔ S') = E2.star M H S ⊔ E2.star M H S' := by
+  unfold E2.star
+  rw [Subgroup.subgroupOf_sup hS hS', Subgroup.map_sup]
+
+end CFSG.Quasithin.E2.E22N

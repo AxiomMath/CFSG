@@ -2,26 +2,17 @@ module
 
 public import CFSG.RankThree.Native.ONSevenRestrict
 public import Certificates.Certificate8139
-public import Certificates.Certificate9702
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.ONSeven.C9702
+public import CFSG.RankThree.Native.ONThreeInputs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
 namespace CFSG.RankThree.Native
 
 open CFSG.ONSchreier CFSG.ONSchreier.Native CFSG.Sporadic.ON.Native Subgroup
-
-theorem onThree_t_check :
-    (onSevenArr [6])[0]! = 0 ∧ (onSevenGood (onSevenArr [6]) []).length = 90 ∧
-    onSevenCount (onSevenArr [6]) = 36 ∧
-    peq N (pcomp N (onSevenArr [6]) (pcomp N (onSevenArr [6]) (onSevenArr [6]))) (pid N) = true ∧
-    peq N (onSevenArr [6]) (pid N) = false :=
-  Certificates.certificate8139
-
-theorem onThree_checks :
-    onThreeCommOK (onSevenArr [6]) = true ∧
-    onThreeTreeOK onThreeYArrs onThreeTreePts onThreeTreePar onThreeTreeGen = true ∧
-    onThreeCovers (onSevenArr [6]) onThreeTreePts = true :=
-  Certificates.certificate9702
 
 theorem le_card_of_orbit_supset {G α : Type*} [Group G] [MulAction G α] [Finite G]
     (K : Subgroup G) (b : α) (L : List α) (hnd : L.Nodup) (hL : ∀ c ∈ L, ∃ g ∈ K, g • b = c) :
@@ -54,8 +45,6 @@ theorem le_card_of_orbit_supset {G α : Type*} [Group G] [MulAction G α] [Finit
 theorem onSevenGood_nodup (x : Array ℕ) (bad : List ℕ) : (onSevenGood x bad).Nodup :=
   List.Nodup.filter _ List.nodup_range
 
-theorem onThree_t_letters : plettersOK 7 [6] = true := by decide
-
 theorem onThreeY_letters {j : ℕ} (hj : j < onThreeY.size) : plettersOK 7 onThreeY[j]! = true := by
   have h2 : onThreeY.size = 2 := rfl
   rw [h2] at hj
@@ -70,7 +59,7 @@ theorem prep_onThreeT : PRep N (onSevenArr [6]) onThreeT := prep_onSevenArr onTh
 
 theorem prep_onThreeY {j : ℕ} (hj : j < onThreeY.size) :
     PRep N onThreeYArrs[j]! (evalS onThreeY[j]!) := by
-  rw [onThreeYArrs, getElem!_map_onSeven onSevenArr onThreeY hj]
+  rw [onThreeYArrs, getElem!_map_of_lt onSevenArr onThreeY hj]
   exact prep_onSevenArr (onThreeY_letters hj)
 
 abbrev onThreeK : Subgroup (Equiv.Perm (Fin N)) := centralizer {onThreeT} ⊓ Pv
@@ -78,13 +67,13 @@ abbrev onThreeK : Subgroup (Equiv.Perm (Fin N)) := centralizer {onThreeT} ⊓ Pv
 
 theorem onThreeY_mem {j : ℕ} (hj : j < onThreeY.size) : evalS onThreeY[j]! ∈ onThreeK := by
   refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_, evalS_mem _⟩
-  have h := allBelowN_spec onThree_checks.1 (by simpa [onThreeYArrs] using hj)
+  have h := allBelowN_spec CertificateChecks.KernelSpor.ONS.facts9702.1 (by simpa [onThreeYArrs] using hj)
   exact eq_of_peq (prep_pcomp (prep_onThreeY hj) prep_onThreeT)
     (prep_pcomp prep_onThreeT (prep_onThreeY hj)) h
 
 theorem onThree_reach :
     ∀ k < onThreeTreePts.size, ∃ g ∈ onThreeK, ((g x0 : Fin N) : ℕ) = onThreeTreePts[k]! := by
-  have hOK := onThree_checks.2.1
+  have hOK := CertificateChecks.KernelSpor.ONS.facts9702.2.1
   simp only [onThreeTreeOK, Bool.and_eq_true, beq_iff_eq] at hOK
   obtain ⟨⟨⟨hsz1, hsz2⟩, h0⟩, hall⟩ := hOK
   intro k
@@ -109,7 +98,7 @@ theorem onThree_reach :
 
 theorem onThree_orbit {q : ℕ} (hq : q ∈ onSevenGood (onSevenArr [6]) []) :
     ∃ g ∈ onThreeK, ((g x0 : Fin N) : ℕ) = q := by
-  have hc := List.all_eq_true.1 (onThree_checks.2.2) q hq
+  have hc := List.all_eq_true.1 (CertificateChecks.KernelSpor.ONS.facts9702.2.2) q hq
   rw [Array.contains_iff_mem, Array.mem_iff_getElem] at hc
   obtain ⟨k, hk, hkq⟩ := hc
   obtain ⟨g, hg, hgx⟩ := onThree_reach k hk
@@ -123,18 +112,18 @@ section Main
 theorem onThree_t_x0 : onThreeT x0 = x0 := by
   apply Fin.ext
   rw [← prep_onThreeT x0]
-  exact onThree_t_check.1
+  exact Certificates.certificate8139.1
 
 theorem onThree_t_cube : onThreeT ^ 3 = 1 := by
   have h := eq_of_peq (prep_pcomp prep_onThreeT (prep_pcomp prep_onThreeT prep_onThreeT))
-    prep_pid onThree_t_check.2.2.2.1
+    prep_pid Certificates.certificate8139.2.2.2.1
   rw [pow_succ, pow_succ, pow_one, mul_assoc]
   exact h
 
 theorem onThree_t_ne_one : onThreeT ≠ 1 := by
   intro h
   have := (peq_iff prep_onThreeT prep_pid).2 h
-  rw [onThree_t_check.2.2.2.2] at this
+  rw [Certificates.certificate8139.2.2.2.2] at this
   exact Bool.false_ne_true this
 
 theorem orderOf_onThreeT : orderOf onThreeT = 3 :=
@@ -144,7 +133,7 @@ theorem card_centralizer_onThreeT : Nat.card onThreeK = 3240 := by
   have hup : Nat.card onThreeK ≤ _ :=
     card_centralizer_le_of_good prep_onThreeT (evalS_mem _) onThree_t_x0 (bad := [])
       (fun q hq => by simp at hq)
-  rw [onThree_t_check.2.1, onThree_t_check.2.2.1] at hup
+  rw [Certificates.certificate8139.2.1, Certificates.certificate8139.2.2.1] at hup
   have hnd : ((onSevenGood (onSevenArr [6]) []).map onSevenPt).Nodup := by
     refine List.Nodup.map_on ?_ (onSevenGood_nodup _ _)
     intro a ha b hb hab
@@ -166,37 +155,10 @@ theorem card_centralizer_onThreeT : Nat.card onThreeK = 3240 := by
       centralizer {onThreeT} ⊓ (Pv ⊓ fixingSubgroup (Equiv.Perm (Fin N)) {x0}) := by
     rw [stabilizer_x0_eq, inf_assoc]
   rw [hstab, card_centralizer_P0 prep_onThreeT (evalS_mem _), List.length_map,
-    onThree_t_check.2.1, onThree_t_check.2.2.1] at hlow
+    Certificates.certificate8139.2.1, Certificates.certificate8139.2.2.1] at hlow
   omega
 
 end Main
-
-theorem card_centralizer_eq_inf_of_mulEquiv {G G' : Type*} [Group G] [Group G']
-    {P : Subgroup G'} (e : G ≃* P) (x : G) :
-    Nat.card (centralizer {x}) = Nat.card (centralizer {(e x : G')} ⊓ P : Subgroup G') := by
-  have hι : Function.Injective (P.subtype.comp e.toMonoidHom) :=
-    Subtype.val_injective.comp e.injective
-  have hmap : (centralizer {x}).map (P.subtype.comp e.toMonoidHom) =
-      centralizer {(e x : G')} ⊓ P := by
-    ext w
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      have hz' : z * x = x * z := mem_centralizer_singleton_iff.mp hz
-      refine mem_inf.2 ⟨?_, (e z).2⟩
-      rw [mem_centralizer_singleton_iff]
-      change ((e z : P) : G') * (e x : P) = (e x : P) * (e z : P)
-      rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, hz']
-    · intro hw
-      obtain ⟨hwc, hwP⟩ := mem_inf.1 hw
-      rw [mem_centralizer_singleton_iff] at hwc
-      refine ⟨e.symm ⟨w, hwP⟩, mem_centralizer_singleton_iff.mpr ?_, ?_⟩
-      · apply e.injective
-        apply Subtype.ext
-        rw [map_mul, map_mul, MulEquiv.apply_symm_apply, Subgroup.coe_mul, Subgroup.coe_mul]
-        exact hwc
-      · change ((e (e.symm ⟨w, hwP⟩) : P) : G') = w
-        rw [MulEquiv.apply_symm_apply]
-  rw [← hmap, Subgroup.card_map_of_injective hι]
 
 theorem card_centralizer_conj_eq {X : Type*} [Group X] (a h : X) :
     Nat.card (centralizer {h⁻¹ * a * h}) = Nat.card (centralizer {a}) := by
@@ -230,7 +192,7 @@ theorem orderOf_onThreeElt : orderOf onThreeElt = 3 := by
 
 theorem card_centralizer_onThreeElt :
     Nat.card (centralizer {onThreeElt}) = 3240 := by
-  have h := card_centralizer_eq_inf_of_mulEquiv (G := Blueprint.NativeSporadic.ON)
+  have h := card_centralizer_of_mulEquiv (G := Blueprint.NativeSporadic.ON)
     (G' := Equiv.Perm (Fin N)) (P := Pv) (by exact onEquivPv) onThreeElt
   have he : ((onEquivPv onThreeElt : Pv) : Equiv.Perm (Fin N)) = onThreeT :=
     congrArg Subtype.val (MulEquiv.apply_symm_apply onEquivPv onThreeP)

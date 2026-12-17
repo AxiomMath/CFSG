@@ -39,14 +39,6 @@ theorem concl_of_iff {α : ↥Γ →* GL (Fin 3) F ⧸ Subgroup.center (GL (Fin 
   exact ⟨fun h0 => h1 (hk.mp h0), fun h0 => h2 (fun h' => h0 (hk.mpr h')), j, hj3,
     hj0.trans hk.symm, hj1, heig⟩
 
-theorem pCoreOf_map_inj {X' X'' : Type*} [Group X'] [Group X''] (φ : X' →* X'')
-    (hφ : Function.Injective φ) (A : Subgroup X') :
-    pCoreOf 2 (A.map φ) = (pCoreOf 2 A).map φ := by
-  let ψ : ↥A ≃* ↥(A.map φ) := A.equivMapOfInjective φ hφ
-  unfold pCoreOf
-  rw [← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 ψ, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
 noncomputable abbrev eqv {H H' : Type} [Group H] [Group H'] (φ : H ≃* H') (K : Subgroup H) :
     ↥K ≃* ↥(K.map φ.toMonoidHom) :=
   K.equivMapOfInjective φ.toMonoidHom φ.injective
@@ -85,7 +77,7 @@ theorem concl_of_mulEquiv
     ext γ
     simp only [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
     exact φ.map_eq_one_iff
-  have hpc := pCoreOf_map_inj φ.toMonoidHom φ.injective K
+  have hpc := ASVolI.burnsideB46_pCoreOf_map φ.toMonoidHom φ.injective K
   obtain ⟨h1, h2, j, hj3, hj0, hj1, heig⟩ := h
   rw [hker] at h1 h2
   refine ⟨h1, h2, j, hj3, hj0, fun hj v hv hfix hO => hj1 hj v hv hfix fun γ hγ => hO γ ?_, ?_⟩

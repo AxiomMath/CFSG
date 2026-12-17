@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Input31
 public import CFSG.Goldschmidt.Steps.Sec82PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -13,10 +18,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator (IsEkIn)
 section K3Basic
 
 variable {G : Type} [Group G]
-
-theorem k3_comm {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) {x y : G} (hx : x ∈ E)
-    (hy : y ∈ E) : x * y = y * x :=
-  congrArg Subtype.val (isMulCommutative_iff.mp hE.1 ⟨x, hx⟩ ⟨y, hy⟩)
 
 def K3Cent (C : Subgroup G) (z : G) : Prop := ∀ d ∈ C, d * z = z * d
 
@@ -202,22 +203,6 @@ theorem k3_card_map_mk (N M : Subgroup H) [N.Normal] (hNM : N ≤ M) :
     _ = Nat.card H := e3.symm
     _ = Nat.card M * M.index := e1.symm
 
-theorem k3_card_comap_mk (N : Subgroup H) [N.Normal] (K : Subgroup (H ⧸ N)) :
-    Nat.card (K.comap (QuotientGroup.mk' N)) = Nat.card K * Nat.card N := by
-  have hi : K.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have hmap : (K.comap (QuotientGroup.mk' N)).index = K.index :=
-    Subgroup.index_comap_of_surjective K (QuotientGroup.mk'_surjective N)
-  have e1 := Subgroup.card_mul_index (K.comap (QuotientGroup.mk' N))
-  have e2 := Subgroup.card_mul_index K
-  have e3 := Subgroup.card_eq_card_quotient_mul_card_subgroup N
-  rw [hmap] at e1
-  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hi)
-  calc Nat.card (K.comap (QuotientGroup.mk' N)) * K.index
-      = Nat.card H := e1
-    _ = Nat.card (H ⧸ N) * Nat.card N := e3
-    _ = Nat.card K * K.index * Nat.card N := by rw [← e2]
-    _ = Nat.card K * Nat.card N * K.index := by ring
-
 end K3Quot
 
 section K3Central
@@ -303,29 +288,6 @@ theorem k3_commutator_mem {p : ℕ} [hp : Fact p.Prime] {Q U W C : Subgroup G}
     group
   exact Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp key)
 
-omit [Finite G] in
-theorem k3_map_subtype_normalizer {P : Subgroup G} (A : Subgroup P) [A.Normal] :
-    P ≤ Subgroup.normalizer ((A.map P.subtype : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  have key : ∀ g : P, ∀ n ∈ A, (g : G) * (n : G) * (g : G)⁻¹ ∈ A.map P.subtype := by
-    intro g n hn
-    exact Subgroup.mem_map.mpr ⟨g * n * g⁻¹, ‹A.Normal›.conj_mem n hn g, by simp⟩
-  intro n
-  constructor
-  · rintro ⟨m, hm, rfl⟩
-    exact key ⟨h, hh⟩ m hm
-  · intro hn
-    obtain ⟨m, hm, hmn⟩ := Subgroup.mem_map.mp hn
-    have h2 : (h⁻¹ : G) * (m : G) * (h⁻¹ : G)⁻¹ ∈ A.map P.subtype :=
-      key ⟨h⁻¹, P.inv_mem hh⟩ m hm
-    have hmn' : (m : G) = h * n * h⁻¹ := hmn
-    have e : (h⁻¹ : G) * (m : G) * (h⁻¹ : G)⁻¹ = n := by
-      rw [hmn']
-      group
-    rw [e] at h2
-    exact h2
-
 end K3Comm
 
 section K3Step
@@ -348,7 +310,7 @@ theorem k3_step {p : ℕ} [hp : Fact p.Prime] {P T W : Subgroup G}
   have hTbarn : ((T.subgroupOf P).map (QuotientGroup.mk' (W.subgroupOf P))).Normal :=
     Subgroup.Normal.map hTpn _ (QuotientGroup.mk'_surjective _)
   obtain ⟨t, htT, htW⟩ : ∃ t ∈ T, t ∉ W := by
-    obtain ⟨t, ht1, ht2⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨t, ht1, ht2⟩ := exists_mem_notMem_of_lt hlt
     exact ⟨t, ht1, ht2⟩
   have htP : t ∈ P := hTP htT
   have hmemT : QuotientGroup.mk' (W.subgroupOf P) (⟨t, htP⟩ : ↥P) ∈
@@ -386,13 +348,13 @@ theorem k3_step {p : ℕ} [hp : Fact p.Prime] {P T W : Subgroup G}
     rw [this]
     exact (T.subgroupOf P).mul_mem hyT hmem
   have hcardS₀ : Nat.card S₀ = Nat.card W * p := by
-    rw [hS₀, k3_card_comap_mk (W.subgroupOf P) K, hWpcard, hKc, pow_one, mul_comm]
+    rw [hS₀, card_comap_quot (W.subgroupOf P) K, hWpcard, hKc, pow_one, mul_comm]
   refine ⟨S₀.map P.subtype, ?_, ?_, ?_, ?_⟩
   · intro w hw
     exact Subgroup.mem_map.mpr ⟨⟨w, hWP hw⟩, hWS₀ (Subgroup.mem_subgroupOf.mpr hw), rfl⟩
   · rintro _ ⟨y, hy, rfl⟩
     exact Subgroup.mem_subgroupOf.mp (hS₀T hy)
-  · exact k3_map_subtype_normalizer S₀
+  · exact RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype S₀
   · rw [Subgroup.card_map_of_injective P.subtype_injective, hcardS₀]
 
 end K3Step
@@ -500,32 +462,6 @@ section K3Rest2
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem k3_mem_sup_zpowers {W : Subgroup G} {x : G} (hwx : ∀ w ∈ W, w * x = x * w) {a : G}
-    (ha : a ∈ W ⊔ Subgroup.zpowers x) : ∃ w ∈ W, ∃ k : ℤ, a = w * x ^ k := by
-  have hcomm : ∀ (w : G), w ∈ W → ∀ k : ℤ, x ^ k * w = w * x ^ k := fun w hw k =>
-    ((show Commute w x from hwx w hw).zpow_right k).eq.symm
-  let H : Subgroup G :=
-    { carrier := {a | ∃ w ∈ W, ∃ k : ℤ, a = w * x ^ k}
-      mul_mem' := by
-        rintro _ _ ⟨w1, hw1, k1, rfl⟩ ⟨w2, hw2, k2, rfl⟩
-        refine ⟨w1 * w2, W.mul_mem hw1 hw2, k1 + k2, ?_⟩
-        calc w1 * x ^ k1 * (w2 * x ^ k2) = w1 * (x ^ k1 * w2) * x ^ k2 := by group
-          _ = w1 * (w2 * x ^ k1) * x ^ k2 := by rw [hcomm w2 hw2 k1]
-          _ = w1 * w2 * x ^ (k1 + k2) := by rw [zpow_add]; group
-      one_mem' := ⟨1, W.one_mem, 0, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨w, hw, k, rfl⟩
-        refine ⟨w⁻¹, W.inv_mem hw, -k, ?_⟩
-        rw [zpow_neg, mul_inv_rev]
-        exact (((show Commute w (x ^ k) from (hcomm w hw k).symm).inv_inv).eq).symm }
-  have hle : W ⊔ Subgroup.zpowers x ≤ H :=
-    sup_le (fun w hw => ⟨w, hw, 0, by simp⟩)
-      (fun y hy => by
-        obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-        exact ⟨1, W.one_mem, k, by simp⟩)
-  exact hle ha
-
 theorem k3_exists_complement {p : ℕ} [hp : Fact p.Prime] {E K : Subgroup G}
     (hE : IsElemAbelian p E) (hK : K ≤ E) :
     ∃ X : Subgroup G, X ≤ E ∧ (∀ x ∈ X, x ∈ K → x = 1) ∧
@@ -577,7 +513,7 @@ theorem k3_exists_normal_lt {p : ℕ} [hp : Fact p.Prime] {P Y : Subgroup G} (hP
     exact absurd (Subgroup.card_lt_of_lt hb) (not_lt.mpr hle)
   have hidx : M'.index = p := (IsPGroup.isCoatom_iff_index_eq_prime hP').mp hcoat
   have : M'.Normal := Subgroup.NormalizerCondition.normal_of_coatom M' (Group.normalizerCondition_of_isNilpotent (G := ↥P)) hcoat
-  refine ⟨M'.map P.subtype, ?_, Subgroup.map_subtype_le _, k3_map_subtype_normalizer M', ?_⟩
+  refine ⟨M'.map P.subtype, ?_, Subgroup.map_subtype_le _, RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype M', ?_⟩
   · intro y hy
     exact Subgroup.mem_map.mpr ⟨⟨y, hYP hy⟩, hYM' (Subgroup.mem_subgroupOf.mpr hy), rfl⟩
   · rw [Subgroup.card_map_of_injective P.subtype_injective]
@@ -587,36 +523,6 @@ theorem k3_exists_normal_lt {p : ℕ} [hp : Fact p.Prime] {P Y : Subgroup G} (hP
     have hp2 : 2 ≤ p := hp.out.two_le
     rw [← e1]
     nlinarith
-
-omit [Finite G] in
-theorem k3_normalizes_inter {P Q W : Subgroup G} (hPQ : P ≤ Subgroup.normalizer (Q : Set G))
-    (hPW : P ≤ Subgroup.normalizer (W : Set G)) :
-    P ≤ Subgroup.normalizer ((Q ⊓ Subgroup.centralizer (W : Set G) : Subgroup G) : Set G) := by
-  have hkey : ∀ g ∈ P, ∀ x ∈ Q ⊓ Subgroup.centralizer (W : Set G),
-      g * x * g⁻¹ ∈ Q ⊓ Subgroup.centralizer (W : Set G) := by
-    intro g hg x hx
-    obtain ⟨hxQ, hxc⟩ := hx
-    refine ⟨(Subgroup.mem_normalizer_iff.mp (hPQ hg) x).mp hxQ,
-      Subgroup.mem_centralizer_iff.mpr ?_⟩
-    intro w hw
-    have hw' : g⁻¹ * w * g⁻¹⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp (hPW (P.inv_mem hg)) w).mp hw
-    have hxw := Subgroup.mem_centralizer_iff.mp hxc _ hw'
-    have e1 : w = g * (g⁻¹ * w * g⁻¹⁻¹) * g⁻¹ := by group
-    calc w * (g * x * g⁻¹) = g * (g⁻¹ * w * g⁻¹⁻¹) * g⁻¹ * (g * x * g⁻¹) := by rw [← e1]
-      _ = g * ((g⁻¹ * w * g⁻¹⁻¹) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * w * g⁻¹⁻¹)) * g⁻¹ := by rw [hxw]
-      _ = (g * x * g⁻¹) * (g * (g⁻¹ * w * g⁻¹⁻¹) * g⁻¹) := by group
-      _ = (g * x * g⁻¹) * w := by rw [← e1]
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    exact hkey h hh n hn
-  · intro hn
-    have := hkey h⁻¹ (P.inv_mem hh) _ hn
-    convert this using 1
-    group
 
 theorem k3_sup_zpowers {p : ℕ} [hp : Fact p.Prime] {W : Subgroup G} {x : G} (hW : IsPPlane p W)
     (hxC : x ∈ Subgroup.centralizer (W : Set G)) (hxp : x ^ p = 1) (hxW : x ∉ W) :
@@ -651,9 +557,9 @@ theorem k3_sup_zpowers {p : ℕ} [hp : Fact p.Prime] {W : Subgroup G} {x : G} (h
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hxp, one_zpow]
   have hcomm : ∀ a ∈ W ⊔ Subgroup.zpowers x, ∀ b ∈ W ⊔ Subgroup.zpowers x, a * b = b * a := by
     intro a ha b hb
-    obtain ⟨w1, hw1, k1, rfl⟩ := k3_mem_sup_zpowers hwx ha
-    obtain ⟨w2, hw2, k2, rfl⟩ := k3_mem_sup_zpowers hwx hb
-    have c12 : Commute w1 w2 := k3_comm hW.1 hw1 hw2
+    obtain ⟨w1, hw1, k1, rfl⟩ := RankThree.PartTwo.Sec14.Res4L34.exists_eq_mul_zpow_of_mem_sup hwx ha
+    obtain ⟨w2, hw2, k2, rfl⟩ := RankThree.PartTwo.Sec14.Res4L34.exists_eq_mul_zpow_of_mem_sup hwx hb
+    have c12 : Commute w1 w2 := RankThreeUC.S15.tiPair_comm hW.1 hw1 hw2
     have cw1x2 : Commute w1 (x ^ k2) := (show Commute w1 x from hwx w1 hw1).zpow_right k2
     have cxw2 : Commute (x ^ k1) w2 := ((show Commute w2 x from hwx w2 hw2).symm).zpow_left k1
     have cxx : Commute (x ^ k1) (x ^ k2) := (Commute.refl x).zpow_zpow k1 k2
@@ -662,7 +568,7 @@ theorem k3_sup_zpowers {p : ℕ} [hp : Fact p.Prime] {W : Subgroup G} {x : G} (h
     exact hA.mul_left hB
   have hexpY : ∀ a ∈ W ⊔ Subgroup.zpowers x, a ^ p = 1 := by
     intro a ha
-    obtain ⟨w1, hw1, k1, rfl⟩ := k3_mem_sup_zpowers hwx ha
+    obtain ⟨w1, hw1, k1, rfl⟩ := RankThree.PartTwo.Sec14.Res4L34.exists_eq_mul_zpow_of_mem_sup hwx ha
     rw [((show Commute w1 x from hwx w1 hw1).zpow_right k1).mul_pow, hW.1.2 w1 hw1, hxzp k1,
       one_mul]
   exact ⟨⟨isMulCommutative_iff.mpr (fun a b => Subtype.ext (hcomm a.1 a.2 b.1 b.2)), hexpY⟩,
@@ -737,9 +643,9 @@ theorem k3_klem {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
       obtain ⟨U, hUQ, hNU, hUel, hUc, hWU⟩ := ih (Nat.card Q + Nat.card Q) (by omega) Q Q W Y
         le_rfl hQp le_rfl Subgroup.le_normalizer hWQ (hQP.trans hPW) hW hYQ hY hYc hWY
       have hWC : ∀ w ∈ W, w ∈ Q ⊓ Subgroup.centralizer (W : Set G) := fun w hw =>
-        ⟨hWQ hw, Subgroup.mem_centralizer_iff.mpr (fun h hh => k3_comm hW.1 hh hw)⟩
+        ⟨hWQ hw, Subgroup.mem_centralizer_iff.mpr (fun h hh => RankThreeUC.S15.tiPair_comm hW.1 hh hw)⟩
       have hUC' : ∀ u ∈ U, u ∈ Q ⊓ Subgroup.centralizer (W : Set G) := fun u hu =>
-        ⟨hUQ hu, Subgroup.mem_centralizer_iff.mpr (fun h hh => k3_comm hUel (hWU hh) hu)⟩
+        ⟨hUQ hu, Subgroup.mem_centralizer_iff.mpr (fun h hh => RankThreeUC.S15.tiPair_comm hUel (hWU hh) hu)⟩
       have hWcent : ∀ w ∈ W, K3Cent (Q ⊓ Subgroup.centralizer (W : Set G)) w := by
         intro w hw d hd
         exact (Subgroup.mem_centralizer_iff.mp hd.2 w hw).symm
@@ -768,7 +674,7 @@ theorem k3_klem {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
       have hWlt : W < T := lt_of_le_of_ne hWT (fun h => by
         rw [h] at hcardT; exact lt_irrefl _ hcardT)
       obtain ⟨S, hWS, hST, hPS, hScard⟩ := k3_step hP hTP hWP hWT hPW
-        (k3T_normalizer (hPC := k3_normalizes_inter hPQ hPW)) hWlt
+        (k3T_normalizer (hPC := Quasithin.le_normalizer_inf_centralizer_of_le hPQ hPW)) hWlt
       have hSc : Nat.card S = p ^ 3 := by rw [hScard, hW.2]; ring
       have hWc : ∀ w ∈ W, ∀ s ∈ S, w * s = s * w := fun w hw s hs =>
         Subgroup.mem_centralizer_iff.mp (hTC (hST hs)).2 w hw
@@ -819,7 +725,7 @@ theorem k3_exists_x {p : ℕ} [hp : Fact p.Prime] {R W E : Subgroup G} (hR : IsP
     intro e he
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    exact k3_comm hE (hWE hw) he
+    exact RankThreeUC.S15.tiPair_comm hE (hWE hw) he
   have hKE : K = E := by
     rw [hK]; exact inf_eq_left.mpr hEC
   have hcardWE : Nat.card W = Nat.card E := by rw [← hKW', hKE]
@@ -896,16 +802,16 @@ theorem input31_three_connected_three
   refine input31_kconnected_iff.2 ⟨(input31_isEkIn_iff.1 hA).1,
     (input31_isEkIn_iff.1 hA).2.1, ?_, (input31_isEkIn_iff.1 hB).1,
     (input31_isEkIn_iff.1 hB).2.1, ?_, Or.inr ⟨DA, DB, hDA, hDB,
-      input31_le_centralizer_of_elemAbelian (input31_isEkIn_iff.1 hA).2.1 hDAA, ?_, ?_⟩⟩
+      le_centralizer_of_comm' (input31_isEkIn_iff.1 hA).2.1 hDAA, ?_, ?_⟩⟩
   · rw [(input31_isEkIn_iff.1 hA).2.2]
     exact Nat.pow_le_pow_right hp.pos (by norm_num)
   · rw [(input31_isEkIn_iff.1 hB).2.2]
     exact Nat.pow_le_pow_right hp.pos (by norm_num)
   · exact Relation.ReflTransGen.tail
       (Relation.ReflTransGen.single (input31_kconnStep_iff.2 ⟨hDA, hNk', hDAN⟩))
-      (input31_kconnStep_iff.2 ⟨hNk', hDB, input31_le_centralizer_symm hDBN⟩)
-  · exact (input31_le_centralizer_of_elemAbelian (input31_isEkIn_iff.1 hB).2.1 hDBB |>
-      input31_le_centralizer_symm)
+      (input31_kconnStep_iff.2 ⟨hNk', hDB, le_centralizer_symm hDBN⟩)
+  · exact (le_centralizer_of_comm' (input31_isEkIn_iff.1 hB).2.1 hDBB |>
+      le_centralizer_symm)
 
 theorem input31_6_of_three
     (hI3 : ∀ (G : Type) [Group G] [Finite G] (p : ℕ), p.Prime → p ≠ 2 →

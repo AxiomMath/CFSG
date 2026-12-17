@@ -3,6 +3,8 @@ module
 public import CFSG.Fischer.Classification.PartIII.Symp.Count
 public import CFSG.Fischer.Classification.PartIII.Symp.Sym
 public import CFSG.Fischer.Classification.Symplectic.Recognition
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -64,7 +66,7 @@ theorem modelAct_mul (φ : H ≃* M) (a b : H) :
     Matrix.mulVec_mulVec]
 
 theorem modelAct_injective (φ : H ≃* M) : Function.Injective (modelAct φ) := fun _ _ h =>
-  φ.injective (Subtype.ext (gl_ext fun x => congrFun h x))
+  φ.injective (Subtype.ext (gl_ext' fun x => congrFun h x))
 
 theorem modelAct_symm (φ : H ≃* M) {g : GL (Fin k) (ZMod 2)} (hg : g ∈ M) :
     modelAct φ (φ.symm ⟨g, hg⟩) = fun x => (g : Matrix (Fin k) (Fin k) (ZMod 2)) *ᵥ x := by
@@ -109,7 +111,7 @@ theorem isSymplecticType_of_o {k : ℕ} {Q : QuadraticForm (ZMod 2) (Fin k → Z
     (fun x y => (QuadraticMap.polarBilin_apply_apply Q x y).symm)
     (fun v _ => by
       rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_self, two_nsmul,
-        zmod2_add_self])
+        two_add_self])
     hmod
 
 theorem isSymplecticType_of_perm {n : ℕ} (φ : H ≃* Equiv.Perm (Fin n))
@@ -189,12 +191,12 @@ theorem false_of_localSp (hH : Hyp G D) (hna : NonabelianCommutator G)
     exact ⟨v, hv, funext h⟩
   have hsurj : ∀ w, w ≠ 0 → ∃ f ∈ LocalImages D d, modelAct φ f = tv b w := by
     intro w hw
-    refine ⟨φ.symm ⟨_, sympTransvectionGL_mem_fischerMatrixGroup (halt := halt) w⟩, ?_, ?_⟩
+    refine ⟨φ.symm ⟨_, sympTransvectionGL_mem_fischerMatrixGroup_aux (halt := halt) w⟩, ?_, ?_⟩
     · rw [hφ, MulEquiv.apply_symm_apply]
-      exact sympTransvectionGL_mem_fischerTransvections hw
+      exact sympTransvectionGL_mem_fischerTransvections_aux hw
     · rw [modelAct_symm]
       funext x
-      exact sympTransvectionGL_mulVec w x
+      exact sympTransvectionGL_mulVec_aux w x
   obtain ⟨s, s', -, -, hss', h⟩ := Pair.exists_four_mul_le_of_tv hH hna hnot hd b hsymm hnd'
     (modelAct φ) (modelAct_mul φ) (modelAct_injective φ) (fun v hv => hv) (fun v _ => halt v)
     hF hsurj
@@ -220,7 +222,7 @@ theorem false_of_localO (hH : Hyp G D) (hna : NonabelianCommutator G)
   have hsymm : ∀ x y, B x y = B y x := fun x y => by
     rw [← hpol, ← hpol, QuadraticMap.polar_comm]
   have halt : ∀ x, B x x = 0 := fun x => by
-    rw [← hpol, QuadraticMap.polar_self, two_nsmul, zmod2_add_self]
+    rw [← hpol, QuadraticMap.polar_self, two_nsmul, two_add_self]
   have hnd' : ∀ x, (∀ y, B y x = 0) → x = 0 := fun x hx =>
     hnd x fun y => by rw [hpol, hsymm]; exact hx y
   have hP0 : ∀ v, Q v = 1 → v ≠ 0 := by

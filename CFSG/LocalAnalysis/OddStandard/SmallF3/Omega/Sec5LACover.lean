@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5LAInd
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5LAModel
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PTInd
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Tab5Cov
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,7 +64,7 @@ theorem sec5la_centralizes_of_mem_normalizer {G : Type} [Group G] [Finite G] {L 
   obtain ⟨ᾱ, hᾱ, hᾱn⟩ := sec5la_exists_induced_aut hρsurj σ hker
   let u : omegaGroup hQ := φ ⟨z, hzL⟩
   have huu : (u : OGroup Q) * u = 1 := by
-    have hzsq : z * z = 1 := t5_mul_self_eq_one_of_orderOf_eq_two hz.1
+    have hzsq : z * z = 1 := mul_self_of_orderOf_eq_two hz.1
     change ((φ ⟨z, hzL⟩ : omegaGroup hQ) : OGroup Q) *
       ((φ ⟨z, hzL⟩ : omegaGroup hQ) : OGroup Q) = 1
     rw [← Subgroup.coe_mul, ← map_mul,

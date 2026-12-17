@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KP10LinearTwo
 public import CFSG.RankThree.PartOne.CTP.StrongPGlue
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -47,17 +50,6 @@ theorem gl2Excl_index_eq_one {n N c p : ℕ} (hc : c = 12 ∨ c = 24 ∨ c = 60)
   unfold Nat.ModEq at hmod
   interval_cases n <;> interval_cases p <;> omega
 
-theorem gl2Excl_mem_of_index_dvd_two {X : Type*} [Group X] {C : Subgroup X} (hC : C.index ∣ 2)
-    {p : ℕ} (hp : Odd p) {x : X} (hx : x ^ p = 1) : x ∈ C := by
-  rcases (Nat.dvd_prime Nat.prime_two).1 hC with h | h
-  · rw [index_eq_one.1 h]
-    exact mem_top x
-  · obtain ⟨k, rfl⟩ := hp
-    have hx' : x = (x ^ 2) ^ (k + 1) := by
-      rw [← pow_mul, show 2 * (k + 1) = 2 * k + 1 + 1 by ring, pow_succ, hx, one_mul]
-    rw [hx']
-    exact pow_mem (sq_mem_of_index_two h x) _
-
 theorem gl2Excl_false_of_index_dvd_two {X : Type*} [Group X] {p : ℕ} {Y : Subgroup X}
     (hY : IsStronglyPEmbedded p Y) (h : Y.index ∣ 2) : False := by
   rcases (Nat.dvd_prime Nat.prime_two).1 h with h | h
@@ -88,7 +80,7 @@ theorem gl2Excl_normal_zpowers {Q : Type*} [Group Q] [Finite Q] {p : ℕ} [Fact 
       exact (Nat.coprime_primes Nat.prime_two hp).2 (Ne.symm hp2)), ha, hb]
   have hxb : Commute (a * b) b := hab.mul_left (Commute.refl b)
   have hxN : zpowers (a * b) ≤ N :=
-    zpowers_le.2 (CFSG.RankThree.PartOne.StrongP.centralizer_singleton_le_normalizer_zpowers b
+    zpowers_le.2 (ggSix_centralizer_le_normalizer_zpowers b
       (mem_centralizer_singleton_iff.2 hxb.eq))
   have hcN : c ∈ N := by
     refine mem_normalizer_fintype fun n hn => ?_
@@ -251,7 +243,7 @@ theorem gl2Excl (r p : ℕ) [Fact r.Prime] [Fact p.Prime]
       exact hrH h
   rcases KP10.exists_comm_of_not_dvd W hrW with ⟨C, hC, hCi⟩ | hW
   ·
-    have hy'C := gl2Excl_mem_of_index_dvd_two hCi (hp.odd_of_ne_two hp2) hy'p
+    have hy'C := mem_of_pow_eq_one_of_index_dvd_two hCi (hp.odd_of_ne_two hp2) hy'p
     have hCY : C ≤ H.subgroupOf W := fun c hc =>
       hcent (mem_centralizer_singleton_iff.2 (hC c hc y' hy'C))
     exact gl2Excl_false_of_index_dvd_two hemb ((index_dvd_of_le hCY).trans hCi)

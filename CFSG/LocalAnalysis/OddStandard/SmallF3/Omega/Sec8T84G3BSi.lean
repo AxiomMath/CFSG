@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3BRq
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3BS4
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -86,7 +89,7 @@ theorem sec8t84g3b_side_exists (hP : Sec8T84FactP) (hS4 : Sec8T84FactS4)
   have hzY : z ∈ Y := hZY hzZ
   refine ⟨z, hzQ, hzY, fun u hu => (Subgroup.mem_centralizer_iff.mp (hZC hzZ) u hu).symm,
     ?_, hz3, hzγ, hzfix⟩
-  exact sec8t84g3b_mem_normalizer_of_conj (sec8t84g3b_conj_sup
+  exact mem_normalizer_of_forall_conj_mem (conj_mem_sup_of_conj_mem
     (fun v hv => Subgroup.mem_sup_left (S.conj_V hzY v hv))
     (fun f hf => Subgroup.mem_sup_right (S.conj_F hzY (sec8t84g3b_Q_le_E0 hzQ) f hf)))
 

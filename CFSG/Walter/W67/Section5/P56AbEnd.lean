@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.W67.Section5.P56AbTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Hall.theorem_14_4_2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -237,9 +238,9 @@ theorem exists_Q {Qbar : Subgroup (MulAut d.V)} (hQbar : Qbar ≤ d.Nbar)
     fun x hx => ⟨⟨x, hVQ hx⟩, hT hx, rfl⟩, T.isPGroup.map _, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective Qpre.subtype_injective, Sylow.card_eq_multiplicity,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same, hcard,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hQcard,
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hQcard,
       ← d.card_ker_mul_card_Nbar, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.card_congr (Subgroup.subgroupOfEquivOfLe d.CV_le_NV).toEquiv]
+      add_apply, Nat.card_congr (Subgroup.subgroupOfEquivOfLe d.CV_le_NV).toEquiv]
   · rintro _ ⟨⟨x, hxN⟩, hxQ, rfl⟩
     obtain ⟨y, -, hy⟩ := hxQ
     have hy' : (y : G) = x := hy
@@ -401,16 +402,16 @@ theorem eq_of_le_of_weak {Q : Subgroup G} (hQN : Q ≤ d.NV) (hVQ : d.V ≤ Q) (
     exact this
   have : Group.IsNilpotent S := hS.isNilpotent
   have hnc := Group.normalizerCondition_of_isNilpotent (G := S) _ hlt
-  obtain ⟨⟨g, hgS⟩, hgN, hgQ⟩ := IsConcreteLE.exists_of_lt hnc
+  obtain ⟨⟨g, hgS⟩, hgN, hgQ⟩ := exists_mem_notMem_of_lt hnc
   have hgNQ : g ∈ Subgroup.normalizer (Q : Set G) := by
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     exact (Subgroup.mem_normalizer_iff.mp hgN ⟨y, hQS hy⟩).mp hy
   have hVg : d.V.map (MulAut.conj g).toMonoidHom ≤ Q := by
     rintro _ ⟨y, hy, rfl⟩
     exact (Subgroup.mem_normalizer_iff.mp hgNQ y).mp (hVQ hy)
   have hgV : g ∈ d.NV := by
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro y hy
     rw [← hweak g hVg]
     exact ⟨y, hy, rfl⟩

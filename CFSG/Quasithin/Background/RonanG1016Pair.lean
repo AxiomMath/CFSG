@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLBasic
 public import CFSG.Quasithin.Background.G93ApplyRestrict
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,34 +13,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.Quasithin
 
 namespace G11
-
-theorem conj_of_odd {G : Type*} [Group G] {s t : G} (hs : s * s = 1) (ht : t * t = 1)
-    (hodd : Odd (orderOf (s * t))) : ∃ n : ℕ, (s * t) ^ n * s * ((s * t) ^ n)⁻¹ = t := by
-  obtain ⟨n, hn⟩ := hodd
-  refine ⟨n, ?_⟩
-  set u := s * t with hu
-  have hm : u ^ (2 * n + 1) = 1 := by rw [← hn]; exact pow_orderOf_eq_one u
-  have hs' : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hsu : s * u * s⁻¹ = u⁻¹ := by
-    rw [hu, mul_inv_rev, ht', hs']
-    calc s * (s * t) * s = (s * s) * t * s := by group
-      _ = t * s := by rw [hs, one_mul]
-  have hsu' : s * u⁻¹ * s⁻¹ = u := by
-    have := congrArg (fun x => x⁻¹) hsu
-    simpa [mul_inv_rev, mul_assoc] using this
-  have hpow : s * (u⁻¹) ^ n * s⁻¹ = u ^ n := by
-    have := map_pow (MulAut.conj s) (u⁻¹) n
-    simp only [MulAut.conj_apply] at this
-    rw [this, hsu']
-  have h2n : u ^ (2 * n) = u⁻¹ := by
-    have : u ^ (2 * n) * u = 1 := by rw [← pow_succ]; exact hm
-    exact eq_inv_of_mul_eq_one_left this
-  have key : s * (u ^ n)⁻¹ * s⁻¹ = u ^ n := by rw [← inv_pow]; exact hpow
-  calc u ^ n * s * (u ^ n)⁻¹ = u ^ n * (s * (u ^ n)⁻¹ * s⁻¹) * s := by group
-    _ = u ^ n * u ^ n * s := by rw [key]
-    _ = u ^ (2 * n) * s := by rw [← pow_add]; congr 2; ring
-    _ = t := by rw [h2n, hu, mul_inv_rev, inv_mul_cancel_right, ht']
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
@@ -71,10 +45,10 @@ theorem odd_orderOf_of_commutes [Finite V] {H : Subgroup (GLV V)} {J : Submodule
       have := congrArg (fun g : ↥J ≃ₗ[ZMod 2] ↥J => g x) hww
       exact this
     have h1 : N (N x) = (x + x) - (w x + w x) := by
-      simp only [hN, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, map_sub, hx]
+      simp only [hN, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, map_sub, hx]
       abel
-    rw [h1, CFSG.ComponentClassification.OutcomeLocal.zmod2_add_self x,
-      CFSG.ComponentClassification.OutcomeLocal.zmod2_add_self (w x), sub_self]
+    rw [h1, f2_add_self x,
+      f2_add_self (w x), sub_self]
   set Km : Submodule (ZMod 2) V := (LinearMap.ker N).map J.subtype with hKm
   have hKminv : Invariant H Km := by
     rintro h hh _ ⟨x, hx, rfl⟩
@@ -88,7 +62,7 @@ theorem odd_orderOf_of_commutes [Finite V] {H : Subgroup (GLV V)} {J : Submodule
       have : w x - x = 0 := hNx
       exact sub_eq_zero.1 this
     show N (restrictEquiv h J (hJ.1.conjSub_eq hh) x) = 0
-    simp only [hN, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
+    simp only [hN, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
     rw [h1, hwx, sub_self]
   rcases hJ.eq_bot_or_eq hKminv (Submodule.map_subtype_le J _) with h0 | h1
   ·

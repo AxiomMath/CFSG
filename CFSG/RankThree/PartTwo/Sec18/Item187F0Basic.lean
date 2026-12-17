@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec18.SylowPlane
 import CFSG.RankThree.PartTwo.Sec18.Transport
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.RankThree.PartTwo.Sec18.Item187Min
+import CFSG.Shared.LocalAnalysis.RankThreeEvenClassification.LocalRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -43,7 +45,7 @@ theorem MinCex.pRank_five_le (hX : MinCex A M H c X) : CFSG.pRank 5 ↥X ≤ 2 :
   have h2 : CFSG.Open.pRank 5 X ≤ CFSG.Open.pRank 5 M :=
     CFSG.RankThreeEvenClassification.Helpers.pRank_mono 5 (by norm_num) (MinCex.le_M hX)
   have h3 : CFSG.Open.pRank 5 M ≤ CFSG.Assembly.RankThreeEven.localRank 5 G :=
-    pRank_le_localRank_of_isTwoLocal (by norm_num) hM2
+    PartOne.Sec12Two.pRank_le_localRank_of_isTwoLocal (by norm_num) hM2
   have h4 : CFSG.Assembly.RankThreeEven.localRank 5 G < 3 :=
     hX.sec18H.toTheoremFourHyp.localRank_lt 5 (by norm_num) (by norm_num)
   omega

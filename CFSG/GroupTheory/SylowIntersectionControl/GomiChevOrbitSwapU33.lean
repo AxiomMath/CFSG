@@ -12,7 +12,6 @@ import CFSG.Quasithin.Recognition.CertU33Phi
 import CFSG.Quasithin.Recognition.CertU33Psu
 import CFSG.GroupTheory.SylowIntersectionControl.GomiChevAtomTransport
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.Reduction
@@ -25,6 +24,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.Quasithin.Background.F2Equiv
 import CFSG.Quasithin.Recognition.CertU33Wreath
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_14
+import CFSG.Shared.Quasithin.Recognition.CertU33DcPG
 
 public section
 
@@ -71,7 +73,7 @@ private theorem conj_mem_u33Stab
 
 private theorem map_eq_self_of_mapsTo {C : Subgroup U33G} {φ : MulAut U33G}
     (h : ∀ x ∈ C, φ x ∈ C) : C.map φ.toMonoidHom = C := by
-  have : Finite U33G := u33Pres_finite_card_le.1
+  have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
   refine Subgroup.eq_of_le_of_card_ge ?_ ?_
   · intro x hx
     obtain ⟨y, hy, rfl⟩ := hx
@@ -134,7 +136,7 @@ private theorem u33_phi'_not_inner_range :
 
 theorem gomiAtomsFixed_u33G :
     GomiAtomsFixed CFSG.Quasithin.U33G := by
-  have : Finite U33G := u33Pres_finite_card_le.1
+  have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hT : IsSylowOf 2 u33T ⊤ := by
     rw [CFSG.ABGLocalTools.isSylowOf_iff, Subgroup.relIndex_top_right]
@@ -145,11 +147,11 @@ theorem gomiAtomsFixed_u33G :
   rcases u33_atom_eq_A_or_B hA with hAB | hAB
   · rw [hAB]
     exact CFSG.GroupTheory.AutomorphismAction.map_eq_of_card_le_two_mul_card_normalizer
-      center_u33G conj_mem_u33Stab card_u33Stab_le u33_normalizer_le_A_or_B u33_phi'_mem_stab
+      LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinG2_center_u33G conj_mem_u33Stab card_u33Stab_le u33_normalizer_le_A_or_B u33_phi'_mem_stab
       u33_phi'_not_inner_range u33_phi'_fixes hα (by simp)
   · rw [hAB]
     exact CFSG.GroupTheory.AutomorphismAction.map_eq_of_card_le_two_mul_card_normalizer
-      center_u33G conj_mem_u33Stab card_u33Stab_le u33_normalizer_le_A_or_B u33_phi'_mem_stab
+      LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinG2_center_u33G conj_mem_u33Stab card_u33Stab_le u33_normalizer_le_A_or_B u33_phi'_mem_stab
       u33_phi'_not_inner_range u33_phi'_fixes hα (by simp)
 
 theorem gomiAtomsFixed_of_psu_three_three
@@ -157,7 +159,7 @@ theorem gomiAtomsFixed_of_psu_three_three
     [Finite K] (hK : CFSG.Open.StatedClassicalModel K .PSU 3 3 1) : GomiAtomsFixed K := by
   obtain ⟨e⟩ := CFSG.Quasithin.SBc17.nonempty_mulEquiv_PSU3_of_isPSU hK
   obtain ⟨e'⟩ := u33Pres_mulEquiv_PSU3
-  have : Finite U33G := u33Pres_finite_card_le.1
+  have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
   exact GomiAtomsFixed.of_mulEquiv (e.trans e'.symm) gomiAtomsFixed_u33G
 
 theorem gomiAtomsFixed_of_lie_twistedA_three

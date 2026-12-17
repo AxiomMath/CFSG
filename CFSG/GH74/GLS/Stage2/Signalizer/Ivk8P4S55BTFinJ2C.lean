@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinJ2A
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinOutC
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55AltHH
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,10 +12,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2
 
 open Subgroup CFSG CFSG.GH74.GLS FinGlue
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer inner_normal)
-
-theorem isPGroup_two {G : Type*} [Group G] {E : Subgroup G} (h : ∀ e ∈ E, e * e = 1) :
-    IsPGroup 2 ↥E :=
-  fun g => ⟨1, by rw [pow_one, pow_two]; exact Subtype.ext (h g g.2)⟩
 
 theorem closure_union {G : Type} [Group G] {U Q : Subgroup G} (hU : IVK.IsFourSubgroup U)
     (hQ : IVK.IsFourSubgroup Q) (hUQ : ∀ u ∈ U, ∀ q ∈ Q, u * q = q * u) :
@@ -77,8 +75,8 @@ theorem finCellB_of_facts {Y : Type} [Group Y] [Finite Y] (hc : center Y = ⊥)
   intro p hp hp2 X U I Q hX hU hQ hQI hUQ _ hIU hUX hIX b hb hbp
   have hfin : Finite (MulAut Y) :=
     Finite.of_injective (fun α : MulAut Y => (α : Y → Y)) DFunLike.coe_injective
-  have hO := FinOut.card_outer_le hc hidx
-  have hInj := conj_injective_of_center' hc
+  have hO := Quasithin.H13.KGSpor726.card_outer_le_two_of_card_mulAut_le hc hidx
+  have hInj := conj_inj_of_center_bot hc
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hinner : ∀ x : MulAut Y, orderOf x = p → ∃ y : Y, MulAut.conj y = x ∧ orderOf y = p := by
@@ -107,7 +105,7 @@ theorem finCellB_of_facts {Y : Type} [Group Y] [Finite Y] (hc : center Y = ⊥)
     obtain ⟨a, a', hw⟩ := h3 y hy
     obtain ⟨E, -, hEc, hEe, hEn, e, heE, hen⟩ := AltHH.klein_abstract ⊤ (mem_top a)
       (mem_top a') hw.1 hw.2.1 hw.2.2.1 hw.2.2.2.1 hw.2.2.2.2.1 hw.2.2.2.2.2
-    exact ⟨2, Nat.prime_two, by norm_num, E, isPGroup_two hEe, fun _ => hEc,
+    exact ⟨2, Nat.prime_two, by norm_num, E, isPGroup_of_mul_self hEe, fun _ => hEc,
       fun z hz => by rw [MulAut.conj_apply]; exact hEn z hz, e, heE,
       by rw [MulAut.conj_apply]; exact hen⟩
   exfalso
@@ -148,7 +146,7 @@ theorem finCellB_of_facts {Y : Type} [Group Y] [Finite Y] (hc : center Y = ⊥)
   have hF8 : 8 ∣ Nat.card ↥(closure ((U : Set (MulAut Y)) ∪ Q) ⊓
       centralizer ({x} : Set (MulAut Y))) := by
     obtain ⟨j, hj⟩ := (IsPGroup.iff_card (p := 2)).1
-      (isPGroup_two (E := closure ((U : Set (MulAut Y)) ∪ Q) ⊓
+      (isPGroup_of_mul_self (A := closure ((U : Set (MulAut Y)) ∪ Q) ⊓
         centralizer ({x} : Set (MulAut Y))) fun e he => hEe e (mem_inf.mp he).1)
     have h8 : 8 ≤ 2 ^ j := by
       rw [← hj]

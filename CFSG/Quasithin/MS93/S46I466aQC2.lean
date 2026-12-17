@@ -9,6 +9,9 @@ public import CFSG.Quasithin.MS93.S46I469Crit
 public import CFSG.Quasithin.MS93.S4A44Lin
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Quasithin.MS93.S4A44Stmt
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -53,12 +56,6 @@ section Gen
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} (h : PUHyp M T L)
   (hb4 : critDist (puAmalgam h.le) = 4)
 
-theorem zv_le_vv_of_dist {z τ : Vtx (puAmalgam h.le)}
-    (hτ : (puAmalgam h.le).treeGraph.dist z τ ≤ 2) :
-    Zv (puAmalgam h.le) τ ≤ Vv _ z :=
-  le_iSup₂_of_le (f := fun τ (_ : τ ∈ {τ : Vtx (puAmalgam h.le) |
-    (puAmalgam h.le).treeGraph.dist z τ ≤ 2}) => Zv (puAmalgam h.le) τ) τ hτ le_rfl
-
 include h hb4 in
 theorem isCritical_of_not_commute {z ρ ρ' : Vtx (puAmalgam h.le)} (hz : IsMVtx _ z)
     (hρ : (puAmalgam h.le).treeGraph.dist z ρ ≤ 2)
@@ -74,7 +71,7 @@ theorem isCritical_of_not_commute {z ρ ρ' : Vtx (puAmalgam h.le)} (hz : IsMVtx
       c ∈ Zv (puAmalgam h.le) τ → d ∈ Zv (puAmalgam h.le) τ' → d * c = c * d := by
     intro τ τ' c d hτ hτ' hc hd
     exact Subgroup.mem_centralizer_iff.mp (zm_le_centralizer_qv _ h20 hz
-      (zv_le_zm_of_dist_le_one h hz hτ hc)) d (hVQ (zv_le_vv_of_dist h hτ' hd))
+      (zv_le_zm_of_dist_le_one h hz hτ hc)) d (hVQ (S4A.zv_le_vv h hτ' hd))
   have h2 : (puAmalgam h.le).treeGraph.dist z ρ = 2 := by
     by_contra hne
     exact hab (hd (by omega) hρ' ha hb).symm
@@ -174,7 +171,7 @@ theorem commutator_zm_vv_le {μ ν z : Vtx (puAmalgam h.le)} (hc : IsCritical (p
     have hle : Vv (puAmalgam h.le) z ≤ commModRight (Vv _ z) _ hVn a := by
       refine iSup₂_le fun τ hτ => ?_
       intro b hb
-      refine ⟨zv_le_vv_of_dist h hτ hb, ?_⟩
+      refine ⟨S4A.zv_le_vv h hτ hb, ?_⟩
       by_contra hnot
       have hnz : ⁅a, b⁆ ∉ Zloc h.le L z := fun hm => hnot (Subgroup.mem_sup_right hm)
       have hne : a * b ≠ b * a := fun he =>
@@ -210,7 +207,7 @@ theorem sup_zloc_eq {μ ν z : Vtx (puAmalgam h.le)} (hc : IsCritical (puAmalgam
   have hdν : (puAmalgam h.le).treeGraph.dist z ν = 2 := by
     rw [← hz]
     exact dist_geo_crit_right hb4 hc (by norm_num)
-  have := zv_le_vv_of_dist h (le_of_eq hdν)
+  have := S4A.zv_le_vv h (le_of_eq hdν)
   rwa [zv_of_isMVtx _ (hc.isMVtx_right _ h.hyp20)] at this
 
 include h hφ hC hb4 hS h464 hsq in
@@ -273,7 +270,7 @@ theorem exists_conj_natImage_zm_eq_rootGroup {z μ' : Vtx (puAmalgam h.le)}
   have hb0 := h.critDist_pos
   have hzr : (puAmalgam h.le).treeGraph.Adj z (geo _ z μ' 1) := adj_geo_one_of_isCritical _ hb0 hc
   obtain ⟨hE, hR, -, -⟩ := card_natImage_zm_of_lt h hφ hC hc (hS z _ hc.1 hzr) hψ
-  have hq2 := two_le_card_field (F := F)
+  have hq2 := RankThree.GF2n.Stroth80.Sp6NoEmb.two_le_card (F := F)
   have hw1 : Module.finrank F (commN (natImage ψ (ZM (puAmalgam h.le) μ'))) = 1 := by
     rw [h2] at hR
     exact Nat.pow_right_injective hq2 (hR.symm.trans (pow_one _).symm)
@@ -322,10 +319,10 @@ theorem relIndex_centralizer_zm_lt {z μ' : Vtx (puAmalgam h.le)}
   have hμC : Qv (puAmalgam h.le) μ' ≤
       Subgroup.centralizer (ZM (puAmalgam h.le) μ' : Set (puAmalgam h.le).Universal) :=
     Subgroup.le_centralizer_iff.mp (zm_le_centralizer_qv _ h20 hμ')
-  have := finite_stab h hz
+  have := S310.finite_stab_of_isMVtx h hz
   have hVs : Vv (puAmalgam h.le) z ≤ stab _ z := (vv_le_qv h hb2 hz).trans (qv_le_stab _ z)
   have hrs : Qv (puAmalgam h.le) (geo _ z μ' 1) ≤ stab _ z := qv_le_stab_of_adj _ hr1.symm
-  have : Finite ↥(stab (puAmalgam h.le) μ') := finite_stab h hμ'
+  have : Finite ↥(stab (puAmalgam h.le) μ') := S310.finite_stab_of_isMVtx h hμ'
   have hss : Qv (puAmalgam h.le) (geo _ z μ' 3) ≤ stab _ μ' := qv_le_stab_of_adj _ hsμ
   have e := Subgroup.relIndex_inf_mul_relIndex (Qv (puAmalgam h.le) μ') (Qv _ (geo _ z μ' 2))
     (Vv (puAmalgam h.le) z)
@@ -371,7 +368,7 @@ theorem commutator_vv_le_zloc (hq : 4 ≤ Fintype.card F)
   have hb2 : 2 < critDist (puAmalgam h.le) := by omega
   have hVQ := vv_le_qv h hb2 hz
   have hVs : Vv (puAmalgam h.le) z ≤ stab _ z := hVQ.trans (qv_le_stab _ z)
-  have := finite_stab h hz
+  have := S310.finite_stab_of_isMVtx h hz
   have : Finite ↥(Vv (puAmalgam h.le) z) :=
     Finite.of_injective _ (Subgroup.inclusion_injective hVs)
   have hZn : stab (puAmalgam h.le) z ≤ Subgroup.normalizer (Zloc h.le L z : Set _) :=
@@ -418,7 +415,7 @@ theorem commutator_vv_le_zloc (hq : 4 ≤ Fintype.card F)
   obtain ⟨w, hwV, haw⟩ : ∃ w ∈ Vv (puAmalgam h.le) z, ⁅a, w⁆ ∉ Zloc h.le L z := by
     by_contra hno
     push Not at hno
-    exact haR ⟨zv_le_vv_of_dist h hρ₁ haW, hno⟩
+    exact haR ⟨S4A.zv_le_vv h hρ₁ haW, hno⟩
   have hd₁ : (puAmalgam h.le).treeGraph.dist z ρ₁ = 2 := by
     by_contra hne
     apply haw
@@ -451,7 +448,7 @@ theorem commutator_vv_le_zloc (hq : 4 ≤ Fintype.card F)
         v * ζ = ζ * v := fun v hv ζ hζ =>
       Subgroup.mem_centralizer_iff.mp (zloc_le_centralizer_stab h hfull hz hζ) v
         (puTrans_le_stab h.le _ z (usup_le_uloc h hfull hz hzr₁ hv))
-    obtain ⟨v, hv, ζ, hζ, he⟩ := exists_mul_of_mem_sup_of_commute hc (hlab₁ hu)
+    obtain ⟨v, hv, ζ, hζ, he⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hlab₁ hu)
     have hζU : ζ ∈ Uloc h.le L z := by
       have e : ζ = v⁻¹ * u := by rw [he]; group
       rw [e]
@@ -532,10 +529,10 @@ theorem commutator_vv_le_zloc (hq : 4 ≤ Fintype.card F)
     show ¬ Zv (puAmalgam h.le) ((k : (puAmalgam h.le).Universal) • ρ₁) ≤ _
     rw [zv_smul]
     exact not_map_conj_le_radModSub (stab_le_normalizer_vv h z k.2) (hZn k.2)
-      (zv_le_vv_of_dist h hρ₁) hρ₁R
+      (S4A.zv_le_vv h hρ₁) hρ₁R
   have hcount := two_pow_card_le_relIndex_centralizer h𝔷
     (fun i : ↥{τ : Vtx (puAmalgam h.le) | (puAmalgam h.le).treeGraph.dist z τ ≤ 2} =>
-      Zv (puAmalgam h.le) i.1) (fun i => zv_le_vv_of_dist h i.2) hgen
+      Zv (puAmalgam h.le) i.1) (fun i => S4A.zv_le_vv h i.2) hgen
     (fun i => ⁅Zv (puAmalgam h.le) i.1, Vv _ z⁆ ⊔ Zloc h.le L z) hKP hX𝔷 hperm 𝒪 hO1 hO2
   have hup := relIndex_centralizer_zm_lt h hb4 hS hc'
   have h2O : 2 ^ (Fintype.card F * (Fintype.card F - 1)) ≤ 2 ^ 𝒪.card :=

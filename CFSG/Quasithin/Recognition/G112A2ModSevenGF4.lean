@@ -47,25 +47,6 @@ section Field4
 
 variable {K : Type} [Field K]
 
-theorem g112A2Seven_mem_cases [Finite K] (hK : Nat.card K = 4) {ω : K}
-    (hω : ω ^ 2 + ω + 1 = 0) (c : K) : c = 0 ∨ c = 1 ∨ c = ω ∨ c = ω ^ 2 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h4 : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have hc4 : c ^ 4 = c := by
-    have := FiniteField.pow_card c
-    rw [h4] at this
-    exact this
-  have key : c * (c - 1) * (c - ω) * (c - ω ^ 2) = 0 := by
-    linear_combination hc4 + (c ^ 2 - c ^ 3 + (ω - 1) * (c ^ 2 - c)) * hω
-  rcases mul_eq_zero.mp key with h | h
-  · rcases mul_eq_zero.mp h with h | h
-    · rcases mul_eq_zero.mp h with h | h
-      · exact Or.inl h
-      · exact Or.inr (Or.inl (sub_eq_zero.mp h))
-    · exact Or.inr (Or.inr (Or.inl (sub_eq_zero.mp h)))
-  · exact Or.inr (Or.inr (Or.inr (sub_eq_zero.mp h)))
-
 theorem g112A2Seven_exists_omega [Finite K] (hK : Nat.card K = 4) :
     ∃ ω : K, ω ^ 2 + ω + 1 = 0 ∧ ω ≠ 0 ∧ ω ≠ 1 := by
   classical
@@ -106,15 +87,6 @@ theorem g112A2Seven_sq_surj [Finite K] (h2 : (2 : K) = 0) :
     linear_combination h0 + (ν * ν - μ * ν) * h2
   exact sub_eq_zero.mp (mul_self_eq_zero.mp h')
 
-theorem g112A2Seven_finrank_gf4 [Algebra (ZMod 2) K] [Finite K] (hK : Nat.card K = 4) :
-    Module.finrank (ZMod 2) K = 2 := by
-  have h := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := K)
-  rw [Nat.card_zmod, hK] at h
-  have h' : (2 : ℕ) ^ Module.finrank (ZMod 2) K = 2 ^ 2 := by
-    rw [← h]
-    norm_num
-  exact Nat.pow_right_injective (le_refl 2) h'
-
 end Field4
 
 section Scalars
@@ -137,7 +109,7 @@ theorem g112A2Seven_finrank_range_ge_four_of_semilinear {M : Type} [AddCommGroup
   have hfix : ∀ b ∈ LinearMap.ker (t.toLinearMap - LinearMap.id), t b = b := by
     intro b hb
     have h1 := LinearMap.mem_ker.mp hb
-    simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply] at h1
+    simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply] at h1
     exact sub_eq_zero.mp h1
   let Φ : (LinearMap.ker (t.toLinearMap - LinearMap.id) × LinearMap.ker (t.toLinearMap - LinearMap.id))
       →ₗ[ZMod 2] M :=

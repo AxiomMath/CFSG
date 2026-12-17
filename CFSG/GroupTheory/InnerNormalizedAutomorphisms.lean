@@ -1,28 +1,13 @@
 module
 
 public import CFSG.Walter.Bender1970.S3.Coprime
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.InnerNormalizedAutomorphisms
 
 variable {X : Type} [Group X]
-
-theorem mem_center_of_conj_eq_one {z : X} (hz : MulAut.conj z = 1) :
-    z ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h1 : z * g * z⁻¹ = g := by
-    have := congrArg (fun τ : MulAut X => τ g) hz
-    simpa [MulAut.conj_apply] using this
-  calc g * z = z * g * z⁻¹ * z := by rw [h1]
-    _ = z * g := by group
-
-theorem mul_conj_mul_inv_eq (t : MulAut X) (x : X) :
-    t * MulAut.conj x * t⁻¹ = MulAut.conj (t x) := by
-  ext g
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-  rw [show t (t⁻¹ g) = g from MulEquiv.apply_symm_apply t g]
 
 variable [Finite X]
 
@@ -34,7 +19,7 @@ theorem isPGroup_comap_conj {T : Subgroup (MulAut X)}
     intro x y hxy
     have h1 : MulAut.conj (x * y⁻¹) = 1 := by
       rw [map_mul, map_inv, hxy, mul_inv_cancel]
-    have h2 := mem_center_of_conj_eq_one h1
+    have h2 := ii4_mem_center_of_conj_eq_one h1
     rw [hZ, Subgroup.mem_bot] at h2
     exact mul_inv_eq_one.mp h2
   intro y
@@ -98,7 +83,7 @@ theorem fixed_of_mem {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
   refine ⟨hinn, fun t ht b hb => ?_⟩
   have h2 : MulAut.conj (b * (t b)⁻¹) ∈ T := by
     have hct : MulAut.conj (t b) = t * MulAut.conj b * t⁻¹ := by
-      rw [← mul_conj_mul_inv_eq t b]
+      rw [← mul_conj_mul_inv t b]
     rw [map_mul, map_inv, hct]
     rw [show MulAut.conj b * (t * MulAut.conj b * t⁻¹)⁻¹ =
       MulAut.conj b * t * (MulAut.conj b)⁻¹ * t⁻¹ by group]

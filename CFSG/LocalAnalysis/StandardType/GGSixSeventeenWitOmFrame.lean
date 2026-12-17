@@ -221,13 +221,6 @@ section Transport
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
   {p : ℕ} {A : Subgroup (GL (Fin d) K)}
 
-omit [Finite K] [CharP K 2] in
-theorem matrixLinearIso_apply_eq_glin (g : GL (Fin d) K) (v : Fin d → K) :
-    CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear.matrixLinearIso g v =
-      glin g v := by
-  rw [glin_apply]
-  rfl
-
 theorem exists_frame_of_genMax
     (hA : GenMax (polB Q) (CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear.matrixDerived
       Q) p A) :
@@ -239,7 +232,7 @@ theorem exists_frame_of_genMax
   set m := CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear.matrixLinearIso
     (d := d) (K := K) with hm
   have hm' : ∀ (g : GL (Fin d) K) (v : Fin d → K), m g v = glin g v :=
-    matrixLinearIso_apply_eq_glin
+    WitOmBlk.matrixLinearIso_apply
   refine ⟨r, ⟨{
     ι := m.toMonoidHom.comp ι₀
     U := U

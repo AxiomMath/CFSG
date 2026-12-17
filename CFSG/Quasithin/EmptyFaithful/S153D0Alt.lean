@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153D0Two
 public import CFSG.Quasithin.EmptyFaithful.S153D0Pair
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
@@ -83,7 +84,7 @@ theorem Zstar_structure (h113 : StageLemma14113) (h : Hyp153 G T Mc M) {A B : OT
   · exact Or.inl (Zstar_eq_bot_of_pCore h hO)
   · right
     obtain ⟨φ, -⟩ := exists_mulEquiv_imageOTwoQuot (Y153_le Mc M) (le_normalizer_Y153 Mc M)
-    have hP' : IsPOnePlusTwo 3 ↥Ys := A36B.isPOnePlusTwo_of_mulEquiv φ hP
+    have hP' : IsPOnePlusTwo 3 ↥Ys := isPOnePlusTwo_of_mulEquiv φ hP
     have hZY : ZstarOf h ≤ Ys := fun c hc => hc.2
     have hz1 : ⁅A, B⁆ ≠ 1 := by
       intro hz1

@@ -8,13 +8,9 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Yardstones.Md0ec50421ce4 CFSG.HardMathSupport.Solomon.Coordinator
 
-theorem sf5_lieIndexChar_eq_characteristic (d : TauCeti.LieTypeIndex) :
-    lieIndexChar d = d.characteristic := by
-  cases d <;> simp [lieIndexChar]
-
 theorem sf5_isChevIndexOfChar {p : ℕ} (d : TauCeti.LieTypeIndex) (h : d.characteristic = p) :
     IsChevIndexOfChar p d := by
-  have hl : lieIndexChar d = p := (sf5_lieIndexChar_eq_characteristic d).trans h
+  have hl : lieIndexChar d = p := (YS08.LieQ.lieIndexChar_eq_characteristic d).trans h
   cases d with
   | A n r =>
     rcases n with _ | _ | n

@@ -3,6 +3,7 @@ module
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.NoncommRing
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.ClassicalInvolution.Asc77.T7T
 open scoped MatrixGroups
 
 variable {F : Type} [Field F]
-
-theorem sq_eq_trace_smul_sub_det (M : Matrix (Fin 2) (Fin 2) F) :
-    M * M = M.trace • M - M.det • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Matrix.trace_fin_two, Matrix.det_fin_two, Fin.sum_univ_two] <;> ring
 
 theorem det_sub_one {w : Matrix (Fin 2) (Fin 2) F} (hw : w.det = 1) :
     (w - 1).det = 2 - w.trace := by
@@ -50,8 +45,8 @@ theorem eq_or_mul_eq_one_of_trace_eq {x y : SL(2, F)} (h2 : (2 : F) ≠ 0) {m : 
     simpa using this
   have hXd : X.det = 1 := x.det_coe
   have hYd : Y.det = 1 := y.det_coe
-  have hXc := sq_eq_trace_smul_sub_det X
-  have hYc := sq_eq_trace_smul_sub_det Y
+  have hXc := fin_two_mul_self X
+  have hYc := fin_two_mul_self Y
   rw [hXd, one_smul] at hXc
   rw [hYd, one_smul] at hYc
   rw [← ht] at hYc
@@ -70,7 +65,7 @@ theorem eq_or_mul_eq_one_of_trace_eq {x y : SL(2, F)} (h2 : (2 : F) ≠ 0) {m : 
       have := det_sub_one hWd
       rw [hdet] at this
       linear_combination this
-    have hWc := sq_eq_trace_smul_sub_det W
+    have hWc := fin_two_mul_self W
     rw [hWd, htr, one_smul] at hWc
     have hN : (W - 1) * (W - 1) = 0 := by
       have : (W - 1) * (W - 1) = W * W - 2 • W + 1 := by noncomm_ring

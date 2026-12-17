@@ -3,6 +3,11 @@ module
 public import CFSG.FeitThompson.Definitions.LocalTypesIIThroughV
 import CFSG.FeitThompson.OddOrder.LocalTypesConjugationInvariant
 import CFSG.FeitThompson.Foundations.SolvableHallConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson
 
@@ -16,22 +21,11 @@ open Subgroup Pointwise
 variable {G : Type*} [Group G] [Finite G] {M E E' W₁ W₂ W₁' W₂' : Subgroup G}
 
 omit [Finite G] in
-private theorem conj_smul_eq_map_conj_aux {X : Type*} [Group X] (g : X) (S : Subgroup X) :
-    MulAut.conj g • S = S.map (MulAut.conj g : X →* X) := by
-  rw [Subgroup.pointwise_smul_def]
-  rfl
-
-omit [Finite G] in
 private theorem map_subtype_map_conj {K : Subgroup G} (r : K) (S : Subgroup K) :
     (S.map (MulAut.conj r : K →* K)).map K.subtype
       = (S.map K.subtype).map (MulAut.conj (r : G) : G →* G) := by
   rw [Subgroup.map_map, Subgroup.map_map]
   congr 1
-
-omit [Finite G] in
-private theorem map_conj_eq_self {A : Subgroup G} {g : G} (hg : g ∈ A) :
-    A.map (MulAut.conj g : G →* G) = A :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.1 (Subgroup.le_normalizer hg)
 
 omit [Finite G] in
 private theorem normalizer_map_conj_le_iff {A B : Subgroup G} {g : G} (hgB : g ∈ B) :
@@ -46,13 +40,6 @@ private theorem normalizer_map_conj_le_iff {A B : Subgroup G} {g : G} (hgB : g �
   · intro h y hy
     obtain ⟨x, hx, rfl⟩ := hy
     simpa [MulAut.conj_apply] using B.mul_mem (B.mul_mem hgB (h hx)) (B.inv_mem hgB)
-
-omit [Finite G] in
-private theorem isSolvable_commutator_of_isSolvable {M : Subgroup G} (h : Group.IsSolvable M) :
-    Group.IsSolvable (⁅M, M⁆ : Subgroup G) := by
-  have := h
-  exact Group.isSolvable_of_isSolvable_injective
-    (Subgroup.inclusion_injective (Subgroup.commutator_le_self M))
 
 namespace IsWitnessedPConfiguration
 
@@ -106,7 +93,7 @@ theorem exists_mem_commutator_map_conj_eq (hc : IsWitnessedPConfiguration M E W�
     (hc.isHallSubgroup_subgroupOf_E rfl)
   refine ⟨(x : G), x.2, ?_⟩
   have h := congrArg (Subgroup.map (⁅M, M⁆ : Subgroup G).subtype) hx
-  rwa [conj_smul_eq_map_conj_aux, map_subtype_map_conj,
+  rwa [conj_smul_eq_map_conj, map_subtype_map_conj,
     Subgroup.map_subgroupOf_eq_of_le hc'.le_commutator_E,
     Subgroup.map_subgroupOf_eq_of_le hc.le_commutator_E] at h
 
@@ -130,10 +117,10 @@ theorem IsTypeII.clauses_of_isWitnessedPConfiguration (h : IsTypeII M)
   obtain ⟨E', W₁', W₂', hc0, hE', habel', hnorm', hfrob', hhall⟩ :=
     h.exists_isPConfigurationIIToIV
   obtain ⟨g, hg, hgE⟩ := hc.exists_mem_commutator_map_conj_eq hc0.isWitnessedPConfiguration
-    (isSolvable_commutator_of_isSolvable hsolv)
+    (isSolvable_commutator_self hsolv)
   have hgM : g ∈ M := Subgroup.commutator_le_self M hg
   have hMconj : (⁅M, M⁆ : Subgroup G).map (MulAut.conj g : G →* G) = ⁅M, M⁆ :=
-    map_conj_eq_self hg
+    map_conj_eq_self_of_mem_k hg
   refine ⟨hc0.of_isWitnessedPConfiguration hc, ?_, ?_, ?_, ?_, hhall⟩
   · rw [← hgE, Ne, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj g).injective]; exact hE'
   · have := habel'; rw [← hgE]; exact Subgroup.map_isMulCommutative _ _
@@ -157,7 +144,7 @@ theorem IsTypeIII.clauses_of_isWitnessedPConfiguration (h : IsTypeIII M)
       normalizer (E : Set G) ≤ M := by
   obtain ⟨E', W₁', W₂', hc0, hE', habel', hnorm'⟩ := h.exists_isPConfigurationIIToIV
   obtain ⟨g, hg, hgE⟩ := hc.exists_mem_commutator_map_conj_eq hc0.isWitnessedPConfiguration
-    (isSolvable_commutator_of_isSolvable hsolv)
+    (isSolvable_commutator_self hsolv)
   have hgM : g ∈ M := Subgroup.commutator_le_self M hg
   refine ⟨hc0.of_isWitnessedPConfiguration hc, ?_, ?_, ?_⟩
   · rw [← hgE, Ne, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj g).injective]; exact hE'
@@ -178,7 +165,7 @@ theorem IsTypeIV.clauses_of_isWitnessedPConfiguration (h : IsTypeIV M)
       normalizer (E : Set G) ≤ M := by
   obtain ⟨E', W₁', W₂', hc0, habel', hnorm'⟩ := h.exists_isPConfigurationIIToIV
   obtain ⟨g, hg, hgE⟩ := hc.exists_mem_commutator_map_conj_eq hc0.isWitnessedPConfiguration
-    (isSolvable_commutator_of_isSolvable hsolv)
+    (isSolvable_commutator_self hsolv)
   have hgM : g ∈ M := Subgroup.commutator_le_self M hg
   refine ⟨hc0.of_isWitnessedPConfiguration hc, ?_, ?_⟩
   · exact fun hcm =>
@@ -204,7 +191,7 @@ theorem IsTypeV.clauses_of_isWitnessedPConfiguration (h : IsTypeV M)
             Nat.card (pCore r (hallCore M)) = r ^ 3 ∧ Nat.card W₁ ∣ r + 1)) := by
   obtain ⟨W₁', W₂', hc0, halt⟩ := h.exists_isWitnessedPConfiguration
   obtain ⟨g, -, hgE⟩ :=
-    hc.exists_mem_commutator_map_conj_eq hc0 (isSolvable_commutator_of_isSolvable hsolv)
+    hc.exists_mem_commutator_map_conj_eq hc0 (isSolvable_commutator_self hsolv)
   refine ⟨by rw [← hgE, Subgroup.map_bot], ?_⟩
   rw [hc.natCard_W₁_eq hc0]
   exact halt

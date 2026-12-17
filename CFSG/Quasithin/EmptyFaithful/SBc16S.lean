@@ -31,12 +31,12 @@ theorem conjSub_conjSub_eq_of_mem_cComp {Y K₁ : Subgroup G} {s : G} (hK₁ : K
   have hK₃ : conjSub s (conjSub s K₁) ∈ cComp Y := conjSub_mem_cComp_of_mem hK₂ hsY
   have hle : conjSub s (conjSub s K₁) ≤ K₁ ⊔ conjSub s K₁ :=
     calc conjSub s (conjSub s K₁) ≤ conjSub s (K₁ ⊔ conjSub s K₁) := conjSub_mono s le_sup_right
-      _ = K₁ ⊔ conjSub s K₁ := conjSub_eq_of_mem_normalizer (hYN hsY)
+      _ = K₁ ⊔ conjSub s K₁ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hYN hsY)
   rcases SBc13.eq_or_eq_of_mem_cComp_of_le_sup hK₁ hK₂ hK₃ hle with h | h
   · exact h
   · exfalso
     have h' : conjSub s (conjSub s K₁) = conjSub s K₁ := h
-    exact hsN (CosetGeom.mem_normalizer_of_conjSub_eq ((conjSub_inj s).mp h'))
+    exact hsN (SBc13.mem_normalizer_of_conjSub_eq_self ((conjSub_inj s).mp h'))
 
 end Aux
 
@@ -91,9 +91,9 @@ theorem input14615SetupFourP_of_R (h : Input14615SetupFourR) : Input14615SetupFo
       refine ⟨hK₂, by rw [hss]; exact hK₁, by rw [hss, sup_comm]; exact hK, ?_, ?_⟩
       · intro hN
         apply hsN
-        have h4 := conjSub_eq_of_mem_normalizer hN
+        have h4 := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hN
         rw [hss] at h4
-        exact CosetGeom.mem_normalizer_of_conjSub_eq h4.symm
+        exact SBc13.mem_normalizer_of_conjSub_eq_self h4.symm
       · obtain ⟨e₁⟩ := hiso₁
         exact ⟨(oTwoQuotConjEquiv s K₁).symm.trans e₁⟩
   exact ⟨K₁', conjSub s K₁', s,
@@ -104,7 +104,7 @@ theorem input14615SetupFourP_of_R (h : Input14615SetupFourR) : Input14615SetupFo
       oTwo₁ := h1
       oTwo₂ := h2
       cent := h3
-      perf₂ := C2Nine.oTwoUpper_eq_of_perfect (perfect_of_mem_cComp key.2.1)
+      perf₂ := H13.A5.oTwoUpper_eq_of_perfect' (perfect_of_mem_cComp key.2.1)
       shape := Or.inl ⟨key.1, key.2.1, hII, key.2.2.2.2⟩ }⟩
 
 end SBc16

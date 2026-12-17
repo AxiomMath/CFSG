@@ -48,7 +48,7 @@ theorem map_inSubgroup_pCore_centralizer_le (f : H →* K) (hf : Function.Surjec
     (hcen : f.ker ≤ Subgroup.center H) (h : H) :
     (inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ({h} : Set H))).map f ≤
       inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ({f h} : Set K)) := by
-  refine SteinbergBY.le_inSubgroup_pCore ((SteinbergBY.isPGroup_inSubgroup_pCore 2 _).map f)
+  refine SteinbergBY.le_inSubgroup_pCore ((LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _).map f)
     ?_ ?_
   · rintro _ ⟨y, hy, rfl⟩
     have hyc := SteinbergBY.inSubgroup_pCore_le 2 _ hy
@@ -170,11 +170,11 @@ theorem twoCoreAlpha_le_pCore_of_map [Finite H] [Finite K] (f : H →* K)
       (congrArg Subtype.val (hPc.is_comm.comm ⟨x, hx⟩ ⟨b, hb⟩))
   have hPN : ∀ b ∈ P, P ≤ Subgroup.normalizer
       (inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ({b} : Set H)) : Set H) := fun b hb =>
-    (hPC b hb).trans (SteinbergBY.le_normalizer_inSubgroup_pCore 2 _)
+    (hPC b hb).trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _)
   refine sup_le ?_ ?_
   · refine iSup_le fun b => iSup_le fun hb => iSup_le fun hb1 => ?_
     have hle := Subgroup.le_normalizer_iff_commutator_le_left.mp (hPN b hb)
-    refine le_pCore_of_map_le f hcen ((SteinbergBY.isPGroup_inSubgroup_pCore 2 _).to_le hle) ?_
+    refine le_pCore_of_map_le f hcen ((LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _).to_le hle) ?_
     refine le_trans ?_ hα
     refine le_trans ?_ (twoCoreJ_le_twoCoreAlpha _)
     refine le_trans ?_ (map_twoCoreJ_le f hf hcen hdisj)
@@ -182,7 +182,7 @@ theorem twoCoreAlpha_le_pCore_of_map [Finite H] [Finite K] (f : H →* K)
   · obtain ⟨⟨b₀, hb₀⟩, hb₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hP
     have hb₀1' : b₀ ≠ 1 := fun h => hb₀1 (Subtype.ext h)
     have hX2 : IsPGroup 2 (twoCoreX P) :=
-      (SteinbergBY.isPGroup_inSubgroup_pCore 2 _).to_le fun x hx =>
+      (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _).to_le fun x hx =>
         mem_twoCoreX_iff.mp hx b₀ hb₀ hb₀1'
     exact le_pCore_of_map_le f hcen hX2
       ((map_twoCoreX_le f hf hcen P).trans ((twoCoreX_le_twoCoreAlpha _).trans hα))

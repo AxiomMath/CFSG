@@ -12,34 +12,19 @@ namespace CFSG.Sporadic.Th.Max3.Rank
 
 open CFSG.Sporadic.Th.Native CFSG.Certificates
 
-theorem eq_one_or_eq_z
-    {w : J} (hw : w ∈ Subgroup.zpowers z) : w = 1 ∨ w = z := by
-  obtain ⟨b, hb⟩ := (ExtraspecialNF.mem_zpowers_iff_exists symplectic_rel).1 hw
-  rcases ExtraspecialNF.zmod_two_cases b with rfl | rfl
-  · left
-    rw [← hb, ZMod.val_zero, pow_zero]
-  · right
-    rw [← hb, ExtraspecialNF.val_one_two, pow_one]
-
-private theorem mul_comm_of_isElemAbelian {G : Type*} [Group G] {p : ℕ} {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian p E) {a b : G} (ha : a ∈ E) (hb : b ∈ E) :
-    a * b = b * a := by
-  have := hE.1
-  exact setLike_mul_comm ha hb
-
 theorem card_le_of_le_Q
     {E : Subgroup J} (hEQ : E ≤ Q) (hE : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) : Nat.card E ≤ 32 := by
   refine CFSG.Quasithin.D4Hex.card_abelian_le_32 (z := z) card_Q (fun a ha b hb => ?_)
     (fun w hw hc => ?_) hEQ hE
   · have h := AltQuot.comm_mem_zpowers ha hb
     rw [commutatorElement_def] at h
-    exact eq_one_or_eq_z h
+    exact ThI301.eq_one_or_eq_z_of_mem_zpowers h
   · have hcen : (⟨w, hw⟩ : Q) ∈ Subgroup.center Q := by
       rw [Subgroup.mem_center_iff]
       intro g
       exact Subtype.ext (hc g g.2)
     rw [center_Q] at hcen
-    exact eq_one_or_eq_z hcen
+    exact ThI301.eq_one_or_eq_z_of_mem_zpowers hcen
 
 private theorem card_le_of_x_mem_count {G : Type*} [Group G] {M Q E : Subgroup G} {x : G}
     (κ : ↥M →* Equiv.Perm (Fin 9)) (hκQ : ∀ g : ↥M, κ g = 1 ↔ (g : G) ∈ Q)
@@ -61,7 +46,7 @@ private theorem card_le_of_x_mem_count {G : Type*} [Group G] {M Q E : Subgroup G
     (hEM : E ≤ M) (hE : CFSG.Open.IsElemAbelian 2 E) (hxE : x ∈ E) : Nat.card E ≤ 32 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hEab : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_isElemAbelian hE ha hb
+    StandardType.a8nr_comm_of_mem hE ha hb
   have hE2 : ∀ a ∈ E, a * a = 1 := fun a ha => by
     rw [← sq]
     exact hE.2 a ha
@@ -90,9 +75,9 @@ private theorem card_le_of_x_mem_count {G : Type*} [Group G] {M Q E : Subgroup G
       exact hg
     have hk : κ ⟨g, hgM⟩ * ψ e * (κ ⟨g, hgM⟩)⁻¹ = aPerm := by
       rw [hψ, ← map_inv κ, ← map_mul κ, ← map_mul κ, e1, hκx]
-    have h : (κ ⟨g, hgM⟩ * ψ e * (κ ⟨g, hgM⟩)⁻¹).support.card = (ψ e).support.card :=
-      Equiv.Perm.card_support_conj
-    rw [hk, show aPerm.support.card = 8 by decide] at h
+    have h : (κ ⟨g, hgM⟩ * ψ e * (κ ⟨g, hgM⟩)⁻¹).supportFinset.card = (ψ e).supportFinset.card :=
+      Equiv.Perm.card_supportFinset_conj
+    rw [hk, show aPerm.supportFinset.card = 8 by decide] at h
     exact h.symm
   have hxQ : ∀ e : ↥E, ((e * ⟨x, hxE⟩ : ↥E) : G) ∈ Q ↔ (e : G) * x ∈ Q := fun e => by
     rw [Subgroup.coe_mul]
@@ -298,17 +283,13 @@ private theorem rkData_eq : rkData () =
 private theorem rkData_C : (rkData ()).C = cqxList () := by
   rw [rkData_eq]
 
-private theorem getElem!_ofFn {α : Type} [Inhabited α] {n : ℕ} (f : Fin n → α) (i : Fin n) :
-    (Array.ofFn f)[i.val]! = f i := by
-  simp
-
 private theorem getElem!_map_ofFn {α β : Type} [Inhabited β] {n : ℕ} (f : Fin n → α)
     (g : α → β) (i : Fin n) : ((Array.ofFn f).map g)[i.val]! = g (f i) := by
   simp
 
 private theorem rkData_R (i : Fin 12) : (rkData ()).R[i.val]! = rkRows i := by
   rw [rkData_eq]
-  exact getElem!_ofFn rkRows i
+  exact KD.TwoHS.ofFn_get rkRows i
 
 private theorem rkData_D (i : Fin 12) :
     (rkData ()).D[i.val]! = commList (cqxList ()) (rkRows i) := by
@@ -392,8 +373,8 @@ theorem card_le_of_le_M
     {E : Subgroup J} (hEM : E ≤ M)
     (hE : CFSG.Open.IsElemAbelian 2 E) : Nat.card E ≤ 32 := by
   by_cases hEQ : E ≤ Q
-  · exact card_le_of_le_Q hEQ fun a ha b hb => mul_comm_of_isElemAbelian hE ha hb
-  obtain ⟨e, heE, heQ⟩ := IsConcreteLE.not_le_iff_exists.1 hEQ
+  · exact card_le_of_le_Q hEQ fun a ha b hb => StandardType.a8nr_comm_of_mem hE ha hb
+  obtain ⟨e, heE, heQ⟩ := not_le_iff_exists_mem_notMem.1 hEQ
   obtain ⟨g, hgM, hg⟩ := InvRep.exists_conj_x_of_not_mem_Q (hEM heE) heQ (by
     rw [← sq]
     exact hE.2 e heE)
@@ -442,19 +423,6 @@ private theorem genB_span :
     ∀ i : Fin 8, ∃ u v : Fin 4 → ZMod 2, Pi.single i 1 = lc genB1 u + lc genB2 v := by
   decide +kernel
 
-private theorem isElemAbelian_closure {G : Type*} [Group G] {S : Set G}
-    (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) (hS2 : ∀ a ∈ S, a ^ 2 = 1) :
-    CFSG.Open.IsElemAbelian 2 (Subgroup.closure S) := by
-  have hcomm : IsMulCommutative (Subgroup.closure S) :=
-    Subgroup.isMulCommutative_closure fun a ha b hb _ => hS a ha b hb
-  refine ⟨hcomm, fun a ha => ?_⟩
-  induction ha using Subgroup.closure_induction with
-  | mem a ha => exact hS2 a ha
-  | one => exact one_pow 2
-  | mul a b ha hb iha ihb =>
-    rw [(show Commute a b from setLike_mul_comm ha hb).mul_pow, iha, ihb, one_mul]
-  | inv a ha iha => rw [inv_pow, iha, inv_one]
-
 private theorem exists_elemAbelian
     (B : Fin 4 → Fin 8 → ZMod 2)
     (hbil : ∀ u v : Fin 4 → ZMod 2, ExtraspecialNF.bil c (lc B u) (lc B v) = 0)
@@ -482,7 +450,7 @@ private theorem exists_elemAbelian
     exact nf_mem_Q _ _
   refine ⟨Subgroup.closure S, hSQ, hEA, le_antisymm ?_ ?_,
     fun s u => Subgroup.subset_closure ⟨(s, u), rfl⟩⟩
-  · exact (card_le_of_le_Q hSQ fun a ha b hb => mul_comm_of_isElemAbelian hEA ha hb).trans
+  · exact (card_le_of_le_Q hSQ fun a ha b hb => StandardType.a8nr_comm_of_mem hEA ha hb).trans
       (by norm_num)
   · have hf : Function.Injective fun p : ZMod 2 × (Fin 4 → ZMod 2) =>
         (⟨ExtraspecialNF.nf z q p.1 (lc B p.2), Subgroup.subset_closure ⟨p, rfl⟩⟩ :

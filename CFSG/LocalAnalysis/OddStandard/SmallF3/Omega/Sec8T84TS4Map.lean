@@ -10,19 +10,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
 
-private theorem sec8t84ts4_card_eq {G G' : Type} [Group G] [Finite G] [Group G'] [Finite G']
-    {S : Subgroup G} {S' : Subgroup G'} (hS : IsSylow2Of S ⊤) (hS' : IsSylow2Of S' ⊤)
-    (hcard : Nat.card G = Nat.card G') : Nat.card S = Nat.card S' := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := hS.exists_sylow
-  obtain ⟨P', hP'⟩ := hS'.exists_sylow
-  have h1 : Nat.card (⊤ : Subgroup G) = Nat.card G := Subgroup.card_top
-  have h2 : Nat.card (⊤ : Subgroup G') = Nat.card G' := Subgroup.card_top
-  rw [← hP, ← hP',
-    Subgroup.card_map_of_injective (Subgroup.subtype_injective (⊤ : Subgroup G)),
-    Subgroup.card_map_of_injective (Subgroup.subtype_injective (⊤ : Subgroup G')),
-    Sylow.card_eq_multiplicity P, Sylow.card_eq_multiplicity P', h1, h2, hcard]
-
 theorem sec8t84ts4_theta {W : Certificates.Asc82NormA6.Facts} {Y : Type} [Group Y] [Finite Y]
     {E P : Subgroup Y} (Θ : Y ≃* Sec8T84FPM0 W) (hΘ : E.map Θ.toMonoidHom = Sec8T84FPV0 W)
     (hP : IsSylow2Of P ⊤) {P₀ : Subgroup (Sec8T84FPM0 W)} (hP₀ : IsSylow2Of P₀ ⊤) :
@@ -47,7 +34,7 @@ theorem sec8t84ts4_theta {W : Certificates.Asc82NormA6.Facts} {Y : Type} [Group 
       rw [hθ_apply p]
       exact hc (Θ p) (Subgroup.mem_map_of_mem Θ.toMonoidHom hp)
     · rw [Subgroup.card_map_of_injective θ.injective]
-      exact le_of_eq (sec8t84ts4_card_eq hP hP₀ (Nat.card_congr Θ.toEquiv)).symm
+      exact le_of_eq (isSylow2Of_card_eq hP hP₀ (Nat.card_congr Θ.toEquiv)).symm
 
 theorem sec8t84ts4_coord (G : Certificates.T84P.Facts)
     {Y : Type} [Group Y] [Finite Y] {E H P F : Subgroup Y} [E.Normal] (hE : IsElemAb2 E 4)

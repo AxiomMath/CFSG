@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuSzCoverMo
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuLink
 public import CFSG.RankThree.PartTwo.Census.DoubleCoverLift
 public import CFSG.Quasithin.Background.KnownMultOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -141,7 +142,7 @@ theorem szCoverFacts_proved : SzCoverFacts := by
   · right
     have e1 : (J ⧸ center J) ≃* J :=
       (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-    exact not_twoSubgroupsAbelian_fix (suzukiModel_of_mulEquiv' e1 hmodel) hα1 hα2
+    exact not_twoSubgroupsAbelian_fix (SectionRank.QTK.suzuki_mulEquiv e1 hmodel) hα1 hα2
   · left
     set φ : J →* J ⧸ center J := QuotientGroup.mk' (center J) with hφ
     have hφs : Function.Surjective φ := QuotientGroup.mk'_surjective _
@@ -164,7 +165,7 @@ theorem szCoverFacts_proved : SzCoverFacts := by
       rw [h', orderOf_one] at hz
       exact absurd hz (by norm_num)
     have hzk : φ (z : J) = 1 := (QuotientGroup.eq_one_iff (z : J)).2 z.2
-    have haa : a * a ∈ center J := mem_center_of_conj_eq_one (by rw [map_mul]; exact hα2)
+    have haa : a * a ∈ center J := ii4_mem_center_of_conj_eq_one (by rw [map_mul]; exact hα2)
     have hx2 : φ a * φ a = 1 := by
       rw [← map_mul]
       exact (QuotientGroup.eq_one_iff (a * a)).2 haa

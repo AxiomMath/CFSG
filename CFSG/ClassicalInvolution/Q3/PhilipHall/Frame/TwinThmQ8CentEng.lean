@@ -83,10 +83,10 @@ theorem exists_lift_sylow_pair_cent (hN2 : IsPGroup 2 ↥N) (c : CentQuotGen Ω 
       rw [Subgroup.map_sup, hR₁map, hR₂map]
       have hb₁ : IsPGroup 2 ↥Rb₁ := by
         rw [← hR₁map]
-        exact (AscE186.isPGroup_of_mem_RSet hR₁).map _
+        exact (AschTight.isPGroup_of_mem_rSet hR₁).map _
       have hb₂ : IsPGroup 2 ↥Rb₂ := by
         rw [← hR₂map]
-        exact (AscE186.isPGroup_of_mem_RSet hR₂).map _
+        exact (AschTight.isPGroup_of_mem_rSet hR₂).map _
       exact hb₁.to_sup_of_normal_right' hb₂ fun x hx =>
         mem_normalizer_iff_conjSub_eq.mpr (conjSub_eq_of_mem_of_commutes hx hcomm)
     obtain ⟨S, hS⟩ := hR₁₂'.exists_le_sylow
@@ -98,7 +98,7 @@ theorem exists_lift_sylow_pair_cent (hN2 : IsPGroup 2 ↥N) (c : CentQuotGen Ω 
       have hLJ : L.map (QuotientGroup.mk' N) ≠ J.map (QuotientGroup.mk' N) :=
         fun h => hne (c.eq_of_map L hL J hJΩ h).symm
       have h2 := Sec6Gen.card_le_two_of_le_inf c.hyp' (map_mem_quotFamily hL) (map_mem_quotFamily hJΩ) hLJ
-        (AscE186.isPGroup_of_mem_RSet hRb₁) hRb₁L (heq ▸ hRb₂J)
+        (AschTight.isPGroup_of_mem_rSet hRb₁) hRb₁L (heq ▸ hRb₂J)
       have h8 := Sec6Gen.eight_le_of_mem_RSet c.hyp' hRb₁
       omega
     subst hJL

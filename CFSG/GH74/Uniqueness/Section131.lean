@@ -6,6 +6,7 @@ public import CFSG.GH74.Uniqueness.Section132
 public import CFSG.GH74.Uniqueness.Section133
 public import CFSG.GH74.Uniqueness.Section134
 public import CFSG.GH74.Uniqueness.Section134U
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -161,7 +162,7 @@ theorem A6.false_of_unitary
   have hCN : centralizer ({u} : Set X) ≤ N := fun w hw =>
     A6.mem_normalizer_zHull hZ (le_normalizer hw)
   have huN : u ∈ N := hCN (mem_centralizer_singleton_iff.mpr rfl)
-  have hodd := A2.odd_card_center_of_benderSub hBu
+  have hodd := Cor166.benderSub_odd_card_center hBu
   have hker : ∀ K : Subgroup X, K ≤ centralizer ({u} : Set X) →
       ∀ w ∈ K.subgroupOf N, A6.barHom Lu w = 1 → w = 1 ∨ w = ⟨u, huN⟩ := by
     intro K hK w hw hw1
@@ -195,7 +196,7 @@ theorem A6.false_of_unitary
   have hEcard : Nat.card E ≤ 2 * Nat.card Eb := by
     have h1 := A6.card_le_two_mul (A6.barHom Lu) (E.subgroupOf N)
       (hker E (hEQ.trans hQu))
-    rwa [A6.card_subgroupOf ((hEQ.trans hQu).trans hCN)] at h1
+    rwa [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf ((hEQ.trans hQu).trans hCN)] at h1
   have hn2 : n = 2 := by
     have h1 : (2 ^ n) ^ 2 ≤ 2 * 2 ^ (n + 1) := by
       calc (2 ^ n) ^ 2 ≤ r R := hOmega
@@ -255,7 +256,7 @@ theorem A6.false_of_unitary
   have hQb16 := A6.card_le_of_unitary_four hBu.bender Qb hQbp hQbc hσQ (hEbsq σ hσE) hσout
   have hQcard2 : Nat.card Q ≤ 2 * Nat.card Qb := by
     have h1 := A6.card_le_two_mul (A6.barHom Lu) (Q.subgroupOf N) (hker Q hQu)
-    rwa [A6.card_subgroupOf (hQu.trans hCN)] at h1
+    rwa [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (hQu.trans hCN)] at h1
   have : Nat.card Q ≤ 32 := by
     calc Nat.card Q ≤ 2 * Nat.card Qb := hQcard2
       _ ≤ 2 * 2 ^ 4 := Nat.mul_le_mul_left _ hQb16

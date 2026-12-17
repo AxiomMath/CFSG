@@ -118,7 +118,7 @@ theorem ggE6TwoD4NodeInput_holds : GGE6TwoD4NodeInput := by
     rw [← ha, ← map_inv, ← map_mul, ← map_mul] at h
     exact Subgroup.mem_centralizer_singleton_iff.2
       (mul_inv_eq_iff_eq_mul.1 (liftConj_injective _ h)).symm
-  have hQE := le_largeEvenLayer ⟨hQC, Assembly.IsSubnormal.step hQC
+  have hQE := ggLe_layer ⟨hQC, Assembly.IsSubnormal.step hQC
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hQC).2 (centralizer_le_normalizer_comap
       (nD4_mem _) ha (toralCentralizer_le_normalizer_rootSpan _))) (Assembly.IsSubnormal.refl _),
     isQuasisimple_comap_liftConj_nD4 hK hx hl⟩

@@ -27,7 +27,7 @@ theorem bound_of_bndK {n w : Nat} {gs : List (Array Nat)} {G : Nat → Nat}
     (h : bndK n w gs G = true) : Bound n w gs G := fun k hk => by
   have h' := allN_spec h k hk
   rw [Bool.and_eq_true] at h'
-  exact ⟨Step44Check.bindA_eq h'.1, h'.2⟩
+  exact ⟨BindL.bindA_eq h'.1, h'.2⟩
 
 @[expose] noncomputable def kList (KE KF : List (List (Array Nat))) (i : Nat) : List (Array Nat) :=
   Bool.rec (motive := fun _ => List (Array Nat)) (KF.getD (i - 2) []) (KE.getD i []) (decide (i < 2))

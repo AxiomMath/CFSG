@@ -12,7 +12,7 @@ open scoped Pointwise
 theorem rk_add_rk_ker {W Q : Type*} [CommGroup W] [Finite W] [CommGroup Q] (π : W →* Q)
     (hπ : Function.Surjective π) : rk Q + rk π.ker = rk W := by
   have : Finite Q := Finite.of_surjective π hπ
-  have h := B1More.card_map_mul_card_inf_ker (⊤ : Subgroup W) π
+  have h := S143.card_map_mul_card_inf_ker_of_hom (⊤ : Subgroup W) π
   rw [Subgroup.map_top_of_surjective π hπ, top_inf_eq, Subgroup.card_top, Subgroup.card_top] at h
   unfold rk
   simp only [Nat.padicValNat_def]
@@ -36,7 +36,7 @@ theorem nB_top_le_rkIdx_fixV (π : W →* Q) (hπ : Function.Surjective π)
     rw [hπM]
     congr 1
     exact hx _ ⟨(a : ↥M), a.2, rfl⟩
-  have h1 := B1More.card_map_mul_card_inf_ker (fixV A) π
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom (fixV A) π
   have h1' : rk ↥((fixV A).map π) + rk ↥(fixV A ⊓ π.ker) = rk ↥(fixV A) := by
     unfold rk
     simp only [Nat.padicValNat_def]
@@ -64,7 +64,7 @@ theorem rkIdx_fixV_autSec_le_nB [Finite Q] (π : W →* Q)
   have hUV : U ≤ V := inf_le_left
   have hcard : Nat.card (Sec V U) = Nat.card ↥(V.map π) := by
     have h1 := card_sec_mul hUV
-    have h2 := B1More.card_map_mul_card_inf_ker V π
+    have h2 := S143.card_map_mul_card_inf_ker_of_hom V π
     have hpos : 0 < Nat.card ↥U := Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_right hpos (h1.trans h2.symm)
   have hrkSec : rk (Sec V U) = rk ↥(V.map π) := by

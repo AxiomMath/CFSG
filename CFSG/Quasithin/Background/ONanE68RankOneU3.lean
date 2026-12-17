@@ -6,6 +6,8 @@ import CFSG.StronglyEmbedded.BenderBinaryHermitian
 import CFSG.StronglyEmbedded.MatrixGroups.PSU3Model
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Borel
 import CFSG.Models.BenderSuzuki
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -48,32 +50,9 @@ theorem OTB.of_equiv {S T : Type*} [Group S] [Group T] [Finite S] (φ : S ≃* T
     (fun x y hxy => Subtype.ext (φ.symm.injective (congrArg Subtype.val hxy))))
     (h _ hc h3)
 
-theorem exists_map_conj_eq {G : Type*} [Group G] [Finite G] (Q Q' : Sylow 2 G) :
-    ∃ g : G, (Q' : Subgroup G) = (Q : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-  obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G Q Q'
-  refine ⟨g, ?_⟩
-  rw [Sylow.coe_subgroup_smul]
-  ext x
-  simp only [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, Subgroup.mem_map, MulAut.smul_def,
-    MulAut.conj_apply, MulEquiv.coe_toMonoidHom]
-  constructor
-  · intro h
-    exact ⟨g⁻¹ * x * g, by simpa using h, by group⟩
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-
 section Heisenberg
 
 variable {K : Type} [Field K] (σ : K ≃+* K)
-
-theorem pgl_entries {A B : GL (Fin 3) K}
-    (h : Matrix.ProjGenLinGroup.mk A = Matrix.ProjGenLinGroup.mk B) :
-    ∃ u : Kˣ, ∀ i j, (A : Matrix (Fin 3) (Fin 3) K) i j * u =
-      (B : Matrix (Fin 3) (Fin 3) K) i j := by
-  obtain ⟨u, hu⟩ := Matrix.ProjGenLinGroup.mk_eq_mk_iff.mp h
-  refine ⟨u, fun i j => ?_⟩
-  have := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K) i j) hu
-  simpa [Matrix.GeneralLinearGroup.coe_scalar, Matrix.mul_apply, Matrix.diagonal_apply] using this
 
 @[expose] def uMat (z : K × K) : Matrix (Fin 3) (Fin 3) K :=
   !![1, z.1, z.2; 0, 1, -σ z.1; 0, 0, 1]
@@ -111,16 +90,6 @@ theorem uMat_dMat_01 {M1 M2 : Matrix (Fin 3) (Fin 3) K} {z : K × K} {k : K}
     (h1 : M1 = uMat σ z) (h2 : M2 = dMat σ k) : (M1 * M2) 0 1 = z.1 * (σ k * k⁻¹) := by
   subst h1 h2
   simp [uMat, dMat, Matrix.mul_apply, Fin.sum_univ_three]
-
-omit [Field K] in
-private theorem exists_mul_of_mem_sup' {G : Type*} [Group G] {Q D : Subgroup G}
-    (hD : D ≤ Subgroup.normalizer (Q : Set G)) {a : G} (ha : a ∈ Q ⊔ D) :
-    ∃ p ∈ Q, ∃ d ∈ D, a = p * d := by
-  open scoped Pointwise in
-  have h := Subgroup.coe_mul_of_right_le_normalizer_left Q D hD
-  have ha' : a ∈ (Q : Set G) * (D : Set G) := h ▸ ha
-  obtain ⟨p, hp, d, hd, rfl⟩ := ha'
-  exact ⟨p, hp, d, hd, rfl⟩
 
 variable [Finite K] [CharP K 2]
 
@@ -231,7 +200,7 @@ theorem card_inf_centralizer_le
       field_simp at e01 ⊢
       linear_combination e01
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨r0, hr0, h, hh, rfl⟩ := exists_mul_of_mem_sup' hHN hc
+  obtain ⟨r0, hr0, h, hh, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hHN hc
   obtain ⟨μ, hμ, hconj⟩ := hAconj h hh
   have hh1 : h ≠ 1 := by
     rintro rfl
@@ -352,7 +321,7 @@ theorem exists_sylow_bound {K : Type} [Field K] [Finite K] [CharP K 2]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P0, hP0⟩ := exists_sylow_map_eq_of_normal_complement
     hRle' hDle' hN' hinf hsup' hRp hDodd.not_two_dvd_nat
-  obtain ⟨S0, hS0⟩ := exists_sylow_map_eq_of_normalizer_le P0 (by
+  obtain ⟨S0, hS0⟩ := exists_sylow_eq_map_of_normalizer_le P0 (by
     rw [hP0, hnormalizer])
   have hSR : (S0 : Subgroup G) = R := hS0.trans hP0
   refine ⟨S0, fun c hc hc3 => ?_⟩

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151S7A
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Sporadic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115OddU3AutFinal
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239Covers
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -88,16 +89,6 @@ theorem input15120AutFixSimple_of_inner (hS : SporadicAutInner) (hE : EvenLieAut
   · exact hS .HS (by unfold IsSQTKSporadicName; decide) (by decide) Q h β hβ hP
   · exact hS .He (by unfold IsSQTKSporadicName; decide) (by decide) Q h β hβ hP
   · exact hS .Ru (by unfold IsSQTKSporadicName; decide) (by decide) Q h β hβ hP
-
-theorem center_eq_bot_of_card_simple {Q : Type} [Group Q] (hs : IsSimpleGroup Q) {N : ℕ}
-    (hN : Nat.card Q = N) (h2 : 2 ∣ N) (h3 : 2 < N) : Subgroup.center Q = ⊥ := by
-  obtain ⟨a, b, hab⟩ :=
-    CFSG.QuasithinUnique.Vol2Native.L239.exists_noncomm_of_simple_card hs hN h2 h3
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    have ha : a ∈ Subgroup.center Q := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
 
 theorem center_eq_bot_of_simpleTypeCD
     (hZ : Input15122ZPUniqueInv) {Q : Type} [Group Q] [Finite Q]

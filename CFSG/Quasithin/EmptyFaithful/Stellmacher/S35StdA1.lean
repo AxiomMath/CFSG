@@ -102,17 +102,6 @@ section Perm
 
 open Equiv
 
-theorem perm3_sq_of_pow {σ : Perm (Fin 3)} {k : ℕ} (h : σ ^ (2 ^ k) = 1) : σ * σ = 1 := by
-  have h3 : ∀ σ : Perm (Fin 3), σ * σ ≠ 1 → σ ^ 3 = 1 := by decide +kernel
-  by_contra hne
-  have h1 := h3 σ hne
-  have hd : orderOf σ ∣ Nat.gcd 3 (2 ^ k) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one h)
-  have hcop : Nat.gcd 3 (2 ^ k) = 1 := Nat.Coprime.pow_right k (by norm_num)
-  rw [hcop, Nat.dvd_one, orderOf_eq_one_iff] at hd
-  apply hne
-  rw [hd, one_mul]
-
 theorem perm3_conj_cases :
     ∀ s σ : Perm (Fin 3), s * s * s = 1 → σ⁻¹ * s * σ = s ∨ σ⁻¹ * s * σ = s⁻¹ := by
   decide +kernel

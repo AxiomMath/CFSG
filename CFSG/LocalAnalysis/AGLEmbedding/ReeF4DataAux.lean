@@ -42,27 +42,6 @@ theorem exists_mem_normalizer_lift {p : ℕ} [Fact p.Prime] {P : Sylow p G} {M H
     rwa [Subgroup.map_subgroupOf_eq_of_le hRH] at h1
   exact ⟨t, ⟨Subgroup.mem_subgroupOf.mp htM, htN⟩, by rw [map_mul, hπo, one_mul]⟩
 
-omit [Finite G] in
-theorem relIndex_map_dvd {G' : Type*} [Group G'] (f : G →* G') {A B : Subgroup G}
-    (hAB : A ≤ B) : (A.map f).relIndex (B.map f) ∣ A.relIndex B := by
-  set g : B →* B.map f := (f.comp B.subtype).codRestrict (B.map f) fun b =>
-    Subgroup.mem_map_of_mem f b.2
-  have hg : Function.Surjective g := by
-    rintro ⟨_, ⟨b, hb, rfl⟩⟩
-    exact ⟨⟨b, hb⟩, rfl⟩
-  have hmap : (A.subgroupOf B).map g = (A.map f).subgroupOf (B.map f) := by
-    ext ⟨x, hx⟩
-    constructor
-    · rintro ⟨⟨a, haB⟩, ha, hax⟩
-      have : x = f a := (congrArg Subtype.val hax).symm
-      rw [Subgroup.mem_subgroupOf]
-      exact ⟨a, Subgroup.mem_subgroupOf.mp ha, this.symm⟩
-    · intro h1
-      obtain ⟨a, ha, rfl⟩ := Subgroup.mem_subgroupOf.mp h1
-      exact ⟨⟨a, hAB ha⟩, Subgroup.mem_subgroupOf.mpr ha, rfl⟩
-  have := Subgroup.index_map_dvd (H := A.subgroupOf B) hg
-  rwa [hmap] at this
-
 end ReeF4Data
 
 end CFSG.AGLEmbedding

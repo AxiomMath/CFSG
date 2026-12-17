@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.Derived
 import CFSG.ClassicalInvolution.SmallOrth.Orth3Block
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmas
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
+public import Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -13,17 +17,6 @@ open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ClassicalGroups.Orthogonal.Small
 
 variable {K W : Type} [Field K] [Finite K] [AddCommGroup W] [Module K W] [FiniteDimensional K W]
-
-private lemma smallOrth_two_ne_zero (hodd : Odd (Nat.card K)) : (2 : K) ≠ 0 :=
-  CFSG.ComponentClassification.CatalogueBOddQuadratic.two_ne_zero_of_odd_card hodd
-
-omit [Finite K] in
-private lemma smallOrth_neg_one_ne_one_units (h2 : (2 : K) ≠ 0) : (-1 : Kˣ) ≠ 1 := by
-  intro h
-  apply h2
-  have := congrArg Units.val h
-  simp only [Units.val_neg, Units.val_one] at this
-  linear_combination -this
 
 omit [Finite K] in
 private lemma smallOrth_mul_self_eq_one_of_det_eq_neg_one
@@ -44,7 +37,7 @@ private lemma smallOrth_mul_self_eq_one_of_det_eq_neg_one
   have hlen3 : l.length = 0 ∨ l.length = 1 ∨ l.length = 2 := by omega
   rcases hlen3 with h0 | h1 | h2'
   · rw [h0, pow_zero] at hdetl
-    exact absurd hdetl (smallOrth_neg_one_ne_one_units h2)
+    exact absurd hdetl (neg_one_ne_one_units h2)
   · obtain ⟨r, rfl⟩ := List.length_eq_one_iff.mp h1
     obtain ⟨v, hv, hrv⟩ := hl r (by simp)
     have hrr : (r * r : TauCeti.QuadraticMap.orthogonalGroup Q) = 1 := by
@@ -56,7 +49,7 @@ private lemma smallOrth_mul_self_eq_one_of_det_eq_neg_one
     rw [← hr]
     exact congrArg Subtype.val hrr
   · rw [h2', neg_one_sq] at hdetl
-    exact absurd hdetl (smallOrth_neg_one_ne_one_units h2)
+    exact absurd hdetl (neg_one_ne_one_units h2)
 
 theorem eq_one_of_mem_normalizer_sylow_of_finrank_le_two (hodd : Odd (Nat.card K))
     {Q : QuadraticForm K W} (hQ : (polarBilin Q).Nondegenerate) (hdim : finrank K W ≤ 2)
@@ -68,7 +61,7 @@ theorem eq_one_of_mem_normalizer_sylow_of_finrank_le_two (hodd : Odd (Nat.card K
     g = 1 := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : (2 : K) ≠ 0 := smallOrth_two_ne_zero hodd
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have : NeZero (2 : K) := ⟨h2⟩
   have : Invertible (2 : K) := invertibleOfNonzero h2
   have : Finite W := Module.finite_of_finite K
@@ -318,7 +311,7 @@ theorem apply_eq_self_of_central_reflection (hodd : Odd (Nat.card K)) {Q : Quadr
     (hgT : g ∈ normalizer (T : Set (TauCeti.QuadraticMap.orthogonalGroup Q))) :
     (g : W ≃ₗ[K] W) u = u := by
   classical
-  have h2 : (2 : K) ≠ 0 := smallOrth_two_ne_zero hodd
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hQu : Q u ≠ 0 := (isUnit_of_invertible (Q u)).ne_zero
   have hune : u ≠ 0 := by
     intro h
@@ -619,7 +612,7 @@ theorem eq_one_of_central_reflection (hodd : Odd (Nat.card K)) {Q : QuadraticFor
     g = 1 := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : (2 : K) ≠ 0 := smallOrth_two_ne_zero hodd
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have : Finite W := Module.finite_of_finite K
   have : Finite (W ≃ₗ[K] W) :=
     Finite.of_injective (fun f : W ≃ₗ[K] W => (f : W → W))

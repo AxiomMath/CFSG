@@ -5,6 +5,7 @@ public import CFSG.ClassicalGroups.Orthogonal.StatedOmegaElementary
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitzUE
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz9
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeOmMinusRot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -202,7 +203,7 @@ theorem exists_fix_singular_orthEight (hQ : (polarBilin Q).Nondegenerate) {D : S
     exact hx (by rw [hx0, map_zero])
   obtain ⟨H₁, hH₁D, hH₁c, v, -, hv0, hvH⟩ := exists_hyperplane_fix_orthEight hD hD1
     (U := ⊤) (fun _ _ _ _ => Submodule.mem_top) htop
-  have hH₁el : IsElemAbelian 3 H₁ := GL83.CompFam.elem_mono hD hH₁D
+  have hH₁el : IsElemAbelian 3 H₁ := IsElemAbelian.mono hD hH₁D
   by_cases hQv : Q v = 0
   · obtain ⟨F, hFH, hFc⟩ := exists_card_twentySeven_orthEight hH₁el (by omega)
     exact ⟨F, hFH.trans hH₁D, hFc, v, hv0, hQv, fun g hg => hvH g (hFH hg)⟩
@@ -270,7 +271,7 @@ theorem exists_fix_singular_orthEight (hQ : (polarBilin Q).Nondegenerate) {D : S
     exact hw0 hmem
   obtain ⟨s, t, hu0, hQu⟩ := exists_singular_of_polar_eq_zero_orthEight hvw hQv hwv
   obtain ⟨F, hFF₀, hFc⟩ := exists_card_twentySeven_orthEight
-    (GL83.CompFam.elem_mono hD (inf_le_left.trans hH₁D)) hF₀
+    (IsElemAbelian.mono hD (inf_le_left.trans hH₁D)) hF₀
   refine ⟨F, hFF₀.trans (inf_le_left.trans hH₁D), hFc, t • v + s • w, hu0, hQu, fun g hg => ?_⟩
   have hg1 : g ∈ H₁ := (Subgroup.mem_inf.1 (hFF₀ hg)).1
   have hg2 : g ∈ H₂ := (Subgroup.mem_inf.1 (hFF₀ hg)).2
@@ -302,8 +303,8 @@ theorem elemAbelian_sup_step_orthEight {A : Subgroup (V ≃ₗ[K] V)} {k : ℕ} 
   have hdisj : A ⊓ Subgroup.zpowers t = ⊥ := by
     rw [inf_comm]
     exact ClassicalEA.zpowers_inf_eq_bot Nat.prime_three ht3 htA
-  refine ⟨IsElemAbelian.sup_of_commute hA (isElemAbelian_zpowers ht3) hcomm, ?_⟩
-  rw [ClassicalEA.card_sup_of_inf_eq_bot hcomm hdisj, hAc,
+  refine ⟨IsElemAbelian.sup_of_commute hA (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ht3) hcomm, ?_⟩
+  rw [reduce_card_sup hcomm hdisj, hAc,
     ClassicalEA.card_zpowers_of_prime Nat.prime_three ht3 ht1, pow_succ]
 
 theorem three_ne_zero_orthEight : (3 : K) ≠ 0 := by
@@ -352,7 +353,7 @@ theorem exists_elemAbelian_five_orthEight (hQ : (polarBilin Q).Nondegenerate)
   have hZc : ∀ j, ∀ a ∈ Z j, a * t j = t j * a := fun j a ha =>
     (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 ha).1 (t j) (Set.mem_singleton _)).symm
   have hZs : ∀ j, ∀ a ∈ Z j, a (u j) = u j := fun j a ha => (Subgroup.mem_inf.1 ha).2
-  have h0 : IsElemAbelian 3 (⊥ : Subgroup (V ≃ₗ[K] V)) := CFSG.Open.isElemAbelian_bot 3
+  have h0 : IsElemAbelian 3 (⊥ : Subgroup (V ≃ₗ[K] V)) := UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 3
   obtain ⟨e1, c1⟩ := elemAbelian_sup_step_orthEight h0 (by rw [Subgroup.card_bot, pow_zero]) (ht3 0)
     (fun a ha => by rw [(Subgroup.mem_bot.1 ha), one_mul, mul_one]) (hmove 0)
     (fun a ha => by rw [Subgroup.mem_bot.1 ha]; rfl)
@@ -1044,7 +1045,7 @@ theorem le_glbCore_of_inner_orthEight {X : Type} [Group X] [Finite X] (hcore : G
   have hE'c : Nat.card E' = Nat.card F₀ := by
     rw [hE', Subgroup.card_map_of_injective B.subtype_injective, ← Subgroup.card_map_of_injective hρinj,
       Subgroup.map_comap_eq_self hF₀r]
-  have hE'el : IsElemAbelian 3 E' := GL83.CompFam.elem_mono hB hE'B
+  have hE'el : IsElemAbelian 3 E' := IsElemAbelian.mono hB hE'B
   have hmemE' : ∀ a : ↥E', ρ (Subgroup.inclusion hE'B a) ∈ F₀ := by
     rintro ⟨_, ⟨b, hb, rfl⟩⟩
     have : Subgroup.inclusion hE'B ⟨B.subtype b, ⟨b, hb, rfl⟩⟩ = b := Subtype.ext rfl
@@ -1130,14 +1131,14 @@ theorem le_glbCore_of_twE6Eight_diag
     rw [hA'def, CFSG.LieType.SeitzGeneration.card_map_congr θ A, hAdef, InputsSeitz3.card_autIm hBN hC,
       GL83.PiGen.card_eq_pow_pRank hB]
   have hout' := CFSG.LieType.SeitzGeneration.not_le_range_conj_map_congr θ hout
-  obtain ⟨a, haA', ha⟩ := IsConcreteLE.not_le_iff_exists.1 hout'
+  obtain ⟨a, haA', ha⟩ := not_le_iff_exists_mem_notMem.1 hout'
   have ha3 : a ^ 3 = 1 := hA'el.2 a haA'
   obtain ⟨E, hEc, hEa, hEA'⟩ := Sylow.exists_subgroup_card_pow_prime_le_le Nat.prime_three (n := 3)
     (H := Subgroup.zpowers a) (L := A')
     (by rw [Nat.card_zpowers]; exact (orderOf_dvd_of_pow_eq_one ha3).trans (by norm_num))
     (by rw [hA'c]; exact Nat.pow_dvd_pow 3 (by omega))
     ((Subgroup.zpowers_le).2 haA')
-  have hEel : IsElemAbelian 3 E := GL83.CompFam.elem_mono hA'el hEA'
+  have hEel : IsElemAbelian 3 E := IsElemAbelian.mono hA'el hEA'
   have hEi : ¬ E ≤ twistedE6Inn L σ := fun h => ha (h (hEa (Subgroup.mem_zpowers a)))
   have htop := hD L hL σ hσ E hEel hEc (hEA'.trans hdiag) hEi
   set E₀ := E.comap (MulAut.congr θ).toMonoidHom with hE₀

@@ -123,12 +123,4 @@ theorem eq_of_forall_isTwoElement_mem {G : Type*} [Group G] [Finite G] {K N : Su
     exact Finite.one_lt_card_iff_nontrivial.1 h2
   exact Group.IsPerfect.not_isSolvable (↥K ⧸ M) (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hQodd)
 
-theorem hom_eq_one_of_perfect_of_solvable {P S : Type*} [Group P] [Group S] [Group.IsPerfect P]
-    [Group.IsSolvable S] (f : P →* S) (x : P) : f x = 1 := by
-  have hp : Group.IsPerfect f.range := Group.IsPerfect.range f
-  by_contra hne
-  have : Nontrivial f.range :=
-    ⟨⟨⟨f x, x, rfl⟩, 1, fun h => hne (congrArg Subtype.val h)⟩⟩
-  exact Group.IsPerfect.not_isSolvable f.range inferInstance
-
 end CFSG.CGT.PushingUpLit.LIT.Foote

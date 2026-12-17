@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ANbA
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -68,7 +69,7 @@ theorem n4_cent_O2bar_rho (h : L41GPh5 t L S x₁ x₂ lam rho) :
       rw [commutatorElement_def]
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hbL hρL)
         (Subgroup.inv_mem _ hbL)) (Subgroup.inv_mem _ hρL)
-    have e := n4_comm_mul_of_comm (n4_zpowers_t_comm h hpz hρL) (n4_zpowers_t_comm h hpz hbr)
+    have e := comm_aux_right (n4_zpowers_t_comm h hpz hρL) (n4_zpowers_t_comm h hpz hbr)
     rw [e] at hqF
     have hbF : b ∈ fourGrp x₁ x₂ := n4_base_mem_four h.toL41GPh3 hb hqF
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hpz) (Subgroup.mem_sup_right hbF)
@@ -84,7 +85,7 @@ theorem n4_cent_O2bar_rho (h : L41GPh5 t L S x₁ x₂ lam rho) :
       rw [e0]
       exact Subgroup.mul_mem _ hf
         ((n4_normal_F2 h.toL41GPh3).2 rho hρN f⁻¹ (Subgroup.inv_mem _ hf))
-    have e := n4_comm_mul_of_comm (n4_zpowers_t_comm h hp hρL)
+    have e := comm_aux_right (n4_zpowers_t_comm h hp hρL)
       (hcomm p hp _ hfr)
     rw [e]
     exact hfr
@@ -123,7 +124,7 @@ theorem n4_center_Nbar (h : L41GPh5 t L S x₁ x₂ lam rho) :
       rw [commutatorElement_def]
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hbL hρL)
         (Subgroup.inv_mem _ hbL)) (Subgroup.inv_mem _ hρL)
-    have e := n4_comm_mul_of_comm (n4_zpowers_t_comm h hpz hρL) (n4_zpowers_t_comm h hpz hbr)
+    have e := comm_aux_right (n4_zpowers_t_comm h hpz hρL) (n4_zpowers_t_comm h hpz hbr)
     have hbρ := hc rho hρN
     rw [e] at hbρ
     have hbF : b ∈ fourGrp x₁ x₂ := n4_base_mem_four h.toL41GPh3 hb hbρ

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DSylow
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -176,7 +177,7 @@ theorem core69 {B R₁ R₂ Z : Subgroup G}
   have hBR₂le : B ⊔ R₂ ≤ Subgroup.normalizer (R₂ : Set G) :=
     sup_le hBR₂ Subgroup.le_normalizer
   have hcardBR : Nat.card ↥(B ⊔ R₂) = 27 * Nat.card R₂ := by
-    have h := card_sup_mul_card_inf hBR₂
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBR₂
     rw [sup_comm R₂ B, inf_comm R₂ B, hBcard, hBc] at h
     omega
   have hsupeq : B ⊔ R₂ = B₁ ⊔ R₂ := by
@@ -200,7 +201,7 @@ theorem core69 {B R₁ R₂ Z : Subgroup G}
     · exact le_inf hZB₁ hZR₂
   have hB₁N : B₁ ≤ Subgroup.normalizer (R₂ : Set G) := inf_le_left.trans hBR₂le
   have hcardB₁ : Nat.card B₁ = 81 := by
-    have h := card_sup_mul_card_inf hB₁N
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB₁N
     rw [sup_comm R₂ B₁, inf_comm R₂ B₁, ← hsupeq, hB₁R₂, hZc, hcardBR] at h
     have h' : Nat.card R₂ * 81 = Nat.card R₂ * Nat.card B₁ := by linarith
     exact (Nat.eq_of_mul_eq_mul_left hR₂pos h').symm
@@ -297,7 +298,7 @@ theorem core69 {B R₁ R₂ Z : Subgroup G}
         _ = Z := hR₁R₂
     · exact le_inf hZS hZR₂
   have hSN : S ≤ Subgroup.normalizer (R₂ : Set G) := hSB.trans hBR₂
-  have h := card_sup_mul_card_inf hSN
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hSN
   rw [sup_comm R₂ S, inf_comm R₂ S, hSR₂, hZc, hS] at h
   have hle := Subgroup.card_le_of_le (sup_le hBS le_sup_right : B ⊔ R₂ ≤ S ⊔ R₂)
   omega

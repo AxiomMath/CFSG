@@ -2,6 +2,9 @@ module
 
 public import Certificates.Kernel.Sporadic.Fi24Sev.SevenB
 public import CFSG.GroupTheory.PCore.SubgroupCore
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -12,21 +15,6 @@ open CFSG.Open
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem conj_pow_mem {P : Subgroup G} {g : G} (hP : ∀ k ∈ P, g * k * g⁻¹ ∈ P) :
-    ∀ n : ℕ, ∀ k ∈ P, g ^ n * k * (g ^ n)⁻¹ ∈ P := by
-  intro n
-  induction n with
-  | zero => intro k hk; simpa using hk
-  | succ n ih =>
-    intro k hk
-    have h := hP _ (ih k hk)
-    rw [pow_succ']
-    convert h using 1
-    simp only [mul_inv_rev, mul_assoc]
-
-theorem conj_eq_of_mul_eq {a b c : G} (h : a * b = c * a) : a * b * a⁻¹ = c := by
-  rw [h, mul_inv_cancel_right]
 
 theorem exists_inv_mod_seven : ∀ d : ℕ, 0 < d → d < 7 → ∃ e : ℕ, d * e % 7 = 1 := by
   intro d h0 h7
@@ -129,13 +117,6 @@ theorem card_mod_seven [Finite G] {P : Subgroup G} {c : G} (hc : c ^ 7 = 1)
   rw [hfp] at hmod
   rw [Nat.card_eq_fintype_card]
   exact hmod
-
-theorem factorization_pow_mul' {q : ℕ} (hq : q.Prime) (a m : ℕ) (hm : ¬ q ∣ m) :
-    (q ^ a * m).factorization q = a := by
-  have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero q)
-  rw [Nat.factorization_mul (pow_ne_zero a hq.ne_zero) hm0, Finsupp.add_apply,
-    hq.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm,
-    add_zero]
 
 theorem exists_conj_inv_sylow [Finite G] {K : Subgroup G} {c : G} (hc : c ^ 7 = 1)
     (hcK : ∀ k ∈ K, c * k * c⁻¹ ∈ K) {q : ℕ} [hq : Fact q.Prime] {a m : ℕ}

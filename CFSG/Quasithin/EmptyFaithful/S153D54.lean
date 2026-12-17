@@ -40,14 +40,14 @@ theorem quot_equiv_autOn_of_ctx (hcover : AsA36NoOddCover)
   obtain ⟨⟨h1a, -, h1c⟩, -, -⟩ := c.c16.desc
   have hLN : L ≤ Subgroup.normalizer (VL153 T V₁ Yp L : Set G) := le_sup_left.trans h1c.2.1
   have hker : pCoreOf 2 L ≤ Subgroup.centralizer (VL153 T V₁ Yp L : Set G) :=
-    (pCoreOf_le_pCoreOf_sup hRL).trans fun x hx => (h1a hx).2
+    (H13.U3.pCoreOf_le_pCoreOf_sup_of_le hRL).trans fun x hx => (h1a hx).2
   have hnt : ¬ L ≤ Subgroup.centralizer (VL153 T V₁ Yp L : Set G) := fun hc' =>
     not_le_centralizer_VZ c.ctx.hyp (le_of_mem_cComp hLI) hLn
       (hc'.trans (Subgroup.centralizer_le (VZ_le_VL153 c.ctx.hyp c.ctx c.facts hLI hO)))
   have hsqI : SQTKGroup ↥I :=
     (lemma_15_3_15_one c.ctx.hyp c.ctx.inH c.facts).sqtk
   have hsq : SQTKGroup (↥L ⧸ CFSG.pCore 2 ↥L) :=
-    sqtkGroup_quot_pCore (B5.sqtk_of_le hsqI (le_of_mem_cComp hLI))
+    sqtkGroup_quot_pCore (InternalSec.sqtkGroup_mono hsqI (le_of_mem_cComp hLI))
   exact nonempty_quot_mulEquiv_autOn hcover hLN hLq hsq hker hnt hH
 
 theorem Yp_le_of_concl15317 (hcover : AsA36NoOddCover) (c : Ctx15316 T Mc M V₁ V₂ Yp I L t)
@@ -83,7 +83,7 @@ theorem not_A6_G2_of_kernels (hcover : AsA36NoOddCover) (kR : Input21Rank)
     kR G L (hblock.elim Or.inl fun h => Or.inr (Or.inl h))
   have hYL : Yp ≤ L := Yp_le_of_concl15317 hcover c c17 hrk n20
   have hSL : IsSylowTwoOf (Sgp153 T V₁ ⊓ L) L :=
-    isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hLI) hF.sylow
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hLI) hF.sylow
   have hXL : Yp ⊔ (Sgp153 T V₁ ⊓ L) ≤ L := sup_le hYL inf_le_right
   have hXM : Yp ⊔ (Sgp153 T V₁ ⊓ L) ≤ M :=
     sup_le (hh.Yp_le_Y153.trans (Y153_le Mc M)) (inf_le_left.trans (inf_le_left.trans hh.hyp.T_le))

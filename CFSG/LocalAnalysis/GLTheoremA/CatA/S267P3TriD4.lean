@@ -45,11 +45,8 @@ import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Chain
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Conj
 import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Roots
 import CFSG.ClassicalInvolution.ModelFacts.FundPerfectMain
-import CFSG.ClassicalInvolution.ModelFacts.OddCover
 import CFSG.ClassicalInvolution.Models.LinearFrames
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-import CFSG.ClassicalInvolution.Models.Transfer
 import CFSG.ClassicalInvolution.Models.UnitaryFrames
 import CFSG.ClassicalInvolution.RouteD.TypeAChain
 import CFSG.GH74.Uniqueness.SU.SU7Gen2
@@ -69,7 +66,6 @@ import CFSG.LocalAnalysis.GLTheoremA.S3.Inputs
 import CFSG.LocalAnalysis.GLTheoremA.S4.Assembly
 import CFSG.LocalAnalysis.GLTheoremA.S4.Inputs
 import CFSG.LocalAnalysis.GLTheoremA.S4S.Inputs
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremB
@@ -78,6 +74,20 @@ import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -102,8 +112,8 @@ theorem triD4_ker_eq_bot_of_section {E T : Type} [Group E] [Group T] (hE : commu
     obtain ⟨z, hz, hx⟩ := hsup x
     obtain ⟨w, hw, hy⟩ := hsup y
     have e : ⁅x, y⁆ = ⁅s (π x), s (π y)⁆ := by
-      have h := CFSG.LocalAnalysis.GLTheoremA.T2021.t2021TD4_commutatorElement_mul_central
-        (x := s (π x)) (y := s (π y)) (hcen hz) (hcen hw)
+      have h := sd_commutator_mul_central
+        (y := s (π x)) (y' := s (π y)) (hcen hz) (hcen hw)
       rwa [← hx, ← hy] at h
     rw [e, ← map_commutatorElement]
     exact ⟨_, rfl⟩
@@ -141,7 +151,7 @@ theorem triD4_center_eq_bot (H : P3Hyp q S B) {K : Type} [Field K] [Finite K] {Q
     CFSG.LieType.Steinberg.CentralExt.TrialityClosed.triality_exists_section_of_central hQ hK hσ
       hsurj hker.le
   rw [← hker]
-  exact triD4_ker_eq_bot_of_section (S267.perfect_of_commutator_self_eq H.perfect) π hker.le s hs
+  exact triD4_ker_eq_bot_of_section (commutator_top_of_perfect H.perfect) π hker.le s hs
 
 theorem triD4_modelB {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hp3 : p ≠ 3) (hf : 1 ≤ f) {σ δ : K ≃+* K} (hK : Nat.card K = (p ^ f) ^ 3)
@@ -220,7 +230,7 @@ theorem concA_of_triD4 (H : P3Hyp q S B) {K : Type} [Field K] [Finite K] {p f : 
     · rintro ⟨hb, hc⟩
       exact ⟨hb, (hρker b).2 fun s hs => H.comm_of_mem_centMod hc hs⟩
   have hcard : Nat.card (B.map ρ) = 3 ^ 3 := by
-    have h := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker ρ B
+    have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker ρ B
     rw [hB₀, H.cent, H.card] at h
     norm_num at h ⊢
     omega

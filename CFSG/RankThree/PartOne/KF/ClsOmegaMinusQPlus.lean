@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.KF.OrthChar2Plane
 public import CFSG.RankThree.PartOne.KF.ClsOmegaMinusFinal
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -79,13 +82,13 @@ abbrev DS (K : Type) [Field K] : Type := K × K × (Matrix (Fin 2) (Fin 2) K × 
   toFun e := Matrix.toLin'.symm (decomp.symm.toLinearMap ∘ₗ e ∘ₗ decomp.toLinearMap)
   map_one' := by
     apply Matrix.toLin'.injective
-    rw [LinearEquiv.apply_symm_apply, Matrix.toLin'_one]
+    rw [LinearEquiv.apply_symm_apply, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     ext v
     simp
   map_mul' e f := by
     apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply,
-      LinearEquiv.apply_symm_apply]
+    rw [Matrix.toLin'_apply' (_ * _), Matrix.mulVecLin_mul, ← Matrix.toLin'_apply', ← Matrix.toLin'_apply',
+      LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
     ext v
     simp
 
@@ -94,7 +97,7 @@ theorem evHom_mulVec (e : Module.End K (DS K)) (v : Om → K) :
   have h := congrArg (fun F : (Om → K) →ₗ[K] (Om → K) => F v)
     (LinearEquiv.apply_symm_apply Matrix.toLin'
       (decomp.symm.toLinearMap ∘ₗ e ∘ₗ decomp.toLinearMap))
-  simp only [Matrix.toLin'_apply] at h
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h
   exact h
 
 @[expose] noncomputable def toGL : (Module.End K (DS K))ˣ →* GL Om K := Units.map evHom
@@ -357,12 +360,6 @@ theorem mulVec_triple (g h k : (Matrix (Fin 2) (Fin 2) K)ˣ) (W : Matrix (Fin 2)
     mulVec_ΘH_vecX, mulVec_ΘH_vecX, mulVec_ΘH_vecX]
   rfl
 
-include h2 in
-theorem eq_one_of_sq {a : K} (h : a * a = 1) : a = 1 := by
-  have h1 : (a - 1) ^ 2 = 0 := by linear_combination h + (1 - a) * h2
-  have h3 := (pow_eq_zero_iff two_ne_zero).1 h1
-  linear_combination h3
-
 theorem eq_one_of_mulVec_e0 {k : Matrix (Fin 2) (Fin 2) K} (hk : k * Cm b c = Cm b c * k)
     (h : k *ᵥ ![1, 0] = ![1, 0]) : k = 1 := by
   obtain ⟨e01, e11⟩ := entries_of_comm b c hk
@@ -581,7 +578,7 @@ theorem three_le_localRank_statedProj_statedOmegaMinus
     rw [← Nat.card_congr (MonoidHom.ofInjective hψinj).toEquiv]
     exact card_triple p
   have hE : CFSG.Assembly.IsElemAbelian p ψ.range :=
-    CFSG.RankThree.PartTwo.Census.isElemAbelian_range (fun a => triple_pow_eq_one p a) ψ
+    AGLEmbedding.P1Lie.isElemAbelian_range (fun a => triple_pow_eq_one p a) ψ
   let dz : (Fin 2 → K) →+ (Fin 2 → K) :=
     (Matrix.mulVecLin ((ζ : Matrix (Fin 2) (Fin 2) K) - 1)).toAddMonoidHom
   let ρ : Multiplicative (Fin 2 → K) →* Ω :=
@@ -656,7 +653,7 @@ theorem three_le_localRank_statedProj_statedOmegaMinus
     rw [mul_inv_eq_of_eq_mul h1]
     exact ⟨_, rfl⟩
   have hEP : ψ.range ≤ Subgroup.normalizer (ρ.range : Set Ω) := by
-    refine CFSG.RankThree.PartTwo.Census.le_normalizer_of_conj_mem ?_
+    refine le_normalizer_of_conj ?_
     rintro _ ⟨a, rfl⟩ y hy
     exact tripleHom_mem p hgL hgR hgA cLR cLA cRA Nm hNL hNR hNA a y hy
   exact CFSG.RankThree.PartTwo.Census.le_localRank_of_le_normalizer hp hP0 hP2 hE hc hEP

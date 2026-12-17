@@ -233,3 +233,17 @@ set_option linter.unusedSectionVars false
 end Structure
 
 end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+
+public theorem noPlane3_of_equiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
+    (h : NoPlane3 Q) : NoPlane3 Q' := by
+  intro D hD hcard
+  let φ : MulAut Q' ≃* MulAut Q := (MulAut.congr e).symm
+  apply h (D.map φ.toMonoidHom) (CFSG.Open.IsElemAbelian.map hD φ.toMonoidHom)
+  rw [Subgroup.card_map_of_injective φ.injective]
+  exact hcard
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three

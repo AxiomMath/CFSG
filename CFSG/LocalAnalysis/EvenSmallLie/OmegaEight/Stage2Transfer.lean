@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Sylow
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +26,7 @@ theorem exists_mem_normalizer_of_lt [Finite G] {p : ℕ} [Fact p.Prime] {T P : S
     have : (⟨x, hx⟩ : P) ∈ T' := h ▸ mem_top _
     exact Subgroup.mem_subgroupOf.1 this
   obtain ⟨x, hxN, hxT⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent T' hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent T' hlt)
   refine ⟨x, x.2, fun h => hxT (Subgroup.mem_subgroupOf.2 h), ?_⟩
   rw [Subgroup.mem_normalizer_iff]
   intro g
@@ -83,25 +86,6 @@ theorem isMaximal_of_conj [Finite G] {t : G} {TH T : Subgroup G} (htTH : t ∈ T
   have : x = y * (y⁻¹ * x) := by group
   rw [this]
   exact T.mul_mem hyT (hTH hzTH)
-
-theorem pResidual_eq_top_of_simple [Finite G] (hG : IsSimpleGroup G)
-    (hnab : ∃ a b : G, a * b ≠ b * a) : CFSG.Quasithin.pResidual 2 G = ⊤ := by
-  refine eq_top_iff.2 (le_iInf fun N => le_iInf fun hN => le_iInf fun hp => ?_)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
-  · exfalso
-    have h2 : IsPGroup 2 G := fun x => by
-      obtain ⟨k, hk⟩ := hp x
-      rw [h, mem_bot] at hk
-      exact ⟨k, hk⟩
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hc : Nontrivial (center G) := h2.center_nontrivial
-    rcases (inferInstance : (center G).Normal).eq_bot_or_eq_top with hz | hz
-    · rw [hz] at hc
-      obtain ⟨x, y, hxy⟩ := hc
-      exact hxy (Subsingleton.elim x y)
-    · obtain ⟨a, b, hab⟩ := hnab
-      exact hab (mem_center_iff.mp (hz ▸ mem_top a : a ∈ center G) b).symm
-  · rw [h]
 
 theorem false_of_transfer [Finite G] (hG : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a)
     {t : G} (ht : orderOf t = 2) {T M : Subgroup G} (hT2 : IsPGroup 2 T)
@@ -200,7 +184,7 @@ theorem isMaximal_of_offender [Finite G]
       A = W := by
     intro A hAT hsq hcard
     have hAN : A ≤ NW W := hAT.trans hTN
-    have hAW := inf_centralizer_le_W (W := W) (isPGroup_of_sq_eq_one hsq) hN1
+    have hAW := inf_centralizer_le_W (W := W) (isPGroup_of_mul_self hsq) hN1
     have hc := card_eq_card_rhoImg_mul (φ := φ) hAN
     by_cases hbot : rhoImg W φ A = ⊥
     · rw [hbot, Subgroup.card_bot, one_mul] at hc
@@ -219,7 +203,7 @@ theorem isMaximal_of_offender [Finite G]
         obtain ⟨a, ha, rfl⟩ := (mem_rhoImg hAN).1 hy
         rw [← rhoG_mul (hAN ha) (hAN ha), hsq a ha, rhoG_one]
       have hk := card_inf_centralizer_le (φ := φ) hAN hAW
-        (fun a ha b hb => commute_of_sq_eq_one hsq ha hb) (Z := Set.univ) (fun _ _ => trivial)
+        (fun a ha b hb => comm_of_sq hsq ha hb) (Z := Set.univ) (fun _ _ => trivial)
       have h1 := hoff _ hle hsq' hbot
       have h2 : Nat.card A ≤ 2 ^ 11 := hc ▸ (Nat.mul_le_mul_left _ hk).trans h1
       omega

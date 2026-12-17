@@ -93,18 +93,13 @@ theorem isTIWithNormalizer_exteriorFixedSet {M : Subgroup G}
     have hg' : g⁻¹ ∉ M := fun hc => hg (by simpa using inv_mem hc)
     have himg : (MulAut.conj g) '' (exteriorFixedSet (hallCoreIn M) M) =
         conjSet g⁻¹ (exteriorFixedSet (hallCoreIn M) M) :=
-      Set.image_congr' fun x => by simp [MulAut.conj]
+      Set.image_congr' rfl fun x => by simp [MulAut.conj]
     rw [himg]
     exact Set.disjoint_iff_inter_eq_empty.2 (hdisj g⁻¹ hg')
 
 section Signalizer
 
 variable [Finite G]
-
-open scoped Classical in
-theorem sigmaSignalizerOn_eq_sigmaSignalizer {M : Subgroup G} {a : G} (ha : a ∈ sigmaCore M)
-    (ha1 : a ≠ 1) : sigmaSignalizerOn M a = sigmaSignalizer a := by
-  rw [sigmaSignalizerOn, ite_eq_left ⟨ha, ha1⟩]
 
 open scoped Classical in
 theorem sigmaSignalizerOn_eq_bot {M : Subgroup G} {a : G} (ha : a ∉ sigmaCore M) :
@@ -138,7 +133,7 @@ theorem signalizer_splitting (h₁ : Statements.FTS_canonical_signalizer_structu
   have haU : a ∈ sigmaSupport G := mem_sigmaSupport.2 ⟨M, hM, ha, ha1⟩
   have hR := h₁ G hG a haU
   obtain ⟨hsemi, hinfM⟩ := hR.2.2.2.2.1 M (mem_sigmaSupportingMaximals.2 ⟨hM, ha⟩)
-  rw [sigmaSignalizerOn_eq_sigmaSignalizer ha ha1]
+  rw [Prep09.sigmaSignalizerOn_of_mem ha ha1]
   exact ⟨sigmaSignalizer_le_centralizer a, hR.1, hsemi.coe_eq_mul.symm,
     le_bot_iff.1 fun x hx => hinfM ▸ ⟨hx.1, hx.2.1⟩, hR.2.2.1, hinfM⟩
 
@@ -188,7 +183,7 @@ theorem typeI_dade_clause_iv
   obtain ⟨hTM, haMT, hsemi, hsigdisj, htau2, hbeta⟩ :=
     hMT M (mem_sigmaSupportingMaximals.2 ⟨hM, haS⟩)
   refine ⟨⟨haH, ha1⟩, T, hTU, hTtype, hTHS, by rw [hTHS]; exact hsemi, hBI, hBII,
-    by rw [sigmaSignalizerOn_eq_sigmaSignalizer haS ha1]; exact hRT, fun b hb => ?_⟩
+    by rw [Prep09.sigmaSignalizerOn_of_mem haS ha1]; exact hRT, fun b hb => ?_⟩
   have hbc : sigmaCore M ⊓ centralizer ({b} : Set G) ≠ ⊥ := by
     have hb2 := hb.2.2; rwa [centIn_def, hHS] at hb2
   rw [hTHS]

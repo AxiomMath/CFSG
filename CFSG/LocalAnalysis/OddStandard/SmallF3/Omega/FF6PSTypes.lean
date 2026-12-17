@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFStarE16
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FF6PSTypesAux1
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,12 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-theorem ff_simHasType_ne_one {x : ProjSim Q} {r : ℕ} {α : ℤˣ} (h : SimHasType x r α) :
-    x ≠ 1 := by
-  rintro hx
-  obtain ⟨y, hyx, hy1, -⟩ := h
-  exact hy1 (projOrthToProjSim_injective (by rw [hyx, hx, map_one]))
-
 theorem ff_simHasType_rank (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)
     {x : ProjSim Q} {r r' : ℕ} {α β : ℤˣ} (h : SimHasType x r α) (h' : SimHasType x r' β) :
     r' = r ∨ r' + r = 6 := by
@@ -28,7 +23,7 @@ theorem ff_simHasType_rank (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
   have hto : toProj Q t' = toProj Q t := by rw [ht'oy', hyy, htoy]
   have hrt : invDim t = r := by simpa [invType] using congrArg Prod.fst hty
   have hrt' : invDim t' = r' := by simpa [invType] using congrArg Prod.fst ht'y'
-  rcases ffOutFF6PSTypes_toProj_eq_or_eq_piOrth hto with h1 | h1
+  rcases fg_toProj_eq_or hto with h1 | h1
   · left
     rw [h1] at hrt'
     omega
@@ -49,7 +44,7 @@ theorem ff_simHasType_one_unique (hQ : Q.Nondegenerate) (hdim : Module.finrank (
   obtain ⟨y', hy'x, hy'1, t', ht't', ht'y', ht'oy'⟩ := h'
   have hyy : y' = y := projOrthToProjSim_injective (by rw [hy'x, hyx])
   have hto : toProj Q t' = toProj Q t := by rw [ht'oy', hyy, htoy]
-  rcases ffOutFF6PSTypes_toProj_eq_or_eq_piOrth hto with h1 | h1
+  rcases fg_toProj_eq_or hto with h1 | h1
   · rw [h1] at ht'y'
     exact congrArg Prod.snd (hty.symm.trans ht'y')
   · exfalso
@@ -75,7 +70,7 @@ theorem ff_simHasType_conj_outer (hQ : Q.Nondegenerate) {ξ x : ProjSim Q} {r : 
   have hx_eq : QuotientGroup.mk (orthToSim Q t) = x := by
     rw [← projOrthToProjSim_toProj t, hty', hyx]
   have hc1 : c = -1 := by
-    rcases aux_unit_eq_one_or_neg_one c with h1 | h1
+    rcases units_three c with h1 | h1
     · exfalso
       have hrpos : 0 < r := by
         rcases hr with ⟨k, hk⟩
@@ -94,7 +89,7 @@ theorem ff_simHasType_conj_outer (hQ : Q.Nondegenerate) {ξ x : ProjSim Q} {r : 
   · calc projOrthToProjSim Q (toProj Q (simConj hc t))
         = projOrthToProjSim Q (toProj Q (simAct Q γ t)) := by rw [hγt]
       _ = QuotientGroup.mk (orthToSim Q (simAct Q γ t)) := projOrthToProjSim_toProj _
-      _ = QuotientGroup.mk (γ * orthToSim Q t * γ⁻¹) := by rw [sec9u_orthToSim_simAct]
+      _ = QuotientGroup.mk (γ * orthToSim Q t * γ⁻¹) := by rw [orthToSim_simAct]
       _ = QuotientGroup.mk γ * QuotientGroup.mk (orthToSim Q t) * (QuotientGroup.mk γ)⁻¹ := by
             simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
       _ = QuotientGroup.mk γ * x * (QuotientGroup.mk γ)⁻¹ := by rw [hx_eq]
@@ -106,7 +101,7 @@ theorem ff_simHasType_conj_outer (hQ : Q.Nondegenerate) {ξ x : ProjSim Q} {r : 
       exact hy1 ((projSimAct Q (QuotientGroup.mk γ)).map_eq_one_iff.mp hconj)
     · rw [htype]
       refine Prod.ext hty.1 ?_
-      rw [hc1, aux_toSign_neg_one, hr'.neg_one_pow, hty.2, neg_one_mul]
+      rw [hc1, toSign_neg_one, hr'.neg_one_pow, hty.2, neg_one_mul]
 
 theorem ff_simHasType_odd_not_simInOmegaStar (hQ : Q.Nondegenerate)
     (hdim : Module.finrank (ZMod 3) V = 6) {x : ProjSim Q} {r : ℕ} {α : ℤˣ} (hr : Odd r)
@@ -119,7 +114,7 @@ theorem ff_simHasType_odd_not_simInOmegaStar (hQ : Q.Nondegenerate)
   have hodd_t : Odd (invDim t) := by rw [hrt]; exact hr
   obtain ⟨g, hg, hgy⟩ := (mem_omegaProj_iff hQ).mp hy
   have hgt : toProj Q g = toProj Q t := by rw [hgy, hyproj]
-  rcases ffOutFF6PSTypes_toProj_eq_or_eq_piOrth hgt with h1 | h1
+  rcases fg_toProj_eq_or hgt with h1 | h1
   · have htΩ : t ∈ omegaGroup hQ := h1 ▸ hg
     exact (Nat.not_odd_iff_even.mpr ((involution_mem_omegaGroup_iff hQ htt).mp htΩ).1) hodd_t
   · have hptΩ : piOrth Q * t ∈ omegaGroup hQ := h1 ▸ hg

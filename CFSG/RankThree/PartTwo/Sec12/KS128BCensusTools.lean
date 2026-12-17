@@ -9,6 +9,9 @@ import CFSG.RankThree.PartTwo.KFacts.KS14HJTwentySeven
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -44,7 +47,7 @@ theorem mem_residual_of_pow_three {X : Subgroup G}
   obtain ⟨hθs, -, hθp, -, -⟩ :=
     solvable_prime_complement_core_characterization (H := X) Nat.prime_three
   have hk : ¬ 3 ∣ Nat.card ψ.ker :=
-    (Sec13.ker_facts_of_injective ψ (Subgroup.inclusion (inf_le_left : Y ≤ X))
+    (ker_facts_of_injective ψ (Subgroup.inclusion (inf_le_left : Y ≤ X))
       (Subgroup.inclusion_injective _) (aschbacherSolvableCore 3 X)
       (fun y hy => (QuotientGroup.eq_one_iff _).mp hy) hθs hθp).2
   have hx' : (⟨x, hx⟩ : Y) ^ 3 ^ j = 1 := Subtype.ext (by simpa using hx3)
@@ -162,7 +165,7 @@ theorem exists_sylow_le_centralizer_of_not_dvd {A K : Subgroup G}
       K.mul_mem (K.mul_mem hnK hx'.2) (K.inv_mem hnK)⟩
   have hn'3 : n' ^ 3 ^ k = 1 := Subtype.ext (by simpa using hn3)
   have hQ3 : IsPGroup 3 (Subgroup.zpowers n' ⊔ E : Subgroup K) :=
-    (Proof128.isPGroup_zpowers_of_pow hn'3).to_sup_of_normal_right' hE3 hnE
+    (Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow hn'3).to_sup_of_normal_right' hE3 hnE
   set Q : Subgroup K := Subgroup.zpowers n' ⊔ E with hQ
   have hQC : Q ≤ Subgroup.centralizer ({c'} : Set K) := by
     refine sup_le (Subgroup.zpowers_le.mpr ?_) ?_
@@ -260,7 +263,7 @@ theorem exists_threeElement_of_perm3 (h45 : Sec4.Item4_5) (hK2 : KFacts.KS12Norm
     rw [← hσn] at h1
     have h2 : g ^ m * c * (g ^ m)⁻¹ = c := by
       have := congrArg Subtype.val h1
-      rwa [Sec4.normalizerMonoidHom_apply_coe] at this
+      rwa [StandardType.GGRootNorm.coe_normalizerMonoidHom] at this
     calc g ^ m * c = g ^ m * c * (g ^ m)⁻¹ * g ^ m := by group
       _ = c * g ^ m := by rw [h2]
   have hnmove : ∃ x ∈ A, g ^ m * x * (g ^ m)⁻¹ ≠ x := by
@@ -269,7 +272,7 @@ theorem exists_threeElement_of_perm3 (h45 : Sec4.Item4_5) (hK2 : KFacts.KS12Norm
     apply hσn1
     rw [← hσn]
     ext x
-    rw [Sec4.normalizerMonoidHom_apply_coe, MulAut.one_apply]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply]
     exact hcon x x.2
   exact ⟨g ^ m, hnK, hnA, ⟨k, hgm⟩, hnc, hnmove⟩
 

@@ -8,6 +8,9 @@ import CFSG.FeitThompson.Representations.PrimeOrderAutFixesOnePointPerOrbit
 import CFSG.FeitThompson.Representations.BrauerPermutationLemma
 import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
 import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -63,36 +66,11 @@ theorem normal_of_top (h : IsInternalSemidirectProduct (⊤ : Subgroup M) A B) :
 
 theorem natCard_eq_mul [Finite M] (h : IsInternalSemidirectProduct X A B) :
     Nat.card ↥X = Nat.card ↥A * Nat.card ↥B := by
-  have hcard := natCard_mul_mul_natCard_inf A B
+  have hcard := card_setMul_mul_card_inf A B
   rw [h.inf_eq_bot, ← h.coe_eq_mul] at hcard
   simpa using hcard
 
 end IsInternalSemidirectProduct
-
-theorem mem_normalizer_iff_map (A : Subgroup M) (z : M) :
-    z ∈ Subgroup.normalizer (A : Set M) ↔ A.map (MulAut.conj z).toMonoidHom = A := by
-  rw [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h
-    ext x
-    simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    refine ⟨fun ⟨y, hy, hyx⟩ => hyx ▸ (h y).1 hy, fun hx => ⟨z⁻¹ * x * z, ?_, by group⟩⟩
-    exact (h (z⁻¹ * x * z)).2 (by simpa [mul_assoc] using hx)
-  · intro h x
-    refine ⟨fun hx => h ▸ ⟨x, hx, rfl⟩, fun hx => ?_⟩
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-    have hxy : y = x := by
-      have h2 : z⁻¹ * (z * y * z⁻¹) * z = z⁻¹ * (z * x * z⁻¹) * z := by rw [hyx]
-      simpa [mul_assoc] using h2
-    exact hxy ▸ hy
-
-theorem mem_normalizer_sup {A B : Subgroup M} {z : M}
-    (hA : z ∈ Subgroup.normalizer (A : Set M)) (hB : z ∈ Subgroup.normalizer (B : Set M)) :
-    z ∈ Subgroup.normalizer ((A ⊔ B : Subgroup M) : Set M) := by
-  rw [mem_normalizer_iff_map] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 theorem normal_sup_of_isInternalSemidirectProduct {H U Q : Subgroup M}
     (hUQ : IsInternalSemidirectProduct (U ⊔ Q) U Q)
@@ -101,7 +79,7 @@ theorem normal_sup_of_isInternalSemidirectProduct {H U Q : Subgroup M}
   rw [← Subgroup.normalizer_eq_top_iff]
   refine top_le_iff.1 fun g _ => ?_
   obtain ⟨h, hh, y, hy, rfl⟩ := hM.exists_mul (Subgroup.mem_top g)
-  refine mul_mem ?_ (mem_normalizer_sup (hM.le_normalizer trivial) (hUQ.le_normalizer hy))
+  refine mul_mem ?_ (mem_normalizer_sup' (hM.le_normalizer trivial) (hUQ.le_normalizer hy))
   exact Subgroup.le_normalizer (le_sup_left (a := H) (b := U) hh)
 
 section Action
@@ -254,12 +232,6 @@ theorem mem_Irr_indClassFun_iff [Fintype M] (N : Subgroup M) [N.Normal] {θ : �
         Subgroup.relIndex_self]
       norm_num
     simpa [h2] using character_mem_Irr_of_isIrreducible W.ρ h3
-
-theorem natCard_subtype_ne {α : Type*} [Finite α] (a : α) :
-    Nat.card {x : α // x ≠ a} = Nat.card α - 1 := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  simp [Nat.card_eq_fintype_card, Fintype.card_subtype_compl (p := fun x => x = a)]
 
 theorem natCard_nonprincipalIrr {A : Type*} [Group A] [IsMulCommutative A] [Finite A] :
     Nat.card ↥(nonprincipalIrr A) = Nat.card A - 1 := by
@@ -434,7 +406,7 @@ theorem natCard_fixedPoints_conjPerm [IsMulCommutative ↥H] [Finite M] (b : M) 
       refine ⟨⟨⟨(χ.1.1 : ↥H → ℂ), mem_nonprincipalIrr.2 ⟨χ.1.1.2, fun hc => χ.2 ?_⟩⟩, ?_⟩, rfl⟩
       · exact Subtype.ext (Subtype.ext hc)
       · exact (mem_fixedPoints_conjPerm_iff b _).2 χ.1.2
-  rw [Nat.card_congr e1, natCard_subtype_ne, card_fixed_Irr_eq_card_centralizer]
+  rw [Nat.card_congr e1, natCard_ne, card_fixed_Irr_eq_card_centralizer]
 
 end FixedCount
 

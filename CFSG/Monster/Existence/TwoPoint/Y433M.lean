@@ -2,11 +2,14 @@ module
 
 public import CFSG.Monster.Existence.TwoPoint.Fi22Iso
 public import CFSG.Monster.Existence.TwoPoint.Fi23S4
-public import CFSG.Monster.Existence.TwoPoint.Y433MSpider
-public import CFSG.Monster.Existence.TwoPoint.Y433MF213
-public import CFSG.Monster.Existence.TwoPoint.Y433MF312
 public import CFSG.YGroups.Y433.MarkedQuotient
 public import Certificates.Certificate16007
+import CFSG.Mathlib.Algebra.Group.Basic
+import Certificates.Kernel.Fi23M.PsiBase
+import Certificates.Kernel.KDenseP.TwoPoint.Misc
+public import CFSG.Monster.Existence.TwoPoint.Y433MCheck
+import CFSG.Shared.Certificates.Data.CFSGNative.Bridge.Fi23GPL
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -20,50 +23,27 @@ open CFSG.Sporadic.Bridge (wordProd)
 open CFSG.Sporadic.Bridge.Fi23GPL.Native (rels powWord)
 open CFSG.Certificates.CosetEnumeration (evalWord evalWord_nil evalWord_cons)
 
-theorem y433M_wordProd_replicate {G : Type*} [Group G] (x : ℕ → G) (v : List (ℕ × Bool))
-    (k : ℕ) : wordProd x (List.replicate k v).flatten = wordProd x v ^ k := by
-  induction k with
-  | zero => simp [wordProd]
-  | succ k ih =>
-    rw [List.replicate_succ, List.flatten_cons, pow_succ']
-    unfold wordProd at ih ⊢
-    rw [List.map_append, List.prod_append, ih]
-
 theorem y433M_fiE_rels :
     ∀ v ∈ rels, wordProd fiE v = 1 := by
   intro v hv
-  rw [wordProd_fiE (fiRels_lt v hv) (fiRels_pos v hv), fiMkW_eq_one_iff]
+  rw [wordProd_fiE (CertificateChecks.Batch16009.fiRels_lt_0 v hv) (CertificateChecks.Batch16009.fiRels_pos_1 v hv), fiMkW_eq_one_iff]
   exact fiRelCheck_all v hv
-
-theorem y433M_square_mem_rels :
-    ∀ i < 10, [(i, true), (i, true)] ∈ rels :=
-  Certificates.certificate16007.1
-
-theorem y433M_fiE_mul_self
-    {i : ℕ} (hi : i < 10) : fiE i * fiE i = 1 := by
-  have := y433M_fiE_rels _ (y433M_square_mem_rels i hi)
-  simpa [wordProd] using this
 
 theorem y433M_fiE_inv
     {i : ℕ} (hi : i < 10) : (fiE i)⁻¹ = fiE i :=
-  inv_eq_of_mul_eq_one_right (y433M_fiE_mul_self hi)
-
-theorem y433M_fiCox_mem_rels_aux :
-    ∀ i ∈ List.range 10, ∀ j ∈ List.range 10, i < j →
-      powWord [(i, true), (j, true)] (fiCox i j) ∈ rels :=
-  Certificates.certificate16007.2
+  inv_eq_of_mul_eq_one_right (gx_fiE_mul_self hi)
 
 theorem y433M_fiCox_mem_rels
     {i j : ℕ} (hi : i < 10) (hj : j < 10) (hij : i < j) :
     powWord [(i, true), (j, true)] (fiCox i j) ∈ rels :=
-  y433M_fiCox_mem_rels_aux i (List.mem_range.2 hi) j (List.mem_range.2 hj) hij
+  CertificateChecks.Batch16007.y433M_fiCox_mem_rels_aux_1 i (List.mem_range.2 hi) j (List.mem_range.2 hj) hij
 
 theorem y433M_fiE_cox_lt
     {i j : ℕ} (hi : i < 10) (hj : j < 10) (hij : i < j) :
     (fiE i * fiE j) ^ fiCox i j = 1 := by
   have h := y433M_fiE_rels _ (y433M_fiCox_mem_rels hi hj hij)
   have e : wordProd fiE [(i, true), (j, true)] = fiE i * fiE j := by simp [wordProd]
-  rwa [powWord, y433M_wordProd_replicate, e] at h
+  rwa [powWord, Sporadic.Bridge.B.wordProd_flatten_replicate, e] at h
 
 theorem y433M_fiE_cox
     {i j : ℕ} (hi : i < 10) (hj : j < 10) (hij : i ≠ j) :
@@ -111,7 +91,7 @@ theorem y433Img_mul_self
     rw [y433Img_ten]
     exact gammaZero_mul_self
   · rw [y433Img_of_lt (by omega)]
-    exact y433M_fiE_mul_self (y433Sigma_lt (by omega))
+    exact gx_fiE_mul_self (y433Sigma_lt (by omega))
 
 theorem y433Img_inv
     {c : ℕ} (hc : c < 11) : (y433Img c)⁻¹ = y433Img c :=
@@ -140,14 +120,6 @@ theorem y433_sigma_nine : y433Sigma 9 = 8 := rfl
 
 theorem y433_sigma_ne_eight : ∀ s < 10, s ≠ 9 → y433Sigma s ≠ 8 := by decide
 
-theorem y433M_sq_of_commute {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (h : x * y = y * x) : (x * y) ^ 2 = 1 := by
-  calc (x * y) ^ 2 = x * y * (x * y) := by rw [pow_two]
-    _ = x * (y * x) * y := by simp only [mul_assoc]
-    _ = x * (x * y) * y := by rw [← h]
-    _ = (x * x) * (y * y) := by simp only [mul_assoc]
-    _ = 1 := by rw [hx, hy, one_mul]
-
 theorem y433_pair
     {s t : ℕ} (hs : s < 11) (ht : t < 11) (hst : s < t) :
     (y433Img s * y433Img t) ^ pairExp 4 3 3 s t = 1 := by
@@ -160,7 +132,7 @@ theorem y433_pair
       rw [ite_eq_left rfl, y433_sigma_nine]
       exact fiE_eight_mul_gammaZero_pow_three
     · rw [ite_eq_right hs9]
-      exact y433M_sq_of_commute (y433M_fiE_mul_self (y433Sigma_lt hs10)) gammaZero_mul_self
+      exact sq_of_comm (gx_fiE_mul_self (y433Sigma_lt hs10)) gammaZero_mul_self
         (fiE_commute_gammaZero (y433Sigma_lt hs10) (y433_sigma_ne_eight s hs10 hs9))
   · have ht10' : t < 10 := by omega
     have hs10 : s < 10 := by omega
@@ -179,7 +151,7 @@ theorem y433_spider_word : (List.replicate 10 (spiderWord 4 3)).flatten = y433Sp
 theorem y433_spider :
     evalWord y433Img (List.replicate 10 (spiderWord 4 3)).flatten = 1 := by
   rw [y433_spider_word, evalWord_y433Img _ (by decide), fiMkW_eq_one_iff]
-  exact y433SpiderCheck_ok
+  exact CertificateChecks.KernelKDenseP.TwoPoint.c6096
 
 theorem y433_rels :
     ∀ w ∈ yRels 4 3 3, evalWord y433Img w = 1 := by
@@ -232,14 +204,14 @@ theorem y433M_F433_213 :
   rw [F433_eq_evalWord, y433M_evalWord_replicate]
   change evalWord y433Img y433F213R = 1
   rw [evalWord_y433Img _ (by decide), fiMkW_eq_one_iff]
-  exact y433F213Check_ok
+  exact CertificateChecks.KernelKDenseP.TwoPoint.c6094
 
 theorem y433M_F433_312 :
     y433M (F433 3 1 2) = fiBeta := by
   rw [F433_eq_evalWord, y433M_evalWord_replicate]
   change evalWord y433Img y433F312R = fiBeta
   rw [evalWord_y433Img _ (by decide)]
-  exact Subtype.ext y433F312Check_ok
+  exact Subtype.ext CertificateChecks.KernelKDenseP.TwoPoint.c6095
 
 theorem fiBeta_mem_range_y433M :
     fiBeta ∈ y433M.range :=
@@ -281,10 +253,10 @@ theorem closure_fiE_Iio_ten :
   ext x
   constructor
   · rintro ⟨i, hi, rfl⟩
-    refine ⟨PresentedGroup.of ⟨i, by rw [fiGenEq]; exact hi⟩, ⟨_, rfl⟩, ?_⟩
+    refine ⟨PresentedGroup.of ⟨i, by rw [TauCeti.Sporadic.fi23Presentation_generatorCount]; exact hi⟩, ⟨_, rfl⟩, ?_⟩
     exact fiHom_of _ fiRelEq _
   · rintro ⟨_, ⟨i, rfl⟩, rfl⟩
-    refine ⟨(i : ℕ), i.2.trans_eq fiGenEq, ?_⟩
+    refine ⟨(i : ℕ), i.2.trans_eq TauCeti.Sporadic.fi23Presentation_generatorCount, ?_⟩
     exact (fiHom_of _ fiRelEq i).symm
 
 theorem closure_y433M_Iio_ten :

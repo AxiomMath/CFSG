@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CanonicalPerfectLifts
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowAmbient
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.NormalSylowIntersection
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public noncomputable section
 namespace CFSG.Wreathed.PrimewisePerfectLift
@@ -24,57 +27,6 @@ theorem perfectResidual_characteristic {G : Type u} [Group G] :
   rw [perfectResidual_eq_native]
   exact CFSG.RankThreeCoreUniqueness.Helpers.perfectResidual_characteristic
 
-theorem perfectResidual_surjects {G : Type u} {H : Type v}
-    [Group G] [Finite G] [Group H] [Group.IsPerfect H]
-    (f : G →* H) (hf : Function.Surjective f) :
-    (CFSG.perfectResidual G).map f = ⊤ := by
-  rw [perfectResidual_eq_native]
-  exact CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidual_surjects_to_perfect_image f hf
-
-theorem eq_top_of_one_Sylow_per_prime {G : Type u} [Group G] [Finite G]
-    (D : Subgroup G)
-    (hD : ∀ p : ℕ, p.Prime → p ∣ Nat.card G →
-      ∃ P : Sylow p G, (P : Subgroup G) ≤ D) : D = ⊤ := by
-  apply Subgroup.index_eq_one.mp
-  apply Nat.eq_one_iff_not_exists_prime_dvd.mpr
-  intro p hp hd
-  let : Fact p.Prime := ⟨hp⟩
-  obtain ⟨P, hP⟩ := hD p hp (hd.trans D.index_dvd_card)
-  exact P.not_dvd_index (hd.trans (Subgroup.index_dvd_of_le hP))
-
-theorem kernel_conjugation_centralizer_image {G : Type u} {H : Type v}
-    [Group G] [Group H] (f : G →* H) {r : G} (hr : f r = 1)
-    (A : Subgroup G) (M : Subgroup H) :
-    ((Subgroup.centralizer ((A.map (MulAut.conj r).toMonoidHom) : Set G)) ⊓
-      M.comap f).map f = (Subgroup.centralizer (A : Set G) ⊓ M.comap f).map f := by
-  have hcent : (Subgroup.centralizer (A : Set G)).map (MulAut.conj r).toMonoidHom =
-      Subgroup.centralizer ((A.map (MulAut.conj r).toMonoidHom) : Set G) := by
-    apply le_antisymm
-    · exact Subgroup.map_centralizer_le_centralizer_image _ _
-    · intro g hg
-      refine Subgroup.mem_map.mpr ⟨(MulAut.conj r).symm g, ?_,
-        (MulAut.conj r).apply_symm_apply g⟩
-      intro a ha
-      apply (MulAut.conj r).injective
-      simpa only [map_mul, MulEquiv.apply_symm_apply] using
-        hg ((MulAut.conj r) a) (Subgroup.mem_map_of_mem _ ha)
-  have hV : (M.comap f).map (MulAut.conj r).toMonoidHom = M.comap f := by
-    ext g
-    rw [Subgroup.mem_map_equiv]
-    change f ((MulAut.conj r).symm g) ∈ M ↔ f g ∈ M
-    simp only [MulAut.conj_symm_apply, map_mul, map_inv, hr, inv_one, one_mul, mul_one]
-  calc
-    _ = ((Subgroup.centralizer (A : Set G) ⊓ M.comap f).map
-        (MulAut.conj r).toMonoidHom).map f := by
-      rw [Subgroup.map_inf _ _ (MulAut.conj r).toMonoidHom (MulAut.conj r).injective,
-        hcent, hV]
-    _ = _ := by
-      rw [Subgroup.map_map]
-      congr 1
-      ext a
-      simp only [MonoidHom.comp_apply, MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass,
-        MulAut.conj_apply, map_mul, map_inv, hr, one_mul, inv_one, mul_one]
-
 theorem coverage_for_every_prime_Sylow {G : Type u} [Group G] [Finite G]
     (R : Subgroup G) [R.Normal] {ell : ℕ} (hell : ell.Prime)
     (M : Subgroup (G ⧸ R))
@@ -93,7 +45,7 @@ theorem coverage_for_every_prime_Sylow {G : Type u} [Group G] [Finite G]
       ((P : Subgroup R).map R.subtype).map (MulAut.conj (r : G)).toMonoidHom := by
     rw [← hr, hconj, Subgroup.map_map, Subgroup.map_map]
     congr 1
-  rw [hmap, kernel_conjugation_centralizer_image (QuotientGroup.mk' R)
+  rw [hmap, kernel_conjugation_coverage_image (QuotientGroup.mk' R)
     ((QuotientGroup.eq_one_iff (r : G)).mpr r.property)]
   exact hP
 
@@ -286,7 +238,7 @@ theorem actualResidual_image {G : Type u} {H : Type v} [Group G] [Finite G] [Gro
     have hm : m.val ∈ H0.map f := himage ▸ m.property
     obtain ⟨h, hh, hhm⟩ := Subgroup.mem_map.mp hm
     exact ⟨⟨h, hh⟩, Subtype.ext hhm⟩
-  have hr := congrArg (Subgroup.map M.subtype) (perfectResidual_surjects g hg)
+  have hr := congrArg (Subgroup.map M.subtype) (RankThree.PartTwo.Sec16.Kcd166.perfectResidual_surjects_to_perfect_image g hg)
   rw [Subgroup.map_top, Subgroup.range_subtype, Subgroup.map_map] at hr
   change (CFSG.perfectResidual H0).map (f.comp H0.subtype) = M at hr
   rw [actualResidual, Subgroup.map_map]

@@ -13,7 +13,6 @@ public import CFSG.Quasithin.Recognition.CertU33DcPG
 public import Certificates.Certificate8080
 public import Certificates.Certificate8081
 public import Certificates.Certificate19953
-public import CFSG.Foundations
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -27,9 +26,17 @@ public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyBasic
 public import CFSG.LocalAnalysis.SectionRank.CentralLift
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.F2Equiv
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Foundations.Catalog
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -42,19 +49,13 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem isSolvable_of_natCard_eq [Finite G] {p q a b : ℕ} (hp : p.Prime) (hq : q.Prime)
-    (hpq : p ≠ q) (h : Nat.card G = p ^ a * q ^ b) : Group.IsSolvable G := by
-  have := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rw [← Nat.card_eq_fintype_card]; exact h)
-
 theorem card_sylow_two_eq [Finite G] (S : Sylow 2 G) {a m : ℕ} (hG : Nat.card G = 2 ^ a * m)
     (hm : ¬ 2 ∣ m) : Nat.card S = 2 ^ a := by
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact hm (dvd_zero 2)
   rw [Sylow.card_eq_multiplicity, hG, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0,
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 
 theorem card_dvd_factorial_index_of_simple [Finite G] [IsSimpleGroup G] {H : Subgroup G}
@@ -78,7 +79,7 @@ theorem isSolvable_of_simple_card_three_sixty [Finite G] [IsSimpleGroup G]
   rcases hcases _ (by have := Nat.le_of_dvd (by norm_num) hdvd; omega) hdvd h8 hne with
     h | h | h
   · exact CFSG.GroupTheory.groups_order_below_sixty_solvable h
-  · exact isSolvable_of_natCard_eq (a := 3) (b := 2) Nat.prime_two Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 3) (b := 2) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [h]; norm_num)
   · exfalso
     have h3 : H.index = 3 := by
@@ -145,22 +146,6 @@ theorem index_eq_one_add_two_pow [Finite G] {T A : Subgroup G} (hTA : T ≤ A)
     calc Nat.card O ≤ Nat.card T' := Nat.le_of_dvd Nat.card_pos h1
       _ = Nat.card T := Nat.card_congr (subgroupOfEquivOfLe hTA).toEquiv
 
-theorem commutatorElement_mul_central_left {a b z : G} (hz : z ∈ center G) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have hzb : z * b = b * z := (mem_center_iff.1 hz b).symm
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc a * z * b * (z⁻¹ * a⁻¹) * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [hzb]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_central_right {a b z : G} (hz : z ∈ center G) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have hza : z * a⁻¹ = a⁻¹ * z := (mem_center_iff.1 hz a⁻¹).symm
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc a * (b * z) * a⁻¹ * (z⁻¹ * b⁻¹) = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [hza]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem map_mk_center_ne_top_of_perfect [Group.IsPerfect G] {H : Subgroup G} (hH : H < ⊤) :
     H.map (QuotientGroup.mk' (center G)) ≠ ⊤ := by
   intro hHb
@@ -178,7 +163,7 @@ theorem map_mk_center_ne_top_of_perfect [Group.IsPerfect G] {H : Subgroup G} (hH
     obtain ⟨h₂, hh₂, hz₂⟩ := hdec b
     have ha : a = h₁ * (h₁⁻¹ * a) := by group
     have hb : b = h₂ * (h₂⁻¹ * b) := by group
-    rw [ha, hb, commutatorElement_mul_central_left hz₁, commutatorElement_mul_central_right hz₂]
+    rw [ha, hb, StandardType.TwoLocalAt.commutatorElement_mul_center_left hz₁, StandardType.TwoLocalAt.commutatorElement_mul_center_right hz₂]
     exact H.mul_mem (H.mul_mem (H.mul_mem hh₁ hh₂) (H.inv_mem hh₁)) (H.inv_mem hh₂)
   rw [Group.IsPerfect.commutator_eq_top] at hcomm
   exact hH.ne (top_le_iff.1 hcomm)
@@ -205,9 +190,9 @@ theorem u33_isSolvable_of_double_coset
     omega
   have hcases : ∀ i ≤ 5, 32 * (1 + 2 ^ i) ∣ 6048 → i = 1 ∨ i = 3 := by decide
   rcases hcases j hj5 hdvd with rfl | rfl
-  · exact isSolvable_of_natCard_eq (a := 5) (b := 1) Nat.prime_two Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 5) (b := 1) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [hA']; norm_num)
-  · exact isSolvable_of_natCard_eq (a := 5) (b := 2) Nat.prime_two Nat.prime_three
+  · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 5) (b := 2) Nat.prime_two Nat.prime_three
       (by norm_num) (by rw [hA']; norm_num)
 
 theorem u33_proper_overgroup_isSolvable
@@ -257,7 +242,7 @@ theorem five_model_proper_Sylow_two_overgroups_are_solvable
   ·
     obtain ⟨e⟩ := CFSG.LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hL
     have hQ168 : Nat.card Q = 168 := by
-      rw [Nat.card_congr e.toEquiv, CFSG.LieType.SteinbergBR.AutGL32.card_GL32]
+      rw [Nat.card_congr e.toEquiv, LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL]
     have hS : Nat.card S = 8 :=
       card_sylow_two_eq S (a := 3) (m := 21) (by rw [hQ168]; norm_num) (by norm_num)
     have hdvd : Nat.card H ∣ 168 := hQ168 ▸ card_subgroup_dvd_card H
@@ -324,7 +309,7 @@ theorem five_model_proper_Sylow_two_overgroups_are_solvable
     · rwa [card_map_of_injective φ.injective]
   ·
     obtain ⟨-, K, _, _, hK, ⟨eK⟩⟩ :=
-      CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hU
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hU
     have hQ : Nat.card Q = 6048 := by
       rw [Nat.card_congr eK.toEquiv, CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSU
         Nat.prime_three (le_refl 1) hK (by norm_num : 2 ≤ 3),

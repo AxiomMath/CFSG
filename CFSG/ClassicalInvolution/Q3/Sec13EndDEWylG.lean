@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.Sec13EndDEWylE
 public import CFSG.ClassicalInvolution.Q3.Sec13EndDEWylF
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAGLB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -66,12 +69,6 @@ theorem dewG_defect_eq {Ω : Set (Subgroup G)} (S : TwinShift Ω) (b : Lab2) {K 
   have h1 : hex.choose = m := S.shift_injective hM (hex.choose_spec.symm.trans hm)
   rw [h1]
 
-theorem zmod2_cases : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-
-theorem zmod2_add_self : ∀ a : ZMod 2, a + a = 0 := by decide
-
-theorem lab2_add_self : ∀ m : Lab2, m + m = 0 := by decide
-
 theorem dewQb_eq_zero_iff (b m : Lab2) : dewQb b m = 0 ↔ m = 0 ∨ m = b := by
   unfold dewQb
   split_ifs with hm
@@ -103,24 +100,6 @@ theorem dewEps_eq_zero_iff {X Y : Set (Subgroup G)} {x : G} :
   split_ifs with h1
   · exact ⟨fun h0 => absurd h0 one_ne_zero, fun hn => absurd h1 hn⟩
   · exact ⟨fun _ => h1, fun _ => rfl⟩
-
-omit [Finite G] in
-theorem conjSub_eq_self_of_mem_normalizer {k : G} {L : Subgroup G}
-    (hk : k ∈ Subgroup.normalizer (L : Set G)) : conjSub k L = L := by
-  ext x
-  rw [mem_conjSub_iff]
-  have := Subgroup.mem_normalizer_iff.mp hk (k⁻¹ * x * k)
-  rw [show k * (k⁻¹ * x * k) * k⁻¹ = x by group] at this
-  exact this
-
-omit [Finite G] in
-theorem mem_normalizer_of_conjSub_eq {k : G} {L : Subgroup G} (hk : conjSub k L = L) :
-    k ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have h1 := (mem_conjSub_iff (n := k) (K := L) (x := k * x * k⁻¹))
-  rw [hk, show k⁻¹ * (k * x * k⁻¹) * k = x by group] at h1
-  exact h1.symm
 
 omit [Finite G] in
 theorem mem_conjSub_image_iff {q : G} {X : Set (Subgroup G)} {L : Subgroup G} :
@@ -316,7 +295,7 @@ theorem mem_iff_of_dewEps_eq_one (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X
         exact one_ne_zero h2
       · exact h1
     have hyN : S.shift (m + m') N = y := by
-      rw [← hm', ← S.shift_add (m + m') m' L hLΩ, add_assoc, lab2_add_self, add_zero, hm]
+      rw [← hm', ← S.shift_add (m + m') m' L hLΩ, add_assoc, dd_lab2_add_self, add_zero, hm]
     rw [← hyN]
     apply (h.pt_shift_mem S hb hY hNY (m + m')).mpr
     rw [dewQb_add b m m' hb, hm1, hm'1]
@@ -372,7 +351,7 @@ theorem dewEps_mem_dual (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X Y : Set 
     rcases eq_or_ne y 1 with rfl | hy1
     · rw [mul_one, h1, add_zero]
     rcases eq_or_ne x y with rfl | hxy
-    · rw [h.zGroup_mul_self x hx, h1, zmod2_add_self]
+    · rw [h.zGroup_mul_self x hx, h1, two_add_self]
     · exact h.dewEps_mul S hb hX hY hx hx1 hy hy1 hxy
 
 theorem dewStar_not_mem (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X : Set (Subgroup G)}
@@ -409,7 +388,7 @@ theorem conjSub_eq_of_mem_of_not_mem (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0
     conjSub k L = L := by
   by_cases huv : u = v
   · subst huv
-    exact conjSub_eq_self_of_mem_normalizer ((h.le_normalizer_of_dew1V hK hKu ⟨hX.1 hL, hLv⟩) hk)
+    exact PhilipHall.Thm3Step.S7G23.conjSub_eq_of_mem_normalizer ((h.le_normalizer_of_dew1V hK hKu ⟨hX.1 hL, hLv⟩) hk)
   · have sp : DewPair Ω K L u v := ⟨hK, hX.1 hL, hKu, hLv, huv⟩
     rcases h.conjSub_eq_or_dewStar sp hk with h1 | h1
     · exact h1
@@ -477,7 +456,7 @@ theorem dchoice_mem_add (b x y : Lab2) (hx : x = 0 ∨ x = b) (hy : y = 0 ∨ y 
   · exact Or.inl (zero_add 0)
   · exact Or.inr (zero_add b)
   · exact Or.inr (add_zero b)
-  · exact Or.inl (lab2_add_self b)
+  · exact Or.inl (dd_lab2_add_self b)
 
 omit h in
 theorem dchoice_sum3 (b e e' n : Lab2) (he : e = 0 ∨ e = b) (he' : e' = 0 ∨ e' = b)
@@ -545,7 +524,7 @@ theorem dchoice_shift3 (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {K L M : Sub
       S.shift (m + m' + n + m'') (S.shift m'' M) := by
     rw [h.dewStar_shift S sp m m', ← hn, ← S.shift_add (m + m') n M hMΩ,
       ← S.shift_add (m + m' + n + m'') m'' M hMΩ, add_assoc (m + m' + n) m'' m'',
-      lab2_add_self, add_zero]
+      dd_lab2_add_self, add_zero]
   have h1 := dewG_defect_eq S b (S.shift_mem m'' M hMΩ).1 hdew
   have h2 := dewG_defect_eq S b hMΩ hn.symm
   rw [h1, h2, dewQb_add b _ _ hb, dewQb_add b _ _ hb, dewQb_add b _ _ hb]
@@ -681,7 +660,7 @@ theorem exists_dewPoint (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) :
       h.dchoice_shift3 S hb (dchoice_pair hc1 hu hu1 hv hv1 huv) (hc1 (u * v) huvD huv1)
         m₁ m₁ m₁,
       hc2 u hu v hv hu1 hv1 huv, hm₁]
-    rw [show κ₀ + κ₀ + κ₀ + κ₀ = (κ₀ + κ₀) + (κ₀ + κ₀) by ring, zmod2_add_self]
+    rw [show κ₀ + κ₀ + κ₀ + κ₀ = (κ₀ + κ₀) + (κ₀ + κ₀) by ring, two_add_self]
   obtain ⟨X, hX⟩ : ∃ X : Set (Subgroup G), ∀ K, K ∈ X ↔
       ∃ x ∈ zGroup Ω, x ≠ 1 ∧ ∃ k : Lab2, (k = 0 ∨ k = b) ∧ K = S.shift k (cc x) :=
     ⟨{K | ∃ x ∈ zGroup Ω, x ≠ 1 ∧ ∃ k : Lab2, (k = 0 ∨ k = b) ∧ K = S.shift k (cc x)},
@@ -697,7 +676,7 @@ theorem exists_dewPoint (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) :
     refine (hX _).2 ⟨x, hx, hx1, b + k, ?_, (S.shift_add b k (cc x) (hccmem x hx hx1).1).symm⟩
     rcases hk with hk | hk
     · exact Or.inr (by rw [hk, add_zero])
-    · exact Or.inl (by rw [hk, lab2_add_self])
+    · exact Or.inl (by rw [hk, dd_lab2_add_self])
   · intro K hK
     obtain ⟨z, hz⟩ := h.exists_isUniqueInvolution hK
     have hzD : z ∈ zGroup Ω := dew1_involution_mem h.toDEHyp hK hz
@@ -837,7 +816,7 @@ theorem conjSub_pCore_image_eq (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X Y
     rw [hsh]
     apply (h.pt_shift_mem S hb hY hmY (m₀ + m)).mpr
     rw [dewQb_add b m₀ m hb, hm₀, hm]
-    exact zmod2_add_self 1
+    exact two_add_self 1
 
 theorem exists_pCore_conjSub_image (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0)
     {X Y : Set (Subgroup G)} (hX : IsDewPoint S b X) (hY : IsDewPoint S b Y) :
@@ -1033,7 +1012,7 @@ theorem forall_conjSub_image_eq_iff_mem (S : TwinShift Ω) {b : Lab2} (hb : b �
     have hc : conjSub k L ∈ conjSub k '' X := Set.mem_image_of_mem _ hLX
     rw [hall k hkK] at hc
     have e1 := h.conjSub_eq_of_mem_of_not_mem S hb hX hK hu hKX hkK hLX hLx hc
-    have hn := mem_normalizer_of_conjSub_eq e1
+    have hn := e4_mem_normalizer_of_conjSub_eq e1
     have sp : DewPair Ω K L u x := ⟨hK, hX.1 hLX, hu, hLx, fun e => hxu e.symm⟩
     exact hkx ((h.mem_normalizer_iff_commute sp hkK).mp hn)
   · intro hKX k hkK
@@ -1044,7 +1023,7 @@ theorem forall_conjSub_image_eq_iff_mem (S : TwinShift Ω) {b : Lab2} (hb : b �
     · subst huv
       have hn : k ∈ Subgroup.normalizer (L : Set G) :=
         h.le_normalizer_of_dew1V hK hu (show L ∈ dew1V Ω u from ⟨hX.1 hL, hv⟩) hkK
-      rw [conjSub_eq_self_of_mem_normalizer hn]
+      rw [PhilipHall.Thm3Step.S7G23.conjSub_eq_of_mem_normalizer hn]
       exact hL
     · have sp : DewPair Ω K L u v := ⟨hK, hX.1 hL, hu, hv, huv⟩
       rcases h.conjSub_eq_or_dewStar sp hkK with h1 | h1
@@ -1073,13 +1052,13 @@ theorem dq_mem_image_iff (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X : Set (
   by_cases hxu : x = u
   · have hn : k⁻¹ ∈ Subgroup.normalizer (L : Set G) :=
       h.le_normalizer_of_dew1V hK hKu (show L ∈ dew1V Ω u from ⟨hLΩ, by rw [← hxu]; exact hLx⟩) hk'
-    rw [conjSub_eq_self_of_mem_normalizer hn]
+    rw [PhilipHall.Thm3Step.S7G23.conjSub_eq_of_mem_normalizer hn]
     exact ⟨fun _ => by rw [hxu]; exact hφu, fun _ => hL⟩
   · have sp : DewPair Ω K L u x := ⟨hK, hLΩ, hKu, hLx, fun e => hxu e.symm⟩
     constructor
     · intro hmem
       have e1 := h.conjSub_eq_of_mem_of_not_mem S hb hX hK hKu hKX hk' hL hLx hmem
-      have hcomm := (h.mem_normalizer_iff_commute sp hk').mp (mem_normalizer_of_conjSub_eq e1)
+      have hcomm := (h.mem_normalizer_iff_commute sp hk').mp (e4_mem_normalizer_of_conjSub_eq e1)
       have hconj : k * x * k⁻¹ = x := by
         calc k * x * k⁻¹ = k * (x * k⁻¹) := by group
           _ = k * (k⁻¹ * x) := by rw [hcomm]
@@ -1100,7 +1079,7 @@ theorem dq_mem_image_iff (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {X : Set (
           _ = x * k⁻¹ := by group
       have hn : k⁻¹ ∈ Subgroup.normalizer (L : Set G) :=
         (h.mem_normalizer_iff_commute sp hk').mpr hcomm
-      rw [conjSub_eq_self_of_mem_normalizer hn]
+      rw [PhilipHall.Thm3Step.S7G23.conjSub_eq_of_mem_normalizer hn]
       exact hL
 
 theorem exists_mem_conjSub_image (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0)
@@ -1131,7 +1110,7 @@ theorem exists_mem_conjSub_image (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0)
         refine (h.mem_normalizer_iff_commute sp hkK).mpr ?_
         calc k * x = (k * x * k⁻¹) * k := by group
           _ = x * k := by rw [hkx]
-    rw [conjSub_eq_self_of_mem_normalizer hn]
+    rw [PhilipHall.Thm3Step.S7G23.conjSub_eq_of_mem_normalizer hn]
     exact hLY
   · have hxu : x ≠ u := fun e => by
       rw [e, hεu] at hε
@@ -1140,7 +1119,7 @@ theorem exists_mem_conjSub_image (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0)
     rw [ite_eq_right (show ¬ (dewEps X Y x = 0) from by rw [hε]; exact one_ne_zero)] at hkx
     have hnotn : conjSub k L ≠ L := by
       intro e
-      have hn := mem_normalizer_of_conjSub_eq e
+      have hn := e4_mem_normalizer_of_conjSub_eq e
       have hc := (h.mem_normalizer_iff_commute sp hkK).mp hn
       have hconj : k * x * k⁻¹ = x := by
         calc k * x * k⁻¹ = (x * k) * k⁻¹ := by rw [hc]
@@ -1313,7 +1292,7 @@ theorem exists_pointCoord (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) :
         apply (dewQb_eq_zero_iff b _).mp
         rw [h.lam_mul S ((pCore 2 G).inv_mem hqX.1) hqY.1 x, h.lam_inv S hqX.1 x,
           dewQb_add b _ _ hb, ← hXY' x]
-        exact zmod2_add_self _
+        exact two_add_self _
       have hfix : conjSub ((qOf X)⁻¹ * qOf Y) '' c₀ = c₀ :=
         (h.conjSub_image_eq_iff S hb hc₀ hainv).mpr hdewA
       have hYX : conjSub (qOf Y) '' c₀ = conjSub (qOf X) '' c₀ := by
@@ -1461,9 +1440,6 @@ theorem forall_conjSub_image_eq_iff (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0)
     exact (h.conjSub_image_eq_iff S hb hX₀ hgQ).mp (hall X₀ hX₀)
   · intro hg X hX
     exact (h.conjSub_image_eq_iff S hb hX (dewA_le_pCore S b hg)).mpr hg
-
-omit h in
-theorem dagl_zmod_add_eq_zero_iff : ∀ x y : ZMod 2, x + y = 0 ↔ y = x := by decide
 
 omit h in
 theorem dagl_zmod_ne_iff : ∀ y c : ZMod 2, y ≠ c ↔ y = c + 1 := by decide
@@ -1841,7 +1817,7 @@ theorem dagl_card_agl32 : Nat.card AE.agl32 = 1344 := by
     · rintro ⟨σ, hσ⟩
       obtain ⟨A, b, hAb⟩ := TL4.exists_aperm_eq hσ
       exact ⟨(A, b), Subtype.ext hAb⟩
-  rw [← Nat.card_eq_of_bijective _ hbij, Nat.card_prod, TL4.card_sl3Two, Nat.card_fun]
+  rw [← Nat.card_eq_of_bijective _ hbij, Nat.card_prod, Quasithin.E9P2.FinL3.card_sl3, Nat.card_fun]
   simp
 
 theorem exists_aglPts (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) : Nonempty (AGLPts S b) := by

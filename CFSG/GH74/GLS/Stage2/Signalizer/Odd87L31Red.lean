@@ -51,29 +51,6 @@ section Cover
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem odd_card_pPrimeCoreOf_J (J : Subgroup G) : Odd (Nat.card ↥(pPrimeCoreOf 2 J)) := by
-  have h : Nat.Coprime 2 (Nat.card ↥(pPrimeCore 2 ↥J)) := pPrimeCore_coprime_card (p := 2)
-  have h2 : Nat.card ↥(pPrimeCoreOf 2 J) = Nat.card ↥(pPrimeCore 2 ↥J) :=
-    Subgroup.card_map_of_injective J.subtype_injective
-  rw [h2]
-  exact Nat.coprime_two_left.mp h
-
-omit [Finite G] in
-theorem conj_mem_pPrimeCoreOf_of_mem {J : Subgroup G} {g y : G} (hg : g ∈ J)
-    (hy : y ∈ pPrimeCoreOf 2 J) : g * y * g⁻¹ ∈ pPrimeCoreOf 2 J := by
-  obtain ⟨y', hy', rfl⟩ := hy
-  exact ⟨⟨g, hg⟩ * y' * ⟨g, hg⟩⁻¹,
-    (pPrimeCore_normal (p := 2) (G := ↥J)).conj_mem y' hy' ⟨g, hg⟩, by simp⟩
-
-omit [Finite G] in
-theorem mem_normalizer_pPrimeCoreOf_of_mem {J : Subgroup G} {g : G} (hg : g ∈ J) :
-    g ∈ normalizer ((pPrimeCoreOf 2 J : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => conj_mem_pPrimeCoreOf_of_mem hg hy, fun hy => ?_⟩
-  have h := conj_mem_pPrimeCoreOf_of_mem (inv_mem hg) hy
-  simpa [mul_assoc] using h
-
 theorem exists_cover_centralizer {J R : Subgroup G} (hR : IsPGroup 2 ↥R)
     (hC : R ≤ centralizerSection J (pPrimeCoreOf 2 J)) :
     ∀ j ∈ J, ∃ x ∈ J ⊓ centralizer (R : Set G), ∃ n ∈ pPrimeCoreOf 2 J, j = x * n := by
@@ -94,7 +71,7 @@ theorem exists_cover_centralizer {J R : Subgroup G} (hR : IsPGroup 2 ↥R)
     have : Nat.card ↥N' = Nat.card ↥(pPrimeCoreOf 2 J) :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNM).toEquiv
     rw [this]
-    exact odd_card_pPrimeCoreOf_J J
+    exact L52Two.odd_card_O J
   let W' : Subgroup ↥M := R.subgroupOf M
   have hW' : IsPGroup 2 ↥W' := hR.of_equiv (Subgroup.subgroupOfEquivOfLe hRM).symm
   let c : ↥M := ⟨j, hJM hj⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R3Defs
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
 import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofA6Aut
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 

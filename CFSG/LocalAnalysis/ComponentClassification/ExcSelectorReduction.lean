@@ -20,44 +20,16 @@ section Transport
 
 variable {C C' : Type} [Group C] [Group C']
 
-theorem assembly_isQuasisimple_of_equiv (e : C ≃* C') (h : Assembly.IsQuasisimple C) :
-    Assembly.IsQuasisimple C' :=
-  h.of_mulEquiv e.symm
-
-theorem fixedSubgroup_congr (e : C ≃* C') (α : MulAut C) :
-    fixedSubgroup (MulAut.congr e α) = (fixedSubgroup α).map e.toMonoidHom := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  change e (α (e.symm (e x))) = e x ↔ e x ∈ (fixedSubgroup α).map e.toMonoidHom
-  rw [MulEquiv.symm_apply_apply, Subgroup.mem_map]
-  constructor
-  · intro h
-    exact ⟨x, e.injective h, rfl⟩
-  · rintro ⟨x', hx', hxx'⟩
-    have hx : x' = x := e.injective hxx'
-    subst hx
-    exact congrArg e hx'
-
-theorem isComponentOf_map_of_equiv (e : C ≃* C') {K F : Subgroup C}
-    (h : Assembly.IsComponentOf K F) :
-    Assembly.IsComponentOf (K.map e.toMonoidHom) (F.map e.toMonoidHom) := by
-  have hmap : ∀ H : Subgroup C, H.map e.toMonoidHom = H.comap e.symm.toMonoidHom := fun H =>
-    Subgroup.map_equiv_eq_comap_symm e H
-  refine ⟨Subgroup.map_mono h.1, ?_, ?_⟩
-  · rw [hmap, hmap]
-    exact LocalAnalysis.ComponentInitial.assembly_isSubnormal_comap _ h.2.1
-  · exact assembly_isQuasisimple_of_equiv (e.subgroupMap K) h.2.2
-
 theorem noSmallComponent_of_equiv (e : C ≃* C') (h : NoSmallComponent C') :
     NoSmallComponent C := by
   intro α hα hα1 K hK hKn
   set α' := MulAut.congr e α with hα'
-  have hfix := fixedSubgroup_congr e α
+  have hfix := CatFC.fixedSubgroup_congr_eq e α
   have hα'2 : α' ^ 2 = 1 := by rw [hα', ← map_pow, hα, map_one]
   have hα'1 : α' ≠ 1 := fun h1 => hα1 ((MulAut.congr e).injective (by rw [← hα', h1, map_one]))
   have hK' : Assembly.IsComponentOf (K.map e.toMonoidHom) (fixedSubgroup α') := by
     rw [hfix]
-    exact isComponentOf_map_of_equiv e hK
+    exact StandardType.ClassicalPosition.bmstm_isComponentOf_map e hK
   have hKn' : ((K.map e.toMonoidHom).subgroupOf (fixedSubgroup α')).Normal := by
     rw [hfix]
     refine ⟨fun n hn g => ?_⟩
@@ -129,7 +101,7 @@ theorem not_smallSource_of_noSmallComponent (hCW : centralizer (W : Set A) = ⊥
     rw [hfix]
     refine ⟨fun x hx => Subgroup.mem_subgroupOf.2 (hL.1 (Subgroup.mem_subgroupOf.1 hx)), ?_,
       assembly_isQuasisimple_of_equiv hKL.symm hL.2.2⟩
-    exact LocalAnalysis.ComponentInitial.assembly_isSubnormal_comap W.subtype hL.2.1
+    exact Assembly.IsSubnormal.comap W.subtype hL.2.1
   have hKn : (K.subgroupOf (fixedSubgroup α)).Normal := by
     refine ⟨fun n hn g => ?_⟩
     have hg : ((g : W) : A) ∈ centralizer ({a} : Set A) := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Chevalley.E6SignedGraphCollection
 public import CFSG.LieType.Chevalley.E6SignedGraphLongRoot
 public import CFSG.LieType.Chevalley.E6SignedGraphStabilizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -13,21 +15,6 @@ open CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial
 open scoped commutatorElement
 
 variable {K : Type} [Field K]
-
-theorem uSL_add (a b : K) : uSL (a + b) = uSL a * uSL b := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [SL2_mul_apply, coe_uSL, add_comm]
-
-theorem uSL_zero : uSL (0 : K) = 1 := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [coe_uSL]
-
-theorem conj_mem_commutator_of_mem {G : Type*} [Group G] {H : Subgroup G} {z x : G} (hz : z ∈ H)
-    (hx : x ∈ ⁅H, H⁆) : z * x * z⁻¹ ∈ ⁅H, H⁆ := by
-  have hH : H.map (MulAut.conj z).toMonoidHom = H :=
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hz)
-  have h : (⁅H, H⁆).map (MulAut.conj z).toMonoidHom = ⁅H, H⁆ := by
-    rw [Subgroup.map_commutator, hH]
-  rw [← h]
-  exact ⟨x, hx, rfl⟩
 
 theorem smul_mem_orbits
     {w : WeylGroup TwistTag.E6.tag} (hw : w ∈ parityGroup) {O : Finset E6Vec}
@@ -88,7 +75,7 @@ theorem orbitFixed_smul_le
     exact TwistTag.E6.isRoot_of_mem_diagramOrbit hβ hα
   rw [← map_orbitFixed_conj hzN hzw hzΓ hroots]
   rintro _ ⟨x, hx, rfl⟩
-  exact conj_mem_commutator_of_mem hz (hQ hx)
+  exact conj_mem_commutator_self hz (hQ hx)
 
 theorem orbitFixed_le_of_smul
     {O₀ : Finset E6Vec} (hO₀ : O₀ ∈ orbits)
@@ -131,9 +118,9 @@ theorem orbitFixed_simpleOrbit_zero_le
     rw [h1, neg_one_mul] at e
     exact e
   have hadd : ∀ c d, q c * q d = q (c + d) := fun c d => by
-    simp only [hqdef, ← map_mul, ← uSL_add]
+    simp only [hqdef, ← map_mul, ← RankThree.CentralLift.LinearRoots.uSL_add]
   have hinv : ∀ c, (q c)⁻¹ = q (-c) := fun c =>
-    inv_eq_of_mul_eq_one_right (by rw [hadd, add_neg_cancel, hqdef]; simp [uSL_zero])
+    inv_eq_of_mul_eq_one_right (by rw [hadd, add_neg_cancel, hqdef]; simp [ClassicalInvolution.G2D4Models.uSL_zero_tt])
   have hcomm : ∀ c, ⁅h, q c⁆ = q (-2 * c) := fun c => by
     rw [commutatorElement_def, hconj, hinv, hadd]
     ring_nf
@@ -150,7 +137,7 @@ theorem orbitFixed_simpleOrbit_zero_le
 theorem xUnit_three_mem_posFixed
     (c : K) :
     xUnit TwistTag.E6.tag K ⟨3, by decide⟩ c ∈ posFixed K := by
-  refine Subgroup.mem_inf.2 ⟨xUnit_mem_posUnipotent _ c, mem_fixedGroup.2
+  refine Subgroup.mem_inf.2 ⟨SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent _ c, mem_fixedGroup.2
     ⟨xUnit_mem_adjointGroup _ _, commute_twistA_of_conj ?_ (conjD_xUnit_of_ne (by decide) c)⟩⟩
   rw [conjP_xUnit, show TwistTag.E6.perm ⟨3, by decide⟩ = ⟨3, by decide⟩ by decide]
 
@@ -176,13 +163,13 @@ theorem xUnit_pair_mem_posFixed
       xUnit TwistTag.E6.tag K ⟨2, by decide⟩ c * xUnit TwistTag.E6.tag K ⟨4, by decide⟩ c :=
     (commute_xUnit_xUnit (t := TwistTag.E6) K (a := ⟨1, by decide⟩) (by decide) (by decide) c
       c).eq
-  refine Subgroup.mem_inf.2 ⟨mul_mem (xUnit_mem_posUnipotent _ c) (xUnit_mem_posUnipotent _ c),
+  refine Subgroup.mem_inf.2 ⟨mul_mem (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent _ c) (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent _ c),
     mem_fixedGroup.2 ⟨mul_mem (xUnit_mem_adjointGroup _ _) (xUnit_mem_adjointGroup _ _),
       commute_twistA_of_conj ?_ ?_⟩⟩
-  · rw [conj_mul, conjP_xUnit, conjP_xUnit,
+  · rw [aux_conj_mul, conjP_xUnit, conjP_xUnit,
       show TwistTag.E6.perm ⟨2, by decide⟩ = ⟨4, by decide⟩ by decide,
       show TwistTag.E6.perm ⟨4, by decide⟩ = ⟨2, by decide⟩ by decide, hcomm]
-  · rw [conj_mul, conjD_xUnit_of_ne (by decide), conjD_xUnit_of_ne (by decide)]
+  · rw [aux_conj_mul, conjD_xUnit_of_ne (by decide), conjD_xUnit_of_ne (by decide)]
 
 theorem orbitFixed_simpleOrbit_three_le
     (hK : ringChar K ≠ 2) :
@@ -204,7 +191,7 @@ theorem orbitFixed_simpleOrbit_three_le
           hAZ d⟩⟩)
   intro x hx
   obtain ⟨hxU, -⟩ := Subgroup.mem_inf.1 hx
-  rw [hS4, Finset.coe_singleton, rootSpan_singleton, mem_rootSubgroup] at hxU
+  rw [hS4, Finset.coe_singleton, Quasithin.SmithCurtis.Chev.rootSpan_singleton, mem_rootSubgroup] at hxU
   obtain ⟨c, rfl⟩ := hxU
   rw [pinnedX_single]
   have hε' : ((ε : ℤ) : K) ≠ 0 := by

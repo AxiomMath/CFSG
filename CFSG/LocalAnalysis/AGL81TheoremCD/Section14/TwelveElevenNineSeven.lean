@@ -18,13 +18,13 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankLists
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15SecRank
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.Sporadic.Fi22.Simple
-public import CFSG.Sporadic.Presentation.Fi22Exact
 public import CFSG.Sporadic.Presentation.Fi22ExactCover
-public import CFSG.Sporadic.Presentation.Fi22ExactTop
 public import Certificates.Certificate13501
 public import Certificates.Certificate9205
 public import Certificates.Certificate9595
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import CFSG.Sporadic.Presentation.Fi22ExactChain
+public import Certificates.Certificate9109
 
 public section
 
@@ -59,7 +59,7 @@ theorem o1211At_of_nineSevenOneAt (h1210 : TwelveTenGen) {M : Subgroup G}
   have : Fact q.Prime := ⟨hq⟩
   have hq2 : q ≠ 2 := by omega
   have hH₀2 : H₀ ∈ H2Fam M E := mem_H2Fam_iff.mpr
-    ⟨CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top hC.cstar.nonab H₀ hH₀, hEH₀, hH₀M,
+    ⟨RankThreeEvenClassification.Helpers.twoLocal_ne_top hC.cstar.nonab H₀ hH₀, hEH₀, hH₀M,
       hC.cstar.charTwo H₀ hH₀⟩
   obtain ⟨H, hH, -⟩ := exists_mem_H2StarFam_le hH₀2
   have hσ : (sigmaSet G M).Nonempty := by

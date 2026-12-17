@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29Tail
 public import CFSG.GH74.Generic.BProg.B3.S3Ctx29
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.LocalAnalysis.ComponentClassification.AS76bSec3Config
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -29,7 +33,7 @@ theorem exists_Q_syl {x : G} {K A E : Subgroup G}
       ⟨hKC (hEK he), Subgroup.le_normalizer (hEK he)⟩) ?_
     rw [Subgroup.zpowers_le]
     exact Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 rfl,
-      S3Theta52.mem_normalizer_of_le_centralizer hKC⟩
+      e16k_mem_normalizer hKC⟩
   have hAnorm : A ≤ normalizer ((CxK x K : Subgroup G) : Set G) := by
     intro a ha
     obtain ⟨hax, haK⟩ := Subgroup.mem_inf.1 (hAN ha)
@@ -40,7 +44,7 @@ theorem exists_Q_syl {x : G} {K A E : Subgroup G}
     have haK' : a⁻¹ ∈ normalizer (K : Set G) := (normalizer (K : Set G)).inv_mem haK
     have := S3Theta52.conj_mem_CxK hax' haK' hc
     rwa [show a⁻¹ * (a * c * a⁻¹) * a⁻¹⁻¹ = c by group] at this
-  obtain ⟨T, hT, hAT⟩ := S3Theta52.exists_isSylowOf_ge (le_sup_left : A ≤ A ⊔ CxK x K)
+  obtain ⟨T, hT, hAT⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (le_sup_left : A ≤ A ⊔ CxK x K)
     (CFSG.IsElementaryAbelian.isPGroup 2 ↥A)
   have hMN : A ⊔ CxK x K ≤ normalizer ((CxK x K : Subgroup G) : Set G) :=
     sup_le hAnorm Subgroup.le_normalizer
@@ -99,13 +103,13 @@ theorem exists_B_Q {x : G} {K A E B₁ : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKC : K ≤ centralizer ({x} : Set G) := hK.1
   have hEA : E ≤ A := hAE ▸ le_sup_left
-  have hEel : CFSG.IsElementaryAbelian 2 ↥E := Th2Sig6.isElementaryAbelian_of_le hAel hEA
+  have hEel : CFSG.IsElementaryAbelian 2 ↥E := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hAel hEA
   obtain ⟨Q, hQs, hQE⟩ := exists_Q_syl hK hEK hAE hAel
   obtain ⟨hxF₁, hB₁eq, hEF₁⟩ := ext_decomp hK hZ hEK hAE hEel hext₁
   have hB₁el : CFSG.IsElementaryAbelian 2 ↥B₁ := hext₁.2.2.2.1
   have hF₁el : CFSG.IsElementaryAbelian 2 ↥(B₁ ⊓ cSec K) :=
-    Th2Sig6.isElementaryAbelian_of_le hB₁el inf_le_left
-  obtain ⟨S, hS, hF₁S⟩ := S3Theta52.exists_isSylowOf_ge hB₁C
+    RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hB₁el inf_le_left
+  obtain ⟨S, hS, hF₁S⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hB₁C
     (CFSG.IsElementaryAbelian.isPGroup 2 ↥(B₁ ⊓ cSec K))
   obtain ⟨k, hkC, hk⟩ := hQs.exists_mem_conj hS
   set F' : Subgroup G := (B₁ ⊓ cSec K).map (MulAut.conj k⁻¹).toMonoidHom with hF'
@@ -132,14 +136,14 @@ theorem exists_B_Q {x : G} {K A E B₁ : Subgroup G}
     exact Subgroup.mem_bot.2 (S3Ctx29.eq_one_of_mem_cSec hZ hEK
       (CFSG.IsElementaryAbelian.isPGroup 2 ↥E) heE (Subgroup.mem_inf.1 (hF'C heF)).2)
   have hBel : CFSG.IsElementaryAbelian 2 ↥(E ⊔ F') :=
-    S3Theta52.isElementaryAbelian_sup hEel hF'el hEF'c
+    C3.Layer1.Bk.isElementaryAbelian_sup_of_commute hEel hF'el hEF'c
   have hB₁c : ∀ a ∈ B₁, ∀ c ∈ B₁, a * c = c * a := fun a ha c hc =>
     congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : ↥B₁) ⟨c, hc⟩)
   have hEB₁ : E ≤ B₁ := hEA.trans hext₁.1
-  have hcard₁ := S3Theta52.card_sup_of_commute
+  have hcard₁ := card_sup_eq_mul
     (fun e he c hc => hB₁c e (hEB₁ he) c (Subgroup.mem_inf.1 hc).1) hEF₁
   rw [← hB₁eq] at hcard₁
-  have hcard' := S3Theta52.card_sup_of_commute hEF'c hEF'1
+  have hcard' := card_sup_eq_mul hEF'c hEF'1
   have hBcard : Nat.card ↥(E ⊔ F') = 2 ^ 4 := by
     rw [hcard', hF'card, ← hcard₁, C3.Layer1.Back.card_eq_two_pow_pRank hB₁el, hr₁]
   have hBr : pRank 2 ↥(E ⊔ F') = 4 := by
@@ -149,7 +153,7 @@ theorem exists_B_Q {x : G} {K A E B₁ : Subgroup G}
     apply le_antisymm
     · intro b hb
       obtain ⟨hbB, hbS⟩ := Subgroup.mem_inf.1 hb
-      obtain ⟨e, he, f, hf, rfl⟩ := S3Theta52.exists_mul_of_mem_sup hEF'c hbB
+      obtain ⟨e, he, f, hf, rfl⟩ := exists_mul_of_mem_sup_of_comm hEF'c hbB
       have hfS : f ∈ cSec K := (Subgroup.mem_inf.1 (hF'C hf)).2
       have heS : e ∈ cSec K := by
         have := (cSec K).mul_mem hbS ((cSec K).inv_mem hfS)

@@ -4,6 +4,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GWLemma21
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Definitions
 import Mathlib.Tactic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 namespace CFSG
 end CFSG
@@ -564,38 +568,6 @@ public theorem normal_index_four_dihedral_sylow_normalPComplement
 
 /-! ## The no-index-two branch: Grün kernel is the whole Sylow subgroup -/
 
-/-- A normal subgroup of index four forces a normal subgroup of index two:
-the quotient has order four and every group of order four has an index-two
-subgroup, pulled back along the quotient map. -/
-private theorem normal_index_two_of_normal_index_four
-    {G : Type u} [Group G] [Finite G]
-    (hN4 : ∃ N : Subgroup G, N.Normal ∧ N.index = 4) :
-    ∃ N : Subgroup G, N.Normal ∧ N.index = 2 := by
-  classical
-  rcases hN4 with ⟨N4, hN4, hindex4⟩
-  let : N4.Normal := hN4
-  let : Fintype (G ⧸ N4) := N4.fintypeQuotientOfFiniteIndex
-  have hcardQ : Nat.card (G ⧸ N4) = 4 := by
-    rw [← N4.index_eq_card, hindex4]
-  have h2dvd : 2 ∣ Fintype.card (G ⧸ N4) := by
-    rw [← Nat.card_eq_fintype_card, hcardQ]
-    norm_num
-  obtain ⟨x, hx2⟩ := exists_prime_orderOf_dvd_card (G := G ⧸ N4) 2 h2dvd
-  let H : Subgroup (G ⧸ N4) := Subgroup.zpowers x
-  have hHcard : Nat.card H = 2 := by
-    rw [Nat.card_zpowers, hx2]
-  have hHindex : H.index = 2 := by
-    have hprod := H.index_mul_card
-    rw [hHcard, hcardQ] at hprod
-    exact Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 2) (by simpa [mul_comm] using hprod)
-  have hHnormal : H.Normal := Subgroup.normal_of_index_eq_two hHindex
-  let N : Subgroup G := H.comap (QuotientGroup.mk' N4)
-  have hNnormal : N.Normal := hHnormal.comap (QuotientGroup.mk' N4)
-  have hNindex : N.index = 2 := by
-    rw [Subgroup.index_comap_of_surjective H (QuotientGroup.mk'_surjective N4)]
-    exact hHindex
-  exact ⟨N, hNnormal, hNindex⟩
-
 /-- If no normal subgroup of index two exists, the Grün kernel of a dihedral
 Sylow `2`-subgroup is the whole Sylow subgroup.  The Grün kernel is one of
 the even rotations (relative index four), a reflection extension (relative
@@ -688,32 +660,11 @@ private def dKleinCarrier (m : ℕ) (i : ZMod (2 ^ m)) : Set (DihedralGroup (2 ^
   {x | x = 1 ∨ x = dCentral m ∨ x = DihedralGroup.sr i ∨
     x = DihedralGroup.sr (i + (2 : ZMod (2 ^ m)) ^ (m - 1))}
 
-private lemma half_add_self {m : ℕ} (hm : 1 ≤ m) :
-    (2 : ZMod (2 ^ m)) ^ (m - 1) + (2 : ZMod (2 ^ m)) ^ (m - 1) = 0 := by
-  have hpow : 2 ^ (m - 1) + 2 ^ (m - 1) = 2 ^ m := by
-    calc
-      2 ^ (m - 1) + 2 ^ (m - 1) = 2 * 2 ^ (m - 1) := by ring
-      _ = 2 ^ m := by
-        rw [← pow_succ']
-        congr 1
-        omega
-  have hcast : ((2 ^ (m - 1) + 2 ^ (m - 1) : ℕ) : ZMod (2 ^ m)) = 0 := by
-    rw [hpow, ZMod.natCast_self]
-  have hcast2 : ((2 ^ (m - 1) : ℕ) : ZMod (2 ^ m)) = (2 : ZMod (2 ^ m)) ^ (m - 1) := by
-    rw [Nat.cast_pow]
-    norm_num
-  simpa [Nat.cast_add, hcast2] using hcast
-
-private lemma half_neg {m : ℕ} (hm : 1 ≤ m) :
-    -((2 : ZMod (2 ^ m)) ^ (m - 1)) = (2 : ZMod (2 ^ m)) ^ (m - 1) := by
-  rw [neg_eq_iff_add_eq_zero]
-  exact half_add_self hm
-
 private lemma sr_i_half {m : ℕ} (hm : 1 ≤ m) (i : ZMod (2 ^ m)) :
     DihedralGroup.sr (i - (2 : ZMod (2 ^ m)) ^ (m - 1)) =
       DihedralGroup.sr (i + (2 : ZMod (2 ^ m)) ^ (m - 1)) := by
   apply congrArg DihedralGroup.sr
-  rw [sub_eq_add_neg, half_neg hm]
+  rw [sub_eq_add_neg, OddStandard.ONan76.neg_two_pow_pred hm]
 
 private lemma dKleinCarrier_one {m : ℕ} (i : ZMod (2 ^ m)) :
     (1 : DihedralGroup (2 ^ m)) ∈ dKleinCarrier m i := by
@@ -726,14 +677,14 @@ private lemma dKleinCarrier_mul {m : ℕ} (hm : 1 ≤ m) (i : ZMod (2 ^ m))
   rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
     simp [dCentral, DihedralGroup.r_mul_r, DihedralGroup.r_mul_sr,
       DihedralGroup.sr_mul_r, DihedralGroup.sr_mul_sr, DihedralGroup.r_zero,
-      add_assoc, add_zero, half_add_self hm, half_neg hm, sr_i_half hm i]
+      add_assoc, add_zero, zmod_half_add_self hm, OddStandard.ONan76.neg_two_pow_pred hm, sr_i_half hm i]
 
 private lemma dKleinCarrier_inv {m : ℕ} (hm : 1 ≤ m) (i : ZMod (2 ^ m))
     {x : DihedralGroup (2 ^ m)} (hx : x ∈ dKleinCarrier m i) :
     x⁻¹ ∈ dKleinCarrier m i := by
   rw [dKleinCarrier] at hx ⊢
   rcases hx with rfl | rfl | rfl | rfl <;>
-    simp [dCentral, DihedralGroup.inv_r, DihedralGroup.inv_sr, half_neg hm]
+    simp [dCentral, DihedralGroup.inv_r, DihedralGroup.inv_sr, OddStandard.ONan76.neg_two_pow_pred hm]
 
 /-- The Klein-four subgroup `⟨sr i, dCentral m⟩` of the dihedral model. -/
 private def dKlein (m : ℕ) (hm : 1 ≤ m) (i : ZMod (2 ^ m)) :
@@ -776,7 +727,7 @@ private lemma dCentral_mul_self {m : ℕ} (hm : 1 ≤ m) :
     dCentral m * dCentral m = 1 := by
   rw [dCentral, DihedralGroup.r_mul_r, DihedralGroup.one_def]
   congr 1
-  exact half_add_self hm
+  exact zmod_half_add_self hm
 
 /-- The central involution of the dihedral model is its own inverse. -/
 private lemma dCentral_inv_self {m : ℕ} (hm : 1 ≤ m) :
@@ -801,15 +752,10 @@ private lemma sr_ne_dCentral {m : ℕ} (i : ZMod (2 ^ m)) :
   intro h
   cases h
 
-private lemma half_ne_zero {m : ℕ} (hm : 1 ≤ m) : (2 : ZMod (2 ^ m)) ^ (m - 1) ≠ 0 := by
-  intro h0
-  apply dCentral_ne_one hm
-  simp [dCentral, h0]
-
 private lemma sr_half_ne_sr {m : ℕ} (hm : 1 ≤ m) (i : ZMod (2 ^ m)) :
     DihedralGroup.sr (i + (2 : ZMod (2 ^ m)) ^ (m - 1)) ≠ DihedralGroup.sr i := by
   intro h
-  apply half_ne_zero hm
+  apply two_pow_pred_ne_zero hm
   have hij := DihedralGroup.sr.inj h
   have : (2 : ZMod (2 ^ m)) ^ (m - 1) = 0 := by
     calc
@@ -864,7 +810,7 @@ private lemma dKlein_sq_one {m : ℕ} (hm : 1 ≤ m) (i : ZMod (2 ^ m)) :
   rcases hx with h1 | h2 | h3 | h4
   · simp [h1]
   · simp [h2, pow_two, dCentral, DihedralGroup.r_mul_r, DihedralGroup.r_zero,
-      half_add_self hm]
+      zmod_half_add_self hm]
   · simp [h3, pow_two]
   · simp [h4, pow_two, DihedralGroup.sr_mul_sr, DihedralGroup.r_zero]
 
@@ -937,7 +883,7 @@ private lemma isKleinFour_eq_dKlein {m : ℕ} (hm : 2 ≤ m)
     intro hle
     exact hWnc (@Subgroup.isCyclic_of_le (DihedralGroup (2 ^ m)) _ W
       (dihedralRotationSubgroup m 0) hle hRcyc)
-  rcases IsConcreteLE.not_le_iff_exists.mp hnotR with ⟨x, hxW, hxR⟩
+  rcases not_le_iff_exists_mem_notMem.mp hnotR with ⟨x, hxW, hxR⟩
   rcases dihedralGroup_cases x with ⟨i, hi⟩ | ⟨i, hi⟩
   · exfalso
     exact hxR (by
@@ -1159,7 +1105,7 @@ private lemma dKlein_eq_dKlein_iff {m : ℕ} (hm : 2 ≤ m) (i j : ZMod (2 ^ m))
         · right; right; right
           rw [h3]
           congr 1
-          rw [add_assoc, half_add_self (by omega : 1 ≤ m), add_zero]
+          rw [add_assoc, zmod_half_add_self (by omega : 1 ≤ m), add_zero]
         · exact Or.inr (Or.inr (Or.inl h4))
       rw [h]
       exact Subgroup.eq_of_le_of_card_ge hle (by
@@ -1615,37 +1561,6 @@ private lemma reflClass_zero_not_mem_reflClass_one {m : ℕ} (hm : 1 ≤ m) (x :
     exact hsum
   exact zmod_two_mul_ne_one hm (k - l) h2
 
-private lemma two_mul_eq_zero_of_zmod {m : ℕ} (hm : 1 ≤ m) (x : ZMod (2 ^ m)) :
-    2 * x = 0 → x = 0 ∨ x = ((2 ^ (m - 1) : ℕ) : ZMod (2 ^ m)) := by
-  intro h
-  have hval : ZMod.val (2 * x) = 0 := by
-    simpa using congrArg ZMod.val h
-  have hnat : (2 * x : ZMod (2 ^ m)) = (((2 * x.val : ℕ) : ZMod (2 ^ m))) := by
-    rw [← ZMod.natCast_zmod_val x]
-    norm_num
-  rw [hnat] at hval
-  rw [ZMod.val_natCast] at hval
-  have hdvd : 2 ^ m ∣ 2 * x.val := Nat.dvd_iff_mod_eq_zero.mpr hval
-  rcases hdvd with ⟨t, ht⟩
-  have hlt : 2 * x.val < 2 * 2 ^ m := by
-    have hxlt : x.val < 2 ^ m := ZMod.val_lt x
-    nlinarith
-  have htlt : t < 2 := by
-    nlinarith
-  interval_cases t
-  · left
-    have hx0 : x.val = 0 := by nlinarith
-    rw [← ZMod.natCast_zmod_val x, hx0]
-    norm_num
-  · right
-    have hmm : 2 * 2 ^ (m - 1) = 2 ^ m := by
-      rw [mul_comm, ← pow_succ]
-      congr 1
-      omega
-    have hxpow : x.val = 2 ^ (m - 1) := by
-      nlinarith [hmm]
-    rw [← ZMod.natCast_zmod_val x, hxpow]
-
 /-- A rotation of order two in a dihedral `2`-group is the central
 involution. -/
 private lemma rotation_order_two_eq_dCentral {m : ℕ} (hm : 1 ≤ m)
@@ -1674,7 +1589,7 @@ private lemma rotation_order_two_eq_dCentral {m : ℕ} (hm : 1 ≤ m)
     intro h1
     rw [h1, orderOf_one] at h
     norm_num at h
-  rcases two_mul_eq_zero_of_zmod hm i htwo with hi0 | hihalf
+  rcases two_mul_eq_zero_zmod_pow hm i htwo with hi0 | hihalf
   · exfalso
     apply hne
     rw [hi0, DihedralGroup.r_zero]
@@ -1922,7 +1837,7 @@ private lemma r_k_conj_sr_i {m : ℕ} (hm : 2 ≤ m) (i k : ZMod (2 ^ m))
   congr 1
   have hk2 : -((2 : ZMod (2 ^ m)) * k) = (2 : ZMod (2 ^ m)) * k := by
     rw [hk]
-    exact half_neg (by omega : 1 ≤ m)
+    exact OddStandard.ONan76.neg_two_pow_pred (by omega : 1 ≤ m)
   ring_nf
   rw [mul_comm]
   rw [← hk]
@@ -2101,7 +2016,7 @@ private lemma exists_dihedral_transposition_of_kleinFour_le_sylow
   exact ⟨τ, hτP, hτN, hfix, hmoveAll, hτAll⟩
 
 /-- Membership in a conjugate subgroup is explicit conjugation. -/
-private lemma mem_conjugateSubgroup_iff {G : Type u} [Group G]
+public lemma mem_conjugateSubgroup_iff {G : Type u} [Group G]
     (H : Subgroup G) (g : G) (x : G) :
     x ∈ conjugateSubgroup H g ↔ ∃ h ∈ H, x = g * h * g⁻¹ := by
   constructor
@@ -2136,7 +2051,7 @@ private lemma conjugateSubgroup_conjugateSubgroup {G : Type u} [Group G]
       group
 
 /-- Conjugation by the identity is the identity on subgroups. -/
-private lemma conjugateSubgroup_one {G : Type u} [Group G] (H : Subgroup G) :
+public lemma conjugateSubgroup_one {G : Type u} [Group G] (H : Subgroup G) :
     conjugateSubgroup H 1 = H := by
   ext x
   rw [mem_conjugateSubgroup_iff]
@@ -2294,7 +2209,7 @@ private lemma normalizerContainsCPrime_of_two_transpositions
 
 /-- `NormalizerContainsCPrime` is equivalent to the existence of a normalizer
 element whose square does not centralize the subgroup. -/
-private lemma normalizerContainsCPrime_iff_exists
+public lemma normalizerContainsCPrime_iff_exists
     {G : Type u} [Group G] (Z : Subgroup G) :
     NormalizerContainsCPrime Z ↔
       ∃ n : G, n ∈ Subgroup.normalizer (Z : Set G) ∧
@@ -3590,7 +3505,7 @@ private lemma order_two_mem_evenRotations_eq_dCentral {m : ℕ} (hm : 2 ≤ m)
       exact hsq'
     exact DihedralGroup.r.inj (by
       rw [hsqr, DihedralGroup.one_def])
-  have hcases := two_mul_eq_zero_of_zmod (by omega : 1 ≤ m)
+  have hcases := two_mul_eq_zero_zmod_pow (by omega : 1 ≤ m)
     ((2 : ZMod (2 ^ m)) * (k : ZMod (2 ^ m))) h4
   have hne1 : DihedralGroup.r ((2 : ZMod (2 ^ m)) * (k : ZMod (2 ^ m))) ≠ 1 := by
     intro h1
@@ -4210,7 +4125,7 @@ private lemma kleinFour_aut_orbit_all
   intro a b ha hb
   have hfix_none : ∀ x : K, x ≠ 1 → φ x ≠ x := by
     intro x hx hfix
-    exact hφ2 (mulAut_sq_eq_one_of_fixed_ne_one φ hx hfix)
+    exact hφ2 (mulAut_sq_eq_one_of_kleinFour φ hx hfix)
   have hφa1 : φ a ≠ 1 := by
     intro h
     apply ha
@@ -4608,7 +4523,7 @@ private lemma not_normalizerContainsCPrime_of_not_fused
     have hfixsub : φ zsub = zsub := by
       apply Subtype.ext
       exact hfix
-    have hφ2 : φ ^ 2 = 1 := mulAut_sq_eq_one_of_fixed_ne_one φ hzsub1 hfixsub
+    have hφ2 : φ ^ 2 = 1 := mulAut_sq_eq_one_of_kleinFour φ hzsub1 hfixsub
     have hker : nsub ^ 2 ∈ Z₁.normalizerMonoidHom.ker := by
       change Z₁.normalizerMonoidHom (nsub ^ 2) = 1
       rw [map_pow, hφ2]

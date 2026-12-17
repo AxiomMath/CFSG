@@ -5,6 +5,7 @@ public import Certificates.Kernel.Co1ThreeK.GlueQ
 public import Certificates.Kernel.Co1Three.Seeds
 public import Certificates.Kernel.Co1Three.Slp0
 public import Certificates.Kernel.Co1Three.Slp1
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -52,14 +53,6 @@ theorem eqChunks : ∀ k < 4, eqsK TS 3 KernelCo1Three.GL (Q.getD k []) = true :
   rw [← getLLL_eq]
   interval_cases k
   exacts [eqChunk0, eqChunk1, eqChunk2, eqChunk3]
-
-theorem getD_lt {L : List Nat} {N : Nat} (hN : 0 < N) (hL : ∀ g ∈ L, g < N) (j : Nat) :
-    L.getD j 0 < N := by
-  by_cases hj : j < L.length
-  · rw [List.getD_eq_getElem _ _ hj]
-    exact hL _ (List.getElem_mem hj)
-  · rw [List.getD_eq_default _ _ (by omega)]
-    exact hN
 
 theorem GL_getD_lt (i : Nat) : ∀ g ∈ KernelCo1Three.GL.getD i [], g < 28098 := by
   intro g hg
@@ -176,7 +169,7 @@ theorem normG : ∀ x ∈ NZ, x.2.length = [2, 3, 4, 5, 6, 7].length ∧ ∀ j <
   refine ⟨hl, fun j hj => ι_injective ?_⟩
   have hG : ∀ g ∈ [2, 3, 4, 5, 6, 7], g < 28098 := by decide
   have := h j hj
-  rw [matK_nodeG (getD_lt (by norm_num) hG j), matK_nodeG (NZ_lt x hx), epM_nodeG _ hG] at this
+  rw [matK_nodeG (CFSG.cg_getD_lt (by norm_num) hG j), matK_nodeG (NZ_lt x hx), epM_nodeG _ hG] at this
   rw [map_mul, map_mul]
   exact this
 

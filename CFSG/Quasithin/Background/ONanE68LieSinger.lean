@@ -24,27 +24,6 @@ structure SingerHyp (B W : Subgroup S) (x : S) : Prop where
 
 variable {B W : Subgroup S} {x : S}
 
-theorem mem_normalizer_of_conj_le [Finite S] {Y : Subgroup S} {g : S}
-    (h : ∀ y ∈ Y, g * y * g⁻¹ ∈ Y) : g ∈ Subgroup.normalizer (Y : Set S) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro p
-  refine ⟨h p, fun hp => ?_⟩
-  have hle : Y.map (MulAut.conj g).toMonoidHom ≤ Y := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  have heq : Y.map (MulAut.conj g).toMonoidHom = Y :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  have hp' : g * p * g⁻¹ ∈ Y.map (MulAut.conj g).toMonoidHom := by
-    rw [heq]
-    exact hp
-  obtain ⟨y, hy, hyp⟩ := hp'
-  have : y = p := by
-    have hyp' : g * y * g⁻¹ = g * p * g⁻¹ := hyp
-    exact mul_left_cancel (mul_right_cancel hyp')
-  rw [← this]
-  exact hy
-
 theorem SingerHyp.exists_pow (h : SingerHyp B W x) {b : S} (hb : b ∈ B) :
     ∃ j : ℕ, ∀ w ∈ W, b * w * b⁻¹ = x ^ j * w * (x ^ j)⁻¹ := by
   by_cases hW : ∀ w ∈ W, w = 1

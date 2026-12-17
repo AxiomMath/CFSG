@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.T2K.FourSevenA
 public import CFSG.CGT.PushingUpLit.T2K.FourFiveF
 public import CFSG.CGT.PushingUpLit.T2K.FourFour
 public import CFSG.CGT.PushingUpLit.T2K.FourSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -26,14 +28,7 @@ theorem omegaOneCenterOf_eq_of_isElemAbelian {B : Subgroup G} (hB : IsElemAbelia
   · intro b hb
     unfold omegaOneCenterOf omegaOneOf
     exact Subgroup.subset_closure ⟨⟨hb, Subgroup.mem_centralizer_iff.2 fun d hd =>
-      (isElemAbelian_comm' hB hd hb)⟩, hB.2 b hb⟩
-
-omit [Finite G] in
-theorem thompsonJ_eq_of_unique {Q B : Subgroup G} (hB : IsMaxElemAbelian Q B)
-    (huniq : ∀ D, IsMaxElemAbelian Q D → D = B) : thompsonJ Q = B := by
-  apply le_antisymm
-  · exact iSup_le fun D => iSup_le fun hD => (huniq D hD).le
-  · exact le_thompsonJ' hB
+      (LocalAnalysis.RankThreeTheoremC.parity_comm hB hd hb)⟩, hB.2 b hb⟩
 
 structure Sit47 (G : Type) [Group G] [Finite G] (L M T : Subgroup G) (n : ℕ) (g : G)
     (D : Subgroup G) : Prop where
@@ -103,7 +98,7 @@ theorem normalizer_map_conj_of_le {D : Subgroup G} {g : G}
   rintro _ ⟨l, hl, rfl⟩
   rw [Subgroup.mem_normalizer_iff]
   intro x
-  rw [mem_map_conj_iff, mem_map_conj_iff]
+  rw [mem_conj_map_iff, mem_conj_map_iff]
   have h1 := Subgroup.mem_normalizer_iff.1 (hL hl) (g⁻¹ * x * g)
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   have e2 : g⁻¹ * (g * l * g⁻¹ * x * (g * l * g⁻¹)⁻¹) * g = l * (g⁻¹ * x * g) * l⁻¹ := by
@@ -145,13 +140,13 @@ theorem four_seven (hE8 : SolomonTimmesfeldTight) (h25 : Asc76Lemma25)
           intro hbot
           apply hD'0
           refine Subgroup.eq_bot_of_card_eq _ ?_
-          rw [← card_map_conj D' g, hbot, Subgroup.card_bot]
+          rw [← card_map_mulAutConj D' g, hbot, Subgroup.card_bot]
         exact Subgroup.map_injective (MulAut.conj g).injective
           (hA' _ hD'g (fun hc => hnot (le_inf hD'g.1 hc)))
       · intro D' hD'
         exact (hP' D' hD').trans (hP' D hD).symm
     have hE : omegaOneCenterOf (thompsonJ (T ⊓ Subgroup.centralizer (blockU L : Set G))) = D := by
-      rw [thompsonJ_eq_of_unique hD huniq]
+      rw [KGC31.thompsonJ_eq_of_unique hD huniq]
       exact omegaOneCenterOf_eq_of_isElemAbelian hD.2.1
     rw [hE] at hUP
     exact hDgP hUP

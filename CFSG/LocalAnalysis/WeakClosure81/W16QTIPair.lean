@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16QDQT
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsBar
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -19,18 +20,6 @@ variable {G : Type} [Group G] [Finite G]
 
 @[expose] def conjPairSub (V₀ : Subgroup G) (x y : G) : Subgroup G :=
   conjSubgroup V₀ x ⊔ conjSubgroup V₀ y
-
-omit [Finite G] in
-private theorem w16q_conjSubgroup_comm {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (x : G) :
-    ∀ a ∈ conjSubgroup A x, ∀ b ∈ conjSubgroup B x, a * b = b * a := by
-  intro a ha b hb
-  have ha' : x * a * x⁻¹ ∈ A := mem_conjSubgroup_iff.mp ha
-  have hb' : x * b * x⁻¹ ∈ B := mem_conjSubgroup_iff.mp hb
-  have hcomm := h (x * a * x⁻¹) ha' (x * b * x⁻¹) hb'
-  calc a * b = x⁻¹ * ((x * a * x⁻¹) * (x * b * x⁻¹)) * x := by group
-    _ = x⁻¹ * ((x * b * x⁻¹) * (x * a * x⁻¹)) * x := by rw [hcomm]
-    _ = b * a := by group
 
 omit [Finite G] in
 private theorem w16q_barSub_comm {K : Subgroup G} {X : Type} [Group X] (φ : ↥K →* X)
@@ -75,10 +64,10 @@ theorem conj_V₀_eq_iff (d : DichCfg M V₀ V U S H φ) (x y : ↥(conjClosure 
         _ = conjSubgroup V (y : G) := by rw [hVg]
     have h1 : yConj V H φ x =
         SevenK.barSub (conjClosure V H) φ (conjSubgroup V (x : G)) :=
-      (barSub_conjSubgroup φ V x).symm
+      (w16q_barSub_conjSubgroup φ V x).symm
     have h2 : yConj V H φ y =
         SevenK.barSub (conjClosure V H) φ (conjSubgroup V (y : G)) :=
-      (barSub_conjSubgroup φ V y).symm
+      (w16q_barSub_conjSubgroup φ V y).symm
     rw [h1, h2, hVxy]
   · intro hy
     have hYxy : conjSubgroup (SevenK.barSub (conjClosure V H) φ V) (φ x) =
@@ -210,7 +199,7 @@ theorem eq_one_of_comm (d : DichCfg M V₀ V U S H φ) {x y u : ↥(conjClosure 
       exact hconj_comm a ha b (hVy ▸ hb)
     have hcommY : ∀ a ∈ yConj V H φ x, ∀ b ∈ yConj V H φ y, a * b = b * a := by
       have h := w16q_barSub_comm φ hcommConj
-      rw [barSub_conjSubgroup φ V x, barSub_conjSubgroup φ V y] at h
+      rw [w16q_barSub_conjSubgroup φ V x, w16q_barSub_conjSubgroup φ V y] at h
       exact h
     exact hcommY
   have hfive := d.cfg.five d.cfg.std d.cfg.cex d.cfg.min.fam16 d.cfg.not_le g hgH hnotcommV
@@ -253,7 +242,7 @@ theorem conj_V₀_le_iSub16 (d : DichCfg M V₀ V U S H φ) (z : ↥(conjClosure
   have hzN : (z : G) ∈ normalizer (iSub16 V H : Set G) :=
     le_normalizer_conjClosure (V ⊓ pCoreOf 2 H) H hzH
   calc conjSubgroup V₀ (z : G) ≤ conjSubgroup (iSub16 V H) (z : G) :=
-        conjSubgroup_mono hV0I (z : G)
+        nineThree_conj_mono hV0I (z : G)
     _ = iSub16 V H := conjSubgroup_eq_iff_mem_normalizer.2 hzN
 
 end DichCfg

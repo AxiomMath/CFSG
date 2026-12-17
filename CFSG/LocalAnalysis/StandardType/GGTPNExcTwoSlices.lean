@@ -59,23 +59,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3Top
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Engine
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -119,19 +108,15 @@ public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
 
 public section
 
@@ -161,7 +146,7 @@ private theorem ltqSl_rig' {labX : LargeEvenLabel} (hx : GGExcTwoLabel labX) :
      unfold GGLabelIso at hiso
      rcases hiso with h | h | h | h | h | h | h | h <;> simp_all)
 
-private theorem ltqSl_iso_A_of_tag_A {labJ l : LargeEvenLabel} (htag : labJ.tag = .A)
+public theorem ltqSl_iso_A_of_tag_A {labJ l : LargeEvenLabel} (htag : labJ.tag = .A)
     (h : GGLabelIso labJ l) (hl : l.tag = .A) : labJ = l := by
   unfold GGLabelIso at h
   rcases h with h | h | h | h | h | h | h | h
@@ -176,7 +161,7 @@ private theorem ltqSl_iso_A_of_tag_A {labJ l : LargeEvenLabel} (htag : labJ.tag 
   · exact absurd (h.1 ▸ htag) (by simp)
   · exact absurd (h.1 ▸ hl) (by simp)
 
-private theorem ltqSl_not_iso_A {labJ l : LargeEvenLabel} (htag : labJ.tag = .A)
+public theorem ltqSl_not_iso_A {labJ l : LargeEvenLabel} (htag : labJ.tag = .A)
     (hr : 3 ≤ labJ.rank) (h : GGLabelIso labJ l) (hl : l.tag ≠ .A)
     (h4 : l.tag ≠ .D ∨ l.rank ≠ 3) : False := by
   unfold GGLabelIso at h
@@ -215,19 +200,6 @@ theorem ltqSl_iso_n_le_one {labJ l : LargeEvenLabel} (h2 : 2 ≤ labJ.n)
     omega
   · exact h8 ⟨by rw [h.1], by rw [h.1]⟩
 
-private theorem ltqSl_iso_A22 {labJ : LargeEvenLabel} (h : GGLabelIso labJ ⟨.A, 2, 2⟩) :
-    labJ = ⟨.A, 2, 2⟩ := by
-  unfold GGLabelIso at h
-  rcases h with h | h | h | h | h | h | h | h
-  · exact h
-  · exact absurd h.2.1 (by simp)
-  · exact absurd (congrArg LargeEvenLabel.rank h.2) (by simp)
-  · exact absurd h.2 (by simp)
-  · exact absurd h.2 (by simp)
-  · exact absurd h.2 (by simp)
-  · exact absurd (congrArg LargeEvenLabel.rank h.2) (by simp)
-  · exact absurd h.1 (by simp)
-
 private theorem ltqSl_iso_twA23 {labJ : LargeEvenLabel} (h : GGLabelIso labJ ⟨.twA, 2, 3⟩) :
     labJ = ⟨.twA, 2, 3⟩ := by
   unfold GGLabelIso at h
@@ -255,20 +227,6 @@ private theorem ltqSl_list
     GGCompList.of_basicB h hΛX (ltqSl_rig hx) hd.1 hhX
   exact ⟨l, hSl, ggLabelRigidInput_holds labJ l (↥J ⧸ Subgroup.center ↥J) hΛJ (hSΛ l hSl) hhJ
     hlabel⟩
-
-private theorem ltqSl_isElemAbelian_map {G H : Type*} [Group G] [Group H] {p : ℕ}
-    {E : Subgroup G} (f : G →* H) (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.map f) := by
-  obtain ⟨hc, hp⟩ := hE
-  have : IsMulCommutative E := hc
-  refine ⟨⟨⟨fun u v => ?_⟩⟩, fun z hz => ?_⟩
-  · obtain ⟨x, hx, hxu⟩ := u.2
-    obtain ⟨y, hy, hyv⟩ := v.2
-    apply Subtype.ext
-    change (u : H) * v = v * u
-    rw [← hxu, ← hyv, ← map_mul, ← map_mul, setLike_mul_comm hx hy]
-  · obtain ⟨x, hx, rfl⟩ := hz
-    rw [← map_pow, hp x hx, map_one]
 
 private theorem ltqSl_small
     {labX : LargeEvenLabel} {p n : ℕ} {X : Type} [Group X] [Finite X]
@@ -389,19 +347,6 @@ private theorem ltqSl_isLThreeFour_of_hasLabel {X : Type} [Group X]
   obtain ⟨K, hK, hKfin, hKcard, ⟨e⟩⟩ := h
   refine ⟨K, hK, hKfin, hKcard, ⟨e.trans (ltqSl_largeEvenProj_statedProj K)⟩⟩
 
-private theorem ltqSl_card_le_nine_of_pRank {J : Type} [Group J] [Finite J]
-    (h : CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut J)) ≤ 2) :
-    ∀ E : Subgroup (MulAut J), IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 2 := by
-  intro E hE
-  have hE3 : IsPGroup 3 E := fun x => ⟨1, by
-    apply Subtype.ext
-    simpa using hE.2 (x : MulAut J) x.2⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hE3
-  have hn2 : n ≤ 2 :=
-    (CFSG.SectionRank.le_pRank (by norm_num : 1 < 3) le_top hE hn).trans h
-  rw [hn]
-  exact Nat.pow_le_pow_right (by norm_num) hn2
-
 theorem ltqSl_T4 (hZ : GGE6TwoCenterBot) (hR : GGE6TwoLocalRankThree)
     {n : ℕ} {X : Type} [Group X] [Finite X] {A Ab : Subgroup (MulAut X)} {σ : MulAut X}
     {J : Subgroup X} (hd : GGTPNDatumB 3 n (fun _ _ => True) A Ab σ J)
@@ -427,7 +372,7 @@ theorem ltqSl_T4 (hZ : GGE6TwoCenterBot) (hR : GGE6TwoLocalRankThree)
   have hm4 : 4 ≤ m := hR4.trans hmrank'
   have hAut : ∀ E : Subgroup (MulAut ↥J), IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 2 :=
     ltqSl_card_le_nine_of_pRank
-      (CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz3.pRank_mulAut_le_two_of_l34 hperfJ
+      (LocalAnalysis.GLTheoremB.MovingAround.Claims1245.pRank_mulAut_le_two_of_modCenter hperfJ
         (ltqSl_isLThreeFour_of_hasLabel hhJ))
   have hnorm : ∀ a ∈ Ab, ∀ j ∈ J, a j ∈ J := fun a ha j hj => hnormA a (hAbA ha) j hj
   have hbound : Nat.card Ab ≤ 3 ^ 3 := by

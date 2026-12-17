@@ -48,7 +48,7 @@ theorem false_of_eq (C : Conf156 M n L D K J Mo V R₁ u) {R₀ : Subgroup X}
     group
   have hwN : g⁻¹ * x * g ∈ normalizer (L : Set X) := C.cent_le_N hc
   have hwLJ : g⁻¹ * x * g ∈ L ⊔ J :=
-    F.out_three hn3 _ hwN (by rw [hww]; exact mem_sup_right C.u_mem_J)
+    F.out_three hn3 _ hwN (by rw [hww]; exact Subgroup.mem_sup_right C.u_mem_J)
   have hJN : J ≤ normalizer (L : Set X) := F.J_le_D.trans F.D_le_N
   rw [sup_comm, ← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right J L hJN] at hwLJ
   obtain ⟨j, hj, l, hl, hjl⟩ := hwLJ

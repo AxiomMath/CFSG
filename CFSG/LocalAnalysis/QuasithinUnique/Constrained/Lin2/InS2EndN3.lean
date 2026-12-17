@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2EndN2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2F2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma32S
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,8 +30,8 @@ theorem D₂_le_L₂ : D₂ ≤ conjR L t := E.hT₂.le_borel.trans inf_le_left
 
 theorem D₁_ne_D₂ : D₁ ≠ D₂ := by
   intro h
-  have h4 := two_pow_ge_four E.B.hn
-  obtain ⟨d, hd, hd1⟩ := exists_ne_one_of_one_lt_card (X := D₁) (by rw [E.hT₁.card]; omega)
+  have h4 := four_le_two_pow E.B.hn
+  obtain ⟨d, hd, hd1⟩ := LocalAnalysis.WeakClosure81.wc85s0_exists_ne_one_of_one_lt_card (S := D₁) (by rw [E.hT₁.card]; omega)
   have : d ∈ L ⊓ conjR L t := ⟨E.D₁_le_L hd, E.D₂_le_L₂ (h ▸ hd)⟩
   rw [E.B.L_inf_L₂, Subgroup.mem_bot] at this
   exact hd1 this
@@ -40,8 +44,8 @@ theorem L₀_inf_normalizer_le_M :
     refine lt_of_le_of_ne inf_le_left ?_
     intro heq
     have hHN : H ≤ Subgroup.normalizer (thompsonJ S : Set G) := inf_eq_left.1 heq
-    have hRH : thompsonJ S ≤ H := (thompsonJ_le_self S).trans hSH
-    have hRQ : thompsonJ S ≤ pCoreOf 2 H := le_pCoreOf_of_normalizes hRH hHN E.B.R_isPGroup
+    have hRH : thompsonJ S ≤ H := (Setup.Campbell.thompsonJ_le_self' S).trans hSH
+    have hRQ : thompsonJ S ≤ pCoreOf 2 H := GroupTheory.le_pCoreOf_of_le_normalizer' hRH hHN E.B.R_isPGroup
     have h1 : conjR (pCoreOf 2 H) x ≤ pCoreOf 2 H := E.B.conj_pCore_le_R.trans hRQ
     exact E.Qx_ne_Q (Subgroup.eq_of_le_of_card_ge h1 (card_conjR _ _).ge)
   have hSX : S ≤ H ⊓ Subgroup.normalizer (thompsonJ S : Set G) :=
@@ -71,22 +75,22 @@ theorem exists_mem_normalizer_D
   have hodd : ¬ 2 ∣ R.relIndex (R ⊔ D) := E.B.relIndex_R_RD_odd
   have hDcomp : IsComplementIn R (R ⊔ D) D :=
     ⟨le_sup_right, by
-      rw [inf_comm]; exact inf_eq_bot_of_odd_card_of_isPGroup E.B.cfg.hall.2.1 hR2,
+      rw [inf_comm]; exact LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd E.B.cfg.hall.2.1 hR2,
       fun f hf => E.B.RD_decomp f hf⟩
   have hDy : conjR D y ≤ R ⊔ D := E.conjD_le_RD hy
   have hDyN : conjR D y ≤ Subgroup.normalizer (R : Set G) := hDy.trans hFN
   have hodd' : Odd (Nat.card (conjR D y)) := by rw [card_conjR]; exact E.B.cfg.hall.2.1
   have hRDy : R ⊓ conjR D y = ⊥ := by
-    rw [inf_comm]; exact inf_eq_bot_of_odd_card_of_isPGroup hodd' hR2
+    rw [inf_comm]; exact LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hodd' hR2
   have hsup : R ⊔ conjR D y = R ⊔ D := by
-    have hc := card_sup_mul_card_inf (A := conjR D y) (B := R) hDyN
+    have hc := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer (H := conjR D y) (K := R) hDyN
     rw [inf_comm, hRDy, Subgroup.card_bot, mul_one, sup_comm] at hc
     refine Subgroup.eq_of_le_of_card_ge (sup_le hRF hDy) ?_
     rw [hc, card_conjR, E.B.card_RD, mul_comm]
   have hFDy : ∀ f ∈ R ⊔ D, ∃ r ∈ R, ∃ b ∈ conjR D y, f = r * b := by
     intro f hf
     rw [← hsup] at hf
-    obtain ⟨r, hr, b, hb, rfl⟩ := (mem_sup_iff_of_le_normalizer hDyN).1 hf
+    obtain ⟨r, hr, b, hb, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hDyN).1 hf
     exact ⟨r, hr, b, hb, rfl⟩
   obtain ⟨r, hr, hconj⟩ := exists_conj_of_complements (F := R ⊔ D) hRF hFN hR2 hodd hDcomp.1 hDy
     hDcomp.2.1 hRDy hDcomp.2.2 hFDy
@@ -103,7 +107,7 @@ theorem conjR_D₁_cases' {w : G} (hwR : conjR (thompsonJ S) w = thompsonJ S)
       thompsonJ S ⊓ Subgroup.centralizer ({g} : Set G) ≠ ⊥ := by
     intro g hg hg1
     obtain ⟨d, hd, rfl⟩ := mem_conjR_iff'.1 hg
-    obtain ⟨u, hu, hu1⟩ := exists_ne_one_of_one_lt_card (X := blockU (conjR L t))
+    obtain ⟨u, hu, hu1⟩ := LocalAnalysis.WeakClosure81.wc85s0_exists_ne_one_of_one_lt_card (S := blockU (conjR L t))
       (one_lt_card_blockU E.B.hlin₂ E.B.hn)
     have hz : w⁻¹ * u * w ∈ conjR (thompsonJ S) w :=
       mem_conjR_iff'.2 ⟨u, E.B.U₂_le_R hu, rfl⟩
@@ -135,7 +139,7 @@ theorem conjR_D₂_cases' {w : G} (hwR : conjR (thompsonJ S) w = thompsonJ S)
       thompsonJ S ⊓ Subgroup.centralizer ({g} : Set G) ≠ ⊥ := by
     intro g hg hg1
     obtain ⟨d, hd, rfl⟩ := mem_conjR_iff'.1 hg
-    obtain ⟨u, hu, hu1⟩ := exists_ne_one_of_one_lt_card (X := blockU L)
+    obtain ⟨u, hu, hu1⟩ := LocalAnalysis.WeakClosure81.wc85s0_exists_ne_one_of_one_lt_card (S := blockU L)
       (one_lt_card_blockU E.B.hlin E.B.hn)
     have hz : w⁻¹ * u * w ∈ conjR (thompsonJ S) w :=
       mem_conjR_iff'.2 ⟨u, E.B.U₁_le_R hu, rfl⟩
@@ -277,7 +281,7 @@ theorem four_mul_card_le : 4 * Nat.card S ≤
   have hM₀P : M₀ ≤ P := le_inf E.B.hMT E.B.M₀_le_normalizer_R
   have hM₀ne : M₀ ≠ P := fun h => E.hlt (h ▸ le_rfl)
   have hcard : Nat.card M₀ = 2 * Nat.card S :=
-    GammaExtra.card_eq_two_mul_of_relIndex_eq_two E.B.hSM E.B.h2
+    card_of_relIndex_two E.B.hSM E.B.h2
   obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hM₀P
   have hk1 : k ≠ 1 := by
     rintro rfl

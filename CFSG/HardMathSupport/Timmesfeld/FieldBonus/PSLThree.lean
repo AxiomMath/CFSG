@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartOne.KC.LinearSubfieldInclusion
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.SteinbergR3ELinearFieldDescent
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,22 +21,13 @@ open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 open CFSG.HardMathSupport.Timmesfeld.Tables.Census
 open CFSG.Assembly.LowTwoRank (StatedProj StatedSL projectiveSpecialLinearGroupEquivStatedProj)
 
-theorem one_add_one_of_card_two_pow' {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hK : Nat.card K = 2 ^ f) : (1 : K) + 1 = 0 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype K := Fintype.ofFinite K
-  have hc : CharP K 2 := charP_of_card_eq_prime_pow (f := f) (by
-    rw [← Nat.card_eq_fintype_card, hK])
-  have : ((2 : ℕ) : K) = 0 := CharP.cast_eq_zero K 2
-  simpa [one_add_one_eq_two] using this
-
 theorem threeTwoWitness_projectiveSL_three {k : Type} [Field k] [Finite k] {ℓ m : ℕ}
     (hℓ : ℓ.Prime) (hk : Nat.card k = ℓ ^ m) : ThreeTwoWitness (projectiveSL 3 k) := by
   have hW : ThreeTwoWitness (StatedProj (StatedSL 3 k)) := by
     by_cases h2 : ℓ = 2
     · subst h2
-      exact threeTwoWitness_statedProj_psl_three_even (one_add_one_of_card_two_pow' hk)
-    · exact threeTwoWitness_psl_three_odd (neg_one_ne_one_of_card hℓ h2 hk)
+      exact threeTwoWitness_statedProj_psl_three_even (one_add_one_of_card_two_pow hk)
+    · exact threeTwoWitness_psl_three_odd (LocalAnalysis.GLTheoremA.S267.Gen.neg_one_ne_one_of_card_pow hℓ h2 hk)
   exact hW.of_mulEquiv ((projectiveSpecialLinearGroupEquivStatedProj 3 k).symm.trans
     (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 k))
 

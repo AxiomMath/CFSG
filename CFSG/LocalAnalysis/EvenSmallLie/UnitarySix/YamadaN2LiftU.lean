@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Units
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Assemble
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Beta
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2IdCheck
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -74,18 +75,18 @@ theorem tauM_eq_fb : tauM = fb 1 1 0 1 := by
 
 theorem pm_mul_pmi : pmM * pmiM = 1 := by
   rw [pmM_eq, pmiM_eq, fb_mul, ← fb_one]
-  congr 1 <;> simp [matN_add_self]
+  congr 1 <;> simp [mat_add_self]
 
 theorem pmi_mul_pm : pmiM * pmM = 1 := by
   rw [pmM_eq, pmiM_eq, fb_mul, ← fb_one]
-  congr 1 <;> simp [matN_add_self]
+  congr 1 <;> simp [mat_add_self]
 
 theorem pm_bd_pmi (A B : Mat9) : pmM * bdN (n := 9) A B * pmiM = fb B 0 (A + B) A := by
   rw [pmM_eq, pmiM_eq, bdN_eq_fb, fb_mul, fb_mul]
   congr 1 <;> simp
 
 theorem rhoN_eq_pm (A : Mat9) : rhoN (n := 9) A = pmM * bdN (n := 9) A A * pmiM := by
-  rw [pm_bd_pmi, rhoN_eq_fb, matN_add_self]
+  rw [pm_bd_pmi, rhoN_eq_fb, mat_add_self]
 
 theorem mat9_c1 (A B : Mat9) : B + (A + B) = A := by
   ext i j; simp only [Matrix.add_apply]
@@ -98,7 +99,7 @@ theorem mat9_c3 (A B : Mat9) : A + (A + B) = B := by
 theorem tau_conj_pm (A B : Mat9) :
     tauM * (pmM * bdN (n := 9) A B * pmiM) * tauM = pmM * bdN (n := 9) B A * pmiM := by
   rw [pm_bd_pmi, pm_bd_pmi, tauM_eq_fb, fb_mul, fb_mul]
-  congr 1 <;> simp [mat9_c1, mat9_c3, matN_add_self, add_comm]
+  congr 1 <;> simp [mat9_c1, mat9_c3, mat_add_self, add_comm]
 
 theorem gen3_zero : gen3 0 = st3 0 1 1 := rfl
 
@@ -173,7 +174,7 @@ variable {π : Γ →* (W →ₗ[ZMod 2] W)} {θ : SL3 →* Γ} {τW : W →ₗ[
 
 theorem uIdCheck_spec : pmM * pmiM = 1 ∧ ∀ m < 4,
     toMat 18 18 (candXBits 0 m) = pmM * bdN (n := 9) (genA (Fin.ofNat 12 m)) 1 * pmiM := by
-  have h := uIdCheck_eq_true
+  have h := CertificateChecks.Batch3702.uIdCheck_eq_true_1
   simp only [uIdCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range] at h
   refine ⟨pm_mul_pmi, fun m hm => ?_⟩
   rw [h.2 m hm, toMat_bmul, toMat_bmul, toMat_bd9Bits, toMat_id9]

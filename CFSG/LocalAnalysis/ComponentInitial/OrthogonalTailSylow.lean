@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailStabilizerIndices
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailUnipotentInvariant
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailLeviPPrime
+import CFSG.Mathlib.Algebra.Module.Submodule.Invariant
+import CFSG.Mathlib.GroupTheory.Goursat
 
 public section
 
@@ -73,7 +75,7 @@ theorem orbit_stdFlag :
       exact Submodule.map_mono (hstd.2.1 hij)
     · rw [smul_flag_apply] at hx
       obtain ⟨y, hy, rfl⟩ := hx
-      rw [LinearEquiv.coe_coe, map_of_mem (orthElementaryGroup_le _ g.2)]
+      rw [LinearEquiv.coe_toLinearMap, map_of_mem (orthElementaryGroup_le _ g.2)]
       exact hstd.2.2 i y hy
   · intro hW
     obtain ⟨g, hg, hgW⟩ := exists_mem_map_eq_tailFlag hani ha₀ le_rfl hW
@@ -97,7 +99,7 @@ theorem dvd_natCard_of_charP {K : Type*} [Field K] [Finite K] {p : ℕ} [CharP K
     p ∣ Nat.card K := by
   have : Fintype K := Fintype.ofFinite K
   rw [Nat.card_eq_fintype_card]
-  exact (CharP.cast_eq_zero_iff K p _).1 (FiniteField.cast_card_eq_zero K)
+  exact (CharP.cast_eq_zero_iff K p _).1 (Nat.cast_card_eq_zero K)
 
 variable [Finite K] {p : ℕ} [hp : Fact p.Prime] [CharP K p] [FiniteDimensional K A]
 
@@ -186,7 +188,7 @@ theorem normalizer_tailUnipotent (hani : qA.Anisotropic) (hA : ∃ a : A, a ≠ 
               ((Fin r ⊕ Fin r → K) × A) ≃ₗ[K] _) := by
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, û]
         group
-      rw [smul_flag_apply, ← map_mul_linearEquiv, he, map_mul_linearEquiv]
+      rw [smul_flag_apply, ← map_coe_mul, he, map_coe_mul]
       change ((tailFlag K A r (i + 1)).map _).map _ ≤ _
       rw [hfix]
       exact le_rfl
@@ -253,12 +255,6 @@ variable (r qA) in
     Subgroup (orthElementaryGroup (quadTail r qA) ⧸ elemScalars (quadTail r qA)) :=
   (MulAction.stabilizer (orthElementaryGroup (quadTail r qA)) W).map
     (QuotientGroup.mk' (elemScalars (quadTail r qA)))
-
-theorem map_map_conj_mk {G : Type*} [Group G] (N : Subgroup G) [N.Normal] (H : Subgroup G)
-    (g : G) : (H.map (MulAut.conj g).toMonoidHom).map (QuotientGroup.mk' N) =
-      (H.map (QuotientGroup.mk' N)).map (MulAut.conj (QuotientGroup.mk' N g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
 
 theorem stabFlagP_smul (g : orthElementaryGroup (quadTail r qA))
     (W : Fin r → Submodule K ((Fin r ⊕ Fin r → K) × A)) :

@@ -37,110 +37,19 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Defs_2
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec11.Item1119Sym
 
-theorem aux_LinesH_prod_form3 {G : Type*} [Group G] (a c d : G)
-    (hac : a * c = c * a) (had : a * d = d * a) (hcd : c * d = d * c)
-    (i j l i' j' l' : ℤ) :
-    (a ^ i * c ^ j * d ^ l) * (a ^ i' * c ^ j' * d ^ l') =
-      a ^ (i + i') * c ^ (j + j') * d ^ (l + l') := by
-  have had' : Commute a d := had
-  have hac' : Commute a c := hac
-  have hcd' : Commute c d := hcd
-  have h1 : Commute (d ^ l) (a ^ i') := had'.symm.zpow_zpow l i'
-  have h2 : Commute (c ^ j) (a ^ i') := hac'.symm.zpow_zpow j i'
-  have h3 : Commute (d ^ l) (c ^ j') := hcd'.symm.zpow_zpow l j'
-  calc (a ^ i * c ^ j * d ^ l) * (a ^ i' * c ^ j' * d ^ l')
-      = a ^ i * (c ^ j * (d ^ l * a ^ i')) * (c ^ j' * d ^ l') := by
-        simp only [mul_assoc]
-    _ = a ^ i * (c ^ j * (a ^ i' * d ^ l)) * (c ^ j' * d ^ l') := by
-        rw [h1.eq]
-    _ = a ^ i * ((c ^ j * a ^ i') * d ^ l) * (c ^ j' * d ^ l') := by
-        simp only [mul_assoc]
-    _ = a ^ i * ((a ^ i' * c ^ j) * d ^ l) * (c ^ j' * d ^ l') := by
-        rw [h2.eq]
-    _ = a ^ i * a ^ i' * c ^ j * (d ^ l * c ^ j') * d ^ l' := by
-        simp only [mul_assoc]
-    _ = a ^ i * a ^ i' * c ^ j * (c ^ j' * d ^ l) * d ^ l' := by
-        rw [h3.eq]
-    _ = a ^ (i + i') * c ^ (j + j') * d ^ (l + l') := by
-        simp only [zpow_add, mul_assoc]
-
-theorem aux_LinesH_prod_form2 {G : Type*} [Group G] (e d : G) (hed : e * d = d * e)
-    (i j i' j' : ℤ) :
-    (e ^ i * d ^ j) * (e ^ i' * d ^ j') = e ^ (i + i') * d ^ (j + j') := by
-  have h1 : Commute (d ^ j) (e ^ i') := (show Commute e d from hed).symm.zpow_zpow j i'
-  calc (e ^ i * d ^ j) * (e ^ i' * d ^ j')
-      = e ^ i * (d ^ j * e ^ i') * d ^ j' := by
-        simp only [mul_assoc]
-    _ = e ^ i * (e ^ i' * d ^ j) * d ^ j' := by
-        rw [h1.eq]
-    _ = e ^ (i + i') * d ^ (j + j') := by
-        simp only [zpow_add, mul_assoc]
-
-theorem aux_LinesH_closure_form3 {G : Type*} [Group G] (a c d : G)
-    (hac : a * c = c * a) (had : a * d = d * a) (hcd : c * d = d * c) :
-    ∀ g ∈ Subgroup.closure ({c, a, d} : Set G), ∃ i j l : ℤ, g = a ^ i * c ^ j * d ^ l := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ i j l : ℤ, g = a ^ i * c ^ j * d ^ l}
-      mul_mem' := by
-        rintro _ _ ⟨i, j, l, rfl⟩ ⟨i', j', l', rfl⟩
-        exact ⟨i + i', j + j', l + l', aux_LinesH_prod_form3 a c d hac had hcd i j l i' j' l'⟩
-      one_mem' := ⟨0, 0, 0, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨i, j, l, rfl⟩
-        refine ⟨-i, -j, -l, ?_⟩
-        apply inv_eq_of_mul_eq_one_right
-        rw [aux_LinesH_prod_form3 a c d hac had hcd i j l (-i) (-j) (-l)]
-        simp }
-  have hsub : ({c, a, d} : Set G) ⊆ (S : Set G) := by
-    intro y hy
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-    rcases hy with h | h | h
-    · rw [h]; exact ⟨0, 1, 0, by simp⟩
-    · rw [h]; exact ⟨1, 0, 0, by simp⟩
-    · rw [h]; exact ⟨0, 0, 1, by simp⟩
-  have hle : Subgroup.closure ({c, a, d} : Set G) ≤ S := (Subgroup.closure_le S).2 hsub
-  intro g hg
-  obtain ⟨i, j, l, h⟩ := hle hg
-  exact ⟨i, j, l, h⟩
-
-theorem aux_LinesH_closure_form2 {G : Type*} [Group G] (e d : G) (hed : e * d = d * e) :
-    ∀ g ∈ Subgroup.closure ({e, d} : Set G), ∃ i j : ℤ, g = e ^ i * d ^ j := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ i j : ℤ, g = e ^ i * d ^ j}
-      mul_mem' := by
-        rintro _ _ ⟨i, j, rfl⟩ ⟨i', j', rfl⟩
-        exact ⟨i + i', j + j', aux_LinesH_prod_form2 e d hed i j i' j'⟩
-      one_mem' := ⟨0, 0, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨i, j, rfl⟩
-        refine ⟨-i, -j, ?_⟩
-        apply inv_eq_of_mul_eq_one_right
-        rw [aux_LinesH_prod_form2 e d hed i j (-i) (-j)]
-        simp }
-  have hsub : ({e, d} : Set G) ⊆ (S : Set G) := by
-    intro y hy
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-    rcases hy with h | h
-    · rw [h]; exact ⟨1, 0, by simp⟩
-    · rw [h]; exact ⟨0, 1, by simp⟩
-  have hle : Subgroup.closure ({e, d} : Set G) ≤ S := (Subgroup.closure_le S).2 hsub
-  intro g hg
-  obtain ⟨i, j, h⟩ := hle hg
-  exact ⟨i, j, h⟩
-
 theorem aux_LinesH_conj_fix {G : Type*} [Group G] {x g : G} (h : x * g = g * x) (n : ℤ) :
     x ^ n * g * (x ^ n)⁻¹ = g := by
   have hc : Commute (x ^ n) g := (show Commute x g from h).zpow_left n
   rw [hc.eq, mul_inv_cancel_right]
-
-theorem aux_LinesH_conj_zpow {G : Type*} [Group G] (X g : G) (n : ℤ) :
-    X * g ^ n * X⁻¹ = (X * g * X⁻¹) ^ n :=
-  conj_zpow.symm
 
 theorem aux_LinesH_conj_a_nat {G : Type*} [Group G] (x a d : G) (m : ℤ)
     (hxa : x * a * x⁻¹ = d ^ m * a) (hxd : x * d = d * x) (k : ℕ) :
@@ -212,7 +121,7 @@ theorem x_conj_to_d_pow {G : Type*} [Group G] (x a c d e : G) (m : ℤ)
     (hec : e ∉ Subgroup.closure ({c, d} : Set G)) :
     ∀ t : ℤ, ∃ n : ℤ, x ^ n * e * (x ^ n)⁻¹ = d ^ t * e := by
   intro t
-  obtain ⟨i, j, l, hel⟩ := aux_LinesH_closure_form3 a c d hac had hcd e he
+  obtain ⟨i, j, l, hel⟩ := aux_CenterD_normal_form a c d hac had hcd e he
   have ha3' : a ^ (3 : ℤ) = 1 := by simpa using ha3
   have hd3' : d ^ (3 : ℤ) = 1 := by simpa using hd3
   have hc_mem : c ∈ Subgroup.closure ({c, d} : Set G) :=
@@ -236,7 +145,7 @@ theorem mem_line_cases {G : Type*} [Group G] {e d z : G} (hed : e * d = d * e)
     (he3 : e ^ 3 = 1) (_hd3 : d ^ 3 = 1)
     (hz : z ∈ Subgroup.closure ({e, d} : Set G)) (hzd : z ∉ Subgroup.zpowers d) :
     ∃ j : ℤ, z = d ^ j * e ∨ z = (d ^ j * e)⁻¹ := by
-  obtain ⟨i, j, hij⟩ := aux_LinesH_closure_form2 e d hed z hz
+  obtain ⟨i, j, hij⟩ := aux_LineEq_mem_form e d hed z hz
   have he3' : e ^ (3 : ℤ) = 1 := by simpa using he3
   have hcomm : Commute e (d ^ j) := (show Commute e d from hed).zpow_right j
   have hi3 : ¬ (3 : ℤ) ∣ i := by

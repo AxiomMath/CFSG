@@ -19,11 +19,6 @@ section Basic
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem mem_of_mem_dComp {K M : Subgroup G} (hK : K ∈ Ω) (hM : M ∈ dComp Ω K) : M ∈ Ω := by
-  induction hM with
-  | refl => exact hK
-  | tail _ hbc _ => exact hbc.1
-
 theorem mem_dComp_of_twin (hΩ : HypOmegaGen Ω) {M L : Subgroup G} {y : G} (hM : M ∈ Ω)
     (hy : IsUniqueInvolution M y) (hL : L ∈ twinSet Ω M) : L ∈ dComp Ω M := by
   by_cases h : L = M
@@ -32,7 +27,7 @@ theorem mem_dComp_of_twin (hΩ : HypOmegaGen Ω) {M L : Subgroup G} {y : G} (hM 
   · have hLy : IsUniqueInvolution L y := isUniqueInvolution_of_mem_twinSet hy hL
     rcases Set.mem_insert_iff.mp (Hat2A7M.Asc77.mem_kPerp_of_twin hΩ hL.1 hM hLy hy) with h' | h'
     · exact absurd h' h
-    · exact T8.mem_dComp_of_mem_omegaNbr h'
+    · exact T7A.mem_dComp_of_mem_omegaNbr h'
 
 theorem centralizer_le_sigmaNorm_of_mem_dComp (hΩ : HypOmegaGen Ω) {K M : Subgroup G}
     (hK : K ∈ Ω) (hM : M ∈ dComp Ω K) {y : G} (hy : IsUniqueInvolution M y) :
@@ -49,7 +44,7 @@ theorem centralizer_le_sigmaNorm_of_mem_dComp (hΩ : HypOmegaGen Ω) {K M : Subg
     rwa [hcy] at this
   have hcK : conjSub c M ∈ dComp Ω K := by
     have h1 := mem_dComp_of_twin hΩ hMΩ hy hcM
-    rw [T8.dComp_eq_of_mem hK hM] at h1
+    rw [T7A.dComp_eq_of_mem hK hM] at h1
     exact h1
   exact T8.mem_sigmaNorm_of_mem_dComp hΩ.conjInvariant hK hM hcK
 
@@ -109,7 +104,7 @@ theorem centralizer_le_of_oddCore (hs : Hat2A7S.Pre2A7 Ω K₀) {K M : Subgroup 
   obtain ⟨ν, hν, hνc⟩ := exists_mul_mem_sigmaNorm_of_centralizer hL hMa hc
   have hνc' : ν * c ∈ sigmaNorm Ω K := by
     have h1 := (T8.mem_sigmaNorm_iff hΩ.conjInvariant hMa.1).1 hνc
-    rw [T8.dComp_eq_of_mem hK hM] at h1
+    rw [T7A.dComp_eq_of_mem hK hM] at h1
     exact T8.mem_sigmaNorm_of_mem_dComp hΩ.conjInvariant hK hM h1
   have hνH : ν ∈ H := hO (oddCoreOf_layerJoin_le_oddCoreOf_centralizer hΩ a hν)
   have := H.mul_mem (H.inv_mem hνH) (hSg hνc')
@@ -148,8 +143,8 @@ theorem stdCent_of_data (hs : Hat2A7S.Pre2A7 Ω K₀) {K : Subgroup G} {z : G} (
     have hzL : IsUniqueInvolution L z := isUniqueInvolution_of_mem_twinSet hz hL
     have hLSg : L ∈ dComp Ω K := mem_dComp_of_twin hΩ hK hz hL
     have hPSg : P ∈ dComp Ω K := by
-      rw [← T8.dComp_eq_of_mem hK hLSg]
-      exact T8.mem_dComp_of_mem_omegaNbr hP
+      rw [← T7A.dComp_eq_of_mem hK hLSg]
+      exact T7A.mem_dComp_of_mem_omegaNbr hP
     refine ⟨(centralizer_le_sigmaNorm_of_mem_dComp hΩ hK hPSg hz').trans hSg, ?_⟩
     have hxm : T8.XMem Ω (z * z') L := xMem_zt hΩ hw hL.1 hzL hP hz'
     have hsq : z * z' * (z * z') = 1 := Q3.Q3CL.T8.mul_self_zt hΩ hzL hP hz'
@@ -265,8 +260,8 @@ theorem alphaOf_eq_bot_of_thmE (hE : Hat2A7S.A7ThmE) (hs : Hat2A7S.Std2A7 Ω K) 
         oddCore_twin_le hpre hz hJ ht hL hL' hLne hR₁ hR₂ hc hx hy hx4 hy4
       have hLSg : L ∈ dComp Ω K := mem_dComp_of_twin hΩ hK hz hL
       have hJ₁Sg : J₁ ∈ dComp Ω K := by
-        rw [← T8.dComp_eq_of_mem hK hLSg]
-        exact T8.mem_dComp_of_mem_omegaNbr hJ₁L
+        rw [← T7A.dComp_eq_of_mem hK hLSg]
+        exact T7A.mem_dComp_of_mem_omegaNbr hJ₁L
       refine ⟨J₁, hJ₁Sg, hxm, hsq, hne1, ?_⟩
       rw [hconst L hLSg J₁ hJ₁L z t₁ (isUniqueInvolution_of_mem_twinSet hz hL) ht₁ ht₁z] at hO
       exact hO
@@ -306,8 +301,8 @@ theorem dConnected_of_alpha_bot (hE : Hat2A7S.A7ThmE) (hs : Hat2A7S.Std2A7 Ω K)
         oddCore_twin_le hpre hz hJ ht hL hL' hLne hR₁ hR₂ hc hx hy hx4 hy4
       have hLSg : L ∈ dComp Ω K := mem_dComp_of_twin hΩ hK hz hL
       have hJ₁Sg : J₁ ∈ dComp Ω K := by
-        rw [← T8.dComp_eq_of_mem hK hLSg]
-        exact T8.mem_dComp_of_mem_omegaNbr hJ₁L
+        rw [← T7A.dComp_eq_of_mem hK hLSg]
+        exact T7A.mem_dComp_of_mem_omegaNbr hJ₁L
       refine ⟨J₁, hJ₁Sg, hxm, hsq, hne1, ?_⟩
       have hbot : alphaOf (Subgroup.closure ({x * y, z} : Set G)) = ⊥ := by
         rw [hα₁, hconst L hLSg J₁ hJ₁L z t₁ (isUniqueInvolution_of_mem_twinSet hz hL) ht₁ ht₁z, hα]

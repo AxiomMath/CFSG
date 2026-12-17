@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitTwoGroup
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitFooteM
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm47Statement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -13,18 +14,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-theorem card_fixed_mod_two_of_involutive {I : Type*} [Finite I] (σ : Equiv.Perm I)
-    (hσ : Function.Involutive σ) :
-    Nat.card {x : I // σ x = x} % 2 = Nat.card I % 2 := by
-  classical
-  let : Fintype I := Fintype.ofFinite I
-  have hcongruence := Equiv.Perm.card_fixedPoints_modEq
-    (f := (fun x : I => σ x)) (p := 2) (n := 1) (by
-      funext x
-      exact hσ x)
-  have heq : Fintype.card I % 2 = Fintype.card {x : I // σ x = x} % 2 := hcongruence
-  simpa only [Nat.card_eq_fintype_card] using heq.symm
 
 theorem exists_mul_mem_centralizer_of_odd {O : Subgroup G} (hO : Odd (Nat.card O)) {w d : G}
     (hw2 : w ^ 2 = 1) (hwO : w ∈ normalizer (O : Set G)) (hd : d⁻¹ * (w * d * w⁻¹) ∈ O) :
@@ -47,7 +36,7 @@ theorem exists_mul_mem_centralizer_of_odd {O : Subgroup G} (hO : Odd (Nat.card O
       left_inv := fun o => Subtype.ext (hinv o)
       right_inv := fun o => Subtype.ext (hinv o) }
   have hσ : Function.Involutive σ := fun o => Subtype.ext (hinv o)
-  have hmod := card_fixed_mod_two_of_involutive σ hσ
+  have hmod := fixed_card_mod_two σ hσ
   have hpos : 0 < Nat.card {o : O // σ o = o} := by
     have := Nat.odd_iff.mp hO
     omega
@@ -151,7 +140,7 @@ theorem exists_conj_le_centralizer_of_odd {O F : Subgroup G} (hO : Odd (Nat.card
     rw [← Subgroup.relIndex_mul_relIndex Q X D hQ'.1 hXD] at h2
     rcases (Nat.Prime.dvd_mul Nat.prime_two).mp h2 with h | h
     exacts [hQ'.2.2 h, hodd h]
-  obtain ⟨k, hkD, hk⟩ := exists_conj_le_of_isSylowOf hQD le_sup_left hFp
+  obtain ⟨k, hkD, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hQD le_sup_left hFp
   exact ⟨k, hkD, (conjugate_le_of_forall hk).trans (hQ.le.trans inf_le_right)⟩
 
 omit [Finite G] in
@@ -260,8 +249,8 @@ theorem exists_card_eight_le_inf_centralizer (h : FooteSec4 G L) (h47 : FooteThm
     (hNO _ hwN) hwF
   have hkC : k ∈ C := (sup_le hF₀C hOC) hk
   refine ⟨conjugate F₀ k, le_inf (fun x hx => ?_) hkF, sq_eq_one_of_mem_conjugate hF₀2 k,
-    by rw [card_conjugate_eq_card, hF₀8]⟩
-  rw [mem_conjugate_iff] at hx
+    by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hF₀8]⟩
+  rw [SolAltLit.mem_conjugate_iff_conj] at hx
   have h1 : k⁻¹ * (k * x * k⁻¹) * k = x := by group
   rw [← h1]
   exact mul_mem (mul_mem (inv_mem hkC) (hF₀C hx)) hkC

@@ -121,7 +121,7 @@ private theorem grng_finrank_le_two {K : Type} [Field K] [Finite K] [CharP K 2]
       have hs : B w v = B v w := hA.symm.eq w v
       rw [hs]
       exact hBvw
-    have halt : B.IsAlt := CFSG.SeitzReduction.polarBilin_isAlt Q
+    have halt : B.IsAlt := orthRoot_isAlt Q
     have hG : B v v * B w w - B v w * B w v ≠ 0 := by
       rw [halt v, halt w, zero_mul, zero_sub]
       exact neg_ne_zero.mpr (mul_ne_zero hBvw hBwv)

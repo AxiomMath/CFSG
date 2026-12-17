@@ -4,21 +4,22 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516PumpCore
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516Inner
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerCase
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB51
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCentral
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainKGroupTwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalKProper
 public import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -51,7 +52,7 @@ theorem exists_pumpUp_component (hS : SchreierFor Blueprint.Catalog) (hPump : CF
     exact mem_zpowers_iff.mpr ⟨k, by simpa using congrArg Subtype.val hk⟩
   have hbb : b * b = 1 := by rw [← pow_two, ← hb2, pow_orderOf_eq_one]
   have hBX : h.B ≤ X := fun x hx =>
-    mem_centralizer_singleton_iff.mpr (commute_of_mem_isCyclic hBc hx hbB)
+    mem_centralizer_singleton_iff.mpr (cyc_comm hBc hx hbB)
   have hbX : b ∈ X := hBX hbB
   have hβX : β ∈ X := hBX hβB
   have haX : h.a ∈ X :=
@@ -70,7 +71,7 @@ theorem exists_pumpUp_component (hS : SchreierFor Blueprint.Catalog) (hPump : CF
       (hCB ▸ centralizer_le_normalizer _) h.isPComponent_K.2
   have hJq := B5a.isQuasisimple_J h.toHyp52
   have hBJ : h.B ≤ coreActionKernel h.J := h.B_le.trans inf_le_right
-  have hb2g : IsPGroup 2 (zpowers b) := isPGroup_zpowers_of_sq_eq_one (by rw [pow_two, hbb])
+  have hb2g : IsPGroup 2 (zpowers b) := GroupTheory.isPGroup_zpowers_of_sq_eq_one (by rw [pow_two, hbb])
   have hbJ : zpowers b ≤ coreActionKernel h.J := (zpowers_le.mpr hbB).trans hBJ
   have hbCa : zpowers b ≤ centralizer ({h.a} : Set H) :=
     zpowers_le.mpr (mem_centralizer_singleton_iff.mpr (h.toHyp52.comm_a
@@ -94,7 +95,7 @@ theorem exists_pumpUp_component (hS : SchreierFor Blueprint.Catalog) (hPump : CF
       ((GSLit.fixedLayer_le_inf h.J h.B).trans (inf_le_inf_right _ h.J_le))
       (B5a.isPComponent_fixedLayer h.toHyp52))
   have hJB1 : JB ≠ ⊥ := B5a.fixedLayer_ne_bot h.toHyp52
-  have hXK : SectionRank.IsKGroupCat X := isKGroupCat_of_ne_top' h.kProper hXne
+  have hXK : SectionRank.IsKGroupCat X := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux h.kProper hXne
   have hXS := schreierSections_of_isKGroupCat hS hXK
   set a' : X := ⟨h.a, haX⟩ with ha'
   set b' : X := ⟨b, hbX⟩ with hb'
@@ -107,14 +108,14 @@ theorem exists_pumpUp_component (hS : SchreierFor Blueprint.Catalog) (hPump : CF
   have hbZ : b' ∈ center X := mem_center_iff.mpr fun y => Subtype.ext
     (mem_centralizer_singleton_iff.mp y.2)
   have hKC' : h.K.subgroupOf X ≤ centralizer ({β'} : Set X) := by
-    rw [← Pump516.centralizer_subgroupOf_eq hβX]
+    rw [← subgroupOf_centralizer_singleton hβX]
     exact fun x hx => hKCβ hx
   have hK' : IsPComponent 2 ((h.K.subgroupOf X).subgroupOf (centralizer ({β'} : Set X))) := by
-    rw [← Pump516.centralizer_subgroupOf_eq hβX]
+    rw [← subgroupOf_centralizer_singleton hβX]
     exact (UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' hCβX 2 Nat.prime_two).mpr hKβ
   have hCaX : (centralizer ({h.a} : Set H) ⊓ X).subgroupOf X =
       centralizer ({a'} : Set X) := by
-    rw [← Pump516.centralizer_subgroupOf_eq haX]
+    rw [← subgroupOf_centralizer_singleton haX]
     ext x
     simp only [mem_subgroupOf, mem_inf, SetLike.coe_mem, and_true]
   have hJC' : Jb.subgroupOf X ≤ centralizer ({a'} : Set X) := by
@@ -157,7 +158,7 @@ theorem exists_pumpUp_component (hS : SchreierFor Blueprint.Catalog) (hPump : CF
     have hβN : β ∈ normalizer (Jb : Set H) := GSLit.mem_normalizer_fixedLayer
       (mem_coreActionKernel.mp hβJ).1 (centralizer_le_normalizer _ (by
         rw [centralizer_zpowers_eq]
-        exact mem_centralizer_singleton_iff.mpr (commute_of_mem_isCyclic hBc hβB hbB)))
+        exact mem_centralizer_singleton_iff.mpr (cyc_comm hBc hβB hbB)))
     refine mem_coreActionKernel.mpr ⟨hβN, fun j hj => ?_⟩
     rw [(GSLit.fixedLayer_sup_pPrimeCore hJq hbJ hb2g).2]
     refine mem_inf.mpr ⟨?_, (mem_coreActionKernel.mp hβJ).2 j (hJbJ hj)⟩
@@ -189,7 +190,7 @@ theorem exists_pumpUp_component (hS : SchreierFor Blueprint.Catalog) (hPump : CF
       .PSL 2 p (2 * f) := by
     obtain ⟨-, e, -⟩ := restriction_quotient_mulEquiv hJbJ
       (GSLit.fixedLayer_sup_pPrimeCore hJq hbJ hb2g).1
-    exact OddQuot.lieModel_of_equiv
+    exact Blueprint.LieModel.of_mulEquiv
       (((UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
         (subgroupOfEquivOfLe hJbX)).trans e).symm) hJlie
   have hAt : ∀ L₀ : Subgroup (X ⧸ pPrimeCore 2 X), IsComponent L₀ →

@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSigSignalizers
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -27,7 +28,7 @@ theorem coreSup_le (P Y : Subgroup X) : coreSup P Y ≤ Y :=
 theorem le_normalizer_coreSup (hP : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x)
     (hPY : P ≤ Subgroup.normalizer (Y : Set X)) :
     P ≤ Subgroup.normalizer (coreSup P Y : Set X) := by
-  refine le_normalizer_iSup fun p => le_normalizer_iSup fun hp => le_normalizer_iSup fun _ => ?_
+  refine le_normalizer_iSup_of_forall fun p => le_normalizer_iSup_of_forall fun hp => le_normalizer_iSup_of_forall fun _ => ?_
   have hPp : P ≤ Subgroup.centralizer ({p} : Set X) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hP a ha p hp)
   exact fun a ha => normalizer_le_normalizer_pPrimeCoreOf 3 _

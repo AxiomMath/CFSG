@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.K426Kit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -19,7 +21,7 @@ theorem commutator_eq_one_of_det {X : Type*} [Group X] {u v g c₁ c₂ : X}
     have e : g * c * g⁻¹ = ⁅g * u * g⁻¹, g * v * g⁻¹⁆ := by
       rw [hcdef, ← MulAut.conj_apply, ← MulAut.conj_apply, ← MulAut.conj_apply,
         map_commutatorElement]
-    rw [e, hgu, hgv, commutatorElement_mul_center_left h₁, commutatorElement_mul_center_right h₂,
+    rw [e, hgu, hgv, StandardType.TwoLocalAt.commutatorElement_mul_center_left h₁, StandardType.TwoLocalAt.commutatorElement_mul_center_right h₂,
       commutatorElement_def, commutatorElement_def]
     group
   have hinv : c = c⁻¹ := by
@@ -140,7 +142,7 @@ theorem perfect_inf_center_eq_bot {X : Type*} [Group X] [Finite X] {n : ℕ}
           rw [← hρker, MonoidHom.mem_ker, map_mul, map_inv, hw₀w, inv_mul_cancel]
         obtain ⟨a₀, ha₀, za, hza, rfl⟩ := hdecomp a ha
         obtain ⟨b₀, hb₀, zb, hzb, rfl⟩ := hdecomp b hb
-        rw [commutatorElement_mul_center_left hza, commutatorElement_mul_center_right hzb,
+        rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left hza, StandardType.TwoLocalAt.commutatorElement_mul_center_right hzb,
           commutatorElement_def]
         exact D₀.mul_mem (D₀.mul_mem (D₀.mul_mem ha₀ hb₀) (D₀.inv_mem ha₀)) (D₀.inv_mem hb₀)
       have hle : P₁ ≤ D.comap ρ := map_le_iff_le_comap.1 hPD

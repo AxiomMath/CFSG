@@ -6,6 +6,9 @@ import CFSG.RankThree.OddKernel.RankOneQuotients
 import CFSG.LocalAnalysis.SectionRank.TwoGenerators
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.RankThree.PartTwo.Sec20.OneTools
+import CFSG.Shared.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

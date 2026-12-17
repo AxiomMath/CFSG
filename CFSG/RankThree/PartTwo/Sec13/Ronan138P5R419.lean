@@ -12,6 +12,9 @@ import CFSG.RankThree.PartTwo.Sec11.Item116R1Quot
 import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofOne
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofInner
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.RankThree.PartTwo.Sec14.Item14Res4ProofL34
 
 public section
 
@@ -24,17 +27,6 @@ open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem theta_le_thetaQuotCentralizer (L : Subgroup G) :
-    inSubgroup (aschbacherSolvableCore 3) L ≤ Sec4.thetaQuotCentralizer L := by
-  rintro _ ⟨t, ht, rfl⟩
-  have htL : L.subtype t ∈ L := t.2
-  have htN : L.subtype t ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer htL
-  refine Sec4.Item424Proof.mem_thetaQuotCentralizer_iff_eq_one.mpr ⟨htN, ?_⟩
-  rw [KFacts.thetaQuotMulAut_compAction_of_mem htL htN]
-  have : QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨L.subtype t, htL⟩ = 1 :=
-    (QuotientGroup.eq_one_iff _).mpr ht
-  rw [this, map_one]
 
 section Kinds
 
@@ -73,20 +65,20 @@ theorem typed419_of (hC : Sec4.K419UnitaryCensusCover) (h46 : Sec4.Item4_6) {A :
   set J := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({x} : Set G)) with hJdef
   set θL := inSubgroup (aschbacherSolvableCore 3) L with hθL
   set θx := inSubgroup (aschbacherSolvableCore 3) Lx with hθx
-  have hJL : J ≤ L := (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left
+  have hJL : J ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hJc : J ≤ Subgroup.centralizer ({c} : Set G) := hJL.trans hLc
   have hxL : Subgroup.zpowers x ≤ Sec4.thetaQuotCentralizer L :=
     Subgroup.zpowers_le.mpr (hU.le hxP)
   have hcov : L ≤ J ⊔ θL := by
     have := Sec6.le_residual_inf_centralizer_sup_theta hLp
-      (Sec6.isPGroup_zpowers_of_pow_three hx3) hxL
-    rwa [Sec6.centralizer_zpowers_eq] at this
-  have hJperf : Group.IsPerfect J := Sec6.isPerfect_inSubgroup_perfectResidual _
+      (isPGroup_three_zpowers hx3) hxL
+    rwa [centralizer_zpowers'] at this
+  have hJperf : Group.IsPerfect J := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hJθ : J ∈ thetaComponentsIn
       (Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer ({c} : Set G)) := by
     have := Sec6.residual_inf_centralizer_mem_thetaComponentsIn hL
-      (Sec6.isPGroup_zpowers_of_pow_three hx3) hxL
-    rwa [Sec6.centralizer_zpowers_eq] at this
+      (isPGroup_three_zpowers hx3) hxL
+    rwa [centralizer_zpowers'] at this
   set N := Subgroup.normalizer (Lx : Set G) with hNdef
   have hLxN : Lx ≤ N := Subgroup.le_normalizer
   have hNθ : N ≤ Subgroup.normalizer (θx : Set G) := Sec6.normalizer_le_normalizer_theta Lx
@@ -157,13 +149,13 @@ theorem typed419_of (hC : Sec4.K419UnitaryCensusCover) (h46 : Sec4.Item4_6) {A :
   have hL'n : L'.Normal := hL₁n.map φ hφs
   have hL'c : IsComponent L' := ⟨hL'q, hL'n.isSubnormal⟩
   have hM : SectionFourHyp (Subgroup.centralizer ({x} : Set G)) :=
-    h.toTheoremFourHyp.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hx1)
+    h.toTheoremFourHyp.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hx1)
   have hL'46 : Sec4.IsList46 (L' ⧸ aschbacherSolvableCore 3 L') :=
     Sec21.Item223PrintProof.isList46_of_mulEquiv (e₁.symm.trans (thetaQuotEquivOfMap φ L₁ hcond))
       (isList46_of_mem_thetaComponentsAt h46 hxo hM hLx)
   set c' : N := ⟨c, hcN⟩ with hc'
   set a : N ⧸ T := φ c' with ha
-  have hcθx : c ∉ θx := fun hcθ => hcLx (theta_le_thetaQuotCentralizer Lx hcθ)
+  have hcθx : c ∉ θx := fun hcθ => hcLx (RonanStep131b.s1gen_theta_le_quot Lx hcθ)
   have ha3 : a ^ 3 = 1 := by
     have : c' ^ 3 = 1 := Subtype.ext (by rw [Subgroup.coe_pow]; exact hc3)
     rw [ha, ← map_pow, this, map_one]
@@ -186,7 +178,7 @@ theorem typed419_of (hC : Sec4.K419UnitaryCensusCover) (h46 : Sec4.Item4_6) {A :
     | H l =>
       change ((Lx.normalizerMonoidHom ⟨c, hcN⟩ l : Lx) : Lx ⧸ aschbacherSolvableCore 3 Lx) =
         (l : Lx ⧸ _)
-      rw [hqeq, Sec4.normalizerMonoidHom_apply_coe]
+      rw [hqeq, StandardType.GGRootNorm.coe_normalizerMonoidHom]
       have hlL' : φ ⟨l, hLxN l.2⟩ ∈ L' :=
         ⟨⟨l, hLxN l.2⟩, Subgroup.mem_subgroupOf.mpr l.2, rfl⟩
       have hcomm := Subgroup.mem_centralizer_iff.mp haC _ hlL'
@@ -242,7 +234,7 @@ theorem typed419_of (hC : Sec4.K419UnitaryCensusCover) (h46 : Sec4.Item4_6) {A :
       le_rfl hcN hcN hc3 hlLx (by
         change ((Lx.normalizerMonoidHom ⟨c, hcN⟩ ⟨(l₁ : G), hlLx⟩ : Lx) :
           Lx ⧸ aschbacherSolvableCore 3 Lx) = _
-        rw [hqeq, Sec4.normalizerMonoidHom_apply_coe]
+        rw [hqeq, StandardType.GGRootNorm.coe_normalizerMonoidHom]
         have h1 := hconj ⟨(l₁ : G), hlLx⟩
         rw [← hl₁e, ← hy', mul_inv_cancel_right] at h1
         exact (hφeq _ _).mp h1)
@@ -297,7 +289,7 @@ theorem typed419_of (hC : Sec4.K419UnitaryCensusCover) (h46 : Sec4.Item4_6) {A :
     have hjθ : (j : G) ∈ θx := (hφ1 _).mp hj1
     have hjθL : (j : G) ∈ θL :=
       le_theta_of_le_thetaQuotCentralizer (S₀ := J ⊓ θx) hLq hZ hJL hcov hJLx inf_le_left
-        (inf_le_right.trans (theta_le_thetaQuotCentralizer Lx)) ⟨j.2, hjθ⟩
+        (inf_le_right.trans (RonanStep131b.s1gen_theta_le_quot Lx)) ⟨j.2, hjθ⟩
     rw [MonoidHom.mem_ker]
     obtain ⟨t, ht, hte⟩ := hjθL
     have : Subgroup.inclusion hJL j = t := Subtype.ext hte.symm
@@ -371,7 +363,7 @@ theorem typed419_of (hC : Sec4.K419UnitaryCensusCover) (h46 : Sec4.Item4_6) {A :
     obtain ⟨e₂, hx₂, hR₂⟩ : InducesKindTriality σ L₁ c' .graphField :=
       ⟨_, hc'N, by rwa [← inducedAutHom_map φ L₁ hcond e hc'N hx']⟩
     have h2 : InducesKindTriality σ (L₁.map N.subtype) (N.subtype c') .graphField :=
-      ⟨_, map_mem_normalizer_map N.subtype hx₂,
+      ⟨_, map_mem_normalizer N.subtype hx₂,
         by rwa [inducedAutHom_map_symm N.subtype L₁ hθN e₂ hx₂]⟩
     rw [hLxeq] at h2
     exact h2

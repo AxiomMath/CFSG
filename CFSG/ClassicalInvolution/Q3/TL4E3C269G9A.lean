@@ -98,7 +98,7 @@ theorem m10_le_autA6 : A6Models.m10 ≤ A6Models.autA6 := by
   rcases hg' with rfl | rfl | rfl | rfl
   · exact psl29_le_autA6 Out21.A6.tAdd_mem_psl29
   · exact psl29_le_autA6 Out21.A6.tSq_mem_psl29
-  · exact psl29_le_autA6 Out21.A6.tInv_mem_psl29
+  · exact psl29_le_autA6 A6Fusion.tInv_mem
   · exact Out21.A6.tMulFrob_mem_autA6
 
 @[expose] def u1 : P10 := A6Models.perm10 [[0, 5, 3, 7, 9, 4, 6, 8], [1, 2]]

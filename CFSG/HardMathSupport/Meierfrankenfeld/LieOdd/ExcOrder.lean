@@ -4,6 +4,8 @@ public import CFSG.LieType.Chevalley.OrdinaryEOuterOrder
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.RankThree.PartOne.F106.ConvOrdBound
 public import CFSG.RankThree.PartOne.KS.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,19 +13,6 @@ namespace CFSG.HardMathSupport.Meierfrankenfeld.LieOdd
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
-
-theorem center_eq_bot_of_mulEquiv {S G : Type*} [Group S] [Group G] (e : S ≃* G)
-    (h : Subgroup.center G = ⊥) : Subgroup.center S = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hcz : e z ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨y, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz y]
-  rw [h, Subgroup.mem_bot] at hcz
-  rw [Subgroup.mem_bot]
-  exact e.injective (hcz.trans (map_one e).symm)
 
 theorem one_le_of_card_eq (K : Type) [Field K] [Finite K] {p e : ℕ} (hK : Nat.card K = p ^ e) :
     1 ≤ e := by
@@ -43,7 +32,7 @@ section Orders
 
 theorem center_adjointQuotient_eq_bot (τ : Tag) (K : Type) [Field K] [Finite K] :
     Subgroup.center (AdjointQuotient τ K) = ⊥ :=
-  center_eq_bot_of_mulEquiv (adjointQuotientEquiv τ K) center_adjointGroup_eq_bot
+  GorensteinWalter.center_eq_bot_of_mulEquiv (adjointQuotientEquiv τ K) center_adjointGroup_eq_bot
 
 theorem card_mulAut_adjointQuotient_le (τ : Tag) (K : Type) [Field K] [Finite K] {b N : ℕ}
     (hout : Nat.card (Outer (adjointGroup τ K)) ≤ b)

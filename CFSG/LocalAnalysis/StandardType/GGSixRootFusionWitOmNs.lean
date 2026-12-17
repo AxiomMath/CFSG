@@ -279,7 +279,7 @@ theorem ggSixRootFusionWitnessOn_POmegaPlusQ1Five :
   obtain ⟨rfl, hpq, hn5⟩ := hP
   have hn : 3 ≤ n := by omega
   revert ψ
-  rw [ggU_POmegaPlus_eq hn]
+  rw [ggU_pOmegaPlus hn]
   intro ψ hctx s1 _ E r hE _ _ s hs hs2
   exact WitOmNs.witnessAlt_POmegaPlus_nonsplit hn5 hn hctx s1 hpq hE hs hs2
 

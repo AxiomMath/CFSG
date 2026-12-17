@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSwap
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -16,7 +18,7 @@ variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) {n : ℕ}
 theorem isQuasisimple_unitaryBlock {N : Finset (Fin n)} (hN3 : 3 ≤ N.card)
     (hNq : (N.card, 2 ^ f) ≠ (3, 2)) : CFSG.Open.IsQuasisimple (unitaryBlock h N) := by
   have hq : CFSG.IsQuasisimple (unitaryBlock h N) :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv (unitaryBlockEquiv h N)
+    LocalCores.isQuasisimple_of_mulEquiv (unitaryBlockEquiv h N)
       (isQuasisimple_unitarySU h hN3 hNq)
   have := hq.1
   exact ⟨Group.IsPerfect.commutator_eq_top, hq.2.1⟩
@@ -40,7 +42,7 @@ theorem SwapNeighbourParam.range_le (P : SwapNeighbourParam e t X N) (hN3 : 3 �
     exact mul_mem (mul_mem (hdiag g) hy) (inv_mem (hdiag g))⟩
   have hmem : ∀ {x : unitaryBlock h N}, (x : unitarySU 2 f K n) ∈ unitaryBlock h {i, j} → x ∈ Y :=
     fun hx => hH (P.apply_inl_mem_fst hx)
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
     (isQuasisimple_unitaryBlock h hN3 hNq) Y with hc | htop
   · exfalso
     obtain ⟨κ, hκN, hκ⟩ := exists_norm_eq_one_ne_one h
@@ -90,7 +92,7 @@ theorem le_swapGlobal [Finite G] (e : L ≃* unitaryPSU h n) (hn : 6 ≤ n) (hnf
   intro y hy
   obtain ⟨x, hx, rfl⟩ := hsurj y hy
   rw [← hsup]
-  exact mul_mem (mem_sup_left hx) (mem_sup_right ⟨x, hx, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ⟨x, hx, rfl⟩)
 
 theorem swapGlobal_le_iSup_neighbourCore (e : L ≃* unitaryPSU h n)
     (hn : (swapCore n f).card + 3 ≤ n) :
@@ -123,7 +125,7 @@ theorem swapGlobal_eq_iSup_neighbourCore [Finite G] (e : L ≃* unitaryPSU h n) 
       le_iSup (fun x : {x : Fin n // x ∉ swapCore n f} =>
         pieceCore e (insert (x : Fin n) (swapCore n f))) ⟨x₀, hx₀⟩
     have hwn : w ∈ normalizer (swapGlobal e : Set G) := le_normalizer (hLG hw)
-    rw [← hρ, (hI _).1, ← F4Pilot.mem_normalizer_iff_map_conj_toMonoidHom.1 hwn]
+    rw [← hρ, (hI _).1, ← mem_normalizer_iff_map.1 hwn]
     exact map_mono h0
   refine iSup_le fun a => iSup_le fun b => iSup_le fun hab => ?_
   obtain ⟨P⟩ := hparam a b hab

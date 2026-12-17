@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,34 +18,6 @@ theorem le_pCoreOf_of_le_normalizer {N K : Subgroup G} (hNK : N ≤ K)
     (hK : K ≤ Subgroup.normalizer (N : Set G)) (hN : IsPGroup 2 N) : N ≤ pCoreOf 2 K :=
   CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 N K hNK
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hNK).mpr hK) hN
-
-omit [Finite G] in
-private theorem eq_one_of_isPGroup_of_odd_orderOf {P : Subgroup G} (hP : IsPGroup 2 P) {y : G}
-    (hy : y ∈ P) (hodd : Odd (orderOf y)) : y = 1 := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hP ⟨y, hy⟩
-  have hk' : orderOf y = 2 ^ k := (Subgroup.orderOf_coe (⟨y, hy⟩ : P)).trans hk
-  rw [hk'] at hodd
-  have hk0 : k = 0 := by
-    by_contra hne
-    exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, hne⟩)
-  rw [hk0, pow_zero] at hk'
-  exact orderOf_eq_one_iff.mp hk'
-
-private theorem isPGroup_two_of_forall_odd_orderOf {C : Subgroup G}
-    (h : ∀ y ∈ C, Odd (orderOf y) → y = 1) : IsPGroup 2 C := by
-  apply IsPGroup.of_card (n := (Nat.card C).primeFactorsList.length)
-  apply Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne'
-  intro prime hprime hdvd
-  by_contra hne
-  have : Fact prime.Prime := ⟨hprime⟩
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' prime hdvd
-  have hyodd : Odd (orderOf (y : G)) := by
-    rw [Subgroup.orderOf_coe, hy]
-    exact hprime.odd_of_ne_two hne
-  have hy1 : (y : G) = 1 := h y y.2 hyodd
-  have horder : orderOf y = 1 := by
-    rw [← Subgroup.orderOf_coe y, hy1, orderOf_one]
-  exact hprime.ne_one (hy.symm.trans horder)
 
 omit [Finite G] in
 theorem isSylowTwoOf_of_le {T M : Subgroup G} (hT : IsSylowTwoOf T ⊤) (hTM : T ≤ M) :
@@ -67,7 +42,7 @@ theorem charTwo_of_pCore_centralizer_le {M N : Subgroup G} (hM : CharTwo M) (hNM
     hNQ.trans (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_centralizer Q)
   have hR : P ⊓ Subgroup.centralizer (Q : Set G) ≤ Q := by
     refine le_pCoreOf_of_le_normalizer hC ?_ (hP2.to_le inf_le_left)
-    exact CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf N P _ hNP hNCQ
+    exact SignalizerFunctor.Helpers.normalizer_inf_of_le N P _ hNP hNCQ
   have hodd : ∀ y ∈ N ⊓ Subgroup.centralizer (Q : Set G), Odd (orderOf y) → y = 1 := by
     intro y hy hyodd
     obtain ⟨a, ha⟩ := hP2.exists_card_eq
@@ -81,11 +56,11 @@ theorem charTwo_of_pCore_centralizer_le {M N : Subgroup G} (hM : CharTwo M) (hNM
       (Subgroup.zpowers_le.mpr (hNP hy.1)) hyzp
       (hyzp.trans (Subgroup.centralizer_le hR)) (Subgroup.mem_zpowers y)
     have hyP : y ∈ P := hM ⟨hNM hy.1, hcentral⟩
-    exact eq_one_of_isPGroup_of_odd_orderOf hP2 hyP hyodd
+    exact eq_one_of_odd_of_mem hP2 hyP hyodd
   have hC2 : IsPGroup 2 (N ⊓ Subgroup.centralizer (Q : Set G) : Subgroup G) :=
-    isPGroup_two_of_forall_odd_orderOf hodd
+    isPGroup_two_of_forall_odd hodd
   exact le_pCoreOf_of_le_normalizer inf_le_left
-    (CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf N N _
+    (SignalizerFunctor.Helpers.normalizer_inf_of_le N N _
       Subgroup.le_normalizer hNCQ) hC2
 
 omit [Finite G] in
@@ -131,7 +106,7 @@ theorem charTwo_of_centralizer_sup_le_of_le_normalizer {M X H : Subgroup G} (hM 
   have hHX : H ≤ Subgroup.normalizer (X : Set G) := hHN.trans inf_le_right
   have hHK : H ≤ Subgroup.normalizer
       ((M ⊓ Subgroup.centralizer (X : Set G) : Subgroup G) : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf H M _
+    SignalizerFunctor.Helpers.normalizer_inf_of_le H M _
       (hHM.trans Subgroup.le_normalizer)
       (hHX.trans (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_centralizer X))
   have hXQ : X ≤ pCoreOf 2 H := le_pCoreOf_of_le_normalizer hXH hHX hX
@@ -279,3 +254,63 @@ theorem charTwo_of_relIndex_le_two {M S M₁ : Subgroup G} (hM : CharTwo M) (hS 
     ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr hnorm)
 
 end CFSG.QuasithinUnique
+
+end
+
+namespace CFSG.GroupTheory
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {Y : Type} [Group Y]
+
+public theorem isCharacteristicP_two_of_isSubnormal [Finite Y] (hY : IsCharacteristicP 2 Y)
+    {X : Subgroup Y} (hX : X.IsSubnormal) : IsCharacteristicP 2 ↥X := by
+  have hTop : CFSG.QuasithinUnique.CharTwo (⊤ : Subgroup Y) := by
+    rw [Quasithin.F6.charTwo_iff_centralizer_le]
+    have h1 : centralizer (CFSG.Open.pCore 2 Y : Set Y) ≤ CFSG.Open.pCore 2 Y := hY
+    exact CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2
+      Subgroup.topEquiv.symm h1
+  exact Quasithin.F6.charTwo_iff_centralizer_le.mp
+    (CFSG.QuasithinUnique.CharTwo.of_isSubnormal hTop le_top (hX.comap _))
+
+end CFSG.GroupTheory
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239
+open CFSG.Open
+variable {G : Type*} [Group G]
+
+public theorem charTwo_sup_of_le_normalizer {K S : Subgroup G} (hK : CharTwo K) (hS : IsPGroup 2 S)
+    (hSK : S ≤ Subgroup.normalizer (K : Set G)) : CharTwo (K ⊔ S) := by
+  have hXK : K ⊔ S ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hSK
+  have hKQ : pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ S) :=
+    le_pCoreOf_of_le_normalizer ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 K).trans
+      le_sup_left)
+      (hXK.trans
+        (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_localGroup_le_normalizer_pCoreOf 2 K))
+      (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 K)
+  have hCp : IsPGroup 2
+      (((K ⊔ S) ⊓ Subgroup.centralizer (pCoreOf 2 (K ⊔ S) : Set G) : Subgroup G)) := by
+    rintro ⟨c, hcX, hcC⟩
+    obtain ⟨n, hn⟩ := exists_pow_mem hS hSK hcX
+    have hnC : c ^ 2 ^ n ∈ Subgroup.centralizer (pCoreOf 2 (K ⊔ S) : Set G) :=
+      Subgroup.pow_mem _ hcC _
+    have hnC' : c ^ 2 ^ n ∈ Subgroup.centralizer (pCoreOf 2 K : Set G) :=
+      Subgroup.centralizer_le (by exact_mod_cast hKQ) hnC
+    have hnQ : c ^ 2 ^ n ∈ pCoreOf 2 K := hK ⟨hn, hnC'⟩
+    obtain ⟨m, hm⟩ := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 K ⟨_, hnQ⟩
+    refine ⟨n + m, ?_⟩
+    apply Subtype.ext
+    have := congrArg Subtype.val hm
+    simp only [OneMemClass.coe_one, SubmonoidClass.coe_pow] at this ⊢
+    rw [pow_add, pow_mul]
+    exact this
+  have hXQ : K ⊔ S ≤ Subgroup.normalizer (pCoreOf 2 (K ⊔ S) : Set G) :=
+    CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 (K ⊔ S)
+  have hXC : K ⊔ S ≤ Subgroup.normalizer
+      (((K ⊔ S) ⊓ Subgroup.centralizer (pCoreOf 2 (K ⊔ S) : Set G) : Subgroup G) : Set G) :=
+    SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
+      Subgroup.le_normalizer
+      (hXQ.trans (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_centralizer _))
+  exact GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_left hXC hCp
+
+end CFSG.QuasithinUnique.Vol2Native.L239

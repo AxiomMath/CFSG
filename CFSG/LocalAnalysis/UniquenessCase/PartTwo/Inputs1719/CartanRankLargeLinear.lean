@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.CartanCoverTools
 public import CFSG.GroupTheory.SylowTwoEquiv
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsC
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -124,7 +126,7 @@ theorem k_CartanRankLarge_psl :
     rw [MonoidHom.ker_comp_of_injective _ _ ePSL.injective, QuotientGroup.ker_mk']
   have hker : φ.ker ≤ Subgroup.center K := le_of_eq hker_eq
   obtain ⟨r, hr, hr2, hr5, hrdvd⟩ :=
-    CFSG.RankThree.PartOne.KFU.exists_odd_prime_dvd_two_pow_sub_one_ne_five hf2
+    exists_prime_ne_five_dvd_two_pow_sub_one hf2
   have : Fact r.Prime := ⟨hr⟩
   have : NeZero r := ⟨hr.ne_zero⟩
   have hcard_units : r ∣ Nat.card Fˣ := by

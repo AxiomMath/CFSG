@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.G2UClosure
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -31,13 +32,6 @@ namespace CFSG.RankThree.PartTwo.Census.Carrier.G2Three
 theorem ent_toArray (m : List ℕ) (i j : ℕ) : ent m.toArray i j = m.getD (14 * i + j) 0 := by
   simp [ent, Array.getD_eq_getD_getElem?, List.getD_eq_getElem?_getD]
 
-theorem list_sum_range {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) :
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [List.range_succ, List.map_append, List.sum_append, Finset.sum_range_succ, ih]
-                 simp
-
 theorem dec14_mul14 (m n : List ℕ) : dec14 (mul14 m n) = dec14 m * dec14 n := by
   ext i j
   have hlt : 14 * (i : ℕ) + j < 196 := by omega
@@ -46,7 +40,7 @@ theorem dec14_mul14 (m n : List ℕ) : dec14 (mul14 m n) = dec14 m * dec14 n := 
   rw [Matrix.mul_apply]
   simp only [dec14, Matrix.of_apply, mul14]
   rw [List.getD_eq_getElem _ _ (by simpa using hlt), List.getElem_map, List.getElem_range,
-    hdiv, hmod, ZMod.natCast_mod, dot, Nat.cast_list_sum, List.map_map, list_sum_range,
+    hdiv, hmod, ZMod.natCast_mod, dot, Nat.cast_list_sum, List.map_map, sum_map_range,
     ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun k _ => ?_
   simp only [Function.comp_apply, Nat.cast_mul, ent_toArray]
@@ -163,3 +157,20 @@ theorem orbitBuild_spec (H : Subgroup (GL (Fin 14) (ZMod 3))) (t : List ℕ) (gp
   exact ht
 
 end CFSG.RankThree.PartTwo.Census.Carrier.G2Three
+
+end
+
+namespace CFSG.OddStandard.HigherRank.G2Three.Sec1Proof
+open CFSG.RankThree.PartTwo.Census.Carrier.G2Three
+
+public theorem length_mul14 (m n : List ℕ) : (mul14 m n).length = 196 := by
+  simp [mul14]
+
+end CFSG.OddStandard.HigherRank.G2Three.Sec1Proof
+
+namespace CFSG.OddStandard.HigherRank.G2Three.Sec1Proof
+open CFSG.RankThree.PartTwo.Census.Carrier.G2Three
+
+public theorem length_one14 : one14.length = 196 := by simp [one14]
+
+end CFSG.OddStandard.HigherRank.G2Three.Sec1Proof

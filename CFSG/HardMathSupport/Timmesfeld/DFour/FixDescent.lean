@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHypSixD4RankCount
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Group
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -274,14 +276,6 @@ theorem fp3_products {g h : A} (hg : g ^ 3 = 1) (hh : h ^ 3 = 1) :
   ⟨fp3_mul_eq (ring_fixProj_mul_g_gh hg), fp3_mul_eq (ring_fixProj_mul_g_gh2 hg hh),
     fp3_mul_eq (ring_fixProj_mul_h_gh hh), fp3_mul_eq (ring_fixProj_mul_h_gh2 hh),
     fp3_mul_eq (ring_fixProj_mul_gh_gh2 hg hh)⟩
-
-omit hc in
-theorem cube_mul {g h : A} (hg : g ^ 3 = 1) (hh : h ^ 3 = 1) : (g * h) ^ 3 = 1 := by
-  rw [mul_pow, hg, hh, one_mul]
-
-omit hc in
-theorem cube_mul_sq {g h : A} (hg : g ^ 3 = 1) (hh : h ^ 3 = 1) : (g * h ^ 2) ^ 3 = 1 := by
-  rw [mul_pow, hg, ← pow_mul, show 2 * 3 = 3 * 2 from rfl, pow_mul, hh, one_pow, one_mul]
 
 theorem card_fix_one {g h : A} (hg : g ^ 3 = 1) (hh : h ^ 3 = 1) :
     finrank K (fixA φ g) + finrank K (fixA φ h) + finrank K (fixA φ (g * h)) +

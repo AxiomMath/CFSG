@@ -52,7 +52,7 @@ theorem commute_of_mem_inf_Nbar (hIrr : Irr S) (H : Hyp4 S g) (C : Cons311 S g) 
     obtain ⟨k, rfl, hkt⟩ := A.rho_comm ha
     exact ⟨A.X.mul_mem (A.X.mul_mem ha hn.1) (A.X.inv_mem ha),
       conj_mem_Nbar H.conj_mem hkt hn.2⟩
-  rcases commute_or_eq_of_normalized A.isQuasisimple inf_le_left hnorm with hcen | heq
+  rcases HardMathSupport.Solomon.LocalBalance.Lemma514Ns.normal_central_or_eq A.isQuasisimple inf_le_left hnorm with hcen | heq
   · exact hcen x ⟨hxX, hxN⟩ y hy
   · exact absurd (by rw [← heq]; exact inf_le_right) (A.not_le_Nbar hIrr H C)
 

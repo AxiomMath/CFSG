@@ -16,27 +16,15 @@ theorem simple_mul_self_C (r : ℕ) (i : Fin r) :
 
 section UniqueAux
 
-private theorem spFrame_toStd_single_of_lt {m : ℕ} {k : Fin m} (h : k.val + 1 < m) :
-    toStd m (Pi.single k 1) = Pi.single k 1 - Pi.single ⟨k.val + 1, h⟩ 1 := by
-  funext a
-  simp only [toStd, Pi.sub_apply, Pi.single_apply, Fin.ext_iff]
-  split_ifs <;> omega
-
-private theorem spFrame_toStd_single_of_not_lt {m : ℕ} {k : Fin m} (h : ¬ k.val + 1 < m) :
-    toStd m (Pi.single k 1) = 2 • Pi.single k 1 := by
-  funext a
-  simp only [toStd, Pi.smul_apply, Pi.single_apply, Fin.ext_iff, nsmul_eq_mul, Nat.cast_ofNat]
-  split_ifs <;> omega
-
 private theorem spFrame_toStd_single_of_lt_apply {m : ℕ} {k a : Fin m} (h : k.val + 1 < m) :
     toStd m (Pi.single k 1) a =
       (if a = k then (1 : ℤ) else 0) - (if a = ⟨k.val + 1, h⟩ then (1 : ℤ) else 0) := by
-  rw [spFrame_toStd_single_of_lt h, Pi.sub_apply, Pi.single_apply, Pi.single_apply]
+  rw [SpExtras.toStd_single_of_lt' h, Pi.sub_apply, Pi.single_apply, Pi.single_apply]
 
 private theorem spFrame_toStd_single_of_not_lt_apply {m : ℕ} {k a : Fin m}
     (h : ¬ k.val + 1 < m) :
     toStd m (Pi.single k 1) a = if a = k then (2 : ℤ) else 0 := by
-  rw [spFrame_toStd_single_of_not_lt h, Pi.smul_apply]
+  rw [SpExtras.toStd_single_of_not_lt' h, Pi.smul_apply]
   split_ifs with hak
   · simp [hak]
   · simp [hak]

@@ -21,14 +21,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 open Multiplicative
 
-private theorem false_of_dvd_two_pow_sub_and_add {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (h1 : p ∣ 2 ^ f - 1) (h2 : p ∣ 2 ^ f + 1) : False := by
-  have hdvd : p ∣ (2 ^ f + 1) - (2 ^ f - 1) := Nat.dvd_sub h2 h1
-  have hpow : 1 ≤ 2 ^ f := Nat.one_le_pow f 2 (by norm_num)
-  have h2eq : (2 ^ f + 1) - (2 ^ f - 1) = 2 := by omega
-  rw [h2eq] at hdvd
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hdvd)
-
 private theorem GGSecFiveBCoordBLabel.n_eq_one_of_tag_A {n p : ℕ} {lab : LargeEvenLabel}
     (h : GGSecFiveBCoordBLabel n p lab) (ht : lab.tag = .A) : lab.n = 1 := by
   obtain ⟨t, r, f⟩ := lab
@@ -184,7 +176,7 @@ theorem ggSecFiveBCoordBDenseNbr_not_sparse {G : Type} [Group G] [Finite G]
   have hfixK := ggRC_automizer_fixes_y hyBs hnb.1.2.2.2.1
   have hfixK' : ∀ w ∈ (ggAutomizer K Bs).map (MulAut.congr eta).toMonoidHom,
       w (eta ⟨y, hyBs⟩) = eta ⟨y, hyBs⟩ :=
-    (forall_map_congr_fix_iff eta (ggAutomizer K Bs) ⟨y, hyBs⟩).mpr hfixK
+    (fixed_map_congr_iff eta (ggAutomizer K Bs) ⟨y, hyBs⟩).mpr hfixK
   have hconst : ∀ a b, eta ⟨y, hyBs⟩ a = eta ⟨y, hyBs⟩ b := by
     rw [hKδ] at hfixK'
     exact (forall_aPermutationFull_fix_iff (n := n) (p := p) _).mp hfixK'
@@ -216,7 +208,7 @@ private theorem denseLabelCore_eq_linear {G : Type} [Group G] {L : Subgroup G} {
   rcases hJ with hJ | hJ
   · rcases hJ with ⟨-, hd, hJeq⟩ | ⟨-, hd, hJeq, -⟩ | ⟨htA, hJeq⟩
     · rw [hJeq, hln]
-    · exact (false_of_dvd_two_pow_sub_and_add hp hp2 (hln.symm ▸ hdiv)
+    · exact (not_dvd_both hp hp2 (hln.symm ▸ hdiv)
         (hln.symm ▸ hd)).elim
     · have h1 := GGSecFiveBCoordBLabel.n_eq_one_of_tag_A hBC htA
       omega
@@ -229,7 +221,7 @@ private theorem denseLabelCore_eq_unitary {G : Type} [Group G] {L : Subgroup G} 
     (hdiv : p ∣ 2 ^ f + 1) : labJ = ⟨.twA, n - 2, f⟩ := by
   rcases hJ with hJ | hJ
   · rcases hJ with ⟨-, hd, hJeq⟩ | ⟨-, hd, hJeq, -⟩ | ⟨htA', -⟩
-    · exact (false_of_dvd_two_pow_sub_and_add hp hp2 (hln ▸ hd) hdiv).elim
+    · exact (not_dvd_both hp hp2 (hln ▸ hd) hdiv).elim
     · rw [hJeq, hln]
     · exact absurd htA' htA
   · obtain ⟨-, rfl, hln1, hJeq, -⟩ := hJ

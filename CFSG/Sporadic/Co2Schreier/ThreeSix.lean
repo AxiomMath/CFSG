@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co2Schreier.ThreeBasic
 public import CFSG.Sporadic.Co2Schreier.SixGroup
+import Certificates.Kernel.SporSch.Co2M.P0Facts
 
 public noncomputable section
 
@@ -48,7 +49,7 @@ theorem toMatrix_sixAction_eltE
       (sixAction ⟨eltE enumP0 k, locP0_le_C (eltE_mem_locP0 hk)⟩ : V6 →ₗ[ZMod 2] V6) =
       rowMat rows := by
   ext j m
-  rw [LinearMap.toMatrix_apply, LinearEquiv.coe_coe,
+  rw [LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap,
     sixAction_basis_of_image
       (c := ⟨eltE enumP0 k, locP0_le_C (eltE_mem_locP0 hk)⟩) (enumP0_facts.rep hk)
       (p0SixOK_spec h) m,
@@ -133,13 +134,13 @@ theorem mem_locQ_of_commute
     LinearMap.toMatrix sixBasis sixBasis (sixAction c : V6 →ₗ[ZMod 2] V6)
   have hmat56 : LinearMap.toMatrix sixBasis sixBasis
       (sixAction f56 : V6 →ₗ[ZMod 2] V6) = rowMat [1, 55, 49, 61, 63, 32] :=
-    toMatrix_sixAction_eltE (by norm_num) p0Six_check.1
+    toMatrix_sixAction_eltE (by norm_num) CertificateChecks.KernelSporSch.Co2M.six.1
   have hmat1 : LinearMap.toMatrix sixBasis sixBasis
       (sixAction f1 : V6 →ₗ[ZMod 2] V6) = rowMat [43, 34, 5, 14, 54, 45] :=
-    toMatrix_sixAction_eltE (by norm_num) p0Six_check.2.1
+    toMatrix_sixAction_eltE (by norm_num) CertificateChecks.KernelSporSch.Co2M.six.2.1
   have hmat20 : LinearMap.toMatrix sixBasis sixBasis
       (sixAction f20 : V6 →ₗ[ZMod 2] V6) = rowMat [1, 57, 30, 20, 2, 7] :=
-    toMatrix_sixAction_eltE (by norm_num) p0Six_check.2.2
+    toMatrix_sixAction_eltE (by norm_num) CertificateChecks.KernelSporSch.Co2M.six.2.2
   have hc56 : c * f56 = f56 * c := Subtype.ext (by simpa [c, f56] using h56)
   have hc1 : c * f1 = f1 * c := Subtype.ext (by simpa [c, f1] using h1)
   have hc20 : c * f20 = f20 * c := Subtype.ext (by simpa [c, f20] using h20)
@@ -183,7 +184,7 @@ theorem eq_one_or_eq_locZ_of_mem_locQ
     rw [qCentIdx56, List.mem_filter, List.mem_range]
     exact ⟨hk, (commA_iff (enumQ_facts.rep hk)
       (enumP0_facts.rep (by norm_num : 56 < 81))).2 hcomm⟩
-  rw [qCent_check] at hmem
+  rw [CertificateChecks.KernelSporSch.Co2M.qcent] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl
   · left

@@ -123,7 +123,7 @@ theorem coreFactor_injective_of_realization
     exact hrank
   by_contra hne
   have hd := M.orbit_distinct j k hne
-  obtain ⟨γ, hγ⟩ := TableCRes.tc_componentRoots_nonempty (M.repr j)
+  obtain ⟨γ, hγ⟩ := LocalAnalysis.GLTheoremB.MovingAround.InputsL33d.exists_mem_componentRoots (M.repr j)
   have hγR : γ ∈ rationalRoots M.setup.ρ (rootCharHom M.a) (M.repr j) :=
     ⟨0, γ, hγ, rfl⟩
   exact Set.disjoint_left.mp hd hγR (hRootEq ▸ hγR)
@@ -137,7 +137,7 @@ theorem exists_component_position_of_realization
     ∃ j : Fin M.row.D.orbits.length, M.row.D.orbits[j].qs = true ∧
       K = coreFactor M.setup M.iota M.a (M.repr j) := by
   have hKi : IsComponentOf (K.map M.iota) ((ggFixSub phi).map M.iota) :=
-    isComponentOf_map_of_injective M.iota M.iota_inj hK
+    E6ThreeModel.isComponentOf_map_of_injective M.iota M.iota_inj hK
   rw [map_fixed_of_realization M] at hKi
   have hKiOpen :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isComponentOf_iff_open _ _).mp hKi

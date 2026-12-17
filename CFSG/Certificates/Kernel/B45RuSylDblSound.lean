@@ -21,7 +21,7 @@ theorem prep_ppw {Y : Nat} {y : Equiv.Perm (Fin 4060)} (hY : CFSG.KS.Raw.Orb.PRe
   | e + 1 => by
     have r : ppw 4060 12 Y (e + 1) =
         strictN (ppw 4060 12 Y e) (fun q => pcomp 4060 12 (mask 12) Y q) := rfl
-    rw [r, sN, pow_succ']
+    rw [r, CFSG.KS.PF.strictN_eqP, pow_succ']
     exact CFSG.KS.Raw.Orb.prep_pcomp (by norm_num) hY (prep_ppw hY e)
 
 theorem dblC_sound {TR CD : Nat → Nat} {o0 o1 : Nat} {G GI : List Nat} {e : Nat → Nat}
@@ -42,7 +42,7 @@ theorem dblC_sound {TR CD : Nat → Nat} {o0 o1 : Nat} {G GI : List Nat} {e : Na
   have hidn := rs_idn hid
   obtain ⟨hl, hz⟩ := gensTc_sound G GI hg
   obtain ⟨A, AI, hk, g, hgr, hA, hAI⟩ := wordP_sound hn hnw hidn hl hz wd _ hw
-  rw [sB] at hk
+  rw [CFSG.KS.PF.strictB_eqP] at hk
   obtain ⟨h29, hmv⟩ := bAnd_true hk
   have hX : ∀ t < 4, CFSG.KS.Raw.Orb.PRep 4060 12 (xP TR o0 o1 (CD (e t))) (X (e t)) :=
     fun t ht => hx _ (hlt' t ht)

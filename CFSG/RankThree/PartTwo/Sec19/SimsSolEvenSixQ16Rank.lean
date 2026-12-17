@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S12.SectionalRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -75,7 +76,7 @@ theorem card_mulAut_frattini_quotient_dvd_9999360 {Q : Type*} [Group Q] [Finite 
   have hd : d ≤ 5 := by
     rw [hcard, show (32 : ℕ) = 2 ^ 5 by norm_num] at hle
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hle
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary
     (fun a b => hcomm.is_comm.comm a b) hpow hcard
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
   exact prod_dvd_of_le_five hd

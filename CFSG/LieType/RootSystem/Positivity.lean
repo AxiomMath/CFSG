@@ -2,7 +2,7 @@ module
 
 public import CFSG.LieType.RootSystem.Basic
 public import Mathlib.GroupTheory.Coxeter.Length
-public import TauCeti.GroupTheory.Coxeter.Parabolic
+public import TauCeti.GroupTheory.Coxeter.Parabolic.Basic
 import TauCeti.GroupTheory.Coxeter.Dihedral
 
 public section
@@ -40,9 +40,9 @@ private theorem weylAction_alternatingWord (i j : I) (n : ℕ) :
   | succ n ih =>
     rw [alternatingWord_succ', wordProd_cons, weylAction_mul_apply, ih, weylAction_simple]
     by_cases hn : Even n
-    · rw [ite_eq_left hn, reflection_pair_right i (hA.apply_self j), altCoord,
+    · rw [ite_eq_left hn, reflection_pair_right i (hA.isGeneralizedCartan.diag j), altCoord,
         ite_eq_left (Nat.even_iff.mp hn)]
-    · rw [ite_eq_right hn, reflection_pair_left j (hA.apply_self i), altCoord,
+    · rw [ite_eq_right hn, reflection_pair_left j (hA.isGeneralizedCartan.diag i), altCoord,
         ite_eq_right (fun h => hn (Nat.even_iff.mpr h))]
 
 theorem exists_nonneg_of_mem_parabolic_pair {i j : I} (hij : i ≠ j)

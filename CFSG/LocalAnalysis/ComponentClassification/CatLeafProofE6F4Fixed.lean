@@ -14,12 +14,6 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K]
 
-theorem mem_orbitField_id
-    (a : Fin TwistTag.E6.foldedTag.rank) (c : K) :
-    c ∈ orbitField TwistTag.E6 K (RingHom.id K) a := by
-  rw [mem_orbitField, show RingHom.id K = 1 from rfl, one_pow]
-  rfl
-
 @[expose] def e6OrbitToF4 : Fin TwistTag.E6.foldedTag.rank → Fin 4 :=
   ![3, 2, 1, 0]
 
@@ -70,9 +64,9 @@ theorem orbitRankOneGroup_id_eq
   · rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
     · exact ⟨_, ((coe_orbitX_orbitY_id a c).1).symm⟩
     · exact ⟨_, ((coe_orbitX_orbitY_id a c).2).symm⟩
-  · rw [← (coe_orbitX_orbitY_id a ⟨c, mem_orbitField_id a c⟩).1]
+  · rw [← (coe_orbitX_orbitY_id a ⟨c, Chevalley.mem_orbitField_id a c⟩).1]
     exact Subgroup.subset_closure (Or.inl ⟨_, rfl⟩)
-  · rw [← (coe_orbitX_orbitY_id a ⟨c, mem_orbitField_id a c⟩).2]
+  · rw [← (coe_orbitX_orbitY_id a ⟨c, Chevalley.mem_orbitField_id a c⟩).2]
     exact Subgroup.subset_closure (Or.inr ⟨_, rfl⟩)
 
 theorem iSup_e6F4Rho_range_eq :
@@ -94,7 +88,7 @@ theorem graphFixedRootGroup_E6_id_recognition
   obtain ⟨hqs, hlie⟩ := e6F4_frame_recognition (K := K) hp2 hK
   let e := MulEquiv.subgroupCongr (iSup_e6F4Rho_range_eq (K := K))
   exact ⟨LocalCores.isQuasisimple_of_mulEquiv e hqs,
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie⟩
 
 theorem oddLieCentralQuotient_graphFixedRootGroup_E6_id

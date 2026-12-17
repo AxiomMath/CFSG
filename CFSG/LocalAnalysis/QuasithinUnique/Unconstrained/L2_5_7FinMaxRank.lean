@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinCover
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -53,9 +55,6 @@ theorem indAut_apply (hπ : Function.Surjective π)
     {g : G} (hg : g ∈ Subgroup.normalizer (K : Set G)) (x : ↥K)
     (hx : g * (x : G) * g⁻¹ ∈ K) : indAut hπ hcen hker g hg (π x) = π ⟨g * x * g⁻¹, hx⟩ :=
   (exists_induced_aut_fwd hπ hcen hker hg).choose_spec x hx
-
-theorem mem_normalizer_conj {g : G} (hg : g ∈ Subgroup.normalizer (K : Set G)) (x : ↥K) :
-    g * (x : G) * g⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hg x).mp x.2
 
 
 variable (hπ : Function.Surjective π)
@@ -292,24 +291,12 @@ theorem maxRank_of_red {G : Type} [Group G] [Finite G] {K P K₁ K₂ V V' : Sub
       exact key R₂ h
 
 
-theorem conj_injective_of_center {M : Type} [Group M]
-    (hM : ∀ m : M, (∀ y : M, m * y = y * m) → m = 1) :
-    Function.Injective (MulAut.conj : M →* MulAut M) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  apply hM
-  intro y
-  have := congrArg (fun φ : MulAut M => φ y) hx
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc x * y = (x * y * x⁻¹) * x := by group
-    _ = y * x := by rw [this]
-
 theorem comap_conj_le_U {M : Type} [Group M] [Finite M] {U R₁ R₂ : Subgroup M}
     (hM : ModelData M U R₁ R₂) (E : Subgroup (MulAut M)) (h2 : ∀ α ∈ E, α * α = 1)
     (hU : ∀ α ∈ E, ∀ u ∈ U, α u ∈ U) :
     (∀ x ∈ E.comap (MulAut.conj : M →* MulAut M), x * x = 1) ∧
       E.comap (MulAut.conj : M →* MulAut M) ≤ U := by
-  have hinj := conj_injective_of_center hM.center_trivial
+  have hinj := conj_injective_of hM.center_trivial
   have hB2 : ∀ x ∈ E.comap (MulAut.conj : M →* MulAut M), x * x = 1 := by
     intro x hx
     apply hinj
@@ -321,7 +308,7 @@ theorem comap_conj_le_U {M : Type} [Group M] [Finite M] {U R₁ R₂ : Subgroup 
   have h1' : ∀ u ∈ U, x⁻¹ * u * x ∈ U := fun u hu => by
     have := hU _ (E.inv_mem hx') u hu
     simpa [MulAut.conj_apply, MulAut.inv_def] using this
-  have hxN : x ∈ Subgroup.normalizer (U : Set M) := mem_normalizer_of_conj U h1 h1'
+  have hxN : x ∈ Subgroup.normalizer (U : Set M) := L3.mem_normalizer_of_conj U h1 h1'
   obtain ⟨r, hr, hxr⟩ := exists_odd_pow_mem hM.sylow x hxN
   obtain ⟨j, hj⟩ := hr
   have : x ^ r = x := by
@@ -349,7 +336,7 @@ theorem maxRankModel_of_outer {M : Type} [Group M] [Finite M] {U R₁ R₂ : Sub
   · have := houter E h2 hc hU hout
     exact ⟨this.le, fun h => absurd h this.ne⟩
   · push Not at hout
-    have hinj := conj_injective_of_center hM.center_trivial
+    have hinj := conj_injective_of hM.center_trivial
     set B := E.comap (MulAut.conj : M →* MulAut M) with hB
     have hEB : B.map (MulAut.conj : M →* MulAut M) = E := Subgroup.map_comap_eq_self hout
     have hcardE : Nat.card E = Nat.card B := by
@@ -367,7 +354,7 @@ theorem maxRankModel_of_outer {M : Type} [Group M] [Finite M] {U R₁ R₂ : Sub
       have h1' : ∀ u ∈ U, x⁻¹ * u * x ∈ U := fun u hu => by
         have := hU _ (E.inv_mem hx') u hu
         simpa [MulAut.conj_apply, MulAut.inv_def] using this
-      exact mem_normalizer_of_conj U h1 h1'
+      exact L3.mem_normalizer_of_conj U h1 h1'
     have hBU : B ≤ U := by
       intro x hx
       obtain ⟨r, hr, hxr⟩ := exists_odd_pow_mem hM.sylow x (hBN x hx)

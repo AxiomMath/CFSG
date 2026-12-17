@@ -34,11 +34,6 @@ theorem NotCentralizing.map {X : Type*} [Group X] {P : Subgroup X} (α : X ≃* 
     rw [← map_mul, ← map_mul] at this
     exact α.injective this
 
-theorem comm_of_mem_zpowers {X : Type*} [Group X] {g x y : X} (hx : g * x = x * g)
-    (hy : y ∈ Subgroup.zpowers x) : g * y = y * g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  exact ((show Commute g x from hx).zpow_right k).eq
-
 theorem eq_zpowers_of_card_five {X : Type*} [Group X] {Q : Subgroup X} (hQ : Nat.card Q = 5)
     {q : X} (hq : q ∈ Q) (hq1 : q ≠ 1) : Q = Subgroup.zpowers q := by
   have : Finite Q := Nat.finite_of_card_ne_zero (by rw [hQ]; norm_num)
@@ -61,36 +56,6 @@ theorem card_zpowers_five {X : Type*} [Group X] {q : X} (hq5 : q ^ 5 = 1) (hq1 :
   · exact absurd (orderOf_eq_one_iff.1 h) hq1
   · exact h
 
-theorem s01_comm_diag_iff (d : Fin 3 → Kˣ) :
-    (s01GL : GL (Fin 3) K) * diagHom 3 d = diagHom 3 d * s01GL ↔ d 1 = d 0 := by
-  rw [← mul_inv_eq_iff_eq_mul, s01GL_conj_diagHom, (diagHom_injective 3).eq_iff]
-  constructor
-  · intro h
-    simpa using congrFun h 0
-  · intro h
-    funext i
-    fin_cases i <;> simp [h]
-
-theorem s12_comm_diag_iff (d : Fin 3 → Kˣ) :
-    (s12GL : GL (Fin 3) K) * diagHom 3 d = diagHom 3 d * s12GL ↔ d 2 = d 1 := by
-  rw [← mul_inv_eq_iff_eq_mul, s12GL_conj_diagHom, (diagHom_injective 3).eq_iff]
-  constructor
-  · intro h
-    simpa using congrFun h 1
-  · intro h
-    funext i
-    fin_cases i <;> simp [h]
-
-theorem s02_comm_diag_iff (d : Fin 3 → Kˣ) :
-    (s02GL : GL (Fin 3) K) * diagHom 3 d = diagHom 3 d * s02GL ↔ d 2 = d 0 := by
-  rw [← mul_inv_eq_iff_eq_mul, s02GL_conj_diagHom, (diagHom_injective 3).eq_iff]
-  constructor
-  · intro h
-    simpa using congrFun h 0
-  · intro h
-    funext i
-    fin_cases i <;> simp [h]
-
 section Dd
 
 variable {ζ : Kˣ}
@@ -98,19 +63,19 @@ variable {ζ : Kˣ}
 theorem s01_comm_dd_iff (hζ : orderOf ζ = 5) (a b : ℕ) :
     (s01GL : GL (Fin 3) K) * dd ζ a b = dd ζ a b * s01GL ↔ b % 5 = a % 5 := by
   unfold dd
-  rw [s01_comm_diag_iff]
+  rw [H13.NQCore.U3O.s01_comm_diag_iff]
   exact pow_eq_pow_iff_mod hζ
 
 theorem s12_comm_dd_iff (hζ : orderOf ζ = 5) (a b : ℕ) :
     (s12GL : GL (Fin 3) K) * dd ζ a b = dd ζ a b * s12GL ↔ (4 * (a + b)) % 5 = b % 5 := by
   unfold dd
-  rw [s12_comm_diag_iff]
+  rw [H13.NQCore.U3O.s12_comm_diag_iff]
   exact pow_eq_pow_iff_mod hζ
 
 theorem s02_comm_dd_iff (hζ : orderOf ζ = 5) (a b : ℕ) :
     (s02GL : GL (Fin 3) K) * dd ζ a b = dd ζ a b * s02GL ↔ (4 * (a + b)) % 5 = a % 5 := by
   unfold dd
-  rw [s02_comm_diag_iff]
+  rw [H13.NQCore.U3O.s02_comm_diag_iff]
   exact pow_eq_pow_iff_mod hζ
 
 theorem injective_dd_entries (hζ : orderOf ζ = 5) {a b : ℕ} (hab : a % 5 ≠ b % 5)
@@ -234,7 +199,7 @@ theorem card_lineB_three [Finite K] : Nat.card (h.lineB hζM hζ 3) = 5 :=
 theorem notCentralizing_lineB_one : NotCentralizing (pstd H M) (h.lineB hζM hζ 1) := by
   have hx : proj H h.s01H * h.xB hζM hζ 1 = h.xB hζM hζ 1 * proj H h.s01H :=
     (h.proj_s01H_comm_iff hζM hζ 1 1).2 rfl
-  refine ⟨proj H h.s01H, fun y hy => comm_of_mem_zpowers hx hy, fun hall => ?_⟩
+  refine ⟨proj H h.s01H, fun y hy => RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hx hy, fun hall => ?_⟩
   have := (h.proj_s01H_comm_iff hζM hζ 1 0).1
     (hall _ (mem_pstd.2 ⟨_, dd_mem_omega5 hζM hζ 1 0, rfl⟩))
   omega
@@ -242,7 +207,7 @@ theorem notCentralizing_lineB_one : NotCentralizing (pstd H M) (h.lineB hζM hζ
 theorem notCentralizing_lineB_two : NotCentralizing (pstd H M) (h.lineB hζM hζ 2) := by
   have hx : proj H h.s12H * h.xB hζM hζ 2 = h.xB hζM hζ 2 * proj H h.s12H :=
     (h.proj_s12H_comm_iff hζM hζ 1 2).2 rfl
-  refine ⟨proj H h.s12H, fun y hy => comm_of_mem_zpowers hx hy, fun hall => ?_⟩
+  refine ⟨proj H h.s12H, fun y hy => RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hx hy, fun hall => ?_⟩
   have := (h.proj_s12H_comm_iff hζM hζ 1 0).1
     (hall _ (mem_pstd.2 ⟨_, dd_mem_omega5 hζM hζ 1 0, rfl⟩))
   omega
@@ -250,7 +215,7 @@ theorem notCentralizing_lineB_two : NotCentralizing (pstd H M) (h.lineB hζM hζ
 theorem notCentralizing_lineB_three : NotCentralizing (pstd H M) (h.lineB hζM hζ 3) := by
   have hx : proj H h.s02H * h.xB hζM hζ 3 = h.xB hζM hζ 3 * proj H h.s02H :=
     (h.proj_s02H_comm_iff hζM hζ 1 3).2 rfl
-  refine ⟨proj H h.s02H, fun y hy => comm_of_mem_zpowers hx hy, fun hall => ?_⟩
+  refine ⟨proj H h.s02H, fun y hy => RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hx hy, fun hall => ?_⟩
   have := (h.proj_s02H_comm_iff hζM hζ 1 0).1
     (hall _ (mem_pstd.2 ⟨_, dd_mem_omega5 hζM hζ 1 0, rfl⟩))
   omega
@@ -262,7 +227,7 @@ theorem lineB_one_ne_two : h.lineB hζM hζ 1 ≠ h.lineB hζM hζ 2 := by
   have hmem : h.xB hζM hζ 2 ∈ h.lineB hζM hζ 1 := by
     rw [heq]
     exact Subgroup.mem_zpowers _
-  have := (h.proj_s01H_comm_iff hζM hζ 1 2).1 (comm_of_mem_zpowers hx hmem)
+  have := (h.proj_s01H_comm_iff hζM hζ 1 2).1 (RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hx hmem)
   omega
 
 theorem lineB_one_ne_three : h.lineB hζM hζ 1 ≠ h.lineB hζM hζ 3 := by
@@ -272,7 +237,7 @@ theorem lineB_one_ne_three : h.lineB hζM hζ 1 ≠ h.lineB hζM hζ 3 := by
   have hmem : h.xB hζM hζ 3 ∈ h.lineB hζM hζ 1 := by
     rw [heq]
     exact Subgroup.mem_zpowers _
-  have := (h.proj_s01H_comm_iff hζM hζ 1 3).1 (comm_of_mem_zpowers hx hmem)
+  have := (h.proj_s01H_comm_iff hζM hζ 1 3).1 (RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hx hmem)
   omega
 
 theorem lineB_two_ne_three : h.lineB hζM hζ 2 ≠ h.lineB hζM hζ 3 := by
@@ -282,7 +247,7 @@ theorem lineB_two_ne_three : h.lineB hζM hζ 2 ≠ h.lineB hζM hζ 3 := by
   have hmem : h.xB hζM hζ 3 ∈ h.lineB hζM hζ 2 := by
     rw [heq]
     exact Subgroup.mem_zpowers _
-  have := (h.proj_s12H_comm_iff hζM hζ 1 3).1 (comm_of_mem_zpowers hx hmem)
+  have := (h.proj_s12H_comm_iff hζM hζ 1 3).1 (RankThree.PartTwo.Sec11.Item1133Proof.commute_of_mem_zpowers hx hmem)
   omega
 
 theorem proj_ddH_eq_pow_xB (c : ℕ) {a b : ℕ} (hb : b % 5 = (a * c) % 5) :

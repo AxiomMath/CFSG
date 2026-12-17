@@ -2,6 +2,9 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T517.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.SemisimpleFactors
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -20,7 +23,7 @@ theorem self_mem_orbitOf (E J : Subgroup Γ) : J ∈ orbitOf E J :=
 theorem map_conj_mem_orbitOf {E J K : Subgroup Γ} (hK : K ∈ orbitOf E J) {a : Γ} (ha : a ∈ E) :
     K.map (MulAut.conj a).toMonoidHom ∈ orbitOf E J := by
   obtain ⟨c, hc, rfl⟩ := hK
-  exact ⟨a * c, mul_mem ha hc, map_conj_map_conj J c a⟩
+  exact ⟨a * c, mul_mem ha hc, Subgroup.map_conj_map_conj J c a⟩
 
 theorem orbitClosure_eq_sSup_orbitOf (E J : Subgroup Γ) :
     orbitClosure J E = sSup (orbitOf E J) := by
@@ -34,9 +37,9 @@ theorem mem_normalizer_smear {E J : Subgroup Γ} {v : Γ}
     (hv : ∀ K ∈ orbitOf E J, v ∈ Subgroup.normalizer (K : Set Γ))
     (hvE : ∀ a ∈ E, v * a = a * v) :
     v ∈ Subgroup.normalizer ((smear J E : Subgroup Γ) : Set Γ) := by
-  refine mem_normalizer_inf ?_ (mem_normalizer_centralizer_of_commute hvE)
+  refine mem_normalizer_inf_of_mem ?_ (mem_normalizer_centralizer_of_commute hvE)
   rw [orbitClosure_eq_sSup_orbitOf]
-  exact mem_normalizer_sSup_of_normalizes hv
+  exact mem_normalizer_sSup_of_forall hv
 
 variable [Finite Γ] {p : ℕ} {H B : Subgroup Γ} {θ : Γ → Subgroup Γ}
 

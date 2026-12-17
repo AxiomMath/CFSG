@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112A5
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Background.A3Structure314Cases
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -27,7 +28,7 @@ theorem a5_cases_F4 (hF : A314Facts_F4) (hNL : A314NotLie2)
     A7.isAlt_quot_solvableRadical_of_surj ⟨eA⟩ (barMap_surjective l.le_X)
       (isPGroup_ker_barMap _)
   have hTL : IsSylowTwoOf (o2Img X S ⊓ modO2Image X Kh) (modO2Image X Kh) :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp l.hatBar_cComp) l.sylowBar
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp l.hatBar_cComp) l.sylowBar
   have hB1 : modO2Image X K ∈ lFamily (o2Img X S ⊓ modO2Image X Kh) :=
     cComp_mem_of_le l.bar_lFamily le_sup_left (sup_le_sup_left inf_le_left _)
   have hlt := l.bar_lt
@@ -107,7 +108,7 @@ theorem a5_cases_F4 (hF : A314Facts_F4) (hNL : A314NotLie2)
     rcases hcases with ⟨hgF, -⟩ | ⟨hFZ, -, -⟩
     ·
       have hOtop : CFSG.oddCore ↥(modO2Image X Kh) = ⊤ := by
-        rw [← hFO, ← hgF, A36A.generalizedFitting_eq_top hq]
+        rw [← hFO, ← hgF, WholeGroup.generalizedFitting_eq_top_of_isQuasisimple hq]
       have : Subsingleton (↥(modO2Image X Kh) ⧸ CFSG.oddCore ↥(modO2Image X Kh)) := by
         rw [hOtop]
         exact QuotientGroup.subsingleton_quotient_top

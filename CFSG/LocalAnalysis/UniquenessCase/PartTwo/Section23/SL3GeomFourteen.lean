@@ -47,7 +47,7 @@ private theorem T_le_normalizer_W_of_comm (hWT : ⁅c.W, D.T⁆ ≤ D.Z) :
   refine Subgroup.mem_normalizer_fintype fun w hw => ?_
   have hcomm : ⁅w⁻¹, t⁆ ∈ D.Z :=
     hWT (Subgroup.commutator_mem_commutator (c.W.inv_mem hw) ht)
-  have hcommW : ⁅w⁻¹, t⁆ ∈ c.W := (uc22p22v_le_conjClosure c.X D.Z) hcomm
+  have hcommW : ⁅w⁻¹, t⁆ ∈ c.W := (InS3.Campbell340.le_conjClosure_self c.X D.Z) hcomm
   have heq : t * w * t⁻¹ = w * ⁅w⁻¹, t⁆ := by
     rw [commutatorElement_def]
     group
@@ -93,7 +93,7 @@ theorem exists_mem_conjSubgroup_L_of_sl3 (h4 : S23_4 D Ch) (h1930 : H1930 D)
   intro v hv
   by_cases hv1 : v = 1
   · exact ⟨1, c.L.one_mem, by rw [hv1, CFSG.Quasithin.conjSubgroup_one]; exact D.Z.one_mem⟩
-  have hZleV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZleV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   obtain ⟨z, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (Z_ne_bot_of_sl3 c h4 h1930 hm)
   obtain ⟨K, hfield, hfinite, hKcard, hreal⟩ := hnat
   let : Field K := hfield
@@ -206,7 +206,7 @@ private theorem C0_le_normalizer_X (hV : IsElemAbelian 2 c.V)
     ((le_sup_left : c.L ≤ c.L ⊔ D.T).trans
       (Ctx23L.sup_le_normalizer_V D Ch c.toCtx23L)) hxL
   have hconjC : x * z⁻¹ * x⁻¹ ∈ Subgroup.centralizer (c.V : Set G) :=
-    uc22p21b_conj_mem_centralizer hxN (Subgroup.inv_mem _ hz.2)
+    EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxN (Subgroup.inv_mem _ hz.2)
   have hcommC : ⁅z, x⁆ ∈ Subgroup.centralizer (c.V : Set G) := by
     have h := (Subgroup.centralizer (c.V : Set G)).mul_mem hz.2 hconjC
     simpa [commutatorElement_def, mul_assoc] using h
@@ -337,7 +337,7 @@ theorem T_inf_centralizer_W_le_pCoreOf_of_sl3 (h4 : S23_4 D Ch) (h1930 : H1930 D
     rw [Subgroup.mem_inf] at hb
     exact Subgroup.mem_inf.mpr
       ⟨(Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hg) b).1 hb.1,
-        uc22p21b_conj_mem_centralizer (hN hg) hb.2⟩
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hN hg) hb.2⟩
   have hC0N : D.T ⊓ Subgroup.centralizer (c.V : Set G) ≤
       Subgroup.normalizer ((c.X ⊓ Subgroup.centralizer (c.W : Set G)) : Set G) := by
     intro z hz
@@ -349,7 +349,7 @@ theorem T_inf_centralizer_W_le_pCoreOf_of_sl3 (h4 : S23_4 D Ch) (h1930 : H1930 D
       ⟨(Subgroup.mem_normalizer_iff.mp (C0_le_normalizer_X c hV hker hz) x).1 hx.1, ?_⟩
     have hzW : z ∈ Subgroup.centralizer (c.W : Set G) :=
       Subgroup.centralizer_le (Ctx2311.W_le_V c) hz.2
-    exact uc22p21b_conj_mem_centralizer
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer
       (Subgroup.centralizer_le_normalizer (c.W : Set G) hzW) hx.2
   have hB2 : IsPGroup 2 B :=
     (IsPGroup.to_sup_of_normal_left'
@@ -357,7 +357,7 @@ theorem T_inf_centralizer_W_le_pCoreOf_of_sl3 (h4 : S23_4 D Ch) (h1930 : H1930 D
       (D.sylowM.isPGroup.to_le inf_le_left) hC0N).to_le
       (sup_inf_centralizer_W_le c h4 h1930 hV hm hnat hker)
   exact (le_inf (inf_le_left.trans le_sup_right) inf_le_right).trans
-    (le_pCoreOf_of_le_normalizer inf_le_left hBn hB2)
+    (StandardType.ggLe_pCoreOf_two inf_le_left hBn hB2)
 
 private theorem imgTil_map_conj {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     (hV : IsElemAbelian 2 c.V) (x : ↥c.L) {A : Subgroup G} (hA : A ≤ c.V) :
@@ -396,7 +396,7 @@ private theorem le_of_imgTil_le (V : Subgroup G) (hV : IsElemAbelian 2 V) {U U' 
     (mem_imgTil (⊥ : Subgroup G) V hV U _).2 ⟨IntMod.mk hV ⟨u, hU hu⟩, hu, rfl⟩
   obtain ⟨x, hx, hxe⟩ := (mem_imgTil (⊥ : Subgroup G) V hV U' _).1 (h hmem)
   have hval : x.val = u := by
-    have h1 := mkTil_injective_bot V hV hxe
+    have h1 := PartTwo.c23a_bridgep_mkTil_bot_injective V hV hxe
     simpa [IntMod.mk, IntMod.val] using congrArg IntMod.val h1
   rwa [← hval]
 
@@ -430,7 +430,7 @@ private theorem exists_imgTil_sup_eq (h4 : S23_4 D Ch) (h1930 : H1930 D)
         (CFSG.Quasithin.conjSubgroup D.Z k₁ ⊔ CFSG.Quasithin.conjSubgroup D.Z k₂) =
       imgTil (⊥ : Subgroup G) c.V hV (c.W.map (MulAut.conj (x : G)).toMonoidHom) := by
   have hspec := geom14_spec c h4 h1930 hV hm hSLH hnat hker
-  have hZleV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZleV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   let x₁ : ↥(c.H hV) := c.phiL hV ⟨k₁⁻¹, c.L.inv_mem hk₁⟩
   let x₂ : ↥(c.H hV) := c.phiL hV ⟨k₂⁻¹, c.L.inv_mem hk₂⟩
   have hP₁ : imgTil (⊥ : Subgroup G) c.V hV (CFSG.Quasithin.conjSubgroup D.Z k₁) =
@@ -592,7 +592,7 @@ theorem L0_le_X_of_sl3 (h4 : S23_4 D Ch) (h1930 : H1930 D) (hV : IsElemAbelian 2
     exact (Ctx23L.phiL_mem_stabilizer_Ztil_iff c.toCtx23L hV h4 h1930 ⟨x, hxL⟩).1
       (hst hxP)
   · rw [hL0P]
-    refine (uc22p21c_Hinf_le P).trans ?_
+    refine (uc22s209_hinf_le P).trans ?_
     intro x hx
     have hxL : x ∈ c.L := hP.1.1.2.1 hx
     have hxP : c.phiL hV ⟨x, hxL⟩ ∈ imagePstar c.toCtx23L hV P :=

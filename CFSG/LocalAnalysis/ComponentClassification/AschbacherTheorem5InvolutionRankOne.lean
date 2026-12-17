@@ -182,7 +182,7 @@ theorem unique_involution_of_rank_one_image {Q : Type} [Group Q] [Finite Q] {X :
       exact Subgroup.subgroupOf_self X
     rw [htop] at h0
     exact CatalogueBAlternating.quasisimple_iff_native.mpr
-      (Components.quasisimple_of_equiv Subgroup.topEquiv.symm h0)
+      (Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv.symm h0)
   have hrX : CFSG.pRank 2 X ≤ 1 := by
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top, ← (CFSG.SectionRank.pRank_sylow P).1]
     exact pRank_le_one_of_quaternion hPq

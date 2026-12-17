@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainSplitRho
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -14,7 +16,7 @@ variable {G : Type} [Group G] [Finite G] {ε : Eps} {t : G} {L H₀ U Q P : Subg
 include hS
 
 theorem t_mem_normalizer_Q : t ∈ normalizer (Q : Set G) :=
-  mem_normalizer_of_conj_mem fun q hq => by
+  mem_normalizer_of_forall fun q hq => by
     rw [← hS.shape.commute_of_mem (hS.rad.Q_le_L hq), mul_inv_cancel_right]
     exact hq
 
@@ -49,14 +51,14 @@ include hρ
 theorem mem_TH_rho {y : G} (hy : y ∈ U ⊔ zpowers x₀ ⊔ zpowers t) :
     ∃ m ∈ U ⊔ zpowers ρ, y = m ∨ y = m * t := by
   have htN : t ∈ normalizer ((U ⊔ zpowers ρ : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_mem fun m hm => by
+    mem_normalizer_of_forall fun m hm => by
       rw [← hS.commute_of_mem_TH (hS.Urho_le_TH hρ hm), mul_inv_cancel_right]
       exact hm
   have hx₀ : x₀ ∈ U ⊔ zpowers ρ ⊔ zpowers t := by
     rcases hρ with rfl | rfl
-    · exact mem_sup_left (mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
     · have h1 : t * (t * x₀) ∈ U ⊔ zpowers (t * x₀) ⊔ zpowers t :=
-        mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left (mem_sup_right (mem_zpowers _)))
+        mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
       rwa [← mul_assoc, hS.shape.mul_self, one_mul] at h1
   have hle : U ⊔ zpowers x₀ ⊔ zpowers t ≤ U ⊔ zpowers ρ ⊔ zpowers t :=
     sup_le (sup_le (le_sup_left.trans le_sup_left) (zpowers_le.2 hx₀)) le_sup_right
@@ -72,14 +74,14 @@ theorem exists_levi :
   obtain ⟨X, hXle, hXinf, hXonto⟩ := hS.inputs.levi
   have hXC : ∀ x ∈ X, x * t = t * x := fun x hx =>
     mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 (hXle hx)).1
-  have htX : t ∈ normalizer (X : Set G) := mem_normalizer_of_conj_mem fun x hx => by
+  have htX : t ∈ normalizer (X : Set G) := mem_normalizer_of_forall fun x hx => by
     rw [← hXC x hx, mul_inv_cancel_right]
     exact hx
   have hXE : ∀ x ∈ X, x ∈ Q ⊔ zpowers t → x = 1 := fun x hx hxE => by
     have : x ∈ X ⊓ (Q ⊔ zpowers t) := Subgroup.mem_inf.2 ⟨hx, hxE⟩
     rw [hXinf] at this
     exact this
-  have htE : t ∈ Q ⊔ zpowers t := mem_sup_right (mem_zpowers t)
+  have htE : t ∈ Q ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
   refine ⟨(X ⊔ zpowers t) ⊓ (U ⊔ zpowers ρ), inf_le_right, ?_, ?_⟩
   · intro k hk hkE
     obtain ⟨hkX, hkU⟩ := Subgroup.mem_inf.1 hk
@@ -126,24 +128,24 @@ theorem exists_levi :
       obtain ⟨m, hm, hxm | hxm⟩ := hS.mem_TH_rho hρ hxT
     ·
       refine ⟨x * q * x⁻¹, hq', m, Subgroup.mem_inf.2 ⟨?_, hm⟩, Or.inl ?_⟩
-      · rw [← hxm]; exact mem_sup_left hx
+      · rw [← hxm]; exact Subgroup.mem_sup_left hx
       · rw [hy', hqe, hxm]; group
     ·
       have hmX : m ∈ X ⊔ zpowers t := by
         have : m = x * t := by rw [hxm, mul_assoc, hS.shape.mul_self, mul_one]
-        rw [this]; exact mul_mem (mem_sup_left hx) (mem_sup_right (mem_zpowers t))
+        rw [this]; exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (mem_zpowers t))
       refine ⟨x * q * x⁻¹, hq', m, Subgroup.mem_inf.2 ⟨hmX, hm⟩, Or.inr ?_⟩
       rw [hy', hqe, hxm]
       calc m * t * q = m * (q * t) := by rw [mul_assoc, ← hqt]
         _ = m * t * q * (m * t)⁻¹ * m * t := by rw [hqt]; group
     ·
       refine ⟨x * q * x⁻¹, hq', m, Subgroup.mem_inf.2 ⟨?_, hm⟩, Or.inr ?_⟩
-      · rw [← hxm]; exact mem_sup_left hx
+      · rw [← hxm]; exact Subgroup.mem_sup_left hx
       · rw [hy', hqe, hxm]; group
     ·
       have hmX : m ∈ X ⊔ zpowers t := by
         have : m = x * t := by rw [hxm, mul_assoc, hS.shape.mul_self, mul_one]
-        rw [this]; exact mul_mem (mem_sup_left hx) (mem_sup_right (mem_zpowers t))
+        rw [this]; exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (mem_zpowers t))
       refine ⟨x * q * x⁻¹, hq', m, Subgroup.mem_inf.2 ⟨hmX, hm⟩, Or.inl ?_⟩
       rw [hy', hqe, hxm]
       calc m * t * (q * t) = m * q := by

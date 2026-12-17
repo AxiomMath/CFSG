@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL46
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -501,7 +503,7 @@ theorem ggL46StructInput_of_core (hcore : GGL46CoreInput) (hcyc : GGL46CyclicInp
   have hBsB₁ : Nat.card Bs ≤ Nat.card B₁ * p := by
     have hxN : x ∈ Subgroup.normalizer (B₁ : Set G) :=
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun b hb =>
-        mul_comm_of_isElemAbelian hBs hb.1 hxBs)
+        Open.IsElemAbelian.comm hBs hb.1 hxBs)
     have h := card_le_card_inf_mul_of_le_sup hxBs hxN
       (by rw [hL43.2, sup_comm]) hp.pos (by rw [hxp]; exact B₁.one_mem)
     rwa [inf_eq_right.mpr (inf_le_left : B₁ ≤ Bs)] at h

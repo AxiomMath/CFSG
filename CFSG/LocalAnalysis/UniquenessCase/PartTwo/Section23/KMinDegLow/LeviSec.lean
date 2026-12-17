@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KMinDegLow.Lev
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KMinDegLow.Section
 import CFSG.LocalAnalysis.UniquenessCase.UC22P21c
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_leviData_sec [Finite G]
     {L P : Subgroup G} (hPL : P ≤ L) {n : ℕ} (hN : NParam (Hinf P) n) (hn : 2 < n) :
     ∃ (T : Type) (_ : Group T) (_ : Finite T), IsSec T (Bar2 L) ∧ LeviData T n := by
   obtain ⟨Y, hYH, hY⟩ := exists_le_hinf_of_nParam hN
-  have hYL : Y ≤ L := hYH.trans ((uc22p21c_Hinf_le P).trans hPL)
+  have hYL : Y ≤ L := hYH.trans ((uc22s209_hinf_le P).trans hPL)
   obtain ⟨T, hTgrp, hTfin, hTsec, hTdata⟩ :=
     exists_leviData_of_nParamSingle hSz hY hn
   let : Group T := hTgrp
@@ -55,12 +56,12 @@ theorem exists_leviData_sec [Finite G]
         (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥Y))
     have hincl : IsSec ↥Y ↥L :=
       IsSec.of_subgroup (H := Y.subgroupOf L)
-        (isSec_of_mulEquiv_left (Subgroup.subgroupOfEquivOfLe hYL)
+        (RankThree.PartTwo.Sec14.Ronan148V.isSec_congr_left (Subgroup.subgroupOfEquivOfLe hYL)
           (isSec_self (G := ↥(Y.subgroupOf L))))
     exact isSec_trans hq hincl
   have hT_L : IsSec T ↥L := isSec_trans hTsec hBarY_L
   have : IsSimpleGroup T := hTdata.simple
-  have hnot : ¬ Group.IsSolvable T := not_isSolvable_of_isSimpleGroup hTdata.nonab
+  have hnot : ¬ Group.IsSolvable T := q_not_solvable_of_simple hTdata.nonab
   have : Fact (Nat.Prime 2) := Nat.fact_prime_two
   have : Group.IsNilpotent ↥(CFSG.pCore 2 ↥L) := CFSG.pCore_isNilpotent
   have hN : Group.IsSolvable (CFSG.pCore 2 ↥L) := Group.IsNilpotent.to_isSolvable

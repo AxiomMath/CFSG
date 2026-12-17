@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.C2E6NativeF4Panels
 public import CFSG.Monster.B.Geometry.F4Census
+import CFSG.Shared.LieType.Chevalley.FoldedWeylIdentification
 
 public noncomputable section
 
@@ -256,7 +257,7 @@ theorem standard_native_numbered_F4_building :
     Nat.card stdGroup = 76532479683774853939200 := by
   obtain ⟨h0, h1, h2, h3⟩ := ncard_residue_compl_stdDistance
   refine ⟨fun g h w => stdDistance_mk_eq_iff g h w, fun i => ?_, orderOf_nativeRefl_mul,
-    ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, isWeylDistanceBuilding_stdDistance, card_relWeylTwist_E6,
+    ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, isWeylDistanceBuilding_stdDistance, HardMathSupport.Curtis.UnitaryLevi.card_relWeylTwist,
     isThick_stdDistance, ncard_panel_stdDistance, residue_stdDistance, card_stdChamber, h0, h1,
     h2, h3, card_stdGroup⟩
   rw [nativeCoxeterSystem_simple]

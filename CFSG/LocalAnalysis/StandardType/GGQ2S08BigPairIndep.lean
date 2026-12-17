@@ -149,7 +149,7 @@ private theorem ggQ2s08pi_cartan_of_coxeter_two {G : Type} [Group G] {Bs L : Sub
   · rw [h] at h4; norm_num at h4
   · rw [h] at h6; norm_num at h6
 
-private theorem ggQ2s08pi_cartan_of_coxeter_three {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
+public theorem ggQ2s08pi_cartan_of_coxeter_three {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
     (M : GGQ2LDatum 3 Bs L x) {i j : M.Λ} (hij : i ≠ j) (h : M.coxeter i j = 3) :
     M.cartan i j = -1 := by
   rcases M.isCartan.2 i j hij with ⟨h2, -, -⟩ | ⟨-, h1, -⟩ | ⟨h4, -, -, -⟩ | ⟨h6, -, -, -⟩

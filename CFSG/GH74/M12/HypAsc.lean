@@ -23,7 +23,7 @@ theorem LocalHyp.of_mulEquiv {H H' : Type*} [Group H] [Group H'] (e : H ≃* H')
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [← Nat.card_congr e.toEquiv]; exact h.card_eq
   · rw [← hmap, Subgroup.card_map_of_injective e.injective]; exact h.card_core
-  · exact isExtraspecial_of_mulEquiv ((e.subgroupMap (pCore 2 H)).trans
+  · exact ASVolI.a1b4_isExtraspecial_of_mulEquiv ((e.subgroupMap (pCore 2 H)).trans
       (MulEquiv.subgroupCongr hmap)) h.extraspecial
   · obtain ⟨f⟩ := h.quotient_S3
     exact ⟨(QuotientGroup.congr (pCore 2 H') (pCore 2 H) e.symm hmap').trans f⟩
@@ -102,15 +102,6 @@ theorem q8_normal_of_mulEquiv {H H' : Type*} [Group H] [Group H'] (e : H ≃* H'
     rw [this, Subgroup.map_id]
   rw [← hback]
   exact hnorm.map _ e.surjective
-
-theorem exists_q8_normal_of_mulEquiv {H H' : Type*} [Group H] [Group H'] (e : H ≃* H')
-    (h : ∃ K ∈ q8Subgroups (pCore 2 H), K.Normal) :
-    ∃ K' ∈ q8Subgroups (pCore 2 H'), K'.Normal := by
-  obtain ⟨K, ⟨hle, ⟨iso⟩⟩, hnorm⟩ := h
-  refine ⟨K.map e.toMonoidHom, ⟨?_, ⟨(e.subgroupMap K).symm.trans iso⟩⟩,
-    hnorm.map _ e.surjective⟩
-  rw [← pCore_map_iso 2 e]
-  exact Subgroup.map_mono hle
 
 @[expose] def conjCentralizerEquiv {G : Type*} [Group G] (g z : G) :
     ↥(centralizer ({z} : Set G)) ≃* ↥(centralizer ({g * z * g⁻¹} : Set G)) where

@@ -4,6 +4,11 @@ public import CFSG.GH74.Uniqueness.SU.KI6Main
 public import CFSG.GH74.KGroups.KI5D
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuaternionReduction
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreFreeTwoLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -34,7 +39,7 @@ theorem Cfg.center_component_mem_pCore {T : Sylow 2 H} {H₀ : Subgroup H} (h : 
     intro g hg
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hg)).symm
   have hzF : z ∈ fittingSubgroup H := by
-    apply CFSG.ComponentClassification.UnbalancedLayer.center_layer_le_fittingSubgroup
+    apply WholeGroup.center_layer_le_fittingSubgroup
     refine ⟨⟨z, hzE⟩, ?_, rfl⟩
     exact Subgroup.mem_center_iff.mpr (fun g => Subtype.ext (hcentral g g.2).symm)
   rwa [Fitting_eq_pcore H 2 h.odd] at hzF
@@ -66,14 +71,14 @@ theorem eq_of_involution_mem_centralizer {t : H} (htc : t ∈ center H) (ht2 : o
     {L : Subgroup H} (hrk : Open.pRank 2 (centralizer (L : Set H)) = 1) {z : H}
     (hzC : z ∈ centralizer (L : Set H)) (hz2 : orderOf z = 2) : z = t := by
   by_contra hne
-  have hz2' : z * z = 1 := mul_self_eq_one_of_orderOf_two hz2
-  have ht2' : t * t = 1 := mul_self_eq_one_of_orderOf_two ht2
+  have hz2' : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
+  have ht2' : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht2
   have hz1 : z ≠ 1 := by
     intro h1; rw [h1, orderOf_one] at hz2; omega
   have hcomm : z * t = t * z := Subgroup.mem_center_iff.mp htc z
   have hnot : t ∉ zpowers z := by
     intro hmem
-    rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers hz2' hmem with h1 | h1
+    rcases mem_zpowers_involution hz2' hmem with h1 | h1
     · rw [h1, orderOf_one] at ht2; omega
     · exact hne h1.symm
   obtain ⟨hel, hcard⟩ := SU1.isElemAbelian_card_sup_zpowers Nat.prime_two (a := z) (y := t)
@@ -142,7 +147,7 @@ theorem Cfg.ki6A_sz8
   have hinv : ∀ u : H, u * u = 1 → u ∈ L := by
     intro u hu2
     have huLC : u ∈ L ⊔ centralizer (L : Set H) := by rw [hsup]; exact Subgroup.mem_top u
-    obtain ⟨l, hl, c, hc, hlc⟩ := SU1.mem_sup_of_commute
+    obtain ⟨l, hl, c, hc, hlc⟩ := mem_sup_of_comm
       (fun a ha b hb => Subgroup.mem_centralizer_iff.mp hb a ha) huLC
     have hcl : c * l = l * c := (Subgroup.mem_centralizer_iff.mp hc l hl).symm
     have hll : (l * l) * (c * c) = 1 := by
@@ -199,7 +204,7 @@ theorem Cfg.ki6A_sz8
         rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe]; exact hw
       have hz2 : (((w : ↥(T : Subgroup H)) : ↥(T : Subgroup H)) : H) *
           (((w : ↥(T : Subgroup H)) : ↥(T : Subgroup H)) : H) = 1 :=
-        mul_self_eq_one_of_orderOf_two hzo
+        mul_self_eq_one_of_orderOf_eq_two hzo
       set z : H := (((w : ↥(T : Subgroup H)) : ↥(T : Subgroup H)) : H) with hz
       have hzL : z ∈ L := hinv z hz2
       have hzT : z ∈ (T : Subgroup H) := (w : ↥(T : Subgroup H)).2

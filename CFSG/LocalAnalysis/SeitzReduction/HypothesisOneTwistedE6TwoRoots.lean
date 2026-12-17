@@ -20,31 +20,16 @@ theorem coPair_permLattice {τ : Tag} {π : Equiv.Perm (Fin τ.rank)}
   simp only [Function.comp_apply, Equiv.symm_apply_apply]
   rw [← hπ (π.symm i) j, Equiv.apply_symm_apply]
 
-theorem twistedE6_perm_symm_apply (i : Fin TwistTag.E6.tag.rank) :
-    TwistTag.E6.perm.symm i = TwistTag.E6.perm i := by
-  revert i
-  decide
-
-theorem twistedE6_perm_perm (i : Fin TwistTag.E6.tag.rank) :
-    TwistTag.E6.perm (TwistTag.E6.perm i) = i := by
-  revert i
-  decide
-
-theorem permLattice_twistedE6_perm_perm (v : Fin TwistTag.E6.tag.rank → ℤ) :
-    permLattice TwistTag.E6.perm (permLattice TwistTag.E6.perm v) = v := by
-  funext j
-  simp only [permLattice, Function.comp_apply, twistedE6_perm_symm_apply, twistedE6_perm_perm]
-
 theorem coPair_permLattice_twistedE6 (i : Fin TwistTag.E6.tag.rank)
     (v : Fin TwistTag.E6.tag.rank → ℤ) :
     coPair TwistTag.E6.tag i (permLattice TwistTag.E6.perm v) =
       coPair TwistTag.E6.tag (TwistTag.E6.perm i) v := by
-  rw [coPair_permLattice TwistTag.E6.cartan_perm, twistedE6_perm_symm_apply]
+  rw [coPair_permLattice TwistTag.E6.cartan_perm, RankThree.PartOne.KE.e6_perm_symm_apply]
 
 theorem isRoot_permLattice_twistedE6_iff {v : Fin TwistTag.E6.tag.rank → ℤ} :
     IsRoot TwistTag.E6.tag (permLattice TwistTag.E6.perm v) ↔ IsRoot TwistTag.E6.tag v := by
   refine ⟨fun h => ?_, fun h => h.permLattice TwistTag.E6.cartan_perm⟩
-  rw [← permLattice_twistedE6_perm_perm v]
+  rw [← HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm v]
   exact h.permLattice TwistTag.E6.cartan_perm
 
 @[expose] def twistedE6TwoVecB (u v : Fin TwistTag.E6.tag.rank → ℤ) : Bool :=
@@ -169,3 +154,17 @@ theorem exists_twistedE6TwoDecomp
     exact ⟨p.1, p.2, hpk, ⟨h1, h5, h7⟩, ⟨h2, h6, h8⟩, h9, h10, h11, h12, h13, h14, h15, h16⟩
 
 end CFSG.SeitzReduction
+
+end
+
+namespace CFSG.SeitzReduction.TwistedE6Pilot
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem isRoot_of_triRootB {v : Fin TwistTag.E6.tag.rank → ℤ}
+    (h : twistedE6TwoRootB v = true) : IsRoot TwistTag.E6.tag v :=
+  isRoot_iff_twistedE6TwoRootB.2 h
+
+end CFSG.SeitzReduction.TwistedE6Pilot

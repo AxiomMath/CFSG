@@ -95,7 +95,7 @@ theorem clause_four_of_witness {Y : Type} [Group Y] [Finite Y] {L R P : Subgroup
   have hy1 := pElementSubgroup_le_map_pElementSubgroup_comap (L := L) Pbar hyP
   obtain ⟨a, ha, haq⟩ := hy1
   have hay : (a : Y) ∈ pElementSubgroup 2 Q := by
-    have := map_pElementSubgroup_le (L := L) ((Pbar).comap (QuotientGroup.mk' (Subgroup.center ↥L)))
+    have := LocalAnalysis.RankThreeUC.S15.K1525d_of_core_aux_pElement_map (L := L) ((Pbar).comap (QuotientGroup.mk' (Subgroup.center ↥L)))
       ⟨a, ha, rfl⟩
     rw [← hQ'] at this
     exact this

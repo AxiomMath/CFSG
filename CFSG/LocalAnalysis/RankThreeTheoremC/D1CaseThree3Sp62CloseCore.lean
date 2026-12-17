@@ -13,10 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.PreuniquenessRankFour.Helpers CFSG.RankThreeCoreUniqueness.Helpers
 open CFSG.RankThree.PartTwo.Sec21 (GL83StronglyEmbeddedThreeSolvable)
 
-theorem isKGroup_of_surjective_hom3 {A B : Type} [Group A] [Group B] (hA : CFSG.IsKGroup A)
-    (f : A →* B) (hf : Function.Surjective f) : CFSG.IsKGroup B :=
-  hA.of_surjective f hf
-
 
 theorem false_of_simple_quotient_inf_centralizer3
     (hGL : GL83StronglyEmbeddedThreeSolvable)
@@ -137,7 +133,7 @@ theorem false_of_simple_quotient_inf_centralizer3
     have hKP : CFSG.IsKProper G :=
       (CFSG.ComponentClassification.CatalogueKProper.isKProper_iff_kProper).mpr
         ((CFSG.ComponentClassification.CatalogueKProper.open_isKProper_iff).mp hS.kProper)
-    exact isKGroup_of_surjective_hom3 (hKP C hCtop) π hπs
+    exact IsKGroup.of_surjective (hKP C hCtop) π hπs
   have hJ'card : Nat.card J' = 27 := by
     rw [hJ', Nat.card_congr (Subgroup.subgroupOfEquivOfLe hJC).toEquiv]
     norm_num at hJcard
@@ -146,7 +142,7 @@ theorem false_of_simple_quotient_inf_centralizer3
     rw [hB', Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBC).toEquiv]
     exact hBcard
   have hrank : 2 ≤ CFSG.Open.pRank 3 M₁ := by
-    have hJ'e : IsElemAbelian 3 J' := CFSG.AGLEmbedding.isElemAbelian_subgroupOf hJ C
+    have hJ'e : IsElemAbelian 3 J' := RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hJ C
     have hRe : IsElemAbelian 3 (J'.map π) := elementary_abelian_map 3 hJ'e π
     have hRM : J'.map π ≤ M₁ := Subgroup.map_mono hJM
     have hidx : (J'.map π).index = J'.index := by

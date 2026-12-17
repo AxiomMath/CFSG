@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017BabyTwistPureDefs
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeKlein
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.BRowComponent
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -49,7 +50,7 @@ theorem babyNoPureFourAt_three_of_zero (h : BabyNoPureFourAt 0) : BabyNoPureFour
         _ = r * (g * s * g⁻¹) := by rw [e]
     · rintro ⟨hy, hyo⟩
       exact hconj 1 s y hs hy hrs hyo
-  have hmul := CFSG.EvenSporadicStandard.Solomon78.card_inf_centralizer_mul_ncard_conj
+  have hmul := card_inf_centralizer_mul_ncard_conj
     (centralizer ({r} : Set NativeSporadic.B)) s
   rw [horb, hcard 1, hr.2] at hmul
   have hcardK : Nat.card (centralizer ({t} : Set NativeSporadic.B)) = 2 * Nat.card

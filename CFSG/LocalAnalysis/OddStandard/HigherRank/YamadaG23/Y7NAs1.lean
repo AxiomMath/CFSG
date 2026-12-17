@@ -38,29 +38,6 @@ structure NtAbs (t g : G) (Lam P S U P1 : Subgroup G) : Prop where
   g_not_S : g ∉ S
   g_norm_S : ∀ x ∈ S, g * x * g⁻¹ ∈ S
 
-omit [Finite G] in
-private lemma conjSub_mul (a b : G) (Y : Subgroup G) :
-    conjSub (a * b) Y = conjSub a (conjSub b Y) := by
-  unfold conjSub
-  rw [Subgroup.map_map (g := (MulAut.conj a).toMonoidHom) (f := (MulAut.conj b).toMonoidHom)]
-  congr 1
-  ext x
-  change MulAut.conj (a * b) x = MulAut.conj a (MulAut.conj b x)
-  rw [MulAut.conj_apply, MulAut.conj_apply, MulAut.conj_apply]
-  group
-
-omit [Finite G] in
-private lemma conjSub_inv_conjSub (c : G) (Y : Subgroup G) :
-    conjSub c⁻¹ (conjSub c Y) = Y := by
-  rw [conjSub, conjSub, Subgroup.map_map]
-  have h : (MulAut.conj c⁻¹).toMonoidHom.comp (MulAut.conj c).toMonoidHom
-      = MonoidHom.id G := by
-    ext x
-    change MulAut.conj c⁻¹ (MulAut.conj c x) = x
-    rw [MulAut.conj_apply, MulAut.conj_apply]
-    group
-  rw [h, Subgroup.map_id]
-
 namespace NtAbs
 
 variable {t g : G} {Lam P S U P1 : Subgroup G}
@@ -108,7 +85,7 @@ theorem normal (h : NtAbs t g Lam P S U P1) :
     have hxinv : conjSub x⁻¹ Lam = Lam := by
       have hc := conjSub_inv_conjSub x Lam
       rwa [hxL] at hc
-    rw [conjSub_mul, conjSub_mul, hxinv, hyL, hxL]
+    rw [y7c_conjSub_mul, y7c_conjSub_mul, hxinv, hyL, hxL]
   · have hswap : conjSub x (conjSub t Lam) = Lam := by
       rcases h.perm x hx with ⟨h1, -⟩ | ⟨-, h2⟩
       · exact absurd h1 hxL
@@ -117,7 +94,7 @@ theorem normal (h : NtAbs t g Lam P S U P1) :
       have hc : conjSub x⁻¹ (conjSub x (conjSub t Lam)) = conjSub x⁻¹ Lam := by rw [hswap]
       rw [conjSub_inv_conjSub] at hc
       exact hc.symm
-    rw [conjSub_mul, conjSub_mul, hxinv, hyL', hswap]
+    rw [y7c_conjSub_mul, y7c_conjSub_mul, hxinv, hyL', hswap]
 
 omit [Finite G] in
 theorem split (h : NtAbs t g Lam P S U P1) : P1 = normIn P1 Lam ⊔ zpowers t := by
@@ -133,7 +110,7 @@ theorem split (h : NtAbs t g Lam P S U P1) : P1 = normIn P1 Lam ⊔ zpowers t :=
     have hxt : x * t ∈ normIn P1 Lam :=
       Subgroup.mem_inf.mpr ⟨P1.mul_mem hx h.t_mem,
         (Subgroup.mem_normalizer_iff_map_conj_eq (H := Lam)).mpr
-          (by change conjSub (x * t) Lam = Lam; rw [conjSub_mul, hswap])⟩
+          (by change conjSub (x * t) Lam = Lam; rw [y7c_conjSub_mul, hswap])⟩
     have hxeq : x = (x * t) * t⁻¹ := by group
     rw [hxeq]
     exact Subgroup.mul_mem_sup hxt (Subgroup.inv_mem _ (Subgroup.mem_zpowers t))

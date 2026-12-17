@@ -127,7 +127,7 @@ theorem ker_su6LeviHom_le_center (hK : Nat.card K = (2 ^ f) ^ 2)
       Subgroup.center ↥(E6GraphLevi.unitarySL σ) :=
     (E6GraphLevi.mem_center_unitarySL_iff hK hσ _).2 ⟨l, hl⟩
   have hmem := hB'
-  rw [← CFSG.LieType.Universal.Unitary.map_center_mulEquiv
+  rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv
     (E6GraphLevi.unitarySLEquiv hσ).symm] at hmem
   obtain ⟨y, hy, hxy⟩ := Subgroup.mem_map.1 hmem
   rw [← (E6GraphLevi.unitarySLEquiv hσ).symm.injective hxy]
@@ -445,7 +445,7 @@ private theorem conj_rootDiagUnit_mem_su6Levi {σ : K →+* K} {b : Fin TwistTag
     rootDiagUnit TwistTag.E6.tag b * x * (rootDiagUnit TwistTag.E6.tag b)⁻¹ ∈ su6Levi σ := by
   rw [su6Levi] at hx ⊢
   refine ⟨?_, ?_⟩
-  · exact RootTorus.conj_rootDiagUnit_mem_subsystemGroup E6GraphLevi.setA b hx.1
+  · exact LocalAnalysis.GLTheoremA.K155X.rootDiagUnit_conj_mem_subsystemGroup E6GraphLevi.setA b hx.1
   · have hN := rootDiagUnit_mem_normalizer_graphFixedRootGroup (t := TwistTag.E6) (σ := σ) hb
     exact (Subgroup.mem_normalizer_iff.1 hN x).1 hx.2
 

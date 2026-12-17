@@ -1,41 +1,13 @@
 module
 
 public import CFSG.GroupTheory.PermSylowTwo.AltCore
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.GroupTheory.PermSylowTwo
 
 open Equiv Equiv.Perm CFSG.QuasithinUnique
-
-theorem map_alternatingGroup_permCongrHom {α β : Type*} [Fintype α] [DecidableEq α]
-    [Fintype β] [DecidableEq β] (e : α ≃ β) :
-    (alternatingGroup α).map e.permCongrHom.toMonoidHom = alternatingGroup β := by
-  refine le_antisymm ?_ ?_
-  · rintro σ ⟨τ, hτ, hτσ⟩
-    rw [← hτσ]
-    have hτ' : Equiv.Perm.sign τ = 1 := hτ
-    show Equiv.Perm.sign (e.permCongr τ) = 1
-    simpa using hτ'
-  · intro σ hσ
-    refine ⟨e.symm.permCongr σ, ?_, ?_⟩
-    · have hσ' : Equiv.Perm.sign σ = 1 := hσ
-      show Equiv.Perm.sign (e.symm.permCongr σ) = 1
-      simpa using hσ'
-    · ext x
-      simp [Equiv.permCongr_apply]
-
-theorem isSylowTwoOf_subgroupOf_top {G : Type*} [Group G] {S M : Subgroup G}
-    (hS : IsSylowTwoOf S M) : IsSylowTwoOf (S.subgroupOf M) ⊤ := by
-  refine ⟨le_top, IsPGroup.of_equiv hS.2.1 (Subgroup.subgroupOfEquivOfLe hS.1).symm, ?_⟩
-  have h : ((S.subgroupOf M).subgroupOf (⊤ : Subgroup ↥M)).index = (S.subgroupOf M).index := by
-    rw [← Subgroup.relIndex_top_right ((S.subgroupOf M).subgroupOf ⊤),
-      ← Subgroup.relIndex_top_right (S.subgroupOf M)]
-    have h2 := Subgroup.relIndex_subgroupOf (G := ↥M) (H := S.subgroupOf M) (K := ⊤) (L := ⊤)
-      le_top
-    rwa [Subgroup.subgroupOf_self] at h2
-  rw [h]
-  exact hS.2.2
 
 variable {β γ : Type} [Fintype β] [DecidableEq β] [Fintype γ] [DecidableEq γ]
 
@@ -74,7 +46,7 @@ theorem isPGroup_two_of_sylow_le_pairing [Subsingleton γ] (hβ : 3 ≤ Fintype.
       = alternatingGroup ((β × Bool) ⊕ γ) := Subgroup.conj_smul_eq_self_of_mem hg
   have hS' : IsSylowTwoOf (S.map (MulAut.conj g).toMonoidHom)
       (alternatingGroup ((β × Bool) ⊕ γ)) := by
-    have h := isSylowTwoOf_map_mulEquiv (MulAut.conj g) hS
+    have h := Quasithin.H13.isSylowTwoOf_map_mulEquiv614 (MulAut.conj g) hS
     rwa [hconjA] at h
   have hSH' : S.map (MulAut.conj g).toMonoidHom ≤ H.map (MulAut.conj g).toMonoidHom :=
     Subgroup.map_mono hSH
@@ -109,10 +81,10 @@ theorem isPGroup_two_of_sylow_le_alt (α : Type) [Fintype α] [DecidableEq α]
   let ψ : Perm α ≃* Perm ((Fin (m / 2) × Bool) ⊕ Fin (m % 2)) := e.permCongrHom
   have hA : (alternatingGroup α).map ψ.toMonoidHom
       = alternatingGroup ((Fin (m / 2) × Bool) ⊕ Fin (m % 2)) :=
-    map_alternatingGroup_permCongrHom e
+    map_alternatingGroup_permCongr e
   have hS' : IsSylowTwoOf (S.map ψ.toMonoidHom)
       (alternatingGroup ((Fin (m / 2) × Bool) ⊕ Fin (m % 2))) := by
-    have h := isSylowTwoOf_map_mulEquiv ψ hS
+    have h := Quasithin.H13.isSylowTwoOf_map_mulEquiv614 ψ hS
     rwa [hA] at h
   have hSH' : S.map ψ.toMonoidHom ≤ H.map ψ.toMonoidHom := Subgroup.map_mono hSH
   have hHA' : H.map ψ.toMonoidHom
@@ -141,7 +113,7 @@ theorem isPGroup_two_of_isSylowTwoOf_of_mulEquiv_alt {G : Type*} [Group G] [Fini
     rw [show f = (alternatingGroup (Fin n)).subtype.comp e.toMonoidHom from rfl,
       ← Subgroup.map_map, h1, h2]
   have hS₁ : IsSylowTwoOf (Subgroup.map f (S.subgroupOf M)) (alternatingGroup (Fin n)) := by
-    have h := isSylowTwoOf_map_of_injective hf (isSylowTwoOf_subgroupOf_top hS)
+    have h := isSylowTwoOf_map_of_injective hf (Quasithin.isSylowTwoOf_subgroupOf_top'' hS)
     rwa [htop] at h
   have hSH₁ : Subgroup.map f (S.subgroupOf M) ≤ Subgroup.map f (H.subgroupOf M) :=
     Subgroup.map_mono (Subgroup.subgroupOf_mono M hSH)
@@ -172,13 +144,13 @@ theorem isPGroup_two_of_isSylowTwoOf_of_mulEquiv_alt {G : Type*} [Group G] [Fini
 theorem le_of_isSylowTwoOf_of_mulEquiv_alt {G : Type*} [Group G] [Finite G] {M S H : Subgroup G}
     {n : ℕ} (hn : 6 ≤ n) (e : ↥M ≃* alternatingGroup (Fin n)) (hS : IsSylowTwoOf S M)
     (hSH : S ≤ H) (hHM : H ≤ M) (h3 : ¬ 3 ∣ Nat.card H) : H ≤ S :=
-  le_of_isSylowTwoOf_of_isPGroup hS hSH hHM
+  Quasithin.H13.NQCore.le_of_sylowTwo hS hSH hHM
     (isPGroup_two_of_isSylowTwoOf_of_mulEquiv_alt hn e hS hSH hHM (Or.inl h3))
 
 theorem inf_normalizer_le_of_mulEquiv_alt {G : Type*} [Group G] [Finite G] {M S : Subgroup G}
     {n : ℕ} (hn : 6 ≤ n) (e : ↥M ≃* alternatingGroup (Fin n)) (hS : IsSylowTwoOf S M) :
     M ⊓ Subgroup.normalizer (S : Set G) ≤ S :=
-  le_of_isSylowTwoOf_of_isPGroup hS (le_inf hS.1 Subgroup.le_normalizer) inf_le_left
+  Quasithin.H13.NQCore.le_of_sylowTwo hS (le_inf hS.1 Subgroup.le_normalizer) inf_le_left
     (isPGroup_two_of_isSylowTwoOf_of_mulEquiv_alt hn e hS (le_inf hS.1 Subgroup.le_normalizer)
       inf_le_left (Or.inr inf_le_right))
 

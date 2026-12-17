@@ -3,6 +3,11 @@ module
 public import Certificates.Data.Kernel.MonsterB.Rep4371Row
 public import CFSG.Certificates.Kernel.KDense.KeysSound
 public import CFSG.Monster.B.Rep4371.GlueDefs
+import CFSG.Init.Data.Bool
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Bool
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -15,22 +20,6 @@ open CFSG.KC CFSG.KC.KDense CFSG.KC.Loop CFSG.KC.Trace6091 CFSG.Monster.B
 @[expose] def thenB (g : Bool → Nat → Bool × Bool × Nat) (r : Bool × Bool × Nat) :
     Bool × Bool × Nat :=
   (r.1 ^^ (g r.2.1 r.2.2).1, (g r.2.1 r.2.2).2.1, (g r.2.1 r.2.2).2.2)
-
-theorem bAnd_true {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
-theorem recAnd (f : Nat → Bool) : ∀ n,
-    Nat.rec (motive := fun _ => Bool) true (fun i ih => Bool.rec (motive := fun _ => Bool) false ih (f i))
-      n = true → ∀ i < n, f i = true
-  | 0, _, i, hi => absurd hi (Nat.not_lt_zero i)
-  | n + 1, h, i, hi => by
-    obtain ⟨h1, h2⟩ := bAnd_true h
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hlt | rfl
-    · exact recAnd f n h2 i hlt
-    · exact h1
 
 theorem allBelow_spec {m hi : Nat} {f : Nat → Bool} (h : allBelow m hi f = true)
     (hm : m ≤ 64 * hi) : ∀ i < m, f i = true := by
@@ -51,15 +40,10 @@ theorem allBelow_spec {m hi : Nat} {f : Nat → Bool} (h : allBelow m hi f = tru
   rw [e, hb] at h2
   exact h2
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem enc_def (s η c : Nat) : enc s η c = s + 2 * η + 4 * c := by
   unfold enc
   change s + (2 * η + 4 * c) = _
   omega
-
-theorem toNat_lt (b : Bool) : b.toNat < 2 := by cases b <;> decide
 
 theorem encB_inj {r r' : Bool × Bool × Nat} (h : encB r = encB r') : r = r' := by
   obtain ⟨s, η, c⟩ := r
@@ -86,24 +70,6 @@ theorem shr2_enc (s η c : Nat) (hs : s < 2) (hη : η < 2) : Nat.shiftRight (en
   rw [Nat.shiftRight_eq_div_pow, enc_def]
   omega
 
-theorem xor1_even (m : Nat) : (2 * m) ^^^ 1 = 2 * m + 1 := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_xor]
-  cases i with
-  | zero =>
-    simp only [Nat.testBit_zero]
-    have h1 : 2 * m % 2 = 0 := by omega
-    have h2 : (2 * m + 1) % 2 = 1 := by omega
-    rw [h1, h2]
-    decide
-  | succ i =>
-    rw [Nat.testBit_succ, Nat.testBit_succ, Nat.testBit_succ]
-    have h1 : 2 * m / 2 = m := by omega
-    have h2 : (2 * m + 1) / 2 = m := by omega
-    rw [h1, h2]
-    simp
-
 theorem xor_enc (s η c t : Nat) (hs : s < 2) (ht : t < 2) :
     Nat.xor (enc s η c) t = enc (s ^^^ t) η c := by
   change enc s η c ^^^ t = _
@@ -113,10 +79,10 @@ theorem xor_enc (s η c t : Nat) (hs : s < 2) (ht : t < 2) :
       rw [enc_def]
       omega
     rcases (by omega : s = 0 ∨ s = 1) with rfl | rfl
-    · rw [hm, Nat.add_zero, xor1_even, enc_def]
+    · rw [hm, Nat.add_zero, xor_one_even, enc_def]
       change _ = 1 + _ + _
       omega
-    · rw [hm, ← xor1_even, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero, enc_def]
+    · rw [hm, ← xor_one_even, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero, enc_def]
       change _ = 0 + _ + _
       omega
 
@@ -125,12 +91,12 @@ theorem thenT_eq (f : Nat → Nat → Nat) (g : Bool → Nat → Bool × Bool ×
     thenT f (encB r) = encB (thenB g r) := by
   obtain ⟨s, η, c⟩ := r
   unfold thenT
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   simp only [encB]
-  rw [bit1_enc _ _ _ (toNat_lt s) (toNat_lt η), shr2_enc _ _ _ (toNat_lt s) (toNat_lt η),
-    land1_enc _ _ _ (toNat_lt s), hf η c]
+  rw [bit1_enc _ _ _ (Bool.toNat_lt s) (Bool.toNat_lt η), shr2_enc _ _ _ (Bool.toNat_lt s) (Bool.toNat_lt η),
+    land1_enc _ _ _ (Bool.toNat_lt s), hf η c]
   simp only [encB, thenB]
-  rw [xor_enc _ _ _ _ (toNat_lt _) (toNat_lt s), ← toNat_xor, Bool.xor_comm]
+  rw [xor_enc _ _ _ _ (Bool.toNat_lt _) (Bool.toNat_lt s), ← toNat_xor, Bool.xor_comm]
 
 theorem pi0T_eq (c : Nat) : pi0T c = Model.pi0N c := by
   unfold pi0T Model.pi0N
@@ -141,13 +107,6 @@ theorem shiftT_eq (a c : Nat) : shiftT a c = Model.shiftN a c := by
   unfold shiftT Model.shiftN
   rw [pi0T_eq]
   rfl
-
-theorem pi0_testBit (c : Nat) : (Model.pi0N c).testBit 0 = false := by
-  unfold Model.pi0N
-  cases h : c.testBit 0
-  · rw [ite_eq_right (by simp), Nat.xor_zero, h]
-  · rw [ite_eq_left rfl, Nat.testBit_xor, h]
-    decide
 
 theorem pi0_of {a : Nat} (h : a.testBit 0 = false) : Model.pi0N a = a := by
   unfold Model.pi0N
@@ -193,11 +152,9 @@ theorem kT_eq (a c : Nat) : kT a c = (Model.kN a c).toNat := by
   rw [KeysOKAux.popc24_eq, Rep4371.native_popcN, wordT_eq, wordT_eq, shr1_and1]
   rfl
 
-theorem toNat_beq_one (b : Bool) : Nat.beq b.toNat 1 = b := by cases b <;> rfl
-
 theorem eYT_eq (a : Nat) (η : Bool) (c : Nat) : eYT a η.toNat c = encB (Model.eYN a η c) := by
   unfold eYT
-  rw [strictN_eq, toNat_beq_one, pi0T_eq]
+  rw [KS.Ord.strictN_eqO, beq_toNat_one, pi0T_eq]
   cases η
   · simp only [Model.eYN, Bool.false_eq_true, ite_false, encB, Model.thetaBit]
     rw [thetaT_eq, pairT_eq, shiftT_eq]
@@ -209,7 +166,7 @@ theorem eYT_eq (a : Nat) (η : Bool) (c : Nat) : eYT a η.toNat c = encB (Model.
 theorem ePauliT_eq (s : Bool) (a d : Nat) (η : Bool) (c : Nat) :
     ePauliT s.toNat a d η.toNat c = encB (Model.ePauliN (s, a, d) η c) := by
   unfold ePauliT
-  rw [strictN_eq, pi0T_eq, shiftT_eq]
+  rw [KS.Ord.strictN_eqO, pi0T_eq, shiftT_eq]
   simp only [Model.ePauliN, encB, Model.mu0N, Nat.xor_eq, Nat.land_eq]
   rw [pairT_eq, pairT_eq, bitN_eq, ← toNat_and, ← toNat_xor, ← toNat_xor, ← toNat_xor]
 
@@ -217,7 +174,7 @@ theorem ePermT_eq {P : Nat} {p : Array Nat} (hP : ∀ i < 24, pe P i = p[i]!) {B
     (hBT : betaTabT P = BT) (hK : (Model.kappaN p 63).toNat = K) (η : Bool) (c : Nat) :
     ePermT P BT K η.toNat c = encB (Model.ePermN p η c) := by
   unfold ePermT
-  rw [strictN_eq, strictN_eq, pi0T_eq, pi0T_eq, permCT_eq hP, ← hBT, kappaT_eq hP, ← hK,
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, pi0T_eq, pi0T_eq, permCT_eq hP, ← hBT, kappaT_eq hP, ← hK,
     bitN_eq]
   simp only [Model.ePermN, encB, Model.mu0N, Nat.xor_eq, Nat.land_eq]
   rw [← toNat_xor, ← toNat_and, ← toNat_xor]

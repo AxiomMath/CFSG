@@ -109,3 +109,36 @@ theorem c19_6Tmp_of_c19_7Tmp (h7 : C19_7Tmp p f) : C19_6Tmp p f := by
   · exact Or.inr hQ
 
 end CFSG.ClassicalInvolution.Disconnected.AschTight
+
+end
+
+namespace CFSG.ClassicalInvolution.Disconnected.AschTight.Hall196
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem sec19Y_le_sec19X (K : Subgroup G) (z : G) : sec19Y K z ≤ sec19X K z :=
+  fun _ hx => hx.1
+
+end CFSG.ClassicalInvolution.Disconnected.AschTight.Hall196
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T6
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {K : Subgroup G} {z : G}
+
+public theorem le_sec19X_of_mem {A : Subgroup G}
+    (hA : A ∈ USet (CoreAssembly.conjClass K) ∨ A ∈ RSet (CoreAssembly.conjClass K))
+    (hAz : A ≤ Subgroup.centralizer ({z} : Set G)) : A ≤ sec19X K z :=
+  le_iSup₂ (f := fun B (_ : B ∈ {A : Subgroup G | (A ∈ USet (CoreAssembly.conjClass K) ∨
+    A ∈ RSet (CoreAssembly.conjClass K)) ∧ A ≤ Subgroup.centralizer ({z} : Set G)}) => B) A
+    ⟨hA, hAz⟩
+
+end CFSG.ClassicalInvolution.Q3.Q3T6

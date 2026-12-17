@@ -142,7 +142,7 @@ theorem s168e3_false_of_transitive
         c.std.pRank_eq_three hpσ])
   let W := Vtil V₀ V hV
   let φ : ↥D.M →* MulAut W := barHom V₀ V hV c.m_le_stabTil
-  have hW2 : ∀ w : W, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW2 : ∀ w : W, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hpW : ¬ p ∣ Nat.card W := by
     intro hdvd
     obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd

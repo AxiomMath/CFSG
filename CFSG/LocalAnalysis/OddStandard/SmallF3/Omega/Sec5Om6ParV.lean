@@ -9,7 +9,6 @@ public import CFSG.Blueprint.OddStandardExact
 public import CFSG.Blueprint.RecognitionDefs
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.Goldschmidt.BasicG
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.BorelTits.CompleteFlag
@@ -51,7 +50,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Bender1970.S3.Setup
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -65,7 +63,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -81,6 +78,9 @@ public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34Equiv
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -174,7 +174,7 @@ theorem om6par_mem_twoCoreIn_iff {K : Subgroup G} (e : ↥K ≃* SL23) {x : G} (
     x ∈ twoCoreIn K ↔ x ^ 4 = 1 := by
   have h1 : (⟨x, hx⟩ : ↥K) ∈ CFSG.pCore 2 ↥K ↔ e ⟨x, hx⟩ ∈ CFSG.pCore 2 SL23 := by
     rw [← CFSG.pCore_map_iso 2 e, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-  rw [mem_twoCoreIn_iff_pCore hx, h1, sl23_pCore_eq_Q8, mem_sl23Q8, ← map_pow, ← map_one e,
+  rw [mem_twoCoreIn_iff hx, h1, sl23_pCore_eq_Q8, mem_sl23Q8, ← map_pow, ← map_one e,
     e.injective.eq_iff]
   constructor
   · intro h

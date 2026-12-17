@@ -29,7 +29,7 @@ theorem fieldAutData_projectiveSp_odd_e27 (hr : 2 ≤ r) {p : ℕ}
         ((spSub r k).map (conjSp r K A).toMonoidHom : Set (StatedSp r K))) = ⊤) :
     FieldAutData (StatedProj (StatedSp r K)) p := by
   classical
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero r := ⟨by omega⟩
   have hpodd : Odd p := hp.odd_of_ne_two hp2

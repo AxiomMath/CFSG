@@ -19,6 +19,12 @@ public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -38,15 +44,6 @@ noncomputable abbrev p0L (i : Fin 5) : Perm (Fin 360) :=
 abbrev p0R (X : ℕ) (g : Perm (Fin 360)) : Prop :=
   CFSG.Sporadic.Th.Rep 360 (tabT (unpack 360 9 X)) g
 
-theorem p0_strictB (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem p0_bIf {c t e : Bool} (h : bIf(c, t, e) = true) :
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c
-  · exact Or.inr ⟨rfl, h⟩
-  · exact Or.inl ⟨rfl, h⟩
-
 theorem p0_nq {X Y : ℕ} (h : nq X Y = true) : X ≠ Y := by
   rintro rfl
   unfold nq at h
@@ -65,14 +62,12 @@ theorem p0_prep_pid : CFSG.KS.Raw.Orb.PRep 360 9 pid 1 :=
 
 theorem p0R_pid : p0R pid 1 := rep_tabT_unpack p0_prep_pid
 
-theorem p0_cn_pid : cn pid = true := kPid'.1
-
 theorem p0R_beq {X Y : ℕ} {g h : Perm (Fin 360)} (hX : cn X = true) (hY : cn Y = true)
     (h1 : p0R X g) (h2 : p0R Y h) : Nat.beq X Y = true ↔ g = h := by
   constructor
   · intro e
     rw [Nat.eq_of_beq_eq_true e] at h1
-    exact perm_eq_of_rep h1 h2
+    exact CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique h1 h2
   · rintro rfl
     rw [eq_of_rep_eq hX hY h1 h2]
     exact Nat.beq_refl Y
@@ -90,7 +85,7 @@ theorem p0_mem {X : ℕ} {g : Perm (Fin 360)} (hc : cn X = true)
     unfold cn canonK at hc
     simp only [bAnd_iff] at hc
     exact Nat.eq_of_beq_eq_true hc.2.1
-  have e := CFSG.KS.Raw.siftK_eq chainOmP.1 (perm_of_head chainOmP.2.1) chainOmP.2.2.1 rfl hG
+  have e := CFSG.KS.Raw.siftK_eq chainOmP.1 (CFSG.KC.O8.perm_head chainOmP.2.1) chainOmP.2.2.1 rfl hG
     (range_of_permOK hp)
   rw [omegaT, omegaQ, ← CFSG.ComponentClassification.J2Cover.ofArrays_mem_iff (by norm_num)
     omegaChain_ok.1 (CFSG.KS.Raw.Orb.rep_unpack hg)]
@@ -203,7 +198,7 @@ theorem p0_rec {G GI F : ℕ → ℕ} {k cnt c R : ℕ} {T PL POS SRT SRI : ℕ 
     exact hg j hj
   obtain ⟨x, h0, hr, hi, hm, hcard⟩ := penumLeft_closure (n := 360) (w := 9) (k := k)
     (cnt := cnt) (cap := 512) rcCanon_parts.2.2 (by norm_num) hg' hh hp
-  exact ⟨x, h0, fun i hi' => ⟨hr i hi', (penumPt_specH (hp i hi')).1⟩, hi, hm, hcard⟩
+  exact ⟨x, h0, fun i hi' => ⟨hr i hi', (PEnum.penumPt_spec (hp i hi')).1⟩, hi, hm, hcard⟩
 
 noncomputable abbrev p0Gen (j : ℕ) : Perm (Fin 360) := p0Perm (P0H.F j)
 
@@ -231,20 +226,6 @@ section Ext
 
 variable {G : Type*} [Group G] (P : Subgroup G) (r : G)
 
-theorem p0_conj_pow_mem (hn : ∀ p ∈ P, r * p * r⁻¹ ∈ P) :
-    ∀ e : ℕ, ∀ p ∈ P, r ^ e * p * (r ^ e)⁻¹ ∈ P := by
-  intro e
-  induction e with
-  | zero => intro p hp; simpa using hp
-  | succ e ih =>
-    intro p hp
-    have h := ih _ (hn p hp)
-    have e1 : r ^ (e + 1) * p * (r ^ (e + 1))⁻¹ = r ^ e * (r * p * r⁻¹) * (r ^ e)⁻¹ := by
-      rw [pow_succ]
-      group
-    rw [e1]
-    exact h
-
 def extThree (h3 : r ^ 3 = 1) (hn : ∀ p ∈ P, r * p * r⁻¹ ∈ P) : Subgroup G where
   carrier := {y | ∃ e : ℕ, y * (r ^ e)⁻¹ ∈ P}
   one_mem' := ⟨0, by simp⟩
@@ -255,7 +236,7 @@ def extThree (h3 : r ^ 3 = 1) (hn : ∀ p ∈ P, r * p * r⁻¹ ∈ P) : Subgrou
         (y1 * (r ^ a)⁻¹) * (r ^ a * (y2 * (r ^ b)⁻¹) * (r ^ a)⁻¹) := by
       group
     rw [e]
-    exact P.mul_mem ha (p0_conj_pow_mem P r hn a _ hb)
+    exact P.mul_mem ha (CFSG.rconj_pow_mem P r hn a _ hb)
   inv_mem' := by
     rintro y ⟨a, ha⟩
     refine ⟨2 * a, ?_⟩
@@ -264,30 +245,24 @@ def extThree (h3 : r ^ 3 = 1) (hn : ∀ p ∈ P, r * p * r⁻¹ ∈ P) : Subgrou
         ((r ^ a) ^ 3)⁻¹ * (r ^ (2 * a) * (y * (r ^ a)⁻¹)⁻¹ * (r ^ (2 * a))⁻¹) := by
       group
     rw [e, h3a, inv_one, one_mul]
-    exact p0_conj_pow_mem P r hn (2 * a) _ (P.inv_mem ha)
+    exact CFSG.rconj_pow_mem P r hn (2 * a) _ (P.inv_mem ha)
 
 variable {P r}
-
-theorem p0_pow_mod (h3 : r ^ 3 = 1) (e : ℕ) : r ^ e = r ^ (e % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod e 3, pow_add, pow_mul, h3, one_pow, one_mul]
 
 theorem mem_extThree {h3 : r ^ 3 = 1} {hn : ∀ p ∈ P, r * p * r⁻¹ ∈ P} {y : G} :
     y ∈ extThree P r h3 hn ↔ ∃ e < 3, ∃ p ∈ P, y = p * r ^ e := by
   constructor
   · rintro ⟨e, he⟩
     refine ⟨e % 3, Nat.mod_lt _ (by norm_num), _, he, ?_⟩
-    rw [← p0_pow_mod h3, inv_mul_cancel_right]
+    rw [← CFSG.pow_mod_three h3, inv_mul_cancel_right]
   · rintro ⟨e, -, p, hp, rfl⟩
     refine ⟨e, ?_⟩
     rw [mul_inv_cancel_right]
     exact hp
 
-theorem p0_sq (h3 : r ^ 3 = 1) : r ^ 2 = r⁻¹ :=
-  eq_inv_of_mul_eq_one_left (by rw [← pow_succ, h3])
-
 theorem p0_ext_eq (h3 : r ^ 3 = 1) (hr : r ∉ P) {e f : ℕ} (he : e < 3) (hf : f < 3)
     (hm : r ^ f * (r ^ e)⁻¹ ∈ P) : e = f := by
-  have hr2 := p0_sq h3
+  have hr2 := CFSG.pow_two_eq_inv h3
   interval_cases e <;> interval_cases f
   · rfl
   · exact absurd (by simpa using hm) hr
@@ -310,7 +285,7 @@ theorem card_extThree {h3 : r ^ 3 = 1} {hn : ∀ p ∈ P, r * p * r⁻¹ ∈ P} 
   have hc : 0 < cnt := by
     obtain ⟨i, hi, -⟩ := (hmem 1).1 P.one_mem
     omega
-  refine card_of_mem_iff (x := fun m => x (m % cnt) * r ^ (m / cnt)) (fun y => ?_) ?_
+  refine CFSG.card_of_tab (T := fun m => x (m % cnt) * r ^ (m / cnt)) (fun y => ?_) ?_
   · rw [mem_extThree]
     constructor
     · rintro ⟨e, he, p, hp, rfl⟩
@@ -338,36 +313,6 @@ theorem card_extThree {h3 : r ^ 3 = 1} {hn : ∀ p ∈ P, r * p * r⁻¹ ∈ P} 
 
 end Ext
 
-theorem p0_conj_mem_of_three_index {G : Type*} [Group G] [Finite G] {C P : Subgroup G}
-    (hPC : P ≤ C) {e : ℕ} (hPcard : Nat.card P = 3 ^ e)
-    (hidx : ¬ 3 ∣ Nat.card C / Nat.card P) {x : G} (hx : x ∈ C)
-    (hx3 : ∃ k : ℕ, x ^ 3 ^ k = 1) : ∃ c ∈ C, c * x * c⁻¹ ∈ P := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  set P' : Subgroup C := P.subgroupOf C with hP'
-  have hP'card : Nat.card P' = Nat.card P :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPC).toEquiv
-  have hP'p : IsPGroup 3 P' := IsPGroup.of_card (by rw [hP'card, hPcard])
-  have hindex : P'.index = Nat.card C / Nat.card P := by
-    have h := P'.card_mul_index
-    rw [hP'card] at h
-    have hpos : 0 < Nat.card P := Nat.card_pos
-    rw [← h, Nat.mul_div_cancel_left _ hpos]
-  have hnd : ¬ 3 ∣ P'.index := hindex ▸ hidx
-  let x' : C := ⟨x, hx⟩
-  have hX : IsPGroup 3 (Subgroup.zpowers x') := by
-    obtain ⟨k, hk⟩ := hx3
-    have hk' : x' ^ 3 ^ k = 1 := Subtype.ext (by simpa [x'] using hk)
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hk')
-    exact IsPGroup.of_card (by rw [Nat.card_zpowers, hj])
-  obtain ⟨Q, hQ⟩ := hX.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq C (hP'p.toSylow hnd) Q
-  have h1 : x' ∈ (Q : Subgroup C) := hQ (Subgroup.mem_zpowers x')
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem,
-    MulAut.smul_def, MulAut.inv_def, MulAut.conj_symm_apply, IsPGroup.toSylow_coe, hP',
-    Subgroup.mem_subgroupOf] at h1
-  refine ⟨((g⁻¹ : C) : G), (g⁻¹ : C).2, ?_⟩
-  simpa [x'] using h1
-
 theorem p0_norm_parts : (∀ j < 3, r32 P0NI j < 243 ∧
       Nat.beq (pq (AP.S 8) (P0H.F j)) (pq (P0.T (r32 P0NI j)) (AP.S 8)) = true) ∧
     Nat.beq (pq (AP.S 8) (pq (AP.S 8) (AP.S 8))) pid = true ∧
@@ -376,12 +321,12 @@ theorem p0_norm_parts : (∀ j < 3, r32 P0NI j < 243 ∧
   simp only [bAnd_iff] at h
   refine ⟨fun j hj => ?_, h.2.1, allN_spec h.2.2⟩
   have h1 := allN_spec h.1 j hj
-  simp only [p0_strictB, bAnd_iff, Nat.blt_eq] at h1
+  simp only [CFSG.KS.PF.strictB_eqP, bAnd_iff, Nat.blt_eq] at h1
   exact h1
 
 theorem p0_rho3 : gen 8 ^ 3 = 1 := by
   have hc := p0_rho_parts.1
-  have h := (p0R_beq (p0_cn hc (p0_cn hc hc)) p0_cn_pid
+  have h := (p0R_beq (p0_cn hc (p0_cn hc hc)) CertificateChecks.KernelO8.cn_pid
     (p0R_mul hc (p0_cn hc hc) p0R_rho (p0R_mul hc hc p0R_rho p0R_rho)) p0R_pid).1
     p0_norm_parts.2.1
   rw [pow_three]
@@ -418,10 +363,10 @@ theorem p0_conj_of_check {W Rr : ℕ} {ω r : Perm (Fin 360)}
     (h : strictB (pq W Rr) (fun x => bIf(Nat.beq x (pq (AP.S 8) W), true,
       Nat.beq x (pq (RPH.F 0) W))) = true) :
     ω * r * ω⁻¹ = gen 8 ∨ ω * r * ω⁻¹ = p0T := by
-  rw [p0_strictB] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have hc := p0_rho_parts.1
   have ht := (p0_tab p0_tabs.2.2.2.2 (by norm_num : 0 < 12)).1
-  rcases p0_bIf h with ⟨h1, -⟩ | ⟨-, h1⟩
+  rcases CFSG.bIf_cases h with ⟨h1, -⟩ | ⟨-, h1⟩
   · have e := (p0R_beq (p0_cn hW hR) (p0_cn hc hW) (p0R_mul hW hR hω hr)
       (p0R_mul hc hW p0R_rho hω)).1 h1
     left
@@ -442,7 +387,7 @@ theorem p0_reps : ∀ j < 13, ∃ r ω : Perm (Fin 360),
     rw [e1, e2] at hchk
     rw [e1]
     exact ⟨gen 8, 1, p0R_rho, p0_rho_parts.1, omegaT.one_mem,
-      p0_conj_of_check p0_cn_pid p0_rho_parts.1 p0R_pid p0R_rho hchk⟩
+      p0_conj_of_check CertificateChecks.KernelO8.cn_pid p0_rho_parts.1 p0R_pid p0R_rho hchk⟩
   · have e1 : rpK (j + 1) = RPH.F j := rfl
     have e2 : cjK (j + 1) = CJH.F j := rfl
     rw [e1, e2] at hchk
@@ -462,14 +407,14 @@ theorem p0_coset {x : ℕ → Perm (Fin 360)} (hx : P0Facts x)
   obtain ⟨hxi, hci⟩ := hx.rep i hi
   have hV := p0R_mul hci hc hxi p0R_rho
   have hVc := p0_cn hci hc
-  have hcube := (p0R_beq (p0_cn hVc (p0_cn hVc hVc)) p0_cn_pid
+  have hcube := (p0R_beq (p0_cn hVc (p0_cn hVc hVc)) CertificateChecks.KernelO8.cn_pid
     (p0R_mul hVc (p0_cn hVc hVc) hV (p0R_mul hVc hVc hV hV)) p0R_pid).2
     ((pow_three _).symm.trans h3)
   have h1 := allN_spec ch17627_coset i hi
-  rw [p0_strictB, hcube] at h1
+  rw [CFSG.KS.PF.strictB_eqP, hcube] at h1
   have h2 : ch17627Row i (pq (P0.T i) (AP.S 8)) = true := h1
   unfold ch17627Row at h2
-  simp only [p0_strictB, bAnd_iff, Nat.blt_eq] at h2
+  simp only [CFSG.KS.PF.strictB_eqP, bAnd_iff, Nat.blt_eq] at h2
   obtain ⟨hcc, hck, hrow⟩ := h2
   have hj : Nat.div (r32 P0CK i) 2 < 13 := by
     change r32 P0CK i / 2 < 13
@@ -478,7 +423,7 @@ theorem p0_coset {x : ℕ → Perm (Fin 360)} (hx : P0Facts x)
   obtain ⟨hxc, hcc'⟩ := hx.rep _ hcc
   have hxcO : x (r32 P0CC i) ∈ omegaT :=
     p0Sub_le ((hx.mem _).2 ⟨_, hcc, rfl⟩)
-  rcases p0_bIf hrow with ⟨-, hb⟩ | ⟨-, hb⟩
+  rcases CFSG.bIf_cases hrow with ⟨-, hb⟩ | ⟨-, hb⟩
   · have e := (p0R_beq (p0_cn hcc' hVc) (p0_cn hrc hcc') (p0R_mul hcc' hVc hxc hV)
       (p0R_mul hrc hcc' hrR hxc)).1 hb
     refine ⟨_, Or.inl rfl, ω * x (r32 P0CC i), omegaT.mul_mem hωO hxcO, ?_⟩
@@ -516,7 +461,7 @@ theorem p0_conj {a : Perm (Fin 360)} (ha : a ∈ autT)
     exact autT.mul_mem (omegaT_le_autT (p0Sub_le hp)) (autT.pow_mem (gen_mem_autT (by norm_num)) _)
   have hcard : Nat.card (extThree p0Sub (gen 8) hρ3 hn) = 729 := by
     rw [card_extThree hx.mem hx.inj hr]
-  obtain ⟨c, hcA, hcP⟩ := p0_conj_mem_of_three_index hP1A (e := 6)
+  obtain ⟨c, hcA, hcP⟩ := CFSG.p0_conj_mem_of_three_index hP1A (e := 6)
     (by rw [hcard]; norm_num) (by rw [card_autT, hcard]; norm_num) ha ⟨1, by simpa using h3⟩
   obtain ⟨b, hb⟩ : ∃ b, b = c * a * c⁻¹ := ⟨_, rfl⟩
   rw [← hb] at hcP
@@ -537,7 +482,7 @@ theorem p0_conj {a : Perm (Fin 360)} (ha : a ∈ autT)
         hn _ (p0Sub.inv_mem ((hx.mem _).2 ⟨i, hi, rfl⟩))
       obtain ⟨k, hk, hxk⟩ := (hx.mem _).1 hm
       have hbi : b⁻¹ = x k * gen 8 := by
-        rw [hxk, hbe, mul_inv_rev, p0_sq hρ3, inv_inv]
+        rw [hxk, hbe, mul_inv_rev, CFSG.pow_two_eq_inv hρ3, inv_inv]
         group
       have hk3 : (x k * gen 8) ^ 3 = 1 := by rw [← hbi, inv_pow, hb3, inv_one]
       obtain ⟨z, hz, hzg⟩ := p0_coset hx hk hk3
@@ -590,7 +535,7 @@ theorem p0_l0_rel : ∀ r ∈ CFSG.Quasithin.u33PresRels,
       (nIf(l.2, L0H.F l.1.val, pinv (L0H.F l.1.val))) (cond l.2 (p0L l.1) (p0L l.1)⁻¹) := by
     rintro ⟨i, b⟩
     cases b
-    · exact CFSG.KC.CommBase.prep_inv_of_permOK (p0_prep_l0 i) (p0_tab p0_tabs.2.2.1 i.2).2
+    · exact SporSch.MOC.prep_inv_of_permOK (p0_prep_l0 i) (p0_tab p0_tabs.2.2.1 i.2).2
     · exact p0_prep_l0 i
   have h : CFSG.KS.Raw.Orb.PRep 360 9 (ch17627RelK w)
       (w.map fun l => cond l.2 (p0L l.1) (p0L l.1)⁻¹).prod := by
@@ -600,14 +545,14 @@ theorem p0_l0_rel : ∀ r ∈ CFSG.Quasithin.u33PresRels,
   have e : ch17627RelK w = pid := Nat.eq_of_beq_eq_true (List.all_eq_true.1 p0_l0_parts.2.1 w hw)
   rw [e] at h
   rw [FreeGroup.lift_mk]
-  exact CFSG.KC.CommBase.prep_unique h p0_prep_pid
+  exact Suz27216.suzPrep_eq h p0_prep_pid
 
 theorem p0_l0_ne : p0L 0 ≠ 1 := by
   intro h1
   have hl := rep_tabT_unpack (p0_prep_l0 0)
   rw [h1] at hl
   exact p0_nq p0_l0_parts.2.2 (eq_of_rep_eq (p0_tab p0_tabs.2.2.1 (by norm_num : 0 < 5)).1
-    p0_cn_pid hl p0R_pid)
+    CertificateChecks.KernelO8.cn_pid hl p0R_pid)
 
 theorem p0R_k2 {j : ℕ} (hj : j < 2) : p0R (K2H.F j) (k2g j) := rep_tabT_unpack (p0_prep_k2 hj)
 
@@ -637,15 +582,15 @@ theorem p0_k2_nine : ∀ g ∈ CFSG.Sporadic.SmallOddCore.genOf 360 (k2Tbls ()),
   have hU := p0R_mul hci (p0_cn hci hci) hxi (p0R_mul hci hci hxi hxi)
   have hUc : cn (cubeK (K2.T i)) = true := p0_cn hci (p0_cn hci hci)
   have h1 := allN_spec ch17627_k2n i hi
-  rw [p0_strictB] at h1
+  rw [CFSG.KS.PF.strictB_eqP] at h1
   have e9 : x i * (x i * x i) * (x i * (x i * x i) * (x i * (x i * x i))) = 1 := by
     rw [← pow_three, ← pow_three, ← pow_mul]
     exact h9
-  have hc9 := (p0R_beq (p0_cn hUc (p0_cn hUc hUc)) p0_cn_pid
+  have hc9 := (p0R_beq (p0_cn hUc (p0_cn hUc hUc)) CertificateChecks.KernelO8.cn_pid
     (p0R_mul hUc (p0_cn hUc hUc) hU (p0R_mul hUc hUc hU hU)) p0R_pid).2 e9
-  rcases p0_bIf h1 with ⟨-, h2⟩ | ⟨h2, -⟩
+  rcases CFSG.bIf_cases h1 with ⟨-, h2⟩ | ⟨h2, -⟩
   · rw [pow_three]
-    exact (p0R_beq hUc p0_cn_pid hU p0R_pid).1 h2
+    exact (p0R_beq hUc CertificateChecks.KernelO8.cn_pid hU p0R_pid).1 h2
   · exact absurd (h2.symm.trans hc9) Bool.false_ne_true
 
 end CertificateChecks.KernelD42Tri

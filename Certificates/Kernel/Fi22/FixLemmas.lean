@@ -22,12 +22,6 @@ open CFSG.KC CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.HOrb CFSG.KC.Fi22F CFSG.Certifica
 theorem allBelow_succ (m n : ℕ) (f : ℕ → Bool) :
     allBelow m (n + 1) f = Bool.rec (motive := fun _ => Bool) false (allBelow m n f) (innerB m f n) := rfl
 
-theorem brec_true {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h (by simp)
-  · exact ⟨rfl, h⟩
-
 theorem inner_spec {m : ℕ} {f : ℕ → Bool} {h : ℕ} (hh : innerB m f h = true) :
     ∀ l < 64, Nat.add (Nat.shiftLeft h 6) l < m → f (Nat.add (Nat.shiftLeft h 6) l) = true := by
   have key : ∀ n, Nat.rec (motive := fun _ => Bool) true (fun l ih2 => Bool.rec (motive := fun _ => Bool) false ih2
@@ -38,7 +32,7 @@ theorem inner_spec {m : ℕ} {f : ℕ → Bool} {h : ℕ} (hh : innerB m f h = t
     | zero => intro _ l hl; omega
     | succ n ih =>
       intro hn l hl hm
-      obtain ⟨h1, h2⟩ := brec_true hn
+      obtain ⟨h1, h2⟩ := CFSG.KS.SporSch.Pf.band_t hn
       rcases Nat.lt_succ_iff_lt_or_eq.mp hl with hl | rfl
       · exact ih h2 l hl hm
       · have hb : Nat.blt (Nat.add (Nat.shiftLeft h 6) l) m = true := by simpa using hm
@@ -56,7 +50,7 @@ theorem allBelow_spec {m : ℕ} {f : ℕ → Bool} :
   | succ n ih =>
     intro h i him hin
     rw [allBelow_succ] at h
-    obtain ⟨h1, h2⟩ := brec_true h
+    obtain ⟨h1, h2⟩ := CFSG.KS.SporSch.Pf.band_t h
     by_cases hlt : i < 64 * n
     · exact ih h2 i him hlt
     · have e : i = Nat.add (Nat.shiftLeft n 6) (i - 64 * n) := by

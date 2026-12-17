@@ -35,8 +35,8 @@ theorem Wl_le_Qv_of_lam_empty (hS : Sit H M S)
   have hρβ : ρ ≠ β := by
     rintro rfl
     exact hρQ fun x hx => (hVQ hx).2
-  have hvα : vtype α = true := vtype_nbr_S5 hp.vδ hα
-  have hvρ : vtype ρ = false := vtype_nbr_S3 hvα hρ
+  have hvα : vtype α = true := S34.cii_vtype_true hp.vδ hα
+  have hvρ : vtype ρ = false := Kleidman.F204.vtype_nbr_false hvα hρ
   have hb5 := hS.b5
   have hup : dist ρ γ' + 1 ≤ bMin H M := by
     have h1 := dist_le_dist_nbr hα γ'
@@ -57,9 +57,9 @@ theorem Wl_le_Qv_of_lam_empty (hS : Sit H M S)
     rw [← hsup]
     refine sup_le (fun z hz c hc => ?_) (fun z hz c hc => ?_)
     · exact (hcomm z (hZρ hz) c hc).symm
-    · exact (isElemAbelian_comm (Vn_isElemAbelian hS α') (hZβ hz) hc).symm
+    · exact (StandardType.a8nr_comm_of_mem (Vn_isElemAbelian hS α') (hZβ hz) hc).symm
   refine hαZ fun x hx => ?_
-  have hxs : x ∈ stab α' := (PD_Vn_le_stab hS hp).1 (Zv_le_Vn hα hx)
+  have hxs : x ∈ stab α' := (PD_Vn_le_stab hS hp).1 (S34.Zv_le_Vn_nbr hα hx)
   refine Vn_centralizer_le_Qv hS hp.vδ' x hxs fun v hv => ?_
   have hxv : v * x = x * v := Subgroup.mem_centralizer_iff.mp (hcen hx) v hv
   have : x * v * x⁻¹ * v⁻¹ = 1 := by

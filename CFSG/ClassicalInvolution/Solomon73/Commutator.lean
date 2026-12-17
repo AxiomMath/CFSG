@@ -16,6 +16,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFour
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
 public import CFSG.Open.ClassicalInvolutionTheoremMilestoneDefs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic.MatOrders9
 
 public section
 
@@ -29,16 +31,6 @@ local notation "Mat3" => Matrix (Fin 3) (Fin 3) (ZMod 2)
 
 private abbrev t0 : Mat3 := !![1, 1, 0; 0, 1, 0; 0, 0, 1]
 
-private theorem orders9 : ∀ a b c d e f g h i : ZMod 2,
-    (!![a, b, c; d, e, f; g, h, i] : Mat3).det = 1 →
-    (!![a, b, c; d, e, f; g, h, i] : Mat3) ^ 4 = 1 ∨ (!![a, b, c; d, e, f; g, h, i] : Mat3) ^ 3 = 1 ∨
-      (!![a, b, c; d, e, f; g, h, i] : Mat3) ^ 7 = 1 := by decide
-
-private theorem mat_orders (M : Mat3) (h : M.det = 1) : M ^ 4 = 1 ∨ M ^ 3 = 1 ∨ M ^ 7 = 1 := by
-  have := orders9 (M 0 0) (M 0 1) (M 0 2) (M 1 0) (M 1 1) (M 1 2) (M 2 0) (M 2 1) (M 2 2)
-  rw [← Matrix.eta_fin_three M] at this
-  exact this h
-
 private theorem mat_conj_invol : ∀ B : Mat3, B.det = 1 → B * B = 1 → B ≠ 1 →
     ∃ K : Mat3, K.det = 1 ∧ K * t0 = B * K := by
   decide +kernel
@@ -47,11 +39,6 @@ private theorem mat_cycle : ∀ B : Mat3, B.det = 1 → B * t0 = t0 * B → B * 
     B ≠ t0 → ∃ K : Mat3, K.det = 1 ∧ K ^ 3 = 1 ∧ K * t0 = B * K ∧ K * B = (t0 * B) * K := by
   decide +kernel
 
-private theorem det_GL32 (g : GL (Fin 3) (ZMod 2)) : (g : Mat3).det = 1 := by
-  have h1 : Matrix.GeneralLinearGroup.det g = 1 := Subsingleton.elim _ _
-  have h2 := congrArg (fun u : (ZMod 2)ˣ => (u : ZMod 2)) h1
-  simpa using h2
-
 private noncomputable def matUnit (M : Mat3) (h : M.det = 1) : GL (Fin 3) (ZMod 2) :=
   ((Matrix.isUnit_iff_isUnit_det M).mpr (by rw [h]; exact isUnit_one)).unit
 
@@ -59,7 +46,7 @@ private theorem matUnit_val (M : Mat3) (h : M.det = 1) :
     ((matUnit M h : GL (Fin 3) (ZMod 2)) : Mat3) = M := rfl
 
 theorem orders_GL32 (g : GL (Fin 3) (ZMod 2)) : g ^ 4 = 1 ∨ g ^ 3 = 1 ∨ g ^ 7 = 1 := by
-  rcases mat_orders (g : Mat3) (det_GL32 g) with h | h | h
+  rcases LocalAnalysis.UniquenessCase.PartTwo.s16h_mat_orders (g : Mat3) (Quasithin.H13.U3.L32Mod.det_eq_one_of_zmod_two g) with h | h | h
   · exact Or.inl (Units.ext (by rw [Units.val_pow_eq_pow_val, h]; rfl))
   · exact Or.inr (Or.inl (Units.ext (by rw [Units.val_pow_eq_pow_val, h]; rfl)))
   · exact Or.inr (Or.inr (Units.ext (by rw [Units.val_pow_eq_pow_val, h]; rfl)))
@@ -69,7 +56,7 @@ theorem exists_cycle_GL32 {a b : GL (Fin 3) (ZMod 2)} (ha : a * a = 1) (hb : b *
     ∃ k : GL (Fin 3) (ZMod 2), k ^ 3 = 1 ∧ k * a * k⁻¹ = b ∧ k * b * k⁻¹ = a * b := by
   have hsq : (a : Mat3) * a = 1 := by simpa using congrArg (fun x : GL (Fin 3) (ZMod 2) => (x : Mat3)) ha
   have hne : (a : Mat3) ≠ 1 := fun h => ha1 (Units.ext (by simpa using h))
-  obtain ⟨K, hK, hKa⟩ := mat_conj_invol (a : Mat3) (det_GL32 a) hsq hne
+  obtain ⟨K, hK, hKa⟩ := mat_conj_invol (a : Mat3) (Quasithin.H13.U3.L32Mod.det_eq_one_of_zmod_two a) hsq hne
   set c : GL (Fin 3) (ZMod 2) := matUnit K hK
   have hc' : c * matUnit t0 (by decide) = a * c := Units.ext (by
     rw [Units.val_mul, Units.val_mul, matUnit_val, matUnit_val]; exact hKa)
@@ -101,7 +88,7 @@ theorem exists_cycle_GL32 {a b : GL (Fin 3) (ZMod 2)} (ha : a * a = 1) (hb : b *
     simpa [t, matUnit_val] using congrArg (fun x : GL (Fin 3) (ZMod 2) => (x : Mat3)) hb'c
   have mb'1 : (b' : Mat3) ≠ 1 := fun h => hb'1 (Units.ext (by simpa using h))
   have mb't : (b' : Mat3) ≠ t0 := fun h => hb't (Units.ext (by simpa [t, matUnit_val] using h))
-  obtain ⟨K', hK', hK'3, hK't, hK'b⟩ := mat_cycle (b' : Mat3) (det_GL32 b') mb'c mb'sq mb'1 mb't
+  obtain ⟨K', hK', hK'3, hK't, hK'b⟩ := mat_cycle (b' : Mat3) (Quasithin.H13.U3.L32Mod.det_eq_one_of_zmod_two b') mb'c mb'sq mb'1 mb't
   set k' : GL (Fin 3) (ZMod 2) := matUnit K' hK'
   have hk'3 : k' ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, matUnit_val, hK'3]; rfl)
   have hk't : k' * t = b' * k' := Units.ext (by

@@ -26,7 +26,7 @@ theorem crossCharTwoFamAt_B_orth : CrossCharTwoFamAt .B regimeBOrthTwo := by
   subst hd
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.B r q, hv⟩ r q (Or.inl rfl)
   have hring : ringChar F = q.p :=
@@ -70,7 +70,7 @@ theorem crossCharTwoFamCat_D : CrossCharTwoFamCat .D := by
   have hr : 4 ≤ r := (TauCeti.LieTypeIndex.inStandardRange_iff _).mp
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.D r q, hv⟩ r q (Or.inr (Or.inl rfl))
   have hring : ringChar F = q.p :=
@@ -110,7 +110,7 @@ theorem crossCharTwoFamCat_twistedD : CrossCharTwoFamCat .twistedD := by
   have hr : 4 ≤ r := (TauCeti.LieTypeIndex.inStandardRange_iff _).mp
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.twistedD r q, hv⟩ r q (Or.inr (Or.inr rfl))
   have hring : ringChar F = q.p :=

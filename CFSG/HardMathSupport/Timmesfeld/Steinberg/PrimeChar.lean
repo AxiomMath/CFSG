@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeChar
 public import Certificates.Data.CFSGNative.Timmesfeld.PrimeStein
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -123,7 +124,7 @@ theorem length_negCartanRowP (τ : Tag) (p i : ℕ) : (negCartanRowP τ p i).len
   simp [negCartanRowP]
 
 theorem negCartanRowsP_getD {i : ℕ} (hi : i < τ.rank) :
-    (negCartanRowsP τ p).getD i [] = negCartanRowP τ p i := getD_range_map' _ _ hi
+    (negCartanRowsP τ p).getD i [] = negCartanRowP τ p i := getD_map_range _ _ hi
 
 theorem length_reflLP {i : ℕ} (hi : i < τ.rank) {b : List ℕ} (hb : b.length = τ.rank) :
     (PrimeSteinNative.reflL p (negCartanRowsP τ p) i b).length = τ.rank := by
@@ -186,3 +187,61 @@ theorem vecP_actL [NeZero p] {word : List ℕ} (hw : ∀ i ∈ word, i < τ.rank
 open RootCertificate
 
 end CFSG.HardMathSupport.Timmesfeld.Steinberg
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.E8FiveFour
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+variable {τ : Tag} {p : ℕ}
+
+public theorem pReflect_add (i : Fin τ.rank) (b b' : Fin τ.rank → ZMod p) :
+    pReflect i (b + b') = pReflect i b + pReflect i b' := by
+  funext j
+  simp only [pReflect, Pi.add_apply]
+  ring
+
+end CFSG.LocalAnalysis.RankFourTheoremC.E8FiveFour
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.E8FiveFour
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+variable {τ : Tag} {p : ℕ}
+
+public theorem pReflect_smul (i : Fin τ.rank) (c : ZMod p) (b : Fin τ.rank → ZMod p) :
+    pReflect i (c • b) = c • pReflect i b := by
+  funext j
+  simp only [pReflect, Pi.smul_apply, smul_eq_mul]
+  ring
+
+end CFSG.LocalAnalysis.RankFourTheoremC.E8FiveFour
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.E8FiveFour
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+variable {τ : Tag} {p : ℕ}
+
+public theorem pAct_add (ω : List (Fin τ.rank)) (b b' : Fin τ.rank → ZMod p) :
+    pAct ω (b + b') = pAct ω b + pAct ω b' := by
+  induction ω with
+  | nil => rfl
+  | cons i ω ih =>
+    change pReflect i (pAct ω (b + b')) = pReflect i (pAct ω b) + pReflect i (pAct ω b')
+    rw [ih, pReflect_add]
+
+end CFSG.LocalAnalysis.RankFourTheoremC.E8FiveFour
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.E8FiveFour
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.Steinberg
+variable {τ : Tag} {p : ℕ}
+
+public theorem pAct_smul (ω : List (Fin τ.rank)) (c : ZMod p) (b : Fin τ.rank → ZMod p) :
+    pAct ω (c • b) = c • pAct ω b := by
+  induction ω with
+  | nil => rfl
+  | cons i ω ih =>
+    change pReflect i (pAct ω (c • b)) = c • pReflect i (pAct ω b)
+    rw [ih, pReflect_smul]
+
+end CFSG.LocalAnalysis.RankFourTheoremC.E8FiveFour

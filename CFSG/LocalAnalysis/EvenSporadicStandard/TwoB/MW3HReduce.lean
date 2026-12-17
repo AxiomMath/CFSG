@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.FusionMonsterW3
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -28,7 +29,7 @@ theorem map_center_centralizer_mk {G : Type} [Group G] {H : Subgroup G} {z : G} 
     ((center ↥(centralizer ({(⟨z, hz⟩ : ↥H)} : Set ↥H))).map
         (centralizer ({(⟨z, hz⟩ : ↥H)} : Set ↥H)).subtype).map H.subtype =
       (center ↥(H ⊓ centZ z)).map (H ⊓ centZ z).subtype := by
-  have hc := RankThree.PartOne.Torsion37.center_map_mulEquiv (centralizerEquivInf' hz)
+  have hc := center_map_mulEquiv (centralizerEquivInf' hz)
   rw [Subgroup.map_map, ← hc, Subgroup.map_map]
   rfl
 

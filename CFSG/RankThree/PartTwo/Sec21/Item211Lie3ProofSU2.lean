@@ -1,7 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie3ProofCore
-import CFSG.RankThree.PartTwo.Census.OddClassical.UnitaryComponent
+public import CFSG.RankThree.PartTwo.Census.OddClassical.UnitaryComponent
 public import CFSG.LieType.Steinberg.CentralExt.SUTwo
 
 public section
@@ -18,12 +18,8 @@ open Item211Lie2Proof
 
 variable {p f : ℕ} {K : Type} [Field K]
 
-theorem neg_one_mem_unitarySU_two (h : UnitaryFieldData p f K) :
-    (-1 : GL (Fin 2) K) ∈ unitarySU p f K 2 :=
-  CFSG.RankThree.PartTwo.Census.neg_one_mem_unitarySU h
-
 @[expose] noncomputable def negOneSU (h : UnitaryFieldData p f K) : unitarySU p f K 2 :=
-  ⟨-1, neg_one_mem_unitarySU_two h⟩
+  ⟨-1, Census.neg_one_mem_unitarySU h⟩
 
 theorem coe_negOneSU (h : UnitaryFieldData p f K) :
     ((negOneSU h : unitarySU p f K 2) : GL (Fin 2) K) = -1 :=
@@ -63,11 +59,6 @@ theorem sl2Like_unitarySU_two (h : UnitaryFieldData p f K) (hq : 4 ≤ p ^ f) :
 
 theorem blockMat_map (φ : K →+* K) (A : Matrix (Fin 2) (Fin 2) K) :
     (blockMat A).map φ = blockMat (A.map φ) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [blockMat]
-
-theorem blockMat_transpose (A : Matrix (Fin 2) (Fin 2) K) :
-    (blockMat A)ᵀ = blockMat Aᵀ := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [blockMat]
 

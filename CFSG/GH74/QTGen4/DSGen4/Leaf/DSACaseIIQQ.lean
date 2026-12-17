@@ -38,15 +38,15 @@ theorem oTwoQuot_pStar_nonempty {G : Type} [Group G] [Finite G] {Li Lj S : Subgr
           ↥(pStar Li (bigB Li Lj S))) : ↥(pStar Li (bigB Li Lj S)) ⧸
             pCore 2 ↥(pStar Li (bigB Li Lj S))) = 1 :=
         (QuotientGroup.eq_one_iff _).mpr
-          ((F1.mem_pCore_iff_coe (⟨q, Subgroup.mem_sup_left hq⟩ :
+          ((A38c8.mem_pCore_iff_coe' (⟨q, Subgroup.mem_sup_left hq⟩ :
             ↥(pStar Li (bigB Li Lj S)))).mpr hqPs)
       rw [e, QuotientGroup.mk_mul, hq1, one_mul]
   have hker : pCore 2 ↥Li = φ.ker := by
     ext l
-    rw [MonoidHom.mem_ker, F1.mem_pCore_iff_coe]
+    rw [MonoidHom.mem_ker, A38c8.mem_pCore_iff_coe']
     show (l : G) ∈ pCoreOf 2 Li ↔
       QuotientGroup.mk (⟨l, hLiPs l.2⟩ : ↥(pStar Li (bigB Li Lj S))) = 1
-    rw [QuotientGroup.eq_one_iff, F1.mem_pCore_iff_coe]
+    rw [QuotientGroup.eq_one_iff, A38c8.mem_pCore_iff_coe']
     show (l : G) ∈ pCoreOf 2 Li ↔ (l : G) ∈ pCoreOf 2 (pStar Li (bigB Li Lj S))
     rw [F1.pCoreOf_pStar h]
     constructor
@@ -64,11 +64,6 @@ theorem isL2Quot_pStar {G : Type} [Group G] [Finite G] {Li Lj S : Subgroup G}
   obtain ⟨e⟩ := hq
   obtain ⟨e'⟩ := oTwoQuot_pStar_nonempty h
   exact ⟨e'.symm.trans e⟩
-
-theorem dsOmega1_centerOf_le {G : Type} [Group G] (X : Subgroup G) :
-    dsOmega1 (centerOf X) ≤ X := by
-  have hc : centerOf X ≤ X := inf_le_left
-  exact (Subgroup.closure_le X).2 fun _ hx => hc hx.1
 
 end DSACaseIIQQ
 
@@ -116,10 +111,10 @@ theorem leafDSACaseIIQQ (hDSANoField : DSLeaf LeafDSANoField) (_hDSACaseIIOmega 
     rw [← bigB_comm L1 L2 S]; exact hBQ2
   have hJ1 : pStar L1 (bigB L1 L2 S) ⊓ Subgroup.normalizer (S : Set G) ≤
       Subgroup.normalizer ((dsQ L1 L2 S ⊔ dsQ L2 L1 S : Subgroup G) : Set G) :=
-    hN1.trans (F1.le_normalizer_sup hBQ1 hBQ2')
+    hN1.trans (A1a.le_normalizer_sup hBQ1 hBQ2')
   have hJ2 : pStar L2 (bigB L2 L1 S) ⊓ Subgroup.normalizer (S : Set G) ≤
       Subgroup.normalizer ((dsQ L1 L2 S ⊔ dsQ L2 L1 S : Subgroup G) : Set G) :=
-    hN2.trans (F1.le_normalizer_sup hBQ1' hBQ2)
+    hN2.trans (A1a.le_normalizer_sup hBQ1' hBQ2)
   have hQ1p : pCoreOf 2 (pStar L1 (bigB L1 L2 S)) = dsQ L1 L2 S := F1.pCoreOf_pStar h.hyp
   have hQ2p : pCoreOf 2 (pStar L2 (bigB L2 L1 S)) = dsQ L2 L1 S := F1.pCoreOf_pStar h.hyp.symm
   have hm1 := (m5 hM5 (DSACaseIIQQ.isL2Quot_pStar h.hyp hA1.quot) hsyl1).1

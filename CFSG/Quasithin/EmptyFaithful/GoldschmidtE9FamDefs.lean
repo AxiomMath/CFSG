@@ -83,7 +83,7 @@ theorem nrmE9_of_inner {S L H : Subgroup G} (hJ : thompsonJ S ≤ innerPart1521 
         (∀ h ∈ H₀, v * h = h * v) → ∀ l ∈ L, v * l = l * v) ∧
       (∀ x ∈ centerOf (S ⊓ L), (∀ h ∈ H₀, x * h = h * x) → x ∈ centerOf L)) :
     NrmE9 S L :=
-  ⟨H, hH.trans le_conjJoin, hH.trans (borel_le_normalizer_thompsonJ_of_le hJ), hodd, hA⟩
+  ⟨H, hH.trans L246Double.le_conjJoin_self, hH.trans (borel_le_normalizer_thompsonJ_of_le hJ), hodd, hA⟩
 
 omit [Finite G] in
 theorem pow_three_mem_of_relIndex_dvd_three {H H₀ : Subgroup G}

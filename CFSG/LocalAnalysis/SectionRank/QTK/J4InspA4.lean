@@ -48,9 +48,7 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestricti
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
 public import CFSG.Quasithin.Background.D2Tools
 public import CFSG.Quasithin.Background.E2Hyp
@@ -65,7 +63,6 @@ public import CFSG.Quasithin.Background.HTriU3
 public import CFSG.Quasithin.Background.HZ82Base
 public import CFSG.Quasithin.Background.InternalSecReal
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -102,10 +99,11 @@ public import CFSG.Quasithin.Vol2.Ch9L34Norm9
 public import CFSG.Sporadic.He
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Walter.JRFacts
-public import CFSG.Walter.PSL2Facts
 public import Certificates.Kernel.J4Count.Prim
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+public import CFSG.Walter.PSL2Facts.FieldAut
 
 public section
 
@@ -232,7 +230,7 @@ theorem char2_branch_false
       intro a _ b _
       rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_commute]
       exact hcomm a b
-    have htop := commutator_eq_top_of_surjective (QuotientGroup.mk' Q)
+    have htop := perfect_map_of_surjective (QuotientGroup.mk' Q)
       (QuotientGroup.mk'_surjective Q) hperf
     rw [htop] at hcomm'
     obtain ⟨x, hx⟩ := exists_ne (1 : L ⧸ Q)

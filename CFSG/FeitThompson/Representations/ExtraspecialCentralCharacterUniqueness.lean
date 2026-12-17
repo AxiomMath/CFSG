@@ -87,7 +87,7 @@ theorem nonempty_equiv_of_weightVector (hP : IsExtraspecial p P) {hZB : Subgroup
     rw [hb₁i, apply_mul_apply_eq_smul hv₁ hmem, map_smul, ← hb₁j, hf, hb₂j]
   have hR : (ρ₂ g) (f (b₁ i)) = (lam ⟨(T j)⁻¹ * (g * T i), hmem⟩ : k) • ρ₂ (T j) v₂ := by
     rw [hf, hb₂i, apply_mul_apply_eq_smul hv₂ hmem]
-  simpa only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe]
+  simpa only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap]
     using hL.trans hR.symm
 
 theorem nonempty_equiv_of_centerChar (hP : IsExtraspecial p P) (hZB : Subgroup.center P ≤ B)

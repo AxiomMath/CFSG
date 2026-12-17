@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -139,16 +140,6 @@ theorem eq_of_mul_self_eq_one_of_card_four (R : Subgroup Λ) (hR : Nat.card R = 
   · rw [hvc, hl, zpow_add, zpow_mul, zpow_two, hu2, one_zpow, one_mul, zpow_one]
 
 
-omit [Finite Λ] in
-theorem le_normalizer_of_conj_mem {P R : Subgroup Λ} (hn : ∀ p ∈ P, ∀ r ∈ R, p * r * p⁻¹ ∈ R) :
-    P ≤ Subgroup.normalizer (R : Set Λ) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => hn g hg h hh, fun hh => ?_⟩
-  have := hn g⁻¹ (P.inv_mem hg) _ hh
-  simpa [mul_assoc] using this
-
 theorem lam_B (hinv : NoInvCommNine Λ) (P R : Subgroup Λ) (hP : Nat.card P = 9)
     (hR2 : IsPGroup 2 R) (hn : ∀ p ∈ P, ∀ r ∈ R, p * r * p⁻¹ ∈ R) (j : ℕ)
     (hj : Nat.card R = 2 ^ (2 * j + 1)) : False := by
@@ -197,7 +188,7 @@ theorem lam_A (hΛ : SmallFacts Λ) (P R : Subgroup Λ) (hP : Nat.card P = 9) (h
     simpa using ha
   have ha1 : 1 ≤ a := Nat.pos_of_ne_zero ha0
   rw [ha] at hmod
-  have hPN : P ≤ Subgroup.normalizer (R : Set Λ) := le_normalizer_of_conj_mem hn
+  have hPN : P ≤ Subgroup.normalizer (R : Set Λ) := le_normalizer_of_forall_conj hn
   interval_cases a
   · exact absurd hmod (by decide)
   ·

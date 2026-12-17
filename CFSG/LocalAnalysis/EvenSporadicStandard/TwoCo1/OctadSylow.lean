@@ -178,18 +178,6 @@ theorem fixed_word_mem
   rw [sylowGens, getElem!_toArray_eq_getD]
   rfl
 
-theorem exists_basis_separating : ∀ i j : Fin 24, i ≠ j → ∃ k : Fin 12, B k i ≠ B k j := by
-  decide
-
-theorem eq_one_of_forall_permC {p : AutPerm} (h : ∀ b : C, permC p b = b) : p = 1 := by
-  refine Subtype.ext (Equiv.ext fun i => ?_)
-  by_contra hne
-  obtain ⟨k, hk⟩ := exists_basis_separating i ((p : Equiv.Perm (Fin 24)) i) (Ne.symm hne)
-  have := congrArg (fun x : C => (x : Fin 24 → ZMod 2) ((p : Equiv.Perm (Fin 24)) i))
-    (h ⟨B k, B_mem_C k⟩)
-  simp only [coe_permC, permWord_apply] at this
-  exact hk this
-
 theorem gO_mul_comm_iff (a b : C) (p : AutPerm) :
     gO b * (gO a * PO p) = (gO a * PO p) * gO b ↔ (permC p).symm b = b := by
   have h1 : gO b * (gO a * PO p) = gO (b + a) * PO p := by rw [← mul_assoc, gO_add']

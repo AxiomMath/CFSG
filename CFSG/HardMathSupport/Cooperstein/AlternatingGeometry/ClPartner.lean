@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.IndexTwoBlockUniqueness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -68,11 +69,6 @@ theorem partnerFn_partnerFn (hW : IsPGroup 2 W) (x : Ω) : partnerFn W (partnerF
   · have hm := swap_partnerFn_mem h
     refine partnerFn_eq hW h ?_
     rw [swap_comm]; exact hm
-
-theorem swap_conj_mem {w : Perm Ω} (hw : w ∈ W) {x y : Ω} (h : swap x y ∈ W) :
-    swap (w x) (w y) ∈ W := by
-  rw [swap_apply_apply]
-  exact W.mul_mem (W.mul_mem hw h) (W.inv_mem hw)
 
 theorem partnerFn_apply_of_mem (hW : IsPGroup 2 W) {w : Perm Ω} (hw : w ∈ W) (x : Ω) :
     partnerFn W (w x) = w (partnerFn W x) := by

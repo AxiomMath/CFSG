@@ -3,22 +3,13 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieU4E5
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieU4E4
 import CFSG.LocalAnalysis.GLTheoremA.S4.Lemma49i
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.LevelLieU4E
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
-
-theorem coprime_core3 {G : Type} [Group G] [Finite G] (X : Subgroup G) :
-    Nat.Coprime 3 (Nat.card ↥(GLAPPrimeCore 3 ↥X)) := by
-  have h := CFSG.HardMathSupport.Solomon.Coordinator.i183_coprime_card_glaPPrimeCoreOf
-    Nat.prime_three X
-  have hc : Nat.card ↥(GLAPPrimeCoreOf 3 X) = Nat.card ↥(GLAPPrimeCore 3 ↥X) := by
-    unfold GLAPPrimeCoreOf
-    exact Nat.card_congr (Subgroup.equivMapOfInjective _ _ X.subtype_injective).toEquiv.symm
-  rw [hc] at h
-  exact h
 
 theorem eq_of_contains_normal {G : Type} [Group G] [Finite G] {X I N : Subgroup G}
     (hI : GLAPComponent 3 X I) (hNX : N ≤ X) (hNn : ∀ g ∈ X, ∀ n ∈ N, g * n * g⁻¹ ∈ N)
@@ -152,15 +143,6 @@ noncomputable def W1equivW0 : ↥W1 ≃* ↥W0 :=
     (MonoidHom.ofInjective (blockEmb_injective (K := K) (p := 2) (f := 3)
       (by norm_num : 0 + 2 ≤ 4)))
 
-theorem not_isMulCommutative_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (hH : ¬ IsMulCommutative H) : ¬ IsMulCommutative G := by
-  intro hG
-  apply hH
-  exact ⟨⟨fun a b => by
-    have := hG.is_comm.comm (e.symm a) (e.symm b)
-    have h2 := congrArg e this
-    simpa using h2⟩⟩
-
 theorem goodCent_c022 (ζ : K) (hζ : IsPrimitiveRoot ζ 3) : GoodCent (c022 ζ hζ) := by
   intro I hI
   have hIC : I ≤ Subgroup.centralizer ({c022 ζ hζ} : Set SU4) := hI.1
@@ -218,7 +200,7 @@ theorem goodCent_c022 (ζ : K) (hζ : IsPrimitiveRoot ζ 3) : GoodCent (c022 ζ 
       exact h2
     · let e : ↥I ≃* ↥W0 := (MonoidHom.ofInjective hρinj).trans (MulEquiv.subgroupCongr h)
       have : IsSimpleGroup ↥I := e.isSimpleGroup
-      have hnc : ¬ IsMulCommutative ↥I := not_isMulCommutative_of_mulEquiv e not_isMulCommutative_W0
+      have hnc : ¬ IsMulCommutative ↥I := not_comm_of_mulEquiv e not_isMulCommutative_W0
       have h3 : 3 ∣ Nat.card ↥I := by
         rw [Nat.card_congr e.toEquiv]
         exact three_dvd_W0
@@ -243,7 +225,7 @@ theorem goodCent_c022 (ζ : K) (hζ : IsPrimitiveRoot ζ 3) : GoodCent (c022 ζ 
           exact hy
         exact hm.1
     have hnc1 : ¬ IsMulCommutative ↥W1 :=
-      not_isMulCommutative_of_mulEquiv W1equivW0 not_isMulCommutative_W0
+      not_comm_of_mulEquiv W1equivW0 not_isMulCommutative_W0
     have h31 : 3 ∣ Nat.card ↥W1 := by
       rw [Nat.card_congr W1equivW0.toEquiv]
       exact three_dvd_W0

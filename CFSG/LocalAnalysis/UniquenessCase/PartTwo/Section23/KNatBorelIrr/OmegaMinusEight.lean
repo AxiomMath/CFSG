@@ -9,7 +9,6 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNatBorelIrr.OmegaMin
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNatBorelIrr.RootTransfer
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KAdj.O8mParabolic
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
@@ -32,17 +31,14 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Quasithin.Background.A1bGroups
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Module
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -97,12 +93,10 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
 import CFSG.Models.Transport
 import CFSG.Open.SplitBNPair
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.Quasithin.Background.A3Structure318Red
 import CFSG.Quasithin.Background.B216Quotient
 import CFSG.Quasithin.Background.B5FinOut
 import CFSG.Quasithin.Background.C1GNSolvConnect
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E3OffenderB
 import CFSG.Quasithin.Background.F420Orders
@@ -169,8 +163,8 @@ import CFSG.Sporadic.Recognition.JankoWongPSLNine
 import CFSG.Sporadic.Schreier.M11
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -181,9 +175,6 @@ open CFSG.Open CFSG.AGLEmbedding.LeviBlock CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit
   CFSG.LocalAnalysis.UniquenessCase.UC22.KAdjE
 open scoped MatrixGroups
-
-theorem orthCuts_zero_two_three : OrthCuts 3 (![0, 2, 3] : Fin 3 → ℕ) :=
-  ⟨Fin.strictMono_iff_lt_succ.2 (by decide), rfl, by decide⟩
 
 section Root
 

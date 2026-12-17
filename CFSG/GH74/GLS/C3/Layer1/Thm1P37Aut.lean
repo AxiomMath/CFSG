@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1AutL2
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -87,13 +88,6 @@ theorem le_sup_zpowers_of_notation (hF : L2Field F) {e' : K ≃* L2 F} (N : L2No
   · rw [hgq]
     exact mul_mem (Subgroup.mem_sup_left hqP) (Subgroup.mem_sup_right (mem_zpowers σ))
 
-theorem exists_mul_of_mem_sup_of_le_normalizer {X : Type*} [Group X] {N H : Subgroup X}
-    (h : H ≤ normalizer (N : Set X)) {x : X} (hx : x ∈ N ⊔ H) : ∃ n ∈ N, ∃ k ∈ H, x = n * k := by
-  have h1 : x ∈ ((N ⊔ H : Subgroup X) : Set X) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left N H h] at h1
-  obtain ⟨n, hn, k, hk, hnk⟩ := h1
-  exact ⟨n, hn, k, hk, hnk.symm⟩
-
 @[expose] def AutLevelJ (Kb : Type) [Group Kb] : Prop :=
   ∀ B : Subgroup (MulAut Kb), IsPGroup 2 ↥B → IsSylowOf 2 (B ⊓ innAut Kb) (innAut Kb) →
     ∀ E : Subgroup (MulAut Kb), E ≤ B → IsElementaryAbelian 2 ↥E → 8 ≤ Nat.card ↥E →
@@ -173,7 +167,7 @@ theorem autLevelJ_of_L2
         refine ⟨fun hw => hconj r hrT w hw, fun hw => ?_⟩
         have := hconj r⁻¹ ((N.T : Subgroup (MulAut K)).inv_mem hrT) _ hw
         simpa [mul_assoc] using this
-      obtain ⟨q, hq, r, hr, hτ'⟩ := exists_mul_of_mem_sup_of_le_normalizer hRN h1
+      obtain ⟨q, hq, r, hr, hτ'⟩ := exists_mul_of_sup hRN h1
       refine ⟨q, by rw [← hPeq]; exact hq, ?_⟩
       rw [hτ']
       simpa using hr

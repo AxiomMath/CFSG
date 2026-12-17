@@ -1,11 +1,11 @@
 module
 
-public import CFSG.Sporadic.Co2Schreier.WitCheck
-public import CFSG.Sporadic.Co2Schreier.SylowCheck
 public import Certificates.Data.CFSGNative.HS.SmallF2
-public meta import CFSG.Sporadic.Co2Schreier.WitCheck
-public meta import CFSG.Sporadic.Co2Schreier.SylowCheck
 public meta import Certificates.Data.CFSGNative.HS.SmallF2
+public import CFSG.Sporadic.Co2Schreier.ChainCheck
+public meta import CFSG.Sporadic.Co2Schreier.ChainCheck
+public import Certificates.Certificate2059
+public meta import Certificates.Certificate2059
 
 public section
 

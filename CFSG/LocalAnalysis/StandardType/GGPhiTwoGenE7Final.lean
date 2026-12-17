@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGPhiTwoGenE7Glue
 public import CFSG.LieType.Chevalley.GraphFixedF4GroupDescent
 public import CFSG.RankThree.PartOne.KE.CTLangData
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE7
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -33,7 +34,7 @@ theorem iSup_phiTwoComp_eq_top_E7
   have w0_smul_single : ∀ i : Fin Tag.E7.rank,
       w0 • (Pi.single i 1 : Fin Tag.E7.rank → ℤ) = -Pi.single i 1 := by
     intro i
-    fin_cases i <;> (rw [hw0, wordProd_smul]; decide +kernel)
+    fin_cases i <;> (rw [hw0, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; decide +kernel)
   have w0_neg : ∀ v : Fin Tag.E7.rank → ℤ, w0 • v = -v := by
     intro v
     have h : CFSG.LieType.RootSystem.weylAction (isFiniteType_cartan .E7) w0 =
@@ -135,8 +136,8 @@ theorem iSup_phiTwoComp_eq_top_E7
     have hnv_eq : canonicalRep (coxeterSystem .E7) (AlgebraicClosure K)
           ((coxeterSystem .E7).wordProd e7Word) =
         (e7Word.map (fun i => weylElt .E7 (AlgebraicClosure K) i 1)).prod :=
-      CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_wordProd_of_charTwo
-        (τ := .E7) (M := AlgebraicClosure K) e7Word
+      RankThree.PartOne.KE.qplus_canonicalRep_wordProd
+        (τ := .E7) (K := AlgebraicClosure K) e7Word
     rw [hcoeeq, hnv_eq, map_list_prod, List.map_map]
     exact congrArg List.prod (List.map_congr_left fun i _ =>
       baseChangeGL_weylElt_one (τ := .E7) (algebraMap K (AlgebraicClosure K)) i)
@@ -148,10 +149,10 @@ theorem iSup_phiTwoComp_eq_top_E7
     exact CFSG.RankThree.PartOne.KE.frobenius_canonicalRep (τ := .E7) Fr
       ((coxeterSystem .E7).wordProd e7Word)
   have hnw_nv : nw * nv = nv * nw := by
-    have h1 := CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo
-      (τ := .E7) (M := AlgebraicClosure K) w ((coxeterSystem .E7).wordProd e7Word)
-    have h2 := CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo
-      (τ := .E7) (M := AlgebraicClosure K) ((coxeterSystem .E7).wordProd e7Word) w
+    have h1 := KG87B.canonicalRep_mul_two
+      (τ := .E7) (K := AlgebraicClosure K) w ((coxeterSystem .E7).wordProd e7Word)
+    have h2 := KG87B.canonicalRep_mul_two
+      (τ := .E7) (K := AlgebraicClosure K) ((coxeterSystem .E7).wordProd e7Word) w
     have h3 : w * ((coxeterSystem .E7).wordProd e7Word) =
         ((coxeterSystem .E7).wordProd e7Word) * w := (hcent _).symm
     rw [← h1, ← h2, h3]
@@ -266,7 +267,7 @@ theorem iSup_phiTwoComp_eq_top_E7
     rw [hu]; group
   have hAconj : (e7A1D6 K).map (MulAut.conj h').toMonoidHom =
       (e7A1D6 K).map (MulAut.conj N).toMonoidHom := by
-    rw [eh, mulAut_conj_mul_toMonoidHom, ← Subgroup.map_map, hAu]
+    rw [eh, conj_mul_toMonoidHom, ← Subgroup.map_map, hAu]
   have hn : (e7A1D6 K).map (MulAut.conj N).toMonoidHom ≤ Mz := by
     rw [← hAconj]; exact h_le
   have hztop : Mz = ⊤ :=

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.F918N0
 public import CFSG.Quasithin.Background.A1cModuleHomog
 public import CFSG.Quasithin.Background.F918P1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,13 +21,6 @@ theorem n2_modFix_eq (Mp : Subgroup (MulAut W)) (VT : Subgroup W) :
   ext w
   simp only [XMod.mem_fixed, Subgroup.mem_inf, mem_fixV, Subtype.forall]
   rfl
-
-private theorem n2_le_stabSub {Y : Subgroup (MulAut W)} {U : Subgroup W}
-    (h : ∀ g ∈ Y, ∀ u ∈ U, g u ∈ U) : Y ≤ stabSub U := by
-  intro g hg u
-  refine ⟨fun hu => ?_, h g hg u⟩
-  have := h g⁻¹ (Y.inv_mem hg) _ hu
-  simpa using this
 
 @[expose] noncomputable def n2Iota (Mp : Subgroup (MulAut W)) (VT : Subgroup W) :
     Sec VT (VT ⊓ fixV Mp) →* W ⧸ modFix Mp VT :=
@@ -228,23 +223,11 @@ private theorem n2_fixed_sSup_eq_bot {S : Set (Subgroup Q)} (hfin : S.Finite) (h
     rw [hu1, hv1, mul_one]
     exact Subgroup.one_mem _
 
-omit [CommGroup Q] [MulDistribMulAction A Q] in
-private theorem n2_comm_of_sq_eq_one {G : Type*} [Group G] (h : ∀ g : G, g ^ 2 = 1) (a b : G) :
-    a * b = b * a := by
-  have hinv : ∀ g : G, g⁻¹ = g := fun g => inv_eq_of_mul_eq_one_left (by rw [← sq, h])
-  calc a * b = (a * b)⁻¹ := (hinv _).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [hinv a, hinv b]
-
 end General
 
 section Std
 
 variable {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
-
-private theorem n2_hTX (hD : D3Std M Mp T L V) : T ≤ Subgroup.normalizer (Mp : Set (MulAut W)) := by
-  rw [hD.hyp.Mp_eq]
-  exact le_normalizer_conjClosure L T
 
 omit [Finite W] in
 private theorem n2_hW (T : Subgroup (MulAut W)) (V : Subgroup W) :
@@ -261,15 +244,15 @@ private theorem n2_invVT (hD : D3Std M Mp T L V) :
 
 theorem n2_Mp_le (hD : D3Std M Mp T L V) :
     Mp ≤ stabSub (orbSup T V) ⊓ stabSub (orbSup T V ⊓ fixV Mp) := by
-  refine le_inf (n2_le_stabSub (n2_invVT hD)) (n2_le_stabSub fun g hg w hw => ?_)
+  refine le_inf (RonanD34.leStab_of_inv (n2_invVT hD)) (RonanD34.leStab_of_inv fun g hg w hw => ?_)
   rw [hw.2 g hg]
   exact hw
 
 theorem n2_T_le (hD : D3Std M Mp T L V) :
     T ≤ stabSub (orbSup T V) ⊓ stabSub (orbSup T V ⊓ fixV Mp) := by
-  refine le_inf (le_stabSub_orbSup T V) (n2_le_stabSub fun t ht w hw =>
+  refine le_inf (le_stabSub_orbSup T V) (RonanD34.leStab_of_inv fun t ht w hw =>
     ⟨mem_orbSup_of_mem_map ht hw.1, fun x hx => ?_⟩)
-  have h1 : (t⁻¹ * x * t) w = w := hw.2 _ (inv_conj_mem_of_mem_normalizer (n2_hTX hD ht) hx)
+  have h1 : (t⁻¹ * x * t) w = w := hw.2 _ (Asc94.conj_mem_of_normalizer (n2_hTX hD ht) hx)
   calc x (t w) = t ((t⁻¹ * x * t) w) := by simp [MulAut.mul_apply]
     _ = t w := by rw [h1]
 
@@ -483,7 +466,7 @@ theorem z35m_nontriv (hD : D3Std M Mp T L V)
     simpa [mul_assoc] using this
   obtain ⟨-, -, a, b, hab⟩ := hD.hyp.quasi
   apply hab
-  apply n2_comm_of_sq_eq_one
+  apply gold_comm_of_sq_eq_one
   intro z
   induction z using QuotientGroup.induction_on with
   | H z =>

@@ -4,6 +4,7 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalTwisted
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalizedStatements
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.TwistedOrders
 import CFSG.RankThree.Classical2.TwistedE6RationalOrder
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -82,7 +83,7 @@ theorem nonLocalized_twistedE6_of_ne
   obtain ⟨fr, hfr, -⟩ := finite_field_automorphism_fixed_field_cardinality hℓ
     (Nat.mul_pos (Nat.mul_pos (by norm_num) hd) hp.pos) hK
   obtain ⟨ε, hε⟩ : ∃ ε : K ≃+* K, ∀ c, ε c = c ^ ℓ ^ (d * (p + 1)) :=
-    ⟨fr ^ (d * (p + 1)), fun c => ringAut_pow_apply_of_frobenius hfr (d * (p + 1)) c⟩
+    ⟨fr ^ (d * (p + 1)), fun c => pow_apply_eq_pow_of_frobenius hfr (d * (p + 1)) c⟩
   obtain ⟨-, hk, hJC, -, -, hsJ, -⟩ :=
     twisted_E6_canonical_odd_field_derived_subgroup_and_pointwise_centralizer hℓ hd
       (by omega : 3 ≤ p) hpodd K hK κ hκ σ hσ σ₀ hσ₀ ε hε

@@ -54,6 +54,8 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterL4Model
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterSp4Model
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -75,13 +77,6 @@ variable {p f : ℕ} [Fact p.Prime]
 
 local notation "Q₄" => quadPlus 4 (GaloisField p f)
 local notation "θ₄" => spinAction (quadPlus 4 (GaloisField p f))
-
-theorem map_center_aut {H : Type*} [Group H] (σ : H ≃* H) {c : H}
-    (hc : c ∈ Subgroup.center H) : σ c ∈ Subgroup.center H := by
-  rw [Subgroup.mem_center_iff] at hc ⊢
-  intro y
-  obtain ⟨y', rfl⟩ := σ.surjective y
-  rw [← map_mul, ← map_mul, hc y']
 
 
 theorem exists_lift_isometry (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {X : Type} [Group X]
@@ -143,7 +138,7 @@ theorem exists_lift_isometry (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {X : Type} [Grou
       congr 1
       exact Subgroup.mem_center_iff.mp hkc m
     have hσg' : σ g' = g' := Subtype.ext (by rw [hσc]; exact hs'F)
-    have hσgkc := map_center_aut σ hgkc
+    have hσgkc := mulEquiv_mem_center σ hgkc
     have hcen : g⁻¹ * σ g ∈ Subgroup.center ↥ψ.range := by
       rw [hgdec, map_mul, hσg']
       have : (g' * gk)⁻¹ * (g' * σ gk) = gk⁻¹ * σ gk := by group

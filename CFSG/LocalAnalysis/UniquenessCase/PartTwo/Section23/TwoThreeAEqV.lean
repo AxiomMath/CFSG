@@ -130,7 +130,7 @@ theorem Ctx23L.A_eq_V_of_commutator_le {D : Data G} {Ch : Choice2011 G}
   have haux := fixed_le_of_odd_index hV hXV hAV hXA hSX hodd hc
   rw [fixed_L_eq_bot c, sup_bot_eq] at haux
   have hZle : D.Z ≤ c.V ⊓ Subgroup.centralizer ((D.T ⊓ c.L : Subgroup G) : Set G) := by
-    refine le_inf (uc22p22v_le_conjClosure c.N D.Z) ?_
+    refine le_inf (InS3.Campbell340.le_conjClosure_self c.N D.Z) ?_
     exact ((omegaOneCenterIn_le_inf_centralizer D.T).trans inf_le_right).trans
       (Subgroup.centralizer_le inf_le_left)
   have hZA : D.Z ≤ A := hZle.trans haux
@@ -185,7 +185,7 @@ theorem Ctx23L.mParam_V_le {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     (h1A : S23_1A D Ch) (h1930 : H1930 D) (hVne : c.V ≠ ⊥) :
     mBar c.N ⊥ c.V (isElemAbelian_V_basic c) ≤ c.n + 1 := by
   have hV : IsElemAbelian 2 c.V := isElemAbelian_V_basic c
-  have hZleV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZleV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   have heq : c.V = conjClosure c.N (c.V ⊓ D.Z) := by
     rw [inf_eq_right.mpr hZleV]
     rfl

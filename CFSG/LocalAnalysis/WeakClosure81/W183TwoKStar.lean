@@ -14,12 +14,6 @@ private theorem w183b5_center_eq_bot {G : Type*} [Group G] {L : Subgroup G} {S :
   have : Subsingleton (Subgroup.center ↥L) := (Subgroup.centerCongr e).toEquiv.subsingleton
   exact Subgroup.eq_bot_of_subsingleton (Subgroup.center ↥L)
 
-private theorem w183b5_isQuasisimple_of_simple (S : Type*) [Group S] [IsSimpleGroup S]
-    (hSnc : ∃ u v : S, u * v ≠ v * u) : CFSG.Open.IsQuasisimple S := by
-  let : Group.IsPerfect S :=
-    ⟨CFSG.ComponentClassification.Helpers.commutator_eq_top S hSnc⟩
-  exact CFSG.ComponentClassification.Quasisimple.simple_of_perfect S
-
 theorem kk_eq_bot_of_simple_subnormal {Y : Type} [Group Y] [Finite Y] {Kk P Λ : Subgroup Y}
     (_hKn : Kk.Normal) (hPn : P.Normal) (hKP : Kk ≤ P)
     (hKc : Kk ≤ Subgroup.centralizer (P : Set Y))
@@ -52,7 +46,7 @@ theorem kk_eq_bot_of_simple_subnormal {Y : Type} [Group Y] [Finite Y] {Kk P Λ :
     · exact CFSG.Open.IsSubnormal.top_iff.mpr
         (Subgroup.IsSubnormal.map (MulAut.conj y).surjective hΛs)
     · exact CFSG.Open.IsQuasisimple.of_mulEquiv (hA_iso y)
-        (w183b5_isQuasisimple_of_simple S hSnc)
+        (PreuniquenessRankFour.Helpers.nonabelian_simple_isQuasisimple S hSnc)
   have hAleP : ∀ y : Y, A y ≤ P := by
     intro y x hx
     have hx' : x ∈ Λ.map (MulAut.conj y).toMonoidHom := hx

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S1.TQ3BarVert
 public import CFSG.GH74.Generic.S1.TQ3BarGeom
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -23,7 +25,7 @@ theorem kl3_inf_center_eq_bot {M : Type} [Group M] {F : Type} [Field F] [Finite 
     have h3 := congrArg e h2
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h3
     exact h3
-  rw [center_sl3_three hF3, Subgroup.mem_bot] at hc
+  rw [center_sl3_eq_bot hF3, Subgroup.mem_bot] at hc
   have : (⟨x, hxP⟩ : P) = 1 := e.injective (by rw [hc, map_one])
   exact (Subgroup.mem_bot).2 (congrArg Subtype.val this)
 
@@ -133,22 +135,6 @@ theorem kl3_eq_one_of_bar {M : Type} [Group M] (hM : Group.IsPerfect M) {α : Mu
       _ = m := by rw [h2, mul_one]
   simpa using this
 
-theorem kl3_comm_mul_central_left {M : Type} [Group M] {g h z : M} (hz : z ∈ center M) :
-    ⁅g * z, h⁆ = ⁅g, h⁆ := by
-  have h1 := Subgroup.mem_center_iff.1 hz h
-  simp only [commutatorElement_def]
-  calc g * z * h * (g * z)⁻¹ * h⁻¹ = g * (z * h) * z⁻¹ * g⁻¹ * h⁻¹ := by group
-    _ = g * (h * z) * z⁻¹ * g⁻¹ * h⁻¹ := by rw [h1]
-    _ = g * h * g⁻¹ * h⁻¹ := by group
-
-theorem kl3_comm_mul_central_right {M : Type} [Group M] {g h z : M} (hz : z ∈ center M) :
-    ⁅g, h * z⁆ = ⁅g, h⁆ := by
-  have h1 := Subgroup.mem_center_iff.1 hz g⁻¹
-  simp only [commutatorElement_def]
-  calc g * (h * z) * g⁻¹ * (h * z)⁻¹ = g * h * (z * g⁻¹) * z⁻¹ * h⁻¹ := by group
-    _ = g * h * (g⁻¹ * z) * z⁻¹ * h⁻¹ := by rw [← h1]
-    _ = g * h * g⁻¹ * h⁻¹ := by group
-
 theorem kl3_eq_top_of_map_eq_top {M : Type} [Group M] (hM : Group.IsPerfect M) {P : Subgroup M}
     (hP : P.map (QuotientGroup.mk' (center M)) = ⊤) : P = ⊤ := by
   have hdec : ∀ m : M, ∃ p ∈ P, ∃ z ∈ center M, m = p * z := by
@@ -166,7 +152,7 @@ theorem kl3_eq_top_of_map_eq_top {M : Type} [Group M] (hM : Group.IsPerfect M) {
     intro a _ b _
     obtain ⟨p, hp, z, hz, rfl⟩ := hdec a
     obtain ⟨q, hq, w, hw, rfl⟩ := hdec b
-    rw [kl3_comm_mul_central_left hz, kl3_comm_mul_central_right hw, commutatorElement_def]
+    rw [commutator_mul_central_left hz, commutator_mul_center_right hw, commutatorElement_def]
     exact P.mul_mem (P.mul_mem (P.mul_mem hp hq) (P.inv_mem hp)) (P.inv_mem hq)
   rw [hM.commutator_eq_top, top_le_iff] at hle
   exact hle

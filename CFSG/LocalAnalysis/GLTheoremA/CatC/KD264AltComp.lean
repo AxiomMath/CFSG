@@ -87,9 +87,9 @@ omit [Finite Y] in
 theorem glaPLayer_ne_bot_of_psi (E : Subgroup Y) (hEB : E ≤ B)
     (τ : alternatingGroup (Fin n)) (hτ : τ ∈ psiImage K hK e hp hp2 hn B hB E)
     (hsupp : ∀ g ∈ psiImage K hK e hp hp2 hn B hB E,
-      (g : Equiv.Perm (Fin n)).support ⊆ (τ : Equiv.Perm (Fin n)).support)
-    (h5 : 5 ≤ n - (τ : Equiv.Perm (Fin n)).support.card)
-    (hpn : p ≤ n - (τ : Equiv.Perm (Fin n)).support.card) :
+      (g : Equiv.Perm (Fin n)).supportFinset ⊆ (τ : Equiv.Perm (Fin n)).supportFinset)
+    (h5 : 5 ≤ n - (τ : Equiv.Perm (Fin n)).supportFinset.card)
+    (hpn : p ≤ n - (τ : Equiv.Perm (Fin n)).supportFinset.card) :
     GLAPLayer p (K ⊓ Subgroup.centralizer (E : Set Y)) ≠ ⊥ := by
   classical
   set P := psiImage K hK e hp hp2 hn B hB E with hP
@@ -104,13 +104,13 @@ theorem glaPLayer_ne_bot_of_psi (E : Subgroup Y) (hEB : E ≤ B)
   rw [centralizer_psiImage_map K hK e hp hp2 hn B hB E hEB] at hmap
   have hne : altFix (τ : Equiv.Perm (Fin n)) ≠ ⊥ := by
     intro hbot
-    obtain ⟨φ⟩ := nonempty_altFix_equiv (m := n - (τ : Equiv.Perm (Fin n)).support.card)
+    obtain ⟨φ⟩ := nonempty_altFix_equiv (m := n - (τ : Equiv.Perm (Fin n)).supportFinset.card)
       (τ : Equiv.Perm (Fin n)) rfl
     have h1 := Nat.card_congr φ.toEquiv
     rw [hbot, Subgroup.card_bot] at h1
-    have : IsSimpleGroup (alternatingGroup (Fin (n - (τ : Equiv.Perm (Fin n)).support.card))) :=
+    have : IsSimpleGroup (alternatingGroup (Fin (n - (τ : Equiv.Perm (Fin n)).supportFinset.card))) :=
       alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact h5)
-    have h2 := Finite.one_lt_card (α := alternatingGroup (Fin (n - (τ : Equiv.Perm (Fin n)).support.card)))
+    have h2 := Finite.one_lt_card (α := alternatingGroup (Fin (n - (τ : Equiv.Perm (Fin n)).supportFinset.card)))
     omega
   have hne' : (altFix (τ : Equiv.Perm (Fin n))).map f ≠ ⊥ := by
     intro hb

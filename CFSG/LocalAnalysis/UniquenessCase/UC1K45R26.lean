@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45Setup
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -79,7 +80,7 @@ theorem commutator_commutator_eq_self (c : Ctx45 p G D) {S : Subgroup G}
   intro s hs s' hs'
   obtain ⟨a, ha, z, hz, rfl⟩ := eq_commutator_mul_center c hSup hSH hs
   obtain ⟨a', ha', z', hz', rfl⟩ := eq_commutator_mul_center c hSup hSH hs'
-  rw [CFSG.ComponentClassification.RankTwoAlt.commutatorElement_mul_central hz hz']
+  rw [commutatorElement_mul_center hz hz']
   exact Subgroup.commutator_mem_commutator ha ha'
 
 theorem commutator_subtype_eq_top (c : Ctx45 p G D) {S : Subgroup G}
@@ -279,7 +280,7 @@ theorem sup_commutator_xof_eq_top (c : Ctx45 p G D) {S : Subgroup G}
   intro g _ g' _
   obtain ⟨m, hm, z, hz, rfl⟩ := exists_sup_commutator_xof_mul_center c hH hSH hSup g
   obtain ⟨m', hm', z', hz', rfl⟩ := exists_sup_commutator_xof_mul_center c hH hSH hSup g'
-  rw [CFSG.ComponentClassification.RankTwoAlt.commutatorElement_mul_central hz hz']
+  rw [commutatorElement_mul_center hz hz']
   exact Subgroup.commutator_le_self _ (Subgroup.commutator_mem_commutator hm hm')
 
 theorem r2_H_eq_X (c : Ctx45 p G D)

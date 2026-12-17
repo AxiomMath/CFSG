@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32A722b
 public import CFSG.Quasithin.Background.F9Dual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -32,19 +34,6 @@ theorem comm_mem_of_mem_o2z {Y : Subgroup G} {x : G} (hx : x ∈ L32A.o2z Y) {y 
     group
   rw [e2] at h3
   simpa using inv_mem h3
-
-omit [Finite G] in
-theorem o2z_le (Y : Subgroup G) : L32A.o2z Y ≤ Y := Subgroup.map_subtype_le _
-
-omit [Finite G] in
-theorem eq_one_of_isPGroup {X : Subgroup G} (hX : IsPGroup 2 ↥X) {x : G} (hx : x ∈ X)
-    (hx3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨n, hn⟩ := hX ⟨x, hx⟩
-  have h2n : x ^ (2 ^ n) = 1 := by simpa using congrArg Subtype.val hn
-  have h1 : orderOf x = 1 := Nat.eq_one_of_dvd_coprimes
-    (Nat.Coprime.pow_right n (by norm_num : Nat.Coprime 3 2)) (orderOf_dvd_of_pow_eq_one hx3)
-    (orderOf_dvd_of_pow_eq_one h2n)
-  exact orderOf_eq_one_iff.mp h1
 
 omit [Finite G] in
 theorem eq_or_eq_of_fpf_four {Y M X : Subgroup G} (hYM : Y ≤ M) (hMX : M ≤ X)
@@ -146,7 +135,7 @@ theorem c_mem_o2z (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
 
 theorem l1_le_k (C : Ctx722 G T L V H γ γ' g k) : L32A.l1 T L V ≤ oTwoUpper H := by
   rw [C.l1_eq]
-  exact (oTwoUpper_le _).trans (o2z_le _)
+  exact (oTwoUpper_le _).trans (R727.o2z_le _)
 
 theorem l1_le_h (C : Ctx722 G T L V H γ γ' g k) : L32A.l1 T L V ≤ H :=
   (l1_le_k C).trans (oTwoUpper_le H)
@@ -163,7 +152,7 @@ theorem comm_c_mem_p (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) {y 
 
 theorem c_not_mem_p (D : Data T L V θ c) : c ∉ pCoreOf 2 (oTwoUpper H) := fun h => by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact D.c_ne (eq_one_of_isPGroup (pCoreOf_isPGroup 2 _) h D.c3)
+  exact D.c_ne (eq_one_of_pow_three (pCoreOf_isPGroup 2 _) h D.c3)
 
 theorem fpf_u (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
     ∀ u ∈ fsuU T V, c * u * c⁻¹ * u⁻¹ ∈ fsuV1 T V → u ∈ fsuV1 T V := by
@@ -173,13 +162,13 @@ theorem fpf_u (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
   have hcV : ∀ v ∈ fsuV1 T V, c * v * c⁻¹ ∈ fsuV1 T V := fun v hv => by
     rw [conj_v1 C hcH hv]; exact hv
   have hUV : fsuU T V ≤ Subgroup.normalizer (fsuV1 T V : Set G) := fun u hu =>
-    mem_normalizer_of_forall_conj (Q := fsuU T V) (fun q hq v hv => by
+    GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm (M := fsuU T V) (fun q hq v hv => by
       rw [conj_v1 C (u_le_h C hq) hv]; exact hv) hu
   have hF := mem_cfix_sup_iff D.c3 v1_le_u hV3 hcV hUV
   have hKF : oTwoUpper H ≤ Subgroup.normalizer
       ((cfix c (fsuU T V) ⊔ fsuV1 T V : Subgroup G) : Set G) := by
     intro y hy
-    refine mem_normalizer_of_forall_conj (Q := oTwoUpper H) (fun y hy u hu => ?_) hy
+    refine GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm (M := oTwoUpper H) (fun y hy u hu => ?_) hy
     obtain ⟨huU, hcu⟩ := (hF u).mp hu
     have hyH : y ∈ H := oTwoUpper_le H hy
     rw [hF]
@@ -296,7 +285,7 @@ theorem u_le_p (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
     F7.commutator_le_inf_of_normalizes hUL hLU
   have h2 : fsuU T V ⊓ L32A.l1 T L V ≤ pCoreOf 2 (L32A.l1 T L V) := by
     refine le_pCoreOf_of_le_normalizer inf_le_right
-      (F7.le_normalizer_inf hLU Subgroup.le_normalizer) fun x => ⟨1, Subtype.ext ?_⟩
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hLU Subgroup.le_normalizer) fun x => ⟨1, Subtype.ext ?_⟩
     simpa using F7.isElemAbelian_pow_eq_one D.elem_u x.2.1
   rw [C.o2_l1] at h2
   rw [← C.u_comm]
@@ -352,39 +341,18 @@ theorem fpf_ue (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) {u : G}
     u ∈ ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ :=
   mem_of_comm_mem C D (v1_le_e C) (e_le_u C D) (fun _ he => conj_c_mem_e D he) hu h
 
-omit [Finite G] in
-theorem le_normalizer_of_comm {X Y : Subgroup G} (hYX : Y ≤ X)
-    (hX : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a) : X ≤ Subgroup.normalizer (Y : Set G) :=
-  fun _ hx => mem_normalizer_of_forall_conj (Q := X) (fun q hq y hy => by
-    rw [hX q hq y (hYX hy), mul_inv_cancel_right]; exact hy) hx
-
 theorem u_inf_r (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) :
     fsuU T V ⊓ conjClosure ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ L = ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ := by
   have hEU := e_le_u C D
   rcases eq_or_eq_of_fpf_four (c := c) (Y := ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆)
       (M := fsuU T V ⊓ conjClosure ⁅fsuU T V, pCoreOf 2 (L ⊔ T)⁆ L) (X := fsuU T V)
       (fun e he => ⟨hEU he, le_conjClosure _ L he⟩) inf_le_left
-      C.relIndex_eu (le_normalizer_of_comm hEU fun a ha b hb => u_comm C ha hb)
+      C.relIndex_eu (le_normalizer_of_le_of_comm hEU fun a ha b hb => u_comm C ha hb)
       (fun m hm => ⟨conj_c_mem_u C D hm.1,
         (Subgroup.mem_normalizer_iff.mp (le_normalizer_r D.c_L) m).mp hm.2⟩)
       (fun e he => conj_c_inv_mem_e D he) (fun u hu h => fpf_ue C D hu h) with h | h
   · exact h
   · exact absurd (fun u hu => ((h.symm ▸ hu : u ∈ fsuU T V ⊓ _)).2) (u_not_le_r C D)
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer' {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (X : Set G), ∀ n ∈ Subgroup.centralizer (X : Set G),
-      g * n * g⁻¹ ∈ Subgroup.centralizer (X : Set G) := by
-    intro g hg n hn
-    refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
-    have hx' : g⁻¹ * x * g⁻¹⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-    have h1 := Subgroup.mem_centralizer_iff.mp hn _ hx'
-    calc x * (g * n * g⁻¹) = g * ((g⁻¹ * x * g⁻¹⁻¹) * n) * g⁻¹ := by group
-      _ = g * (n * (g⁻¹ * x * g⁻¹⁻¹)) * g⁻¹ := by rw [h1]
-      _ = g * n * g⁻¹ * x := by group
-  exact mem_normalizer_of_forall_conj (Q := Subgroup.normalizer (X : Set G)) key hg
 
 theorem fpf_pc (C : Ctx722 G T L V H γ γ' g k) (D : Data T L V θ c) {x : G}
     (hx : x ∈ pCoreOf 2 (oTwoUpper H))

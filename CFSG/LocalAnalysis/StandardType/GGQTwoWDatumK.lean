@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoWDatum
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112ClassA
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -126,13 +128,6 @@ theorem reflTransGen (D : GGQ2WDatum 3) (hcard : 3 ≤ Fintype.card D.Λ) :
   rw [TauCeti.diagramGraph_adj] at huv
   obtain ⟨huvne, hc, -⟩ := huv
   exact ⟨huvne, ggQ2wd_cast_ne_zero D hcard huvne hc⟩
-
-private lemma ggQ2wd_reflTransGen_eq {α R : Type*} (r : α → α → Prop) (g : α → R)
-    (hstep : ∀ a b, r a b → g a = g b) {a b : α} (h : Relation.ReflTransGen r a b) :
-    g a = g b := by
-  induction h with
-  | refl => rfl
-  | tail hab hbc ih => exact ih.trans (hstep _ _ hbc)
 
 theorem exists_scalar_of_commute {p : ℕ} [Fact p.Prime] (hp : p = 3) (D : GGQ2WDatum p)
     (u : D.V)
@@ -263,7 +258,10 @@ theorem A_or_E6_of_ker (D : GGQ2WDatum 3)
     exact ⟨k, by omega, e, hA⟩
   · exact (hdet e hB (by rw [CartanMatrix.B_det (by omega)]; exact h2)).elim
   · exact (hdet e hCC (by rw [CartanMatrix.C_det (by omega)]; exact h2)).elim
-  · exact (hdet e hD (by rw [CartanMatrix.D_det (by omega)]; decide)).elim
+  · exact (hdet e hD (by
+      rw [show (CartanMatrix.D n).submatrix Fin.rev Fin.rev =
+          (CartanMatrix.D n).submatrix Fin.revPerm Fin.revPerm from rfl,
+        Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega)]; decide)).elim
   · exact Or.inr ⟨e, hE6⟩
   · exact (hdet e hE7 (by rw [CartanMatrix.E₇_det]; exact h2)).elim
   · refine (hdet e hE8 ?_).elim

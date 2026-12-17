@@ -21,7 +21,7 @@ theorem cubeEnd_diagonal_wedgeBasis (d : Fin 6 → K) (I : powersetCard (Fin 6) 
         fun k => d (enum I k) • ((fun i : Fin 6 => (Pi.single i 1 : Fin 6 → K)) ∘ enum I) k := by
     funext k
     ext r
-    simp only [Function.comp_apply, Matrix.toLin'_apply, Matrix.mulVec_single_one, Pi.smul_apply,
+    simp only [Function.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_single_one, Pi.smul_apply,
       smul_eq_mul]
     by_cases hr : r = enum I k
     · subst hr

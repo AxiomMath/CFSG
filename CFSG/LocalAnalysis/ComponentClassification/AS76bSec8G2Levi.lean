@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8G2Root
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalDichotomy
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -36,10 +42,6 @@ theorem open_isQuasisimple_of_surjective (hP : Group.IsPerfect P) (f : P →* Q)
     CFSG.Open.IsQuasisimple P := by
   have := hQ.2
   exact ⟨hP.commutator_eq_top, (centralQuotEquivOfSurjective hP f hf hker).isSimpleGroup⟩
-
-theorem isSimpleGroup_of_psl {S : Type} [Group S] {n p f : ℕ}
-    (h : StatedClassicalModel S .PSL n p f) : IsSimpleGroup S :=
-  (CFSG.LieType.Simplicity.fam_PSL_simplicity _ _ _ _ h).2
 
 end Central
 
@@ -103,7 +105,7 @@ theorem layerCentralizer_eq_leviLift (hψ : IsActionHom A X ψ) {Q : Subgroup G}
         mem_normalizer_leviLift (le_normalizer (mem_inf.1 hc).1) (hN c hc)
     have hq' : CFSG.IsQuasisimple ↥((leviLift ψ S).subgroupOf (A ⊓ centralizer (Q : Set G))) :=
       (AssemblyBPredicates.isQuasisimple_iff_native _).1
-        (isQuasisimple_of_equiv (subgroupOfEquivOfLe hLC).symm hq)
+        (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (subgroupOfEquivOfLe hLC).symm hq)
     have hcomp : CFSG.IsComponent ((leviLift ψ S).subgroupOf (A ⊓ centralizer (Q : Set G))) :=
       ⟨hq', hn.isSubnormal⟩
     intro l hl
@@ -138,7 +140,7 @@ theorem g2Inn_le_range (S : Subgroup (ModGL .G2 K)) :
 
 theorem commutator_g2Inn {S : Subgroup (ModGL .G2 K)} (hSC : S ≤ adjointGroup .G2 K)
     (hS : ⁅S, S⁆ = S) : ⁅g2Inn K S, g2Inn K S⁆ = g2Inn K S := by
-  rw [g2Inn, ← map_commutator, commutator_subgroupOf_eq hSC hS]
+  rw [g2Inn, ← map_commutator, commutator_subgroupOf_self hSC hS]
 
 variable [Finite K]
 
@@ -146,7 +148,7 @@ theorem coe_mem_of_conj_mem_g2Inn
     {S : Subgroup (ModGL .G2 K)}
     {y : ↥(adjointGroup .G2 K)} (h : MulAut.conj y ∈ g2Inn K S) : (y : ModGL .G2 K) ∈ S := by
   obtain ⟨y', hy', hyy'⟩ := h
-  rw [RankTwoHypIIY.conj_injective_of_center_eq_bot
+  rw [conj_injective_of_center_bot
     LieType.Chevalley.center_adjointGroup_eq_bot hyy'] at hy'
   exact mem_subgroupOf.1 hy'
 
@@ -154,7 +156,7 @@ theorem coe_mem_of_conj_mem_g2Inn
     {S : Subgroup (ModGL .G2 K)}
     (hSC : S ≤ adjointGroup .G2 K) : ↥S ≃* ↥(g2Inn K S) :=
   (subgroupOfEquivOfLe hSC).symm.trans (equivMapOfInjective _ _
-    (RankTwoHypIIY.conj_injective_of_center_eq_bot LieType.Chevalley.center_adjointGroup_eq_bot))
+    (conj_injective_of_center_bot LieType.Chevalley.center_adjointGroup_eq_bot))
 
 omit [Finite K] in
 theorem conj_mem_normalizer_g2Inn {S : Subgroup (ModGL .G2 K)} {x : ↥(adjointGroup .G2 K)}
@@ -287,7 +289,7 @@ theorem coe_mem_g2Centralizer
   have h1 := congrArg ψ (Subtype.ext hwx :
     (⟨w * x, mul_mem hwN hxN⟩ : normalizer (A : Set G)) = ⟨x * w, mul_mem hxN hwN⟩)
   rw [psi_mul hwN hxN, psi_mul hxN hwN, hwψ, hy, ← map_mul, ← map_mul] at h1
-  exact congrArg Subtype.val (RankTwoHypIIY.conj_injective_of_center_eq_bot hZ h1)
+  exact congrArg Subtype.val (conj_injective_of_center_bot hZ h1)
 
 end G2Q
 
@@ -350,19 +352,19 @@ theorem g2_layerCentralizer_eq
     obtain ⟨h₂, hh₂, l₂, hl₂, he₂, -⟩ :=
       exists_levi_mul hLH hCdec (coe_mem_g2Centralizer h4 h32 h184 hK4 hc hψ hT hz hy₂.symm)
     show ⁅(y₁ : ModGL .G2 K), (y₂ : ModGL .G2 K)⁆ ∈ L
-    rw [he₁, he₂, RankTwoL3Even.commutatorElement_mul_mul_of_commute
+    rw [he₁, he₂, comm_mul_comm
       (mem_centralizer_iff.1 (hLH hl₂) h₁ hh₁) (mem_centralizer_iff.1 (hLH hl₁) h₂ hh₂)
       (g2TorusR_comm hh₁ hh₂)]
     exact RankTwoL3Even.commutatorElement_mem' hl₁ hl₂
   · exact isQuasisimple_leviLift_of_open hψ (g2Inn_le_range L) (commutator_g2Inn hLC hLperf)
-      (isQuasisimple_of_equiv (g2InnEquiv hLC) hLq)
+      (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (g2InnEquiv hLC) hLq)
 
 omit [Finite K] [CharP K 2] in
 theorem open_isQuasisimple_of_psl {n m : ℕ} (hLperf : ⁅L, L⁆ = L)
     (hLt : StatedClassicalModel (RankTwoStandard.rankTwoQuot L) .PSL n 2 m) :
     CFSG.Open.IsQuasisimple ↥L := by
   have : Group.IsPerfect ↥L := (Subgroup.isPerfect_iff).2 hLperf
-  exact ⟨Group.IsPerfect.commutator_eq_top, isSimpleGroup_of_psl hLt⟩
+  exact ⟨Group.IsPerfect.commutator_eq_top, Quasithin.H13.L32A.isSimpleGroup_of_psl hLt⟩
 
 omit [CharP K 2] in
 theorem odd_card_center_leviLift_g2
@@ -372,12 +374,12 @@ theorem odd_card_center_leviLift_g2
     (hLZ : Odd (Nat.card (center ↥L))) :
     Odd (Nat.card (center ↥(leviLift ψ (g2Inn K L)))) := by
   have hZ := LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hZA' : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hS := g2Inn_le_range (K := K) L
   have hP := commutator_g2Inn hLC hLperf
-  refine AS76b.Lemma22.odd_card_of_forall_orderOf_ne_two fun z hz h2 => ?_
+  refine odd_card_of_no_involution fun z hz h2 => ?_
   have hz2 : z ^ 2 = 1 := by rw [← h2, pow_orderOf_eq_one]
   have hz1 : z ≠ 1 := by
     intro h
@@ -413,15 +415,15 @@ theorem odd_card_center_leviLift_g2
     apply Subtype.ext
     have h := congrArg Subtype.val hyy
     simpa using h
-  have hy1 := RankTwoL3Even.eq_one_of_odd_of_pow_two (RankTwoL3Even.odd_orderOf_of_mem hLZ hyZ) hy2
+  have hy1 := eq_one_of_odd_orderOf (ABGTheoremB.odd_orderOf_of_mem hLZ hyZ) hy2
   have hψz : ψ ⟨z, le_normalizer (leviLift_le z.2)⟩ = 1 := by
     rw [← hy]
     have h1 := congrArg Subtype.val hy1
     have : y = 1 := Subtype.ext h1
     rw [this, map_one]
   have hzK := (hψ.eq_one_iff _).1 hψz
-  have hz' := RankTwoL3Even.eq_one_of_odd_of_pow_two
-    (RankTwoL3Even.odd_orderOf_of_mem hZA' (mem_inf.2 ⟨leviLift_le z.2, hzK⟩)) (k := 1)
+  have hz' := eq_one_of_odd_orderOf
+    (ABGTheoremB.odd_orderOf_of_mem hZA' (mem_inf.2 ⟨leviLift_le z.2, hzK⟩)) (n := 1)
     (by rw [pow_one]; exact congrArg Subtype.val hz2)
   exact hz1 (Subtype.ext hz')
 
@@ -450,7 +452,7 @@ theorem le_sup_leviLift_g2
     (hLC : L ≤ adjointGroup .G2 K) (hLperf : ⁅L, L⁆ = L) (hXcL : rootSubgroup .G2 K g2c ≤ L) :
     T ≤ R ⊔ leviLift ψ (g2Inn K L) := by
   have hZA' : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   intro t ht
   have htN := hc.le_normalizer ht
   obtain ⟨p, hpA, hpR⟩ := hc.exists_aPart h32 h4 h34 ht
@@ -472,7 +474,7 @@ theorem le_sup_leviLift_g2
     exact conj_mem_g2Inn (hXcL (hT t ht htN x hx))
   have h1 : t = p * (t⁻¹ * p)⁻¹ := by group
   rw [h1]
-  exact mul_mem (mem_sup_right hpL) (mem_sup_left (inv_mem hpR))
+  exact mul_mem (Subgroup.mem_sup_right hpL) (Subgroup.mem_sup_left (inv_mem hpR))
 
 end G2Levi
 

@@ -35,16 +35,15 @@ theorem commutator_xPar_d4Root
   have h2 : 2 < (Tag.rootCertificate d4).roots.length := by decide
   have hcheck : RootOps.repCheck d4 22 21 [(1, 1, 2, 1)] = true := by decide +kernel
   have key := commutator_eltElement_of_repCheck (τ := d4)
-    (RootOps.d4_allValid : RootOps.allValid d4 = true) hcheck h2
+    (CertificateChecks.Batch48.d4_allValid : RootOps.allValid d4 = true) hcheck h2
     (α := ⟨d4Root 22, isRoot_d4Root h22⟩) (β := ⟨d4Root 21, isRoot_d4Root h21⟩)
     (RootOps.rootPos_eq h22 rfl) (RootOps.rootPos_eq h21 rfl) s t
   have hr : RootOps.rootAt d4 2 h2 = ⟨Pi.single (nd 2) 1, isRoot_single d4 (nd 2)⟩ :=
     Subtype.ext d4Root_two
   rw [commutatorElement_def, xPar_of_isRoot (isRoot_d4Root h22),
     xPar_of_isRoot (isRoot_d4Root h21), xPar_of_isRoot (isRoot_single d4 (nd 2)), key, hr]
-  congr 1
-  push_cast
-  ring
+  have hc : ((1 : ℤ) : K) * s * t = s * t := by push_cast; ring
+  rw [hc]
 
 section Fundamental
 

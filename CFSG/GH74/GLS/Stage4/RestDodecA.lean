@@ -135,9 +135,6 @@ theorem conjBy_ne_bot {g : G} (hA : A ≠ ⊥) : conjBy g A ≠ ⊥ := fun h =>
   hA ((Subgroup.map_eq_bot_iff_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom) A
     (MulAut.conj g⁻¹).injective).1 h)
 
-theorem card_conjBy (g : G) (A : Subgroup G) : Nat.card ↥(conjBy g A) = Nat.card ↥A :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
 theorem isRoot6_cases {i : ℤ} (hi : IsRoot 6 i) :
     i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = -1 ∨ i = -2 ∨ i = -3 ∨ i = -4 ∨ i = -5 ∨
       i = -6 := by
@@ -350,22 +347,18 @@ theorem act₂_gen (h : Ch6Basics D) {X X' : Subgroup G} (hX : HInv D.H X) (hX' 
 
 theorem rootk_p1 (D : Ch6Notation G) : D.root 1 = conjBy (D.a ^ 0) D.X₁ := by
   rw [root_p1, pow_zero, BNPair.conjBy_one]
-theorem rootk_p2 (D : Ch6Notation G) : D.root 2 = conjBy (D.a ^ 2) D.X₂' := root_p2 D
 theorem rootk_p3 (D : Ch6Notation G) : D.root 3 = conjBy (D.a ^ 1) D.X₁' := by
   rw [root_p3, pow_one]
 theorem rootk_p4 (D : Ch6Notation G) : D.root 4 = conjBy (D.a ^ 0) D.X₂ := by
   rw [root_p4, pow_zero, BNPair.conjBy_one]
-theorem rootk_p5 (D : Ch6Notation G) : D.root 5 = conjBy (D.a ^ 2) D.X₁ := root_p5 D
 theorem rootk_p6 (D : Ch6Notation G) : D.root 6 = conjBy (D.a ^ 1) D.X₂' := by
   rw [root_p6, pow_one]
 theorem rootk_m1 (D : Ch6Notation G) : D.root (-1) = conjBy (D.a ^ 0) D.X₁' := by
   rw [root_m1, pow_zero, BNPair.conjBy_one]
-theorem rootk_m2 (D : Ch6Notation G) : D.root (-2) = conjBy (D.a ^ 2) D.X₂ := root_m2 D
 theorem rootk_m3 (D : Ch6Notation G) : D.root (-3) = conjBy (D.a ^ 1) D.X₁ := by
   rw [root_m3, pow_one]
 theorem rootk_m4 (D : Ch6Notation G) : D.root (-4) = conjBy (D.a ^ 0) D.X₂' := by
   rw [root_m4, pow_zero, BNPair.conjBy_one]
-theorem rootk_m5 (D : Ch6Notation G) : D.root (-5) = conjBy (D.a ^ 2) D.X₁' := root_m5 D
 theorem rootk_m6 (D : Ch6Notation G) : D.root (-6) = conjBy (D.a ^ 1) D.X₂ := by
   rw [root_m6, pow_one]
 
@@ -416,11 +409,11 @@ theorem Ch6Basics.rootOrdersG2 (h : Ch6Basics D) (hq : D.q₁ = D.q₂) :
   intro i h1 h6
   interval_cases i
   · rw [root_p1, h.card_X₁, hq]
-  · rw [root_p2, DodecA.card_conjBy, h.card_X₂']
-  · rw [root_p3, DodecA.card_conjBy, h.card_X₁', hq]
+  · rw [root_p2, card_conjBy', h.card_X₂']
+  · rw [root_p3, card_conjBy', h.card_X₁', hq]
   · rw [root_p4, h.card_X₂]
-  · rw [root_p5, DodecA.card_conjBy, h.card_X₁, hq]
-  · rw [root_p6, DodecA.card_conjBy, h.card_X₂']
+  · rw [root_p5, card_conjBy', h.card_X₁, hq]
+  · rw [root_p6, card_conjBy', h.card_X₂']
 
 theorem Ch6Basics.rootOrdersD4 (h : Ch6Basics D) (hq : D.q₁ = D.q₂ ^ 3) :
     RootOrdersD4 D.root D.q₂ := by
@@ -429,15 +422,15 @@ theorem Ch6Basics.rootOrdersD4 (h : Ch6Basics D) (hq : D.q₁ = D.q₂ ^ 3) :
   interval_cases i
   · rw [root_p1, h.card_X₁, hq]
     simp
-  · rw [root_p2, DodecA.card_conjBy, h.card_X₂']
+  · rw [root_p2, card_conjBy', h.card_X₂']
     simp
-  · rw [root_p3, DodecA.card_conjBy, h.card_X₁', hq]
+  · rw [root_p3, card_conjBy', h.card_X₁', hq]
     simp
   · rw [root_p4, h.card_X₂]
     simp
-  · rw [root_p5, DodecA.card_conjBy, h.card_X₁, hq]
+  · rw [root_p5, card_conjBy', h.card_X₁, hq]
     simp
-  · rw [root_p6, DodecA.card_conjBy, h.card_X₂']
+  · rw [root_p6, card_conjBy', h.card_X₂']
     simp
 
 theorem Ch6Basics.act₁ (h : Ch6Basics D) :
@@ -454,23 +447,23 @@ theorem Ch6Basics.act₁ (h : Ch6Basics D) :
   · rw [DodecA.rootk_p1, DodecA.rootk_m1]
     exact DodecA.act₁_gen h hX₁' hX₁ (DodecA.conjBy_w₁_X₁' h) 0 0 (by norm_num)
   · interval_cases i
-    · rw [show (8 : ℤ) - 2 = 6 by norm_num, DodecA.rootk_p2, DodecA.rootk_p6, DodecA.rootk_m2,
+    · rw [show (8 : ℤ) - 2 = 6 by norm_num, root_p2, DodecA.rootk_p6, root_m2,
         DodecA.rootk_m6]
       exact ⟨DodecA.act₁_gen h hX₂' hX₂' (DodecA.conjBy_w₁_X₂' h) 2 1 (by norm_num),
         DodecA.act₁_gen h hX₂ hX₂ (DodecA.conjBy_w₁_X₂ h) 2 1 (by norm_num)⟩
-    · rw [show (8 : ℤ) - 3 = 5 by norm_num, DodecA.rootk_p3, DodecA.rootk_p5, DodecA.rootk_m3,
-        DodecA.rootk_m5]
+    · rw [show (8 : ℤ) - 3 = 5 by norm_num, DodecA.rootk_p3, root_p5, DodecA.rootk_m3,
+        root_m5]
       exact ⟨DodecA.act₁_gen h hX₁' hX₁ (DodecA.conjBy_w₁_X₁' h) 1 2 (by norm_num),
         DodecA.act₁_gen h hX₁ hX₁' (DodecA.conjBy_w₁_X₁ h) 1 2 (by norm_num)⟩
     · rw [show (8 : ℤ) - 4 = 4 by norm_num, DodecA.rootk_p4, DodecA.rootk_m4]
       exact ⟨DodecA.act₁_gen h hX₂ hX₂ (DodecA.conjBy_w₁_X₂ h) 0 0 (by norm_num),
         DodecA.act₁_gen h hX₂' hX₂' (DodecA.conjBy_w₁_X₂' h) 0 0 (by norm_num)⟩
-    · rw [show (8 : ℤ) - 5 = 3 by norm_num, DodecA.rootk_p5, DodecA.rootk_p3, DodecA.rootk_m5,
+    · rw [show (8 : ℤ) - 5 = 3 by norm_num, root_p5, DodecA.rootk_p3, root_m5,
         DodecA.rootk_m3]
       exact ⟨DodecA.act₁_gen h hX₁ hX₁' (DodecA.conjBy_w₁_X₁ h) 2 1 (by norm_num),
         DodecA.act₁_gen h hX₁' hX₁ (DodecA.conjBy_w₁_X₁' h) 2 1 (by norm_num)⟩
-    · rw [show (8 : ℤ) - 6 = 2 by norm_num, DodecA.rootk_p6, DodecA.rootk_p2, DodecA.rootk_m6,
-        DodecA.rootk_m2]
+    · rw [show (8 : ℤ) - 6 = 2 by norm_num, DodecA.rootk_p6, root_p2, DodecA.rootk_m6,
+        root_m2]
       exact ⟨DodecA.act₁_gen h hX₂' hX₂' (DodecA.conjBy_w₁_X₂' h) 1 2 (by norm_num),
         DodecA.act₁_gen h hX₂ hX₂ (DodecA.conjBy_w₁_X₂ h) 1 2 (by norm_num)⟩
 
@@ -488,22 +481,22 @@ theorem Ch6Basics.act₂ (h : Ch6Basics D) :
   · rw [DodecA.rootk_p6, DodecA.rootk_m6]
     exact DodecA.act₂_gen h hX₂ hX₂' (DodecA.conjBy_w₂_X₂ h) 1 1 (by norm_num)
   · interval_cases i
-    · rw [show (6 : ℤ) - 1 = 5 by norm_num, DodecA.rootk_p1, DodecA.rootk_p5, DodecA.rootk_m1,
-        DodecA.rootk_m5]
+    · rw [show (6 : ℤ) - 1 = 5 by norm_num, DodecA.rootk_p1, root_p5, DodecA.rootk_m1,
+        root_m5]
       exact ⟨DodecA.act₂_gen h hX₁ hX₁ (DodecA.conjBy_w₂_X₁ h) 0 2 (by norm_num),
         DodecA.act₂_gen h hX₁' hX₁' (DodecA.conjBy_w₂_X₁' h) 0 2 (by norm_num)⟩
-    · rw [show (6 : ℤ) - 2 = 4 by norm_num, DodecA.rootk_p2, DodecA.rootk_p4, DodecA.rootk_m2,
+    · rw [show (6 : ℤ) - 2 = 4 by norm_num, root_p2, DodecA.rootk_p4, root_m2,
         DodecA.rootk_m4]
       exact ⟨DodecA.act₂_gen h hX₂' hX₂ (DodecA.conjBy_w₂_X₂' h) 2 0 (by norm_num),
         DodecA.act₂_gen h hX₂ hX₂' (DodecA.conjBy_w₂_X₂ h) 2 0 (by norm_num)⟩
     · rw [show (6 : ℤ) - 3 = 3 by norm_num, DodecA.rootk_p3, DodecA.rootk_m3]
       exact ⟨DodecA.act₂_gen h hX₁' hX₁' (DodecA.conjBy_w₂_X₁' h) 1 1 (by norm_num),
         DodecA.act₂_gen h hX₁ hX₁ (DodecA.conjBy_w₂_X₁ h) 1 1 (by norm_num)⟩
-    · rw [show (6 : ℤ) - 4 = 2 by norm_num, DodecA.rootk_p4, DodecA.rootk_p2, DodecA.rootk_m4,
-        DodecA.rootk_m2]
+    · rw [show (6 : ℤ) - 4 = 2 by norm_num, DodecA.rootk_p4, root_p2, DodecA.rootk_m4,
+        root_m2]
       exact ⟨DodecA.act₂_gen h hX₂ hX₂' (DodecA.conjBy_w₂_X₂ h) 0 2 (by norm_num),
         DodecA.act₂_gen h hX₂' hX₂ (DodecA.conjBy_w₂_X₂' h) 0 2 (by norm_num)⟩
-    · rw [show (6 : ℤ) - 5 = 1 by norm_num, DodecA.rootk_p5, DodecA.rootk_p1, DodecA.rootk_m5,
+    · rw [show (6 : ℤ) - 5 = 1 by norm_num, root_p5, DodecA.rootk_p1, root_m5,
         DodecA.rootk_m1]
       exact ⟨DodecA.act₂_gen h hX₁ hX₁ (DodecA.conjBy_w₂_X₁ h) 2 0 (by norm_num),
         DodecA.act₂_gen h hX₁' hX₁' (DodecA.conjBy_w₂_X₁' h) 2 0 (by norm_num)⟩

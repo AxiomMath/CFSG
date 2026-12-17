@@ -7,6 +7,7 @@ public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.LinearAlgebra.OddSolvableUnitary.HomologySaturation
 public import CFSG.RankThree.Chevalley.SteinbergCFOddG2SplitInnerActor
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneOrthogonal
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -94,7 +95,7 @@ theorem d4_three_Z0_trivial {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f) (K : T
       { toFun := fun q => β q i
         map_one' := by rw [hβone]; rfl
         map_mul' := fun q q' => by rw [hβmul]; rfl }
-    refine d4Q_exists_ne_one_ker_of_card_sq hp hEcard χ fun q => ?_
+    refine exists_ne_one_ker hp hEcard χ fun q => ?_
     have h1 : rootDiagUnit TwistTag.D4.tag (β q) ^ 3 = 1 := by
       rw [← hβ, ← map_pow]
       have : q ^ 3 = 1 := Subtype.ext (hEexp q q.2)

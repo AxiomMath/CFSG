@@ -23,8 +23,12 @@ public import CFSG.RankThree.PartOne.S12.Sec137
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorNormalizer
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -80,9 +84,9 @@ theorem card_le_sq_of_prod_sl2 {K₁ K₂ : Type} [Field K₁] [Finite K₁] [Ch
       (Matrix.SpecialLinearGroup (Fin 2) K₁ × Matrix.SpecialLinearGroup (Fin 2) K₂) := default
   have hP₀card : Nat.card ((PH : Subgroup _).map μ) = p ^ (Nat.card C).factorization p := by
     rw [Subgroup.card_map_of_injective hμ, Sylow.card_eq_multiplicity PH, Nat.card_prod,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hord]
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hord]
   let S : Sylow p C := Sylow.ofCard _ hP₀card
-  obtain ⟨Q, hEQ⟩ := (TableB.isPGroup_of_isElemAbelian hE).exists_le_sylow
+  obtain ⟨Q, hEQ⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq C Q S
   have hmem : ∀ e ∈ E, g * e * g⁻¹ ∈ (PH : Subgroup _).map μ := by
     intro e he
@@ -113,45 +117,6 @@ theorem card_le_sq_of_prod_sl2 {K₁ K₂ : Type} [Field K₁] [Finite K₁] [Ch
   exact card_le_sq_of_isElemAbelian_prod hp hp2 hE'ab
 
 end SL2
-
-theorem factorization_card_triD4 {q p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hq : 2 ≤ q)
-    (hpq : ¬ p ∣ q) (hd : p ∣ q ^ 2 - 1) :
-    (q ^ 12 * (q ^ 2 - 1) * (q ^ 6 - 1) * (q ^ 8 + q ^ 4 + 1)).factorization p =
-      (q ^ 3 * ((q ^ 3) ^ 2 - 1)).factorization p + (q * (q ^ 2 - 1)).factorization p := by
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have hmod : q ^ 2 ≡ 1 [MOD p] := ((Nat.modEq_iff_dvd' h1).2 hd).symm
-  have h4 : q ^ 4 ≡ 1 [MOD p] := by
-    simpa [← pow_mul] using hmod.pow 2
-  have h8 : q ^ 8 ≡ 1 [MOD p] := by
-    simpa [← pow_mul] using hmod.pow 4
-  have hmod8 : q ^ 8 + q ^ 4 + 1 ≡ 3 [MOD p] := (h8.add h4).add_right 1
-  have hp3 : ¬ p ∣ q ^ 8 + q ^ 4 + 1 := by
-    intro h
-    have h3 : p ∣ 3 := Nat.modEq_zero_iff_dvd.1 ((Nat.modEq_zero_iff_dvd.2 h).symm.trans hmod8).symm
-    have := Nat.le_of_dvd (by norm_num) h3
-    omega
-  have hq0 : ¬ p ∣ q ^ 8 := fun h => hpq (hp.dvd_of_dvd_pow h)
-  have e : q ^ 12 * (q ^ 2 - 1) * (q ^ 6 - 1) * (q ^ 8 + q ^ 4 + 1) =
-      (q ^ 3 * ((q ^ 3) ^ 2 - 1)) * (q * (q ^ 2 - 1)) * (q ^ 8 * (q ^ 8 + q ^ 4 + 1)) := by
-    rw [show (q ^ 3) ^ 2 = q ^ 6 by ring]
-    ring
-  have hA : q ^ 3 * ((q ^ 3) ^ 2 - 1) ≠ 0 := by
-    have : 1 < (q ^ 3) ^ 2 := Nat.one_lt_pow (by norm_num) (Nat.one_lt_pow (by norm_num) (by omega))
-    have : 0 < (q ^ 3) ^ 2 - 1 := by omega
-    positivity
-  have hB : q * (q ^ 2 - 1) ≠ 0 := by
-    have : 1 < q ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
-    have : 0 < q ^ 2 - 1 := by omega
-    positivity
-  have hC : q ^ 8 * (q ^ 8 + q ^ 4 + 1) ≠ 0 := by positivity
-  rw [e, Nat.factorization_mul (mul_ne_zero hA hB) hC, Nat.factorization_mul hA hB,
-    Finsupp.add_apply, Finsupp.add_apply]
-  have hz : (q ^ 8 * (q ^ 8 + q ^ 4 + 1)).factorization p = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (fun h => by
-      rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-      · exact hq0 h
-      · exact hp3 h)
-  rw [hz, add_zero]
 
 theorem dvd_or_of_largeEvenSplit_triD4 {p : ℕ} {lab : LargeEvenLabel} (ht : lab.tag = .triD4)
     (hs : LargeEvenSplit p lab) : p ∣ 2 ^ lab.n - 1 ∨ (lab.n = 1 ∧ p = 3) := by
@@ -189,7 +154,7 @@ theorem card_le_sq_D4_split {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finit
       rw [Fintype.card_eq_nat_card, hK] at hpc
       rw [show 2 ^ f * (2 ^ f * 2 ^ f) = (2 ^ f) ^ 3 by ring]
       exact hpc
-    rw [ringEquiv_pow_three_apply, h3]
+    rw [iter_three, h3]
     rfl
   obtain ⟨ι, η, hι, hη, hcomm⟩ := triality_D4_commuting_faithful_extension_and_fixed_SL2 K σ hσ3
   have hkc : Nat.card (fixSubfield σ) = 2 ^ f :=
@@ -214,7 +179,7 @@ theorem card_le_sq_D4_split {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finit
       apply hι
       rw [map_mul, map_mul, hA]
       exact (Commute.inv_right (hcomm A' B : Commute (ι A') (η B))).eq
-    rw [CFSG.RankThree.PartOne.S15K.center_sl2_eq_bot, Subgroup.mem_bot] at hAc
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot] at hAc
     subst hAc
     rw [map_one, one_mul] at hAB
     have hB : B = 1 := (injective_iff_map_eq_one η).1 hη B hAB
@@ -226,7 +191,7 @@ theorem card_le_sq_D4_split {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finit
       (Nat.card (SL2 K)).factorization p + (Nat.card (SL2 (fixSubfield σ))).factorization p := by
     rw [hCcard, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two K,
       CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two (fixSubfield σ), hK, hkc]
-    exact factorization_card_triD4 hp hp5 hq2 hpq hd
+    exact factorization_D4_split hp hp5 hq2 hpq hd
   exact card_le_sq_of_prod_sl2 μ hμ hp hp2 hord hE
 
 @[expose] def GGTriD4ThreeRankInput : Prop :=
@@ -297,7 +262,7 @@ theorem largeEvenLabelAll_card_lt_triD4 {p : ℕ} (h3 : p = 3 → GGTriD4ThreeRa
         exact dvd_mul_of_dvd_left hpn _
       exact (card_le_sq_D4_split hn K hK σ hσ hp hp5 hd hE).trans_lt
         (Nat.pow_lt_pow_right hp.one_lt (by norm_num))
-  refine card_lt_of_subset_inn (center_eq_bot_of_mulEquiv e hZC)
+  refine card_lt_of_subset_inn (GorensteinWalter.center_eq_bot_of_mulEquiv e hZC)
     (fun A hA => card_lt_of_mulEquiv e hbound hA) (fun φ hφ => ?_) hX
   obtain ⟨r, hr⟩ := hI (hXI hφ)
   exact ⟨r, hr⟩

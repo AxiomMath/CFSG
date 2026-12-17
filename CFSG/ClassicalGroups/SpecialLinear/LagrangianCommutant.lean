@@ -2,28 +2,15 @@ module
 
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import CFSG.LinearAlgebra.RootGroupSL.SchurSL
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.ClassicalGroups.SpecialLinear
 
 open Matrix
-
-private theorem transvection_mulVec {K : Type*} [Field K] {n : ℕ} (a b : Fin n) (c : K)
-    (x : Fin n → K) :
-    Matrix.transvection a b c *ᵥ x = x + Pi.single a (c * x b) := by
-  rw [Matrix.transvection, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq]
-  congr 1
-  ext i
-  by_cases hi : i = a
-  · subst hi
-    simp [Pi.single_eq_same]
-  · simp [Pi.single_eq_of_ne hi]
-
-private theorem transvection_transpose {K : Type*} [Field K] {n : ℕ} (a b : Fin n) (c : K) :
-    (Matrix.transvection a b c)ᵀ = Matrix.transvection b a c := by
-  simp only [Matrix.transvection, Matrix.transpose_add, Matrix.transpose_one,
-    Matrix.transpose_single]
 
 private theorem eq_zero_of_natural_dual_hom {K : Type*} [Field K] {n : ℕ} (hn : 3 ≤ n)
     (f : (Fin n → K) →ₗ[K] (Fin n → K))
@@ -43,7 +30,7 @@ private theorem eq_zero_of_natural_dual_hom {K : Type*} [Field K] {n : ℕ} (hn 
         Matrix.SpecialLinearGroup.transvection_inv hab 1]
       rfl
     have h := hf A (Pi.single b 1)
-    rw [hcoe, hinv, transvection_mulVec, transvection_transpose, transvection_mulVec,
+    rw [hcoe, hinv, nat_transvection_mulVec, nat_transvection_transpose, nat_transvection_mulVec,
       Pi.single_eq_same, one_mul, neg_one_mul, map_add] at h
     exact add_left_cancel h
   have hsingle : ∀ i : Fin n, f (Pi.single i 1) = 0 := by
@@ -284,7 +271,7 @@ private lemma psiCoord_intertwines {P : LinearMap.BilinForm K U} {V : Submodule 
     apply b.equivFun.injective
     rw [b.equivFun.apply_symm_apply, hc2]
   have he : e ((A : Matrix (Fin n) (Fin n) K) *ᵥ x) = g (e x) := by
-    simp only [e, LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe]
+    simp only [e, LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_toLinearMap]
     rw [hc']
   calc psiCoord P b ψ ((A : Matrix (Fin n) (Fin n) K) *ᵥ x)
       = lagPhi P b (ψ (e ((A : Matrix (Fin n) (Fin n) K) *ᵥ x))) := rfl
@@ -311,7 +298,7 @@ private lemma psi_maps_V {P : LinearMap.BilinForm K U} {V : Submodule K U}
   intro v
   have h : psiCoord P b ψ (b.equivFun v) = 0 := by rw [hfzero]; rfl
   have hfv : psiCoord P b ψ (b.equivFun v) = lagPhi P b (ψ (v : U)) := by
-    simp only [psiCoord, LinearMap.comp_apply, LinearEquiv.coe_coe, Submodule.subtype_apply,
+    simp only [psiCoord, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Submodule.subtype_apply,
       LinearEquiv.symm_apply_apply]
   rw [hfv] at h
   have hmem : ψ (v : U) ∈ LinearMap.ker (lagPhi P b) := LinearMap.mem_ker.mpr h
@@ -399,23 +386,12 @@ section MatrixHelpers
 
 variable {K : Type} [Field K] {n : ℕ}
 
-private lemma transpose_transpose (A : Matrix.SpecialLinearGroup (Fin n) K) :
-    Matrix.SpecialLinearGroup.transpose (Matrix.SpecialLinearGroup.transpose A) = A := by
-  apply Subtype.ext
-  simp [Matrix.SpecialLinearGroup.transpose]
-
-private lemma transpose_inv (A : Matrix.SpecialLinearGroup (Fin n) K) :
-    Matrix.SpecialLinearGroup.transpose A⁻¹ = (Matrix.SpecialLinearGroup.transpose A)⁻¹ := by
-  apply Subtype.ext
-  simp only [Matrix.SpecialLinearGroup.coe_inv, Matrix.SpecialLinearGroup.coe_transpose,
-    Matrix.adjugate_transpose]
-
 private lemma transpose_inv_surjective (B : Matrix.SpecialLinearGroup (Fin n) K) :
     ∃ A : Matrix.SpecialLinearGroup (Fin n) K,
       Matrix.SpecialLinearGroup.transpose A⁻¹ = B ∧
         A = Matrix.SpecialLinearGroup.transpose B⁻¹ := by
   refine ⟨(Matrix.SpecialLinearGroup.transpose B)⁻¹, ?_, ?_⟩
-  · rw [inv_inv, transpose_transpose]
+  · rw [inv_inv, transposeSL_transpose]
   · exact (transpose_inv B).symm
 
 private lemma exists_scalar_of_commutes_slMatrix (hn : 3 ≤ n)
@@ -440,7 +416,7 @@ private lemma exists_scalar_of_commutes_slMatrix (hn : 3 ≤ n)
     have hg : ∀ z, g z = (B : Matrix (Fin n) (Fin n) K) *ᵥ z := by
       intro z
       have := LinearMap.congr_fun hg_lin z
-      rwa [Matrix.toLin_eq_toLin', Matrix.toLin'_apply] at this
+      rwa [Matrix.toLin_eq_toLin', Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
     rw [hg y, hT B y, hg (T y)]
   obtain ⟨c, hc⟩ := CFSG.LinearAlgebra.RootGroupSL.exists_smul_of_commute_specialLinear
     (F := K) (V := (Fin n → K)) (by

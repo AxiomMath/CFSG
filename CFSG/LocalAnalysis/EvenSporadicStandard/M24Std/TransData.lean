@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.EgawaDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.TransDataS24
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -144,7 +145,7 @@ theorem sxt_orbits_of_emb :
       (∀ x ∈ A, x ≠ 1 → x ∈ egOrb L A a₁ ∨ x ∈ egOrb L A a₂) ∧ a₂ ∉ egOrb L A a₁ ∧
       Nat.card (egOrb L A a₁) = 45 ∧ Nat.card (egOrb L A a₂) = 18 := by
   obtain ⟨-, hgens, ⟨h1m, h11, hr1⟩, ⟨h2m, h21, hr2⟩, hl1, hl2, hne, hcover, -⟩ :=
-    Certificates.certificate24841
+    CertificateChecks.Batch24841.sxtData_0
   obtain ⟨-, hnd, -⟩ := m24_e1_check
   have o1 := sxt_egOrb_eq e hAL hA h1m h11 hgens hr1
   have o2 := sxt_egOrb_eq e hAL hA h2m h21 hgens hr2
@@ -169,7 +170,7 @@ theorem sxt_orbits_of_emb :
 theorem sxt_five_of_emb :
     ∃ r ∈ egNL L A, orderOf r = 5 ∧ Nat.card {a : A | r * (a : G) * r⁻¹ = a} = 4 ∧
       ∃ Q : Subgroup G, Q ≤ egNL L A ∧ Q ≤ normalizer (zpowers r : Set G) ∧ Nat.card Q = 16 := by
-  obtain ⟨-, -, -, -, -, -, -, -, hfive⟩ := Certificates.certificate24841
+  obtain ⟨-, -, -, -, -, -, -, -, hfive⟩ := CertificateChecks.Batch24841.sxtData_0
   obtain ⟨hR, hR1, hR5, hcount, hQlen, hQnd, hQ1, hQmul, hQ⟩ := hfive
   obtain ⟨-, hnd, -⟩ := m24_e1_check
   have hι := sxtIota_injective e
@@ -207,7 +208,7 @@ theorem sxt_five_of_emb :
       simp only [map_mul, map_inv, map_pow] at hk'
       rw [← conj_zpow, hk', ← zpow_natCast, ← zpow_mul]
       exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _
-    obtain ⟨R, hR'⟩ := exists_subgroup_of_list sxtQ hQ1 hQmul
+    obtain ⟨R, hR'⟩ := subgroupOfList_exists sxtQ hQ1 hQmul
     refine ⟨R.map (sxtIota e), ?_, ?_, ?_⟩
     · rintro _ ⟨q, hq, rfl⟩
       exact (sxt_mem_egNL_iff e hAL hA _).2 ⟨q, ((hQ q ((hR' q).1 hq)).1).mem_iff, rfl⟩

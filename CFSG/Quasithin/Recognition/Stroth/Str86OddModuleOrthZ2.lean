@@ -164,7 +164,7 @@ private theorem p10s_kernel {L1 L2 S W : Subgroup G} {m : ℕ}
     e.injective (by simpa using ha)
   have hmemQ : a ∈ pCore 2 ↥(u3H L1 L2 S) := (QuotientGroup.eq_one_iff a).mp hmk
   have haQ : (a : G) ∈ Q2 L1 L2 S := by
-    have := (F1.mem_pCore_iff_coe a).mp hmemQ
+    have := (A38c8.mem_pCore_iff_coe' a).mp hmemQ
     rwa [str86_pCoreOf_u3H hF.toW] at this
   have hact0 : a • v = v := by
     apply Subtype.ext

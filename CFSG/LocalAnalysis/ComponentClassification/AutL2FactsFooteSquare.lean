@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldCent
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsStab
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public noncomputable section
 
@@ -23,7 +24,7 @@ theorem isSquare_of_mem_fixed {K₀ : Subfield F} (hcard : Nat.card F = Nat.card
   have : Fintype K₀ := Fintype.ofFinite K₀
   have h2 : ringChar F ≠ 2 := by
     intro h
-    apply two_ne_zero_of_isOddPrimePower hodd
+    apply GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
     have := ringChar.Nat.cast_ringChar (R := F)
     rw [h] at this
     exact_mod_cast this

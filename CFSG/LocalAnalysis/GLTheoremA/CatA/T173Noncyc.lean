@@ -144,7 +144,7 @@ private theorem noncyc_unitary {lab : GLALabel} (hlab : GLAInLambda2 lab) (htag 
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
     omega
-  have h : UnitaryFieldData 2 n K := unitaryFieldData_of_card hn hK
+  have h : UnitaryFieldData 2 n K := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hK
   have hd1 : 1 ≤ l + 1 := by omega
   have hcl : Subgroup.closure
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin (l + 1)) K (2 ^ n)))
@@ -244,7 +244,7 @@ theorem i173FactNoncyc_holds :
     rk2_marking_and_labelAll (P' := fun _ => NoncycProp p) (fun lab hlab => noncyc_all hlab hp hp2)
       hmark
   obtain ⟨R, _, I, F, -, -, θ, ⟨hN, hind⟩, hprop⟩ := rk2_rawDatum_exists hraw
-  obtain ⟨E, hEle, hEel, hEcard⟩ := exists_elemAbelian_image_of_innerDiag hp hB hB4 hxB hx1 hcent hSperf θ hN hind
+  obtain ⟨E, hEle, hEel, hEcard⟩ := T173A.ext_image_card hp hB hB4 hxB hx1 hcent hSperf θ hN hind
   obtain ⟨P, hPp, hPnc⟩ : ∃ P : Subgroup ↥S, IsPGroup p P ∧ ¬ IsCyclic P := by
     rcases hprop with hinn | ⟨r, hr, hT⟩
     ·

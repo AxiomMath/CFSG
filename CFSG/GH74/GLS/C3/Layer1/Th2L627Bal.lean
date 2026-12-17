@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.St1PumpCalc
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.GLS.C3.Layer1.BkS4Prelim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,11 +14,6 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.Layer1 CFSG
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutator_mul_left' (x y z : G) : ⁅x * y, z⁆ = x * ⁅y, z⁆ * x⁻¹ * ⁅x, z⁆ := by
-  simp only [commutatorElement_def]
-  group
 
 omit [Finite G] in
 theorem le_pPrimeCoreOf_of_odd_normal {J D E : Subgroup G} (hDJ : D ≤ J) (hEJ : E ≤ J)
@@ -40,7 +37,7 @@ theorem le_pPrimeCoreOf_of_odd_normal {J D E : Subgroup G} (hDJ : D ≤ J) (hEJ 
     obtain ⟨j, rfl⟩ := QuotientGroup.mk_surjective g
     obtain ⟨d, hd, o, ho, hjdo⟩ := hcov (j : G) j.2
     have hdJ : d ∈ J := hDJ hd
-    have hoJ : o ∈ J := (TwoThin.pPrimeCoreOf_le J) ho
+    have hoJ : o ∈ J := (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le J) ho
     have hjeq : j = ⟨d, hdJ⟩ * ⟨o, hoJ⟩ := Subtype.ext hjdo
     have hπo : π ⟨o, hoJ⟩ = 1 := hmemO o ho hoJ
     have hπj : π j = π ⟨d, hdJ⟩ := by rw [hjeq, map_mul, hπo, mul_one]
@@ -81,11 +78,11 @@ theorem not_balanced_of_commuting {t u v : G} {J : Subgroup G}
   have hvcs : v ∈ centralizerSection J O := hvC.2
   have hvN : v ∈ normalizer (J : Set G) := hvcs.1
   have hgN : ∀ g ∈ centralizer ({t} : Set G), g ∈ normalizer (J : Set G) := fun g hg =>
-    mem_normalizer_of_two_sided (hN g hg) (fun j hj => by simpa using hN g⁻¹ (Subgroup.inv_mem _ hg) j hj)
+    mem_normalizer_of_conj' (hN g hg) (fun j hj => by simpa using hN g⁻¹ (Subgroup.inv_mem _ hg) j hj)
   set X : Subgroup G := pPrimeCoreOf 2 (centralizer ({u} : Set G)) ⊓ centralizer ({t} : Set G)
     with hX
   have hXodd : Odd (Nat.card ↥X) :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd _) (Subgroup.card_dvd_of_le inf_le_left)
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O _) (Subgroup.card_dvd_of_le inf_le_left)
   have hvu' : v ∈ centralizer ({u} : Set G) := mem_centralizer_singleton_iff.2 hvu
   have hvX : ∀ x ∈ X, v * x * v⁻¹ ∈ X := fun x hx =>
     ⟨TwoThin.pPrimeCoreOf_normalized _ hvu' hx.1,
@@ -131,7 +128,7 @@ theorem not_balanced_of_commuting {t u v : G} {J : Subgroup G}
     set D : Subgroup G := J ⊓ centralizer ({v} : Set G) with hD
     set E : Subgroup G := D ⊓ pPrimeCoreOf 2 (centralizer ({v} : Set G)) with hE
     have hEodd : Odd (Nat.card ↥E) :=
-      Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd _) (Subgroup.card_dvd_of_le inf_le_right)
+      Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O _) (Subgroup.card_dvd_of_le inf_le_right)
     have hEn : ∀ d' ∈ D, ∀ e ∈ E, d' * e * d'⁻¹ ∈ E := fun d' hd' e he =>
       ⟨⟨mul_mem (mul_mem hd'.1 he.1.1) (Subgroup.inv_mem _ hd'.1),
         mul_mem (mul_mem hd'.2 he.1.2) (Subgroup.inv_mem _ hd'.2)⟩,
@@ -155,7 +152,7 @@ theorem not_balanced_of_commuting {t u v : G} {J : Subgroup G}
     have : ⁅o₂, c⁆ = o₂ * (c * o₂⁻¹ * c⁻¹) := by simp only [commutatorElement_def]; group
     rw [this]
     exact mul_mem ho₂ ((Subgroup.mem_normalizer_iff.1 hcNO o₂⁻¹).1 (Subgroup.inv_mem _ ho₂))
-  rw [commutator_mul_left']
+  rw [commutatorElement_mul_left']
   exact mul_mem (TwoThin.pPrimeCoreOf_normalized J hdJ ho₂c) (hkey d hdJ hd.2)
 
 end CFSG.GH74.GLS.Th2.L627

@@ -4,6 +4,7 @@ import Mathlib.Data.Nat.Prime.Basic
 import CFSG.FeitThompson.Foundations.PowerQuotientGcdCoprimality
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -11,10 +12,6 @@ set_option autoImplicit true
 set_option maxSynthPendingDepth 3
 
 namespace CFSG.FeitThompson
-
-theorem two_dvd_sub_one_of_odd {p : ℕ} (hp : Odd p) : 2 ∣ p - 1 := by
-  rcases hp with ⟨k, hk⟩
-  omega
 
 theorem ne_two_of_coprime_pow_sub_one_div_sub_one {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
     (hqp : q < p) (hcop : Nat.Coprime ((p ^ q - 1) / (p - 1)) (p - 1)) : q ≠ 2 := by

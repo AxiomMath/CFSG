@@ -3,7 +3,6 @@ module
 public import CFSG.Foundations.Basic
 public import CFSG.GroupTheory.PCore.Construction
 public import CFSG.Open.StatedDefs
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 public import Certificates.Certificate43
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 import CFSG.Adapters.ProjectiveSpecialLinear
@@ -32,13 +31,15 @@ import CFSG.LocalAnalysis.ComponentClassification.SmallLocalFitting
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMotion
 import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 import CFSG.Walter.JRFacts
-import CFSG.Walter.PSL2Facts
-import Certificates.Certificate1
-import Certificates.Certificate2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Walter.PSL2Facts.FieldAut
 
 public section
 
@@ -113,7 +114,7 @@ theorem exists_mulEquiv_psl2_of_not_isSolvable {F : Type} [Field F] [Finite F] {
       rintro rfl
       have : Nat.card H = 0 := by rw [hzc, mul_zero]
       exact (Nat.card_pos (α := H)).ne' this⟩
-    exact (hsolv eD (CFSG.Walter.isSolvable_dihedralGroup' z)).elim
+    exact (hsolv eD (isSolvable_dihedralGroup z)).elim
   · exact (hsolv eA4 CFSG.OrderReductions.PermutationReduction.alternating_four_solvable).elim
   · exact (hsolv eS4 CFSG.OrderReductions.PermutationReduction.permutation_four_solvable).elim
   ·

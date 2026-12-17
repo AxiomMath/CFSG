@@ -20,8 +20,8 @@ variable {G : Type} [Group G] [Finite G] {H M : Subgroup G}
 omit [Finite G] in
 theorem exists_notMem_both (R A B : Subgroup G) (hA : ¬ R ≤ A) (hB : ¬ R ≤ B) :
     ∃ r ∈ R, r ∉ A ∧ r ∉ B := by
-  obtain ⟨x, hxR, hxA⟩ := IsConcreteLE.not_le_iff_exists.mp hA
-  obtain ⟨y, hyR, hyB⟩ := IsConcreteLE.not_le_iff_exists.mp hB
+  obtain ⟨x, hxR, hxA⟩ := not_le_iff_exists_mem_notMem.mp hA
+  obtain ⟨y, hyR, hyB⟩ := not_le_iff_exists_mem_notMem.mp hB
   by_cases hxB : x ∈ B
   · by_cases hyA : y ∈ A
     · refine ⟨x * y, R.mul_mem hxR hyR, fun h => hxA ?_, fun h => hyB ?_⟩

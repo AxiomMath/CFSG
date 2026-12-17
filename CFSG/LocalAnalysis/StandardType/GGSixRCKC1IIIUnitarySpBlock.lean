@@ -70,12 +70,12 @@ theorem sp_pCore_centralizer_of_fix_kernel
   have hcore := CFSG.ClassicalGroups.AlternatingCentralizer.pCoreOf_centralizer_le_centralizer_of_fix_kernel
     B pairedSympForm_isAlt hnd (η r) hr' hAlt' (V.map η.toMonoidHom) hFix'
   have hmap : (CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({r} : Set (StatedSp n F)))).map η.toMonoidHom =
-      CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({η r} : Set (LinearMap.BilinForm.isometryGroup B))) := by
+      CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({η r} : Set (LinearMap.isometryGroup B))) := by
     rw [← CFSG.GroupTheory.map_pCoreOf_mulEquiv, CFSG.GroupTheory.map_centralizer_eq_of_mulEquiv,
       Set.image_singleton]
     simp only [MulEquiv.coe_toMonoidHom]
   intro y hy
-  have hy' : η y ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({η r} : Set (LinearMap.BilinForm.isometryGroup B))) := by
+  have hy' : η y ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({η r} : Set (LinearMap.isometryGroup B))) := by
     rw [← hmap]
     exact Subgroup.mem_map_of_mem η.toMonoidHom hy
   have hyc := hcore hy'

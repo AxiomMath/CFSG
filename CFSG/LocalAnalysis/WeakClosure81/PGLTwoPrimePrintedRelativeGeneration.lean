@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.InFGroupAlmostSimple
 public import CFSG.Quasithin.Background.FFC4NatS3
 public import CFSG.Quasithin.EmptyFaithful.PGLTwoPrimeE1Generation
 import CFSG.Permutation.FiveTransitive.TwoGroupSmallCard
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -32,7 +33,7 @@ theorem relative_generation_printed_of_pgl2_prime
       CFSG.LocalAnalysis.UniquenessCase.PartTwo.InCalEi 1 T A J}, J := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (PGL2 F) := e22pl2pgl_finite F
+  have : Finite (PGL2 F) := EvenBN.Tits.I21L.pglP_finite F
   have hp_ne_six : p ≠ 6 := by
     intro h
     have hp6 : Nat.Prime 6 := h ▸ Fact.out
@@ -77,7 +78,7 @@ theorem relative_generation_printed_of_pgl2_prime
     exact le_sup_of_le_right (le_iSup₂_of_le D hIn le_rfl)
   ·
     have hKlein : IsKleinFour ↥B :=
-      CFSG.Quasithin.FFC.isKleinFour_of_card_four hB4 (fun u => by
+      isKleinFour_of_card_four_sq hB4 (fun u => by
         apply Subtype.ext
         simpa using hBelem.2 u.val u.property)
     have hgen : Sbar ⊔

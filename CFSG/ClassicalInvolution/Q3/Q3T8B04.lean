@@ -20,7 +20,7 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
 
 theorem BadStd8.nonabelian (h : BadStd8 Ω K J S R T W z t) : ∃ a b : G, a * b ≠ b * a := by
-  obtain ⟨a, -, hac⟩ := IsConcreteLE.not_le_iff_exists.mp
+  obtain ⟨a, -, hac⟩ := not_le_iff_exists_mem_notMem.mp
     (isClassicalMember3_of_uniqueInvolution h.std.stand.modU h.std.stand.mem
       h.std.hz).not_le_center
   rw [Subgroup.mem_center_iff] at hac

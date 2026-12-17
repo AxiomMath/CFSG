@@ -29,7 +29,7 @@ open CFSG.ClassicalInvolution.Uniform
 omit [Finite G] in
 theorem t9_fac720 : (3 ^ 2 * ((3 ^ 2) ^ 2 - 1)).factorization 2 = 4 := by
   have : (3 ^ 2 * ((3 ^ 2) ^ 2 - 1) : ℕ) = 2 ^ 4 * 45 := by norm_num
-  rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 45)]
   simp
@@ -37,7 +37,7 @@ theorem t9_fac720 : (3 ^ 2 * ((3 ^ 2) ^ 2 - 1)).factorization 2 = 4 := by
 omit [Finite G] in
 theorem t9_fac24 : (3 * (3 ^ 2 - 1)).factorization 2 = 3 := by
   have : (3 * (3 ^ 2 - 1) : ℕ) = 2 ^ 3 * 3 := by norm_num
-  rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3)]
   simp

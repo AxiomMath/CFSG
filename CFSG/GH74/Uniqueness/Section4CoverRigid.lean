@@ -5,6 +5,7 @@ public import CFSG.GH74.Uniqueness.Section4Lemma45
 public import CFSG.GH74.Uniqueness.Bender.Aut
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.Covers
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LinearFourCentralCover
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,32 +16,6 @@ open Subgroup
 section CoverRigid
 
 variable {J : Type} [Group J] [Finite J]
-
-omit [Finite J] in
-theorem mulAut_eq_one_of_central_quotient (hperf : commutator J = ⊤) {N : Subgroup J}
-    (hN : N ≤ center J) (τ : MulAut J) (hτ : ∀ x : J, x⁻¹ * τ x ∈ N) : τ = 1 := by
-  let lam : J →* center J :=
-    { toFun := fun x => ⟨x⁻¹ * τ x, hN (hτ x)⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun x y => by
-        apply Subtype.ext
-        have hc : x⁻¹ * τ x ∈ center J := hN (hτ x)
-        have h1 : y⁻¹ * (x⁻¹ * τ x) = (x⁻¹ * τ x) * y⁻¹ :=
-          Subgroup.mem_center_iff.mp hc y⁻¹
-        change (x * y)⁻¹ * τ (x * y) = (x⁻¹ * τ x) * (y⁻¹ * τ y)
-        rw [map_mul, mul_inv_rev]
-        calc y⁻¹ * x⁻¹ * (τ x * τ y) = y⁻¹ * (x⁻¹ * τ x) * τ y := by group
-          _ = (x⁻¹ * τ x) * y⁻¹ * τ y := by rw [h1]
-          _ = (x⁻¹ * τ x) * (y⁻¹ * τ y) := by group }
-  have hker : commutator J ≤ lam.ker := Group.Abelianization.commutator_le_ker lam
-  rw [hperf] at hker
-  ext x
-  have hx : lam x = 1 := (MonoidHom.mem_ker.mp (hker (Subgroup.mem_top x)))
-  have : x⁻¹ * τ x = 1 := congrArg Subtype.val hx
-  rw [MulAut.one_apply]
-  exact (inv_mul_eq_one.mp this).symm
 
 theorem mulAut_eq_one_of_centralizes_sylow
     (hperf : commutator J = ⊤) {N : Subgroup J} [N.Normal]
@@ -191,7 +166,7 @@ theorem benderCoverRigid : BenderCoverRigid := by
     exact hA2
   have hperfJ : commutator ↥K = ⊤ := by
     apply Subgroup.map_injective K.subtype_injective
-    rw [map_subtype_commutator', hperf, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+    rw [map_commutator_subtype, hperf, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hZ : center ↥K = N := center_eq_of_isBenderGroup_quotient hNc hB
   let σ : MulAut ↥K := MulAut.conjNormal (H := K) z
   have hσ : ∀ g : ↥K, ((σ g : ↥K) : X) = z * (g : X) * z⁻¹ := fun g => MulAut.conjNormal_apply z g

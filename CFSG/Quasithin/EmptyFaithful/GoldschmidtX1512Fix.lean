@@ -56,14 +56,6 @@ theorem exists_fixed_mem_coset [Finite K] {C A₀ : Subgroup K} [C.Normal] (hC :
   have := hy ⟨a, ha⟩
   exact congrArg Subtype.val this
 
-theorem exists_lift_inverted {a₁ y₀ : K} (ha₁ : a₁ * a₁ = 1) :
-    a₁ * (y₀⁻¹ * (a₁ * y₀ * a₁⁻¹)) * a₁⁻¹ = (y₀⁻¹ * (a₁ * y₀ * a₁⁻¹))⁻¹ := by
-  have h : a₁⁻¹ = a₁ := inv_eq_of_mul_eq_one_right ha₁
-  have e1 : a₁ * (y₀⁻¹ * (a₁ * y₀ * a₁⁻¹)) * a₁⁻¹ = (a₁ * y₀⁻¹ * a₁ * y₀) * (a₁⁻¹ * a₁⁻¹) := by
-    group
-  have e2 : (y₀⁻¹ * (a₁ * y₀ * a₁⁻¹))⁻¹ = a₁ * y₀⁻¹ * a₁⁻¹ * y₀ := by group
-  rw [e1, e2, h, ha₁, mul_one]
-
 end X1512
 
 end CFSG.Quasithin

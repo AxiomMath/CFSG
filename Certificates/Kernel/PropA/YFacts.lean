@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.PropA.G5Facts
 public import Certificates.Kernel.PropA.KFacts
 public import Certificates.Kernel.PropA.YChk
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 public section
 
@@ -199,7 +200,7 @@ theorem pa450010_Y_of {b : Bool} {k cnt kY cntY kT cntT : ℕ}
       intro j hj
       have hp := fun {wd : List Int}
           (hw : wordEqK 28 5 (mask 5) (pidn 28 5) GY GIY 3 wd (pidn 28 5) = true) =>
-        CFSG.KC.OrbGroup.prep_eq (pa450010_wordEq hgY hgiY hw)
+        Suz27216.suzPrep_eq (pa450010_wordEq hgY hgiY hw)
           (prep_pidn (by norm_num) (by norm_num))
       interval_cases j
       · simpa [CFSG.Monster.B.Co2.toLetters, Quiver.SchreierGraph.evalWord_cons_true,

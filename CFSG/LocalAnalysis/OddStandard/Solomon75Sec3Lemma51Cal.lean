@@ -253,3 +253,20 @@ theorem exists_isPComponent_le_of_mem_pLayer {D : Type} [Group D] [Finite D] {u 
 end Cal
 
 end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem sca_two_dvd_card {E : Subgroup X} (hq : IsTwoGenQuasi ↥E) :
+    2 ∣ Nat.card E := by
+  by_contra h
+  have hodd : Odd (Nat.card E) := Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 h)
+  exact not_le_oddCoreOf_of_isTwoGenQuasi hq
+    (le_oddCoreOf_of_normalized le_rfl Subgroup.le_normalizer hodd)
+
+end CFSG.OddStandard.Solomon75

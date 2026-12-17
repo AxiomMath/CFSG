@@ -3,6 +3,15 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7Base
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227EqCases
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227EqOrder
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,14 +24,6 @@ open scoped commutatorElement
 namespace Lem1227Lt
 
 section Simple
-
-theorem center_eq_bot_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hX : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hX
-    exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
 
 theorem pCore_le_ker_of_surjective_simple {L X : Type*} [Group L] [Finite L] [Group X]
     [IsSimpleGroup X] (hX : ∃ a b : X, a * b ≠ b * a) (φ : L →* X)
@@ -113,14 +114,14 @@ theorem false_of_card_168 (hKH : K ≤ H)
     rw [Nat.card_congr eS.toEquiv]
     exact hcard
   have hZK : Subgroup.center ↥(E2.star M₀ H K) = ⊥ :=
-    Lem8.center_eq_bot_of_mulEquiv eS (center_eq_bot_of_simple hX)
+    GorensteinWalter.center_eq_bot_of_mulEquiv eS (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hX)
   obtain ⟨hT2, hSyl⟩ := isSylowTwoOf_star hKH hHK hmin
   have hnn : ¬ E2.star M₀ H K ≤ Subgroup.normalizer ((E2.star M₀ H (T ⊓ K) :
       Subgroup (E2.StarQuot M₀ H)) : Set (E2.StarQuot M₀ H)) :=
     not_le_normalizer_of_simple hSyl (by rw [hcardK]; norm_num)
-      (not_isPGroup_two_of_three_dvd (by rw [hcardK]; norm_num))
+      (not_isPGroup_of_three_dvd (by rw [hcardK]; norm_num))
   have hD := not_isDiagramNontrivial_of_inner hSyl hnn (star_le_normalizer hTK)
-    (star_le_normalizer_star (le_normalizer_inf_self hTK)) hinn
+    (star_le_normalizer_star (CFSG.le_normalizer_inf_of_le_normalizer hTK)) hinn
   have hA := autCard_le_eight_of_inner hT2 (star_le_normalizer hTK) hZK hcardK hinn
   rcases E22TwoAlt.of_card_168 hlist hcardK with ⟨-, hD'⟩ | ⟨-, hA'⟩
   · exact hD hD'
@@ -138,8 +139,8 @@ theorem false_of_card_360 (hKH : K ≤ H)
     (P : Subgroup ↥(alternatingGroup (Fin 6))) (hP : P ≠ ⊤) (hPidx : P.index ≤ 44)
     (hstable : ∀ t : ↥T, ∀ x : ↥K,
       ψ (K.normalizerMonoidHom ⟨(t : G), hTK t.2⟩ x) ∈ P ↔ ψ x ∈ P) : False := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := Seven.alt6_simple
-  obtain ⟨⟨eS⟩, hψk⟩ := kstar_equiv hKH hHK hmin hker hq Seven.alt6_nonabelian ψ hψ
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := isSimpleGroup_alt6
+  obtain ⟨⟨eS⟩, hψk⟩ := kstar_equiv hKH hHK hmin hker hq LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian ψ hψ
   have hcard6 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
     decide
@@ -221,7 +222,7 @@ theorem false_of_card_20160 (hKH : K ≤ H)
   have e2 : ↥(E2.star M₀ H K) ≃* Matrix.SpecialLinearGroup (Fin 4) (ZMod 2) := eS.trans e
   have hN : Nat.card ↥(E2.star M₀ H K) = 20160 := by
     rw [Nat.card_congr e2.toEquiv]
-    exact card_sl_four_zmod_two
+    exact card_SL_four_two
   exact false_of_lieModel_four hfam (lieModel_psl_of_mulEquiv_sl_zmod_two (by norm_num) e2) hN
 
 end Star
@@ -233,13 +234,13 @@ variable {G : Type} [Group G] [Finite G] {K : Subgroup G}
 theorem lieModel_of_surjective_alt5
     (hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K)) (ψ : ↥K →* ↥(alternatingGroup (Fin 5)))
     (hψ : Function.Surjective ψ) : LieModel (↥K ⧸ CFSG.pCore 2 ↥K) .PSL 2 2 2 := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := Seven.alt5_simple
-  have hle := pCore_le_ker_of_surjective_simple Seven.alt5_nonabelian ψ hψ
+  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := isSimpleGroup_alt5
+  have hle := pCore_le_ker_of_surjective_simple RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian ψ hψ
   have : (CFSG.pCore 2 ↥K).Normal := CFSG.pCore_normal
   set ψ' : (↥K ⧸ CFSG.pCore 2 ↥K) →* ↥(alternatingGroup (Fin 5)) :=
     QuotientGroup.lift (CFSG.pCore 2 ↥K) ψ hle with hψ'
   have hψ's : Function.Surjective ψ' := QuotientGroup.lift_surjective_of_surjective _ ψ hψ hle
-  obtain ⟨-, eQ, -⟩ := SteinbergBM.five_quasisimple_centerless_image hq Seven.alt5_nonabelian ψ'
+  obtain ⟨-, eQ, -⟩ := SteinbergBM.five_quasisimple_centerless_image hq RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian ψ'
     hψ's
   obtain ⟨-, -, hodd⟩ := SteinbergBM.five_core_quotient_center_odd hq
   obtain ⟨h58, -, -⟩ := five_alternating_small_central_cover_reduction hq hodd (Or.inl rfl) eQ

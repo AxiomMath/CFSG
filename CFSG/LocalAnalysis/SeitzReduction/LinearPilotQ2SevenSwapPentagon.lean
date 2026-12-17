@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2SwapTriangle
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -126,7 +127,7 @@ theorem false_of_coherent_triangle {P : Type} [Group P] [Finite P] (hset : Seitz
     · exact ⟨1, hO₂₃D₂, hO₁₂D₂, AgreeOn.refl _ _, a₁₂⟩
     · exact ⟨2, hO₂₃D₃, hO₁₃D₃, a₂₃, a₁₃⟩
     · exact ⟨1, hO₂₃D₂, hO₂₃D₂, AgreeOn.refl _ _, AgreeOn.refl _ _⟩
-  · rw [E8Pilot.iSup_fin_three_subgroup]
+  · rw [iSup_fin_three_subgroup]
     exact hgen
   · fin_cases k
     · exact sup_le hX₁L hX₂L

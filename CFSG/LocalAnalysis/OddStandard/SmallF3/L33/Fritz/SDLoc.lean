@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.SDDict
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -9,29 +10,6 @@ namespace CFSG.OddStandard.SmallF3.L33.KD.SDCtx
 open Subgroup CFSG.ComponentClassification.HSFLit
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} (ctx : SDCtx X t L)
-
-theorem mem_normalizer_closure {s : Set X} {g : X}
-    (h : ∀ a ∈ s, g * a * g⁻¹ ∈ closure s) : g ∈ normalizer (closure s : Set X) := by
-  have hmap : (closure s).map (MulAut.conj g : X →* X) ≤ closure s := by
-    rw [MonoidHom.map_closure]
-    exact (Subgroup.closure_le (K := closure s)).mpr (by rintro _ ⟨a, ha, rfl⟩; exact h a ha)
-  have hcard : Nat.card (closure s) ≤ Nat.card ((closure s).map (MulAut.conj g : X →* X)) :=
-    (Subgroup.card_map_of_injective (f := (MulAut.conj g : X →* X))
-      (MulAut.conj g).injective).ge
-  have heq : (closure s).map (MulAut.conj g : X →* X) = closure s :=
-    Subgroup.eq_of_le_of_card_ge hmap hcard
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have hy' : g * y * g⁻¹ ∈ (closure s).map (MulAut.conj g : X →* X) :=
-      Subgroup.mem_map.mpr ⟨y, hy, rfl⟩
-    rwa [heq] at hy'
-  · intro hy
-    rw [← heq] at hy
-    obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.mp hy
-    have : x = y := (MulAut.conj g).injective hxy
-    rwa [this] at hx
 
 include ctx
 
@@ -114,7 +92,7 @@ theorem d_y : ∃ g ∈ centralizer ({t} : Set X),
     rw [mem_centralizer_singleton_iff.mp (ctx.L_le_centralizer a.2)]
     group
   refine ⟨(a : X), ctx.L_le_centralizer a.2, ?_, hza, hya, hka⟩
-  apply mem_normalizer_closure
+  apply mem_normalizer_of_maps_gens
   intro b hb
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hb
   rcases hb with rfl | rfl | rfl | rfl
@@ -212,7 +190,7 @@ theorem d_xy : ∃ g ∈ centralizer ({t} : Set X),
     rw [hmid]
     exact mul_mem (inv_mem hxy_in) hzk_in
   refine ⟨((a⁻¹ : ↥L) : X), ctx.L_le_centralizer (inv_mem a.2), ?_, hza, hxy, hzk⟩
-  apply mem_normalizer_closure
+  apply mem_normalizer_of_maps_gens
   intro b hb
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hb
   rcases hb with rfl | rfl | rfl | rfl

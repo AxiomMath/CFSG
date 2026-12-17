@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3M22
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3Hat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,7 +18,7 @@ theorem noDelta5Norm_sub {G : Type} [Group G] [Finite G] {L T B : Subgroup G}
   have hT' : IsSylowTwoOf (T.subgroupOf L) (⊤ : Subgroup ↥L) := isSylowTwoOf_top_subgroupOf hT
   have hD' : IsDelta5Group ↥(B.subgroupOf L) :=
     hD.of_equiv (Subgroup.subgroupOfEquivOfLe hBL).symm
-  exact h _ _ hT' (subgroupOf_le_normalizer hTB) hD'
+  exact h _ _ hT' (subgroupOf_le_normalizer_subgroupOf hTB) hD'
 
 theorem noDelta5Norm_hat_m22
     {L : Type} [Group L] [Finite L]

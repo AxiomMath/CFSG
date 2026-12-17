@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Smith81.OrthE1B2
 public import CFSG.RankThree.GF2n.Smith81.OrthE1B7b
 public import CFSG.RankThree.GF2n.Smith81.OrthE1B6Cent
 public import CFSG.RankThree.GF2n.Smith81.OrthE1B6Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -56,7 +58,7 @@ theorem caseBHyp_of_normalizer (hSplit : RtSplitStatement) (hH : E1Hyp M Q Z B t
     (hh : h ∈ Lgen M (LB M Q B)) (hhN : h ∈ Subgroup.normalizer (LB M Q B : Set G))
     (hne : conjSubgroup h (Nt M (LB M Q B) t) ≠ Nt M (LB M Q B) t) : E1CaseBHyp M Q B t h := by
   obtain ⟨hNL, -⟩ := hSplit G M Q Z B t hH
-  exact ⟨hh, hhN, (Subgroup.map_mono hNL).trans (conjSubgroup_eq_self_iff.mpr hhN).le, hne⟩
+  exact ⟨hh, hhN, (Subgroup.map_mono hNL).trans (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hhN).le, hne⟩
 
 theorem plus_of_caseBHyp (hB1 : B1Statement) (hH : E1Hyp M Q Z B t) {g : G}
     (hg : E1CaseBHyp M Q B t g) : CaseE1Plus M Q Z B t := by
@@ -172,7 +174,7 @@ theorem conj_E0_le (hCt : CtStructureStatement) (hSplit : RtSplitStatement)
   have hgn : n * D.g ∈ Lgen M (LB M Q B) := mul_mem hn D.hg.1
   have hgnN : n * D.g ∈ Subgroup.normalizer (LB M Q B : Set G) := mul_mem hnN D.hg.2.1
   have hX' := conjX_le_E0 hCt hSplit hB1 hB2 hT hH D hgn hgnN
-  rw [conjSubgroup_sup', conjSubgroup_sup']
+  rw [Tim77.conjSubgroup_sup_t77, Tim77.conjSubgroup_sup_t77]
   refine sup_le (sup_le ?_ ?_) ?_
   · have h1 : conjSubgroup n D.Y ≤ conjSubgroup n (conjSubgroup D.g (E1Xpre M Q B t)) :=
       Subgroup.map_mono hYX'
@@ -259,7 +261,7 @@ theorem exists_S1 (hCt : CtStructureStatement) (hSplit : RtSplitStatement)
   have hkerEq : ρ0.ker = Q.subgroupOf (H0 M Z) := Subgroup.ext fun x => by
     rw [MonoidHom.mem_ker, b7b_coordHom_eq_one_iff, Subgroup.mem_subgroupOf]
   have hcardL : Nat.card (L.map ρ0) = Nat.card AM.K ^ 3 := by
-    have h1 := b7b_card_map_mul_card_ker ρ0 L
+    have h1 := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker ρ0 L
     have hLinf : L ⊓ ρ0.ker = ρ0.ker :=
       inf_eq_right.mpr fun x hx => hker x (MonoidHom.mem_ker.mp hx)
     rw [hLinf, hkerEq] at h1

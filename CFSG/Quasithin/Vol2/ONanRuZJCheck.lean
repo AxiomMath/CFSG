@@ -9,11 +9,6 @@ namespace CFSG.Sporadic.RuSchreier
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
 
-theorem ruZJ_check :
-    all2 1920 ruJLevels (fun g => !(allLt 6 fun j => ruComm1920 g (ruJF j)) ||
-      eqA 1920 g (idA 1920) || eqA 1920 g (ruEF 0)) = true :=
-  Certificates.certificate9680
-
 theorem ruJ_center_le :
     (Subgroup.center ruJ).map ruJ.subtype ≤ Subgroup.zpowers ruZ := by
   rintro _ ⟨x, hx, rfl⟩
@@ -46,7 +41,7 @@ theorem ruJ_center_le :
       rcases hp with hp | hp
       · exact Or.inl ((eqA_iff ht rep_idA).1 hp)
       · exact Or.inr ((eqA_iff ht (rep_ruEF (by norm_num : 0 < 7))).1 hp))
-    ruZJ_check (ruResFPerm x) hmem hcomm
+    Certificates.certificate9680 (ruResFPerm x) hmem hcomm
   rcases key with h1 | he
   · rw [ruResFPerm_of_mem hxC, show (1 : Equiv.Perm (Fin 1920)) = ruResF 1 from (map_one _).symm]
       at h1

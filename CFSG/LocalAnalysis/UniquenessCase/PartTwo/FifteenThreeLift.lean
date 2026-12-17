@@ -11,21 +11,6 @@ open CFSG.Open Subgroup
 
 section Lift
 
-private theorem s15_Three_card_eq_card_map_mul_card_ker {G H : Type*} [Group G] [Group H]
-    (φ : G →* H) (E : Subgroup G) :
-    Nat.card E = Nat.card (E.map φ) * Nat.card (E ⊓ φ.ker : Subgroup G) := by
-  have h := Subgroup.card_ker_mul_card_range (φ.domRestrict E)
-  rw [MonoidHom.ker_domRestrict, MonoidHom.domRestrict_range] at h
-  have hker : Nat.card (φ.ker.subgroupOf E) = Nat.card (E ⊓ φ.ker : Subgroup G) := by
-    have hm : (φ.ker.subgroupOf E).map E.subtype = E ⊓ φ.ker := by
-      rw [Subgroup.subgroupOf_map_subtype, inf_comm]
-    calc Nat.card (φ.ker.subgroupOf E)
-        = Nat.card ((φ.ker.subgroupOf E).map E.subtype) :=
-          (Subgroup.card_map_of_injective E.subtype_injective).symm
-      _ = Nat.card (E ⊓ φ.ker : Subgroup G) := by rw [hm]
-  rw [hker, mul_comm] at h
-  exact h.symm
-
 private theorem s15_Three_sylow_conj {H : Type*} [Group H] (g : H) (P : Sylow 3 H) :
     ((g • P : Sylow 3 H) : Subgroup H) = (P : Subgroup H).map (MulAut.conj g).toMonoidHom := by
   apply SetLike.coe_injective

@@ -77,7 +77,7 @@ theorem step148NormalHJA6One_of_two (h134 : Item134) (h48 : Sec4.Item4_8)
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     exact heq'
   set K := (img148 A Y J).map (MulAut.conj x).toMonoidHom with hK
-  have hKc : IsComponent K := Res2LBal.isComponent_conj hJc x
+  have hKc : IsComponent K := Sec4.dmr_conj_isComponent hJc x
   have hKJ : img148 A Y J ≤ Subgroup.centralizer (K : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
     fun z hz => Res2LBal.mem_centralizer_of_mem_of_ne hKc hJc hne hz
   have eK : ↥(img148 A Y J) ≃* ↥K :=

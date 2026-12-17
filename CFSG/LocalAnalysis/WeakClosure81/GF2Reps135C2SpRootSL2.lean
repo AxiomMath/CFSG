@@ -31,6 +31,7 @@ import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.Walter.JRFacts
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -77,12 +78,6 @@ private theorem spRS_diagSp_eq_diagHom {K : Type} [Field K] {n : ℕ} (t : Fin n
   apply mat_injective
   rw [CFSG.SeitzReduction.SymplecticPilot.mat_diagSp, spRS_mat_diagHom]
   rfl
-
-private theorem spRS_single_add_self {K : Type} [Field K] [CharP K 2] {ι : Type}
-    [DecidableEq ι] (x : ι) :
-    ((Pi.single x (1 : K) : ι → K)) + (Pi.single x (1 : K) : ι → K) = 0 := by
-  funext a
-  simp [Pi.add_apply, CharTwo.add_self_eq_zero]
 
 private theorem spRS_long_transvection_col {K : Type} [Field K] [CharP K 2] {n : ℕ}
     (k : Fin n) (x : Fin n ⊕ Fin n) :

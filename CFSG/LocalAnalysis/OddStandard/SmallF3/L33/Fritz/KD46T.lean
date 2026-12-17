@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD46H8
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KDBase
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.SDGeneric
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -22,10 +25,10 @@ theorem closure_four_eq_sup (a b c d : G) :
     intro g hg
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
     rcases hg with rfl | rfl | rfl | rfl
-    · exact mem_sup_left (subset_closure (by simp))
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mem_sup_left (subset_closure (by simp))
-    · exact mem_sup_left (subset_closure (by simp))
+    · exact Subgroup.mem_sup_left (subset_closure (by simp))
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (subset_closure (by simp))
+    · exact Subgroup.mem_sup_left (subset_closure (by simp))
   · refine sup_le ?_ ?_
     · rw [closure_le]
       intro g hg
@@ -33,18 +36,6 @@ theorem closure_four_eq_sup (a b c d : G) :
       rcases hg with rfl | rfl | rfl <;> exact subset_closure (by simp)
     · rw [zpowers_le]
       exact subset_closure (by simp)
-
-theorem closure_three_eq (a b c : G) :
-    closure ({a, b, c} : Set G) = zpowers a ⊔ zpowers b ⊔ zpowers c := by
-  apply le_antisymm
-  · rw [closure_le]
-    intro g hg
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
-    rcases hg with rfl | rfl | rfl
-    · exact mem_sup_left (mem_sup_left (mem_zpowers _))
-    · exact mem_sup_left (mem_sup_right (mem_zpowers _))
-    · exact mem_sup_right (mem_zpowers _)
-  · refine sup_le (sup_le ?_ ?_) ?_ <;> rw [zpowers_le] <;> exact subset_closure (by simp)
 
 theorem mem_closure_three {a b c : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hc : c ^ 2 = 1)
     (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b) {g : G}
@@ -57,7 +48,7 @@ theorem mem_closure_three {a b c : G} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) (hc : c 
     (sup_le (zpowers_le.mpr (mc hac)) (zpowers_le.mpr (mc hbc))) hg
   obtain ⟨j, hj, hgj⟩ := exists_pow_mem_of_mem_sup hb (zpowers_le.mpr (mc hab)) hgl
   have hi : ∃ i : ℕ, i < 2 ∧ g * c ^ l * b ^ j = a ^ i := by
-    rcases eq_one_or_eq_of_mem_zpowers ha hgj with h | h
+    rcases mem_zpowers_of_sq ha hgj with h | h
     · exact ⟨0, by norm_num, by rw [h, pow_zero]⟩
     · exact ⟨1, by norm_num, by rw [h, pow_one]⟩
   obtain ⟨i, hi, hgi⟩ := hi
@@ -74,8 +65,6 @@ theorem word_PE : ∀ i : ZMod 8, (i = 0 ∨ i = 2) → ∀ e, pE i (-1) e → �
 theorem word_PB : ∀ u b, pB u b → ∃ a l : Fin 2, aff8 u b = z8 ^ (a : ℕ) * k8 ^ (l : ℕ) := by
   decide
 
-theorem dbit8_two_mul : ∀ c : ZMod 8, dbit8 (2 * c) = 0 := by decide
-
 theorem z8_mem_PB : z8 ∈ PB := mem_PB.mpr (by decide)
 
 theorem k8_mem_PB : k8 ∈ PB := mem_PB.mpr (by decide)
@@ -90,14 +79,6 @@ variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {A : SDData t 
 
 theorem z_def : S.z = S.x ^ 2 := rfl
 
-theorem x_mem_T : S.x ∈ A.T := S.x_mem.1
-
-theorem y_mem_T : S.y ∈ A.T := S.y_mem.1
-
-theorem z_mem : S.z ∈ A.R := pow_mem S.x_mem 2
-
-theorem z_mem_T : S.z ∈ A.T := (z_mem S).1
-
 theorem k_mem_T : S.k ∈ A.T := C.k_mem
 
 theorem d_mem_T : S.d ∈ A.T := C.d_mem
@@ -109,14 +90,6 @@ theorem k_sq : S.k ^ 2 = 1 := C.k_sq
 theorem ψ_k : ψX A S.k = k8 := SDKD.ψX_k C
 
 theorem ψ_d : ψX A S.d = d8 := SDKD.ψX_d C
-
-omit [Finite X] in
-include A in
-theorem t_sq' : t ^ 2 = 1 := SD.t_sq (A := A)
-
-omit [Finite X] in
-include A in
-theorem t_ne_one' : t ≠ 1 := SD.t_ne_one (A := A)
 
 omit [Finite X] in
 theorem comm_t {g : X} (hg : g ∈ A.T) : g * t = t * g := A.commute_t hg
@@ -141,22 +114,13 @@ theorem ψ_z : ψX A S.z = z8 := by
   rw [z_def, ψX_pow S.x_mem.1]
   rcases ψ_x S with h | h <;> rw [h] <;> decide
 
-theorem z_ne_one : S.z ≠ 1 := x_sq_ne_one S
-
-theorem z_sq : S.z ^ 2 = 1 :=
-  eq_one_of_ψX (pow_mem (z_mem S) 2) (by rw [ψX_pow (z_mem_T S), ψ_z]; decide)
-
-theorem z_inv : S.z⁻¹ = S.z := by rw [inv_eq_iff_mul_eq_one, ← pow_two, z_sq]
-
-omit [Finite X] in
-theorem conj_mem_R {g r : X} (hg : g ∈ A.T) (hr : r ∈ A.R) : g * r * g⁻¹ ∈ A.R :=
-  SD.conj_mem_R_of_mem_T hg hr
+theorem z_inv : S.z⁻¹ = S.z := by rw [inv_eq_iff_mul_eq_one, ← pow_two, KD7.z_sq]
 
 theorem z_comm {g : X} (hg : g ∈ A.T) : S.z * g = g * S.z := by
-  have h := eq_of_ψX_eq (conj_mem_R hg (z_mem S)) (z_mem S) (by
+  have h := eq_of_ψX_eq (SD.conj_mem_R_of_mem_T hg (KD7.z_mem_R S)) (KD7.z_mem_R S) (by
     rw [ψX_conj hg (z_mem_T S), ψ_z]
     obtain ⟨u, b, hub⟩ := ψX_mem_H8' hg
-    rw [← hub, z8_comm_aff8', mul_inv_cancel_right])
+    rw [← hub, ComponentClassification.HSFLit.z8_comm_aff8, mul_inv_cancel_right])
   calc S.z * g = g * S.z * g⁻¹ * g := by rw [h]
     _ = g * S.z := by group
 
@@ -168,19 +132,15 @@ theorem z_comm_t : S.z * t = t * S.z := comm_t (z_mem_T S)
 
 theorem z_comm_k : S.z * S.k = S.k * S.z := z_comm S (k_mem_T S)
 
-theorem x_pow_four : S.x ^ 4 = 1 := by
-  rw [← S.orderOf_x]
-  exact pow_orderOf_eq_one _
-
 theorem ψ_y : ∃ e : ZMod 8, dbit8 e = 0 ∧ ψX A S.y = aff8 (-1) e := by
   obtain ⟨v, c, hv, hψ⟩ := ψX_mem_R8 S.y_mem
   have h := congrArg (ψX A) S.y_inv
   rw [ψX_conj (y_mem_T S) (x_mem_T S), ψX_inv (x_mem_T S), ← hψ] at h
   rcases ψ_x S with hx | hx <;> rw [hx] at h
   · have := refl_R8 v c hv 2 (Or.inl rfl) h
-    exact ⟨2 * c, dbit8_two_mul c, by rw [← hψ, this]⟩
+    exact ⟨2 * c, KD46.dbit8_two_mul c, by rw [← hψ, this]⟩
   · have := refl_R8 v c hv 6 (Or.inr rfl) h
-    exact ⟨2 * c, dbit8_two_mul c, by rw [← hψ, this]⟩
+    exact ⟨2 * c, KD46.dbit8_two_mul c, by rw [← hψ, this]⟩
 
 theorem xy_sq : (S.x * S.y) ^ 2 = 1 := by
   have h1 : S.y * S.x = S.x⁻¹ * S.y := by
@@ -226,7 +186,7 @@ theorem mem_B_iff {g : X} : g ∈ S.B ↔ g ∈ A.T ∧ ψX A g ∈ PB := by rw 
 
 theorem eq_of_mem_B {g : X} (hg : g ∈ S.B) :
     ∃ a c l : ℕ, a < 2 ∧ c < 2 ∧ l < 2 ∧ g = S.z ^ a * t ^ c * S.k ^ l :=
-  mem_closure_three (z_sq S) (t_sq' (A := A)) (k_sq S) (z_comm_t S) (z_comm_k S) (k_comm_t S).symm
+  mem_closure_three (KD7.z_sq S) (SD.t_sq (A := A)) (k_sq S) (z_comm_t S) (z_comm_k S) (k_comm_t S).symm
     hg
 
 theorem B_comm {a b : X} (ha : a ∈ S.B) (hb : b ∈ S.B) : a * b = b * a := by
@@ -251,8 +211,8 @@ theorem B_sq {a : X} (ha : a ∈ S.B) : a ^ 2 = 1 := by
   | mem u hu =>
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu
     rcases hu with rfl | rfl | rfl
-    · exact z_sq S
-    · exact t_sq' (A := A)
+    · exact KD7.z_sq S
+    · exact SD.t_sq (A := A)
     · exact k_sq S
   | one => exact one_pow 2
   | mul u v hu hv ihu ihv =>
@@ -343,7 +303,7 @@ theorem E_le_T (yi : X) (hyi : yi ∈ A.R) : S.E yi ≤ A.T := by
 theorem eq_of_mem_E {yi : X} (hyi : yi ∈ A.R) (hyi2 : yi ^ 2 = 1) {g : X} (hg : g ∈ S.E yi) :
     ∃ a b c l : ℕ, a < 2 ∧ b < 2 ∧ c < 2 ∧ l < 2 ∧
       g = S.z ^ a * yi ^ b * t ^ c * S.k ^ l :=
-  mem_closure_four (z_sq S) hyi2 (t_sq' (A := A)) (k_sq S) (z_comm S hyi.1) (z_comm_t S)
+  mem_closure_four (KD7.z_sq S) hyi2 (SD.t_sq (A := A)) (k_sq S) (z_comm S hyi.1) (z_comm_t S)
     (z_comm_k S) (comm_t hyi.1) (k_comm_R S hyi).symm (k_comm_t S).symm hg
 
 theorem E_comm {yi : X} (hyi : yi ∈ A.R) {a b : X} (ha : a ∈ S.E yi) (hb : b ∈ S.E yi) :
@@ -376,9 +336,9 @@ theorem E_sq {yi : X} (hyi : yi ∈ A.R) (hyi2 : yi ^ 2 = 1) {a : X} (ha : a ∈
   | mem u hu =>
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu
     rcases hu with rfl | rfl | rfl | rfl
-    · exact z_sq S
+    · exact KD7.z_sq S
     · exact hyi2
-    · exact t_sq' (A := A)
+    · exact SD.t_sq (A := A)
     · exact k_sq S
   | one => exact one_pow 2
   | mul u v hu hv ihu ihv =>
@@ -392,10 +352,10 @@ theorem elem_B : ElemAbelianTwo S.B :=
   ⟨fun _ ha _ hb => B_comm S ha hb, fun _ ha => B_sq S ha⟩
 
 theorem card_B : Nat.card S.B = 8 := by
-  obtain ⟨hV1, hV1m, hV1c⟩ := ElemAbelianTwo.bot.sup_zpowers (z_sq S)
-    (fun h => z_ne_one S (mem_bot.mp h)) (fun a ha => by rw [mem_bot.mp ha, one_mul, mul_one])
-  have hV1R : (⊥ ⊔ zpowers S.z : Subgroup X) ≤ A.R := sup_le bot_le (zpowers_le.mpr (z_mem S))
-  obtain ⟨hV2, hV2m, hV2c⟩ := hV1.sup_zpowers (t_sq' (A := A))
+  obtain ⟨hV1, hV1m, hV1c⟩ := ElemAbelianTwo.bot.sup_zpowers (KD7.z_sq S)
+    (fun h => KD7.z_ne_one S (mem_bot.mp h)) (fun a ha => by rw [mem_bot.mp ha, one_mul, mul_one])
+  have hV1R : (⊥ ⊔ zpowers S.z : Subgroup X) ≤ A.R := sup_le bot_le (zpowers_le.mpr (KD7.z_mem_R S))
+  obtain ⟨hV2, hV2m, hV2c⟩ := hV1.sup_zpowers (SD.t_sq (A := A))
     (fun h => A.config.not_mem (hV1R h).2.1) (fun a ha => (comm_t (hV1R ha).1).symm)
   have hV2P : (⊥ ⊔ zpowers S.z ⊔ zpowers t : Subgroup X) ≤ pre A (zpowers z8) := by
     refine sup_le (sup_le bot_le ?_) ?_ <;> rw [zpowers_le]
@@ -404,7 +364,7 @@ theorem card_B : Nat.card S.B = 8 := by
   obtain ⟨-, -, hV3c⟩ := hV2.sup_zpowers (k_sq S) (fun h => by
       have := (mem_pre.mp (hV2P h)).2
       rw [ψ_k] at this
-      rcases eq_one_or_eq_of_mem_zpowers (by decide) this with h1 | h1 <;>
+      rcases mem_zpowers_of_sq (by decide) this with h1 | h1 <;>
         exact absurd h1 (by decide))
     (fun a ha => (z_comm_k S).symm.trans (by rfl) |> fun _ => by
       have haB : a ∈ S.B := by

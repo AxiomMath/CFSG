@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S45Phi3
 public import CFSG.Quasithin.MS93.S45Q4PD
 public import CFSG.Quasithin.MS93.S45Cen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -67,14 +69,14 @@ theorem exists_W_of_isGoodPath_aux (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV)
   have hKQ : K ≤ Subgroup.normalizer (Qα : Set _) := stab_le_normalizer_qv _ _
   have hLs : Lt ≤ K := ltil_le_stab h _
   have hKL : K ≤ Subgroup.normalizer (Lt : Set _) := stab_le_normalizer_ltil h _
-  have hKV : K ≤ Subgroup.normalizer (V : Set _) := S45.le_normalizer_commutator hKQ hKL
+  have hKV : K ≤ Subgroup.normalizer (V : Set _) := le_normalizer_commutator_of hKQ hKL
   have hVQ : V ≤ Qα := Subgroup.le_normalizer_iff_commutator_le_left.mp (hLs.trans hKQ)
   have hKZ : K ≤ Subgroup.normalizer (Z : Set _) := stab_le_normalizer_zm _ _
   have hKVc : K ≤ Subgroup.normalizer (Vc : Set _) := c.stab_le_normalizer_vcirc _
-  have hKVh : K ≤ Subgroup.normalizer (Vh : Set _) := le_normalizer_sup hKVc hKZ
+  have hKVh : K ≤ Subgroup.normalizer (Vh : Set _) := A1a.le_normalizer_sup hKVc hKZ
   have hKWh : K ≤ Subgroup.normalizer (Wh : Set _) := S4A.le_normalizer_conjCl _ _
   have hKW₁ : K ≤ Subgroup.normalizer (W₁ : Set _) :=
-    le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKVh
+    A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKVh
   have hWhC : Wh ≤ Subgroup.centralizer (Vh : Set _) :=
     (c.whv_le_centralizer_vv hγ hd2).trans (Subgroup.centralizer_le (c.vhat_le_vv hα))
   have hVhWh : Vh ≤ Wh := c.vhat_le_whv' hZV hp ha (by omega) (by omega)
@@ -106,7 +108,7 @@ theorem exists_W_of_isGoodPath_aux (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV)
   ·
     exact inf_le_inf_left _ ((hW₁Wh.trans hWhC).trans (Subgroup.centralizer_le hΦVh))
   ·
-    exact le_normalizer_inf hKV hKW₁
+    exact le_normalizer_inf' hKV hKW₁
   ·
     intro x hx y hy
     exact ((Subgroup.mem_centralizer_iff.mp

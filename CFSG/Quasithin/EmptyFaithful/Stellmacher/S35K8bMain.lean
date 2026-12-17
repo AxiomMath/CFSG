@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35E8Key
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Stmt2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -23,36 +26,6 @@ open S35.E8
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-omit [Finite G] in
-theorem inf_eq_bot_of_card_two {Zp W : Subgroup G} (h : Nat.card Zp = 2) (hz : ¬ Zp ≤ W) :
-    Zp ⊓ W = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz'
-  by_contra hne
-  have hne' : z ≠ 1 := fun h' => hne (Subgroup.mem_bot.mpr h')
-  apply hz
-  intro z' hz''
-  by_cases h1 : z' = 1
-  · rw [h1]; exact W.one_mem
-  · have := card_two_eq h hz'.1 hz'' hne' h1
-    rw [← this]
-    exact hz'.2
-
-omit [Finite G] in
-theorem normalizer_of_comm {L N : Subgroup G} (hLN : L ≤ N)
-    (hc : ∀ x ∈ N, ∀ y ∈ N, x * y * x⁻¹ * y⁻¹ ∈ L) : N ≤ Subgroup.normalizer (L : Set G) := by
-  intro w hw
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  have key : ∀ w ∈ N, ∀ v ∈ L, w * v * w⁻¹ ∈ L := by
-    intro w hw v hv
-    have e : w * v * w⁻¹ = (w * v * w⁻¹ * v⁻¹) * v := by group
-    rw [e]
-    exact L.mul_mem (hc w hw v (hLN hv)) hv
-  refine ⟨fun hv => key w hw v hv, fun hv => ?_⟩
-  have := key w⁻¹ (N.inv_mem hw) _ hv
-  rwa [inv_inv, show w⁻¹ * (w * v * w⁻¹) * w = v by group] at this
-
 theorem claim8b_II (hS : Sit H M S) (hb7 : 7 ≤ bMin H M)
     (hT : ClaimT H M) (h7 : Claim7s H M) (h8a : Claim8a H M)
     (hNT : S35.II.NoTrivialAct H M) (hsec7 : S35.II.WbSec7 H M) :
@@ -71,7 +44,7 @@ theorem claim8b_II (hS : Sit H M S) (hb7 : 7 ≤ bMin H M)
   have hstabβ : Vn α' ≤ stab β := (Std.PD_Vn_le_stab hS hp).2
   have hZα'_le : Zv α' ≤ Vn α' := Std.Zv_le_Vn_S5 hS hα'
   have hVβs : Vn β ≤ stab α' := (Std.PD_Vn_le_stab hS hp).1
-  have hl₀S3 : vtype l₀ = true := Std.vtype_nbr_S5 hβ hl₀
+  have hl₀S3 : vtype l₀ = true := S34.cii_vtype_true hβ hl₀
   have hβl₀ : β ∈ nbrs l₀ := Std.mem_nbrs_symm.mp hl₀
   have hVW : Vn β ≤ Wb β := Std.Vn_le_Wb_self hS hβ
   have hWlW : Wl l₀ ≤ Wb β := by
@@ -85,7 +58,7 @@ theorem claim8b_II (hS : Sit H M S) (hb7 : 7 ≤ bMin H M)
     by_cases hz : Zv α' ≤ Wb β
     · right
       have hne1 : (Wb β ⊓ stab α').relIndex (Wb β) ≠ 2 := fun h => hneg ⟨hz, h⟩
-      have hne0 := relIndex_ne_zero' (Wb β ⊓ stab α') (Wb β)
+      have hne0 := Stroth.s1_relIndex_ne_zero (Wb β ⊓ stab α') (Wb β)
       have : (Wb β ⊓ stab α').relIndex (Wb β) = 1 := by omega
       exact Subgroup.relIndex_eq_one.mp this
     · left
@@ -126,7 +99,7 @@ theorem claim8b_II (hS : Sit H M S) (hb7 : 7 ≤ bMin H M)
         exact Subgroup.relIndex_eq_one.mp h1
       exact hNT β hβ x hxs fun u hu =>
         ((mem_fixSecIn_zpowers_iff hWL ((hsec β hβ).normL hxs)).mp (hfix hu)).2
-    have hne0 : secIdx (Subgroup.zpowers x) (Vn β) (Wb β) ≠ 0 := relIndex_ne_zero' _ _
+    have hne0 : secIdx (Subgroup.zpowers x) (Vn β) (Wb β) ≠ 0 := Stroth.s1_relIndex_ne_zero _ _
     omega
   · push Not at hBQ
     have hBQ' : ∃ x ∈ B, x ∉ Qv l₀ := by
@@ -146,7 +119,7 @@ theorem claim8b_II (hS : Sit H M S) (hb7 : 7 ≤ bMin H M)
       stab_le_normalizer_Zv hS.glob.amalg l₀
     have hZβl : Zv β ≤ Zv l₀ := Std.Zv_le_Zv_of_nbr hS hβ hl₀
     have hVWl : Vn β ≤ Wl l₀ := Std.Vn_le_Wl hβl₀
-    have hZlW : Zv l₀ ≤ Wl l₀ := (Std.Zv_le_Vn hl₀).trans hVWl
+    have hZlW : Zv l₀ ≤ Wl l₀ := (S34.Zv_le_Vn_nbr hl₀).trans hVWl
     have hWln : Wl l₀ ≤ Subgroup.normalizer (Zv l₀ : Set G) := by
       intro w hw
       refine Subgroup.centralizer_le_normalizer _ ?_
@@ -172,7 +145,7 @@ theorem claim8b_II (hS : Sit H M S) (hb7 : 7 ≤ bMin H M)
           refine ⟨le_bot_iff.mp ((inf_le_inf_left _ hWlW).trans hZW.le), ?_⟩
           rw [Subgroup.inf_relIndex_right]
           rw [Subgroup.inf_relIndex_right] at hidx'
-          exact (Subgroup.relIndex_le_of_le_right hWlW (relIndex_ne_zero' _ _)).trans hidx'
+          exact (Subgroup.relIndex_le_of_le_right hWlW (Stroth.s1_relIndex_ne_zero _ _)).trans hidx'
         · exact Or.inr (hWlW.trans hWY))
     have hT' := hT l₀ hl₀S3 x hxs hxQl
     omega

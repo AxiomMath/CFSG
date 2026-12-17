@@ -87,7 +87,7 @@ theorem le_centralizer_of_isMaxElemAbelian_le_R1 [Finite G] (F : Frame T K I)
   have hAT : A ≤ T := hAR1.trans F.R1_le_T
   have hAN : A ≤ Subgroup.normalizer (I : Set G) := hAT.trans F.T_le
   by_contra hAV
-  obtain ⟨a, haA, ha⟩ := IsConcreteLE.not_le_iff_exists.1 hAV
+  obtain ⟨a, haA, ha⟩ := not_le_iff_exists_mem_notMem.1 hAV
   have hK4 : ∀ b (hb : b ∈ A), InK4 (F.ρ ⟨b, hAN hb⟩) := fun b hb =>
     (F.mem_R1 (hAT hb)).1 (hAR1 hb)
   have hra1 : F.ρ ⟨a, hAN haA⟩ ≠ 1 := fun h => ha (F.mem_centralizer_of_rho _ h)

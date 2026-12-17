@@ -40,43 +40,39 @@ section Ops
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem rootVec_eq_single_of_isRoot {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    rootVec τ K β = Finsupp.single (Sum.inr ⟨β, hβ⟩) 1 :=
-  dite_eq_left hβ
-
 theorem xOp_rootVec_of_stringUp_eq_zero {i : Fin τ.rank} (c : K) {β : Fin τ.rank → ℤ}
     (hβ : IsRoot τ β) (h₁ : β ≠ Pi.single i 1) (h₂ : β ≠ -Pi.single i 1)
     (hup : stringUp τ i β = 0) :
     xOp τ K i c (rootVec τ K β) = rootVec τ K β := by
-  rw [rootVec_eq_single_of_isRoot hβ, xOp, Finsupp.linearCombination_single, one_smul]
+  rw [LieType.Chevalley.rootVec_eq_single hβ, xOp, Finsupp.linearCombination_single, one_smul]
   simp only [h₁, h₂, ite_false, hup, zero_add, Finset.sum_range_one, Nat.choose_zero_right,
     Nat.cast_one, pow_zero, mul_one, one_smul, Nat.cast_zero, zero_smul, add_zero]
-  exact rootVec_eq_single_of_isRoot hβ
+  exact LieType.Chevalley.rootVec_eq_single hβ
 
 theorem xOp_rootVec_of_stringUp_eq_one {i : Fin τ.rank} (c : K) {β : Fin τ.rank → ℤ}
     (hβ : IsRoot τ β) (h₁ : β ≠ Pi.single i 1) (h₂ : β ≠ -Pi.single i 1)
     (hup : stringUp τ i β = 1) (hdown : stringDown τ i β = 0) :
     xOp τ K i c (rootVec τ K β) = rootVec τ K β + c • rootVec τ K (β + Pi.single i 1) := by
-  rw [rootVec_eq_single_of_isRoot hβ, xOp, Finsupp.linearCombination_single, one_smul]
+  rw [LieType.Chevalley.rootVec_eq_single hβ, xOp, Finsupp.linearCombination_single, one_smul]
   simp only [h₁, h₂, ite_false, hup, hdown, Finset.sum_range_succ, Finset.sum_range_zero]
-  simp [rootVec_eq_single_of_isRoot hβ]
+  simp [LieType.Chevalley.rootVec_eq_single hβ]
 
 theorem yOp_rootVec_of_stringDown_eq_zero {i : Fin τ.rank} (c : K) {β : Fin τ.rank → ℤ}
     (hβ : IsRoot τ β) (h₁ : β ≠ Pi.single i 1) (h₂ : β ≠ -Pi.single i 1)
     (hdown : stringDown τ i β = 0) :
     yOp τ K i c (rootVec τ K β) = rootVec τ K β := by
-  rw [rootVec_eq_single_of_isRoot hβ, yOp, Finsupp.linearCombination_single, one_smul]
+  rw [LieType.Chevalley.rootVec_eq_single hβ, yOp, Finsupp.linearCombination_single, one_smul]
   simp only [h₁, h₂, ite_false, hdown, zero_add, Finset.sum_range_one, Nat.choose_zero_right,
     Nat.cast_one, pow_zero, mul_one, one_smul, Nat.cast_zero, zero_smul, sub_zero]
-  exact rootVec_eq_single_of_isRoot hβ
+  exact LieType.Chevalley.rootVec_eq_single hβ
 
 theorem yOp_rootVec_of_stringDown_eq_one {i : Fin τ.rank} (c : K) {β : Fin τ.rank → ℤ}
     (hβ : IsRoot τ β) (h₁ : β ≠ Pi.single i 1) (h₂ : β ≠ -Pi.single i 1)
     (hdown : stringDown τ i β = 1) (hup : stringUp τ i β = 0) :
     yOp τ K i c (rootVec τ K β) = rootVec τ K β + c • rootVec τ K (β - Pi.single i 1) := by
-  rw [rootVec_eq_single_of_isRoot hβ, yOp, Finsupp.linearCombination_single, one_smul]
+  rw [LieType.Chevalley.rootVec_eq_single hβ, yOp, Finsupp.linearCombination_single, one_smul]
   simp only [h₁, h₂, ite_false, hup, hdown, Finset.sum_range_succ, Finset.sum_range_zero]
-  simp [rootVec_eq_single_of_isRoot hβ]
+  simp [LieType.Chevalley.rootVec_eq_single hβ]
 
 end Ops
 
@@ -96,9 +92,9 @@ variable {ℓ}
 theorem sum_smul_single_apply (hℓ : Function.Injective ℓ) (M : Matrix (Fin n) (Fin n) K)
     (i j : Fin n) :
     (∑ k, M k j • Finsupp.single (ℓ k) (1 : K) : RootModule τ K) (ℓ i) = M i j := by
-  rw [Finsupp.finsetSum_apply]
-  simp only [Finsupp.smul_apply, Finsupp.single_apply, hℓ.eq_iff, smul_eq_mul, mul_ite,
-    mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  rw [sum_apply]
+  simp only [smul_apply, Finsupp.single_apply, hℓ.eq_iff, smul_eq_mul, mul_ite,
+    mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 theorem presBlock_of
     (hℓ : Function.Injective ℓ) {A : Module.End K (RootModule τ K)}

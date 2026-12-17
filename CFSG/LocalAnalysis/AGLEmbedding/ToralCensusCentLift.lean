@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDispatch
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -110,7 +111,7 @@ theorem PerfectNoncycThreeIn.of_two {G : Type*} [Group G] [Finite G] {C F₁ F�
   obtain ⟨V₁, hV₁F, hV₁, x, hxV, hx3, hx1⟩ := hP₁
   obtain ⟨V₂, hV₂F, hV₂, y, hyV, hy3, hy1⟩ := hP₂
   have hperf : ⁅V₁ ⊔ V₂, V₁ ⊔ V₂⁆ = V₁ ⊔ V₂ := by
-    refine le_antisymm (ParabPrime.commutator_self_le _) (sup_le ?_ ?_)
+    refine le_antisymm (Subgroup.commutator_le_self _) (sup_le ?_ ?_)
     · calc V₁ = ⁅V₁, V₁⁆ := hV₁.symm
         _ ≤ _ := Subgroup.commutator_mono le_sup_left le_sup_left
     · calc V₂ = ⁅V₂, V₂⁆ := hV₂.symm
@@ -120,36 +121,6 @@ theorem PerfectNoncycThreeIn.of_two {G : Type*} [Group G] [Finite G] {C F₁ F�
     hx3 hy3 hx1 fun hyx => hy1 ?_
   have hyF₁ : y ∈ F₁ := (Subgroup.zpowers_le.mpr (hV₁F hxV)) hyx
   exact Subgroup.disjoint_def.mp hdisj hyF₁ (hV₂F hyV)
-
-theorem commutator_le_centralizer_of_central {G : Type*} [Group G] {W : Subgroup G} {u : G}
-    (hW : ∀ w ∈ W, w * u * w⁻¹ * u⁻¹ ∈ Subgroup.center G) :
-    ⁅W, W⁆ ≤ Subgroup.centralizer ({u} : Set G) := by
-  set f : G → G := fun w => w * u * w⁻¹ * u⁻¹ with hf
-  have hc : ∀ c ∈ Subgroup.center G, ∀ g : G, g * c = c * g := fun c hc g =>
-    Subgroup.mem_center_iff.mp hc g
-  have hmul : ∀ a b, f b ∈ Subgroup.center G → f (a * b) = f b * f a := fun a b hb =>
-    calc f (a * b) = a * f b * (u * a⁻¹ * u⁻¹) := by simp only [hf]; group
-      _ = f b * a * (u * a⁻¹ * u⁻¹) := by rw [hc _ hb a]
-      _ = f b * f a := by simp only [hf]; group
-  have hinv : ∀ a, f a ∈ Subgroup.center G → f a⁻¹ = (f a)⁻¹ := fun a ha => by
-    have h1 := hmul a⁻¹ a ha
-    rw [inv_mul_cancel, show f 1 = 1 by simp only [hf]; group] at h1
-    exact (eq_inv_of_mul_eq_one_right h1.symm)
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have hfa : f a ∈ Subgroup.center G := hW a ha
-  have hfb : f b ∈ Subgroup.center G := hW b hb
-  have hfa' : f a⁻¹ ∈ Subgroup.center G := by rw [hinv a hfa]; exact inv_mem hfa
-  have hfb' : f b⁻¹ ∈ Subgroup.center G := by rw [hinv b hfb]; exact inv_mem hfb
-  have hkey : f (a * b * a⁻¹ * b⁻¹) = 1 := by
-    rw [hmul _ _ hfb', hmul _ _ hfa', hmul _ _ hfb, hinv a hfa, hinv b hfb, hc _ hfa (f b)]
-    group
-  rw [Subgroup.mem_centralizer_singleton_iff, commutatorElement_def]
-  have : a * b * a⁻¹ * b⁻¹ * u * (a * b * a⁻¹ * b⁻¹)⁻¹ * u⁻¹ = 1 := hkey
-  calc a * b * a⁻¹ * b⁻¹ * u
-      = a * b * a⁻¹ * b⁻¹ * u * (a * b * a⁻¹ * b⁻¹)⁻¹ * u⁻¹ * (u * (a * b * a⁻¹ * b⁻¹)) := by
-        group
-    _ = u * (a * b * a⁻¹ * b⁻¹) := by rw [this, one_mul]
 
 theorem centPerfectNoncyc_of_quotient {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y}
     (hL : CentNoncycThreeGroup (↥L ⧸ Subgroup.center ↥L)) {u : Y} (hu : u ∈ L)

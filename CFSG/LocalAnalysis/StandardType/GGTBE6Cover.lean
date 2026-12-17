@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelKernelCore
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.Lift
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTorus
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeScLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -69,7 +71,7 @@ private lemma e6Isogeny_nt_mul (K : Type) [Field K] [Finite K] (i : Fin Tag.E6.r
     e6Isogeny K (e6Data_valid.nt K i s) =
       torusElement .E6 K i s * weylElement .E6 K i := by
   apply Subtype.ext
-  rw [e6Isogeny_nt_eq]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisTw.e6Isogeny_nt]
   change weylElt .E6 K i s = torusElt .E6 K i s * weylElt .E6 K i 1
   exact weylElt_eq_torusElt_mul_weylElt_one i s
 
@@ -228,12 +230,6 @@ theorem diagonalHom_minTorus (b : Fin Tag.E6.rank → Kˣ)
 end Lift
 
 
-private lemma card_eq_two_pow (K : Type) [Field K] [Finite K] [CharP K 2] :
-    ∃ n : ℕ, Nat.card K = 2 ^ n := by
-  let : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hK⟩ := FiniteField.card K 2
-  exact ⟨(n : ℕ), by simpa using hK⟩
-
 theorem exists_cover_phi (K : Type) [Field K] [Finite K] [CharP K 2]
     (L : Type) [Group L] [Finite L]
     (ψ : L →* adjointGroup .E6 K) (hψ : Function.Surjective ψ)
@@ -241,7 +237,7 @@ theorem exists_cover_phi (K : Type) [Field K] [Finite K] [CharP K 2]
     ∃ φ : ↥(e6Data_valid.minGroup K) →* L,
       Function.Surjective φ ∧ (∀ x, ψ (φ x) = e6Isogeny K x) ∧
       φ.ker ≤ Subgroup.center ↥(e6Data_valid.minGroup K) := by
-  obtain ⟨n, hK⟩ := card_eq_two_pow K
+  obtain ⟨n, hK⟩ := RankThree.GF2n.Stroth80.endgK_card_eq_two_pow K
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsec : ∀ (E : Type) [Group E] [Finite E]
       (π : E →* ↥(e6Data_valid.minGroup K)), Function.Surjective π →
@@ -275,7 +271,7 @@ theorem exists_cover_and_diagonal_lift (K : Type) [Field K] [Finite K] [CharP K 
       (∀ (b : Fin Tag.E6.rank → Kˣ) (i : Fin Tag.E6.rank),
         δ b (φ (e6Data_valid.nm K i)) =
           φ (e6Data_valid.hm K i (b i)) * φ (e6Data_valid.nm K i)) := by
-  obtain ⟨n, hK⟩ := card_eq_two_pow K
+  obtain ⟨n, hK⟩ := RankThree.GF2n.Stroth80.endgK_card_eq_two_pow K
   obtain ⟨φ, hφsurj, hφ, hφker⟩ := exists_cover_phi K L ψ hψ hker hperf
   have hcardZ : Nat.card (Subgroup.center ↥(e6Data_valid.minGroup K)) ∣ 3 := by
     obtain ⟨hc, -⟩ := CFSG.LieType.Steinberg.CentralExt.MinusculeClosed.card_center_e6 K
@@ -304,7 +300,7 @@ theorem exists_cover_and_diagonal_lift (K : Type) [Field K] [Finite K] [CharP K 
       exact φ.ker.one_mem
     · have hzZ : z ∈ Subgroup.center ↥(e6Data_valid.minGroup K) := by
         rw [← htop]; exact hz
-      have hαZ := CFSG.StandardType.BstarDesc.mulAut_mem_center (diagonalHom K n hK b) hzZ
+      have hαZ := aut_mem_center (diagonalHom K n hK b) hzZ
       simpa [htop] using hαZ
   let deltaHom : (Fin Tag.E6.rank → Kˣ) → L →* L := fun b =>
     (QuotientGroup.lift φ.ker
@@ -364,7 +360,7 @@ theorem exists_cover_and_diagonal_lift (K : Type) [Field K] [Finite K] [CharP K 
   have delta_eq : ∀ {b c : Fin Tag.E6.rank → Kˣ},
       (∀ l, ψ (delta b l) = ψ (delta c l)) → delta b = delta c := by
     intro b c h
-    have hZ := CFSG.StandardType.BstarDesc.ker_eq_center hψ hker
+    have hZ := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker
       (CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .E6) (K := K))
     apply CFSG.StandardType.BstarDesc.descAut_injective hψ hZ hperf
     apply MulEquiv.ext

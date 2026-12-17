@@ -321,3 +321,19 @@ theorem nm_commute_tor_iff (a μ : Fˣ) (ε : Bool) (σ : F ≃+* F) :
     rw [h, mul_comm]
 
 end CFSG.ComponentClassification.AutL2Facts
+
+end
+
+namespace CFSG.ComponentClassification.AutL2Facts
+open CFSG
+open scoped Pointwise
+universe u
+variable {F : Type u} [Field F] [Finite F]
+
+omit [Finite F] in
+public theorem twist_zpow (ε : Bool) (x : Fˣ) (i : ℤ) : twist F ε (x ^ i) = twist F ε x ^ i := by
+  cases ε
+  · rfl
+  · simp
+
+end CFSG.ComponentClassification.AutL2Facts

@@ -56,7 +56,7 @@ theorem finrank_fixSub_of_iso {k G V W : Type*} [Field k] [Group G] [AddCommGrou
     Module.finrank k ↥(fixSub σ A) = Module.finrank k ↥(fixSub ρ A) := by
   have hm : (fixSub ρ A).map β.toLinearMap = fixSub σ A := by
     ext w
-    simp only [Submodule.mem_map, LinearEquiv.coe_coe]
+    simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap]
     constructor
     · rintro ⟨v, hv, rfl⟩ g hg
       rw [← hβ, hv g hg]

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.SpTwoLocalRankLower
 public import CFSG.LocalAnalysis.StandardType.UnitaryEvenTorus
 public import CFSG.LocalAnalysis.StandardType.UnitaryCenterOrders
 public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -52,7 +53,7 @@ theorem le_largeEvenTwoLocalRank_of_normalizes_of_inf_ker {G : Type} [Group G] [
       exact (hn (e⁻¹ * u' * e)).mpr (by
         rw [show e * (e⁻¹ * u' * e) * e⁻¹ = u' by group]
         exact hu')
-  refine TableB.le_twoLocalRank hq.one_lt hTL (TableB.le_pRank_of_le hq.one_lt hle
+  refine TableB.le_twoLocalRank hq.one_lt hTL (LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card hq.one_lt hle
     (TableB.isElemAbelian_map hE χ) hcard)
 
 section Projection
@@ -95,7 +96,7 @@ theorem ker_projSU_eq_center (hF : Nat.card F = (2 ^ f) ^ 2) (hn : 4 ≤ n) :
   · intro x hx
     rw [MonoidHom.mem_ker]
     have hxcenter : equivStatedSU hF n x ∈ Subgroup.center (StatedSU n (2 ^ f) F) := by
-      rw [← map_center_mulEquiv (equivStatedSU hF n)]
+      rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv (equivStatedSU hF n)]
       exact ⟨x, hx, rfl⟩
     rw [(isQuasisimple_statedSU_of_card hF (by omega) hnq).2] at hxcenter
     have hxq : (QuotientGroup.mk' ((LargeEvenScalars (Fin n) F).subgroupOf
@@ -179,7 +180,7 @@ theorem n_le_of_largeEvenTwoLocalRank_eq_four
     have h := half_le_largeEvenTwoLocalRank_of_even hF hf hfe hn ψ hker
     rw [hm] at h
     exact ⟨hfe, by omega⟩
-  · have hdvd : 3 ∣ 2 ^ f + 1 := UnitaryCenter.three_dvd_two_pow_add_one_of_odd hfo
+  · have hdvd : 3 ∣ 2 ^ f + 1 := three_dvd_two_pow_add_one hfo
     have h := ggUnitaryTorusRank_le_largeEvenTwoLocalRank hF hf hn hdvd ψ hker
     rw [hm] at h
     have hn6 : n ≤ 6 := by

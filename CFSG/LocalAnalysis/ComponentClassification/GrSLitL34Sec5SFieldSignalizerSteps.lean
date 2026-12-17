@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.KGSchurMult2
 import CFSG.Goldschmidt.Steps.G310TransQuot
 import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma64
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SFieldCore
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -84,7 +85,7 @@ theorem not_mem_of_l34FieldNormalSetting (hmult : Quasithin.SchurMult2L3) {G : T
     rw [Subgroup.orderOf_mk, ht', Subgroup.orderOf_mk, ht]
   have hdvd := orderOf_dvd_natCard (⟨t', hZ⟩ : Open.fusionOddCore P)
   rw [h2] at hdvd
-  exact (Nat.not_even_iff_odd.mpr (EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore P))
+  exact (Nat.not_even_iff_odd.mpr (CGT.Timmesfeld75.odd_card_fusionOddCore P))
     (even_iff_two_dvd.mpr hdvd)
 
 end CFSG.ComponentClassification.GrSLit.L34Sec5S

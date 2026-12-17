@@ -12,10 +12,6 @@ section Basic
 
 variable {Y : Type} [CommGroup Y]
 
-theorem mem_commV_gen {L : Subgroup (MulAut Y)} {a : MulAut Y} (ha : a ∈ L) (v : Y) :
-    a v * v⁻¹ ∈ commV L :=
-  Subgroup.subset_closure ⟨a, ha, v, rfl⟩
-
 theorem commV_le_fixV_symm {L₁ L₂ : Subgroup (MulAut Y)}
     (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) (hD : commV L₁ ≤ fixV L₂) :
     commV L₂ ≤ fixV L₁ := by
@@ -23,7 +19,7 @@ theorem commV_le_fixV_symm {L₁ L₂ : Subgroup (MulAut Y)}
   rintro _ ⟨b, hb, v, rfl⟩
   rw [SetLike.mem_coe, mem_fixV]
   intro a ha
-  have h2 : b (a v * v⁻¹) = a v * v⁻¹ := hD (mem_commV_gen ha v) b hb
+  have h2 : b (a v * v⁻¹) = a v * v⁻¹ := hD (H13.M338.gen_mem_commV ha v) b hb
   have hab : (a * b) v = (b * a) v := by rw [hcomm a ha b hb]
   simp only [MulAut.mul_apply, map_mul, map_inv] at h2 hab ⊢
   rw [hab]
@@ -88,7 +84,7 @@ theorem apply_mul_inv_mem_sup {L₁ L₂ : Subgroup (MulAut Y)} {b₁ b₂ : Mul
     rw [MulAut.mul_apply]
     simp only [mul_assoc, inv_mul_cancel_left]
   rw [e]
-  exact Subgroup.mul_mem_sup (mem_commV_gen hb₁ _) (mem_commV_gen hb₂ _)
+  exact Subgroup.mul_mem_sup (H13.M338.gen_mem_commV hb₁ _) (H13.M338.gen_mem_commV hb₂ _)
 
 theorem eq_one_or_eq_one {L₁ L₂ : Subgroup (MulAut Y)} (hY : ∀ v : Y, v ^ 2 = 1)
     (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) (hD₁ : commV L₁ ≤ fixV L₂)
@@ -115,8 +111,8 @@ theorem eq_one_or_eq_one {L₁ L₂ : Subgroup (MulAut Y)} (hY : ∀ v : Y, v ^ 
   obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := Subgroup.mem_sup.mp huY
   set w₁ : Y := b₁ u₁ * u₁⁻¹ with hw₁def
   set w₂ : Y := b₂ u₂ * u₂⁻¹ with hw₂def
-  have hw₁ : w₁ ∈ commV L₁ := mem_commV_gen hb₁ u₁
-  have hw₂ : w₂ ∈ commV L₂ := mem_commV_gen hb₂ u₂
+  have hw₁ : w₁ ∈ commV L₁ := H13.M338.gen_mem_commV hb₁ u₁
+  have hw₂ : w₂ ∈ commV L₂ := H13.M338.gen_mem_commV hb₂ u₂
   have hww : w = w₁ * w₂ := by
     rw [hwu, apply_mul_split hcomm hD₁ hD₂ hb₁ hb₂ hu₁ hu₂, hw₁def, hw₂def, mul_inv]
     exact mul_mul_mul_comm _ _ _ _
@@ -126,11 +122,11 @@ theorem eq_one_or_eq_one {L₁ L₂ : Subgroup (MulAut Y)} (hY : ∀ v : Y, v ^ 
   have he : a₁ w₁ * w₁⁻¹ = (a₂ w₂ * w₂⁻¹)⁻¹ := mul_inv_eq_inv_of_mul_eq hxw
   have heY₂ : a₁ w₁ * w₁⁻¹ ∈ commV L₂ := by
     rw [he]
-    exact (commV L₂).inv_mem (mem_commV_gen ha₂ w₂)
+    exact (commV L₂).inv_mem (H13.M338.gen_mem_commV ha₂ w₂)
   have hae : a₁ (a₁ w₁ * w₁⁻¹) = a₁ w₁ * w₁⁻¹ := hD₂ heY₂ a₁ ha₁
   have he1 : a₁ w₁ * w₁⁻¹ = 1 :=
     eq_one_of_mem_commV_zpowers hY ha₁5
-      (mem_commV_gen (Subgroup.mem_zpowers a₁) w₁) hae
+      (H13.M338.gen_mem_commV (Subgroup.mem_zpowers a₁) w₁) hae
   have ha₁w₁ : a₁ w₁ = w₁ := mul_inv_eq_one.mp he1
   have ha₂w₂ : a₂ w₂ = w₂ := by
     rw [ha₁w₁] at hxw
@@ -138,9 +134,9 @@ theorem eq_one_or_eq_one {L₁ L₂ : Subgroup (MulAut Y)} (hY : ∀ v : Y, v ^ 
   have hb₁a : b₁ ∈ Subgroup.zpowers a₁ := h5₁ a₁ ha₁ b₁ hb₁ ha₁5 hb₁5 hab₁ hne₁
   have hb₂a : b₂ ∈ Subgroup.zpowers a₂ := h5₂ a₂ ha₂ b₂ hb₂ ha₂5 hb₂5 hab₂ hne₂
   have hw₁1 : w₁ = 1 :=
-    eq_one_of_mem_commV_zpowers hY ha₁5 (mem_commV_gen hb₁a u₁) ha₁w₁
+    eq_one_of_mem_commV_zpowers hY ha₁5 (H13.M338.gen_mem_commV hb₁a u₁) ha₁w₁
   have hw₂1 : w₂ = 1 :=
-    eq_one_of_mem_commV_zpowers hY ha₂5 (mem_commV_gen hb₂a u₂) ha₂w₂
+    eq_one_of_mem_commV_zpowers hY ha₂5 (H13.M338.gen_mem_commV hb₂a u₂) ha₂w₂
   exact hw1' (by rw [hww, hw₁1, hw₂1, mul_one])
 
 theorem core {L₁ L₂ : Subgroup (MulAut Y)} (hY : ∀ v : Y, v ^ 2 = 1)
@@ -178,19 +174,19 @@ theorem core {L₁ L₂ : Subgroup (MulAut Y)} (hY : ∀ v : Y, v ^ 2 = 1)
     refine ⟨h1, h2, fun w hw => ?_, fun w hw => ?_⟩
     · obtain ⟨u, -, rfl⟩ := hX₁x w hw
       rw [h1, one_mul]
-      exact mem_commV_gen ha₂ u
+      exact H13.M338.gen_mem_commV ha₂ u
     · obtain ⟨u, -, rfl⟩ := hX₂y w hw
       rw [h2, mul_one]
-      exact mem_commV_gen hb₁ u
+      exact H13.M338.gen_mem_commV hb₁ u
   ·
     left
     refine ⟨h1, h2, fun w hw => ?_, fun w hw => ?_⟩
     · obtain ⟨u, -, rfl⟩ := hX₁x w hw
       rw [h1, mul_one]
-      exact mem_commV_gen ha₁ u
+      exact H13.M338.gen_mem_commV ha₁ u
     · obtain ⟨u, -, rfl⟩ := hX₂y w hw
       rw [h2, one_mul]
-      exact mem_commV_gen hb₂ u
+      exact H13.M338.gen_mem_commV hb₂ u
   ·
     exfalso
     have ha₁1 : a₁ ≠ 1 := by

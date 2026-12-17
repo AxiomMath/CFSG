@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A520l
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A520k
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -45,18 +46,18 @@ theorem L1D_le_YD_F4 : (l1 T L V ⊔ pCoreOf 2 Y) ⊔ dT T L V H Y ≤ Y ⊔ dT 
 
 theorem Yp_le_N_YD_F4 : dT T L V H Y ⊔ R ≤
     Subgroup.normalizer ((Y ⊔ dT T L V H Y : Subgroup G) : Set G) := fun _ hg =>
-  F6.mem_normalizer_sup (B.HY (B.Yp_le_H_F4 hg)) (B.Yp_le_N_D_F4 hg)
+  mem_normalizer_sup' (B.HY (B.Yp_le_H_F4 hg)) (B.Yp_le_N_D_F4 hg)
 
 theorem Yp_le_N_L1D_F4 : dT T L V H Y ⊔ R ≤
     Subgroup.normalizer (((l1 T L V ⊔ pCoreOf 2 Y) ⊔ dT T L V H Y : Subgroup G) : Set G) :=
-  fun _ hg => F6.mem_normalizer_sup (B.toE9Ctx_F4.HL1Q_F4 (B.Yp_le_H_F4 hg)) (B.Yp_le_N_D_F4 hg)
+  fun _ hg => mem_normalizer_sup' (B.toE9Ctx_F4.HL1Q_F4 (B.Yp_le_H_F4 hg)) (B.Yp_le_N_D_F4 hg)
 
 theorem T_le_N_YD_F4 : T ≤ Subgroup.normalizer ((Y ⊔ dT T L V H Y : Subgroup G) : Set G) :=
-  fun _ ht => F6.mem_normalizer_sup (B.TY_F4 ht) (B.toE9Ctx_F4.T_le_N_D_F4 ht)
+  fun _ ht => mem_normalizer_sup' (B.TY_F4 ht) (B.toE9Ctx_F4.T_le_N_D_F4 ht)
 
 theorem T_le_N_L1D_F4 : T ≤
     Subgroup.normalizer (((l1 T L V ⊔ pCoreOf 2 Y) ⊔ dT T L V H Y : Subgroup G) : Set G) :=
-  fun _ ht => F6.mem_normalizer_sup (B.toE9Ctx_F4.T_le_N_L1Q_F4 ht) (B.toE9Ctx_F4.T_le_N_D_F4 ht)
+  fun _ ht => mem_normalizer_sup' (B.toE9Ctx_F4.T_le_N_L1Q_F4 ht) (B.toE9Ctx_F4.T_le_N_D_F4 ht)
 
 theorem D_inf_F4 {W : Subgroup G} (hQW : pCoreOf 2 Y ≤ W) (hWY : W ≤ Y) :
     dT T L V H Y ⊓ W = pCoreOf 2 Y := by

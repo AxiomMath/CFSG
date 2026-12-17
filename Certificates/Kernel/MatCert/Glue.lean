@@ -102,7 +102,7 @@ theorem j4Sec : SClaim.check (ops2 112) NativeSporadic.J4Seed1 NativeSporadic.J4
 theorem heMcert : mcertCheck (opsP 7 50) NativeSporadic.HeSeed1 NativeSporadic.HeSeed2
     CFSG.RankThree.Asc83Table.He.heCert = true := by
   have h := he_K
-  rw [forceB_eq, forceB_eq] at h
+  rw [CFSG.KC.J3Rec.forceB_eq, CFSG.KC.J3Rec.forceB_eq] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨hA, hB⟩, h⟩ := h
   refine mcertCheck_of_N (homP heConsts (by norm_num)) ?_ ?_ hA hB h

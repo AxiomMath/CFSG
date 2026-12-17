@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X5Final
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TopB
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7SecTop
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7SecBTop
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -19,38 +20,34 @@ namespace CFSG.QuasithinUnique.Setup.Top
 open CFSG.Quasithin CFSG.SectionRank CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.QuasithinUnique.Setup CFSG.QuasithinUnique.Setup.Family CFSG.QuasithinUnique.Setup.Lift
 
-theorem actorBase_of_ffHyp {V : Type} [CommGroup V] [Finite V] {H T M E : Subgroup (MulAut V)}
-    (h : FFHyp V H T M E) : X35.ActorBase V H T M E :=
-  ⟨h.elementary, h.o2_trivial, h.sylow, h.not_normal, h.max, h.offender⟩
-
 theorem noAlt6Component_final
     : NoAlt6Component :=
   fun _ _ _ _ _ _ _ hFF hns hsqtk _ hL => X3.no_A6_component_final hFF hns hsqtk hL
 
 theorem noPSU33Component_final : NoPSU33Component := by
   intro V _ _ H T M E hFF hns _ L hL hmodel
-  exact X5.no_unitary_three_at_three_component_unconditional (actorBase_of_ffHyp hFF) hns
+  exact X5.no_unitary_three_at_three_component_unconditional (FFHyp.toActorBase hFF) hns
     ((Layer.Actor.isComp_iff L H).1 hL) (Or.inl ⟨by decide, hmodel⟩)
 
 theorem noEvenUnitaryThreeComponent_final
     : NoEvenUnitaryThreeComponent := by
   intro V _ _ H T M E hFF hns _ L hL f _
-  exact X5.no_even_unitary_three_component_unconditional (actorBase_of_ffHyp hFF) hns
+  exact X5.no_even_unitary_three_component_unconditional (FFHyp.toActorBase hFF) hns
     ((Layer.Actor.isComp_iff L H).1 hL) f
 
 theorem noTrialityOrLargeReeComponent_final
     : NoTrialityOrLargeReeComponent := by
   intro V _ _ H T M E hFF hns _ L hL
   exact ⟨fun f _ => (X6.no_even_triality_or_large_Ree_component Layer.Actor.actorComponentTransfer
-      (actorBase_of_ffHyp hFF) hns ((Layer.Actor.isComp_iff L H).1 hL) f).1,
+      (FFHyp.toActorBase hFF) hns ((Layer.Actor.isComp_iff L H).1 hL) f).1,
     fun f _ _ => (X6.no_even_triality_or_large_Ree_component Layer.Actor.actorComponentTransfer
-      (actorBase_of_ffHyp hFF) hns ((Layer.Actor.isComp_iff L H).1 hL) f).2⟩
+      (FFHyp.toActorBase hFF) hns ((Layer.Actor.isComp_iff L H).1 hL) f).2⟩
 
 theorem noG2OrTitsComponent_final
     (hTits : X6.TitsSylowOvergroupLattice) : NoG2OrTitsComponent := by
   intro V _ _ H T M E hFF hns _ L hL
   have h := X6.no_even_G2_or_Tits_component Layer.Actor.actorComponentTransfer hTits
-    (actorBase_of_ffHyp hFF) hns ((Layer.Actor.isComp_iff L H).1 hL)
+    (FFHyp.toActorBase hFF) hns ((Layer.Actor.isComp_iff L H).1 hL)
   exact ⟨fun f _ => h.1 f, h.2⟩
 
 theorem nonsolvableActionSQT

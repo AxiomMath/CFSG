@@ -1,6 +1,5 @@
 module
 
-public import Certificates.Kernel.Sporadic.OddCore.HLAll
 public import Certificates.Kernel.Sporadic.OddCore.PEnumGlue3
 public import Certificates.Kernel.Sporadic.OddCore.Glue
 public import CFSG.Certificates.Kernel.Misc.PairCountSound
@@ -20,6 +19,13 @@ public import Certificates.Kernel.Sporadic.OddCore.HLO1
 public import Certificates.Kernel.Sporadic.OddCore.HLO2
 public import Certificates.Kernel.Sporadic.OddCore.HLB
 public import CFSG.Certificates.Kernel.Spor.PEnumBCSound
+import CFSG.Init.Prelude
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.SporSch.ChainKRepsL
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Init.Data.Nat.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -97,30 +103,30 @@ theorem letter_get {l : Int} (hl : letOK l) {x : Nat} (hx : x < 8330) :
   obtain ⟨e1, e2, e3, e4, e5, e6⟩ := letterA3 (heGen 0) (heGen 1) (heGen 0) (invCand 8330)
   unfold heInnerLetters0
   rcases hl with rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [e1, g0, CFSG.KC.Misc.PairCount.unpack_get hx]
+  · rw [e1, g0, SporSch.unpack_getT hx]
     exact ⟨rfl, hlt c0.1 hx⟩
-  · rw [e2, g1, CFSG.KC.Misc.PairCount.unpack_get hx]
+  · rw [e2, g1, SporSch.unpack_getT hx]
     exact ⟨rfl, hlt c1.1 hx⟩
-  · rw [e3, g0, CFSG.KC.Misc.PairCount.unpack_get hx]
+  · rw [e3, g0, SporSch.unpack_getT hx]
     exact ⟨rfl, hlt c0.1 hx⟩
-  · rw [e4, i0, CFSG.KC.Misc.PairCount.unpack_get hx]
+  · rw [e4, i0, SporSch.unpack_getT hx]
     exact ⟨rfl, hlt c0.2 hx⟩
-  · rw [e5, i1, CFSG.KC.Misc.PairCount.unpack_get hx]
+  · rw [e5, i1, SporSch.unpack_getT hx]
     exact ⟨rfl, hlt c1.2 hx⟩
-  · rw [e6, i0, CFSG.KC.Misc.PairCount.unpack_get hx]
+  · rw [e6, i0, SporSch.unpack_getT hx]
     exact ⟨rfl, hlt c0.2 hx⟩
 
 theorem hwpt_cons (l : Int) (wd : List Int) (x : Nat) :
     hwpt (l :: wd) x = pg 14 (mask 14) (letK l) (hwpt wd x) := by
   change strictN (hwpt wd x) (fun y => pg 14 (mask 14) (letK l) y) = _
-  rw [strictN_app']
+  rw [QMdlK.strictN_q]
 
 theorem word_get : ∀ wd : List Int, (∀ l ∈ wd, letOK l) → ∀ x < 8330,
     (wordA 8330 heInnerLetters0 (heInnerLetters0.map (invCand 8330)) wd)[x]! = hwpt wd x ∧
       hwpt wd x < 8330
   | [], _, x, hx => by
     refine ⟨?_, hx⟩
-    rw [wordA, CertificateChecks.KernelSpor.OddCore.idA_get hx]
+    rw [wordA, PK.idA_get' hx]
     rfl
   | l :: wd, h, x, hx => by
     obtain ⟨ih1, ih2⟩ := word_get wd (fun l' hl' => h l' (List.mem_cons_of_mem l hl')) x hx
@@ -179,7 +185,7 @@ theorem c0_pt {j a : Nat} (hj : j < 9) (ha : a < 105) :
   obtain ⟨hc, -, -, -, -, hall⟩ := sig_facts hj
   have hb := Nat.eq_of_beq_eq_true (allN_spec hall a ha)
   have hs := canon_lt hc ha
-  rw [om_get ha, CFSG.KC.Misc.PairCount.unpack_get ha, om_get hs, ← hb]
+  rw [om_get ha, SporSch.unpack_getT ha, om_get hs, ← hb]
   unfold heInnerC0
   have hx : nget omL a < 8330 := by
     rw [nget_get omL (by rw [om_len]; exact ha)]
@@ -198,15 +204,10 @@ theorem kgens_get {j : Nat} (hj : j < 9) : heKGens[j]! = unpack 105 7 (HKE.G j) 
     rw [← getElem!_pos (unpack 105 7 (HKE.G j)) a (by simp [unpack, ha])]
     have e := c0_pt hj ha
     have hs := canon_lt hc ha
-    rw [CFSG.KC.Misc.PairCount.unpack_get ha] at e ⊢
+    rw [SporSch.unpack_getT ha] at e ⊢
     have hsz : a < heOmega0.size := by rw [← Array.length_toList, om_eq, om_len]; exact ha
     rw [Array.getElem_toList, ← getElem!_pos heOmega0 a hsz, e, om_get hs,
       nget_get omL (by rw [om_len]; exact hs), om_eq, om_nodup.idxOf_getElem]
-
-theorem kinvs_get {j : Nat} (hj : j < 9) : heKInvs[j]! = unpack 105 7 (HKI j) := by
-  rw [heKInvs, getElem!_pos _ j (by simp [heKGens]; omega), Array.getElem_map,
-    ← getElem!_pos heKGens j (by simp [heKGens]; omega), kgens_get hj]
-  exact (invEqK_sound (sig_facts hj).2.1).1
 
 theorem k_ok : GensOK 105 7 HKE.k HKE.G heKGens :=
   ⟨rfl, fun _ hj => ⟨kgens_get hj, (sig_facts hj).1⟩⟩
@@ -216,7 +217,7 @@ theorem k_first : (∀ j < 9, permChk 105 heKGens[j]! = true ∧ heKGens[j]!.siz
   intro j hj
   obtain ⟨hc, h1, h2, hci, -, -⟩ := sig_facts hj
   rw [kgens_get hj]
-  refine ⟨?_, unpack_size _ _ _, ?_⟩
+  refine ⟨?_, SporSch.RuOrbKS.unpack_sizeR _ _ _, ?_⟩
   · unfold permChk
     obtain ⟨e1, e2⟩ := invEqK_sound h1
     obtain ⟨-, e4⟩ := invEqK_sound h2
@@ -228,20 +229,12 @@ theorem k_first : (∀ j < 9, permChk 105 heKGens[j]! = true ∧ heKGens[j]!.siz
     rw [c0_pt hj ha]
     exact beq_self_eq_true _
 
-theorem cover' {L N : Nat} {P : Nat → Prop} (hL : 0 < L)
-    (h : ∀ s < N, ∀ i, L * s ≤ i → i < L * s + L → P i) : ∀ i < L * N, P i := by
-  intro i hi
-  refine h (i / L) (Nat.div_lt_of_lt_mul hi) i (Nat.mul_div_le i L) ?_
-  have := Nat.lt_mul_div_succ i hL
-  rw [Nat.mul_add, Nat.mul_one] at this
-  exact this
-
 
 theorem kpt_all {i : Nat} (hi : i < HKE.cnt) : penumPtK 105 7 (mask 7) (105 * 7) false HKE.G HKE.GI
       HKE.k HKE.cnt HKE.T HKE.PL HKE.POS HKE.SRT HKE.SRI i = true := by
   have key : ∀ i < 450 * 90, i < HKE.cnt → penumPtK 105 7 (mask 7) (105 * 7) false HKE.G HKE.GI
       HKE.k HKE.cnt HKE.T HKE.PL HKE.POS HKE.SRT HKE.SRI i = true := by
-    refine cover' (by norm_num) fun s hs i h1 h2 hc => ?_
+    refine CFSG.cover' (by norm_num) fun s hs i h1 h2 hc => ?_
     interval_cases s
     · exact penumSl_spec kE0 i h1 h2 hc
     · exact penumSl_spec kE1 i h1 h2 hc
@@ -340,7 +333,7 @@ theorem dpt_all {i : Nat} (hi : i < HDE.cnt) : penumPtK 105 7 (mask 7) (105 * 7)
       HDE.k HDE.cnt HDE.T HDE.PL HDE.POS HDE.SRT HDE.SRI i = true := by
   have key : ∀ i < 450 * 45, i < HDE.cnt → penumPtK 105 7 (mask 7) (105 * 7) false HDE.G HDE.GI
       HDE.k HDE.cnt HDE.T HDE.PL HDE.POS HDE.SRT HDE.SRI i = true := by
-    refine cover' (by norm_num) fun s hs i h1 h2 hc => ?_
+    refine CFSG.cover' (by norm_num) fun s hs i h1 h2 hc => ?_
     interval_cases s
     · exact penumSl_spec dE0 i h1 h2 hc
     · exact penumSl_spec dE1 i h1 h2 hc
@@ -399,7 +392,7 @@ theorem orb_ptBC {l i : Nat} (hl : l < 10) (hi : i < HOF.C l) :
       HOF.k (HOF.C 0)
           (offF HOF.T (HOF.TO 0)) (offF HOF.PL (HOF.PLO 0)) (offF HOF.POS (HOF.POSO 0))
           (offF HOF.SRT (HOF.SRTO 0)) (offF HOF.SRI (HOF.SRIO 0)) i = true := by
-      refine cover' (by norm_num) fun s hs i h1 h2 hc => ?_
+      refine CFSG.cover' (by norm_num) fun s hs i h1 h2 hc => ?_
       interval_cases s
       · exact penumSlBC_spec oE0_0 i h1 h2 hc
     have e : HOF.C 0 = 1 := rfl
@@ -408,7 +401,7 @@ theorem orb_ptBC {l i : Nat} (hl : l < 10) (hi : i < HOF.C l) :
       HOF.k (HOF.C 1)
           (offF HOF.T (HOF.TO 1)) (offF HOF.PL (HOF.PLO 1)) (offF HOF.POS (HOF.POSO 1))
           (offF HOF.SRT (HOF.SRTO 1)) (offF HOF.SRI (HOF.SRIO 1)) i = true := by
-      refine cover' (by norm_num) fun s hs i h1 h2 hc => ?_
+      refine CFSG.cover' (by norm_num) fun s hs i h1 h2 hc => ?_
       interval_cases s
       · exact penumSlBC_spec oE1_0 i h1 h2 hc
     have e : HOF.C 1 = 315 := rfl
@@ -417,7 +410,7 @@ theorem orb_ptBC {l i : Nat} (hl : l < 10) (hi : i < HOF.C l) :
       HOF.k (HOF.C 2)
           (offF HOF.T (HOF.TO 2)) (offF HOF.PL (HOF.PLO 2)) (offF HOF.POS (HOF.POSO 2))
           (offF HOF.SRT (HOF.SRTO 2)) (offF HOF.SRI (HOF.SRIO 2)) i = true := by
-      refine cover' (by norm_num) fun s hs i h1 h2 hc => ?_
+      refine CFSG.cover' (by norm_num) fun s hs i h1 h2 hc => ?_
       interval_cases s
       · exact penumSlBC_spec oE2_0 i h1 h2 hc
       · exact penumSlBC_spec oE2_1 i h1 h2 hc
@@ -428,7 +421,7 @@ theorem orb_ptBC {l i : Nat} (hl : l < 10) (hi : i < HOF.C l) :
       HOF.k (HOF.C 3)
           (offF HOF.T (HOF.TO 3)) (offF HOF.PL (HOF.PLO 3)) (offF HOF.POS (HOF.POSO 3))
           (offF HOF.SRT (HOF.SRTO 3)) (offF HOF.SRI (HOF.SRIO 3)) i = true := by
-      refine cover' (by norm_num) fun s hs i h1 h2 hc => ?_
+      refine CFSG.cover' (by norm_num) fun s hs i h1 h2 hc => ?_
       interval_cases s
       · exact penumSlBC_spec oE3_0 i h1 h2 hc
       · exact penumSlBC_spec oE3_1 i h1 h2 hc
@@ -439,7 +432,7 @@ theorem orb_ptBC {l i : Nat} (hl : l < 10) (hi : i < HOF.C l) :
       HOF.k (HOF.C 4)
           (offF HOF.T (HOF.TO 4)) (offF HOF.PL (HOF.PLO 4)) (offF HOF.POS (HOF.POSO 4))
           (offF HOF.SRT (HOF.SRTO 4)) (offF HOF.SRI (HOF.SRIO 4)) i = true := by
-      refine cover' (by norm_num) fun s hs i h1 h2 hc => ?_
+      refine CFSG.cover' (by norm_num) fun s hs i h1 h2 hc => ?_
       interval_cases s
       · exact penumSlBC_spec oE4_0 i h1 h2 hc
       · exact penumSlBC_spec oE4_1 i h1 h2 hc
@@ -450,7 +443,7 @@ theorem orb_ptBC {l i : Nat} (hl : l < 10) (hi : i < HOF.C l) :
       HOF.k (HOF.C 5)
           (offF HOF.T (HOF.TO 5)) (offF HOF.PL (HOF.PLO 5)) (offF HOF.POS (HOF.POSO 5))
           (offF HOF.SRT (HOF.SRTO 5)) (offF HOF.SRI (HOF.SRIO 5)) i = true := by
-      refine cover' (by norm_num) fun s hs i h1 h2 hc => ?_
+      refine CFSG.cover' (by norm_num) fun s hs i h1 h2 hc => ?_
       interval_cases s
       · exact penumSlBC_spec oE5_0 i h1 h2 hc
       · exact penumSlBC_spec oE5_1 i h1 h2 hc
@@ -463,7 +456,7 @@ theorem orb_ptBC {l i : Nat} (hl : l < 10) (hi : i < HOF.C l) :
       HOF.k (HOF.C 6)
           (offF HOF.T (HOF.TO 6)) (offF HOF.PL (HOF.PLO 6)) (offF HOF.POS (HOF.POSO 6))
           (offF HOF.SRT (HOF.SRTO 6)) (offF HOF.SRI (HOF.SRIO 6)) i = true := by
-      refine cover' (by norm_num) fun s hs i h1 h2 hc => ?_
+      refine CFSG.cover' (by norm_num) fun s hs i h1 h2 hc => ?_
       interval_cases s
       · exact penumSlBC_spec oE6_0 i h1 h2 hc
       · exact penumSlBC_spec oE6_1 i h1 h2 hc
@@ -478,7 +471,7 @@ theorem orb_ptBC {l i : Nat} (hl : l < 10) (hi : i < HOF.C l) :
       HOF.k (HOF.C 7)
           (offF HOF.T (HOF.TO 7)) (offF HOF.PL (HOF.PLO 7)) (offF HOF.POS (HOF.POSO 7))
           (offF HOF.SRT (HOF.SRTO 7)) (offF HOF.SRI (HOF.SRIO 7)) i = true := by
-      refine cover' (by norm_num) fun s hs i h1 h2 hc => ?_
+      refine CFSG.cover' (by norm_num) fun s hs i h1 h2 hc => ?_
       interval_cases s
       · exact penumSlBC_spec oE7_0 i h1 h2 hc
       · exact penumSlBC_spec oE7_1 i h1 h2 hc
@@ -493,7 +486,7 @@ theorem orb_ptBC {l i : Nat} (hl : l < 10) (hi : i < HOF.C l) :
       HOF.k (HOF.C 8)
           (offF HOF.T (HOF.TO 8)) (offF HOF.PL (HOF.PLO 8)) (offF HOF.POS (HOF.POSO 8))
           (offF HOF.SRT (HOF.SRTO 8)) (offF HOF.SRI (HOF.SRIO 8)) i = true := by
-      refine cover' (by norm_num) fun s hs i h1 h2 hc => ?_
+      refine CFSG.cover' (by norm_num) fun s hs i h1 h2 hc => ?_
       interval_cases s
       · exact penumSlBC_spec oE8_0 i h1 h2 hc
       · exact penumSlBC_spec oE8_1 i h1 h2 hc
@@ -510,7 +503,7 @@ theorem orb_ptBC {l i : Nat} (hl : l < 10) (hi : i < HOF.C l) :
       HOF.k (HOF.C 9)
           (offF HOF.T (HOF.TO 9)) (offF HOF.PL (HOF.PLO 9)) (offF HOF.POS (HOF.POSO 9))
           (offF HOF.SRT (HOF.SRTO 9)) (offF HOF.SRI (HOF.SRIO 9)) i = true := by
-      refine cover' (by norm_num) fun s hs i h1 h2 hc => ?_
+      refine CFSG.cover' (by norm_num) fun s hs i h1 h2 hc => ?_
       interval_cases s
       · exact penumSlBC_spec oE9_0 i h1 h2 hc
       · exact penumSlBC_spec oE9_1 i h1 h2 hc
@@ -584,7 +577,7 @@ theorem normal : normalOK 105 (penumRec 105 7 HDE.cnt HDE.T HDE.PL).tabs heKGens
     obtain ⟨hc, -, -, hci, hpi, -⟩ := sig_facts hk9
     simp only [Bool.and_eq_true, beq_iff_eq]
     rw [kinvs_get' hk9, kgens_get hk9]
-    refine ⟨unpack_size _ _ _, ?_⟩
+    refine ⟨SporSch.RuOrbKS.unpack_sizeR _ _ _, ?_⟩
     rw [comp105 hci hc, idTab_eq, Nat.eq_of_beq_eq_true hpi]
   · unfold allBelow
     rw [List.all_eq_true]
@@ -595,7 +588,7 @@ theorem normal : normalOK 105 (penumRec 105 7 HDE.cnt HDE.T HDE.PL).tabs heKGens
     have hi5 : i < 5 := by simpa [heDGens] using List.mem_range.1 hi
     have hn := allN_spec (allN_spec d_norm j hj9) i hi5
     obtain ⟨n1, n2⟩ := (bAnd_iff _ _).1 hn
-    rw [strictB_app'] at n1 n2
+    rw [CFSG.KC.C690.gcSB] at n1 n2
     obtain ⟨q1, e1⟩ := (bAnd_iff _ _).1 n1
     obtain ⟨q2, e2⟩ := (bAnd_iff _ _).1 n2
     obtain ⟨hc, -, -, hci, -, -⟩ := sig_facts hj9
@@ -628,13 +621,13 @@ theorem invsD : invsOK 105 heDGens heDInvs = true := by
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨by simp [heDInvs], ?_⟩
   unfold allBelow
-  rw [all_range_iff]
+  rw [CFSG.range_all_iff]
   intro k hk
   have hk5 : k < 5 := by simpa [heDGens] using hk
   obtain ⟨-, hc, -, -, hci, hpi⟩ := dg_facts hk5
   simp only [Bool.and_eq_true, beq_iff_eq]
   rw [dinvs_get hk5, dgens_get hk5]
-  refine ⟨unpack_size _ _ _, ?_⟩
+  refine ⟨SporSch.RuOrbKS.unpack_sizeR _ _ _, ?_⟩
   rw [comp105 hci hc, idTab_eq, Nat.eq_of_beq_eq_true hpi]
 
 theorem d_faith : BaseFaith 105 7 [0, 1, 2] (fun X => ∃ a < HDE.cnt, X = HDE.T a) :=
@@ -649,14 +642,14 @@ theorem d_gen_mem {j : Nat} (hj : j < HOF.k) : ∃ a < HDE.cnt, HOF.G j = HDE.T 
 theorem d_inv_mem {j : Nat} (hj : j < HOF.k) : ∃ a < HDE.cnt, HOF.GI j = HDE.T a := by
   have hj5 : j < 5 := hj
   have h := allN_spec dinv_ok j hj5
-  rw [strictB_app'] at h
+  rw [CFSG.KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   rw [Nat.eq_of_beq_eq_true ((bAnd_iff _ _).1 (allN_spec fam_g j hj5)).2]
   exact ⟨_, Eq.mp Nat.blt_eq h1, (Nat.eq_of_beq_eq_true h2).symm⟩
 
 theorem d_rep_mem {l : Nat} (hl : l < 10) : ∃ a < HDE.cnt, HOF.R l = HDE.T a := by
   have h := allN_spec drep_ok l hl
-  rw [strictB_app'] at h
+  rw [CFSG.KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   exact ⟨_, Eq.mp Nat.blt_eq h1, (Nat.eq_of_beq_eq_true h2).symm⟩
 
@@ -698,18 +691,10 @@ theorem orb_enum {l : Nat} (hl : l < 10) : heDOrbits[l]! = orbRec l ∧
   rw [orbits_get hl]
   exact penumK_conj_sound base.1 fg_ok fgi_ok (rep_eq hl) (orb_hd hl) (fun _ hi => orb_pt hl hi)
 
-theorem nget_getD' (L : List Nat) (i : Nat) : nget L i = L.getD i 0 := by
-  induction L generalizing i with
-  | nil => rfl
-  | cons x xs ih =>
-    cases i with
-    | zero => rfl
-    | succ i => exact ih i
-
 theorem orb_size {l : Nat} (hl : l < 10) : (orbRec l).tabs.size = heDClassSizes.getD l 0 := by
   obtain ⟨-, hc⟩ := (bAnd_iff _ _).1 (allN_spec reps_ok l hl)
   simp only [orbRec, penumRec, Array.size_ofFn]
-  rw [Nat.eq_of_beq_eq_true hc, nget_getD']
+  rw [Nat.eq_of_beq_eq_true hc, PK.nget_eq]
 
 theorem orb_get {l q : Nat} (hl : l < 10) (hq : q < HOF.C l) :
     (orbRec l).tabs[q]! = unpack 105 7 (offF HOF.T (HOF.TO l) q) ∧
@@ -773,7 +758,7 @@ theorem facts2275 : (incListOK 8330 105 heOmega0 = true ∧
     rfl
   · rw [(orb_enum hl).1, rep_eq hl']
     unfold notInOK allBelow
-    rw [all_range_iff]
+    rw [CFSG.range_all_iff]
     intro q hq
     have hq' : q < HOF.C l := by simpa [orbRec, penumRec] using hq
     obtain ⟨hg, hc⟩ := orb_get hl hq'
@@ -791,12 +776,12 @@ theorem facts2275 : (incListOK 8330 105 heOmega0 = true ∧
       exact absurd hz (by decide)
   · rw [d_enum.1]
     unfold coverAllOK allBelow
-    rw [all_range_iff]
+    rw [CFSG.range_all_iff]
     intro k hk
     have hk' : k < HDE.cnt := by simpa [penumRec] using hk
     have hc := cover_all (k := k) hk'
     unfold coverK at hc
-    simp only [strictB_app'] at hc
+    simp only [CFSG.KC.C690.gcSB] at hc
     obtain ⟨hl, hq, he⟩ := (by simpa only [bAnd_iff] using hc :
       Nat.blt (Nat.shiftRight (HCOV k) 16) 10 = true ∧
       Nat.blt (Nat.land (HCOV k) 65535) (HOF.C (Nat.shiftRight (HCOV k) 16)) = true ∧
@@ -807,7 +792,7 @@ theorem facts2275 : (incListOK 8330 105 heOmega0 = true ∧
     rw [List.any_eq_true]
     have hsz : Nat.shiftRight (HCOV k) 16 < heDOrbits.size := by simpa [heDOrbits] using hl'
     refine ⟨Nat.shiftRight (HCOV k) 16, List.mem_range.2 hsz, ?_⟩
-    rw [CFSG.Sporadic.SmallOddCore.getElem!_map_eq _ _ hsz, (orb_enum hl').1, rec_get hk']
+    rw [CFSG.getElem!_map_of_lt _ _ hsz, (orb_enum hl').1, rec_get hk']
     exact penum_found_sound (fun _ hx => orb_pt hl' hx) (Eq.mp Nat.blt_eq hq)
       (Nat.eq_of_beq_eq_true he)
 

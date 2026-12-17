@@ -49,26 +49,6 @@ theorem mem_normalizer_delta_cQuot (hOD : CFSG.Open.pCoreOf 2 Y₀ ≤ delta A (
     exact D.mul_mem (le_sSup hQ hq) (hOD hkK)
   exact Subgroup.mem_normalizer_fintype fun x hx => hle ⟨x, hx, rfl⟩
 
-omit [Finite G] in
-theorem cQuot_le_normalizer (Y₀ : Subgroup G) :
-    cQuot Y₀ ≤ Subgroup.normalizer (Y₀ : Set G) := fun z hz => by
-  have hz' : z ∈ (cQuot Y₀ : Set G) := hz
-  rw [coe_cQuot] at hz'
-  exact hz'.1
-
-omit [Finite G] in
-theorem oPrimeResidualOf_eq_bot_of_not_three_dvd {Y : Subgroup G} (hY3 : ¬ 3 ∣ Nat.card Y) :
-    oPrimeResidualOf 3 Y = ⊥ := by
-  rw [oPrimeResidualOf_eq_closure, Subgroup.closure_eq_bot_iff]
-  rintro x ⟨hxY, k, hk⟩
-  have hdvd : orderOf (⟨x, hxY⟩ : Y) ∣ Nat.gcd (3 ^ k) (Nat.card Y) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hk)))
-      (orderOf_dvd_natCard _)
-  rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_left k
-    ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hY3)), Nat.dvd_one,
-    orderOf_eq_one_iff] at hdvd
-  exact congrArg Subtype.val hdvd
-
 theorem mem_scriptY1_delta_sup (h : Sec17Std G A c L Y₀)
     (hQ0 : CFSG.Open.pCoreOf 2 Y₀ ∈ scriptQ A (lB A))
     (hD3 : ¬ 3 ∣ Nat.card (delta A (lB A) (cQuot Y₀))) {S : Subgroup G}
@@ -104,7 +84,7 @@ theorem mem_scriptY1_delta_sup (h : Sec17Std G A c L Y₀)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y₀)
   refine ⟨⟨⟨⟨Proof17Res12.ne_top_of_not_three_dvd h hY'3, Sec14.le_normalizer_delta _⟩,
     fun hbot => h.mem_y0Star.prop.2.2 (eq_bot_iff.mpr (hbot ▸ hO2))⟩, (delta_delta _).symm⟩,
-    oPrimeResidualOf_eq_bot_of_not_three_dvd hY'3⟩
+    Proof176Steps.oPrimeResidualOf_eq_bot hY'3⟩
 
 end Proof17Res14
 
@@ -142,7 +122,7 @@ theorem claim174_of_inner
     (Subgroup.le_normalizer.trans h.normalizer_le).trans
       (HeadProof.normalizer_le_normalizer_cQuot Y₀)
   have hSC : S ⊓ cQuot Y₀ ≤ D :=
-    le_delta (mem_scriptQ_of_le hSQ inf_le_left (Late.le_normalizer_inf hSQ.1.2.2 hAC))
+    le_delta (mem_scriptQ_of_le hSQ inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hSQ.1.2.2 hAC))
       inf_le_right
   have hOD : CFSG.Open.pCoreOf 2 Y₀ ≤ D := le_delta hQ0' (Proof1712.pCoreOf_le_cQuot Y₀)
   have hSD : S ≤ Subgroup.normalizer (D : Set G) :=

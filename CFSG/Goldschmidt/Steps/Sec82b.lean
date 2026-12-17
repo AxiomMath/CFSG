@@ -10,6 +10,9 @@ import CFSG.Goldschmidt.Steps.AxB
 import CFSG.Walter.Bender1970.S4.ComponentTools
 import CFSG.Walter.Bender1970.S4.Types
 import CFSG.Walter.Bender1970.S38.JR
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Walter.Bender1970.S2.Layer
 
 public section
 
@@ -25,18 +28,18 @@ theorem componentLayerOf_eq_bot (h37 : S_G37) (c : Ctx S A a H p M L) :
   set E := componentLayerOf H with hEdef
   have hEH : E ≤ H := (componentLayerOf_isNormalIn H).1
   have hHE : H ≤ Subgroup.normalizer (E : Set G) :=
-    le_normalizer_of_isNormalIn (componentLayerOf_isNormalIn H)
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (componentLayerOf_isNormalIn H)
   have hEM : E ≤ M := (Walter.componentLayerOf_le_centralizer_fitting H).trans
     ((Subgroup.centralizer_le (inf_le_left.trans (qCoreOf_le_fittingSubgroupOf H p c.hp))).trans
       c.hCPM)
   set M₁ := E ⊔ L with hM₁
   have hM₁M : M₁ ≤ M := sup_le hEM c.hLM
   have hM₁top : M₁ ≠ ⊤ := fun h => c.hM.1 (top_le_iff.mp (h ▸ hM₁M))
-  have hS₁ := Sec8.sstar_of_le c.hset hM₁top (c.hAL.trans le_sup_right)
+  have hS₁ := G73.isSStarIn c.hset hM₁top (c.hAL.trans le_sup_right)
   have hLM₁ : GorensteinWalter.IsComponentOf L M₁ :=
     ⟨le_sup_right, Walter.isSubnormal_subgroupOf_of_le le_sup_right hM₁M c.hL.2.1, c.hL.2.2⟩
   have hOH : oddCoreOf M₁ ≤ H :=
-    (Subgroup.le_centralizer_iff.mp (G73.le_centralizer_oddCoreOf hLM₁)).trans
+    (Subgroup.le_centralizer_iff.mp (G37.le_centralizer_oddCoreOf_of_isComponentOf hLM₁)).trans
       ((Subgroup.centralizer_le c.hAL).trans c.hCH)
   have hXn : M₁ ⊓ Subgroup.centralizer ({a} : Set G) ≤ Subgroup.normalizer (E : Set G) :=
     fun y hy => hHE (c.hHa ▸ hy.2)
@@ -49,9 +52,9 @@ theorem componentLayerOf_eq_bot (h37 : S_G37) (c : Ctx S A a H p M L) :
       sup_le Subgroup.le_normalizer (hOH.trans hHE)
     have hKY : GorensteinWalter.IsComponentOf K (E ⊔ oddCoreOf M₁) :=
       Walter.isComponentOf_of_isSubnormal le_sup_left
-        (Walter.isSubnormal_subgroupOf_of_le_normalizer le_sup_left hYE) hK
+        (isSubnormal_subgroupOf_of_le_normalizer le_sup_left hYE) hK
     have hYO : E ⊔ oddCoreOf M₁ ≤ Subgroup.normalizer (oddCoreOf M₁ : Set G) :=
-      sup_le (le_sup_left.trans (Sec8.le_normalizer_oddCoreOf M₁)) Subgroup.le_normalizer
+      sup_le (le_sup_left.trans (Completion.le_normalizer_oddCoreOf M₁)) Subgroup.le_normalizer
     have hKO : K ≤ Subgroup.centralizer (oddCoreOf M₁ : Set G) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp
         (Walter.isComponentOf_commutator_eq_bot_of_isSolvable hKY (G73.isSolvable_oddCoreOf M₁)
@@ -88,7 +91,7 @@ theorem le_centralizer_qCoreOf_of_perfect {K H P : Subgroup G} {p : ℕ} (hp : p
   have : Fact p.Prime := ⟨hp⟩
   have hKres : pResidualOf K p = K :=
     le_antisymm (pResidualOf_le K p) (perfect_le_pResidualOf_local K K p hp le_rfl hK)
-  have hHO := le_normalizer_of_isNormalIn (qCoreOf_normal_in H p)
+  have hHO := GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p)
   refine centralizes_of_pResidualOf_eq_self_of_coprime_subgroups K (qCoreOf H p) p hp hKres
     (hKH.trans hHO) fun Q hQ => ?_
   set R := Q.map K.subtype with hR
@@ -115,9 +118,9 @@ theorem eq_of_isComponentOf (hE : componentLayerOf H = ⊥) (c : Ctx S A a H p M
   have hKH : K ≤ H := hKC.trans ((Subgroup.centralizer_le c.hAL).trans c.hCH)
   set N := CFSG.fittingSubgroupOf H ⊓ M with hN
   have hFn : H ≤ Subgroup.normalizer (CFSG.fittingSubgroupOf H : Set G) :=
-    le_normalizer_of_isNormalIn (fittingSubgroupOf_isNormalIn H)
+    GorensteinWalter.le_normalizer_of_isNormalIn_local (fittingSubgroupOf_isNormalIn H)
   have hKN : K ⊔ N ≤ Subgroup.normalizer (N : Set G) :=
-    sup_le (fun k hk => Sec8.mem_normalizer_inf (hFn (hKH hk)) (Subgroup.le_normalizer (hK.1 hk)))
+    sup_le (fun k hk => mem_normalizer_inf_of_mem (hFn (hKH hk)) (Subgroup.le_normalizer (hK.1 hk)))
       Subgroup.le_normalizer
   have hKY : GorensteinWalter.IsComponentOf K (K ⊔ N) :=
     ⟨le_sup_left, Walter.isSubnormal_subgroupOf_of_le le_sup_left (sup_le hK.1 inf_le_right)
@@ -151,12 +154,12 @@ theorem eq_of_isComponentOf (hE : componentLayerOf H = ⊥) (c : Ctx S A a H p M
     rfl
   have hKF' : K ≤ CFSG.fittingSubgroupOf H := fun k hk => by
     rw [← hFstar]
-    exact Walter.inf_centralizer_generalizedFitting_le H ⟨hKH hk, hFstar ▸ hKF hk⟩
+    exact Walter.Bender35.inf_centralizer_le_generalizedFitting H ⟨hKH hk, hFstar ▸ hKF hk⟩
   have := Walter.isPerfect_of_isComponentOf hK
   have hFsolv : Group.IsSolvable (CFSG.fittingSubgroupOf H) := by
     have := hFnil
     infer_instance
-  exact Walter.ne_bot_of_isComponentOf hK (Walter.eq_bot_of_isPerfect_of_le_isSolvable hKF' hFsolv)
+  exact Walter.Bender37.ne_bot_of_isComponentOf hK (Walter.eq_bot_of_isPerfect_of_le_isSolvable hKF' hFsolv)
 
 theorem componentLayerOf_eq (hE : componentLayerOf H = ⊥) (c : Ctx S A a H p M L) :
     componentLayerOf M = L :=

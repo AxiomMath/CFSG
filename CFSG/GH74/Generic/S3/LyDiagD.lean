@@ -7,6 +7,7 @@ public import Mathlib.Algebra.Group.TypeTags.Basic
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.GH74.Generic.S3.LyPump
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -79,11 +80,6 @@ end Sign
 
 section Conj
 
-theorem center_eq_bot_of_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : center A = ⊥) : center B = ⊥ := by
-  have := Subgroup.map_center_eq e
-  rw [← this, h, Subgroup.map_bot]
-
 theorem not_isConj_of_centerless_component {G : Type} [Group G] (y x : G)
     (K : Subgroup (CentralizerBar x)) (hK : CFSG.IsComponent K) (hKc : center ↥K = ⊥)
     (hcomp : ∀ J : Subgroup (CentralizerBar y), CFSG.IsComponent J → center ↥J ≠ ⊥) :
@@ -95,7 +91,7 @@ theorem not_isConj_of_centerless_component {G : Type} [Group G] (y x : G)
   have hJ : CFSG.IsComponent (K.map e.symm.toMonoidHom) :=
     CFSG.LocalCores.isComponent_map_mulEquiv e.symm hK
   apply hcomp _ hJ
-  exact center_eq_bot_of_mulEquiv' (K.equivMapOfInjective _ e.symm.injective) hKc
+  exact center_eq_bot_congr (K.equivMapOfInjective _ e.symm.injective) hKc
 
 end Conj
 

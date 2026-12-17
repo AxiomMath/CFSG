@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveCommon
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -69,7 +71,7 @@ theorem B_comm {x y : D} (hx : x ∈ B) (hy : y ∈ B) : x * y = y * x := by
 variable [Module (ZMod 2) E]
 
 theorem bv_mul_self (x : (E × ZMod 2) × ZMod 2) : bv θ x * bv θ x = 1 := by
-  rw [← bv_add, add_self_eq_zero_zmod_two, bv_zero]
+  rw [← bv_add, f2_add_self, bv_zero]
 
 theorem bv_inv (x : (E × ZMod 2) × ZMod 2) : (bv θ x)⁻¹ = bv θ x :=
   inv_eq_of_mul_eq_one_right (bv_mul_self θ x)
@@ -125,7 +127,7 @@ theorem mem_subA_of_cB {x : D} (hx : x ∈ B) (h : (cB θ x).2 = 0) : x ∈ subA
 
 theorem mem_subA_or_mul_zz {x : D} (hx : x ∈ B) : x ∈ subA θ ∨ x * zz θ ∈ subA θ := by
   obtain ⟨⟨v, ε⟩, rfl⟩ := exists_bv_eq θ hx
-  rcases zmod_two_cases ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · exact Or.inl ⟨v, rfl⟩
   · refine Or.inr ⟨v, ?_⟩
     rw [zz, ← bv_add, Prod.mk_add_mk, add_zero]
@@ -146,7 +148,7 @@ variable (L : Labels θ b κ)
 
 theorem conj_bv (d : D) (v : E × ZMod 2) (ε : ZMod 2) :
     d⁻¹ * bv θ (v, ε) * d = bv θ (v + (κ * b (L.lab d).1 v.1) • rV + ε • L.lab d, ε) := by
-  rcases zmod_two_cases ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · have hsplit : bv θ ((v, 0) : (E × ZMod 2) × ZMod 2) = bv θ (v, 1) * bv θ (0, 1) := by
       rw [← bv_add, Prod.mk_add_mk, add_zero]
       rfl
@@ -155,8 +157,8 @@ theorem conj_bv (d : D) (v : E × ZMod 2) (ε : ZMod 2) :
     rw [hsplit, hconj, L.conj, L.conj, ← bv_add, Prod.mk_add_mk]
     congr 1
     simp only [Prod.fst_zero, map_zero, mul_zero, zero_smul, add_zero, zero_add]
-    refine Prod.ext ?_ (zmod2_add_self 1)
-    rw [add_right_comm v, add_assoc, add_self_eq_zero_zmod_two, add_zero]
+    refine Prod.ext ?_ (two_add_self 1)
+    rw [add_right_comm v, add_assoc, f2_add_self, add_zero]
   · rw [L.conj, one_smul, add_right_comm]
 
 theorem conj_zz (d : D) : d⁻¹ * zz θ * d = bv θ (L.lab d, 1) := by
@@ -195,9 +197,9 @@ theorem comm_bv (x : (E × ZMod 2) × ZMod 2) (d : D) :
     group
   rw [h, L.conj_bv, bv_inv, ← bv_add]
   congr 1
-  refine Prod.ext ?_ (zmod2_add_self _)
+  refine Prod.ext ?_ (two_add_self _)
   change x.1 + (x.1 + _ + _) = _
-  rw [← add_assoc, ← add_assoc, add_self_eq_zero_zmod_two, zero_add]
+  rw [← add_assoc, ← add_assoc, f2_add_self, zero_add]
 
 section Mu
 
@@ -249,7 +251,7 @@ theorem mu_surjective (hb : b.IsAlt) (hQ : QuadraticMap.polarBilin Q = b)
     (Multiplicative.toAdd w).2 + κ * Q (Multiplicative.toAdd w).1)
   refine ⟨d, ?_⟩
   rw [mu_apply, hd]
-  simp only [add_assoc, zmod2_add_self, add_zero, Prod.mk.eta, ofAdd_toAdd]
+  simp only [add_assoc, two_add_self, add_zero, Prod.mk.eta, ofAdd_toAdd]
 
 theorem mu_fst (hb : b.IsAlt) (hQ : QuadraticMap.polarBilin Q = b) (d : D) :
     (Multiplicative.toAdd (L.mu hb hQ d)).1 = (L.lab d).1 :=
@@ -262,7 +264,7 @@ theorem sq_mem (hb : b.IsAlt)
     (hfaith : ∀ d : D, (∀ v, d⁻¹ * bv θ (v, 1) * d = bv θ (v, 1)) → d ∈ B) (d : D) :
     d ^ 2 ∈ B := by
   refine L.mem_of_lab_eq_zero hfaith ?_
-  rw [sq, L.lab_mul hb, add_self_eq_zero_zmod_two, zero_add, hb.self_eq_zero, mul_zero, zero_smul]
+  rw [sq, L.lab_mul hb, f2_add_self, zero_add, hb.self_eq_zero, mul_zero, zero_smul]
 
 include L in
 theorem sq_mem_subA (hb : b.IsAlt)
@@ -272,7 +274,7 @@ theorem sq_mem_subA (hb : b.IsAlt)
   refine mem_subA_of_cB θ (L.sq_mem hb hfaith d) ?_
   rw [← hy, cB_bv]
   by_contra hy2
-  have hy2' : y.2 = 1 := (zmod_two_cases y.2).resolve_left hy2
+  have hy2' : y.2 = 1 := (zmod2_cases y.2).resolve_left hy2
   have hfix : d⁻¹ * bv θ (y.1, y.2) * d = bv θ (y.1, y.2) := by
     rw [Prod.mk.eta, hy]
     group
@@ -280,7 +282,7 @@ theorem sq_mem_subA (hb : b.IsAlt)
   have h1 := congrArg Prod.fst (bv_injective θ hfix)
   simp only at h1
   rw [hy2', one_smul, add_assoc, add_eq_left] at h1
-  have hlab : L.lab d = (κ * b (L.lab d).1 y.1.1) • rV := (eq_of_add_eq_zero_zmod2 h1).symm
+  have hlab : L.lab d = (κ * b (L.lab d).1 y.1.1) • rV := (eq_of_add_eq_zero_V h1).symm
   have hlab1 : (L.lab d).1 = 0 := by
     rw [hlab]
     simp [rV]

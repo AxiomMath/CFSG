@@ -152,18 +152,4 @@ theorem conj_step {ĉ g : X} {t s₀ s s' : G} (hĉ : π ĉ = t) (hg : π g * s�
   rw [map_mul, hĉ, ← hs, ← hg]
   group
 
-theorem card_comap_of_surjective [Finite X] {Y : Type*} [Group Y] (f : X →* Y)
-    (hf : Function.Surjective f) (K : Subgroup Y) :
-    Nat.card (K.comap f) = Nat.card f.ker * Nat.card K := by
-  have := Finite.of_surjective f hf
-  have h1 : (K.comap f).index = K.index := Subgroup.index_comap_of_surjective K hf
-  have h2 : Nat.card (K.comap f) * (K.comap f).index = Nat.card X := Subgroup.card_mul_index _
-  have h3 : Nat.card K * K.index = Nat.card Y := Subgroup.card_mul_index _
-  have h4 : Nat.card f.ker * Nat.card Y = Nat.card X := Subgroup.card_ker_mul_card_of_surjective hf
-  have hpos : 0 < K.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  refine Nat.eq_of_mul_eq_mul_right hpos ?_
-  calc Nat.card (K.comap f) * K.index = Nat.card X := by rw [← h1]; exact h2
-    _ = Nat.card f.ker * (Nat.card K * K.index) := by rw [h3, h4]
-    _ = Nat.card f.ker * Nat.card K * K.index := by ring
-
 end CFSG.GH74.Uniqueness.SU.KI7

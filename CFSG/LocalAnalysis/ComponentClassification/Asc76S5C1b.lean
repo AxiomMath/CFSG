@@ -83,7 +83,7 @@ theorem Overlap.exists_sq {A R T : Subgroup G} {g : G} (h : Overlap A R g T)
     commute_of_mem_centralizer ha (hRK (hCR (ρ u).2))
   have hTU : ∃ u₀ : omegaOne T, (u₀ : G) ≠ 1 := by
     have h4 := h.ne_bot
-    have h2T : 2 ∣ Nat.card T := (even_card_of_isPGroup h.sylow.isPGroup h4).two_dvd
+    have h2T : 2 ∣ Nat.card T := (CGT.PushingUpLit.A4.L35.even_card_of_isPGroup h.sylow.isPGroup h4).two_dvd
     obtain ⟨⟨x, hx⟩, hx2⟩ := exists_prime_orderOf_dvd_card' (G := T) 2 h2T
     rw [Subgroup.orderOf_mk] at hx2
     refine ⟨⟨x, mem_omegaOne hx (by rw [← hx2]; exact pow_orderOf_eq_one x)⟩, fun hx1 => ?_⟩

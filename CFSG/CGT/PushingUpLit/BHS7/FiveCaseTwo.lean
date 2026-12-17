@@ -6,6 +6,8 @@ public import CFSG.CGT.PushingUpLit.BHS7.FiveTransport
 public import CFSG.CGT.PushingUpLit.BHS5.TransferNat
 public import CFSG.CGT.PushingUpLit.BHS7.AltAssembly
 public import CFSG.CGT.PushingUpLit.BHS7.NatTail
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,38 +20,6 @@ open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
-omit [Finite Γ] in
-theorem le_normalizer_commutator {A B C : Subgroup Γ} (hB : A ≤ Subgroup.normalizer (B : Set Γ))
-    (hC : A ≤ Subgroup.normalizer (C : Set Γ)) :
-    A ≤ Subgroup.normalizer ((⁅B, C⁆ : Subgroup Γ) : Set Γ) := by
-  have key : ∀ g ∈ A, ∀ x ∈ (⁅B, C⁆ : Subgroup Γ), g * x * g⁻¹ ∈ (⁅B, C⁆ : Subgroup Γ) := by
-    intro g hg x hx
-    have hmap : ∀ K : Subgroup Γ, g ∈ Subgroup.normalizer (K : Set Γ) →
-        K.map (MulAut.conj g).toMonoidHom = K := by
-      intro K hK
-      ext y
-      simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      constructor
-      · rintro ⟨z, hz, rfl⟩
-        exact (Subgroup.mem_normalizer_iff.mp hK z).mp hz
-      · intro hy
-        refine ⟨g⁻¹ * y * g, ?_, by group⟩
-        have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer _).inv_mem hK) y).mp hy
-        simpa using this
-    have h1 : (⁅B, C⁆ : Subgroup Γ).map (MulAut.conj g).toMonoidHom =
-        ⁅B.map (MulAut.conj g).toMonoidHom, C.map (MulAut.conj g).toMonoidHom⁆ :=
-      Subgroup.map_commutator _ _ _
-    rw [hmap B (hB hg), hmap C (hC hg)] at h1
-    have : g * x * g⁻¹ ∈ (⁅B, C⁆ : Subgroup Γ).map (MulAut.conj g).toMonoidHom :=
-      ⟨x, hx, by simp [MulAut.conj_apply]⟩
-    rwa [h1] at this
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (A.inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
 variable {G T M V : Subgroup Γ}
 
 omit [Finite Γ] in
@@ -58,7 +28,7 @@ theorem conjSub_liftSub_thompsonJ (hv : VHyp G T M V) {t : Γ} (htG : t ∈ G) :
       liftSub V G (autOn (thompsonJ G) V) := by
   have htN : t ∈ Subgroup.normalizer (V : Set Γ) := hv.normalized htG
   rw [liftSub_conjSub htN htG, ← autOn_conjSub htN,
-    conjSub_eq_of_mem_normalizer' (normalizer_le_normalizer_thompsonJ G
+    BHS.conjSub_eq_of_mem_normalizer (normalizer_le_normalizer_thompsonJ G
       (Subgroup.le_normalizer htG))]
 
 omit [Finite Γ] in
@@ -97,7 +67,7 @@ theorem le_liftSub_sup (hv : VHyp G T M V) :
   have hgbar : conjAct V ⟨g, hGN hg⟩ ∈ genD (autOn G V) ⊔ autOn T V := by
     rw [hF.sup_eq]
     exact mem_autOn_iff.2 ⟨⟨g, hGN hg⟩, hg, rfl⟩
-  obtain ⟨a, ha, tb, htb, hat⟩ := exists_mul_of_mem_sup hTbar hgbar
+  obtain ⟨a, ha, tb, htb, hat⟩ := exists_mul_of_sup hTbar hgbar
   obtain ⟨t, htT, rfl⟩ := mem_autOn_iff.1 htb
   have hg' : g * (t : Γ)⁻¹ ∈ liftSub V G (autOn (thompsonJ G) V) := by
     have htG : (t : Γ) ∈ G := hTG htT
@@ -163,16 +133,16 @@ theorem isNat_of_liftSub_eq (hv : VHyp G T M V)
       rw [hF.iSup_eq, ← hGbar]
       exact autOn_le_autOn V hTG htT
     have := mem_normalizer_of_le_iSup hF hE₀ htP
-    rw [← htE, conjSub_eq_of_mem_normalizer' this]
+    rw [← htE, BHS.conjSub_eq_of_mem_normalizer this]
   have hgen : genD (autOn G V) = E₀ := by
     rw [← hF.iSup_eq]
     exact le_antisymm (iSup₂_le fun E hE => (hall E hE).le) (le_iSup₂_of_le E₀ hE₀ le_rfl)
   have hEq₀ : autOn G V = E₀ := hGbar.trans hgen
   have hGW : G ≤ Subgroup.normalizer ((⁅V, G⁆ : Subgroup Γ) : Set Γ) :=
-    le_normalizer_commutator hGN (fun g hg => Subgroup.le_normalizer hg)
+    le_normalizer_commutator_of hGN (fun g hg => Subgroup.le_normalizer hg)
   have hWV : (⁅V, G⁆ : Subgroup Γ) ≤ V :=
     (Subgroup.commutator_comm V G).le.trans (commutator_le_of_le_normalizer hGN)
-  have hVab : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy => isElemAbelian_comm' hv.elem hx hy
+  have hVab : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm hv.elem hx hy
   have hker : ∀ (hdec : ∀ v ∈ V, ∃ w ∈ (⁅V, G⁆ : Subgroup Γ),
       ∃ c ∈ V ⊓ Subgroup.centralizer (G : Set Γ), v = w * c),
       G ⊓ Subgroup.centralizer (V : Set Γ) = G ⊓ Subgroup.centralizer ((⁅V, G⁆ : Subgroup Γ) :

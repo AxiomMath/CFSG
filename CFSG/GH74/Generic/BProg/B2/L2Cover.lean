@@ -7,6 +7,7 @@ public import CFSG.LieType.Steinberg.CentralExt.MultiplierCongr
 public import CFSG.Alternating.Multipliers.Small
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -86,9 +87,9 @@ theorem l2_cover_two_group
       (centralQuotientMap e) (centralQuotientMap_surjective e) (centralQuotientMap_ker e).le
       (by rw [centralQuotientMap_ker e]; exact h2) m hm (by rw [hcardM, hcard2])
     have hcardSL : Nat.card SL(2, F) = Nat.card PSL(2, F) * 2 := by
-      rw [card_eq_card_mul_card_ker p₀ hp₀, hcard2]
+      rw [card_eq_mul_card_ker p₀ hp₀, hcard2]
     have hcardK : Nat.card J = Nat.card PSL(2, F) * 2 := by
-      rw [card_eq_card_mul_card_ker (centralQuotientMap e) (centralQuotientMap_surjective e),
+      rw [card_eq_mul_card_ker (centralQuotientMap e) (centralQuotientMap_surjective e),
         centralQuotientMap_ker e, h2']
     have hb : Function.Bijective α :=
       hαs.bijective_of_nat_card_le (by rw [hcardSL, hcardK])

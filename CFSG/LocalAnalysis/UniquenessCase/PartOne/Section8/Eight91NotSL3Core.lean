@@ -60,8 +60,8 @@ private theorem not_psu3_of_lieModel {X : Type} [Group X] [Finite X] {n p f : â„
     CFSG.Timmesfeld.card_chevalleyExceptionalModel_two
       (CFSG.Blueprint.LieModel.chevalleyExceptionalModel hX (by decide))
   have hsc : CFSG.Open.StatedClassicalModel X .PSU 3 p f :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hLie
-  have hcard := CFSG.Open.StatedAPI.card_mul_gcd_of_statedClassicalModel_psu_three hsc
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hLie
+  have hcard := GH74.Generic.S1.kl5_card_mul_gcd_psu_three hsc
   by_cases hp2 : p = 2
   Â· rw [hp2] at hcard hmod
     have hgodd : Odd (Nat.gcd 3 (2 ^ f + 1)) :=
@@ -83,12 +83,12 @@ private theorem not_psu3_of_lieModel {X : Type} [Group X] [Finite X] {n p f : â„
     have hR : ((2 ^ f) ^ 3 * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1))).factorization 2 =
         3 * f := by
       rw [Nat.factorization_mul (by positivity) (mul_ne_zero h1odd.pos.ne' h3odd.pos.ne'),
-        Finsupp.add_apply, Nat.factorization_mul h1odd.pos.ne' h3odd.pos.ne',
-        Finsupp.add_apply, h1z, h3z, add_zero, add_zero, Nat.factorization_pow,
-        Finsupp.smul_apply, Nat.factorization_pow_self Nat.prime_two, smul_eq_mul]
+        add_apply, Nat.factorization_mul h1odd.pos.ne' h3odd.pos.ne',
+        add_apply, h1z, h3z, add_zero, add_zero, Nat.factorization_pow,
+        smul_apply, Nat.factorization_pow_self Nat.prime_two, smul_eq_mul]
     have hfac : (Nat.card X).factorization 2 = 3 * f := by
       have h := congrArg (fun m : â„• => m.factorization 2) hcard
-      rw [Nat.factorization_mul Nat.card_pos.ne' hgodd.pos.ne', Finsupp.add_apply, hgz,
+      rw [Nat.factorization_mul Nat.card_pos.ne' hgodd.pos.ne', add_apply, hgz,
         add_zero, hR] at h
       exact h
     have h12 : 3 * f = 12 * n := by

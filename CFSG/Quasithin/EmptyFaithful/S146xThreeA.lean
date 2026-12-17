@@ -48,29 +48,6 @@ theorem cComp_ne_map_commutator_eq_bot {H L K : Subgroup G} (hL : L ∈ cComp H)
     rw [← hL2, ← hK2, this]
   exact (CFSG.LocalCores.distinct_components_commute hLc hKc).resolve_left hne'
 
-theorem cComp_ne_commutator_le_solvRad {H L K : Subgroup G} (hL : L ∈ cComp H) (hK : K ∈ cComp H)
-    (hne : L ≠ K) : ⁅L, K⁆ ≤ solvRad H := by
-  classical
-  have hHL : L ≤ H := le_of_mem_cComp hL
-  have hHK : K ≤ H := le_of_mem_cComp hK
-  set N : Subgroup ↥H := CFSG.solvableRadical ↥H with hN
-  have hcomm := cComp_ne_map_commutator_eq_bot hL hK hne
-  rw [Subgroup.commutator_le]
-  intro l hl k hk
-  have hl' : (⟨l, hHL hl⟩ : ↥H) ∈ L.subgroupOf H := hl
-  have hk' : (⟨k, hHK hk⟩ : ↥H) ∈ K.subgroupOf H := hk
-  have h1 : ⁅QuotientGroup.mk' N (⟨l, hHL hl⟩ : ↥H), QuotientGroup.mk' N (⟨k, hHK hk⟩ : ↥H)⁆ ∈
-      ⁅(L.subgroupOf H).map (QuotientGroup.mk' N), (K.subgroupOf H).map (QuotientGroup.mk' N)⁆ :=
-    Subgroup.commutator_mem_commutator (Subgroup.mem_map_of_mem _ hl') (Subgroup.mem_map_of_mem _ hk')
-  rw [hcomm, Subgroup.mem_bot] at h1
-  have h2 : (⁅(⟨l, hHL hl⟩ : ↥H), (⟨k, hHK hk⟩ : ↥H)⁆ : ↥H) ∈ N := by
-    have h3 : (QuotientGroup.mk' N) ⁅(⟨l, hHL hl⟩ : ↥H), (⟨k, hHK hk⟩ : ↥H)⁆ = 1 := by
-      rw [map_commutatorElement]
-      exact h1
-    exact (QuotientGroup.eq_one_iff _).mp h3
-  rw [solvRad_eq_map_solvableRadical]
-  exact ⟨_, h2, rfl⟩
-
 theorem cComp_eq_of_le_sup {H L K Kp : Subgroup G} (hL : L ∈ cComp H) (hK : K ∈ cComp H)
     (hKp : Kp ∈ cComp H) (hle : L ≤ K ⊔ Kp) : L = K ∨ L = Kp := by
   classical
@@ -137,9 +114,9 @@ theorem conjSub_ne_of_decomp {K U₁ : Subgroup G} {s : G} (hSec : Sec8 K Zz U�
     (hsK : s ∈ Subgroup.normalizer (K : Set G)) (hout : KbarInducesOuter K s) :
     conjSub s U₁ ≠ U₁ := by
   intro heq
-  have hsU : s ∈ Subgroup.normalizer (U₁ : Set G) := mem_normalizer_of_conjSub_eq heq
+  have hsU : s ∈ Subgroup.normalizer (U₁ : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self heq
   have hsZ : s ∈ Subgroup.normalizer (Zz : Set G) :=
-    Subgroup.centralizer_le_normalizer _ (le_centralizer_quasithinOmegaOneCenter T hs)
+    Subgroup.centralizer_le_normalizer _ (H13.A5.T_le_centralizer_omegaOneCenter T hs)
   set X : Subgroup G := K ⊔ Subgroup.zpowers s with hX
   have hXZ : X ≤ Subgroup.normalizer (Zz : Set G) :=
     sup_le hSec.KZ (Subgroup.zpowers_le.mpr hsZ)
@@ -153,7 +130,7 @@ theorem conjSub_ne_of_decomp {K U₁ : Subgroup G} {s : G} (hSec : Sec8 K Zz U�
   have e1 : hSec.rho k = secRho hXZ hXU ⟨k, hkX⟩ :=
     secRho_congr hSec.KZ hSec.KU hXZ hXU rfl
   have e2 : hSec.rho (conjAct K ⟨s, hsK⟩ k) = secRho hXZ hXU ⟨s * (k : G) * s⁻¹, hk'⟩ :=
-    secRho_congr hSec.KZ hSec.KU hXZ hXU (conjAct_apply_coe' K ⟨s, hsK⟩ k)
+    secRho_congr hSec.KZ hSec.KU hXZ hXU (AutOn.coe_conjAct_apply K ⟨s, hsK⟩ k)
   rw [e1, e2]
   have e3 : (⟨s * (k : G) * s⁻¹, hk'⟩ : ↥X) = ⟨s, hsX⟩ * ⟨k, hkX⟩ * ⟨s, hsX⟩⁻¹ := Subtype.ext rfl
   rw [e3, map_mul, map_mul, map_inv]
@@ -235,7 +212,7 @@ theorem input14624ThreeA_proof : Input14624ThreeA := by
     rcases c21 with ⟨hper, -⟩ | ⟨⟨t, ht, htn, hper⟩, hL3⟩ | ⟨Kp, hKp, hKpK, -, -, hper, hL3, -⟩
     · exact absurd hper.symm hne
     · exact ⟨conjSub t K, map_conj_mem_cComp hK (hTH ht),
-        fun heq => htn (A38.map_conj_eq_iff.mp heq), hper, hL3⟩
+        fun heq => htn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp heq), hper, hL3⟩
     · exact ⟨Kp, hKp, hKpK, hper, hL3⟩
   have hL3Kp : KbarIsL3Two Kp := by
     rcases (hall Kp hKp).1 with ⟨hper, -⟩ | ⟨-, hL3⟩ | ⟨_, _, _, -, -, _, hL3, -⟩

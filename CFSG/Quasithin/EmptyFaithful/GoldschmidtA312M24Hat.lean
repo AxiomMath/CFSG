@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Mem
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312ExtShapesHat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -87,7 +90,7 @@ theorem isExt_hat_of_member {T B Z : Subgroup G} (hT : IsPGroup 2 T) (hB : B ∈
     rw [hidx, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAZ).toEquiv] at h
     omega
   have hcommZ : ⁅Z, Z⁆ ≤ perfectCore Z :=
-    PermLat.commutator_le_of_card_eq_two_mul hAZ hcardZ
+    commutator_le_of_card_two_mul hAZ hcardZ
   have hπ0 : ∀ a : ↥(perfectCore Z), ρ (Subgroup.inclusion hAZ a) ∈ alternatingGroup (Fin 6) := by
     intro a
     rw [← hmapA]

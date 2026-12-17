@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -102,7 +103,7 @@ theorem false_of_isPerfect_of_card_twenty {Q : Type*} [Group Q] [Finite Q]
     (by rw [hcard]; norm_num) ?_ ?_
   · intro P
     rw [Sylow.card_eq_multiplicity, hcard, show (20 : ℕ) = 4 * 5 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self Nat.prime_five,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
@@ -119,7 +120,7 @@ theorem false_of_isPerfect_of_card_forty {Q : Type*} [Group Q] [Finite Q]
     (by rw [hcard]; norm_num) ?_ ?_
   · intro P
     rw [Sylow.card_eq_multiplicity, hcard, show (40 : ℕ) = 8 * 5 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self Nat.prime_five,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num

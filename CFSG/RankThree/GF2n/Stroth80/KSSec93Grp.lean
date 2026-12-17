@@ -93,12 +93,12 @@ theorem not_conj_le {ρ : G} (hρ : ρ ∈ Rt M (LB M Q B) t) :
     ¬ conjSubgroup (z * ρ) B ≤ Vt M (LB M Q B) B Z t := by
   intro hle
   have hzρ : z * ρ ∈ M := M.mul_mem H.z_mem (hc.Rt_le_M t hρ)
-  obtain ⟨ρ', hρ', heq⟩ := H.h1 _ hzρ (sup_le hle sec39_Z_le_Vt)
+  obtain ⟨ρ', hρ', heq⟩ := H.h1 _ hzρ (sup_le hle aux_Z_le_Vt)
   exact H.conj_LB_ne hρ hρ' (hc.conj_LB_eq_of_conj_BZ hzρ (hc.Rt_le_M t hρ') heq)
 
 theorem not_D_le : ¬ conjSubgroup z⁻¹ B ≤ Vt M (LB M Q B) B Z t := by
   intro hle
-  obtain ⟨ρ, hρ, heq⟩ := H.h1 z⁻¹ (M.inv_mem H.z_mem) (sup_le hle sec39_Z_le_Vt)
+  obtain ⟨ρ, hρ, heq⟩ := H.h1 z⁻¹ (M.inv_mem H.z_mem) (sup_le hle aux_Z_le_Vt)
   have hL := hc.conj_LB_eq_of_conj_BZ (M.inv_mem H.z_mem) (hc.Rt_le_M t hρ) heq
   apply H.conj_LB_ne hρ (Subgroup.one_mem _)
   rw [conjSubgroup_one, conjSubgroup_mul, ← hL, ← conjSubgroup_mul, mul_inv_cancel,

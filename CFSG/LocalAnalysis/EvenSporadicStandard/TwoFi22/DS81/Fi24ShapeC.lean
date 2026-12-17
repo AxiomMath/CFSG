@@ -5,7 +5,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24ShapeAbs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24ShapeU43
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24ShapeExtra
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicFi24TwoBCheck
-public import Certificates.Certificate25301
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import Certificates.Kernel.LocalComp.Fi24TwoB.Shape25301
+import Certificates.Kernel.Sporadic.Fi24F4.JFinal
 
 public noncomputable section
 
@@ -23,10 +25,10 @@ set_option linter.unusedSectionVars false
 
 theorem fi24C_twoBModel :
     TwoBModel (⟨fi24R2, fi24R2_mem_C⟩ : ↥fi24C) fi24Rho fi24K fi24N :=
-  fi24TwoBModel fi24_twoBKCheck fi24_twoBJCheck
+  fi24TwoBModel Certificates.certificate15027 KD.Fi24F4.twoBJFacts_of
 
 theorem fi24C_shapeFacts : Fi24ShapeFacts :=
-  fi24ShapeCheck_facts (fi24TwoBKCheck_parts fi24_twoBKCheck).1 Certificates.certificate25301
+  fi24ShapeCheck_facts (fi24TwoBKCheck_parts Certificates.certificate15027).1 CertificateChecks.KernelLC.Fi24Shape.check
 
 @[expose] def fi24RhoK : ↥fi24C →* ↥fi24K :=
   fi24Rho.codRestrict fi24K fun c => by
@@ -55,7 +57,7 @@ theorem card_fi24C : Nat.card fi24C = 160526499840 := (fi24R2_centralizer_struct
 @[expose] def fi24QC : Subgroup ↥fi24C := fi24N.comap fi24Rho
 
 theorem fi24QC_eq : fi24QC = (fi24Phi.ker).comap fi24RhoK := by
-  have hK := fi24_twoBKCheck
+  have hK := Certificates.certificate15027
   ext c
   show fi24Rho c ∈ fi24N ↔ fi24RhoK c ∈ fi24Phi.ker
   rw [← fi24N_subgroupOf_eq_ker hK, Subgroup.mem_subgroupOf]
@@ -79,27 +81,27 @@ theorem fi24RhoK_range_top : fi24RhoK.range = ⊤ :=
 
 theorem card_fi24QC : Nat.card fi24QC = 2 ^ 13 := by
   rw [fi24QC_eq, card_comap_of_le_range _ _ (by rw [fi24RhoK_range_top]; exact le_top),
-    card_ker_fi24RhoK, card_ker_fi24Phi fi24_twoBKCheck]
+    card_ker_fi24RhoK, card_ker_fi24Phi Certificates.certificate15027]
   norm_num
 
 theorem fi24K1_index : fi24K1.index = 2 := by
   rw [fi24K1, Subgroup.index_comap_of_surjective _ fi24RhoK_surjective]
-  exact fi24KdK_index (fi24TwoBKCheck_parts fi24_twoBKCheck).1
+  exact fi24KdK_index (fi24TwoBKCheck_parts Certificates.certificate15027).1
 
 theorem fi24QC_le_NtC : fi24QC ≤ fi24NtC := by
   rw [fi24QC_eq]
   exact Subgroup.comap_mono ker_le_fi24NtK
 
 theorem fi24NtC_le_K1 : fi24NtC ≤ fi24K1 :=
-  Subgroup.comap_mono (fi24NtK_le fi24_twoBKCheck fi24C_shapeFacts)
+  Subgroup.comap_mono (fi24NtK_le Certificates.certificate15027 fi24C_shapeFacts)
 
 theorem card_fi24NtC : Nat.card fi24NtC = 3 * Nat.card fi24QC := by
   rw [fi24NtC, card_comap_of_le_range _ _ (by rw [fi24RhoK_range_top]; exact le_top),
-    card_ker_fi24RhoK, card_fi24NtK fi24_twoBKCheck fi24C_shapeFacts, card_fi24QC]
+    card_ker_fi24RhoK, card_fi24NtK Certificates.certificate15027 fi24C_shapeFacts, card_fi24QC]
   norm_num
 
 theorem fi24NtC_normal : fi24NtC.Normal :=
-  haveI := fi24NtK_normal (fi24TwoBKCheck_parts fi24_twoBKCheck).1 fi24C_shapeFacts
+  haveI := fi24NtK_normal (fi24TwoBKCheck_parts Certificates.certificate15027).1 fi24C_shapeFacts
   Subgroup.Normal.comap inferInstance _
 
 theorem fi24QC_centralizer : Subgroup.centralizer (fi24QC : Set ↥fi24C) ≤ fi24QC := by
@@ -112,7 +114,7 @@ theorem fi24QC_centralizer : Subgroup.centralizer (fi24QC : Set ↥fi24C) ≤ fi
 
 theorem fi24C_noncentral : ∀ h : ↥fi24C, h ∉ fi24K1 → ∃ n ∈ fi24NtC, ⁅h, n⁆ ∉ fi24QC := by
   intro h hh
-  have hc := (fi24TwoBKCheck_parts fi24_twoBKCheck).1
+  have hc := (fi24TwoBKCheck_parts Certificates.certificate15027).1
   obtain ⟨cz, hcz⟩ := fi24RhoK_surjective (fi24KW fi24ShapeZ)
   refine ⟨cz, ?_, fun hq => ?_⟩
   · show fi24Phi (fi24RhoK cz) ∈ Subgroup.zpowers fi24Zeta
@@ -126,8 +128,8 @@ theorem fi24K1_card : Nat.card fi24K1 = 80263249920 := by
   have h := card_comap_mul_card_of_surjective fi24RhoK fi24RhoK_surjective
     (fi24Kd.subgroupOf fi24K)
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-    (fi24Kd_le_fi24K (fi24TwoBKCheck_parts fi24_twoBKCheck).1)).toEquiv,
-    card_fi24Kd (fi24TwoBKCheck_parts fi24_twoBKCheck).1, card_fi24K, card_fi24C] at h
+    (fi24Kd_le_fi24K (fi24TwoBKCheck_parts Certificates.certificate15027).1)).toEquiv,
+    card_fi24Kd (fi24TwoBKCheck_parts Certificates.certificate15027).1, card_fi24K, card_fi24C] at h
   have h' : Nat.card fi24K1 * 80263249920 = 80263249920 * 80263249920 := by
     rw [fi24K1]
     linarith
@@ -136,7 +138,7 @@ theorem fi24K1_card : Nat.card fi24K1 = 80263249920 := by
 theorem fi24C_hom : ∃ π : ↥fi24K1 →* CFSG.LieType.Multipliers.U43.X₀, Function.Surjective π ∧
     π.ker = fi24NtC.subgroupOf fi24K1 := by
   have hF := fi24C_shapeFacts
-  have hc := (fi24TwoBKCheck_parts fi24_twoBKCheck).1
+  have hc := (fi24TwoBKCheck_parts Certificates.certificate15027).1
   have := fi24C_finite
   have := fi24NtC_normal
   obtain ⟨cx, hcx⟩ := fi24RhoK_surjective (fi24KW fi24ShapeX)
@@ -216,7 +218,7 @@ theorem fi24QC_extraspecial : CFSG.IsExtraspecial 2 ↥fi24QC := by
     apply hker
     show fi24Rho ⁅q, r⁆ = 1
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact mul_comm_of_mul_self hm.sq hq hr
+    exact comm_of_sq hm.sq hq hr
   · obtain ⟨q₁, q₂, h₁, h₂, hne⟩ := hm.noncomm
     exact ⟨q₁, h₁, q₂, h₂, hne⟩
   · intro M hM hinv

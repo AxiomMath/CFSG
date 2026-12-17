@@ -60,23 +60,13 @@ variable {G : Type*} [Group G] [MulAction G (Fin 26572)]
 @[expose] noncomputable def maskGroup (γ : ℕ → G) (W : ℕ → ℕ) (M : ℕ) : Subgroup G :=
   Subgroup.closure {x | ∃ j, M.testBit j = true ∧ x = lG γ W j}
 
-theorem tree_bAnd {a c : Bool} (h : Bool.rec (motive := fun _ => Bool) false c a = true) :
-    a = true ∧ c = true := by
-  cases a <;> simp_all
-
-theorem tree_strictN (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Enum.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem tree_strictB (y : ℕ) (k : ℕ → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
 theorem tree_allBlk {b : ℕ} {f : ℕ → Bool} :
     ∀ {len : ℕ}, CFSG.KC.Enum.allBlk b f len = true → ∀ l < len, f (b + l) = true
   | 0, _ => fun l hl => absurd hl (Nat.not_lt_zero l)
   | len + 1, h => by
     have h' : Bool.rec (motive := fun _ => Bool) false (CFSG.KC.Enum.allBlk b f len)
         (f (Nat.add b len)) = true := h
-    obtain ⟨h1, h2⟩ := tree_bAnd h'
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h'
     intro l hl
     rcases Nat.lt_succ_iff_lt_or_eq.1 hl with hl | rfl
     · exact tree_allBlk h2 l hl
@@ -100,7 +90,7 @@ theorem wAp_ge (F : ℕ → ℕ) : ∀ (f w p : ℕ), 26572 ≤ p → 26572 ≤ 
       fun q => wAp F f (Nat.shiftRight w 5) q) p (Nat.beq w 0) ≥ 26572
     cases Nat.beq w 0
     · change CFSG.KC.Enum.strictN _ _ ≥ 26572
-      rw [tree_strictN, hg]
+      rw [KS.QMdlK.strictN_q, hg]
       exact wAp_ge F f _ _ (by decide)
     · exact hp
 
@@ -129,7 +119,7 @@ theorem gAp_spec {F : ℕ → ℕ} {γ : ℕ → G} (hγ : TabRep F γ) (d : ℕ
       · have hd16 : d ≤ 16 := Nat.le_of_ble_eq_true h16
         dsimp only
         rw [ite_eq_left ⟨by omega, hd16⟩]
-        simp only [tree_strictN]
+        simp only [KS.QMdlK.strictN_q]
         have e9 : Nat.sub d (nat_lit 9) = d - 9 := rfl
         rw [e9]
         have hk : d - 9 < 8 := by omega
@@ -172,7 +162,7 @@ theorem wAp_spec {F : ℕ → ℕ} {γ : ℕ → G} (hγ : TabRep F γ) :
     · have hw0 : w ≠ 0 := Nat.ne_of_beq_eq_false hw
       intro h
       dsimp only at h ⊢
-      rw [tree_strictN] at h ⊢
+      rw [KS.QMdlK.strictN_q] at h ⊢
       rw [ite_eq_right hw0]
       have h31 : Nat.land w 31 = w % 32 := Nat.and_two_pow_sub_one_eq_mod w 5
       have h5 : Nat.shiftRight w 5 = w / 32 := Nat.shiftRight_eq_div_pow w 5
@@ -201,7 +191,7 @@ theorem fixAll_spec {F W : ℕ → ℕ} {γ : ℕ → G} (hγ : TabRep F γ) {B 
   have hc := tree_allBlk h j hj
   rw [Nat.zero_add] at hc
   unfold fixChk at hc
-  rw [tree_strictB] at hc
+  rw [C690.gcSB] at hc
   have h1 : Nat.land (Nat.shiftRight M j) (nat_lit 1) = 1 := tree_testBit.2 hM
   rw [h1] at hc
   revert hc
@@ -210,7 +200,7 @@ theorem fixAll_spec {F W : ℕ → ℕ} {γ : ℕ → G} (hγ : TabRep F γ) {B 
   refine ⟨Nat.le_of_ble_eq_true hl, fun u hu hbu => ?_⟩
   have hfu := tree_allBlk hf u hu
   beta_reduce at hfu
-  rw [tree_strictB] at hfu
+  rw [C690.gcSB] at hfu
   rw [Nat.zero_add] at hfu
   have e := Nat.eq_of_beq_eq_true hfu
   have hl' : lAp F W j (⟨bAt B u, hbu⟩ : Fin 26572) < 26572 := by
@@ -227,10 +217,10 @@ theorem treeChk_facts {F W R Q : ℕ → ℕ} {ℓ o b M t : ℕ} (h : treeChk F
       (t ≠ 0 → ∃ par lab, par < t ∧ M.testBit lab = true ∧
         lAp F W lab (ptAt R o par) = ptAt R o t) := by
   unfold treeChk at h
-  rw [tree_strictB] at h
-  rw [tree_strictB] at h
-  obtain ⟨h1, h2⟩ := tree_bAnd h
-  obtain ⟨h2, h3⟩ := tree_bAnd h2
+  rw [C690.gcSB] at h
+  rw [C690.gcSB] at h
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := KS.SporSch.Pf.band_t h2
   have hpt : ptAt R o t < 26572 := Nat.le_of_ble_eq_true h1
   have hpos : posAt Q ℓ (ptAt R o t) = t := Nat.eq_of_beq_eq_true h2
   refine ⟨hpt, hpos, fun ht => ?_, fun ht => ?_⟩
@@ -243,10 +233,10 @@ theorem treeChk_facts {F W R Q : ℕ → ℕ} {ℓ o b M t : ℕ} (h : treeChk F
       · exact absurd (Nat.eq_of_beq_eq_true hz) ht
     rw [hb0] at h3
     dsimp only at h3
-    rw [tree_strictB] at h3
-    rw [tree_strictB] at h3
-    obtain ⟨h4, h5⟩ := tree_bAnd h3
-    obtain ⟨h5, h6⟩ := tree_bAnd h5
+    rw [C690.gcSB] at h3
+    rw [C690.gcSB] at h3
+    obtain ⟨h4, h5⟩ := KS.SporSch.Pf.band_t h3
+    obtain ⟨h5, h6⟩ := KS.SporSch.Pf.band_t h5
     have h4' : Nat.land (Nat.shiftRight (recAt R o t) 15) 32767 < t := Nat.le_of_ble_eq_true h4
     exact ⟨_, Nat.shiftRight (recAt R o t) 30, h4', tree_testBit.1 (Nat.eq_of_beq_eq_true h5),
       Nat.eq_of_beq_eq_true h6⟩

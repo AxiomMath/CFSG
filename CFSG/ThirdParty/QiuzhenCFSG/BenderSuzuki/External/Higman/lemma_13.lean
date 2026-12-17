@@ -826,7 +826,7 @@ private def lemma13_bracketLeftHom
   map_one' := by
     apply MonoidHom.ext
     intro cq
-    refine Quotient.inductionOn' cq ?_
+    refine Quotient.inductionOn cq ?_
     intro c
     change QuotientGroup.mk' (lowerCentralFactorKernel H 2)
       (lemma13_nextBracketLift 1 c) = 1
@@ -837,7 +837,7 @@ private def lemma13_bracketLeftHom
   map_mul' x z := by
     apply MonoidHom.ext
     intro cq
-    refine Quotient.inductionOn' cq ?_
+    refine Quotient.inductionOn cq ?_
     intro c
     have hfactor :
         lemma13_nextBracketLift (x * z) c =
@@ -882,7 +882,7 @@ private theorem lemma13_bracketLeftHom_kernel
     change lemma13_bracketLeftHom (H := H) x = 1
     apply MonoidHom.ext
     intro cq
-    refine Quotient.inductionOn' cq ?_
+    refine Quotient.inductionOn cq ?_
     intro c
     change QuotientGroup.mk' (lowerCentralFactorKernel H 2)
       (lemma13_nextBracketLift x c) = 1
@@ -1678,9 +1678,9 @@ private noncomputable def lemma13_middleFactorLinearEquiv
     exact hx
   have hf_injective : Function.Injective f := by
     intro x
-    refine Quotient.inductionOn' x ?_
+    refine Quotient.inductionOn x ?_
     intro a y
-    refine Quotient.inductionOn' y ?_
+    refine Quotient.inductionOn y ?_
     intro b hab
     apply QuotientGroup.eq_iff_div_mem.mpr
     rw [← hf0_ker]
@@ -5760,7 +5760,7 @@ public theorem lemma13_no_length_greater_than_three
             · intro x hx
               exact hCD.le hx
             · intro heq
-              rcases _root_.IsConcreteLE.exists_of_lt hCD with ⟨x, hxD, hxC⟩
+              rcases _root_.exists_mem_notMem_of_lt hCD with ⟨x, hxD, hxC⟩
               let xH : H := ⟨x, hD hxD⟩
               have hxD' : xH ∈ D.subgroupOf H := hxD
               have hxC' : xH ∈ C.subgroupOf H := by rw [heq]; exact hxD'
@@ -5773,7 +5773,7 @@ public theorem lemma13_no_length_greater_than_three
           have hB4_lt_B3 : B4 < B3 :=
             subgroupOf_lt_subgroupOf hB4Q_le_H hB3Q_le_H hB4Q_lt
           have hB4_ne_bot : B4 ≠ ⊥ := by
-            rcases _root_.IsConcreteLE.exists_of_lt hB5Q_lt with ⟨x, hxB4, hxB5⟩
+            rcases _root_.exists_mem_notMem_of_lt hB5Q_lt with ⟨x, hxB4, hxB5⟩
             have hx_ne_one : x ≠ 1 := by
               intro hx
               subst x
@@ -5913,7 +5913,7 @@ public theorem lemma13_no_length_greater_than_three
               exact congrArg Subtype.val hcase
         have hH_card_lt : Nat.card H < Nat.card Q := by
           have hnot : ¬ (⊤ : Subgroup Q) ≤ H := not_le_of_gt hH_lt_top
-          rw [IsConcreteLE.not_le_iff_exists] at hnot
+          rw [not_le_iff_exists_mem_notMem] at hnot
           rcases hnot with ⟨q, _hqtop, hqH⟩
           simpa using (Finite.card_subtype_lt hqH)
         have hH_card_lt_n : Nat.card H < n := by

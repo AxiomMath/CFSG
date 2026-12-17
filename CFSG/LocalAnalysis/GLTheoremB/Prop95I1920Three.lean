@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95IvFactOmega
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,20 +14,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.Prop9
   ∀ (ε : Bool) (X : Type) [Group X] [Finite X] (K : Subgroup X), IsComponentOf K ⊤ →
     IsOmegaTwo ε 2 ↥K → Subgroup.center ↥K = ⊥
 
-theorem center_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : Subgroup.center B = ⊥) : Subgroup.center A = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro z hz
-  have hz' : e z ∈ Subgroup.center B := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    have h1 := Subgroup.mem_center_iff.1 hz (e.symm w)
-    calc w * e z = e (e.symm w * z) := by rw [map_mul, e.apply_symm_apply]
-      _ = e (z * e.symm w) := by rw [h1]
-      _ = e z * w := by rw [map_mul, e.apply_symm_apply]
-  rw [h, Subgroup.mem_bot] at hz'
-  exact e.injective (hz'.trans (map_one e).symm)
-
 theorem center_eq_bot_of_omega (hZ1 : OmegaFourComponentCentre) {X : Type} [Group X] [Finite X]
     {K : Subgroup X} (hK : IsComponentOf K ⊤) {n : ℕ} (hn : 1 ≤ n) (ε : Bool)
     (hΩ : IsOmegaTwo ε (n + 1) ↥K) : Subgroup.center ↥K = ⊥ := by
@@ -35,9 +23,9 @@ theorem center_eq_bot_of_omega (hZ1 : OmegaFourComponentCentre) {X : Type} [Grou
   · have hc := omegaCentreTrivial_holds n h
     cases ε
     · obtain ⟨e⟩ := hΩ
-      exact center_bot_of_mulEquiv e hc.2
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv e hc.2
     · obtain ⟨e⟩ := hΩ
-      exact center_bot_of_mulEquiv e hc.1
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv e hc.1
 
 theorem isOmegaTwo_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (ε : Bool) (m : ℕ)
     (h : IsOmegaTwo ε m A) : IsOmegaTwo ε m B := by

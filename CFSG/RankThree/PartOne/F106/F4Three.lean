@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.F106.ThreeRankGen
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
 public import Certificates.Certificate271060
+import CFSG.Mathlib.Data.Fin.Basic
 
 set_option linter.unusedSectionVars false
 

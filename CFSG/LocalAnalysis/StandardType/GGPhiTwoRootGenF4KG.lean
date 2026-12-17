@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGPhiTwoRootGenF4Gen
 public import CFSG.LocalAnalysis.StandardType.GGPhiTwoRootGenF4Frame
 public import CFSG.LocalAnalysis.StandardType.GGPhiTwoRootGenKG
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -111,7 +112,7 @@ theorem ggTorusRootGenAvoidKG_F4Plus
   have hEmap : IsElemAbelian p (E.map e.toMonoidHom) := hE.map e.toMonoidHom
   have hsc' : ∀ x : adjointGroup .F4 K,
       (∀ b ∈ E.map e.toMonoidHom, x * b = b * x) → x ^ p = 1 → x ∈ E.map e.toMonoidHom :=
-    CFSG.GroupTheory.selfCentralizing_map_mulEquiv e hsc
+    selfCent_map_mulEquiv e hsc
   have hcen : ∀ x ∈ Subgroup.centralizer
       ((E.map e.toMonoidHom : Subgroup (adjointGroup .F4 K)) : Set (adjointGroup .F4 K)),
       x ^ p = 1 → x ∈ E.map e.toMonoidHom :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.GoldschmidtM22CaseBOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem Vg_comm {x y : G} (hx : x ∈ conjSubgroup V g) (hy : y ∈ conjSubgroup
     x * y = y * x := by
   apply (MulAut.conj g).injective
   simp only [map_mul, MulAut.conj_apply]
-  exact B2F.isElemAbelian_comm c.h.toHyp611.isElemAbelian (mem_conjSubgroup_iff.mp hx)
+  exact LocalAnalysis.RankThreeTheoremC.parity_comm c.h.toHyp611.isElemAbelian (mem_conjSubgroup_iff.mp hx)
     (mem_conjSubgroup_iff.mp hy)
 
 include c in
@@ -71,7 +72,7 @@ theorem exists_y : ∃ y ∈ L, y ∈ conjSubgroup V g ∧ y ^ 2 = 1 ∧ c.ρ y 
       have : a * (t * a * t⁻¹) = (a * t * a⁻¹) * t⁻¹ := by rw [ha1]; group
       rw [this]
       exact L.mul_mem h1 (L.inv_mem htL)
-    have h3 : a * u * a⁻¹ ∈ L := c.V_le_L (conj_mem haN huV)
+    have h3 : a * u * a⁻¹ ∈ L := c.V_le_L (conj_mem_of_mem_normalizer' haN huV)
     have : a * w = (a * u * a⁻¹)⁻¹ * (a * (t * a * t⁻¹)) := by rw [huw]; group
     rw [this]
     exact L.mul_mem (L.inv_mem h3) h2

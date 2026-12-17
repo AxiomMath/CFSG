@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4UnCount
+import CFSG.Shared.Mathlib.GroupTheory.QuotientGroup.Defs_2
 
 public section
 
@@ -60,10 +61,6 @@ theorem coset_exists (F : UnHeisSub X₁ X₂ X₃) [X₂.Normal] (q : U ⧸ X�
   have e : (y * b * z)⁻¹ * (y * z) = z⁻¹ * b⁻¹ * (z⁻¹)⁻¹ := by group
   rw [e]
   exact F.norm₂ z⁻¹ b⁻¹ (X₂.inv_mem hb')
-
-theorem mk_mul_of_mem [X₂.Normal] {b : U} (hb : b ∈ X₂) (z : U) :
-    ((b * z : U) : U ⧸ X₂) = (z : U ⧸ X₂) := by
-  rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff b).2 hb, one_mul]
 
 theorem T_X₁ [X₂.Normal] (θ : U ≃* U) (T : U ⧸ X₂ →* U ⧸ X₂)
     (hT : ∀ u : U, T (u : U ⧸ X₂) = ((θ u : U) : U ⧸ X₂))

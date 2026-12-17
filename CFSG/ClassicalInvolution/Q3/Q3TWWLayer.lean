@@ -8,14 +8,11 @@ public import CFSG.ClassicalInvolution.WeakCT.SimplyLaced
 public import CFSG.CharacterTheory.Semidihedral.ElementStructure
 public import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.ClassicalInvolution.Models.LinearFrames.Frame
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Pairs
 public import CFSG.ClassicalInvolution.Q3.Q3ZAdjMain
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.ClassicalInvolution.WeakCT.SU4SpinMinusBridge
 public import CFSG.ClassicalInvolution.WeakCT.SpinMinus
-public import CFSG.LieType.TitsSimplicity
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTransport
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Classical.SteinbergBYOrthogonalGates
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,16 +16,6 @@ open CFSG.ComponentClassification (OuterAutomorphisms.inner OuterAutomorphisms.i
   OuterAutomorphisms.congr_conj)
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter (linearConjugationHom)
-
-theorem subsingleton_ringEquiv_of_card_two {K : Type} [Field K] (hK : Nat.card K = 2) :
-    Subsingleton (K ≃+* K) := by
-  have h : ∀ x : K, x = 0 ∨ x = 1 := fun x => by
-    by_cases hx : x = 0
-    · exact Or.inl hx
-    · obtain ⟨u, -, huniq⟩ := (Nat.card_eq_two_iff' (0 : K)).1 hK
-      exact Or.inr ((huniq x hx).trans (huniq 1 one_ne_zero).symm)
-  refine ⟨fun σ τ => RingEquiv.ext fun x => ?_⟩
-  rcases h x with rfl | rfl <;> simp
 
 theorem inner_of_gates_odd {K : Type} [Field K] [Finite K] {d : ℕ} (hK : Nat.card K = 2)
     (Q : QuadraticForm K (Fin d → K)) (hG : OrthogonalGates Q 1)
@@ -78,22 +70,13 @@ theorem exists_conj_of_odd_orderOf {G : Type} [Group G] {m : ℕ}
   rw [OuterAutomorphisms.congr_conj, φ.apply_symm_apply]
   exact ht.symm
 
-theorem primePower_eq_two {q : TauCeti.PrimePower} (hq : q.card = 2) :
-    q.p = 2 ∧ q.exponent = 1 := by
-  have hpe : q.p ^ q.exponent = 2 := (TauCeti.PrimePower.card_def q).symm.trans hq
-  have hdvd : q.p ∣ 2 := hpe ▸ dvd_pow_self q.p q.exponent_pos.ne'
-  have hqp : q.p = 2 := (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).mp hdvd
-  refine ⟨hqp, ?_⟩
-  rw [hqp] at hpe
-  exact Nat.pow_right_injective le_rfl (by simpa using hpe)
-
 theorem statedClassicalModel_omegaMinusEight {G : Type} [Group G] (d : TauCeti.ValidLieTypeIndex)
     (hd : ∃ q : TauCeti.PrimePower, q.card = 2 ∧ d.1 = .twistedD 4 q)
     (e : G ≃* (TauCeti.CFSGIndex.lie d).Group) : StatedClassicalModel G .POmegaMinus 4 2 1 := by
   obtain ⟨q, hq2, hdq⟩ := hd
   obtain ⟨x, hv⟩ := d
   obtain rfl : x = TauCeti.LieTypeIndex.twistedD 4 q := hdq
-  obtain ⟨hqp, hqe⟩ := primePower_eq_two hq2
+  obtain ⟨hqp, hqe⟩ := primePower_card_two hq2
   have hm := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even 4 q hv hqp e
   rwa [hqp, hqe] at hm
 

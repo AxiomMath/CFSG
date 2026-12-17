@@ -43,7 +43,7 @@ theorem FCtx.mem_T_of_commutator_mem (S : Setting146 G T M) (c : FCtx T M K U₁
       rw [e]
       exact (VZ T M).mul_mem ((VZ T M).mul_mem (hZV hxv) hv) (hZV hz)
   have hxN : x ∈ Subgroup.normalizer ((VZ T M : Subgroup G) : Set G) :=
-    mem_normalizer_of_conjSub_eq (Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSub_eq]))
+    SBc13.mem_normalizer_of_conjSub_eq_self (Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSub_eq]))
   have hVN : Subgroup.normalizer ((VZ T M : Subgroup G) : Set G) = M := S.hyp1281.normalizer_VZ
   have hxM : x ∈ M := by
     rw [← hVN]

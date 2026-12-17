@@ -22,21 +22,6 @@ open CFSG.LocalAnalysis.WeakClosure81 (NOf)
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem card_map_eq_of_inf_ker_eq_bot {M H : Type*} [Group M] [Group H] (π : M →* H)
-    {F : Subgroup M} (h : F ⊓ π.ker = ⊥) : Nat.card (F.map π) = Nat.card F := by
-  have hinj : Function.Injective (π.domRestrict F) := by
-    intro x y hxy
-    have hmem : (x : M)⁻¹ * (y : M) ∈ F ⊓ π.ker := by
-      refine ⟨F.mul_mem (F.inv_mem x.2) y.2, ?_⟩
-      change π ((x : M)⁻¹ * (y : M)) = 1
-      have hxy' : π (x : M) = π (y : M) := hxy
-      rw [map_mul, map_inv, hxy', inv_mul_cancel]
-    rw [h] at hmem
-    exact Subtype.ext (inv_mul_eq_one.mp (Subgroup.mem_bot.mp hmem))
-  calc Nat.card (F.map π) = Nat.card (π.domRestrict F).range := by
-        rw [MonoidHom.domRestrict_range]
-    _ = Nat.card F := (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
 private theorem card_le_pow_of_pRank_le {M : Subgroup G} {p r : ℕ} (hp : p.Prime)
     (h : CFSG.Open.pRank p M ≤ r) {A : Subgroup ↥M} (hA : IsElemAbelian p A) :
     Nat.card A ≤ p ^ r := by

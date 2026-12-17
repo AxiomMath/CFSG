@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecA12Out2
 public import CFSG.Quasithin.Vol2.Ch11SecAKA19
 public import CFSG.Quasithin.Vol2.Ch11SecBK7A
 public import CFSG.Quasithin.Vol2.Ch11SecBK7E
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -112,7 +114,7 @@ theorem exists_qSp_of_mem_r2 (hfl : Flag24 L V X T V₁ V₂ n) [IsMulCommutativ
       | succ j ih => rw [Function.iterate_succ_apply', ih, hsmul, h0, smul_smul, pow_succ]
     have h := congrFun ((hiter (2 ^ m)).symm.trans (hit _)) (.inl 0)
     simp only [Pi.smul_apply, vec4_apply_inl0, smul_eq_mul, mul_one] at h
-    exact KA.eq_one_of_pow_two_pow h
+    exact eq_one_of_pow_two_pow h
   have hinr := KA.shape_inr hadd hsmul h0 h1 h2 h3 h4 h5
   have hν : ν = 1 := by
     have hiter : ∀ j : ℕ, ∀ v, (Tk^[j] v) (.inr 0) = ν ^ j * v (.inr 0) := by
@@ -125,7 +127,7 @@ theorem exists_qSp_of_mem_r2 (hfl : Flag24 L V X T V₁ V₂ n) [IsMulCommutativ
         ring
     have h := hiter (2 ^ m) (vec4 0 0 1 0)
     rw [hit, vec4_apply_inr0, mul_one] at h
-    exact KA.eq_one_of_pow_two_pow h.symm
+    exact eq_one_of_pow_two_pow h.symm
   have hP : ∀ x ∈ spPlane K, Tk x = x := fun x hx => by
     rw [KA.shape_plane hadd hsmul h0 h1 hx, hμ, one_smul]
   have hQ : ∀ x, Tk x - x ∈ spPlane K := fun x => by
@@ -149,11 +151,11 @@ theorem exists_qSp_of_mem_r2 (hfl : Flag24 L V X T V₁ V₂ n) [IsMulCommutativ
     simp [Fin.sum_univ_two, vec4]
   have hT := eq_qSp_of_shape hadd hsmul hP hQ hB
   refine ⟨Tk (vec4 0 0 1 0) (.inl 0), Tk (vec4 0 0 0 1) (.inl 0), Tk (vec4 0 0 0 1) (.inl 1),
-    eq_pi_of_modZ hf fix_of_autOn (commV_autOn_eq_top hfl.le_normalizer hfl.commutator_eq) hkH
+    eq_pi_of_modZ hf fix_of_autOn (BK4.commV_autOn_top hfl.le_normalizer hfl.commutator_eq) hkH
       fun w => ?_⟩
   have e := KA.tf_mk hf g hkZ' w
   rw [← hTk, hT] at e
-  rw [KA.gconj_mulVec_sp, e, mat_mulVec_inv]
+  rw [SecA.C11P9B.mat_conj_mulVec, e, mat_mulVec_inv]
 
 end K7
 

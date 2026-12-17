@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H196K
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H196Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -20,9 +21,9 @@ theorem h196LQ_innerAut {p : ℕ} (hL : LieQConstrained p) (hA : I196AmbLQ p)
     (hchI : CFSG.HardMathSupport.Solomon.Coordinator.IsChevOfChar p ↥(innerAut K) ∨
       catalogIs ↥(innerAut K) (ambiguousChev p))
     {H : Subgroup (MulAut K)} (hH : innerAut K ≤ H) : H196LQ p H (innerAut K) := by
-  have : Finite (MulAut K) := finite_mulAut K
+  have : Finite (MulAut K) := quotFiniteMulAut K
   have hSn : ((innerAut K).subgroupOf H).Normal :=
-    Subgroup.Normal.subgroupOf (innerAut_normal K) H
+    Subgroup.Normal.subgroupOf (ys03_innerAut_normal K) H
   have hsimp : IsSimpleGroup ↥((innerAut K).subgroupOf H) :=
     (MulEquiv.isSimpleGroup_congr (Subgroup.subgroupOfEquivOfLe hH)).2 (isSimpleGroup_innerAut hK)
   have hna : ∃ a b : ↥((innerAut K).subgroupOf H), a * b ≠ b * a := by
@@ -42,7 +43,7 @@ theorem h196LQ_innerAut {p : ℕ} (hL : LieQConstrained p) (hA : I196AmbLQ p)
   · exact h196LQ_of_lieQConstrained hL hH hSn hsimp hna
       (isChevOfChar_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hH) hc) hcent
   · exact h196LQ_of_ambLQ hA hH hSn hsimp hna
-      (h196CatalogIs_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hH) ha) hcent
+      (GLTheoremB.MovingAround.Lemma1315b.catalogIs_of_equiv (Subgroup.subgroupOfEquivOfLe hH) ha) hcent
 
 theorem h196_inner {p : ℕ} [hp : Fact p.Prime]
     (hLQall : ∀ {H : Subgroup (MulAut K)}, innerAut K ≤ H → H196LQ p H (innerAut K))
@@ -51,7 +52,7 @@ theorem h196_inner {p : ℕ} [hp : Fact p.Prime]
     (hDN : D ≤ Subgroup.normalizer (H : Set (MulAut K)))
     {x : MulAut K} (hxD : x ∈ D) (hxI : x ∈ innerAut K) (hx1 : x ≠ 1) :
     GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer (D : Set (MulAut K))) = ⊥ := by
-  have : Finite (MulAut K) := finite_mulAut K
+  have : Finite (MulAut K) := quotFiniteMulAut K
   have hLQ := hLQall hH
   have hxp : x ^ p = 1 := hDel.2 x hxD
   have hDp : IsPGroup p ↥D := fun g => ⟨1, Subtype.ext (by simpa using hDel.2 g.1 g.2)⟩
@@ -60,7 +61,7 @@ theorem h196_inner {p : ℕ} [hp : Fact p.Prime]
   have hfix : ∀ e ∈ D, ∀ z ∈ Subgroup.zpowers x, e * z * e⁻¹ = z := by
     intro e he z hz
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-    have hex : Commute e x := isElemAbelian_commute hDel he hxD
+    have hex : Commute e x := RankThreeUC.S15.tiPair_comm hDel he hxD
     have hzk : Commute e (x ^ k) := hex.zpow_right k
     rw [mul_inv_eq_iff_eq_mul]
     exact hzk.eq
@@ -81,12 +82,12 @@ theorem h196_inner {p : ℕ} [hp : Fact p.Prime]
   have hWQ : ∀ w ∈ GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer (D : Set (MulAut K))),
       ∀ q ∈ Subgroup.zpowers x, w * q = q * w := by
     intro w hw q hq
-    have hwC := GLAPPrimeCoreOf_le p _ hw
+    have hwC := HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p _ hw
     have hwx : x * w = w * x := (Subgroup.mem_centralizer_iff.1 hwC.2) x hxD
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hq
     have hcwx : Commute w x := hwx.symm
     exact (hcwx.zpow_right k).eq
-  exact h196_core hLQ hDp hDH (GLAPPrimeCoreOf_le p _)
+  exact h196_core hLQ hDp hDH (HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p _)
     (fun c hc w hw => GLAPPrimeCoreOf_conj p _ hc hw) (not_dvd_card_GLAPPrimeCoreOf p _)
     (Subgroup.zpowers_le.2 hxI) (by rwa [ne_eq, Subgroup.zpowers_eq_bot])
     (isPGroup_zpowers p hxp) hQD hWQ
@@ -95,14 +96,14 @@ theorem GLAPPrimeCoreOf_eq_bot_of_innerAut {p : ℕ} [hp : Fact p.Prime]
     (hK : CFSG.Open.IsQuasisimple K) (hch : IsChevSimple p (K ⧸ Subgroup.center K))
     (hC2 : I196ChevCard p) {H : Subgroup (MulAut K)} (hH : innerAut K ≤ H) :
     GLAPPrimeCoreOf p H = ⊥ := by
-  have : Finite (MulAut K) := finite_mulAut K
+  have : Finite (MulAut K) := quotFiniteMulAut K
   set O := GLAPPrimeCoreOf p H with hO
   set V : Subgroup (MulAut K) := O ⊓ innerAut K with hV
   have hVn : (V.subgroupOf (innerAut K)).Normal := by
     constructor
     intro n hn g
     rw [hV, Subgroup.mem_subgroupOf] at hn ⊢
-    exact ⟨GLAPPrimeCoreOf_conj p H (hH g.2) hn.1, (innerAut_normal K).conj_mem _ hn.2 g⟩
+    exact ⟨GLAPPrimeCoreOf_conj p H (hH g.2) hn.1, (ys03_innerAut_normal K).conj_mem _ hn.2 g⟩
   rcases (isSimpleGroup_innerAut hK).eq_bot_or_eq_top_of_normal (V.subgroupOf (innerAut K)) with
     hbot | htop
   ·
@@ -117,7 +118,7 @@ theorem GLAPPrimeCoreOf_eq_bot_of_innerAut {p : ℕ} [hp : Fact p.Prime]
           have e : w * s * w⁻¹ * s⁻¹ = w * (s * w⁻¹ * s⁻¹) := by group
           rw [e]
           exact O.mul_mem hw h2
-        · have h1 : w * s * w⁻¹ ∈ innerAut K := (innerAut_normal K).conj_mem s hs w
+        · have h1 : w * s * w⁻¹ ∈ innerAut K := (ys03_innerAut_normal K).conj_mem s hs w
           exact (innerAut K).mul_mem h1 ((innerAut K).inv_mem hs)
       have hone : ⁅w, s⁆ = 1 := by
         have hmem' : (⟨⁅w, s⁆, (Subgroup.mem_inf.1 hmem).2⟩ : ↥(innerAut K)) ∈
@@ -156,7 +157,7 @@ theorem h196_outer_aux {p : ℕ} [hp : Fact p.Prime]
     (hWn : ∀ c ∈ H ⊓ Subgroup.centralizer (D : Set (MulAut K)), ∀ w ∈ W, c * w * c⁻¹ ∈ W)
     (hWp : ¬ p ∣ Nat.card ↥W) :
     W = ⊥ ∨ (p = 3 ∧ catalogIs (K ⧸ Subgroup.center K) (onLie (isL2 27))) := by
-  have : Finite (MulAut K) := finite_mulAut K
+  have : Finite (MulAut K) := quotFiniteMulAut K
   by_cases hWb : W = ⊥
   · exact Or.inl hWb
   right
@@ -222,7 +223,7 @@ theorem h196_outer_aux {p : ℕ} [hp : Fact p.Prime]
     refine (innerAut K ⊓ Subgroup.centralizer (D : Set (MulAut K))).mul_mem
       ((innerAut K ⊓ Subgroup.centralizer (D : Set (MulAut K))).inv_mem (Subgroup.mem_inf.2 ⟨hrI, hrD⟩)) ?_
     refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
-    · have h1 := (innerAut_normal K).conj_mem r hrI w⁻¹
+    · have h1 := (ys03_innerAut_normal K).conj_mem r hrI w⁻¹
       simpa using h1
     · rw [Subgroup.mem_centralizer_iff]
       intro d hd
@@ -276,8 +277,8 @@ theorem h196_outer {p : ℕ} [hp : Fact p.Prime]
     (hD1 : D ≠ ⊥) (hDI : D ⊓ innerAut K = ⊥) :
     GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer (D : Set (MulAut K))) = ⊥ ∨
       (p = 3 ∧ catalogIs (K ⧸ Subgroup.center K) (onLie (isL2 27))) := by
-  have : Finite (MulAut K) := finite_mulAut K
-  exact h196_outer_aux hLQall hp2 hK hch hF1 hF2 hH hDel hDN hD1 hDI (GLAPPrimeCoreOf_le p _)
+  have : Finite (MulAut K) := quotFiniteMulAut K
+  exact h196_outer_aux hLQall hp2 hK hch hF1 hF2 hH hDel hDN hD1 hDI (HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p _)
     (fun c hc w hw => GLAPPrimeCoreOf_conj p _ hc hw) (not_dvd_card_GLAPPrimeCoreOf p _)
 
 theorem h196_main {p : ℕ} [hp : Fact p.Prime]
@@ -290,7 +291,7 @@ theorem h196_main {p : ℕ} [hp : Fact p.Prime]
     GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer (D : Set (MulAut K))) = ⊥ ∨
       (D ≠ ⊥ ∧ D ⊓ innerAut K = ⊥ ∧ p = 3 ∧
         catalogIs (K ⧸ Subgroup.center K) (onLie (isL2 27))) := by
-  have : Finite (MulAut K) := finite_mulAut K
+  have : Finite (MulAut K) := quotFiniteMulAut K
   by_cases hDI : D ⊓ innerAut K = ⊥
   · by_cases hD1 : D = ⊥
     · left

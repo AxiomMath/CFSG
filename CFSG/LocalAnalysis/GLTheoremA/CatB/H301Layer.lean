@@ -31,13 +31,6 @@ theorem glaPLayer_eq_of_isSimple_normal_commutator_le {p : ℕ} (hp : p.Prime) {
   rw [← GLTheoremB.glaPComponent_perfect hJ']
   exact (Subgroup.commutator_mono hJ'.1 hJ'.1).trans hc
 
-omit [Finite G] in
-theorem glaPLayer_eq_of_unique_glaPComponent {p : ℕ} {H S : Subgroup G}
-    (hS : GLAPComponent p H S) (huniq : ∀ J, GLAPComponent p H J → J = S) :
-    GLAPLayer p H = S := by
-  unfold GLAPLayer
-  exact le_antisymm (sSup_le fun J hJ => (huniq J hJ).le) (le_sSup hS)
-
 theorem isTypeWithCenter_of_isSimple {p : ℕ} (hp : p.Prime) {J : Subgroup G}
     (hJ : IsSimpleGroup ↥J) (hnab : ∃ a b : ↥J, a * b ≠ b * a) (hpJ : p ∣ Nat.card ↥J)
     {Q : TauCeti.CFSGIndex → Prop} (hQ : catalogIs ↥J Q) : IsTypeWithCenter p J Q 1 := by

@@ -3,6 +3,9 @@ module
 public import CFSG.Timmesfeld.Bridge.RootStructBasic
 public import CFSG.Timmesfeld.Bridge.RootStructQD
 public import CFSG.Timmesfeld.Bridge.RootStructUpper
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -23,7 +26,7 @@ theorem conj_mem_opposites_iff (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) 
     have := conj_mem_of_isClass hclass g⁻¹ h
     rwa [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group] at this
   have hmul : g * a * g⁻¹ * (g * x * g⁻¹) = g * (a * x) * g⁻¹ := by group
-  simp only [opposites, Set.mem_ofPred_eq, hmul, orderOf_conj_eq, Commute.conj_iff, hmem]
+  simp only [opposites, Set.mem_ofPred_eq, hmul, Monster.GMS.orderOf_conj_aux, Commute.conj_iff, hmem]
 
 theorem opposites_conj (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) (g a : G) :
     opposites D (g * a * g⁻¹) = (fun x => g * x * g⁻¹) '' opposites D a := by
@@ -67,9 +70,6 @@ theorem exists_collinear (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g}) (hD : 
     ?_⟩
   rw [show g * d * g⁻¹ * (g * (d * e) ^ 2 * g⁻¹) = g * (d * (d * e) ^ 2) * g⁻¹ by group]
   exact conj_mem_of_isClass hclass g hdsqD
-
-private theorem eq_one_of_odd_of_dvd_four {m : ℕ} (hm : Odd m) (h : m ∣ 4) : m = 1 :=
-  Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right 2 (Nat.coprime_two_right.2 hm)) h
 
 theorem opposites_mul_eq [Finite G] (hclass : ∃ d₀ : G, D = {g | IsConj d₀ g})
     (hD : IsRootInvolutionSet D) {a b : G} (ha : a ∈ D) (hb : b ∈ D) (hab : Commute a b)
@@ -215,7 +215,7 @@ theorem commute_of_opposites_eq [Finite G] (hclass : ∃ d₀ : G, D = {g | IsCo
     have hy2 := hD.mul_self_eq_one hyD
     rcases commute_or_orderOf_mul_eq_four_or_odd hD hxD hyD with h | h | ⟨h, h'⟩
     · exact isPGroup_two_closure_pair (k := 1) hx2 hy2
-        (by rw [pow_one]; exact (commute_iff_mul_sq_eq_one hx2 hy2).1 h)
+        (by rw [pow_one]; exact (commute_iff_sq_eq_one hx2 hy2).1 h)
     · exact isPGroup_two_closure_pair (k := 2) hx2 hy2
         (by rw [show 2 ^ 2 = 4 by norm_num, ← h, pow_orderOf_eq_one])
     · exact absurd ⟨h', h⟩ (not_opposite_of_opposites_eq hclass hD hX hxD hyD (hxA.trans hyA.symm))
@@ -229,7 +229,7 @@ theorem commute_of_opposites_eq [Finite G] (hclass : ∃ d₀ : G, D = {g | IsCo
       rw [commutatorElement_def, hD.inv_eq hsD, hD.inv_eq htD, sq]
       simp only [mul_assoc]
     rcases commute_or_orderOf_mul_eq_four_or_odd hD hsD htD with h | h | ⟨h, h'⟩
-    · exact Or.inl (e.trans ((commute_iff_mul_sq_eq_one hs2 ht2).1 h))
+    · exact Or.inl (e.trans ((commute_iff_sq_eq_one hs2 ht2).1 h))
     · refine Or.inr ⟨e ▸ hD.sq_mem hsD htD h, ?_⟩
       rw [e, opposites_sq_eq hclass hD hsD htD h (hsA.trans htA.symm), hsA]
     · exact absurd ⟨h', h⟩ (not_opposite_of_opposites_eq hclass hD hX hsD htD (hsA.trans htA.symm))
@@ -280,7 +280,7 @@ theorem commute_of_normalizes [Finite G] (hclass : ∃ d₀ : G, D = {g | IsConj
     · exact h
     · have h1 : (a * x) ^ 4 = 1 := by
         rw [show 4 = 2 * 2 from rfl, pow_mul, ← haa']
-        exact (commute_iff_mul_sq_eq_one ha2 (hD.mul_self_eq_one ha'D)).1 hcomm
+        exact (commute_iff_sq_eq_one ha2 (hD.mul_self_eq_one ha'D)).1 hcomm
       have h2 := eq_one_of_odd_of_dvd_four h (orderOf_dvd_of_pow_eq_one h1)
       refine absurd ?_ hxa
       rw [eq_inv_of_mul_eq_one_right (orderOf_eq_one_iff.1 h2), hD.inv_eq ha]

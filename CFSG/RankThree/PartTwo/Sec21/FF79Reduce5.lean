@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Reduce
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec4Defs
 public import CFSG.RankThree.PartTwo.Sec21.HeringFFGF2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
 
 public section
 

@@ -48,7 +48,7 @@ theorem ten_seven_eTwo {T A Y : Subgroup G} [Y.Normal] (hT : IsSylowIn 2 T ⊤) 
   set Ab : Subgroup (G ⧸ Y) := A.map π with hAb
   have hTb' : IsSylowIn 2 Tb ⊤ := isSylowIn_two_map_top hπs hT
   have hAbT : Ab ≤ Tb := Subgroup.map_mono hA
-  have hAbab : IsElemAbelian 2 Ab := isElemAbelian_map' π hAab
+  have hAbab : IsElemAbelian 2 Ab := SignalizerFunctorTheorem.Quadratic.lift_elem_map π hAab
   have hAbI : Ab ≤ I := by
     have h1 : Ab ⊔ pCoreOf 2 ⊤ ≤ tauOf ⊤ Tb Ab := le_tauOf hTb' hAbT hAbab
     exact (le_sup_left.trans (h1.trans hIτ)).trans inf_le_right

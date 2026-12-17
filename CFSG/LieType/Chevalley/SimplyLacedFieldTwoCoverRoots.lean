@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.KernelComponentRoots
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverHigherRoots
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitCoverLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -15,26 +16,12 @@ open scoped commutatorElement
 
 variable {τ : Tag}
 
-theorem iform_neg_left
-    (x y : Fin τ.rank → ℤ) : iform (-x) y = -iform x y := by
-  rw [← neg_one_smul ℤ x, iform_smul_left, neg_one_mul]
-
-theorem iform_neg_right
-    (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y := by
-  rw [iform_comm, iform_neg_left, iform_comm]
-
-theorem iform_self_eq_two
-    (hτ : ∀ i, τ.symmetrizer i i = 1) {α : Fin τ.rank → ℤ}
-    (hα : IsRoot τ α) : iform α α = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hα
-  rw [hj, hτ j, mul_one]
-
 theorem iform_mem
     (hτ : ∀ i, τ.symmetrizer i i = 1) {α β : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (hβ : IsRoot τ β) (hne : α ≠ β) (hne' : α ≠ -β) :
     iform α β = -1 ∨ iform α β = 0 ∨ iform α β = 1 := by
   have h := iform_sq_lt hα hβ hne hne'
-  rw [iform_self_eq_two hτ hα, iform_self_eq_two hτ hβ] at h
+  rw [StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hα, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hβ] at h
   have h1 : -1 ≤ iform α β := by nlinarith
   have h2 : iform α β ≤ 1 := by nlinarith
   omega
@@ -43,7 +30,7 @@ theorem ne_neg_of_iform
     (hτ : ∀ i, τ.symmetrizer i i = 1) {α β : Fin τ.rank → ℤ}
     (hβ : IsRoot τ β) (h : iform α β ≠ -2) : α ≠ -β := by
   rintro rfl
-  rw [iform_neg_left, iform_self_eq_two hτ hβ] at h
+  rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hβ] at h
   exact h rfl
 
 theorem isRoot_add
@@ -55,9 +42,9 @@ theorem not_isRoot_add
     (hτ : ∀ i, τ.symmetrizer i i = 1) {α β : Fin τ.rank → ℤ}
     (hα : IsRoot τ α) (hβ : IsRoot τ β) (h : 0 ≤ iform α β) : ¬ IsRoot τ (α + β) := by
   intro hr
-  have h1 := iform_self_eq_two hτ hr
-  rw [iform_add_left, iform_add_right, iform_add_right, iform_self_eq_two hτ hα,
-    iform_self_eq_two hτ hβ, iform_comm β α] at h1
+  have h1 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hr
+  rw [iform_add_left, iform_add_right, iform_add_right, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hα,
+    StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hβ, iform_comm β α] at h1
   omega
 
 structure BinaryRoots (G : Type*) [Group G] (τ : Tag) where
@@ -98,7 +85,7 @@ theorem lift_mul_comm
     rw [map_mul, map_mul, map_inv, hc, hq, R.comm β δ hβ hδ hne2 (by rwa [iform_comm]),
       mul_inv_cancel_right]
   have h3 : c * ⁅p, q⁆ = ⁅p, q⁆ * c := by
-    have h := LinearCover.conj_commutatorElement_eq c p q
+    have h := conj_commutatorElement_eq c p q
     rw [LinearCover.HeisenbergRoots.commutatorElement_eq_of_map_eq η hker h1 h2] at h
     exact mul_inv_eq_iff_eq_mul.mp h
   have hz : ⁅p, q⁆⁻¹ * a ∈ center E := hker _ (by
@@ -123,7 +110,7 @@ theorem commutatorElement_lift_mul_self
     rw [map_commutatorElement, hp, hq, R.commutator γ δ hγ hδ hγδ]
   have hρ := isRoot_add hτ hγ hδ hγδ
   have hργ : iform (γ + δ) γ = 1 := by
-    rw [iform_add_left, iform_self_eq_two hτ hγ, iform_comm, hγδ]
+    rw [iform_add_left, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hγ, iform_comm, hγδ]
     norm_num
   have hc := R.lift_mul_comm η hker hη hD hρ hγ (ne_neg_of_iform hτ hγ (by omega)) (by omega)
     hpq hp
@@ -137,11 +124,11 @@ theorem commutatorElement_lift_eq_aux
     {a b a' b' : E} (ha : η a = R.x u) (hb : η b = R.x v) (ha' : η a' = R.x u')
     (hb' : η b' = R.x v') : ⁅a, b⁆ = ⁅a', b'⁆ := by
   have hne : u ≠ u' := fun h => by
-    rw [h, iform_self_eq_two hτ hu'] at huu'
+    rw [h, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hu'] at huu'
     exact absurd huu' (by decide)
   have hq : IsRoot τ (u - u') := isRoot_sub_of_iform_pos hu hu' hne (by omega)
-  have huu : iform u u = 2 := iform_self_eq_two hτ hu
-  have hu'u' : iform u' u' = 2 := iform_self_eq_two hτ hu'
+  have huu : iform u u = 2 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hu
+  have hu'u' : iform u' u' = 2 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hu'
   have hvv' : v' = u - u' + v := by
     have := congrArg (fun x => x - u') hsum
     simp only [add_sub_cancel_left] at this
@@ -162,7 +149,7 @@ theorem commutatorElement_lift_eq_aux
     rw [hvv', iform_add_right, iform_sub_right, huu, huu', huv]
     norm_num
   have hρv' : iform (u + v) v' = 1 := by
-    rw [hsum, iform_add_left, hu'v', iform_self_eq_two hτ hv']
+    rw [hsum, iform_add_left, hu'v', StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hv']
     norm_num
   obtain ⟨b₀, hb₀⟩ := hη (R.x (u - u'))
   have hab₀ : η ⁅a', b₀⁆ = R.x u := by
@@ -193,8 +180,8 @@ theorem commutatorElement_lift_eq
     (hv : IsRoot τ v) (hu' : IsRoot τ u') (hv' : IsRoot τ v') (huv : iform u v = -1)
     (hu'v' : iform u' v' = -1) (hsum : u + v = u' + v') {a b a' b' : E} (ha : η a = R.x u)
     (hb : η b = R.x v) (ha' : η a' = R.x u') (hb' : η b' = R.x v') : ⁅a, b⁆ = ⁅a', b'⁆ := by
-  have huu : iform u u = 2 := iform_self_eq_two hτ hu
-  have hvv : iform v v = 2 := iform_self_eq_two hτ hv
+  have huu : iform u u = 2 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hu
+  have hvv : iform v v = 2 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hv
   have hrev : ∀ {a₁ b₁ : E}, η a₁ = R.x u' → η b₁ = R.x v' → ⁅b₁, a₁⁆ = ⁅a₁, b₁⁆ := by
     intro a₁ b₁ h₁ h₂
     have h := R.commutatorElement_lift_mul_self η hker hη hτ hD hu' hv' hu'v' h₁ h₂
@@ -226,7 +213,7 @@ theorem commutatorElement_lift_eq
       simp only [neg_add_cancel_comm] at this
       rw [← this]
       abel
-    have h' := iform_self_eq_two hτ hv'
+    have h' := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hv'
     rw [hv'e] at h'
     simp only [iform_add_left, iform_add_right, huu, huv, hvv, iform_comm v u] at h'
     omega
@@ -243,7 +230,7 @@ theorem commutatorElement_lift_eq
       simp only [neg_add_cancel_right] at this
       rw [← this]
       abel
-    have h' := iform_self_eq_two hτ hu'
+    have h' := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hu'
     rw [hu'e] at h'
     simp only [iform_add_left, iform_add_right, huu, huv, hvv, iform_comm v u] at h'
     omega
@@ -359,8 +346,8 @@ theorem ker_eq_bot
     intro ρ
     by_cases hρ : IsRoot τ ρ
     · obtain ⟨γ, δ, hγ, hδ, hsum, hγδ, -⟩ := hD ρ ρ hρ hρ
-        (ne_neg_of_iform hτ hρ (by rw [iform_self_eq_two hτ hρ]; decide))
-        (by rw [iform_self_eq_two hτ hρ]; decide)
+        (ne_neg_of_iform hτ hρ (by rw [StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hρ]; decide))
+        (by rw [StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hρ]; decide)
       exact ⟨γ, δ, fun _ => ⟨hγ, hδ, hsum, hγδ⟩⟩
     · exact ⟨0, 0, fun h => absurd h hρ⟩
   choose γ δ hγδ using hdec

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Defs
 public import CFSG.CharacterTheory.Semidihedral.DerivedAndIndexTwo
 public import CFSG.CharacterTheory.Semidihedral.ElementOrders
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -155,7 +156,7 @@ theorem t2OA_semidihedralGroup {n : ℕ} (hn : 4 ≤ n)
   change CFSG.Semidihedral.element n hn3 i e ∉ CFSG.Semidihedral.rotationSubgroup n at hx
   rw [CFSG.Semidihedral.element_mem_rotationSubgroup_iff n hn3] at hx
   change orderOf (CFSG.Semidihedral.element n hn3 i e) < CFSG.Semidihedral.modulus n
-  rcases CFSG.Semidihedral.exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · exact absurd rfl hx
   · have hmod : 8 ≤ CFSG.Semidihedral.modulus n := by
       unfold CFSG.Semidihedral.modulus

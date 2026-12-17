@@ -7,6 +7,8 @@ import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6EAbs64
 import CFSG.GH74.Uniqueness.Section15HeringEnd3
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicCoverAbstract
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -22,7 +24,7 @@ private theorem card_bar2_of_isSz {L : Subgroup G} {n : ℕ} (hSz : IsSz (Bar2 L
   obtain ⟨a, ha, rfl, ⟨e⟩⟩ :=
     CFSG.LocalAnalysis.EvenBN.GMSK.exists_mulEquiv_sz_of_lieModel_twistedB2 hSz
   rw [Nat.card_congr (e.trans (CFSG.SignalizerFunctorTheorem.McBride.SzModel.szEquiv a)).toEquiv,
-    CFSG.SectionRank.card_suzukiMatrixGroup a ha]
+    BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula a ha]
 
 theorem uc22r3g_not_dvd_card {L : Subgroup G} {n q m : ℕ}
     (hS : IsL2 (Bar2 L) n ∨ IsSz (Bar2 L) n) (hq : q.Prime) (hq2 : q ≠ 2)
@@ -82,7 +84,7 @@ theorem uc22r3g_exists_commute {L : Subgroup G} {b : G} {p q : ℕ} (hp : p.Prim
   have hBq : IsPGroup q (zpowers b) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hbo, pow_one])
   obtain ⟨Q, hQL, hQp, hQc, hBQ⟩ :=
-    CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6E.exists_sylow_normalized_of_not_dvd'
+    exists_sylow_normalized_of_not_dvd
       (p := q) (q := p) L (zpowers b) hBq (zpowers_le.2 hbL) hqL
   have hbQ : b ∈ normalizer (Q : Set G) := hBQ (mem_zpowers b)
   obtain ⟨a₀, ha₀⟩ := exists_prime_orderOf_dvd_card' (G := ↥Q) p
@@ -108,11 +110,6 @@ theorem uc22r3g_exists_commute {L : Subgroup G} {b : G} {p q : ℕ} (hp : p.Prim
   rcases (Nat.dvd_prime hp).1 hsd with h | h
   · exact absurd (orderOf_eq_one_iff.1 h) hs1
   · exact ⟨s, hQL (zpowers_le.2 a₀.2 hs), h, hbs⟩
-
-omit [Finite G] in
-private theorem map_conj_eq_of_mem {L : Subgroup G} {g : G} (hg : g ∈ normalizer (L : Set G)) :
-    L.map (MulAut.conj g).toMonoidHom = L :=
-  mem_normalizer_iff_map_conj_eq.1 hg
 
 private theorem exists_mem_T_map_eq {D : Data G} {L K : Subgroup G} (hne : K ≠ L)
     (hset : conjSetOf D.M L = {L, K}) : ∃ t ∈ D.T, L.map (MulAut.conj t).toMonoidHom = K := by
@@ -170,7 +167,7 @@ theorem uc22r3g_exists_swap_commute {D : Data G} {L K : Subgroup G} (hne : K ≠
   have hS₂ : ∀ x ∈ D.T ⊓ normalizer (L : Set G), t₀ * x ∈ S := by
     intro x hx
     refine ⟨D.T.mul_mem ht₀ (mem_inf.1 hx).1, ?_⟩
-    rw [← uc22p22d_map_conj_map_conj, map_conj_eq_of_mem (mem_inf.1 hx).2, ht₀L]
+    rw [← uc22p22d_map_conj_map_conj, map_conj_eq_self (mem_inf.1 hx).2, ht₀L]
   have hcard : Nat.card ↥S = Nat.card ↥(D.T ⊓ normalizer (L : Set G)) :=
     Nat.card_congr
       { toFun := fun y => ⟨t₀⁻¹ * y, hS₁ y y.2⟩
@@ -196,7 +193,7 @@ theorem uc22r3g_exists_swap_commute {D : Data G} {L K : Subgroup G} (hne : K ≠
     show a * x * a⁻¹ ∈ D.T ∧ L.map (MulAut.conj (a * x * a⁻¹)).toMonoidHom = K
     refine ⟨(mem_normalizer_iff.1 haT x).1 hxT, ?_⟩
     rw [← uc22p22d_map_conj_map_conj, ← uc22p22d_map_conj_map_conj,
-      map_conj_eq_of_mem (inv_mem haL), hxL, map_conj_eq_of_mem haK]
+      map_conj_eq_self (inv_mem haL), hxL, map_conj_eq_self haK]
   obtain ⟨t, ht, hfix⟩ :=
     CFSG.Semidihedral.Principal.CoprimeFixedPoint.exists_fixed_of_invariant q hBq α S hinv hqS
   have htb : b * t * b⁻¹ = t := hfix ⟨b, mem_zpowers b⟩

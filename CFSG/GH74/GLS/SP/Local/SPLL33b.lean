@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLPsl2Kgu
 public import CFSG.GH74.GLS.SP.Local.SPLA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -20,15 +22,6 @@ namespace CFSG.GH74.GLS.SP.Local
 section L33b
 
 variable {G : Type} [Group G] [Finite G] (D : SPLNot3 G)
-
-omit [Finite G] in
-theorem mem_sup_of_le_normalizer {N H : Subgroup G} (h : H ≤ normalizer (N : Set G)) {g : G}
-    (hg : g ∈ N ⊔ H) : ∃ n ∈ N, ∃ k ∈ H, g = n * k := by
-  have hset := coe_mul_of_right_le_normalizer_left N H h
-  have hg' : g ∈ (↑(N ⊔ H) : Set G) := hg
-  rw [hset] at hg'
-  obtain ⟨n, hn, k, hk, hnk⟩ := Set.mem_mul.mp hg'
-  exact ⟨n, hn, k, hk, hnk.symm⟩
 
 omit [Finite G] in
 theorem A_norm_Ct (hc : SPL2Ct D.toSPLNot2) : ∀ c ∈ D.Ct, ∀ a ∈ D.A, c * a * c⁻¹ ∈ D.A := by
@@ -96,7 +89,7 @@ theorem T0_le_normalizer_A (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2)
 
 theorem mem_A_sup_T0 (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) {g : G}
     (hg : g ∈ D.A ⊔ D.T₀) : ∃ a ∈ D.A, ∃ s ∈ D.T₀, g = a * s :=
-  mem_sup_of_le_normalizer (T0_le_normalizer_A D hs hc) hg
+  Quasithin.SBd8.mem_sup_of_le_normalizer (T0_le_normalizer_A D hs hc) hg
 
 omit [Finite G] in
 theorem z_conj_xpow (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) (m : ℤ) :
@@ -131,7 +124,7 @@ theorem T0_elems (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) {s : G} (
             _ = h := by rw [hzz]; group
         rwa [e] at this
       exact key
-  obtain ⟨u, hu, v, hv, rfl⟩ := mem_sup_of_le_normalizer hnorm hsT
+  obtain ⟨u, hu, v, hv, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hnorm hsT
   obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp hu
   obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hv
   rw [hx2]

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC8V1
 public import CFSG.Quasithin.Vol2.Ch10SecABasicCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -37,7 +40,7 @@ theorem Q_le_T1 (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
         rw [this]
         exact hv
       · intro v hv
-        rw [SecA.mem_conjugate_iff]
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
         have hc := Subgroup.mem_centralizer_iff.mp hqV v (hV1V hv)
         rw [← hc]
         simpa using hv
@@ -109,7 +112,7 @@ theorem exists_mem_center_fsuCVM (hyp : Hyp10 G T L I) (hcv : fsuCVM T L I ≠ �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hCT : fsuCVM T L I ≤ T := inf_le_left.trans (SecA.fsuVM_le_T hyp)
   have hTn : T ≤ Subgroup.normalizer (fsuCVM T L I : Set G) :=
-    le_normalizer_inf' (SecA.le_normalizer_fsuVM T L I)
+    le_normalizer_inf_of_le (SecA.le_normalizer_fsuVM T L I)
       (SecA.le_normalizer_centralizer (SecA.le_fsuM T L))
   have hN : ((fsuCVM T L I).subgroupOf T).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hCT).mpr hTn
@@ -142,7 +145,7 @@ theorem centralizer_le_fsuM (hyp : Hyp10 G T L I) (h1026 : Stmt10_2_6) {z : G}
     · rw [Ne, Subgroup.zpowers_eq_bot]
       exact hz1
     · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_prime hz2 hz1, pow_one])
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hcz : Subgroup.centralizer ({z} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
     intro y hy

@@ -31,19 +31,6 @@ theorem e217ConclOne_of_isSolvable_le {H T M V : Subgroup G} (h : E2.Hyp28 H T M
   exact ⟨E2.dpP H V U z, d.PR.trans inf_le_left, hIP, hext, φ, hφs, hφk⟩
 
 omit [Finite G] in
-theorem charTwo_of_le {H H₀ : Subgroup G} (hchar : CharTwo H) (hQ : pCoreOf 2 H ≤ H₀)
-    (hH₀ : H₀ ≤ H) : CharTwo H₀ := CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hchar hH₀ hQ
-
-omit [Finite G] in
-theorem twoResidual_eq_bot {X : Subgroup G} (hX : IsPGroup 2 X) : twoResidual X = ⊥ := by
-  rw [eq_bot_iff]
-  refine iInf₂_le ⊥ ⟨bot_le, ?_, fun x hx => ?_⟩
-  · rw [Subgroup.normalizer_eq_top_iff.2 (inferInstance : (⊥ : Subgroup G).Normal)]
-    exact le_top
-  · obtain ⟨k, hk⟩ := hX ⟨x, hx⟩
-    exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
-omit [Finite G] in
 theorem nine_dvd_card {H₀ Y B Q : Subgroup G} (hQn : (Q.subgroupOf H₀).Normal) (hBH : B ≤ H₀)
     (hY : Y ≤ H₀) (hidx : Q.relIndex B = 9) (hB9 : ∀ b ∈ B, b ^ 9 ∈ Q)
     (hsq : ∀ b ∈ B, ∃ q ∈ Q, b * q * b ∈ Y) : 9 ∣ Nat.card Y := by
@@ -112,13 +99,13 @@ theorem false_of_subparabolic {H T M V H₀ B : Subgroup G} (h : E2.Hyp28 H T M 
   have hVpc : V ≤ pCoreOf 2 T₀ :=
     CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 V T₀ hVT₀
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hVT₀).2 hT₀V)
-      (B6.isPGroup_of_isElemAbelian h.elem)
+      (G92.isPGroup_two_of_elem h.elem)
   have hyp : E2.Hyp28 H₀ T₀ T₀ V :=
-    ⟨hmp, B5.sqtk_of_le h.sqtk hH₀, hVT₀, hT₀V, h.elem, hVpc, hker⟩
+    ⟨hmp, InternalSec.sqtkGroup_mono h.sqtk hH₀, hVT₀, hT₀V, h.elem, hVpc, hker⟩
   have hmono : autI h.elem H₀ ≤ autI h.elem H :=
     Subgroup.map_mono (Subgroup.subgroupOf_mono _ hH₀)
   have hq₀ : (((3 : ℚ) / 2 : ℚ) : WithTop ℚ) ≤ qhatOf (autI hyp.elem H₀) :=
-    hq.trans (kq_le_kq_of_le216 hmono 3)
+    hq.trans (kq_le_of_leE hmono 3)
   have hres₀ : twoResidual T₀ ≤ Subgroup.centralizer (V : Set G) := by
     rw [twoResidual_eq_bot hsyl.2.1]
     exact bot_le

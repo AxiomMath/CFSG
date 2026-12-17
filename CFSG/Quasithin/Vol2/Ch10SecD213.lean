@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecBSetup
 public import CFSG.Quasithin.Vol2.Ch10SecDPerfect
 public import CFSG.Quasithin.Vol2.Ch10StatementsD
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,8 +32,8 @@ theorem hypE336_of (h331 : Stmt3_3_1) (h1012 : Stmt10_1_2) (h1023 : Stmt10_2_3)
       hH.1.2 hn hT (SecB.isUniqueMaxOver_of_isHStar h331 h hH)
     have hXV : H ⊓ fsuM T L ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
       inf_le_right.trans (SecA.fsuM_le_normalizer_fsuVM T L I)
-    exact QuasithinUnique.le_pCoreOf_of_normalizes inf_le_left
-      (le_normalizer_inf_centralizer hXV)
+    exact GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_left
+      (normalizer_inf_centralizer hXV)
       (isPGroup_inf_centralizer (N := H ⊓ fsuM T L ⊓ oTwoUpper H) inf_le_left hXV
         (SecA.fsuL0_le_normalizer_fsuVM T L I) h2c
         (fun x hx ho => ⟨hx, mem_oTwoUpper_of_odd hx.1 ho⟩)

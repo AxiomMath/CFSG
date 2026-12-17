@@ -23,12 +23,12 @@ theorem uc22p2213t_sp4 (D : Data G) (Ch : Choice2011 G) (h117 : R117W D)
   have hLM : L ≤ D.M := uc22p22a_le_of_isSubnormal hL.1
   have hLV := uc22p2213t_not_le_centralizer D Ch h117 hV h1930 c hL (uc22p2213t_not_thin_sp4 hsp)
   have hO : ∀ x ∈ CFSG.pCore 2 ↥L, (x : G) ∈ centralizer (c.V : Set G) := fun x hx =>
-    uc22p22f_pCoreOf_le_cent hV h1930 c (uc22p22r_pCoreOf_le_of_isSubnormal hL.1 ⟨x, hx, rfl⟩)
+    uc22p22f_pCoreOf_le_cent hV h1930 c (Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hL.1 ⟨x, hx, rfl⟩)
   obtain ⟨ψ, hψs, hψk, hψc⟩ := uc22p2213t_onto c.hVM hLM hO hL.2.2 hLV
   have : IsSimpleGroup (Bar2 L) :=
     uc22p22r_lieModel_isSimple_classical (Or.inr (Or.inr (Or.inl rfl))) hsp
   have hψi : Function.Injective ψ := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← P22w.center_eq_bot_of_isSimpleGroup hL.2.2]
+    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2]
     exact hψk
   set e : Bar2 L ≃* ↥(mbarImage D.M c.V L) := MulEquiv.ofBijective ψ ⟨hψi, hψs⟩
   obtain ⟨t, htT, ht⟩ := h8 h1930 c.toCtx21 L hL n hodd hsp

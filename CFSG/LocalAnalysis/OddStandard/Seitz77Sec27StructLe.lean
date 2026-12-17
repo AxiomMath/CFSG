@@ -38,9 +38,7 @@ public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SLTwo
 public import CFSG.LocalAnalysis.SectionRank.LargeReeCover
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
@@ -52,18 +50,31 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
 public import CFSG.Sporadic.Schreier.TitsOther
-public import Certificates.Certificate3085Base
+import Certificates.Kernel.Sporadic.PSp45.Facts
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -153,7 +164,7 @@ theorem smallOut_L216 {K : Type} [Group K]
   obtain ⟨M, hP, hA⟩ := CFSG.GH74.Uniqueness.SU.K.R4.L216M.autModel h
   have hK : Nat.card K = 4080 := by
     rw [Nat.card_congr M.e.toEquiv, hP,
-      CFSG.GH74.KGroups.card_group _ CFSG.GH74.Uniqueness.SU.K.R4.L216M.QP_ok,
+      CFSG.GH74.KGroups.card_group _ KC.L216Syl.QP_ok',
       CFSG.GH74.Uniqueness.SU.K.R4.L216M.QP_valid.2]
   rw [M.card_mulAut, hA,
     CFSG.GH74.KGroups.card_group _ CFSG.GH74.Uniqueness.SU.K.R4.L216M.QA_ok,
@@ -189,7 +200,7 @@ theorem smallOut_U42 {K : Type} [Group K]
     rw [Nat.card_congr e.toEquiv, card_group QP45 QP45_ok, QP45_valid.2]
   have hAut : Nat.card (MulAut K) = 51840 := by
     open CFSG.GH74.KGroups CFSG.ComponentClassification.CatFactsSmall.PSp43 in
-    rw [M.card_mulAut, hA, card_group QA45 QA45_ok, QA45_valid.2]
+    rw [M.card_mulAut, hA, card_group QA45 QA45_ok, CertificateChecks.KernelSpor.PSp45.validA.2]
   exact ⟨2, by rw [hK, hAut], by norm_num⟩
 
 theorem smallOut_J2 {K : Type}

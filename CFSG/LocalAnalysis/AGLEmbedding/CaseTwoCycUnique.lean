@@ -132,7 +132,7 @@ theorem D1CaseTwoDataAt.isCyclic_of_le_component (hd : D1CaseTwoDataAt p P M H R
   have hp := hd.cfg.red.prime
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+    (IsSubnormal.mathlib hL.2.1
       Subgroup.IsSubnormal.top)
   have hTc : IsCyclic (T : Subgroup L) := by
     have h := hd.cyclic L hL

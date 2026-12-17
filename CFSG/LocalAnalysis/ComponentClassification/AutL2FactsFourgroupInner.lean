@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFourgroupA7
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsOuterCent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
 
 public noncomputable section
 
@@ -13,7 +16,7 @@ variable {F : Type} [Field F] [Finite F]
 
 theorem sqLeft_of_involution (hodd : IsOddPrimePower (Nat.card F)) {x : PGammaL2 F}
     (hx : orderOf x = 2) (hr : x.right ≠ 1) : SqLeft x := by
-  obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hodd x hx hr
+  obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hodd x hx hr
   have hx' : x = SemidirectProduct.inl C * SemidirectProduct.inr x.right *
       (SemidirectProduct.inl C)⁻¹ := by
     rw [← hC]
@@ -21,28 +24,6 @@ theorem sqLeft_of_involution (hodd : IsOddPrimePower (Nat.card F)) {x : PGammaL2
   have hσ : SqLeft (SemidirectProduct.inr x.right : PGammaL2 F) := ⟨1, by simp⟩
   rw [hx', sqLeft_mul, sqLeft_mul, sqLeft_inv]
   tauto
-
-theorem exists_two_ne_of_card_four {G : Type*} [Group G] (W : Subgroup G) (hW4 : Nat.card W = 4) :
-    ∃ x ∈ W, ∃ y ∈ W, x ≠ 1 ∧ y ≠ 1 ∧ x ≠ y := by
-  classical
-  have : Finite W := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype W := Fintype.ofFinite W
-  have : Nontrivial W := Finite.one_lt_card_iff_nontrivial.mp (by omega)
-  obtain ⟨x, hx1⟩ := exists_ne (1 : W)
-  obtain ⟨y, hy1, hyx⟩ : ∃ y : W, y ≠ 1 ∧ y ≠ x := by
-    by_contra h
-    push Not at h
-    have hsub : (Finset.univ : Finset W) ⊆ {1, x} := by
-      intro w _
-      by_cases hw : w = 1
-      · simp [hw]
-      · simp [h w hw]
-    have := Finset.card_le_card hsub
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hW4] at this
-    have h2 : ({1, x} : Finset W).card ≤ 2 := Finset.card_le_two
-    omega
-  exact ⟨x, x.2, y, y.2, fun h => hx1 (Subtype.ext h), fun h => hy1 (Subtype.ext h),
-    fun h => hyx (Subtype.ext h).symm⟩
 
 theorem fourgroup_meets_psl (hodd : IsOddPrimePower (Nat.card F)) (W : Subgroup (PGammaL2 F))
     (hW2 : ∀ w ∈ W, w * w = 1) (hW4 : Nat.card W = 4) :

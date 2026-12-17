@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiKind
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiRank
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -273,21 +275,10 @@ section Centre
 
 variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
 
-theorem eq_one_or_eq_tau_or_eq_tau_sq {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {x : K}
-    (hx : x ^ 3 = 1) : x = 1 ∨ x = τ ∨ x = τ ^ 2 := by
-  have hs := one_add_tau_add_sq hτ hτ1
-  have h : (x - 1) * (x - τ) * (x - τ ^ 2) = 0 := by
-    linear_combination hx - x ^ 2 * hs + x * τ * hs - hτ
-  rcases mul_eq_zero.mp h with h | h
-  · rcases mul_eq_zero.mp h with h | h
-    · exact Or.inl (sub_eq_zero.mp h)
-    · exact Or.inr (Or.inl (sub_eq_zero.mp h))
-  · exact Or.inr (Or.inr (sub_eq_zero.mp h))
-
 theorem pow_three_eq_one_of_scalar_mem_slPi (hπ : π = false → UnitaryFieldData p f K) {ζ : Kˣ}
     (h : GeneralLinearGroup.scalar (Fin 3) ζ ∈ slPi π 3 (p ^ f) K) : ζ ^ 3 = 1 := by
   have hdet := ((mem_slPi_iff hπ).mp h).2
-  rw [det_scalar_three] at hdet
+  rw [det_scalar_val] at hdet
   exact Units.ext (by rw [Units.val_pow_eq_pow_val, hdet, Units.val_one])
 
 theorem exists_tau_pow_of_mem_center (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {τ : K}
@@ -299,7 +290,7 @@ theorem exists_tau_pow_of_mem_center (hK : PiField π p f K) (hq : ModThree π (
   obtain ⟨ζ, rfl⟩ := mem_statedScalars_of_commute hπ hq' hτ hτ1 hc
   have hζ3 := pow_three_eq_one_of_scalar_mem_slPi hπ hs
   have hζ : (ζ : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hζ3, Units.val_one]
-  rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hζ with h | h | h
+  rcases cube_root_cases hτ hτ1 hζ with h | h | h
   · exact ⟨0, by rw [coe_scalar_eq_smul, h]; simp⟩
   · exact ⟨1, by rw [coe_scalar_eq_smul, h]; simp⟩
   · exact ⟨2, by rw [coe_scalar_eq_smul, h]; simp⟩
@@ -482,5 +473,27 @@ theorem mem_and_inf_centralizer_eq (hK : PiField π p f K) (hq : ModThree π (p 
     exact Subgroup.zpowers_le.mpr ⟨hz₀L, hz₀C⟩
 
 end Setting
+
+end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open Matrix
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} [hLn : L.Normal] {K : Type} [Field K] {p : ℕ} {f : ℕ} {π : Bool}
+
+omit [Finite G] in
+public theorem isPGLAt_pow {e : L ≃* slPi π 3 (p ^ f) K} {g : G} {y : GL (Fin 3) K}
+    (hy : IsPGLAt e g y) (n : ℕ) : IsPGLAt e (g ^ n) (y ^ n) := by
+  induction n with
+  | zero =>
+    rw [pow_zero, pow_zero]
+    exact isPGLAt_of_mem_centralizer e (Subgroup.one_mem _)
+  | succ n ih =>
+    rw [pow_succ, pow_succ]
+    exact isPGLAt_mul e ih hy
 
 end CFSG.RankThree.PartTwo.Sec4

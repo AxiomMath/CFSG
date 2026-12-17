@@ -192,7 +192,7 @@ theorem Ctx.rt1_of_global [Finite G] {M Q Z B : Subgroup G}
     exact hc.commutatorSpace_cmCommAct_eq_top hD φ hφπ hφB
   obtain ⟨W₁, W₂, hcompl, hs₁, hs₂, hi₁, hi₂, σ, F, hFσ, hFinj, hFW, hFsurj, hFeq⟩ :=
     hRT1 K (Fin m ⊕ Fin m → K) (spForm m K) (cmComm M Q Z B K γ M₀ φ) hq4 spForm_isAlt
-      spForm_nondegenerate (by rw [finrank_spSpace]; omega) (cmCommQf B φ) hnd ρV hρQ hS₀ hC hVtop
+      spForm_nondegenerate (by rw [LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split]; omega) (cmCommQf B φ) hnd ρV hρQ hS₀ hC hVtop
   have hfr₁ := two_mul_finrank_le_of_totallySingular (cmCommQf B φ) hnd W₁ hs₁
   have hfr₂ := two_mul_finrank_le_of_totallySingular (cmCommQf B φ) hnd W₂ hs₂
   have hfrsum := Submodule.finrank_add_eq_of_isCompl hcompl

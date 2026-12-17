@@ -4,6 +4,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -63,7 +65,7 @@ theorem isSylowTwoOf_inf_of_pow_mem {X N C T : Subgroup G} (hT : IsSylowTwoOf T 
   have hPN : P ≤ Subgroup.normalizer (N : Set G) := inf_le_left.trans hTN
   have hCNP : C ≤ N ⊔ P := by
     intro x hx
-    obtain ⟨n, hn, t, ht, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hTN).1 (hXNT (hCX hx))
+    obtain ⟨n, hn, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTN).1 (hXNT (hCX hx))
     have htC : t ∈ C := by
       have := C.mul_mem (C.inv_mem (hNC hn)) hx
       simpa using this
@@ -83,7 +85,7 @@ theorem isSylowTwoOf_inf_of_pow_mem {X N C T : Subgroup G} (hT : IsSylowTwoOf T 
     Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := I.subgroupOf P))
   have h1 : N.relIndex C = I.relIndex P := by
     have e1 : N.relIndex C = N.relIndex (P ⊔ N) := by rw [sup_comm, hNPC]
-    have e2 := A4.relIndex_sup_eq_of_le_normalizer' (D := N) (T := P) hPN
+    have e2 := relIndex_sup_of_le_normalizer_ctl (D := N) (T := P) hPN
     have e3 : N.relIndex P = I.relIndex P := by
       rw [← Subgroup.inf_relIndex_right N P, hNP]
     rw [e1, e2, e3]
@@ -116,7 +118,7 @@ theorem isSylowTwoOf_of_normalizer_le {X C P : Subgroup G} (hPC : IsSylowTwoOf P
     intro q hq
     have : (⟨q, hq⟩ : ↥Q) ∈ P.subgroupOf Q := by rw [h]; exact Subgroup.mem_top _
     exact this
-  obtain ⟨q, hq, hqP⟩ := IsConcreteLE.exists_of_lt (hnc _ hPtop)
+  obtain ⟨q, hq, hqP⟩ := exists_mem_notMem_of_lt (hnc _ hPtop)
   have hqN : (q : G) ∈ Subgroup.normalizer (P : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro h

@@ -21,6 +21,13 @@ public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS2
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Timmesfeld.Moufang.Three
 public import CFSG.Timmesfeld.Special.TwoCore
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -113,14 +120,6 @@ open scoped MatrixGroups
 
 section BurnsideIc6
 
-private theorem burnsideIc_ti_mem_conjugate {G : Type} [Group G] {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
 open CFSG.ASVolI.ChIJK in
 private theorem burnsideIc_ti_of_centralizer_fusion {G : Type} [Group G] {X : Subgroup G}
     (hC : ∀ x ∈ X, x ≠ 1 → Subgroup.centralizer ({x} : Set G) ≤ Subgroup.normalizer (X : Set G))
@@ -131,7 +130,7 @@ private theorem burnsideIc_ti_of_centralizer_fusion {G : Type} [Group G] {X : Su
   rw [Subgroup.mem_bot]
   by_contra hx1
   apply hg
-  have hxg : g * x * g⁻¹ ∈ X := burnsideIc_ti_mem_conjugate.1 hx.2
+  have hxg : g * x * g⁻¹ ∈ X := ChIJK.burnsideI2BN_mem_conjugate.1 hx.2
   obtain ⟨m, hm, hmx⟩ := hF x hx.1 g⁻¹ (by simpa using hxg)
   rw [inv_inv] at hmx
   have hc : m * g ∈ Subgroup.centralizer ({x} : Set G) := by
@@ -146,53 +145,11 @@ private theorem burnsideIc_ti_of_centralizer_fusion {G : Type} [Group G] {X : Su
   have := Subgroup.mul_mem _ (Subgroup.inv_mem _ hm) hmg
   simpa using this
 
-private theorem burnsideIc_ti_map_conj_eq_iff {G : Type} [Group G] (U : Subgroup G) (g : G) :
-    U.map (MulAut.conj g).toMonoidHom = U ↔ g ∈ Subgroup.normalizer (U : Set G) :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.symm
-
-private theorem burnsideIc_ti_card_conjugate {G : Type} [Group G] (H : Subgroup G) (g : G) :
-    Nat.card (CFSG.conjugate H g) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
-private theorem burnsideIc_ti_conjugate_ne_bot {G : Type} [Group G] {H : Subgroup G} (hH : H ≠ ⊥)
-    (g : G) : CFSG.conjugate H g ≠ ⊥ := by
-  intro h
-  apply hH
-  rw [Subgroup.eq_bot_iff_card] at h ⊢
-  rwa [burnsideIc_ti_card_conjugate] at h
-
-private theorem burnsideIc_ti_conjugate_normalizer {G : Type} [Group G] (P : Subgroup G) (g : G) :
-    CFSG.conjugate (Subgroup.normalizer (P : Set G)) g =
-      Subgroup.normalizer ((CFSG.conjugate P g : Subgroup G) : Set G) := by
-  ext n
-  rw [burnsideIc_ti_mem_conjugate, Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    rw [burnsideIc_ti_mem_conjugate, burnsideIc_ti_mem_conjugate]
-    have e : g * (n * x * n⁻¹) * g⁻¹ = g * n * g⁻¹ * (g * x * g⁻¹) * (g * n * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact h (g * x * g⁻¹)
-  · intro h p
-    have := h (g⁻¹ * p * g)
-    rw [burnsideIc_ti_mem_conjugate, burnsideIc_ti_mem_conjugate] at this
-    have e1 : g * (g⁻¹ * p * g) * g⁻¹ = p := by group
-    have e2 : g * (n * (g⁻¹ * p * g) * n⁻¹) * g⁻¹ = g * n * g⁻¹ * p * (g * n * g⁻¹)⁻¹ := by group
-    rwa [e1, e2] at this
-
 private theorem burnsideIc_ti_isPLocal_conjugate {G : Type} [Group G] {H : Subgroup G}
     (hH : CFSG.IsPLocal 2 H) (g : G) : CFSG.IsPLocal 2 (CFSG.conjugate H g) := by
   obtain ⟨P, hP1, hP2, rfl⟩ := hH
-  exact ⟨CFSG.conjugate P g, burnsideIc_ti_conjugate_ne_bot hP1 g, hP2.map _,
-    burnsideIc_ti_conjugate_normalizer P g⟩
-
-private theorem burnsideIc_ti_exists_maximal {G : Type} [Group G] [Finite G] {H : Subgroup G}
-    (hH : CFSG.IsPLocal 2 H) : ∃ H' : Subgroup G, CFSG.IsMaximalTwoLocal H' ∧ H ≤ H' := by
-  obtain ⟨H', ⟨hH'1, hH'2⟩, hmax⟩ := Set.exists_max_image
-    {K : Subgroup G | CFSG.IsPLocal 2 K ∧ H ≤ K} (fun K => Nat.card K) (Set.toFinite _)
-    ⟨H, hH, le_rfl⟩
-  refine ⟨H', ⟨hH'1, fun K hK hloc => ?_⟩, hH'2⟩
-  have := hmax K ⟨hloc, hH'2.trans hK.le⟩
-  exact absurd (Subgroup.card_lt_of_lt hK) (not_lt.2 this)
+  exact ⟨CFSG.conjugate P g, RankThree.PartTwo.Sec14.conjugate_ne_bot_of_ne_bot hP1 g, hP2.map _,
+    ComponentClassification.UnbalancedCorr.conjugate_normalizer P g⟩
 
 private theorem burnsideIc_ti_le_of_twoLocal {G : Type} [Group G] [Finite G] {L M H : Subgroup G}
     (hL : CFSG.maximalTwoLocalsContaining (L : Set G) = {M}) (hH : CFSG.IsPLocal 2 H)
@@ -201,24 +158,6 @@ private theorem burnsideIc_ti_le_of_twoLocal {G : Type} [Group G] [Finite G] {L 
   have hmem : H' ∈ CFSG.maximalTwoLocalsContaining (L : Set G) := ⟨hH'max, hLH.trans hHH'⟩
   rw [hL, Set.mem_singleton_iff] at hmem
   exact hmem ▸ hHH'
-
-private theorem burnsideIc_ti_conj_mem_normalizer {G : Type} [Group G] {D : Subgroup G} {n : G}
-    (g : G)
-    (hn : n ∈ Subgroup.normalizer (D : Set G)) :
-    g * n * g⁻¹ ∈
-      Subgroup.normalizer ((D.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  rw [← burnsideIc_ti_map_conj_eq_iff, Subgroup.map_map]
-  have hcomp : (MulAut.conj (g * n * g⁻¹)).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
-      (MulAut.conj g).toMonoidHom.comp (MulAut.conj n).toMonoidHom := by
-    ext x
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [hcomp, ← Subgroup.map_map, (burnsideIc_ti_map_conj_eq_iff D n).2 hn]
-
-private theorem burnsideIc_ti_mem_normalizer_sup {G : Type} [Group G] {A B : Subgroup G} {m : G}
-    (hA : m ∈ Subgroup.normalizer (A : Set G)) (hB : m ∈ Subgroup.normalizer (B : Set G)) :
-    m ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [← burnsideIc_ti_map_conj_eq_iff, Subgroup.map_sup, (burnsideIc_ti_map_conj_eq_iff A m).2 hA,
-    (burnsideIc_ti_map_conj_eq_iff B m).2 hB]
 
 open CFSG.ASVolI.ChIJK in
 private theorem burnsideIc_ti_of_unique_twoLocal {G : Type} [Group G] [Finite G] {X L : Subgroup G}
@@ -235,7 +174,7 @@ private theorem burnsideIc_ti_of_unique_twoLocal {G : Type} [Group G] [Finite G]
   have hDX : X ⊓ CFSG.conjugate X g ≤ X := inf_le_left
   have hE_le : (X ⊓ CFSG.conjugate X g).map (MulAut.conj g).toMonoidHom ≤ X := by
     rintro _ ⟨d, hd, rfl⟩
-    exact burnsideIc_ti_mem_conjugate.1 hd.2
+    exact ChIJK.burnsideI2BN_mem_conjugate.1 hd.2
   have hE1 : (X ⊓ CFSG.conjugate X g).map (MulAut.conj g).toMonoidHom ≠ ⊥ := by
     intro h
     apply hD
@@ -250,8 +189,8 @@ private theorem burnsideIc_ti_of_unique_twoLocal {G : Type} [Group G] [Finite G]
   have hND : Subgroup.normalizer ((X ⊓ CFSG.conjugate X g : Subgroup G) : Set G) ≤
       CFSG.conjugate (Subgroup.normalizer (X : Set G)) g := by
     intro n hn
-    rw [burnsideIc_ti_mem_conjugate]
-    exact hNE (burnsideIc_ti_conj_mem_normalizer g hn)
+    rw [ChIJK.burnsideI2BN_mem_conjugate]
+    exact hNE (k2_mem_normalizer_map_conj g hn)
   have hLD : L ≤ CFSG.conjugate (Subgroup.normalizer (X : Set G)) g :=
     hLC.trans ((Subgroup.centralizer_le hDX).trans
       ((Subgroup.centralizer_le_normalizer _).trans hND))
@@ -260,7 +199,7 @@ private theorem burnsideIc_ti_of_unique_twoLocal {G : Type} [Group G] [Finite G]
     burnsideIc_ti_le_of_twoLocal hL (burnsideIc_ti_isPLocal_conjugate hMmax.1 g) hLD
   have hMg : CFSG.conjugate (Subgroup.normalizer (X : Set G)) g =
       Subgroup.normalizer (X : Set G) :=
-    Subgroup.eq_of_le_of_card_ge hMgM (burnsideIc_ti_card_conjugate _ _).ge
+    Subgroup.eq_of_le_of_card_ge hMgM (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card _ _).ge
   set M := Subgroup.normalizer (X : Set G) with hMdef
   obtain ⟨Y, ⟨hY1, hY2, hMY⟩, hYmax⟩ := Set.exists_max_image
     {Y : Subgroup G | Y ≠ ⊥ ∧ IsPGroup 2 Y ∧ M ≤ Subgroup.normalizer (Y : Set G)}
@@ -272,8 +211,8 @@ private theorem burnsideIc_ti_of_unique_twoLocal {G : Type} [Group G] [Finite G]
     exact hMmax.2 _ (lt_of_le_of_ne hMZ (fun h => hne h.symm)) ⟨Z, hZ1, hZ2, rfl⟩
   have hNY : Subgroup.normalizer (Y : Set G) = M := hnorm Y hY1 hY2 hMY
   have hNY1 : Subgroup.normalizer ((CFSG.conjugate Y g : Subgroup G) : Set G) = M := by
-    rw [← burnsideIc_ti_conjugate_normalizer, hNY, hMg]
-  have hY1' : CFSG.conjugate Y g ≠ ⊥ := burnsideIc_ti_conjugate_ne_bot hY1 g
+    rw [← ComponentClassification.UnbalancedCorr.conjugate_normalizer, hNY, hMg]
+  have hY1' : CFSG.conjugate Y g ≠ ⊥ := RankThree.PartTwo.Sec14.conjugate_ne_bot_of_ne_bot hY1 g
   have hY2' : IsPGroup 2 (CFSG.conjugate Y g) := hY2.map _
   have hYM : Y ≤ M := hNY ▸ Subgroup.le_normalizer
   have hsup2 : IsPGroup 2 (Y ⊔ CFSG.conjugate Y g : Subgroup G) :=
@@ -281,16 +220,16 @@ private theorem burnsideIc_ti_of_unique_twoLocal {G : Type} [Group G] [Finite G]
   have hsupmem : Y ⊔ CFSG.conjugate Y g ∈
       {Y : Subgroup G | Y ≠ ⊥ ∧ IsPGroup 2 Y ∧ M ≤ Subgroup.normalizer (Y : Set G)} :=
     ⟨ne_bot_of_le_ne_bot hY1 le_sup_left, hsup2, fun m hm =>
-      burnsideIc_ti_mem_normalizer_sup (hMY hm) (hNY1.ge hm)⟩
+      mem_normalizer_sup_of_mem (hMY hm) (hNY1.ge hm)⟩
   have hcard := hYmax _ hsupmem
   have heq1 : Y = Y ⊔ CFSG.conjugate Y g := Subgroup.eq_of_le_of_card_ge le_sup_left hcard
   have hY1le : CFSG.conjugate Y g ≤ Y := calc
     CFSG.conjugate Y g ≤ Y ⊔ CFSG.conjugate Y g := le_sup_right
     _ = Y := heq1.symm
   have heq2 : CFSG.conjugate Y g = Y :=
-    Subgroup.eq_of_le_of_card_ge hY1le (burnsideIc_ti_card_conjugate _ _).ge
+    Subgroup.eq_of_le_of_card_ge hY1le (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card _ _).ge
   have hgY : g⁻¹ ∈ Subgroup.normalizer (Y : Set G) :=
-    (burnsideIc_ti_map_conj_eq_iff Y g⁻¹).1 heq2
+    (cc_map_conj_eq_iff Y g⁻¹).1 heq2
   rw [hNY] at hgY
   exact hg (by simpa using M.inv_mem hgY)
 
@@ -333,7 +272,7 @@ private theorem burnsideI62_isTISetIn {V : Subgroup G} (h : IsTISubgroup V) :
     CFSG.Quasithin.IsTISetIn V ⊤ :=
   ⟨le_top, fun g _ hg => h g hg⟩
 
-private theorem burnsideI62_card_eq_two_pow [Finite G] {V : Subgroup G} (hV : IsElemAbelian 2 V) :
+public theorem burnsideI62_card_eq_two_pow [Finite G] {V : Subgroup G} (hV : IsElemAbelian 2 V) :
     Nat.card V = 2 ^ CFSG.pRank 2 ↥V := by
   have : CFSG.IsElementaryAbelian 2 V := CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp hV
   obtain ⟨k, hk⟩ := (CFSG.IsElementaryAbelian.isPGroup 2 V).exists_card_eq
@@ -471,32 +410,6 @@ private theorem burnsideI62_pRank_psl {K : Type} [Group K] [Finite K] {f : ℕ} 
   exact CFSG.GH74.SmallRanks.twoRank_eq_of_statedClassicalModel_PSL_two_two
     (CFSG.Quasithin.I62.isPSL_two_two_of_mulEquiv hf e)
 
-private theorem burnsideI62_twoRank_dihedral {m : ℕ} [NeZero m] (hm : Odd m) :
-    CFSG.Open.twoRank (DihedralGroup m) = 1 := by
-  apply IsGreatest.csSup_eq
-  refine ⟨⟨Subgroup.zpowers (DihedralGroup.sr 0), le_top, ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩, ?_⟩,
-    ?_⟩
-  · obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp a.2
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp b.2
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    rw [← hi, ← hj, ← zpow_add, ← zpow_add, add_comm]
-  · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have h2 : (DihedralGroup.sr (0 : ZMod m)) ^ 2 = 1 := by
-      rw [sq]; exact DihedralGroup.sr_mul_self 0
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h2, one_zpow]
-  · rw [Nat.card_zpowers, DihedralGroup.orderOf_sr, pow_one]
-  · rintro k ⟨E, -, -, hEcard⟩
-    have hdvd : 2 ^ k ∣ 2 * m := by
-      rw [← hEcard, ← DihedralGroup.nat_card]
-      exact Subgroup.card_subgroup_dvd_card E
-    by_contra hk
-    push Not at hk
-    have h4 : 2 ^ 2 ∣ 2 ^ k := pow_dvd_pow 2 hk
-    have : 4 ∣ 2 * m := (by simpa using h4 : 4 ∣ 2 ^ k).trans hdvd
-    have h2 : 2 ∣ m := by omega
-    exact (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr h2)
-
 open CFSG.ASVolI.ChIJK in
 open scoped MatrixGroups in
 @[expose] def burnsideI62_Models (V A : Subgroup G) [((pairY V A).subgroupOf (V ⊔ A)).Normal] : Prop :=
@@ -540,7 +453,7 @@ private theorem burnsideI62_pRank_image [Finite G] {V A : Subgroup G} (h : Hyp V
   have hcard := S.relIndex_eq_card_image
   have hel : IsElemAbelian 2 ((V.subgroupOf (V ⊔ A)).map
       (QuotientGroup.mk' ((pairY V A).subgroupOf (V ⊔ A)))) :=
-    isElemAbelian_map' (isElemAbelian_subgroupOf h.hV _) _
+    ComponentClassification.RankTwoSporadic.isElemAbelian_map (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf h.hV _) _
   have := CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp hel
   refine CFSG.pRank_eq_of_card_eq_pow one_lt_two ?_
   exact hcard.symm.trans hk
@@ -623,8 +536,8 @@ private theorem burnsideI62_exists_compl [Finite G] {X Y : Subgroup G}
   have hindep : B ⊓ (insert W t).sup id = ⊥ := by
     rw [Finset.sup_insert, id, eq_bot_iff]
     rintro b ⟨hbB, hbWC⟩
-    obtain ⟨w, hw, c, hc, rfl⟩ := CFSG.RankThree.GF2n.exists_mul_of_mem_sup
-      (CFSG.RankThree.GF2n.le_normalizer_of_comm (fun x hx y hy => (hWCcomm y hy x hx).symm))
+    obtain ⟨w, hw, c, hc, rfl⟩ := exists_mul_of_sup
+      (shift_le_normalizer_of_comm (fun x hx y hy => (hWCcomm y hy x hx).symm))
       hbWC
     have hwBC : w ∈ B ⊔ C := by
       have : w = (w * c) * c⁻¹ := by group
@@ -645,15 +558,6 @@ private theorem burnsideI62_exists_compl [Finite G] {X Y : Subgroup G}
   rw [Finset.card_insert_of_notMem hWt] at this
   omega
 
-open scoped MatrixGroups in
-private theorem burnsideI62_card_sl2_two : Nat.card SL(2, GaloisField 2 1) = 6 := by
-  let : Fintype (GaloisField 2 1) := Fintype.ofFinite _
-  have hq : Fintype.card (GaloisField 2 1) = 2 := by
-    rw [← Nat.card_eq_fintype_card]
-    simpa using GaloisField.card 2 1 (by norm_num)
-  rw [Matrix.card_SL_field 2, hq, Fin.prod_univ_two]
-  norm_num
-
 open CFSG.ASVolI.ChIJK in
 open CFSG.RankThree.GF2n.Tim77 CFSG.Quasithin CFSG.Quasithin.ASInputs CFSG.Quasithin.I62 in
 private theorem burnsideI62_relIndex_eq_two [Finite G] {V A : Subgroup G} (h : Hyp V A)
@@ -665,7 +569,7 @@ private theorem burnsideI62_relIndex_eq_two [Finite G] {V A : Subgroup G} (h : H
   have hrel := S.relIndex_eq_card_image
   have hel : IsElemAbelian 2 ((V.subgroupOf (V ⊔ A)).map
       (QuotientGroup.mk' ((pairY V A).subgroupOf (V ⊔ A)))) :=
-    isElemAbelian_map' (isElemAbelian_subgroupOf h.hV _) _
+    ComponentClassification.RankTwoSporadic.isElemAbelian_map (LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf h.hV _) _
   have := CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp hel
   obtain ⟨k, hk⟩ := (CFSG.IsElementaryAbelian.isPGroup 2 ↥((V.subgroupOf (V ⊔ A)).map
     (QuotientGroup.mk' ((pairY V A).subgroupOf (V ⊔ A))))).exists_card_eq
@@ -714,7 +618,7 @@ private theorem burnsideI62_part2c2 [Finite G] {V A : Subgroup G} (h : Hyp V A)
           exfalso
           apply hrel
           refine burnsideI62_relIndex_eq_two h (m := 3) (by decide) ?_
-          rw [Nat.card_congr e.toEquiv, burnsideI62_card_sl2_two]
+          rw [Nat.card_congr e.toEquiv, card_specialLinear_two_galoisField_one]
         · obtain ⟨F, _, _, _, ψ, _, _, _, s, _, hsup, hW⟩ :=
             S.tim77_2_4_two_psl (by omega : 2 ≤ n)
               (e.trans CFSG.Walter.psl2MulEquivSL2OfCharTwo.symm)
@@ -1000,15 +904,6 @@ private theorem burnsideI62_conjModuleIso (hXP : X ≤ Subgroup.normalizer (P : 
     rw [AddEquiv.apply_symm_apply, burnsideI62_secAct_mk hXP hXQ x p q hpq] at h1
     rw [← h1, AddEquiv.symm_apply_apply]
 
-private theorem burnsideI62_le_normalizer_of_conj_mem {B : Subgroup G}
-    (hB : ∀ x ∈ X, ∀ b ∈ B, x * b * x⁻¹ ∈ B) : X ≤ Subgroup.normalizer (B : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨hB x hx y, fun hy => ?_⟩
-  have := hB x⁻¹ (X.inv_mem hx) _ hy
-  simpa [mul_assoc] using this
-
 private theorem burnsideI62_sec_irred (hXP : X ≤ Subgroup.normalizer (P : Set G))
     (hXQ : X ≤ Subgroup.normalizer (Q : Set G)) (hQP : Q ≤ P)
     (hchief : ∀ B : Subgroup G, X ≤ Subgroup.normalizer (B : Set G) → Q ≤ B → B ≤ P →
@@ -1051,7 +946,7 @@ private theorem burnsideI62_sec_irred (hXP : X ≤ Subgroup.normalizer (P : Set 
     rw [this]
     exact W.zero_mem
   have hBX : X ≤ Subgroup.normalizer (B : Set G) := by
-    refine burnsideI62_le_normalizer_of_conj_mem fun x hx b hb => ?_
+    refine le_normalizer_of_conj fun x hx b hb => ?_
     obtain ⟨hbP, hbW⟩ := (hBmem b).mp hb
     rw [hBmem]
     have h1 := hW ⟨x, hx⟩ _ hbW
@@ -1199,7 +1094,7 @@ private theorem burnsideI62_natural_sz [Finite G] {V A : Subgroup G} (h : Hyp V 
     rw [hρ, burnsideI62_secRepΓ_apply] at hv
     exact burnsideI62_sec_fpf h hPY hXP hXQ hx hxU hy hyB v hv
   have hnt : Nontrivial (Additive (↥P ⧸ Q.subgroupOf P)) := by
-    obtain ⟨p, hp, hpQ⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨p, hp, hpQ⟩ := _root_.exists_mem_notMem_of_lt hlt
     refine ⟨⟨Additive.ofMul (QuotientGroup.mk ⟨p, hp⟩), 0, fun h0 => hpQ ?_⟩⟩
     have h1 : (QuotientGroup.mk (⟨p, hp⟩ : ↥P) : ↥P ⧸ Q.subgroupOf P) = 1 := Additive.ofMul.injective h0
     exact Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h1)
@@ -1230,7 +1125,7 @@ private theorem burnsideI62_sz_pair [Finite G] {V A : Subgroup G}
   have hS := S.strongWC_image
   have hT0 := S.image_ne_bot
   obtain ⟨x₀, hx₀⟩ := S.exists_image_conj
-  obtain ⟨b₀, hb₀, hb₀L⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨b₀, hb₀, hb₀L⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   have hb₀mem : QuotientGroup.mk' ((tiY V A).subgroupOf (V ⊔ A)) ⟨b₀, Subgroup.mem_sup_right hb₀⟩ ∈
       (A.subgroupOf (V ⊔ A)).map (QuotientGroup.mk' ((tiY V A).subgroupOf (V ⊔ A))) :=
     ⟨_, hb₀, rfl⟩
@@ -1443,7 +1338,7 @@ private theorem burnsideI62_eq_one_of_triv [Finite G] {V A : Subgroup G} (h : Hy
   have S := burnsideI62_prop24 h
   have hb := h.toBase
   have : IsMulCommutative ↥(pairY V A) := S.isCommutative_M
-  obtain ⟨p₀, hp₀P, hp₀Q⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨p₀, hp₀P, hp₀Q⟩ := _root_.exists_mem_notMem_of_lt hlt
   obtain ⟨p, hpY, htp, hpc⟩ := burnsideI62_fixed_section_grp (Y := pairY V A) (Q := Q)
     (fun y' hy' => S.mem_M_sq hy') (g := t) (S.sup_le_normalizer_M htX) (k := n) hn
     (fun y _ => by rw [htn]; simp)
@@ -1583,7 +1478,7 @@ private theorem burnsideI62_natural_dihedral [Finite G] {V A : Subgroup G} (h : 
   refine ⟨m, hm, by omega, ⟨e⟩, fun k hkX hk => ?_⟩
   by_contra hkY
   obtain ⟨x, hx, hxU⟩ := h.exists_mem_not_mem
-  obtain ⟨y, hy, hyB⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨y, hy, hyB⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   have hxU' : x ∉ NIn V A := hxU
   have hyB' : y ∉ NIn A V := hyB
   have hxX : x ∈ V ⊔ A := Subgroup.mem_sup_left hx
@@ -1631,7 +1526,7 @@ private theorem burnsideI62_natural_dihedral [Finite G] {V A : Subgroup G} (h : 
         exact burnsideI62_kernel_conj ((V ⊔ A).pow_mem ((V ⊔ A).mul_mem hxX hyX) j) hxK
       have hgK : x * y ∈ burnsideI62_kernel hXP hXQ :=
         (burnsideI62_kernel hXP hXQ).mul_mem hxK hyK
-      obtain ⟨p₀, hp₀P, hp₀Q⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+      obtain ⟨p₀, hp₀P, hp₀Q⟩ := _root_.exists_mem_notMem_of_lt hlt
       refine hp₀Q (burnsideI62_xy_section h hXQ hx hxU' hy hyB' (hPY hp₀P) ?_)
       have := ((burnsideI62_kernel hXP hXQ).inv_mem hgK).2 p₀ hp₀P
       rwa [inv_inv] at this
@@ -1762,7 +1657,7 @@ private theorem burnsideI62_natural_l2 [Finite G] {V A : Subgroup G} (h : Hyp V 
       smul_zero := fun g => map_zero (ρ g)
       smul_add := fun g v v' => map_add (ρ g) v v' }
   obtain ⟨x, hx, hxU⟩ := h.exists_mem_not_mem
-  obtain ⟨y, hy, hyB⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨y, hy, hyB⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   have hxU' : x ∉ NIn V A := hxU
   have hyB' : y ∉ NIn A V := hyB
   have hxX : x ∈ V ⊔ A := Subgroup.mem_sup_left hx
@@ -1792,7 +1687,7 @@ private theorem burnsideI62_natural_l2 [Finite G] {V A : Subgroup G} (h : Hyp V 
     rw [hk, hk]
     exact h1
   have hnt : Nontrivial (Additive (↥P ⧸ Q.subgroupOf P)) := by
-    obtain ⟨p, hp, hpQ⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨p, hp, hpQ⟩ := _root_.exists_mem_notMem_of_lt hlt
     refine ⟨⟨Additive.ofMul (QuotientGroup.mk ⟨p, hp⟩), 0, fun h0 => hpQ ?_⟩⟩
     have h1 : (QuotientGroup.mk (⟨p, hp⟩ : ↥P) : ↥P ⧸ Q.subgroupOf P) = 1 :=
       Additive.ofMul.injective h0

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixD4Defs
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixD4Known
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixD4Rows
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylFieldVacOther
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

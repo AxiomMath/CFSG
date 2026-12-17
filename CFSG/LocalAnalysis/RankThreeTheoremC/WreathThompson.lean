@@ -2,6 +2,8 @@ module
 
 public import CFSG.Open.Catalog
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.Helpers
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,13 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open Subgroup CFSG.RankThreeCoreUniqueness.Helpers
 
 local notation "W₃" => Multiplicative (ZMod 3) ≀ᵣ Multiplicative (ZMod 3)
-
-theorem wreath_card_zmod_three : Nat.card (Multiplicative (ZMod 3)) = 3 := by
-  simp
-
-theorem wreath_zmod_three_cube (z : Multiplicative (ZMod 3)) : z * z * z = 1 := by
-  revert z
-  decide
 
 theorem wreath_zmod_three_orbit (q x y : Multiplicative (ZMod 3)) (hq : q ≠ 1) :
     y = x ∨ y = q⁻¹ * x ∨ y = q⁻¹ * (q⁻¹ * x) := by
@@ -75,7 +70,7 @@ theorem wreath_card_le_nine_of_not_le_ker {X : Subgroup (Multiplicative (ZMod 3)
     (hX : IsMulCommutative X)
     (hXA : ¬ X ≤ (RegularWreathProduct.rightHom : Multiplicative (ZMod 3) ≀ᵣ
       Multiplicative (ZMod 3) →* Multiplicative (ZMod 3)).ker) : Nat.card X ≤ 9 := by
-  obtain ⟨g, hgX, hgA⟩ := IsConcreteLE.not_le_iff_exists.mp hXA
+  obtain ⟨g, hgX, hgA⟩ := not_le_iff_exists_mem_notMem.mp hXA
   have hg : g.right ≠ 1 := hgA
   let φ : X →* Multiplicative (ZMod 3) := RegularWreathProduct.rightHom.comp X.subtype
   have hinj : Function.Injective (fun k : φ.ker => ((k : X) : W₃).left 1) := by

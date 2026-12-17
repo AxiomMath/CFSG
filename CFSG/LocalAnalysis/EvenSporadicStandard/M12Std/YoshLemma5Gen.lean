@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.YoshLemma4
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -76,7 +77,7 @@ theorem gen5_a1 : gen5 e₀ d α β 0 = valG e₀ wA1 := by
       FreeGroup.lift (gen4 e₀ d) (FreeGroup.mk ([(1, true)] ++ [(2, true)])) := by
     simp [gen5, toQ]
   rw [h]
-  simp only [lift_mk_append, lift_mk_single, wA1, valG_append]
+  simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single, wA1, valG_append]
   rfl
 
 theorem gen5_a2 : gen5 e₀ d α β 1 = valG e₀ wA2 := by
@@ -84,7 +85,7 @@ theorem gen5_a2 : gen5 e₀ d α β 1 = valG e₀ wA2 := by
       (FreeGroup.mk ([(1, true)] ++ [(1, true)] ++ [(3, true)] ++ [(5, true)])) := by
     simp [gen5, toQ]
   rw [h]
-  simp only [lift_mk_append, lift_mk_single, wA2, valG_append]
+  simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single, wA2, valG_append]
   rfl
 
 theorem gen5_b1 : gen5 e₀ d α β 2 = valG e₀ wB1 := by
@@ -96,7 +97,7 @@ theorem gen5_b1 : gen5 e₀ d α β 2 = valG e₀ wB1 := by
     rw [lift_mk_single] at this
     exact this
   rw [h]
-  simp only [lift_mk_append, lift_mk_single, h2, wB1, valG_append, valG_invW]
+  simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single, h2, wB1, valG_append, valG_invW]
   rfl
 
 theorem gen5_b2 : gen5 e₀ d α β 3 = valG e₀ wB2 := by
@@ -112,7 +113,7 @@ theorem gen5_b2 : gen5 e₀ d α β 3 = valG e₀ wB2 := by
     rw [lift_mk_single] at this
     exact this
   rw [h]
-  simp only [lift_mk_append, lift_mk_single, h1, h2, wB2, valG_append, valG_invW]
+  simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single, h1, h2, wB2, valG_append, valG_invW]
   rfl
 
 theorem gen5_d : gen5 e₀ d α β 4 = d := by
@@ -134,7 +135,7 @@ theorem gen5_t : gen5 e₀ d α β 8 = valG e₀ wT := by
       (FreeGroup.mk ([(1, true)] ++ [(1, true)] ++ [(2, true)] ++ [(3, true)])) := by
     simp [gen5, toQ]
   rw [h]
-  simp only [lift_mk_append, lift_mk_single, wT, valG_append]
+  simp only [ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single, wT, valG_append]
   rfl
 
 theorem gen5_x : gen5 e₀ d α β 6 = dW e₀ d μS⁻¹ *
@@ -155,7 +156,7 @@ theorem gen5_x : gen5 e₀ d α β 6 = dW e₀ d μS⁻¹ *
   have hE : gen5 e₀ d α β 5 = FreeGroup.lift (gen4 e₀ d) (FreeGroup.mk [(0, true)]) := by
     simp [gen5, toQ]
   rw [hT, hA1, hA2, hB2, hD, hE, h]
-  simp only [toQ, lift_mk_append, lift_mk_single, lift_mk_powW]
+  simp only [toQ, ComponentClassification.GSThmB.SpMult.lift_mk_append, lift_mk_single, lift_mk_powW]
   rfl
 
 end Cert

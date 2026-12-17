@@ -15,14 +15,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -35,7 +32,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -44,7 +40,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -53,7 +48,6 @@ public import CFSG.Quasithin.Background.E1Twelve
 public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
@@ -62,6 +56,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootGroups
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -74,20 +70,6 @@ open scoped commutatorElement
 section Tables
 
 variable {Γ : Type} [Group Γ] {n : ℕ} [MulAction Γ (Fin n)]
-
-theorem tabArr_mul (g h : Γ) :
-    (tab n (g * h)).toArray = compArr (tab n g).toArray (tab n h).toArray := by
-  apply Array.ext'
-  rw [compArr_toList]
-  simp [tab_mul]
-
-theorem eq_of_tabArr_eq {B : List ℕ} (hB : ∀ b ∈ B, b < n)
-    (hbase : ∀ g : Γ, (∀ b ∈ B, act n g b = b) → g = 1) {x y : Γ}
-    (h : (tab n x).toArray = (tab n y).toArray) : x = y := by
-  have h' : tab n x = tab n y := by simpa using h
-  refine eq_of_act_eq_base hB hbase fun b _ => ?_
-  unfold act
-  rw [h']
 
 @[expose] def quotElt (E : List Γ) (x : QuotGen) : Γ := (evalElt E.toArray x.w) ^ x.k
 
@@ -102,7 +84,7 @@ theorem quotGi_eq {B : List ℕ} (hB : ∀ b ∈ B, b < n)
     (hpow : powTab n (quotGt n (genTabs n E) x) x.m = idTab n) :
     quotElt E x ^ x.m = 1 ∧ quotGi n (genTabs n E) x = (tab n (quotElt E x)⁻¹).toArray := by
   have hg : quotElt E x ^ x.m = 1 := by
-    apply eq_of_tabArr_eq hB hbase
+    apply Quasithin.A312S.eq_of_tabArr_eq hB hbase
     rw [tab_pow, tab_one_toArray, ← quotGt_eq (n := n) E x hw]
     exact hpow
   refine ⟨hg, ?_⟩
@@ -116,7 +98,7 @@ theorem tabArr_comm (g h gi hi : Γ) :
     (tab n (g * h * gi * hi)).toArray =
       commTab (tab n g).toArray (tab n h).toArray (tab n gi).toArray (tab n hi).toArray := by
   unfold commTab
-  rw [tabArr_mul, tabArr_mul, tabArr_mul]
+  rw [Quasithin.A312S.tabArr_mul, Quasithin.A312S.tabArr_mul, Quasithin.A312S.tabArr_mul]
 
 end Tables
 
@@ -175,7 +157,7 @@ theorem wit3_sound {j : ℕ} (hj : j < C.J) (hodd : C.D.Om[j]!.lbl.size % 2 = 1)
     apply hb1
     rw [hTb, h1, tab_one_toArray]
   have hb3' : quotElt E b ^ 3 = 1 := by
-    apply eq_of_tabArr_eq hB hbase
+    apply Quasithin.A312S.eq_of_tabArr_eq hB hbase
     rw [tab_pow, tab_one_toArray, ← hTb]
     exact hb3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -208,11 +190,11 @@ theorem wit3_sound {j : ℕ} (hj : j < C.J) (hodd : C.D.Om[j]!.lbl.size % 2 = 1)
   · left
     intro hxy
     apply hne
-    rw [← h1, ← h2, ← tabArr_mul, ← tabArr_mul, hxy]
+    rw [← h1, ← h2, ← Quasithin.A312S.tabArr_mul, ← Quasithin.A312S.tabArr_mul, hxy]
   · right
     intro hxx
     apply hne
-    rw [← h1, ← tabArr_mul, hxx, tab_one_toArray]
+    rw [← h1, ← Quasithin.A312S.tabArr_mul, hxx, tab_one_toArray]
 
 theorem witP_sound {j : ℕ} (hj : j < C.J) (hodd : C.D.Om[j]!.lbl.size % 2 = 1) {B : List ℕ}
     (hB : ∀ b ∈ B, b < n) (hbase : ∀ g : Γ, (∀ b ∈ B, act n g b = b) → g = 1) {p : ℕ}
@@ -237,7 +219,7 @@ theorem witP_sound {j : ℕ} (hj : j < C.J) (hodd : C.D.Om[j]!.lbl.size % 2 = 1)
     apply hb1
     rw [hTb, h1, tab_one_toArray]
   have hbp' : quotElt E b ^ p = 1 := by
-    apply eq_of_tabArr_eq hB hbase
+    apply Quasithin.A312S.eq_of_tabArr_eq hB hbase
     rw [tab_pow, tab_one_toArray, ← hTb]
     exact hbp
   have : Fact p.Prime := ⟨hp⟩
@@ -248,7 +230,7 @@ theorem witP_sound {j : ℕ} (hj : j < C.J) (hodd : C.D.Om[j]!.lbl.size % 2 = 1)
     exact hq
   · intro heq
     apply hne
-    rw [hTq, hTb, ← tabArr_mul, ← tabArr_mul, heq]
+    rw [hTq, hTb, ← Quasithin.A312S.tabArr_mul, ← Quasithin.A312S.tabArr_mul, heq]
 
 theorem goodLocal_of_wit {j : ℕ} (hj : j < C.J) (hodd : C.D.Om[j]!.lbl.size % 2 = 1)
     {B : List ℕ} (hB : ∀ b ∈ B, b < n) (hbase : ∀ g : Γ, (∀ b ∈ B, act n g b = b) → g = 1)

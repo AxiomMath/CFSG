@@ -39,11 +39,6 @@ theorem conjNormal_eq_one (hC : Subgroup.centralizer (T : Set A) = ⊥) {g : A}
   rw [hC, Subgroup.mem_bot] at this
   exact this
 
-theorem conjNormal_injective (hC : Subgroup.centralizer (T : Set A) = ⊥) :
-    Function.Injective (MulAut.conjNormal (H := T)) := by
-  rw [injective_iff_map_eq_one]
-  exact fun g => conjNormal_eq_one hC
-
 theorem conjNormal_mem_autCentOf {X : Subgroup A} {g : A} (hg : ∀ s ∈ X, g * s = s * g) :
     (MulAut.conjNormal (H := T) g) ∈ autCentOf T X :=
   mem_autCentOf_iff.mpr fun s hs => by rw [← map_mul, ← map_mul, hg s hs]

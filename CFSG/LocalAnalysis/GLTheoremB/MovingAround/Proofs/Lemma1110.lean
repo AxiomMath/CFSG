@@ -22,10 +22,6 @@ theorem l1110_isElemAbelian_closure_singleton {p : ℕ} {x : G} (hx : x ^ p = 1)
     (fun a ha b hb => by rw [Set.mem_singleton_iff.1 ha, Set.mem_singleton_iff.1 hb])
     (fun a ha => by rw [Set.mem_singleton_iff.1 ha]; exact hx)
 
-theorem l1110_isElemAbelian_of_le {p : ℕ} {E H : Subgroup G} (hE : IsElemAbelian p E)
-    (hHE : H ≤ E) : IsElemAbelian p H :=
-  ⟨⟨⟨fun a b => Subtype.ext (hE.comm (hHE a.2) (hHE b.2))⟩⟩, fun x hx => hE.2 x (hHE hx)⟩
-
 theorem l1110_mem_of_isSCp {p : ℕ} {E R : Subgroup G} (hE : IsSCp p ⊤ E) (hER : E ≤ R) {x : G}
     (hxc : ∀ g ∈ R, g * x = x * g) (hxp : x ^ p = 1) : x ∈ E := by
   have hc : ∀ a ∈ E, ∀ b ∈ Subgroup.closure ({x} : Set G), a * b = b * a := by
@@ -60,27 +56,6 @@ end Glue1
 section Glue2
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem l1110_card_eq_pow_pRank {p : ℕ} [Fact p.Prime] {E : Subgroup G} (hE : IsElemAbelian p E) :
-    Nat.card E = p ^ CFSG.Open.pRank p E := by
-  have hpg : IsPGroup p E := by
-    rw [IsPGroup.iff_orderOf]
-    rintro ⟨g, hg⟩
-    have hd : orderOf g ∣ p := orderOf_dvd_of_pow_eq_one (hE.2 g hg)
-    rw [Subgroup.orderOf_mk]
-    rcases (Nat.dvd_prime (Fact.out : p.Prime)).1 hd with h1 | h1
-    · exact ⟨0, by rw [h1, pow_zero]⟩
-    · exact ⟨1, by rw [h1, pow_one]⟩
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hpg
-  unfold CFSG.Open.pRank
-  have hgr : IsGreatest {k | ∃ F : Subgroup G, F ≤ E ∧ IsElemAbelian p F ∧ Nat.card F = p ^ k} n := by
-    refine ⟨⟨E, le_rfl, hE, hn⟩, ?_⟩
-    rintro k ⟨F, hFE, -, hFk⟩
-    have hle : p ^ k ≤ p ^ n := by
-      rw [← hFk, ← hn]
-      exact Subgroup.card_le_of_le hFE
-    exact (Nat.pow_le_pow_iff_right (Fact.out : p.Prime).one_lt).1 hle
-  rw [hgr.csSup_eq, hn]
 
 theorem l1110_card_innerAut {K : Type} [Group K] [Finite K] (hc : Subgroup.center K = ⊥) :
     Nat.card (innerAut K) = Nat.card K := by
@@ -161,14 +136,10 @@ section Glue3
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem l1110_normalizer_le_glbCore {p : ℕ} {P Q : Subgroup G} (hQ : Q ≤ P)
-    (hk : 2 ≤ CFSG.Open.pRank p Q) : Subgroup.normalizer (Q : Set G) ≤ GLBCore p 2 P :=
-  le_sSup ⟨Q, hQ, hk, rfl⟩
-
 theorem l1110_normalizer_A0_le {p : ℕ} {M E A : Subgroup G} (hE : inD p M E)
     (hA0 : CFSG.Open.pRank p (E ⊓ A) = 2) :
     Subgroup.normalizer ((E ⊓ A : Subgroup G) : Set G) ≤ M :=
-  (l1110_normalizer_le_glbCore inf_le_left (by rw [hA0])).trans hE.2.clause_d
+  (l114_normalizer_le_glbCore inf_le_left (by rw [hA0])).trans hE.2.clause_d
 
 end Glue3
 

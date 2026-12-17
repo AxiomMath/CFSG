@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentralizerBasic
 import CFSG.Quasithin.EmptyFaithful.SBdK36Abs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -112,7 +113,7 @@ theorem qtwoDL1_exists_mem_inv_mul_mem_centralizer {S : Subgroup G} (h6 : Nat.ca
     Subgroup.mem_normalizer_iff_map_conj_eq.mp hc
   let γ : MulAut ↥S := ((MulAut.conj c).subgroupMap S).trans (MulEquiv.subgroupCongr hmap)
   let α : MulAut (Equiv.Perm (Fin 3)) := (e.symm.trans γ).trans e
-  obtain ⟨g, hg⟩ := CFSG.Quasithin.SBd.perm_three_aut_inner α
+  obtain ⟨g, hg⟩ := perm_three_aut_inner α
   refine ⟨(e.symm g : ↥S), (e.symm g).2, ?_⟩
   have hγ : ∀ x : ↥S, γ x = (e.symm g) * x * (e.symm g)⁻¹ := by
     intro x

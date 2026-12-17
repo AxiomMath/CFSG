@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.PositiveNo117
+import CFSG.Shared.LieType.Chevalley.PositiveRootCollection
 
 @[expose] public section
 
@@ -17,97 +18,6 @@ open CFSG.StandardType.F4ExplicitPos.PositiveNo117
 open scoped Pointwise
 
 variable {K : Type} [Field K]
-
-theorem exists_mem_parabolicWeylGroup_smul
-    {τ : Tag} {J : Set (Fin τ.rank)} :
-    ∀ (n : ℕ) (α : Fin τ.rank → ℤ), (height α).toNat = n → α ∈ parabolicPosRoots τ J →
-      ∃ w ∈ parabolicWeylGroup τ J, ∃ j ∈ J, w • (Pi.single j 1 : Fin τ.rank → ℤ) = α := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro α hn hα
-    obtain ⟨⟨hroot, hzero⟩, -, hpos⟩ := hα
-    have hnn := (IsRoot.height_pos_iff hroot).1 hpos
-    obtain ⟨i, hαi, hci⟩ := exists_cartan_pos_w (IsRoot.ne_zero hroot) hnn
-    have hiJ : i ∈ J := by
-      by_contra hi
-      rw [hzero i hi] at hαi
-      exact lt_irrefl 0 hαi
-    by_cases hsimple : α = Pi.single i 1
-    · exact ⟨1, one_mem _, i, hiJ, by rw [one_smul, hsimple]⟩
-    · have hβ : reflect τ i α ∈ {β | IsRoot τ β ∧ 0 < height β ∧ β ≠ Pi.single i 1} :=
-        (bijOn_reflect i).mapsTo ⟨hroot, hpos, hsimple⟩
-      have hht : height (reflect τ i α) = height α - ∑ j, τ.cartan i j * α j := by
-        simp [reflect, height, Finset.sum_sub_distrib, Pi.single_apply]
-      have hβJ : reflect τ i α ∈ parabolicPosRoots τ J := by
-        refine ⟨⟨hβ.1, fun k hk => ?_⟩, hβ.1, hβ.2.1⟩
-        rw [reflect, Pi.sub_apply, Pi.smul_apply,
-          Pi.single_eq_of_ne (fun h => hk (by rw [h]; exact hiJ)), smul_zero, sub_zero,
-          hzero k hk]
-      have hlt : (height (reflect τ i α)).toNat < n := by
-        rw [← hn, hht]
-        have := hβ.2.1
-        omega
-      obtain ⟨w, hw, j, hj, hwj⟩ := ih _ hlt _ rfl hβJ
-      refine ⟨simple τ i * w, mul_mem (Subgroup.subset_closure ⟨i, hiJ, rfl⟩) hw, j, hj, ?_⟩
-      rw [mul_smul, hwj, simple_smul, reflect_reflect]
-
-theorem parabolicLeviUnipotent_le_subsystemGroup
-    {τ : Tag} {K : Type} [Field K]
-    {A : Set (Fin τ.rank)} :
-    parabolicLeviUnipotent τ K A ≤ subsystemGroup τ K A := by
-  refine iSup₂_le fun α hα => ?_
-  obtain ⟨w, hw, j, hj, rfl⟩ :=
-    exists_mem_parabolicWeylGroup_smul (τ := τ) _ α rfl hα
-  rw [← (canonical_weyl_root_transport τ K).2.1 w _ (isRoot_single τ j)]
-  rintro _ ⟨u, hu, rfl⟩
-  have huS : u ∈ subsystemGroup τ K A := by
-    refine (Subgroup.closure_le _).2 ?_ hu
-    rintro _ ⟨c, rfl⟩
-    rw [pinnedX_single]
-    exact xUnit_mem_subsystemGroup hj c
-  have hn := canonicalRep_mem_subsystemGroup (K := K) hw
-  exact mul_mem (mul_mem hn huS) (inv_mem hn)
-
-theorem subsystemBorel_le_subsystemGroup
-    {τ : Tag} {K : Type} [Field K]
-    {A : Set (Fin τ.rank)} : subsystemBorel τ K A ≤ subsystemGroup τ K A :=
-  sup_le subsystemTorus_le_subsystemGroup parabolicLeviUnipotent_le_subsystemGroup
-
-theorem rootSubgroup_le_subsystemGroup
-    {τ : Tag} {K : Type} [Field K]
-    {J : Set (Fin τ.rank)} {α : Fin τ.rank → ℤ} (hα : α ∈ parabolicRoots τ J) :
-    rootSubgroup τ K α ≤ subsystemGroup τ K J := by
-  rcases IsRoot.height_pos_or_neg hα.1 with hpos | hneg
-  · exact (le_iSup₂_of_le α (mem_parabolicPosRoots_of hα hpos) le_rfl :
-      rootSubgroup τ K α ≤ parabolicLeviUnipotent τ K J).trans
-      parabolicLeviUnipotent_le_subsystemGroup
-  · have hmem : -α ∈ parabolicPosRoots τ J :=
-      mem_parabolicPosRoots_of (neg_mem_parabolicRoots hα) (by rw [height_neg]; omega)
-    obtain ⟨w, hw, j, hj, hwj⟩ :=
-      exists_mem_parabolicWeylGroup_smul (τ := τ) _ (-α) rfl hmem
-    have hα' : α = w • (-Pi.single j 1 : Fin τ.rank → ℤ) := by
-      rw [smul_neg, hwj, neg_neg]
-    rw [hα', ← (canonical_weyl_root_transport τ K).2.1 w _ (isRoot_neg_single τ j)]
-    rintro _ ⟨u, hu, rfl⟩
-    have huQ : u ∈ subsystemGroup τ K J := by
-      refine (Subgroup.closure_le _).2 ?_ hu
-      rintro _ ⟨c, rfl⟩
-      rw [pinnedX_neg_single]
-      exact yUnit_mem_subsystemGroup hj c
-    have hn := canonicalRep_mem_subsystemGroup (K := K) hw
-    exact mul_mem (mul_mem hn huQ) (inv_mem hn)
-
-theorem subsystemGroup_eq_rootSpan
-    {τ : Tag} {K : Type} [Field K] (J : Set (Fin τ.rank)) :
-    subsystemGroup τ K J = rootSpan τ K (parabolicRoots τ J) := by
-  refine le_antisymm ((Subgroup.closure_le _).2 ?_)
-    (iSup₂_le fun α hα => rootSubgroup_le_subsystemGroup hα)
-  rintro _ ⟨j, hj, c, rfl | rfl⟩
-  · rw [← pinnedX_single]
-    exact pinnedX_mem_rootSpan (single_mem_parabolicRoots hj) c
-  · rw [← pinnedX_neg_single]
-    exact pinnedX_mem_rootSpan (neg_mem_parabolicRoots (single_mem_parabolicRoots hj)) c
 
 theorem f4_exists_list_prod_pinnedX_eq
     (R : Type) [CommRing R]
@@ -167,7 +77,7 @@ theorem f4_weylElt_mul_eq_of_mem_subsystemBorel
   set S₁ := parabolicPosRoots Tag.F4 A \ {Pi.single i 1}
   have hsplit : parabolicPosRoots Tag.F4 A = S₁ ∪ {Pi.single i 1} := by
     rw [Set.sdiff_union_self, Set.union_eq_left.2
-      (Set.singleton_subset_iff.2 (single_mem_parabolicPosRoots hi))]
+      (Set.singleton_subset_iff.2 (SeitzReduction.f4Desc_single_mem_parabolicPosRoots hi))]
   have hv' : v ∈ rootSpan Tag.F4 K (S₁ ∪ {Pi.single i 1}) := by
     rw [← hsplit]
     exact hv

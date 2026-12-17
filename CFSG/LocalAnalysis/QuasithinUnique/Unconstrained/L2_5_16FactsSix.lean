@@ -4,6 +4,10 @@ public import Mathlib
 public meta import Mathlib
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16FactsSixInputs
 public import Certificates.Certificate4051
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Certificates.Kernel.LocalQTSix51Sound
 
 public section
 
@@ -13,22 +17,11 @@ open Equiv
 
 namespace R6
 
-theorem get_enc (σ : P6) (i : Fin 6) : (enc σ).get i = σ i := by
-  fin_cases i <;> rfl
-
-theorem enc_mul (σ τ : P6) : enc (σ * τ) = enc σ * enc τ := by
-  show enc (σ * τ) = ⟨(enc σ).get (τ 0), (enc σ).get (τ 1), (enc σ).get (τ 2),
-    (enc σ).get (τ 3), (enc σ).get (τ 4), (enc σ).get (τ 5)⟩
-  simp only [get_enc]
-  rfl
-
 theorem enc_inj : Function.Injective enc := by
   intro σ τ h
   refine Equiv.ext fun i => ?_
   have := congrArg (fun r => r.get i) h
-  simpa only [get_enc] using this
-
-theorem enc_one : enc 1 = 1 := by decide
+  simpa only [KC.LQT.X6.get_enc] using this
 
 end R6
 
@@ -89,7 +82,7 @@ theorem card_of_list {G R : Type*} [Group G] [DecidableEq R] {enc : G → R}
         exact ⟨⟨x, (hY x).2 (hx ▸ List.mem_toFinset.1 hr)⟩, Subtype.ext hx⟩⟩
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe, List.toFinset_card_of_nodup hnd]
 
-theorem rawIsEnc : IsEnc R6.enc := ⟨R6.enc_inj, R6.enc_mul, R6.enc_one⟩
+theorem rawIsEnc : IsEnc R6.enc := ⟨R6.enc_inj, KC.LQT.X6.enc_mul, KC.LQT.X6.enc_one⟩
 
 theorem sizes_ok :
     d0L.length = 8 ∧ saL.length = 24 ∧ sbL.length = 24 ∧ d0L.Nodup ∧ saL.Nodup ∧
@@ -181,27 +174,6 @@ theorem A6_le_closure (r : P6) (hr : r ∈ repsP) :
   obtain ⟨z, hz, hzx⟩ := iterL_sound rawIsEnc (d0Gens ++ [r]) 11 _ hmem
   rwa [← R6.enc_inj hzx]
 
-theorem union_le {G : Type*} [Group G] {Y A B : Subgroup G} (h : ∀ y ∈ Y, y ∈ A ∨ y ∈ B) :
-    Y ≤ A ∨ Y ≤ B := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hA, hB⟩ := hcon
-  have hA' : ∃ a ∈ Y, a ∉ A := by
-    by_contra hh
-    push Not at hh
-    exact hA hh
-  have hB' : ∃ b ∈ Y, b ∉ B := by
-    by_contra hh
-    push Not at hh
-    exact hB hh
-  obtain ⟨a, haY, haA⟩ := hA'
-  obtain ⟨b, hbY, hbB⟩ := hB'
-  have haB : a ∈ B := (h a haY).resolve_left haA
-  have hbA : b ∈ A := (h b hbY).resolve_right hbB
-  rcases h (a * b) (Y.mul_mem haY hbY) with hab | hab
-  · exact haA (by simpa using A.mul_mem hab (A.inv_mem hbA))
-  · exact hbB (by simpa using B.mul_mem (B.inv_mem haB) hab)
-
 theorem sandwich {G : Type*} [Group G] [Finite G] {D Y S : Subgroup G} (hDY : D ≤ Y)
     (hYS : Y ≤ S) (hD : Nat.card D = 8) (hS : Nat.card S = 24) : Y = D ∨ Y = S := by
   have h1 : 8 ∣ Nat.card Y := hD ▸ Subgroup.card_dvd_of_le hDY
@@ -221,19 +193,6 @@ theorem sandwich {G : Type*} [Group G] [Finite G] {D Y S : Subgroup G} (hDY : D 
   · right
     exact Subgroup.eq_of_le_of_card_ge hYS (by omega)
 
-theorem mem_map_conj {G : Type*} [Group G] (Y : Subgroup G) (g x : G) :
-    x ∈ Y.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ Y := by
-  have hc : ∀ y, (MulAut.conj g).toMonoidHom y = g * y * g⁻¹ := fun y => rfl
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have e : g⁻¹ * (g * y * g⁻¹) * g = y := by group
-    rw [hc, e]
-    exact hy
-  · intro h
-    refine ⟨g⁻¹ * x * g, h, ?_⟩
-    rw [hc]
-    group
-
 theorem conj_stable_iff {G : Type*} [Group G] [Finite G] (Y : Subgroup G) (τ : G)
     (h : ∀ y ∈ Y, τ * y * τ⁻¹ ∈ Y) : ∀ p, p ∈ Y ↔ τ * p * τ⁻¹ ∈ Y := by
   intro p
@@ -247,19 +206,9 @@ theorem conj_stable_iff {G : Type*} [Group G] [Finite G] (Y : Subgroup G) (τ : 
   have hp' : τ * p * τ⁻¹ ∈ Y.map (MulAut.conj τ).toMonoidHom := by
     rw [heq]
     exact hp
-  have h1 := (mem_map_conj Y τ _).1 hp'
+  have h1 := (ffTorus_mem_map_conj_iff Y τ _).1 hp'
   have e : τ⁻¹ * (τ * p * τ⁻¹) * τ = p := by group
   rwa [e] at h1
-
-theorem conj_stable_of_gens {G : Type*} [Group G] (gens : List G) (τ : G)
-    (h : ∀ g ∈ gens, τ * g * τ⁻¹ ∈ Subgroup.closure {g | g ∈ gens}) :
-    ∀ y ∈ Subgroup.closure {g | g ∈ gens}, τ * y * τ⁻¹ ∈ Subgroup.closure {g | g ∈ gens} := by
-  have : Subgroup.closure {g | g ∈ gens} ≤
-      (Subgroup.closure {g | g ∈ gens}).comap (MulAut.conj τ).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    intro g hg
-    exact h g hg
-  exact fun y hy => this hy
 
 theorem conjIn_iff {Y : Subgroup P6} {L : List R6} (hmem : ∀ x, x ∈ Y ↔ R6.enc x ∈ L)
     (hs : ∀ r ∈ L, ∃ x, R6.enc x = r) (τ g : P6) :
@@ -268,7 +217,7 @@ theorem conjIn_iff {Y : Subgroup P6} {L : List R6} (hmem : ∀ x, x ∈ Y ↔ R6
   constructor
   · rintro ⟨y, hy, hyτ⟩
     obtain ⟨y', hy'⟩ := hs y hy
-    rw [← hy', ← R6.enc_mul, ← R6.enc_mul] at hyτ
+    rw [← hy', ← KC.LQT.X6.enc_mul, ← KC.LQT.X6.enc_mul] at hyτ
     have h1 := R6.enc_inj hyτ
     have h2 : y' ∈ Y := (hmem y').2 (hy' ▸ hy)
     have h3 : τ * g * τ⁻¹ = y' := by
@@ -276,7 +225,7 @@ theorem conjIn_iff {Y : Subgroup P6} {L : List R6} (hmem : ∀ x, x ∈ Y ↔ R6
     rwa [h3]
   · intro h
     refine ⟨R6.enc (τ * g * τ⁻¹), (hmem _).1 h, ?_⟩
-    rw [← R6.enc_mul, ← R6.enc_mul]
+    rw [← KC.LQT.X6.enc_mul, ← KC.LQT.X6.enc_mul]
     congr 1
     group
 
@@ -306,7 +255,7 @@ theorem normalizes_Sa_Sb (τ : P6) (h : ∀ p, p ∈ D0 ↔ τ * p * τ⁻¹ ∈
 theorem six_overgroups (Y : Subgroup P6) (hD : D0 ≤ Y) (hA : Y ≤ A6s) :
     Y = D0 ∨ Y = Sa ∨ Y = Sb ∨ Y = A6s := by
   by_cases hall : ∀ y ∈ Y, y ∈ Sa ∨ y ∈ Sb
-  · rcases union_le hall with hYa | hYb
+  · rcases le_or_le_of_forall_mem_or hall with hYa | hYb
     · rcases sandwich hD hYa card_D0 card_Sa with h | h
       · exact Or.inl h
       · exact Or.inr (Or.inl h)
@@ -323,7 +272,7 @@ theorem six_overgroups (Y : Subgroup P6) (hD : D0 ≤ Y) (hA : Y ≤ A6s) :
       obtain ⟨e', he', rfl⟩ := sound_D0 e he
       have hy : y = d' * r * e' := by
         apply R6.enc_inj
-        rw [R6.enc_mul, R6.enc_mul]
+        rw [KC.LQT.X6.enc_mul, KC.LQT.X6.enc_mul]
         exact hyr
       have hrY : r ∈ Y := by
         have : r = d'⁻¹ * y * e'⁻¹ := by rw [hy]; group
@@ -390,7 +339,7 @@ theorem six_key {P' X' : Subgroup P6} (hPc : Nat.card P' = 8) (hPA : P' ≤ A6s)
   obtain ⟨g, hg, hPg⟩ := exists_conj_of_card_eight (H := A6s) D0_le_A6 hPA card_D0 hPc card_A6
   have hP'mem : ∀ x, x ∈ P' ↔ g⁻¹ * x * g ∈ D0 := fun x => by
     rw [hPg]
-    exact mem_map_conj D0 g x
+    exact ffTorus_mem_map_conj_iff D0 g x
   let Z : Subgroup P6 := X'.comap (MulAut.conj g).toMonoidHom
   have hZmem : ∀ x, x ∈ Z ↔ g * x * g⁻¹ ∈ X' := fun x => Iff.rfl
   have hX'Z : ∀ x, x ∈ X' ↔ g⁻¹ * x * g ∈ Z := fun x => by

@@ -3,6 +3,8 @@ module
 public import CFSG.OddTranspositions.SevenAlphaTransitive
 public import CFSG.OddTranspositions.SevenThreeOrderThree
 public import CFSG.OddTranspositions.SevenTwo
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -45,7 +47,7 @@ theorem order_three_conj_of_base (hC : HypothesisC D)
       rw [hd']
       show g₀ * hC.d * g₀⁻¹ * w = g₀ * (hC.d * (g₀⁻¹ * w * g₀)) * g₀⁻¹
       group
-    rw [heq, orderOf_conj_eq]
+    rw [heq, Monster.GMS.orderOf_conj_aux]
     exact h
   have hxα' : x ∈ hC'.alpha := by
     rw [hα']
@@ -63,7 +65,7 @@ theorem order_three_conj_of_base (hC : HypothesisC D)
   have e : x * y = n * (hC'.d * (n⁻¹ * y * n)) * n⁻¹ := by
     rw [← hn]
     group
-  rw [e, orderOf_conj_eq]
+  rw [e, Monster.GMS.orderOf_conj_aux]
   exact h
 
 theorem sevenThree_of_faithful_of_base (hC : HypothesisC D)

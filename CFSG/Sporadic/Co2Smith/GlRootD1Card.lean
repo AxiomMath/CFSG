@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.Co2Smith.GlRootD1Spec
 public import CFSG.Sporadic.Co2Smith.CBound
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -27,16 +29,10 @@ theorem le_relIndex_of_distinct {G : Type*} [Group G] [Finite G] {H L : Subgroup
   have := Nat.card_le_card_of_injective f hf
   simpa using this
 
-theorem card_mul_relIndex_of_le {G : Type*} [Group G] {H L : Subgroup G} (h : H ≤ L) :
-    Nat.card H * H.relIndex L = Nat.card L := by
-  rw [relIndex, ← card_mul_index (H.subgroupOf L)]
-  congr 1
-  exact (Nat.card_congr (subgroupOfEquivOfLe h).toEquiv).symm
-
 theorem card_mul_le_of_distinct {G : Type*} [Group G] [Finite G] {H L : Subgroup G}
     (hHL : H ≤ L) {n : ℕ} (a : ℕ → G) (ha : ∀ i < n, a i ∈ L)
     (hd : ∀ i < n, ∀ k < n, i ≠ k → (a k)⁻¹ * a i ∉ H) : Nat.card H * n ≤ Nat.card L := by
-  rw [← card_mul_relIndex_of_le hHL]
+  rw [← ComponentClassification.AutL2Facts.card_mul_relIndex hHL]
   exact Nat.mul_le_mul_left _ (le_relIndex_of_distinct a ha hd)
 
 theorem xLongK_one : xLongK 1 = x25K := rfl

@@ -71,7 +71,7 @@ theorem exists_zero_of_action
     apply Subgroup.map_injective C.subtype_injective
     rw [Subgroup.map_commutator, hmapQ, hmapA]
     exact hRA
-  have hCtop : C ≠ ⊤ := EmbeddingFixedResidual.centralizer_ne_top_of_simple hnonab hb1
+  have hCtop : C ≠ ⊤ := HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hnonab hb1
   have hLq : CFSG.IsQuasisimple (L' ⧸ aschbacherSolvableCore p L') := hK'.2.2
   have hcat : Catalog ((L' ⧸ aschbacherSolvableCore p L') ⧸
       Subgroup.center (L' ⧸ aschbacherSolvableCore p L')) := by
@@ -161,7 +161,7 @@ theorem mem_sectionTenStar_of_cent {p : ℕ} {A : Subgroup G}
     rw [← hk]
     exact S11d.centralizer_zpow_eq hp hfp hk'
   have hK'f : K' ∈ thetaComponentsAt p f := by
-    have := S11d.thetaComponentsAt_congr (p := p) hcent
+    have := PartTwo.Sec14.Ronan148D.thetaComponentsAt_congr (p := p) hcent
     rw [this] at hK'a
     exact hK'a
   by_cases hKK' : K = K'

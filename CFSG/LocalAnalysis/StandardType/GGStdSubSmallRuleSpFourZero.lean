@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRuleSpFourSix
 public import CFSG.RankThree.PartOne.CTP.SeitzSpClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -134,13 +139,13 @@ theorem uElem_ne_one (hK : Nat.card K = 2) (hT : ∀ u ∈ T, ∀ v ∈ T, spFor
   intro h1
   have hv1 : spEnd x v ∈ T := hTx v hv
   have hv2 : spEnd x (spEnd x v) ∈ T := hTx _ hv1
-  have hb0 : spEnd x v ≠ 0 := fun h => hv0 (spEnd_injective' x (h.trans (map_zero _).symm))
+  have hb0 : spEnd x v ≠ 0 := fun h => hv0 (LocalAnalysis.WeakClosure81.spUCited_spEnd_injective x (h.trans (map_zero _).symm))
   have hx3' : spEnd x ^ 3 = 1 := spEnd_pow hx3
   have hsum : v + spEnd x v + spEnd x (spEnd x v) = 0 := by
     have h2 := sum_apply_eq_zero hx3' (U := ⊤) (fun _ _ => trivial) (fun u _ hu => hfp u hu)
       (w := v) trivial
     simpa [LinearMap.add_apply, sq, mul_apply_eq_comp] using h2
-  have h2 : (v + spEnd x v) + (v + spEnd x v) = 0 := SpFin.add_self_eq_zero_mod K _
+  have h2 : (v + spEnd x v) + (v + spEnd x v) = 0 := vec_add_self K _
   have hc : spEnd x (spEnd x v) = v + spEnd x v := by
     have h3 : spEnd x (spEnd x v) = -(v + spEnd x v) := eq_neg_of_add_eq_zero_right hsum
     rw [h3]
@@ -167,16 +172,16 @@ theorem uElem_ne_one (hK : Nat.card K = 2) (hT : ∀ u ∈ T, ∀ v ∈ T, spFor
         (2 : K) • (α • v + β • spEnd x v) := by module
     rw [key, h4, h2K, zero_smul, sub_zero]
   have hβ1 : β = 1 :=
-    (eq_zero_or_eq_one_of_card hK β).resolve_left hw₀
+    (eq_zero_or_one_of_card_two hK β).resolve_left hw₀
   rw [hβ1, one_smul] at hrel
-  rcases eq_zero_or_eq_one_of_card hK α with hα0 | hα1
+  rcases eq_zero_or_one_of_card_two hK α with hα0 | hα1
   · rw [hα0, zero_smul, add_zero] at hrel
     exact hv0 hrel
   · rw [hα1, one_smul] at hrel
     have h5 : spEnd x v = v := by
       have h6 : spEnd x v = -v := eq_neg_of_add_eq_zero_right hrel
       rw [h6]
-      exact neg_eq_of_add_eq_zero_right (SpFin.add_self_eq_zero_mod K v)
+      exact neg_eq_of_add_eq_zero_right (vec_add_self K v)
     exact hv0 (hfp v h5)
 
 end Unip
@@ -210,7 +215,7 @@ theorem conclAt_of_zero (hK : Nat.card K = 2) {Ã : Subgroup (StatedSp 4 K)}
   have hsum : finrank K (LinearMap.ker (spEnd x - 1)) +
       finrank K (LinearMap.range (spEnd x - 1)) = 2 * 4 := by
     have h := Submodule.finrank_add_eq_of_isCompl (SpFin.isCompl_fix_rng hx3')
-    rw [SpFin.finrank_spSpace 4] at h
+    rw [GroupTheory.WeirSylow.finrank_quadPlus_space 4] at h
     exact h
   have hh3 := SpFin.h3_mem_primaryFactors hK hx3 hx1
   have hmult : 4 ≤ primaryMultiplicity (spEnd x) (SpFin.h3 K) := by
@@ -271,7 +276,7 @@ theorem conclAt_of_zero (hK : Nat.card K = 2) {Ã : Subgroup (StatedSp 4 K)}
       spPull_normalized x _ s (Subgroup.mem_centralizer_singleton_iff.mpr (hbx s hs)) u hu.2⟩
   obtain ⟨j, hjP, hjt⟩ := hj
   refine ⟨U, hU1, hU2, ?_, hUA, t, ?_, ht3, fun s hs => TableB.IsElemAbelian.comm hÃ hs htÃ,
-    mem_normalizer_of_conj_mem hUA htÃ, j, ?_, hjt⟩
+    d391nf_mem_normalizer hUA htÃ, j, ?_, hjt⟩
   · rw [hlay]
     exact inf_le_right
   · rw [hlay]

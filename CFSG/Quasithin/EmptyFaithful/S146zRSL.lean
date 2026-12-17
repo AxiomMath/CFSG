@@ -6,6 +6,8 @@ public import Mathlib.GroupTheory.Solvable
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.GroupTheory.IsPerfect
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -22,19 +24,9 @@ def upperElt (t : F) : SL(2, F) := transvection (zero_ne_one : (0 : Fin 2) ≠ 1
 
 def lowerElt (t : F) : SL(2, F) := transvection (one_ne_zero : (1 : Fin 2) ≠ 0) t
 
-theorem entries_det (g : SL(2, F)) : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
-  have h := g.det_coe
-  rwa [Matrix.det_fin_two] at h
-
-theorem ext_entries {g h : SL(2, F)} (h00 : g 0 0 = h 0 0) (h01 : g 0 1 = h 0 1)
-    (h10 : g 1 0 = h 1 0) (h11 : g 1 1 = h 1 1) : g = h := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> assumption
-
 @[simp] theorem upperElt_00 (t : F) : upperElt t 0 0 = 1 := by simp [upperElt, transvection_coe]
 
-@[simp] theorem upperElt_01 (t : F) : upperElt t 0 1 = t := by simp [upperElt, transvection_coe]
+@[simp] theorem upperElt_01 (t : F) : upperElt t 0 1 = t := by simp [upperElt]
 
 @[simp] theorem upperElt_10 (t : F) : upperElt t 1 0 = 0 := by simp [upperElt, transvection_coe]
 
@@ -44,36 +36,12 @@ theorem ext_entries {g h : SL(2, F)} (h00 : g 0 0 = h 0 0) (h01 : g 0 1 = h 0 1)
 
 @[simp] theorem lowerElt_01 (t : F) : lowerElt t 0 1 = 0 := by simp [lowerElt, transvection_coe]
 
-@[simp] theorem lowerElt_10 (t : F) : lowerElt t 1 0 = t := by simp [lowerElt, transvection_coe]
+@[simp] theorem lowerElt_10 (t : F) : lowerElt t 1 0 = t := by simp [lowerElt]
 
 @[simp] theorem lowerElt_11 (t : F) : lowerElt t 1 1 = 1 := by simp [lowerElt, transvection_coe]
 
-theorem mul_00 (g h : SL(2, F)) : (g * h) 0 0 = g 0 0 * h 0 0 + g 0 1 * h 1 0 := by
-  simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem mul_01 (g h : SL(2, F)) : (g * h) 0 1 = g 0 0 * h 0 1 + g 0 1 * h 1 1 := by
-  simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem mul_10 (g h : SL(2, F)) : (g * h) 1 0 = g 1 0 * h 0 0 + g 1 1 * h 1 0 := by
-  simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem mul_11 (g h : SL(2, F)) : (g * h) 1 1 = g 1 0 * h 0 1 + g 1 1 * h 1 1 := by
-  simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem inv_00 (g : SL(2, F)) : (g⁻¹) 0 0 = g 1 1 := by
-  simp [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-
-theorem inv_01 (g : SL(2, F)) : (g⁻¹) 0 1 = -g 0 1 := by
-  simp [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-
-theorem inv_10 (g : SL(2, F)) : (g⁻¹) 1 0 = -g 1 0 := by
-  simp [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-
-theorem inv_11 (g : SL(2, F)) : (g⁻¹) 1 1 = g 0 0 := by
-  simp [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-
 theorem upperElt_mul_upperElt (s t : F) : upperElt s * upperElt t = upperElt (s + t) := by
-  apply ext_entries <;> simp [mul_00, mul_01, mul_10, mul_11, add_comm]
+  apply ext_entries <;> simp [apply_zero_zero_mul, sl2_mul_01, sl2_mul_10, sl2_mul_11, add_comm]
 
 theorem upperElt_zero : upperElt (0 : F) = 1 := by
   apply ext_entries <;> simp
@@ -88,7 +56,7 @@ theorem upperElt_injective : Function.Injective (upperElt : F → SL(2, F)) := b
 theorem conj_upperElt_10 (g : SL(2, F)) (t : F) :
     (g * upperElt t * g⁻¹) 1 0 = -(t * g 1 0 ^ 2) := by
   have hd := entries_det g
-  simp only [mul_10, mul_11, inv_00, inv_10, upperElt_00, upperElt_01, upperElt_10, upperElt_11]
+  simp only [sl2_mul_10, sl2_mul_11, sl2_inv_00, inv_lower_left, upperElt_00, upperElt_01, upperElt_10, upperElt_11]
   ring
 
 theorem conj_upperElt_of_lower_left_eq_zero (g : SL(2, F)) (hc : g 1 0 = 0) (t : F) :
@@ -96,7 +64,7 @@ theorem conj_upperElt_of_lower_left_eq_zero (g : SL(2, F)) (hc : g 1 0 = 0) (t :
   have hd := entries_det g
   rw [hc] at hd
   apply ext_entries <;>
-  simp only [mul_00, mul_01, mul_10, mul_11, inv_00, inv_01, inv_10, inv_11, upperElt_00,
+  simp only [apply_zero_zero_mul, sl2_mul_01, sl2_mul_10, sl2_mul_11, sl2_inv_00, sl2_inv_01, inv_lower_left, sl2_inv_11, upperElt_00,
     upperElt_01, upperElt_10, upperElt_11, hc]
   · linear_combination hd
   · ring
@@ -108,7 +76,7 @@ theorem conj_upperElt_conj_eq_lowerElt (g : SL(2, F)) (hc : g 1 0 ≠ 0) (t : F)
       lowerElt (-(t * g 1 0 ^ 2)) := by
   have hd := entries_det g
   apply ext_entries <;>
-  simp only [mul_00, mul_01, mul_10, mul_11, inv_00, inv_01, inv_10, inv_11, upperElt_00,
+  simp only [apply_zero_zero_mul, sl2_mul_01, sl2_mul_10, sl2_mul_11, sl2_inv_00, sl2_inv_01, inv_lower_left, sl2_inv_11, upperElt_00,
     upperElt_01, upperElt_10, upperElt_11, lowerElt_00, lowerElt_01, lowerElt_10, lowerElt_11] <;>
   field_simp
   · linear_combination g 1 0 * hd
@@ -136,12 +104,12 @@ def borel (F : Type*) [Field F] : Subgroup SL(2, F) where
   mul_mem' := by
     intro g h hg hh
     change (g * h) 1 0 = 0
-    rw [mul_10, show g 1 0 = 0 from hg, show h 1 0 = 0 from hh]
+    rw [sl2_mul_10, show g 1 0 = 0 from hg, show h 1 0 = 0 from hh]
     ring
   inv_mem' := by
     intro g hg
     change (g⁻¹) 1 0 = 0
-    rw [inv_10, show g 1 0 = 0 from hg, neg_zero]
+    rw [inv_lower_left, show g 1 0 = 0 from hg, neg_zero]
 
 theorem mem_borel {g : SL(2, F)} : g ∈ borel F ↔ g 1 0 = 0 := Iff.rfl
 
@@ -189,7 +157,7 @@ def diagHom (F : Type*) [Field F] : borel F →* Fˣ where
   map_mul' b b' := by
     apply Units.ext
     have h : b'.1 1 0 = 0 := b'.2
-    simp [mul_00, h]
+    simp [apply_zero_zero_mul, h]
 
 theorem stdSylow_mul_comm (a b : stdSylow F) : a * b = b * a := by
   obtain ⟨a, s, rfl⟩ := a
@@ -230,7 +198,7 @@ def torusHom (F : Type*) [Field F] : Fˣ →* SL(2, F) where
   toFun := diagElt
   map_one' := by apply ext_entries <;> simp
   map_mul' x y := by
-    apply ext_entries <;> simp [mul_00, mul_01, mul_10, mul_11, mul_comm]
+    apply ext_entries <;> simp [apply_zero_zero_mul, sl2_mul_01, sl2_mul_10, sl2_mul_11, mul_comm]
 
 theorem torusHom_injective : Function.Injective (torusHom F) := by
   intro x y h
@@ -303,16 +271,11 @@ theorem le_borel_of_solvable [Finite F] [CharP F 2] (hq : 4 ≤ Nat.card F)
     exact ⟨⟨x, htop ▸ Subgroup.mem_top x⟩, rfl⟩
   exact Group.isSolvable_of_surjective hsurj
 
-theorem exists_card_eq_two_pow [Finite F] [CharP F 2] : ∃ n : ℕ, 0 < n ∧ Nat.card F = 2 ^ n := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨n, hp, hn⟩ := FiniteField.card F 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 theorem card_stdSylow : Nat.card (stdSylow F) = Nat.card F :=
   (Nat.card_congr (Equiv.ofInjective upperElt upperElt_injective)).symm
 
 theorem isPGroup_stdSylow [Finite F] [CharP F 2] : IsPGroup 2 (stdSylow F) := by
-  obtain ⟨n, -, hn⟩ := exists_card_eq_two_pow (F := F)
+  obtain ⟨n, -, hn⟩ := He11.exists_card_eq_two_pow (F := F)
   exact IsPGroup.of_card (by rw [card_stdSylow, hn])
 
 theorem index_stdSylow [Finite F] : (stdSylow F).index = Nat.card F ^ 2 - 1 := by
@@ -321,7 +284,7 @@ theorem index_stdSylow [Finite F] : (stdSylow F).index = Nat.card F ^ 2 - 1 := b
   exact Nat.eq_of_mul_eq_mul_left Nat.card_pos h
 
 theorem not_two_dvd_index_stdSylow [Finite F] [CharP F 2] : ¬ 2 ∣ (stdSylow F).index := by
-  obtain ⟨n, hn0, hn⟩ := exists_card_eq_two_pow (F := F)
+  obtain ⟨n, hn0, hn⟩ := He11.exists_card_eq_two_pow (F := F)
   rw [index_stdSylow, hn]
   have h2 : 2 ∣ (2 ^ n) ^ 2 := dvd_pow (dvd_pow_self 2 hn0.ne') two_ne_zero
   have hpos : 0 < (2 ^ n) ^ 2 := by positivity
@@ -402,7 +365,7 @@ theorem sl2_exists_order_dvd [Finite F] [CharP F 2] (e : L ≃* SL(2, F))
   have : Finite L := Finite.of_equiv _ e.symm.toEquiv
   apply exists_prime_orderOf_dvd_card' r
   rw [Nat.card_congr e.toEquiv, CFSG.GorensteinWalter.sl2_card_formula]
-  obtain ⟨n, -, hn⟩ := exists_card_eq_two_pow (F := F)
+  obtain ⟨n, -, hn⟩ := He11.exists_card_eq_two_pow (F := F)
   have hdvd : r ∣ Nat.card F ^ 2 - 1 := by
     rcases h with h | rfl
     · refine h.trans ?_
@@ -414,3 +377,76 @@ theorem sl2_exists_order_dvd [Finite F] [CharP F 2] (e : L ≃* SL(2, F))
 end Headline
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition.NbrLeaf
+
+public theorem nbrpmmx_eq_top_of_stdSylow_le {F : Type*} [Field F]
+    {A : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)} (hperf : commutator ↥A = ⊤)
+    (hU : CFSG.Quasithin.SL2Sylow.stdSylow F ≤ A) : A = ⊤ := by
+  have : Group.IsPerfect ↥A := ⟨hperf⟩
+  by_cases hle : A ≤ CFSG.Quasithin.SL2Sylow.borel F
+  · exfalso
+    have hne1 : CFSG.Quasithin.SL2Sylow.upperElt (1 : F) ≠ 1 := by
+      intro h
+      have h0 : (1 : F) = 0 := by
+        apply CFSG.Quasithin.SL2Sylow.upperElt_injective
+        rw [h, CFSG.Quasithin.SL2Sylow.upperElt_zero]
+      exact one_ne_zero h0
+    have : Nontrivial ↥A :=
+      (Subgroup.nontrivial_iff_exists_ne_one A).mpr
+        ⟨CFSG.Quasithin.SL2Sylow.upperElt (1 : F),
+          hU (CFSG.Quasithin.SL2Sylow.upperElt_mem_stdSylow 1), hne1⟩
+    have : Group.IsSolvable ↥A :=
+      Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
+        (Subgroup.inclusion_injective hle)
+    exact Group.IsPerfect.not_isSolvable ↥A inferInstance
+  · obtain ⟨g, hgA, hgB⟩ := Set.not_subset.mp hle
+    have hc : (g : Matrix (Fin 2) (Fin 2) F) 1 0 ≠ 0 := by
+      simpa [CFSG.Quasithin.SL2Sylow.mem_borel] using hgB
+    have hlow : ∀ s : F, CFSG.Quasithin.SL2Sylow.lowerElt s ∈ A := by
+      intro s
+      have hconj := CFSG.Quasithin.SL2Sylow.conj_upperElt_conj_eq_lowerElt g hc
+        (-(s / (g : Matrix (Fin 2) (Fin 2) F) 1 0 ^ 2))
+      have ht : -((-(s / (g : Matrix (Fin 2) (Fin 2) F) 1 0 ^ 2)) *
+          (g : Matrix (Fin 2) (Fin 2) F) 1 0 ^ 2) = s := by
+        field_simp
+      rw [ht] at hconj
+      rw [← hconj]
+      exact mul_mem (mul_mem (hU (CFSG.Quasithin.SL2Sylow.upperElt_mem_stdSylow _))
+        (mul_mem (mul_mem hgA (hU (CFSG.Quasithin.SL2Sylow.upperElt_mem_stdSylow _)))
+          (inv_mem hgA)))
+        (hU (CFSG.Quasithin.SL2Sylow.upperElt_mem_stdSylow _))
+    exact CFSG.Quasithin.SL2Sylow.eq_top_of_unitriangular_mem
+      (fun t => hU (CFSG.Quasithin.SL2Sylow.upperElt_mem_stdSylow t)) hlow
+
+end CFSG.StandardType.ClassicalPosition.NbrLeaf
+
+namespace CFSG.StandardType.ClassicalPosition.NbrLeaf
+
+public theorem nbrpmmx_eq_top_of_conj_stdSylow_le {F : Type*} [Field F]
+    {A : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)} (hperf : commutator ↥A = ⊤)
+    (v : Matrix.SpecialLinearGroup (Fin 2) F)
+    (hU : ∀ x ∈ CFSG.Quasithin.SL2Sylow.stdSylow F, v * x * v⁻¹ ∈ A) : A = ⊤ := by
+  have : Group.IsPerfect ↥A := ⟨hperf⟩
+  let e : Matrix.SpecialLinearGroup (Fin 2) F ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
+    MulAut.conj v⁻¹
+  have hU1 : CFSG.Quasithin.SL2Sylow.stdSylow F ≤ A.map e.toMonoidHom := by
+    intro x hx
+    refine Subgroup.mem_map.mpr ⟨v * x * v⁻¹, hU x hx, ?_⟩
+    show (MulAut.conj v⁻¹) (v * x * v⁻¹) = x
+    rw [MulAut.conj_apply]
+    group
+  have : Group.IsPerfect ↥(A.map e.toMonoidHom) :=
+    Group.IsPerfect.map (H := A) (f := e.toMonoidHom)
+  have hmap : A.map e.toMonoidHom = ⊤ :=
+    nbrpmmx_eq_top_of_stdSylow_le (A := A.map e.toMonoidHom)
+      (Group.IsPerfect.commutator_eq_top (G := ↥(A.map e.toMonoidHom))) hU1
+  have htop : (⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)).map e.symm.toMonoidHom = A :=
+    (Subgroup.map_symm_eq_iff_map_eq (H := ⊤) A (e := e)).mpr hmap
+  rw [Subgroup.map_top_of_surjective e.symm.toMonoidHom
+    (EquivLike.surjective e.symm)] at htop
+  exact htop.symm
+
+end CFSG.StandardType.ClassicalPosition.NbrLeaf

@@ -16,9 +16,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDisc CFSG.ClassicalInvolution.Uniform
   CFSG.ClassicalInvolution.Q3.Q3NL
 
-theorem not_comm_perm_four : ¬ ∀ x y : Equiv.Perm (Fin 4), x * y = y * x := fun h =>
-  absurd (h (Equiv.swap 0 1) (Equiv.swap 1 2)) (by decide)
-
 section WTrans
 
 variable {n : ℕ}
@@ -40,7 +37,7 @@ theorem exists_weaklyClosed_conj_of_muIsoS4 {Y : Type} [Group Y] [Finite Y] {Ω 
   swap
   · refine (TwinPerpV3.false_of_alt2_of_nonabelian hP hW' hWS₀ h2 fun habel => ?_).elim
     obtain ⟨φ⟩ := hS4
-    exact not_comm_perm_four fun x y => by
+    exact CFSG.ClassicalInvolution.Asc77.s26_perm4_not_comm fun x y => by
       have h1 := habel (φ.symm x) (φ.symm y)
       calc x * y = φ (φ.symm x * φ.symm y) := by simp
         _ = φ (φ.symm y * φ.symm x) := by rw [h1]
@@ -52,11 +49,11 @@ theorem exists_weaklyClosed_conj_of_muIsoS4 {Y : Type} [Group Y] [Finite Y] {Ω 
   refine ⟨S₀, hWS₀, ?_, ?_⟩
   · intro x hx
     rw [hWη] at hx ⊢
-    refine Sec7.conjSub_iSup_eq_of_forall_mem (hwc x fun U hU => ?_)
+    refine S1911.conjSub_iSup_eq (hwc x fun U hU => ?_)
     exact le_trans (conjSub_mono (le_iSup₂ (f := fun V (_ : V ∈ η) => V) U hU)) hx
   · intro W₁ hW₁
     obtain ⟨η₁, ⟨S₁, hS₁, hinv₁⟩, rfl⟩ := hW₁
-    obtain ⟨x, hx⟩ := exists_conjSub_eq_of_sylow S₁ S₀
+    obtain ⟨x, hx⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₁ S₀
     have hinv₁' : ∀ s ∈ (S₀ : Subgroup Y), ∀ U ∈ conjSub x '' η₁,
         conjSub s U ∈ conjSub x '' η₁ := by
       intro s hs U hU
@@ -70,7 +67,7 @@ theorem exists_weaklyClosed_conj_of_muIsoS4 {Y : Type} [Group Y] [Finite Y] {Ω 
       group
     have hη₁' : conjSub x '' η₁ ∈ etaG Ω := by
       refine ⟨S₀, ?_, hinv₁'⟩
-      have := conjSub_image_mem_etaSet hP.hyp.conjInvariant hS₁ x
+      have := Sec7.etaSet_conj hP.hyp.conjInvariant hS₁ x
       rwa [hx] at this
     have hη₁eq : conjSub x '' η₁ = η :=
       huniq _ hη₁' fun m hm U hU => hinv₁' m (hMS₀ hm) U hU

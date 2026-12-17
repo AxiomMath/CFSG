@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43Even18B
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Quasithin.EmptyFaithful.SzF53BasE
 
 public section
 
@@ -37,19 +41,6 @@ theorem commW_S5Syl_inv {σ : Perm (Fin 5)} (hσ : σ 4 = 4) :
 
 variable {G : Type} [Group G] {H M S : Subgroup G}
 
-theorem le_normalizer_commutator {X A B : Subgroup G}
-    (hA : X ≤ Subgroup.normalizer (A : Set G)) (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  refine Sit43.le_normalizer_of_conj_mem fun x hx y hy => ?_
-  have hmap : (⁅A, B⁆ : Subgroup G).map (MulAut.conj x).toMonoidHom ≤ ⁅A, B⁆ := by
-    rw [Subgroup.map_commutator]
-    refine Subgroup.commutator_mono ?_ ?_
-    · rintro _ ⟨a, ha, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp (hA hx) a).mp ha
-    · rintro _ ⟨b, hb, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp (hB hx) b).mp hb
-  exact hmap ⟨y, hy, rfl⟩
-
 variable [Finite G] {α β : Geo H M}
 
 omit [Finite G] in
@@ -60,17 +51,12 @@ theorem Vst_le_Qv (hs : Sit43 α) (hβ : β ∈ nbrs α) : Vst β ≤ Qv β := b
   exact (Qv β).mul_mem ((Qv β).mul_mem ((Qv β).mul_mem ha' hb) ((Qv β).inv_mem ha'))
     ((Qv β).inv_mem hb)
 
-omit [Finite G] in
-theorem stab_le_normalizer_Vst (β : Geo H M) :
-    stab β ≤ Subgroup.normalizer (Vst β : Set G) :=
-  le_normalizer_commutator (stab_le_normalizer_Vn β) (le_normalizer_pCoreOf 2 (stab β))
-
 theorem comm_Vst_edge_mem (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (hb : 3 ≤ bMin H M) (hβ : β ∈ nbrs α) (hD4 : Nat.card (Vn β) = 2 ^ 6) :
     ∀ g ∈ stab α ⊓ stab β, ∀ u ∈ Vst β, g * u * g⁻¹ * u⁻¹ ∈ Zv α := by
   intro g hg u hu
   have hβv := Sit43.vtype_true_of_adj hs.vα hβ
-  have hαβ := nbrs_symm hβ
+  have hαβ := S42B1.nbrs_symm hβ
   have hrel : (Zv α).relIndex (Vst β) = 2 := by
     have h1 := Subgroup.relIndex_mul_card (Zv α) (Vst β)
     rw [inf_comm, hs.Vst_inf_Zv hA h26 hb hβv hαβ hD4, hs.card_comm_Qv hA h26 hβv hαβ,
@@ -139,7 +125,7 @@ theorem Mab_le_normalizer_comm (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs 
     Mab α β ≤ Subgroup.normalizer ((⁅Zv α, Qv β⁆ : Subgroup G) : Set G) := by
   obtain ⟨D⟩ := hs.exists_dict hA hβ
   have hβv := Sit43.vtype_true_of_adj hs.vα hβ
-  rw [hs.comm_Qv_eq hA h26 hβv (nbrs_symm hβ), D.comm_eq]
+  rw [hs.comm_Qv_eq hA h26 hβv (S42B1.nbrs_symm hβ), D.comm_eq]
   intro m hm
   have hmX : m ∈ stab α := Mab_le_stab α β hm
   have h4 : D.ψ ⟨m, hmX⟩ 4 = 4 := (Sit43.mem_Mab_iff D ⟨m, hmX⟩).mp hm
@@ -157,7 +143,7 @@ theorem sq_conj_mem_Vst {m : G} (hm : m ∈ Mab α β) :
     ∀ u ∈ Vst β, m ^ 2 * u * (m ^ 2)⁻¹ ∈ Vst β := by
   intro u hu
   have hβv := Sit43.vtype_true_of_adj hs.vα hβ
-  have hαβ := nbrs_symm hβ
+  have hαβ := S42B1.nbrs_symm hβ
   have hBV : ⁅Zv α, Qv β⁆ = Vst β ⊓ Zv α := (hs.Vst_inf_Zv hA h26 hb hβv hαβ hD4).symm
   have hBZ : ⁅Zv α, Qv β⁆ ≤ Zv α := hBV ▸ inf_le_right
   have hB2 : (⁅Zv α, Qv β⁆ : Subgroup G).relIndex (Zv α) = 2 := by

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.A38c15Sl3
 public import CFSG.Quasithin.EmptyFaithful.A38c17Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -32,7 +36,7 @@ theorem SylowCoreWith.of_mulEquiv {p : ℕ} {E : ∀ (Y : Type) [Group Y], Prop}
     intro htop
     apply hne
     have := congrArg (Subgroup.map e.symm.toMonoidHom) htop
-    rw [map_map_symm, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
+    rw [map_symm_map_equiv, Subgroup.map_top_of_surjective _ e.symm.surjective] at this
     exact this
   have ecore : ↥(perfectCore (M.map e.toMonoidHom)) ≃* ↥(perfectCore M) :=
     ((MulEquiv.subgroupCongr (map_perfectCore e.toMonoidHom M)).symm.trans
@@ -51,7 +55,7 @@ theorem isHat_a6_of_mulEquiv (Y Y' : Type) [Group Y] [Group Y'] (e : Y ≃* Y')
 
 theorem isAlt_six_of_mulEquiv (Y Y' : Type) [Group Y] [Group Y'] (e : Y ≃* Y') (h : IsAlt 6 Y) :
     IsAlt 6 Y' :=
-  IsAlt.of_mulEquiv e h
+  isAlt_congr e h
 
 theorem SylowCoreSU.of_mulEquiv {p : ℕ} {Γ Γ' : Type} [Group Γ] [Group Γ'] [Finite Γ]
     [Finite Γ'] (e : Γ ≃* Γ') (h : SylowCoreSU p Γ') : SylowCoreSU p Γ :=
@@ -143,21 +147,6 @@ theorem sylowCorePSU_of_quotient {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Γ : 
     exact ⟨e1.symm.trans (e2.trans e)⟩
 
 
-theorem isSimpleGroup_alt_six : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem alt_six_nonabelian : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  have := isSimpleGroup_alt_six
-  have : IsMulCommutative (alternatingGroup (Fin 6)) := ⟨⟨fun a b => h a b⟩⟩
-  have hp := IsSimpleGroup.prime_card (α := alternatingGroup (Fin 6))
-  have hc : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-    rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-    simp [Nat.factorial]
-  rw [hc] at hp
-  exact absurd hp (by norm_num)
-
 theorem exists_hom_alt_six_of_isAlt {Y : Type} [Group Y] [Finite Y] (h : IsAlt 6 Y) :
     ∃ f : Y →* alternatingGroup (Fin 6), Function.Surjective f ∧ Group.IsSolvable f.ker := by
   obtain ⟨e⟩ := h
@@ -221,8 +210,8 @@ theorem lFamily_core_cases {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Type} [
     exact ⟨hp5, IsSL2.of_mulEquiv (MulEquiv.subgroupCongr hBeq.symm) hSL2⟩
   · right
     obtain ⟨f, hf, hker⟩ := hE _ hEM
-    have := isSimpleGroup_alt_six
-    have hBeq : B = perfectCore (B ⊔ T) := lFamily_eq_perfectCore hB alt_six_nonabelian f hf hker
+    have := isSimpleGroup_alt6
+    have hBeq : B = perfectCore (B ⊔ T) := lFamily_eq_perfectCore hB LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian f hf hker
     exact ⟨h5, hEiso _ _ (MulEquiv.subgroupCongr hBeq.symm) hEM⟩
 
 theorem a312For_of_sylowCoreSU {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Type} [Group X]
@@ -230,7 +219,7 @@ theorem a312For_of_sylowCoreSU {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Typ
     A312For X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P₀⟩ := (Sylow.nonempty : Nonempty (Sylow 2 X))
-  have hTsyl := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+  have hTsyl := H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
   generalize (P₀ : Subgroup X) = T at hTsyl
   refine A312For.of_sylow T hTsyl fun B hB hBtop => ?_
   have hLtop : IsSU3 p ↥(⊤ : Subgroup X) := IsSU3.of_mulEquiv Subgroup.topEquiv.symm hX
@@ -253,13 +242,13 @@ theorem a312For_of_sylowCorePSU {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Ty
     A312For X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P₀⟩ := (Sylow.nonempty : Nonempty (Sylow 2 X))
-  have hTsyl := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+  have hTsyl := H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
   generalize (P₀ : Subgroup X) = T at hTsyl
   refine A312For.of_sylow T hTsyl fun B hB hBtop => ?_
   have hLtop : IsPSU 3 p 1 ↥(⊤ : Subgroup X) := IsPSU.of_mulEquiv Subgroup.topEquiv.symm hX
   rcases lFamily_core_cases hp hp2 hq
       (fun Y _ _ h => exists_hom_alt_six_of_isAlt h)
-      (fun Y Y' _ _ e h => IsAlt.of_mulEquiv e h) hc hTsyl hB hBtop with ⟨hp5, hSL2⟩ | ⟨h5, hAlt⟩
+      (fun Y Y' _ _ e h => isAlt_congr e h) hc hTsyl hB hBtop with ⟨hp5, hSL2⟩ | ⟨h5, hAlt⟩
   · iterate 7 right
     left
     left

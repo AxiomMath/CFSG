@@ -13,38 +13,6 @@ open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16h_not_dvd_two_pow_three (n : ℕ) : ¬ 3 ∣ 2 ^ n := fun hdvd =>
-  absurd ((Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).1
-    (Nat.prime_three.dvd_of_dvd_pow hdvd)) (by norm_num)
-
-omit [Finite G] in
-private theorem s16h_conjSubgroup_mono {A B : Subgroup G} (h : A ≤ B) (x : G) :
-    conjSubgroup A x ≤ conjSubgroup B x := by
-  intro y hy
-  rw [mem_conjSubgroup_iff] at hy ⊢
-  exact h hy
-
-omit [Finite G] in
-private theorem s16h_conjSubgroup_le_of_mem {A M : Subgroup G} (hA : A ≤ M) {x : G}
-    (hx : x ∈ M) : conjSubgroup A x ≤ M := by
-  intro y hy
-  rw [mem_conjSubgroup_iff] at hy
-  have h1 : x⁻¹ * (x * y * x⁻¹) * x ∈ M := M.mul_mem (M.mul_mem (M.inv_mem hx) (hA hy)) hx
-  have e : x⁻¹ * (x * y * x⁻¹) * x = y := by group
-  rwa [e] at h1
-
-omit [Finite G] in
-private theorem s16h_isPGroup_conj {p : ℕ} {P : Subgroup G} (hP : IsPGroup p P) (x : G) :
-    IsPGroup p (conjSubgroup P x) :=
-  hP.of_equiv (Subgroup.equivMapOfInjective P (MulAut.conj x⁻¹).toMonoidHom
-    (MulAut.conj x⁻¹).injective)
-
-omit [Finite G] in
-private theorem s16h_not_isCyclic_conj {P : Subgroup G} (hP : ¬ IsCyclic ↥P) (x : G) :
-    ¬ IsCyclic ↥(conjSubgroup P x) := fun hc =>
-  hP ((Subgroup.equivMapOfInjective P (MulAut.conj x⁻¹).toMonoidHom
-    (MulAut.conj x⁻¹).injective).isCyclic.2 hc)
-
 theorem s16h_uniqueMax_of_noncyclic_three (D : Data G) (h61 : UC6.R6_1 D) (h63 : UC6.R6_3 D)
     (hk : IsStronglyPEmbedded 3 D.M) {P X : Subgroup G} (hP : IsPGroup 3 P)
     (hPc : ¬ IsCyclic ↥P) (hPX : P ≤ X) (hXM : X ≤ D.M) : UniqueMax D.M X :=
@@ -59,10 +27,10 @@ theorem s16h_uniqueMax_cent_of_cElt_three (D : Data G) (h61 : UC6.R6_1 D) (h63 :
     (hwV₀ : w ∉ V₀) (hP : P ≤ F11.CElt D.M V₀ w) :
     UniqueMax D.M (D.M ⊓ centralizer ({w} : Set G)) := by
   obtain ⟨n, -, hn⟩ := r113_holds D V₀ V (Hyp125.hyp11 h127 h.hyp125)
-    (s16c34_card_v0_le_four D h) w hwV hwV₀
+    (c23_card_v0_le_four D h) w hwV hwV₀
   have hindex : ¬ 3 ∣ (D.M ⊓ centralizer ({w} : Set G)).relIndex (F11.CElt D.M V₀ w) := by
     rw [hn]
-    exact s16h_not_dvd_two_pow_three n
+    exact not_three_dvd_two_pow n
   obtain ⟨B, hB, hBp, hBc⟩ :=
     c23_exists_noncyclic_le_of_not_dvd_relIndex Nat.prime_three hP hindex hPp hPc
   exact s16h_uniqueMax_of_noncyclic_three D h61 h63 hk hBp hBc hB inf_le_left
@@ -100,13 +68,13 @@ theorem s16h_condU_of_pRank_three (D : Data G) (h61 : UC6.R6_1 D) (h63 : UC6.R6_
   have hMs : D.M ≤ stabTil V₀ V :=
     le_stabTil h.hyp151.hyp125.pairFacts.le_normalizer
       h.hyp151.hyp125.pairFacts.le_normalizer₀
-  have hLx : conjSubgroup L x ≤ D.M := s16h_conjSubgroup_le_of_mem h.hyp151.le hx
+  have hLx : conjSubgroup L x ≤ D.M := WeakClosure81.nineTwoA_conjSubgroup_le_of_le h.hyp151.le hx
   have hLxY := le_preBarSub_barSub (M := D.M) (V₀ := V₀) hV hLx (hLx.trans hMs)
   obtain ⟨y, hyval, hyfix⟩ := (mem_preTil V₀ V hV _).1 hw
   have hY := s16c34_preBarSub_le_cElt (M := D.M) hV hyfix
   rw [hyval] at hY
-  exact s16h_uniqueMax_cent_of_cElt_three D h61 h63 h127 hk h.hyp16 (s16h_isPGroup_conj hPp x)
-    (s16h_not_isCyclic_conj hPc x) hwV hw0
-    ((s16h_conjSubgroup_mono hPL x).trans (hLxY.trans hY))
+  exact s16h_uniqueMax_cent_of_cElt_three D h61 h63 h127 hk h.hyp16 (s16c34_isPGroup_conj_v hPp x)
+    (s16c34_not_isCyclic_conj_v hPc x) hwV hw0
+    ((WeakClosure81.nineThree_conj_mono hPL x).trans (hLxY.trans hY))
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.C1PackC127Aux
 public import CFSG.Quasithin.Background.C1PackC127Act
 public import CFSG.Quasithin.Background.C1PackQuasi
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -55,7 +58,7 @@ theorem blockU_le_of_not_le_centralizer {U V K : Subgroup G} {c : G} (hKU : IsBl
   have hc : ∀ d ∈ ⁅V, K⁆, c * d * c⁻¹ ∈ ⁅V, K⁆ := by
     intro d hd
     have hN : K ≤ Subgroup.normalizer ((⁅K, V⁆ : Subgroup G) : Set G) :=
-      A3.le_normalizer_commutator_left K V
+      Subgroup.normalizer_commutator_ge_left K V
     rw [Subgroup.commutator_comm] at hN
     exact (Subgroup.mem_normalizer_iff.1 (hN hA4.mem_X) d).1 hd
   have hDeq := a4Data_eq_of_invariant hA4 hDW hD1 hc
@@ -110,7 +113,7 @@ theorem inf_centralizer_le_normalizer_block {X U V K : Subgroup G} (hX : CharTwo
   have hmemC : g * k * g⁻¹ * k⁻¹ ∈ X ⊓ Subgroup.centralizer (V : Set G) := by
     refine ⟨X.mul_mem (X.mul_mem (X.mul_mem hg.1 hkX) (X.inv_mem hg.1)) (X.inv_mem hkX), ?_⟩
     have h1 : k * g⁻¹ * k⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-      B6.conj_mem_centralizer_of_mem_normalizer hkN ((Subgroup.centralizer (V : Set G)).inv_mem hg.2)
+      conj_mem_centralizer_of_mem_normalizer hkN ((Subgroup.centralizer (V : Set G)).inv_mem hg.2)
     have h2 : g * k * g⁻¹ * k⁻¹ = g * (k * g⁻¹ * k⁻¹) := by group
     rw [h2]
     exact (Subgroup.centralizer (V : Set G)).mul_mem hg.2 h1
@@ -130,7 +133,7 @@ theorem isBlock2_of_a3Block {X T U K : Subgroup G} (hX : CharTwo X) (hT : IsSylo
   have hKX : K ≤ X := hKU.2.1.trans hUX
   have hYU : pCoreOf 2 X ≤ pCoreOf 2 U :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((B6.pCoreOf_two_le_of_isSylowTwoOf hT).trans hTU)
+      ((pCoreOf_le_of_isSylowTwoOf hT).trans hTU)
       (hUX.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X)
   have hVY' : VZ T X ≤ pCoreOf 2 X := fun x hx => (hVY hx).1

@@ -40,12 +40,12 @@ theorem spEnd_exists_conj_mem_zpowers {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   set E₂ : Subgroup (StatedSp 1 F) := (Subgroup.zpowers g₂).map (lam (0 : Fin 1)) with hE₂
   have hcard₁ : p ^ 1 ≤ Nat.card E₁ := by
     have h : Nat.card E₁ = p := by
-      rw [hE₁, Subgroup.card_map_of_injective (lam_injective (0 : Fin 1)), Nat.card_zpowers,
+      rw [hE₁, Subgroup.card_map_of_injective (LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective (0 : Fin 1)), Nat.card_zpowers,
         orderOf_eq_prime hg hg1]
     rw [h, pow_one]
   have hcard₂ : p ^ 1 ≤ Nat.card E₂ := by
     have h : Nat.card E₂ = p := by
-      rw [hE₂, Subgroup.card_map_of_injective (lam_injective (0 : Fin 1)), Nat.card_zpowers,
+      rw [hE₂, Subgroup.card_map_of_injective (LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective (0 : Fin 1)), Nat.card_zpowers,
         orderOf_eq_prime hg₂ hg₂1]
     rw [h, pow_one]
   obtain ⟨c₁, hc₁⟩ := hPlaneConj 1 E₁
@@ -77,7 +77,7 @@ theorem spEnd_exists_conj_mem_zpowers {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     exact hyE₁
   rw [hE₁] at hmemE₁
   obtain ⟨y', hy'zp, hy'eq⟩ := Subgroup.mem_map.mp hmemE₁
-  exact (lam_injective (0 : Fin 1)) hy'eq ▸ hy'zp
+  exact (LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective (0 : Fin 1)) hy'eq ▸ hy'zp
 
 private theorem spIncl_map_ringEquiv {m n : ℕ} {K : Type} [Field K] (σ : Fin m → Fin n)
     (φ : K ≃+* K) : (spIncl (K := K) σ).map φ = spIncl (K := K) σ := by

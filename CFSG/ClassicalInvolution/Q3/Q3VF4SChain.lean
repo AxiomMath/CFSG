@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3TY8
 public import CFSG.ClassicalInvolution.Q3.Q3VChainModel
 public import CFSG.ClassicalInvolution.Q3.Q3TY5
 public import CFSG.LieType.Chevalley.E7SupportedBruhat
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -89,7 +90,7 @@ theorem f4Chain3_of_nodes [Finite G] {Ω : Set (Subgroup G)} (hΩ : InClass3 Ω)
     · rw [commutatorElement_def]
       exact W₁₂.mul_mem (W₁₂.mul_mem (W₁₂.mul_mem ha hb) (W₁₂.inv_mem ha)) (W₁₂.inv_mem hb)
     rw [← hθr]
-    exact SpAdapt.range_le_commutator_aux θ
+    exact range_le_commutator_of_perfect θ
   have hSt : W₁₂ ≤ Subgroup.centralizer ({t} : Set G) := by
     rw [hjoin]
     exact sup_le hN₁ hN₂

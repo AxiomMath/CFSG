@@ -21,7 +21,7 @@ theorem s16k_transport_fix_ord_quot {Q : Type} [CommGroup Q] {p : ℕ} (hp : p.P
     (hne : ∃ w : Q, w ≠ 1) (hfix : ∀ w : Q, w ≠ 1 → ∃ g ∈ ρ.range, orderOf g = p ∧ g w = w) :
     ∀ x : Vtil V₀ V hV, x ≠ 1 → ∃ y ∈ lBar V₀ V hV L, orderOf y = p ∧ y x = x := by
   intro x _hx1
-  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   by_cases hxZ : x ∈ fixV (lBar V₀ V hV L)
   · obtain ⟨w, hw⟩ := hne
     obtain ⟨g, hg, hgp, hgw⟩ := hfix w hw
@@ -90,7 +90,7 @@ theorem s16k_transport_fix_nc_quot {Q : Type} [CommGroup Q] {p : ℕ} (hp : p.Pr
     ∀ x : Vtil V₀ V hV, x ≠ 1 → ∃ B : Subgroup (MulAut (Vtil V₀ V hV)),
       B ≤ Mbar D.M V₀ V hV ∧ IsPGroup p B ∧ ¬ IsCyclic ↥B ∧ ∀ b ∈ B, b x = x := by
   intro x _hx1
-  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   by_cases hxZ : x ∈ fixV (lBar V₀ V hV L)
   · obtain ⟨w, hw⟩ := hne
     obtain ⟨B₀, hB₀range, hB₀p, hB₀nc, _hB₀fix⟩ := hfix w hw

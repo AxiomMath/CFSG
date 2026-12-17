@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.Wreath
 public import CFSG.RankThree.PartTwo.Sec11.Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -49,16 +50,6 @@ theorem pow_three_eq_one_of_right_eq_one {y : W33} (hy : y.right = 1) : y ^ 3 = 
   exact RegularWreathProduct.ext h1 h2
 
 variable {G : Type*} [Group G]
-
-theorem mul_comm_of_mem_closure_pair {a b x y : G} (hab : a * b = b * a)
-    (hx : x ∈ Subgroup.closure ({a, b} : Set G)) (hy : y ∈ Subgroup.closure ({a, b} : Set G)) :
-    x * y = y * x := by
-  obtain ⟨i, j, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hab hx
-  obtain ⟨i', j', rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hab hy
-  have hc : Commute a b := hab
-  exact (Commute.mul_left
-    (Commute.mul_right (Commute.zpow_zpow_self a i i') (hc.zpow_zpow i j'))
-    (Commute.mul_right (hc.symm.zpow_zpow j i') (Commute.zpow_zpow_self b j j'))).eq
 
 theorem false_of_abelian_supplement {S : Subgroup W33} {d₁ d₂ : W33}
     (hS : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) (h12 : d₁ * d₂ = d₂ * d₁)

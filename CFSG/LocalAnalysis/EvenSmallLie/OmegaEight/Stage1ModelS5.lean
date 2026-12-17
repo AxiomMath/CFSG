@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1ModelElts
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.OmegaEight.ModelCert
 
 public section
 
@@ -28,15 +30,6 @@ theorem mem_enumAux (ok : List Bool → Bool) :
     · apply List.mem_append_right
       simp only [hb, ↓reduceIte]
       simpa using ih
-
-theorem getD_ofFn' {α : Type*} {m : ℕ} (f : Fin m → α) (x : α) {i : ℕ} (hi : i < m) :
-    (Array.ofFn f).getD i x = f ⟨i, hi⟩ := by
-  simp [Array.getD, hi]
-
-theorem toArray_getD (l : List Bool) (c : ℕ) : l.toArray.getD c false = l.getD c false := by
-  by_cases h : c < l.length
-  · simp [Array.getD, h]
-  · simp [Array.getD, h]
 
 @[expose] noncomputable def uAt (ε : Eps) (i : ℕ) : Array ℕ := (uListW ε).getD i #[]
 
@@ -151,7 +144,7 @@ theorem okPre_of_pairs {S : Array (Array ℕ)} {D : UCls} {l : List Bool}
       have hlast : l.getD (l.length - 1) false = true := by
         rw [List.getLast?_eq_getElem?] at hl
         simp [List.getD_eq_getElem?_getD, hl]
-      simp only [Bool.and_eq_true, allLt_iff, Bool.or_eq_true, Bool.not_eq_true', toArray_getD]
+      simp only [Bool.and_eq_true, allLt_iff, Bool.or_eq_true, Bool.not_eq_true', KC.O8.toArray_getD']
       refine ⟨h _ (by omega) _ (by omega) hlast hlast, fun c' hc' => ?_⟩
       by_cases hc'd : l.getD c' false = true
       · exact Or.inr (h _ (by omega) _ (by omega) hlast hc'd)
@@ -196,7 +189,7 @@ theorem S5_model {A : Subgroup (Equiv.Perm (Fin (deg ε)))} (hAU : A ≤ UQm ε)
         rcases SP_none hi hci with h | h
         · exact absurd h hne
         · exact absurd (hA2 _ hA) h
-    · simp only [selB, toArray_getD]
+    · simp only [selB, KC.O8.toArray_getD']
       obtain ⟨hc1, -, -, hne, -⟩ := SP_cls hi hci
       rw [hd c, hall hi hci]
       exact ⟨fun h => ⟨h.2, hne⟩, fun h => ⟨hc1, h.1⟩⟩
@@ -231,10 +224,10 @@ theorem S5_model {A : Subgroup (Equiv.Perm (Fin (deg ε)))} (hAU : A ≤ UQm ε)
       adjTW ε (uListW ε) (uClsW ε) c' c = true := by
     intro c hc c' hc' hcA hc'A
     have hT : ∀ c'' < nClsW (uClsW ε), (membersTabW (uClsW ε)).getD c'' [] =
-        membersOfW (uClsW ε) c'' := fun c'' h => getD_ofFn' _ _ h
+        membersOfW (uClsW ε) c'' := fun c'' h => ofFn_getD _ _ h
     have htab : adjTW ε (uListW ε) (uClsW ε) c' c =
         adjBW ε (uListW ε) (membersTabW (uClsW ε)) c' c := by
-      rw [adjTW, adjTabW, getD_ofFn' _ _ hc', getD_ofFn' _ _ hc]
+      rw [adjTW, adjTabW, ofFn_getD _ _ hc', ofFn_getD _ _ hc]
     rw [htab, adjBW, hT c' hc', hT c hc]
     simp only [List.all_eq_true]
     intro i hi i' hi'
@@ -271,9 +264,9 @@ theorem S5_model {A : Subgroup (Equiv.Perm (Fin (deg ε)))} (hAU : A ≤ UQm ε)
   obtain ⟨⟨⟨hlL, hlinv⟩, hla⟩, hlA⟩ := hfin
   have hrep := rep_permOfArr hlinv
   have ha : Rep (deg ε) (psiT ε 1) (psiM ε (Pi.single 0 1)) := by
-    rw [psiT_eq ε (by norm_num)]
+    rw [CertificateChecks.KernelO8.psiT_eq ε (by norm_num)]
     have := (rep_psiM (ε := ε) (Pi.single 0 1)).1
-    simpa [vecBits_single] using this
+    simpa [Chain.vecBits_single] using this
   refine ⟨permOfArr (deg ε) (lWord ε w), (memL_iff hrep.1).1 hlL, fun x hx => ?_, fun e => ?_⟩
   · by_cases hx1 : x = 1
     · rw [hx1, mul_one, mul_inv_cancel]

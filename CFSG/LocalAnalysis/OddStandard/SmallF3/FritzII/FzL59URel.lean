@@ -2,6 +2,8 @@ module
 
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL59Dict
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,45 +14,8 @@ open Subgroup CFSG.OddStandard.SmallF3.HarrisU33
 
 variable {G : Type} [Group G]
 
-theorem fz59u_fin3 (i : Fin 3) : i = 0 ∨ i = 1 ∨ i = 2 := by
-  fin_cases i <;> simp
-
-theorem fz59u_mem_R (b : Fin 3 → Fin 2 → G) (i : Fin 3) (k : Fin 2) : b i k ∈ fz59R b :=
-  subset_closure ⟨(i, k), rfl⟩
-
-theorem fz59u_cell_mem (b : Fin 3 → Fin 2 → G) (c : Fz59Cell) : fz59CellElt b c ∈ fz59R b := by
-  obtain ⟨i, k⟩ := c
-  fin_cases k
-  · exact fz59u_mem_R b i 0
-  · exact fz59u_mem_R b i 1
-  · exact mul_mem (fz59u_mem_R b i 0) (fz59u_mem_R b i 1)
-
-theorem fz59u_sq_mem_Z {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) (i : Fin 3) :
-    b i 0 ^ 2 ∈ fz59Z b := by
-  have h0 : b 0 0 ^ 2 ∈ fz59Z b := subset_closure (by simp)
-  have h1 : b 1 0 ^ 2 ∈ fz59Z b := subset_closure (by simp)
-  rcases fz59u_fin3 i with rfl | rfl | rfl
-  · exact h0
-  · exact h1
-  · rw [hb.sq_eq]
-    exact mul_mem h0 h1
-
-theorem fz59u_Z_sq {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) {z : G} (hz : z ∈ fz59Z b) :
-    z ^ 2 = 1 := by
-  rcases (fz59_mem_Z hb z).1 hz with rfl | rfl | rfl | rfl
-  · exact one_pow 2
-  all_goals rw [sq]; exact (hb.quat _).sq_mul_sq
-
 theorem fz59u_sq_mul {p q : G} (h : IsQ8Pair p q) : (p * q) ^ 2 = p ^ 2 :=
   h.mul_left.2.1.symm
-
-theorem fz59u_cell_sq {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) (c : Fz59Cell) :
-    fz59CellElt b c ^ 2 = b c.1 0 ^ 2 := by
-  obtain ⟨i, k⟩ := c
-  fin_cases k
-  · rfl
-  · exact (hb.quat i).2.1
-  · exact fz59u_sq_mul (hb.quat i)
 
 theorem fz59u_sq_mul_Z {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) {x z : G} (hx : x ∈ fz59R b)
     (hz : z ∈ fz59Z b) : (x * z) ^ 2 = x ^ 2 := by
@@ -93,18 +58,15 @@ theorem fz59u_s_sq {t s lam rho : G} {b : Fin 3 → Fin 2 → G} (h : Fz59Grid t
   rw [h.s_eq]
   exact fz59u_diag_sq h.rows 1
 
-theorem fz59u_inv_eq {x : G} (h : x ^ 2 = 1) : x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_right (by rw [← sq]; exact h)
-
 theorem fz59u_t_mem {t s lam rho : G} {b : Fin 3 → Fin 2 → G} (h : Fz59Grid t s lam rho b) :
     t ∈ fz59R b := by
   rw [h.t_eq]
-  exact mul_mem (mul_mem (fz59u_mem_R b 0 0) (fz59u_mem_R b 1 0)) (fz59u_mem_R b 2 0)
+  exact mul_mem (mul_mem (fz59d_b_mem_R b 0 0) (fz59d_b_mem_R b 1 0)) (fz59d_b_mem_R b 2 0)
 
 theorem fz59u_s_mem {t s lam rho : G} {b : Fin 3 → Fin 2 → G} (h : Fz59Grid t s lam rho b) :
     s ∈ fz59R b := by
   rw [h.s_eq]
-  exact mul_mem (mul_mem (fz59u_mem_R b 0 1) (fz59u_mem_R b 1 1)) (fz59u_mem_R b 2 1)
+  exact mul_mem (mul_mem (fz59d_b_mem_R b 0 1) (fz59d_b_mem_R b 1 1)) (fz59d_b_mem_R b 2 1)
 
 theorem fz59u_rev {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) :
     b 2 1 * (b 1 1 * b 0 1) = b 0 1 * b 1 1 * b 2 1 := by
@@ -142,7 +104,7 @@ theorem fz59u_z_mul {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) (i : Fin 3) :
     b i 0 ^ 2 * b (i - 1) 0 ^ 2 = b (i + 1) 0 ^ 2 := by
   have h01 : Commute (b 0 0 ^ 2) (b 1 0 ^ 2) :=
     ((hb.comm 0 1 (by decide) 0 0).pow_left 2).pow_right 2
-  rcases fz59u_fin3 i with rfl | rfl | rfl
+  rcases fin3_cases i with rfl | rfl | rfl
   · show b 0 0 ^ 2 * b 2 0 ^ 2 = b 1 0 ^ 2
     rw [hb.sq_eq, ← mul_assoc, (hb.quat 0).sq_mul_sq, one_mul]
   · show b 1 0 ^ 2 * b 0 0 ^ 2 = b 2 0 ^ 2
@@ -160,14 +122,6 @@ theorem fz59u_R_eq {b b' : Fin 3 → Fin 2 → G} (h1 : ∀ i k, b' i k ∈ fz59
     rintro _ ⟨⟨i, k⟩, rfl⟩
     exact h2 i k
 
-theorem fz59u_tr_inj {ω ω' : Fin 3 → Fin 3} (h : fz59Tr ω = fz59Tr ω') : ω = ω' := by
-  funext i
-  have hi : (i, ω i) ∈ fz59Tr ω' := by
-    rw [← h]
-    simp [fz59Tr]
-  simp [fz59Tr] at hi
-  exact hi.symm
-
 @[expose] def fz59uInv (b : Fin 3 → Fin 2 → G) : Fin 3 → Fin 2 → G :=
   fun i => ![b i 0, (b i 1)⁻¹]
 
@@ -180,11 +134,11 @@ theorem fz59u_frame_inv {t tau lam rho x₁ x₂ s : G} {b : Fin 3 → Fin 2 →
   have hR : fz59R (fz59uInv b) = fz59R b := by
     refine fz59u_R_eq (fun i k => ?_) (fun i k => ?_)
     · fin_cases k
-      · exact fz59u_mem_R b i 0
-      · exact inv_mem (fz59u_mem_R b i 1)
+      · exact fz59d_b_mem_R b i 0
+      · exact inv_mem (fz59d_b_mem_R b i 1)
     · fin_cases k
-      · exact fz59u_mem_R (fz59uInv b) i 0
-      · have := inv_mem (fz59u_mem_R (fz59uInv b) i 1)
+      · exact fz59d_b_mem_R (fz59uInv b) i 0
+      · have := inv_mem (fz59d_b_mem_R (fz59uInv b) i 1)
         simpa [fz59uInv] using this
   refine ⟨⟨fun i => fz59u_q8_inv (hF.grid.quat i), hF.grid.sq_eq, ?_, hF.grid.t_eq, ?_,
     hF.grid.lam_sq, ?_, ?_, hF.grid.rho_ord, ?_, hF.grid.lam_rho⟩, hF.s_cases,
@@ -197,7 +151,7 @@ theorem fz59u_frame_inv {t tau lam rho x₁ x₂ s : G} {b : Fin 3 → Fin 2 →
     · exact (h 1 0).inv_left
     · exact (h 1 1).inv_left.inv_right
   · show s = (b 0 1)⁻¹ * (b 1 1)⁻¹ * (b 2 1)⁻¹
-    calc s = s⁻¹ := (fz59u_inv_eq (fz59u_s_sq hF.grid)).symm
+    calc s = s⁻¹ := (sq_eq_one_inv (fz59u_s_sq hF.grid)).symm
       _ = (b 0 1 * b 1 1 * b 2 1)⁻¹ := by rw [hF.grid.s_eq]
       _ = (b 2 1 * (b 1 1 * b 0 1))⁻¹ := by rw [fz59u_rev hb]
       _ = (b 0 1)⁻¹ * (b 1 1)⁻¹ * (b 2 1)⁻¹ := by group
@@ -220,11 +174,11 @@ theorem fz59u_frame_inv {t tau lam rho x₁ x₂ s : G} {b : Fin 3 → Fin 2 →
 theorem fz59u_R_rel (b : Fin 3 → Fin 2 → G) : fz59R (fz59uRel b) = fz59R b := by
   refine fz59u_R_eq (fun i k => ?_) (fun i k => ?_)
   · fin_cases k
-    · exact fz59u_mem_R b i 0
-    · exact mul_mem (fz59u_mem_R b i 0) (fz59u_mem_R b i 1)
+    · exact fz59d_b_mem_R b i 0
+    · exact mul_mem (fz59d_b_mem_R b i 0) (fz59d_b_mem_R b i 1)
   · fin_cases k
-    · exact fz59u_mem_R (fz59uRel b) i 0
-    · have := mul_mem (inv_mem (fz59u_mem_R (fz59uRel b) i 0)) (fz59u_mem_R (fz59uRel b) i 1)
+    · exact fz59d_b_mem_R (fz59uRel b) i 0
+    · have := mul_mem (inv_mem (fz59d_b_mem_R (fz59uRel b) i 0)) (fz59d_b_mem_R (fz59uRel b) i 1)
       simpa [fz59uRel] using this
 
 theorem fz59u_frame_rel {t tau lam rho x₁ x₂ s : G} {b : Fin 3 → Fin 2 → G}
@@ -287,8 +241,8 @@ theorem fz59u_nrm_Z {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b)
     obtain ⟨z, hz, he⟩ := hΦ.1 n (i, 0)
     rw [← conj_pow]
     change (n : G) * b i 0 * (n : G)⁻¹ = _ at he
-    rw [he, fz59u_sq_mul_Z hb (fz59u_cell_mem b _) hz, fz59u_cell_sq hb]
-    exact fz59u_sq_mem_Z hb _
+    rw [he, fz59u_sq_mul_Z hb (fz59u_cell_mem b _) hz, fz59crit_cell_sq hb]
+    exact fz59d_zi_mem hb _
   intro w hw
   rcases (fz59_mem_Z hb w).1 hw with rfl | rfl | rfl | rfl
   · rw [mul_one, mul_inv_cancel]
@@ -302,7 +256,7 @@ theorem fz59u_cell_rel {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) (c : Fz59Ce
   fin_cases k
   · exact ⟨1, one_mem _, (mul_one _).symm⟩
   · exact ⟨1, one_mem _, (mul_one _).symm⟩
-  · refine ⟨b i 0 ^ 2, fz59u_sq_mem_Z hb i, ?_⟩
+  · refine ⟨b i 0 ^ 2, fz59d_zi_mem hb i, ?_⟩
     show b i 0 * (b i 0 * b i 1) = b i 1 * b i 0 ^ 2
     rw [(hb.quat i).mul_comm_sq, ← mul_assoc, ← sq]
 

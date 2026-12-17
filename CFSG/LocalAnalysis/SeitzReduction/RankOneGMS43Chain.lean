@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Group.Pointwise.Set.Card
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,10 +17,6 @@ variable {D : Type} [Group D]
 
 theorem commutatorElement_mul_right_eq (e a b : D) :
     ⁅e, a * b⁆ = ⁅e, b⁆ * ⁅b * e * b⁻¹, a⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem commutatorElement_eq_mul_inv_conj (x w : D) : ⁅x, w⁆ = x * (w * x * w⁻¹)⁻¹ := by
   simp only [commutatorElement_def]
   group
 

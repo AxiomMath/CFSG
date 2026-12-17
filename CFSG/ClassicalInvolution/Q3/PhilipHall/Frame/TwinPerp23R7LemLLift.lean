@@ -34,19 +34,10 @@ theorem isUniqueInvolution_secImage (hΩ : HypOmegaGen Ω) {J P : Subgroup G} (h
     IsUniqueInvolution (secImage (rLayerSub Ω A) P)
       (QuotientGroup.mk' (classicalInvolutionOddCore ↥(rLayerSub Ω A)) ⟨z, hzX⟩) := by
   have hzP := mem_sylow_of_isUniqueInvolution hΩ hJ hP hz
-  have h1 : IsUniqueInvolution P z := isUniqueInvolution_mono hz hP.1 hzP
+  have h1 : IsUniqueInvolution P z := AscL62.isUniqueInvolution_of_le hz hP.1 hzP
   have h2 := isUniqueInvolution_subgroupOf h1 hPX
   exact isUniqueInvolution_map_mk_of_odd
     (odd_natCard_inf (CFSG.ComponentClassification.OddCore.odd_card ↥(rLayerSub Ω A)) _) h2
-
-theorem natCard_map_mk_of_isPGroup {H : Type} [Group H] [Finite H] {N : Subgroup H} [N.Normal]
-    (hN : Odd (Nat.card N)) {B : Subgroup H} (hB : IsPGroup 2 ↥B) :
-    Nat.card ↥(B.map (QuotientGroup.mk' N)) = Nat.card ↥B := by
-  have h1 := natCard_map_mk_mul (N := N) B
-  have hBN : B ⊓ N = ⊥ := AscQuot.inf_eq_bot_of_isPGroup_of_odd N hB le_rfl (odd_natCard_inf hN B)
-  have h2 : N ⊓ B = ⊥ := by rw [inf_comm]; exact hBN
-  rw [h2] at h1
-  simpa using h1
 
 theorem secImage_ne_of_twin (hΩ : HypOmegaGen Ω) {K₁ K₂ P₁ P₂ : Subgroup G} (hK₁ : K₁ ∈ Ω)
     (hK₂ : K₂ ∈ Ω) (hP₁ : IsSylow2In P₁ K₁) (hP₂ : IsSylow2In P₂ K₂)
@@ -190,9 +181,9 @@ theorem perp_lift (hΩ : HypOmegaGen Ω) (hL1 : SecCoresTwoGroup Ω A) {K₁ K�
     rw [← e1]
     exact conj_mem_conjSub hzcore
   have hzn' : IsUniqueInvolution (tightCore (conjSub (n : G) K₁ ⊓ C)) ((n : G) * z * (n : G)⁻¹) :=
-    isUniqueInvolution_mono hzn ((tightCore_le _).trans inf_le_left) hzncore
+    AscL62.isUniqueInvolution_of_le hzn ((tightCore_le _).trans inf_le_left) hzncore
   have hR'z : R' ≤ Subgroup.centralizer ({(n : G) * z * (n : G)⁻¹} : Set G) :=
-    Sec6Gen.le_centralizer_of_le_normalizer' hzn' hR'N
+    T3.le_centralizer_of_le_normalizer' hzn' hR'N
   have hmem₂ : ∀ {K P : Subgroup G}, K ∈ Ω → IsSylow2In P K → P ≤ C →
       secImage X P = secImage X (tightCore (K ⊓ C)) := fun hK hP hPC =>
     secImage_syl_eq_core hK hP hPC (hL1 _ hK ⟨_, hP, hPC⟩)
@@ -213,11 +204,6 @@ theorem perp_lift (hΩ : HypOmegaGen Ω) (hL1 : SecCoresTwoGroup Ω A) {K₁ K�
     · rw [Set.mem_singleton_iff] at h
       subst h
       rw [hmem₂ hJ₀ hR'J₀ hR'C, ← hmem₂ hJ₀ (hP₂.conj (n : G)) hP₂nC, secImage_conj_eq hn]
-
-theorem le_rLayerSub_of_mem {R' : Subgroup G} (hR' : R' ∈ RSet Ω)
-    (hRC : R' ≤ Subgroup.centralizer (A : Set G)) : R' ≤ rLayerSub Ω A := by
-  unfold rLayerSub
-  exact le_iSup₂_of_le R' hR' (le_iSup (fun _ : R' ≤ Subgroup.centralizer (A : Set G) => R') hRC)
 
 end Lift
 

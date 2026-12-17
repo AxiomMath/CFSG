@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F918Z8Op0
 import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.Quasithin.Background.F918Z4bAut
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
 
 public section
 
@@ -20,7 +21,7 @@ theorem opx_card_mulAut_psl2 {K : Type} [Field K] [Finite K] {q : ℕ} (hq : q.P
       (n := 1) (by rw [hK, pow_one])).1
     exact (Nat.card_eq_one_iff_unique.mp h).1
   have hbij : Function.Bijective (pglAction K) :=
-    ⟨pglAction_injective_of_finite K, fun α =>
+    ⟨RankThree.PartTwo.Sec4.Item434CharThree.pglAction_injective K, fun α =>
       mem_range_pglAction_of_autFieldPart_eq_one (Subsingleton.elim _ _)⟩
   rw [← Nat.card_congr (Equiv.ofBijective _ hbij), pgl2_card_formula,
     psl2_card_formula K hodd, hK]

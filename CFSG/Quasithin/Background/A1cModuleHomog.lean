@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.A1cModuleBridge
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -42,7 +43,7 @@ theorem smul_mem_modFix (hTX : T ≤ Subgroup.normalizer (X : Set G))
   refine ⟨hW t ht c hc.1, fun x => ?_⟩
   change (x : G) • t • c = t • c
   rw [smul_smul_conj t (x : G) c]
-  have h1 : (t⁻¹ * (x : G) * t) • c = c := hc.2 ⟨_, inv_conj_mem_of_mem_normalizer (hTX ht) x.2⟩
+  have h1 : (t⁻¹ * (x : G) * t) • c = c := hc.2 ⟨_, Asc94.conj_mem_of_normalizer (hTX ht) x.2⟩
   rw [h1]
 
 @[expose] noncomputable def quotSmulHom (hTX : T ≤ Subgroup.normalizer (X : Set G))

@@ -17,11 +17,6 @@ namespace CFSG.ComponentClassification.Sol76.Sig
 
 open CFSG Subgroup CFSG.ComponentClassification.FooteLit
 
-theorem card_quot_center_eq_of_isSimpleGroup {K : Type*} [Group K] [IsSimpleGroup K]
-    (hK : ∃ a b : K, a * b ≠ b * a) : Nat.card (K ⧸ center K) = Nat.card K :=
-  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_isSimpleGroup hK)).trans
-    QuotientGroup.quotientBot).toEquiv
-
 theorem singleComponentCleanAt_HS :
     SingleComponentCleanAt (fun T _ => Blueprint.NativeSporadic.IsSporadic T .HS) := by
   refine singleComponentCleanAt_of_primePow 3 2 fun T _ _ hT hP => ⟨fun y K hy2 hK hq _ => ?_, ?_⟩
@@ -72,7 +67,7 @@ theorem singleComponentCleanAt_ON :
   · obtain ⟨e⟩ := hP
     rw [Nat.card_congr e.toEquiv]
     change ¬ 2 ^ (2 * 6) ∣ Nat.card Blueprint.NativeSporadic.ON
-    rw [Sporadic.ON.card_ON]
+    rw [CFSG.Sporadic.ON.card_ON_eq]
     norm_num
 
 theorem singleComponentCleanAt_McL :

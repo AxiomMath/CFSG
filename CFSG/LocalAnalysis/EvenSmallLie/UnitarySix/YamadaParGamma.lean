@@ -15,16 +15,6 @@ variable {Γ : Type*} [Group Γ] {W : Type*} [AddCommGroup W] [Module (ZMod 2) W
 
 @[expose] def maskList (mask : ℕ) : List ℕ := (List.range 4).filter fun m => mask.testBit m
 
-theorem toMat_zero8' : toMat 8 8 zero8 = 0 := by
-  ext r c
-  rw [toMat_apply, zero8, Matrix.zero_apply]
-  revert r c; decide
-
-theorem toMat_id8' : toMat 8 8 id8 = 1 := by
-  ext r c
-  rw [toMat_apply, id8, Matrix.one_apply]
-  revert r c; decide
-
 theorem toMat_eProdBits (mask : ℕ) :
     toMat 8 8 (eProdBits mask) = ((maskList mask).map fun m => toMat 8 8 (eBits m)).prod := by
   have key : ∀ (l : List ℕ) (acc : Array ℕ), toMat 8 8 (l.foldl (fun acc m =>
@@ -41,7 +31,7 @@ theorem toMat_eProdBits (mask : ℕ) :
           List.prod_cons, mul_assoc]
       · simp only [List.foldl_cons, hm, Bool.false_eq_true, ↓reduceIte]
         rw [ih, List.filter_cons_of_neg (by simpa using hm)]
-  rw [eProdBits, key, toMat_id8', one_mul, maskList]
+  rw [eProdBits, key, CFSG.EvenSmallLie.UnitarySix.YamadaPar.toMat_id8, one_mul, maskList]
 
 section SU
 
@@ -91,7 +81,7 @@ theorem c2_spec :
       toMat 8 8 (genBits 1) * toMat 8 8 (wordBits c2W1) =
         toMat 8 8 (eProdBits 8) * toMat 8 8 (genBits 0) * toMat 8 8 (eProdBits 11) *
           toMat 8 8 (genBits 0) * toMat 8 8 (wordBits c2W1) * toMat 8 8 (eProdBits 5) := by
-  have h := cCheck_eq_true
+  have h := CertificateChecks.Batch3300.cCheck_eq_true_2
   simp only [cCheck, c2Check, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨-, h1, h2⟩ := h
   refine ⟨?_, ?_⟩
@@ -139,7 +129,7 @@ theorem c1W_bound {z : ℕ} (hz : z < 4) {i : ℕ} (hi : i < 8) : ∀ p ∈ c1W 
 theorem c1_spec {z : ℕ} (hz : z < 4) (c : Fin 8) :
     candBlock z c = ((c1W z c).map fun p => n0M p.1 * toMat 8 8 (basisBits z p.2) * n1M p.1 +
       toMat 8 8 (basisBits z p.2)).sum := by
-  have h := cCheck_eq_true
+  have h := CertificateChecks.Batch3300.cCheck_eq_true_2
   simp only [cCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   have h1 := h.1 z hz c c.isLt
   rw [← toMat_basisBits, h1]
@@ -155,7 +145,7 @@ theorem c1_spec {z : ℕ} (hz : z < 4) (c : Fin 8) :
       rw [List.foldl_cons, ih, toMat_bxor, toMat_bxor, toMat_bmul, toMat_bmul, List.map_cons,
         List.sum_cons, add_assoc]
       rfl
-  rw [key, toMat_zero8', zero_add]
+  rw [key, CFSG.EvenSmallLie.UnitarySix.YamadaPar.toMat_zero8, zero_add]
 
 end SU
 

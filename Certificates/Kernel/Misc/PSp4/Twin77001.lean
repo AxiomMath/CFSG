@@ -6,6 +6,8 @@ public meta import CFSG.Fischer.Classification.PartIII.Beta.Data
 public import Certificates.Kernel.Misc.PSp4.Twin77001K
 public import CFSG.Certificates.Kernel.BfsPinAlg
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -53,22 +55,6 @@ theorem prods_spec : ∀ Ts : List (List Nat), (∀ T ∈ Ts, ∀ t ∈ T, Q t) 
       obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hp
       exact pc_Q (hT t ht) (ih2 q hq)
 
-theorem all_congr' {L : List Nat} {f g : Nat → Bool} (h : ∀ p ∈ L, f p = g p) :
-    L.all f = L.all g := by
-  induction L with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.all_cons, h a List.mem_cons_self,
-      ih (fun p hp => h p (List.mem_cons_of_mem _ hp))]
-
-theorem any_congr' {L : List Nat} {f g : Nat → Bool} (h : ∀ p ∈ L, f p = g p) :
-    L.any f = L.any g := by
-  induction L with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.any_cons, h a List.mem_cons_self,
-      ih (fun p hp => h p (List.mem_cons_of_mem _ hp))]
-
 theorem filter_unpack {L : List Nat} {f : Array Nat → Bool} {g : Nat → Bool}
     (h : ∀ p ∈ L, f (unpack 45 6 p) = g p) :
     (L.map (unpack 45 6)).filter f = (L.filter g).map (unpack 45 6) := by
@@ -86,7 +72,7 @@ theorem twin_eq {L : List Nat} (hL : ∀ p ∈ L, Q p) {t : Nat} (ht : Q t) :
     fun p hp => hL p (List.mem_filter.1 hp).1
   generalize L.filter (fun g => Nat.beq (pc g t) (pc t g)) = C at hCm ⊢
   rw [List.all_map]
-  apply all_congr'
+  apply CFSG.all_congr_mem
   intro a ha
   have qa := hCm a ha
   simp only [Function.comp_apply]
@@ -100,12 +86,12 @@ theorem twin_eq {L : List Nat} (hL : ∀ p ∈ L, Q p) {t : Nat} (ht : Q t) :
     rw [cmp' qab qab, id', eq' (pc_Q qab qab) pe_Q, eq' qab pe_Q, eq' qab ht])]
   rw [List.any_map]
   congr 1
-  apply any_congr'
+  apply CFSG.any_mem
   intro b hb
   have qb := hCm b (List.mem_filter.1 hb).1
   simp only [Function.comp_apply]
   rw [List.any_map]
-  apply any_congr'
+  apply CFSG.any_mem
   intro g hg
   have qg := hCm g hg
   simp only [Function.comp_apply]
@@ -115,25 +101,23 @@ theorem cover_eq {L ts : List Nat} (hL : ∀ p ∈ L, Q p) (hts : ∀ p ∈ ts, 
     invCoverCheckA 45 (L.map (unpack 45 6)) (ts.map (unpack 45 6)) = coverK L ts := by
   unfold invCoverCheckA coverK covF
   rw [List.all_map]
-  apply all_congr'
+  apply CFSG.all_congr_mem
   intro u hu
   have qu := hL u hu
   simp only [Function.comp_apply]
   unfold isInvolA
   rw [cmp' qu qu, id', eq' (pc_Q qu qu) pe_Q, eq' qu pe_Q, List.any_map]
   congr 1
-  apply any_congr'
+  apply CFSG.any_mem
   intro t ht
   have qt := hts t ht
   simp only [Function.comp_apply]
   rw [List.any_map]
-  apply any_congr'
+  apply CFSG.any_mem
   intro g hg
   have qg := hL g hg
   simp only [Function.comp_apply]
   rw [cmp' qg qt, cmp' qu qg, eq' (pc_Q qg qt) (pc_Q qu qg)]
-
-theorem lt_of_blt' {a b : Nat} (h : Nat.blt a b = true) : a < b := by simpa using h
 
 theorem prods_mem {x : Nat} (hx : x ∈ prodsP lvls) :
     ∃ a < 45, ∃ b < 32, ∃ c < 9, ∃ d < 2, x = el a b c d := by
@@ -191,7 +175,7 @@ theorem cover_ok : coverK (prodsP lvls) [TW 1, TW 0] = true := by
     unfold witOK at hcv
     rw [Bool.and_eq_true] at hcv
     obtain ⟨hj, heq⟩ := hcv
-    have hj' := lt_of_blt' hj
+    have hj' := CFSG.lt_of_blt hj
     generalize WC (((a * 32 + b) * 9 + c) * 2 + d) = w at hj' heq
     rw [List.any_eq_true]
     refine ⟨tOf (w % 2), ?_, ?_⟩
@@ -205,7 +189,6 @@ theorem cover_ok : coverK (prodsP lvls) [TW 1, TW 0] = true := by
 
 open CFSG.CGT.PushingUpLit.SolKNA CFSG.CGT.PushingUpLit.SolKNA.PSp4Twin
   CFSG.GH74.KGroups.NativeChecks CFSG.ComponentClassification.CatFactsSmall.PSp43 in
-open Certificates in
 theorem c77001 : (twinCheckA 45 (enumA QP45) (toA tw1) = true)
     ∧ (twinCheckA 45 (enumA QP45) (toA tw2) = true)
     ∧ (invCoverCheckA 45 (enumA QP45) (tws.map toA) = true) := by

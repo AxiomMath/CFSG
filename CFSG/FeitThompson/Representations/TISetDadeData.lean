@@ -16,7 +16,7 @@ theorem mem_normalizer_iff_conjInv_image_eq {g : G} :
     g ∈ Subgroup.normalizer A ↔ (fun x => g⁻¹ * x * g) '' A = A := by
   rw [← Subgroup.inv_mem_iff (H := Subgroup.normalizer A),
     Subgroup.mem_normalizer_iff_conj_image_eq,
-    Set.image_congr' (g := fun x => g⁻¹ * x * g) (fun x => by simp) (s := A)]
+    Set.image_congr' (g := fun x => g⁻¹ * x * g) rfl (fun x => by simp) (s := A)]
 
 namespace IsTIWithNormalizer
 
@@ -73,7 +73,7 @@ theorem isTIWithNormalizer_normalizer (hne : A.Nonempty) (h1 : (1 : G) ∉ A)
   normalizer_eq := rfl
   disjoint_conj_image g hg := by
     have key : (fun x => (g⁻¹)⁻¹ * x * g⁻¹) '' A = MulAut.conj g '' A :=
-      Set.image_congr' (fun x => by simp)
+      Set.image_congr' rfl (fun x => by simp)
     rcases hTI g⁻¹ with h | h
     · rw [key] at h
       exact absurd (Subgroup.mem_normalizer_iff_conj_image_eq.2 h) hg

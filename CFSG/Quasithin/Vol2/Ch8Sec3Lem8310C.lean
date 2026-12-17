@@ -8,6 +8,12 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Cor332
 public import CFSG.Quasithin.Vol2.Ch7Lem734Wr
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureRootQuotientClassesBasic
 public import CFSG.Quasithin.Vol2.Ch3T326H2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -126,7 +132,7 @@ theorem nine_dvd_card_autI_ch83X {T L I : Subgroup G} (hV : IsElemAbelian 2 (fsu
       exact Prod.ext (by simpa using h3) (by simp)
     rw [Subgroup.mem_bot, ← hi, hadef, ← map_zpow, h2, map_one]
   have h9 : Nat.card ↥(Subgroup.zpowers a ⊔ Subgroup.zpowers b) = 9 := by
-    rw [SBc15.card_sup_eq_mul_of_commute hcomm hdisj, Nat.card_zpowers, Nat.card_zpowers, ha3, hb3]
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hcomm hdisj, Nat.card_zpowers, Nat.card_zpowers, ha3, hb3]
   have hle : Subgroup.zpowers a ⊔ Subgroup.zpowers b ≤ (autI hV (ch83X T L z)).map (congrHom e) :=
     sup_le ((Subgroup.zpowers_le).mpr ha) ((Subgroup.zpowers_le).mpr hb)
   have h1 : 9 ∣ Nat.card ↥((autI hV (ch83X T L z)).map (congrHom e)) :=
@@ -232,7 +238,7 @@ theorem stmt8_3_10_of
       (h2.trans (Subgroup.relIndex_dvd_index_of_le hTK))⟩
   have hzn : Subgroup.centralizer ({z} : Set G) ≤
       Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) :=
-    Ch8310.le_normalizer_of_comm fun a ha b hb => by
+    le_normalizer_of_elementwise_commute fun a ha b hb => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       have hb' : Commute z b := Subgroup.mem_centralizer_iff.1 hb z rfl
       exact (hb'.zpow_left k).eq
@@ -254,7 +260,7 @@ theorem stmt8_3_10_of
   have hTX : T ≤ Subgroup.normalizer (ch83X T L z : Set G) := fun t ht => by
     have h1 : t ∈ Subgroup.normalizer
         ((fsuL0 T L ⊓ Subgroup.centralizer ({z} : Set G) : Subgroup G) : Set G) :=
-      E1.mem_normalizer_inf (hTM ht) (Subgroup.le_normalizer (hTz ht))
+      mem_normalizer_inf_of_mem (hTM ht) (Subgroup.le_normalizer (hTz ht))
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h1 ⊢
     rw [ch83X, E1.map_twoResidual, h1]
   have hU := lemma_1_2_7_three hyp.fsu.qtke hyp.fsu.simple hyp.fsu.nonabelian h37 h38 h39
@@ -312,8 +318,8 @@ theorem stmt8_3_10_of
     ⟨K, s, hsT, hsN, hKC, hKz, Ch8310.sl24_of_psl25 hK5⟩
   obtain ⟨e, he, hz, hez⟩ := exists_model_eW00 hyp hV hrow hz1 hzV
   have hA5 : Nonempty (OTwoQuot K ≃* alternatingGroup (Fin 5)) := by
-    obtain ⟨e₅⟩ := Ch8310.a5_of_psl25 hK5
-    exact ⟨(QuotientGroup.quotientMulEquivOfEq (BlueprintB2.pCore_eq_open_pCore 2 ↥K).symm).trans
+    obtain ⟨e₅⟩ := QuasithinUnique.Setup.Family.alternating_five_of_model_five hK5
+    exact ⟨(QuotientGroup.quotientMulEquivOfEq (GH74.QTGen4.Recog.G23.open_pCore_eq 2 ↥K).symm).trans
       e₅⟩
   have hB : ch83X T L z ⊔ (T ⊓ ch83Kz T L z) ≤ fsuM T L :=
     sup_le hXM (inf_le_left.trans hTM)
@@ -324,13 +330,13 @@ theorem stmt8_3_10_of
   have h1b : IsHStar T (fsuM T L) (ch83Kz T L z ⊔ T) := by
     refine ⟨hInH, hKzTM, fun Y hY hYH hYM => ?_⟩
     have hsY : s ∈ Subgroup.normalizer ((Y ⊓ ch83Kz T L z : Subgroup G) : Set G) :=
-      E1.mem_normalizer_inf (Subgroup.le_normalizer (hY.1 hsT)) hsKz
+      mem_normalizer_inf_of_mem (Subgroup.le_normalizer (hY.1 hsT)) hsKz
     rcases hdich (Y ⊓ ch83Kz T L z) (inf_le_inf_right _ hY.1) inf_le_right hsY with h | h
     · exact le_antisymm hYH (sup_le (h.trans inf_le_left) hY.1)
     · exact absurd (Ch8310.le_of_inf_le hTKzN hY.1 hYH (h.trans hB) hTM) hYM
   have h1c : ch83X T L z ⊔ (T ⊓ ch83Kz T L z) = ch83Kz T L z ⊓ fsuM T L := by
     have hsKM : s ∈ Subgroup.normalizer ((ch83Kz T L z ⊓ fsuM T L : Subgroup G) : Set G) :=
-      E1.mem_normalizer_inf hsKz (Subgroup.le_normalizer (hTM hsT))
+      mem_normalizer_inf_of_mem hsKz (Subgroup.le_normalizer (hTM hsT))
     rcases hdich (ch83Kz T L z ⊓ fsuM T L) (le_inf inf_le_right (inf_le_left.trans hTM))
         inf_le_left hsKM with h | h
     · exact absurd (h.trans inf_le_right) hKzM
@@ -355,14 +361,14 @@ theorem stmt8_3_10_of
       (sup_le hL0M hTM)
   have hTKzS : T ⊓ ch83Kz T L z ≤ ch83S T L z :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_right)
-      (sup_le hXN fun t ht => E1.mem_normalizer_inf (Subgroup.le_normalizer ht) (hTKzN ht))
+      (sup_le hXN fun t ht => mem_normalizer_inf_of_mem (Subgroup.le_normalizer ht) (hTKzN ht))
       (hyp.fsu.sylow.1.to_le inf_le_left)
   have hST : ch83S T L z ≤ T := pCoreOf_le_of_isSylowIn (hTsyl _ le_sup_right)
   have hSKz : ch83S T L z ≤ Subgroup.normalizer (ch83Kz T L z : Set G) := hST.trans hTKzN
   have h3 : IsSylowIn 2 (ch83S T L z) (ch83Kz T L z ⊔ ch83S T L z) := by
     refine ⟨le_sup_right, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _, ?_⟩
     rw [sup_comm,
-      CFSG.ShultStronglyClosedTI.LinearChain.RootQuotientClasses.relIndex_sup_eq_relIndex hSKz,
+      relIndex_sup_eq_relIndex hSKz,
       ← Subgroup.inf_relIndex_right]
     have heq : ch83S T L z ⊓ ch83Kz T L z = T ⊓ ch83Kz T L z :=
       le_antisymm (inf_le_inf_right _ hST) (le_inf hTKzS inf_le_right)

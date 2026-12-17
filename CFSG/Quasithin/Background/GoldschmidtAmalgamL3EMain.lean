@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3EOmega
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3KGap
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -26,14 +30,14 @@ omit [Finite D] in
 theorem comm_KK_normal (_c : Ctx A B z V) {x n : D} (hx : x ∈ B) (hn : n ∈ ⁅Ksub A B, Ksub A B⁆) :
     x * n * x⁻¹ ∈ ⁅Ksub A B, Ksub A B⁆ := by
   have hK : conjSub x (Ksub A B) = Ksub A B :=
-    conjSub_eq_of_mem_normalizer (le_normalizer_coreIn _ _ hx)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_coreIn _ _ hx)
   have hN : conjSub x ⁅Ksub A B, Ksub A B⁆ = ⁅Ksub A B, Ksub A B⁆ := by
     unfold conjSub
     rw [Subgroup.map_commutator]
     unfold conjSub at hK
     rw [hK]
   have hmem : x ∈ Subgroup.normalizer ((⁅Ksub A B, Ksub A B⁆ : Subgroup D) : Set D) :=
-    mem_normalizer_of_conjSub_eq hN
+    SBc13.mem_normalizer_of_conjSub_eq_self hN
   exact (Subgroup.mem_normalizer_iff.mp hmem n).mp hn
 
 end Ctx
@@ -50,9 +54,9 @@ theorem comm_mem_zpowers {m : D} (hm : m ∈ Msub A B V) (hP : ∀ q ∈ pCoreOf
   have hwQ := c.W_le_Q hw
   have hkQ := c.K_le_Q hk
   have hmK : m ∈ Ksub A B := c.M_le_K hm
-  have h1 : ⁅m, w⁆ = 1 := comm_eq_one_iff.mpr ((c.mem_M_iff.mp hm).2 w hw).symm
+  have h1 : ⁅m, w⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr ((c.mem_M_iff.mp hm).2 w hw).symm
   have h2 : ⁅m, w * k⁆ = ⁅m, k⁆ := by
-    rw [comm_mul_right, h1, one_mul]
+    rw [commutatorElement_mul_right', h1, one_mul]
     exact c.conj_V (hP k hkQ) hwQ
   rw [h2]
   let N₂ : Subgroup D := conjClosure V B ⊓ ⁅Ksub A B, Ksub A B⁆
@@ -77,20 +81,20 @@ theorem centerQ_of_Z2 {m : D} (hm : m ∈ Msub A B V) (hP : ∀ q ∈ pCoreOf 2 
   have hm' : g.a⁻¹ * m * g.a⁻¹⁻¹ ∈ Msub A B V := c.M_normal (A.inv_mem g.a_mem) hm
   have hP' : ∀ q' ∈ pCoreOf 2 A, ⁅g.a⁻¹ * m * g.a⁻¹⁻¹, q'⁆ ∈ V := by
     intro q' hq'
-    have e := conj_comm g.a⁻¹ m (g.a * q' * g.a⁻¹)
-    have hq'' : g.a * q' * g.a⁻¹ ∈ pCoreOf 2 A := pCoreOf_conj_mem g.a_mem hq'
+    have e := conj_commutatorElement_eq g.a⁻¹ m (g.a * q' * g.a⁻¹)
+    have hq'' : g.a * q' * g.a⁻¹ ∈ pCoreOf 2 A := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj g.a_mem hq'
     have e2 : g.a⁻¹ * (g.a * q' * g.a⁻¹) * g.a⁻¹⁻¹ = q' := by group
     rw [e2] at e
     rw [← e]
     exact c.V_normal (A.inv_mem g.a_mem) (hP _ hq'')
   have hs := g.comm_mem_zpowers hm hP q hq
-  have hq₂ : g.a⁻¹ * q * g.a⁻¹⁻¹ ∈ pCoreOf 2 A := pCoreOf_conj_mem (A.inv_mem g.a_mem) hq
+  have hq₂ : g.a⁻¹ * q * g.a⁻¹⁻¹ ∈ pCoreOf 2 A := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (A.inv_mem g.a_mem) hq
   have hs' := g.comm_mem_zpowers hm' hP' _ hq₂
-  have e := conj_comm g.a⁻¹ m q
+  have e := conj_commutatorElement_eq g.a⁻¹ m q
   rw [← e] at hs'
   have hs1 : ⁅m, q⁆ = 1 := by
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hs
-    rcases zpow_eq_one_or_self c.hyp.natural.z_sq k with h | h
+    rcases zpow_sq_eq c.hyp.natural.z_sq k with h | h
     · rw [← hk, h]
     · exfalso
       rw [← hk, h] at hs'
@@ -98,10 +102,10 @@ theorem centerQ_of_Z2 {m : D} (hm : m ∈ Msub A B V) (hP : ∀ q ∈ pCoreOf 2 
       rw [g.ainv_conj_z] at hz₂
       have hz₂' : g.z₂ ∈ Subgroup.zpowers z := hz₂
       obtain ⟨k', hk'⟩ := Subgroup.mem_zpowers_iff.mp hz₂'
-      rcases zpow_eq_one_or_self c.hyp.natural.z_sq k' with h5 | h5
+      rcases zpow_sq_eq c.hyp.natural.z_sq k' with h5 | h5
       · rw [h5] at hk'; exact g.z₂_ne_one hk'.symm
       · rw [h5] at hk'; exact g.z₂_ne_z hk'.symm
-  exact (comm_eq_one_iff.mp hs1).symm
+  exact (commutatorElement_eq_one_iff_mul_comm.mp hs1).symm
 
 include g in
 theorem M_le_V : Msub A B V ≤ V := by

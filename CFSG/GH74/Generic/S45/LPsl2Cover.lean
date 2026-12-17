@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.LinearPerfect
 public import CFSG.GH74.Generic.S45.LQData
 public import CFSG.GH74.Generic.S45.LSporCommon
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -69,7 +71,7 @@ theorem exists_mulEquiv_sl_two_of_center_ne_bot {K : Type} [Group K] [Finite K]
     ext x
     have h1 : x ∈ β.ker ↔
         φ x ∈ (StatedScalars (Fin 2) F).subgroupOf (StatedSL 2 F) := by
-      rw [← ker_comp_mk' _ e.symm]
+      rw [← ker_mulEquiv_comp_mk _ e.symm]
       rfl
     rw [h1, ← CFSG.Assembly.LowTwoRank.map_center_eq_statedScalars]
     exact ⟨fun ⟨y, hy, hxy⟩ => (φ.injective hxy) ▸ hy, fun hx => ⟨x, hx, rfl⟩⟩
@@ -136,7 +138,7 @@ theorem Hyp1310.false_of_center_ne_bot_psl2 {K : Type} [Group K] [Finite K] {y :
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subtype.ext (Subgroup.mem_center_iff.1 hvc g)
-  rw [center_eq_bot_of_simple_nonab hLs hLnab, Subgroup.mem_bot] at hvz
+  rw [center_eq_bot_of_simple' hLs hLnab, Subgroup.mem_bot] at hvz
   have hv1 : v = 1 := congrArg Subtype.val hvz
   rw [hv1, orderOf_one] at hv
   omega

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapN9Defs
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -15,7 +17,7 @@ variable {P : Type} [Group P]
 
 private theorem mem_zStar_iff (z : P) :
     z ∈ Open.fusionZStar P ↔ ∀ p : P, (p * z)⁻¹ * (z * p) ∈ pPrimeCore 2 P := by
-  rw [Sol78.fusionZStar_eq_comap, mem_comap, Subgroup.mem_center_iff]
+  rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap, Subgroup.mem_center_iff]
   constructor
   · intro h p
     have := h (QuotientGroup.mk p)
@@ -94,7 +96,7 @@ private theorem lift_fixed [Finite P] (x : MulAut P) (hx : x * x = 1) (g₁ : P)
   set O := pPrimeCore 2 P with hO
   have hcen : ∀ y : P ⧸ O, y * QuotientGroup.mk' O z = QuotientGroup.mk' O z * y := by
     have h := hzZ
-    rw [Sol78.fusionZStar_eq_comap, mem_comap] at h
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at h
     exact Subgroup.mem_center_iff.mp h
   have hcomm : ∀ y : P ⧸ O, Commute y (QuotientGroup.mk' O z) := hcen
   obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g₁).ne'
@@ -246,7 +248,7 @@ private theorem exists_good_involution {P : Type} [Group P] [Finite P] {L : Subg
   intro huZ
   apply hu1
   have hR : (pPrimeCore 2 P).comap L.subtype ≤ pPrimeCore 2 ↥L := by
-    apply le_pPrimeCore_of_normal_coprime
+    apply LocalAnalysis.ComponentInitial.le_pPrimeCore
     · exact Subgroup.Normal.comap inferInstance L.subtype
     · have hd := Subgroup.card_comap_dvd_of_injective (pPrimeCore 2 P) L.subtype
         L.subtype_injective
@@ -276,16 +278,6 @@ section Generation
     (∀ g : S, τ g = g → Odd (orderOf g) → g ∈ Ghat) →
     (∀ g : S, (MulAut.conj ε * τ) g = g → Odd (orderOf g) → g ∈ Ghat) → Ghat = ⊤
 
-private theorem comm_mul_central {Q : Type*} [Group Q] {a b c d : Q}
-    (hc : ∀ y, c * y = y * c) (hd : ∀ y, d * y = y * d) : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have e1 : a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹ =
-      a * (c * (b * d) * c⁻¹) * a⁻¹ * (b * d)⁻¹ := by group
-  have e2 : c * (b * d) * c⁻¹ = b * d := by rw [hc (b * d)]; group
-  have e3 : a * (b * d) * a⁻¹ * (b * d)⁻¹ = a * b * (d * a⁻¹ * d⁻¹) * b⁻¹ := by group
-  have e4 : d * a⁻¹ * d⁻¹ = a⁻¹ := by rw [hd a⁻¹]; group
-  rw [e1, e2, e3, e4]
-
 private theorem eq_top_of_map_eq_top {P : Type} [Group P] [Group.IsPerfect P] (G : Subgroup P)
     (hO : pPrimeCore 2 P ≤ G)
     (hG : G.map (QuotientGroup.mk' (Open.fusionZStar P)) = ⊤) : G = ⊤ := by
@@ -302,7 +294,7 @@ private theorem eq_top_of_map_eq_top {P : Type} [Group P] [Group.IsPerfect P] (G
   have hcen : ∀ z ∈ Open.fusionZStar P, ∀ y : P ⧸ pPrimeCore 2 P,
       QuotientGroup.mk' (pPrimeCore 2 P) z * y = y * QuotientGroup.mk' (pPrimeCore 2 P) z := by
     intro z hz y
-    rw [Sol78.fusionZStar_eq_comap, mem_comap] at hz
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap] at hz
     exact (Subgroup.mem_center_iff.mp hz y).symm
   have hcomm : ⁅(⊤ : Subgroup P), ⊤⁆ ≤ G := by
     rw [Subgroup.commutator_le]
@@ -312,7 +304,7 @@ private theorem eq_top_of_map_eq_top {P : Type} [Group P] [Group.IsPerfect P] (G
     have key : QuotientGroup.mk' (pPrimeCore 2 P) ⁅g₁ * z₁, g₂ * z₂⁆ =
         QuotientGroup.mk' (pPrimeCore 2 P) ⁅g₁, g₂⁆ := by
       rw [map_commutatorElement, map_commutatorElement, map_mul, map_mul]
-      exact comm_mul_central (hcen z₁ hz₁) (hcen z₂ hz₂)
+      exact commutatorElement_mul_central_central (hcen z₁ hz₁) (hcen z₂ hz₂)
     have hmem : (⁅g₁, g₂⁆)⁻¹ * ⁅g₁ * z₁, g₂ * z₂⁆ ∈ pPrimeCore 2 P :=
       QuotientGroup.eq.mp key.symm
     have hg : ⁅g₁, g₂⁆ ∈ G := by

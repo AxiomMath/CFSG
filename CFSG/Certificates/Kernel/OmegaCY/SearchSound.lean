@@ -5,16 +5,12 @@ public import Mathlib.Tactic.IntervalCases
 
 namespace CFSG.KC.OmegaCY
 
-theorem ss_bIf (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem ss_allR {n : ℕ} {f : ℕ → Bool} (h : allR n f = true) : ∀ i < n, f i = true := by
   induction n with
   | zero => intro i hi; omega
   | succ n ih =>
     intro i hi
-    have h' : (f n && allR n f) = true := (cy_bAndD _ _).symm.trans h
+    have h' : (f n && allR n f) = true := (C690.gcBA _ _).symm.trans h
     rw [Bool.and_eq_true] at h'
     rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
     · exact ih h'.2 i hi
@@ -24,14 +20,14 @@ theorem ss_anyR {n : ℕ} {f : ℕ → Bool} (h : anyR n f = true) : ∃ i < n, 
   induction n with
   | zero => exact absurd h Bool.false_ne_true
   | succ n ih =>
-    have h' : (if f n = true then true else anyR n f) = true := (ss_bIf _ _ _).symm.trans h
+    have h' : (if f n = true then true else anyR n f) = true := (KS.ON.bIfE _ _ _).symm.trans h
     by_cases hf : f n = true
     · exact ⟨n, by omega, hf⟩
     · rw [ite_eq_right hf] at h'
       obtain ⟨i, hi, h⟩ := ih h'
       exact ⟨i, by omega, h⟩
 
-theorem ss_lane (c i : ℕ) : lane c i = c / 2 ^ (7 * i) % 128 := by
+public theorem ss_lane (c i : ℕ) : lane c i = c / 2 ^ (7 * i) % 128 := by
   change (c >>> (7 * i)) &&& (2 ^ 7 - 1) = _
   rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
 
@@ -91,7 +87,7 @@ theorem ss_level {tab c : Nat} (hc : c < 2 ^ 49)
     change goal2 tab (c % 2 ^ 49) = true at h
     rw [Nat.mod_eq_of_lt hc] at h
     unfold goal2 at h
-    simp only [ss_bIf] at h
+    simp only [KS.ON.bIfE] at h
     split_ifs at h with h32 h96 h104
     · exact ⟨32, by norm_num, h32⟩
     · exact ⟨96, by norm_num, h96⟩
@@ -103,9 +99,9 @@ theorem ss_level {tab c : Nat} (hc : c < 2 ^ 49)
     have hm7 : m < 7 := by omega
     rw [ssG_succ] at h
     unfold lvl at h
-    rw [ss_bIf] at h
+    rw [KS.ON.bIfE] at h
     split_ifs at h with hcut
-    · rw [cy_bAndD, Bool.and_eq_true] at hcut
+    · rw [C690.gcBA, Bool.and_eq_true] at hcut
       obtain ⟨hm6, hg⟩ := hcut
       have e6 : m = 6 := Nat.eq_of_beq_eq_true hm6
       subst e6
@@ -123,7 +119,7 @@ theorem ss_level {tab c : Nat} (hc : c < 2 ^ 49)
           ssG tab d (m + 1) (c % 2 ^ (7 * (m + 1))), true) = true := by
         rw [← ss_step c m, ← hcv]
         exact hv'
-      rw [ss_bIf, ite_eq_left (hst m hm7)] at hv''
+      rw [KS.ON.bIfE, ite_eq_left (hst m hm7)] at hv''
       exact ih (m + 1) (by omega) hv''
 
 public section

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4O6
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4Seven
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4SL2
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4Q
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -36,9 +38,6 @@ theorem mem_of_relIndex_le_two_of_odd {G : Type*} [Group G] [Finite G] {Γ O : S
   exact hsq _ (O.pow_mem hxO _)
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-
-theorem finite_glv : Finite (V ≃ₗ[ZMod 2] V) :=
-  Finite.of_injective (fun f : V ≃ₗ[ZMod 2] V => (f : V → V)) DFunLike.coe_injective
 
 omit [Finite V] in
 theorem normal_subgroupOf {N Γ : Subgroup (V ≃ₗ[ZMod 2] V)} (hNΓ : N ≤ Γ)
@@ -107,7 +106,7 @@ theorem fstar_of_concl4 (h : G112Concl4 Γ) :
   rfl
 
 theorem no7_of_concl7 (h : G112Concl7 Γ X) : ∀ g ∈ Γ, g ^ 7 = 1 → g = 1 := by
-  have := finite_glv (V := V)
+  have := finite_gl (V := V)
   obtain ⟨-, ⟨φ⟩, -⟩ := h
   obtain ⟨eA⟩ := nonempty_sl2_four_mulEquiv
   intro g hg h7
@@ -142,7 +141,7 @@ theorem fstar_of_concl11 (h : G112Concl11 Γ) :
   norm_num
 
 theorem no7_of_concl12 (h : G112Concl12 Γ X) : ∀ g ∈ Γ, g ^ 7 = 1 → g = 1 := by
-  have := finite_glv (V := V)
+  have := finite_gl (V := V)
   obtain ⟨-, x, L, -, hLΓ, hF, hinf, hc, -, ⟨φ, -, -⟩, -⟩ := h
   set Lx := L.map (MulAut.conj x).toMonoidHom with hLx
   have hLxΓ : Lx ≤ Γ := by
@@ -167,11 +166,11 @@ theorem false_of_list2 (hG111 : G111Hyp B Γ v₁ W X X₀) (hfix : G11.G112Conc
     (hΓN : Γ ≤ Subgroup.normalizer (N : Set (V ≃ₗ[ZMod 2] V))) (hne : N ≠ ⊥)
     (hbig : 2661120 < Nat.card N) (h7 : 7 ∣ Nat.card N) (h3 : L1294Q.Normal3 N) : False := by
   classical
-  have := finite_glv (V := V)
+  have := finite_gl (V := V)
   have hle : Nat.card N ≤ Nat.card Γ := Subgroup.card_le_of_le hNΓ
   have hF : ∀ (_ : IsSimpleGroup ↥(genFittingFStar ↥Γ)), 3 < Nat.card (genFittingFStar ↥Γ) →
       Nat.card N = Nat.card (genFittingFStar ↥Γ) := fun hS h3F =>
-    eq_of_le_of_normal3 hNΓ h3 (A7Mod.genFittingFStar_normal' _)
+    eq_of_le_of_normal3 hNΓ h3 (G11.SzG11S.B5b.fstar_normal _)
       (L1294F.genFittingFStar_le_of_normal hS (normal_subgroupOf hNΓ hΓN)
         (subgroupOf_ne_bot hNΓ hne)) h3F
   rcases hfix with ((h1 | h2 | h3' | h4 | h5 | h6 | h7' | h8 | h9 | h10 | h11 | h12 | h13) |
@@ -223,7 +222,7 @@ theorem of_list3 {Q : Type} [Group Q] (hSeven : G112ConclSeven) (hG111 : G111Hyp
     G112Concl4 Γ ∨ (G112Concl5 B Γ ∧
       Nonempty (Q ≃* Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) ∧ N.relIndex Γ ≤ 2) := by
   classical
-  have := finite_glv (V := V)
+  have := finite_gl (V := V)
   have hle : Nat.card N ≤ Nat.card Γ := Subgroup.card_le_of_le hNΓ
   have hdvdΓ : Nat.card N ∣ Nat.card Γ := Subgroup.card_dvd_of_le hNΓ
   have h7 : 7 ∣ Nat.card N := (seven_dvd_of_card hL).trans (Subgroup.card_dvd_of_le hLN)
@@ -304,10 +303,10 @@ theorem of_list3 {Q : Type} [Group Q] (hSeven : G112ConclSeven) (hG111 : G111Hyp
       rw [← hc, ← hN'c]
       exact Subgroup.card_dvd_of_le hFN
     rcases hcls with ⟨-, hc', h3⟩ | ⟨hc', h3⟩ | hcN
-    · have := eq_of_le_of_normal3 hNΓ h3 (A7Mod.genFittingFStar_normal' _) hFN
+    · have := eq_of_le_of_normal3 hNΓ h3 (G11.SzG11S.B5b.fstar_normal _) hFN
         (by rw [hc]; norm_num)
       omega
-    · have := eq_of_le_of_normal3 hNΓ h3 (A7Mod.genFittingFStar_normal' _) hFN
+    · have := eq_of_le_of_normal3 hNΓ h3 (G11.SzG11S.B5b.fstar_normal _) hFN
         (by rw [hc]; norm_num)
       omega
     · exact absurd (h504.trans hcN) (by decide)

@@ -1,8 +1,8 @@
 module
 
 public import CFSG.Sporadic.HN.Local.Labels
-public import CFSG.Sporadic.HN.Local.AltCertificate
 public import Certificates.Certificate3166
+public import Certificates.Kernel.HNLocal.Facts
 
 set_option maxRecDepth 100000
 
@@ -63,8 +63,8 @@ theorem card_Jd : Nat.card (J dHN) = 273030912000000 :=
 theorem Hx_le : Hx ≤ stabHN := by
   rw [Subgroup.closure_le]
   rintro _ (rfl | rfl)
-  · exact alt_certificate.1
-  · exact alt_certificate.2.1
+  · exact CertificateChecks.KernelHNLocal.facts6097.1
+  · exact CertificateChecks.KernelHNLocal.facts6097.2.1
 
 noncomputable abbrev wSet : Set (Vec dHN) := Set.range hnW
 
@@ -76,8 +76,8 @@ theorem Hx_mapsTo : ∀ h ∈ Hx, ∀ v ∈ wSet, h • v ∈ wSet := by
   | mem g hg =>
     rintro _ ⟨k, rfl⟩
     rcases hg with rfl | rfl
-    · exact ⟨pi2 k, (alt_certificate.2.2.2.1 k).symm⟩
-    · exact ⟨pi3 k, (alt_certificate.2.2.2.2.1 k).symm⟩
+    · exact ⟨pi2 k, (CertificateChecks.KernelHNLocal.facts6097.2.2.2.1 k).symm⟩
+    · exact ⟨pi3 k, (CertificateChecks.KernelHNLocal.facts6097.2.2.2.2.1 k).symm⟩
   | one => intro v hv; simpa using hv
   | mul a b _ _ ha hb => intro v hv; rw [mul_smul]; exact ha _ (hb v hv)
   | inv a _ ha => exact inv_mapsTo_of_finite wSet_finite ha
@@ -88,7 +88,7 @@ theorem Hx_mapsTo : ∀ h ∈ Hx, ∀ v ∈ wSet, h • v ∈ wSet := by
 
 @[expose] noncomputable def wEquiv : Fin 462 ≃ wSub :=
   Equiv.ofBijective (fun _k => ⟨hnW _k, _k, rfl⟩)
-    ⟨fun _j _k e => alt_certificate.2.2.1 (congrArg Subtype.val e), fun ⟨_, _k, rfl⟩ => ⟨_k, rfl⟩⟩
+    ⟨fun _j _k e => CertificateChecks.KernelHNLocal.facts6097.2.2.1 (congrArg Subtype.val e), fun ⟨_, _k, rfl⟩ => ⟨_k, rfl⟩⟩
 
 @[expose] noncomputable def phiW : Hx →* Perm (Fin 462) :=
   wEquiv.symm.permCongrHom.toMonoidHom.comp (MulAction.toPermHom Hx wSub)
@@ -103,7 +103,7 @@ theorem hnW_phiW (h : Hx) (k : Fin 462) :
 
 theorem phiW_eq {h : Hx} {σ : Fin 462 → Fin 462}
     (hσ : ∀ k, (h : J dHN) • hnW k = hnW (σ k)) (k : Fin 462) : phiW h k = σ k :=
-  alt_certificate.2.2.1 (by rw [hnW_phiW, hσ])
+  CertificateChecks.KernelHNLocal.facts6097.2.2.1 (by rw [hnW_phiW, hσ])
 
 @[expose] noncomputable def xH : Hx := ⟨wG 2, Subgroup.subset_closure (Set.mem_insert _ _)⟩
 
@@ -125,14 +125,14 @@ theorem closure_xyH : Subgroup.closure ({xH, yH} : Set Hx) = ⊤ := by
 
 theorem labP_xH (k : Fin 462) :
     labP (phiW xH k) = pOne • labP k := by
-  have e : phiW xH k = pi2 k := phiW_eq (h := xH) (σ := pi2) (fun k => alt_certificate.2.2.2.1 k) k
+  have e : phiW xH k = pi2 k := phiW_eq (h := xH) (σ := pi2) (fun k => CertificateChecks.KernelHNLocal.facts6097.2.2.2.1 k) k
   rw [e]
   exact labP_pi2 k
 
 theorem labP_yH (k : Fin 462) :
     labP (phiW yH k) = pTwo • labP k := by
   have e : phiW yH k = pi3 k :=
-    phiW_eq (h := yH) (σ := pi3) (fun k => alt_certificate.2.2.2.2.1 k) k
+    phiW_eq (h := yH) (σ := pi3) (fun k => CertificateChecks.KernelHNLocal.facts6097.2.2.2.2.1 k) k
   rw [e]
   exact labP_pi3 k
 
@@ -207,7 +207,7 @@ theorem card_Hx_ge : Nat.factorial 12 / 2 ≤ Nat.card Hx := by
 theorem squeeze :
     Hx = stabHN ∧ Nat.card Hx = 239500800 ∧ Nat.card (MulAction.orbit (J dHN) rootV) = 1140000 := by
   have h := orbit_squeeze rootV Hx Hx_le (N := 1140000) (s := 239500800)
-    alt_certificate.2.2.2.2.2 (by rw [card_Jd]) (by
+    CertificateChecks.KernelHNLocal.facts6097.2.2.2.2.2 (by rw [card_Jd]) (by
       have := card_Hx_ge
       rw [show Nat.factorial 12 / 2 = 239500800 by decide] at this
       exact this)

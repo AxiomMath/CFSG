@@ -9,6 +9,8 @@ import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSU
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
 import CFSG.Blueprint.LieModelAPI
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -46,7 +48,7 @@ theorem four_le_pRank_graphFixedRootGroup_D4 {p d : ℕ} (hp : p.Prime) (hd : 1 
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality hp
       (by omega : 1 ≤ 3 * d) (by rw [hk, ← pow_mul, mul_comm] : Nat.card k = p ^ (3 * d))
   obtain ⟨σ₁, hσ₁⟩ : ∃ σ₁ : k ≃+* k, ∀ c, σ₁ c = c ^ p ^ d :=
-    ⟨fr ^ d, fun c => ringAut_pow_apply_of_frobenius hfr d c⟩
+    ⟨fr ^ d, fun c => pow_apply_eq_pow_of_frobenius hfr d c⟩
   have hmodel := twistedModel_graphFixedRootGroup (t := TwistTag.D4) hp hd k hk σ₁ hσ₁
   have h4 := CFSG.SectionRank.four_le_pRank_of_trialityD4Model hd hmodel
   obtain ⟨e⟩ : Nonempty (graphFixedRootGroup TwistTag.D4 k σ₀.toRingHom ≃*
@@ -91,7 +93,7 @@ theorem two_le_pRank_fixed_graphFixed_D4 {p f : ℕ} (hp : p.Prime) (hp5 : 5 ≤
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ p ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega)
       (by rw [hφord, hff']; exact ⟨p, by ring⟩), hφord, hff',
@@ -148,13 +150,13 @@ theorem two_le_pRank_fixed_graphFixed_D4 {p f : ℕ} (hp : p.Prime) (hp5 : 5 ≤
   have h5 : CFSG.Open.pRank p (fixedSubgroup (fieldActor (t := TwistTag.D4) σ δc)) =
       CFSG.Open.pRank p (⊤ : Subgroup ↥(graphFixedRootGroup TwistTag.D4 (fixSubfield δc)
         (fixSubfieldRestrict σ δc).toRingHom)) :=
-    (CFSG.HardMathSupport.Timmesfeld.ComponentBalance.open_pRank_eq_pRank_top _).trans
+    (SectionRank.pRank_eq_pRank_top_subgroup _).trans
       ((CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp1 e3).trans
         (CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp1 eJ.symm))
   have h6 : CFSG.Open.pRank p (fixedSubgroup (fieldActor (t := TwistTag.D4) σ (Θ β))) ≤
       CFSG.Open.pRank p (fixedSubgroup β) :=
     pRank_fixed_le_of_intertwine hp1 (MulAut.conj h₀) β (fieldActor σ (Θ β))
-      (intertwine_of_conj' hh₀')
+      (intertwine_of_conj hh₀')
   rw [hfix_eq] at h6
   omega
 
@@ -170,7 +172,7 @@ theorem two_le_pRank_fixed_trialityD4 {ℓ f p : ℕ} (hp : p.Prime) (hp5 : 5 �
     exists_mulEquiv_graphFixedRootGroup_card TwistTag.D4 hp hf hchev.2
   have hα : MulAut.congr e' β ^ p = 1 := by rw [← map_pow, hβ, map_one]
   have hαin : MulAut.congr e' β ∉ inner (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :=
-    fun hin => hβin ((congr_mem_inner_iff e' β).mp hin)
+    fun hin => hβin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e' β).mp hin)
   have h1 := two_le_pRank_fixed_graphFixed_D4 hp hp5 hf K hK σ hσ hα hαin
   have h2 : CFSG.Open.pRank p (fixedSubgroup (MulAut.congr e' β)) ≤
       CFSG.Open.pRank p (fixedSubgroup β) :=

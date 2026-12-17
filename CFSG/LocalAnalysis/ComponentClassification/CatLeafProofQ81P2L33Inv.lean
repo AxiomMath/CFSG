@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFamily
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLift
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -83,7 +84,7 @@ theorem base_invariant {Y : Type} [Group Y] {n : ℕ} (hn : 2 ≤ n)
       obtain ⟨t, ht⟩ := x.2
       refine ⟨1, Subtype.ext ?_⟩
       change (x : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) ^ 3 = 1
-      rw [← ht, ← map_pow, SectionRank.OddCover.multiplicative_pow_char_eq_one, map_one]
+      rw [← ht, ← map_pow, multiplicative_pow_char, map_one]
     · intro hcyc
       obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard
         (α := (SectionRank.OddCover.pslU (K := F)).range)
@@ -91,7 +92,7 @@ theorem base_invariant {Y : Type} [Group Y] {n : ℕ} (hn : 2 ≤ n)
         obtain ⟨t, ht⟩ := g.2
         apply Subtype.ext
         change (g : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) ^ 3 = 1
-        rw [← ht, ← map_pow, SectionRank.OddCover.multiplicative_pow_char_eq_one, map_one]
+        rw [← ht, ← map_pow, multiplicative_pow_char, map_one]
       have h3 : orderOf g ≤ 3 := Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hg3)
       rw [hg, SectionRank.OddCover.card_range_pslU, hF] at h3
       omega

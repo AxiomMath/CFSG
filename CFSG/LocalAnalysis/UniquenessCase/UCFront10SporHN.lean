@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporHNRank
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporK105In
-public import Certificates.Certificate2089
 public import Certificates.Certificate26777
 import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporK105InThompson
 import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporHNWreath
@@ -10,7 +9,6 @@ import CFSG.LocalAnalysis.UniquenessCase.UCFront10SporHNOdd
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HNSideFacts.F4Quotient
 import CFSG.Quasithin.Background.A4V
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication

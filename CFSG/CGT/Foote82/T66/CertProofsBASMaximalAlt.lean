@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3A6Cocycle
 import CFSG.Quasithin.H13.A6S138Ib
 import CFSG.LocalAnalysis.GLTheoremB.I2810.AltCent
 import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResTLat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -41,12 +42,6 @@ theorem evenWeightOnes_eq_constWeight : evenWeightOnes 6 = CFSG.Quasithin.constW
     decide⟩
 
 open CFSG.Quasithin.H13 in
-theorem heartAct_mul (σ τ : Perm (Fin 6)) (y : CFSG.Quasithin.AltHeart 6) :
-    heartAct 6 (σ * τ) y = heartAct 6 σ (heartAct 6 τ y) := by
-  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective y
-  rfl
-
-open CFSG.Quasithin.H13 in
 theorem heartAct_one (y : CFSG.Quasithin.AltHeart 6) : heartAct 6 1 y = y := by
   obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective y
   rfl
@@ -55,7 +50,7 @@ open CFSG.Quasithin.H13 in
 theorem heartAct_injective (σ : Perm (Fin 6)) : Function.Injective (heartAct 6 σ) := by
   intro y z h
   have := congrArg (heartAct 6 σ⁻¹) h
-  rwa [← heartAct_mul, ← heartAct_mul, inv_mul_cancel, heartAct_one, heartAct_one] at this
+  rwa [← A6Coc.heartAct_mul_aux, ← A6Coc.heartAct_mul_aux, inv_mul_cancel, heartAct_one, heartAct_one] at this
 
 @[expose] def inv22 : Perm (Fin 6) := swap 0 1 * swap 2 3
 
@@ -120,7 +115,7 @@ theorem exists_two_comm (π : Perm (Fin 6)) (hπ2 : π * π = 1) (hπ1 : π ≠ 
   have hconj : ∀ y, heartAct 6 π (heartAct 6 g y) - heartAct 6 g y =
       heartAct 6 g (heartAct 6 π₀ y - y) := by
     intro y
-    rw [← hg, heartAct_mul, heartAct_mul, ← heartAct_mul g⁻¹ g, inv_mul_cancel, heartAct_one,
+    rw [← hg, A6Coc.heartAct_mul_aux, A6Coc.heartAct_mul_aux, ← A6Coc.heartAct_mul_aux g⁻¹ g, inv_mul_cancel, heartAct_one,
       map_sub]
   refine ⟨heartAct 6 g y₁, heartAct 6 g y₂, ?_, ?_, ?_⟩
   · rw [hconj]
@@ -143,14 +138,6 @@ theorem conj_mem {L : Subgroup (GLV V)} {d : GLV V}
     d * k * d⁻¹ ∈ L :=
   (Subgroup.mem_normalizer_iff.mp hd k).mp hk
 
-theorem inv_apply_apply (d : GLV V) (u : V) : d⁻¹ (d u) = u := by
-  rw [← mul_apply_eq_comp, inv_mul_cancel]
-  rfl
-
-theorem apply_inv_apply (d : GLV V) (u : V) : d (d⁻¹ u) = u := by
-  rw [← mul_apply_eq_comp, mul_inv_cancel]
-  rfl
-
 theorem d_mem_commSpace {L : Subgroup (GLV V)} {d : GLV V}
     (hd : d ∈ Subgroup.normalizer (L : Set (GLV V))) {w : V} (hw : w ∈ commSpace L ⊤) :
     d w ∈ commSpace L ⊤ := by
@@ -159,20 +146,8 @@ theorem d_mem_commSpace {L : Subgroup (GLV V)} {d : GLV V}
     rintro _ ⟨k, hk, u, -, rfl⟩
     refine Submodule.subset_span ⟨d * k * d⁻¹, conj_mem hd hk, d u, Submodule.mem_top, ?_⟩
     show d (k u - u) = (d * k * d⁻¹) (d u) - d u
-    rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp, inv_apply_apply]
+    rw [map_sub, mul_apply_eq_comp, mul_apply_eq_comp, BAS.glv_inv_apply_apply]
   exact hle hw
-
-theorem d_mem_fixedSpace {L : Subgroup (GLV V)} {d : GLV V}
-    (hd : d ∈ Subgroup.normalizer (L : Set (GLV V))) {v : V} (hv : v ∈ fixedSpace L) :
-    d v ∈ fixedSpace L := by
-  intro k hk
-  have hk' : d⁻¹ * k * d ∈ L := by
-    have := conj_mem (inv_mem hd) hk
-    rwa [inv_inv] at this
-  have h := hv _ hk'
-  rw [mul_apply_eq_comp, mul_apply_eq_comp] at h
-  calc k (d v) = d (d⁻¹ (k (d v))) := (apply_inv_apply d _).symm
-    _ = d v := by rw [h]
 
 theorem finrank_add_two_le [Finite V] {L : Subgroup (GLV V)} {M : Type} [AddCommGroup M]
     (β : ↥(commSpace L ⊤) →+ M) (hker : ∀ w, β w = 0 ↔ (w : V) ∈ fixedSpace L)
@@ -245,7 +220,7 @@ theorem exists_perm {L : Subgroup (GLV V)}
     intro w hw
     rw [AddSubgroup.mem_comap, AddMonoidHom.mem_ker, hker]
     rw [AddMonoidHom.mem_ker, hker] at hw
-    exact d_mem_fixedSpace hd hw
+    exact OmegaMinusMat.apply_mem_fixedSpace hd hw
   let e := QuotientAddGroup.quotientKerEquivOfSurjective β hβs
   let D : altHeart 6 →+ altHeart 6 :=
     e.toAddMonoidHom.comp ((QuotientAddGroup.map β.ker β.ker dU hdker).comp e.symm.toAddMonoidHom)
@@ -264,8 +239,8 @@ theorem exists_perm {L : Subgroup (GLV V)}
     rw [hD, hker] at hy
     change d (w : V) ∈ fixedSpace L at hy
     rw [hker]
-    have := d_mem_fixedSpace (inv_mem hd) hy
-    rwa [show (d⁻¹ : GLV V) (d w) = w from inv_apply_apply d _] at this
+    have := OmegaMinusMat.apply_mem_fixedSpace (inv_mem hd) hy
+    rwa [show (d⁻¹ : GLV V) (d w) = w from BAS.glv_inv_apply_apply d _] at this
   let cd : ↥L →* ↥L :=
     { toFun := fun ℓ => ⟨d * ℓ * d⁻¹, conj_mem hd ℓ.2⟩
       map_one' := Subtype.ext (by simp)
@@ -292,7 +267,7 @@ theorem exists_perm {L : Subgroup (GLV V)}
         ↥(commSpace L ⊤)) = dU ⟨(ℓ : GLV V) w, smul_mem_commSpace ℓ.2 w.2⟩ := by
       apply Subtype.ext
       show (d * (ℓ : GLV V) * d⁻¹) (d (w : V)) = d ((ℓ : GLV V) (w : V))
-      rw [mul_apply_eq_comp, mul_apply_eq_comp, inv_apply_apply]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp, BAS.glv_inv_apply_apply]
     have hL1 : φ (heartAct 6 ((αe ℓ : alternatingGroup (Fin 6)) : Perm (Fin 6))
         (QuotientAddGroup.mk z)) =
         heartEquiv (β ⟨(cd ℓ : GLV V) (dU w : V), smul_mem_commSpace (cd ℓ).2 (dU w).2⟩) := by
@@ -317,7 +292,7 @@ theorem exists_perm {L : Subgroup (GLV V)}
     show αe (cd (αe.symm (αe (cd (αe.symm x))))) = x
     rw [MulEquiv.symm_apply_apply, hcdcd, MulEquiv.apply_symm_apply]
   have hπ2 : π * π = 1 := by
-    apply CFSG.EvenSporadicStandard.M24Std.centralizer_alt_six
+    apply centralizer_alt_six
     intro a ha
     have h := congrArg (fun z : A6Coc.Γ => (z : Perm (Fin 6))) (hψψ ⟨a, ha⟩)
     simp only at h

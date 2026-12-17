@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -23,15 +24,6 @@ theorem model3lin_sub_one_mul_self_eq_zero {F' : Type} [Field F'] [CharP F' 2]
     abel
   rw [key, hM, h2 M, sub_zero]
   exact h2 1
-
-theorem model3lin_exists_mulVec_ne_zero {K : Type} [Field K] {N : Matrix (Fin 3) (Fin 3) K}
-    (hN : N ≠ 0) : ∃ x : Fin 3 → K, N *ᵥ x ≠ 0 := by
-  by_contra h
-  push Not at h
-  apply hN
-  ext i j
-  have h1 := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using h1
 
 theorem model3lin_exists_kernel_vector {K : Type} [Field K] {N : Matrix (Fin 3) (Fin 3) K}
     (hNN : N * N = 0) {y : Fin 3 → K} (hy : y ≠ 0) :
@@ -156,7 +148,7 @@ theorem model3_linear_involution_conj {F' : Type} [Field F'] [CharP F' 2]
   · refine ⟨1, Or.inl ?_⟩
     simp only [inv_one, mul_one, one_mul]
     exact hA1
-  · obtain ⟨x, hx⟩ := model3lin_exists_mulVec_ne_zero (sub_ne_zero.mpr hA1)
+  · obtain ⟨x, hx⟩ := linConj_exists_mulVec_ne_zero (sub_ne_zero.mpr hA1)
     obtain ⟨B, hdetB, hABrel⟩ := model3lin_core hNN hx
     obtain ⟨B', hB'⟩ : ∃ B' : SpecialLinearGroup (Fin 3) F',
         (B' : Matrix (Fin 3) (Fin 3) F') = B :=

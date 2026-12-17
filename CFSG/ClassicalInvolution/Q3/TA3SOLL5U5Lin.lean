@@ -35,20 +35,6 @@ theorem map_le_centralizer_of_le {G : Type*} [Group G] (θ : G →* X) {L : Subg
 
 variable {K : Type} [Field K]
 
-theorem diagonal_mul_blockMat_comm_of_eq {m j : ℕ} {d : Fin m → K}
-    (hd : ∀ a b : Fin m, (j ≤ a.val ∧ a.val < j + 2) → (j ≤ b.val ∧ b.val < j + 2) → d a = d b)
-    (A : Matrix (Fin 2) (Fin 2) K) :
-    Matrix.diagonal d * blockMat m j A = blockMat m j A * Matrix.diagonal d := by
-  ext a b
-  rw [Matrix.diagonal_mul, Matrix.mul_diagonal, blockMat_apply]
-  by_cases h : (j ≤ a.val ∧ a.val < j + 2) ∧ (j ≤ b.val ∧ b.val < j + 2)
-  · rw [dite_eq_left h, hd a b h.1 h.2, mul_comm]
-  · rw [dite_eq_right h]
-    by_cases hab : a = b
-    · subst hab
-      simp [mul_comm]
-    · simp [hab]
-
 theorem sign_eq_of_block {a j : ℕ} (ha : a = 2 ∨ a = 4) (hj : j = 0 ∨ j = 2) (x y : Fin 5)
     (hx : j ≤ x.val ∧ x.val < j + 2) (hy : j ≤ y.val ∧ y.val < j + 2) :
     (if x.val < a then (-1 : K) else 1) = if y.val < a then (-1 : K) else 1 := by
@@ -107,7 +93,7 @@ theorem exists_commuting_longRoot_sl5 (h2 : (2 : K) ≠ 0) {z : SL(5, K)} (hz : 
     rintro j hj hj' _ ⟨_, ⟨A, rfl⟩, rfl⟩
     have hA : blockSL K 5 2 j hj A * δ = δ * blockSL K 5 2 j hj A := Subtype.ext (by
       rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_blockSL]
-      exact (diagonal_mul_blockMat_comm_of_eq (sign_eq_of_block ha24 hj') _).symm)
+      exact (GH74.Generic.BProg.B2.GenLocDiagU.blockMat_commute_diag (sign_eq_of_block ha24 hj') _).symm)
     rw [Subgroup.mem_centralizer_singleton_iff]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     rw [hzδ]

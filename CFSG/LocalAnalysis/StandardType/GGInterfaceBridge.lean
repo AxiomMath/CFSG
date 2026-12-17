@@ -15,6 +15,8 @@ public import Certificates.Certificate117
 public import Certificates.Certificate118
 public import Certificates.Certificate122
 public import Certificates.Certificate3951
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -140,14 +142,14 @@ theorem inCatalog_of_ggSixV2Core (hHolt : HoltUniqueFixedPointSimple) {G : Type}
         intro g
         have hg : g ∈ ggG0 p B x L D J := htop ▸ Subgroup.mem_top g
         exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨g, hg⟩)
-      rw [center_eq_bot_of_simple hnonab, Subgroup.mem_bot] at hzG
+      rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab, Subgroup.mem_bot] at hzG
       exact Subgroup.mem_bot.mpr (Subtype.ext hzG)
     have e1 : G ≃* ↥(ggG0 p B x L D J) :=
       Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr htop.symm)
     have e2 : ↥(ggG0 p B x L D J) ≃*
         ↥(ggG0 p B x L D J) ⧸ Subgroup.center ↥(ggG0 p B x L D J) :=
       QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
-    exact inCatalog_of_mulEquiv (e1.trans e2) hc
+    exact ComponentClassification.StandardRecognition.inCatalog_of_mulEquiv (e1.trans e2) hc
   · exact inCatalog_of_unique_fixed hHolt hnonab hne hr hfix hT
 
 theorem lc_gl_std_of_v2_inputs (hHolt : HoltUniqueFixedPointSimple) (h15 : GGSecOneFiveV2Input)

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item167Proof
 import CFSG.Goldschmidt.Steps.G310Basic
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -144,7 +145,7 @@ theorem rank3II_16_8_of (h : Sec17Std G A c L Y₀)
       CFSG.Goldschmidt.G310.lt_inf_normalizer hS'2 hSS' hne
     have hAX : A ≤ Subgroup.normalizer ((S' ⊓ Subgroup.normalizer (S : Set G) :
         Subgroup G) : Set G) :=
-      le_normalizer_inf hS'.1.1.1.2.2 (hAS.trans Subgroup.le_normalizer)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hS'.1.1.1.2.2 (hAS.trans Subgroup.le_normalizer)
     have hXQ : S' ⊓ Subgroup.normalizer (S : Set G) ∈ scriptQ A (lB A) :=
       mem_scriptQ_of_le hS'.1.1 inf_le_left hAX
     have hXN : S' ⊓ Subgroup.normalizer (S : Set G) ≤ N := by
@@ -175,7 +176,7 @@ theorem rank3II_16_8_of (h : Sec17Std G A c L Y₀)
     obtain ⟨hwA, hwS⟩ := Subgroup.mem_inf.mp hw
     set Nw := N.map (MulAut.conj w).toMonoidHom with hNw
     have hNw1 : Nw ∈ scriptY1Star A (lB A) := HeadProof.map_conj_mem_scriptY1Star hwA hN
-    have hSw : S.map (MulAut.conj w).toMonoidHom = S := Late.map_conj_eq_of_mem_normalizer hwS
+    have hSw : S.map (MulAut.conj w).toMonoidHom = S := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hwS
     have hSNw : S ∈ scriptQPiStar A (lB A) Nw (piOf 2) := by
       have := HeadProof.map_conj_mem_scriptQPiStar hwA hS
       rwa [hSw] at this
@@ -193,7 +194,7 @@ theorem rank3II_16_8_of (h : Sec17Std G A c L Y₀)
         (N.equivMapOfInjective _ (MulAut.conj w).injective) hNc
     have hNwN : Nw ≤ N := hle Nw Nw hNw1.prop.1.2 le_rfl hNwsyl.1 hNw3 hNwsyl hNwc
     have heq : Nw = N := Subgroup.eq_of_le_of_card_ge hNwN hcard.ge
-    exact mem_normalizer_of_map_conj_eq heq
+    exact mem_normalizer_of_map_conj_eq_self heq
 
 end Item
 

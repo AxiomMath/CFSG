@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO2C
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bKGI
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -221,7 +224,7 @@ theorem factSp4RadLine_holds : FactSp4RadLine := by
     rw [hv] at h1
     exact h1
   have hB : ⁅fsuV T I, P⁆ ≤ fsuV T I ⊓ Subgroup.centralizer (P : Set G) :=
-    le_inf (commutator_le_of_le_normalizer fun x hx => (r1_le hS hV₁ (hP hx)).1.1.1) hcomm
+    le_inf (commutator_le_left_of_le_normalizer fun x hx => (r1_le hS hV₁ (hP hx)).1.1.1) hcomm
   have hC : fsuV T I ⊓ Subgroup.centralizer (P : Set G) ≤ conjSubgroup V₂ l := by
     rintro v ⟨hvV, hvP⟩
     refine (hS₀ ⟨v, hvV⟩).mpr (hK1 ⟨v, hvV⟩ (Subtype.ext ?_))

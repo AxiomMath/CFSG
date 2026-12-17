@@ -1,8 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.QuatPair
-public import Certificates.Certificate27213
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourCertificateBase
+import Certificates.Kernel.LocalComp.L34Q8Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.L34Q8Data
 
 public section
 
@@ -41,7 +42,7 @@ theorem tabRep_letter (hinv : inverseLettersOK = true) {j : ℕ} (hj : j < 6) :
     TabRep letterTabs[j]! (letterPerm j) := by
   have h := hinv
   unfold inverseLettersOK at h
-  rw [allBelow_eq_true] at h
+  rw [KS.BfsReplay.allBelow_iff] at h
   have hsz : ∀ k < 3, letterTabs[k + 3]!.size = 42 ∧
       comp 42 letterTabs[k + 3]! letterTabs[k]! = idTab 42 := by
     intro k hk
@@ -81,7 +82,7 @@ theorem wordProd_mem (w : List ℕ) : (w.map letterPerm).prod ∈ S := by
 theorem q8_data :
     ∃ x₁ y₁ x₄ y₄ : Equiv.Perm (Fin 42), x₁ ∈ S ∧ y₁ ∈ S ∧ x₄ ∈ S ∧ y₄ ∈ S ∧
       Q8Rel x₁ y₁ ∧ x₁ * x₁ = r₁ ∧ Q8Rel x₄ y₄ ∧ x₄ * r₄ = r₄ * x₄ ∧ y₄ * r₄ = r₄ * y₄ := by
-  have h := Certificates.certificate27213
+  have h := KD.L34Q8.q8OK_ok
   simp only [q8OK, class1OK, class4OK, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true',
     beq_eq_false_iff_ne, and_assoc] at h
   obtain ⟨-, hinv, h11, h12, h13, h14, h41, h42, h43, h44, h45⟩ := h

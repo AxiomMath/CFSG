@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.CentreFact.LayerDefs
 import CFSG.LocalAnalysis.SectionRank.QTK.A134Pi
 import CFSG.LocalAnalysis.SectionRank.QTK.CoverBA134Basic
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -78,7 +80,7 @@ theorem layer_rank_add_le_two_of_centralizer (he : CFSG.Open.evenRank H ≤ 2)
     (hF : CFSG.Open.IsElemAbelian r F) (hFL : ∀ a ∈ L, ∀ b ∈ F, Commute a b) {c : ℕ}
     (hFc : Nat.card ↥F = r ^ c) :
     CFSG.Open.pRank r (normalizer (R : Set (↥L ⧸ center ↥L))) + c ≤ 2 := by
-  obtain ⟨E, hEN, hE, hEc⟩ := exists_eq_pRank hr.one_lt (normalizer (R : Set (↥L ⧸ center ↥L)))
+  obtain ⟨E, hEN, hE, hEc⟩ := exists_pRank hr.one_lt (normalizer (R : Set (↥L ⧸ center ↥L)))
   obtain ⟨P, hP, hPc, hPE⟩ := exists_lift hr hrZ hE
   obtain ⟨R₂, hR₂, hR₂2, hR₂N⟩ := exists_two_subgroup_normalized hR hR2
   have hR' : R₂.map L.subtype ≠ ⊥ := fun h =>
@@ -91,7 +93,7 @@ theorem layer_rank_add_le_two_of_centralizer (he : CFSG.Open.evenRank H ≤ 2)
   have hFN : F ≤ normalizer ((R₂.map L.subtype : Subgroup H) : Set H) :=
     CoverB.le_normalizer_of_commuting hFL (map_subtype_le R₂)
   have hAF : ∀ a ∈ P.map L.subtype, ∀ b ∈ F, Commute a b := fun a ha b hb => hFL a (hAL ha) b hb
-  have hA : CFSG.Open.IsElemAbelian r (P.map L.subtype) := isElemAbelian_map _ hP
+  have hA : CFSG.Open.IsElemAbelian r (P.map L.subtype) := HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hP
   have hdisj : ∀ x ∈ P.map L.subtype, x ∈ F → x = 1 := fun x hx hxF =>
     layer_eq_one_of_mem_inter_commuting (L₁ := L) (L₂ := F) hFL hr hrZ (hAL hx) hxF (hA.2 x hx)
   obtain ⟨hAF', hAFc⟩ := layer_isElemAbelian_sup_card hA hF hAF hdisj
@@ -110,10 +112,10 @@ theorem layer_pair_bound_of_not_dvd (he : CFSG.Open.evenRank H ≤ 2) {L₁ L₂
       CFSG.Open.pRank r (⊤ : Subgroup (↥L₂ ⧸ center ↥L₂)) ≤ 2 := by
   have hrZ₂ : ¬ r ∣ Nat.card (center ↥L₂) := by
     rwa [← Nat.card_congr (Subgroup.centerCongr φ).toEquiv]
-  obtain ⟨E₂, -, hE₂, hE₂c⟩ := exists_eq_pRank hr.one_lt (⊤ : Subgroup (↥L₂ ⧸ center ↥L₂))
+  obtain ⟨E₂, -, hE₂, hE₂c⟩ := exists_pRank hr.one_lt (⊤ : Subgroup (↥L₂ ⧸ center ↥L₂))
   obtain ⟨P₂, hP₂, hP₂c, -⟩ := exists_lift hr hrZ₂ hE₂
   refine layer_rank_add_le_two_of_centralizer he hr hr2 hrZ hR hR2 (F := P₂.map L₂.subtype)
-    (isElemAbelian_map _ hP₂) (fun a ha b hb => ?_) (c := CFSG.Open.pRank r (⊤ : Subgroup _)) ?_
+    (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hP₂) (fun a ha b hb => ?_) (c := CFSG.Open.pRank r (⊤ : Subgroup _)) ?_
   · obtain ⟨b', -, rfl⟩ := hb
     exact hc a ha b' b'.2
   · rw [Subgroup.card_map_of_injective L₂.subtype_injective, hP₂c, hE₂c]
@@ -130,12 +132,12 @@ theorem layer_triple_bound_of_not_dvd (he : CFSG.Open.evenRank H ≤ 2) {L₁ L�
     rwa [← Nat.card_congr (Subgroup.centerCongr φ₂).toEquiv]
   have hrZ₃ : ¬ r ∣ Nat.card (center ↥L₃) := by
     rwa [← Nat.card_congr (Subgroup.centerCongr φ₃).toEquiv]
-  obtain ⟨E₂, -, hE₂, hE₂c⟩ := exists_eq_pRank hr.one_lt (⊤ : Subgroup (↥L₂ ⧸ center ↥L₂))
-  obtain ⟨E₃, -, hE₃, hE₃c⟩ := exists_eq_pRank hr.one_lt (⊤ : Subgroup (↥L₃ ⧸ center ↥L₃))
+  obtain ⟨E₂, -, hE₂, hE₂c⟩ := exists_pRank hr.one_lt (⊤ : Subgroup (↥L₂ ⧸ center ↥L₂))
+  obtain ⟨E₃, -, hE₃, hE₃c⟩ := exists_pRank hr.one_lt (⊤ : Subgroup (↥L₃ ⧸ center ↥L₃))
   obtain ⟨P₂, hP₂, hP₂c, -⟩ := exists_lift hr hrZ₂ hE₂
   obtain ⟨P₃, hP₃, hP₃c, -⟩ := exists_lift hr hrZ₃ hE₃
-  have hB : CFSG.Open.IsElemAbelian r (P₂.map L₂.subtype) := isElemAbelian_map _ hP₂
-  have hC : CFSG.Open.IsElemAbelian r (P₃.map L₃.subtype) := isElemAbelian_map _ hP₃
+  have hB : CFSG.Open.IsElemAbelian r (P₂.map L₂.subtype) := HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hP₂
+  have hC : CFSG.Open.IsElemAbelian r (P₃.map L₃.subtype) := HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hP₃
   have hBL : P₂.map L₂.subtype ≤ L₂ := map_subtype_le P₂
   have hCL : P₃.map L₃.subtype ≤ L₃ := map_subtype_le P₃
   obtain ⟨hBC, hBCc⟩ := layer_isElemAbelian_sup_card hB hC
@@ -162,12 +164,6 @@ section Components
 
 variable {H : Type} [Group H] [Finite H]
 
-theorem layer_commute_of_distinct_components {L₁ L₂ : Subgroup H} (h₁ : CFSG.IsComponent L₁)
-    (h₂ : CFSG.IsComponent L₂) (hne : L₁ ≠ L₂) : ∀ a ∈ L₁, ∀ b ∈ L₂, Commute a b :=
-  fun a ha b hb => CFSG.LocalCores.componentIndex_commute (G := H)
-    (show (⟨L₁, h₁⟩ : CFSG.LocalCores.ComponentIndex H) ≠ ⟨L₂, h₂⟩ from fun h =>
-      hne (congrArg Subtype.val h)) a b ha hb
-
 theorem IsoComponentBound.of_not_dvd (he : CFSG.Open.evenRank H ≤ 2) {r : ℕ} (hr : r.Prime)
     (hr2 : r ≠ 2) (hZ : ∀ L₁ L₂ : Subgroup H, CFSG.IsComponent L₁ → CFSG.IsComponent L₂ →
       L₁ ≠ L₂ → Nonempty (↥L₁ ≃* ↥L₂) → ¬ r ∣ Nat.card (center ↥L₁)) :
@@ -183,15 +179,6 @@ theorem IsoComponentBound.of_not_dvd (he : CFSG.Open.evenRank H ≤ 2) {r : ℕ}
       (layer_commute_of_distinct_components h₁ h₃ h13)
       (layer_commute_of_distinct_components h₂ h₃ h23)
       φ₂ φ₃ hr hr2 (hZ L₁ L₂ h₁ h₂ h12 ⟨φ₂⟩) hR hR2
-
-private theorem two_dvd_card_of_quasisimple_layer {Q : Type*} [Group Q] [Finite Q]
-    (hQ : CFSG.IsQuasisimple Q) : 2 ∣ Nat.card Q := by
-  by_contra h
-  have hs : Group.IsSolvable Q :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h))
-  have hn : Nontrivial Q := CFSG.LocalCores.isQuasisimple_nontrivial hQ
-  have hp : Group.IsPerfect Q := hQ.1
-  exact Group.IsPerfect.not_isSolvable Q hs
 
 theorem layer_exists_two_subgroup_le_component {L : Subgroup H} (hL : CFSG.IsComponent L) :
     ∃ R : Subgroup H, R ≠ ⊥ ∧ IsPGroup 2 R ∧ R ≤ L := by
@@ -209,12 +196,12 @@ theorem layer_exists_two_subgroup_le_component {L : Subgroup H} (hL : CFSG.IsCom
 theorem layer_pRank_component_le_two (he : CFSG.Open.evenRank H ≤ 2) {L₁ L₂ : Subgroup H}
     (h₁ : CFSG.IsComponent L₁) (h₂ : CFSG.IsComponent L₂) (hne : L₁ ≠ L₂) {r : ℕ}
     (hr : r.Prime) (hr2 : r ≠ 2) : CFSG.Open.pRank r (⊤ : Subgroup ↥L₁) ≤ 2 := by
-  obtain ⟨E, -, hE, hEc⟩ := exists_eq_pRank hr.one_lt (⊤ : Subgroup ↥L₁)
+  obtain ⟨E, -, hE, hEc⟩ := exists_pRank hr.one_lt (⊤ : Subgroup ↥L₁)
   obtain ⟨R, hR, hR2, hRL⟩ := layer_exists_two_subgroup_le_component h₂
   have hEN : E.map L₁.subtype ≤ normalizer (R : Set H) :=
     (map_subtype_le E).trans
       (CoverB.le_normalizer_of_commuting (layer_commute_of_distinct_components h₂ h₁ hne.symm) hRL)
-  exact le_two_of_evenRank_le_two he hR hR2 hr hr2 (isElemAbelian_map _ hE) hEN
+  exact le_two_of_evenRank_le_two he hR hR2 hr hr2 (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hE) hEN
     (by rw [Subgroup.card_map_of_injective L₁.subtype_injective, hEc])
 
 theorem layer_eq_sup_of_pRank_three (he : CFSG.Open.evenRank H ≤ 2) {L₁ L₂ : Subgroup H}
@@ -232,7 +219,7 @@ theorem layer_eq_sup_of_pRank_three (he : CFSG.Open.evenRank H ≤ 2) {L₁ L₂
   have hcen : L₁ ⊔ L₂ ≤ centralizer (L : Set H) :=
     sup_le (fun b hb => mem_centralizer_iff.mpr fun a ha => hc₁ a ha b hb)
       (fun b hb => mem_centralizer_iff.mpr fun a ha => hc₂ a ha b hb)
-  obtain ⟨E, hEle, hE, hEc⟩ := exists_eq_pRank (by norm_num : 1 < 3) (L₁ ⊔ L₂)
+  obtain ⟨E, hEle, hE, hEc⟩ := exists_pRank (by norm_num : 1 < 3) (L₁ ⊔ L₂)
   rw [h3] at hEc
   obtain ⟨R, hR, hR2, hRL⟩ := layer_exists_two_subgroup_le_component hL
   have hEN : E ≤ normalizer (R : Set H) :=

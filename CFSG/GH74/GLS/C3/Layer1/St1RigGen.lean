@@ -21,17 +21,6 @@ section Bar
 
 variable {Q : Type} [Group Q] [Finite Q]
 
-omit [Finite Q] in
-theorem exists_noncomm_of_isComponent {L : Subgroup Q} (hL : IsComponent L) :
-    ∃ a ∈ L, ∃ b ∈ L, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hL.1
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a'.1, a'.2, b'.1, b'.2, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  congr 1
-  exact Subtype.ext h
-
 theorem eq_of_diag_le_sup {L L' C₁ C₂ D : Subgroup Q} (hL : IsComponent L) (hC₁ : IsComponent C₁)
     (hC₂ : IsComponent C₂) (hLL' : ⁅L, L'⁆ = ⊥) (hD : D ≤ C₁ ⊔ C₂)
     (hproj : ∀ b ∈ L, ∃ b' ∈ L', b * b' ∈ D) : L = C₁ ∨ L = C₂ := by
@@ -47,7 +36,7 @@ theorem eq_of_diag_le_sup {L L' C₁ C₂ D : Subgroup Q} (hL : IsComponent L) (
   have h4 : L' ≤ centralizer (L : Set Q) := by
     rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
     exact hLL'
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_noncomm_of_isComponent hL
+  obtain ⟨a, ha, b, hb, hab⟩ := OddStandard.AltStdSec.exists_not_comm_of_isComponent hL
   obtain ⟨b', hb', hbb'⟩ := hproj b hb
   have e1 := Subgroup.mem_centralizer_iff.mp (h3 hbb') a ha
   have e2 := Subgroup.mem_centralizer_iff.mp (h4 hb') a ha
@@ -206,7 +195,7 @@ theorem factorization_card_comap_barMk (T : Subgroup (barQ Y)) :
   have : ¬ 2 ∣ Nat.card ↥(barMk Y).ker := by
     have := odd_card_ker_barMk (Y := Y)
     exact fun h => (Nat.not_even_iff_odd.mpr this) (even_iff_two_dvd.mpr h)
-  rw [card_comap_barMk, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+  rw [card_comap_barMk, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd this, add_zero]
 
 theorem pRank_comap_barMk (T : Subgroup (barQ Y)) :
@@ -325,46 +314,18 @@ end Lift2
 
 section Misc
 
-theorem isPGroup_two_center_hat (X : Type) [Group X] [Finite X] :
-    IsPGroup 2 ↥(center (X ⧸ pPrimeCore 2 X)) :=
-  TBLit.center_isPGroup_two_of_pPrimeCore_eq_bot (pPrimeCore_quotient_eq_bot X)
-
 theorem two_le_pRank_of_isSimple {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S)
     (hn : ∃ a b : S, a * b ≠ b * a) : 2 ≤ pRank 2 S :=
   have := hs
-  two_le_pRank_of_isQuasisimple_of_odd_center (isQuasisimple_of_isSimpleGroup hn) (by
-    rw [center_eq_bot_of_isSimpleGroup hn, Subgroup.card_bot]
+  two_le_pRank_of_isQuasisimple_of_odd_center (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hn) (by
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hn, Subgroup.card_bot]
     exact odd_one)
-
-theorem four_dvd_card_of_isQuasisimple {L : Type} [Group L] [Finite L] (hL : IsQuasisimple L) :
-    4 ∣ Nat.card L := by
-  obtain ⟨-, hs, a, b, hab⟩ := hL
-  have h2 := two_le_pRank_of_isSimple hs ⟨a, b, hab⟩
-  obtain ⟨E, -, hE⟩ := exists_four_group_of_two_le_pRank h2
-  have h4 : 4 ∣ Nat.card (L ⧸ center L) := by
-    rw [← hE]
-    exact Subgroup.card_subgroup_dvd_card E
-  exact h4.trans (Dvd.intro _ (Subgroup.card_eq_card_quotient_mul_card_subgroup (center L)).symm)
-
-theorem one_le_pRank_of_involution {Z : Type} [Group Z] [Finite Z] {X : Subgroup Z} {x : Z}
-    (hx : x ∈ X) (ho : orderOf x = 2) : 1 ≤ CFSG.Open.pRank 2 X := by
-  have hx2 : x ^ 2 = 1 := (orderOf_eq_prime_iff.mp ho).1
-  have helem : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers x) := by
-    refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun y hy => ?_⟩
-    · obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp a.2
-      obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp b.2
-      rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hi, ← hj]
-      exact (Commute.zpow_zpow_self x i j).eq
-    · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx2, one_zpow]
-  exact CFSG.SectionRank.le_pRank Nat.one_lt_two (Subgroup.zpowers_le.mpr hx) helem
-    (by rw [Nat.card_zpowers, ho]; rfl)
 
 theorem one_le_pRank_of_two_dvd {Z : Type} [Group Z] [Finite Z] {X : Subgroup Z}
     (h : 2 ∣ Nat.card ↥X) : 1 ≤ CFSG.Open.pRank 2 X := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥X) 2 h
-  exact one_le_pRank_of_involution x.2 (by rw [Subgroup.orderOf_coe]; exact hx)
+  exact GrSLit.ASHe.one_le_openPRank_of_mem x.2 (by rw [Subgroup.orderOf_coe]; exact hx)
 
 end Misc
 

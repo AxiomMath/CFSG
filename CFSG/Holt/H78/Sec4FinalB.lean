@@ -21,49 +21,6 @@ section OddCore
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem odd_orderOf_of_mem_oddCoreOf {B : Subgroup G} {g : G} (hg : g ∈ oddCoreOf B) :
-    Odd (orderOf g) := by
-  obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hg
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc := Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := B))
-  rw [Subgroup.coe_subtype, Subgroup.orderOf_coe]
-  exact hc.of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hb)
-
-theorem eq_one_of_mem_oddCoreOf {B : Subgroup G} {g : G} (hg : g ∈ oddCoreOf B) {k : ℕ}
-    (hk : g ^ 2 ^ k = 1) : g = 1 := by
-  have h1 := orderOf_dvd_of_pow_eq_one hk
-  have h2 := (Nat.coprime_two_right.mpr (odd_orderOf_of_mem_oddCoreOf hg)).pow_right k
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd h2 h1)
-
-omit [Finite G] in
-theorem conj_mem_oddCoreOf_of_mem {B : Subgroup G} {b q : G} (hb : b ∈ B)
-    (hq : q ∈ oddCoreOf B) : b * q * b⁻¹ ∈ oddCoreOf B := by
-  obtain ⟨q₀, hq₀, rfl⟩ := Subgroup.mem_map.mp hq
-  have := (CFSG.pPrimeCore_normal (p := 2) (G := B)).conj_mem q₀ hq₀ ⟨b, hb⟩
-  exact ⟨_, this, rfl⟩
-
-theorem le_oddCoreOf {B N : Subgroup G} (hNB : N ≤ B)
-    (hnorm : ∀ b ∈ B, ∀ n ∈ N, b * n * b⁻¹ ∈ N) (hodd : ∀ n ∈ N, Odd (orderOf n)) :
-    N ≤ oddCoreOf B := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hK : (N.subgroupOf B).Normal := ⟨fun n hn b => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using hnorm b b.2 n hn⟩
-  have hcop : Nat.Coprime 2 (Nat.card (N.subgroupOf B)) := by
-    rw [Nat.coprime_two_left]
-    by_contra h
-    rw [Nat.not_odd_iff_even] at h
-    obtain ⟨n, hn⟩ := exists_prime_orderOf_dvd_card' (G := N.subgroupOf B) 2
-      (even_iff_two_dvd.mp h)
-    have h1 := hodd ((n : B) : G) (Subgroup.mem_subgroupOf.mp n.2)
-    rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hn] at h1
-    exact Nat.not_odd_iff_even.mpr even_two h1
-  intro n hn
-  have hle : N.subgroupOf B ≤ CFSG.pPrimeCore 2 B :=
-    le_sSup (show N.subgroupOf B ∈ {K : Subgroup B | K.Normal ∧ Nat.Coprime 2 (Nat.card K)} from
-      ⟨hK, hcop⟩)
-  exact ⟨⟨n, hNB hn⟩, hle (Subgroup.mem_subgroupOf.mpr hn), rfl⟩
-
 theorem conj_mem_oddCoreOf {B : Subgroup G} {g : G} (hg : ∀ b, b ∈ B ↔ g * b * g⁻¹ ∈ B)
     {q : G} (hq : q ∈ oddCoreOf B) : g * q * g⁻¹ ∈ oddCoreOf B := by
   have hle : (oddCoreOf B).map (MulAut.conj g).toMonoidHom ≤ oddCoreOf B := by
@@ -72,12 +29,12 @@ theorem conj_mem_oddCoreOf {B : Subgroup G} {g : G} (hg : ∀ b, b ∈ B ↔ g *
       exact (hg q').mp (Subgroup.map_subtype_le _ hq')
     · rintro b hb _ ⟨q', hq', rfl⟩
       have hb' : g⁻¹ * b * g ∈ B := (hg _).mpr (by simpa [mul_assoc] using hb)
-      refine ⟨(g⁻¹ * b * g) * q' * (g⁻¹ * b * g)⁻¹, conj_mem_oddCoreOf_of_mem hb' hq', ?_⟩
+      refine ⟨(g⁻¹ * b * g) * q' * (g⁻¹ * b * g)⁻¹, FinalC.conj_mem_oddCoreOf_of_mem hb' hq', ?_⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
     · rintro _ ⟨q', hq', rfl⟩
       rw [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq]
-      exact odd_orderOf_of_mem_oddCoreOf hq'
+      exact FinalC.odd_orderOf_of_mem_oddCoreOf hq'
   exact hle ⟨q, hq, rfl⟩
 
 end OddCore
@@ -117,20 +74,12 @@ theorem conj_pow_mem {H : Subgroup G} {h : G} (hh : ∀ y ∈ H, h * y * h⁻¹ 
     rw [pow_succ']
     simpa [mul_assoc, mul_inv_rev] using h1
 
-theorem inv_conj_mem [Finite G] {H : Subgroup G} {h : G} (hh : ∀ y ∈ H, h * y * h⁻¹ ∈ H) {y : G}
-    (hy : y ∈ H) : h⁻¹ * y * h ∈ H := by
-  have h1 := conj_pow_mem hh (orderOf h - 1) hy
-  have h2 : h ^ (orderOf h - 1) = h⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one, ← pow_succ, Nat.sub_add_cancel (orderOf_pos h),
-      pow_orderOf_eq_one]
-  rwa [h2, inv_inv] at h1
-
 theorem conj_mem_centralizer [Finite G] {H : Subgroup G} {h : G}
     (hh : ∀ y ∈ H, h * y * h⁻¹ ∈ H) {c : G} (hc : c ∈ Subgroup.centralizer (H : Set G)) :
     h * c * h⁻¹ ∈ Subgroup.centralizer (H : Set G) := by
   rw [Subgroup.mem_centralizer_iff] at hc ⊢
   intro y hy
-  have h1 := hc _ (inv_conj_mem hh hy)
+  have h1 := hc _ (ComponentClassification.Foote5.inv_conj_mem_L512 hh hy)
   calc y * (h * c * h⁻¹) = h * ((h⁻¹ * y * h) * c) * h⁻¹ := by group
     _ = h * (c * (h⁻¹ * y * h)) * h⁻¹ := by rw [h1]
     _ = h * c * h⁻¹ * y := by group
@@ -165,22 +114,6 @@ section Sup
 
 variable {G : Type} [Group G]
 
-theorem exists_mul_of_mem_sup {K O : Subgroup G} (hKO : ∀ k ∈ K, ∀ o ∈ O, k * o * k⁻¹ ∈ O)
-    {g : G} (hg : g ∈ K ⊔ O) : ∃ k ∈ K, ∃ o ∈ O, g = k * o := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ k ∈ K, ∃ o ∈ O, x = k * o}
-      mul_mem' := by
-        rintro _ _ ⟨k, hk, o, ho, rfl⟩ ⟨k', hk', o', ho', rfl⟩
-        refine ⟨k * k', K.mul_mem hk hk', k'⁻¹ * o * k' * o', O.mul_mem ?_ ho', by group⟩
-        simpa using hKO k'⁻¹ (K.inv_mem hk') o ho
-      one_mem' := ⟨1, K.one_mem, 1, O.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨k, hk, o, ho, rfl⟩
-        exact ⟨k⁻¹, K.inv_mem hk, k * o⁻¹ * k⁻¹, hKO k hk _ (O.inv_mem ho), by group⟩ }
-  have hle : K ⊔ O ≤ S := sup_le (fun k hk => ⟨k, hk, 1, O.one_mem, by simp⟩)
-    (fun o ho => ⟨1, K.one_mem, o, ho, by simp⟩)
-  exact hle hg
-
 theorem conj_mem_commutator_sup {L O : Subgroup G} {h : G} (hL : ∀ g ∈ L, h * g * h⁻¹ ∈ L)
     (hO : ∀ o ∈ O, h * o * h⁻¹ ∈ O) {g : G} (hg : g ∈ ⁅L, L⁆ ⊔ O) :
     h * g * h⁻¹ ∈ ⁅L, L⁆ ⊔ O := by
@@ -198,14 +131,6 @@ theorem conj_mem_commutator_sup {L O : Subgroup G} {h : G} (hL : ∀ g ∈ L, h 
 end Sup
 
 section Comm
-
-theorem mem_commutator_of_mem {G : Type*} [Group G] {L : Subgroup G} {c : G} (hc : c ∈ ⁅L, L⁆) :
-    ∃ hcL : c ∈ L, (⟨c, hcL⟩ : L) ∈ commutator L := by
-  have h1 : (commutator L).map L.subtype = ⁅L, L⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [← h1] at hc
-  obtain ⟨c₀, hc₀, rfl⟩ := hc
-  exact ⟨c₀.2, hc₀⟩
 
 theorem exists_zpowers_conj_eq_mul {X : Type*} [Group X] {o t : X} (ho : Odd (orderOf o))
     (ht : t * t = 1) (hot : o * t * (o * t) = 1) :
@@ -253,12 +178,6 @@ theorem smul_fixSet_eq_of_normalizes_Y (hS : Sec4Setting G Ω) {h : G}
     (hh : ∀ y ∈ C.Y, h * y * h⁻¹ ∈ C.Y) :
     h • fixSet Ω (Subgroup.zpowers v) = fixSet Ω (Subgroup.zpowers v) :=
   C.smul_fixSet_eq_of_normalizes_Z hS fun _ hz => C.conj_mem_Z_of_normalizes_Y hS hh hz
-
-omit [Finite G] [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
-theorem smul_fixSet_eq_of_mem_centralizer {c : G}
-    (hc : c ∈ Subgroup.centralizer ((Subgroup.zpowers v : Subgroup G) : Set G)) :
-    c • fixSet Ω (Subgroup.zpowers v) = fixSet Ω (Subgroup.zpowers v) :=
-  mem_stabilizer_iff.mp (centralizer_le_stabilizer_fixSet _ hc)
 
 omit [Fintype Ω] [DecidableEq Ω] [FaithfulSMul G Ω] in
 theorem conj_mem_fixCore {h : G}

@@ -127,7 +127,7 @@ theorem b_thm1_L33f_rel_proved
   obtain ⟨hbf, hbz, -, -⟩ := E.key_c h8 hbW hbN hbV hb2
   have hzf_comm : z * f = f * z := (E.hfP z E.hzP).symm
   have hX2 : IsPGroup 2 ↥(V ⊔ zpowers b) :=
-    E.hV2.to_sup_of_normal_left' (C3.Layer1.Thm1.isPGroup_zpowers_of_pow_eq_one hb2el)
+    E.hV2.to_sup_of_normal_left' (CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers hb2el)
       ((zpowers_le).2 hbN)
   have hXC : V ⊔ zpowers b ≤ centralizer ({f * z} : Set G) := by
     refine sup_le ?_ ?_

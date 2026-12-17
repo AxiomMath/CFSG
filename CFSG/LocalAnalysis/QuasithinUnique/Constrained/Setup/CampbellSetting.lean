@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.Assembly.Defs
 public import CFSG.Quasithin.Background.BlueprintB2Basic
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -40,32 +42,6 @@ section Core
 
 variable {G : Type*} [Group G]
 
-theorem pCore_quotient_pCore_eq_bot' (p : ℕ) :
-    CFSG.pCore p (G ⧸ CFSG.pCore p G) = ⊥ := by
-  set N : Subgroup G := CFSG.pCore p G with hN
-  set K : Subgroup G := (CFSG.pCore p (G ⧸ N)).comap (QuotientGroup.mk' N) with hK
-  have hKp : IsPGroup p K := by
-    rintro ⟨k, hk⟩
-    obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (G := G ⧸ N) (p := p)) ⟨_, hk⟩
-    have h1 : k ^ p ^ a ∈ N := by
-      have := congrArg Subtype.val ha
-      simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
-      rwa [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-    obtain ⟨b, hb⟩ := (CFSG.pCore_isPGroup (G := G) (p := p)) ⟨_, h1⟩
-    refine ⟨a + b, Subtype.ext ?_⟩
-    have := congrArg Subtype.val hb
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
-    rw [pow_add, pow_mul]
-    exact this
-  have hKn : K.Normal := (CFSG.pCore_normal (G := G ⧸ N) (p := p)).comap _
-  have hKN : K ≤ N := le_sSup ⟨hKn, hKp⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N x
-  have hy : y ∈ N := hKN hx
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hy
-
 end Core
 
 section Seed
@@ -97,14 +73,11 @@ theorem odd_card_frattini_of_pCore_eq_bot {Gb : Type*} [Group Gb] [Finite Gb]
 
 theorem odd_card_frattini_quotient_core (G : Type*) [Group G] [Finite G] :
     Odd (Nat.card (frattini (G ⧸ CFSG.pCore 2 G))) :=
-  odd_card_frattini_of_pCore_eq_bot (pCore_quotient_pCore_eq_bot' 2)
+  odd_card_frattini_of_pCore_eq_bot (SteinbergBS.pCore_quotient_pCore_eq_bot 2)
 
 variable {G : Type*} [Group G] {k : Type*} [Field k]
   {S : Sylow 2 G} {ρ : G →* SpecialLinearGroup (Fin 2) k} {X : Subgroup G}
   {ψ : X →* Multiplicative (Fin 2 → k)}
-
-theorem core_le_sylow {G : Type*} [Group G] (S : Sylow 2 G) : CFSG.pCore 2 G ≤ S :=
-  (CFSG.pCore_isPGroup (G := G) (p := 2)).le_sylow_of_normal S
 
 namespace IsNatBase
 

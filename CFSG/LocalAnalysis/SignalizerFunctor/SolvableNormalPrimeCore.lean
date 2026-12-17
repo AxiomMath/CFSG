@@ -18,7 +18,7 @@ theorem solvable_nontrivial_prime_core_exists [Group.IsSolvable GroupType] [Nont
     rw [normal_card]
     exact dvd_pow_self prime (by omega : rank ≠ 0)
   have supported := (prime_supported_singleton_iff_pgroup prime prime_prime normal).mpr
-    (elementary_abelian_isPGroup prime normal elementary)
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime normal elementary)
   have normal_core := prime_set_core_contains {prime} normal normal_property supported
   exact ⟨prime, prime_prime, prime_divides.trans (Subgroup.card_subgroup_dvd_card normal),
     fun trivial => normal_nontrivial (le_bot_iff.mp (normal_core.trans trivial.le))⟩

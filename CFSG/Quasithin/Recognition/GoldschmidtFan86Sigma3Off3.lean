@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sigma3Off2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedChar
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -44,7 +46,7 @@ theorem Hyp3.exists_moved (h : Hyp3 H S x) : ∃ e ∈ oneCenter (oQ H), x * e *
   by_contra hcon
   push Not at hcon
   have hnorm : (invCenterIn S).Normal := by
-    refine normal_of_gen (mul_mul_eq_one_of_orderOf h.ord) (h.sig.gen h.ord) _ ?_ ?_
+    refine normal_of_gen (mul_self_mul_self_eq_one h.ord) (h.sig.gen h.ord) _ ?_ ?_
     · intro s hs k hk
       have hks := (mem_invCenterIn.1 hk).2.2 s hs
       have e : s * k * s⁻¹ = k := by rw [← hks]; group
@@ -63,14 +65,6 @@ theorem Hyp3.nQ_ne_bot (h : Hyp3 H S x) : nQ H x ≠ ⊥ := by
   apply hne
   rw [eq_inv_of_mul_eq_one_right hmem]
   exact inv_eq_of_mul_eq_one_right (mem_oneCenter.1 he).2.1
-
-omit [Finite H] in
-theorem elem_comm {E : Subgroup H} (hE : IsElemAbelian 2 E) {a b : H} (ha : a ∈ E) (hb : b ∈ E) :
-    a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
-omit [Finite H] in
-theorem elem_mono {E F : Subgroup H} (hFE : F ≤ E) (hE : IsElemAbelian 2 E) :
-    IsElemAbelian 2 F := CFSG.Open.IsElemAbelian.mono hE hFE
 
 omit [Finite H] in
 theorem oneCenter_elem (Q : Subgroup H) : IsElemAbelian 2 (oneCenter Q) :=

@@ -166,9 +166,9 @@ theorem V_unique [Finite G] (A : Subgroup G) (hAT : A ≤ Vsub T0 z) (hA2 : ∀ 
     intro a ha
     rcases hAsub ha with hP' | ⟨t, hP', rfl⟩
     · have : a ∈ U := hPU ▸ hP'
-      exact mem_sup_left this
+      exact Subgroup.mem_sup_left this
     · have : t ∈ U := hPU ▸ hP'
-      exact mul_mem (mem_sup_right (mem_zpowers z)) (mem_sup_left this)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers z)) (Subgroup.mem_sup_left this)
   refine eq_of_le_of_card_ge hAV ?_
   rw [card_Vsub hS hUL, hD.card_U, hAcard]
   norm_num
@@ -257,7 +257,7 @@ theorem false_of_central [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G, a *
     obtain ⟨k, hk⟩ := hD.T0_pGroup.exists_card_eq
     exact IsPGroup.of_card (n := k + 1) (by rw [hcT, hk, pow_succ, mul_comm])
   have hT0T : T0 ≤ T := le_sup_left
-  have hzT : z ∈ T := mem_sup_right (mem_zpowers z)
+  have hzT : z ∈ T := Subgroup.mem_sup_right (mem_zpowers z)
   have hzT0 : z ∉ T0 := fun h => hS.z_not_mem (hT0L h)
   have hz2 : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hS.z_mul_self) hS.z_ne_one
   have hVT : Vsub U z ≤ T := sup_le_sup_right hD.U_le_T0 _
@@ -274,7 +274,7 @@ theorem false_of_central [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G, a *
       intro x hx
       have : (⟨x, hx⟩ : (P : Subgroup G)) ∈ T.subgroupOf (P : Subgroup G) := by rw [h]; trivial
       exact this
-    obtain ⟨x', hx'N, hx'T⟩ := IsConcreteLE.exists_of_lt (hnc _ hbot)
+    obtain ⟨x', hx'N, hx'T⟩ := exists_mem_notMem_of_lt (hnc _ hbot)
     set n : G := (x' : G) with hn
     have hnP : n ∈ (P : Subgroup G) := x'.2
     have hnT : n ∉ T := hx'T
@@ -351,7 +351,7 @@ theorem false_of_central [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G, a *
     have hQT := T_sylow_in_N hS hD hcen (T ⊔ zpowers n) le_sup_left hQN hQ2
     apply hnT
     have hQT' : T ⊔ zpowers n = T := hQT
-    have hmem : n ∈ T ⊔ zpowers n := mem_sup_right (mem_zpowers n)
+    have hmem : n ∈ T ⊔ zpowers n := Subgroup.mem_sup_right (mem_zpowers n)
     rwa [hQT'] at hmem
   have hindex : ¬ 2 ∣ T.index := by
     rw [hTeq]

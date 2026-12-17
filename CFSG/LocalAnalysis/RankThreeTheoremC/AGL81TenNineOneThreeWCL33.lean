@@ -11,6 +11,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -98,7 +101,7 @@ theorem card_unitri : Nat.card unitri = 27 := by
 
 theorem not_three_dvd_index_unitri : ¬ 3 ∣ unitri.index := by
   have h := unitri.card_mul_index
-  rw [card_unitri, CFSG.GH74.SmallRanks.card_sl3] at h
+  rw [card_unitri, card_specialLinearGroup_fin_three_zmod_three] at h
   have : unitri.index = 208 := by omega
   rw [this]
   norm_num
@@ -128,8 +131,8 @@ theorem nonempty_equiv_sl33 {K : Type} [Group K] (d : TauCeti.ValidLieTypeIndex)
   have h := CFSG.Models.lieModel_A 2 q hv e
   rw [hqp, hqe] at h
   obtain ⟨e1⟩ := CFSG.GH74.KGroups.PSLN.psl_equiv_of_lieModel (F := ZMod 3) 3 3 1 (by norm_num)
-    CFSG.GH74.KGroups.L33.card_F (CFSG.Models.LieModel.toBlueprint (by decide) h)
-  exact ⟨e1.trans ((QuotientGroup.quotientMulEquivOfEq CFSG.GH74.KGroups.L33.center_bot).trans
+    card_zmod3_eq_three_pow_one (CFSG.Models.LieModel.toBlueprint (by decide) h)
+  exact ⟨e1.trans ((QuotientGroup.quotientMulEquivOfEq center_SL3_three).trans
     QuotientGroup.quotientBot)⟩
 
 end TenNineOneThree

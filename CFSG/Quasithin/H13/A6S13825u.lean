@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag5
 public import CFSG.Quasithin.Background.G64C512Ext
 public import CFSG.Quasithin.Background.G64ProofBasic
+import CFSG.Quasithin.Background.B4ModelsAction
 
 public section
 
@@ -89,7 +90,7 @@ theorem inf_eq_bot_of_conj {GK A B : Subgroup M} {t : M}
       have : (⟨x, hx⟩ : ↥GK) ∈ (GK ⊓ A).subgroupOf GK := by rw [h]; exact Subgroup.mem_top _
       exact (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp this)).2
     have hKB : GK ≤ B := by
-      rw [← hAB, ← CFSG.Quasithin.A38.map_conj_eq_iff.mpr htK]
+      rw [← hAB, ← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr htK]
       exact Subgroup.map_mono hKA
     apply hne
     rw [eq_bot_iff, ← hdis]
@@ -306,7 +307,7 @@ theorem g64_cases (h64 : G64.LemmaG64) (hV2 : ∀ v : V, v ^ 2 = 1)
     refine le_antisymm (le_iSup Ks 0) (iSup_le fun i => ?_)
     rw [Subsingleton.elim i 0]
   have hGH : GH = Ks 0 := hGHK.trans hK0.symm
-  have hcommGH : commV GH = ⊤ := eq_top_iff.mpr (hcomm ▸ CFSG.Quasithin.G6.commV_mono hKH)
+  have hcommGH : commV GH = ⊤ := eq_top_iff.mpr (hcomm ▸ Mat.commV_mono_mat hKH)
   have hmod0 := hmod 0
   rw [← hGH, hcommGH] at hmod0
   have hKeq : IsSimpleGroup ↥GH → GK = GH := by
@@ -347,7 +348,7 @@ theorem g64_cases (h64 : G64.LemmaG64) (hV2 : ∀ v : V, v ^ 2 = 1)
       subst hm2'
       have h6 : Nat.card ↥GH = 6 := by
         rw [← Nat.card_congr eG.toEquiv]
-        exact G64.card_statedSL_two hF2'
+        exact GroupTheory.card_statedSL_two_eq_six_ba3s hF2'
       have := Subgroup.card_le_of_le hKH
       omega
     have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin m) F) :=
@@ -416,36 +417,6 @@ theorem fix_d8 : ∀ x : G6.PermMod 8, ∑ i, Multiplicative.toAdd x i = 0 →
     x = 1 ∨ x = G6.allOnes 8 := by
   decide +kernel
 
-theorem mem_zpowers_allOnes {n : ℕ} {y : G6.PermMod n} :
-    y ∈ Subgroup.zpowers (G6.allOnes n) ↔ y = 1 ∨ y = G6.allOnes n := by
-  constructor
-  · rintro ⟨k, rfl⟩
-    have hk : ((k : ZMod 2) = 0) ∨ ((k : ZMod 2) = 1) := by
-      generalize (k : ZMod 2) = c
-      revert c
-      decide
-    rcases hk with hk | hk
-    · left
-      apply Multiplicative.toAdd.injective
-      funext i
-      simp only [toAdd_zpow, G6.allOnes, toAdd_ofAdd, Pi.smul_apply, zsmul_eq_mul, mul_one,
-        toAdd_one, Pi.zero_apply]
-      exact hk
-    · right
-      apply Multiplicative.toAdd.injective
-      funext i
-      simp only [toAdd_zpow, G6.allOnes, toAdd_ofAdd, Pi.smul_apply, zsmul_eq_mul, mul_one]
-      exact hk
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
-
-theorem permAct_allOnes (n : ℕ) (σ : Equiv.Perm (Fin n)) :
-    G6.permAct n σ (G6.allOnes n) = G6.allOnes n := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  rfl
-
 theorem permAct_mem_d8ker (σ : Equiv.Perm (Fin 8)) {m : G6.PermMod 8}
     (hm : m ∈ Subgroup.zpowers (G6.allOnes 8) ⊓ G6.coreMod 8) :
     G6.permAct 8 σ m ∈ Subgroup.zpowers (G6.allOnes 8) ⊓ G6.coreMod 8 := by
@@ -453,7 +424,7 @@ theorem permAct_mem_d8ker (σ : Equiv.Perm (Fin 8)) {m : G6.PermMod 8}
   rcases mem_zpowers_allOnes.mp hm1 with rfl | rfl
   · rw [map_one]
     exact Subgroup.one_mem _
-  · rw [permAct_allOnes]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.s1611e3_permAct_allOnes]
     exact hm
 
 omit [Finite V] in
@@ -516,7 +487,7 @@ theorem alternatingNatural_of_sym8 {GH GK : Subgroup (MulAut V)} (hKH : GK ≤ G
       have hfix : G6.permAct 8 σ (m : G6.PermMod 8) = m := by
         rcases mem_zpowers_allOnes.mp hm1 with h1 | h1
         · rw [h1, map_one]
-        · rw [h1, permAct_allOnes]
+        · rw [h1, LocalAnalysis.UniquenessCase.PartTwo.s1611e3_permAct_allOnes]
       have he := hβe σ u m hm.symm
       have he' : β₀ ⟨((π σ : ↥GH) : MulAut V) (u : V), trivial⟩ = β₀ u := by
         rw [he, ← hm]

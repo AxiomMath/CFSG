@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3SOut
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIC3b
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.ClassicalInvolution.AschTight.E2StarTargets
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -57,10 +60,10 @@ theorem s_centE_le (c7 : Concl20_7 S K K' z) :
   have hXC := d.sec20X_le_C
   have hXN := d.sec20X_le_normalizers
   have hMN : ∀ x ∈ X, x ∈ Subgroup.normalizer ((K ⊔ K' : Subgroup G) : Set G) := fun x hx =>
-    late_mem_normalizer_sup (hXN hx).1 (hXN hx).2
+    mem_normalizer_sup_of_mem (hXN hx).1 (hXN hx).2
   have hXE : X ≤ Subgroup.normalizer (E : Set G) := by
     intro x hx
-    refine mem_normalizer_of_conjSub_le ?_
+    refine Thompson.mem_normalizer_of_conjSub_le ?_
     rintro _ ⟨y, hy, rfl⟩
     exact ⟨X.mul_mem (X.mul_mem hx hy.1) (X.inv_mem hx), cmo_conj_mem (hMN x hx) hy.2⟩
   have hzE : z ∈ E := by
@@ -179,7 +182,7 @@ theorem concl20_3_of_mod (hH : Hex20 (CoreAssembly.conjClass K) K J W)
     have h2 := conjSub_mono (n := c * u⁻¹) h1
     rw [hcu]
     refine h2.trans ?_
-    rw [conjSub_sup', mem_normalizer_iff_conjSub_eq.mp hc₁N]
+    rw [Sec7.conjSub_sup_eq, mem_normalizer_iff_conjSub_eq.mp hc₁N]
     exact sup_le (step _ hc₁ hc₁N) (le_trans le_sup_left hMN)
 
 end Std20

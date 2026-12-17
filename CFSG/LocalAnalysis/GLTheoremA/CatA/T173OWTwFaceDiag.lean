@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearA
 public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 public import CFSG.LieType.Chevalley.LangRootRankOne
 public import CFSG.Timmesfeld.RankTwo.SLThreeGen
+import CFSG.Shared.Timmesfeld.RankTwo.SimplyLaced_2
 
 public section
 
@@ -15,22 +16,6 @@ open CFSG.ComponentClassification.CatalogueBHigherLinearAction
 
 
 variable {F : Type} [Field F]
-
-private lemma tv_eq_uSL (c : F) :
-    CFSG.Timmesfeld.tv (n := 2) 0 1 c = uSL c := by
-  rw [CFSG.Timmesfeld.tv_of_ne (show (0 : Fin 2) ≠ 1 by decide)]
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.transvection_coe, coe_uSL]
-
-private lemma tv_eq_vSL (c : F) :
-    CFSG.Timmesfeld.tv (n := 2) 1 0 c = vSL c := by
-  rw [CFSG.Timmesfeld.tv_of_ne (show (1 : Fin 2) ≠ 0 by decide)]
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.SpecialLinearGroup.transvection_coe, coe_vSL]
 
 private def diagGL {n : ℕ} (d : Fin n → F) (hd : ∀ k, d k ≠ 0) :
     Matrix.GeneralLinearGroup (Fin n) F where

@@ -5,13 +5,14 @@ public import CFSG.GH74.GLS.C3.Layer1.Back112Iv2
 public import CFSG.GH74.GLS.C3.Layer1.Back112Lift
 public import CFSG.GH74.GLS.C3.Layer1.Back112Omega
 public import CFSG.GH74.GLS.C3.Layer1.Back91Setup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.GH74.GLS.C3.Layer1.Back
 
 open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.Layer1.U1a
-open CFSG.GH74.GLS.C3.Layer1.Back.Setup91 (mem_pPrimeCoreOf_iff)
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G]
@@ -46,11 +47,7 @@ theorem exists_bar_of_conj {K : Subgroup G} {p z : G} (hp : p ∈ K) (hz : z ∈
       ((k'⁻¹ : ↥K) : G)⁻¹ * p * ((k'⁻¹ : ↥K) : G) * z⁻¹ := by
     simp [div_eq_mul_inv]
   rw [← e]
-  exact mem_pPrimeCoreOf_iff.2 ⟨(k' * ⟨p, hp⟩ * k'⁻¹ / ⟨z, hz⟩ : ↥K).2, hc'⟩
-
-theorem eq_one_of_conj_eq_one {g x : G} (h : g⁻¹ * x * g = 1) : x = 1 := by
-  have e : x = g * (g⁻¹ * x * g) * g⁻¹ := by group
-  rw [e, h]; group
+  exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨(k' * ⟨p, hp⟩ * k'⁻¹ / ⟨z, hz⟩ : ↥K).2, hc'⟩
 
 variable [Finite G]
 
@@ -88,14 +85,14 @@ theorem claim112 {x : G} {K M T Q : Subgroup G} (hh : Hyp9A x K K M T Q)
     by_contra hnM
     have hVE : conjugate Q n ≤ E := by
       intro v hv
-      have hv' := mem_conjugate_iff'.1 hv
+      have hv' := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hv
       have h1 := hEN n hnW _ (hQE hv')
       have e : n⁻¹ * (n * v * n⁻¹) * n = v := by group
       rw [e] at h1; exact h1
     have hVT : conjugate Q n ≤ T := hVE.trans hET
     have hV0 : conjugate Q n ≠ ⊥ := by
       intro h0
-      have h1 : Nat.card ↥(conjugate Q n) = 4 := by rw [card_conjugate']; exact hQe.2
+      have h1 : Nat.card ↥(conjugate Q n) = 4 := by rw [Stage1.Thm3.Sec8.conjugate_card]; exact hQe.2
       rw [h0, Subgroup.card_bot] at h1
       omega
     have hV2 : 2 ≤ pRank 2 ↥(conjugate Q n) := by
@@ -108,7 +105,7 @@ theorem claim112 {x : G} {K M T Q : Subgroup G} (hh : Hyp9A x K K M T Q)
       rw [hbot] at hy'
       exact hy'
     have hcardprod := CFSG.GH74.GLS.C3.Layer1.P34.card_mul_inf (conjugate Q n) Q
-    rw [hQV, Subgroup.card_bot, mul_one, card_conjugate', hQe.2] at hcardprod
+    rw [hQV, Subgroup.card_bot, mul_one, Stage1.Thm3.Sec8.conjugate_card, hQe.2] at hcardprod
     have hsub : ((conjugate Q n : Subgroup G) : Set G) * (Q : Set G) ⊆ (E : Set G) := by
       rintro _ ⟨a, ha, b, hb, rfl⟩
       exact E.mul_mem (hVE ha) (hQE hb)
@@ -117,10 +114,10 @@ theorem claim112 {x : G} {K M T Q : Subgroup G} (hh : Hyp9A x K K M T Q)
     have hE' : Nat.card ↥(E : Set G) = Nat.card ↥E := rfl
     omega
   have hux : g⁻¹ * x * g ∈ conjugate Q g := by
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
     rw [e]; exact hxQ
-  obtain ⟨p, hpP, q, hqQ, hpq⟩ := exists_mul_of_mem_sup_of_commute hcomm (hgR hux)
+  obtain ⟨p, hpP, q, hqQ, hpq⟩ := exists_mul_of_mem_sup_of_comm hcomm (hgR hux)
   have hx2 : x * x = 1 := by
     have := pow_orderOf_eq_one x
     rwa [hh.orderOf_x, sq] at this
@@ -143,19 +140,19 @@ theorem claim112 {x : G} {K M T Q : Subgroup G} (hh : Hyp9A x K K M T Q)
     have hq' : g⁻¹ * x * g ∈ Q := by rw [hpq]; exact hqQ
     have hmem : g⁻¹ * x * g ∈ conjugate Q g ⊓ Q := ⟨hux, hq'⟩
     rw [hgQ, Subgroup.mem_bot] at hmem
-    exact hx1 (eq_one_of_conj_eq_one hmem)
+    exact hx1 (eq_one_of_conj_inv_eq_one hmem)
   have hpo : orderOf p = 2 := orderOf_eq_prime (by rw [sq]; exact hp2) hp1
   have hpK : p ∈ K := hpP.2
   have hzK : z ∈ K := hzP.2
   have hbarP : (QuotientGroup.mk (⟨p, hpK⟩ : ↥K) : kBar K) ≠ 1 := by
     intro h1
-    have hO : p ∈ pPrimeCoreOf 2 K := mem_pPrimeCoreOf_iff.2 ⟨hpK, (QuotientGroup.eq_one_iff _).1 h1⟩
+    have hO : p ∈ pPrimeCoreOf 2 K := Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hpK, (QuotientGroup.eq_one_iff _).1 h1⟩
     have hmem : p ∈ T ⊓ pPrimeCoreOf 2 K := ⟨hpP.1, hO⟩
     rw [Setup91.inf_pPrimeCoreOf_eq_bot K hTp, Subgroup.mem_bot] at hmem
     exact hp1 hmem
   have hbarZ : (QuotientGroup.mk (⟨z, hzK⟩ : ↥K) : kBar K) ≠ 1 := by
     intro h1
-    have hO : z ∈ pPrimeCoreOf 2 K := mem_pPrimeCoreOf_iff.2 ⟨hzK, (QuotientGroup.eq_one_iff _).1 h1⟩
+    have hO : z ∈ pPrimeCoreOf 2 K := Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨hzK, (QuotientGroup.eq_one_iff _).1 h1⟩
     have hmem : z ∈ T ⊓ pPrimeCoreOf 2 K := ⟨hzP.1, hO⟩
     rw [Setup91.inf_pPrimeCoreOf_eq_bot K hTp, Subgroup.mem_bot] at hmem
     rw [hmem, orderOf_one] at hz2
@@ -212,6 +209,6 @@ theorem claim112 {x : G} {K M T Q : Subgroup G} (hh : Hyp9A x K K M T Q)
     simpa using hwQ
   have hmem : g⁻¹ * x * g ∈ conjugate Q g ⊓ Q := ⟨hux, hu⟩
   rw [hgQ, Subgroup.mem_bot] at hmem
-  exact hx1 (eq_one_of_conj_eq_one hmem)
+  exact hx1 (eq_one_of_conj_inv_eq_one hmem)
 
 end CFSG.GH74.GLS.C3.Layer1.Back

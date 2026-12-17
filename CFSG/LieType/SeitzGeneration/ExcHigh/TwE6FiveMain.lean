@@ -67,7 +67,7 @@ theorem five_hord {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hK : Nat.card
   have hSL0 : Nat.card (SL(2, RingHom.eqLocusField σ.toRingHom (RingHom.id K))) ≠ 0 :=
     Nat.card_pos.ne'
   have h1 := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_five hSU0).1 hSU
-  rw [Nat.card_prod, Nat.factorization_mul hSL0 hSU0, Finsupp.add_apply, hSL, hkcard, hG]
+  rw [Nat.card_prod, Nat.factorization_mul hSL0 hSU0, add_apply, hSL, hkcard, hG]
   omega
 
 end Hord

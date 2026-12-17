@@ -22,6 +22,7 @@ import CFSG.LocalAnalysis.StandardType.GGLtBstarOfInner
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamOutBase
 import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCU
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamClRed
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -103,10 +104,10 @@ private theorem UnitTB.exists_pair_units {K : Type} [Field K] [Finite K] {n d p 
       (∀ ij, ∏ m, σ ij m = 1) ∧
       (∀ (i j : Fin d) (hij : i ≠ j), σ ⟨(i, j), hij⟩ i ≠ σ ⟨(i, j), hij⟩ j) := by
   classical
-  obtain ⟨ζ, hζ⟩ := IOneUDvdR.exists_isPrimitiveRoot_of_dvd (K := K) hp
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd (K := K) hp
     (TableBUE.dvd_card_sub_one hK hpq)
   have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
-  have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
   have hζq : ζ ^ (2 ^ n + 1) = 1 := by
     obtain ⟨m, hm⟩ := hpq
     rw [hm, pow_mul, hζ.pow_eq_one, one_pow]

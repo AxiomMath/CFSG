@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitCases
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 

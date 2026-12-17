@@ -48,17 +48,6 @@ theorem FrameS.exists_data {Ω : Set (Subgroup G)} {K₃ K₄ : Subgroup G} {z c
   obtain ⟨R, R', b, b', y, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
   exact ⟨R, R', b, b', y, ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩⟩
 
-omit [Finite G] in
-theorem conjSub_le_centralizer_of_mem {c y : G} (hy : y ∈ Subgroup.centralizer ({c} : Set G))
-    {L : Subgroup G} (hL : L ≤ Subgroup.centralizer ({c} : Set G)) :
-    conjSub y L ≤ Subgroup.centralizer ({c} : Set G) := by
-  have h := conjSub_le_centralizer_conj y hL
-  have hyc : y * c * y⁻¹ = c := by
-    have := Subgroup.mem_centralizer_singleton_iff.mp hy
-    calc y * c * y⁻¹ = (c * y) * y⁻¹ := by rw [← this]
-      _ = c := by group
-  rwa [hyc] at h
-
 end Basic
 
 section Layer
@@ -144,9 +133,9 @@ theorem layer1 (hodd : T7Z.OddCenterClassical) (hs : Hyp22Setting p f Ω K K' K�
   have hK₄c : K₄ ≤ Subgroup.centralizer ({u} : Set G) := hcen cKK₄ cK'K₄
   have hyc : y ∈ Subgroup.centralizer ({u} : Set G) := exactLayer_le_centralizer Ω u hF.hy
   have hJc : conjSub y K₃ ≤ Subgroup.centralizer ({u} : Set G) :=
-    conjSub_le_centralizer_of_mem hyc hK₃c
+    RouteD.conjSub_le_centralizer_of_mem hyc hK₃c
   have hJ'c : conjSub y K₄ ≤ Subgroup.centralizer ({u} : Set G) :=
-    conjSub_le_centralizer_of_mem hyc hK₄c
+    RouteD.conjSub_le_centralizer_of_mem hyc hK₄c
   have hJΩ : conjSub y K₃ ∈ Ω := hΩ.conjInvariant y K₃ hK₃Ω
   have hJ'Ω : conjSub y K₄ ∈ Ω := hΩ.conjInvariant y K₄ hK₄Ω
   have hK₃Φ : K₃ ∈ exactFamily Ω u := centMembers_subset_exactFamily hcls ⟨hK₃Ω, hK₃c⟩
@@ -190,7 +179,7 @@ theorem layer1 (hodd : T7Z.OddCenterClassical) (hs : Hyp22Setting p f Ω K K' K�
   refine ⟨hex, h2, hK₄le, ?_⟩
   obtain ⟨W₁, hW₁⟩ := h1'
   have hgen := T7Z.PSLLayer.sup_eq_omegaGen hp2 hq P hRJ' hKR hJR hJ'R
-    ⟨W₁, linearBlockStandardPair_symm hW₁⟩ h1 (cK₃K₄.conjSub y)
+    ⟨W₁, Generic.linearBlockStandardPair_symm hW₁⟩ h1 (cK₃K₄.conjSub y)
   rw [T7Z.exactLayer_eq_omegaGen Ω u]
   exact hgen.symm
 

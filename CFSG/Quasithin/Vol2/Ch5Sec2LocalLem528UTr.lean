@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528STr
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528UKG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,18 +43,18 @@ theorem module_transport (e : ↥G₂ ≃* ↥M) {m : ℕ}
   rw [hQf, hKf, ← Subgroup.map_commutator] at h2
   have h2' : ⁅pCoreOf 2 K', K'⁆ = pCoreOf 2 K' := Subgroup.map_injective hf h2
   refine ⟨?_, ?_, fun R hRQ hKR hRZ hRQne => ?_⟩
-  · rw [hZg, hKg, map_le_centralizer_map_iff _ hg]
-    exact (map_le_centralizer_map_iff _ hf _ _).mp h1
+  · rw [hZg, hKg, le_centralizer_map_iff _ hg]
+    exact (le_centralizer_map_iff _ hf _ _).mp h1
   · rw [hQg, hKg, ← Subgroup.map_commutator, h2']
   obtain ⟨R', rfl⟩ := exists_map_subtype_of_le hQ₀ hRQ
   rw [hQg, Subgroup.map_le_map_iff_of_injective hg] at hRQ
-  rw [hKg, map_le_normalizer_map_iff _ hg] at hKR
+  rw [hKg, SimsD1.TransGrp.le_normalizer_map_iff _ hg] at hKR
   rw [hZg, Subgroup.map_le_map_iff_of_injective hg] at hRZ
   rw [hZg, hQg, ← Subgroup.map_sup] at hRQne
   have hne : R' ⊔ centerOf (pCoreOf 2 K') ≠ pCoreOf 2 K' := fun h => hRQne (by rw [h])
   obtain ⟨h4, h5⟩ := h3 (R'.map (M.subtype.comp e.toMonoidHom))
     ((Subgroup.map_mono hRQ).trans (le_of_eq hQf.symm))
-    (by rw [hKf]; exact (map_le_normalizer_map_iff _ hf _ _).mpr hKR)
+    (by rw [hKf]; exact (SimsD1.TransGrp.le_normalizer_map_iff _ hf _ _).mpr hKR)
     (by rw [hZf, Subgroup.map_le_map_iff_of_injective hf]; exact hRZ)
     (by
       rw [hZf, hQf, ← Subgroup.map_sup]

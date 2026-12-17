@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33All
 public import CFSG.GH74.Generic.GKFBridge
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33Alt
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33NonB
+import CFSG.Models.Blueprint
 
 public section
 
@@ -47,7 +48,7 @@ theorem l33For'_of_twoNilpFor'
     obtain ⟨Q, _, _, hQ, hZ1, hZ, ⟨e⟩⟩ := hcov
     obtain ⟨h1, h2, h3, h4⟩ := odd_orders_psp_two_two hf
     exact hZ1 (GH74.Generic.noTwoCover_of_griess hGA
-      (GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hm) h1 h2 h3 h4 Q hQ hZ ⟨e⟩)
+      (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm) h1 h2 h3 h4 Q hQ hZ ⟨e⟩)
 
 theorem twoNilpFor_exceptionalRep'
     (hChev : TwoNilpFor' fun Y _ => ∃ (t : StatedLieTag) (p f : ℕ),

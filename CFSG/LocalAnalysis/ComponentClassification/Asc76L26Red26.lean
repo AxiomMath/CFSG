@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76L26AlphaG
 public import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,15 +23,15 @@ theorem quotient_oddCore_equiv (f : A →* B) (hf : Function.Surjective f)
   set M := (CFSG.Assembly.oddCore B).comap f with hM
   have hMn : M.Normal := (CFSG.Assembly.oddCore_normal B).comap f
   have hle : CFSG.Assembly.oddCore A ≤ M := by
-    have hcard := Asc76X.card_map_mul_card_inf_ker f (CFSG.Assembly.oddCore A)
+    have hcard := card_map_mul_card_ker_inf f (CFSG.Assembly.oddCore A)
     have hodd : Odd (Nat.card ((CFSG.Assembly.oddCore A).map f)) :=
       (odd_card_oddCore A).of_dvd_nat (Dvd.intro _ hcard)
     have h1 : (CFSG.Assembly.oddCore A).map f ≤ CFSG.Assembly.oddCore B :=
-      le_oddCore ((CFSG.Assembly.oddCore_normal A).map f hf) hodd
+      AS76b.le_assemblyOddCore ((CFSG.Assembly.oddCore_normal A).map f hf) hodd
     exact map_le_iff_le_comap.mp h1
   have hge : M ≤ CFSG.Assembly.oddCore A := by
-    apply le_oddCore hMn
-    have hcard := Asc76X.card_map_mul_card_inf_ker f M
+    apply AS76b.le_assemblyOddCore hMn
+    have hcard := card_map_mul_card_ker_inf f M
     rw [map_comap_eq_self_of_surjective hf, inf_eq_left.mpr (ker_le_comap f _)] at hcard
     rw [← hcard]
     exact (odd_card_oddCore B).mul hk
@@ -88,7 +90,7 @@ theorem concl26_lift {N : Subgroup G} [N.Normal] (hRN : R ⊓ N = ⊥)
   · apply isSylowOf_of_card hRL
     rw [Nat.card_congr (equivMapMk hRN).toEquiv, hsyl.card_eq]
     congr 1
-    have hcard := Asc76X.card_map_mul_card_inf_ker π L
+    have hcard := card_map_mul_card_ker_inf π L
     rw [QuotientGroup.ker_mk'] at hcard
     have h1 : Nat.card (L.map π) ≠ 0 := Nat.card_pos.ne'
     have h2 : Nat.card (N ⊓ L : Subgroup G) ≠ 0 := Nat.card_pos.ne'
@@ -96,7 +98,7 @@ theorem concl26_lift {N : Subgroup G} [N.Normal] (hRN : R ⊓ N = ⊥)
       Nat.factorization_eq_zero_of_not_dvd (by
         rw [← even_iff_two_dvd]
         exact Nat.not_even_iff_odd.mpr hodd)
-    rw [← hcard, Nat.factorization_mul h1 h2, Finsupp.add_apply, h3, add_zero]
+    rw [← hcard, Nat.factorization_mul h1 h2, add_apply, h3, add_zero]
   · obtain ⟨e⟩ := quotient_oddCore_equiv f hf hk
     exact IsSzOrU3.of_mulEquiv hsz e
 
@@ -128,7 +130,7 @@ theorem concl26_of_oddCore_ne_bot (IH : Statement26 (Nat.card G - 1)) (h : Hyp26
   set N := CFSG.Assembly.oddCore G with hNdef
   have hSN : S ⊓ N = ⊥ := by
     rw [inf_comm]
-    exact inf_eq_bot_of_odd_of_isPGroup (odd_card_oddCore G) h.sylow.isPGroup
+    exact LargeExtraspecial.S4.inf_eq_bot_of_odd_of_isPGroup (odd_card_oddCore G) h.sylow.isPGroup
   have hN : ∀ T ∈ 𝒯, T ⊓ N = ⊥ := fun T hT =>
     eq_bot_iff.mpr ((inf_le_inf_right N (h.le T hT)).trans hSN.le)
   have hcard : Nat.card (G ⧸ N) ≤ Nat.card G - 1 := by

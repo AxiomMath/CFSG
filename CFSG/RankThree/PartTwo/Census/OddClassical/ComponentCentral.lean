@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Census.OddClassical.Component
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

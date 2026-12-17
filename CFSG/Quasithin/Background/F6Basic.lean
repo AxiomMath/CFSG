@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.A1bBasic
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Quasithin.Recognition.GoldschmidtTriple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -16,37 +20,15 @@ namespace F6
 
 variable {D : Type*} [Group D]
 
-theorem twoResidual_eq_oTwoUpper [Finite D] (X : Subgroup D) : twoResidual X = oTwoUpper X := by
-  apply le_antisymm
-  · exact twoResidual_le_of_isTwoQuotient (oTwoUpper_le X) (le_normalizer_oTwoUpper X)
-      (fun y hy => exists_pow_mem_oTwoUpper X hy)
-  · refine (Subgroup.closure_le _).mpr fun x hx => ?_
-    obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient X x hx.1
-    have hcop : Nat.Coprime (2 ^ k) (orderOf x) :=
-      Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hx.2)
-    exact (Subgroup.zpowers_le.mpr hk) (A4.mem_zpowers_pow_of_coprime hcop)
-
-theorem twoResidual_mono [Finite D] {X Y : Subgroup D} (h : X ≤ Y) :
-    twoResidual X ≤ twoResidual Y := by
-  rw [twoResidual_eq_oTwoUpper, twoResidual_eq_oTwoUpper]
-  exact oTwoUpper_mono h
-
 theorem mem_twoResidual_of_odd [Finite D] {X : Subgroup D} {x : D} (hx : x ∈ X)
     (ho : Odd (orderOf x)) : x ∈ twoResidual X := by
-  rw [twoResidual_eq_oTwoUpper]
+  rw [H13.twoResidual_eq_oTwoUpper_bridge]
   exact mem_oTwoUpper_of_odd hx ho
-
-theorem pCoreOf_eq_self_of_isPGroup {p : ℕ} {Y : Subgroup D} (hY : IsPGroup p Y) :
-    pCoreOf p Y = Y := by
-  refine le_antisymm (pCoreOf_le p Y) fun y hy => ?_
-  have htop : (⊤ : Subgroup Y) ≤ Open.pCore p Y :=
-    le_pCore p Subgroup.normal_top (hY.of_equiv Subgroup.topEquiv.symm)
-  exact ⟨⟨y, hy⟩, htop (Subgroup.mem_top _), rfl⟩
 
 theorem le_pCoreOf_of_isSubnormal [Finite D] {p : ℕ} [Fact p.Prime] {Y K : Subgroup D}
     (hYK : IsSubnormal Y K) (hY : IsPGroup p Y) : Y ≤ pCoreOf p K := by
   have := A4.pCoreOf_le_of_subnormal p hYK
-  rwa [pCoreOf_eq_self_of_isPGroup hY] at this
+  rwa [EmptyFaithfulMultiple.L1547.pCoreOf_eq_self hY] at this
 
 theorem isSylowIn_inf_of_isSubnormal [Finite D] {p : ℕ} [Fact p.Prime] {S X K : Subgroup D}
     (hX : IsSubnormal X K) (hS : IsSylowIn p S K) : IsSylowIn p (S ⊓ X) X := by
@@ -76,30 +58,6 @@ theorem le_of_isSubnormal_of_isSylowIn [Finite D] {p : ℕ} [Fact p.Prime] {P S 
   rw [← heq]
   exact inf_le_right
 
-theorem mem_normalizer_sup {A B : Subgroup D} {g : D} (hA : g ∈ Subgroup.normalizer (A : Set D))
-    (hB : g ∈ Subgroup.normalizer (B : Set D)) : g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup D) :
-      Set D) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-theorem exists_pow_mem_of_sup_eq_top {N T : Subgroup D} [N.Normal] (hT : IsPGroup 2 T)
-    (hNT : N ⊔ T = ⊤) (x : D) : ∃ k : ℕ, x ^ 2 ^ k ∈ N := by
-  let φ := QuotientGroup.mk' N
-  have hmap : T.map φ = ⊤ := by
-    have h1 : (N ⊔ T).map φ = ⊤ := by
-      rw [hNT, ← MonoidHom.range_eq_map]
-      exact MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective N)
-    rw [Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq] at h1
-    exact h1
-  have hp : IsPGroup 2 (T.map φ) := hT.map φ
-  rw [hmap] at hp
-  obtain ⟨k, hk⟩ := hp ⟨φ x, Subgroup.mem_top _⟩
-  refine ⟨k, ?_⟩
-  have hk' : φ (x ^ 2 ^ k) = 1 := by
-    rw [map_pow]
-    exact congrArg Subtype.val hk
-  exact (QuotientGroup.eq_one_iff _).mp hk'
-
 theorem le_normalizer_inf_of_normal (G : Subgroup D) {X : Subgroup D} [hXn : X.Normal] :
     G ≤ Subgroup.normalizer ((G ⊓ X : Subgroup D) : Set D) := by
   intro g hg
@@ -117,7 +75,7 @@ theorem le_normalizer_inf_of_normal (G : Subgroup D) {X : Subgroup D} [hXn : X.N
       simpa [mul_assoc] using this
 
 theorem isSubnormal_top_of_normal {X : Subgroup D} [hXn : X.Normal] : IsSubnormal X ⊤ :=
-  A4.subnormal_of_normal le_top (by
+  A3.subnormal_of_normal le_top (by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer le_top]
     exact (Subgroup.normalizer_eq_top_iff.mpr hXn).ge)
 
@@ -166,7 +124,7 @@ theorem card_left_eq_six_mul (h : IsGoldschmidtTriple G₁ G₂) :
     Nat.card G₁ = 6 * Nat.card ↥(pCoreOf 2 G₁) := by
   obtain ⟨e⟩ := h.quotient₁
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Open.pCore 2 ↥G₁)
-  rw [Nat.card_congr e.toEquiv, gold_card_perm_fin_three] at h1
+  rw [Nat.card_congr e.toEquiv, card_perm_three] at h1
   have h2 : Nat.card ↥(pCoreOf 2 G₁) = Nat.card ↥(Open.pCore 2 ↥G₁) :=
     Nat.card_congr ((Open.pCore 2 ↥G₁).equivMapOfInjective G₁.subtype
       G₁.subtype_injective).toEquiv.symm
@@ -242,14 +200,14 @@ theorem not_twoResidual_le_pCoreOf_right (h : IsGoldschmidtTriple G₁ G₂) :
 
 theorem twoResidual_top_eq (h : IsGoldschmidtTriple G₁ G₂) :
     twoResidual (⊤ : Subgroup D) = twoResidual G₁ ⊔ twoResidual G₂ := by
-  refine le_antisymm ?_ (sup_le (twoResidual_mono le_top) (twoResidual_mono le_top))
+  refine le_antisymm ?_ (sup_le (E1.twoResidual_mono le_top) (E1.twoResidual_mono le_top))
   have hT₁ : G₁ ⊓ G₂ ≤ Subgroup.normalizer (twoResidual G₁ : Set D) :=
     inf_le_left.trans (le_normalizer_twoResidual G₁)
   have hT₂ : G₁ ⊓ G₂ ≤ Subgroup.normalizer (twoResidual G₂ : Set D) :=
     inf_le_right.trans (le_normalizer_twoResidual G₂)
   have hTL : G₁ ⊓ G₂ ≤
       Subgroup.normalizer ((twoResidual G₁ ⊔ twoResidual G₂ : Subgroup D) : Set D) :=
-    fun t ht => mem_normalizer_sup (hT₁ ht) (hT₂ ht)
+    fun t ht => mem_normalizer_sup' (hT₁ ht) (hT₂ ht)
   have hG₁ : G₁ ≤ (twoResidual G₁ ⊔ twoResidual G₂) ⊔ G₁ ⊓ G₂ :=
     (inf_sup_twoResidual_left h).ge.trans (sup_le le_sup_right (le_sup_left.trans le_sup_left))
   have hG₂ : G₂ ≤ (twoResidual G₁ ⊔ twoResidual G₂) ⊔ G₁ ⊓ G₂ :=
@@ -270,7 +228,7 @@ theorem twoResidual_le_of_isSubnormal (h : IsGoldschmidtTriple G₁ G₂) {Y : S
     (hY : IsSubnormal Y G₁) (hYQ : ¬ Y ≤ pCoreOf 2 G₁) : twoResidual G₁ ≤ Y := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hYG : Y ≤ G₁ := A4.subnormal_le hY
+  have hYG : Y ≤ G₁ := IsSubnormal.le hY
   have hnot2 : ¬ IsPGroup 2 Y := fun h2 => hYQ (le_pCoreOf_of_isSubnormal hY h2)
   obtain ⟨a, ha⟩ := exists_card_inf_eq h
   have h3Y : 3 ∣ Nat.card Y := by
@@ -287,7 +245,7 @@ theorem twoResidual_le_of_isSubnormal (h : IsGoldschmidtTriple G₁ G₂) {Y : S
   obtain ⟨P, hP, -⟩ := exists_isSylowIn_ge 3 (H := Y) bot_le
     (IsPGroup.of_card (n := 0) (by simp))
   have hcardG : (Nat.card G₁).factorization 3 = 1 := by
-    rw [card_left h, ha, Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply,
+    rw [card_left h, ha, Nat.factorization_mul (by norm_num) (by positivity), add_apply,
       Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_pow,
       Nat.Prime.factorization Nat.prime_two]
     simp
@@ -302,7 +260,7 @@ theorem twoResidual_le_of_isSubnormal (h : IsGoldschmidtTriple G₁ G₂) {Y : S
   have hPG : IsSylowIn 3 P G₁ := by
     refine isSylowIn_of_card_eq (hP.le.trans hYG) ?_
     rw [hP.card_eq, hcardY, hcardG]
-  rw [twoResidual_eq_oTwoUpper]
+  rw [H13.twoResidual_eq_oTwoUpper_bridge]
   refine (Subgroup.closure_le _).mpr fun x hx => ?_
   have hord := orderOf_dvd_three_of_odd h hx.1 hx.2
   have hzp : IsPGroup 3 (Subgroup.zpowers x) := by
@@ -336,7 +294,7 @@ theorem tfae_inf_le_pCoreOf (h : IsGoldschmidtTriple G₁ G₂) {X : Subgroup D}
   tfae_have 3 → 1 := by
     intro h3
     by_contra hn
-    have hY : IsSubnormal (X ⊓ G₁) G₁ := A4.subnormal_inf_right hX le_top
+    have hY : IsSubnormal (X ⊓ G₁) G₁ := A3.subnormal_inf_right hX le_top
     rw [inf_comm] at hY
     exact h3 ((twoResidual_le_of_isSubnormal h hY hn).trans inf_le_right)
   tfae_finish

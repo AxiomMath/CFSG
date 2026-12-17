@@ -139,17 +139,4 @@ theorem card_le_of_coprime {W X Y : Subgroup G} {t : G} (ht : t * t = 1)
     _ = Nat.card R := by rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity]
     _ = _ := hRcard
 
-omit [Finite G] in
-theorem centralizer_singleton_le (q : G) :
-    centralizer ({q} : Set G) ≤ centralizer (zpowers q : Set G) := by
-  intro x hx
-  rw [mem_centralizer_iff]
-  rintro _ ⟨k, rfl⟩
-  exact (Commute.zpow_left (mem_centralizer_singleton_iff.mp hx).symm k).eq
-
-omit [Finite G] in
-theorem orderOf_eq_of_isConj {x y : G} (h : IsConj x y) : orderOf x = orderOf y := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp h
-  exact (orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective x).symm
-
 end CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTen

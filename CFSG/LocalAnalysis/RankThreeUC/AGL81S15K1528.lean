@@ -14,15 +14,10 @@ public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.CharacterTheory.Wreathed.SmallerRecognitionOriginalFieldQuaternionConjugation
-public import CFSG.ClassicalGroups
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -118,6 +113,10 @@ public import CFSG.Sporadic.Schreier.J4SSylow
 public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.StronglyEmbedded.BenderNormalSeries
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -127,8 +126,6 @@ open KFactsSmall
 open scoped Pointwise
 
 namespace K1528Proof
-
-instance fact_prime_seven : Fact (Nat.Prime 7) := ⟨by norm_num⟩
 
 theorem coprime_subgroupOf_normal {Y : Type} [Group Y] [Finite Y] (K S : Subgroup Y) [K.Normal]
     (hS : ¬ 7 ∣ S.index) : ¬ 7 ∣ (S.subgroupOf K).index := by
@@ -375,14 +372,6 @@ theorem seven_dvd_card_of_isL3FourCover (Kb : Type) [Group Kb] [Finite Kb]
   rw [← hZ, hidx]
   exact Dvd.dvd.mul_right (by norm_num) _
 
-theorem card_alternatingGroup_eleven : Nat.card (alternatingGroup (Fin 11)) = 19958400 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  norm_num [Nat.factorial]
-
-theorem card_perm_nine : Nat.card (Equiv.Perm (Fin 9)) = 362880 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  norm_num [Nat.factorial]
-
 end K1528Proof
 
 theorem K1528_holds : K1528 := by
@@ -404,7 +393,7 @@ theorem K1528_holds : K1528 := by
   have h7Kb : 7 ∣ Nat.card Kb := by
     rcases hcase with ⟨hL, _⟩ | ⟨⟨eK⟩, _⟩
     · exact K1528Proof.seven_dvd_card_of_isL3FourCover Kb hL
-    · rw [Nat.card_congr eK.toEquiv, K1528Proof.card_alternatingGroup_eleven]
+    · rw [Nat.card_congr eK.toEquiv, card_alternatingGroup_eleven]
       norm_num
   have hTne : (T : Subgroup K) ≠ ⊥ := by
     intro hb
@@ -427,9 +416,9 @@ theorem K1528_holds : K1528 := by
       hP7.trans (Subgroup.card_dvd_of_le hPH)
     rcases hprime 7 (by norm_num) hH7 with h | h <;> norm_num at h
   · have hHc : Nat.card ((D.subgroupOf K).map π) = 362880 := by
-      rw [Nat.card_congr eH.toEquiv, K1528Proof.card_perm_nine]
+      rw [Nat.card_congr eH.toEquiv, card_perm_nine]
     have hKc : Nat.card Kb = 19958400 := by
-      rw [Nat.card_congr eK.toEquiv, K1528Proof.card_alternatingGroup_eleven]
+      rw [Nat.card_congr eK.toEquiv, card_alternatingGroup_eleven]
     have hidx : ((D.subgroupOf K).map π).index = 55 := by
       have h := Subgroup.card_mul_index ((D.subgroupOf K).map π)
       rw [hHc, hKc] at h

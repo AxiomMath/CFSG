@@ -6,6 +6,7 @@ public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 import CFSG.FeitThompson.Foundations.PGroupNontrivialCenter
 import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -116,7 +117,7 @@ theorem nonempty_mulEquiv_quotient_center_of_card_eq_prime_cube (hp : p.Prime)
 
 theorem card_eq_prime_sq_of_mulEquiv (e : T ≃* (Fin 2 → Multiplicative (ZMod p))) :
     Nat.card T = p ^ 2 := by
-  rw [Nat.card_congr e.toEquiv, card_pi_multiplicative_zmod]
+  rw [Nat.card_congr e.toEquiv, StandardType.FrameBs.card_zmodFrame]
 
 theorem centralizer_eq_self_of_card_eq_prime_sq (hp : p.Prime) (hB : Nat.card B = p ^ 3)
     (hnab : ¬ IsMulCommutative B) (hT : Nat.card T = p ^ 2) : centralizer (T : Set B) = T := by

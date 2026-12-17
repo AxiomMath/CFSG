@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Recognition.St84.Sec5Step46
 public import CFSG.Quasithin.SteinbergCDIndexThreeTripleCores
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.OffenderBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -146,8 +150,8 @@ private theorem inf_centralizer_eq_sup_of_not_le (Y : Setup Γ G) (H : Y.Sec5Hyp
   have hsupcard : Nat.card ↥(Y.Z 1 ⊔ ⁅Y.Zt 0, Y.Zt (r₀ : ℤ)⁆) =
       2 * Nat.card ↥⁅Y.Zt 0, Y.Zt (r₀ : ℤ)⁆ := by
     have h :=
-      CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.card_sup_mul_card_inf_of_le_normalizer
-        (L := Y.Z 1) (E := ⁅Y.Zt 0, Y.Zt (r₀ : ℤ)⁆) hRN
+      GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
+        (A := Y.Z 1) (B := ⁅Y.Zt 0, Y.Zt (r₀ : ℤ)⁆) hRN
     rw [hZ1Rbot, Subgroup.card_bot, mul_one, hZ1card] at h
     exact h
   have hRfin : Finite ↥⁅Y.Zt 0, Y.Zt (r₀ : ℤ)⁆ :=
@@ -168,35 +172,6 @@ private theorem inf_centralizer_eq_sup_of_not_le (Y : Setup Γ G) (H : Y.Sec5Hyp
     have := card_inf_centralizer_K_le_four Y H
     omega
   exact hle
-
-private theorem Zt_le_Q_one (Y : Setup Γ G) {r₀ : ℕ}
-    (he : Y.ZtExt 0 r₀ r₀) (heven : Even r₀) (hr0 : 1 ≤ r₀) :
-    Y.Zt (r₀ : ℤ) ≤ Y.Q 1 := by
-  obtain ⟨m, hm⟩ := heven
-  have hcast : (r₀ : ℤ) = 2 * (m : ℤ) := by
-    have h : (r₀ : ℤ) = (m : ℤ) + (m : ℤ) := by exact_mod_cast hm
-    linarith
-  have hZtr0G0 : Y.Zt (r₀ : ℤ) ≤ Y.Gi 0 := he.Zt_le_Gi_zero ⟨m, hm⟩
-  have hZtr0G1 : Y.Zt (r₀ : ℤ) ≤ Y.Gi 1 := by
-    have h := he.Zt_two_mul_le_Gi (m : ℤ) (1 - (r₀ : ℤ))
-      (by omega) (by omega)
-    rw [show 2 * (m : ℤ) + (1 - (r₀ : ℤ)) = 1 by linarith, ← hcast] at h
-    exact h
-  have hZtr0G2 : Y.Zt (r₀ : ℤ) ≤ Y.Gi 2 := by
-    have h := he.Zt_two_mul_le_Gi (m : ℤ) (2 - (r₀ : ℤ))
-      (by omega) (by omega)
-    rw [show 2 * (m : ℤ) + (2 - (r₀ : ℤ)) = 2 by linarith, ← hcast] at h
-    exact h
-  have hZtr0pg : IsPGroup 2 (Y.Zt (r₀ : ℤ)) := Y.isPGroup_Zt (r₀ : ℤ)
-  have h := le_pCoreOf_of_isPGroup_fixes_two Y.hyp hZtr0pg (α := Y.vert 1) hZtr0G1
-    (a := Y.vert 0) (b := Y.vert 2) (Y.adj 0).symm (Y.adj 1)
-    (by
-      intro h
-      have := Y.vert_injective h
-      omega)
-    (fun y hy => MulAction.mem_stabilizer_iff.mp (hZtr0G0 hy))
-    (fun y hy => MulAction.mem_stabilizer_iff.mp (hZtr0G2 hy))
-  simpa [Setup.Q] using h
 
 private theorem comm_Zt_le_inf (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) {r₀ : ℕ}
     (hext : Y.ZtExt 0 r₀ r₀)
@@ -253,7 +228,7 @@ private theorem false_of_Z_one_le_comm_Zt (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀
   set W : Subgroup G := Y.Z 0 ⊓ Subgroup.centralizer (Y.K : Set G) with hWdef
   have hWleZ : W ≤ Y.Z 0 := inf_le_left
   have hWQ0 : W ≤ Y.Q 0 := hWleZ.trans (Y.Z_le_Q 0)
-  have hWpg : IsPGroup 2 W := (pCoreOf_isPGroup' (Y.Gi 0)).to_le hWQ0
+  have hWpg : IsPGroup 2 W := (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)).to_le hWQ0
   have hWK : ⁅W, Y.K⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr inf_le_right
   have hWQ2 : W ≤ Y.Q 2 :=
     le_Q_of_comm_K_eq_bot Y H (j := 2) (by norm_num) (hWleZ.trans hZ2) hWpg hWK
@@ -305,7 +280,7 @@ private theorem false_of_not_Z_one_le_comm_Zt (Y : Setup Γ G) (H : Y.Sec5Hyp s 
     (h6 : ⁅Y.Zt 0, Y.Zt r₀⁆ ≤ Y.Z 0 ⊓ Subgroup.centralizer (Y.K : Set G))
     (hHQ : HigmanQuad n₀) (hZ1R : ¬ Y.Z 1 ≤ ⁅Y.Zt 0, Y.Zt (r₀ : ℤ)⁆) : False := by
   have hWsup := inf_centralizer_eq_sup_of_not_le Y H hZ h3 he h6 hZ1R
-  have hZtr0Q1 : Y.Zt (r₀ : ℤ) ≤ Y.Q 1 := Zt_le_Q_one Y he heven hr0
+  have hZtr0Q1 : Y.Zt (r₀ : ℤ) ≤ Y.Q 1 := Zt_le_Q_one_of_ZtExt Y he heven hr0
   have hQ1L1 : Y.Q 1 ≤ Y.L 1 := (Y.hyp.isLocL2_oTwoPrime (Y.vert 1)).oTwo_le
   have hZ1CQ1 : Y.Z 1 ≤ Subgroup.centralizer (Y.Q 1 : Set G) := by
     rw [(s52_step4 Y H hZ h3).1]
@@ -521,34 +496,6 @@ private theorem Q_one_le_normalizer_Q_zero_inf_Q_two (Y : Setup Γ G) :
   exact ⟨fun hx => ⟨(hq0 x).mp hx.1, (hq2 x).mp hx.2⟩,
     fun hx => ⟨(hq0 x).mpr hx.1, (hq2 x).mpr hx.2⟩⟩
 
-private theorem le_normalizer_inf_centralizer {G : Type*} [Group G] {L A : Subgroup G}
-    (h : L ≤ Subgroup.normalizer (A : Set G)) :
-    L ≤ Subgroup.normalizer (L ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) := by
-  have hconj : ∀ l ∈ L, ∀ c ∈ L ⊓ Subgroup.centralizer (A : Set G),
-      l * c * l⁻¹ ∈ L ⊓ Subgroup.centralizer (A : Set G) := by
-    intro l hl c hc
-    obtain ⟨hcL, hccent⟩ := Subgroup.mem_inf.mp hc
-    refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-    · exact L.mul_mem (L.mul_mem hl hcL) (L.inv_mem hl)
-    · rw [Subgroup.mem_centralizer_iff] at hccent ⊢
-      intro a ha
-      have hla : l⁻¹ * a * l ∈ A := by
-        have hlN : l ∈ Subgroup.normalizer (A : Set G) := h hl
-        rw [Subgroup.mem_normalizer_iff''] at hlN
-        exact (hlN a).mp ha
-      calc a * (l * c * l⁻¹) = l * (l⁻¹ * a * l) * c * l⁻¹ := by group
-        _ = l * ((l⁻¹ * a * l) * c) * l⁻¹ := by group
-        _ = l * (c * (l⁻¹ * a * l)) * l⁻¹ := by rw [hccent (l⁻¹ * a * l) hla]
-        _ = (l * c * l⁻¹) * a := by group
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · exact hconj l hl c
-  · intro hc
-    have h' := hconj l⁻¹ (L.inv_mem hl) (l * c * l⁻¹) hc
-    rwa [show l⁻¹ * (l * c * l⁻¹) * (l⁻¹)⁻¹ = c by group] at h'
-
 private theorem exists_two_pow_mem_inf_centralizer (Y : Setup Γ G)
     (hL : Y.L 1 ≤ Y.Z 0 ⊔ Y.Z 2 ⊔ Y.Q 1)
     (hQ1N : Y.Q 1 ≤ Subgroup.normalizer ((Y.Z 0 ⊔ Y.Z 2 : Subgroup G) : Set G))
@@ -561,7 +508,7 @@ private theorem exists_two_pow_mem_inf_centralizer (Y : Setup Γ G)
       g ^ 2 ^ k ∈ (Y.L 1 ⊓ Subgroup.centralizer
         ((Y.Q 0 ⊓ Y.Q 2 : Subgroup G) : Set G) : Subgroup G) := by
   have hQleL : Y.Q 1 ≤ Y.L 1 := (Y.hyp.isLocL2_oTwoPrime (Y.vert 1)).oTwo_le
-  have hQpg : IsPGroup 2 (Y.Q 1) := pCoreOf_isPGroup' (Y.Gi 1)
+  have hQpg : IsPGroup 2 (Y.Q 1) := ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 1)
   intro g hg
   obtain ⟨a, ha, q, hq, haq⟩ :=
     (CFSG.Quasithin.F1.mem_sup_iff_exists_mul_of_normalizes hQ1N).mp (hL hg)
@@ -576,7 +523,7 @@ private theorem exists_two_pow_mem_inf_centralizer (Y : Setup Γ G)
   obtain ⟨k, hk⟩ := hQpg.exists_pow_pow_eq_one ⟨q, hq⟩
   have hkq : q ^ 2 ^ k = 1 := by simpa using hk
   obtain ⟨c', hc', heq⟩ :=
-    CFSG.Quasithin.pow_mul_mem_of_normalizes haC (hLC (hQleL hq)) (2 ^ k)
+    GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow haC (hLC (hQleL hq)) (2 ^ k)
   exact ⟨k, by rw [← haq, heq, hkq, mul_one]; exact hc'⟩
 
 theorem caseA_normal (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) (hb : Y.HasB 0 1) :
@@ -600,7 +547,7 @@ theorem caseA_normal (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) (hb : Y.HasB 0 1) :
     refine hL.trans (sup_le (sup_le ?_ ?_) hQ1)
     · exact hZ0.trans (Subgroup.centralizer_le_normalizer _)
     · exact hZ2.trans (Subgroup.centralizer_le_normalizer _)
-  have hLC := le_normalizer_inf_centralizer hLnorm
+  have hLC := s14111_le_normalizer_inf_centralizer hLnorm
   have hQ1N : Y.Q 1 ≤ Subgroup.normalizer ((Y.Z 0 ⊔ Y.Z 2 : Subgroup G) : Set G) := by
     intro q hq
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
@@ -703,8 +650,8 @@ private theorem card_Z_zero_inf_Q_one_eq (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
       rw [show (2 : ℤ) = 0 + 2 * 1 by norm_num, Y.n_add, H.n_zero]
     simpa [hn2] using Y.relIndex_Q_succ_edgeSylow 1
   have hprod :=
-    CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.card_sup_mul_card_inf_of_le_normalizer
-      (L := Y.Q 2) (E := Y.Z 0 ⊓ Y.Q 1) hAN
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
+      (A := Y.Q 2) (B := Y.Z 0 ⊓ Y.Q 1) hAN
   rw [hSup2, hBinf] at hprod
   have hmul := Subgroup.relIndex_mul_card (H := Y.Q 2) (K := Y.edgeSylow 1)
   rw [inf_eq_left.mpr hQ2_le_E1, hrelE] at hmul

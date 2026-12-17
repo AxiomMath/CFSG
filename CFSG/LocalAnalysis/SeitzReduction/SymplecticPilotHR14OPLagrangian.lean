@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14LagMinus
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OmegaOuterRows
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -69,7 +70,7 @@ theorem card_eq_of_lagrangian_omegaPlus {G : Type} [Group G] {L : Subgroup G} {n
         CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail.quadTail r
           (Q.comp (pairsPerp P').subtype) y = 0 := by
       rintro _ ⟨w, hw', rfl⟩
-      rw [LinearEquiv.coe_coe, QuadraticMap.IsometryEquiv.coe_toLinearEquiv, ι.map_app]
+      rw [LinearEquiv.coe_toLinearMap, QuadraticMap.IsometryEquiv.coe_toLinearEquiv, ι.map_app]
       exact hQW w hw'
     have hle := finrank_le_of_totSing_tail haniA hT'
     rw [LinearEquiv.finrank_map_eq] at hle
@@ -107,7 +108,7 @@ theorem spOmegaLagrangianATwoInput_omegaPlus_of_model (hM : OmegaLagrangianATwoM
   obtain ⟨P, hPc, hPs, hPne⟩ := hM F V Q hF4 hnd (n + 1) hmod (by omega) hdim s hss hlag hQW
   set eP : P ≃* P.map φ.symm.toMonoidHom :=
     P.equivMapOfInjective φ.symm.toMonoidHom φ.symm.injective with heP
-  have hP'c : commutator (P.map φ.symm.toMonoidHom) = ⊤ := commutator_top_transfer eP hPc
+  have hP'c : commutator (P.map φ.symm.toMonoidHom) = ⊤ := commutator_eq_top_of_mulEquiv eP hPc
   have hwN : g⁻¹ * t * g ∈ normalizer (spGlobal e : Set G) := Subgroup.le_normalizer hw
   have hP'F : P.map φ.symm.toMonoidHom ≤
       fixedSubgroup ((spGlobal e).normalizerMonoidHom ⟨g⁻¹ * t * g, hwN⟩) := by

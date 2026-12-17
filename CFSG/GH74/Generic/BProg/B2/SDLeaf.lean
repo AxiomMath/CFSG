@@ -13,6 +13,8 @@ import CFSG.GH74.Generic.BProg.B2.TwoSided
 import CFSG.GH74.Generic.JMaxCongr
 import CFSG.GH74.GLS.C3.Layer1.BackConj
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.LocalAnalysis.ComponentClassification.FooteLitCoreInner
+import CFSG.Shared.LocalAnalysis.ComponentClassification.FooteLitLemma43
 
 public section
 
@@ -35,7 +37,7 @@ theorem false_of_c1_SD
   have hnot := normalizer_pPrimeCoreOf_ne_top hs.hyp.simple S.maxM S.O_ne
   have hY4 := SDCheap.sectionalTwoRankLE_Mbar hs
   obtain ⟨hKc, -⟩ := Thm2AssemblyBasic.components_c1 hs h1 hc1
-  obtain ⟨e⟩ := SDCheap.exists_equiv_barIn h1.K_le hKc
+  obtain ⟨e⟩ := T3Sect13C1.exists_equiv_barIn h1.K_le hKc
   obtain ⟨J₀, hJ₀, hnc⟩ := exists_component_Mbar_of_simple hs.hyp.simple S
   by_cases hJK : J₀ = barIn M K
   · subst hJK
@@ -47,7 +49,7 @@ theorem false_of_c1_SD
       obtain ⟨d, hdn⟩ := not_forall.1 hN
       obtain ⟨-, hdn⟩ := not_imp.1 hdn
       have hne : conjugate J₀ d ≠ J₀ := fun hc =>
-        hdn (SDCheap.mem_normalizer_of_conjugate_eq' hc)
+        hdn (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hc)
       have hdK : conjugate J₀ d = barIn M K := by
         by_contra hdK
         exact hne (component_eq_of_ne_barK hs h1 h3.qShape3 hc1

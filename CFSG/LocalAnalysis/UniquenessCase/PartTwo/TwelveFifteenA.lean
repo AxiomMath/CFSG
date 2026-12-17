@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22nC
 public import CFSG.GroupTheory.ThompsonAxB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,52 +17,6 @@ open CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {G : Type} [Group G] [Finite G]
 
 namespace TwelveFifteen
-
-omit [Finite G] in
-theorem mem_centralizer_sup {U W : Subgroup G} {y : G}
-    (hU : y ∈ centralizer (U : Set G)) (hW : y ∈ centralizer (W : Set G)) :
-    y ∈ centralizer ((U ⊔ W : Subgroup G) : Set G) := by
-  have h1 : zpowers y ≤ centralizer ((U ⊔ W : Subgroup G) : Set G) := by
-    rw [le_centralizer_iff]
-    exact sup_le (le_centralizer_iff.mp (zpowers_le.mpr hU))
-      (le_centralizer_iff.mp (zpowers_le.mpr hW))
-  exact zpowers_le.mp h1
-
-omit [Finite G] in
-theorem le_normalizer_centralizer {M K : Subgroup G} (hMK : M ≤ normalizer (K : Set G)) :
-    M ≤ normalizer ((centralizer (K : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ m ∈ normalizer (K : Set G), ∀ c ∈ centralizer (K : Set G),
-      m * c * m⁻¹ ∈ centralizer (K : Set G) := by
-    intro m hm c hc
-    rw [mem_centralizer_iff] at hc ⊢
-    intro k hk
-    have hk' : m⁻¹ * k * m⁻¹⁻¹ ∈ K := (mem_normalizer_iff.1 (inv_mem hm) k).1 hk
-    have := hc _ hk'
-    calc k * (m * c * m⁻¹) = m * ((m⁻¹ * k * m⁻¹⁻¹) * c) * m⁻¹ := by group
-      _ = m * (c * (m⁻¹ * k * m⁻¹⁻¹)) * m⁻¹ := by rw [this]
-      _ = m * c * m⁻¹ * k := by group
-  intro m hm
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨fun hc => key m (hMK hm) c hc, fun hc => ?_⟩
-  have := key m⁻¹ (inv_mem (hMK hm)) _ hc
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem le_normalizer_inf {M A B : Subgroup G} (hA : M ≤ normalizer (A : Set G))
-    (hB : M ≤ normalizer (B : Set G)) : M ≤ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro m hm
-  rw [mem_normalizer_iff]
-  intro z
-  simp only [mem_inf]
-  rw [(mem_normalizer_iff.1 (hA hm)) z, (mem_normalizer_iff.1 (hB hm)) z]
-
-omit [Finite G] in
-theorem le_normalizer_sup {M A B : Subgroup G} (hA : M ≤ normalizer (A : Set G))
-    (hB : M ≤ normalizer (B : Set G)) : M ≤ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro m hm
-  rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_sup, mem_normalizer_iff_map_conj_eq.mp (hA hm),
-    mem_normalizer_iff_map_conj_eq.mp (hB hm)]
 
 theorem exists_index_eq_two_pow {K X : Subgroup G} (hK : K ≤ normalizer (X : Set G))
     (h : ∀ x ∈ K, Odd (orderOf x) → x ∈ centralizer (X : Set G)) :
@@ -202,9 +160,9 @@ theorem inf_centralizer_le_centralizer {M U W K : Subgroup G} (hU : IsPGroup 2 U
   set Y : Subgroup G := (U ⊓ centralizer (K : Set G)) ⊔ W with hY
   set N : Subgroup G := M ⊓ centralizer (Y : Set G) with hN
   have hMY : M ≤ normalizer (Y : Set G) :=
-    le_normalizer_sup (le_normalizer_inf hMU (le_normalizer_centralizer hMK)) hMW
-  have hMUW : M ≤ normalizer ((U ⊔ W : Subgroup G) : Set G) := le_normalizer_sup hMU hMW
-  have hMN : M ≤ normalizer (N : Set G) := uc22p22nc_le_normalizer_inf_centralizer hMY
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (le_normalizer_inf' hMU (le_normalizer_centralizer_of_le_normalizer hMK)) hMW
+  have hMUW : M ≤ normalizer ((U ⊔ W : Subgroup G) : Set G) := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hMU hMW
+  have hMN : M ≤ normalizer (N : Set G) := normalizer_inf_centralizer hMY
   have hYUW : Y ≤ U ⊔ W := sup_le_sup_right inf_le_left W
   have hCUW_N : M ⊓ centralizer ((U ⊔ W : Subgroup G) : Set G) ≤ N :=
     inf_le_inf_left M (centralizer_le hYUW)
@@ -214,11 +172,11 @@ theorem inf_centralizer_le_centralizer {M U W K : Subgroup G} (hU : IsPGroup 2 U
     inf_le_right.trans (centralizer_le (le_sup_right : W ≤ Y))
   have hKU : K ≤ normalizer (U : Set G) := hKM.trans hMU
   have hNK : N ⊓ K ≤ centralizer ((U ⊔ W : Subgroup G) : Set G) := by
-    apply hred (N ⊓ K) (inf_le_right.trans hKM) (le_normalizer_inf hMN hMK)
+    apply hred (N ⊓ K) (inf_le_right.trans hKM) (le_normalizer_inf' hMN hMK)
       (le_inf hCUW_N (le_trans (inf_le_inf_left M hCUW_U) hCK))
     apply exists_index_eq_two_pow ((inf_le_right.trans hKM).trans hMUW)
     intro y hy hyo
-    exact mem_centralizer_sup
+    exact CFSG.mem_centralizer_sup
       (mem_centralizer_of_index_eq_two_pow hKU hK2 hy.2 hyo) (hNW hy.1)
   have hodd : ∀ x ∈ N, Odd (orderOf x) → x ∈ centralizer (U : Set G) := by
     intro x hx hxo
@@ -241,7 +199,7 @@ theorem inf_centralizer_le_centralizer {M U W K : Subgroup G} (hU : IsPGroup 2 U
   apply hred N inf_le_left hMN hCUW_N
   apply exists_index_eq_two_pow (inf_le_left.trans hMUW)
   intro x hx hxo
-  exact mem_centralizer_sup (hodd x hx hxo) (hNW hx)
+  exact CFSG.mem_centralizer_sup (hodd x hx hxo) (hNW hx)
 
 theorem twoReduced_of_forall_eq {M U W : Subgroup G} (hU : IsPGroup 2 U)
     (hMU : M ≤ normalizer (U : Set G)) (hMW : M ≤ normalizer (W : Set G))
@@ -253,7 +211,7 @@ theorem twoReduced_of_forall_eq {M U W : Subgroup G} (hU : IsPGroup 2 U)
   intro K hKM hMK hCK hK2
   have hc := inf_centralizer_le_centralizer hU hMU hMW hred hKM hMK hCK hK2
   have heq := hmin (U ⊓ centralizer (K : Set G)) inf_le_left
-    (le_normalizer_inf hMU (le_normalizer_centralizer hMK)) hc
+    (le_normalizer_inf' hMU (le_normalizer_centralizer_of_le_normalizer hMK)) hc
   have hUK : U ≤ centralizer (K : Set G) := by
     rw [← heq]
     exact inf_le_right

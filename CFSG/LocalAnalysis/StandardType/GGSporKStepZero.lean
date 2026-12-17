@@ -11,16 +11,6 @@ namespace CFSG.StandardType.SporadicShape
 open CFSG CFSG.StandardType CFSG.Assembly
 
 
-private theorem gk0_quasisimple_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Assembly.IsQuasisimple A) : CFSG.Assembly.IsQuasisimple B := by
-  obtain ⟨hp, hs⟩ := h
-  have hc : (Subgroup.center A).map (e : A →* B) = Subgroup.center B :=
-    Subgroup.map_center_eq e
-  let e' := QuotientGroup.congr _ _ e hc
-  refine ⟨?_, e'.symm.isSimpleGroup⟩
-  rw [_root_.commutator_def] at hp ⊢
-  rw [← Subgroup.map_top_of_surjective (e : A →* B) e.surjective, ← Subgroup.map_commutator, hp]
-
 theorem ggSporK_pCore_two_eq_bot {W : Type} [Group W] [Finite W] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {H : Subgroup W} (hP' : LargeEvenPPrimeCore p ↥H = ⊥) :
     CFSG.pCore 2 ↥H = ⊥ := by
@@ -53,13 +43,13 @@ theorem ggSporK_component_data {W : Type} [Group W] [Finite W] {p : ℕ} {H E : 
   have hsub : IsSubnormal (J.subgroupOf H) ⊤ :=
     IsSubnormal.of_mathlib ((IsSubnormal.iff_subgroupOf hJ.1).mp hJ.2.1)
   have hqs : CFSG.Assembly.IsQuasisimple ↥(J.subgroupOf H) :=
-    gk0_quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hJ.1).symm hJ.2.2
+    ggIsQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJ.1).symm hJ.2.2
   have hcomp : IsComponentOf (J.subgroupOf H) (⊤ : Subgroup ↥H) := ⟨le_top, hsub, hqs⟩
   have hC : IsComponentOf ((J.subgroupOf H).map Φ.toMonoidHom) (⊤ : Subgroup (GGHypQuot H)) := by
     have key : IsComponentOf ((J.subgroupOf H).map Φ.toMonoidHom)
         ((⊤ : Subgroup ↥H).map Φ.toMonoidHom) :=
       ⟨Subgroup.map_mono hcomp.1, hcomp.2.1.map Φ.toMonoidHom,
-        gk0_quasisimple_of_equiv ((J.subgroupOf H).equivMapOfInjective Φ.toMonoidHom Φ.injective)
+        ggIsQuasisimple_of_mulEquiv ((J.subgroupOf H).equivMapOfInjective Φ.toMonoidHom Φ.injective)
           hcomp.2.2⟩
     rwa [Subgroup.map_top_of_surjective Φ.toMonoidHom Φ.surjective] at key
   obtain ⟨hnorm, hmark⟩ := hyp.2.2.1 _ hC

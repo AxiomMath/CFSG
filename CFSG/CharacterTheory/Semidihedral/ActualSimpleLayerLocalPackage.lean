@@ -4,6 +4,10 @@ public import CFSG.CharacterTheory.Semidihedral.ReducedQuotients
 public import CFSG.CharacterTheory.Semidihedral.ActualLayerOddExtensions
 public import CFSG.CharacterTheory.Semidihedral.MatrixCover
 public import CFSG.CharacterTheory.Semidihedral.Principal.ProjectiveLineFixedPoints
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -359,7 +363,7 @@ theorem semidihedral_order_four_square (n : ℕ) (hn : 4 ≤ n)
   obtain ⟨⟨i, e⟩, rfl⟩ := (coordinateEquiv n (Nat.le_trans (by decide : 3 ≤ 4) hn)).symm.surjective x
   change orderOf (element n (by omega) i e) = 4 at hx
   change element n (by omega) i e ^ 2 = z n
-  rcases exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · have hs : orderOf (element n (by omega) i 0 ^ 2) = 2 := by
       rw [orderOf_pow' _ (by decide : (2 : ℕ) ≠ 0), hx]
       decide
@@ -374,7 +378,7 @@ theorem semidihedral_order_four_mem_quaternion (n : ℕ) (hn : 4 ≤ n)
   obtain ⟨⟨i, e⟩, rfl⟩ := (coordinateEquiv n (Nat.le_trans (by decide : 3 ≤ 4) hn)).symm.surjective x
   change orderOf (element n (by omega) i e) = 4 at hx
   change element n (by omega) i e ∈ quaternionSubgroup n
-  rcases exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · have hj : i.val % 2 = 0 := by
       have hfour := (rotation_order_four_iff n hn i).mp hx
       rcases hfour with rfl | rfl
@@ -440,7 +444,7 @@ theorem actual_order_four_residual_and_square [Finite G]
   obtain ⟨y, hxy⟩ := InvolutionFusion.exists_ambient_conjugate_mem_sylow P x htwo
   let a := e.symm y
   have ha : orderOf a = 4 := (e.symm.orderOf_eq y).trans
-    ((Subgroup.orderOf_coe y).symm.trans ((conjugate_orderOf_eq hxy).symm.trans hx))
+    ((Subgroup.orderOf_coe y).symm.trans ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxy).symm.trans hx))
   have hyQ : (y : CentralizerResidual.involutionCentralizer n S f) ∈
       CentralizerResidual.centralizerQuaternion n hn S f := by
     rw [← CentralizerResidual.sylowQuaternion_map n hn S f]
@@ -806,21 +810,6 @@ theorem actual_order_four_matrix [Finite G]
   · change (rho (kappa t x)).val = _
     rw [Principal.coordinateGLAction_toGL]
     exact heta y
-
-theorem fixed_point_card_conjugation {X : Type v} (g d : Equiv.Perm X) :
-    Nat.card {x : X // (d * g * d⁻¹) x = x} = Nat.card {x : X // g x = x} := by
-  symm
-  apply Nat.card_congr
-  apply Equiv.subtypeEquiv d
-  intro x
-  constructor
-  · intro hx
-    change d (g (d⁻¹ (d x))) = d x
-    simpa only [Equiv.Perm.coe_inv, d.symm_apply_apply] using congrArg d hx
-  · intro hx
-    have h : d (g x) = d x := by
-      simpa only [Equiv.Perm.mul_apply, Equiv.Perm.coe_inv, d.symm_apply_apply] using hx
-    exact d.injective h
 
 theorem cover_J_eq_principal_J
     (F : Type) [Field F] (a : Fˣ) :

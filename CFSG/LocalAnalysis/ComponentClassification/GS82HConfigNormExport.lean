@@ -45,9 +45,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CB10
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIA0
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIA0Defs
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIRed
-public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82Final
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82FinalA
-public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82FinalB
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82SecondCentral
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7U4Lift
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBSections
@@ -69,10 +67,13 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.Remaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.WalterRoute
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.TheoremC
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeGroup
 public import CFSG.Sporadic.Suz.Setup
 public import CFSG.Sporadic.Suz.W64Spec
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.ClassicalInvolution.LBalance.Main
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 
 public section
 
@@ -161,7 +162,7 @@ theorem core_config_norm
     obtain ⟨k₂, hk₂, d₂, hd₂, rfl⟩ := h2
     rw [commutatorElement_mul_mul_eq_mul (hcKD hk₁ hd₁) (hcKD hk₁ hd₂) (hcKD hk₂ hd₁)
       (hcKD hk₂ hd₂)]
-    refine mul_mem (mem_sup_left (mem_inf.mpr ⟨?_, ?_⟩)) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨?_, ?_⟩)) (Subgroup.mem_sup_right ?_)
     · rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hk₁ hk₂) (inv_mem hk₁)) (inv_mem hk₂)
     · rw [mem_centralizer_iff]
@@ -199,7 +200,7 @@ theorem core_config_norm
       have h3 : x * d = ψ ⟨x, hx⟩ * ((ψ ⟨x, hx⟩)⁻¹ * (x * d)) := by group
       change x * d ∈ W ⊔ Z'
       rw [h3]
-      exact mul_mem (mem_sup_left ⟨⟨x, hx⟩, rfl⟩) (mem_sup_right hm)
+      exact mul_mem (Subgroup.mem_sup_left ⟨⟨x, hx⟩, rfl⟩) (Subgroup.mem_sup_right hm)
     rw [← hperf, commutator_le]
     intro n₁ hn₁ n₂ hn₂
     have h1 : n₁ ∈ ((W ⊔ Z' : Subgroup G) : Set G) := hNWZ hn₁
@@ -274,7 +275,7 @@ theorem core_config_norm
     rw [show t * (w⁻¹ * t)⁻¹ = w by group] at h1
     exact h1.eq
   have hNq : IsQuasisimple (↥N ⧸ pPrimeCore 2 ↥N) := by
-    obtain ⟨e⟩ := nonempty_quot_equiv_of_mulEquiv (subgroupOfEquivOfLe hNC)
+    obtain ⟨e⟩ := GH74.GLS.Stage2.Local.Prop28.quot_pPrimeCore_congr (subgroupOfEquivOfLe hNC)
     exact LocalCores.isQuasisimple_of_mulEquiv e
       (GH74.GLS.TwoThin.isQuasisimple_hat_of_isPComponent hN)
   have hT₀q : IsQuasisimple (↥T₀ ⧸ pPrimeCore 2 ↥T₀) :=
@@ -377,7 +378,7 @@ theorem lift_config_norm {B : Subgroup H} (hB : IsPGroup 2 B) {Kb Tb : Subgroup 
   have hTKR : T ≤ K ⊓ centralizer (R : Set H) := le_inf hTK (hTC₁.trans inf_le_right)
   obtain ⟨eT⟩ := nonempty_quot_equiv_map φ odd_card_ker_bar T
   have eT' : Nonempty (↥T ⧸ pPrimeCore 2 ↥T ≃* ↥Tb ⧸ pPrimeCore 2 ↥Tb) := by
-    obtain ⟨e2⟩ := nonempty_quot_equiv_of_mulEquiv (MulEquiv.subgroupCongr hTmap)
+    obtain ⟨e2⟩ := GH74.GLS.Stage2.Local.Prop28.quot_pPrimeCore_congr (MulEquiv.subgroupCongr hTmap)
     exact ⟨eT.trans e2⟩
   obtain ⟨eT2⟩ := eT'
   have hwbT' : wb ∈ T.map φ := hTmap ▸ hwbT
@@ -636,7 +637,7 @@ theorem CtxA0.exists_gs82HConfig_norm
   have hSL : HarrisLit.IsSLTwoOver (p' ^ n) (↥(N₁.subgroupOf
       (centralizer ({c.s.h.a * c.b * c.Z.z} : Set X))) ⧸ pPrimeCore 2 ↥(N₁.subgroupOf
       (centralizer ({c.s.h.a * c.b * c.Z.z} : Set X)))) := by
-    obtain ⟨e1⟩ := HConfig.nonempty_quot_equiv_of_mulEquiv (subgroupOfEquivOfLe hN₁Y)
+    obtain ⟨e1⟩ := GH74.GLS.Stage2.Local.Prop28.quot_pPrimeCore_congr (subgroupOfEquivOfLe hN₁Y)
     let : Fintype (GaloisField p' n) := Fintype.ofFinite _
     refine ⟨GaloisField p' n, inferInstance, inferInstance, ?_, ⟨e1.trans eN⟩⟩
     rw [← Nat.card_eq_fintype_card, GaloisField.card p' n hn.ne']
@@ -651,13 +652,13 @@ theorem CtxA0.exists_gs82HConfig_norm
     rcases (show p' ^ n = 3 ∨ 5 ≤ p' ^ n by obtain ⟨k, hk⟩ := hq; omega) with h | h
     · exfalso
       have hQ : IsQuasisimple (↥N₁ ⧸ pPrimeCore 2 ↥N₁) := by
-        obtain ⟨e⟩ := HConfig.nonempty_quot_equiv_of_mulEquiv (subgroupOfEquivOfLe hN₁le)
+        obtain ⟨e⟩ := GH74.GLS.Stage2.Local.Prop28.quot_pPrimeCore_congr (subgroupOfEquivOfLe hN₁le)
         exact LocalCores.isQuasisimple_of_mulEquiv e
           (GH74.GLS.TwoThin.isQuasisimple_hat_of_isPComponent hN₁c)
       have hS : Group.IsSolvable SL(2, GaloisField p' n) :=
-        GH74.Generic.BProg.B1.PilotS1.isSolvable_sl2_three
+        CatFactsSp4.isSolvable_SL2_of_card_three
           (by rw [GaloisField.card p' n hn.ne', h])
-      exact not_isSolvable_of_isQuasisimple hQ (Group.isSolvable_of_surjective
+      exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hQ (Group.isSolvable_of_surjective
         (f := eN.symm.toMonoidHom) eN.symm.surjective)
     · exact h
   obtain ⟨K, R, T, w, hK, hR, hRK, hTKR, hT, hSLT, hw, hwT, hwK, hΩ⟩ :=
@@ -696,7 +697,7 @@ theorem CtxA0.exists_gs82HConfig_norm
         (hΩB ⟨b, hB₀Y hb⟩ (mem_subgroupOf.mpr hb))
     · rw [← Subgroup.coe_pow]
       exact hO _ hm
-    · rw [GH74.GLS.Stage2.Signalizer.L52Two.I1.pLayerOf_eq_map_pLayer] at hy
+    · rw [GH74.GLS.Stage2.Local.P34.pLayerOf_eq_map_P34] at hy
       obtain ⟨y', hy', rfl⟩ := hy
       exact hO (y'⁻¹ * (Ω⁻¹ * y' * Ω)) (hΩL y' hy')
 

@@ -30,7 +30,7 @@ theorem le_of_le_normalizer_of_isPiSubgroup (hAM : Sec18Std G A M) {X : Subgroup
       rw [hE.2] at h
       omega
     have hBel := CFSG.SignalizerFunctor.Helpers.elementary_abelian_of_le 3 hE.1 hB.1
-    exact le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three B)
+    exact le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three B)
       ⟨B, le_rfl, hBel, by norm_num [hcardB]⟩
   refine (le_of_eq hgen.symm).trans (iSup₂_le fun B hB => ?_)
   refine inf_le_right.trans ?_

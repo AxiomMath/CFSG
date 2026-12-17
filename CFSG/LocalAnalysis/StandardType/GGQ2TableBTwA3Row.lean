@@ -22,6 +22,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBBstar
 import CFSG.LocalAnalysis.StandardType.GGStdSubExist
 import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallE8
 import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallRankDefs
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs
 
 public section
 
@@ -84,7 +85,8 @@ theorem largeEvenLabelAll_C4_two_torW :
 
 theorem largeEvenLabelAll_D4_two_torW :
     LargeEvenLabelAll ⟨.D, 4, 1⟩ fun R _ I _ =>
-      GGTorusTorW 3 3 3 4 (CartanMatrix.D 4) (ggCoxeterMatrixD 4) R I := by
+      GGTorusTorW 3 3 3 4 ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev)
+        (ggCoxeterMatrixD 4) R I := by
   have hE : ggTorEnn 3 ⟨.D, 4, 1⟩ = 1 := by norm_num [ggTorEnn]
   have hM : ggTorMpm 3 ⟨.D, 4, 1⟩ = 3 := by norm_num [ggTorMpm]
   have hΛ : LargeEvenInLambda2 ⟨.D, 4, 1⟩ := by
@@ -158,7 +160,7 @@ theorem exists_ggQ2LDatum_of_twA3Label
       (fun lab _ h => h ▸ largeEvenLabelAll_twA5_two_torW) hr (lab' := ⟨.twA, 5, 1⟩)
       ⟨Equiv.refl _, rfl⟩
   · exact exists_ggQ2LDatum_of_markTorW hcfg hu1 hBX hMark le_rfl
-      (CFSG.TwoNodeSmall.pws_ggIsWeylMatrix_B 4 (by norm_num)) (ggIntCartan_C 4)
+      (TypeBDatum.tbT_isWeyl_B 4 (by norm_num)) (ggIntCartan_C 4)
       (fun lab _ h => h ▸ largeEvenLabelAll_C4_two_torW) hr3 (lab' := ⟨.C, 4, 1⟩)
       ⟨Equiv.refl _, rfl⟩
   · exact exists_ggQ2LDatum_of_markTorW hcfg hu1 hBX hMark le_rfl
@@ -166,7 +168,7 @@ theorem exists_ggQ2LDatum_of_twA3Label
       (fun lab _ h => h ▸ largeEvenLabelAll_D4_two_torW) hr3 (lab' := ⟨.D, 4, 1⟩)
       ⟨Equiv.refl _, rfl⟩
   · exact exists_ggQ2LDatum_of_markTorW hcfg hu1 hBX hMark (by norm_num)
-      (CFSG.TwoNodeSmall.pws_ggIsWeylMatrix_B 4 (by norm_num)) (ggIntCartan_B 4)
+      (TypeBDatum.tbT_isWeyl_B 4 (by norm_num)) (ggIntCartan_B 4)
       (fun lab _ h => h ▸ largeEvenLabelAll_D5_two_torW) hr (lab' := ⟨.B, 4, 1⟩)
       ⟨Equiv.refl _, rfl⟩
 

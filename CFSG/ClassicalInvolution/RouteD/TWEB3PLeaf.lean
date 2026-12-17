@@ -193,12 +193,12 @@ theorem exists_leaf_b3 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass p f Ω)
   obtain ⟨W₁, hW₁⟩ := p₁
   obtain ⟨W₂, hW₂⟩ := p₂
   refine ⟨N₁, hN₁, N₂, hN₂, ?_, ?_, ?_, ?_, ?_⟩
-  · exact commutes_symm ((e.commutes_iff hY hΩ hP1 hN₁ hK hT₁ hN₁T hKR).mpr c₁)
-  · exact commutes_symm ((e.commutes_iff hY hΩ hP1 hN₂ hK hT₂ hN₂T hKR).mpr c₂)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hP1 hN₁ hK hT₁ hN₁T hKR).mpr c₁)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hP1 hN₂ hK hT₂ hN₂T hKR).mpr c₂)
   · exact e.pair_of_model hq hΩ hP1 hβ hN₁ hβR hN₁T hW₁
   · exact e.pair_of_model hq hΩ hP1 hβ hN₂ hβR hN₂T hW₂
   · intro h
-    refine hne (CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect e.φ e.ker_le
+    refine hne (StandardType.TableCRes.tcPerfect_eq_of_map_eq e.φ e.ker_le
       (cq.perf T₁ hT₁) (cq.perf T₂ hT₂) ?_)
     rw [← hN₁T, ← hN₂T, h]
 

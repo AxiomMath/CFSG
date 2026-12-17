@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.Frattini
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.ElementaryAbelian.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.ElementaryAbelian.VectorSpace
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.PGroup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 namespace CFSG
 end CFSG
@@ -31,14 +32,6 @@ namespace CFSG.Theory.Frattini
 open scoped IsMulCommutative
 open Theory.ElementaryAbelian
 open Theory.PGroup
-
-/-- The p-group specialization of `frattini_nongenerating`: if `H ⊔ Φ(R) = ⊤`,
-then `H = ⊤`. -/
-public theorem frattini_nongenerating_of_isPGroup {R : Type*} [Group R] [Finite R]
-    {p : ℕ} [Fact p.Prime]
-    [Fact (IsPGroup p R)] : ∀ H : Subgroup R, H ⊔ frattini R = ⊤ → H = ⊤ := by
-  intro H hsup
-  simpa using (frattini_nongenerating (G := R) hsup)
 
 /-- For a finite `p`-group, the commutator subgroup is contained in the Frattini subgroup:
 `[R,R] ≤ Φ(R)`. -/
@@ -113,7 +106,7 @@ public theorem frattini_eq_bot_of_isElementaryAbelian {R : Type*} [Group R] [Fin
       · intro hCtop
         exact hx_not_C (by simp [hCtop])
       · intro D hCD
-        rcases _root_.IsConcreteLE.exists_of_lt hCD with ⟨d, hdD, hdnotC⟩
+        rcases _root_.exists_mem_notMem_of_lt hCD with ⟨d, hdD, hdnotC⟩
         rcases (Subgroup.mem_sup (s := B) (t := C) (x := d)).1 (by
           simp [(by simpa [sup_comm] using hcompl.sup_eq_top : B ⊔ C = ⊤)]) with
           ⟨b, hbB, c, hcC, hbc_eq⟩

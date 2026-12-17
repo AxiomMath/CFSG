@@ -17,26 +17,24 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Quasithin.Background.A1bGroups
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
 public import CFSG.Quasithin.Background.E6TorusFacts
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -81,18 +79,10 @@ theorem spY'_mem_borel (b : Kˣ) : spY' b ∈ borelSubgroup 2 K :=
 theorem spY_comm (a b : Kˣ) : spY a * spY' b = spY' b * spY a := by
   rw [spY_apply, spY'_apply, ← map_mul, ← map_mul, mul_comm]
 
-theorem sl2W_conj_sl2Diag (a : Kˣ) :
-    (sl2W : SpecialLinearGroup (Fin 2) K) * sl2Diag a * sl2W⁻¹ = sl2Diag a⁻¹ := by
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_sl2W,
-    coe_sl2W_inv, coe_sl2Diag, coe_sl2Diag]
-  fin_cases i <;> fin_cases j <;>
-    simp only [Matrix.mul_apply, Fin.sum_univ_two] <;> simp
-
 theorem spW_conj_spY (a : Kˣ) : spW * spY a * (spW : Sp₄)⁻¹ = (spY a)⁻¹ := by
   have h1 : spY a = lam 0 (sl2Diag a) := by rw [spY_apply, lam_sl2Diag]
   have h2 : spY a⁻¹ = lam 0 (sl2Diag a⁻¹) := by rw [spY_apply, lam_sl2Diag]
-  rw [← map_inv, h1, h2, spW, ← map_inv, ← map_mul, ← map_mul, sl2W_conj_sl2Diag]
+  rw [← map_inv, h1, h2, spW, ← map_inv, ← map_mul, ← map_mul, SymplecticTorusWeyl.sl2W_conj_sl2Diag]
 
 theorem spW_comm_spY' (b : Kˣ) : spW * spY' b = spY' b * (spW : Sp₄) := by
   refine (statedSp_commute ?_).eq

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Goldschmidt.Steps.G310TypeID
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -34,7 +37,7 @@ theorem centralizer_barOf {H A : Subgroup G} (hAH : A ≤ H) (hA : IsPGroup 2 A)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (IsPGroup 2 (A.subgroupOf H)) := ⟨hA.comap_subtype⟩
   have hcop : Nat.Coprime 2 (Nat.card (goldschmidtOddCore H)) :=
-    Nat.coprime_two_left.mpr (SStarTransport.odd_card_goldschmidtOddCore H)
+    Nat.coprime_two_left.mpr (CGT.Timmesfeld75.odd_card_goldschmidtOddCore H)
   have h := CFSG.centralizer_map_quotient_eq_map_centralizer 2 (A.subgroupOf H)
     (goldschmidtOddCore H) inferInstance hcop
   have hC : Subgroup.centralizer ((A.subgroupOf H : Subgroup H) : Set H) =
@@ -83,7 +86,7 @@ theorem odd_card_ker_centralizerMap {H A : Subgroup G} (hAH : A ≤ H) (hA : IsP
     exact (QuotientGroup.eq_one_iff _).mp h1
   have h1 := Subgroup.card_dvd_of_le hle
   rw [Subgroup.card_map_of_injective (Subgroup.inclusion_injective _)] at h1
-  exact Odd.of_dvd_nat (SStarTransport.odd_card_goldschmidtOddCore H) h1
+  exact Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_goldschmidtOddCore H) h1
 
 theorem comap_oddCent {H A : Subgroup G} (hAH : A ≤ H) (hA : IsPGroup 2 A) :
     (goldschmidtOddCore (⊤ ⊓ Subgroup.centralizer (barOf H A : Set (H ⧸ goldschmidtOddCore H)) :
@@ -150,7 +153,7 @@ theorem barOf_mem_sigN {H A P : Subgroup G} (hAH : A ≤ H) (hA : IsPGroup 2 A) 
     (hP : P ∈ sigN H A p) : barOf H P ∈ sigN ⊤ (barOf H A) p := by
   obtain ⟨hPH, hPp, hAP, hPC⟩ := hP
   refine ⟨le_top, (hPp.of_equiv (Subgroup.subgroupOfEquivOfLe hPH).symm).map _, ?_, ?_⟩
-  · apply le_normalizer_of_conj_mem
+  · apply le_normalizer_of_forall_conj
     rintro _ ⟨a, ha, rfl⟩ _ ⟨x, hx, rfl⟩
     refine ⟨a * x * a⁻¹, ?_, by simp⟩
     show (a : G) * x * (a : G)⁻¹ ∈ P
@@ -175,7 +178,7 @@ omit [Finite G] in
 theorem preOf_barOf {H P : Subgroup G} (hPH : P ≤ H) :
     preOf H (barOf H P) = P ⊔ oddCoreOf H := by
   have hPO : P ≤ Subgroup.normalizer (oddCoreOf H : Set G) :=
-    hPH.trans (le_normalizer_oddCoreOf H)
+    hPH.trans (Completion.le_normalizer_oddCoreOf H)
   apply le_antisymm
   · rintro _ ⟨x, ⟨y, hyP, hyx⟩, rfl⟩
     have hyx' : y⁻¹ * x ∈ goldschmidtOddCore H := by
@@ -187,7 +190,7 @@ theorem preOf_barOf {H P : Subgroup G} (hPH : P ≤ H) :
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hyP) (Subgroup.mem_sup_right ⟨_, hyx', rfl⟩)
   · intro x hx
     have hxH : x ∈ H := sup_le hPH (oddCoreOf_le H) hx
-    obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_of_mem_sup hPO hx
+    obtain ⟨y, hy, z, hz, rfl⟩ := gmh_exists_mul_of_mem_sup hPO hx
     obtain ⟨z', hz', rfl⟩ := hz
     refine ⟨⟨y * z', hxH⟩, ⟨⟨y, hPH hy⟩, hy, ?_⟩, rfl⟩
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
@@ -222,7 +225,7 @@ theorem not_two_dvd_card_preOf {H : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : 
     exact (hp.odd_of_ne_two hp2).pow
   have hodd : Odd (Nat.card (Q.comap (QuotientGroup.mk' (goldschmidtOddCore H)))) := by
     rw [← hcard]
-    exact ((SStarTransport.odd_card_goldschmidtOddCore H).of_dvd_nat hkerdvd).mul
+    exact ((CGT.Timmesfeld75.odd_card_goldschmidtOddCore H).of_dvd_nat hkerdvd).mul
       (hQodd.of_dvd_nat hrange)
   exact fun h => (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h)
 
@@ -237,7 +240,7 @@ theorem maximal_sigN_barOf {H A P : Subgroup G} (hAH : A ≤ H) (hA : IsPGroup 2
   have hQtH : Qt ≤ H := Subgroup.map_subtype_le _
   have hPQ : P ≤ Qt := fun x hx => ⟨⟨x, hPH hx⟩, hle ⟨⟨x, hPH hx⟩, hx, rfl⟩, rfl⟩
   have hAQt : A ≤ Subgroup.normalizer (Qt : Set G) := by
-    apply le_normalizer_of_conj_mem
+    apply le_normalizer_of_forall_conj
     rintro a ha _ ⟨x, hx, rfl⟩
     refine ⟨⟨a, hAH ha⟩ * x * ⟨a, hAH ha⟩⁻¹, ?_, by simp⟩
     rw [SetLike.mem_coe, Subgroup.mem_comap] at hx ⊢
@@ -296,7 +299,7 @@ theorem le_preOf_sup_normalizer {H A P : Subgroup G} (hAH : A ≤ H) (hA : IsPGr
   set Y := P ⊔ oddCoreOf H with hY
   have hYpre : preOf H (barOf H P) = Y := preOf_barOf hPH
   have hyN : (y : G) ∈ Subgroup.normalizer (Y : Set G) := by
-    apply mem_normalizer_of_map_le
+    apply mem_normalizer_of_map_conj_le
     rw [← hYpre]
     rintro _ ⟨_, ⟨z, hz, rfl⟩, rfl⟩
     refine ⟨y * z * y⁻¹, ?_, by simp⟩
@@ -304,11 +307,11 @@ theorem le_preOf_sup_normalizer {H A P : Subgroup G} (hAH : A ≤ H) (hA : IsPGr
     rw [map_mul, map_mul, map_inv, hπy]
     exact (Subgroup.mem_normalizer_iff.mp hn _).mp hz
   have hconj := fusionIsSylowIn_conjSub hsyl (y : G)
-  rw [conjSub_eq_of_mem_normalizer hyN] at hconj
+  rw [G2.conjSub_eq_of_mem_normalizer hyN] at hconj
   obtain ⟨w, hw, hwP⟩ := exists_conjSub_eq_of_fusionIsSylowIn hsyl hconj
   have h1 : conjSub ((y : G) * w⁻¹) P = P := by
     rw [conjSub_mul, hwP, conjSub_inv_conjSub]
-  have h2 := mem_normalizer_of_conjSub_eq h1
+  have h2 := ComponentClassification.Asc75Lemma31.mem_normalizer_of_conjSub_eq h1
   have hwH : w ∈ H := sup_le hPH (oddCoreOf_le H) hw
   have hyw : (y : G) * w⁻¹ ∈ H ⊓ Subgroup.normalizer (P : Set G) :=
     ⟨H.mul_mem y.2 (H.inv_mem hwH), h2⟩

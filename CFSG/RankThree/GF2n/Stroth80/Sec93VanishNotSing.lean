@@ -47,7 +47,7 @@ theorem notSing_inf_conj (h1 : Step93OneStatement) (hCentre : Step95CentreStatem
   have hzM : z ∈ M := hT.z_mem
   obtain ⟨K, fK, finK, chK, γ, M₀, h⟩ := stroth_globalModelData hc.hyp
   set V := Vt M (LB M Q B) B Z t with hV
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hVQ : V ≤ Q := hc.Vt_le_Q t
   have hZQ : Z ≤ Q := hc.Z_le_Q
   set m := z⁻¹ * ρ with hm
@@ -56,7 +56,7 @@ theorem notSing_inf_conj (h1 : Step93OneStatement) (hCentre : Step95CentreStatem
   obtain ⟨e, he0, -, hline, -, -⟩ := hc''.dictB h
   have hu'V : z⁻¹ * u * z ∈ V := mem_conjSubgroup.mp huVz
   have hu'Q : z⁻¹ * u * z ∈ Q := hVQ hu'V
-  have hbB : m * b * m⁻¹ ∈ conjSubgroup m B := conj_mem' m hb
+  have hbB : m * b * m⁻¹ ∈ conjSubgroup m B := Tim78.mul_mul_inv_mem_conjSubgroup m hb
   have hbQ : m * b * m⁻¹ ∈ Q := hc''.le hbB
   have hζ : u * (ρ * b * ρ⁻¹)⁻¹ ∈ Z := hub
   have hu'eq : z⁻¹ * u * z = (z⁻¹ * (u * (ρ * b * ρ⁻¹)⁻¹) * z) * (m * b * m⁻¹) := by

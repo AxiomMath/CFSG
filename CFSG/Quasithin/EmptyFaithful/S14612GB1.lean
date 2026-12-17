@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146P14
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,15 +15,6 @@ open scoped commutatorElement
 section Abstract
 
 variable {G : Type} [Group G]
-
-theorem mem_of_pow_mem_of_coprime_GB1 {Q : Subgroup G} {x : G} {m n : ℕ} (h : Nat.Coprime m n)
-    (hm : x ^ m ∈ Q) (hn : x ^ n ∈ Q) : x ∈ Q := by
-  obtain ⟨a, b, hab⟩ := Nat.isCoprime_iff_coprime.mpr h
-  have hx : x = (x ^ m) ^ a * (x ^ n) ^ b := by
-    rw [← zpow_natCast x m, ← zpow_natCast x n, ← zpow_mul, ← zpow_mul, ← zpow_add,
-      show (m : ℤ) * a + n * b = 1 by linarith, zpow_one]
-  rw [hx]
-  exact Q.mul_mem (Q.zpow_mem hm a) (Q.zpow_mem hn b)
 
 theorem commutator_sq_eq_GB1 {U : Subgroup G} (hUc : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x)
     (hU2 : ∀ x ∈ U, x ^ 2 = 1) {y u : G} (hu : u ∈ U) (hyU : ∀ v ∈ U, y * v * y⁻¹ ∈ U) :
@@ -57,8 +51,8 @@ variable {G : Type} [Group G] [Finite G]
 theorem exists_odd_not_mem_of_pSec_GB1 {Y Q : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hlt : Q < Y) (hY : ∀ x ∈ Y, ∃ k : ℕ, x ^ p ^ k ∈ Q) :
     ∃ z ∈ Y, z ∉ Q ∧ Odd (orderOf z) := by
-  obtain ⟨x, hxY, hxQ⟩ := IsConcreteLE.exists_of_lt hlt
-  obtain ⟨k, hk⟩ := exists_odd_orderOf_pow x
+  obtain ⟨x, hxY, hxQ⟩ := exists_mem_notMem_of_lt hlt
+  obtain ⟨k, hk⟩ := exists_odd_pow x
   obtain ⟨j, hj⟩ := hY x hxY
   refine ⟨x ^ 2 ^ k, Y.pow_mem hxY _, fun hzQ => hxQ ?_, hk⟩
   have hcop : Nat.Coprime (2 ^ k) (p ^ j) :=
@@ -69,10 +63,10 @@ theorem commutator_oTwoUpper_le_GB1 {U H Y : Subgroup G}
     (hUc : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x) (hU2 : ∀ x ∈ U, x ^ 2 = 1)
     (hHU : ∀ g ∈ H, ∀ u ∈ U, g * u * g⁻¹ ∈ U) (hYH : Y ≤ H) :
     ⁅U, oTwoUpper Y⁆ ≤ ⁅⁅U, H⁆, Y⁆ := by
-  have hK : ⁅U, H⁆ ≤ U := commutator_le_of_normalizes_P14 hHU
+  have hK : ⁅U, H⁆ ≤ U := r5gl_commutator_le hHU
   have hLU : ⁅⁅U, H⁆, Y⁆ ≤ U :=
     (Subgroup.commutator_mono hK le_rfl).trans
-      (commutator_le_of_normalizes_P14 fun g hg => hHU g (hYH hg))
+      (r5gl_commutator_le fun g hg => hHU g (hYH hg))
   have key : oTwoUpper Y ≤ centralizerSection Y U ⁅⁅U, H⁆, Y⁆ := by
     refine (Subgroup.closure_le _).mpr fun x hx => ?_
     rw [SetLike.mem_coe, mem_centralizerSection_iff_of_le hLU]
@@ -104,10 +98,10 @@ theorem Setting146.not_uK_le_centralizer_pCoreOf {G : Type} [Group G] [Finite G]
   have hHU : ∀ g ∈ H, ∀ u ∈ conjClosure (VZ T M) H, g * u * g⁻¹ ∈ conjClosure (VZ T M) H :=
     fun g hg u hu => (Subgroup.mem_normalizer_iff.mp (hHU' hg) u).mp hu
   have hUc : ∀ x ∈ conjClosure (VZ T M) H, ∀ y ∈ conjClosure (VZ T M) H, x * y = y * x :=
-    fun x hx y hy => isElemAbelian_comm hUab hx hy
+    fun x hx y hy => StandardType.a8nr_comm_of_mem hUab hx hy
   have hU2 : ∀ x ∈ conjClosure (VZ T M) H, x ^ 2 = 1 :=
     fun x hx => isElemAbelian_pow_eq_one hUab hx
-  have hKU : uK T M H ≤ conjClosure (VZ T M) H := commutator_le_of_normalizes_P14 hHU
+  have hKU : uK T M H ≤ conjClosure (VZ T M) H := r5gl_commutator_le hHU
   have hPQH : PQ ≤ H := hred.le
   obtain ⟨z₀, hz₀Y, hz₀Q, hz₀odd⟩ :=
     exists_odd_not_mem_of_pSec_GB1 hred.prime hred.odd hred.lt hred.pSec
@@ -119,12 +113,12 @@ theorem Setting146.not_uK_le_centralizer_pCoreOf {G : Type} [Group G] [Finite G]
   have hXF : oTwoUpper PQ ≤ oTwoFstarIn H :=
     ((oTwoUpper_le PQ).trans hred.le_oTwoPIn).trans (oTwoPIn_le_oTwoFstarIn hred.prime H)
   have hZle : quasithinOmegaOneCenter T ≤ ⁅conjClosure (VZ T M) H, oTwoUpper PQ⁆ :=
-    S.lemma_14_6_2 hH (h5 G T M S H hH) hX1 (S146A.oTwoUpper_idem PQ) hXF
+    S.lemma_14_6_2 hH (h5 G T M S H hH) hX1 (S15221.oTwoUpper_idem_eq PQ) hXF
       (hred.lt.le.trans (le_normalizer_oTwoUpper PQ))
   have hZK : quasithinOmegaOneCenter T ≤ ⁅uK T M H, PQ⁆ :=
     hZle.trans (commutator_oTwoUpper_le_GB1 hUc hU2 hHU hPQH)
   have hXU : ∀ g ∈ PQ, ∀ k ∈ uK T M H, g * k * g⁻¹ ∈ uK T M H := fun g hg k hk =>
-    (Subgroup.mem_normalizer_iff.mp (mem_normalizer_commutator_P14 (hHU' (hPQH hg))
+    (Subgroup.mem_normalizer_iff.mp (mem_normalizer_commutator_of_mem (hHU' (hPQH hg))
       (Subgroup.le_normalizer (hPQH hg))) k).mp hk
   have hQU : ∀ q ∈ pCoreOf 2 H, ∀ k ∈ uK T M H, q * k * q⁻¹ = k := by
     intro q hq k hk

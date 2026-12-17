@@ -2,6 +2,7 @@ module
 
 import CFSG.Quasithin.Vol2.Ch12Sec6P31SecIn
 public import CFSG.LocalAnalysis.WeakClosure81.W18KernBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -97,54 +98,14 @@ theorem map_subgroupOf_autJ_eq_innAutOf (J : Subgroup G) :
 
 theorem innAutOf_le_autQ (T J : Subgroup G) : innAutOf ↥J ≤ autQ T J := by
   rw [← map_subgroupOf_autJ_eq_innAutOf]
-  exact map_mono fun x hx => mem_subgroupOf.mpr (mem_sup_left (mem_subgroupOf.mp hx))
+  exact map_mono fun x hx => mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_subgroupOf.mp hx))
 
 theorem autT_le_autQ (T J : Subgroup G) : autT T J ≤ autQ T J :=
-  map_mono fun x hx => mem_subgroupOf.mpr (mem_sup_right ⟨mem_subgroupOf.mp hx, x.2⟩)
+  map_mono fun x hx => mem_subgroupOf.mpr (Subgroup.mem_sup_right ⟨mem_subgroupOf.mp hx, x.2⟩)
 
 theorem innAutOf_sup_autT (T J : Subgroup G) : innAutOf ↥J ⊔ autT T J = autQ T J := by
   rw [autT, autQ, subgroupOf_sup le_normalizer inf_le_right, inf_subgroupOf_right,
     Subgroup.map_sup, map_subgroupOf_autJ_eq_innAutOf]
-
-private theorem normalizer_le_normalizer_centralizer (J : Subgroup G) :
-    normalizer (J : Set G) ≤ normalizer (centralizer (J : Set G) : Set G) :=
-  (normal_subgroupOf_iff_le_normalizer (centralizer_le_normalizer _)).mp inferInstance
-
-private theorem mem_normalizer_inf {H K : Subgroup G} {g : G} (hH : g ∈ normalizer (H : Set G))
-    (hK : g ∈ normalizer (K : Set G)) : g ∈ normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hH hK ⊢
-  intro h
-  exact ⟨fun hh => ⟨(hH h).mp hh.1, (hK h).mp hh.2⟩, fun hh => ⟨(hH h).mpr hh.1, (hK h).mpr hh.2⟩⟩
-
-private theorem exists_mul_of_le_normalizer {H K : Subgroup G} (hK : K ≤ normalizer (H : Set G))
-    {x : G} (hx : x ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left H K hK] at hx
-  obtain ⟨h, hh, k, hk, rfl⟩ := hx
-  exact ⟨h, hh, k, hk, rfl⟩
-
-private theorem exists_mul_of_le_normalizer' {H K : Subgroup G} (hH : H ≤ normalizer (K : Set G))
-    {x : G} (hx : x ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, h * k = x := by
-  rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right H K hH] at hx
-  obtain ⟨h, hh, k, hk, rfl⟩ := hx
-  exact ⟨h, hh, k, hk, rfl⟩
-
-private theorem pow_two_pow_mem_of_mem_sup {J S : Subgroup G} (hSN : S ≤ normalizer (J : Set G))
-    (hS : IsPGroup 2 S) {a : G} (ha : a ∈ J ⊔ S) : ∃ e : ℕ, a ^ 2 ^ e ∈ J := by
-  obtain ⟨j, hj, s, hs, rfl⟩ := exists_mul_of_le_normalizer hSN ha
-  obtain ⟨e, he⟩ := hS ⟨s, hs⟩
-  have hs1 : s ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
-  have key : ∀ n : ℕ, ∃ j' ∈ J, (j * s) ^ n = j' * s ^ n := by
-    intro n
-    induction n with
-    | zero => exact ⟨1, J.one_mem, by simp⟩
-    | succ n ih =>
-      obtain ⟨j', hj', h⟩ := ih
-      refine ⟨j' * (s ^ n * j * (s ^ n)⁻¹), J.mul_mem hj'
-        ((mem_normalizer_iff.mp (hSN (S.pow_mem hs n)) j).mp hj), ?_⟩
-      rw [pow_succ, h, pow_succ]
-      group
-  obtain ⟨j', hj', h⟩ := key (2 ^ e)
-  exact ⟨e, by rw [h, hs1, mul_one]; exact hj'⟩
 
 private theorem isSylowIn_map {K M : Type*} [Group K] [Group M] (f : K →* M) {p : ℕ}
     {P H : Subgroup K} (h : IsSylowIn p P H) : IsSylowIn p (P.map f) (H.map f) := by
@@ -207,8 +168,8 @@ theorem range_autJ (hR : E111Reduced G X T) (hJ : IsComp X J) :
     rw [hR.2.2.2.2.2.2]
     exact mem_top _
   obtain ⟨x, hx, t, ht, hxt⟩ := mem_sup_of_normal_left.mp hg
-  obtain ⟨j, hj, c, hc, rfl⟩ := exists_mul_of_le_normalizer'
-    (le_normalizer.trans (normalizer_le_normalizer_centralizer J)) (le_sup_centralizer hR hJ hx)
+  obtain ⟨j, hj, c, hc, rfl⟩ := mem_sup_prod
+    (le_normalizer.trans (normalizer_le_normalizer_CE J)) (le_sup_centralizer hR hJ hx)
   have hxN : j * c ∈ normalizer (J : Set G) := hJ.le_normalizer hx
   have htN : t ∈ normalizer (J : Set G) := by
     have : t = (j * c)⁻¹ * g := by rw [← hxt]; group
@@ -218,7 +179,7 @@ theorem range_autJ (hR : E111Reduced G X T) (hJ : IsComp X J) :
   refine ⟨⟨j * t, mul_mem hjN htN⟩, mem_subgroupOf.mpr (mul_mem_sup hj ⟨ht, htN⟩), ?_⟩
   rw [autJ_eq_iff]
   have htC : t⁻¹ ∈ normalizer (centralizer (J : Set G) : Set G) :=
-    normalizer_le_normalizer_centralizer J (inv_mem htN)
+    normalizer_le_normalizer_CE J (inv_mem htN)
   have h1 := (mem_normalizer_iff.mp htC c).mp hc
   have h2 : (j * t)⁻¹ * (g : G) = t⁻¹ * c * t⁻¹⁻¹ := by rw [← hxt]; group
   rw [show ((⟨j * t, mul_mem hjN htN⟩ : ↥(normalizer (J : Set G))) : G) = j * t from rfl, h2]
@@ -262,7 +223,7 @@ theorem conjSub_le_sup (hR : E111Reduced G X T) (hJ : IsComp X J) (hTX : autT T 
     A1b.conjSub u (preJ J XQ ⊓ J) ≤ (preJ J XQ ⊓ J) ⊔ centralizer (J : Set G) := by
   by_cases huN : u ∈ normalizer (J : Set G)
   · have huY : u ∈ preJ J XQ := inf_normalizer_le_preJ hTX ⟨hu, huN⟩
-    rw [E111R.conjSub_eq_of_mem_normalizer (mem_normalizer_inf (le_normalizer huY) huN)]
+    rw [E111R.conjSub_eq_of_mem_normalizer (seven_twelve_root_mem_normalizer_inf (le_normalizer huY) huN)]
     exact le_sup_left
   · exact le_sup_of_le_right ((A1b.conjSub_mono u inf_le_right).trans
       (conjSub_le_centralizer_of_not_mem hR hJ huN))
@@ -287,20 +248,20 @@ theorem liftD_le_liftN (T J : Subgroup G) (XQ : Subgroup (MulAut ↥J)) :
   rw [A1b.mem_conjSub_iff] at hx
   have : x = t * (t⁻¹ * x * t) * t⁻¹ := by group
   rw [this]
-  exact mul_mem (mul_mem (mem_sup_right ht) (mem_sup_left ⟨mem_sup_left hx.2, hx.1⟩))
-    (inv_mem (mem_sup_right ht))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_right ht) (Subgroup.mem_sup_left ⟨Subgroup.mem_sup_left hx.2, hx.1⟩))
+    (inv_mem (Subgroup.mem_sup_right ht))
 
 theorem liftN_eq_sup (hTX : autT T J ≤ XQ) : liftN T J XQ = liftD T J XQ ⊔ T := by
   refine le_antisymm (sup_le ?_ le_sup_right) (sup_le (liftD_le_liftN T J XQ) le_sup_right)
   intro y hy
-  obtain ⟨j, hj, s, hs, rfl⟩ := exists_mul_of_le_normalizer
+  obtain ⟨j, hj, s, hs, rfl⟩ := sixK_mem_sup_factor
     (inf_le_right : T ⊓ normalizer (J : Set G) ≤ normalizer (J : Set G)) hy.1
   have hsY : s ∈ preJ J XQ := inf_normalizer_le_preJ hTX hs
   have hjY : j ∈ preJ J XQ := by
     have : j = (j * s) * s⁻¹ := by group
     rw [this]
     exact mul_mem hy.2 (inv_mem hsY)
-  exact mul_mem (mem_sup_left (le_liftD T J XQ ⟨hjY, hj⟩)) (mem_sup_right hs.1)
+  exact mul_mem (Subgroup.mem_sup_left (le_liftD T J XQ ⟨hjY, hj⟩)) (Subgroup.mem_sup_right hs.1)
 
 theorem map_liftY (hXQ : XQ ≤ autQ T J) :
     ((liftY T J XQ).subgroupOf (normalizer (J : Set G))).map (autJ J) = XQ := by
@@ -314,12 +275,12 @@ theorem map_liftN (hR : E111Reduced G X T) (hJ : IsComp X J) (hTX : autT T J ≤
     (hXQ : XQ ≤ autQ T J) :
     ((liftN T J XQ).subgroupOf (normalizer (J : Set G))).map (autJ J) = XQ := by
   refine le_antisymm ?_ ((map_liftY hXQ).symm.le.trans (map_mono fun x hx =>
-    mem_subgroupOf.mpr (mem_sup_left (mem_subgroupOf.mp hx))))
+    mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_subgroupOf.mp hx))))
   rintro _ ⟨g, hg, rfl⟩
   have hg' : (g : G) ∈ liftD T J XQ ⊔ T := liftN_eq_sup hTX ▸ mem_subgroupOf.mp hg
-  obtain ⟨d, hd, t, ht, hdt⟩ := exists_mul_of_le_normalizer (le_normalizer_liftD T J XQ) hg'
-  obtain ⟨y, hy, c, hc, rfl⟩ := exists_mul_of_le_normalizer'
-    (inf_le_right.trans (le_normalizer.trans (normalizer_le_normalizer_centralizer J)))
+  obtain ⟨d, hd, t, ht, hdt⟩ := sixK_mem_sup_factor (le_normalizer_liftD T J XQ) hg'
+  obtain ⟨y, hy, c, hc, rfl⟩ := mem_sup_prod
+    (inf_le_right.trans (le_normalizer.trans (normalizer_le_normalizer_CE J)))
     (liftD_le hR hJ hTX hd)
   have hyN : y ∈ normalizer (J : Set G) := le_normalizer hy.2
   have hcN : c ∈ normalizer (J : Set G) := centralizer_le_normalizer _ hc
@@ -337,7 +298,7 @@ theorem liftN_eq_top_iff (hR : E111Reduced G X T) (hJ : IsComp X J) (hTX : autT 
   · intro h
     rw [← map_liftN hR hJ hTX hXQ, h, top_subgroupOf, ← MonoidHom.range_eq_map, range_autJ hR hJ]
   · rintro rfl
-    refine eq_top_of_le hR hJ (fun x hx => mem_sup_left ⟨mem_sup_left hx, mem_preJ.mpr
+    refine eq_top_of_le hR hJ (fun x hx => Subgroup.mem_sup_left ⟨Subgroup.mem_sup_left hx, mem_preJ.mpr
       ⟨le_normalizer hx, innAutOf_le_autQ T J ?_⟩⟩) le_sup_right
     rw [autJ_of_mem hx]
     exact ⟨⟨x, hx⟩, rfl⟩
@@ -353,7 +314,7 @@ theorem isPGroup_ker_autJ_comp (hR : E111Reduced G X T) (hJ : IsComp X J) {K : S
     (hKA : K ≤ J ⊔ T ⊓ normalizer (J : Set G)) (hKN : K ≤ normalizer (J : Set G)) :
     IsPGroup 2 ((autJ J).comp (inclusion hKN)).ker := by
   intro k
-  obtain ⟨e, he⟩ := pow_two_pow_mem_of_mem_sup
+  obtain ⟨e, he⟩ := pow_two_mem_of_sup
     (inf_le_right : T ⊓ normalizer (J : Set G) ≤ normalizer (J : Set G))
     (hR.2.2.2.2.2.1.isPGroup.to_le inf_le_left) (hKA (k : ↥K).2)
   refine ⟨e, ?_⟩
@@ -377,7 +338,7 @@ theorem liftD_le_normalizer_conjSub (hR : E111Reduced G X T) (hJ : IsComp X J)
     have huY : t⁻¹ * t' ∈ preJ J XQ :=
       inf_normalizer_le_preJ hTX (mem_inf.mpr ⟨T.mul_mem (T.inv_mem ht) ht', hu⟩)
     have h1 : A1b.conjSub (t⁻¹ * t') (preJ J XQ ⊓ J) = preJ J XQ ⊓ J :=
-      E111R.conjSub_eq_of_mem_normalizer (mem_normalizer_inf (le_normalizer huY) hu)
+      E111R.conjSub_eq_of_mem_normalizer (seven_twelve_root_mem_normalizer_inf (le_normalizer huY) hu)
     have h2 : A1b.conjSub t' (preJ J XQ ⊓ J) = A1b.conjSub t (preJ J XQ ⊓ J) := by
       calc A1b.conjSub t' (preJ J XQ ⊓ J)
           = A1b.conjSub t (A1b.conjSub (t⁻¹ * t') (preJ J XQ ⊓ J)) := by
@@ -438,7 +399,7 @@ theorem isCompositionFactor_of_liftN [Finite G] (hR : E111Reduced G X T) (hJ : I
         intro q
         obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
         have hx : (x : G) ∈ liftD T J XQ ⊔ T := liftN_eq_sup hTX ▸ x.2
-        obtain ⟨e, he⟩ := pow_two_pow_mem_of_mem_sup (le_normalizer_liftD T J XQ)
+        obtain ⟨e, he⟩ := pow_two_mem_of_sup (le_normalizer_liftD T J XQ)
           hR.2.2.2.2.2.1.isPGroup hx
         refine ⟨e, ?_⟩
         rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, mem_subgroupOf]
@@ -448,11 +409,11 @@ theorem isCompositionFactor_of_liftN [Finite G] (hR : E111Reduced G X T) (hJ : I
       exact hab (CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20a_abelian_of_compositionFactor
         inferInstance h' a b)
   have h2 := isCompositionFactor_of_liftD hR hJ hTX h1
-  have hBY : preJ J XQ ⊓ J ≤ liftY T J XQ := fun x hx => ⟨mem_sup_left hx.2, hx.1⟩
+  have hBY : preJ J XQ ⊓ J ≤ liftY T J XQ := fun x hx => ⟨Subgroup.mem_sup_left hx.2, hx.1⟩
   have hYN : liftY T J XQ ≤ normalizer (J : Set G) := inf_le_right.trans (preJ_le_normalizer J XQ)
   have : ((preJ J XQ ⊓ J).subgroupOf (liftY T J XQ)).Normal :=
     (normal_subgroupOf_iff_le_normalizer hBY).mpr fun y hy =>
-      mem_normalizer_inf (le_normalizer hy.2) (hYN hy)
+      seven_twelve_root_mem_normalizer_inf (le_normalizer hy.2) (hYN hy)
   have h3 : E1.IsCompositionFactor ↥(liftY T J XQ) L :=
     kbr_isCompositionFactor_of_normal_subgroup _
       ((H13.L829N.isCompositionFactor_congr (subgroupOfEquivOfLe hBY)).mpr h2)
@@ -540,7 +501,7 @@ theorem lGen_le_map_lGen [Finite G] (hR : E111Reduced G X T) (hJ : IsComp X J)
     exact mem_map_of_mem _ hw
   obtain ⟨g, hg, hgw⟩ := h1
   exact ⟨g, mem_subgroupOf.mpr ⟨(mem_subgroupOf.mp hg).1,
-    hK (mem_sup_left (mem_subgroupOf.mp hg))⟩, hgw⟩
+    hK (Subgroup.mem_sup_left (mem_subgroupOf.mp hg))⟩, hgw⟩
 
 theorem lGen_eq_top_of_autQ [Finite G] (hR : E111Reduced G X T) (hJ : IsComp X J)
     {P : ∀ (L : Type) [Group L], Prop}
@@ -615,7 +576,7 @@ theorem inf_le_iSup_conjSub [Finite G] (hR : E111Reduced G X T) (hJ : IsComp X J
           · exact fun x hx => mem_centralizer_iff.mpr fun y hy => (h x hx y hy).symm
         rintro x ⟨hxE, hx⟩
         obtain ⟨k, hk, y, hy, rfl⟩ :=
-          exists_mul_of_le_normalizer (hXF.trans (centralizer_le_normalizer _)) hx
+          sixK_mem_sup_factor (hXF.trans (centralizer_le_normalizer _)) hx
         have hyC : t₀⁻¹ * y * t₀ ∈ centralizer (J : Set G) := by
           rw [mem_centralizer_iff]
           intro j hj
@@ -690,7 +651,7 @@ theorem le_liftN_of_isMaxOver [Finite G] (hR : E111Reduced G X T) (hJ : IsComp X
     have : x = x * t * t⁻¹ := by group
     rw [this]
     exact mul_mem hz (inv_mem (hTZ ht))
-  exact mul_mem (liftD_le_liftN T J _ (hZD ⟨hxZ, hx⟩)) (mem_sup_right ht)
+  exact mul_mem (liftD_le_liftN T J _ (hZD ⟨hxZ, hx⟩)) (Subgroup.mem_sup_right ht)
 
 theorem pRank_map_autJ [Finite G] (hR : E111Reduced G X T) (hJ : IsComp X J) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) {K : Subgroup G} (hK : K ≤ J ⊔ T ⊓ normalizer (J : Set G)) :

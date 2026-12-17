@@ -2,8 +2,9 @@
 module
 
 
-public import Certificates.Certificate22204
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsLocalBase
+import Certificates.Kernel.LocalComp.L34T1.Glue
+public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBorelCertInputs
 
 public section
 
@@ -14,8 +15,8 @@ open CFSG.PSL3Four CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
 theorem borelFpf
     {s : Equiv.Perm (Fin 42)} (hs : s ∈ B0) (hsT : s ∉ T0) {k : ℕ} (hk : k ∈ [4, 8, 12]) :
     s * wordPerm (tg k) ≠ wordPerm (tg k) * s := by
-  have h := Certificates.certificate22204
-  simp only [borelOK, allBelow_eq_true, Bool.or_eq_true] at h
+  have h := CertificateChecks.KernelLC.L34T1.borel_true
+  simp only [borelOK, KS.BfsReplay.allBelow_iff, Bool.or_eq_true] at h
   obtain ⟨i, hi, hrep⟩ := enumerates_B0.exists_pos hs
   rcases h i hi with hf | hall
   · exact absurd (mem_of_found_enum enumerates_T0 hrep hf) hsT

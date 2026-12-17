@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtCor332Bender
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalBender
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.ExceptionalCatSuzuki
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamImg
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
@@ -12,26 +13,11 @@ namespace CFSG.Quasithin.H13.CTK
 open CFSG.Open CFSG.QuasithinUnique
 open CFSG.Quasithin.H13.Cor332 (TwoLocalsSolvable twoLocalsSolvable_of_fusionIsBenderGroup)
 
-theorem not_isSolvable_alt5 : ¬ Group.IsSolvable (alternatingGroup (Fin 5)) := by
-  intro h
-  have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  have hc := (IsSimpleGroup.comm_iff_isSolvable (G := alternatingGroup (Fin 5))).2 h
-  let a : alternatingGroup (Fin 5) :=
-    ⟨Equiv.swap 0 1 * Equiv.swap 1 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-  let b : alternatingGroup (Fin 5) :=
-    ⟨Equiv.swap 0 1 * Equiv.swap 1 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-  have h1 : a * b ≠ b * a := by
-    intro h2
-    have := congrArg Subtype.val h2
-    revert this
-    decide +kernel
-  exact h1 (hc a b)
-
 theorem IsDelta5Ext.not_isSolvable {K : Type*} [Group K] {V : Subgroup K}
     (h : IsDelta5Ext K V) : ¬ Group.IsSolvable K := by
   obtain ⟨α, hα, -⟩ := h
   intro hK
-  exact not_isSolvable_alt5 (Group.isSolvable_of_surjective hα)
+  exact not_isSolvable_alternatingGroup_five (Group.isSolvable_of_surjective hα)
 
 theorem IsDelta5Ext.le_normalizer {S : Type*} [Group S] {K V : Subgroup S} (hVK : V ≤ K)
     (h : IsDelta5Ext ↥K (V.subgroupOf K)) : K ≤ Subgroup.normalizer (V : Set S) := by

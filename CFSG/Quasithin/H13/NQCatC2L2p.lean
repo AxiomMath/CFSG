@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCatC2B
 public import CFSG.Quasithin.H13.NQCatC2JH
 public import CFSG.Quasithin.H13.NQCatT513PSL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -51,7 +52,7 @@ theorem mem_normalizer_tr {X : Subgroup A} {a : A} (ha : a ∈ Q)
 theorem mem_normalizer_of_tr [Finite A] {X : Subgroup A} (hX : X ≤ Q) {a : A} (ha : a ∈ Q)
     (haN : e ⟨a, ha⟩ ∈ Subgroup.normalizer (tr e X : Set P)) :
     a ∈ Subgroup.normalizer (X : Set A) := by
-  apply mem_normalizer_of_conj_mem'
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   have h1 := (Subgroup.mem_normalizer_iff.mp haN (e ⟨x, hX hx⟩)).mp
     ((apply_mem_tr e (hX hx)).mpr hx)

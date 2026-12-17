@@ -1,9 +1,13 @@
 module
 
 public import Mathlib.Tactic.Group
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.GroupTheory.QuotientGroup.Defs
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,33 +17,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-private theorem inv_mul_eq_of_commute {x y : G} (h : x * y = y * x) : x⁻¹ * y * x = y := by
-  calc x⁻¹ * y * x = x⁻¹ * (y * x) := by group
-    _ = x⁻¹ * (x * y) := by rw [← h]
-    _ = y := by group
-
-private theorem mem_sup_of_commute {A V : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ v ∈ V, a * v = v * a) {x : G} (hx : x ∈ A ⊔ V) :
-    ∃ a ∈ A, ∃ v ∈ V, x = a * v := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-      rcases hx with hx | hx
-      · exact ⟨x, hx, 1, V.one_mem, by simp⟩
-      · exact ⟨1, A.one_mem, x, hx, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, V.one_mem, by simp⟩
-  | mul x y hx hy ihx ihy =>
-      obtain ⟨a₁, ha₁, v₁, hv₁, rfl⟩ := ihx
-      obtain ⟨a₂, ha₂, v₂, hv₂, rfl⟩ := ihy
-      refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, v₁ * v₂, V.mul_mem hv₁ hv₂, ?_⟩
-      calc (a₁ * v₁) * (a₂ * v₂) = a₁ * (v₁ * a₂) * v₂ := by group
-        _ = a₁ * (a₂ * v₁) * v₂ := by rw [hc a₂ ha₂ v₁ hv₁]
-        _ = (a₁ * a₂) * (v₁ * v₂) := by group
-  | inv x hx ih =>
-      obtain ⟨a, ha, v, hv, rfl⟩ := ih
-      refine ⟨a⁻¹, A.inv_mem ha, v⁻¹, V.inv_mem hv, ?_⟩
-      rw [mul_inv_rev, hc a⁻¹ (A.inv_mem ha) v⁻¹ (V.inv_mem hv)]
 
 theorem y7a_commhom {A V W Z : Subgroup G} {t : G} [hZ : (Z.subgroupOf A).Normal]
     (hAV : ∀ a ∈ A, ∀ v ∈ V, a * v = v * a) (_hVV : ∀ v ∈ V, ∀ v' ∈ V, v * v' = v' * v)
@@ -51,7 +28,7 @@ theorem y7a_commhom {A V W Z : Subgroup G} {t : G} [hZ : (Z.subgroupOf A).Normal
   classical
   have hex : ∀ m : ↥W, ∃ a : ↥A, (a : G)⁻¹ * ⁅(m : G), t⁆ ∈ V := by
     intro m
-    obtain ⟨a, ha, v, hv, huv⟩ := mem_sup_of_commute hAV (hmt (m : G) m.2)
+    obtain ⟨a, ha, v, hv, huv⟩ := exists_mul_of_mem_sup_of_comm hAV (hmt (m : G) m.2)
     refine ⟨⟨a, ha⟩, ?_⟩
     have hv' : (a : G)⁻¹ * (a * v) = v := by group
     rw [huv, hv']
@@ -84,12 +61,12 @@ theorem y7a_commhom {A V W Z : Subgroup G} {t : G} [hZ : (Z.subgroupOf A).Normal
         have h1 : (a' : G)⁻¹ * (a : G) * (a' : G) * (a : G)⁻¹
             = (a' : G)⁻¹ * ⁅(a : G), (a' : G)⁆ * (a' : G) := by
           rw [commutatorElement_def]; group
-        rw [h1, inv_mul_eq_of_commute (hAV a' a'.2 _ (hAA a a.2 a' a'.2))]
+        rw [h1, conj_eq_of_commute (hAV a' a'.2 _ (hAA a a.2 a' a'.2))]
         exact hAA a a.2 a' a'.2
       have h2 : (a : G)⁻¹ * (a' : G)⁻¹ * (a : G) * (a' : G)
           = (a : G)⁻¹ * ((a' : G)⁻¹ * (a : G) * (a' : G) * (a : G)⁻¹) * (a : G) := by
         group
-      rw [h2, inv_mul_eq_of_commute (hAV a a.2 _ hdV)]
+      rw [h2, conj_eq_of_commute (hAV a a.2 _ hdV)]
       exact hdV
     have hmemA : (a : G)⁻¹ * (a' : G)⁻¹ * (a : G) * (a' : G) ∈ A :=
       A.mul_mem (A.mul_mem (A.mul_mem (A.inv_mem a.2) (A.inv_mem a'.2)) a.2) a'.2

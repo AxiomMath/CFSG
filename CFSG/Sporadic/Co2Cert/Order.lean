@@ -4,6 +4,7 @@ public import CFSG.Sporadic.Co2Cert.Faithful
 public import CFSG.Sporadic.Co2Cert.OrderCheck
 public import CFSG.Monster.B.Mathieu.SylowSound
 public import CFSG.Certificates.NativeSchreierCard
+import Certificates.Kernel.Sporadic.Co2.Order
 
 public section
 
@@ -163,14 +164,14 @@ theorem rep_co2W : Rep 2300 co2WArr co2W := by
 
 theorem co2cGen_zero :
     co2cGen 0 = co2Gen 0 :=
-  eq_of_eqA (rep_co2cGen (by norm_num)) (rep_co2Gen (by norm_num)) co2Conj_check.2.1
+  eq_of_eqA (rep_co2cGen (by norm_num)) (rep_co2Gen (by norm_num)) CertificateChecks.KernelSpor.Co2Order.words_facts.2.1
 
 theorem co2cGen_one :
     co2cGen 1 = co2W⁻¹ * co2Gen 1 * co2W := by
-  have hwi := rep_inv_of_isInvA rep_co2W co2Conj_check.1
+  have hwi := rep_inv_of_isInvA rep_co2W CertificateChecks.KernelSpor.Co2Order.words_facts.1
   rw [mul_assoc]
   exact eq_of_eqA (rep_co2cGen (by norm_num))
-    (rep_compA hwi (rep_compA (rep_co2Gen (by norm_num)) rep_co2W)) co2Conj_check.2.2.1
+    (rep_compA hwi (rep_compA (rep_co2Gen (by norm_num)) rep_co2W)) CertificateChecks.KernelSpor.Co2Order.words_facts.2.2.1
 
 theorem co2W_mem : co2W ∈ co2P := by
   rw [co2W_eq]
@@ -203,17 +204,17 @@ instance fact_prime_twentythree : Fact (Nat.Prime 23) := ⟨by norm_num⟩
 
 theorem orderOf_co2cGen_zero :
     orderOf (co2cGen 0) = 2 :=
-  orderOf_of_rep (rep_co2cGen (by norm_num)) co2Conj_check.2.2.2.1 co2Conj_check.2.2.2.2.1
+  orderOf_of_rep (rep_co2cGen (by norm_num)) CertificateChecks.KernelSpor.Co2Order.words_facts.2.2.2.1 CertificateChecks.KernelSpor.Co2Order.words_facts.2.2.2.2.1
 
 theorem orderOf_co2cGen_one :
     orderOf (co2cGen 1) = 5 :=
-  orderOf_of_rep (rep_co2cGen (by norm_num)) co2Conj_check.2.2.2.2.2.1
-    co2Conj_check.2.2.2.2.2.2.1
+  orderOf_of_rep (rep_co2cGen (by norm_num)) CertificateChecks.KernelSpor.Co2Order.words_facts.2.2.2.2.2.1
+    CertificateChecks.KernelSpor.Co2Order.words_facts.2.2.2.2.2.2.1
 
 theorem orderOf_co2cGen_mul :
     orderOf (co2cGen 0 * co2cGen 1) = 23 :=
   orderOf_of_rep (rep_compA (rep_co2cGen (by norm_num)) (rep_co2cGen (by norm_num)))
-    co2Conj_check.2.2.2.2.2.2.2.1 co2Conj_check.2.2.2.2.2.2.2.2
+    CertificateChecks.KernelSpor.Co2Order.words_facts.2.2.2.2.2.2.2.1 CertificateChecks.KernelSpor.Co2Order.words_facts.2.2.2.2.2.2.2.2
 
 theorem natCard_Co2 :
     Nat.card Blueprint.NativeSporadic.Co2 = 42305421312000 := by
@@ -243,3 +244,32 @@ theorem fam_co2_order_coprime_generators :
   · exact natCard_Co2
 
 end CFSG.Sporadic.Co2Cert
+
+end
+
+namespace CFSG.OddTranspositions.PartFour.ListFive
+
+public theorem five_eq_zero : (5 : ZMod 5) = 0 := by
+  decide
+
+end CFSG.OddTranspositions.PartFour.ListFive
+
+namespace CFSG.ComponentClassification.RankTwoSporadic.Co2
+open Subgroup
+open CFSG.Sporadic.Co2Cert
+
+public theorem co2P_center_eq_bot :
+    center ↥co2P = ⊥ := by
+  have : IsSimpleGroup ↥co2P :=
+    @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Co2.isSimpleGroup_Co2 co2PermEquiv.symm
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥co2P) with h | h
+  · exact h
+  · exfalso
+    let _ : CommGroup ↥co2P :=
+      { (inferInstance : Group ↥co2P) with
+        mul_comm := fun a b => mem_center_iff.mp (h ▸ mem_top b) a }
+    have hp := IsSimpleGroup.prime_card (α := ↥co2P)
+    rw [card_co2P] at hp
+    exact absurd hp (by norm_num)
+
+end CFSG.ComponentClassification.RankTwoSporadic.Co2

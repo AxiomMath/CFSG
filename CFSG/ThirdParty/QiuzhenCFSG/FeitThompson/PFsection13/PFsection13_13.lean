@@ -2,6 +2,9 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection13.PFsection13_12
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 namespace CFSG
 end CFSG
@@ -24,27 +27,6 @@ universe u
 
 /-! ## (13.13) -/
 
-
-private theorem section13_three_le_of_odd_prime_for_13_13 {n : ℕ}
-    (hn : Nat.Prime n) (hodd : Odd n) :
-    3 ≤ n := by
-  have h2le : 2 ≤ n := hn.two_le
-  have hn_ne_two : n ≠ 2 := by
-    intro hn2
-    have hnot_even : ¬ Even n := Nat.not_even_iff_odd.mpr hodd
-    exact hnot_even (by rw [hn2]; exact even_two)
-  omega
-
-private theorem section13_five_le_of_prime_three_le_ne_three_for_13_13 {n : ℕ}
-    (hn : Nat.Prime n) (h3 : 3 ≤ n) (hne3 : n ≠ 3) :
-    5 ≤ n := by
-  by_contra hnot
-  have hn_le4 : n ≤ 4 := by omega
-  interval_cases n
-  · exact hne3 rfl
-  · have h2dvd : 2 ∣ 4 := by norm_num
-    have h2eq := hn.eq_one_or_self_of_dvd 2 h2dvd
-    omega
 
 private theorem section13_p_sub_one_pow_lt_geom_quotient_for_13_13
     {p q : ℕ} (hp : Nat.Prime p) (hq1 : 1 < q) :
@@ -201,7 +183,7 @@ private theorem section13_primes_ne_of_sourceContext_for_13_13
       _hSeq, _hTeq, _hSdisj, _hTdisj, _hST, _hTypeII, _hSType, _hTType,
       _hCover⟩
   have hcop_cards : Nat.Coprime (Nat.card W1) (Nat.card W2) :=
-    section13_natCard_coprime_of_section12InternalDirectProduct_cyclic hprod hWcyc
+    CFSG.Section8.section8_natCard_coprime_of_section12InternalDirectProduct_cyclic hprod hWcyc
   have hcop_qp : Nat.Coprime q p := by
     simpa [hq_card, hp_card] using hcop_cards
   intro hpq
@@ -246,9 +228,9 @@ public theorem theorem_13_13
     rw [hq_card]
     exact section13_odd_card_subgroup_of_odd_group W1 hoddG
   have hp3 : 3 ≤ p :=
-    section13_three_le_of_odd_prime_for_13_13 hpPrime hpOdd
+    three_le_of_odd hpPrime hpOdd
   have hq3le : 3 ≤ q :=
-    section13_three_le_of_odd_prime_for_13_13 hqPrime hqOdd
+    three_le_of_odd hqPrime hqOdd
   have hp_ne_two : p ≠ 2 := by
     intro hp2
     have hnot_even : ¬ Even p := Nat.not_even_iff_odd.mpr hpOdd
@@ -311,7 +293,7 @@ public theorem theorem_13_13
   have hq_eq_three : q = 3 := by
     by_contra hq_ne_three
     have hq5 : 5 ≤ q :=
-      section13_five_le_of_prime_three_le_ne_three_for_13_13
+      section13_five_le_of_prime_three_le_ne_three
         hqPrime hq3le hq_ne_three
     have hm_upper : m < (q : ℝ) / (2 : ℝ) ^ (q - 1) :=
       section13_m_lt_q_div_two_pow_of_u_half_bound_for_13_13
@@ -328,7 +310,7 @@ public theorem theorem_13_13
     intro hp_eq_three
     exact hp_ne_q (by rw [hp_eq_three, hq_eq_three])
   have hp5 : 5 ≤ p :=
-    section13_five_le_of_prime_three_le_ne_three_for_13_13
+    section13_five_le_of_prime_three_le_ne_three
       hpPrime hp3 hp_ne_three
   have hdivTarget : u ∣ (p - 1) ^ 2 / 4 := by
     have hdivHalfSq : u ∣ ((p - 1) / 2) ^ 2 := by
@@ -384,7 +366,7 @@ public theorem theorem_13_13_case_9_7_b_sourceData_of_q_ne_three
       Sfam Tfam τS τT p q u v c d)
     (hq_ne_three : q ≠ 3) :
     case_9_7_b_sourceDataForSection13 Smax P U W1 W2 C p q u := by
-  rcases theorem_13_2_case_9_7_sourceData_of_sourceContext
+  rcases section13_theorem_13_2_case_9_7_sourceData_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       p q u v c d hsource with hcaseA | hcaseB
   · have h13 := theorem_13_13 Smax Tmax W W1 W2 P Q U V C D

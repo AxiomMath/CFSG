@@ -107,7 +107,7 @@ theorem rckSpinFlagModel_of_siegel
           LinearMap.toMatrix' (Spin.spinAction Q v) -
             LinearMap.toMatrix' (LinearMap.id : (σ → F) →ₗ[F] (σ → F)) := by
         rw [Spin.coe_spinMatrix, LinearMap.toMatrix'_id]
-      rw [h1, ← map_sub, Matrix.toLin'_toMatrix']
+      rw [h1, ← map_sub, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
     have hspne : Spin.spinAction Q v ≠ 1 := by
       intro hsp
       apply hx1

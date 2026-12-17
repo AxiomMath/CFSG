@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.FixBoundK.Conj
 public import Certificates.Data.Kernel.FixBoundK.Fix
 public import CFSG.Quasithin.Background.HMathieuMask
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public noncomputable section
 
@@ -14,27 +17,10 @@ namespace CFSG.KC.FixBoundK
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Lifts CFSG.Monster.VisQuot
   CFSG.Quasithin.H.Mathieu
 
-theorem withN_eq {α : Type} (y : Nat) (k : Nat → α) : withN y k = k y := by
-  cases y <;> rfl
-
-theorem nIf_eq (b : Bool) (t e : Nat) : nIf(b, t, e) = if b then t else e := by
-  cases b <;> rfl
-
 theorem bitS_eq (x : Nat) : bitS x = decide (x % 2 = 1) := by
   change Nat.beq (x &&& 1) 1 = _
   rw [Nat.and_one_is_mod]
   rcases Nat.mod_two_eq_zero_or_one x with h | h <;> rw [h] <;> decide
-
-theorem shiftRight_one (x : Nat) : Nat.shiftRight x 1 = x / 2 := by
-  have h := Nat.shiftRight_eq_div_pow x 1
-  rw [pow_one] at h
-  exact h
-
-theorem actM_zero : ∀ cs : List Nat, actM cs 0 = 0
-  | [] => rfl
-  | c :: cs => by
-    rw [actM, actM_zero cs]
-    simp
 
 theorem actS_eq : ∀ (cs : List Nat) (x : Nat), actS cs x = actM cs x
   | [], _ => rfl
@@ -44,13 +30,13 @@ theorem actS_eq : ∀ (cs : List Nat) (x : Nat), actS cs x = actM cs x
     rw [e, actS_eq cs, actM]
     cases hb : Nat.beq x 0
     · change Nat.xor (nIf(bitS x, c, 0)) (actM cs (Nat.shiftRight x 1)) = _
-      rw [nIf_eq, bitS_eq, shiftRight_one]
+      rw [SlpM.chk_nIf, bitS_eq, SlpM.chk_shr]
       simp only [decide_eq_true_eq]
       rfl
     · have hx : x = 0 := Nat.eq_of_beq_eq_true hb
       subst hx
       change (0 : Nat) = _
-      simp [actM_zero]
+      simp [ASVolI.AppH.actM_zero]
 
 theorem permS_eq : ∀ (g : List Nat) (x : Nat), permS g x = actM (g.map (2 ^ ·)) x
   | [], _ => rfl
@@ -61,14 +47,14 @@ theorem permS_eq : ∀ (g : List Nat) (x : Nat), permS g x = actM (g.map (2 ^ ·
     cases hb : Nat.beq x 0
     · change Nat.xor (nIf(bitS x, Nat.shiftLeft 1 a, 0))
         (actM (g.map (2 ^ ·)) (Nat.shiftRight x 1)) = _
-      rw [nIf_eq, bitS_eq, shiftRight_one]
+      rw [SlpM.chk_nIf, bitS_eq, SlpM.chk_shr]
       simp only [decide_eq_true_eq]
       change (if x % 2 = 1 then 1 <<< a else 0) ^^^ _ = _
       rw [Nat.shiftLeft_eq, Nat.one_mul]
     · have hx : x = 0 := Nat.eq_of_beq_eq_true hb
       subst hx
       change (0 : Nat) = _
-      simp [actM_zero]
+      simp [ASVolI.AppH.actM_zero]
 
 theorem synS_eq (x : Nat) : synS x = syndM x := by
   rw [synS, actS_eq]
@@ -251,7 +237,7 @@ theorem actS_famF (B : List Nat) (K : Nat) :
   fun j z _ _ => actS_xor B j z
 
 theorem actS_zero (B : List Nat) : actS B 0 = 0 := by
-  rw [actS_eq, actM_zero]
+  rw [actS_eq, ASVolI.AppH.actM_zero]
 
 theorem mem_remS {d x : Nat} : ∀ {l : List Nat}, x ∈ remS d l ↔ x ∈ l ∧ x ≠ d
   | [] => by simp [remS]

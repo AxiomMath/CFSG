@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bDefs
 public import CFSG.ClassicalInvolution.SL2Facts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,21 +13,6 @@ open Subgroup CFSG.Open CFSG.ComponentClassification.AS76b CFSG.ClassicalInvolut
 open scoped MatrixGroups commutatorElement
 
 variable {H : Type*} [Group H] {F : Type*} [Field F]
-
-theorem ringChar_ne_two_of_odd [Finite F] (hF : Odd (Nat.card F)) : ringChar F ≠ 2 := by
-  intro h
-  apply CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hF
-  have := ringChar.Nat.cast_ringChar (R := F)
-  rw [h] at this
-  exact_mod_cast this
-
-theorem transvection_pow_eq {i j : Fin 2} (hij : i ≠ j) (c : F) (m : ℕ) :
-    Matrix.SpecialLinearGroup.transvection hij c ^ m =
-      Matrix.SpecialLinearGroup.transvection hij (m • c) := by
-  induction m with
-  | zero => rw [pow_zero, zero_smul, Matrix.SpecialLinearGroup.transvection_coeff_zero]
-  | succ m ih =>
-    rw [pow_succ, ih, ← Matrix.SpecialLinearGroup.transvection_add, succ_nsmul]
 
 theorem odd_orderOf_transvection [Finite F] (hF : Odd (Nat.card F)) {i j : Fin 2} (hij : i ≠ j)
     (c : F) :
@@ -115,20 +102,6 @@ theorem eq_one_or_centralInv_of_sq [Finite F] {J : Subgroup H} (e : J ≃* SL(2,
   · right
     have := (orderOf_eq_two_iff_of_equiv_sl2 hF e _).mp h
     simpa using congrArg Subtype.val this
-
-theorem mem_of_odd_of_relIndex {N O : Subgroup H} (hOn : (O.subgroupOf N).Normal)
-    {k : ℕ} (hk : O.relIndex N = 2 ^ k) {x : H} (hxN : x ∈ N) (hx : Odd (orderOf x)) : x ∈ O := by
-  set x' : N := ⟨x, hxN⟩
-  have h1 : x' ^ (O.subgroupOf N).index ∈ O.subgroupOf N := Subgroup.pow_index_mem _ x'
-  rw [← Subgroup.relIndex, hk] at h1
-  have hcop : (2 ^ k).Coprime (orderOf x') := by
-    rw [Subgroup.orderOf_mk]
-    exact Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hx)
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
-  have h2 : x' ∈ O.subgroupOf N := by
-    rw [← hm]
-    exact (O.subgroupOf N).pow_mem h1 m
-  exact mem_subgroupOf.mp h2
 
 theorem le_centralizer_of_isTwoNilpotent [Finite H] [Finite F] {J N : Subgroup H}
     (e : J ≃* SL(2, F))

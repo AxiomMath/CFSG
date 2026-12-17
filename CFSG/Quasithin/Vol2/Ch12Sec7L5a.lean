@@ -184,7 +184,7 @@ theorem exists_mem_mul_of_isNaturalSection [Finite G] {A V Z L₀ : Subgroup G} 
       Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv, mul_comm]
   have hdvd : Nat.card ↥φ.ker ∣ Nat.card ↥(CFSG.pCore 2 ↥L₀) := Subgroup.card_dvd_of_le hkle
   have hSL : Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 F) = 60 := by
-    rw [card_statedSL_two1527d, hF]
+    rw [GH74.GLS.Stage4.Rest.ng_card_statedSL, hF]
     norm_num
   have htop : φ.range = ⊤ := by
     apply Subgroup.eq_top_of_card_eq
@@ -211,13 +211,7 @@ theorem exists_mem_mul_of_isNaturalSection [Finite G] {A V Z L₀ : Subgroup G} 
   rw [hαk, Subgroup.mem_subgroupOf] at hk
   simpa using hk
 
-theorem XOf_le (L : Subgroup G) : XOf L ≤ L :=
-  (oTwoUpper_le _).trans (Subgroup.map_subtype_le _)
-
 variable [Finite G] {T L V : Subgroup G}
-
-theorem le_normalizer_V (h : Hyp1271 G T L V) : L ≤ Subgroup.normalizer (V : Set G) :=
-  h.hyp.irrPlus.2.2.1
 
 theorem le_centralizer_Vt (h71 : Setup1271) (h : Hyp1271 G T L V) {t : G} (ht : t ∈ V) :
     L ⊓ Subgroup.centralizer ({t} : Set G) ≤ Subgroup.centralizer (Vt L t : Set G) := by

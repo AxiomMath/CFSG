@@ -17,11 +17,6 @@ open CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIVU48 (SU4 center_SU4 card_SU4 isSimpleGroup_SU4
   fieldFactor4)
 
-theorem card_of_isU4two {S : Type} [Group S] (h : catalogIs S S9.isU4two) : Nat.card S = 25920 := by
-  obtain ⟨g⟩ := bridge_u4two h
-  rw [Nat.card_congr g.toEquiv]
-  exact CFSG.LieType.Multipliers.U42.card_PSp43
-
 variable {G : Type} [Group G] [Finite G] {X L I : Subgroup G} {d : G}
 
 omit [Finite G] in
@@ -132,7 +127,7 @@ theorem false_of_inner_eq_one (hd : d ∈ Subgroup.normalizer (L : Set G)) (hd3 
     pPrimeCore_eq_bot_of_simple (by rw [card_SU4]; norm_num)
   have hS : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup SU4) := by
     have : IsSimpleGroup ↥(⊤ : Subgroup SU4) := Subgroup.topEquiv.isSimpleGroup
-    refine isQuasisimple_of_simple_nonabelian ?_
+    refine RankThree.GF2n.Tim79a.bar_isQuasisimple ?_
     intro hcomm
     obtain ⟨a, b, hab⟩ := exists_noncomm_SU4
     exact hab (congrArg Subtype.val (hcomm.is_comm.comm (⟨a, trivial⟩ : ↥(⊤ : Subgroup SU4))

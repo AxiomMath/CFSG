@@ -26,12 +26,7 @@ theorem coe_E4_symm (y : ↥(StatedSL 4 (ZMod 2))) : ((E4.symm y : G4) : 𝕄₄
   conv_rhs => rw [← E4.apply_symm_apply y]
   rfl
 
-theorem det_eq_one_GL4 (M : GL (Fin 4) (ZMod 2)) : (M : 𝕄₄).det = 1 := by
-  have hu : ∀ u : (ZMod 2)ˣ, (u : ZMod 2) = 1 := by decide
-  rw [← Matrix.GeneralLinearGroup.val_det_apply]
-  exact hu _
-
-@[expose] def ofGL4 (M : GL (Fin 4) (ZMod 2)) : G4 := ⟨M, det_eq_one_GL4 M⟩
+@[expose] def ofGL4 (M : GL (Fin 4) (ZMod 2)) : G4 := ⟨M, S153G93D.CovL42.det_eq_one_of_unit M⟩
 
 theorem GL4_mul_inv (M : GL (Fin 4) (ZMod 2)) :
     (M : 𝕄₄) * ((M⁻¹ : GL (Fin 4) (ZMod 2)) : 𝕄₄) = 1 := by
@@ -379,7 +374,7 @@ theorem index_le_pow_of_entry (e : ↥L ≃* ↥(StatedSL 4 (ZMod 2))) {k m : �
     (fixV (X.map (fL4 e))).index ≤ (fixV A).index ^ k := by
   have h := index_fixV_le_prod (fun i => A.map (MulAut.conj (fL4 e (C i * D))).toMonoidHom)
     (X := X.map (fL4 e)) (Subgroup.map_le_iff_le_comap.2 (hX.trans (le_iSup_conj e C F D hF)))
-  simp only [CFSG.QuasithinUnique.B42A57.index_fixV_conj, Finset.prod_const, Finset.card_univ,
+  simp only [B45Exc.HSRu.index_fixV_map_conj, Finset.prod_const, Finset.card_univ,
     Fintype.card_fin] at h
   exact h
 

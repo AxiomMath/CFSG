@@ -22,6 +22,14 @@ public import CFSG.RankThree.PartTwo.Sec21.Item229Diagram
 public import CFSG.RankThree.PartTwo.Sec21.Item23Tools
 public import CFSG.RankThree.PartTwo.Sec21.Membership
 public import CFSG.RankThree.PartTwo.Sec21.SylowThree
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LieType.Universal.SymplecticExtras.Matrices
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,16 +46,11 @@ private noncomputable def bmSTS_J (n f : ℕ) :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f) :=
   Matrix.fromBlocks 0 1 (-1) 0
 
-private lemma bmSTS_neg_one_matrix_eq_one {ι F : Type} [DecidableEq ι] [Field F] [CharP F 2] :
-    (-1 : Matrix ι ι F) = 1 := by
-  ext i j
-  rw [Matrix.neg_apply, CharTwo.neg_eq]
-
 private lemma bmSTS_J_mul_self (n f : ℕ) : bmSTS_J n f * bmSTS_J n f = 1 := by
   rw [bmSTS_J, Matrix.fromBlocks_multiply]
   simp only [Matrix.mul_zero, Matrix.mul_one, zero_add,
     add_zero, Matrix.mul_neg, neg_zero]
-  rw [bmSTS_neg_one_matrix_eq_one, Matrix.fromBlocks_one]
+  rw [pbr_neg_one_matrix_eq_one, Matrix.fromBlocks_one]
 
 private lemma bmSTS_J_det (n f : ℕ) : IsUnit (bmSTS_J n f).det :=
   Matrix.isUnit_det_of_right_inverse (bmSTS_J_mul_self n f)
@@ -77,7 +80,7 @@ private theorem bmSTS_degree_two
 private lemma bmSTS_B_self (n f : ℕ) (v : (Fin n ⊕ Fin n) → GaloisField 2 f) :
     v ⬝ᵥ Matrix.mulVec (bmSTS_J n f) v = 0 := by
   rw [bmSTS_J, Matrix.fromBlocks_mulVec]
-  simp only [Matrix.zero_mulVec, Matrix.one_mulVec, bmSTS_neg_one_matrix_eq_one, zero_add,
+  simp only [Matrix.zero_mulVec, Matrix.one_mulVec, pbr_neg_one_matrix_eq_one, zero_add,
     add_zero]
   rw [dotProduct, Fintype.sum_sum_type]
   simp only [Sum.elim_inl, Sum.elim_inr, Function.comp_apply]
@@ -220,7 +223,7 @@ private theorem bmSTS_tau_eq_canonical
       (∀ a : K, σ a * a + a * σ a = 0) := by
   have : Algebra.IsQuadraticExtension (GaloisField 2 f) K :=
     Algebra.IsQuadraticExtension.mk hKrank
-  let τ' : K ≃ₐ[GaloisField 2 f] K := { τ with commutes' := fun c => hτlin c }
+  let τ' : K ≃ₐ[GaloisField 2 f] K := AlgEquiv.ofCommutes τ fun c => hτlin c
   have hτ'ne : τ' ≠ 1 := by
     intro h
     apply hτne
@@ -271,10 +274,9 @@ private theorem bmSTS_tauFrobeniusPow
     ∃ i : ℕ, ∀ x : K, τ x = x ^ 2 ^ i := by
   let : Algebra (ZMod 2) K := (ZMod.castHom (dvd_refl 2) K).toAlgebra
   let τ' : K ≃ₐ[ZMod 2] K :=
-    { τ with
-      commutes' := fun n => by
-        change τ ((n.val : K)) = (n.val : K)
-        exact map_natCast τ n.val }
+    AlgEquiv.ofCommutes τ fun n => by
+      change τ ((n.val : K)) = (n.val : K)
+      exact map_natCast τ n.val
   obtain ⟨i, hi⟩ := FiniteField.exists_forall_apply_eq_pow (ZMod 2) 2 K τ'
   refine ⟨i, fun x => ?_⟩
   have h := hi x
@@ -329,9 +331,6 @@ private theorem bmSTS_card_K
     (hKrank : Module.finrank (GaloisField 2 f) K = 2) :
     Nat.card K = Nat.card (GaloisField 2 f) ^ 2 := by
   rw [Module.natCard_eq_pow_finrank (K := GaloisField 2 f), hKrank]
-
-private theorem bmSTS_powTwo_mul (i : ℕ) : 2 ^ i * 2 ^ i = 2 ^ (2 * i) := by
-  rw [← pow_add, two_mul]
 
 private theorem bmSTS_units_pow_eq_one
     (n f : ℕ) (S : Set (GL (Fin n ⊕ Fin n) (GaloisField 2 f)))
@@ -619,17 +618,6 @@ private theorem bmSTS_baseFrobenius
       exact GaloisField.card 2 f (ne_of_gt hf)
     rw [← hq]
     exact FiniteField.pow_card c
-
-private theorem bmSTS_card_galoisField_max (f : ℕ) :
-    Nat.card (GaloisField 2 f) = 2 ^ max f 1 := by
-  rcases Nat.eq_zero_or_pos f with hf | hf
-  · subst hf
-    have h : max 0 1 = 1 := by omega
-    rw [h]
-    exact CFSG.RankThree.PartTwo.Sec21.natCard_galoisField_two_zero
-  · have h : max f 1 = f := by omega
-    rw [h]
-    exact GaloisField.card 2 f (ne_of_gt hf)
 
 private theorem bmSTS_base_pow_two_max (f : ℕ) (c : GaloisField 2 f) :
     c ^ 2 ^ max f 1 = c := by
@@ -2789,87 +2777,6 @@ private theorem bmSTS_blockEmbeddingEV_PSU_hom_range_le_centralizer
     exact bmSTS_blockExtend_mul_one_sub_e n f S hSU hS hodd he hadj hdeg₁ hdeg₂ hJe K τ W h eW m'
       heW heWinj hτ2 hτne hsymm hnd hrank hm' hKrank htrace g
 
-private theorem bmSTS_fieldAut_invol_eq_pow {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
-    (hσ2 : σ * σ = 1) (hσ1 : σ ≠ 1) :
-    ∃ q : ℕ, q * q = Nat.card K ∧ ∀ x : K, σ x = x ^ q := by
-  obtain ⟨p, hchar⟩ := CharP.exists K
-  have hp0 : p ≠ 0 := CharP.char_ne_zero_of_finite K p
-  have hpF : Fact p.Prime := ⟨(CharP.char_is_prime_or_zero K p).resolve_right hp0⟩
-  let : Algebra (ZMod p) K := ZMod.algebra K p
-  have : Fintype (ZMod p) := Fintype.ofFinite _
-  have hcard : p ^ Module.finrank (ZMod p) K = Nat.card K :=
-    FiniteField.pow_finrank_eq_natCard p K
-  have hcomm : ∀ x : ZMod p, σ (algebraMap (ZMod p) K x) = algebraMap (ZMod p) K x := by
-    intro x
-    have h : σ.toRingHom.comp (algebraMap (ZMod p) K) = algebraMap (ZMod p) K :=
-      RingHom.ext_zmod _ _
-    exact DFunLike.congr_fun h x
-  obtain ⟨τ, hτdef⟩ : ∃ τ : K ≃ₐ[ZMod p] K, ∀ x, τ x = σ x :=
-    ⟨AlgEquiv.ofRingEquiv (f := σ) hcomm, fun x => rfl⟩
-  have hτ2 : τ * τ = 1 := by
-    ext x
-    have h := congrArg (fun g : K ≃+* K => g x) hσ2
-    rw [AlgEquiv.mul_apply, hτdef, hτdef]
-    exact h
-  have hτ1 : τ ≠ 1 := by
-    intro h
-    apply hσ1
-    ext x
-    have h' := congrArg (fun g : K ≃ₐ[ZMod p] K => g x) h
-    rw [← hτdef]
-    exact h'
-  obtain ⟨φ, hφdef⟩ : ∃ φ : K ≃ₐ[ZMod p] K,
-      φ = FiniteField.frobeniusAlgEquivOfAlgebraic (ZMod p) K := ⟨_, rfl⟩
-  have hord : orderOf φ = Module.finrank (ZMod p) K := by
-    rw [hφdef]
-    exact FiniteField.orderOf_frobeniusAlgEquivOfAlgebraic (ZMod p) K
-  obtain ⟨a, ha⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow (ZMod p) K).2 τ
-  obtain ⟨j, hjτ⟩ : ∃ j : ℕ, φ ^ j = τ := ⟨a.1, by rw [hφdef]; exact ha⟩
-  have h1 : φ ^ (j * 2) = 1 := by
-    rw [pow_mul, hjτ, sq, hτ2]
-  have h2 : ¬ orderOf φ ∣ j := by
-    intro hd
-    apply hτ1
-    rw [← hjτ, orderOf_dvd_iff_pow_eq_one.mp hd]
-  have h3 : orderOf φ ∣ j * 2 := orderOf_dvd_iff_pow_eq_one.mpr h1
-  rw [hord] at h2 h3
-  obtain ⟨k, hk⟩ : 2 ∣ Module.finrank (ZMod p) K := by
-    by_contra hodd
-    have hc : Nat.Coprime (Module.finrank (ZMod p) K) 2 :=
-      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hodd).symm
-    exact h2 (hc.dvd_of_dvd_mul_right h3)
-  have h5 : k ∣ j := by
-    have h3' : 2 * k ∣ 2 * j := by
-      rw [← hk, mul_comm 2 j]
-      exact h3
-    exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) h3'
-  obtain ⟨t, rfl⟩ := h5
-  have ht : Odd t := by
-    rcases Nat.even_or_odd t with ⟨s, hs⟩ | ht
-    · exfalso
-      apply h2
-      refine ⟨s, ?_⟩
-      rw [hk, hs]
-      ring
-    · exact ht
-  obtain ⟨s, rfl⟩ := ht
-  have hφf : φ ^ Module.finrank (ZMod p) K = 1 := by
-    rw [← hord]
-    exact pow_orderOf_eq_one φ
-  have hτk : τ = φ ^ k := by
-    rw [← hjτ]
-    have hexp : k * (2 * s + 1) = k + Module.finrank (ZMod p) K * s := by
-      rw [hk]
-      ring
-    rw [hexp, pow_add, pow_mul, hφf, one_pow, mul_one]
-  have hiter : ∀ (n : ℕ) (x : K), (φ ^ n) x = x ^ (p ^ n) := by
-    intro n x
-    rw [hφdef, AlgEquiv.coe_pow, FiniteField.coe_frobeniusAlgEquivOfAlgebraic_iterate, ZMod.card]
-  refine ⟨p ^ k, ?_, fun x => ?_⟩
-  · rw [← hcard, hk, two_mul, pow_add]
-  · have h : τ x = (φ ^ k) x := by rw [hτk]
-    rw [← hτdef, h, hiter]
-
 private theorem bmSTS_SUid_two_isPerfect
     (f : ℕ)
     (σ : GaloisField 2 (2 * max f 1) ≃+* GaloisField 2 (2 * max f 1))
@@ -2882,7 +2789,7 @@ private theorem bmSTS_SUid_two_isPerfect
     obtain ⟨c, hc⟩ := hσ.exists_ne
     intro h
     exact hc (DFunLike.congr_fun h c)
-  obtain ⟨q, hq2, hpow⟩ := bmSTS_fieldAut_invol_eq_pow hσ2 hσ1
+  obtain ⟨q, hq2, hpow⟩ := fieldAut_invol_eq_pow hσ2 hσ1
   have hq' : q = 2 ^ max f 1 := by
     rw [hcard, pow_two] at hq2
     exact Nat.mul_self_inj.mp hq2
@@ -4410,139 +4317,6 @@ private theorem bmSTS_blockEmbeddingEV_PSU_centralizer_quotient_iso_units
   exact ⟨glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S (e) ⧸ N,
     inferInstance, QuotientGroup.mk' N, QuotientGroup.ker_mk' N⟩
 
-private theorem bmSTS_blockEmbeddingEV_PSU_centralizer_abelian_quotient
-    (n f : ℕ) (S : Set (GL (Fin n ⊕ Fin n) (GaloisField 2 f)))
-    (hSU : ∀ s ∈ S, s ∈ CFSG.Open.StatedSp n (GaloisField 2 f))
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {e : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)}
-    (he : IsPrimIdemIn (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e)
-    (hadj : formAdj (RingHom.id (GaloisField 2 f)) (bmSTS_J n f) e = e)
-    (hdeg₁ : 2 ≤ blockDegree (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e)
-    (hdeg₂ : blockDegree (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e < 4)
-    {J' : Subgroup ↥(CFSG.Open.StatedSp n (GaloisField 2 f))}
-    (hJe : IsComponentOf J'
-      ⁅glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S (e),
-      glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S (e)⁆)
-    (K : Type) [Field K] [Algebra (GaloisField 2 f) K] [Finite K]
-    (τ : K ≃+* K)
-    (W : Type) [AddCommGroup W] [Module K W] [Module (GaloisField 2 f) W]
-    [IsScalarTower (GaloisField 2 f) K W]
-    (h : W → W →ₗ[K] K)
-    (eW : W →ₗ[GaloisField 2 f] ((Fin n ⊕ Fin n) → GaloisField 2 f)) (m' : ℕ)
-    (heW : LinearMap.range eW = LinearMap.range (Matrix.mulVecLin e))
-    (heWinj : Function.Injective eW) (hτ2 : ∀ a : K, τ (τ a) = a) (hτne : τ ≠ RingHom.id K)
-    (hsymm : ∀ x y : W, h y x = τ (h x y))
-    (hnd : ∀ x : W, (∀ y : W, h x y = 0) → x = 0)
-    (hrank : Module.finrank K W = m') (hm' : 1 ≤ m')
-    (hm3 : 2 ≤ m')
-    (hnq : 2 ^ max f 1 ≠ 2 ∨ 4 ≤ m')
-    (hKrank : Module.finrank (GaloisField 2 f) K = 2)
-    (htrace : ∀ (x y : W) (c : K),
-      eW x ⬝ᵥ Matrix.mulVec (bmSTS_J n f) (eW (c • y)) =
-      Algebra.trace (GaloisField 2 f) K (c * h x y))
-    (hKlinRepC : ∃ ρ : glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S e
-        →* (W ≃ₗ[K] W),
-      ∀ (z : glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S e)
-        (w : W),
-        eW (((ρ z : W ≃ₗ[K] W) : W →ₗ[K] W) w) =
-          Matrix.mulVec (((z : ↥(CFSG.Open.StatedSp n (GaloisField 2 f))) :
-            GL (Fin n ⊕ Fin n) (GaloisField 2 f)) :
-            Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) (eW w))
-    (hKlinRep : ∀ (x y : ↥(CFSG.Open.StatedSp n (GaloisField 2 f)))
-      (_hx : x ∈ glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S e)
-      (_hy : y ∈ glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S e)
-      (T : W →ₗ[GaloisField 2 f] W),
-      (∀ w : W, eW (T w) =
-        Matrix.mulVec (((⁅x, y⁆ : ↥(CFSG.Open.StatedSp n (GaloisField 2 f))) :
-          GL (Fin n ⊕ Fin n) (GaloisField 2 f)) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n)
-            (GaloisField 2 f)) (eW w)) →
-      ∀ (c : K) (w : W), T (c • w) = c • T w)
-    (hcommS : ∀ (g : (ggU .PSU m' (max f 1)).K)
-      (s : GL (Fin n ⊕ Fin n) (GaloisField 2 f)), s ∈ S →
-      bmSTS_blockEmbeddingEV_PSU_blockExtend n f S hSU hS hodd he hadj hdeg₁ hdeg₂ hJe K τ W h
-        eW m' heW heWinj hτ2 hτne hsymm hnd hrank hm' hKrank htrace g * s =
-      s * bmSTS_blockEmbeddingEV_PSU_blockExtend n f S hSU hS hodd he hadj hdeg₁ hdeg₂ hJe K τ W h
-        eW m' heW heWinj hτ2 hτne hsymm hnd hrank hm' hKrank htrace g) :
-    ∃ (A : Type) (_ : CommGroup A)
-      (φ : glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S (e) →* A),
-      φ.ker = (bmSTS_blockEmbeddingEV_PSU_hom n f S hSU hS hodd he hadj hdeg₁ hdeg₂ hJe K τ W h
-          eW m' heW heWinj hτ2 hτne hsymm hnd hrank hm' hKrank htrace).range.subgroupOf
-        (glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S (e)) := by
-  obtain ⟨A, hA, φ, hφ⟩ :=
-    bmSTS_blockEmbeddingEV_PSU_centralizer_quotient_iso_units n f S hSU hS hodd he hadj hdeg₁ hdeg₂
-      hJe K τ W h eW m' heW heWinj hτ2 hτne hsymm hnd hrank hm' hm3 hnq hKrank htrace
-      hKlinRepC hKlinRep hcommS
-  exact ⟨A, hA, φ, hφ⟩
-
-private theorem bmSTS_blockEmbeddingEV_PSU_centralizer_commutator_mem_range
-    (n f : ℕ) (S : Set (GL (Fin n ⊕ Fin n) (GaloisField 2 f)))
-    (hSU : ∀ s ∈ S, s ∈ CFSG.Open.StatedSp n (GaloisField 2 f))
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') (hodd : ∀ s ∈ S, Odd (orderOf s))
-    {e : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)}
-    (he : IsPrimIdemIn (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e)
-    (hadj : formAdj (RingHom.id (GaloisField 2 f)) (bmSTS_J n f) e = e)
-    (hdeg₁ : 2 ≤ blockDegree (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e)
-    (hdeg₂ : blockDegree (Algebra.adjoin (GaloisField 2 f) (Units.val '' S)) e < 4)
-    {J' : Subgroup ↥(CFSG.Open.StatedSp n (GaloisField 2 f))}
-    (hJe : IsComponentOf J'
-      ⁅glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S (e),
-      glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S (e)⁆)
-    (K : Type) [Field K] [Algebra (GaloisField 2 f) K] [Finite K]
-    (τ : K ≃+* K)
-    (W : Type) [AddCommGroup W] [Module K W] [Module (GaloisField 2 f) W]
-    [IsScalarTower (GaloisField 2 f) K W]
-    (h : W → W →ₗ[K] K)
-    (eW : W →ₗ[GaloisField 2 f] ((Fin n ⊕ Fin n) → GaloisField 2 f)) (m' : ℕ)
-    (heW : LinearMap.range eW = LinearMap.range (Matrix.mulVecLin e))
-    (heWinj : Function.Injective eW) (hτ2 : ∀ a : K, τ (τ a) = a) (hτne : τ ≠ RingHom.id K)
-    (hsymm : ∀ x y : W, h y x = τ (h x y))
-    (hnd : ∀ x : W, (∀ y : W, h x y = 0) → x = 0)
-    (hrank : Module.finrank K W = m') (hm' : 1 ≤ m')
-    (hm3 : 2 ≤ m')
-    (hnq : 2 ^ max f 1 ≠ 2 ∨ 4 ≤ m')
-    (hKrank : Module.finrank (GaloisField 2 f) K = 2)
-    (htrace : ∀ (x y : W) (c : K),
-      eW x ⬝ᵥ Matrix.mulVec (bmSTS_J n f) (eW (c • y)) =
-      Algebra.trace (GaloisField 2 f) K (c * h x y))
-    (hKlinRepC : ∃ ρ : glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S e
-        →* (W ≃ₗ[K] W),
-      ∀ (z : glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S e)
-        (w : W),
-        eW (((ρ z : W ≃ₗ[K] W) : W →ₗ[K] W) w) =
-          Matrix.mulVec (((z : ↥(CFSG.Open.StatedSp n (GaloisField 2 f))) :
-            GL (Fin n ⊕ Fin n) (GaloisField 2 f)) :
-            Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) (eW w))
-    (hKlinRep : ∀ (x y : ↥(CFSG.Open.StatedSp n (GaloisField 2 f)))
-      (_hx : x ∈ glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S e)
-      (_hy : y ∈ glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S e)
-      (T : W →ₗ[GaloisField 2 f] W),
-      (∀ w : W, eW (T w) =
-        Matrix.mulVec (((⁅x, y⁆ : ↥(CFSG.Open.StatedSp n (GaloisField 2 f))) :
-          GL (Fin n ⊕ Fin n) (GaloisField 2 f)) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n)
-            (GaloisField 2 f)) (eW w)) →
-      ∀ (c : K) (w : W), T (c • w) = c • T w)
-    (hcommS : ∀ (g : (ggU .PSU m' (max f 1)).K)
-      (s : GL (Fin n ⊕ Fin n) (GaloisField 2 f)), s ∈ S →
-      bmSTS_blockEmbeddingEV_PSU_blockExtend n f S hSU hS hodd he hadj hdeg₁ hdeg₂ hJe K τ W h
-        eW m' heW heWinj hτ2 hτne hsymm hnd hrank hm' hKrank htrace g * s =
-      s * bmSTS_blockEmbeddingEV_PSU_blockExtend n f S hSU hS hodd he hadj hdeg₁ hdeg₂ hJe K τ W h
-        eW m' heW heWinj hτ2 hτne hsymm hnd hrank hm' hKrank htrace g) :
-    ∀ x ∈ glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S (e),
-      ∀ y ∈ glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S (e),
-        ⁅x, y⁆ ∈ (bmSTS_blockEmbeddingEV_PSU_hom n f S hSU hS hodd he hadj hdeg₁ hdeg₂ hJe K τ W h
-          eW m' heW heWinj hτ2 hτne hsymm hnd hrank hm' hKrank htrace).range := by
-  intro x _hx y _hy
-  obtain ⟨A, hA, φ, hφ⟩ := bmSTS_blockEmbeddingEV_PSU_centralizer_abelian_quotient n f S hSU hS
-    hodd he hadj hdeg₁ hdeg₂ hJe K τ W h eW m' heW heWinj hτ2 hτne hsymm hnd hrank hm' hm3 hnq
-    hKrank htrace hKlinRepC hKlinRep hcommS
-  let : CommGroup A := hA
-  let C := glBlockCentralizer ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) S (e)
-  have hker : ⁅(⟨x, _hx⟩ : C), (⟨y, _hy⟩ : C)⁆ ∈ φ.ker :=
-    bmSTS_commutator_mem_ker_of_commutative φ (⟨x, _hx⟩ : C) (⟨y, _hy⟩ : C)
-  rw [hφ] at hker
-  simpa [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_mk]
-    using Subgroup.mem_subgroupOf.mp hker
-
 private theorem bmSTS_blockEmbeddingEV_PSU_derived_le_hom_range
     (n f : ℕ) (S : Set (GL (Fin n ⊕ Fin n) (GaloisField 2 f)))
     (hSU : ∀ s ∈ S, s ∈ CFSG.Open.StatedSp n (GaloisField 2 f))
@@ -4601,7 +4375,7 @@ private theorem bmSTS_blockEmbeddingEV_PSU_derived_le_hom_range
     (bmSTS_blockEmbeddingEV_PSU_hom n f S hSU hS hodd he hadj hdeg₁ hdeg₂ hJe K τ W h eW m'
         heW heWinj hτ2 hτne hsymm hnd hrank hm' hKrank htrace).range := by
   exact Subgroup.commutator_le.mpr
-    (bmSTS_blockEmbeddingEV_PSU_centralizer_commutator_mem_range n f S hSU hS hodd he hadj hdeg₁
+    (bmSTS_blockEmbeddingEV_PSU_centralizer_commutatorElement_mem_range n f S hSU hS hodd he hadj hdeg₁
       hdeg₂ hJe K τ W h eW m' heW heWinj hτ2 hτne hsymm hnd hrank hm' hm3 hnq hKrank htrace
       hKlinRepC hKlinRep hcommS)
 
@@ -4871,7 +4645,7 @@ private theorem bmSTS_explicit_data_hm3
   have hss : Subsingleton ↥J' := by rw [hJbot]; infer_instance
   exact not_nontrivial_iff_subsingleton.mpr hss hnt
 
-private theorem bmSTS_not_solvable_of_isComponentOf
+public theorem bmSTS_not_solvable_of_isComponentOf
     {X : Type} [Group X] {J' K : Subgroup X} (h : IsComponentOf J' K) :
     ¬ Group.IsSolvable ↥J' := by
   intro hs
@@ -5174,7 +4948,7 @@ private theorem bmSTS_explicit_data_canonicalKAction
 
 private lemma bmSTS_J_transpose (n f : ℕ) :
     Matrix.transpose (bmSTS_J n f) = bmSTS_J n f := by
-  rw [bmSTS_J, bmSTS_neg_one_matrix_eq_one, Matrix.fromBlocks_transpose]
+  rw [bmSTS_J, pbr_neg_one_matrix_eq_one, Matrix.fromBlocks_transpose]
   simp only [Matrix.transpose_zero, Matrix.transpose_one]
 
 private lemma bmSTS_form_symm (n f : ℕ) (x y : (Fin n ⊕ Fin n) → GaloisField 2 f) :
@@ -6914,76 +6688,6 @@ private theorem bmSTS_eW_pair_facts
       rw [hω] at htr
       exact one_ne_zero htr
 
-private theorem bmSTS_rootGroupImage_altSiegel
-    (n f : ℕ) {K : Type} [Field K] [Algebra (GaloisField 2 f) K]
-    {W : Type} [AddCommGroup W] [Module K W] [Module (GaloisField 2 f) W]
-    [IsScalarTower (GaloisField 2 f) K W]
-    (h : W → W →ₗ[K] K)
-    (eW : W →ₗ[GaloisField 2 f] ((Fin n ⊕ Fin n) → GaloisField 2 f))
-    (heWinj : Function.Injective eW)
-    (htrace : ∀ (x y : W) (c : K),
-      eW x ⬝ᵥ Matrix.mulVec (bmSTS_J n f) (eW (c • y)) =
-      Algebra.trace (GaloisField 2 f) K (c * h x y))
-    (hKrank : Module.finrank (GaloisField 2 f) K = 2)
-    (v : W) (hv : v ≠ 0) (hvv : h v v = 0) (ω : K)
-    (hω : Algebra.trace (GaloisField 2 f) K ω = 1) :
-    eW v ⬝ᵥ Matrix.mulVec (bmSTS_J n f) (eW (ω • v)) = 0 ∧
-    LinearIndependent (GaloisField 2 f) ![eW v, eW (ω • v)] ∧
-    altSiegelGroup (bmSTS_J n f) (eW v) (eW (ω • v)) =
-      Subgroup.closure {x : GL (Fin n ⊕ Fin n) (GaloisField 2 f) |
-        ∃ c : GaloisField 2 f,
-          (x : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)) =
-            1 + c • (Matrix.vecMulVec (eW v) (Matrix.mulVec (bmSTS_J n f) (eW (ω • v))) +
-              Matrix.vecMulVec (eW (ω • v)) (Matrix.mulVec (bmSTS_J n f) (eW v)))} := by
-  exact bmSTS_eW_pair_facts n f h eW heWinj htrace hKrank v hv hvv ω hω
-
-private theorem bmSTS_Jfb_transpose {n : ℕ} {F : Type} [Field F] [CharP F 2] :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)ᵀ =
-      Matrix.fromBlocks 0 1 (-1) 0 := by
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.fromBlocks, Matrix.one_apply, CharTwo.neg_eq, eq_comm]
-
-private theorem bmSTS_Jfb_mul_self {n : ℕ} {F : Type} [Field F] [CharP F 2] :
-    (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-      Matrix.fromBlocks 0 1 (-1) 0 = 1 := by
-  rw [Matrix.fromBlocks_multiply]
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.one_apply, CharTwo.neg_eq]
-
-private theorem bmSTS_mat_mul_inv {n : ℕ} {F : Type} [Field F]
-    (u : ↥(CFSG.Open.StatedSp n F)) :
-    (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *
-      (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹) = 1 := by
-  rw [← map_mul, mul_inv_cancel, map_one]
-
-private theorem bmSTS_mat_inv_mul {n : ℕ} {F : Type} [Field F]
-    (u : ↥(CFSG.Open.StatedSp n F)) :
-    (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹) *
-      (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) = 1 := by
-  rw [← map_mul, inv_mul_cancel, map_one]
-
-private theorem bmSTS_mat_inv_eq {n : ℕ} {F : Type} [Field F] [CharP F 2]
-    (u : ↥(CFSG.Open.StatedSp n F)) :
-    (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹) =
-      (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-        (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u)ᵀ *
-        (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) := by
-  have hsp : (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u)ᵀ *
-      (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-        (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) =
-      Matrix.fromBlocks 0 1 (-1) 0 :=
-    (CFSG.Open.StatedAPI.mem_statedSp_iff).1 u.2
-  have h2 : ((Matrix.fromBlocks 0 1 (-1) 0 :
-      Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-      (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u)ᵀ *
-      Matrix.fromBlocks 0 1 (-1) 0) *
-        (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) = 1 := by
-    rw [Matrix.mul_assoc, Matrix.mul_assoc,
-      ← Matrix.mul_assoc _ (Matrix.fromBlocks 0 1 (-1) 0), hsp, bmSTS_Jfb_mul_self]
-  exact (left_inv_eq_right_inv h2 (bmSTS_mat_mul_inv u)).symm
-
 private theorem bmSTS_transpose_inv_mul_J {n : ℕ} {F : Type} [Field F] [CharP F 2]
     (u : ↥(CFSG.Open.StatedSp n F)) :
     (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹)ᵀ *
@@ -6994,7 +6698,7 @@ private theorem bmSTS_transpose_inv_mul_J {n : ℕ} {F : Type} [Field F] [CharP 
       (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
         (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *
         (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) := by
-    rw [bmSTS_mat_inv_eq, Matrix.transpose_mul, Matrix.transpose_mul, bmSTS_Jfb_transpose,
+    rw [gSpr_mat_inv_eq, Matrix.transpose_mul, Matrix.transpose_mul, spBlockGram_transpose,
       Matrix.transpose_transpose]
     noncomm_ring
   rw [htrans]
@@ -7004,35 +6708,7 @@ private theorem bmSTS_transpose_inv_mul_J {n : ℕ} {F : Type} [Field F] [CharP 
     Matrix.fromBlocks 0 1 (-1) 0 * CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u
   rw [Matrix.mul_assoc ((Matrix.fromBlocks 0 1 (-1) 0) *
       (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u))
-      (Matrix.fromBlocks 0 1 (-1) 0), bmSTS_Jfb_mul_self, Matrix.mul_one]
-
-private theorem bmSTS_vecMul_eq_transpose_mulVec {n : ℕ} {F : Type} [Field F]
-    (A : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) (z : Fin n ⊕ Fin n → F) :
-    z ᵥ* A = Aᵀ *ᵥ z := by
-  have h := Matrix.vecMul_transpose (A := Aᵀ) z
-  rwa [Matrix.transpose_transpose] at h
-
-private theorem bmSTS_conj_add_vecMulVec {n : ℕ} {F : Type} [Field F]
-    (u : ↥(CFSG.Open.StatedSp n F)) (x y x' y' : Fin n ⊕ Fin n → F) (c : F)
-    (h : GL (Fin n ⊕ Fin n) F)
-    (hh : (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
-      1 + c • (Matrix.vecMulVec x y + Matrix.vecMulVec x' y')) :
-    (((MulAut.conj (u : GL (Fin n ⊕ Fin n) F)) h : GL (Fin n ⊕ Fin n) F) :
-        Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) =
-      1 + c • (Matrix.vecMulVec
-          ((CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *ᵥ x)
-          (y ᵥ* (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹)) +
-        Matrix.vecMulVec ((CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *ᵥ x')
-          (y' ᵥ* (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹))) := by
-  rw [show (MulAut.conj (u : GL (Fin n ⊕ Fin n) F)) h =
-      (u : GL (Fin n ⊕ Fin n) F) * h * (u : GL (Fin n ⊕ Fin n) F)⁻¹ from rfl]
-  rw [Units.val_mul, Units.val_mul]
-  change (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *
-      (h : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) *
-      (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹) = _
-  rw [hh]
-  simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, Matrix.mul_smul, Matrix.smul_mul,
-    Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, bmSTS_mat_mul_inv]
+      (Matrix.fromBlocks 0 1 (-1) 0), jMat_mul_self, Matrix.mul_one]
 
 private theorem bmSTS_conj_altSiegelGroup {n : ℕ} {F : Type} [Field F] [CharP F 2]
     (u : ↥(CFSG.Open.StatedSp n F)) (x y : Fin n ⊕ Fin n → F) :
@@ -7071,13 +6747,13 @@ private theorem bmSTS_conj_altSiegelGroup {n : ℕ} {F : Type} [Field F] [CharP 
       rw [← Matrix.transpose_transpose
           (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹),
         Matrix.vecMul_transpose, Matrix.mulVec_mulVec, hJU, ← Matrix.mulVec_mulVec]
-    rw [bmSTS_conj_add_vecMulVec u x (Matrix.mulVec (Matrix.fromBlocks 0 1 (-1) 0 :
+    rw [gSpr_conj_add_vecMulVec u x (Matrix.mulVec (Matrix.fromBlocks 0 1 (-1) 0 :
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) y)
         y (Matrix.mulVec (Matrix.fromBlocks 0 1 (-1) 0 :
         Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) x) c h hc, e1, e2]
   · rintro ⟨c, hg⟩
     refine ⟨(MulAut.conj (u : GL (Fin n ⊕ Fin n) F))⁻¹ g, ⟨c, ?_⟩, ?_⟩
-    · have hle := bmSTS_conj_add_vecMulVec (u := u⁻¹)
+    · have hle := gSpr_conj_add_vecMulVec (u := u⁻¹)
           ((CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *ᵥ x)
           (Matrix.mulVec (Matrix.fromBlocks 0 1 (-1) 0 :
             Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)
@@ -7091,7 +6767,7 @@ private theorem bmSTS_conj_altSiegelGroup {n : ℕ} {F : Type} [Field F] [CharP 
             GL (Fin n ⊕ Fin n) F) := (map_inv _ _).symm
       have e1 : (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹) *ᵥ
           ((CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *ᵥ x) = x := by
-        rw [Matrix.mulVec_mulVec, bmSTS_mat_inv_mul, Matrix.one_mulVec]
+        rw [Matrix.mulVec_mulVec, gSpr_mat_inv_mul, Matrix.one_mulVec]
       have e2 : (Matrix.mulVec (Matrix.fromBlocks 0 1 (-1) 0 :
           Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)
             ((CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *ᵥ y)) ᵥ*
@@ -7100,7 +6776,7 @@ private theorem bmSTS_conj_altSiegelGroup {n : ℕ} {F : Type} [Field F] [CharP 
             Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) y := by
         rw [show (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F (u⁻¹)⁻¹) =
             (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) from by rw [inv_inv],
-          bmSTS_vecMul_eq_transpose_mulVec
+          gSpr_vecMul_eq_transpose_mulVec
             (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u),
           Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
           show (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u)ᵀ *
@@ -7110,7 +6786,7 @@ private theorem bmSTS_conj_altSiegelGroup {n : ℕ} {F : Type} [Field F] [CharP 
           (CFSG.Open.StatedAPI.mem_statedSp_iff).1 u.2]
       have e3 : (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u⁻¹) *ᵥ
           ((CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *ᵥ y) = y := by
-        rw [Matrix.mulVec_mulVec, bmSTS_mat_inv_mul, Matrix.one_mulVec]
+        rw [Matrix.mulVec_mulVec, gSpr_mat_inv_mul, Matrix.one_mulVec]
       have e4 : (Matrix.mulVec (Matrix.fromBlocks 0 1 (-1) 0 :
           Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)
             ((CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) *ᵥ x)) ᵥ*
@@ -7119,7 +6795,7 @@ private theorem bmSTS_conj_altSiegelGroup {n : ℕ} {F : Type} [Field F] [CharP 
             Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) x := by
         rw [show (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F (u⁻¹)⁻¹) =
             (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u) from by rw [inv_inv],
-          bmSTS_vecMul_eq_transpose_mulVec
+          gSpr_vecMul_eq_transpose_mulVec
             (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u),
           Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
           show (CFSG.LieType.Universal.Symplectic.SpExtras.mat n F u)ᵀ *
@@ -7296,7 +6972,7 @@ private theorem bmSTS_fixed_eq_algebraMap
   have : FiniteDimensional (GaloisField 2 f) K := Module.Finite.of_finite
   have : Algebra.IsQuadraticExtension (GaloisField 2 f) K :=
     Algebra.IsQuadraticExtension.mk hKrank
-  let τ' : K ≃ₐ[GaloisField 2 f] K := { τ with commutes' := fun c => hτlin c }
+  let τ' : K ≃ₐ[GaloisField 2 f] K := AlgEquiv.ofCommutes τ fun c => hτlin c
   have hτ'ne : τ' ≠ 1 := by
     intro h
     apply hτne
@@ -8727,7 +8403,7 @@ private theorem bmSTS_siegelCore_altSiegel_le_image_of_hroot
       have := congrArg ((bmSTS_blockEmbeddingEV_PSU_stdModuleEquiv f m' K hKrank)) h1
       simpa using this
     exact h2
-  rw [(bmSTS_rootGroupImage_altSiegel n f h eW heWinj htrace hKrank v hv0 hvv ω hω).2.2]
+  rw [(bmSTS_eW_pair_facts n f h eW heWinj htrace hKrank v hv0 hvv ω hω).2.2]
   rw [Subgroup.closure_le]
   rintro x ⟨c, hxc⟩
   have hc := hunif c
@@ -9805,11 +9481,6 @@ private theorem bmSTS_rootPair_images
     rw [h1, h2, h3, map_one]
   exact ⟨β₀, v, w, ω, ω', hlong, hv, hvv, hw, hww, hfinal, hω, hω', himg₁, himg₂⟩
 
-private lemma bmSTS_hCa {m' : ℕ} {F : Type} [Field F] (M : GL (Fin m') F) (x : Fin m' → F) :
-    (M : Matrix (Fin m') (Fin m') F) *ᵥ
-      (((M⁻¹ : GL (Fin m') F) : Matrix (Fin m') (Fin m') F) *ᵥ x) = x := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
-
 private theorem bmSTS_rootPair_explicit
     (n f : ℕ) (S : Set (GL (Fin n ⊕ Fin n) (GaloisField 2 f)))
     (hSU : ∀ s ∈ S, s ∈ CFSG.Open.StatedSp n (GaloisField 2 f))
@@ -10615,7 +10286,7 @@ private theorem bmSTS_trace_eq_add
   have : Module.Free F K := inferInstance
   have : Algebra.IsQuadraticExtension F K := Algebra.IsQuadraticExtension.mk hKrank
   have : Algebra.IsSeparable F K := inferInstance
-  let τa : K ≃ₐ[F] K := { τ with commutes' := fun a => hτfix a }
+  let τa : K ≃ₐ[F] K := AlgEquiv.ofCommutes τ fun a => hτfix a
   have hτa : τa ≠ 1 := by
     intro h
     exact hτne (by ext z; exact congrFun (congrArg (fun e : K ≃ₐ[F] K => (e : K → K)) h) z)
@@ -11607,18 +11278,9 @@ private theorem bmSTS_K_root_u_su_z
             h eW m' heW heWinj hτ2 hτne hsymm hnd hrank hm' htrace z))]
     exact h1
   obtain ⟨β, hβ, hlong, u_SU, hu_SU, _⟩ :=
-    exists_conj_rootGroup_eq_unitTransvGroup_PSU (CFSG.LieType.Universal.card_galoisField_two_mul 2
+    gPSUr_long (CFSG.LieType.Universal.card_galoisField_two_mul 2
         (max f 1) (le_max_right f 1)) m' hm3 v₀ w₀ hisoV hisoW hpair
   exact ⟨β, u_SU, v₀, hβ, hlong, hv₀, hisoV, hu_SU, rfl⟩
-
-private lemma bmSTS_map_conj_map {A B : Type*} [Group A] [Group B]
-    (ι : A →* B) (X : Subgroup A) (u : A) :
-    (X.map (MulAut.conj u).toMonoidHom).map ι =
-      (X.map ι).map (MulAut.conj (ι u)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, map_mul]
 
 private theorem bmSTS_K_omega_given
     (n f : ℕ) (S : Set (GL (Fin n ⊕ Fin n) (GaloisField 2 f)))
@@ -11679,12 +11341,6 @@ private theorem bmSTS_LieUniversal_transport_back {A B : LieUniversal} (heq : A 
   cases heq
   exact ⟨β, hβ, hlong, fun g hg => hg, fun g' hg' => ⟨g', hg', rfl⟩⟩
 
-private theorem bmSTS_mulVec_inv_mulVec {m : ℕ} {F : Type} [Field F] (M : GL (Fin m) F)
-    (y : Fin m → F) :
-    (M : Matrix (Fin m) (Fin m) F) *ᵥ (((M⁻¹ : GL (Fin m) F) : Matrix (Fin m) (Fin m) F) *ᵥ y) =
-      y := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
-
 private theorem bmSTS_apply_symm_chain {V W U : Type} [AddCommGroup V] [AddCommGroup W]
     [AddCommGroup U] {R : Type} [Semiring R] [Module R V] [Module R W] [Module R U]
     (Φ : V ≃ₗ[R] W) (A : W ≃ₗ[R] U) (a : U) (v : V) (hv : v = Φ.symm (A.symm a)) :
@@ -11699,7 +11355,7 @@ private theorem bmSTS_hCv_chain {m : ℕ} {F : Type} [Field F] (C P : GL (Fin m)
     (C : Matrix (Fin m) (Fin m) F) *ᵥ y = z := by
   have hCu : IsUnit (C : Matrix (Fin m) (Fin m) F).det :=
     (Matrix.isUnit_iff_isUnit_det _).1 C.isUnit
-  rw [hy, ha_eq, hv₀, bmSTS_mulVec_inv_mulVec P z, Matrix.mulVec_mulVec,
+  rw [hy, ha_eq, hv₀, bmSTS_hCa P z, Matrix.mulVec_mulVec,
     Matrix.mul_nonsing_inv _ hCu, Matrix.one_mulVec]
 
 private theorem bmSTS_K_root_transport
@@ -11957,7 +11613,7 @@ private theorem bmSTS_K_conj_kform
                 heW heWinj hτ2 hτne hsymm hnd hrank hm' hKrank htrace)).map
           ((CFSG.Open.StatedSp n (GaloisField 2 f)).subtype) =
           altSiegelGroup (bmSTS_J n f) (eW z) (eW (ω₀ • z)) := by
-  have e1 := bmSTS_map_conj_map (bmSTS_blockEmbeddingEV_PSU_hom n f S hSU hS hodd he hadj hdeg₁
+  have e1 := Timmesfeld.RankOne.map_map_conj (bmSTS_blockEmbeddingEV_PSU_hom n f S hSU hS hodd he hadj hdeg₁
     hdeg₂ hJe K τ W h eW m' heW heWinj hτ2 hτne hsymm hnd hrank hm' hKrank htrace)
     ((ggU .PSU m' (max f 1)).D.rootGroup β₀) u
   have e2 := bmSTS_map_conj_subtype

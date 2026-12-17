@@ -47,7 +47,7 @@ theorem parabolicPair_projectiveSp {K : Type} [Field K] [Finite K] [CharP K 2] {
   have : Finite (StatedProj (StatedSp r K)) := inferInstance
   obtain ⟨P0, hP0⟩ := SymplecticFlag.exists_sylow_projUnipotent (K := K) 2 (by omega : 1 ≤ r)
   have hU0 : IsSylowTwoOf (SymplecticFlag.projUnipotent r K) ⊤ :=
-    hP0 ▸ CFSG.QuasithinUnique.B113Lie.isSylowTwoOf_top_of_sylow P0
+    hP0 ▸ HardMathSupport.Curtis.NaturalModuleCensus.isSylowTwoOf_top_of_sylow' P0
   have hUP : ∀ d : ℕ, 1 ≤ d → d ≤ r →
       SymplecticFlag.projUnipotent r K ≤
         SymplecticHigher.projStabilizer r K (SymplecticFlag.flag r K d) := fun d _ hdr =>

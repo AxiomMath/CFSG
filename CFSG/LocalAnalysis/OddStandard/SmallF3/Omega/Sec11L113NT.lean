@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L113Base
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L113Fin
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L1110Q8
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,7 +43,7 @@ theorem sec113_not_triv (hm : Sec11Model t L S z K1 K2 T Alt φ) {Q1 Q2 : Subgro
     exact ⟨sec113_single_add_sum a c, sec113_pair_eq a c ha hc⟩
   have hu := sec113_comm_mem_Q2 P hxQ2 h1 hpQ
   have hconj : x * φ (Pi.single a 1 + Pi.single c 1) * x⁻¹ = φ (Pi.single b 1 + Pi.single c 1) := by
-    rw [hm.perm.conj_apply hxM, sec11_permVec_add, sec11_permVec_single, sec11_permVec_single,
+    rw [hm.perm.conj_apply hxM, sec5c_permVec_add, sec5c_permVec_single, sec5c_permVec_single,
       hxa, hxc]
   have hval : x * φ (Pi.single a 1 + Pi.single c 1) * x⁻¹ * (φ (Pi.single a 1 + Pi.single c 1))⁻¹ =
       φ (Pi.single a 1 + Pi.single b 1) := by
@@ -50,7 +51,7 @@ theorem sec113_not_triv (hm : Sec11Model t L S z K1 K2 T Alt φ) {Q1 Q2 : Subgro
     congr 1
     calc Pi.single b 1 + Pi.single c 1 + (Pi.single a 1 + Pi.single c 1)
         = Pi.single a 1 + Pi.single b 1 + (Pi.single c 1 + Pi.single c 1) := by abel
-      _ = Pi.single a 1 + Pi.single b 1 := by rw [sec11_vec_add_self, add_zero]
+      _ = Pi.single a 1 + Pi.single b 1 := by rw [w6_add_self, add_zero]
   rw [hval] at hu
   have hsq := hm.perm.sq (Pi.single a 1 + Pi.single b 1)
   rcases P.mem_zpowers_iff.mp (P.invol2 _ hu hsq) with h | h

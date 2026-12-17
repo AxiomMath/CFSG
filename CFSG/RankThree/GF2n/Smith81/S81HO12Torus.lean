@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.S81HO12Defs
 public import CFSG.RankThree.PartOne.CTP.StrongPNoncentral
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -39,12 +41,12 @@ theorem basisMat_ptorus (b : Basis (PIdx n) K V) (c : Fin n → Kˣ) :
     ((basisMat b (ptorus b c) : GL (PIdx n) K) : Matrix (PIdx n) (PIdx n) K) =
       Matrix.diagonal fun p => ((pchar c p : Kˣ) : K) := by
   ext p q
-  rw [basisMat_apply, ptorus_apply_basis, map_smul, Basis.repr_self, Finsupp.smul_apply,
+  rw [basisMat_apply, ptorus_apply_basis, map_smul, Basis.repr_self, _root_.smul_apply,
     Matrix.diagonal_apply, Finsupp.single_apply]
   by_cases h : p = q
   · subst h
     simp
-  · simp [h, Ne.symm h]
+  · simp [h]
 
 theorem ptorus_mem_orthogonalGroup {Q : QuadraticForm K V} {b : Basis (PIdx n) K V}
     (hb : IsPairBasis Q b) (c : Fin n → Kˣ) :
@@ -60,14 +62,6 @@ theorem ptorus_mem_orthogonalGroup {Q : QuadraticForm K V} {b : Basis (PIdx n) K
     · subst h
       simp [pchar_pdual]
     · simp [h]
-
-private theorem exists_unit_mul_self_eq [Finite K] [CharP K 2] (a : Kˣ) :
-    ∃ ν : Kˣ, ν * ν = a := by
-  obtain ⟨s, hs⟩ := isSquare_of_charTwo' (a : K)
-  have hu : IsUnit s := isUnit_of_mul_isUnit_left (hs ▸ a.isUnit)
-  refine ⟨hu.unit, Units.ext ?_⟩
-  rw [Units.val_mul, IsUnit.unit_spec]
-  exact hs.symm
 
 private noncomputable def swapV (b : Basis (PIdx n) K V) (i : Fin n) : V ≃ₗ[K] V :=
   b.equiv b (Equiv.swap (.inl i) (.inr (.inr i)))
@@ -128,7 +122,7 @@ private theorem ptorus_mulSingle_mem [Finite K] [CharP K 2] {Q : QuadraticForm K
     {b : Basis (PIdx n) K V} (hb : IsPairBasis Q b) (i : Fin n) (a : Kˣ) :
     ptorus b (Pi.mulSingle i a) ∈
       ⁅TauCeti.QuadraticMap.orthogonalGroup Q, TauCeti.QuadraticMap.orthogonalGroup Q⁆ := by
-  obtain ⟨ν, hν⟩ := exists_unit_mul_self_eq a
+  obtain ⟨ν, hν⟩ := exists_sq_eq_unit a
   have e1 : (ptorus b (Pi.mulSingle i ν⁻¹))⁻¹ = ptorus b (Pi.mulSingle i ν) := by
     rw [← map_inv (ptorus b), ← Pi.mulSingle_inv, inv_inv]
   have h1 : swapV b i * ptorus b (Pi.mulSingle i ν⁻¹) * (swapV b i)⁻¹ *
@@ -166,7 +160,7 @@ theorem pchar_root_surjective [Finite K] [CharP K 2] {p q : PIdx n}
     exact ⟨Pi.mulSingle i a, by simp [hik]⟩
   · exact ⟨Pi.mulSingle i a, by simp⟩
   · by_cases him : i = m
-    · obtain ⟨ν, hν⟩ := exists_unit_mul_self_eq a
+    · obtain ⟨ν, hν⟩ := exists_sq_eq_unit a
       refine ⟨Pi.mulSingle i ν, ?_⟩
       subst him
       simp [hν]
@@ -200,12 +194,6 @@ theorem pchar_root_surjective [Finite K] [CharP K 2] {p q : PIdx n}
       subst h
       omega
     exact ⟨Pi.mulSingle m a, by simp [hmi]⟩
-
-private theorem exists_unit_ne_one [Finite K] (hK : 4 ≤ Nat.card K) : ∃ e : Kˣ, e ≠ 1 := by
-  have h1 : Nat.card Kˣ = Nat.card K - 1 := Nat.card_units K
-  have h2 : 1 < Nat.card Kˣ := by omega
-  have : Nontrivial Kˣ := Finite.one_lt_card_iff_nontrivial.mp h2
-  exact exists_ne 1
 
 private theorem repr_apply_eq_zero [Finite K] [CharP K 2] {b : Basis (PIdx n) K V}
     {e : Kˣ} (he : e ≠ 1) {g : V ≃ₗ[K] V} (hgu : IsUnitri prank (basisMat b g))
@@ -242,7 +230,7 @@ theorem card_le_two_of_commute [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K)
     (hCt : ∀ g ∈ C, ∀ c : Fin n → Kˣ, g * ptorus b c = ptorus b c * g) :
     Nat.card C ≤ 2 := by
   classical
-  obtain ⟨e, he⟩ := exists_unit_ne_one hK
+  obtain ⟨e, he⟩ := exists_units_ne_one_of_four_le hK
   have huu' : (.inr (.inl 0) : PIdx n) ≠ .inr (.inl 1) := by simp
   have hdu' : pdual (.inr (.inl 1) : PIdx n) = .inr (.inl 0) := rfl
   have hrepr : ∀ g ∈ C, ∀ p q : PIdx n, p ≠ q →
@@ -262,7 +250,7 @@ theorem card_le_two_of_commute [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K)
       b (.inr (.inl 1)) + (b.repr (g (b (.inr (.inl 1)))) (.inr (.inl 0))) • b (.inr (.inl 0)) := by
     intro g hg
     refine b.ext_elem fun p => ?_
-    rw [map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply, Basis.repr_self,
+    rw [map_add, map_smul, add_apply, _root_.smul_apply, Basis.repr_self,
       Basis.repr_self]
     by_cases h1 : p = .inr (.inl 1)
     · subst h1

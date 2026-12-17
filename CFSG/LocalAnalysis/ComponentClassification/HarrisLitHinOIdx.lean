@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinElem
 public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorOrthLift
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -175,19 +177,6 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 theorem mem_fixVec {v : V} {g : V ≃ₗ[K] V} : g ∈ fixVec v ↔ g v = v :=
   Iff.rfl
-
-theorem zpow_eq_one_or_eq {G : Type*} [Group G] {z : G} (hz : z * z = 1) (k : ℤ) :
-    z ^ k = 1 ∨ z ^ k = z := by
-  by_cases hz1 : z = 1
-  · left
-    rw [hz1, one_zpow]
-  · have ho : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hz) hz1
-    rw [← zpow_mod_orderOf, ho]
-    rcases Int.emod_two_eq_zero_or_one k with hk2 | hk2
-    · left
-      rw [Nat.cast_ofNat, hk2, zpow_zero]
-    · right
-      rw [Nat.cast_ofNat, hk2, zpow_one]
 
 theorem card_closure_dual {ι : Type*} [DecidableEq ι] [Finite (V ≃ₗ[K] V)] (h2 : (2 : K) ≠ 0)
     (x : ι → V ≃ₗ[K] V) (u : ι → V) (hcomm : ∀ i j, x i * x j = x j * x i)

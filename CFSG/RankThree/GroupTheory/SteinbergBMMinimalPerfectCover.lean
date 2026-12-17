@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBMFrattiniNormalizerTwoCore
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowContainment
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -46,7 +49,7 @@ theorem coprime_invariant_minimal_perfect_cover [Finite A] [Finite H] [Finite S]
   have hCinv : ∀ a : A, ∀ x ∈ C, a • x ∈ C := fun a x hx =>
     ⟨hKinv a x hx.1, π.mem_ker.mpr (by rw [hπA, π.mem_ker.mp hx.2, smul_one])⟩
   have hKC : K ≤ normalizer (C : Set H) := by
-    refine le_normalizer_of_forall_conj_mem fun k hk x hx => ⟨?_, ?_⟩
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun k hk x hx => ⟨?_, ?_⟩
     · exact K.mul_mem (K.mul_mem hk hx.1) (K.inv_mem hk)
     · exact π.normal_ker.conj_mem x hx.2 k
   have hCn : (C.subgroupOf K).Normal := (normal_subgroupOf_iff_le_normalizer inf_le_left).mpr hKC
@@ -82,7 +85,7 @@ theorem coprime_invariant_minimal_perfect_cover [Finite A] [Finite H] [Finite S]
       rw [eq_top_iff]
       intro s _
       obtain ⟨k, hk, rfl⟩ : s ∈ K.map π := hKS ▸ mem_top s
-      obtain ⟨c, hc, hck⟩ := exists_mul_mem_normalizer_sylow R₀ (hKC hk)
+      obtain ⟨c, hc, hck⟩ := exists_mul_mem_normalizer_of_sylow R₀ (hKC hk)
       refine ⟨c * k, ⟨K.mul_mem hc.1 hk, hck⟩, ?_⟩
       rw [map_mul, π.mem_ker.mp hc.2, one_mul]
     rw [← hKmin M inf_le_left hMinv hMS]

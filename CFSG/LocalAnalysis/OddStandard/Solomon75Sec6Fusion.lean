@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec6CtrlNDefs
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec6Restrict
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3CenterFree
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec6CtrlDefs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -17,28 +22,11 @@ namespace Sec6Fus
 
 variable {X : Type} [Group X]
 
-theorem orderOf_conj (g x : X) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have h := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa [MulAut.conj_apply] using h
-
-theorem sq_eq_one_of_orderOf {x : X} (hx : orderOf x = 2) : x ^ 2 = 1 :=
-  hx ▸ pow_orderOf_eq_one x
-
-theorem isPCompIn_of_sec6KComp {n : ℕ} {H L : Subgroup X} (h : Sec6KComp X n H L) :
-    IsPCompIn 2 H L := by
-  rcases h with ⟨⟨u, -, -, hpc, -⟩, -⟩ | ⟨⟨hpc, -⟩, -⟩
-  · exact hpc
-  · exact hpc
-
 theorem sec6K_le (n : ℕ) (H : Subgroup X) : Sec6K X n H ≤ H :=
-  sSup_le fun _ hL => (isPCompIn_of_sec6KComp hL).1
+  sSup_le fun _ hL => (ctl_isPCompIn hL).1
 
 theorem sec6M_le (n : ℕ) (H : Subgroup X) : Sec6M X n H ≤ H :=
   sSup_le fun _ hM => hM.1.1.1
-
-theorem zStar_le (H : Subgroup X) : zStar H ≤ H := by
-  unfold zStar
-  exact inf_le_left
 
 theorem sec6R_le (n : ℕ) (H : Subgroup X) : Sec6R X n H ≤ H :=
   sup_le ((zStar_le _).trans (K0_le n H)) (sec6M_le n H)
@@ -49,58 +37,11 @@ theorem sec6Y_le (n : ℕ) (H : Subgroup X) : Sec6Y X n H ≤ H :=
 theorem mem_normalizer_oddCoreOf_sec6K (n : ℕ) {H : Subgroup X} {c : X} (hc : c ∈ H) :
     c ∈ normalizer (oddCoreOf (Sec6K X n H) : Set X) :=
   mem_normalizer_oddCoreOf_of_mem_normalizer
-    (mem_normalizer_of_map_conj_eq (map_conj_Sec6K n (Subgroup.le_normalizer hc)))
+    (Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (map_conj_Sec6K n (Subgroup.le_normalizer hc)))
 
 section Sylow
 
 variable [Finite X]
-
-private theorem card_sup_mul_card_inf_of_normal {G : Type*} [Group G] (A B : Subgroup G)
-    [A.Normal] :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card (H := A) (K := A ⊔ B)
-  rw [Subgroup.relIndex_sup_left, inf_eq_left.mpr le_sup_left] at h1
-  have h2 := Subgroup.relIndex_mul_card (H := A) (K := B)
-  rw [← h1, ← h2]
-  ring
-
-omit [Finite X] in
-theorem card_sup_mul_card_inf {A B : Subgroup X} (hB : B ≤ normalizer (A : Set X)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  set N := normalizer (A : Set X)
-  have hAN : A ≤ N := le_normalizer
-  have : (A.subgroupOf N).Normal := normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal (A.subgroupOf N) (B.subgroupOf N)
-  have hc : ∀ Y : Subgroup X, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (subgroupOfEquivOfLe hY).toEquiv
-  have hsup : A.subgroupOf N ⊔ B.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    apply map_injective N.subtype_injective
-    rw [Subgroup.map_sup, subgroupOf_map_subtype, subgroupOf_map_subtype,
-      subgroupOf_map_subtype, inf_eq_left.mpr hAN, inf_eq_left.mpr hB,
-      inf_eq_left.mpr (sup_le hAN hB)]
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  exact h
-
-open scoped Pointwise in
-private theorem exists_conj_mem_of_index {G : Type*} [Group G] [Finite G] {P : Subgroup G}
-    (hP : IsPGroup 2 P) (hidx : ¬ 2 ∣ P.index) {e : G} (he : e ^ 2 = 1) :
-    ∃ g : G, g * e * g⁻¹ ∈ P := by
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_cases h1 : e = 1
-  · exact ⟨1, by rw [h1, mul_one, inv_one, mul_one]; exact P.one_mem⟩
-  have hord : orderOf e = 2 := orderOf_eq_prime he h1
-  have hE : IsPGroup 2 (Subgroup.zpowers e) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord, pow_one])
-  obtain ⟨Q, hQ⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q (hP.toSylow hidx)
-  refine ⟨g, ?_⟩
-  have h2 : MulAut.conj g • e ∈ MulAut.conj g • (Q : Subgroup G) :=
-    Subgroup.smul_mem_pointwise_smul e _ _ (hQ (Subgroup.mem_zpowers e))
-  rw [← Sylow.coe_subgroup_smul, hg, IsPGroup.toSylow_coe, MulAut.smul_def,
-    MulAut.conj_apply] at h2
-  exact h2
 
 theorem exists_conj_mem_of_sup_odd {R O : Subgroup X} (hRO : R ≤ normalizer (O : Set X))
     (hO : Odd (Nat.card O)) {y : X} (hy : y ∈ R ⊔ O) (hy2 : y ^ 2 = 1) :
@@ -111,7 +52,7 @@ theorem exists_conj_mem_of_sup_odd {R O : Subgroup X} (hRO : R ≤ normalizer (O
   have hidxRY : ¬ 2 ∣ R.relIndex Y := by
     have h1 := Subgroup.relIndex_mul_card (H := R) (K := Y)
     rw [inf_eq_left.mpr hRY] at h1
-    have h2 := card_sup_mul_card_inf hRO
+    have h2 := GroupTheory.card_sup_mul_card_inf_of_normalizes hRO
     rw [sup_comm, ← hYdef, inf_comm] at h2
     have hpos : 0 < Nat.card R := Nat.card_pos
     have h3 : R.relIndex Y * Nat.card ↥(R ⊓ O) = Nat.card O := by
@@ -152,14 +93,6 @@ section Solvable
 variable [Finite X]
 
 omit [Finite X] in
-theorem exists_mul_of_mem_sup {H K : Subgroup X} (hH : H ≤ normalizer (K : Set X)) {x : X}
-    (hx : x ∈ H ⊔ K) : ∃ y ∈ H, ∃ z ∈ K, y * z = x := by
-  have h : x ∈ ((H ⊔ K : Subgroup X) : Set X) := hx
-  rw [coe_mul_of_left_le_normalizer_right H K hH] at h
-  obtain ⟨y, hy, z, hz, rfl⟩ := h
-  exact ⟨y, hy, z, hz, rfl⟩
-
-omit [Finite X] in
 theorem isSolvable_sup_of_le_normalizer {T D : Subgroup X}
     (hD : D ≤ normalizer (T : Set X)) (hT : Group.IsSolvable T)
     (hD' : Group.IsSolvable D) : Group.IsSolvable ↥(D ⊔ T) := by
@@ -177,12 +110,6 @@ theorem isSolvable_sup_of_le_normalizer {T D : Subgroup X}
       Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective _)
     exact Group.isSolvable_of_surjective (f := e₂.toMonoidHom) e₂.surjective
   exact Group.isSolvable_of_ker_le_range _ _ hker
-
-omit [Finite X] in
-theorem isSolvable_of_le {A B : Subgroup X} (hAB : A ≤ B) (hB : Group.IsSolvable ↥B) :
-    Group.IsSolvable ↥A :=
-  Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hAB)
-    (Subgroup.inclusion_injective hAB)
 
 theorem isSolvable_of_odd {A : Subgroup X} (hA : Odd (Nat.card A)) : Group.IsSolvable ↥A :=
   CFSG.FeitThompson.isSolvable_of_odd_natCard _ hA
@@ -210,19 +137,6 @@ theorem not_isSolvable_cen_conj {y : X} (g : X) (h : ¬ Group.IsSolvable ↥(cen
     have h1 : g * (a : X) * g⁻¹ = g * b * g⁻¹ := congrArg Subtype.val hab
     exact Subtype.ext (by simpa using h1)
   exact Group.isSolvable_of_isSolvable_injective hφ
-
-omit [Group X] in
-private theorem exists_fixed_of_involutive {f : X → X} (hf : Function.Involutive f)
-    (hX : Odd (Nat.card X)) : ∃ x, f x = x := by
-  classical
-  have := Fintype.ofFinite X
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hσ : hf.toPerm f ^ 2 ^ 1 = 1 := by
-    ext x
-    simp [sq, hf x]
-  obtain ⟨x, hx⟩ := Equiv.Perm.exists_fixed_point_of_prime (p := 2)
-    (by rw [← Nat.card_eq_fintype_card]; exact hX.not_two_dvd_nat) hσ
-  exact ⟨x, hx⟩
 
 theorem exists_mul_mem_cen_of_coset {O : Subgroup X} (hO : Odd (Nat.card O)) {r c : X}
     (hr : r * r = 1) (hrO : r ∈ normalizer (O : Set X)) (hc : c⁻¹ * (r * c * r⁻¹) ∈ O) :
@@ -255,63 +169,7 @@ end Solvable
 
 section Components
 
-private theorem conj_mem_of_comm_mem {M : Subgroup X} {g : X} (hg : ∀ m ∈ M, ⁅m, g⁆ ∈ M)
-    {x : X} (hx : x ∈ M) : g * x * g⁻¹ ∈ M := by
-  have h1 := M.mul_mem hx (hg x⁻¹ (M.inv_mem hx))
-  have h2 : x * ⁅x⁻¹, g⁆ = g * x * g⁻¹ := by
-    rw [commutatorElement_def]
-    group
-  rwa [h2] at h1
-
-private theorem mem_normalizer_of_comm_mem {M : Subgroup X} {j : X} (h : ∀ m ∈ M, ⁅m, j⁆ ∈ M)
-    (h' : ∀ m ∈ M, ⁅m, j⁻¹⁆ ∈ M) : j ∈ normalizer (M : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨conj_mem_of_comm_mem h, fun hx => ?_⟩
-  have := conj_mem_of_comm_mem h' hx
-  rwa [show j⁻¹ * (j * x * j⁻¹) * j⁻¹⁻¹ = x by group] at this
-
 variable [Finite X]
-
-theorem commutatorElement_mem_of_ne {H M J : Subgroup X} (hM : IsPCompIn 2 H M)
-    (hJ : IsPCompIn 2 H J) (hne : M ≠ J) {m j : X} (hm : m ∈ M) (hj : j ∈ J) :
-    ⁅m, j⁆ ∈ oddCoreOf M := by
-  have hne' : M.subgroupOf H ≠ J.subgroupOf H := by
-    intro h
-    apply hne
-    rw [Subgroup.subgroupOf_inj, inf_of_le_left hM.1, inf_of_le_left hJ.1] at h
-    exact h
-  obtain ⟨-, -, hcore, -⟩ :=
-    (ComponentClassification.CatalogueBPrimeJoin.distinct_p_components_core_commutation 2
-      Nat.prime_two _ _ hM.2 hJ.2).2 hne'
-  have hc : ⁅(⟨m, hM.1 hm⟩ : ↥H), (⟨j, hJ.1 hj⟩ : ↥H)⁆ ∈
-      (pPrimeCore 2 ↥(M.subgroupOf H)).map (M.subgroupOf H).subtype :=
-    (hcore.trans inf_le_left) (Subgroup.commutator_mem_commutator hm hj)
-  obtain ⟨y, hy, hyeq⟩ := hc
-  let e : ↥(M.subgroupOf H) ≃* ↥M := Subgroup.subgroupOfEquivOfLe hM.1
-  have hey : e y ∈ pPrimeCore 2 ↥M := by
-    rw [← pPrimeCore_map_iso 2 e]
-    exact ⟨y, hy, rfl⟩
-  refine ⟨e y, hey, ?_⟩
-  change ((y : ↥H) : X) = ⁅m, j⁆
-  exact congrArg Subtype.val hyeq
-
-theorem le_QOf_of_ne {H M J : Subgroup X} (hM : IsPCompIn 2 H M) (hJ : IsPCompIn 2 H J)
-    (hne : M ≠ J) : J ≤ QOf M := by
-  intro j hj
-  have hOMM : oddCoreOf M ≤ M := oddCoreOf_le M
-  have hc : ∀ g ∈ J, ∀ m ∈ M, ⁅m, g⁆ ∈ oddCoreOf M := fun g hg m hm =>
-    commutatorElement_mem_of_ne hM hJ hne hm hg
-  exact mem_QOf_iff.2 ⟨mem_normalizer_of_comm_mem (fun m hm => hOMM (hc j hj m hm))
-    (fun m hm => hOMM (hc j⁻¹ (J.inv_mem hj) m hm)), fun m hm => hc j hj m hm⟩
-
-theorem sSup_le_normalizer {H M : Subgroup X} {S : Set (Subgroup X)} (hM : IsPCompIn 2 H M)
-    (hS : ∀ J ∈ S, IsPCompIn 2 H J) : sSup S ≤ normalizer (M : Set X) := by
-  refine sSup_le fun J hJ => ?_
-  by_cases hne : M = J
-  · rw [← hne]
-    exact Subgroup.le_normalizer
-  exact (le_QOf_of_ne hM (hS J hJ) hne).trans fun q hq => (mem_QOf_iff.1 hq).1
 
 omit [Finite X] in
 theorem conj_mem_QOf {A : Subgroup X} {c q : X} (hc : c ∈ normalizer (A : Set X))
@@ -356,20 +214,6 @@ section NonSolvable
 variable [Finite X]
 
 omit [Finite X] in
-theorem oTwoPrimeOf_le (K : Subgroup X) : oTwoPrimeOf K ≤ K :=
-  (Subgroup.closure_le K).2 fun _ hx => hx.1
-
-omit [Finite X] in
-theorem oddCoreOf_le_QOf (F : Subgroup X) : oddCoreOf F ≤ QOf F := by
-  intro o ho
-  have hoF : o ∈ F := oddCoreOf_le F ho
-  refine mem_QOf_iff.2 ⟨Subgroup.le_normalizer hoF, fun a ha => ?_⟩
-  have h1 : a * o * a⁻¹ ∈ oddCoreOf F :=
-    (Subgroup.mem_normalizer_iff.1 (le_normalizer_oddCoreOf F ha) o).1 ho
-  rw [commutatorElement_def]
-  exact (oddCoreOf F).mul_mem h1 ((oddCoreOf F).inv_mem ho)
-
-omit [Finite X] in
 theorem zStar_le_oddCoreOf_of_center {F : Subgroup X}
     (hZ : center (↥F ⧸ pPrimeCore 2 ↥F) = ⊥) : zStar F ≤ oddCoreOf F := by
   rintro z ⟨hzF, -, -, hz⟩
@@ -398,7 +242,7 @@ theorem not_isSolvable_inf_cen_of_mem_QOf {H L : Subgroup X} (hL : IsPCompIn 2 H
   have hpc := (isPCompIn_restrict hL hr2 hr).1
   have hq : IsTwoGenQuasi ↥(oTwoPrimeOf (L ⊓ cen r)) :=
     (isTwoGenQuasi_subgroupOf_iff hpc.1).1 (isPComponent_two_iff.1 hpc.2).2
-  exact fun hs => not_isSolvable_of_isTwoGenQuasi hq (isSolvable_of_le (oTwoPrimeOf_le _) hs)
+  exact fun hs => not_isSolvable_of_isTwoGenQuasi hq (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le (oTwoPrimeOf_le _) hs)
 
 theorem not_isSolvable_inf_cen_of_isMLIntrIn (hcf : McLLyCenterFree) {H F : Subgroup X}
     (hF : IsMLIntrIn X H F) {r : X} (hr2 : r ^ 2 = 1) (hrF : r ∈ QOf F ⊔ F) :
@@ -409,7 +253,7 @@ theorem not_isSolvable_inf_cen_of_isMLIntrIn (hcf : McLLyCenterFree) {H F : Subg
   have hOF : O ≤ F := oddCoreOf_le F
   have hFnO : F ≤ normalizer (O : Set X) := le_normalizer_oddCoreOf F
   have hQnF : QOf F ≤ normalizer (F : Set X) := fun q hq => (mem_QOf_iff.1 hq).1
-  obtain ⟨q, hq, f, hf, rfl⟩ := exists_mul_of_mem_sup hQnF hrF
+  obtain ⟨q, hq, f, hf, rfl⟩ := mem_sup_prod hQnF hrF
   by_cases hfQ : f ∈ QOf F
   · exact not_isSolvable_inf_cen_of_mem_QOf hF.1 hr2 ((QOf F).mul_mem hq hfQ)
   have hqO : q ∈ normalizer (O : Set X) := mem_normalizer_oddCoreOf_of_mem_normalizer (hQnF hq)
@@ -498,41 +342,18 @@ theorem not_isSolvable_inf_cen_of_isMLIntrIn (hcf : McLLyCenterFree) {H F : Subg
       ⟨F.mul_mem hcF (hOF ho), hco⟩) (le_sup_right (a := F ⊓ cen (q * f)) (O.inv_mem ho))
   have hsol1 : Group.IsSolvable ↥((F ⊓ cen (q * f)) ⊔ O) :=
     isSolvable_sup_odd (fun x hx => hFnO hx.1) hOodd hsol
-  have hsol2 : Group.IsSolvable ↥(F ⊓ cen s) := isSolvable_of_le hsub hsol1
+  have hsol2 : Group.IsSolvable ↥(F ⊓ cen s) := RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le hsub hsol1
   have hsol3 : Group.IsSolvable ↥((F ⊓ cen s) ⊔ oddCoreOf (cen s)) :=
     isSolvable_sup_odd (fun x hx => le_normalizer_oddCoreOf (cen s) hx.2)
       (odd_card_oddCoreOf _) hsol2
   exact not_isSolvable_of_isTwoGenQuasi (isTwoGenQuasi_of_isAhatIntr hJ)
-    (isSolvable_of_le hJle hsol3)
+    (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le hJle hsol3)
 
 end NonSolvable
 
 section StepTwoD
 
 variable [Finite X]
-
-private theorem normal_le_center_or_eq_top {K : Type*} [Group K] (hq : IsQuasisimple K)
-    (M : Subgroup K) [M.Normal] : M ≤ Subgroup.center K ∨ M = ⊤ := by
-  obtain ⟨hperf, hs, -⟩ := hq
-  have hnorm : (M.map (QuotientGroup.mk' (Subgroup.center K))).Normal :=
-    Subgroup.Normal.map ‹M.Normal› (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-  have := hnorm
-  rcases hs.eq_bot_or_eq_top_of_normal (M.map (QuotientGroup.mk' (Subgroup.center K))) with h | h
-  · left
-    intro m hm
-    have h1 : QuotientGroup.mk' (Subgroup.center K) m ∈
-        M.map (QuotientGroup.mk' (Subgroup.center K)) := Subgroup.mem_map_of_mem _ hm
-    rw [h, Subgroup.mem_bot] at h1
-    exact (QuotientGroup.eq_one_iff m).mp h1
-  · right
-    have hsup : M ⊔ Subgroup.center K = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center K)) M
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hle : commutator K ≤ M :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (H := Subgroup.center K) hsup
-    rw [Group.isPerfect_def.mp hperf] at hle
-    exact top_le_iff.mp hle
 
 omit [Finite X] in
 theorem mem_zStar_of_mk_mem_center {A : Subgroup X} {a : X} (ha : a ∈ A)
@@ -571,7 +392,7 @@ theorem card_quot_center_le_relIndex {J K : Subgroup X} (hJ : IsTwoGenQuasi ↥J
   have hK'n : K'.Normal := (normal_subgroupOf_iff_le_normalizer hKJ).2 hn
   set π := QuotientGroup.mk' (pPrimeCore 2 ↥J) with hπ
   have : (K'.map π).Normal := Subgroup.Normal.map hK'n π (QuotientGroup.mk'_surjective _)
-  rcases normal_le_center_or_eq_top hJ.2 (K'.map π) with hc | ht
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hJ.2 (K'.map π) with hc | ht
   · have hle : K' ≤ (center (↥J ⧸ pPrimeCore 2 ↥J)).comap π := Subgroup.map_le_iff_le_comap.1 hc
     have h1 : ((center (↥J ⧸ pPrimeCore 2 ↥J)).comap π).index ∣ K'.index :=
       Subgroup.index_dvd_of_le hle
@@ -704,11 +525,11 @@ theorem mem_QOf_of_mem_sec6K
     (hA : Sec5Comp X n N A) : x ∈ QOf A := by
   by_contra hxQ
   set Q := QOf A with hQdef
-  have hApc : IsPCompIn 2 N A := isPCompIn_of_sec6KComp (Or.inl hA)
+  have hApc : IsPCompIn 2 N A := ctl_isPCompIn (Or.inl hA)
   have hAq : IsTwoGenQuasi ↥A :=
     (isTwoGenQuasi_subgroupOf_iff hApc.1).1 (isPComponent_two_iff.1 hApc.2).2
   have hKnA : Sec6K X n N ≤ normalizer (A : Set X) :=
-    sSup_le_normalizer hApc fun J hJ => isPCompIn_of_sec6KComp hJ
+    ctl_sSup_le_normalizer hApc fun J hJ => ctl_isPCompIn hJ
   have hxKN : x ∈ Sec6K X n N := hKx hxK
   have hxA : x ∈ normalizer (A : Set X) := hKnA hxKN
   obtain ⟨a, haA, hax⟩ : ∃ a ∈ A, ⁅a, x⁆ ∉ zStar A := by
@@ -719,7 +540,7 @@ theorem mem_QOf_of_mem_sec6K
     by_cases hAL : A = L
     · rw [← hAL]
       exact le_sup_left
-    · exact (le_QOf_of_ne hApc (isPCompIn_of_sec6KComp hL) hAL).trans le_sup_right
+    · exact (le_QOf_of_ne hApc (ctl_isPCompIn hL) hAL).trans le_sup_right
   set G₀ := A ⊔ Q with hG₀
   have hQG : Q ≤ G₀ := le_sup_right
   have hAG : A ≤ G₀ := le_sup_left
@@ -769,11 +590,11 @@ theorem mem_QOf_of_mem_sec6K
     have hJKx : J ≤ Sec6K X n H := le_sSup hJ
     have hJK : J ≤ Sec6K X n N := hJKx.trans hKx
     have hJG : J ≤ G₀ := hJK.trans hKG
-    have hJpc := isPCompIn_of_sec6KComp hJ
+    have hJpc := ctl_isPCompIn hJ
     have hJq : IsTwoGenQuasi ↥J :=
       (isTwoGenQuasi_subgroupOf_iff hJpc.1).1 (isPComponent_two_iff.1 hJpc.2).2
     have hJn : J ≤ normalizer ((J ⊓ Q : Subgroup X) : Set X) := fun j hj =>
-      mem_normalizer_inf (Subgroup.le_normalizer hj) (mem_normalizer_QOf (hKnA (hJK hj)))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hj) (mem_normalizer_QOf (hKnA (hJK hj)))
     have h1 := card_quot_center_le_relIndex hJq inf_le_left hJn
       (fun h => hJQ (h.trans inf_le_right))
     have h2 := card_alt_le_of_sec6KComp hcf hJ
@@ -806,17 +627,17 @@ theorem mem_sec6R_of_mem_QOf (hcf : McLLyCenterFree) {n : ℕ} {N : Subgroup X} 
     (hxK : x ∈ Sec6K X n N) (hxQ : ∀ A, Sec5Comp X n N A → x ∈ QOf A) : x ∈ Sec6R X n N := by
   set K0N := K0 X n N with hK0N
   have hMn : Sec6M X n N ≤ normalizer (K0N : Set X) := fun c hc =>
-    mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer (sec6M_le n N hc)))
+    Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer (sec6M_le n N hc)))
   rw [sec6K_eq, sup_comm] at hxK
-  obtain ⟨m, hm, a, ha, rfl⟩ := exists_mul_of_mem_sup hMn hxK
+  obtain ⟨m, hm, a, ha, rfl⟩ := mem_sup_prod hMn hxK
   have hMQ : ∀ A, Sec5Comp X n N A → Sec6M X n N ≤ QOf A := fun A hA =>
-    sSup_le fun M hM => le_QOf_of_ne (isPCompIn_of_sec6KComp (Or.inl hA)) hM.1.1
+    sSup_le fun M hM => le_QOf_of_ne (ctl_isPCompIn (Or.inl hA)) hM.1.1
       (ne_of_sec5Comp_of_sec6MComp hcf hA hM)
   have haQ : ∀ A, Sec5Comp X n N A → a ∈ QOf A := fun A hA => by
     have h1 := (QOf A).mul_mem ((QOf A).inv_mem (hMQ A hA hm)) (hxQ A hA)
     rwa [inv_mul_cancel_left] at h1
   have hOK : ∀ A, Sec5Comp X n N A → oddCoreOf A ≤ oddCoreOf K0N := fun A hA => by
-    have hApc : IsPCompIn 2 N A := isPCompIn_of_sec6KComp (Or.inl hA)
+    have hApc : IsPCompIn 2 N A := ctl_isPCompIn (Or.inl hA)
     have hAK : A ≤ K0N := le_sSup hA
     have h1 := isPComponent_subgroupOf_mono hAK (K0_le n N) hApc.2
     exact pPrimeCoreOf_le_oddCoreOf hAK (isPComponent_two_iff.1 h1).1
@@ -903,7 +724,7 @@ theorem exists_conj_mem_sec6R {N : Subgroup X} {y : X} (hy : y ∈ Sec6Y X n N)
   obtain ⟨h, hh, hr⟩ := exists_conj_mem_of_sup_odd
     (fun c hc => mem_normalizer_oddCoreOf_sec6K n (sec6R_le n N hc))
     (odd_card_oddCoreOf _) hy (sq_eq_one_of_orderOf hy2)
-  exact ⟨h, hh, hr, by rw [orderOf_conj]; exact hy2⟩
+  exact ⟨h, hh, hr, by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hy2⟩
 
 theorem sec6Fusion_cen {N : Subgroup X}
     (hI : ∀ x ∈ Sec6R X n N, orderOf x = 2 → cen x ≤ N) :
@@ -942,13 +763,13 @@ theorem not_isSolvable_cen_of_mem_sec6R (hcf : McLLyCenterFree) (hS : Sec6Settin
   have hr2' : r ^ 2 = 1 := sq_eq_one_of_orderOf hr2
   by_cases hA : ∃ A, Sec5Comp X n N A
   · obtain ⟨A, hA⟩ := hA
-    have hApc : IsPCompIn 2 N A := isPCompIn_of_sec6KComp (Or.inl hA)
+    have hApc : IsPCompIn 2 N A := ctl_isPCompIn (Or.inl hA)
     have hAK : A ≤ K0 X n N := le_sSup hA
     have hKnA : K0 X n N ≤ normalizer (A : Set X) :=
-      sSup_le_normalizer hApc fun J hJ => isPCompIn_of_sec6KComp (Or.inl hJ)
+      ctl_sSup_le_normalizer hApc fun J hJ => ctl_isPCompIn (Or.inl hJ)
     have hle : A ⊓ oddCoreOf (K0 X n N) ≤ oddCoreOf A := by
       refine le_oddCoreOf_of_normalized inf_le_left (fun a ha => ?_) ?_
-      · exact mem_normalizer_inf (Subgroup.le_normalizer ha)
+      · exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ha)
           (le_normalizer_oddCoreOf _ (hAK ha))
       · exact Odd.of_dvd_nat (odd_card_oddCoreOf _) (Subgroup.card_dvd_of_le inf_le_right)
     have hRQ : Sec6R X n N ≤ QOf A := by
@@ -961,7 +782,7 @@ theorem not_isSolvable_cen_of_mem_sec6R (hcf : McLLyCenterFree) (hS : Sec6Settin
       rw [commutatorElement_def, mul_assoc, mul_assoc, ← mul_assoc z]
       exact A.mul_mem ha h1
     exact fun hs => not_isSolvable_inf_cen_of_mem_QOf hApc hr2' (hRQ hr)
-      (isSolvable_of_le inf_le_right hs)
+      (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le inf_le_right hs)
   · push Not at hA
     have hK0 : K0 X n N = ⊥ := by
       rw [K0_eq_sSup_sec5Comp]
@@ -987,7 +808,7 @@ theorem not_isSolvable_cen_of_mem_sec6R (hcf : McLLyCenterFree) (hS : Sec6Settin
         exact le_sup_right
       · exact (le_QOf_of_ne hF.1.1 hM.1.1 hFM).trans le_sup_left
     exact fun hs => not_isSolvable_inf_cen_of_isMLIntrIn hcf hF.1 hr2' (hMF hrM)
-      (isSolvable_of_le inf_le_right hs)
+      (RankThree.PartTwo.Sec6.Wales65B.isSolvable_subgroup_of_le inf_le_right hs)
 
 theorem sec6Fusion_ns (hcf : McLLyCenterFree) (hS : Sec6Setting X n t) (hK : Sec6Lemma51 X n)
     {N : Subgroup X} (hN : N ≠ ⊤) (hCt : cen t ≤ N) :
@@ -1042,7 +863,7 @@ theorem sec6Fusion_fus
   have hx : g * y * g⁻¹ = (g * h⁻¹) * (h * y * h⁻¹) * (g * h⁻¹)⁻¹ := by group
   rw [hx] at hxN ⊢
   have hx2 : orderOf ((g * h⁻¹) * (h * y * h⁻¹) * (g * h⁻¹)⁻¹) = 2 := by
-    rw [orderOf_conj]
+    rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     exact hr2
   have hxK := hM _ hxN (g * h⁻¹) _ hr hr2 rfl
   have hKx := (hK.b N hN _ hxN hx2).1

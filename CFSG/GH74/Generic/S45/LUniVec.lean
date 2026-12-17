@@ -3,6 +3,7 @@ module
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryFourOrder
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.ClassicalGroups.UnitaryFlag.GramForm
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -42,12 +43,6 @@ theorem exists_norm_eq {a : K} (ha : h.bar a = a) (ha0 : a ≠ 0) : ∃ s : K, h
     simpa using this
   exact ⟨u, by rw [← h1, UnitaryFieldData.norm, mul_comm]⟩
 
-theorem exists_bar_neg : ∃ θ : K, θ ≠ 0 ∧ h.bar θ = -θ := by
-  obtain ⟨c, hc⟩ := h.exists_bar_ne
-  refine ⟨c - h.bar c, sub_ne_zero.2 (Ne.symm hc), ?_⟩
-  rw [map_sub, h.bar_bar]
-  ring
-
 theorem eq_zero_of_hh_self_zero (h2 : (2 : K) ≠ 0) {E : Matrix (Fin n) (Fin n) K}
     (hE : ∀ x y, stdHermForm h n (E *ᵥ x) y = stdHermForm h n x (E *ᵥ y))
     (h0 : ∀ z, stdHermForm h n z (E *ᵥ z) = 0) : E = 0 := by
@@ -75,11 +70,6 @@ theorem eq_zero_of_hh_self_zero (h2 : (2 : K) ≠ 0) {E : Matrix (Fin n) (Fin n)
   have hw : ∀ w, E *ᵥ w = 0 := fun w => eq_zero_of_hh_zero h fun z => hz z w
   ext i j
   have := congrFun (hw (Pi.single j 1)) i
-  simpa [mulVec_single] using this
-
-theorem matrix_ext_mulVec {M N : Matrix (Fin n) (Fin n) K} (hMN : ∀ z, M *ᵥ z = N *ᵥ z) : M = N := by
-  ext i j
-  have := congrFun (hMN (Pi.single j 1)) i
   simpa [mulVec_single] using this
 
 theorem exists_unit_vec (h2 : (2 : K) ≠ 0) {E : Matrix (Fin n) (Fin n) K}
@@ -147,7 +137,7 @@ theorem pair_or_small (h2 : (2 : K) ≠ 0) {E : Matrix (Fin n) (Fin n) K}
     rw [hE z w, hh_comm h x z]
     ring
   have hE'2 : E' * E' = E' := by
-    apply matrix_ext_mulVec
+    apply matrix_eq_of_mulVec_eq
     intro z
     rw [← mulVec_mulVec, hE'z (E' *ᵥ z), hE'x, zero_smul, sub_zero, hE'z z, mulVec_sub,
       mulVec_smul, hx, mulVec_mulVec, hE2]
@@ -237,7 +227,7 @@ theorem pairRot_sq_apply (w : Fin n → K) :
 
 theorem pairRot_pow_four : (pairRot h x y * pairRot h x y) * (pairRot h x y * pairRot h x y) = 1 := by
   have hyx : stdHermForm h n y x = 0 := by rw [hh_comm h x y, hxy, map_zero]
-  apply matrix_ext_mulVec
+  apply matrix_eq_of_mulVec_eq
   intro z
   have e1 := pairRot_sq_apply h hx hy hxy z
   have e2 := pairRot_sq_apply h hx hy hxy (pairRot h x y *ᵥ (pairRot h x y *ᵥ z))
@@ -347,7 +337,7 @@ theorem pairRot_comm {T : Matrix (Fin n) (Fin n) K} {ε : K} (hε : h.bar ε = �
     (hTa : ∀ z w, stdHermForm h n (T *ᵥ z) w = stdHermForm h n z (T *ᵥ w))
     (hTx : T *ᵥ x = ε • x) (hTy : T *ᵥ y = ε • y) :
     pairRot h x y * T = T * pairRot h x y := by
-  apply matrix_ext_mulVec
+  apply matrix_eq_of_mulVec_eq
   intro z
   have hxz : stdHermForm h n x (T *ᵥ z) = ε * stdHermForm h n x z := by
     rw [← hTa x z, hTx, map_smulₛₗ, hε, LinearMap.smul_apply, smul_eq_mul]
@@ -362,7 +352,7 @@ end Rot
 theorem unitary_of_isometry {M : Matrix (Fin n) (Fin n) K}
     (hM : ∀ z w, stdHermForm h n (M *ᵥ z) (M *ᵥ w) = stdHermForm h n z w) :
     (M.map h.bar)ᵀ * M = 1 := by
-  apply matrix_ext_mulVec
+  apply matrix_eq_of_mulVec_eq
   intro w
   rw [← mulVec_mulVec, one_mulVec]
   have : ∀ z, stdHermForm h n z ((M.map h.bar)ᵀ *ᵥ (M *ᵥ w) - w) = 0 := by
@@ -405,7 +395,7 @@ theorem eigProj_selfAdj {T : Matrix (Fin n) (Fin n) K} {ε : K} (hε : h.bar ε 
 
 theorem eigProj_idem (h2 : (2 : K) ≠ 0) {T : Matrix (Fin n) (Fin n) K} {ε : K}
     (hεε : ε * ε = 1) (hT2 : T * T = 1) : eigProj T ε * eigProj T ε = eigProj T ε := by
-  apply matrix_ext_mulVec
+  apply matrix_eq_of_mulVec_eq
   intro z
   have hTT : T *ᵥ (T *ᵥ z) = z := by rw [mulVec_mulVec, hT2, one_mulVec]
   have hε2 : ε • ε • z = z := by rw [smul_smul, hεε, one_smul]
@@ -465,10 +455,6 @@ theorem exists_eigenpair (h2 : (2 : K) ≠ 0) (hn : 3 ≤ n) {T : Matrix (Fin n)
 
 section Scalar
 
-theorem mulVec_single_apply' (M : Matrix (Fin n) (Fin n) K) (i j : Fin n) :
-    (M *ᵥ (Pi.single j 1 : Fin n → K)) i = M i j := by
-  simp [mulVec, dotProduct, Pi.single_apply]
-
 theorem eq_smul_one_of_comm_rot (h2 : (2 : K) ≠ 0) (hn : 3 ≤ n) {M : Matrix (Fin n) (Fin n) K}
     (hM : ∀ i j : Fin n, i ≠ j → M * pairRot h (Pi.single i 1) (Pi.single j 1) =
       pairRot h (Pi.single i 1) (Pi.single j 1) * M) : ∃ c : K, M = c • 1 := by
@@ -511,7 +497,7 @@ theorem eq_smul_one_of_comm_rot (h2 : (2 : K) ≠ 0) (hn : 3 ≤ n) {M : Matrix 
       Pi.single_eq_of_ne hak, mul_one, mul_zero, sub_zero] at e3
     have e4 : 2 * u a = 0 := by linear_combination e3
     have e5 : u a = 0 := (mul_eq_zero.1 e4).resolve_left h2
-    rw [hu, mulVec_single_apply'] at e5
+    rw [hu, Timmesfeld.Transvection.ModelRank.mulVec_single_one_apply] at e5
     exact e5
   have hdiag2 : ∀ a b : Fin n, M a a = M b b := by
     intro a b
@@ -527,7 +513,7 @@ theorem eq_smul_one_of_comm_rot (h2 : (2 : K) ≠ 0) (hn : 3 ≤ n) {M : Matrix 
         · simp [mulVec_single, hdiag i a hia, hia]
       rw [hMa, mulVec_smul, pairRot_apply_x h (hnorm a) (horth a b hab)] at h1
       have := congrFun h1 b
-      rw [mulVec_single_apply', Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one] at this
+      rw [Timmesfeld.Transvection.ModelRank.mulVec_single_one_apply, Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one] at this
       exact this.symm
   refine ⟨M ⟨0, by omega⟩ ⟨0, by omega⟩, ?_⟩
   ext a b

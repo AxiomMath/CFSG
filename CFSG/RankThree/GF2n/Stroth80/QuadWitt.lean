@@ -80,3 +80,23 @@ theorem card_le_of_totallySingular [Finite K] (M₀ : QuadModel QF V K γ) {U : 
 end QuadModel
 
 end CFSG.RankThree.GF2n.Tim79
+
+end
+
+namespace CFSG.RankThree.GF2n.Stroth80
+
+public theorem nondegenerate_polarBilin_of_model {H : Type} [Group H] {QF V : Subgroup H} {K : Type}
+    [Field K] {γ : H → K} (M₀ : Tim79.QuadModel QF V K γ) :
+    LinearMap.Nondegenerate (QuadraticMap.polarBilin M₀.toQuadraticForm) := by
+  have hanti : ∀ a b, M₀.B a b = - M₀.B b a := fun a b => by
+    have h := M₀.alt (a + b)
+    simp only [map_add, LinearMap.add_apply, M₀.alt] at h
+    linear_combination h
+  refine ⟨fun x hx => M₀.nondeg x (fun f => ?_), fun y hy => M₀.nondeg y (fun f => ?_)⟩
+  · have h := hx f
+    simpa [QuadraticMap.polarBilin_apply_apply, Tim79.QuadModel.polar_toQuadraticForm] using h
+  · have h := hy f
+    simp only [QuadraticMap.polarBilin_apply_apply, Tim79.QuadModel.polar_toQuadraticForm] at h
+    rw [hanti, h, neg_zero]
+
+end CFSG.RankThree.GF2n.Stroth80

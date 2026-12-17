@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113FourNA5
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522NeEqCartan
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -207,26 +208,6 @@ section General
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_of_odd_orderOf_of_mem_sup {P S : Subgroup G} (hS2 : IsPGroup 2 S)
-    (hSP : S ≤ Subgroup.normalizer (P : Set G)) {x : G} (hx : x ∈ P ⊔ S)
-    (ho : Odd (orderOf x)) : x ∈ P := by
-  have h := Subgroup.coe_mul_of_right_le_normalizer_left P S hSP
-  have hx' : x ∈ ((P ⊔ S : Subgroup G) : Set G) := hx
-  rw [h] at hx'
-  obtain ⟨p, hp, s, hs, hps⟩ := hx'
-  have hps' : p * s = x := hps
-  subst hps'
-  obtain ⟨k, hk⟩ := hS2 ⟨s, hs⟩
-  have hk' : s ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  obtain ⟨q, hq, hqe⟩ := CFSG.LieType.Chevalley.exists_mul_pow_eq_mul_pow hp (hSP hs) (2 ^ k)
-  rw [hk', mul_one] at hqe
-  have hcop : Nat.Coprime (2 ^ k) (orderOf (p * s)) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr ho)
-  obtain ⟨u, hu⟩ := exists_pow_eq_self_of_coprime hcop
-  rw [show p * s = q ^ u by rw [← hqe]; exact hu.symm]
-  exact P.pow_mem hq u
-
 theorem le_normalizer_of_stab56 {K Kh D₃ : Subgroup G} (hKKh : K ≤ Kh) (hK : ⁅K, K⁆ = K)
     (hON : pCoreOf 2 Kh ≤ Subgroup.normalizer (K : Set G))
     {e : O2Q Kh ≃* alternatingGroup (Fin 7)}
@@ -334,7 +315,7 @@ theorem d3_stab_zero_five_six_of {T K Kh D D₃ B : Subgroup G} (hKKh : K ≤ Kh
       have h1 := orderOf_dvd_natCard (⟨d', hd'⟩ : ↥D)
       rw [Subgroup.orderOf_mk] at h1
       exact Odd.of_dvd_nat hDodd h1
-    have hd'Kh : d' ∈ Kh := mem_of_odd_orderOf_of_mem_sup hT2 hTKh hd'sup hd'odd
+    have hd'Kh : d' ∈ Kh := odd_mem_of_sup hT2 hTKh hd'sup hd'odd
     have ht'Kh : t' ∈ Kh := by
       have h1 : t' = d'⁻¹ * ((t : G) * d₀) := by rw [he]; group
       rw [h1]

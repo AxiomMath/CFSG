@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.KFacts.K426RestMcL
 import CFSG.RankThree.PartTwo.KFacts.K426J3
 import CFSG.RankThree.PartTwo.KFacts.K412TripleCover
 import CFSG.Models.PGLOrders
+import CFSG.Sporadic.Mathieu.M22
 
 public section
 
@@ -26,9 +27,6 @@ structure RestNumerics (N : ℕ) : Prop where
   not_dvd_on : ¬ N ∣ 3240
   not_dvd_u43 : ¬ N ∣ 653184
   not_dvd_g23 : ¬ N ∣ 4245696
-
-theorem card_projSU_four_three : Nat.card (projSU 4 3 1) = 3265920 :=
-  CFSG.PGLModel.card_projSU_four_three
 
 theorem card_dvd_of_G2_three
     {S : Type} [Group S]
@@ -143,7 +141,7 @@ theorem false_of_inner (hON : K426Rest.ONThreeCentralizer) (h : ConfigRest X α 
     ·
       refine hnot27 hext ?_
       change ¬ 27 ∣ Nat.card Blueprint.NativeSporadic.M22
-      rw [Item426.card_M22]
+      rw [Sporadic.Mathieu.card_M22]
       norm_num
     ·
       obtain ⟨h3, ⟨eJ⟩⟩ := (isTripleCover_iff_isExtOf hX hZJ3).mpr hext
@@ -199,7 +197,7 @@ theorem false_of_inner (hON : K426Rest.ONThreeCentralizer) (h : ConfigRest X α 
     obtain ⟨-, x, hxo, hdvd⟩ := h.inner_dvd_of_mulEquiv hα hy eU
     have h5 := Item426.u43ThreeCentralizer x hxo
     have hC : Nat.card (Subgroup.centralizer {x}) ∣ 5 * 653184 := by
-      rw [show 5 * 653184 = 3265920 by norm_num, ← card_projSU_four_three]
+      rw [show 5 * 653184 = 3265920 by norm_num, ← PGLModel.card_projSU_four_three]
       exact Subgroup.card_subgroup_dvd_card _
     have hcop : Nat.Coprime (Nat.card (Subgroup.centralizer {x})) 5 :=
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_five).mpr h5).symm

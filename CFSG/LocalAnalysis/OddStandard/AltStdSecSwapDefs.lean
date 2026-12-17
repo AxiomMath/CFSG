@@ -3,9 +3,15 @@ module
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 public import Mathlib.Tactic.NormNum.Ineq
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -77,29 +83,11 @@ theorem z_notMem (D : SwapData z n) (hz : z ≠ 1) : z ∉ D.S := by
   rw [D.disj] at this
   exact hz (by simpa using this)
 
-theorem centralizer_conj (g z : G) :
-    centralizer ({g * z * g⁻¹} : Set G) =
-      (centralizer ({z} : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  rw [mem_centralizer_singleton_iff, Subgroup.mem_map]
-  constructor
-  · intro h
-    refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    rw [mem_centralizer_singleton_iff, commute_iff_eq]
-    have := congrArg (fun y => g⁻¹ * y * g) h
-    simpa [mul_assoc] using this
-  · rintro ⟨y, hy, rfl⟩
-    have := mem_centralizer_singleton_iff.1 hy
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * y * g⁻¹ * (g * z * g⁻¹) = g * (y * z) * g⁻¹ := by group
-      _ = g * (z * y) * g⁻¹ := by rw [this]
-      _ = g * z * g⁻¹ * (g * y * g⁻¹) := by group
-
 noncomputable def conj (D : SwapData z n) (g : G) : SwapData (g * z * g⁻¹) n where
   S := D.S.map (MulAut.conj g).toMonoidHom
   ι := D.ι.trans (MulEquiv.subgroupMap (MulAut.conj g) D.S)
   cent := by
-    rw [centralizer_conj, D.cent, Subgroup.map_sup, MonoidHom.map_zpowers]
+    rw [Assembly.Dichotomy.centralizer_conj_eq, D.cent, Subgroup.map_sup, MonoidHom.map_zpowers]
     simp
   disj := by
     have hz : zpowers (g * z * g⁻¹) = (zpowers z).map (MulAut.conj g).toMonoidHom := by

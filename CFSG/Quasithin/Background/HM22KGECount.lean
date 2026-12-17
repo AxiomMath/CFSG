@@ -4,6 +4,9 @@ public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.GroupTheory.Coset.Card
 public import Mathlib.GroupTheory.QuotientGroup.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -69,15 +72,6 @@ theorem card_eq_fix_mul_comm [Finite W] (A : Subgroup W) (φ : MulAut W) :
       (show fixIn A φ ≤ A from fun _ h => (mem_fixIn.mp h).1)).toEquiv] at h1
   rw [h1, mul_comm]
 
-theorem card_sup_le [Finite W] (H K : Subgroup W) :
-    Nat.card ↥(H ⊔ K) ≤ Nat.card ↥H * Nat.card ↥K := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_surjective (fun p => ⟨p.1.1 * p.2.1,
-    Subgroup.mul_mem_sup p.1.2 p.2.2⟩) ?_
-  rintro ⟨x, hx⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hx
-  exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-
 theorem card_mul_le_sup [Finite W] {H K : Subgroup W} (hHK : ∀ x ∈ H, x ∈ K → x = 1) :
     Nat.card ↥H * Nat.card ↥K ≤ Nat.card ↥(H ⊔ K) := by
   rw [← Nat.card_prod]
@@ -103,9 +97,6 @@ theorem card_map_mulAut [Finite W] (H : Subgroup W) (φ : MulAut W) :
 
 variable (hW2 : ∀ w : W, w ^ 2 = 1)
 include hW2
-
-theorem inv_eq_self_of (w : W) : w⁻¹ = w :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_two, hW2])
 
 theorem fix_kerSum {z : MulAut W} {u : W} (hu : u ∈ kerSum z) (hzu : z u = u) : u = 1 := by
   rw [mem_kerSum, hzu, hzu] at hu

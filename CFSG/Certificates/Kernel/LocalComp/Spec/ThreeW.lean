@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Data.Kernel.LocalComp.ThreeW
+import CFSG.Init.Data.Range.Lemmas
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -49,11 +51,6 @@ theorem conjTreeOKK_eq_conjTreeOK (n : Nat) (gens gensInv : Array Table) (x : Ta
     conjTreeOKK n gens gensInv x elts par lab = conjTreeOK n gens gensInv x elts par lab := by
   simp only [conjTreeOKK, conjTreeOK, tblEqK_eq_tblEq, allInK_eq_allIn]
 
-theorem spec_getElem!_push {α : Type} [Inhabited α] (a : Array α) (z : α) {h : Nat}
-    (hh : h < a.size) : (a.push z)[h]! = a[h]! := by
-  rw [getElem!_pos (a.push z) h (by rw [Array.size_push]; omega), getElem!_pos a h hh,
-    Array.getElem_push_lt hh]
-
 @[expose] def closStepAt (n : Nat) (gens gensInv : Array Table) (h : Nat) (st : ClosSt)
     (l : Nat) : ClosSt :=
   let z := conjT n gens[l]! gensInv[l]! st.1[h]!
@@ -73,7 +70,7 @@ theorem closStepAt_entry (n : Nat) (gens gensInv : Array Table) (h : Nat) (st : 
   dsimp only
   split
   · exact ⟨hh, rfl⟩
-  · exact ⟨by simp only [Array.size_push]; omega, spec_getElem!_push _ _ hh⟩
+  · exact ⟨by simp only [Array.size_push]; omega, get!_push_lt _ _ hh⟩
 
 theorem forIn_closStepAt (n : Nat) (gens gensInv : Array Table) (h : Nat) (y : Table)
     (Bin : Nat → NatSt → Id (ForInStep NatSt))
@@ -126,12 +123,6 @@ theorem forIn_closLoop (n : Nat) (gens gensInv : Array Table)
       obtain ⟨h1, h2, h3, -⟩ := hs
       simp only [OutSt, closLoop, hlt, ↓reduceIte, h1, h2, h3]
 
-theorem forIn_range_eq_range' {β : Type} (m : Nat) (init : β)
-    (f : Nat → β → Id (ForInStep β)) :
-    forIn [:m] init f = forIn (List.range' 0 m) init f := by
-  have hs : Std.Legacy.Range.size [:m] = m := by simp [Std.Legacy.Range.size]
-  rw [Std.Legacy.Range.forIn_eq_forIn_range', hs]
-
 theorem closLoop_eq_forIn (n : Nat) (gens gensInv : Array Table) (cap : Nat)
     (B : Nat → NatSt → Id (ForInStep NatSt))
     (hB : ∀ (h : Nat) (s : NatSt) (σ : ClosSt), SameSt s σ →
@@ -141,7 +132,7 @@ theorem closLoop_eq_forIn (n : Nat) (gens gensInv : Array Table) (cap : Nat)
     (s0 : NatSt) (σ0 : ClosSt) (h0 : SameSt s0 σ0) :
     closLoop n gens gensInv cap 0 σ0 =
       Id.run (forIn [:cap] s0 B >>= fun s => pure (s.2.1, s.2.2.1, s.2.2.2)) := by
-  rw [forIn_range_eq_range']
+  rw [forIn_rngS]
   have key := forIn_closLoop n gens gensInv B hB cap 0 s0 σ0 h0
   unfold OutSt at key
   exact key.symm
@@ -172,7 +163,7 @@ theorem conjClosureL_eq_conjClosure (n : Nat) (gens gensInv : Array Table) (x : 
       rw [ite_eq_left hlt']
       refine ⟨_, rfl, ?_⟩
       · simp only [Prod.eta]
-        rw [forIn_range_eq_range', closStep_eq_foldl_range']
+        rw [forIn_rngS, closStep_eq_foldl_range']
         refine forIn_closStepAt n gens gensInv h (s.2.1[h]!) _ ?_ _ _ _ ?_ ?_ ?_
         · intro l t τ ht hτh hτy
           obtain ⟨ht1, ht2, ht3, ht4⟩ := ht

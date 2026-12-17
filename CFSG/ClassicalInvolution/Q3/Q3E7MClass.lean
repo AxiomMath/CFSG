@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3E7MStd
 public import CFSG.ClassicalInvolution.Q3.Q3ExcE7
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcOrthAdj
 public import CFSG.ClassicalInvolution.ModelFacts.E7ModelAdjoint
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -56,7 +58,7 @@ theorem isClassicalMember3_rootRankOneAd {θ : Fin (Tag.rank .E7) → ℤ} (hθ 
   · have hCz := centralizer_eq_subgroupOf_toralCentralizer (τ := .E7) a
       (rootTorusAd .E7 (GaloisField 3 1) θ (-1)) hd
     rw [hCz]
-    exact isSubnormal_comap (adjointGroup .E7 (GaloisField 3 1)).subtype
+    exact Open.IsSubnormal.comap (adjointGroup .E7 (GaloisField 3 1)).subtype
       (isSubnormal_rootRankOneGroup_toralCentralizer hK hθ ha hd)
   · exact ((QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot).trans e'
 
@@ -70,13 +72,13 @@ theorem exists_eq_rankOne_of_isClassicalMember3_toral (b : Fin Tag.E7.rank → (
           componentRootSpan (GaloisField 3 1) (maskChar (signTupleBits b)) ⟦⟨γ, hγ⟩⟧ ∧
         componentRootSpan (GaloisField 3 1) (maskChar (signTupleBits b)) ⟦⟨γ, hγ⟩⟧ =
           rootSubgroup .E7 (GaloisField 3 1) γ ⊔ rootSubgroup .E7 (GaloisField 3 1) (-γ) := by
-  have hK3 := exc3_natCard_galoisField_three
-  have hK : ringChar (GaloisField 3 1) ≠ 2 := ringChar_ne_two_of_card_eq_three hK3
+  have hK3 := Q3Z.natCard_galoisField_three
+  have hK : ringChar (GaloisField 3 1) ≠ 2 := PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK3
   have : Finite (ModGL .E7 (GaloisField 3 1)) := finite_modGL
   have hCz := centralizer_eq_subgroupOf_toralCentralizer b z hz
   have hXC := toralCentralizer_le_adjointGroup (K := GaloisField 3 1) (τ := .E7) b
   have hLC : L ≤ Subgroup.centralizer ({z} : Set ↥(adjointGroup .E7 (GaloisField 3 1))) :=
-    isSubnormal_le h.subnormal
+    Open.IsSubnormal.le h.subnormal
   obtain ⟨e⟩ := h.nonempty_equiv_sl2 hO
   let eL : SL(2, ZMod 3) ≃* ↥(L.map (adjointGroup .E7 (GaloisField 3 1)).subtype) :=
     e.symm.trans (L.equivMapOfInjective (adjointGroup .E7 (GaloisField 3 1)).subtype
@@ -88,7 +90,7 @@ theorem exists_eq_rankOne_of_isClassicalMember3_toral (b : Fin Tag.E7.rank → (
     exact Subgroup.mem_subgroupOf.1 this
   have hsub : IsSubnormal (L.map (adjointGroup .E7 (GaloisField 3 1)).subtype)
       (toralCentralizer .E7 (GaloisField 3 1) b) := by
-    have h1 := CFSG.ComponentClassification.Components.chain_map
+    have h1 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map
       (adjointGroup .E7 (GaloisField 3 1)).subtype h.subnormal
     rwa [hCz, Subgroup.map_subgroupOf_eq_of_le hXC] at h1
   have hU' := fun i j (hi : ¬ 2 < (componentRoots (maskChar (signTupleBits b)) i).ncard)
@@ -152,7 +154,7 @@ theorem exists_rootRankOneGroup_of_conj_toral3 {θ : Fin Tag.E7.rank → ℤ} (h
       group
     rw [this]
     group
-  exact eq_rootTorusSL2_neg_one_of_mul_self_eq_one hK odd_gf3 hzmem hsq hne
+  exact eq_rootTorusSL2_neg_one_of_mul_self_eq_one hK Quasithin.Ch3E213M.OLB.odd_card_gf3 hzmem hsq hne
 
 end Adjoint
 
@@ -191,7 +193,7 @@ theorem εm_involution_of_mem_fund3 {h r : M₇}
     have := no_central_fund3 hRθF hs (εm_ker_le_center (MonoidHom.mem_ker.2 h1))
     rw [this, orderOf_one] at hs2
     omega
-  have := eq_rootTorusSL2_neg_one_of_mul_self_eq_one hF odd_gf3 hεs hz2 hz1
+  have := eq_rootTorusSL2_neg_one_of_mul_self_eq_one hF Quasithin.Ch3E213M.OLB.odd_card_gf3 hεs hz2 hz1
   rw [rootTorusSL2_thetaE7] at this
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv, this]
 

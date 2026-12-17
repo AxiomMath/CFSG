@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.Symplectic.CycTwo
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.Symplectic.CycNodesStab
 public import CFSG.Adapters.SpecialLinearPerfect
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -15,12 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher (flagStabilizer)
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (torusHom rho lam sl2Diag lam_sl2Diag)
 
 variable {r : ℕ} {K : Type} [Field K]
-
-theorem exists_unit_orderOf [Finite K] {p : ℕ} (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) :
-    ∃ ω : Kˣ, orderOf ω = p := by
-  have := Fact.mk hp
-  have h : p ∣ Nat.card Kˣ := by rwa [Nat.card_units]
-  exact exists_prime_orderOf_dvd_card' p h
 
 theorem range_le_perfectJoin [Finite K] (hK : 4 ≤ Nat.card K) {J : Subgroup (StatedSp r K)}
     (φ : Matrix.SpecialLinearGroup (Fin 2) K →* StatedSp r K) (h : φ.range ≤ J) :
@@ -58,7 +53,7 @@ theorem torusPair_ne_one {p : ℕ} (hp : p.Prime) {ω : Kˣ} (hω : orderOf ω =
 theorem false_of_cyc_one_three [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K) {p : ℕ}
     (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) (hr : 3 ≤ r) {I : Set ℕ} (hI : ∀ i ∈ I, i ≤ r)
     (h1 : 1 ∉ I) (h3 : 3 ∉ I) (hcyc : CycPerfect p (flagStabilizer r K I)) : False := by
-  obtain ⟨ω, hω⟩ := exists_unit_orderOf hp hpK
+  obtain ⟨ω, hω⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one hp hpK
   have hωp : ω ^ p = 1 := hω ▸ pow_orderOf_eq_one ω
   have hp1 := hp.one_lt
   have h0r : 0 < r := by omega
@@ -118,7 +113,7 @@ theorem false_of_cyc_one_three [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K) {p
 theorem false_of_cyc_one_two [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K) {p : ℕ}
     (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) (hr : 3 ≤ r) {I : Set ℕ} (hI : ∀ i ∈ I, i ≤ r)
     (h1 : 1 ∉ I) (h2 : 2 ∉ I) (hcyc : CycPerfect p (flagStabilizer r K I)) : False := by
-  obtain ⟨ω, hω⟩ := exists_unit_orderOf hp hpK
+  obtain ⟨ω, hω⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one hp hpK
   have hωp : ω ^ p = 1 := hω ▸ pow_orderOf_eq_one ω
   have hp1 := hp.one_lt
   let i0 : Fin r := ⟨0, by omega⟩

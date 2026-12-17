@@ -26,6 +26,11 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -39,11 +44,6 @@ open CFSG.FeitThompson Subgroup
 universe u
 
 variable {G : Type u} [Group G] {M : Subgroup G}
-
-theorem le_normalizer_commutator_self (M : Subgroup G) :
-    M ≤ normalizer ((⁅M, M⁆ : Subgroup G) : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.commutator_le_self M)).1
-    (normal_subgroupOf_commutator_self M)
 
 variable [Finite G]
 
@@ -65,7 +65,7 @@ theorem betaCore_eq_map_piCore_commutator (hG : Prep06.IsMinimalOddSimple G) (hM
   have hBM' : betaCore M ≤ (⁅M, M⁆ : Subgroup G) := betaCore_le_commutator hG hM hSM
   refine le_antisymm ?_ ?_
   · rw [le_map_piCore_iff _ hBM']
-    refine le_piCore (normal_subgroupOf_of_le_normalizer hBM'
+    refine le_piCore (resX_normal hBM'
       ((Subgroup.commutator_le_self M).trans (le_normalizer_betaCore M))) ?_
     refine isPiSubgroup_map_subtype_iff.1 ?_
     rw [Subgroup.map_subgroupOf_eq_of_le hBM']
@@ -73,9 +73,9 @@ theorem betaCore_eq_map_piCore_commutator (hG : Prep06.IsMinimalOddSimple G) (hM
   · have hDle : (piCore (betaPrimes ↥M) ↥(⁅M, M⁆ : Subgroup G)).map
         (⁅M, M⁆ : Subgroup G).subtype ≤ (⁅M, M⁆ : Subgroup G) := Subgroup.map_subtype_le _
     refine le_betaCore (hDle.trans (Subgroup.commutator_le_self M))
-      (normal_subgroupOf_of_le_normalizer (hDle.trans (Subgroup.commutator_le_self M))
-        ((le_normalizer_commutator_self M).trans
-          (normalizer_le_normalizer_map_subtype _ _))) ?_
+      (resX_normal (hDle.trans (Subgroup.commutator_le_self M))
+        ((CFSG.le_normalizer_commutator_self M).trans
+          (normalizer_le_normalizer_map_characteristic _ _))) ?_
     exact isPiSubgroup_map_subtype_iff.2 (isPiSubgroup_piCore _ _)
 
 theorem subgroupOf_betaCore_commutator (hG : Prep06.IsMinimalOddSimple G) (hM : IsCoatom M)

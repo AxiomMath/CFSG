@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerF4Toral
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerReduction
 public import CFSG.RankThree.PartOne.K133H.F4Torus
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -175,7 +177,7 @@ theorem crossCharInnerAt_F4_ge_three_of_residual (h : F4InnerResidual) :
   refine IsInnerLocallyBalanced.of_mulEquiv e ?_
   intro D hD hcard hDin H hH hDH
   rcases dvd_sub_one_or_dvd_add_one_of_degCount_F4 hp hpK hcnt with h1 | h1
-  · rcases eq_three_or_five_le hp hp2 with rfl | h5
+  · rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | h5
     · by_cases htor : ∃ g : adjointGroup Tag.F4 K, ∀ x ∈ D.comap
           (MulAut.conj : adjointGroup Tag.F4 K →* MulAut (adjointGroup Tag.F4 K)),
           ((g * x * g⁻¹ : adjointGroup Tag.F4 K) : ModGL Tag.F4 K) ∈ torusGroup Tag.F4 K
@@ -198,7 +200,7 @@ theorem crossCharInnerAt_F4_ge_three_of_split
   have hpq : p ≠ q.p := fun h => hc (by rw [hd]; simp [h])
   rcases dvd_sub_one_or_dvd_add_one_of_degCount_F4 hp (not_dvd_card_of_ne hp hpq) hcnt with
     h1 | h1
-  · rcases eq_three_or_five_le hp hp2 with rfl | h5
+  · rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | h5
     · exact h idx hk 3 hp hp2 hc ⟨q, hd, Or.inl rfl⟩
     · exact crossCharInnerAt_F4_dvd_sub_one idx hk p hp hp2 hc ⟨q, hd, h5, h1⟩
   · exact h idx hk p hp hp2 hc ⟨q, hd, Or.inr h1⟩

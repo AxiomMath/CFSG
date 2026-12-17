@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zzF
 public import CFSG.Quasithin.Vol2.Ch12Sec7Mod10B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -170,7 +171,7 @@ theorem card_T_eq
     Nat.card T = 2 ^ 10 := by
   have h := s.setting.hyp
   have hVT : V ≤ T := S127.L713.V_le_T h1222 h
-  rw [SmithC27.card_eq_card_autOn_mul (S127.Mod.T_le_normalizer h1222 h),
+  rw [L32A.S2.card_eq_card_autOn_mul (S127.Mod.T_le_normalizer h1222 h),
     card_autOn_T_of_ne h1222 h hC.1 hne, hCV, inf_eq_right.mpr hVT,
     (S127.card_eq_of_1222 h1222 h).2.1]
   norm_num
@@ -213,7 +214,7 @@ theorem card_centralizer_t_le
     rw [hM] at hxM
     exact ⟨hxM, s.H_le_Gz h1222 hx.1, hx.2⟩
   have hKN : K ≤ Subgroup.normalizer (V : Set G) := inf_le_left.trans hLTV
-  have hcard := SmithC27.card_eq_card_autOn_mul hKN
+  have hcard := L32A.S2.card_eq_card_autOn_mul hKN
   have hC1 : Nat.card ↥(K ⊓ Subgroup.centralizer (V : Set G)) ≤ 64 := by
     rw [hCV]
     have h64 : Nat.card ↥V = 64 := by rw [(S127.card_eq_of_1222 h1222 h).2.1]; norm_num
@@ -462,11 +463,6 @@ theorem conj_orbit_eq {H : Subgroup G} {x x' g : G} (hg : g ∈ H) (hx : x' = g 
   · rintro ⟨h, hh, rfl⟩
     exact ⟨h * g⁻¹, H.mul_mem hh (H.inv_mem hg), by rw [hx]; group⟩
 
-omit [Finite G] s in
-theorem card_subgroupOf (K H : Subgroup G) : Nat.card ↥(K.subgroupOf H) = Nat.card ↥(H ⊓ K) := by
-  rw [← Subgroup.card_map_of_injective H.subtype_injective, Subgroup.subgroupOf_map_subtype,
-    inf_comm]
-
 theorem two_mul_add_le
     [IsMulCommutative ↥V]
     (h1222 : Stmt12_2_2) {C : Coding ↥V} (hC : Std C T L)
@@ -577,7 +573,7 @@ theorem two_mul_add_le
       exact (Set.ncard_insert_le _ _).trans (by rw [Set.ncard_singleton])
     rw [ncard_conj_orbit] at horb
     have h1 := Subgroup.card_mul_index ((Subgroup.centralizer ({v} : Set G)).subgroupOf T)
-    rw [card_subgroupOf, hcardT] at h1
+    rw [uc22p22w_card_subgroupOf, hcardT] at h1
     have hCT : 2 ^ 9 ≤ Nat.card ↥(T ⊓ Subgroup.centralizer ({v} : Set G)) := by
       have h2 : 2 ^ 10 ≤ Nat.card ↥(T ⊓ Subgroup.centralizer ({v} : Set G)) * 2 := by
         rw [← h1]
@@ -632,7 +628,7 @@ theorem two_mul_add_le
       ((Subgroup.centralizer ({t'} : Set G)).subgroupOf (H714 T L V z))
     have h2 := Subgroup.card_mul_index
       ((Subgroup.centralizer ({v} : Set G)).subgroupOf (H714 T L V z))
-    rw [card_subgroupOf] at h1 h2
+    rw [uc22p22w_card_subgroupOf] at h1 h2
     rw [hidx] at h1
     have hpos := Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite
       (H := (Subgroup.centralizer ({v} : Set G)).subgroupOf (H714 T L V z)))

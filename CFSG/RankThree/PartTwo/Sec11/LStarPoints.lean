@@ -70,7 +70,7 @@ theorem le_normalizer_map_subtype {H X : Subgroup G} {B : Subgroup X}
   refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
   have hcomp : (MulAut.conj g).toMonoidHom.comp X.subtype = X.subtype.comp φ.toMonoidHom := by
     ext x
-    exact (Sec4.normalizerMonoidHom_apply_coe hgN x).symm
+    exact (StandardType.GGRootNorm.coe_normalizerMonoidHom hgN x).symm
   show (B.map X.subtype).map (MulAut.conj g).toMonoidHom = B.map X.subtype
   rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, hB φ hφ']
 

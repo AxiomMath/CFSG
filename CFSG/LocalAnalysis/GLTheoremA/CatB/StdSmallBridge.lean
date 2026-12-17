@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Lift
 public import CFSG.LocalAnalysis.StandardType.GGIOneOrthEndSmall
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -14,9 +15,9 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 theorem isU42_of_catalogIs {S : Type} [Group S] (h : catalogIs S S9.isU4two) :
     CFSG.Assembly.LargeEvenIsU42 S := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := CatB.lieIndex_isU4two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (by norm_num))
-  have hm := lieModel_twistedA' 3 q hv e
+  have hm := lieModel_twistedA_pp 3 q hv e
   rw [h1, h2] at hm
   obtain ⟨-, K, i1, i2, hK, ⟨e'⟩⟩ := hm.statedClassicalModel (by decide)
   exact ⟨K, i1, i2, by rw [hK]; norm_num, ⟨e'⟩⟩

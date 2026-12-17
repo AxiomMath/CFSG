@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SevenSwapPentagon
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SevenSwapBlocks
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2RowSevenMain
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SwapPair
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

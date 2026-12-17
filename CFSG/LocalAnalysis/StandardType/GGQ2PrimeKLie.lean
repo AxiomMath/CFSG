@@ -81,10 +81,6 @@ theorem centPart_one {G : Type} [Group G] {B X : Subgroup G}
     : centPart (B := B) (X := X) (1 : G) = 1 := by
   simp [centPart, innerPart_one hZX hinn]
 
-theorem elemAbelian_comm' {G : Type} [Group G] {B : Subgroup G} (hBab : IsElemAbelian 3 B)
-    {a b : G} (ha : a ∈ B) (hb : b ∈ B) : a * b = b * a :=
-  congrArg Subtype.val (hBab.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
 theorem innerPart_comm {G : Type} [Group G] {B X : Subgroup G}
     (hZX : ∀ k ∈ X, (∀ y ∈ X, k * y = y * k) → k = 1)
     (hinn : ∀ b ∈ B, ∃ k ∈ X, ∀ y ∈ X, b * y * b⁻¹ = k * y * k⁻¹) (hBab : IsElemAbelian 3 B)
@@ -92,7 +88,7 @@ theorem innerPart_comm {G : Type} [Group G] {B X : Subgroup G}
     innerPart (B := B) (X := X) b * innerPart (B := B) (X := X) b' =
       innerPart (B := B) (X := X) b' * innerPart (B := B) (X := X) b := by
   rw [← innerPart_mul hZX hinn hb hb', ← innerPart_mul hZX hinn hb' hb,
-    elemAbelian_comm' hBab hb hb']
+    LocalAnalysis.GLTheoremB.Prop95Iv.g7_comm_of_mem hBab hb hb']
 
 theorem centPart_mul {G : Type} [Group G] {B X : Subgroup G}
     (hZX : ∀ k ∈ X, (∀ y ∈ X, k * y = y * k) → k = 1)
@@ -151,8 +147,8 @@ theorem decomp {G : Type} [Group G] {B X T : Subgroup G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set φ := decompHom hZX hinn hBab with hφ
   have hcomm : ∀ q r : B × B, q * r = r * q := fun q r =>
-    Prod.ext (Subtype.ext (elemAbelian_comm' hBab q.1.2 r.1.2))
-      (Subtype.ext (elemAbelian_comm' hBab q.2.2 r.2.2))
+    Prod.ext (Subtype.ext (LocalAnalysis.GLTheoremB.Prop95Iv.g7_comm_of_mem hBab q.1.2 r.1.2))
+      (Subtype.ext (LocalAnalysis.GLTheoremB.Prop95Iv.g7_comm_of_mem hBab q.2.2 r.2.2))
   have hP : IsElemAbelian 3 φ.range := by
     refine ⟨⟨⟨fun u v => ?_⟩⟩, ?_⟩
     · obtain ⟨_, q, rfl⟩ := u
@@ -205,7 +201,7 @@ theorem decomp_eq {G : Type} [Group G] {B X T : Subgroup G}
   have : b = innerPart (B := B) (X := X) b * centPart (B := B) (X := X) b := by
     unfold centPart; group
   rw [this]
-  exact mul_mem (mem_sup_left hk) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right hc)
 
 theorem fpf_of_moves {G : Type} [Group G] [Finite G] {T : Subgroup G} (hT : Nat.card T = 4) {x : G}
     (hxT : x ∈ normalizer (T : Set G)) (hx3 : x ^ 3 = 1) (hmv : ∃ s ∈ T, x * s * x⁻¹ ≠ s) :

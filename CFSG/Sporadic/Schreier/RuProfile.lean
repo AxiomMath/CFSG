@@ -1,8 +1,10 @@
 module
 
-public import CFSG.Sporadic.Schreier.RuCheckProfile
 public import CFSG.Sporadic.Schreier.RuSylow
 public import CFSG.Sporadic.SchreierLemmas.FrattiniCoset
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.SporSch.Ru.R2257P
+public import CFSG.Sporadic.Schreier.RuCheckProfileInputs
 
 public noncomputable section
 
@@ -199,7 +201,7 @@ theorem ruCoset4_order
   obtain ⟨r, hr, rfl⟩ := (mem_coset_iff 4 y).1 hy
   have hall : all2 1920 (rawLevels 1920 (ruField1920 4) (ruBaseArr 1920 ruRBase))
       (fun g => ruOrd8F (compA 1920 (ruTv 4) g)) = true :=
-    getD_of_map_range_eight ruProfile_check 4 (by norm_num)
+    getD_of_map_range_eight CertificateChecks.KernelSporSch.RuP.facts 4 (by norm_num)
   have h := ruChainR_check.1
   have hb : ruChainR.baseCount = 2 := rfl
   have key := chain_forall_of_all2 (ruChain_arrays h) (by norm_num : 0 < 4) h
@@ -217,7 +219,7 @@ theorem ruCoset_not_order
     ∃ y : ruS, (y : RuQ) = QuotientGroup.mk (ruTvS v) ∧ orderOf (y : ruS ⧸ ruZS) ≠ 8 := by
   have hfalse : all2 1920 (rawLevels 1920 (ruField1920 4) (ruBaseArr 1920 ruRBase))
       (fun g => ruOrd8F (compA 1920 (ruTv v) g)) = false := by
-    refine (getD_of_map_range_eight ruProfile_check v hv).trans ?_
+    refine (getD_of_map_range_eight CertificateChecks.KernelSporSch.RuP.facts v hv).trans ?_
     interval_cases v <;> simp_all
   obtain ⟨a, ha, b, hb, hp⟩ := exists_of_all2_false hfalse
   have h := ruChainR_check.1
@@ -265,8 +267,8 @@ theorem card_ruRZ :
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
     rfl
-  have h := card_ker_mul_card_range f
-  rw [hker, card_subgroupOf_of_le ruZS_le, card_ruZS, card_ruRS, MonoidHom.range_comp,
+  have h := Subgroup.card_ker_mul_card_range f
+  rw [hker, natCard_subgroupOf ruZS_le, card_ruZS, card_ruRS, MonoidHom.range_comp,
     Subgroup.range_subtype] at h
   exact Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 2) (h.trans (by norm_num))
 

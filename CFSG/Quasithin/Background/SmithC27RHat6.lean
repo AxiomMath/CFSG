@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.SmithC27RHat6Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -11,17 +13,12 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 variable {G : Type} [Group G] [Finite G] {H R M K V : Subgroup G}
 
 omit [Finite G] in
-private theorem conjAct_coe_apply (n : ↥(Subgroup.normalizer (V : Set G))) (x : ↥V) :
-    ((conjAct V n x : ↥V) : G) = n * x * (n : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe V (Subgroup.inclusion le_rfl n) x
-
-omit [Finite G] in
 theorem conj_eq_of_starK_eq (hs : StarHyp R K V) {a : G}
     (ha : a ∈ Subgroup.normalizer (V : Set G)) {k : ↥K}
     (hka : ((starK hs k : ↥(autOn K V)) : MulAut ↥V) = conjAct V ⟨a, ha⟩) {u : G}
     (hu : u ∈ V) : (k : G) * u * (k : G)⁻¹ = a * u * a⁻¹ := by
   have h1 := congrArg (fun φ : MulAut ↥V => ((φ ⟨u, hu⟩ : ↥V) : G)) hka
-  simp only [coe_starK, conjAct_coe_apply] at h1
+  simp only [coe_starK, H13.Ch4.G2Ru.conjAct_apply_coe] at h1
   exact h1
 
 section Coord
@@ -120,7 +117,7 @@ theorem finrank_fixSub_D [Fintype F] (h : Hyp27 H R M K) (hs : StarHyp R K V)
     intro u hu
     have := hV.1
     exact setLike_mul_comm (hUV hu) hc.1
-  have hprod := card_sup_mul_card_inf_of_le_normalizer' hCN
+  have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hCN
   have hsup : Nat.card ↥(blockU K ⊔ (V ⊓ Subgroup.centralizer (A : Set G))) ≤ Nat.card ↥V :=
     Subgroup.card_le_of_le (sup_le hUV inf_le_left)
   rw [← inf_assoc, inf_eq_left.2 hUV] at hprod

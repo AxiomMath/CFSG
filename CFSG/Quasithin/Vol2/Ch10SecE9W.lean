@@ -117,7 +117,7 @@ theorem exists_ptCond (h : MaxCtx T L I t Ψ c) (h3 : Case10_1_1Three T L I)
     intro v hvT u hu
     have hu' : ((D.π u : ↥(autOn L (fsuUL T L I))) : MulAut ↥(fsuUL T L I)) ∈
         autOn (T ⊓ L) (fsuUL T L I) := (hD u).mpr hu
-    obtain ⟨g, hgTL, hg⟩ := Setup.mem_autOn_iff.mp hu'
+    obtain ⟨g, hgTL, hg⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hu'
     have hgL : (g : G) ∈ L := hgTL.2
     have hγg : γ ⟨g, hgL⟩ = u := by
       apply D.π_injective
@@ -194,7 +194,7 @@ theorem exists_ptCond (h : MaxCtx T L I t Ψ c) (h3 : Case10_1_1Three T L I)
     have hγd : γ ⟨d, hd.2⟩ ∈ L32.U3 := by
       apply (hD _).mp
       rw [hγπ]
-      exact Setup.mem_autOn_iff.mpr ⟨⟨d, hLV hd.2⟩, hd, rfl⟩
+      exact CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨d, hLV hd.2⟩, hd, rfl⟩
     exact ⟨⟨l, hl⟩, (show γ ⟨l, hl⟩ ∈ L32.Pa from hγld ▸ parData_a.uA hγd), hψl⟩
   have hBtop : S.map ψ ≠ ⊤ := by
     intro htop

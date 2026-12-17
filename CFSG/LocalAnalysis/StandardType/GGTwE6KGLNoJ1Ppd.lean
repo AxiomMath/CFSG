@@ -61,12 +61,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-import Certificates.Certificate1
 import Certificates.Certificate10
 import Certificates.Certificate11
 import Certificates.Certificate12
-import Certificates.Certificate2
 import Certificates.Certificate3
 import Certificates.Certificate4
 import Certificates.Certificate42
@@ -78,6 +75,8 @@ import Certificates.Certificate8
 import Certificates.Certificate9
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Group.Int.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -136,27 +135,17 @@ theorem ordD_four_two_pow_le {g n : ℕ} (hn : 1 ≤ n) (hgn : g ∣ n) :
     (Nat.sub_le_sub_right (Nat.pow_le_pow_left h _) _))
     (Finset.prod_le_prod fun i _ => Nat.sub_le_sub_right (Nat.pow_le_pow_left h _) _)
 
-private theorem two_pow_mod_three_noJ1 {g : ℕ} (hg : Odd g) : 2 ^ g % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hg
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 private theorem gcd_three_sub_noJ1 {k : ℕ} (hk : Odd k) : Nat.gcd (2 + 1) (2 ^ k - 1) = 1 := by
-  have h := two_pow_mod_three_noJ1 hk
+  have h := two_pow_mod_three_odd hk
   refine (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 ?_
   generalize 2 ^ k = x at h ⊢
   omega
 
 private theorem gcd_three_add_noJ1 {k : ℕ} (hk : Odd k) : Nat.gcd (2 + 1) (2 ^ k + 1) = 3 := by
-  have h := two_pow_mod_three_noJ1 hk
+  have h := two_pow_mod_three_odd hk
   refine Nat.gcd_eq_left ?_
   generalize 2 ^ k = x at h ⊢
   omega
-
-private theorem toNat_factor_le_noJ1 {q q' : ℕ} (h : q ≤ q') (i : ℕ) :
-    ((q : ℤ) ^ i - (-1) ^ i).toNat ≤ ((q' : ℤ) ^ i - (-1) ^ i).toNat := by
-  have : (q : ℤ) ^ i ≤ (q' : ℤ) ^ i := pow_le_pow_left₀ (by positivity) (by exact_mod_cast h) i
-  exact Int.toNat_le_toNat (by linarith)
 
 theorem ordA_two_two_pow_le {g m : ℕ} (hg : Odd g) (hm : Odd m) (hgm : g ∣ m) :
     ordA 2 (2 ^ g) ≤ ordA 2 (2 ^ m) := by
@@ -172,7 +161,7 @@ theorem ordTwistedA_two_two_pow_le {g m : ℕ} (hg : Odd g) (hm : Odd m) (hgm : 
   unfold ordTwistedA
   rw [gcd_three_add_noJ1 hg, gcd_three_add_noJ1 hm]
   exact Nat.div_le_div_right (Nat.mul_le_mul (Nat.pow_le_pow_left h _)
-    (Finset.prod_le_prod fun i _ => toNat_factor_le_noJ1 h i))
+    (Finset.prod_le_prod fun i _ => toNat_factor_le_plainOrd h i))
 
 end CFSG.StandardType.SCFourCover
 

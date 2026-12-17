@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.BenderCaseIIFacts
 public import CFSG.Quasithin.Recognition.Stroth.BenderQrc
 public import CFSG.Quasithin.Recognition.Stroth.Str83G3Frame2
 public import CFSG.Quasithin.SteinbergCDChiefFactorTools
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -72,7 +73,7 @@ theorem no_chiefSeries_le_one_of_d11Hyp
   · have hconcl := D15Proof.d15Concl5 h hnff hVR₂ hc hndual
     obtain ⟨-, hUe, -, hcomm, -, -⟩ := hconcl
     have hcomm' : ⁅U, oTwoUpper G₂⁆ ≤ centerOf (pCoreOf 2 G₂) := by
-      rw [F6.twoResidual_eq_oTwoUpper] at hcomm
+      rw [H13.twoResidual_eq_oTwoUpper_bridge] at hcomm
       simpa [hU] using hcomm
     have hUP_le_Z : ⁅U, oTwoUpper G₂⁆ ≤ omegaOneCenterOf (pCoreOf 2 G₂) := by
       intro y hy
@@ -98,7 +99,7 @@ theorem no_chiefSeries_le_one_of_d11Hyp
         (hZcent (oTwoUpper_le G₂ hp)) y (hUP_le_Z hy)
       exact hpy.symm
     have hgen : oTwoUpper (oTwoUpper G₂) = oTwoUpper G₂ :=
-      CFSG.Quasithin.EmptyFaithfulMultiple.oTwoUpper_oTwoUpper G₂
+      Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' G₂
     have hPU : oTwoUpper G₂ ≤ Subgroup.normalizer (U : Set G) :=
       (oTwoUpper_le G₂).trans (le_normalizer_conjClosure V G₂)
     have hbot : ⁅U, oTwoUpper G₂⁆ = ⊥ :=

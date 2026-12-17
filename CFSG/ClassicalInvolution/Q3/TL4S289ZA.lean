@@ -64,7 +64,7 @@ theorem alphaOf_eq_bot_of_innerFour
     (hmuw : ∃ y ∈ L, oddQuotMk t ⟨u, hutC⟩ * oddQuotMk t ⟨w, hwtC⟩ * y ≠
       y * (oddQuotMk t ⟨u, hutC⟩ * oddQuotMk t ⟨w, hwtC⟩)) :
     alphaOf (inducedImage L (modOdd t (Subgroup.closure ({t, u, w} : Set G)))) = ⊥ :=
-  hα (inducedAutOn L) (innSubgroup_le_inducedAutOn L) _ (inner_of_frame hB hutC hwtC huL hwL)
+  hα (inducedAutOn L) (Q3NM.innSubgroup_le_inducedAutOn L) _ (inner_of_frame hB hutC hwtC huL hwL)
     (mul_self_of_mem_inducedImage hB)
     (natCard_inducedImage_eq_four hB hutC hwtC huL hwL hmu hmw hmuw)
 

@@ -65,7 +65,7 @@ theorem isCompl_eigenspaces {g : Matrix ι ι E} {μ : E} (h2μ : (2 : E) * μ �
   refine ⟨?_, ?_⟩
   · rw [Submodule.disjoint_def]
     intro v h1 h2
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] at h1 h2
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h1 h2
     have h3 : ((2 : E) * μ) • v = 0 := by
       have : ((2 : E) * μ) • v = μ • v - (-μ) • v := by module
       rw [this, ← h1, ← h2, sub_self]
@@ -74,10 +74,10 @@ theorem isCompl_eigenspaces {g : Matrix ι ι E} {μ : E} (h2μ : (2 : E) * μ �
     intro v _
     refine Submodule.mem_sup.mpr ⟨((2 : E) * μ)⁻¹ • (g *ᵥ v + μ • v), ?_,
       ((2 : E) * μ)⁻¹ • (μ • v - g *ᵥ v), ?_, ?_⟩
-    · rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply, Matrix.mulVec_smul,
+    · rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_smul,
         Matrix.mulVec_add, Matrix.mulVec_smul, hgg]
       module
-    · rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply, Matrix.mulVec_smul,
+    · rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_smul,
         Matrix.mulVec_sub, Matrix.mulVec_smul, hgg]
       module
     · have h2 : ((2 : E) * μ)⁻¹ * (2 * μ) = 1 := inv_mul_cancel₀ h2μ
@@ -108,13 +108,13 @@ theorem exists_eigenbasis_matrix {g : Matrix ι ι E} {μ : E} (h2μ : (2 : E) *
         simp [hBs]
       rw [this]
       have := (bp i).2
-      rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] at this
+      rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
       simpa using this
     · have : Bs (Sum.inr i) = (bq i : ι → E) := by
         simp [hBs]
       rw [this]
       have := (bq i).2
-      rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] at this
+      rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
       simpa using this
   ext r c
   rcases c with i | i

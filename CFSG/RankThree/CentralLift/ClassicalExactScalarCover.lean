@@ -78,12 +78,6 @@ theorem exists_quadOdd_ne_zero {K : Type} [Field K] (n : ℕ) : ∃ v, quadOdd n
   rw [quadOdd_apply]
   simp
 
-theorem exists_quadMinus_ne_zero {K : Type} [Field K] (n : ℕ) (b c : K) :
-    ∃ v, quadMinus n K b c v ≠ 0 := by
-  refine ⟨Pi.single (Sum.inr (Sum.inr 0)) 1, ?_⟩
-  rw [quadMinus_apply]
-  simp
-
 section Cover
 
 variable {p ℓ f : ℕ} {L : Type*} [Group L] [Finite L] [Group.IsPerfect L]
@@ -165,7 +159,7 @@ theorem omegaMinus_exact_scalar_cover (hp : p.Prime) (hp3 : 3 < p) (hℓ : ℓ.P
   ⟨exact_scalar_cover_of_forall_section hη hC hCp fun _ _ _ π hπ hπC hπp =>
       statedOmegaMinus_forall_section hp hp3 hℓ hℓodd hpℓ hf hK hn hirr π hπ hπC hπp,
     card_statedScalars_subgroupOf_statedOmega_le_two (coe_quadMinus n K b c)
-      (exists_quadMinus_ne_zero n b c)⟩
+      (LocalAnalysis.UniquenessCase.PartTwo.s16t3_quadMinus_ne_zero n b c)⟩
 
 end Cover
 

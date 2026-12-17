@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocU4OutFrExt
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -167,9 +168,6 @@ theorem herm_mulVec_unitary {A : Matrix (Fin 4) (Fin 4) K} (hA : (A.map σ)ᵀ *
   rw [herm_mulVec]
   show herm σ p (((A.map σ)ᵀ * A) *ᵥ q) = _
   rw [hA, Matrix.one_mulVec]
-
-theorem mulVec_sq {A : Matrix (Fin 4) (Fin 4) K} (hA : A * A = -1) (p : Fin 4 → K) : A *ᵥ (A *ᵥ p) = -p := by
-  rw [Matrix.mulVec_mulVec, hA, Matrix.neg_mulVec, Matrix.one_mulVec]
 
 theorem mulVec_anti (hxy : x * y = -(y * x)) (p : Fin 4 → K) : x *ᵥ (y *ᵥ p) = -(y *ᵥ (x *ᵥ p)) := by
   rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hxy]

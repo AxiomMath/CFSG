@@ -13,53 +13,6 @@ section Top
 
 variable {G : Type} [Group G] [Finite G] {L Q : Subgroup G} {n : ℕ} {z : G}
 
-theorem mem_zpowers_of_two_element (d : Cyc L Q z) (hQ2 : Nat.card Q = 2) {c : G}
-    (hc : c ∈ centralizer (L : Set G) ⊓ centralizer ({z} : Set G)) {k : ℕ}
-    (hck : c ^ 2 ^ k = 1) : c ∈ zpowers z := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set M := centralizer (L : Set G) ⊓ centralizer ({z} : Set G) with hM
-  have hQz : zpowers z = Q := Subgroup.eq_of_le_of_card_ge (zpowers_le.2 d.mem)
-    (by rw [hQ2, Nat.card_zpowers, d.order])
-  have hQM : Q ≤ M := by
-    rw [← hQz, zpowers_le]
-    exact ⟨d.le d.mem, mem_centralizer_singleton_iff.2 rfl⟩
-  have hMK : M ≤ centralizer (L : Set G) := inf_le_left
-  have hi : ¬ 2 ∣ (Q.subgroupOf M).index := by
-    intro h2
-    apply d.odd_index
-    exact h2.trans (Dvd.intro _ (relIndex_mul_relIndex Q M (centralizer (L : Set G)) hQM hMK))
-  have hQp : IsPGroup 2 (Q.subgroupOf M) := d.pgroup.of_equiv (subgroupOfEquivOfLe hQM).symm
-  have hQn : (Q.subgroupOf M).Normal := by
-    refine ⟨fun q hq m => ?_⟩
-    have hq' : (q : G) ∈ zpowers z := by rw [hQz]; exact hq
-    obtain ⟨j, hj⟩ := mem_zpowers_iff.1 hq'
-    have hmz : (m : G) * z = z * m := (mem_centralizer_singleton_iff.1 m.2.2)
-    have hcomm : (m : G) * q = q * m := by
-      rw [← hj]
-      exact ((Commute.zpow_right (show Commute (m : G) z from hmz) j)).eq
-    show (m : G) * q * (m : G)⁻¹ ∈ Q
-    rw [hcomm, mul_inv_cancel_right]
-    exact hq
-  let S : Sylow 2 M := hQp.toSylow hi
-  have hSeq : (S : Subgroup M) = Q.subgroupOf M := IsPGroup.toSylow_coe hQp hi
-  have hSn : (S : Subgroup M).Normal := by rw [hSeq]; exact hQn
-  let c' : M := ⟨c, hc⟩
-  have hc'k : c' ^ 2 ^ k = 1 := Subtype.ext (by simpa using hck)
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hc'k)
-  have hcp : IsPGroup 2 (zpowers c') := IsPGroup.of_card (by rw [Nat.card_zpowers, hj])
-  have := hSn
-  have hsup : IsPGroup 2 ((S : Subgroup M) ⊔ zpowers c' : Subgroup M) :=
-    S.isPGroup.to_sup_of_normal_left hcp
-  have heq : (S : Subgroup M) ⊔ zpowers c' ≤ (S : Subgroup M) :=
-    S.maximal_isPGroup.2 hsup le_sup_left
-  have hcS : c' ∈ (S : Subgroup M) :=
-    heq (le_sup_right (a := (S : Subgroup M)) (mem_zpowers c'))
-  rw [hSeq] at hcS
-  have : c ∈ Q := hcS
-  rw [← hQz] at this
-  exact this
-
 theorem weakShape_of_cyc (hstd : CFSG.Assembly.ComponentType.IsStandardSubgroup L)
     (e : L ≃* alternatingGroup (Fin n)) (d : Cyc L Q z) (hQ2 : Nat.card Q = 2) :
     WeakShape z L n :=
@@ -68,7 +21,7 @@ theorem weakShape_of_cyc (hstd : CFSG.Assembly.ComponentType.IsStandardSubgroup 
       (d.le d.mem) d.order).2.1,
     (CFSG.LocalAnalysis.ComponentInitial.standard_involution_centralizer_normality hstd
       (d.le d.mem) d.order).1,
-    fun _ hc _ hck => mem_zpowers_of_two_element d hQ2 hc hck⟩
+    fun _ hc _ hck => AltStdCycTwo.mem_zpowers_of_two_pow d hQ2 hc hck⟩
 
 end Top
 
@@ -115,11 +68,11 @@ theorem rootData_of_weakShape (hlookup : AltComponentLookup)
     intro r hr
     exact mem_centralizer_singleton_iff.1 (hW.le_cent (corr_le e _ hr))
   have hKC : CFSG.SectionRank.IsKGroupCat (Sec G (corr (X := G) e (altSub S))) :=
-    (isKGroupCat_of_kProper hS.kProper _
+    (EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper hS.kProper _
       (centralizer_corr_ne_top hS.simple hS.nonab e (by omega))).quotient _
   refine ⟨hz, exactShape_section_root_of_weakShape hlookup hHN hOut hFour hW e hS4 hSc hz hKC, ?_⟩
   intro c hcL
-  refine mem_sup_left ?_
+  refine Subgroup.mem_sup_left ?_
   have hcR : (c : G) ∈ centralizer (corr (X := G) e (altSub S) : Set G) := c.2
   have h1 := perm_mem_centralizer_of_mem_centralizer_corr e (altSub_le_alternatingGroup S)
     hcL hcR
@@ -143,7 +96,7 @@ theorem rootData_of_weakShape_three (hlookup : AltComponentLookup)
     intro r hr
     exact mem_centralizer_singleton_iff.1 (hW.le_cent (corr_le e _ hr))
   have hKC : CFSG.SectionRank.IsKGroupCat (Sec G (corr (X := G) e (altSub S))) :=
-    (isKGroupCat_of_kProper hS.kProper _
+    (EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper hS.kProper _
       (centralizer_corr_ne_top hS.simple hS.nonab e (by omega))).quotient _
   refine ⟨hz, exactShape_section_three_of_weakShape hlookup hHN hOut hFour hW e hS3 hSc hz hKC,
     ?_⟩

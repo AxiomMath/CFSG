@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocU3Small
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -330,7 +331,7 @@ theorem gammaAct_eq_top_classC_mid (h : UnitaryFieldData p f F)
     (s01 : SqU h ((Δ₂ : Matrix (Fin 3) (Fin 3) F) 0 0 * (Δ₂ : Matrix (Fin 3) (Fin 3) F) 1 1))
     (s02 : SqU h ((Δ₂ : Matrix (Fin 3) (Fin 3) F) 0 0 * (Δ₂ : Matrix (Fin 3) (Fin 3) F) 2 2)) :
     gammaAct α = ⊤ := by
-  have h2 : (2 : F) ≠ 0 := GenLocU3Desc.two_ne_zero' h hp2
+  have h2 : (2 : F) ≠ 0 := B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hq2 : p ^ f ≠ 2 := by rw [hq]; norm_num
   have h5 : 5 ≤ p ^ f := by rw [hq]; norm_num
   set d : Fin 3 → F := fun u => (Δ₂ : Matrix (Fin 3) (Fin 3) F) u u with hd
@@ -589,7 +590,7 @@ theorem exc7_of_exc7E8 (h : UnitaryFieldData p f F) (hp2 : p ≠ 2)
     (hE8 : Exc7E8 h θ α hsq → gammaAct α = ⊤) : Exc7 h θ α hsq → gammaAct α = ⊤ := by
   rintro ⟨⟨a₁, ha₁, hne₁⟩, a₂, ha₂, Δ₂, ψ, hl₂, hψ, hD₂, s01, s02, s12⟩
   by_cases hc : ∀ a ∈ A0 h θ α hsq, α a = 1 ∨ α a = α a₁
-  · have h2 : (2 : F) ≠ 0 := GenLocU3Desc.two_ne_zero' h hp2
+  · have h2 : (2 : F) ≠ 0 := B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
     have hker : θ.ker ≤ Subgroup.center ↥(unitarySU p f F 3) := by
       rw [hθ.ker]; exact unitaryScalars_le_center h 3
     have hPerf : Group.IsPerfect ↥(unitarySU p f F 3) :=

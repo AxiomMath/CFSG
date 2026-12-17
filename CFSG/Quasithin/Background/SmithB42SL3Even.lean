@@ -25,9 +25,9 @@ theorem asB42L3Even_holds :
   have hchar : CharP F 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hFcard
   have hV' : ∀ v : V, v * v = 1 := fun v => by rw [← pow_two]; exact hV v
   obtain ⟨W, _, _, _, ⟨θ⟩⟩ := exists_binModel_of_binary hV'
-  have hirrV := Bridge.TypeList.irr_of_isIrrSec hHyp.2.2.2
+  have hirrV := B42Ln.irr_of_isIrrSec hHyp.2.2.2
   have hntW : Nontrivial W := by
-    obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hHyp.2.2.2.1
+    obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hHyp.2.2.2.1
     replace hv : v ≠ 1 := fun h => hv (h ▸ Subgroup.one_mem _)
     refine ⟨⟨Multiplicative.toAdd (θ v), 0, fun h => hv ?_⟩⟩
     have h1 : θ v = 1 := Multiplicative.toAdd.injective (by simpa using h)
@@ -43,7 +43,7 @@ theorem asB42L3Even_holds :
   obtain ⟨ψ, hψ, E, hE⟩ := B42SL3.natural_of_offender (B42SL3.repOf θ φ₀) hker
     (Q.map (binPsi θ).toMonoidHom)
     (B42SL3.intertwines_map θ hcov.surjective (hQ.1.trans (B42L2.le_normalizer_of_b4Hyp hHyp)))
-    (by omega) hF hirr hQ1 (B42SL3.quad_map θ hQq) (B42SL3.card_le_map θ hQ)
+    (by omega) hF hirr hQ1 (B42L2.quad_map θ hQq) (B42SL3.card_le_map θ hQ)
   let ε := specialLinearGroupEquivStatedSL 3 F
   let π : ↥(StatedSL 3 F) →* ↥L := φ₀.comp (ψ.comp ε.symm.toMonoidHom)
   have hπ : Function.Surjective π := by

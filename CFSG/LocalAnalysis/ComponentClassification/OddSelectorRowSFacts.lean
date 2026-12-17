@@ -41,7 +41,7 @@ theorem det_rowSPi (g : GL (Fin 2) (extension (ν : k))) :
       (Fin 2 → extension (ν : k)) →ₗ[k] (Fin 2 → extension (ν : k))) =
       (Matrix.toLin' (g : Matrix (Fin 2) (Fin 2) (extension (ν : k)))).restrictScalars k :=
     LinearMap.ext fun v => rfl
-  rw [h, LinearMap.det_restrictScalars, LinearMap.det_toLin']
+  rw [h, LinearMap.det_restrictScalars, Matrix.toLin'_apply', Matrix.det_mulVecLin]
 
 omit [Field k] in
 theorem rowSPi_mulVec_apply {k : Type} [Field k] {m : ℕ} (ν : kˣ)
@@ -54,11 +54,11 @@ theorem rowSPi_mulVec_apply {k : Type} [Field k] {m : ℕ} (ν : kˣ)
 theorem rowSPi_injective : Function.Injective (rowSPi ν Ψ) := by
   intro g h hgh
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun x => ?_
   have := congrArg (fun A : GL (Fin m) k => (A : Matrix (Fin m) (Fin m) k) *ᵥ Ψ x) hgh
   simp only [rowSPi_mulVec_apply] at this
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   exact Ψ.injective this
 
 theorem rowSPi_scalar (c : kˣ) :

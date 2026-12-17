@@ -147,17 +147,11 @@ theorem eq_toC_of_repr {x : C} {a : ℕ} (h : ∀ j : Fin 12, basisC.repr x j = 
     x = toC a :=
   basisC.repr.injective (Finsupp.ext fun j => (h j).trans (repr_toC_apply a j).symm)
 
-theorem B_dot_Umask : ∀ i k : Fin 12, B i ⬝ᵥ bvec 24 (Umask k) = if i = k then 1 else 0 := by
-  intro i k
-  rw [B_eq_bvec, bvec_dotProduct]
-  revert i k
-  decide
-
 theorem coe_dot_Umask (x : C) (k : Fin 12) :
     (x : Fin 24 → ZMod 2) ⬝ᵥ bvec 24 (Umask k) = basisC.repr x k := by
   conv_lhs => rw [← basisC.sum_repr x]
   rw [Submodule.coe_sum, sum_dotProduct]
-  simp only [Submodule.coe_smul, basisC_apply, smul_dotProduct, B_dot_Umask, smul_eq_mul,
+  simp only [Submodule.coe_smul, basisC_apply, smul_dotProduct, Code.B_dot_U, smul_eq_mul,
     mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 theorem toC_coeffN {w : ℕ} (h : bvec 24 w ∈ C) : toC (Model.coeffN w) = ⟨bvec 24 w, h⟩ := by
@@ -182,7 +176,7 @@ theorem bvec_repN (d : ℕ) :
 
 theorem pair_basisC_toD (i : Fin 12) (d : ℕ) : pair (basisC i) (toD d) = boolZ (d.testBit i) := by
   rw [toD, pair_mk, bvec_repN, basisC_apply, dotProduct_sum]
-  simp only [dotProduct_smul, B_dot_Umask, smul_eq_mul, mul_ite, mul_one, mul_zero,
+  simp only [dotProduct_smul, Code.B_dot_U, smul_eq_mul, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 theorem pair_toC_toD (a d : ℕ) : pair (toC a) (toD d) = boolZ (Model.pairN a d) := by
@@ -418,3 +412,40 @@ theorem kappaP_toC (p : AutPerm) {arr : Array ℕ} (hp : RepPerm p arr) (a : ℕ
   · rw [ite_eq_right h, ite_eq_right (fun h' => h (Fin.lt_def.2 h')), zero_mul, zero_mul, zero_mul]
 
 end CFSG.Monster.B.Rep4371
+
+end
+
+namespace CFSG.Monster.AxisCount
+open CFSG.Monster
+open CFSG.Monster.B
+open CFSG.Monster.Code
+open CFSG.Monster.B.Rep4371
+
+public theorem toC_mod_4096 (a : ℕ) : toC (a % 4096) = toC a := by
+  refine toC_ext fun j => ?_
+  rw [show (4096 : ℕ) = 2 ^ 12 from rfl, Nat.testBit_mod_two_pow, decide_eq_true j.2, Bool.true_and]
+
+end CFSG.Monster.AxisCount
+
+namespace CFSG.Monster.AxisCount
+open CFSG.Monster
+open CFSG.Monster.B
+open CFSG.Monster.Spin
+open CFSG.Monster.B.Rep4371
+
+public theorem toD_mod_4096 (a : ℕ) : toD (a % 4096) = toD a := by
+  refine toD_ext fun j => ?_
+  rw [show (4096 : ℕ) = 2 ^ 12 from rfl, Nat.testBit_mod_two_pow, decide_eq_true j.2, Bool.true_and]
+
+end CFSG.Monster.AxisCount
+
+namespace CFSG.YGroups.Y443
+open CFSG.Monster
+open CFSG.Monster.B
+open CFSG.Monster.B.Rep4371
+open CFSG.Monster.Code
+
+public theorem toC_one : toC 1 = basisC 0 := by
+  simpa using toC_two_pow (0 : Fin 12)
+
+end CFSG.YGroups.Y443

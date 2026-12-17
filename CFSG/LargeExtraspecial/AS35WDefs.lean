@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35CHyp
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,35 +32,14 @@ structure W2Data (X : Type) [Group X] (z : X) : Prop where
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem centralizer_map (e : X ≃* Y) (z : X) :
-    centralizer ({e z} : Set Y) = (centralizer ({z} : Set X)).map e.toMonoidHom := by
-  ext y
-  simp only [mem_centralizer_singleton_iff, mem_map]
-  constructor
-  · intro h
-    refine ⟨e.symm y, ?_, by simp⟩
-    apply e.injective
-    simp [map_mul, h.eq]
-  · rintro ⟨x, hx, rfl⟩
-    simpa using hx.map e.toMonoidHom
-
-theorem mem_centralizer_map_iff (e : X ≃* Y) {z : X} {y : Y} :
-    y ∈ centralizer ({e z} : Set Y) ↔ e.symm y ∈ centralizer ({z} : Set X) := by
-  rw [centralizer_map e z]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa using hx
-  · intro h
-    exact ⟨e.symm y, h, by simp⟩
-
 theorem map_oTwoCent_le (e : X ≃* Y) (z : X) :
     (oTwoCent z).map e.toMonoidHom ≤ oTwoCent (e z) := by
   refine le_oTwoCent ?_ ?_ ((isPGroup_oTwoCent z).map _)
   · rintro _ ⟨x, hx, rfl⟩
-    rw [mem_centralizer_map_iff]
+    rw [mem_centralizer_singleton_map_iff]
     simpa using oTwoCent_le_centralizer z hx
   · rintro c hc _ ⟨p, hp, rfl⟩
-    rw [mem_centralizer_map_iff] at hc
+    rw [mem_centralizer_singleton_map_iff] at hc
     refine ⟨e.symm c * p * (e.symm c)⁻¹, conj_mem_oTwoCent hc hp, ?_⟩
     simp
 
@@ -70,15 +51,6 @@ theorem mem_oTwoCent_map_iff (e : X ≃* Y) {z : X} {y : Y} :
     simpa using h
   · intro hy
     exact map_oTwoCent_le e z ⟨e.symm y, hy, by simp⟩
-
-theorem isConj_map_iff (e : X ≃* Y) {a b : X} : IsConj (e a) (e b) ↔ IsConj a b := by
-  simp only [isConj_iff]
-  constructor
-  · rintro ⟨c, hc⟩
-    refine ⟨e.symm c, e.injective ?_⟩
-    simp [map_mul, hc]
-  · rintro ⟨c, rfl⟩
-    exact ⟨e c, by simp [map_mul]⟩
 
 theorem W2Data.map [Finite X] (e : X ≃* Y) {z : X} (h : W2Data X z) : W2Data Y (e z) where
   orderOf_eq := by rw [MulEquiv.orderOf_eq]; exact h.orderOf_eq
@@ -95,7 +67,7 @@ theorem W2Data.map [Finite X] (e : X ≃* Y) {z : X} (h : W2Data X z) : W2Data Y
     intro x hx hc
     rw [mem_oTwoCent_map_iff] at hx
     have hc' : IsConj z (e.symm x) := by
-      rw [← isConj_map_iff e]
+      rw [← burnsideF4gF4Inv_isConj_map e]
       simpa using hc
     have := h.weaklyClosed _ hx hc'
     rw [← this]
@@ -108,7 +80,7 @@ theorem W2Data.map [Finite X] (e : X ≃* Y) {z : X} (h : W2Data X z) : W2Data Y
     simpa using h2
   selfCentralizing := by
     intro c hc hcr
-    rw [mem_centralizer_map_iff] at hc
+    rw [mem_centralizer_singleton_map_iff] at hc
     rw [mem_oTwoCent_map_iff]
     refine h.selfCentralizing _ hc fun r hr => e.injective ?_
     have := hcr (e r) ((mem_oTwoCent_map_iff e).2 (by simpa using hr))

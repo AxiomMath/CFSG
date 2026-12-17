@@ -9,6 +9,11 @@ import CFSG.LocalAnalysis.StandardType.FS81.TwD7BetaOuter
 import CFSG.LocalAnalysis.SeitzReduction.E8PilotAutD
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR4Basic
 import CFSG.GroupTheory.InnerCentralizerProjection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -94,7 +99,7 @@ theorem tr_m0_eq_commutator_twD7 {G : Type} [Group G] [Finite G] {b₀ : G} {K E
     intro m hm m' hm'
     obtain ⟨i, t, ht, rfl⟩ := exists_zpow_mul_of_commute hCent ψ hz hz3 (hMJ hm) (hMβ₁ m hm)
     obtain ⟨j, t', ht', rfl⟩ := exists_zpow_mul_of_commute hCent ψ hz hz3 (hMJ hm') (hMβ₁ m' hm')
-    rw [commutatorElement_mul_mul_of_commute ((hcz t ht).zpow_left i) ((hcz t' ht').zpow_left i)
+    rw [CFSG.commutatorElement_mul_mul_of_commute ((hcz t ht).zpow_left i) ((hcz t' ht').zpow_left i)
       ((hcz t ht).zpow_left j) ((hcz t' ht').zpow_left j) ((Commute.refl _).zpow_zpow i j),
       commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem ht ht') (inv_mem ht)) (inv_mem ht')
@@ -272,7 +277,7 @@ theorem swap_mul_inverter_twD7 (hF : E7NatFrame) (hC : E7NatCent) {G : Type} [Gr
   have hJ0N : ∀ j ∈ tr ψ (Jn 0), j ∈ Subgroup.normalizer
       ((⁅Subgroup.centralizer ({B.b 1} : Set G) ⊓ K,
         Subgroup.centralizer ({B.b 1} : Set G) ⊓ K⁆ : Subgroup G) : Set G) := fun j hj =>
-    mem_normalizer_of_forall_commute fun x hx =>
+    normalizer_of_commute fun x hx =>
       (Subgroup.mem_centralizer_iff.mp (hJ0M j hj) x hx).symm
   have hiJ : i ∈ J' := tr_le_K ψ _ hi
   have hiβc : i * (b₀ * B.b 1) = b₀ * B.b 1 * i :=

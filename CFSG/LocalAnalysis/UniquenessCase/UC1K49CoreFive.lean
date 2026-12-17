@@ -18,12 +18,6 @@ theorem pow_two_modEq_five_of_le_three {d e : ℕ} (hle : e ≤ d) (hd : d ≤ 3
   have key : ∀ d < 4, ∀ e < 4, e ≤ d → 2 ^ d % 5 = 2 ^ e % 5 → d = e := by decide
   exact key d (by omega) e (by omega) hle h
 
-private theorem natCard_eq_two_pow_finrank (V : Type) [AddCommGroup V] [Module (ZMod 2) V]
-    [Finite V] : Nat.card V = 2 ^ Module.finrank (ZMod 2) V := by
-  have : Module.Finite (ZMod 2) V := Module.Finite.of_finite
-  have h := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := V)
-  rwa [Nat.card_zmod] at h
-
 private theorem card_modEq_fixedSubmodule_of_pow_five {V : Type} [AddCommGroup V]
     [Module (ZMod 2) V] [Finite V] (T : V →ₗ[ZMod 2] V) (hT : T ^ 5 = 1) :
     Nat.card V ≡ Nat.card (LinearMap.ker (T - 1)) [MOD 5] := by
@@ -60,8 +54,8 @@ theorem four_le_finrank_of_pow_five {V : Type} [AddCommGroup V] [Module (ZMod 2)
   push Not at hcon
   have hd : Module.finrank (ZMod 2) V ≤ 3 := by omega
   have hmod := card_modEq_fixedSubmodule_of_pow_five T hT
-  rw [natCard_eq_two_pow_finrank V,
-    natCard_eq_two_pow_finrank ↥(LinearMap.ker (T - 1))] at hmod
+  rw [HardMathSupport.U4FF.ClassFinal.natCard_eq_two_pow_finrank_base V,
+    HardMathSupport.U4FF.ClassFinal.natCard_eq_two_pow_finrank_base ↥(LinearMap.ker (T - 1))] at hmod
   have hle : Module.finrank (ZMod 2) ↥(LinearMap.ker (T - 1)) ≤
       Module.finrank (ZMod 2) V := Submodule.finrank_le _
   have heq : Module.finrank (ZMod 2) ↥(LinearMap.ker (T - 1)) =

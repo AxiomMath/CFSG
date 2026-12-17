@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co1Block.TwoBD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -40,10 +41,6 @@ theorem C₁_induction
 
 attribute [local instance] triMulAction
 
-theorem conj_mem_of_closure {G : Type*} [Group G] {s : Set G} {K : Subgroup G} (u : G)
-    (hs : ∀ x ∈ s, u * x * u⁻¹ ∈ K) {d : G} (hd : d ∈ Subgroup.closure s) : u * d * u⁻¹ ∈ K :=
-  (Subgroup.closure_le (K.comap (MulAut.conj u).toMonoidHom)).2 hs hd
-
 theorem conjArr_rep {σ g : Array ℕ} {S G : Equiv.Perm (Fin 1365)} (hσ : Rep 1365 σ S)
     (hinv : isInvA 1365 σ (invCand 1365 σ) = true) (hg : Rep 1365 g G) :
     Rep 1365 (conjArr σ g) (S * G * S⁻¹) :=
@@ -53,10 +50,10 @@ theorem bray_conj_mem
     {c : C₁} (hc : ιC c ∈ brayEltsG A₁ twoBD1 twoBBray)
     {d : Equiv.Perm (Fin 1365)} (hd : d ∈ twoBD) : triHom c * d * (triHom c)⁻¹ ∈ twoBD := by
   obtain ⟨r, hr, hrc⟩ :=
-    forall₂_mem_left (rep_brayElts rep_A₁ (centCheck_parts twoB_cent_check).1) hc
+    forall₂_mem_left (rep_brayElts rep_A₁ (centCheck_parts CertificateChecks.KernelCo1B.Cent2045.twoB_cent_check).1) hc
   have hσ := rep_triHom hrc (twoB_tri_parts.2.2.1 r hr)
   obtain ⟨hinv, hsx, hsy⟩ := twoB_tri_parts.2.2.2.2.2.2.2.2.2.2.2.2.2 r hr
-  refine conj_mem_of_closure _ (fun x hx => ?_) hd
+  refine conj_mem_of_forall_mem _ (fun x hx => ?_) hd
   rcases hx with rfl | rfl
   · exact mem_twoBD_of_sift (conjArr_rep hσ hinv rep_x) hsx
   · exact mem_twoBD_of_sift (conjArr_rep hσ hinv rep_y) hsy

@@ -10,24 +10,6 @@ open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private lemma cj_centralizer_singleton_eq {t u h : G} (hh : h * t * h⁻¹ = u) :
-    cj h (centralizer ({t} : Set G)) = centralizer ({u} : Set G) := by
-  ext x
-  rw [mem_cj, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro hx
-    have e1 : u * x = h * (t * (h⁻¹ * x * h)) * h⁻¹ := by rw [← hh]; group
-    have e2 : x * u = h * ((h⁻¹ * x * h) * t) * h⁻¹ := by rw [← hh]; group
-    show x * u = u * x
-    rw [e2, Commute.eq hx, ← e1]
-  · intro hx
-    have e1 : t * (h⁻¹ * x * h) = h⁻¹ * (u * x) * h := by rw [← hh]; group
-    have e2 : (h⁻¹ * x * h) * t = h⁻¹ * (x * u) * h := by rw [← hh]; group
-    show (h⁻¹ * x * h) * t = t * (h⁻¹ * x * h)
-    rw [e2, Commute.eq hx, ← e1]
-
 theorem k18_glob_A {S D W V : Subgroup G} {t u : G}
     (hS : IsSylowIn 2 S (centralizer ({t} : Set G))) (hScard : Nat.card S = 2 ^ 7)
     (hfus : ∃ h : G, h * t * h⁻¹ = u)

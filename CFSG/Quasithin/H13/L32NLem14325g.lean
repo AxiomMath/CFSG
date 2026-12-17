@@ -47,12 +47,12 @@ theorem not_g22 (hO : KGCert.KGSp6Order12096) (h1332 : Stmt13_3_2) (h1352 : A6.S
     simp at this
   obtain ⟨X, hXsub, hX1, hXp, hX60⟩ := C.exists_comp_img h1332 h1352 h1381 h36 h39 hPH hP1 hPp
     (fun X hXsub hX1 hXp hmaps => by
-      have h7 := hseven X (le_of_isSubnormal hXsub) hX1 hXp
+      have h7 := hseven X (IsSubnormal.le hXsub) hX1 hXp
       have hγX := mem_of_subnormal_of_dvd hXsub (by norm_num) h7 h49 hγ₀H hγ₀7
       have hfix := fix_of_maps_card_four C.card_hatV (p := 7) (k := 1) (by norm_num)
         (by norm_num) (by rwa [pow_one]) (fun s hs => hmaps _ hγX s hs)
       exact hw₀0 (hγ₀fix w₀ (hfix w₀ hw₀)))
-  have h7 := hseven X (le_of_isSubnormal hXsub) hX1 hXp
+  have h7 := hseven X (IsSubnormal.le hXsub) hX1 hXp
   have hmemX : ∀ y ∈ Hd, y ^ 7 = 1 → y ∈ X := fun y hy hy7 =>
     mem_of_subnormal_of_dvd hXsub (by norm_num) h7 h49 hy hy7
   set a := a₁ * a₂ with ha
@@ -85,7 +85,7 @@ theorem not_g22 (hO : KGCert.KGSp6Order12096) (h1332 : Stmt13_3_2) (h1352 : A6.S
       · exact hb1 (by rw [← hkb, pow_zero])
       · exact hba (by rw [← hkb, pow_one])
       · exact hba2 (by rw [← hkb])
-  have hcard9 := L32NSet14.card_sup_mul_card_inf hcomm
+  have hcard9 := L32A.TJ1.card_sup_mul_card_inf hcomm
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hoa, hob] at hcard9
   have hEX : Subgroup.zpowers a ⊔ Subgroup.zpowers b ≤ X :=
     sup_le ((Subgroup.zpowers_le).mpr haX) ((Subgroup.zpowers_le).mpr hbX)

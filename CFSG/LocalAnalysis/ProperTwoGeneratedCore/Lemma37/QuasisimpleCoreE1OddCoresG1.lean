@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1OddCoresWords
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -11,16 +14,6 @@ open CFSG.Assembly.Dichotomy
 section General
 
 variable {X : Type} [Group X]
-
-theorem zpow_eq_one_or_self {t : X} (htt : t * t = 1) (n : ℤ) : t ^ n = 1 ∨ t ^ n = t := by
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, htt]
-  obtain ⟨k, rfl | rfl⟩ := Int.even_or_odd' n
-  · exact Or.inl (by rw [zpow_mul, h2, one_zpow])
-  · exact Or.inr (by rw [zpow_add_one, zpow_mul, h2, one_zpow, one_mul])
-
-theorem conj_mul_self_eq_one {s : X} (hs : s * s = 1) (g : X) :
-    g * s * g⁻¹ * (g * s * g⁻¹) = 1 := by
-  rw [show g * s * g⁻¹ * (g * s * g⁻¹) = g * (s * s) * g⁻¹ by group, hs, mul_one, mul_inv_cancel]
 
 theorem exists_of_mem_sup_zpowers [Finite X] {V : Subgroup X} {t : X} (htt : t * t = 1)
     (hVt : ∀ v ∈ V, v * t = t * v) {g : X} (hg : g ∈ V ⊔ Subgroup.zpowers t) :
@@ -34,7 +27,7 @@ theorem exists_of_mem_sup_zpowers [Finite X] {V : Subgroup X} {t : X} (htt : t *
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hle] at hg'
   obtain ⟨v, hv, s, hs, rfl⟩ := hg'
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hs
-  rcases zpow_eq_one_or_self htt n with h | h <;> rw [h]
+  rcases zpow_eq_one_or_eq htt n with h | h <;> rw [h]
   · exact ⟨v, hv, Or.inl (mul_one v)⟩
   · exact ⟨v, hv, Or.inr rfl⟩
 
@@ -95,8 +88,8 @@ theorem e1GBar_commute :
   set r' := τ * r * τ⁻¹ with hr'
   set r'' := τ * r' * τ⁻¹ with hr''
   have hrr : r * r = 1 := hb.caseC3Word_mul_self_eq_one_iff.mpr (by decide)
-  have hr'r' : r' * r' = 1 := conj_mul_self_eq_one hrr τ
-  have hr''r'' : r'' * r'' = 1 := conj_mul_self_eq_one hr'r' τ
+  have hr'r' : r' * r' = 1 := Quasithin.S1421QA17.conj_mul_self hrr τ
+  have hr''r'' : r'' * r'' = 1 := Quasithin.S1421QA17.conj_mul_self hr'r' τ
   have hR := conj_mem_of_mem_e1NBar hτN
   have hr''R : r'' ∈ e1RBar Z u m y x :=
     hR _ (hR r (hb.caseC3Word_mem_e1RBar_iff.mpr (by decide)))

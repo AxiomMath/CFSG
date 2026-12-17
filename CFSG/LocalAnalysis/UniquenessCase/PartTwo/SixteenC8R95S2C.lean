@@ -5,6 +5,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8R95A3
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93j
 import CFSG.SignalizerFunctorTheorem.Inheritance.Diagonal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -76,7 +78,7 @@ theorem r95s_false_of_quot_sl2 {Γ : Type} [Group Γ] [Finite Γ]
       intro y
       obtain ⟨y', rfl⟩ := hφ₁ y
       rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hz) y']
-    rwa [CFSG.SignalizerFunctorTheorem.Diagonal.center_eq_bot hnab, Subgroup.mem_bot] at hc
+    rwa [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab, Subgroup.mem_bot] at hc
   have h60 := CFSG.GroupTheory.nonabelian_simple_order_at_least_sixty hS hnab
   have h4 : 4 ≤ Nat.card F := by
     by_contra h4

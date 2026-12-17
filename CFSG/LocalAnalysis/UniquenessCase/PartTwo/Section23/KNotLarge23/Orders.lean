@@ -24,7 +24,7 @@ theorem card_isSp4 {T : Type} [Group T] {n : ℕ} (h : IsSp4 T n) :
   obtain ⟨-, K, hF, hFin, hK, ⟨e⟩⟩ := hc
   let _inst : Field K := hF
   have := hFin
-  have := charP_two_of_card_eq hK
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [Nat.card_congr e.toEquiv, card_statedProj_statedSp_of_charTwo, hK]
   simp [Finset.prod_Icc_succ_top]
 

@@ -15,22 +15,6 @@ open scoped commutatorElement
 
 universe u
 
-theorem l9_odd_involution_fixed {S : Type u} [Finite S] (τ : S → S) (hτ : ∀ s, τ (τ s) = s)
-    (hodd : Odd (Nat.card S)) : ∃ s, τ s = s := by
-  have : Fintype S := Fintype.ofFinite S
-  have hndvd : ¬ 2 ∣ Fintype.card S := by
-    rw [← Nat.card_eq_fintype_card]
-    intro h
-    have h1 := Nat.odd_iff.1 hodd
-    omega
-  let e : Equiv.Perm S := Function.Involutive.toPerm τ hτ
-  have he : e ^ (2 ^ 1) = 1 := by
-    ext s
-    rw [pow_one, pow_two, Equiv.Perm.mul_apply, Equiv.Perm.one_apply]
-    exact hτ s
-  obtain ⟨s, hs⟩ := Equiv.Perm.exists_fixed_point_of_prime hndvd he
-  exact ⟨s, hs⟩
-
 theorem l9_fibre_odd {P : Type u} [Group P] [Finite P] (Q : Subgroup P) (hQ : IsPGroup 3 Q)
     (v : Q ⧸ frattini Q) :
     Odd (Nat.card {y : Q // (QuotientGroup.mk y : Q ⧸ frattini Q) = v}) := by
@@ -72,8 +56,8 @@ theorem l9_lift_fixed {P : Type u} [Group P] [Finite P] (hP : IsPGroup 3 P) (Q :
       (QuotientGroup.mk (σ s.1) : Q ⧸ frattini Q) = v := by
     intro s
     rw [← hσV s.1, s.2, hv]
-  obtain ⟨a, ha⟩ := l9_odd_involution_fixed
-    (S := {y : Q // (QuotientGroup.mk y : Q ⧸ frattini Q) = v})
+  obtain ⟨a, ha⟩ := ComponentClassification.AschbacherStrongEmbedding.exists_fixed_of_involutive_odd_card
+    (α := {y : Q // (QuotientGroup.mk y : Q ⧸ frattini Q) = v})
     (fun s => ⟨σ s.1, hτmem s⟩) (fun s => Subtype.ext (hσσ s.1))
     (l9_fibre_odd Q (hP.to_subgroup Q) v)
   refine ⟨a.1, a.2, ?_⟩

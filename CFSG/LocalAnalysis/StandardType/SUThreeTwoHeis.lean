@@ -28,7 +28,6 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 import CFSG.Quasithin.Background.A3Structure319
 import CFSG.Quasithin.Background.A3Structure36A
 import CFSG.Quasithin.Background.A3Structure36BAction
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BCase3Base
 import CFSG.Quasithin.Background.A3Structure36BCasesBase
 import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -41,7 +40,6 @@ import CFSG.Quasithin.Background.A3Structure36Base
 import CFSG.Quasithin.Background.A3Structure37Base
 import CFSG.Quasithin.Background.A3Structure37Comm
 import CFSG.Quasithin.Background.A3Structure37Frattini
-import CFSG.Quasithin.Background.A3Structure37KeyBase
 import CFSG.Quasithin.Background.A3Structure37Schur
 import CFSG.Quasithin.Background.A3Structure38Part3
 import CFSG.Quasithin.Background.B1MoreElevenE
@@ -66,8 +64,6 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
 import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
 
 public section
 

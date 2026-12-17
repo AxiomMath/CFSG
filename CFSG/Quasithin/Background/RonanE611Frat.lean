@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127EvenMain
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -26,18 +27,18 @@ theorem frattini_normalizer {H L S : Subgroup G} (hLH : L ≤ H)
   set S' : Subgroup G := S.map (MulAut.conj g).toMonoidHom with hS'def
   have hL' : L.map (MulAut.conj g).toMonoidHom = L := by
     have h1 : CFSG.conjugate L g⁻¹ = L :=
-      BenderBranch.conjugate_eq_iff_mem_normalizer.2 (Subgroup.inv_mem _ hgN)
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2 (Subgroup.inv_mem _ hgN)
     rw [CFSG.conjugate, inv_inv] at h1
     exact h1
   have hS' : IsSylowTwoOf S' L := by
     have h1 : IsSylowTwoOf S' (L.map (MulAut.conj g).toMonoidHom) := F7.isSylowTwoOf_conj hS g
     rw [hL'] at h1
     exact h1
-  have hS0 : IsSylowTwoOf (S.subgroupOf L) ⊤ := isSylowTwoOf_subgroupOf_top_of hS
-  have hS'0 : IsSylowTwoOf (S'.subgroupOf L) ⊤ := isSylowTwoOf_subgroupOf_top_of hS'
-  obtain ⟨l, hl⟩ := L246C127.exists_conj_of_isSylowTwoOf' hS0 hS'0
+  have hS0 : IsSylowTwoOf (S.subgroupOf L) ⊤ := isSylowTwoOf_top_subgroupOf hS
+  have hS'0 : IsSylowTwoOf (S'.subgroupOf L) ⊤ := isSylowTwoOf_top_subgroupOf hS'
+  obtain ⟨l, hl⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hS0 hS'0
   refine ⟨l, l.2, ?_⟩
-  refine mem_normalizer_of_conj_le fun s hs => ?_
+  refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
   have hsS' : g * s * g⁻¹ ∈ S' := ⟨s, hs, rfl⟩
   have hsL : g * s * g⁻¹ ∈ L := hS'.1 hsS'
   have hmem : (⟨g * s * g⁻¹, hsL⟩ : ↥L) ∈ S'.subgroupOf L := hsS'

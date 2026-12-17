@@ -12,6 +12,7 @@ import Certificates.Kernel.VecCert.WordProg
 import CFSG.Certificates.Kernel.Orders.HN.Data.Sel
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.Certificates.Kernel.HN3166.Seed
 
 set_option maxRecDepth 400000
 
@@ -76,7 +77,7 @@ theorem relW_one {w : List ℕ} (h : relW RZ MUL 86 CFSG.KD.OrdHN.ONE w = true) 
         omega
       subst h1
       exact Or.inl hr)).2 (decL w) List.mem_cons_self
-  rw [decL_eq, List.map_map] at hs
+  rw [KernelHN25550.decL_eq, List.map_map] at hs
   exact hs
 
 theorem range_spec {lo : ℕ} :
@@ -107,16 +108,12 @@ theorem word_one {k : ℕ} (hk : k < 127) : ((WZL k).map lm).prod = 1 := by
   rw [Nat.div_add_mod] at h
   exact relW_one h
 
-theorem mul_comm_of_one {d : ℕ} {A B : Matrix (Fin d) (Fin d) (ZMod 5)} (h : A * B = 1) :
-    B * A = 1 :=
-  mul_eq_one_comm.mp h
-
 theorem word_root {k g : ℕ} (hk : k < 127) (hg : g < 86) {u : List ℕ} (hu : WZL k = u ++ [2 * g]) :
     (u.map lm).prod = Mr g := by
   have h := word_one hk
   rw [hu, List.map_append, List.prod_append, List.map_singleton, List.prod_singleton,
     lm_eq, ite_eq_right (by omega : ¬ 2 * g % 2 = 1), Nat.mul_div_cancel_left g (by norm_num)] at h
-  have h2 : Mi g * Mr g = 1 := mul_comm_of_one (pair g hg)
+  have h2 : Mi g * Mr g = 1 := KernelHN25550.mul_comm_of_one (pair g hg)
   calc (u.map lm).prod = (u.map lm).prod * (Mi g * Mr g) := by rw [h2, mul_one]
     _ = Mr g := by rw [← mul_assoc, h, one_mul]
 

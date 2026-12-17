@@ -4,6 +4,9 @@ public import CFSG.GH74.Generic.BProg.B2.T1G2
 public import CFSG.GH74.Generic.BProg.B2.T1One
 public import CFSG.GH74.Generic.BProg.B2.T1Uniq
 public import CFSG.GH74.Generic.BProg.B2.Thm2Done
+import CFSG.Shared.GH74.Generic.BProg.B2.GenLocU4Ext
+import CFSG.Shared.GH74.Generic.BProg.B2.GenLocU4OutGenExt
+import CFSG.Shared.GH74.Generic.BProg.B2.GenLocU4Q2s
 
 public section
 
@@ -26,10 +29,10 @@ theorem listedWeakSigMinFamG5_proved
       · exact genProp_psu3_seven h7 hJ
       · exact GenLocU3Small.genProp_psu3_five_nine (Or.inr h9) hJ
   have hl4 : ∀ (J : Type) [Group J] [Finite J], IsQuasisimple J → TA7.PuL4m J → WeakSig2NormG4 J :=
-    fun _ _ _ hq h => weakSig2NormG4_puL4m thm2Done_extStmt thm2Done_quatStmt thm2Done_outerStmt hq h
+    fun _ _ _ hq h => weakSig2NormG4_puL4m B3.S3T2A7Loc.su4ExtStmt B3.S3T2A7Loc.su4QuatStmt B3.S3T2A7Loc.su4OuterStmt hq h
   have hs1 : ∀ (J : Type) [Group J] [Finite J], IsQuasisimple J → QShape1 J → WeakSig2NormG4 J :=
     fun _ _ _ hq h => weakSig2NormG4_qShape1 (fun _ _ _ hF4 => genLoc4_sl4_lin_all hF4)
-      thm2Done_extStmt thm2Done_quatStmt thm2Done_outerStmt hq h
+      B3.S3T2A7Loc.su4ExtStmt B3.S3T2A7Loc.su4QuatStmt B3.S3T2A7Loc.su4OuterStmt hq h
   have hs3 : ∀ (J : Type) [Group J] [Finite J], IsQuasisimple J → QShape3 J → WeakSig2NormG4 J :=
     fun J _ _ hq h => weakSig2NormG4_qShape3 hL5 hU hq h
   have hp3 : ∀ (J : Type) [Group J] [Finite J], IsQuasisimple J → IsSimpleGroup J → QShape3 J →

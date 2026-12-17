@@ -15,16 +15,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem s16c1610_dParam_three : dParam 3 = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  unfold dParam
-  exact orderOf_eq_prime (by decide) (by decide)
-
-theorem s16c1610_dParam_seven : dParam 7 = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  unfold dParam
-  exact orderOf_eq_prime (by decide) (by decide)
-
 theorem s16c1610_dParam_le_mParam {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w ^ 2 = 1) {A X : Subgroup (MulAut W)} {p : ℕ} (hp : p = 3 ∨ p = 7)
     (_hXA : X ≤ A) (hXn : ∀ g ∈ A, ∀ x ∈ X, g * x * g⁻¹ ∈ X) (hXp : Nat.card X = p)
@@ -73,23 +63,16 @@ theorem s16c1610_dParam_le_mParam {W : Type} [CommGroup W] [Finite W]
   have hmain : (⊤ : Subgroup W) ≤ fixV (Subgroup.zpowers t) ∨
       dParam p ≤ E3.mQuot (⊤ : Subgroup W) (⊤ ⊓ fixV (Subgroup.zpowers t)) := by
     rcases hp with rfl | rfl
-    · rw [s16c1610_dParam_three] at hrkI ⊢
+    · rw [s16n9b_dParam_three] at hrkI ⊢
       exact s16c167_oe3 hW ha htt hta hIa hIt hfixI (by omega)
-    · rw [s16c1610_dParam_seven] at hrkI ⊢
+    · rw [s16n9b_dParam_seven] at hrkI ⊢
       exact s16c167_oe7 hW ha htt hta hIa hIt hfixI (by omega)
   rcases hmain with h | h
   · exfalso
     apply ht1
     ext x
-    exact (mem_fixV_zpowers t x).mp (h (Subgroup.mem_top x))
+    exact (ASVolI.ChH.mem_fixV_zpowers t x).mp (h (Subgroup.mem_top x))
   · rwa [hq] at h
-
-omit [Finite G] in
-private lemma s16c1610_mkTil_bot_injective {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil (⊥ : Subgroup G) V hV) :=
-  fun _ _ hxy =>
-    IntMod.val_injective
-      (mul_inv_eq_one.1 (Subgroup.mem_bot.1 ((mkTil_eq_iff ⊥ V hV _ _).1 hxy)))
 
 private theorem s16c1610_fixV_invariant {W : Type*} [CommGroup W]
     {A Y : Subgroup (MulAut W)} (hYA : Y ≤ A) (hN : (Y.subgroupOf A).Normal) :
@@ -228,7 +211,7 @@ theorem s16c1610_fixV_eq_bot (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h
           obtain ⟨x₁, rfl⟩ := mkTil_surjective ⊥ V h.isElemAbelian s₁
           obtain ⟨x₂, rfl⟩ := mkTil_surjective ⊥ V h.isElemAbelian s₂
           have hx12 : x₁ * x₂ = IntMod.mk h.isElemAbelian ⟨v, hv⟩ :=
-            s16c1610_mkTil_bot_injective h.isElemAbelian (by rw [map_mul]; exact hss)
+            s16c167_mkTil_bot_injective h.isElemAbelian (by rw [map_mul]; exact hss)
           have hx₁ : x₁.val ∈ V₁ :=
             (mem_preTil ⊥ V h.isElemAbelian S₁).2 ⟨x₁, rfl, hs₁⟩
           have hx₂ : x₂.val ∈ V₂ :=
@@ -267,12 +250,12 @@ theorem s16c1610_fixV_eq_bot (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h
   · exact s15_Kbar_fixV_eq_bot_of_ne_bot h hV₀ hYM hYn hY
 
 theorem s16c1610_k_lt_dParam_seven (D : Data G) : D.k < dParam 7 := by
-  rw [s16c1610_dParam_seven]
-  exact lt_of_le_of_lt (s16c167_k_le_two D) (by norm_num)
+  rw [s16n9b_dParam_seven]
+  exact lt_of_le_of_lt (TwelveSeven.k_le_two D) (by norm_num)
 
 theorem s16c1610_k_lt_dParam_three (D : Data G) (hSg : UC6S846.SigmaStd D)
     (h1219 : D.sig = D.sig1) (h3 : 3 ∈ D.sig) : D.k < dParam 3 := by
-  rw [s16c1610_dParam_three, Data.k_eq_one_of_three_mem D hSg h1219 h3]
+  rw [s16n9b_dParam_three, s16c13beta_main_k_eq_one D hSg h1219 h3]
   norm_num
 
 theorem s16c1610_k_lt_mBar_of_normal_prime (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D)
@@ -315,14 +298,14 @@ theorem s16c1610_out10_of_normal_prime (D : Data G) (hx : DataExt D) (h61 : UC6.
   have hkm := s16c1610_k_lt_mBar_of_normal_prime D hx h61 h127 h1214 h hp hkp hXM hXcard
     hXnorm hrk
   have hpk : 2 ^ (D.k + 1) - 1 ≤ p := by
-    have hk2 := s16c167_k_le_two D
+    have hk2 := TwelveSeven.k_le_two D
     rcases hp with rfl | rfl
-    · rw [s16c1610_dParam_three] at hkp
+    · rw [s16n9b_dParam_three] at hkp
       have : D.k = 1 := by
-        rcases s16c1610_k_cases D with h1 | h1 <;> omega
+        rcases s15_Thirteen_k_cases D with h1 | h1 <;> omega
       rw [this]
       norm_num
-    · rw [s16c1610_dParam_seven] at hkp
+    · rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16n9b_dParam_seven] at hkp
       have : D.k + 1 ≤ 3 := by omega
       calc 2 ^ (D.k + 1) - 1 ≤ 2 ^ 3 - 1 :=
             Nat.sub_le_sub_right (Nat.pow_le_pow_right (by norm_num) this) 1

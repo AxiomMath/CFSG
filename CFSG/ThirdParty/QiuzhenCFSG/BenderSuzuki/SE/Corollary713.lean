@@ -7,6 +7,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma312
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.RankOne
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbeddingOddCore
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 namespace CFSG
 end CFSG
@@ -49,22 +50,6 @@ namespace CFSG.BenderSuzuki
 open PFAppendixIII PFchapter1section1
 
 universe u
-
-/-- Every involution of `F` lies in the copy of `⟨I(F)⟩` embedded in the
-ambient group. -/
-public theorem involution_mem_involutionCoreIn
-    {X : Type u} [Group X] {F : Subgroup X} {x : X}
-    (hxF : x ∈ F) (hx : IsInvolution x) :
-    x ∈ involutionCoreIn F := by
-  rw [involutionCoreIn, Subgroup.mem_map]
-  refine ⟨⟨x, hxF⟩, ?_, rfl⟩
-  rw [involutionCore_eq_closure]
-  apply Subgroup.subset_closure
-  exact ⟨by
-    intro h
-    exact hx.ne_one (congrArg Subtype.val h), by
-    apply Subtype.ext
-    exact hx.sq_eq_one⟩
 
 /-- The embedded involution core of a subgroup is contained in that subgroup. -/
 public theorem involutionCoreIn_le
@@ -488,20 +473,6 @@ public theorem center_le_normal_of_quotient_center_eq_bot
   have hqz_one : q z = 1 := by simpa using hqz
   exact (QuotientGroup.eq_one_iff z).mp hqz_one
 
-/-- A noncommutative simple group is centerless. -/
-public theorem center_eq_bot_of_isSimpleGroup_of_not_commutative
-    {G : Type u} [Group G] (hsimple : IsSimpleGroup G)
-    (hnoncommutative : ¬ ∀ x y : G, x * y = y * x) :
-    Subgroup.center G = ⊥ := by
-  let : IsSimpleGroup G := hsimple
-  rcases (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G)) with hcenter | hcenter
-  · exact hcenter
-  · exfalso
-    apply hnoncommutative
-    intro x y
-    have hx : x ∈ Subgroup.center G := by rw [hcenter]; simp
-    exact (Subgroup.mem_center_iff.mp hx y).symm
-
 /-- Checked solvable-case glue after Lemma 3.12 has supplied the unique
 involution of `M ∩ F°`. -/
 public theorem corollary713_solvable_of_unique_core_involution
@@ -642,7 +613,7 @@ public theorem involutionCore_orbit_iff_of_frattini_factorization
   apply inOrbit_iff_of_eq_mul_pointStabilizer
     F (involutionCoreIn F) (QuotientGroup.mk 1) omega
       (involutionCoreIn_le F)
-  simpa [baseCoset_stabilizer M] using hfrattini
+  simpa [MulAction.stabilizer_quotient M] using hfrattini
 
 /-- Frattini's argument inside `F`: normalizer control for a Sylow `2`-subgroup
 of `F°` gives the literal source factorization `F = F° (F ∩ M)`. -/
@@ -746,7 +717,7 @@ public theorem corollary713_nonsolvable_of_structure
     involutionCoreIn_frattini_factorization M F hfrattiniNormalizer
   have hquotient_center : Subgroup.center
       (involutionCoreIn F ⧸ twoPrimeCore (involutionCoreIn F)) = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_of_not_commutative
+    center_eq_bot_of_isSimpleGroup'
       hbender.isSimple hbender.not_commutative
   have hcenter_le_core : Subgroup.center (involutionCoreIn F) ≤
       twoPrimeCore (involutionCoreIn F) :=

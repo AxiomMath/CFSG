@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.MarkingSmall
 public import CFSG.Adapters.StatedPSLTwoSeven
 public import CFSG.GH74.KGroups.PSL2
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCatalog
+import CFSG.Adapters.StatedPSLTwoNine
 
 public section
 
@@ -133,7 +134,7 @@ theorem filter_W4Plus {X : Type} [Group X] [IsSimpleGroup X] (hX : CFSG.Blueprin
       have hsc : StatedClassicalModel X .PSL 2 3 2 :=
         LieModel.statedClassicalModel_of_ne_zero (by decide) hm
       exact Or.inl ⟨6, by norm_num, by norm_num,
-        CFSG.StandardType.nonempty_alternatingGroup_of_psl_two_nine hsc⟩
+        Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine hsc⟩
     ·
       have h60 : Nat.card X = 60 := by
         rw [hc]

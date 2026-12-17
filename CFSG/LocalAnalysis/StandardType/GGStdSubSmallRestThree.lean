@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRestThreeVac
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -21,10 +22,6 @@ theorem ggStdSubSmallInputOn_rest2_of_rest3
     · by_cases h2 : lab.tag = .twF4
       · exact Or.inl (Or.inr h2)
       · exact Or.inr ⟨hR, h1, h2⟩
-
-theorem two_pow_sq_sub_one_eq (n : ℕ) : (2 ^ n) ^ 2 - 1 = (2 ^ n + 1) * (2 ^ n - 1) := by
-  have h := Nat.sq_sub_sq (2 ^ n) 1
-  rwa [one_pow] at h
 
 theorem ggStdSubSmallRest3Label_cases {p : ℕ} {lab : LargeEvenLabel} (hp : p.Prime)
     (hlab : LargeEvenInLambda2 lab) (h : GGStdSubSmallRest3Label p lab)
@@ -109,7 +106,7 @@ theorem ggStdSubSmallRest3Label_cases {p : ℕ} {lab : LargeEvenLabel} (hp : p.P
       · exact Dvd.dvd.mul_right h _
       · exact Dvd.dvd.mul_left h _
     · rcases hs' with h | h
-      · have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn1 h
+      · have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn1 h
         have h4 : ¬ p ∣ 3 + 1 := fun h4 => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
           (hp.dvd_of_dvd_pow (show p ∣ 2 ^ 2 by simpa using h4)))
         exact hU ⟨⟨Or.inr ⟨rfl, rfl⟩, h⟩, h4, Or.inr le_rfl⟩

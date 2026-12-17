@@ -11,7 +11,6 @@ public import CFSG.LieType.BorelTits.Suzuki
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import Certificates.Certificate113
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.Foundations
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LieType.Ree.SuzukiSimple
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTransport
@@ -28,6 +27,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.PerfectOuterInjection
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -74,7 +75,7 @@ theorem outer_solvable_of_fusionIsBenderGroup {X : Type} [Group X]
           (CFSG.Assembly.LowTwoRank.StatedSU 3 (2 ^ f) (GaloisField 2 (2 * f))) :=
       MulEquiv.refl _
     have hmodel : CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSU 3 2 f :=
-      ⟨CFSG.ShultStronglyClosedTI.unitaryCover_psu_admissible f hf, GaloisField 2 (2 * f),
+      ⟨RankTwoShapes.statedLieAdmissible_PSU_three_two f hf, GaloisField 2 (2 * f),
         inferInstance, inferInstance, hc,
         ⟨(e.trans (CFSG.ShultStronglyClosedTI.glaSUCanonicalEquivNative f).symm).trans eC⟩⟩
     exact (LocalAnalysis.ComponentInitial.UnitaryHigher.unitary_classical_model_schreier hmodel).2
@@ -121,13 +122,13 @@ theorem componentSchreier_of_localComponentRecognition
       rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure, inf_comm] at h
       rwa [inf_eq_left.mpr hM] at h
     have hlayer := CFSG.layer_eq_bot_of_isCharacteristicP (Subgroup.centralizer ({v} : Set G)) 2
-      (EscapingLocal.isCharacteristicP_of_charTwo hchar)
+      (Quasithin.Ch3E213M.isCharacteristicP_of_charTwo hchar)
     have h1 : K.subgroupOf (Subgroup.centralizer ({v} : Set G)) ≤
         CFSG.layer (Subgroup.centralizer ({v} : Set G)) := le_sSup hK.2
     rw [hlayer, le_bot_iff] at h1
     exact (Subgroup.nontrivial_iff_ne_bot _).mp
       (CFSG.LocalCores.isQuasisimple_nontrivial hK.2.1) h1
-  · obtain ⟨S, hS, hUS⟩ := EscapingLocal.exists_isSylowTwoOf_ge hUC hUp
+  · obtain ⟨S, hS, hUS⟩ := Quasithin.Loc442Q.exists_sylowTwo_ge hUC hUp
     obtain ⟨hsimple, hnonab, hbender, -⟩ := hrec G T M U z hd v hv hv1 hM S hS hUS K hK
     have : Group.IsSolvable (Outer K) :=
       ComponentEmbedding.outer_solvable_of_fusionIsBenderGroup hbender

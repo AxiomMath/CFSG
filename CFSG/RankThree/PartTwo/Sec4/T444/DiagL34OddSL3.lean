@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagL34OddGL2
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -130,39 +131,6 @@ theorem not_two_dvd_card_embSL_range_index (hK : Odd (Nat.card K)) :
   exact Nat.not_even_iff_odd.2 h2 ∘ even_iff_two_dvd.2
 
 end Index
-
-theorem exists_conj_map_le_sylow_aux {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (P : Sylow p G) {E : Subgroup G} (hE : IsPGroup p E) :
-    ∃ c : G, E.map (MulAut.conj c).toMonoidHom ≤ (P : Subgroup G) := by
-  obtain ⟨Q, hEQ⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G P Q
-  refine ⟨g⁻¹, ?_⟩
-  rintro _ ⟨x, hx, rfl⟩
-  have hxQ : x ∈ ((g • P : Sylow p G) : Subgroup G) := by rw [hg]; exact hEQ hx
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at hxQ
-  obtain ⟨s, hs, hsx⟩ := hxQ
-  rw [MulAut.smul_def, MulAut.conj_apply] at hsx
-  have : (MulAut.conj g⁻¹).toMonoidHom x = s := by
-    rw [← hsx]; simp; group
-  rw [this]; exact hs
-
-theorem exists_conj_le_of_not_dvd_index {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (M : Subgroup G) (hM : ¬ p ∣ M.index) {R : Subgroup G} (hR : IsPGroup p R) :
-    ∃ c : G, R.map (MulAut.conj c).toMonoidHom ≤ M := by
-  obtain ⟨S0⟩ : Nonempty (Sylow p M) := inferInstance
-  set S1 : Subgroup G := (S0 : Subgroup M).map M.subtype with hS1def
-  have hS1 : IsPGroup p S1 := S0.isPGroup.map M.subtype
-  have hidx : ¬ p ∣ S1.index := by
-    rw [hS1def, Subgroup.index_map_subtype]
-    intro h
-    rcases (Nat.Prime.dvd_mul Fact.out).mp h with h | h
-    · exact S0.not_dvd_index h
-    · exact hM h
-  obtain ⟨c, hc⟩ := exists_conj_map_le_sylow_aux (hS1.toSylow hidx) hR
-  refine ⟨c, hc.trans ?_⟩
-  rw [IsPGroup.toSylow_coe]
-  rintro _ ⟨x, -, rfl⟩
-  exact x.2
 
 theorem exists_injective_gl2 {K : Type*} [Field K] [Finite K] (hK : Odd (Nat.card K))
     {S : Type*} [Group S] (hS : IsPGroup 2 S) (τ : S →* Matrix.SpecialLinearGroup (Fin 3) K)

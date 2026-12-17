@@ -530,3 +530,14 @@ theorem card_Fi22 :
   rw [Nat.card_congr fi22EquivJ.toEquiv, card_J]
 
 end CFSG.Sporadic.Fi22
+
+end
+
+namespace CFSG.EvenSporadicStandard.Induction.Fi
+open CFSG.Blueprint
+open CFSG.Blueprint.NativeSporadic
+set_option linter.unusedSectionVars false
+
+public theorem fi22_card : Nat.card (Carrier .Fi22) = 64561751654400 := CFSG.Sporadic.Fi22.card_Fi22
+
+end CFSG.EvenSporadicStandard.Induction.Fi

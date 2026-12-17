@@ -69,25 +69,6 @@ private theorem s16t3_card_statedSL_one {K : Type} [Field K] [Finite K]
     ← Nat.card_eq_fintype_card, hK]
   norm_num
 
-private theorem s16t3_card_statedSL_two {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) : Nat.card (StatedSL 2 K) = 6 := by
-  rw [CFSG.Open.StatedAPI.card_statedSL_two K, hK]
-  norm_num
-
-private theorem s16t3_card_statedSL_six {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) : Nat.card (StatedSL 6 K) = 20158709760 := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [CFSG.Open.StatedAPI.card_statedSL, Matrix.card_SL_field, Fin.prod_univ_six,
-    ← Nat.card_eq_fintype_card, hK]
-  rfl
-
-private theorem s16t3_card_statedSL_seven {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 2) : Nat.card (StatedSL 7 K) = 163849992929280 := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [CFSG.Open.StatedAPI.card_statedSL, Matrix.card_SL_field, Fin.prod_univ_seven,
-    ← Nat.card_eq_fintype_card, hK]
-  rfl
-
 theorem s16t3_val_card_sl {X : Type} [Group X] [Finite X] (_hq : CFSG.Open.IsQuasisimple X)
     {n : ℕ} (hX : IsSLn X n 1) (hn : n < 8) :
     (∀ p : ℕ, p.Prime → 5 ≤ p → ¬ p ^ 3 ∣ Nat.card X) ∧
@@ -106,7 +87,7 @@ theorem s16t3_val_card_sl {X : Type} [Group X] [Finite X] (_hq : CFSG.Open.IsQua
   · rw [hcard, s16t3_card_statedSL_one hK2]
     exact ⟨s16t3_not_pow_three_dvd 1 (by norm_num [s16t3_M]),
       fun h => by norm_num at h⟩
-  · rw [hcard, s16t3_card_statedSL_two hK2]
+  · rw [hcard, GroupTheory.card_statedSL_two_eq_six_ba3s hK2]
     exact ⟨s16t3_not_pow_three_dvd 6 (by norm_num [s16t3_M]),
       fun h => by norm_num at h⟩
   · rw [hcard, CFSG.Open.StatedAPI.card_statedSL_three_of_card_eq_two hK2]
@@ -118,10 +99,10 @@ theorem s16t3_val_card_sl {X : Type} [Group X] [Finite X] (_hq : CFSG.Open.IsQua
   · rw [hcard, CFSG.Open.StatedAPI.card_statedSL_five_of_card_eq_two hK2]
     exact ⟨s16t3_not_pow_three_dvd 9999360 (by norm_num [s16t3_M]),
       fun h => by norm_num at h⟩
-  · rw [hcard, s16t3_card_statedSL_six hK2]
+  · rw [hcard, s16t3_cardSL_six hK2]
     exact ⟨s16t3_not_pow_three_dvd 20158709760 (by norm_num [s16t3_M]),
       fun _ => Or.inl hXmem⟩
-  · rw [hcard, s16t3_card_statedSL_seven hK2]
+  · rw [hcard, s16t3_cardSL_seven hK2]
     exact ⟨s16t3_not_pow_three_dvd 163849992929280 (by norm_num [s16t3_M]),
       fun _ => Or.inr hXmem⟩
 

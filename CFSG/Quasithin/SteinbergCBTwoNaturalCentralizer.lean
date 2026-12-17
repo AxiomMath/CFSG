@@ -43,6 +43,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -161,7 +162,7 @@ theorem exists_blockMap_of_mem_centralizer [FiniteDimensional (ZMod 2) V]
       ∃ a : ZMod 2, p ∘ₗ (φ : (V × V) →ₗ[ZMod 2] (V × V)) ∘ₗ q = a • LinearMap.id := by
     intro p q hp hq
     refine exists_eq_smul_id_of_commute hV fun g v => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [hq, hc, hp]
   have hfst : ∀ (g : V ≃ₗ[ZMod 2] V) (y : V × V),
       LinearMap.fst (ZMod 2) V V (diagHom g y) = g (LinearMap.fst (ZMod 2) V V y) :=
@@ -188,7 +189,7 @@ theorem exists_blockMap_of_mem_centralizer [FiniteDimensional (ZMod 2) V]
   have eb := congrArg (fun f : V →ₗ[ZMod 2] V => f x.2) hb
   have ec := congrArg (fun f : V →ₗ[ZMod 2] V => f x.1) hc'
   have ed := congrArg (fun f : V →ₗ[ZMod 2] V => f x.2) hd
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.smul_apply,
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.smul_apply,
     LinearMap.id_apply, LinearMap.fst_apply, LinearMap.snd_apply] at ea eb ec ed
   rw [blockMap_apply]
   change φ x = _
@@ -236,10 +237,6 @@ theorem blockHom_injective [Nontrivial V] : Function.Injective (blockHom (V := V
 theorem involution_cases_gl_two : ∀ C : Matrix (Fin 2) (Fin 2) (ZMod 2), C * C = 1 → C ≠ 1 →
     C = !![0, 1; 1, 0] ∨ C = !![1, 1; 0, 1] ∨ C = !![1, 0; 1, 1] := by
   decide
-
-theorem nat_card_gl_two_two : Nat.card (GL (Fin 2) (ZMod 2)) = 6 := by
-  rw [Matrix.card_GL_field, ZMod.card, Fin.prod_univ_two]
-  rfl
 
 theorem exists_linearEquiv_apply_eq [FiniteDimensional (ZMod 2) V] {v w : V} (hv : v ≠ 0)
     (hw : w ≠ 0) : ∃ g : V ≃ₗ[ZMod 2] V, g v = w := by
@@ -317,7 +314,7 @@ theorem nq_two_natural_binary_space_centralizer [FiniteDimensional (ZMod 2) V] {
     fun B hBC hB2 hB1 => ?_⟩
   have hcardC : Nat.card (centralizer ((diagHom (V := V)).range :
       Set ((V × V) ≃ₗ[ZMod 2] (V × V)))) = 6 := by
-    rw [← range_blockHom_eq_centralizer hV2, ← nat_card_gl_two_two]
+    rw [← range_blockHom_eq_centralizer hV2, ← natCard_GL_two]
     exact (Nat.card_congr (MonoidHom.ofInjective blockHom_injective).toEquiv).symm
   have hcardB : Nat.card B = 2 := by
     obtain ⟨m, hm⟩ := hB2.exists_card_eq

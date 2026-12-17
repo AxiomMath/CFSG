@@ -372,7 +372,7 @@ theorem chain_frame_E7_3 {T₁ T₂ T₃ T₄ T₅ RM : Subgroup M₇}
         exact ⟨cc, hcc⟩)
   · exact chain_last3 hRM isRoot_chG5b hc₅1 hc₅2 hc₅3 hc₅4 hc₅5 hM1 hM2 hM3 hM4 hM5
       (L := [0, 2, 4, 5, 6]) (by simp) (by simp) chLam3b_J chLam3b_B chLam3b_ker ch_cut3b
-      chG3_even_J3b chG4_even_J3b chG5b_even_J3b
+      CFSG.ClassicalInvolution.Q3.Q3W.chG3_even_J2 CFSG.ClassicalInvolution.Q3.Q3W.chG4_even_J2 chG5b_even_J3b
       (fun δ hδ h1 h2 h3 h4 h5 => by
         obtain ⟨cc, -, hcc⟩ := ch_regular_b δ hδ h1 h2 h3 h4 h5
         exact ⟨cc, hcc⟩)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLinHeisMix
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLinHeisTop
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,13 +12,6 @@ open Module CFSG.RankThree.PartOne.KCLinPlane
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
 variable {p : ℕ} [NeZero p] {f : ZMod p → Module.End K V} {t ti : Module.End K V} {c₀ : K}
-
-omit [NeZero p] in
-theorem two_ne_zero_zmod [Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h1 : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h1
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1 h1)
 
 theorem eq_top_of_heisData [Fact p.Prime] [FiniteDimensional K V] [Nontrivial V] (hp2 : p ≠ 2)
     (H : HeisData p f t ti c₀) (hdim : ∀ j, 2 ≤ finrank K (LinearMap.range (f j)))
@@ -34,7 +28,7 @@ theorem eq_top_of_heisData [Fact p.Prime] [FiniteDimensional K V] [Nontrivial V]
     rwa [zero_add, ZMod.natCast_zmod_val] at this
   refine eq_top_of_peel f H.idem H.orth H.sum hdim G hG hsupp ?_
   intro r s hrs
-  have h2 := two_ne_zero_zmod (p := p) hp2
+  have h2 := two_ne_zero_of_ne_two (p := p) hp2
   set j : ZMod p := (r + s) / 2 with hjdef
   have hj2 : 2 * j = r + s := by rw [hjdef]; field_simp
   have hjr : j ≠ r := by

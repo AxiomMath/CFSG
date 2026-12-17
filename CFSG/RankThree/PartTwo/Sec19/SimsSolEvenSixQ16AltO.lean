@@ -3,7 +3,6 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixQ16AltFix
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixLen2
 import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixQ16Mod
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.CGT.A8S.N0EnumInputs
 public import CFSG.CGT.PushingUp.BenderBridge
 public import CFSG.CGT.PushingUp.BlockOrder
@@ -35,6 +34,8 @@ public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixDefs
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixAlt
 import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenSixST
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+public import Certificates.Certificate7014
 
 public section
 
@@ -154,10 +155,6 @@ omit [Finite Γ] in
 theorem theta_comm {x y : Γ} (hx : x ∈ O) (hy : y ∈ O) : θ (x * y * x⁻¹ * y⁻¹) = 1 := by
   rw [map_mul, map_mul, map_mul, map_inv, map_inv, V0_comm (H.mem_V0 hx) (H.mem_V0 hy)]
   group
-
-omit [Finite Γ] H in
-theorem comm_mem {x y : Γ} (hx : x ∈ O) (hy : y ∈ O) : x * y * x⁻¹ * y⁻¹ ∈ O :=
-  O.mul_mem (O.mul_mem (O.mul_mem hx hy) (O.inv_mem hx)) (O.inv_mem hy)
 
 omit [Finite Γ] in
 theorem conj_comm_mem {o q : Γ} (ho : o ∈ O) (hq : θ q = 1) :
@@ -321,7 +318,7 @@ theorem kap_mul_left {x x' y : Γ} (hx : x ∈ O) (hx' : x' ∈ O) (hy : y ∈ O
     rw [map_mul, map_mul, map_inv, hA]
     group
   rw [e, H.pi.mul _ _ hC hB, H.pi.conj x _ hA]
-  have hw := barAct_sub_mem_zPerp (H.mem_V0 hx) (H.card_W.2 _ (OData.comm_mem hx' hy) hA)
+  have hw := barAct_sub_mem_zPerp (H.mem_V0 hx) (H.card_W.2 _ (comm_mem_self hx' hy) hA)
   have e2 : barAct (θ x) (p (x' * y * x'⁻¹ * y⁻¹)) + p (x * y * x⁻¹ * y⁻¹) -
       (p (x * y * x⁻¹ * y⁻¹) + p (x' * y * x'⁻¹ * y⁻¹)) =
       barAct (θ x) (p (x' * y * x'⁻¹ * y⁻¹)) - p (x' * y * x'⁻¹ * y⁻¹) := by
@@ -341,7 +338,7 @@ theorem kap_mul_right {x y y' : Γ} (hx : x ∈ O) (hy : y ∈ O) (hy' : y' ∈ 
     rw [map_mul, map_mul, map_inv, hA]
     group
   rw [e, H.pi.mul _ _ hB hC, H.pi.conj y _ hA]
-  have hw := barAct_sub_mem_zPerp (H.mem_V0 hy) (H.card_W.2 _ (OData.comm_mem hx hy') hA)
+  have hw := barAct_sub_mem_zPerp (H.mem_V0 hy) (H.card_W.2 _ (comm_mem_self hx hy') hA)
   have e2 : p (x * y * x⁻¹ * y⁻¹) + barAct (θ y) (p (x * y' * x⁻¹ * y'⁻¹)) -
       (p (x * y * x⁻¹ * y⁻¹) + p (x * y' * x⁻¹ * y'⁻¹)) =
       barAct (θ y) (p (x * y' * x⁻¹ * y'⁻¹)) - p (x * y' * x⁻¹ * y'⁻¹) := by
@@ -433,7 +430,7 @@ theorem kap_b1_b2 {o₁ o₂ : Γ} (ho₁ : o₁ ∈ O) (ho₂ : o₂ ∈ O) (h�
   have h4 := H.p_comm_symm ho₁ ho₂
   rw [h3, h4] at h2
   rw [hp] at h1
-  have hw : p (o₁ * o₂ * o₁⁻¹ * o₂⁻¹) ∈ zPerp := H.card_W.2 _ (OData.comm_mem ho₁ ho₂) hθc
+  have hw : p (o₁ * o₂ * o₁⁻¹ * o₂⁻¹) ∈ zPerp := H.card_W.2 _ (comm_mem_self ho₁ ho₂) hθc
   have h5 := Zs.add_mem h1 h2
   have h6 : barAct c3 (p (o₁ * o₂ * o₁⁻¹ * o₂⁻¹)) - p (o₁ * o₂ * o₁⁻¹ * o₂⁻¹) ∈ Zs := by
     convert h5 using 1

@@ -11,33 +11,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-private theorem s16h_e3_l3_isPSL_of_isSLn {X : Type} [Group X] (h : IsSLn X 3 1) :
-    IsPSL 3 2 1 X := by
-  classical
-  obtain ⟨K, hF, hfin, hcard, ⟨e⟩⟩ := h
-  let : Field K := hF
-  let : Finite K := hfin
-  have hcardK : Nat.card K = 2 := by simpa using hcard
-  have hsubsing : Subsingleton Kˣ := by
-    have hlt : Nat.card Kˣ < Nat.card K := natCard_units_lt K
-    rw [hcardK] at hlt
-    have hle : Nat.card Kˣ ≤ 1 := by omega
-    have : Fintype K := Fintype.ofFinite K
-    rw [Nat.card_eq_fintype_card] at hle
-    exact Fintype.card_le_one_iff_subsingleton.mp hle
-  have hscal : StatedScalars (Fin 3) K = ⊥ := by
-    rw [eq_bot_iff]
-    rintro A ⟨c, -, rfl⟩
-    rw [Subgroup.mem_bot]
-    rw [Subsingleton.elim c 1, map_one]
-  have hsub : (StatedScalars (Fin 3) K).subgroupOf (StatedSL 3 K) = ⊥ := by
-    rw [hscal]; simp
-  refine ⟨⟨Nat.prime_two, le_rfl, by norm_num, by decide, by decide⟩, K, hF, hfin, hcard,
-    ⟨?_⟩⟩
-  refine e.trans ?_
-  exact ((QuotientGroup.quotientMulEquivOfEq hsub).trans
-    (QuotientGroup.quotientBot (G := ↥(StatedSL 3 K)))).symm
-
 omit [Finite W] in
 private theorem s16h_e3_l3_secHom_inj_on_L {U Z : Subgroup W} {L X : Subgroup (MulAut W)}
     (_hLX : L ≤ X) (hXU : X ≤ stabSub U) (hXZ : X ≤ stabSub Z)

@@ -526,7 +526,7 @@ theorem original_two_element_linear [Finite F]
     (g : Gamma F Sigma) (hg : ∃ k : ℕ, g ^ 2 ^ k = 1) :
     g ∈ gammaLinear F Sigma := by
   apply two_element_mem_of_odd_index (gammaLinear F Sigma) _ g hg
-  rwa [CFSG.Wreathed.CentralTwoPowerFieldLift.gammaLinear_index]
+  rwa [Semidihedral.FixedFieldCentralizer.gammaLinear_index]
 
 theorem original_kernel_card (n : ℕ) (S : Sylow 2 H) (e : S ≃* Wreath (2 ^ n))
     {Q : Type u} [Group Q] (pi : H →* Q) (hker : pi.ker = modelCenter S e) :

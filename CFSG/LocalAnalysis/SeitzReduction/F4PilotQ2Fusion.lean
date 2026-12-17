@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2FusionTwoCentral
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OuterTwoExceptional
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotClassRepsCenter
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -249,7 +250,7 @@ theorem mem_range_conj_of_mem_diagonalFieldActors_two {τ : Tag} (hK : Nat.card 
     {β : MulAut (adjointGroup τ K)} (hβ : β ∈ diagonalFieldActors τ K) :
     β ∈ (MulAut.conj : adjointGroup τ K →* MulAut (adjointGroup τ K)).range := by
   obtain ⟨g, hg, a, δ, hφ⟩ := ((Chevalley_diagonal_field_actor_data.1 τ K).1 β).1 hβ
-  have ha : a = 1 := funext fun i => SeitzQ2.units_eq_one_of_natCard_eq_two hK (a i)
+  have ha : a = 1 := funext fun i => Child3.SelOmega.units_eq_one_of_card_eq_two hK (a i)
   have hδ : δ = 1 := SeitzQ2.ringEquiv_eq_refl_of_card_eq_two hK δ
   subst ha hδ
   refine ⟨⟨g, hg⟩, ?_⟩

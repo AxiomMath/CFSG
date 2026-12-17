@@ -106,7 +106,7 @@ theorem card_normalizer_E_le :
   have hrange : Nat.card ψ.range ≤ 168 := by
     rw [← card_mulAut_ruESub]
     exact Subgroup.card_le_card_group _
-  have h := card_ker_mul_card_range ψ
+  have h := Subgroup.card_ker_mul_card_range ψ
   have : Nat.card V ≤ 2048 * 168 := by
     rw [← h]
     exact Nat.mul_le_mul hker hrange

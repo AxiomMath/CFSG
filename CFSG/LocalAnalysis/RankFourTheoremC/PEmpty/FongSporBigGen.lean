@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalGenW
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalOrd
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -73,7 +74,7 @@ theorem false_of_bigW {G : Type} [Group G] [Finite G] {p r : ℕ} (hp : p.Prime)
     rw [← map_zpow, hj, hφ]
     group
   have hzt1 : φ z' * φ t' = φ t' * φ z' := by rw [← map_mul, ← map_mul, hzt]
-  have hzt2 : z * φ t' = φ t' * z := commute_of_mem_zpowers hzz1 hzt1
+  have hzt2 : z * φ t' = φ t' * z := mem_zpowers_comm hzz1 hzt1
   have ht21 : φ t' * φ t' = 1 := by rw [← map_mul, ht2, map_one]
   have ht11 : φ t' ≠ 1 := fun h => ht1 (φ.injective (by rw [h, map_one]))
   have hWc : ∀ w ∈ φ '' W', ∀ y ∈ pCoreOf 2 K, w * y = y * w := by

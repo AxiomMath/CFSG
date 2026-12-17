@@ -119,7 +119,7 @@ theorem exists_rootCoords_borel_of_card_sylow
       have e : (⟨(c : G) * y * (c : G)⁻¹, hcyL⟩ : L) = c * ⟨y, hyL⟩ * c⁻¹ :=
         Subtype.ext (by simp)
       rw [e, map_mul, map_mul, map_inv, ← unitaryCoverTorus_conj_root J hJ k, hkey, hck]
-    exact CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ (by rw [hkey2, h3])
+    exact BenderSuzuki.Converse.hUPSU_injective J hJ (by rw [hkey2, h3])
   have hcart : ∀ c : L, c ∈ cartan (Q : Subgroup L) t₀ → ∃ k : Eˣ,
       φ c = hermitianTorusPSU J hJ k := by
     intro c hcC
@@ -149,7 +149,7 @@ theorem exists_rootCoords_borel_of_card_sylow
     constructor
     · rintro ⟨hyL', hyZ⟩
       obtain ⟨z, hz0, hz⟩ := (mem_rootCenter_unitaryCoverRoot_iff J hJ f hcard hfixed).mp hyZ
-      have : z = u3Coord J hJ φ y := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ (by rw [hz, hkey])
+      have : z = u3Coord J hJ φ y := BenderSuzuki.Converse.hUPSU_injective J hJ (by rw [hz, hkey])
       simp only
       rw [← this]
       exact hz0

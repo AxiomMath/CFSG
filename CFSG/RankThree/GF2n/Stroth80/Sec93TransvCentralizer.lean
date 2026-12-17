@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Timmesfeld75.ListWCLinPSL
 public import CFSG.RankThree.GF2n.Stroth80.Sec93TransvAlgebra
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -11,11 +13,6 @@ open Matrix CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 open scoped MatrixGroups
 
 variable {K : Type} [Field K] {m : ℕ}
-
-theorem one_add_vecMulVec_mul_self_center [CharP K 2] {c a : Fin m → K} (h : a ⬝ᵥ c = 0) :
-    (1 + vecMulVec c a) * (1 + vecMulVec c a) = (1 : Matrix (Fin m) (Fin m) K) := by
-  rw [one_add_vecMulVec_mul_center m K c a a h, ← two_smul K a, CharTwo.two_eq_zero,
-    zero_smul, vecMulVec_zero, add_zero]
 
 theorem one_add_vecMulVec_mul_self_axis [CharP K 2] {a v : Fin m → K} (h : a ⬝ᵥ v = 0) :
     (1 + vecMulVec v a) * (1 + vecMulVec v a) = (1 : Matrix (Fin m) (Fin m) K) := by
@@ -38,7 +35,7 @@ theorem eq_one_of_mul_eq_smul_mul_char_two [CharP K 2] (hm : 1 ≤ m) {S T : Mat
     have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
     exact hS Matrix.det_zero
   have h3 : (r * r) - 1 = 0 := (smul_eq_zero.1 h2).resolve_right hS0
-  exact eq_one_of_mul_self_eq_one_char_two (sub_eq_zero.1 h3)
+  exact eq_one_of_mul_self_charTwo (sub_eq_zero.1 h3)
 
 theorem mem_transvImage_center_of_centralizes [CharP K 2] (hm : 2 ≤ m) {c : Fin m → K}
     (hc : c ≠ 0) {x : StatedProj (StatedSL m K)}
@@ -80,7 +77,7 @@ theorem mem_transvImage_center_of_centralizes [CharP K 2] (hm : 2 ≤ m) {c : Fi
       rw [h4, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, Matrix.mul_smul, Matrix.mul_one]
     have hr1 : r = 1 :=
       eq_one_of_mul_eq_smul_mul_char_two (by omega) hdet
-        (by rw [coe_tvSL]; exact one_add_vecMulVec_mul_self_center ha) h2
+        (by rw [coe_tvSL]; exact SeitzReduction.SymplecticPilot.lagSqZero_mul_self ha) h2
     rw [hr1, one_smul] at h2
     rw [coe_tvSL] at h2
     exact h2.symm

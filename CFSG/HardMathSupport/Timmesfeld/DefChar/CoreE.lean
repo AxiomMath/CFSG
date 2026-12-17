@@ -20,17 +20,6 @@ section Transport
 
 open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance
 
-theorem gLAPPrimeCoreOf_map_mulEquiv_E {M M' : Type} [Group M] [Group M'] (p : ℕ) (φ : M ≃* M')
-    (B : Subgroup M) :
-    GLAPPrimeCoreOf p (B.map φ.toMonoidHom) = (GLAPPrimeCoreOf p B).map φ.toMonoidHom := by
-  let e : ↥B ≃* ↥(B.map φ.toMonoidHom) :=
-    Subgroup.equivMapOfInjective B φ.toMonoidHom φ.injective
-  have h := CFSG.HardMathSupport.Timmesfeld.Balance.gLAPPrimeCoreOf_eq_map_of_mulEquiv p
-    (φ.toMonoidHom.comp B.subtype) e (fun x => rfl)
-  rw [h]
-  unfold GLAPPrimeCoreOf
-  rw [Subgroup.map_map]
-
 theorem gLAPPrimeCoreOf_inf_centralizer_of_congr_E {S Y : Type} [Group S] [Group Y] (p : ℕ)
     (e : S ≃* Y) (H : Subgroup (MulAut S)) (x : MulAut S)
     (h : GLAPPrimeCoreOf p (H.map (MulAut.congr e).toMonoidHom ⊓
@@ -132,9 +121,9 @@ theorem exists_unit_rootCoord_conj_borel {c : ModGL τ K} (hc : c ∈ borelGroup
       u * (rootDiagUnit τ b * xUnit τ K k s * (rootDiagUnit τ b)⁻¹) * u⁻¹ := by group
   have e2 : rootDiagUnit τ b * xUnit τ K k s * (rootDiagUnit τ b)⁻¹ =
       xUnit τ K k ((b k : K) * s) := by
-    rw [← pinnedX_single τ K k s, rootDiagUnit_conj_pinnedX b (isRoot_single τ k), rootChar_single,
+    rw [← pinnedX_single τ K k s, rootDiagUnit_conj_pinnedX b (isRoot_single τ k), RankThree.PartOne.KE.CTTorus.rootChar_single,
       pinnedX_single]
-  rw [e, e2, rootCoord_conj _ hu (mem_heightSeries_single (xUnit_mem_posUnipotent k _) m),
+  rw [e, e2, rootCoord_conj _ hu (mem_heightSeries_single (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent k _) m),
     rootCoord_single_xUnit]
 
 omit [Finite K] in
@@ -239,7 +228,7 @@ theorem mem_diagonalFieldActors_E6_of_fixes_radical {J : Set (Fin Tag.E6.rank)}
     have claim2 : ∀ i : Fin Tag.E6.rank, i ∈ J → ρ i ∈ J → ρ i = i := by
       intro i hi hρi
       have hh := inv_mul_apply_mem_parabolicRadical hJ hα (adjX Tag.E6 K i 1)
-        (posUnipotent_le_parabolicSubgroup J (xUnit_mem_posUnipotent i 1))
+        (posUnipotent_le_parabolicSubgroup J (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i 1))
       have e : ((α (adjX Tag.E6 K i 1) : adjointGroup Tag.E6 K) : ModGL Tag.E6 K) =
           xUnit Tag.E6 K i 1 * (((adjX Tag.E6 K i 1)⁻¹ * α (adjX Tag.E6 K i 1) :
             adjointGroup Tag.E6 K) : ModGL Tag.E6 K) := by
@@ -258,7 +247,7 @@ theorem mem_diagonalFieldActors_E6_of_fixes_radical {J : Set (Fin Tag.E6.rank)}
           adjointGroup Tag.E6 K) : ModGL Tag.E6 K) = 0 :=
         rootCoord_of_mem_coordKer _ (rootSpan_mono hsub hh)
       have h1 := key i
-      rw [e, rootCoord_mul _ (mem_heightSeries_single (xUnit_mem_posUnipotent i 1) _)
+      rw [e, rootCoord_mul _ (mem_heightSeries_single (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i 1) _)
         (mem_heightSeries_single (parabolicRadical_le_posUnipotent J hh) _), h0, add_zero,
         rootCoord_single_xUnit] at h1
       by_contra hne
@@ -354,7 +343,7 @@ theorem pCharData_adjoint_top (τ : Tag) (K : Type) [Field K] [Finite K] (p : �
     have key' := Subgroup.mem_subgroupOf.1 key
     refine Subgroup.mem_subgroupOf.2 (mem_parabolicRadicalIn.2 ?_)
     simpa using key'
-  have hQC : parabolicRadical τ K J ≤ adjointGroup τ K := parabolicRadical_le_adjointGroup J
+  have hQC : parabolicRadical τ K J ≤ adjointGroup τ K := Solomon.Coordinator.YS08.LieQ.parabolicRadical_le_adjointGroup' J
   have hQp : IsPGroup p (parabolicRadicalIn τ K J) := by
     obtain ⟨-, hQp, -⟩ := hLevi.2.2.2.2.2.2.2.2.2.2.2.2 p
     exact hQp.of_equiv (Subgroup.subgroupOfEquivOfLe hQC).symm

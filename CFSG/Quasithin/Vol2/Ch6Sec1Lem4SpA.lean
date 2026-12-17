@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113OverCertA5
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -64,7 +66,7 @@ theorem noFiveOver_alt5 :
     CFSG.QuasithinUnique.Bridge.Over.CertA5.closure_mGens
     CFSG.QuasithinUnique.Bridge.Over.CertA5.D_le hD
     (card_eq_of_isSylowTwoOf_top hD (k := 2) (m := 15)
-      (by rw [CFSG.QuasithinUnique.Bridge.Over.CertA5.card_alt]; norm_num) (by decide))
+      (by rw [card_alternatingGroup_fin_five]; norm_num) (by decide))
     (by decide)
 
 theorem noFiveOver_alt6 :
@@ -75,7 +77,7 @@ theorem noFiveOver_alt6 :
     CFSG.QuasithinUnique.L246C127.Even6.closure_mGens
     CFSG.QuasithinUnique.L246C127.Even6.D_le hD
     (card_eq_of_isSylowTwoOf_top hD (k := 3) (m := 45)
-      (by rw [CFSG.QuasithinUnique.L246C127.Even6.card_alt]; norm_num) (by decide))
+      (by rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num) (by decide))
     (by decide)
 
 theorem noFiveOver_alt8 :
@@ -86,7 +88,7 @@ theorem noFiveOver_alt8 :
     CFSG.QuasithinUnique.L246C127.Even8.closure_mGens
     CFSG.QuasithinUnique.L246C127.Even8.D_le hD
     (card_eq_of_isSylowTwoOf_top hD (k := 6) (m := 315)
-      (by rw [CFSG.QuasithinUnique.L246C127.Even8.card_alt]; norm_num) (by decide))
+      (by rw [card_alt8]; norm_num) (by decide))
     (by decide)
 
 end CFSG.Quasithin.H13.FiveNorm

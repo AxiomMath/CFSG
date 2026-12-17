@@ -15,12 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_glaPPrimeCoreOf_iff' {p : ℕ} {J : Subgroup G} {g : G} :
-    g ∈ GLAPPrimeCoreOf p J ↔ ∃ h ∈ GLAPPrimeCore p ↥J, (h : G) = g := by
-  unfold GLAPPrimeCoreOf
-  simp [Subgroup.mem_map]
-
 @[expose] def conjLE (L : Subgroup G) (g : G) (hg : g ∈ Subgroup.normalizer (L : Set G)) : ↥L ≃* ↥L where
   toFun k := ⟨g * k * g⁻¹, (Subgroup.mem_normalizer_iff.1 hg (k : G)).1 k.2⟩
   invFun k := ⟨g⁻¹ * k * g, (Subgroup.mem_normalizer_iff.1 hg (g⁻¹ * k * g)).2 (by

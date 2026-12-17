@@ -13,39 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Q
 
 variable {G : Type} [Group G] [Finite G] {L1 L2 S D X : Subgroup G}
 
-omit [Finite G] in
-theorem isElemAbelian_omegaOneCenter' (R : Subgroup G) :
-    IsElemAbelian 2 (quasithinOmegaOneCenter R) := by
-  have hle : quasithinOmegaOneCenter R ≤ R ⊓ Subgroup.centralizer (R : Set G) :=
-    (Subgroup.closure_le _).mpr fun _ hx => hx.1
-  have hcomm : ∀ a ∈ quasithinOmegaOneCenter R, ∀ b ∈ quasithinOmegaOneCenter R, a * b = b * a :=
-    fun a ha b hb => Subgroup.mem_centralizer_iff.mp (hle hb).2 a (hle ha).1
-  refine ⟨⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩, fun x hx => ?_⟩
-  change x ∈ Subgroup.closure _ at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy => exact hy.2
-  | one => exact one_pow 2
-  | mul a b ha hb iha ihb => rw [Commute.mul_pow (hcomm a ha b hb) 2, iha, ihb, one_mul]
-  | inv a ha iha => rw [inv_pow, iha, inv_one]
-
-omit [Finite G] in
-theorem omegaOneCenter_le_self (R : Subgroup G) : quasithinOmegaOneCenter R ≤ R :=
-  (Subgroup.closure_le _).mpr fun _ hx => hx.1.1
-
-omit [Finite G] in
-theorem mem_normalizer_of_conjSub_eq {g : G} {V : Subgroup G} (h : conjSub g V = V) :
-    g ∈ Subgroup.normalizer (V : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : g * y * g⁻¹ ∈ conjSub g V := mem_conjSub_of_mem' hy
-    rwa [h] at this
-  · intro hy
-    rw [← h] at hy
-    have := mem_conjSub.mp hy
-    simpa [mul_assoc] using this
-
 theorem pu_d_geo (F : Frame L1 L2 S D X) {δ u : Geo (P1 L1 L2 S) (P2 L1 L2 S)}
     (hδ : vtype δ = false) (hu : u ∈ nbrs δ)
     (hZQδ : ∀ u' ∈ nbrs δ, Zv u' ≤ Qv δ)
@@ -61,12 +28,12 @@ theorem pu_d_geo (F : Frame L1 L2 S D X) {δ u : Geo (P1 L1 L2 S) (P2 L1 L2 S)}
   have hQu_sd : Qv u ≤ stab δ :=
     hA.Qv_le_stab_of_mem_nbrs (show δ ∈ nbrs u from (show (graph _ _ _).Adj δ u from hu).symm)
   set V : Subgroup G := quasithinOmegaOneCenter R with hV
-  have hVR : V ≤ R := omegaOneCenter_le_self R
+  have hVR : V ≤ R := H13.quasithinOmegaOneCenter_le_self R
   have hVe := isElemAbelian_omegaOneCenter' R
   have hVle : V ≤ R ⊓ Subgroup.centralizer (R : Set G) := (Subgroup.closure_le _).mpr fun _ hx => hx.1
-  have hconjR : ∀ g ∈ stab δ, conjSub g R = R := fun g hg => conjSub_eq_of_mem_normalizer (hR hg)
+  have hconjR : ∀ g ∈ stab δ, conjSub g R = R := fun g hg => SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hR hg)
   have hVN : stab δ ≤ Subgroup.normalizer (V : Set G) := fun g hg =>
-    mem_normalizer_of_conjSub_eq (by rw [hV, conjSub_omegaOneCenter, hconjR g hg])
+    mem_normalizer_of_conjSub_eq152 (by rw [hV, conjSub_omegaOneCenter, hconjR g hg])
   have hAC : A ⊓ Qv δ ≤ A ⊓ Subgroup.centralizer (V : Set G) := by
     intro x hx
     refine ⟨hx.1, fun v hv => ?_⟩
@@ -123,11 +90,11 @@ theorem pu_d_geo (F : Frame L1 L2 S D X) {δ u : Geo (P1 L1 L2 S) (P2 L1 L2 S)}
       (Subgroup.zpowers_le.mpr heC) hgz
     have hgN : (g : G) ∈ Subgroup.normalizer ((Zv u : Subgroup G) : Set G) :=
       Subgroup.centralizer_le_normalizer _ (Subgroup.centralizer_le (hZV u hu) hgC)
-    rw [← hgu, Zv_smul, conjSub_eq_of_mem_normalizer hgN]
+    rw [← hgu, Zv_smul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' hgN]
   have hNδ : stab δ ≤ Subgroup.normalizer ((Zv u : Subgroup G) : Set G) := by
     intro x hx
     obtain ⟨hxG, hxfix⟩ := mem_stab.mp hx
-    apply mem_normalizer_of_conjSub_eq
+    apply mem_normalizer_of_conjSub_eq152
     have hmem : (⟨x, hxG⟩ : ↥(P1 L1 L2 S ⊔ P2 L1 L2 S)) • u ∈ nbrs δ := by
       have := (smul_adj ⟨x, hxG⟩).mpr hu
       rwa [hxfix] at this

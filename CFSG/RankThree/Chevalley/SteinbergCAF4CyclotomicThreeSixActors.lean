@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicThreeSixNonregular
 public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicFourActors
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public noncomputable section
 
@@ -216,7 +217,7 @@ theorem F4_three_six_nonregular_actor {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : 
       centralizer ({x₀} : Set (adjointGroup Tag.F4 K))⁆ : Subgroup (adjointGroup Tag.F4 K)) ≃* R :=
     (Subgroup.equivMapOfInjective _ ι' hι'inj).trans ((MulEquiv.subgroupCongr hR₀').trans
       (Subgroup.equivMapOfInjective R _ (MulAut.conj (g * h⁻¹)).injective).symm)
-  have hRL := CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple
+  have hRL := WholeGroup.layer_eq_top_of_isQuasisimple
     (CFSG.LocalCores.isQuasisimple_of_mulEquiv eR.symm hRq)
   have hne' : (⁅centralizer ({x₀} : Set (adjointGroup Tag.F4 K)),
       centralizer ({x₀} : Set (adjointGroup Tag.F4 K))⁆ : Subgroup (adjointGroup Tag.F4 K)) ≠ ⊥ :=

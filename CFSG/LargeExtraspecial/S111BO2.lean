@@ -119,9 +119,9 @@ theorem Pair111.false_of_index_two (P : Pair111 S g A h k ((m : G) * k))
   · have hβA := P.cfg.star P.mem P.ne P.memQ' hβ
     have hmem : ((m : G) * k) * S.z * ((m : G) * k)⁻¹ ∈ A ⊓ A.map (MulAut.conj h).toMonoidHom :=
       ⟨hβA, P.mem'⟩
-    rw [P.disj, Setting.mem_zpowers_iff_of_mul_self S.z_mul_z] at hmem
+    rw [P.disj, SectionRank.mem_zpowers_iff_eq_or_of_sq S.z_mul_z] at hmem
     rcases hmem with h1 | h1
-    · exact conj_z_ne_one S _ h1
+    · exact Setting.s12_conj_z_ne_one S _ h1
     · exact P.ne' h1
   · exact P.hy.noA2' α h1 h2 h3
 

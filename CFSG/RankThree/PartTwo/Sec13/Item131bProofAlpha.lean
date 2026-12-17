@@ -52,7 +52,7 @@ theorem mem_autThetaQuot_centralizer_of_pair (hD : Sec13Data G A c L) (hP : Alph
   have hcb1 : cb ≠ 1 := by
     intro h1
     rw [hcb, QuotientGroup.eq_one_iff] at h1
-    exact hD.ne_one (eq_one_of_mem_inSubgroup_theta_of_pow_three ⟨_, h1, rfl⟩ hc3)
+    exact hD.ne_one (Sec11.eq_one_of_mem_inSubgroup_theta ⟨_, h1, rfl⟩ hc3)
   have hcb3 : cb ^ 3 = 1 := by
     rw [hcb, ← QuotientGroup.mk_pow]
     have : (⟨c, hcL⟩ : L) ^ 3 = 1 := Subtype.ext (by simpa using hc3)
@@ -130,13 +130,13 @@ theorem mem_autThetaQuot_centralizer_of_pair (hD : Sec13Data G A c L) (hP : Alph
   have hθ : (h * c * h⁻¹)⁻¹ * c ∈ inSubgroup (aschbacherSolvableCore 3) L :=
     ⟨_, hmem, by
       simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv,
-        Sec4.normalizerMonoidHom_apply_coe]⟩
+        CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom]⟩
   have hcube : ((h * c * h⁻¹)⁻¹ * c) ^ 3 = 1 := by
     have hck : (c ^ k) ^ 3 = 1 := by
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hc3, one_zpow]
     have hcomm : Commute ((c ^ k)⁻¹) c := (Commute.zpow_left (Commute.refl c) k).inv_left
     rw [← hk, hcomm.mul_pow, inv_pow, hck, inv_one, one_mul, hc3]
-  have h1 := eq_one_of_mem_inSubgroup_theta_of_pow_three hθ hcube
+  have h1 := Sec11.eq_one_of_mem_inSubgroup_theta hθ hcube
   rw [Subgroup.mem_centralizer_singleton_iff]
   have h2 : h * c * h⁻¹ = c := by
     calc h * c * h⁻¹ = h * c * h⁻¹ * ((h * c * h⁻¹)⁻¹ * c) := by rw [h1, mul_one]

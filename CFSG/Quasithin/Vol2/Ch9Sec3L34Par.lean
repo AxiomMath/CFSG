@@ -13,6 +13,12 @@ public import CFSG.Quasithin.Vol2.Ch9Sec3L34Max
 public import CFSG.Quasithin.Vol2.Ch9Sec3L34Out
 public import CFSG.Quasithin.Vol2.Ch9Sec3Typ
 public import CFSG.Quasithin.Vol2.Ch9Sec3Vtx
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -120,15 +126,10 @@ end L34P
 
 namespace L34P
 
-theorem map_mul_eq {X : Type} [Group X] (a b : MulAut X) (R : Subgroup X) :
-    R.map (a * b).toMonoidHom = (R.map b.toMonoidHom).map a.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
 theorem map_inv_eq {X : Type} [Group X] {a : MulAut X} {R : Subgroup X}
     (h : R.map a.toMonoidHom = R) : R.map a⁻¹.toMonoidHom = R := by
   have h1 : (R.map a.toMonoidHom).map a⁻¹.toMonoidHom = R := by
-    rw [← map_mul_eq, inv_mul_cancel]
+    rw [← CFSG.map_mul_aut, inv_mul_cancel]
     exact Subgroup.map_id R
   rwa [h] at h1
 
@@ -145,7 +146,7 @@ theorem exists_two_ne_one {X : Type} [Group X] [Finite X] {R : Subgroup X}
     rw [Nat.card_zpowers] at h1
     have h2 := orderOf_le_of_pow_eq_one two_pos (hR2 r hr)
     omega
-  obtain ⟨s, hs, hsn⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨s, hs, hsn⟩ := not_le_iff_exists_mem_notMem.mp hnle
   refine ⟨r, hr, s, hs, hr1', fun h => hsn (h ▸ one_mem _), fun h => hsn ?_⟩
   rw [← h]
   exact Subgroup.mem_zpowers r
@@ -173,7 +174,7 @@ theorem oTwoUpper_normalizer_eq {X : Type} [Group X] [Finite X] {R : Subgroup X}
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
         ((O.subgroupOf (Subgroup.normalizer (R : Set X))).map π) with h | h
     · exfalso
-      refine H13.not_isPGroup_of_isSimpleGroup hS (p := 2) fun y => ?_
+      refine not_isPGroup_of_isSimpleGroup hS (p := 2) fun y => ?_
       obtain ⟨n, rfl⟩ := hπ y
       obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper _ n.2
       have hmem : π (n ^ 2 ^ k) ∈ (O.subgroupOf (Subgroup.normalizer (R : Set X))).map π :=
@@ -252,7 +253,7 @@ theorem not_normalizer_le {X : Type} [Group X] [Finite X] {R S₀ : Subgroup X}
     have h2 : (⟨x, hS₀R hx⟩ : ↥(Subgroup.normalizer (R : Set X))) ∈ π.ker := h1
     rw [hker, Subgroup.mem_subgroupOf] at h2
     exact h2
-  · apply H13.not_isPGroup_of_isSimpleGroup hS (p := 2)
+  · apply not_isPGroup_of_isSimpleGroup hS (p := 2)
     have h2 : IsPGroup 2 ↥((S₀.subgroupOf (Subgroup.normalizer (R : Set X))).map π) :=
       (hS₀2.of_equiv (Subgroup.subgroupOfEquivOfLe hS₀R).symm).map π
     rw [h] at h2
@@ -327,7 +328,7 @@ theorem mem_normalizer_map_comap {Q : Subgroup (O2Q K)} {g : G}
       exact ⟨_, hk, rfl⟩
     rw [quotConjHom_apply] at h1
     exact h1
-  refine B6.mem_normalizer_of_forall_mem (key g hg hQ) fun x hx => ?_
+  refine r5e_mem_normalizer_of_conj (key g hg hQ) fun x hx => ?_
   have hg' : g⁻¹ ∈ Subgroup.normalizer (K : Set G) := Subgroup.inv_mem _ hg
   have hQ' : Q.map (C41Pf.quotConjHom K ⟨g⁻¹, hg'⟩).toMonoidHom = Q := by
     have e : C41Pf.quotConjHom K ⟨g⁻¹, hg'⟩ = (C41Pf.quotConjHom K ⟨g, hg⟩)⁻¹ := by
@@ -424,7 +425,7 @@ theorem exists_mul_of_mem_preN {R : Subgroup (O2Q K)}
     rw [← QuotientGroup.eq_one_iff]
     have e : (⟨k⁻¹ * x, K.mul_mem (K.inv_mem hkK) hxK⟩ : ↥K) = (⟨k, hkK⟩ : ↥K)⁻¹ * ⟨x, hxK⟩ := rfl
     rw [e, QuotientGroup.mk_mul, QuotientGroup.mk_inv, hke, inv_mul_cancel]
-  exact (L34.mem_pCoreOf_iff_pCore _).mpr h1
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h1
 
 end L34P
 
@@ -474,7 +475,7 @@ theorem nonempty_alt5 {R : Subgroup (O2Q K)} (hR2 : IsPGroup 2 R)
     have := congrArg Subtype.val hk
     simpa using this
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  exact ⟨Vol2Native.A312L.modO2EquivOfHom Vol2Native.A312L.Seven.alt5_nonabelian g hgs hker'⟩
+  exact ⟨Vol2Native.A312L.modO2EquivOfHom RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian g hgs hker'⟩
 
 omit [Finite G] in
 theorem commutator_mem_pCoreOf {R : Subgroup (O2Q K)} (hR2 : IsPGroup 2 R) {x : G}
@@ -507,7 +508,7 @@ theorem commutator_mem_pCoreOf {R : Subgroup (O2Q K)} (hR2 : IsPGroup 2 R) {x : 
 theorem isSylowTwoOf_inf {R : Subgroup (O2Q K)} (hTKs : IsSylowTwoOf (T ⊓ K) K)
     (hTKP : T ⊓ K ≤ preN K R) :
     IsSylowTwoOf (T ⊓ oTwoUpper (preN K R)) (oTwoUpper (preN K R)) := by
-  have h1 : IsSylowTwoOf (T ⊓ K) (preN K R) := Lin2.isSylowTwoOf_of_le_of_le hTKs hTKP (preN_le R)
+  have h1 : IsSylowTwoOf (T ⊓ K) (preN K R) := SmithC27.isSylowTwoOf_of_le_of_le'' hTKs hTKP (preN_le R)
   have h2 := A4.isSylowTwoOf_inf_normal h1 (oTwoUpper_le _) (le_normalizer_oTwoUpper _)
   have e : T ⊓ K ⊓ oTwoUpper (preN K R) = T ⊓ oTwoUpper (preN K R) := by
     rw [inf_assoc, inf_eq_right.mpr ((oTwoUpper_le _).trans (preN_le R))]
@@ -522,11 +523,11 @@ theorem mem_lFamily {R : Subgroup (O2Q K)} {T₁ : Subgroup G}
   have hq : CFSG.IsQuasisimple
       (↥(oTwoUpper (preN K R)) ⧸ CFSG.pCore 2 ↥(oTwoUpper (preN K R))) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm
-      (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup
-        Vol2Native.A312L.Seven.alt5_nonabelian)
+      (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple
+        RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian)
   show oTwoUpper (preN K R) ∈ cComp (oTwoUpper (preN K R) ⊔ T₁)
   refine H13.mem_cComp_of_quasisimple_quotient (H13.oTwoUpper_eq_top_of_isPGroup _) hq ?_
-  refine A4.subnormal_of_normal le_sup_left ?_
+  refine A3.subnormal_of_normal le_sup_left ?_
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left]
   exact sup_le Subgroup.le_normalizer hT₁
 
@@ -550,7 +551,7 @@ theorem inf_normalizer_le {R : Subgroup (O2Q K)}
   intro x hx
   refine ⟨hK'K hx.1, ?_⟩
   rw [heq]
-  exact le_normalizer_sup_of_le_of_le inf_le_right
+  exact Ch4.CentK.le_normalizer_sup_centKU5 inf_le_right
     (inf_le_left.trans (hK'K.trans (Subgroup.le_normalizer.trans
       (normalizer_le_normalizer_pCoreOf 2 K)))) hx
 
@@ -727,7 +728,7 @@ theorem exists_vertex_l34 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hTTK : T ≤ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) := fun t ht =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ht, hTK ht⟩
   have hDT : ∀ x ∈ D, x ∈ T → x = 1 := fun x hx hxT =>
-    eq_one_of_odd_of_mem hfsu.sylow.1 hxT (hD.2.1.of_dvd_nat (D.orderOf_dvd_natCard hx))
+    F53Push.eq_one_of_odd_of_mem hfsu.sylow.1 hxT (hD.2.1.of_dvd_nat (D.orderOf_dvd_natCard hx))
   have hψinj : ∀ x (hx : x ∈ D), ψ ⟨x, hDL0 hx⟩ = 1 → x = 1 := fun x hx hψx =>
     hc.eq_one_of_odd h37c h38c ⟨x, hDL0 hx⟩
       (hD.2.1.of_dvd_nat (D.orderOf_dvd_natCard hx)) hψx
@@ -742,7 +743,7 @@ theorem exists_vertex_l34 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h3
     exact ⟨j, hj⟩
   have hTKs' : IsSylowTwoOf (T ⊓ K) (K ⊓ (H ⊓ M)) :=
-    Lin2.isSylowTwoOf_of_le_of_le hTKs
+    SmithC27.isSylowTwoOf_of_le_of_le'' hTKs
       (le_inf inf_le_right (le_inf (inf_le_left.trans hTH) (inf_le_left.trans hTM))) inf_le_left
   have hKHM : B ⊔ (T ⊓ K) = K ⊓ (H ⊓ M) := sup_eq_of_isHall_isSylow hBh' hTKs'
   have hKM' : K ⊓ M ≤ B ⊔ (T ⊓ K) := by
@@ -798,12 +799,12 @@ theorem exists_vertex_l34 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       intro k hk
       have h3 := congrArg (fun φ : MulAut (O2Q K) => φ ((⟨k, hk⟩ : ↥K) : O2Q K)) h1
       simp only [MulAut.one_apply] at h3
-      rw [L34P.quotConjHom_apply, QuotientGroup.eq_iff_div_mem, ← L34.mem_pCoreOf_iff_pCore,
+      rw [L34P.quotConjHom_apply, QuotientGroup.eq_iff_div_mem, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523,
         div_eq_mul_inv, Subgroup.coe_mul, Subgroup.coe_inv] at h3
       exact h3
     have hodd : Odd (orderOf d) := hD.2.1.of_dvd_nat (D.orderOf_dvd_natCard hdD)
     by_cases hdK : d ∈ K
-    · exact eq_one_of_odd_of_mem (pCoreOf_isPGroup 2 K)
+    · exact F53Push.eq_one_of_odd_of_mem (pCoreOf_isPGroup 2 K)
         (L34.mem_pCoreOf_of_centralizes hKL' hdK hcc) hodd
     · exfalso
       have hd3 : d ^ 3 = 1 := hc.pow_three_eq_one h37c h38c h2 hD hdiag hdD
@@ -1041,7 +1042,7 @@ theorem exists_vertex_l34 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     eP.isSimpleGroup
   have hPnab : ∃ a b : Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2),
       a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := Vol2Native.A312L.Seven.alt5_nonabelian
+    obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
     refine ⟨eP.symm a, eP.symm b, fun h => hab ?_⟩
     have h1 := congrArg eP h
     simpa using h1
@@ -1135,7 +1136,7 @@ theorem exists_vertex_l34 (h37 : A37ForSQTK) (h38 : A38ForSQTK)
         C41Pf.quotConjHom K ⟨m, hmN⟩ * C41Pf.quotConjHom K ⟨t₀, ht₀N⟩ := by
       rw [← map_mul]
       rfl
-    rw [e', L34P.map_mul_eq, hswap₀, (hT₁fix m hmT₁ hmN).2]
+    rw [e', CFSG.map_mul_aut, hswap₀, (hT₁fix m hmT₁ hmN).2]
   have htm' : R₂.map (C41Pf.quotConjHom K ⟨m * t₀, htN⟩).toMonoidHom ≠ R₂ := by
     rw [htm]
     exact fun h => hne h.symm

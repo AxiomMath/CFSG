@@ -41,11 +41,11 @@ theorem s13_exists_ne_calC (D : Data G) (hS : Setting13 D) (hSig : SigmaStd D)
   obtain ⟨p, hp⟩ := hSig.nonempty
   obtain ⟨hpp, hp2⟩ := D.sig_prime p hp
   have h2 := s13_two_le_pRank_layer hThin hCyc D hS hSig hp
-  have hJ₀ : CFSG.IsComponent (barImage D.M L) := s13_barImage_isComponent hL
+  have hJ₀ : CFSG.IsComponent (barImage D.M L) := UC22.uc22p22l_barImage_isComponent hL
   have hrk : CFSG.Open.pRank p (barImage D.M L) ≤ 1 :=
     s13_pRank_barImage_le_one (s13_le_of_mem_calC hL) hthin hpp hp2
   obtain ⟨J, hJ, hJne⟩ := s13_exists_other_component hJ₀ hrk h2
-  obtain ⟨K, hK, hKbar⟩ := s13_exists_calC_of_component D.M hJ
+  obtain ⟨K, hK, hKbar⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJ
   refine ⟨K, hK, ?_⟩
   intro hKL
   exact hJne (by rw [← hKbar, hKL])

@@ -1,18 +1,14 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4D
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A
 
 variable {K : Type} [Field K] [Finite K]
-
-omit [Finite K] in
-theorem pow_three_units (hK : Nat.card K = 4) (a : Kˣ) : a ^ 3 = 1 := by
-  have h3 : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  have h := pow_card_eq_one' (x := a)
-  rwa [h3] at h
 
 omit [Finite K] in
 theorem inv_ne_self_units (hK : Nat.card K = 4) {a : Kˣ} (ha : a ≠ 1) : a⁻¹ ≠ a := by
@@ -22,7 +18,7 @@ theorem inv_ne_self_units (hK : Nat.card K = 4) {a : Kˣ} (ha : a ≠ 1) : a⁻�
     rw [sq]
     nth_rw 1 [← h]
     exact inv_mul_cancel a
-  have h3 := pow_three_units hK a
+  have h3 := unit_pow_three hK a
   calc a = a ^ 3 * (a ^ 2)⁻¹ := by group
     _ = 1 := by rw [h3, h2, inv_one, mul_one]
 
@@ -51,7 +47,7 @@ theorem tS_cases (hK : Nat.card K = 4) {E : Subgroup (Fin 2 → Kˣ)} (hE : Nat.
     rw [hb, Subgroup.card_bot] at hE
     norm_num at hE
   have hord : orderOf e = 3 := by
-    have he3 : e ^ 3 = 1 := funext fun i => by rw [Pi.pow_apply]; exact pow_three_units hK (e i)
+    have he3 : e ^ 3 = 1 := funext fun i => by rw [Pi.pow_apply]; exact unit_pow_three hK (e i)
     exact orderOf_eq_prime he3 he1
   have hEz : Subgroup.zpowers e = E :=
     Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr heE) (by rw [Nat.card_zpowers, hord, hE])
@@ -68,19 +64,10 @@ theorem tS_cases (hK : Nat.card K = 4) {E : Subgroup (Fin 2 → Kˣ)} (hE : Nat.
       (mem_tSc.mpr (by rw [h, mul_inv_cancel])))))
 
 omit [Finite K] in
-theorem exists_units_ne_one (hK : Nat.card K = 4) : ∃ a : Kˣ, a ≠ 1 := by
-  have h3 : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  have : Finite Kˣ := Nat.finite_of_card_ne_zero (by omega)
-  have : Nontrivial Kˣ := by
-    rw [← Finite.one_lt_card_iff_nontrivial]
-    omega
-  exact exists_ne 1
-
-omit [Finite K] in
 theorem tS_pairwise_ne (hK : Nat.card K = 4) :
     tSa K ≠ tSb K ∧ tSa K ≠ tSc K ∧ tSa K ≠ tSd K ∧ tSb K ≠ tSc K ∧ tSb K ≠ tSd K ∧
       tSc K ≠ tSd K := by
-  obtain ⟨a, ha⟩ := exists_units_ne_one hK
+  obtain ⟨a, ha⟩ := StandardType.FrameRoute.SUSix.exists_unit_ne_one hK
   have hai := inv_ne_self_units hK ha
   have m1 : (![1, a] : Fin 2 → Kˣ) ∈ tSa K := mem_tSa.mpr rfl
   have m2 : (![a, 1] : Fin 2 → Kˣ) ∈ tSb K := mem_tSb.mpr rfl

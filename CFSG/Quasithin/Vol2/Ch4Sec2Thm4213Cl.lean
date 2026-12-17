@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213Irr
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -107,7 +110,7 @@ theorem natSum_three
       C48Case8 H (pCoreOf 2 I) (H ⊓ M) (perfectCore (L ⊓ H)) ⁅reducedAggregate (L ⊔ T), L⁆ K)
     (h3 : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 3 2 1) :
     IsNaturalSumUnder 3 L ⁅reducedAggregate (L ⊔ T), L⁆ := by
-  have h168 := T4213.card_of_lieModel_psl32 h3
+  have h168 := LieModel.card_psl_three_two h3
   rcases hcase with h | h | h | h | h | h | h
   · exfalso
     obtain ⟨n, -, -, hn⟩ := c.type_of_case1 h
@@ -119,17 +122,17 @@ theorem natSum_three
       · exact absurd h4 (by norm_num)
     · exact absurd (h168.symm.trans (c.card_of_isPSL_LH hpsl)) (by decide)
   · obtain ⟨e⟩ := c.equiv_alt_of_isAltBlockType h.2
-    rw [Nat.card_congr e.toEquiv, C489.card_alt6] at h168
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h168
     norm_num at h168
   · obtain ⟨e⟩ := c.equiv_alt7_of_isExcA7Block h.2
-    rw [Nat.card_congr e.toEquiv, C489.card_alt7] at h168
+    rw [Nat.card_congr e.toEquiv, card_alt7] at h168
     norm_num at h168
   · exact absurd (h168.symm.trans (T4213.card_of_hatA6 (c.hat_of_isHatA6Block h.2)))
       (by norm_num)
   · exact absurd (h168.symm.trans
       (T4213.card_of_lieModel_psu331 (c.lieModel_of_isG2Block h.2))) (by norm_num)
   · obtain ⟨e⟩ := c.equiv_alt_of_isAltBlockType h.2
-    rw [Nat.card_congr e.toEquiv, C489.card_alt6] at h168
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h168
     norm_num at h168
 
 theorem natSum_four
@@ -158,17 +161,17 @@ theorem natSum_four
       · exact Or.inl (c.isNaturalSumUnder_of_sum hk hsum)
       · exact Or.inr (c.slExteriorTwo_of_alt halt)
   · obtain ⟨e⟩ := c.equiv_alt_of_isAltBlockType h.2
-    rw [Nat.card_congr e.toEquiv, C489.card_alt6] at h20160
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h20160
     norm_num at h20160
   · obtain ⟨e⟩ := c.equiv_alt7_of_isExcA7Block h.2
-    rw [Nat.card_congr e.toEquiv, C489.card_alt7] at h20160
+    rw [Nat.card_congr e.toEquiv, card_alt7] at h20160
     norm_num at h20160
   · exact absurd (h20160.symm.trans (T4213.card_of_hatA6 (c.hat_of_isHatA6Block h.2)))
       (by norm_num)
   · exact absurd (h20160.symm.trans
       (T4213.card_of_lieModel_psu331 (c.lieModel_of_isG2Block h.2))) (by norm_num)
   · obtain ⟨e⟩ := c.equiv_alt_of_isAltBlockType h.2
-    rw [Nat.card_congr e.toEquiv, C489.card_alt6] at h20160
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h20160
     norm_num at h20160
 
 theorem concl443TwoI_of

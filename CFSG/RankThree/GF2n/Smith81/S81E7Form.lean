@@ -46,7 +46,7 @@ theorem opp_shift {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ) {a : F
   have h' : pr (opp a) (-γ) = -1 := by
     rw [pr_opp, pr_neg, neg_neg, h]
   apply opp_eq
-  rw [wt_shift (isRoot_neg hγ) h', wt_shift hγ h, wt_opp, MinData.toWeight_neg]
+  rw [wt_shift (GF2Type.SmithTypeE.E8.F.isRoot_neg hγ) h', wt_shift hγ h, wt_opp, MinData.toWeight_neg]
   abel
 
 variable {K : Type} [Field K]
@@ -62,19 +62,19 @@ theorem beta_comm (x y : V K) : beta x y = beta y x := by
 
 theorem beta_add_left (x x' y : V K) : beta (x + x') y = beta x y + beta x' y := by
   unfold beta
-  simp only [Finsupp.add_apply, add_mul, Finset.sum_add_distrib]
+  simp only [add_apply, add_mul, Finset.sum_add_distrib]
 
 theorem beta_add_right (x y y' : V K) : beta x (y + y') = beta x y + beta x y' := by
   unfold beta
-  simp only [Finsupp.add_apply, mul_add, Finset.sum_add_distrib]
+  simp only [add_apply, mul_add, Finset.sum_add_distrib]
 
 theorem beta_smul_left (c : K) (x y : V K) : beta (c • x) y = c * beta x y := by
   unfold beta
-  simp only [Finsupp.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
+  simp only [smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum]
 
 theorem beta_smul_right (c : K) (x y : V K) : beta x (c • y) = c * beta x y := by
   unfold beta
-  simp only [Finsupp.smul_apply, smul_eq_mul, Finset.mul_sum]
+  simp only [smul_apply, smul_eq_mul, Finset.mul_sum]
   refine Finset.sum_congr rfl fun a _ => ?_
   ring
 
@@ -135,7 +135,7 @@ theorem beta_xu [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 
     · intro a ha
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha
       have h1' : opp (shift (-γ) a) = shift γ (opp a) := by
-        have h2' := opp_shift (isRoot_neg hγ) (show pr a (-γ) = -1 by rw [pr_neg, ha])
+        have h2' := opp_shift (GF2Type.SmithTypeE.E8.F.isRoot_neg hγ) (show pr a (-γ) = -1 by rw [pr_neg, ha])
         rwa [neg_neg] at h2'
       have h3' : pr (opp a) γ = -1 := by rw [pr_opp, ha]
       show x (shift (-γ) a) * y (opp a) = x (shift (-γ) a) * y (shift (-γ) (opp (shift (-γ) a)))
@@ -208,13 +208,13 @@ theorem beta_single (a b : Fin e7Data.d) :
 theorem beta_nondeg_V0 {v : V K} (hv : ∀ b, b ∉ idx0 → v b = 0)
     (h : ∀ w : V K, (∀ b, b ∉ idx0 → w b = 0) → beta v w = 0) : v = 0 := by
   ext b
-  rw [Finsupp.zero_apply]
+  rw [zero_apply]
   by_cases hb : b ∈ idx0
   · have hob : opp b ∈ idx0 := by
       rw [mem_idx0, pr_opp, mem_idx0.1 hb, neg_zero]
     have hw : ∀ c, c ∉ idx0 → (Finsupp.single (opp b) (1 : K)) c = 0 := by
       intro c hc
-      have hne : opp b ≠ c := by
+      have hne : c ≠ opp b := by
         rintro rfl
         exact hc hob
       rw [Finsupp.single_apply, ite_eq_right hne]
@@ -223,12 +223,12 @@ theorem beta_nondeg_V0 {v : V K} (hv : ∀ b, b ∉ idx0 → v b = 0)
     rw [Finset.sum_eq_single b] at hvw
     · simpa using hvw
     · intro a _ ha
-      have hne : opp b ≠ opp a := by
+      have hne : opp a ≠ opp b := by
         intro e
         apply ha
         have h2 := congrArg opp e
         rw [opp_opp, opp_opp] at h2
-        exact h2.symm
+        exact h2
       rw [Finsupp.single_apply, ite_eq_right hne, mul_zero]
     · intro hb'
       exact absurd (Finset.mem_univ b) hb'

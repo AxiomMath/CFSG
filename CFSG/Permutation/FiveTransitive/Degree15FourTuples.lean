@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.FiveTransitive.Degree15FixedPoint
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -54,10 +55,10 @@ private theorem stabilizer_factor_sixteen_impossible
     rw [S11.card_eq_multiplicity, hPcard]
     rw [show 360360 = 11 * 32760 by norm_num, Nat.mul_assoc,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, (show Nat.Prime 11 by norm_num).factorization,
+      add_apply, (show Nat.Prime 11 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply,
+      add_apply,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     norm_num
@@ -108,10 +109,10 @@ private theorem stabilizer_factor_sixteen_impossible
         norm_num) (by
           rw [hcard, hgorder]
           norm_num)
-    have hgsupport : g.support.card = 11 := by
+    have hgsupport : g.supportFinset.card = 11 := by
       rw [← hgcycle.orderOf, hgorder]
     rw [card_fixedBy_subgroup_perm, hcard]
-    change 15 - g.support.card = 4
+    change 15 - g.supportFinset.card = 4
     rw [hgsupport]
   have hfixedEmbedding11 (a : A11) :
       Fintype.card

@@ -493,7 +493,7 @@ theorem ggTBJF4Levi_of_cover_frame
           intro heq
           exact hcΨ (by rwa [heq] at hc_mem)
         have hform : CFSG.LieType.Steinberg.Adjoint.iform γ c = 0 :=
-          CFSG.LieType.Chevalley.iform_eq_zero_of_mem_componentRoots hne.symm hγ hc_mem
+          LieType.Chevalley.iform_eq_zero_of_ne_class hne.symm hγ hc_mem
         rw [f4lf_sum_frameCoord]
         have hcong : ((CFSG.LieType.Steinberg.Adjoint.iform γ
             (TableBExc.liftMod .F4 p (TableBExc.redMod .F4 p c)) : ℤ) : ZMod p) =
@@ -579,7 +579,7 @@ theorem ggGamma_range_eq_liftConj_of_equiv {G : Type} [Group G] {Bs X : Subgroup
     obtain ⟨x, rfl⟩ := e.surjective r
     rw [MonoidHom.comp_apply, ReflInner.liftConj_eq (ψ := e.toMonoidHom) e.surjective hker
       (show e.toMonoidHom x = e x from rfl)]
-    exact congr_conj e x
+    exact congr_conj' e x
   apply Subgroup.map_injective (f := (MulAut.congr e).toMonoidHom) (MulAut.congr e).injective
   rw [hA, Subgroup.map_map, hcomp]
 

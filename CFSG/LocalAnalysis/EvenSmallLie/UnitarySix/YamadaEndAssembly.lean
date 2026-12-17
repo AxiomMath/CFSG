@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndLinearCoords
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndLemmaE
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -44,7 +46,7 @@ theorem yamadaG0
   normalizer_le := fun x hx => by
     obtain ⟨h1, h2⟩ := h.normalizer_S hx
     rw [h.G₀_eq]
-    exact mem_normalizer_sup h1 h2
+    exact mem_normalizer_sup_of_mem h1 h2
   odd_centralizer := h.odd_centralizer_G₀
   two_subgroup := ⟨d.P, h.P_le₁.trans (le_sup_left.trans h.G₀_eq.ge), h.isPGroup_P, h.card_P.ge⟩
   cases := by

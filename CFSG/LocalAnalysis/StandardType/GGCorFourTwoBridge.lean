@@ -46,11 +46,11 @@ theorem ggLinAut_sub (φ : MulAut H) (h : H) :
     {h : H // φ h = h} ≃
       LinearMap.ker ((ggLinAut (p := p) φ : Additive H →ₗ[ZMod p] Additive H) - LinearMap.id) where
   toFun h := ⟨Additive.ofMul h.1, by
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap,
       ggLinAut_apply, h.2, sub_self]⟩
   invFun v := ⟨Additive.toMul v.1, by
     have h := v.2
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap,
       sub_eq_zero] at h
     have h' : ggLinAut (p := p) φ (Additive.ofMul (Additive.toMul v.1)) =
         Additive.ofMul (Additive.toMul v.1) := h
@@ -90,9 +90,9 @@ theorem exists_isTransvectionWith_of_fix (φ : MulAut H)
   ext v
   obtain ⟨h, rfl⟩ := Additive.ofMul.surjective v
   have hNh : N (Additive.ofMul h) = Additive.ofMul (h⁻¹ * φ h) := by
-    rw [hN, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, ggLinAut_sub]
+    rw [hN, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, ggLinAut_sub]
   show N (N (Additive.ofMul h)) = 0
-  rw [hNh, hN, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, ggLinAut_apply,
+  rw [hNh, hN, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, ggLinAut_apply,
     h2 h, sub_self]
 
 theorem fix_of_isTransvectionWith {φ : MulAut H} {c : Additive H}
@@ -103,7 +103,7 @@ theorem fix_of_isTransvectionWith {φ : MulAut H} {c : Additive H}
     (ggLinAut (p := p) φ : Additive H →ₗ[ZMod p] Additive H) - LinearMap.id with hN
   have hNv : ∀ v, N v = f v • c := by
     intro v
-    rw [hN, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, htx v,
+    rw [hN, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, htx v,
       add_sub_cancel_left]
   have hker : LinearMap.ker N = LinearMap.ker f := by
     ext v
@@ -129,10 +129,10 @@ theorem fix_of_isTransvectionWith {φ : MulAut H} {c : Additive H}
     omega
   · apply Additive.ofMul.injective
     have hNh : N (Additive.ofMul h) = Additive.ofMul (h⁻¹ * φ h) := by
-      rw [hN, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, ggLinAut_sub]
+      rw [hN, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, ggLinAut_sub]
     have h1 : N (Additive.ofMul (h⁻¹ * φ h)) = 0 := by
       rw [← hNh, hNv (Additive.ofMul h), map_smul, hNv c, hfc, zero_smul, smul_zero]
-    rw [hN, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, sub_eq_zero,
+    rw [hN, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, sub_eq_zero,
       ggLinAut_apply] at h1
     exact h1
 

@@ -10,19 +10,6 @@ open CFSG.StandardType CFSG.StandardType.OrthTorus
 
 variable {p r : ℕ}
 
-private theorem plh_exists_other {x : OmPlusIdx r} {b : Fin r} (hb : b ∈ omSupp x) :
-    ∃ a : Fin r, a ≠ b ∧ omSupp x = {a, b} := by
-  have huv : x.1.1.1 ≠ x.1.1.2 := ne_of_lt x.1.2
-  have hb' : b = x.1.1.1 ∨ b = x.1.1.2 := by
-    simpa only [omSupp, Finset.mem_insert, Finset.mem_singleton] using hb
-  rcases hb' with h | h
-  · refine ⟨x.1.1.2, ?_, ?_⟩
-    · rw [h]; exact huv.symm
-    · rw [omSupp, h, Finset.pair_comm]
-  · refine ⟨x.1.1.1, ?_, ?_⟩
-    · rw [h]; exact huv
-    · rw [omSupp, h]
-
 private theorem plh_omStd_supp_zero {r : ℕ} (hr : 3 ≤ r) :
     omSupp (omStd r (by omega) ⟨0, by omega⟩) =
       {⟨0, by omega⟩, ⟨1, by omega⟩} := by

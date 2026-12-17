@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofTauMain
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res6ProofLinInner
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

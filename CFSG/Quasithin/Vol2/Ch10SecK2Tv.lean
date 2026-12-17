@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecK2Tu
 public import CFSG.Quasithin.Vol2.Ch11SecO8B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,16 +20,6 @@ variable {Γ : Type} [Group Γ] [Finite Γ]
     (Nonempty (X ≃* Matrix.SpecialLinearGroup (Fin 3) K) ∨
       Nonempty (X ≃* ↥(Assembly.LowTwoRank.StatedSp 2 K)) ∨
       Nonempty (X ≃* ↥⁅quasithinG2 K, quasithinG2 K⁆))
-
-omit [Finite Γ] in
-theorem autOn_fix_centralizer {J W : Subgroup Γ} :
-    ∀ h ∈ autOn J W, ∀ z ∈ (Subgroup.centralizer (J : Set Γ)).subgroupOf W, h z = z := by
-  intro h hh z hz
-  obtain ⟨g, hgJ, rfl⟩ := Setup.mem_autOn_iff.mp hh
-  apply Subtype.ext
-  rw [Setup.coe_conjAct_apply]
-  have h1 : (g : Γ) * (z : Γ) = (z : Γ) * g := Subgroup.mem_centralizer_iff.mp hz g hgJ
-  rw [h1, mul_inv_cancel_right]
 
 theorem not_surjective_L45_of_kind {X : Type} [Group X] {m : ℕ} (hX : KindJ X m) {k : ℕ}
     (hk : k = 4 ∨ k = 5) (π : ↥(Assembly.LowTwoRank.StatedSL k (ZMod 2)) →* X) :
@@ -62,45 +55,45 @@ theorem torus_case1i {R J L V₁ V : Subgroup Γ} {n m : ℕ} (hV : IsElemAbelia
       y ^ (2 ^ n - 1) ∈ Subgroup.centralizer (V₁ : Set Γ) := by
   have hJV := hC.hJV
   have hUV : ⁅V, J⁆ ≤ V := by
-    rw [← Ch11.SecC.B51.map_commV_autOn hJV]
+    rw [← H13.NQRigid.commV_autOn_map hJV]
     exact Subgroup.map_subtype_le _
   have hJU : J ≤ Subgroup.normalizer ((⁅V, J⁆ : Subgroup Γ) : Set Γ) :=
-    le_sup_right.trans (A3.sup_le_normalizer_commutator V J)
-  have : IsMulCommutative ↥⁅V, J⁆ := Ch11.SecC.B51.isMulCommutative_of_le hUV
+    le_sup_right.trans (ProperTwoGeneratedCore.LocalCriterionProperHull.properHull_commutator_normalized V J)
+  have : IsMulCommutative ↥⁅V, J⁆ := isMulCommutative_of_le' hUV
   have hW2 : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hV.2 w w.2)
   have hW2U : ∀ w : ↥⁅V, J⁆, w ^ 2 = 1 := fun w =>
     Subtype.ext (by simpa using hV.2 w (hUV w.2))
   have hB := hi.2.1
-  rw [Ch11.SecC.B51.commV_autOn hJV, Ch11.SecC.B51.fixV_autOn hJV,
-    Ch11.SecC.B51.inf_subgroupOf_eq] at hB
+  rw [commV_autOn_eq1527d hJV, Ch11.SecA.fixV_autOn_eq_subgroupOf hJV,
+    subgroupOf_inf_subgroupOf] at hB
   obtain ⟨hm, K, _, _, hK, he⟩ := hX
   rcases he with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
   · have h2 := Ch11.SecC.B51.binaryNaturalSL_res hJV hJU hUV
       (Ch11.SecC.factB42SL3_holds K m hm hK ↥V hW2 _ _ _ ⟨e⟩ hB)
-    rw [Ch11.SecC.B51.inf_subgroupOf_self] at h2
+    rw [inf_subgroupOf_self] at h2
     obtain ⟨K', _, _, hK', π, hR⟩ := h2
     exact torus_of_natural hV hC hUV hJU hV₁U
-      (torusData_SL3 hm hK' hW2U hR autOn_fix_centralizer)
+      (torusData_SL3 hm hK' hW2U hR Ch11.SecB.K7.fix_of_autOn)
   · have h2 := Ch11.SecC.B51.binaryNaturalSp4_res hJV hJU hUV
       (Ch11.SecC.factB42Sp4_holds K m hm hK ↥V hW2 _ _ _ ⟨e⟩ hB)
-    rw [Ch11.SecC.B51.inf_subgroupOf_self] at h2
+    rw [inf_subgroupOf_self] at h2
     obtain ⟨K', _, _, hK', π, hR⟩ := h2
     exact torus_of_natural hV hC hUV hJU hV₁U
-      (torusData_Sp4 hm hK' hW2U hR autOn_fix_centralizer)
+      (torusData_Sp4 hm hK' hW2U hR Ch11.SecB.K7.fix_of_autOn)
   · have h2 := Ch11.SecC.B51.g2Natural_res hJV hJU hUV
       (Ch11.SecC.factB42G2_holds K m hm hK ↥V hW2 _ _ _ ⟨e⟩ hB)
-    rw [Ch11.SecC.B51.inf_subgroupOf_self] at h2
+    rw [inf_subgroupOf_self] at h2
     obtain ⟨K', _, _, hK', hreal⟩ := h2
     have : CharP K' 2 := KGNat.charP_two_of_card (by omega) hK'
     obtain ⟨c, hc0, hc1⟩ :=
-      B42G2Id.exists_ne_zero_ne_one_of_three_le (K := K') (hK' ▸ B42G2Id.three_le_two_pow hm)
+      exists_ne_zero_ne_one_of_three_le (K := K') (hK' ▸ B42G2Id.three_le_two_pow hm)
     have hc : quasithinG2 K' = ⁅quasithinG2 K', quasithinG2 K'⁆ := by
       rw [CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup,
         JonesParshall.cayley_commutator_eq hc0 hc1]
     rw [hc] at hreal
     obtain ⟨π, hR⟩ := hreal
     exact torus_of_natural hV hC hUV hJU hV₁U
-      (torusData_G2 hm hK' hW2U hR autOn_fix_centralizer)
+      (torusData_G2 hm hK' hW2U hR Ch11.SecB.K7.fix_of_autOn)
 
 end Case1i
 

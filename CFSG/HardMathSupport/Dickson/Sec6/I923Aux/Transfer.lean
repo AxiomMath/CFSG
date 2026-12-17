@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I923Aux.Basic
 public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop42CaseThreeProof
 public import CFSG.Goldschmidt.Steps.G37Quot
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -30,9 +32,9 @@ theorem typeL2_barOf_of_central {Y P : Type} [Group Y] [Finite Y] [Group P] [Fin
   have hA := glaPComponent_map_fixSubgroup π hker α ψ hαψ hπ Nat.prime_three hJ
   refine ⟨J.map π, hA, ?_⟩
   have hJq : CFSG.Open.IsQuasisimple (barOf 3 J) :=
-    isQuasisimple_barOf_of_glaPComponent Nat.prime_three hJ
+    Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hJ
   have hAq : CFSG.Open.IsQuasisimple (barOf 3 (J.map π)) :=
-    isQuasisimple_barOf_of_glaPComponent Nat.prime_three hA
+    Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hA
   let φ : ↥J →* ↥(J.map π) := π.subgroupMap J
   have hφ : Function.Surjective φ := π.subgroupMap_surjective J
   let f₀ : ↥J →* barOf 3 (J.map π) := (QuotientGroup.mk' (GLAPPrimeCore 3 ↥(J.map π))).comp φ
@@ -48,7 +50,7 @@ theorem typeL2_barOf_of_central {Y P : Type} [Group Y] [Finite Y] [Group P] [Fin
     exact ⟨QuotientGroup.mk j, rfl⟩
   have hkc : f.ker ≤ Subgroup.center (barOf 3 J) := by
     have hJq' : CFSG.IsQuasisimple (barOf 3 J) :=
-      ⟨Group.isPerfect_def.2 hJq.1, hJq.2, exists_not_comm_of_quasisimple hJq⟩
+      ⟨Group.isPerfect_def.2 hJq.1, hJq.2, ChevQ.SeitzBridgeAux.exists_noncomm_quot hJq⟩
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hJq' (f.normal_ker) with h | h
     · exfalso
       have hall : ∀ y : barOf 3 (J.map π), y = 1 := by
@@ -89,40 +91,15 @@ theorem noL2_of_descent {Y P : Type} [Group Y] [Finite Y] [Group P]
   obtain ⟨A, hA, hAT⟩ := typeL2_barOf_of_central π hπ hker α ψ hαψ hJ hT
   exact h A hA r hr hAT
 
-theorem center_eq_bot_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have : a ∈ Subgroup.center S := by rw [h]; trivial
-    exact hab ((Subgroup.mem_center_iff.1 this b).symm)
-
-theorem isQuasisimple_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : CFSG.Open.IsQuasisimple S := by
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      apply hab
-      have : ⁅a, b⁆ ∈ commutator S := by
-        rw [commutator_def]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-      exact this
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_simple hnab)).trans
-      (QuotientGroup.quotientBot (G := S))).isSimpleGroup
-
 theorem noL2_of_simple_fixed {P : Type} [Group P] [Finite P] (ψ : MulAut P)
     (hs : IsSimpleGroup ↥(fixSubgroup ψ)) (hnab : ∃ a b : ↥(fixSubgroup ψ), a * b ≠ b * a)
     (hL2 : ∀ r : ℕ, 10 ≤ r → ¬ IsTypeL2 r ↥(fixSubgroup ψ)) : NoL2Layer ψ := by
   intro A hA r hr hT
-  have hq : CFSG.Open.IsQuasisimple ↥(fixSubgroup ψ) := isQuasisimple_of_simple hnab
+  have hq : CFSG.Open.IsQuasisimple ↥(fixSubgroup ψ) := Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab
   have hAD : A = fixSubgroup ψ :=
     Lemma510Ns.eq_of_isSubnormal_of_quasisimple hq hA.2.1 (glaPComponent_perfect hA)
-      (glaPComponent_ne_bot hA)
-  have hAq := isQuasisimple_barOf_of_glaPComponent Nat.prime_three hA
+      (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hA)
+  have hAq := Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hA
   subst hAD
   generalize fixSubgroup ψ = D at *
   have hcore : GLAPPrimeCore 3 ↥D = ⊥ := by
@@ -150,7 +127,7 @@ theorem noL2_of_simple_commutator_fixed {P : Type} [Group P] [Finite P] (ψ : Mu
     (hnab : ∃ a b : ↥S, a * b ≠ b * a) (hL2 : ∀ r : ℕ, 10 ≤ r → ¬ IsTypeL2 r ↥S) :
     NoL2Layer ψ := by
   intro A hA r hr hT
-  have hq : CFSG.Open.IsQuasisimple ↥S := isQuasisimple_of_simple hnab
+  have hq : CFSG.Open.IsQuasisimple ↥S := Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab
   have hAD : A ≤ fixSubgroup ψ := hA.1
   have hAS : A ≤ S := by
     have hperf := glaPComponent_perfect hA
@@ -162,11 +139,11 @@ theorem noL2_of_simple_commutator_fixed {P : Type} [Group P] [Finite P] (ψ : Mu
     exact Subgroup.commutator_le.2 fun a ha b hb =>
       (fixSubgroup ψ).mul_mem ((fixSubgroup ψ).mul_mem ((fixSubgroup ψ).mul_mem ha hb)
         ((fixSubgroup ψ).inv_mem ha)) ((fixSubgroup ψ).inv_mem hb)
-  have hsn : IsSubnormal A S := isSubnormal_of_le_of_le hA.2.1 hAS hSDle
+  have hsn : IsSubnormal A S := Quasithin.A3.subnormal_of_le_of_le hA.2.1 hAS hSDle
   have hAeq : A = S :=
     Lemma510Ns.eq_of_isSubnormal_of_quasisimple hq hsn (glaPComponent_perfect hA)
-      (glaPComponent_ne_bot hA)
-  have hAq := isQuasisimple_barOf_of_glaPComponent Nat.prime_three hA
+      (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hA)
+  have hAq := Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hA
   subst hAeq
   have hcore : GLAPPrimeCore 3 ↥A = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore 3 ↥A) with h | h
@@ -191,7 +168,7 @@ theorem noL2_of_simple_commutator_fixed {P : Type} [Group P] [Finite P] (ψ : Mu
 theorem noL2_of_not_three_dvd_fixed {P : Type} [Group P] [Finite P] (ψ : MulAut P)
     (h3 : ¬ 3 ∣ Nat.card ↥(fixSubgroup ψ)) : NoL2Layer ψ := by
   intro A hA r hr hT
-  have hAq := isQuasisimple_barOf_of_glaPComponent Nat.prime_three hA
+  have hAq := Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hA
   have hAD : A ≤ fixSubgroup ψ := hA.1
   have hcop : Nat.Coprime 3 (Nat.card ↥A) := by
     refine (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 fun hd => h3 ?_
@@ -211,5 +188,22 @@ theorem noL2_of_not_three_dvd_fixed {P : Type} [Group P] [Finite P] (ψ : MulAut
   have hs2 : Subsingleton (barOf 3 A ⧸ Subgroup.center (barOf 3 A)) :=
     (QuotientGroup.mk'_surjective (Subgroup.center (barOf 3 A))).subsingleton
   exact (not_nontrivial_iff_subsingleton.2 hs2) hAq.2.toNontrivial
+
+end CFSG.HardMathSupport.Dickson.Sec6.I923
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I923
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.HardMathSupport.Solomon.LocalBalance
+open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514CoverNs
+open scoped commutatorElement
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.Sec6.I923.D4Aux.noL2Layer_of_fixSubgroup_eq {P : Type} [Group P] {ψ ψ' : MulAut P}
+    (h : fixSubgroup ψ = fixSubgroup ψ') (hψ' : NoL2Layer ψ') : NoL2Layer ψ := by
+  intro A hA r hr hT
+  rw [h] at hA
+  exact hψ' A hA r hr hT
 
 end CFSG.HardMathSupport.Dickson.Sec6.I923

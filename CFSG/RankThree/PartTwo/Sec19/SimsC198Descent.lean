@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec19.SimsC198Defs
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiElems
 import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaSolvableQuotient
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -94,72 +96,10 @@ end CenterQuotAut
 
 section TypeFacts
 
-private theorem card_center_eq_of_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (Subgroup.center A) = Nat.card (Subgroup.center B) := by
-  rw [← Subgroup.map_center_eq e, Subgroup.card_map_of_injective e.injective]
-
-private theorem isSLThreePi_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : Sec4.IsSLThreePi A) : Sec4.IsSLThreePi B := by
-  obtain ⟨q, K, hF, hfin, hcase⟩ := h
-  refine ⟨q, K, hF, hfin, ?_⟩
-  rcases hcase with ⟨hK, hq, ⟨e'⟩⟩ | ⟨hK, hq, ⟨e'⟩⟩
-  · exact Or.inl ⟨hK, hq, ⟨e.symm.trans e'⟩⟩
-  · exact Or.inr ⟨hK, hq, ⟨e.symm.trans e'⟩⟩
-
-private theorem isTripleCover_of_mulEquiv {A B Y : Type*} [Group A] [Group B] [Group Y]
-    (e : A ≃* B) (h : Sec4.IsTripleCover A Y) : Sec4.IsTripleCover B Y := by
-  obtain ⟨hc, ⟨f⟩⟩ := h
-  refine ⟨?_, ⟨(QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e
-    (Subgroup.map_center_eq e)).symm.trans f⟩⟩
-  rw [← card_center_eq_of_mulEquiv' e]
-  exact hc
-
-private theorem isType198_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : IsType198 A) : IsType198 B := by
-  rcases h with h | h | h
-  · exact Or.inl (isSLThreePi_of_mulEquiv e h)
-  · exact Or.inr (Or.inl (isTripleCover_of_mulEquiv e h))
-  · exact Or.inr (Or.inr (isTripleCover_of_mulEquiv e h))
-
-private theorem card_center_eq_three_of_isSLThreePi {X : Type} [Group X]
-    (hX : Sec4.IsSLThreePi X) : Nat.card (Subgroup.center X) = 3 := by
-  obtain ⟨q, K, _, _, hcase⟩ := hX
-  have := Fintype.ofFinite K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  have : Fact (ringChar K).Prime := ⟨hp⟩
-  have hnc : Nat.card K = ringChar K ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
-  rcases hcase with ⟨hK, hq, ⟨e⟩⟩ | ⟨hK, hq, ⟨e⟩⟩
-  · have hpf : Sec4.PiField true (ringChar K) n K := ⟨hp, n.2, hnc⟩
-    have hq' : Sec4.ModThree true (ringChar K ^ (n : ℕ)) := by
-      change ringChar K ^ (n : ℕ) % 3 = 1
-      rw [← hnc, hK]
-      exact hq
-    rw [card_center_eq_of_mulEquiv' e]
-    exact KFacts.card_center_slPi hpf hq'
-  · have hqd : q ∣ ringChar K ^ (n : ℕ) := ⟨q, by rw [← hnc, hK, sq]⟩
-    obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow hp).mp hqd
-    have hm1 : 1 ≤ m := by
-      rcases Nat.eq_zero_or_pos m with h0 | h0
-      · rw [h0, pow_zero] at hm
-        rw [hm] at hq
-        norm_num at hq
-      · exact h0
-    have hpf : Sec4.PiField false (ringChar K) m K := ⟨hp, hm1, by
-      rw [hK, hm]
-      rfl⟩
-    have hq' : Sec4.ModThree false (ringChar K ^ m) := by
-      change ringChar K ^ m % 3 = 2
-      rw [← hm]
-      exact hq
-    rw [card_center_eq_of_mulEquiv' e]
-    have h := KFacts.card_center_slPi hpf hq'
-    rw [← hm] at h
-    exact h
-
 private theorem card_center_eq_three_of_isType198 {Y : Type} [Group Y] (h : IsType198 Y) :
     Nat.card (Subgroup.center Y) = 3 := by
   rcases h with h | h | h
-  · exact card_center_eq_three_of_isSLThreePi h
+  · exact Sec13.card_center_of_isSLThreePi h
   · exact h.1
   · exact h.1
 
@@ -189,7 +129,7 @@ private theorem center_subgroupOf_le_theta {c : X} {L : Subgroup X}
   apply hmax N inferInstance hNsolv
   intro h3
   have hnot : ¬ N ≤ θ := fun hle => hθ3 (h3.trans (Subgroup.card_dvd_of_le hle))
-  obtain ⟨n, hnN, hnθ⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨n, hnN, hnθ⟩ := not_le_iff_exists_mem_notMem.mp hnot
   let ρ : L →* L ⧸ θ := QuotientGroup.mk' θ
   have hρn : ρ n ≠ 1 := fun h => hnθ ((QuotientGroup.eq_one_iff n).mp h)
   have hρcentral : ∀ x : L, (∀ l : L, l * x = x * l) → ρ x ∈ Subgroup.center (L ⧸ θ) := by
@@ -452,7 +392,7 @@ theorem LocalDatum.descent {c : X} {L : Subgroup X} (h : LocalDatum X c L)
   · exact isSubnormal_map_cq h.le_centralizer h.subnormal
   · exact Group.IsPerfect.map (cq X)
   · exact (CFSG.IsQuasisimple.congr (thetaQuotEquiv L hN)).mp h.quasisimple
-  · exact isType198_of_mulEquiv (thetaQuotEquiv L hN) h.type
+  · exact Transport.isType198_of_mulEquiv (thetaQuotEquiv L hN) h.type
 
 theorem AutDatum.descent (hq : IsQuasisimple X) {c : X} {L : Subgroup X}
     {𝒟 : Subgroup (MulAut X)} (h : AutDatum X c L 𝒟) (hc : c ∉ Subgroup.center X) :

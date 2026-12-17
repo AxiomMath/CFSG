@@ -1,25 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GXC6Def
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
-
-private theorem l34g_isSubnormal_trans {Y : Type} [Group Y] {H K J : Subgroup Y} (hHK : H ≤ K)
-    (hKJ : K ≤ J) (h₁ : (H.subgroupOf K).IsSubnormal) (h₂ : (K.subgroupOf J).IsSubnormal) :
-    (H.subgroupOf J).IsSubnormal := by
-  refine Subgroup.IsSubnormal.trans (Subgroup.subgroupOf_mono J hHK) ?_ h₂
-  set e : K.subgroupOf J ≃* K := Subgroup.subgroupOfEquivOfLe hKJ with he
-  have heq : (H.subgroupOf J).subgroupOf (K.subgroupOf J) =
-      (H.subgroupOf K).comap e.toMonoidHom := by
-    ext x
-    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_comap]
-    rfl
-  rw [heq]
-  exact h₁.comap _
 
 theorem l34g_pocket_pair {Y : Type} [Group Y] [Finite Y] {X K : Subgroup Y} {y : Y}
     (hK : Sl23PocketIn X y K) : ∃ u ∈ K, orderOf u = 3 ∧ y * u = u * y := by
@@ -51,6 +39,6 @@ theorem l34g_kgB_of_c6 {Y : Type} [Group Y] [Finite Y] (hC : L34GC6 Y) {σ : Mul
     rwa [inf_of_le_left hJC] at h
   refine ⟨hb2, K, hK.1, le_inf le_top (fun k hk => (hK.2.1 hk).2), ?_, hK.2.2.2⟩
   rw [top_inf_eq]
-  exact l34g_isSubnormal_trans hKJ hJC hKJ' hJ.2.2
+  exact isSubnormal_subgroupOf_trans' hKJ hJC hKJ' hJ.2.2
 
 end CFSG.OddStandard.SmallF3.Omega

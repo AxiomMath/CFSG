@@ -24,6 +24,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs16c
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165ExclDirect
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56Norm
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusExtraction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -32,26 +34,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {M T : Subgroup G} (hTM : T ≤ M) {y : ↥M}
-    (hy : y ∈ normalizer ((T.subgroupOf M : Subgroup ↥M) : Set ↥M)) :
-    (y : G) ∈ normalizer (T : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  by_cases hhM : h ∈ M
-  · have h1 := Subgroup.mem_normalizer_iff.1 hy ⟨h, hhM⟩
-    simpa [Subgroup.mem_subgroupOf] using h1
-  · constructor
-    · intro hT
-      exact absurd (hTM hT) hhM
-    · intro hT
-      have h2 : (y : G) * h * (y : G)⁻¹ ∈ M := hTM hT
-      have h3 : (y : G)⁻¹ * ((y : G) * h * (y : G)⁻¹) * (y : G) ∈ M :=
-        M.mul_mem (M.mul_mem (M.inv_mem y.2) h2) y.2
-      have h4 : (y : G)⁻¹ * ((y : G) * h * (y : G)⁻¹) * (y : G) = h := by group
-      rw [h4] at h3
-      exact absurd h3 hhM
 
 theorem false_of_noncyclic_seven_normalizer (D : Data G) (h61 : UC6.R6_1 D)
     (h640 : UC6.R6_40_2 D) (h7 : 7 ∈ D.sig) {Y : Subgroup ↥D.M}
@@ -65,7 +47,7 @@ theorem false_of_noncyclic_seven_normalizer (D : Data G) (h61 : UC6.R6_1 D)
       (Subgroup.equivMapOfInjective Y D.M.subtype D.M.subtype_injective)).2 hcyc)
   have hXN : Y.map D.M.subtype ≤ normalizer (D.T : Set G) := by
     rintro _ ⟨y, hy, rfl⟩
-    exact mem_normalizer_of_mem_normalizer_subgroupOf hTM (hYN hy)
+    exact OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hTM (hYN hy)
   have hle : UC6.calCGS D.T ≤ D.M := uc22p22e_calCGS_le D h61 h7 hXM hXp hXc hXN le_rfl
   rw [h640.1] at hle
   exact uc22br4_M_ne_top D (top_le_iff.1 hle)

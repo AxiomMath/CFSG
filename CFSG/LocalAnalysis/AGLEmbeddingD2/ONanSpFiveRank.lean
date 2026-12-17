@@ -35,6 +35,7 @@ theorem embedEquiv_inr (c : X → I) (hc : Function.Injective c) (y : ↥(Set.ra
     Matrix I I K :=
   Matrix.reindexAlgEquiv K K (embedEquiv c hc) (fromBlocks N 0 0 1)
 
+omit [DecidableEq X] in
 theorem embedMat_mul (c : X → I) (hc : Function.Injective c) (N N' : Matrix X X K) :
     embedMat c hc (N * N') = embedMat c hc N * embedMat c hc N' := by
   unfold embedMat
@@ -47,6 +48,7 @@ theorem embedMat_one (c : X → I) (hc : Function.Injective c) :
   rw [fromBlocks_one]
   exact map_one _
 
+omit [DecidableEq X] in
 theorem embedMat_injective (c : X → I) (hc : Function.Injective c) :
     Function.Injective (embedMat (K := K) c hc) := by
   intro N N' h
@@ -54,6 +56,7 @@ theorem embedMat_injective (c : X → I) (hc : Function.Injective c) :
   have h2 := congrArg Matrix.toBlocks₁₁ h1
   simpa using h2
 
+omit [DecidableEq I] in
 theorem reindexAlgEquiv_transpose' {R : Type*} [Fintype R] [DecidableEq R]
     (e : R ≃ I) (P : Matrix R R K) :
     (Matrix.reindexAlgEquiv K K e P)ᵀ = Matrix.reindexAlgEquiv K K e Pᵀ := by
@@ -295,7 +298,7 @@ theorem sp5Proj_injective (hk : 6 ≤ k) : Function.Injective (sp5Proj K hk) := 
 theorem exists_elemAbelian_five_cube (hk : 6 ≤ k) :
     ∃ A : Subgroup (StatedProj (StatedSp k K)), CFSG.IsElementaryAbelian 5 A ∧
       Nat.card A = 5 ^ 3 := by
-  refine ⟨(sp5Proj K hk).range, isElementaryAbelian_range _
+  refine ⟨(sp5Proj K hk).range, Quasithin.H13.NQCat.isElementaryAbelian_range_of_comm _
     (fun (x y : Multiplicative (Fin 3 → ZMod 5)) => mul_comm x y) ?_, ?_⟩
   · intro x
     apply Multiplicative.toAdd.injective

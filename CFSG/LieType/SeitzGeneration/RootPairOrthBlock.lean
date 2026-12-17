@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxSL2
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -126,19 +127,6 @@ end Hom
 section Plane
 
 variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem Q_plane {c₁ c₂ : V} (h1 : Q c₁ = 0) (h2 : Q c₂ = 0) (h12 : polar Q c₁ c₂ = 0) (a b : K) :
-    Q (a • c₁ + b • c₂) = 0 := by
-  rw [QuadraticMap.map_add Q (a • c₁) (b • c₂), map_smul_eq_sq, map_smul_eq_sq, h1, h2,
-    polar_smul_left_eq, polar_smul_right_eq, h12]
-  ring
-
-theorem polar_plane {c₁ c₂ : V} (h1 : Q c₁ = 0) (h2 : Q c₂ = 0) (h12 : polar Q c₁ c₂ = 0)
-    (a b a' b' : K) : polar Q (a • c₁ + b • c₂) (a' • c₁ + b' • c₂) = 0 := by
-  have h21 : polar Q c₂ c₁ = 0 := by rw [polar_comm, h12]
-  simp only [polar_add_left, polar_add_right, polar_smul_left_eq, polar_smul_right_eq,
-    polar_self_eq_zero h1, polar_self_eq_zero h2, h12, h21]
-  ring
 
 theorem eichler_plane_change {c₁ c₂ : V} (h1 : Q c₁ = 0) (h2 : Q c₂ = 0)
     (h12 : polar Q c₁ c₂ = 0) (l₁ l₂ m₁ m₂ s : K) :

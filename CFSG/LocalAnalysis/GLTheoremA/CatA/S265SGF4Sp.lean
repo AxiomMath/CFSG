@@ -48,7 +48,7 @@ theorem SG.rationalComponent_sp3_model_pow (S : LangSetup Tag.F4 L p₀)
         Ψ0.ker ≤ Subgroup.center (StatedSp 3 ↥(fixSubfield σ)) ∧
           Ψ0.range = subsystemGroup .F4 ↥(fixSubfield σ) J := by
       rcases hJ with rfl | rfl
-      · exact KSExactSp.exists_sp3_cover_f4_B3_even (by omega) hKcard hK4
+      · exact CanonTriL.spRange_f4_B3_even (by omega) hKcard hK4
       · exact KSExactSp.exists_sp3_cover_f4_C3_even (by omega) hKcard hK4
     have hsub : subsystemGroup Tag.F4 ↥(fixSubfield σ) J =
         rootSpan Tag.F4 ↥(fixSubfield σ) (parabolicRoots Tag.F4 J) :=
@@ -103,7 +103,7 @@ theorem SG.rationalComponent_sp3_model_pow (S : LangSetup Tag.F4 L p₀)
     have h1 : cov (g0 x) = 1 := congrArg Subtype.val hx
     have h2 : g0 x ∈ Subgroup.center ↥(componentRootSpan (fixSubfield σ) (rootCharHom a) i) :=
       hker h1
-    rw [← comap_center_of_surjective hperfSp g0 hg0surj hg0ker]
+    rw [← StandardType.u3main_comap_center_of_surjective hperfSp g0 hg0surj hg0ker]
     exact h2
   obtain ⟨e1⟩ := nonempty_centralQuotient_mulEquiv hperfSp g hgsurj hgker
   let e2 := QuotientGroup.quotientMulEquivOfEq

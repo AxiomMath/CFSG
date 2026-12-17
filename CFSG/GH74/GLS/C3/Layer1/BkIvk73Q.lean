@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2CaseISyl
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aOddQuotTools
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53M
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L55B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,35 +19,15 @@ open scoped commutatorElement
 
 variable {M : Type} [Group M] [Finite M]
 
-omit [Finite M] in
-theorem map_conj_self_of_mem {A : Subgroup M} {r : M} (hr : r ∈ A) :
-    A.map (MulAut.conj r).toMonoidHom = A := by
-  ext y
-  rw [mem_map_conjHom_iff]
-  constructor
-  · intro h
-    have := A.mul_mem (A.mul_mem hr h) (A.inv_mem hr)
-    simpa [mul_assoc] using this
-  · intro h
-    exact A.mul_mem (A.mul_mem (A.inv_mem hr) h) hr
-
-omit [Finite M] in
-theorem isCompIn_of_isPCompIn_of_quasisimple {X K : Subgroup M} (h : IsPCompIn 2 X K)
-    (hq : IsQuasisimple ↥K) : IsCompIn X K := by
-  refine ⟨h.1, ?_, ?_⟩
-  · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe h.1).symm hq
-  · obtain ⟨K', -, hsub, -⟩ := h.2
-    exact hsub
-
 theorem centralizes_of_map_commute {K : Subgroup M} {u r : M} (hKq : IsQuasisimple ↥K)
     (hKnc : ∃ a ∈ K, ∃ b ∈ K, piO M a * piO M b ≠ piO M b * piO M a)
     (hu : IsPCompIn 2 (centralizer ({u} : Set M)) K) (hr : r ∈ centralizer ({u} : Set M))
     (hrK : ∀ k ∈ K, piO M k * piO M r = piO M r * piO M k) :
     ∀ k ∈ K, r * k = k * r := by
   classical
-  have hC : IsCompIn (centralizer ({u} : Set M)) K := isCompIn_of_isPCompIn_of_quasisimple hu hKq
+  have hC : IsCompIn (centralizer ({u} : Set M)) K := Th2.P72c.isCompIn_of_isPCompIn_qs hu hKq
   have hCr : (centralizer ({u} : Set M)).map (MulAut.conj r).toMonoidHom =
-      centralizer ({u} : Set M) := map_conj_self_of_mem hr
+      centralizer ({u} : Set M) := ggRCS_map_conj_eq_of_mem hr
   have hKrC : IsCompIn (centralizer ({u} : Set M)) (K.map (MulAut.conj r).toMonoidHom) := by
     have := CFSG.GH74.GLS.LU.Local.isCompIn_map_conj hC r
     rwa [hCr] at this
@@ -55,7 +37,7 @@ theorem centralizes_of_map_commute {K : Subgroup M} {u r : M} (hKq : IsQuasisimp
       have := Subgroup.subgroupOf_inj.1 heq
       rwa [inf_eq_left.2 hC.1, inf_eq_left.2 hKrC.1] at this
     have hKr : ∀ y, y ∈ K ↔ r⁻¹ * y * r ∈ K := fun y => by
-      rw [← mem_map_conjHom_iff, ← hKK]
+      rw [← mem_conj_map, ← hKK]
     have hrN : r ∈ normalizer (K : Set M) := by
       rw [Subgroup.mem_normalizer_iff]
       intro h
@@ -101,20 +83,6 @@ theorem centralizes_of_map_commute {K : Subgroup M} {u r : M} (hKq : IsQuasisimp
     rw [hπ] at h3
     exact h3
 
-omit [Finite M] in
-theorem isSylowOf_two_of_maximal [Finite M] {P H : Subgroup M} (hP : IsPGroup 2 ↥P) (hPH : P ≤ H)
-    (hmax : ∀ B : Subgroup M, P ≤ B → B ≤ H → IsPGroup 2 ↥B → B = P) : IsSylowOf 2 P H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hPsub : IsPGroup 2 ↥(P.subgroupOf H) := hP.comap_subtype
-  obtain ⟨S₁, hS₁⟩ := hPsub.exists_le_sylow
-  have hT₁ : IsSylowOf 2 ((S₁ : Subgroup ↥H).map H.subtype) H := ⟨S₁, rfl⟩
-  have hPT₁ : P ≤ (S₁ : Subgroup ↥H).map H.subtype := by
-    intro t ht
-    exact ⟨⟨t, hPH ht⟩, hS₁ (Subgroup.mem_subgroupOf.2 ht), rfl⟩
-  have heq := hmax _ hPT₁ hT₁.le hT₁.isPGroup
-  rw [heq] at hT₁
-  exact hT₁
-
 theorem isSylowOf_comap_centralizer_map {K Q : Subgroup M} (hKq : IsQuasisimple ↥K)
     (hKnc : ∃ a ∈ K, ∃ b ∈ K, piO M a * piO M b ≠ piO M b * piO M a)
     (hQab : ∀ q ∈ Q, ∀ q' ∈ Q, q * q' = q' * q) (hQne : Q ≠ ⊥)
@@ -133,14 +101,14 @@ theorem isSylowOf_comap_centralizer_map {K Q : Subgroup M} (hKq : IsQuasisimple 
     have h1 := mem_centralizer_iff.1 (hQS.le hq) k hk
     show piO M k * piO M q = piO M q * piO M k
     rw [← map_mul, ← map_mul, h1]
-  refine isSylowOf_two_of_maximal hQ2 hQD ?_
+  refine isSylowOf_of_maximal hQ2 hQD ?_
   intro R hQR hRD hR2
   have hRC : ∀ r ∈ R, ∀ k ∈ K, piO M k * piO M r = piO M r * piO M k := by
     intro r hr k hk
     have h1 := hRD hr
     rw [Subgroup.mem_comap, mem_centralizer_iff] at h1
     exact h1 (piO M k) ⟨k, hk, rfl⟩
-  obtain ⟨x, hxQ, hx2⟩ := Th2.exists_involution_mem hQ2 hQne
+  obtain ⟨x, hxQ, hx2⟩ := CFSG.exists_orderOf_eq_two_of_isPGroup hQ2 hQne
   have hR1 : R ⊓ centralizer ({x} : Set M) = Q := by
     have hle : R ⊓ centralizer ({x} : Set M) ≤ centralizer (K : Set M) := by
       rintro r ⟨hrR, hrx⟩
@@ -156,7 +124,7 @@ theorem isSylowOf_comap_centralizer_map {K Q : Subgroup M} (hKq : IsQuasisimple 
     rw [Subgroup.mem_bot] at this
     rw [this, orderOf_one] at hx2
     omega
-  obtain ⟨w, hwR, hw2, hwc⟩ := Th2.exists_central_involution hR2 hRne
+  obtain ⟨w, hwR, hw2, hwc⟩ := exists_central_involution_of_isPGroup hR2 hRne
   have hwQ : w ∈ Q := by
     rw [← hR1]
     exact ⟨hwR, mem_centralizer_singleton_iff.2 (hwc x (hQR hxQ))⟩

@@ -16,6 +16,8 @@ public import CFSG.Quasithin.Background.SmithB42Alt7Model
 public import CFSG.Quasithin.H13.J4Classes
 public import CFSG.Sporadic.J4.QT2LocMain
 public import CFSG.Sporadic.J4.QT2LocRadMain
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Rank_3
 
 public section
 namespace CFSG.StandardType.RCKC1
@@ -54,7 +56,7 @@ theorem exists_shortRoot_psu_two
       subst n
       subst f
       have hZ : Subgroup.center (ggU .PSp 2 1).K = ⊥ :=
-        CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (by omega)
+        Timmesfeld.Transvection.center_statedSp_eq_bot (by omega)
       have hφinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).mp
         (le_antisymm (hφker.trans hZ.le) bot_le)
       have hφsurj : Function.Surjective φ := MonoidHom.range_eq_top.mp hφrange
@@ -156,7 +158,7 @@ theorem rckSURank_of_shortAt_model
   have hOddJ : Odd (Nat.card (Subgroup.center Jb)) := by
     rw [Nat.card_congr (Subgroup.centerCongr η).toEquiv]
     exact hOddSU
-  have hsr : s = rJ := CFSG.SeitzReduction.F4Pilot.eq_of_mk_eq_of_mul_self_eq_one
+  have hsr : s = rJ := CFSG.eq_of_mk_eq_of_mul_self_eq_one
     hOddJ hs2 (by simpa only [pow_two] using hr2) hs
   have hφtr : φe t = rJ := hφt.trans hsr
   have ht1 : t ≠ 1 := by

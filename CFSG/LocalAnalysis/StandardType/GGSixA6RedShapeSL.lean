@@ -77,7 +77,7 @@ private theorem ggA6_SL_coreFamily_aux {F : Type} [Field F] [Finite F] [CharP F 
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · have hle : S b ≤ Matrix.SpecialLinearGroup.toGL.range := by
         have hperf : ⁅S b, S b⁆ = S b :=
-          ggCommutator_eq_of_isQuasisimple (hcore.2.2.1 b)
+          HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hcore.2.2.1 b)
         calc S b = ⁅S b, S b⁆ := hperf.symm
           _ ≤ ⁅(⊤ : Subgroup (GL (Fin N) F)), ⊤⁆ := Subgroup.commutator_mono le_top le_top
           _ ≤ Matrix.SpecialLinearGroup.toGL.range := by

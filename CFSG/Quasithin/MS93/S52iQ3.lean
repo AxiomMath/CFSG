@@ -5,6 +5,8 @@ public import CFSG.Quasithin.MS93.S5AKer
 public import CFSG.Quasithin.MS93.S38EBase
 public import CFSG.Quasithin.MS93.S33LamM
 public import CFSG.Quasithin.MS93.S33SpS5
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -50,13 +52,13 @@ theorem pre_zm_props_of_dist (h : PUHyp M T L) {ρ : Vtx (puAmalgam h.le)} (hρ 
     exact zm_le_stab_of_dist_le _ hρ hb hd
   have hEim := imM_pre h.le hZS
   have hEA := isElemAbelian_zm _ h20 hb hρ
-  refine ⟨pre_comm h.le (isMulCommutative_subgroup_iff.mp hEA.1), pre_sq h.le hEA.2, ?_, hEim⟩
+  refine ⟨pre_comm h.le (wsup_isMulCommutative_iff.mp hEA.1), pre_sq h.le hEA.2, ?_, hEim⟩
   have hZn : ZM (puAmalgam h.le) (baseA _) ≤
       Subgroup.normalizer (ZM (puAmalgam h.le) ρ : Set (puAmalgam h.le).Universal) :=
     (zm_le_stab_of_dist_le _ (PU.isMVtx_baseA _) hb (by rw [tdist_comm]; exact hd)).trans
       (stab_le_normalizer_zm _ ρ)
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
-  rw [← imM_le_imM_iff h.le (commutator_le_of_le hUM (pre_le h.le _)),
+  rw [← imM_le_imM_iff h.le (commutator_le_M hUM (pre_le h.le _)),
     imM_commutator h.le hUM (pre_le h.le _), hEim]
   refine (Subgroup.commutator_mono (imM_mono h.le (Uq_le_Z0q h.L_le)) le_rfl).trans ?_
   rw [← puAmalgam.zm_baseA, Subgroup.commutator_comm]
@@ -207,10 +209,10 @@ theorem relIndex_qv_geo_two_vv_le (h : PUHyp M T L) {k : ℕ} {F : Type} [Field 
       (Vv (puAmalgam h.le) (g⁻¹ • baseA _)).map (MulAut.conj g).toMonoidHom := by
     rw [← vi_smul, smul_inv_smul]
   rw [hQ, hV, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
-  refine relIndex_qv_vv_le h hd hb ((isMVtx_smul _ g⁻¹ _).2 (PU.isMVtx_baseA _)) ?_
+  refine relIndex_qv_vv_le h hd hb ((PU.isMVtx_smul _ g⁻¹ _).2 (PU.isMVtx_baseA _)) ?_
   have e : (puAmalgam h.le).treeGraph.dist (g⁻¹ • baseA (puAmalgam h.le)) (baseA _) =
       (puAmalgam h.le).treeGraph.dist (geo _ α' (baseA _) 2) (baseA _) := by
-    rw [← dist_smul _ g, smul_inv_smul, ← hg, tdist_comm]
+    rw [← PU.dist_smul _ g, smul_inv_smul, ← hg, tdist_comm]
   rw [e, dist_geo_right _ h2, hdα]
   omega
 

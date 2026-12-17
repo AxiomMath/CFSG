@@ -22,8 +22,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62Aux
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
-public import CFSG.LocalAnalysis.SignalizerFunctor
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 
 public section
 
@@ -117,17 +115,6 @@ theorem ggRealInputQFour_of_reflRealized (hP : GGStdSubPrimeInput)
     exact ggRealized_of_reflRealizedIn hpr hyBs
       ((CFSG.Assembly.LargeEven.largeEvenPComponent_iff_glaPComponent p _ K).mp hKpc) hRK hmem hr
 
-private theorem two_le_n_of_ggLabelIso_nbr {p : ℕ} {lab labJ labK : LargeEvenLabel}
-    (hrow : GGTablePRow p labJ labK) (hiso : GGLabelIso lab labJ) (h2 : 2 ≤ lab.n) :
-    2 ≤ labJ.n := by
-  rcases hiso with rfl | ⟨-, -, -, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩ | ⟨h, -⟩
-  · exact h2
-  · omega
-  all_goals first
-    | (rw [h]; exact h2)
-    | (rw [h]; dsimp only; omega)
-    | (exfalso; rw [h] at hrow; simp [GGTablePRow] at hrow)
-
 theorem ggNbr_qFour_of_five {G : Type} [Group G] [Finite G] (hRig : GGLabelRigidInput)
     (hTCJ : GGTCJKnown)
     (hTP : GGNbrTablePNbrInput) (hA8 : GGForkNbrSevenExcl') {p : ℕ} {B Bs : Subgroup G} {x : G}
@@ -148,7 +135,7 @@ theorem ggNbr_qFour_of_five {G : Type} [Group G] [Finite G] (hRig : GGLabelRigid
     obtain ⟨jlab, klab, hjΛ, hkΛ, hrow, hhasJ1, hhasK1⟩ :=
       hTP G p B Bs x L D J y K hcfg hInn.1 (hInn.2 y K hnb) hnb labJ labK hJΛ hKΛ hhasJ hhasK
     have hj2 : 2 ≤ jlab.n :=
-      two_le_n_of_ggLabelIso_nbr hrow (hRig labJ jlab _ hJΛ hjΛ hhasJ hhasJ1) hJ2
+      two_le_n_of_ggLabelIso hrow (hRig labJ jlab _ hJΛ hjΛ hhasJ hhasJ1) hJ2
     have hnok : ¬ GGLabNbrOk p klab := fun hok' => hok (largeEvenMarking_mono
       (fun _ _ _ _ _ _ ⟨he, hP⟩ => ⟨he ▸ hok', hP⟩)
       (ggInnerDiagOn_relabel hRig (hInn.2 y K hnb) hkΛ hhasK1))

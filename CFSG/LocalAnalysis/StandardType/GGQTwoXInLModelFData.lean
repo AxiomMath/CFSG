@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoInputs
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLDType
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -282,13 +283,13 @@ def q3f_dval (n : ℕ) (i j : Fin n) : ZMod 3 :=
   else 0
 
 lemma q3f_D_eq (n : ℕ) (hn : 2 < n) (i j : Fin n) :
-    (CartanMatrix.D n i j : ZMod 3) = q3f_dval n i j := by
-  rw [q3f_dval, CartanMatrix.D, Matrix.of_apply]
+    ((CartanMatrix.D n).submatrix Fin.rev Fin.rev i j : ZMod 3) = q3f_dval n i j := by
+  rw [q3f_dval, D_apply']
   push_cast
   by_cases hij : i = j
   · simp [hij]
-  · rw [ite_eq_right hij, ite_eq_right (show ¬ (n ≤ 2) by omega)]
-    split_ifs <;> norm_num
+  · rw [ite_eq_right hij, ite_eq_right (fun h => hij (Fin.ext h)),
+      ite_eq_right (show ¬ (n ≤ 2) by omega)]
 
 private lemma q3f_pairing_ia (n : ℕ) (hn : 6 ≤ n) (i j : Fin n) (hia : i.val = n - 2) :
     q3f_root n i (q3f_coroot n j) = q3f_dval n i j := by
@@ -373,7 +374,8 @@ lemma q3f_pairing_aux (n : ℕ) (hn : 6 ≤ n) (i j : Fin n) :
     · exact q3f_pairing_ic n hn i j hia hib
 
 lemma q3f_pairing (n : ℕ) (hn : 6 ≤ n) (i j : Fin n) :
-    q3f_root n i (q3f_coroot n j) = (CartanMatrix.D n i j : ZMod 3) := by
+    q3f_root n i (q3f_coroot n j) =
+      ((CartanMatrix.D n).submatrix Fin.rev Fin.rev i j : ZMod 3) := by
   rw [q3f_pairing_aux n hn i j, q3f_D_eq n (by omega) i j]
 
 lemma q3f_r_apply (n : ℕ) (hn : 2 ≤ n) (i : Fin n) (w : Fin n → ZMod 3) :
@@ -528,8 +530,9 @@ lemma q3f_tau_indexK (m : ℕ) (l : Fin m) :
     congr 1 <;> apply Fin.ext <;> simp <;> omega
 
 lemma q3f_D_av (m : ℕ) (hm : 5 ≤ m) (c : Fin (m + 1)) (hc : c ≠ q3f_av m) :
-    CartanMatrix.D (m + 1) (q3f_av m) c ≠ 0 ↔ c = ⟨m - 2, by omega⟩ := by
-  rw [CartanMatrix.D, Matrix.of_apply]
+    (CartanMatrix.D (m + 1)).submatrix Fin.rev Fin.rev (q3f_av m) c ≠ 0 ↔
+      c = ⟨m - 2, by omega⟩ := by
+  rw [D_apply']
   simp only [q3f_av, Fin.val_mk]
   split_ifs <;> simp_all [q3f_av, Fin.ext_iff]; omega
 

@@ -33,7 +33,7 @@ public meta import CFSG.Sporadic.Co1.Module.Orbits
 public import Certificates.Data.CFSGNative.Co1.Data
 public import Certificates.Certificate10070
 public import CFSG.Sporadic.Co1.Module.TwoBFrameInputs
-public import CFSG.Sporadic.Co1Block.TwoBCheck
+import Certificates.Kernel.Co1B.Cent2045
 
 public noncomputable section
 
@@ -46,11 +46,11 @@ open CFSG.Sporadic.Co1Schreier CFSG.Sporadic.SmallF2 Matrix
 
 theorem twoBE_le :
     twoBE ≤ GA ⊓ Subgroup.centralizer {A₁} :=
-  brayE_le rep_A₁ A₁_mem twoB_cent_check
+  brayE_le rep_A₁ A₁_mem CertificateChecks.KernelCo1B.Cent2045.twoB_cent_check
 
 theorem card_twoBE_ge :
     2012774400 ≤ Nat.card twoBE := by
-  have h := card_brayE_ge rep_A₁ twoB_cent_check
+  have h := card_brayE_ge rep_A₁ CertificateChecks.KernelCo1B.Cent2045.twoB_cent_check
   have hp : ∏ i ∈ Finset.range twoBVBase.length, twoBVSizes.getD i 0 = 2012774400 := by
     simp only [twoBVBase, twoBVSizes, List.length_cons, List.length_nil, Finset.prod_range_succ,
       Finset.prod_range_zero]

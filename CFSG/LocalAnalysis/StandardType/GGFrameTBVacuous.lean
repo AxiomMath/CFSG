@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRanksTri
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRestG2
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallTits
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRestVac
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -46,12 +47,6 @@ theorem frameTBVacuous_of_labelAll {lab : LargeEvenLabel} {k : ℕ} (hk : k ≤ 
   h.mono fun _ _ _ _ hX _ hr _ _ _ _ _ =>
     not_ggTorusTBGroup_of_card_lt (by norm_num) (by omega) hX
 
-theorem charP_two_of_nat_card_eq_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime (by rw [Fintype.card_eq_nat_card, hK])
-
 section E6
 
 
@@ -78,7 +73,7 @@ theorem largeEvenLabelAll_card_lt_F4_two :
   obtain ⟨K, i1, i2, hK, hq⟩ := hQ
   refine ⟨K, i1, i2, hK, hq, fun X _ hX => ?_⟩
   have hK2 : Nat.card K = 2 := by simpa using hK
-  have : CharP K 2 := charP_two_of_nat_card_eq_two hK2
+  have : CharP K 2 := charP_two_of_card_two hK2
   have h := TableBF4Two.card_le_mulAut (K := K) hK2 hX
   exact lt_of_le_of_lt h (by norm_num)
 

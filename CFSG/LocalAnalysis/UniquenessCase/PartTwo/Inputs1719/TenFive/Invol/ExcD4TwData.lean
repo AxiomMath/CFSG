@@ -16,7 +16,7 @@ private lemma theta_D4_nil_alpha :
     wordElt .D4 [] • permLattice (τ := .D4) TwistTag.D4.perm
       (![0, 0, 1, 0] : Fin Tag.D4.rank → ℤ) = ![0, 0, 1, 0] := by
   rw [ToralSign.wordElt]
-  simp only [CFSG.LieType.Chevalley.wordProd_smul]
+  simp only [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   ext i
   fin_cases i <;> decide
 
@@ -24,7 +24,7 @@ private lemma theta_D4_nil_beta :
     wordElt .D4 [] • permLattice (τ := .D4) TwistTag.D4.perm
       (![1, 1, 1, 1] : Fin Tag.D4.rank → ℤ) = ![1, 1, 1, 1] := by
   rw [ToralSign.wordElt]
-  simp only [CFSG.LieType.Chevalley.wordProd_smul]
+  simp only [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   ext i
   fin_cases i <;> decide
 
@@ -32,7 +32,7 @@ private lemma theta_D4_word4_1_alpha :
     wordElt .D4 d4Word4_1 • permLattice (τ := .D4) TwistTag.D4.perm
       (![1, 0, 0, 0] : Fin Tag.D4.rank → ℤ) = ![1, 0, 0, 0] := by
   rw [ToralSign.wordElt]
-  simp only [d4Word4_1, CFSG.LieType.Chevalley.wordProd_smul]
+  simp only [d4Word4_1, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   ext i
   fin_cases i <;> decide
 
@@ -40,7 +40,7 @@ private lemma theta_D4_word4_1_beta :
     wordElt .D4 d4Word4_1 • permLattice (τ := .D4) TwistTag.D4.perm
       (![0, 1, 1, 1] : Fin Tag.D4.rank → ℤ) = ![0, 1, 1, 1] := by
   rw [ToralSign.wordElt]
-  simp only [d4Word4_1, CFSG.LieType.Chevalley.wordProd_smul]
+  simp only [d4Word4_1, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   ext i
   fin_cases i <;> decide
 
@@ -48,7 +48,7 @@ private lemma theta_D4_word4_2_alpha :
     wordElt .D4 d4Word4_2 • permLattice (τ := .D4) TwistTag.D4.perm
       (![0, 0, 0, 1] : Fin Tag.D4.rank → ℤ) = ![0, 0, 0, 1] := by
   rw [ToralSign.wordElt]
-  simp only [d4Word4_2, CFSG.LieType.Chevalley.wordProd_smul]
+  simp only [d4Word4_2, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   ext i
   fin_cases i <;> decide
 
@@ -56,7 +56,7 @@ private lemma theta_D4_word4_2_beta :
     wordElt .D4 d4Word4_2 • permLattice (τ := .D4) TwistTag.D4.perm
       (![1, 1, 1, 0] : Fin Tag.D4.rank → ℤ) = ![1, 1, 1, 0] := by
   rw [ToralSign.wordElt]
-  simp only [d4Word4_2, CFSG.LieType.Chevalley.wordProd_smul]
+  simp only [d4Word4_2, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   ext i
   fin_cases i <;> decide
 
@@ -64,7 +64,7 @@ private lemma theta_D4_word4_3_alpha :
     wordElt .D4 d4Word4_3 • permLattice (τ := .D4) TwistTag.D4.perm
       (![0, 1, 0, 0] : Fin Tag.D4.rank → ℤ) = ![0, 1, 0, 0] := by
   rw [ToralSign.wordElt]
-  simp only [d4Word4_3, CFSG.LieType.Chevalley.wordProd_smul]
+  simp only [d4Word4_3, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   ext i
   fin_cases i <;> decide
 
@@ -72,7 +72,7 @@ private lemma theta_D4_word4_3_beta :
     wordElt .D4 d4Word4_3 • permLattice (τ := .D4) TwistTag.D4.perm
       (![1, 0, 1, 1] : Fin Tag.D4.rank → ℤ) = ![1, 0, 1, 1] := by
   rw [ToralSign.wordElt]
-  simp only [d4Word4_3, CFSG.LieType.Chevalley.wordProd_smul]
+  simp only [d4Word4_3, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   ext i
   fin_cases i <;> decide
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGPGLToralityCoprime
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUModel
 public import CFSG.LocalAnalysis.StandardType.GGWPlusUnitAutModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -150,7 +151,7 @@ theorem exists_diagModel_coprime_of_twist {L' : Type} [Group L'] [Finite L'] {K 
         rw [MonoidHom.mem_ker, map_mul, map_inv, hφ, ← hs', mul_inv_cancel]
       have hx : x = (x * (φ s)⁻¹) * φ s := by group
       have hy : y = (y * (φ s')⁻¹) * φ s' := by group
-      rw [hx, hy, comm_mul_central hz hz']
+      rw [hx, hy, commutator_central_mul hz hz']
       exact ⟨⁅s, s'⁆, by rw [map_commutatorElement]⟩
     have htop : (⁅(⊤ : Subgroup L'), (⊤ : Subgroup L')⁆ : Subgroup L') = ⊤ := hperf
     rw [htop] at hcomm
@@ -227,7 +228,7 @@ open CFSG CFSG.Assembly TableB Matrix CFSG.LocalAnalysis.ComponentInitial
 
 theorem not_dvd_four_of_dvd_two_pow_add_one {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n)
     (hpn : p ∣ 2 ^ n + 1) : ¬ p ∣ 4 := fun h4 =>
-  TableBU.ne_two_of_dvd_two_pow_add_one hn hpn ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
+  ne_two_of_dvd_two_pow_add_one hn hpn ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
     (hp.dvd_of_dvd_pow (show p ∣ 2 ^ 2 by simpa using h4)))
 
 theorem largeEvenLabelAll_uFour_of_forall {P : (R : Type) → [Group R] → Set (MulAut R) → Prop}

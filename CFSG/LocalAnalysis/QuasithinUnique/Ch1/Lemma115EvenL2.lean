@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalStrong
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

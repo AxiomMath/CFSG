@@ -15,14 +15,13 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
   (langCentralizer_le_normalizer_rationalComponent)
-open CFSG.HardMathSupport.Solomon.Coordinator.LieComp
-  (fixSubgroup_congr components_of_langSetup map_fixSubgroup_eq_of_conj)
+open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (components_of_langSetup)
 
 theorem compNormal_of_congr {S G : Type*} [Group S] [Group G] (e : S ≃* G) (β : MulAut S)
     (h : CompNormal (MulAut.congr e β)) : CompNormal β := by
   intro J hJ
   have hfix : fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map (e : S →* G) :=
-    fixSubgroup_congr e β
+    GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e β
   have hJ' : IsComponentOf (J.map (e : S →* G)) (fixSubgroup (MulAut.congr e β)) := by
     rw [hfix]
     exact CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hJ
@@ -49,7 +48,7 @@ theorem compNormal_of_langSetup {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] 
   intro K hK
   obtain ⟨i, -, hKR⟩ := components_of_langSetup S hp ι hι hrange β hβ hT hap h1 hTame hK
   have hfix : (fixSubgroup β).map ι = S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
-    rw [map_fixSubgroup_eq_of_conj ι hι β _ hβ, hrange]
+    rw [map_fixSubgroup_eq_of_embedding ι hι β _ hβ, hrange]
   have hN := langCentralizer_le_normalizer_rationalComponent S hT hW i
   refine Subgroup.le_normalizer_iff.2 fun g hg k hk => ?_
   have hg' : ι g ∈ S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by

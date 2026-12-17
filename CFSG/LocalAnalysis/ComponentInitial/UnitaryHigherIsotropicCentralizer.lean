@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherIsotropicRadical
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open Matrix CFSG.ClassicalGroups.UnitaryFlag
 
 variable {f n : ℕ} {K : Type} [Field K]
-
-theorem eq_one_of_pow_four_eq_one_of_charTwo [CharP K 2] {x : K} (hx : x ^ 4 = 1) : x = 1 := by
-  have h2 : ∀ y : K, y * y = 1 → y = 1 := fun y hy => by
-    rcases mul_self_eq_one_iff.mp hy with h | h
-    · exact h
-    · rw [h, CharTwo.neg_eq]
-  refine h2 x (h2 (x * x) ?_)
-  rw [← hx]
-  ring
 
 theorem ringEquiv_eq_refl_or_bar_of_fixes (h : UnitaryFieldData 2 f K) {φ : K ≃+* K}
     (hφ : ∀ a ∈ h.fixedField, φ a = a) : φ = RingEquiv.refl K ∨ ∀ c, φ c = h.bar c := by
@@ -43,10 +35,6 @@ theorem ringEquiv_eq_refl_or_bar_of_fixes (h : UnitaryFieldData 2 f K) {φ : K �
       rw [h2, ← h3]
     · rw [h2, h.bar_bar]
 
-theorem scalar_fin_mulVec (c : K) (v : Fin n → K) : Matrix.scalar (Fin n) c *ᵥ v = c • v := by
-  funext i
-  simp [scalar_apply, mulVec_diagonal]
-
 section Centralizer
 
 variable (h : UnitaryFieldData 2 f K) {C : GL (Fin n) K} (hC : IsPrimeFormGram C)
@@ -63,7 +51,7 @@ theorem exists_gramForm_ne_zero {w : Fin n → K} (hw : w ≠ 0) :
     ∃ x, gramForm h (C : Matrix (Fin n) (Fin n) K) w x ≠ 0 := by
   by_contra hall
   push Not at hall
-  exact hw (gramForm_separatingLeft h (primeFormGram_det_ne_zero C) w hall)
+  exact hw (gramForm_separatingLeft h (det_ne_zero_of_gl C) w hall)
 
 include hC hWiso in
 theorem transvection_mem_radical [CharP K 2] {w : Fin n → K} (hw : w ∈ W) {a : K}

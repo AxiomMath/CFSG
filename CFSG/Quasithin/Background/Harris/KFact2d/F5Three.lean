@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.Harris.KFact2d.ModelL3
 public import CFSG.Quasithin.Background.Harris.OrdinaryProofs.F5P7
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,25 +12,10 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.E2P.Asc80
   CFSG.Quasithin.Background.Harris.OrdinaryProofs
 open scoped MatrixGroups
 
-theorem center_SL3_three_eq_bot : Subgroup.center SL(3, ZMod 3) = ⊥ := by
-  ext A
-  rw [Subgroup.mem_bot, Matrix.SpecialLinearGroup.mem_center_iff]
-  constructor
-  · rintro ⟨r, hr, hA⟩
-    have h1 : r = 1 := by
-      have : ∀ r : ZMod 3, r ^ 3 = 1 → r = 1 := by decide
-      exact this r (by simpa using hr)
-    subst h1
-    apply Subtype.ext
-    rw [← hA]
-    simp
-  · rintro rfl
-    exact ⟨1, by simp, by simp⟩
-
 theorem card_PSL3_three : Nat.card (PSL3 3) = 5616 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have e : PSL3 3 ≃* SL(3, ZMod 3) :=
-    (QuotientGroup.quotientMulEquivOfEq center_SL3_three_eq_bot).trans QuotientGroup.quotientBot
+    (QuotientGroup.quotientMulEquivOfEq center_SL3_three).trans QuotientGroup.quotientBot
   rw [Nat.card_congr e.toEquiv, Matrix.card_SL_field 3]
   norm_num [ZMod.card, Fin.prod_univ_three]
 
@@ -41,12 +27,6 @@ theorem card_leviC_three : Nat.card (leviC 3) = 48 := by
   omega
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem exists_sylow_of_isSylowTwoOf' {K S : Subgroup X} (h : IsSylowTwoOf S K) :
-    ∃ P : Sylow 2 ↥K, (P : Subgroup ↥K) = S.subgroupOf K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact ⟨IsPGroup.toSylow (h.2.1.comap_subtype) h.2.2, rfl⟩
 
 theorem card_cenZ_three {K S : Subgroup X} (hK : IsPSL 3 3 1 ↥K) (hS : IsSylowTwoOf S K) :
     Nat.card ↥(cenZ K S) = 48 := by
@@ -87,7 +67,7 @@ theorem card_sylow_three {K S : Subgroup X} (hK : IsPSL 3 3 1 ↥K) (hS : IsSylo
     Nat.card ↥S = 16 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e⟩ := exists_equiv_psl3 hK
-  obtain ⟨P, hP⟩ := exists_sylow_of_isSylowTwoOf' hS
+  obtain ⟨P, hP⟩ := exists_sylow_of_isSylowTwoOf'' hS
   have hKc : Nat.card ↥K = 5616 := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     rw [Nat.card_congr e.toEquiv]

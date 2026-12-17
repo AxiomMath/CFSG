@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage4.T2LeafOA
 public import CFSG.GH74.GLS.Stage4.T2Interfaces
 public import CFSG.GH74.GLS.Stage4.T2P52
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -31,9 +35,9 @@ theorem t2C_not_cent_K₂ (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂)
       Subgroup.relIndex_eq_one.2 hle
     rw [h1] at hidx
     exact absurd hidx (by norm_num)
-  have hxt : x * t⁻¹ ∈ K₁ ⊔ K₂ := t2C_outer_coset hidx hx htC₁ hxK htK
+  have hxt : x * t⁻¹ ∈ K₁ ⊔ K₂ := mul_inv_mem_of_relIndex_two hidx hx htC₁ hxK htK
   obtain ⟨e, g, hns, hact⟩ := hRem.diag₂
-  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm hC.comm _).1 hxt
+  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm' hC.comm _).1 hxt
   have hxe : ∀ y₀ ∈ K₂, t * y₀ * t⁻¹ = b⁻¹ * y₀ * b := by
     intro y₀ hy₀
     have h1 := hcent y₀ hy₀
@@ -278,7 +282,7 @@ theorem ch6T2OddCent_of
   have hdS : m * s * m⁻¹ * s⁻¹ ∈ N.S := N.S.mul_mem (hmS s hs) (N.S.inv_mem hs)
   have hdK : ∀ k ∈ N.K₁ ⊔ N.K₂, (m * s * m⁻¹ * s⁻¹) * k = k * (m * s * m⁻¹ * s⁻¹) := by
     intro x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hSet.comm x).1 hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hSet.comm x).1 hx
     have h1 := hd₁ s hs a ha
     have h2 := hd₂ s hs b hb
     calc (m * s * m⁻¹ * s⁻¹) * (a * b) = ((m * s * m⁻¹ * s⁻¹) * a) * b := by group
@@ -288,7 +292,7 @@ theorem ch6T2OddCent_of
       _ = (a * b) * (m * s * m⁻¹ * s⁻¹) := by group
   have hdz : m * s * m⁻¹ * s⁻¹ ∈ Subgroup.zpowers N.z :=
     t2C_centK_C₁ hSet hRem ctx.C _ (ctx.SC₁ hdS) hdK
-  rcases t2C_zpowers_cases ctx.zz hdz with h | h
+  rcases zpowers_cases ctx.zz hdz with h | h
   · calc m * s = (m * s * m⁻¹ * s⁻¹) * s * m := by group
       _ = s * m := by rw [h]; group
   · exfalso

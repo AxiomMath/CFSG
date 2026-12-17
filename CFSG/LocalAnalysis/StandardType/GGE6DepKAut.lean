@@ -26,19 +26,6 @@ private theorem weyl_elt {Bs X : Subgroup G} (hBsN : Bs ≤ Subgroup.normalizer 
   exact ⟨(hcl7 i a ha).2, fun a' ha' =>
     hcl5 a' ha' (w i * (a (w i))⁻¹) (hcl7 i a ha).1⟩
 
-omit [Finite G] in
-private theorem actsAsK_one {Bs : Subgroup G} (κ : Additive ↥Bs →+ Vec6) :
-    ActsAsK κ (1 : MulAut ↥Bs) 1 := by
-  intro b
-  rw [MulAut.one_apply, Matrix.one_mulVec]
-
-omit [Finite G] in
-private theorem actsAsK_mul {Bs : Subgroup G} {κ : Additive ↥Bs →+ Vec6}
-    {φ ψ : MulAut ↥Bs} {g h : Mat6} (hφ : ActsAsK κ φ g) (hψ : ActsAsK κ ψ h) :
-    ActsAsK κ (φ * ψ) (g * h) := by
-  intro b
-  rw [MulAut.mul_apply, hφ (ψ b), hψ b, Matrix.mulVec_mulVec]
-
 theorem kappaOf_aut {Bs X : Subgroup G} (hBsN : Bs ≤ Subgroup.normalizer (X : Set G))
     {Z : Subgroup ↥X} {Φ : ↥(ggGamma X hBsN).range →* Multiplicative (Fin 6 → ZMod 3)}
     {T : Subgroup ↥X} {w : Fin 6 → ↥X}
@@ -109,7 +96,7 @@ theorem kappaOf_aut {Bs X : Subgroup G} (hBsN : Bs ≤ Subgroup.normalizer (X : 
         Subtype.ext (hrel.trans hb'1)
       refine coordE_injOn _ _
         (kappaOf_five hBsN hmodel hcard (ggConjAut Bs hnN b)) ?_ ?_
-      · rw [gensL_apply_five j (kappaOf hBsN Φ (Additive.ofMul b))]
+      · rw [gensL_five j (kappaOf hBsN Φ (Additive.ofMul b))]
         exact kappaOf_five hBsN hmodel hcard b
       · exact (kappaOf_coordE hBsN hmodel hcard (ggConjAut Bs hnN b)).trans
           ((congrArg (fun x => Multiplicative.toAdd (Φ x)) hbeq).trans
@@ -118,11 +105,11 @@ theorem kappaOf_aut {Bs X : Subgroup G} (hBsN : Bs ≤ Subgroup.normalizer (X : 
                 (kappaOf_coordE hBsN hmodel hcard b).symm).trans
                 (coordE_gensL j (kappaOf hBsN Φ (Additive.ofMul b))
                   (kappaOf_five hBsN hmodel hcard b)).symm)))
-    | one => exact ⟨1, one_mem _, actsAsK_one (kappaOf hBsN Φ)⟩
+    | one => exact ⟨1, one_mem _, ActsAsK.one (kappaOf hBsN Φ)⟩
     | mul g h hg hh ihg ihh =>
       obtain ⟨φ, hφ, hφg⟩ := ihg
       obtain ⟨ψ, hψ, hψh⟩ := ihh
-      exact ⟨φ * ψ, mul_mem hφ hψ, actsAsK_mul hφg hψh⟩
+      exact ⟨φ * ψ, mul_mem hφ hψ, ActsAsK.mul hφg hψh⟩
 
 end E6Dep
 

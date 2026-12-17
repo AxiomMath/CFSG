@@ -49,11 +49,6 @@ theorem exists_fixed_ne_zero {H V : Type*} [Group H] [AddCommGroup V] [Module (Z
 
 variable {G : Type*} [Group G] [Finite G] (S : Setting G)
 
-theorem Lbar_comm {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) {x y : S.O} (hx : x ∈ S.Lbar g)
-    (hy : y ∈ S.Lbar g) : x * y = y * x := by
-  have := S.isElementaryAbelian_Lbar haQ
-  exact congrArg Subtype.val ((IsMulCommutative.is_comm (M := S.Lbar g)).comm ⟨x, hx⟩ ⟨y, hy⟩)
-
 theorem isPGroup_Lbar {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) : IsPGroup 2 (S.Lbar g) := by
   have := S.isElementaryAbelian_Lbar haQ
   exact CFSG.IsElementaryAbelian.isPGroup 2 _
@@ -104,7 +99,7 @@ theorem Rbar_le_centralizer {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) {t : S.O} 
   subst hX
   intro x hx
   rw [mem_centralizer_singleton_iff]
-  exact Lbar_comm S (conj_mem_QG' S h.2 haQ) hx ht
+  exact Setting.Lbar_comm S (conj_mem_QG' S h.2 haQ) hx ht
 
 theorem commute_of_mem_Rbar {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) {t x : S.O}
     (hx : x ∈ Rbar S g t) : x * t = t * x :=

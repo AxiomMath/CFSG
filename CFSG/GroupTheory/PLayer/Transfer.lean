@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.PCore.SubgroupCore
 public import CFSG.LocalAnalysis.GLTheoremA.PComp
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -38,7 +39,7 @@ theorem glaPLayer_ne_bot_iff_map_ne_bot_of_coprime_ker {p : ℕ} (hp : p.Prime)
         exact QuotientGroup.subsingleton_quotient_top
       have hq := CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_pQuot_of_glaPComponent hp hJ
       exact (not_subsingleton_iff_nontrivial.mpr
-        (CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_nontrivial hq)) inferInstance
+        (ComponentClassification.Quasisimple.nontrivial hq)) inferInstance
     have hJ' : GLAPComponent p (X.map ψ) (J.map ψ) :=
       CFSG.LocalAnalysis.GLTheoremB.glaPComponent_map hp ψ hker hJ
     exact hJmap (le_bot_iff.1 (hbot ▸ le_sSup hJ'))
@@ -85,9 +86,9 @@ theorem card_sup_sup_mul_card_inf_eq {A C Z : Subgroup G}
     (hdisj : (A ⊔ C : Subgroup G) ⊓ Z = ⊥) :
     Nat.card ↥(A ⊔ C ⊔ Z) * Nat.card ↥(A ⊓ C) =
       Nat.card A * Nat.card C * Nat.card Z := by
-  have hAC := CFSG.LocalAnalysis.GLTheoremA.card_sup_mul_card_inf_of_le_normalizer
+  have hAC := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := A) (B := C) hCA
-  have hH := CFSG.LocalAnalysis.GLTheoremA.card_sup_mul_card_inf_of_le_normalizer
+  have hH := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := (A ⊔ C : Subgroup G)) (B := Z) hZ
   rw [hdisj, Subgroup.card_bot, mul_one] at hH
   rw [hH]

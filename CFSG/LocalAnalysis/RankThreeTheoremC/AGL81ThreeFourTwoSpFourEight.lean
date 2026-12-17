@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64FreeCenter
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ThreeFourTwoTools
 import TauCeti.Algebra.Group.Coprime
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAssembly
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -21,19 +24,6 @@ open scoped MatrixGroups
 section Generic
 
 variable {X Y : Type*} [Group X] [Group Y]
-
-private theorem commutator_le_of_relIndex_eq_two_sp48 {S T : Subgroup X}
-    (h : S.relIndex T = 2) : ⁅T, T⁆ ≤ S := by
-  have h2 : (S.subgroupOf T).index = 2 := h
-  have : (S.subgroupOf T).Normal := Subgroup.normal_of_index_eq_two h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsCyclic (T ⧸ S.subgroupOf T) :=
-    isCyclic_of_prime_card (p := 2) (by rw [← Subgroup.index_eq_card, h2])
-  have h1 := Group.Abelianization.commutator_le_ker (QuotientGroup.mk' (S.subgroupOf T))
-  rw [QuotientGroup.ker_mk'] at h1
-  rw [← Subgroup.map_subtype_commutator]
-  rintro _ ⟨x, hx, rfl⟩
-  exact Subgroup.mem_subgroupOf.mp (h1 hx)
 
 private theorem pullback_sp48 {ι : X →* Y} (hι : Function.Injective ι)
     {K Y₀ J : Subgroup Y} (hrange : ι.range = K) (hJ : J ≤ K ⊓ Y₀) (hne : J ≠ ⊥)
@@ -163,7 +153,7 @@ private theorem exists_surj_of_isSubnormal_wrp_top {J : Subgroup Sp8}
   have hJW : J ≤ wrp (⊤ : Subgroup Sl28) := hJs.le
   have hJV : J ≤ V := by
     rw [← hJp]
-    exact (Subgroup.commutator_mono hJW hJW).trans (commutator_le_of_relIndex_eq_two_sp48 hrel)
+    exact (Subgroup.commutator_mono hJW hJW).trans (commutator_le_of_relIndex_eq_two hrel)
   have hsub := hJs.inf V
   rw [inf_eq_left.2 hJV, inf_eq_right.2 hVW] at hsub
   set J₀ : Subgroup (Sl28 × Sl28) := J.comap blkHom with hJ₀
@@ -225,7 +215,7 @@ private theorem exists_surj_sl28_of_sp48 (hcard : Nat.card Sp8 = 3 ^ 4 * 1304576
     omega
   set T0S : Sylow 3 Sp8 := hT0p.toSylow hT0i with hT0S
   have hcoeT0S : (T0S : Subgroup Sp8) = spT0 := IsPGroup.toSylow_coe _ _
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   have hs : Function.Surjective e.toMonoidHom := e.surjective
   obtain ⟨m, hm⟩ := MulAction.exists_smul_eq Sp8 (Sylow.mapSurjective hs T) T0S
   set ε : K ≃* Sp8 := e.trans (MulAut.conj m) with hε

@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch12Sec9Statements
 public import CFSG.Quasithin.Vol2.Ch12Sec5Statements
 public import CFSG.RankThree.PartTwo.Sec4.Census.Blocks46
 public import CFSG.RankThree.OddKernel.ThreeComplementQuotient
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -15,7 +19,7 @@ open scoped IsMulCommutative
 theorem not_lieModel_psl_six_of_evenRank {G : Type} [Group G] [Finite G]
     (he : CFSG.Assembly.evenRank G ≤ 2) : ¬ LieModel G .PSL 6 2 1 := by
   intro h
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   have hK2 : Nat.card K = 2 := by simpa using hK
   have : Fintype K := Fintype.ofFinite K
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -42,42 +46,42 @@ theorem natural_of_modules12_2_2 (h1251 : Stmt12_5_1) (h12634 : Stmt12_6_34)
   have hcardn : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 20160 ∨
       Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 9999360 := by
     rcases hn with rfl | rfl
-    · exact Or.inl (hQ.trans card_sl_four_zmod_two)
+    · exact Or.inl (hQ.trans card_SL_four_two)
     · exact Or.inr (hQ.trans card_sl_five_zmod_two)
   rcases hmod with ⟨n', hn', ⟨e'⟩, hnat⟩ | ⟨⟨e'⟩, -, -⟩ | ⟨⟨e'⟩, -, -⟩ |
       ⟨m, hm5, hm8, ⟨φ, hφ, hker⟩, -⟩ | ⟨-, φ, hφ, -⟩ | ⟨hU, -⟩ | ⟨-, hZ3, -, -⟩
   · have hnn : n' = n := by
       have h := hQ.symm.trans (Nat.card_congr e'.toEquiv)
       rcases hn' with rfl | rfl | rfl <;> rcases hn with rfl | rfl
-      · rw [card_sl_four_zmod_two, card_sl_three_zmod_two] at h
+      · rw [card_SL_four_two, E9P2.FinL3.card_sl3] at h
         omega
-      · rw [card_sl_five_zmod_two, card_sl_three_zmod_two] at h
+      · rw [card_sl_five_zmod_two, E9P2.FinL3.card_sl3] at h
         omega
       · rfl
-      · rw [card_sl_five_zmod_two, card_sl_four_zmod_two] at h
+      · rw [card_sl_five_zmod_two, card_SL_four_two] at h
         omega
-      · rw [card_sl_four_zmod_two, card_sl_five_zmod_two] at h
+      · rw [card_SL_four_two, card_sl_five_zmod_two] at h
         omega
       · rfl
     subst hnn
     exact ⟨inferInstance, hnat⟩
   · exfalso
     have hQ' := Nat.card_congr e'.toEquiv
-    rw [card_sl_three_zmod_two] at hQ'
+    rw [E9P2.FinL3.card_sl3] at hQ'
     omega
   · rcases hn with rfl | rfl
     · exfalso
       have hQ' := Nat.card_congr e'.toEquiv
       rw [card_sl_five_zmod_two] at hQ'
-      rw [card_sl_four_zmod_two] at hQ
+      rw [card_SL_four_two] at hQ
       omega
     · exact h1251 G T L V hH ⟨e'⟩
   · have hc := card_eq_of_surjective_alternating hH.quasisimple hZ hm5 φ hφ
     rcases hn with rfl | rfl
     · have hm : m = 8 := eq_eight_of_card_alternating hm5 hm8 (by
-        rw [← hc, hQ, card_sl_four_zmod_two])
+        rw [← hc, hQ, card_SL_four_two])
       subst hm
-      obtain ⟨α⟩ := nonempty_mulEquiv_sl_two_of_lieModel
+      obtain ⟨α⟩ := Vol2.Ch11.OE2.nonempty_sl_of_lieModel
         ((CFSG.ComponentClassification.SymmetricLocal.lie_model_linear_four_two_iff
           (alternatingGroup (Fin 8))).2 ⟨MulEquiv.refl _⟩)
       have hφ' : Function.Surjective (α.toMonoidHom.comp φ) := α.surjective.comp hφ
@@ -96,7 +100,7 @@ theorem natural_of_modules12_2_2 (h1251 : Stmt12_5_1) (h12634 : Stmt12_6_34)
     norm_num [Nat.factorial] at hc
     omega
   · exfalso
-    have hc := card_of_lieModel_psu_three_three hU
+    have hc := LieModel.card_psu_three_three hU
     omega
   · exfalso
     rw [hZ, Subgroup.card_bot] at hZ3
@@ -112,8 +116,8 @@ theorem exists_cx1291 (h1222 : Stmt12_2_2) (h1251 : Stmt12_5_1) (h12634 : Stmt12
       quasithinIsFaithfulLocal T K ∧ CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) ∧
       LieModel (↥K ⧸ CFSG.pCore 2 ↥K) .PSL 5 2 1) :
     ∃ V : Subgroup G, Cx1291 G T L V n := by
-  obtain ⟨e⟩ := nonempty_mulEquiv_sl_two_of_lieModel hlin
-  have hnotAlt : ¬ Alt12_2_2 G := fun h => hex (qt13Excluded_of_alt12_2_2 h)
+  obtain ⟨e⟩ := Vol2.Ch11.OE2.nonempty_sl_of_lieModel hlin
+  have hnotAlt : ¬ Alt12_2_2 G := fun h => hex (Hyp14310One.qt13Excluded_of_alt h)
   rcases h1222 G T hsimple hnonab hqtke hT with hA | h3
   · exact absurd hA hnotAlt
   obtain ⟨hTL, ⟨V, hV⟩, hall⟩ := h3 L hmax hf hq

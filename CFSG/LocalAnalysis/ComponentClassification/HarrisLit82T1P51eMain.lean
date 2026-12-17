@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51eExc
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51eUni
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10TwMain
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -33,33 +34,6 @@ theorem famNoSpin7_of_char_two {t : StatedLieTag}
     (ht : ∀ n p f, StatedLieAdmissible t n p f → p = 2) : FamNoSpin7 t :=
   fun _ _ n p f _ hp2 hadm => absurd (ht n p f hadm) hp2
 
-theorem admissible_of_lieModel_any {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (h : Blueprint.LieModel X t n p f) : StatedLieAdmissible t n p f :=
-  CFSG.Blueprint.LieModel.admissible h
-
-theorem orderOf_conj_eq_two {X : Type} [Group X] (hZ : center X = ⊥) {z : X}
-    (hz : orderOf z = 2) : orderOf (MulAut.conj z) = 2 := by
-  refine orderOf_eq_prime ?_ fun h1 => ?_
-  · rw [← map_pow, ← hz, pow_orderOf_eq_one, map_one]
-  · have hzc : z ∈ center X := by
-      rw [mem_center_iff]
-      intro g
-      have h2 := congrArg (fun α : MulAut X => α g) h1
-      simp only [MulAut.conj_apply, MulAut.one_apply] at h2
-      rw [mul_inv_eq_iff_eq_mul] at h2
-      exact h2.symm
-    rw [hZ, mem_bot] at hzc
-    rw [hzc, orderOf_one] at hz
-    exact absurd hz (by norm_num)
-
-theorem centralizer_eq_fixedSubgroup {X : Type} [Group X] (z : X) :
-    centralizer ({z} : Set X) = FixedCommutingProduct.fixedSubgroup (MulAut.conj z) := by
-  ext x
-  rw [mem_centralizer_singleton_iff]
-  change _ ↔ MulAut.conj z x = x
-  rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul]
-  exact eq_comm
-
 theorem not_isCoverOf_of_famCases
     (hPSp : FamCases .PSp) (hOdd : FamCases .POmegaOdd) (hPlus : FamCases .POmegaPlus)
     (hMinus : FamCases .POmegaMinus) (X : Type) [Group X] [Finite X] [IsSimpleGroup X] {p : ℕ}
@@ -68,7 +42,7 @@ theorem not_isCoverOf_of_famCases
     ¬ IsCoverOf .POmegaOdd 3 p r 2 (↥J ⧸ pPrimeCore 2 ↥J) := by
   have hO : LieOrderFormulasInput := CatLeafProof.lieOrderFormulasInput
   obtain ⟨τ, n, f, hm⟩ := hX
-  have hadm := admissible_of_lieModel_any hm
+  have hadm := Blueprint.LieModel.admissible hm
   have hfam : FamNoSpin7 τ := by
     cases τ with
     | PSL => exact famNoSpin7_psl hO
@@ -110,7 +84,7 @@ theorem not_isCoverOf_of_famCases
         exact mem_top b
       exact absurd (mem_center_iff.1 hb a) hab
   have hz2 := orderOf_conj_eq_two hZ hz
-  have hCF := centralizer_eq_fixedSubgroup z
+  have hCF := OddStandard.HigherRank.LinUnit.centralizer_singleton_eq_fixedSubgroup z
   set F := FixedCommutingProduct.fixedSubgroup (MulAut.conj z) with hF
   have hJF : J ≤ F := hCF ▸ hJA
   have hsub' : (J.subgroupOf F).IsSubnormal := hCF ▸ hsub

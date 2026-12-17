@@ -32,14 +32,6 @@ open CertificateChecks.KernelSpor
 
 local notation "⟪" p "⟫" => tabT (unpack 275 9 p)
 
-theorem all_rec {cnt : Nat} {T PL : Nat → Nat} {f : Table → Bool}
-    (h : ∀ i < cnt, f ⟪T i⟫ = true) : (hRec 275 9 cnt T PL).1.all f = true := by
-  rw [Array.all_eq_true]
-  intro i hi
-  have hi' : i < cnt := by simpa [hRec] using hi
-  simp only [hRec, Array.getElem_ofFn]
-  exact h i hi'
-
 theorem len_rec {cnt hi : Nat} {T PL : Nat → Nat} {p : Table → Bool} {q : Nat → Bool}
     (hle : cnt ≤ 64 * hi) (hq : ∀ i < cnt, p ⟪T i⟫ = q i) :
     ((hRec 275 9 cnt T PL).1.toList.filter p).length = cntBelowK cnt q hi := by

@@ -57,7 +57,7 @@ private theorem le_normalizer_iSup_conjugate (H Q K : Subgroup G)
     refine iSup_le fun k => ?_
     have hkK : c * (k : G) * c⁻¹ ∈ K := Subgroup.le_normalizer_iff.mp hHK c hc (k : G) k.2
     have hstep : conjugate Q (c * (k : G) * c⁻¹) = conjugate Q ((k : G) * c⁻¹) := by
-      rw [mul_assoc, ← conjugate_conjugate Q c, hQc]
+      rw [mul_assoc, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul Q c, hQc]
     rw [map_conj_conjugate, ← hstep]
     exact le_iSup_of_le ⟨c * (k : G) * c⁻¹, hkK⟩ le_rfl
   simpa [MulAut.conj_apply] using hmap (Subgroup.mem_map_of_mem (MulAut.conj c).toMonoidHom hd)
@@ -260,8 +260,8 @@ private theorem factorizationD_eq_iSup_conjugate
       have hk : (k : G) ∈ ((K ⊓ L : Subgroup G) : Set G) * (KB : Set G) := hsplit ▸ k.2
       rcases Set.mem_mul.mp hk with ⟨n, hn, b, hb, hnb⟩
       have hQn : conjugate Q n = Q :=
-        conjugate_eq_self_of_mem_normalizer (factorizationL_le_normalizer hn.2)
-      rw [← hnb, ← conjugate_conjugate, hQn]
+        Quasithin.SteinbergBS.conjugate_of_mem_normalizer (factorizationL_le_normalizer hn.2)
+      rw [← hnb, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hQn]
       exact le_iSup (fun b' : KB => conjugate Q (b' : G)) ⟨b, hb⟩
     · exact iSup_le fun b =>
         le_iSup (fun k : K => conjugate Q (k : G)) ⟨(b : G), hKBle b.2⟩

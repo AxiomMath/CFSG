@@ -16,10 +16,6 @@ theorem natAct_mem_of_map_eq {g : antiSp k} {X Y : Submodule k (Fin 4 → k)}
   rw [← h, ← natLin_apply]
   exact Submodule.mem_map_of_mem hv
 
-omit [CharP k 2] in
-theorem spBil_isRefl : (spBil : LinearMap.BilinForm k (Fin 4 → k)).IsRefl :=
-  fun x y h => by rwa [spBil_comm]
-
 theorem not_g41Dec {G₀ : Subgroup (antiSp k)} {a b : k} (ha : a ≠ 0) (hb : b ≠ 0)
     (hl : uElt 0 0 a 0 ∈ G₀) (hs : uElt 0 b 0 0 ∈ G₀) : ¬ G41DecW G₀ := by
   rintro ⟨V₁, V₂, hdim, hV₂, hdisj, hpres⟩
@@ -71,7 +67,7 @@ theorem not_g41Dec {G₀ : Subgroup (antiSp k)} {a b : k} (ha : a ≠ 0) (hb : b
       rw [← natAct_zs_three b v]
       exact h _ (natAct_mem_of_map_eq hsw.2 hv)
     · exact h
-  have hfin := LinearMap.BilinForm.finrank_add_finrank_orthogonal spBil_isRefl V₁
+  have hfin := LinearMap.BilinForm.finrank_add_finrank_orthogonal G41.bil_isRefl V₁
   rw [← hV₂, hdim, Module.finrank_fin_fun] at hfin
   have hsup := Submodule.finrank_sup_add_finrank_inf_eq V₁ V₂
   rw [hdisj, finrank_bot, add_zero, hdim] at hsup

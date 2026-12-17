@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5InputsCov
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Five
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma551
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -21,7 +23,7 @@ theorem eq_mul_of_card_le_four {H : Subgroup G} (hH : Nat.card H ≤ 4) {t u s :
     (hsH : s ∈ H) (ht1 : t ≠ 1) (hu1 : u ≠ 1) (hut : u ≠ t) (hs1 : s ≠ 1) (hst : s ≠ t)
     (hsu : s ≠ u) : s = u * t := by
   have hun : u ∉ zpowers t := fun h => by
-    rcases eq_one_or_eq_of_mem_zpowers' ht h with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht h with h | h
     · exact hu1 h
     · exact hut h
   obtain ⟨-, hcard⟩ := elemTwo_zpowers_sup hu (isElemTwo_zpowers ht) (fun y hy => by
@@ -59,7 +61,7 @@ theorem exists_unitary_mem
   have hxC : x ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.mpr hx.2.2.1.symm
   obtain ⟨c, hcC, hcS⟩ :=
     exists_conjugate_le_of_isSylowTwoIn hSC (zpowers_le.mpr hxC) (isElemTwo_zpowers hx2).isPGroup
-  exact ⟨c⁻¹ * x * c, hcS (conj_mem_conjugate (mem_zpowers x) c),
+  exact ⟨c⁻¹ * x * c, hcS (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (mem_zpowers x) c),
     hUnit G t _ L (gsUnbalancingTriple_conj hx hcC (hCN hcC)) htypeL⟩
 
 theorem exists_card_le_four_of_unitary
@@ -87,7 +89,7 @@ theorem exists_card_le_four_of_unitary
     exact le_inf (inf_le_left.trans inf_le_left)
       (inf_le_right.trans (zStarIn_le_coreActionKernel L))
   have hZ2 : ∀ z ∈ S ⊓ L ⊓ zStarIn L, z * z = 1 := fun z hz =>
-    mul_self_eq_one_of_mem_zpowers ht2 (hZt hz)
+    mul_self_of_mem_zpowers ht2 (hZt hz)
   have hx₁N : x₁ ∈ normalizer ((S ⊓ L : Subgroup G) : Set G) := by
     rw [mem_normalizer_iff]
     intro h
@@ -119,9 +121,9 @@ theorem exists_card_le_four_of_unitary
     have hkC₀ : k ∈ C₀ := mem_inf.mpr ⟨mem_inf.mpr ⟨hk, mem_centralizer_iff.mpr fun h hh =>
       (hkc h (mem_inf.mp hh).1).symm⟩, mem_centralizer_singleton_iff.mpr (hkc x₁ hx₁S)⟩
     rw [show g = k * (k⁻¹ * g) by group]
-    exact mul_mem (mem_sup_right hkC₀) (mem_sup_left hq)
+    exact mul_mem (Subgroup.mem_sup_right hkC₀) (Subgroup.mem_sup_left hq)
   have hC₀S : C₀ ≤ S ⊓ L := inf_le_left.trans inf_le_left
-  refine ⟨zpowers t ⊔ C₀, sup_le_sup_left hC₀S _, ?_, mem_sup_left (mem_zpowers t), hcen⟩
+  refine ⟨zpowers t ⊔ C₀, sup_le_sup_left hC₀S _, ?_, Subgroup.mem_sup_left (mem_zpowers t), hcen⟩
   have hZcard : Nat.card ↥(S ⊓ L ⊓ zStarIn L) ≤ 2 := by
     calc Nat.card ↥(S ⊓ L ⊓ zStarIn L) ≤ Nat.card (zpowers t) := card_le_of_le hZt
       _ = 2 := by rw [Nat.card_zpowers, hto]
@@ -134,11 +136,11 @@ theorem exists_card_le_four_of_unitary
     have hZ1 : Nat.card ↥(S ⊓ L ⊓ zStarIn L) = 1 := by
       rw [Subgroup.card_eq_one, eq_bot_iff]
       intro z hz
-      rcases eq_one_or_eq_of_mem_zpowers' ht2 (hZt hz) with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 (hZt hz) with h | h
       · exact mem_bot.mpr h
       · exact absurd (h ▸ (mem_inf.mp (mem_inf.mp hz).1).2) htL
     have htn : t ∈ normalizer (C₀ : Set G) :=
-      mem_normalizer_of_commute fun y hy => (hZS y (hC₀S hy).1).symm
+      sec35_mem_normalizer_of_comm fun y hy => (hZS y (hC₀S hy).1).symm
     calc Nat.card ↥(zpowers t ⊔ C₀) ≤ 2 * Nat.card C₀ := card_zpowers_sup_le ht2 htn
       _ = 4 := by rw [hcard, hZ1]
 

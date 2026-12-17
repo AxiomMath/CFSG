@@ -5,6 +5,7 @@ public import CFSG.LargeExtraspecial.SMod20AutPluck
 import CFSG.Fischer.F4
 public import CFSG.Fischer.UnitaryAction
 public import Mathlib
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -18,7 +19,7 @@ open CFSG.Fischer CFSG.F4.Native CFSG.SmithE CFSG.LargeExtraspecial.SMod20.Aut M
 
 theorem tvEntry_code (p : Nat) (r c : Fin 6) : tvEntry p r.val c.val = (tvE p r c).code.val := by
   unfold tvEntry tvE f4sq
-  rw [code_add, code_mul, code_mul]
+  rw [Quasithin.H13.Ch9.L34Q.code_val_add, code_mul, code_mul]
   congr 1
   by_cases h : r = c
   · simp only [h, ite_true]
@@ -80,7 +81,7 @@ theorem minorG_code (p s t : Nat) :
   obtain ⟨i0, i1, i2⟩ := A
   obtain ⟨j0, j1, j2⟩ := B
   dsimp only
-  split_ifs <;> simp only [code_add, code_mul, code_zero] <;> rfl
+  split_ifs <;> simp only [Quasithin.H13.Ch9.L34Q.code_val_add, code_mul, code_zero] <;> rfl
 
 theorem minor_eq_minorK (p : Nat) {s t : Nat} (hs : s < 10) (ht : t < 20) :
     minor (tvEntry p) s t = minorK p s t := by
@@ -153,13 +154,10 @@ theorem tvCols_toList (k : Nat) : (tvCols k).toList = tvK (uPts ())[k]! := by
     simp only [Array.toList_ofFn, List.getElem_ofFn, List.getElem_map, List.getElem_range]
     exact wedgeAct_pow _ (by simpa using h2)
 
-theorem getElem!_toArray (l : List Nat) (i : Nat) : l.toArray[i]! = l.getD i 0 := by
-  simp [List.getElem!_toArray, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-
 theorem tvCols_eq_of {L : List Nat} (hL : uPts () = L.toArray) (k : Nat) :
     tvCols k = (tvK (L.getD k 0)).toArray := by
   have h := tvCols_toList k
-  rw [hL, getElem!_toArray] at h
+  rw [hL, arr_get] at h
   rw [← h, Array.toArray_toList]
 
 end CFSG.SmithE.K

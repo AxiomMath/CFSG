@@ -13,48 +13,6 @@ section Odd
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem exists_fixed_lift (β : MulAut X) (hβ : ∀ y, β (β y) = y) {N : Subgroup X}
-    (hN : ∀ n ∈ N, β n ∈ N) (hodd : Odd (Nat.card N)) (x : X) (hx : x⁻¹ * β x ∈ N) :
-    ∃ y : X, β y = y ∧ x⁻¹ * y ∈ N := by
-  classical
-  have : Fintype X := Fintype.ofFinite X
-  have hmapS : ∀ y : X, x⁻¹ * y ∈ N → x⁻¹ * β y ∈ N := by
-    intro y hy
-    have h1 : β (x⁻¹ * y) ∈ N := hN _ hy
-    rw [map_mul, map_inv] at h1
-    have h2 : x⁻¹ * β y = (x⁻¹ * β x) * ((β x)⁻¹ * β y) := by group
-    rw [h2]
-    exact N.mul_mem hx h1
-  let σ : Equiv.Perm {y : X // x⁻¹ * y ∈ N} :=
-    { toFun := fun y => ⟨β y.1, hmapS y.1 y.2⟩
-      invFun := fun y => ⟨β y.1, hmapS y.1 y.2⟩
-      left_inv := fun y => Subtype.ext (hβ y.1)
-      right_inv := fun y => Subtype.ext (hβ y.1) }
-  have hσ2 : σ ^ 2 ^ 1 = 1 := by
-    rw [pow_one, pow_two]
-    ext y
-    exact hβ y.1
-  have hS : Fintype.card {y : X // x⁻¹ * y ∈ N} = Nat.card N := by
-    rw [← Nat.card_eq_fintype_card]
-    exact Nat.card_congr
-      { toFun := fun y => ⟨x⁻¹ * y.1, y.2⟩
-        invFun := fun n => ⟨x * n.1, by simp [n.2]⟩
-        left_inv := fun y => Subtype.ext (by simp)
-        right_inv := fun n => Subtype.ext (by simp) }
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 2) (n := 1) hσ2
-  rw [hS] at hmod
-  obtain ⟨y, hy⟩ : σ.supportᶜ.Nonempty := by
-    rw [← Finset.card_pos]
-    by_contra h0
-    have h0' : σ.supportᶜ.card = 0 := by omega
-    rw [h0'] at hmod
-    obtain ⟨k, hk⟩ := hodd
-    unfold Nat.ModEq at hmod
-    omega
-  rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hy
-  exact ⟨y.1, congrArg Subtype.val hy, y.2⟩
-
 omit [Finite X] in
 @[expose] noncomputable def oddAut (β : MulAut X) : MulAut (X ⧸ pPrimeCore 2 X) :=
   QuotientGroup.congr (pPrimeCore 2 X) (pPrimeCore 2 X) β (pPrimeCore_map_iso 2 β)
@@ -80,7 +38,7 @@ theorem fixedPoints_oddAut (β : MulAut X) (hβ : ∀ y, β (β y) = y) :
     have hodd : Odd (Nat.card (pPrimeCore 2 X)) :=
       Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp
         (Nat.prime_two.coprime_iff_not_dvd.mp pPrimeCore_coprime_card))
-    obtain ⟨y, hy, hxy⟩ := exists_fixed_lift β hβ hN hodd x hx
+    obtain ⟨y, hy, hxy⟩ := GSThmB.A10Side.exists_fixed_lift β hβ hN hodd x hx
     exact ⟨y, hy, (QuotientGroup.eq.mpr hxy).symm⟩
   · rintro _ ⟨x, hx, rfl⟩
     show oddAut β (QuotientGroup.mk x) = QuotientGroup.mk x

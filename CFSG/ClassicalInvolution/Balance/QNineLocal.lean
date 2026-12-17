@@ -133,3 +133,26 @@ theorem exactMembers_of_symplecticPair [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p 
 end Local
 
 end CFSG.ClassicalInvolution.Balance
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T7P24
+open CFSG.Open
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Balance
+open scoped commutatorElement
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isSubnormal_modOdd_of_subnormal {M : Subgroup G} {z : G}
+    (hsub : IsSubnormal M (Subgroup.centralizer ({z} : Set G))) : (modOdd z M).IsSubnormal := by
+  have h := ComponentClassification.LBalance.subnormal_subgroupOf hsub (Subgroup.centralizer ({z} : Set G))
+  rw [Subgroup.subgroupOf_self] at h
+  have hsurj : Function.Surjective (oddQuotMk z) := QuotientGroup.mk'_surjective _
+  have h2 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (oddQuotMk z) h
+  rw [Subgroup.map_top_of_surjective _ hsurj] at h2
+  exact (CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_top_iff_mathlib _).mp
+    ((CFSG.ComponentClassification.AssemblyBPredicates.isSubnormal_iff_open _ _).mpr h2)
+
+end CFSG.ClassicalInvolution.Q3.Q3T7P24

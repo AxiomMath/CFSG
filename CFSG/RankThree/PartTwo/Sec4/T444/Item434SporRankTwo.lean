@@ -27,10 +27,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 public import CFSG.RankThree.PartTwo.Sec12.Notation
@@ -39,56 +37,56 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.PrimitiveBase
-public import CFSG.Sporadic.LyBase
 public import CFSG.Sporadic.ONOddCore.LiftHomCheckInputs
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.ThSchreier.GlobalIndexBase
 public import Certificates.Certificate10090
-public import Certificates.Certificate10090Base
 public import Certificates.Certificate1021
 public import Certificates.Certificate16041
 public import Certificates.Certificate2051
-public import Certificates.Certificate2053
-public import Certificates.Certificate2056
 public import Certificates.Certificate2057
 public import Certificates.Certificate2058
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2121
-public import Certificates.Certificate2122
-public import Certificates.Certificate2123
 public import Certificates.Certificate2130
 public import Certificates.Certificate2135
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
 public import Certificates.Certificate2173
-public import Certificates.Certificate2178
-public import Certificates.Certificate2179
-public import Certificates.Certificate2183
-public import Certificates.Certificate2214
 public import Certificates.Certificate2215
 public import Certificates.Certificate2217
-public import Certificates.Certificate2274
 public import Certificates.Certificate2309
 public import Certificates.Certificate2311
 public import Certificates.Certificate2313
 public import Certificates.Certificate2314
-public import Certificates.Certificate2315
 public import Certificates.Certificate2317
 public import Certificates.Certificate2323
 public import Certificates.Certificate2324
 public import Certificates.Certificate2325
 public import Certificates.Certificate3085
-public import Certificates.Certificate3085Base
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.RankThree.PartTwo.Sec4.Item413Setup
+public import CFSG.Sporadic.ONOddCore.LiftCountInputs
+public import CFSG.Sporadic.ONOddCore.LiftGraphInputs
+public import CFSG.Sporadic.ONOddCore.LocalAutDataCheckInputs
+public import CFSG.Sporadic.Co2Schreier.KerCheckInputs
+public import CFSG.Sporadic.Co2Schreier.QCheckInputs
+public import CFSG.Sporadic.Presentation.LyInputs
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.Schreier.J4SProfile
+public meta import CFSG.Sporadic.Schreier.J4SProfile
+public import CFSG.Sporadic.Schreier.J4SThreeDataInputs
+public import CFSG.Sporadic.Schreier.ONCheckR3EInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -102,17 +100,11 @@ namespace Item434Spor
 
 variable {G : Type} [Group G] [Finite G] {A M Q : Subgroup G} {X : Type*} [Group X]
 
-theorem isElementaryAbelian_of_isElemAbelian {D : Subgroup X}
-    (hD : CFSG.Assembly.IsElemAbelian 3 D) : IsElementaryAbelian 3 D :=
-  { toIsMulCommutative := hD.1
-    exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
-      Subtype.ext (by rw [Subgroup.coe_pow, Subgroup.coe_one]; exact hD.2 x x.2) }
-
 theorem noE27_of_pRank_le_two [Finite X] (hX : CFSG.pRank 3 X ≤ 2) (D : Subgroup X)
     (hD : CFSG.Assembly.IsElemAbelian 3 D) : Nat.card D ≠ 27 := by
   intro h27
-  have := CFSG.LieType.SteinbergBR.le_pRank_of_card (by norm_num) D
-    (isElementaryAbelian_of_isElemAbelian hD) (k := 3) (by rw [h27]; norm_num)
+  have := PartOne.le_pRank_of_elementaryAbelian (by norm_num) D
+    (HardMathSupport.Solomon.Coordinator.i253_isElementaryAbelian hD) (k := 3) (by rw [h27]; norm_num)
   omega
 
 theorem noE27_of_extraspecial_sylow [Finite X] (h3 : (Nat.card X).factorization 3 = 3)
@@ -140,11 +132,11 @@ theorem false_of_noE27 (h : Ctx434Core G A M Q) (e : layer G ⧸ Subgroup.center
     (h27 : Nat.card h.layerStar = 27) : False := by
   set P := (A.map (quotConj e)).comap (MulAut.conj : X →* MulAut X) with hP
   have hPmap : P.map MulAut.conj = A.map (quotConj e) := map_comap_conj_eq h e hout
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hP27 : Nat.card P = 27 := by
-    rw [← Subgroup.card_map_of_injective hinj, hPmap, card_map_quotConj h e, h27]
+    rw [← Subgroup.card_map_of_injective hinj, hPmap, Item434Cover.card_map_quotConj_eq h e, h27]
   have hPe : CFSG.Assembly.IsElemAbelian 3 P :=
-    isElemAbelian_of_map_injective hinj (hPmap ▸ isElemAbelian_map_quotConj h e)
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj (hPmap ▸ isElemAbelian_map_quotConj h e)
   exact hX P hPe hP27
 
 theorem false_of_noE27_of_mulEquiv (h : Ctx434Core G A M Q) {Y : Type*} [Group Y]
@@ -155,7 +147,7 @@ theorem false_of_noE27_of_mulEquiv (h : Ctx434Core G A M Q) {Y : Type*} [Group Y
   have : IsSimpleGroup (layer G ⧸ Subgroup.center (layer G)) := h.isQuasisimple.2.1
   have : IsSimpleGroup X := e.symm.isSimpleGroup
   have hcen : Subgroup.center X = ⊥ :=
-    center_eq_bot_of_simple (by rwa [← Nat.card_congr b.toEquiv])
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rwa [← Nat.card_congr b.toEquiv])
   have hout' : ¬ 3 ∣ Nat.card (Outer X) := by
     rwa [← Nat.card_congr (equivalence b).toEquiv]
   exact false_of_noE27 h e hout' hcen hX h27
@@ -213,7 +205,7 @@ theorem item434SporAtCard_he_27
     (Item434Spor.noE27_of_pRank_le_two hrank.le) h27).elim
   · rw [Nat.card_congr b'.toEquiv, hcard]
     norm_num
-  · exact Item434Spor.not_three_dvd_card_outer_of_le_two
+  · exact not_three_dvd_card_outer_of_le_two
       CFSG.Sporadic.Schreier.AT_He_Schreier.1
 
 theorem item434SporAtCard_ru_27 :
@@ -274,7 +266,7 @@ theorem item434SporAtCard_j2_27 :
         rfl).1.1.1) h27).elim
   · rw [Nat.card_congr b'.toEquiv, hcard]
     norm_num
-  · exact Item434Spor.not_three_dvd_card_outer_of_le_two
+  · exact not_three_dvd_card_outer_of_le_two
       CFSG.Sporadic.Schreier.AT_J2_Schreier.1
 
 theorem item434SporAtCard_j3_nine_of

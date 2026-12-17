@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.SylowIntersectionControl.Isolated
 import CFSG.GroupTheory.SylowIntersectionControl.IsolatedCore
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -92,7 +93,7 @@ omit [Finite G] in
 private theorem innerInducing_ne_bot {A V : Subgroup G}
     (hinner : ∀ a ∈ V, ∃ w ∈ A, ∀ x ∈ A, a * x * a⁻¹ = w * x * w⁻¹)
     (hnot : ¬ V ≤ centralizer (A : Set G)) : innerInducing A V ≠ ⊥ := by
-  rw [_root_.IsConcreteLE.le_iff] at hnot
+  rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hnot
   push Not at hnot
   obtain ⟨v, hv, hvc⟩ := hnot
   simp only [Subgroup.mem_centralizer_iff] at hvc
@@ -110,22 +111,6 @@ private theorem innerInducing_ne_bot {A V : Subgroup G}
   have hwbot : w ∈ (⊥ : Subgroup G) :=
     hbot ▸ mem_innerInducing.mpr ⟨hwA, v, hv, hw⟩
   exact hwne (Subgroup.mem_bot.mp hwbot)
-
-private theorem inf_centralizer_ne_bot_of_isPGroup {W : Subgroup G} (hW : IsPGroup 2 W)
-    (hne : W ≠ ⊥) : W ⊓ centralizer (W : Set G) ≠ ⊥ := by
-  have hlt : (⊥ : Subgroup W) < Subgroup.center W :=
-    @IsPGroup.bot_lt_center 2 W _ hW _ ((Subgroup.nontrivial_iff_ne_bot W).mpr hne) _
-  obtain ⟨z, hzmem, hzne⟩ :=
-    @Subgroup.exists_ne_one_of_nontrivial W _ (Subgroup.center W)
-      ((Subgroup.nontrivial_iff_ne_bot (Subgroup.center W)).mpr hlt.ne')
-  refine fun hbot => hzne ?_
-  have hzW : (z : G) ∈ W := z.2
-  have hzc : (z : G) ∈ centralizer (W : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hzmem (⟨h, hh⟩ : W))
-  have hzZ : (z : G) ∈ W ⊓ centralizer (W : Set G) := ⟨hzW, hzc⟩
-  exact Subtype.ext (Subgroup.mem_bot.mp (hbot ▸ hzZ))
 
 omit [Finite G] in
 private theorem inf_center_le_inf_centralizer {A V : Subgroup G}
@@ -177,7 +162,7 @@ theorem IsPIsolatedOver.le_centralizer_of_inner {A V : Subgroup G}
   have hWne : innerInducing A V ≠ ⊥ := innerInducing_ne_bot hinner hnot
   have hW : IsPGroup 2 (innerInducing A V) := isPGroup_innerInducing hZ hV
   have hZne : innerInducing A V ⊓ centralizer ((innerInducing A V : Subgroup G) : Set G) ≠ ⊥ :=
-    inf_centralizer_ne_bot_of_isPGroup hW hWne
+    EvenSporadicStandard.HSStd.InvCent.inf_centralizer_ne_bot hW hWne
   have hKH : A ⊓ centralizer (V : Set G) ≤ normalizer (⊥ : Subgroup G) := by
     rw [Subgroup.normalizer_eq_top]
     exact le_top

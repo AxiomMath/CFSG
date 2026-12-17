@@ -2,6 +2,7 @@ module
 
 import all Certificates.Data.Census
 public import CFSG.Certificates.Kernel.GilmanCensus.MemoSound
+import CFSG.Init.Control.Id
 
 public section
 
@@ -27,7 +28,7 @@ theorem sloopG {α β σ : Type} (I : σ → Prop) (P : α → Bool) (w : α →
     have h := hf a (none, ()) s hs
     by_cases hp : P a = true
     · simp only [hp, ↓reduceIte] at h ⊢
-      rw [idBind]
+      rw [CFSG.idBind]
       generalize (f a (none, ())).run s = r at h ⊢
       obtain ⟨v, s'⟩ := r
       obtain ⟨h1, h2⟩ := h
@@ -35,7 +36,7 @@ theorem sloopG {α β σ : Type} (I : σ → Prop) (P : α → Bool) (w : α →
       subst h1
       exact ⟨rfl, h2⟩
     · simp only [hp, Bool.false_eq_true, ↓reduceIte] at h ⊢
-      rw [h, idBind]
+      rw [h, CFSG.idBind]
       exact sloopG I P w Q f hf l s hs
 
 abbrev AW := (Nat × Nat) × Int × Int

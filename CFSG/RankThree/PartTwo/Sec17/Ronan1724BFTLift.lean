@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 import CFSG.RankThree.PartTwo.Sec17.Ronan1724BFTLin
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -67,8 +68,8 @@ theorem exists_lift_heisenberg_inverting {H Γ : Type*} [Group H] [Finite H] [Gr
     (by rw [map_mul, map_mul, hπz, hyb]; exact hcb.eq)
   have hz1 : π z ≠ 1 := by rw [hπz]; exact hab
   have hz1' : z ≠ 1 := fun h => hz1 (by rw [h, map_one])
-  have hz3 : z ^ 3 = 1 := commutatorElement_pow_three_eq_one hx3 hzx hzy
-  have hab3 : ⁅a, b⁆ ^ 3 = 1 := commutatorElement_pow_three_eq_one ha hca hcb
+  have hz3 : z ^ 3 = 1 := commutator_cube_eq_one hx3 hzx hzy
+  have hab3 : ⁅a, b⁆ ^ 3 = 1 := commutator_cube_eq_one ha hca hcb
   have hzord : orderOf z = 3 := orderOf_eq_prime hz3 hz1'
   obtain ⟨g', hg'⟩ := hπ c
   set w := g' * z * g'⁻¹ with hw

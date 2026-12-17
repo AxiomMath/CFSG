@@ -32,7 +32,7 @@ theorem blockQ_le_blockU [Finite G] {L : Subgroup G} {n : ℕ} (hn : 3 ≤ n) (h
   have hNn : N.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hUL).mpr hLU
   have hNker : N ≤ α.ker := by
     intro x hx
-    rw [hαk, AppC.mem_pCore_iff_mem_blockQ]
+    rw [hαk, ModA5.mem_pCore_iff_mem_blockQ']
     exact hUQ (Subgroup.mem_subgroupOf.mp hx)
   let η : ↥L ⧸ N →* SL(2, F) := QuotientGroup.lift N α hNker
   have hηs : Function.Surjective η := fun y => by
@@ -47,7 +47,7 @@ theorem blockQ_le_blockU [Finite G] {L : Subgroup G} {n : ℕ} (hn : 3 ≤ n) (h
   have : Group.IsPerfect ↥L := ⟨hperfL⟩
   have hker : ∀ x : ↥L, η (QuotientGroup.mk x) = 1 → (x : G) ∈ blockQ L := fun x hx => by
     have h1 : α x = 1 := hx
-    rw [← MonoidHom.mem_ker, hαk, AppC.mem_pCore_iff_mem_blockQ] at h1
+    rw [← MonoidHom.mem_ker, hαk, ModA5.mem_pCore_iff_mem_blockQ'] at h1
     exact h1
   have hcentral : η.ker ≤ Subgroup.center (↥L ⧸ N) := by
     intro y hy
@@ -86,7 +86,7 @@ theorem blockQ_le_blockU [Finite G] {L : Subgroup G} {n : ℕ} (hn : 3 ≤ n) (h
   have h1 : (QuotientGroup.mk (⟨q, hqL⟩ : ↥L) : ↥L ⧸ N) ∈ η.ker := by
     rw [MonoidHom.mem_ker]
     show α ⟨q, hqL⟩ = 1
-    rw [← MonoidHom.mem_ker, hαk, AppC.mem_pCore_iff_mem_blockQ]
+    rw [← MonoidHom.mem_ker, hαk, ModA5.mem_pCore_iff_mem_blockQ']
     exact hq
   rw [hbot, Subgroup.mem_bot, QuotientGroup.eq_one_iff, hN, Subgroup.mem_subgroupOf] at h1
   exact h1

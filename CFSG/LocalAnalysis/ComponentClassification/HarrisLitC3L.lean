@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitC3C
 public import CFSG.LieType.Steinberg.CentralExt.PSUMultiplier
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -18,7 +19,7 @@ theorem exists_unitary_of_lieModel {X : Type} [Group X] (hm : Blueprint.LieModel
     ∃ (K : Type) (_ : Field K), UnitaryFieldData p f K ∧
       Nonempty (X ≃* StatedProj (StatedSU 4 (p ^ f) K)) := by
   obtain ⟨-, Kf, _, _, hKf, ⟨φ⟩⟩ :=
-    LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hm
+    T1.F3FG.lieModel_classical (by decide) hm
   exact ⟨Kf, inferInstance, ⟨hp, hf, by rw [hKf, ← pow_mul, mul_comm]⟩, ⟨φ⟩⟩
 
 @[expose] def scalU (c : K) (hc4 : c ^ 4 = 1) (hcN : h.norm c = 1) : unitarySU p f K 4 :=
@@ -155,7 +156,7 @@ theorem exists_thetaU (hp2 : p ≠ 2) (e : ↥Q ⧸ center ↥Q ≃* StatedProj 
         congr 1
         simp only [Units.val_mul, Units.val_mk0, ← hi]
       rw [← hcc, map_mul]
-      exact GSThmB.Cent516.sq_eq_one_of_mem_center hZ hcZ
+      exact ProperTwoGeneratedCore.Lemma37.CoverExclusion.mul_self_eq_one_of_mem_center hZ hcZ
 
 @[expose] def conjU {M : GL (Fin 4) K} (hM : M ∈ uMat h 4) :
     unitarySU p f K 4 →* unitarySU p f K 4 where

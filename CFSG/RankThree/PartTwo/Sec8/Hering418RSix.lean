@@ -45,7 +45,7 @@ theorem kF418ModelOn_of_outer {P : ∀ (X : Type) [Group X], Prop}
     · exact hout G L hL hl a ha3 hα
     · exfalso
       have c := Cfg.of_model hK ha3 hb3 hab haN hbN hbC haC hKa
-      have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+      have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
       have hαI : c.alpha ∈ innBar L := by
         by_contra h
         exact hα ⟨haN, h⟩
@@ -67,7 +67,7 @@ theorem kF418ModelOn_G2Six_of_outer (hB : KF418OuterOn (fun X _ => IsGTwoSix X))
     KF418ModelOn (fun X _ => IsGTwoSix X) := by
   refine kF418ModelOn_of_outer ?_ ?_ hB
   · rintro X _ _ ⟨f, h3f, hX⟩ F hF hFi
-    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (Sec4.isPGroup_of_isElemAbelian hF)
+    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hF)
     have hk2 : k ≤ 2 := (Sec4.le_pRank_of_le_inner (MulEquiv.refl _) hF hFi hk).trans
       (Sec21.g2EvenThreeRankTwo X f hX)
     rw [hk]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.ReeOrder.WardLocal.Sylow1
 public import CFSG.Walter.ReeOrder.WardLocal.Group
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,7 +72,7 @@ theorem card_CF_eq : Nat.card (CF S) = 2 * Nat.card (PP1 S) := by
     rw [PP1, Subgroup.card_map_of_injective (CF S).subtype_injective]
   rw [hP, Sylow.card_eq_multiplicity, hi]
   congr 1
-  rw [Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply,
+  rw [Nat.factorization_mul (by norm_num) (by positivity), add_apply,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2), zero_add,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same]
 
@@ -167,19 +169,6 @@ theorem mem_zcen {P : Subgroup G} {z : G} : z ∈ zcen P ↔ z ∈ P ∧ ∀ p �
   · rintro ⟨hz, h⟩
     refine ⟨⟨z, hz⟩, Subgroup.mem_center_iff.mpr fun p => Subtype.ext (h p.1 p.2).symm, rfl⟩
 
-omit [Fintype G] in
-theorem centralizer_inv (x : G) :
-    Subgroup.centralizer ({x⁻¹} : Set G) = Subgroup.centralizer ({x} : Set G) := by
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor <;> intro h
-  · exact (calc x * g = x * (g * x⁻¹) * x := by group
-      _ = x * (x⁻¹ * g) * x := by rw [h]
-      _ = g * x := by group).symm
-  · exact (calc x⁻¹ * g = x⁻¹ * (g * x) * x⁻¹ := by group
-      _ = x⁻¹ * (x * g) * x⁻¹ := by rw [h]
-      _ = g * x⁻¹ := by group).symm
-
 include hq hG in
 omit [CharP K 3] [DecidableEq K] [Fintype K] in
 theorem card_sylow3 (P : Sylow 3 G) : Nat.card P = q ^ 3 := by
@@ -223,7 +212,7 @@ theorem zcen_no_involution {P : Sylow 3 G} {z t : G} (hz : z ∈ zcen (P : Subgr
   rcases isConj_T_of_commute (S := S) hq hK hz1 hzp ht hzt with h | h
   · rw [card_centralizer_of_isConj h] at hcz
     nlinarith
-  · rw [card_centralizer_of_isConj h, centralizer_inv] at hcz
+  · rw [card_centralizer_of_isConj h, centralizer_inv_eq] at hcz
     nlinarith
 
 include hq hK hcT hG in
@@ -237,7 +226,7 @@ theorem exists_zcen_ne_one [Finite G] (P : Sylow 3 G) (hP : 1 < Nat.card P) :
     ∃ z ∈ zcen (P : Subgroup G), z ≠ 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Nontrivial P := Finite.one_lt_card_iff_nontrivial.mp hP
-  obtain ⟨w, hw, hw1⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp (P.isPGroup.bot_lt_center)).2
+  obtain ⟨w, hw, hw1⟩ := (lt_iff_le_and_exists_mem_notMem.mp (P.isPGroup.bot_lt_center)).2
   refine ⟨w, ⟨w, hw, rfl⟩, fun h => hw1 ?_⟩
   rw [Subgroup.mem_bot]
   exact Subtype.ext h

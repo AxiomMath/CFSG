@@ -215,7 +215,7 @@ theorem l9_3 (hP : PartIHypG Ω) :
   by_contra hno
   have hS2 : IsPGroup 2 S := hS.2.1
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G) with hC
-  have hKC : K ≤ C := le_centralizer_of_uniqueInvolution hz
+  have hKC : K ≤ C := PhilipHall.Frame.le_centralizer_of_unique hz
   have hsub : IsSubnormal K C := hcl.isSubnormal_of_uniqueInvolution hK hz
   have hR : IsSylow2In (S ⊓ K) K := isSylow2In_inf_of_isSubnormal hS hsub
   set R : Subgroup G := S ⊓ K with hRdef
@@ -224,7 +224,7 @@ theorem l9_3 (hP : PartIHypG Ω) :
   have hRset : R ∈ RSet Ω := mem_RSet_of_isSylow2In hK hR
   have h8 : 8 ≤ Nat.card R := Sec6Gen.eight_le_of_mem_RSet hΩ hRset
   have hR2 : IsPGroup 2 R := hS2.to_le hRS
-  have hzR : z ∈ R := mem_of_uniqueInvolution_of_isPGroup hz hRK hR2 (by omega)
+  have hzR : z ∈ R := T3.mem_of_isPGroup hz hRK hR2 (by omega)
   set X : Subgroup G := S ⊓ ⨆ L ∈ twinSet Ω K, L with hX
   have hKtw : K ∈ twinSet Ω K := ⟨hK, z, hz, hz⟩
   have hRX : R ≤ X := le_inf hRS (hRK.trans (le_iSup₂_of_le K hKtw le_rfl))
@@ -285,7 +285,7 @@ theorem l9_3 (hP : PartIHypG Ω) :
     exact hno ⟨x, hRK hx, hxo, hΓ' w hw hw1 x (hRX hx) hxw⟩
   have hfixR : ∀ w ∈ S, conjSub w K = K → conjSub w R = R := by
     intro w hw hwK
-    rw [hRdef, conjSub_inf_eq, conjSub_eq_self_of_mem hw, hwK]
+    rw [hRdef, T3CII.late_conjSub_infE, conjSub_eq_self_of_mem hw, hwK]
   by_cases hfd : conjSub d K = K
   · by_cases hfu : conjSub u K = K
     · obtain ⟨x, hx, hxo, hc⟩ := exists_centralizer_orderFour_of_normalizes hz hRK hRS hS2 hzR

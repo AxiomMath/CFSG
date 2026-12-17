@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec5Defs
 public import CFSG.ClassicalGroups.Alternating.PointRadicalCard
 public import CFSG.ClassicalGroups.Symplectic.StandardForm
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -22,7 +23,7 @@ theorem card_mul_card_isOppDecomp {G : Type} [Group G] [Finite G]
       group
     rw [key]
     exact A₁.mul_mem hc ha
-  have hcard := card_sup_mul_card_inf_of_le_normalizer hnorm
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes hnorm
   rw [hsup, hinf] at hcard
   exact hcard
 
@@ -141,7 +142,7 @@ theorem card_LspGL {m : ℕ} {K : Type} [Field K] [Finite K] {u : Fin m ⊕ Fin 
   have hle := pointRadical_le_bilinIsometryGroup (spForm_isAlt (m := m) (K := K)) u
   have h1 := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
   rw [card_pointRadical (spForm_isAlt (m := m) (K := K))
-    (spForm_nondegenerate (m := m) (K := K)) hu, finrank_spSpace] at h1
+    (spForm_nondegenerate (m := m) (K := K)) hu, LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split] at h1
   rw [hL]
   exact h1
 

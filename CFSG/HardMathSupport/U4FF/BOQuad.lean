@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.U4FF.BOSemi
 public import CFSG.HardMathSupport.U4FF.BOCore
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -51,19 +53,6 @@ theorem bo_arith_nonlin {b c l q r : ℕ} (hq : 4 ≤ q) (hr : r ≤ 3) (hb : b 
 end Arith
 
 section Small
-
-theorem eq_zero_or_one_of_card_two {F : Type} [Field F] [Finite F] (h : Nat.card F = 2) (c : F) :
-    c = 0 ∨ c = 1 := by
-  classical
-  by_contra hc
-  push Not at hc
-  have := Fintype.ofFinite F
-  have h3 : ({0, 1, c} : Finset F).card = 3 := by
-    rw [Finset.card_eq_three]
-    exact ⟨0, 1, c, zero_ne_one, hc.1.symm, hc.2.symm, rfl⟩
-  have := Finset.card_le_univ ({0, 1, c} : Finset F)
-  rw [← Nat.card_eq_fintype_card, h] at this
-  omega
 
 theorem four_le_card_of_ne {n : ℕ} (hn : 1 ≤ n) {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 2 ^ n) {θ : F →+* F} (hne : ∃ c, θ c ≠ c) : 4 ≤ Nat.card F := by

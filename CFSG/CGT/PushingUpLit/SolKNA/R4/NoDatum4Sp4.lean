@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Sp4U1
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Sp4U2
 public import CFSG.ClassicalInvolution.Q3.TA3SmallModels
 public import CFSG.ClassicalInvolution.Q3.TA3SmallTools
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -20,7 +21,7 @@ open CFSG CFSG.ClassicalInvolution CFSG.Assembly.LowTwoRank CFSG.ComponentClassi
 theorem noDatum4_psp4_odd {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card K))
     (h5 : 5 ≤ Nat.card K) : NoDatum4 (StatedProj (StatedSp 2 K)) := by
   intro G _ _ N _ ⟨e⟩ hC _ R S t hD
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   have htN : t ∈ N := TightDatum.mem_of_noQ8Outer hD hC fun φ => Q5Sp4.not_injective_outer h2 e φ
   have hu2 : orderOf (e ⟨t, htN⟩) = 2 := by
@@ -36,7 +37,7 @@ theorem noDatum4_psp4_odd {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card 
   · have := TA3.Sp4.isPerfect_Lsub (K := K) h4
     have := isSimpleGroup_Lsub (K := K) h4
     have hnab : ∃ a b : ↥(Lsub K), a * b ≠ b * a :=
-      exists_ne_comm_of_commutator_eq_top Group.IsPerfect.commutator_eq_top
+      exists_mul_ne_of_perfect Group.IsPerfect.commutator_eq_top
     exact TightDatum.false_of_model hD hC e' htN (he't.trans h1) (Lsub K) Lsub_le_centralizer
       (fun M hM hp => perfect_le_L h2 hM hp) (noOddNormal_of_isSimpleGroup hnab)
       (Q5Sp4.noQ8Fix_Lsub hodd h4)

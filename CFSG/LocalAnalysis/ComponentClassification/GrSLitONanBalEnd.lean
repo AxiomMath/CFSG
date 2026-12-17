@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitONanBalT
 public import CFSG.StronglyEmbedded.UniqueCosetBasic
 public import CFSG.Milestones.SE_simple_strong_embedding_models
 public import CFSG.Timmesfeld.Bridge.Asc72Bender
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import Certificates.Certificate113
@@ -52,7 +51,7 @@ theorem exists_conj_W_le_P (D : FusCtx G v1 v2 v3 s t) (hone : OneClass G) :
   have hxV : zpowers 𝔵 ≤ alpV v1 v2 v3 := zpowers_le.2 D.x_mem_V
   obtain ⟨Q, hQ⟩ := D.isSylowOf_P0.exists_sylow_eq_subgroupOf
   have hPhat : IsSylowOf 2 (liftQ 𝔵 (alpP v1 v2 v3 s t)) ⊤ := by
-    have h := CFSG.ComponentClassification.GHarris.isSylowOf_top
+    have h := CGT.Higman76.isSylowOf_coe_sylow
       (Q.mapSurjective (πQ_surjective 𝔵))
     rwa [Sylow.coe_mapSurjective, hQ, Subgroup.inf_subgroupOf_right] at h
   have hWP : liftQ 𝔵 (alpW v1 v2 v3) ≤ liftQ 𝔵 (alpP v1 v2 v3 s t) := liftQ_mono D.W_le_P
@@ -272,7 +271,7 @@ theorem theta_z_eq_bot
     have e : c = (c * h) * (h : G)⁻¹ := by group
     rw [e]
     exact mul_mem (hcent u hu hu2 hch) (inv_mem h.2)
-  have hB := CFSG.Milestones.bender_suzuki H hSE
+  have hB := BenderSuzuki.bender_suzuki H hSE
   have htP : t ∈ (D.P : Subgroup G) := by
     rw [D.hP]
     exact AlpEmb.invRep_mem D.E 5

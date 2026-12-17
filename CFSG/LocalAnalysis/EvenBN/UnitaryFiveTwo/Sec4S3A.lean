@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S2D
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckSFive
 public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -82,7 +84,7 @@ theorem D₁_inf_D₂_le_D₃ (h : d.Hyp) : d.D₁ ⊓ d.D₂ ≤ d.D₃ := by
     rw [show a = (x * d.t * x⁻¹ * d.t) * w⁻¹ by rw [← e]; group]
     exact mul_mem h2 (inv_mem (Y_le_D₀ (d.W_le_Y hw)))
   rw [← e]
-  exact mul_mem (mem_sup_left (h.A₁_inf_D₀_le ha haD)) (mem_sup_right hw)
+  exact mul_mem (Subgroup.mem_sup_left (h.A₁_inf_D₀_le ha haD)) (Subgroup.mem_sup_right hw)
 
 theorem xi_ι_mul (h : d.Hyp) {α : SU52} (hα : α ∈ A₁sub) {w : G} (hw : w ∈ d.W) :
     d.xi (d.ι α * w) = mat α 1 0 := by
@@ -101,7 +103,7 @@ theorem xi_ι_mul (h : d.Hyp) {α : SU52} (hα : α ∈ A₁sub) {w : G} (hw : w
     rw [h.sec4_9_W.2.1] at this
     exact d.ι_mem_pull_iff.1 this
   have h0 : mat (α⁻¹ * β) 1 0 = 0 :=
-    mat_one_zero_of_mem_X₃sub_sup_X₄sub (mem_sup_right (ZX₄sub_le_X₄sub hZ))
+    mat_one_zero_of_mem_X₃sub_sup_X₄sub (Subgroup.mem_sup_right (ZX₄sub_le_X₄sub hZ))
   have hS1 : α⁻¹ * β ∈ Ssub := mul_mem (inv_mem (A₁sub_le_Ssub hα)) (A₁sub_le_Ssub hβ)
   have e := mat_mul_one_zero (A₁sub_le_Ssub hα) hS1
   rw [mul_inv_cancel_left, h0, add_zero] at e
@@ -141,7 +143,7 @@ theorem xi_eq_zero_iff (h : d.Hyp) {k : G} (hk : k ∈ d.AW) :
     have : d.ι α ∈ d.X₃ ⊔ d.X₄ := by
       have : d.ι α ∈ d.pull (X₃sub ⊔ X₄sub) := ⟨α, h34, rfl⟩
       rwa [d.pull_sup] at this
-    exact mul_mem (mem_sup_left this) (mem_sup_right hw)
+    exact mul_mem (Subgroup.mem_sup_left this) (Subgroup.mem_sup_right hw)
   · intro hk'
     obtain ⟨a, ha, w, hw, e⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute
       (fun a ha w hw => h.X₃₄_comm_W ha hw) hk'
@@ -161,7 +163,7 @@ theorem xi_theta_mul (h : d.Hyp) {x y : G} (hx : x ∈ d.D₁) (hy : y ∈ d.D�
   obtain ⟨w, hw, e⟩ := h.crossed_mul_mem (Subgroup.mem_inf.1 hx).1 (D₁_le_XW hy)
   have hAW : (x * d.t * x⁻¹ * d.t) ∈ d.AW := h.theta_mem_AW hx
   have hAW' : (y * d.t * y⁻¹ * d.t) ∈ d.AW := h.theta_mem_AW hy
-  have hw' : w ∈ d.AW := mem_sup_right hw
+  have hw' : w ∈ d.AW := Subgroup.mem_sup_right hw
   rw [e, h.xi_mul (mul_mem hAW' hAW) hw', h.xi_mul hAW' hAW, h.xi_of_mem_W hw, add_zero,
     add_comm]
 
@@ -281,7 +283,7 @@ theorem D₃e₂_le_D₂ (h : d.Hyp) : d.D₃e₂ ≤ d.D₂ := by
   exact inv_mem (hg'.2 u hu)
 
 theorem D₃e₂_le_D₃ (h : d.Hyp) : d.D₃e₂ ≤ d.D₃ :=
-  CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing d.D₃ (zpowers d.e₂)
+  commutator_le_of_normalized d.D₃ (zpowers d.e₂)
     h.zpowers_e₂_le_normalizer_D₃
 
 theorem M_le_D₁ : d.M ≤ d.D₁ := inf_le_left
@@ -322,7 +324,7 @@ theorem D₁_eq_D₃e₂_sup_M (h : d.Hyp) : d.D₁ = d.D₃e₂ ⊔ d.M := by
       (by rw [h.card_D₃]; norm_num)
     have hu' : u ∈ d.D₃e₂ ⊔ d.M :=
       (sup_le_sup_left h.D₃_inf_centralizer_le_M _) (hfac.symm.le hu)
-    exact mul_mem hu' (mem_sup_right hm)
+    exact mul_mem hu' (Subgroup.mem_sup_right hm)
   · exact sup_le (h.D₃e₂_le_D₃.trans D₃_le_D₁') M_le_D₁
 
 end Data.Hyp

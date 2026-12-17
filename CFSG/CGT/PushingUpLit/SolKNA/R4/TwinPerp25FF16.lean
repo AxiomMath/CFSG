@@ -125,7 +125,7 @@ theorem mem_zStarOf_ff_of_le_pCore (F : FSet r n R S t K' W S₁ R₁ R₂ t₁ 
     imgX_mem_famF hcC le_top
   have hu₁ := isUniqueInvolution_imgF hT4 hJ₀ hbase.inv_core htC
   have hv₁ := isUniqueInvolution_imgF hT4 hL
-    (isUniqueInvolution_mono hzc (TwinADescent.coreAt_le_left b _) hzcm) hsC
+    (AscL62.isUniqueInvolution_of_le hzc (TwinADescent.coreAt_le_left b _) hzcm) hsC
   have hQn : (pCore 2 (CentBar b)).Normal := pCore_normal
   have hQ2 : IsPGroup 2 ↥(pCore 2 (CentBar b)) := pCore_isPGroup
   have hK2 : IsPGroup 2 ↥(imgX b ⊤ (tightCore R)) := hQ2.to_le hQ
@@ -183,7 +183,7 @@ theorem mem_zStarOf_ff_of_le_pCore (F : FSet r n R S t K' W S₁ R₁ R₂ t₁ 
       rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
       have : 1 ≤ 2 ^ (r - 1 - 2) := Nat.one_le_two_pow
       omega
-    obtain ⟨x, hxK, hx4⟩ := exists_orderOf_four_of_uniqueInvolution hu₁ le_rfl hK2 hK4
+    obtain ⟨x, hxK, hx4⟩ := AscP1Nine3.exists_orderOf_four_of_four_le hu₁ le_rfl hK2 hK4
     obtain ⟨m, hmL, hm4, hmx⟩ := exists_order_four_lift
       (N := classicalInvolutionOddCore (CentTop b))
       (CFSG.ComponentClassification.OddCore.odd_card (CentTop b))

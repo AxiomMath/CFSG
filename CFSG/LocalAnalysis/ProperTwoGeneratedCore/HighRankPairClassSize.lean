@@ -86,7 +86,7 @@ theorem highRankPair_class_size_nine_or_twenty_seven
     mem_localInvolutionPointHull (distinguished_mem_pointClass t) hst.symm
   have hroots : pointRoots M t s =
       involutionPointClass t ∩ (M : Set G) ∩ (Subgroup.centralizer ({s} : Set G) : Set G) :=
-    pointRoots_eq_of_localDatum h'.local_datum s
+    LocalCriterionNoncentralPairAction.pointRoots_eq h'.local_datum s
   have hXeq : involutionPointClass t ∩ (M : Set G) ∩
       (Subgroup.centralizer ({s} : Set G) : Set G) ∩
       (Subgroup.centralizer ({r} : Set G) : Set G) =

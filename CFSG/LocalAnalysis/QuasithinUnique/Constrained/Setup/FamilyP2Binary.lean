@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyP2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Tools
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -129,7 +131,7 @@ theorem p2_binary_six_space {p : ℕ} [hpf : Fact p.Prime] (hp5 : 5 ≤ p) {W : 
   have hp2 : p ≠ 2 := by omega
   have hodd : Odd p := hp.odd_of_ne_two hp2
   have hdvd : p ∣ Nat.card (projectiveSL 2 (ZMod p)) := by
-    rw [p2_card hp2, Nat.mul_div_assoc _ (two_dvd_sq_sub_one_of_odd hodd)]
+    rw [p2_card hp2, Nat.mul_div_assoc _ (two_dvd_sq_sub_one hodd)]
     exact Dvd.intro _ rfl
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' p hdvd
   have hord : orderOf (φ g) = p := by rw [orderOf_injective φ hφ g, hg]

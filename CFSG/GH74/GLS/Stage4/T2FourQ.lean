@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage4.T2HCard
 public import CFSG.GH74.GLS.Stage4.T2HZmod
 public import CFSG.GH74.GLS.Stage4.T2Four
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -50,7 +53,7 @@ theorem T2Four.odd_part (h : T2Four z u K₁ K₂ H w₁ w₂) (hzK₁ : z ∈ K
     have hzH : Subgroup.zpowers z ≤ H := Subgroup.zpowers_le.2 h.z_mem_H
     have hpair : ∀ p ∈ (H ⊓ K₁) ⊔ (H ⊓ K₂), ∃ a ∈ Subgroup.zpowers z, ∃ b ∈ Q₁ ⊔ Q₂, p = a * b := by
       intro p hp
-      obtain ⟨h₁, hh₁, h₂, hh₂, rfl⟩ := (mem_sup_iff_of_comm hcommHK p).1 hp
+      obtain ⟨h₁, hh₁, h₂, hh₂, rfl⟩ := (mem_sup_iff_of_comm' hcommHK p).1 hp
       obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := hdec₁ h₁ hh₁
       obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := hdec₂ h₂ hh₂
       refine ⟨a₁ * a₂, Subgroup.mul_mem _ ha₁ ha₂, b₁ * b₂,
@@ -63,7 +66,7 @@ theorem T2Four.odd_part (h : T2Four z u K₁ K₂ H w₁ w₂) (hzK₁ : z ∈ K
       exact ⟨a, hzU ha, b, hb, hab⟩
     · obtain ⟨a, ha, b, hb, rfl⟩ := hpair p hp
       have hbH : b ∈ H := by
-        obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := (mem_sup_iff_of_comm hcommQ b).1 hb
+        obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := (mem_sup_iff_of_comm' hcommQ b).1 hb
         exact H.mul_mem (hQ₁H hb₁).1 (hQ₂H hb₂).1
       refine ⟨a * u, Subgroup.mul_mem _ (hzU ha) huU, b, hb, ?_⟩
       calc a * b * u = a * (b * u) := by group
@@ -79,7 +82,7 @@ variable {G : Type} [Group G] {z u : G} {K₁ K₂ H Q₁ Q₂ : Subgroup G} {w�
 theorem t2Q_exp (hcomm : ∀ x ∈ Q₁, ∀ y ∈ Q₂, x * y = y * x) (h1 : ∀ x ∈ Q₁, x ^ k = 1)
     (h2 : ∀ x ∈ Q₂, x ^ k = 1) : ∀ x ∈ Q₁ ⊔ Q₂, x ^ k = 1 := by
   intro x hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm x).1 hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm' hcomm x).1 hx
   have hab : Commute a b := hcomm a ha b hb
   rw [hab.mul_pow, h1 a ha, h2 b hb, one_mul]
 
@@ -254,10 +257,10 @@ theorem T2Four.zmodProd_ten (h : T2Four z t K₁ K₂ H w₁ w₂) {Q₁ Q₂ : 
         t2_zpow_pow_five h.uu b]
     have hzt : z ^ a = t ^ b := h5a.symm.trans h5b
     have hza : z ^ a = 1 := by
-      rcases t2C_zpowers_cases h.zz (Subgroup.zpow_mem _ (Subgroup.mem_zpowers z) a) with h1 | h1
+      rcases zpowers_cases h.zz (Subgroup.zpow_mem _ (Subgroup.mem_zpowers z) a) with h1 | h1
       · exact h1
       · exfalso
-        rcases t2C_zpowers_cases h.uu (Subgroup.zpow_mem _ (Subgroup.mem_zpowers t) b) with h2 | h2
+        rcases zpowers_cases h.uu (Subgroup.zpow_mem _ (Subgroup.mem_zpowers t) b) with h2 | h2
         · rw [h1, h2] at hzt; exact h.z_ne hzt
         · rw [h1, h2] at hzt; exact h.zu_ne hzt
     have htb : t ^ b = 1 := by rw [← hzt, hza]

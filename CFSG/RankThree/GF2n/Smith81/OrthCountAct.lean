@@ -42,7 +42,7 @@ theorem smith216OrthCount_of_52Act (h24 : Smith24ActStatement) (h52 : Smith52Act
   obtain ⟨K, _, _, _, γ, M₀, hD, ι, _, _, qU, φ, hF, hAct⟩ := h24 G M Q Z B hc
   have H := hc.ctx.hyp
   obtain ⟨g, hgA, hgQ, -⟩ := hA.QB_eq H
-  have hCeq : C = conjSubgroup g (conjSubgroup g⁻¹ C) := (Sec117.conj_conj_inv g C).symm
+  have hCeq : C = conjSubgroup g (conjSubgroup g⁻¹ C) := (Tim77.sec414_conj_inv_conj g C).symm
   set B' := conjSubgroup g⁻¹ C with hB'
   have hB'conj : IsZConjugate Z B' := hC.conj g⁻¹
   have hB'Q : B' ≤ Q := by
@@ -157,7 +157,7 @@ theorem smith216OrthCount_of_52Act (h24 : Smith24ActStatement) (h52 : Smith52Act
   ·
     have h4 := H.q4
     have hcard : Nat.card (conjSubgroup g S') = Nat.card Z ^ 3 := by
-      rw [card_conjSubgroup, hS'card, hTcard, hKZ]
+      rw [Stroth80.natCard_conjSubgroup, hS'card, hTcard, hKZ]
       ring
     rw [hcard]
     exact Nat.pow_lt_pow_right (by omega) (by norm_num)

@@ -7,6 +7,11 @@ public import CFSG.Quasithin.Background.SmithB45ExcL2Cover
 public import CFSG.Quasithin.Background.SmithB45SL3L32
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyOddClassical
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Adapters.StatedPSLTwoSeven
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -72,7 +77,7 @@ theorem endCard_eq {Γ : Type} [Group Γ] (θ : Q ≃* Multiplicative M) {L : Su
     refine (comm_iff θ φ l).mpr fun w => ?_
     have h1 := h g w
     simp only [B45Sz.repOfG_apply, MonoidHom.coe_comp, Function.comp_apply, hg,
-      Subgroup.coe_subtype, MulEquiv.coe_toMonoidHom, LinearEquiv.coe_coe] at h1
+      Subgroup.coe_subtype, MulEquiv.coe_toMonoidHom, LinearEquiv.coe_toLinearMap] at h1
     exact h1
 
 end Bridge
@@ -115,7 +120,7 @@ theorem card_sq_mul_le_of_two_le (hW : ∀ w : Q, w ^ 2 = 1) {X A : Subgroup (Mu
 
 theorem le_normalizer {G L E : Subgroup (MulAut Q)} (h : Cls2F G L E) :
     E ≤ Subgroup.normalizer (L : Set (MulAut Q)) :=
-  h.a2.1.trans (B45Sz.b4Hyp_data h.hyp).2.2.2.2
+  h.a2.1.trans (B45Disp.b4Hyp_data h.hyp).2.2.2.2
 
 end Basic
 
@@ -133,7 +138,7 @@ theorem sz_endCard_card (hW : ∀ v : Q, v * v = 1)
     endCard L = 2 ^ (2 * a + 1) ∧ Nat.card Q = 2 ^ (4 * (2 * a + 1)) := by
   classical
   have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := X7b.charP_two_of_card_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨M, _, _, _, ⟨θ⟩⟩ := exists_binModel_of_binary hW
   let π : ↥(suzukiGroup a K) →* (M ≃ₗ[ZMod 2] M) :=
     (binPsi θ).toMonoidHom.comp (L.subtype.comp e.symm.toMonoidHom)
@@ -155,7 +160,7 @@ theorem sz_endCard_card (hW : ∀ v : Q, v * v = 1)
     have h1 : θ w = 1 := Multiplicative.toAdd.injective (by simpa using h)
     simpa using congrArg θ.symm h1
   have : Fact (B45Sz.repOfG π).IsIrreducible :=
-    ⟨(X7.isIrreducible_iff (B45Sz.repOfG π)).mpr ⟨hntM, hirrM⟩⟩
+    ⟨(SL2Modules.isIrreducible_iff (B45Sz.repOfG π)).mpr ⟨hntM, hirrM⟩⟩
   set t₀ : ↥(suzukiGroup a K) := e ⟨t, htL⟩ with ht₀
   have ht₀2 : t₀ * t₀ = 1 := by
     rw [ht₀, ← map_mul]
@@ -180,7 +185,7 @@ theorem sz_endCard_card (hW : ∀ v : Q, v * v = 1)
     exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp hidx
   have hdim := B45Sz.sz_finrank_eq_four_of_small hK π hnt ht₀2 ht₀1 hsmall
   obtain ⟨c, ι, θ', hact⟩ := B45Sz.sz_coords_of_four hK π hnt hdim
-  obtain ⟨-, hirr'⟩ := (X7.isIrreducible_iff (B45Sz.repOfG π)).mp Fact.out
+  obtain ⟨-, hirr'⟩ := (SL2Modules.isIrreducible_iff (B45Sz.repOfG π)).mp Fact.out
   have hsurj := B45Sz.surjective_of_coords π (fun U hU => hirr' U hU) ι 0 _ θ' hact
   have hD : Nat.card (EndRing (B45Sz.repOfG π)) = 2 ^ (2 * a + 1) := by
     rw [← hK]
@@ -221,13 +226,6 @@ section Eight
 
 variable {Q : Type} [CommGroup Q] {M : Type} [AddCommGroup M] [Module (ZMod 2) M] [Finite M]
 
-theorem exists_mul_ne {X : Type} [Group X] (hq : CFSG.IsQuasisimple X) :
-    ∃ x y : X, x * y ≠ y * x := by
-  obtain ⟨a, b, hab⟩ := hq.2.2
-  induction a using QuotientGroup.induction_on with | H x => ?_
-  induction b using QuotientGroup.induction_on with | H y => ?_
-  exact ⟨x, y, fun hxy => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hxy])⟩
-
 theorem endCard_eq_two (θ : Q ≃* Multiplicative M) {L : Subgroup (MulAut Q)}
     (hirr : ∀ U : Subgroup Q, (∀ g ∈ L, ∀ u ∈ U, g u ∈ U) → U = ⊥ ∨ U = ⊤)
     (hnc : ∃ x y : ↥L, x * y ≠ y * x) (h8 : Nat.card M = 8) : endCard L = 2 := by
@@ -244,7 +242,7 @@ theorem endCard_eq_two (θ : Q ≃* Multiplicative M) {L : Subgroup (MulAut Q)}
     obtain ⟨l, hl, rfl⟩ := hx
     exact hU ⟨l, hl⟩ u hu
   have : Fact (B45Sz.repOfG π).IsIrreducible :=
-    ⟨(X7.isIrreducible_iff (B45Sz.repOfG π)).mpr ⟨hntM, hirrM⟩⟩
+    ⟨(SL2Modules.isIrreducible_iff (B45Sz.repOfG π)).mpr ⟨hntM, hirrM⟩⟩
   rw [endCard_eq θ (MonoidHom.id _) Function.surjective_id]
   let D := EndRing (B45Sz.repOfG π)
   have hfin : Finite D := finite_endRing _
@@ -300,14 +298,14 @@ theorem false_of_finrank_eight {G L E : Subgroup (MulAut Q)} (h : Cls2F G L E)
   have hHyp := h.hyp
   have hoff := h.off
   have hA := h.a2
-  obtain ⟨-, -, hirr, hLG, -⟩ := B45Sz.b4Hyp_data hHyp
+  obtain ⟨-, -, hirr, hLG, -⟩ := B45Disp.b4Hyp_data hHyp
   have : FiniteDimensional (ZMod 2) W := Module.Finite.of_finite
   have : Nontrivial W := by
     rw [← Module.finrank_pos_iff (R := ZMod 2), h8]
     norm_num
   set Φ := unitsPsi θ with hΦ
   have hcardW : Nat.card Q = 2 ^ 8 := by
-    rw [natCard_eq θ, H13.NQTerm.card_eq_two_pow_finrank (M := W), h8]
+    rw [natCard_eq θ, ONan.natCard_space (V := W), h8]
   have hfixeq : Nat.card ↥(LocalAnalysis.CommutingFactor.fixedSub (E.map Φ.toMonoidHom)) =
       Nat.card ↥(fixV E) := natCard_fixedSub_map θ E
   have hcardA : Nat.card (E.map Φ.toMonoidHom) = Nat.card E :=
@@ -339,7 +337,7 @@ theorem false_of_finrank_eight {G L E : Subgroup (MulAut Q)} (h : Cls2F G L E)
     have hfixW : Nat.card ↥(LocalAnalysis.CommutingFactor.fixedSub (E.map Φ.toMonoidHom)) =
         2 ^ Module.finrank (ZMod 2)
           ↥(LocalAnalysis.CommutingFactor.fixedSub (E.map Φ.toMonoidHom)) :=
-      H13.NQTerm.card_eq_two_pow_finrank
+      ONan.natCard_space
     rw [B1.card_elemAbelian hA.2.2, ← hfixeq, hfixW, hcardW, ← pow_mul, ← pow_add] at hoff
     have hle := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp hoff
     rcases hcases with ⟨h3, -⟩ | ⟨-, h | h⟩
@@ -393,7 +391,7 @@ theorem l32_endCard_card {G L E : Subgroup (MulAut Q)} (h : Cls2F G L E) (eL : �
   classical
   have hW : ∀ v : Q, v * v = 1 := fun v => by rw [← pow_two]; exact h.exp v
   obtain ⟨M, _, _, _, ⟨θ⟩⟩ := exists_binModel_of_binary hW
-  obtain ⟨hnt, -, hirr, -, -⟩ := B45Sz.b4Hyp_data h.hyp
+  obtain ⟨hnt, -, hirr, -, -⟩ := B45Disp.b4Hyp_data h.hyp
   have hntM : Nontrivial M := by
     obtain ⟨w, hw⟩ := exists_ne (1 : Q)
     refine ⟨⟨Multiplicative.toAdd (θ w), 0, fun h => hw ?_⟩⟩
@@ -401,9 +399,9 @@ theorem l32_endCard_card {G L E : Subgroup (MulAut Q)} (h : Cls2F G L E) (eL : �
     simpa using congrArg θ.symm h1
   rcases finrank_eq_three_or_eight θ hirr eL with h3 | h8
   · have hcard : Nat.card M = 8 := by
-      rw [H13.NQTerm.card_eq_two_pow_finrank (M := M), h3]
+      rw [ONan.natCard_space (V := M), h3]
       norm_num
-    obtain ⟨x, y, hxy⟩ := exists_mul_ne h.hyp.2.2.1
+    obtain ⟨x, y, hxy⟩ := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' h.hyp.2.2.1
     refine ⟨endCard_eq_two θ hirr ⟨x, y, hxy⟩ hcard, ?_⟩
     rw [natCard_eq θ, hcard]
     norm_num
@@ -422,7 +420,7 @@ theorem cls2F_sz
       Nat.card E ^ 2 * Nat.card (fixV E) ≤ Nat.card Q := by
   have hf' := hf
   obtain ⟨-, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := hf'
-  obtain ⟨hnt, hperf, hirr, hLG, hGN⟩ := B45Sz.b4Hyp_data h.hyp
+  obtain ⟨hnt, hperf, hirr, hLG, hGN⟩ := B45Disp.b4Hyp_data h.hyp
   have hW : ∀ v : Q, v * v = 1 := fun v => by rw [← pow_two]; exact h.exp v
   have hZ : Subgroup.center ↥L = ⊥ :=
     center_eq_bot h.hyp.2.2.1 (CFSG.LieType.Simplicity.fam_2b2_simplicity _ 2 _ hf).2
@@ -442,10 +440,10 @@ theorem cls2F_j1 {Q : Type} [CommGroup Q] [Finite Q]
   obtain ⟨e⟩ := hJ
   have hW : ∀ v : Q, v * v = 1 := fun v => by rw [← pow_two]; exact h.exp v
   have hs : IsSimpleGroup ↥L := by
-    have := CFSG.Walter.J1Props.J1_simple
+    have := CFSG.Walter.J1Props.isSimpleGroup_walterJ1
     exact (e.trans CFSG.Walter.walterJ1EquivNative.symm).isSimpleGroup
   have hZ := center_eq_bot h.hyp.2.2.1 hs
-  obtain ⟨hnt, -, hirr, -, -⟩ := B45Sz.b4Hyp_data h.hyp
+  obtain ⟨hnt, -, hirr, -, -⟩ := B45Disp.b4Hyp_data h.hyp
   have hlt := B45Exc.sporadicExclusion2F_J1 Q hW L E h.hyp.2.2.1 ⟨hnt, hirr⟩
     ⟨(quotCenterEquiv hZ).trans e⟩ (le_normalizer h) h.a2.2.1 h.a2.2.2
   exact absurd h.off (not_le.mpr hlt)
@@ -454,7 +452,7 @@ theorem cls2F_psl2_prime
     {Q : Type} [CommGroup Q] [Finite Q] {G L E : Subgroup (MulAut Q)}
     (h : Cls2F G L E) {p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) (hL : IsPSL 2 p 1 ↥L) :
     p = 7 ∧ endCard L = 2 ∧ Nat.card Q = 2 ^ 3 := by
-  obtain ⟨hnt, hperf, hirr, -, -⟩ := B45Sz.b4Hyp_data h.hyp
+  obtain ⟨hnt, hperf, hirr, -, -⟩ := B45Disp.b4Hyp_data h.hyp
   have hW : ∀ v : Q, v * v = 1 := fun v => by rw [← pow_two]; exact h.exp v
   have hZ : Subgroup.center ↥L = ⊥ :=
     center_eq_bot h.hyp.2.2.1 (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 2 p 1 hL).2
@@ -471,7 +469,7 @@ theorem cls2F_psl2_prime
       · rfl
       all_goals norm_num at hp
     subst h7
-    obtain ⟨eS⟩ := Family.equiv_SL3_two_of_model_seven hL
+    obtain ⟨eS⟩ := Open.StatedAPI.nonempty_mulEquiv_sl_three_two_of_psl_two_seven hL
     exact ⟨rfl, l32_endCard_card h (eS.trans B42L2.slEquivGL32) hZ⟩
 
 end CFSG.Quasithin.SmithD37

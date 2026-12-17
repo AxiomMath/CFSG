@@ -15,7 +15,7 @@ section TriD4CardAux
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
-private theorem ggTriD4_card_le_of_isElemAbelian_aux :
+public theorem ggTriD4_card_le_of_isElemAbelian_aux :
     ∀ n : ℕ, 1 ≤ n →
     ∀ (K : Type) [Field K] [Finite K], Nat.card K = (2 ^ n) ^ 3 →
       IsSimpleGroup (GGTriD4R n K) →
@@ -39,12 +39,6 @@ private theorem ggTriD4_card_le_of_isElemAbelian_aux :
 
 end TriD4CardAux
 
-theorem ggTriD4_card_le_of_isElemAbelian :
-    ∀ n : ℕ, 1 ≤ n → ∀ (K : Type) [Field K] [Finite K],
-    Nat.card K = (2 ^ n) ^ 3 → IsSimpleGroup (GGTriD4R n K) →
-      ∀ E : Subgroup (GGTriD4R n K), IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 2 :=
-  ggTriD4_card_le_of_isElemAbelian_aux
-
 theorem largeEvenLabelAll_triD4_innRank
     {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (ht : lab.tag = .triD4) :
@@ -61,7 +55,7 @@ theorem largeEvenLabelAll_triD4_innRank
         ∀ E : Subgroup R, IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 2)
     (fun K _ _ hK hs _ =>
       ⟨ggTriD4InnDiagInput_holds n hn K hK hs,
-        ggTriD4_card_le_of_isElemAbelian n hn K hK hs⟩) hQ
+        ggTriD4_card_le_of_isElemAbelian_aux n hn K hK hs⟩) hQ
 
 theorem largeEvenMarking_triD4_innRank
     {Y : Type*} [Group Y] {P : LargeEvenMarkProp Y}

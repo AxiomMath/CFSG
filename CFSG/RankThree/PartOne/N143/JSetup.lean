@@ -14,6 +14,10 @@ public import CFSG.RankThree.PartOne.KF.ClsCover
 public import CFSG.RankThree.PartOne.KF.R1Model
 public import CFSG.RankThree.PartOne.N143.JGood
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,10 +35,6 @@ variable {n : ℕ} {K : Type} [Field K]
 
 theorem statedSL_eq_det_ker' : StatedSL n K = (GeneralLinearGroup.det : GL (Fin n) K →* Kˣ).ker :=
   CFSG.Open.StatedAPI.statedSL_eq_ker_det n K
-
-theorem mem_statedSL_iff {g : GL (Fin n) K} :
-    g ∈ StatedSL n K ↔ (g : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
 
 theorem statedSL_normal : (StatedSL n K).Normal := by
   rw [statedSL_eq_det_ker']
@@ -121,7 +121,7 @@ theorem exists_cover_psl_three
           QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) K)) := by
   obtain ⟨hperf, hcardM⟩ := card_hopfMultiplier_psl_three hGA hf hK
   have hSL : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by omega)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by omega)
   set π : Matrix.SpecialLinearGroup (Fin 3) K →* Matrix.ProjectiveSpecialLinearGroup (Fin 3) K :=
     QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) K)) with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
@@ -143,15 +143,6 @@ section Data
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_Tor_le' {K : Type} [Field K] [Finite K] {p : ℕ} (hp : 0 < p) :
-    Nat.card (Tor p K) ≤ p ^ 2 := by
-  have h1 : Function.Injective (fun t : Tor p K =>
-      (⟨Matrix.SpecialLinearGroup.toGL (t : SL3 K), t.2⟩ : torusSU p 3 K)) := by
-    intro s t hst
-    apply Subtype.ext
-    exact Matrix.SpecialLinearGroup.toGL_injective (congrArg Subtype.val hst)
-  exact (Nat.card_le_card_of_injective _ h1).trans (card_torusSU_le hp 2)
-
 theorem not_dvd_card_ker_of_central {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     {H : Type} [Group H] (ρ : SL3 K →* H) (hker : ρ.ker ≤ Subgroup.center (SL3 K)) :
     ¬ p ∣ Nat.card ρ.ker := by
@@ -164,14 +155,6 @@ theorem not_dvd_card_ker_of_central {K : Type} [Field K] [Finite K] {p : ℕ} (h
   rw [h5'] at h4
   have := Nat.le_of_dvd (by norm_num) h4
   omega
-
-theorem mulEquiv_mem_center {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y) {z : X}
-    (hz : z ∈ Subgroup.center X) : φ z ∈ Subgroup.center Y := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro g
-  have h := hz (φ.symm g)
-  have := congrArg φ h
-  simpa using this
 
 variable {p : ℕ} {A : Subgroup G} {c : G}
 
@@ -189,7 +172,7 @@ theorem JGood.Tof_le_self {J : Subgroup G} (h : JGood p A c J) : Tof A J ≤ J :
 
 theorem JGood.isElementaryAbelian_Tof {J : Subgroup G} (h : JGood p A c J) :
     IsElementaryAbelian p (Tof A J) :=
-  Torsion37.isElementaryAbelian_of_forall
+  IsElementaryAbelian.of_forall
     (fun _ hx _ hy => Sec12Three.mul_comm_of_mem_A h.hyp (Tof_le A J hx) (Tof_le A J hy))
     (fun _ hx => Sec12Three.pow_eq_one_of_mem_A h.hyp (Tof_le A J hx))
 
@@ -248,7 +231,7 @@ theorem exists_psl3Data
   have hkerp : ¬ p ∣ Nat.card ρ₀.ker := not_dvd_card_ker_of_central hp hp5 ρ₀ hρ₀k
   have hT'el : IsElementaryAbelian p ((Tof A J).subgroupOf J) := IsElementaryAbelian.subgroupOf hTle
   have hT'card : Nat.card ((Tof A J).subgroupOf J) = p ^ 2 := by
-    rw [card_subgroupOf_of_le hTle]
+    rw [natCard_subgroupOf hTle]
     exact h.card_Tof
   obtain ⟨E₀, hE₀el, hE₀card, hE₀map⟩ := exists_lift_elementaryAbelian ρ₀ hp hkerp
     ((Tof A J).subgroupOf J) (by rw [MonoidHom.range_eq_top.2 hρ₀s]; exact le_top) hT'card
@@ -263,7 +246,7 @@ theorem exists_psl3Data
     congrArg Subtype.val (Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
       (IsElementaryAbelian.exponent_dvd_p p E₀) ⟨x, hx⟩)
   obtain ⟨g, hg⟩ := exists_conj_diagonal_of_commuting_pow_eq_one hζ E₀
-    (fun x hx y hy => Torsion37.mul_comm_of_isElementaryAbelian hE₀el hx hy) hE₀pow
+    (fun x hx y hy => Quasithin.SteinbergBT.commute_of_isElementaryAbelian hE₀el hx hy) hE₀pow
   have hconj : E₀.map (conjSL3 g).toMonoidHom ≤ Tor p K := by
     rintro _ ⟨y, hyE, rfl⟩
     set z : SL3 K := conjSL3 g y with hz
@@ -296,7 +279,7 @@ theorem exists_psl3Data
   have hconjeq : E₀.map (conjSL3 g).toMonoidHom = Tor p K := by
     refine Subgroup.eq_of_le_of_card_ge hconj ?_
     rw [Subgroup.card_map_of_injective (conjSL3 g).injective, hE₀card]
-    exact card_Tor_le' hp.pos
+    exact KFOUT3.card_Tor_le hp.pos
   have hTE : (Tor p K).map (conjSL3 g⁻¹).toMonoidHom = E₀ := by
     rw [← hconjeq, Subgroup.map_map]
     have : (conjSL3 g⁻¹).toMonoidHom.comp (conjSL3 g).toMonoidHom = MonoidHom.id _ :=
@@ -306,7 +289,7 @@ theorem exists_psl3Data
   have hρ₂ker : ρ₂.ker ≤ Subgroup.center (SL3 K) := by
     intro s hs
     have h1 : conjSL3 g⁻¹ s ∈ ρ₁.ker := hs
-    have := mulEquiv_mem_center (conjSL3 g) (hρ₁ker h1)
+    have := mem_center_map (conjSL3 g) (hρ₁ker h1)
     rwa [conjSL3_apply_symm] at this
   refine ⟨ρ₂, ?_, hρ₂ker, not_dvd_card_ker_of_central hp hp5 ρ₂ hρ₂ker, ?_⟩
   · rw [← hρ₁range]

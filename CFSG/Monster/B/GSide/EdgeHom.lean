@@ -223,7 +223,7 @@ theorem cV0_mem_commutator_H :
 
 @[expose] def betaH :
     vStab cv0 ≃* vStab cv0 :=
-  betaEquiv index_commutator_H cV0_mem_center_vStab cV0_mem_commutator_H.1 cV0_mul_self
+  betaEquiv index_commutator_H cV0_mem_center_H cV0_mem_commutator_H.1 cV0_mul_self
 
 theorem betaH_apply
     (h : vStab cv0) : betaH h = betaFun cV0 h := rfl
@@ -236,11 +236,6 @@ theorem betaH_cV0 :
 
 theorem betaH_symm_lamW0H :
     betaH.symm lamW0H = lamW0H := betaFun_of_mem cV0_mem_commutator_H.2
-
-theorem commute_clabelS_iff_mem
-    (v : CVert) (s : Shat) : Commute s (clabelS v) ↔ s ∈ vStab v := by
-  rw [mem_vStab, ← commute_clabel_iff]
-  exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
 
 theorem exists_not_mem_commutator_H :
     ∃ a : cEdgeFix, cEdgeFixToH a ∉ commutator (vStab cv0) := by
@@ -264,7 +259,7 @@ theorem exists_not_mem_commutator_H :
   have hcz : Commute (clabelS u₀) (clabelS z) :=
     (commute_clabelS_iff_mem z (clabelS u₀)).2 (mem_vStab.2 hz'.2)
   have hcw : Commute (clabelS (cvMul u₀ h)) (clabelS cw0) := by
-    rw [← hhz, clabelS_cvMul, clabelS_cvMul]
+    rw [← hhz, Amalgam.clabelS_cvMul, Amalgam.clabelS_cvMul]
     have h1 := hcz.map (MulAut.conj h⁻¹).toMonoidHom
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv] at h1
     exact h1

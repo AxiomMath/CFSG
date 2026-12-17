@@ -33,7 +33,7 @@ theorem index_pts {j : Nat} (hj : j < 42) : suzL34Index suzL34Pts[j]! = j := by
 
 theorem restr_get {P : Nat} {T : Array Nat} (h : restrK P T = true) {i : Nat} (hi : i < 42) :
     (unpack 1782 11 P)[suzL34Pts[i]!]! = suzL34Pts[T[i]!]! := by
-  rw [CFSG.KC.SetOrb.unpack_get (pts_lt hi)]
+  rw [SporSch.unpack_getT (pts_lt hi)]
   exact Nat.eq_of_beq_eq_true (List.all_eq_true.1 h i (List.mem_range.2 hi))
 
 theorem restrOK_of {P : Nat} {T : Array Nat} (hT : T = l10741TA ∨ T = l10741TB)
@@ -53,8 +53,8 @@ theorem tab_of {P : Nat} {T : Array Nat} (hT : T = l10741TA ∨ T = l10741TB) (h
 
 theorem parts : restrK PA l10741TA = true ∧ restrK PB l10741TB = true := by
   have h := k10741
-  rw [strictB_app, strictB_app] at h
-  exact andB_iff.1 h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
+  exact CFSG.KC.SortTree.andB_true_iff.1 h
 
 theorem ta_eq : suzL34TA = l10741TA := by
   unfold suzL34TA
@@ -65,18 +65,6 @@ theorem tb_eq : suzL34TB = l10741TB := by
   unfold suzL34TB
   rw [pb_eq]
   exact tab_of (Or.inr rfl) rfl parts.2
-
-theorem check10741 : suzL34Check = true := by
-  have hP : suzL34PtsOK = true := by
-    have h := k10741P
-    simp only [Bool.and_eq_true] at h
-    exact h.1
-  have hW := k10741W
-  unfold l10741WordTab at hW
-  unfold suzL34Check suzL34WordsOK suzL34WordTab suzL34GenTab
-  rw [ta_eq, tb_eq, pa_eq, pb_eq, hP, restrOK_of (Or.inl rfl) parts.1,
-    restrOK_of (Or.inr rfl) parts.2, hW]
-  rfl
 
 end CertificateChecks.KernelSpor.S26990
 

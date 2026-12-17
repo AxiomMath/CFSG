@@ -71,7 +71,7 @@ theorem c13_t_triv_QV (hc : Ctx13C t L S x₁ x₂ lam rho tau om) :
   have hsplit : q ∈ baseGrp x₁ x₂ ⊔ ctxYq t tau x₁ x₂ rho := by
     rw [← hQ]
     exact hq
-  obtain ⟨b, hbB, a, haY, hba⟩ := exists_mul_of_sup hBY_comm hsplit
+  obtain ⟨b, hbB, a, haY, hba⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hBY_comm hsplit
   have ht := c13_t_data hc.toCtx13A
   have htb : t * b * t⁻¹ = b := c13_t_cent_B hc.toCtx11 b hbB
   have htaV : a⁻¹ * (t * a * t⁻¹) ∈ fourGrp x₁ x₂ :=
@@ -311,8 +311,8 @@ theorem c13_CQ_ttau (hc : Ctx13C t L S x₁ x₂ lam rho tau om) {v₀ v₂ : G}
   have hcomm : ∀ h ∈ closure ({x₁ * v₂, x₂ * v₀ * v₂} : Set G),
       ∀ k ∈ orbitGrp rho v₀, h * k = k * h :=
     fun h hh k hk => hc.Q_comm h (hH'Q hh) k (hV'Q hk)
-  have hcardsup := card_sup_mul_card_inf
-    (H := closure ({x₁ * v₂, x₂ * v₀ * v₂} : Set G)) (K := orbitGrp rho v₀) hcomm
+  have hcardsup := RankThree.GF2n.Parrott.card_sup_mul_card_inf_of_commute'
+    (A := closure ({x₁ * v₂, x₂ * v₀ * v₂} : Set G)) (B := orbitGrp rho v₀) hcomm
   rw [hsup_eq, IsZ4Z4E4.card hc.q_iso, hcardV'] at hcardsup
   have hH'card : Nat.card ↥(closure ({x₁ * v₂, x₂ * v₀ * v₂} : Set G)) =
       16 * Nat.card ↥(closure ({x₁ * v₂, x₂ * v₀ * v₂} : Set G) ⊓ orbitGrp rho v₀) := by

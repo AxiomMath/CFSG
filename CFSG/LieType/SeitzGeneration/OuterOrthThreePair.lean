@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.OmegaF2.Plus
 public import CFSG.LieType.SeitzGeneration.OmegaF2.Minus
 public import CFSG.LieType.SeitzGeneration.RootPairOrthOdd
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -130,7 +131,7 @@ theorem orthPairShape_plus_F2_of_ne_two
     (k : Subfield K) {n p : ℕ} (hn : 4 ≤ n) (hp : p.Prime) (hp2 : p ≠ 2)
     (hk : Nat.card k = 2) (hK : Nat.card K = 2 ^ p) :
     OrthPairShape k (coordinateQuadPlus n k) (coordinateQuadPlus n K) := by
-  have : CharP K 2 := OmegaF2.charP_two_of_subfield_card_two hk
+  have : CharP K 2 := charP_two_of_subfield_card_two hk
   have hk1 : Nat.card k = 2 ^ 1 := by simpa using hk
   have hK1 : Nat.card K = 2 ^ (1 * p) := by simpa using hK
   have hdeg : Module.finrank k K = p := finrank_subfield_eq k Nat.prime_two (by omega) hk1 hK1
@@ -149,7 +150,7 @@ theorem orthPairShape_minus_F2_of_ne_two
     (hirr : ∀ s : k, s ^ 2 + b * s + c ≠ 0) :
     OrthPairShape k (coordinateQuadMinus n k (by omega) b c)
       (coordinateQuadMinus n K (by omega) (b : K) (c : K)) := by
-  have : CharP K 2 := OmegaF2.charP_two_of_subfield_card_two hk
+  have : CharP K 2 := charP_two_of_subfield_card_two hk
   have hk1 : Nat.card k = 2 ^ 1 := by simpa using hk
   have hK1 : Nat.card K = 2 ^ (1 * p) := by simpa using hK
   have hdeg : Module.finrank k K = p := finrank_subfield_eq k Nat.prime_two (by omega) hk1 hK1
@@ -234,8 +235,5 @@ theorem subfieldPairOmegaThree_of_F2
           hk hK b c hirr
     · exact orthPairShape_minus_of_ne_two k hn hℓ hℓ2 he Nat.prime_three (by norm_num) hk hK b c
         hirr
-
-theorem subfieldPairOmegaThree_holds : SubfieldPairOmegaThree :=
-  subfieldPairOmegaThree_of_F2
 
 end CFSG.LieType.SeitzGeneration

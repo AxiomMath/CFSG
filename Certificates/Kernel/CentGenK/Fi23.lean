@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Common.Eval
 public import CFSG.Certificates.Kernel.SlpRelSound
 meta import Certificates.Kernel.SlpRelC.Fi23Step
+import CFSG.Shared.Certificates.Kernel.Fi23M.Data
 
 public section
 
@@ -48,7 +49,7 @@ theorem cgK_eq (prog : List (List Nat)) (ps : List (List Nat × List Nat)) (ne :
     fiCgK prog ps ne =
       slpRelK strictB MUL ONE Nat.beq (fiNeOne ONE) [MT 0, MT 1] prog ps ne := by
   unfold fiCgK
-  simp only [strictB_eq]
+  simp only [CFSG.KC.C690.gcSB]
   rfl
 
 theorem cgK_of {prog : List (List Nat)} {ps : List (List Nat × List Nat)} {ne : List Nat}
@@ -57,16 +58,8 @@ theorem cgK_of {prog : List (List Nat)} {ps : List (List Nat × List Nat)} {ne :
     fiCgK prog ps ne = true := by
   rw [cgK_eq]
   unfold slpRelK
-  rw [slpS_eq strictB_eq, hR]
+  rw [slpS_eq CFSG.KC.C690.gcSB, hR]
   simp only [hp, hn]
-
-theorem cgW3 {R : List Nat} {a b c : Nat} {xs : List Nat} {p q x : Nat}
-    (hq : wordV MUL ONE R [a, b, c] p = q) (h : wordV MUL ONE R xs q = x) :
-    wordV MUL ONE R (a :: b :: c :: xs) p = x := by
-  rw [← h, ← hq]
-  unfold wordV
-  rw [← List.foldl_append]
-  rfl
 
 theorem cgWordTake (mul : Nat → Nat → Nat) (one : Nat) (L : List Nat) (n : Nat)
     (w : List Nat) (hw : ∀ l ∈ w, l - 1 < n) :
@@ -106,7 +99,7 @@ theorem cgPairsCons {R : List Nat} (u v : List Nat) {X : Nat} {ps : List (List N
     exact Nat.beq_refl X
   change wordS strictB MUL ONE R u ONE (fun a => wordS strictB MUL ONE R v ONE fun b =>
     bAnd(Nat.beq a b, pairsS strictB MUL ONE Nat.beq R ps)) = true
-  simp only [wordS_eq strictB_eq, h1, h2]
+  simp only [wordS_eq CFSG.KC.C690.gcSB, h1, h2]
 
 #kc_eval CertificateChecks.KernelCentGenK.Fi23 cgR3 CertificateChecks.KernelSlpRel.fiSufMul3 253 CFSG.KD.Fi23M.MT.L0
 #kc_eval CertificateChecks.KernelCentGenK.Fi23 cgR4 CertificateChecks.KernelSlpRel.fiSufMul3 253 CFSG.KD.Fi23M.MT.L1 CFSG.KD.Fi23M.MT.L1

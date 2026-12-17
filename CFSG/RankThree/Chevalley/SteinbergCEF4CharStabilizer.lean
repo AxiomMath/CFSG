@@ -33,14 +33,6 @@ theorem inner_ofLattice_columnVector (v r : Fin τ.rank → ℤ) :
   push_cast
   rfl
 
-theorem eq_of_forall_inner_ofLattice
-    {y y' : RootSpace τ}
-    (h : ∀ v : Fin τ.rank → ℤ, inner ℝ (ofLattice v) y = inner ℝ (ofLattice v) y') :
-    y = y' := by
-  refine ext_inner_left ℝ fun x => ?_
-  rw [← sum_smul_ofLattice_single x, sum_inner, sum_inner]
-  exact Finset.sum_congr rfl fun i _ => by rw [inner_smul_left, inner_smul_left, h]
-
 theorem weylAct_columnVector_eq {r : Fin τ.rank → ℤ} {w : WeylGroup τ}
     (h : ∀ v, charVal r (w⁻¹ • v) = charVal r v) :
     weylAct τ w (columnVector r) = columnVector r := by
@@ -48,28 +40,6 @@ theorem weylAct_columnVector_eq {r : Fin τ.rank → ℤ} {w : WeylGroup τ}
   have e := inner_weylAct_left w⁻¹ (ofLattice v) (columnVector r)
   rw [inv_inv] at e
   rw [← e, weylAct_ofLattice, inner_ofLattice_columnVector, inner_ofLattice_columnVector, h]
-
-theorem inner_root_eq_zero_iff_of_mem_dominantCone {y : RootSpace τ}
-    (hy : y ∈ dominantCone τ) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    inner ℝ (ofLattice α) y = 0 ↔
-      ∀ i, inner ℝ (ofLattice (Pi.single i 1)) y ≠ 0 → α i = 0 := by
-  rw [inner_ofLattice_eq_sum]
-  have key : ∀ (c : Fin τ.rank → ℤ), (∀ i, 0 ≤ c i) →
-      ((∑ i, (c i : ℝ) * inner ℝ (ofLattice (Pi.single i 1)) y) = 0 ↔
-        ∀ i, inner ℝ (ofLattice (Pi.single i 1)) y ≠ 0 → c i = 0) := by
-    intro c hc
-    rw [Finset.sum_eq_zero_iff_of_nonneg fun i _ => mul_nonneg (by exact_mod_cast hc i) (hy i)]
-    refine ⟨fun h i hi => ?_, fun h i _ => ?_⟩
-    · exact_mod_cast (mul_eq_zero.1 (h i (Finset.mem_univ i))).resolve_right hi
-    · by_cases hi : inner ℝ (ofLattice (Pi.single i 1)) y = 0
-      · rw [hi, mul_zero]
-      · rw [h i hi, Int.cast_zero, zero_mul]
-  rcases hα.nonneg_or_nonpos with hs | hs
-  · exact key α hs
-  · have h := key (-α) fun i => by simp only [Pi.neg_apply]; linarith [hs i]
-    simp only [Pi.neg_apply, Int.cast_neg, neg_mul, Finset.sum_neg_distrib, neg_eq_zero,
-      neg_eq_zero] at h
-    exact h
 
 end Real
 
@@ -270,11 +240,11 @@ theorem exists_smul_charRootKernel_eq_parabolicRoots (hp3 : 3 < p)
       have h0 : inner ℝ (ofLattice (u • α)) Y = 0 := by
         rw [hY, ← weylAct_ofLattice, LinearIsometryEquiv.inner_map_map,
           inner_ofLattice_columnVector, (hker α hα.1).2 hα, Int.cast_zero]
-      exact (inner_root_eq_zero_iff_of_mem_dominantCone hu (IsRoot.smul hα.1 u)).1 h0 i hi
+      exact (LieType.Chevalley.inner_eq_zero_iff_coord_eq_zero hu (IsRoot.smul hα.1 u)).1 h0 i hi
     · rintro ⟨hβ, hβJ⟩
       refine ⟨u⁻¹ • β, (hker _ (IsRoot.smul hβ u⁻¹)).1 ?_, smul_inv_smul u β⟩
       have h0 : inner ℝ (ofLattice β) Y = 0 :=
-        (inner_root_eq_zero_iff_of_mem_dominantCone hu hβ).2 fun i hi => hβJ i hi
+        (LieType.Chevalley.inner_eq_zero_iff_coord_eq_zero hu hβ).2 fun i hi => hβJ i hi
       have e : inner ℝ (ofLattice (u⁻¹ • β)) (columnVector r) = inner ℝ (ofLattice β) Y := by
         rw [hY, ← weylAct_ofLattice, inner_weylAct_left, inv_inv]
       rw [h0, inner_ofLattice_columnVector] at e

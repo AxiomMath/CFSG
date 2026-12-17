@@ -59,20 +59,12 @@ theorem exists_mem_conjSubgroup_of_hyp [Finite G] [IsSimpleGroup G]
       omega
   exact false_of_isHoltTriple hHolt hHtop (hL.card_sylow S) hZ hTrip
 
-theorem sq_eq_one_of_mem_conjSubgroup {T : Subgroup G} (hT : IsWC T) {x g : G}
-    (hxg : x ∈ conjSubgroup g T) : x ^ 2 = 1 := by
-  have h2 := hT.1.2 _ (mem_conjSubgroup.1 hxg)
-  have h3 : (g⁻¹ * x * g) ^ 2 = g⁻¹ * x ^ 2 * g := by rw [sq, sq]; group
-  rw [h3] at h2
-  calc x ^ 2 = g * (g⁻¹ * x ^ 2 * g) * g⁻¹ := by group
-    _ = 1 := by rw [h2]; group
-
 theorem card_inf_centralizer_eq_eight [Finite G] {T H : Subgroup G} (h : Hyp T H)
     (hL : LocalFacts T H) (hC : Subgroup.centralizer (T : Set G) = T) (h4 : ¬ HasType4 T) {x g : G}
     (hxN : x ∈ Subgroup.normalizer (T : Set G)) (hxT : x ∉ T) (hxg : x ∈ conjSubgroup g T) :
     Nat.card ↥(T ⊓ Subgroup.centralizer ({x} : Set G)) = 8 := by
   have hle4 := four_le_card_inf_centralizer_of_sq_eq_one h.wc.1 hL.card_T hxN
-    (sq_eq_one_of_mem_conjSubgroup h.wc hxg)
+    (A8S.sq_eq_one_of_mem_conjSubgroup h.wc hxg)
   have hdvd : Nat.card ↥(T ⊓ Subgroup.centralizer ({x} : Set G)) ∣ 16 :=
     hL.card_T ▸ Subgroup.card_dvd_of_le inf_le_left
   have h16 : Nat.card ↥(T ⊓ Subgroup.centralizer ({x} : Set G)) ≠ 16 := by

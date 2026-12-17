@@ -4,6 +4,10 @@ public import Certificates.Data.Kernel.LocalQT.R9C
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8L33DataInputs
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -41,12 +45,9 @@ theorem shl2_eq (v k : ℕ) : Nat.shiftLeft v (Nat.mul 2 k) = v * 4 ^ k := by
 
 theorem mk9_eq (g : ℕ → ℕ) : mk9 g = g 0 + g 1 * 4 + g 2 * 16 + g 3 * 64 + g 4 * 256 +
     g 5 * 1024 + g 6 * 4096 + g 7 * 16384 + g 8 * 65536 := by
-  rw [mk9, P.rec_sum]
+  rw [mk9, rec_sum]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, shl2_eq]
   ring
-
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
 
 theorem codeR_eq (x : R9) : codeR x = x.a.val + x.b.val * 4 + x.c.val * 16 + x.d.val * 64 +
     x.e.val * 256 + x.f.val * 1024 + x.g.val * 4096 + x.h.val * 16384 + x.i.val * 65536 := rfl
@@ -93,7 +94,7 @@ theorem codeR_eq_iff {x y : R9} : codeR x = codeR y ↔ x = y :=
   ⟨codeR_inj, fun h => h ▸ rfl⟩
 
 theorem beq_codeR (x y : R9) : Nat.beq (codeR x) (codeR y) = true ↔ x = y := by
-  rw [P.beq_iff, codeR_eq_iff]
+  rw [beq_eq_true, codeR_eq_iff]
 
 theorem val_of {a : ZMod 3} {m : ℕ} (h : (m : ZMod 3) = a) : m % 3 = a.val := by
   rw [← h, ZMod.val_natCast]
@@ -130,12 +131,10 @@ theorem cofK_eq (x : ℕ) : cofK x = minor x 4 8 5 7 + minor x 5 6 3 8 * 4 +
   rw [cofK, mk9_eq]
   rfl
 
-theorem three_eq : (3 : ZMod 3) = 0 := by decide
-
 theorem m3 (a b c d : ZMod 3) : (a.val * b.val + 2 * (c.val * d.val)) % 3 = (a * b - c * d).val :=
   val_of (by
     push_cast [ZMod.natCast_zmod_val]
-    linear_combination (c * d) * three_eq)
+    linear_combination (c * d) * three_eq_zero)
 
 theorem cofK_codeR (x : R9) : cofK (codeR x) = codeR (rcof x) := by
   rw [cofK_eq]
@@ -152,7 +151,7 @@ theorem detK_codeR (x : R9) : detK (codeR x) = (rdet x).val := by
   refine val_of ?_
   push_cast [ZMod.natCast_zmod_val]
   rw [rdet]
-  linear_combination (x.a * x.f * x.h + x.b * x.d * x.i + x.c * x.e * x.g) * three_eq
+  linear_combination (x.a * x.f * x.h + x.b * x.d * x.i + x.c * x.e * x.g) * three_eq_zero
 
 theorem oneK_eq : oneK = codeR rone := by
   rw [codeR_eq]
@@ -241,19 +240,19 @@ theorem allSLc_sound {f : ℕ → Bool} (hs : ∀ c < 20, allSLc c f = true) (x 
   have h := hs (idxR x / 1024) (by omega)
   rw [allSLc, P.allN_iff] at h
   have h2 := h (idxR x % 1024) (Nat.mod_lt _ (by norm_num))
-  rw [P.letB_eq, P.impB_iff, P.blt_iff] at h2
+  rw [Misc.E6Std.letB_eq', P.impB_iff, blt_eq_true] at h2
   have e : Nat.add (Nat.mul 1024 (idxR x / 1024)) (idxR x % 1024) = idxR x := by
     change 1024 * (idxR x / 1024) + idxR x % 1024 = _
     omega
   rw [e] at h2
   have h3 := h2 hlt
-  rw [P.letB_eq, P.impB_iff, hof, P.beq_iff, detK_codeR, hx] at h3
+  rw [Misc.E6Std.letB_eq', P.impB_iff, hof, beq_eq_true, detK_codeR, hx] at h3
   exact h3 rfl
 
 theorem exists_of_slOK {n : ℕ} (h : slOK n = true) : ∃ x : R9, codeR x = n ∧ rdet x = 1 := by
-  rw [slOK, P.andB_iff, P.andB_iff, P.blt_iff, P.allN_iff, P.beq_iff] at h
+  rw [slOK, P.andB_iff, P.andB_iff, blt_eq_true, P.allN_iff, beq_eq_true] at h
   obtain ⟨hn, he, hd⟩ := h
-  have he' : ∀ k < 9, ent n k < 3 := fun k hk => P.blt_iff.1 (he k hk)
+  have he' : ∀ k < 9, ent n k < 3 := fun k hk => blt_eq_true.1 (he k hk)
   let x : R9 := ⟨(ent n 0 : ZMod 3), (ent n 1 : ZMod 3), (ent n 2 : ZMod 3), (ent n 3 : ZMod 3),
     (ent n 4 : ZMod 3), (ent n 5 : ZMod 3), (ent n 6 : ZMod 3), (ent n 7 : ZMod 3),
     (ent n 8 : ZMod 3)⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ClassicalGroups.Orthogonal.CharTwo
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 
@@ -12,10 +13,6 @@ open Module QuadraticMap CFSG.ClassicalGroups.Orthogonal
 section Witt
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem polar_eq_zero_of_totallySingular {T : Submodule K V} (hT : ∀ x ∈ T, Q x = 0)
-    {x y : V} (hx : x ∈ T) (hy : y ∈ T) : polar Q x y = 0 := by
-  rw [polar, hT _ (T.add_mem hx hy), hT x hx, hT y hy, sub_zero, sub_zero]
 
 theorem exists_totallySingular_perp_of_not_mem [FiniteDimensional K V] {W T : Submodule K V}
     (P : HypPair Q) (hfW : P.f ∈ W) (hTW : T ≤ W) (hT : ∀ x ∈ T, Q x = 0)
@@ -87,7 +84,7 @@ theorem finrank_le_of_totallySingular_tailSpace [FiniteDimensional K V] {P : ℕ
       omega
     by_cases hf : (P j).f ∈ T
     · have he : (P j).e ∉ T := fun he => by
-        have h := polar_eq_zero_of_totallySingular hT he hf
+        have h := polar_eq_zero_of_singular hT he hf
         rw [(P j).polar_ef] at h
         exact one_ne_zero h
       let P' : HypPair Q :=

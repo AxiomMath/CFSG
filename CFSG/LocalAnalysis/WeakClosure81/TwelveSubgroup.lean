@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.Bender.Dickson
 import CFSG.LieType.SuzukiSubgroups.Input
 public import CFSG.Adapters.LinearFieldTransport
 public import CFSG.Quasithin.Background.C2Blocks
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -13,38 +14,6 @@ open CFSG.SignalizerFunctorTheorem.Quadratic CFSG.Quasithin.G11 CFSG.Open Subgro
 open CFSG.GH74.Uniqueness.Bender
 open CFSG.Assembly.LowTwoRank CFSG.ClassicalModels CFSG.ShultStronglyClosedTI
 open scoped MatrixGroups
-
-private theorem b12_TwelveSubgroup_isPGroup_of_isElemAbelian {G : Type} [Group G]
-    {A : Subgroup G} (hA : IsElemAbelian 2 A) : IsPGroup 2 A := fun a => ⟨1, by
-  have h : a ^ 2 = 1 := Subtype.ext (hA.2 a a.2)
-  simpa using h⟩
-
-private theorem b12_TwelveSubgroup_isElemAbelian_of_le {G : Type} [Group G] {A B : Subgroup G}
-    (h : A ≤ B) (hB : IsElemAbelian 2 B) : IsElemAbelian 2 A := by
-  have hcommB : ∀ a b : ↥B, (a : G) * b = (b : G) * a := fun a b =>
-    congrArg Subtype.val (hB.1.is_comm.comm a b)
-  refine ⟨IsMulCommutative.of_comm fun a b => Subtype.ext ?_, fun x hx => hB.2 x (h hx)⟩
-  exact hcommB ⟨a.1, h a.2⟩ ⟨b.1, h b.2⟩
-
-theorem exists_four_subgroup {G : Type} [Group G] [Finite G] {A : Subgroup G}
-    (hA : IsElemAbelian 2 A) (h4 : 4 ≤ Nat.card A) :
-    ∃ E : Subgroup G, E ≤ A ∧ IsElemAbelian 2 E ∧ Nat.card E = 4 := by
-  have hA2 : IsPGroup 2 A := b12_TwelveSubgroup_isPGroup_of_isElemAbelian hA
-  obtain ⟨r, hr⟩ := hA2.exists_card_eq
-  have hr2 : 2 ≤ r := by
-    have hle : 2 ^ 2 ≤ 2 ^ r := by
-      calc 2 ^ 2 = 4 := by norm_num
-        _ ≤ Nat.card A := h4
-        _ = 2 ^ r := hr
-    exact (Nat.pow_le_pow_iff_right (by norm_num : (1 : ℕ) < 2)).mp hle
-  have hdvd : 2 ^ 2 ∣ Nat.card ↥A := by
-    rw [hr]
-    exact pow_dvd_pow 2 hr2
-  obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥A) 2 hdvd
-  refine ⟨K.map A.subtype, Subgroup.map_subtype_le K,
-    b12_TwelveSubgroup_isElemAbelian_of_le (Subgroup.map_subtype_le K) hA, ?_⟩
-  rw [Subgroup.card_map_of_injective A.subtype_injective, hK]
-  norm_num
 
 theorem rankOne_benderType_psl {Y : Type} [Group Y] [Finite Y] {n : ℕ}
     (h : CFSG.Quasithin.IsPSL 2 2 n Y) : BenderType Y n 1 1 := by
@@ -119,7 +88,7 @@ theorem rankOne_normalizer_le_borel
   exact IsStronglyEmbedded.normalizer_le hc.strong (hVS.trans (le_borel _))
     (IsPGroup.to_le S.isPGroup hVS) hV
 
-private theorem b12_TwelveSubgroup_le_sylow_of_le_normalizer {G : Type} [Group G] [Finite G]
+public theorem b12_TwelveSubgroup_le_sylow_of_le_normalizer {G : Type} [Group G] [Finite G]
     {S : Sylow 2 G} {X : Subgroup G} (hX : IsPGroup 2 X)
     (hXN : X ≤ normalizer (S : Set G)) : X ≤ (S : Subgroup G) := by
   have hsup : IsPGroup 2 (((S : Subgroup G) ⊔ X : Subgroup G)) :=
@@ -297,7 +266,7 @@ theorem rankOne_subgroup_cases
         simpa [sq] using hE.2 y hy
       have hCodd : Odd (Nat.card ↥(centralizer ({x} : Set G))) := by
         rcases hCcard with h | h
-        · rw [h]; exact odd_two_pow_sub_one n hn1
+        · rw [h]; exact k328dpl2_odd_two_pow_sub_one n hn1
         · rw [h]; exact odd_two_pow_add_one n hn1
       have hEscard : Nat.card E ≤ 2 :=
         b12_TwelveSubgroup_card_le_two_of_le_sup_zpowers hw2 hwinv hCodd hEsup hEsq

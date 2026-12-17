@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.C135.NG
 public import CFSG.Milestones.ASVolI.C135.P4b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,8 +13,7 @@ open CFSG.Open hiding StatedSL
 open CFSG.Assembly.LowTwoRank
 open CFSG.ASVolI.ChC
 open CFSG.Quasithin.H13.Ch4.C135 (QC cnj coe_cnj slNat slNat_surjective dualHom coe_dualHom
-  dualHom_dualHom moduleAct_true_eq le_normalizer_centerOf le_normalizer_bot fixAll msPair_facts
-  card_le_mul_card_inf mul_comm_of_isElemAbelian)
+  dualHom_dualHom moduleAct_true_eq le_normalizer_centerOf fixAll msPair_facts card_le_mul_card_inf)
 open scoped Matrix commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
@@ -29,12 +29,6 @@ theorem burnsideC135_two_mul_card_le {S V : Subgroup G} (hSV : S ≤ V) (hne : �
     exact Nat.card_pos.ne e
   rw [← e]
   exact Nat.mul_le_mul_right _ (by omega)
-
-omit [Finite G] in
-theorem burnsideC135_isElemAbelian_mono {A B : Subgroup G} (hB : IsElemAbelian 2 B)
-    (hAB : A ≤ B) : IsElemAbelian 2 A :=
-  ⟨⟨⟨fun a b => Subtype.ext (mul_comm_of_isElemAbelian hB (hAB a.2) (hAB b.2))⟩⟩,
-    fun x hx => hB.2 x (hAB hx)⟩
 
 namespace burnsideC135_H1
 
@@ -54,7 +48,7 @@ theorem pCoreOf_eq : pCoreOf 2 X = c134Q X L := by
   have hAX : A ≤ X := hAR.trans hRX
   have hA : IsElemAbelian 2 A := hAmax.2.1
   have hcommA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-    mul_comm_of_isElemAbelian hA hx hy
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA hx hy
   have hVel := H.isElemAbelian_V
   have hVA : Nat.card ↥(pCoreOf 2 X ⊓ Subgroup.centralizer (burnsideC135_Wc β 1 : Set G)) ≤
       Nat.card A := hAmax.2.2 _ (inf_le_left.trans hTR) hVel
@@ -237,9 +231,9 @@ theorem pCoreOf_eq : pCoreOf 2 X = c134Q X L := by
     have hATC : A ⊓ pCoreOf 2 X ≤ C := fun t ht =>
       ⟨ht.1, Subgroup.mem_centralizer_iff.mpr fun e he => (H.T_comm_E ht.2 he).symm⟩
     have hEel : IsElemAbelian 2 (pCoreOf 2 X ⊓ Subgroup.centralizer (c134Q X L : Set G)) :=
-      burnsideC135_isElemAbelian_mono hVel CFSG.ASVolI.burnsideC135_H1.E_le_V
-    have hCel : IsElemAbelian 2 C := burnsideC135_isElemAbelian_mono hA inf_le_left
-    have hjoin := burnsideC135_isElemAbelian_sup hEel hCel fun e he c hc =>
+      LocalAnalysis.RankThreeTheoremC.a7r_isElemAbelian_of_le hVel CFSG.ASVolI.burnsideC135_H1.E_le_V
+    have hCel : IsElemAbelian 2 C := LocalAnalysis.RankThreeTheoremC.a7r_isElemAbelian_of_le hA inf_le_left
+    have hjoin := S151S8.isElemAbelian_sup_of_comm hEel hCel fun e he c hc =>
       Subgroup.mem_centralizer_iff.mp hc.2 e he
     have hjR : (pCoreOf 2 X ⊓ Subgroup.centralizer (c134Q X L : Set G)) ⊔ C ≤ R :=
       sup_le (inf_le_left.trans hTR) (inf_le_left.trans hAR)

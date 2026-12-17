@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S143UE
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem z4StarSL23_noncomm {P : Type*} [Group P] (hP : IsZ4StarSL23 P) {a : P}
   have hcom : ∀ c ∈ A, ∀ b ∈ B, c * b = b * c := fun c hc b hb =>
     (Subgroup.mem_centralizer_iff.mp (hAB hc) b hb).symm
   have hdecomp : ∀ y : P, ∃ c ∈ A, ∃ b ∈ B, y = c * b := fun y =>
-    CFSG.Quasithin.mem_sup_of_commute hAB (hsup ▸ Subgroup.mem_top y)
+    exists_mul_of_mem_sup_of_le_centralizer' hAB (hsup ▸ Subgroup.mem_top y)
   have hAcomm : ∀ c ∈ A, ∀ c' ∈ A, c * c' = c' * c := by
     intro c hc c' hc'
     obtain ⟨g, hg⟩ := hAcyc.exists_generator

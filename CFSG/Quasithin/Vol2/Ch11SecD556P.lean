@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecD556F
 public import CFSG.Quasithin.Vol2.Ch11SecD551D
 public import CFSG.Quasithin.Vol2.Ch11SecD556O
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,18 +34,18 @@ theorem inf_sectionCentralizer_le_pCoreOf_of_le (h : Hyp11 G T L I n) {V₁ H₁
   have hH₁Q : H₁ ≤ Subgroup.normalizer (Q : Set G) :=
     (hH₁N.trans hNK).trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K)
   have hDnorm : H₁ ≤ Subgroup.normalizer (D : Set G) := fun g hg =>
-    mem_normalizer_inf (hH₁Q hg) (Subgroup.le_normalizer hg)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hH₁Q hg) (Subgroup.le_normalizer hg)
   have hDO : D ≤ pCoreOf 2 H₁ := CFSG.LieType.BorelTits.le_pCoreOf 2 inf_le_right
     ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr hDnorm)
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K).to_le inf_le_left)
-  have hO2T : pCoreOf 2 H₁ ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsylH
+  have hO2T : pCoreOf 2 H₁ ≤ T := F53Push.pCoreOf_le_of_sylow hsylH
   have hCT : C ≤ T := inf_le_left.trans hR₁T
   have hNT : C ⊔ D ≤ T := sup_le hCT (hDO.trans hO2T)
   have hTC : T ≤ Subgroup.normalizer (C : Set G) := fun t ht =>
-    mem_normalizer_inf ((le_sup_right.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)) ht)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf ((le_sup_right.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)) ht)
       (mem_normalizer_sectionCentralizer (hTK' ht) (hH₁Q (hTH ht)))
   have hTN : T ≤ Subgroup.normalizer ((C ⊔ D : Subgroup G) : Set G) :=
-    le_normalizer_sup hTC (hTH.trans hDnorm)
+    Ch4.CentK.le_normalizer_sup_centKU5 hTC (hTH.trans hDnorm)
   have hON : oTwoUpper H₁ ≤ Subgroup.normalizer ((C ⊔ D : Subgroup G) : Set G) := by
     intro g hg
     have hgK : g ∈ K' := hOK hg
@@ -67,7 +69,7 @@ theorem inf_sectionCentralizer_le_pCoreOf_of_le (h : Hyp11 G T L I n) {V₁ H₁
         exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hDnorm hgH) d).mp hd)
     exact fun x hx => hle hx
   have hNn : H₁ ≤ Subgroup.normalizer ((C ⊔ D : Subgroup G) : Set G) := by
-    rw [← oTwoUpper_sup_eq_of_sylow' hsylH]
+    rw [← C1Pack12.oTwoUpper_sup_eq_of_sylow hsylH]
     exact sup_le hON hTN
   have hNO : C ⊔ D ≤ pCoreOf 2 H₁ := CFSG.LieType.BorelTits.le_pCoreOf 2 (hNT.trans hTH)
     ((Subgroup.normal_subgroupOf_iff_le_normalizer (hNT.trans hTH)).mpr hNn) (hT2.to_le hNT)
@@ -101,7 +103,7 @@ theorem stmt11_5_6_sixP (hM2 : FactM2Case1) (hM2P : FactM2Case1Prime) (hSig : L2
   have hR₁K : R₁ ≤ Subgroup.normalizer (K : Set G) := hR₁T.trans hTK
   have hlt : L₁ < K := by
     refine lt_of_le_of_ne (le_conjClosure _ _) fun heq => hH₁M ?_
-    rw [← oTwoUpper_sup_eq_of_sylow' hsylH]
+    rw [← C1Pack12.oTwoUpper_sup_eq_of_sylow hsylH]
     refine sup_le (hOK.trans ?_) h.normal
     rw [← heq]
     exact ((perfectCore_le _).trans inf_le_left).trans Subgroup.le_normalizer
@@ -145,9 +147,9 @@ theorem stmt11_5_6_sixP (hM2 : FactM2Case1) (hM2P : FactM2Case1Prime) (hSig : L2
         (perfectCore_perfect _) hL₁q (hT2.to_le hR₁T) hR₁K (hR₁T.trans hTL₁)
         (commutator_ROf_lOf_le h hV₁) A hAR hA)
     · have hTK₁ : T ≤ Subgroup.normalizer ((oTwoPrime K p ⊔ L₁ : Subgroup G) : Set G) :=
-        le_normalizer_sup (hTK.trans (normalizer_le_normalizer_oTwoPrime K p)) hTL₁
+        Ch4.CentK.le_normalizer_sup_centKU5 (hTK.trans (normalizer_le_normalizer_oTwoPrime K p)) hTL₁
       exact hfin _ (inf_sectionCentralizer_le_pCoreOf_of_le h hH₁ hH₁N hTK₁ hle)
-        (hM2P G K L₁ R₁ n p hlist hK1 (conjClosure_perfect (perfectCore_perfect _))
+        (hM2P G K L₁ R₁ n p hlist hK1 (L827X.LBCaseBGlue2.conjClosure_commutator_glue2 (perfectCore_perfect _))
           (le_conjClosure _ _) (perfectCore_perfect _) hL₁q (hT2.to_le hR₁T) hR₁K
           (hR₁T.trans hTL₁) (commutator_ROf_lOf_le h hV₁) hp A hAR hA)
   · exact hcase2 hK2

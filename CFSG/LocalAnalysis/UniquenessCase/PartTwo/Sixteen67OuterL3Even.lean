@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.Sec20.SimsAscBridgeL3OddGroup
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReducePSL
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Orders
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -21,7 +24,7 @@ theorem orderOf_le_of_outer_involution_psl_even {J : Type} [Group J] [Finite J] 
     orderOf y ≤ 2 ^ f + 1 := by
   classical
   obtain ⟨K, _, hFin, hK, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+    LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   have : Finite K := hFin
   have hadm := hL.admissible
   have hf : 1 ≤ f := hadm.2.1
@@ -36,7 +39,7 @@ theorem orderOf_le_of_outer_involution_psl_even {J : Type} [Group J] [Finite J] 
   have hβ2 : β ^ 2 = 1 := by
     rw [hβdef, ← map_pow, hα, map_one]
   have hβout : β ∉ (MulAut.conj : LinearFlag.projectiveSL 3 K →* _).range := fun h =>
-    hαout (CFSG.RankThree.PartTwo.Sec20.L3OddGroup.mem_range_conj_of_congr e h)
+    hαout (mem_range_conj_of_congr e h)
   have hfodd : Odd f :=
     CFSG.RankThree.PartTwo.Sec20.L3OddGroup.odd_of_pow_mod_three_eq_two hq
   have hnotEven : ¬ Even f := Nat.not_even_iff_odd.mpr hfodd
@@ -50,7 +53,7 @@ theorem orderOf_le_of_outer_involution_psl_even {J : Type} [Group J] [Finite J] 
     · exact absurd hfe hnotEven
   set x : LinearFlag.projectiveSL 3 K := e y with hxdef
   have hβx : β x = x := by
-    rw [hβdef, hxdef, CFSG.RankThree.PartTwo.Sec20.L3OddGroup.congr_apply_apply, hy]
+    rw [hβdef, hxdef, mulAut_congr_apply_apply, hy]
   set z : LinearFlag.projectiveSL 3 K := (γ⁻¹ : MulAut _) x with hzdef
   have hδz : LinearFlag.dualAut 3 K z = z := by
     show LinearFlag.dualAut 3 K ((γ⁻¹ : MulAut _) x) = (γ⁻¹ : MulAut _) x

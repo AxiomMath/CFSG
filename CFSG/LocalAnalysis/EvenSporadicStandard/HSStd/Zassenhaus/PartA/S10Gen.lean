@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S2Odd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.FullnessCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -175,14 +177,14 @@ theorem nonempty_mulEquiv_quotient_oddCore {Y : Type*} [Group Y] [Finite Y]
     Nonempty ((Y ⧸ Open.fusionOddCore Y) ≃* Equiv.Perm (Fin 5)) := by
   have hker : lam.ker = Open.fusionOddCore Y := by
     apply le_antisymm
-    · exact le_fusionOddCore_of_odd' hodd
+    · exact M23Std.le_fusionOddCore_of_odd hodd
     · have hn : ((Open.fusionOddCore Y).map lam).Normal :=
         Subgroup.Normal.map inferInstance lam hs
       have hdvd : Nat.card ((Open.fusionOddCore Y).map lam) ∣ Nat.card (Open.fusionOddCore Y) :=
         Subgroup.card_map_dvd _ _
       have hoddm : Odd (Nat.card ((Open.fusionOddCore Y).map lam)) :=
-        Odd.of_dvd_nat (natCard_fusionOddCore_odd' Y) hdvd
-      have := perm5_odd_normal _ hoddm
+        Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore Y) hdvd
+      have := eq_bot_of_normal_odd_perm_five _ hoddm
       rw [Subgroup.map_eq_bot_iff] at this
       exact this
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans

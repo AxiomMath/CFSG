@@ -6,6 +6,9 @@ public import CFSG.Quasithin.H13.NQRigidAsmPairData
 public import CFSG.Quasithin.H13.NQRigidFitting3
 public import CFSG.Quasithin.H13.NQTermComponentPair
 public import CFSG.Quasithin.SteinbergBTResidualImageRankDichotomy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -17,28 +20,13 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
 variable {H : Type*} [Group H] [Finite H]
 
-theorem ker_conj_eq_center (J : Type*) [Group J] :
-    (MulAut.conj : J →* MulAut J).ker = center J := by
-  ext g
-  rw [MonoidHom.mem_ker, mem_center_iff]
-  constructor
-  · intro h x
-    have := congrArg (fun φ : MulAut J => φ x) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc x * g = g * x * g⁻¹ * g := by rw [this]
-      _ = g * x := by group
-  · intro h
-    ext x
-    rw [MulAut.conj_apply, MulAut.one_apply, ← h x]
-    group
-
 theorem pRank_inner_eq {J : Type*} [Group J] [Finite J] {p : ℕ} (hp : p.Prime)
     (hZ : ¬ p ∣ Nat.card (center J)) : CFSG.pRank p (inner J) = CFSG.pRank p J := by
   have : Fact p.Prime := ⟨hp⟩
   let e : J ⧸ center J ≃* inner J :=
-    (QuotientGroup.quotientMulEquivOfEq (ker_conj_eq_center J).symm).trans
+    (QuotientGroup.quotientMulEquivOfEq (conj_ker_eq_center J).symm).trans
       (QuotientGroup.quotientKerEquivRange _)
-  rw [← pRank_congr hp.one_lt e, CFSG.SectionRank.pRank_eq_open_pRank_top,
+  rw [← RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp.one_lt e, CFSG.SectionRank.pRank_eq_open_pRank_top,
     CFSG.SectionRank.pRank_quotient_eq _ hZ, ← CFSG.SectionRank.pRank_eq_open_pRank_top]
 
 theorem prime_dvd_card_of_pRank_pos {J : Type*} [Group J] [Finite J] {p : ℕ} (hp : p.Prime)
@@ -154,10 +142,10 @@ theorem irreducible_component_normalizer_outer_rank_forces_containment {p : ℕ}
     rw [← pRank_inner_eq hp hZ]
     have h1 : CFSG.pRank p ((X.subgroupOf A).map α) ≤ CFSG.pRank p (inner J) := by
       have h2 := pRank_le_of_subgroup p hp.one_lt (((X.subgroupOf A).map α).subgroupOf (inner J))
-      rwa [pRank_congr hp.one_lt (subgroupOfEquivOfLe hαinner)] at h2
+      rwa [RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp.one_lt (subgroupOfEquivOfLe hαinner)] at h2
     omega
   have hrkE : CFSG.pRank p (H ⧸ C) = CFSG.pRank p H :=
-    pRank_quotient_of_isPGroup_two C hC hp hp2
+    ASVolI.burnside_pRank_quotient_two C hC hp hp2
   have hrkJE : CFSG.pRank p J ≤ CFSG.pRank p (H ⧸ C) := pRank_le_of_subgroup p hp.one_lt J
   have hrkJ : CFSG.pRank p J = 2 := by omega
   have hsat : CFSG.pRank p J = CFSG.pRank p (H ⧸ C) := by omega
@@ -167,7 +155,7 @@ theorem irreducible_component_normalizer_outer_rank_forces_containment {p : ℕ}
   have hJconj : ∀ e : H ⧸ C, CFSG.conjugate J e = J := by
     intro e
     by_contra hne
-    have hJe := NQTerm.isComponent_conjugate hJ e
+    have hJe := ComponentClassification.UnbalancedLayer.isComponent_conjugate hJ e
     rcases CFSG.LocalCores.distinct_components_commute hJ hJe with h1 | h1
     · exact hne h1.symm
     · apply hcen
@@ -212,7 +200,7 @@ theorem irreducible_component_normalizer_outer_rank_forces_containment {p : ℕ}
     have h2 : k⁻¹ * x ∈ C := by
       rw [← QuotientGroup.eq]
       exact hkx
-    have h4 := mul_mem (mem_sup_left hk : k ∈ K ⊔ C) (mem_sup_right h2 : k⁻¹ * x ∈ K ⊔ C)
+    have h4 := mul_mem (Subgroup.mem_sup_left hk : k ∈ K ⊔ C) (Subgroup.mem_sup_right h2 : k⁻¹ * x ∈ K ⊔ C)
     rwa [mul_inv_cancel_left] at h4
   have hKCn : (K ⊔ C).Normal := inferInstance
   have hXKC : X ≤ K ⊔ C := by

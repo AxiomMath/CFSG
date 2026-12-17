@@ -110,7 +110,7 @@ theorem exists_notation_of_odd (hF : L2Field F) (hodd : Odd (Nat.card (fieldAutS
     rw [Sylow.card_eq_multiplicity T, card_mulAut_eq e, card_innDiagSub e hF]
     have hFne : Nat.card (fieldAutSub e) ≠ 0 := Nat.card_pos.ne'
     rw [Nat.factorization_mul (by omega) hFne, Nat.factorization_mul (by norm_num) hKpos.ne']
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     have h2 : (Nat.card (fieldAutSub e)).factorization 2 = 0 := by
       rw [Nat.factorization_def _ Nat.prime_two]
       exact multiplicity_eq_zero_of_not_dvd hodd.not_two_dvd_nat

@@ -18,7 +18,7 @@ theorem ggTBJX_abs_corootPair_le
     (hγ : IsRoot τ γ) : |corootPair γ β| ≤ 2 := by
   have hτ' : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := by
     rcases hτ with h | h | h <;> simp [h]
-  have hγγ : iform γ γ = 2 := iform_self_eq_two_of_isRoot_simplyLaced hτ' hγ
+  have hγγ : iform γ γ = 2 := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ' hγ
   have hmul := corootPair_mul hγ β
   rw [hγγ] at hmul
   have hcy : corootPair γ β = iform γ β := by linarith

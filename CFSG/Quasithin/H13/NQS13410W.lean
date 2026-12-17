@@ -4,6 +4,12 @@ public import CFSG.Quasithin.H13.NQS134Hat8
 public import CFSG.Quasithin.H13.KGFactHatA6
 public import CFSG.Quasithin.H13.NQS13410N
 public import CFSG.Quasithin.H13.NQS13410T
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -31,7 +37,7 @@ theorem not_le_normalizer_l0 (S : A6.Setting134 G T L V) (hhat : A6.IsHatA6 L) {
     (A5.charTwo_of_faithful S.h13.qtke.2.1 S.h13.sylow S.h13.faithful) S.T_le_NL S.uniqueM))
 
 theorem pCoreOf_l0_le_T (S : A6.Setting134 G T L V) : pCoreOf 2 (A6.l0 L) ≤ T := by
-  refine A6.pCoreOf_l0_le.trans ((A6.pCoreOf_le_pCoreOf_sup S.T_le_NL).trans ?_)
+  refine A6.pCoreOf_l0_le.trans ((U3.pCoreOf_le_pCoreOf_sup_of_le S.T_le_NL).trans ?_)
   rw [← U3.s134_cT S]
   exact inf_le_left
 
@@ -40,7 +46,7 @@ theorem T_le_normalizer_l0 (S : A6.Setting134 G T L V) : T ≤ normalizer (A6.l0
 
 theorem pCoreOf_le_T_of_sylow {K : Subgroup G} (hTK : T ≤ normalizer (K : Set G))
     (hTsyl : IsSylowTwoOf T (K ⊔ T)) : pCoreOf 2 K ≤ T :=
-  (A6.pCoreOf_le_pCoreOf_sup hTK).trans (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hTsyl)
+  (U3.pCoreOf_le_pCoreOf_sup_of_le hTK).trans (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hTsyl)
 
 theorem false_of_l0_le_centralizer (S : A6.Setting134 G T L V) (hhat : A6.IsHatA6 L)
     {K W : Subgroup G} (hKM : ¬ K ≤ normalizer (L : Set G)) (hTK : T ≤ normalizer (K : Set G))
@@ -52,15 +58,15 @@ theorem false_of_l0_le_centralizer (S : A6.Setting134 G T L V) (hhat : A6.IsHatA
   set L₀ := A6.l0 L with hL₀
   set P := pCoreOf 2 K with hP
   have hNC : normalizer (W : Set G) ≤ normalizer (centralizer (W : Set G) : Set G) :=
-    normalizer_le_normalizer_centralizer W
+    normalizer_le_centralizer_normalizer W
   have hL0W : L₀ ≤ centralizer (W : Set G) :=
     U3.l0_le_of_mem hhat ((pCoreOf_l0_le_T S).trans (hTW.trans hNC)) hxW hxL0 hx3
   have hPT : P ≤ T := pCoreOf_le_T_of_sylow hTK hTsyl
   have hTL0 : T ≤ normalizer (L₀ : Set G) := T_le_normalizer_l0 S
   have hP2 : IsPGroup 2 ↥P := LieType.BorelTits.pCoreOf_isPGroup 2 K
   have hKN : K ≤ normalizer ((L₀ ⊔ P : Subgroup G) : Set G) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun k hk y hy => ?_
-    obtain ⟨l, hl, p, hp, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer (hPT.trans hTL0) hy
+    refine CFSG.le_normalizer_of_conj fun k hk y hy => ?_
+    obtain ⟨l, hl, p, hp, rfl⟩ := SBd8.mem_sup_of_le_normalizer (hPT.trans hTL0) hy
     have hlW : l ∈ centralizer (W : Set G) := hL0W hl
     have hklK : k * l * k⁻¹ * l⁻¹ ∈ K := by
       have h1 : l * k⁻¹ * l⁻¹ ∈ K := (mem_normalizer_iff.mp (hL0K hl) _).mp (inv_mem hk)
@@ -74,11 +80,11 @@ theorem false_of_l0_le_centralizer (S : A6.Setting134 G T L V) (hhat : A6.IsHatA
       (mem_normalizer_iff.mp (LieType.BorelTits.le_normalizer_pCoreOf 2 K hk) p).mp hp
     have e : k * (l * p) * k⁻¹ = (k * l * k⁻¹ * l⁻¹) * l * (k * p * k⁻¹) := by group
     rw [e]
-    exact mul_mem (mul_mem (mem_sup_right hklP) (mem_sup_left hl)) (mem_sup_right hkp)
+    exact mul_mem (mul_mem (Subgroup.mem_sup_right hklP) (Subgroup.mem_sup_left hl)) (Subgroup.mem_sup_right hkp)
   have hO2 : oTwoRes (L₀ ⊔ P) = L₀ := by
     refine le_antisymm (U3.oTwoRes_le_of_le_sup le_rfl hP2 (hPT.trans hTL0)) ?_
     have h1 : L₀ ≤ oTwoRes L₀ := U3.oTwoRes_le_oTwoRes (A6.o2Z L)
-    exact h1.trans (A6.oTwoRes_mono le_sup_left)
+    exact h1.trans (ASVolI.burnsideF4j_oTwoRes_mono le_sup_left)
   have hKL0 : K ≤ normalizer (L₀ : Set G) := by
     have h1 := A5.le_normalizer_oTwoRes_of_le_normalizer hKN
     rwa [hO2] at h1
@@ -139,7 +145,7 @@ theorem false_of_thompsonJ_le (S : A6.Setting134 G T L V)
     (hJY : thompsonJ (pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)) ≤ Y)
     (hYR : Y ≤ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T)) (hKY : K ≤ normalizer (Y : Set G)) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hJ := B6.thompsonJ_eq_of_le hJY hYR
+  have hJ := GammaExtra.thompsonJ_eq_of_le hJY hYR
   have h8 := (stmt13_2_2_8Hat_of KGHatA6.hatA6OddInverts_holds G T L V S hhat).1
   set X := thompsonJ (pCoreOf 2 (L ⊔ T)) with hX
   have hKX : K ≤ normalizer (X : Set G) := by
@@ -162,7 +168,7 @@ theorem false_of_thompsonJ_le (S : A6.Setting134 G T L V)
     have h1 := hA.2.2 V hVO hVab
     rw [le_bot_iff.1 hAX, Subgroup.card_bot, S.card_V] at h1
     omega
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨X, hX1, S.h13.sylow.1.to_le hXT, rfl⟩ : IsTwoLocal (normalizer (X : Set G)))
   have hM := S.uniqueM.2 M' ⟨hM', ((LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T)).trans
     (normalizer_le_normalizer_thompsonJ _)).trans hle⟩
@@ -185,7 +191,7 @@ theorem false_of_thompsonJ_le_centralizer
   set Y := pCoreOf 2 (K ⊔ R) with hY
   have hC2 : IsPGroup 2 ↥((K ⊔ R) ⊓ centralizer (U : Set G)) := by
     intro c
-    obtain ⟨k, hk⟩ := U3.exists_pow_two_pow_mem_of_mem_sup hR2 hRK c.2.1
+    obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hR2 hRK c.2.1
     have hkC : (c : G) ^ 2 ^ k ∈ K ⊓ centralizer (U : Set G) := ⟨hk, pow_mem c.2.2 _⟩
     obtain ⟨m, hm⟩ := hCK ⟨_, hkC⟩
     have hm' : ((c : G) ^ 2 ^ k) ^ 2 ^ m = 1 := by
@@ -196,7 +202,7 @@ theorem false_of_thompsonJ_le_centralizer
   have hEU : K ⊔ R ≤ normalizer (U : Set G) := sup_le hKU (hRT.trans hTU)
   have hCn : (((K ⊔ R) ⊓ centralizer (U : Set G)).subgroupOf (K ⊔ R)).Normal := by
     refine (normal_subgroupOf_iff_le_normalizer inf_le_left).2 ?_
-    exact (le_inf le_normalizer (hEU.trans (normalizer_le_normalizer_centralizer U))).trans
+    exact (le_inf le_normalizer (hEU.trans (normalizer_le_centralizer_normalizer U))).trans
       inf_normalizer_le_normalizer_inf
   have hCY : (K ⊔ R) ⊓ centralizer (U : Set G) ≤ Y :=
     LieType.BorelTits.le_pCoreOf 2 inf_le_left hCn hC2

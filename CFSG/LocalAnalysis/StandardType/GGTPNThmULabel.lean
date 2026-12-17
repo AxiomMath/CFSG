@@ -8,6 +8,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MITransport
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MatrixFieldTransport
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitFixedSimple
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -109,13 +110,13 @@ private theorem nonempty_mulEquiv_of_recipeOmegaMinus {m q : ℕ} {R R' : Type} 
       (glCongr (ι := Fin m ⊕ Fin m ⊕ Fin 2) φ).toMonoidHom =
       StatedOmega (StatedQuadMinus (m + 1) L (φ b) (φ c)) :=
     CFSG.LocalAnalysis.ComponentInitial.NonsplitOrthogonalCover.map_statedOmega φ
-      (CFSG.LocalAnalysis.ComponentInitial.NonsplitOrthogonalCover.statedQuadMinus_comp
+      (ClassicalInvolution.Upgrade.statedQuadMinus_comp
         (n := m + 1) φ rfl rfl)
   let eφ := statedProjCongr (glCongr (ι := Fin m ⊕ Fin m ⊕ Fin 2) φ) hmap
     (glCongr_statedScalars (ι := Fin m ⊕ Fin m ⊕ Fin 2) φ)
   obtain ⟨e₃⟩ := CFSG.Blueprint.EvenSource.nonempty_statedOmegaMinus_equiv
     (K := L) (n := m + 1) (by omega) (b := φ b) (c := φ c) (b' := b') (c' := c')
-    (CFSG.Blueprint.EvenSource.irreducible_quadratic_map φ hirr) hirr'
+    (ClassicalInvolution.Upgrade.irreducible_map φ hirr) hirr'
   exact ⟨(e₁.trans e₁').trans (eφ.trans (e₃.trans (e₂.trans e₂').symm))⟩
 
 private theorem nonempty_mulEquiv_of_recipeChevalley {r : ℕ} {A : Matrix (Fin r) (Fin r) ℤ}
@@ -237,7 +238,7 @@ private theorem sup_center_eq_top_of_mulEquiv_quotient_center {X : Type} [Group 
 theorem eq_top_of_mulEquiv_quotient_center {X : Type} [Group X] [Finite X]
     (hX : commutator X = ⊤) {J : Subgroup X}
     (e : (↥J ⧸ Subgroup.center ↥J) ≃* (X ⧸ Subgroup.center X)) : J = ⊤ :=
-  CFSG.ComponentClassification.GrSLit.eq_top_of_sup_center_eq_top hX
+  eq_top_of_sup_center hX
     (sup_center_eq_top_of_mulEquiv_quotient_center e)
 
 theorem not_ggHasLabel_of_le_ggAutFixedSubgroup {X : Type} [Group X] [Finite X]

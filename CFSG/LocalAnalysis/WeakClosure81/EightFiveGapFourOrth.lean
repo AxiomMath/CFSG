@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightFiveGapFourOrthB
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveGapFourOrthC
 public import CFSG.RankThree.OrthogonalInvolutions.Witt
 public import CFSG.LocalAnalysis.WeakClosure81.CentralInSylowIndexReverse
+import CFSG.TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.Basic
 
 public section
 
@@ -50,25 +51,6 @@ theorem odd_finrank_commSpace_of_normalClosure_eq_top [Nontrivial V] {Q : Quadra
   rw [Subgroup.relIndex_eq_one.mpr hle_orth] at hrel
   omega
 
-theorem exists_polar_sq_eq {Q : QuadraticForm K V} (hQ : Q.polarBilin.Nondegenerate)
-    {g : V ≃ₗ[K] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hgg : g * g = 1) :
-    ∃ u : V, ∀ x : V, (polar Q x u) ^ 2 = Q (g x - x) := by
-  exact w85g_exists_polar_sq_eq hQ hg hgg
-
-theorem map_eq_natCast_finrank_commSpace {Q : QuadraticForm K V}
-    (hQ : Q.polarBilin.Nondegenerate) {g : V ≃ₗ[K] V}
-    (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hgg : g * g = 1) {u : V}
-    (hu : ∀ x : V, (polar Q x u) ^ 2 = Q (g x - x)) :
-    Q u = (finrank K (orthCommSpace g) : K) := by
-  exact w85g_map_eq_natCast_finrank_commSpace hQ hg hgg hu
-
-omit [Finite K] [FiniteDimensional K V] in
-theorem apply_eq_of_polar_sq_eq {Q : QuadraticForm K V} (hQ : Q.polarBilin.Nondegenerate)
-    {g : V ≃ₗ[K] V} {u : V} (hu : ∀ x : V, (polar Q x u) ^ 2 = Q (g x - x))
-    {h : V ≃ₗ[K] V} (hh : h ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hhg : h * g = g * h) :
-    h u = u := by
-  exact w85g_apply_eq_of_polar_sq_eq hQ hu hh hhg
-
 omit [Finite K] in
 theorem exists_orthogonalGroup_apply_eq_of_map_eq_one {Q : QuadraticForm K V}
     (hQ : Q.polarBilin.Nondegenerate) (_hd : 4 ≤ finrank K V) {x y : V} (hx : Q x = 1)
@@ -85,17 +67,13 @@ theorem exists_orthogonalGroup_apply_eq_of_map_eq_one {Q : QuadraticForm K V}
         CFSG.RankThree.OrthogonalInvolutions.polar_self_eq_zero])
   exact ⟨g, hg, by simpa using hgx 0⟩
 
-theorem even_card_map_eq_one {Q : QuadraticForm K V} (hQ : Q.polarBilin.Nondegenerate)
-    (hd : 4 ≤ finrank K V) : Even (Nat.card {x : V // Q x = 1}) := by
-  exact w85g_even_card_map_eq_one hQ hd
-
 theorem exists_fixed_map_eq_one {Q : QuadraticForm K V} (hQ : Q.polarBilin.Nondegenerate)
     {g : V ≃ₗ[K] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hgg : g * g = 1)
     (hodd : Odd (finrank K (orthCommSpace g))) :
     ∃ w : V, Q w = 1 ∧ ∀ h ∈ TauCeti.QuadraticMap.orthogonalGroup Q, h * g = g * h → h w = w := by
-  obtain ⟨u, hu⟩ := exists_polar_sq_eq hQ hg hgg
+  obtain ⟨u, hu⟩ := w85g_exists_polar_sq_eq hQ hg hgg
   refine ⟨u, ?_, fun h hh hhg => apply_eq_of_polar_sq_eq hQ hu hh hhg⟩
-  rw [map_eq_natCast_finrank_commSpace hQ hg hgg hu]
+  rw [w85g_map_eq_natCast_finrank_commSpace hQ hg hgg hu]
   exact natCast_eq_one_of_odd_of_two_eq_zero hodd (CharP.cast_eq_zero K 2)
 
 theorem not_centralInSylow_orth [Nontrivial V] {Q : QuadraticForm K V}
@@ -139,7 +117,7 @@ theorem not_centralInSylow_orth [Nontrivial V] {Q : QuadraticForm K V}
     exact (Nat.card_coe_set_eq {x : V | Q x = 1}).symm
   have h2 : 2 ∣ (MulAction.stabilizer ↥(TauCeti.QuadraticMap.orthogonalGroup Q) w).index := by
     rw [hindex]
-    exact even_iff_two_dvd.1 (even_card_map_eq_one hQ hd4)
+    exact even_iff_two_dvd.1 (w85g_even_card_map_eq_one hQ hd4)
   exact hodd.not_two_dvd_nat (h2.trans (Subgroup.index_dvd_of_le hle))
 
 end Orth

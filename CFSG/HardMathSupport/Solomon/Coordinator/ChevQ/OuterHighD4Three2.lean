@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterHighD4Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -32,19 +36,6 @@ theorem fixedPlanesAt_congr {α β : MulAut G} (h : fixedSubgroup α = fixedSubg
   intro P hP hPc hPβ
   rw [← h] at hPβ ⊢
   exact hα P hP hPc hPβ
-
-theorem fixedSubgroup_inv_eq (α : MulAut G) : fixedSubgroup α⁻¹ = fixedSubgroup α := by
-  ext g
-  rw [mem_fixedSubgroup, mem_fixedSubgroup]
-  constructor
-  · intro h
-    have e := congrArg α h
-    rw [MulAut.apply_inv_self G α g] at e
-    exact e.symm
-  · intro h
-    have e := congrArg (fun y => α⁻¹ y) h
-    simp only [MulAut.inv_apply_self G α g] at e
-    exact e.symm
 
 theorem sylowPairGenAt_conj (ψ : MulAut G) {α : MulAut G} (h : SylowPairGenAt α) :
     SylowPairGenAt (ψ * α * ψ⁻¹) := by
@@ -148,7 +139,7 @@ theorem sylowPairGenAt_of_conj_eq {α β : MulAut G} (ψ : MulAut G) (hβ : Sylo
     rcases h with h | h
     · rwa [h]
     · rw [h]
-      exact sylowPairGenAt_congr (fixedSubgroup_inv_eq β).symm hβ
+      exact sylowPairGenAt_congr (LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.fixedSubgroup_inv β).symm hβ
   have h' := sylowPairGenAt_conj ψ⁻¹ hβ'
   rwa [show ψ⁻¹ * (ψ * α * ψ⁻¹) * ψ⁻¹⁻¹ = α by group] at h'
 
@@ -158,7 +149,7 @@ theorem fixedPlanesAt_of_conj_eq {α β : MulAut G} (ψ : MulAut G) (hβ : Fixed
     rcases h with h | h
     · rwa [h]
     · rw [h]
-      exact fixedPlanesAt_congr (fixedSubgroup_inv_eq β).symm hβ
+      exact fixedPlanesAt_congr (LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.fixedSubgroup_inv β).symm hβ
   have h' := fixedPlanesAt_conj ψ⁻¹ hβ'
   rwa [show ψ⁻¹ * (ψ * α * ψ⁻¹) * ψ⁻¹⁻¹ = α by group] at h'
 
@@ -280,15 +271,15 @@ theorem graph_cube_inner_part {E : Subgroup (MulAut ↥(adjointGroup Tag.D4 K))}
       E₁ := by
     rw [hP, Subgroup.map_comap_eq, inf_comm]
   have hPc : Nat.card P = 3 ^ 2 := by
-    rw [← h9, ← hPmap, Subgroup.card_map_of_injective conj_injective_D4]
+    rw [← h9, ← hPmap, Subgroup.card_map_of_injective Parrott.D4Graph.conj_injective_D4]
   have hP3 : ∀ k ∈ P, k ^ 3 = 1 := fun k hk =>
-    conj_injective_D4 (by rw [map_pow, hE.2 _ hk, map_one])
+    Parrott.D4Graph.conj_injective_D4 (by rw [map_pow, hE.2 _ hk, map_one])
   refine ⟨hrel, ⟨⟨⟨fun a b => ?_⟩⟩, hP3⟩, hPc, fun k hk => ?_⟩
   · apply Subtype.ext
-    apply conj_injective_D4
-    have h := CFSG.RankThree.PartTwo.Sec4.E27.comm_of_isElemAbelian hE a.2 b.2
+    apply Parrott.D4Graph.conj_injective_D4
+    have h := StandardType.a8nr_comm_of_mem hE a.2 b.2
     simpa only [Subgroup.coe_mul, map_mul] using h
-  · exact apply_eq_of_comm_conj (CFSG.RankThree.PartTwo.Sec4.E27.comm_of_isElemAbelian hE hαE hk)
+  · exact apply_eq_of_comm_conj (StandardType.a8nr_comm_of_mem hE hαE hk)
 
 theorem fixedSubgroup_d4Graph_one_ne_top :
     fixedSubgroup (CFSG.HardMathSupport.Lang.D4Three.d4Graph K 1) ≠ ⊤ := by
@@ -347,7 +338,7 @@ theorem fixed_le_of_fixedPlanesAt {E : Subgroup (MulAut ↥(adjointGroup Tag.D4 
   rintro u ⟨huα, e, heP, he1, heu⟩
   have hconjE : MulAut.conj e ∈ E := heP
   have hnot : MulAut.conj e ∉ Subgroup.zpowers α :=
-    CFSG.RankThree.PartTwo.Sec4.E27.conj_not_mem_zpowers conj_injective_D4 hα3
+    CFSG.RankThree.PartTwo.Sec4.E27.conj_not_mem_zpowers Parrott.D4Graph.conj_injective_D4 hα3
       (fun g h => hαout ⟨g, h.symm⟩) he1
   exact CFSG.RankThree.PartTwo.Sec4.E27.mem_seitzHyperGamma_of_fixed hE (hc.trans (by norm_num))
     hαE hconjE hα1 hnot huα (by rw [MulAut.conj_apply, heu, mul_inv_cancel_right])
@@ -533,14 +524,14 @@ theorem orderOf_yP_one {ω' : Kˣ} (hω' : orderOf ω' = 3) :
 
 theorem card_S1_one {ω' : Kˣ} (hω' : orderOf ω' = 3) (μ : Subgroup Kˣ) :
     Nat.card (S1 (K := K) one_pow_three_units μ) = Nat.card (torusSub (K := K) μ) * 3 := by
-  rw [S1, card_sup_of_le_normalizer ((Subgroup.zpowers_le).2
+  rw [S1, LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot ((Subgroup.zpowers_le).2
     (yP_mem_normalizer one_pow_three_units μ)) (torusSub_inf_zpowers_yP_one hω' μ),
     Nat.card_zpowers, orderOf_yP_one hω']
 
 theorem card_Q0_one {ω' : Kˣ} (hω' : orderOf ω' = 3) (μ : Subgroup Kˣ) :
     Nat.card (Q0 (K := K) one_pow_three_units μ) =
       Nat.card (T3fix (ω := 1) (K := K) μ) * 3 := by
-  rw [Q0, card_sup_of_le_normalizer ((Subgroup.zpowers_le).2
+  rw [Q0, LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot ((Subgroup.zpowers_le).2
     (yP_mem_normalizer_T3fix one_pow_three_units μ)), Nat.card_zpowers, orderOf_yP_one hω']
   rw [eq_bot_iff]
   exact le_trans (inf_le_inf_right _ inf_le_left)
@@ -611,7 +602,7 @@ theorem card_le_of_isPGroup_fixed_gamma (hq : Nat.card K % 3 = 1) (hK4 : 4 ≤ N
     have hT0 : Nat.card (torusSub (K := K) μ) ≠ 0 := Nat.card_pos.ne'
     exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hT0) (h.trans (mul_comm _ _))
   exact card_le_of_isPGroup_of_fixed conj_injective_adj
-    (gammaP_pow_three (HSL_pow_three one_pow_three_units)) (gammaP_HSL_one_not_inner (by omega))
+    (gammaP_pow_three (Timmesfeld.Tables.Census.HSL_pow_three one_pow_three_units)) (gammaP_HSL_one_not_inner (by omega))
     hSsyl (fun x hx => gammaP_HSL_mem_S1 one_pow_three_units μ hx) hTS.le (by rw [hTS]; norm_num)
     (fun s hs j hj hj3 F hF hfix => card_fixed_le one_pow_three_units μ hs hj hj3 hF hfix) hR hRα
 
@@ -675,7 +666,7 @@ theorem exists_sylow_frameD_of_ext {K : Type} [Field K] [Finite K] (hq : Nat.car
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨Q, ω, c₀, hQ, hω, hσω, hQc, hc₀⟩ := exists_twist_data hq hcard hσ
   have hω3 : ω ^ 3 = 1 := hω ▸ pow_orderOf_eq_one ω
-  have hK₂ : Nat.card K₂ % 3 = 1 := by rw [hcard]; exact sq_mod_three hq
+  have hK₂ : Nat.card K₂ % 3 = 1 := by rw [hcard]; exact CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Nonsplit.sq_mod_three hq
   have hK₂4 : 4 ≤ Nat.card K₂ := by rw [hcard]; nlinarith
   obtain ⟨ζ, hζ⟩ := exists_orderOf_eq_three_pow (K := K₂)
   set e := (Nat.card K₂ - 1).factorization 3 with he
@@ -746,7 +737,7 @@ theorem exists_sylow_frameD_of_ext {K : Type} [Field K] [Finite K] (hq : Nat.car
       (by rw [pow_one]; exact hπ3)
   set P' := T3fix (ω := ω) (K := K₂) μ ⊔ Subgroup.zpowers (r * yP hω3) with hP'
   have hcardP' : Nat.card P' = Nat.card (T3fix (ω := ω) (K := K₂) μ) * 3 := by
-    rw [hP', card_sup_of_le_normalizer
+    rw [hP', LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot
       ((Subgroup.zpowers_le).2 (mul_yP_mem_normalizer_T3fix hω3 μ hr))
       (inf_zpowers_eq_bot_of_pow_three hπ3 hπnd), Nat.card_zpowers, hπord]
   have hP'ge : 3 * Nat.card μ ^ 2 ≤ Nat.card P' := by

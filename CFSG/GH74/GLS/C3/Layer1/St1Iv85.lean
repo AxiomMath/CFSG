@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Prop27.Elim
 public import CFSG.GH74.GLS.C3.Layer1.St1Thm5C
 public import CFSG.GH74.GLS.Prop27.EndGame
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public section
 
@@ -22,7 +24,7 @@ theorem isSporadic_J1_or_isBenderGroup_of_thm182 [IsSimpleGroup G]
     NativeSporadic.IsSporadic G .J1 ∨ CFSG.BenderSuzuki.IsBenderGroup G := by
   classical
   have hperf : commutator G = ⊤ :=
-    Assembly.Dichotomy.commutator_eq_top_of_isSimpleGroup hnonab
+    commutator_eq_top_of_nonabelian hnonab
   have hO := Assembly.Dichotomy.oddCore_eq_bot_of_isSimpleGroup hnonab
   have hrank' : 3 ≤ Assembly.twoRank G := hrank
   obtain ⟨E, hE, hE8, htE⟩ :=
@@ -33,7 +35,7 @@ theorem isSporadic_J1_or_isBenderGroup_of_thm182 [IsSimpleGroup G]
     unfold Assembly.Dichotomy.involutionOddCore
     rw [h, Subgroup.map_bot]))
   have hS3 : 3 ≤ Assembly.pRank 2 (S : Subgroup G) :=
-    (Assembly.Dichotomy.pRank_sylow_eq_twoRank S).symm ▸ hrank'
+    (ProperTwoGeneratedCore.sylow_two_rank_eq S).symm ▸ hrank'
   obtain ⟨U, hUS, hUn, hU, hU4⟩ :=
     Assembly.Dichotomy.exists_normal_four_of_three_le_pRank S.isPGroup hS3
   have hcompl : ∀ D : Subgroup G, Assembly.IsElemAbelian 2 D → Nat.card D = 8 →
@@ -42,8 +44,8 @@ theorem isSporadic_J1_or_isBenderGroup_of_thm182 [IsSimpleGroup G]
     refine (Assembly.Dichotomy.balanced_oddCoreSpan_completed D hD hD8.ge ?_).1
     intro a ha ha1 b hb hb1
     have hab : a * b = b * a := congrArg Subtype.val (hD.1.is_comm.comm (⟨a, ha⟩ : D) ⟨b, hb⟩)
-    exact hbal a b (Assembly.Dichotomy.orderOf_eq_two_of_isElemAbelian hD ha ha1)
-      (Assembly.Dichotomy.orderOf_eq_two_of_isElemAbelian hD hb hb1) hab
+    exact hbal a b (Goldschmidt.G52.orderOf_eq_two_of_mem hD ha ha1)
+      (Goldschmidt.G52.orderOf_eq_two_of_mem hD hb hb1) hab
   obtain ⟨hWodd, hSW, hCW, hEW, hVW, hDW, hW1⟩ :=
     Assembly.Dichotomy.completedSpanPreparation G hrank' S U hUS hUn hU hU4 hcompl
   obtain ⟨-, hMG⟩ := hW1 ⟨E, hES, hE, hE8, hΩE⟩
@@ -64,12 +66,6 @@ theorem involutionOddCore_eq_pPrimeCoreOf (a : G) :
   unfold Assembly.Dichotomy.involutionOddCore pPrimeCoreOf
   rw [CFSG.Assembly.Dichotomy.oddCore_eq_pPrimeCore]
 
-omit [Finite G] in
-theorem involutionOddCore_eq_bot_iff (a : G) :
-    Assembly.Dichotomy.involutionOddCore a = ⊥ ↔ pPrimeCore 2 ↥(centralizer ({a} : Set G)) = ⊥ := by
-  rw [involutionOddCore_eq_pPrimeCoreOf, pPrimeCoreOf,
-    Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)]
-
 theorem b_iv2_8_5_of_thm182
     (hThm : Uniqueness.S_Thm182) : B_iv2_8_5 := by
   intro G _ _ hG ⟨t, ht, hne⟩
@@ -86,7 +82,7 @@ theorem b_iv2_8_5_of_thm182
     rw [← pRank_two_eq_twoRank, hG.pRank_eq_four]
     norm_num
   have hne' : Assembly.Dichotomy.involutionOddCore t ≠ ⊥ := fun h =>
-    hne ((involutionOddCore_eq_bot_iff t).1 h)
+    hne ((Prop27.involutionOddCore_eq_bot_iff' t).1 h)
   rcases isSporadic_J1_or_isBenderGroup_of_thm182 hG.kproper.2.1 hG.kgh hrank hThm hbal ht hne' with
     hJ | hB
   · exact hne (pPrimeCore_centralizer_eq_bot_of_J1 hJ t ht)

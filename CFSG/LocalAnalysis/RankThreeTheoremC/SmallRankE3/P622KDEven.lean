@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.ExceptionalCatSuzuki
 public import CFSG.Goldschmidt.Steps.G3aBorel
 public import CFSG.RankThree.PartOne.KE.SuzukiFinal
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -26,20 +27,6 @@ private theorem card_fix_transport {G H : Type} [Group G] [Group H] (e : G ≃* 
   refine Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun x => ?_)
   show β x = x ↔ γ (e x) = e x
   rw [hγ, e.injective.eq_iff]
-
-private theorem five_dvd_sq_two_pow_add_one (b : ℕ) : 5 ∣ (2 ^ (2 * b + 1)) ^ 2 + 1 := by
-  have key : ∀ n : ℕ, (2 ^ (2 * n + 1)) ^ 2 % 5 = 4 := by
-    intro n
-    induction n with
-    | zero => norm_num
-    | succ n ih =>
-      have e16 : (2 ^ (2 * (n + 1) + 1)) ^ 2 = 16 * (2 ^ (2 * n + 1)) ^ 2 := by
-        rw [show 2 * (n + 1) + 1 = (2 * n + 1) + 2 by ring, pow_add (2 : ℕ) (2 * n + 1) 2]
-        ring
-      rw [e16, Nat.mul_mod, ih]
-  have h := key b
-  generalize (2 ^ (2 * b + 1)) ^ 2 = X at h ⊢
-  omega
 
 theorem five_dvd_card_fixed {J : Type} [Group J] [Finite J] {f : ℕ}
     (hSz : CFSG.Blueprint.SuzukiModel J 2 f) (hJ3 : ¬ 3 ∣ Nat.card J) (α : MulAut J)
@@ -80,18 +67,7 @@ theorem five_dvd_card_fixed {J : Type} [Group J] [Finite J] {f : ℕ}
         (MulAut.congr e α) (MulAut.conj h * MulAut.congr e α * (MulAut.conj h)⁻¹) hγ,
       hconj, Nat.card_congr φ.toEquiv, CFSG.LieType.Ree.suzuki_order hk]
   rw [hfix]
-  exact Dvd.dvd.mul_left (five_dvd_sq_two_pow_add_one b) _
-
-private theorem ev_b_pow_two_odd_mod_five (n : ℕ) :
-    2 ^ (2 * n + 1) % 5 = 2 ∨ 2 ^ (2 * n + 1) % 5 = 3 := by
-  induction n with
-  | zero => norm_num
-  | succ k ih =>
-    have h : 2 ^ (2 * (k + 1) + 1) = 2 ^ (2 * k + 1) * 4 := by
-      rw [show 2 * (k + 1) + 1 = (2 * k + 1) + 2 by ring, pow_add]
-      norm_num
-    rw [h]
-    omega
+  exact Dvd.dvd.mul_left (five_dvd_phi4 b) _
 
 private theorem ev_b_factorization_two_suzuki (a : ℕ) :
     Nat.factorization ((2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) *
@@ -113,7 +89,7 @@ private theorem ev_b_factorization_two_suzuki (a : ℕ) :
     have h' : 2 ∣ (2 ^ (2 * a + 1)) ^ 2 := dvd_pow hev two_ne_zero
     omega
   rw [Nat.factorization_mul (mul_ne_zero hX hY) hZ, Nat.factorization_mul hX hY,
-    Finsupp.add_apply, Finsupp.add_apply]
+    add_apply, add_apply]
   omega
 
 theorem not_five_dvd_normalizer {J : Type} [Group J] [Finite J] {f : ℕ}
@@ -149,7 +125,7 @@ theorem not_five_dvd_normalizer {J : Type} [Group J] [Finite J] {f : ℕ}
   · have h2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_five h
     have h3 := Nat.Prime.dvd_of_dvd_pow Nat.prime_five h2
     omega
-  · have hm := ev_b_pow_two_odd_mod_five a
+  · have hm := two_pow_two_mul_add_one_mod_five a
     have hlt : 1 < 2 ^ (2 * a + 1) := Nat.one_lt_two_pow (by omega)
     omega
 

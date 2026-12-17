@@ -211,10 +211,10 @@ theorem eq_one_of_forall_M (hM : M = mat ∨ M = dmat) {γ : ↥(StatedSL n (ZMo
   rcases hM with rfl | rfl
   · exact eq_of_mulVec_eq fun x => by rw [h, mat_one, one_mulVec]
   · have h3 : dmat γ = 1 := by
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       apply LinearMap.ext
       intro y
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h, one_mulVec]
+      rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, h, one_mulVec]
     have h4 : mat γ⁻¹ = 1 := by
       have := congrArg Matrix.transpose h3
       rwa [dmat, transpose_transpose, transpose_one] at this

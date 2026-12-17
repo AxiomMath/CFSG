@@ -141,7 +141,7 @@ theorem exitL2_fstar (hr : 4 ≤ r) {X : Type} [Group X] [Finite X] {z : X}
   obtain ⟨e⟩ := nonempty_socle_equiv hLC
   have eS : ↥(socleOf L) ≃* ↥L := e.trans eL.symm
   exact ⟨hFL, hsimp, p, f, hp, hp2, hfe, by omega,
-    LieType.CurtisTits.lieModel_of_mulEquiv (eS.trans eFQ.symm) hLM⟩
+    Blueprint.LieModel.of_mulEquiv (eS.trans eFQ.symm) hLM⟩
 
 theorem two_elt_mem_of_sylow {X : Type} [Group X] [Finite X] {R : Subgroup X} {S : Sylow 2 ↥R}
     {H : Subgroup X} [H.Normal] (hS : ∀ s ∈ (S : Subgroup R).map R.subtype, s ∈ H) {k : X}

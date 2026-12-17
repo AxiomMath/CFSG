@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenCore
 public import CFSG.Sporadic.Schreier.RuElemAut
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuGL32
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GMS78Sec5RuGL32
 
 public section
 
@@ -24,34 +26,11 @@ private noncomputable def restrictAutAux {X : Type*} [Group X] (E : Subgroup X)
   map_one' := by ext x; rfl
   map_mul' β γ := by ext x; rfl
 
-private theorem card_dvd_21_of_le_normalizer_order_seven {E : Type*} [Group E] [Finite E]
-    (hE : Nat.card E = 8) (hcomm : ∀ a b : E, a * b = b * a) (hsq : ∀ e : E, e * e = 1)
-    {A Z : Subgroup (MulAut E)} (hZ : Nat.card Z = 7)
-    (hAZ : A ≤ normalizer (Z : Set (MulAut E))) : Nat.card A ∣ 21 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e₀⟩ := CFSG.Sporadic.RuSchreier.ru_nonempty_mulEquiv_of_elementary (p := 2) hcomm
-    (fun a => by rw [pow_two]; exact hsq a) (n := 3) (by rw [hE]; norm_num)
-  let e : MulAut E ≃* GL (Fin 3) (ZMod 2) :=
-    (MulAut.congr e₀).trans (CFSG.Sporadic.RuSchreier.ruMulAutEquivGL (p := 2) 3)
-  have hle : A.map e.toMonoidHom ≤ normalizer (Z.map e.toMonoidHom) :=
-    (Subgroup.map_mono hAZ).trans (Subgroup.le_normalizer_map e.toMonoidHom)
-  have hZc : Nat.card (Z.map e.toMonoidHom) = 7 := by
-    rw [Subgroup.card_map_of_injective e.injective, hZ]
-  have hN : Nat.card (normalizer (Z.map e.toMonoidHom : Set (GL (Fin 3) (ZMod 2)))) = 21 :=
-    CFSG.ComponentClassification.GMS78.card_normalizer_eq_of_card_eq_seven_GL32 hZc
-  have hdiv : Nat.card (A.map e.toMonoidHom) ∣ 21 := by
-    have h2 := Subgroup.card_subgroup_dvd_card
-      ((A.map e.toMonoidHom).subgroupOf (normalizer (Z.map e.toMonoidHom)))
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, hN] at h2
-    exact h2
-  rw [Subgroup.card_map_of_injective e.injective] at hdiv
-  exact hdiv
-
 theorem s16c1614_card_dvd_882_of_case168_11 (D : Data G) {V L : Subgroup G}
     (hV : IsElemAbelian 2 V) (hc : Counterex16 D ⊥ V L hV) (h : Case168_11 D ⊥ V hV L) :
     Nat.card ↥(Mbar D.M ⊥ V hV) ∣ 882 := by
   classical
-  have hsq : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hsq : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   set Mb : Subgroup (MulAut (Vtil ⊥ V hV)) := Mbar D.M ⊥ V hV with hMb
   set Lb : Subgroup (MulAut (Vtil ⊥ V hV)) := barSub ⊥ V hV L with hLb
   set Wt : Subgroup (Vtil ⊥ V hV) := wTil ⊥ V hV L with hWt
@@ -138,7 +117,7 @@ theorem s16c1614_card_dvd_882_of_case168_11 (D : Data G) {V L : Subgroup G}
     have hβN : β ∈ normalizer (Lb : Set (MulAut (Vtil ⊥ V hV))) := (Subgroup.mem_inf.1 hβ).2
     have hmap : Lb.map (MulAut.conj β).toMonoidHom = Lb :=
       (Subgroup.mem_normalizer_iff_map_conj_eq).1 hβN
-    have h := s15_Core_commSub_map_conj (⊤ : Subgroup (Vtil ⊥ V hV)) Lb β
+    have h := s15_Kbar_commSub_map_conj (⊤ : Subgroup (Vtil ⊥ V hV)) Lb β
     rw [Subgroup.map_top_of_surjective _ β.surjective, hmap] at h
     rw [hWt, wTil]
     exact h.symm
@@ -157,7 +136,7 @@ theorem s16c1614_card_dvd_882_of_case168_11 (D : Data G) {V L : Subgroup G}
     rw [hLb', ← hinv]
     exact Subgroup.map_mono hLbM0
   have hWt'eq : Wt' = commSub ⊤ Lb' := by
-    have h := s15_Core_commSub_map_conj (⊤ : Subgroup (Vtil ⊥ V hV)) Lb ψ
+    have h := s15_Kbar_commSub_map_conj (⊤ : Subgroup (Vtil ⊥ V hV)) Lb ψ
     rw [Subgroup.map_top_of_surjective _ ψ.surjective] at h
     rw [hWt', hLb', hWt, wTil]
     exact h.symm
@@ -177,7 +156,7 @@ theorem s16c1614_card_dvd_882_of_case168_11 (D : Data G) {V L : Subgroup G}
     intro β hβ
     have hβN : Lb'.map (MulAut.conj β).toMonoidHom = Lb' :=
       (Subgroup.mem_normalizer_iff_map_conj_eq).1 (hM0N hβ)
-    have h := s15_Core_commSub_map_conj (⊤ : Subgroup (Vtil ⊥ V hV)) Lb' β
+    have h := s15_Kbar_commSub_map_conj (⊤ : Subgroup (Vtil ⊥ V hV)) Lb' β
     rw [Subgroup.map_top_of_surjective _ β.surjective, hβN] at h
     rw [hWt'eq]
     exact h.symm
@@ -351,7 +330,7 @@ theorem s16c1614_card_dvd_882_of_case168_11 (D : Data G) {V L : Subgroup G}
           · exact absurd (orderOf_eq_one_iff.1 h1) hz1
           · exact le_of_eq h1.symm
       have hWt'comm : commSub Wt' Lb' = Wt' := by
-        rw [hWt', hLb', s15_Core_commSub_map_conj, hWtcomm]
+        rw [hWt', hLb', s15_Kbar_commSub_map_conj, hWtcomm]
       rw [hzpow, hWt'comm] at hbot
       have hWt'_ne : Wt' ≠ ⊥ := by
         intro hbot'

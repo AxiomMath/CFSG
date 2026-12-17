@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6FaField
 public import CFSG.ClassicalInvolution.AschTight.S19KLinFL
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -34,7 +35,7 @@ theorem lin_lift_data_three {F : Type} [Field F] [Finite F] (hF : Nat.card F = 3
         Matrix (Fin 3) (Fin 3) F) := fun x => by
     rw [hform0, RingEquiv.mapMatrix_refl]
     rfl
-  have h2 : (2 : F) ≠ 0 := Fa.two_ne_zero hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_eq_three hF
   have hodd : Odd (Nat.card F) := by rw [hF]; decide
   have hcl2 := Models.isClassicalSL2_rootSL2 (K := F) h2 (n := 3) (by norm_num)
   have hinj : Function.Injective θ :=

@@ -41,7 +41,7 @@ theorem s16k_fixNc_statedOmegaPlus_two_two [CharP K 2] (hK : Nat.card K = 2) {m 
     Nat.prime_three (by norm_num)
     (fun _ hA v => by
       rw [CFSG.LieType.Universal.Spin.coe_quadPlus]
-      exact CFSG.RankThree.GF2n.Smith81.Smith23E1.statedOmega_isometry _ hA v)
+      exact ComponentClassification.CatFC.KGHS3.statedOmega_isometry _ hA v)
     (fun _ _ hx hy hxy =>
       CFSG.ClassicalGroups.Orthogonal.statedOmegaPlus_exists_mulVec_eq (by omega) hx hy hxy)
     hxΩ hyΩ hxy hox hoy hyx (s16k_single_ne_zero_om _)
@@ -80,7 +80,7 @@ theorem s16k_fixNc_statedOmegaMinus_two_two [CharP K 2] (hK : Nat.card K = 2) {m
     Nat.prime_three (by norm_num)
     (fun _ hA v => by
       rw [CFSG.LieType.Universal.Spin.coe_quadMinus]
-      exact CFSG.RankThree.GF2n.Smith81.Smith23E1.statedOmega_isometry _ hA v)
+      exact ComponentClassification.CatFC.KGHS3.statedOmega_isometry _ hA v)
     (fun _ _ hx hy hxy =>
       CFSG.ClassicalGroups.Orthogonal.statedOmegaMinus_exists_mulVec_eq (by omega) hirr hx hy hxy)
     hxΩ hyΩ hxy hox hoy hyx (s16k_single_ne_zero_om _)
@@ -109,7 +109,7 @@ theorem s16k_fixOrd_statedOmegaMinus_three_two [CharP K 2] (hK : Nat.card K = 2)
     Nat.prime_three (by norm_num)
     (fun _ hA v => by
       rw [CFSG.LieType.Universal.Spin.coe_quadMinus]
-      exact CFSG.RankThree.GF2n.Smith81.Smith23E1.statedOmega_isometry _ hA v)
+      exact ComponentClassification.CatFC.KGHS3.statedOmega_isometry _ hA v)
     (fun _ _ hx hy hxy =>
       CFSG.ClassicalGroups.Orthogonal.statedOmegaMinus_exists_mulVec_eq (by omega) hirr hx hy hxy)
     hgΩ hg hu (by rw [CFSG.LieType.Universal.Spin.coe_quadMinus]; exact hQu) hfix

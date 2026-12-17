@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43EAbel2
 public import CFSG.Quasithin.H13.GoldschmidtU43EQOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -119,7 +120,7 @@ theorem σ₂_not_mem_Vg (hAU : (S.A : G) ∈ Uz z) : ((S.σ₂ : ↥(Hz z)) : G
   obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (S.Vg_inf_Hz hAU h hH)
   have hmem : S.σ₂ ∈ Subgroup.zpowers S.σ₁ :=
     Subgroup.mem_zpowers_iff.mpr ⟨m, Subtype.ext (by simpa using hm)⟩
-  rcases mem_zpowers_of_pow_three S.jw.r1 hmem with h1 | h1 | h1
+  rcases vc_zpow_three S.jw.r1 hmem with h1 | h1 | h1
   · exact S.σ₂_ne_one h1
   · exact S.σ₂_ne_σ₁ h1
   · exact S.σ₂_ne_σ₁_inv h1

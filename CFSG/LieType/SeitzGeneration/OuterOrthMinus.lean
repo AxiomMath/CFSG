@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.OuterOrthGeneric
 public import CFSG.RankThree.PartOne.SEITZ2.OmegaTail
 public import CFSG.RankThree.PartOne.KC.OrthogonalNoninnerPlane
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldBY
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

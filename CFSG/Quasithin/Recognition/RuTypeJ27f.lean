@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.RuTypeJ27e
 public import CFSG.GroupTheory.ABGLocalTools.OddInvolution
 public import CFSG.Quasithin.Recognition.RuTypeJ27b
 public import CFSG.Quasithin.Recognition.RuTypeJ27d
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -80,7 +82,7 @@ theorem eq_zpowers_of_centralizer {X : Type*} [Group X] [Finite X] {p : ℕ} [hp
     have : (⟨y, hy⟩ : S) ∈ (Subgroup.zpowers x).subgroupOf S := htop ▸ Subgroup.mem_top _
     exact this
   have hnil : Group.IsNilpotent S := hS.isNilpotent
-  obtain ⟨y, hyN, hyT⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨y, hyN, hyT⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hyx : (y : X) * x * (y : X)⁻¹ ∈ Subgroup.zpowers x :=
     (Subgroup.mem_normalizer_iff.mp hyN ⟨x, hxS (Subgroup.mem_zpowers x)⟩).mp
@@ -329,7 +331,7 @@ theorem no_order_fifteen_H
     have h2 : orderOf (w ^ n) = 15 / n := by
       rw [orderOf_pow_of_dvd hn0 (h15 ▸ hdvd), h15]
     simpa [h2] using h1
-  rcases Sigma.no_order_fifteen _ hφ with h | h
+  rcases CertificateChecks.Batch17010.no_order_fifteen_0 _ hφ with h | h
   · have := hQ 3 h (by norm_num) (by norm_num)
     norm_num at this
   · have := hQ 5 h (by norm_num) (by norm_num)
@@ -374,7 +376,7 @@ theorem false_of_card_fifteen {C : Subgroup G} {c : G}
       _ = c⁻¹ * (w * (c * M.z * c⁻¹)) * c := by rw [hwc]
       _ = c⁻¹ * w * c * M.z := by group
   refine M.no_order_fifteen_H hwH ?_
-  have := orderOf_conj_eq c⁻¹ w
+  have := Monster.GMS.orderOf_conj_aux c⁻¹ w
   rwa [inv_inv, hwo] at this
 
 theorem false_of_card_three
@@ -397,7 +399,7 @@ theorem false_of_card_three
   have hyi : y * i = i * y := Subgroup.mem_centralizer_singleton_iff.mp y0.2.2
   set y4 := t * y * t⁻¹
   have hy4P : y4 ∈ P5 b := conj_mem_P5 htG hyP
-  have hy43 : orderOf y4 = 3 := by rw [orderOf_conj_eq, hy3]
+  have hy43 : orderOf y4 = 3 := by rw [Monster.GMS.orderOf_conj_aux, hy3]
   have hy4iz : y4 * (i * M.z) = (i * M.z) * y4 := by
     rw [← hti]
     simp only [y4]
@@ -427,7 +429,7 @@ theorem false_of_card_three
       _ = c⁻¹ * (y * (c * M.z * c⁻¹)) * c := by rw [hyi']
       _ = c⁻¹ * y * c * M.z := by group
   have hyH3 : orderOf (c⁻¹ * y * c) = 3 := by
-    have := orderOf_conj_eq c⁻¹ y
+    have := Monster.GMS.orderOf_conj_aux c⁻¹ y
     rwa [inv_inv, hy3] at this
   obtain ⟨h, hhH, hh⟩ := M.exists_conj_bel hyH hyH3
   set g := h * c⁻¹
@@ -599,7 +601,7 @@ theorem false_of_card_P5_five
   obtain ⟨g, hg⟩ := QuotientGroup.mk_surjective (e.symm ⟨x5, x5_mem_m10⟩)
   have hg5 : g ^ 5 ∈ M.B.subgroupOf M.GB := by
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, hg, ← map_pow]
-    have : (⟨x5, x5_mem_m10⟩ : A6Models.m10) ^ 5 = 1 := Subtype.ext x5_pow_five
+    have : (⟨x5, x5_mem_m10⟩ : A6Models.m10) ^ 5 = 1 := Subtype.ext CertificateChecks.Batch17010.x5_pow_five_2
     rw [this, map_one]
   set g' : M.GB := g ^ 3
   have hg'5 : g' ^ 5 = 1 := by
@@ -635,7 +637,7 @@ theorem false_of_card_P5_five
     simpa [S0] using this
   have hgen : Subgroup.zpowers (h * (g' : G) * h⁻¹) = Subgroup.zpowers b := by
     refine Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).mpr hmem) (le_of_eq ?_)
-    rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_conj_eq, hg'o, hb5]
+    rw [Nat.card_zpowers, Nat.card_zpowers, Monster.GMS.orderOf_conj_aux, hg'o, hb5]
   have hbmem : b ∈ Subgroup.zpowers (h * (g' : G) * h⁻¹) := by
     rw [hgen]; exact Subgroup.mem_zpowers b
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hbmem
@@ -650,7 +652,7 @@ theorem false_of_card_P5_five
     exact (hc.zpow_right k).eq
   have hmemG : h * M.bel * h⁻¹ ∈ G5 b := mem_G5.mpr hcomm
   have h3 := Subgroup.orderOf_dvd_natCard (G5 b) hmemG
-  rw [orderOf_conj_eq, M.orderOf_bel, hcard] at h3
+  rw [Monster.GMS.orderOf_conj_aux, M.orderOf_bel, hcard] at h3
   norm_num at h3
 
 theorem lemma_J27_5 :
@@ -687,7 +689,7 @@ theorem lemma_J27_6
       _ = g⁻¹ * ((g * b * g⁻¹) * M.bel) * g := by rw [hg]
       _ = b * (g⁻¹ * M.bel * g) := by group
   have h3 := Subgroup.orderOf_dvd_natCard (G5 b) hmem
-  rw [show g⁻¹ * (M.bel : G) * g = g⁻¹ * M.bel * g⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq,
+  rw [show g⁻¹ * (M.bel : G) * g = g⁻¹ * M.bel * g⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux,
     M.orderOf_bel, (lemma_J27_5 hbH hb5).2.2.2.1] at h3
   norm_num at h3
 

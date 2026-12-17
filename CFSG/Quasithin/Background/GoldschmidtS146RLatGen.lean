@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.GoldschmidtS146RLat
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -43,19 +44,10 @@ section Sylow
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem isSylowTwoOf_top_map_equiv (e : X ≃* Y) {U : Subgroup X} (h : IsSylowTwoOf U ⊤) :
-    IsSylowTwoOf (U.map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, h.2.1.map e.toMonoidHom, ?_⟩
-  have h1 := h.2.2
-  rw [show (U.subgroupOf ⊤).index = U.index from Subgroup.relIndex_top_right U] at h1
-  rw [show ((U.map e.toMonoidHom).subgroupOf ⊤).index = (U.map e.toMonoidHom).index from
-    Subgroup.relIndex_top_right _, Subgroup.index_map_of_bijective (f := e.toMonoidHom) e.bijective]
-  exact h1
-
 theorem LatShape.of_equiv_sylow [Finite X] [Finite Y] (e : X ≃* Y) {U₀ : Subgroup X}
     (hU₀ : IsSylowTwoOf U₀ ⊤) (h : LatShape X U₀) {U : Subgroup Y} (hU : IsSylowTwoOf U ⊤) :
     LatShape Y U :=
-  LatShape.of_sylow (isSylowTwoOf_top_map_equiv e hU₀) hU (h.map e)
+  LatShape.of_sylow (AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hU₀) hU (h.map e)
 
 end Sylow
 
@@ -78,9 +70,9 @@ theorem latShape_of_rank_two {U : Subgroup S} {P : Fin 2 → Subgroup S}
     right
     obtain ⟨j, -, hd⟩ := hP.2.2.2.2.1 Y hUY hYtop hs
     have hpc : perfectCore Y = perfectCore (P j) := by
-      rw [← CFSG.QuasithinUnique.Vol2Native.A312L.dInf_eq_perfectCore,
-        ← CFSG.QuasithinUnique.Vol2Native.A312L.dInf_eq_perfectCore, hd]
-    have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+      rw [← A5.Kc3G2.dInf_eq_perfectCore',
+        ← A5.Kc3G2.dInf_eq_perfectCore', hd]
+    have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hK4 : ∃ s : Finset K, s.card = 4 := by
       refine CFSG.QuasithinUnique.Vol2Native.A312L.exists_finset_card_four ?_
       rw [hK]

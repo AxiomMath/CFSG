@@ -17,8 +17,8 @@ theorem cycleType_altRep2 : altRep2.cycleType = {2, 2} := by
     intro x
     fin_cases x <;> simp [swap_apply_def]
   rw [altRep2, Equiv.Perm.Disjoint.cycleType_mul hd, (isCycle_swap (by decide)).cycleType,
-    (isCycle_swap (by decide)).cycleType, card_support_swap (by decide),
-    card_support_swap (by decide)]
+    (isCycle_swap (by decide)).cycleType, card_supportFinset_swap (by decide),
+    card_supportFinset_swap (by decide)]
   rfl
 
 theorem cycleType_altRep4 : altRep4.cycleType = {2, 2, 2, 2} := by
@@ -34,10 +34,10 @@ theorem cycleType_altRep4 : altRep4.cycleType = {2, 2, 2, 2} := by
     (isCycle_swap (by decide : (2 : Fin 9) ≠ 3)).cycleType,
     (isCycle_swap (by decide : (4 : Fin 9) ≠ 5)).cycleType,
     (isCycle_swap (by decide : (6 : Fin 9) ≠ 7)).cycleType,
-    card_support_swap (by decide : (0 : Fin 9) ≠ 1),
-    card_support_swap (by decide : (2 : Fin 9) ≠ 3),
-    card_support_swap (by decide : (4 : Fin 9) ≠ 5),
-    card_support_swap (by decide : (6 : Fin 9) ≠ 7)]
+    card_supportFinset_swap (by decide : (0 : Fin 9) ≠ 1),
+    card_supportFinset_swap (by decide : (2 : Fin 9) ≠ 3),
+    card_supportFinset_swap (by decide : (4 : Fin 9) ≠ 5),
+    card_supportFinset_swap (by decide : (6 : Fin 9) ≠ 7)]
   rfl
 
 theorem swap_mul_altRep2 : swap (0 : Fin 9) 1 * altRep2 = altRep2 * swap 0 1 := by decide

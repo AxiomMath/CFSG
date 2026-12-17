@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.LieCrossLin
 public import CFSG.GroupTheory.WeirSylow.Unitary
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieGUDet
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -20,16 +21,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure
 namespace PSUThree
 
 variable {L : Type} [Field L] [Finite L] {ℓ f n : ℕ}
-
-theorem two_le (hL : Nat.card L = (ℓ ^ f) ^ 2) : 2 ≤ ℓ ^ f := by
-  have h1 : 1 < Nat.card L := Finite.one_lt_card
-  rw [hL] at h1
-  by_contra h
-  have h2 : ℓ ^ f ≤ 1 := by omega
-  have h3 : (ℓ ^ f) ^ 2 ≤ 1 := by
-    calc (ℓ ^ f) ^ 2 ≤ 1 ^ 2 := Nat.pow_le_pow_left h2 2
-      _ = 1 := by norm_num
-  omega
 
 omit [Finite L] in
 theorem mem_statedSU_iff (hℓ : ℓ.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 2) (hn : 1 ≤ n)
@@ -112,7 +103,7 @@ theorem threeLocal_of_not_dvd (hℓ : ℓ.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 
   have := Fintype.ofFinite L
   have hLc : Fintype.card L = (ℓ ^ f) ^ 2 := by rw [Fintype.card_eq_nat_card]; exact hL
   have hGU : ThreeLocal ↥(StatedGU n (ℓ ^ f) L) :=
-    threeLocal_of_sigma (exp_pos (two_le hL) hq3) (fun P => sylow_GU (by decide) L hLc hq3 hn P)
+    threeLocal_of_sigma (exp_pos (WeakClosureHeis.psu_two_le hL) hq3) (fun P => sylow_GU (by decide) L hLc hq3 hn P)
   have hSU : ThreeLocal ↥(StatedSU n (ℓ ^ f) L) :=
     ThreeLocal.of_mulEquiv (equivKer hℓ hL hn)
       (ThreeLocal.of_normal_coprime_index _ (not_three_dvd_index hL h1) hGU)
@@ -120,42 +111,6 @@ theorem threeLocal_of_not_dvd (hℓ : ℓ.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 
     (QuotientGroup.mk'_surjective _) ?_ hSU
   rw [QuotientGroup.ker_mk', (CFSG.LinearGroups.unitary_scalar_kernel hℓ hL hn).2.2]
   exact fun h => h1 (h.trans (Nat.gcd_dvd_right _ _))
-
-theorem diagGL_mem {L : Type} [Field L] {n q : ℕ} (hq : q ≠ 0) (u : Fin n → Lˣ)
-    (hu : ∀ i, (u i) ^ (q + 1) = 1) (hprod : ∏ i, u i = 1) :
-    diagGL n u ∈ StatedSU n q L := by
-  have hdet : ((diagGL n u : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).det = 1 := by
-    rw [det_diagGL, ← Units.coe_prod, hprod, Units.val_one]
-  have hunit : (((diagGL n u : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).map (· ^ q))ᵀ *
-      ((diagGL n u : GL (Fin n) L) : Matrix (Fin n) (Fin n) L) = 1 := by
-    rw [coe_diagGL, Matrix.diagonal_map (f := fun x : L => x ^ q) (zero_pow hq),
-      Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
-    congr 1
-    funext i
-    have := congrArg Units.val (hu i)
-    rw [Units.val_pow_eq_pow_val, Units.val_one] at this
-    rw [← pow_succ]
-    exact this
-  unfold StatedSU
-  exact Subgroup.subset_closure ⟨hdet, hunit⟩
-
-theorem permGL_mem {L : Type} [Field L] {n q : ℕ} (hq : q ≠ 0) (σ : Equiv.Perm (Fin n))
-    (hσ : Equiv.Perm.sign σ = 1) : permGL n σ ∈ StatedSU n q L := by
-  have hdet : ((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).det = 1 := by
-    rw [det_permGL, hσ]; simp
-  have hmap : ((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).map (· ^ q) =
-      ((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L) := by
-    rw [coe_permGL]
-    ext i j
-    simp only [Matrix.map_apply, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply,
-      Equiv.toPEquiv_apply]
-    split_ifs <;> simp [hq]
-  have hunit : (((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).map (· ^ q))ᵀ *
-      ((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L) = 1 := by
-    rw [hmap, coe_permGL, Matrix.transpose_permMatrix, inv_inv, ← Matrix.permMatrix_mul,
-      inv_mul_cancel, Matrix.permMatrix_one]
-  unfold StatedSU
-  exact Subgroup.subset_closure ⟨hdet, hunit⟩
 
 end PSUThree
 
@@ -166,7 +121,7 @@ theorem dichLieCross_PSU (hLie : LieOrderFormulasInput) : DichLieCrossAt .PSU :=
   obtain ⟨-, L, _, _, hL, ⟨e⟩⟩ := hmodel.statedClassicalModel_of_ne_zero (by omega)
   have hq3 : ¬ 3 ∣ ℓ ^ f := fun h =>
     hℓ3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hℓ).1 (Nat.prime_three.dvd_of_dvd_pow h)).symm
-  have hq2 := PSUThree.two_le hL
+  have hq2 := WeakClosureHeis.psu_two_le hL
   have hq0 : ℓ ^ f ≠ 0 := by omega
   by_cases h1 : 3 ∣ ℓ ^ f + 1
   swap

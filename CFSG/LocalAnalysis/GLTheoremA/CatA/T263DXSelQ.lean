@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXUntw
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -14,9 +15,7 @@ section LangSel
 
 open CFSG.LieType.AlgebraicGroups CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus
-open CFSG.HardMathSupport.Solomon.Coordinator.LieComp
-  (isComponentOf_comap_of_injective map_fixSubgroup_eq_of_conj)
-open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple (open_isQuasisimple)
+open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (isComponentOf_comap_of_injective)
 
 
 theorem exists_comp_of_langSetup_q {τ : Tag} {K : Type} [Field K] [Finite K]
@@ -32,7 +31,7 @@ theorem exists_comp_of_langSetup_q {τ : Tag} {K : Type} [Field K] [Finite K]
       P ≤ J ⊔ (fixSubgroup β ⊓ Subgroup.centralizer (J : Set C)) := by
   classical
   have hfix : (fixSubgroup β).map ι = S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
-    rw [map_fixSubgroup_eq_of_conj ι hι β _ hβ, hrange]
+    rw [S267.Gen.map_fixSubgroup_eq_of_embedding ι hι β _ hβ, hrange]
   have hP' : P.map ι ≤ S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
     rw [← hfix]
     exact Subgroup.map_mono hPβ
@@ -45,7 +44,7 @@ theorem exists_comp_of_langSetup_q {τ : Tag} {K : Type} [Field K] [Finite K]
   have hRrange : R ≤ ι.range := hle.trans hFrange
   have hcomp : IsComponentOf (R.comap ι) (fixSubgroup β) := by
     have h := isComponentOf_comap_of_injective ι hι hRrange hFrange
-      ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, open_isQuasisimple hiq⟩
+      ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, open_of_native hiq⟩
     rwa [Subgroup.comap_map_eq_self_of_injective hι] at h
   obtain ⟨hact', hinn'⟩ := comap_act_of_map ι hι hle hact hinn
   exact ⟨R.comap ι, hcomp, hact', hinn'⟩

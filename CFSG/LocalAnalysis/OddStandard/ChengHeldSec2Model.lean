@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldSec2Aux
 public import Certificates.Data.ChengHeldSec2Facts
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModel
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,15 +39,6 @@ theorem chSec2_parts (h : chSec2OK = true) :
     exact ⟨a3, a4, a5, a6, a7, a8, a9⟩
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {d : Datum A} {α : ℕ}
-
-omit [Finite G] in
-theorem mem_zpowers_sub_iff {S : Subgroup G} {a x : ↥S} :
-    x ∈ zpowers a ↔ (x : G) ∈ zpowers (a : G) := by
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, by simp⟩
-  · rintro ⟨k, hk⟩
-    exact ⟨k, Subtype.ext (by simpa using hk)⟩
 
 theorem Datum.conj_inv_mem_S (d : Datum A) {y : G} (hy : y ∈ d.X) :
     ∀ s ∈ d.S, y⁻¹ * s * y ∈ d.S := fun s hs => by
@@ -98,7 +92,7 @@ theorem Chart4.set_secV (c : Chart4 d α) (R : Rep (mkReg α) ↥d.S)
   rw [show (mkReg α).g 0 = R.pt (c.fam 0) from (hR 0).symm,
     show (mkReg α).g 1 = R.pt (c.fam 1) from (hR 1).symm,
     show (mkReg α).g 2 = R.pt (c.fam 2) from (hR 2).symm, ← R.pt_pow, ← R.pt_mul]
-  exact S4Aux.set_cl3 R _ _ _
+  exact Struct2Aux.set3 R _ _ _
 
 theorem Chart4.size_secV (c : Chart4 d α) (R : Rep (mkReg α) ↥d.S)
     (hR : ∀ j : Fin 7, R.pt (c.fam j) = (mkReg α).g j.val) :
@@ -107,7 +101,7 @@ theorem Chart4.size_secV (c : Chart4 d α) (R : Rep (mkReg α) ↥d.S)
   rw [show (mkReg α).g 0 = R.pt (c.fam 0) from (hR 0).symm,
     show (mkReg α).g 1 = R.pt (c.fam 1) from (hR 1).symm,
     show (mkReg α).g 2 = R.pt (c.fam 2) from (hR 2).symm, ← R.pt_pow, ← R.pt_mul]
-  exact S4Aux.size_cl3 R _ _ _
+  exact Struct2Aux.size3 R _ _ _
 
 theorem Chart4.set_secW (c : Chart4 d α) (R : Rep (mkReg α) ↥d.S)
     (hR : ∀ j : Fin 7, R.pt (c.fam j) = (mkReg α).g j.val) :
@@ -224,7 +218,7 @@ theorem Chart4.ea8_fact (hα : α ≤ 1) (c : Chart4 d α) (h : Hyp G A) (hP : c
     ext s
     rw [R.mem_set]
     unfold secBitmap
-    rw [Rep.getElem!_range_map_of_lt _ (R.pt_lt s)]
+    rw [getElem!_map_range _ (R.pt_lt s)]
     rw [SetLike.mem_coe, hlE s]
     simp [Array.mem_toList_iff]
   have hEmap : E'.map d.S.subtype = E := Subgroup.map_subgroupOf_eq_of_le hE
@@ -242,10 +236,10 @@ theorem Chart4.ea8_fact (hα : α ≤ 1) (c : Chart4 d α) (h : Hyp G A) (hP : c
         RegModel.card ((mkReg α).cent (secBitmap (mkReg α) l)) :=
       (S4Aux.card_of R hCsz hCset).symm
     have hmapC : (centralizer (E' : Set ↥d.S)).map d.S.subtype = d.S ⊓ centralizer (E : Set G) := by
-      rw [← top_inf_eq (centralizer (E' : Set ↥d.S)), SFacts4Aux.map_inf_centralizer,
-        SFacts4Aux.map_top_subtype, hEmap]
+      rw [← top_inf_eq (centralizer (E' : Set ↥d.S)), map_inf_cent,
+        map_top_subtype, hEmap]
     refine ⟨?_, ?_⟩
-    · rw [← hmapC, SFacts4Aux.card_map, hCard]
+    · rw [← hmapC, HardMathSupport.Foote.E27.map_card_aux, hCard]
       exact hc16
     · intro s hs
       have hs' : (⟨s, hs.1⟩ : ↥d.S) ∈ R.set ((mkReg α).cent (secBitmap (mkReg α) l)) := by
@@ -389,10 +383,10 @@ theorem Chart4.graph_fact (hα : α = 1) (c : Chart4 d α) (h : Hyp G A) (hP : c
   rw [hepoint] at hcase
   have memV : ∀ u : ↥d.S, (u : G) ∈ c.V ↔ u ∈ sV c.fam := fun u => by
     rw [← SFacts4Aux.map_sV c]
-    exact SFacts4Aux.coe_mem_map d.S _ u
+    exact coe_mem_map d.S _ u
   have memW : ∀ u : ↥d.S, (u : G) ∈ c.W ↔ u ∈ sW c.fam := fun u => by
     rw [← SFacts4Aux.map_sW c]
-    exact SFacts4Aux.coe_mem_map d.S _ u
+    exact coe_mem_map d.S _ u
   have hsq1 := hsq 1 W₁.one_mem
   have he'coe : ((cc' * (s' * σ s') : ↥d.S) : G) = cc * s * (y⁻¹ * s * y) := by
     simp only [Subgroup.coe_mul, hσc, hs', mul_assoc]
@@ -496,7 +490,7 @@ theorem Chart4.unitary_fix_fact (hα : α ≤ 1) (c : Chart4 d α) (h : Hyp G A)
       rw [MonoidHom.map_closure, Set.image_insert_eq, Set.image_singleton]
       rfl
     rw [← h1]
-    exact SFacts4Aux.coe_mem_map d.S _ s
+    exact coe_mem_map d.S _ s
   unfold unitFixOK unitFixM at hk
   simp only [Bool.or_eq_true, beq_iff_eq] at hk
   have hq' : d.q = ((c.fam 0 ^ 2 : ↥d.S) : G) := by rw [c.q_eq]; rfl

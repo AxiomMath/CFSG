@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN28X0Form
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,16 +13,6 @@ namespace CFSG.Quasithin.SzN28
 open CFSG.Quasithin.G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem vadd_self' {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] (w : W) : w + w = 0 := by
-  have h2 : (2 : ZMod 2) = 0 := by decide
-  rw [← two_smul (ZMod 2) w, h2, zero_smul]
-
-theorem vneg_self {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] (w : W) : -w = w :=
-  neg_eq_of_add_eq_zero_right (vadd_self' w)
-
-theorem vsub_eq_add {W : Type*} [AddCommGroup W] [Module (ZMod 2) W] (a b : W) : a - b = a + b := by
-  rw [sub_eq_add_neg, vneg_self]
 
 namespace F8Form
 
@@ -62,7 +53,7 @@ theorem exists_t {e₀ f₀ : V} (he : e₀ ∈ I) (hf : f₀ ∈ I') (hB0 : B e
       have z5 : ∀ a b : ZMod 2, a + b = 0 → a = b := by decide
       exact z5 _ _ h4
     rw [h3] at h2
-    calc t j = j + (t j + j) := by rw [add_comm (t j) j, ← add_assoc, vadd_self', zero_add]
+    calc t j = j + (t j + j) := by rw [add_comm (t j) j, ← add_assoc, f2_add_self, zero_add]
       _ = j + B e₀ j • f₀ := by rw [h2]
   refine ⟨t, htA, fun v => ?_⟩
   have hv : v ∈ I ⊔ I' := by rw [c.data.compl.sup_eq_top]; trivial
@@ -92,7 +83,7 @@ theorem t_sq {e₀ f₀ : V} {t : GLV V} (hB0 : B e₀ f₀ = 0)
   rw [ht (t v), h1, h2, ht v]
   have e3 : v + B v f₀ • e₀ + B v e₀ • f₀ + B v f₀ • e₀ + B v e₀ • f₀ =
       v + (B v f₀ • e₀ + B v f₀ • e₀) + (B v e₀ • f₀ + B v e₀ • f₀) := by abel
-  rw [e3, vadd_self', vadd_self', add_zero, add_zero]
+  rw [e3, f2_add_self, f2_add_self, add_zero, add_zero]
 
 include c in
 theorem t_fix {e₀ f₀ : V} {t : GLV V} (hB0 : B e₀ f₀ = 0)

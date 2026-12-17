@@ -18,7 +18,7 @@ include S
 theorem conjClosure_V3_le_T_F4 (h1323 : Input1323Two_F4) {H : Subgroup G} (hH : H ∈ S.Hz) :
     conjClosure S.V3 H ≤ T :=
   (S.hypF91_F4 h1323 hH).F92_1.1.trans
-    (pCoreOf_two_le_of_isSylowTwoOf (S.hypF91_F4 h1323 hH).sylow_H)
+    (F53Push.pCoreOf_le_of_sylow (S.hypF91_F4 h1323 hH).sylow_H)
 
 theorem almostSpecialA5Hyp_F4 (h1323 : Input1323Two_F4) {H : Subgroup G} (hH : H ∈ S.Hz)
     (hna : ¬ IsElemAbelian 2 (conjClosure S.V3 H)) : AlmostSpecialA5Hyp S.V3 S.V1 L T H where

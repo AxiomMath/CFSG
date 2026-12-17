@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotNotLongRoot
 public import CFSG.LocalAnalysis.SeitzReduction.PerfectCentralizer
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.LieType.CurtisTits.Conclusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -71,20 +72,6 @@ theorem relIndex_eq_relIndex_of_mul [Finite G] (H : Subgroup G) {N M : Subgroup 
   rw [Subgroup.relIndex_subgroupOf hNM, htop, Subgroup.index_top, mul_one] at h
   exact h.symm
 
-theorem exists_sylow_le_of_not_dvd [Finite G] {p : ℕ} [Fact p.Prime] {H : Subgroup G}
-    (hH : ¬ p ∣ H.index) : ∃ S : Sylow p G, (S : Subgroup G) ≤ H := by
-  obtain ⟨T⟩ := (inferInstance : Nonempty (Sylow p H))
-  have hT : IsPGroup p ((T : Subgroup H).map H.subtype) := T.isPGroup.map _
-  have hidx : ¬ p ∣ ((T : Subgroup H).map H.subtype).index := by
-    rw [Subgroup.index_map_subtype]
-    intro h
-    rcases (Nat.Prime.dvd_mul Fact.out).mp h with h1 | h1
-    · exact T.not_dvd_index h1
-    · exact hH h1
-  exact ⟨hT.toSylow hidx, by
-    rw [IsPGroup.toSylow_coe]
-    exact Subgroup.map_subtype_le _⟩
-
 theorem exists_conj_commute_of_pCentral [Finite G] {p : ℕ} [Fact p.Prime] {M : Subgroup G}
     {z y : G} (hz : GGPCentralIn p M z) (hyM : y ∈ M) (hyo : orderOf y = p) :
     ∃ m ∈ M, (m⁻¹ * y * m) * z = z * (m⁻¹ * y * m) := by
@@ -117,17 +104,6 @@ theorem exists_conj_commute_of_pCentral [Finite G] {p : ℕ} [Fact p.Prime] {M :
   have e : (m : G)⁻¹ * y * (m : G) = ((t : M) : G) := by rw [hy]; group
   rw [e]
   exact htz
-
-theorem centralizer_zpowers_eq (z : G) :
-    Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) =
-      Subgroup.centralizer {z} := by
-  ext g
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact (h z (Subgroup.mem_zpowers z)).symm
-  · rintro h _ ⟨k, rfl⟩
-    exact ((Commute.zpow_right (h : Commute g z) k).eq).symm
 
 end Index
 
@@ -226,7 +202,7 @@ theorem largeEvenLayer_le_of_normal {N H : Subgroup G} (hNH : N ≤ H)
   refine sSup_le fun K hK => le_sSup ?_
   obtain ⟨hKN, hsub, hq⟩ := hK
   exact ⟨hKN.trans hNH,
-    LayerCores.ggSubnormal_trans hsub (LayerCores.ggSubnormal_of_normal hNH hn), hq⟩
+    IsSubnormal.trans hsub (LayerCores.ggSubnormal_of_normal hNH hn), hq⟩
 
 noncomputable def centerQuotEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B :=
@@ -371,7 +347,7 @@ theorem ggD4TrialityCentralInput_of_om8 (h1 : GGD4OuterSylowInput)
     have eY : ↥(Y.comap ι) ≃* ↥Ly :=
       (comapEquiv hinj hYG₀).trans (Ly.equivMapOfInjective _ (MulAut.conj m⁻¹).injective).symm
     exact h2 _ f hKc β hβ3 hβout ⟨g, hg⟩ (Y.comap ι) hfix (commutator_comap_eq hinj hYG₀ hYp)
-      (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (centerQuotEquiv eY).symm hlie)
+      (LieModel.of_mulEquiv (centerQuotEquiv eY).symm hlie)
   have hd2 := h3 _ hK3 zb hzb3 hzb1 hzbidx β hβ3 hβns hβz
   obtain ⟨Sb, hSp, hzS, hSC, hSmax, hScard⟩ := h4 _ hK3 zb hzb3 hd2
   set S := Sb.map ι with hS
@@ -411,9 +387,9 @@ theorem ggD4TrialityCentralInput_of_om8 (h1 : GGD4OuterSylowInput)
         exact zpow_mul_comm _ i j)
       (hzzG₀.trans Subgroup.le_normalizer)
       (fun e he => ggPsiInnerDiag_of_mem_range _ (by rw [hpres.2.1.1]; exact hzzG₀ he))
-      X (by rwa [centralizer_zpowers_eq])
+      X (by rwa [centralizer_zpowers'])
       hXp
-    rwa [centralizer_zpowers_eq] at h
+    rwa [centralizer_zpowers'] at h
   have hnormal : ∀ u ∈ M ⊓ Subgroup.centralizer {ι zb},
       ∀ s ∈ G₀ ⊓ Subgroup.centralizer {ι zb}, u * s * u⁻¹ ∈ G₀ ⊓ Subgroup.centralizer {ι zb} :=
     fun u hu s hs => ⟨(Subgroup.mem_normalizer_iff.mp hu.1 s).mp hs.1,

@@ -46,7 +46,7 @@ theorem eq_conjClosure_sup (hA37 : A37ForSQTK) (hA38 : A38ForSQTK)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hKH := le_of_mem_cComp hK
   have hTH := Setting147.TH' S
-  have hSH := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hSH := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   have hmono : ∀ {A B : Subgroup G}, A ≤ B → modO2Image H A ≤ modO2Image H B :=
     fun h => Subgroup.map_mono fun _ hz => h hz
   have h121 := lemma_1_2_1_three S.hyp.fsu.qtke S.hyp.fsu.simple S.hyp.fsu.nonabelian hA37 hA38
@@ -214,7 +214,7 @@ theorem eq_conjClosure_sup (hA37 : A37ForSQTK) (hA38 : A38ForSQTK)
       rw [Subgroup.mem_centralizer_singleton_iff] at this
       exact this
     rw [hCbot, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      ← pCoreOf_subgroupOf', Subgroup.mem_subgroupOf] at hzc
+      ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at hzc
     have e : y = x₁ * (t₀ * x' * t₀⁻¹) * ((x₁ * (t₀ * x' * t₀⁻¹))⁻¹ * y) := by group
     rw [e]
     exact mul_mem (mul_mem (Subgroup.mem_sup_left (le_conjClosure K T hx₁K))

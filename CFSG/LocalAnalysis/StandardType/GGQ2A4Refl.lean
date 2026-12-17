@@ -14,16 +14,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 
-private theorem ggA4B_sum (n m : Fin 4 → ZMod 3) :
-    ggA4B n m = ∑ i, n i * ggA4B (Pi.single i 1) m := by
-  rw [show ggA4B n m = ∑ i, ∑ j, n i * ggA4C i j * m j from rfl]
-  simp only [ggA4B_single, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  apply Finset.sum_congr rfl
-  intro j _
-  ring
-
 private theorem ggA4B_neg_left (u n : Fin 4 → ZMod 3) :
     ggA4B (-u) n = -ggA4B u n := by
   simp only [ggA4B, Pi.neg_apply]
@@ -118,7 +108,7 @@ theorem ggQ2A4_refl_coeff (K : GGQ2A4Conf V) (A : Subgroup (V ≃ₗ[ZMod 3] V))
         apply Finset.sum_congr rfl
         intro i _
         ring
-    _ = ε * ggA4B n m := by rw [← ggA4B_sum]
+    _ = ε * ggA4B n m := by rw [← GGQ2A4Conf.ggA4B_sum_single]
     _ = ε * ggA4B m n := by rw [ggA4B_symm]
 
 theorem ggQ2A4_refl_eps (K : GGQ2A4Conf V) (A : Subgroup (V ≃ₗ[ZMod 3] V))

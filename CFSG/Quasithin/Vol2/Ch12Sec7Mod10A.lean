@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.E6Hyp
 public import CFSG.Quasithin.Vol2.Ch12Sec7L22a
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModCert2
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModI
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -29,7 +30,7 @@ theorem mem_normalizer_of_mem_inf_centralizer (h1222 : Stmt12_2_2) (h : Hyp1271 
     m ∈ Subgroup.normalizer (V : Set G) := by
   obtain ⟨hmM, hmU⟩ := Subgroup.mem_inf.1 hm
   rcases conjugate_eq_or_of_1222 h1222 h hmM with he | he
-  · apply normalizer_of_maps
+  · apply mem_normalizer_of_forall_conj_mem
     intro w hw
     have hw' : w ∈ CFSG.conjugate V m := he.symm ▸ hw
     obtain ⟨w', hw'V, hww'⟩ := Subgroup.mem_map.1 hw'
@@ -49,9 +50,6 @@ theorem mem_normalizer_of_mem_inf_centralizer (h1222 : Stmt12_2_2) (h : Hyp1271 
       _ = m⁻¹ * (m * u) := by rw [hc]
       _ = u := by group
 
-theorem isPGroup_V' (h : Hyp1271 G T L V) : IsPGroup 2 V :=
-  fun v => ⟨1, Subtype.ext (by simpa using sq_eq_one_of_mem h.hyp v.2)⟩
-
 theorem normalizer_V_le_M (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) :
     Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
   have hyp := h.hyp
@@ -61,8 +59,8 @@ theorem normalizer_V_le_M (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h : Hyp1271 G
   rw [hyp.conjClosure_eq] at h3
   obtain ⟨⟨-, -, huniq⟩, -⟩ := h3
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hyp.irrPlus.2.2.1 hTV
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge (L := Subgroup.normalizer (V : Set G))
-    ⟨V, hyp.irrPlus.2.1, isPGroup_V' h, rfl⟩
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (V : Set G))
+    ⟨V, hyp.irrPlus.2.1, isPGroup_V h, rfl⟩
   have hM'eq : M' = Subgroup.normalizer (L : Set G) := huniq M' hM' (hLTV.trans hle)
   exact hM'eq ▸ hle
 
@@ -119,7 +117,7 @@ theorem hypE61_1271 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h3228 : Stmt3_2_2_e
   rcases conjugate_eq_or_of_1222 h1222 h hg with he | he
   · exfalso
     apply hgN
-    apply normalizer_of_maps
+    apply mem_normalizer_of_forall_conj_mem
     intro w hw
     have hw' : w ∈ CFSG.conjugate V g := he.symm ▸ hw
     obtain ⟨w', hw'V, hww'⟩ := Subgroup.mem_map.1 hw'
@@ -190,7 +188,7 @@ theorem mem_of_fixCount_le {C : Coding ↥V} {U : Subgroup G} (hUV : U ≤ V) {B
 theorem exists_invol_pow {W : Type} [CommGroup W]
     {C : Coding W} {a : MulAut W} (ha : C.cB a ∈ nm6) (ha1 : a ≠ 1)
     (h8 : 8 ≤ fixCount (C.cB a)) : ∃ k : ℕ, a ^ k ≠ 1 ∧ (a ^ k) ^ 2 = 1 := by
-  have h60 : a ^ 60 = 1 := (C.pow_eq_one_iff a 60).2 (cert4_pow60 _ ha)
+  have h60 : a ^ 60 = 1 := (C.pow_eq_one_iff a 60).2 (CFSG.KP.C7214.c28 _ ha)
   have h15 : a ^ 15 ≠ 1 := by
     intro e
     have hB15 : (C.cB a).pow 15 = B6.id := (C.pow_eq_one_iff a 15).1 e
@@ -200,11 +198,6 @@ theorem exists_invol_pow {W : Type} [CommGroup W]
   · exact ⟨15, h15, h30⟩
   · refine ⟨30, by rwa [show 30 = 15 * 2 from rfl, pow_mul], ?_⟩
     rw [← pow_mul, show 30 * 2 = 60 from rfl, h60]
-
-theorem pow_apply_eq_self {W : Type} [CommGroup W] {a : MulAut W} {w : W} (h : a w = w) :
-    ∀ k : ℕ, (a ^ k) w = w
-  | 0 => rfl
-  | k + 1 => by rw [pow_succ, MulAut.mul_apply, h, pow_apply_eq_self h k]
 
 end CFSG.Quasithin.H13.S127.Mod
 

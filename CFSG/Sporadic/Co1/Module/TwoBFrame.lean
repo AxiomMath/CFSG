@@ -3,6 +3,7 @@ module
 
 public import CFSG.Sporadic.Co1.Module.OddCentCardBase
 public import CFSG.Certificates.Kernel.TreeKSound
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -327,10 +328,6 @@ theorem strict_pow_apply {N : Matrix (Fin n) (Fin n) (ZMod 2)} (hN : ∀ i j : F
     by_cases hk : k.val < i.val + m
     · rw [ih i k hk, zero_mul]
     · rw [hN k j (by rw [Fin.le_def]; omega), mul_zero]
-
-theorem mat_add_self (M : Matrix (Fin n) (Fin n) (ZMod 2)) : M + M = 0 := by
-  ext i j
-  exact CharTwo.add_self_eq_zero (M i j)
 
 theorem one_add_pow_two_pow (N : Matrix (Fin n) (Fin n) (ZMod 2)) (k : ℕ) :
     (1 + N) ^ 2 ^ k = 1 + N ^ 2 ^ k := by

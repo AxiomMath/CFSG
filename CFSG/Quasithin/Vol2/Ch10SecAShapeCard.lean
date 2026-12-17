@@ -2,68 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecAShape
 public import CFSG.Quasithin.Vol2.Ch10SecA1012Five
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10.SecA
 
 open CFSG.Assembly.LowTwoRank
-
-theorem card_statedSL (d : ℕ) (F : Type) [Field F] :
-    Nat.card ↥(StatedSL d F) = Nat.card (Matrix.SpecialLinearGroup (Fin d) F) :=
-  CFSG.Open.StatedAPI.card_statedSL d F
-
-theorem card_SL_three_pow {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 3) K) =
-      2 ^ (3 * n) * ((2 ^ (3 * n) - 1) * (2 ^ (2 * n) - 1)) := by
-  have := Fintype.ofFinite K
-  rw [Matrix.card_SL_field, Fin.prod_univ_three]
-  simp only [Fin.val_zero, pow_zero, Fin.val_one, pow_one, Fin.val_two]
-  rw [← Nat.card_eq_fintype_card, hK]
-  set q := 2 ^ n with hq
-  have hq1 : 1 ≤ q := Nat.one_le_two_pow
-  have hpos : 0 < q - 1 := by
-    have : 2 ≤ q := by
-      have h := Finite.one_lt_card (α := K)
-      rw [hK] at h
-      omega
-    omega
-  have h1 : q ^ 3 - q = q * (q ^ 2 - 1) := by
-    rw [Nat.mul_sub_one, show q * q ^ 2 = q ^ 3 by ring]
-  have h2 : q ^ 3 - q ^ 2 = q ^ 2 * (q - 1) := by
-    rw [Nat.mul_sub_one, show q ^ 2 * q = q ^ 3 by ring]
-  rw [h1, h2, show (q ^ 3 - 1) * (q * (q ^ 2 - 1)) * (q ^ 2 * (q - 1)) =
-      q ^ 3 * ((q ^ 3 - 1) * (q ^ 2 - 1)) * (q - 1) by ring, Nat.mul_div_cancel _ hpos, hq,
-    ← pow_mul, ← pow_mul, mul_comm n 3, mul_comm n 2]
-
-theorem card_Sp4_pow {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    Nat.card ↥(StatedSp 2 K) = 2 ^ (4 * n) * ((2 ^ (2 * n) - 1) * (2 ^ (4 * n) - 1)) := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp]
-  have hI : Finset.Icc 1 2 = {1, 2} := by decide
-  rw [hI, Finset.prod_pair (by norm_num), hK, ← pow_mul, ← pow_mul, ← pow_mul]
-  norm_num [mul_comm n]
-
-theorem card_SL_four_of_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 4) K) = 20160 := by
-  have := Fintype.ofFinite K
-  have hK' : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card, hK]
-  rw [Matrix.card_SL_field, hK']
-  simp [Fin.prod_univ_four]
-
-theorem card_SL_five_of_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 5) K) = 9999360 := by
-  have := Fintype.ofFinite K
-  have hK' : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card, hK]
-  rw [Matrix.card_SL_field, hK']
-  simp [Fin.prod_univ_five]
-
-theorem card_alt (n : ℕ) (hn : 2 ≤ n) :
-    Nat.card ↥(alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-
-theorem isSimpleGroup_alt {n : ℕ} (hn : 5 ≤ n) : IsSimpleGroup ↥(alternatingGroup (Fin n)) :=
-  alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hn)
 
 theorem isSimpleGroup_statedSL_two {n : ℕ} (hn : 3 ≤ n) :
     IsSimpleGroup ↥(StatedSL n (ZMod 2)) := by
@@ -72,10 +17,6 @@ theorem isSimpleGroup_statedSL_two {n : ℕ} (hn : 3 ≤ n) :
 
 theorem odd_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) :=
   Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.mpr ⟨even_two, by omega⟩) odd_one
-
-theorem three_dvd_two_pow_two_mul_sub_one (n : ℕ) : 3 ∣ 2 ^ (2 * n) - 1 := by
-  rw [pow_mul, show (2 : ℕ) ^ 2 = 4 by norm_num]
-  simpa using Nat.sub_one_dvd_pow_sub_one 4 n
 
 theorem ne_four_pow_sub_one_of_lt {a b c : ℕ} (hb : b < 2 ^ c) (hc : c < 2 * a) :
     b ≠ 4 ^ a - 1 := by

@@ -4,28 +4,13 @@ public import CFSG.LocalAnalysis.StandardType.GGE6KGLayerDefs
 import CFSG.Assembly.Subnormal
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-private theorem commutator_le_self {H : Type*} [Group H] (P : Subgroup H) : ⁅P, P⁆ ≤ P := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact P.mul_mem (P.mul_mem (P.mul_mem ha hb) (P.inv_mem ha)) (P.inv_mem hb)
-
-private theorem subnormal_subgroupOf_of_le {G : Type*} [Group G] {B L K : Subgroup G}
-    (hLK : L ≤ K) (h : (B.subgroupOf K).IsSubnormal) : (B.subgroupOf L).IsSubnormal := by
-  have h' : ((B.subgroupOf K).subgroupOf (L.subgroupOf K)).IsSubnormal := h.subgroupOf
-  let e : L.subgroupOf K ≃* L := Subgroup.subgroupOfEquivOfLe hLK
-  have h'' := h'.comap e.symm.toMonoidHom
-  convert h'' using 1
-  ext z
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom]
-  rfl
 
 theorem exists_largest_perfect_subgroup {H : Type*} [Group H] (X : Subgroup H) :
     ∃ E : Subgroup H, E ≤ X ∧ ⁅E, E⁆ = E ∧
@@ -66,9 +51,9 @@ theorem map_eq_of_largest_perfect {L' R : Type*} [Group L'] [Finite L'] [Group R
       exact Nat.find_min' hex ⟨P', hP'S, rfl⟩
     exact Subgroup.eq_of_le_of_card_ge hle' hcard
   have hcommS : ⁅P, P⁆ ∈ S := by
-    refine ⟨(commutator_le_self P).trans hPS.1, ?_⟩
+    refine ⟨(Subgroup.commutator_le_self P).trans hPS.1, ?_⟩
     simpa [Subgroup.map_commutator, hPS.2] using hER
-  have hPperf : ⁅P, P⁆ = P := hmin ⁅P, P⁆ hcommS (commutator_le_self P)
+  have hPperf : ⁅P, P⁆ = P := hmin ⁅P, P⁆ hcommS (Subgroup.commutator_le_self P)
   have hPE : P ≤ E := hmax P hPS.1 hPperf
   refine le_antisymm ?_ ?_
   · rw [Subgroup.map_le_iff_le_comap]
@@ -100,7 +85,7 @@ theorem eq_of_isComponentOf_of_le {H : Type*} [Group H] [Finite H] {C E J : Subg
     (hJE : J ≤ E) : J = E := by
   obtain ⟨hJC, hJsub, hJq⟩ := hJ
   have hJsubK : (J.subgroupOf C).IsSubnormal := hJsub.subgroupOf
-  have hKsub : (J.subgroupOf E).IsSubnormal := subnormal_subgroupOf_of_le hEC hJsubK
+  have hKsub : (J.subgroupOf E).IsSubnormal := subgroupOf_isSubnormal_of_le hEC hJsubK
   have hKsub' : CFSG.Open.IsSubnormal (J.subgroupOf E) ⊤ :=
     CFSG.Assembly.isSubnormal_iff_open.mp (CFSG.Assembly.IsSubnormal.of_mathlib hKsub)
   have hperfJ : Group.IsPerfect ↥J := ⟨hJq.1⟩

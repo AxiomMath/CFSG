@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch1Sec3L42Gen
 public import CFSG.Quasithin.Vol2.Ch1EightFourInit
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatM24
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115SporadicMathieu
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 

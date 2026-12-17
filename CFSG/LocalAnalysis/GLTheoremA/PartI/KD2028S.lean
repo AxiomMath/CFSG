@@ -7,6 +7,11 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporCard
 public import CFSG.Quasithin.Background.GoldschmidtListedSolv
 public import CFSG.Sporadic.Bridge.M22
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.B3Spor3Mathieu
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -110,13 +115,6 @@ private theorem Ae2.of_comm {G : Type*} [Group G] {σ t : G} (ht2 : t ^ 2 = 1) (
     rw [e]
     exact Subgroup.mem_zpowers_iff.mpr ⟨m, rfl⟩
 
-private theorem kds_isPGroup_two {G : Type*} [Group G] (T : Subgroup G) (h : ∀ g ∈ T, g ^ 2 = 1) :
-    IsPGroup 2 T := by
-  intro g
-  refine ⟨1, ?_⟩
-  show g ^ 2 = 1
-  exact Subtype.ext (by simpa using h g.1 g.2)
-
 private theorem kds_mem_normalizer {G : Type*} [Group G] (T : Subgroup G) {x : G} (hx : x ^ 3 = 1)
     (h : ∀ g ∈ T, x * g * x⁻¹ ∈ T) : x ∈ Subgroup.normalizer (T : Set G) := by
   rw [Subgroup.mem_set_normalizer_iff]
@@ -132,35 +130,6 @@ private theorem kds_mem_normalizer {G : Type*} [Group G] (T : Subgroup G) {x : G
       _ = g := by rw [hxxx, hxi]; simp
   rwa [e] at h2
 
-private theorem kds_comm_of_sq {L : Type} [Group L] (hZ3 : ∀ z ∈ Subgroup.center L, z ^ 3 = 1)
-    {g h : L} (hg : g ^ 2 = 1) (hh : h ^ 2 = 1)
-    (hm : (g : L ⧸ Subgroup.center L) * (h : L ⧸ Subgroup.center L) =
-      (h : L ⧸ Subgroup.center L) * (g : L ⧸ Subgroup.center L)) : g * h = h * g := by
-  have hgg : g * g = 1 := by rw [← sq]; exact hg
-  have hg' : g⁻¹ = g := inv_eq_of_mul_eq_one_right hgg
-  have hh' : h⁻¹ = h := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hh)
-  have hcz : g * h * g⁻¹ * h⁻¹ ∈ Subgroup.center L := by
-    rw [← QuotientGroup.eq_one_iff]
-    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    rw [hm]
-    group
-  set c := g * h * g⁻¹ * h⁻¹ with hc_def
-  have hcen : ∀ y : L, y * c = c * y := fun y => Subgroup.mem_center_iff.mp hcz y
-  have hc3 : c ^ 3 = 1 := hZ3 c hcz
-  have e1 : g * c * g⁻¹ = c := by rw [hcen g, mul_assoc, mul_inv_cancel, mul_one]
-  have e2 : g * c * g⁻¹ = h * g * h * g := by
-    have : g * c * g⁻¹ = g * g * (h * g⁻¹ * h⁻¹ * g⁻¹) := by rw [hc_def]; group
-    rw [this, hgg, one_mul, hg', hh']
-  have e3 : c⁻¹ = h * g * h * g := by
-    have : c⁻¹ = h * g * h⁻¹ * g⁻¹ := by rw [hc_def]; group
-    rw [this, hg', hh']
-  have hcc : c * c = 1 := mul_eq_one_iff_inv_eq.mpr (by rw [e3, ← e2, e1])
-  have hc1 : c = 1 := by
-    rw [pow_three, hcc, mul_one] at hc3
-    exact hc3
-  calc g * h = c * (h * g) := by rw [hc_def]; group
-    _ = h * g := by rw [hc1, one_mul]
-
 private def kdsHatT {L : Type} [Group L] (hZ3 : ∀ z ∈ Subgroup.center L, z ^ 3 = 1)
     (W : Subgroup (L ⧸ Subgroup.center L)) (hWc : ∀ w ∈ W, ∀ w' ∈ W, w * w' = w' * w) :
     Subgroup L where
@@ -168,7 +137,7 @@ private def kdsHatT {L : Type} [Group L] (hZ3 : ∀ z ∈ Subgroup.center L, z ^
   one_mem' := ⟨by rw [one_pow], by rw [QuotientGroup.mk_one]; exact W.one_mem⟩
   mul_mem' := by
     rintro a b ⟨ha2, ha⟩ ⟨hb2, hb⟩
-    have hab : Commute a b := kds_comm_of_sq hZ3 ha2 hb2 (hWc _ ha _ hb)
+    have hab : Commute a b := kd_comm_of_sq hZ3 ha2 hb2 (hWc _ ha _ hb)
     refine ⟨?_, ?_⟩
     · rw [hab.mul_pow, ha2, hb2, one_mul]
     · rw [QuotientGroup.mk_mul]
@@ -208,7 +177,7 @@ private theorem kds_hat {L : Type} [Group L] (hZ3 : ∀ z ∈ Subgroup.center L,
     have hmem : g₀ ^ 3 ∈ kdsHatT hZ3 W hWc := ⟨ht2, htW⟩
     rw [hbot, Subgroup.mem_bot] at hmem
     exact htne hmem
-  refine ⟨kdsHatT hZ3 W hWc, hT, kds_isPGroup_two _ (fun g hg => hg.1), ?_⟩
+  refine ⟨kdsHatT hZ3 W hWc, hT, kd_isPGroup_two _ (fun g hg => hg.1), ?_⟩
   refine kds_mem_normalizer _ hx ?_
   rintro g ⟨hg2, hgW⟩
   refine ⟨?_, ?_⟩
@@ -223,7 +192,7 @@ private theorem kds_of_comm_involution {G : Type} [Group G] {x g : G} (hg2 : g ^
   refine ⟨Subgroup.zpowers g, ?_, ?_, ?_⟩
   · rw [Ne, Subgroup.zpowers_eq_bot]
     exact hg1
-  · apply kds_isPGroup_two
+  · apply kd_isPGroup_two
     intro w hw
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg2,
@@ -253,7 +222,7 @@ private theorem kds_cycleType_three {n : ℕ} (hn : n ≤ 7) {σ : Perm (Fin n)}
     rcases (Nat.dvd_prime Nat.prime_three).1 hd with h | h <;> omega
   have hsum : σ.cycleType.sum ≤ n := by
     rw [sum_cycleType]
-    calc σ.support.card ≤ Fintype.card (Fin n) := Finset.card_le_univ _
+    calc σ.supportFinset.card ≤ Fintype.card (Fin n) := Finset.card_le_univ _
       _ = n := Fintype.card_fin n
   obtain ⟨k, hk⟩ : ∃ k, σ.cycleType = Multiset.replicate k 3 :=
     ⟨_, Multiset.eq_replicate_of_mem hall⟩
@@ -311,13 +280,6 @@ private theorem kds_ae2_alt67 {n : ℕ} (hn : n = 6 ∨ n = 7) {σ : alternating
 
 end Alt
 
-private theorem kds_exp_center {L : Type} [Group L] [Finite L]
-    (hZ : Nat.card (Subgroup.center L) = 3) : ∀ z ∈ Subgroup.center L, z ^ 3 = 1 := by
-  intro z hz
-  have h := congrArg Subtype.val (pow_card_eq_one' (G := ↥(Subgroup.center L)) (x := ⟨z, hz⟩))
-  rw [hZ] at h
-  simpa using h
-
 private theorem kds_bar_order {L : Type} [Group L] {x : L} (hx3 : orderOf x = 3)
     (hxZ : x ∉ Subgroup.center L) : orderOf (x : L ⧸ Subgroup.center L) = 3 := by
   have hxp : x ^ 3 = 1 := by rw [← hx3]; exact pow_orderOf_eq_one x
@@ -335,7 +297,7 @@ private theorem kds_hatAlt {L : Type} [Group L] [Finite L] {n : ℕ} (hn : n = 6
     exact kds_bar_order hx3 hxZ
   have h2 := Ae2.map e.symm (kds_ae2_alt67 hn hord)
   rw [MulEquiv.symm_apply_apply] at h2
-  exact kds_hat (kds_exp_center hZ) hxp h2
+  exact kds_hat (kdh_exp_center hZ) hxp h2
 
 private theorem kds_hatSix {L : Type} [Group L] [Finite L] (h : IsHatSix L) {x : L}
     (hx3 : orderOf x = 3) (hxZ : x ∉ Subgroup.center L) : KdsN x := by
@@ -346,28 +308,6 @@ private theorem kds_hatSeven {L : Type} [Group L] [Finite L] (h : IsHatSeven L) 
     (hx3 : orderOf x = 3) (hxZ : x ∉ Subgroup.center L) : KdsN x := by
   obtain ⟨-, hZ, ⟨e⟩⟩ := h
   exact kds_hatAlt (n := 7) (Or.inr rfl) hZ e hx3 hxZ
-
-private theorem kds_m22_centralizer
-    (s : ↥CFSG.Blueprint.NativeSporadic.M22) (hs : orderOf s = 3) :
-    Nat.card ↥(Subgroup.centralizer ({s} : Set ↥CFSG.Blueprint.NativeSporadic.M22)) = 36 := by
-  have hx : (s : Equiv.Perm (Fin 22)) ∈ CFSG.Blueprint.NativeSporadic.M22 := s.2
-  have hx3 : orderOf (s : Equiv.Perm (Fin 22)) = 3 := by
-    rw [Subgroup.orderOf_coe]
-    exact hs
-  obtain ⟨c, hc, hcard⟩ := CFSG.HardMathSupport.Solomon.Coordinator.B3S3.check_card_sound
-    CFSG.HardMathSupport.Solomon.Coordinator.B3S3.m22S3Data
-    CFSG.HardMathSupport.Solomon.Coordinator.rep_m22A
-    CFSG.HardMathSupport.Solomon.Coordinator.rep_m22B
-    Certificates.certificate13511.2.2.1 (s : Equiv.Perm (Fin 22)) hx hx3
-  have h36 : ∀ c < CFSG.HardMathSupport.Solomon.Coordinator.B3S3.m22S3Data.cases.size,
-      CFSG.HardMathSupport.Solomon.Coordinator.B3S3.m22S3Data.cases[c]!.card = 36 := by
-    decide +kernel
-  have key : Nat.card ↥((Subgroup.centralizer ({s} : Set ↥CFSG.Blueprint.NativeSporadic.M22)).map
-      CFSG.Blueprint.NativeSporadic.M22.subtype) =
-      Nat.card ↥(Subgroup.centralizer ({s} : Set ↥CFSG.Blueprint.NativeSporadic.M22)) :=
-    Subgroup.card_map_of_injective CFSG.Blueprint.NativeSporadic.M22.subtype_injective
-  rw [← key, CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_subtype]
-  exact hcard.trans (h36 c hc)
 
 private theorem kds_hatM22 {L : Type} [Group L] [Finite L]
     (h : IsHatMTwentyTwo L) {x : L} (hx3 : orderOf x = 3) (hxZ : x ∉ Subgroup.center L) :
@@ -382,7 +322,7 @@ private theorem kds_hatM22 {L : Type} [Group L] [Finite L]
     exact kds_bar_order hx3 hxZ
   have h2 : 2 ∣ Nat.card ↥(Subgroup.centralizer
       ({s} : Set ↥CFSG.Blueprint.NativeSporadic.M22)) := by
-    rw [kds_m22_centralizer s hs]
+    rw [kdh_m22_centralizer s hs]
     norm_num
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2 h2
   have ht' : orderOf (t : ↥CFSG.Blueprint.NativeSporadic.M22) = 2 := by
@@ -408,36 +348,13 @@ private theorem kds_hatM22 {L : Type} [Group L] [Finite L]
     have h'' := congrArg e.symm h'
     simp only [map_mul, hs_def, MulEquiv.apply_symm_apply, MulEquiv.symm_apply_apply] at h''
     exact h''
-  exact kds_hat (kds_exp_center hZ) hxp (Ae2.of_comm hu2 hu1 hxu)
+  exact kds_hat (kdh_exp_center hZ) hxp (Ae2.of_comm hu2 hu1 hxu)
 
 section Classical
 
 open Matrix
 
 variable {K : Type} [Field K]
-
-private theorem kds_exists_cube_root (K : Type) [Field K] [Finite K] (h3 : Nat.card K % 3 = 1) :
-    ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  have hdvd : 3 ∣ Nat.card Kˣ := by
-    rw [Nat.card_units K]
-    have : 0 < Nat.card K := Nat.card_pos
-    omega
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 hdvd
-  rw [orderOf_eq_prime_iff] at hg
-  refine ⟨(g : K), ?_, fun e => hg.2 (Units.ext e)⟩
-  rw [← Units.val_pow_eq_pow_val, hg.1, Units.val_one]
-
-private theorem kds_two_ne_zero_of_card (K : Type) [Field K] [Finite K] {q : ℕ}
-    (hq : Nat.card K = q ^ 2) (hodd : q % 2 = 1) : (2 : K) ≠ 0 := by
-  intro h2
-  let := Fintype.ofFinite K
-  have hchar : ringChar K = 2 := by
-    have : CharP K 2 := (CharP.charP_iff_prime_eq_zero Nat.prime_two).mpr (by simpa using h2)
-    exact ringChar.eq K 2
-  have hev := FiniteField.even_card_of_char_two hchar
-  rw [← Nat.card_eq_fintype_card, hq] at hev
-  have ho : q ^ 2 % 2 = 1 := Nat.odd_iff.mp (Nat.odd_iff.mpr hodd).pow
-  omega
 
 private theorem kds_card_sq (K : Type) [Field K] [Finite K] {q : ℕ} (hq : Nat.card K = q ^ 2) :
     ∃ p f : ℕ, Fact p.Prime ∧ CharP K p ∧ q = p ^ f := by
@@ -475,7 +392,7 @@ private def kdsGL (t : Matrix (Fin 3) (Fin 3) K) (h : t * t = 1) : GL (Fin 3) K 
 private theorem kds_slThree (K : Type) [Field K] [Finite K] (hK : Nat.card K % 3 = 1)
     (y : ↥(StatedSL 3 K)) (hy3 : orderOf y = 3) (hyZ : y ∉ Subgroup.center ↥(StatedSL 3 K)) :
     KdsN y := by
-  obtain ⟨ω, hω3, hω1⟩ := kds_exists_cube_root K hK
+  obtain ⟨ω, hω3, hω1⟩ := kd_exists_cube_root K hK
   obtain ⟨hxp, hns⟩ := kds_matrix_data hy3 hyZ
   have hy3' : y ^ 3 = 1 := by
     have := pow_orderOf_eq_one y
@@ -498,7 +415,7 @@ private theorem kds_slThree (K : Type) [Field K] [Finite K] (hK : Nat.card K % 3
       apply hz
       have h1' : (1 : Matrix (Fin 3) (Fin 3) K) + P * z * Q = 1 := h1
       simpa using h1'
-    · apply kds_isPGroup_two
+    · apply kd_isPGroup_two
       intro g hg
       obtain ⟨z, hz⟩ := Subgroup.mem_subgroupOf.mp hg
       apply Subtype.ext
@@ -536,8 +453,8 @@ private theorem kds_suThree (K : Type) [Field K] [Finite K] (q : ℕ) (hq : Nat.
     (hq3 : q % 3 = 2) (hqodd : q % 2 = 1) (y : ↥(StatedSU 3 q K)) (hy3 : orderOf y = 3)
     (hyZ : y ∉ Subgroup.center ↥(StatedSU 3 q K)) : KdsN y := by
   have hK : Nat.card K % 3 = 1 := by rw [hq, Nat.pow_mod, hq3]
-  obtain ⟨ω, hω3, hω1⟩ := kds_exists_cube_root K hK
-  have h2 : (2 : K) ≠ 0 := kds_two_ne_zero_of_card K hq hqodd
+  obtain ⟨ω, hω3, hω1⟩ := kd_exists_cube_root K hK
+  have h2 : (2 : K) ≠ 0 := kd_two_ne_zero_of_card K hq hqodd
   obtain ⟨hxp, hns⟩ := kds_matrix_data hy3 hyZ
   have hqe : q = 3 * (q / 3) + 2 := by omega
   obtain ⟨p, f, hp, hchar, hqf⟩ := kds_card_sq K hq
@@ -585,16 +502,6 @@ private theorem kds_suThree (K : Type) [Field K] [Finite K] (q : ℕ) (hq : Nat.
 
 end Classical
 
-private theorem kds_two_dvd_card {L : Type} [Group L] [Finite L]
-    (hQ : CFSG.Open.IsQuasisimple L) : 2 ∣ Nat.card L := by
-  by_contra h
-  have hodd : Odd (Nat.card L) := Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 h)
-  have : Group.IsSolvable L := CFSG.Milestones.odd_order_solvable hodd
-  obtain ⟨hc, hs⟩ := hQ
-  have : Nontrivial L := (QuotientGroup.mk'_surjective (Subgroup.center L)).nontrivial
-  have : Group.IsPerfect L := ⟨hc⟩
-  exact Group.IsPerfect.not_isSolvable L ‹_›
-
 private theorem kds_central {L : Type} [Group L] [Finite L] (h2 : 2 ∣ Nat.card L) {x : L}
     (hx : x ∈ Subgroup.center L) : KdsN x := by
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2 h2
@@ -641,18 +548,6 @@ private theorem kds_not_center {L M : Type} [Group L] [Group M] (e : L ≃* M) {
   apply e.injective
   simpa using h1
 
-private theorem kds_two_pow_mod_nine {i : ℕ} (h : 2 ^ i % 9 = 2 ∨ 2 ^ i % 9 = 5) :
-    i % 2 = 1 ∧ i % 3 ≠ 0 := by
-  have h6 : 2 ^ i % 9 = 2 ^ (i % 6) % 9 := by
-    conv_lhs => rw [← Nat.div_add_mod i 6, pow_add, pow_mul]
-    rw [Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  rw [h6] at h
-  have hcases : i % 6 = 0 ∨ i % 6 = 1 ∨ i % 6 = 2 ∨ i % 6 = 3 ∨ i % 6 = 4 ∨ i % 6 = 5 := by
-    omega
-  rcases hcases with h0 | h0 | h0 | h0 | h0 | h0 <;> rw [h0] at h <;> norm_num at h <;>
-    omega
-
 private theorem kds_suThree_odd {L : Type} [Group L] (hQ : CFSG.Open.IsQuasisimple L)
     (h : IsSUThreeExc L) (hnot : ¬ IsSUThreeTwoPow L) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (q : ℕ), Nat.card K = q ^ 2 ∧ q % 3 = 2 ∧
@@ -675,7 +570,7 @@ private theorem kds_suThree_odd {L : Type} [Group L] (hQ : CFSG.Open.IsQuasisimp
     rw [hp2] at hKc
     have hdq : q ∣ 2 ^ (m : ℕ) := ⟨q, by rw [← hKc, sq]⟩
     obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdq
-    obtain ⟨hi2, hi3⟩ := kds_two_pow_mod_nine hq9
+    obtain ⟨hi2, hi3⟩ := t112m_of_two_pow_mod_nine hq9
     have hi0 : i ≠ 0 := by
       rintro rfl
       norm_num at hodd

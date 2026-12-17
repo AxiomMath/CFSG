@@ -83,8 +83,8 @@ theorem cz_pair
     (e2 : sqrtCnt (cR i) (cR i) = sqrtCnt zCz (cR j))
     (e3 : (conjSet (cR i)).ncard = (conjSet (cR j)).ncard) :
     i ∈ ({1, 2, 5} : Finset (Fin 9)) ∨ (i = j ∧ i ∈ ({7, 8} : Finset (Fin 9))) := by
-  rw [(cz_sqrt hc i).1, (cz_sqrt hc j).2] at e1
-  rw [(cz_sqrt hc i).2, (cz_sqrt hc j).1] at e2
+  rw [(CCFacts.sqrt hc i).1, (CCFacts.sqrt hc j).2] at e1
+  rw [(CCFacts.sqrt hc i).2, (CCFacts.sqrt hc j).1] at e2
   rw [(cz_classes hc).2 i, (cz_classes hc).2 j] at e3
   exact ccPairTable i j e1 e2 e3
 
@@ -123,7 +123,7 @@ theorem smith_conj_classes
   · exact noSwap_of_D0_M φ hz2 h22 hφz DC inf_le_left inf_le_right (DC_comm hc) DC_normal
       (fun h => cR_not_mem_pCore (by norm_num) (by norm_num) (Subgroup.mem_inf.mp h).2)
       (hmin_C hc) (card_CXD hc) (card_ZD hc) (card_ZA hc) hg1 hg2
-  · obtain ⟨w, hwE, hw1, hwr, ⟨h, hh⟩, hfix⟩ := c3_facts hc
+  · obtain ⟨w, hwE, hw1, hwr, ⟨h, hh⟩, hfix⟩ := CCFacts.c3 hc
     exact noSwap_of_fixed_M φ hz2 h22 hwE hw1 hwr hh hfix hg1 hg2
 
 end CFSG.Sporadic.Co2Smith

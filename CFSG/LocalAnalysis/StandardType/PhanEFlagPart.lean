@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEFlagCut
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -94,7 +95,7 @@ private lemma q2cFPt_permRk_blockRev_diag {m : ℕ} {d : List ℕ} (hd : IsCut (
       have h1 := q2cFPt_blockRev_mem hd (by omega : b < d.length) hk
       rw [q2cFPt_blockRevI_apply]
       omega
-  rw [hset, q2cFPt_card_fin_lt (q2cFPt_le_last hd (by omega : b < d.length))]
+  rw [hset, q2cFM_card_fin_lt (q2cFPt_le_last hd (by omega : b < d.length))]
 
 private lemma q2cFPt_ge_of_diag {m : ℕ} {d : List ℕ} (hd : IsCut (m + 1) d)
     {σ : Equiv.Perm (Fin (m + 1))} (hσ : σ ∈ q2cFPt_prefixSub (m + 1) d)
@@ -114,7 +115,7 @@ private lemma q2cFPt_ge_of_diag {m : ℕ} {d : List ℕ} (hd : IsCut (m + 1) d)
     omega
   unfold permRk at h
   have hcardT : (Finset.univ.filter fun j : Fin (m + 1) => j.val < d.getD b 0).card =
-      d.getD b 0 := q2cFPt_card_fin_lt (q2cFPt_le_last hd (by omega))
+      d.getD b 0 := q2cFM_card_fin_lt (q2cFPt_le_last hd (by omega))
   have hcardS : (Finset.univ.filter fun j : Fin (m + 1) =>
       j.val < d.getD b 0 + r ∧ (σ j).val < d.getD b 0 + (blockSize d b - r)).card =
       d.getD b 0 := h

@@ -12,42 +12,6 @@ open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.RankThree.PartOne.KE
 
-theorem ggKGTl_conj_injective
-    {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n p : ℕ}
-    {E : Subgroup (twistedE6RootGroup K σ)} (F : TwE6Frame K σ n p E) :
-    Function.Injective (fun x : twistedE6RootGroup K σ =>
-      F.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K))
-        (x : ModGL TwistTag.E6.tag K) * F.g0) := by
-  intro x y h
-  have h' : baseChangeGL (algebraMap K (AlgebraicClosure K))
-      (x : ModGL TwistTag.E6.tag K) =
-      baseChangeGL (algebraMap K (AlgebraicClosure K))
-        (y : ModGL TwistTag.E6.tag K) := by
-    have := congrArg (fun z => F.g0 * z * F.g0⁻¹) h
-    simpa [mul_assoc] using this
-  exact Subtype.ext (baseChangeGL_injective (f := algebraMap K (AlgebraicClosure K)) h')
-
-theorem ggKGTl_conj_mul
-    {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n p : ℕ}
-    {E : Subgroup (twistedE6RootGroup K σ)} (F : TwE6Frame K σ n p E)
-    (a b : twistedE6RootGroup K σ) :
-    F.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K))
-        ((a * b : twistedE6RootGroup K σ) : ModGL TwistTag.E6.tag K) * F.g0 =
-      (F.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K))
-          (a : ModGL TwistTag.E6.tag K) * F.g0) *
-        (F.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K))
-          (b : ModGL TwistTag.E6.tag K) * F.g0) := by
-  rw [Subgroup.coe_mul, map_mul]
-  group
-
-theorem ggKGTl_conj_one
-    {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n p : ℕ}
-    {E : Subgroup (twistedE6RootGroup K σ)} (F : TwE6Frame K σ n p E) :
-    F.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K))
-        ((1 : twistedE6RootGroup K σ) : ModGL TwistTag.E6.tag K) * F.g0 = 1 := by
-  rw [Subgroup.coe_one, map_one]
-  group
-
 noncomputable def ggKGTl_pick
     {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {n p : ℕ}
     {E : Subgroup (twistedE6RootGroup K σ)}
@@ -98,7 +62,7 @@ noncomputable def ggKGTl_pi
     apply Subtype.ext
     apply ggKGTl_conj_injective F
     dsimp only
-    rw [ggKGTl_pick_spec, Subgroup.coe_one, ggKGTl_conj_one]
+    rw [ggKGTl_pick_spec, Subgroup.coe_one, ggKGTs_conj_one]
     simp only [Pi.zero_apply, zpow_zero]
     exact rootDiagUnit_one
   map_add' y y' := by
@@ -109,7 +73,7 @@ noncomputable def ggKGTl_pi
     apply Subtype.ext
     apply ggKGTl_conj_injective F
     dsimp only
-    rw [ggKGTl_pick_spec, Subgroup.coe_mul, ggKGTl_conj_mul, ggKGTl_pick_spec,
+    rw [ggKGTl_pick_spec, Subgroup.coe_mul, ggKGTs_conj_mul, ggKGTl_pick_spec,
       ggKGTl_pick_spec]
     rw [show (fun i => ζ ^ (y + y') i) =
         (fun i => ζ ^ y i) * (fun i => ζ ^ y' i) from by
@@ -144,8 +108,8 @@ theorem ggKGTl_pi_surjective
   let Ψ : ↥E →* ModGL TwistTag.E6.tag (AlgebraicClosure K) :=
     { toFun := fun x => F.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K))
         ((x : twistedE6RootGroup K σ) : ModGL TwistTag.E6.tag K) * F.g0
-      map_one' := ggKGTl_conj_one F
-      map_mul' := fun a b => ggKGTl_conj_mul F (a : twistedE6RootGroup K σ)
+      map_one' := ggKGTs_conj_one F
+      map_mul' := fun a b => ggKGTs_conj_mul F (a : twistedE6RootGroup K σ)
         (b : twistedE6RootGroup K σ) }
   have he : ((Additive.toMul e : ↥E) : twistedE6RootGroup K σ) ^ p = 1 :=
     ((F.mem_iff ((Additive.toMul e : ↥E) : twistedE6RootGroup K σ)).1

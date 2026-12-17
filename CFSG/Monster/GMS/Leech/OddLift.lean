@@ -3,6 +3,9 @@ module
 public import CFSG.Monster.GMS.Leech.Involutions
 public import CFSG.Monster.GMS.Facts.LeechOddPairs
 public import CFSG.Monster.GMS.Facts.Co1OddPairs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -61,21 +64,15 @@ theorem eq_one_of_odd_orderOf {q : G} (hq : q ∈ leechQ z) (hodd : Odd (orderOf
 
 theorem z_inv : z⁻¹ = z := inv_eq_of_mul_eq_one_right L.z_mul_self
 
-omit L in
-theorem conj_z {g : G} (hg : g ∈ Subgroup.centralizer ({z} : Set G)) : g * z * g⁻¹ = z := by
-  have := Subgroup.mem_centralizer_singleton_iff.mp hg
-  rw [mul_inv_eq_iff_eq_mul]
-  exact this
-
 theorem isLeechCentralLift_conj {t g : G} (h : IsLeechCentralLift z t)
     (hg : g ∈ Subgroup.centralizer ({z} : Set G)) : IsLeechCentralLift z (g * t * g⁻¹) := by
   obtain ⟨ht, h2, hQ, hcard, hnc⟩ := h
   refine ⟨mul_mem (mul_mem hg ht) (inv_mem hg), orderOf_conj_eq_two g h2, L.conj_not_mem hg hQ,
-    (card_inf_centralizer_conj hg t).trans hcard, ?_⟩
+    (natCard_centralizer_inf_conj hg t).trans hcard, ?_⟩
   intro c hc hcon
   apply hnc (g⁻¹ * c * g) (mul_mem (mul_mem (inv_mem hg) hc) hg)
   have hgz : g⁻¹ * z * g = z := by
-    have := conj_z (inv_mem hg)
+    have := conj_iota_eq (inv_mem hg)
     simpa using this
   calc g⁻¹ * c * g * t * (g⁻¹ * c * g)⁻¹ = g⁻¹ * (c * (g * t * g⁻¹) * c⁻¹) * g := by group
     _ = g⁻¹ * (g * t * g⁻¹ * z) * g := by rw [hcon]
@@ -124,7 +121,7 @@ theorem exists_Qconj_of_lift
       calc (g⁻¹ * p) * (t * z) * (g⁻¹ * p)⁻¹ = g⁻¹ * (p * (t * z) * p⁻¹) * g := by group
         _ = g⁻¹ * (g * t * g⁻¹) * g := by rw [hpx]
         _ = t := by group
-    have hzu : (g⁻¹ * p) * z * (g⁻¹ * p)⁻¹ = z := conj_z hu
+    have hzu : (g⁻¹ * p) * z * (g⁻¹ * p)⁻¹ = z := conj_iota_eq hu
     have h2 : (g⁻¹ * p) * t * (g⁻¹ * p)⁻¹ * z = t := by
       calc (g⁻¹ * p) * t * (g⁻¹ * p)⁻¹ * z
           = (g⁻¹ * p) * t * (g⁻¹ * p)⁻¹ * ((g⁻¹ * p) * z * (g⁻¹ * p)⁻¹) := by rw [hzu]

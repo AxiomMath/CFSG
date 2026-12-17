@@ -106,3 +106,72 @@ end VI
 end Suzuki
 end External
 end CFSG.BenderSuzuki
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.TwelveSigma
+open Subgroup
+
+public theorem _root_.CFSG.l2c_zpowers_cases {K : Type} [Group K] {u x : K} (hu : u ^ 3 = 1)
+    (hx : x ∈ zpowers u) : x = 1 ∨ x = u ∨ x = u * u := by
+  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
+  have h3 : u ^ (3 : ℤ) = 1 := by rw [zpow_ofNat, hu]
+  have hk : u ^ k = u ^ (k % 3) := by
+    conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
+    rw [zpow_add, zpow_mul, h3, one_zpow, mul_one]
+  have hr : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
+  rw [hk]
+  rcases hr with h | h | h <;> rw [h]
+  · left; simp
+  · right; left; simp
+  · right; right; rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.TwelveSigma
+
+namespace CFSG
+
+public theorem pow_mul_pow_self_of_mul_self {H : Type} [Group H] {x : H} (h : x * x = 1) (n : ℕ) :
+    x ^ n * x ^ n = 1 := by
+  have h2 : x ^ 2 = 1 := by rw [pow_two, h]
+  rw [← pow_add, show n + n = 2 * n from by ring, pow_mul, h2, one_pow]
+
+end CFSG
+
+namespace CFSG.Quasithin.AppendixH.H11
+
+public theorem _root_.CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.invol_conj_aux {G : Type*} [Group G] (t x : G) (ht : t * t = 1) :
+    t * (t * x * t⁻¹) * t⁻¹ = x := by
+  rw [show t * (t * x * t⁻¹) * t⁻¹ = (t * t) * x * (t * t)⁻¹ by group]
+  rw [ht]
+  simp
+
+end CFSG.Quasithin.AppendixH.H11
+
+namespace CFSG.LocalAnalysis.WeakClosure81.SzExcl
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.sevenTwelveMap_conj_sq_eq_one {Y : Type} [Group Y] {s c : Y} (hs : s * s = 1) :
+    (c⁻¹ * s * c) * (c⁻¹ * s * c) = 1 := by
+  calc (c⁻¹ * s * c) * (c⁻¹ * s * c) = c⁻¹ * (s * s) * c := by group
+    _ = 1 := by rw [hs]; group
+
+end CFSG.LocalAnalysis.WeakClosure81.SzExcl
+
+namespace CFSG.LocalAnalysis.WeakClosure81.SzExcl
+
+public theorem conj_ne_one {Y : Type} [Group Y] {s c : Y} (hs : s ≠ 1) :
+    c⁻¹ * s * c ≠ 1 := by
+  intro h
+  apply hs
+  have hconj : c * (c⁻¹ * s * c) * c⁻¹ = s := by group
+  rw [h] at hconj
+  simpa using hconj.symm
+
+end CFSG.LocalAnalysis.WeakClosure81.SzExcl
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22.KTab23cNine
+
+public theorem _root_.CFSG.Quasithin.Kleidman.VBEven.eq_one_of_conj_eq_one {G : Type} [Group G] {e g : G} (h : e * g * e⁻¹ = 1) :
+    g = 1 := by
+  calc g = e⁻¹ * (e * g * e⁻¹) * e := by group
+    _ = e⁻¹ * 1 * e := by rw [h]
+    _ = 1 := by group
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22.KTab23cNine

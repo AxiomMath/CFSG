@@ -39,7 +39,7 @@ private theorem card_hopfMultiplier_of_blueprint_PSL {X : Type} [Group X] {d n :
   obtain ⟨-, ⟨e⟩⟩ := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_native_models
     X .PSL d 2 n hm
   rw [Nat.card_congr e.toEquiv,
-    CFSG.RankThree.GF2n.Stroth80.card_generic_prod_exceptional,
+    GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional',
     CFSG.RankThree.GF2n.Stroth80.genericOrders_psl,
     CFSG.RankThree.GF2n.Stroth80.exceptionalOrders_psl_eq_one hn (by omega) hne]
   simp
@@ -51,7 +51,7 @@ private theorem card_hopfMultiplier_of_blueprint_PSU {X : Type} [Group X] {d n :
   obtain ⟨-, ⟨e⟩⟩ := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_native_models
     X .PSU d 2 n hm
   rw [Nat.card_congr e.toEquiv,
-    CFSG.RankThree.GF2n.Stroth80.card_generic_prod_exceptional,
+    GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional',
     show Multiplier.genericOrders .PSU d 2 n = (Nat.gcd d (2 ^ n + 1), 1) from rfl,
     exceptionalOrders_psu_our hn hd4]
   by_cases h : d = 6 ∧ n = 1

@@ -17,10 +17,6 @@ open CFSG.Quasithin.H13.HatC CFSG.Quasithin.H13.HatM
 
 variable {G : Type} [Group G]
 
-theorem blockU_comm {L : Subgroup G} (hL : IsShort2 L) {a b : G} (ha : a ∈ blockU L)
-    (hb : b ∈ blockU L) : a * b = b * a :=
-  Subgroup.mem_centralizer_iff.mp (hL.2.2.1.1 hb).2 a (hL.2.2.1.1 ha).1
-
 theorem conjU_eq_one_iff {L : Subgroup G} (g : ↥(Subgroup.normalizer (L : Set G))) :
     G2Rho.conjU L g = 1 ↔ (g : G) ∈ Subgroup.centralizer (blockU L : Set G) := by
   rw [Subgroup.mem_centralizer_iff]
@@ -36,14 +32,6 @@ theorem conjU_eq_one_iff {L : Subgroup G} (g : ↥(Subgroup.normalizer (L : Set 
     rw [← h1 u u.2]
     group
 
-theorem card_of_isHat {X : Type} [Group X] (hX : IsHat X ↥(alternatingGroup (Fin 6))) :
-    Nat.card X = 1080 := by
-  obtain ⟨-, hZ3, ⟨θ⟩⟩ := hX
-  have h1 := (Subgroup.center X).card_mul_index
-  rw [hZ3, Subgroup.index, Nat.card_congr θ.toEquiv, nat_card_alternatingGroup,
-    Nat.card_fin] at h1
-  exact h1.symm.trans (by decide)
-
 theorem exists_rho₀ [Finite G] (hE : HatA6Embed) {L : Subgroup G}
     (hH : CFSG.Quasithin.IsHatA6Block L) :
     Nat.card ↥Gam0 = 1080 ∧
@@ -53,7 +41,7 @@ theorem exists_rho₀ [Finite G] (hE : HatA6Embed) {L : Subgroup G}
       (∀ ℓ (hℓ : ℓ ∈ L), ρ ⟨ℓ, Subgroup.le_normalizer hℓ⟩ ∈ Gam0) ∧
       (∀ x ∈ Gam0, ∃ ℓ, ∃ hℓ : ℓ ∈ L, ρ ⟨ℓ, Subgroup.le_normalizer hℓ⟩ = x) ∧
       ∀ g, ρ g = 1 → (g : G) ∈ Subgroup.centralizer (blockU L : Set G) := by
-  have : IsMulCommutative ↥(blockU L) := ⟨⟨fun a b => Subtype.ext (blockU_comm hH.1 a.2 b.2)⟩⟩
+  have : IsMulCommutative ↥(blockU L) := ⟨⟨fun a b => Subtype.ext (AppC.blockU_comm_blockU hH.1 a.2 b.2)⟩⟩
   set φ : ↥L →* MulAut ↥(blockU L) :=
     (G2Rho.conjU L).comp (Subgroup.inclusion Subgroup.le_normalizer) with hφ
   have hker : φ.ker = CFSG.pCore 2 ↥L := by
@@ -82,7 +70,7 @@ theorem exists_rho₀ [Finite G] (hE : HatA6Embed) {L : Subgroup G}
   have hcard : Nat.card ↥Gam0 = 1080 := by
     rw [← he]
     exact (Subgroup.card_map_of_injective (CFSG.Quasithin.H.congrHom_injective e)).trans
-      (card_of_isHat hK)
+      (card_hat_six hK)
   refine ⟨hcard, (CFSG.Quasithin.H.congrHom e).comp (G2Rho.conjU L), e, fun g u => ?_,
     fun ℓ hℓ => ?_, fun x hx => ?_, fun g hg => ?_⟩
   · show e (G2Rho.conjU L g u) = e (G2Rho.conjU L g (e.symm (e u)))

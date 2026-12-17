@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.B610TwoOff
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -46,17 +47,6 @@ theorem burnsideB610_le_commutator_sup (D : NatData L V F) (h4 : ∃ s : Finset 
   rw [this]
   exact Subgroup.mul_mem_sup hl'L hker
 
-theorem burnsideB610_le_normalizer_commutator (hLV : L ≤ Subgroup.normalizer (V : Set G)) :
-    L ≤ Subgroup.normalizer ((⁅V, L⁆ : Subgroup G) : Set G) := by
-  intro l hl
-  have h1 : V.map (MulAut.conj l).toMonoidHom = V :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hLV hl)
-  have h2 : L.map (MulAut.conj l).toMonoidHom = L :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hl)
-  have h3 : (⁅V, L⁆ : Subgroup G).map (MulAut.conj l).toMonoidHom = ⁅V, L⁆ := by
-    rw [Subgroup.map_commutator, h1, h2]
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h3
-
 
 @[expose] def burnsideB610_stab (L V W : Subgroup G) (hV : IsElemAbelian 2 V)
     (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hLW : L ≤ Subgroup.normalizer (W : Set G))
@@ -85,7 +75,7 @@ theorem burnsideB610_le_normalizer_commutator (hLV : L ≤ Subgroup.normalizer (
     have e1 : g * (g⁻¹ * v * g) * g⁻¹ * (g⁻¹ * v * g)⁻¹ = v * (g⁻¹ * v * g)⁻¹ := by group
     rw [e1] at h1
     have hcomm : v * (g⁻¹ * v * g)⁻¹ = (g⁻¹ * v * g)⁻¹ * v :=
-      B2F.isElemAbelian_comm hV hv (V.inv_mem hv')
+      LocalAnalysis.RankThreeTheoremC.parity_comm hV hv (V.inv_mem hv')
     have e2 : g⁻¹ * v * g⁻¹⁻¹ * v⁻¹ = (v * (g⁻¹ * v * g)⁻¹)⁻¹ := by
       group
     rw [e2]
@@ -122,7 +112,7 @@ theorem burnsideB610_commutator_commutator_eq (hV : IsElemAbelian 2 V)
       have := hV.2 u (hUV huU)
       rwa [pow_two] at this
     have hwV : w ∈ V := hWU.trans hUV hwW
-    have hcomm : u * v = v * u := B2F.isElemAbelian_comm hV (hUV huU) hv
+    have hcomm : u * v = v * u := LocalAnalysis.RankThreeTheoremC.parity_comm hV (hUV huU) hv
     have e : l ^ 2 * v * (l ^ 2)⁻¹ * v⁻¹ = w := by
       have h1 : l ^ 2 * v * (l ^ 2)⁻¹ = l * (l * v * l⁻¹) * l⁻¹ := by
         simp only [pow_two]; group
@@ -165,7 +155,7 @@ theorem burnsideB610_commutator_commutator_eq (hV : IsElemAbelian 2 V)
   intro v hv l hl
   have h1 := (hLN hl).2 v⁻¹ (V.inv_mem hv)
   have hx : l * v⁻¹ * l⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp (hLV hl) _).mp (V.inv_mem hv)
-  have hcomm : v * (l * v⁻¹ * l⁻¹) = (l * v⁻¹ * l⁻¹) * v := B2F.isElemAbelian_comm hV hv hx
+  have hcomm : v * (l * v⁻¹ * l⁻¹) = (l * v⁻¹ * l⁻¹) * v := LocalAnalysis.RankThreeTheoremC.parity_comm hV hv hx
   have e : ⁅v, l⁆ = l * v⁻¹ * l⁻¹ * v⁻¹⁻¹ := by
     rw [inv_inv, ← hcomm]
     simp only [commutatorElement_def]
@@ -238,7 +228,7 @@ theorem burnsideB610_centralizes_of_act_eq_one (D : NatData L V F) (hV : IsElemA
     have hdV : d ∈ V := hUV hdU
     have huV : u ∈ V := hUV hu
     have hdx : x * d = d * x := Subgroup.mem_centralizer_iff.mp hdL x hx
-    have hdu : d * u = u * d := B2F.isElemAbelian_comm hV hdV huV
+    have hdu : d * u = u * d := LocalAnalysis.RankThreeTheoremC.parity_comm hV hdV huV
     have hxu : x * u⁻¹ * x⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp (hLV hx) _).mp (V.inv_mem huV)
     have e1 : (a : G) * ⁅u, x⁆ * (a : G)⁻¹ =
         ((a : G) * u * (a : G)⁻¹) * ((a : G) * (x * u⁻¹ * x⁻¹) * (a : G)⁻¹) := by
@@ -256,7 +246,7 @@ theorem burnsideB610_centralizes_of_act_eq_one (D : NatData L V F) (hV : IsElemA
         _ = d * u * (x * u⁻¹ * x⁻¹) * d⁻¹ := by rw [hdx']
         _ = u * d * (x * u⁻¹ * x⁻¹) * d⁻¹ := by rw [hdu]
         _ = u * (x * u⁻¹ * x⁻¹) := by
-          rw [mul_assoc u d, B2F.isElemAbelian_comm hV hdV hxu]; group
+          rw [mul_assoc u d, LocalAnalysis.RankThreeTheoremC.parity_comm hV hdV hxu]; group
         _ = ⁅u, x⁆ := by simp only [commutatorElement_def]; group
     calc (a : G) * ⁅u, x⁆ = ((a : G) * ⁅u, x⁆ * (a : G)⁻¹) * a := by group
       _ = ⁅u, x⁆ * a := by rw [e3]

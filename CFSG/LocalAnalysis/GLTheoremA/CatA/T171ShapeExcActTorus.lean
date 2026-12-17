@@ -111,7 +111,7 @@ private theorem exists_torus_char_interpolation
     _ = rootChar l α := by
         rw [hsum, rootChar_sum]
         refine Finset.prod_congr rfl fun k _ => ?_
-        rw [rootChar_zsmul]
+        rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
 
 
 section Unipotent

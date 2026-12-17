@@ -10,6 +10,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.OddTools
 public import CFSG.GH74.GLS.Stage2.Local.P34Main
 public import CFSG.GH74.GLS.Stage2.Local.P34S5A
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -96,23 +98,6 @@ theorem le_innSub_of_isPGroup_outer {Y : Type} [Group Y] (hout : IsPGroup 2 (Out
   have h3 : orderOf (q w) = 1 := Nat.dvd_one.1 (hcop ▸ Nat.dvd_gcd h1 h2)
   exact (QuotientGroup.eq_one_iff (N := inner Y) w).1 (orderOf_eq_one_iff.1 h3)
 
-theorem finite_mulAut_surv (Y : Type) [Group Y] [Finite Y] : Finite (MulAut Y) :=
-  Finite.of_injective (fun f : MulAut Y => (f : Y → Y)) fun _ _ h => MulEquiv.ext (congrFun h)
-
-theorem conj_injective_surv {Y : Type} [Group Y] (hc : center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have : g ∈ center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have hz := congrArg (fun φ : MulAut Y => φ z) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hz
-    calc z * g = g * z * g⁻¹ * g := by rw [hz]
-      _ = g * z := by group
-  rw [hc] at this
-  exact this
-
 theorem isSylowOf_of_map {K G : Type*} [Group K] [Group G] [Finite K] [Finite G] {p : ℕ}
     [Fact p.Prime] (f : K →* G) (hf : Function.Injective f) {P X : Subgroup K}
     (h : IsSylowOf p (P.map f) (X.map f)) : IsSylowOf p P X := by
@@ -129,11 +114,11 @@ theorem exists_sylow_three_of_sylCfgOf_outer {Y G : Type} [Group Y] [Finite Y] [
       P ≤ normalizer (W : Set G) := by
   obtain ⟨T, W, hcfg⟩ := h
   obtain ⟨P, hPT, hPinn, hPsyl⟩ := hcfg.syl
-  have hfin : Finite (MulAut Y) := finite_mulAut_surv Y
+  have hfin : Finite (MulAut Y) := quotFiniteMulAut Y
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set c : G →* MulAut Y := (MulAut.conj : Y →* MulAut Y).comp e.symm.toMonoidHom with hcdef
-  have hinj : Function.Injective c := (conj_injective_surv hc).comp e.symm.injective
+  have hinj : Function.Injective c := (conj_inj_of_center_bot hc).comp e.symm.injective
   have hrange : c.range = innSub Y := by
     ext a
     constructor

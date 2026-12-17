@@ -37,7 +37,7 @@ theorem oUpperTwo_sup_zpowers_eq {A : Subgroup G} {t : G} (hAodd : Odd (Nat.card
   · rw [S17.oUpperTwo_eq_closure]
     refine (Subgroup.closure_le _).mpr ?_
     rintro x ⟨hx, hxodd⟩
-    exact mem_of_odd_orderOf_of_mem_sup hP2 hPN hx hxodd
+    exact odd_mem_of_mem_sup_normalizer hP2 hPN hx hxodd
   · rw [S17.oUpperTwo_eq_closure]
     intro a ha
     exact Subgroup.subset_closure
@@ -85,7 +85,7 @@ theorem isComponentModO2_sup_pCoreOf_of_mem_calC_of_subgroup {N L : Subgroup G}
     Subgroup.normal_subgroupOf_of_le_normalizer hKN
   refine ⟨hAn, ?_⟩
   obtain ⟨e⟩ := hbar
-  exact CFSG.Quasithin.Vol2.Ch10.SecC.C10KH.isQuasisimple_of_open
+  exact Quasithin.B1Red.isQuasisimple_of_open
     (hL.2.2.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq
         (CFSG.LocalAnalysis.UniquenessCase.PartTwo.subgroupOf_pCoreOf_sup_eq_pCore_of_isSubnormal
@@ -169,7 +169,7 @@ theorem oUpperTwo_le_of_le_sup_pCoreOf {K N : Subgroup G} (hNK : N ≤ K)
   have hxS : x ∈ S17.oUpperTwo K := by
     rw [S17.oUpperTwo_eq_closure]
     exact Subgroup.subset_closure ⟨hxK, hxodd⟩
-  exact mem_of_odd_orderOf_of_mem_sup (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) hP
+  exact odd_mem_of_mem_sup_normalizer (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) hP
     (h hxS) hxodd
 
 theorem oUpperTwo_le_IOf_of_cases124 {M I A Dsub : Subgroup G}
@@ -382,7 +382,7 @@ theorem nineteen_eighteen (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A : Su
     intro hle
     exact h.hN.2 (hNmax.2 D.M D.maxLocal.1 hle).symm
   have hNne : pCoreOf 2 N ≠ ⊥ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC6.pCoreOf_ne_bot_of_isTwoLocal hNmax.1
+    PreuniquenessRankFour.Helpers.twoLocal_pCoreOf_ne_bot hNmax.1
   have hmaxY : ∀ Z : Subgroup G, Z ≤ D.M → Z = B ⊔ pCoreOf 2 Z → pCoreOf 2 Z ≠ ⊥ →
       calMOf Z ≠ {D.M} → Y ≤ Z → Z = Y :=
     fun Z hZM hZ hZne hZcal hYZ => h.hY.2 Z ⟨hZM, hZ, hZne, hZcal⟩ hYZ
@@ -410,11 +410,11 @@ theorem nineteen_eighteen (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L A : Su
   have hDsubH : Dsub ≤ H := by rw [h.hH]; exact le_sup_left
   have hDsubN : Dsub ≤ N := h.hD.1.1.le
   have hSubN : (Dsub.subgroupOf N).IsSubnormal :=
-    (CFSG.Quasithin.isSubnormal_iff_subgroupOf hDsubN).mp h.hD.1.1
+    (IsSubnormal.iff_subgroupOf hDsubN).mp h.hD.1.1
   have hSubH : (Dsub.subgroupOf H).IsSubnormal :=
     CFSG.GroupTheory.isSubnormal_subgroupOf_of_le hHN hSubN
   have hDsubSubH : CFSG.Open.IsSubnormal Dsub H :=
-    (CFSG.Quasithin.isSubnormal_iff_subgroupOf hDsubH).mpr hSubH
+    (IsSubnormal.iff_subgroupOf hDsubH).mpr hSubH
   have hO2norm : pCoreOf 2 H ≤ Subgroup.normalizer (Dsub : Set G) := by
     have : Group.IsNilpotent ↥(pCoreOf 2 H) :=
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).isNilpotent

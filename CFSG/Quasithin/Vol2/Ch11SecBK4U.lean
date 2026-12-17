@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.Quasithin.Vol2.Ch11G2Q8AutV
 public import CFSG.Quasithin.Vol2.Ch11SecBK4R
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -14,31 +15,6 @@ open scoped IsMulCommutative Pointwise
 namespace BK4
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup {A B : Subgroup G} (h : (A : Set G) * B = B * A) {g : G}
-    (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = g := by
-  let S : Subgroup G :=
-    { carrier := (A : Set G) * B
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        have hba : b * a' ∈ (B : Set G) * A := ⟨b, hb, a', ha', rfl⟩
-        rw [← h] at hba
-        obtain ⟨a'', ha'', b'', hb'', he⟩ := hba
-        refine ⟨a * a'', A.mul_mem ha ha'', b'' * b', B.mul_mem hb'' hb', ?_⟩
-        change a * a'' * (b'' * b') = a * b * (a' * b')
-        rw [show a * b * (a' * b') = a * (b * a') * b' by group, ← he]
-        group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, mul_one 1⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        have hba : b⁻¹ * a⁻¹ ∈ (B : Set G) * A := ⟨b⁻¹, B.inv_mem hb, a⁻¹, A.inv_mem ha, rfl⟩
-        rw [← h] at hba
-        change (a * b)⁻¹ ∈ (A : Set G) * B
-        rwa [mul_inv_rev] }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, mul_one a⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, one_mul b⟩)
-  obtain ⟨a, ha, b, hb, he⟩ := hle hg
-  exact ⟨a, ha, b, hb, he⟩
 
 theorem isSolvable_sup [Finite G] {D T : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hD : IsPGroup p D) (hT : IsPGroup 2 T) (hDT : (D : Set G) * T = T * D) :
@@ -57,7 +33,7 @@ theorem isSolvable_sup [Finite G] {D T : Subgroup G} {p : ℕ} (hp : p.Prime) (h
     rw [← Nat.card_prod]
     refine Nat.card_le_card_of_surjective (fun x : ↥D × ↥T => (⟨x.1 * x.2,
       Subgroup.mul_mem_sup x.1.2 x.2.2⟩ : ↥(D ⊔ T))) fun g => ?_
-    obtain ⟨d, hd, t, ht, he⟩ := exists_mul_of_mem_sup hDT g.2
+    obtain ⟨d, hd, t, ht, he⟩ := mem_sup_of_mul_comm hDT g.2
     exact ⟨(⟨d, hd⟩, ⟨t, ht⟩), Subtype.ext he⟩
   have hcard : Nat.card ↥(D ⊔ T) = p ^ a * 2 ^ b := by
     rw [← ha, ← hb]
@@ -68,7 +44,7 @@ theorem isSolvable_sup [Finite G] {D T : Subgroup G} {p : ℕ} (hp : p.Prime) (h
 
 theorem isSolvable_autOn {Y : Subgroup G} (V : Subgroup G) (hY : Group.IsSolvable Y) :
     Group.IsSolvable ↥(autOn Y V) :=
-  isSolvable_map _ (isSolvable_subgroupOf hY _)
+  H13.NQCat.T513P.isSolvable_map _ (isSolvable_subgroupOf hY _)
 
 variable {L V : Subgroup G}
 

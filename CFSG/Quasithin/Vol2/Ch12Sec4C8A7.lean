@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4C8E
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -79,15 +80,11 @@ theorem card_P₀ : Nat.card P₀ = 8 := by
     exact ⟨i, Subtype.ext (Subtype.ext hi.symm)⟩
   rw [← Nat.card_eq_of_bijective f hf, Nat.card_eq_fintype_card, Fintype.card_fin]
 
-theorem card_alt : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 theorem isPGroup_P₀ : IsPGroup 2 P₀ := IsPGroup.of_card (n := 3) (by rw [card_P₀]; norm_num)
 
 theorem not_dvd_index_P₀ : ¬ 2 ∣ P₀.index := by
   have h := P₀.card_mul_index
-  rw [card_P₀, card_alt] at h
+  rw [card_P₀, card_alt7] at h
   have h315 : P₀.index = 315 := by omega
   rw [h315]
   decide

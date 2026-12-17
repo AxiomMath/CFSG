@@ -25,15 +25,6 @@ private theorem exists_hom_zmodTwo {A : Type} [AddGroup A] (hc : ∀ a b : A, a 
 private theorem evenWeight_add_comm (a b : ↥(evenWeight 6)) : a + b = b + a :=
   Subtype.ext (add_comm a.1 b.1)
 
-private theorem evenWeight_add_self (a : ↥(evenWeight 6)) : a + a = 0 := by
-  apply Subtype.ext
-  funext i
-  have h : ∀ t : ZMod 2, t + t = 0 := by decide
-  exact h (a.1 i)
-
-private theorem mem_evenWeight_six {x : Fin 6 → ZMod 2} : x ∈ evenWeight 6 ↔ ∑ i, x i = 0 :=
-  Iff.rfl
-
 private def pairVec (i j : Fin 6) : ↥(evenWeight 6) :=
   ⟨fun l => (if l = i then 1 else 0) + (if l = j then 1 else 0), by
     rw [mem_evenWeight_six, Finset.sum_add_distrib]
@@ -112,7 +103,7 @@ theorem heart_eq_top_of_commutators {Y : Subgroup (alternatingGroup (Fin 6))}
   have hmem : ∀ x : ↥(evenWeight 6), x ∈ Ht ↔ (QuotientAddGroup.mk x : AltHeart 6) ∈ H :=
     fun _ => Iff.rfl
   obtain ⟨g, hgH, hgx₀⟩ :=
-    exists_hom_zmodTwo (A := ↥(evenWeight 6)) evenWeight_add_comm evenWeight_add_self Ht
+    exists_hom_zmodTwo (A := ↥(evenWeight 6)) evenWeight_add_comm H13.A6.ew_add_self Ht
       ((hmem x₀).not.2 hu₀)
   obtain ⟨c, hc⟩ := exists_dot_of_hom g
   have hone : ∑ i, c i = 0 := by

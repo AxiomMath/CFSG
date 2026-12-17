@@ -197,7 +197,7 @@ theorem mem_kerList_of_isRoot {α : Fin ReeTag.F4.tag.rank → ℤ} (hα : IsRoo
   obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq (Tag.rootCertificate_check Tag.F4) hα
   have hcheck := kerCheck_eq
   simp only [kerCheck, List.all_eq_true, List.mem_range] at hcheck
-  have h1 := hcheck k (by rwa [f4_roots_length] at hk)
+  have h1 := hcheck k (by rwa [AGLEmbeddingD2.Tits.MsideParabolicEscape.F4Adjoint.certRoots_length] at hk)
   rw [h3] at h1
   simp only [beq_self_eq_true, Bool.not_true, Bool.false_or, List.any_eq_true,
     beq_iff_eq] at h1

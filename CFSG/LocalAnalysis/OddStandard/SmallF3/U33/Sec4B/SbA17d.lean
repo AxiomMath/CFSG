@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17CosB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Pow
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Cnt
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL414c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -69,7 +71,7 @@ theorem l17_card_N_ge (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
       · exact homK
     · exact hTleC.trans centralizer_le_normalizer_zpowers
   have hlamN : lam ∈ normalizer ((zpowers rho : Subgroup G) : Set G) :=
-    mem_normalizer_zpowers_of_inv hlam2 hc.lam_rho
+    p0_mem_normalizer_zpowers_of_inv hlam2 hc.lam_rho
   have hzlam_le_N : zpowers lam ≤ N :=
     le_inf (Subgroup.zpowers_le.mpr hlamK) (Subgroup.zpowers_le.mpr hlamN)
   have hT1_le_N : closure ({t, om, lam} : Set G) ≤ N := by

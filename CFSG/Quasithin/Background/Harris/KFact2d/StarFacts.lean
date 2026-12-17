@@ -13,21 +13,6 @@ open CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_sup₂ {K A B : Subgroup G} (hA : K ≤ Subgroup.normalizer (A : Set G))
-    (hB : K ≤ Subgroup.normalizer (B : Set G)) : K ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ K, ∀ x ∈ A ⊔ B, g * x * g⁻¹ ∈ A ⊔ B := by
-    intro g hg x hx
-    have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom :=
-      sup_le (fun a ha => Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hA hg) a).mp ha))
-        (fun b hb => Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hB hg) b).mp hb))
-    exact hle hx
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun h => key g hg x h, fun h => ?_⟩
-  have := key g⁻¹ (K.inv_mem hg) _ h
-  simpa [mul_assoc] using this
-
 theorem normalizer_le_normalizer_zOf {X : Type} [Group X] {S : Subgroup X} {x : X}
     (hx : x ∈ Subgroup.normalizer (S : Set X)) : x ∈ Subgroup.normalizer (zOf S : Set X) := by
   have key : ∀ x ∈ Subgroup.normalizer (S : Set X), ∀ y ∈ zOf S, x * y * x⁻¹ ∈ zOf S := by
@@ -71,7 +56,7 @@ theorem star_sup_pCore (hQJ : pCoreOf 2 K ≤ kerIn N K) (hK0K : K0 ≤ K)
     have hdeq : d = ⟨k, hkK⟩ * ⟨q, hqK⟩ := Subtype.ext hkq.symm
     refine ⟨⟨k, hkK⟩, Subgroup.mem_subgroupOf.mpr hk, ?_⟩
     rw [hdeq, map_mul, hq1, mul_one]
-  · exact star_mono le_sup_left
+  · exact E2.E22N.plumb_star_mono le_sup_left
 
 theorem isSylowTwoOf_star_inf (hmp : MinParabolic K T N) (hK0 : K0 ∈ cComp K) :
     IsSylowTwoOf (E2.star N K T ⊓ E2.star N K K0) (E2.star N K K0) := by
@@ -98,7 +83,7 @@ theorem isSylowTwoOf_star_inf (hmp : MinParabolic K T N) (hK0 : K0 ∈ cComp K) 
       exact hy
     · intro hx
       exact ⟨⟨x, hx.2⟩, hx, rfl⟩
-  have hSyl := isSylowTwoOf_map_hom hS ρ
+  have hSyl := AGLEmbeddingD2.McLaughlin.isSylowTwoOf_map_hom' hS ρ
   rw [himage, hrange] at hSyl
   rw [← star_inf_T hmp.isSylow hK0.2.2.1 hKH]
   exact hSyl

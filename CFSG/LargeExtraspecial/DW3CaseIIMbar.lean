@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.DW3CaseI
 public import CFSG.LargeExtraspecial.DWCaseIIBAxis
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -91,7 +93,7 @@ theorem exists_apply_eq_of_surjective (_hA : MaxEA S A)
   have hU0 : U ≠ 0 := fun h => hu0 (congrArg Subtype.val h)
   have hV0 : V ≠ 0 := fun h => hv0 (congrArg Subtype.val h)
   have hmem : U ∉ (ZMod 2) ∙ (U + V) := by
-    rw [mem_span_singleton_iff_two]
+    rw [mem_span_singleton_iff]
     rintro (h | h)
     · exact hU0 h
     · exact hV0 (by
@@ -225,7 +227,7 @@ theorem card_stabilizer_eq (hA : MaxEA S A) (hM : S.M ≤ normalizer (A : Set G)
   have hcardMbar : Nat.card S.Mbar = 168 := by
     obtain ⟨e⟩ := nonempty_Mbar_mulEquiv_of_surjective hA hM hsurj
     rw [hw] at e
-    rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.H13.L619.card_GL32]
+    rw [Nat.card_congr e.toEquiv, card_GL_three_two]
   have hindex : (MulAction.stabilizer S.Mbar x).index = 7 := by
     rw [MulAction.index_stabilizer, ← Nat.card_coe_set_eq, horbit]
   have hmul : Nat.card (MulAction.stabilizer S.Mbar x) * 7 = 168 := by
@@ -265,7 +267,7 @@ theorem map_ne_of_noInvariantCompl (hA : MaxEA S A) (hM : S.M ≤ normalizer (A 
     CFSG.Quasithin.H13.L619.isSimpleGroup_GL_zmod_two (by norm_num)
   have : IsSimpleGroup S.Mbar := MulEquiv.isSimpleGroup e
   have hcardMbar : Nat.card S.Mbar = 168 := by
-    rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.H13.L619.card_GL32]
+    rw [Nat.card_congr e.toEquiv, card_GL_three_two]
   have hXcard : Nat.card (tsCompl S.q (S.clSub A)) = 8 := by
     refine card_tsCompl_eq_eight S.q_nondegenerate hB.1 (fun u hu => q_clSub hu)
       (fun b hb => hB.2 b hb) ?_

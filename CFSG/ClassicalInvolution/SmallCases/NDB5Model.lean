@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RSpLayer
 public import CFSG.ClassicalInvolution.RouteD.SCRTwinGenSp4
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,7 +11,7 @@ namespace CFSG.ClassicalInvolution.NDB.Model
 open CFSG.ClassicalInvolution.Models.SymplecticPairs
   CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerSp
 open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply mat_injective)
-open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 (QE r0 isQuasisimple_sl2)
+open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 (QE r0)
 open CFSG.RankThreeCoreUniqueness.Helpers (perfectResidualOf perfectResidual)
 open CFSG.Assembly.LowTwoRank
 open CFSG.ClassicalInvolution.RouteD.SCRSp4 (commute_longBlock_01 sq_neg_one_of_center_same
@@ -68,7 +69,7 @@ theorem perfectResidualOf_centralizer_u0 [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4
     (hlam : star lam * lam = -1) :
     perfectResidualOf (Subgroup.centralizer ({u0 F} : Set (StatedSp 2 F))) =
       (iota h2 hlam).range := by
-  have hq : CFSG.IsQuasisimple SL(2, F) := isQuasisimple_sl2 h4
+  have hq : CFSG.IsQuasisimple SL(2, F) := LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4
   have : Group.IsPerfect SL(2, F) := hq.1
   have hperf : Group.IsPerfect (iota h2 hlam).range := Group.IsPerfect.range (iota h2 hlam)
   refine le_antisymm ((perfectResidualOf_le_commutator _).trans
@@ -77,14 +78,6 @@ theorem perfectResidualOf_centralizer_u0 [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4
   rintro _ ⟨B, rfl⟩
   exact Subgroup.mem_centralizer_singleton_iff.mpr (iota_comm_u0 h2 hlam B)
 
-
-theorem zneg_ne_one (h2 : (2 : F) ≠ 0) : zneg F ≠ 1 := by
-  intro h
-  have h1 := congrArg (mat 2 F) h
-  rw [mat_zneg, map_one] at h1
-  have h00 := congrFun (congrFun h1 (Sum.inl 0)) (Sum.inl 0)
-  have h3 : (-1 : F) = 1 := by simpa using h00
-  exact h2 (by linear_combination -h3)
 
 theorem zneg_mem_range_iota (h2 : (2 : F) ≠ 0) (hlam : star lam * lam = -1) :
     zneg F ∈ (iota h2 hlam).range := by
@@ -144,7 +137,7 @@ theorem exists_iota_of_twin [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card
     simpa [mul_assoc] using this
   have hA₁ : longBlock F 2 k A * longBlock F 2 k A * (longInv F 2 k)⁻¹ ∈
       Subgroup.center (StatedSp 2 F) := by
-    refine CFSG.ClassicalInvolution.RouteD.SCRSL4.mem_center_of_conj (g := g) ?_
+    refine mem_center_of_conj (g := g) ?_
     have e : g * (longBlock F 2 k A * longBlock F 2 k A * (longInv F 2 k)⁻¹) * g⁻¹ =
         a * a * x⁻¹ := by
       rw [← hae, hA, hxg]
@@ -153,7 +146,7 @@ theorem exists_iota_of_twin [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card
     exact hsq
   have hA₂ : longBlock F 2 (Fin.rev k) A' * longBlock F 2 (Fin.rev k) A' * (longInv F 2 k)⁻¹ ∈
       Subgroup.center (StatedSp 2 F) := by
-    refine CFSG.ClassicalInvolution.RouteD.SCRSL4.mem_center_of_conj (g := g) ?_
+    refine mem_center_of_conj (g := g) ?_
     have e : g * (longBlock F 2 (Fin.rev k) A' * longBlock F 2 (Fin.rev k) A' *
         (longInv F 2 k)⁻¹) * g⁻¹ = a' * a' * x⁻¹ := by
       rw [← hae', hA', hxg]

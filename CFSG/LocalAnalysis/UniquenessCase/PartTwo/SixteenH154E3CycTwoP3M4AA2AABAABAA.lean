@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.A1bPGroups
 public import CFSG.Quasithin.Background.D2Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,26 +14,10 @@ open CFSG.Open CFSG.Quasithin Subgroup
 
 variable {W : Type} [CommGroup W]
 
-private theorem s16h_e3_CycTwo_inv_eq_self (hexp : ∀ w : W, w ^ 2 = 1) (a : W) : a⁻¹ = a := by
-  rw [inv_eq_iff_mul_eq_one, ← pow_two, hexp]
-
 private theorem s16h_e3_CycTwo_pow_three_eq_one {z : MulAut W} (hzord : orderOf z = 3) :
     z ^ 3 = 1 := by
   rw [← hzord]
   exact pow_orderOf_eq_one z
-
-private theorem s16h_e3_CycTwo_iter_three {z : MulAut W} (hz3 : z ^ 3 = 1) (x : W) :
-    z (z (z x)) = x := by
-  have h : (z ^ 3) x = x := by rw [hz3, MulAut.one_apply]
-  simpa [pow_succ, MulAut.mul_apply] using h
-
-private theorem s16h_e3_CycTwo_mul_z_mul {z : MulAut W} (hz3 : z ^ 3 = 1)
-    (hfpf : ∀ w : W, z w = w → w = 1) (x : W) :
-    x * z x * z (z x) = 1 := by
-  apply hfpf
-  have hiter : z (z (z x)) = x := s16h_e3_CycTwo_iter_three hz3 x
-  simp only [map_mul, hiter]
-  ac_rfl
 
 private theorem s16h_e3_CycTwo_mul_eq {z : MulAut W} (hz3 : z ^ 3 = 1)
     (hfpf : ∀ w : W, z w = w → w = 1) (hexp : ∀ w : W, w ^ 2 = 1) (x : W) :
@@ -50,27 +37,6 @@ private theorem s16h_e3_CycTwo_mul_eq' {z : MulAut W} (hz3 : z ^ 3 = 1)
   calc z x * z (z x) = (x * x) * (z x * z (z x)) := by rw [hxx, one_mul]
     _ = x * (x * z x * z (z x)) := by group
     _ = x := by rw [h, mul_one]
-
-private theorem s16h_e3_CycTwo_comm_of_rank {A : Subgroup (MulAut W)}
-    (hA : IsElemAbelianOfRank 3 2 ↥A) {g h : MulAut W} (hg : g ∈ A) (hh : h ∈ A) :
-    g * h = h * g := by
-  obtain ⟨e⟩ := hA
-  have h1 : (⟨g, hg⟩ * ⟨h, hh⟩ : ↥A) = ⟨h, hh⟩ * ⟨g, hg⟩ := by
-    apply e.injective
-    rw [map_mul, map_mul, mul_comm]
-  simpa using congrArg (fun a : ↥A => (a : MulAut W)) h1
-
-private theorem s16h_e3_CycTwo_card_of_rank {A : Subgroup (MulAut W)}
-    (hA : IsElemAbelianOfRank 3 2 ↥A) : Nat.card ↥A = 9 := by
-  obtain ⟨e⟩ := hA
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
-  decide
-
-private theorem s16h_e3_CycTwo_orbit_mul_stab [Finite W] [Finite (MulAut W)]
-    (K : Subgroup (MulAut W)) (w : W) :
-    (MulAction.orbit ↥K w).ncard * Nat.card (MulAction.stabilizer ↥K w) = Nat.card ↥K := by
-  rw [← MulAction.index_stabilizer, mul_comm]
-  exact Subgroup.card_mul_index _
 
 private def s16h_e3_CycTwo_line (z : MulAut W) (hz3 : z ^ 3 = 1)
     (hfpf : ∀ w : W, z w = w → w = 1) (hexp : ∀ w : W, w ^ 2 = 1) (u : W) :
@@ -93,17 +59,17 @@ private def s16h_e3_CycTwo_line (z : MulAut W) (hz3 : z ^ 3 = 1)
     rcases ha with ha | ha | ha | ha <;> rw [ha] <;>
       rcases hb with hb | hb | hb | hb <;> rw [hb]
     all_goals simp only [one_mul, mul_one, hsq, hab, hba, hac, hca,
-      s16h_e3_CycTwo_iter_three hz3 u]
+      z_cube_apply hz3 u]
     all_goals simp
   inv_mem' := by
     intro a ha
     change a⁻¹ = 1 ∨ a⁻¹ = u ∨ a⁻¹ = z u ∨ a⁻¹ = z (z u)
     rcases ha with ha | ha | ha | ha <;> rw [ha]
     · exact Or.inl inv_one
-    · rw [s16h_e3_CycTwo_inv_eq_self hexp u]; exact Or.inr (Or.inl rfl)
-    · rw [s16h_e3_CycTwo_inv_eq_self hexp (z u)]
+    · rw [inv_eq_self_of_exp hexp u]; exact Or.inr (Or.inl rfl)
+    · rw [inv_eq_self_of_exp hexp (z u)]
       exact Or.inr (Or.inr (Or.inl rfl))
-    · rw [s16h_e3_CycTwo_inv_eq_self hexp (z (z u))]
+    · rw [inv_eq_self_of_exp hexp (z (z u))]
       exact Or.inr (Or.inr (Or.inr rfl))
 
 private theorem s16h_e3_CycTwo_mem_line {z : MulAut W} (hz3 : z ^ 3 = 1)
@@ -122,7 +88,7 @@ private theorem s16h_e3_CycTwo_card_line {z : MulAut W} (hz3 : z ^ 3 = 1)
   have h4 : z (z u) ≠ u := by
     intro h
     have h' := congrArg z h
-    rw [s16h_e3_CycTwo_iter_three hz3 u] at h'
+    rw [z_cube_apply hz3 u] at h'
     exact hu (hfpf u h'.symm)
   have h5 : z (z u) ≠ z u := fun h => hu (hfpf u (z.injective h))
   have hset : (s16h_e3_CycTwo_line z hz3 hfpf hexp u : Set W) =
@@ -156,7 +122,7 @@ private theorem s16h_e3_CycTwo_ncard_triple {z : MulAut W} (hz3 : z ^ 3 = 1)
   have h4 : z (z x) ≠ x := by
     intro h
     have h' := congrArg z h
-    rw [s16h_e3_CycTwo_iter_three hz3 x] at h'
+    rw [z_cube_apply hz3 x] at h'
     exact hx (hfpf x h'.symm)
   have h5 : z (z x) ≠ z x := fun h => hx (hfpf x (z.injective h))
   have hA : x ∉ ({z x, z (z x)} : Set W) := by
@@ -300,8 +266,8 @@ private theorem s16h_e3_CycTwoP3M4AA2AABAABAA_caseB
     (hOrb : MulAction.orbit ↥E w = MulAction.orbit ↥E' w) :
     E = E' := by
   classical
-  have hcardE : Nat.card ↥E = 9 := s16h_e3_CycTwo_card_of_rank hE
-  have hcardE' : Nat.card ↥E' = 9 := s16h_e3_CycTwo_card_of_rank hE'
+  have hcardE : Nat.card ↥E = 9 := s16e_d5_card_L hE
+  have hcardE' : Nat.card ↥E' = 9 := s16e_d5_card_L hE'
   set O : Set W := MulAction.orbit ↥E w with hO
   have hOrb0 : MulAction.orbit ↥E w = MulAction.orbit ↥E' w := by rw [← hO]; exact hOrb
   have hOncard : O.ncard = 9 := by rw [hO]; exact hE9
@@ -731,7 +697,7 @@ theorem s16h_e3_CycTwoP3M4AA2AABAABAA_cover_of_nine
     have hos := s16h_e3_CycTwo_orbit_mul_stab (K := H) w
     have h9H : 9 ∣ Nat.card ↥H := by
       have := Subgroup.card_dvd_of_le hEsH
-      rwa [s16h_e3_CycTwo_card_of_rank hE] at this
+      rwa [s16e_d5_card_L hE] at this
     have h3stab : 3 ∣ Nat.card (MulAction.stabilizer ↥H w) := by
       by_contra hc
       have hcop : Nat.Coprime 9 (Nat.card (MulAction.stabilizer ↥H w)) := by

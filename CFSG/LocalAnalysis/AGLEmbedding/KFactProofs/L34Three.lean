@@ -4,8 +4,12 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.TorusLocal
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.L34Three
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
 public import CFSG.RankThree.PartOne.KS.ModelR
-public import Certificates.Certificate19767
-public import Certificates.Certificate19768
+import Certificates.Kernel.L34Outer.Glue
+import Certificates.Kernel.MaxD2.L34.Glue
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34OuterDefs
+public import Certificates.Data.L34InnerLocal
+public import Certificates.Data.L34OuterData
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
 
 public section
 
@@ -36,16 +40,11 @@ theorem nonempty_equiv_S_of_index {d : TauCeti.ValidLieTypeIndex}
   rw [hq2, hqe] at hm
   exact exact_model.2.2.2.1 K hm
 
-theorem autModel_S_R :
-    CFSG.Sporadic.SmallOddCore.AutModel S R := by
-  obtain ⟨e, he, -⟩ := full_automorphism_action
-  exact CFSG.RankThree.PartOne.autModel_of_conj_equiv S_le_R S_normal e he
-
 theorem exists_embedding_l34 {X : Type} [Group X] {K : Subgroup X}
     [K.Normal] (hC : Subgroup.centralizer (K : Set X) = ⊥) (θ : K ≃* S) :
     ∃ ι : X →* Equiv.Perm (Fin 42), Function.Injective ι ∧
       (∀ k : K, ι k = (θ k : Equiv.Perm (Fin 42))) ∧ ι.range ≤ R := by
-  have hmodel := autModel_S_R
+  have hmodel := GH74.GLS.IVK.l34_autModel
   refine ⟨hmodel.embed K θ, hmodel.embed_injective K θ hC, hmodel.embed_coe K θ, ?_⟩
   rintro _ ⟨x, rfl⟩
   exact hmodel.embed_mem K θ x
@@ -116,10 +115,6 @@ theorem l34InnerData_hS : ∀ j, TabRep (Certificates.MaxD2Perm.l34InnerData.gT.
     · exact tabRep_g₂
     · exact tabRep_g₃)
 
-theorem l34_inner_check :
-    Certificates.MaxD2Perm.check Certificates.MaxD2Perm.l34InnerData = true :=
-  Certificates.certificate19767
-
 theorem l34_inner_localData :
     ∃ R₀ : Subgroup (Equiv.Perm (Fin 42)), LocalData 3 2 2 6 S R₀ := by
   have h := localData_of_check (S := [g₁, g₂, g₃]) (D := Certificates.MaxD2Perm.l34InnerData) rfl
@@ -129,7 +124,7 @@ theorem l34_inner_localData :
       have h2 : Certificates.MaxD2Perm.l34InnerData.gT.size = 3 := rfl
       rw [h1, h2])
     (by rw [S_closure_eq]; exact card_S)
-    ⟨3, 0, by show (72 : ℕ) = 3 ^ 2 * (2 ^ 3 * 3 ^ 0); norm_num⟩ l34_inner_check
+    ⟨3, 0, by show (72 : ℕ) = 3 ^ 2 * (2 ^ 3 * 3 ^ 0); norm_num⟩ CertificateChecks.KernelMaxD2.L34.l34_check
   rwa [S_closure_eq] at h
 
 theorem kFactL34Inner :
@@ -206,7 +201,7 @@ theorem exists_pair_closure {G : Type*} [Group G] [Finite G] {A : Subgroup G}
     have := Subgroup.card_le_of_le hle
     rw [Nat.card_zpowers, hord, hcard] at this
     omega
-  obtain ⟨y, hy, hyx⟩ := IsConcreteLE.not_le_iff_exists.1 hne
+  obtain ⟨y, hy, hyx⟩ := not_le_iff_exists_mem_notMem.1 hne
   refine ⟨x, hx, y, hy, ?_⟩
   have hH : Subgroup.closure {x, y} ≤ A := by
     rw [Subgroup.closure_le]
@@ -341,7 +336,7 @@ theorem outer_model {D : Data} (facts : OuterFacts D)
       (∀ h ∈ H, h ∈ B ∧ ∃ y ∈ A, y ≠ 1 ∧
         h ∈ Subgroup.normalizer (Subgroup.zpowers y : Set (Equiv.Perm (Fin 42)))) ∧
       B ≤ Subgroup.closure H := by
-  obtain ⟨a, haA, haS⟩ := IsConcreteLE.not_le_iff_exists.1 hAS
+  obtain ⟨a, haA, haS⟩ := not_le_iff_exists_mem_notMem.1 hAS
   have hTB : L34T ≤ B := T_le_of_not_le_S facts.cardT facts.order3 hSB hBR (hAB haA)
     (hA3 a haA) haS
   have hAT : A ≤ L34T := fun x hx => facts.order3 x (hBR (hAB hx)) (hA3 x hx)
@@ -425,17 +420,13 @@ theorem one_le_pRank_zpowers {G : Type*} [Group G] [Finite G] {y : G} (hy3 : y ^
     _ = Nat.card B := hB.symm
     _ ≤ Nat.card G := Subgroup.card_le_card_group B
 
-theorem l34_outer_check :
-    CFSG.AGLEmbedding.L34Outer.OuterFacts Certificates.L34Outer.l34OuterData :=
-  Certificates.certificate19768
-
 theorem kFactL34Outer :
     KFactL34Outer := by
   intro d hd X _ _ K hKn hC ⟨e⟩ A hAe hA9 hAK
   have : K.Normal := hKn
   obtain ⟨θ⟩ := nonempty_equiv_S_of_index hd e
   obtain ⟨ι, hinj, hιK, hιR⟩ := exists_embedding_l34 hC θ
-  have facts := l34_outer_check
+  have facts := CertificateChecks.KernelL34Outer.outerFacts_l34
   have hSB : S ≤ ι.range := fun s hs => ⟨(θ.symm ⟨s, hs⟩ : K), by
     rw [hιK, MulEquiv.apply_symm_apply]⟩
   have hA'3 : ∀ x ∈ A.map ι, x ^ 3 = 1 := by

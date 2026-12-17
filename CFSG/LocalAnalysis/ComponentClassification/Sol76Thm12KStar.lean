@@ -33,7 +33,7 @@ theorem isKBalanced_of_central {N J M : Subgroup G} {t : G} (htN : t ∈ N)
     rw [SectionRank.pRank_eq_open_pRank_top, ← SectionRank.pRank_eq_pRank_top_subgroup]
     omega
   · have htY : t ∈ (oddTwoCoreIn N ⊔ twoLayerIn N) ⊓ coreActionKernel (solomonKStarOf N) :=
-      mem_inf.mpr ⟨mem_sup_left (mem_oddTwoCoreIn_of_central htN hcent ht),
+      mem_inf.mpr ⟨Subgroup.mem_sup_left (mem_oddTwoCoreIn_of_central htN hcent ht),
         mem_coreActionKernel_of_le_centralizer fun x hx =>
           mem_centralizer_singleton_iff.mpr (hcent x (solomonKStarOf_le N hx))⟩
     exact one_le_pRank_of_orderOf_eq_two (g := ⟨t, htY⟩) (by rw [Subgroup.orderOf_mk]; exact ht)

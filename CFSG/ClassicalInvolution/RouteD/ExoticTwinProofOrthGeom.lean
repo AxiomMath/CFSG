@@ -5,11 +5,8 @@ public import CFSG.ClassicalInvolution.RouteD.GapsOrthModel
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectBridge
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.RouteD.LocalTwinChain
 public import CFSG.ClassicalInvolution.RouteD.TypeEModel
 public import CFSG.LieType.Ree.SmallReeModelSchreier
@@ -37,6 +34,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
 
 public section
 
@@ -53,22 +53,6 @@ section Frames
 
 variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
 
-theorem mem_perp_iff_four (F : OFrame Q) {x : V} :
-    x ∈ F.perp ↔ polar Q x F.e₁ = 0 ∧ polar Q x F.f₁ = 0 ∧ polar Q x F.e₂ = 0 ∧
-      polar Q x F.f₂ = 0 := by
-  rw [Frame.mem_perp_iff, Frame.coords_apply]
-  constructor
-  · intro h
-    have h00 := congrFun (congrFun h 0) 0
-    have h01 := congrFun (congrFun h 0) 1
-    have h10 := congrFun (congrFun h 1) 0
-    have h11 := congrFun (congrFun h 1) 1
-    simp at h00 h01 h10 h11
-    exact ⟨h11, h00, h10, h01⟩
-  · rintro ⟨h1, h2, h3, h4⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [h1, h2, h3, h4]
-
 theorem span_le_perp_iff (F₀ F₁ : OFrame Q) :
     F₁.span ≤ F₀.perp ↔ ∀ X Y, polar Q (F₀.incl X) (F₁.incl Y) = 0 := by
   constructor
@@ -84,7 +68,7 @@ theorem span_le_perp_iff (F₀ F₁ : OFrame Q) :
 
 @[expose] noncomputable def sepPair (F : OFrame Q) (r : V) (hr : r ∈ F.perp) : HypPair Q :=
   HypPair.ofPolarEqOne (e := F.f₁) (h := F.e₁ + r) F.Q_f₁ (by
-    have h := (mem_perp_iff_four F).mp hr
+    have h := (Gaps.mem_perp_frame_iff F).mp hr
     rw [polar_add_right, F.polar_f₁_e₁, polar_comm, h.2.1]
     simp)
 
@@ -97,7 +81,7 @@ theorem sepPair_f (F : OFrame Q) {r : V} (hr : r ∈ F.perp) :
   P := sepPair F r hr
   P' := F.P'
   orth := by
-    have h := (mem_perp_iff_four F).mp hr
+    have h := (Gaps.mem_perp_frame_iff F).mp hr
     refine ⟨?_, ?_, ?_, ?_⟩
     · rw [sepPair_e]; exact F.polar_f₁_e₂
     · rw [sepPair_e]; exact F.polar_f₁_f₂
@@ -159,7 +143,7 @@ theorem exists_aniso_perp (hQ : (polarBilin Q).Nondegenerate) (hdim : 9 ≤ Modu
   obtain ⟨r, hr, hQr⟩ := hQ'
   refine ⟨r, ⟨hr.1.1, ?_⟩, hQr⟩
   show r ∈ F₁.perp
-  rw [mem_perp_iff_four]
+  rw [Gaps.mem_perp_frame_iff]
   have a1 := HypPair.mem_perp.mp hr.1.2
   have a2 := HypPair.mem_perp.mp hr.2
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -190,13 +174,13 @@ theorem sepFrame_span_le (F₀ F₁ : OFrame Q) (h : F₁.span ≤ F₀.perp) {r
     (Submodule.smul_mem _ _ g4)
 
 theorem Q_e_add (F : OFrame Q) {r : V} (hr : r ∈ F.perp) : Q (F.e₁ + r) = Q r := by
-  have h := (mem_perp_iff_four F).mp hr
+  have h := (Gaps.mem_perp_frame_iff F).mp hr
   rw [QuadraticMap.map_add Q, F.Q_e₁, polar_comm, h.1]
   ring
 
 theorem polar_sepFrame (F : OFrame Q) {r : V} (hr : r ∈ F.perp) :
     polar Q F.e₁ (sepFrame F r hr).f₁ = - Q r := by
-  have h := (mem_perp_iff_four F).mp hr
+  have h := (Gaps.mem_perp_frame_iff F).mp hr
   show polar Q F.e₁ (F.e₁ + r - Q (F.e₁ + r) • F.f₁) = - Q r
   rw [polar_sub_right, polar_add_right, polar_smul_right_eq, F.polar_e₁_e₁, F.polar_e₁_f₁,
     polar_comm, h.1, Q_e_add F hr]
@@ -235,16 +219,6 @@ section Twin
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {Q : QuadraticForm K V}
 
-omit [FiniteDimensional K V] in
-theorem span_le_perp_of_negSpace (hodd : Odd (Nat.card K)) {F₀ F₁ : OFrame Q}
-    (h : ∀ x ∈ negSpace (F₀.La (-1)), ∀ y ∈ negSpace (F₁.La (-1)), polar Q x y = 0) :
-    F₁.span ≤ F₀.perp := by
-  have h2 := IsFundamental.two_ne_zero_of_odd hodd
-  rw [span_le_perp_iff]
-  intro X Y
-  exact h _ (by rw [negSpace_La_neg_one h2]; exact ⟨X, rfl⟩) _
-    (by rw [negSpace_La_neg_one h2]; exact ⟨Y, rfl⟩)
-
 theorem twin_same_involution (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nondegenerate)
     (hdim : 9 ≤ Module.finrank K V) {R₀ R₁ : Subgroup (V ≃ₗ[K] V)} {i₀ i₁ : V ≃ₗ[K] V}
     (h₀ : IsFundamental Q R₀ i₀) (h₁ : IsFundamental Q R₁ i₁)
@@ -256,7 +230,7 @@ theorem twin_same_involution (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nond
   exfalso
   obtain ⟨F₀, rfl, rfl⟩ := h₀
   obtain ⟨F₁, rfl, rfl⟩ := h₁
-  have hsp : F₁.span ≤ F₀.perp := span_le_perp_of_negSpace hodd horth
+  have hsp : F₁.span ≤ F₀.perp := Gaps.span_le_perp_of_orth hodd horth
   obtain ⟨r, hr, hQr⟩ := exists_aniso_perp hQ hdim F₀ F₁ hsp
   have hGsp := sepFrame_span_le F₀ F₁ hsp hr.1 hr.2
   obtain ⟨hne1, hne0⟩ := sepFrame_ne_fixed h2 F₀ F₁ hsp hr.2 hQr
@@ -289,7 +263,7 @@ theorem commuting_same_involution (hodd : Odd (Nat.card K)) (hdim : Module.finra
   exfalso
   obtain ⟨F₀, rfl, rfl⟩ := h₀
   obtain ⟨F₁, rfl, rfl⟩ := h₁
-  have hsp : F₁.span ≤ F₀.perp := span_le_perp_of_negSpace hodd horth
+  have hsp : F₁.span ≤ F₀.perp := Gaps.span_le_perp_of_orth hodd horth
   have h4 := CFSG.ClassicalInvolution.ModelFacts.finrank_perp_add_four F₀
   have := Submodule.finrank_mono hsp
   rw [F₁.finrank_span] at this
@@ -341,7 +315,7 @@ theorem card_le_four_of_commuting (hodd : Odd (Nat.card K)) (hdim : Module.finra
     have hjk : j ≠ k := fun e => hne (by rw [e])
     rcases orth_or_twin hodd (show IsFundamental Q (F j) (ι j) from ⟨Fr j, hFr1 j, hFr2 j⟩)
       (show IsFundamental Q (F k) (ι k) from ⟨Fr k, hFr1 k, hFr2 k⟩) (hcomm j k hjk) with h | h
-    · refine span_le_perp_of_negSpace hodd ?_
+    · refine Gaps.span_le_perp_of_orth hodd ?_
       rw [← hFr2 j, ← hFr2 k]
       exact h
     · exact absurd h.symm hne
@@ -401,9 +375,37 @@ theorem twinFamily_le_two_of_noOrth (hodd : Odd (Nat.card K))
   · exfalso
     obtain ⟨F₀, rfl, rfl⟩ := h₀
     obtain ⟨F₁, rfl, rfl⟩ := h₁
-    exact hNo F₀ F₁ (span_le_perp_of_negSpace hodd horth)
+    exact hNo F₀ F₁ (Gaps.span_le_perp_of_orth hodd horth)
   · exact heq
 
 end Twin
 
 end CFSG.ClassicalInvolution.RouteD.Exotic
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.S28
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+open CFSG.ClassicalInvolution.Generic
+open CFSG.Assembly.LowTwoRank
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Spin
+open CFSG.ClassicalInvolution.RouteD
+open CFSG.ClassicalInvolution.RouteD.Exotic
+open CFSG.ClassicalInvolution.RouteD.Gaps (fundSet)
+open scoped MatrixGroups commutatorElement
+variable {p : ℕ} {f : ℕ} [Fact p.Prime]
+
+public theorem fund_noncentral_center {t : StatedLieTag} {n : ℕ} (hfund : Generic.IsFundTag t)
+    (hadm : StatedLieAdmissible t n p f) (hnA1 : ¬ (t = .PSL ∧ n = 2)) :
+    ∀ R ∈ fundamentalSubgroups t (modelUniv t n p f Fact.out).D, ∀ r ∈ R,
+      r ∈ Subgroup.center (modelUniv t n p f Fact.out).K → r = 1 := fun R hR r hr hrc =>
+  Gaps.fundNoncentral p t n f hfund hadm hnA1 R hR r hr fun y => by
+    have h1 := Subgroup.mem_center_iff.mp hrc y
+    rw [← h1]
+    simp
+
+end CFSG.ClassicalInvolution.Asc77.S28

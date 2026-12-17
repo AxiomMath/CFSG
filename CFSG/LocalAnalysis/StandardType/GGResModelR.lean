@@ -11,11 +11,6 @@ open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l05nMR_rowSeven_le_nonLevi {G : Type} [Group G] {p : ℕ} {J X : Subgroup G}
-    (h : GGResRowAt ggRowSeven p J X) : GGResRowAt ggRowNonLevi p J X := by
-  obtain ⟨a, c, ha, hc, hJ, hX, hr⟩ := h
-  exact ⟨a, c, ha, hc, hJ, hX, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hr))))⟩
-
 theorem ggResModelInputR_of_tbjR (hJ : GGTBJInputR)
     (hX : ∀ (G : Type) [Group G] [Finite G] (p : ℕ) (B Bs : Subgroup G) (x : G)
       (L D J : Subgroup G) (y : G) (K : Subgroup G), GGResHyp p B Bs x L D J y K →
@@ -39,8 +34,8 @@ theorem ggResModelInputR_of_tbjR (hJ : GGTBJInputR)
         · exact Or.inr (Or.inl (ggResLeviDatumLE3_of_sides_conj hp2 hL3 (Or.inr hK3)))
         · exact Or.inr (Or.inr (Or.inr (Or.inr hNK)))
       · exact Or.inr (Or.inr (Or.inr (Or.inl hNL)))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (l05nMR_rowSeven_le_nonLevi hSK))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl (l05nMR_rowSeven_le_nonLevi hSL))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (l05nSd_rowSeven_le_nonLevi hSK))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl (l05nSd_rowSeven_le_nonLevi hSL))))
 
 end CFSG.StandardType
 

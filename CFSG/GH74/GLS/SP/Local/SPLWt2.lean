@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.SP.Local.SPLWt1
 public import CFSG.Walter.W67.W2Cor32A
 public import CFSG.GH74.GLS.SP.Local.SPLAbel
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -33,17 +34,17 @@ variable [Finite G] (D : SPLNot3 G)
 omit [Finite G] in
 theorem X₂_card (h3 : SPL3M2 D) : Nat.card ↥D.X₂ = D.q := by
   show Nat.card ↥(conjBy D.t D.X₁) = D.q
-  rw [card_conjBy]; exact h3.X₁_card
+  rw [Stage4.Rest.card_conjBy']; exact h3.X₁_card
 
 omit [Finite G] in
 theorem X₃_card (h3 : SPL3M2 D) : Nat.card ↥D.X₃ = D.q := by
   show Nat.card ↥(conjBy D.a D.Y₁) = D.q
-  rw [card_conjBy]; exact h3.Y₁_card
+  rw [Stage4.Rest.card_conjBy']; exact h3.Y₁_card
 
 omit [Finite G] in
 theorem X₄_card (h3 : SPL3M2 D) : Nat.card ↥D.X₄ = D.q := by
   show Nat.card ↥(conjBy D.w₁ D.X₃) = D.q
-  rw [card_conjBy]; exact X₃_card D h3
+  rw [Stage4.Rest.card_conjBy']; exact X₃_card D h3
 
 omit [Finite G] in
 theorem X₂_eab (h3 : SPL3M2 D) : IsEAb D.p D.X₂ := isEAb_conjBy h3.X₁_eab D.t
@@ -98,7 +99,7 @@ theorem X₄_inf_R₁ (h3 : SPL3M2 D) (hR : SPLR₁ D) : D.X₄ ⊓ D.R₁ = ⊥
     · intro hr
       have := hR.normal x⁻¹ (Subgroup.inv_mem _ (D.X₄_le_P hx)) _ hr
       simpa [mul_assoc] using this
-  have h := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer (A := D.R₁) (B := D.X₄) hnorm
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := D.R₁) (B := D.X₄) hnorm
   rw [hP, hR.card, X₄_card D h3] at h
   have hq : 0 < D.q ^ 4 := by
     have := h3.X₁_card ▸ (Nat.card_pos : 0 < Nat.card ↥D.X₁)

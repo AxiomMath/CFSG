@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddGap7ModelAlg
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddGap7SqA
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddThreeA
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -76,7 +80,7 @@ theorem conj_eq_self (hy : Hyp S ρ) {q z : G} (hq : q ∈ Qv ρ) (hz : z ∈ Zv
 
 theorem Zv_comm (hy : Hyp S ρ) {z z' : G} (hz : z ∈ Zv ρ) (hz' : z' ∈ Zv ρ) :
     z * z' = z' * z :=
-  comm_of_mem_isElemAbelian (isElemAbelian_Zv hy.hA ρ) hz hz'
+  ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (isElemAbelian_Zv hy.hA ρ) hz hz'
 
 theorem Zv_sq (hy : Hyp S ρ) {z : G} (hz : z ∈ Zv ρ) : z * z = 1 := by
   rw [← pow_two]
@@ -91,7 +95,7 @@ theorem Vn_le_Wn (hy : Hyp S ρ) {δ : Geo H M} (hδ : δ ∈ nbrs ρ) : Vn δ �
 
 theorem Vn_comm (hy : Hyp S ρ) {δ : Geo H M} {v v' : G} (hv : v ∈ Vn δ) (hv' : v' ∈ Vn δ) :
     v * v' = v' * v :=
-  comm_of_mem_isElemAbelian (isElemAbelian_Vn hy.hA hy.hb δ) hv hv'
+  ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (isElemAbelian_Vn hy.hA hy.hb δ) hv hv'
 
 theorem Vn_sq (hy : Hyp S ρ) {δ : Geo H M} {v : G} (hv : v ∈ Vn δ) : v * v = 1 := by
   rw [← pow_two]
@@ -130,11 +134,11 @@ theorem comm_mul_inv_mem_Yv (hy : Hyp S ρ) {δ : Geo H M} (hδ : δ ∈ nbrs ρ
     inv_mul_mem_of_relIndex_two (Sit43.relIndex_Qv_edge hy.hA hy.hρ hδ) hxe hxe' hxQ hxQ'
   have hcW : x⁻¹ * x' ∈ Wn ρ := (Wn ρ).mul_mem ((Wn ρ).inv_mem hx) hx'
   have hY : ⁅x⁻¹ * x', v⁆ ∈ Yv δ := hy.comm_mem_Yv_of_mem_Qv' hδ hcW hc hv
-  have hYZ : ⁅x⁻¹ * x', v⁆ ∈ Zv ρ := Yv_le_Zv (nbrs_symm hδ) hY
+  have hYZ : ⁅x⁻¹ * x', v⁆ ∈ Zv ρ := Yv_le_Zv (S42B1.nbrs_symm hδ) hY
   have e : ⁅x', v⁆ = ⁅x⁻¹ * x', v⁆ * ⁅x, v⁆ := by
     have e1 : x' = x * (x⁻¹ * x') := by group
     conv_lhs => rw [e1]
-    rw [comm_mul_left_eq, hy.cen hxQρ hYZ, mul_inv_cancel_right]
+    rw [commutatorElement_mul_left', hy.cen hxQρ hYZ, mul_inv_cancel_right]
   rw [e, mul_inv_rev, mul_inv_cancel_left]
   exact (Yv δ).inv_mem hY
 
@@ -142,7 +146,7 @@ theorem mem_Zv_of_comm_mem_Yv (hy : Hyp S ρ) {δ : Geo H M} (hδ : δ ∈ nbrs 
     (hxW : x ∈ Wn ρ) (hxQ : x ∉ Qv δ) {v : G} (hv : v ∈ Vn δ) (hvx : ⁅v, x⁆ ∈ Yv δ) :
     v ∈ Zv ρ := by
   have hδv := hy.vtype_nbr hδ
-  have hρδ : ρ ∈ nbrs δ := nbrs_symm hδ
+  have hρδ : ρ ∈ nbrs δ := S42B1.nbrs_symm hδ
   have hxQρ := hy.Wn_le_Qv hxW
   have hxC : x ∈ stab δ ⊓ Subgroup.centralizer (Yv δ : Set G) :=
     Sit43.Qv_le_centralizer_Yv hy.hA hρδ hxQρ
@@ -153,7 +157,7 @@ theorem mem_Zv_of_comm_mem_Yv (hy : Hyp S ρ) {δ : Geo H M} (hδ : δ ∈ nbrs 
     hy.comm_mem_of_mem_Qv (hy.Vn_le_Wn hδ hw) hxQρ
   have hfmul : ∀ a ∈ Vn δ, ∀ b ∈ Vn δ, ⁅a * b, x⁆ = ⁅a, x⁆ * ⁅b, x⁆ := by
     intro a ha b hb
-    rw [comm_mul_left_eq, hy.conj_eq_self (hy.Wn_le_Qv (hy.Vn_le_Wn hδ ha)) (hf b hb),
+    rw [commutatorElement_mul_left', hy.conj_eq_self (hy.Wn_le_Qv (hy.Vn_le_Wn hδ ha)) (hf b hb),
       hy.Zv_comm (hf b hb) (hf a ha)]
   let R : Subgroup G :=
     { carrier := {r | r ∈ Zv ρ ∧ ∃ w ∈ Vn δ, ⁅w, x⁆⁻¹ * r ∈ Yv δ}
@@ -182,9 +186,9 @@ theorem mem_Zv_of_comm_mem_Yv (hy : Hyp S ρ) {δ : Geo H M} (hδ : δ ∈ nbrs 
         rw [e]
         exact (Yv δ).inv_mem hwr }
   have hxR : x ∈ Subgroup.normalizer (R : Set G) :=
-    Three.mem_normalizer_of_conjSub_eq (Three.conjSub_eq_self fun r hr => hy.cen hxQρ hr.1)
+    mem_normalizer_of_conjSub_eq152 (Stroth.str86_conjSub_eq_of_forall_commute fun r hr => hy.cen hxQρ hr.1)
   have hcR : ⁅Vn δ, Subgroup.zpowers x⁆ ≤ R :=
-    commutator_zpowers_le hxR fun w hw => ⟨hf w hw, w, hw, by
+    ggQ2x_commutator_zpowers_le hxR fun w hw => ⟨hf w hw, w, hw, by
       rw [inv_mul_cancel]
       exact (Yv δ).one_mem⟩
   have hYR : Yv δ ≤ R := fun y hy' => ⟨hYZ hy', 1, (Vn δ).one_mem, by simpa using hy'⟩
@@ -273,7 +277,7 @@ theorem pcond_two (hy : Hyp S ρ) {δ : Geo H M} (hδ : δ ∈ nbrs ρ) {a b : G
   have hbW : b ∈ Wn ρ := hy.Vn_le_Wn hδ hb
   have hz : ⁅x, b⁆⁻¹ ∈ Zv ρ := (Zv ρ).inv_mem (hy.comm_mem hx hbW)
   have e : ⁅x, a * b⁻¹⁆ = ⁅x, a⁆ * ⁅x, b⁆⁻¹ := by
-    rw [comm_mul_right_eq, comm_inv_right_eq,
+    rw [cmE_mul_right, comm_inv_right_eq,
       show b⁻¹ * ⁅x, b⁆⁻¹ * b = ⁅x, b⁆⁻¹ by
         rw [mul_assoc, ← hy.cen (hy.Wn_le_Qv hbW) hz, inv_mul_cancel_left],
       hy.conj_eq_self (hy.Wn_le_Qv (hy.Vn_le_Wn hδ ha)) hz]
@@ -289,7 +293,7 @@ theorem Vn_le_sup_closure (hy : Hyp S ρ) {δ : Geo H M} (hδ : δ ∈ nbrs ρ) 
     (Subgroup.subset_closure (by simp))
   have hbN : b ∈ N := (le_sup_right : Subgroup.closure {a, b} ≤ N)
     (Subgroup.subset_closure (by simp))
-  have hNV : N ≤ Vn δ := sup_le (Sit43.Zv_le_Vn hδ)
+  have hNV : N ≤ Vn δ := sup_le (F53B3.O2.Zv_mu_le_Vn hδ)
     ((Subgroup.closure_le _).mpr (by simp [Set.insert_subset_iff, ha, hb]))
   have h4 : (Zv ρ).relIndex (Vn δ) = 4 := hy.hs.relIndex_Zv_Vn hy.hρ hδ (hy.hS δ hδ)
   have hmul := Subgroup.relIndex_mul_relIndex (Zv ρ) N (Vn δ) hZN hNV

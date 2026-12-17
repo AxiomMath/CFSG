@@ -241,17 +241,6 @@ theorem card_weyl : Nat.card (WeylGroup (H ⊔ U) R.N) = 2 * n := by
   exact (Nat.card_congr (QuotientGroup.quotientMulEquivOfEq R.cartan_eq.symm).toEquiv).symm
 
 include R in
-theorem conjBy_H {h : X} (hh : h ∈ H) {j : ℤ} (hj : IsRoot n j) : conjBy h (root j) = root j := by
-  ext x
-  rw [mem_conjBy_iff]
-  constructor
-  · intro hx
-    have := R.invariant j hj h⁻¹ (H.inv_mem hh) _ hx
-    simpa [mul_assoc] using this
-  · intro hx
-    exact R.invariant j hj h hh x hx
-
-include R in
 theorem conjBy_r₁ {i j : ℤ} (hj : IsRoot n j) (h : conjBy r₁⁻¹ (root i) = root j) :
     conjBy r₁ (root i) = root j := by
   have e : conjBy r₁ (root i) = conjBy (r₁ * r₁) (conjBy r₁⁻¹ (root i)) := by

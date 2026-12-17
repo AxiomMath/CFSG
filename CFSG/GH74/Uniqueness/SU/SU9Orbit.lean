@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GH74.Uniqueness.SU.SU7Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -43,7 +45,7 @@ omit [Finite G] in
 theorem U_sq : ∀ a ∈ U, a * a = 1 := fun a ha => h.A_sq a (h.U_le_A ha)
 
 theorem n_inv_U : ∀ u ∈ U, n⁻¹ * u * n ∈ U := by
-  have hn : n ∈ normalizer (U : Set G) := Gen.mem_normalizer_of_conj_le h.n_U
+  have hn : n ∈ normalizer (U : Set G) := StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem h.n_U
   intro u hu
   have := (mem_normalizer_iff.1 (inv_mem hn) u).1 hu
   simpa using this

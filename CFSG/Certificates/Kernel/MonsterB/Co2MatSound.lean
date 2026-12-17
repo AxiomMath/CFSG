@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.MonsterB.Co2Word
 public import CFSG.Certificates.Kernel.MonsterB.Co2PermSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -19,8 +21,8 @@ theorem permF_sound (n : ℕ) (g : ℕ → ℕ) : ∀ (k M : ℕ), permF n g k M
   | succ k ih =>
     intro M h
     change permStep n (g k) (permF n g k) M = true at h
-    rw [permStep, CFSG.KC.U6Orb.andB_eq_true, CFSG.KC.U6Orb.andB_eq_true,
-      CFSG.KC.U6Orb.notB_eq, CFSG.KC.U6Orb.strictB_eq, CFSG.KC.U6Orb.bit_eq, Nat.blt_eq,
+    rw [permStep, SortTree.andB_true_iff, SortTree.andB_true_iff,
+      O8.PA.ctNotB_eq, CFSG.KC.U6Orb.strictB_eq, F2Mat.bit_eq_testBit, Nat.blt_eq,
       CFSG.KC.U6Orb.pw2_eq] at h
     obtain ⟨hlt, hbit, hrest⟩ := h
     obtain ⟨h1, h2⟩ := ih _ hrest
@@ -28,12 +30,12 @@ theorem permF_sound (n : ℕ) (g : ℕ → ℕ) : ∀ (k M : ℕ), permF n g k M
     have hne : ∀ a < k, g a ≠ g k := by
       intro a ha e
       have := (h1 a ha).2
-      rw [e, testBit_lor, Nat.testBit_two_pow_self, Bool.or_true] at this
+      rw [e, tb_lor, Nat.testBit_two_pow_self, Bool.or_true] at this
       exact Bool.noConfusion this
     refine ⟨fun a ha => ?_, fun a b ha hb e => ?_⟩
     · rcases Nat.lt_succ_iff_lt_or_eq.1 ha with ha | rfl
       · have := (h1 a ha).2
-        rw [testBit_lor, Bool.or_eq_false_iff] at this
+        rw [tb_lor, Bool.or_eq_false_iff] at this
         exact ⟨(h1 a ha).1, this.1⟩
       · exact ⟨hlt, hbit'⟩
     · rcases Nat.lt_succ_iff_lt_or_eq.1 ha with ha | rfl <;>
@@ -75,13 +77,6 @@ theorem inj_of_sorted {n : ℕ} {g S : ℕ → ℕ} (hS : ∀ k < n, S k < n)
     rw [hia, hjb, e] at this
     exact absurd this (lt_irrefl _)
 
-theorem compA_get {n : ℕ} {t u : Array ℕ} {x : ℕ} (hx : x < n) :
-    (Native.compA n t u)[x]! = t[u[x]!]! := by
-  rw [Native.compA, getElem!_pos _ _ (by simpa using hx), Array.getElem_ofFn]
-
-theorem idA_get {n x : ℕ} (hx : x < n) : (Native.idA n)[x]! = x := by
-  rw [Native.idA, getElem!_pos _ _ (by simpa using hx), Array.getElem_ofFn]
-
 theorem eqA_iff {n : ℕ} {t u : Array ℕ} : Native.eqA n t u = true ↔ ∀ i < n, t[i]! = u[i]! := by
   unfold Native.eqA
   rw [allLt_iff]
@@ -94,11 +89,11 @@ theorem powA_get {t : Array ℕ} (ht : ∀ y < 2300, t[y]! < 2300) :
       iterK (fun y => t[y]!) e x < 2300 := by
   intro e
   induction e with
-  | zero => intro x hx; exact ⟨idA_get (n := Native.deg ()) hx, hx⟩
+  | zero => intro x hx; exact ⟨Monster.B.Co2.idA_get (n := Native.deg ()) hx, hx⟩
   | succ e ih =>
     intro x hx
     obtain ⟨h1, h2⟩ := ih x hx
-    rw [Native.powA, compA_get (n := Native.deg ()) hx, h1, iterK_succ]
+    rw [Native.powA, CertificateChecks.KernelSpor.OddCore.compA_get (n := Native.deg ()) hx, h1, iterK_succ]
     exact ⟨rfl, ht _ h2⟩
 
 @[expose] def wordEval (w : List ℤ) (x : ℕ) : ℕ := w.foldl (fun y l => (Native.permLetter l)[y]!) x
@@ -107,12 +102,12 @@ theorem wordPermA_get : ∀ w, (∀ l ∈ w, ∀ y < 2300, (Native.permLetter l)
     ∀ x, x < 2300 → (Native.wordPermA w)[x]! = wordEval w x ∧ wordEval w x < 2300 := by
   intro w
   induction w with
-  | nil => intro _ x hx; exact ⟨idA_get (n := Native.deg ()) hx, hx⟩
+  | nil => intro _ x hx; exact ⟨Monster.B.Co2.idA_get (n := Native.deg ()) hx, hx⟩
   | cons l w ih =>
     intro hl x hx
     obtain ⟨h1, h2⟩ := ih (fun l' hl' => hl l' (List.mem_cons_of_mem _ hl')) _
       (hl l (List.mem_cons_self) x hx)
-    rw [Native.wordPermA, compA_get (n := Native.deg ()) hx, h1]
+    rw [Native.wordPermA, CertificateChecks.KernelSpor.OddCore.compA_get (n := Native.deg ()) hx, h1]
     exact ⟨rfl, h2⟩
 
 theorem wordK_eq {P PI : ℕ → ℕ} : ∀ w, (∀ l ∈ w, ∀ y < 2300,

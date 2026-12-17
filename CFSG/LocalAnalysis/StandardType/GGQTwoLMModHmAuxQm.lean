@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMModHmAux
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,7 +21,7 @@ theorem qTwoLMH_mem_zpowers_perm {m : ℕ} (w : Fin m → Multiplicative (ZMod 3
     obtain ⟨n, -, hn⟩ := Finset.mem_image.mp hw
     rw [← hn]
     intro i j
-    simp only [Pi.pow_apply, qTwoLMH_ofAdd_one_pow]
+    simp only [Pi.pow_apply, ofAdd_one_pow_nat]
   · intro hw
     by_cases hm : m = 0
     · subst hm
@@ -28,7 +31,7 @@ theorem qTwoLMH_mem_zpowers_perm {m : ℕ} (w : Fin m → Multiplicative (ZMod 3
     · have hm' : 1 ≤ m := Nat.one_le_iff_ne_zero.mpr hm
       have h0 : w = (fun _ : Fin m => ofAdd (1 : ZMod 3)) ^ (toAdd (w ⟨0, hm'⟩)).val := by
         funext i
-        rw [Pi.pow_apply, qTwoLMH_ofAdd_one_pow, ZMod.natCast_zmod_val]
+        rw [Pi.pow_apply, ofAdd_one_pow_nat, ZMod.natCast_zmod_val]
         rw [hw i ⟨0, hm'⟩, ofAdd_toAdd]
       rw [h0]
       exact Subgroup.mem_zpowers_iff.mpr
@@ -40,7 +43,7 @@ theorem qTwoLMH_card_zpowers_perm {m : ℕ} (hm : 1 ≤ m) :
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   apply orderOf_eq_prime
   · funext i
-    rw [Pi.pow_apply, qTwoLMH_ofAdd_one_pow, ZMod.natCast_self, Pi.one_apply]
+    rw [Pi.pow_apply, ofAdd_one_pow_nat, ZMod.natCast_self, Pi.one_apply]
     rfl
   · intro h
     have hc := congrFun h ⟨0, hm⟩
@@ -69,7 +72,7 @@ theorem qTwoLMH_card_of_qmodel {m : ℕ} {V : Type} [Group V]
       congr 1
       omega
     have hEq : Nat.card V * 3 = 3 ^ (m - 1) * 3 := by
-      rw [hcardV, qTwoLMH_card_perm m, hpow]
+      rw [hcardV, okEq_card_coords m, hpow]
     exact Nat.mul_right_cancel (by norm_num : 0 < 3) hEq
 
 theorem qTwoLMH_fixed_qmodel {m : ℕ} {V : Type} [Group V]
@@ -120,7 +123,7 @@ theorem qTwoLMH_faithful_qmodel {m : ℕ} {V : Type} [Group V]
     by_contra hcon
     push Not at hcon
     exact hne (Equiv.ext hcon)
-  obtain ⟨c, hca, hcσa, hcσia⟩ := qTwoLMH_exists_ne_three (by omega : 4 ≤ m) a (σ a) (σ⁻¹ a)
+  obtain ⟨c, hca, hcσa, hcσia⟩ := CFSG.exists_ne_three (by omega : 4 ≤ m) a (σ a) (σ⁻¹ a)
   have hσia : σ⁻¹ a ≠ a := by
     intro hcon
     exact ha (by

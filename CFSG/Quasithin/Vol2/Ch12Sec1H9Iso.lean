@@ -15,9 +15,6 @@ variable {W W' : Type} [CommGroup W] [CommGroup W'] (e : W ≃* W')
 @[expose] def isoAut (A : Subgroup (MulAut W)) : Subgroup (MulAut W') :=
   A.map (MulAut.congr e).toMonoidHom
 
-theorem congr_apply' (x : MulAut W) (w : W) : MulAut.congr e x (e w) = e (x w) := by
-  simp
-
 theorem mem_isoAut {A : Subgroup (MulAut W)} {x : MulAut W'} :
     x ∈ isoAut e A ↔ (MulAut.congr e).symm x ∈ A :=
   Subgroup.mem_map_equiv
@@ -56,13 +53,13 @@ theorem fixV_isoAut (A : Subgroup (MulAut W)) :
     refine ⟨e.symm w', fun x hx => ?_, by simp⟩
     have h1 := h (MulAut.congr e x) ((congr_mem_isoAut e).mpr hx)
     apply e.injective
-    rw [← congr_apply', MulEquiv.apply_symm_apply, h1]
+    rw [← spinAt_congr_apply, MulEquiv.apply_symm_apply, h1]
   · rintro ⟨w, hw, rfl⟩ x hx
     have hx' := (mem_isoAut e).mp hx
     have h1 := hw _ hx'
     have h2 : x = MulAut.congr e ((MulAut.congr e).symm x) :=
       ((MulAut.congr e).apply_symm_apply x).symm
-    rw [MulEquiv.coe_toMonoidHom, h2, congr_apply', h1]
+    rw [MulEquiv.coe_toMonoidHom, h2, spinAt_congr_apply, h1]
 
 theorem card_fixV_isoAut (A : Subgroup (MulAut W)) :
     Nat.card (fixV (isoAut e A)) = Nat.card (fixV A) := by
@@ -80,13 +77,13 @@ theorem commV_isoAut (A : Subgroup (MulAut W)) :
     refine ⟨(MulAut.congr e).symm x (e.symm v) * (e.symm v)⁻¹,
       ⟨_, (mem_isoAut e).mp hx, e.symm v, rfl⟩, ?_⟩
     have h3 : e (((MulAut.congr e).symm x) (e.symm v)) = x v := by
-      have h4 := congr_apply' e ((MulAut.congr e).symm x) (e.symm v)
+      have h4 := spinAt_congr_apply e ((MulAut.congr e).symm x) (e.symm v)
       rw [MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at h4
       exact h4.symm
     rw [MulEquiv.coe_toMonoidHom, map_mul, map_inv, h3, MulEquiv.apply_symm_apply]
   · rintro ⟨u, ⟨x, hx, v, rfl⟩, rfl⟩
     refine ⟨MulAut.congr e x, (congr_mem_isoAut e).mpr hx, e v, ?_⟩
-    rw [congr_apply', MulEquiv.coe_toMonoidHom, map_mul, map_inv]
+    rw [spinAt_congr_apply, MulEquiv.coe_toMonoidHom, map_mul, map_inv]
 
 theorem card_commV_isoAut (A : Subgroup (MulAut W)) :
     Nat.card (commV (isoAut e A)) = Nat.card (commV A) := by
@@ -146,11 +143,11 @@ theorem mem_stabV_congr_iff (U : Subgroup W) (x : MulAut W) :
   constructor
   · intro h w
     have h1 := h (e w)
-    rw [congr_apply', hmem, hmem] at h1
+    rw [spinAt_congr_apply, hmem, hmem] at h1
     exact h1
   · intro h w'
     obtain ⟨w, rfl⟩ := e.surjective w'
-    rw [congr_apply', hmem, hmem]
+    rw [spinAt_congr_apply, hmem, hmem]
     exact h w
 
 theorem zpowers_congr (x : MulAut W) :

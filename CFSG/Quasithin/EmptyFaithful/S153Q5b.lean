@@ -43,7 +43,7 @@ theorem odd_mem_map_kappa (hIN : I ≤ Subgroup.normalizer (V₀ : Set G)) (Q : 
 theorem map_kappa_ne_bot (hIN : I ≤ Subgroup.normalizer (V₀ : Set G)) (Q : Subgroup ↥I)
     [Q.Normal] (hQ : (kappa I V₀ hIN).ker = Q) {P : Subgroup G} (hPI : P ≤ I)
     (hPQ : ¬ P ≤ Q.map I.subtype) : (P.subgroupOf I).map (kappa I V₀ hIN) ≠ ⊥ := by
-  obtain ⟨p, hp, hpQ⟩ := IsConcreteLE.not_le_iff_exists.mp hPQ
+  obtain ⟨p, hp, hpQ⟩ := not_le_iff_exists_mem_notMem.mp hPQ
   intro hbot
   have hmem : kappa I V₀ hIN ⟨p, hPI hp⟩ ∈ (P.subgroupOf I).map (kappa I V₀ hIN) :=
     (mem_map_kappa hIN).mpr ⟨⟨p, hPI hp⟩, hp, rfl⟩

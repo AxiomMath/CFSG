@@ -48,9 +48,6 @@ theorem eigenMinus_neg (l : E) (A : Module.End E V) : eigenMinus (-l) A = eigenP
     rw [invSMulOp, invSMulOp, inv_neg, neg_smul, neg_sub, neg_add_eq_sub]
   rw [eigenPlus, eigenMinus, h1, LinearMap.ker_neg]
 
-theorem norm_neg' (h : UnitaryFieldData p f E) (l : E) : h.norm (-l) = h.norm l := by
-  rw [UnitaryFieldData.norm, UnitaryFieldData.norm, map_neg, neg_mul_neg]
-
 section Summand
 
 variable {h : UnitaryFieldData p f E} {B : V →ₛₗ[h.bar] V →ₗ[E] E}
@@ -87,7 +84,7 @@ theorem exists_summand_of_isComponent (hp : p ≠ 2) [FiniteDimensional E V] (hB
         ⁅R, R⁆ = R → ∀ g ∈ R, ∀ a ∈ A, unitaryOp g a = a := by
   have := h.finite
   obtain ⟨-, -, -, e, he⟩ := exists_split_centralizer_equiv hp hB hBl hl0 hAA hN
-  rcases fst_eq_or_snd_eq_of_isComponent_prod (isComponent_map_of_isComponent e hL) with
+  rcases fst_eq_or_snd_eq_of_isComponent_prod (LocalCores.isComponent_map_mulEquiv e hL) with
     h2 | h1
   · have hfix : ∀ x ∈ L, ∀ w ∈ eigenMinus l (unitaryOp T),
         unitaryOp (x : sesqUnitaryGroup B) w = w := by
@@ -113,7 +110,7 @@ theorem exists_summand_of_isComponent (hp : p ≠ 2) [FiniteDimensional E V] (hB
       rfl
     have hAA' : unitaryOp T * unitaryOp T = ((-l) ^ 2) • 1 := by rw [neg_sq]; exact hAA
     have hP' : eigenPlus (-l) (unitaryOp T) ≠ ⊥ := by rw [eigenPlus_neg]; exact hM
-    have hs := split_case hp hB hBl (neg_ne_zero.mpr hl0) hAA' (by rw [norm_neg']; exact hN)
+    have hs := split_case hp hB hBl (neg_ne_zero.mpr hl0) hAA' (by rw [LieType.SeitzGeneration.singerUG_norm_neg]; exact hN)
       hP' hL hfix
     rw [eigenPlus_neg, eigenMinus_neg] at hs
     exact ⟨_, _, Or.inr ⟨rfl, rfl⟩, hs⟩
@@ -176,7 +173,7 @@ theorem odd_projective_unitary_local_component_supported_on_eigenspace
       (Subgroup.centralizer {(QuotientGroup.mk' (sesqNormOneScalars h B)) T}) ≤
         (centralizerProj (sesqNormOneScalars h B) T).range := by
     rw [← hrange]
-    exact commutator_le_of_index_le_two hidx
+    exact OddTranspositions.PartThree.commutator_le_of_index_le_two hidx
   obtain ⟨hLc, hLB, hPL, hQperf, -, hQhat, hQcent⟩ := lift_component hZc hcomm hBc hQB hQ hQp
   generalize ⁅Bc.comap (centralizerProj (sesqNormOneScalars h B) T),
     Bc.comap (centralizerProj (sesqNormOneScalars h B) T)⁆ = L at hLc hLB hPL hQcent

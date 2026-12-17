@@ -20,7 +20,7 @@ theorem conjAct_secMk_apply {J U : Subgroup G} (x u : ↥(Subgroup.normalizer (J
         ⟨secMk _ J x, secMk_mem_normalizer_secImg hxU⟩
         ⟨secMk _ J u, secMk_mem_secImg hu⟩ : ↥(secImg (Subgroup.normalizer (J : Set G)) J U)) :
       SecQuot (Subgroup.normalizer (J : Set G)) J) = secMk _ J (x * u * x⁻¹) := by
-  rw [conjAct_apply_coe', map_mul, map_mul, map_inv]
+  rw [AutOn.coe_conjAct_apply, map_mul, map_mul, map_inv]
 
 theorem conjAct_secMk_eq_one_iff {J U : Subgroup G} (hUJ : U ≤ Subgroup.normalizer (J : Set G))
     (x : ↥(Subgroup.normalizer (J : Set G))) (hxU : (x : G) ∈ Subgroup.normalizer (U : Set G)) :
@@ -104,7 +104,7 @@ theorem faithful_autOn_quot {T V L V₁ Vp H K J B : Subgroup G} (hF : HypF918 T
       Subgroup.commutator_le.mpr fun x hx k' hk' => hcen x hx.1 hx.2.2 k' hk'
     exact (Subgroup.commutator_mono hKD le_rfl).trans hNK
   intro a ha hal
-  obtain ⟨s, hsB, rfl⟩ := mem_autOn_iff.mp ha
+  obtain ⟨s, hsB, rfl⟩ := AutOn.mem_autOn_iff.mp ha
   obtain ⟨b, hbB, hbs⟩ := mem_secImg.mp hsB
   have hbU : (b : G) ∈ Subgroup.normalizer (conjClosure Vp H : Set G) := hHU (hTH (hBT hbB))
   have hs : s = ⟨secMk _ J b, secMk_mem_normalizer_secImg hbU⟩ := Subtype.ext hbs.symm
@@ -114,7 +114,7 @@ theorem faithful_autOn_quot {T V L V₁ Vp H K J B : Subgroup G} (hF : HypF918 T
     have hk' : k ∈ K := by rw [← hK₀]; exact hk
     have hkJ : k ∈ Subgroup.normalizer (J : Set G) := hJN (Subgroup.mem_sup_left hk')
     have hkU : k ∈ Subgroup.normalizer (conjClosure Vp H : Set G) := hHU (hKH hk')
-    have hl := hal _ (mem_autOn_iff.mpr ⟨⟨secMk _ J ⟨k, hkJ⟩, secMk_mem_normalizer_secImg hkU⟩,
+    have hl := hal _ (AutOn.mem_autOn_iff.mpr ⟨⟨secMk _ J ⟨k, hkJ⟩, secMk_mem_normalizer_secImg hkU⟩,
       secMk_mem_secImg hk', rfl⟩)
     have hbkK : (b : G) * k * (b : G)⁻¹ * k⁻¹ ∈ conjClosure K T :=
       (conjClosure K T).mul_mem
@@ -256,7 +256,7 @@ theorem fixProp_quot_of_ff (hA21 : AsA21SQTKSection) (hB51 : AsB51)
   have hFF := isFFModule_autOn_secImg (K := J) (E := conjClosure Vp H) (X' := B) (B := B) hE hUJ
     hBJ hBU le_rfl hB.2.1.2.1 hnt2 (by rw [hC2]; exact hle)
   obtain ⟨κ, hκs, hκO, hκ1, hκa⟩ := exists_kappa_quot hF hV₁J hJU hKJ
-  have hqK : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) := Insp9.isQuasisimple_of_open ⟨hperf, hs⟩
+  have hqK : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) := ClassicalInvolution.ModelFacts.native_isQuasisimple ⟨hperf, hs⟩
   have hker : CFSG.pCore 2 ↥K ≤ κ.ker := fun x hx => hκO x hx
   have hsurj : Function.Surjective (QuotientGroup.lift (CFSG.pCore 2 ↥K) κ hker) := fun y => by
     obtain ⟨x, rfl⟩ := hκs y
@@ -283,7 +283,7 @@ theorem fixProp_quot_of_ff (hA21 : AsA21SQTKSection) (hB51 : AsB51)
     A4.autOn_conj_mem (secImg_le_normalizer_secImg hKTU) (secImg_mono le_sup_left)
       (secImg_le_normalizer_secImg hKTK) hg hl
   have hfaith := faithful_autOn_quot hF hK₀ hV₁J hJU hJN hnt hB
-  have hSQK : SQTKGroup ↥K := B5.sqtk_of_le hSQ hKH
+  have hSQK : SQTKGroup ↥K := InternalSec.sqtkGroup_mono hSQ hKH
   have hsyl' : IsSylowTwoOf (T₀.subgroupOf K) (⊤ : Subgroup ↥K) := by
     refine ⟨le_top, ?_, ?_⟩
     · exact hsyl.2.1.of_injective (Subgroup.subgroupOfEquivOfLe hsyl.1).toMonoidHom

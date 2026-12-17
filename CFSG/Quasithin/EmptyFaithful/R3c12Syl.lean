@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c12Cfg
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,7 +14,7 @@ theorem ClConfig.of_sylow {X : Type} [Group X] [Finite X] {T₀ : Subgroup X}
     ∃ (V : Subgroup X) (e : X), V ≤ T₀ ∧ Nat.card V = 4 ∧ (∀ v ∈ V, v * v = 1) ∧
       T₀ ≤ Subgroup.normalizer (V : Set X) ∧ e ≠ 1 ∧ e ^ 3 = 1 ∧ ∀ v ∈ V, e * v = v * e := by
   obtain ⟨T, V, e, hT, hVT, hV4, hV2, hTN, he1, he3, hec⟩ := h
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top hT hT₀
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hT hT₀
   subst hg
   refine ⟨V.map (MulAut.conj g).toMonoidHom, g * e * g⁻¹, Subgroup.map_mono hVT, ?_, ?_, ?_, ?_,
     ?_, ?_⟩
@@ -25,7 +26,7 @@ theorem ClConfig.of_sylow {X : Type} [Group X] [Finite X] {T₀ : Subgroup X}
     rw [← map_mul, hV2 v hv, map_one]
   · intro t ht
     obtain ⟨t₀, ht₀, rfl⟩ := ht
-    exact (R3c11.mem_normalizer_map_equiv_iff (MulAut.conj g) V t₀).mpr (hTN ht₀)
+    exact (mem_normalizer_map_mulEquiv (MulAut.conj g) V t₀).mpr (hTN ht₀)
   · intro h1
     apply he1
     have : g * e * g⁻¹ = g * 1 * g⁻¹ := by rw [h1]; group

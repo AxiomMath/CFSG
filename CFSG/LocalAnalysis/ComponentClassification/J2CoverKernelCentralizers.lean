@@ -1,8 +1,13 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.J2CoverKernelCheck
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutOddCore
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutCentralizers
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import Certificates.Kernel.J2Cover.K21
+import Certificates.Kernel.J2Cover.K21T
+public meta import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckBase
+public import CFSG.LocalAnalysis.ComponentClassification.J2CoverKernelNative
+public meta import CFSG.LocalAnalysis.ComponentClassification.J2CoverKernelNative
 
 public section
 
@@ -57,7 +62,7 @@ theorem genTbls_spec
   rw [genTbls_size] at hl
   have hlS : l < S.size := lt_of_lt_of_le hl hk
   have hinv := (chainCheckFacts hc).strong_inv l hlS
-  rw [getElem!_rawInvs hlS] at hinv
+  rw [KS.Raw.Orb.rawInvs_get hlS] at hinv
   obtain ⟨h1, h2⟩ := rep_permOfArr hinv
   refine ⟨?_, ?_, ?_⟩
   · rw [genTbls_getElem! hl]
@@ -329,7 +334,7 @@ theorem cent2ABase_eq : (([0, 1, 2] : List (Fin 315)).map Fin.val).toArray = cen
 theorem centralizerIn_P_permA : centralizerIn P permA = cent2BChain.originalSubgroup ∧
     Nat.card (centralizerIn P permA) = 240 ∧ OrderFourClassSizes (centralizerIn P permA) [] := by
   have hc := cent2B_check.1
-  have h := cpACheck_eq
+  have h := CertificateChecks.KernelJ2Cover.cpA
   rw [cpACheck, ← cent2BBase_eq] at h
   rw [← cent2BBase_eq] at hc
   have he := inner_classes.2.2.1
@@ -341,7 +346,7 @@ theorem centralizerIn_P_permTwoA : centralizerIn P permTwoA = cent2AChain.origin
     Nat.card (centralizerIn P permTwoA) = 1920 ∧
     OrderFourClassSizes (centralizerIn P permTwoA) [20, 120] := by
   have hc := cent2A_check.1
-  have h := cpTCheck_eq
+  have h := CertificateChecks.KernelJ2Cover.cpT
   rw [cpTCheck, ← cent2ABase_eq] at h
   rw [← cent2ABase_eq] at hc
   have he := inner_classes.2.2.2.2
@@ -356,7 +361,7 @@ theorem card_centralizerIn_P_permU : Nat.card (centralizerIn P permU) = 336 := b
 theorem centralizerIn_R_permA : centralizerIn R permA = crAChain.originalSubgroup ∧
     Nat.card (centralizerIn R permA) = 480 ∧
     OrderFourClassSizes (centralizerIn R permA) [60, 20, 60] := by
-  have h := crACheck_eq
+  have h := CertificateChecks.KernelJ2Cover.crA
   simp only [crACheck, Bool.and_eq_true, ← crABase_eq] at h
   obtain ⟨hch, hcl⟩ := h
   obtain ⟨hc, hle, hcard⟩ := chain_facts_of_chainCheck (hk := by decide) (hb := by decide)
@@ -372,7 +377,7 @@ theorem centralizerIn_R_permA : centralizerIn R permA = crAChain.originalSubgrou
 theorem centralizerIn_R_permTwoA : centralizerIn R permTwoA = crTChain.originalSubgroup ∧
     Nat.card (centralizerIn R permTwoA) = 3840 ∧
     OrderFourClassSizes (centralizerIn R permTwoA) [20, 120, 480, 40] := by
-  have h := crTCheck_eq
+  have h := CertificateChecks.KernelJ2Cover.crT
   simp only [crTCheck, Bool.and_eq_true, ← crTBase_eq] at h
   obtain ⟨hch, hcl⟩ := h
   obtain ⟨hc, hle, hcard⟩ := chain_facts_of_chainCheck (hk := by decide) (hb := by decide)
@@ -388,7 +393,7 @@ theorem centralizerIn_R_permTwoA : centralizerIn R permTwoA = crTChain.originalS
 theorem centralizerIn_R_permU : centralizerIn R permU = crUChain.originalSubgroup ∧
     Nat.card (centralizerIn R permU) = 672 ∧
     OrderFourClassSizes (centralizerIn R permU) [42, 42] := by
-  have h := crUCheck_eq
+  have h := CertificateChecks.KernelJ2Cover.crU
   simp only [crUCheck, Bool.and_eq_true, ← crUBase_eq] at h
   obtain ⟨hch, hcl⟩ := h
   obtain ⟨hc, hle, hcard⟩ := chain_facts_of_chainCheck (hk := by decide) (hb := by decide)

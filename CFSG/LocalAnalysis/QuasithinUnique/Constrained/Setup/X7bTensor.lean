@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aTensor
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bLower
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpOuter
+import CFSG.Mathlib.RingTheory.OreLocalization.Ring
 
 public section
 
@@ -11,7 +12,7 @@ namespace CFSG.QuasithinUnique.Setup.X7b
 open Matrix CFSG.ComponentClassification.UnbalancedCatalog.SpChain
 open CFSG.QuasithinUnique.Setup.X7
 open CFSG.QuasithinUnique.Setup.X7a (kron kron_apply kron_mul kron_one kron_transpose
-  sum_pow_card_sub_one sum_add_mul_pow)
+  sum_add_mul_pow)
 
 section Defs
 
@@ -189,7 +190,7 @@ theorem sum_norm_poly :
   rw [Fintype.sum_prod_type, Finset.sum_comm]
   rw [Finset.sum_congr rfl (fun q _ => key q.1 q.2.1 q.2.2)]
   simp only [Fintype.sum_prod_type, Finset.sum_neg_distrib, mul_pow, ← Finset.mul_sum,
-    ← Finset.sum_mul, X7a.sum_pow_card_sub_one F]
+    ← Finset.sum_mul, sum_pow_card_sub_one F]
   ring
 
 end Sums

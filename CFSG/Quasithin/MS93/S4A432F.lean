@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S4A432E
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -49,20 +50,6 @@ theorem commN_le_orthN {A : Subgroup (SL3 F)} {v : Fin 3 → F}
   have := dualMat_mulVec_dotProduct g v x
   rw [hA g hg] at this
   rw [dotProduct_sub, this, sub_self]
-
-theorem finrank_inf_planes_eq_one {W W' : Submodule F (Fin 3 → F)}
-    (hW : Module.finrank F W = 2) (hW' : Module.finrank F W' = 2) (hne : W ≠ W') :
-    Module.finrank F ↥(W ⊓ W') = 1 := by
-  have h := Submodule.finrank_sup_add_finrank_inf_eq W W'
-  have hle : Module.finrank F ↥(W ⊔ W') ≤ 3 := by
-    have := Submodule.finrank_le (W ⊔ W')
-    rwa [Module.finrank_fin_fun] at this
-  have hlt : 2 < Module.finrank F ↥(W ⊔ W') := by
-    by_contra hge
-    have h1 : W = W ⊔ W' := Submodule.eq_of_le_of_finrank_le le_sup_left (by omega)
-    have h2 : W' = W ⊔ W' := Submodule.eq_of_le_of_finrank_le le_sup_right (by omega)
-    exact hne (h1.trans h2.symm)
-  omega
 
 end Plane
 
@@ -194,7 +181,7 @@ theorem commutator_uloc_le_usup_of_dual {F : Type} [Field F] [Fintype F]
   intro u hu
   have hUX : ⁅Uloc h.le L μ, X⁆ ≤ Uloc h.le L μ :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp
-      (hXs.trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) μ))
+      (hXs.trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) μ))
   have h1 := (mem_commutator_iff_natVec hψ hXs ⟨u, hUX hu⟩).mp hu
   have h2 : natVec hψ ⟨u, hUX hu⟩ ∈ commN (natImage ψ (Qv (puAmalgam h.le) ν)) :=
     horth ▸ hXperp h1
@@ -241,22 +228,6 @@ theorem fixN_eq_commN_of_le_qv {F : Type} [Field F] [Fintype F] {φ : ↥M →* 
     (htop ▸ Submodule.mem_top : natVec hψ ⟨u, hu⟩ ∈ fixN (natImage ψ X))
   exact (Subgroup.mem_centralizer_iff.mp this x hx).symm
 
-omit hfull in
-theorem le_card_commutator_uloc_of_not_le {F : Type} [Field F] [Fintype F]
-    {φ : ↥M →* ↥(StatedSL 3 F)} (hφ : IsSL3FullVia M T L φ) {μ : Vtx (puAmalgam h.le)}
-    (hμ : IsMVtx _ μ) {X : Subgroup (puAmalgam h.le).Universal}
-    (hXs : X ≤ stab (puAmalgam h.le) μ) (hXQ : ¬ X ≤ Qv (puAmalgam h.le) μ) :
-    Fintype.card F ≤ Nat.card ↥⁅Uloc h.le L μ, X⁆ := by
-  obtain ⟨ψ, -, hψ⟩ := exists_natural_Uloc h hφ hμ
-  rw [card_commutator_eq hψ hXs, ← Nat.card_eq_fintype_card]
-  refine card_le_of_ne_bot (commN_ne_bot ?_)
-  intro hbot
-  apply hXQ
-  intro x hx
-  have hmem : toSL3 ψ ⟨x, hXs hx⟩ ∈ natImage ψ X := mem_natImage.mpr ⟨_, hx, rfl⟩
-  rw [hbot, Subgroup.mem_bot] at hmem
-  exact (S46.toSL3_eq_one_iff_mem_qv h hφ hμ hψ ⟨x, hXs hx⟩).mp hmem
-
 end Perp
 
 section Dual
@@ -288,11 +259,11 @@ theorem uloc_inf_bloc_eq_usup_of_dual {μ ν δ : Vtx (puAmalgam h.le)} (hμ : I
   have hUμU : Usup (puAmalgam h.le) μ ν ≤ Uloc h.le L μ := by
     rw [usup_eq_commutator_uloc h hfull hμ hμν]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
-      ((qv_le_stab_of_adj _ hμν.symm).trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) μ))
+      ((qv_le_stab_of_adj _ hμν.symm).trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) μ))
   have hUδU : Usup (puAmalgam h.le) δ ν ≤ Uloc h.le L δ := by
     rw [usup_eq_commutator_uloc h hfull hδM hνδ.symm]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
-      ((qv_le_stab_of_adj _ hνδ).trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) δ))
+      ((qv_le_stab_of_adj _ hνδ).trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) δ))
   apply le_antisymm
   · rintro u ⟨hu, huB⟩
     have hcμ := isC1_of_star h hH h431A hs hμ
@@ -357,7 +328,7 @@ theorem uloc_inf_bloc_eq_usup_of_dual {μ ν δ : Vtx (puAmalgam h.le)} (hμ : I
       by_contra hNZ
       have hUN := uloc_le_of_normal h hfull hH.2.2 hμ
         ((hNU.trans hUμU).trans (uloc_le_zm h hfull hμ)) hNn hNZ
-      have := finite_stab h hμ
+      have := S310.finite_stab_of_isMVtx h hμ
       have hfinU : Finite ↥(Uloc h.le L μ) := Finite.of_injective _
         (Subgroup.inclusion_injective ((uloc_le_zm h hfull hμ).trans
           ((zm_le_qv_self _ hμ hb0).trans (qv_le_stab _ μ))))
@@ -437,3 +408,40 @@ theorem uloc_inf_bloc_eq_usup_of_dual {μ ν δ : Vtx (puAmalgam h.le)} (hμ : I
 end Dual
 
 end CFSG.Quasithin.MS93.S4A
+
+end
+
+namespace CFSG.Quasithin.MS93.S4A.X441
+open CFSG.Quasithin
+open CFSG.Quasithin.MS93
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Matrix
+variable {F : Type} [Field F]
+
+public theorem mem_span_of_le_orthN {P : Submodule F (Fin 3 → F)}
+    (hP : Module.finrank F P = 2) {y₀ y : Fin 3 → F} (hy₀ : y₀ ≠ 0) (h₀ : P ≤ orthN y₀)
+    (h : P ≤ orthN y) : y ∈ Submodule.span F {y₀} := by
+  have hP0 : orthN y₀ = P := eq_of_le_of_finrank_eq_two h₀ hP (orthN_ne_top hy₀)
+  obtain ⟨i, hi⟩ : ∃ i, y₀ i ≠ 0 := by
+    by_contra hcon
+    push Not at hcon
+    exact hy₀ (funext hcon)
+  have key : ∀ x : Fin 3 → F, y ⬝ᵥ x = (y i / y₀ i) * (y₀ ⬝ᵥ x) := by
+    intro x
+    set t := (y₀ ⬝ᵥ x) / y₀ i with ht
+    have hx : x - t • Pi.single i 1 ∈ orthN y₀ := by
+      show y₀ ⬝ᵥ (x - t • Pi.single i 1) = 0
+      rw [dotProduct_sub, dotProduct_smul, dotProduct_single, mul_one, smul_eq_mul, ht,
+        div_mul_cancel₀ _ hi, sub_self]
+    have hx' : y ⬝ᵥ (x - t • Pi.single i 1) = 0 := h (hP0 ▸ hx)
+    rw [dotProduct_sub, dotProduct_smul, dotProduct_single, mul_one, smul_eq_mul,
+      sub_eq_zero] at hx'
+    rw [hx', ht]
+    ring
+  rw [Submodule.mem_span_singleton]
+  refine ⟨y i / y₀ i, funext fun j => ?_⟩
+  have := key (Pi.single j 1)
+  rw [dotProduct_single, mul_one, dotProduct_single, mul_one] at this
+  rw [Pi.smul_apply, smul_eq_mul, this]
+
+end CFSG.Quasithin.MS93.S4A.X441

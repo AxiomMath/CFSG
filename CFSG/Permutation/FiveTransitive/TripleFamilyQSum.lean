@@ -11,11 +11,11 @@ open Equiv TripleFamilySumCore
 open scoped BigOperators
 
 private theorem qCount_eq_filter {X : Type*} [Fintype X] [DecidableEq X] (g v : Perm X) :
-    qCount g v = (g.support.filter fun x => v x ≠ x ∧ v (g x) ≠ g x).card := by
+    qCount g v = (g.supportFinset.filter fun x => v x ≠ x ∧ v (g x) ≠ g x).card := by
   unfold qCount
   congr 1
   ext x
-  simp only [intersection, Finset.mem_filter, Finset.mem_inter, Perm.mem_support]
+  simp only [intersection, Finset.mem_filter, Finset.mem_inter, Perm.mem_supportFinset_iff]
   constructor
   · rintro ⟨⟨hg, hv⟩, _, hvg⟩
     exact ⟨hg, hv, hvg⟩
@@ -28,22 +28,22 @@ theorem sum_qCount
     (v : T → Perm X) (hmove : ∀ t, v t c ≠ c)
     (hfix : ∀ t x, x ∈ S → x ≠ c → v t x = x)
     (hpoint : ∀ x, x ∉ S → Nat.card {t : T // v t x ≠ x} * (Fintype.card X - 3) =
-      Nat.card T * (g.support.card - 1))
+      Nat.card T * (g.supportFinset.card - 1))
     (hboth : ∀ x y, x ∉ S → y ∉ S → x ≠ y →
       Nat.card {t : T // v t x ≠ x ∧ v t y ≠ y} * (Fintype.card X - 3) * (Fintype.card X - 4) =
-        Nat.card T * (g.support.card - 1) * (g.support.card - 2)) :
+        Nat.card T * (g.supportFinset.card - 1) * (g.supportFinset.card - 2)) :
     (∑ t : T, qCount g (v t)) * ((Fintype.card X - 3) * (Fintype.card X - 4)) =
-      Nat.card T * (distinguishedEdges g S c).card * (g.support.card - 1) * (Fintype.card X - 4) +
-      Nat.card T * (outerEdges g S).card * (g.support.card - 1) * (g.support.card - 2) := by
+      Nat.card T * (distinguishedEdges g S c).card * (g.supportFinset.card - 1) * (Fintype.card X - 4) +
+      Nat.card T * (outerEdges g S).card * (g.supportFinset.card - 1) * (g.supportFinset.card - 2) := by
   classical
-  let a := Nat.card T * (g.support.card - 1) * (Fintype.card X - 4)
-  let b := Nat.card T * (g.support.card - 1) * (g.support.card - 2)
+  let a := Nat.card T * (g.supportFinset.card - 1) * (Fintype.card X - 4)
+  let b := Nat.card T * (g.supportFinset.card - 1) * (g.supportFinset.card - 2)
   let D := (Fintype.card X - 3) * (Fintype.card X - 4)
-  have hf (x : X) (hx : x ∈ g.support) :
+  have hf (x : X) (hx : x ∈ g.supportFinset) :
       Nat.card {t : T // v t x ≠ x ∧ v t (g x) ≠ g x} * D =
         (if (x = c ∧ g x ∉ S) ∨ (x ∉ S ∧ g x = c) then a else 0) +
         (if x ∉ S ∧ g x ∉ S then b else 0) := by
-    have hg : g x ≠ x := Perm.mem_support.mp hx
+    have hg : g x ≠ x := Perm.mem_supportFinset_iff.mp hx
     have hz₁ (hxS : x ∈ S) (hxc : x ≠ c) :
         Nat.card {t : T // v t x ≠ x ∧ v t (g x) ≠ g x} = 0 := by
       apply Nat.card_eq_zero.mpr
@@ -86,7 +86,7 @@ theorem sum_qCount
         simpa only [D, b, mul_assoc] using hboth x (g x) hxS hgS hg.symm
   simp only [qCount_eq_filter]
   rw [FamilyCommutatorAverage.sum_card_filter, Finset.sum_mul]
-  change (∑ x ∈ g.support, Nat.card {t : T // v t x ≠ x ∧ v t (g x) ≠ g x} * D) = _
+  change (∑ x ∈ g.supportFinset, Nat.card {t : T // v t x ≠ x ∧ v t (g x) ≠ g x} * D) = _
   rw [Finset.sum_congr rfl hf, Finset.sum_add_distrib]
   rw [← Finset.sum_filter, ← Finset.sum_filter]
   simp only [Finset.sum_const, smul_eq_mul]

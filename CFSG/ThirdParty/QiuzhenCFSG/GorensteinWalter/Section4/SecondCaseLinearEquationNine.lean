@@ -336,31 +336,6 @@ public theorem secondCase_equationNine_quotient_injective_on_K0
     exact hxI.2
   exact inverted_odd_quotient_injective c w d s K0 hK0_le_U hK0_inv hK0leE
 
-/-- The quotient image of `K₀` lies in the reflected torus `T` of
-`E/Z(E)`: `K₀` is cyclic of odd order and lies in `U ⊆ C_G(t)`, so its
-image is an odd cyclic subgroup of `E/Z(E)` centralized by the image of
-`t`, hence contained in `T` by the torus-maximality clause. -/
-public theorem secondCase_equationNine_K0_quotient_le_torus
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) (w : SecondCaseWitness c)
-    (d : SecondCaseComponentData w)
-    (s : d.E) (Kinv K0 : Subgroup G)
-    (_hKinv_carrier : (Kinv : Set G) = invertedElements (c.U ⊓ w.M) (s : G))
-    (hK0_def : K0 = fittingSubgroupOf c.U ⊓ Kinv)
-    (hK0leE : K0 ≤ d.E)
-    (T : Subgroup (d.E ⧸ Subgroup.center d.E))
-    (hcontainT : ∀ X : Subgroup (d.E ⧸ Subgroup.center d.E),
-      (∀ x : d.E ⧸ Subgroup.center d.E, x ∈ X → Odd (orderOf x)) →
-        X ≤ Subgroup.centralizer
-          ({QuotientGroup.mk' (Subgroup.center d.E) ⟨c.t, d.t_mem_E⟩} :
-            Set (d.E ⧸ Subgroup.center d.E)) → X ≤ T) :
-    (K0.subgroupOf d.E).map (QuotientGroup.mk' (Subgroup.center d.E)) ≤ T := by
-  have hK0_le_U : K0 ≤ c.U := by
-    intro a ha
-    rw [hK0_def] at ha
-    exact fittingSubgroupOf_le c.U ha.1
-  exact inverted_odd_quotient_le_torus c w d s K0 hK0_le_U hK0leE T hcontainT
-
 /-- The cardinal form of the torus bound: `|K₀| ≤ |T|`.  Together with the
 injectivity on `K₀` this is the quotient-level replacement for the `k/k'`
 parameter data when `Z(E) = 1` is not available. -/
@@ -381,7 +356,7 @@ public theorem secondCase_equationNine_K0_card_le_torus
             Set (d.E ⧸ Subgroup.center d.E)) → X ≤ T) :
     Nat.card K0 ≤ Nat.card T := by
   classical
-  have hle := secondCase_equationNine_K0_quotient_le_torus c w d s Kinv K0
+  have hle := eq7prime_K0_image_le_torus c w d s Kinv K0
     hKinv_carrier hK0_def hK0leE T hcontainT
   have hK0_le_U : K0 ≤ c.U := by
     intro a ha

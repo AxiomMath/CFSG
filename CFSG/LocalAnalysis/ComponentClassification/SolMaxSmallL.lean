@@ -20,7 +20,7 @@ open CFSG Subgroup Equiv
       orderOf c = 2 → t * c = c * t → c ∈ normalizer (J : Set X) →
       c * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J →
       ((θ ((⟨e₀, he₀⟩ : J) : J ⧸ pPrimeCore 2 J) : alternatingGroup (Fin 11)) :
-        Equiv.Perm (Fin 11)).support.card = 4 →
+        Equiv.Perm (Fin 11)).supportFinset.card = 4 →
     ∀ Jc M : Subgroup X, Jc ≤ J ⊓ centralizer ({c} : Set X) →
       IsPComponent 2 (Jc.subgroupOf (centralizer ({t} : Set X) ⊓ centralizer ({c} : Set X))) →
       Nonempty (Jc ⧸ pPrimeCore 2 Jc ≃* alternatingGroup (Fin 7)) →

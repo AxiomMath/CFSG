@@ -31,7 +31,7 @@ theorem glK_injective : Function.Injective glK := by
 theorem glK_det (g : GL (Fin 6) K4) :
     LinearMap.det (glK g) = (g : Matrix (Fin 6) (Fin 6) K4).det := by
   have : glK g = Matrix.toLin' (g : Matrix (Fin 6) (Fin 6) K4) := rfl
-  rw [this, LinearMap.det_toLin']
+  rw [this, Matrix.toLin'_apply', Matrix.det_mulVecLin]
 
 theorem hermF_glK {g : GL (Fin 6) K4}
     (hg : ((g : Matrix (Fin 6) (Fin 6) K4).map (· ^ 2))ᵀ * (g : Matrix (Fin 6) (Fin 6) K4) = 1)

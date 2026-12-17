@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Actions
 public import CFSG.Quasithin.H13.L32AC47e
+import Certificates.Kernel.LocalComp.M22Hexads
 
 public section
 
@@ -12,7 +13,7 @@ open scoped Pointwise
 
 @[expose] def hexadSet : SubMulAction M22 (Finset (Fin 22)) where
   carrier := (hexads : Set (Finset (Fin 22)))
-  smul_mem' g _ hB := smul_mem_hexads g hB
+  smul_mem' g _ hB := CertificateChecks.KernelLC.smul_mem_hexads' g hB
 
 theorem exists_hexad_le_stabilizer {S : Subgroup M22}
     (hS : IsPGroup 2 S) : ∃ B ∈ hexads, S ≤ stabilizer M22 B := by
@@ -38,7 +39,7 @@ theorem not_dvd_card_inf_stabilizer
     simp only [Finset.coe_filter, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨g, rfl⟩
-      have hC : (g : M22) • B' ∈ hexads := smul_mem_hexads _ hB'
+      have hC : (g : M22) • B' ∈ hexads := CertificateChecks.KernelLC.smul_mem_hexads' _ hB'
       refine ⟨hC, ?_⟩
       exact ((exists_stabilizer_smul_hexad_eq_iff hB hB' hC).1 ⟨g, rfl⟩).symm
     · rintro ⟨hC, hcard⟩
@@ -346,7 +347,7 @@ theorem le_stabilizer_of_isTwoThree
   set v : Fin 22 := (t : Equiv.Perm (Fin 22)) x with hv
   have huB : u ∈ B := (mem_stabilizer_finset_iff.mp (hSB hs)) _ hxB
   have hvB : v ∈ B := (mem_stabilizer_finset_iff.mp (hSB ht)) _ hxB
-  have hpB : σ • B ∈ hexads := smul_mem_hexads p hB
+  have hpB : σ • B ∈ hexads := CertificateChecks.KernelLC.smul_mem_hexads' p hB
   have hT : ({σ x, σ u, σ v} : Finset (Fin 22)).card = 3 := by
     have hinj := σ.injective
     rw [Finset.card_insert_of_notMem (by

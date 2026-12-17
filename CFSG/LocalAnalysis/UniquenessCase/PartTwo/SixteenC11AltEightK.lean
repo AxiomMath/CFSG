@@ -3,14 +3,13 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11AltCrit
 public import CFSG.Permutation.FinPackCount
 public import CFSG.Permutation.FinPackVec
+import CFSG.Shared.Mathlib.Tactic.NormNum.Ineq
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.S16C11AltEightK
 
 open Equiv Finset CFSG.Permutation.FinPack
-
-theorem h16 : 8 ≤ 16 := by norm_num
 
 @[expose] def eqvK (a b u : ℕ) : Bool := Nat.beq u a || Nat.beq u b
 
@@ -20,7 +19,7 @@ theorem eqv_iff {w u : Fin 8 → ZMod 2} {a b : ℕ} (ha : vcode w = a)
 
 theorem vcode_pact (v : Fin 8 → ZMod 2) (τ : Perm (Fin 8)) :
     vcode (S16C11AltPact τ⁻¹ v) = mulK 8 (vcode v) (enc τ) :=
-  vcode_inv_apply h16 v τ
+  vcode_inv_apply RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 v τ
 
 @[expose] def inT (u : ℕ) : Bool :=
   eqvK 4369 286326784 u || (eqvK 1114129 285217024 u || eqvK 285212689 1118464 u)

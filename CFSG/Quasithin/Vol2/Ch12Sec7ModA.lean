@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -19,12 +20,6 @@ open CFSG.Fischer
 
 @[expose] def encV (x : Fin 3 → F4) : ℕ :=
   (x 0).code.val + 4 * (x 1).code.val + 16 * (x 2).code.val
-
-theorem f4_ext {x y : F4} (h : x.code = y.code) : x = y := by
-  cases x
-  cases y
-  cases h
-  rfl
 
 theorem code_decF (c : ℕ) : (decF c).code.val = c % 4 := rfl
 
@@ -44,7 +39,7 @@ theorem sV_lt_64 : ∀ c < 4, ∀ v < 64, sV c v < 64 := by decide +kernel
 
 theorem decV_xor {v w : ℕ} (hv : v < 64) (hw : w < 64) : decV (v ^^^ w) = decV v + decV w := by
   funext i
-  apply f4_ext
+  apply F112R.St84.Heis.F4.ext_code
   apply Fin.ext
   rw [Pi.add_apply, F4.add_def]
   show ((v ^^^ w) >>> (2 * (i : ℕ))) % 4 =
@@ -59,7 +54,7 @@ theorem decV_xor {v w : ℕ} (hv : v < 64) (hw : w < 64) : decV (v ^^^ w) = decV
 
 theorem decV_sV {c v : ℕ} (hc : c < 4) (hv : v < 64) : decV (sV c v) = decF c • decV v := by
   funext i
-  apply f4_ext
+  apply F112R.St84.Heis.F4.ext_code
   apply Fin.ext
   rw [Pi.smul_apply, smul_eq_mul, F4.mul_def]
   show ((sV c v) >>> (2 * (i : ℕ))) % 4 = (F4.mulCode (decF c).code (decV v i).code : ℕ)
@@ -71,7 +66,7 @@ theorem decV_encV (x : Fin 3 → F4) : decV (encV x) = x := by
   have h1 := (x 1).code.isLt
   have h2 := (x 2).code.isLt
   funext i
-  apply f4_ext
+  apply F112R.St84.Heis.F4.ext_code
   apply Fin.ext
   simp only [decV, code_decF, encV]
   fin_cases i
@@ -102,10 +97,6 @@ namespace Mc
 
 @[expose] def ofMat (M : Matrix (Fin 3) (Fin 3) F4) : Mc :=
   ⟨encV fun i => M i 0, encV fun i => M i 1, encV fun i => M i 2⟩
-
-theorem and_three_lt (v : ℕ) : v &&& 3 < 4 := by
-  have := Nat.and_le_right (n := v) (m := 3)
-  omega
 
 theorem decF_and_three (v : ℕ) : decF (v &&& 3) = decF v := by
   simp only [decF]

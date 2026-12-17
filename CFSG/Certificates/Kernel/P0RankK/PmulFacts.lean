@@ -19,7 +19,7 @@ open MonsterB.P0Rank CFSG.Monster.B.TwoA.Sp8.P0Rank
 open CFSG.KC.BvecLoop CFSG.KC.P0Col CFSG.KC.P0Vis
 
 theorem pcElt_uK (κ : ℕ) : pcElt (uK κ) = uE κ := by
-  simp only [pcElt, pcL, uK, pc_lD_zero, pc_tD_zero, one_mul]
+  simp only [pcElt, pcL, uK, lD_zero, tD_zero, one_mul]
 
 theorem pcElt_mem (g : (ℕ × ℕ) × ℕ) : pcElt g ∈ P0 :=
   P0.mul_mem (Lgrp_le_P0 (pcL_mem g.1)) (uE_mem_P0 g.2)
@@ -37,12 +37,8 @@ theorem snd_eq_of_pcElt {g g' : (ℕ × ℕ) × ℕ} (hg : g.2 < 2 ^ 10) (hg' : 
   rw [uCoord_pcElt, uCoord_pcElt] at hc
   exact bvec_inj hg hg' (Multiplicative.ofAdd.injective hc)
 
-theorem uE_zero : uE 0 = (1 : Dfull) := by
-  rw [pc_uE_eq_prod]
-  simp [Nat.zero_testBit]
-
 theorem pcL_zero : pcL (0, 0) = 1 := by
-  simp only [pcL, pc_lD_zero, pc_tD_zero, one_mul]
+  simp only [pcL, lD_zero, tD_zero, one_mul]
 
 theorem pcL_linv (x : ℕ × ℕ) : pcL (linv p0Data.beta x) = (pcL x)⁻¹ := by
   have h := pcL_lmul x (linv p0Data.beta x)
@@ -127,7 +123,7 @@ theorem pm_conj {κ δ : ℕ} (hκ : κ < 2 ^ 10) (hδ : δ < 2 ^ 16)
     exact conjkap_bd hbd κ ⟨hδ, Nat.two_pow_pos 9⟩
   have hq : pcL q = uE κ * lD δ * (uE κ)⁻¹ := by
     rw [hq1, pcL_conjkap]
-    simp only [pcL, pc_tD_zero, mul_one]
+    simp only [pcL, tD_zero, mul_one]
   let X : Lgrp := ⟨lD δ, lD_mem_Lgrp δ⟩
   have hX : sCoord X = Multiplicative.ofAdd (bvec 16 δ) := by
     have hmem : lD δ * (1 : Dfull) ∈ Lgrp := by

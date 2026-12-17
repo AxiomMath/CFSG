@@ -11,45 +11,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CF
 open CFSG.ComponentClassification
 open scoped commutatorElement
 
-theorem normal_le_center_or_eq_top_qs {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  set π := QuotientGroup.mk' (Subgroup.center Q) with hπ
-  have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  rcases (hN.map π (QuotientGroup.mk'_surjective _)).eq_bot_or_eq_top with h | h
-  · left
-    intro n hn
-    have : π n ∈ N.map π := Subgroup.mem_map_of_mem π hn
-    rw [h, Subgroup.mem_bot] at this
-    exact (QuotientGroup.eq_one_iff n).mp this
-  · right
-    have hlift : ∀ q : Q, ∃ n ∈ N, n⁻¹ * q ∈ Subgroup.center Q := by
-      intro q
-      have : π q ∈ N.map π := h ▸ Subgroup.mem_top _
-      obtain ⟨n, hn, hnq⟩ := this
-      have h1 : π (n⁻¹ * q) = 1 := by rw [map_mul, map_inv, hnq, inv_mul_cancel]
-      exact ⟨n, hn, (QuotientGroup.eq_one_iff _).mp h1⟩
-    rw [eq_top_iff, ← hQ.1, commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    obtain ⟨n, hn, hna⟩ := hlift a
-    obtain ⟨m, hm, hmb⟩ := hlift b
-    have ha : a = n * (n⁻¹ * a) := by group
-    have hb : b = m * (m⁻¹ * b) := by group
-    have h1 := Subgroup.mem_center_iff.mp hna
-    have h2 := Subgroup.mem_center_iff.mp hmb
-    have hc : ⁅a, b⁆ = n * m * n⁻¹ * m⁻¹ := by
-      rw [ha, hb, commutatorElement_def]
-      calc n * (n⁻¹ * a) * (m * (m⁻¹ * b)) * (n * (n⁻¹ * a))⁻¹ * (m * (m⁻¹ * b))⁻¹
-          = n * ((n⁻¹ * a) * (m * (m⁻¹ * b)) * (n⁻¹ * a)⁻¹) * n⁻¹ * (m * (m⁻¹ * b))⁻¹ := by
-            group
-        _ = n * (m * (m⁻¹ * b)) * n⁻¹ * (m * (m⁻¹ * b))⁻¹ := by
-            rw [← h1 (m * (m⁻¹ * b)), mul_inv_cancel_right]
-        _ = n * m * ((m⁻¹ * b) * (n⁻¹ * (m⁻¹ * b)⁻¹)) * m⁻¹ := by group
-        _ = n * m * n⁻¹ * m⁻¹ := by
-            rw [← h2 (n⁻¹ * (m⁻¹ * b)⁻¹)]
-            group
-    rw [hc]
-    exact N.mul_mem (N.mul_mem (N.mul_mem hn hm) (N.inv_mem hn)) (N.inv_mem hm)
-
 section Model
 
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,7 +18,7 @@ theorem f3_chain {I : Type} [AddCommGroup I] [Module (ZMod 2) I] (g : I ≃ₗ[Z
   have hgb : g b = b := h3 b hb2
   have hgx : g x = x + a := by rw [ha]; abel
   have hga : g a = a + b := by rw [hb]; abel
-  have haa : a + a = 0 := add_self_eq_zero_zmod2 a
+  have haa : a + a = 0 := add_self_V a
   have e1 : g (g x) = x + b := by
     calc g (g x) = g (x + a) := by rw [hgx]
       _ = g x + g a := map_add g x a
@@ -88,7 +90,7 @@ theorem f3_ql {I : Type} [AddCommGroup I] [Module (ZMod 2) I] [FiniteDimensional
     refine lt_of_le_of_ne hWV fun h => ?_
     rw [h] at hd
     omega
-  obtain ⟨x0, hx0V, hx0W⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x0, hx0V, hx0W⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hS : W ⊔ Submodule.span (ZMod 2) {x0} = V := by
     apply Submodule.eq_of_le_of_finrank_eq
     · exact sup_le hWV ((Submodule.span_singleton_le_iff_mem x0 V).2 hx0V)
@@ -111,7 +113,7 @@ theorem f3_ql {I : Type} [AddCommGroup I] [Module (ZMod 2) I] [FiniteDimensional
         calc g x0 = (g x0 - x0) + x0 := by abel
           _ = (w + x0) + x0 := by rw [ha]
           _ = w + (x0 + x0) := by abel
-          _ = w := by rw [add_self_eq_zero_zmod2, add_zero]
+          _ = w := by rw [add_self_V, add_zero]
       have h1 : g x0 ∈ W := by rw [hgx0]; exact hw
       have h2 : g (g x0) ∈ W := hW _ h1
       have h3 : g (g (g x0)) ∈ W := hW _ h2

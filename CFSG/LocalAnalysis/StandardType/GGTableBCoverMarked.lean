@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBPosition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,21 +19,13 @@ theorem ggTableB_cover_of_product_generator {A : Type*} [Group A] (J I C : Subgr
   obtain ⟨j, hj, c, hc, hjc⟩ := (Subgroup.mem_sup_of_normal_left).1 (hle ha)
   exact ⟨j, hj, c, hc, hjc.symm⟩
 
-private theorem ggTableB_normal_inn {R : Type*} [Group R] :
-    ((MulAut.conj : R →* MulAut R).range).Normal := by
-  refine Subgroup.Normal.mk (fun n hn g => ?_)
-  rcases hn with ⟨z, rfl⟩
-  refine ⟨g z, ?_⟩
-  ext w
-  simp [MulAut.mul_apply, MulAut.inv_apply, MulAut.conj_apply, mul_assoc]
-
 theorem ggTableB_automorphism_cover_of_product_generator {R : Type*} [Group R]
     (I : Subgroup (MulAut R)) (E : Set (MulAut R))
     (hI : I ≤ (MulAut.conj : R →* MulAut R).range ⊔ Subgroup.centralizer E)
     {u f a : MulAut R} (hu : u ∈ I) (hf : u * f ∈ Subgroup.centralizer E)
     (ha : a ∈ I ⊔ Subgroup.zpowers f) :
     ∃ ρ : R, ∀ e ∈ E, Commute ((MulAut.conj ρ)⁻¹ * a) e := by
-  have : ((MulAut.conj : R →* MulAut R).range).Normal := ggTableB_normal_inn
+  have : ((MulAut.conj : R →* MulAut R).range).Normal := mulAut_conj_range_normal
   obtain ⟨j, hj, c, hc, hjc⟩ :=
     ggTableB_cover_of_product_generator (MulAut.conj : R →* MulAut R).range I
       (Subgroup.centralizer E) hI hu hf ha

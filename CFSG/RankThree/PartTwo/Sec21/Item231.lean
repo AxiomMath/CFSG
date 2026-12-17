@@ -3,6 +3,7 @@ module
 import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 public import CFSG.RankThree.PartTwo.Sec21.Notation
+import CFSG.LocalAnalysis.ComponentInitial.KProperLocal
 
 public section
 
@@ -54,10 +55,6 @@ theorem inCatalog_projSp_three_four : CFSG.Assembly.InCatalog (projSp 3 (GaloisF
   obtain ⟨e⟩ := CFSG.RankThree.PartTwo.Census.bridgeSp6Four q hv rfl rfl
   exact ⟨.lie ⟨.B 3 q, hv⟩, ⟨e.symm⟩⟩
 
-theorem inCatalog_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : CFSG.Assembly.InCatalog Y) : CFSG.Assembly.InCatalog X :=
-  CFSG.Assembly.inCatalog_isoInvariant e h
-
 theorem starOf_bot (A : Subgroup G) : starOf A ⊥ = ⊥ := by
   rw [eq_bot_iff]
   rintro _ ⟨x, hx, rfl⟩
@@ -69,9 +66,9 @@ theorem starOf_bot (A : Subgroup G) : starOf A ⊥ = ⊥ := by
 theorem inCatalog_iGroup_of_item231Concl {A : Subgroup G} (h : Item231Concl A) :
     CFSG.Assembly.InCatalog (iGroup A) := by
   rcases h with ⟨⟨e⟩, -⟩ | ⟨⟨e⟩, -⟩ | ⟨⟨e⟩, -⟩
-  · exact inCatalog_of_mulEquiv e inCatalog_projSU_five_eight
-  · exact inCatalog_of_mulEquiv e inCatalog_projSL_four_four
-  · exact inCatalog_of_mulEquiv e inCatalog_projSp_three_four
+  · exact ComponentClassification.StandardRecognition.inCatalog_of_mulEquiv e inCatalog_projSU_five_eight
+  · exact ComponentClassification.StandardRecognition.inCatalog_of_mulEquiv e inCatalog_projSL_four_four
+  · exact ComponentClassification.StandardRecognition.inCatalog_of_mulEquiv e inCatalog_projSp_three_four
 
 theorem iGroup_ne_bot_of_item231Concl {A : Subgroup G} (h : Item231Concl A) :
     iGroup A ≠ ⊥ := by
@@ -94,7 +91,7 @@ theorem iGroup_ne_top_of_item231Concl [Finite G] {A : Subgroup G} (hG : PartTwoS
   apply hG.not_inCatalog
   have hcat := inCatalog_iGroup_of_item231Concl h
   rw [hI] at hcat
-  exact inCatalog_of_mulEquiv Subgroup.topEquiv.symm hcat
+  exact ComponentClassification.StandardRecognition.inCatalog_of_mulEquiv Subgroup.topEquiv.symm hcat
 
 theorem nGroup_ne_top_of_item231Concl [Finite G] {A : Subgroup G} (hG : PartTwoStanding G)
     (h : Item231Concl A) : nGroup A ≠ ⊤ := by

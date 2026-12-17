@@ -118,7 +118,7 @@ theorem pattern_odd3 {m : ℕ} (hm3 : 3 ≤ m) (c : TCtx3 .POmegaOdd m Ω K z) {
       simp [map_mul, map_inv]
     rw [hu1, ← hαθ, hαs]
   have hn2z : N₀ ∈ centralizingMembers Ω {z} :=
-    mem_centralizingMembers_of_commutes hN₀Ω c.hz.mem (commutes_symm hKN)
+    mem_centralizingMembers_of_commutes hN₀Ω c.hz.mem (Commutes.symm hKN)
   have hr0 : rankOne (modelUniv .POmegaOdd m 3 1 Nat.prime_three).D.rootGroup
       (⟨0, by omega⟩ : Fin m) =
       rootSL2 (oddFrame m 𝔽₃).toHypFrame 0 1 (by omega) (by omega) (by omega) true false :=

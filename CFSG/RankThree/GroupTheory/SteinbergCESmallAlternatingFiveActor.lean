@@ -27,10 +27,10 @@ theorem card_le_eight_of_commute_orderOf_five {n : ℕ} (hn : n ≤ 12) {σ : Pe
   have hfixsupp : ∀ u ∈ U, (∀ c ∈ σ.cycleFactorsFinset, Commute u c) →
       ∀ x, σ x ≠ x → u x = x := by
     intro u hu hc x hx
-    have hxs : x ∈ σ.support := mem_support.mpr hx
+    have hxs : x ∈ σ.supportFinset := mem_supportFinset_iff.mpr hx
     have hcx : σ.cycleOf x ∈ σ.cycleFactorsFinset := cycleOf_mem_cycleFactorsFinset_iff.mpr hxs
     exact apply_eq_self_of_commute_isCycle h5 (mem_cycleFactorsFinset_iff.mp hcx).1 (hcf _ hcx)
-      (hc _ hcx) (hcop u hu) (mem_support_cycleOf_iff.mpr ⟨SameCycle.refl _ _, hxs⟩)
+      (hc _ hcx) (hcop u hu) (mem_supportFinset_cycleOf_iff.mpr ⟨SameCycle.refl _ _, hxs⟩)
   have hct : ∀ m ∈ σ.cycleType, m = 5 := fun m hm => by
     have h1 := dvd_of_mem_cycleType hm
     rw [hσ] at h1
@@ -38,11 +38,11 @@ theorem card_le_eight_of_commute_orderOf_five {n : ℕ} (hn : n ≤ 12) {σ : Pe
     rcases (Nat.dvd_prime h5).mp h1 with h | h <;> omega
   have hrep : σ.cycleType = Multiset.replicate σ.cycleType.card 5 :=
     Multiset.eq_replicate_card.mpr hct
-  have hsupp : σ.support.card = 5 * σ.cycleType.card := by
+  have hsupp : σ.supportFinset.card = 5 * σ.cycleType.card := by
     rw [← sum_cycleType, hrep, Multiset.sum_replicate, smul_eq_mul, Multiset.card_replicate,
       mul_comm]
-  have hsuppn : σ.support.card ≤ n := by
-    have := σ.support.card_le_univ
+  have hsuppn : σ.supportFinset.card ≤ n := by
+    have := σ.supportFinset.card_le_univ
     rwa [Fintype.card_fin] at this
   have hk0 : σ.cycleType.card ≠ 0 := by
     intro h
@@ -53,12 +53,12 @@ theorem card_le_eight_of_commute_orderOf_five {n : ℕ} (hn : n ≤ 12) {σ : Pe
     rw [cycleType_def, Multiset.card_map]
     rfl
   set F := Finset.univ.filter fun x => σ x = x
-  have hFcard : F.card = n - σ.support.card := by
+  have hFcard : F.card = n - σ.supportFinset.card := by
     have h : F.card + (Finset.univ.filter fun x : Fin n => ¬ σ x = x).card =
         Finset.univ.card := Finset.card_filter_add_card_filter_not _
-    have hs : (Finset.univ.filter fun x : Fin n => ¬ σ x = x) = σ.support := by
+    have hs : (Finset.univ.filter fun x : Fin n => ¬ σ x = x) = σ.supportFinset := by
       ext x
-      simp [mem_support]
+      simp [mem_supportFinset_iff]
     rw [hs, Finset.card_univ, Fintype.card_fin] at h
     omega
   have hmemF : ∀ x, x ∈ F ↔ σ x = x := fun x => by simp [F]
@@ -137,14 +137,14 @@ theorem card_le_eight_of_commute_orderOf_five {n : ℕ} (hn : n ≤ 12) {σ : Pe
           · exact h2
       have hfix : ∀ x, x ∉ F → u x = x := fun x hx =>
         hfixsupp u hu hall x (by rwa [hmemF] at hx)
-      have hsupp : u.support ⊆ F := fun x hx => by
+      have hsupp : u.supportFinset ⊆ F := fun x hx => by
         by_contra h
-        exact (mem_support.mp hx) (hfix x h)
-      have hcard : u.support.card ≤ 2 := (Finset.card_le_card hsupp).trans hFle
+        exact (mem_supportFinset_iff.mp hx) (hfix x h)
+      have hcard : u.supportFinset.card ≤ 2 := (Finset.card_le_card hsupp).trans hFle
       rcases Nat.lt_or_eq_of_le hcard with h | h
-      · exact card_support_le_one.mp (by omega)
+      · exact card_supportFinset_le_one.mp (by omega)
       · exfalso
-        have hsign := (card_support_eq_two.mp h).sign_eq
+        have hsign := (card_supportFinset_eq_two.mp h).sign_eq
         rw [mem_alternatingGroup.mp (hUA hu)] at hsign
         exact absurd hsign (by decide)
     by_cases hU : U = ⊥

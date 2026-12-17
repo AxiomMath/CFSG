@@ -5,6 +5,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.NQS134Defs
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.NQS134YB
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3S1343
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3S13473N
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Background.F1Models
 
 public section
 
@@ -50,11 +52,11 @@ theorem stmt13473NonSolv_of_F4 (hC137 : U3.C137StatementFiveZ_F4)
   have hL1K : L₁ ≤ K := by
     have h1 := hKi hL1Y le_sup_right (s1347_relIndex_three S le_sup_right hL1q)
     refine le_trans ?_ h1
-    refine (closure_le _).2 fun x hx => subset_closure ⟨mem_sup_left (subset_closure hx), hx.2⟩
+    refine (closure_le _).2 fun x hx => subset_closure ⟨Subgroup.mem_sup_left (subset_closure hx), hx.2⟩
   have hY2K : Y₂ ≤ K := by
     have h1 := hKi hY2Y le_sup_right h3
     rw [← hY₂]
-    exact (oTwoRes_mono' le_sup_left).trans h1
+    exact (ASVolI.burnsideF4j_oTwoRes_mono le_sup_left).trans h1
 
   obtain ⟨y, hyY₂, hyC⟩ := hmoves
   have hcZ : U3.cZ T K = ⊥ := by
@@ -87,15 +89,15 @@ theorem stmt13473NonSolv_of_F4 (hC137 : U3.C137StatementFiveZ_F4)
           rw [← hJL1] at hl
           exact commutator_mono hL1K le_rfl hl
         have hl2 := hle' (mem_subgroupOf.2 (show ((⟨l, hL1K hl⟩ : ↥K) : G) ∈ _ from hl1))
-        rw [← U3.pCoreOf_subgroupOf_eq_pCore, mem_subgroupOf] at hl2
+        rw [← subgroupOf_pCoreOf_eq, mem_subgroupOf] at hl2
         exact hl2
       have hL1T : L₁ ≤ L₁ ⊓ T := le_inf le_rfl
-        (hL1O'.trans (pCoreOf_two_le_of_isSylowTwoOf (A4.isSylowTwoOf_inf_normal
+        (hL1O'.trans (F53Push.pCoreOf_le_of_sylow (A4.isSylowTwoOf_inf_normal
           (A5.isSylowTwoOf_of_le S.h13.sylow hYH.1) hKY hN)) |>.trans inf_le_left)
       have h1 : (L₁Of L (fsuV1 T V) ⊓ T).relIndex (L₁Of L (fsuV1 T V)) = 1 :=
         relIndex_eq_one.2 hL1T
       omega
-    have htop := eq_top_of_not_le_pCore' hperf hs hnotle
+    have htop := Vol2.Ch10.SecC.C10KH.eq_top_of_not_le_pCore hperf hs hnotle
     refine le_antisymm hle fun k hk => ?_
     have hk' : (⟨k, hk⟩ : ↥K) ∈ ⁅K, thompsonJ T⁆.subgroupOf K := by rw [htop]; trivial
     exact mem_subgroupOf.1 hk'

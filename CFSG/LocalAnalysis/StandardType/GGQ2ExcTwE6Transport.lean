@@ -38,7 +38,7 @@ private theorem twTr_zetaDiag_mem_twistedTorus
         (twistHom TwistTag.E6 (AlgebraicClosure K) Fr) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 2) (by rw [hK1]; norm_num)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hK1]; norm_num)
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have : IsAlgClosed (AlgebraicClosure K) := IsAlgClosure.isAlgClosed K
@@ -70,7 +70,7 @@ theorem excTwE6ModelFrame_of_core
   have hσ1 : ∀ c, σ c = c ^ 2 ^ 1 := by simpa using hσ2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 2) (by rw [hK4]; norm_num)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hK4]; norm_num)
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have : IsAlgClosed (AlgebraicClosure K) := IsAlgClosure.isAlgClosed K

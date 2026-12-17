@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aLocal
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

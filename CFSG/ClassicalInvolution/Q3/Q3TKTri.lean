@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TJTri
 public import CFSG.ClassicalInvolution.Q3.Q3TKMem
 public import CFSG.ClassicalInvolution.Q3.Q3TKComp
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -51,7 +52,7 @@ theorem slB_mul_neg_one_comm (B : SL(2, F27)) :
 theorem exists_conj_eq_slB_neg_one {x : twistedGroup σ27} (hx2 : x * x = 1) (hx1 : x ≠ 1) :
     ∃ h : twistedGroup σ27, h * x * h⁻¹ = slB σ27 σ27_cube (-1) := by
   have hτ2 : slB σ27 σ27_cube (-1) * slB σ27 σ27_cube (-1) = 1 := by
-    rw [← map_mul, neg_one_mul_neg_one_SL2, map_one]
+    rw [← map_mul, neg_one_mul_neg_one_sl2, map_one]
   have hK1 := neg_one_ne_one_galoisField_td4 (p := 3) (by norm_num) (3 * 1)
   have hτ1 : slB σ27 σ27_cube (-1) ≠ 1 := by
     intro h

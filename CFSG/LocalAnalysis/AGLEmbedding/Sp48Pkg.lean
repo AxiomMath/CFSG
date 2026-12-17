@@ -48,7 +48,7 @@ theorem D1Sp48Data₂.coprime_of_perfect (h : D1Sp48Data₂ P M H R X U A)
     rintro _ ⟨x, hx, rfl⟩
     exact Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr (hP'N ⟨x, hx, rfl⟩))
   exact Nat.Coprime.coprime_dvd_right ((Subgroup.card_dvd_of_le hWN).trans
-    (card_barM_dvd h.surv.ph3.primeCore_le)) (glbPrimeCore_coprime 3 H)
+    (LocalAnalysis.RankThreeTheoremC.card_barM_dvd h.surv.ph3.primeCore_le)) (glbPrimeCore_coprime 3 H)
 
 theorem D1Sp48Data₂.isSylowOf_Pi (h : D1Sp48Data₂ P M H R X U A) (hB3 : StmtBlockThree)
     {L : Subgroup G} (hL : IsWeakSBlock M (pCoreOf 2 H) L) :
@@ -79,7 +79,7 @@ theorem D1Sp48Data₂.card_dvd_of_le_barPi (h : D1Sp48Data₂ P M H R X U A) (hB
   rw [hb]
   refine pow_dvd_card_of_isSylowOf (h.isSylowOf_Pi hB3 hL) ?_
   rw [← hb]
-  exact (Subgroup.card_dvd_of_le hB).trans (card_barM_dvd (inf_le_left.trans inf_le_right))
+  exact (Subgroup.card_dvd_of_le hB).trans (LocalAnalysis.RankThreeTheoremC.card_barM_dvd (inf_le_left.trans inf_le_right))
 
 theorem D1Sp48Data₂.Pi_cases (h : D1Sp48Data₂ P M H R X U A) (hB3 : StmtBlockThree)
     {L : Subgroup G} (hL : IsWeakSBlock M (pCoreOf 2 H) L) :

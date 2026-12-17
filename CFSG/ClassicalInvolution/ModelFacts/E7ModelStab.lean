@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE7Descent
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -59,12 +60,12 @@ theorem rootCharStabilizer_pairDiagE7_adj_le (hk : (-1 : kˣ) ≠ 1) {δ : Fin (
       intro j
       have h1 := (hbasis j).1
       have h2 : iform thetaE7 (w • Pi.single j 1) = iform (w⁻¹ • thetaE7) (Pi.single j 1) := by
-        rw [← iform_smul_smul w⁻¹ thetaE7 (w • Pi.single j 1), inv_smul_smul]
+        rw [← CFSG.LieType.Chevalley.iform_smul w⁻¹ thetaE7 (w • Pi.single j 1), inv_smul_smul]
       rw [hX, iform_sub_left, ← h2, h1, sub_self]
     have hX0 : X = 0 := by
       by_contra hne
       have hpos := iform_self_pos hne
-      rw [Levi.iform_eq_sum_single X X] at hpos
+      rw [HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right X X] at hpos
       simp only [hXj, mul_zero, Finset.sum_const_zero] at hpos
       exact lt_irrefl _ hpos
     have : w⁻¹ • thetaE7 = thetaE7 := sub_eq_zero.1 hX0
@@ -73,7 +74,7 @@ theorem rootCharStabilizer_pairDiagE7_adj_le (hk : (-1 : kˣ) ≠ 1) {δ : Fin (
   have hρ : w⁻¹ • δ = δ ∨ w⁻¹ • δ = -δ := by
     refine twinFree_E7 (IsRoot.smul hδ w⁻¹) hδ fun j => ?_
     have h2 : iform δ (w • Pi.single j 1) = iform (w⁻¹ • δ) (Pi.single j 1) := by
-      rw [← iform_smul_smul w⁻¹ δ (w • Pi.single j 1), inv_smul_smul]
+      rw [← CFSG.LieType.Chevalley.iform_smul w⁻¹ δ (w • Pi.single j 1), inv_smul_smul]
     rw [iform_sub_left, ← h2]
     exact (hbasis j).2
   have hwδ : w • δ = δ := by
@@ -90,7 +91,7 @@ theorem rootCharStabilizer_pairDiagE7_adj_le (hk : (-1 : kˣ) ≠ 1) {δ : Fin (
     · exact h
     · exfalso
       have h1 : iform thetaE7 (w • δ) = iform thetaE7 δ := by
-        have := iform_smul_smul w thetaE7 δ
+        have := CFSG.LieType.Chevalley.iform_smul w thetaE7 δ
         rwa [hwθ] at this
       rw [h] at h1
       have h2 : iform thetaE7 (-δ) = -iform thetaE7 δ := by
@@ -122,7 +123,7 @@ theorem exists_levi_fixed_conj_E7_adj (p : ℕ) [Fact p.Prime] [CharP k p] [IsAl
       rcases Int.even_or_odd (iform δ (Pi.single i 1)) with h | h
       · left; exact h.neg_one_zpow
       · right; exact h.neg_one_zpow
-  have hFd : entrywiseFrobGL .E7 k p e d = d := entrywiseFrobGL_rootDiagUnit_of_sign p e hsign
+  have hFd : entrywiseFrobGL .E7 k p e d = d := LieType.AlgebraicGroups.entrywiseFrobGL_rootDiagUnit p e hsign
   have hker : ∀ σ ∈ kernelRoots (rootCharHom a'), IsRoot .E7 σ ∧ iform thetaE7 σ = 0 ∧
       rootChar (thetaDiag δ (-1 : kˣ)) σ = 1 := by
     intro σ hσ

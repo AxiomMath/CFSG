@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSPosPermAux5
 import CFSG.RankThree.PartOne.KF.BloomAut
 import CFSG.LieType.Steinberg.CentralExt.SUThree
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -39,16 +41,16 @@ theorem exists_outer_order_three_of_u62 {K : Type} [Field K] [Finite K] [CharP K
     have h := congrArg Units.val hc3
     simpa using h
   let d : Fin 6 → Kˣ := ![c, 1, 1, 1, 1, 1]
-  let g₀ : GL (Fin 6) K := TauCeti.diagGL d
+  let g₀ : GL (Fin 6) K := Matrix.GeneralLinearGroup.diagonal d
   have hg₀3 : g₀ ^ 3 = 1 := by
-    rw [show g₀ = TauCeti.diagGL d from rfl, ← map_pow]
+    rw [show g₀ = Matrix.GeneralLinearGroup.diagonal d from rfl, ← map_pow]
     have hd3 : d ^ 3 = 1 := by
       funext i
       fin_cases i <;> simp [d, hc3]
     rw [hd3, map_one]
   have hcoe : (g₀ : Matrix (Fin 6) (Fin 6) K) = Matrix.diagonal (fun i => (d i : K)) := by
     ext i j
-    rw [TauCeti.diagGL_apply, Matrix.diagonal_apply]
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply_apply, Matrix.diagonal_apply]
   have hg₀U : ggIsUnitaryMat (p := 2) (f := 1) g₀ := by
     unfold ggIsUnitaryMat
     rw [hcoe, CFSG.LieType.Steinberg.conjTr_diagonal]
@@ -60,10 +62,10 @@ theorem exists_outer_order_three_of_u62 {K : Type} [Field K] [Finite K] [CharP K
       exact hc3K
     simpa using hc3K2
   have hg₀det : Matrix.GeneralLinearGroup.det g₀ = c := by
-    rw [show g₀ = TauCeti.diagGL d from rfl, TauCeti.det_diagGL]
+    rw [show g₀ = Matrix.GeneralLinearGroup.diagonal d from rfl, TauCeti.det_diagGL]
     simp [d, Fin.prod_univ_six]
   have hs₀U : ggIsUnitaryMat (p := 2) (f := 1) (g₀⁻¹ * g) :=
-    ggNSPosPA_ggIsUnitaryMat_mul (ggNSPosPA_ggIsUnitaryMat_inv hg₀U) hg
+    ggNSPosPE_isUnitaryMat_mul (ggNSPosPA_ggIsUnitaryMat_inv hg₀U) hg
   have hs₀det : ((g₀⁻¹ * g : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K).det = 1 := by
     have h : Matrix.GeneralLinearGroup.det (g₀⁻¹ * g) = 1 := by
       rw [map_mul, map_inv, hg₀det]
@@ -104,7 +106,7 @@ theorem exists_outer_order_three_of_u62 {K : Type} [Field K] [Finite K] [CharP K
       rw [Units.val_one, conjTr_one, Matrix.mul_one]
     | succ n ih =>
       rw [pow_succ]
-      exact ggNSPosPA_ggIsUnitaryMat_mul ih hg₀U
+      exact ggNSPosPE_isUnitaryMat_mul ih hg₀U
   have hiter : ∀ (n : ℕ) (x : X) (t : Su K 2 1 6), π x = ψ₀ t →
       ∃ t' : Su K 2 1 6, (t' : GL (Fin 6) K) = (g₀ ^ n) * (t : GL (Fin 6) K) * (g₀ ^ n)⁻¹ ∧
         π ((α ^ n) x) = ψ₀ t' := by
@@ -139,7 +141,7 @@ theorem exists_outer_order_three_of_u62 {K : Type} [Field K] [Finite K] [CharP K
     exact ht
   have hα3 : α ^ 3 = 1 := by
     have : Group.IsPerfect X := hX
-    apply CFSG.RankThree.PartOne.KFBloom.aut_eq_one_of_central_perfect
+    apply RankThree.PartTwo.Sec15.Sylow155R1.mulAut_eq_one_of_central
     intro x
     rw [Subgroup.mem_center_iff]
     intro y
@@ -183,7 +185,7 @@ theorem exists_outer_order_three_of_u62 {K : Type} [Field K] [Finite K] [CharP K
       exact h2
     let N : GL (Fin 6) K := (s₁ : GL (Fin 6) K)⁻¹ * g₀
     have hN_unit : ggIsUnitaryMat (p := 2) (f := 1) N :=
-      ggNSPosPA_ggIsUnitaryMat_mul (ggNSPosPA_ggIsUnitaryMat_inv hs₁U) hg₀U
+      ggNSPosPE_isUnitaryMat_mul (ggNSPosPA_ggIsUnitaryMat_inv hs₁U) hg₀U
     have hN_conj : ∀ t : Su K 2 1 6,
         ψ₀ ⟨N * (t : GL (Fin 6) K) * N⁻¹, InnerDiagSU.conj_mem_SUid hN_unit t.2⟩ = ψ₀ t := by
       intro t

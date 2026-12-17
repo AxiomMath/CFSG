@@ -7,6 +7,7 @@ import CFSG.HardMathSupport.Dickson.Bal207.UniModel
 import CFSG.HardMathSupport.Dickson.Bal207.UniNormal
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.FactorSU
 import CFSG.RankThree.PartOne.KC.SymplecticNoninnerPlaneDescent
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 

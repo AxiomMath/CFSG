@@ -1023,38 +1023,6 @@ private theorem lift_map_conj_inv {F F₁ : Subgroup (U ≃ₗ[ZMod p] U)}
       (f v - f₁ v) + (f₁ v - MulAut.conj t⁻¹ f₁ v) by abel]
   exact (centralizerSpace F).add_mem (hlift' v hv) h2
 
-private theorem commutatorSpace_sup_le_of_le {A B : Subgroup (U ≃ₗ[ZMod p] U)}
-    {W : Submodule (ZMod p) U}
-    (hA : HardMathSupport.Kantor79.commutatorSpace A ≤ W)
-    (hB : HardMathSupport.Kantor79.commutatorSpace B ≤ W) :
-    HardMathSupport.Kantor79.commutatorSpace (A ⊔ B) ≤ W := by
-  rw [commutatorSpace_le_iff]
-  intro k hk v
-  have hk' : k ∈ Subgroup.closure ((A : Set (U ≃ₗ[ZMod p] U)) ∪ (B : Set _)) := by
-    rw [← Subgroup.sup_eq_closure]
-    exact hk
-  have hprop : ∀ x ∈ Subgroup.closure ((A : Set (U ≃ₗ[ZMod p] U)) ∪ (B : Set _)),
-      ∀ v, x v - v ∈ W := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem y hy =>
-        intro w
-        rcases hy with hyA | hyB
-        · exact (commutatorSpace_le_iff.mp hA) y hyA w
-        · exact (commutatorSpace_le_iff.mp hB) y hyB w
-    | one => intro w; simp
-    | mul a b ha hb iha ihb =>
-        intro w
-        rw [mul_apply_eq_comp,
-          show a (b w) - w = (a (b w) - b w) + (b w - w) by abel]
-        exact add_mem (iha (b w)) (ihb w)
-    | inv a ha iha =>
-        intro w
-        have haa : a (a⁻¹ w) = w := by simp
-        rw [show a⁻¹ w - w = -(a (a⁻¹ w) - a⁻¹ w) by rw [haa]; abel]
-        exact neg_mem (iha (a⁻¹ w))
-  exact hprop k hk' v
-
 private theorem sup_conj_le_of_lift (hp : p ≠ 2) [Module.Finite (ZMod p) U] {l : ℕ}
     {F H : Subgroup (U ≃ₗ[ZMod p] U)}
     (htab : TFNegOrGen p l) (hF : IsRGroup p F) (hHF : H ≤ F) (hH : ReflGen p H)
@@ -1071,7 +1039,7 @@ private theorem sup_conj_le_of_lift (hp : p ≠ 2) [Module.Finite (ZMod p) U] {l
   have hKF : K ≤ F := sup_le hHF hF₂F
   have hKgen : ReflGen p K := hH.sup hF₂
   have hVKle : HardMathSupport.Kantor79.commutatorSpace K ≤
-      HardMathSupport.Kantor79.commutatorSpace H := commutatorSpace_sup_le_of_le le_rfl hV.le
+      HardMathSupport.Kantor79.commutatorSpace H := zs4d_commutatorSpace_sup_le le_rfl hV.le
   have hVHle : HardMathSupport.Kantor79.commutatorSpace H ≤
       HardMathSupport.Kantor79.commutatorSpace K := commutatorSpace_mono hHK
   have hVK : HardMathSupport.Kantor79.commutatorSpace K =

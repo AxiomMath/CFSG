@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S32U
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -34,7 +36,7 @@ theorem relIndex_centralizer_imM (h : PUHyp M T L) {K K' : Subgroup G} (hK : K �
     (Subgroup.centralizer (imM h.le K' : Set (puAmalgam h.le).Universal)).relIndex
         (imM h.le K) = (Subgroup.centralizer (K' : Set G)).relIndex K := by
   rw [← Subgroup.inf_relIndex_right, inf_comm, ← imM_inf_centralizer h.le K hK',
-    imM_relIndex h.le _ hK, inf_comm, Subgroup.inf_relIndex_right]
+    imM_relIndex' h.le _ hK, inf_comm, Subgroup.inf_relIndex_right]
 
 @[expose] def pullM (h : PUHyp M T L) (K : Subgroup (puAmalgam h.le).Universal) : Subgroup G :=
   (K.comap (puAmalgam h.le).ofA).map M.subtype
@@ -130,7 +132,7 @@ theorem relIndex_centralizer_map_conj {Γ : Type*} [Group Γ] (g : Γ) (A B : Su
     (Subgroup.centralizer (A.map (MulAut.conj g).toMonoidHom : Set Γ)).relIndex
         (B.map (MulAut.conj g).toMonoidHom) =
       (Subgroup.centralizer (A : Set Γ)).relIndex B := by
-  rw [PU.centralizer_map_mulEquiv,
+  rw [centralizer_map_mulEquiv_toMonoidHom,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
 
 theorem critIdx_smul (h : PUHyp M T L) {m : (puAmalgam h.le).Universal}
@@ -138,9 +140,9 @@ theorem critIdx_smul (h : PUHyp M T L) {m : (puAmalgam h.le).Universal}
     critIdx h (m • δ) = critIdx h δ := by
   have hZ : (ZM _ (baseA (puAmalgam h.le))).map (MulAut.conj m).toMonoidHom =
       ZM _ (baseA (puAmalgam h.le)) :=
-    map_conj_eq_of_mem_normalizer (stab_le_normalizer_zm _ _ hm)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_zm _ _ hm)
   have hU : (imM h.le (Uq M T L)).map (MulAut.conj m).toMonoidHom = imM h.le (Uq M T L) :=
-    map_conj_eq_of_mem_normalizer (stab_le_normalizer_imM h (le_normalizer_Uq h.le_normalizer) hm)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_imM h (le_normalizer_Uq h.le_normalizer) hm)
   have key := relIndex_centralizer_map_conj m
   simp only [critIdx, zm_smul]
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
@@ -202,11 +204,11 @@ theorem crit_eq (h : PUHyp M T L) (hN : NoStrongOffU h) {δ : Vtx (puAmalgam h.l
     have e1 : (critIdx h (g⁻¹ • baseA (puAmalgam h.le))).1 =
         (critIdx h (g • baseA (puAmalgam h.le))).2.2 := by
       simp only [critIdx, zm_smul]
-      rw [← relIndex_centralizer_map_conj g, map_conj_map_conj_inv]
+      rw [← relIndex_centralizer_map_conj g, conj_inv_conj]
     have e2 : (critIdx h (g⁻¹ • baseA (puAmalgam h.le))).2.2 =
         (critIdx h (g • baseA (puAmalgam h.le))).1 := by
       simp only [critIdx, zm_smul]
-      rw [← relIndex_centralizer_map_conj g, map_conj_map_conj_inv]
+      rw [← relIndex_centralizer_map_conj g, conj_inv_conj]
     rw [← e1, ← e2]
     exact h4.trans h5
   exact ⟨le_antisymm h1 (h2.trans hrev), le_antisymm h2 (hrev.trans h1)⟩
@@ -251,7 +253,7 @@ theorem zm_eq_sup_of_crit (h : PUHyp M T L) (hN : NoStrongOffU h) {δ : Vtx (puA
     exact Finite.of_surjective _ (Subgroup.equivMapOfInjective _ _
       (puAmalgam h.le).ofA_injective).surjective
   refine sup_eq_of_relIndex_eq hUZ (fun x hx y hy => ?_) (crit_eq h hN hc).2
-  have := (isElemAbelian_zm _ h.hyp20 h.critDist_pos (isMVtx_baseA _)).1.1.1 ⟨x, hx⟩ ⟨y, hy⟩
+  have := (isElemAbelian_zm _ h.hyp20 h.critDist_pos (PU.isMVtx_baseA _)).1.1.1 ⟨x, hx⟩ ⟨y, hy⟩
   exact congrArg Subtype.val this
 
 end CFSG.Quasithin.MS93.S32

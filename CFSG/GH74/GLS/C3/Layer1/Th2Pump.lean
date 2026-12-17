@@ -12,7 +12,6 @@ public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.CGT.Foote81L6.TStruct.DihSub
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.NormalQuaternion
 public import CFSG.GH74.GLS.C3.Layer1.Back112Iv2
 public import CFSG.GH74.GLS.C3.Layer1.St1P89Transfer
@@ -21,7 +20,6 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2Sig10
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P31s
 public import CFSG.GH74.GLS.C3.Layer2.FusionTools
 public import CFSG.GH74.GLS.C3.Layer3.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.IVK.L2.BN
 public import CFSG.GH74.GLS.IVK.L2.BorelFive
 public import CFSG.GH74.GLS.IVK.L2.Lemma114
@@ -31,12 +29,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Lifted.Outer14
 public import CFSG.GH74.GLS.IVK.Lifted.Rnormal4
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13e
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.L284
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Prop41
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
@@ -61,7 +57,6 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwoTools
 public import CFSG.LocalAnalysis.Asc75.Conj
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingEscape
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Map
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Step
@@ -95,15 +90,23 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.RankThree.GroupTheory.SteinbergCEPrimeDimScalarCentralizer
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientRep
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Defs
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Th.Max3.Core
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S3.OStar
-public import CFSG.Walter.J1
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Section5.Lemma57
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
+public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.McBride
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+public import CFSG.Walter.J1.Local
 
 public section
 
@@ -190,7 +193,7 @@ theorem Th2Std.pumpup_normal [Finite G] (hG : C3Hyp G) (h : Th2Std x y K T S)
   by_contra hkc
   have hM' : IsPCompIn 2 (centralizer ({u} : Set G)) (cj c M) := by
     have := Stage1.Thm2.Recip.isPCompIn_map_conj hM c
-    rwa [C3.Layer1.Thm1.map_conj_eq_self_of_mem hc] at this
+    rwa [ggRCS_map_conj_eq_of_mem hc] at this
   have hne : cj c M ≠ M := by
     intro h0
     apply hkc
@@ -217,7 +220,7 @@ theorem Th2Std.pumpup_normal [Finite G] (hG : C3Hyp G) (h : Th2Std x y K T S)
       rw [commutatorElement_def, hk'u]
       simp
     have hodd2 : Odd (orderOf u) :=
-      Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd M) (Subgroup.orderOf_dvd_natCard _ huO)
+      Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O M) (Subgroup.orderOf_dvd_natCard _ huO)
     rw [hu2] at hodd2
     exact absurd hodd2 (by decide)
   have hxel : CFSG.IsElementaryAbelian 2 ↥(zpowers u) := isElementaryAbelian_zpowers_of_orderOf_two hu2
@@ -227,7 +230,7 @@ theorem Th2Std.pumpup_normal [Finite G] (hG : C3Hyp G) (h : Th2Std x y K T S)
       have : e ∈ centralizer ({u} : Set G) := hM'.1 (hE'M he)
       exact (Commute.zpow_right (mem_centralizer_singleton_iff.1 this) m).symm.eq.symm
     · refine eq_bot_iff.2 fun z hz => ?_
-      rcases mem_zpowers_two hu2 hz.2 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two hu2 hz.2 with h0 | h0
       · simp [h0]
       · exact absurd (h0 ▸ hz.1) huE'
   have hFel := hcd.isElementaryAbelian_sup' hE'el hxel le_rfl le_rfl
@@ -337,7 +340,7 @@ theorem b_thm2_pump_v2_of (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) (h103 :
       rw [Subgroup.mem_bot]
       exact hcenM a fun b => (Subgroup.mem_center_iff.1 ha b).symm
     refine hL34 G hG.gen4 u M hu2 hM ⟨hL, ?_, ?_⟩
-    · rw [hc]; exact isElementaryAbelian_bot'
+    · rw [hc]; exact isElementaryAbelian_bot
     · rw [hc]; simp
 
 theorem b_thm2_cent5_of_pump_v2 (hpump : B_thm2_pump_v2) : B_thm2_cent5 := by
@@ -357,9 +360,9 @@ theorem b_thm2_cent5_of_pump_v2 (hpump : B_thm2_pump_v2) : B_thm2_cent5 := by
           obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hb
           exact (Commute.zpow_zpow (show Commute u x from hc.symm) m n).eq
         · refine eq_bot_iff.2 fun z hz => ?_
-          rcases mem_zpowers_two hu2 hz.1 with h0 | h0
+          rcases eq_one_or_eq_of_mem_zpowers_two hu2 hz.1 with h0 | h0
           · simp [h0]
-          · rcases mem_zpowers_two h.orderOf_x hz.2 with h1 | h1
+          · rcases eq_one_or_eq_of_mem_zpowers_two h.orderOf_x hz.2 with h1 | h1
             · simp [h1]
             · exact absurd (h0.symm.trans h1) hne
       have hW := hcd.pRank_sup (isElementaryAbelian_zpowers_of_orderOf_two hu2)

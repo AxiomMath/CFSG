@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P5ExclSet
 import CFSG.Goldschmidt.Steps.G310Comp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -174,7 +175,7 @@ theorem exists_B₀ {A : Subgroup X} (hEA : IsElemAbelian 2 A)
   · intro h hh b hb
     obtain ⟨g, hg, rfl⟩ := (mem_imgIn_normalizer_iff A).1 hh
     have hmap := imgIn_map_conj A (nc A) hg
-    rw [G310.map_conj_eq_of_normal (inferInstance : (nc A).Normal) g] at hmap
+    rw [map_conj_of_normal (inferInstance : (nc A).Normal) g] at hmap
     have h1 : (MulAut.conj (actFun A g)) b ∈
         (imgIn A (nc A)).map (MulAut.conj (actFun A g)).toMonoidHom := ⟨b, hb, rfl⟩
     rw [← hmap] at h1

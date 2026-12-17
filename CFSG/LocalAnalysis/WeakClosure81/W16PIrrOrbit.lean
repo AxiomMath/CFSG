@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W18ASNineHyp711
 public import CFSG.SignalizerFunctorTheorem.Quadratic.Independence
 public import CFSG.GroupTheory.CoprimeActionSupport.FiniteMinimalSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -68,7 +69,7 @@ theorem exists_le_cjOrbit_assumption131 (h : Assumption131 G Γ VA i)
       G₁ = (⨆ B ∈ cjOrbit G₁ A, B) ∧ Assumption131 G₁ (cjOrbit G₁ A) VA i := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨G₁, hG₁P, hG₁min⟩ :=
-    CFSG.GroupTheory.CoprimeActionSupport.FiniteMinimalSubgroup.exists_minimal_subgroup
+    RankThree.S4Free.Stell.exists_minimal_subgroup
       (fun X : Subgroup (LGL 2 V) => A ≤ X ∧ X ≤ G ∧ pCoreOf 2 X ≤ pCoreOf 2 G)
       ⟨G, h.le_G A hA, le_rfl, le_rfl⟩
   obtain ⟨hAG₁, hG₁G, hpG₁⟩ := hG₁P

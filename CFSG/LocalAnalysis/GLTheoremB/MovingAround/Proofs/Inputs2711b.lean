@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs1415
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.McLThree
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.LyFive
 public import CFSG.HardMathSupport.Dickson.KD.CharP
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -60,7 +61,7 @@ theorem sporadicOnePair_of_autRank {L : Type} [Group L] [Finite L] {p : ℕ} (hp
   obtain ⟨f⟩ := hname
   obtain ⟨g⟩ := hBr name
   have : IsSimpleGroup (L ⧸ Subgroup.center L) := hLq.2
-  have hnab := CFSG.HardMathSupport.Solomon.Coordinator.exists_noncomm_of_isQuasisimple hLq
+  have hnab := RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hLq
   have hout := hOut (L ⧸ Subgroup.center L) inferInstance hnab name ⟨f⟩
   have h2 := SporFacts.pRank_aut_le_two_of_offPair hp hp2 hLq hnot (hOff name) (f.trans g.symm) hout
   obtain ⟨A, -, hA3⟩ := hA
@@ -111,7 +112,7 @@ theorem exists_glaPComponent_quot_of_inner (hp : p.Prime) {L : Subgroup X} {e k 
     (inf_le_left : L ⊓ Subgroup.centralizer ({k} : Set X) ≤ L) hJ
   have hfix : (L ⊓ Subgroup.centralizer ({k} : Set X)).subgroupOf L =
       CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj (⟨k, hk⟩ : ↥L)) := by
-    rw [Inputs1415.fixSubgroup_conj]
+    rw [GLTheoremA.u42_fix_conj]
     ext y
     simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
     constructor
@@ -130,7 +131,7 @@ theorem exists_glaPComponent_quot_of_inner (hp : p.Prime) {L : Subgroup X} {e k 
       (MulAut.conj (⟨k, hk⟩ : ↥L)) y
     refine h1.trans ?_
     simp [MulAut.conj_apply]
-  rw [hcq, Inputs1415.fixSubgroup_conj] at hI
+  rw [hcq, GLTheoremA.u42_fix_conj] at hI
   exact ⟨_, hI⟩
 
 theorem false_of_constrainedShape (hp : p.Prime) (hBr : SporadicBridges) {name : TauCeti.SporadicName}
@@ -214,7 +215,7 @@ theorem inputI2711ChevPSpor_of_outer_pairs (hC : Inputs2711.InputI2711ChevPOuter
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
     CFSG.HardMathSupport.Timmesfeld.DefChar.lieOuterRank_proved hC
     (inputI2711SporInner_of_pairs CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
       (CFSG.HardMathSupport.Timmesfeld.Tables.Census.offPair_carrier
         CFSG.HardMathSupport.Timmesfeld.Coordinator.sporadicBMData_holds)
       (CFSG.HardMathSupport.Dickson.I271.mcl_constrainedShape_three

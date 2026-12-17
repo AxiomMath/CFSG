@@ -5,6 +5,11 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515.Comp
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L69.Conj
 public import CFSG.SignalizerFunctorTheorem.McBride.Functor.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Components
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_2
 
 public section
 
@@ -39,26 +44,17 @@ theorem commutator_sup_le {H A : Subgroup Γ} (hA : IsMulCommutative A)
     intro x y
     have hx' : q x ∈ (A.subgroupOf X).map q := hmap ▸ Subgroup.mem_top _
     have hy' : q y ∈ (A.subgroupOf X).map q := hmap ▸ Subgroup.mem_top _
-    exact comm_of_mem_of_isMulCommutative inferInstance hx' hy'
+    exact szb_comm_of_isMulComm inferInstance hx' hy'
   have h1 : q ⁅(⟨x, hx⟩ : X), ⟨y, hy⟩⁆ = 1 := by
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
     exact hxy _ _
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
   exact h1
 
-theorem commutator_eq_top_of_not_isMulCommutative {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnc : ¬ IsMulCommutative S) : commutator S = ⊤ := by
-  have hn : (commutator S).Normal := by
-    rw [commutator_def]
-    infer_instance
-  rcases hn.eq_bot_or_eq_top with h | h
-  · exact absurd ((commutator_eq_bot_iff S).mp h) hnc
-  · exact h
-
 theorem le_commutator_of_isSimpleGroup {M : Subgroup Γ} (hs : IsSimpleGroup M)
     (hnc : ¬ IsMulCommutative M) : M ≤ ⁅M, M⁆ := by
   have h := Subgroup.map_subtype_commutator M
-  rw [commutator_eq_top_of_not_isMulCommutative hnc, Subgroup.map_top, Subgroup.range_subtype]
+  rw [LocalAnalysis.RankThreeUC.AGL81C.commutator_eq_top_of_simple hnc, Subgroup.map_top, Subgroup.range_subtype]
     at h
   exact h.le
 
@@ -67,7 +63,7 @@ theorem mem_lcal_of_mem_lcal_sup {H A M : Subgroup Γ} (hA : IsMulCommutative A)
   obtain ⟨hMX, -, hs, hnc⟩ := mem_lcal_iff.mp hM
   have h1 : M ≤ ⁅M, M⁆ := le_commutator_of_isSimpleGroup hs hnc
   have h2 : ⁅M, M⁆ ≤ ⁅H ⊔ A, H ⊔ A⁆ := Subgroup.commutator_mono hMX hMX
-  exact L511.mem_lcal_of_le hM (h1.trans (h2.trans (commutator_sup_le hA hAH))) le_sup_left
+  exact T515ab.mem_lcal_mono hM (h1.trans (h2.trans (commutator_sup_le hA hAH))) le_sup_left
 
 open CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot
 open CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.AChief
@@ -106,11 +102,6 @@ theorem exists_eq_sol_sup_of_mem_mcal {H A M : Subgroup Γ} (hA : IsMulCommutati
   refine qimg_injOn ⟨hM.2.1, hM.1.trans hXn⟩ ⟨le_sup_left, sup_le Subgroup.le_normalizer hLn⟩ ?_
   rw [qimg_sup Subgroup.le_normalizer hLn, qimg_self, bot_sup_eq, hLM]
 
-omit [Finite Γ] in
-theorem mem_khat_iff {X : Subgroup Γ} {x : Γ} :
-    x ∈ khat X ↔ x ∈ X ∧ ∀ M ∈ ltilde X, x ∈ Subgroup.normalizer (M : Set Γ) := by
-  simp [khat, Subgroup.mem_inf, Subgroup.mem_iInf]
-
 theorem commute_of_mem_sol_sup {H A : Subgroup Γ} (hAH : A ≤ Subgroup.normalizer (H : Set Γ))
     (hsol : sol H = ⊥) {s c : Γ} (hs : s ∈ sol (H ⊔ A)) (hc : c ∈ H) : Commute s c := by
   set X := H ⊔ A
@@ -138,16 +129,16 @@ theorem mem_khat_sup_iff {H A : Subgroup Γ} (hA : IsMulCommutative A)
   have hXns : ¬ Group.IsSolvable X := by
     intro hXs
     obtain ⟨hL₀H, -, hs, hnc⟩ := mem_lcal_iff.mp hL₀
-    exact T515ab.not_isSolvable_of_not_isMulCommutative hnc
-      (T515ab.isSolvable_of_le (hL₀H.trans hHX) hXs)
-  rw [mem_khat_iff]
+    exact not_isSolvable_of_isSimpleGroup hnc
+      (isSolvable_of_le_of_isSolvable (hL₀H.trans hHX) hXs)
+  rw [SolQuot.mem_khat_iff]
   constructor
   · rintro ⟨-, hx⟩ L hL
     have hLX : L ∈ lcal X := T515ab.mem_lcal_of_isSubnormal hL hHX
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hHX).mpr hXn).isSubnormal
     exact T515ab.mem_normalizer_of_mem_khat_of_mem_lcal hXns hLX
       (fun s hs c hc => commute_of_mem_sol_sup hAH hsol hs (lcal_le hL hc))
-      (mem_khat_iff.mpr ⟨ha, hx⟩)
+      (SolQuot.mem_khat_iff.mpr ⟨ha, hx⟩)
   · intro hall
     refine ⟨ha, fun M hM => ?_⟩
     have hMm : M ∈ mcal X := by
@@ -155,6 +146,6 @@ theorem mem_khat_sup_iff {H A : Subgroup Γ} (hA : IsMulCommutative A)
       · exact absurd hs hXns
       · exact hm
     obtain ⟨L, hL, rfl⟩ := exists_eq_sol_sup_of_mem_mcal hA hAH hsol hMm
-    exact mem_normalizer_sup (le_nrm_sol X ha) (hall L hL)
+    exact mem_normalizer_sup' (le_nrm_sol X ha) (hall L hL)
 
 end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.L69

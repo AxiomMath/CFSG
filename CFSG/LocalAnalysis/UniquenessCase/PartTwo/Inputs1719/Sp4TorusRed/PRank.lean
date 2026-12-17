@@ -48,12 +48,12 @@ theorem eq_one_of_lam_zero_mul_lam_one {a b : Matrix.SpecialLinearGroup (Fin 2) 
     · exact hrow x hx y
     · exact hsupp0 x y (Or.inl hx)
   have ha : a = 1 := by
-    refine lam_injective (k := K) (r := 2) (i := (0 : Fin 2)) ?_
+    refine K330Cfg.k330c_lam_injective (k := K) (r := 2) (i := (0 : Fin 2)) ?_
     simpa using statedSp_ext hM0
   have hM1 : (lam (k := K) (r := 2) 1) b = 1 := by
     simpa [ha] using h
   have hb : b = 1 := by
-    refine lam_injective (k := K) (r := 2) (i := (1 : Fin 2)) ?_
+    refine K330Cfg.k330c_lam_injective (k := K) (r := 2) (i := (1 : Fin 2)) ?_
     simpa using hM1
   exact ⟨ha, hb⟩
 

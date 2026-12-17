@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KE8F.E8Tor
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -170,15 +171,6 @@ theorem card_T0tors {Fr : L →+* L} {q : ℕ} (hFr : ∀ c, Fr c = c ^ q) {p : 
   rw [Nat.card_congr e, Nat.card_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
     card_rootsOfUnity_pos hpℓ hp.ne_zero]
 
-omit [IsAlgClosed L] [Fact ℓ.Prime] [CharP L ℓ] in
-theorem sq_eq_one_dichotomy (u : Lˣ) (hu : u ^ 2 = 1) : u = 1 ∨ u = -1 := by
-  have h1 : ((u : L)) * (u : L) = 1 := by
-    have := congrArg (fun x : Lˣ => (x : L)) hu
-    simpa [pow_two] using this
-  rcases mul_self_eq_one_iff.1 h1 with h | h
-  · exact Or.inl (Units.ext h)
-  · exact Or.inr (Units.ext (by simpa using h))
-
 section SignDichotomy
 
 attribute [local instance] Classical.propDecidable
@@ -225,7 +217,7 @@ theorem card_two_torsion_le_sixteen {Fr : L →+* L} {q : ℕ} (hFr : ∀ c, Fr 
   have hsq : ∀ v : {v : V // v ^ 2 = 1}, ∀ j, cg (ψ v.1) j ^ 2 = 1 := by
     intro v j
     have h1 : ψ v.1 * ψ v.1 = 1 := by rw [← map_mul, ← pow_two, v.2, map_one]
-    have h2 := CTTorus.rootChar_mul (ψ v.1) (ψ v.1) (e8P4col (ev j))
+    have h2 := ClassicalInvolution.ModelFacts.Levi.rootChar_mul (ψ v.1) (ψ v.1) (e8P4col (ev j))
     rw [h1, CTTorus.rootChar_one] at h2
     rw [pow_two]
     exact h2.symm

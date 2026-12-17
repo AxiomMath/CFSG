@@ -188,7 +188,7 @@ theorem commute_of_natural_central_extension
     simp only [toMul_ofMul, AddEquiv.symm_apply_apply]
     rw [hB_act]
     exact hφB γ (B (QuotientGroup.mk x) (QuotientGroup.mk y))
-  obtain ⟨t₀, ht₀, ht₁⟩ := CFSG.Timmesfeld.Bridge.Higman.exists_ne_zero_ne_one hK
+  obtain ⟨t₀, ht₀, ht₁⟩ := LocalAnalysis.UniquenessCase.UC22.KTabA.exists_ne_zero_one hK
   have hβ_zero := CFSG.Timmesfeld.Bridge.Higman.bilinear_eq_zero ht₀ ht₁ β
     hβ_left hβ_right hβ_eq
   intro x y

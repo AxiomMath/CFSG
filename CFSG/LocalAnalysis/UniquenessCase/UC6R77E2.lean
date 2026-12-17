@@ -6,6 +6,9 @@ import CFSG.RankThree.PartOne.LIT.RankMatrix
 import CFSG.Sporadic.Schreier.RuElemAut
 public import CFSG.GroupTheory.PGroup.RankTwoCommute
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,20 +17,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC6R77
 open CFSG.Open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj_mem {X : Subgroup G} {g : G} (h : ∀ x ∈ X, g * x * g⁻¹ ∈ X) :
-    g ∈ normalizer (X : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  refine eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · rw [card_map_of_injective (MulAut.conj g).injective]
-
-theorem card_le_of_isCyclic {H : Type*} [Group H] [Finite H] [IsCyclic H] {p : ℕ} (hp : 0 < p)
-    (h : ∀ x : H, x ^ p = 1) : Nat.card H ≤ p := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := H)
-  rw [← orderOf_eq_card_of_forall_mem_zpowers hg]
-  exact Nat.le_of_dvd hp (orderOf_dvd_of_pow_eq_one (h g))
 
 section PowAut
 
@@ -106,7 +95,7 @@ variable {r : ℕ} [hr : Fact r.Prime] {E : Subgroup G}
 theorem nonempty_mulAut_mulEquiv_GL (hE : IsElemAbelian r E) (hEcard : Nat.card E = r ^ 2) :
     Nonempty (MulAut E ≃* GL (Fin 2) (ZMod r)) := by
   have : IsMulCommutative E := hE.1
-  obtain ⟨φ⟩ := CFSG.Sporadic.RuSchreier.ru_nonempty_mulEquiv_of_elementary (p := r)
+  obtain ⟨φ⟩ := nonempty_mulEquiv_of_elementary (p := r)
     (fun a b : E => mul_comm' a b) (fun a => Subtype.ext (by simpa using hE.2 a a.2)) hEcard
   exact ⟨(MulAut.congr φ).trans (CFSG.Sporadic.RuSchreier.ruMulAutEquivGL 2)⟩
 
@@ -214,7 +203,7 @@ theorem rankThreeGamma_le_of_two_lt_pRank {p r : ℕ} [hp : Fact p.Prime] [hr : 
     nlinarith [hp.out.two_le]
   obtain ⟨z, hz1, hzp, k, hzk⟩ := exists_powAut hpr1 hE hEcard two_ne_zero
   have hBel : IsElemAbelian p (φ.range ⊔ zpowers z) :=
-    hAel.sup_of_commute (isElemAbelian_zpowers hzp) fun a _ b hb => by
+    hAel.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzp) fun a _ b hb => by
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hb
       exact (Commute.zpow_right (mul_comm_of_pow hzk a) n).eq
   have hAB : φ.range = φ.range ⊔ zpowers z :=
@@ -223,7 +212,7 @@ theorem rankThreeGamma_le_of_two_lt_pRank {p r : ℕ} [hp : Fact p.Prime] [hr : 
       exact card_le_sq_of_mulAut hp.out hpr hE hEcard hBel)
   have hzA : z ∈ φ.range := by
     rw [hAB]
-    exact mem_sup_right (mem_zpowers z)
+    exact Subgroup.mem_sup_right (mem_zpowers z)
   obtain ⟨a, ha⟩ := hzA
   have haE : ∀ e : E, (a : G) * e * (a : G)⁻¹ = ((e ^ k : E) : G) := fun e => by
     rw [← hφ, ha, hzk]
@@ -231,7 +220,7 @@ theorem rankThreeGamma_le_of_two_lt_pRank {p r : ℕ} [hp : Fact p.Prime] [hr : 
   have hap : orderOf (a : G) = p :=
     orderOf_eq_prime (hPel.2 a a.2) fun h => haC (h ▸ one_mem _)
   have haN : (a : G) ∈ M ⊓ normalizer (X : Set G) := by
-    refine mem_inf.2 ⟨hPM a.2, mem_normalizer_of_conj_mem fun x hx => ?_⟩
+    refine mem_inf.2 ⟨hPM a.2, mem_normalizer_of_forall_conj_mem fun x hx => ?_⟩
     rw [haE ⟨x, hXE hx⟩, coe_pow]
     exact X.pow_mem hx k
   have hK1 : K ≠ ⊥ := by

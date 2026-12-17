@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.L48StarStmt
 public import CFSG.GH74.GLS.IVK.L2.GroupAux
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Der10Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -97,7 +98,7 @@ theorem star_of_m12 {z : G} {S : Subgroup G} (h : Stage1M12 G z S) {t : G} (ht :
 theorem star48_of_parts (hAlt : StarAltStmt) (hSl : StarSl2Stmt) : Star48 := by
   intro G _ _ z k S ctx t ht p hp hp2 hU4 hUS hUn Y hY hN hcomm
   have htU : t ∈ zpowers z ⊔ zpowers t := Subgroup.mem_sup_right (mem_zpowers t)
-  have ht2 : t * t = 1 := sq_eq_one_of_isFour hU4 htU
+  have ht2 : t * t = 1 := Stage1.Thm3.Sec6.P49T.sq_of_four hU4 htU
   have htb2 : toBar z ⟨t, ht⟩ * toBar z ⟨t, ht⟩ = 1 := by
     rw [← map_mul]
     have : (⟨t, ht⟩ * ⟨t, ht⟩ : ↥(Cen z)) = 1 := Subtype.ext ht2

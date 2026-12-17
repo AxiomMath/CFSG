@@ -25,7 +25,7 @@ theorem MaxPair.conjSubgroup_pair (hP : MaxPair T T₁) (c : G) :
   ne := fun h => hP.ne (conjSubgroup_inj.1 h)
   nontriv := by
     rw [normIn_conj]
-    exact fun h => hP.nontriv (conjSubgroup_eq_bot_iff.1 h)
+    exact fun h => hP.nontriv (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.1 h)
   maximal := by
     intro g hg
     have e : conjSubgroup g (conjSubgroup c T) =
@@ -35,7 +35,7 @@ theorem MaxPair.conjSubgroup_pair (hP : MaxPair T T₁) (c : G) :
       group
     rw [e] at hg ⊢
     have hne : conjSubgroup (c⁻¹ * g * c) T ≠ T := fun h => hg (by rw [h])
-    rw [normIn_conj, normIn_conj, card_conjSubgroup, card_conjSubgroup]
+    rw [normIn_conj, normIn_conj, RankThree.GF2n.Stroth80.natCard_conjSubgroup, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact hP.maximal _ hne
 
 theorem secA_conjSubgroup_eq (c : G) (T T₁ : Subgroup G) :

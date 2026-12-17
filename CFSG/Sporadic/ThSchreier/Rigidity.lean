@@ -23,26 +23,8 @@ namespace CFSG.Sporadic.ThSchreier
 
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Max3
 
-theorem enc_basisP : mul8 (colMat8 B1enc B2enc 1) basisPInvEnc = id8 :=
-  Certificates.certificate2321.1
-
-theorem enc_commutant : ∀ u < 256,
-    mul8 (candEnc B1enc B2enc u) B1enc = mul8 B1enc (candEnc B1enc B2enc u) →
-    mul8 (candEnc B1enc B2enc u) B2enc = mul8 B2enc (candEnc B1enc B2enc u) →
-    candEnc B1enc B2enc u = zero8 ∨ candEnc B1enc B2enc u = id8 :=
-  Certificates.certificate2321.2.1
-
-theorem enc_intertwiner : ∀ u < 256,
-    mul8 (candEnc D1enc D2enc u) B1enc = mul8 D1enc (candEnc D1enc D2enc u) →
-    mul8 (candEnc D1enc D2enc u) B2enc = mul8 D2enc (candEnc D1enc D2enc u) →
-    candEnc D1enc D2enc u = zero8 :=
-  Certificates.certificate2321.2.2.1
-
-theorem enc8_facts : ∀ v : Fin 8 → ZMod 2, vec8 (enc8 v) = v ∧ enc8 v < 256 :=
-  Certificates.certificate2321.2.2.2.1
-
 theorem basisP_mul_inv : basisP * basisPInv = 1 := by
-  have h1 := congrArg mat8 enc_basisP
+  have h1 := congrArg mat8 CertificateChecks.Batch2321.enc_basisP_0
   rw [mat8_mul, mat8_colMat8, mat8_B1enc, mat8_B2enc, ← e0_eq, mat8_id8] at h1
   exact h1
 
@@ -72,7 +54,7 @@ theorem encoded_intertwiner {T : Matrix (Fin 8) (Fin 8) (ZMod 2)} {C₁ C₂ : L
       mul8 (candEnc C₁ C₂ (enc8 (T.mulVec e0))) B2enc =
         mul8 C₂ (candEnc C₁ C₂ (enc8 (T.mulVec e0))) := by
   have hT : T = mat8 (candEnc C₁ C₂ (enc8 (T.mulVec e0))) := by
-    rw [candEnc, mat8_mul, mat8_colMat8, (enc8_facts _).1]
+    rw [candEnc, mat8_mul, mat8_colMat8, (CertificateChecks.Batch2321.enc8_facts_3 _).1]
     exact eq_colMat_of_intertwine h₁ h₂
   have hcol : ∀ x ∈ colMat8 C₁ C₂ (enc8 (T.mulVec e0)), x < 256 := by
     intro x hx
@@ -106,7 +88,7 @@ theorem commutant_B {T : Matrix (Fin 8) (Fin 8) (ZMod 2)} :
     have hB2 : ∀ x ∈ B2enc, x < 256 := by decide
     obtain ⟨hT, e1, e2⟩ := encoded_intertwiner (T := T) hB1 hB2 (by rw [mat8_B1enc]; exact h₁)
       (by rw [mat8_B2enc]; exact h₂)
-    rcases enc_commutant _ (enc8_facts _).2 e1 e2 with hu | hu
+    rcases CertificateChecks.Batch2321.enc_commutant_1 _ (CertificateChecks.Batch2321.enc8_facts_3 _).2 e1 e2 with hu | hu
     · left; rw [hT, hu, mat8_zero8]
     · right; rw [hT, hu, mat8_id8]
   · rintro (rfl | rfl) <;> simp
@@ -119,7 +101,7 @@ theorem intertwiner_D {T : Matrix (Fin 8) (Fin 8) (ZMod 2)} :
     have hD2 : ∀ x ∈ D2enc, x < 256 := Certificates.certificate2321.2.2.2.2.2
     obtain ⟨hT, e1, e2⟩ := encoded_intertwiner (T := T) hD1 hD2 (by rw [mat8_D1enc]; exact h₁)
       (by rw [mat8_D2enc]; exact h₂)
-    rw [hT, enc_intertwiner _ (enc8_facts _).2 e1 e2, mat8_zero8]
+    rw [hT, CertificateChecks.Batch2321.enc_intertwiner_2 _ (CertificateChecks.Batch2321.enc8_facts_3 _).2 e1 e2, mat8_zero8]
   · rintro rfl
     simp
 

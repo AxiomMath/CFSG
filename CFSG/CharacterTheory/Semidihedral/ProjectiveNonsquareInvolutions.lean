@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.MatrixCoverData
 public import CFSG.CharacterTheory.Semidihedral.SemilinearOuterQuotient
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -42,7 +43,7 @@ theorem nonsquare_quotient_square [Finite F]
     (hF : IsOddPrimePower (Nat.card F)) (a b : Fˣ)
     (ha : ¬IsSquare a) (hb : ¬IsSquare b) : IsSquare (b / a) := by
   have hab : squareClassMap F b = squareClassMap F a :=
-    eq_of_nonone_of_card_two (squareClass_card_two F hF)
+    eq_of_ne_one_of_card_two (squareClass_card_two F hF)
       (fun h => hb ((squareClassMap_eq_one F b).mp h))
       (fun h => ha ((squareClassMap_eq_one F a).mp h))
   apply (squareClassMap_eq_one F _).mp

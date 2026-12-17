@@ -11,6 +11,7 @@ import CFSG.GroupTheory.SupIndepFixedPointFree
 import CFSG.Quasithin.Recognition.St84.Gen.NatSecQuot
 import CFSG.Timmesfeld.Bridge.SL2FactsCoord
 public import CFSG.GH74.QTGen4.DSGen4.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -321,13 +322,6 @@ private theorem commAdd_eq_fixedAdd_of_natural {K : Type} [Field K] [Finite K] [
           exact (hpart W hWs).symm
     _ ≤ commAdd K V A := Finset.sup_le fun W hWs => inf_le_left
 
-private theorem natCard_toSubgroup {V : Type*} [AddGroup V] (S : AddSubgroup V) :
-    Nat.card ↥(S.toSubgroup) = Nat.card S := by
-  refine Nat.card_congr (Equiv.subtypeEquiv Multiplicative.ofAdd ?_)
-  intro a
-  rw [Multiplicative.mem_toSubgroup]
-  rfl
-
 private def sectionPiHom {G : Type} [Group G] {K : Type} [Field K]
     {L E Z : Subgroup G} {φ : ↥L →* Matrix.SpecialLinearGroup (Fin 2) K}
     (S : CFSG.RankThree.GF2n.SectionModule L E Z φ) : ↥E →* Multiplicative S.W where
@@ -524,20 +518,6 @@ private theorem map_commutator_eq_comm {G : Type} [Group G] {K : Type} [Field K]
   rw [Subgroup.commutator_comm E T]
   exact le_antisymm hle hge
 
-private theorem z_le_relCent {G : Type} [Group G] {E Z T : Subgroup G}
-    (hZE : Z ≤ E) (hEZ : E ≤ Subgroup.normalizer (Z : Set G))
-    (hTZ : T ≤ Subgroup.normalizer (Z : Set G)) : Z ≤ relCent E Z T := by
-  intro z hz
-  rw [mem_relCent hEZ]
-  refine ⟨hZE hz, fun t ht => ?_⟩
-  have hconj : t * z * t⁻¹ ∈ Z :=
-    (Subgroup.mem_normalizer_iff.mp (hTZ ht) z).mp hz
-  rw [commutatorElement_def]
-  have hconj' : t * z⁻¹ * t⁻¹ ∈ Z := by
-    have := Z.inv_mem hconj
-    simpa [mul_assoc] using this
-  simpa [mul_assoc] using Z.mul_mem hz hconj'
-
 private theorem relIndex_relCent_eq_natCard_fixed {G : Type} [Group G] {K : Type} [Field K]
     {L E Z T : Subgroup G} {φ : ↥L →* Matrix.SpecialLinearGroup (Fin 2) K}
     (S : CFSG.RankThree.GF2n.SectionModule L E Z φ)
@@ -550,7 +530,7 @@ private theorem relIndex_relCent_eq_natCard_fixed {G : Type} [Group G] {K : Type
     z_le_relCent hZE hEZ (hTle.trans hLZ)
   have hrelE : relCent E Z T ≤ E := fun _ h => h.1
   have h := natCard_map_eq_relIndex (S := S) hrelE
-  rw [map_relCent_eq_fixed (S := S) hAX hEZ hTle hUpper, natCard_toSubgroup] at h
+  rw [map_relCent_eq_fixed (S := S) hAX hEZ hTle hUpper, card_toSubgroup] at h
   exact h.symm
 
 private theorem commutator_sup_eq_relCent {G : Type} [Group G] {K : Type} [Field K]

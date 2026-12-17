@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -8,19 +9,6 @@ namespace CFSG.EvenSporadicStandard.ThStd
 
 open Subgroup
 open scoped commutatorElement
-
-theorem eq_bot_of_commutator_top_eq {H : Type*} [Group H] [Group.IsNilpotent H] {N : Subgroup H}
-    (h : ⁅N, ⊤⁆ = N) : N = ⊥ := by
-  have key : ∀ k, N ≤ (⊤ : Subgroup H).lowerCentralSeries k := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [Subgroup.lowerCentralSeries_succ]
-      calc N = ⁅N, ⊤⁆ := h.symm
-        _ ≤ ⁅(⊤ : Subgroup H).lowerCentralSeries k, ⊤⁆ := commutator_mono ih le_rfl
-  obtain ⟨n, hn⟩ := (Subgroup.nilpotent_iff_lowerCentralSeries (G := H)).1 inferInstance
-  exact eq_bot_iff.2 (hn ▸ key n)
 
 variable {G : Type*} [Group G] [Finite G]
 
@@ -58,32 +46,6 @@ theorem two_mul_card_commutator_le {P N : Subgroup G} (hP : IsPGroup 2 P) (hNP :
   calc 2 * 2 ^ b = 2 ^ (b + 1) := by ring
     _ ≤ 2 ^ a := Nat.pow_le_pow_right (by norm_num) hba
 
-omit [Finite G] in
-theorem commutator_normalized {P N : Subgroup G}
-    (hNn : ∀ s ∈ P, ∀ n ∈ N, s * n * s⁻¹ ∈ N) :
-    ∀ s ∈ P, ∀ n ∈ ⁅N, P⁆, s * n * s⁻¹ ∈ ⁅N, P⁆ := by
-  intro s hs n hn
-  have : ∀ m ∈ ⁅N, P⁆, s * m * s⁻¹ ∈ ⁅N, P⁆ := by
-    intro m hm
-    refine Subgroup.closure_induction (p := fun m _ => s * m * s⁻¹ ∈ ⁅N, P⁆) ?_ ?_ ?_ ?_ hm
-    · rintro _ ⟨a, ha, c, hc, rfl⟩
-      have : s * ⁅a, c⁆ * s⁻¹ = ⁅s * a * s⁻¹, s * c * s⁻¹⁆ := by
-        simp only [commutatorElement_def]
-        group
-      rw [this]
-      exact Subgroup.commutator_mem_commutator (hNn s hs a ha) (P.mul_mem (P.mul_mem hs hc)
-        (P.inv_mem hs))
-    · simp
-    · intro x y _ _ hx hy
-      have : s * (x * y) * s⁻¹ = (s * x * s⁻¹) * (s * y * s⁻¹) := by group
-      rw [this]
-      exact Subgroup.mul_mem _ hx hy
-    · intro x _ hx
-      have : s * x⁻¹ * s⁻¹ = (s * x * s⁻¹)⁻¹ := by group
-      rw [this]
-      exact Subgroup.inv_mem _ hx
-  exact this n hn
-
 @[expose] def iterComm (P : Subgroup G) : Subgroup G → ℕ → Subgroup G
   | N, 0 => N
   | N, k + 1 => iterComm P ⁅N, P⁆ k
@@ -103,7 +65,7 @@ theorem iterComm_eq_bot {P : Subgroup G} (hP : IsPGroup 2 P) :
       intro n hn s hs
       have := N.mul_mem hn (hNn s hs n⁻¹ (N.inv_mem hn))
       simpa [commutatorElement_def, mul_assoc] using this
-    refine ih ⁅N, P⁆ (hle.trans hNP) (commutator_normalized hNn) ?_
+    refine ih ⁅N, P⁆ (hle.trans hNP) (GroupTheory.commutator_normalized hNn) ?_
     by_cases hN : N = ⊥
     · subst hN
       rw [Subgroup.commutator_bot_left]

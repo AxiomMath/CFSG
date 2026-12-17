@@ -3,7 +3,6 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscE189OrthV
 public import CFSG.ClassicalInvolution.Asc77.AscE189Model
 public import CFSG.ClassicalInvolution.Asc77.AscE189Comp
-public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofOrthBridge
 public import CFSG.ClassicalInvolution.Asc77.AscE189Basic
 public import CFSG.ClassicalInvolution.Asc77.AscIHThm2
@@ -15,7 +14,6 @@ public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -27,12 +25,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -42,6 +37,18 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.GroupTheory.IsPerfect
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -246,10 +253,10 @@ theorem e189_orth_commuting (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nonde
     intro hn
     have h5 := conjSubgroup_eq_of_mem_normalizer hn
     apply h3
-    refine eq_of_map_eq_of_isPerfect π hker hperf₂ hperf₁ ?_
+    refine StandardType.TableCRes.tcPerfect_eq_of_map_eq π hker hperf₂ hperf₁ ?_
     have h6 : (conjSub t₁ F₁).map π = conjSubgroup (π t₁) (F₁.map π) := by
       rw [conjSubgroup_eq_map]
-      exact map_conj_map π t₁ F₁
+      exact k330c_map_conj_map π t₁ F₁
     rw [h6, hL₁, h5]
   have hodd' : Odd (Module.finrank K ↥(negSpace (π z₁) ⊓ negSpace (π t₁))) := by
     have hne : ¬ Even (Module.finrank K ↥(negSpace (fr₁.La (-1)) ⊓ negSpace (fr₂.La (-1)))) := by
@@ -280,7 +287,7 @@ theorem e189_orth_commuting (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nonde
     hperf _ hM₂mem
   have hM₁img : (conjSub y F₁).map π = fr₀.La.range := by
     have h6 : (conjSub y F₁).map π = (F₁.map π).map (MulAut.conj (π y)).toMonoidHom :=
-      map_conj_map π y F₁
+      k330c_map_conj_map π y F₁
     rw [h6, hL₁, ← La_range_eq_map_conj hy]
   set z₂ : spinGroup Q := (y * t₁) * z₁ * (y * t₁)⁻¹ with hz₂def
   have hz₂ : IsUniqueInvolution (conjSub (y * t₁) F₁) z₂ := hz₁.conj (y * t₁)
@@ -307,7 +314,7 @@ theorem e189_orth_commuting (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nonde
     rcases Frame.La_range_eq_or_eq_swap h2 hinv with h | h
     · exfalso
       apply hM₂ne
-      refine eq_of_map_eq_of_isPerfect π hker hM₂perf hM₁perf ?_
+      refine StandardType.TableCRes.tcPerfect_eq_of_map_eq π hker hM₂perf hM₁perf ?_
       rw [hL', h, hM₁img]
     · rw [hL', h]
   set a : spinGroup Q := z₁ * t₁ with ha
@@ -319,7 +326,7 @@ theorem e189_orth_commuting (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nonde
     rw [hπa, mul_apply_eq_comp]
     exact hfr₀ x hx
   have hPperf : Group.IsPerfect ↥(conjSub y F₁ ⊔ conjSub (y * t₁) F₁) := by
-    apply isPerfect_of_le_commutator
+    apply perfect_of_le_commutator
     exact sup_le (hM₁perf.ge.trans (Subgroup.commutator_mono le_sup_left le_sup_left))
       (hM₂perf.ge.trans (Subgroup.commutator_mono le_sup_right le_sup_right))
   have hPcomm : Commutes ((conjSub y F₁ ⊔ conjSub (y * t₁) F₁).map π)

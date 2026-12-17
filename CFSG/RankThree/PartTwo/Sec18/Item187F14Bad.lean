@@ -13,19 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec18.Item187Proof
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Late
 open scoped commutatorElement Pointwise
 
-private theorem map_mem_normalizer_map {Y Z : Type} [Group Y] [Group Z] (f : Y →* Z)
-    {K : Subgroup Y} {g : Y} (hg : g ∈ Subgroup.normalizer (K : Set Y)) :
-    f g ∈ Subgroup.normalizer ((K.map f : Subgroup Z) : Set Z) :=
-  Subgroup.le_normalizer_map f (Subgroup.mem_map_of_mem f hg)
-
-private theorem mem_normalizer_subgroupOf_of {G : Type} [Group G] {Y K : Subgroup G}
-    {x : ↥Y} (hx : (x : G) ∈ Subgroup.normalizer (K : Set G)) :
-    x ∈ Subgroup.normalizer ((K.subgroupOf Y : Subgroup ↥Y) : Set ↥Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
-  exact Subgroup.mem_normalizer_iff.mp hx (h : G)
-
 private theorem commutatorElement_zpow_mem {Z : Type} [Group Z] {K : Subgroup Z} {g c : Z}
     (hc : c ∈ Subgroup.normalizer (K : Set Z)) (hg : g ∈ K) (n : ℤ) : ⁅g, c ^ n⁆ ∈ K := by
   have hn : c ^ n ∈ Subgroup.normalizer (K : Set Z) := zpow_mem hc n
@@ -73,15 +60,15 @@ theorem MinCex.false_of_bad (h1812 : Item181_2) (h184 : Item184_1) (h186 : Item1
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hg
     have hxN : (x : G) ∈ Subgroup.normalizer (oTwoFive X : Set G) :=
       normalizer_le_normalizer_oTwoFive X (Subgroup.le_normalizer (Subgroup.mem_subgroupOf.mp hx))
-    exact map_mem_normalizer_map (K := (oTwoFive X).subgroupOf Y) ψ
-      (mem_normalizer_subgroupOf_of (x := x) hxN)
+    exact ka_map_mem_normalizer (K := (oTwoFive X).subgroupOf Y) ψ
+      (uc22pwex_mem_normalizer_subgroupOf (x := x) hxN)
   have hSP : S' ≤ Subgroup.normalizer (P : Set (MulAut ↥(W1 X S))) := hSΓ.trans hΓP
   have hcP : c' ∈ Subgroup.normalizer (P : Set (MulAut ↥(W1 X S))) :=
-    map_mem_normalizer_map (K := (oTwoFive X).subgroupOf Y) (g := ⟨c, hcY⟩) ψ
-      (mem_normalizer_subgroupOf_of (x := (⟨c, hcY⟩ : ↥Y)) (MinCex.A_le_normalizer_oTwoFive hX hcA))
+    ka_map_mem_normalizer (K := (oTwoFive X).subgroupOf Y) (g := ⟨c, hcY⟩) ψ
+      (uc22pwex_mem_normalizer_subgroupOf (x := (⟨c, hcY⟩ : ↥Y)) (MinCex.A_le_normalizer_oTwoFive hX hcA))
   have hcS : c' ∈ Subgroup.normalizer (S' : Set (MulAut ↥(W1 X S))) :=
-    map_mem_normalizer_map (K := S.subgroupOf Y) (g := ⟨c, hcY⟩) ψ
-      (mem_normalizer_subgroupOf_of (x := (⟨c, hcY⟩ : ↥Y)) hcSG)
+    ka_map_mem_normalizer (K := S.subgroupOf Y) (g := ⟨c, hcY⟩) ψ
+      (uc22pwex_mem_normalizer_subgroupOf (x := (⟨c, hcY⟩ : ↥Y)) hcSG)
   have hc3 : c' ^ 3 = 1 := by
     have h3 : c ^ 3 = 1 := by
       have := pow_orderOf_eq_one c

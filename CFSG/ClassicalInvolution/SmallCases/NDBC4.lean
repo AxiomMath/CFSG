@@ -51,7 +51,7 @@ theorem exists_twin_of_eq (C : Asc77.XCtx p f Ω z) (htrans : ∀ M ∈ Ω, ∃ 
     apply hne
     rw [← h]
     have e := exactCore_conjSub o⁻¹ z N₂
-    rw [Bootstrap.conj_eq_of_mem_centralizer_singleton (Subgroup.inv_mem _ hoC)] at e
+    rw [t_conj_of_mem_C (Subgroup.inv_mem _ hoC)] at e
     rw [e, Asc77.modOdd_conjSub_of_mem_oddCoreIn (Subgroup.inv_mem _ hoO)]
   obtain ⟨g, hg⟩ := htrans N₁ h₁.1
   have hgz : g * z * g⁻¹ = n₁ := by

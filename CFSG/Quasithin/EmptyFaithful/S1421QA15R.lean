@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421QA15Defs
 public import CFSG.Quasithin.EmptyFaithful.S1421STC3Step
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,28 +27,6 @@ theorem le_or_le_sup_of_relIndex_eq_three {Y O C : Subgroup G} (hOY : O ≤ Y) (
   · rw [h1] at hmul
     have h2 : O.relIndex (C ⊔ O) = 1 := by omega
     exact Or.inl (le_sup_left.trans (Subgroup.relIndex_eq_one.mp h2))
-
-theorem exists_two_pow_mem_of_mem_sup {Y S : Subgroup G} (hS : IsPGroup 2 S)
-    (hN : S ≤ Subgroup.normalizer (Y : Set G)) {u : G} (hu : u ∈ Y ⊔ S) :
-    ∃ m : ℕ, u ^ 2 ^ m ∈ Y := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left Y S hN, Set.mem_mul] at hu
-  obtain ⟨y, hy, s, hs, rfl⟩ := hu
-  obtain ⟨m, hm⟩ := hS ⟨s, hs⟩
-  refine ⟨m, ?_⟩
-  have hyN : y ∈ Subgroup.normalizer (Y : Set G) := Subgroup.le_normalizer hy
-  have hsN : s ∈ Subgroup.normalizer (Y : Set G) := hN hs
-  have hy1 : QuotientGroup.mk' (Y.subgroupOf (Subgroup.normalizer (Y : Set G)))
-      ⟨y, hyN⟩ = 1 :=
-    (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_subgroupOf.mpr hy)
-  have hsm : (⟨s, hsN⟩ : Subgroup.normalizer (Y : Set G)) ^ 2 ^ m = 1 :=
-    Subtype.ext (by simpa using congrArg Subtype.val hm)
-  have hmem : (⟨y * s, mul_mem hyN hsN⟩ : Subgroup.normalizer (Y : Set G)) ^ 2 ^ m ∈
-      Y.subgroupOf (Subgroup.normalizer (Y : Set G)) := by
-    rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_pow]
-    have e1 : (⟨y * s, mul_mem hyN hsN⟩ : Subgroup.normalizer (Y : Set G)) =
-        ⟨y, hyN⟩ * ⟨s, hsN⟩ := rfl
-    rw [e1, map_mul, hy1, one_mul, ← map_pow, hsm, map_one]
-  exact Subgroup.mem_subgroupOf.mp hmem
 
 end General
 
@@ -90,7 +69,7 @@ theorem Core3Ctx.isSylowTwoOf_sOf_sup (c : Core3Ctx T M H K1 L M₁) :
     (yOfL22_sup_sOf_le_g0Of T M H K1)
 
 theorem rOf_le_sOf (c : Core3Ctx T M H K1 L M₁) : rOf T M K1 ≤ sOf T K1 :=
-  pCoreOf_two_le_of_isSylowTwoOf c.isSylowTwoOf_sOf_sup
+  F53Push.pCoreOf_le_of_sylow c.isSylowTwoOf_sOf_sup
 
 theorem inf_yOfL22_le_pCoreOf_of_not_le (c : Core3Ctx T M H K1 L M₁) (hY : ¬ yOfL22 T M ≤ L) :
     yOfL22 T M ⊓ L ≤ pCoreOf 2 (yOfL22 T M) := by

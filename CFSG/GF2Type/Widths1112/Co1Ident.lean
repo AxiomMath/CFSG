@@ -53,7 +53,7 @@ theorem co1_ident
     calc A = e (e.symm A) := (e.apply_symm_apply A).symm
       _ = e 1 := by rw [hM]
       _ = 1 := map_one e
-  obtain ⟨ψ, hψ⟩ := CFSG.Monster.GMS.co1ModuleUniqueness S.Qt h24 (co1IdentRep S e) hρ
+  obtain ⟨ψ, hψ⟩ := CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness S.Qt h24 (co1IdentRep S e) hρ
   have hmain : ∀ (m : S.Mbar) (v : S.Qt), ψ (((m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) v) =
       CFSG.Monster.GMS.co1Act (e m) (ψ v) := by
     intro m v

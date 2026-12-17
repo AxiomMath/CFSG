@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylCoords
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylTCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylAut
+import Certificates.Kernel.LocalComp.Weyl3186
 
 public noncomputable section
 
@@ -13,20 +14,17 @@ open CFSG.RankThree.Native CFSG.Monster.B.Fischer
 
 theorem tPlusGensArr_size : tPlusGensArr.size = 13 := by simp [tPlusGensArr, pPlusGens]
 
-theorem isId_iff {x : Array ℕ} {X : Equiv.Perm (Fin 240)} (hx : Rep 240 x X) :
-    isId x = true ↔ X = 1 := eqA_iff hx rep_idA
-
 theorem rep_tElt {i : ℕ} (hi : i < 8192) :
     Rep 240 (tElt tPlusCert i false) (permOfArr 240 (tElt tPlusCert i false)) :=
-  (rep_permOfArr (t_facts.valid i hi)).1
+  (rep_permOfArr (CertificateChecks.KernelLC.W3186.tList_facts.valid i hi)).1
 
 theorem rep_tPlusGen {k : ℕ} (hk : k < 13) :
     Rep 240 tPlusGensArr[k]! (permOfArr 240 tPlusGensArr[k]!) :=
-  (rep_permOfArr (t_facts.gens k hk).1).1
+  (rep_permOfArr (CertificateChecks.KernelLC.W3186.tList_facts.gens k hk).1).1
 
 theorem tPlusGen_mul_self {k : ℕ} (hk : k < 13) :
     permOfArr 240 tPlusGensArr[k]! * permOfArr 240 tPlusGensArr[k]! = 1 :=
-  (isId_iff (rep_compA (rep_tPlusGen hk) (rep_tPlusGen hk))).1 (t_facts.gens k hk).2
+  (CertificateChecks.KernelLC.W3186.isId_iff' (rep_compA (rep_tPlusGen hk) (rep_tPlusGen hk))).1 (CertificateChecks.KernelLC.W3186.tList_facts.gens k hk).2
 
 theorem tPlusGen_mem_permsA {k : ℕ} (hk : k < 13) :
     permOfArr 240 tPlusGensArr[k]! ∈ permsA 240 tPlusGensArr :=
@@ -39,9 +37,9 @@ theorem mem_closure_of_tElt : ∀ i < 8192, ∀ {X : Equiv.Perm (Fin 240)},
   | _ i ih =>
     intro hi X hX
     rcases Nat.eq_zero_or_pos i with rfl | hpos
-    · rw [(isId_iff hX).1 t_facts.id0]
+    · rw [(CertificateChecks.KernelLC.W3186.isId_iff' hX).1 CertificateChecks.KernelLC.W3186.tList_facts.id0]
       exact one_mem _
-    · obtain ⟨k, hk, j, hj, he⟩ := t_facts.tree i hi hpos
+    · obtain ⟨k, hk, j, hj, he⟩ := CertificateChecks.KernelLC.W3186.tList_facts.tree i hi hpos
       have hJ := rep_tElt (hj.trans hi)
       rw [eq_of_eqA hX (rep_compA (rep_tPlusGen hk) hJ) he]
       exact mul_mem (subset_closure (tPlusGen_mem_permsA hk)) (ih j hj (hj.trans hi) hJ)
@@ -54,33 +52,16 @@ theorem exists_tElt_of_mem_closure {X : Equiv.Perm (Fin 240)}
         ∃ i < 8192, Rep 240 (tElt tPlusCert i false) (g * Y) := by
     rintro _ ⟨k, hk, rfl⟩ Y ⟨i, hi, hY⟩
     rw [Set.mem_ofPred_eq, tPlusGensArr_size] at hk
-    obtain ⟨j, hj, he⟩ := t_facts.closed i hi k hk
+    obtain ⟨j, hj, he⟩ := CertificateChecks.KernelLC.W3186.tList_facts.closed i hi k hk
     exact ⟨j, hj, rep_of_eqA (rep_compA (rep_tPlusGen hk) hY) he⟩
   refine closure_induction_left (p := fun Y _ => ∃ i < 8192, Rep 240 (tElt tPlusCert i false) Y)
     ⟨0, by norm_num, ?_⟩ (fun g hg Y _ hY => step g hg Y hY) (fun g hg Y _ hY => ?_) hX
   · have h0 := rep_tElt (i := 0) (by norm_num)
-    rwa [(isId_iff h0).1 t_facts.id0] at h0
+    rwa [(CertificateChecks.KernelLC.W3186.isId_iff' h0).1 CertificateChecks.KernelLC.W3186.tList_facts.id0] at h0
   · obtain ⟨k, hk, rfl⟩ := hg
     rw [Set.mem_ofPred_eq, tPlusGensArr_size] at hk
     rw [inv_eq_of_mul_eq_one_right (tPlusGen_mul_self hk)]
     exact step _ (tPlusGen_mem_permsA hk) Y hY
-
-theorem tPlusGensArr_sign {k : ℕ} (hk : k < 7) :
-    tPlusGensArr[k]! = signArr (frameDecode (1 + 2 ^ (k + 1))) := by
-  rw [tPlusGensArr, getElem!_pos _ k (by simp [pPlusGens]; omega)]
-  simp only [List.getElem_toArray]
-  rw [List.getElem_append_left (by simpa using hk)]
-  simp
-
-theorem tPlusGensArr_perm {k : ℕ} (hk : k < 6) :
-    tPlusGensArr[7 + k]! = permArr (pPlusGens.getD k 1) := by
-  rw [tPlusGensArr, getElem!_pos _ (7 + k) (by simp [pPlusGens]; omega)]
-  simp only [List.getElem_toArray]
-  rw [List.getElem_append_right (by simp)]
-  simp only [List.length_map, List.length_range, List.getElem_map]
-  rw [List.getD_eq_getElem _ _ (by simpa [pPlusGens] using hk)]
-  congr 2
-  omega
 
 theorem frameDecode_basis_mem {k : ℕ} (hk : k < 7) : frameDecode (1 + 2 ^ (k + 1)) ∈ evenSub := by
   rw [mem_evenSub_iff_frameWt]
@@ -115,32 +96,32 @@ theorem permMat_pPlusGens_mem_wPlus {σ : Equiv.Perm (Fin 8)} (hσ : σ ∈ pPlu
     permMat σ ∈ wPlus := by
   obtain ⟨k, hk, rfl⟩ := mem_pPlusGens.1 hσ
   have := tPlusGen_mem_wPlus (k := 7 + k) (by omega)
-  rwa [tPlusGensArr_perm hk] at this
+  rwa [CertificateChecks.KernelLC.W3186.tPlusGensArr_perm' hk] at this
 
 theorem permOfArr_tPlusGens {k : ℕ} (hk : k < 13) :
     permOfArr 240 tPlusGensArr[k]! ∈ signPerm '' (evenSub : Set FrameVec) ∪
       {g | ∃ σ ∈ pPlusGens, permMat σ = g} := by
   rcases Nat.lt_or_ge k 7 with h7 | h7
   · left
-    rw [tPlusGensArr_sign h7]
+    rw [CertificateChecks.KernelLC.W3186.tPlusGensArr_sign' h7]
     exact ⟨_, frameDecode_basis_mem h7, rfl⟩
   · right
     obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le h7
-    rw [tPlusGensArr_perm (by omega)]
+    rw [CertificateChecks.KernelLC.W3186.tPlusGensArr_perm' (by omega)]
     exact ⟨_, mem_pPlusGens.2 ⟨j, by omega, rfl⟩, rfl⟩
 
 theorem tPlusSub_eq : tPlusSub = closure (permsA 240 tPlusGensArr) := by
   apply le_antisymm
   · rw [tPlusSub, closure_le]
     rintro g (⟨v, hv, rfl⟩ | ⟨σ, hσ, rfl⟩)
-    · obtain ⟨i, hi, he⟩ := t_facts.sign _ (frameEncode_lt v) (by simpa using framePop_even hv)
+    · obtain ⟨i, hi, he⟩ := CertificateChecks.KernelLC.W3186.tList_facts.sign _ (frameEncode_lt v) (by simpa using framePop_even hv)
       rw [signArrs_encode] at he
       exact mem_closure_of_tElt i hi (rep_of_eqA (rep_signArr hv) he)
     · obtain ⟨k, hk, rfl⟩ := mem_pPlusGens.1 hσ
       refine subset_closure ⟨7 + k, show 7 + k < tPlusGensArr.size by
         rw [tPlusGensArr_size]; omega, ?_⟩
       change permOfArr 240 tPlusGensArr[7 + k]! = _
-      rw [tPlusGensArr_perm hk]
+      rw [CertificateChecks.KernelLC.W3186.tPlusGensArr_perm' hk]
       rfl
   · rw [closure_le]
     rintro _ ⟨k, hk, rfl⟩
@@ -173,7 +154,7 @@ theorem card_tPlusSub : Nat.card tPlusSub = 2 ^ 13 := by
   have hf : Function.Bijective f := by
     refine ⟨fun i j h => ?_, fun x => ?_⟩
     · by_contra hij
-      have hd := t_facts.distinct i i.2 j j.2 (fun e => hij (Fin.ext e))
+      have hd := CertificateChecks.KernelLC.W3186.tList_facts.distinct i i.2 j j.2 (fun e => hij (Fin.ext e))
       rw [(eqA_iff (rep_tElt i.2) (rep_tElt j.2)).2 (congrArg Subtype.val h)] at hd
       exact Bool.noConfusion hd
     · obtain ⟨i, hi, hr⟩ := exists_rep_of_mem_tPlusSub x.2
@@ -187,7 +168,7 @@ theorem rep_s0Arr : Rep 240 s0Arr sZero := by
 
 theorem sZero_conj_tPlusGen {k : ℕ} (hk : k < 13) :
     sZero * permOfArr 240 tPlusGensArr[k]! * sZero ∈ tPlusSub := by
-  obtain ⟨j, hj, he⟩ := t_facts.s0 k hk
+  obtain ⟨j, hj, he⟩ := CertificateChecks.KernelLC.W3186.tList_facts.s0 k hk
   rw [tPlusSub_eq]
   exact mem_closure_of_tElt j hj
     (rep_of_eqA (rep_compA (rep_compA rep_s0Arr (rep_tPlusGen hk)) rep_s0Arr) he)
@@ -331,20 +312,20 @@ theorem tPlusGen_mem {k : ℕ} (hk : k < 13) : permOfArr 240 tPlusGensArr[k]! �
 theorem center_tSub {x : Equiv.Perm (Fin 240)} (hx : x ∈ tSub)
     (hc : ∀ y ∈ tSub, x * y = y * x) : x = 1 ∨ x = zPerm := by
   obtain ⟨i, hi, b, hb, hrep⟩ := exists_rep_of_mem_tSub hx
-  have h := t_facts.cent i hi b hb ⟨allLt_iff.2 fun k hk => commA'_of_comm hrep (rep_tPlusGen hk)
+  have h := CertificateChecks.KernelLC.W3186.tList_facts.cent i hi b hb ⟨allLt_iff.2 fun k hk => commA'_of_comm hrep (rep_tPlusGen hk)
     (hc _ (tPlusSub_le_tSub (tPlusGen_mem hk))), commA'_of_comm hrep rep_s0Arr
       (hc _ sZero_mem_tSub)⟩
   rcases h with h | h
-  · exact Or.inl ((isId_iff hrep).1 h)
+  · exact Or.inl ((CertificateChecks.KernelLC.W3186.isId_iff' hrep).1 h)
   · exact Or.inr ((eqA_negArr_iff hrep).1 h)
 
 theorem center_tPlusSub {x : Equiv.Perm (Fin 240)} (hx : x ∈ tPlusSub)
     (hc : ∀ y ∈ tPlusSub, x * y = y * x) : x = 1 ∨ x = zPerm := by
   obtain ⟨i, hi, hrep⟩ := exists_rep_of_mem_tPlusSub hx
-  have h := t_facts.centPlus i hi (allLt_iff.2 fun k hk => commA'_of_comm hrep (rep_tPlusGen hk)
+  have h := CertificateChecks.KernelLC.W3186.tList_facts.centPlus i hi (allLt_iff.2 fun k hk => commA'_of_comm hrep (rep_tPlusGen hk)
     (hc _ (tPlusGen_mem hk)))
   rcases h with h | h
-  · exact Or.inl ((isId_iff hrep).1 h)
+  · exact Or.inl ((CertificateChecks.KernelLC.W3186.isId_iff' hrep).1 h)
   · exact Or.inr ((eqA_negArr_iff hrep).1 h)
 
 theorem exists_conj_mem_tSub {x : Equiv.Perm (Fin 240)} (hx : x ∈ wE8) {k : ℕ}
@@ -385,7 +366,7 @@ theorem mem_wPlus_of_mul_self_eq_zPerm {w : Equiv.Perm (Fin 240)} (hw : w ∈ wE
   | false =>
     exact hnot (tPlusSub_le_wPlus (mem_tPlusSub_of_rep hi hrep))
   | true =>
-    have h1 := t_facts.sqz i hi
+    have h1 := CertificateChecks.KernelLC.W3186.tList_facts.sqz i hi
     rw [(eqA_iff (rep_compA hrep hrep) rep_negArr).2 hsq] at h1
     exact absurd h1 (by decide)
 
@@ -419,9 +400,9 @@ theorem conj_e1Sub {x : Equiv.Perm (Fin 240)} (hx : x ∈ wE8) (hxx : x * x = 1)
   have hsq : (g * x * g⁻¹) * (g * x * g⁻¹) = 1 := by
     rw [show g * x * g⁻¹ * (g * x * g⁻¹) = g * (x * x) * g⁻¹ by group, hxx, mul_one,
       mul_inv_cancel]
-  rcases t_facts.w8 i hi b hb ((isId_iff (rep_compA hrep hrep)).2 hsq) with h | h
+  rcases CertificateChecks.KernelLC.W3186.tList_facts.w8 i hi b hb ((CertificateChecks.KernelLC.W3186.isId_iff' (rep_compA hrep hrep)).2 hsq) with h | h
   · refine ⟨g, hg, ?_⟩
-    rw [(isId_iff hrep).1 h]
+    rw [(CertificateChecks.KernelLC.W3186.isId_iff' hrep).1 h]
     exact one_mem _
   · rw [w8OK, List.any_eq_true] at h
     obtain ⟨k, hk, hmem⟩ := h
@@ -466,8 +447,8 @@ theorem fgOK_spec {t : Array ℕ} {X : Equiv.Perm (Fin 240)} (ht : Rep 240 t X)
   have hc' := rep_compA (rep_compA hS ht) (rep_compA hS ht)
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at hc
   obtain ⟨⟨h1, h2⟩, h3⟩ := hc
-  refine ⟨frameDecode m, hv, fun he => ?_, fun he => ?_, (isId_iff (rep_compA hc' hc')).1 h3⟩
-  · rw [← isId_iff hc'] at he
+  refine ⟨frameDecode m, hv, fun he => ?_, fun he => ?_, (CertificateChecks.KernelLC.W3186.isId_iff' (rep_compA hc' hc')).1 h3⟩
+  · rw [← CertificateChecks.KernelLC.W3186.isId_iff' hc'] at he
     rw [he] at h1
     exact absurd h1 (by decide)
   · rw [← eqA_negArr_iff hc'] at he
@@ -506,7 +487,7 @@ theorem foursGroupCondition_wPlus : FoursGroupCondition wPlus := by
     rw [show g * w * g⁻¹ * (g * w * g⁻¹) = g * (w * w) * g⁻¹ by group, hww, mul_one,
       mul_inv_cancel]
   obtain ⟨v, hv, hc1, hc2, hc3⟩ :=
-    fgOK_spec hrep (t_facts.fg i hi ((isId_iff (rep_compA hrep hrep)).2 hsq))
+    fgOK_spec hrep (CertificateChecks.KernelLC.W3186.tList_facts.fg i hi ((CertificateChecks.KernelLC.W3186.isId_iff' (rep_compA hrep hrep)).2 hsq))
   set S := signPerm v
   set t := g * w * g⁻¹
   have hS2 : S * S = 1 := signPerm_mul_self hv

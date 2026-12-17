@@ -15,11 +15,6 @@ variable {N : ℕ}
   fun j => if latPerm π α = α then (latCorootZ S α j : ZMod p)
     else (latCorootZ S α j : ZMod p) + (latCorootZ S (latPerm π α) j : ZMod p)
 
-private theorem latPerm_single_eq (π : Equiv.Perm (Fin N)) (k : Fin N) :
-    latPerm π (Pi.single k (1 : ℤ)) = Pi.single (π k) 1 := by
-  funext i
-  simp only [latPerm, Pi.single_apply, Equiv.symm_apply_eq]
-
 private theorem latGram_perm_perm (S : Matrix (Fin N) (Fin N) ℤ) (π : Equiv.Perm (Fin N))
     (hS : ∀ i j, S (π i) (π j) = S i j) (α β : Fin N → ℤ) :
     latGram S (latPerm π α) (latPerm π β) = latGram S α β := by

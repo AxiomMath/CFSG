@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.Fpf.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -12,40 +13,12 @@ open Module
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
-omit [Finite V] in
-private lemma act_eq_of_mem_span {γ δ p : V →ₗ[ZMod 2] V}
-    (hcomm : Commute δ γ) (hp : Commute γ p) {u : V} (hpu : p u = δ u) :
-    ∀ w ∈ Submodule.span (ZMod 2) (Set.range fun i : Fin 5 => (γ ^ (i : ℕ)) u),
-      δ w = p w := by
-  intro w hw
-  have hgen : ∀ j : Fin 5, δ ((γ ^ (j : ℕ)) u) = p ((γ ^ (j : ℕ)) u) := by
-    intro j
-    calc δ ((γ ^ (j : ℕ)) u)
-        = (δ * γ ^ (j : ℕ)) u := by rw [mul_apply_eq_comp]
-      _ = (γ ^ (j : ℕ) * δ) u := by rw [(hcomm.pow_right (j : ℕ)).eq]
-      _ = (γ ^ (j : ℕ)) (δ u) := by rw [mul_apply_eq_comp]
-      _ = (γ ^ (j : ℕ)) (p u) := by rw [hpu]
-      _ = (γ ^ (j : ℕ) * p) u := by rw [mul_apply_eq_comp]
-      _ = (p * γ ^ (j : ℕ)) u := by rw [(hp.pow_left (j : ℕ)).eq]
-      _ = p ((γ ^ (j : ℕ)) u) := by rw [mul_apply_eq_comp]
-  have hle : Submodule.span (ZMod 2) (Set.range fun i : Fin 5 => (γ ^ (i : ℕ)) u) ≤
-      LinearMap.ker (δ - p) := by
-    rw [Submodule.span_le]
-    rintro x ⟨j, rfl⟩
-    change (δ - p) ((γ ^ (j : ℕ)) u) = 0
-    rw [LinearMap.sub_apply, sub_eq_zero]
-    exact hgen j
-  have hmem := hle hw
-  change (δ - p) w = 0 at hmem
-  rw [LinearMap.sub_apply, sub_eq_zero] at hmem
-  exact hmem
-
 theorem eq_bot_or_eq_of_invariant (γ : V →ₗ[ZMod 2] V) (h : γ ^ 5 = 1) (U : Submodule (ZMod 2) V)
     (hfix : ∀ u ∈ U, γ u = u → u = 0) (h4 : finrank (ZMod 2) U = 4)
     (W : Submodule (ZMod 2) V) (hWU : W ≤ U) (hW : ∀ w ∈ W, γ w ∈ W) : W = ⊥ ∨ W = U := by
   have hWfix : ∀ w ∈ W, γ w = w → w = 0 := fun w hw => hfix w (hWU hw)
   have hdvd : 4 ∣ finrank (ZMod 2) W :=
-    CFSG.EvenSporadicStandard.HNRecog.Fpf.four_dvd_finrank_of_fixedFree γ h W hW hWfix
+    Fpf.four_dvd_finrank_of_fixedFree_aux γ h W hW hWfix
   have hle : finrank (ZMod 2) W ≤ 4 := by
     have := Submodule.finrank_mono hWU
     rwa [h4] at this

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S45.LQData
 public import CFSG.GH74.Generic.S45.LExcBase
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -18,10 +19,10 @@ theorem QData.smallQ8 {S : Type} [Group S] {ya : MulAut S} {Lb : Subgroup S} {q 
   have hp2 : p ≠ 2 := by
     rintro rfl
     exact (Nat.not_even_iff_odd.2 hodd) (Nat.even_pow.2 ⟨even_two, by omega⟩)
-  have hZ : Subgroup.center ↥Lb = ⊥ := center_eq_bot_of_simple_nonab hQ.simple hQ.nonab
+  have hZ : Subgroup.center ↥Lb = ⊥ := center_eq_bot_of_simple' hQ.simple hQ.nonab
   have e : ↥Lb ⧸ Subgroup.center ↥Lb ≃* ↥Lb :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine Or.inl ⟨p, f, hp, hp2, hf, h5, lieModel_psl_of_equiv e.symm hmodel, ?_⟩
+  refine Or.inl ⟨p, f, hp, hp2, hf, h5, OddStandard.ONanRec.lieModel_PSL_of_mulEquiv e.symm hmodel, ?_⟩
   rw [hZ]
   have : Nat.card ↥(⊥ : Subgroup ↥Lb) = 1 := Subgroup.card_bot
   rw [this]

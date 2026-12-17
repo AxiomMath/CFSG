@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXL3T
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXL3M
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXL3R
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXL3Flag
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Setting
 
 public section
 
@@ -16,7 +18,7 @@ open CFSG.QuasithinUnique CFSG.Open CFSG.LocalAnalysis.ComponentInitial
 theorem l3BorelFacts_holds : L3BorelFacts := by
   intro n hn Y _ _ X U hperf hX hU
   obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := id hX
-  have : CharP K 2 := burnsideA26_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fintype K := Fintype.ofFinite K
   have hcard : Fintype.card K = 2 ^ n := by rw [← Nat.card_eq_fintype_card, hK]
@@ -61,7 +63,7 @@ theorem l3BorelFacts_holds : L3BorelFacts := by
       exact Nat.prime_three
   have hkerE : (proj 3 K).ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) K) := by
     rw [ker_proj, scalars_eq_center]
-  rcases bt_case_split (proj 3 K) (proj_surjective 3 K) hkerE (l3_isPerfect_sl3 (K := K)) hperf θ
+  rcases bt_case_split (proj 3 K) (proj_surjective 3 K) hkerE (ComponentClassification.GSThmB.Cent516.perfect_SL3 (K := K)) hperf θ
       hM hdvd hprime with hZ | ⟨hcZ, ⟨θ'⟩⟩
   ·
     have hc1 : Nat.card (Subgroup.center ↥X) = 1 := by
@@ -69,7 +71,7 @@ theorem l3BorelFacts_holds : L3BorelFacts := by
       exact Subgroup.card_bot
     let ψ : ↥X ≃* projectiveSL 3 K :=
       (QuotientGroup.quotientBot.symm).trans ((QuotientGroup.quotientMulEquivOfEq hZ.symm).trans θ)
-    obtain ⟨e, he⟩ := bt_sylow_iso hU ψ (l3_isSylow_projUnitriangular (K := K))
+    obtain ⟨e, he⟩ := bt_sylow_iso hU ψ (Vol2.Ch11.SecS.C11P9A.isSylowTwoOf_projU (K := K))
     have hN : Subgroup.normalizer (projUnitriangular 3 K : Set (projectiveSL 3 K)) =
         projUpperTriangular 3 K := normalizer_projUnitriangular (n := 3) (K := K) 2
     have hcardU : Nat.card ↥(projUnitriangular 3 K) = (2 ^ n) ^ 3 := by
@@ -106,7 +108,7 @@ theorem l3BorelFacts_holds : L3BorelFacts := by
     exact ⟨one_dvd _, h2, h3, h4, h5⟩
   ·
     have hcZ' : Nat.card (Subgroup.center ↥X) = Nat.gcd 3 (2 ^ n - 1) := hcZ.trans hker
-    obtain ⟨e, he⟩ := bt_sylow_iso hU θ' (l3_isSylow_unitriangular (K := K))
+    obtain ⟨e, he⟩ := bt_sylow_iso hU θ' (SBc7.isSylowTwoOf_unitriangular_three (F := K))
     have hN : Subgroup.normalizer (unitriangular 3 K : Set (Matrix.SpecialLinearGroup (Fin 3) K)) =
         upperTriangular 3 K := normalizer_unitriangular
     have hcardU : Nat.card ↥(unitriangular 3 K) = (2 ^ n) ^ 3 := by
@@ -122,13 +124,13 @@ theorem l3BorelFacts_holds : L3BorelFacts := by
         a * b * a⁻¹ * b⁻¹ ∈ unitriangular 3 K := by
       intro a ha b hb
       rw [hN] at ha hb
-      exact l3_comm_upperTriangular ha hb
+      exact A6.Aut20.comm_mem_unitriangular20 ha hb
     have hsolv : ∀ A : Subgroup (Matrix.SpecialLinearGroup (Fin 3) K), unitriangular 3 K ≤ A →
         Group.IsSolvable ↥A →
         A ≤ Subgroup.normalizer (unitriangular 3 K : Set (Matrix.SpecialLinearGroup (Fin 3) K)) := by
       intro A hUA hA
       rw [hN]
-      exact l3_solv_S hK4 hUA hA
+      exact ASVolI.burnsideAut_sl3_solvable_le hK4 hUA hA
     have hmodel : Even n → ¬ 3 ∣ n → ∀ α : MulAut (Matrix.SpecialLinearGroup (Fin 3) K),
         (unitriangular 3 K).map α.toMonoidHom = unitriangular 3 K →
         ∀ c ∈ Subgroup.normalizer

@@ -3,10 +3,11 @@ module
 public import CFSG.Sporadic.Fi23.InvCover
 public import CFSG.Monster.GMS.Fi23FusionCertInputs
 public import Certificates.Certificate10031
-public meta import CFSG.Sporadic.Fi23.InvCert
 public meta import Certificates.Data.CFSGNative.Fi23.Classes
 public meta import Certificates.Data.CFSGNative.Fi23.Centralizer
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.Algebra.Group.Basic
+public meta import CFSG.Sporadic.Fi23.InvCertInputs
 
 public section
 
@@ -17,15 +18,12 @@ open CFSG.Blueprint.Fischer
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem hunt_certificate : huntCertificate = true :=
-  Certificates.certificate10031
-
 @[expose] noncomputable def e53 : J := conjPt 53
 
 theorem hunt_parts :
     ap (dTab orb) 53 = 53 ∧ ap (ptT 1) 53 = 53 ∧ ap (ptT 39) 53 = 53 ∧
     fixCount (compT 31671 XCT (ptT 53)) = 183 := by
-  have h : huntChecks orb 53 = true := hunt_certificate
+  have h : huntChecks orb 53 = true := Certificates.certificate10031
   unfold huntChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨-, -⟩, -⟩, -⟩, h1⟩, h2⟩, h3⟩, h4⟩ := h
@@ -62,20 +60,6 @@ theorem e53_commute_c39 :
   have h' := (idx_eq_iff (g := conjPt 39) (by norm_num) (by norm_num)).1 h
   rw [mul_inv_eq_iff_eq_mul] at h'
   exact h'.symm
-
-theorem c39_mem_D23 :
-    c39 ∈ D23 := (isConj_d_iff _).2 ⟨⟨39, by norm_num⟩, rfl⟩
-
-theorem c39_ne_d : c39 ≠ d := by
-  intro h
-  have h' : conjPt 39 = conjPt 0 := by rw [conjPt_zero]; exact h
-  exact absurd (conjPt_inj (by rw [orb_size]; norm_num) (by rw [orb_size]; norm_num) h')
-    (by norm_num)
-
-theorem c39_ne_d1 : c39 ≠ d1 := by
-  intro h
-  exact absurd (conjPt_inj (by rw [orb_size]; norm_num) (by rw [orb_size]; norm_num) h)
-    (by norm_num)
 
 theorem e53_ne_d : e53 ≠ d := by
   intro h

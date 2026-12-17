@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Hering88NLinAlg
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitG2Base
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -111,16 +112,12 @@ theorem zornConj_map (x : quasithinZorn K) : g (zornConj x) = zornConj (g x) := 
 
 end G2
 
-theorem coe_end_pow {V : Type*} [AddCommGroup V] [Module K V] (g : V ≃ₗ[K] V) (n : ℕ) :
-    ((g ^ n : V ≃ₗ[K] V) : Module.End K V) = (g : Module.End K V) ^ n :=
-  map_pow LinearEquiv.automorphismGroup.toLinearMapMonoidHom g n
-
 theorem finrank_ker_sub_one_le_four [CharP K 2] {g : quasithinZorn K ≃ₗ[K] quasithinZorn K}
     (hg : g ∈ quasithinG2 K) (hg3 : g ^ 3 = 1) (hg1 : g ≠ 1) :
     Module.finrank K (LinearMap.ker ((g : Module.End K (quasithinZorn K)) - 1)) ≤ 4 := by
   set G : Module.End K (quasithinZorn K) := (g : Module.End K (quasithinZorn K)) with hGdef
   have hG3 : G ^ 3 = 1 := by
-    rw [hGdef, ← coe_end_pow, hg3]
+    rw [hGdef, ← coe_pow_eq, hg3]
     rfl
   have h3 : (3 : K) ≠ 0 := by
     have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2

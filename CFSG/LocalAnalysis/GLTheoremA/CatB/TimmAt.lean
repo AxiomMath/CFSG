@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.TimmGroup
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.TimmQuot
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.TimmL2
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.TimmOmega
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma32
 public import CFSG.HardMathSupport.Solomon.LocalBalance.PartIInputs
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec5Statements

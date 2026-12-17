@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOFieldNF
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCData
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinInteraction
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 

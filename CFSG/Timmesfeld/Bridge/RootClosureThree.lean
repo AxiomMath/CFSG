@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.RootClosureMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,13 +21,6 @@ open CFSG.Timmesfeld CFSG.Timmesfeld.Bridge CFSG.BenderSuzuki
       IsConj a (a * b) → Subgroup.closure {x, a, b} = ⊤ →
       ∀ (N : Subgroup K) [N.Normal], IsPGroup 2 N → ∀ n : ℕ, 2 ≤ n →
         Nonempty (K ⧸ N ≃* PSL2Model n) → N = ⊥
-
-private theorem two_pow_odd_mod_three (m : ℕ) : 2 ^ (2 * m + 1) % 3 = 2 := by
-  induction m with
-  | zero => rfl
-  | succ k ih =>
-    rw [show 2 * (k + 1) + 1 = 2 * k + 1 + 2 by ring, pow_add, Nat.mul_mod, ih]
-    norm_num
 
 theorem not_three_dvd_card_szModel {n : ℕ} (hn : 1 ≤ n) : ¬ 3 ∣ Nat.card (SzModel n) := by
   have hpi : ∀ x : GaloisField 2 (2 * n + 1),
@@ -44,33 +43,6 @@ section CentralQuotient
 
 variable {H : Type*} [Group H]
 
-private theorem orderOf_conj' (g x : H) : orderOf (g * x * g⁻¹) = orderOf x :=
-  orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-
-theorem mem_zpowers_of_mul_self_eq_one {z g : H} (hz : z * z = 1) :
-    g ∈ Subgroup.zpowers z ↔ g = 1 ∨ g = z := by
-  constructor
-  · intro hg
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-    have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two, hz]
-    rcases Int.even_or_odd k with ⟨j, rfl⟩ | ⟨j, rfl⟩
-    · left
-      rw [← two_mul, zpow_mul, h2, one_zpow]
-    · right
-      rw [zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers g
-
-theorem isPGroup_zpowers_of_mul_self_eq_one {z : H} (hz : z * z = 1) :
-    IsPGroup 2 (Subgroup.zpowers z) := by
-  rintro ⟨g, hg⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  show g ^ 2 ^ 1 = 1
-  rcases (mem_zpowers_of_mul_self_eq_one hz).1 hg with rfl | rfl
-  · rw [one_pow]
-  · rw [pow_one, sq, hz]
-
 @[expose] def quotSet (F : Set H) (z : H) : Set (H ⧸ Subgroup.zpowers z) :=
   (fun c : H => (c : H ⧸ Subgroup.zpowers z)) '' {c | c ∈ F ∧ c ≠ z}
 
@@ -78,7 +50,7 @@ variable {F : Set H} {z : H}
 
 theorem mk_eq_one_iff_of_mul_self (hz : z * z = 1) [(Subgroup.zpowers z).Normal] {g : H} :
     (g : H ⧸ Subgroup.zpowers z) = 1 ↔ g = 1 ∨ g = z := by
-  rw [QuotientGroup.eq_one_iff, mem_zpowers_of_mul_self_eq_one hz]
+  rw [QuotientGroup.eq_one_iff, mem_zpowers_iff_of_mul_self hz]
 
 theorem isRootInvolutionSet_quotSet (hF : IsRootInvolutionSet F) (hz2 : z * z = 1)
     [(Subgroup.zpowers z).Normal] : IsRootInvolutionSet (quotSet F z) := by
@@ -176,7 +148,7 @@ theorem commute_of_commute_mk (hF : IsRootInvolutionSet F)
   rw [hinv] at h1
   by_cases hz1 : z = 1
   · rw [hz1] at h1
-    exact (commute_iff_mul_sq_eq_one hf2 hc2).2 (by rw [sq]; exact h1)
+    exact (commute_iff_sq_eq_one hf2 hc2).2 (by rw [sq]; exact h1)
   exfalso
   have h4 : orderOf (f * c) = 4 := by
     have h := orderOf_eq_prime_pow (p := 2) (n := 1) (x := f * c)
@@ -361,7 +333,7 @@ theorem false_of_thirdKindThree (h120 : RootGenQuotientStmt) (hL2 : RootThreeL2S
     rw [Subgroup.zpowers_le]
     exact hzc
   have hZn : (Subgroup.zpowers zU).Normal := Subgroup.normal_of_le_center hZc
-  have hZ2 : IsPGroup 2 (Subgroup.zpowers zU) := isPGroup_zpowers_of_mul_self_eq_one hzU2
+  have hZ2 : IsPGroup 2 (Subgroup.zpowers zU) := isPGroup_two_zpowers_of_mul_self hzU2
   have hZQ : Subgroup.zpowers zU ≤ CFSG.pCore 2 ↥U := le_sSup ⟨hZn, hZ2⟩
   set F : Set ↥U := {c | (c : G) ∈ D} with hF
   have hFroot : IsRootInvolutionSet F := isRootInvolutionSet_subtype hD U
@@ -461,7 +433,7 @@ theorem false_of_thirdKindThree (h120 : RootGenQuotientStmt) (hL2 : RootThreeL2S
     refine ⟨⟨yU, rfl⟩, ⟨?_, ?_⟩, ?_⟩
     · intro c hc
       obtain ⟨g, rfl⟩ := isConj_iff.1 hc
-      rw [orderOf_conj', ← Subgroup.orderOf_coe]
+      rw [Monster.GMS.orderOf_conj_aux, ← Subgroup.orderOf_coe]
       exact hD.1 y hy
     · intro f hf g hg
       obtain ⟨c₁, hc₁⟩ := isConj_iff.1 hf
@@ -496,7 +468,7 @@ theorem false_of_thirdKindThree (h120 : RootGenQuotientStmt) (hL2 : RootThreeL2S
         have hww : f * g * (f * g) ∈ Subgroup.zpowers zU := by
           rw [← hQZ, ← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_mul]
           exact hw2
-        rcases (mem_zpowers_of_mul_self_eq_one hzU2).1 hww with h1 | h1
+        rcases (mem_zpowers_iff_of_mul_self hzU2).1 hww with h1 | h1
         · have h' : orderOf (f * g) ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, h1])
           rw [hfg, h4] at h'
           exact absurd h' (by norm_num)
@@ -519,7 +491,7 @@ theorem false_of_thirdKindThree (h120 : RootGenQuotientStmt) (hL2 : RootThreeL2S
             rw [show ((c₁ * aU * c₁⁻¹ : ↥U) : G) * (f : G) =
               ((c₁ * aU * c₁⁻¹ * f : ↥U) : G) from rfl, Subgroup.orderOf_coe, ← hc₁,
               show c₁ * aU * c₁⁻¹ * (c₁ * yU * c₁⁻¹) = c₁ * (aU * yU) * c₁⁻¹ by group,
-              orderOf_conj', ← Subgroup.orderOf_coe]
+              Monster.GMS.orderOf_conj_aux, ← Subgroup.orderOf_coe]
             exact hay
           have h' := Moufang.eq_of_collinear_of_odd hD hzD hfz hfzD hhD hhz
             (by rw [hho]; decide)
@@ -565,7 +537,7 @@ theorem false_of_thirdKindThree (h120 : RootGenQuotientStmt) (hL2 : RootThreeL2S
       rw [hsup]
       exact Subgroup.mem_top g
     obtain ⟨w, hw, x, hx, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hg
-    rcases (mem_zpowers_of_mul_self_eq_one hzU2).1 hw with rfl | rfl
+    rcases (mem_zpowers_iff_of_mul_self hzU2).1 hw with rfl | rfl
     · left
       rwa [one_mul]
     · right

@@ -142,7 +142,7 @@ theorem exists_hyperplane_of_autBound {T : Type*} [Group T]
     exact congrArg Subtype.val (hA.1.is_comm.comm (a : A) (b : A))
   have hEab : CFSG.Assembly.IsElemAbelian 3
       (((⊤ : Subgroup A).map ρ).map (MulAut.congr e).toMonoidHom) :=
-    isElemAbelian_map_hom (isElemAbelian_map_hom hAtop ρ) _
+    Quasithin.H.ZTrans.isElemAbelian_map_hom (Quasithin.H.ZTrans.isElemAbelian_map_hom hAtop ρ) _
   have hcardE := hbound _ hEab
   rw [Subgroup.card_map_of_injective (MulAut.congr e).injective, ← MonoidHom.range_eq_map]
     at hcardE
@@ -256,7 +256,7 @@ theorem y4CoreMemExclR_of (h134 : Item134) (h48 : Sec4.Item4_8) (h148 : Item148R
   intro G _ _ A c L h M hM hF J hJ hAJ hJM hΔ hcase
   have h14 := h.toSec14Std
   have hJp : Group.IsPerfect ↥J := isPerfect_of_mem_thetaComponentsIn hJM
-  have hJq := isQuasisimple_theta_of_mem_thetaComponentsIn hJM
+  have hJq := Sec18.quasisimple_of_mem_thetaComponentsIn hJM
   have hJM' : J ≤ M := le_of_mem_thetaComponentsIn hJM
   have hJtop : J ≠ ⊤ := fun h' => hM.1.1 (top_le_iff.mp (h' ▸ hJM'))
   have hJY : J ∈ scriptY A := ⟨hJtop, hAJ⟩

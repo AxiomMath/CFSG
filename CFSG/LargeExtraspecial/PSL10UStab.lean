@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.PSL10UExt
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBLFourUnitaryAxisFlag
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -91,10 +93,6 @@ theorem commute_hermTransvection_of_apply_eq {g : LinearMap.GeneralLinearGroup F
   rw [mul_apply_eq_comp, mul_apply_eq_comp, hermTransvection_apply, hermTransvection_apply,
     map_add, map_smul, hge, ← mem_sesqUnitaryGroup.mp hg e x, hge]
 
-theorem inv_apply_apply_of_GL (g : LinearMap.GeneralLinearGroup F W) (x : W) :
-    ((g⁻¹ : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) ((g : W →ₗ[F] W) x) = x := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
-
 theorem card_eq_mul_card_inf_stabEF [FiniteDimensional F W] (hB : B.IsSymm) {e f : W}
     (hff : B f f = 0) (hef : B e f = 1)
     (hc : IsCompl (Submodule.span F {e, f}) (partnerPerp B e f))
@@ -122,10 +120,10 @@ theorem card_eq_mul_card_inf_stabEF [FiniteDimensional F W] (hB : B.IsSymm) {e f
     refine ⟨K'.mul_mem (K'.inv_mem (hRK (r k).2)) k.2,
       (mem_stabEF hB hc).mpr ⟨mul_mem (inv_mem (hRle (r k).2)) (hKSU k.2), ?_, ?_⟩⟩
     · rw [Units.val_mul, mul_apply_eq_comp, hKe k k.2]
-      have h := inv_apply_apply_of_GL ((r k : axisKernel B e) : LinearMap.GeneralLinearGroup F W) e
+      have h := coe_inv_apply_apply ((r k : axisKernel B e) : LinearMap.GeneralLinearGroup F W) e
       rwa [hre (r k)] at h
     · rw [Units.val_mul, mul_apply_eq_comp, ← hr k]
-      exact inv_apply_apply_of_GL _ f
+      exact coe_inv_apply_apply _ f
   have hlf : ∀ l : ↥(K' ⊓ stabEF hc),
       ((l : LinearMap.GeneralLinearGroup F W) : W →ₗ[F] W) f = f :=
     fun l => ((mem_stabEF hB hc).mp l.2.2).2.2

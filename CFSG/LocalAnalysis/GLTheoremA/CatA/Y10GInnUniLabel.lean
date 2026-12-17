@@ -58,7 +58,7 @@ theorem uniLabelDict_of_ggLabelRigidInput (hRig : GGLabelRigidInput) : UniLabelD
       obtain ⟨b, rfl⟩ : ∃ b, a = b + 1 := ⟨a - 1, by omega⟩
       have hiso : GGLabelIso labJ ⟨.twA, b, m⟩ :=
         hRig labJ ⟨.twA, b, m⟩ (J ⧸ Subgroup.center J) hlab
-          (largeEvenInLambda2_twA hm (by omega) fun hb => by omega) hhas
+          (StandardType.ggTUClA_lambda2_twA hm (by omega) fun hb => by omega) hhas
           (ggHasLabel_twA hE (φ.trans ψ))
       rw [Y10GInnLin.canonLabel_eq_of_ggLabelIso hiso]
       rfl

@@ -29,11 +29,11 @@ theorem s1614e3_gapFourteenBlock (D : Data G) (hx : DataExt D) (hSg : UC6S846.Si
     S16GapFourteenBlock D := by
   intro V L hV hc U hU hUΓ
   have hm1 : 1 < mBar D.M ⊥ V hV := hM V L hV hc
-  have hk2 : D.k ≤ 2 := s16c167_k_le_two D
+  have hk2 : D.k ≤ 2 := TwelveSeven.k_le_two D
   rcases h13b ⊥ V L hV hc with h2 | h4w | h3 | h8 | h9 | h10 | h11
   ·
     exfalso
-    have hk1 : D.k = 1 := Data.k_eq_one_of_three_mem D hSg h1219
+    have hk1 : D.k = 1 := s16c13beta_main_k_eq_one D hSg h1219
       (by rw [h2.2.2]; exact Set.mem_singleton 3)
     obtain ⟨J₀, J₁, -, -, -, -, h4J, -⟩ := s1614_row2_summand D h2
     have hJ : rk ↥J₀ ≤ rk ↥(⊤ : Subgroup (Vtil ⊥ V hV)) := rk_mono le_top
@@ -49,7 +49,7 @@ theorem s1614e3_gapFourteenBlock (D : Data G) (hx : DataExt D) (hSg : UC6S846.Si
     have hge := s1614e3_three_le_pRank_of_case4At D hc hpp h4At
     have hk : D.k < mBar D.M ⊥ V hV := by
       rcases hp with rfl | rfl
-      · have := Data.k_eq_one_of_three_mem D hSg h1219 h4At.2.2
+      · have := s16c13beta_main_k_eq_one D hSg h1219 h4At.2.2
         omega
       · have := s16t_two_lt_mBar_of_case4_seven D hc (by norm_num : 1 < 3) h4At
         omega
@@ -59,7 +59,7 @@ theorem s1614e3_gapFourteenBlock (D : Data G) (hx : DataExt D) (hSg : UC6S846.Si
     have h3σ : (3 : ℕ) ∈ D.sig := by
       rw [h3.2.2]
       exact Set.mem_singleton 3
-    have hk1 : D.k = 1 := Data.k_eq_one_of_three_mem D hSg h1219 h3σ
+    have hk1 : D.k = 1 := s16c13beta_main_k_eq_one D hSg h1219 h3σ
     by_cases hpr : 3 ≤ CFSG.Open.pRank 3 (Mbar D.M ⊥ V hV)
     · exfalso
       have h6 : rk ↥(⊤ : Subgroup (Vtil ⊥ V hV)) = 6 := h3.2.1
@@ -75,7 +75,7 @@ theorem s1614e3_gapFourteenBlock (D : Data G) (hx : DataExt D) (hSg : UC6S846.Si
     have hrk := s1614e3_row10_rk D h1217 hV hc hp h10At
     have hk : D.k < mBar D.M ⊥ V hV := by
       rcases hp with rfl | rfl
-      · have := Data.k_eq_one_of_three_mem D hSg h1219
+      · have := s16c13beta_main_k_eq_one D hSg h1219
           (by rw [h10At.2.2.2.1]; exact Set.mem_singleton 3)
         omega
       · have := s16t_two_lt_mBar_of_case168_10_seven D h1217 hc h10At

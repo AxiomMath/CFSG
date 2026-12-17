@@ -33,7 +33,6 @@ public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -86,7 +85,7 @@ theorem j4dE6Sigma_moved_orthogonal
   have hcheck := j4dE6SigmaCheck_eq
   rw [j4dE6SigmaCheck, List.all_eq_true] at hcheck
   obtain ⟨k, hk, hroot⟩ :=
-    (RootCertificate.isRoot_iff e6Certificate_check).1 hγ
+    (RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).1 hγ
   have hk2 := hcheck k (List.mem_range.2 hk)
   simp only at hk2
   have hmoved' : permLattice e6Graph (e6Certificate.root k) ≠ e6Certificate.root k := by
@@ -108,7 +107,7 @@ theorem j4dE6Sigma_no_antifixed
   have hcheck := j4dE6SigmaAntiCheck_eq
   rw [j4dE6SigmaAntiCheck, List.all_eq_true] at hcheck
   obtain ⟨k, hk, hroot⟩ :=
-    (RootCertificate.isRoot_iff e6Certificate_check).1 hγ
+    (RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).1 hγ
   have hk2 := hcheck k (List.mem_range.2 hk)
   simp only at hk2
   intro h

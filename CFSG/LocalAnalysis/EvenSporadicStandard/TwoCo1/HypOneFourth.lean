@@ -2,7 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.HypOneB
 public import CFSG.Sporadic.Co1.Module.TwoB
-public import Certificates.Certificate24513
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Co1B.C24513
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.HypOneFourthInputs
 
 public section
 
@@ -150,7 +152,7 @@ theorem no_fourth_root_a₁
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hcomm
   exact no_fourth_root_of_check rep_A₁ A₁_mem rfl two_part_cent_B
-    Certificates.certificate24513 _ hzK hz8 hz4
+    CertificateChecks.KernelCo1B.Syl2B.c24513 _ hzK hz8 hz4
 
 theorem exists_fourth_root_of_conj {G H : Type*} [Group G] [Group H] (φ : G → H)
     (hmul : ∀ a b, φ (a * b) = φ a * φ b) (U : Subgroup H) (hφ : ∀ x, φ x ∈ U)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Parrott.CaseIIF1Data
+import CFSG.Shared.Certificates.Data.ParrottSpin
 
 public section
 
@@ -110,11 +111,6 @@ private lemma mul_z_sq {x k : G} (hzz : z * z = 1) (hxx : x * x = z)
     _ = (z * k) * k⁻¹ := by rw [← hzk]
     _ = z := by rw [mul_assoc, mul_inv_cancel, mul_one]
 
-private lemma conj_z_eq {n : G} (hn : n ∈ H z) : n * z * n⁻¹ = z := by
-  have hzn : z * n = n * z := z_commute_H hn
-  calc n * z * n⁻¹ = (z * n) * n⁻¹ := by rw [← hzn]
-    _ = z := by rw [mul_assoc, mul_inv_cancel, mul_one]
-
 private def SpinSign (z : G) (x₀ n ε : G) : Prop :=
   ∃ k ∈ J z, n * x₀ * n⁻¹ = k * x₀ * k⁻¹ * ε
 
@@ -198,7 +194,7 @@ theorem fixed_of_mul_self (hκ : IsSpinCoord ψ κ) (hzz : z * z = 1) {x w : G} 
     have h0 : κ j + ((rhoA (ψ ⟨x, hx⟩) : GL8) : Mat8) *ᵥ κ j = 0 := by
       rw [← hsum]
       exact htκ0
-    have h1 : κ j + κ j = 0 := spinV_add_self (κ j)
+    have h1 : κ j + κ j = 0 := v_add_self (κ j)
     exact (add_left_cancel (h1.trans h0.symm)).symm
   exact ⟨hj, hfix⟩
 
@@ -283,7 +279,7 @@ theorem exists_lift_mul_self (hκ : IsSpinCoord ψ κ) {s : A45}
           (((rhoA s : GL8) : Mat8) *ᵥ u + u) + u
         = (((rhoA s : GL8) : Mat8) *ᵥ u + ((rhoA s : GL8) : Mat8) *ᵥ u) +
             (u + u) := by abel
-      _ = 0 := by rw [spinV_add_self, spinV_add_self, add_zero]
+      _ = 0 := by rw [v_add_self, v_add_self, add_zero]
   exact ⟨x, hxH, hψx, (hκ.eq_zero_iff _ hxxJ).mp hκxx⟩
 
 private lemma commute_of_mem_CV (hκ : IsSpinCoord ψ κ) (hzz : z * z = 1) {x₀ : G} {b₀ : A45}
@@ -340,7 +336,7 @@ private lemma spinSign_of_commute (hκ : IsSpinCoord ψ κ) (hzz : z * z = 1) {x
       group
     · right
       rw [h1]
-      exact conj_z_eq hn
+      exact conj_z_eq_of_mem_H hn
   obtain ⟨hjJ, hfix⟩ := hκ.fixed_of_mul_self hzz hx₀ hwH (hψw.trans hψx₀.symm) hx₀x₀ hww
   have hfix' : ((rhoA b₀ : GL8) : Mat8) *ᵥ κ (w * x₀⁻¹) = κ (w * x₀⁻¹) := by
     simpa [hψx₀] using hfix
@@ -359,7 +355,7 @@ private lemma spinSign_mul (hκ : IsSpinCoord ψ κ) (hzz : z * z = 1) {x₀ n n
   obtain ⟨k', hk', h2eq⟩ := h2
   have hA : n * k' * n⁻¹ ∈ J z := conj_mem_J hκ hn hk'
   have hAk : n * k' * n⁻¹ * k ∈ J z := (J z).mul_mem hA hk
-  have hnz : n * z * n⁻¹ = z := conj_z_eq hn
+  have hnz : n * z * n⁻¹ = z := conj_z_eq_of_mem_H hn
   have hAni : z * (n * k' * n⁻¹)⁻¹ = (n * k' * n⁻¹)⁻¹ * z := z_commute_inv_J hA hzz
   have hstep : (n * n') * x₀ * (n * n')⁻¹ =
       (n * k' * n⁻¹) * (n * x₀ * n⁻¹) * (n * k' * n⁻¹)⁻¹ * (n * ε' * n⁻¹) := by
@@ -440,7 +436,7 @@ private lemma spinSign_inv (hκ : IsSpinCoord ψ κ) (hzz : z * z = 1) {x₀ n �
     · subst ε
       group
     · subst ε
-      have hnz := conj_z_eq hn
+      have hnz := conj_z_eq_of_mem_H hn
       calc n⁻¹ * z * n = n⁻¹ * (n * z * n⁻¹) * n := by rw [hnz]
         _ = z := by group
   have hk₁_eq : x₀ = k₁ * (n⁻¹ * x₀ * n) * k₁⁻¹ * ε := by
@@ -611,12 +607,12 @@ theorem exists_commuting_lift (hκ : IsSpinCoord ψ κ) (hzz : z * z = 1)
           rw [show (((rhoA v₀ : GL8) : Mat8) *ᵥ κ m + κ m) +
               (κ m + ((rhoA v₀ : GL8) : Mat8) *ᵥ u) =
               (((rhoA v₀ : GL8) : Mat8) *ᵥ κ m + ((rhoA v₀ : GL8) : Mat8) *ᵥ u) +
-              (κ m + κ m) by abel, spinV_add_self, add_zero]
+              (κ m + κ m) by abel, v_add_self, add_zero]
       _ = (((rhoA v₀ : GL8) : Mat8) *ᵥ u + u) + (κ m + ((rhoA v₀ : GL8) : Mat8) *ᵥ u) := by
           rw [h2]
       _ = (((rhoA v₀ : GL8) : Mat8) *ᵥ u + ((rhoA v₀ : GL8) : Mat8) *ᵥ u) + (κ m + u) := by
           abel
-      _ = κ m + u := by rw [spinV_add_self, zero_add]
+      _ = κ m + u := by rw [v_add_self, zero_add]
   have hK : ∃ K ∈ J z, (m * p)⁻¹ * a = K * a * K⁻¹ := by
     have hfix : ((rhoA v₀ : GL8) : Mat8) *ᵥ κ (m * p)⁻¹ = κ (m * p)⁻¹ := by
       rw [hκ.kappa_inv hm'J]

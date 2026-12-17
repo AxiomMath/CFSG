@@ -161,7 +161,7 @@ theorem mem_Y {r : Rep} (hr : r ∈ ctx.recs) (hc : r.cls < 5) :
     rw [ctx.recs_lab_eq hr] at hlab
     have ht : (s * u)⁻¹ * evalElt ctx.els r.w ∈ ctx.S :=
       (ctx.lab_eq_iff_S _).mp
-        ((mem_stab DcSoundCtx.hlaw ctx.hΔ).mp ((lab_eq_iff DcSoundCtx.hlaw ctx.hΔ _ _).mp hlab))
+        ((mem_stab QuasithinUnique.Ch1.SporLat.ptLab_lawful ctx.hΔ).mp ((lab_eq_iff QuasithinUnique.Ch1.SporLat.ptLab_lawful ctx.hΔ _ _).mp hlab))
     have hSY : ctx.S ≤ Ru.ruCtx.Y r.cls := by
       rw [S_eq]
       exact S_le_Y r.cls

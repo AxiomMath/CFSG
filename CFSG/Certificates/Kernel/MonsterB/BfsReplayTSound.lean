@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.MonsterB.BfsReplaySound
 public import Certificates.Data.Kernel.MonsterB.BfsReplayT
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas_2
+import CFSG.Shared.Mathlib.Data.Finset.Card
 
 public section
 
@@ -113,9 +116,9 @@ theorem gF_replayT (hE : ∀ i < L.size, ∀ k < ngen, E i k < L.size ∧ L[E i 
         have hps : par.size = pts.size := hc.par_size
         have hls : lab.size = pts.size := hc.lab_size
         rcases Nat.lt_succ_iff_lt_or_eq.1 hj1 with hj | rfl
-        · rw [push_get_lt _ _ hj, push_get_lt _ _ (by omega)]
+        · rw [get!_push_lt _ _ hj, get!_push_lt _ _ (by omega)]
           exact hpp j hj0 hj (by omega)
-        · rw [push_get_size, push_get_of_eq _ _ (by omega), hps]
+        · rw [get!_push_eq, push_get_of_eq _ _ (by omega), hps]
           exact ⟨hc'.2.1.symm, hc'.2.2.symm⟩
       · rw [ite_eq_right hc'] at h
         nomatch h

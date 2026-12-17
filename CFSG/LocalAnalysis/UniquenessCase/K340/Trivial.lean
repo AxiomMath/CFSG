@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22InS3
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21a
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
 import CFSG.LocalAnalysis.UniquenessCase.K340.Vocab
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -16,7 +17,7 @@ private theorem pCoreOf_le_of_isSylowOf {H T : Subgroup G}
     CFSG.Open.pCoreOf 2 H ≤ T := by
   have hT' : CFSG.QuasithinUnique.IsSylowTwoOf T H :=
     CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf.2 hT
-  exact CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT'
+  exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT'
 
 private theorem thompsonJ_pCoreOf_eq {H T : Subgroup G}
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T H)
@@ -25,7 +26,7 @@ private theorem thompsonJ_pCoreOf_eq {H T : Subgroup G}
   have hQT : CFSG.Open.pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowOf hT
   have h1 : CFSG.Quasithin.thompsonJ T ≤ CFSG.Open.pCoreOf 2 H := by
     rwa [← thompsonJ_eq_quasithin T]
-  exact CFSG.Quasithin.B6.thompsonJ_eq_of_le h1 hQT
+  exact QuasithinUnique.GammaExtra.thompsonJ_eq_of_le h1 hQT
 
 private theorem conjClosure_omegaOneZJ_eq {H T X : Subgroup G}
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T H)
@@ -43,7 +44,7 @@ private theorem conjClosure_omegaOneZJ_eq {H T X : Subgroup G}
       exact hX hx
     have hJtmap : (CFSG.Quasithin.thompsonJ T).map (MulAut.conj x).toMonoidHom =
         CFSG.Quasithin.thompsonJ T :=
-      CFSG.Quasithin.map_conj_eq_of_mem_normalizer hxN
+      map_conj_eq_of_mem_normalizer' hxN
     calc
       (omegaOneZJ (CFSG.Open.pCoreOf 2 H)).map (MulAut.conj x).toMonoidHom
           = (CFSG.Quasithin.omegaOneCenterOf

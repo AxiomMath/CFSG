@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.BenderStrongWC
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -43,11 +45,6 @@ theorem StrongWC.conj {T : Subgroup K} (hT : StrongWC T) (x : K) : StrongWC (con
       at h
     exact h
 
-theorem mem_smul_sylow_iff {P : Sylow 2 K} {k z : K} :
-    z ∈ ((k • P : Sylow 2 K) : Subgroup K) ↔ k⁻¹ * z * k ∈ (P : Subgroup K) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv]
-
 variable [Finite K]
 
 theorem exists_borel_smul_eq {n i e : ℕ} (h : BenderType K n i e) {Q P P' : Sylow 2 K}
@@ -64,14 +61,6 @@ theorem exists_borel_smul_eq {n i e : ℕ} (h : BenderType K n i e) {Q P P' : Sy
   obtain ⟨p', hp', rfl⟩ := key P' hP'
   refine ⟨p' * p⁻¹, le_borel _ ((Q : Subgroup K).mul_mem hp' ((Q : Subgroup K).inv_mem hp)), ?_⟩
   rw [← mul_smul, show p' * p⁻¹ * (p * t) = p' * t by group]
-
-omit [Finite K] in
-theorem eq_one_of_odd_of_mul_self {x : K} (hx : x * x = 1) (hodd : Odd (orderOf x)) : x = 1 := by
-  rcases (Nat.dvd_prime Nat.prime_two).mp
-      (orderOf_dvd_of_pow_eq_one (show x ^ 2 = 1 by rw [sq]; exact hx)) with h1 | h1
-  · exact orderOf_eq_one_iff.mp h1
-  · rw [h1] at hodd
-    exact absurd hodd (by decide)
 
 omit [Finite K] in
 theorem exists_sylow_mem_of_mul_self {y : K} (hy : y * y = 1) : ∃ P : Sylow 2 K, y ∈ P := by
@@ -107,10 +96,10 @@ theorem exists_mul_orderOf_eq {n i e : ℕ} (h : BenderType K n i e) {T T' : Sub
   obtain ⟨Q₂, hv₂⟩ := exists_sylow_mem_of_mul_self hv
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq K Q₁ Q
   have huc : c * u * c⁻¹ ∈ (Q : Subgroup K) := by
-    rw [← hc, mem_smul_sylow_iff, show c⁻¹ * (c * u * c⁻¹) * c = u by group]
+    rw [← hc, mem_smul_sylow, show c⁻¹ * (c * u * c⁻¹) * c = u by group]
     exact hu₁
   have hvc : c * v * c⁻¹ ∈ ((c • Q₂ : Sylow 2 K) : Subgroup K) := by
-    rw [mem_smul_sylow_iff, show c⁻¹ * (c * v * c⁻¹) * c = v by group]
+    rw [mem_smul_sylow, show c⁻¹ * (c * v * c⁻¹) * c = v by group]
     exact hv₂
   have hord : ∀ g : K, orderOf (g * (u * v) * g⁻¹) = orderOf (u * v) := fun g =>
     by simpa using orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective (u * v)
@@ -137,10 +126,10 @@ theorem exists_mul_orderOf_eq {n i e : ℕ} (h : BenderType K n i e) {T T' : Sub
     group
   have hu1 : u ≠ 1 := fun h' => by
     rw [h', one_mul] at huv1 huv
-    exact huv1 (eq_one_of_odd_of_mul_self hv huv)
+    exact huv1 (eq_one_of_mul_self_of_odd_orderOf hv huv)
   have hv1 : v ≠ 1 := fun h' => by
     rw [h', mul_one] at huv1 huv
-    exact huv1 (eq_one_of_odd_of_mul_self hu huv)
+    exact huv1 (eq_one_of_mul_self_of_odd_orderOf hu huv)
   refine ⟨m * (c * u * c⁻¹) * m⁻¹, ?_, m * (c * v * c⁻¹) * m⁻¹, ?_, ?_⟩
   · rw [hQ]
     refine hc₀.center_of_involution _ (le_borel _ ?_) ?_
@@ -150,7 +139,7 @@ theorem exists_mul_orderOf_eq {n i e : ℕ} (h : BenderType K n i e) {T T' : Sub
       exact hne1 _ u hu hu1
   · rw [hQ']
     refine hc₁.center_of_involution _ (le_borel _ ?_) ?_
-    · rw [← hmP, mem_smul_sylow_iff, show m⁻¹ * (m * (c * v * c⁻¹) * m⁻¹) * m = c * v * c⁻¹ by
+    · rw [← hmP, mem_smul_sylow, show m⁻¹ * (m * (c * v * c⁻¹) * m⁻¹) * m = c * v * c⁻¹ by
         group]
       exact hvc
     · rw [show m * (c * v * c⁻¹) * m⁻¹ = (m * c) * v * (m * c)⁻¹ by group]

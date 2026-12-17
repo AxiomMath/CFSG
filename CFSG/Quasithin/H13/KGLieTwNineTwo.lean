@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.KGLieTwSL3
 public import CFSG.Quasithin.H13.KGLieTwRank
 public import CFSG.Quasithin.H13.KGLieSL3Four
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -155,9 +157,6 @@ variable {ω : F} (hω : ω ^ 2 + ω + 1 = 0)
 include hω
 
 omit [CharP F 2] in
-theorem omega_cube : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
-
-omit [CharP F 2] in
 theorem tor3_mul_inv : Matrix.diagonal ![ω, ω ^ 2, 1] * Matrix.diagonal ![ω ^ 2, ω, 1] =
     (1 : Matrix (Fin 3) (Fin 3) F) := by
   rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
@@ -257,7 +256,7 @@ theorem factLieNineTwoRow1321_holds : A5.FactLieNineTwoRow1321 := by
   obtain ⟨F, _, _, _, hF, hr⟩ := h
   have hF' : Nat.card F = 2 ^ (2 * 1) := hF
   have hK4 : Nat.card F = 4 := by rw [hF']; norm_num
-  obtain ⟨ω, hω⟩ := exists_omega hK4
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK4
   obtain ⟨T, hT⟩ := exists_twData hV2 hB4 hc hF' (usl3 F) (isPGroup_usl3 hF')
     (not_dvd_index_usl3 hF' (by norm_num)) (Or.inl rfl) hr
   exact false_of_twData hF' (Or.inl rfl) det_stated3 (isPGroup_usl3 hF') (hi := 0) (lo := 2)

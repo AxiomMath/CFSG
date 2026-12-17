@@ -31,18 +31,11 @@ theorem nthW_eq (l : List (List ℕ)) (i : ℕ) : nthW l i = l.getD i [] := by
       rw [ih]
       rfl
 
-private theorem andB_t {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
-
 private theorem negB_t {a : Bool} : negB a = true ↔ a = false := by
   cases a <;> decide
 
 private theorem eqB_t {a b : Bool} : eqB a b = true ↔ a = b := by
   cases a <;> cases b <;> decide
-
-private theorem bIf_t (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
 
 theorem disjB_t {a b c d : ℕ} : disjB a b c d = true ↔ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d := by
   unfold disjB
@@ -67,12 +60,12 @@ theorem knOK_spec {TG : ℕ → ℕ → ℕ} {FD : ℕ → ℕ} {L A B : ℕ →
   have h1 := Fi24FixS.allBelow_spec h (by omega) i hi
   have h2 := Fi24FixS.allBelow_spec h1 (by omega) j hj
   unfold knStep at h2
-  rw [bIf_t] at h2
+  rw [KS.ON.bIfE] at h2
   by_cases hij : i = j
   · subst hij
     rw [ite_eq_left (Nat.beq_refl i)] at h2
-    obtain ⟨e1, e2⟩ := andB_t.1 h2
-    obtain ⟨e3, e4⟩ := andB_t.1 e2
+    obtain ⟨e1, e2⟩ := KDenseP.rpAnd.1 h2
+    obtain ⟨e3, e4⟩ := KDenseP.rpAnd.1 e2
     exact ⟨fun _ => ⟨Nat.eq_of_beq_eq_true e1, by simpa using e3, by simpa using e4⟩,
       fun h => absurd rfl h⟩
   · have hb : Nat.beq i j = false := by
@@ -80,12 +73,12 @@ theorem knOK_spec {TG : ℕ → ℕ → ℕ} {FD : ℕ → ℕ} {L A B : ℕ →
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true h) hij
     rw [ite_eq_right (by rw [hb]; decide)] at h2
-    obtain ⟨e1, e2⟩ := andB_t.1 h2
+    obtain ⟨e1, e2⟩ := KDenseP.rpAnd.1 h2
     refine ⟨fun h => absurd h hij, fun _ => ⟨?_, ?_⟩⟩
     · rintro ⟨ha, hb'⟩
       rw [negB_t] at e1
       have : andB (Nat.beq (A i) (A j)) (Nat.beq (B i) (B j)) = true :=
-        andB_t.2 ⟨by simpa using ha, by simpa using hb'⟩
+        KDenseP.rpAnd.2 ⟨by simpa using ha, by simpa using hb'⟩
       rw [this] at e1
       exact absurd e1 (by decide)
     · rw [eqB_t] at e2

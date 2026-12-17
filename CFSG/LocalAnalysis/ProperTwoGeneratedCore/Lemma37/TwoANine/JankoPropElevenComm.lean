@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropElevenCenter
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropElevenOrbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,7 +58,7 @@ theorem mem_P3bar_iff [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr)
   have hcomm : ∀ a ∈ fr.At, ⁅a, fr.s₂⁆ ∈ fr.At := fun a ha => by
     have h : ⁅a, fr.s₂⁆ = a * (fr.s₂ * a⁻¹ * fr.s₂⁻¹) := by rw [commutatorElement_def]; group
     rw [h]
-    exact mul_mem ha (conj_mem_of_mem_normalizer s₂_mem_normalizer_At (inv_mem ha))
+    exact mul_mem ha (conj_mem_of_mem_normalizer' s₂_mem_normalizer_At (inv_mem ha))
   obtain ⟨W, hW, hcard⟩ := exists_commutator_subgroup (A := fr.At) (x := fr.s₂) fun a ha =>
     ⟨hcomm a ha, Subgroup.mem_centralizer_iff.mpr fun b hb => At_comm p10 b hb _ (hcomm a ha)⟩
   rw [At_inf_centralizer_s₂ p7 p10 hz, card_P3bar p7 p10 hz, p10.card_At] at hcard
@@ -65,7 +68,7 @@ theorem mem_P3bar_iff [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr)
     exact hcomm a ha
   have hWs : ∀ w ∈ W, fr.s₂ * w * fr.s₂⁻¹ ∈ W := fun w hw => by
     obtain ⟨a, ha, rfl⟩ := (hW w).mp hw
-    refine (hW _).mpr ⟨fr.s₂ * a * fr.s₂⁻¹, conj_mem_of_mem_normalizer s₂_mem_normalizer_At ha,
+    refine (hW _).mpr ⟨fr.s₂ * a * fr.s₂⁻¹, conj_mem_of_mem_normalizer' s₂_mem_normalizer_At ha,
       ?_⟩
     rw [conjugate_commutatorElement, mul_inv_cancel_right]
   have hWP : W ≤ fr.P3bar := by
@@ -103,11 +106,11 @@ theorem E_inf_centralizer_tz : fr.E ⊓ centralizer ({fr.t * z} : Set G) = fr.P�
       _ = fr.t * z * e := by rw [mul_assoc, hez, ← mul_assoc]
 
 theorem map_P₂ (hz : orderOf z = 2) : fr.P₂.map (MulAut.conj (fr.ℓ ^ 2)).toMonoidHom = fr.P₂ := by
-  have h := map_conj_inf_centralizer (pow_mem (ℓ_mem_normalizer_E (fr := fr)) 2) fr.t
+  have h := map_conj_inf_centralizer_of_mem_normalizer (pow_mem (ℓ_mem_normalizer_E (fr := fr)) 2) fr.t
   rwa [ℓ_sq_conj_t hz, fr.E_inf_centralizer_t, E_inf_centralizer_tz] at h
 
 theorem map_At (hz : orderOf z = 2) : fr.At.map (MulAut.conj (fr.ℓ ^ 2)).toMonoidHom = fr.Atz := by
-  have h := map_conj_inf_centralizer (pow_mem (ℓ_mem_normalizer_M (fr := fr)) 2) fr.t
+  have h := map_conj_inf_centralizer_of_mem_normalizer (pow_mem (ℓ_mem_normalizer_M (fr := fr)) 2) fr.t
   rwa [ℓ_sq_conj_t hz] at h
 
 theorem commutator_Atz_s₂_mem [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr)
@@ -125,7 +128,7 @@ theorem commutator_Atz_s₂_mem [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp
 theorem ℓ_mem_normalizer_S [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr)
     (hz : orderOf z = 2) : fr.ℓ ∈ normalizer (fr.S : Set G) := by
   rw [S_eq p7 p10 hz]
-  exact inf_mem_normalizer ℓ_mem_normalizer_ZN (ℓ_mem_normalizer_Mbar p7 p10 hz)
+  exact mem_normalizer_inf_of_mem ℓ_mem_normalizer_ZN (ℓ_mem_normalizer_Mbar p7 p10 hz)
 
 theorem mem_centralizer_S_of_mem_N {x : G} (hx : x ∈ fr.N) : x ∈ centralizer (fr.S : Set G) :=
   Subgroup.mem_centralizer_iff.mpr fun _ hh => (comm_of_mem_ZN (S_le_ZN hh) hx).symm
@@ -146,8 +149,8 @@ theorem commutator_M_s₂_mem [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10
   · rcases hx with (hx | hx) | hx
     · rw [commutatorElement_eq_one_iff_mul_comm.mpr (fr.E_comm x (P₁_le_E hx) _ s₂_mem_E)]
       exact one_mem _
-    · exact mem_sup_left ((mem_P3bar_iff p7 p10 hz).mpr ⟨x, hx, rfl⟩)
-    · exact mem_sup_right (commutator_Atz_s₂_mem p7 p10 hz hx)
+    · exact Subgroup.mem_sup_left ((mem_P3bar_iff p7 p10 hz).mpr ⟨x, hx, rfl⟩)
+    · exact Subgroup.mem_sup_right (commutator_Atz_s₂_mem p7 p10 hz hx)
 
 theorem commutator_mem_S [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr)
     (hz : orderOf z = 2) {m e : G} (hm : m ∈ fr.M) (he : e ∈ fr.E) : ⁅m, e⁆ ∈ fr.S := by
@@ -166,8 +169,8 @@ theorem commutator_mem_S [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 fr)
       rw [commutatorElement_eq_one_iff_mul_comm.mpr hms]
       exact one_mem _
     · exact commutator_M_s₂_mem p7 p10 hz hm
-    · have hm' : fr.ℓ⁻¹ * m * fr.ℓ ∈ fr.M := inv_conj_mem_of_mem_normalizer ℓ_mem_normalizer_M hm
-      have h := conj_mem_of_mem_normalizer (ℓ_mem_normalizer_S p7 p10 hz)
+    · have hm' : fr.ℓ⁻¹ * m * fr.ℓ ∈ fr.M := conj_inv_mem_of_mem_normalizer ℓ_mem_normalizer_M hm
+      have h := conj_mem_of_mem_normalizer' (ℓ_mem_normalizer_S p7 p10 hz)
         (commutator_M_s₂_mem p7 p10 hz hm')
       rwa [conjugate_commutatorElement, show fr.ℓ * (fr.ℓ⁻¹ * m * fr.ℓ) * fr.ℓ⁻¹ = m by group]
         at h

@@ -10,6 +10,7 @@ import CFSG.Sporadic.J4
 import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 import CFSG.Timmesfeld.Orders.Exceptional
 import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -17,11 +18,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.Item218Proof
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo CFSG.Blueprint
 open CFSG.Assembly.RankThreeEven (projSU)
-
-theorem padicValNat_card_projSU_four {n : ℕ} (hn : 1 ≤ n) :
-    padicValNat 2 (Nat.card (projSU 4 2 n)) = n * 6 := by
-  rw [card_projSU le_rfl hn, ordTwistedA_three_eq hn,
-    padicValNat_pow_two_pow_mul_odd (odd_ordTwistedA_three_part hn)]
 
 theorem card_lBar_of_mulEquiv_projSU_four {G : Type} [Group G] {L : Subgroup G} {n : ℕ}
     (hn : 1 ≤ n) (e : L ≃* projSU 4 2 n) :

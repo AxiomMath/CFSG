@@ -9,6 +9,7 @@ public import CFSG.GH74.Generic.GKFSporadic
 public import CFSG.GH74.Generic.GKFRank3D4
 public import CFSG.GH74.Generic.GKFMcL
 public import CFSG.GH74.Generic.GKFLy
+import CFSG.Models.Blueprint
 
 public section
 
@@ -27,11 +28,11 @@ theorem genericKnownFacts_of_griess_bridges
   psl2_cover := by
     intro p f hp hp2 K _ _ hK h2 hm
     exact psl2_cover_of_griess hGA hp hp2 hK h2
-      (models_of_blueprint_of_ne_zero (by norm_num) hm)
+      (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm)
   psp4_cover := by
     intro p f hp hp2 K _ _ hK h2 hm
     exact psp4_cover_of_griess hGA hp hp2 hK h2
-      (models_of_blueprint_of_ne_zero (by norm_num) hm)
+      (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm)
   psl4_cover := by
     intro K _ _ hK h2 F _ _ hodd e
     exact psl4_cover_of_griess hGA hK h2 F hodd e
@@ -40,10 +41,10 @@ theorem genericKnownFacts_of_griess_bridges
     exact psu4_cover_of_griess hGA hK h2 F q hF hq e
   noTwoCover_psl3 := by
     intro p f hp hp2 S _ hm
-    exact noTwoCover_psl3_of_griess hGA hp2 (models_of_blueprint_of_ne_zero (by norm_num) hm)
+    exact noTwoCover_psl3_of_griess hGA hp2 (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm)
   noTwoCover_psu3 := by
     intro p f hp hp2 S _ hm
-    exact noTwoCover_psu3_of_griess hGA (models_of_blueprint_of_ne_zero (by norm_num) hm)
+    exact noTwoCover_psu3_of_griess hGA (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm)
   noTwoCover_g2 := by
     intro p f hp hp2 S _ hm
     exact noTwoCover_g2_of_griess hGA hp2
@@ -62,10 +63,10 @@ theorem genericKnownFacts_of_griess_bridges
   noTwoCover_Ly := fun S _ h => coverGen4_Ly S h
   noTwoCover_psl5 := by
     intro p f hp hq S _ hm
-    exact noTwoCover_psl5_of_griess hGA (models_of_blueprint_of_ne_zero (by norm_num) hm)
+    exact noTwoCover_psl5_of_griess hGA (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm)
   noTwoCover_psu5 := by
     intro p f hp hq S _ hm
-    exact noTwoCover_psu5_of_griess hGA (models_of_blueprint_of_ne_zero (by norm_num) hm)
+    exact noTwoCover_psu5_of_griess hGA (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm)
   rank_3D4 := by
     intro p f hp hp2 S _ _ hm
     exact rank_3D4_of_lieModel hp hp2 hm

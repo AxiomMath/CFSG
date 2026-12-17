@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25V19
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -135,7 +136,7 @@ theorem fs_sylow_fixed'' (hp : p ≠ 2) (hq : 5 ≤ p ^ f) {K : Subgroup G}
   have hKQ : (Nat.card K).factorization 2 = (Nat.card SL(2, GaloisField p f)).factorization 2 := by
     have hne1 : Nat.card (↥K ⧸ classicalInvolutionOddCore ↥K) ≠ 0 := Nat.card_pos.ne'
     have hne2 : Nat.card (classicalInvolutionOddCore ↥K) ≠ 0 := Nat.card_pos.ne'
-    rw [hKcard, Nat.factorization_mul hne1 hne2, Finsupp.add_apply, hz, add_zero,
+    rw [hKcard, Nat.factorization_mul hne1 hne2, add_apply, hz, add_zero,
       Nat.card_congr e.toEquiv]
   refine ⟨hQuat, ?_⟩
   rw [h1, hKQ, factorization_sl2 hp hfe he₀, pow_succ, hcardQ]
@@ -158,7 +159,7 @@ theorem exists_strong_sylow' (hp : p ≠ 2) (hq : 5 ≤ p ^ f) {K : Subgroup G}
   have hQc : ∀ q ∈ Q, q * b = b * q := fun q hq' =>
     Subgroup.mem_centralizer_singleton_iff.mp (hQ.1 hq').2
   have hb2g : IsPGroup 2 (Subgroup.zpowers b) := isPGroup_two_zpowers_of_sq hb2
-  have hbQ : conjSub b Q = Q := T7F2.conjSub_eq_of_centralizes hQc
+  have hbQ : conjSub b Q = Q := conjSub_eq_of_forall_commute hQc
   have hbnQ : Subgroup.zpowers b ≤ Subgroup.normalizer (Q : Set G) := by
     rw [Subgroup.zpowers_le]
     exact mem_normalizer_iff_conjSub_eq.mpr hbQ

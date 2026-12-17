@@ -6,6 +6,8 @@ public import CFSG.LieType.Universal.Unitary.Extras.Basic
 public import CFSG.LieType.Universal.Unitary.Extras.Unipotent
 public import CFSG.LieType.Universal.Unitary.Extras.RankOneLast
 import Mathlib.Tactic.NoncommRing
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -17,12 +19,6 @@ open CFSG.LieType.RootSystem CFSG.LieType.Steinberg CFSG.LieType.Universal
 section General
 
 variable {F : Type*} [Field F] {σ : F ≃+* F} (hσ : ∀ c, σ (σ c) = c) {n : ℕ}
-
-private theorem commute_of_sub_one_mul {A B : Matrix (Fin n) (Fin n) F}
-    (h1 : (A - 1) * (B - 1) = 0) (h2 : (B - 1) * (A - 1) = 0) : A * B = B * A := by
-  have e : A * B - B * A = (A - 1) * (B - 1) - (B - 1) * (A - 1) := by noncomm_ring
-  rw [h1, h2, sub_zero] at e
-  exact sub_eq_zero.1 e
 
 private theorem weight_sub_notMem {e : Fin (n / 2) → ℤ} (he : e ≠ 0) {a c b : Fin n} {k l : ℕ}
     (hk : weight n a - weight n c = k • e) (hl : weight n c - weight n b = l • e)
@@ -61,7 +57,7 @@ theorem commute_of_mem_rootGroup_two_smul {γ : Fin (n / 2) → ℤ} (hγ : toSt
   show x * y = y * x
   apply mat_injective
   rw [map_mul, map_mul]
-  exact commute_of_sub_one_mul h1 h2
+  exact mul_comm_of_sub_one_mul h1 h2
 
 end General
 

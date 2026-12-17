@@ -21,6 +21,14 @@ import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.PartTwo.KFacts.AutTrialityOrderThree
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.RankThree.Classical2.TwoLocalRankCoprimeQuotient
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -40,11 +48,11 @@ theorem card_quot_center_cases {X : Type} [Group X] [Finite X] (hXq : IsQuasisim
     Nat.card (X ⧸ Subgroup.center X) = 2520 ∨ 20160 ≤ Nat.card (X ⧸ Subgroup.center X) := by
   rcases htype with hSL | ⟨-, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩
   · right
-    have hZ := Sec12.card_center_eq_three_of_isSLThreePi hSL
+    have hZ := Sec13.card_center_of_isSLThreePi hSL
     have hcard := (Subgroup.center X).card_eq_card_quotient_mul_card_subgroup
     rw [hZ] at hcard
     obtain ⟨π, p, f, K, _, hK, hq, h2, ⟨e⟩⟩ := Sec4.exists_slPi_model (L := (⊤ : Subgroup X))
-      (Sec13.isSLThreePi_of_mulEquiv Subgroup.topEquiv.symm hSL)
+      (SimsC198.iso_isSLThreePi Subgroup.topEquiv.symm hSL)
       (LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hXq)
     have := hK.finite
     have hX : 60480 ≤ Nat.card X := by
@@ -52,7 +60,7 @@ theorem card_quot_center_cases {X : Type} [Group X] [Finite X] (hXq : IsQuasisim
       cases π
       · have hq' : (p ^ f) % 3 = 2 := hq
         rw [Nat.card_congr (Sec4.slPiFalseEquiv p f K).toEquiv,
-          KFacts.card_unitarySU_three hK.unitary]
+          GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hK.unitary]
         obtain ⟨q, hqdef⟩ : ∃ q, q = p ^ f := ⟨_, rfl⟩
         rw [← hqdef] at hq' h2 ⊢
         have hq5 : 5 ≤ q := by omega
@@ -182,7 +190,7 @@ theorem false_of_sl2 {K F : Subgroup G} (hFK : F ≤ K)
     exact (inv_mul_eq_one.mp (hR3 _ h1 h2))
   set T : Subgroup (K ⧸ R) := F'.map π with hT
   have hT9 : Nat.card T = 9 := by
-    rw [hT, Step198DProof.card_map_of_injOn π hinj,
+    rw [hT, Sec13.card_map_eq_of_injOn π hinj,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hFK).toEquiv, hF9]
   have hTexp : Monoid.exponent T ∣ 3 := by
     apply Monoid.exponent_dvd_of_forall_pow_eq_one
@@ -253,7 +261,7 @@ theorem pCore_three_le_center {X : Type} [Group X] [Finite X]
     have hc := Subgroup.mem_center_iff.mp (hmap ⟨y, hy, rfl⟩) (ρ z)
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, hc]
     group
-  exact Step1910O2Proof.mul_comm_of_commutator_eq_one (hker _ hcO hcρ)
+  exact Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one (hker _ hcO hcρ)
 
 theorem pCore_two_ne_bot (hchar : CFSG.Assembly.IsCharTwoType G) {M K : Subgroup G}
     (hM2 : CFSG.Assembly.IsTwoLocal M) (hKM : K ≤ M) (hsn : (K.subgroupOf M).IsSubnormal)
@@ -286,7 +294,7 @@ theorem pCore_two_ne_bot (hchar : CFSG.Assembly.IsCharTwoType G) {M K : Subgroup
   have hO1 : ∀ x ∈ CFSG.Open.pCoreOf 2 K, x = 1 := by
     intro x hx
     have hxK : x ∈ K := CFSG.LieType.BorelTits.pCoreOf_le 2 K hx
-    have : (⟨x, hxK⟩ : K) ∈ CFSG.pCore 2 K := (Sec18.mem_pCore_iff_mem_pCoreOf _).mpr hx
+    have : (⟨x, hxK⟩ : K) ∈ CFSG.pCore 2 K := (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mpr hx
     rw [hbot, Subgroup.mem_bot] at this
     exact congrArg Subtype.val this
   have hKV : ∀ k ∈ K, ∀ v ∈ V, k * v = v * k := by
@@ -304,7 +312,7 @@ theorem pCore_two_ne_bot (hchar : CFSG.Assembly.IsCharTwoType G) {M K : Subgroup
         (hV2.to_le inf_le_right) ⟨hcK, hcV⟩
       exact fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer hx, hMV (hKM hx)⟩
-    exact Step1910O2Proof.mul_comm_of_commutator_eq_one (hO1 _ hO)
+    exact Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one (hO1 _ hO)
   have hKV' : K ≤ V := by
     intro k hk
     have hkC : k ∈ Subgroup.centralizer (CFSG.Assembly.pCoreOf 2 M : Set G) :=
@@ -422,7 +430,7 @@ theorem le_normalizer_map_of_isE27 (h45 : Sec4.Item4_5) {M X : Subgroup G}
     (hL' : L' ∈ thetaComponents 3 M) :
     X ≤ Subgroup.normalizer ((L'.map M.subtype : Subgroup G) : Set G) := by
   have hres := h45 M hM4 (X.subgroupOf M) hX.isPGroup.comap_subtype
-    (Or.inr ⟨Step198DProof.isElemAbelian_subgroupOf hX.1 M, 3, le_rfl, by
+    (Or.inr ⟨Open.IsElemAbelian.subgroupOf hX.1 M, 3, le_rfl, by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXM).toEquiv, hX.2]; norm_num⟩) L' hL'
   intro x hx
   exact (Sec13.coe_mem_normalizer_map_iff M (h := ⟨x, hXM hx⟩)).mpr
@@ -508,7 +516,7 @@ theorem mem_oTwoComponentsIn (hG : TheoremFourHyp G)
   · exact (false_of_sl2 (hFL.trans hLK) hF9 hF3 hp hp3 e3).elim
   · exfalso
     have hdvd := card_quot_center_dvd hLK hLq (Sec4.oTwoP 3 K) (Sec4.isSolvable_oTwoP 3)
-    rw [Nat.card_congr e4.toEquiv, Sec4.Census.card_SL3_three] at hdvd
+    rw [Nat.card_congr e4.toEquiv, card_specialLinearGroup_fin_three_zmod_three] at hdvd
     rcases card_quot_center_cases hLq htype with h | h
     · rw [h] at hdvd
       norm_num at hdvd
@@ -607,10 +615,10 @@ theorem eq_sup_of_central {K L : Subgroup G} {c : G}
     intro q
     obtain ⟨k, rfl⟩ := QuotientGroup.mk'_surjective P q
     have h1 : (c' * k * c'⁻¹ * k⁻¹ : K) ∈ P :=
-      (Sec18.mem_pCore_iff_mem_pCoreOf _).mpr (hcen k k.2)
+      (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mpr (hcen k k.2)
     have h2 : π (c' * k * c'⁻¹ * k⁻¹) = 1 := (QuotientGroup.eq_one_iff _).mpr h1
     rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h2
-    exact (Step1910O2Proof.mul_comm_of_commutator_eq_one h2).symm
+    exact (Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one h2).symm
   have hc'3 : orderOf c' = 3 := by rw [← Subgroup.orderOf_coe]; exact hc3
   have hZ3 : IsPGroup 3 (Subgroup.zpowers c') :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hc'3, pow_one])
@@ -690,7 +698,7 @@ theorem eq_sup_of_central {K L : Subgroup G} {c : G}
     obtain ⟨l, hl, hlk⟩ := hq
     have h1 : l⁻¹ * ⟨k, hk⟩ ∈ P := QuotientGroup.eq.mp hlk
     have h2 : ((l⁻¹ * ⟨k, hk⟩ : K) : G) ∈ CFSG.Open.pCoreOf 2 K :=
-      (Sec18.mem_pCore_iff_mem_pCoreOf _).mp h1
+      (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp h1
     have e : k = (l : G) * ((l⁻¹ * ⟨k, hk⟩ : K) : G) := by simp
     rw [e]
     exact Subgroup.mul_mem_sup (Subgroup.mem_subgroupOf.mp hl) h2
@@ -737,7 +745,7 @@ theorem card_facts (h131 : Item131) (hspor : SporadicModels131) (hctx : Ctx195 G
   have hE3 : IsPGroup 3 E := hE.isPGroup
   have hZ3 : Nat.card (Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)) = 3 := by
     rcases Step1910O2Proof.type_of_mem h131 hspor hD13 hctx.mem_L with hSL | hA7 | hM22
-    · exact Sec12.card_center_eq_three_of_isSLThreePi hSL
+    · exact Sec13.card_center_of_isSLThreePi hSL
     · exact hA7.1
     · exact hM22.1
   set D := E ⊓ Sec4.thetaQuotCentralizer L with hDdef
@@ -862,7 +870,7 @@ theorem step198_of
   have hM2 : CFSG.Assembly.IsTwoLocal M := hctx.mem_scriptM.1.1
   have hMtop : M ≠ ⊤ := by
     have : IsSimpleGroup G := hst.isSimpleGroup
-    exact ne_top_of_pCoreOf_ne_bot hst.nonabelian
+    exact QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple hst.nonabelian
       (pCoreOf_ne_bot_of_isMaximalTwoLocal hctx.mem_scriptM.1)
   have hM4 : SectionFourHyp M := hst.toTheoremFourHyp.sectionFourHyp hMtop
   have htype := Step1910O2Proof.type_of_mem h131 hspor hD13 hcL
@@ -870,7 +878,7 @@ theorem step198_of
   set D := E ⊓ Sec4.thetaQuotCentralizer L with hDdef
   have hDE : D ≤ E := inf_le_left
   obtain ⟨L', hL', hLL'⟩ := h48 M hM4 (E.subgroupOf M)
-    (Step198DProof.isElemAbelian_subgroupOf hE.1 M)
+    (Open.IsElemAbelian.subgroupOf hE.1 M)
     ⟨3, le_rfl, by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEM).toEquiv, hE.2]; norm_num⟩
     ⟨c, hcM⟩ (Subgroup.mem_subgroupOf.mpr hcE) (fun h => hc1 (congrArg Subtype.val h))
     (L.subgroupOf M) (subgroupOf_mem_thetaComponentsAt hL hLM hcM)
@@ -885,7 +893,7 @@ theorem step198_of
       (inf_le_right : E ⊓ L ≤ L) hELcard (fun x hx => hEexp x hx.1)
   refine ⟨K, hK, hLK, ?_⟩
   have hcD : c ∈ D := ⟨hcE, Sec12.mem_thetaQuotCentralizer_of_central hcL hLc⟩
-  have hDab : CFSG.Assembly.IsElemAbelian 3 D := isElemAbelian_of_le hE.1 hDE
+  have hDab : CFSG.Assembly.IsElemAbelian 3 D := Sec5.isElemAbelian_of_le hE.1 hDE
   have hDK : D ≤ Subgroup.normalizer (K : Set G) := hDE.trans hEK
   have hAD : A ≤ Subgroup.normalizer (D : Set G) := fun a ha =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hctx.le_normalizer ha,

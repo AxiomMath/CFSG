@@ -110,7 +110,7 @@ theorem rootMatch_torus_clause
       intro c
       simpa only [inv_inv] using hχ₂ c
     have h1 : (1 : k') = χ * χ₂ := by
-      apply (hE'.param (Pi.single i' 1) (single_mem_roots i')).2.2
+      apply (hE'.param (Pi.single i' 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i')).2.2
       calc x' (Pi.single i' 1) (1 : k')
           = h' * (h'⁻¹ * x' (Pi.single i' 1) (1 : k') * h') * h'⁻¹ := by group
         _ = h' * x' (Pi.single i' 1) (χ₂ * 1) * h'⁻¹ := by rw [hχ₂' 1]
@@ -120,7 +120,7 @@ theorem rootMatch_torus_clause
     rw [h0, zero_mul] at h1
     exact one_ne_zero h1
   let e : k'ˣ := Units.mk0 χ hχ0
-  obtain ⟨ζ, hζ⟩ := exists_sq_eq e
+  obtain ⟨ζ, hζ⟩ := SpinM.exists_sq_eq e
   have hζval : ((ζ : k')) ^ 2 = χ := by
     have h := congrArg (fun s : k'ˣ => (s : k')) hζ
     simpa [e] using h
@@ -163,8 +163,8 @@ theorem rootMatch_torus_clause
   obtain ⟨a, ha⟩ := exists_sq_conj_of_conj_upper hconj_exists
   refine ⟨φ (sl2Diag a), map_sl2Diag_mem_ggTorus hE i φ hφu hφl a, ?_⟩
   intro z hz z' hz' hzz'
-  obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (single_mem_roots i)).1 z).mp hz
-  obtain ⟨c', hc'⟩ := ((hE'.param (Pi.single i' 1) (single_mem_roots i')).1 z').mp hz'
+  obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 z).mp hz
+  obtain ⟨c', hc'⟩ := ((hE'.param (Pi.single i' 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i')).1 z').mp hz'
   have hz_eq : z = φ (sl2Upper c) := by rw [← hc, ← hφu c]
   have hz'_eq : z' = φ' (sl2Upper c') := by rw [← hc', ← hφ'u c']
   have hS_eq : ψ' z' = Φ₁ (sl2Upper c) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28OmCheck
 public import Certificates.Data.ONanG28T
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -23,11 +24,11 @@ open CFSG.Quasithin CFSG.RankThree.PartTwo.Sec4.Item434G28
 
 theorem omSc_getElem {s : ℕ} (hs : s < 8) : omSc[s]! =
     if s < 4 then wordCode gW[s]! else wordCode (gW[s - 4]!).reverse := by
-  rw [omSc, getElem!_ofFn_nat' _ hs]
+  rw [omSc, getElem!_ofFn_lt _ hs]
 
 theorem omSic_getElem {s : ℕ} (hs : s < 8) : omSic[s]! =
     if s < 4 then wordCode (gW[s]!).reverse else wordCode gW[s - 4]! := by
-  rw [omSic, getElem!_ofFn_nat' _ hs]
+  rw [omSic, getElem!_ofFn_lt _ hs]
 
 theorem omLo_vals : omLo 0 = 0 ∧ omLo 1 = 1 ∧ omLo 2 = 32320 ∧ omLo 3 = 65152 ∧
     omLo 4 = 97984 ∧ omLo 5 = 130816 := ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩

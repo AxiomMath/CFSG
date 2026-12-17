@@ -100,7 +100,7 @@ theorem exists_klein_data_of_fixed_S5
     intro h1
     have hO : a ∈ pPrimeCoreOf 2 Ke := ⟨_, (QuotientGroup.eq_one_iff _).1 h1, rfl⟩
     have hodd : Odd (orderOf a) :=
-      Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd Ke) (Subgroup.orderOf_dvd_natCard _ hO)
+      Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O Ke) (Subgroup.orderOf_dvd_natCard _ hO)
     have hdvd : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact ha2)
     have h2 : orderOf a = 1 := by
       rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h0 | h0
@@ -182,7 +182,7 @@ theorem exists_klein_data_of_fixed_S5
       exact mem_pPrimeCoreOf_of_commutators h.centerlessBar hsS.1 (fun k hk => h6.2.2 k hk)
     have h7 := Subgroup.card_dvd_of_le hle
     rw [Subgroup.card_map_of_injective hι₁inj] at h7
-    exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd J) h7
+    exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O J) h7
   obtain ⟨EX, hEXsq, hEX4⟩ := exists_exp_two_lift φX hkerX hAX hAsq hA4
   set E : Subgroup G := EX.map ι₁ with hE
   have hEC : E ≤ centralizer ({e} : Set G) := by
@@ -265,7 +265,7 @@ theorem false_of_swap_in_E_A7 (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) (hG
     intro h1
     have hO : a ∈ pPrimeCoreOf 2 Ke := ⟨_, (QuotientGroup.eq_one_iff _).1 h1, rfl⟩
     have hodd : Odd (orderOf a) :=
-      Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd Ke) (Subgroup.orderOf_dvd_natCard _ hO)
+      Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O Ke) (Subgroup.orderOf_dvd_natCard _ hO)
     have hdvd : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact ha2)
     have h2 : orderOf a = 1 := by
       rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h0 | h0

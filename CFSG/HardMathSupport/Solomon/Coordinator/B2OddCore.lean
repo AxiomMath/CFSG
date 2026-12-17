@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3LieRes
 public import CFSG.HardMathSupport.Solomon.Coordinator.B2FamAlt
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,7 +23,7 @@ theorem glaPPrimeCoreOf_fixSubgroup_eq_bot_of_oddCore {S : Type} [Group S] [Fini
   set O := GLAPPrimeCoreOf 2 C with hOdef
   set κ : S →* MulAut S := MulAut.conj with hκ
   have hinj : Function.Injective κ :=
-    CFSG.ComponentClassification.CatLeaf.mulAut_conj_injective_of_simple hnc
+    conj_injective_of_simple hnc
   set Cβ := Subgroup.centralizer ({β} : Set (MulAut S)) with hCβ
   have hOC : O ≤ C := Subgroup.map_subtype_le _
   have hconj : ∀ (γ : MulAut S) (s : S), γ * κ s * γ⁻¹ = κ (γ s) := by

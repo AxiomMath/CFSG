@@ -11,6 +11,9 @@ import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 import CFSG.LocalAnalysis.EvenBN.TwoF4.CoprimeProduct
 public import CFSG.RankThree.PartTwo.Sec14.Item1446
 public import CFSG.RankThree.PartTwo.Sec4.StatementsSporadic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -26,14 +29,6 @@ open scoped commutatorElement
       (∀ e ∈ E, σ e = e) → σ = 1
 
 namespace Proof152Gen
-
-theorem pow_apply_eq_of_forall {Γ : Type*} [Group Γ] {E : Subgroup Γ} {σ : MulAut Γ}
-    (hfix : ∀ e ∈ E, σ e = e) (k : ℕ) : ∀ e ∈ E, (σ ^ k) e = e := by
-  induction k with
-  | zero => intro e _; rfl
-  | succ k ih =>
-    intro e he
-    rw [pow_succ, MulAut.mul_apply, hfix e he, ih e he]
 
 theorem eq_one_of_pow_two_pow (hK : KS152J2InvolNine) {Γ : Type} [Group Γ] [Finite Γ]
     (hΓ : Nonempty (Γ ≃* CFSG.Blueprint.NativeSporadic.J2)) {E : Subgroup Γ}
@@ -60,7 +55,7 @@ theorem mem_thetaQuotCentralizer_of_fix (hK : KS152J2InvolNine) {L E : Subgroup 
     rw [hσ, QuotientGroup.mk'_apply, Sec4.thetaQuotMulAut_mk]
     congr 1
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     have hay : (a : G) * y = y * a :=
       Subgroup.mem_centralizer_iff.mp hyE a (Subgroup.mem_subgroupOf.mp ha)
     rw [← hay, mul_inv_cancel_right]
@@ -156,13 +151,13 @@ theorem inf_mem_maxInvariantPiSubgroups
   have hCL : Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (L : Set G) :=
     centralizer_le_normalizer_of_j2 h hJ
   have hUL : U ≤ Subgroup.normalizer (L : Set G) := hUc.trans hCL
-  have hLH : L ≤ H := hD.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)
+  have hLH : L ≤ H := hD.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)
   have hθU : θ ≤ U := theta_le_of_mem_scriptQPiStar h hJ hU
   have hθ2 : IsPGroup 2 θ := (isPGroup_theta_of_j2 h hJ).map L.subtype
   have hE9 := card_map_inf_eq_nine hD hJ
   have hVmem : U ⊓ L ∈ invariantPiSubgroups L A (piOf 2) :=
     ⟨inf_le_right, (isPiSubgroup_piOf_iff Nat.prime_two _).mpr (hU2.to_le inf_le_left),
-      Late.le_normalizer_inf hAU hAL⟩
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAU hAL⟩
   have hUA : ⁅U, A⁆ ≤ U ⊓ L := le_inf
     (Subgroup.commutator_le.mpr fun u hu a ha => by
       rw [commutatorElement_def]
@@ -174,7 +169,7 @@ theorem inf_mem_maxInvariantPiSubgroups
     CFSG.LocalAnalysis.EvenBN.TwoF4.coprime_card_of_isPGroup Nat.prime_two hU2
       (by rw [hA.2]; norm_num)
   have hUsol : Group.IsSolvable U :=
-    CFSG.LocalAnalysis.EvenBN.TwoF4.isSolvable_of_isPGroup Nat.prime_two hU2
+    isSolvable_of_isPGroup Nat.prime_two hU2
   refine ⟨hVmem, fun R hR hVR => ?_⟩
   obtain ⟨R', hR', hRR'⟩ := exists_le_mem_maxInvariantPiSubgroups hR
   have hR'2 : IsPGroup 2 R' := (isPiSubgroup_piOf_iff Nat.prime_two _).mp hR'.prop.2.1
@@ -184,10 +179,10 @@ theorem inf_mem_maxInvariantPiSubgroups
     have hmem : R' ⊔ θ ∈ invariantPiSubgroups L A (piOf 2) :=
       ⟨sup_le hR'L (Sec6.theta_le L),
         (isPiSubgroup_piOf_iff Nat.prime_two _).mpr (hR'2.to_sup_of_normal_right' hθ2 hR'θ),
-        le_normalizer_sup hR'.prop.2.2 (hAL.trans (Sec6.normalizer_le_normalizer_theta L))⟩
+        Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hR'.prop.2.2 (hAL.trans (Sec6.normalizer_le_normalizer_theta L))⟩
     exact le_sup_right.trans (hR'.2 hmem le_sup_left)
   have hUR' : U ≤ Subgroup.normalizer (R' : Set G) := by
-    refine Sec6.le_normalizer_of_forall_conj_mem fun u hu r hr => ?_
+    refine le_normalizer_of_forall_conj fun u hu r hr => ?_
     obtain ⟨y, hy, w, hw, rfl⟩ :=
       CFSG.LocalAnalysis.EvenBN.TwoF4.exists_mul_inf_centralizer_commutator hAU hUsol hcop hu
     have hwR : w ∈ R' := hRR' (hVR (hUA hw))
@@ -205,7 +200,7 @@ theorem inf_mem_maxInvariantPiSubgroups
   have hinv : U ⊔ R' ∈ invariantPiSubgroups H A (piCompl 3) :=
     ⟨sup_le hUmem.1.2 (hR'L.trans hLH),
       isPiSubgroup_piCompl_three_of_piOf_two ((isPiSubgroup_piOf_iff Nat.prime_two _).mpr hUR'2),
-      le_normalizer_sup hAU hR'.prop.2.2⟩
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAU hR'.prop.2.2⟩
   have hmem : U ⊔ R' ∈ scriptQPi A (lB A) H (piOf 2) :=
     ⟨⟨(mem_scriptQ_of_hj_point h hJ hinv).1, hinv.1⟩,
       (isPiSubgroup_piOf_iff Nat.prime_two _).mpr hUR'2⟩

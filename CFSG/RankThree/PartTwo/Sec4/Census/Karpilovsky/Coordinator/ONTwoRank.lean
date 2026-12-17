@@ -2,14 +2,15 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.Sporadic.Schreier.ONSylowCenter
-public import Certificates.Certificate291400
+import Certificates.Kernel.Sporadic.ON291400.Final
+public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.ONTwoRankInputs
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.ONTwoRank
 
 open CFSG.ONSchreier CFSG.PSL3Four.Native
-open CFSG.ComponentClassification.PSL3Four (TabRep exists_getElem!_of_mem allBelow_eq_true)
+open CFSG.ComponentClassification.PSL3Four (TabRep exists_getElem!_of_mem)
 
 theorem commMat_getElem! {I : Array Tab} {i j : ℕ} (hi : i < I.size) (hj : j < I.size) :
     ((commMat I)[i]!)[j]! = (comp 32 I[i]! I[j]! == comp 32 I[j]! I[i]!) := by
@@ -20,9 +21,9 @@ theorem thirdOK_of_check (h : noE16Check () = true) {i j : ℕ} (hi : i < (invTa
     thirdOK (invTabs ()) (commMat (invTabs ())) i j = true := by
   unfold noE16Check at h
   dsimp only at h
-  rw [allBelow_eq_true] at h
+  rw [KS.BfsReplay.allBelow_iff] at h
   have h1 := h i hi
-  rw [allBelow_eq_true] at h1
+  rw [KS.BfsReplay.allBelow_iff] at h1
   have h2 := h1 j hj
   rw [hij] at h2
   simpa [hne] using h2
@@ -33,7 +34,7 @@ theorem fourthOK_of_thirdOK {I : Array Tab} {C : Array (Array Bool)} {i j k : �
     fourthOK I C i j k = true := by
   unfold thirdOK at h
   dsimp only at h
-  rw [allBelow_eq_true] at h
+  rw [KS.BfsReplay.allBelow_iff] at h
   have h1 := h k hk
   rw [hik, hjk] at h1
   simpa [hki, hkj, hab] using h1
@@ -46,7 +47,7 @@ theorem mem_of_fourthOK {I : Array Tab} {C : Array (Array Bool)} {i j k l : ℕ}
       I[l]! = comp 32 (comp 32 I[i]! I[j]!) I[k]! := by
   unfold fourthOK at h
   dsimp only at h
-  rw [allBelow_eq_true] at h
+  rw [KS.BfsReplay.allBelow_iff] at h
   have h1 := h l hl
   rw [hil, hjl, hkl] at h1
   simpa [or_assoc] using h1
@@ -114,7 +115,7 @@ theorem card_le_eight_of_hom {A : Type*} [Group A] (hcomm : ∀ a b : A, a * b =
     intro x y t s hx hy
     rw [map_mul]
     exact hx.comp hy
-  have h3 := thirdOK_of_check Certificates.certificate291400 hi hj (hC hi hj hri hrj)
+  have h3 := thirdOK_of_check CertificateChecks.KernelSpor.ON291400.noE16_true hi hj (hC hi hj hri hrj)
     (hne hri hrj (Ne.symm hb.2))
   have h4 := fourthOK_of_thirdOK h3 hk (hC hi hk hri hrk) (hC hj hk hrj hrk)
     (hne hrk hri hc.2.1) (hne hrk hrj hc.2.2.1) (fun h => hc.2.2.2 (hE hrk (hmul hri hrj) h))

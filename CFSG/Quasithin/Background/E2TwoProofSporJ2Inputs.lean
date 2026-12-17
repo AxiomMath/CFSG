@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicJ2Inputs
 public import Certificates.Data.CFSGNative.SporLat.Build
 public import Certificates.Data.CFSGNative.SporLat.Code
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -17,6 +16,7 @@ public import CFSG.Sporadic.Bridge.J2
 public import CFSG.Sporadic.J2.Simple
 public import CFSG.Sporadic.Th.F2Spec
 public import Certificates.Certificate113
+public import CFSG.Foundations.Catalog
 
 public section
 

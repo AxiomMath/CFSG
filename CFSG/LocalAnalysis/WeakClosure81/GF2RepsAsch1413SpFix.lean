@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch1413Fix
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -52,7 +53,7 @@ theorem asch1413_sp4_fixed_point {Q : Type} [Group Q] [Finite Q] {L A : Subgroup
     apply IsPGroup.of_card (n := 2)
     rw [hA]
     norm_num
-  obtain ⟨z, hzD, hzfix⟩ := a1413_exists_fixed_of_odd hApg hD' hodd'
+  obtain ⟨z, hzD, hzfix⟩ := exists_fixed_conj_of_odd hApg hD' hodd'
   rcases hzD with ⟨hzL, hzconj⟩
   rcases (isConj_iff.mp hzconj) with ⟨c, hc⟩
   let e' : ↥L ≃* P := e.trans (MulAut.conj c⁻¹)

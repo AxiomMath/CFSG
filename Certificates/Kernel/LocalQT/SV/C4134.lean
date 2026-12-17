@@ -18,7 +18,6 @@ public import CFSG.Certificates.Kernel.LocalQTSlpPSound
 public import CFSG.Certificates.Kernel.LocalQTSylVSound
 public import CFSG.Certificates.Kernel.LocalQTNatsXSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeCheckInputs
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
@@ -27,6 +26,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.Sporadic.HeldB.InnerCheck
+public import CFSG.Foundations.Catalog
 
 public section
 

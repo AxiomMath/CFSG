@@ -9,15 +9,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly
 
-private theorem l05nTRT_largeEvenSplit_of_twE6BadLabel {p : ℕ} {lab : LargeEvenLabel}
-    (h : GGTwE6BadLabel p lab) : LargeEvenSplit p lab := by
-  unfold GGTwE6BadLabel at h
-  obtain ⟨ht, hp, hdvd⟩ := h
-  subst hp
-  unfold LargeEvenSplit
-  rw [ht]
-  exact Or.inr (Or.inl ⟨by simp [LargeEvenUntwisted], by decide, hdvd⟩)
-
 theorem ggRootCompGenAvoiding_nbr_twE6ThreePlus (hRk : GGTwE6ThreeNbrRankInput)
     (hKG : GGTwE6ThreePlusKGAvoid) {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G}
     {x : G} {L D J : Subgroup G} (hcfg : GGConfig p B Bs x L D J) {y : G} {K : Subgroup G}
@@ -41,7 +32,7 @@ theorem ggRootCompGenAvoiding_nbr_twE6ThreePlus (hRk : GGTwE6ThreeNbrRankInput)
   have hp3 : p = 3 := hs.1.2.1
   have hKLab : GGInnerDiagOnLab GGTwE6BadLabel p Bs K :=
     largeEvenMarking_mono (fun lab R _ I F θ hP =>
-      ⟨hP.1.1, l05nTRT_largeEvenSplit_of_twE6BadLabel hP.1.1, hP.2.1, hP.2.2⟩) hK
+      ⟨hP.1.1, largeEvenSplit_of_twE6BadLabel hP.1.1, hP.2.1, hP.2.2⟩) hK
   subst hp3
   have hsc3 : GGTorusSelfCent 3 (ggGamma K hBsN).range :=
     ggTorusSelfCent_ggGamma hBsN hSC

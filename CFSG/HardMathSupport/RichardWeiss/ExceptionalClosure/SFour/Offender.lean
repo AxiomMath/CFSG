@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ThetaSCore
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.Star
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.BlockBridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,23 +28,6 @@ theorem swap_mem_Wr (r s : ℕ) (k : Fin r) :
   simp only [Bool.not_false] at h
   rw [h]
   exact ⟨blockTransp k, swap_mem_blockFix rfl, rfl⟩
-
-theorem permCongr_swap' {α β : Type*} [DecidableEq α] [DecidableEq β] (e : α ≃ β) (x y : α) :
-    e.permCongr (swap x y) = swap (e x) (e y) := by
-  refine Equiv.ext fun w => ?_
-  rw [Equiv.permCongr_apply]
-  by_cases h1 : e.symm w = x
-  · have hw : w = e x := by rw [← h1]; simp
-    subst hw
-    simp
-  by_cases h2 : e.symm w = y
-  · have hw : w = e y := by rw [← h2]; simp
-    subst hw
-    simp
-  have h3 : w ≠ e x := fun h => h1 (by rw [h]; simp)
-  have h4 : w ≠ e y := fun h => h2 (by rw [h]; simp)
-  rw [swap_apply_of_ne_of_ne h1 h2, swap_apply_of_ne_of_ne h3 h4]
-  simp
 
 variable [Finite G]
 
@@ -89,7 +73,7 @@ theorem commutator_ne_bot_of_offender {S L : Subgroup G}
   have hML : L ⊔ S ≤ Subgroup.normalizer (L : Set G) :=
     sup_le (fun x hx => Subgroup.le_normalizer hx) hSL
   have hXn : ∀ m ∈ L ⊔ S, ∀ x ∈ ⁅blockV S L, L⁆, m * x * m⁻¹ ∈ ⁅blockV S L, L⁆ :=
-    fun m hm x hx => conj_mem_commutator' (hMV hm) (hML hm) hx
+    fun m hm x hx => conj_mem_commutator_of_normalizer (hMV hm) (hML hm) hx
   have hVS : blockV S L ≤ S :=
     (CFSG.QuasithinUnique.Setup.omegaOneCenterOf_le _).trans hA.twoCore_le
   have hUV : ⁅blockV S L, L⁆ ≤ blockV S L := by
@@ -155,7 +139,7 @@ theorem commutator_ne_bot_of_offender {S L : Subgroup G}
   have hzS : z ∈ S := hVS hzV
   obtain ⟨A0, hA0⟩ := CFSG.Quasithin.exists_isMaxElemAbelian S
   have hzJ : z ∈ thompsonJ S := by
-    have hzAm : z ∈ A0 := mem_of_commute_isMaxElemAbelian hA0 hzS hz2 (hcentA A0 hA0)
+    have hzAm : z ∈ A0 := CGT.PushingUpLit.T2K.mem_of_isMaxElemAbelian hA0 hzS hz2 (hcentA A0 hA0)
     have hA0J : A0 ≤ thompsonJ S := le_iSup₂_of_le A0 hA0 le_rfl
     exact hA0J hzAm
   have hzcent : ∀ j ∈ thompsonJ S, j * z = z * j := by

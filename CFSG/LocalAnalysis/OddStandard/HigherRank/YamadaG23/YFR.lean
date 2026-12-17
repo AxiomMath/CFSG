@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YFusionDef
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,19 +11,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
   CFSG.OddStandard.HigherRank.G2Three.Sec1
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} (s : Setting3 G L)
-
-private lemma s3_zpowers_eq_one_or_self {H : Type} [Group H] {z : H} (hz : orderOf z = 2)
-    {y : H} (hy : y ∈ zpowers z) : y = 1 ∨ y = z := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hmod := zpow_mod_orderOf z k
-  rw [hz] at hmod
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← hk, ← hmod, show k % ((2 : ℕ) : ℤ) = 0 from by simpa using h0]
-    simp
-  · right
-    rw [← hk, ← hmod, show k % ((2 : ℕ) : ℤ) = 1 from by simpa using h1]
-    simp
 
 private lemma s3_Z_le_zt (s : Setting3 G L) : s.fr.Z ≤ zt s :=
   Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp))
@@ -152,7 +140,7 @@ theorem s3_T_comm_z (hS : HRSetting G L) (hA : LFactsA s) {g : G} (hg : g ∈ s.
     have hord := hA.z_order
     rw [h, orderOf_one] at hord
     norm_num at hord
-  rcases s3_zpowers_eq_one_or_self hA.z_order hyZ with h1 | hz
+  rcases sft_zpowers_cases hA.z_order hyZ with h1 | hz
   · exfalso
     exact hz1 (by
       have h := congrArg (fun w => g⁻¹ * w * g) h1
@@ -170,7 +158,7 @@ theorem s3_T1_conj_t (hA : LFactsA s) (h31 : s.Fact31) (e : Setting3.Ext s) {x :
   rw [(fusionDef_orbit s hA h31 e).2] at hconj
   obtain ⟨y, hy, hyeq⟩ := hconj
   rw [hA.cen_S, SFrame.Z] at hy
-  rcases s3_zpowers_eq_one_or_self hA.z_order hy with hy1 | hyz
+  rcases sft_zpowers_cases hA.z_order hy with hy1 | hyz
   · exfalso
     apply hxT
     rw [← s3_inf_H_T1 s e]

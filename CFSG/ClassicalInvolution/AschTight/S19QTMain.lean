@@ -173,7 +173,7 @@ theorem c19_14C_of (h11b : C19_11bTmp p f) : S1916.C19_14CTmp p f := by
     ⟨hc.1, Subgroup.mem_centralizer_iff.mpr fun r hr => (hcR r hr).symm⟩
   have hct := Subgroup.mem_centralizer_singleton_iff.mp
     (inf_centralizer_le_centralizer_t h11b hdT h1 hcC)
-  exact S1916.sec19Y_le_sec19X K z (S1916.mem_W_inf_of_mem_centralizer_t h11b hdT hc.1 hcR hct).2
+  exact Hall196.sec19Y_le_sec19X K z (S1916.mem_W_inf_of_mem_centralizer_t h11b hdT hc.1 hcR hct).2
 
 variable (p f) in
 theorem c19_14_of_c19_11b (h11b : C19_11bTmp p f) (hB3 : GoldschmidtB3Tmp) : C19_14Tmp p f :=

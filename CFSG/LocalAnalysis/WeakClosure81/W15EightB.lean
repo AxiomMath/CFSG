@@ -13,11 +13,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem conj_mem_pCoreOf_iff {H : Subgroup G} {g : G} (hg : g ∈ H) (y : G) :
-    g * y * g⁻¹ ∈ pCoreOf 2 H ↔ y ∈ pCoreOf 2 H :=
-  (Subgroup.mem_normalizer_iff.1 (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H hg) y).symm
-
 namespace Cex15
 
 variable {M V₀ V U S : Subgroup G}
@@ -86,7 +81,7 @@ theorem oneDual_conj (h : Cex15 M V₀ V U S) {g : G} (hg : g ∈ centralizer (U
   have hxN : x ∈ normalizer (conjSubgroup V₀ g : Set G) := by
     rw [← E3.conjSubgroup_normalizer, h.hyp.normalizer₀]
     exact hxMg
-  refine FourteenTwo.mem_cTilde_iff_comm.2 ⟨hxMg, hxN, fun v hv => ?_⟩
+  refine UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.2 ⟨hxMg, hxN, fun v hv => ?_⟩
   rw [mem_conjSubgroup_iff] at hv
   obtain ⟨w, hw, u, hu, hwu⟩ := h.decomp hv
   have hve : v = (g⁻¹ * w * g) * u := by

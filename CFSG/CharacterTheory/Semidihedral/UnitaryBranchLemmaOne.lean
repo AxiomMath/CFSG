@@ -5,6 +5,9 @@ public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchCore
 public import CFSG.CharacterTheory.CyclicBlocks.InertialIndexTwo
 public import CFSG.CharacterTheory.Semidihedral.Principal.RealOddPrincipalBlock
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -320,7 +323,7 @@ theorem eq_zpowers_of_le_centralizer {t : G} {p f : ℕ} {F : Type} [Field F] [F
     exact this
   have : Group.IsNilpotent R := hR.isNilpotent
   obtain ⟨g, hgN, hgT⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hgnorm : ∀ x ∈ Subgroup.zpowers (r' : G), (g : G) * x * (g : G)⁻¹ ∈
       Subgroup.zpowers (r' : G) := by
     intro x hx
@@ -466,17 +469,6 @@ theorem antimultiplier_not_commute_rotation {t : G} {p f : ℕ} {F : Type} [Fiel
   have h7 := Nat.le_of_dvd (by norm_num) h5
   omega
 
-omit [Finite G] in
-theorem mem_centralizer_zpowers_iff {u x : G} :
-    x ∈ Subgroup.centralizer (Subgroup.zpowers u : Set G) ↔ x * u = u * x := by
-  constructor
-  · intro hx
-    exact (Subgroup.mem_centralizer_iff.mp hx u (Subgroup.mem_zpowers u)).symm
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨k, rfl⟩
-    exact ((Commute.zpow_right hx k).eq).symm
-
 theorem mem_C_of_conj_mem_zpowers {t : G} (ht : orderOf t = 2) {r' : G}
     (htr : t ∈ Subgroup.zpowers r') {g : G} (hg : g * r' * g⁻¹ ∈ Subgroup.zpowers r') :
     g ∈ Subgroup.centralizer {t} := by
@@ -507,7 +499,7 @@ theorem exists_cyclic_sylow_centralizer {t : G} {p f : ℕ} {F : Type} [Field F]
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Cw := Subgroup.centralizer (Subgroup.zpowers w : Set G)
-  have hr'Cw : (r' : G) ∈ Cw := mem_centralizer_zpowers_iff.mpr hrw
+  have hr'Cw : (r' : G) ∈ Cw := centralizer_zpowers_iff.mpr hrw
   have hr'p : IsPGroup 2 (Subgroup.zpowers (r' : G)) := by
     apply IsPGroup.of_card (n := n - 1)
     rw [Nat.card_zpowers, Subgroup.orderOf_coe, hr'o]
@@ -521,7 +513,7 @@ theorem exists_cyclic_sylow_centralizer {t : G} {p f : ℕ} {F : Type} [Field F]
       have hxC : x ∈ Cw := Subgroup.zpowers_le.mpr hr'Cw hx
       exact ⟨⟨x, hxC⟩, hR₀ hx, rfl⟩
     · rintro _ ⟨y, -, rfl⟩
-      have := (mem_centralizer_zpowers_iff.mp y.2)
+      have := (centralizer_zpowers_iff.mp y.2)
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact this
   refine ⟨R₀, ?_⟩
@@ -683,7 +675,7 @@ theorem exists_torus_sylow_odd {t : G} {p f : ℕ} {F : Type} [Field F] [Finite 
     ring
   have hfac : (Nat.card G).factorization p₀ = (Nat.card H').factorization p₀ := by
     have hne : q ^ 3 * (q ^ 3 + 1) ≠ 0 := by positivity
-    rw [hGH, Nat.factorization_mul Nat.card_pos.ne' hne, Finsupp.add_apply,
+    rw [hGH, Nat.factorization_mul Nat.card_pos.ne' hne, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hp₀q3, add_zero]
   let P' : Sylow p₀ H' := default
   set PG : Subgroup G := ((P' : Subgroup H').map H'.subtype).map (C t).subtype with hPG
@@ -712,7 +704,7 @@ theorem exists_torus_sylow_odd {t : G} {p f : ℕ} {F : Type} [Field F] [Finite 
     have := hp₀.one_lt
     omega
   refine ⟨PS, hPS ▸ hPGcyc, hPS ▸ hPGne, hPS ▸ hPGH, ?_⟩
-  obtain ⟨u₀, hu₀⟩ := CFSG.CyclicBlocks.exists_eq_zpowers_of_isCyclic PG
+  obtain ⟨u₀, hu₀⟩ := exists_eq_zpowers PG
   have hu₀PG : u₀ ∈ PG := hu₀ ▸ Subgroup.mem_zpowers u₀
   obtain ⟨hu₀C, hu₀H⟩ := hPGH u₀ hu₀PG
   set ū₀ : C t := ⟨u₀, hu₀C⟩
@@ -759,7 +751,7 @@ theorem exists_torus_sylow_odd {t : G} {p f : ℕ} {F : Type} [Field F] [Finite 
       (h1.trans (dvd_mul_right 2 _)))
   have hcentr : ∀ x : G, x ∈ Subgroup.centralizer (PG : Set G) ↔ x * u₀ * x⁻¹ = u₀ := by
     intro x
-    rw [hu₀, mem_centralizer_zpowers_iff]
+    rw [hu₀, centralizer_zpowers_iff]
     constructor
     · intro h
       rw [h]
@@ -949,7 +941,7 @@ theorem not_dvd_orderOf_mul_of_dvd_sub_one {t : G} {p f : ℕ} {F : Type} [Field
     have hfac : (Nat.card G).factorization p = 3 * f := by
       rw [hG, show 2 * Nat.card (N t) * (p ^ f) ^ 3 * (p ^ f - 1) * ((p ^ f) ^ 3 + 1) =
         p ^ (3 * f) * (2 * Nat.card (N t) * (p ^ f - 1) * ((p ^ f) ^ 3 + 1)) by ring_nf]
-      apply factorization_prime_pow_mul hp
+      apply factorization_pow_mul hp
       intro hdvd
       have hKp := (unitaryK_properties hD).2.2.1
       rw [(unitaryLocalData_card hD).1] at hKp
@@ -996,7 +988,7 @@ theorem not_dvd_orderOf_mul_of_dvd_sub_one {t : G} {p f : ℕ} {F : Type} [Field
       have hPw := antimultiplier_not_commute_rotation hD n hn hr'H hr'o h2elt hv
       have hcyc := exists_cyclic_sylow_centralizer hD hr'H hr'NZ hr'o h2elt htr hrw hPw
       have huw : (u : G) ∈ Subgroup.centralizer (Subgroup.zpowers ((r' : G) ^ v) : Set G) := by
-        rw [mem_centralizer_zpowers_iff]
+        rw [centralizer_zpowers_iff]
         exact (Commute.pow_left hcomm.symm.symm v).eq.symm ▸ (Commute.pow_left hcomm v).eq.symm
       have huodd : Odd (orderOf (u : G)) := by
         rw [hku']

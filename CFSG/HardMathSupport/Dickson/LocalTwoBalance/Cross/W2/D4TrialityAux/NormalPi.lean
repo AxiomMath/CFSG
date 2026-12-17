@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.D4TrialityAux.Faithful
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -30,28 +31,6 @@ theorem simplePermHom_normalGraph (a : Fin Tag.D4.rank → Kˣ) (σ : K ≃+* K)
       (f := fun c => (a ((d4Rho ^ ε) i) : K) * σ c)
       (fun d => ⟨σ.symm ((((a ((d4Rho ^ ε) i))⁻¹ : Kˣ) : K) * d), by simp⟩)
       (fun c => normalGraph_apply_adjX a σ ε i c))
-
-omit [Finite K] in
-theorem simplePermHom_conj {h : adjointGroup Tag.D4 K}
-    (hA : MulAut.conj h ∈ unipotentPairAut Tag.D4 K) :
-    simplePermHom Tag.D4 K ⟨MulAut.conj h, hA⟩ = 1 := by
-  obtain ⟨b, hb⟩ := exists_conj_eq_exactNormalAut_diag hA
-  refine perm_map_simple_unique (α := MulAut.conj h)
-    (fun i => (simplePerm_spec (τ := Tag.D4) (K := K) ⟨MulAut.conj h, hA⟩ i).1)
-    (fun i => ?_)
-  rw [hb, map_simplePosSubgroup_exactNormalAut b 1 0 i]
-  rfl
-
-theorem pow_conj_mul {G : Type*} [Group G] (c : G) (β : MulAut G) (n : ℕ) :
-    ∃ c' : G, (MulAut.conj c * β) ^ n = MulAut.conj c' * β ^ n := by
-  induction n with
-  | zero => exact ⟨1, by simp⟩
-  | succ n ih =>
-    obtain ⟨c', hc'⟩ := ih
-    refine ⟨c' * (β ^ n) c, ?_⟩
-    rw [pow_succ, hc', pow_succ, map_mul, mul_assoc, mul_assoc, ← mul_assoc (β ^ n),
-      mul_conj_eq]
-    simp only [mul_assoc]
 
 theorem exists_normalAut_of_commute_graphOne (g : adjointGroup Tag.D4 K)
     (a : Fin Tag.D4.rank → Kˣ) (Ξ : MulAut (adjointGroup Tag.D4 K))
@@ -105,7 +84,7 @@ theorem exists_normalAut_of_commute_graphOne (g : adjointGroup Tag.D4 K)
     exact h2
   have hπ1 : simplePermHom Tag.D4 K ⟨β, hβA⟩ = 1 := by
     set n := orderOf Ξ with hn
-    obtain ⟨c', hc'⟩ := pow_conj_mul c β n
+    obtain ⟨c', hc'⟩ := exists_conj_mul_pow c β n
     have hΞn : (MulAut.conj c * β) ^ n = 1 := by rw [← hΞ]; exact pow_orderOf_eq_one Ξ
     have hβn : β ^ n = MulAut.conj c'⁻¹ := by
       rw [hc'] at hΞn

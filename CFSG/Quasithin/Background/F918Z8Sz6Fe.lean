@@ -37,7 +37,7 @@ theorem suz_torus_fix_of_natural
         Nat.card ↥U = Nat.card ↥(U ⊓ fixV P) ^ 4 ∧
         ∀ k : ℕ, ¬ (2 ^ n - 1 ∣ k) → U ⊓ fixV P ⊓ fixV (Subgroup.zpowers (t ^ k)) = ⊥ := by
   obtain ⟨f, hf⟩ := hnat
-  have hLV : Λ ≤ stabSub V := le_stabSub_of_forall_mem (loc_irr_data h).1
+  have hLV : Λ ≤ stabSub V := RonanD34.leStab_of_inv (loc_irr_data h).1
   have hfaith := loc_faithful h
   obtain ⟨a, K, _, _, hfa, hK, ⟨C⟩⟩ := szCoord_of_natural hLV hfaith hf
   rw [hfa] at hK

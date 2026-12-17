@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5Def
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,56 +23,11 @@ theorem isSylowTwoOf_top_iff_cs5 {Y : Type} [Group Y] {X S : Subgroup Y} (hSX : 
     rw [hidx]
     exact ⟨le_top, hP.of_equiv (Subgroup.subgroupOfEquivOfLe hSX).symm, hd⟩
 
-theorem exists_sylow_of_isSylowTwoOf_top_cs5 {G : Type} [Group G] {S : Subgroup G}
-    (hS : IsSylowTwoOf S ⊤) : ∃ P : Sylow 2 G, (P : Subgroup G) = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hi : ¬ 2 ∣ S.index := by
-    have := hS.2.2
-    rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at this
-  exact ⟨hS.2.1.toSylow hi, rfl⟩
-
-theorem exists_conj_of_isSylowTwoOf_top_cs5 {G : Type} [Group G] [Finite G] {S₀ S : Subgroup G}
-    (h₀ : IsSylowTwoOf S₀ ⊤) (h : IsSylowTwoOf S ⊤) :
-    ∃ g : G, S = S₀.map (MulAut.conj g).toMonoidHom := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := exists_sylow_of_isSylowTwoOf_top_cs5 h
-  obtain ⟨P₀, hP₀⟩ := exists_sylow_of_isSylowTwoOf_top_cs5 h₀
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G P₀ P
-  refine ⟨g, ?_⟩
-  rw [← hP, ← hg, ← hP₀]
-  rfl
-
-theorem mem_normalizer_subgroupOf_cs5 {Y : Type} [Group Y] {X S : Subgroup Y} (hSX : S ≤ X)
-    (g : ↥X) :
-    g ∈ Subgroup.normalizer ((S.subgroupOf X : Subgroup ↥X) : Set ↥X) ↔
-      (g : Y) ∈ Subgroup.normalizer (S : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro hg h
-    by_cases hX : h ∈ X
-    · simpa [Subgroup.mem_subgroupOf, SetLike.mem_coe] using hg ⟨h, hX⟩
-    · have hS : h ∉ S := fun hh => hX (hSX hh)
-      have hc : (g : Y) * h * (g : Y)⁻¹ ∉ X := by
-        intro hc
-        apply hX
-        have e : (g : Y)⁻¹ * ((g : Y) * h * (g : Y)⁻¹) * (g : Y) = h := by group
-        have := X.mul_mem (X.mul_mem (X.inv_mem g.2) hc) g.2
-        rwa [e] at this
-      have hS' : (g : Y) * h * (g : Y)⁻¹ ∉ S := fun hh => hc (hSX hh)
-      exact ⟨fun hh => absurd hh hS, fun hh => absurd hh hS'⟩
-  · intro hg h
-    simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv]
-    exact hg (h : Y)
-
 theorem conjSub_subgroupOf_cs5 {Y : Type} [Group Y] {X S : Subgroup Y} (g : ↥X) :
     B6.conjSub g (S.subgroupOf X) = (B6.conjSub (g : Y) S).subgroupOf X := by
   ext x
   simp only [B6.mem_conjSub, Subgroup.mem_subgroupOf, Subgroup.coe_mul,
     Subgroup.coe_inv, iff_self]
-
-theorem card_subgroupOf_cs5 {Y : Type} [Group Y] {X S : Subgroup Y} (hSX : S ≤ X) :
-    Nat.card (S.subgroupOf X) = Nat.card S :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSX).toEquiv
 
 theorem mem_centerSub_subgroupOf_cs5 {Y : Type} [Group Y] {X S : Subgroup Y} (hSX : S ≤ X)
     (z : ↥X) : z ∈ centerSub (S.subgroupOf X) ↔ (z : Y) ∈ centerSub S := by
@@ -104,7 +61,7 @@ theorem relIndex_inf_normalizer_cs5 {Y : Type} [Group Y] {X S : Subgroup Y} (hSX
   have e : (X ⊓ Subgroup.normalizer (S : Set Y)).subgroupOf X =
       Subgroup.normalizer ((S.subgroupOf X : Subgroup ↥X) : Set ↥X) := by
     ext x
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, ← mem_normalizer_subgroupOf_cs5 hSX x]
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, ← kg7One_mem_normalizer_iff hSX x]
     exact ⟨fun hx => hx.2, fun hx => ⟨x.2, hx⟩⟩
   show ((X ⊓ Subgroup.normalizer (S : Set Y)).subgroupOf X).index = _
   rw [e]
@@ -114,7 +71,7 @@ theorem ti_of_subgroup_cs5 {Y : Type} [Group Y] {X S : Subgroup Y} {q : ℕ} (hS
     ∀ g ∈ X, g ∉ Subgroup.normalizer (S : Set Y) → S ⊓ B6.conjSub g S = ⊥ := by
   intro g hgX hgN
   have hgN' : (⟨g, hgX⟩ : ↥X) ∉ Subgroup.normalizer ((S.subgroupOf X : Subgroup ↥X) : Set ↥X) :=
-    fun hc => hgN ((mem_normalizer_subgroupOf_cs5 hSX ⟨g, hgX⟩).mp hc)
+    fun hc => hgN ((kg7One_mem_normalizer_iff hSX ⟨g, hgX⟩).mp hc)
   have key := h.ti (⟨g, hgX⟩ : ↥X) (Subgroup.mem_top _) hgN'
   rw [eq_bot_iff]
   intro y hy
@@ -139,7 +96,7 @@ theorem core_of_subgroup_cs5 {Y : Type} [Group Y] {X S : Subgroup Y} {q : ℕ} (
       Subgroup.normalizer ((S.subgroupOf X : Subgroup ↥X) : Set ↥X) := by
     intro m hm
     exact Subgroup.mem_inf.mpr ⟨Subgroup.mem_top _,
-      (mem_normalizer_subgroupOf_cs5 hSX m).mpr (hNN (Subgroup.mem_subgroupOf.mp hm))⟩
+      (kg7One_mem_normalizer_iff hSX m).mpr (hNN (Subgroup.mem_subgroupOf.mp hm))⟩
   have hMnorm : ∀ x ∈ (⊤ : Subgroup ↥X), ∀ n ∈ N.subgroupOf X,
       x * n * x⁻¹ ∈ N.subgroupOf X := by
     intro x _ n hn
@@ -158,7 +115,7 @@ theorem index_of_subgroup_cs5 {Y : Type} [Group Y] {X S : Subgroup Y} {q : ℕ} 
     (h : RankOneSyl (⊤ : Subgroup ↥X) (S.subgroupOf X) q) :
     (X ⊓ Subgroup.normalizer (S : Set Y)).relIndex X = Nat.card S + 1 := by
   have e1 := h.index
-  rw [inf_eq_right.mpr le_top, Subgroup.relIndex_top_right, card_subgroupOf_cs5 hSX] at e1
+  rw [inf_eq_right.mpr le_top, Subgroup.relIndex_top_right, toAConfig_aux_card hSX] at e1
   rw [relIndex_inf_normalizer_cs5 hSX]
   exact e1
 
@@ -187,7 +144,7 @@ theorem ztrans_of_subgroup_cs5 {Y : Type} [Group Y] {X S : Subgroup Y} {q : ℕ}
   have hz'ne : (⟨z', hz'X⟩ : ↥X) ≠ 1 := fun e => hz'1 (by simpa using congrArg Subtype.val e)
   obtain ⟨b, hb, hbeq⟩ := h.ztrans ⟨z, hzX⟩ hzc hzne ⟨z', hz'X⟩ hz'c hz'ne
   have hbN : (b : Y) ∈ Subgroup.normalizer (S : Set Y) :=
-    (mem_normalizer_subgroupOf_cs5 hSX b).mp (Subgroup.mem_inf.mp hb).2
+    (kg7One_mem_normalizer_iff hSX b).mp (Subgroup.mem_inf.mp hb).2
   refine ⟨(b : Y), Subgroup.mem_inf.mpr ⟨b.2, hbN⟩, ?_⟩
   simpa using congrArg Subtype.val hbeq
 

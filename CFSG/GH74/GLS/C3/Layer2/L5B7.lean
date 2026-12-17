@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer2.L5B6
 public import CFSG.GH74.GLS.C3.Layer2.L5B2
 public import CFSG.GH74.GLS.C3.Layer2.ModelBridge
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -133,7 +134,7 @@ theorem a_cosets
     {h : IsAConfig 5 x K T Q S a} {c : Coord5 h} (hc : Case47 h c) {s : G}
     (hs : s ∈ S) (hsT : s ∉ T) : s * a⁻¹ ∈ T := by
   have h2 := relIndex_T_S hc
-  have := inv_mul_mem_of_relIndex_two h2 (S.inv_mem hs) (S.inv_mem h.a_mem.1)
+  have := inv_mul_mem_of_relIndex_eq_two h2 (S.inv_mem hs) (S.inv_mem h.a_mem.1)
     (fun hh => hsT (T.inv_mem_iff.1 hh)) (fun hh => h.a_mem.2.2.1 (T.inv_mem_iff.1 hh))
   simpa using this
 
@@ -195,7 +196,7 @@ theorem exists_psi
     ·
       have hss' : s * s' ∈ T := by
         have h2 := relIndex_T_S hc
-        have := inv_mul_mem_of_relIndex_two h2 (S.inv_mem hs) hs'
+        have := inv_mul_mem_of_relIndex_eq_two h2 (S.inv_mem hs) hs'
           (fun hh => hsT (T.inv_mem_iff.1 hh)) hs'T
         simpa using this
       have hsa := a_cosets hc hs hsT
@@ -226,7 +227,7 @@ theorem exists_psi
     have : a0perm 5 = emb 5 (t₀⁻¹ * (m'⁻¹ * m)) := by
       rw [map_mul, map_mul, map_inv, map_inv, ← hmm, hA]
       group
-    exact a0_notin_T5 _ (mem_allT5.2 (mul_mem (inv_mem ht₀) (mul_mem (inv_mem hm') hm)))
+    exact CertificateChecks.Batch5092.a0_notin_T5_3 _ (mem_allT5.2 (mul_mem (inv_mem ht₀) (mul_mem (inv_mem hm') hm)))
       this.symm
   have hmemS0 : ∀ m ∈ T5, emb 5 m ∈ S0 := fun m hm => R5_le_S0 (mem_R5.2 ⟨m, hm, rfl⟩)
   have hAS0 : A ∈ S0 := mul_mem (hmemS0 t₀ ht₀) a0_mem_S0
@@ -263,7 +264,7 @@ theorem exists_psi
     · obtain ⟨m, hm, hmp⟩ := mem_R5.1 hpR
       have hpe : p = emb 5 (m * t₀⁻¹) * A := by
         rw [map_mul, map_inv, hA]
-        calc p = p * a0perm 5 * a0perm 5 := by rw [mul_assoc, a0_sq, mul_one]
+        calc p = p * a0perm 5 * a0perm 5 := by rw [mul_assoc, CertificateChecks.Batch5092.a0_sq_0, mul_one]
           _ = emb 5 m * a0perm 5 := by rw [← hmp]
           _ = emb 5 m * (emb 5 t₀)⁻¹ * (emb 5 t₀ * a0perm 5) := by group
       obtain ⟨t, ht, hrt⟩ := c.exists_T_rco (mul_mem hm (inv_mem ht₀))

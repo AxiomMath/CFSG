@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.RootQ1S
 public import CFSG.LocalAnalysis.EvenBN.U4.Prelim.CentralSquares
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -9,8 +12,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (mem_normalizer_sup mem_normalizer_inf
-  mem_of_mem_commutator_sup_of_fixed card_sup_mul_card_inf_eq)
+open CFSG.LocalAnalysis.EvenBN.Common (mem_of_mem_commutator_sup_of_fixed)
 open scoped commutatorElement
 
 @[expose] noncomputable def miyamotoRG {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
@@ -34,11 +36,11 @@ theorem crossed_mem_P1 (hS : Setting h L η t Q T) {g : G}
 
 theorem coordP1_F1_mul (hS : Setting h L η t Q T) {f₀ x : G} (hf₀ : f₀ ∈ miyamotoF1G h L η t)
     (hx : x ∈ miyamotoF1G h L η t ⊔ miyamotoPG h L η) : hS.coordP1 (f₀ * x) = hS.coordP1 x := by
-  rw [hS.coordP1_mul (mem_sup_left hf₀) hx, hS.coordP1_of_mem_F1 hf₀, zero_add]
+  rw [hS.coordP1_mul (Subgroup.mem_sup_left hf₀) hx, hS.coordP1_of_mem_F1 hf₀, zero_add]
 
 theorem coordP1_mul_F1 (hS : Setting h L η t Q T) {f₀ x : G} (hf₀ : f₀ ∈ miyamotoF1G h L η t)
     (hx : x ∈ miyamotoF1G h L η t ⊔ miyamotoPG h L η) : hS.coordP1 (x * f₀) = hS.coordP1 x := by
-  rw [hS.coordP1_mul hx (mem_sup_left hf₀), hS.coordP1_of_mem_F1 hf₀, add_zero]
+  rw [hS.coordP1_mul hx (Subgroup.mem_sup_left hf₀), hS.coordP1_of_mem_F1 hf₀, add_zero]
 
 theorem crossedQ1_mul (hS : Setting h L η t Q T) {s s' : G} (hs : s ∈ miyamotoS h L η t Q)
     (hs' : s' ∈ miyamotoS h L η t Q) :
@@ -53,7 +55,7 @@ theorem crossedQ1_mul (hS : Setting h L η t Q T) {s s' : G} (hs : s ∈ miyamot
           rw [hS.t_mul_t]; group
       _ = c' * ((s'⁻¹ * c * s'⁻¹⁻¹ * c⁻¹) * c) := by rw [hc, hc']; group
   simp only [crossedQ1]
-  rw [e, hS.coordP1_mul hcs' (mul_mem (mem_sup_left hf) hcs), hS.coordP1_F1_mul hf hcs,
+  rw [e, hS.coordP1_mul hcs' (mul_mem (Subgroup.mem_sup_left hf) hcs), hS.coordP1_F1_mul hf hcs,
     add_comm]
 
 theorem crossedQ1_one (hS : Setting h L η t Q T) : hS.crossedQ1 1 = 0 := by
@@ -76,7 +78,7 @@ theorem crossedQ1_eq_zero_iff (hS : Setting h L η t Q T) {s : G}
   · intro h1
     exact hS.mem_Q1_of_mem_miyamotoS hs (e ▸ h1)
   · intro hsQ
-    have := (hS.Q1_mod_F1).2 t⁻¹ (inv_mem (mem_sup_right hS.t_mem_Q)) s⁻¹ (inv_mem hsQ)
+    have := (hS.Q1_mod_F1).2 t⁻¹ (inv_mem (Subgroup.mem_sup_right hS.t_mem_Q)) s⁻¹ (inv_mem hsQ)
     rw [commutatorElement_def, inv_inv, inv_inv, hS.t_inv] at this
     rwa [show t * (s⁻¹ * t * s) = t * s⁻¹ * t * s by group]
 
@@ -131,10 +133,10 @@ theorem mem_P1_sup_zpowers_of_mem_Q1 (hS : Setting h L η t Q T) {x : G}
     (hx : x ∈ miyamotoF1G h L η t ⊔ Q) :
     x ∈ (miyamotoF1G h L η t ⊔ miyamotoPG h L η) ⊔ zpowers t := by
   rcases hS.mem_P1_or_of_mem_Q1 hx with h1 | h1
-  · exact mem_sup_left h1
+  · exact Subgroup.mem_sup_left h1
   · have e : x = t * (t * x) := by rw [← mul_assoc, hS.t_mul_t, one_mul]
     rw [e]
-    exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left h1)
+    exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left h1)
 
 theorem miyamotoS_mod_P1 (hS : Setting h L η t Q T) :
     (∀ s ∈ miyamotoS h L η t Q, s * s ∈ miyamotoF1G h L η t ⊔ miyamotoPG h L η) ∧
@@ -148,7 +150,7 @@ theorem miyamotoS_mod_P1 (hS : Setting h L η t Q T) :
       normalizer ((miyamotoF1G h L η t ⊔ miyamotoPG h L η : Subgroup G) : Set G) :=
     hS.miyamotoS_le_normalizer_Q1.trans hS.normalizer_Q1_le_normalizer_P1
   have htN : t ∈ normalizer ((miyamotoF1G h L η t ⊔ miyamotoPG h L η : Subgroup G) : Set G) :=
-    hSN (hQ1S (mem_sup_right hS.t_mem_Q))
+    hSN (hQ1S (Subgroup.mem_sup_right hS.t_mem_Q))
   have hγ0 := fun {s : G} (hs : s ∈ miyamotoS h L η t Q) => hS.crossedQ1_eq_zero_iff hs
   have hZ2 : ∀ a ∈ miyamotoF1G h L η t ⊔ Q, ∀ b ∈ miyamotoF1G h L η t ⊔ Q,
       a ∉ miyamotoF1G h L η t ⊔ miyamotoPG h L η → b ∉ miyamotoF1G h L η t ⊔ miyamotoPG h L η →
@@ -165,7 +167,7 @@ theorem miyamotoS_mod_P1 (hS : Setting h L η t Q T) :
       s * a * s⁻¹ * a⁻¹ ∈ miyamotoF1G h L η t ⊔ miyamotoPG h L η := by
     intro s hs a ha
     rcases hS.mem_P1_or_of_mem_Q1 ha with haP | htaP
-    · exact mem_sup_left (hS.commutator_miyamotoS_P1_mem_F1 hs haP)
+    · exact Subgroup.mem_sup_left (hS.commutator_miyamotoS_P1_mem_F1 hs haP)
     ·
       set p := t * a with hp
       have hap : a = t * p := by rw [hp, ← mul_assoc, hS.t_mul_t, one_mul]
@@ -173,7 +175,7 @@ theorem miyamotoS_mod_P1 (hS : Setting h L η t Q T) :
         have := hS.crossed_mem_P1 (hS.miyamotoS_le_normalizer_Q1 (inv_mem hs))
         rwa [inv_inv] at this
       have h2 : s * p * s⁻¹ * p⁻¹ ∈ miyamotoF1G h L η t ⊔ miyamotoPG h L η :=
-        mem_sup_left (hS.commutator_miyamotoS_P1_mem_F1 hs htaP)
+        Subgroup.mem_sup_left (hS.commutator_miyamotoS_P1_mem_F1 hs htaP)
       have e : s * a * s⁻¹ * a⁻¹ = t * ((t * (s * t * s⁻¹)) * (s * p * s⁻¹ * p⁻¹)) * t⁻¹ := by
         calc s * a * s⁻¹ * a⁻¹ = (t * t) * s * t * p * s⁻¹ * (p⁻¹ * t⁻¹) := by
               rw [hS.t_mul_t, hap]; group
@@ -350,7 +352,7 @@ theorem miyamotoS_eq_sup (hS : Setting h L η t Q T) :
   have : CharP K 2 := h.charP
   have := h.finite
   refine le_antisymm (fun s hs => ?_) (sup_le hS.miyamotoRG_le_miyamotoS
-    (zpowers_le.2 (hS.Q1_le_miyamotoS (mem_sup_right hS.t_mem_Q))))
+    (zpowers_le.2 (hS.Q1_le_miyamotoS (Subgroup.mem_sup_right hS.t_mem_Q))))
   obtain ⟨a, ha0, ha1⟩ : ∃ a : K, a ≠ 0 ∧ a ≠ 1 := by
     by_contra hcon
     push Not at hcon
@@ -377,7 +379,7 @@ theorem miyamotoS_eq_sup (hS : Setting h L η t Q T) :
     rwa [inv_inv] at this
   set r := i⁻¹ * s₀ * i * s₀⁻¹ with hr
   have hrR : r ∈ miyamotoRG h L η t Q := by
-    refine mem_sup_left ?_
+    refine Subgroup.mem_sup_left ?_
     have := commutator_mem_commutator (inv_mem hiI) hs₀
     rwa [commutatorElement_def, inv_inv] at this
   have hrS := hS.miyamotoRG_le_miyamotoS hrR
@@ -395,7 +397,7 @@ theorem miyamotoS_eq_sup (hS : Setting h L η t Q T) :
       miyamotoRG h L η t Q ⊔ zpowers t := sup_le_sup_right hS.P1_le_miyamotoRG _
   have e : s = (s * r⁻¹) * r := by group
   rw [e]
-  exact mul_mem (hle hmem) (mem_sup_left hrR)
+  exact mul_mem (hle hmem) (Subgroup.mem_sup_left hrR)
 
 theorem miyamotoRG_inf_Q1 (hS : Setting h L η t Q T) :
     miyamotoRG h L η t Q ⊓ (miyamotoF1G h L η t ⊔ Q) = miyamotoF1G h L η t ⊔ miyamotoPG h L η := by
@@ -412,8 +414,8 @@ theorem card_miyamotoRG (hS : Setting h L η t Q T) :
     Nat.card (miyamotoRG h L η t Q) = (2 ^ f) ^ 12 := by
   have htN : zpowers t ≤ normalizer (miyamotoRG h L η t Q : Set G) :=
     zpowers_le.2 (hS.miyamotoS_le_normalizer_RG
-      (hS.Q1_le_miyamotoS (mem_sup_right hS.t_mem_Q)))
-  have h1 := card_sup_mul_card_inf_eq htN
+      (hS.Q1_le_miyamotoS (Subgroup.mem_sup_right hS.t_mem_Q)))
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf htN
   rw [← hS.miyamotoS_eq_sup] at h1
   have hinf : miyamotoRG h L η t Q ⊓ zpowers t = ⊥ := by
     refine eq_bot_iff.2 fun x hx => ?_
@@ -444,7 +446,7 @@ theorem normalizer_Q1_le_normalizer_RG (hS : Setting h L η t Q T) :
   have hcP1 := hS.normalizer_Q1_le_normalizer_P1 hcH
   have hcP : c ∈ normalizer (miyamotoPG h L η : Set G) := by
     rw [← hS.Q_inf_L]
-    exact mem_normalizer_inf hcQ (hS.centralizer_le_normalizer hcC)
+    exact mem_normalizer_inf_of_mem hcQ (hS.centralizer_le_normalizer hcC)
   refine mem_normalizer_fintype fun r hr => ?_
   rw [SetLike.mem_coe] at hr ⊢
   have key : (miyamotoRG h L η t Q).map (MulAut.conj c).toMonoidHom ≤ miyamotoRG h L η t Q := by
@@ -460,12 +462,12 @@ theorem normalizer_Q1_le_normalizer_RG (hS : Setting h L η t Q T) :
           mul_mem (mul_mem hcP (hS.IG_le_normalizer_PG ha₀)) (inv_mem hcP)⟩
       rw [normalizer_miyamotoPG h L η] at hca
       obtain ⟨p, hp, a', ha', e⟩ :=
-        exists_mul_of_mem_sup_of_le_normalizer' hS.IG_le_normalizer_PG hca
+        exists_mul_of_sup hS.IG_le_normalizer_PG hca
       set s₁ := c * s₀ * c⁻¹ with hs₁
       have hpS : p ∈ miyamotoS h L η t Q :=
-        hS.Q1_le_miyamotoS (mem_sup_right (hS.P_le_Q hp))
+        hS.Q1_le_miyamotoS (Subgroup.mem_sup_right (hS.P_le_Q hp))
       have h1 : a' * s₁ * a'⁻¹ * s₁⁻¹ ∈ miyamotoRG h L η t Q := by
-        refine mem_sup_left ?_
+        refine Subgroup.mem_sup_left ?_
         have := commutator_mem_commutator ha' hs₀'
         rwa [commutatorElement_def] at this
       have h2 : p * (a' * s₁ * a'⁻¹ * s₁⁻¹) * p⁻¹ ∈ miyamotoRG h L η t Q :=

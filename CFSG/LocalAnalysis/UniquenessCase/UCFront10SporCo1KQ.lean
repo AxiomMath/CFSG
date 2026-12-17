@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co1Block.TwoACent
 public import Certificates.Certificate10507
+import Certificates.Kernel.Co1B.C2044
 
 public noncomputable section
 
@@ -68,10 +69,6 @@ theorem qArr_get {i : ℕ} (hi : i < 512) : qArr[i]! = qElt Native.one iotaARows
   let x := (List.range 8).foldl (fun x j => if i.testBit j then x * twoAQg j else x) 1
   if i.testBit 8 then x * aG else x
 
-theorem twoAQg_mem {j : ℕ} (hj : j < 8) : twoAQg j ∈ twoAQ := by
-  show twoAQg j ∈ Subgroup.closure (twoAQg '' {l | l < twoAQRows.length})
-  exact Subgroup.subset_closure ⟨j, by rw [Set.mem_ofPred_eq, twoAQRows_length]; exact hj, rfl⟩
-
 theorem rep_qG (i : ℕ) : MRep (qElt Native.one iotaARows twoAQRows i) (qG i) := by
   have key : ∀ l : List ℕ, (∀ j ∈ l, j < 8) → ∀ (R : Rows) (x : GL24), MRep R x →
       MRep (l.foldl (fun x j => if i.testBit j then Native.mul x (twoAQRows.getD j Native.one)
@@ -84,7 +81,7 @@ theorem rep_qG (i : ℕ) : MRep (qElt Native.one iotaARows twoAQRows i) (qG i) :
       have hstep : MRep (if i.testBit j then Native.mul R (twoAQRows.getD j Native.one) else R)
           (if i.testBit j then x * twoAQg j else x) := by
         split_ifs
-        · exact h.mul (qRep_twoA j (by rw [twoAQRows_length]; exact hl j List.mem_cons_self))
+        · exact h.mul (qRep_twoA j (by rw [CertificateChecks.KernelCo1B.C2044.qRows_len]; exact hl j List.mem_cons_self))
         · exact h
       exact ih (fun k hk => hl k (List.mem_cons_of_mem _ hk)) _ _ hstep
   have h0 := key (List.range 8) (fun j hj => List.mem_range.1 hj) _ _ MRep.one
@@ -135,7 +132,7 @@ theorem qG_two_pow {j : ℕ} (hj : j < 8) : qG (2 ^ j) = twoAQg j := by
   have h := (qTable_parts letters_parts.2.2.2.1).2 j hj
   have h1 := rep_qG (2 ^ j)
   rw [← qArr_get hlt, h] at h1
-  exact h1.eq (qRep_twoA j (by rw [twoAQRows_length]; exact hj))
+  exact h1.eq (qRep_twoA j (by rw [CertificateChecks.KernelCo1B.C2044.qRows_len]; exact hj))
 
 @[expose] def eQ : Fin 512 ≃ twoAQ :=
   Equiv.ofBijective (fun i => ⟨qG i, qG_mem i⟩) <| by

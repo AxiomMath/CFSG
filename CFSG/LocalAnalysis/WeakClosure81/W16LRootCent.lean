@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16LRootBase
 public import CFSG.GH74.Uniqueness.Bender.OddCentralizer
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -84,7 +85,7 @@ theorem IsPSUGp.exists_sylow_centralizer_of_odd (hP : IsPSUGp P 3 n) (Q : Sylow 
     apply hmono
     rw [mem_conjSubgroup_iff]
     have hdt : t * d * t⁻¹ = d := by
-      rw [inv_eq_of_mul_self hc.sq_eq_one]
+      rw [inv_eq_of_sq hc.sq_eq_one]
       exact (hc.mem_fixCartan_iff.mp hd).2
     rwa [hdt]
   obtain ⟨Q'', hQ''sub, hQ''cent⟩ := sylowCenter_conj_exists Q (t * q')

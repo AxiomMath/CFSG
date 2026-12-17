@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S1A
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.GroupAction.Defs
+import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSABasic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -29,7 +33,7 @@ theorem conj_mem_OmY {x : G} (hx : x ∈ d.XY) {S : Set G} (hS : S ∈ d.OmY) :
     (fun g => x * g * x⁻¹) '' S ∈ d.OmY := by
   obtain ⟨y, hy, rfl⟩ := hS
   refine ⟨x * y, mul_mem hx hy, ?_⟩
-  rw [conj_image_smul_coset (Subgroup.mem_inf.1 hx).2]
+  rw [conj_image_smul (Subgroup.mem_inf.1 hx).2]
   congr 1
   group
 
@@ -84,7 +88,7 @@ theorem comm_D₀ (h : d.Hyp) {p q : G} (hp : p ∈ d.D₀) (hq : q ∈ d.D₀) 
   obtain ⟨b, hb, e', he', rfl⟩ := (h.mem_A₂E₂_iff).1 hq
   have heY : e ∈ d.Y := h.Y_eq_E₂ ▸ he
   have he'Y : e' ∈ d.Y := h.Y_eq_E₂ ▸ he'
-  rw [← commutatorElement_def, commutatorElement_mul_mul_eq (Y_comm_D₀ heY (h.A₂_le_D₀ hb))
+  rw [← commutatorElement_def, commutator_mul_commuting (Y_comm_D₀ heY (h.A₂_le_D₀ hb))
     (h.Y_comm heY he'Y) (Y_comm_D₀ he'Y (h.A₂_le_D₀ ha)), commutatorElement_def]
   exact h.F_le_Y (commutator_mem_F ha hb)
 
@@ -213,7 +217,7 @@ theorem relIndex_UD₀_dvd (h : d.Hyp) : d.UD₀.relIndex d.XC₀ ∣ 20160 := b
     rw [h.mem_ker_secHomXC₀_iff hle, mem_subgroupOf]
   obtain ⟨hinn_comm, hinn_sq⟩ := innSub_comm_sq d.D₀ mem_Y_iff_D₀
     (fun p hp q hq => h.comm_D₀ hp hq) (fun p hp => h.sq_D₀ hp)
-  have hAut := card_mulAut_of_elemAb_sixteen hinn_comm hinn_sq
+  have hAut := card_mulAut_sixteen hinn_comm hinn_sq
     (card_innSub d.D₀ mem_Y_iff_D₀ h.card_D₀_eq_mul)
   change (d.UD₀.subgroupOf d.XC₀).index ∣ 20160
   rw [← hker, Subgroup.index_ker, ← hAut]
@@ -258,7 +262,7 @@ theorem mem_C₀_of_mem_UD₀_of_crossed_mem (h : d.Hyp) {u : G} (hu : u ∈ d.U
       exact Subgroup.mem_inf.2 ⟨mul_mem ((mem_normalizer_iff.1 hnA a).1 ha) (inv_mem ha), hY⟩
     change (n * (a * c) * n⁻¹ * (a * c)⁻¹) * q = q * (n * (a * c) * n⁻¹ * (a * c)⁻¹)
     rw [hm]
-    exact ((h.mem_center_A₂t_iff).2 (mem_sup_left hF)).2 q hq
+    exact ((h.mem_center_A₂t_iff).2 (Subgroup.mem_sup_left hF)).2 q hq
   have hnP : n ∈ d.withT d.A₂ := by
     rw [← h.X₀_inf_H_eq]
     exact Subgroup.mem_inf.2 ⟨hnX₀, hnH⟩
@@ -298,7 +302,7 @@ theorem relIndex_normalizer_withT_Y (h : d.Hyp) {K : Subgroup G} (hK : K ≤ d.X
     rw [MulAction.mem_stabilizer_iff, mem_subgroupOf, h.mem_normalizer_withT_Y_iff (hK u.2),
       Subtype.ext_iff, hsmul]
     change (fun g => (u : G) * g * (u : G)⁻¹) '' (d.t • (d.Y : Set G)) = d.t • (d.Y : Set G) ↔ _
-    rw [conj_image_smul_coset (h.XC₀_le_normalizer_Y (hK u.2)), leftCoset_eq_iff,
+    rw [conj_image_smul (h.XC₀_le_normalizer_Y (hK u.2)), leftCoset_eq_iff,
       show ((u : G) * d.t * (u : G)⁻¹)⁻¹ * d.t = (u : G) * d.t * (u : G)⁻¹ * d.t by
         rw [mul_inv_rev, mul_inv_rev, inv_inv, h.t_inv]
         group]
@@ -332,7 +336,7 @@ theorem relIndex_normalizer_withT_Y (h : d.Hyp) {K : Subgroup G} (hK : K ≤ d.X
         ((u • (⟨_, htY⟩ : d.OmY) : d.OmY) : Set G)
       rw [hsmul]
       change _ = (fun g => (u : G) * g * (u : G)⁻¹) '' (d.t • (d.Y : Set G))
-      rw [conj_image_smul_coset (h.XC₀_le_normalizer_Y (hK u.2)), leftCoset_eq_iff,
+      rw [conj_image_smul (h.XC₀_le_normalizer_Y (hK u.2)), leftCoset_eq_iff,
         h.coset_mem_Y_iff, hθ]
       have hF : (nfA₂ (a₂Coord (mat α)))⁻¹ * α ∈ Fsub :=
         (inv_mul_mem_Fsub_iff_a₂Coord (nfA₂_mem _) hα).2 (by rw [a₂Coord_nfA₂])
@@ -345,7 +349,7 @@ theorem relIndex_normalizer_withT_Y (h : d.Hyp) {K : Subgroup G} (hK : K ≤ d.X
       rw [hsmul]
       change (fun g => x * g * x⁻¹) '' (d.t • (d.Y : Set G)) =
         (d.ι (nfA₂ c) * d.t) • (d.Y : Set G)
-      rw [conj_image_smul_coset (h.XC₀_le_normalizer_Y (hK hxK)), eq_comm, leftCoset_eq_iff]
+      rw [conj_image_smul (h.XC₀_le_normalizer_Y (hK hxK)), eq_comm, leftCoset_eq_iff]
       exact hx
   have hidx := MulAction.index_stabilizer (G := K) (⟨_, htY⟩ : d.OmY)
   rw [horb, Set.ncard_range_of_injective hf, hstab] at hidx
@@ -371,7 +375,7 @@ theorem card_XC₀ (h : d.Hyp) :
     (fun c => h.exists_mem_XC₀_conj_t ⟨_, nfA₂_mem c, rfl⟩)
   have e1 := Subgroup.relIndex_mul_card (normalizer ((d.withT d.Y : Subgroup G) : Set G)) d.XC₀
   rw [inf_of_le_left hTX, h16] at e1
-  have e2 := card_sup_mul_card_inf_of_le_normalizer d.Y
+  have e2 := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer d.Y
     (normalizer (d.A₂ : Set G) ⊓ d.H) h.NHA₂_le_normalizer_Y
   rw [h.Y_inf_NHA₂, sup_comm, ← hTY, h.sec4_6.2.2.2.2.1, d.card_F] at e2
   generalize Nat.card (normalizer (d.A₂ : Set G) ⊓ d.H : Subgroup G) = N at e2 ⊢
@@ -423,7 +427,7 @@ theorem exists_mem_UD₀_crossed_not_mem_Y (h : d.Hyp) :
   obtain ⟨hinn_comm, hinn_sq⟩ := innSub_comm_sq d.D₀ mem_Y_iff_D₀
     (fun p hp q hq => h.comm_D₀ hp hq) (fun p hp => h.sq_D₀ hp)
   have hcard := card_innSub d.D₀ mem_Y_iff_D₀ h.card_D₀_eq_mul
-  have hAut := card_mulAut_of_elemAb_sixteen hinn_comm hinn_sq hcard
+  have hAut := card_mulAut_sixteen hinn_comm hinn_sq hcard
   have : IsSimpleGroup (MulAut (innSub d.D₀)) :=
     isSimpleGroup_mulAut_of_elemAb_sixteen hinn_comm hinn_sq hcard
   have hker : (d.secHomXC₀ hle).ker.index = 2880 := by

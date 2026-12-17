@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4S9
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSplitCent
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsOddClosure
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public section
 
@@ -21,7 +22,7 @@ theorem cent2Nilp_body : ∀ (Y : Type) [Group Y] [Finite Y] (p f : ℕ), p.Prim
   have hodd := isOddPrimePower_of hp hp2 (by omega : 1 ≤ 2 * f) hF
   have hsq := isSquare_neg_one_of_card_sq hp hp2 hF
   obtain ⟨φ⟩ := nonempty_stabilizer_equiv e hodd hsq y₀ hy₀
-  have h2 := two_ne_zero_of_isOddPrimePower hodd
+  have h2 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
   have hneg : (-1 : Fˣ) ≠ 1 := by
     intro h
     apply h2

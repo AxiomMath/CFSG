@@ -107,10 +107,10 @@ theorem baumann_c_a5 {X P Z : Subgroup G} (h : PushHyp X P Z)
     rw [← MonoidHom.range_eq_top]
     refine Subgroup.eq_top_of_card_eq _ ?_
     rw [← Subgroup.index_ker, hαker, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hθs,
-      Subgroup.card_top, card_specialLinear_F4]
+      Subgroup.card_top, EvenSmallLie.UnitarySix.YamadaSec3.card_SL2F4]
     rw [Nat.card_eq_fintype_card, card_alternatingGroup]
     simp [Nat.factorial]
-  have hR2 : IsPGroup 2 (P.subgroupOf X) := (isSylowTwoOf_top_subgroupOf h.sylow).2.1
+  have hR2 : IsPGroup 2 (P.subgroupOf X) := (isSylowTwoOf_top_subgroupOf' h.sylow).2.1
   have hker_le : θ.ker ≤ P.subgroupOf X := fun x hx =>
     Subgroup.mem_subgroupOf.mpr (h.core_le ((hker x).mp hx))
   have hcardA : Nat.card (alternatingGroup (Fin 5)) = 60 := by

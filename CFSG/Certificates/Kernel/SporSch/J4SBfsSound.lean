@@ -4,6 +4,9 @@ module
 public import Certificates.Data.Kernel.SporSch.J4SBfs
 public import CFSG.Certificates.Kernel.SporSch.J4SColsSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.List.Control
+import CFSG.Init.GetElem
 
 public section
 
@@ -19,17 +22,6 @@ theorem tabA_get {n : Nat} {T : Nat → Nat} {i : Nat} (hi : i < n) : (tabA n T)
 section Proofs
 
 open CFSG.KC.Enum CFSG.KS CFSG.Sporadic.J4Schreier CFSG.Sporadic.SmallF2.Native CFSG.KS.Raw
-
-theorem forIn_yield_foldl' {σ : Type} (g : σ → Nat → σ) (f : Nat → σ → Id (ForInStep σ))
-    (hf : ∀ h s, f h s = pure (.yield (g s h))) :
-    ∀ (l : List Nat) (init : σ), (forIn l init f : Id σ) = pure (l.foldl g init) := by
-  intro l
-  induction l with
-  | nil => intro init; rfl
-  | cons a l ih =>
-    intro init
-    rw [List.forIn_cons, hf, List.foldl_cons]
-    exact ih _
 
 def iStep (gens : Array (Array Nat)) (p i : Nat) (st : Array Bool × Array Nat × Array Nat × Array Nat)
     (g : Nat) : Array Bool × Array Nat × Array Nat × Array Nat :=
@@ -63,14 +55,14 @@ theorem bfs11_eq (gens : Array (Array Nat)) (s : Nat) :
   unfold bfs11
   simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one, ← List.range_eq_range']
-  rw [forIn_yield_foldl' (oStep gens)]
+  rw [forIn_yield_foldl (oStep gens)]
   · generalize (List.range 2048).foldl (oStep gens) _ = R
     rfl
   · intro x st
     obtain ⟨seen, pts, par, lab, i⟩ := st
     by_cases hi : i < pts.size
     · simp only [hi, ↓reduceIte, oStep]
-      rw [forIn_yield_foldl' (iStep gens pts[i]! i)]
+      rw [forIn_yield_foldl (iStep gens pts[i]! i)]
       · rfl
       · intro g st'
         obtain ⟨seen', pts', par', lab'⟩ := st'
@@ -202,22 +194,12 @@ structure BInv (n : Nat) (PT PAR LAB : Nat → Nat) (h g c : Nat)
   ssz : st.1.size = 2048
   seen : ∀ a < 2048, (st.1[a]! = true ↔ ∃ j < c, PT j = a)
 
-theorem arr_get' (p : Nat → Nat) {m y : Nat} (hy : y < m) :
-    ((List.range m).map p).toArray[y]! = p y := by
-  rw [getElem!_pos _ y (by simpa using hy)]
-  simp
-
-theorem push_range' (p : Nat → Nat) (m : Nat) :
-    (((List.range m).map p).toArray).push (p m) = ((List.range (m + 1)).map p).toArray := by
-  rw [List.range_succ, List.map_append]
-  simp
-
 theorem iStep_inv {gens : Array (Array Nat)} {G : Nat → Nat} {k s n : Nat}
     {PT PAR LAB POS : Nat → Nat} (hg : gens.size = k ∧ ∀ g < k, gens[g]! = unpack11 (G g))
     (B : BF G k s n PT PAR LAB POS) {h g c : Nat} (hh : h < n) (hgk : g < k)
     {st : Array Bool × Array Nat × Array Nat × Array Nat} (I : BInv n PT PAR LAB h g c st) :
     ∃ c', BInv n PT PAR LAB h (g + 1) c' (iStep gens (PT h) h st g) := by
-  have hq : app11 gens[g]! (PT h) = appK (G g) (PT h) := by rw [hg.2 g hgk, app_eq]
+  have hq : app11 gens[g]! (PT h) = appK (G g) (PT h) := by rw [hg.2 g hgk, app_eq']
   obtain ⟨q1, q2, q3, q4⟩ := B.first h hh g hgk
   have hmono := mono_all B
   unfold iStep
@@ -294,11 +276,11 @@ theorem iStep_inv {gens : Array (Array Nat)} {G : Nat → Nat} {k s n : Nat}
           · have := hpair j' hj' h0 e1 e2
             omega
     · dsimp only
-      rw [I.pts, ← q3, push_range']
+      rw [I.pts, ← q3, rangeArr_push]
     · dsimp only
-      rw [I.par, ← hpj.1, push_range']
+      rw [I.par, ← hpj.1, rangeArr_push]
     · dsimp only
-      rw [I.lab, ← hpj.2, push_range']
+      rw [I.lab, ← hpj.2, rangeArr_push]
     · dsimp only
       rw [Array.size_set!, I.ssz]
     · dsimp only
@@ -509,7 +491,7 @@ theorem bfsK_sound_proved {gens : Array (Array Nat)} {G : Nat → Nat} {k s n : 
           rw [tabA_get hi, tabA_get hi, hg.1]
           refine ⟨⟨e1, e2⟩, ?_⟩
           rw [tabA_get (T := PT) (i := PAR i) (by omega), tabA_get (T := PT) hi, hg.2 _ e2,
-            app_eq]
+            app_eq']
           exact e3
       · rw [tabA_get (by omega), tabA_get hi]
         intro e
@@ -529,23 +511,10 @@ theorem closedK_sound_proved {gens : Array (Array Nat)} {G : Nat → Nat} {k n :
   rw [Orb.strictB_eq] at h1
   obtain ⟨l1, l2, l3⟩ := listed_of (Orb.allN_iff.1 h1 g hg')
   refine List.any_eq_true.2 ⟨POS (appK (G g) (PT i)), List.mem_range.2 l2, ?_⟩
-  rw [tabA_get l2, tabA_get hi', hg.2 g hg', app_eq, l3]
+  rw [tabA_get l2, tabA_get hi', hg.2 g hg', app_eq', l3]
   exact beq_self_eq_true _
 
 end Proofs
-
-theorem bfsK_sound {gens : Array (Array Nat)} {G : Nat → Nat} {k s n : Nat}
-    {PT PAR LAB POS : Nat → Nat}
-    (hg : gens.size = k ∧ ∀ g < k, gens[g]! = unpack11 (G g))
-    (h : bfsK G k s n PT PAR LAB POS = true) :
-    bfs11 gens s = (tabA n PT, tabA n PAR, tabA n LAB) ∧
-      bfsOK gens s n (tabA n PT, tabA n PAR, tabA n LAB) = true :=
-  bfsK_sound_proved hg h
-
-theorem closedK_sound {gens : Array (Array Nat)} {G : Nat → Nat} {k n : Nat} {PT POS : Nat → Nat}
-    (hg : gens.size = k ∧ ∀ g < k, gens[g]! = unpack11 (G g))
-    (h : closedK G k n PT POS = true) : closedOK gens (tabA n PT) n = true :=
-  closedK_sound_proved hg h
 
 end CFSG.KS.SporSch.C11
 

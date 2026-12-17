@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.KG531Defs
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73ClL4
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -59,7 +63,7 @@ theorem exists_mulE (ν : kˣ) (hν : ¬ IsSquare (ν : k))
   have hsc : ∀ (c : kˣ) (Y Z : GL (Fin 4) k),
       Y * (GeneralLinearGroup.scalar (Fin 4) c * Z) =
         GeneralLinearGroup.scalar (Fin 4) c * (Y * Z) := fun c Y Z => by
-    rw [← mul_assoc, ← scalar_comm' c Y, mul_assoc]
+    rw [← mul_assoc, ← RankThree.UnitaryDescent.scalar_mul_comm c Y, mul_assoc]
   have hlin : ∀ g : SpecialLinearGroup (Fin 2) (extension (ν : k)), ∃ c : kˣ,
       (C⁻¹ * Bb * C) * rowSPi ν Ψ (SpecialLinearGroup.toGL g) =
         GeneralLinearGroup.scalar (Fin 4) c * rowSPi ν Ψ (SpecialLinearGroup.toGL g) *
@@ -106,13 +110,13 @@ theorem kg531_l4 (p f : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (_hmo
     KG531Empty (fun X _ => LieModel X .PSL 4 p f) := by
   intro S _ _ hS hnab hL t B₁ B₂ p' f' h
   classical
-  obtain ⟨-, F, _, _, hF, ⟨e₀⟩⟩ := CFSG.GH74.Generic.S45.LQ.stated_of_lieModel_PSL hL
+  obtain ⟨-, F, _, _, hF, ⟨e₀⟩⟩ := B2.T4.T4OutCore.stated_PSL hL
   let φ : S ≃* projectiveSL 4 F :=
     e₀.trans ((projectiveSpecialLinearGroupEquivStatedProj 4 F).symm.trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL 4 F))
   have hZ := center_projectiveSL_eq_bot (k := F) (show 3 ≤ 4 by norm_num)
   have hCW : centralizer (((⊤ : Subgroup S) : Subgroup S) : Set S) = ⊥ := by
-    rw [← CFSG.ComponentClassification.OutcomeLocal.center_eq_bot_of_isSimpleGroup hnab]
+    rw [← GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab]
     ext g
     simp only [Subgroup.mem_centralizer_iff, Subgroup.coe_top, Set.mem_univ, forall_const,
       Subgroup.mem_center_iff]

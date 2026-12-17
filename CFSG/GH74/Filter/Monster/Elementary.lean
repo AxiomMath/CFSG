@@ -130,7 +130,7 @@ theorem exists_E32_M (hG : commutator Y443 ≠ ⊥) :
     have := congrFun h0 i.succ
     simpa using this
   obtain ⟨E, hE, hc⟩ :=
-    CFSG.GH74.Uniqueness.SU.K.R3.exists_isElemAbelian_of_commuting_involutions g
+    RankThree.PartTwo.Sec21.Item21Early2Proof.elemAbelian_of_commuting_involutions g
       (fun i => by simpa [sq] using hsq i) hcomm hker
   refine ⟨E, hE, ?_⟩
   rw [hc]

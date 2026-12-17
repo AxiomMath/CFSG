@@ -6,6 +6,8 @@ public import CFSG.FeitThompson.Representations.TypeIIIIVRowDegreeKernel
 public import CFSG.FeitThompson.Representations.LowFamilyBridgePrincipalAxis
 public import CFSG.FeitThompson.Representations.PrincipalColumnProjectionGluesFamilies
 public import CFSG.FeitThompson.Representations.DadeInductionCoprimePowerStable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -294,9 +296,9 @@ private theorem not_forall_isOrthogonal_sub_prodCharEtaColSum
     CFSG.FeitThompson.Proofs.FPF_type_iii_iv_two_coherent_layers h₁ h₂ h₃ h₄ h₅ G hG M U W₁ W₂
       hM htype hc _ rfl S₁ S₂ rfl rfl
   have hcard1 : Nat.card ↥(W₁.subgroupOf M) = Nat.card ↥W₁ :=
-    natCard_subgroupOf_eq_of_le hc.le_M_W₁
+    LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₁
   have hcard2 : Nat.card ↥(W₂.subgroupOf M) = Nat.card ↥W₂ :=
-    natCard_subgroupOf_eq_of_le hc.le_M_W₂
+    LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₂
   have hS₁ind : S₁ ⊆ indFam (CFSG.FeitThompson.Prep06.derivedOf M)
       (Irr ↥(CFSG.FeitThompson.Prep06.derivedOf M) \ {1}) := by
     intro f hf
@@ -320,7 +322,7 @@ private theorem not_forall_isOrthogonal_sub_prodCharEtaColSum
   let τU := TypeVTwoFamilyJoining.subDadeHom (W₁ := W₁.subgroupOf M) (W₂ := W₂.subgroupOf M)
     hD (Set.union_subset hS₁ind hS₂ind) hAb
   have hU := isCoherent_union_of_isOrthogonal_prodCharEtaColSum (τ₁ := τ₁) (τ₂ := τ₂) (τU := τU)
-    (CrossedRowData.map_subtype_subgroupOf_sup hc.le_M_W₁ hc.le_M_W₂)
+    (map_sup_subgroupOf hc.le_M_W₁ hc.le_M_W₂)
     (Subgroup.map_subgroupOf_eq_of_le hc.le_M_W₁) (Subgroup.map_subgroupOf_eq_of_le hc.le_M_W₂)
     hodd hB hA hD (CrossedRowData.setOf_conj_eq_of_isWitnessedPConfiguration hc)
     (CrossedRowData.inter_eq_empty_of_isWitnessedPConfiguration hc) hWpair hω
@@ -403,7 +405,7 @@ private theorem principalRowProjection_of_mem
               (U ⊓ centralizer ((CFSG.FeitThompson.Prep06.hallCoreIn M : Subgroup G) : Set G))
                 : Subgroup G)).subgroupOf M) with hS₁def
   have hcard1 : Nat.card ↥(W₁.subgroupOf M) = Nat.card ↥W₁ :=
-    natCard_subgroupOf_eq_of_le hc.le_M_W₁
+    LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₁
   have hS₁ind : S₁ ⊆ indFam (CFSG.FeitThompson.Prep06.derivedOf M)
       (Irr ↥(CFSG.FeitThompson.Prep06.derivedOf M) \ {1}) := by
     intro f hf

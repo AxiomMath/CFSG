@@ -8,6 +8,8 @@ public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Vol2.Ch1Unique
 public import CFSG.Quasithin.Background.G2
 public import CFSG.Quasithin.Vol2.Ch1Faithful
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,36 +26,6 @@ open scoped Pointwise
         (∃ t ∈ TH, K₁.map (MulAut.conj t).toMonoidHom = K₂) ∧ oTwoUpper H = K₁ ⊔ K₂
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isSylowTwoOf_map_conj' {S H : Subgroup G} (hS : IsSylowTwoOf S H) (g : G) :
-    IsSylowTwoOf (S.map (MulAut.conj g).toMonoidHom) (H.map (MulAut.conj g).toMonoidHom) := by
-  rw [isSylowTwoOf_iff_maximal] at hS ⊢
-  obtain ⟨hSH, hS2, hmax⟩ := hS
-  refine ⟨map_conj_mono hSH g, hS2.map _, fun P hPH hP2 hSP => ?_⟩
-  have h1 : S ≤ P.map (MulAut.conj g⁻¹).toMonoidHom := by
-    have := map_conj_mono hSP g⁻¹
-    rwa [map_conj_inv_map_conj] at this
-  have h2 : P.map (MulAut.conj g⁻¹).toMonoidHom ≤ H := by
-    have := map_conj_mono hPH g⁻¹
-    rwa [map_conj_inv_map_conj] at this
-  have h3 := map_conj_mono (hmax _ h2 (hP2.map _) h1) g
-  rwa [map_conj_map_conj_inv] at h3
-
-theorem isSylowTwoOf_sup_of_inf {L S : Subgroup G} (hS2 : IsPGroup 2 S)
-    (hSL : S ≤ Subgroup.normalizer (L : Set G)) (hSyl : IsSylowTwoOf (S ⊓ L) L) :
-    IsSylowTwoOf S (L ⊔ S) := by
-  refine isSylowTwoOf_iff_maximal.mpr ⟨le_sup_right, hS2, fun P hP hP2 hSP x hx => ?_⟩
-  have hx' : x ∈ ((L : Set G) * (S : Set G)) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left L S hSL]
-    exact hP hx
-  obtain ⟨l, hl, s, hs, rfl⟩ := hx'
-  have hlP : l ∈ P := by
-    have := P.mul_mem hx (P.inv_mem (hSP hs))
-    simpa using this
-  have hlS : l ∈ S ⊓ L :=
-    (isSylowTwoOf_iff_maximal.mp hSyl).2.2 (P ⊓ L) inf_le_right (hP2.to_le inf_le_left)
-      (inf_le_inf_right L hSP) ⟨hlP, hl⟩
-  exact S.mul_mem hlS.1 hs
 
 omit [Finite G] in
 theorem le_inf_sup_of_le_normalizer {L S X : Subgroup G}
@@ -124,21 +96,6 @@ theorem isUniqueMaxOver_sup {L S : Subgroup G} (hSL : S ≤ Subgroup.normalizer 
     by_contra hKne
     exact (lt_irrefl _) (lt_of_lt_of_le hK (hkey K (le_sup_right.trans hK.le) hKle hKne))
 
-omit [Finite G] in
-theorem oTwoUpper_eq_bot_of_isPGroup {P : Subgroup G} (hP : IsPGroup 2 P) : oTwoUpper P = ⊥ := by
-  refine le_bot_iff.mp ((Subgroup.closure_le (⊥ : Subgroup G)).mpr fun x hx => ?_)
-  obtain ⟨k, hk⟩ := hP ⟨x, hx.1⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have hdvd : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  have hodd := hx.2
-  rw [hj] at hodd
-  have hj0 : j = 0 := by
-    by_contra hne
-    exact Nat.not_even_iff_odd.mpr hodd (Nat.even_pow.mpr ⟨even_two, hne⟩)
-  rw [hj0, pow_zero, orderOf_eq_one_iff] at hj
-  exact (Subgroup.mem_bot).mpr hj
-
 section Hyp501
 
 variable {T M L : Subgroup G} {n : ℕ} (h : Hyp5_0_1 G T M L n)
@@ -171,12 +128,12 @@ theorem hyp501_center_eq_bot : Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L) = �
 theorem hyp501_eq_of_subnormal {K : Subgroup G} (hKL : K ≤ L) (hK : IsSubnormal K L)
     (hK2 : K = oTwoUpper K) (hK1 : K ≠ ⊥) : K = L := by
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥L) with hπ
-  have hsub : (K.subgroupOf L).IsSubnormal := (isSubnormal_iff_subgroupOf hKL).mp hK
+  have hsub : (K.subgroupOf L).IsSubnormal := (IsSubnormal.iff_subgroupOf hKL).mp hK
   have hsubb : ((K.subgroupOf L).map π).IsSubnormal := by
     have := A3.subnormal_top_map (f := π) (QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥L))
-      (A3.subnormal_top_iff.mpr hsub)
-    exact A3.subnormal_top_iff.mp this
-  rcases A3.eq_top_or_le_center_of_subnormal h.isQuasisimple hsubb with htop | hcen
+      (IsSubnormal.top_iff.mpr hsub)
+    exact IsSubnormal.top_iff.mp this
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center h.isQuasisimple hsubb with htop | hcen
   ·
     have hKP : K ⊔ pCoreOf 2 L = L := by
       refine le_antisymm (_root_.sup_le hKL (pCoreOf_le 2 L)) fun x hx => ?_
@@ -220,7 +177,7 @@ theorem hyp501_eq_of_subnormal {K : Subgroup G} (hKL : K ≤ L) (hK : IsSubnorma
 
 theorem hyp501_block_eq {S K : Subgroup G} (hK : IsBlock2 (L ⊔ S) K) (hKL : K ≤ L) :
     K = L := by
-  have hKsub : IsSubnormal K (L ⊔ S) := (isSubnormal_iff_subgroupOf hK.2.1).mpr hK.2.2
+  have hKsub : IsSubnormal K (L ⊔ S) := (IsSubnormal.iff_subgroupOf hK.2.1).mpr hK.2.2
   have hKsubL : IsSubnormal K L := A3.subnormal_of_le_of_le hKsub hKL le_sup_left
   have hK2 : K = oTwoUpper K := by
     refine le_antisymm ?_ (oTwoUpper_le K)
@@ -257,7 +214,7 @@ theorem cond431_map_conj {M L S TH : Subgroup G} (hLM : M ≤ Subgroup.normalize
     Cond431 M L (S.map (MulAut.conj m).toMonoidHom) (TH.map (MulAut.conj m).toMonoidHom) := by
   obtain ⟨hS2, hSM, hTH, hSL, hU⟩ := hc
   have hmM : m ∈ Subgroup.normalizer (M : Set G) := Subgroup.le_normalizer hm
-  have hmL : (L.map (MulAut.conj m).toMonoidHom) = L := map_conj_eq_of_mem_normalizer (hLM hm)
+  have hmL : (L.map (MulAut.conj m).toMonoidHom) = L := map_conj_eq_self (hLM hm)
   refine ⟨hS2.map _, (map_conj_mono hSM m).trans (map_conj_le_of_mem_normalizer hmM), ?_, ?_, ?_⟩
   · rw [← map_conj_inf_normalizer hm]
     exact isSylowTwoOf_map_conj' hTH m
@@ -275,7 +232,7 @@ theorem normalizer_map_conj_le_iff {M S : Subgroup G} {m : G} (hm : m ∈ M) :
   constructor
   · intro h
     have h1 := map_conj_mono h m⁻¹
-    rwa [map_conj_inv_map_conj, map_conj_eq_of_mem_normalizer (inv_mem hmM)] at h1
+    rwa [StandardType.ggQ2s08t1c_map_conj_map_conj_inv, map_conj_eq_self (inv_mem hmM)] at h1
   · intro h
     exact (map_conj_mono h m).trans (map_conj_le_of_mem_normalizer hmM)
 
@@ -291,7 +248,7 @@ theorem lemma_4_3_1 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) {T M L : Sub
   obtain ⟨⟨S₀, T₀⟩, h₀, hmax₀⟩ := Set.exists_max_image 𝒞 (fun p => Nat.card p.2)
     (Set.toFinite _) ⟨(S, TH), ⟨hS2, hSM, hTH, hSL, hU⟩, hcon⟩
   have hTM : IsSylowTwoOf T M := h.isSylowTwoOf h.T_le
-  obtain ⟨P, hP, hT₀P⟩ := exists_isSylowTwoOf_ge (h₀.1.2.2.1.1.trans inf_le_left)
+  obtain ⟨P, hP, hT₀P⟩ := Loc442Q.exists_sylowTwo_ge (h₀.1.2.2.1.1.trans inf_le_left)
     h₀.1.2.2.1.2.1
   obtain ⟨c, hc, hcP⟩ := exists_conj_of_isSylowTwoOf hTM hP
   have hm : c⁻¹ ∈ M := M.inv_mem hc
@@ -305,7 +262,7 @@ theorem lemma_4_3_1 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) {T M L : Sub
   have hmax₁ : ∀ p ∈ 𝒞, Nat.card p.2 ≤ Nat.card T₁ := fun p hp => hcard₁ ▸ hmax₀ p hp
   have hT₁T : T₁ ≤ T := by
     intro x hx
-    rw [hT₁, mem_map_conj_iff, inv_inv] at hx
+    rw [hT₁, mem_conj_map, inv_inv] at hx
     have := (hcP _).mp (hT₀P hx)
     simpa [mul_assoc] using this
   obtain ⟨hS₁2, hS₁M, hT₁s, hS₁L, hU₁⟩ := hc₁
@@ -327,15 +284,15 @@ theorem lemma_4_3_1 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) {T M L : Sub
   have hT₁syl : IsSylowTwoOf T₁ (Subgroup.normalizer (S₁ : Set G)) := by
     by_cases hT₁eq : T₁ = T
     · rw [hT₁eq]
-      exact isSylowTwoOf_of_le h.sylow (hT₁eq ▸ hT₁N)
+      exact isSylowTwoOf_of_isSylowTwo h.sylow (hT₁eq ▸ hT₁N)
     have hlt : T₁ < T := lt_of_le_of_ne hT₁T hT₁eq
     have hNT₁ : Subgroup.normalizer (T₁ : Set G) ≤ M := by
       by_contra hn
       have hX : T ⊓ Subgroup.normalizer (T₁ : Set G) ≤ M ⊓ Subgroup.normalizer (T₁ : Set G) :=
         inf_le_inf_right _ h.T_le
-      obtain ⟨T₂, hT₂, hXT₂⟩ := exists_isSylowTwoOf_ge hX (h.sylow.1.to_le inf_le_left)
+      obtain ⟨T₂, hT₂, hXT₂⟩ := Loc442Q.exists_sylowTwo_ge hX (h.sylow.1.to_le inf_le_left)
       have hT₁T₂ : T₁ < T₂ := by
-        obtain ⟨y, hyT, hyN, hyT₁⟩ := exists_mem_normalizer_not_mem h.sylow.1 hlt
+        obtain ⟨y, hyT, hyN, hyT₁⟩ := exists_mem_normalizer_ssub_twoGroup h.sylow.1 hlt
         refine lt_of_le_of_ne ((le_inf hT₁T Subgroup.le_normalizer).trans hXT₂) fun e => ?_
         exact hyT₁ (e ▸ hXT₂ ⟨hyT, hyN⟩)
       have hc₂ : Cond431 M L T₁ T₂ := by
@@ -345,7 +302,7 @@ theorem lemma_4_3_1 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) {T M L : Sub
       exact absurd this (not_le.mpr (Subgroup.card_lt_of_lt hT₁T₂))
     refine isSylowTwoOf_iff_maximal.mpr ⟨hT₁N, hT₁2, fun Q hQ hQ2 hT₁Q => ?_⟩
     by_contra hQT₁
-    obtain ⟨y, hyQ, hyN, hyT₁⟩ := exists_mem_normalizer_not_mem hQ2
+    obtain ⟨y, hyQ, hyN, hyT₁⟩ := exists_mem_normalizer_ssub_twoGroup hQ2
       (lt_of_le_of_ne hT₁Q fun e => hQT₁ (e ▸ le_rfl))
     have hyM : y ∈ M := hNT₁ hyN
     have hsub : T₁ ⊔ Subgroup.zpowers y ≤ M ⊓ Subgroup.normalizer (S₁ : Set G) :=
@@ -363,7 +320,7 @@ theorem lemma_4_3_1 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) {T M L : Sub
   have hS₁1 : S₁ ≠ ⊥ := by
     intro h0
     apply (hyp501_pCoreOf_ne_bot h)
-    have := pCoreOf_two_le_of_isSylowTwoOf hS₁L
+    have := F53Push.pCoreOf_le_of_sylow hS₁L
     rw [h0, bot_inf_eq] at this
     exact le_bot_iff.mp this
   have hO2U : oTwoUpper (L ⊔ T₁) = L :=
@@ -373,14 +330,14 @@ theorem lemma_4_3_1 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) {T M L : Sub
       isSQTKSub_of_inH h.qtke h.simple h.nonabelian (T := Subgroup.normalizer (S₁ : Set G))
         ⟨le_rfl, ?_⟩,
       Vol2Native.L239.charTwo_sup_of_le_normalizer (hyp501_charTwo h) hT₁2 hT₁L,
-      isSylowTwoOf_sup_of_inf hT₁2 hT₁L hT₁Lsyl,
+      C24Pf.isSylowTwoOf_sup hT₁2 hT₁L hT₁Lsyl,
       ⟨_, isUniqueMaxOver_sup hT₁L (by rw [hT₁Leq]; exact h.rankOneAt hR)⟩,
       hS₁T₁, hT₁N, ?_, le_rfl⟩
     · intro h0
       apply hS₁1
       exact le_bot_iff.mp (h0 ▸ le_pCoreOf_normalizer 2 S₁ hS₁2)
     · rw [hO2U]
-      exact isSylowTwoOf_sup_of_inf hS₁2 (hS₁M.trans h.normal) hS₁L
+      exact C24Pf.isSylowTwoOf_sup hS₁2 (hS₁M.trans h.normal) hS₁L
   by_cases hNC : ∃ X : Subgroup G, X ≤ S₁ ∧ X ≠ ⊥ ∧
       L ⊔ T₁ ≤ Subgroup.normalizer (X : Set G) ∧
       Subgroup.normalizer (S₁ : Set G) ≤ Subgroup.normalizer (X : Set G)

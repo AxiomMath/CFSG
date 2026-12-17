@@ -101,7 +101,7 @@ theorem false_of_uniqueMax_tits
     let N₀ : Subgroup ↥L := titsLineStab.map eL.symm.toMonoidHom
     have h0 : TwoParLat ↥L T₀ H₀ N₀ := by
       simpa [T₀, H₀, N₀] using twoParLat_map eL.symm twoParLat_tits
-    obtain ⟨g, hg⟩ := exists_conj_of_sylowTwo h0.sylow hSL
+    obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq h0.sylow hSL
     let P₁ : Subgroup ↥L := H₀.map (MulAut.conj g).toMonoidHom
     let P₂ : Subgroup ↥L := N₀.map (MulAut.conj g).toMonoidHom
     have hLat : TwoParLat ↥L S_L P₁ P₂ := by

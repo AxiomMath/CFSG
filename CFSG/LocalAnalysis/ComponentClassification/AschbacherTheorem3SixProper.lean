@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixStrong
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightBenderCase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,13 +29,13 @@ theorem exists_odd_ext {G T N : Subgroup X} (hGn : G.Normal) (hNn : N.Normal) (h
   set Kb : Subgroup (X ⧸ N) := (CFSG.oddCore (G.map π)).map (G.map π).subtype with hKb
   have hKbodd : Odd (Nat.card Kb) := by
     rw [hKb, Subgroup.card_map_of_injective (G.map π).subtype_injective]
-    exact odd_card_oddCore _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have hKbn : Kb.Normal := by
     have : (CFSG.oddCore (G.map π)).Characteristic := OddCore.characteristic _
     have hGbn : (G.map π).Normal := hGn.map π (QuotientGroup.mk'_surjective N)
     rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]
     intro y _
-    exact mem_normalizer_map_of_characteristic _ (by
+    exact mem_normalizer_map_subtype_of_characteristic _ (by
       rw [Subgroup.normalizer_eq_top]; exact Subgroup.mem_top y)
   refine ⟨Kb.comap π, fun z hz => ?_, ?_, hKbn.comap π, ?_, ?_, ?_⟩
   · show π z ∈ Kb
@@ -228,7 +231,7 @@ theorem not_le_centralizer_normalClosure (c : Conf46 G T S Q H g) (htop : G ⊔ 
     (SetLike.coe_subset_coe.mpr ((omegaOne_le _).trans inf_le_right))
   have hMN : ∀ x : X, x ∈ Subgroup.normalizer (M : Set X) := fun x => by
     rw [Subgroup.normalizer_eq_top]; exact Subgroup.mem_top x
-  have hMS : M ≤ S := le_of_isSylowOf_of_le_normalizer c.sylowFrame.sylow hM2
+  have hMS : M ≤ S := FourEight.le_of_isSylowOf_of_normal c.sylowFrame.sylow hM2
     (hMG.trans le_sup_left) (fun x _ => hMN x)
   exact hnn M Subgroup.le_normalClosure (le_inf hMS hMG) (fun x _ => hMN x)
 
@@ -260,7 +263,7 @@ theorem bender_of_lt (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) (hO : CFSG.
     have hZC : Z₁ ≤ Subgroup.centralizer (M : Set X) :=
       (omegaOne_le _).trans (inf_le_left.trans (sup_le hTC hTgC))
     exact Subgroup.normalClosure_le_normal (SetLike.coe_subset_coe.mpr hZC)
-  · have hBM : ⁅T, M⁆ = M := le_antisymm (commutator_le_of_le_normalizer hTM) hMB
+  · have hBM : ⁅T, M⁆ = M := le_antisymm (commutator_le_right_of_le_normalizer hTM) hMB
     obtain ⟨n, hcc, hAB, hAcomm, hAel, hAcard, hBen, hTel, hTcard, -, hTA⟩ := hB
     rw [hBM] at hcc hAB hAcomm hBen hZB
     have hAC : pCoreOf 2 (conjugateClosure M T) ≤ Subgroup.centralizer (M : Set X) :=

@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.GLnTwoSplitting.Extension
 public import CFSG.GroupTheory.GLnTwoSplitting.Frame
 public import CFSG.GroupTheory.GLnTwoSplitting.FirstCohomology
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 
 public section
 
@@ -50,7 +52,7 @@ theorem ι_conj_of_lift {e₀ : E} {ψ : Dual (ZMod 2) E} (hψ : ψ e₀ = 0) {a
     group
   rw [h1, X.conj_ι', ha,
     show (LinearEquiv.transvection hψ).symm = LinearEquiv.transvection hψ from
-      transvection_inv hψ, mul_assoc, ← X.ι_add, transvection_apply, add_comm v, add_assoc,
+      GF2Type.Smith1979.Case2.Sp.transvection_inv hψ, mul_assoc, ← X.ι_add, transvection_apply, add_comm v, add_assoc,
     two_add_self, add_zero]
 
 theorem eqMod_ι_conj {e₀ : E} {ψ : Dual (ZMod 2) E} (hψ : ψ e₀ = 0) {a : G}
@@ -229,7 +231,7 @@ theorem exists_colCoeff {a : G}
       rw [this]
       exact smul_mem _ _ (mem_span_singleton_self _)
     by_contra hχz
-    rw [zmod_two_eq_one_of_ne_zero hχz, one_smul] at h4
+    rw [zmod_two_eq_one hχz, one_smul] at h4
     exact F.notMem_span_e₀_of_mem_E' hkE hk0 h4
   refine ⟨c, fun g hg => ?_⟩
   obtain ⟨v, hv⟩ := X.exists_eq_mul_ι (g := g₀) (g' := g) (by rw [hg, hg₀])
@@ -252,7 +254,7 @@ theorem ColCoeff.unique {a : G} {k : E} (hkE : k ∈ F.E') (hk0 : k ≠ 0) {c c'
     rw [add_smul, two_add_eq_iff.1 h1]
     calc c' • k + y' + y + c' • k = y + y' + (c' • k + c' • k) := by abel
       _ = _ := by rw [two_add_self, add_zero]
-  have h3 : c + c' = 1 := zmod_two_eq_one_of_ne_zero fun h => hne
+  have h3 : c + c' = 1 := zmod_two_eq_one fun h => hne
     ((two_add_eq_iff.1 h).trans (zero_add c'))
   rw [h3, one_smul] at h2
   exact F.notMem_span_e₀_of_mem_E' hkE hk0 (h2 ▸ add_mem hy hy')
@@ -333,7 +335,7 @@ theorem exists_isCanonical_of_frame (hE : 6 ≤ finrank (ZMod 2) E) :
       rw [map_add, map_add, map_smul, map_smul, map_smul, F.proj_e₀, F.proj_u,
         F.proj_of_mem hk₀E, F.proj_of_mem (add_mem hk₀E hkE), smul_zero, smul_zero, zero_add,
         zero_add] at h1
-      rcases zmod_two_eq_zero_or_one γ with rfl | rfl
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one γ with rfl | rfl
       · rw [zero_smul] at h1
         exact hk₀0 h1
       · rw [one_smul] at h1
@@ -353,7 +355,7 @@ theorem exists_isCanonical_of_frame (hE : 6 ≤ finrank (ZMod 2) E) :
     intro b hb hk g hg
     obtain ⟨v, rfl⟩ := (X.ker_iff g).1 (by rw [hg, transvection_eq_one])
     exact X.eqMod_ι_conj F.ψ_e₀ hb v
-  rcases zmod_two_eq_zero_or_one c with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · refine ⟨a, X.isCanonical_of_frame F (by omega) ha (fun k hk hkE g hg => ?_) hL⟩
     by_cases hk0 : k = 0
     · subst hk0

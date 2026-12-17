@@ -124,7 +124,7 @@ theorem exists_corr_commuting3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
       Set.ncard {N : Subgroup G | N ∈ centralizingMembers Ω {x} ∧ Commutes N J} := by
   have hall : ∀ N ∈ centralizingMembers Ω {x}, N ∈ compMembers3 Ω x D i := by
     intro N hN
-    obtain ⟨j, hj⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨N, hN, rfl⟩)
+    obtain ⟨j, hj⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨N, hN, rfl⟩)
     exact ⟨hN, hone j ▸ hj⟩
   obtain ⟨R₀, hR₀⟩ := exists_corr_left3 hΩ hex hP1 hO3 D (hall J hJ)
   refine ⟨R₀, hR₀.2.1, hR₀, ?_⟩
@@ -158,7 +158,7 @@ theorem exists_three_fund3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
       B ≠ C ∧ Commutes A B ∧ Commutes A C ∧ Commutes B C := by
   have hall : ∀ N ∈ centralizingMembers Ω {x}, N ∈ compMembers3 Ω x D i := by
     intro N hN
-    obtain ⟨j, hj⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨N, hN, rfl⟩)
+    obtain ⟨j, hj⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨N, hN, rfl⟩)
     exact ⟨hN, hone j ▸ hj⟩
   obtain ⟨A, hA⟩ := exists_corr_left3 hΩ hex hP1 hO3 D (hall J₁ h₁)
   obtain ⟨B, hB⟩ := exists_corr_left3 hΩ hex hP1 hO3 D (hall J₂ h₂)

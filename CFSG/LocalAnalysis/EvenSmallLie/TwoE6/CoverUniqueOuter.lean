@@ -8,6 +8,7 @@ public import CFSG.LieType.Chevalley.C2E6ExactRootRestrictions
 public import CFSG.LieType.Chevalley.C2E6StandardFixedBorelOrder
 public import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
 public import CFSG.LieType.Chevalley.GraphFixedParabolicLevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,19 +20,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open scoped Pointwise
 
 local notation "C₀" => graphFixedRootGroup TwistTag.E6 K barHom
-
-theorem map_conj_eq_of_mem_normalizer {G : Type*} [Group G] {H : Subgroup G} {c : G}
-    (hc : c ∈ normalizer (H : Set G)) : H.map (MulAut.conj c).toMonoidHom = H := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact (mem_normalizer_iff.1 hc x).1 hx
-  · intro hy
-    refine ⟨c⁻¹ * y * c, ?_, ?_⟩
-    · have h := (mem_normalizer_iff.1 (inv_mem hc) y).1 hy
-      rwa [inv_inv] at h
-    · change c * (c⁻¹ * y * c) * c⁻¹ = y
-      group
 
 theorem card_le_card_of_ker_le {O A : Type*} [Group O] [Finite O] [Group A] [Finite A]
     (Θ : O →* A) {D : Subgroup O} (hD : Θ.ker ≤ D) (hD3 : Nat.card D ≤ 3) {d : O} (hdD : d ∈ D)
@@ -150,10 +138,10 @@ theorem exists_diagParam_ne_one_mem_inner :
     rwa [stdTorus0_eq_stdTorus] at h
   have hA : MulAut.conj t₀ ∈ graphFixedUnipotentStabilizer TwistTag.E6 K barHom := by
     refine ⟨?_, ?_⟩
-    · rw [map_conj_subgroupOf (graphFixedPosUnipotent_le_graphFixedRootGroup _ _ _) t₀,
-        map_conj_eq_of_mem_normalizer (graphFixedRootTorus_le_normalizer_graphFixedPosUnipotent hT)]
-    · rw [map_conj_subgroupOf (graphFixedNegUnipotent_le_graphFixedRootGroup _ _ _) t₀,
-        map_conj_eq_of_mem_normalizer (graphFixedRootTorus_le_normalizer_graphFixedNegUnipotent hT)]
+    · rw [Timmesfeld.Bridge.map_conj_subgroupOf_eq (graphFixedPosUnipotent_le_graphFixedRootGroup _ _ _) t₀,
+        map_conj_eq_of_mem_normalizer' (graphFixedRootTorus_le_normalizer_graphFixedPosUnipotent hT)]
+    · rw [Timmesfeld.Bridge.map_conj_subgroupOf_eq (graphFixedNegUnipotent_le_graphFixedRootGroup _ _ _) t₀,
+        map_conj_eq_of_mem_normalizer' (graphFixedRootTorus_le_normalizer_graphFixedNegUnipotent hT)]
   obtain ⟨w, hw⟩ := exists_conj_eq_compatDiagAutHom barHom_surjective hA
   refine ⟨w, fun h1 => ?_, ⟨t₀, hw⟩⟩
   rw [h1, map_one] at hw

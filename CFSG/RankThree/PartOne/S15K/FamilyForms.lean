@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.WeirSylow.OrthogonalTypes
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -259,15 +260,6 @@ variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V
   [FiniteDimensional K V] {Q : QuadraticForm K V}
 
 omit [Finite K] [FiniteDimensional K V] in
-theorem polarBilin_comp_subtype_nondegenerate {P : Submodule K V}
-    (hPn : ∀ v ∈ P, (∀ u ∈ P, QuadraticMap.polar Q v u = 0) → v = 0) :
-    (polarBilin (Q.comp P.subtype)).Nondegenerate := by
-  have hsep : ∀ x : P, (∀ y : P, QuadraticMap.polar (Q.comp P.subtype) x y = 0) → x = 0 := by
-    intro x hx
-    exact Subtype.ext (hPn x x.2 fun u hu => hx ⟨u, hu⟩)
-  exact ⟨hsep, fun y hy => hsep y fun x => by rw [QuadraticMap.polar_comm]; exact hy x⟩
-
-omit [Finite K] [FiniteDimensional K V] in
 theorem not_isPlusType_of_aniso_plane {P : Submodule K V} (hP : finrank K P = 2)
     (hPa : ∀ v ∈ P, Q v = 0 → v = 0) : ¬ IsPlusType (Q.comp P.subtype) := by
   rintro ⟨W, hW, hWs⟩
@@ -288,8 +280,8 @@ theorem exists_totSing_of_two_aniso {P P' : Submodule K V} (hP : finrank K P = 2
     (horth : ∀ u ∈ P, ∀ w ∈ P', QuadraticMap.polar Q u w = 0) :
     ∃ T : Submodule K V, T ≤ P ⊔ P' ∧ finrank K T = 2 ∧ ∀ t ∈ T, Q t = 0 := by
   classical
-  have hQP := polarBilin_comp_subtype_nondegenerate hPn
-  have hQP' := polarBilin_comp_subtype_nondegenerate hP'n
+  have hQP := LocalAnalysis.GLTheoremA.KD264Lie.KD4.nondeg_comp_subtype' hPn
+  have hQP' := LocalAnalysis.GLTheoremA.KD264Lie.KD4.nondeg_comp_subtype' hP'n
   have hnp := not_isPlusType_of_aniso_plane hP hPa
   have hnp' := not_isPlusType_of_aniso_plane hP' hP'a
   rcases exists_isometry_quadPlus_or_quadMinus (Q.comp P.subtype) hQP (n := 1) le_rfl (by omega) with

@@ -53,7 +53,7 @@ theorem conj_cm_mem_rootSpan {S : Set (Fin Tag.E6.rank → ℤ)} (hS : ∀ α �
   have hS' : ∀ α ∈ (fun γ => w • γ) '' S, IsRoot Tag.E6 α := by
     rintro _ ⟨γ, hγ, rfl⟩
     exact IsRoot.smul (hS γ hγ) w
-  have hn := CFSG.RankThree.Classical2.torusGroup_le_normalizer_rootSpan (Ω := Ω) hS' hc
+  have hn := Solomon.Coordinator.ChevQ.E6Three.torusGroup_le_normalizer_rootSpan_e6 (Ω := Ω) hS' hc
   have := (Subgroup.mem_normalizer_iff.1 hn _).1 h1
   have e : c * canonicalRep (coxeterSystem Tag.E6) Ω w * v *
         (c * canonicalRep (coxeterSystem Tag.E6) Ω w)⁻¹ =
@@ -100,7 +100,7 @@ theorem frameBlock_mem_rootSpan_block {ψ : Fin 3 → SL(3, Ω) →* adjointGrou
     change ((ψ i (CFSG.LieType.Steinberg.SL.x 2 Ω γ c) : adjointGroup Tag.E6 Ω) :
       ModGL Tag.E6 Ω) ∈ _
     rw [hψ i γ hγ c]
-    exact rootSubgroup_le_rootSpan (e6A2Frame_mem_block i hγ)
+    exact Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (e6A2Frame_mem_block i hγ)
       (Subgroup.subset_closure (Set.mem_range_self _))
   have hT : ∀ X ∈ CFSG.LinearGroups.elementarySet 3 Ω, frameBlock ψ i X ∈
       rootSpan Tag.E6 Ω (e6BlockRoots i) := by

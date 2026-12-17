@@ -5,6 +5,12 @@ public import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.Mathlib.GroupTheory.PermCommute
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79KStmt
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79Quo
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
 
 @[expose] public section
 
@@ -41,10 +47,6 @@ theorem prop2OneAt_iff (G : Type) [Group G] [Finite G] :
     exact h b t c J ⟨hb, ht, htb, hJ, hJb, hJt, hNJ, hN, hc, hcord, hNc, hno, hweak⟩
 
 section Perm3
-
-theorem perm3_normal : ∀ x : Perm (Fin 3), x ≠ 1 →
-    ∃ σ : Perm (Fin 3), x * (σ * x * σ⁻¹) ≠ 1 ∧ (x * (σ * x * σ⁻¹)) ^ 3 = 1 := by
-  decide +kernel
 
 end Perm3
 
@@ -94,7 +96,7 @@ theorem FS79Hyp1.eq_bot_of_normal_in_J (h : FS79Hyp1 b t c J) {X : Subgroup G} (
     apply hx1
     have := e.injective (h1.trans (map_one e).symm)
     simpa using congrArg Subtype.val this
-  obtain ⟨σ, hσ1, hσ3⟩ := perm3_normal _ hxne
+  obtain ⟨σ, hσ1, hσ3⟩ := exists_conj_mul_order_three _ hxne
   obtain ⟨j, hj⟩ := e.surjective σ
   set y : G := x * ((j : G) * x * (j : G)⁻¹) with hy
   have hyX : y ∈ X := X.mul_mem hx (hXn j j.2 x hx)
@@ -170,14 +172,14 @@ theorem FS79Hyp1.K_comm_J (h : FS79Hyp1 b t c J) {k j : G}
     refine h.eq_bot_of_normal_in_J inf_le_left ?_ ?_
     · intro j' hj' x hx
       exact ⟨J.mul_mem (J.mul_mem hj' hx.1) (J.inv_mem hj'),
-        L14.Opp_conj_mem (h.J_le_Nor hj') hx.2⟩
+        FF79.m42_Opp_conj_mem (h.J_le_Nor hj') hx.2⟩
     · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right)
         (L14.Opp_coprime 3 _)
   have hmem : k * j * k⁻¹ * j⁻¹ ∈ J ⊓ K := by
     constructor
     · have h1 : k * j * k⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp (h.N_le_NJ (hKN hk)) j).mp hj
       exact J.mul_mem h1 (J.inv_mem hj)
-    · have h2 : j * k⁻¹ * j⁻¹ ∈ K := L14.Opp_conj_mem (h.J_le_Nor hj) (K.inv_mem hk)
+    · have h2 : j * k⁻¹ * j⁻¹ ∈ K := FF79.m42_Opp_conj_mem (h.J_le_Nor hj) (K.inv_mem hk)
       have : k * j * k⁻¹ * j⁻¹ = k * (j * k⁻¹ * j⁻¹) := by group
       rw [this]
       exact K.mul_mem hk h2
@@ -191,7 +193,7 @@ theorem FS79Hyp1.K_cen_b (h : FS79Hyp1 b t c J) {k : G}
   have hkN : k ∈ Nor (Subgroup.zpowers b) := L14.Opp_le 3 _ hk
   have h1 : k * b * k⁻¹ = b := by
     refine conj_eq_of_coprime_normal (X := Nor (Subgroup.zpowers b))
-      (Q := Opp 3 (Nor (Subgroup.zpowers b))) (fun g hg q hq => L14.Opp_conj_mem hg hq)
+      (Q := Opp 3 (Nor (Subgroup.zpowers b))) (fun g hg q hq => FF79.m42_Opp_conj_mem hg hq)
       (L14.Opp_coprime 3 _) (mem_Nor_self b) h.b_pow_three h.b_ne_one hk ?_
     exact (Subgroup.mem_normalizer_iff.mp hkN b).mp (Subgroup.mem_zpowers b)
   calc k * b = (k * b * k⁻¹) * k := by group
@@ -290,7 +292,7 @@ theorem pgroup_le_cen_gen {b : G} (hb : orderOf b = 3)
   have hb3 : b ^ 3 = 1 := by
     rw [← hb]
     exact pow_orderOf_eq_one b
-  rcases eq_or_inv_of_mem_zpowers_of_pow_three hb3 hb_ne_one hy_mem hy_ne_one with hyb | hybinv
+  rcases zpowers_three_cases hb3 hb_ne_one hy_mem hy_ne_one with hyb | hybinv
   · exact hgneH hyb
   ·
     obtain ⟨k, hk⟩ := hS.exists_pow_pow_eq_one g
@@ -355,18 +357,6 @@ theorem FS79Hyp1.mem_zpowers_of_comm (h : FS79Hyp1 b t c J) {y : G}
     have hdvd : orderOf b ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr hb2
     rw [h.ord_b] at hdvd
     norm_num at hdvd
-
-omit [Finite G] in
-theorem eq_one_of_pow_three_pow {S : Subgroup G} (hS : Nat.Coprime 3 (Nat.card S)) {x : G}
-    (hx : x ∈ S) {m : ℕ} (h : x ^ (3 ^ m) = 1) : x = 1 := by
-  have h1 : orderOf (⟨x, hx⟩ : ↥S) ∣ 3 ^ m :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using h))
-  have h2 : orderOf (⟨x, hx⟩ : ↥S) ∣ Nat.card S := orderOf_dvd_natCard _
-  have h3 : Nat.Coprime (orderOf (⟨x, hx⟩ : ↥S)) (3 ^ m) :=
-    Nat.Coprime.pow_right m (Nat.Coprime.coprime_dvd_left h2 hS.symm)
-  have h4 : orderOf (⟨x, hx⟩ : ↥S) = 1 := Nat.eq_one_of_dvd_coprimes h3 (dvd_refl _) h1
-  have := orderOf_eq_one_iff.1 h4
-  simpa using congrArg Subtype.val this
 
 omit [Finite G] in
 theorem FS79Hyp1.J_center (h : FS79Hyp1 b t c J) {x : G} (hx : x ∈ J)
@@ -434,12 +424,6 @@ theorem FS79Hyp1.K_inf_E₀ (h : FS79Hyp1 b t c J) :
   exact Subgroup.one_mem _
 
 omit [Finite G] in
-theorem closure_pair_eq_sup (x y : G) :
-    Subgroup.closure ({x, y} : Set G) = Subgroup.zpowers x ⊔ Subgroup.zpowers y := by
-  rw [Subgroup.zpowers_eq_closure x, Subgroup.zpowers_eq_closure y, ← Subgroup.closure_union]
-  congr 1
-
-omit [Finite G] in
 theorem FS79Hyp1.B_comm (h : FS79Hyp1 b t c J) {u v : G}
     (hu : u ∈ Subgroup.closure ({b, c} : Set G)) (hv : v ∈ Subgroup.closure ({b, c} : Set G)) :
     u * v = v * u := by
@@ -449,7 +433,7 @@ theorem FS79Hyp1.B_comm (h : FS79Hyp1 b t c J) {u v : G}
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     exact Commute.zpow_zpow hbc i j
-  rw [closure_pair_eq_sup] at hu hv
+  rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers] at hu hv
   obtain ⟨a, ha, x, hx, rfl⟩ := (CFSG.mem_sup_of_commute hcomm).mp hu
   obtain ⟨a', ha', x', hx', rfl⟩ := (CFSG.mem_sup_of_commute hcomm).mp hv
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
@@ -478,7 +462,7 @@ theorem FS79Hyp1.card_B (h : FS79Hyp1 b t c J) :
   have hdisj : Subgroup.zpowers b ⊓ Subgroup.zpowers c = ⊥ := by
     rw [eq_bot_iff, ← h.zpowers_inf_J]
     exact inf_le_inf_left _ (Subgroup.zpowers_le.mpr h.c_mem)
-  rw [closure_pair_eq_sup, CFSG.card_sup_eq_mul_of_commute _ _ hcomm hdisj, Nat.card_zpowers,
+  rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, CFSG.card_sup_eq_mul_of_commute _ _ hcomm hdisj, Nat.card_zpowers,
     Nat.card_zpowers, h.ord_b, h.ord_c]
 
 omit [Finite G] in
@@ -486,16 +470,8 @@ theorem FS79Hyp1.B_le_cen_b (h : FS79Hyp1 b t c J) :
     Subgroup.closure ({b, c} : Set G) ≤ Cen b := by
   intro u hu
   refine Subgroup.mem_centralizer_singleton_iff.mpr (h.B_comm hu ?_)
-  rw [closure_pair_eq_sup]
+  rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]
   exact Subgroup.mem_sup_left (Subgroup.mem_zpowers b)
-
-omit [Finite G] in
-theorem FS79Hyp1.b_mem_B (b c : G) : b ∈ Subgroup.closure ({b, c} : Set G) :=
-  Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-theorem FS79Hyp1.c_mem_B (b c : G) : c ∈ Subgroup.closure ({b, c} : Set G) :=
-  Subgroup.subset_closure (by simp)
 
 theorem FS79Hyp1.pgroup_le_E₀ (h : FS79Hyp1 b t c J) {P : Subgroup G} (hP : IsPGroup 3 P)
     (hbP : b ∈ P) : P ≤ Subgroup.zpowers b ⊔ J := by
@@ -549,7 +525,7 @@ theorem FS79Hyp1.isSylowOf_B_top (h : FS79Hyp1 b t c J) :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨P, hBP⟩ := h.isPGroup_B.exists_le_sylow
   have hPp : IsPGroup 3 (P : Subgroup G) := P.isPGroup
-  have hbP : b ∈ (P : Subgroup G) := hBP (FS79Hyp1.b_mem_B b c)
+  have hbP : b ∈ (P : Subgroup G) := hBP (b_mem_B b c)
   have hPE := h.pgroup_le_E₀ hPp hbP
   have hdvd : Nat.card (P : Subgroup G) ∣ 18 := by
     have := Subgroup.card_dvd_of_le hPE
@@ -575,7 +551,7 @@ theorem FS79Hyp1.isSylowOf_B_top (h : FS79Hyp1 b t c J) :
 theorem FS79Hyp1.mem_Nor_of_conj_b (h : FS79Hyp1 b t c J) {g : G}
     (hg : g * b * g⁻¹ ∈ Subgroup.closure ({b, c} : Set G)) :
     g ∈ Nor (Subgroup.zpowers b) :=
-  h.mem_Nor_of_conj_pgroup h.isPGroup_B (FS79Hyp1.b_mem_B b c) hg
+  h.mem_Nor_of_conj_pgroup h.isPGroup_B (b_mem_B b c) hg
 
 theorem odd_Opp_of_no_two_sub {N A : Subgroup G} (hAN : A ≤ N) (hA : IsPGroup 3 A)
     (hno : ∀ R : Subgroup G, IsPGroup 2 R → A ≤ Nor R → R = ⊥) :
@@ -592,7 +568,7 @@ theorem odd_Opp_of_no_two_sub {N A : Subgroup G} (hAN : A ≤ N) (hA : IsPGroup 
   have hAO : A ≤ Subgroup.normalizer (O : Set G) := by
     rw [Subgroup.le_normalizer_iff]
     intro a ha z hz
-    exact L14.Opp_conj_mem (hAN ha) hz
+    exact FF79.m42_Opp_conj_mem (hAN ha) hz
   obtain ⟨R, hRsyl, -, hAR⟩ := CFSG.ABGLocalTools.exists_invariant_isSylowOf_ge_of_coprime
     (q := 3) (r := 2) (A := A) (K := O) (P := ⊥) Nat.prime_three Nat.prime_two hA hAO h3dvd
     bot_le IsPGroup.of_bot Subgroup.le_normalizer_of_normal

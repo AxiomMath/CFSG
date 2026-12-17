@@ -25,16 +25,16 @@ theorem dihedral_or_semidihedral_of_no_normal_four {P : Type} [Group P] [Finite 
   have hcosQ : ∀ g : Q, g ∈ zpowers a' ∨ y'⁻¹ * g ∈ zpowers a' := by
     intro g
     rcases hcos g g.2 with h | h
-    · exact Or.inl (mem_zpowers_subtype.mpr (by rw [ha']; exact h))
-    · refine Or.inr (mem_zpowers_subtype.mpr ?_)
+    · exact Or.inl (OddStandard.ChengHeld.mem_zpowers_sub_iff.mpr (by rw [ha']; exact h))
+    · refine Or.inr (OddStandard.ChengHeld.mem_zpowers_sub_iff.mpr ?_)
       rw [ha']
       simpa [hy'] using h
   have hy2Q : y' * y' ∈ zpowers a' :=
-    mem_zpowers_subtype.mpr (by rw [ha']; simpa [hy'] using hy2)
+    OddStandard.ChengHeld.mem_zpowers_sub_iff.mpr (by rw [ha']; simpa [hy'] using hy2)
   have hyQ' : y' ∉ zpowers a' := by
     intro h
     apply hyA
-    have h1 := mem_zpowers_subtype.mp h
+    have h1 := OddStandard.ChengHeld.mem_zpowers_sub_iff.mp h
     rw [ha', hy'] at h1
     exact h1
   have hordQ : orderOf a' = 2 ^ k := by
@@ -58,7 +58,7 @@ theorem dihedral_or_semidihedral_of_no_normal_four {P : Type} [Group P] [Finite 
   have hE₀2 : ∀ x ∈ E₀.subgroupOf Q, x * x = 1 := by
     intro x hx
     apply Subtype.ext
-    have := (isElemAbelian_iff.mp hE₀).2 x.1 (Subgroup.mem_subgroupOf.mp hx)
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE₀).2 x.1 (Subgroup.mem_subgroupOf.mp hx)
     simpa [pow_two] using this
   have hE₀card : Nat.card (E₀.subgroupOf Q) = 4 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE₀Q).toEquiv, hE₀c]

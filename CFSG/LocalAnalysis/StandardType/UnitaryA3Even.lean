@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.UnitaryCubeRoots
 public import CFSG.LocalAnalysis.StandardType.UnitaryPairs
 public import CFSG.LocalAnalysis.StandardType.UnitaryCenterOrders
 public import CFSG.LocalAnalysis.StandardType.A8LiftBlocks
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -93,7 +94,7 @@ theorem commute_of_pow_three_eq_one (hF : Nat.card F = (2 ^ f) ^ 2) (hf : 1 ≤ 
     exact UnitaryCenter.scalar_injective hsc
   have hcop : Nat.Coprime 3 (2 ^ f + 1) :=
     (Nat.prime_three.coprime_iff_not_dvd).mpr
-      (UnitaryCenter.not_three_dvd_two_pow_add_one_of_even hfe)
+      (not_three_dvd_two_pow_add_one_of_even hfe)
   have hc1 : c = 1 := (pow_eq_one_iff_of_coprime hcop).mp ⟨hc3, hcN⟩
   have hz1 : z = 1 := by rw [hzdef, hc1, map_one]
   rw [hz1, one_mul] at h1

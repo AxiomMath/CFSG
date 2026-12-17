@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ l
 omit [Finite G] in
 theorem fzc_K_pGroup (t : G) : IsPGroup 2 (twoCore t) := by
   rw [twoCore]
-  exact fzc_pCoreOf_two_isPGroup (invCent t)
+  exact LocalAnalysis.UniquenessCase.UC22.uc22main1_isPGroup_pCoreOf (invCent t)
 
 theorem fzc_rho_cube (hs : FzCSteps t L S x₁ x₂ lam rho) : rho ^ 3 = 1 := by
   have := pow_orderOf_eq_one rho
@@ -115,11 +115,11 @@ theorem fzc_lam_mem_N (hs : FzCSteps t L S x₁ x₂ lam rho) : lam ∈ l41N t x
 theorem fzc_conj_mem_R (hs : FzCSteps t L S x₁ x₂ lam rho) {n : G} (hn : n ∈ l41N t x₁ x₂)
     {x : G} (hx : x ∈ fzR t x₁ x₂) : n * x * n⁻¹ ∈ fzR t x₁ x₂ := by
   rw [fzc_R_eq hs] at hx ⊢
-  exact fzc_pCoreOf_two_conj_mem hn hx
+  exact Quasithin.H13.Ch4.NSB.conj_mem_pCoreOf_nsb324a hn hx
 
 theorem fzc_W_le_R (hs : FzCSteps t L S x₁ x₂ lam rho) : ctxW t x₁ x₂ ≤ fzR t x₁ x₂ := by
   unfold fzR
-  refine fzc_le_pCoreOf_two (Q := ctxW t x₁ x₂) ?_ ?_ ?_
+  refine fzc_le_pCoreOf_two (N := ctxW t x₁ x₂) ?_ ?_ ?_
   · unfold fzN2
     exact Subgroup.le_normalizer
   · intro n hn q hq

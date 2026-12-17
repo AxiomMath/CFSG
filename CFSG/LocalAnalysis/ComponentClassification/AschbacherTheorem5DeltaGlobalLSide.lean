@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalTAbelian
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalTwo
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -88,7 +89,7 @@ theorem comm_of_mem_inf (hC : Counterexample G D r Abar) {a : Fin r} (d : DeltaD
   have hc := centralizes_commutator hC hx.2 (hVZ hv)
   have hc1 : x⁻¹ * v⁻¹ * x * v = 1 := by
     by_contra hne
-    exact not_centralizes_of_mem_conj hC a (datum_g_not_mem d) (twoElt_of_mem hP2 hcP) hne
+    exact not_centralizes_of_mem_conj hC a (datum_g_not_mem d) (Quasithin.St84.Setup.exists_pow_two_of_mem hP2 hcP) hne
       (hPL hcP) hc
   calc x * v = x * v * (x⁻¹ * v⁻¹ * x * v)⁻¹ := by rw [hc1, inv_one, mul_one]
     _ = v * x := by group
@@ -109,7 +110,7 @@ theorem inf_centralizer_eq (hC : Counterexample G D r Abar) {a : Fin r} (d : Del
     have hvA : v ∈ aschbacherThm5Preimage D (Abar a) :=
       d.sylowS.le (AschbacherTheorem3.omegaOne_le _ hv).1
     have h2 : ∃ k : ℕ, v ^ (2 ^ k) = 1 :=
-      twoElt_of_mem d.sylowS.isPGroup (AschbacherTheorem3.omegaOne_le _ hv).1
+      Quasithin.St84.Setup.exists_pow_two_of_mem d.sylowS.isPGroup (AschbacherTheorem3.omegaOne_le _ hv).1
     exact centralizer_le hC a h2 hv1 (centralizes_of_mem_factorZStar hC a (hVZ hv))
   · intro x hx
     refine ⟨hx.1, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩

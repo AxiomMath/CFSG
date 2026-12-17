@@ -1,9 +1,15 @@
 module
 
 public import CFSG.Sporadic.Schreier.ONVectorData
-public import CFSG.Sporadic.Schreier.ONCheckVectors
 public import CFSG.Sporadic.Th.OrbitSpec
 public import CFSG.Sporadic.ON.Setup
+import Certificates.Kernel.Sporadic.ONC.GroupBase
+import Certificates.Kernel.Sporadic.ONLine.Final
+import Certificates.Kernel.Sporadic.ONVec.CertOrb
+import Certificates.Kernel.Sporadic.ONVec.Vector
+public import Certificates.Certificate2217
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -39,7 +45,7 @@ structure VectorFacts : Prop where
     Data.strongWords = true
 
 theorem vectorFacts : VectorFacts := by
-  have h := vector_cert
+  have h := CertificateChecks.KernelSpor.ONVec.vector_cert_proved
   unfold vectorCert at h
   rw [← vectorOrbit_def] at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
@@ -54,7 +60,7 @@ structure LineFacts : Prop where
     (discPar nL lineOrbit.alpha lineOrbit.beta) = true
 
 theorem lineFacts : LineFacts := by
-  have h := line_cert
+  have h := CertificateChecks.KernelSpor.ONLine.line_cert_ok
   unfold lineCert at h
   rw [← vectorOrbit_def, ← lineOrbit_def] at h
   simp only [Bool.and_eq_true] at h
@@ -153,12 +159,12 @@ theorem mA_mulVec_injective :
     Function.Injective (fun x : Vec => mA *ᵥ x) := by
   intro x y h
   have := congrArg (fun w => mA *ᵥ w) h
-  simp only [Matrix.mulVec_mulVec, mA_sq, Matrix.one_mulVec] at this
+  simp only [Matrix.mulVec_mulVec, CertificateChecks.KernelSpor.ONC.mA_sq, Matrix.one_mulVec] at this
   exact this
 
 theorem mB_mulVec_injective :
     Function.Injective (fun x : Vec => mB *ᵥ x) := by
-  have h3 : mB ^ 3 * mB = 1 := by rw [← pow_succ, mB_pow]
+  have h3 : mB ^ 3 * mB = 1 := by rw [← pow_succ, CertificateChecks.KernelSpor.ONC.mB_pow]
   intro x y h
   have := congrArg (fun w => mB ^ 3 *ᵥ w) h
   simp only [Matrix.mulVec_mulVec, h3, Matrix.one_mulVec] at this
@@ -236,7 +242,7 @@ theorem vtree : ∀ k, 0 < k → k < N →
       (f0 (discPar nPts vectorOrbit.alpha vectorOrbit.beta)[k]! = k ∨
         f1 (discPar nPts vectorOrbit.alpha vectorOrbit.beta)[k]! = k) := by
   intro k hk0 hk
-  have h := (CFSG.Sporadic.Th.allIn_eq_true.1 vectorFacts.disc) k hk0 hk
+  have h := (KS.PK.mth_allIn_iff.1 vectorFacts.disc) k hk0 hk
   simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true, beq_iff_eq] at h
   obtain ⟨hlt, hor⟩ := h
   refine ⟨hlt, ?_⟩
@@ -337,7 +343,7 @@ theorem pparts :
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨-, h5⟩, -⟩ := h
   intro i hi
-  have := (CFSG.Sporadic.Th.allIn_eq_true.1 h5) i (Nat.zero_le _) hi
+  have := (KS.PK.mth_allIn_iff.1 h5) i (Nat.zero_le _) hi
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, bne_iff_ne, ne_eq] at this
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩ := this
   exact ⟨h1, h2, h3, h4, h6, h7, h8, h9, h10⟩
@@ -348,7 +354,7 @@ theorem preparts : ∀ j < nL, preT[j]! < N ∧ piT[preT[j]!]! = j := by
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨-, h6⟩ := h
   intro j hj
-  have := (CFSG.Sporadic.Th.allIn_eq_true.1 h6) j (Nat.zero_le _) hj
+  have := (KS.PK.mth_allIn_iff.1 h6) j (Nat.zero_le _) hj
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at this
   exact this
 
@@ -414,9 +420,6 @@ theorem l1_eq
     {j : ℕ} (hj : j < nL) : l1 j = ap lineOrbit.beta j := by
   rw [l1, (nuB_uu hj).2]
   exact lookup_eq (fun a ha b hb h => uu_injective ha hb h) (nuB_uu hj).1
-
-theorem vv_wf
-    {i : ℕ} (hi : i < N) : vectorOrbit.keys[i]!.toV.wf = true := vkeys_wf hi
 
 theorem uu_piT
     {i : ℕ} (hi : i < N) : uu piT[i]! = normalize (vv i) := by
@@ -563,7 +566,7 @@ theorem piMap_eq_iff
     rw [hci, hdk] at h1
     have h2 : vv i = (c⁻¹ * d) • vv k := by
       rw [mul_smul, ← h1, smul_smul, inv_mul_cancel₀ hc, one_smul]
-    rcases zmod3_ne_zero (mul_ne_zero (inv_ne_zero hc) hd) with h3 | h3
+    rcases zmod_three_eq_one_or_two (mul_ne_zero (inv_ne_zero hc) hd) with h3 | h3
     · left
       rw [h3, one_smul] at h2
       exact vv_injective hi hk h2
@@ -611,18 +614,12 @@ theorem piX_fiber_card (j : Fin nL) :
   rw [sigmaX_val] at h1
   exact sigmaMap_ne k.isLt h1.symm
 
-theorem spanIdx_size : Data.spanIdx.size = 154 := by
-  have h := vectorFacts.basis
-  unfold basisOK at h
-  simp only [Bool.and_eq_true, beq_iff_eq] at h
-  exact h.1.1
-
 theorem spanIndex_lt (k : Fin 154) : spanIndex k < N := by
   have h := vectorFacts.basis
   unfold basisOK at h
   simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true, decide_eq_true_eq] at h
-  have := h.1.2 k.val (by rw [spanIdx_size]; exact k.isLt)
-  rw [spanIndex, getElem!_pos Data.spanIdx k.val (by rw [spanIdx_size]; exact k.isLt)]
+  have := h.1.2 k.val (by rw [CertificateChecks.KernelSpor.ONVec.span_size]; exact k.isLt)
+  rw [spanIndex, getElem!_pos Data.spanIdx k.val (by rw [CertificateChecks.KernelSpor.ONVec.span_size]; exact k.isLt)]
   exact this
 
 theorem toMat_spanInv : toMat 154 (rowsOf 154 Data.spanInvPayload) = spanningBasisInverse :=
@@ -630,7 +627,7 @@ theorem toMat_spanInv : toMat 154 (rowsOf 154 Data.spanInvPayload) = spanningBas
 
 theorem spanRows_getElem (k : Fin 154) :
     (spanRows vectorOrbit Data.spanIdx)[k.val]! = vectorOrbit.keys[spanIndex k]! := by
-  have hk : k.val < Data.spanIdx.size := by rw [spanIdx_size]; exact k.isLt
+  have hk : k.val < Data.spanIdx.size := by rw [CertificateChecks.KernelSpor.ONVec.span_size]; exact k.isLt
   rw [spanRows, getElem!_pos _ k.val (by rw [Array.size_map]; exact hk), Array.getElem_map,
     spanIndex, getElem!_pos Data.spanIdx k.val hk]
 
@@ -650,7 +647,7 @@ theorem rowsWF_spanRows :
     simp only at this
     rw [this]
     exact vkeys_wf (spanIndex_lt _)
-  · rw [getElem!_neg _ t (by rw [spanRows, Array.size_map, spanIdx_size]; exact ht),
+  · rw [getElem!_neg _ t (by rw [spanRows, Array.size_map, CertificateChecks.KernelSpor.ONVec.span_size]; exact ht),
       W.toV_default]
     exact V.wf_zero
 
@@ -932,7 +929,7 @@ theorem ltree : ∀ k, 0 < k → k < nL →
       (l0 (discPar nL lineOrbit.alpha lineOrbit.beta)[k]! = k ∨
         l1 (discPar nL lineOrbit.alpha lineOrbit.beta)[k]! = k) := by
   intro k hk0 hk
-  have h := (CFSG.Sporadic.Th.allIn_eq_true.1 lineFacts.disc) k hk0 hk
+  have h := (KS.PK.mth_allIn_iff.1 lineFacts.disc) k hk0 hk
   simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true, beq_iff_eq] at h
   obtain ⟨hlt, hor⟩ := h
   refine ⟨hlt, ?_⟩
@@ -1008,3 +1005,25 @@ theorem fam_on_vector_and_projective_orbit_actions :
     pv_transitive, pl_transitive, phiV_injective, ⟨onEquivPv, fun _ => rfl⟩⟩
 
 end CFSG.ONSchreier
+
+end
+
+namespace CFSG.ComponentClassification.SolMax.ONOut
+open CFSG.Sporadic.ON
+open CFSG.ONSchreier
+
+public theorem jEquivPv_symm_a0 : jEquivPv.symm ⟨a0, a0_mem⟩ = ga := by
+  rw [MulEquiv.symm_apply_eq]
+  exact Subtype.ext (by rw [jEquivPv_apply, phiV_ga])
+
+end CFSG.ComponentClassification.SolMax.ONOut
+
+namespace CFSG.ComponentClassification.SolMax.ONOut
+open CFSG.Sporadic.ON
+open CFSG.ONSchreier
+
+public theorem jEquivPv_symm_a1 : jEquivPv.symm ⟨a1, a1_mem⟩ = gb := by
+  rw [MulEquiv.symm_apply_eq]
+  exact Subtype.ext (by rw [jEquivPv_apply, phiV_gb])
+
+end CFSG.ComponentClassification.SolMax.ONOut

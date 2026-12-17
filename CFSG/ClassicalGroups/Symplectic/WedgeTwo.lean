@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Logic.Equiv.Fin.Basic
 
 public section
 
@@ -48,11 +49,6 @@ theorem wedge2_one : wedge2 (1 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) R) =
   !![0, 1, 0, 0, 0, 0; 1, 0, 0, 0, 0, 0; 0, 0, 0, 1, 0, 0; 0, 0, 1, 0, 0, 0;
      0, 0, 0, 0, 0, -1; 0, 0, 0, 0, -1, 0]
 
-private theorem fsf0 : (finSumFinEquiv.symm (0 : Fin 4) : Fin 2 ⊕ Fin 2) = .inl 0 := rfl
-private theorem fsf1 : (finSumFinEquiv.symm (1 : Fin 4) : Fin 2 ⊕ Fin 2) = .inl 1 := rfl
-private theorem fsf2 : (finSumFinEquiv.symm (2 : Fin 4) : Fin 2 ⊕ Fin 2) = .inr 0 := rfl
-private theorem fsf3 : (finSumFinEquiv.symm (3 : Fin 4) : Fin 2 ⊕ Fin 2) = .inr 1 := rfl
-
 theorem det_expand (A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) R) :
     A.det =
       A (.inl 0) (.inl 0) * A (.inl 1) (.inl 1) * A (.inr 0) (.inr 0) * A (.inr 1) (.inr 1)
@@ -81,7 +77,7 @@ theorem det_expand (A : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) R) :
       + A (.inl 0) (.inr 1) * A (.inl 1) (.inr 0) * A (.inr 0) (.inl 1) * A (.inr 1) (.inl 0) := by
   rw [← Matrix.det_reindex_self (finSumFinEquiv : Fin 2 ⊕ Fin 2 ≃ Fin 4)]
   rw [Matrix.det_succ_row_zero]
-  simp [Fin.sum_univ_succ, Matrix.det_succ_row_zero, Fin.succAbove, fsf0, fsf1, fsf2, fsf3]
+  simp [Fin.sum_univ_succ, Matrix.det_succ_row_zero, Fin.succAbove, CFSG.finSumFinEquiv_symm_zero, CFSG.finSumFinEquiv_symm_one, CFSG.finSumFinEquiv_symm_two, CFSG.finSumFinEquiv_symm_three]
   ring
 
 theorem transpose_mul_wedgeGram_mul_apply (M N : Matrix (Fin 6) (Fin 6) R) (k l : Fin 6) :

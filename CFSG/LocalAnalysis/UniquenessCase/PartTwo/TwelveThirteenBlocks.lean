@@ -253,3 +253,19 @@ theorem exists_blocks {Q : Subgroup (Perm Ω)} (hQ : IsPGroup 2 Q) :
   exact ⟨β, hprop1, hsub, hsmall_eq, hfour, hinv⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen
+open Equiv
+open Equiv.Perm
+open Subgroup
+variable {Ω : Type} [Fintype Ω] [DecidableEq Ω]
+
+public theorem card_fibreStab {ι : Type} [Fintype ι] [DecidableEq ι] (f : Ω → ι) :
+    Nat.card (fibreStab f) = ∏ i, (Fintype.card {a // f a = i}).factorial := by
+  rw [← DomMulAct.stabilizer_card f, ← Nat.card_eq_fintype_card]
+  exact Nat.card_congr (Equiv.subtypeEquivRight fun g =>
+    ⟨fun h => funext h, fun h x => congrFun h x⟩)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen

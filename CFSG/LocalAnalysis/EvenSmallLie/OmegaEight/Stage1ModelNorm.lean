@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1ModelRad
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Q3Check
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -92,9 +94,9 @@ theorem uOrig_spec {s : Array ℕ} (hs : s ∈ uOrig .plus) :
   rw [uOrig, Array.mem_append, Array.mem_ofFn, Array.mem_ofFn] at hs
   rcases hs with ⟨j, rfl⟩ | ⟨k, rfl⟩
   · have h := rep_psiM (ε := .plus) (Pi.single j 1)
-    rw [vecBits_single] at h
+    rw [Chain.vecBits_single] at h
     have e : permOfArr (deg .plus) (psiArr .plus (2 ^ (j : ℕ))) = psiM .plus (Pi.single j 1) := by
-      rw [psiM, vecBits_single]
+      rw [psiM, Chain.vecBits_single]
     rw [e]
     exact ⟨h.1, psiM_mem_U _⟩
   · exact ⟨(rep_uM (ε := .plus) k).1, uM_mem_U k⟩
@@ -155,7 +157,7 @@ theorem closure_uM_inf_QMm : closure (Set.range (uM .plus)) ⊓ QMm .plus = ⊥ 
 theorem oMasks_iff {i : ℕ} (hi : i < (oOrbitW .plus).size) {G : Equiv.Perm (Fin (deg .plus))}
     (hG : Rep (deg .plus) (invCand (deg .plus) (oOrbitW .plus)[i]!) G⁻¹) (z : ℕ) (hz : z < 120) :
     (oMasksW[i]!).getD z false = true ↔ (⟨z, hz⟩ : Fin (deg .plus)) ∈ G • Oset .plus := by
-  rw [oMasksW, map_getElem! _ _ hi, getD_eq_getElem! _ (by rw [maskOf, Array.size_ofFn]; exact hz)]
+  rw [oMasksW, getElem!_map_of_lt _ _ hi, getD_eq_getElem! _ (by rw [maskOf, Array.size_ofFn]; exact hz)]
   exact maskOf_iff hG hz
 
 theorem normalizer_UQm_le_PM {x : Equiv.Perm (Fin (deg .plus))} (hxL : x ∈ Lm .plus)
@@ -218,7 +220,7 @@ theorem UQm_fix_flag : ∀ k ∈ UQm .plus, k • flagSets = flagSets := by
         rw [uOrig, Array.mem_append, Array.mem_ofFn]
         exact Or.inl ⟨j, rfl⟩)
       rwa [show permOfArr (deg .plus) (psiArr .plus (2 ^ (j : ℕ))) = psiM .plus (Pi.single j 1) by
-        rw [psiM, vecBits_single]] at this
+        rw [psiM, Chain.vecBits_single]] at this
     · exact key (uArr .plus k) (by
         rw [uOrig, Array.mem_append, Array.mem_ofFn, Array.mem_ofFn]
         exact Or.inr ⟨k, rfl⟩)
@@ -237,12 +239,12 @@ theorem normalizer_UQm_le_UQm {x : Equiv.Perm (Fin (deg .plus))} (hxP : x ∈ PM
   have hmA : ∀ j < 315, ∀ z (hz : z < 120), ((fMasksAW flagOrbitW)[j]!).getD z false = true ↔
       (⟨z, hz⟩ : Fin (deg .plus)) ∈ permOfArr (deg .plus) flagOrbitW[j]! • flagSets.1 := by
     intro j hj z hz
-    rw [fMasksAW, map_getElem! _ _ (by omega)]
+    rw [fMasksAW, getElem!_map_of_lt _ _ (by omega)]
     exact fmask_iff flagA (hrep j hj).2 z hz
   have hmB : ∀ j < 315, ∀ z (hz : z < 120), ((fMasksBW flagOrbitW)[j]!).getD z false = true ↔
       (⟨z, hz⟩ : Fin (deg .plus)) ∈ permOfArr (deg .plus) flagOrbitW[j]! • flagSets.2 := by
     intro j hj z hz
-    rw [fMasksBW, map_getElem! _ _ (by omega)]
+    rw [fMasksBW, getElem!_map_of_lt _ _ (by omega)]
     exact fmask_iff flagB (hrep j hj).2 z hz
   refine mem_of_normalizes (H := PM .plus) (K := UQm .plus) (K₀ := UQm .plus) (F := flagSets)
     (m := 315) (fun j => permOfArr (deg .plus) flagOrbitW[j]!) (fun j hj => ?_)

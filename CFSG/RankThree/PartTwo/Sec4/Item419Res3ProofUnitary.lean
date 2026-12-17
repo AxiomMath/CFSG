@@ -10,6 +10,10 @@ import CFSG.RankThree.PartTwo.Sec4.Item419ThetaProofTools
 import CFSG.Timmesfeld.Orders.Exceptional
 import CFSG.RankThree.PartTwo.Sec4.Item417Res6ProofU4
 import CFSG.Models.PGLOrders
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -25,7 +29,7 @@ theorem card_projSU_three_two_mul_three {m : ℕ} (hm : Odd m) :
     Nat.card (projSU 3 2 m) * 3 = (2 ^ m) ^ 3 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 + 1)) := by
   have h := KFacts.KS14.card_projSU_three_mul_gcd 2 m hm.pos
   have hg : Nat.gcd 3 (2 ^ m + 1) = 3 :=
-    Nat.gcd_eq_left (Res417Six.three_dvd_two_pow_add_one hm)
+    Nat.gcd_eq_left (three_dvd_two_pow_add_one hm)
   rwa [hg] at h
 
 theorem two_pow_dvd_card_projSU_three_two {m : ℕ} (hm : Odd m) :
@@ -36,9 +40,6 @@ theorem two_pow_dvd_card_projSU_three_two {m : ℕ} (hm : Odd m) :
     exact Dvd.intro _ rfl
   have hcop : Nat.Coprime (2 ^ (3 * m)) 3 := Nat.Coprime.pow_left _ (by norm_num)
   exact hcop.dvd_of_dvd_mul_right h1
-
-theorem card_projSU_three_two_three : Nat.card (projSU 3 2 3) = 5515776 :=
-  CFSG.PGLModel.card_projSU_three_eight
 
 theorem eleven_dvd_card_projSU_three_two_five : 11 ∣ Nat.card (projSU 3 2 5) := by
   have h := card_projSU_three_two_mul_three (m := 5) ⟨2, rfl⟩
@@ -122,7 +123,7 @@ theorem false_of_two_pow_fifteen {G : Type} [Group G] [Finite G] {L : Subgroup G
   rw [Nat.card_congr e.toEquiv] at hKM
   rcases (show m = 3 ∨ 5 ≤ m by obtain ⟨j, rfl⟩ := hm; omega) with rfl | h5
   · apply h19
-    rw [card_projSU_three_two_three] at hKM
+    rw [PGLModel.card_projSU_three_eight] at hKM
     exact (show (19 : ℕ) ∣ 5515776 by norm_num).trans hKM
   · apply h15
     exact (pow_dvd_pow 2 (by omega)).trans ((two_pow_dvd_card_projSU_three_two hm).trans hKM)
@@ -138,7 +139,7 @@ theorem false_of_two_pow_twentyone {G : Type} [Group G] [Finite G] {L : Subgroup
   rw [Nat.card_congr e.toEquiv] at hKM
   rcases (show m = 3 ∨ m = 5 ∨ 7 ≤ m by obtain ⟨j, rfl⟩ := hm; omega) with rfl | rfl | h7
   · apply h19
-    rw [card_projSU_three_two_three] at hKM
+    rw [PGLModel.card_projSU_three_eight] at hKM
     exact (show (19 : ℕ) ∣ 5515776 by norm_num).trans hKM
   · exact h11 (eleven_dvd_card_projSU_three_two_five.trans hKM)
   · apply h21
@@ -209,10 +210,10 @@ theorem card_dvd_of_isList46Seven (hX : IsList46Seven X) :
   · left
     rw [Nat.card_congr e.toEquiv]
     refine (card_projSL_dvd 5 (GaloisField 2 1)).trans ?_
-    rw [Sec6.BThreeCensus.card_SL_galoisField 5 2 1 one_ne_zero]
+    rw [card_SL_galoisField 5 2 1 one_ne_zero]
     decide
   · right; left
-    rw [Nat.card_congr e.toEquiv, Sec6.BThreeCensus.card_projSp_three_two]
+    rw [Nat.card_congr e.toEquiv, PGLModel.card_projSp_three_two]
   · right; right
     rw [Nat.card_congr e.toEquiv]
     exact Sec6.BThreeCensus.card_projSU_five_four_dvd
@@ -224,12 +225,12 @@ theorem not_two_pow_nine_dvd_of_isList46Eight
     · refine ⟨5616, ?_, by decide⟩
       rw [Nat.card_congr f.toEquiv]
       refine (card_projSL_dvd 3 (GaloisField 3 1)).trans ?_
-      rw [Sec6.BThreeCensus.card_SL_galoisField 3 3 1 one_ne_zero]
+      rw [card_SL_galoisField 3 3 1 one_ne_zero]
       decide
     · refine ⟨42456960, ?_, by decide⟩
       rw [Nat.card_congr f.toEquiv]
       refine (card_projSL_dvd 3 (GaloisField 3 2)).trans ?_
-      rw [Sec6.BThreeCensus.card_SL_galoisField 3 3 2 two_ne_zero]
+      rw [card_SL_galoisField 3 3 2 two_ne_zero]
       decide
   · interval_cases e
     · refine ⟨6048, ?_, by decide⟩
@@ -241,7 +242,7 @@ theorem not_two_pow_nine_dvd_of_isList46Eight
   · refine ⟨12130560, ?_, by decide⟩
     rw [Nat.card_congr f.toEquiv]
     refine (card_projSL_dvd 4 (GaloisField 3 1)).trans ?_
-    rw [Sec6.BThreeCensus.card_SL_galoisField 4 3 1 one_ne_zero]
+    rw [card_SL_galoisField 4 3 1 one_ne_zero]
     decide
   · refine ⟨6 * 4245696, ?_, by decide⟩
     rw [Sec6.BThreeCensus.card_eq_card_center_mul,
@@ -253,7 +254,7 @@ theorem not_two_pow_nine_dvd_of_isList46Eight
     interval_cases (Nat.card (Subgroup.center X)) <;> norm_num
   · refine ⟨6 * 3265920, ?_, by decide⟩
     rw [Sec6.BThreeCensus.card_eq_card_center_mul, Nat.card_congr f.toEquiv,
-      Sec6.BThreeCensus.card_projSU_four_three]
+      PGLModel.card_projSU_four_three]
     refine Nat.mul_dvd_mul_right ?_ _
     have h0 : 0 < Nat.card (Subgroup.center X) := Nat.card_pos
     interval_cases (Nat.card (Subgroup.center X)) <;> norm_num

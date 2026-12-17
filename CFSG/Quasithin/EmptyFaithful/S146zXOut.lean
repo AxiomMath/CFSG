@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zXFive
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -42,13 +44,6 @@ theorem inf_ne_bot_of_eq_sup {P L : Subgroup G} {t : G}
   rw [hPeq, hbot]
   simp [conjByElt]
 
-theorem three_dvd_two_pow_sub_one' {n : ℕ} (hn : Even n) : 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h : 4 - 1 ∣ 4 ^ k - 1 := Nat.sub_one_dvd_pow_sub_one 4 k
-  have e : 2 ^ (k + k) = 4 ^ k := by rw [← two_mul, pow_mul]; norm_num
-  rw [e]
-  exact h
-
 theorem out134_of_three (h134 : EmptyFaithfulMultiple.Prop134E9He) {Mc T K P : Subgroup G}
     (hsq : CFSG.SectionRank.IsSQTKCat ↥Mc) (hPMc : pCoreOf 2 Mc ≠ ⊥) (hsyl : IsSylowTwoOf T Mc)
     (hKMc : K ≤ Mc) (hX : IsXi T K) (hi : (pCoreOf 2 K).relIndex K = 9) (hPK : P ≤ K)
@@ -65,7 +60,7 @@ theorem out134_of_three (h134 : EmptyFaithfulMultiple.Prop134E9He) {Mc T K P : S
       ⟨hTL, htype⟩ | ⟨hMcL, hHe⟩
   · refine Or.inl ⟨fun hTL => htL (hTL htSN.1), inf_ne_bot_of_eq_sup hPeq hPne, ?_⟩
     rcases htype with ⟨n, hn, hm⟩ | hq'
-    · exact Or.inl ⟨n, three_dvd_two_pow_sub_one' hn, hm⟩
+    · exact Or.inl ⟨n, three_dvd_two_pow_sub_one_of_even hn, hm⟩
     · exact Or.inr hq'
   · refine Or.inr (Or.inl ⟨hTL, Or.inl ⟨rfl, ?_⟩⟩)
     rcases htype with h | h

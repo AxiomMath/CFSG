@@ -3,6 +3,13 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.ThreeLocalSporProofChar
 public import CFSG.Sporadic.Recognition.McLASCert
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res4ProofE81McL
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.McLAS.SixF
+import Certificates.Kernel.McLAS.ThreeF
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Certificates.Kernel.McLAS.ThreeF
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -33,16 +40,6 @@ theorem isCharacteristicP_of_normal_pGroup {H : Type*} [Group H] [Finite H] {p :
     · exact (Subgroup.mem_centralizer_iff.mp x.2 q (hQle hq)).symm
   exact le_sSup ⟨inferInstance, hMp⟩
 
-theorem prime_dvd_two_three_five {r a b c : ℕ} (hr : r.Prime) (h : r ∣ 2 ^ a * 3 ^ b * 5 ^ c) :
-    r = 2 ∨ r = 3 ∨ r = 5 := by
-  rcases (Nat.Prime.dvd_mul hr).mp h with h1 | h5
-  · rcases (Nat.Prime.dvd_mul hr).mp h1 with h2 | h3
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow h2))
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_three).mp
-        (hr.dvd_of_dvd_pow h3)))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_five).mp
-      (hr.dvd_of_dvd_pow h5)))
-
 @[expose] noncomputable def centralizerEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     (x : G) :
     ↥(Subgroup.centralizer ({x} : Set G)) ≃* ↥(Subgroup.centralizer ({e x} : Set H)) :=
@@ -62,35 +59,6 @@ theorem prime_dvd_two_three_five {r a b c : ℕ} (hr : r.Prime) (h : r ∣ 2 ^ a
           _ = e x * e (e.symm y) := by rw [e.apply_symm_apply]
           _ = e (x * e.symm y) := by rw [map_mul]))
 
-theorem nonempty_centralizer_mulEquiv_of_isConj {G : Type*} [Group G] {a b : G}
-    (h : IsConj a b) :
-    Nonempty (↥(Subgroup.centralizer ({a} : Set G)) ≃* ↥(Subgroup.centralizer ({b} : Set G))) := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  refine ⟨(centralizerEquiv (MulAut.conj c) a).trans (MulEquiv.subgroupCongr ?_)⟩
-  rw [MulAut.conj_apply, hc]
-
-theorem card_centralizer_of_isConj {G : Type*} [Group G] {a b : G} (h : IsConj a b) :
-    Nat.card ↥(Subgroup.centralizer ({a} : Set G)) =
-      Nat.card ↥(Subgroup.centralizer ({b} : Set G)) :=
-  Nat.card_congr (nonempty_centralizer_mulEquiv_of_isConj h).some.toEquiv
-
-theorem map_centralizer_singleton {X : Type*} [Group X] {H : Subgroup X} (z : H) :
-    (Subgroup.centralizer ({z} : Set H)).map H.subtype =
-      H ⊓ Subgroup.centralizer ({(z : X)} : Set X) := by
-  ext g
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x.2, Subgroup.mem_centralizer_singleton_iff.mpr
-      (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hx))⟩
-  · rintro ⟨hgH, hg⟩
-    exact ⟨⟨g, hgH⟩, Subgroup.mem_centralizer_singleton_iff.mpr
-      (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hg)), rfl⟩
-
-theorem card_centralizer_singleton {X : Type*} [Group X] {H : Subgroup X} (z : H) :
-    Nat.card ↥(Subgroup.centralizer ({z} : Set H)) =
-      Nat.card ↥(H ⊓ Subgroup.centralizer ({(z : X)} : Set X)) := by
-  rw [← map_centralizer_singleton, Subgroup.card_map_of_injective H.subtype_injective]
-
 theorem isConj_of_eq_conj {X : Type*} [Group X] {H : Subgroup X} {z t : H} {g : X} (hg : g ∈ H)
     (h : (z : X) = g * t * g⁻¹) : IsConj z t := by
   refine isConj_iff.mpr ⟨⟨g, hg⟩⁻¹, Subtype.ext ?_⟩
@@ -103,7 +71,7 @@ theorem exists_normal_pGroup_of_card_972 {H : Type*} [Group H] [Finite H]
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 3 H))
   have hfac : (972 : ℕ).factorization 3 = 5 := by
     have h : (972 : ℕ) = 3 ^ 5 * 4 := by norm_num
-    rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three]
     simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ 4 by norm_num)]
   have hS : Nat.card S = 243 := by
@@ -140,7 +108,7 @@ theorem not_forall_comm_of_orderOf_five_mclP
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hf₁, hf₂, -, -, c₁, c₂, -, -, -, hall⟩ :=
     CFSG.Sporadic.Recognition.McLAS.mclP_order_five_classes
-      CFSG.Sporadic.Recognition.McLAS.fiveOuterCheck_eq_true
+      CertificateChecks.KernelMcLAS.fiveOuter_ok
   have hDC : D ≤ Subgroup.centralizer ({u} : Set mclP) := fun d hd =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hcomm d hd).symm
   have hdvd := Subgroup.card_dvd_of_le hDC
@@ -155,13 +123,13 @@ theorem not_forall_comm_of_orderOf_five_mclP
     simpa using h1
   have hu5 : orderOf (u : Equiv.Perm (Fin 275)) = 5 := by rw [Subgroup.orderOf_coe, hu]
   rcases hall u u.2 hu5 with ⟨g, hg, hug⟩ | ⟨g, hg, hug⟩
-  · have hc := card_centralizer_of_isConj (isConj_of_eq_conj (t := ⟨_, hf₁⟩) hg hug)
+  · have hc := natCard_centralizer_eq_of_isConj (isConj_of_eq_conj (t := ⟨_, hf₁⟩) hg hug)
     rw [card_centralizer_singleton (⟨_, hf₁⟩ : mclP)] at hc
     rw [c₁] at hc
     rw [hc] at hdvd
     have := h9d.trans hdvd
     norm_num at this
-  · have hc := card_centralizer_of_isConj (isConj_of_eq_conj (t := ⟨_, hf₂⟩) hg hug)
+  · have hc := natCard_centralizer_eq_of_isConj (isConj_of_eq_conj (t := ⟨_, hf₂⟩) hg hug)
     rw [card_centralizer_singleton (⟨_, hf₂⟩ : mclP)] at hc
     rw [c₂] at hc
     rw [hc] at hdvd
@@ -210,7 +178,7 @@ theorem exists_threeLocal_mclP : ∃ x : mclP,
         Nat.card Q = 243 := by
   obtain ⟨x, R, T, A, hx, -, -, -, hL⟩ :=
     CFSG.Sporadic.Recognition.McLAS.threeLocal_of_embedding mclP.subtype mclP.subtype_injective
-      (Subgroup.range_subtype mclP) CFSG.Sporadic.Recognition.McLAS.threeFacts_cert'
+      (Subgroup.range_subtype mclP) CertificateChecks.KernelMcLAS.threeFacts
       CFSG.Sporadic.Recognition.McLAS.threeLocalCheck_eq_true
   refine ⟨x, hx, ?_⟩
   have hxR : x ∈ R ⊓ Subgroup.centralizer (R : Set mclP) := by
@@ -258,7 +226,7 @@ theorem centCharThree_mclP (z : mclP) (hz : orderOf z = 3) :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨ht₁, ht₂, -, -, c₁, c₂, -, -, -, hall⟩ :=
     CFSG.Sporadic.Recognition.McLAS.mclP_order_three_classes
-      CFSG.Sporadic.Recognition.McLAS.threeFacts_cert
+      CertificateChecks.KernelMcLAS.threeFacts
   have hz3 : orderOf (z : Equiv.Perm (Fin 275)) = 3 := by rw [Subgroup.orderOf_coe, hz]
   rcases hall z z.2 hz3 with ⟨g, hg, hzg⟩ | ⟨g, hg, hzg⟩
   ·
@@ -268,11 +236,11 @@ theorem centCharThree_mclP (z : mclP) (hz : orderOf z = 3) :
       rw [card_centralizer_singleton, hx, c₁]
       norm_num
     have hcharx := isCharacteristicP_centralizer_mclP_of (Or.inl hcx) hQn hQp (by omega)
-    exact isCharacteristicP_of_mulEquiv
+    exact isCharacteristicP_congr_mulEquiv
       (nonempty_centralizer_mulEquiv_of_isConj hzx).some.symm hcharx
   ·
     have hcard : Nat.card ↥(Subgroup.centralizer ({z} : Set mclP)) = 972 := by
-      rw [card_centralizer_of_isConj (isConj_of_eq_conj (t := ⟨_, ht₂⟩) hg hzg),
+      rw [natCard_centralizer_eq_of_isConj (isConj_of_eq_conj (t := ⟨_, ht₂⟩) hg hzg),
         card_centralizer_singleton (⟨_, ht₂⟩ : mclP), c₂]
     obtain ⟨Q, hQn, hQp, hQ81⟩ := exists_normal_pGroup_of_card_972 hcard
     exact isCharacteristicP_centralizer_mclP_of (Or.inr (by rw [hcard]; norm_num)) hQn hQp hQ81

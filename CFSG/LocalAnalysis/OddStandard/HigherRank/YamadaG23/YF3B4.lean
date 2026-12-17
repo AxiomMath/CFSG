@@ -12,7 +12,7 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private lemma f3_phi_inv {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) {y : G}
+public lemma f3_phi_inv {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) {y : G}
     (hy : y ∈ f3Y s) : f3phi s y⁻¹ = (f3phi s y)⁻¹ := by
   have h := f3_phi_mul hH y hy y⁻¹ (inv_mem hy)
   have h1 : f3phi s (y * y⁻¹) = 1 := by
@@ -109,7 +109,7 @@ theorem f3_X_eq_C₂N {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) 
   intro x hx
   obtain ⟨y, hy, n, hn, hxyn⟩ := f3_X_eq_YN hH x hx
   obtain ⟨c, hc, a, ha, hca⟩ := f3_Y_eq_Y1X0 hH y hy
-  exact ⟨c, by rw [f3_C₂_eq_Y1 hH]; exact hc, a * n, mul_mem (f3_X0_le_N hH ha) hn,
+  exact ⟨c, by rw [f3_C₂_eq_Y1 hH]; exact hc, a * n, mul_mem (f3X0_le_N_aux hH ha) hn,
     by rw [hxyn, hca, mul_assoc]⟩
 
 theorem f3_X_eq_N_sup_C₂ {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
@@ -139,5 +139,49 @@ theorem f3_C₂_inf_X0 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e)
     s.C₂ ⊓ f3X0 s = f3P s := by
   rw [f3_C₂_eq_Y1 hH]
   exact f3_Y1_inf_X0 hH
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem y56_C2_cent_V {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
+    ∀ x ∈ s.C₂, ∀ v ∈ cen s.fr.B, x * v * x⁻¹ = v := by
+  intro x hx v hv
+  have h : x * v = v * x :=
+    (Subgroup.mem_centralizer_iff.mp (f3_C₂_le_Y hH hx).2 v hv).symm
+  rw [h, mul_assoc, mul_inv_cancel, mul_one]
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem y54_B_le_C2 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
+    s.fr.B ≤ s.C₂ :=
+  (le_sup_left : s.fr.B ≤ s.fr.B ⊔ zpowers s.t).trans (f3_P_le_C₂ hH)
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem y54_t_mem_C2 {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
+    s.t ∈ s.C₂ :=
+  f3_P_le_C₂ hH (Subgroup.mem_sup_right (Subgroup.mem_zpowers s.t))
 
 end CFSG.OddStandard.HigherRank.YamadaG23

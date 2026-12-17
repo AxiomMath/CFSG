@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.QuatLieLift
 public import CFSG.ClassicalInvolution.Q3.TL3CentTwin
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -33,7 +34,7 @@ theorem tightLiftSimple_of_inductive (hC : CIT3Inductive) (hI : ∀ N, TightIndu
   intro G _ _ _ hnab hnG R S t hd
   obtain ⟨e⟩ := Q3T.MFS.nonempty_genFittingFStar_equiv G hnab
   obtain ⟨hsF, hnabF⟩ := Q3T.MFS.genFittingFStar_simple G hnab
-  have : (genFittingFStar G).Normal := genFittingFStar_normal G
+  have : (genFittingFStar G).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   have hnF : ¬ TwoSubgroupsFourGenerated (genFittingFStar G) := fun hF =>
     hnG (twoSubgroupsFourGenerated_of_mulEquiv e hF)
   have hB : ∀ n, CIT3Below n := fun n Y _ _ _ Λ hΛ => hC Y Λ hΛ

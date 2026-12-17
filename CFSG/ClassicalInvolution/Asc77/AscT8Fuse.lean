@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT8Zd
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -52,20 +56,6 @@ theorem sylow_le_H274_of_mem {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgrou
   have h3 := (H274 Ω K z).mul_mem ((H274 Ω K z).mul_mem hgH' (sigmaNorm_le_H274 K z h1)) hgH
   simpa [mul_assoc] using h3
 
-omit [Finite G] in
-theorem centralizer_le_of_conj {H : Subgroup G} {u v : G} (hv : v ∈ H)
-    (h : Subgroup.centralizer ({v⁻¹ * u * v} : Set G) ≤ H) :
-    Subgroup.centralizer ({u} : Set G) ≤ H := by
-  intro c hc
-  rw [Subgroup.mem_centralizer_singleton_iff] at hc
-  have hc' : v⁻¹ * c * v ∈ Subgroup.centralizer ({v⁻¹ * u * v} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc v⁻¹ * c * v * (v⁻¹ * u * v) = v⁻¹ * (c * u) * v := by group
-      _ = v⁻¹ * (u * c) * v := by rw [hc]
-      _ = v⁻¹ * u * v * (v⁻¹ * c * v) := by group
-  have := H.mul_mem (H.mul_mem hv (h hc')) (H.inv_mem hv)
-  simpa [mul_assoc] using this
-
 theorem centralizer_le_H274_of_factors_mem {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G}
     {z t : G} (hs : Std8 p f Ω K J S R T W z t) (hcomp : dComp Ω K = dstarComp Ω K) {x y : G}
     (hx : IsConj z x) (hy : IsConj z y) (hxy : x * y = y * x) (hne : x ≠ y)
@@ -109,30 +99,6 @@ theorem centralizer_le_H274_of_factors_mem {K J : Subgroup G} {S : Sylow 2 G} {R
     exact centralizer_le_H274_of_isConj hs hcomp hconj' huH
   · have hM : conjSub e K ∈ omegaNbr Ω K := by simpa using hnbr
     exact centralizer_mul_le_H274 hM (hz.conj e)
-
-omit [Finite G] in
-theorem mul_self_eq_one_of_isConj {z x : G} (hz : z * z = 1) (hx : IsConj z x) : x * x = 1 := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 hx
-  calc c * z * c⁻¹ * (c * z * c⁻¹) = c * (z * z) * c⁻¹ := by group
-    _ = 1 := by rw [hz]; group
-
-omit [Finite G] in
-theorem isPGroup_closure_pair {x y : G} (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x) :
-    IsPGroup 2 (Subgroup.closure ({x, y} : Set G)) := by
-  intro g
-  refine ⟨1, ?_⟩
-  have hg : (g : G) * g = 1 := by
-    rcases mem_closure_pair_involutions hx hy hxy g.2 with h | h | h | h
-    · rw [h]; group
-    · rw [h]; exact hx
-    · rw [h]; exact hy
-    · rw [h]
-      calc x * y * (x * y) = x * (y * x) * y := by group
-        _ = x * (x * y) * y := by rw [hxy]
-        _ = (x * x) * (y * y) := by group
-        _ = 1 := by rw [hx, hy]; group
-  apply Subtype.ext
-  simpa [pow_two] using hg
 
 theorem centralizer_le_H274_of_sylow_le {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G}
     {z t : G} (hs : Std8 p f Ω K J S R T W z t) (hcomp : dComp Ω K = dstarComp Ω K) {x y : G}
@@ -218,7 +184,7 @@ theorem sylow_le_H274_of_good_four {K J : Subgroup G} {S : Sylow 2 G} {R T W : S
   have hq : 5 ≤ p ^ f := hs.stand.five
   have hΩ : HypOmegaMod p f Ω := hs.stand.hyp
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S S₂
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S S₂
   have hXR : conjSub g R ∈ RSet Ω := RSet.conj hΩ.conjInvariant hRΩ g
   have hXS : conjSub g R ≤ (S₂ : Subgroup G) := by
     have := conjSub_mono (n := g) hRS
@@ -233,7 +199,7 @@ theorem sylow_le_H274_of_good_four {K J : Subgroup G} {S : Sylow 2 G} {R T W : S
     hu hv hu1 hv1 huv hu2 hv2 hc ⟨hXR, hXS⟩ ⟨x₀, hx₀, Or.inl hx₀1⟩
   have hγ : gamma1 (Subgroup.closure ({u, v} : Set G)) (S₂ : Subgroup G) ≤ H274 Ω K z := by
     refine iSup₂_le fun w hw => iSup_le fun hw1 => inf_le_right.trans ?_
-    rcases mem_closure_pair_involutions hu2 hv2 hc hw with h | h | h | h
+    rcases mem_closure_pair_of_comm hu2 hv2 hc hw with h | h | h | h
     · exact absurd h hw1
     · rw [h]; exact hgu
     · rw [h]; exact hgv

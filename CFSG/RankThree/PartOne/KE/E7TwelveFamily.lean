@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.KE.ThreeA1Group
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -11,31 +14,6 @@ open CFSG.RankThree.Chevalley
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.RankThree.Classical (conjSL conjSL_one diagUnitOne)
 open scoped Pointwise MatrixGroups commutatorElement
-
-theorem commutator_mul_central {G : Type*} [Group G] {z₁ z₂ : G} (h₁ : z₁ ∈ Subgroup.center G)
-    (h₂ : z₂ ∈ Subgroup.center G) (a b : G) : ⁅z₁ * a, z₂ * b⁆ = ⁅a, b⁆ := by
-  have e1 : ∀ (z g : G), z ∈ Subgroup.center G → z * g * z⁻¹ = g := fun z g hz => by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_center_iff.1 hz g).symm
-  calc ⁅z₁ * a, z₂ * b⁆ = z₁ * (a * z₂ * b * a⁻¹) * z₁⁻¹ * (b⁻¹ * z₂⁻¹) := by
-        simp only [commutatorElement_def]
-        group
-    _ = (a * z₂ * b * a⁻¹) * (b⁻¹ * z₂⁻¹) := by rw [e1 z₁ _ h₁]
-    _ = a * (z₂ * (b * a⁻¹ * b⁻¹) * z₂⁻¹) := by group
-    _ = a * (b * a⁻¹ * b⁻¹) := by rw [e1 z₂ _ h₂]
-    _ = ⁅a, b⁆ := by
-        simp only [commutatorElement_def]
-        group
-
-theorem perfect_le_of_commutator_mem {G : Type*} [Group G] {S : Subgroup G}
-    (hS : Group.IsPerfect S) {K : Subgroup G} (h : ∀ a ∈ S, ∀ b ∈ S, ⁅a, b⁆ ∈ K) : S ≤ K := by
-  have h1 : commutator S ≤ K.comap S.subtype := by
-    rw [commutator_def]
-    refine Subgroup.commutator_le.2 fun a _ b _ => ?_
-    exact h a a.2 b b.2
-  rw [hS.commutator_eq_top] at h1
-  intro x hx
-  exact h1 (Subgroup.mem_top (⟨x, hx⟩ : S))
 
 section Generic
 
@@ -144,11 +122,11 @@ theorem three_A1_cyclic_family [IsAlgClosed L]
     have hiz₁ := inv_mem hz₁
     have hiz₂ := inv_mem hz₂
     have hB : ⁅B₁, B₂⁆ = F ⁅A₁, A₂⁆ := by
-      rw [hB₁, hB₂, commutator_mul_central hiz₁ hiz₂, map_commutatorElement]
+      rw [hB₁, hB₂, commutatorElement_mul_central' hiz₁ hiz₂, map_commutatorElement]
     have hC : ⁅C₁, C₂⁆ = F ⁅B₁, B₂⁆ := by
-      rw [hC₁, hC₂, commutator_mul_central hiz₁ hiz₂, map_commutatorElement]
+      rw [hC₁, hC₂, commutatorElement_mul_central' hiz₁ hiz₂, map_commutatorElement]
     have hA : ⁅A₁, A₂⁆ = F ⁅C₁, C₂⁆ := by
-      rw [hA₁, hA₂, commutator_mul_central hiz₁ hiz₂, map_commutatorElement]
+      rw [hA₁, hA₂, commutatorElement_mul_central' hiz₁ hiz₂, map_commutatorElement]
     have hmem : ⁅A₁, A₂⁆ ∈ S₃ := by
       refine (hS₃ _).2 ?_
       change F (F (F ⁅A₁, A₂⁆)) = ⁅A₁, A₂⁆
@@ -268,7 +246,7 @@ theorem three_A1_cyclic_family [IsAlgClosed L]
         obtain ⟨za, hza, ea⟩ := hX a ha
         obtain ⟨zb, hzb, eb⟩ := hX b hb
         show conjSL X ⁅a, b⁆ = ⁅a, b⁆
-        rw [map_commutatorElement, ea, eb, commutator_mul_central hza hzb]
+        rw [map_commutatorElement, ea, eb, commutatorElement_mul_central' hza hzb]
       exact hle hU
     have hU₁ := hfixed X₁ hcen1
     have hU₂ := hfixed X₂ hcen2

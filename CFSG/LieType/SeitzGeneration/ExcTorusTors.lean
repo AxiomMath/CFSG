@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcTorusFam
 public import CFSG.RankThree.Chevalley.G2F4FiniteFieldFixedMatrices
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -45,7 +47,7 @@ theorem exists_elemAbelian_of_twisted_torus {τ : Tag} {C : Type} [Group C] {L :
     rw [hcg_apply, map_mul, map_mul, map_inv, hg0]
     calc g0 * n * Φ x * (g0 * n)⁻¹ = g0 * (n * Φ x * n⁻¹) * g0⁻¹ := by group
       _ = g0 * x * g0⁻¹ := by rw [hxfix]
-  have hXcomm : IsMulCommutative X := isMulCommutative_map cg hcomm
+  have hXcomm : IsMulCommutative X := isMulCommutative_map_of_hom cg hcomm
   have hpg := hrat X hXC hXF
   set V : Subgroup (ModGL τ L) := torsionSubgroup X hXcomm p with hV
   have hVX : V ≤ X := fun x hx => hx.1
@@ -144,7 +146,7 @@ theorem exists_elemAbelian_untwisted {τ : Tag} (K : Type) [Field K] [Finite K] 
       (Units.map (entrywiseHom Fr))) := by
     show IsMulCommutative (twistedTorus (canonicalRep (coxeterSystem τ) L w) Fr)
     rw [hT0]
-    exact isMulCommutative_map _ inferInstance
+    exact isMulCommutative_map_of_hom _ inferInstance
   set B : Matrix (Fin τ.rank) (Fin τ.rank) ℤ :=
     M - (Nat.card K : ℤ) • (1 : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) with hB
   have hdetB : B.det.natAbs = (M.charpoly.eval (Nat.card K : ℤ)).natAbs :=
@@ -180,12 +182,6 @@ theorem exists_elemAbelian_untwisted {τ : Tag} (K : Type) [Field K] [Finite K] 
 
 end Untwisted
 
-theorem five_le_of_three_lt {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) : 5 ≤ p := by
-  by_contra h
-  have : p = 4 := by omega
-  subst this
-  exact absurd hp (by norm_num)
-
 section Family
 
 
@@ -199,7 +195,7 @@ theorem exists_elemAbelian_of_blocks {τ : Tag} (d : ℕ)
     ∃ E : Subgroup (adjointGroup τ K), IsElemAbelian p E ∧ Nat.card E = p ^ ds.count e := by
   have hpq : ¬ p ∣ Nat.card K := not_dvd_of_orderOf_pos hp he he0
   have hn : ¬ p ∣ e := not_dvd_of_orderOf hp hpq he
-  have h5 := five_le_of_three_lt hp hp3
+  have h5 := five_le_of_prime hp hp3
   have hchar' : M.charpoly = cyclotomic e ℤ ^ ds.count e *
       ((ds.filter fun d => d ≠ e).map fun d => cyclotomic d ℤ).prod := by
     rw [hchar, prod_cyclotomic_split e ds]
@@ -230,7 +226,7 @@ theorem exists_elemAbelian_of_blocks_F4 (K : Type) [Field K] [Finite K] {p : ℕ
     ∃ E : Subgroup (adjointGroup Tag.F4 K), IsElemAbelian p E ∧ Nat.card E = p ^ ds.count e := by
   have hpq : ¬ p ∣ Nat.card K := not_dvd_of_orderOf_pos hp he he0
   have hn : ¬ p ∣ e := not_dvd_of_orderOf hp hpq he
-  have h5 := five_le_of_three_lt hp hp3
+  have h5 := five_le_of_prime hp hp3
   have hchar' : M.charpoly = cyclotomic e ℤ ^ ds.count e *
       ((ds.filter fun d => d ≠ e).map fun d => cyclotomic d ℤ).prod := by
     rw [hchar, prod_cyclotomic_split e ds]

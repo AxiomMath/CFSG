@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SmallIndexBasic
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Statement
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -130,10 +135,6 @@ theorem sq_V (e : Elem47 G T S Q H g y) : ∀ v ∈ rightConjugate T y, v ^ 2 = 
   rw [show v ^ 2 = y⁻¹ * (y * v * y⁻¹) ^ 2 * y by simp only [pow_two]; group, h1]
   group
 
-omit [Finite X] in
-theorem inv_eq_of_sq {x : X} (hx : x ^ 2 = 1) : x⁻¹ = x := by
-  rw [inv_eq_iff_mul_eq_one, ← pow_two, hx]
-
 theorem comm_map (e : Elem47 G T S Q H g y) {v : X} (hv : v ∈ rightConjugate T y)
     (hv1 : v ≠ 1) :
     (∀ t ∈ T, t⁻¹ * (v⁻¹ * t * v) ∈ (T ⊔ rightConjugate T g) ⊓ G) ∧
@@ -157,7 +158,7 @@ theorem V_centralizes_Z (e : Elem47 G T S Q H g y) {v : X} (hv : v ∈ rightConj
   by_cases hv1 : v = 1
   · rw [hv1, one_mul, mul_one]
   have hinv := (e.comm_map hv hv1).2.2.2 z hz
-  rw [inv_eq_of_sq (e.sq_M z hz.1)] at hinv
+  rw [sq_eq_one_inv (e.sq_M z hz.1)] at hinv
   calc v * z = v * (v⁻¹ * z * v) := by rw [hinv]
     _ = z * v := by group
 
@@ -238,7 +239,7 @@ theorem sq_vtz (e : Elem47 G T S Q H g y) {v t z : X} (hv : v ∈ rightConjugate
     Subgroup.mem_sup_right (Subgroup.mem_sup_left ht)
   have htc : t * (t⁻¹ * (v⁻¹ * t * v)) = (t⁻¹ * (v⁻¹ * t * v)) * t :=
     Subgroup.mem_centralizer_iff.mp hcA t htA
-  have hv' : v⁻¹ = v := inv_eq_of_sq (e.sq_V v hv)
+  have hv' : v⁻¹ = v := sq_eq_one_inv (e.sq_V v hv)
   have hz2 : z ^ 2 = 1 := e.sq_M z hz.1
   have ht2 : t ^ 2 = 1 := e.sq_T t ht
   calc (v * t * z) ^ 2 = (v * t) * (v * t) * (z * z) := by
@@ -428,12 +429,6 @@ theorem VZ_ne_M (e : Elem47 G T S Q H g y) :
     rightConjugate T y ⊔ (T ⊔ rightConjugate T g) ⊓ G ≠ T ⊔ rightConjugate T g := by
   intro heq
   exact e.not_le (le_sup_left.trans heq.le)
-
-theorem relIndex_ne_zero_of_finite (K L : Subgroup X) : K.relIndex L ≠ 0 := by
-  intro h0
-  have h1 := Subgroup.relIndex_mul_card K L
-  rw [h0, zero_mul] at h1
-  exact (Nat.card_pos (α := L)).ne h1
 
 theorem relIndex_le_two {K L : Subgroup X} (hKL : K ≤ L)
     (h : ∀ x ∈ L, ∀ x' ∈ L, x ∉ K → x' ∉ K → x * x'⁻¹ ∈ K) : K.relIndex L ≤ 2 := by
@@ -714,25 +709,6 @@ theorem frattini_eq (e : Elem47 G T S Q H g y) :
   unfold frattiniOf
   rw [le_antisymm hle hge, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hZA]
 
-omit [Finite X] in
-theorem le_normalizer_of_commutator_le {A B : Subgroup X} (hBA : B ≤ A) (hAB : ⁅A, A⁆ ≤ B) :
-    A ≤ Subgroup.normalizer (B : Set X) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hc : ⁅a, x⁆ ∈ B := hAB (Subgroup.commutator_mem_commutator ha (hBA hx))
-    have heq : a * x * a⁻¹ = ⁅a, x⁆ * x := by rw [commutatorElement_def]; group
-    rw [heq]
-    exact B.mul_mem hc hx
-  · intro hx
-    have hc : ⁅a⁻¹, a * x * a⁻¹⁆ ∈ B :=
-      hAB (Subgroup.commutator_mem_commutator (A.inv_mem ha) (hBA hx))
-    have heq : x = ⁅a⁻¹, a * x * a⁻¹⁆ * (a * x * a⁻¹) := by rw [commutatorElement_def]; group
-    rw [heq]
-    exact B.mul_mem hc hx
-
 theorem index_eq (e : Elem47 G T S Q H g y) :
     (rightConjugate T y ⊔ (T ⊔ rightConjugate T g)).relIndex S = 2 := by
   have h := e.hyp45
@@ -772,16 +748,16 @@ theorem index_eq (e : Elem47 G T S Q H g y) :
     have hSeq : S = A := le_antisymm hSA hAS
     have hcommA := e.commutator_eq
     have hMS : S ≤ Subgroup.normalizer (M : Set X) := hSeq ▸
-      le_normalizer_of_commutator_le le_sup_right (hcommA.le.trans inf_le_left)
+      le_normalizer_of_derived_le le_sup_right (hcommA.le.trans inf_le_left)
     have hVZA : VZ ≤ A := sup_le le_sup_left (inf_le_left.trans le_sup_right)
     have hVZS : S ≤ Subgroup.normalizer (VZ : Set X) := hSeq ▸
-      le_normalizer_of_commutator_le hVZA (hcommA.le.trans le_sup_right)
+      le_normalizer_of_derived_le hVZA (hcommA.le.trans le_sup_right)
     have hNT : S ⊓ Subgroup.normalizer (T : Set X) = M := by rw [← h.inf_eq_normalizer, e.inf_eq]
     have hyGT : y ∈ G ⊔ T := Subgroup.mem_sup_left e.mem
     have hL : rightConjugate ((G ⊔ T) ⊓ Subgroup.normalizer (T : Set X)) y =
         (G ⊔ T) ⊓ Subgroup.normalizer (rightConjugate T y : Set X) := by
-      rw [rightConjugate_inf, rightConjugate_normalizer, rightConjugate_eq_of_mem hyGT]
-    have hsyly := isSylowOf_rightConjugate h.sylowFrame.sylow_normalizer y
+      rw [rightConjugate_inf, AS81.rightConjugate_normalizer, rightConjugate_eq_of_mem hyGT]
+    have hsyly := RankTwoSporadic.J2End.isSylowOf_conj h.sylowFrame.sylow_normalizer y
     rw [hL, hNT] at hsyly
     have hVZsyl : IsSylowOf 2 VZ ((G ⊔ T) ⊓ Subgroup.normalizer (rightConjugate T y : Set X)) := by
       apply isSylowOf_of_card
@@ -798,13 +774,13 @@ theorem index_eq (e : Elem47 G T S Q H g y) :
     have hSL : S ≤ (G ⊔ T) ⊓ Subgroup.normalizer (VZ : Set X) := le_inf h.le_sup hVZS
     have hSdL : rightConjugate S d ≤ (G ⊔ T) ⊓ Subgroup.normalizer (VZ : Set X) := by
       refine le_inf (rightConjugate_le_of_mem h.le_sup hdGT) ?_
-      rw [← hMd, ← rightConjugate_normalizer]
+      rw [← hMd, ← AS81.rightConjugate_normalizer]
       exact rightConjugate_le_rightConjugate hMS d
     have hSsyl : IsSylowOf 2 S ((G ⊔ T) ⊓ Subgroup.normalizer (VZ : Set X)) :=
       h.sylowFrame.sylow.of_le hSL inf_le_left
     have hSdsyl : IsSylowOf 2 (rightConjugate S d)
         ((G ⊔ T) ⊓ Subgroup.normalizer (VZ : Set X)) := by
-      have hs := isSylowOf_rightConjugate h.sylowFrame.sylow d
+      have hs := RankTwoSporadic.J2End.isSylowOf_conj h.sylowFrame.sylow d
       rw [rightConjugate_eq_of_mem hdGT] at hs
       exact hs.of_le hSdL inf_le_left
     obtain ⟨c', hc', hc'S⟩ := exists_rightConjugate_eq_of_isSylowOf hSsyl hSdsyl
@@ -831,7 +807,7 @@ theorem index_eq (e : Elem47 G T S Q H g y) :
         intro h1
         exact hnK (Subgroup.relIndex_eq_one.mp h1 hnL')
       have hne0 : (L' ⊓ Subgroup.normalizer (M : Set X)).relIndex L' ≠ 0 :=
-        relIndex_ne_zero_of_finite _ _
+        Quasithin.Stroth.s1_relIndex_ne_zero _ _
       omega
     have hSK : S ≤ L' ⊓ Subgroup.normalizer (M : Set X) :=
       le_inf (le_inf h.le_sup Subgroup.le_normalizer) hMS
@@ -840,7 +816,7 @@ theorem index_eq (e : Elem47 G T S Q H g y) :
     apply hdvd
     rw [← Subgroup.relIndex_mul_relIndex S _ L' hSK inf_le_left, hidx2]
     exact dvd_mul_left 2 _
-  have hne0 : A.relIndex S ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have hne0 : A.relIndex S ≠ 0 := Quasithin.Stroth.s1_relIndex_ne_zero _ _
   omega
 
 theorem conclusion (e : Elem47 G T S Q H g y) :

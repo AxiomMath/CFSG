@@ -45,43 +45,38 @@ theorem omegaFix_conjugate (P : Subgroup X) (g : X) :
     have hβ : conjugate β' g⁻¹ ∈ omega M := conjugate_mem_omega hβ' g⁻¹
     refine ⟨conjugate β' g⁻¹, ⟨hβ, fun p hp => ?_⟩, ?_⟩
     · have hx : g⁻¹ * p * g ∈ conjugate P g := by
-        rw [mem_conjugate_iff]
+        rw [Bender.mem_conjugate_iff_mul_inv]
         have e : g * (g⁻¹ * p * g) * g⁻¹ = p := by group
         rw [e]
         exact hp
       have h1 := hfix _ hx
-      rw [conjugate_conjugate]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       have e : g⁻¹ * p = (g⁻¹ * p * g) * g⁻¹ := by group
-      rw [e, ← conjugate_conjugate, h1]
+      rw [e, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h1]
     · show conjugate (conjugate β' g⁻¹) g = β'
-      rw [conjugate_conjugate, inv_mul_cancel, conjugate_one]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
   · rintro ⟨β, ⟨hβ, hfix⟩, rfl⟩
     refine ⟨conjugate_mem_omega hβ g, fun x hx => ?_⟩
-    have hx' : g * x * g⁻¹ ∈ P := mem_conjugate_iff.mp hx
+    have hx' : g * x * g⁻¹ ∈ P := Bender.mem_conjugate_iff_mul_inv.mp hx
     show conjugate (conjugate β g) x = conjugate β g
-    rw [conjugate_conjugate]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     have e : g * x = (g * x * g⁻¹) * g := by group
-    rw [e, ← conjugate_conjugate, hfix _ hx']
+    rw [e, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hfix _ hx']
 
 theorem conjugate_mul_mul (A : Subgroup X) (a b c : X) :
     conjugate A (a * b * c) = conjugate (conjugate (conjugate A a) b) c := by
-  rw [conjugate_conjugate, conjugate_conjugate, mul_assoc]
-
-theorem conjugate_injective (g : X) : Function.Injective (fun A : Subgroup X => conjugate A g) := by
-  intro A B hAB
-  have := congrArg (fun C : Subgroup X => conjugate C g⁻¹) hAB
-  simpa [conjugate_conjugate, conjugate_one] using this
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_assoc]
 
 theorem ncard_omegaFix_conjugate (P : Subgroup X) (g : X) :
     (omegaFix M ((conjugate P g : Subgroup X) : Set X)).ncard =
       (omegaFix M (P : Set X)).ncard := by
   rw [omegaFix_conjugate]
-  exact Set.ncard_image_of_injective _ (conjugate_injective g)
+  exact Set.ncard_image_of_injective _ (OddStandard.SmallF3.Omega.s888_conjugate_injective g)
 
 theorem conjugate_mem_omegaFix_of_mem_normalizer {P : Subgroup X} {n : X}
     (hn : n ∈ normalizer (P : Set X)) {β : Subgroup X} (hβ : β ∈ omegaFix M (P : Set X)) :
     conjugate β n ∈ omegaFix M (P : Set X) := by
-  have h1 : conjugate P n = P := conjugate_eq_iff_mem_normalizer.mpr hn
+  have h1 : conjugate P n = P := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hn
   have h2 : omegaFix M ((conjugate P n : Subgroup X) : Set X) =
       (fun β => conjugate β n) '' omegaFix M (P : Set X) := omegaFix_conjugate P n
   rw [h1] at h2
@@ -92,7 +87,7 @@ theorem conjugate_mem_omegaFix_conjugate_iff (P : Subgroup X) (g : X) (β : Subg
     conjugate β g ∈ omegaFix M ((conjugate P g : Subgroup X) : Set X) ↔
       β ∈ omegaFix M (P : Set X) := by
   rw [omegaFix_conjugate]
-  exact ⟨fun ⟨β', hβ', hβ'g⟩ => by rwa [← conjugate_injective g hβ'g], fun h => ⟨β, h, rfl⟩⟩
+  exact ⟨fun ⟨β', hβ', hβ'g⟩ => by rwa [← OddStandard.SmallF3.Omega.s888_conjugate_injective g hβ'g], fun h => ⟨β, h, rfl⟩⟩
 
 end OmegaFix
 
@@ -104,10 +99,10 @@ instance omegaMulAction (M : Subgroup X) : MulAction X (omega M) where
   smul g β := ⟨conjugate (β : Subgroup X) g⁻¹, conjugate_mem_omega β.2 g⁻¹⟩
   one_smul β := Subtype.ext (by
     show conjugate (β : Subgroup X) (1 : X)⁻¹ = β
-    rw [inv_one, conjugate_one])
+    rw [inv_one, ComponentClassification.LiteratureLocal.conjugate_one'])
   mul_smul g h β := Subtype.ext (by
     show conjugate (β : Subgroup X) (g * h)⁻¹ = conjugate (conjugate (β : Subgroup X) h⁻¹) g⁻¹
-    rw [conjugate_conjugate, mul_inv_rev])
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_rev])
 
 theorem omegaMulAction_smul_coe (g : X) (β : omega M) :
     ((g • β : omega M) : Subgroup X) = conjugate (β : Subgroup X) g⁻¹ := rfl
@@ -157,7 +152,7 @@ variable {X : Type*} [Group X] {Z : Set X} {M : Subgroup X}
 theorem exists_conjugate_eq_base {β : Subgroup X} (hβ : β ∈ omega M) :
     ∃ g : X, conjugate β g = M := by
   obtain ⟨k, rfl⟩ := hβ
-  exact ⟨k⁻¹, by rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]⟩
+  exact ⟨k⁻¹, by rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']⟩
 
 theorem IsProductDisconnected.exists_mem_conjugate_of_doublyTransitive
     (h : IsProductDisconnected Z M) (hD : DoublyTransitive M) {β γ : Subgroup X}
@@ -166,7 +161,7 @@ theorem IsProductDisconnected.exists_mem_conjugate_of_doublyTransitive
   obtain ⟨g, hg1, hg2⟩ := hD M (self_mem_omega M) β hβ hβM.symm M (self_mem_omega M) γ hγ hγM.symm
   refine ⟨g, ?_, hg2⟩
   rw [← h.normalizer_eq_self]
-  exact conjugate_eq_iff_mem_normalizer.mp hg1
+  exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp hg1
 
 theorem IsProductDisconnected.doublyTransitive_of_baseTransitive (h : IsProductDisconnected Z M)
     (hT : ∀ β ∈ omega M, β ≠ M → ∀ γ ∈ omega M, γ ≠ M → ∃ m ∈ M, conjugate β m = γ) :
@@ -179,27 +174,27 @@ theorem IsProductDisconnected.doublyTransitive_of_baseTransitive (h : IsProductD
   have hne₁ : conjugate γ₁ g₁ ≠ M := by
     intro heq
     apply h₁
-    apply conjugate_injective g₁
+    apply OddStandard.SmallF3.Omega.s888_conjugate_injective g₁
     simp only
     rw [hg₁, heq]
   have hne₂ : conjugate γ₂ g₂ ≠ M := by
     intro heq
     apply h₂
-    apply conjugate_injective g₂
+    apply OddStandard.SmallF3.Omega.s888_conjugate_injective g₂
     simp only
     rw [hg₂, heq]
   obtain ⟨m, hmM, hm⟩ := hT _ hγ₁' hne₁ _ hγ₂' hne₂
   refine ⟨g₁ * m * g₂⁻¹, ?_, ?_⟩
-  · have hm1 : conjugate M m = M := conjugate_eq_iff_mem_normalizer.mpr (by
+  · have hm1 : conjugate M m = M := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (by
       rw [h.normalizer_eq_self]; exact hmM)
     have e : conjugate β₁ (g₁ * m * g₂⁻¹) =
         conjugate (conjugate (conjugate β₁ g₁) m) g₂⁻¹ := by
-      rw [conjugate_conjugate, conjugate_conjugate, mul_assoc]
-    rw [e, hg₁, hm1, ← hg₂, conjugate_conjugate, mul_inv_cancel, conjugate_one]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_assoc]
+    rw [e, hg₁, hm1, ← hg₂, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
   · have e : conjugate γ₁ (g₁ * m * g₂⁻¹) =
         conjugate (conjugate (conjugate γ₁ g₁) m) g₂⁻¹ := by
-      rw [conjugate_conjugate, conjugate_conjugate, mul_assoc]
-    rw [e, hm, conjugate_conjugate, mul_inv_cancel, conjugate_one]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_assoc]
+    rw [e, hm, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
 
 end DoublyTransitive
 
@@ -213,8 +208,8 @@ theorem exists_mul_mem_normalizer_of_isSylowOf {p : ℕ} (hp : p.Prime) {R S₀ 
   have : Fact p.Prime := ⟨hp⟩
   have hR'le : conjugate R g⁻¹ ≤ S₀ := by
     intro x hx
-    have h1 : g⁻¹ * x * g⁻¹⁻¹ ∈ R := mem_conjugate_iff.mp hx
-    have h2 := mem_conjugate_iff.mp (hRg h1)
+    have h1 : g⁻¹ * x * g⁻¹⁻¹ ∈ R := Bender.mem_conjugate_iff_mul_inv.mp hx
+    have h2 := Bender.mem_conjugate_iff_mul_inv.mp (hRg h1)
     have e : g * (g⁻¹ * x * g⁻¹⁻¹) * g⁻¹ = x := by group
     rwa [e] at h2
   have hR' : ABGLocalTools.IsSylowOf p (conjugate R g⁻¹) S₀ := by
@@ -224,8 +219,8 @@ theorem exists_mul_mem_normalizer_of_isSylowOf {p : ℕ} (hp : p.Prime) {R S₀ 
     rw [hcard]
     exact hR.card_eq
   obtain ⟨w, hw, hwR⟩ := exists_conj_of_isSylowOf hR' hR
-  rw [conjugate_conjugate] at hwR
-  have hn : g⁻¹ * w ∈ normalizer (R : Set X) := conjugate_eq_iff_mem_normalizer.mp hwR
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] at hwR
+  have hn : g⁻¹ * w ∈ normalizer (R : Set X) := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp hwR
   refine ⟨w⁻¹, S₀.inv_mem hw, ?_⟩
   have := (normalizer (R : Set X)).inv_mem hn
   simpa [mul_inv_rev] using this
@@ -251,7 +246,7 @@ theorem IsProductDisconnected.isSylowOf_of_omegaFix_pair (h : IsProductDisconnec
     rcases hγn with hγn | hγn
     · exfalso
       have hβn : conjugate β n = β := (h.conjugate_eq_iff_mem hβΩ.1).mpr hnβ
-      exact hβγ (conjugate_injective n (hβn.trans hγn.symm))
+      exact hβγ (OddStandard.SmallF3.Omega.s888_conjugate_injective n (hβn.trans hγn.symm))
     · exact (h.conjugate_eq_iff_mem hγΩ.1).mp hγn
   have hRAβ : R ≤ A ⊓ β := le_inf hRA hRβ
   have hRsyl : ABGLocalTools.IsSylowOf p R (A ⊓ β) := hR.of_le hRAβ hAβ
@@ -360,9 +355,9 @@ theorem IsProductDisconnected.doublyTransitive_of_sylow (h : IsProductDisconnect
     exact ⟨β, Or.inr rfl, rfl⟩
   rcases hβw with hβw | hβw
   · exfalso
-    have hMw : conjugate M w = M := conjugate_eq_iff_mem_normalizer.mpr (by
+    have hMw : conjugate M w = M := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (by
       rw [h.normalizer_eq_self]; exact hw)
-    exact hβM (conjugate_injective w (hβw.trans hMw.symm))
+    exact hβM (OddStandard.SmallF3.Omega.s888_conjugate_injective w (hβw.trans hMw.symm))
   · exact hβw
 
 end Witt
@@ -395,11 +390,11 @@ theorem zCosetNum_conjugate (hZ : IsInvariantInvolutionSet Z) (P : Subgroup X) (
   refine Nat.card_congr
     { toFun := fun y => ⟨g * (y : X) * g⁻¹, hZc _ y.2.1, by
         have h1 : (y : X) * (g⁻¹ * u * g)⁻¹ ∈ conjugate P g := y.2.2
-        have h2 := mem_conjugate_iff.mp h1
+        have h2 := Bender.mem_conjugate_iff_mul_inv.mp h1
         have e : g * ((y : X) * (g⁻¹ * u * g)⁻¹) * g⁻¹ = g * (y : X) * g⁻¹ * u⁻¹ := by group
         rwa [e] at h2⟩
       invFun := fun w => ⟨g⁻¹ * (w : X) * g, hZ.2 _ w.2.1 g, by
-        refine mem_conjugate_iff.mpr ?_
+        refine Bender.mem_conjugate_iff_mul_inv.mpr ?_
         have e : g * (g⁻¹ * (w : X) * g * (g⁻¹ * u * g)⁻¹) * g⁻¹ = (w : X) * u⁻¹ := by group
         rw [e]
         exact w.2.2⟩

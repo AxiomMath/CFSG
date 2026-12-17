@@ -440,3 +440,28 @@ theorem CJ_sigma1_mul_sigma2_eq_zpowers (hJ : IsExtraspecial2 (J z))
 end Model
 
 end CFSG.RankThree.GF2n.Parrott.Remarks
+
+end
+
+namespace CFSG.RankThree.GF2n.Parrott.Remarks
+open CFSG
+open CFSG.RankThree.GF2n.Parrott
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem orderOf_map_eq_three (hcard : Nat.card (J z) = 2 ^ 9) {Q : Type*} [Group Q]
+    (φ : ↥(H z) →* Q) (hker : φ.ker = (J z).subgroupOf (H z)) {x : ↥(H z)}
+    (hx : orderOf x = 3) : orderOf (φ x) = 3 := by
+  have hdvd : orderOf (φ x) ∣ 3 := hx ▸ orderOf_map_dvd φ x
+  rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
+  · exfalso
+    have hmem : x ∈ φ.ker := by
+      rw [MonoidHom.mem_ker]
+      exact orderOf_eq_one_iff.mp h1
+    obtain ⟨k, hk⟩ := (isPGroup_ker_of_ker_eq hcard φ hker).exists_orderOf_dvd_pow ⟨x, hmem⟩
+    rw [Subgroup.orderOf_mk, hx] at hk
+    have h3 : (3 : ℕ) ∣ 2 := (Nat.Prime.dvd_of_dvd_pow Nat.prime_three hk)
+    omega
+  · exact h3
+
+end CFSG.RankThree.GF2n.Parrott.Remarks

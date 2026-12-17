@@ -10,8 +10,8 @@ namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L2011
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Bg CFSG.GH74.GLS.Stage2.Local
   CFSG.GH74.GLS.Stage2.Final.Thm6 CFSG.GH74.GLS.Stage2.Final.Thm6.L2012
   CFSG.GH74.GLS.Stage2.Final.Thm4.L193
-open CFSG.GH74.GLS.Stage2.Bender.Thm1 (Op_le Op_Fm_eq Fm_le_of_forall)
-open CFSG.GH74.GLS.Stage2.Final.Thm6.L20 (Fm_isNilpotent odd_orderOf_of_mem_pPrimeCoreOf Op_conj_mem)
+open CFSG.GH74.GLS.Stage2.Bender.Thm1 (Op_Fm_eq Fm_le_of_forall)
+open CFSG.GH74.GLS.Stage2.Final.Thm6.L20 (Op_conj_mem)
 
 section Z
 
@@ -30,7 +30,7 @@ theorem exists_Z20 (z : G) {r : ℕ} (hr : r.Prime) (hrF : r ∣ Nat.card ↥(F2
       (∀ c ∈ Cen z, ∀ w ∈ Z, c * w * c⁻¹ ∈ Z) ∧ (∀ g ∈ normalizer (Z : Set G), g ∈ Cen z) := by
   classical
   have hfact : Fact r.Prime := ⟨hr⟩
-  have hFnil : Group.IsNilpotent ↥(F20 z) := Fm_isNilpotent (OddCore z)
+  have hFnil : Group.IsNilpotent ↥(F20 z) := Bender.Thm1.Fm_nilpotent (OddCore z)
   have hFodd : Odd (Nat.card ↥(F20 z)) := odd_card_F20 z
   have hrodd : Odd r := Odd.of_dvd_nat hFodd hrF
   have hr2 : r ≠ 2 := by
@@ -115,7 +115,7 @@ theorem exists_Z20 (z : G) {r : ℕ} (hr : r.Prime) (hrF : r ∣ Nat.card ↥(F2
       have : 2 ∣ r ^ k := hdvd
       have h2 : 2 ∣ r := (Nat.prime_two.dvd_of_dvd_pow this)
       exact hr2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hr).1 h2).symm
-  refine ⟨Z, IsPGroup.to_le hPp hZle, hZne, hZle.trans (Op_le r _), hZF, hZnorm, ?_⟩
+  refine ⟨Z, IsPGroup.to_le hPp hZle, hZne, hZle.trans (Bender.Thm2.Op_le' r _), hZF, hZnorm, ?_⟩
   intro g hg
   have hle : Cen z ≤ normalizer (Z : Set G) := hCN
   rcases hM.le_iff.1 hle with h | h

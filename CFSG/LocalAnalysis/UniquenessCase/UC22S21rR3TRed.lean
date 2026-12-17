@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S21rR3TRGroup
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21rR3F3A
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU4Exc
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Facts13
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem s21_22R3F3SzQ5T_of_inputs {D : Data G}
   rw [hnq] at hSz hqn
   obtain ⟨K, hne, hset, hK⟩ := uc22s21ru4e_exists_second_member hc2 hL
   obtain ⟨e, m, hmo, -, hqm⟩ := hm
-  have hq7 : 7 ≤ q := PartTwo.s13_seven_le_of_dvd hmo hq hqm
+  have hq7 : 7 ≤ q := seven_le_of_prime_dvd_two_pow_sub_one hmo hq hqm
   have hq2 : q ≠ 2 := by omega
   have hqL : ¬ q ∣ Nat.card L := uc22r3g_not_dvd_card (Or.inr hSz) hq hq2 hqn hmo hqm
   have hθ : inducedQuotInfAut L b hbL ∉ (MulAut.conj).range :=

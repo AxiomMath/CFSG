@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Fusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma64
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -24,9 +25,9 @@ theorem exists_sq_of_involution_perm_six (a : Equiv.Perm (Fin 6)) (ha : a * a = 
     exact (Nat.dvd_prime Nat.prime_two).1 h2 |>.resolve_left (by omega)
   obtain ⟨k, hk⟩ : ∃ k, a.cycleType = Multiset.replicate k 2 :=
     ⟨Multiset.card a.cycleType, Multiset.eq_replicate.2 ⟨rfl, hmem⟩⟩
-  have hsum : a.cycleType.sum = a.support.card := Equiv.Perm.sum_cycleType a
-  have hle : a.support.card ≤ 6 := by
-    simpa using Finset.card_le_univ a.support
+  have hsum : a.cycleType.sum = a.supportFinset.card := Equiv.Perm.sum_cycleType a
+  have hle : a.supportFinset.card ≤ 6 := by
+    simpa using Finset.card_le_univ a.supportFinset
   have hsign := Equiv.Perm.sign_of_cycleType a
   rw [hk] at hsum hsign
   simp only [Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul] at hsum hsign
@@ -176,7 +177,7 @@ theorem exists_sq_of_involution_mem_sup {K : Type*} [Group K] [Finite K]
   have hc₂' : ((e₂.symm c₂ : N₂) : K ⧸ fusionOddCore K) * (e₂.symm c₂ : N₂) = b := by
     have := congrArg (fun y => ((e₂.symm y : N₂) : K ⧸ fusionOddCore K)) hc₂
     simpa [map_mul] using this
-  refine exists_sq_of_quotient_sq (fusionOddCore K) (odd_natCard_fusionOddCore K) hu hu1
+  refine exists_sq_of_quotient_sq (fusionOddCore K) (CGT.Timmesfeld75.odd_card_fusionOddCore K) hu hu1
     (cb := ((e₁.symm c₁ : N₁) : K ⧸ fusionOddCore K) * (e₂.symm c₂ : N₂)) ?_
   have hcomm := hc _ (e₁.symm c₁).2 _ (e₂.symm c₂).2
   calc ((e₁.symm c₁ : N₁) : K ⧸ fusionOddCore K) * (e₂.symm c₂ : N₂) *

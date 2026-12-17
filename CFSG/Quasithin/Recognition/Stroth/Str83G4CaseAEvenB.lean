@@ -325,7 +325,7 @@ theorem caseA_even_relIndex_F
     {x : GPath (f112Amalgam L1 L2 S).graphHat b} (hx : caseACritPath L1 L2 S b x) (hbe : Even b)
     (hb : 5 ≤ b) {l : f112Gamma L1 L2 S} (hl : l ∈ CosetGeom.nbrs (x 0)) (hl1 : l ≠ x 1) :
     (caseAEvenF b x l).relIndex (caseAEvenXInf b x) = 2 ^ (2 * a + 1) := by
-  obtain ⟨u, hu, huQ⟩ := IsConcreteLE.not_le_iff_exists.mp
+  obtain ⟨u, hu, huQ⟩ := not_le_iff_exists_mem_notMem.mp
     (caseA_even_not_X_le_Qy_pred hfr hx hbe hb hl hl1)
   exact (caseA_even_E5_count hfr hA hx hbe hb hl hl1 hu huQ).2.2.2
 

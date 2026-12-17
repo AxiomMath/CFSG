@@ -75,3 +75,10 @@ abbrev Sig0 : Subgroup G6 := Sig 2
 def K0 : Subgroup G6 := Sig0 ⊔ Subgroup.zpowers u0
 
 end CFSG.RankThree.PartTwo.Sec21.FF81.GL6
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF81.GL6
+open Matrix
+
+public theorem sp_J0_transpose : J0ᵀ = J0 := by decide
+
+end CFSG.RankThree.PartTwo.Sec21.FF81.GL6

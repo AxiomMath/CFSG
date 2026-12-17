@@ -207,20 +207,6 @@ public theorem CFSG.exists_minimal_normal (hsolv : Group.IsSolvable G) (hnt : No
   rcases exists_minimal_normal_le (G := G) N hNnorm hNne with ⟨M, hMnorm, _hMN, hMne, hMmin⟩
   exact ⟨M, hMnorm, hMne, hMmin⟩
 
-/-- If `N` is a nontrivial subgroup of a finite group, then `|G/N| < |G|`. -/
-public theorem CFSG.card_quotient_lt_of_ne_bot (N : Subgroup G) (hN_ne_bot : N ≠ ⊥) :
-    Nat.card (G ⧸ N) < Nat.card G := by
-  classical
-  have hN_one_lt : 1 < Nat.card (↥N) :=
-    (Subgroup.one_lt_card_iff_ne_bot (H := N)).2 hN_ne_bot
-  -- `|G| = |G/N| * |N|`.
-  have hcard : Nat.card G = Nat.card (G ⧸ N) * Nat.card (↥N) := by
-    simpa using (Subgroup.card_eq_card_quotient_mul_card_subgroup (α := G) (s := N))
-  -- Since `|N| > 1`, multiplication strictly increases.
-  have : Nat.card (G ⧸ N) * 1 < Nat.card (G ⧸ N) * Nat.card (↥N) :=
-    Nat.mul_lt_mul_of_pos_left hN_one_lt (Nat.card_pos (α := G ⧸ N))
-  simpa [hcard] using this
-
 
 /-- Baer's theorem (nilpotency part): the full Baer intersection is nilpotent in solvable groups.
 Proved by induction on the cardinality of `G`. -/
@@ -501,3 +487,24 @@ public theorem CFSG.normal_nilpotent_le_centralizerOfChiefFactor_top (hsolv : Gr
   simpa using this
 
 end NilpotentCentralizesChiefFactor
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+
+public theorem isElementaryAbelian_quotient_center (q : ℕ) {D : Type*} [Group D]
+    (hexp : ∀ d : D, d ^ q = 1) (hcl : ∀ a b : D, ⁅a, b⁆ ∈ Subgroup.center D) :
+    IsElementaryAbelian q (D ⧸ Subgroup.center D) where
+  is_comm := ⟨fun a b => by
+    induction a using QuotientGroup.induction_on with
+    | H x =>
+      induction b using QuotientGroup.induction_on with
+      | H y =>
+        rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
+        have := hcl y⁻¹ x⁻¹
+        simpa [commutatorElement_def, mul_assoc] using this⟩
+  exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a => by
+    induction a using QuotientGroup.induction_on with
+    | H x =>
+      rw [← QuotientGroup.mk_pow, hexp x]
+      rfl
+
+end CFSG.LocalAnalysis.RankThreeTheoremC

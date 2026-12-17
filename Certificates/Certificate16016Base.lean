@@ -24,13 +24,13 @@ open CFSG CFSG.Monster CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Un
 
 namespace CertificateChecks.Batch16016
 
-private theorem permRowOK_eq_0 : ∀ k < 6, permRowOK k = true := by
+public theorem permRowOK_eq_0 : ∀ k < 6, permRowOK k = true := by
   decide +kernel
 
-private theorem permQuotOK_eq_1 : ∀ k < 6, permQuotOK k = true := by
+public theorem permQuotOK_eq_1 : ∀ k < 6, permQuotOK k = true := by
   decide +kernel
 
-private theorem wordRowsOK_eq_2 : ∀ k < 11, wordRowsOK k = true := by
+public theorem wordRowsOK_eq_2 : ∀ k < 11, wordRowsOK k = true := by
   decide +kernel
 
 end CertificateChecks.Batch16016

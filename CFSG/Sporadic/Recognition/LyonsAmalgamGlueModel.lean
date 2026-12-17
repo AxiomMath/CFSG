@@ -82,13 +82,13 @@ theorem exists_treeEquiv {n₁ n₂ : ℕ} (hn₁ : n₁ < 2 ^ 32) (hn₂ : n₂
     intro i hi k hk
     obtain ⟨hlt, e1, -⟩ := hsucc i hi k hk
     rw [one_mul]
-    exact ((tblEq_iff_eq (hrep₁ _ hlt) (Rep.compT (hrep₁ i hi) (hg₁ k hk))).1 e1).symm
+    exact ((KS.Tbl.tblEq_iff_eq (hrep₁ _ hlt) (Rep.compT (hrep₁ i hi) (hg₁ k hk))).1 e1).symm
   have hsch' : ∀ i < E₁.size, ∀ k < m, tablePerm n₂ E₂[i]! * g₂ k =
       1 * tablePerm n₂ E₂[(succ[i]!)[k]!]! := by
     intro i hi k hk
     obtain ⟨hlt, -, e2⟩ := hsucc i hi k hk
     rw [one_mul]
-    exact ((tblEq_iff_eq (hrep₂ _ (hs ▸ hlt))
+    exact ((KS.Tbl.tblEq_iff_eq (hrep₂ _ (hs ▸ hlt))
       (Rep.compT (hrep₂ i (hs ▸ hi)) (hg₂ k hk))).1 e2).symm
   have hdist : ∀ i < E₁.size, ∀ j < E₁.size, tablePerm n₁ E₁[i]! * (tablePerm n₁ E₁[j]!)⁻¹ ∈
       (⊥ : Subgroup (Perm (Fin n₁))) → i = j := by
@@ -140,13 +140,13 @@ theorem sideOK_spec {n : ℕ} (hn : n < 2 ^ 32) {G V E : Array Table}
   simp only [sideOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true,
     List.mem_range, Bool.or_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨hpos, h0⟩, -⟩, hsch⟩, hdist⟩ := h
-  refine ⟨hpos, (tblEq_iff_eq (hv 0 hpos) (Rep.idT hn)).1 h0, ?_, ?_⟩
+  refine ⟨hpos, (KS.Tbl.tblEq_iff_eq (hv 0 hpos) (Rep.idT hn)).1 h0, ?_, ?_⟩
   · intro i hi k hk
     obtain ⟨-, hk'⟩ := hsch i hi
     obtain ⟨⟨hσ, hix⟩, e⟩ := hk' k hk
     refine ⟨hσ, hix, ?_⟩
     have hrepE := hE.rep _ hix
-    have := (tblEq_iff_eq (Rep.compT (hv i hi) (hg k hk))
+    have := (KS.Tbl.tblEq_iff_eq (Rep.compT (hv i hi) (hg k hk))
       (Rep.compT hrepE (hv _ hσ))).1 e
     exact this
   · intro i hi j hj hmem
@@ -164,7 +164,7 @@ theorem sideOK_spec {n : ℕ} (hn : n < 2 ^ 32) {G V E : Array Table}
       rw [memT, Array.any_eq_true]
       refine ⟨k, hk, ?_⟩
       rw [← getElem!_pos E k hk]
-      exact (tblEq_iff_eq hrep hrk).2 rfl
+      exact (KS.Tbl.tblEq_iff_eq hrep hrk).2 rfl
     rw [hfalse] at htrue
     exact Bool.noConfusion htrue
 

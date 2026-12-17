@@ -12,12 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.AGLEmbedding Subgroup
 
-private theorem false_isElemAbelian_zpowers {p : ℕ} {X : Type} [Group X] {g : X}
-    (hg : g ^ p = 1) : IsElemAbelian p (zpowers g) := by
-  refine ⟨inferInstance, fun y hy => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg, one_zpow]
-
 namespace Case2Data
 
 variable {p : ℕ} {Y : Type} [Group Y] [Finite Y] {P T D F : Subgroup Y} {x : Y}
@@ -164,7 +158,7 @@ theorem false_of_abelian (h : Case2Data p P T D F x) (hK : KFactWeakClosureRank2
       rw [← hj, ← map_zpow, h5, map_one]
     have key := add_le_pRank_of_commute (p := p) (P := (Q : Subgroup X))
       (E₁ := zpowers (ψ t')) (E₂ := zpowers (ψ x')) (r := 1) (s := 1)
-      (false_isElemAbelian_zpowers hψtp) (false_isElemAbelian_zpowers hψxp)
+      (GL83P3U3RemarkAux.false_isElemAbelian_zpowers hψtp) (GL83P3U3RemarkAux.false_isElemAbelian_zpowers hψxp)
       (by rw [Nat.card_zpowers, pow_one]; exact orderOf_eq_prime hψtp hψt)
       (by rw [Nat.card_zpowers, pow_one]; exact hAord)
       (fun a ha b hb => by

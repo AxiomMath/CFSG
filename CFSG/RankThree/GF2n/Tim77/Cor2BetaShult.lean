@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Tim77.Cor2BetaBasic
 public import CFSG.Assembly.OrderReductions.OddKernelInvolutions
 public import CFSG.CharacterTheory.Wreathed.OddNormalQuotientInvolutions
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -89,7 +91,7 @@ theorem cor2Beta_commute_of_wclSet {u v : G} (hu2 : u * u = 1)
       _ = c * (v * (n⁻¹ * v * n))⁻¹ := by rw [hcomm]
       _ = c * c⁻¹ := by rw [← hc1]
       _ = 1 := mul_inv_cancel c
-  have hc : c = 1 := cor2Beta_eq_one_of_odd hN hcN hcc
+  have hc : c = 1 := eq_one_of_mul_self_of_odd hN hcN hcc
   have : n⁻¹ * v * n = v := by
     have h1 : v * (n⁻¹ * v * n) = 1 := by rw [← hc1]; exact hc
     calc n⁻¹ * v * n = v⁻¹ * (v * (n⁻¹ * v * n)) := by group

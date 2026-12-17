@@ -6,6 +6,9 @@ public import Certificates.Kernel.SporSch.PairHe.Check2224
 public import CFSG.Certificates.Kernel.SporSch.PairHeCntSound
 public import CFSG.Certificates.Kernel.SporSch.SylowSeventeen
 public import CFSG.Sporadic.Schreier.PairOuterPat
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,27 +23,16 @@ open CFSG.Sporadic.Schreier.PairNative CertificateChecks.KernelSporSch Certifica
 open CertificateChecks.KernelSporSch.PJ3Group CertificateChecks.KernelSporSch.PHSClass
 open CertificateChecks.KernelSporSch.PHeCount
 
-theorem chunk_sum (m B : Nat) (f V : Nat → Nat)
-    (h : ∀ q < m, sumN B (fun j => f (Nat.add (Nat.mul q B) j)) = V q) :
-    sumN (m * B) f = sumN m V := by
-  rw [sumN_mul, sumN_eq, sumN_eq]
-  exact congrArg List.sum (List.map_congr_left fun q hq => h q (List.mem_range.1 hq))
-
 theorem split {k q : Nat} : Nat.add (Nat.mul (q / k) k) (q % k) = q := by
   change q / k * k + q % k = q
   exact Nat.div_add_mod' q k
-
-theorem sumN_finset (m : Nat) (f : Nat → Nat) : sumN m f = ∑ i ∈ Finset.range m, f i := by
-  rw [sumN_eq, Finset.sum_range, ← List.sum_ofFn]
-  congr 1
-  apply List.ext_getElem <;> simp
 
 theorem keyL_keyElt {n : Nat} {f : Nat → Nat} {g : Equiv.Perm (Fin n)} (hf : RepF n f g) :
     ∀ {bs : List Nat}, (∀ b ∈ bs, b < n) → keyL n f bs = keyElt n bs g
   | [], _ => rfl
   | b :: bs, h => by
     change strictN (keyL n f bs) (fun r => Nat.add (f b) (Nat.mul n r)) = _
-    rw [strictN_val, keyL_keyElt hf fun c hc => h c (List.mem_cons_of_mem b hc), keyElt, keyElt,
+    rw [QMdlK.strictN_q, keyL_keyElt hf fun c hc => h c (List.mem_cons_of_mem b hc), keyElt, keyElt,
       List.map_cons, imgKey, imgKey, List.foldr_cons, dite_eq_left (h b List.mem_cons_self),
       hf b (h b List.mem_cons_self)]
     rfl
@@ -141,7 +133,7 @@ theorem ziMem : ziE ∈ P3 := E_mem repsF.2.1
 theorem nuMem : nuE ∈ P3 := E_mem repsF.2.2.1
 
 theorem zOrd : orderOf zE = 17 :=
-  (ordPL_iff hH hbs zRep zMem (by norm_num)).1 repsF.2.2.2.1
+  (ordPL_iff hH CFSG.Sporadic.Schreier.he_bs_lt zRep zMem (by norm_num)).1 repsF.2.2.2.1
 
 theorem ziE_eq : ziE = zE⁻¹ :=
   eq_inv_of_mul_eq_one_right (eq_of_eqOnL hH (zRep.comp ziRep) RepF.one (P3.mul_mem zMem ziMem)
@@ -182,15 +174,15 @@ theorem rec_at {X K : Nat → Nat} {c nB : Nat}
         c) 64 = true) {i : Nat} (hi : i < c) (hic : i < nB * 8 * 64) :
     nfValidK 5 HeC.LR (nfX 5 (X i)) = true ∧
       K i = keyL 8330 (PHeSn.nfp (nfX 5 (X i))) PairHe.bs := by
-  have h1 := blk_spec (R := 8) (B := 64) (N := nB) (f := recOKT 8330 14 PHeT.NR PHeT.NR PHeT.LT
+  have h1 := PHSCount.blk_spec (R := 8) (B := 64) (N := nB) (f := recOKT 8330 14 PHeT.NR PHeT.NR PHeT.LT
     PHeT.PT 5 PairHe.bs (fun t => rcnt (HeC.LR t)) X K c) (h := fun g r => allBlk
       (Nat.mul (Nat.add (Nat.mul g 8) r) 64) (recOKT 8330 14 PHeT.NR PHeT.NR PHeT.LT PHeT.PT 5
         PairHe.bs (fun t => rcnt (HeC.LR t)) X K c) 64) (fun _ _ => rfl) h (by norm_num)
     (by norm_num) hic
   unfold recOKT at h1
-  rw [blt_true hi] at h1
+  rw [CFSG.blt_t hi] at h1
   change strictB (nfX 5 (X i)) _ = true at h1
-  rw [strictB_val, bAnd_iff] at h1
+  rw [CFSG.KS.PF.strictB_eqP, bAnd_iff] at h1
   exact ⟨h1.1, Nat.eq_of_beq_eq_true h1.2⟩
 
 theorem entry_key {Ecl : Array (Array Nat)} {K : Nat → Nat} {c : Nat}
@@ -220,8 +212,8 @@ theorem card_class_filter {X K : Nat → Nat} {N nB : Nat} {rep : List (Array Na
     (Pr : Equiv.Perm (Fin 8330) → Prop) [DecidablePred Pr] :
     Nat.card {x : P3 // IsConj (mk x₀ hx₀) x ∧ Pr x} =
       ((Finset.range N).filter fun i => Pr (E (nfX 5 (X i)))).card := by
-  have hspec := closureOK_spec heChainArrays (chainCheckFacts heChain_check.1) heChain_valid.1 hH
-    hbs he_gens hrep hx₀ hok
+  have hspec := closureOK_spec heChainArrays (chainCheckFacts He2112.facts.1) heChain_valid.1 hH
+    CFSG.Sporadic.Schreier.he_bs_lt he_gens hrep hx₀ hok
   have hR : ∀ i < N, nfValidK 5 HeC.LR (nfX 5 (X i)) = true ∧
       K i = keyL 8330 (PHeSn.nfp (nfX 5 (X i))) PairHe.bs := fun i hi =>
     rec_at hrec hi (by omega)
@@ -230,11 +222,11 @@ theorem card_class_filter {X K : Nat → Nat} {N nB : Nat} {rep : List (Array Na
       nfElt 8330 heStrongArrs heBase.toArray Ecl[i]! := fun i hi => by
     have hiE : i < Ecl.size := hsz ▸ hi
     have hok' := (hspec i hiE).1
-    refine keyElt_inj hH hbs (hmem i hi)
-      (nfElt_mem heChainArrays (chainCheckFacts heChain_check.1) heChain_valid.1 hok') ?_
-    exact ((keyL_keyElt (E_rep (hR i hi).1) hbs).symm.trans (hR i hi).2.symm).trans
-      ((entry_key hkeys hi hiE).symm.trans (imgKey_baseImgs hbs (repW_nfWord heChainArrays
-        (chainCheckFacts heChain_check.1) hok')))
+    refine keyElt_inj hH CFSG.Sporadic.Schreier.he_bs_lt (hmem i hi)
+      (nfElt_mem heChainArrays (chainCheckFacts He2112.facts.1) heChain_valid.1 hok') ?_
+    exact ((keyL_keyElt (E_rep (hR i hi).1) CFSG.Sporadic.Schreier.he_bs_lt).symm.trans (hR i hi).2.symm).trans
+      ((entry_key hkeys hi hiE).symm.trans (imgKey_baseImgs CFSG.Sporadic.Schreier.he_bs_lt (repW_nfWord heChainArrays
+        (chainCheckFacts He2112.facts.1) hok')))
   have hconj : ∀ i (hi : i < N), IsConj (mk x₀ hx₀) (mk (E (nfX 5 (X i))) (hmem i hi)) := by
     intro i hi
     obtain ⟨c, hc, hce⟩ := (hspec i (hsz ▸ hi)).2
@@ -244,8 +236,8 @@ theorem card_class_filter {X K : Nat → Nat} {N nB : Nat} {rep : List (Array Na
   have hinj : ∀ i < N, ∀ j < N, E (nfX 5 (X i)) = E (nfX 5 (X j)) → i = j := by
     intro i hi j hj h
     have hk : K i = K j := by
-      rw [(hR i hi).2, (hR j hj).2, keyL_keyElt (E_rep (hR i hi).1) hbs,
-        keyL_keyElt (E_rep (hR j hj).1) hbs]
+      rw [(hR i hi).2, (hR j hj).2, keyL_keyElt (E_rep (hR i hi).1) CFSG.Sporadic.Schreier.he_bs_lt,
+        keyL_keyElt (E_rep (hR j hj).1) CFSG.Sporadic.Schreier.he_bs_lt]
       exact congrArg (keyElt 8330 PairHe.bs) h
     exact List.inj_on_of_nodup_map hnd (List.mem_range.2 hi) (List.mem_range.2 hj) hk
   let f : Fin N → {y : P3 // IsConj (mk x₀ hx₀) y} := fun i =>
@@ -286,17 +278,17 @@ theorem class_inv {X K : Nat → Nat} {N nB : Nat} {rep : List (Array Nat)}
       (recOKT 8330 14 PHeT.NR PHeT.NR PHeT.LT PHeT.PT 5 PairHe.bs (fun t => rcnt (HeC.LR t)) X K
         N) 64 = true) (hN : N ≤ nB * 8 * 64) {i : Nat} (hi : i < N) :
     E (nfX 5 (X i)) * E (nfX 5 (X i)) = 1 := by
-  have hspec := closureOK_spec heChainArrays (chainCheckFacts heChain_check.1) heChain_valid.1 hH
-    hbs he_gens hrep hx₀ hok
+  have hspec := closureOK_spec heChainArrays (chainCheckFacts He2112.facts.1) heChain_valid.1 hH
+    CFSG.Sporadic.Schreier.he_bs_lt he_gens hrep hx₀ hok
   have hR := rec_at hrec hi (by omega)
   have hiE : i < Ecl.size := hsz ▸ hi
   have hok' := (hspec i hiE).1
   have heq : E (nfX 5 (X i)) = nfElt 8330 heStrongArrs heBase.toArray Ecl[i]! := by
-    refine keyElt_inj hH hbs (E_mem hR.1)
-      (nfElt_mem heChainArrays (chainCheckFacts heChain_check.1) heChain_valid.1 hok') ?_
-    exact ((keyL_keyElt (E_rep hR.1) hbs).symm.trans hR.2.symm).trans
-      ((entry_key hkeys hi hiE).symm.trans (imgKey_baseImgs hbs (repW_nfWord heChainArrays
-        (chainCheckFacts heChain_check.1) hok')))
+    refine keyElt_inj hH CFSG.Sporadic.Schreier.he_bs_lt (E_mem hR.1)
+      (nfElt_mem heChainArrays (chainCheckFacts He2112.facts.1) heChain_valid.1 hok') ?_
+    exact ((keyL_keyElt (E_rep hR.1) CFSG.Sporadic.Schreier.he_bs_lt).symm.trans hR.2.symm).trans
+      ((entry_key hkeys hi hiE).symm.trans (imgKey_baseImgs CFSG.Sporadic.Schreier.he_bs_lt (repW_nfWord heChainArrays
+        (chainCheckFacts He2112.facts.1) hok')))
   have hxx : x₀ * x₀ = 1 := by rw [← pow_two, ← h2, pow_orderOf_eq_one]
   obtain ⟨c, -, hce⟩ := (hspec i hiE).2
   rw [heq, hce]
@@ -306,7 +298,7 @@ theorem class_inv {X K : Nat → Nat} {N nB : Nat} {rep : List (Array Nat)}
 theorem keyL_cons' (n : Nat) (f : Nat → Nat) (b : Nat) (bs : List Nat) :
     keyL n f (b :: bs) = f b + n * keyL n f bs := by
   change strictN (keyL n f bs) (fun r => Nat.add (f b) (Nat.mul n r)) = _
-  rw [strictN_val]
+  rw [QMdlK.strictN_q]
   rfl
 
 theorem key_dig {f : Nat → Nat} (hf : ∀ b < 5, f b < 8330) :
@@ -340,9 +332,9 @@ theorem scan_part {j : Equiv.Perm (Fin 8330)} (hj : j ∈ P3) {Z ZI : Nat → Na
     (hs : ∀ q < m, PHeCn.scAt X K c Z ZI D1 D0 q = V q) (ha : sumN m V = a) (hN : c ≤ m * 512) :
     ((Finset.range c).filter fun i => TestG (E (nfX 5 (X i))) j).card = a := by
   classical
-  have hs1 := chunk_sum m 512
+  have hs1 := PHSCount.chunk_sum m 512
     (scanHeP 14 PHeT.NR PHeT.NR PHeT.LT PHeT.PT PHeSn.bs c X K Z ZI 8330 D1 D0) V hs
-  rw [ha, sumN_finset] at hs1
+  rw [ha, PJ2Facts.sumN_eq_sum] at hs1
   have hs2 : ∑ i ∈ Finset.range (m * 512), (if i < c ∧ TestG (E (nfX 5 (X i))) j then 1 else 0) =
       a := by
     rw [← hs1]
@@ -395,7 +387,7 @@ theorem partners_le (a : P3) {KZ KZ3 : Nat}
       (Finset.univ.filter p).card = Nat.card {x // p x} := fun p _ => by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
   have hZr : ∀ g x : P3, orderOf (g * x * g⁻¹) = 17 ↔ orderOf x = 17 := fun g x => by
-    rw [SylowCount.orderOf_conj']
+    rw [CFSG.Monster.GMS.orderOf_conj_aux]
   have hZ : ∀ x : P3, orderOf x = 17 → ∃ j ∈ [zK, zK ^ 3], IsConj j x := fun x hx => by
     rcases ord17_conj hx with h | h
     · exact ⟨zK, List.mem_cons_self, h⟩
@@ -438,7 +430,7 @@ theorem countP_fix {A : Array Nat} {f : Nat → Nat} (h : ∀ x < 8330, A[x]! = 
     rw [← Finset.card_filter, Finset.card_def, Finset.filter_val, hr, Multiset.filter_coe,
       Multiset.coe_card, List.countP_eq_length_filter]
     simp only [Bool.decide_eq_true]
-  rw [PHeCn.fixC, sumN_finset, e2]
+  rw [PHeCn.fixC, PJ2Facts.sumN_eq_sum, e2]
   refine Finset.sum_congr rfl fun i hi => ?_
   rw [h i (Finset.mem_range.1 hi)]
   by_cases hfi : f i = i

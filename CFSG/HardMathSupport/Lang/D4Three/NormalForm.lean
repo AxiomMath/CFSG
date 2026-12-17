@@ -15,10 +15,6 @@ open scoped commutatorElement
 theorem cartanD4_symm (i j : Fin Tag.D4.rank) : Tag.D4.cartan i j = Tag.D4.cartan j i := by
   fin_cases i <;> fin_cases j <;> decide
 
-theorem cartanD4_offdiag (i j : Fin Tag.D4.rank) (hij : i ≠ j) :
-    Tag.D4.cartan i j = 0 ∨ Tag.D4.cartan i j = -1 := by
-  fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
-
 theorem perm_pow_of_cartanD4 (π : Equiv.Perm (Fin Tag.D4.rank))
     (hπ : ∀ i j, Tag.D4.cartan (π i) (π j) = Tag.D4.cartan i j) (h3 : π ^ 3 = 1) :
     π = 1 ∨ π = TwistTag.D4.perm ∨ π = TwistTag.D4.perm ^ 2 := by
@@ -40,9 +36,6 @@ theorem perm_pow_of_cartanD4 (π : Equiv.Perm (Fin Tag.D4.rank))
 
 variable {K : Type} [Field K]
 
-theorem symmetrizedCartan_D4 : Tag.D4.symmetrizedCartan = Tag.D4.cartan := by
-  simp [Tag.symmetrizedCartan, Tag.symmetrizer]
-
 open Matrix in
 theorem simplePos_commute_iff_D4 {i j : Fin Tag.D4.rank} (hij : i ≠ j) :
     (∀ x ∈ simplePosSubgroup Tag.D4 K i, ∀ y ∈ simplePosSubgroup Tag.D4 K j, Commute x y) ↔
@@ -61,13 +54,13 @@ theorem simplePos_commute_iff_D4 {i j : Fin Tag.D4.rank} (hij : i ≠ j) :
       simpa [mul_assoc] using this.symm
     exact one_ne_zero (adjX_injective j (Subtype.ext h3))
   · intro hc x hx y hy
-    have h0 : Tag.D4.cartan i j = 0 := (cartanD4_offdiag i j hij).resolve_right hc
+    have h0 : Tag.D4.cartan i j = 0 := (TauCetiBridge.Twisted.cartan_D4_off i j hij).resolve_right hc
     obtain ⟨c, hcx⟩ := hx
     obtain ⟨d, hdy⟩ := hy
     have hτ' : Tag.D4 = .D4 ∨ Tag.D4 = .E6 ∨ Tag.D4 = .E7 ∨ Tag.D4 = .E8 := Or.inl rfl
     have hform : (Pi.single i 1 : Fin Tag.D4.rank → ℤ) ⬝ᵥ
         (Tag.D4.symmetrizedCartan *ᵥ Pi.single j 1) = 0 := by
-      rw [single_dotProduct, one_mul, mulVec_single_one, symmetrizedCartan_D4]
+      rw [single_dotProduct, one_mul, mulVec_single_one, ClassicalInvolution.ModelFacts.d4_symmetrizedCartan]
       exact h0
     have hxy := (simply_laced_orthogonal_root_commutation Tag.D4 hτ').2 K _ _
       (isRoot_single Tag.D4 i) (isRoot_single Tag.D4 j) hform (xUnit Tag.D4 K i c)
@@ -89,7 +82,7 @@ theorem cartan_perm_eq_D4 {α : MulAut (adjointGroup Tag.D4 K)} {π : Equiv.Perm
   have htr := commute_simplePos_transport (hπ i) (hπ j)
   have h1 := simplePos_commute_iff_D4 (K := K) hij
   have h2 := simplePos_commute_iff_D4 (K := K) hπij
-  rcases cartanD4_offdiag i j hij with h | h <;> rcases cartanD4_offdiag (π i) (π j) hπij with h' | h'
+  rcases TauCetiBridge.Twisted.cartan_D4_off i j hij with h | h <;> rcases TauCetiBridge.Twisted.cartan_D4_off (π i) (π j) hπij with h' | h'
   · rw [h, h']
   · exact absurd h' (h2.1 (htr.1 (h1.2 (by rw [h]; decide))))
   · exact absurd h (h1.1 (htr.2 (h2.2 (by rw [h']; decide))))
@@ -272,3 +265,71 @@ theorem exists_cube_normal_form (α : MulAut (adjointGroup Tag.D4 K)) (hα : α 
   exact ⟨g, a, σ, ε, h3, h⟩
 
 end CFSG.HardMathSupport.Lang.D4Three
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Lang.D4Three
+
+public theorem d4P_inv_conj_mem {F : Type} [Field F] {m : ModGL Tag.D4 F} (hm : m ∈ adjointGroup Tag.D4 F) :
+    (d4P F)⁻¹ * m * d4P F ∈ adjointGroup Tag.D4 F := by
+  have h : ((d4Graph F 2 ⟨m, hm⟩ : adjointGroup Tag.D4 F) : ModGL Tag.D4 F) ∈
+      adjointGroup Tag.D4 F := (d4Graph F 2 ⟨m, hm⟩).2
+  rw [coe_d4Graph] at h
+  have hP3 : d4P F ^ 3 = 1 := diagramMap_pow_order TwistTag.D4 F
+  have hP2 : d4P F ^ 2 = (d4P F)⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact hP3)
+  rw [hP2, inv_inv] at h
+  exact h
+
+end CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross
+
+namespace CFSG.HardMathSupport.Lang.E6Descent
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Lang.D4Three
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f : d4Graph K 0 = 1 :=
+  MulEquiv.ext fun h => Subtype.ext (by
+    rw [coe_d4Graph, pow_zero, one_mul, inv_one, mul_one]; rfl)
+
+end CFSG.HardMathSupport.Lang.E6Descent
+
+namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Lang.D4Three
+open scoped commutatorElement
+variable {K : Type} [Field K]
+
+public theorem d4Graph_one_pow_three : d4Graph K 1 ^ 3 = 1 := by
+  have hP3 : d4P K ^ 3 = 1 := diagramMap_pow_order TwistTag.D4 K
+  refine MulEquiv.ext fun x => Subtype.ext ?_
+  rw [pow_three, MulAut.mul_apply, MulAut.mul_apply, MulAut.one_apply]
+  simp only [coe_d4Graph, pow_one]
+  calc d4P K * (d4P K * (d4P K * (x : ModGL Tag.D4 K) * (d4P K)⁻¹) * (d4P K)⁻¹) *
+        (d4P K)⁻¹ = (d4P K * d4P K * d4P K) * (x : ModGL Tag.D4 K) *
+          (d4P K * d4P K * d4P K)⁻¹ := by group
+    _ = (x : ModGL Tag.D4 K) := by
+        have hP3' : d4P K * d4P K * d4P K = 1 := by
+          calc d4P K * d4P K * d4P K = d4P K ^ 3 := by rw [pow_three]; group
+            _ = 1 := hP3
+        rw [hP3', one_mul, inv_one, mul_one]
+
+end CFSG.LocalAnalysis.GLTheoremA.KD264Lie
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141d
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Lang.D4Three
+open scoped Pointwise commutatorElement
+
+set_option linter.unusedSectionVars false in
+public theorem d4Graph_zero_eq {K : Type} [Field K] [Finite K] : d4Graph K 0 = 1 := by
+  ext h
+  simp [coe_d4Graph]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141d

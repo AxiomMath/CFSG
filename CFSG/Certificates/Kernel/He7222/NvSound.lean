@@ -5,6 +5,7 @@ import CFSG.Certificates.Kernel.OrbRow.LevelSound
 import CFSG.Certificates.Kernel.He7222.ChainSound
 import CFSG.Certificates.Kernel.He7222.KChSound
 public import Mathlib.Data.Nat.Notation
+import CFSG.Init.Core
 
 public section
 

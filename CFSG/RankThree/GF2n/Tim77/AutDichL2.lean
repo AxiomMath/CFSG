@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.L2AutInvol
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Comparator.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -26,9 +27,9 @@ theorem autDichL2_eq_one_of_comm {F : Type} [Field F] [CharP F 2] {x : SL(2, F)}
     simp only [mul_apply_01, utriElt_apply_00, utriElt_apply_01, utriElt_apply_11] at h
     linear_combination h
   have hsq : (x 0 0 - 1) ^ 2 = 0 := by
-    linear_combination sl2_det x + (x 0 0) * e3 + (x 0 1) * e1 + (1 - x 0 0) * h2
+    linear_combination det_two x + (x 0 0) * e3 + (x 0 1) * e1 + (1 - x 0 0) * h2
   have ha : x 0 0 = 1 := sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 hsq)
-  exact sl2_ext (by rw [ha, one_apply_00]) (by rw [e2, one_apply_01])
+  exact SL_ext_entries (by rw [ha, one_apply_00]) (by rw [e2, one_apply_01])
     (by rw [e1, one_apply_10]) (by rw [← e3, ha, one_apply_11])
 
 theorem autDichL2_utri_sq {F : Type} [Field F] [CharP F 2] :
@@ -41,7 +42,7 @@ theorem autDichL2_utri_sq {F : Type} [Field F] [CharP F 2] :
 theorem autDichL2_ltri_sq {F : Type} [Field F] [CharP F 2] :
     ltriElt (1 : F) * ltriElt 1 = 1 := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  apply sl2_ext
+  apply SL_ext_entries
   · simp only [mul_apply_00, ltriElt_apply_00, ltriElt_apply_01, ltriElt_apply_10, one_apply_00]
     ring
   · simp only [mul_apply_01, ltriElt_apply_00, ltriElt_apply_01, ltriElt_apply_11, one_apply_01]

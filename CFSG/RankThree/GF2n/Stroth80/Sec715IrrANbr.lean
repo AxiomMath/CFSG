@@ -38,7 +38,7 @@ theorem exists_conj_eq_mul_of_not_mem_bar (h34 : Stroth34Statement)
       ⁅(QuotientGroup.mk x : Mbar M Q), QuotientGroup.mk (⟨y, hyM⟩ : ↥M)⁆ ≠ 0 := by
     rw [Ne, cscal_eq_zero_iff h310chi h52a hMp hS hs hr hZ0 (comm_mem_bar_Z0 hCommN hs hZ0 hu hy')]
     intro h1
-    exact hxy ((mk_commute_iff x ⟨y, hyM⟩).mp (commutatorElement_eq_one_iff_commute.mp h1))
+    exact hxy ((caseA2_commute_iff x ⟨y, hyM⟩).mp (commutatorElement_eq_one_iff_commute.mp h1))
   set k : K := cscal hc ρ hs.toSec5.mem w⁻¹ / cscal hc ρ hs.toSec5.mem
     ⁅(QuotientGroup.mk x : Mbar M Q), QuotientGroup.mk (⟨y, hyM⟩ : ↥M)⁆ with hk
   obtain ⟨m, hm, hmΔ⟩ := S714.exists_delta_smul h34 hRoot h310chi h51 h52a h52b hNO hZcard hCRW
@@ -119,13 +119,13 @@ theorem nonOrthNbrs_of (h77 : Stroth77Statement) (hAdj : Sec715AdjStatement)
         (x ∈ (bar M Q S).subgroupOf (bar M Q (H0 M Z)) ↔ (y : G) ∈ S) := by
     intro S hQS x y hy
     rw [Subgroup.mem_subgroupOf, ← hy]
-    exact mk_mem_bar_iff_sec4 hQS y
+    exact mk_mem_bar_iff hQS y
   have hrep : ∀ x : ↥(bar M Q (H0 M Z)), ∃ y : ↥M,
       QuotientGroup.mk' (Q.subgroupOf M) y = (x : Mbar M Q) :=
     fun x => QuotientGroup.mk'_surjective (Q.subgroupOf M) (x : Mbar M Q)
   have hbarH : ∀ y : ↥M, (y : G) ∈ H0 M Z →
       QuotientGroup.mk' (Q.subgroupOf M) y ∈ bar M Q (H0 M Z) :=
-    fun y hy => (mk_mem_bar_iff_sec4 hQH y).mpr hy
+    fun y hy => (mk_mem_bar_iff hQH y).mpr hy
   set h : ↥(bar M Q (H0 M Z)) := ⟨_, hbarH ⟨h₀, hh₀M⟩ hh₀H⟩ with hh
   have hconjmk : ∀ (a : ↥(bar M Q (H0 M Z))) (z : ↥M),
       QuotientGroup.mk' (Q.subgroupOf M) z = (a : Mbar M Q) →

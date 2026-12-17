@@ -11,35 +11,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private theorem commutator_le_of_index_le_two {X : Type*} [Group X] [Finite X]
-    (K : Subgroup X) [K.Normal] (hK : K.index ≤ 2) :
-    _root_.commutator X ≤ K := by
-  rcases Nat.lt_or_ge K.index 2 with hlt | hge
-  · have h1 : K.index = 1 := by
-      have h0 := K.index_ne_zero_of_finite
-      omega
-    rw [Subgroup.index_eq_one] at h1
-    rw [h1]
-    exact le_top
-  · have h2 : K.index = 2 := le_antisymm hK hge
-    change ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ ≤ K
-    rw [Subgroup.commutator_le]
-    intro x _ y _
-    have hx2 : x ^ 2 ∈ K := Subgroup.sq_mem_of_index_two h2 x
-    have hy2 : y ^ 2 ∈ K := Subgroup.sq_mem_of_index_two h2 y
-    have hxy2 : (x * y) ^ 2 ∈ K := Subgroup.sq_mem_of_index_two h2 (x * y)
-    have hxinv : x⁻¹ = x * (x ^ 2)⁻¹ := by group
-    have hyinv : y⁻¹ = y * (y ^ 2)⁻¹ := by group
-    have hconj : y⁻¹ * (x ^ 2)⁻¹ * y ∈ K := by
-      simpa using (inferInstance : K.Normal).conj_mem (x ^ 2)⁻¹ (K.inv_mem hx2) y⁻¹
-    rw [commutatorElement_def, hxinv, hyinv]
-    have hrw : x * y * (x * (x ^ 2)⁻¹) * (y * (y ^ 2)⁻¹) =
-        (x * y) ^ 2 * (y⁻¹ * (x ^ 2)⁻¹ * y) * (y ^ 2)⁻¹ := by
-      rw [pow_two (x * y)]
-      group
-    rw [hrw]
-    exact K.mul_mem (K.mul_mem hxy2 hconj) (K.inv_mem hy2)
-
 private theorem commutator_sup_eq_right {X : Type*} [Group X] {P R : Subgroup X}
     [P.Normal] [R.Normal] (hPP : ⁅P, P⁆ = ⊥) (hPR : ⁅P, R⁆ = ⊥) (hRR : ⁅R, R⁆ = R) :
     ⁅P ⊔ R, P ⊔ R⁆ = R := by

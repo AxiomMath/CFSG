@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec13.Item131Facts
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.Sec13.Item136E
 import CFSG.RankThree.PartTwo.Sec13.Naturality
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -52,7 +56,7 @@ theorem case7_of_mem (h131 : Item131) (hspor : SporadicModels131) (h : Sec13Data
       · have h2 : p ^ e = 2 := by
           have : 2 ≤ p ^ e := le_trans hp.out.two_le (Nat.le_self_pow (by omega) _)
           omega
-        obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp.out h2
+        obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out h2
         exact false_of_isSolvable h isSolvable_projSU_two φ
   · exfalso
     obtain ⟨π, p, f, K, _, hK, hq, ⟨φ⟩⟩ := hPGL
@@ -183,11 +187,11 @@ theorem rank3II_13_6_of_inputs (h131 : Item131) (hspor : SporadicModels131)
       zpowers_mem_omegaA := he'Ω, mem_lA := hL'' }
   have hθI := theta_eq_pCore_two hJ2 hspor.2.2.1 φI
   have hZI : Subgroup.center (I ⧸ aschbacherSolvableCore 3 I) = ⊥ :=
-    center_eq_bot_of_mulEquiv ((QuotientGroup.quotientMulEquivOfEq hθI).trans φI) hspor.2.2.2
+    GorensteinWalter.center_eq_bot_of_mulEquiv ((QuotientGroup.quotientMulEquivOfEq hθI).trans φI) hspor.2.2.2
   set eI := I.equivMapOfInjective (MulAut.conj a).toMonoidHom (MulAut.conj a).injective
   have hZ : Subgroup.center (I.map (MulAut.conj a).toMonoidHom ⧸
       aschbacherSolvableCore 3 (I.map (MulAut.conj a).toMonoidHom)) = ⊥ :=
-    center_eq_bot_of_mulEquiv (QuotientGroup.congr _ _ eI
+    GorensteinWalter.center_eq_bot_of_mulEquiv (QuotientGroup.congr _ _ eI
       (aschbacherSolvableCore_map_mulEquiv Nat.prime_three eI)).symm hZI
   have he'L := not_mem_of_center_eq_bot hD'' hZ
   exact ⟨(facts_of_not_mem h131 hspor hSLC hD'' he'L).1,

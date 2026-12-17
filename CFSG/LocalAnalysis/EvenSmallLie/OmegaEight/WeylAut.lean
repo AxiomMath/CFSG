@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public noncomputable section
 
@@ -164,7 +166,7 @@ theorem gen8_pow_three : gen 8 ^ 3 = 1 := by
     rw [CFSG.Monster.B.Co2.idA_get x.2] at hx
     have h1 : ((x : ℕ) + 120) % 360 < 360 := Nat.mod_lt _ (by norm_num)
     have h2 : (((x : ℕ) + 120) % 360 + 120) % 360 < 360 := Nat.mod_lt _ (by norm_num)
-    rw [← hx, CFSG.Monster.B.Co2.compA_get x.2, e x x.2, CFSG.Monster.B.Co2.compA_get h1,
+    rw [← hx, CertificateChecks.KernelSpor.OddCore.compA_get x.2, e x x.2, CertificateChecks.KernelSpor.OddCore.compA_get h1,
       e _ h1, e _ h2]
     omega
   rw [pow_three']
@@ -177,16 +179,12 @@ theorem rhoA_pow_three : rhoA ^ 3 = 1 := Subtype.ext (by
 
 theorem rhoA_not_mem : rhoA ∉ autImage := fun ⟨φ, hφ⟩ => rhoT_not_mem φ hφ
 
-theorem card_subgroupOf_of_le {G : Type*} [Group G] {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H :=
-  Nat.card_congr (subgroupOfEquivOfLe h).toEquiv
-
 theorem card_mulAut_wPlus_le : Nat.card (MulAut wPlus) ≤ 348364800 := by
   rw [← card_autImage]
   have hG : Nat.card autT = 6 * Nat.card (omegaT.subgroupOf autT) := by
-    rw [card_autT_eq, card_subgroupOf_of_le omegaT_le_autT]
+    rw [card_autT_eq, natCard_subgroupOf omegaT_le_autT]
   have := card_le_two_mul_of_not_mem omegaT_le_autImage hG rhoA_pow_three rhoA_not_mem
-  rwa [card_subgroupOf_of_le omegaT_le_autT, card_omegaT] at this
+  rwa [natCard_subgroupOf omegaT_le_autT, card_omegaT] at this
 
 theorem conj_mem_wPlus {w : Equiv.Perm (Fin 240)} (hw : w ∈ wE8) {x : Equiv.Perm (Fin 240)}
     (hx : x ∈ wPlus) : w * x * w⁻¹ ∈ wPlus := by

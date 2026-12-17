@@ -172,7 +172,7 @@ theorem exists_y [Finite G] (h15 : IG_15_15) (hs : IsSimpleGroup G)
         refine ⟨x, hxS, ?_⟩
         rw [hSeq]
         exact c.hc.b_eq
-      · obtain ⟨g, hgS, hgH⟩ := IsConcreteLE.not_le_iff_exists.1 hSH
+      · obtain ⟨g, hgS, hgH⟩ := not_le_iff_exists_mem_notMem.1 hSH
         obtain ⟨hrelH, hcardS⟩ := c.Hstar_card_two hgS hgH
         have hg2H : g * g ∈ H := by
           have hidx : (H.subgroupOf (H ⊔ T)).index = 2 := hrelH

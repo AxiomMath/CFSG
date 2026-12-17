@@ -12,6 +12,7 @@ import CFSG.GroupTheory.PGroup.OmegaComm
 import CFSG.RankThree.PartOne.S12.Sec159Hom
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.FrattiniSylow
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC6Basic
 
 public section
 
@@ -176,7 +177,7 @@ theorem inf_eq_bot_of_isCyclic_of_rankThreeGamma_le {M Q Y : Subgroup G} {p : �
   have hNΩ : normalizer (Y : Set G) ≤ normalizer (Ω : Set G) :=
     CFSG.RankThree.PartOne.Sec159Cfg.normalizer_le_normalizer_omegaOne (q := p) (K := Y)
   have hNΩ_le_Γ : normalizer (Ω : Set G) ≤ rankThreeGamma 1 p Q :=
-    CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hΩQ hΩrank
+    GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hΩQ hΩrank
   exact hYN ((hNΩ.trans hNΩ_le_Γ).trans hΓ)
 
 theorem isCyclic_of_maximal_of_eight73Y {D : Data G} (h63 : UC6.R6_3 D) {p : ℕ} (hp : p.Prime)
@@ -224,7 +225,7 @@ theorem isCyclic_of_maximal_of_eight73Y {D : Data G} (h63 : UC6.R6_3 D) {p : ℕ
     have hcc : ⁅c, c'⁆ = 1 :=
       commutatorElement_eq_one_iff_mul_comm.mpr (hCcomm c hc c' hc')
     have hmul : ⁅q * c, q' * c'⁆ = ⁅q, q'⁆ * ⁅c, c'⁆ :=
-      CFSG.GroupTheory.commutatorElement_mul_of_commute (A := Q) (B := C)
+      commutatorElement_mul_ch615 (M := Q) (N := C)
         hcommQC hq hq' hc hc'
     rw [hmul, hcc, mul_one]
     exact Subgroup.commutator_le_self Q (Subgroup.commutator_mem_commutator hq hq')
@@ -295,11 +296,11 @@ theorem isCyclic_of_maximal_of_eight73Y {D : Data G} (h63 : UC6.R6_3 D) {p : ℕ
     have hucard : Nat.card (Subgroup.zpowers uG) = p := by
       rw [Nat.card_zpowers, huordG]
     have huel : IsElemAbelian p (Subgroup.zpowers uG) :=
-      isElemAbelian_zpowers (by rw [← huordG]; exact pow_orderOf_eq_one uG)
+      Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← huordG]; exact pow_orderOf_eq_one uG)
     have hurank : 1 ≤ CFSG.Open.pRank p (Subgroup.zpowers uG) :=
       CFSG.SectionRank.le_pRank hp.one_lt le_rfl huel (by rw [hucard]; norm_num)
     have hNu_le_Γ : normalizer (Subgroup.zpowers uG : Set G) ≤ rankThreeGamma 1 p Q :=
-      CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+      GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
         (Subgroup.zpowers_le.mpr huQ) hurank
     have hCA_le_M : Subgroup.centralizer (A : Set G) ≤ D.M :=
       (hCA_le_Nu.trans hNu_le_Γ).trans hΓ
@@ -554,7 +555,7 @@ theorem isCyclic_of_maximal_of_eight73Y {D : Data G} (h63 : UC6.R6_3 D) {p : ℕ
       have hzle : Subgroup.zpowers (z : G) ≤ ⁅Y, Y⁆ := Subgroup.zpowers_le.mpr z.2
       have hcardz : Nat.card (Subgroup.zpowers (z : G)) = p := by
         rw [Nat.card_zpowers, Subgroup.orderOf_coe, hzord]
-      exact CFSG.SectionRank.le_pRank hp.one_lt hzle (isElemAbelian_zpowers hzpowG)
+      exact CFSG.SectionRank.le_pRank hp.one_lt hzle (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzpowG)
         (by rw [hcardz]; norm_num)
     have hderchar : ((⁅Y, Y⁆).subgroupOf Y).Characteristic := by
       have hmap1 : ((⁅Y, Y⁆).subgroupOf Y).map Y.subtype = ⁅Y, Y⁆ :=
@@ -570,7 +571,7 @@ theorem isCyclic_of_maximal_of_eight73Y {D : Data G} (h63 : UC6.R6_3 D) {p : ℕ
         normalizer (((⁅Y, Y⁆ : Subgroup G) : Set G)) :=
       CFSG.GroupTheory.normalizer_le_normalizer_of_characteristic hder_le_Y hderchar
     have hNder : normalizer (((⁅Y, Y⁆ : Subgroup G) : Set G)) ≤ rankThreeGamma 1 p Q :=
-      CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hder_le_Q hderrank
+      GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hder_le_Q hderrank
     exact (hYN ((hNY.trans hNder).trans hΓ)).elim
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

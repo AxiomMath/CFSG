@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.SporadicCatalogBase
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

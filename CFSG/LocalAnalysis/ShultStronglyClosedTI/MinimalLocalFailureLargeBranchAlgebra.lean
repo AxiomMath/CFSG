@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAbelianNormalizer
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import Mathlib.GroupTheory.SchurZassenhaus
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_5
 
 public section
 
@@ -112,21 +113,13 @@ theorem exists_index_two_of_isCyclic {C : Type*} [Group C] [Finite C] [IsCyclic 
   rw [hm, Nat.mul_div_cancel_left m two_pos] at h
   exact Nat.eq_of_mul_eq_mul_left (by omega : 0 < m) (h.trans (mul_comm 2 m))
 
-theorem isCyclic_ringAut (k : Type*) [Field k] [Finite k] : IsCyclic (RingAut k) := by
-  let : Fintype k := Fintype.ofFinite k
-  obtain ⟨p, -, n, hp, hcard⟩ := FiniteField.card' k
-  obtain ⟨σ, -, -, hσ, -⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality (F := k)
-      hp n.pos (by rw [Nat.card_eq_fintype_card, hcard])
-  exact isCyclic_iff_exists_zpowers_eq_top.mpr ⟨σ, hσ⟩
-
 theorem exists_index_two_of_semilinear {Γ : Type*} [Group Γ] [Finite Γ] {k : Type*} [Field k]
     [Finite k] (hk : Odd (Nat.card kˣ)) (ι : Γ →* kˣ ⋊[ringAutUnits k] RingAut k)
     (hker : Nat.card ι.ker = 2)
     (hinl : (SemidirectProduct.inl : kˣ →* kˣ ⋊[ringAutUnits k] RingAut k).range ≤ ι.range) :
     ∃ Γ₀ : Subgroup Γ, Γ₀.index = 2 := by
   let ρ : Γ →* RingAut k := SemidirectProduct.rightHom.comp ι
-  have : IsCyclic (RingAut k) := isCyclic_ringAut k
+  have : IsCyclic (RingAut k) := Quasithin.Vol2.Ch10Reselect.isCyclic_ringAut k
   have : Finite ρ.range := Finite.of_surjective _ ρ.rangeRestrict_surjective
   by_cases h2 : 2 ∣ Nat.card ρ.range
   · obtain ⟨S₀, hS₀⟩ := exists_index_two_of_isCyclic h2

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L17a
 public import CFSG.Quasithin.Vol2.Ch12Sec6L13c
 public import CFSG.Quasithin.Vol2.Ch12Sec6VvKey
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -96,7 +97,7 @@ theorem iSup_Lv_eq (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L 
   have hnorm : (K.subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKL).2 hLN
   exact hH.hyp.faithful.2.1 K hKL hnorm fun x hx =>
-    two_pow_mem_of_mem_sup (isPGroup_CL h1222 hH) hCN (hdec x hx)
+    exists_two_pow_mem_of_mem_sup (isPGroup_CL h1222 hH) hCN (hdec x hx)
 
 theorem mem_M_of_normalizer (h1222 : Stmt12_2_2) (h1261 : Lemma12_6_1) (F : Frame126 T L V)
     (hH : Hyp126 G T L V) {v : G} (hv : v ∈ V) (hβ : F.β ⟨v, hv⟩ = QuotientGroup.mk (pe 0 1))
@@ -122,12 +123,6 @@ theorem mem_M_of_normalizer (h1222 : Stmt12_2_2) (h1261 : Lemma12_6_1) (F : Fram
   refine (Subgroup.mem_normalizer_iff_map_conj_eq).2 (Subgroup.eq_of_le_of_card_ge hle ?_)
   rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
-omit [IsMulCommutative ↥V] in
-theorem Tv_le_normalizer_Lv' (hH : Hyp126 G T L V) (v : G) :
-    Tv T v ≤ Subgroup.normalizer (Lv L v : Set G) := fun _t ht =>
-  normalizer_le_normalizer_perfectCore _ (Subgroup.inf_normalizer_le_normalizer_inf
-    ⟨hH.hyp.normalizes ht.1, Subgroup.le_normalizer ht.2⟩)
-
 theorem Vv_eq_comm (h1222 : Stmt12_2_2) (h1261 : Lemma12_6_1) (F : Frame126 T L V)
     (hH : Hyp126 G T L V) {v : G} (hv : v ∈ V) (hβ : F.β ⟨v, hv⟩ = QuotientGroup.mk (pe 0 1))
     (hJ : ¬ thompsonJ T ≤ Qv T V) :
@@ -135,7 +130,7 @@ theorem Vv_eq_comm (h1222 : Stmt12_2_2) (h1261 : Lemma12_6_1) (F : Frame126 T L 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set R := pCoreOf 2 (Lv L v ⊔ Tv T v) with hRdef
   obtain ⟨-, hVe⟩ := V_facts h1222 hH
-  have hTvL := Tv_le_normalizer_Lv' hH v
+  have hTvL := S126T2.Tv_le_normalizer_Lv hH v
   have hXL : Lv L v ⊔ Tv T v ≤ Subgroup.normalizer (Lv L v : Set G) :=
     sup_le Subgroup.le_normalizer hTvL
   have hXR : Lv L v ⊔ Tv T v ≤ Subgroup.normalizer (R : Set G) := le_normalizer_pCoreOf 2 _
@@ -179,7 +174,7 @@ theorem Vv_eq_comm (h1222 : Stmt12_2_2) (h1261 : Lemma12_6_1) (F : Frame126 T L 
         (inf_le_inf_right _ le_sup_right))
   have hRT : R ≤ Tv T v := pCoreOf_two_le_of_sylowIn hTvS.1 hTvS.2.1 hTvS.2.2
   have hTvV : Tv T v ≤ Subgroup.normalizer (Vv L V v : Set G) :=
-    MS93.le_normalizer_commutator_of
+    le_normalizer_commutator_of
       (inf_le_left.trans (S126L19b.T_le_normalizer_V h1222 hH)) hTvL
   have hPR : pCoreOf 2 (Lv L v) ≤ R :=
     le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 _).trans le_sup_left)
@@ -197,17 +192,6 @@ theorem Vv_eq_comm (h1222 : Stmt12_2_2) (h1261 : Lemma12_6_1) (F : Frame126 T L 
     exact Subgroup.mem_centralizer_iff.1
       (mem_centralizer_Vv h1222 hH hv hβ hrsec (hTvV hrT)) x hx |>.symm
   exact (Vv_le_comm h1222 hH hv).trans (Subgroup.commutator_mono hVR le_rfl)
-
-omit [IsMulCommutative ↥V] in
-theorem normalizer_L_le' (h1222 : Stmt12_2_2) (hH : Hyp126 G T L V)
-    (hZ : V ⊓ Subgroup.centralizer (L : Set G) ≠ ⊥) :
-    Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (V : Set G) := by
-  have hyp := hH.hyp
-  rcases h1222 G T hyp.simple hyp.nonabelian hyp.qtke hyp.sylow with hAlt | h3
-  · exact absurd hAlt hyp.notAlt
-  obtain ⟨-, -, hall⟩ := h3 L hyp.maximal hyp.faithful hyp.quasisimple
-  obtain ⟨-, -, hMV, -⟩ := hall V hyp.irrPlus
-  exact hMV.resolve_right hZ
 
 theorem mem_centralizer_z0 (h1222 : Stmt12_2_2) (F : Frame126 T L V) (E : S126FE.Frame126E F)
     (hH : Hyp126 G T L V) (hZ : V ⊓ Subgroup.centralizer (L : Set G) ≠ ⊥) {m : G}
@@ -299,9 +283,9 @@ theorem false_of_conj_z0 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1261 : Lemma1
   have hg'M : g' ∈ Subgroup.normalizer (L : Set G) := by
     by_cases hJ : thompsonJ T ≤ Qv T V
     · have hQTv : Qv T V ≤ Tv T v := fun x hx => ⟨hx.1, Qv_le_Gv hv hx⟩
-      have h1 : thompsonJ T = thompsonJ (Qv T V) := (B6.thompsonJ_eq_of_le hJ inf_le_left).symm
+      have h1 : thompsonJ T = thompsonJ (Qv T V) := (GammaExtra.thompsonJ_eq_of_le hJ inf_le_left).symm
       have h2 : thompsonJ T = thompsonJ (Tv T v) :=
-        (B6.thompsonJ_eq_of_le (hJ.trans hQTv) inf_le_left).symm
+        (GammaExtra.thompsonJ_eq_of_le (hJ.trans hQTv) inf_le_left).symm
       apply normalizer_JQ_le h331 h1222 hH
       rw [← h1, h2]
       exact normalizer_le_normalizer_thompsonJ _ hT
@@ -314,8 +298,8 @@ theorem false_of_conj_z0 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1261 : Lemma1
         have hgX : g' ∈ Subgroup.normalizer ((Lv L v ⊔ Tv T v : Subgroup G) : Set G) :=
           Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨hgL, hT⟩
         have hgR := normalizer_le_normalizer_pCoreOf 2 _ hgX
-        have hgΩ := S126VK.normalizer_le_normalizer_omega _ hgR
-        exact MS93.le_normalizer_commutator_of (M := Subgroup.zpowers g')
+        have hgΩ := normalizer_le_normalizer_quasithinOmegaOneCenter _ hgR
+        exact le_normalizer_commutator_of (H := Subgroup.zpowers g')
           (Subgroup.zpowers_le.2 hgΩ) (Subgroup.zpowers_le.2 hgL) (Subgroup.mem_zpowers g')
       exact mem_M_of_normalizer h1222 h1261 F hH hv hβ ⟨E, hv, hw⟩ hGv hgV hgL
   have h1 := ew_conj hH E hg'M (hMV hg'M) ⟨v, hv⟩

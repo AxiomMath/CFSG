@@ -15,20 +15,13 @@ abbrev Cn (p : Nat) : Prop := canonK 45 6 (mask 6) (45 * 6) p = true
 theorem unpack_size45 (P : Nat) : (unpack 45 6 P).size = 45 := by
   simp [unpack]
 
-theorem getD_eq_get! (a : Array Nat) (j : Nat) : a.getD j 0 = a[j]! := by
-  by_cases h : j < a.size
-  · rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem h, getElem!_pos a j h]
-    rfl
-  · rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_none (by omega)]
-    simp [getElem!_def, Array.getElem?_eq_none (show a.size ≤ j by omega)]
-
 theorem cmpA_eq (a b : Array Nat) (hb : b.size = 45) :
     cmpA a b = CFSG.Monster.B.Co2.Native.compA 45 a b := by
   apply Array.ext
   · simp [cmpA, CFSG.Monster.B.Co2.Native.compA, hb]
   · intro i h1 h2
     simp only [cmpA, Array.getElem_map, CFSG.Monster.B.Co2.Native.compA, Array.getElem_ofFn]
-    rw [getD_eq_get!, getElem!_pos b i (by simp [cmpA] at h1; exact h1)]
+    rw [GMS.CzJ.getD0, getElem!_pos b i (by simp [cmpA] at h1; exact h1)]
 
 theorem cmpA_unpack {p q : Nat} (hp : Cn p) (hq : Cn q) :
     cmpA (unpack 45 6 p) (unpack 45 6 q) = unpack 45 6 (pc p q) := by

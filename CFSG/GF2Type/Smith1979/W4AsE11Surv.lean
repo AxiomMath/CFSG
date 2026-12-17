@@ -5,6 +5,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 
 public section
 
@@ -18,10 +20,6 @@ open Subgroup Module CFSG.Open
 section Plus
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem add_self_eq_zero_of_zmod_two (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 theorem orthogonal_eq_of_totallySingular {Q : QuadraticForm (ZMod 2) V}
     (hQ : Q.polarBilin.Nondegenerate) {W : Submodule (ZMod 2) V} (hW : ∀ v ∈ W, Q v = 0)
@@ -91,7 +89,7 @@ theorem card_singular_eq_136 {Q : QuadraticForm (ZMod 2) V} (hQ : Q.polarBilin.N
     have : W.mkQ (x + g (W.mkQ x)) = W.mkQ x := by
       rw [map_add, Submodule.mkQ_apply W (g _), (Submodule.Quotient.mk_eq_zero W).mpr (hgW _),
         add_zero]
-    simp only [σ, this, add_assoc, add_self_eq_zero_of_zmod_two, add_zero]
+    simp only [σ, this, add_assoc, f2_add_self, add_zero]
   have hσW : ∀ x, x ∉ W → σ x ∉ W := by
     intro x hx h
     have := W.sub_mem h (hgW (W.mkQ x))
@@ -161,14 +159,6 @@ section L28
 open Polynomial
 open scoped MatrixGroups
 
-theorem irreducible_cyclotomic_nine_zmod_two : Irreducible (cyclotomic 9 (ZMod 2)) := by
-  refine ZMod.irreducible_of_dvd_cyclotomic_of_natDegree (p := 2) (by decide) dvd_rfl ?_
-  rw [natDegree_cyclotomic, show Nat.totient 9 = 6 by decide, eq_comm,
-    orderOf_eq_iff (by decide)]
-  refine ⟨Units.ext (by simp; decide), fun m hm hm0 => ?_⟩
-  rw [ne_eq, Units.ext_iff]
-  interval_cases m <;> simp <;> decide
-
 theorem pow_three_eq_one_of_pow_nine_eq_one {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     [FiniteDimensional (ZMod 2) V] (hV : finrank (ZMod 2) V ≤ 5) {f : Module.End (ZMod 2) V}
     (hf : f ^ 9 = 1) : f ^ 3 = 1 := by
@@ -183,7 +173,7 @@ theorem pow_three_eq_one_of_pow_nine_eq_one {V : Type*} [AddCommGroup V] [Module
     (natDegree_le_of_dvd (LinearMap.minpoly_dvd_charpoly f) (LinearMap.charpoly_monic f).ne_zero
       |>.trans_eq (LinearMap.charpoly_natDegree f)).trans hV
   have hcop : IsCoprime (cyclotomic 9 (ZMod 2)) μ := by
-    refine (irreducible_cyclotomic_nine_zmod_two.coprime_iff_not_dvd).mpr fun h => ?_
+    refine (irreducible_cyclotomic_nine.coprime_iff_not_dvd).mpr fun h => ?_
     have := natDegree_le_of_dvd h hμ0
     rw [natDegree_cyclotomic, show Nat.totient 9 = 6 by decide] at this
     omega

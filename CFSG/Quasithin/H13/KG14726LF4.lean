@@ -28,7 +28,7 @@ theorem exists_orderOf_five_commute_centralZ
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨r, hr⟩ := exists_prime_orderOf_dvd_card' (G := ↥(rankOneGroupTwo K a)) 5
     (by rw [card_rankOneGroupTwo ha hK]; exact five_dvd_card_suzuki a)
-  refine ⟨r, rankOneGroupTwo_le_reeGamma hK r.2,
+  refine ⟨r, RankThree.PartOne.SEITZ7.rankOneGroupTwo_le_reeGamma' hK r.2,
     mem_centralizer_singleton_iff.mp (rankOneGroupTwo_le_centralizer ha hK c r.2), ?_⟩
   rw [Subgroup.orderOf_coe, hr]
 

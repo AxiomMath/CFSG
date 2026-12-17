@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzOrbit.C
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzOrbit.CIrrSub
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzOrbit.CIrrStab
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.CSideFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,10 +16,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 open scoped commutatorElement
-
-private lemma priv_conj_eq_commutatorElement_mul {G : Type*} [Group G] (y w : G) :
-    y * w * y⁻¹ = ⁅y, w⁆ * w := by
-  rw [← MulAut.conj_apply, conj_eq_commutatorElement_mul]
 
 theorem cIrreducible_of_exists_shape (hD : AschbacherDichotomy) {C : Type} [Group C] [Finite C]
     {Q : Subgroup C} [Q.Normal] (hQ : IsExtraspecialPlusByA5WrTwoWith C Q) {q : C} (hqQ : q ∈ Q)
@@ -48,7 +45,7 @@ theorem cIrreducible_of_exists_shape (hD : AschbacherDichotomy) {C : Type} [Grou
     obtain ⟨c, hc, y, hy, hgy⟩ := (baseSub_eq_commutator_mul e).2 (g : C) g.2
     have hwW : (w : C) ∈ W := Subgroup.mem_subgroupOf.mp hw
     have hyw : y * (w : C) * y⁻¹ ∈ W := by
-      rw [priv_conj_eq_commutatorElement_mul]
+      rw [conj_eq_commutator_mul]
       exact W.mul_mem (hZ (commutatorElement_mem_centerOf hQ.plus hy (hW hwW))) hwW
     have hconj : c * (y * (w : C) * y⁻¹) * c⁻¹ ∈ W := hinv c hc _ hyw
     refine Subgroup.mem_subgroupOf.mpr ?_

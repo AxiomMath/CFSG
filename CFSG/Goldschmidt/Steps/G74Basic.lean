@@ -4,6 +4,10 @@ public import CFSG.Goldschmidt.Steps.G73Basic
 import CFSG.Walter.W67.W1Basic
 import CFSG.Walter.Bender1970.S4.ComponentTools
 public import CFSG.Walter.PSL2Facts.Odd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -39,20 +43,15 @@ section CommMap
 
 variable {A : Subgroup G}
 
-omit [Finite G] in
-theorem conj_mem {y : G} (hy : y ∈ Subgroup.normalizer (A : Set G)) {x : G}
-    (hx : x ∈ A) : y * x * y⁻¹ ∈ A :=
-  (Subgroup.mem_normalizer_iff.mp hy x).mp hx
-
 @[expose] def commMap (hA : IsMulCommutative A) {y : G} (hy : y ∈ Subgroup.normalizer (A : Set G)) :
     A →* A where
-  toFun x := ⟨y * x * y⁻¹ * x⁻¹, A.mul_mem (conj_mem hy x.2) (A.inv_mem x.2)⟩
+  toFun x := ⟨y * x * y⁻¹ * x⁻¹, A.mul_mem (conj_mem_of_normalizer hy x.2) (A.inv_mem x.2)⟩
   map_one' := by ext; simp
   map_mul' x z := by
     ext
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev]
     have hb : y * (z : G) * y⁻¹ * (z : G)⁻¹ ∈ A :=
-      A.mul_mem (conj_mem hy z.2) (A.inv_mem z.2)
+      A.mul_mem (conj_mem_of_normalizer hy z.2) (A.inv_mem z.2)
     have hc := comm_of_le hA le_rfl le_rfl _ (A.inv_mem x.2) _ hb
     calc y * (x * z) * y⁻¹ * ((z : G)⁻¹ * (x : G)⁻¹)
         = y * x * y⁻¹ * ((y * z * y⁻¹ * (z : G)⁻¹) * (x : G)⁻¹) := by group
@@ -153,19 +152,19 @@ theorem four_mul_card_le (hA : CFSG.Open.IsElemAbelian 2 A) {y : G}
   have hb1 : b ≠ 1 := by
     rintro rfl
     exact hbc (by simp)
-  have hcb : (⟨y * (b : G) * y⁻¹, conj_mem hy b.2⟩ : A) ∈ ψ.range := by
+  have hcb : (⟨y * (b : G) * y⁻¹, conj_mem_of_normalizer hy b.2⟩ : A) ∈ ψ.range := by
     obtain ⟨x, rfl⟩ := hb
-    refine ⟨⟨y * x * y⁻¹, conj_mem hy x.2⟩, Subtype.ext ?_⟩
+    refine ⟨⟨y * x * y⁻¹, conj_mem_of_normalizer hy x.2⟩, Subtype.ext ?_⟩
     simp only [ψ, commMap_apply]
     group
-  have hcb1 : (⟨y * (b : G) * y⁻¹, conj_mem hy b.2⟩ : A) ≠ 1 := by
+  have hcb1 : (⟨y * (b : G) * y⁻¹, conj_mem_of_normalizer hy b.2⟩ : A) ≠ 1 := by
     intro h
     apply hb1
     have h1 : y * (b : G) * y⁻¹ = 1 := congrArg Subtype.val h
     exact Subtype.ext (by
       calc (b : G) = y⁻¹ * (y * b * y⁻¹) * y := by group
         _ = 1 := by rw [h1]; group)
-  have hcbb : (⟨y * (b : G) * y⁻¹, conj_mem hy b.2⟩ : A) ≠ b := fun h =>
+  have hcbb : (⟨y * (b : G) * y⁻¹, conj_mem_of_normalizer hy b.2⟩ : A) ≠ b := fun h =>
     hbc (congrArg Subtype.val h)
   have h3 : 3 ≤ Nat.card ψ.range := by
     classical
@@ -321,15 +320,15 @@ theorem index_eq_two {X K : Subgroup G} {x₁ : G} (hx₁ : x₁ ∈ X)
     fun b _ _ h => Subgroup.map_injective (MulAut.conj b).injective h
   rw [Subgroup.index_eq_two_iff]
   refine ⟨⟨x₁, hx₁⟩, fun b => xor_iff_iff_not.mpr ⟨fun hbg hb => ?_, fun hb => ?_⟩⟩
-  · rw [hmemA, Subgroup.coe_mul, ← CFSG.Walter.map_conj_map_conj] at hbg
+  · rw [hmemA, Subgroup.coe_mul, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj] at hbg
     rw [hmemA] at hb
     exact hx₁K (hinj b K' K (hbg.trans hb.symm))
   · rw [hmemA] at hb
-    rw [hmemA, Subgroup.coe_mul, ← CFSG.Walter.map_conj_map_conj]
+    rw [hmemA, Subgroup.coe_mul, ← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
     by_contra hne
     have h1 := huniq _ (X.mul_mem b.2 hx₁) _ b.2
-      (by rw [← CFSG.Walter.map_conj_map_conj]; exact hne) hb
-    rw [← CFSG.Walter.map_conj_map_conj] at h1
+      (by rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]; exact hne) hb
+    rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj] at h1
     exact hx₁K (hinj b K' K h1)
 
 end Conj
@@ -337,24 +336,6 @@ end Conj
 section Setting
 
 variable {S : Sylow 2 G} {A : Subgroup G}
-
-omit [Finite G] in
-theorem le_derivedSeries {Q : Type*} [Group Q] {L : Subgroup Q} (hL : ⁅L, L⁆ = L) (n : ℕ) :
-    L ≤ Subgroup.derivedSeries Q n := by
-  induction n with
-  | zero =>
-    rw [Subgroup.derivedSeries_zero]
-    exact le_top
-  | succ n ih =>
-    rw [Subgroup.derivedSeries_succ]
-    calc L = ⁅L, L⁆ := hL.symm
-      _ ≤ _ := Subgroup.commutator_mono ih ih
-
-theorem not_forall_centralizer_le (hG : GoldSetting G S A) {H : Subgroup G} (hH : H ≠ ⊤)
-    (h : ∀ c ∈ A, c ≠ 1 → Subgroup.centralizer ({c} : Set G) ≤ H) : False := by
-  apply hH
-  rw [eq_top_iff, ← hG.gen]
-  exact iSup_le fun c => h c.1 c.2.1 c.2.2
 
 theorem inf_centralizer_ne_bot (h36 : S_G36) (hG : GoldSetting G S A) {a : G} (ha : a ∈ A)
     (ha1 : a ≠ 1) {H : Subgroup G} (hH : H ∈ CFSG.Walter.benderM a) {K : Subgroup G}
@@ -366,7 +347,7 @@ theorem inf_centralizer_ne_bot (h36 : S_G36) (hG : GoldSetting G S A) {a : G} (h
   rw [h0] at hyC
   have hAle := le_commutator_of_inf_centralizer_eq_bot hG.elem.1 hy.2 hyC
   have hyH : y ∈ H := (G73.isComponentOf_of_normalClosureIn hK).1 hy.1
-  refine not_forall_centralizer_le hG (CFSG.Walter.ne_top_of_mem_benderM hH) fun c hc hc1 => ?_
+  refine Sec8.false_of_centralizer_le hG (CFSG.Walter.ne_top_of_mem_benderM hH) fun c hc hc1 => ?_
   obtain ⟨k, hk⟩ := htr a (hAle ha) c (hAle hc) ha1 hc1
   intro g hg
   have hykH : y ^ k ∈ H := H.pow_mem hyH k

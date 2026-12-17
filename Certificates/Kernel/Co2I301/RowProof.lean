@@ -26,7 +26,7 @@ open CFSG.KC.Enum CFSG.KC.Co2I301 CFSG.KS CFSG.KS.Raw CFSG.KS.Co2I301 CFSG.KS.Ma
   CFSG.LocalAnalysis.GLTheoremA.H301B.Co2RowNative CFSG.RankThree.PartOne
   CFSG.Sporadic.SmallF2.Native CFSG.Certificates CFSG.RankThree.Native
 open CertificateChecks.KernelSporSch.Co2M (cmpP invP powP prodOrZK qT rep_cmp rep_inv rep_pow
-  isInvA_rep prodOrZ_of q_len qRep)
+  isInvA_rep prodOrZ_of qRep)
 
 theorem r7_of_inv {P Q : ℕ} (h : inv63 P Q = true) : ∃ g : Equiv.Perm (Fin 63), R7 P g := by
   have h' : permOK 63 7 (CFSG.KS.mask 7) (63 * 7) P Q = true := by rw [mask7]; exact h
@@ -35,7 +35,7 @@ theorem r7_of_inv {P Q : ℕ} (h : inv63 P Q = true) : ∃ g : Equiv.Perm (Fin 6
 theorem rep_orig {g : ℕ} (hg : g < 2) {A : Equiv.Perm (Fin 63)} (hA : R7 (PI g) A) :
     Rep 63 sixRec.origArrs[g]! A := by
   intro x
-  have h := beq_true (allN_spec (allN_spec pi_bind g hg) x x.2)
+  have h := Nat.eq_of_beq_eq_true (allN_spec (allN_spec pi_bind g hg) x x.2)
   exact h.symm.trans (r7_apply hA x)
 
 theorem unpack78 : CFSG.KS.Raw.unpack 63 7 XC = CFSG.KS.Raw.unpack 63 8 X8 := by
@@ -45,8 +45,8 @@ theorem unpack78 : CFSG.KS.Raw.unpack 63 7 XC = CFSG.KS.Raw.unpack 63 8 X8 := by
     have hi : i < 63 := by simpa [CFSG.KS.Raw.unpack] using h1
     have e := allN_spec x8_ok i hi
     rw [Bool.and_eq_true] at e
-    rw [← getElem!_pos _ i h1, ← getElem!_pos _ i h2, Orb.unpack_get hi, Orb.unpack_get hi,
-      beq_true e.1, pt_eq]
+    rw [← getElem!_pos _ i h1, ← getElem!_pos _ i h2, SporSch.unpack_getT hi, SporSch.unpack_getT hi,
+      Nat.eq_of_beq_eq_true e.1, pt_eq]
 
 theorem x0_eq : compA 63 (perm63Of (i301K1 ())) (perm63Of (i301K2 ())) =
     CFSG.KS.Raw.unpack 63 7 XC := by
@@ -164,7 +164,7 @@ theorem cols_of {g : Array ℕ} {p : ℕ × ℕ} (hg : MatRep.Rep 22 co2PackedVe
   intro l hl
   have hl' := h l hl
   rw [Bool.and_eq_true] at hl' ⊢
-  exact ⟨hl'.1, prodOrZ_of (rep_cmp (rep_cmp hg (repT_get qRep (by rw [q_len]; exact hl)))
+  exact ⟨hl'.1, prodOrZ_of (rep_cmp (rep_cmp hg (repT_get qRep (by rw [CertificateChecks.KernelSporSch.Co2M.qT_len]; exact hl)))
     (rep_inv hg)) _ hl'.2⟩
 
 theorem span_ok (v : ℕ) (hv : v < 255) : Nat.beq (iterK3 (tabK (RT 0)) (tabK (RT 1))
@@ -192,11 +192,11 @@ theorem spanIterL_ok : allLt 255 (fun v => spanIterL [co2K1Cols, co2K2Cols, co2D
       tabK (RT 1) a = vecMulN 8 co2K2Cols a ∧ tabK (RT 2) a = vecMulN 8 co2DCols a := fun a ha => by
     have := allN_spec ht a ha
     simp only [Bool.and_eq_true] at this
-    exact ⟨beq_true this.1.1, beq_true this.1.2, beq_true this.2⟩
+    exact ⟨Nat.eq_of_beq_eq_true this.1.1, Nat.eq_of_beq_eq_true this.1.2, Nat.eq_of_beq_eq_true this.2⟩
   have hs : Nat.sub (Nat.shiftLeft 1 256) 1 = 2 ^ 256 - 1 := by rfl
   rw [CFSG.Monster.B.Co2.allLt_iff]
   intro v hv
-  have hk := beq_true (span_ok v hv)
+  have hk := Nat.eq_of_beq_eq_true (span_ok v hv)
   rw [iterK3_eq (fun a ha => (hf a ha).1) (fun a ha => (hf a ha).2.1) (fun a ha => (hf a ha).2.2),
     insK_eq, hs] at hk
   rw [hk]

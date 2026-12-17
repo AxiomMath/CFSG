@@ -56,21 +56,6 @@ private theorem seven_twelve_mod_conj_mem_commutator {A B P : Subgroup G} {x : G
       rw [hci]
       exact Subgroup.inv_mem _ ihc
 
-theorem le_normalizer_commutator_of_le_of_le {P A B : Subgroup G}
-    (hA : P ≤ Subgroup.normalizer (A : Set G)) (hB : P ≤ Subgroup.normalizer (B : Set G)) :
-    P ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  intro x hxP
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact seven_twelve_mod_conj_mem_commutator hA hB hxP h hh
-  · intro hh
-    have hxinv : x⁻¹ ∈ P := P.inv_mem hxP
-    have hconj := seven_twelve_mod_conj_mem_commutator hA hB hxinv (x * h * x⁻¹) hh
-    convert hconj using 1
-    group
-
 private theorem seven_twelve_mod_commutator_commutator_mem {A X : Subgroup G}
     (hAab : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hXA : X ≤ Subgroup.normalizer (A : Set G))
     {a x y : G} (ha : a ∈ A) (hx : x ∈ X) (hy : y ∈ X) :

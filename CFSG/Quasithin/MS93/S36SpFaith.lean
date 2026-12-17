@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S36SpStmt
 public import CFSG.Quasithin.MS93.M15Lift
 public import CFSG.Quasithin.MS93.S33Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -196,7 +198,7 @@ theorem actsLike_of_mem_centralizer (h : PUHyp M T L) {t l : G} (htM : t ∈ M) 
   have hcM : c ∈ M := M.mul_mem htM (M.inv_mem hlM)
   have hQK : ∀ x ∈ pCoreOf 2 M, x ∈ K := by
     intro x hx
-    refine ⟨pCoreOf_le' M hx, fun a ha => ?_⟩
+    refine ⟨LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hx, fun a ha => ?_⟩
     have := hAQB (Subgroup.commutator_mem_commutator ha hx)
     have e : x * a * x⁻¹ * a⁻¹ = ⁅a, x⁆⁻¹ := by
       simp only [commutatorElement_def]
@@ -205,10 +207,10 @@ theorem actsLike_of_mem_centralizer (h : PUHyp M T L) {t l : G} (htM : t ∈ M) 
     exact inv_mem this
   set N := M ⊓ Subgroup.centralizer (Uq M T L : Set G) with hN
   have hNn : M ≤ Subgroup.normalizer (N : Set G) :=
-    le_normalizer_inf (fun _ hm => (Subgroup.mem_normalizer_iff.2 fun x =>
+    le_normalizer_inf' (fun _ hm => (Subgroup.mem_normalizer_iff.2 fun x =>
       ⟨fun hx => M.mul_mem (M.mul_mem hm hx) (M.inv_mem hm), fun hx => by
         simpa [mul_assoc] using M.mul_mem (M.mul_mem (M.inv_mem hm) hx) hm⟩))
-      (le_normalizer_centralizer (le_normalizer_Uq h.le_normalizer))
+      (le_normalizer_centralizer_of_le_normalizer (le_normalizer_Uq h.le_normalizer))
   have hLN : ¬ L ≤ N := by
     intro hL
     apply h.Uq_ne_bot

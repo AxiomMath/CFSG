@@ -18,7 +18,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.Monster.B.Co2.Native 
 
 theorem labP_eq (p : Nat) : labP p = if p < 1 then 0 else if p < 892 then 1 else 2 := by
   unfold labP
-  rw [nIf_eq, nIf_eq, blt_dec, blt_dec]
+  rw [KC.SlpM.chk_nIf, KC.SlpM.chk_nIf, blt_dec, blt_dec]
   by_cases h1 : p < 1 <;> by_cases h2 : p < 892 <;> simp [h1, h2]
 
 theorem lab_off {t k : Nat} (ht : t < 3) (hk : k < szT t) :

@@ -284,7 +284,7 @@ theorem ninedep_chart {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     have hlt : Submodule.span (ZMod 3) (Set.range bfull) < ⊤ := by
       refine Submodule.lt_top_of_finrank_lt_finrank ?_
       rw [hbfull_fin, h9]; norm_num
-    obtain ⟨e₀, -, he₀⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨e₀, -, he₀⟩ := exists_mem_notMem_of_lt hlt
     let b'full : Fin 9 → V := Fin.snoc bfull e₀
     have hb'full : LinearIndependent (ZMod 3) b'full := by
       have := (linearIndependent_finSnoc (K := ZMod 3) (v := bfull) (x := e₀)).mpr ⟨hbfull, he₀⟩
@@ -363,5 +363,15 @@ theorem ninedep_chart {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
       simp only [map_smul, smul_eq_mul]
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [hbα j, mul_comm]
+
+end CFSG.TwoNodeSmall
+
+end
+
+namespace CFSG.TwoNodeSmall
+
+public lemma pk4_hvec8_length (k : ℕ) : (hvec8 k).length = 8 := by
+  unfold hvec8
+  split <;> simp
 
 end CFSG.TwoNodeSmall

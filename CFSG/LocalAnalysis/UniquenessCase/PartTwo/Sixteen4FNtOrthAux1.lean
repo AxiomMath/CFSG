@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtCover
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtOrthGenDefs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -49,17 +51,6 @@ private theorem w183_reflect_conj {K V : Type} [Field K] [AddCommGroup V] [Modul
   have hβ : Φ.polar.β w (g' v) = Φ.polar.β (g w) v := by
     rw [← Φ.polar_map_of_Q hg w (g' v), hgg']
   rw [Φ.reflect_apply, map_sub, map_smul, hgg', hβ, ← hg w, Φ.reflect_apply]
-
-private theorem w183_eq_zero_or_one {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
-    (a : K) : a = 0 ∨ a = 1 := by
-  by_cases ha : a = 0
-  · exact Or.inl ha
-  · right
-    have hcard : Nat.card Kˣ = 1 := by
-      have h := Nat.card_eq_card_units_add_one (α := K)
-      omega
-    have : Subsingleton Kˣ := (Finite.card_le_one_iff_subsingleton).mp (le_of_eq hcard)
-    exact congrArg Units.val (Subsingleton.elim (Units.mk0 a ha) 1)
 
 private theorem w183_add_self {ι : Type} {K : Type} [Field K] [Algebra (ZMod 2) K]
     (y : ι → K) : y + y = 0 := by
@@ -116,13 +107,13 @@ private theorem w183_span_normOne_eq_top {ι : Type} [Fintype ι] {K : Type} [Fi
   intro x
   by_cases hx1 : Φ.Q x = 1
   · exact Submodule.subset_span hx1
-  · rcases w183_eq_zero_or_one hK (Φ.Q x) with hx0 | hx1'
+  · rcases eq_zero_or_one_of_card_two hK (Φ.Q x) with hx0 | hx1'
     · by_cases hx : x = 0
       · subst hx; exact Submodule.zero_mem _
       · obtain ⟨w, hwx, hQw⟩ := Φ.exists_polar_eq_zero_Q_ne_zero (by
             rw [Module.finrank_fintype_fun_eq_card]; exact h3) x
         have hw1 : Φ.Q w = 1 := by
-          rcases w183_eq_zero_or_one hK (Φ.Q w) with h | h
+          rcases eq_zero_or_one_of_card_two hK (Φ.Q w) with h | h
           · exact absurd h hQw
           · exact h
         have hwx1 : Φ.Q (w + x) = 1 := by
@@ -215,7 +206,7 @@ private theorem w183Sym_comm {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type
 private theorem w183_algebraMap_surjective {K : Type} [Field K] [Finite K] [Algebra (ZMod 2) K]
     (hK : Nat.card K = 2) : Function.Surjective (algebraMap (ZMod 2) K) := by
   intro c
-  rcases w183_eq_zero_or_one hK c with h | h
+  rcases eq_zero_or_one_of_card_two hK c with h | h
   · exact ⟨0, by rw [h, map_zero]⟩
   · exact ⟨1, by rw [h, map_one]⟩
 
@@ -292,7 +283,7 @@ private theorem w183_cocycle_sym_mem_span {ι : Type} [Fintype ι] [DecidableEq 
     · subst hzv; rw [Φ.polar_symm]; exact hAv
     · by_cases hz0 : z = 0
       · subst hz0; rw [Φ.polar.β_zero_right]
-      · rcases w183_eq_zero_or_one hK (Φ.Q z) with hQz | hQz
+      · rcases eq_zero_or_one_of_card_two hK (Φ.Q z) with hQz | hQz
         · have hzv1 : Φ.Q (z + v) = 1 := by
             rw [Φ.Q_add, hQz, hv, Φ.polar_symm z v, hvz, add_zero, zero_add]
           have hzvne : z + v ≠ v :=

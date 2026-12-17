@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFact1296Ct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -141,7 +143,7 @@ theorem map_ker_qCt_le : qCt.ker.map Ct.subtype ≤ pCoreOf 2 Ct := by
     have hx := eq_rElt_of_qCt (y : ↥Ct).2 y.2
     rw [Subgroup.coe_pow, Subgroup.coe_pow, Subgroup.coe_one, Subgroup.coe_one, hx]
     exact rElt_pow_four _ _ _
-  have hle := le_pCore_of_normal (MonoidHom.normal_ker qCt) h2
+  have hle := ASVolI.burnsideC4h_le_pCore_two (MonoidHom.normal_ker qCt) h2
   exact Subgroup.map_mono hle
 
 theorem mem_pCoreOf_Ct_iff {x : SL₅} : x ∈ pCoreOf 2 Ct ↔ ∃ a b c, x = rElt a b c := by
@@ -250,7 +252,7 @@ theorem forall_of_closed {S : (Fin 3 → ZMod 2) → Prop} (h0 : S 0)
       exact hk'
     · exact hq q hqk
   have hsm : ∀ (r : ZMod 2) q, S (r • Pi.single q 1) := fun r q => by
-    rcases zmod_two_cases r with rfl | rfl
+    rcases zmod2_cases r with rfl | rfl
     · rw [zero_smul]
       exact h0
     · rw [one_smul]
@@ -280,7 +282,7 @@ theorem eq_of_invariant {Q : Subgroup SL₅} (hQR : Q ≤ pCoreOf 2 Ct)
     obtain ⟨a, b, c, rfl⟩ := hform _ hxQ
     by_cases hab : a = 0 ∧ b = 0
     · obtain ⟨rfl, rfl⟩ := hab
-      rcases zmod_two_cases c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · exact absurd rElt_zero hx1
       · exact hxQ
     · by_cases ha : a = 0
@@ -297,7 +299,7 @@ theorem eq_of_invariant {Q : Subgroup SL₅} (hQR : Q ≤ pCoreOf 2 Ct)
     · rw [hne]
       exact h
     · have hc : c' = c + 1 := by
-        rcases zmod_two_cases c with rfl | rfl <;> rcases zmod_two_cases c' with rfl | rfl <;>
+        rcases zmod2_cases c with rfl | rfl <;> rcases zmod2_cases c' with rfl | rfl <;>
           first | exact absurd rfl hne | decide
       have := Q.mul_mem h ht
       rwa [rElt_mul, add_zero, add_zero, dotProduct_zero, add_zero, ← hc] at this
@@ -370,7 +372,7 @@ theorem eq_of_invariant {Q : Subgroup SL₅} (hQR : Q ≤ pCoreOf 2 Ct)
       obtain ⟨c', hc'⟩ := leviT_commutator hpq a b c
       have hmem := hcomm _ (leviT_mem_Ct hpq) _ hx
       rw [hc'] at hmem
-      rcases zmod_two_cases (a p) with hap | hap <;> rcases zmod_two_cases (b q) with hbq | hbq
+      rcases zmod2_cases (a p) with hap | hap <;> rcases zmod2_cases (b q) with hbq | hbq
       · rw [hap, hbq]
       · exfalso
         rw [hap, hbq, Pi.single_zero] at hmem
@@ -428,7 +430,7 @@ theorem parConclusion_Ct : ParConclusion Ct 3 := by
   intro Q hQ hQne hQbot hQN hcard
   rcases eq_of_invariant hQ hQN hQbot hQne hcard with rfl | rfl
   · exact ⟨Pone 5, Ct_le_Pone, Pone_le_normalizer_radOne, not_Pone_le_normalizer_Ct⟩
-  · exact ⟨_, Ct_le_graph_Pone, map_le_normalizer_map _ Pone_le_normalizer_radOne,
+  · exact ⟨_, Ct_le_graph_Pone, map_le_normalizer_map_of_le _ Pone_le_normalizer_radOne,
       not_graph_Pone_le_normalizer_Ct⟩
 
 end CFSG.Quasithin.H13.KG1296

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.TrichotomyDefs
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.TrichotomySetup
 import CFSG.GroupTheory.LocalCores.Layer
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 

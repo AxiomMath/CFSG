@@ -130,7 +130,7 @@ theorem pow_eq_one_of_mem_radFl {r : ℕ} [Fact r.Prime] [CharP K r] (hr3 : 3 �
       exact hg2 _ hx
     have hz : N *ᵥ (N *ᵥ (N *ᵥ x)) = 0 := by
       rw [hN, Matrix.sub_mulVec, Matrix.one_mulVec, hg1 _ hy, sub_self]
-    rw [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hz, map_zero,
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hz, map_zero,
       LinearMap.zero_apply]
   have hNr : N ^ r = 0 := by
     rw [show r = 3 + (r - 3) by omega, pow_add, pow_succ, pow_two, hN3, zero_mul]

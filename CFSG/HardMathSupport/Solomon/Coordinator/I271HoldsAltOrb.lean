@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -66,16 +69,16 @@ theorem i271h_orbit_card_le (hp3 : 3 ≤ p) {B K : Subgroup X} {k c n : ℕ} (hk
   set π := permHom (stab_le_normalizer B K) hn5 hn6 e with hπ
   set R := π.range with hR
   have hAB : stab B K ≤ B := inf_le_left
-  have hAel : IsElemAbelian p (stab B K) := elem_mono hB hAB
+  have hAel : IsElemAbelian p (stab B K) := IsElemAbelian.mono hB hAB
   have hRel : IsElemAbelian p R := isElemAbelian_range hAel π
-  have hRpg : IsPGroup p R := isPGroup_of_elem hRel
+  have hRpg : IsPGroup p R := IsElemAbelian.isPGroup hRel
   obtain ⟨r, hr⟩ := exists_card_eq_pow hRel
   have hdiv : Fintype.card (Fin n) / p = k := by
     rw [Fintype.card_fin, hnk]
     exact Nat.div_eq_of_lt_le (by nlinarith) (by nlinarith)
   have hRk : Nat.card R ≤ p ^ k := by
     have h := CFSG.AGLEmbedding.card_le_pow_div_of_commute (p := p) R
-      (fun x hx y hy => elem_comm hRel hx hy) hRpg
+      (fun x hx y hy => IsElemAbelian.comm hRel hx hy) hRpg
     rwa [hdiv] at h
   by_cases hk1 : k = 1
   · subst hk1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSixModCent
 public import CFSG.ClassicalInvolution.Asc77.WP1Section6
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -13,13 +14,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution.Generic CFSG.LocalCores
 open scoped commutatorElement MatrixGroups
 
 variable {G : Type} [Group G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
-
-private theorem four_le_card_galoisField (hq : 5 ≤ p ^ f) : 4 ≤ Nat.card (GaloisField p f) := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    simp at hq
-  rw [GaloisField.card p f hf]
-  omega
 
 theorem mem_of_uniqueInvolution [Finite G] {K A : Subgroup G} {z : G}
     (hz : IsUniqueInvolution K z) (hAK : A ≤ K) (hA : IsPGroup 2 A) (h2 : 2 ≤ Nat.card A) :
@@ -66,7 +60,7 @@ theorem exists_sylow_mem_RSet [Finite G] (hp : p ≠ 2) (hΩ : HypOmegaMod p f �
   have h8 : 8 ≤ Nat.card V := hΩ.eight_le_of_mem_RSet hp hVR
   exact ⟨V, hV, hVR, mem_of_uniqueInvolution hz hV.1 hV.2.1 (by omega)⟩
 
-private theorem isPGroup_zpowers_mk [Finite G] {C V : Subgroup G} (hV : IsPGroup 2 V)
+public theorem isPGroup_zpowers_mk [Finite G] {C V : Subgroup G} (hV : IsPGroup 2 V)
     (hVC : V ≤ C) {v : G}
     (hv : v ∈ V) : IsPGroup 2 (Subgroup.zpowers (⟨v, hVC hv⟩ : ↥C)) := by
   obtain ⟨n, hn⟩ := (hV.to_le (Subgroup.zpowers_le.mpr hv)).exists_card_eq
@@ -93,7 +87,7 @@ theorem le_or_commutator_le_oddCoreOf [Finite G] (_hp : p ≠ 2) (hq : 5 ≤ p ^
     omega
   obtain rfl : z' = z := (hz.unique z' hz'.mem hzsq).resolve_left hzne
   have hsubH : (K.subgroupOf C).IsSubnormal :=
-    CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain
+    IsSubnormal.mathlib
       ((CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff hKC).mpr hz'.subnormal)
       Subgroup.IsSubnormal.top
   let π : ↥C →* ↥C ⧸ classicalInvolutionOddCore ↥C :=
@@ -123,7 +117,7 @@ theorem le_or_commutator_le_oddCoreOf [Finite G] (_hp : p ≠ 2) (hq : 5 ≤ p ^
   let e' : ↥((K.subgroupOf C).map π) ≃* SL(2, GaloisField p f) :=
     ((QuotientGroup.quotientKerEquivOfSurjective ψ hψs).symm.trans
       (QuotientGroup.quotientMulEquivOfEq hψker)).trans e
-  have h4 : 4 ≤ Nat.card (GaloisField p f) := four_le_card_galoisField (p := p) hq
+  have h4 : 4 ≤ Nat.card (GaloisField p f) := four_le_natCard_galoisField (p := p) hq
   have hqs : CFSG.IsQuasisimple ↥((K.subgroupOf C).map π) :=
     isQuasisimple_of_mulEquiv e'.symm
       (CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple 2
@@ -165,28 +159,6 @@ theorem isComponent_conjSub {L : Subgroup G} (hL : IsComponent L) (k : G) :
     IsComponent (conjSub k L) :=
   isComponent_map_mulEquiv (MulAut.conj k) hL
 
-theorem mul_comm_of_ne [Finite G] {L L' : Subgroup G} (hL : IsComponent L) (hL' : IsComponent L')
-    (hne : L ≠ L') {x y : G} (hx : x ∈ L) (hy : y ∈ L') : x * y = y * x := by
-  rcases distinct_components_commute hL hL' with h | h
-  · exact absurd h hne
-  · exact (Subgroup.mem_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h hx)
-      y hy).symm
-
-theorem normal_layer : (layer G).Normal := by
-  have := (layer_characteristic (G := G))
-  infer_instance
-
-theorem conjSub_eq_of_normal (X : Subgroup G) [hX : X.Normal] (y : G) : conjSub y X = X := by
-  ext x
-  rw [mem_conjSub_iff]
-  constructor
-  · intro h
-    have := hX.conj_mem _ h y
-    rwa [show y * (y⁻¹ * x * y) * y⁻¹ = x by group] at this
-  · intro h
-    have := hX.conj_mem _ h y⁻¹
-    rwa [inv_inv] at this
-
 theorem commutator_sSup_components {𝒮 : Set (Subgroup G)} (h𝒮 : ∀ B ∈ 𝒮, IsComponent B) :
     ⁅sSup 𝒮, sSup 𝒮⁆ = sSup 𝒮 := by
   refine le_antisymm (Subgroup.commutator_le_self _) (sSup_le fun B hB => ?_)
@@ -196,10 +168,6 @@ theorem commutator_sSup_components {𝒮 : Set (Subgroup G)} (h𝒮 : ∀ B ∈ 
 theorem sSup_le_layer {𝒮 : Set (Subgroup G)} (h𝒮 : ∀ B ∈ 𝒮, IsComponent B) :
     sSup 𝒮 ≤ layer G :=
   sSup_le fun B hB => component_le_layer (h𝒮 B hB)
-
-theorem oddCoreOf_eq_inf [Finite G] (X : Subgroup G) [X.Normal] :
-    oddCoreOf X = X ⊓ classicalInvolutionOddCore G :=
-  CFSG.ComponentClassification.OddCore.normal_intersection G X
 
 theorem normal_oddCoreOf [Finite G] (X : Subgroup G) [X.Normal] : (oddCoreOf X).Normal := by
   rw [oddCoreOf_eq_inf]
@@ -304,7 +272,7 @@ theorem le_or_commutator_eq_bot_of_normal_component [Finite G] (hp : p ≠ 2) (h
 theorem comm613On_of_l6_13 [Finite G] (h : L6_13 p f) (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
     (hΩ : HypOmegaMod p f Ω) : Comm613On Ω := by
   intro R hR X hX hRX
-  exact (h hp hq G Ω hΩ R hR ⊤ X le_top le_top (fun y _ => conjSub_eq_of_normal X y) hRX).2
+  exact (h hp hq G Ω hΩ R hR ⊤ X le_top le_top (fun y _ => AscQuot.conjSub_eq_of_normal X y) hRX).2
 
 end AscThmA
 

@@ -16,7 +16,7 @@ theorem eq_one_of_fix_plane (h : E9Z4Str X Tb P) {Q : Subgroup (MulAut V)} (hQ3 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hz := zpowers_eq_of_prime_card hQ3 hg hg1
   obtain ⟨-, hinf, -, -⟩ := commV_card_three h.sq hQ3
-  have hmem : v ∈ commV Q ⊓ fixV Q := ⟨hv, by rw [← hz]; exact mem_fixV_zpowers_iff.mpr hgv⟩
+  have hmem : v ∈ commV Q ⊓ fixV Q := ⟨hv, by rw [← hz]; exact mem_fixV_zpowers_iff_apply.mpr hgv⟩
   rw [hinf, Subgroup.mem_bot] at hmem
   exact hmem
 
@@ -24,7 +24,7 @@ theorem plane_transitive (h : E9Z4Str X Tb P) {Q : Subgroup (MulAut V)} (hQ3 : N
     (hrk : rk (commV Q) = 2) {v w : V} (hv : v ∈ commV Q) (hw : w ∈ commV Q) (hv1 : v ≠ 1)
     (hw1 : w ≠ 1) : ∃ a ∈ Q, a v = w := by
   have hmem : ∀ a : Q, (a : MulAut V) v ∈ commV Q ∧ (a : MulAut V) v ≠ 1 := fun a =>
-    ⟨commV_smul_mem (fun q hq => Q.mul_mem (Q.mul_mem a.2 hq) (Q.inv_mem a.2)) hv, fun e =>
+    ⟨commV_apply_mem_of_normalizes (fun q hq => Q.mul_mem (Q.mul_mem a.2 hq) (Q.inv_mem a.2)) hv, fun e =>
       hv1 ((a : MulAut V).injective (by rw [e, map_one]))⟩
   let f : Q → {c : V // c ∈ commV Q ∧ c ≠ 1} := fun a => ⟨(a : MulAut V) v, hmem a⟩
   have hinj : Function.Injective f := by
@@ -91,9 +91,9 @@ theorem nonsingular_eq (h : E9Z4Str X Tb P) (hp : PlanePair Tb P P₁ P₂) :
       exact Subgroup.mem_top v
     obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := Subgroup.mem_sup.mp hvsup
     have hinv₁ : a₁ v₁ ∈ commV P₁ :=
-      commV_smul_mem (fun q hq => P₁.mul_mem (P₁.mul_mem ha₁ hq) (P₁.inv_mem ha₁)) hv₁
+      commV_apply_mem_of_normalizes (fun q hq => P₁.mul_mem (P₁.mul_mem ha₁ hq) (P₁.inv_mem ha₁)) hv₁
     have hinv₂ : a₂ v₂ ∈ commV P₂ :=
-      commV_smul_mem (fun q hq => P₂.mul_mem (P₂.mul_mem ha₂ hq) (P₂.inv_mem ha₂)) hv₂
+      commV_apply_mem_of_normalizes (fun q hq => P₂.mul_mem (P₂.mul_mem ha₂ hq) (P₂.inv_mem ha₂)) hv₂
     have h2v₁ : a₂ v₁ = v₁ := hf₁ hv₁ a₂ ha₂
     have h1w₂ : a₁ (a₂ v₂) = a₂ v₂ := hf₂ hinv₂ a₁ ha₁
     have hav' : a₁ v₁ * a₂ v₂ = v₁ * v₂ := by

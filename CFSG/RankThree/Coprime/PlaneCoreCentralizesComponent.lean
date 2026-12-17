@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.LocalRank.ThetaPlaneAlpha
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.NormalizedProduct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -24,18 +26,6 @@ theorem commutator_inSubgroup_aschbacherSolvableCore_eq_bot {G : Type*} [Group G
     Subgroup.map_bot] at hmap
   rw [Subgroup.commutator_comm]
   exact hmap
-
-theorem conj_mem_centralizer_of_mem_normalizer {G : Type*} [Group G] {L : Subgroup G} {z a : G}
-    (hz : z ∈ normalizer (L : Set G)) (ha : a ∈ centralizer (L : Set G)) :
-    z * a * z⁻¹ ∈ centralizer (L : Set G) :=
-  Subgroup.le_normalizer_iff.mp (normalizes_centralizer_of_normalizes _ L le_rfl) z hz a ha
-
-theorem le_centralizer_singleton_of_mem {G : Type*} [Group G] {L : Subgroup G} {a : G}
-    (ha : a ∈ centralizer (L : Set G)) : L ≤ centralizer ({a} : Set G) := by
-  intro l hl
-  rw [mem_centralizer_iff]
-  rintro _ rfl
-  exact ((mem_centralizer_iff.mp ha) l hl).symm
 
 theorem nonfaithful_plane_local_core_product_centralizes_component {G : Type*} [Group G]
     [Finite G] {p : ℕ} (hp : p.Prime) {E : Subgroup G} (hE : IsElementaryAbelian p E)
@@ -97,7 +87,7 @@ theorem nonfaithful_plane_local_core_product_centralizes_component {G : Type*} [
         have hle : zpowers t ⊔ zpowers a ≤ E := sup_le (zpowers_le.mpr htE) (zpowers_le.mpr haE)
         refine Subgroup.eq_of_le_of_card_ge hle ?_
         have hlt : zpowers t < zpowers t ⊔ zpowers a :=
-          lt_of_le_of_ne le_sup_left fun h => hat (h ▸ mem_sup_right (mem_zpowers a))
+          lt_of_le_of_ne le_sup_left fun h => hat (h ▸ Subgroup.mem_sup_right (mem_zpowers a))
         have h1 := Subgroup.card_lt_of_lt hlt
         rw [Nat.card_zpowers, orderOf_eq_prime (hEexp t htE) ht1] at h1
         obtain ⟨j, hj, hjc⟩ := (Nat.dvd_prime_pow hp).mp

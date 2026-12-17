@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Second
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.H35Comp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,36 +11,6 @@ namespace CFSG.EvenSporadicStandard.Solomon78
 open Subgroup
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_iff_map_conj_eq {K : Subgroup G} {h : G} :
-    h ∈ normalizer (K : Set G) ↔ K.map (MulAut.conj h).toMonoidHom = K := by
-  constructor
-  · intro hh
-    ext x
-    simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.1 hh y).1 hy
-    · intro hx
-      refine ⟨h⁻¹ * x * h, ?_, by group⟩
-      refine (Subgroup.mem_normalizer_iff.1 hh (h⁻¹ * x * h)).2 ?_
-      have : h * (h⁻¹ * x * h) * h⁻¹ = x := by group
-      rw [this]
-      exact hx
-  · intro hmap
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      rw [← hmap]
-      exact ⟨y, hy, rfl⟩
-    · intro hy
-      rw [← hmap] at hy
-      obtain ⟨z, hz, hzy⟩ := hy
-      have : z = y := by
-        have h1 : h * z * h⁻¹ = h * y * h⁻¹ := hzy
-        simpa using h1
-      rwa [this] at hz
 
 theorem normal_of_component [Finite G] {L K X : Subgroup G} {t : G} {b n : ℕ} (hbn : b < n)
     (hK : IsCompIn K X)
@@ -52,7 +23,7 @@ theorem normal_of_component [Finite G] {L K X : Subgroup G} {t : G} {b n : ℕ} 
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer hK.1]
   intro h hh
   have hKq := hK.isQuasisimple
-  rw [mem_normalizer_iff_map_conj_eq]
+  rw [sz32b_mem_normalizer_iff_map]
   by_contra hNK
   set N : Subgroup G := K.map (MulAut.conj h).toMonoidHom with hNdef
   have hNcomp : IsCompIn N X := hK.map_conj hh
@@ -68,7 +39,7 @@ theorem normal_of_component [Finite G] {L K X : Subgroup G} {t : G} {b n : ℕ} 
   ·
     set N' : Subgroup G := N.map (MulAut.conj t).toMonoidHom with hN'def
     have hN'comp : IsCompIn N' X := hNcomp.map_conj htX
-    have hN'N : N' ≠ N := fun heq => htN (mem_normalizer_iff_map_conj_eq.2 heq)
+    have hN'N : N' ≠ N := fun heq => htN (sz32b_mem_normalizer_iff_map.2 heq)
     have hcardN' : Nat.card N' = Nat.card N :=
       Subgroup.card_map_of_injective (MulAut.conj t).injective
     have htcomm : ∀ k ∈ K, t * k * t⁻¹ = k := fun k hk => by

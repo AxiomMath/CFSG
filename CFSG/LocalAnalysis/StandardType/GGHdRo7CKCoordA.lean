@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CKCoordAAux3
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

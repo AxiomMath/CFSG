@@ -113,30 +113,6 @@ theorem IsHoltFactor.exists_commute_involution {M : Subgroup (Equiv.Perm Ψ)}
     · exact hSE.commute_of_mem_mulLongInvClosure (hSE.mem_mulLongInvClosure_of_mul_self hmM hmc hm2)
         (hSE.mem_mulLongInvClosure_of_mul_self t.2 htc ht2)
 
-theorem mem_closure_pair_of_commute {K : Type*} [Group K] {a b : K} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b = b * a) {g : K} (hg : g ∈ Subgroup.closure {a, b}) :
-    g = 1 ∨ g = a ∨ g = b ∨ g = a * b := by
-  have h1 : ∀ x, a * (a * x) = x := fun x => by rw [← mul_assoc, ha, one_mul]
-  have h3 : ∀ x, b * (a * x) = a * (b * x) := fun x => by rw [← mul_assoc, ← hab, mul_assoc]
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-      simp only [mul_assoc, h1, h3, ← hab, ha, hb, mul_one, one_mul, true_or, or_true]
-  | inv x _ hx =>
-    rcases hx with rfl | rfl | rfl | rfl
-    · exact Or.inl inv_one
-    · exact Or.inr (Or.inl hainv)
-    · exact Or.inr (Or.inr (Or.inl hbinv))
-    · refine Or.inr (Or.inr (Or.inr ?_))
-      rw [mul_inv_rev, hainv, hbinv, hab]
-
 omit [Fintype Ψ] [DecidableEq Ψ] in
 theorem fixingSubgroup_singleton_perm (c : Ψ) :
     fixingSubgroup (Equiv.Perm Ψ) ({c} : Set Ψ) = stabilizer (Equiv.Perm Ψ) c := by

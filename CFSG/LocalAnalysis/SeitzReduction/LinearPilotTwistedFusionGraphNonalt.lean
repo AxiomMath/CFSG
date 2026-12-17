@@ -6,6 +6,7 @@ public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearPureGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusionCorner
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -143,12 +144,6 @@ theorem fusionH3_mul_transpose :
 
 end Corner
 
-theorem commutator_range_eq_range_of_isPerfect {G H : Type*} [Group G] [Group H] [Group.IsPerfect G]
-    (φ : G →* H) : ⁅φ.range, φ.range⁆ = φ.range := by
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator]
-  congr 1
-  exact Group.IsPerfect.commutator_eq_top
-
 theorem perfectTwistedFusionIn_conjAut_cornerSwap_mul_dualAut [CharP K 2]
     (hK4 : ∃ s : Finset K, s.card = 4) (hn : 3 ≤ n) :
     PerfectTwistedFusionIn
@@ -185,7 +180,7 @@ theorem perfectTwistedFusionIn_conjAut_cornerSwap_mul_dualAut [CharP K 2]
     exact slConjugation_fusionM3.symm
   have hcl := isInvolutionClass_one_proj_rootElt (K := K) hab
   refine ⟨proj n K (cornerSL hn fusionM3), proj n K (rootElt a b 1), hcl.ne_one one_ne_zero, hfus,
-    hcl, φ.range, commutator_range_eq_range_of_isPerfect φ, ⟨fusionUpper 1, ?_⟩, hfixP⟩
+    hcl, φ.range, range_perfect φ, ⟨fusionUpper 1, ?_⟩, hfixP⟩
   rw [hφ, MonoidHom.comp_apply, MonoidHom.comp_apply, hU]
 
 theorem perfectTwistedFusionIn_dualAut [CharP K 2] (hK4 : ∃ s : Finset K, s.card = 4)

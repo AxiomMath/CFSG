@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.InternalSecB5
 public import CFSG.Quasithin.Background.C1PackC127Act
 public import CFSG.Quasithin.Vol2.Ch10SecC9S49a
 public import CFSG.Quasithin.Vol2.Ch10SecC9S4b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -34,7 +35,7 @@ theorem autI_thompsonJ_le_ffJ {X S : Subgroup G} (hred : IsTwoReducedIn X V)
   refine (autI_mono hV (thompsonJ_le_thompsonJ_of_isSylowTwoOf hS)).trans ?_
   rw [autI_thompsonJ hV hred.2.1]
   exact iSup₂_le fun B hB => iSup_le fun _ =>
-    B6.le_ffJ (offenderImages_isFFStarOffender hV hred.1 hred.2.1 hB)
+    B19.le_ffJ (offenderImages_isFFStarOffender hV hred.1 hred.2.1 hB)
 
 theorem autI_le_centralizer_of_three {X R K : Subgroup G} (hred : IsTwoReducedIn X V)
     (hRX : R ≤ X) (hRn : X ≤ Subgroup.normalizer (R : Set G)) (hRs : Group.IsSolvable ↥R)
@@ -46,7 +47,7 @@ theorem autI_le_centralizer_of_three {X R K : Subgroup G} (hred : IsTwoReducedIn
   set G₁ := ffJ Hs
   set Rs := autI hV R
   have hO2 : pCoreOf 2 Hs = ⊥ := C1Pack.pCoreOf_autI_eq_bot hV hred
-  have hG₁ : G₁ = ffJ G₁ := (InternalSec.ffJ_ffJ Hs).symm
+  have hG₁ : G₁ = ffJ G₁ := (EmptyFaithfulMultiple.FFL.ffJ_ffJ Hs).symm
   have hG₁N : Hs ≤ Subgroup.normalizer (G₁ : Set (MulAut (IntMod V hV))) :=
     B6.le_normalizer_ffJ Hs
   have hG₁Hs : G₁ ≤ Hs := B6.ffJ_le Hs
@@ -69,7 +70,7 @@ theorem autI_le_centralizer_of_three {X R K : Subgroup G} (hred : IsTwoReducedIn
       (convHom hV R (hRX.trans hred.2.1)).rangeRestrict_surjective
   set N₀ := Rs ⊓ G₁
   have hN₀N : Hs ≤ Subgroup.normalizer (N₀ : Set (MulAut (IntMod V hV))) :=
-    fun x hx => mem_normalizer_inf' (hRsN hx) (hG₁N hx)
+    fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hRsN hx) (hG₁N hx)
   have hN₀s : Group.IsSolvable ↥N₀ :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective inf_le_left)
   have h3N₀ : ¬ 3 ∣ Nat.card ↥N₀ := fun h => h3 (h.trans (Subgroup.card_dvd_of_le inf_le_left))

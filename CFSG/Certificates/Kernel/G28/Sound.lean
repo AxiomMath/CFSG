@@ -3,13 +3,17 @@ module
 public import Certificates.Data.Kernel.G28.Defs
 public import CFSG.Certificates.Kernel.Misc.PermG2USound
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434G28Check
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
 namespace CFSG.KC.G28
 
 open CFSG.RankThree.PartTwo.Sec4.Item434G28
-open CFSG.KC.Misc.G2U (pk fld_pk testBit_pk blt_land bld bld_eq pk_inj pk_lt)
+open CFSG.KC.Misc.G2U (pk fld_pk testBit_pk bld bld_eq pk_inj pk_lt)
 
 theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : letN y k = k y := by
   cases y <;> rfl
@@ -26,7 +30,7 @@ theorem fld_bit (x o m q : ℕ) : (fld x o m).testBit q = (decide (q < m) && x.t
 
 theorem sel_bit (a p v q : ℕ) : (sel a p v).testBit q = (a.testBit p && v.testBit q) := by
   unfold sel
-  rw [blt_land]
+  rw [CoPair.blt_land_shiftLeft]
   cases a.testBit p <;> simp
 
 theorem lowM_lt : lowM < 2 ^ 108 := by decide +kernel
@@ -129,16 +133,6 @@ theorem mt_bit {c v s : ℕ} (hc : c < 8) (hv : v < 8) (hs : s < 3) :
         (c.val.testBit 2 && (mx (mx v)).testBit s))) := by decide +kernel
   exact this ⟨c, hc⟩ ⟨v, hv⟩ ⟨s, hs⟩
 
-theorem getElem!_eq_toList_getD {α : Type*} [Inhabited α] (A : Array α) (n : ℕ) :
-    A[n]! = A.toList.getD n default := by
-  rw [← Array.getElem!_toList, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-
-theorem getElem!_nat (A : Array ℕ) (n : ℕ) : A[n]! = A.toList.getD n 0 :=
-  getElem!_eq_toList_getD A n
-
-theorem getElem!_list (A : Array (List ℕ)) (n : ℕ) : A[n]! = A.toList.getD n [] :=
-  getElem!_eq_toList_getD A n
-
 theorem lt_of_mem {A : Array ℕ} (hA : Valid A) : ∀ x ∈ A.toList, x < 2 ^ 3 := by
   intro x hx
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
@@ -154,7 +148,7 @@ theorem length_toList {A : Array ℕ} (hA : Valid A) : A.toList.length = 36 := b
 
 theorem codeP_bit {A : Array ℕ} (hA : Valid A) (t s : ℕ) (hs : s < 3) :
     (codeP A).testBit (3 * t + s) = (A[t]!).testBit s := by
-  rw [codeP, codeL_eq, testBit_pk (lt_of_mem hA) t hs, ← getElem!_nat]
+  rw [codeP, codeL_eq, testBit_pk (lt_of_mem hA) t hs, ← get!_nat]
 
 theorem codeP_lt {A : Array ℕ} (hA : Valid A) : codeP A < 2 ^ 108 := by
   have h := pk_lt (lt_of_mem hA)
@@ -211,7 +205,7 @@ theorem mulQ_lt (a b0 b1 b2 : ℕ) : mulQ a b0 b1 b2 < 2 ^ 108 := by
 
 theorem mulCode_get {A B : Array ℕ} {i j : ℕ} (hi : i < 6) (hj : j < 6) :
     (mulCode A B)[6 * i + j]! = mulEntry A B i j := by
-  rw [mulCode, getElem!_ofFn_nat' _ (by omega)]
+  rw [mulCode, getElem!_ofFn_lt _ (by omega)]
   have e1 : (6 * i + j) / 6 = i := by omega
   have e2 : (6 * i + j) % 6 = j := by omega
   simp only [e1, e2]
@@ -316,16 +310,16 @@ theorem genOK_of {u z : Array ℕ} (hu : Valid u) (hz : Valid z) {gw : Array (Li
   · intro e
     rw [e, codeP_idCode] at hz1
     simp at hz1
-  · rw [getElem!_list]
+  · rw [LQT.BW.Pf.arr_getL]
     refine codeP_comm (valid_wordCode _) hz ?_
     rw [codeP_wordCode]
     exact Nat.eq_of_beq_eq_true (ha k hk)
-  · rw [getElem!_list]
+  · rw [LQT.BW.Pf.arr_getL]
     refine codeP_comm (valid_wordCode _) hu ?_
     rw [codeP_wordCode]
     exact Nat.eq_of_beq_eq_true (hb k hk)
   · obtain ⟨h1, h2⟩ := hm m hm'
-    simp only [getElem!_list, getElem!_nat]
+    simp only [LQT.BW.Pf.arr_getL, get!_nat]
     refine ⟨h1, codeP_inj (valid_wordCode _) (valid_letterCode _) ?_⟩
     rw [codeP_wordCode, codeP_letterCode]
     exact Nat.eq_of_beq_eq_true h2
@@ -333,3 +327,11 @@ theorem genOK_of {u z : Array ℕ} (hu : Valid u) (hz : Valid z) {gw : Array (Li
 end CFSG.KC.G28
 
 end
+
+namespace CFSG.KC.G28
+
+public theorem _root_.CFSG.KC.CertF8.S17200.fld_eq (x o m : ℕ) : fld x o m = x / 2 ^ o % 2 ^ m := by
+  change (x >>> o) &&& ((1 <<< m) - 1) = _
+  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
+
+end CFSG.KC.G28

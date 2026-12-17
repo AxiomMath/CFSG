@@ -6,21 +6,6 @@ public section
 
 namespace CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs
 
-theorem pRank_congr_transport {S S' : Type*} [Group S] [Group S'] (e : S ≃* S') (p : ℕ)
-    [Fact p.Prime] : CFSG.pRank p S = CFSG.pRank p S' := by
-  unfold CFSG.pRank
-  congr 1
-  ext r
-  constructor
-  · rintro ⟨A, hA, hcard⟩
-    have := hA
-    refine ⟨A.map e.toMonoidHom, IsElementaryAbelian.map e.toMonoidHom, ?_⟩
-    rw [Subgroup.card_map_of_injective e.injective, hcard]
-  · rintro ⟨A, hA, hcard⟩
-    have := hA
-    refine ⟨A.map e.symm.toMonoidHom, IsElementaryAbelian.map e.symm.toMonoidHom, ?_⟩
-    rw [Subgroup.card_map_of_injective e.symm.injective, hcard]
-
 theorem mem_family_map_transport {S S' : Type*} [Group S] [Group S'] (e : S ≃* S') (j : ℕ)
     {A : Subgroup S} (hA : A ∈ CFSG.higherElemThompsonFamily S j) :
     A.map e.toMonoidHom ∈ CFSG.higherElemThompsonFamily S' j := by

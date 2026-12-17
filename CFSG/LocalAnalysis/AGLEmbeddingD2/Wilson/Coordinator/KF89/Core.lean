@@ -101,7 +101,7 @@ theorem false_of_outer_on_perfect {J : Type*} [Group J] [Finite J]
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hw
     exact hw1 (hZK _ hwK fun x hx => hcommK x hx n)
   obtain ⟨hEl, hEcard⟩ := CFSG.RankThree.PartTwo.Sec5.isElemAbelian_sup_zpowers
-    (CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers hy3) hwy hw3 (fun a ha => by
+    (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hy3) hwy hw3 (fun a ha => by
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp ha
       exact hcommK w hwK n)
   rw [Nat.card_zpowers, hy] at hEcard

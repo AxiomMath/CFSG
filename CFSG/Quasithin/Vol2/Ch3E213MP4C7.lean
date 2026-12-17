@@ -14,13 +14,6 @@ open CFSG.QuasithinUnique.Setup (oddResidualPreimage)
 
 namespace P4C
 
-theorem nonempty_equiv_star_of_case2 {G : Type} [Group G] [Finite G] {H T M V K : Subgroup G}
-    (hS : Setting H T M V K) (h2 : Case2 H T M K) :
-    Nonempty (↥((oddResidualPreimage H).map (QuotientGroup.mk' (kerIn (M.subgroupOf H) ⊤))) ≃*
-      ↥(E2.star M H K)) := by
-  rw [map_oddResidualPreimage_eq_of_case2 hS h2]
-  exact nonempty_mulEquiv_star hS.hyp.minParabolic.maximal.1.le K
-
 theorem pair_of_u3
     {G : Type} [Group G] [Finite G]
     {H T M V K : Subgroup G} (hS : Setting H T M V K) (h2 : Case2 H T M K) {n : ℕ} (hn : 2 ≤ n)
@@ -35,7 +28,7 @@ theorem pair_of_u3
   have hVQ' : 4 ≤ (V.subgroupOf H ⊓ CFSG.pCore 2 H).relIndex (V.subgroupOf H) := by
     rw [relIndex_subgroupOf_inf_pCore hVH]
     exact hS.four_le
-  obtain ⟨eK⟩ := nonempty_equiv_star_of_case2 hS h2
+  obtain ⟨eK⟩ := P4.nonempty_equiv_star_of_case2 hS h2
   obtain ⟨-, k, _, _, hk, ⟨e⟩⟩ := hU
   obtain ⟨J, hJ, -, hfix⟩ :=
     CFSG.UnitaryThreeRecognition.Model.exists_standardHermitianForm (K := k) 2 n hk

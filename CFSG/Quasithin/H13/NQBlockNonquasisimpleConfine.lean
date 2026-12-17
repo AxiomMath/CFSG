@@ -7,6 +7,8 @@ public import CFSG.Quasithin.H13.NQCoreSChainNormal
 public import CFSG.Quasithin.H13.NQCoreSChainPair
 public import CFSG.Quasithin.H13.NQCoreAtLeastTwoNoncentral
 public import CFSG.Quasithin.H13.NQBlockContainingLocals
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -50,7 +52,7 @@ theorem originalKNonquasisimpleConfinement_holds :
   obtain ⟨R, hR⟩ := exists_originalCentralizer (h.t_le.trans h.eq_normalizer.le)
   have hTD := (containing_local_facts h hR hDmax.1 hKD).1
   have hA7u := NQCore.sylowNormalizedMaximalLocalUniqueNormalizer_of
-    QuasithinUnique.Vol2Native.a37ForSQTKCat_proved Vol2.Ch10.SecA.a38ForSQTKCat_proved
+    QuasithinUnique.Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds
     QuasithinUnique.Vol2Native.a39ForSQTKCat_proved
   have hO := NQCore.sylow_normalized_prime_residual_nonnormal_overgroup_component_orbits
     NQRigid.stmtEscapingComponentAction_holds NQRigid.stmtOuterRankContainment_holds
@@ -86,7 +88,7 @@ theorem originalKContainingConfinement_of_confinement
     have hTH : T ≤ H := le_sup_right.trans hKTH
     have hAloc : quasithinIsLocal T C := QuasithinUnique.Vol2Native.isLocal_of_mem_cComp
       (CFSG.Quasithin.pCoreOf_ne_bot_of_isTwoLocal hH.1) (isSylowTwoOf_of_qtnq h hTH) hC
-    obtain ⟨A', hA'm, hCA'⟩ := exists_maximalLocal_ge hAloc
+    obtain ⟨A', hA'm, hCA'⟩ := A7.exists_maximalLocal_ge hAloc
     have hKA' : nqOriginalK T L ≤ A' := hKA.trans hCA'
     have hf := containing_local_facts h hR hA'm.1 hKA'
     have hA'f : quasithinIsFaithfulLocal T A' := hf.2.2.2.2.2.2.2.2.2.2.2.2.2.2

@@ -3,29 +3,14 @@ module
 import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFaithful
 import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.GroupTheory.SteinbergCEThetaQuotientAction
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.RankThree.PartOne
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.GroupTheory
-
-theorem aschbacherSolvableCore_le_center_of_isQuasisimple {K : Type*} [Group K] [Finite K]
-    {p : ℕ} (hp : p.Prime) (hK : CFSG.IsQuasisimple K) :
-    aschbacherSolvableCore p K ≤ Subgroup.center K := by
-  rcases LocalCores.quasisimple_normal_subgroups hK
-    (inferInstance : (aschbacherSolvableCore p K).Normal) with h | h
-  · exfalso
-    have hsol : Group.IsSolvable (aschbacherSolvableCore p K) :=
-      (solvable_prime_complement_core_characterization (H := K) hp).1
-    rw [h] at hsol
-    have hsolK : Group.IsSolvable K := Group.isSolvable_of_isSolvable_injective
-      (f := (Subgroup.topEquiv (G := K)).symm.toMonoidHom)
-      (Subgroup.topEquiv (G := K)).symm.injective
-    have := hK.1
-    have := LocalCores.isQuasisimple_nontrivial hK
-    exact Group.IsPerfect.not_isSolvable _ hsolK
-  · exact h
 
 theorem mem_centralizer_of_mem_thetaQuotientCentralizer_of_isQuasisimple {G : Type*} [Group G]
     [Finite G] {p : ℕ} (hp : p.Prime) {A K : Subgroup G} (hK : CFSG.IsQuasisimple K) {x : G}
@@ -39,7 +24,7 @@ theorem mem_centralizer_of_mem_thetaQuotientCentralizer_of_isQuasisimple {G : Ty
     intro k
     obtain ⟨y, hy, hyeq⟩ := hxθ k k.2
     have hyc : y ∈ Subgroup.center K :=
-      aschbacherSolvableCore_le_center_of_isQuasisimple hp hK hy
+      PartTwo.Sec4.Res417Four.theta_le_center hp hK hy
     have hyeq' : (y : G) = x * k * x⁻¹ * (k : G)⁻¹ := hyeq
     have hαy : α k = y * k := Subtype.ext (by
       rw [hαk, Subgroup.coe_mul, hyeq']
@@ -48,7 +33,7 @@ theorem mem_centralizer_of_mem_thetaQuotientCentralizer_of_isQuasisimple {G : Ty
       mul_one]
     exact hyc
   have h1 : α = 1 :=
-    CFSG.ComponentClassification.CentralCover.eq_one_of_forall_inv_mul_mem_center α hcentral
+    PartTwo.Sec15.Sylow155R1.mulAut_eq_one_of_central α hcentral
   rw [Subgroup.mem_centralizer_iff]
   intro g hg
   have h2 := congrArg (fun φ : MulAut K => ((φ ⟨g, hg⟩ : K) : G)) h1

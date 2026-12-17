@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryQuadraticRefinement
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,9 +34,6 @@ variable (b) in
 variable (b) in
 @[expose] def center0 : Set (BinExt b) := {x | x.fst = 0}
 
-theorem add_self_zmod {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (x : V) : x + x = 0 :=
-  two_smul_eq_zero_of_zmod x
-
 instance : Group (BinExt b) where
   mul := op
   mul_assoc x y z := by
@@ -59,10 +57,10 @@ instance : Group (BinExt b) where
   inv x := ⟨x.fst, x.snd + b x.fst x.fst⟩
   inv_mul_cancel x := by
     ext
-    · exact add_self_zmod x.fst
+    · exact f2_add_self x.fst
     · change x.snd + b x.fst x.fst + x.snd + b x.fst x.fst = 0
       rw [show x.snd + b x.fst x.fst + x.snd + b x.fst x.fst =
-        (x.snd + x.snd) + (b x.fst x.fst + b x.fst x.fst) by abel, add_self_zmod, add_self_zmod,
+        (x.snd + x.snd) + (b x.fst x.fst + b x.fst x.fst) by abel, f2_add_self, f2_add_self,
         add_zero]
 
 theorem mul_def (x y : BinExt b) : x * y = ⟨x.fst + y.fst, x.snd + y.snd + b x.fst y.fst⟩ := rfl
@@ -74,9 +72,9 @@ theorem inv_def (x : BinExt b) : x⁻¹ = ⟨x.fst, x.snd + b x.fst x.fst⟩ := 
 theorem sq_def (x : BinExt b) : x ^ 2 = ⟨0, b x.fst x.fst⟩ := by
   rw [sq, mul_def]
   ext
-  · exact add_self_zmod _
+  · exact f2_add_self _
   · change x.snd + x.snd + b x.fst x.fst = b x.fst x.fst
-    rw [add_self_zmod, zero_add]
+    rw [f2_add_self, zero_add]
 
 theorem commutator_def (x y : BinExt b) :
     x⁻¹ * y⁻¹ * x * y = ⟨0, b x.fst y.fst + b y.fst x.fst⟩ := by
@@ -84,16 +82,16 @@ theorem commutator_def (x y : BinExt b) :
   ext
   · change x.fst + y.fst + x.fst + y.fst = 0
     rw [show x.fst + y.fst + x.fst + y.fst = (x.fst + x.fst) + (y.fst + y.fst) by abel,
-      add_self_zmod, add_self_zmod, add_zero]
+      f2_add_self, f2_add_self, add_zero]
   · change x.snd + b x.fst x.fst + (y.snd + b y.fst y.fst) + b x.fst y.fst + x.snd +
       b (x.fst + y.fst) x.fst + y.snd + b (x.fst + y.fst + x.fst) y.fst =
         b x.fst y.fst + b y.fst x.fst
     simp only [map_add, LinearMap.add_apply]
-    have h1 := add_self_zmod x.snd
-    have h2 := add_self_zmod y.snd
-    have h3 := add_self_zmod (b x.fst x.fst)
-    have h4 := add_self_zmod (b y.fst y.fst)
-    have h5 := add_self_zmod (b x.fst y.fst)
+    have h1 := f2_add_self x.snd
+    have h2 := f2_add_self y.snd
+    have h3 := f2_add_self (b x.fst x.fst)
+    have h4 := f2_add_self (b y.fst y.fst)
+    have h5 := f2_add_self (b x.fst y.fst)
     rw [← sub_eq_zero]
     have e : x.snd + b x.fst x.fst + (y.snd + b y.fst y.fst) + b x.fst y.fst + x.snd +
         (b x.fst x.fst + b y.fst x.fst) + y.snd + (b x.fst y.fst + b y.fst y.fst +
@@ -167,7 +165,7 @@ theorem binary_bilinear_extension_group [FiniteDimensional (ZMod 2) U]
       have : (0 : W) + x.snd + b v x.fst - (x.snd + 0 + b x.fst v) =
           b v x.fst - b x.fst v := by abel
       rw [this, sub_eq_zero] at h2
-      rw [h2, add_self_zmod]
+      rw [h2, f2_add_self]
     · intro h y
       ext
       · exact add_comm _ _
@@ -175,7 +173,7 @@ theorem binary_bilinear_extension_group [FiniteDimensional (ZMod 2) U]
         have h1 := h y.fst
         have : b y.fst x.fst = b x.fst y.fst := by
           rw [← sub_eq_zero, sub_eq_add_neg, show -b x.fst y.fst = b x.fst y.fst from
-            neg_eq_iff_add_eq_zero.2 (add_self_zmod _)]
+            neg_eq_iff_add_eq_zero.2 (f2_add_self _)]
           rw [add_comm]
           exact h1
         rw [this, add_comm y.snd]

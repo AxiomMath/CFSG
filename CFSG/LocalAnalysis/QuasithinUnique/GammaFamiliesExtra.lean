@@ -78,7 +78,7 @@ theorem IsGamma0.lemma115Hyp (h : UniqueSetting G T M) {H S : Subgroup G} {z : G
     (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H)
     (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
   have hQ : pCoreOf 2 H ≤ pCoreOf 2 (H ⊓ M) :=
-    le_pCoreOf_of_normalizes (hQS.trans hS.le)
+    GroupTheory.le_pCoreOf_of_le_normalizer' (hQS.trans hS.le)
       (inf_le_left.trans
         (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H))
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)

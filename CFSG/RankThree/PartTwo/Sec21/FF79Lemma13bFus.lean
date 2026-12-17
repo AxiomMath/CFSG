@@ -11,12 +11,9 @@ open CFSG CFSG.RankThree.PartTwo.Sec21
 
 variable {G : Type} [Group G]
 
-theorem mem_cen_iff' {x z : G} : z ∈ Cen x ↔ z * x = x * z :=
-  Subgroup.mem_centralizer_singleton_iff
-
 theorem cen_conj_iff {b k : G} (hk : k * b * k⁻¹ = b ∨ k * b * k⁻¹ = b⁻¹) (z : G) :
     z ∈ Cen b ↔ k * z * k⁻¹ ∈ Cen b := by
-  rw [mem_cen_iff', mem_cen_iff']
+  rw [mem_cen_iff, mem_cen_iff]
   change Commute z b ↔ Commute (k * z * k⁻¹) b
   have h1 : Commute z b ↔ Commute (k * z * k⁻¹) (k * b * k⁻¹) := by
     constructor
@@ -77,35 +74,35 @@ theorem exists_nor_conj {b : G} {B : Subgroup G} (hB : IsSylowOf 3 B (Cen b))
     ext z
     constructor
     · rintro ⟨w, hw, rfl⟩
-      have hwb : w * b = b * w := mem_cen_iff'.mp hw
-      rw [mem_cen_iff']
+      have hwb : w * b = b * w := mem_cen_iff.mp hw
+      rw [mem_cen_iff]
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [← hk]
       calc k * w * k⁻¹ * (k * b * k⁻¹) = k * (w * b) * k⁻¹ := by group
         _ = k * (b * w) * k⁻¹ := by rw [hwb]
         _ = k * b * k⁻¹ * (k * w * k⁻¹) := by group
     · intro hz
-      rw [mem_cen_iff', ← hk] at hz
+      rw [mem_cen_iff, ← hk] at hz
       refine ⟨k⁻¹ * z * k, ?_, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
       show k⁻¹ * z * k ∈ Cen b
-      rw [mem_cen_iff']
+      rw [mem_cen_iff]
       calc (k⁻¹ * z * k) * b = k⁻¹ * (z * (k * b * k⁻¹)) * k := by group
         _ = k⁻¹ * ((k * b * k⁻¹) * z) * k := by rw [hz]
         _ = b * (k⁻¹ * z * k) := by group
   have hcardCy : Nat.card ↥(Cen y) = Nat.card ↥(Cen b) := by
     rw [← hCy, Subgroup.card_map_of_injective (MulAut.conj k).injective]
-  have hBle : B ≤ Cen y := fun β hβ => mem_cen_iff'.mpr (hcomm β hβ y hy)
+  have hBle : B ≤ Cen y := fun β hβ => mem_cen_iff.mpr (hcomm β hβ y hy)
   have hDle : B.map (MulAut.conj k).toMonoidHom ≤ Cen y :=
     hCy ▸ Subgroup.map_mono hB.1
   have hBy : IsSylowOf 3 B (Cen y) :=
-    isSylowOf_of_card hBle (by rw [isSylowOf_card hB, hcardCy])
+    L14.isSylowOf_of_card hBle (by rw [TLn.sylowOf_card hB, hcardCy])
   obtain ⟨h, hhC, hh⟩ := exists_conj_le_sylowOf hBy hDle (hB.2.1.map _)
   have hN : ∀ β ∈ B, h * k * β * (h * k)⁻¹ ∈ B := by
     intro β hβ
     have := hh (k * β * k⁻¹) ⟨β, hβ, by simp [MulAut.conj_apply]⟩
     simpa [mul_assoc] using this
-  have hhy : h * y = y * h := mem_cen_iff'.mp hhC
-  refine ⟨h * k, mem_nor_of_forall hN, ?_⟩
+  have hhy : h * y = y * h := mem_cen_iff.mp hhC
+  refine ⟨h * k, StandardType.GGFF.mem_nor_of_conj_mem hN, ?_⟩
   calc h * k * b * (h * k)⁻¹ = h * (k * b * k⁻¹) * h⁻¹ := by group
     _ = h * y * h⁻¹ := by rw [hk]
     _ = y := by rw [hhy]; group
@@ -158,7 +155,7 @@ theorem exists_nor_move {b : G} {B : Subgroup G} (hb3 : orderOf b = 3)
   have hle : Subgroup.zpowers b' ≤ Cen b := Subgroup.zpowers_le.mpr hb'C
   obtain ⟨c, hcC, hc⟩ := exists_conj_le_sylowOf hB hle hp
   have hyB : c * b' * c⁻¹ ∈ B := hc b' (Subgroup.mem_zpowers b')
-  have hcb : c * b = b * c := mem_cen_iff'.mp hcC
+  have hcb : c * b = b * c := mem_cen_iff.mp hcC
   have hyk : (c * g) * b * (c * g)⁻¹ = c * b' * c⁻¹ := by rw [hb']; group
   obtain ⟨n, hn, hnb⟩ := exists_nor_conj hB hcomm hyB hyk
   refine ⟨n, hn, hnb ▸ hyB, ?_⟩

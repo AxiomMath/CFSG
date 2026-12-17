@@ -68,14 +68,4 @@ theorem mul_conj_of_fix {a x k : G} (hk : k * a * k⁻¹ = a) :
   calc a * (k * x * k⁻¹) = (k * a * k⁻¹) * (k * x * k⁻¹) := by rw [hk]
     _ = k * (a * x) * k⁻¹ := by group
 
-theorem comm_of_sq_mul {a t : G} (ha : a ^ 2 = 1) (ht : t ^ 2 = 1) (hat : (a * t) ^ 2 = 1) :
-    a * t = t * a := by
-  have h1 : a * t * (a * t) = 1 := by simpa [pow_two] using hat
-  have haa : a * a = 1 := by simpa [pow_two] using ha
-  have htt : t * t = 1 := by simpa [pow_two] using ht
-  have h2 : a * t = (a * t)⁻¹ := eq_inv_of_mul_eq_one_left h1
-  calc a * t = (a * t)⁻¹ := h2
-    _ = t⁻¹ * a⁻¹ := mul_inv_rev a t
-    _ = t * a := by rw [inv_eq_of_mul_eq_one_right htt, inv_eq_of_mul_eq_one_right haa]
-
 end CFSG.EvenSporadicStandard.HNRecog.Section3

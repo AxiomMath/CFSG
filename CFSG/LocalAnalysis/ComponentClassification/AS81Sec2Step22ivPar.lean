@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivAutA
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivLevi
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivCent
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -66,9 +69,9 @@ theorem exists_cover_projRad_zero_one (hF : Frame G A A R g E F) (hL : TypeL34 (
     · rw [card_map_of_isPGroup φ hkerodd (hS2.to_le hX₀S), ← hX16]
       exact Nat.card_congr (subgroupOfEquivOfLe (hXT.trans inf_le_right)).toEquiv
   obtain ⟨hES, hE⟩ := hrad (E ⊓ A) (inf_le_inf_right A le_sup_left)
-    (AS76b.IsElemAbelian.mono hF.elemE inf_le_left) (card_inf_left hF hodd)
+    (IsElemAbelian.mono hF.elemE inf_le_left) (card_inf_left hF hodd)
   obtain ⟨hFS, hF'⟩ := hrad (F ⊓ A) (inf_le_inf_right A le_sup_right)
-    (AS76b.IsElemAbelian.mono hF.elemF inf_le_left) (card_inf_left hF.symm hodd)
+    (IsElemAbelian.mono hF.elemF inf_le_left) (card_inf_left hF.symm hodd)
   have hne : ((E ⊓ A).subgroupOf A).map φ ≠ ((F ⊓ A).subgroupOf A).map φ := by
     intro h
     have hle : ∀ {X Y : Subgroup G}, X.subgroupOf A ≤ S → Y.subgroupOf A ≤ S →
@@ -125,7 +128,7 @@ theorem sec2P_inf_eq (h11 : Step11)
   have hxC : x ∈ centralizer (E : Set G) := by
     rw [mem_centralizer_iff]
     intro e he
-    obtain ⟨a, ha, r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hF.R_le_E hF.E_le he
+    obtain ⟨a, ha, r, hr, rfl⟩ := exists_mul_of_mem_E hRA hF.R_le_E hF.E_le he
     have h1 : a * x = x * a := mem_centralizer_iff.mp (hPU hx.1) a ha
     have h2 : r * x = x * r := (mem_centralizer_iff.mp (hRA hr) x hx.2).symm
     calc a * r * x = a * (r * x) := by group
@@ -155,22 +158,11 @@ theorem map_inf_normalizer_eq (hF : Frame G A A R g E F) (hodd : Odd (Nat.card (
     exact ⟨a, mem_subgroupOf.mpr (mem_normalizer_of_map_mem hF hodd hφk hφU hx), rfl⟩
 
 omit [Finite G] in
-theorem commutator_le_self' (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  commutator_le.mpr fun g₁ h₁ g₂ h₂ => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem h₁ h₂) (inv_mem h₁)) (inv_mem h₂)
-
-omit [Finite G] in
 theorem commutator_subgroupOf_eq {A H : Subgroup G} (hHA : H ≤ A) :
     (⁅H, H⁆).subgroupOf A = ⁅H.subgroupOf A, H.subgroupOf A⁆ := by
   apply map_injective A.subtype_injective
   rw [map_commutator, subgroupOf_map_subtype, subgroupOf_map_subtype, inf_eq_left.mpr hHA,
-    inf_eq_left.mpr ((commutator_le_self' H).trans hHA)]
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {H : Subgroup G} {x : G} (hx : x ∈ normalizer (H : Set G)) :
-    x ∈ normalizer ((⁅H, H⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, map_commutator, mem_normalizer_iff_map_conj_eq.mp hx]
+    inf_eq_left.mpr ((sd_commutator_self_le H).trans hHA)]
 
 theorem map_sec2L (hF : Frame G A A R g E F) (hodd : Odd (Nat.card (center ↥A))) {k : Type}
     [Field k] [Finite k] (hk : Nat.card k = 4) {φ : ↥A →* projectiveSL 3 k}
@@ -184,7 +176,7 @@ theorem commutator_sec2L (hF : Frame G A A R g E F) (hL : TypeL34 (rankTwoQuot A
     (hodd : Odd (Nat.card (center ↥A))) : ⁅sec2L A E, sec2L A E⁆ = sec2L A E := by
   obtain ⟨c, φ, hφs, hφk, hφU, -, -⟩ := exists_cover_projRad_zero_one hF hL hodd
   set H := A ⊓ normalizer ((E ⊓ A : Subgroup G) : Set G) with hH
-  refine le_antisymm (commutator_le_self' _) ?_
+  refine le_antisymm (sd_commutator_self_le _) ?_
   have hle : H.subgroupOf A ≤ (sec2L A E).subgroupOf A ⊔ center ↥A := by
     rw [← hφk, ← comap_map_eq, map_sec2L hF hodd c.card_k hφs hφk hφU,
       ← map_inf_normalizer_eq hF hodd hφs hφk hφU]
@@ -266,7 +258,7 @@ theorem mem_normalizer_sec2L {x : G} (hxA : x ∈ normalizer (A : Set G))
   have hxU : x ∈ normalizer ((E ⊓ A : Subgroup G) : Set G) := by
     have := inf_normalizer_le_normalizer_inf ⟨hxW, hxA⟩
     rwa [sec2W_inf_eq h11 hE16 hF hL hodd hyA hyE hyU hy3] at this
-  exact mem_normalizer_commutator (inf_normalizer_le_normalizer_inf ⟨hxA, le_normalizer hxU⟩)
+  exact elemMod_normalizer_comm (inf_normalizer_le_normalizer_inf ⟨hxA, le_normalizer hxU⟩)
 
 variable (hW : IsElemAbelian 2 (sec2W A E y))
 include hW

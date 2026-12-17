@@ -8,6 +8,8 @@ import CFSG.OddTranspositions.SixFiveInputs
 import CFSG.OddTranspositions.SixNineUnconditional
 import CFSG.Fischer.Classification.SRG.Conference
 public import CFSG.Timmesfeld.Bridge.Asc72Triangle
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -19,7 +21,7 @@ open scoped commutatorElement
 
 private theorem ncard_conj_dvd {X : Type} [Group X] [Finite X] (Y : Subgroup X) (x : X) :
     {z | ∃ g ∈ Y, g * x * g⁻¹ = z}.ncard ∣ Nat.card Y :=
-  Dvd.intro _ (CFSG.GH74.Uniqueness.ncard_conjOrbit_mul_card_cent Y x)
+  Dvd.intro _ (ncard_uClass_mul_card Y x)
 
 private theorem eq_one_of_pow_sub_one_eq_two_pow {p g t : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hp3 : p ≠ 3) (hg : 1 ≤ g) (h : p ^ g - 1 = 2 ^ t) : g = 1 := by
@@ -592,7 +594,7 @@ private theorem card_quotient_le (hS : Setup X Θ)
   have hsub : (Set.univ : Set (X ⧸ CFSG.pCore 2 X)) ⊆ (Subgroup.zpowers c : Set _) ∪
       (fun g => g * QuotientGroup.mk' (CFSG.pCore 2 X) a) '' (Subgroup.zpowers c : Set _) := by
     intro g _
-    obtain ⟨k, hk | hk⟩ := closure_pair_normal_form ha2 hb2 (hcl ▸ Subgroup.mem_top g)
+    obtain ⟨k, hk | hk⟩ := s11s_mem_closure_pair_inv ha2 hb2 (hcl ▸ Subgroup.mem_top g)
     · exact Or.inl (Subgroup.mem_zpowers_iff.mpr ⟨k, hk.symm⟩)
     · exact Or.inr ⟨c ^ k, Subgroup.mem_zpowers_iff.mpr ⟨k, rfl⟩, hk.symm⟩
   have hle := (Set.ncard_le_ncard hsub (Set.toFinite _)).trans (Set.ncard_union_le _ _)
@@ -667,13 +669,6 @@ theorem AalphaStar_eq_of_alpha_eq (hC : HypothesisC D) (hα : hC.alpha = {hC.d})
   simp only [Set.mem_sdiff, Set.mem_ofPred_eq, Set.mem_singleton_iff]
   exact ⟨fun h => h.1, fun h => ⟨h, fun hy => h.2 (hy ▸ Commute.refl _)⟩⟩
 
-private theorem setup_DstarH (hC : HypothesisC D) : Setup (Halpha D hC.alpha) (DstarH hC) :=
-  ⟨DstarH_isClass hC, DstarH_isOddTransp hC, DstarH_closure_eq_top hC⟩
-
-omit [Finite G] in
-private theorem commute_coe_iff {K : Subgroup G} {a b : K} : Commute (a : G) b ↔ Commute a b :=
-  ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩
-
 private theorem mem_Halpha_of_mem_commSet (hC : HypothesisC D) (hα : hC.alpha = {hC.d}) {x : G}
     (hx : x ∈ commSet D hC.d) : x ∈ Halpha D hC.alpha :=
   Subgroup.subset_closure ((DalphaStar_eq_commSet_of_alpha_eq hC hα).symm ▸ hx)
@@ -704,7 +699,7 @@ private theorem orderOf_mul_DstarH (hC : HypothesisC D) {p : ℕ}
   rw [← Subgroup.orderOf_coe, Subgroup.coe_mul]
   exact hp _ (DalphaStar_subset hC.isBlock_alpha ((mem_DstarH_iff hC).mp ha)) _
     (DalphaStar_subset hC.isBlock_alpha ((mem_DstarH_iff hC).mp hb))
-    fun h => hab (commute_coe_iff.mp h)
+    fun h => hab (commute_coe_iff_of_subgroup.mp h)
 
 private theorem secondKind_DstarH (hC : HypothesisC D)
     (hsecond : ∀ u w v : G, IsTriangle D u w v → orderOf (u * v * w) = 4) :
@@ -713,8 +708,8 @@ private theorem secondKind_DstarH (hC : HypothesisC D)
   have hD : ∀ {x : Halpha D hC.alpha}, x ∈ DstarH hC → (x : G) ∈ D := fun hx =>
     DalphaStar_subset hC.isBlock_alpha ((mem_DstarH_iff hC).mp hx)
   have h := hsecond a b c ⟨hD ha, hD hc, hD hb, fun h => hac (Subtype.ext h),
-    commute_coe_iff.mpr hcomm, fun h => hab (commute_coe_iff.mp h),
-    fun h => hcb (commute_coe_iff.mp h)⟩
+    commute_coe_iff_of_subgroup.mpr hcomm, fun h => hab (commute_coe_iff_of_subgroup.mp h),
+    fun h => hcb (commute_coe_iff_of_subgroup.mp h)⟩
   rwa [← Subgroup.coe_mul, ← Subgroup.coe_mul, Subgroup.orderOf_coe] at h
 
 omit [Finite G] in
@@ -733,12 +728,12 @@ theorem commute_of_commute_of_mem_commSet (hC : HypothesisC D) (hα : hC.alpha =
     ∀ a ∈ commSet D hC.d, ∀ b ∈ commSet D hC.d, ∀ v ∈ commSet D hC.d,
       Commute a v → Commute b v → Commute a b := by
   intro a ha b hb v hv hav hbv
-  have h := commute_trans (setup_DstarH hC) hH'
+  have h := commute_trans (PartThree.Nine.setup_DstarH hC) hH'
     (mem_DstarH_of_mem_commSet (x := ⟨a, mem_Halpha_of_mem_commSet hC hα ha⟩) hC hα ha)
     (mem_DstarH_of_mem_commSet (x := ⟨b, mem_Halpha_of_mem_commSet hC hα hb⟩) hC hα hb)
     (mem_DstarH_of_mem_commSet (x := ⟨v, mem_Halpha_of_mem_commSet hC hα hv⟩) hC hα hv)
-    (commute_coe_iff.mp hav) (commute_coe_iff.mp hbv)
-  exact commute_coe_iff.mpr h
+    (commute_coe_iff_of_subgroup.mp hav) (commute_coe_iff_of_subgroup.mp hbv)
+  exact commute_coe_iff_of_subgroup.mpr h
 
 theorem setOf_commute_eq_pCore_conj (hC : HypothesisC D)
     (hsecond : ∀ u w v : G, IsTriangle D u w v → orderOf (u * v * w) = 4)
@@ -750,7 +745,7 @@ theorem setOf_commute_eq_pCore_conj (hC : HypothesisC D)
       {y | ∃ q ∈ (CFSG.pCore 2 ↥(Halpha D hC.alpha)).map (Halpha D hC.alpha).subtype,
         q * v * q⁻¹ = y} := by
   set v' : Halpha D hC.alpha := ⟨v, mem_Halpha_of_mem_commSet hC hα hv⟩
-  have hX := setOf_commute_eq_conj (setup_DstarH hC) hH' hQ (secondKind_DstarH hC hsecond)
+  have hX := setOf_commute_eq_conj (PartThree.Nine.setup_DstarH hC) hH' hQ (secondKind_DstarH hC hsecond)
     (mem_DstarH_of_mem_commSet (x := v') hC hα hv)
   have h1 : {c | c ∈ commSet D hC.d ∧ Commute c v} =
       Subtype.val '' {c | c ∈ DstarH hC ∧ Commute c v'} := by
@@ -758,9 +753,9 @@ theorem setOf_commute_eq_pCore_conj (hC : HypothesisC D)
     constructor
     · rintro ⟨hc, hcv⟩
       exact ⟨⟨c, mem_Halpha_of_mem_commSet hC hα hc⟩,
-        ⟨mem_DstarH_of_mem_commSet hC hα hc, commute_coe_iff.mp hcv⟩, rfl⟩
+        ⟨mem_DstarH_of_mem_commSet hC hα hc, commute_coe_iff_of_subgroup.mp hcv⟩, rfl⟩
     · rintro ⟨c, ⟨hc, hcv⟩, rfl⟩
-      exact ⟨coe_mem_commSet_of_mem_DstarH hC hα hc, commute_coe_iff.mpr hcv⟩
+      exact ⟨coe_mem_commSet_of_mem_DstarH hC hα hc, commute_coe_iff_of_subgroup.mpr hcv⟩
   rw [h1, hX]
   exact (setOf_map_conj_eq_image _ v').symm
 
@@ -1008,7 +1003,7 @@ private theorem ncard_setOf_commute_eq (hC : HypothesisC D)
       setOf_map_conj_eq_image (CFSG.pCore 2 ↥(Halpha D hC.alpha))
         ⟨v, mem_Halpha_of_mem_commSet hC hα hv⟩,
     Set.ncard_image_of_injective _ Subtype.val_injective]
-  exact ncard_pCore_conj_eq (setup_DstarH hC) hx₀ (mem_DstarH_of_mem_commSet hC hα hv)
+  exact ncard_pCore_conj_eq (PartThree.Nine.setup_DstarH hC) hx₀ (mem_DstarH_of_mem_commSet hC hα hv)
 
 omit [Finite G] in
 private theorem exists_not_commute_u (hC : HypothesisC D) {x y : G} (hx : x ∈ D) (hy : y ∈ D)
@@ -1026,9 +1021,9 @@ private theorem ncard_le_of_pairwise_not_commute (hC : HypothesisC D) (hα : hC.
   have himg : Subtype.val '' (Subtype.val ⁻¹' S : Set (Halpha D hC.alpha)) = S :=
     Set.image_preimage_eq_of_subset fun x hx => ⟨⟨x, mem_Halpha_of_mem_commSet hC hα (hS hx)⟩, rfl⟩
   rw [← himg, Set.ncard_image_of_injective _ Subtype.val_injective]
-  exact ncard_le_ncard_image_of_pairwise (setup_DstarH hC) hH'
+  exact ncard_le_ncard_image_of_pairwise (PartThree.Nine.setup_DstarH hC) hH'
     (fun x hx => mem_DstarH_of_mem_commSet hC hα (hS hx))
-    fun a ha b hb hab hc => hS' a ha b hb (fun h => hab (Subtype.ext h)) (commute_coe_iff.mpr hc)
+    fun a ha b hb hab hc => hS' a ha b hb (fun h => hab (Subtype.ext h)) (commute_coe_iff_of_subgroup.mpr hc)
 
 private theorem le_ncard_commSet_inter (hC : HypothesisC D) (hα : hC.alpha = {hC.d})
     (hH' : ¬ 2 ∣ (CFSG.pCore 2 ↥(commutator ↥(Halpha D hC.alpha))).index) {p : ℕ}
@@ -1075,7 +1070,7 @@ private theorem ncard_image_DstarH_eq (hC : HypothesisC D)
     (hQ : ¬ CFSG.pCore 2 ↥(Halpha D hC.alpha) ≤ Subgroup.center ↥(Halpha D hC.alpha)) :
     (QuotientGroup.mk' (CFSG.pCore 2 ↥(Halpha D hC.alpha)) '' DstarH hC).ncard = p ∧
       ∃ t, p - 1 = 2 ^ t := by
-  have hSH := setup_DstarH hC
+  have hSH := PartThree.Nine.setup_DstarH hC
   have hpH := orderOf_mul_DstarH hC hp
   obtain ⟨x₀, hx₀⟩ := hSH.nonempty
   obtain ⟨y₀, hy₀, hxy⟩ := exists_not_commute hSH hH' hQ hx₀
@@ -1118,7 +1113,7 @@ private theorem ncard_image_DstarH_eq (hC : HypothesisC D)
   obtain ⟨w₀, hw₀, hw₀u⟩ := exists_not_commute_u hC
     (DalphaStar_subset hC.isBlock_alpha ((mem_DstarH_iff hC).mp hx₀))
     (DalphaStar_subset hC.isBlock_alpha ((mem_DstarH_iff hC).mp hy₀))
-    (fun h => hxy (commute_coe_iff.mp h))
+    (fun h => hxy (commute_coe_iff_of_subgroup.mp h))
   set μ := (commSet D hC.d ∩ commSet D w₀).ncard with hμ
   have hhig : (commSet D hC.d).ncard * ((commSet D hC.d).ncard - m) =
       {y | y ∈ D ∧ ¬ Commute y hC.d}.ncard * μ := by
@@ -1382,9 +1377,9 @@ theorem pCore_sup_closure_eq_top_of_sevenFive (hC : HypothesisC D)
     (hxy : ¬ Commute (x : G) y) :
     CFSG.pCore 2 ↥(Halpha D hC.alpha) ⊔ Subgroup.closure ({x, y} : Set (Halpha D hC.alpha)) =
       ⊤ :=
-  pCore_sup_closure_eq_top (setup_DstarH hC) (orderOf_mul_DstarH hC hp)
+  pCore_sup_closure_eq_top (PartThree.Nine.setup_DstarH hC) (orderOf_mul_DstarH hC hp)
     (mem_DstarH_of_mem_commSet hC hα hx) (mem_DstarH_of_mem_commSet hC hα hy)
-    (fun h => hxy (commute_coe_iff.mpr h))
+    (fun h => hxy (commute_coe_iff_of_subgroup.mpr h))
     (ncard_image_DstarH_eq hC hsecond hα hpp hp3 hp hH' hQ).1
 
 theorem card_quotient_pCore_Halpha_of_sevenFive (hC : HypothesisC D)
@@ -1394,7 +1389,7 @@ theorem card_quotient_pCore_Halpha_of_sevenFive (hC : HypothesisC D)
     (hH' : ¬ 2 ∣ (CFSG.pCore 2 ↥(commutator ↥(Halpha D hC.alpha))).index)
     (hQ : ¬ CFSG.pCore 2 ↥(Halpha D hC.alpha) ≤ Subgroup.center ↥(Halpha D hC.alpha)) :
     Nat.card (↥(Halpha D hC.alpha) ⧸ CFSG.pCore 2 ↥(Halpha D hC.alpha)) = 2 * p := by
-  have hSH := setup_DstarH hC
+  have hSH := PartThree.Nine.setup_DstarH hC
   have hpH := orderOf_mul_DstarH hC hp
   obtain ⟨x₀, hx₀⟩ := hSH.nonempty
   obtain ⟨y₀, hy₀, hxy⟩ := exists_not_commute hSH hH' hQ hx₀
@@ -1419,8 +1414,8 @@ theorem center_Halpha_eq_inf_of_sevenFive (hC : HypothesisC D)
     Subgroup.center ↥(Halpha D hC.alpha) =
       ⁅CFSG.pCore 2 ↥(Halpha D hC.alpha), Subgroup.zpowers x⁆ ⊓
         ⁅CFSG.pCore 2 ↥(Halpha D hC.alpha), Subgroup.zpowers y⁆ :=
-  (sixFiveGlobal_unconditional (setup_DstarH hC) rfl (mem_DstarH_of_mem_commSet hC hα hx)
-    (mem_DstarH_of_mem_commSet hC hα hy) (fun h => hxy (commute_coe_iff.mpr h))
+  (sixFiveGlobal_unconditional (PartThree.Nine.setup_DstarH hC) rfl (mem_DstarH_of_mem_commSet hC hα hx)
+    (mem_DstarH_of_mem_commSet hC hα hy) (fun h => hxy (commute_coe_iff_of_subgroup.mpr h))
     (pCore_sup_closure_eq_top_of_sevenFive hC hsecond hα hpp hp3 hp hH' hQ hx hy hxy)).2.1
 
 private theorem exists_not_commute_Halpha (hC : HypothesisC D) (hα : hC.alpha = {hC.d})
@@ -1428,10 +1423,10 @@ private theorem exists_not_commute_Halpha (hC : HypothesisC D) (hα : hC.alpha =
     (hQ : ¬ CFSG.pCore 2 ↥(Halpha D hC.alpha) ≤ Subgroup.center ↥(Halpha D hC.alpha)) :
     ∃ x y : Halpha D hC.alpha, (x : G) ∈ commSet D hC.d ∧ (y : G) ∈ commSet D hC.d ∧
       ¬ Commute (x : G) y := by
-  obtain ⟨x₀, hx₀⟩ := (setup_DstarH hC).nonempty
-  obtain ⟨y₀, hy₀, hxy⟩ := exists_not_commute (setup_DstarH hC) hH' hQ hx₀
+  obtain ⟨x₀, hx₀⟩ := (PartThree.Nine.setup_DstarH hC).nonempty
+  obtain ⟨y₀, hy₀, hxy⟩ := exists_not_commute (PartThree.Nine.setup_DstarH hC) hH' hQ hx₀
   exact ⟨x₀, y₀, coe_mem_commSet_of_mem_DstarH hC hα hx₀, coe_mem_commSet_of_mem_DstarH hC hα hy₀,
-    fun h => hxy (commute_coe_iff.mp h)⟩
+    fun h => hxy (commute_coe_iff_of_subgroup.mp h)⟩
 
 theorem mul_self_eq_one_of_mem_center_Halpha (hC : HypothesisC D)
     (hsecond : ∀ u w v : G, IsTriangle D u w v → orderOf (u * v * w) = 4)
@@ -1444,7 +1439,7 @@ theorem mul_self_eq_one_of_mem_center_Halpha (hC : HypothesisC D)
   obtain ⟨x, y, hx, hy, hxy⟩ := exists_not_commute_Halpha hC hα hH' hQ
   rw [center_Halpha_eq_inf_of_sevenFive hC hsecond hα hpp hp3 hp hH' hQ hx hy hxy] at hz
   exact congrArg Subtype.val
-    (mul_self_eq_one_of_mem_commutator (setup_DstarH hC) (mem_DstarH_of_mem_commSet hC hα hx) hz.1)
+    (mul_self_eq_one_of_mem_commutator (PartThree.Nine.setup_DstarH hC) (mem_DstarH_of_mem_commSet hC hα hx) hz.1)
 
 theorem sevenSix_of_sevenFive (hC : HypothesisC D)
     (hsecond : ∀ u w v : G, IsTriangle D u w v → orderOf (u * v * w) = 4)
@@ -1460,12 +1455,12 @@ theorem sevenSix_of_sevenFive (hC : HypothesisC D)
       {y | y ∈ D ∧ ¬ Commute y hC.d}.ncard = m ^ 2 * (p - 1) ∧
       (∀ w ∈ D, ¬ Commute w hC.d → (commSet D hC.d ∩ commSet D w).ncard = p) ∧
       Nat.card ↥(Halpha D hC.alpha) = 2 * p * m ^ 2 * Nat.card (Subgroup.center ↥(Halpha D hC.alpha)) := by
-  have hSH := setup_DstarH hC
+  have hSH := PartThree.Nine.setup_DstarH hC
   obtain ⟨x₀, hx₀⟩ := hSH.nonempty
   obtain ⟨y₀, hy₀, hxy⟩ := exists_not_commute hSH hH' hQ hx₀
   have hx₀G := coe_mem_commSet_of_mem_DstarH hC hα hx₀
   have hy₀G := coe_mem_commSet_of_mem_DstarH hC hα hy₀
-  have hxyG : ¬ Commute (x₀ : G) y₀ := fun h => hxy (commute_coe_iff.mp h)
+  have hxyG : ¬ Commute (x₀ : G) y₀ := fun h => hxy (commute_coe_iff_of_subgroup.mp h)
   set m := {z | ∃ q ∈ CFSG.pCore 2 ↥(Halpha D hC.alpha), q * x₀ * q⁻¹ = z}.ncard with hm
   obtain ⟨hq, t, ht⟩ := ncard_image_DstarH_eq hC hsecond hα hpp hp3 hp hH' hQ
   have hfib : ∀ v ∈ commSet D hC.d, {c | c ∈ commSet D hC.d ∧ Commute c v}.ncard = m :=

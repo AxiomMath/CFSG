@@ -12,6 +12,7 @@ import CFSG.FeitThompson.Local.ThreePrimeComplementDecomposition
 import CFSG.FeitThompson.Local.CriticalSubgroupFixedLine
 import CFSG.FeitThompson.Local.PComplementQuotientSylowRank
 import CFSG.FeitThompson.OddOrder.SigmaPrimesWellDefined
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements_2
 
 namespace CFSG.FeitThompson
 
@@ -24,17 +25,8 @@ open Subgroup
 
 variable {G : Type*} [Group G] {q : ℕ}
 
-theorem sigmaPrimes_map_conj [Finite G] (M : Subgroup G) (g : G) :
-    sigmaPrimes (M.map (MulAut.conj g : G →* G)) = sigmaPrimes M := by
-  have h := sigmaPrimes_conj_smul M g
-  rwa [Subgroup.pointwise_smul_def] at h
-
 theorem sigmaPrimes_prep09_conjSub [Finite G] (M : Subgroup G) (g : G) :
     sigmaPrimes (CFSG.FeitThompson.Prep09.conjSub g M) = sigmaPrimes M :=
-  sigmaPrimes_map_conj M g⁻¹
-
-theorem sigmaPrimes_prep03_conjSub [Finite G] (M : Subgroup G) (g : G) :
-    sigmaPrimes (CFSG.FeitThompson.Prep03.conjSub M g) = sigmaPrimes M :=
   sigmaPrimes_map_conj M g⁻¹
 
 theorem elementaryAbelianPRank_le_two_of_notMem_sigmaPrimes [Finite G] [IsSimpleGroup G]
@@ -101,7 +93,7 @@ theorem FNI_kappa_normalizer_reflection
   have hpM : Nat.card ↥X ∉ sigmaPrimes M := notMem_sigmaPrimes_of_mem_kappaPrimes hpκM
   have hnc : ¬ ∃ g : G, conjSub T g = M := by
     rintro ⟨g, hg⟩
-    exact hpM (hg ▸ (sigmaPrimes_prep03_conjSub T g).symm ▸ hpT)
+    exact hpM (hg ▸ (Prep03.sigmaPrimes_conjSub T g).symm ▸ hpT)
   have hdisj : sigmaPrimes M ∩ sigmaPrimes T = ∅ := by
     refine h₆ G hmin M T hM hT fun g hg => hpM ?_
     rw [hg, sigmaPrimes_prep09_conjSub] at hpT

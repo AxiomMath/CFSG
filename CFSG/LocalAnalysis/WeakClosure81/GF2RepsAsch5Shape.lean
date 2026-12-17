@@ -19,7 +19,7 @@ theorem isoInvPred_isAlt (n : ℕ) : IsoInvPred (fun X _ => IsAlt X n) :=
 
 theorem isoInvPred_lieModel (t : CFSG.Assembly.LowTwoRank.StatedLieTag) (n p f : ℕ) :
     IsoInvPred (fun X _ => LieModel X t n p f) :=
-  fun _ _ _ _ ⟨e⟩ h => CFSG.GH74.lieModel_of_mulEquiv e h
+  fun _ _ _ _ ⟨e⟩ h => Blueprint.LieModel.of_mulEquiv e h
 
 theorem isoInvPred_f6IsL2 (p e : ℕ) : IsoInvPred (fun X _ => F6.IsL2 p e X) :=
   fun _ _ _ _ ⟨e'⟩ h => CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e' h

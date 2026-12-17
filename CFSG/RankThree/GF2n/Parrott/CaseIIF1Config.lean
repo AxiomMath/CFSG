@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.CaseIIF1Data
 public import CFSG.RankThree.GF2n.Parrott.CaseII
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Certificates.Data.ParrottSpin
 
 public section
 
@@ -48,15 +50,6 @@ private theorem mem_Esub {e : G} :
     e ∈ Esub z j y ↔ e ∈ Qsub z j ∧ e ∈ Nsub z j y := by
   rw [Esub, Subgroup.mem_inf]
 
-private theorem commute_of_conj_eq_self {a b : G} (h : a * b * a⁻¹ = b) :
-    a * b = b * a := by
-  have := congrArg (fun t => t * a) h
-  simpa [mul_assoc] using this
-
-private theorem conj_eq_self_of_commute {a b : G} (h : a * b = b * a) :
-    a * b * a⁻¹ = b := by
-  rw [h, mul_assoc, mul_inv_cancel, mul_one]
-
 private theorem rhoA_matrix_conj (a b : A45) :
     ((rhoA (a * b * a⁻¹) : GL8) : Mat8) =
       ((rhoA a : GL8) : Mat8) * ((rhoA b : GL8) : Mat8) *
@@ -72,7 +65,7 @@ private theorem conj_mem_K_of_maps {t : G}
   have hxzj : x * (z * j) * x⁻¹ = z * j := by
     have hcz : Commute x z := Subgroup.mem_centralizer_singleton_iff.mp hx.1
     have hcj : Commute x j := hx.2
-    exact conj_eq_self_of_commute (hcz.mul_right hcj).eq
+    exact conj_of_comm (hcz.mul_right hcj).eq
   constructor
   · change (t * x * t⁻¹) ∈ Subgroup.centralizer ({z} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -82,14 +75,14 @@ private theorem conj_mem_K_of_maps {t : G}
         _ = t * (x * (z * j) * x⁻¹) * t⁻¹ := by rw [htz']
         _ = t * (z * j) * t⁻¹ := by rw [hxzj]
         _ = z := htzj
-    exact commute_of_conj_eq_self hfix
+    exact comm_of_conj' hfix
   · have hfix : (t * x * t⁻¹) * j * (t * x * t⁻¹)⁻¹ = j := by
       calc (t * x * t⁻¹) * j * (t * x * t⁻¹)⁻¹
           = t * (x * (t⁻¹ * j * t) * x⁻¹) * t⁻¹ := by group
         _ = t * (x * j * x⁻¹) * t⁻¹ := by rw [htj']
-        _ = t * j * t⁻¹ := by rw [conj_eq_self_of_commute hx.2]
+        _ = t * j * t⁻¹ := by rw [conj_of_comm hx.2]
         _ = j := htj
-    exact commute_of_conj_eq_self hfix
+    exact comm_of_conj' hfix
 
 private theorem y_maps (hj2 : j * j = 1) (hyj : y * j = j * y)
     (hyz : y * z * y⁻¹ = z * j) :
@@ -143,12 +136,12 @@ private theorem y_sq_mem_K (hj2 : j * j = 1) (hyj : y * j = j * y)
       calc (y * y) * z * (y * y)⁻¹ = y * (y * z * y⁻¹) * y⁻¹ := by group
         _ = y * (z * j) * y⁻¹ := by rw [hyz]
         _ = z := hyzj
-    exact commute_of_conj_eq_self hfix
+    exact comm_of_conj' hfix
   · have hfix : (y * y) * j * (y * y)⁻¹ = j := by
       calc (y * y) * j * (y * y)⁻¹ = y * (y * j * y⁻¹) * y⁻¹ := by group
         _ = y * j * y⁻¹ := by simp [hyjinv]
         _ = j := hyjinv
-    exact commute_of_conj_eq_self hfix
+    exact comm_of_conj' hfix
 
 private theorem Qsub_le_K [Finite G] : Qsub z j ≤ Ksub z j := by
   intro q hq
@@ -367,7 +360,7 @@ private theorem comm_indicator_mul [Finite G] {ψ : ↥(H z) →* A45} {κ : G �
     rcases hcomm_v with h | h
     · rw [h, mul_one, mul_inv_cancel]
     · rw [h]
-      exact conj_eq_self_of_commute (Subgroup.mem_centralizer_iff.mp
+      exact conj_of_comm (Subgroup.mem_centralizer_iff.mp
         (z_centralizes_J_A (z := z)) u hu)
   have hcab : ⁅u * v, j⁆ = ⁅v, j⁆ * ⁅u, j⁆ := by
     rw [commutatorElement_mul_left_eq_conj_mul, hcent]
@@ -462,7 +455,7 @@ private theorem card_Q_sub [Finite G] (h : Tim79a.ParrottHypA z)
       · have hb : b (κ j) (κ k) = 0 :=
           (hκ.commute_iff (j := j) (k := k) hz1 hjJ hkJ).mp hc.symm
         rw [hkκ, hjκ] at hb
-        rw [spinB_comm v w₀]
+        rw [b_comm v w₀]
         exact hb
       · rw [ite_eq_right hc] at hzero
         norm_num at hzero
@@ -491,7 +484,7 @@ private theorem card_Q_sub [Finite G] (h : Tim79a.ParrottHypA z)
   rw [hker_card, htop, Subgroup.card_top,
     show Nat.card (Multiplicative (ZMod 2)) = 2 by
       rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod],
-    card_J_A h] at hmul
+    Tim79a.ParrottHypA.card_J h] at hmul
   rw [show (2 : ℕ) ^ 9 = 512 by norm_num] at hmul
   omega
 
@@ -679,7 +672,7 @@ theorem spinStabConfig_of_conj_eq [Finite G] (h : Tim79a.ParrottHypA z)
       rw [mem_Qsub]
       refine ⟨hkJ, ?_⟩
       have hb : b (κ j) (κ k) = 0 := by
-        rw [hjκ, hkκ, spinB_comm w₀ v]
+        rw [hjκ, hkκ, b_comm w₀ v]
         exact hv
       exact (hκ.commute_iff (j := j) (k := k) hz1 hjJ hkJ).mpr hb |>.symm
     have hnkJ : n * k * n⁻¹ ∈ J z :=
@@ -845,7 +838,7 @@ theorem spinStabConfig_of_conj_eq [Finite G] (h : Tim79a.ParrottHypA z)
           simp [mul_assoc]
         rw [h1, hc]
         group
-      exact commute_of_conj_eq_self hconj
+      exact comm_of_conj' hconj
     have hb : ∀ e ∈ Esub z j y, b (κ k) (κ e) = 0 := by
       intro e he
       have hkJ : k ∈ J z := (mem_Qsub.mp hkQ).1

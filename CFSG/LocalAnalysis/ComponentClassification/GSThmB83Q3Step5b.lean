@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Step5
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Step4f
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -251,7 +257,7 @@ theorem eq_E_of_normal (hq : h.IsQ3) (hF : Cat8.Q3Facts) {A : Subgroup X} (hAR :
       · rw [hyr] at hy ⊢
         have hrE0 : r ∈ d.E0 := by
           refine d.mem_E0_of_comm hCF1 hCF2 hr fun e he => ?_
-          have h1 := Eight.comm_of_mul_self hA2 hy (hE0A he)
+          have h1 := comm_of_sq hA2 hy (hE0A he)
           have hb := d.b_comm_E0 he
           have h2 : r * e * d.b = e * r * d.b := by
             calc r * e * d.b = r * (e * d.b) := by group
@@ -267,9 +273,9 @@ theorem eq_E_of_normal (hq : h.IsQ3) (hF : Cat8.Q3Facts) {A : Subgroup X} (hAR :
     obtain ⟨m, hm, rfl⟩ := mem_map.mp hw
     obtain ⟨y', rfl⟩ := H.rho_surjective hq hCF1 hCF2 hF.out y
     have hm2 : (m : X) * m = 1 := hA2 _ (Subgroup.mem_inf.mp hm).1
-    have hu : IsPGroup 2 (zpowers h.aM) := isPGroup_zpowers_of_mul_self h.aM_mul_self
+    have hu : IsPGroup 2 (zpowers h.aM) := isPGroup_two_zpowers_of_mul_self h.aM_mul_self
     have hv : IsPGroup 2 (zpowers m) :=
-      isPGroup_zpowers_of_mul_self (Subtype.ext hm2 : m * m = 1)
+      isPGroup_two_zpowers_of_mul_self (Subtype.ext hm2 : m * m = 1)
     obtain ⟨c, -, hc⟩ := Eight.exists_conj_eq_of_map hker hu hv y'
       (by rw [← hy, d.c_a, H.rho_aM])
     apply ha _ (Subgroup.mem_inf.mp hm).1 c
@@ -322,7 +328,7 @@ theorem mem_center_R (hq : h.IsQ3) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCent
   rw [d.c_props.Z_R] at h1
   have htz : d.tau * d.z ∈ d.RM := mul_mem d.tau_mem_RM d.z_mem_RM
   have hm' : m = 1 ∨ m = d.tau * d.z := by
-    rcases mem_zpowers_two (d.orderOf_ctz hq hCF1 hCF2 hL0) h1 with h2 | h2
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements (d.orderOf_ctz hq hCF1 hCF2 hL0) h1 with h2 | h2
     · left
       refine d.rho_inj hCF1 hCF2 hm (one_mem _) ?_
       change d.rh m hm = d.rh 1 (one_mem _)
@@ -344,9 +350,9 @@ theorem exists_v (hq : h.IsQ3) (hF : Cat8.Q3Facts) {U : Subgroup X} (hU : IsPGro
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hCF1 := hF.simple
   have hCF2 := hF.inner
-  obtain ⟨v, hvU, hvR, hvn⟩ := Eight.exists_mem_normalizer_not_mem hU hRU hne
+  obtain ⟨v, hvU, hvR, hvn⟩ := b6s_exists_normalizing hU hRU hne
   have hvN : v ∈ normalizer (d.R : Set X) := by
-    have h1 := Eight.mem_normalizer_of_conj_mem (C := d.R) (s := v⁻¹) fun r hr => by
+    have h1 := StandardType.mem_normalizer_of_forall_conj_mem (W := d.R) (g := v⁻¹) fun r hr => by
       rw [inv_inv]
       exact hvn r hr
     simpa using inv_mem h1
@@ -355,7 +361,7 @@ theorem exists_v (hq : h.IsQ3) (hF : Cat8.Q3Facts) {U : Subgroup X} (hU : IsPGro
     rwa [inv_inv] at this
   have hEv : conjugate d.E v⁻¹ = d.E := by
     have hmem : ∀ x, x ∈ conjugate d.E v⁻¹ ↔ v⁻¹ * x * v ∈ d.E := fun x => by
-      rw [mem_conjugate_iff, inv_inv]
+      rw [SolAltLit.mem_conjugate_iff_conj, inv_inv]
     refine d.eq_E_of_normal hq hF ?_ ?_ ?_ ?_ ?_
     · intro x hx
       have h1 := d.E_le_R ((hmem x).mp hx)
@@ -365,7 +371,7 @@ theorem exists_v (hq : h.IsQ3) (hF : Cat8.Q3Facts) {U : Subgroup X} (hU : IsPGro
       have h1 := d.E_sq hCF1 hCF2 ((hmem x).mp hx)
       calc x * x = v * ((v⁻¹ * x * v) * (v⁻¹ * x * v)) * v⁻¹ := by group
         _ = 1 := by rw [h1, mul_one, mul_inv_cancel]
-    · rw [Eight.card_conjugate_eq, d.card_E hCF1 hCF2]
+    · rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, d.card_E hCF1 hCF2]
     · intro r hr x hx
       rw [hmem] at hx ⊢
       have h1 := hvR' r hr
@@ -376,9 +382,9 @@ theorem exists_v (hq : h.IsQ3) (hF : Cat8.Q3Facts) {U : Subgroup X} (hU : IsPGro
       apply d.a_not_conj_E hq hF (g * v) ((hmem x).mp hx)
       rw [show (g * v)⁻¹ * h.a * (g * v) = v⁻¹ * (g⁻¹ * h.a * g) * v by group, hg]
   have hvE : v ∈ normalizer (d.E : Set X) :=
-    by simpa using inv_mem (mem_normalizer_of_conjugate_eq hEv)
+    by simpa using inv_mem (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hEv)
   refine ⟨v, hvU, hvR, hvN, hvE, ?_⟩
-  have hbR : d.b ∈ d.R := mem_sup_right (d.B_eq ▸ mem_zpowers d.b)
+  have hbR : d.b ∈ d.R := Subgroup.mem_sup_right (d.B_eq ▸ mem_zpowers d.b)
   have hvb : v * d.b * v⁻¹ ∈ d.R := (mem_normalizer_iff.mp hvN d.b).mp hbR
   have hvbc : ∀ r ∈ d.R, v * d.b * v⁻¹ * r = r * (v * d.b * v⁻¹) := by
     intro r hr
@@ -415,7 +421,7 @@ theorem exists_v (hq : h.IsQ3) (hF : Cat8.Q3Facts) {U : Subgroup X} (hU : IsPGro
       eq_of_le_of_card_ge le_sup_left (by rw [d.card_R hCF1 hCF2]; exact hcard)
     apply hvR
     rw [heq]
-    exact mem_sup_right (mem_zpowers v)
+    exact Subgroup.mem_sup_right (mem_zpowers v)
   · exact h1
 
 end Q3Data

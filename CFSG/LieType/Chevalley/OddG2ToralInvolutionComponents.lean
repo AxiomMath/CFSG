@@ -41,14 +41,6 @@ theorem not_isRoot_nsmul_add_of_iform
     have := mul_pos hb'' hδδ
     omega
 
-theorem iform_neg_left'
-    (x y : Fin τ.rank → ℤ) : iform (-x) y = -iform x y := by
-  rw [← neg_one_smul ℤ x, iform_smul_left, neg_one_mul]
-
-theorem iform_neg_right'
-    (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y := by
-  rw [← neg_one_smul ℤ y, iform_smul_right, neg_one_mul]
-
 theorem rootSpan_two_pairs
     (α β : Fin τ.rank → ℤ) :
     rootSpan τ K {α, -α, β, -β} =
@@ -87,27 +79,27 @@ theorem toral_two_pair_central_product
       · exact (hmem _).2 (Or.inr (Or.inr (Or.inr rfl)))
     have hγδ : iform γ δ = 0 := by
       rcases hγ with rfl | rfl <;> rcases hδ with rfl | rfl <;>
-        simp [iform_neg_left', iform_neg_right', hαβ]
+        simp [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hαβ]
     have hγγ := iform_self_pos hγK.1.ne_zero
     have hne : γ ≠ δ := by
       rintro rfl
       omega
     have hne' : γ ≠ -δ := by
       rintro rfl
-      rw [iform_neg_left'] at hγδ
+      rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst] at hγδ
       have := iform_self_pos hδK.1.ne_zero
       omega
     refine commute_of_forall_not_isRoot hγK.1 hδK.1 hne hne' (fun a' b' ha' hb' => ?_) K
     refine not_isRoot_nsmul_add_of_iform hγK hδK hγδ (fun ε hε => ?_) ha' hb'
     rcases (hmem ε).1 hε with rfl | rfl | rfl | rfl
     · right
-      rcases hδ with rfl | rfl <;> simp [iform_neg_right', hαβ]
+      rcases hδ with rfl | rfl <;> simp [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hαβ]
     · right
-      rcases hδ with rfl | rfl <;> simp [iform_neg_left', iform_neg_right', hαβ]
+      rcases hδ with rfl | rfl <;> simp [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hαβ]
     · left
-      rcases hγ with rfl | rfl <;> simp [iform_neg_right', hβα]
+      rcases hγ with rfl | rfl <;> simp [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hβα]
     · left
-      rcases hγ with rfl | rfl <;> simp [iform_neg_left', iform_neg_right', hβα]
+      rcases hγ with rfl | rfl <;> simp [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hβα]
   have hUQ : ∀ γ ∈ ({α, -α} : Set (Fin τ.rank → ℤ)), rootSubgroup τ K γ ≤
       Subgroup.centralizer ((rootSubgroup τ K β ⊔ rootSubgroup τ K (-β) : Subgroup (ModGL τ K)) :
         Set (ModGL τ K)) := by

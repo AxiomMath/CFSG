@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G10FourPartner
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,7 +54,7 @@ theorem g10Four_n_one_case_one (hyp : G101Hyp B Γ v₁ W X X₀) {U : Submodule
     obtain ⟨a, ha, w, hw, hav⟩ := Submodule.mem_sup.1 hv
     rw [hWspan, Submodule.mem_span_singleton] at hw
     obtain ⟨c, rfl⟩ := hw
-    rcases g10Four_zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exfalso
       apply h1
       have : γ v₁ ∈ U := by

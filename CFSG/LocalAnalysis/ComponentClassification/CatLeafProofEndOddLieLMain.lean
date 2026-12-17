@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEndOddLieLPsl
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEndOddLieLPsu
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 

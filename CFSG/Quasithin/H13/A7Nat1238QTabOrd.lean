@@ -106,7 +106,7 @@ theorem not_list1222_of_su_three_five (hZ : Odd (Nat.card (center X))) (hX : IsS
   have hNodd : Odd (Nat.card N) := by
     have hNZ : N.map e.symm.toMonoidHom ≤ center X := by
       rintro _ ⟨n, hn, rfl⟩
-      have hc := statedScalars_subgroupOf_le_center S hn
+      have hc := StatedAPI.statedScalars_subgroupOf_le_center S hn
       rw [Subgroup.mem_center_iff] at hc ⊢
       intro y
       apply e.injective

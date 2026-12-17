@@ -43,7 +43,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43L3E8Ce
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf43L3E8TwoCore
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf5Alpha
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf6Orb
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf8Alpha
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C178
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf9C206
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII205AzBlock
@@ -114,7 +113,6 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S3Main
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7E0
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7SCollapse
-public import CFSG.Foundations
 public import CFSG.GH74.GLS.IVK.Defs
 public import CFSG.GH74.GLS.IVK.Defs2
 public import CFSG.GH74.L5U5.Models
@@ -129,13 +127,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddi
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Rank
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Timmesfeld.Moufang.Three
 

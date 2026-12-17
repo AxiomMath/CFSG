@@ -1,6 +1,9 @@
 module
 
 public import Mathlib.Algebra.Module.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,41 +20,17 @@ section ClassTwo
 
 variable {H : Type*} [Group H]
 
-theorem mul_comm_of_mem_center {c : H} (hc : c ∈ Subgroup.center H) (g : H) : c * g = g * c :=
-  (Subgroup.mem_center_iff.mp hc g).symm
-
 variable (hH : ∀ x y : H, ⁅x, y⁆ ∈ Subgroup.center H)
 include hH
 
-theorem commutatorElement_mul_left_of_center (x y z : H) : ⁅x * y, z⁆ = ⁅x, z⁆ * ⁅y, z⁆ := by
-  calc ⁅x * y, z⁆ = x * ⁅y, z⁆ * (z * x⁻¹ * z⁻¹) := by simp only [commutatorElement_def]; group
-    _ = ⁅y, z⁆ * x * (z * x⁻¹ * z⁻¹) := by rw [mul_comm_of_mem_center (hH y z) x]
-    _ = ⁅y, z⁆ * ⁅x, z⁆ := by simp only [commutatorElement_def]; group
-    _ = ⁅x, z⁆ * ⁅y, z⁆ := mul_comm_of_mem_center (hH y z) _
-
-theorem commutatorElement_mul_right_of_center (x y z : H) : ⁅x, y * z⁆ = ⁅x, y⁆ * ⁅x, z⁆ := by
-  rw [← commutatorElement_inv, commutatorElement_mul_left_of_center hH, mul_inv_rev,
-    commutatorElement_inv, commutatorElement_inv]
-  exact mul_comm_of_mem_center (hH x z) _
-
-omit hH in
-theorem commutatorElement_eq_one_of_mem_center_right {c : H} (hc : c ∈ Subgroup.center H)
-    (x : H) : ⁅x, c⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm_of_mem_center hc x).symm
-
-omit hH in
-theorem commutatorElement_eq_one_of_mem_center_left {c : H} (hc : c ∈ Subgroup.center H)
-    (x : H) : ⁅c, x⁆ = 1 :=
-  commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm_of_mem_center hc x)
-
 theorem commutatorElement_mul_center_left (x y : H) {c : H} (hc : c ∈ Subgroup.center H) :
     ⁅x * c, y⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_mul_left_of_center hH, commutatorElement_eq_one_of_mem_center_left hc,
+  rw [cm_left hH, commutatorElement_eq_one_of_mem_center_left hc,
     mul_one]
 
 theorem commutatorElement_mul_center_right (x y : H) {c : H} (hc : c ∈ Subgroup.center H) :
     ⁅x, y * c⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_mul_right_of_center hH, commutatorElement_eq_one_of_mem_center_right hc,
+  rw [cm_right hH, StandardType.commutatorElement_center_right hc,
     mul_one]
 
 end ClassTwo
@@ -85,12 +64,12 @@ theorem baerAdd_assoc (x y z : H) :
   set h := (p + 1) / 2
   have e1 : ⁅z, x * y * ⁅y, x⁆ ^ h⁆ = ⁅z, x⁆ * ⁅z, y⁆ := by
     rw [commutatorElement_mul_center_right hH _ _ (Subgroup.pow_mem _ (hH y x) _),
-      commutatorElement_mul_right_of_center hH]
+      cm_right hH]
   have e2 : ⁅y * z * ⁅z, y⁆ ^ h, x⁆ = ⁅y, x⁆ * ⁅z, x⁆ := by
     rw [commutatorElement_mul_center_left hH _ _ (Subgroup.pow_mem _ (hH z y) _),
-      commutatorElement_mul_left_of_center hH]
+      cm_left hH]
   have hc : ∀ {a b : H}, a ∈ Subgroup.center H → Commute a b := fun ha =>
-    mul_comm_of_mem_center ha _
+    central_comm ha _
   have cxy := hH y x
   have czx := hH z x
   have czy := hH z y
@@ -101,7 +80,7 @@ theorem baerAdd_assoc (x y z : H) :
       = x * y * (⁅y, x⁆ ^ h * z) * (⁅z, x⁆ ^ h * ⁅z, y⁆ ^ h) := by group
     _ = x * y * z * (⁅y, x⁆ ^ h * (⁅z, x⁆ ^ h * ⁅z, y⁆ ^ h)) := by rw [m1]; group
     _ = x * y * z * (⁅z, y⁆ ^ h * (⁅y, x⁆ ^ h * ⁅z, x⁆ ^ h)) := by
-        rw [← mul_assoc (⁅y, x⁆ ^ h), mul_comm_of_mem_center (Subgroup.pow_mem _ czy _)]
+        rw [← mul_assoc (⁅y, x⁆ ^ h), central_comm (Subgroup.pow_mem _ czy _)]
     _ = x * (y * z * ⁅z, y⁆ ^ h) * (⁅y, x⁆ ^ h * ⁅z, x⁆ ^ h) := by group
 
 theorem two_mul_baerExp : (p + 1) / 2 + (p + 1) / 2 = p + 1 := by
@@ -120,7 +99,7 @@ theorem baerAdd_comm (x y : H) : baerAdd p x y = baerAdd p y x := by
   have hxy : x * y = ⁅x, y⁆ * (y * x) := by simp only [commutatorElement_def]; group
   simp only [baerAdd]
   rw [hxy, ← commutatorElement_inv (g₁ := x) (g₂ := y), inv_pow,
-    mul_comm_of_mem_center (hH x y) (y * x), mul_assoc (y * x), key]
+    central_comm (hH x y) (y * x), mul_assoc (y * x), key]
 
 end BaerAdd
 
@@ -219,13 +198,13 @@ theorem bracket_add_right (u v v' : Baer H p hB) :
     toB hB ⁅ofB u, ofB (v + v')⁆ = toB hB ⁅ofB u, ofB v⁆ + toB hB ⁅ofB u, ofB v'⁆ := by
   have hH := hB.comm_mem_center
   rw [ofB_add, commutatorElement_mul_center_right hH _ _ (Subgroup.pow_mem _ (hH _ _) _),
-    commutatorElement_mul_right_of_center hH, toB_mul_of_mem_center _ (hH _ _)]
+    cm_right hH, toB_mul_of_mem_center _ (hH _ _)]
 
 theorem bracket_add_left (u u' v : Baer H p hB) :
     toB hB ⁅ofB (u + u'), ofB v⁆ = toB hB ⁅ofB u, ofB v⁆ + toB hB ⁅ofB u', ofB v⁆ := by
   have hH := hB.comm_mem_center
   rw [ofB_add, commutatorElement_mul_center_left hH _ _ (Subgroup.pow_mem _ (hH _ _) _),
-    commutatorElement_mul_left_of_center hH, toB_mul_of_mem_center _ (hH _ _)]
+    cm_left hH, toB_mul_of_mem_center _ (hH _ _)]
 
 @[expose] def bracket : Baer H p hB →+ Baer H p hB →+ Baer H p hB :=
   AddMonoidHom.mk'

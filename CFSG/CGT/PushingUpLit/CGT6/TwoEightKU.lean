@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.TwoEightData
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -9,11 +12,6 @@ namespace CFSG.CGT.PushingUpLit.CGT6.TwoEight
 section Centralizer
 
 variable {F L : Type} [Field F] [AddCommGroup L] [Module F L] [CharP F 2] (D : Data F L)
-
-theorem F_add_self (t : F) : t + t = 0 := by
-  rw [← two_mul]
-  have : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  rw [this, zero_mul]
 
 omit [CharP F 2] in
 theorem sigFun_comm2 (x x' : L) (u : Wd F L) :
@@ -238,15 +236,15 @@ theorem mem_S0_of_centralizes {Γ : Subgroup (Equiv.Perm (Wd F L))}
     rw [hbdef, Equiv.Perm.mul_apply, hfinal, sigPerm_apply]
     simp only [sigFun, map_add, map_smul, smul_eq_mul, D.alt, mul_zero, add_zero, hρ]
     refine Prod.ext ?_ (Prod.ext ?_ rfl)
-    · linear_combination F_add_self (D.B x₀ y)
+    · linear_combination add_self_K (D.B x₀ y)
     · show y + s • x₀ + s • x₀ = y
-      rw [add_assoc, add_self_L F, add_zero]
+      rw [add_assoc, vec_add_self F, add_zero]
   have hb2 : b * b = 1 := by
     ext w : 1
     rw [Equiv.Perm.mul_apply, hb, hb]
     refine Prod.ext ?_ (Prod.ext rfl rfl)
     · simp only [Equiv.Perm.coe_one, id]
-      rw [add_assoc, F_add_self, add_zero]
+      rw [add_assoc, add_self_K, add_zero]
   have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
   have hbconj : ∀ g ∈ Γ, b * g * b⁻¹ ∈ Γ := fun g hg => by
     have := Γ.mul_mem (Γ.mul_mem (hΓσ x₀) (hnorm g hg)) (Γ.inv_mem (hΓσ x₀))
@@ -260,7 +258,7 @@ theorem mem_S0_of_centralizes {Γ : Subgroup (Equiv.Perm (Wd F L))}
     rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hbinv, hb, lamPerm_apply, hb] at hQ
     simp only [lamFun, Qt, zero_add, zero_mul] at hQ
     rw [D.Q_add, D.Q_smul, B_smul_right D, B_symm D y x₁] at hQ
-    linear_combination hQ - F_add_self (ρ s * D.B x₁ y) - F_add_self (D.Q x₁ * ρ s ^ 2)
+    linear_combination hQ - add_self_K (ρ s * D.B x₁ y) - add_self_K (D.Q x₁ * ρ s ^ 2)
   have hρ0 : ∀ s, ρ s = 0 := by
     intro s
     by_cases hs : s = 0
@@ -269,7 +267,7 @@ theorem mem_S0_of_centralizes {Γ : Subgroup (Equiv.Perm (Wd F L))}
       have e := key s y
       rw [hy] at e
       have hs' : s + (D.Q x₁ * ρ s + s) + D.Q x₁ * ρ s = 0 := by
-        linear_combination F_add_self s + F_add_self (D.Q x₁ * ρ s)
+        linear_combination add_self_K s + add_self_K (D.Q x₁ * ρ s)
       rw [hs', mul_zero, add_zero] at e
       rcases mul_eq_zero.mp e with h0 | h0
       · exact h0
@@ -281,7 +279,7 @@ theorem mem_S0_of_centralizes {Γ : Subgroup (Equiv.Perm (Wd F L))}
   have h1 : ζ s + D.Q x₀ * s = 0 := by rw [← hρ]; exact hρ0 s
   refine Prod.ext ?_ (Prod.ext rfl rfl)
   · show p + D.B x₀ y + D.Q x₀ * s = p + D.B x₀ y + ζ s
-    linear_combination (-1 : F) * h1 + F_add_self (D.Q x₀ * s)
+    linear_combination (-1 : F) * h1 + add_self_K (D.Q x₀ * s)
 
 end Centralizer
 

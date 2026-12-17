@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterSL3Regular
 public import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterSL3Torus
 public import CFSG.LocalAnalysis.AGLEmbedding.LinearThreeKitCycle
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -49,10 +51,6 @@ theorem exists_monomial {S S' r : Matrix (Fin 3) (Fin 3) K} {b : Fin 3 → Fin 3
       exact hl (by rw [hd this])
   · intro h; exact absurd (Finset.mem_univ _) h
 
-theorem perm_three_cycle (π : Equiv.Perm (Fin 3)) (h3 : π ^ 3 = 1) (h1 : π ≠ 1) :
-    (π 0 = 1 ∧ π 1 = 2 ∧ π 2 = 0) ∨ (π 0 = 2 ∧ π 1 = 0 ∧ π 2 = 1) := by
-  revert π; decide
-
 theorem mem_scalars_of_commute_monomial {ω : K} (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1)
     {s : SpecialLinearGroup (Fin 3) K} {b : Fin 3 → Fin 3 → K} (hb : LinearIndependent K b)
     (hb0 : (s : Matrix (Fin 3) (Fin 3) K) *ᵥ b 0 = b 0)
@@ -79,7 +77,7 @@ theorem mem_scalars_of_commute_monomial {ω : K} (hω1 : ω ≠ 1) (hω3 : ω ^ 
     have := congrArg (fun g : SpecialLinearGroup (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K)) h
     simpa only [SpecialLinearGroup.coe_mul] using this
   have hrinj : ∀ v, (r : Matrix (Fin 3) (Fin 3) K) *ᵥ v = 0 → v = 0 := fun v hv => by
-    have := inv_mulVec_mulVec r v
+    have := RankThree.PartOne.AUTSL.coe_inv_mulVec_mulVec r v
     rw [hv, Matrix.mulVec_zero] at this
     exact this.symm
   obtain ⟨π, γ, hγ, hπ⟩ := exists_monomial hb hdd hS hx hrS hrinj
@@ -135,7 +133,7 @@ theorem mem_scalars_of_commute_monomial {ω : K} (hω1 : ω ≠ 1) (hω3 : ω ^ 
     rw [h0, zero_pow hc.ne'] at this
     exact zero_ne_one this
   have hconst : δ 1 = δ 0 ∧ δ 2 = δ 0 := by
-    rcases perm_three_cycle π hπ3 hπ1 with ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩
+    rcases perm_cube_cases π hπ3 hπ1 with ⟨h0, h1, h2⟩ | ⟨h0, h1, h2⟩
     · have a0 := hδπ 0
       have a1 := hδπ 1
       rw [h0] at a0

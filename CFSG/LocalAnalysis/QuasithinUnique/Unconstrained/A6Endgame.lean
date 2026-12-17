@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsData
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Elementary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_12Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -67,7 +72,7 @@ theorem Notation25.z_cases (h254 : Facts254 N) {t zK : G} (h : Facts2511 N t zK)
   have hzS : N.z ∈ centerOf N.S :=
     ⟨N.tuple.center_le hzT, Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr N.S_le_T) hzT.2⟩
   rw [h.centerS_zK] at hzS
-  rcases mem_closure_pair_of_involutions h.t_mul_t h.zK_sq h.t_mul_zK hzS with h1 | h1 | h1 | h1
+  rcases closure_pair_subset h.t_mul_t h.zK_sq h.t_mul_zK hzS with h1 | h1 | h1 | h1
   · exact absurd h1 N.tuple.z_ne_one
   · exact absurd (h1 ▸ h.t_mem) h254.z_not_mem
   · exact Or.inl h1
@@ -75,13 +80,13 @@ theorem Notation25.z_cases (h254 : Facts254 N) {t zK : G} (h : Facts2511 N t zK)
 
 theorem Notation25.S_le_normalizer_SK (hKH : N.H ≤ Subgroup.normalizer (N.K : Set G)) :
     N.S ≤ Subgroup.normalizer (N.SK : Set G) :=
-  CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ _ _
+  SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
     Subgroup.le_normalizer (N.S_le_normalizer_K hKH)
 
 theorem Notation25.S_le_normalizer_SK_inf (hKH : N.H ≤ Subgroup.normalizer (N.K : Set G))
     {A : Subgroup G} (hA : N.S ≤ Subgroup.normalizer (A : Set G)) :
     N.S ≤ Subgroup.normalizer ((N.SK ⊓ A : Subgroup G) : Set G) :=
-  CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ _ _
+  SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
     (N.S_le_normalizer_SK hKH) hA
 
 theorem Notation25.SK_inf_conjugate_SC {t zK : G} (hK0 : N.K0 = N.K)
@@ -98,7 +103,7 @@ theorem Notation25.SK_inf_conjugate_SC {t zK : G} (hK0 : N.K0 = N.K)
   by_contra hne
   have hWS : N.SK ⊓ CFSG.conjugate N.SC N.x ≤ N.S := inf_le_left.trans N.SK_le_S
   have hSW := N.S_le_normalizer_SK_inf hKH N.S_le_normalizer_conjugate_SC
-  have hne' := inf_centralizer_ne_bot_of_normalizes hS2 hWS hSW hne
+  have hne' := inf_centralizer_ne_bot_of_normalized hS2 hWS hSW hne
   obtain ⟨⟨w, hw⟩, hw1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne'
   have hw1' : w ≠ 1 := fun e => hw1 (Subtype.ext e)
   have hwS : w ∈ N.S := hWS hw.1
@@ -107,7 +112,7 @@ theorem Notation25.SK_inf_conjugate_SC {t zK : G} (hK0 : N.K0 = N.K)
   rcases mem_zpowers_involution hf.zK_sq hwZ with h1 | h1
   · exact hw1' h1
   · have hwx : w ∈ CFSG.conjugate N.SC N.x := hw.1.2
-    rw [mem_conjugate_iff, h1, ← hzK] at hwx
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, h1, ← hzK] at hwx
     have : N.x * N.z * N.x⁻¹ = N.z := by
       calc N.x * N.z * N.x⁻¹ = N.x * (N.x⁻¹ * N.z * N.x) * N.x⁻¹ := by rw [hxz]
         _ = N.z := by group

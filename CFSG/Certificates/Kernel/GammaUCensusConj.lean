@@ -4,6 +4,8 @@ module
 public import CFSG.Certificates.Kernel.GammaUCensusSound
 public import CFSG.GF2Type.Smith1979.GammaU.StepAInputs
 public import CFSG.GF2Type.Smith1979.GammaU.Violation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -23,25 +25,6 @@ theorem map_conj_eq_of_le {K M : Subgroup G} {g : G}
     K.map (MulAut.conj g).toMonoidHom = M :=
   Subgroup.eq_of_le_of_card_ge h (by
     rw [Subgroup.card_map_of_injective (fun a b e => (MulAut.conj g).injective e), hc])
-
-omit [Finite G] in
-theorem card_map_conj (K : Subgroup G) (g : G) :
-    Nat.card (K.map (MulAut.conj g).toMonoidHom) = Nat.card K :=
-  Subgroup.card_map_of_injective (fun _a _b e => (MulAut.conj g).injective e)
-
-omit [Finite G] in
-theorem map_conj_one (K : Subgroup G) : K.map (MulAut.conj (1 : G)).toMonoidHom = K := by
-  ext x
-  simp
-
-omit [Finite G] in
-theorem map_conj_map_conj (K : Subgroup G) (a b : G) :
-    (K.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      K.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem map_conj_candR {L Lp LX : Subgroup G} {θ g : G}
     (hL : L.map (MulAut.conj g).toMonoidHom ≤ L)
@@ -116,7 +99,7 @@ theorem confR_conj_root {CS CSI FT FTi FC CG LB DP NC N TH i : Nat} {CN ED : Lis
     {T : Nat → GL} (hT : ∀ X < N, IsP (T X) (look FT X)) {θ : GL} (hθ : IsP θ TH) :
     ∀ X < N, ∃ h : GL,
       confR CG FC i T θ X = (confR CG FC i T θ (fld LB X)).map (MulAut.conj h).toMonoidHom := by
-  refine forest_ind hE _ (fun X _ hr => ⟨1, by rw [hr, map_conj_one]⟩) ?_
+  refine forest_ind hE _ (fun X _ hr => ⟨1, by rw [hr, map_conj_one']⟩) ?_
   rintro X k p ms hX hk hp hl he ⟨h, hRp⟩
   obtain ⟨A, hA⟩ := IsP.exists_of_mul (hCS k hk)
   have hAi : IsP A⁻¹ (look CSI k) := IsP.inv hA (hCS k hk)
@@ -146,7 +129,7 @@ theorem confR_conj_root {CS CSI FT FTi FC CG LB DP NC N TH i : Nat} {CN ED : Lis
   have hRX : confR CG FC i T θ X = (confR CG FC i T θ p).map (MulAut.conj A).toMonoidHom :=
     (map_conj_candR hL hθA hle hc).symm
   refine ⟨A * h, ?_⟩
-  rw [hRX, hRp, hl, map_conj_map_conj]
+  rw [hRX, hRp, hl, szz_map_conj_mul]
 
 theorem classify {R : Nat → Subgroup GL} {LB N AR : Nat} {OR : List Nat}
     (hroot : ∀ X < N, ∃ h : GL, R X = (R (fld LB X)).map (MulAut.conj h).toMonoidHom)

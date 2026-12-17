@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.CoreWitness
 public import CFSG.LocalAnalysis.RankThreeUC.TheoremDNonsolvable
 public import CFSG.LocalAnalysis.SectionRank.DerivedQuotient
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -25,7 +26,7 @@ theorem exists_isWitness_of_two_le_pRank (hS : Standing G) (hUC : rankThreeUC G)
   obtain ⟨P', M', hw'⟩ := rankThreeUC_iff.mp hUC q hq
   obtain ⟨g, hg⟩ := MulAction.IsPretransitive.exists_smul_eq (M := G) P' Q
   have hPQ : (Q : Subgroup G) = (P' : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-    rw [← sylow_conjugate_eq_map, hg]
+    rw [← sylow_smul_subgroup_eq, hg]
   have hcw : IsCoreWitness q (Q : Subgroup G) (M'.map (MulAut.conj g).toMonoidHom) := by
     have h := hw'.isCoreWitness.map hqp.one_lt (MulAut.conj g)
     rwa [← hPQ] at h

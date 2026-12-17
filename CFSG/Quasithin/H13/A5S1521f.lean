@@ -179,7 +179,7 @@ theorem chief_eq_canonical (hZ : Subgroup.center ↥P.K = ⊥) {U1 U2 : Subgroup
       J = U2 ∨ J = U1) (hDU1 : P.D ≤ U1) :
     U1 = commSubOf ⊤ (P.K.map P.ρ) ∧ U2 = U1 ⊓ fixV (P.K.map P.ρ) := by
   have hKstab : ∀ k ∈ P.K, P.ρ k ∈ stabSub U1 := fun k hk =>
-    le_stabSub_of_maps (X := Subgroup.zpowers (P.ρ k)) (by
+    RonanD34.leStab_of_inv (X := Subgroup.zpowers (P.ρ k)) (by
       intro x hx u hu
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
       rw [← map_zpow]

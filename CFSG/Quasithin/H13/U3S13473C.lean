@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.U3S13473B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,7 +39,7 @@ theorem s1347_Y_triple (hedge : GoldschmidtEdgeBoundS3) (S : A6.Setting134 G T L
       ¬ (L₁Of L (fsuV1 T V) ⊔ T) ⊔ (Y₂ ⊔ T) ≤ normalizer (L : Set G) := by
   obtain ⟨h3₁, -, hq₁⟩ := s134_L1T_a6 S he
   have hTK : T ≤ normalizer (L₁Of L (fsuV1 T V) : Set G) := s134_T_le_normalizer_L1 S
-  have h31 : T.relIndex (L₁Of L (fsuV1 T V) ⊔ T) = 3 := by rw [relIndex_sup_eq hTK, h3₁]
+  have h31 : T.relIndex (L₁Of L (fsuV1 T V) ⊔ T) = 3 := by rw [burnsideF429_relIndex_sup hTK, h3₁]
   have hL1M : L₁Of L (fsuV1 T V) ⊔ T ≤ normalizer (L : Set G) :=
     sup_le (((oTwoRes_le _).trans inf_le_left).trans le_normalizer) S.T_le_NL
   have hinf : (L₁Of L (fsuV1 T V) ⊔ T) ⊓ (Y₂ ⊔ T) = T :=
@@ -95,7 +97,7 @@ theorem s1347_iii_cyclic (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hred := s1347_reduced S hH₀
   have hQT : pCoreOf 2 (H₁ ⊔ H₂) ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (A5.isSylowTwoOf_of_le S.h13.sylow hH₀.1)
+    F53Push.pCoreOf_le_of_sylow (A5.isSylowTwoOf_of_le S.h13.sylow hH₀.1)
   have hinf : Y₂ ⊓ T = Y₂ ⊓ centralizer (v0Of T H₁ H₂ : Set G) := by
     refine le_antisymm (le_inf inf_le_left hY₂T) fun y hy => ⟨hy.1, ?_⟩
     have h1 : y ∈ (H₁ ⊔ H₂) ⊓ centralizer (v0Of T H₁ H₂ : Set G) := ⟨hY₂H hy.1, hy.2⟩
@@ -105,12 +107,12 @@ theorem s1347_iii_cyclic (S : A6.Setting134 G T L V) {H₁ H₂ : Subgroup G}
     rw [hinf]
     intro g hg
     exact mem_normalizer_inf_of (le_normalizer hg)
-      (mem_normalizer_centralizer_of_mem (hred.2.1 (hY₂H hg)))
+      (mem_normalizer_centralizer_of_mem_normalizer (hred.2.1 (hY₂H hg)))
   have hbot : Y₂ ⊓ T = ⊥ := by
     rw [eq_bot_iff, ← hO]
     exact le_pCoreOf_of_le_normalizer 2 inf_le_left hN (S.h13.sylow.1.to_le inf_le_right)
   have hcard : Nat.card ↥Y₂ = 3 := by
-    rw [← h3, relIndex_sup_eq hTN, hbot, relIndex_bot_left]
+    rw [← h3, burnsideF429_relIndex_sup hTN, hbot, relIndex_bot_left]
   exact isCyclic_of_prime_card hcard
 
 theorem e45_ne : e45 ≠ 1 ∧ e45 ≠ G6.allOnes 6 := by decide
@@ -136,10 +138,10 @@ theorem s1347_Y_cent (h139 : A6.Stmt13_3_9) (S : A6.Setting134 G T L V)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hred : IsTwoReducedIn Y (VZ T Y) :=
     C1GN.isTwoReducedIn_VZ (s134_charTwo_of_inH S hY) (A5.isSylowTwoOf_of_le S.h13.sylow hY.1)
-  refine ⟨hred, le_antisymm ?_ (le_inf (pCoreOf_le 2 Y) (pCoreOf_le_centralizer_of_reduced' hred))⟩
+  refine ⟨hred, le_antisymm ?_ (le_inf (pCoreOf_le 2 Y) (pCoreOf_le_centralizer_of_reduced hred))⟩
   have hCN : Y ≤ normalizer ((Y ⊓ centralizer (VZ T Y : Set G) : Subgroup G) : Set G) :=
     fun g hg =>
-      mem_normalizer_inf_of (le_normalizer hg) (mem_normalizer_centralizer_of_mem (hred.2.1 hg))
+      mem_normalizer_inf_of (le_normalizer hg) (mem_normalizer_centralizer_of_mem_normalizer (hred.2.1 hg))
   have hYN : Y ≤ normalizer (oTwoRes (Y ⊓ centralizer (VZ T Y : Set G)) : Set G) :=
     hCN.trans (normalizer_le_normalizer_oTwoRes _)
   have hvV1 := s134_e45_mem_V1 S
@@ -159,7 +161,7 @@ theorem s1347_Y_cent (h139 : A6.Stmt13_3_9) (S : A6.Setting134 G T L V)
   rcases h139 G T L V Y _ _ S.h13 S.irr (s134_isA6On S) hY hYM (S14.oTwoRes_idem _)
       ((oTwoRes_le _).trans inf_le_left) hYN hvV1 (s134_e45_not_mem_centralizer S) hCle with
     hbot | ⟨-, hL1, -⟩
-  · exact le_pCoreOf_of_le_normalizer 2 inf_le_left hCN (isPGroup_of_oTwoRes_eq_bot hbot)
+  · exact le_pCoreOf_of_le_normalizer 2 inf_le_left hCN (A5.isPGroup_of_oTwoRes_eq_bot hbot)
   · exfalso
     obtain ⟨h3, hO, -⟩ := s134_L1T_a6 S he
     have hYL : Y₂ ≤ normalizer (L₁Of L (fsuV1 T V) : Set G) := by

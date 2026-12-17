@@ -57,7 +57,7 @@ theorem weylIrred_of_index_dvd_two
       have h2 : TableBExc.torusAct τ p (simple τ i)
             (TableBExc.torusAct τ p (simple τ i) (Multiplicative.toAdd s)) =
           Multiplicative.toAdd s := by
-        rw [← TableBExc.torusAct_mul, simple_mul_simple_self, TableBExc.torusAct_one]
+        rw [← TableBExc.torusAct_mul, GGK0LC.KacPt.lk0xlcrefl_simple_mul_self, TableBExc.torusAct_one]
       have h3 := hm i (TableBExc.torusAct τ p (simple τ i) (Multiplicative.toAdd s))
       rw [h2, ofAdd_toAdd s] at h3
       have h4 : m i * ι (Multiplicative.ofAdd
@@ -73,7 +73,7 @@ theorem weylIrred_of_index_dvd_two
     · exact absurd h hbot
     · exact h
   · obtain ⟨γ, hγN, hγJ⟩ := by
-      simpa only [_root_.IsConcreteLE.le_iff, not_forall, not_imp] using hNJ
+      simpa only [_root_.IsMemLE.le_iff_mem_imp_mem, not_forall, not_imp] using hNJ
     have hJindex : J.index = 2 := by
       rcases hJcases with h1 | h2
       · exfalso
@@ -506,7 +506,7 @@ private theorem exists_fixedGroup_of_langData
     exact hconj_fixed (simple Tag.E7 i)
   have hXFix : X ≤ Fix := sup_le hJFix hClFix
   have hXC : X ≤ adjointGroup .E7 L :=
-    hXM.trans (map_baseChangeGL_adjointGroup_le M.subtype)
+    hXM.trans (TauCetiBridge.BigCell.map_baseChangeGL_adjointGroup_le M.subtype)
   have hXF : ∀ y ∈ X, Units.map (entrywiseHom Fr) y = y := fun y hy => hXFix hy
   have hrel := (CFSG.RankThree.PartOne.KE.finite_fixed_subgroup_rational_perfect
     (τ := Tag.E7) (K := K) (L := L) 2 (Or.inr (Or.inl ⟨rfl, rfl⟩)) Fr hFr X hXC hXF).1

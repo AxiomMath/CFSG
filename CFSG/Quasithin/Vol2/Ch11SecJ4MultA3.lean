@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecJ4MultA2
 public import CFSG.Quasithin.Vol2.Ch11SecS12ZQ
 public import CFSG.Sporadic.J4
 public import CFSG.Sporadic.Mathieu.M24
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,20 +19,6 @@ open scoped commutatorElement
 @[expose] def J4LocalM24 : Prop :=
   ∃ (H : Subgroup (Spor .J4)) (φ : H →* CFSG.Blueprint.NativeSporadic.M24),
     Function.Surjective φ ∧ IsPGroup 2 φ.ker ∧ ¬ 3 ∣ H.index
-
-theorem isPerfect_of_isSimpleGroup {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : Group.IsPerfect G := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with hc | hc
-  · exfalso
-    have hcomm : ∀ a b : G, a * b = b * a := fun a b => by
-      have hmem : ⁅a, b⁆ ∈ commutator G :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-      rw [hc, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-      exact hmem
-    have : IsMulCommutative G := ⟨⟨hcomm⟩⟩
-    exact h ((Group.is_simple_iff_prime_card (α := G)).1 inferInstance)
-  · exact hc
 
 theorem isPerfect_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     [Group.IsPerfect G] : Group.IsPerfect H :=
@@ -49,7 +36,7 @@ theorem factJ4Multiplier_of_mulEquiv (e : CFSG.Blueprint.NativeSporadic.J4 ≃* 
   have : Finite (Spor .J4) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have := CFSG.Sporadic.J4.isSimpleGroup_J4
   have : Group.IsPerfect CFSG.Blueprint.NativeSporadic.J4 :=
-    isPerfect_of_isSimpleGroup fun h => by
+    isPerfect_of_isSimpleGroup_of_not_prime fun h => by
       have h2 := h.eq_one_or_self_of_dvd 2 (by rw [hcard₀]; norm_num)
       rw [hcard₀] at h2
       omega
@@ -58,7 +45,7 @@ theorem factJ4Multiplier_of_mulEquiv (e : CFSG.Blueprint.NativeSporadic.J4 ≃* 
   have := CFSG.Sporadic.Mathieu.fam_m24_simplicity.2.2
   have hcM := CFSG.Sporadic.Mathieu.card_M24
   have : Group.IsPerfect CFSG.Blueprint.NativeSporadic.M24 :=
-    isPerfect_of_isSimpleGroup fun h => by
+    isPerfect_of_isSimpleGroup_of_not_prime fun h => by
       have h2 := h.eq_one_or_self_of_dvd 2 (by rw [hcM]; norm_num)
       rw [hcM] at h2
       omega

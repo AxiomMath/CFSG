@@ -3,6 +3,7 @@ module
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 public import CFSG.RankThree.PartOne.N143.Hessian
 public import CFSG.RankThree.PartOne.N143.QEqual
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.RankThree.PartOne.N143
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {A : Subgroup G}
-
-theorem JGood.torusImage_le {c : G} {J : Subgroup G} (h : JGood p A c J) :
-    torusImage A J ≤ reflectionGroup p A := by
-  rw [h.facts12.three.1]
-  exact Subgroup.closure_mono Set.inter_subset_left
 
 theorem JGood.reflection_inv {c : G} {J : Subgroup G} (h : JGood p A c J) {s : MulAut A}
     (hs : s ∈ reflectionSet p A) (hsJ : s ∈ torusImage A J) {x : MulAut A}
@@ -80,7 +76,7 @@ theorem exists_z (hJ : JFacts) {c : G} {L : Subgroup G} (hctx : HessCtx p A c L)
     calc xs = xs ^ 3 * (xs * xs)⁻¹ := by group
       _ = 1 := by rw [hxs3, h3]; simp
   obtain ⟨g', hg'P, hg'⟩ := hspec.heis xs hxsP hxsZ
-  obtain ⟨g, hgW, hgg⟩ := WeylIso.exists_lift
+  obtain ⟨g, hgW, hgg⟩ := Sec1322.exists_lift
     (WeylIso.closure_le_weyl (hspec.P_le hg'P))
   set y : G := g * x0 * g⁻¹ with hy
   have hyW : y ∈ Subgroup.normalizer (A : Set G) :=
@@ -146,7 +142,7 @@ theorem exists_z (hJ : JFacts) {c : G} {L : Subgroup G} (hctx : HessCtx p A c L)
     rw [hA1] at ha
     have hcommA : ∀ u ∈ Subgroup.zpowers c1, ∀ t ∈ Tof A L, u * t = t * u := fun u hu t ht =>
       Sec12Three.mul_comm_of_mem_A h1.hyp (Subgroup.zpowers_le.2 hc1A hu) (Tof_le A L ht)
-    obtain ⟨u, hu, t, ht, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute hcommA ha
+    obtain ⟨u, hu, t, ht, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommA ha
     have hu' : z0 * u * z0⁻¹ = u ^ k := by
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
       rw [← conj_zpow, hz0c, ← zpow_natCast c1 k, ← zpow_mul, ← zpow_natCast (c1 ^ i) k,

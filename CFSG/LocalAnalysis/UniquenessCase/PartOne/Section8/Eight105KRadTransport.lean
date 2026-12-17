@@ -9,6 +9,7 @@ import CFSG.GroupTheory.OddKernelImage
 import CFSG.LocalAnalysis.ComponentInitial.CentralCoverSylow
 import CFSG.LocalAnalysis.UniquenessCase.UC1K43Q8
 public import CFSG.LocalAnalysis.ComponentClassification.OddKernelNormalizers
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,8 +58,8 @@ private theorem map_centralizer_of_card_three (ρ : G →* X) (hρ : Function.Su
   have hq := isCentralPQuot_three ρ hρ hker hcop
   have hBmap : B.map ρ = Subgroup.zpowers (ρ β) := by
     rw [hBz, MonoidHom.map_zpowers]
-  rw [hBmap, hBz, CFSG.GroupTheory.centralizer_zpowers_eq β,
-    CFSG.GroupTheory.centralizer_zpowers_eq (ρ β), hq.map_centralizer hβ3]
+  rw [hBmap, hBz, ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq β,
+    ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq (ρ β), hq.map_centralizer hβ3]
 
 omit [Finite X] in
 private theorem map_pCoreOf_of_central (ρ : G →* X) (hρ : Function.Surjective ρ)
@@ -81,7 +82,7 @@ private theorem eq_bot_of_map_eq_bot_of_isPGroup (ρ : G →* X)
     (h : P.map ρ = ⊥) : P = ⊥ := by
   have hle : P ≤ ρ.ker := (Subgroup.map_eq_bot_iff P).mp h
   have hdis : P ⊓ ρ.ker = ⊥ :=
-    CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hP hodd
+    RankThree.OddKernel.inf_eq_bot_of_odd hP hodd
   rwa [inf_eq_left.mpr hle] at hdis
 
 private theorem exists_pow_mul_inv_eq_of_isPGroup {U : Type*} [Group U] {q z : U}
@@ -160,8 +161,8 @@ theorem kOf8103_map_of_central (ρ : G →* X) (hρ : Function.Surjective ρ)
     rw [hBz, MonoidHom.map_zpowers]
   have hcen : Subgroup.centralizer ((B.map ρ : Subgroup X) : Set X) =
       (Subgroup.centralizer ((B : Subgroup G) : Set G)).map ρ := by
-    rw [hBmap, hBz, CFSG.GroupTheory.centralizer_zpowers_eq β,
-      CFSG.GroupTheory.centralizer_zpowers_eq (ρ β), hq.map_centralizer hβ3]
+    rw [hBmap, hBz, ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq β,
+      ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq (ρ β), hq.map_centralizer hβ3]
   have hY : ⊤ ⊓ Subgroup.centralizer ((B.map ρ : Subgroup X) : Set X) =
       (⊤ ⊓ Subgroup.centralizer ((B : Subgroup G) : Set G)).map ρ := by
     rw [top_inf_eq, top_inf_eq, hcen]

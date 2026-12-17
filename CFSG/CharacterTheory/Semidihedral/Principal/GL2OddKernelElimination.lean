@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.OddKernelGL2ScaledOrders
 public import CFSG.CharacterTheory.Semidihedral.Principal.QuaternionCosetSixteenBound
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderFifteen.SixteenCharacters
+import CFSG.Mathlib.RingTheory.Complex
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public section
 
@@ -89,7 +91,7 @@ theorem linear_label_mul {N : Type} [Group N] [Fintype N]
   show LinearMap.trace ℂ _ ((basisN.representation l).representation (x * y)) =
     LinearMap.trace ℂ _ ((basisN.representation l).representation x) *
       LinearMap.trace ℂ _ ((basisN.representation l).representation y)
-  rw [map_mul, RationalOddCharacter.trace_mul_of_finrank_eq_one hdim]
+  rw [map_mul, trace_mul_of_finrank_eq_one hdim]
 
 theorem eq_one_of_real_pow_odd {z : ℂ} {n : ℕ} (hn : Odd n) (hz : z ^ n = 1)
     (hreal : starRingEnd ℂ z = z) : z = 1 := by
@@ -122,7 +124,7 @@ theorem centralizes_of_cube_mem {C : Type} [Group C] [Fintype C] (N : Subgroup C
   let θ : basisN.index → N → ℂ := fun l => (basisN.representation l).character
   let τ : N → ℂ := fun u => ρ.character u
   let dataN : FiniteComplexRepresentation N := ⟨W, ρ.comp N.subtype⟩
-  choose m hm using characterPairing_basis_natural basisN dataN
+  choose m hm using CyclicInversion.character_pairing_nat basisN dataN
   have hm' : ∀ l, characterPairing τ (θ l) = m l := hm
   have hexp : ∀ u, τ u = ∑ l, (m l : ℂ) * θ l u := by
     intro u
@@ -406,9 +408,6 @@ theorem neg_one_mem_zpowers_quatHom (g : QuaternionGroup 2) (hg : g ≠ 1) :
 theorem quatHom_mem_K (g : QuaternionGroup 2) : quatHom g ∈ GL2ThreeStructure.K :=
   quatFun_det g
 
-theorem orderOf_V : orderOf GL2ThreeStructure.V = 3 :=
-  orderOf_eq_prime (by decide) (by decide)
-
 theorem card_quatHom_range : Nat.card quatHom.range = 8 := by
   rw [← Nat.card_congr (MonoidHom.ofInjective quatHom_injective).toEquiv,
     Nat.card_eq_fintype_card, QuaternionGroup.card]
@@ -433,7 +432,7 @@ theorem preimage_K_le_centralizer (habel : ∀ a ∈ π.ker, ∀ b ∈ π.ker, a
     · obtain ⟨c, hc⟩ := hπ GL2ThreeStructure.U
       refine ⟨c, hcM c ?_, hc⟩
       have h3 := pow_orderOf_eq_one GL2ThreeStructure.U
-      rw [GL2ScaledOrders.orderOf_U] at h3
+      rw [CFSG.Semidihedral.GL2ThreeStructure.U_order] at h3
       rw [MonoidHom.mem_ker, map_pow, hc, h3]
     · obtain ⟨c, hc⟩ := hπ GL2ThreeStructure.V
       refine ⟨c, hcM c ?_, hc⟩
@@ -473,7 +472,7 @@ theorem exists_quaternion_lift (hN : Odd (Nat.card π.ker)) (s : C) (hs : s * s 
   have hS₀card : Nat.card (S₀ : Subgroup P) = 8 := by
     rw [Sylow.card_eq_multiplicity, hPcard]
     have hN0 : Nat.card π.ker ≠ 0 := Nat.card_pos.ne'
-    rw [Nat.factorization_mul (by norm_num) hN0, Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) hN0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hN)
         (even_iff_two_dvd.mpr h)), add_zero]
     rw [show (8 : ℕ) = 2 ^ 3 by norm_num, Nat.Prime.factorization_pow Nat.prime_two]
@@ -556,7 +555,7 @@ theorem small_faithful_principal_character_eliminates_GL2_odd_kernel {G : Type} 
         (basis.representation j).vector :=
       (basis.representation j).representation.comp (Subgroup.centralizer ({t} : Set G)).subtype
     obtain ⟨F, hF, -⟩ := GL2PrincipalColumns.principal_section_formula ideal basis principal
-      hprincipal π hπ hN orderOf_a0 GL2ScaledOrders.orderOf_U GL2ScaledOrders.orderOf_C
+      hprincipal π hπ hN orderOf_a0 CFSG.Semidihedral.GL2ThreeStructure.U_order CFSG.Semidihedral.GL2ThreeStructure.C_order
       GL2ScaledOrders.C_not_mem_center j hj'
     have hπt' : π (GL2OddKernel.tC t) = -1 := hπt
     have htC : GL2OddKernel.tC t ∈ Subgroup.center (Subgroup.centralizer ({t} : Set G)) :=

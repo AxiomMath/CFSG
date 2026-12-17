@@ -15,33 +15,6 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem mem_right_conjugate_iff (H : Subgroup G) (x a : G) :
-    a ∈ rightConjugate H x ↔ x * a * x⁻¹ ∈ H := by
-  change a ∈ H.map (MulAut.conj x⁻¹).toMonoidHom ↔ _
-  rw [Subgroup.mem_map_equiv]
-  simp only [MulAut.conj_symm_apply, inv_inv]
-
-theorem local_embedding_right_conjugate [Finite G]
-    {H : Subgroup G} {z : G} (h : InvolutionPointLocalEmbedding H z) (x : G) :
-    InvolutionPointLocalEmbedding (rightConjugate H x) (rightConjugateElem z x) := by
-  let e := MulAut.conj x⁻¹
-  have hker : e.toMonoidHom.ker = ⊥ :=
-    (MonoidHom.ker_eq_bot_iff _).mpr e.injective
-  have hodd : Odd (Nat.card e.toMonoidHom.ker) := by
-    rw [hker, Subgroup.card_bot]
-    decide
-  have hproper : H.map e.toMonoidHom ≠ ⊤ := by
-    intro htop
-    apply h.proper
-    apply top_unique
-    intro a _
-    have he : e a ∈ H.map e.toMonoidHom := by rw [htop]; exact Subgroup.mem_top _
-    rw [Subgroup.mem_map_equiv] at he
-    simpa only [MulEquiv.symm_apply_apply] using he
-  simpa only [e, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv, rightConjugateElem,
-    rightConjugate, Subgroup.conjBy]
-    using local_involution_point_embedding_image e.toMonoidHom e.surjective hodd h hproper
-
 theorem central_sylow_right_conjugate [Finite G]
     (S : Sylow 2 G) {z : G} (hzS : z ∈ (S : Subgroup G))
     (hzcenter : (⟨z, hzS⟩ : (S : Subgroup G)) ∈ Subgroup.center (S : Subgroup G))
@@ -92,7 +65,7 @@ theorem rebaseRightCoset_translate (H : Subgroup G) (x : G)
     (omega : rightCosetSpace (rightConjugate H x)) (g : G) :
     rebaseRightCoset H x (rightCosetTranslate (rightConjugate H x) omega g) =
       rightCosetTranslate H (rebaseRightCoset H x omega) g := by
-  refine Quotient.inductionOn' omega fun a => ?_
+  refine Quotient.inductionOn omega fun a => ?_
   change rightCosetMk H (x * (a * g)) = rightCosetMk H ((x * a) * g)
   rw [mul_assoc]
 

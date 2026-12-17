@@ -24,16 +24,6 @@ theorem charP_two (hq : ℓ ^ f = 2) : CharP K 2 := by
   subst hℓ
   exact h.charP
 
-theorem pow_three_eq_one (hq : ℓ ^ f = 2) {a : K} (ha : a ≠ 0) : a ^ 3 = 1 := by
-  have := h.finite
-  have := Fintype.ofFinite K
-  have h4 : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card]; exact card_eq_four h hq
-  have : a ^ 4 = a := by simpa [h4] using FiniteField.pow_card a
-  have : a * (a ^ 3 - 1) = 0 := by linear_combination this
-  rcases mul_eq_zero.1 this with h1 | h1
-  · exact absurd h1 ha
-  · exact sub_eq_zero.1 h1
-
 theorem bar_eq_sq (hq : ℓ ^ f = 2) (a : K) : h.bar a = a ^ 2 := by
   rw [UnitaryFieldData.bar_apply, hq]
 
@@ -44,7 +34,7 @@ theorem norm_eq_zero_or_one (hq : ℓ ^ f = 2) (a : K) :
     (a = 0 ∧ h.norm a = 0) ∨ (a ≠ 0 ∧ h.norm a = 1) := by
   by_cases ha : a = 0
   · left; exact ⟨ha, by rw [norm_eq_cube h hq, ha]; norm_num⟩
-  · right; exact ⟨ha, by rw [norm_eq_cube h hq]; exact pow_three_eq_one h hq ha⟩
+  · right; exact ⟨ha, by rw [norm_eq_cube h hq]; exact LieType.SeitzGeneration.cube_eq_one_of_two h hq ha⟩
 
 
 theorem idForm_sum_basis {b : Fin n → Fin n → K} (hb : IsOrthonormalFamily h b) (α β : Fin n → K) :
@@ -247,7 +237,7 @@ theorem diag_of_coprime_commutators {G : Type*} (hq : ℓ ^ f = 2) (hn : 2 ≤ n
       exact smul_right_injective _ (mul_ne_zero (ha l) (hτ0 _)) h2
     have hW3 : W ^ 3 = 1 := by
       apply Units.ext
-      apply Matrix.toLin'.injective
+      apply Matrix.mulVecLin_injective
       apply b.ext
       intro k
       obtain ⟨l, rfl⟩ := hπsurj k
@@ -263,7 +253,7 @@ theorem diag_of_coprime_commutators {G : Type*} (hq : ℓ ^ f = 2) (hn : 2 ≤ n
         congr 1
         ring
       have e2 := key _ _ (hWb l)
-      rw [Units.val_pow_eq_pow_val, pow_three', Matrix.toLin'_apply, Matrix.toLin'_apply,
+      rw [Units.val_pow_eq_pow_val, pow_three', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
         ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
       rw [e2, hr, one_smul]
       simp

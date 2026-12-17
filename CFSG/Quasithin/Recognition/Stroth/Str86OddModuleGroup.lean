@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3g316Red
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -116,7 +117,7 @@ theorem isChiefStep_commutator_of_count_one {H U X : Subgroup G} (hU : IsPGroup 
     exact Subgroup.le_normalizer_iff_commutator_le_right.mp hHU
   have hKX : ⁅U, H⁆ ≤ X := hKU.trans hUX
   have hHK : H ≤ Subgroup.normalizer ((⁅U, H⁆ : Subgroup G) : Set G) :=
-    CFSG.Quasithin.D14.le_normalizer_commutator hHU Subgroup.le_normalizer
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hHU Subgroup.le_normalizer
   obtain ⟨K₀, L₀, hstep₀, -, -⟩ :=
     CFSG.Quasithin.D14.exists_chiefStep_of_one hU (hUX.trans hXH) hchief rfl
   have hU_ne : U ≠ ⊥ := bot_lt_iff_ne_bot.mp

@@ -3,6 +3,7 @@ module
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.CentData
 public import Mathlib.GroupTheory.NoncommCoprod
 import CFSG.RankThree.PartTwo.Sec21.Hering233iSL2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,7 +14,7 @@ open Subgroup
 theorem sl5_eq_one_or_neg_one_of_mul_self {x : SL5} (hx : x * x = 1) : x = 1 ∨ x = -1 := by
   have h2 : (2 : ZMod 5) ≠ 0 := by decide
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  exact CFSG.RankThree.PartTwo.Sec21.Hering233i.sl2_eq_one_or_neg_one_of_mul_self h2 hx
+  exact sl2_eq_one_or_neg_one_of_mul_self h2 hx
 
 theorem sl5_inv_neg_one : (-1 : SL5)⁻¹ = -1 :=
   inv_eq_of_mul_eq_one_right (by rw [neg_mul_neg, one_mul])
@@ -23,22 +24,6 @@ theorem sl5_neg_one_ne_one : (-1 : SL5) ≠ 1 := by decide
 section CentralProduct
 
 variable {G : Type*} [Group G] {t : G}
-
-theorem mem_zpowers_of_orderOf_eq_two (ht : orderOf t = 2) {g : G} :
-    g ∈ zpowers t ↔ g = 1 ∨ g = t := by
-  refine ⟨fun hg => ?_, ?_⟩
-  · obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
-    rw [← zpow_mod_orderOf, ht]
-    have h0 : 0 ≤ k % ((2 : ℕ) : ℤ) := Int.emod_nonneg _ (by norm_num)
-    have h2 : k % ((2 : ℕ) : ℤ) < 2 := Int.emod_lt_of_pos _ (by norm_num)
-    rcases (by omega : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1) with h | h
-    · left
-      rw [h, zpow_zero]
-    · right
-      rw [h, zpow_one]
-  · rintro (rfl | rfl)
-    · exact one_mem _
-    · exact mem_zpowers _
 
 theorem eq_apply_neg_one {i : SL5 →* G} (hinj : Function.Injective i) (ht : orderOf t = 2)
     (hti : t ∈ i.range) : t = i (-1) := by
@@ -69,7 +54,7 @@ theorem i1_eq_i2_iff {x y : SL5} : i1 x = i2 y ↔ (x = 1 ∧ y = 1) ∨ (x = -1
   constructor
   · intro h
     have hmem : i1 x ∈ zpowers t := hmeet ▸ mem_inf.mpr ⟨⟨x, rfl⟩, ⟨y, h.symm⟩⟩
-    rcases (mem_zpowers_of_orderOf_eq_two ht).mp hmem with h1 | h1
+    rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two ht).mp hmem with h1 | h1
     · have hx : x = 1 := inj1 (by rw [h1, map_one])
       have hy : y = 1 := inj2 (by rw [← h, h1, map_one])
       exact Or.inl ⟨hx, hy⟩

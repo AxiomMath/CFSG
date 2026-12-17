@@ -31,12 +31,12 @@ private theorem isThreeCycle_of_orderOf_three_commute_five {σ κ : Perm (Fin 9)
     · exact h
   obtain ⟨m, hm⟩ : ∃ m, σ.cycleType = Multiset.replicate m 3 :=
     ⟨_, Multiset.eq_replicate_card.mpr hall⟩
-  have hsum : m * 3 = σ.support.card := by
+  have hsum : m * 3 = σ.supportFinset.card := by
     have h := Equiv.Perm.sum_cycleType σ
     simp only [hm, Multiset.sum_replicate, smul_eq_mul] at h
     exact h
   have hm3 : m ≤ 3 := by
-    have h := Finset.card_le_univ σ.support
+    have h := Finset.card_le_univ σ.supportFinset
     rw [Fintype.card_fin] at h
     omega
   have hm1 : 1 ≤ m := by
@@ -60,8 +60,8 @@ private theorem isThreeCycle_of_orderOf_three_commute_five {σ κ : Perm (Fin 9)
 
 private lemma isThreeCycle_a9T0 : IsThreeCycle (a9fT0 : Perm (Fin 9)) := by
   show IsThreeCycle (List.formPerm [(0 : Fin 9), 1, 2])
-  rw [← card_support_eq_three_iff,
-    List.support_formPerm_of_nodup [(0 : Fin 9), 1, 2] (by decide) (by simp)]
+  rw [← card_supportFinset_eq_three_iff,
+    List.supportFinset_formPerm_of_nodup [(0 : Fin 9), 1, 2] (by decide) (by simp)]
   decide
 
 theorem isThreeCycle_of_commute_order_five {x y : alternatingGroup (Fin 9)} (hx3 : x ^ 3 = 1)

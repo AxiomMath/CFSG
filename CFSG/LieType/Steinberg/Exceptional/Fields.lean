@@ -38,3 +38,14 @@ abbrev twistedE6Datum : CFSG.LieType.Universal.UniversalRootDatum (twistedE6Grou
   twistedDatum (GaloisField p (2 * f)) (frobQ p f)
 
 end CFSG.LieType.Steinberg.Exceptional
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.Y10F.ExcTwE6One.SplitCentralizer
+open CFSG
+open CFSG.LieType.Steinberg.Exceptional
+
+public theorem frobQ_two_pow {f : ℕ} (c : GaloisField 2 (2 * f)) :
+    frobQ 2 f c = c ^ 2 ^ f := frobQ_apply 2 f c
+
+end CFSG.LocalAnalysis.GLTheoremA.Y10F.ExcTwE6One.SplitCentralizer

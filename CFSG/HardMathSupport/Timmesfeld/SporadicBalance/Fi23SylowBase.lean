@@ -3,6 +3,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23Three
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi23ThreeInputs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 @[expose] public section
 
@@ -87,7 +88,7 @@ variable {G : Array Table} {P : Array (ℕ × ℕ)} {img : Array ℕ}
 theorem img_spec (hG : ∀ j < G.size, Rep 31671 G[j]! (qG j)) (htree : qTreeOK G P img N = true) :
     ∀ i < N, ∀ t < 6, img[6 * i + t]! = idx 31671 (tabElt qG P i) t := by
   unfold qTreeOK at htree
-  rw [Bool.and_eq_true, allIn_eq_true, allIn_eq_true] at htree
+  rw [Bool.and_eq_true, KS.PK.mth_allIn_iff, KS.PK.mth_allIn_iff] at htree
   obtain ⟨h0, h1⟩ := htree
   intro i
   induction i using Nat.strong_induction_on with
@@ -101,7 +102,7 @@ theorem img_spec (hG : ∀ j < G.size, Rep 31671 G[j]! (qG j)) (htree : qTreeOK 
     · have hc := h1 i hpos hi
       simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
       obtain ⟨⟨hp, hj⟩, hc⟩ := hc
-      rw [allIn_eq_true] at hc
+      rw [KS.PK.mth_allIn_iff] at hc
       have e := hc t (Nat.zero_le _) ht
       rw [beq_iff_eq] at e
       rw [e, ih _ hp (by omega) t ht, tabElt_succ qG P hp, idx_mul]
@@ -111,7 +112,7 @@ theorem qActPt_spec (hG : ∀ j < G.size, Rep 31671 G[j]! (qG j))
     (htree : qTreeOK G P img N = true) :
     ∀ r < N, ∀ x < 31671, qActPt P G r x = idx 31671 (tabElt qG P r) x := by
   unfold qTreeOK at htree
-  rw [Bool.and_eq_true, allIn_eq_true, allIn_eq_true] at htree
+  rw [Bool.and_eq_true, KS.PK.mth_allIn_iff, KS.PK.mth_allIn_iff] at htree
   obtain ⟨-, h1⟩ := htree
   intro r
   induction r using Nat.strong_induction_on with
@@ -141,38 +142,31 @@ theorem tabData_of {L : Array (Array ℕ)} {H : Std.HashMap (UInt64 × UInt64) �
   have hspec := img_spec hG htree
   refine ⟨fun i hi0 hi => ?_, fun j hj i hi => ?_, fun i hi k hk he => ?_⟩
   · unfold qTreeOK at htree
-    rw [Bool.and_eq_true, allIn_eq_true, allIn_eq_true] at htree
+    rw [Bool.and_eq_true, KS.PK.mth_allIn_iff, KS.PK.mth_allIn_iff] at htree
     have hc := htree.2 i hi0 hi
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
     exact ⟨hc.1.1, hsize ▸ hc.1.2⟩
   · unfold qLeftOK at hleft
-    rw [allIn_eq_true] at hleft
+    rw [KS.PK.mth_allIn_iff] at hleft
     have hc := hleft j (Nat.zero_le _) (by omega)
-    rw [allIn_eq_true] at hc
+    rw [KS.PK.mth_allIn_iff] at hc
     have hc' := hc i (Nat.zero_le _) hi
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hc'
     obtain ⟨hlt, hc'⟩ := hc'
-    rw [allIn_eq_true] at hc'
+    rw [KS.PK.mth_allIn_iff] at hc'
     refine ⟨hlt, eq_of_base fun t ht => ?_⟩
     have e := hc' t (Nat.zero_le _) ht
     rw [beq_iff_eq, hspec _ hlt t ht, hspec i hi t ht] at e
     rw [idx_mul, e]
     exact (hG j (by omega) _ (idx_lt _ (by omega))).symm
   · unfold qInjOK at hinj
-    rw [allIn_eq_true] at hinj
+    rw [KS.PK.mth_allIn_iff] at hinj
     have hi' := hinj i (Nat.zero_le _) hi
     have hk' := hinj k (Nat.zero_le _) hk
     rw [beq_iff_eq] at hi' hk'
     have hkey : qKeyAt img (6 * i) = qKeyAt img (6 * k) :=
       qKeyAt_congr fun t ht => by rw [hspec i hi t ht, hspec k hk t ht, he]
     rw [← hi', ← hk', hkey]
-
-theorem factorization_three_pow_mul (k m : ℕ) (hm : ¬ 3 ∣ m) :
-    (3 ^ k * m).factorization 3 = k := by
-  have hm0 : m ≠ 0 := by rintro rfl; exact hm (dvd_zero 3)
-  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 
 theorem exists_sylow_of {L : Array (Array ℕ)} (hT : TabData qG P L qN 3) :
     ∃ T : Sylow 3 CFSG.Sporadic.Fi23.J, ∀ x, x ∈ (T : Subgroup CFSG.Sporadic.Fi23.J) ↔ ∃ i < qN, tabElt qG P i = x := by
@@ -205,7 +199,7 @@ theorem fixed_of_mem {L : Array (Array ℕ)} {lab wit rep : Array ℕ}
       rw [tabElt_zero, ← e2, ← e1, ← hpow, pow_three', mul_assoc]
     exact hT.inj _ hl2 0 (by unfold qN; omega) this
   unfold qClassOK at hclass
-  rw [allIn_eq_true] at hclass
+  rw [KS.PK.mth_allIn_iff] at hclass
   have hc := hclass i (Nat.zero_le _) hi
   simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, Bool.and_eq_true,
     decide_eq_true_eq] at hc
@@ -221,7 +215,7 @@ theorem fixed_of_mem {L : Array (Array ℕ)} {lab wit rep : Array ℕ}
     have e3 : tabElt qG P w * tabElt qG P i = tabElt qG P r * tabElt qG P w := by
       rw [e1, e2]
     unfold qFixOK at hfix
-    rw [allIn_eq_true] at hfix
+    rw [KS.PK.mth_allIn_iff] at hfix
     have hf := hfix l (Nat.zero_le _) hl
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hf
     obtain ⟨hx, hxe⟩ := hf

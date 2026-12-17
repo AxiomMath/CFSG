@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GFldSympMark
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GU64Glue
 import CFSG.LocalAnalysis.GLTheoremA.PartI.Transfer
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GField
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,20 +17,6 @@ open CFSG.Open CFSG.Open.StatedAPI CFSG.Assembly CFSG.Yardstones.Md0ec50421ce4
   CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.LocalAnalysis.GLTheoremA.Y10GField (InnDiagKind)
-
-private theorem i167CS_data_aux1 {K : Type} [Field K] [Finite K] {N : ℕ}
-    (_hN : 1 ≤ N) (hcard : Nat.card K = 2 ^ N) : (2 : K) = 0 := by
-  have := Fintype.ofFinite K
-  obtain ⟨q, hq, k, hqp, hqcard⟩ := FiniteField.card' K
-  have hc2 := hcard
-  rw [Nat.card_eq_fintype_card, hqcard] at hc2
-  have hdvd : q ∣ 2 ^ N := by
-    rw [← hc2]
-    exact dvd_pow_self q (PNat.ne_zero k)
-  have hq2 : q = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hqp Nat.prime_two).mp (hqp.dvd_of_dvd_pow hdvd)
-  subst hq2
-  exact_mod_cast CharP.cast_eq_zero K 2
 
 private theorem i167CS_data_aux2 {S : Type} [Group S] {K : Type} [Field K] [Finite K]
     {m p : ℕ} {α : MulAut S} (hcen : Subgroup.center S = ⊥) (hαp : α ^ p = 1)
@@ -99,7 +86,7 @@ private theorem i167CS_data_aux3 {S : Type} [Group S] [Finite S] {labK : GLALabe
       have : 1 < Nat.card K := Finite.one_lt_card
       omega
     · exact h0
-  have h2 : (2 : K) = 0 := i167CS_data_aux1 hn hcard'
+  have h2 : (2 : K) = 0 := sfm4_two_eq_zero hn hcard'
   obtain ⟨x, hxp, hx1, hMEq⟩ := i167CS_data_aux2 hcen hαp hα1 h2 hαu
   have hJ' : GLAPComponent p (fixSubgroup (MulAut.conj (proj labK.rank K x)))
       (J.map e.toMonoidHom) := by

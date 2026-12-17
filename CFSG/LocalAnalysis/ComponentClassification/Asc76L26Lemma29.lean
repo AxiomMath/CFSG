@@ -6,6 +6,11 @@ public import CFSG.GroupTheory.ThompsonAxB
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -15,30 +20,6 @@ open Subgroup CFSG.ComponentClassification.AS76b
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem inf_eq_bot_of_odd_of_isPGroup [Finite G] {X Y : Subgroup G} (hX : Odd (Nat.card X))
-    (hY : IsPGroup 2 Y) : X ⊓ Y = ⊥ := by
-  rw [← disjoint_iff]
-  apply Subgroup.disjoint_of_coprime_natCard
-  obtain ⟨k, hk⟩ := hY.exists_card_eq
-  rw [hk]
-  exact Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hX)
-
-theorem mem_normalizer_of_commute {U : Subgroup G} {c : G} (hc : ∀ u ∈ U, u * c = c * u) :
-    c ∈ normalizer (U : Set G) := by
-  rw [mem_normalizer_iff]
-  intro u
-  constructor
-  · intro hu
-    have : c * u * c⁻¹ = u := by rw [← hc u hu]; group
-    rw [this]; exact hu
-  · intro hu
-    have h := hc _ hu
-    have : u = c * u * c⁻¹ := by
-      calc u = c⁻¹ * ((c * u * c⁻¹) * c) := by group
-        _ = c⁻¹ * (c * (c * u * c⁻¹)) := by rw [h]
-        _ = c * u * c⁻¹ := by group
-    rw [this]; exact hu
 
 theorem commutatorElement_mem_inf {X Y : Subgroup G} {x y : G} (hx : x ∈ X) (hy : y ∈ Y)
     (hxY : x ∈ normalizer (Y : Set G)) (hyX : y ∈ normalizer (X : Set G)) :
@@ -69,15 +50,15 @@ theorem eq_bot_of_oddCore_eq_bot [Finite G] (hO : CFSG.Assembly.oddCore G = ⊥)
   set P := CFSG.pCore 2 G with hPdef
   have hP : IsPGroup 2 P := CFSG.pCore_isPGroup (p := 2) (G := G)
   have hUX : U ≤ normalizer (X : Set G) := le_normalizer.trans hNX
-  have hXU : X ⊓ U = ⊥ := inf_eq_bot_of_odd_of_isPGroup hX hU
-  have hXP : X ⊓ P = ⊥ := inf_eq_bot_of_odd_of_isPGroup hX hP
+  have hXU : X ⊓ U = ⊥ := LargeExtraspecial.S4.inf_eq_bot_of_odd_of_isPGroup hX hU
+  have hXP : X ⊓ P = ⊥ := LargeExtraspecial.S4.inf_eq_bot_of_odd_of_isPGroup hX hP
   have hNP : normalizer (P : Set G) = ⊤ := normalizer_eq_top P
   have hcommU : ∀ x ∈ X, ∀ u ∈ U, x * u = u * x := fun x hx u hu =>
     commute_of_inf_eq_bot hXU hx hu (hXN hx) (hUX hu)
   have hcent : ∀ x ∈ X, ∀ c ∈ P, (∀ u ∈ U, u * c = c * u) → x * c = c * x := by
     intro x hx c hc hcU
     exact commute_of_inf_eq_bot hXP hx hc (by rw [hNP]; exact mem_top x)
-      (hNX (mem_normalizer_of_commute hcU))
+      (hNX (mem_normalizer_of_commute_all hcU))
   have hXcP : ∀ x ∈ X, ∀ c ∈ P, x * c = c * x := by
     let α : X →* MulAut P := (MulAut.conjNormal (H := P)).comp X.subtype
     let β : U →* MulAut P := (MulAut.conjNormal (H := P)).comp U.subtype
@@ -111,7 +92,7 @@ theorem eq_bot_of_oddCore_eq_bot [Finite G] (hO : CFSG.Assembly.oddCore G = ⊥)
     exact le_bot_iff.mp (CFSG.LocalCores.fitting_layer_commute (G := G) ▸
       commutator_mono hUF le_rfl)
   have hEN : E ≤ normalizer (X : Set G) := fun e he =>
-    hNX (mem_normalizer_of_commute fun u hu => (mem_centralizer_iff.mp (hUE hu) e he).symm)
+    hNX (mem_normalizer_of_commute_all fun u hu => (mem_centralizer_iff.mp (hUE hu) e he).symm)
   set D := E ⊓ X with hDdef
   have hDsub : D.IsSubnormal := by
     refine Subgroup.IsSubnormal.step D E inf_le_left hEn.isSubnormal ⟨fun d hd e => ?_⟩
@@ -158,34 +139,11 @@ theorem eq_bot_of_oddCore_eq_bot [Finite G] (hO : CFSG.Assembly.oddCore G = ⊥)
   rw [eq_bot_iff, ← hXP]
   exact le_inf le_rfl hXP'
 
-theorem oddCore_eq_pPrimeCore_two (X : Type*) [Group X] :
-    CFSG.Assembly.oddCore X = CFSG.pPrimeCore 2 X := by
-  unfold CFSG.Assembly.oddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp [Nat.coprime_two_left]
-
 theorem odd_card_oddCore (X : Type*) [Group X] [Finite X] :
     Odd (Nat.card (CFSG.Assembly.oddCore X)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [oddCore_eq_pPrimeCore_two]
+  rw [Assembly.Dichotomy.oddCore_eq_pPrimeCore]
   exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-theorem le_oddCore {X : Type*} [Group X] {N : Subgroup X} (hN : N.Normal)
-    (hodd : Odd (Nat.card N)) : N ≤ CFSG.Assembly.oddCore X :=
-  le_sSup ⟨hN, hodd⟩
-
-theorem card_comap_mk'_eq {X : Type*} [Group X] [Finite X] (N : Subgroup X) [N.Normal]
-    (V : Subgroup (X ⧸ N)) :
-    Nat.card (V.comap (QuotientGroup.mk' N)) = Nat.card N * Nat.card V := by
-  have h1 := Subgroup.card_mul_index (V.comap (QuotientGroup.mk' N))
-  rw [Subgroup.index_comap_of_surjective V (QuotientGroup.mk'_surjective N)] at h1
-  have h2 := Subgroup.card_mul_index V
-  have h3 := Subgroup.card_mul_index N
-  have hV0 : V.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hV0)
-  rw [h1, ← h3, Subgroup.index_eq_card, ← h2]
-  ring
 
 theorem oddCore_quotient_oddCore_eq_bot [Finite G] :
     CFSG.Assembly.oddCore (G ⧸ CFSG.Assembly.oddCore G) = ⊥ := by
@@ -193,42 +151,14 @@ theorem oddCore_quotient_oddCore_eq_bot [Finite G] :
   set K := (CFSG.Assembly.oddCore (G ⧸ O)).comap (QuotientGroup.mk' O) with hK
   have hKn : K.Normal := Subgroup.Normal.comap inferInstance _
   have hKodd : Odd (Nat.card K) := by
-    rw [hK, card_comap_mk'_eq]
+    rw [hK, card_comap_mk_eq_mul]
     exact (odd_card_oddCore G).mul (odd_card_oddCore _)
-  have hKO : K ≤ O := le_oddCore hKn hKodd
+  have hKO : K ≤ O := AS76b.le_assemblyOddCore hKn hKodd
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
   rw [mem_bot, QuotientGroup.eq_one_iff]
   exact hKO hx
-
-theorem IsSylowOf.exists_conj_mem [Finite G] {p : ℕ} [Fact p.Prime] {P P' K : Subgroup G}
-    (h : CFSG.ABGLocalTools.IsSylowOf p P K) (h' : CFSG.ABGLocalTools.IsSylowOf p P' K) :
-    ∃ k ∈ K, ∀ x : G, x ∈ P' ↔ k⁻¹ * x * k ∈ P := by
-  obtain ⟨Q, rfl⟩ := h
-  obtain ⟨Q', rfl⟩ := h'
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K Q Q'
-  have key : ∀ y : K, y ∈ (Q' : Subgroup K) ↔ g⁻¹ * y * g ∈ (Q : Subgroup K) := by
-    intro y
-    rw [← hg]
-    change y ∈ MulAut.conj g • (Q : Subgroup K) ↔ _
-    rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def, MulAut.conj_inv_apply]
-  refine ⟨g, g.2, fun x => ?_⟩
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨g⁻¹ * y * g, (key y).mp hy, by simp⟩
-  · rintro ⟨z, hz, hzx⟩
-    have hzx' : (z : G) = (g : G)⁻¹ * x * g := hzx
-    have hx : x = (g : G) * z * (g : G)⁻¹ := by rw [hzx']; group
-    have hxK : x ∈ K := by
-      rw [hx]
-      exact K.mul_mem (K.mul_mem g.2 z.2) (K.inv_mem g.2)
-    refine ⟨⟨x, hxK⟩, (key _).mpr ?_, rfl⟩
-    have : g⁻¹ * ⟨x, hxK⟩ * g = z := Subtype.ext (by
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      exact hzx'.symm)
-    rw [this]
-    exact hz
 
 theorem normalizer_map_le_map_normalizer [Finite G] {O U : Subgroup G} [O.Normal]
     (hO : Odd (Nat.card O)) (hU : IsPGroup 2 U) :
@@ -258,12 +188,12 @@ theorem normalizer_map_le_map_normalizer [Finite G] {O U : Subgroup G} [O.Normal
     have : (MulAut.conj g).toMonoidHom u = u' * (u'⁻¹ * (g * u * g⁻¹)) := by
       simp [MulAut.conj_apply]
     rw [this]
-    exact K.mul_mem (mem_sup_left hu') (mem_sup_right hOmem)
+    exact K.mul_mem (Subgroup.mem_sup_left hu') (Subgroup.mem_sup_right hOmem)
   have hVsyl : CFSG.ABGLocalTools.IsSylowOf 2 V K := by
     refine CFSG.ABGLocalTools.isSylowOf_of_card hVK ?_
     rw [hVdef, card_map_of_injective (MulAut.conj g).injective]
     exact hUK.card_eq
-  obtain ⟨k, hkK, hk⟩ := IsSylowOf.exists_conj_mem hUK hVsyl
+  obtain ⟨k, hkK, hk⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hUK hVsyl
   have hn : k⁻¹ * g ∈ normalizer (U : Set G) := by
     rw [mem_normalizer_iff]
     intro y
@@ -328,10 +258,10 @@ theorem lemma29 [Finite G] {U : Subgroup G} (hU : IsPGroup 2 U)
 theorem oddCore_map_mulEquiv {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
     (e : X ≃* Y) : (CFSG.Assembly.oddCore X).map e.toMonoidHom = CFSG.Assembly.oddCore Y := by
   apply le_antisymm
-  · exact le_oddCore ((inferInstance : (CFSG.Assembly.oddCore X).Normal).map _ e.surjective)
+  · exact AS76b.le_assemblyOddCore ((inferInstance : (CFSG.Assembly.oddCore X).Normal).map _ e.surjective)
       (by rw [card_map_of_injective e.injective]; exact odd_card_oddCore X)
   · have hle : (CFSG.Assembly.oddCore Y).map e.symm.toMonoidHom ≤ CFSG.Assembly.oddCore X :=
-      le_oddCore ((inferInstance : (CFSG.Assembly.oddCore Y).Normal).map _ e.symm.surjective)
+      AS76b.le_assemblyOddCore ((inferInstance : (CFSG.Assembly.oddCore Y).Normal).map _ e.symm.surjective)
         (by rw [card_map_of_injective e.symm.injective]; exact odd_card_oddCore Y)
     intro y hy
     exact ⟨e.symm y, hle ⟨y, hy, rfl⟩, by simp⟩

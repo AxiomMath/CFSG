@@ -48,19 +48,6 @@ theorem d5_fixedTorus_le_orbitGroupC (D : GenFixedRootDatum Tag.E6 p₀ k M)
   · intro c c' h β hβ
     exact coords_unique_of_conj w Jf hν h hβ
 
-theorem fixedGroup_eq_orbitGroupC_of_fixedTorus (D : GenFixedRootDatum τ p₀ k M)
-    (h : D.fixedTorus ≤ D.orbitGroupC) : D.fixedGroup = D.orbitGroupC := by
-  refine le_antisymm (fun g hg => ?_) D.orbitGroupC_le_fixedGroup
-  have hg' : g ∈ (D.fixedGroup : Set (adjointGroup τ k)) := hg
-  rw [D.coe_fixedGroup_eq_mul, Set.mem_mul] at hg'
-  obtain ⟨t, ht, c, hc, rfl⟩ := hg'
-  exact mul_mem (h ht) hc
-
-theorem commutator_eq_self_of_map {G : Type*} [Group G] (P Q : Subgroup G) (φ : G →* G)
-    (hφ : Function.Injective φ) (hmap : P.map φ = Q) (hQ : ⁅Q, Q⁆ = Q) : ⁅P, P⁆ = P := by
-  apply Subgroup.map_injective hφ
-  rw [Subgroup.map_commutator, hmap, hQ]
-
 end Datum
 
 section Main

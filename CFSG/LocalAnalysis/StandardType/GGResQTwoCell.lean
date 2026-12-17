@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGResICellBasic
 public import CFSG.LocalAnalysis.StandardType.GGReflClosedIndep
 public import CFSG.LocalAnalysis.StandardType.GGResICertSound
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -396,7 +397,7 @@ theorem ggResQTwo_norm_core {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
             group
         _ = 1 := by rw [h1]; group
     obtain ⟨v, f, hfv, hsv⟩ := hk
-    have hv2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+    have hv2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
     have hv0 : v ≠ 0 := by
       intro hv
       exact hv2 (by rw [hv, map_zero] at hfv; exact hfv.symm)

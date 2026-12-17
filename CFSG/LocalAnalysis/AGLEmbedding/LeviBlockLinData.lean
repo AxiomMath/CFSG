@@ -6,6 +6,8 @@ import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.Timmesfeld.Orders.ClassicalLinear
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGroups
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -19,16 +21,6 @@ open Matrix CFSG.Open CFSG.LocalAnalysis.ComponentInitial
 variable {K : Type} [Field K]
 
 namespace LeviBlock
-
-theorem subsingleton_specialLinear_of_lt_two {m : ℕ} (hm : m < 2) :
-    Subsingleton (SpecialLinearGroup (Fin m) K) := by
-  refine ⟨fun A B => Subtype.ext (Matrix.ext fun i j => ?_)⟩
-  have hi := i.isLt
-  obtain rfl : m = 1 := by omega
-  have hA := A.2
-  have hB := B.2
-  rw [Matrix.det_unique] at hA hB
-  rw [Subsingleton.elim i default, Subsingleton.elim j default, hA, hB]
 
 theorem isQuasisimple_or_isSolvable_specialLinear [Finite K] (m : ℕ) :
     CFSG.Open.IsQuasisimple (SpecialLinearGroup (Fin m) K) ∨
@@ -88,13 +80,13 @@ theorem card_range_toGL_quotient_center [Finite K] {m : ℕ} (hm : 1 ≤ m) :
       Subgroup.center ↥(SpecialLinearGroup.toGL :
         SpecialLinearGroup (Fin m) K →* GL (Fin m) K).range) = ordA (m - 1) (Nat.card K) := by
   rw [← Nat.card_congr (QuotientGroup.congr _ _ (slEquivToGLRange (K := K) m)
-    (map_center_mulEquiv (slEquivToGLRange m))).toEquiv,
+    (center_map_mulEquiv (slEquivToGLRange m))).toEquiv,
     card_specialLinear_quotient_center hm]
 
 theorem isQuasisimple_or_isSolvable_linBlockSL [Finite K] {n : ℕ} (I : Set ℕ) (a : Fin n) :
     CFSG.Open.IsQuasisimple ↥(linBlockSL K n I a) ∨ Group.IsSolvable ↥(linBlockSL K n I a) := by
   rcases isQuasisimple_or_isSolvable_specialLinear (K := K) (linBlockLen n I a) with h | h
-  · exact Or.inl (isQuasisimple_of_mulEquiv (slEquivToGLRange _) h)
+  · exact Or.inl (LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange _) h)
   · exact Or.inr (Group.isSolvable_of_surjective (f := (slEquivToGLRange (K := K)
       (linBlockLen n I a)).toMonoidHom) (slEquivToGLRange _).surjective)
 
@@ -109,7 +101,7 @@ theorem hasLeviBlocks_flagStabilizer [Finite K] [CharP K 2] {n : ℕ} (hn : 1 �
     isPGroup_ker_linLeviHom hn, pi_le_range_linLeviHom, commutator_range_linLeviHom_le,
     isQuasisimple_or_isSolvable_linBlockSL I, fun a ha => ?_⟩
   have h2 := two_le_of_isQuasisimple_specialLinear
-    (isQuasisimple_of_mulEquiv (slEquivToGLRange (K := K) (linBlockLen n I a)).symm ha)
+    (LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (slEquivToGLRange (K := K) (linBlockLen n I a)).symm ha)
   exact ⟨linBlockLen n I a, h2, card_range_toGL_quotient_center (by omega)⟩
 
 end CFSG.AGLEmbedding

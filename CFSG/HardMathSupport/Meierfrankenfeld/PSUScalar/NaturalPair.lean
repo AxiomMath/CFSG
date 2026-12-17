@@ -147,7 +147,7 @@ theorem mul_natCodim_le_codim (φ₀ : K →+* k) {m : ℕ} (hm : 2 ≤ m)
     rw [Submodule.mem_map, mem_matFix]
     constructor
     · rintro ⟨v, hv, rfl⟩ i
-      rw [LinearEquiv.coe_coe, ← bModelEquivOfCardLeOne_bRep]
+      rw [LinearEquiv.coe_toLinearMap, ← bModelEquivOfCardLeOne_bRep]
       exact congrArg E ((mem_fixSubGen_iff_of_enum _ hxs hsurj v).mp hv i)
     · intro h
       refine ⟨E.symm w, (mem_fixSubGen_iff_of_enum _ hxs hsurj _).mpr fun i => ?_, by simp⟩

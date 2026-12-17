@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S4CELin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -79,8 +81,8 @@ theorem eq_basis_of_ne_zero (b : Basis (Fin 2) (ZMod 2) V) {v : V} (hv : v ≠ 0
     v = b 0 ∨ v = b 1 ∨ v = b 0 + b 1 := by
   have hv' := b.sum_repr v
   rw [Fin.sum_univ_two] at hv'
-  rcases OrthoF2.zmod2_eq_zero_or_eq_one (b.repr v 0) with h0 | h0 <;>
-    rcases OrthoF2.zmod2_eq_zero_or_eq_one (b.repr v 1) with h1 | h1 <;>
+  rcases A2Mod.zmodTwo_eq_zero_or_one (b.repr v 0) with h0 | h0 <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one (b.repr v 1) with h1 | h1 <;>
     rw [h0, h1] at hv' <;> simp only [zero_smul, one_smul, zero_add, add_zero] at hv'
   · exact absurd hv'.symm hv
   · exact Or.inr (Or.inl hv'.symm)
@@ -90,7 +92,7 @@ theorem eq_basis_of_ne_zero (b : Basis (Fin 2) (ZMod 2) V) {v : V} (hv : v ≠ 0
 theorem ker_eq_bot_of_linPair_two (ha : a ≠ 0) (hdim : finrank (ZMod 2) V = 2)
     (h : CEHyp π E a ⊤ (centreGroup V a)) : π.ker = ⊥ := by
   set b : Basis (Fin 2) (ZMod 2) V := Module.finBasisOfFinrankEq (ZMod 2) V hdim
-  have hvv : ∀ v : V, v + v = 0 := OrthoF2.vec_add_self
+  have hvv : ∀ v : V, v + v = 0 := f2_add_self
   have c1 : ∀ u v : V, u + (v + u) = v := fun u v => by
     rw [show u + (v + u) = v + (u + u) by abel, hvv, add_zero]
   have c2 : ∀ u v : V, u + v + v = u := fun u v => by rw [add_assoc, hvv, add_zero]

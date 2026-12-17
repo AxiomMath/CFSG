@@ -17,12 +17,12 @@ private noncomputable def wcgapscA' (A : Subgroup (StatedSp 2 F)) : AddSubgroup 
   carrier := {x | sp4Z x.1 x.2 ∈ A}
   zero_mem' := by
     show sp4Z 0 0 ∈ A
-    rw [wcgapsc_sp4Z_zero]
+    rw [wcgapst_sp4Z_zero]
     exact A.one_mem
   add_mem' := by
     intro x y hx hy
     show sp4Z (x.1 + y.1) (x.2 + y.2) ∈ A
-    rw [← wcgapsc_sp4Z_add]
+    rw [← wcgapst_sp4Z_add]
     exact A.mul_mem hx hy
   neg_mem' := by
     intro x hx
@@ -39,10 +39,10 @@ private noncomputable def wcgapscA'Equiv [Finite F] [CharP F 2] (hF : Nat.card F
     refine ⟨?_, ?_⟩
     · intro x y hxy
       apply Subtype.ext
-      obtain ⟨h1, h2⟩ := wcgapsc_sp4Z_injective (congrArg Subtype.val hxy)
+      obtain ⟨h1, h2⟩ := wcgapst_sp4Z_injective (congrArg Subtype.val hxy)
       exact Prod.ext h1 h2
     · rintro ⟨g, hg⟩
-      obtain ⟨b, c, hbc⟩ := (wcgapsc_sp4Z_mem_center_iff hF (g := g)).mp (hAZ hg)
+      obtain ⟨b, c, hbc⟩ := (wcgapst_sp4Z_mem_center_iff hF (g := g)).mp (hAZ hg)
       exact ⟨⟨(b, c), by show sp4Z b c ∈ A; rw [← hbc]; exact hg⟩, Subtype.ext hbc.symm⟩)
 
 private lemma wcgapsc_mem_A_iff [Finite F] [CharP F 2] (hF : Nat.card F = 4)
@@ -53,7 +53,7 @@ private lemma wcgapsc_mem_A_iff [Finite F] [CharP F 2] (hF : Nat.card F = 4)
     g ∈ A ↔ ∃ x : F × F, x ∈ wcgapscA' A ∧ g = sp4Z x.1 x.2 := by
   constructor
   · intro hg
-    obtain ⟨b, c, hbc⟩ := (wcgapsc_sp4Z_mem_center_iff hF (g := g)).mp (hAZ hg)
+    obtain ⟨b, c, hbc⟩ := (wcgapst_sp4Z_mem_center_iff hF (g := g)).mp (hAZ hg)
     exact ⟨(b, c), by show sp4Z b c ∈ A; rw [← hbc]; exact hg, hbc⟩
   · rintro ⟨x, hx, hg⟩
     rw [hg]

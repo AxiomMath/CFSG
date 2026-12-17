@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalStrong
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -16,7 +17,7 @@ theorem exists_witness_of_normal {Ñ : Type} [Group Ñ] [Finite Ñ] (Lb R Ub : S
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hp, hi⟩ := isSylowTwoOf_top_iff.mp hR
   let RS : Sylow 2 Ñ := hp.toSylow hi
-  obtain ⟨P', hP'⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal RS Lb
+  obtain ⟨P', hP'⟩ := exists_sylow_inf_normal RS Lb
   have hRS : (RS : Subgroup Ñ) = R := rfl
   rw [hRS] at hP'
   have hmemP : ∀ x : Lb, x ∈ (P' : Subgroup Lb) ↔ (x : Ñ) ∈ R := by
@@ -37,7 +38,7 @@ theorem exists_witness_of_normal {Ñ : Type} [Group Ñ] [Finite Ñ] (Lb R Ub : S
   · exact isSylowTwoOf_top_iff.mpr ⟨P'.isPGroup, P'.not_dvd_index⟩
   · intro x hx
     exact (hmemP x).mpr (hUR (Subgroup.mem_subgroupOf.mp hx).1)
-  · exact isElemAbelian_subgroupOf (isElemAbelian_mono inf_le_left hUe)
+  · exact Quasithin.F112RR.isElemAbelian_subgroupOf (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le inf_le_left hUe)
   · intro a ha g hg
     have ha' : (a : Ñ) ∈ Ub ⊓ Lb := Subgroup.mem_subgroupOf.mp ha
     have hgR : (g : Ñ)⁻¹ * (a : Ñ) * (g : Ñ) ∈ R := (hmemP _).mp hg
@@ -63,8 +64,8 @@ theorem exists_stronglyClosedWitness_of_inner_action {G : Type} [Group G] [Finit
   have hLN : L ≤ N := le_inf hLH Subgroup.le_normalizer
   have hUN : U ≤ N := le_inf (hUS.trans hS.1) hUL
   have hU2 : IsPGroup 2 U := fun x => ⟨1, Subtype.ext (by simpa using hU.2 x x.2)⟩
-  obtain ⟨R, hR, hUR⟩ := EscapingLocal.exists_isSylowTwoOf_ge hUN hU2
-  obtain ⟨S₁, hS₁, hRS₁⟩ := EscapingLocal.exists_isSylowTwoOf_ge (hR.1.trans hNH) hR.2.1
+  obtain ⟨R, hR, hUR⟩ := Quasithin.Loc442Q.exists_sylowTwo_ge hUN hU2
+  obtain ⟨S₁, hS₁, hRS₁⟩ := Quasithin.Loc442Q.exists_sylowTwo_ge (hR.1.trans hNH) hR.2.1
   have hcl₁ := stronglyClosed_of_le_pGroup hS hS₁.1 hS₁.2.1 (hUR.trans hRS₁) hcl
   have hclR : ∀ a ∈ U, ∀ g ∈ N, g⁻¹ * a * g ∈ R → g⁻¹ * a * g ∈ U := fun a ha g hg hgR =>
     hcl₁ a ha g (hNH hg) (hRS₁ hgR)
@@ -155,7 +156,7 @@ theorem exists_stronglyClosedWitness_of_inner_action {G : Type} [Group G] [Finit
     exact hu'C y hy
   have := hLbarN
   obtain ⟨P, A, hW, hA⟩ := exists_witness_of_normal Lbar (Rbar : Subgroup (N ⧸ C)) Ubar hSbar
-    hUbar_le (isElemAbelian_map (isElemAbelian_subgroupOf hU) π)
+    hUbar_le (isElemAbelian_map (Quasithin.F112RR.isElemAbelian_subgroupOf hU) π)
     (fun a ha g hg => hclbar a ha g hg) hu'Ubar hu'L hu'1
   let e₀ : L ⧸ Subgroup.center L ≃* Lbar :=
     (QuotientGroup.quotientMulEquivOfEq hφker.symm).trans (QuotientGroup.quotientKerEquivRange φ)

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureSporModule
 public import Certificates.Certificate9594
 import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF3
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 

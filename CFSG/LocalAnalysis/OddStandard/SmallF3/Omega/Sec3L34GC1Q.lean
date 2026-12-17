@@ -52,7 +52,7 @@ theorem l34g_Q_centralizes {I Q T : Subgroup G} {𝒪 : Set (Subgroup G)}
     refine sSup_le fun J hJ => ?_
     obtain ⟨t, ht, rfl⟩ := h𝒪 J hJ
     intro a ha
-    have hu : t * a * t⁻¹ ∈ I := sec63P_mem_conjugate_iff.1 ha
+    have hu : t * a * t⁻¹ ∈ I := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 ha
     have hv : t * q * t⁻¹ ∈ Q := hQT t ht q hq
     have hcomm := Subgroup.mem_centralizer_iff.1
       (Subgroup.commutator_eq_bot_iff_le_centralizer.1 hQI hv) _ hu

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146xB2Two
 public import CFSG.Quasithin.EmptyFaithful.S146xB2C2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,35 +16,6 @@ open scoped commutatorElement
 section Rank3
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem isElemAbelian_sup_of_commute {A B : Subgroup X} {p : ℕ} (hA : IsElemAbelian p A)
-    (hB : IsElemAbelian p B) (hAB : A ≤ Subgroup.centralizer (B : Set X)) :
-    IsElemAbelian p (A ⊔ B) := by
-  have hAA : A ≤ Subgroup.centralizer (A : Set X) := by
-    intro x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact congrArg Subtype.val (hA.1.is_comm.comm ⟨y, hy⟩ ⟨x, hx⟩)
-  have hBB : B ≤ Subgroup.centralizer (B : Set X) := by
-    intro x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact congrArg Subtype.val (hB.1.is_comm.comm ⟨y, hy⟩ ⟨x, hx⟩)
-  have hC : A ⊔ B ≤ Subgroup.centralizer ((A ⊔ B : Subgroup X) : Set X) := by
-    refine sup_le ?_ ?_
-    · rw [Subgroup.le_centralizer_iff]
-      exact sup_le hAA (Subgroup.le_centralizer_iff.mp hAB)
-    · rw [Subgroup.le_centralizer_iff]
-      exact sup_le hAB hBB
-  refine ⟨⟨⟨fun a b => Subtype.ext ((Subgroup.mem_centralizer_iff.mp (hC b.2)) a a.2)⟩⟩, ?_⟩
-  intro x hx
-  have hx' : x ∈ ((A ⊔ B : Subgroup X) : Set X) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A B
-    (hAB.trans (Subgroup.centralizer_le_normalizer _))] at hx'
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hx'
-  have hcomm : Commute a b := ((Subgroup.mem_centralizer_iff.mp (hAB ha)) b hb).symm
-  rw [hcomm.mul_pow, hA.2 a ha, hB.2 b hb, one_mul]
 
 
 theorem le_pRank_of_commute_of_inf_eq_bot' {p : ℕ} (hp : p.Prime) {P Q H : Subgroup X}
@@ -108,7 +82,7 @@ theorem three_le_pRank_of_three_commuting {K₁ K₂ K₃ : Subgroup X}
     rw [Subgroup.mem_bot]
     exact hZ₁ z (hP₁K hz1) (fun y hy => (h12 y hy z (hP₂K hz2)).symm)
   have hE₂ : IsElemAbelian 3 (P₁ ⊔ P₂) :=
-    isElemAbelian_sup_of_commute (hel ho₁) (hel ho₂)
+    Walter.isElemAbelian_sup (hel ho₁) (hel ho₂)
       (fun a ha => Subgroup.mem_centralizer_iff.mpr fun b hb => (hc12 a ha b hb).symm)
   have hE₂card : Nat.card (P₁ ⊔ P₂ : Subgroup X) = 3 ^ 2 := by
     obtain ⟨hc, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute P₁ P₂ hc12
@@ -223,18 +197,11 @@ theorem isComponent_of_isPSL_two {K : Subgroup X} {p : ℕ} (hp : p.Prime) (hp2 
     (hK : IsPSL 2 p 1 ↥K) (hsub : K.IsSubnormal) : CFSG.IsComponent K :=
   ⟨isQuasisimple_of_isPSL_two hp hp2 hK, hsub⟩
 
-theorem mul_comm_of_isComponent_ne {K L : Subgroup X} (hK : CFSG.IsComponent K)
-    (hL : CFSG.IsComponent L) (hne : K ≠ L) : ∀ a ∈ K, ∀ b ∈ L, a * b = b * a := by
-  have h := (CFSG.LocalCores.distinct_components_commute hK hL).resolve_left hne
-  have hle := Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-  intro a ha b hb
-  exact ((Subgroup.mem_centralizer_iff.mp (hle ha)) b hb).symm
-
 omit [Finite X] in
 theorem isSubnormal_map_conj {K : Subgroup X} (hK : K.IsSubnormal) (g : X) :
     (K.map (MulAut.conj g).toMonoidHom).IsSubnormal :=
-  Quasithin.A3.subnormal_top_iff.mp
-    (Quasithin.A3.subnormal_top_map (MulAut.conj g).surjective (Quasithin.A3.subnormal_top_iff.mpr hK))
+  IsSubnormal.top_iff.mp
+    (Quasithin.A3.subnormal_top_map (MulAut.conj g).surjective (IsSubnormal.top_iff.mpr hK))
 
 noncomputable def mapConjEquiv (K : Subgroup X) (g : X) : K ≃* K.map (MulAut.conj g).toMonoidHom :=
   Subgroup.equivMapOfInjective K (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
@@ -266,9 +233,9 @@ theorem map_conj_eq_or_of_isPSL {K₁ K₂ : Subgroup X} {t s : X} {p : ℕ} (hp
   have hc₁ : CFSG.IsComponent K₁ := isComponent_of_isPSL_two hp hp2 hK₁ hsub
   have hc₂ : CFSG.IsComponent K₂ := hK₂ ▸ hcomp t
   have hc₃ : CFSG.IsComponent K₃ := hcomp s
-  have c12 := mul_comm_of_isComponent_ne hc₁ hc₂ hne
-  have c13 := mul_comm_of_isComponent_ne hc₁ hc₃ (Ne.symm h31)
-  have c23 := mul_comm_of_isComponent_ne hc₂ hc₃ (Ne.symm h32)
+  have c12 := RankThree.GF2n.Stroth80.comm_of_ne_component hc₁ hc₂ hne
+  have c13 := RankThree.GF2n.Stroth80.comm_of_ne_component hc₁ hc₃ (Ne.symm h31)
+  have c23 := RankThree.GF2n.Stroth80.comm_of_ne_component hc₂ hc₃ (Ne.symm h32)
   obtain ⟨y, hy⟩ := exists_orderOf_three_of_isPSL_two hp hp7 hK₁
   have hy' : orderOf (y : X) = 3 := by rw [Subgroup.orderOf_coe]; exact hy
   have hx₂ : t * (y : X) * t⁻¹ ∈ K₂ := by
@@ -301,7 +268,7 @@ theorem map_conj_map_conj_eq_mul {K : Subgroup X} {s t : X} :
     (K.map (MulAut.conj t).toMonoidHom).map (MulAut.conj s).toMonoidHom =
       K.map (MulAut.conj (s * t)).toMonoidHom := by
   ext y
-  rw [mem_map_conj_toMonoidHom_iff, mem_map_conj_toMonoidHom_iff, mem_map_conj_toMonoidHom_iff]
+  rw [mem_conj_map, mem_conj_map, mem_conj_map]
   simp [mul_assoc]
 
 theorem fix_or_swap_of_conj_eq_or {K₁ K₂ : Subgroup X} {t : X}
@@ -328,15 +295,15 @@ theorem inf_normalizer_le_normalizer_of_conj_eq_or {K₁ K₂ T : Subgroup X} {t
     T ⊓ Subgroup.normalizer (K₁ : Set X) ≤ Subgroup.normalizer (K₂ : Set X) := by
   intro s hs
   rcases fix_or_swap_of_conj_eq_or hK₂ hne horb s with ⟨-, h⟩ | ⟨h1, -⟩
-  · exact Quasithin.A38.map_conj_eq_iff.mp h
-  · exact absurd (((Quasithin.A38.map_conj_eq_iff.mpr hs.2).symm.trans h1)) hne
+  · exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h
+  · exact absurd (((LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hs.2).symm.trans h1)) hne
 
 theorem normalizer_sup_of_conj_eq_or {K₁ K₂ : Subgroup X} {t : X}
     (hK₂ : K₂ = K₁.map (MulAut.conj t).toMonoidHom) (hne : K₁ ≠ K₂)
     (horb : ∀ s : X, K₁.map (MulAut.conj s).toMonoidHom = K₁ ∨
       K₁.map (MulAut.conj s).toMonoidHom = K₂) (s : X) :
     s ∈ Subgroup.normalizer ((K₁ ⊔ K₂ : Subgroup X) : Set X) := by
-  refine Quasithin.A38.map_conj_eq_iff.mp ?_
+  refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp ?_
   rw [Subgroup.map_sup]
   rcases fix_or_swap_of_conj_eq_or hK₂ hne horb s with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · rw [h1, h2]
@@ -352,13 +319,13 @@ theorem relIndex_inf_normalizer_le_two_of_conj_eq_or {K₁ K₂ T : Subgroup X} 
   have hcos : ∀ g : ↥T, g ∈ T₀.subgroupOf T ∨ (⟨t, ht⟩ : ↥T)⁻¹ * g ∈ T₀.subgroupOf T := by
     intro g
     rcases horb g with h | h
-    · exact Or.inl ⟨g.2, Quasithin.A38.map_conj_eq_iff.mp h⟩
+    · exact Or.inl ⟨g.2, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h⟩
     · refine Or.inr ⟨T.mul_mem (T.inv_mem ht) g.2, ?_⟩
       refine Subgroup.mem_normalizer_iff.mpr (fun y => ?_)
       have hk2 : ∀ z, z ∈ K₂ ↔ t⁻¹ * z * t ∈ K₁ := by
-        intro z; rw [hK₂]; exact mem_map_conj_toMonoidHom_iff
+        intro z; rw [hK₂]; exact mem_conj_map
       have hg2 : ∀ z, z ∈ K₂ ↔ (g : X)⁻¹ * z * g ∈ K₁ := by
-        intro z; rw [← h]; exact mem_map_conj_toMonoidHom_iff
+        intro z; rw [← h]; exact mem_conj_map
       have h1 := hg2 ((g : X) * y * (g : X)⁻¹)
       have h2 := hk2 ((g : X) * y * (g : X)⁻¹)
       have e1 : (g : X)⁻¹ * ((g : X) * y * (g : X)⁻¹) * g = y := by group
@@ -392,7 +359,7 @@ theorem eq_one_of_forall_comm_sup {K₁ K₂ : Subgroup X} (hcomm : ∀ a ∈ K�
     (hZ₁ : ∀ x ∈ K₁, (∀ y ∈ K₁, x * y = y * x) → x = 1)
     (hZ₂ : ∀ x ∈ K₂, (∀ y ∈ K₂, x * y = y * x) → x = 1) {n : X} (hn : n ∈ K₁ ⊔ K₂)
     (hc : ∀ m ∈ K₁ ⊔ K₂, n * m = m * n) : n = 1 := by
-  have hN : K₁ ≤ Subgroup.normalizer (K₂ : Set X) := le_normalizer_of_forall_commute hcomm
+  have hN : K₁ ≤ Subgroup.normalizer (K₂ : Set X) := CFSG.q_normalizes_of_comm hcomm
   have hn' : n ∈ ((K₁ ⊔ K₂ : Subgroup X) : Set X) := hn
   rw [Subgroup.coe_mul_of_left_le_normalizer_right K₁ K₂ hN] at hn'
   obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hn'

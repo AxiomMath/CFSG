@@ -7,6 +7,8 @@ public import Certificates.Kernel.SmithEK.XRowsC
 public import Certificates.Kernel.SmithEK.XChk
 public import Certificates.Kernel.SmithEK.GlueN
 public import CFSG.Certificates.Kernel.SmithEK.XSound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -69,10 +71,6 @@ theorem c21264rows {i : Nat} (hi : i < 675) :
     rwa [Nat.div_add_mod] at h
   · have h := ixChunk_spec c21264rowLast (k := i - 672) (by omega)
     rwa [show 672 + (i - 672) = i by omega] at h
-
-theorem xUnpack_get {p k : Nat} (hk : k < 21) : (ivUnpack p)[k]! = at' 5 p k := by
-  unfold ivUnpack
-  rw [getElem!_pos _ k (by rw [Array.size_ofFn]; exact hk), Array.getElem_ofFn]
 
 theorem xFlat_eq : (List.range 21).flatMap (fun y0 => pn.R.getD y0 []) = ix.D.map ixS := by
   decide +kernel
@@ -151,7 +149,7 @@ theorem xComp_comm {s t : Nat} (hs : ∀ k < 21, at' 5 s k < 21) (ht : ∀ k < 2
     simp only [collComp_get hk, xUnpack_get hk, xUnpack_get (hs k hk), xUnpack_get (ht k hk)] at e
     exact e
   · intro h
-    refine array_ext_getElem! (n := 21) (by rw [collComp_size]) (by rw [collComp_size])
+    refine CFSG.arr_ext (n := 21) (by rw [collComp_size]) (by rw [collComp_size])
       fun k hk => ?_
     rw [collComp_get hk, collComp_get hk, xUnpack_get hk, xUnpack_get hk,
       xUnpack_get (ht k hk), xUnpack_get (hs k hk)]
@@ -184,8 +182,8 @@ theorem xComm_bit {i j : Nat} (hi : i < 675) (hj : j < 675) :
 theorem xBound : collBoundOK collI (collFixTab collI) (collCommTab collI) = true := by
   unfold collBoundOK
   rw [xCollI_size, Bool.and_eq_true]
-  refine ⟨allIn_eq_true.2 fun i _ hi => ?_,
-    allIn_eq_true.2 fun i _ hi => allIn_eq_true.2 fun j _ hj => ?_⟩
+  refine ⟨CFSG.KS.PK.mth_allIn_iff.2 fun i _ hi => ?_,
+    CFSG.KS.PK.mth_allIn_iff.2 fun i _ hi => CFSG.KS.PK.mth_allIn_iff.2 fun j _ hj => ?_⟩
   · rw [decide_eq_true_eq]
     have e : (List.range 512).countP (fun a => ((collFixTab collI)[i]!)[a]!) =
         cntB 512 (ixF (ix.D.getD i 0)) := by
@@ -231,11 +229,11 @@ theorem xCo : collCoOK = true := by
   simp only [Bool.and_eq_true, ixAll_iff, pnCP_get] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   unfold collCoOK
-  simp only [Bool.and_eq_true, allIn_eq_true]
+  simp only [Bool.and_eq_true, CFSG.KS.PK.mth_allIn_iff]
   refine ⟨⟨⟨rfl, fun k _ hk => ?_⟩, fun k _ hk => ?_⟩, fun k _ hk => ?_⟩
   · simpa [Nat.blt_eq] using h1 k hk
-  · simpa [Nat.beq_eq, ixAll_iff, allIn_eq_true, hbq] using h2 k hk
-  · simpa [Nat.blt_eq, Nat.beq_eq, ixAll_iff, allIn_eq_true, hbq, hbl] using h3 k hk
+  · simpa [Nat.beq_eq, ixAll_iff, CFSG.KS.PK.mth_allIn_iff, hbq] using h2 k hk
+  · simpa [Nat.blt_eq, Nat.beq_eq, ixAll_iff, CFSG.KS.PK.mth_allIn_iff, hbq, hbl] using h3 k hk
 
 theorem xValidL : ∀ (L : List (Nat × Nat × Nat × Nat × Nat)) (K : List Nat),
     (∀ st ∈ L, st.2.1 < 21 ∧ st.2.2.1 < 21 ∧ st.2.2.2.1 < 21 ∧ st.2.2.2.2 < 21) →
@@ -250,13 +248,13 @@ theorem xValidL : ∀ (L : List (Nat × Nat × Nat × Nat × Nat)) (K : List Nat
     rw [e, Bool.and_eq_true, Bool.and_eq_true, ixAll_iff] at h
     obtain ⟨⟨h1, h2⟩, h3⟩ := h
     obtain ⟨b1, b2, b3, b4⟩ := hb st List.mem_cons_self
-    rw [collValid, Bool.and_eq_true, Bool.and_eq_true, allIn_eq_true]
+    rw [collValid, Bool.and_eq_true, Bool.and_eq_true, CFSG.KS.PK.mth_allIn_iff]
     refine ⟨⟨?_, fun z _ hz => ?_⟩, xValidL L (st.1 :: K) (fun s hs => hb s
       (List.mem_cons_of_mem _ hs)) h3⟩
     · simpa only [Bool.and_eq_true, Nat.blt_eq, decide_eq_true_eq] using h1
     · have hz' := h2 z hz
       unfold collQ
-      rw [← ivP_eq hz b1 b2, ← ivP_eq hz b3 b4, ← beq_eq']
+      rw [← ivP_eq hz b1 b2, ← ivP_eq hz b3 b4, ← CFSG.nbeq_eq]
       exact hz'
 
 theorem xValid : collValid collS2 collBase.toList collSteps = true :=
@@ -264,7 +262,7 @@ theorem xValid : collValid collS2 collBase.toList collSteps = true :=
 
 theorem xCover : allIn 0 21 (fun k => (collBase.toList ++ collSteps.map (·.1)).contains k) = true := by
   have h : ∀ k < 21, (collBase.toList ++ collSteps.map (·.1)).contains k = true := by decide
-  exact allIn_eq_true.2 fun k _ hk => h k hk
+  exact CFSG.KS.PK.mth_allIn_iff.2 fun k _ hk => h k hk
 
 theorem xFrame : collFrame collS2 0 1 4 10 3 = true :=
   (frame_iff (by decide) (by decide) (by decide) (by decide) (by decide)).1 c21264frame

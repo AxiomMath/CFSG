@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3EZ
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3KUniq
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3dDual
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -72,8 +76,8 @@ theorem conjClosure_spec (c : Ctx A B z V) {ω : D} (hω : ω ∈ centerOf (A �
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
     have hωQ : ω ∈ pCoreOf 2 A := c.hyp.gold.centerOf_le_pCoreOf_left hω
     have hωk : ω ^ k ∈ pCoreOf 2 A := (pCoreOf 2 A).zpow_mem hωQ k
-    refine ⟨pCoreOf_conj_mem hh hωk, fun q hq => ?_, ?_⟩
-    · have hq' : h⁻¹ * q * h⁻¹⁻¹ ∈ pCoreOf 2 A := pCoreOf_conj_mem (A.inv_mem hh) hq
+    refine ⟨EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hh hωk, fun q hq => ?_, ?_⟩
+    · have hq' : h⁻¹ * q * h⁻¹⁻¹ ∈ pCoreOf 2 A := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (A.inv_mem hh) hq
       have hc : (h⁻¹ * q * h⁻¹⁻¹) * ω ^ k = ω ^ k * (h⁻¹ * q * h⁻¹⁻¹) := by
         have hcω : (h⁻¹ * q * h⁻¹⁻¹) * ω = ω * (h⁻¹ * q * h⁻¹⁻¹) :=
           Subgroup.mem_centralizer_iff.mp hω.2 _ (c.Q_le_T hq')
@@ -83,7 +87,7 @@ theorem conjClosure_spec (c : Ctx A B z V) {ω : D} (hω : ω ∈ centerOf (A �
         _ = (h * ω ^ k * h⁻¹) * q := by group
     · have hk2 : ω ^ k * ω ^ k = 1 := by
         have hω2' : ω ^ 2 = 1 := by rw [pow_two]; exact hω2
-        rcases zpow_eq_one_or_self hω2' k with e | e <;> rw [e]
+        rcases zpow_sq_eq hω2' k with e | e <;> rw [e]
         · simp
         · exact hω2
       calc h * ω ^ k * h⁻¹ * (h * ω ^ k * h⁻¹) = h * (ω ^ k * ω ^ k) * h⁻¹ := by group
@@ -155,7 +159,7 @@ theorem critDist_eq_three_of_goldHyp3 (c : Ctx A B z V) {z' : D} {V' : Subgroup 
   rw [h'.pCoreOf_eq_centralizerMod]
   refine ⟨hwT.2, ?_, fun u' hu' => ?_⟩
   · have hc : w * z' = z' * w := Subgroup.mem_centralizer_iff.mp h'.natural.z_mem.2 w hwT
-    exact mem_normalizer_zpowers_of_mul_comm hc
+    exact normalizer_zpowers_of_commute hc
   · have hu'W' : u' ∈ conjClosure (conjClosure V' B) A := le_conjClosure _ _ hu'
     have hu'K := hW' hu'W'
     have hcomm : ∀ w' ∈ conjClosure (conjClosure V' B) A, ∀ x ∈ Wsub A B V, w' * x = x * w' := by
@@ -267,7 +271,7 @@ theorem eq_zpowers_of_centerT_involution {ω : D} (hω : ω ∈ centerOf (A ⊓ 
       intro h hh
       rw [Set.mem_singleton_iff] at hh
       subst hh
-      exact (mul_eq_of_conj_eq hxfix).symm
+      exact (CFSG.commute_of_conj_eq hxfix).symm
   have hAfix : ∀ y ∈ A, y * (ω * z) * y⁻¹ = ω * z := by
     intro y hy
     have := Subgroup.mem_centralizer_iff.mp (hAle hy) (ω * z) (Set.mem_singleton _)

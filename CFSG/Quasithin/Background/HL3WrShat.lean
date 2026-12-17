@@ -365,3 +365,11 @@ end L3Wr
 end H
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H.L3Wr
+
+public theorem toAdd_eW (i j : Fin 3) : Multiplicative.toAdd (eW i j) = Matrix.single i j 1 := rfl
+
+end CFSG.Quasithin.H.L3Wr

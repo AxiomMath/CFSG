@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec15.Item153Twin2ProofOmega
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -31,13 +32,6 @@ theorem le_delta_centralizer {A : Subgroup G} {LB : Subgroup G → Subgroup G} {
   calc Y = delta A LB Y := hY.2.2.1
     _ ≤ _ := delta_mono hYd
 
-omit [Finite G] in
-theorem mem_normalizer_sSup {𝒳 : Set (Subgroup G)} {g : G}
-    (h : ∀ L ∈ 𝒳, g ∈ Subgroup.normalizer (L : Set G)) :
-    g ∈ Subgroup.normalizer ((sSup 𝒳 : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, (Subgroup.gc_map_comap _).l_sSup, sSup_eq_iSup]
-  exact iSup_congr fun L => iSup_congr fun hL => Subgroup.mem_normalizer_iff_map_conj_eq.mp (h L hL)
-
 theorem mem_normalizer_sSup_of_item45 (h45 : Sec4.Item4_5) (hG : TheoremFourHyp G) {d : G}
     (hd : orderOf d = 3) {𝒳 : Set (Subgroup G)} (h𝒳 : 𝒳 ⊆ thetaComponentsAt 3 d) {y : G}
     (hyC : y ∈ Subgroup.centralizer ({d} : Set G)) {k : ℕ} (hy : y ^ (3 ^ k) = 1) :
@@ -52,7 +46,7 @@ theorem mem_normalizer_sSup_of_item45 (h45 : Sec4.Item4_5) (hG : TheoremFourHyp 
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     have hc : Commute y d := Subgroup.mem_centralizer_singleton_iff.mp hyC
     exact (hc.zpow_right n).symm.eq
-  refine mem_normalizer_sSup fun L hL => ?_
+  refine sk_mem_normalizer_sSup fun L hL => ?_
   exact Sec12.le_normalizer_of_mem_thetaComponentsAt h45 hG hd (h𝒳 hL) hP
     (Subgroup.zpowers_le.mpr hyN) (Subgroup.mem_zpowers y)
 

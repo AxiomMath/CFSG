@@ -5,25 +5,13 @@ public import Mathlib.GroupTheory.Solvable
 public import Mathlib.Data.Finite.Perm
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.OddStandard.Solomon75
 
 open scoped commutatorElement
-
-theorem eq_one_of_mem_of_mem_odd {G : Type*} [Group G] (L V : Subgroup G)
-    (hL : Odd (Nat.card L)) (hV : IsPGroup 2 V) {x : G} (hxV : x ∈ V) (hxL : x ∈ L) :
-    x = 1 := by
-  obtain ⟨k, hk⟩ := hV ⟨x, hxV⟩
-  have h1 : x ^ 2 ^ k = 1 := by
-    simpa using congrArg Subtype.val hk
-  have h2 : x ^ Nat.card L = 1 :=
-    congrArg Subtype.val (pow_card_eq_one' (G := L) (x := ⟨x, hxL⟩))
-  have h3 := pow_gcd_eq_one.2 ⟨h1, h2⟩
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card L) :=
-    (Nat.coprime_two_left.2 hL).pow_left k
-  rwa [hcop.gcd_eq_one, pow_one] at h3
 
 theorem map_eq_one_of_mul_eq_one_aux {G : Type*} [Group G] {Q : Type*} [Group Q] (π : G →* Q)
     (P Pp : Subgroup G) (hc : ∀ (a : P) (b : Pp), Commute (π a) (π b))

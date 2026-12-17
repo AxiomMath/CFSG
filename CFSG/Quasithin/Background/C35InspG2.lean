@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C35InspG2A
 public import CFSG.Quasithin.Background.C35InspBase
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModG2Cent
 public import CFSG.Quasithin.H13.NQCatG2RadModel
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -183,7 +184,7 @@ theorem g2_holds_base :
   have hV2 : IsPGroup 2 ↥V := fun x => ⟨1, Subtype.ext (by simpa using hD.V_elem.2 x x.2)⟩
   have hVQ : ∀ v (hv : v ∈ V), θ' ⟨v, hVK hv⟩ ∈ parabolicRadical Tag.G2 F {i} := by
     intro v hv
-    have h := img_le_pCoreOf θ' hD.V_le (le_normalizer_of_comm hD.V_comm) hV2 hVK
+    have h := img_le_pCoreOf θ' hD.V_le (le_normalizer_of_commutator_eq1521 hD.V_comm) hV2 hVK
       ⟨⟨v, hVK hv⟩, Subgroup.mem_subgroupOf.2 hv, rfl⟩
     rw [hMi, H13.NQCat.G2Rad.pCoreOf_perfectCore_parabolic hcard hf2 i] at h
     exact h
@@ -319,7 +320,7 @@ theorem g2_holds_base :
             Multiplicative.ofAdd (c u) * Multiplicative.ofAdd (c v)
           rw [hcmul]
           rfl }
-    have hMV := le_normalizer_of_comm hD.V_comm
+    have hMV := le_normalizer_of_commutator_eq1521 hD.V_comm
     have hVZ : ¬ V ≤ V ⊓ centerOf K := by
       intro h
       apply hD.V_ne

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Case2bG
 public import CFSG.Quasithin.EmptyFaithful.S151S9UPerf
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,16 +16,6 @@ section Fields2
 variable {G : Type} [Group G] [Finite G] {T M H K : Subgroup G}
   {c : Case2a.Setting T M H K}
 
-omit [Finite G] in
-theorem mem_cComp_sup_of_normalizes {X R : Subgroup G} (hK : X ∈ cComp X)
-    (hR : R ≤ Subgroup.normalizer (X : Set G)) : X ∈ cComp (X ⊔ R) := by
-  obtain ⟨hne, hperf, -, hmin⟩ := hK
-  have hnorm : X ⊔ R ≤ Subgroup.normalizer (X : Set G) := sup_le Subgroup.le_normalizer hR
-  refine ⟨hne, hperf, A3.subnormal_of_normal le_sup_left
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr hnorm), ?_⟩
-  intro K' hlt hK'ne hK'perf hsub
-  exact hmin K' hlt hK'ne hK'perf (A3.subnormal_of_le_of_le hsub hlt.le le_sup_left)
-
 section Levi2
 
 variable {F : Type} [Field F] [Finite F] {m : ℕ}
@@ -34,8 +25,8 @@ theorem cComp_K1 {P1 : Subgroup (E2.StarQuot (H ⊓ M) H)} (hP1 : P1 ≤ E2.star
     (hg : Function.Surjective g) (hk : IsPGroup 2 g.ker) :
     K1 c P1 ∈ cComp (K1 c P1 ⊔ S1421.sOf T (K1 c P1)) := by
   obtain ⟨ψ, hψ, hsolv, -⟩ := isL2Quot_K1 (c := c) hP1 hm hF g hg hk
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF
-  have hK4 := exists_four hm hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
+  have hK4 := H13.NQCat.exists_finset_card_four_of_card hm hF
   have hs := CFSG.QuasithinUnique.Vol2Native.A312L.sl2_isSimple hK4
   have hne : K1 c P1 ≠ ⊥ := by
     intro h

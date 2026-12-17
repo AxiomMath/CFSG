@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotUniqueLinear
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusFourMain
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIOrthogonal
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_5
 
 public section
 
@@ -39,7 +46,7 @@ theorem involution_cases_omegaPlus_of_mem_image (hn : 4 ≤ n) {σ : F ≃+* F} 
       ∃ N : Subgroup (matrixProjectiveDerived (coordinateQuadPlus n F)),
         N ≤ fixedSubgroup β ∧ ⁅N, N⁆ = N ∧
         Nonempty (N ≃* matrixProjectiveDerived (coordinateQuadMinus n k (by omega) b c))) := by
-  obtain ⟨f, hf, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := F)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := F)
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus n F (by omega)
   have hE := commutator_coordinateQuadPlus n F (by omega)
   obtain ⟨-, -, -, huniq, Fm, hFm, hker, hinjκ, hinv⟩ :=
@@ -95,7 +102,7 @@ theorem involution_cases_omegaPlus_of_mem_image (hn : 4 ≤ n) {σ : F ≃+* F} 
       evenOrthogonalFieldCentralizer_of_regular hf hK (by omega : 4 ≤ n) _ hQ hT hE β hβim hβ2 S
         hS hSβ hσ1
     obtain ⟨g', hg', hk'⟩ :=
-      F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := descentField S.val.right)
+      spFlag_card_eq_two_pow (K := descentField S.val.right)
     have hreg := regular_coordinateQuadMinus n (descentField S.val.right) β' γ' (by omega) hroot
     obtain ⟨eM⟩ := nonempty_derived_mulEquiv_of_isometry hg' hk' (by omega) _
       ((minusBasisIsometry b hb).trans
@@ -136,13 +143,13 @@ theorem involution_cases_omegaPlus_of_mem_image (hn : 4 ≤ n) {σ : F ≃+* F} 
       have hcomm : β * MulAut.conj x = MulAut.conj x * β :=
         (Subgroup.mem_centralizer_singleton_iff.1 hc).symm
       have h1 : MulAut.conj (β x) = MulAut.conj x := by
-        rw [← mulAut_mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
       exact hcj h1
     ·
       have hsimp := matrix_simple_nonabelian (by omega : 0 < 2 * n) hreg.1 hreg.2
       have : IsSimpleGroup (matrixProjectiveDerived
         (coordinateQuadMinus n (descentField S.val.right) (by omega) β' γ')) := hsimp.1
-      have htop := commutator_top_of_isSimpleGroup hsimp.2
+      have htop := SignalizerFunctorTheorem.IsSectionOf.commutator_eq_top_of_simple hsimp.2
       set φ := N'.subtype.comp eN.symm.toMonoidHom with hφ
       have hφr : φ.range = N' := by
         rw [hφ, MonoidHom.range_comp, MonoidHom.range_eq_top.2 eN.symm.surjective,
@@ -303,7 +310,7 @@ theorem conjugate_eq_of_omegaPlusFieldRow_four (hlin : OmegaPlusLinearInvolution
     {G₀ : Subgroup G} (hG₀ : G₀ = ⨆ j, plusNode e j)
     (ψ₀ : G₀ ≃* matrixProjectiveDerived (coordinateQuadPlus 4 F)) (h : G)
     (htM : t ∈ normalizer (CFSG.conjugate G₀ h : Set G)) : CFSG.conjugate G₀ h = G₀ := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
   have hf1 : 1 ≤ f := LinearPilot.one_le_of_card_eq_two_pow hKc
   have hOut : Group.IsSolvable (Outer L) := isSolvable_outer_of_mulEquiv_plus le_rfl hf1 hKc e

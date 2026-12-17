@@ -5,16 +5,13 @@ public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
 namespace CFSG.QuasithinUnique.ONan
 
 open Module
-
-theorem ncard_pair_le {α : Type*} (a b : α) : ({a, b} : Set α).ncard ≤ 2 := by
-  refine (Set.ncard_insert_le a {b}).trans ?_
-  rw [Set.ncard_singleton]
 
 variable {A C : Type*} [AddCommGroup A] [Module (ZMod 2) A] [Finite A]
   [AddCommGroup C] [Finite C]

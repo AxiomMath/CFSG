@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalNineSylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -56,7 +57,7 @@ theorem not_le_factorZStar_conj (h3 : AschbacherTheorem3.Theorem3Statement)
   obtain ⟨x, hx, hxZ, k, hk⟩ := lemma_6_5_two h3 hin (hC.conj g) (delta_conj h3 hin hC hΔ) i
   rw [preimage_conjFactors, Six.conj_normalizer_inv, factorZStar_conj] at *
   obtain ⟨c, hc, hcle⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hT
-    (Five.isPGroup_zpowers_of_pow hk) (Subgroup.zpowers_le.mpr hx)
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow hk) (Subgroup.zpowers_le.mpr hx)
   intro hTZ
   apply hxZ
   have hcx := hTZ (hcle (AschbacherTheorem3.conj_mem_rightConjugate (Subgroup.mem_zpowers x) c))

@@ -122,11 +122,6 @@ theorem mat_longTorus_eq {i j : Fin (n - 1)} (hij : i ≠ j) (s t : Bool) (τ : 
         simp [planeVec, this]
 
 
-theorem single_inr_inr_eq_planeVec (u : Fin 2) :
-    (Pi.single (.inr (.inr u)) 1 : Vm n K) = planeVec n (Pi.single u 1) := by
-  funext x
-  rcases x with k | k | t' <;> simp [planeVec, Pi.single_apply]
-
 variable (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
 
 theorem mat_shortTorusElt_minusPos (i : Fin (n - 1)) {a : Fin 2 → K} (ha : a ≠ 0) (m : Fin (n - 1))
@@ -141,7 +136,7 @@ theorem mat_shortTorusElt_plane (i : Fin (n - 1)) {a : Fin 2 → K} (ha : a ≠ 
     (x : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) :
     mat n (shortTorusElt n hirr i a) x (.inr (.inr u)) =
       planeVec n (planeRefl b c a (planeRefl b c planeOne (Pi.single u 1))) x := by
-  rw [mat_apply, single_inr_inr_eq_planeVec, spinAction_shortTorusElt_planeVec n hirr i ha]
+  rw [mat_apply, StandardType.omk_single_plane, spinAction_shortTorusElt_planeVec n hirr i ha]
 
 end Torus
 

@@ -85,12 +85,12 @@ theorem sec7_tame_comm_core {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup 
   let S' : M₀.E ≃ₗ[K] M₀.E :=
     AddEquiv.toLinearEquiv (ρ (QuotientGroup.mk (⟨s₁, hs₁M⟩ : ↥M))).toAdd (hS.lin _ hs₁bar)
   have hiso : ∀ a c, M₀.B (S' a) (S' c) = M₀.B a c := fun a c => hS.iso _ hs₁bar a c
-  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hSU : ∀ u ∈ hc.VtSub hS.model t, S' u = u := by
     intro u hu
     obtain ⟨v, hvV, hvQ, rfl⟩ := M₀.mem_img.mp ((hc.mem_VtSub hS.model t).mp hu)
     have h1 := sec7_act_sub_comm hc M₀ ρ b hS hs₁M hvQ
-    have h2 : M₀.π ⁅s₁, v⁆ = 0 := (M₀.π_ker _ (sec7_comm_mem_Q hc hs₁M hvQ)).mpr (hs₁V v hvV)
+    have h2 : M₀.π ⁅s₁, v⁆ = 0 := (M₀.π_ker _ (Ctx.comm_mem_Q_left hc hs₁M hvQ)).mpr (hs₁V v hvV)
     rw [h2] at h1
     exact sub_eq_zero.mp h1
   have hbimg : (bT : M₀.E) ∈ M₀.img B := (hB bT).mpr ⟨1, (one_smul K _).symm⟩
@@ -113,12 +113,12 @@ theorem sec7_tame_comm_core {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup 
     intro y e
     have hc' : Commute (QuotientGroup.mk' (Q.subgroupOf M) (⟨(y : G), hyM y⟩ : ↥M))
         (QuotientGroup.mk' (Q.subgroupOf M) (⟨s₁, hs₁M⟩ : ↥M)) :=
-      (mk_commute_iff _ _).mpr (hs₁D y y.2)
+      (caseA2_commute_iff _ _).mpr (hs₁D y y.2)
     have h1 : (QuotientGroup.mk (⟨(y : G), hyM y⟩ : ↥M) : Mbar M Q) *
         QuotientGroup.mk (⟨s₁, hs₁M⟩ : ↥M) =
         QuotientGroup.mk (⟨s₁, hs₁M⟩ : ↥M) * QuotientGroup.mk (⟨(y : G), hyM y⟩ : ↥M) := hc'.eq
     have h2 := congrArg (fun a : Mbar M Q => (ρ a).toAdd e) h1
-    simp only [act_mul_apply] at h2
+    simp only [toAdd_mul_apply] at h2
     exact h2
   have hfix : ∀ e, (∀ y : ↥(LB M Q B ⊓ hc.CN t), φ y e = e) → e ∈ hc.VtSub hS.model t := by
     intro e he
@@ -129,7 +129,7 @@ theorem sec7_tame_comm_core {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup 
       have h2 : (ρ (QuotientGroup.mk (⟨y, hc.LB_le_M hy.1⟩ : ↥M))).toAdd (M₀.π x) = M₀.π x :=
         he ⟨y, hy⟩
       rw [h2, sub_self] at h1
-      exact (M₀.π_ker _ (sec7_comm_mem_Q hc (hc.LB_le_M hy.1) hxQ)).mp h1.symm
+      exact (M₀.π_ker _ (Ctx.comm_mem_Q_left hc (hc.LB_le_M hy.1) hxQ)).mp h1.symm
     exact (hc.mem_VtSub hS.model t).mpr (M₀.pi_mem_img hxV hxQ)
   have hw' : ∀ u ∈ hc.VtSub hS.model t, M₀.B u (M₀.π w) = 0 := fun u hu =>
     LinearMap.BilinForm.mem_orthogonal_iff.mp hwU u hu
@@ -163,7 +163,7 @@ theorem sec7_tame_false_of_comm (h34 : Stroth34Statement) (hRoot : Stroth310Root
     rw [h1]
     exact M.mul_mem (hc.hyp.Q_normal.1 hs1) hguM
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV' : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hRM : Rt M (LB M Q B) t ≤ M := hc.Rt_le_M t
   obtain ⟨K, fK, finK, γ, M₀, ρ, b, hS, ψ, hψ, hrange, hW, hinj, hA5, hA6⟩ :=
     sec7_A0 h34 h310chi hZc hZV hZcard hc hs hZ0
@@ -180,7 +180,7 @@ theorem sec7_tame_false_of_comm (h34 : Stroth34Statement) (hRoot : Stroth310Root
   have hK2 : 2 ≤ Nat.card K := Finite.one_lt_card
   have hZK : Nat.card Z = Nat.card K := hS.card.symm
   have hsH : s ∈ H0 M Z :=
-    sec7_mem_H0_of_mul_Q hc (sec7_conj_mem_H0 hc hgM (hc.LB_le_H0 ht)) hs1
+    sec7_mem_H0_of_mul_Q hc (Ctx.conj_mem_H0 hc hgM (hc.LB_le_H0 ht)) hs1
   have hddim : Module.finrank K ↥(hc.VtSub hS.model t ⊓ LinearMap.range ψs) = d := by
     rw [hcardV, hZK] at hc1
     have h1 : 1 + d = 1 + Module.finrank K ↥(hc.VtSub hS.model t ⊓ LinearMap.range ψs) :=
@@ -219,7 +219,7 @@ theorem sec7_tame_false_of_comm (h34 : Stroth34Statement) (hRoot : Stroth310Root
       have hrM : r ∈ M := hRM hr
       have hr' : r⁻¹ ∈ Rt M (LB M Q B) t := (Rt M (LB M Q B) t).inv_mem hr
       have hs₁M : r * s * r⁻¹ ∈ M := M.mul_mem (M.mul_mem hrM hsM) (M.inv_mem hrM)
-      have hs₁H : r * s * r⁻¹ ∈ H0 M Z := sec7_conj_mem_H0 hc hrM hsH
+      have hs₁H : r * s * r⁻¹ ∈ H0 M Z := Ctx.conj_mem_H0 hc hrM hsH
       have hs₁V : ∀ v ∈ Vt M (LB M Q B) B Z t, ⁅r * s * r⁻¹, v⁆ ∈ Z := by
         intro v hv
         have h1 : ⁅r * s * r⁻¹, v⁆ = r * ⁅s, r⁻¹ * v * (r⁻¹)⁻¹⁆ * r⁻¹ := by
@@ -229,8 +229,8 @@ theorem sec7_tame_false_of_comm (h34 : Stroth34Statement) (hRoot : Stroth310Root
         exact hZn r hrM _ (hvan _ (hVn r⁻¹ hr' v hv))
       have hNeq : conjSubgroup r (hc.CN t) = hc.CN t :=
         conjSubgroup_CN_eq hc hrM
-          (conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hr))
-          (conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hr))
+          (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hr))
+          (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hr))
       have hs₁D : ∀ y ∈ LB M Q B ⊓ hc.CN t, ⁅y, r * s * r⁻¹⁆ ∈ Q := by
         intro y hy
         have hy' : y ∈ conjSubgroup r (hc.CN t) := by rw [hNeq]; exact hy.2
@@ -305,7 +305,7 @@ theorem sec7_tame_false_of_comm (h34 : Stroth34Statement) (hRoot : Stroth310Root
       rw [← hk1] at he₀
       exact LinearMap.mem_ker.mp he₀
     rw [sec7_psi_apply_comm hc M₀ ρ b hS hsM ψs hψs hwQ]
-    exact (M₀.π_ker _ (sec7_comm_mem_Q hc hsM hwQ)).mpr (hsW w hwW)
+    exact (M₀.π_ker _ (Ctx.comm_mem_Q_left hc hsM hwQ)).mpr (hsW w hwW)
   have hApos : 0 < Module.finrank K
       ((M₀.B.orthogonal (hc.VtSub hS.model t)).map ψs) := by
     rw [hmap]

@@ -9,6 +9,7 @@ public import CFSG.GroupTheory.CentralOddQuotientLift
 public import CFSG.GroupTheory.CommutingConjugatePair
 public import CFSG.Quasithin.Background.OperatorJordanHolder
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSylowNormalizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -44,7 +45,7 @@ private theorem weakTI_of_map_mk_eq {Z : Subgroup (SpecialLinearGroup (Fin n) K)
     CFSG.RankThree.GF2n.Tim81.CentralTI.WeakTI T := by
   intro t ht ht1 y hcomm hyodd
   have hTZ : T ⊓ Z = ⊥ :=
-    CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd (CFSG.Open.IsElemAbelian.isPGroup hT) hZodd
+    OddKernel.inf_eq_bot_of_odd (CFSG.Open.IsElemAbelian.isPGroup hT) hZodd
   have htbar1 : QuotientGroup.mk' Z t ≠ 1 := by
     intro h
     have htZ : t ∈ Z := (QuotientGroup.eq_one_iff t).mp h

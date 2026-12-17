@@ -50,7 +50,7 @@ theorem GGTorusTorWit.exists_liftTwo {L' R : Type} [Group L'] [Group R] [Finite 
     -, ⟨hcent, hTscfix, hTscm⟩, haut, ⟨e, he⟩⟩ := hw
   have : Finite R := Finite.of_surjective ψ hψ
   have hconjR : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hcenker : ∀ z ∈ Subgroup.center L', ψ z = 1 := by
     intro z hz
     have h1 : ψ z ∈ Subgroup.center R := by

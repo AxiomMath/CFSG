@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.S11.FivePlusInner
 import CFSG.RankThree.PartOne.S12.Sec125Moved
 import CFSG.RankThree.PartOne.S10.EmbeddingTransport
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -18,49 +19,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem isSubnormal_subgroupOf_of_le {E Y X : Subgroup G} (hYX : Y ≤ X)
-    (h : (E.subgroupOf X).IsSubnormal) : (E.subgroupOf Y).IsSubnormal := by
-  have := h.comap (Subgroup.inclusion hYX)
-  rwa [Subgroup.comap_inclusion_subgroupOf] at this
-
-omit [Finite G] in
-theorem isSubnormal_subgroupOf_trans {E Y X : Subgroup G} (hEY : E ≤ Y) (hYX : Y ≤ X)
-    (hE : (E.subgroupOf Y).IsSubnormal) (hY : (Y.subgroupOf X).IsSubnormal) :
-    (E.subgroupOf X).IsSubnormal := by
-  let ι : ↥(Y.subgroupOf X) →* ↥Y := (Subgroup.subgroupOfEquivOfLe hYX).toMonoidHom
-  have hcomap : (E.subgroupOf Y).comap ι = (E.subgroupOf X).subgroupOf (Y.subgroupOf X) := by
-    ext g
-    exact Iff.rfl
-  have h1 : ((E.subgroupOf X).subgroupOf (Y.subgroupOf X)).IsSubnormal := by
-    rw [← hcomap]
-    exact hE.comap ι
-  exact Subgroup.IsSubnormal.trans (fun x hx => hEY hx) h1 hY
-
-omit [Finite G] in
-theorem mem_normalizer_inf_centralizer {K : Subgroup G} {x d : G}
-    (hx : x ∈ normalizer (K : Set G)) (hxd : x * d = d * x) :
-    x ∈ normalizer ((K ⊓ centralizer ({d} : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  have hxd' : Commute x d := hxd
-  constructor
-  · intro hg
-    obtain ⟨hgK, hgd⟩ := Subgroup.mem_inf.mp hg
-    have hgd' : Commute g d := Subgroup.mem_centralizer_singleton_iff.mp hgd
-    refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hx g).mp hgK,
-      Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    exact (hxd'.mul_left hgd').mul_left hxd'.inv_left
-  · intro hg
-    obtain ⟨hgK, hgd⟩ := Subgroup.mem_inf.mp hg
-    have h1 : Commute (x * g * x⁻¹) d := Subgroup.mem_centralizer_singleton_iff.mp hgd
-    refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hx g).mpr hgK,
-      Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    have h2 : Commute (x⁻¹ * (x * g * x⁻¹) * x) d :=
-      (hxd'.inv_left.mul_left h1).mul_left hxd'
-    have h3 : Commute g d := by simpa [mul_assoc] using h2
-    exact h3
-
-omit [Finite G] in
 theorem component_subnormal {p : ℕ} {x d : G} {Y E : Subgroup G} (hY : Y ∈ thetaComponentsAt p x)
     (hE : IsComponentOf (Y ⊓ centralizer ({d} : Set G)) E) :
     (E.subgroupOf (centralizer ({x} : Set G) ⊓ centralizer ({d} : Set G))).IsSubnormal := by
@@ -69,7 +27,7 @@ theorem component_subnormal {p : ℕ} {x d : G} {Y E : Subgroup G} (hY : Y ∈ t
   have hYsn : (Y.subgroupOf (centralizer ({x} : Set G))).IsSubnormal :=
     isSubnormal_of_mem_thetaComponentsAt hY
   have hXC : X ≤ centralizer ({x} : Set G) := inf_le_left
-  have h1 : (Y.subgroupOf X).IsSubnormal := isSubnormal_subgroupOf_of_le hXC hYsn
+  have h1 : (Y.subgroupOf X).IsSubnormal := isSubnormal_subgroupOf_mono hXC hYsn
   have hYd : (Y ⊓ centralizer ({d} : Set G)).subgroupOf X = Y.subgroupOf X := by
     ext g
     simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
@@ -77,7 +35,7 @@ theorem component_subnormal {p : ℕ} {x d : G} {Y E : Subgroup G} (hY : Y ∈ t
   have h2 : ((Y ⊓ centralizer ({d} : Set G)).subgroupOf X).IsSubnormal := by
     rw [hYd]
     exact h1
-  exact isSubnormal_subgroupOf_trans hE.1 (inf_le_inf hYC le_rfl) hE.2.2 h2
+  exact isSubnormal_subgroupOf_trans' hE.1 (inf_le_inf hYC le_rfl) hE.2.2 h2
 
 theorem normalizes_component {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) {Y D : Subgroup G} {c : G}
     (hcY : c ∈ normalizer (Y : Set G)) (hcp : ∃ k : ℕ, orderOf c = p ^ k)
@@ -226,9 +184,9 @@ theorem exists_thetaComponent_ge_of_subnormal (hS : SchreierFor InCatalog) {p : 
   set x : H := ⟨c, hcH⟩ with hx
   have hxord : orderOf x = p := by
     rw [← Subgroup.orderOf_coe]
-    exact EmbeddingFixedResidual.orderOf_eq_of_isElementaryAbelian hp hcA hc1
+    exact SteinbergBY.orderOf_eq_of_isElementaryAbelian hp hcA hc1
   have hHK : CFSG.IsKGroup H :=
-    h.2.2.1 _ (EmbeddingFixedResidual.centralizer_ne_top_of_simple h.2.1 hd1)
+    h.2.2.1 _ (HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple h.2.1 hd1)
   have hHE : CFSG.Assembly.evenRank H ≤ 3 :=
     (Sec9A.evenRank_subgroup_le _).trans (sectionTenSetup_evenRank_eq h).le
   set Cx := centralizer ({x} : Set H) with hCx
@@ -291,19 +249,19 @@ theorem fixedRes_eq_of_field {p : ℕ} {c f : G} {L K : Subgroup G}
       inSubgroup perfectResidual (L ⊓ centralizer ({f} : Set G)) := by
   set E := inSubgroup perfectResidual (L ⊓ centralizer ({f} : Set G)) with hE
   have hEq : CFSG.IsQuasisimple ↥E := fixedRes_isQuasisimple hfL
-  have hEL : E ≤ L := (inSubgroup_perfectResidual_le _).trans inf_le_left
+  have hEL : E ≤ L := (FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hLC : L ≤ centralizer ({c} : Set G) := (mem_thetaComponentsAt_iff.mp hLc).1
   have hEc : E ≤ centralizer ({c} : Set G) := hEL.trans hLC
   have hEp : Group.IsPerfect ↥E := EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hEE₂ : E ≤ inSubgroup perfectResidual (K ⊓ centralizer ({c} : Set G)) :=
-    EmbeddingTransport.le_inSubgroup_perfectResidual_of_isPerfect (le_inf hEK hEc) hEp
+    U4F.le_inSubgroup_perfectResidual_of_perfect (le_inf hEK hEc) hEp
   have hE₂X : inSubgroup perfectResidual (K ⊓ centralizer ({c} : Set G)) ≤
       centralizer ({c} : Set G) ⊓ centralizer ({f} : Set G) := fun g hg =>
-    have h1 := inSubgroup_perfectResidual_le _ hg
+    have h1 := FieldFix.inSubgroup_perfectResidual_le_self _ hg
     ⟨h1.2, hKf h1.1⟩
   have hq₂ := fixedRes_isQuasisimple hcK
   have hsn := fixedRes_subnormal (f := f) hLc
-  have hEne : E ≠ ⊥ := Sec125.ne_bot_of_isQuasisimple hEq
+  have hEne : E ≠ ⊥ := Quasithin.S152V.ne_bot_of_quasisimple hEq
   have hE₂E := le_of_isSubnormal_of_quasisimple hq₂ hEE₂ hE₂X hsn hEp hEne
   exact le_antisymm hE₂E hEE₂
 

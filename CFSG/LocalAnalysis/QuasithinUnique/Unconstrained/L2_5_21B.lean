@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Foundations.Basic_6
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -12,58 +16,9 @@ section Generic
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_mul_le_card_sup {X Y : Subgroup G} (h : X ⊓ Y = ⊥) :
-    Nat.card X * Nat.card Y ≤ Nat.card ↥(X ⊔ Y) := by
-  have hinj : Function.Injective (fun p : X × Y =>
-      (⟨(p.1 : G) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(X ⊔ Y))) := by
-    intro p q hpq
-    have h1 : (p.1 : G) * p.2 = q.1 * q.2 := congrArg Subtype.val hpq
-    have h2 : (q.1 : G)⁻¹ * p.1 = q.2 * (p.2 : G)⁻¹ := by
-      calc (q.1 : G)⁻¹ * p.1 = (q.1 : G)⁻¹ * (p.1 * p.2) * (p.2 : G)⁻¹ := by group
-        _ = (q.1 : G)⁻¹ * (q.1 * q.2) * (p.2 : G)⁻¹ := by rw [h1]
-        _ = q.2 * (p.2 : G)⁻¹ := by group
-    have h3 : (q.1 : G)⁻¹ * p.1 ∈ X ⊓ Y :=
-      ⟨X.mul_mem (X.inv_mem q.1.2) p.1.2, h2 ▸ Y.mul_mem q.2.2 (Y.inv_mem p.2.2)⟩
-    rw [h, Subgroup.mem_bot] at h3
-    have h4 : p.1 = q.1 := Subtype.ext (inv_mul_eq_one.mp h3).symm
-    have h5 : (p.2 : G) = q.2 := by
-      have : (p.1 : G) * p.2 = (p.1 : G) * q.2 := by rw [h1, ← h4]
-      exact mul_left_cancel this
-    exact Prod.ext h4 (Subtype.ext h5)
-  have := Nat.card_le_card_of_injective _ hinj
-  rwa [Nat.card_prod] at this
-
-theorem relIndex_le_two_of_card {X S : Subgroup G} (hXS : X ≤ S)
-    (h : Nat.card S ≤ 2 * Nat.card X) : X.relIndex S ≤ 2 := by
-  have h1 := Subgroup.card_mul_index (X.subgroupOf S)
-  have h2 : Nat.card (X.subgroupOf S) = Nat.card X :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXS).toEquiv
-  rw [h2] at h1
-  have hpos : 0 < Nat.card X := Nat.card_pos
-  by_contra hgt
-  push Not at hgt
-  have : Nat.card X * 3 ≤ Nat.card X * X.relIndex S := Nat.mul_le_mul_left _ hgt
-  have h3 : Nat.card X * (X.subgroupOf S).index = Nat.card S := h1
-  have h4 : (X.subgroupOf S).index = X.relIndex S := rfl
-  rw [h4] at h3
-  omega
-
-theorem two_mul_card_le_of_lt {X S : Subgroup G} (h : X < S) : 2 * Nat.card X ≤ Nat.card S := by
-  have h1 := Subgroup.card_mul_index (X.subgroupOf S)
-  have h2 : Nat.card (X.subgroupOf S) = Nat.card X :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe h.le).toEquiv
-  rw [h2] at h1
-  have h3 : (X.subgroupOf S).index ≠ 1 := fun h' =>
-    absurd (Subgroup.relIndex_eq_one.mp h') (not_le_of_gt h)
-  have h4 : (X.subgroupOf S).index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have h5 : 2 ≤ (X.subgroupOf S).index := by omega
-  calc 2 * Nat.card X ≤ (X.subgroupOf S).index * Nat.card X := Nat.mul_le_mul_right _ h5
-    _ = Nat.card X * (X.subgroupOf S).index := mul_comm _ _
-    _ = Nat.card S := h1
-
 theorem eq_of_card_le_two_mul {S X Q : Subgroup G} (hQX : Q ≤ X) (hXS : X < S)
     (h : Nat.card S ≤ 2 * Nat.card Q) : Q = X ∧ Nat.card S = 2 * Nat.card X := by
-  have h1 := two_mul_card_le_of_lt hXS
+  have h1 := card_ge_of_lt hXS
   have h2 := Subgroup.card_le_of_le hQX
   exact ⟨Subgroup.eq_of_le_of_card_ge hQX (by omega), by omega⟩
 
@@ -128,7 +83,7 @@ theorem Lv2520.caseB_out (h : Lv2520 N t zK) (hAab : ∀ a ∈ N.SC, ∀ b ∈ N
   intro s hs'
   rw [Subgroup.mem_centralizer_iff]
   intro a ha
-  obtain ⟨k, hk, c, hc, hkc⟩ := mem_sup_of_commute (A := N.K) (B := N.SC)
+  obtain ⟨k, hk, c, hc, hkc⟩ := mem_sup_of_comm (H := N.K) (K := N.SC)
     (fun k hk a ha => (h.SC_commutes ha k hk).symm) (hin hs')
   have h1 : a * k = k * a := h.SC_commutes ha k hk
   have h2 : a * c = c * a := hAab a ha c hc
@@ -153,7 +108,7 @@ theorem Lv2520.caseB_centralizer (h : Lv2520 N t zK)
       have : s ∈ N.S ⊓ Subgroup.centralizer (N.SC : Set G) := by rw [heq]; exact hs'
       exact this.2
   have hS2 : Nat.card ↥N.S ≤ 2 * Nat.card ↥(N.SK ⊔ N.SC) :=
-    hidx.trans (Nat.mul_le_mul_left 2 (card_mul_le_card_sup h.SK_inf_SC))
+    hidx.trans (Nat.mul_le_mul_left 2 (sa_card_mul_le_sup h.SK_inf_SC))
   exact eq_of_card_le_two_mul hQX hXS hS2
 
 theorem Lv2520.caseB_false {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520 N t zK)
@@ -179,13 +134,13 @@ theorem Lv2520.caseB_false {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520 N t zK)
   have hBS : B ≤ N.S := by rw [hBdef]; exact h255.2.1
   have hBA : B ⊓ N.SC = ⊥ := by rw [hBdef, inf_comm]; exact h255.1
   have hBcomm : ∀ a ∈ N.SC, ∀ b ∈ B, a * b = b * a := by rw [hBdef]; exact h255.2.2
-  have hB4 : 4 ≤ Nat.card ↥B := by rw [hBdef, BenderBranch.card_conjugate]; exact hA4
+  have hB4 : 4 ≤ Nat.card ↥B := by rw [hBdef, LocalAnalysis.GorensteinLyons.card_conjugate_wc]; exact hA4
   have hSx : CFSG.conjugate N.S N.x = N.S :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr N.x_mem.2
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr N.x_mem.2
   have hCB : N.S ⊓ Subgroup.centralizer (B : Set G) = CFSG.conjugate X N.x := by
-    rw [hXdef, BenderBranch.conjugate_inf, BenderBranch.conjugate_centralizer, hSx, hBdef]
+    rw [hXdef, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, ComponentClassification.GSLit.conjugate_centralizer, hSx, hBdef]
   have hCBcard : Nat.card ↥(N.S ⊓ Subgroup.centralizer (B : Set G)) = Nat.card ↥X := by
-    rw [hCB, BenderBranch.card_conjugate]
+    rw [hCB, LocalAnalysis.GorensteinLyons.card_conjugate_wc]
   have hidxB : (N.S ⊓ Subgroup.centralizer (B : Set G)).relIndex N.S ≤ 2 :=
     relIndex_le_two_of_card inf_le_left (by rw [hCBcard]; exact hcardX.le)
   obtain ⟨-, hcen⟩ := hSB.abelian_centralizer hR8 hBS hBA hB4 hidxB
@@ -208,22 +163,22 @@ theorem Lv2520.caseB_false {R : Subgroup ↥(autOn N.S N.K)} (h : Lv2520 N t zK)
   have hyY : y ∈ N.S ⊓ Subgroup.centralizer (B : Set G) := by rw [hYeq]; exact hyRt
   have hyX : N.x * y * N.x⁻¹ ∈ X := by
     have : y ∈ CFSG.conjugate X N.x := by rw [← hCB]; exact hyY
-    exact BenderBranch.mem_conjugate_iff.mp this
+    exact ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp this
   have hq : N.x * y * N.x⁻¹ ∈ N.SK ⊔ N.SC := by rw [hXeq]; exact hyX
-  obtain ⟨s, hsSK, a, haSC, hsa⟩ := mem_sup_of_commute (A := N.SK) (B := N.SC)
+  obtain ⟨s, hsSK, a, haSC, hsa⟩ := mem_sup_of_comm (H := N.SK) (K := N.SC)
     (fun s hs' a ha => (h.SC_commutes ha s hs'.2).symm) hq
   have hsm : s ^ (Nat.card R / 2) = 1 :=
     hSB.pow_half_eq_one_of (Q := N.SK) (Y := N.SK) N.SK_le_S h.SK_inf_SC hQi hQR hR8 hsSK
       (hSB.pi_mem_img hsSK (N.SK_le_S hsSK))
   obtain ⟨b, hb⟩ : ∃ b : G, b = N.x⁻¹ * a * N.x := ⟨_, rfl⟩
   have hbB : b ∈ B := by
-    rw [hBdef, BenderBranch.mem_conjugate_iff, hb]
+    rw [hBdef, ComponentClassification.SolAltLit.mem_conjugate_iff_conj, hb]
     have : N.x * (N.x⁻¹ * a * N.x) * N.x⁻¹ = a := by group
     rw [this]; exact haSC
   have hbX : b ∈ N.SK ⊔ N.SC := by
     rw [hXeq, hXdef]
     exact ⟨hBS hbB, Subgroup.mem_centralizer_iff.mpr fun a' ha' => hBcomm a' ha' b hbB⟩
-  obtain ⟨s', hs'SK, a', ha'SC, hsa'⟩ := mem_sup_of_commute (A := N.SK) (B := N.SC)
+  obtain ⟨s', hs'SK, a', ha'SC, hsa'⟩ := mem_sup_of_comm (H := N.SK) (K := N.SC)
     (fun s'' hs'' a'' ha'' => (h.SC_commutes ha'' s'' hs''.2).symm) hbX
   have hπa' : actS N.K N.S h.S_le_normalizer a' = 1 :=
     (hSB.ker a' (N.SC_le_S ha'SC)).mpr ha'SC

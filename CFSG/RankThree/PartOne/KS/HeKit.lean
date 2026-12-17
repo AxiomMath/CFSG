@@ -11,13 +11,6 @@ open Subgroup CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Nat
   CFSG.Sporadic.HeldB
 open CFSG.Sporadic.SmallOddCore
 
-theorem closure_three_eq_heAutGroup :
-    closure ({heGenPerm 0, heGenPerm 1, heAutU} : Set (Equiv.Perm (Fin 8330))) = heAutGroup := by
-  have h : ({heGenPerm 0, heGenPerm 1, heAutU} : Set (Equiv.Perm (Fin 8330))) =
-      {heGenPerm 0, heGenPerm 1} ∪ {heAutU} := by
-    rw [Set.insert_union, Set.singleton_union]
-  rw [h, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure, heAutGroup, heP]
-
 theorem mem_heP_of_siftHe {g : Array ℕ} {G : Equiv.Perm (Fin 8330)} (hG : Rep 8330 g G)
     (h : siftA 8330 heLevels heBase.toArray 0 g = true) : G ∈ heP :=
   (mem_heP_iff_siftA hG).1 h

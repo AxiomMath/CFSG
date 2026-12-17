@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ExcCentGeneric
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ExcF4CentData
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ExcIntSolve
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_4
 
 public section
 
@@ -41,7 +44,7 @@ theorem pair_nine (lx ly : List (Fin Tag.F4.rank)) (hx3 : SM (lx ++ lx ++ lx) = 
   refine nine_dvd_closure_pair _ _ (wordW_cube_of lx hx3) (wordW_ne_one_of lx hx1)
     (wordW_cube_of ly hy3) (wordW_comm_of lx ly hc) ?_
   intro hmem
-  rcases zpow_mod_three_aux _ (wordW_cube_of lx hx3) (Subgroup.mem_zpowers_iff.1 hmem).choose with
+  rcases Solomon.UniquenessMaximal.Sec6E.zpow_cases _ (wordW_cube_of lx hx3) (Subgroup.mem_zpowers_iff.1 hmem).choose with
     h | h | h
   all_goals
     have hspec := (Subgroup.mem_zpowers_iff.1 hmem).choose_spec
@@ -212,16 +215,12 @@ theorem bdF4_ab (h3 : 3 ∣ Nat.card K - 1) : BdF4 K (wa * wb) := fun s hs _ =>
 theorem bdF4_ab2 (h3 : 3 ∣ Nat.card K - 1) : BdF4 K (wa * wb * wb) := fun s hs _ =>
   bound_ab2 K h3 s (by rw [hs, lAB2, wordW_append, wordW_append]; rfl)
 
-theorem inv_eq_sq_of_cube {G : Type*} [Group G] {g : G} (h : g ^ 3 = 1) : g⁻¹ = g ^ 2 := by
-  rw [inv_eq_iff_mul_eq_one, ← pow_succ']
-  exact h
-
 theorem inv_wa_wb : (wa * wb)⁻¹ = wa ^ 2 * wb ^ 2 := by
-  rw [mul_inv_rev, inv_eq_sq_of_cube wb_cube, inv_eq_sq_of_cube wa_cube]
+  rw [mul_inv_rev, inv_eq_sq wb_cube, inv_eq_sq wa_cube]
   exact ((show Commute wa wb from wa_wb_comm).symm.pow_pow 2 2).eq
 
 theorem inv_wa_wb_wb : (wa * wb * wb)⁻¹ = wa ^ 2 * wb := by
-  rw [mul_inv_rev, mul_inv_rev, inv_eq_sq_of_cube wb_cube, inv_eq_sq_of_cube wa_cube]
+  rw [mul_inv_rev, mul_inv_rev, inv_eq_sq wb_cube, inv_eq_sq wa_cube]
   have h4 : wb ^ 2 * wb ^ 2 = wb := by
     rw [← pow_add]; calc wb ^ (2 + 2) = wb ^ 3 * wb := by rw [← pow_succ]
       _ = wb := by rw [wb_cube, one_mul]
@@ -240,13 +239,13 @@ theorem bdF4_of_QF4 (h3 : 3 ∣ Nat.card K - 1) {x : WeylGroup Tag.F4} (hx : x �
   · exact absurd (by simp) hx1
   · simpa using bdF4_wb K h3
   · have := (bdF4_wb K h3).inv
-    rwa [inv_eq_sq_of_cube wb_cube, ← one_mul (wb ^ 2), ← pow_zero wa] at this
+    rwa [inv_eq_sq wb_cube, ← one_mul (wb ^ 2), ← pow_zero wa] at this
   · simpa using bdF4_wa K h3
   · simpa using bdF4_ab K h3
   · have := bdF4_ab2 K h3
     simpa [pow_two, mul_assoc] using this
   · have := (bdF4_wa K h3).inv
-    rwa [inv_eq_sq_of_cube wa_cube, ← mul_one (wa ^ 2), ← pow_zero wb] at this
+    rwa [inv_eq_sq wa_cube, ← mul_one (wa ^ 2), ← pow_zero wb] at this
   · have := (bdF4_ab2 K h3).inv
     rwa [inv_wa_wb_wb] at this
   · have := (bdF4_ab K h3).inv
@@ -290,7 +289,7 @@ theorem eightyOne_dvd_centralizer_F4 (h3 : 3 ∣ Nat.card K - 1) (n : ↥(monomi
       have h' := mul_inv_eq_one.1 h
       exact mul_left_cancel (h'.trans (mul_one w).symm)
     have hQ := bdF4_of_QF4 K h3 hw hne (g * n * g⁻¹) hconj (by rw [conj_pow, hn3]; simp)
-    rwa [card_centralizer_conj] at hQ
+    rwa [natCard_centralizer_conj] at hQ
 
 end Core
 

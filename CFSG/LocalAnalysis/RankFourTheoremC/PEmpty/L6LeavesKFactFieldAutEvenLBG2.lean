@@ -20,7 +20,7 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.HardMathSupport.Lang.E6Descent
   (card_fixedSubgroup_conj G2_form_odd G2_form_even G2_form_three
     exists_conj_eq_entrywiseAdjointAut_of_form)
-open CFSG.HardMathSupport.Lang.Coordinator (card_fixedSubgroup_congr congr_mem_inner_iff)
+open CFSG.HardMathSupport.Lang.Coordinator (card_fixedSubgroup_congr)
 
 theorem fixedLower_adjointG2
     {ℓ f f₀ p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hf₀ : f = p * f₀) (h3 : 3 ≤ ℓ ^ f)
@@ -72,7 +72,7 @@ theorem fixedLowerBoundAt_G2
         QuotientGroup.quotientBot)
     have hβp : MulAut.congr θ α ^ p = 1 := by rw [← map_pow, hαp, map_one]
     have hβout : MulAut.congr θ α ∉ inner (adjointGroup Tag.G2 F) := fun hin =>
-      hαin ((congr_mem_inner_iff θ α).mp hin)
+      hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
     rw [← card_fixedSubgroup_congr θ α]
     have h := fixedLower_adjointG2 hℓ hf1 hf h3 F hFcard hp (by omega) _ hβp hβout
     have h1 : lieOrderDivisor .G2 0 (ℓ ^ f₀) = 1 := rfl

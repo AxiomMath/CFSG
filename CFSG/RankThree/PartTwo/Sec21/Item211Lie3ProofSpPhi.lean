@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item211Lie3ProofSpFrame
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie3ProofSpMinus
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie3ProofSL2
 public import CFSG.RankThree.PartTwo.Sec21.Item211Lie3ProofCore
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -110,11 +112,6 @@ theorem framePhi_eq_one
     exact Subtype.ext (by rw [h4, Matrix.SpecialLinearGroup.coe_neg,
       Matrix.SpecialLinearGroup.coe_one])
 
-theorem mul_conj_mul_inv {X : Type*} [Group X] (α : MulAut X) (y : X) :
-    α * MulAut.conj y * α⁻¹ = MulAut.conj (α y) := by
-  ext x
-  simp [MulAut.conj_apply]
-
 theorem conjAut_commute_framePhi (h2 : (2 : K) ≠ 0) (hS : StatedSp 2 K) (A : gsp 2 K)
     (hA : frConj (hS : GL V₄ K) ((A : GL V₄ K) : Matrix V₄ V₄ K) * tStdMat =
       tStdMat * frConj (hS : GL V₄ K) ((A : GL V₄ K) : Matrix V₄ V₄ K)) {c : K}
@@ -154,7 +151,7 @@ theorem conjAut_commute_framePhi (h2 : (2 : K) ≠ 0) (hS : StatedSp 2 K) (A : g
   calc conjAut 2 K A * framePhi hS (a, 1) =
       conjAut 2 K A * framePhi hS (a, 1) * (conjAut 2 K A)⁻¹ * conjAut 2 K A := by group
     _ = framePhi hS (a, 1) * conjAut 2 K A := by
-      rw [framePhi_apply, ← hz, mul_conj_mul_inv, hfix]
+      rw [framePhi_apply, ← hz, Fischer.mul_conj_mul_inv, hfix]
 
 theorem exists_lift_commute (h2 : (2 : K) ≠ 0)
     (hinj : Function.Injective
@@ -189,12 +186,6 @@ theorem conjAut_sign (A : gsp 2 K) (y : StatedSp 2 K)
     calc (A : GL V₄ K) * y = (A : GL V₄ K) * y * (A : GL V₄ K)⁻¹ * A := by group
       _ = -(y : GL V₄ K) * A := by rw [← h2]
       _ = -(y * A) := neg_mul _ _
-
-theorem fix_of_commute_conj {X : Type*} [Group X]
-    (hinj : Function.Injective (MulAut.conj : X →* MulAut X)) {α : MulAut X} {y : X}
-    (h : α * MulAut.conj y = MulAut.conj y * α) : α y = y := by
-  apply hinj
-  rw [← mul_conj_mul_inv, h, mul_inv_cancel_right]
 
 theorem commute_of_sign (h2 : (2 : K) ≠ 0) (h : GL V₄ K) {m : Matrix (Fin 2) (Fin 2) K}
     (hm : ¬ IsScalar2 m) {N₁ N₂ : GL V₄ K}

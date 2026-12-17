@@ -16,12 +16,6 @@ namespace S3Sec29D7
 variable {G : Type} [Group G] [Finite G] {x y : G} {K A B Q D J R : Subgroup G}
 
 omit [Finite G] in
-theorem mem_normalizer_sup {H H' : Subgroup G} {g : G} (hH : g ∈ normalizer (H : Set G))
-    (hH' : g ∈ normalizer (H' : Set G)) : g ∈ normalizer ((H ⊔ H' : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hH' ⊢
-  rw [Subgroup.map_sup, hH, hH']
-
-omit [Finite G] in
 theorem false_of_D8 {M P : Subgroup G} {a w : G} (hui : ∀ r ∈ P, r * r ∈ cSec M → r ∈ cSec M ∨ r * y⁻¹ ∈ cSec M)
     (hyM : y ∉ cSec M) (hPM : P ≤ normalizer (M : Set G)) (haP : a ∈ P) (hwP : w ∈ P)
     (haa : a * a = y) (hww : w * w = 1) (hwa : w * a * w⁻¹ = a⁻¹) (hya : y * a = a * y) : False := by

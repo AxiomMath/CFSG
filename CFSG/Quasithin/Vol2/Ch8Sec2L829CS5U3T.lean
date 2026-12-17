@@ -11,35 +11,27 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
 namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
-
-theorem injective_toMonoidHom_cs5 {G G' : Type} [Group G] [Group G'] (e : G ≃* G') :
-    Function.Injective e.toMonoidHom := e.injective
-
-theorem map_map_symm_cs5 {G G' : Type} [Group G] [Group G'] (e : G ≃* G') (S' : Subgroup G') :
-    (S'.map e.symm.toMonoidHom).map e.toMonoidHom = S' := by
-  rw [Subgroup.map_map]
-  ext x
-  simp
 
 theorem isSylowTwoOf_top_map_mulEquiv_cs5 {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
     (S : Subgroup G) :
@@ -61,12 +53,6 @@ theorem isSylowTwoOf_top_map_mulEquiv_cs5 {G G' : Type} [Group G] [Group G'] (e 
     rw [hidx2] at hd
     rw [hidx1, hidx]
     exact ⟨le_top, hP.of_equiv (Subgroup.equivMapOfInjective S e.toMonoidHom hinj), hd⟩
-
-theorem mem_normalizer_map_mulEquiv_cs5 {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    (S : Subgroup G) (g : G') :
-    g ∈ Subgroup.normalizer ((S.map e.toMonoidHom : Subgroup G') : Set G') ↔
-      e.symm g ∈ Subgroup.normalizer (S : Set G) := by
-  rw [← Subgroup.map_equiv_normalizer_eq S e, Subgroup.mem_map_equiv]
 
 theorem conjSub_map_mulEquiv_cs5 {G G' : Type} [Group G] [Group G'] (e : G ≃* G') (g : G)
     (S : Subgroup G) :
@@ -215,7 +201,7 @@ theorem RankOneSyl.of_mulEquiv_cs5 {G G' : Type} [Group G] [Group G'] (e : G ≃
   have hS : CFSG.QuasithinUnique.IsSylowTwoOf (S'.map e.symm.toMonoidHom) ⊤ :=
     (isSylowTwoOf_top_map_mulEquiv_cs5 e.symm S').mpr hS'
   have hT := RankOneSyl.map_mulEquiv_cs5 e (h _ hS)
-  rwa [map_map_symm_cs5 e S'] at hT
+  rwa [LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm e S'] at hT
 
 theorem exists_mulEquiv_psu3_proj_cs5 {G : Type} [Group G] {n : ℕ} (hn : 2 ≤ n)
     (hG : IsPSU 3 2 n G) :

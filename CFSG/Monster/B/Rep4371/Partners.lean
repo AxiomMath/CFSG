@@ -29,9 +29,6 @@ theorem eight_alphaS_labelIdx (l l' : ShortLabel) :
 
 theorem shortCls_rStar : shortCls Short.isShortCoord_rStar = labelIdx rStarLab := Subtype.ext rfl
 
-theorem sum_vMinus01 (v : Fin 24 → ℤ) : ∑ i, vMinus 0 1 i * v i = 4 * v 0 - 4 * v 1 := by
-  simp [vMinus, eℤ, Pi.single_apply, sub_mul, Finset.sum_sub_distrib, ite_mul]
-
 theorem partnerCls_labelIdx_iff (l : ShortLabel) :
     PartnerCls Short.isShortCoord_rStar (labelIdx l) ↔ labelIdx l ≠ labelIdx rStarLab ∧
       (labelVec l 0 - labelVec l 1 = 4 ∨ labelVec l 0 - labelVec l 1 = -4) := by
@@ -48,10 +45,6 @@ theorem toC_surj (c : C) : ∃ a < 4096, toC a = c := by
   obtain ⟨a, ha⟩ := ((Fintype.bijective_iff_injective_and_card _).2
     ⟨hinj, by rw [Fintype.card_fin, card_C]⟩).2 c
   exact ⟨a, a.2, ha⟩
-
-theorem zmod2_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
 
 theorem testBit_zero_of_mod_two {n : ℕ} (h : n.testBit 0 = false) : n % 2 = 0 := by
   rw [Nat.testBit_zero] at h
@@ -439,9 +432,6 @@ theorem partnerCls_eq_xLab (hoct : Model.octDataOK = true) {d : ShortIdx}
 @[expose] noncomputable def xRep (hoct : Model.octDataOK = true) (t : Fin 2300) : Q :=
   labelElt (xLab hoct (23 + t) false)
 
-theorem add_self_coord (x : C × Cocode) : x + x = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem isPartner_xRep (hoct : Model.octDataOK = true) (t : Fin 2300) :
     IsPartner Short.isShortCoord_rStar (xRep hoct t) := by
   have hs := isShortCoord_labelElt (xLab hoct (23 + t) false)
@@ -458,7 +448,7 @@ theorem isPartner_xRep (hoct : Model.octDataOK = true) (t : Fin 2300) :
     have h0 : (shortCls Short.isShortCoord_rStar).1 +
         (⟨coordOf (xRep hoct t), hs⟩ : ShortIdx).1 = 0 := by
       show coordOf Short.rStar + coordOf (xRep hoct t) = 0
-      rw [h', add_self_coord]
+      rw [h', CFSG.Monster.Griess.add_self_coord]
     rw [← h0]
     exact hsum
   exact ⟨hs, fun h => hne (Subtype.ext h.symm), (isShortCoord_add_iff hne).1 hsum⟩

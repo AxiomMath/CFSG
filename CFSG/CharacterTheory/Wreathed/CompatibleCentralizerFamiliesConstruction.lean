@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.CompatibleCentralizerFamiliesSpecial
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -86,7 +87,7 @@ theorem apply_eq [Finite G] {Q : Subgroup G} (hQ : IsPGroup 2 Q) (hQ1 : Q ≠ �
   rw [hkψ]
   have hsp' : IsSpecial J (Subgroup.closure {J, J₁})
       ((Q.map (MulAut.conj k⁻¹).toMonoidHom).map (MulAut.conj (k⁻¹ * l)⁻¹).toMonoidHom) := by
-    rw [map_conj_map_conj, mul_inv_cancel_left]
+    rw [conjg_conjg, mul_inv_cancel_left]
     exact hsp
   have h := cfg.extend_conj_eq hlam.conj hk hsp' (conj_mem_centralizer_conj g.2)
   rw [← h]
@@ -96,7 +97,7 @@ theorem apply_eq [Finite G] {Q : Subgroup G} (hQ : IsPGroup 2 Q) (hQ1 : Q ≠ �
 theorem apply_eq_of_isSpecial [Finite G] {Q : Subgroup G} (hQ : IsPGroup 2 Q) (hQ1 : Q ≠ ⊥)
     (hsp : IsSpecial J (Subgroup.closure {J, J₁}) Q) (g : Subgroup.centralizer (Q : Set G)) :
     ψ Q g = extend _ lam g := by
-  rw [cfg.apply_eq hlam hψ hQ hQ1 (l := 1) (by rw [map_conj_one]; exact hsp)]
+  rw [cfg.apply_eq hlam hψ hQ hQ1 (l := 1) (by rw [conjg_one]; exact hsp)]
   congr 1
   group
 
@@ -115,7 +116,7 @@ theorem apply_conj [Finite G] {Q : Subgroup G} (hQ : IsPGroup 2 Q) (hQ1 : Q ≠ 
     ψ (Q.map (MulAut.conj h⁻¹).toMonoidHom) g' = ψ Q g := by
   obtain ⟨l, hl, hlψ⟩ := hψ _ (conj_isPGroup hQ h) (conj_ne_bot hQ1 h)
   rw [hlψ, hg']
-  rw [map_conj_map_conj] at hl
+  rw [conjg_conjg] at hl
   rw [cfg.apply_eq hlam hψ hQ hQ1 hl g]
   congr 1
   group
@@ -196,7 +197,7 @@ theorem apply_restrict [Finite G] {Q Q₁ : Subgroup G} (hQ : IsPGroup 2 Q) (hQ1
   rw [← cfg.apply_conj hlam hψ hQ hQ1 k g' g₀' (by rw [hg']),
     ← cfg.apply_conj hlam hψ hQ₁ hQ₁1 k g g₀ rfl,
     cfg.apply_of_le_isSpecial hlam hψ (conj_isPGroup hQ k) (conj_ne_bot hQ1 k)
-      (conj_le_conj hQQ₁ k) hk g₀' g₀.2,
+      (conjg_mono hQQ₁ k) hk g₀' g₀.2,
     cfg.apply_eq_of_isSpecial hlam hψ (conj_isPGroup hQ₁ k) (conj_ne_bot hQ₁1 k) hk g₀]
 
 end LocalConfig

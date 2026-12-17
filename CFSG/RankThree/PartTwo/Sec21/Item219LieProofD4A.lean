@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofACent
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,25 +12,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
   CFSG.LieType.AlgebraicGroups CFSG.RankThree.PartOne.KGD CFSG.RankThree.Lattice
   CFSG.RankThree.PartTwo.Sec11.KS11Lie5Proof CFSG.RankThree.PartTwo.Sec11.KS11Lie6Proof Subgroup
 open scoped Matrix Pointwise MatrixGroups commutatorElement
-
-theorem torusElt_mem_rootSpan
-    {τ : Tag} {L : Type} [Field L] {S : Set (Fin τ.rank → ℤ)} {i : Fin τ.rank}
-    (h1 : Pi.single i 1 ∈ S) (h2 : -Pi.single i 1 ∈ S) (t : Lˣ) :
-    torusElt τ L i t ∈ rootSpan τ L S := by
-  have hle : subsystemGroup τ L {i} ≤ rootSpan τ L S := by
-    rw [subsystemGroup, Subgroup.closure_le]
-    rintro _ ⟨j, hj, c, rfl | rfl⟩
-    · rw [Set.mem_singleton_iff] at hj
-      subst hj
-      rw [← pinnedX_single]
-      exact (le_iSup₂ (f := fun α (_ : α ∈ S) => rootSubgroup τ L α) _ h1)
-        (mem_rootSubgroup.2 ⟨c, rfl⟩)
-    · rw [Set.mem_singleton_iff] at hj
-      subst hj
-      rw [← pinnedX_neg_single]
-      exact (le_iSup₂ (f := fun α (_ : α ∈ S) => rootSubgroup τ L α) _ h2)
-        (mem_rootSubgroup.2 ⟨c, rfl⟩)
-  exact hle (subsystemTorus_le_subsystemGroup (torusElt_mem_subsystemTorus (Set.mem_singleton i) t))
 
 theorem rootDiagUnit_tup_gT_eq
     {L : Type} [Field L] {ζ : Lˣ} (hζ3 : ζ ^ 3 = 1) :
@@ -91,7 +73,7 @@ theorem rootDiagUnit_tup_gT_mem_tsQv {L : Type} [Field L] {ζ : Lˣ} (hζ : orde
   obtain ⟨h1p, h1n⟩ := hs 1 rfl
   obtain ⟨h2p, h2n⟩ := hs 2 rfl
   rw [hQ, rootDiagUnit_tup_gT_eq hζ3]
-  exact mul_mem (torusElt_mem_rootSpan h1p h1n ζ) (torusElt_mem_rootSpan h2p h2n (ζ ^ 2))
+  exact mul_mem (HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan h1p h1n ζ) (HardMathSupport.Foote.Coordinator.SplitFrame.torusElt_mem_rootSpan h2p h2n (ζ ^ 2))
 
 theorem threeSix_split_model {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ3 : ℓ ≠ 3) (hf : 1 ≤ f)
     (K : Type) [Field K] (hK : Nat.card K = (ℓ ^ f) ^ 3) (σ : K ≃+* K)

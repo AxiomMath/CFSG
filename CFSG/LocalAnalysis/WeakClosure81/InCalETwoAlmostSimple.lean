@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5Bridge
 public import CFSG.Quasithin.Vol2.Ch11SecE3L0
 public import CFSG.Quasithin.Background.E3ClosedTwo
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -41,22 +42,22 @@ theorem inCalEi_one_of_surjective_almostSimple_two_kernel
   have hA0S0 : A0 ≤ S0 := by
     intro a ha
     exact Subgroup.mem_subgroupOf.mpr ⟨hAT (Subgroup.mem_subgroupOf.mp ha), a.2⟩
-  have hks : Group.IsSolvable π.ker := E1.isSolvable_of_isPGroup_two hker
+  have hks : Group.IsSolvable π.ker := H13.S126T2.isSolvable_of_isPGroup hker
   have hR : CFSG.solvableRadical ↥K = π.ker := by
     rw [E1.solvableRadical_eq_comap π hπ hks, hAS.solvableRadical_eq_bot, MonoidHom.comap_bot]
   have hO2Q : CFSG.Open.pCore 2 ↥K = π.ker :=
-    le_antisymm ((E3.pCore_two_le_solvableRadical (Q := ↥K)).trans (le_of_eq hR))
+    le_antisymm ((Timmesfeld.Bridge.pCore_le_solvableRadical (H := ↥K)).trans (le_of_eq hR))
       (CFSG.LieType.BorelTits.le_pCore 2 inferInstance hker)
   have hO2Γ : CFSG.Open.pCore 2 Γ = ⊥ :=
-    le_bot_iff.mp ((E3.pCore_two_le_solvableRadical (Q := Γ)).trans
+    le_bot_iff.mp ((Timmesfeld.Bridge.pCore_le_solvableRadical (H := Γ)).trans
       (le_of_eq hAS.solvableRadical_eq_bot))
   have hZ : E1.IsTwoClosed ((CFSG.Open.pCore 2 Γ).comap π) := by
     rw [hO2Γ, MonoidHom.comap_bot]
     exact ⟨π.ker, ⟨le_rfl, hker, by rw [Subgroup.relIndex_self]; norm_num⟩,
       by rw [Subgroup.subgroupOf_self]; infer_instance⟩
   have hkerS : π.ker ≤ S0 := by
-    have h2 := B6.pCoreOf_two_le_of_isSylowTwoOf hS0
-    rw [E1.pCoreOf_top_eq] at h2
+    have h2 := Quasithin.pCoreOf_le_of_isSylowTwoOf hS0
+    rw [B6.pCoreOf_top] at h2
     exact (le_of_eq hO2Q.symm).trans h2
   have hres : twoResidual (⊤ : Subgroup ↥K) = perfectCore (⊤ : Subgroup ↥K) :=
     E1.twoResidual_eq_perfectCore_of_surjective π hπ hS0
@@ -76,7 +77,7 @@ theorem inCalEi_one_of_surjective_almostSimple_two_kernel
     unfold E1.barRad
     rw [Subgroup.map_map, hcomp]
   have hbar_symm : B.map e.symm.toMonoidHom = E1.barRad ↥K A0 := by
-    rw [← hbar, CFSG.LocalCores.map_map_symm]
+    rw [← hbar, LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv]
   have hcomm : L0 = ⁅L0, E1.barRad ↥K A0⁆ := by
     have h1 : (⁅L, B⁆).map e.symm.toMonoidHom = L.map e.symm.toMonoidHom := by
       rw [hAS.commutator_eq hB]
@@ -86,7 +87,7 @@ theorem inCalEi_one_of_surjective_almostSimple_two_kernel
     CFSG.LocalCores.isComponent_map_mulEquiv e.symm hAS.isComponent
   have hL0n : L0.Normal := hAS.normal.map e.symm.toMonoidHom e.symm.surjective
   have hL0layer : CFSG.layer (↥K ⧸ CFSG.solvableRadical ↥K) = L0 := by
-    rw [← E1.layer_map_mulEquiv e.symm, hAS.layer_eq]
+    rw [← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e.symm, hAS.layer_eq]
   have hconj : ∀ t : ↥K ⧸ CFSG.solvableRadical ↥K,
       L0.map (MulAut.conj t).toMonoidHom = L0 := fun t =>
     Subgroup.mem_normalizer_iff_map_conj_eq.mp

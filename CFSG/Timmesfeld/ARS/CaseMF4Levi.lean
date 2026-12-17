@@ -3,6 +3,8 @@ module
 public import CFSG.Timmesfeld.ARS.CaseMF4Maps
 public import CFSG.Timmesfeld.ARS.CaseMSp
 public import CFSG.Timmesfeld.ARS.Sec12Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,31 +16,6 @@ open CFSG.Assembly.LowTwoRank CFSG.LieType.BorelTits
 open scoped commutatorElement
 
 namespace CaseM
-
-theorem eq_one_of_mem_center_sl2 {K : Type} [Field K] [CharP K 2]
-    {g : SpecialLinearGroup (Fin 2) K} (hg : g ∈ Subgroup.center (SpecialLinearGroup (Fin 2) K)) :
-    g = 1 := by
-  obtain ⟨r, hr, hrg⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hg
-  rw [Fintype.card_fin] at hr
-  have hr1 : r = 1 := by
-    have h2 : (r + 1) * (r + 1) = 0 := by
-      have e : (r + 1) * (r + 1) = (r ^ 2 + 1) + (r + r) := by ring
-      rw [e, hr, CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero, add_zero]
-    have h3 : r + 1 = 0 := mul_self_eq_zero.1 h2
-    rw [← sub_eq_zero, sub_eq_add_neg, CharTwo.neg_eq]
-    exact h3
-  subst hr1
-  ext i j
-  rw [← hrg]
-  simp
-
-theorem exists_lift_range {L K H : Type*} [Group L] [Group K] [Group H] (ι : L →* K)
-    (Φ : L →* H) (h : ι.ker ≤ Φ.ker) :
-    ∃ θ : ι.range →* H, ∀ y, θ ⟨ι y, y, rfl⟩ = Φ y := by
-  have hsurj : Function.Surjective ι.rangeRestrict := ι.rangeRestrict_surjective
-  refine ⟨ι.rangeRestrict.liftOfRightInverse (Function.surjInv hsurj)
-    (Function.rightInverse_surjInv hsurj) ⟨Φ, by rwa [MonoidHom.ker_rangeRestrict]⟩, fun y => ?_⟩
-  exact ι.rangeRestrict.liftOfRightInverse_comp_apply _ _ _ y
 
 section Generic
 
@@ -275,7 +252,7 @@ theorem exists_f4Frame_of_levis {G : Type} [Group G] [Finite G] {R : Set (Subgro
       (∃ k, ∃ x, ψ (Pi.single k 1) x ≠ 1) ∧
       (E : Set G) = Set.range (ψ (Pi.single 0 1)) ∧
       (F : Set G) = Set.range (ψ (-Pi.single 0 1)) := by
-  obtain ⟨θV, hθV⟩ := exists_lift_range ι Φ hιΦ
+  obtain ⟨θV, hθV⟩ := exists_hom_range ι Φ hιΦ
   have hθV' : ∀ y (h : ι y ∈ ι.range), θV ⟨ι y, h⟩ = Φ y := fun y _ => hθV y
   have hXV : ∀ γ ∈ c3PairRoots, X γ ≤ ι.range := by
     intro γ hγ x hx

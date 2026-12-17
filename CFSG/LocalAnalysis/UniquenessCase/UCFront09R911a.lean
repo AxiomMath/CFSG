@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeUC.ProofSupport.ResidualTwoExtension.Residual
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R912A5
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R9R5
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront09
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 
@@ -28,7 +29,7 @@ theorem isSylowOf_pCoreOf_centralizerModCore {X Y S H W : Subgroup G} (hXY : X �
   have hRY : pCoreOf 2 Y ≤ Y := pCoreOf_le 2 Y
   have hYR : Y ≤ normalizer (pCoreOf 2 Y : Set G) := le_normalizer_pCoreOf 2 Y
   have hXO : normalizer (X : Set G) ≤ normalizer (oTwoIn X : Set G) :=
-    CFSG.CGT.PushingUpLit.normalizer_le_normalizer_oTwoIn X
+    CGT.PushingUpLit.ThreeFromEight.normalizer_le_normalizer_oTwoIn X
   have hSY : S ≤ Y := hS.le
   have hRX : pCoreOf 2 Y ⊓ X ≤ oTwoIn X :=
     le_pCoreOf_of_le_normalizer 2 inf_le_right
@@ -47,7 +48,7 @@ theorem isSylowOf_pCoreOf_centralizerModCore {X Y S H W : Subgroup G} (hXY : X �
   have hTR : S ⊓ (centralizerModCore X ⊓ H) ≤ pCoreOf 2 Y := by
     have hTO : S ⊓ (centralizerModCore X ⊓ H) ≤ normalizer (oTwoIn X : Set G) :=
       inf_le_right.trans (inf_le_left.trans
-        ((CFSG.CGT.PushingUpLit.Glue.centralizerModCore_le_normalizer X).trans hXO))
+        ((CGT.PushingUpLit.EightOneWindow.centralizerModCore_le_normalizer X).trans hXO))
     have hXn : X ≤ normalizer
         ((oTwoIn X ⊔ S ⊓ (centralizerModCore X ⊓ H) : Subgroup G) : Set G) := by
       refine le_normalizer_iff.2 fun x hx z hz => ?_
@@ -55,22 +56,22 @@ theorem isSylowOf_pCoreOf_centralizerModCore {X Y S H W : Subgroup G} (hXY : X �
           (oTwoIn X ⊔ S ⊓ (centralizerModCore X ⊓ H)).comap (MulAut.conj x).toMonoidHom := by
         refine sup_le (fun o (ho : o ∈ oTwoIn X) => ?_)
           (fun t (ht : t ∈ S ⊓ (centralizerModCore X ⊓ H)) => ?_)
-        · exact mem_comap.2 (mem_sup_left ((mem_normalizer_iff.1 (hXO (le_normalizer hx)) o).1 ho))
+        · exact mem_comap.2 (Subgroup.mem_sup_left ((mem_normalizer_iff.1 (hXO (le_normalizer hx)) o).1 ho))
         · have hc : t⁻¹ * x * t⁻¹⁻¹ * x⁻¹ ∈ oTwoIn X :=
             (CFSG.CGT.PushingUpLit.mem_centralizerModCore_iff.1
               (inv_mem (mem_inf.1 (mem_inf.1 ht).2).1)).2 x hx
           have e : (MulAut.conj x).toMonoidHom t = t * (t⁻¹ * x * t⁻¹⁻¹ * x⁻¹) := by
             simp [mul_assoc]
-          exact mem_comap.2 (e ▸ mul_mem (mem_sup_right ht) (mem_sup_left hc))
+          exact mem_comap.2 (e ▸ mul_mem (Subgroup.mem_sup_right ht) (Subgroup.mem_sup_left hc))
       simpa using hle hz
     have hSn : S ≤ normalizer ((oTwoIn X ⊔ S ⊓ (centralizerModCore X ⊓ H) : Subgroup G) : Set G) :=
       (le_inf ((hSY.trans hYX).trans hXO)
         ((le_inf le_normalizer hSC).trans inf_normalizer_le_normalizer_inf)).trans
         (inf_normalizer_le_normalizer_sup _ _)
     have hO := le_pCoreOf_of_le_normalizer 2
-      (sup_le ((CFSG.CGT.PushingUpLit.oTwoIn_le X).trans hXY) (inf_le_left.trans hSY))
+      (sup_le ((CGT.PushingUpLit.SixThree.oTwoIn_le X).trans hXY) (inf_le_left.trans hSY))
       (hYXS.trans (sup_le hXn hSn))
-      ((CFSG.CGT.PushingUpLit.isPGroup_oTwoIn X).to_sup_of_normal_left'
+      ((CGT.PushingUpLit.SixThree.isPGroup_oTwoIn X).to_sup_of_normal_left'
         (hS.isPGroup.to_le inf_le_left) hTO)
     exact le_sup_right.trans hO
   have hK : S ≤ normalizer

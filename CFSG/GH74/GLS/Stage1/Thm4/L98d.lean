@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm4.L98c
 public import CFSG.GH74.GLS.Stage1.Thm4.Core98b
 public import CFSG.GH74.GLS.Stage1.Thm4.Statements
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,9 +16,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
   CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local CFSG.GH74.GLS.Stage1.Thm2.Recip
   CFSG.GH74.GLS.Stage1.Thm3.Sec4 CFSG.GH74.GLS.Stage1.Thm3.Sec5
 open scoped commutatorElement
-
-theorem odd_card_pPrimeCore {X : Type*} [Group X] [Finite X] : Odd (Nat.card (pPrimeCore 2 X)) :=
-  (Nat.coprime_two_left).1 pPrimeCore_coprime_card
 
 namespace Ctx98
 
@@ -57,9 +58,9 @@ theorem zcen (hB : IVK_5_1g) (hF : Step9_8_Fstar) {n : ℕ} (hn8 : 8 ≤ n) (hn1
   have hyp := h.hypC hF hn8 hn11 hcov
   have hzS := h.z_mem_S
   have hmk := core_center (N := pPrimeCore 2 ↥(Cz z)) (K := K.subgroupOf (Cz z))
-    (S := S.subgroupOf (Cz z)) hB hyp odd_card_pPrimeCore h.sylowC
+    (S := S.subgroupOf (Cz z)) hB hyp ComponentClassification.Burgoyne.C.odd_card_pPrimeCore h.sylowC
     (zc := ⟨z, CFSG.GH74.GLS.Stage1.Thm4.Ctx98.z_cen⟩) h.z_mem (fun k hk => Subtype.ext (h.z_comm hk))
-    (mk'_ne_one_of_orderOf_two odd_card_pPrimeCore (by rw [Subgroup.orderOf_mk]; exact h.z_ord))
+    (mk'_ne_one_of_orderOf_two ComponentClassification.Burgoyne.C.odd_card_pPrimeCore (by rw [Subgroup.orderOf_mk]; exact h.z_ord))
     ⟨w, h.S_le hwS⟩ hwS (fun s hs => Subtype.ext (hwc s hs))
     (by rw [Subgroup.orderOf_mk]; exact hw2)
   have hwS' : (⟨w, h.S_le hwS⟩ : ↥(Cz z)) ∈ S.subgroupOf (Cz z) := hwS
@@ -67,7 +68,7 @@ theorem zcen (hB : IVK_5_1g) (hF : Step9_8_Fstar) {n : ℕ} (hn8 : 8 ≤ n) (hn1
   have hx : (⟨w, h.S_le hwS⟩ : ↥(Cz z))⁻¹ * ⟨z, CFSG.GH74.GLS.Stage1.Thm4.Ctx98.z_cen⟩ ∈
       S.subgroupOf (Cz z) ⊓ pPrimeCore 2 ↥(Cz z) :=
     ⟨Subgroup.mul_mem _ (Subgroup.inv_mem _ hwS') hzS', QuotientGroup.eq.1 hmk⟩
-  rw [inf_eq_bot_of_odd h.sylowC.isPGroup odd_card_pPrimeCore] at hx
+  rw [Quasithin.RonanF13.inf_eq_bot_of_odd h.sylowC.isPGroup ComponentClassification.Burgoyne.C.odd_card_pPrimeCore] at hx
   have h1 := inv_mul_eq_one.1 (Subgroup.mem_bot.1 hx)
   exact congrArg Subtype.val h1
 
@@ -101,12 +102,12 @@ theorem t_mem_K (h96 : Lemma9_6) (hF : Step9_8_Fstar) {n : ℕ} (hcov : IsDouble
     rw [← h.std.t_ord]
     exact pow_orderOf_eq_one t
   exact mem_of_mem_sup_odd (K := K.subgroupOf (Cz z)) (N := pPrimeCore 2 ↥(Cz z))
-    odd_card_pPrimeCore ht2 h3
+    ComponentClassification.Burgoyne.C.odd_card_pPrimeCore ht2 h3
 
 theorem eq_z_of_zStar {n : ℕ} (hcov : IsDoubleCoverOfAlt Lh n) {x : G} (hxK : x ∈ K)
     (hx2 : orderOf x = 2) (hxc : ∀ k ∈ K, ⁅k, x⁆ ∈ pPrimeCoreOf 2 K) : x = z := by
   obtain ⟨e⟩ := h.std.K_rigid.2
-  have hcov' : IsDoubleCoverOfAlt (HatT K) n := isDoubleCoverOfAlt_congr e.symm hcov
+  have hcov' : IsDoubleCoverOfAlt (HatT K) n := IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv e.symm hcov
   have hxsq : x * x = 1 := by rw [← pow_two, ← hx2]; exact pow_orderOf_eq_one x
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxsq
   have hcomm : ∀ g : ↥K, ⁅g, (⟨x, hxK⟩ : ↥K)⁆ ∈ pPrimeCore 2 ↥K := by
@@ -114,7 +115,7 @@ theorem eq_z_of_zStar {n : ℕ} (hcov : IsDoubleCoverOfAlt Lh n) {x : G} (hxK : 
     obtain ⟨y, hy, hyc⟩ := hxc g g.2
     have : y = ⁅g, (⟨x, hxK⟩ : ↥K)⁆ := Subtype.ext (hyc.trans rfl)
     rwa [this] at hy
-  have key := eq_of_central_involutions (X := ↥K) (M := pPrimeCore 2 ↥K) odd_card_pPrimeCore
+  have key := eq_of_central_involutions (X := ↥K) (M := pPrimeCore 2 ↥K) ComponentClassification.Burgoyne.C.odd_card_pPrimeCore
     hcov'.2.1 (a := ⟨x, hxK⟩) (b := ⟨z, h.z_mem⟩) (by rw [Subgroup.orderOf_mk]; exact hx2)
     (by rw [Subgroup.orderOf_mk]; exact h.z_ord) (fun g => Subtype.ext (h.z_comm g.2)) ?_
   · exact congrArg Subtype.val key
@@ -142,7 +143,7 @@ theorem isConj_z_t {n : ℕ} (hcov : IsDoubleCoverOfAlt Lh n) : IsConj z t := by
       (g⁻¹ * t * g) ∈ normalizer ((pPrimeCoreOf 2 K : Subgroup G) : Set G) ∧
       ∀ k ∈ K, ⁅k, g⁻¹ * t * g⁆ ∈ pPrimeCoreOf 2 K := hg
   have hx2 : orderOf (g⁻¹ * t * g) = 2 := by
-    have := orderOf_conj_eq' g⁻¹ t
+    have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ t
     rw [inv_inv] at this
     rw [this]
     exact h.std.t_ord

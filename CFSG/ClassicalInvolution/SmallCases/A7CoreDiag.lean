@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7RDiag
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -164,7 +165,7 @@ theorem exists_twin_diagonal_two {Q : Subgroup F} {r u : F} (hQ : IsClassical2A7
         have := congrArg (fun z : ↥(CFSG.pPrimeCore 2 ↥M) => ((z : ↥M) : F)) hxy
         exact this
       have hodd : Odd (Nat.card ψ.ker) :=
-        Odd.of_dvd_nat (AscFusion.odd_card_pPrimeCore (↥M)) (Subgroup.card_dvd_of_injective g hg)
+        Odd.of_dvd_nat (OddStandard.ThmC.O2.A8.oc_odd_card (↥M)) (Subgroup.card_dvd_of_injective g hg)
       exact le_sSup ⟨hkn, hodd⟩
     · intro x hx
       have h1 : (x : F) ∈ oddCoreOf Q := mem_oddCoreOf_iff.mpr ⟨x.2, hx⟩
@@ -176,7 +177,7 @@ theorem exists_twin_diagonal_two {Q : Subgroup F} {r u : F} (hQ : IsClassical2A7
   have hQqs : CFSG.IsQuasisimple (↥Q ⧸ classicalInvolutionOddCore ↥Q) :=
     CFSG.ComponentClassification.CatalogueBAlternating.quasisimple_iff_native.mpr hQ.witness.1
   have hAqs : CFSG.IsQuasisimple ↥((Q.subgroupOf M).map π) :=
-    AscFusion.isQuasisimple_of_mulEquiv eA hQqs
+    IsQuasisimple.of_mulEquiv eA hQqs
   have hAcore : CFSG.pPrimeCore 2 ↥((Q.subgroupOf M).map π) = ⊥ := by
     have h1 := CFSG.pPrimeCore_map_iso 2 eA
     rw [pPrimeCore_two_oddQuot] at h1
@@ -193,7 +194,7 @@ theorem exists_twin_diagonal_two {Q : Subgroup F} {r u : F} (hQ : IsClassical2A7
     exact h2
   · rw [hLdef, ← Subgroup.map_commutator, hL'perf]
   · let e : ↥L' ≃* ↥L := L'.equivMapOfInjective M.subtype M.subtype_injective
-    exact AscFusion.isQuasisimple_of_mulEquiv
+    exact IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (CFSG.pPrimeCore 2 ↥L') (CFSG.pPrimeCore 2 ↥L) e
         (CFSG.pPrimeCore_map_iso 2 e)).symm hL'qs
   · exact isSubnormal_of_fixSub hQ hQ'mem hσapp hL'fix hL'sub
@@ -208,7 +209,7 @@ theorem exists_twin_diagonal_two {Q : Subgroup F} {r u : F} (hQ : IsClassical2A7
       rw [hσx]
       exact hcomm'.symm
     have hq2' : IsPGroup 2 (Subgroup.zpowers (u * q * u⁻¹)) :=
-      AscHypOmega.isPGroup_zpowers_conj hq2 u
+      isPGroup_zpowers_conj hq2 u
     have hg2G : IsPGroup 2 (Subgroup.zpowers (q * (u * q * u⁻¹))) :=
       isPGroup_zpowers_mul hcomm' hq2 hq2'
     have hg2 : IsPGroup 2 (Subgroup.zpowers (x * σ x)) := by

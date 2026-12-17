@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Local.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -20,46 +25,7 @@ theorem qp_two_mul_natCast : ((N : ZMod (2 * N)) + (N : ZMod (2 * N))) = 0 := by
   rw [Nat.cast_mul, Nat.cast_ofNat] at this
   linear_combination this
 
-theorem qp_inv_a (i : ZMod (2 * N)) : (a i : QuaternionGroup N)⁻¹ = a (-i) := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [a_mul_a, add_neg_cancel, one_def]
-
-theorem qp_inv_xa (i : ZMod (2 * N)) : (xa i : QuaternionGroup N)⁻¹ = xa ((N : ZMod (2 * N)) + i) := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [xa_mul_xa, one_def]
-  congr 1
-  linear_combination qp_two_mul_natCast (N := N)
-
 variable [NeZero N]
-
-theorem qp_zmod_add_self_eq_zero {i : ZMod (2 * N)} (h : i + i = 0) : i = 0 ∨ i = (N : ZMod (2 * N)) := by
-  have h1 : ((2 * i.val : ℕ) : ZMod (2 * N)) = 0 := by
-    rw [Nat.cast_mul, Nat.cast_ofNat, ZMod.natCast_zmod_val]
-    linear_combination h
-  have h2 : 2 * N ∣ 2 * i.val := (ZMod.natCast_eq_zero_iff _ _).1 h1
-  have h3 : N ∣ i.val := Nat.dvd_of_mul_dvd_mul_left (by norm_num) h2
-  obtain ⟨c, hc⟩ := h3
-  have hlt : i.val < 2 * N := ZMod.val_lt i
-  have hNpos : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have hc2 : c < 2 := by
-    by_contra hcc
-    have : N * 2 ≤ N * c := Nat.mul_le_mul_left N (by omega)
-    omega
-  interval_cases c
-  · left
-    have : i.val = 0 := by omega
-    exact (ZMod.val_eq_zero i).1 this
-  · right
-    have h4 : i.val = N := by omega
-    calc i = ((i.val : ℕ) : ZMod (2 * N)) := (ZMod.natCast_zmod_val i).symm
-      _ = (N : ZMod (2 * N)) := by rw [h4]
-
-theorem qp_natCast_ne_zero : (N : ZMod (2 * N)) ≠ 0 := by
-  intro h
-  have h2 : 2 * N ∣ N := (ZMod.natCast_eq_zero_iff _ _).1 h
-  have hNpos : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have := Nat.le_of_dvd hNpos h2
-  omega
 
 theorem qp_sq_eq_one {g : QuaternionGroup N} (hg : g * g = 1) :
     g = 1 ∨ g = a (N : ZMod (2 * N)) := by
@@ -67,7 +33,7 @@ theorem qp_sq_eq_one {g : QuaternionGroup N} (hg : g * g = 1) :
   | a i =>
     rw [a_mul_a, one_def] at hg
     have hi : i + i = 0 := a.inj hg
-    rcases qp_zmod_add_self_eq_zero hi with h | h
+    rcases zmod_double_eq_zero hi with h | h
     · left; rw [one_def, h]
     · right; rw [h]
   | xa i =>
@@ -75,16 +41,7 @@ theorem qp_sq_eq_one {g : QuaternionGroup N} (hg : g * g = 1) :
     rw [xa_mul_xa, one_def] at hg
     have h1 : (N : ZMod (2 * N)) + i - i = 0 := a.inj hg
     have h2 : (N : ZMod (2 * N)) = 0 := by simpa using h1
-    exact qp_natCast_ne_zero h2
-
-omit [NeZero N] in
-theorem qp_central_sq : (a (N : ZMod (2 * N)) : QuaternionGroup N) * a (N : ZMod (2 * N)) = 1 := by
-  rw [a_mul_a, one_def, qp_two_mul_natCast]
-
-theorem qp_central_ne_one : (a (N : ZMod (2 * N)) : QuaternionGroup N) ≠ 1 := by
-  intro h
-  rw [one_def] at h
-  exact qp_natCast_ne_zero (a.inj h)
+    exact n_ne_zero h2
 
 omit [NeZero N] in
 theorem qp_exists_inverting (hN : 2 ∣ N) {g : QuaternionGroup N} (hg : g * g = a (N : ZMod (2 * N))) :
@@ -97,13 +54,13 @@ theorem qp_exists_inverting (hN : 2 ∣ N) {g : QuaternionGroup N} (hg : g * g =
   cases g with
   | a i =>
     refine ⟨xa 0, ?_, ?_⟩
-    · rw [qp_inv_a, qp_inv_xa, xa_mul_a, xa_mul_xa]
+    · rw [inv_a, inv_xa, xa_mul_a, xa_mul_xa]
       congr 1
       linear_combination qp_two_mul_natCast (N := N)
     · rw [xa_mul_xa]; simp
   | xa j =>
     refine ⟨a (m : ZMod (2 * N)), ?_, ?_⟩
-    · rw [qp_inv_xa, qp_inv_a, a_mul_xa, xa_mul_a]
+    · rw [inv_xa, inv_a, a_mul_xa, xa_mul_a]
       congr 1
       linear_combination (-1 : ZMod (2 * N)) * hmm + (-1 : ZMod (2 * N)) * qp_two_mul_natCast (N := N)
     · rw [a_mul_a, hmm]
@@ -122,13 +79,13 @@ theorem qp_sub_facts {A : Subgroup X} {N : ℕ} [NeZero N] (hN : 2 ∣ N) (φ : 
   refine ⟨(c' : X), c'.2, ?_, ?_, ?_, ?_⟩
   · have h1 : c' * c' = 1 := by
       apply φ.injective
-      rw [map_mul, hφc', qp_central_sq, map_one]
+      rw [map_mul, hφc', a_n_mul_self, map_one]
     simpa using congrArg Subtype.val h1
   · intro h
     have h1 : c' = 1 := Subtype.ext h
     have h2 : φ c' = 1 := by rw [h1, map_one]
     rw [hφc'] at h2
-    exact qp_central_ne_one h2
+    exact ClassicalInvolution.Q3.TL4.LinkDisc.B2b.quat_a_n_ne_one h2
   · intro g hg hgg
     have h1 : (⟨g, hg⟩ : ↥A) * ⟨g, hg⟩ = 1 := Subtype.ext hgg
     have h2 : φ ⟨g, hg⟩ * φ ⟨g, hg⟩ = 1 := by rw [← map_mul, h1, map_one]
@@ -153,25 +110,6 @@ theorem qp_sub_facts {A : Subgroup X} {N : ℕ} [NeZero N] (hN : 2 ∣ N) (φ : 
         apply φ.injective
         rw [map_mul, MulEquiv.apply_symm_apply, hy2, hφc']
       simpa using congrArg Subtype.val h3
-
-theorem qp_exists_mul_of_mem_sup {A B : Subgroup X}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : X} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup X :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-        rw [mul_assoc, ← mul_assoc b, ← hAB a' ha' b hb]
-        group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by rw [mul_one]⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        rw [mul_inv_rev, ← hAB a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)] }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, one_mem _, by rw [mul_one]⟩)
-    (fun b hb => ⟨1, one_mem _, b, hb, by rw [one_mul]⟩)
-  exact hle hx
 
 theorem qp_sq_eq_one_of_comm_inverting {a y : X} (hya : y * a = a * y) (hyinv : y * a * y⁻¹ = a⁻¹) :
     a * a = 1 := by
@@ -294,7 +232,7 @@ theorem exists_involution_comm_U_of_quatProd {X : Type} [Group X] {A B R : Subgr
     simp only [S4, Finset.mem_insert, Finset.mem_singleton, Subtype.ext_iff] at hmem
     simpa using hmem
   have hzcA : z = cA := by
-    obtain ⟨a', ha', b', hb', hzab⟩ := qp_exists_mul_of_mem_sup hcomm (hAB ▸ hUR hzU)
+    obtain ⟨a', ha', b', hb', hzab⟩ := exists_mul_of_mem_sup_of_comm hcomm (hAB ▸ hUR hzU)
     have hzab2 : (a' * b') * (a' * b') = 1 := by rw [← hzab]; exact hzz
     rcases qp_prod_sq_cases hcomm hABc hA1 hB1' hcA2 ha' hb' hzab2 with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
@@ -314,7 +252,7 @@ theorem exists_involution_comm_U_of_quatProd {X : Type} [Group X] {A B R : Subgr
             _ = (a' * y) * b' := by group
         exact mul_right_cancel h6
       exact hcA1 (h1.symm.trans (qp_sq_eq_one_of_comm_inverting hya hyinv))
-  obtain ⟨a, ha, b, hb, htab⟩ := qp_exists_mul_of_mem_sup hcomm (hAB ▸ hUR htU)
+  obtain ⟨a, ha, b, hb, htab⟩ := exists_mul_of_mem_sup_of_comm hcomm (hAB ▸ hUR htU)
   have htab2 : (a * b) * (a * b) = 1 := by rw [← htab]; exact htt
   rcases qp_prod_sq_cases hcomm hABc hA1 hB1' hcA2 ha hb htab2 with ⟨h1, h2⟩ | ⟨haa, hbb⟩
   · exfalso

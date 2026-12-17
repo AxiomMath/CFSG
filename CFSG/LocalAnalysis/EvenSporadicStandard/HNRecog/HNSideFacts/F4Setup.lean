@@ -125,7 +125,7 @@ theorem prep_rhoJ_word {w : List ℤ} (hw : plettersOK 10 w = true) :
 
 theorem qbar_mem_rhoJ_range {i : ℕ} (hi : i < 8) :
     qbar i ∈ (rhoJ : CJ →* Perm (Fin 800)).range := by
-  obtain ⟨-, -, -, h⟩ := sideF4QOK_parts sideF4QOK_true
+  obtain ⟨-, -, -, h⟩ := sideF4QOK_parts CertificateChecks.Batch26777.q_ok
   obtain ⟨hl, hp⟩ := h i hi
   have h2 := prep_of_peq_left hp (prep_rhoJ_word hl)
   exact ⟨_, (permOfArr_eq_of_prep h2).symm⟩

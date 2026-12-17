@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdCatL3O
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdCatL3Spor
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharCert
 public import CFSG.LocalAnalysis.SeitzReduction.GLS3OddHolds
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -61,7 +64,7 @@ theorem isSimpleGroup_of_classical_outer_gt {S : Type} [Group S]
   simp only [Blueprint.classicalTags, Finset.mem_insert, Finset.mem_singleton] at hτ
   rcases hτ with rfl | rfl | rfl | rfl | rfl | rfl
   · rcases psl_outer_fixed_exact hadm hm σ hσ2 hout with h | h | h | h
-    · exact isSimpleGroup_of_lieModel_PSL (h P hP).2.1
+    · exact OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL (h P hP).2.1
     · exact isSimpleGroup_of_lieModel_PSU (h P hP).2
     · exact isSimpleGroup_of_spFixedOrNoPComponent_gt (Or.inl h) hP hd
     · exact absurd hP (h P)
@@ -109,23 +112,23 @@ theorem lieModel_two_mul_of_evenLie_outer_ge3
       exact ((show (4 : ℕ) ∣ 2 ^ (3 * n) from
         Nat.pow_dvd_pow 2 (by omega : 2 ≤ 3 * n)).trans this).trans
         (Subgroup.card_quotient_dvd_card _)
-    have hna' : ∃ a b : P, a * b ≠ b * a := nonabelian_of_simple_of_four_dvd h4
+    have hna' : ∃ a b : P, a * b ≠ b * a := exists_ne_comm_of_simple h4
     have hZ := fusionZStar_eq_bot_of_simple hna' ((show 2 ∣ 4 by norm_num).trans h4)
     have e₁ : P ⧸ Open.fusionZStar P ≃* P :=
       (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
     exact lieModel_two_mul_of_classical_outer hτ hadm hm hσ2 hout h.2.2.1 (by omega)
-      (LieType.CurtisTits.lieModel_of_mulEquiv (e₁.trans eP.symm) hL)
+      (LieModel.of_mulEquiv (e₁.trans eP.symm) hL)
   · obtain ⟨eP⟩ :=
       GrSLit.nonempty_fusionZStar_equiv_of_mulEquiv' (subgroupOfEquivOfLe h.2.1).symm
     exact (false_of_evenLie_outer_nonclassical hτ hadm hm hσ2 hout h.2.2.1 (by omega)
-      (LieType.CurtisTits.lieModel_of_mulEquiv eP hL)).elim
+      (LieModel.of_mulEquiv eP hL)).elim
 
 theorem l3FixedCatalogGe3_holds : L3FixedCatalogGe3 := by
   intro n hn S _ _ hs hna hcat σ hσ P hPF hP hPne hL
   have : IsSimpleGroup S := hs
   have h : CatLeaf.ProperFixedComponent σ P := ⟨hσ, hPF, hP, hPne⟩
   have hR : ∀ (X Y : Type) [Group X] [Group Y], (X ≃* Y) → LieModel X .PSL 3 2 n →
-      LieModel Y .PSL 3 2 n := fun _ _ _ _ e hX => LieType.CurtisTits.lieModel_of_mulEquiv e hX
+      LieModel Y .PSL 3 2 n := fun _ _ _ _ e hX => LieModel.of_mulEquiv e hX
   have hsmall : ∀ M : ℕ, ¬ 2 ^ 12 ∣ M → ¬ 16482816 ∣ M →
       ∀ (X : Type) [Group X] [Finite X], LieModel X .PSL 3 2 n → ¬ Nat.card X ∣ M := by
     intro M h12 h16 X _ _ hX hd
@@ -134,7 +137,7 @@ theorem l3FixedCatalogGe3_holds : L3FixedCatalogGe3 := by
         (pow_dvd_card_of_lieModel_psl_three (by omega) hX)).trans hd)
     · obtain rfl : n = 3 := by omega
       have hc : Nat.card X = 16482816 := by
-        rw [card_of_lieModel_psl_three hX, ordA_two]
+        rw [card_of_lieModel_psl_three hX, Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]
         norm_num
       rw [hc] at hd
       exact h16 hd

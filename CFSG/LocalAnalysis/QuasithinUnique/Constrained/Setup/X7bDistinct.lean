@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bInvol
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 
@@ -9,7 +10,7 @@ namespace CFSG.QuasithinUnique.Setup.X7b
 open Matrix CFSG.ComponentClassification.UnbalancedCatalog.SpChain
 open CFSG.QuasithinUnique.Setup.X7
 open CFSG.QuasithinUnique.Setup.X7a (mBits mBits_lt mBits_injective mBits_zeros mBits_eq_zero
-  mBits_ones eq_ones_of_mBits torus_weight_eq zeros ones)
+  mBits_ones eq_ones_of_mBits zeros ones)
 
 section Bits
 
@@ -63,15 +64,6 @@ theorem eq_of_bits {A B : Finset ℕ} (hA : A ⊆ Finset.range (2 * f)) (hB : B 
   · constructor <;> intro h
     · exact absurd (Finset.mem_range.mp (hA h)) hi
     · exact absurd (Finset.mem_range.mp (hB h)) hi
-
-theorem bitsEq_of_weights {a a' : Fin f → Bool}
-    (h : mBits a = mBits a' ∨ (mBits a = 0 ∧ mBits a' = 2 ^ f - 1) ∨
-      (mBits a' = 0 ∧ mBits a = 2 ^ f - 1)) :
-    a = a' ∨ (a = zeros f ∧ a' = ones f) ∨ (a = ones f ∧ a' = zeros f) := by
-  rcases h with h | ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact Or.inl (mBits_injective h)
-  · exact Or.inr (Or.inl ⟨mBits_eq_zero h1, eq_ones_of_mBits h2⟩)
-  · exact Or.inr (Or.inr ⟨eq_ones_of_mBits h2, mBits_eq_zero h1⟩)
 
 end Bits
 
@@ -228,8 +220,8 @@ theorem tensorRepS_eq_of_iso (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f) {A B :
     exact hdim
   have hcA := card_eq_cnt hA
   have hcB := card_eq_cnt hB
-  rcases bitsEq_of_weights hw1 with he | ⟨he1, he2⟩ | ⟨he1, he2⟩ <;>
-    rcases bitsEq_of_weights hw2 with ho | ⟨ho1, ho2⟩ | ⟨ho1, ho2⟩
+  rcases X7a.bitsEq_of_weights hw1 with he | ⟨he1, he2⟩ | ⟨he1, he2⟩ <;>
+    rcases X7a.bitsEq_of_weights hw2 with ho | ⟨ho1, ho2⟩ | ⟨ho1, ho2⟩
   · exact eq_of_bits hA hB he ho
   · exfalso
     rw [he, ho1, ho2, cntBits_zeros, cntBits_ones] at hcnt

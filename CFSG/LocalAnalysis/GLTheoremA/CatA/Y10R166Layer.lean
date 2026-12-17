@@ -23,7 +23,7 @@ theorem glaPLayer_ne_bot_of_isSubnormal_quasisimple {q : ℕ} (hq : q.Prime) {H 
     (hsn : IsSubnormal L H) (hL : CFSG.Open.IsQuasisimple ↥L)
     (hdvd : q ∣ Nat.card (↥L ⧸ Subgroup.center ↥L)) :
     GLAPLayer q H ≠ ⊥ := by
-  have : Nontrivial ↥L := CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_nontrivial hL
+  have : Nontrivial ↥L := ComponentClassification.Quasisimple.nontrivial hL
   have hLne : L ≠ ⊥ := (Subgroup.nontrivial_iff_ne_bot L).1 inferInstance
   intro hbot
   exact hLne (le_bot_iff.1 (hbot ▸ le_glaPLayer_of_isSubnormal_quasisimple hq hsn hL hdvd))

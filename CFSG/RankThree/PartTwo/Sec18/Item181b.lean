@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec18.Item181
 public import CFSG.RankThree.PartTwo.Sec18.Tools
 public import CFSG.RankThree.PartTwo.KFacts.KS18Basic
 import CFSG.RankThree.CentralCover.FourGroupWitness
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -15,16 +18,6 @@ open CFSG.RankThree.PartTwo.Late
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem eq_one_of_pow_three_of_pow_two_pow {x : G} (h3 : x ^ 3 = 1) {k : ℕ}
-    (h2 : x ^ (2 ^ k) = 1) : x = 1 := by
-  have hd : orderOf x ∣ Nat.gcd 3 (2 ^ k) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) (orderOf_dvd_of_pow_eq_one h2)
-  have hg : Nat.gcd 3 (2 ^ k) = 1 :=
-    Nat.Coprime.pow_right k (by norm_num : Nat.Coprime 3 2)
-  rw [hg, Nat.dvd_one, orderOf_eq_one_iff] at hd
-  exact hd
-
-omit [Finite G] in
 theorem inf_eq_bot_of_elemAbelian_three {A R : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
     (hR : IsPGroup 2 R) : A ⊓ R = ⊥ := by
   rw [eq_bot_iff]
@@ -32,16 +25,6 @@ theorem inf_eq_bot_of_elemAbelian_three {A R : Subgroup G} (hA : CFSG.Assembly.I
   obtain ⟨k, hk⟩ := hR ⟨x, hx.2⟩
   exact eq_one_of_pow_three_of_pow_two_pow (hA.2 x hx.1)
     (by simpa using congrArg Subtype.val hk)
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj_mem {K : Subgroup G} {g : G}
-    (h : ∀ x ∈ K, g * x * g⁻¹ ∈ K) (h' : ∀ x ∈ K, g⁻¹ * x * g⁻¹⁻¹ ∈ K) :
-    g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have := h' _ hx
-  simpa [mul_assoc] using this
 
 theorem perfectResidual_le_of_commutator_le {A M H B : Subgroup G} (h : Sec18Std G A M)
     (hAH : A ≤ H) (hBA : B ≤ A) (hB9 : Nat.card B = 9)
@@ -58,7 +41,7 @@ theorem perfectResidual_le_of_commutator_le {A M H B : Subgroup G} (h : Sec18Std
   have hLH : L ≤ H := Subgroup.map_subtype_le _
   have hBH : B ≤ H := hBA.trans hAH
   have hRM : R ≤ M := le_of_le_normalizer_of_isPGroup_two h hR2 (hAH.trans hHR)
-  have hBE : CFSG.Assembly.IsElemAbelian 3 B := isElemAbelian_of_le hA.1 hBA
+  have hBE : CFSG.Assembly.IsElemAbelian 3 B := Sec5.isElemAbelian_of_le hA.1 hBA
   have hNB : Subgroup.normalizer (B : Set G) ≤ M :=
     (normalizer_le_gamma hBA (two_le_pRank_of_elemAbelian hBE hB9.ge)).trans h.mem_scriptM.2
   have hconj : ∀ l ∈ L, ∀ x ∈ B ⊔ R, l * x * l⁻¹ ∈ B ⊔ R := by
@@ -77,11 +60,11 @@ theorem perfectResidual_le_of_commutator_le {A M H B : Subgroup G} (h : Sec18Std
     intro x hx
     exact hle hx
   have hLN : L ≤ Subgroup.normalizer ((B ⊔ R : Subgroup G) : Set G) := fun l hl =>
-    mem_normalizer_of_conj_mem (hconj l hl) (by simpa using hconj l⁻¹ (inv_mem hl))
+    keyRR_mem_normalizer_of (hconj l hl) (by simpa using hconj l⁻¹ (inv_mem hl))
   have hBR : B ⊓ R = ⊥ := inf_eq_bot_of_elemAbelian_three hBE hR2
   have hBN : B ≤ Subgroup.normalizer (R : Set G) := hBH.trans hHR
   have hcard : Nat.card (B ⊔ R : Subgroup G) = Nat.card B * Nat.card R := by
-    rw [sup_comm, CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer hBN
+    rw [sup_comm, inv_card_sup hBN
       (by rw [inf_comm]; exact hBR), mul_comm]
   have hsyl : CFSG.ABGLocalTools.IsSylowOf 3 B (B ⊔ R) := by
     rw [CFSG.ABGLocalTools.isSylowOf_iff]

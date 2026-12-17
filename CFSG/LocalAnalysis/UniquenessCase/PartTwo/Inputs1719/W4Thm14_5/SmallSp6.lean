@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22K147Excl
 import CFSG.Quasithin.Background.E3MParamAttained
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotSetup
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallL4Label
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -35,7 +36,7 @@ theorem finrank_range_conj_sub_one {G k V : Type*} [Group G] [Field k] [AddCommG
   have hcomp : ρ (g * a * g⁻¹) - 1 = e.toLinearMap ∘ₗ (ρ a - 1) ∘ₗ e.symm.toLinearMap := by
     refine LinearMap.ext fun v => ?_
     simp only [e, LinearMap.sub_apply, one_apply_eq_self, LinearMap.coe_comp,
-      Function.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_ofLinearMap,
+      Function.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_ofLinearMap,
       _root_.LinearEquiv.symm_ofLinearMap, _root_.LinearEquiv.coe_ofLinearMap, map_sub, map_mul, mul_apply_eq_comp, hgg]
   rw [hcomp, LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _ e.symm.range,
     LinearEquiv.finrank_map_eq]
@@ -130,7 +131,7 @@ theorem k14_5SmallFor_sp6_of (hbridge : BridgeStatement) (hplace : PlacementStat
   have hirr' := hirr
   obtain ⟨hlt, -, -, hJ⟩ := hirr'
   have : Nontrivial I := by
-    obtain ⟨v, -, hv⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨v, -, hv⟩ := _root_.exists_mem_notMem_of_lt hlt
     exact ⟨⟨v, 1, fun h => hv (h ▸ Subgroup.one_mem _)⟩⟩
   have : Nontrivial W := by
     obtain ⟨v, hv⟩ := exists_ne (1 : I)
@@ -150,7 +151,7 @@ theorem k14_5SmallFor_sp6_of (hbridge : BridgeStatement) (hplace : PlacementStat
     LinearEquiv.automorphismGroup.toLinearMapMonoidHom.comp π
   have hρπ : ∀ g w, ρ g w = π g w := fun _ _ => rfl
   have hρirr : ρ.IsIrreducible :=
-    (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).2 ⟨inferInstance, fun U hU => hirrπ U hU⟩
+    (SL2Modules.isIrreducible_iff ρ).2 ⟨inferInstance, fun U hU => hirrπ U hU⟩
   have hρinj : Function.Injective ρ := fun g g' h => hπ (LinearEquiv.ext fun w => by
     have := LinearMap.congr_fun h w
     exact this)
@@ -335,7 +336,7 @@ theorem k14_5SmallFor_sp6_of (hbridge : BridgeStatement) (hplace : PlacementStat
         rfl)
       have hag : (a : W →ₗ[ZMod 2] W) - 1 = ρ g₀ - 1 :=
         LinearMap.ext fun w => by
-          rw [LinearMap.sub_apply, LinearMap.sub_apply, LinearEquiv.coe_coe, hg₀]
+          rw [LinearMap.sub_apply, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, hg₀]
       have hg₀d : finrank (ZMod 2) (LinearMap.range (ρ g₀ - 1)) ≤ n + 1 := by
         rw [← hag]
         exact hrk

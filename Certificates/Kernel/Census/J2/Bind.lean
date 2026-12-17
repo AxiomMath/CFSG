@@ -33,6 +33,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicPairCens
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.Monster.Code.Weights
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -65,10 +66,6 @@ theorem inRP_eq {P : Nat} (hP : canon1 315 9 P = true) (hv : pvalid 315 9 P = tr
       (pvalid_pc (by norm_num) (by norm_num) kU kUV hP hv),
     unpackP_pc (by norm_num) (by norm_num) kU, ← u_eq]
 
-theorem getElem!_map_lt {α β : Type} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β)
-    {k : Nat} (hk : k < a.size) : (a.map f)[k]! = f a[k]! := by
-  rw [getElem!_pos (a.map f) k (by simpa using hk), Array.getElem_map, getElem!_pos a k hk]
-
 theorem gens_of {sG : Array Nat} {ps : List Nat} {c : ArrCertP}
     (hS : penumOK 315 9 sG ps c = true)
     (h : ((List.range sG.size).all fun k =>
@@ -82,7 +79,7 @@ theorem gens_of {sG : Array Nat} {ps : List Nat} {c : ArrCertP}
   have h' := List.all_eq_true.1 h k (List.mem_range.2 hk)
   simp only [Bool.and_eq_true, Bool.or_eq_true] at h'
   have hv := pvalid_of_penumOK hS hk
-  rw [getElem!_map_lt _ _ hk, u_eq, ← unpackP_pc (by norm_num) (by norm_num) kU,
+  rw [CFSG.getElem!_map_lt _ _ hk, u_eq, ← unpackP_pc (by norm_num) (by norm_num) kU,
     ← inP_eq h'.1 hv, ← inP_eq (canon1_pc (by norm_num) (by norm_num))
       (pvalid_pc (by norm_num) (by norm_num) kU kUV h'.1 hv)]
   simpa only [Bool.or_eq_true] using h'.2

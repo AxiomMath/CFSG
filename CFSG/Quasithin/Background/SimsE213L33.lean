@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.SimsE2Defs
 public import CFSG.Quasithin.Vol2.Ch3E213MOL5
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE22NoNProved
 public import CFSG.Quasithin.Vol2.Ch3E213MOL4
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -62,7 +63,7 @@ theorem not_isL33Exception_of_charTwo
       le_kerIn_of_le_normalizer (le_sup_left.trans hle) (le_normalizer_oTwoUpper ⊤)
     rw [hJY] at hLJ
     exact (Subgroup.nontrivial_iff_ne_bot L).mp hntL (le_bot_iff.mp hLJ)
-  have hCL := OS.centralizer_eq_bot hmpY hJY hLn (OL.center_eq_bot_of_simple hnabL) hsup
+  have hCL := OS.centralizer_eq_bot hmpY hJY hLn (center_eq_bot_of_nonabelian hnabL) hsup
   have hMH : M ≤ H := h.minParabolic.maximal.1.le
   have hVT : E2.star M H V ≤ E2.star M H T :=
     Subgroup.map_mono (Subgroup.subgroupOf_mono H h.le_T)

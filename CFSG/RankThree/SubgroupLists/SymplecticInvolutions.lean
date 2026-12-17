@@ -13,8 +13,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicTwoFourGenerators
 public import CFSG.LocalAnalysis.LargeEvenClassification.MacWilliamsReduction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourFullObstruction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgroups
-public import CFSG.Sporadic.Bridge.M11CheckInputs
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -29,7 +27,6 @@ public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate117
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -66,14 +63,11 @@ variable {K : Type} [Field K]
   Module.End.eigenspace (Matrix.toLin' M) μ
 
 theorem mem_eigSp {M : Matrix V₄ V₄ K} {μ : K} {v : V₄ → K} : v ∈ eigSp M μ ↔ M *ᵥ v = μ • v := by
-  rw [eigSp, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+  rw [eigSp, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem spForm_eq_zero_of_finrank_eq_one {U : Submodule K (V₄ → K)} (hU : Module.finrank K U = 1)
     {u v : V₄ → K} (hu : u ∈ U) (hv : v ∈ U) : spForm 2 K u v = 0 :=
   mem_orth.mp (le_orth_of_finrank_eq_one hU hv) u hu
-
-theorem eq_zero_of_forall_spForm {v : V₄ → K} (h : ∀ x, spForm 2 K x v = 0) : v = 0 :=
-  spForm_separatingLeft v fun x => spForm_isRefl _ _ (h x)
 
 theorem false_of_line_orth {U L : Submodule K (V₄ → K)} (hUL : U ⊔ L = ⊤)
     (hL : Module.finrank K L = 1) (hLU : ∀ u ∈ U, ∀ l ∈ L, spForm 2 K u l = 0) : False := by
@@ -83,7 +77,7 @@ theorem false_of_line_orth {U L : Submodule K (V₄ → K)} (hUL : U ⊔ L = ⊤
     exact zero_ne_one hL
   obtain ⟨l, hl, hl0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hL0
   apply hl0
-  apply eq_zero_of_forall_spForm
+  apply GH74.GLS.Stage2.Bender.Thm1.Sp4.eq_zero_of_forall_spForm
   intro x
   have hx : x ∈ U ⊔ L := hUL ▸ Submodule.mem_top
   obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp hx
@@ -148,10 +142,10 @@ theorem finrank_eig_neg_one_eq_two {A : GL V₄ K} (hA : A ∈ StatedSp 2 K) (hA
       rwa [Submodule.finrank_eq_zero.mp h0, sup_bot_eq] at this
     apply Units.ext
     rw [Units.val_one]
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
     have hv := mem_eigSp.mp (htop ▸ Submodule.mem_top : v ∈ eigSp (A : Matrix V₄ V₄ K) 1)
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hv, one_smul, Matrix.one_mulVec]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hv, one_smul, Matrix.one_mulVec]
   have hposp : Module.finrank K (eigSp (A : Matrix V₄ V₄ K) 1) ≠ 0 := by
     intro h0
     apply hAm
@@ -159,10 +153,10 @@ theorem finrank_eig_neg_one_eq_two {A : GL V₄ K} (hA : A ∈ StatedSp 2 K) (hA
       have := eig_sup_eig h2 hAA
       rwa [Submodule.finrank_eq_zero.mp h0, bot_sup_eq] at this
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
     have hv := mem_eigSp.mp (htop ▸ Submodule.mem_top : v ∈ eigSp (A : Matrix V₄ V₄ K) (-1))
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hv, Units.val_neg, Units.val_one,
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hv, Units.val_neg, Units.val_one,
       Matrix.neg_mulVec, Matrix.one_mulVec, neg_one_smul]
   have horth : ∀ u ∈ eigSp (A : Matrix V₄ V₄ K) 1, ∀ v ∈ eigSp (A : Matrix V₄ V₄ K) (-1),
       spForm 2 K u v = 0 := fun u hu v hv => spForm_eq_zero_of_eig h2 hA hu hv
@@ -251,10 +245,10 @@ theorem eq_of_commute_involution {A B : GL V₄ K} (hA : A ∈ StatedSp 2 K) (hB
       (∀ v ∈ Em, (C : Matrix V₄ V₄ K) *ᵥ v = (B : Matrix V₄ V₄ K) *ᵥ v) → B = C := by
     intro C hCp hCm
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
     obtain ⟨h1, h2', hv⟩ := mem_eig_add_mem_eig h2 hAA v
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hv, Matrix.mulVec_add, Matrix.mulVec_add,
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hv, Matrix.mulVec_add, Matrix.mulVec_add,
       hCp _ h1, hCm _ h2']
   have hAon : ∀ μ : K, ∀ v ∈ eigSp (A : Matrix V₄ V₄ K) μ, (A : Matrix V₄ V₄ K) *ᵥ v = μ • v :=
     fun μ v hv => mem_eigSp.mp hv

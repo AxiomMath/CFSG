@@ -23,12 +23,6 @@ variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g
   nineSwapStab V A S ⊓ centralizer (A : Set G)
 
 omit [Finite G] in
-private theorem nineThree_conj_sup (P Q : Subgroup G) (g : G) :
-    conjSubgroup (P ⊔ Q) g = conjSubgroup P g ⊔ conjSubgroup Q g := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.map_sup _ _ _
-
-omit [Finite G] in
 private theorem nineThree_conj_mem_nineSwapStab {c g : G}
     (hg : g ∈ nineDeltaStab V S) (hV : conjSubgroup V g = A)
     (hA : conjSubgroup A g = V) (hc : c ∈ nineSwapStab V A S) :
@@ -89,8 +83,8 @@ theorem conj_nineSwapCV (hg : g ∈ nineDeltaStab V S) (hV : conjSubgroup V g = 
     have e : g⁻¹ * (g * y * g⁻¹) * g = y := by group
     rwa [e] at h
   · have hg' : g⁻¹ ∈ nineDeltaStab V S := Subgroup.inv_mem _ hg
-    have hV' : conjSubgroup V g⁻¹ = A := by rw [← hA, nineThree_conj_inv]
-    have hA' : conjSubgroup A g⁻¹ = V := by rw [← hV, nineThree_conj_inv]
+    have hV' : conjSubgroup V g⁻¹ = A := by rw [← hA, UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv]
+    have hA' : conjSubgroup A g⁻¹ = V := by rw [← hV, UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv]
     intro y hy
     have h := nineThree_conj_mem_nineSwapCA hg' hV' hA' hy
     rw [mem_conjSubgroup_iff]
@@ -107,8 +101,8 @@ theorem conj_nineSwapCA (hg : g ∈ nineDeltaStab V S) (hV : conjSubgroup V g = 
     have e : g⁻¹ * (g * y * g⁻¹) * g = y := by group
     rwa [e] at h
   · have hg' : g⁻¹ ∈ nineDeltaStab V S := Subgroup.inv_mem _ hg
-    have hV' : conjSubgroup V g⁻¹ = A := by rw [← hA, nineThree_conj_inv]
-    have hA' : conjSubgroup A g⁻¹ = V := by rw [← hV, nineThree_conj_inv]
+    have hV' : conjSubgroup V g⁻¹ = A := by rw [← hA, UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv]
+    have hA' : conjSubgroup A g⁻¹ = V := by rw [← hV, UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv]
     intro y hy
     have h := nineThree_conj_mem_nineSwapCV hg' hV' hA' hy
     rw [mem_conjSubgroup_iff]
@@ -128,7 +122,7 @@ theorem Nine3Core.isSylowIn_nineSwapCA (h : Nine3Core V T A K S X p) :
       (h.syl.le hx).1⟩, (Subgroup.centralizer_le_normalizer (A : Set G)) hx.2⟩, hx.2⟩
   have hCA : nineSwapCA V A S ≤ normalizer (V : Set G) ⊓ centralizer (A : Set G) :=
     fun x hx => ⟨hx.1.1.2, hx.2⟩
-  exact nineThree_isSylowIn_of_le h.syl hP hCA
+  exact E6.isSylowIn_of_le h.syl hP hCA
 
 theorem Nine3Core.exists_isSylowIn_nineSwap (h : Nine3Core V T A K S X p) :
     ∃ Y : Subgroup G, IsSylowIn 2 Y (nineSwapCV V A S ⊔ nineSwapCA V A S) ∧
@@ -170,9 +164,9 @@ theorem Nine3Core.exists_swap_normalizing (h : Nine3Core V T A K S X p) {Y : Sub
   obtain ⟨c, hcChat, hle⟩ := E3.exists_le_conj_of_isSylowIn hY hYg₁.le hYg₁.isPGroup
   have heq : conjSubgroup Y g₁ = conjSubgroup Y c := by
     refine Subgroup.eq_of_le_of_card_ge hle ?_
-    simp [E3.card_conjSubgroup]
+    simp [S153E.card_conjSubgroup153]
   have hYgc : conjSubgroup Y (g₁ * c⁻¹) = Y := by
-    rw [← CFSG.Quasithin.conjSubgroup_conjSubgroup, heq, nineThree_conj_inv]
+    rw [← CFSG.Quasithin.conjSubgroup_conjSubgroup, heq, UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv]
   have hcStab : c ∈ nineSwapStab V A S :=
     (sup_le (inf_le_left : nineSwapCV V A S ≤ nineSwapStab V A S)
       (inf_le_left : nineSwapCA V A S ≤ nineSwapStab V A S)) hcChat
@@ -197,8 +191,8 @@ private theorem nineThree_S0_le_conj_of_swap (h : Nine3Core V T A K S X p)
     le_sup_right.trans hPS0Y
   have hPY : T ⊓ centralizer (A : Set G) ≤ Y := le_sup_left.trans hPS0Y
   have hh'inv : h'⁻¹ ∈ nineDeltaStab V S := Subgroup.inv_mem _ hh'
-  have hV'inv : conjSubgroup V h'⁻¹ = A := by rw [← hA', nineThree_conj_inv]
-  have hA'inv : conjSubgroup A h'⁻¹ = V := by rw [← hV', nineThree_conj_inv]
+  have hV'inv : conjSubgroup V h'⁻¹ = A := by rw [← hA', UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv]
+  have hA'inv : conjSubgroup A h'⁻¹ = V := by rw [← hV', UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv]
   have hCV : conjSubgroup (nineSwapCV V A S) h'⁻¹ = nineSwapCA V A S :=
     conj_nineSwapCV hh'inv hV'inv hA'inv
   have hPsyl : IsSylowIn 2 (T ⊓ centralizer (A : Set G)) (nineSwapCA V A S) :=
@@ -224,7 +218,7 @@ private theorem nineThree_S0_le_conj_of_swap (h : Nine3Core V T A K S X p)
     exact mem_conjSubgroup_iff.mp hmem
   have h2 : IsPGroup 2 (Y ⊓ nineSwapCA V A S : Subgroup G) := hY.isPGroup.to_le inf_le_left
   have hle : Y ⊓ nineSwapCA V A S ≤ T ⊓ centralizer (A : Set G) :=
-    nineThree_le_of_isSylowIn hPsyl (le_inf hPY hPsyl.le) inf_le_right h2
+    E6.le_of_isSylowIn_of_le hPsyl (le_inf hPY hPsyl.le) inf_le_right h2
   exact hPS (hle ⟨htY, htCA⟩)
 
 theorem nine_three_exists_swap_sym (h : Nine3Core V T A K S X p) :
@@ -238,11 +232,11 @@ theorem nine_three_exists_swap_sym (h : Nine3Core V T A K S X p) :
     rw [← conjSubgroup_eq_iff_mem_normalizer, ← CFSG.Quasithin.conjSubgroup_conjSubgroup, hVg,
       hAg]
   have hYginv : conjSubgroup Y g⁻¹ = Y := by
-    have hh := nineThree_conj_inv Y g
+    have hh := UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv Y g
     rwa [hYg] at hh
   have hginv : g⁻¹ ∈ nineDeltaStab V S := Subgroup.inv_mem _ hg
-  have hVginv : conjSubgroup V g⁻¹ = A := by rw [← hAg, nineThree_conj_inv]
-  have hAginv : conjSubgroup A g⁻¹ = V := by rw [← hVg, nineThree_conj_inv]
+  have hVginv : conjSubgroup V g⁻¹ = A := by rw [← hAg, UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv]
+  have hAginv : conjSubgroup A g⁻¹ = V := by rw [← hVg, UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv]
   exact ⟨g, hg, hVg, hAg, hgg,
     nineThree_S0_le_conj_of_swap h hg hVg hAg hYg hY hPS0Y,
     nineThree_S0_le_conj_of_swap h hginv hVginv hAginv hYginv hY hPS0Y⟩
@@ -251,8 +245,8 @@ theorem Nine3Choice.inv (hc : Nine3Choice V T A K S X p g x)
     (hS : S ⊓ centralizer (V : Set G) ⊓ normalizer (A : Set G) ≤ conjSubgroup S g⁻¹) :
     Nine3Choice V T A K S X p g⁻¹ x := by
   refine ⟨hc.core, Subgroup.inv_mem _ hc.g_mem, ?_, ?_, ?_, hS, hc.x_mem, hc.x_gen⟩
-  · rw [← hc.A_g, nineThree_conj_inv]
-  · rw [← hc.V_g, nineThree_conj_inv]
+  · rw [← hc.A_g, UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv]
+  · rw [← hc.V_g, UniquenessCase.PartTwo.conjSubgroup_conjSubgroup_inv]
   · have h : (g * g)⁻¹ ∈ normalizer (V : Set G) := Subgroup.inv_mem _ hc.g_sq
     simpa [mul_inv_rev] using h
 

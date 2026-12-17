@@ -64,7 +64,7 @@ theorem outerFixedOrder_PSL_three_le {K : Type} [Group K] [Finite K] {n ℓ f : 
   let θ : K ≃* projectiveSL n F := e.trans (statedProjSLEquiv n F)
   set β := MulAut.congr θ α with hβdef
   have hβp : β ^ p = 1 := by rw [hβdef, ← map_pow, hαp, map_one]
-  have hβout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (projectiveSL n F) := fun hin => hαin ((congr_mem_inner_iff θ α).mp hin)
+  have hβout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (projectiveSL n F) := fun hin => hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   rw [← card_fixedSubgroup_congr θ α]
   have hβ1 : β ≠ 1 := fun h1 => hβout (h1 ▸ (CFSG.ComponentClassification.OuterAutomorphisms.inner _).one_mem)
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1
@@ -78,7 +78,7 @@ theorem outerFixedOrder_PSL_three_le {K : Type} [Group K] [Finite K] {n ℓ f : 
     higher_linear_prime_semilinear_field_descent' hℓ hf hn hFcard hp β hβE hD hβord
   have hcard1 : Nat.card (fixedSubgroup β) = Nat.card (fixedSubgroup (fieldAut n F σ)) := by
     obtain ⟨H, rfl⟩ := mem_linearAutGroup_iff.mp hh
-    refine (card_fixedSubgroup_eq_of_intertwine (conjAut n F H : MulAut _ ) (fieldAut n F σ) β
+    refine (LocalAnalysis.UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (conjAut n F H : MulAut _ ) (fieldAut n F σ) β
       fun x => ?_).symm
     rw [hβh]
     simp [MulAut.mul_apply]

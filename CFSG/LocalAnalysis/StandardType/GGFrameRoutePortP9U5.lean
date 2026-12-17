@@ -18,6 +18,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.RankThree.PartTwo.Sec8.Statements
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,29 +52,6 @@ private lemma p9u5a_orderOf_eq_three {z : G} (hz1 : z ≠ 1) (hz3 : z ^ 3 = 1) :
     orderOf z = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact orderOf_eq_prime hz3 hz1
-
-private lemma p9u5a_zpow_mem_of_zpow_mem {z x : G} (hord : orderOf z = 3)
-    (hx : x ∈ Subgroup.zpowers z) (hx1 : x ≠ 1) : z ∈ Subgroup.zpowers x := by
-  classical
-  have hz3 : z ^ 3 = 1 := by rw [← hord]; exact pow_orderOf_eq_one z
-  have hxmem : x ∈ (Finset.range 3).image (z ^ ·) := by
-    have h' : x ∈ (Finset.range (orderOf z)).image (z ^ ·) :=
-      (IsOfFinOrder.mem_zpowers_iff_mem_range_orderOf (isOfFinOrder_of_finite z)).mp hx
-    rwa [hord] at h'
-  obtain ⟨k, hk, hkx⟩ := Finset.mem_image.mp hxmem
-  rw [Finset.mem_range] at hk
-  interval_cases k
-  · rw [pow_zero] at hkx
-    exact absurd hkx.symm hx1
-  · rw [pow_one] at hkx
-    rw [← hkx]
-    exact Subgroup.mem_zpowers_iff.mpr ⟨1, zpow_one z⟩
-  · rw [← hkx]
-    refine Subgroup.mem_zpowers_iff.mpr ⟨(2 : ℤ), ?_⟩
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast]
-    calc (z ^ 2) ^ 2 = z ^ (2 * 2) := (pow_mul z 2 2).symm
-      _ = z ^ 4 := by norm_num
-      _ = z := by rw [show (4 : ℕ) = 3 + 1 by norm_num, pow_succ, hz3, one_mul]
 
 omit [Finite G] in
 private lemma p9u5a_zpow_not_mem_range (h : UnitaryFieldData 2 1 F) (hF : Nat.card F = 4)
@@ -117,7 +95,7 @@ private lemma p9u5a_range_inf_zpowers (h : UnitaryFieldData 2 1 F) (hF : Nat.car
   by_contra hxne
   exact p9u5a_zpow_not_mem_range h hF hm hφker hz hz1
     (Subgroup.zpowers_le.mpr hx1
-      (p9u5a_zpow_mem_of_zpow_mem (p9u5a_orderOf_eq_three hz1 hz3) hx2 hxne))
+      (mem_zpowers_of_mem (p9u5a_orderOf_eq_three hz1 hz3) hx2 hxne))
 
 omit [Finite G] in
 private lemma p9u5a_comm_f_zpowers (h : UnitaryFieldData 2 1 F) (hF : Nat.card F = 4)

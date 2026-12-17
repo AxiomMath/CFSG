@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolReanchor
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.FeitThompson.Representations.TypeIMaximalDadeData
 
 public section
 
@@ -26,29 +29,6 @@ theorem exists_moved {X V : Subgroup G} (hVX : V ≤ twoLayerIn X) (hV : ⁅V, V
   rw [eq_bot_iff]
   refine h1.trans (iSup₂_le fun U hU => absurd hU.2 id)
 
-omit [Finite G] in
-theorem ne_bot_of_isQuasisimple {V : Subgroup G} (hVq : IsQuasisimple (↥V ⧸ pPrimeCore 2 ↥V)) :
-    V ≠ ⊥ := by
-  rintro rfl
-  obtain ⟨-, -, a, b, hab⟩ := hVq
-  apply hab
-  have : Subsingleton (↥(⊥ : Subgroup G) ⧸ pPrimeCore 2 ↥(⊥ : Subgroup G)) := by
-    refine ⟨fun x y => ?_⟩
-    induction x using QuotientGroup.induction_on with
-    | H x =>
-    induction y using QuotientGroup.induction_on with
-    | H y =>
-    rw [Subsingleton.elim x y]
-  have : Subsingleton ((↥(⊥ : Subgroup G) ⧸ pPrimeCore 2 ↥(⊥ : Subgroup G)) ⧸
-      center (↥(⊥ : Subgroup G) ⧸ pPrimeCore 2 ↥(⊥ : Subgroup G))) := by
-    refine ⟨fun x y => ?_⟩
-    induction x using QuotientGroup.induction_on with
-    | H x =>
-    induction y using QuotientGroup.induction_on with
-    | H y =>
-    rw [Subsingleton.elim x y]
-  exact Subsingleton.elim _ _
-
 theorem card_moved_of_anchor {J K A V : Subgroup G} {t : G} (hML : GSMirrorMaximal J)
     (hKq : IsQuasisimple (↥K ⧸ pPrimeCore 2 ↥K))
     (hKZ : Nat.card (↥K ⧸ Open.fusionZStar ↥K) = Nat.card (↥J ⧸ Open.fusionZStar ↥J))
@@ -64,14 +44,14 @@ theorem card_moved_of_anchor {J K A V : Subgroup G} {t : G} (hML : GSMirrorMaxim
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Ct := centralizer ({t} : Set G) with hCt
-  have ht2 : IsPGroup 2 (zpowers t) := isPGroup_zpowers_of_orderOf ht
+  have ht2 : IsPGroup 2 (zpowers t) := isPGroup_zpowers_of_two ht
   have htQ : zpowers t ≤ coreActionKernel K := zpowers_le.mpr htK
   obtain ⟨hKAc, hKAr, -, ⟨eKA⟩⟩ := cover_facts hKq inf_le_left
     (inf_centralizer_sup_oddCoreIn_eq hA2 hAQ)
   have hKAperf : ⁅twoLayerIn (K ⊓ centralizer (A : Set G)),
       twoLayerIn (K ⊓ centralizer (A : Set G))⁆ = twoLayerIn (K ⊓ centralizer (A : Set G)) := by
     rw [hKAr]
-    exact UnbalancedCorr.commutator_eq_of_isPComponent hKAc.1 hKAc.2
+    exact GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKAc.1 hKAc.2
   have hKAq : IsQuasisimple (↥(twoLayerIn (K ⊓ centralizer (A : Set G))) ⧸
       pPrimeCore 2 ↥(twoLayerIn (K ⊓ centralizer (A : Set G)))) := by
     rw [hKAr]
@@ -89,10 +69,10 @@ theorem card_moved_of_anchor {J K A V : Subgroup G} {t : G} (hML : GSMirrorMaxim
     have h1 := GrSLit.pLayer_inf_centralizer_le (Y := Ct) (A := A) hAt hA2
     rw [inf_eq_right.mpr hCAt] at h1
     exact (le_twoLayerIn_of_isTwoComponentIn hV).trans h1
-  have hVperf : ⁅V, V⁆ = V := UnbalancedCorr.commutator_eq_of_isPComponent hV.1 hV.2
+  have hVperf : ⁅V, V⁆ = V := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hV.1 hV.2
   have hVq : IsQuasisimple (↥V ⧸ pPrimeCore 2 ↥V) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 V _ hV.1).1 hV.2).2.2
-  obtain ⟨U, hU, hmvU⟩ := exists_moved hVL hVperf (ne_bot_of_isQuasisimple hVq)
+  obtain ⟨U, hU, hmvU⟩ := exists_moved hVL hVperf (SolMax.ne_bot_of_isQuasisimple_coreQuot hVq)
   have hKAKt : twoLayerIn (K ⊓ centralizer (A : Set G)) ≤ twoLayerIn (K ⊓ Ct) := by
     have h1 := twoLayerIn_inf_centralizer_anti hKq ht2 hA2 htQ hAQ (zpowers_le.mpr htA)
     rw [centralizer_zpowers'] at h1
@@ -122,25 +102,19 @@ theorem card_moved_of_anchor {J K A V : Subgroup G} {t : G} (hML : GSMirrorMaxim
   IsQuasisimple (↥K ⧸ pPrimeCore 2 ↥K) ∧
     Nonempty (↥K ⧸ Open.fusionZStar ↥K ≃* ↥J ⧸ Open.fusionZStar ↥J) ∧ ∃ w : G, MirrorAnchor J K w
 
-omit [Finite G] in
-theorem map_centralizer_singleton (φ : G ≃* G) (u : G) :
-    (centralizer ({u} : Set G)).map φ.toMonoidHom = centralizer ({φ u} : Set G) := by
-  rw [← centralizer_zpowers', Sol76.map_centralizer, MonoidHom.map_zpowers, centralizer_zpowers']
-  rfl
-
 theorem MirrorAnchor.conj {J K : Subgroup G} {w y : G} (h : MirrorAnchor J K w)
     (hy : y ∈ normalizer (K : Set G)) : MirrorAnchor J K ((MulAut.conj y) w) := by
   obtain ⟨hw, hwK, hstar, hcls⟩ := h
   set φ := MulAut.conj y with hφ
   have hKφ : K.map φ.toMonoidHom = K := mem_normalizer_iff_map_conj_eq.mp hy
-  have hCφ := map_centralizer_singleton φ w
+  have hCφ := burnsideJ3b_map_centralizer_singleton φ w
   have hLφ : (twoLayerIn (K ⊓ centralizer ({w} : Set G))).map φ.toMonoidHom =
       twoLayerIn (K ⊓ centralizer ({φ w} : Set G)) := by
     rw [Sol76.map_twoLayerIn, map_inf_eq _ _ _ φ.injective, hKφ, hCφ]
   refine ⟨?_, ?_, ?_, fun M hM hmv => ?_⟩
   · rw [hφ, MulAut.conj_apply, ← inv_inv y]
     rw [inv_inv]
-    have := GSLit.orderOf_conj_inv w y⁻¹
+    have := FeitThompson.Proofs.orderOf_conj_eq w y⁻¹
     rwa [inv_inv, hw] at this
   · have h1 : φ w ∈ (coreActionKernel K).map φ.toMonoidHom := mem_map_of_mem _ hwK
     rwa [Sol76.map_coreActionKernel φ K, hKφ] at h1
@@ -154,7 +128,7 @@ theorem MirrorAnchor.conj {J K : Subgroup G} {w y : G} (h : MirrorAnchor J K w)
       ext x; simp
     have hC' : (centralizer ({φ w} : Set G)).map φ.symm.toMonoidHom =
         centralizer ({w} : Set G) := by
-      rw [map_centralizer_singleton]; simp
+      rw [burnsideJ3b_map_centralizer_singleton]; simp
     have hM₀c : IsTwoComponentIn M₀ (centralizer ({w} : Set G)) := by
       have := Sol76.isTwoComponentIn_map φ.symm hM
       rwa [hC'] at this
@@ -193,7 +167,7 @@ theorem star_of_anchor {J K T : Subgroup G} {t : G} (hML : GSMirrorMaximal J)
     set A' := A ⊔ zpowers s with hA'
     have hA'T : A' ≤ T := sup_le hAT (zpowers_le.mpr hsT)
     have hAA' : A < A' := lt_of_le_of_ne le_sup_left fun h =>
-      hsA (h ▸ mem_sup_right (mem_zpowers s))
+      hsA (h ▸ Subgroup.mem_sup_right (mem_zpowers s))
     have hcard : Nat.card A < Nat.card A' := Subgroup.card_lt_of_lt hAA'
     have hcardT : Nat.card A' ≤ Nat.card T := card_le_of_le hA'T
     have htyp := fun V hV hmv => card_moved_of_anchor hML hKq hKZ ht htK hcls (hT2.to_le hAT)
@@ -210,8 +184,8 @@ theorem anchor_at {J K : Subgroup G} (hML : GSMirrorMaximal J) (hK : MirrorGood 
   have hKZ : Nat.card (↥K ⧸ Open.fusionZStar ↥K) = Nat.card (↥J ⧸ Open.fusionZStar ↥J) :=
     Nat.card_congr eK.toEquiv
   set N := coreActionKernel K with hN
-  have hw2 : IsPGroup 2 (zpowers w) := isPGroup_zpowers_of_orderOf hanc.1
-  have hv2 : IsPGroup 2 (zpowers v) := isPGroup_zpowers_of_orderOf hv
+  have hw2 : IsPGroup 2 (zpowers w) := isPGroup_zpowers_of_two hanc.1
+  have hv2 : IsPGroup 2 (zpowers v) := isPGroup_zpowers_of_two hv
   obtain ⟨P₁, hwP₁⟩ := (hw2.comap_subtype (K := N)).exists_le_sylow
   obtain ⟨P₂, hvP₂⟩ := (hv2.comap_subtype (K := N)).exists_le_sylow
   obtain ⟨y, hy⟩ := MulAction.exists_smul_eq ↥N P₁ P₂
@@ -272,7 +246,7 @@ theorem forward {J K T : Subgroup G} (hML : GSMirrorMaximal J) (hK : MirrorGood 
   have hKTperf : ⁅twoLayerIn (K ⊓ centralizer (T : Set G)),
       twoLayerIn (K ⊓ centralizer (T : Set G))⁆ = twoLayerIn (K ⊓ centralizer (T : Set G)) := by
     rw [hKTr]
-    exact UnbalancedCorr.commutator_eq_of_isPComponent hKTc.1 hKTc.2
+    exact GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKTc.1 hKTc.2
   have hKTq : IsQuasisimple (↥(twoLayerIn (K ⊓ centralizer (T : Set G))) ⧸
       pPrimeCore 2 ↥(twoLayerIn (K ⊓ centralizer (T : Set G)))) := by
     rw [hKTr]
@@ -311,7 +285,7 @@ theorem forward {J K T : Subgroup G} (hML : GSMirrorMaximal J) (hK : MirrorGood 
       exact h1.trans (twoLayerIn_le_normalizer hU)
     have hKTKt : twoLayerIn (K ⊓ centralizer (T : Set G)) ≤
         twoLayerIn (K ⊓ centralizer ({t} : Set G)) := by
-      have h1 := twoLayerIn_inf_centralizer_anti hKq (isPGroup_zpowers_of_orderOf ht) hT2
+      have h1 := twoLayerIn_inf_centralizer_anti hKq (isPGroup_zpowers_of_two ht) hT2
         (zpowers_le.mpr (hTQ htT)) hTQ (zpowers_le.mpr htT)
       rw [centralizer_zpowers'] at h1
       exact h1

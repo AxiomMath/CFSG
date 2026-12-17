@@ -33,11 +33,10 @@ import CFSG.LocalAnalysis.GLTheoremA.S11.InputsCE
 import CFSG.LocalAnalysis.GLTheoremA.S11.InputsElim
 import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
 import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.RankThree.PartOne.CTP.SeitzLinear
 import CFSG.RankThree.PartOne.FOC.CompCommutator
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -139,7 +138,7 @@ theorem range_omegaToGsp_sup_gspFixPerp_eq_top {Q : QuadraticForm F V}
       intro h0
       exact div_ne_zero hv hQu (by rw [h0] at hl; simpa using hl)
     have hQlu : Q (l • u) = Q v := by
-      rw [map_smul_eq_sq, pow_two, ← hl, div_mul_cancel₀ _ hQu]
+      rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, pow_two, ← hl, div_mul_cancel₀ _ hQu]
     have hl0' : l • u ≠ 0 := smul_ne_zero hl0 hu0
     have hv0 : v ≠ 0 := fun h => hv (by rw [h]; exact map_zero Q)
     obtain ⟨g, hgE, hgx⟩ := exists_mem_elementaryGroup_apply_eq hQ horth hl0' hv0 hQlu
@@ -183,7 +182,7 @@ theorem range_omegaToGsp_sup_gspFixPerp_eq_top {Q : QuadraticForm F V}
       rw [polarBilin_apply_apply]
     have hQw : Q w ≠ 0 := by
       intro h
-      rw [hwdef, QuadraticMap.map_add Q, map_smul_eq_sq, hv, zero_add, hpolar, hBvu',
+      rw [hwdef, QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, hv, zero_add, hpolar, hBvu',
         mul_one] at h
       have h1 : d * (d * Q u' + 1) = 0 := by linear_combination h
       rcases mul_eq_zero.mp h1 with h2 | h2
@@ -253,7 +252,7 @@ theorem range_omegaToGsp_sup_gspFixPerp_eq_top {Q : QuadraticForm F V}
       rw [polarBilin_apply_apply]
     have hQw : Q w ≠ 0 := by
       intro h
-      rw [hwdef, QuadraticMap.map_add Q, map_smul_eq_sq, polar_smul_right_eq Q l w' u0,
+      rw [hwdef, QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, polar_smul_right_eq Q l w' u0,
         hpol, hw'u0, mul_zero, add_zero] at h
       have h1 : l ^ 2 * Q u0 = -Q w' := by linear_combination h
       rw [CharTwo.neg_eq] at h1

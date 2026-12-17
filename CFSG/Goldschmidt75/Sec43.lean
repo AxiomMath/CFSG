@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Goldschmidt75.Sec43a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,16 +18,10 @@ theorem conj_mem_normalClosureIn {H S : Subgroup G} {c y : G} (hc : c ∈ H)
   exact ⟨⟨c, hc⟩ * y' * ⟨c, hc⟩⁻¹, (normalClosure_normal).conj_mem _ hy' _, rfl⟩
 
 omit [Finite G] in
-theorem le_normalizer_normalClosureIn (H S : Subgroup G) :
-    H ≤ normalizer ((normalClosureIn H S : Subgroup G) : Set G) := fun _ hc =>
-  mem_normalizer_of_forall (fun _ hy => conj_mem_normalClosureIn hc hy)
-    (fun _ hy => by simpa using conj_mem_normalClosureIn (inv_mem hc) hy)
-
-omit [Finite G] in
 theorem le_normalizer_oddCoreOf_of_le_normalizer {L N : Subgroup G}
     (hL : L ≤ normalizer (N : Set G)) : L ≤ normalizer ((oddCoreOf N : Subgroup G) : Set G) :=
-  fun l hl => mem_normalizer_of_conjSub_eq (by
-    rw [conjSub_oddCoreOf, conjSub_eq_of_mem_normalizer (hL hl)])
+  fun l hl => ComponentClassification.Asc75Lemma31.mem_normalizer_of_conjSub_eq (by
+    rw [conjSub_oddCoreOf, G2.conjSub_eq_of_mem_normalizer (hL hl)])
 
 omit [Finite G] in
 theorem le_normalizer_sup_of_maps {X A B : Subgroup G} (hAB : A ≤ normalizer (B : Set G))
@@ -39,9 +34,9 @@ theorem le_normalizer_sup_of_maps {X A B : Subgroup G} (hAB : A ≤ normalizer (
     obtain ⟨a, ha, b, hb, rfl⟩ := hz'
     have e : x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) := by group
     rw [e]
-    exact mul_mem (hA x hx a ha) (mem_sup_right (hB x hx b hb))
+    exact mul_mem (hA x hx a ha) (Subgroup.mem_sup_right (hB x hx b hb))
   intro x hx
-  exact mem_normalizer_of_forall (key x hx) (by simpa using key x⁻¹ (inv_mem hx))
+  exact normalizer_of_both (key x hx) (by simpa using key x⁻¹ (inv_mem hx))
 
 variable {T : Sylow 2 G} {S₁ S₂ : Subgroup G}
 

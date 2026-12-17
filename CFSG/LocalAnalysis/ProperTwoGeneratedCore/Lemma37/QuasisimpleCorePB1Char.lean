@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCorePQuatMod
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCorePBasic
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreYAltFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -158,7 +159,7 @@ theorem normalizer_le_normalizer_zpowers [Finite G] [NeZero M] (hc : PartC T Q P
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
   have hgu' : g * u * g⁻¹ ∈ Subgroup.zpowers u :=
     ⟨k, by simpa using congrArg Subtype.val hk⟩
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   rw [← conj_zpow]
   exact Subgroup.zpow_mem _ hgu' j

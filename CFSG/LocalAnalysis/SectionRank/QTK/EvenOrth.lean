@@ -7,6 +7,7 @@ import CFSG.RankThree.PartOne.KF.ClsSpWit
 import CFSG.RankThree.PartTwo.KFacts.KS21LocalRankOmega
 import CFSG.RankThree.PartTwo.Census.Classical.EvenPrimes
 import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem qtkSimpleList_of_psp_even {S : Type} [Group S] [Finite S] {n f : ℕ}
     · subst hf1
       exact Or.inr (Or.inr (Or.inr (Or.inl (Or.inr hm))))
     · obtain ⟨r, hr, hr2, -, hrd⟩ :=
-        CFSG.RankThree.PartTwo.Census.exists_prime_ne_five_dvd_two_pow_sub_one (f := f) (by omega)
+        exists_prime_ne_five_dvd_two_pow_sub_one (f := f) (by omega)
       exact absurd hQT (not_evenRank_le_two_of_localRank e hr hr2
         (CFSG.RankThree.PartOne.KFU.le_localRank_statedSp_torus hr hr2
           (by rw [Nat.card_units, hK]; exact hrd) (by norm_num)))
@@ -59,7 +60,7 @@ theorem not_evenRank_le_two_of_omegaMinus_even {S : Type} [Group S] [Finite S] {
       exact not_evenRank_le_two_of_localRank e Nat.prime_three (by norm_num)
         (three_le_localRank_statedProj_statedOmegaMinus_four_two (by rw [hK, pow_one]) hirr)
     · obtain ⟨r, hr, hr2, -, hrd⟩ :=
-        CFSG.RankThree.PartTwo.Census.exists_prime_ne_five_dvd_two_pow_sub_one (f := f) (by omega)
+        exists_prime_ne_five_dvd_two_pow_sub_one (f := f) (by omega)
       exact not_evenRank_le_two_of_localRank e hr hr2
         (CFSG.RankThree.PartTwo.KFacts.KS21LocalRank.le_localRank_statedOmegaMinus_torus hr hr2
           (by rw [Nat.card_units, hK]; exact hrd) b c)

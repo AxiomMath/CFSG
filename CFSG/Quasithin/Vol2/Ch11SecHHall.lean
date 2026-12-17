@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecHFacts
 public import CFSG.Quasithin.Vol2.Ch11SecC37N1
 public import CFSG.Quasithin.Vol2.Ch11SecA13Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -26,23 +27,6 @@ theorem isSylowTwoOf_top_of_card {F : Type} [Field F] [Finite F] {n : ℕ} (hn :
   rw [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S, h2]
   exact fun h => (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h)
 
-theorem isSylowTwoOf_map_conj {X : Type*} [Group X] [Finite X] {S : Subgroup X}
-    (hS : QuasithinUnique.IsSylowTwoOf S ⊤) (b : X) :
-    QuasithinUnique.IsSylowTwoOf (S.map (MulAut.conj b).toMonoidHom) ⊤ := by
-  refine ⟨le_top, hS.2.1.map _, ?_⟩
-  have hc : Nat.card (S.map (MulAut.conj b).toMonoidHom) = Nat.card S :=
-    Subgroup.card_map_of_injective (MulAut.conj b).injective
-  have h1 := Subgroup.index_mul_card S
-  have h2 := Subgroup.index_mul_card (S.map (MulAut.conj b).toMonoidHom)
-  have hpos : 0 < Nat.card S := Nat.card_pos
-  have h3 : (S.map (MulAut.conj b).toMonoidHom).index = S.index :=
-    Nat.eq_of_mul_eq_mul_right hpos (by rw [← hc, h2, hc, h1])
-  have h4 := hS.2.2
-  rw [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at h4
-  rw [show ((S.map (MulAut.conj b).toMonoidHom).subgroupOf ⊤).index =
-    (S.map (MulAut.conj b).toMonoidHom).index from Subgroup.relIndex_top_right _, h3]
-  exact h4
-
 theorem exists_relIndex_two_pow {N X : Subgroup G}
     (hXN : X ≤ Subgroup.normalizer (N : Set G)) (hX : ∀ x ∈ X, ∃ k : ℕ, x ^ (2 ^ k) ∈ N) :
     ∃ m : ℕ, N.relIndex X = 2 ^ m := by
@@ -57,21 +41,6 @@ theorem exists_relIndex_two_pow {N X : Subgroup G}
       simpa using hk
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hp
   exact ⟨m, hm⟩
-
-theorem mem_normalizer_of_map_conj_eq {X : Type*} [Group X] {S : Subgroup X} {b : X}
-    (h : S.map (MulAut.conj b).toMonoidHom = S) : b ∈ Subgroup.normalizer (S : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  constructor
-  · intro hs
-    rw [← h]
-    exact ⟨s, hs, by simp [MulAut.conj_apply]⟩
-  · intro hs
-    rw [← h] at hs
-    obtain ⟨s', hs', hss'⟩ := hs
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hss'
-    have : s' = s := by simpa using hss'
-    exact this ▸ hs'
 
 variable {T L I : Subgroup G} {n : ℕ} {V₁ H : Subgroup G} {g : G}
 
@@ -95,8 +64,8 @@ theorem exists_hall (s : SecC.Set37 T L I n V₁ H g) (h1135 : Stmt11_3_5) (h113
     by_contra hbN
     have hne : (T.subgroupOf (oTwoUpper H)).map φ ≠
         ((T.subgroupOf (oTwoUpper H)).map φ).map (MulAut.conj b).toMonoidHom :=
-      fun h => hbN (mem_normalizer_of_map_conj_eq h.symm)
-    have hsup := hKF5 F n hn hF _ _ hSsyl (isSylowTwoOf_map_conj hSsyl b) hne
+      fun h => hbN (mem_normalizer_of_map_conj_eq' h.symm)
+    have hsup := hKF5 F n hn hF _ _ hSsyl (Z391.isSylowTwoOf_top_conj hSsyl b) hne
     apply hBtop
     rw [eq_top_iff, ← hsup]
     refine sup_le hSB ?_

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxCA11I
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFCI
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,13 +33,13 @@ theorem false_of_conj_four_eleven
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 11)} (hρ : IsPermAction θ ρ) {Q : Subgroup X}
     (hQK : Q ≤ normalizer (Sol78.signalizerCompletion E E : Set X) ⊓
       UnbalancedLayer.coreActionKernel M) (hQ2 : IsPGroup 2 Q)
-    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X))
     (hNT : ∀ T : Subgroup X, T ≤ Q → T ≠ ⊥ →
       normalizer (T : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X))
     {a g : X} (ha : a ∈ Q) (hs : g⁻¹ * a * g ∈ normalizer (Sol78.signalizerCompletion E E : Set X))
     (hs2 : g⁻¹ * a * g * (g⁻¹ * a * g) = 1)
-    (hs4 : (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card = 4) : False := by
+    (hs4 : (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card = 4) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set H := normalizer (Sol78.signalizerCompletion E E : Set X) with hHdef
@@ -49,14 +50,14 @@ theorem false_of_conj_four_eleven
     rintro rfl
     have h1 : (⟨g⁻¹ * 1 * g, hHN hs⟩ : ↥(normalizer (M : Set X))) = 1 :=
       Subtype.ext (show g⁻¹ * 1 * g = 1 by group)
-    rw [h1, map_one, Perm.support_one, Finset.card_empty] at hs4
+    rw [h1, map_one, Perm.supportFinset_one, Finset.card_empty] at hs4
     omega
   have hCa : centralizer ({a} : Set X) ≤ H := by
     have hNa := hNT _ (zpowers_le.mpr ha) (fun h => ha1 (zpowers_eq_bot.mp h))
     intro z hz
     apply hNa
     apply Subgroup.centralizer_le_normalizer
-    rw [centralizer_zpowers_eq']
+    rw [centralizer_zpowers']
     exact hz
   obtain ⟨La, hLaM, hLaC, -, hLaperf, ⟨θLa, hθLa⟩, -⟩ :=
     exists_layer_of_kernel hMH hMpc θ haH haK ha2 hCa
@@ -71,13 +72,13 @@ theorem false_of_conj_four_eleven
     calc c * c = h * ((g⁻¹ * a * g) * (g⁻¹ * a * g)) * h⁻¹ := by rw [hcdef]; group
       _ = 1 := by rw [hs2]; group
   have hct : c ∈ centralizer ({t} : Set X) := hS₀C hhS
-  have hc4 : (ρ ⟨c, hHN hcH⟩).support.card = 4 := by
+  have hc4 : (ρ ⟨c, hHN hcH⟩).supportFinset.card = 4 := by
     have h1 : (⟨c, hHN hcH⟩ : ↥(normalizer (M : Set X))) =
         ⟨h, hHN hhH⟩ * ⟨g⁻¹ * a * g, hHN hs⟩ * (⟨h, hHN hhH⟩)⁻¹ := rfl
-    rw [h1, map_mul, map_mul, map_inv, Perm.card_support_conj, hs4]
+    rw [h1, map_mul, map_mul, map_inv, Perm.card_supportFinset_conj, hs4]
   have hcJ : c ∈ normalizer (J : Set X) := S.centralizer_le_normalizer hT13 hML hSch hct
   obtain ⟨ρJ, hρJ⟩ := exists_isPermAction (M := J) (by norm_num) (by norm_num) e
-  have hcJ4 : (ρJ ⟨c, hcJ⟩).support.card = 4 := by
+  have hcJ4 : (ρJ ⟨c, hcJ⟩).supportFinset.card = 4 := by
     rw [← card_support_rho_eq_rhoJ (by norm_num) hJM hsup hρ hρJ hcJ (hHN hcH)]
     exact hc4
   obtain ⟨L₀, F, -, -, -, hL₀C, -, hFL₀, hFJ, hF4, hFsq, ⟨DF, hDF, hFs⟩, -, -⟩ :=
@@ -110,7 +111,7 @@ theorem false_of_conj_four_eleven
     have hv1' : v ≠ 1 := fun h => hv1 (Subtype.ext h)
     have hvF := hTF hvT
     have hv2 : v * v = 1 := hFsq v hvF
-    have hv4 : (ρ ⟨v, le_normalizer (hJM (hFJ hvF))⟩).support.card = 4 := by
+    have hv4 : (ρ ⟨v, le_normalizer (hJM (hFJ hvF))⟩).supportFinset.card = 4 := by
       have h1 := card_support_rho_eq_of_sup (by norm_num) e hJM hsup hρ (hFJ hvF)
       rw [card_support_coreImage_of_four e (hFJ hvF) hv2 hv1' hDF
         (fun ω hω => hFs ⟨v, hFJ hvF⟩ hvF ω hω)] at h1
@@ -122,7 +123,7 @@ theorem false_of_conj_four_eleven
   set Lc := La.map (MulAut.conj g₀⁻¹).toMonoidHom with hLcdef
   have hCmap : (centralizer ({a} : Set X)).map (MulAut.conj g₀⁻¹).toMonoidHom =
       centralizer ({c} : Set X) := by
-    rw [map_conj_centralizer_singleton, inv_inv, hcg]
+    rw [map_centralizer_conj, inv_inv, hcg]
   have hLcC : Lc ≤ centralizer ({c} : Set X) := by
     rw [← hCmap]
     exact map_mono hLaC
@@ -133,16 +134,16 @@ theorem false_of_conj_four_eleven
   have hLcH : Lc ≤ H := hLcC.trans hCc
   have hc1 : ρ ⟨c, hHN hcH⟩ ≠ 1 := by
     intro h1
-    rw [h1, Perm.support_one, Finset.card_empty] at hc4
+    rw [h1, Perm.supportFinset_one, Finset.card_empty] at hc4
     omega
   have hLcK := le_coreActionKernel_of_le_centralizer_of_ne_one hρ (by norm_num) (hHN hcH) hc1
     (hLcH.trans hHN) hLcC θLc hLcperf
   obtain ⟨ρa, hρa⟩ := exists_isPermAction (M := La) (by norm_num) (by norm_num) θLa
   obtain ⟨δ, hδA, hδ2, hδ4, -, -⟩ := exists_four_of_fix (1 : Perm (Fin 11))
-    (by rw [Perm.support_one, Finset.card_empty]; norm_num)
+    (by rw [Perm.supportFinset_one, Finset.card_empty]; norm_num)
   have hδ1 : δ ≠ 1 := by
     rintro rfl
-    rw [Perm.support_one, Finset.card_empty] at hδ4
+    rw [Perm.supportFinset_one, Finset.card_empty] at hδ4
     omega
   obtain ⟨f, hfLa, -, hf2, hρaf⟩ := hρa.exists_involution_lift (by norm_num) (one_mem _)
     (one_mul 1) hδA hδ2 hδ1 (by rw [show (⟨1, one_mem _⟩ : ↥(normalizer (La : Set X))) = 1 from
@@ -151,7 +152,7 @@ theorem false_of_conj_four_eleven
   have hρf : ρ ⟨f, le_normalizer hfM⟩ = δ := by
     rw [hρ.apply_of_mem (by norm_num) ⟨f, hfM⟩, ← hθLa f hfLa hfM, ← hρaf]
     exact (hρa.apply_of_mem (by norm_num) ⟨f, hfLa⟩).symm
-  have hf4 : (ρ ⟨f, le_normalizer hfM⟩).support.card = 4 := by rw [hρf]; exact hδ4
+  have hf4 : (ρ ⟨f, le_normalizer hfM⟩).supportFinset.card = 4 := by rw [hρf]; exact hδ4
   have hTg : (zpowers f).map (MulAut.conj g₀⁻¹).toMonoidHom ≤ Lc :=
     map_mono (zpowers_le.mpr hfLa)
   exact S.false_of_conj_le_coreActionKernel_of_sup_zpowers h33 h35 hT13 hML hSch hMH hMpc hHN

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Universal.Unitary.Comparison
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -61,12 +63,6 @@ private theorem ggNSPosPF3C_omega_four (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 4 = ω
   calc ω ^ 4 = ω * ω ^ 3 := by ring
     _ = ω := by rw [ggNSPosPF3C_omega_cube hω, mul_one]
 
-private theorem ggNSPosPF3C_omega_ne_zero (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 0 := by
-  intro h
-  have h3 := ggNSPosPF3C_omega_cube hω
-  rw [h, zero_pow (by norm_num : 3 ≠ 0)] at h3
-  exact zero_ne_one h3
-
 private theorem ggNSPosPF3C_one_add_omega (hω : ω ^ 2 + ω + 1 = 0) : 1 + ω = ω ^ 2 := by
   refine ggNSPosPF3C_eq_of_add_self ?_
   linear_combination hω
@@ -79,23 +75,13 @@ private theorem ggNSPosPF3C_one_add_sq (hω : ω ^ 2 + ω + 1 = 0) : 1 + ω ^ 2 
   refine ggNSPosPF3C_eq_of_add_self ?_
   linear_combination hω
 
-private theorem ggNSPosPF3C_add_self (M : Matrix (Fin n) (Fin n) K) : M + M = 0 := by
-  rw [← two_smul K M, CharTwo.two_eq_zero, zero_smul]
-
 private theorem ggNSPosPF3C_matrix_eq_of_add_self {a b : Matrix (Fin n) (Fin n) K}
     (h : a + b = 0) : a = b := by
   calc a = a + 0 := (add_zero a).symm
-    _ = a + (b + b) := by rw [ggNSPosPF3C_add_self]
+    _ = a + (b + b) := by rw [lagMat_add_self]
     _ = (a + b) + b := by abel
     _ = 0 + b := by rw [h]
     _ = b := zero_add b
-
-omit [CharP K 2] in
-private theorem ggNSPosPF3C_conjTr_smul (σ : K ≃+* K) (a : K)
-    (A : Matrix (Fin n) (Fin n) K) :
-    conjTr σ (a • A) = σ a • conjTr σ A := by
-  ext i j
-  simp [conjTr]
 
 omit [CharP K 2] in
 private theorem ggNSPosPF3C_P2_eq (ω : K) (c : Matrix (Fin n) (Fin n) K) :
@@ -139,7 +125,7 @@ private theorem ggNSPosPF3C_move_add {a b a' b' : K}
         = (a • u + b • v) + (a' • u + b' • v) := by abel
       _ = (a' • u + b' • v) + (a' • u + b' • v) := by
             exact congrArg (fun w => w + (a' • u + b' • v)) h
-      _ = 0 := ggNSPosPF3C_add_self _
+      _ = 0 := lagMat_add_self _
   rw [add_smul, add_smul]
   exact ggNSPosPF3C_matrix_eq_of_add_self h''
 
@@ -204,7 +190,7 @@ theorem ggNSPosPF3C_P2_mul_P1 (hω : ω ^ 2 + ω + 1 = 0)
 
 theorem ggNSPosPF3C_P1_add_P2 :
     ggNSPosPF3C_P1 ω c + ggNSPosPF3C_P2 ω c = 1 := by
-  rw [ggNSPosPF3C_P1, add_assoc, ggNSPosPF3C_add_self, add_zero]
+  rw [ggNSPosPF3C_P1, add_assoc, lagMat_add_self, add_zero]
 
 theorem ggNSPosPF3C_P1_add_smul_P2 (hω : ω ^ 2 + ω + 1 = 0) :
     ggNSPosPF3C_P1 ω c + ω • ggNSPosPF3C_P2 ω c = c := by
@@ -278,7 +264,7 @@ theorem ggNSPosPF3C_conjTr_P (σ : K ≃+* K) (hσ : σ ω = ω ^ 2) (hω : ω ^
       _ = ω ^ 2 • c + ω • 1 := hc
   have hP2 : conjTr σ (ggNSPosPF3C_P2 ω c) = ggNSPosPF3C_P2 ω c := by
     rw [ggNSPosPF3C_P2_eq]
-    rw [conjTr_add, ggNSPosPF3C_conjTr_smul, ggNSPosPF3C_conjTr_smul, conjTr_one, hσ, hconj]
+    rw [conjTr_add, LocalAnalysis.RankThreeUC.qd_conjTr_smul, LocalAnalysis.RankThreeUC.qd_conjTr_smul, conjTr_one, hσ, hconj]
     rw [smul_add, smul_smul, smul_smul, add_assoc, ← add_smul]
     rw [show ω ^ 2 * ω ^ 2 = ω by
           rw [show ω ^ 2 * ω ^ 2 = ω ^ 4 by ring, ggNSPosPF3C_omega_four hω],

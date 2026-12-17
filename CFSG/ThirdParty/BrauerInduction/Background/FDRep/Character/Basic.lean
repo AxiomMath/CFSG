@@ -33,10 +33,6 @@ section Constructions.Monoid
 variable {k : Type u} [Field k]
 variable {G : Type v} [Monoid G]
 
-/-- Isomorphic representations have the same character. -/
-lemma char_eq_of_iso {V W : FDRep k G} (i : V ≅ W) : V.character = W.character :=
-  char_iso i
-
 /-- Transporting a representation along a multiplicative equivalence transports its character. -/
 lemma char_transport
     {G₁ : Type v} {G₂ : Type w}
@@ -173,7 +169,7 @@ lemma char_biprod_eq_add (V W : FDRep k G) :
   have i : (V ⊞ W) ≅ (FDRep.prod V W) := biprodIsoProd V W
   calc
     (V ⊞ W).character
-        = (FDRep.prod V W).character := by exact char_eq_of_iso i
+        = (FDRep.prod V W).character := by exact char_iso i
       _ = V.character + W.character := char_prod (k:=k) V W
 /--
 The character of a biproduct indexed by `Option ι` splits into the distinguished
@@ -187,7 +183,7 @@ lemma char_biproduct_option {ι : Type*} [Finite ι]
   calc
     (Limits.biproduct (Option.rec S K)).character
         = (S ⊞ Limits.biproduct K).character := by
-            simpa using (char_eq_of_iso e.symm)
+            simpa using (char_iso e.symm)
     _   = S.character + (Limits.biproduct K).character := by
             simp only [char_biprod_eq_add]
 
@@ -204,7 +200,7 @@ lemma char_biproduct {ι : Type} [Fintype ι] (f : ι → FDRep k G) :
     let : Fintype α := Fintype.ofEquiv β e.symm
     let i : Limits.biproduct (g ∘ e) ≅ Limits.biproduct g :=
       Limits.biproduct.reindex e g
-    rw [← char_eq_of_iso i]
+    rw [← char_iso i]
     rw [hα (g ∘ e)]
     rw [Fintype.sum_equiv e _ (fun y => (g y).character)]
     simp only [Function.comp_apply, implies_true]

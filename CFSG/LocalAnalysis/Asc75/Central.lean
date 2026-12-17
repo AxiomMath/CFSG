@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.Asc75.Swap
 public import CFSG.Adapters.Involutions
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public section
 
@@ -13,37 +18,6 @@ open CFSG CFSG.Open
 section Helpers
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_or_eq_of_mem_zpowers_involution {u x : G} (hu : u * u = 1)
-    (hx : x ∈ Subgroup.zpowers u) : x = 1 ∨ x = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have hu2 : u ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hu
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, hu2, one_zpow]
-  · right
-    rw [hm, zpow_add_one, zpow_mul, hu2, one_zpow, one_mul]
-
-theorem isElemAbelian_of_le' {p : ℕ} {E F : Subgroup G} (hE : IsElemAbelian p E) (hFE : F ≤ E) :
-    IsElemAbelian p F := CFSG.Open.IsElemAbelian.mono hE hFE
-
-theorem exists_card_four [Finite G] {A : Subgroup G} (h : 2 ≤ CFSG.Open.pRank 2 A) :
-    ∃ E : Subgroup G, E ≤ A ∧ IsElemAbelian 2 E ∧ Nat.card E = 4 := by
-  obtain ⟨E₀, hE₀A, hE₀, hcard⟩ := CFSG.SectionRank.exists_pRank (p := 2) one_lt_two A
-  have hdvd : 2 ^ 2 ∣ Nat.card E₀ := by rw [hcard]; exact pow_dvd_pow 2 h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥E₀) 2 hdvd
-  refine ⟨K.map E₀.subtype, (Subgroup.map_subtype_le K).trans hE₀A, ?_, ?_⟩
-  · exact isElemAbelian_of_le' hE₀ (Subgroup.map_subtype_le K)
-  · rw [Subgroup.card_map_of_injective E₀.subtype_injective, hK]
-    norm_num
-
-theorem odd_card_oddCore' (G : Type*) [Group G] [Finite G] : Odd (Nat.card (CFSG.oddCore G)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have e : CFSG.oddCore G = CFSG.pPrimeCore 2 G :=
-    (CFSG.oddCore_eq_piCore G).trans (CFSG.pPrimeCore_eq_piCore G 2).symm
-  rw [e]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
 
 end Helpers
 
@@ -165,7 +139,7 @@ theorem Hyp.eq_top_of_central_diag (h : Hyp S A₁ A₂ H) (hdisj : A₁ ⊓ A�
   have hπeq : ∀ x y : G, π x = π y ↔ x⁻¹ * y ∈ N := fun x y => QuotientGroup.eq
   have hπone : ∀ x : G, π x = 1 ↔ x ∈ N := fun x => QuotientGroup.eq_one_iff x
   have hNeq : ∀ x ∈ N, x = 1 ∨ x = u := fun x hx =>
-    eq_one_or_eq_of_mem_zpowers_involution hu2 hx
+    mem_zpowers_involution hu2 hx
   have huN : u ∈ N := Subgroup.mem_zpowers u
   have hπu : π u = 1 := (hπone u).2 huN
   have hπa₂ : π a₂ = π a₁ := by rw [← hau, map_mul, hπu, mul_one]
@@ -192,7 +166,7 @@ theorem Hyp.eq_top_of_central_diag (h : Hyp S A₁ A₂ H) (hdisj : A₁ ⊓ A�
     · exact ha₁1 h1
     · exact huA (h1 ▸ ha₁)
   have hw2 : π a₁ * π a₁ = 1 := by rw [← map_mul, ha₁2, map_one]
-  have hword : orderOf (π a₁) = 2 := orderOf_eq_two_of_mul_self_eq_one hw2 hw1
+  have hword : orderOf (π a₁) = 2 := orderOf_eq_two' hw2 hw1
   let z : (Sbar : Subgroup (G ⧸ N)) := ⟨π a₁, hwS⟩
   have hzord : orderOf z = 2 := by
     rw [← Subgroup.orderOf_coe]
@@ -252,7 +226,7 @@ theorem Hyp.eq_top_of_central_diag (h : Hyp S A₁ A₂ H) (hdisj : A₁ ⊓ A�
     rw [e, ← Nat.card_congr (MonoidHom.ofInjective hEinj).toEquiv, hEcard]
     norm_num
   have hcompl : ¬ 2 ∣ Nat.card (CFSG.oddCore (G ⧸ N)) := fun hd =>
-    (Nat.not_even_iff_odd.2 (odd_card_oddCore' (G ⧸ N))) (even_iff_two_dvd.2 hd)
+    (Nat.not_even_iff_odd.2 (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore (G ⧸ N))) (even_iff_two_dvd.2 hd)
   have hnorm : E.map π ≤
       Subgroup.normalizer ((CFSG.oddCore (G ⧸ N) : Subgroup (G ⧸ N)) : Set _) := by
     intro x _
@@ -260,7 +234,7 @@ theorem Hyp.eq_top_of_central_diag (h : Hyp S A₁ A₂ H) (hdisj : A₁ ⊓ A�
     trivial
   have hO_le : CFSG.oddCore (G ⧸ N) ≤ H.map π := by
     refine le_of_forall_inf_centralizer_le'
-      (isElementaryAbelian_of_isElemAbelian' (CFSG.SectionRank.isElemAbelian_map hE π))
+      (LargeExtraspecial.S12Insp5.isElementaryAbelian_of_isElemAbelian (CFSG.SectionRank.isElemAbelian_map hE π))
       (by rw [hEbarcard]) hcompl hnorm ?_
     intro b hb hb1 x hx
     obtain ⟨-, hxC⟩ := Subgroup.mem_inf.1 hx

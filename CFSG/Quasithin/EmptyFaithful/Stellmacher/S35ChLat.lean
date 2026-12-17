@@ -157,15 +157,6 @@ theorem card_img {U : Subgroup G} (_hZU : Zv δ ≤ U) (hUV : U ≤ Vn δ) :
   rw [hker, Subgroup.relIndex_subgroupOf hUV] at this
   exact this.symm
 
-omit c [Finite G] in
-theorem le_normalizer_of_forall' {K U : Subgroup G} (h : ∀ k ∈ K, ∀ u ∈ U, k * u * k⁻¹ ∈ U) :
-    K ≤ Subgroup.normalizer (U : Set G) := fun g hg => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h g hg x hx, fun hx => ?_⟩
-  have h1 := h g⁻¹ (K.inv_mem hg) _ hx
-  rwa [inv_inv, show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h1
-
 omit [Finite G] in
 theorem mem_fixSecIn_iff {A : Subgroup G} (hA : A ≤ stab δ) (x : ↥(Vn δ)) :
     (x : G) ∈ fixSecIn A (Zv δ) (Vn δ) ↔ c.π x ∈ fixW orth (c.bar A) := by
@@ -200,7 +191,7 @@ theorem img_fixSecIn {A : Subgroup G} (hA : A ≤ stab δ) :
 
 omit c [Finite G] in
 theorem fixSecIn_le_Vn (A : Subgroup G) : fixSecIn A (Zv δ) (Vn δ) ≤ Vn δ :=
-  F53B3.N37.fixSecIn_le A _ _
+  S43.Even.EvenMod.fixSecIn_le A _ _
 
 omit [Finite G] in
 theorem relIndex_fixSecIn {A : Subgroup G} (hA : A ≤ stab δ) :

@@ -52,7 +52,7 @@ theorem det_involution (s : M ≃ₗ[K] M) (hss : s * s = 1) (h2 : (2 : K) ≠ 0
   have hconj : (e : (P × Q) →ₗ[K] M) ∘ₗ f ∘ₗ (e.symm : M →ₗ[K] (P × Q)) = (s : M →ₗ[K] M) := by
     ext x
     obtain ⟨⟨p, q⟩, rfl⟩ := e.surjective x
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
     have hp : s p = p := (hPmem p).mp p.2
     have hq : s q = -q := (hQmem q).mp q.2
     have he : ∀ (a : P) (b : Q), e (a, b) = (a : M) + b := fun a b =>
@@ -92,7 +92,7 @@ theorem ker_add_id_eq_range_sub_id (s : M ≃ₗ[K] M) (hss : s * s = 1) (h2 : (
       _ = x := by rw [smul_smul, h2inv, one_smul]
   · rintro ⟨y, rfl⟩
     rw [LinearMap.mem_ker]
-    simp only [LinearMap.add_apply, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+    simp only [LinearMap.add_apply, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
       map_sub, hss']
     abel
 

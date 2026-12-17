@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreReps
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreLift
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,11 +17,6 @@ open CFSG.LocalAnalysis.WeakClosure81.SevenK
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem seven_eight_core_weight_commutator_zpowers_le {Q : Type} [Group Q] {Xb : Subgroup Q}
-    {a : Q} (ha : a ∈ Subgroup.normalizer (Xb : Set Q)) :
-    ⁅Xb, Subgroup.zpowers a⁆ ≤ Xb :=
-  CFSG.Quasithin.E1.commutator_le_of_le_normalizer (Subgroup.zpowers_le.mpr ha)
 
 
 theorem Hyp78.exists_map_conj_eq {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
@@ -65,7 +64,7 @@ theorem Hyp78.exists_map_conj_eq {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
     intro a
     exact hXL (hF.mul_self_and_mem_of_mem_deltaSet a.2).2
   have hMbar_le_Xb : ∀ a : Δ, ⁅Xb, Subgroup.zpowers (a : Q)⁆ ≤ Xb :=
-    fun a => seven_eight_core_weight_commutator_zpowers_le (hnorm a)
+    fun a => commutator_zpowers_le_self (hnorm a)
   let hCbar : Δ → Subgroup Q := fun a =>
     ⨆ j : Δ, ⨆ (_ : j ≠ a), ⁅Xb, Subgroup.zpowers (j : Q)⁆
   have hCbar_le_Xb : ∀ a : Δ, hCbar a ≤ Xb :=
@@ -304,7 +303,7 @@ theorem Hyp78.exists_map_conj_eq {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
       have hTY : T ≤ Y := by
         refine sup_le hYc.iSub_le ?_
         refine iSup_le fun b => iSup_le fun _ => ?_
-        exact CFSG.Quasithin.E1.commutator_le_of_le_normalizer (Subgroup.zpowers_le.mpr (hwY b))
+        exact comm_le_of_le_normalizer (Subgroup.zpowers_le.mpr (hwY b))
       have hCbar_le_barSubT : hCbar i ≤ barSub H φ T := by
         refine iSup_le fun j => iSup_le fun (hj : j ≠ i) => ?_
         have hMbar_eq : ⁅Xb, Subgroup.zpowers (j : Q)⁆ =
@@ -319,7 +318,7 @@ theorem Hyp78.exists_map_conj_eq {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
         exact Subgroup.map_mono (Subgroup.subgroupOf_mono H hTle)
       have hCT : Cf i ≤ T := hYc.inf_barPre_le hφ le_sup_left hTY hCbar_le_barSubT
       have hcommI : ⁅iSub V H E, Subgroup.zpowers (w i)⁆ ≤ iSub V H E :=
-        CFSG.Quasithin.E1.commutator_le_of_le_normalizer
+        comm_le_of_le_normalizer
           (Subgroup.zpowers_le.mpr (hHnormI (hwH i)))
       have hT_cent : T ≤ Subgroup.centralizer
           ((⁅iSub V H E, Subgroup.zpowers (w i)⁆ : Subgroup G) : Set G) := by

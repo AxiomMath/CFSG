@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67CoreTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,7 +19,7 @@ theorem false_of_fixed_core {r : ℕ} {V Z : Subgroup (MulAut Y)} (hcen : Subgro
       (∀ c ∈ fixSub φ, ζ c = c) → ζ = 1) : False := by
   obtain ⟨-, -, -, -, hZab, hZodd, hZcop, hZbot, hcomm⟩ := h2
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    mulAut_conj_injective_of_center_bot hcen
+    conj_injective_of_center_bot hcen
   set F₀ : Subgroup ↥(fixSub φ) :=
     ((Z.comap (MulAut.conj : Y →* MulAut Y)).subgroupOf (fixSub φ)) with hF₀
   have hF₀mem : ∀ x : ↥(fixSub φ), x ∈ F₀ ↔ MulAut.conj (x : Y) ∈ Z := fun x => Iff.rfl
@@ -52,7 +54,7 @@ theorem false_of_fixed_core {r : ℕ} {V Z : Subgroup (MulAut Y)} (hcen : Subgro
       Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hz)
     have h5 : MulAut.conj c * z * (MulAut.conj c)⁻¹ * z⁻¹ = MulAut.conj (c * z c⁻¹) := by
       have : z * (MulAut.conj c)⁻¹ * z⁻¹ = MulAut.conj (z c⁻¹) := by
-        have := mulAut_conj_conj z c⁻¹
+        have := mul_conj_mul_inv z c⁻¹
         simpa [map_inv] using this
       calc MulAut.conj c * z * (MulAut.conj c)⁻¹ * z⁻¹
           = MulAut.conj c * (z * (MulAut.conj c)⁻¹ * z⁻¹) := by group

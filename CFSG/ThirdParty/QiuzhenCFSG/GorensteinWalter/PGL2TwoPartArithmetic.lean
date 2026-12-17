@@ -58,7 +58,7 @@ public theorem pgl2_order_two_factorization_split
       (q + 1).factorization 2 =
           (2 * ((q + 1) / 2)).factorization 2 := by rw [hmul]
       _ = (2).factorization 2 + ((q + 1) / 2).factorization 2 := by
-        simpa only [Finsupp.add_apply] using
+        simpa only [add_apply] using
           congrArg (fun f : Finsupp ℕ ℕ ↦ f 2) hmulFac
       _ = 1 := by omega
   rw [hfactor, Nat.factorization_mul hq0 (Nat.mul_ne_zero hqp1 hqm1),
@@ -105,7 +105,7 @@ public theorem pgl2_order_two_factorization_nonsplit
       (q - 1).factorization 2 =
           (2 * ((q - 1) / 2)).factorization 2 := by rw [hmul]
       _ = (2).factorization 2 + ((q - 1) / 2).factorization 2 := by
-        simpa only [Finsupp.add_apply] using
+        simpa only [add_apply] using
           congrArg (fun f : Finsupp ℕ ℕ ↦ f 2) hmulFac
       _ = 1 := by omega
   rw [hfactor, Nat.factorization_mul hq0 (Nat.mul_ne_zero hqp1 hqm1),

@@ -124,7 +124,7 @@ theorem ggLin_det_of_pow {p : ℕ} [Fact p.Prime] {E : Type*} [Group E] {V : Typ
     ((ggLin (p := p) ι φ).det : ZMod p) = (k : ZMod p) ^ Module.finrank (ZMod p) V := by
   have h : (ggLin (p := p) ι φ : V →ₗ[ZMod p] V) = (k : ZMod p) • LinearMap.id := by
     refine LinearMap.ext fun v => ?_
-    rw [LinearEquiv.coe_coe, ggLin_apply, hk, LinearMap.smul_apply, LinearMap.id_apply, ofMul_pow,
+    rw [LinearEquiv.coe_toLinearMap, ggLin_apply, hk, LinearMap.smul_apply, LinearMap.id_apply, ofMul_pow,
       ofMul_toMul, map_nsmul, AddEquiv.apply_symm_apply, Nat.cast_smul_eq_nsmul]
   rw [LinearEquiv.coe_det, h, LinearMap.det_smul, LinearMap.det_id, mul_one]
 

@@ -4,6 +4,10 @@ public import CFSG.RankThree.GF2n.Basic
 public import CFSG.RankThree.GF2n.Tim78Abelian
 import CFSG.RankThree.GF2n.Tim78Normal
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -63,7 +67,7 @@ theorem center_le_centralizer_of_hyp22 {x : G} {S : Subgroup G} (h : Hyp22 x S)
     S ⊓ Subgroup.centralizer (S : Set G) ≤ Subgroup.centralizer ({x} : Set G) := by
   obtain ⟨hS2, -, hxS, hC⟩ := h
   refine tim78_2_1 ⟨⟨fun a b => Subtype.ext ?_⟩⟩ (hS2.to_le inf_le_left)
-    (mem_normalizer_inf hxS (mem_normalizer_centralizer hxS)) hx ?_
+    (ABGLocalTools.mem_normalizer_inf hxS (mem_normalizer_centralizer hxS)) hx ?_
   · show (a : G) * b = b * a
     exact Subgroup.mem_centralizer_iff.mp b.2.2 a a.2.1
   · ext y
@@ -75,7 +79,7 @@ theorem center_le_centralizer_of_hyp22 {x : G} {S : Subgroup G} (h : Hyp22 x S)
 omit [Finite G] in
 theorem le_normalizer_center (S : Subgroup G) :
     S ≤ Subgroup.normalizer ((S ⊓ Subgroup.centralizer (S : Set G) : Subgroup G) : Set G) :=
-  fun _ hs => mem_normalizer_inf (Subgroup.le_normalizer hs)
+  fun _ hs => ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hs)
     (mem_normalizer_centralizer (Subgroup.le_normalizer hs))
 
 theorem commute_of_dlt_mem {x : G} {S : Subgroup G} (h : Hyp22 x S) (hx : ∃ k : ℕ, x ^ 2 ^ k = 1)
@@ -92,8 +96,8 @@ theorem commute_of_dlt_mem {x : G} {S : Subgroup G} (h : Hyp22 x S) (hx : ∃ k 
     (Subgroup.mem_centralizer_iff.mp hz.2 s hs).symm
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
     intro a ha b hb
-    obtain ⟨z₁, hz₁, u₁, hu₁, rfl⟩ := exists_mul_of_mem_sup hmZ ha
-    obtain ⟨z₂, hz₂, u₂, hu₂, rfl⟩ := exists_mul_of_mem_sup hmZ hb
+    obtain ⟨z₁, hz₁, u₁, hu₁, rfl⟩ := exists_mul_of_sup hmZ ha
+    obtain ⟨z₂, hz₂, u₂, hu₂, rfl⟩ := exists_mul_of_sup hmZ hb
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu₁
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu₂
     have h1 := hcen z₁ hz₁ _ (S.zpow_mem hm j)
@@ -107,11 +111,11 @@ theorem commute_of_dlt_mem {x : G} {S : Subgroup G} (h : Hyp22 x S) (hx : ∃ k 
       _ = z₂ * (z₁ * m ^ j) * m ^ i := by group
       _ = z₂ * (m ^ j * z₁) * m ^ i := by rw [h1]
       _ = z₂ * m ^ j * (z₁ * m ^ i) := by group
-  have hxZ : x ∈ Subgroup.normalizer (Z : Set G) := mem_normalizer_inf hxS
+  have hxZ : x ∈ Subgroup.normalizer (Z : Set G) := ABGLocalTools.mem_normalizer_inf hxS
     (mem_normalizer_centralizer hxS)
   have hxA : x ∈ Subgroup.normalizer (A : Set G) := by
     refine Subgroup.mem_normalizer_fintype fun a ha => ?_
-    obtain ⟨z, hz, u, hu, rfl⟩ := exists_mul_of_mem_sup hmZ ha
+    obtain ⟨z, hz, u, hu, rfl⟩ := exists_mul_of_sup hmZ ha
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
     have hxz : x * z * x⁻¹ ∈ A :=
       Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hxZ z).mp hz)
@@ -398,7 +402,7 @@ theorem concl22_of_four_le_index {x : G} {S : Subgroup G} (h : Hyp22 x S)
   have hsK : Subgroup.zpowers s ≤ Subgroup.normalizer (K : Set G) :=
     Subgroup.zpowers_le.mpr (hSK hs)
   have hHS : H ≤ S := sup_le hKS (Subgroup.zpowers_le.mpr hs)
-  have hprod := PartTwo.Sec6.card_sup_mul_card_inf hsK
+  have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hsK
   have hs2 : Nat.card (Subgroup.zpowers s) ≤
       2 * Nat.card (Subgroup.zpowers s ⊓ K : Subgroup G) := by
     have hle : Subgroup.zpowers (s ^ 2) ≤ Subgroup.zpowers s ⊓ K := by
@@ -437,7 +441,7 @@ theorem concl22_of_four_le_index {x : G} {S : Subgroup G} (h : Hyp22 x S)
     omega
   have hxH : x ∈ Subgroup.normalizer (H : Set G) := by
     refine Subgroup.mem_normalizer_fintype fun y hy => ?_
-    obtain ⟨k, hk, u, hu, rfl⟩ := exists_mul_of_mem_sup hsK hy
+    obtain ⟨k, hk, u, hu, rfl⟩ := exists_mul_of_sup hsK hy
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
     have hxk : x * k * x⁻¹ ∈ H :=
       Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hxK k).mp hk)
@@ -459,7 +463,7 @@ theorem isPGroup_sup_zpowers {x : G} {S : Subgroup G} (hS2 : IsPGroup 2 S)
     IsPGroup 2 (S ⊔ Subgroup.zpowers x : Subgroup G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := hx
-  have hprod := PartTwo.Sec6.card_sup_mul_card_inf (Subgroup.zpowers_le.mpr hxS)
+  have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (Subgroup.zpowers_le.mpr hxS)
   obtain ⟨a, ha⟩ := hS2.exists_card_eq
   have hxo : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
   obtain ⟨b, -, hb⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hxo
@@ -493,7 +497,7 @@ theorem false_of_index_eq_one {x : G} {S : Subgroup G} (h : Hyp22 x S)
   have hP := isPGroup_sup_zpowers hS2 hxS hx
   have hPZ : (S ⊔ Subgroup.zpowers x : Subgroup G) ≤ Subgroup.normalizer (Z : Set G) :=
     sup_le (le_normalizer_center S) (Subgroup.zpowers_le.mpr
-      (mem_normalizer_inf hxS (mem_normalizer_centralizer hxS)))
+      (ABGLocalTools.mem_normalizer_inf hxS (mem_normalizer_centralizer hxS)))
   have hPS : (S ⊔ Subgroup.zpowers x : Subgroup G) ≤ Subgroup.normalizer (S : Set G) :=
     sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr hxS)
   obtain ⟨d, hdS, hdZ, hdc⟩ := exists_mem_not_mem_commutator_mem hP hZS le_sup_left hPZ hPS
@@ -509,28 +513,6 @@ theorem false_of_index_eq_one {x : G} {S : Subgroup G} (h : Hyp22 x S)
   calc d * x = d * (x * d⁻¹) * d := by group
     _ = d * (d⁻¹ * x) * d := by rw [hcomm]
     _ = x * d := by group
-
-theorem eq_sup_zpowers_of_card_eq {A B : Subgroup G} (hBA : B ≤ A)
-    (hcard : Nat.card A = 2 * Nat.card B) {b : G} (hbA : b ∈ A) (hbB : b ∉ B) :
-    A = B ⊔ Subgroup.zpowers b := by
-  have hle : B ⊔ Subgroup.zpowers b ≤ A := sup_le hBA (Subgroup.zpowers_le.mpr hbA)
-  have hlt : B < B ⊔ Subgroup.zpowers b :=
-    lt_of_le_of_ne le_sup_left fun h => hbB (h ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers b))
-  have hd1 := Subgroup.card_dvd_of_le (le_sup_left : B ≤ B ⊔ Subgroup.zpowers b)
-  have hd2 := Subgroup.card_dvd_of_le hle
-  have hne : Nat.card (B ⊔ Subgroup.zpowers b : Subgroup G) ≠ Nat.card B := fun h =>
-    (ne_of_lt hlt) (Subgroup.eq_of_le_of_card_ge hlt.le h.le)
-  have hBpos : 0 < Nat.card B := Nat.card_pos
-  obtain ⟨k, hk⟩ := hd1
-  rw [hk, hcard] at hd2
-  have hk2 : k ∣ 2 := (Nat.mul_dvd_mul_iff_left hBpos).mp (by simpa [mul_comm] using hd2)
-  have hk1 : k ≠ 1 := fun h => hne (by rw [hk, h, mul_one])
-  have : k = 2 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp hk2 with h | h
-    · exact absurd h hk1
-    · exact h
-  refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-  rw [hk, this, hcard, mul_comm]
 
 theorem false_of_index_eq_two_of_card_range_eq_four {x : G} {S : Subgroup G} (h : Hyp22 x S)
     (hx : ∃ k : ℕ, x ^ 2 ^ k = 1) {f : S →* S ⧸ Subgroup.center S}
@@ -557,7 +539,7 @@ theorem false_of_index_eq_two_of_card_range_eq_four {x : G} {S : Subgroup G} (h 
     have h1 : Nat.card Z = Nat.card C := by rw [hZC']
     have h2 : 2 * Nat.card Z = Nat.card C := hrel
     omega
-  obtain ⟨y, hyC, hyZ⟩ := IsConcreteLE.exists_of_lt hZltC
+  obtain ⟨y, hyC, hyZ⟩ := exists_mem_notMem_of_lt hZltC
   have hCeq : C = Z ⊔ Subgroup.zpowers y := eq_sup_zpowers_of_card_eq hZC hrel.symm hyC hyZ
   have hyS : y ∈ S := hyC.1
   have hxy : x * y * x⁻¹ = y := by
@@ -569,7 +551,7 @@ theorem false_of_index_eq_two_of_card_range_eq_four {x : G} {S : Subgroup G} (h 
   have hCD : C ≤ D := by
     intro c hc
     rw [hCeq] at hc
-    obtain ⟨z, hz, u, hu, rfl⟩ := exists_mul_of_mem_sup hyZD hc
+    obtain ⟨z, hz, u, hu, rfl⟩ := exists_mul_of_sup hyZD hc
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
     refine ⟨S.mul_mem hz.1 (S.zpow_mem hyS i), Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
     calc z * y ^ i * y = z * (y ^ i * y) := by group
@@ -604,13 +586,13 @@ theorem false_of_index_eq_two_of_card_range_eq_four {x : G} {S : Subgroup G} (h 
         have := Nat.le_of_dvd (by norm_num) hk4
         interval_cases k <;> simp_all
       rw [hk, this, mul_comm]
-    obtain ⟨w, hwD, hwC⟩ := IsConcreteLE.exists_of_lt hCltD
+    obtain ⟨w, hwD, hwC⟩ := exists_mem_notMem_of_lt hCltD
     have hDeq : D = C ⊔ Subgroup.zpowers w := eq_sup_zpowers_of_card_eq hCD hDcard hwD hwC
     have hwS : w ∈ S := hwD.1
     have hCcen : ∀ c ∈ C, ∀ d ∈ D, c * d = d * c := by
       intro c hc d hd
       rw [hCeq] at hc
-      obtain ⟨z, hz, u, hu, rfl⟩ := exists_mul_of_mem_sup hyZD hc
+      obtain ⟨z, hz, u, hu, rfl⟩ := exists_mul_of_sup hyZD hc
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
       have hdy : y * d = d * y := (Subgroup.mem_centralizer_singleton_iff.mp hd.2).symm
       calc z * y ^ i * d = z * (y ^ i * d) := by group
@@ -619,13 +601,13 @@ theorem false_of_index_eq_two_of_card_range_eq_four {x : G} {S : Subgroup G} (h 
         _ = (d * z) * y ^ i := by rw [hcen z hz d hd.1]
         _ = d * (z * y ^ i) := by group
     have hwCn : Subgroup.zpowers w ≤ Subgroup.normalizer (C : Set G) :=
-      Subgroup.zpowers_le.mpr (le_normalizer_of_comm (fun a ha b hb =>
+      Subgroup.zpowers_le.mpr (shift_le_normalizer_of_comm (fun a ha b hb =>
         (hCcen b hb a (Subgroup.zpowers_le.mpr hwD ha)).symm) (Subgroup.mem_zpowers w))
     have hDab : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := by
       intro a ha b hb
       rw [hDeq] at ha hb
-      obtain ⟨c₁, hc₁, u₁, hu₁, rfl⟩ := exists_mul_of_mem_sup hwCn ha
-      obtain ⟨c₂, hc₂, u₂, hu₂, rfl⟩ := exists_mul_of_mem_sup hwCn hb
+      obtain ⟨c₁, hc₁, u₁, hu₁, rfl⟩ := exists_mul_of_sup hwCn ha
+      obtain ⟨c₂, hc₂, u₂, hu₂, rfl⟩ := exists_mul_of_sup hwCn hb
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu₁
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu₂
       have hwi : w ^ i ∈ D := D.zpow_mem hwD i

@@ -71,7 +71,7 @@ theorem almostSimple_eTwo_first {Q : Type} [Group Q] [Finite Q] {L : Subgroup Q}
     rw [← he]
     exact CFSG.LocalCores.isComponent_map_mulEquiv e h.isComponent
   have hlayer : CFSG.layer (Q ⧸ CFSG.solvableRadical Q) = L.map π := by
-    rw [← E1.layer_map_mulEquiv e, h.layer_eq, he]
+    rw [← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e, h.layer_eq, he]
   have hLn' : (L.map π).Normal :=
     Subgroup.Normal.map h.normal π (QuotientGroup.mk'_surjective _)
   have hconj : ∀ t, CFSG.Quasithin.A1b.conjSub t (L.map π) = L.map π := fun t =>

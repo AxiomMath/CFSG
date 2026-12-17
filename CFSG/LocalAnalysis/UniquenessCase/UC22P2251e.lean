@@ -248,7 +248,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem inf_centralizer_le_proofE (D : Data G) : D.U ⊓ centralizer (jOf D.T : Set G) ≤ proofE D := by
   rintro u ⟨huU, huc⟩
-  exact uc22p22e_mem_omegaZJ'.2 ⟨P22x.uc22p22xf_UleT D huU, fun x hx => mem_centralizer_iff.1 huc x hx,
+  exact uc22p22e_mem_omegaZJ'.2 ⟨Data.u_le_T D huU, fun x hx => mem_centralizer_iff.1 huc x hx,
     (P22x.uc22p22xf_hel D).2 u huU⟩
 
 theorem natDecAt_of_data (D : Data G) (Ch : Choice2011 G) (h3 : S22_3_3 D Ch) (hH : H1930 D)

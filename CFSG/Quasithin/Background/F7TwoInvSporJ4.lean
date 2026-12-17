@@ -3,9 +3,11 @@ module
 public import CFSG.Quasithin.Background.F7TwoInvL2Model
 public import CFSG.Sporadic.J4.QTRankWitProof
 public import CFSG.Sporadic.Schreier.J4SOutOdd
-public import Certificates.Certificate7401
 public import CFSG.Quasithin.Background.F7TwoInvSeed
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.J4F2.Comm
+public import CFSG.Quasithin.Background.F7TwoInvSporJ4Inputs
 
 public section
 
@@ -39,7 +41,7 @@ theorem Mx_j4_b_inv : Mx b⁻¹ = rowsMatrix (gMat 2) := by
 theorem Mx_j4_commEtaA :
     Mx (eta uJ 11 1 * a * (eta uJ 11 1)⁻¹ * a⁻¹) = rowsMatrix (j4CommEtaA ()) := by
   have hM := hF.mat
-  rw [inv_eq_of_mul_eq_one_right (eta_sq (elem_uJ hM) 1), a_inv_eq hM]
+  rw [inv_eq_of_mul_eq_one_right (eta_sq (elem_uJ hM) 1), Sporadic.J4Schreier.a_inv' hM]
   simp only [map_mul, Mx_etaR hM, Mx_a hM]
   simp [j4CommEtaA, etaR, rowsMatrix_mulRows]
 
@@ -52,7 +54,7 @@ theorem Mx_j4_commEtaB :
 
 theorem Mx_j4_commAB : Mx (a * b * a⁻¹ * b⁻¹) = rowsMatrix (j4CommAB ()) := by
   have hM := hF.mat
-  rw [a_inv_eq hM]
+  rw [Sporadic.J4Schreier.a_inv' hM]
   simp only [map_mul, Mx_a hM, Mx_b hM, Mx_j4_b_inv hF]
   simp [j4CommAB, rowsMatrix_mulRows]
 
@@ -62,13 +64,13 @@ theorem j4_comm_eta_orders
     (hF : J4Facts) :
     (∀ n : ℕ, (eta uJ 11 1 * a * (eta uJ 11 1)⁻¹ * a⁻¹) ^ 2 ^ n ≠ 1) ∧
     (∀ n : ℕ, (eta uJ 11 1 * b * (eta uJ 11 1)⁻¹ * b⁻¹) ^ 2 ^ n ≠ 1) := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, -, -, -, hw⟩ := Certificates.certificate7401
+  obtain ⟨h1, h2, h3, h4, h5, h6, -, -, -, hw⟩ := CertificateChecks.KernelJ4F2.c7401
   exact ⟨j4_two_pow_ne_one (Mx_j4_commEtaA hF) (s := 0) (m := 5) (by decide) h1 h2 h3 hw,
     j4_two_pow_ne_one (Mx_j4_commEtaB hF) (s := 1) (m := 15) (by decide) h4 h5 h6 hw⟩
 
 theorem j4_comm_ab_orders (hF : J4Facts) :
     ∀ n : ℕ, (a * b * a⁻¹ * b⁻¹) ^ 2 ^ n ≠ 1 := by
-  obtain ⟨-, -, -, -, -, -, h7, h8, h9, hw⟩ := Certificates.certificate7401
+  obtain ⟨-, -, -, -, -, -, h7, h8, h9, hw⟩ := CertificateChecks.KernelJ4F2.c7401
   exact j4_two_pow_ne_one (Mx_j4_commAB hF) (s := 1) (m := 5) (by decide) h7 h8 h9 hw
 
 theorem j4_invAutGen_of_seeds {r : J}
@@ -97,29 +99,14 @@ theorem j4_invAutGen_a (hF : J4Facts) :
   have hAB := j4_comm_ab_orders hF
   exact j4_invAutGen_of_seeds (Or.inr rfl) (Or.inl hAB) (Or.inr hAB)
 
-theorem j4_mem_inner_of_odd_outer {G : Type*} [Group G] (hodd : Odd (Nat.card (Outer G)))
-    {α : MulAut G} (h2 : α * α = 1) : α ∈ inner G := by
-  have hdvd : orderOf (α : Outer G) ∣ 2 := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [sq, ← QuotientGroup.mk_mul, h2, QuotientGroup.mk_one]
-  have hodd' : ¬ 2 ∣ Nat.card (Outer G) := by
-    rw [← even_iff_two_dvd]
-    exact Nat.not_even_iff_odd.2 hodd
-  have h1 : orderOf (α : Outer G) = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
-    · exact h
-    · exact absurd (h ▸ orderOf_dvd_natCard (α : Outer G)) hodd'
-  rw [orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at h1
-  exact h1
-
 theorem invAutGen_J4_J :
     ∀ φ : @MulAut J (Subgroup.toGroup J).toMul, φ * φ = 1 → φ ≠ 1 → InvAutGen J φ := by
   intro φ hφ2 hφ1
   have hF := j4Facts
   have hodd : Odd (Nat.card (Outer J)) :=
     CFSG.Sporadic.J4Schreier.CTU_J4_outer_automorphism_group_odd_order
-  obtain ⟨x, rfl⟩ := j4_mem_inner_of_odd_outer hodd hφ2
-  have hxx : x * x = 1 := mul_self_eq_one_of_conj_mul_self CFSG.Sporadic.J4Schreier.center_J hφ2
+  obtain ⟨x, rfl⟩ := ComponentClassification.RestrictedStd.Spor.mem_inner_of_odd_card_outer hodd hφ2
+  have hxx : x * x = 1 := mul_self_eq_one_of_conj H13.KGT3J4.center_J_eq_bot hφ2
   have hx1 : x ≠ 1 := by
     rintro rfl
     exact hφ1 (map_one _)

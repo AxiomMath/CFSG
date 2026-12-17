@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10F166
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIInn
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NBase
 public import CFSG.RankThree.PartOne.KF.ClsCenter
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -49,38 +50,12 @@ theorem glaInduces_conj_inv {L R : Type} [Group L] [Group R]
   rw [MulAut.conj_apply, inv_inv, QuotientGroup.mk_mul, QuotientGroup.mk_mul,
     QuotientGroup.mk_inv, map_mul, map_mul, map_inv]
 
-theorem exists_mul_zpow_eq_of_mem_sup_zpowers {K : Type} [Group K] {J : Subgroup K} {x : K}
-    (hx : ∀ j ∈ J, j * x = x * j) {b : K} (hb : b ∈ J ⊔ Subgroup.zpowers x) :
-    ∃ j ∈ J, ∃ k : ℤ, b = j * x ^ k := by
-  let T : Subgroup K :=
-    { carrier := {a | ∃ j ∈ J, ∃ k : ℤ, a = j * x ^ k}
-      mul_mem' := by
-        rintro _ _ ⟨j₁, hj₁, k₁, rfl⟩ ⟨j₂, hj₂, k₂, rfl⟩
-        have hc : x ^ k₁ * j₂ = j₂ * x ^ k₁ :=
-          ((show Commute j₂ x from hx j₂ hj₂).zpow_right k₁).eq.symm
-        refine ⟨j₁ * j₂, J.mul_mem hj₁ hj₂, k₁ + k₂, ?_⟩
-        calc j₁ * x ^ k₁ * (j₂ * x ^ k₂) = j₁ * (x ^ k₁ * j₂) * x ^ k₂ := by group
-          _ = j₁ * (j₂ * x ^ k₁) * x ^ k₂ := by rw [hc]
-          _ = j₁ * j₂ * x ^ (k₁ + k₂) := by rw [zpow_add]; group
-      one_mem' := ⟨1, J.one_mem, 0, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨j, hj, k, rfl⟩
-        refine ⟨j⁻¹, J.inv_mem hj, -k, ?_⟩
-        have hc0 : Commute (x ^ k) j⁻¹ :=
-          ((show Commute j x from hx j hj).inv_left.zpow_right k).symm
-        rw [mul_inv_rev, zpow_neg, hc0.inv_left.eq] }
-  have hxT : x ∈ T := ⟨1, J.one_mem, 1, by simp⟩
-  have hle : J ⊔ Subgroup.zpowers x ≤ T :=
-    sup_le (fun j hj => ⟨j, hj, 0, by simp⟩) (Subgroup.zpowers_le.2 hxT)
-  obtain ⟨j, hj, k, hk⟩ := hle hb
-  exact ⟨j, hj, k, hk⟩
-
 private theorem exists_conj_eq_of_mem_sup {K : Type} [Group K] {J : Subgroup K} {x b : K}
     (hxJ : J ≤ Subgroup.centralizer ({x} : Set K)) (hb : b ∈ J ⊔ Subgroup.zpowers x) :
     ∃ j ∈ J, ∀ l ∈ J, b⁻¹ * l * b = j⁻¹ * l * j := by
   have hx : ∀ j ∈ J, j * x = x * j := fun j hj =>
     Subgroup.mem_centralizer_singleton_iff.1 (hxJ hj)
-  obtain ⟨j, hj, k, rfl⟩ := exists_mul_zpow_eq_of_mem_sup_zpowers hx hb
+  obtain ⟨j, hj, k, rfl⟩ := RankThree.PartTwo.Sec14.Res4L34.exists_eq_mul_zpow_of_mem_sup hx hb
   refine ⟨j, hj, fun l hl => ?_⟩
   have hz : Commute (x ^ k) (j⁻¹ * l * j) :=
     (show Commute (j⁻¹ * l * j) x from

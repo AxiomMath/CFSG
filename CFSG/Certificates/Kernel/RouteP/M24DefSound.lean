@@ -1,6 +1,13 @@
 module
 
 public import CFSG.Certificates.Kernel.RouteP.M24DefMath
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Certificates.Kernel.LceSP.Base
+import CFSG.Shared.Certificates.Data.RouteP.M24Defect
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -123,27 +130,11 @@ theorem tword_tabOf_letters (TW : Nat → Nat) (p : Nat) : ∀ l ∈ tword (tabO
 
 theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
-theorem brec_eq (e t c : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = (bif c then t else e) := by
-  cases c <;> rfl
-
-theorem bif_false (a b : Bool) : (bif a then b else false) = (a && b) := by cases a <;> rfl
-
-theorem bif_not (a : Bool) : (bif a then false else true) = !a := by cases a <;> rfl
-
-theorem land31 (a : Nat) : a &&& 31 = a % 32 := Nat.and_two_pow_sub_one_eq_mod a 5
-
 theorem wordAInv_size : ∀ w : List (ℕ × Bool), (wordAInv w).size = 24
   | [] => by simp [wordAInv, idA]
   | _ :: _ => by simp [wordAInv, compA]
 
 theorem compA_size (a b : Array ℕ) : (compA a b).size = 24 := by simp [compA]
-
-theorem arr_eq_of_hasArr {σ : Equiv.Perm (Fin 24)} {a b : Array ℕ} (ha : HasArr σ a)
-    (hb : HasArr σ b) (hsa : a.size = 24) (hsb : b.size = 24) : a = b := by
-  refine Array.ext (by rw [hsa, hsb]) fun i h1 h2 => ?_
-  have e := (ha ⟨i, hsa ▸ h1⟩).symm.trans (hb ⟨i, hsa ▸ h1⟩)
-  rwa [getElem!_pos a i h1, getElem!_pos b i h2] at e
 
 theorem wordProd_snoc (w : List (ℕ × Bool)) (y : ℕ × Bool) :
     wordProd gens (w ++ [y]) = wordProd gens w * letterVal gens y := by
@@ -159,7 +150,7 @@ theorem wordAInv_snoc {w : List (ℕ × Bool)} (hw : ∀ l ∈ w, l.1 < 2) {y : 
     · exact hw l hl
     · rw [List.mem_singleton.1 hl]
       exact hy
-  refine arr_eq_of_hasArr (hasArr_wordProd_inv _ hW) ?_ (wordAInv_size _) (compA_size _ _)
+  refine ASVolI.burnsideK42_arr_eq (hasArr_wordProd_inv _ hW) ?_ (wordAInv_size _) (compA_size _ _)
   rw [wordProd_snoc, Subgroup.coe_mul, mul_inv_rev]
   exact HasArr.mul (hasArr_letterVal_inv y hy) (hasArr_wordProd_inv w hw)
 
@@ -171,7 +162,7 @@ theorem wordA_snoc {w : List (ℕ × Bool)} (hw : ∀ l ∈ w, l.1 < 2) {y : ℕ
     · exact hw l hl
     · rw [List.mem_singleton.1 hl]
       exact hy
-  refine arr_eq_of_hasArr (hasArr_wordProd _ hW) ?_ (wordA_size _) (compA_size _ _)
+  refine ASVolI.burnsideK42_arr_eq (hasArr_wordProd _ hW) ?_ (wordA_size _) (compA_size _ _)
   rw [wordProd_snoc, Subgroup.coe_mul]
   exact HasArr.mul (hasArr_wordProd w hw) (hasArr_letterVal y hy)
 
@@ -217,17 +208,17 @@ theorem tree_aux (TW PA GQ FP LD LI LM : Nat → Nat) (hlet : lettersTabOK LI LD
   | zero =>
     intro q hn hq huv
     have h := htree q hq
-    simp only [treeQ, strictB_eq, brec_eq] at h
+    simp only [treeQ, strictB_eq, brecB_eq] at h
     have hb1 : Nat.beq (q.div 24) (q.mod 24) = false := by
       cases e : Nat.beq (q.div 24) (q.mod 24)
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true e) huv
     have hb2 : Nat.beq ((TW q).land 31) 0 = true := by
-      have e : (TW q).land 31 = TW q % 32 := land31 _
+      have e : (TW q).land 31 = TW q % 32 := KD.S5Ext.and31 _
       rw [e, hn]
       rfl
     rw [hb1, Bool.cond_false, hb2, _root_.Bool.cond_true] at h
-    simp only [bif_false, Bool.and_eq_true] at h
+    simp only [Bool.cond_false_right, Bool.and_eq_true] at h
     obtain ⟨h1, hG, hF⟩ := h
     have hq1 : q = 1 := Nat.eq_of_beq_eq_true h1
     have hw : tword (tabOf TW) q = [] := by
@@ -248,22 +239,22 @@ theorem tree_aux (TW PA GQ FP LD LI LM : Nat → Nat) (hlet : lettersTabOK LI LD
   | succ n ih =>
     intro q hn hq huv
     have h := htree q hq
-    simp only [treeQ, strictB_eq, brec_eq] at h
+    simp only [treeQ, strictB_eq, brecB_eq] at h
     have hb1 : Nat.beq (q.div 24) (q.mod 24) = false := by
       cases e : Nat.beq (q.div 24) (q.mod 24)
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true e) huv
     have hb2 : Nat.beq ((TW q).land 31) 0 = false := by
-      have e : (TW q).land 31 = TW q % 32 := land31 _
+      have e : (TW q).land 31 = TW q % 32 := KD.S5Ext.and31 _
       rw [e, hn]
       rfl
     rw [hb1, Bool.cond_false, hb2, Bool.cond_false] at h
-    simp only [bif_false, bif_not, Bool.and_eq_true] at h
+    simp only [Bool.cond_false_right, bif_not, Bool.and_eq_true] at h
     obtain ⟨hp, hpd, heq, hu, hv, hF, hG⟩ := h
     have hx : ((TW q).shiftRight (((TW (PA q)).land 31).add 5)).land 1 =
         TW q / 32 / 2 ^ (TW (PA q) % 32) % 2 := by
       change (TW q >>> ((TW (PA q) &&& 31) + 5)) &&& 1 = _
-      rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, land31, pow_add, mul_comm,
+      rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, KD.S5Ext.and31, pow_add, mul_comm,
         ← Nat.div_div_eq_div_mul]
       rfl
     rw [hx] at heq hu hv hF hG
@@ -277,7 +268,7 @@ theorem tree_aux (TW PA GQ FP LD LI LM : Nat → Nat) (hlet : lettersTabOK LI LD
       exact absurd hpd (by decide)
     have heq' := Nat.eq_of_beq_eq_true heq
     change TW q = TW (PA q) + 1 + x <<< ((TW (PA q) &&& 31) + 5) at heq'
-    rw [Nat.shiftLeft_eq, land31, pow_add] at heq'
+    rw [Nat.shiftLeft_eq, KD.S5Ext.and31, pow_add] at heq'
     have e1 : TW q = TW (PA q) + 1 + 32 * (x * 2 ^ (TW (PA q) % 32)) := by
       rw [heq']
       ring
@@ -394,18 +385,6 @@ theorem comboContribs_append (tab : Array (List (ℕ × Bool))) (a b : List (Nat
     comboContribs tab (a ++ b) = comboContribs tab a ++ comboContribs tab b := by
   simp [comboContribs, List.flatMap_append]
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : Loop.strictN y k = k y := by cases y <;> rfl
-
-theorem r_land (a b : Nat) : Nat.land a b = a &&& b := rfl
-theorem r_shr (a b : Nat) : Nat.shiftRight a b = a >>> b := rfl
-theorem r_shl (a b : Nat) : Nat.shiftLeft a b = a <<< b := rfl
-theorem r_add (a b : Nat) : Nat.add a b = a + b := rfl
-theorem r_mul (a b : Nat) : Nat.mul a b = a * b := rfl
-theorem r_sub (a b : Nat) : Nat.sub a b = a - b := rfl
-theorem r_div (a b : Nat) : Nat.div a b = a / b := rfl
-theorem r_mod (a b : Nat) : Nat.mod a b = a % b := rfl
-theorem r_xor (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
-
 def lowOf (m : Nat) (st : HA) : Nat := st.bwd[0]! + 32 * st.bwd[1]! + 1024 * dualAct (matA st.fwd) m
 
 def enc (m B : Nat) (st : HA) : Nat := B <<< 21 + lowOf m st
@@ -448,14 +427,14 @@ theorem enc_hi {st : HA} {h : ↥AutPerm} (hs : HAOK st h) (m B : Nat) : enc m B
 theorem lowOf_u {st : HA} {h : ↥AutPerm} (hs : HAOK st h) (m : Nat) :
     lowOf m st &&& 31 = st.bwd[0]! := by
   have h0 := HAOK.bwd_lt hs (i := 0) (by norm_num)
-  rw [land31, lowOf]
+  rw [KD.S5Ext.and31, lowOf]
   omega
 
 theorem lowOf_v {st : HA} {h : ↥AutPerm} (hs : HAOK st h) (m : Nat) :
     lowOf m st >>> 5 &&& 31 = st.bwd[1]! := by
   have h1 := HAOK.bwd_lt hs (i := 1) (by norm_num)
   have h0 := HAOK.bwd_lt hs (i := 0) (by norm_num)
-  rw [land31, Nat.shiftRight_eq_div_pow, lowOf]
+  rw [KD.S5Ext.and31, Nat.shiftRight_eq_div_pow, lowOf]
   norm_num
   omega
 
@@ -488,7 +467,7 @@ theorem emit_eq {tab : Array (List (ℕ × Bool))} (hL : ∀ p, ∀ l ∈ tword 
     {GQ : Nat → Nat} (hGQ : GQOK tab GQ) {st : HA} {h : ↥AutPerm} (hs : HAOK st h) (x m B : Nat) :
     emit GQ x (enc m B st) =
       enc m (B ^^^ (dualAct (matA (kArr tab st)) m <<< (11 * keyOf st x))) st := by
-  simp only [emit, strictN_eq, r_land, r_shr, r_shl, r_add, r_mul, r_xor]
+  simp only [emit, KS.Ord.strictN_eqO, CFSG.raw_land, Nat.shiftRight_eq, r_shl, r_add, r_mul, CFSG.raw_xor]
   rw [enc_low hs, lowOf_u hs, lowOf_v hs, lowOf_c hs]
   have h0 := HAOK.bwd_lt hs (i := 0) (by norm_num)
   have h1 := HAOK.bwd_lt hs (i := 1) (by norm_num)
@@ -512,7 +491,7 @@ def LetOK (LD LI : Nat → Nat) : Prop :=
 theorem move_eq {LD LI : Nat → Nat} (hl : LetOK LD LI) {st : HA} {h : ↥AutPerm} (hs : HAOK st h)
     {c : Nat} (hc : c < 4) (m B : Nat) :
     move LD LI c (enc m B st) = enc m B (st.step (c / 2) (c % 2 == 0)) := by
-  simp only [move, strictN_eq, r_land, r_shr, r_add, r_mul, r_sub]
+  simp only [move, KS.Ord.strictN_eqO, CFSG.raw_land, Nat.shiftRight_eq, r_add, r_mul, r_sub]
   rw [enc_low hs, lowOf_u hs, lowOf_v hs, lowOf_c hs, (hl c hc).1 _ (HAOK.bwd_lt hs (by norm_num)),
     (hl c hc).1 _ (HAOK.bwd_lt hs (by norm_num)),
     dapp_eq_dualAct (hl c hc).2 (by simpa using dualAct_matA_lt st.fwd m)]
@@ -549,14 +528,14 @@ theorem walk_codes {tab : Array (List (ℕ × Bool))} (hL : ∀ p, ∀ l ∈ two
     have hc0 := hc c List.mem_cons_self
     have hrest : ∀ c ∈ codes, c < 4 := fun c' h' => hc c' (List.mem_cons_of_mem _ h')
     have hx : Nat.shiftRight c 1 = c / 2 := by
-      rw [r_shr, Nat.shiftRight_eq_div_pow, pow_one]
+      rw [Nat.shiftRight_eq, Nat.shiftRight_eq_div_pow, pow_one]
     rw [List.foldl_cons, List.map_cons, edgeStates, List.map_cons, List.foldl_cons]
     by_cases hb : c % 2 = 0
     · have hb' : (c % 2 == 0) = true := by simp [hb]
       have hk : letK LD LI GQ c (enc m B st) =
           move LD LI c (emit GQ (c / 2) (enc m B st)) := by
         have e : Nat.beq (Nat.land c 1) 0 = true := by
-          rw [Nat.beq_eq, r_land, Nat.and_one_is_mod, hb]
+          rw [Nat.beq_eq, raw_land, Nat.and_one_is_mod, hb]
         simp only [letK, e, hx]
       rw [hk, emit_eq hL hGQ hs, move_eq hl hs hc0]
       obtain ⟨st', h', hs', e⟩ := walk_codes hL hl hGQ m codes _ _ _ (HAOK.step' hs hc0) hrest
@@ -569,7 +548,7 @@ theorem walk_codes {tab : Array (List (ℕ × Bool))} (hL : ∀ p, ∀ l ∈ two
         have e : Nat.beq (Nat.land c 1) 0 = false := by
           cases e' : Nat.beq (Nat.land c 1) 0
           · rfl
-          · rw [Nat.beq_eq, r_land, Nat.and_one_is_mod] at e'
+          · rw [Nat.beq_eq, raw_land, Nat.and_one_is_mod] at e'
             exact absurd e' hb
         simp only [letK, e, hx]
       rw [hk, move_eq hl hs hc0, emit_eq hL hGQ (HAOK.step' hs hc0)]
@@ -590,7 +569,7 @@ theorem rec_foldl (g : Nat → Nat → Nat) (L : Nat → Nat) (N : Nat) :
       (Nat.rec (motive := fun _ => Nat → Nat) (fun S => S)
         (fun k ih S => Loop.strictN (g (L (Nat.sub N k)) S) ih) len) = _
     have e : N - len = lo + 1 + 0 := by omega
-    rw [strictN_eq, rec_foldl g L N len (lo + 1) _ (by omega), r_sub, e]
+    rw [KS.Ord.strictN_eqO, rec_foldl g L N len (lo + 1) _ (by omega), r_sub, e]
     congr 2
     funext k
     simp only [Function.comp_apply]
@@ -619,7 +598,7 @@ theorem entK_eq {tab : Array (List (ℕ × Bool))} (hL : ∀ p, ∀ l ∈ tword 
   have e2 : Nat.land (Nat.shiftRight e 10) 7 = e / 1024 % 8 :=
     (Nat.and_two_pow_sub_one_eq_mod (e >>> 10) 3).trans (by rw [Nat.shiftRight_eq_div_pow])
   have e3 : Nat.shiftRight e 13 = e / 8192 := Nat.shiftRight_eq_div_pow e 13
-  simp only [entK, strictN_eq]
+  simp only [entK, KS.Ord.strictN_eqO]
   rw [e1, e2, e3]
   generalize e % 1024 = p at *
   generalize e / 1024 % 8 = i at *
@@ -633,7 +612,7 @@ theorem entK_eq {tab : Array (List (ℕ × Bool))} (hL : ∀ p, ∀ l ∈ tword 
       (Nat.add (Nat.mul 32 (Nat.mod p 24)) (Nat.mul 1024 (dapp (FP p) m)))) =
       enc m A (startHA tab p) := by
     rw [dapp_eq_dualAct (hFP p hp hp2) (by norm_num; omega)]
-    simp only [enc, lowOf, startHA, r_add, r_shl, r_div, r_mod, r_mul, hpt.1, hpt.2]
+    simp only [enc, lowOf, startHA, r_add, r_shl, CFSG.ndiv_eq, CFSG.nmod_eq, r_mul, hpt.1, hpt.2]
     ring
   rw [hS]
   unfold walkK
@@ -654,7 +633,7 @@ theorem entK_eq {tab : Array (List (ℕ × Bool))} (hL : ∀ p, ∀ l ∈ tword 
     simp only at this
     omega
   obtain ⟨st', h', hs', hwalk⟩ := walk_codes hL hl hGQ m _ _ _ A hstart hcodes
-  rw [hwalk, decR_codes, r_shr, enc_hi hs', foldl_keyTab_start, contribs, hrw]
+  rw [hwalk, decR_codes, Nat.shiftRight_eq, enc_hi hs', foldl_keyTab_start, contribs, hrw]
   rfl
 
 theorem runE_list {tab : Array (List (ℕ × Bool))} (hL : ∀ p, ∀ l ∈ tword tab p, l.1 < 2)
@@ -880,7 +859,7 @@ theorem runF_succ (FP : Nat → Nat) (C lo n : Nat) :
   have e : runF FP C lo (n + 1) = Loop.strictN (ln 24 C (Nat.add lo n)) fun e =>
       Nat.xor (runF FP C lo n) (Nat.shiftLeft (dapp (FP (Nat.land e 1023)) (Nat.shiftRight e 13))
         (Nat.mul 11 (Nat.land (Nat.shiftRight e 10) 7))) := rfl
-  rw [e, strictN_eq, land1023, lane_rel, shr13]
+  rw [e, KS.Ord.strictN_eqO, land1023, lane_rel, shr13]
   rfl
 
 theorem decC_getElem (C : Nat) {k : Nat} (hk : k < (decC C).length) :
@@ -983,17 +962,17 @@ theorem lamStep_eq (LM : Nat → Nat) (c M A : Nat) :
     lamStep LM c (M, A) = (packN (fun j => dapp M (ln 11 (LM c) j)) 11,
       A ^^^ ((if c % 2 = 0 then M else packN (fun j => dapp M (ln 11 (LM c) j)) 11) <<<
         (121 * (c / 2)))) := by
-  have hx : Nat.shiftRight c 1 = c / 2 := by rw [r_shr, Nat.shiftRight_eq_div_pow, pow_one]
+  have hx : Nat.shiftRight c 1 = c / 2 := by rw [Nat.shiftRight_eq, Nat.shiftRight_eq_div_pow, pow_one]
   unfold lamStep
   simp only [strictP_eq]
   by_cases hc : c % 2 = 0
-  · have e : Nat.beq (Nat.land c 1) 0 = true := by rw [Nat.beq_eq, r_land, Nat.and_one_is_mod, hc]
+  · have e : Nat.beq (Nat.land c 1) 0 = true := by rw [Nat.beq_eq, raw_land, Nat.and_one_is_mod, hc]
     rw [e, ite_eq_left hc, hx]
     rfl
   · have e : Nat.beq (Nat.land c 1) 0 = false := by
       cases e' : Nat.beq (Nat.land c 1) 0
       · rfl
-      · rw [Nat.beq_eq, r_land, Nat.and_one_is_mod] at e'
+      · rw [Nat.beq_eq, raw_land, Nat.and_one_is_mod] at e'
         exact absurd e' hc
     rw [e, ite_eq_right hc, hx]
     rfl
@@ -1178,13 +1157,13 @@ theorem bezoutOK_of (TW PA GQ FP LD LI LM RW CB FS LA SD TD : Nat → Nat)
       have hz1 : Nat.land (SD κ) 2047 = SD κ % 2048 := Nat.and_two_pow_sub_one_eq_mod _ 11
       have hz2 : Nat.shiftRight (SD κ) 11 = SD κ / 2048 := Nat.shiftRight_eq_div_pow _ 11
       unfold lamK
-      rw [hz1, hz2, r_shr, r_xor, dapp_lam (a := SD κ % 2048) hLA0 (by omega),
+      rw [hz1, hz2, Nat.shiftRight_eq, raw_xor, dapp_lam (a := SD κ % 2048) hLA0 (by omega),
         dapp_lam1 (a := SD κ / 2048) hLA1 (by norm_num at hsdκ ⊢; omega), ← lamApply_xor]
       simp
     have hfil : ((List.range 67).filter fun r => fbit ((csOf CB).map (comboFs (tabOf TW)))[r]! κ) =
         ((List.range 67).filter fun r => Nat.blt 0 (Nat.land (FS r) (Nat.shiftLeft 1 κ))) :=
       List.filter_congr fun r hr => by
-        rw [fbit_eq hFP hent hfs (List.mem_range.1 hr) hκ, blt_land_shiftLeft]
+        rw [fbit_eq hFP hent hfs (List.mem_range.1 hr) hκ, CoPair.blt_land_shiftLeft]
     have hmap :
         ((List.range 67).filter fun r => Nat.blt 0 (Nat.land (FS r) (Nat.shiftLeft 1 κ))).map
           (fun r => ((tOf TD)[r]!)[i]!) =

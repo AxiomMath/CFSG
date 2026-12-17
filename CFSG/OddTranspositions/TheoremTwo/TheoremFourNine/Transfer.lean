@@ -6,6 +6,11 @@ public import CFSG.OddTranspositions.TheoremTwo.TheoremFourNine.IndexTwo
 public import CFSG.OddTranspositions.ConfigS5
 public import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5G8D8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -64,7 +69,7 @@ theorem z_mul_mem_D (hQ : Config D u w v z a K₁ S') {k : G} (hk : k ∈ K₁) 
       calc u = z * z * u := by rw [hz2, one_mul]
         _ = z := by rw [mul_assoc, h, mul_one]
     exact hzD (this ▸ hu.1)
-  obtain ⟨η, hη⟩ := A5_involutions_conj (eK ⟨_, hk₀⟩) (eK ⟨k, hk⟩)
+  obtain ⟨η, hη⟩ := a5_involution_conj (eK ⟨_, hk₀⟩) (eK ⟨k, hk⟩)
     (by rw [← map_mul]; rw [show (⟨z * u, hk₀⟩ : K₁) * ⟨z * u, hk₀⟩ = 1 from Subtype.ext hk₀2,
       map_one])
     (by rw [Ne, MulEquiv.map_eq_one_iff]; exact fun h => hk₀1 (congrArg Subtype.val h))
@@ -176,7 +181,7 @@ theorem az_mem_normalizer_T₁ (hQ : Config D u w v z a K₁ S') :
     Subgroup.mem_inf.mpr ⟨S'.mul_mem (S'.mul_mem hs (Subgroup.mem_inf.mp hx).1) (S'.inv_mem hs),
       hQ.conj_mem_K₁_of_commute (hQ.commute_z_of_mem hs) _ (Subgroup.mem_inf.mp hx).2⟩
   have haz : a * z ∈ S' := S'.mul_mem hQ.a_mem hQ.z_central.1
-  exact mem_normalizer_of_conj (hc _ haz) (hc _ (S'.inv_mem haz))
+  exact keyRR_mem_normalizer_of (hc _ haz) (hc _ (S'.inv_mem haz))
 
 omit [Finite G] in
 theorem transfer_hyp (hQ : Config D u w v z a K₁ S') (x : G) :
@@ -198,7 +203,7 @@ theorem transfer_hyp (hQ : Config D u w v z a K₁ S') (x : G) :
   obtain ⟨c, hc, t, ht, hct⟩ := hq'
   simp only at hct
   have htK : t ∈ K₁ := (Subgroup.mem_inf.mp ht).2
-  rcases eq_one_or_eq_of_mem_zpowers haz2 hc with hc1 | hc1
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self haz2 hc with hc1 | hc1
   · rw [hc1, one_mul] at hct
     exact hQ.not_isConj_z_of_mem_K₁ htK (hct ▸ hzq)
   · rw [hc1] at hct
@@ -342,7 +347,7 @@ theorem exists_index_two (hQ : Config D u w v z a K₁ S')
     have hpos : N.index ≠ 0 := Subgroup.index_ne_zero_of_finite
     omega
   have hK₁N : K₁ ≤ N := by
-    rw [← CFSG.GH74.Generic.S45.a5_perfect eK, Subgroup.commutator_le]
+    rw [← Quasithin.C124.YL.H6.commutator_eq_self_of_equiv_alt_five eK, Subgroup.commutator_le]
     intro x _ y _
     rw [commutatorElement_def]
     exact hcomm x y
@@ -386,7 +391,7 @@ theorem exists_index_two (hQ : Config D u w v z a K₁ S')
         rw [← map_pow]
         have := congrArg Subtype.val hx4
         rw [show (⟨x, hK⟩ : K₁) ^ 4 = 1 from Subtype.ext (by simpa using this), map_one]
-      have h2 := A5_sq_of_pow_four _ this
+      have h2 := OddStandard.Seitz77.A5SylowAux.mul_self_eq_one_of_pow_four _ this
       rw [← map_mul, MulEquiv.map_eq_one_iff] at h2
       exact congrArg Subtype.val h2
     refine CFSG.OddStandard.SmallF3.Omega.sec5g8_nonempty_dihedral_of_card_eight h8 hV4
@@ -400,7 +405,7 @@ theorem exists_index_two (hQ : Config D u w v z a K₁ S')
         rw [Nat.card_zpowers]
         exact orderOf_le_of_pow_eq_one (by norm_num) (by rw [pow_two, hT2 _ x.2])
       rw [h, hQ.card_sylow_inf_K₁] at h1; omega
-    obtain ⟨y, hy, hyx⟩ := _root_.IsConcreteLE.exists_of_lt hzx
+    obtain ⟨y, hy, hyx⟩ := _root_.exists_mem_notMem_of_lt hzx
     have hy1 : y ≠ 1 := fun h => hyx (h ▸ one_mem _)
     have hyx' : y ≠ x := fun h => hyx (h ▸ Subgroup.mem_zpowers _)
     have hx1' : (x : G) ≠ 1 := fun h => hx1 (Subtype.ext h)

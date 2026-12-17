@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.OmegaMinusQ
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S13xo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightPrelim
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21a
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -27,7 +29,7 @@ private theorem isCyclic_sylow_three_of_isCyclic_pCore (D : Data G)
   intro P
   let Q : Subgroup G := (P : Subgroup ↥(oTwoThreeOf D.M)).map (oTwoThreeOf D.M).subtype
   have hQ0 : CFSG.ABGLocalTools.IsSylowOf 3 Q (oTwoThreeOf D.M) := ⟨P, rfl⟩
-  have hQM : Q ≤ D.M := hQ0.le.trans (uc22p21c_barPreimage_le D.M _)
+  have hQM : Q ≤ D.M := hQ0.le.trans (PartTwo.s13_barPreimage_le D.M _)
   have hbar := uc22p22u_sylow_barPreimage (M := D.M) (r := 3) Nat.prime_three (by norm_num)
     (CFSG.pCore_isPGroup (p := 3)) hQ0
   let π : ↥D.M →* Bar2 D.M := QuotientGroup.mk' (CFSG.pCore 2 ↥D.M)
@@ -56,7 +58,7 @@ private theorem three_not_mem_sig_of (D : Data G) (Ch : Choice2011 G) (h52 : S23
   obtain ⟨-, hcn⟩ := h52 h1930 c hOmega
   have h3pi : 3 ∈ piSet c.B0 := by
     rw [c.hpi, hcn]
-    exact ⟨Nat.prime_three, uc22s13xo_three_dvd_sub_one ⟨_, by ring⟩⟩
+    exact ⟨Nat.prime_three, three_dvd_two_pow_sub_one_of_even ⟨_, by ring⟩⟩
   obtain ⟨b3, hb3ord⟩ := exists_prime_orderOf_dvd_card' (G := ↥c.B0) 3 h3pi.2
   have hb3G : orderOf (b3 : G) = 3 := by
     rw [Subgroup.orderOf_coe, hb3ord]

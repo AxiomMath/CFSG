@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAltern
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 
 public section
 
@@ -16,26 +17,6 @@ namespace CFSG.GH74.GLS.PU3.Rows
 
 open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.Th2
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-
-theorem psl2_nonabelian {F : Type} [Field F] [Finite F] (h4 : 4 ≤ Nat.card F) :
-    ∃ a b : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F, a * b ≠ b * a := by
-  have hF : ∃ a : F, a ≠ 0 ∧ a ^ 2 ≠ 1 := by
-    obtain ⟨x, hx⟩ : IsCyclic Fˣ := by infer_instance
-    refine ⟨x, Units.ne_zero x, fun h ↦ ?_⟩
-    grw [Nat.card_eq_card_units_add_one F, ← orderOf_eq_card_of_forall_mem_zpowers hx,
-      orderOf_le_of_pow_eq_one zero_lt_two (Units.ext <| by simpa using h)] at h4
-    omega
-  by_contra hcomm
-  push Not at hcomm
-  have htop := SL2Simple.PSL_commutator_eq_top hF
-  have hbot : commutator (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact hcomm y x
-  exact (bot_ne_top : (⊥ : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F)) ≠ ⊤)
-    (hbot.symm.trans htop)
 
 theorem psl2_data {Y : Type} [Group Y] {p f : ℕ} (h : Blueprint.LieModel Y .PSL 2 p f) :
     IsSimpleGroup Y ∧ (∃ a b : Y, a * b ≠ b * a) ∧ Group.IsSolvable (Outer Y) := by
@@ -113,7 +94,7 @@ theorem barRestrict_surjective {K L : Subgroup G} (hKL : K ≤ L)
   have h1 : (pPrimeCoreOf 2 L ⊔ K).subgroupOf L = ⊤ := by
     rw [← hLeq]
     exact Subgroup.subgroupOf_self L
-  rw [Subgroup.subgroupOf_sup (TwoThin.pPrimeCoreOf_le L) hKL] at h1
+  rw [Subgroup.subgroupOf_sup (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L) hKL] at h1
   have h2 : (pPrimeCoreOf 2 L).subgroupOf L = pPrimeCore 2 ↥L :=
     Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
   rw [h2] at h1
@@ -137,12 +118,12 @@ theorem barRestrict_ker [Finite G] {K L : Subgroup G} (hKL : K ≤ L)
       exact Nat.Coprime.coprime_dvd_right
         (Subgroup.card_comap_dvd_of_injective _ _ (Subgroup.inclusion_injective hKL))
         CFSG.pPrimeCore_coprime_card
-    exact CFSG.GroupTheory.le_pPrimeCore_of_normal inferInstance hcop
+    exact LocalAnalysis.ComponentInitial.le_pPrimeCore inferInstance hcop
   · intro k hk
     have hle := CFSG.Semidihedral.OddCoreQuotient.pPrimeCore_map_le_of_surjective 2
       (barRestrict hKL) hg
     have h2 : (barRestrict hKL) k ∈ pPrimeCore 2 (kBar L) := hle (Subgroup.mem_map_of_mem _ hk)
-    rw [CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot ↥L, Subgroup.mem_bot] at h2
+    rw [Uniqueness.pPrimeCore_quotient_pPrimeCore ↥L, Subgroup.mem_bot] at h2
     exact h2
 
 theorem kBar_equiv [Finite G] {K L : Subgroup G} (hKL : K ≤ L)
@@ -155,9 +136,9 @@ theorem two_le_pRank_of_kBar [Finite G] {L : Subgroup G} (hs : IsSimpleGroup (kB
   have := hs
   have h1 : 2 ≤ pRank 2 (kBar L) :=
     CFSG.LocalAnalysis.ComponentInitial.two_le_pRank_of_isQuasisimple_of_odd_center
-      (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup hnc)
+      (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnc)
       (by
-        rw [CFSG.LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hnc,
+        rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc,
           Subgroup.card_bot]
         exact odd_one)
   have h2 : pRank 2 (kBar L) = pRank 2 ↥L :=

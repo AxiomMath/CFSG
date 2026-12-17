@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Sporadic.Fi24I301.Facts
-public import Certificates.Certificate810306
 public import Certificates.Certificate10132
 public import Certificates.Certificate13693
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I66RealFix
@@ -11,6 +10,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24ShapeQuot
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24ShapeC
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.GlueO23
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44ReifartTransport
+import Certificates.Kernel.Sporadic.Fi24F4.JFinal
 
 public section
 
@@ -45,18 +45,16 @@ end Elements
 
 section Facts
 
-theorem rowFacts : RowFacts := Certificates.certificate810306
-
-theorem xJ_pow_three {i : ℕ} (hi : i < 5) : xJ i ^ 3 = 1 := rowFacts.1 i hi
+theorem xJ_pow_three {i : ℕ} (hi : i < 5) : xJ i ^ 3 = 1 := KD.Fi24F4.rowFacts_of.1 i hi
 
 theorem xJ_comm {i j : ℕ} (hi : i < 5) (hj : j < 5) : xJ i * xJ j = xJ j * xJ i :=
-  rowFacts.2.1 i hi j hj
+  KD.Fi24F4.rowFacts_of.2.1 i hi j hj
 
 theorem xJ_indep : ∀ i₀ i₁ i₂ i₃ i₄ : ℕ, i₀ < 3 → i₁ < 3 → i₂ < 3 → i₃ < 3 → i₄ < 3 →
     xJ 0 ^ i₀ * xJ 1 ^ i₁ * xJ 2 ^ i₂ * xJ 3 ^ i₃ * xJ 4 ^ i₄ = 1 →
-      i₀ = 0 ∧ i₁ = 0 ∧ i₂ = 0 ∧ i₃ = 0 ∧ i₄ = 0 := rowFacts.2.2.1
+      i₀ = 0 ∧ i₁ = 0 ∧ i₂ = 0 ∧ i₃ = 0 ∧ i₄ = 0 := KD.Fi24F4.rowFacts_of.2.2.1
 
-theorem card_fixedBy_dJ : Nat.card (fixedBy (Fin 306936) dJ) = 3240 := rowFacts.2.2.2.1
+theorem card_fixedBy_dJ : Nat.card (fixedBy (Fin 306936) dJ) = 3240 := KD.Fi24F4.rowFacts_of.2.2.2.1
 
 theorem dJ_ne_one : dJ ≠ 1 := by
   intro h
@@ -75,7 +73,7 @@ theorem orderOf_dJ : orderOf dJ = 3 := by
 theorem isConj_dJ :
     IsConj dJ (CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Three.fi24Rep3 0) := by
   obtain ⟨i, hi⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Sylow.fi24ThreeClasses_holds dJ orderOf_dJ
+    Certificates.certificate13693 dJ orderOf_dJ
   obtain ⟨c, hc⟩ := isConj_iff.1 hi
   have hfix := CFSG.LocalAnalysis.GLTheoremA.CatB.card_fixedBy_conj (X := Fin 306936) c dJ
   rw [hc, CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Sylow.card_fixedBy_fi24Rep3,

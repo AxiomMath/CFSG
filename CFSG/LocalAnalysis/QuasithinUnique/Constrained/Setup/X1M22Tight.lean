@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M22TNum
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M22TModel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M22TRank
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1TightMod
+import Certificates.Kernel.LocalQT.Syl.C4070D
 
 public section
 
@@ -73,9 +74,9 @@ theorem m22TightProp
   have hEgen : E = Subgroup.closure (Set.range fun i : Fin 5 => φ (bE i)) := by
     rw [hE5φ, E5_eq_closure, MonoidHom.map_closure, ← Set.range_comp]
     rfl
-  obtain ⟨hb2, hbc, hcb, hdb, hc5, hc1, hd4, hdc, hct, hdt⟩ := a2_rel_check
-  obtain ⟨hyT1, hyT2, hy01, hy02⟩ := a2_wit_check
-  obtain ⟨hx2, hx4, hx2ne, hx4ne⟩ := a2_inner_check
+  obtain ⟨hb2, hbc, hcb, hdb, hc5, hc1, hd4, hdc, hct, hdt⟩ := KD.LQT.C4070.p2
+  obtain ⟨hyT1, hyT2, hy01, hy02⟩ := KD.LQT.C4070.p6
+  obtain ⟨hx2, hx4, hx2ne, hx4ne⟩ := KD.LQT.C4070.p7
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   have hordT : orderOf (tE * (yT * tE * yT⁻¹)) = 11 := orderOf_eq_prime hyT1 hyT2
   have hord0 : orderOf (bE 0 * (y0 * bE 0 * y0⁻¹)) = 11 := orderOf_eq_prime hy01 hy02

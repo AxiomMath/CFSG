@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.SpBlocks
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.Sp
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -336,11 +337,6 @@ theorem comm_mat_of_comm {g : StatedSp n F} (r : RootSubgroupIndex n)
   rw [map_mul, map_mul, mat_elt] at this
   simpa [Matrix.mul_add, Matrix.add_mul] using this
 
-theorem sq_eq_one_char_two {c : F} (h : c ^ 2 = 1) : c = 1 := by
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have : (c - 1) ^ 2 = 0 := by linear_combination h + (1 - c) * h2
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp this)
-
 theorem col_row_of_comm_long {g : StatedSp n F} (a : Fin n)
     (h : mat n F g * E F (.positiveLong a) = E F (.positiveLong a) * mat n F g) :
     (∀ x, mat n F g x (Sum.inl a) = if x = Sum.inl a then 1 else 0) ∧
@@ -371,7 +367,7 @@ theorem col_row_of_comm_long {g : StatedSp n F} (a : Fin n)
     · rw [hy (Sum.inl i) (by simp), hy (Sum.inr i) (fun h => hi (Sum.inr_injective h))]; simp [hi]
   simp only [hterm] at hsy
   simp at hsy
-  have hc : mat n F g (Sum.inr a) (Sum.inr a) = 1 := sq_eq_one_char_two hsy.symm
+  have hc : mat n F g (Sum.inr a) (Sum.inr a) = 1 := eq_one_of_sq_eq_one hsy.symm
   refine ⟨fun x => ?_, fun y => ?_⟩
   · by_cases hxa : x = Sum.inl a
     · subst hxa; simp [hd, hc]

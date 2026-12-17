@@ -272,7 +272,7 @@ theorem pow_factorization_eq_of_eq_mul (hp : p.Prime) {N a : ℕ} {P : ℤ}
     rwa [Int.natAbs_natCast, Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_natCast, ← pow_mul] at this
   have hPn : ¬ p ∣ P.natAbs := fun hd => hP (Int.natCast_dvd.mpr hd)
   rw [ha', Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) (Int.natAbs_ne_zero.mpr hP0),
-    Finsupp.add_apply, hp.factorization_pow, Finsupp.single_eq_same,
+    add_apply, hp.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hPn, add_zero, pow_mul]
 
 end Arithmetic

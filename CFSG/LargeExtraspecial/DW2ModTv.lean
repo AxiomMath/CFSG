@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.DW2ModOne
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLForm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -56,7 +58,7 @@ theorem tv_eq_of_isometry (hself : ∀ v, β v v = 0) (hcomm : ∀ u v, β u v =
     have e' : φ y₀ * β c x + φ x = 0 := by linear_combination e - φ y₀ * hcomm x c
     calc φ x = φ x + (φ y₀ * β c x + φ x) := by rw [e', add_zero]
       _ = φ y₀ * β c x + (φ x + φ x) := by ring
-      _ = φ y₀ * β c x := by rw [show φ x + φ x = 0 from add_self_zmod2 (φ x), add_zero]
+      _ = φ y₀ * β c x := by rw [show φ x + φ x = 0 from f2_add_self (φ x), add_zero]
   have hy1 : φ y₀ = 1 := by
     rcases zmod2_cases (φ y₀) with h0 | h1
     · exact absurd (LinearMap.ext fun x => by rw [key x, h0, zero_mul, LinearMap.zero_apply])
@@ -81,11 +83,11 @@ theorem not_isF2Transvection_tv_mul_tv (hnd : ∀ u, (∀ v, β u v = 0) → u =
   have hm1 : c₁ ∈ commutatorSpace t := by
     refine ⟨y, ?_⟩
     rw [happ, tv_apply, tv_apply, hy2, zero_smul, add_zero, hy1, one_smul, ← add_assoc,
-      add_self_zmod2, zero_add]
+      f2_add_self, zero_add]
   have hm2 : c₂ + β c₁ c₂ • c₁ ∈ commutatorSpace t := by
     refine ⟨y', ?_⟩
     rw [happ, tv_apply, tv_apply, hy'2, one_smul, map_add, hy'1, zero_add, ← add_assoc,
-      ← add_assoc, add_self_zmod2, zero_add]
+      ← add_assoc, f2_add_self, zero_add]
   obtain ⟨l, -, -, hl⟩ := exists_unique_ne_zero_of_finrank_eq_one ht.2
   have hcl : c₁ = l := hl _ hm1 hc₁
   have hc₂mem : c₂ = 0 ∨ c₂ = c₁ := by
@@ -94,7 +96,7 @@ theorem not_isF2Transvection_tv_mul_tv (hnd : ∀ u, (∀ v, β u v = 0) → u =
       · rw [zero_smul, add_zero] at h0
         exact Or.inl h0
       · rw [one_smul] at h0
-        exact Or.inr (by rw [← sub_eq_zero, sub_eq_add_zmod2]; exact h0)
+        exact Or.inr (by rw [← sub_eq_zero, e_sub]; exact h0)
     · have h3 := hl _ hm2 h0
       rw [← hcl] at h3
       rcases zmod2_cases (β c₁ c₂) with e | e <;> rw [e] at h3
@@ -103,7 +105,7 @@ theorem not_isF2Transvection_tv_mul_tv (hnd : ∀ u, (∀ v, β u v = 0) → u =
       · rw [one_smul] at h3
         refine Or.inl ?_
         have := congrArg (· + c₁) h3
-        simpa [add_assoc, add_self_zmod2] using this
+        simpa [add_assoc, f2_add_self] using this
   rcases hc₂mem with h | h
   · exact hc₂ h
   · exact hne h.symm

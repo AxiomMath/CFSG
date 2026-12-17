@@ -54,7 +54,7 @@ theorem normalizer_le_normalizer_A_of_isPGroup (F : A10Frame c)
     _ = F.A := hgA
 
 omit [Finite G] in
-private theorem mem_normalizer_of_conj {T : Subgroup G} {n k : G}
+public theorem mem_normalizer_of_conj {T : Subgroup G} {n k : G}
     (hkT : ∀ x : G, x ∈ T.map (MulAut.conj n).toMonoidHom ↔ k⁻¹ * x * k ∈ T) :
     k⁻¹ * n ∈ Subgroup.normalizer (T : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -110,7 +110,7 @@ theorem normalizer_le_of_centralizer_le (F : A10Frame c) (hF : A10Facts F) {Q : 
       (Subgroup.mem_normalizer_iff_map_conj_eq.mp hn)
   have hTnsyl : CFSG.ABGLocalTools.IsSylowOf 3
       (T.map (MulAut.conj n).toMonoidHom) C := by
-    have h := CFSG.RankThree.PartTwo.Sec10.IsSylowOf.map_conj hTsyl n
+    have h := GH74.Generic.isSylowOf_map_conj_aux hTsyl n
     rw [hCmap] at h
     exact h
   obtain ⟨k, hkC, hkT⟩ := hTsyl.exists_mem_conj hTnsyl

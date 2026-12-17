@@ -31,11 +31,6 @@ theorem NotCentralizing.map {X : Type*} [Group X] {P : Subgroup X} (α : X ≃* 
     rw [← map_mul, ← map_mul] at this
     exact α.injective this
 
-theorem comm_of_mem_zpowers {X : Type*} [Group X] {g x y : X} (hx : g * x = x * g)
-    (hy : y ∈ Subgroup.zpowers x) : g * y = y * g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  exact ((show Commute g x from hx).zpow_right k).eq
-
 theorem eq_zpowers_of_card_prime [hp : Fact p.Prime] {X : Type*} [Group X] {Q : Subgroup X}
     (hQ : Nat.card Q = p) {q : X} (hq : q ∈ Q) (hq1 : q ≠ 1) : Q = Subgroup.zpowers q := by
   have : Finite Q := Nat.finite_of_card_ne_zero (by rw [hQ]; exact hp.out.ne_zero)
@@ -57,48 +52,6 @@ theorem card_zpowers_prime [hp : Fact p.Prime] {X : Type*} [Group X] {q : X} (hq
   rcases (Nat.dvd_prime hp.out).1 hord with h | h
   · exact absurd (orderOf_eq_one_iff.1 h) hq1
   · exact h
-
-theorem three_ne_zero_zmod [hp : Fact p.Prime] (hp3 : p ≠ 3) : (3 : ZMod p) ≠ 0 := by
-  intro h
-  have : ((3 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at this
-  exact hp3 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_three).1 this)
-
-theorem two_ne_zero_zmod [hp : Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at this
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).1 this)
-
-theorem s01_comm_diag_iff (d : Fin 3 → Kˣ) :
-    (s01GL : GL (Fin 3) K) * diagHom 3 d = diagHom 3 d * s01GL ↔ d 1 = d 0 := by
-  rw [← mul_inv_eq_iff_eq_mul, s01GL_conj_diagHom, (diagHom_injective 3).eq_iff]
-  constructor
-  · intro h
-    simpa using congrFun h 0
-  · intro h
-    funext i
-    fin_cases i <;> simp [h]
-
-theorem s12_comm_diag_iff (d : Fin 3 → Kˣ) :
-    (s12GL : GL (Fin 3) K) * diagHom 3 d = diagHom 3 d * s12GL ↔ d 2 = d 1 := by
-  rw [← mul_inv_eq_iff_eq_mul, s12GL_conj_diagHom, (diagHom_injective 3).eq_iff]
-  constructor
-  · intro h
-    simpa using congrFun h 1
-  · intro h
-    funext i
-    fin_cases i <;> simp [h]
-
-theorem s02_comm_diag_iff (d : Fin 3 → Kˣ) :
-    (s02GL : GL (Fin 3) K) * diagHom 3 d = diagHom 3 d * s02GL ↔ d 2 = d 0 := by
-  rw [← mul_inv_eq_iff_eq_mul, s02GL_conj_diagHom, (diagHom_injective 3).eq_iff]
-  constructor
-  · intro h
-    simpa using congrFun h 0
-  · intro h
-    funext i
-    fin_cases i <;> simp [h]
 
 section Dd
 

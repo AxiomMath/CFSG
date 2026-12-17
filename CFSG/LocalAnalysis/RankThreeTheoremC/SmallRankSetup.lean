@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
 public import CFSG.LocalAnalysis.RankThreeTheoremC.IsolatedPlanes
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +39,7 @@ theorem normalizer_zpowers_le_of_largeObstruction_empty (hS : Setting G) {p : �
     exact hempty z ⟨hPM hzP, hz1, hzp, hP3.ge.trans (pRank_mono p hprime.one_lt hPC), hCM⟩
   have hPsyl : CFSG.ABGLocalTools.IsSylowOf p (P : Subgroup G) (centralizer ({z} : Set G)) :=
     ⟨P.subtype hPC, by rw [Sylow.coe_subtype, map_subgroupOf_eq_of_le hPC]⟩
-  exact (le_sup_normalizer_of_isSylowOf (normalizer_zpowers_le_normalizer_centralizer z)
+  exact (le_sup_normalizer_of_isSylowOf (normalizer_zpowers_le_normalizer_centralizer' z)
     hPsyl).trans (sup_le hCM (normalizer_sylow_le hS hp hM))
 
 structure SmallRankPlane (p : ℕ) (P : Subgroup G) (x z : G) : Prop where
@@ -109,7 +110,7 @@ theorem smallRankPlane_of_largeObstruction_empty (hS : Setting G) {p : ℕ}
     have hF : CFSG.IsElementaryAbelian p ↥(B ⊔ zpowers y) :=
       CFSG.IsElementaryAbelian.sup_of_le_centralizer (zpowers_le.mpr hyC)
     have hyx : y ∈ centralizer ({x} : Set G) :=
-      mem_centralizer_singleton_iff.mpr (hcommy x (mem_sup_left (mem_zpowers x))).symm
+      mem_centralizer_singleton_iff.mpr (hcommy x (Subgroup.mem_sup_left (mem_zpowers x))).symm
     have h3 : 3 ≤ CFSG.Open.pRank p (centralizer ({x} : Set G)) := by
       unfold CFSG.Open.pRank
       exact le_csSup (pRank_set_bddAbove p hprime.one_lt _) ⟨_, sup_le hBCx (zpowers_le.mpr hyx),
@@ -139,7 +140,7 @@ theorem smallRankPlane_of_largeObstruction_empty (hS : Setting G) {p : ℕ}
       rw [← heq]
       exact sup_le (zpowers_le.mpr hzc) (zpowers_le.mpr hwc)
     have hxc : x ∈ centralizer ((P : Subgroup G) : Set G) :=
-      hBcent (mem_sup_left (mem_zpowers x))
+      hBcent (Subgroup.mem_sup_left (mem_zpowers x))
     have hPC : (P : Subgroup G) ≤ centralizer ({x} : Set G) := fun g hg =>
       mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hxc g hg)
     have := pRank_mono p hprime.one_lt hPC

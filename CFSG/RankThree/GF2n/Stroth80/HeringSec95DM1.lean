@@ -99,12 +99,12 @@ variable {hc : Ctx M Q Z B} {t : G} {K : Type} [Field K] [Finite K] {γ : G → 
       Matrix.mul_assoc]
   cW_act r w hw := by
     have h := D.cW_act r w hw
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.prodComm_apply, h,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.prodComm_apply, h,
       Prod.swap, MonoidHom.comp_apply, MonoidHom.prod_apply, MonoidHom.coe_snd,
       MonoidHom.coe_fst]
   form w hw w' hw' := by
     rw [D.form w hw w' hw']
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.prodComm_apply, Prod.swap,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.prodComm_apply, Prod.swap,
       M1.formW]
     ring
   point := by

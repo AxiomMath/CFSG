@@ -13,6 +13,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter3section3.proposition
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter4section1.claim_H1
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter4section3.corollary_1_b
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter4section4.case_v_ne_w
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG
 end CFSG
@@ -103,16 +104,6 @@ private theorem endpoint_D_le_K_sup_V
   have hkK : (k : G) ∈ K := (hsec.K_def (k : G)).2 k.property
   rw [← hp_eq]
   exact (K ⊔ V).mul_mem (Subgroup.mem_sup_right hvV) (Subgroup.mem_sup_left hkK)
-
-private theorem endpoint_eq_one_of_sq_eq_one_of_odd_card
-    {X : Type*} [Group X] [Finite X] (hXodd : Odd (Nat.card X))
-    (x : X) (hx : x ^ 2 = 1) : x = 1 := by
-  have hord_dvd_two : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  have hcop : Nat.Coprime 2 (Nat.card X) := hXodd.coprime_two_left
-  have hord_dvd_one : orderOf x ∣ 1 := by
-    rw [← hcop.gcd_eq_one]
-    exact Nat.dvd_gcd hord_dvd_two (orderOf_dvd_natCard x)
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hord_dvd_one)
 
 private theorem exists_canonical_maps
     {G Omega : Type*} [Group G] [Finite G] [MulAction G Omega] [Finite Omega]

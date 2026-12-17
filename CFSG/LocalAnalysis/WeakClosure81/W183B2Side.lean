@@ -68,15 +68,6 @@ private theorem w183b2_cj_centralizer (x : LGL 2 V) (A : Subgroup (LGL 2 V)) :
       group
 
 omit [Finite V] in
-private theorem w183b2_le_normalizer_of_comm {A B : Subgroup (LGL 2 V)}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ≤ Subgroup.normalizer (B : Set (LGL 2 V)) := by
-  rw [Subgroup.le_normalizer_iff]
-  intro a ha b hb
-  rw [h a ha b hb, mul_assoc, mul_inv_cancel, mul_one]
-  exact hb
-
-omit [Finite V] in
 theorem Br2TwoComp.core₁ (h : Br2TwoComp Y T L₁ L₂) :
     SimpleCore (Y ⊓ Subgroup.centralizer (L₂ : Set (LGL 2 V))) L₁ := by
   refine ⟨?_, ?_, h.simple₁, h.nonab₁, ?_⟩
@@ -325,7 +316,7 @@ theorem w183b2_false_of_swap (hc : Br1Base Y Γ VA T 𝒢 Zs m i₀ δ) (hL : Br
     rcases hone D' hD'mem with hD'C₁ | hD'C₂
     · have hBX₂ : B ≤ Y ⊓ Subgroup.centralizer (L₁ : Set (LGL 2 V)) :=
         le_inf (hBT.trans hTY) (hBD'.trans hD'C₁)
-      refine w183b2_le_normalizer_of_comm ?_
+      refine w183two_le_normalizer_of_comm ?_
       intro b hb d hd
       exact (hL.comm_X (hDX₁ hd) (hBX₂ hb)).symm
     · have hD'X₁ : D' ≤ X₁ := le_inf hD'le hD'C₂
@@ -367,7 +358,7 @@ theorem w183b2_sp44_not_one_sided {i : ℕ} (_hc : Assumption131 Y Γ VA i) (_hT
     have hPg : IsPGroup 5 P := hP₀g.map L₁.subtype
     have hPle : P ≤ Y ⊓ Subgroup.normalizer (D : Set (LGL 2 V)) := by
       refine le_inf (le_trans (Subgroup.map_subtype_le P₀) h.le₁) ?_
-      refine w183b2_le_normalizer_of_comm ?_
+      refine w183two_le_normalizer_of_comm ?_
       intro a ha d hd
       exact Subgroup.mem_centralizer_iff.mp (hC₁ hd) a ((Subgroup.map_subtype_le P₀) ha)
     obtain ⟨S, hSyl, hPS⟩ := exists_isSylowIn_ge 5 hPle hPg
@@ -386,7 +377,7 @@ theorem w183b2_sp44_not_one_sided {i : ℕ} (_hc : Assumption131 Y Γ VA i) (_hT
     have hPg : IsPGroup 5 P := hP₀g.map L₂.subtype
     have hPle : P ≤ Y ⊓ Subgroup.normalizer (D : Set (LGL 2 V)) := by
       refine le_inf (le_trans (Subgroup.map_subtype_le P₀) h.le₂) ?_
-      refine w183b2_le_normalizer_of_comm ?_
+      refine w183two_le_normalizer_of_comm ?_
       intro a ha d hd
       exact Subgroup.mem_centralizer_iff.mp (hC₂ hd) a ((Subgroup.map_subtype_le P₀) ha)
     obtain ⟨S, hSyl, hPS⟩ := exists_isSylowIn_ge 5 hPle hPg

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitKGA5
 public import CFSG.Sporadic.SmallOddCore.J3
 public import CFSG.GH74.Generic.S45.PerfWitSpec
 public import Certificates.Certificate5148
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -86,7 +89,7 @@ theorem noFooteComponent_of_perfect {G : Type} [Group G]
   have hK : IsComponent K :=
     ⟨LocalCores.isQuasisimple_of_mulEquiv e₀ (LocalCores.isQuasisimple_of_mulEquiv e.symm hQ), hs⟩
   have hZK : center ↥K = ⊥ :=
-    center_eq_bot_of_mulEquiv e₀.symm (center_eq_bot_of_mulEquiv e hZQ)
+    GorensteinWalter.center_eq_bot_of_mulEquiv e₀.symm (GorensteinWalter.center_eq_bot_of_mulEquiv e hZQ)
   have hK60 : Nat.card ↥K = 60 := by
     rw [← Nat.card_congr e₀.toEquiv, Nat.card_congr e.toEquiv, hQ60]
   exact no_component_of_perfect hK hZK (by rw [hcardC, hK60]; omega) hj (by rw [hcardC, hK60])
@@ -148,7 +151,7 @@ theorem centralizer_perfect_card_of_J3
     j3P.subtype_injective.comp θ.injective
   have hmap : (centralizer ({t} : Set G)).map (j3P.subtype.comp θ.toMonoidHom) =
       j3P ⊓ centralizer ({u} : Set (Equiv.Perm (Fin 6156))) := by
-    rw [← Subgroup.map_map, map_centralizer_equiv θ t, map_centralizer_subtype]
+    rw [← Subgroup.map_map, map_centralizer_singleton_eq θ t, map_centralizer_subtype]
     rfl
   obtain ⟨hperf, hcard⟩ := j3P_centralizer_perfect_card huP hu2
   refine ⟨Subgroup.isPerfect_iff.mpr ?_, ?_⟩

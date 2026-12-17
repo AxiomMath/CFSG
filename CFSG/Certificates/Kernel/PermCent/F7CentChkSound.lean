@@ -54,12 +54,6 @@ theorem f2_all {L : List α} {Lp : List β} (h : List.Forall₂ R L Lp) {P : α 
   | nil => rfl
   | @cons a b l m hab _ ih => rw [List.all_cons, List.all_cons, hPQ a b hab, ih]
 
-theorem f2_append {L L' : List α} {Lp Lp' : List β} (h : List.Forall₂ R L Lp)
-    (h' : List.Forall₂ R L' Lp') : List.Forall₂ R (L ++ L') (Lp ++ Lp') := by
-  induction h with
-  | nil => exact h'
-  | cons hab _ ih => exact .cons hab ih
-
 theorem cons_sprod (a : α) (l : List α) (m : List γ) :
     (a :: l) ×ˢ m = m.map (Prod.mk a) ++ l ×ˢ m := by
   first

@@ -9,30 +9,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive
 
 open CFSG.Open Subgroup
 
-private theorem isExtraspecialPGroup_of_mulEquiv {p : ℕ} {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (h : CFSG.IsExtraspecialPGroup p A) : CFSG.IsExtraspecialPGroup p B := by
-  obtain ⟨h1, h2, h3, h4⟩ := h
-  have hc : Subgroup.center B = (Subgroup.center A).map e.toMonoidHom :=
-    (Subgroup.map_center_eq e).symm
-  refine ⟨h1.of_surjective e.toMonoidHom e.surjective, ?_, ?_, ?_⟩
-  · have hmap := Subgroup.map_commutator (⊤ : Subgroup A) ⊤ e.toMonoidHom
-    rw [Subgroup.map_top_of_surjective _ e.surjective] at hmap
-    rw [hc, ← h2]
-    exact hmap.symm
-  · rw [hc, ← h3]
-    apply le_antisymm
-    · have hle :=
-        frattini_le_comap_frattini_of_surjective (φ := e.symm.toMonoidHom) e.symm.surjective
-      intro x hx
-      have hx' := hle hx
-      exact ⟨e.symm x, by simpa using hx', by simp⟩
-    · intro x hx
-      obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.1 hx
-      have hle := frattini_le_comap_frattini_of_surjective (φ := e.toMonoidHom) e.surjective ha
-      simpa using hle
-  · rw [hc, ← h4]
-    exact (Nat.card_congr (Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).toEquiv).symm
-
 theorem IsSpecialType.of_mulEquiv {p e N : ℕ} {H H' : Type*} [Group H] [Group H'] (φ : H ≃* H')
     (h : IsSpecialType p e N H) : IsSpecialType p e N H' := by
   obtain ⟨hexp, hcard, hcenter, hextra⟩ := h
@@ -68,7 +44,7 @@ theorem IsSpecialType.of_mulEquiv {p e N : ℕ} {H H' : Type*} [Group H] [Group 
     have hmap : D.map (φ : H →* H') = D' := Subgroup.map_comap_eq_self hrange
     have := hD'norm
     have := hDnormal
-    exact isExtraspecialPGroup_of_mulEquiv (QuotientGroup.congr D D' φ hmap)
+    exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (QuotientGroup.congr D D' φ hmap)
       (hextra D hDle hDrel)
 
 theorem IsSpecialGood.map {p : ℕ} {S T : Type*} [Group S] [Group T] {f : S →* T}

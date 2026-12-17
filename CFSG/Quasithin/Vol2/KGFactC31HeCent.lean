@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31HeRef
 public import CFSG.Quasithin.Vol2.KGFactC31HeBase
+import Certificates.Kernel.He7223.Glue
+import Certificates.Kernel.He7223.GlueFinal
+import Certificates.Kernel.He7223.GlueNorm
 
 public section
 
@@ -50,11 +53,11 @@ theorem letters_qW : qW.all (lettersOK 2) = true := by
   exact h.1.1.2
 
 theorem len_w5W : w5W.length = 4 := by
-  rw [c_w5, List.length_take, c_eLen]
+  rw [CertificateChecks.KernelHe7223.w5W_eq, List.length_take, CertificateChecks.KernelHe7223.eW_len]
   rfl
 
 theorem len_w7W : w7W.length = 3 := by
-  rw [c_w7, List.length_take, c_qLen]
+  rw [CertificateChecks.KernelHe7223.w7W_eq, List.length_take, CertificateChecks.KernelHe7223.qW_len]
   rfl
 
 @[expose] noncomputable def vE : Fin 6 → Equiv.Perm (Fin 8330) := vOf eW 6
@@ -65,9 +68,9 @@ theorem len_w7W : w7W.length = 3 := by
 
 @[expose] noncomputable def vW7 : Fin 3 → Equiv.Perm (Fin 8330) := vOf w7W 3
 
-theorem basis_E : EBasis vE := c_basisE
+theorem basis_E : EBasis vE := CertificateChecks.KernelHe7223.ebasis_E
 
-theorem basis_Q : EBasis vQ := c_basisQ
+theorem basis_Q : EBasis vQ := CertificateChecks.KernelHe7223.ebasis_Q
 
 theorem heE_eq : heE = eSub basis_E := (eSub_eq_closure basis_E).symm
 
@@ -75,14 +78,14 @@ theorem heQ_eq : heQ = eSub basis_Q := (eSub_eq_closure basis_Q).symm
 
 theorem vW5_eq (i : Fin 4) : vW5 i = vE ⟨i, by omega⟩ := by
   have h : w5W.getD i [] = eW.getD i [] := by
-    rw [c_w5, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_take,
+    rw [CertificateChecks.KernelHe7223.w5W_eq, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_take,
       ite_eq_left i.2]
   change elt (w5W.getD i []) = elt (eW.getD i [])
   rw [h]
 
 theorem vW7_eq (i : Fin 3) : vW7 i = vQ ⟨i, by omega⟩ := by
   have h : w7W.getD i [] = qW.getD i [] := by
-    rw [c_w7, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_take,
+    rw [CertificateChecks.KernelHe7223.w7W_eq, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_take,
       ite_eq_left i.2]
   change elt (w7W.getD i []) = elt (qW.getD i [])
   rw [h]

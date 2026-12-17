@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.S33SL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,66 +20,6 @@ variable {G : Type} [Group G]
 section Field
 
 variable {F : Type} [Field F]
-
-theorem eq_zero_or_eq_one_of_card_eq_two [Fintype F] (hF : Fintype.card F = 2) (c : F) :
-    c = 0 ∨ c = 1 := by
-  classical
-  by_contra hc
-  push Not at hc
-  have hle : ({0, 1, c} : Finset F).card ≤ Fintype.card F := Finset.card_le_univ _
-  rw [Finset.card_insert_of_notMem, Finset.card_pair hc.2.symm] at hle
-  · omega
-  · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨zero_ne_one, hc.1.symm⟩
-
-theorem ringHom_eq_of_involutive [Finite F] [CharP F 2] {σ τ : F →+* F}
-    (hσ : ∀ x, σ (σ x) = x) (hτ : ∀ x, τ (τ x) = x) (hσ1 : ∃ x, σ x ≠ x)
-    (hτ1 : ∃ x, τ x ≠ x) (x : F) : σ x = τ x := by
-  classical
-  let _ : Algebra (ZMod 2) F := ZMod.algebra F 2
-  have hbij : ∀ ρ : F →+* F, Function.Bijective ρ := fun ρ =>
-    ⟨ρ.injective, Finite.injective_iff_surjective.mp ρ.injective⟩
-  have hmap : ∀ (ρ : F →+* F) (x : ZMod 2),
-      ρ (algebraMap (ZMod 2) F x) = algebraMap (ZMod 2) F x := fun ρ x =>
-    congrArg (fun f : ZMod 2 →+* F => f x)
-      (Subsingleton.elim (ρ.comp (algebraMap (ZMod 2) F)) (algebraMap (ZMod 2) F))
-  let σ' : F ≃ₐ[ZMod 2] F :=
-    AlgEquiv.ofRingEquiv (f := RingEquiv.ofBijective σ (hbij σ)) (hmap σ)
-  let τ' : F ≃ₐ[ZMod 2] F :=
-    AlgEquiv.ofRingEquiv (f := RingEquiv.ofBijective τ (hbij τ)) (hmap τ)
-  have hσ'x : ∀ y, σ' y = σ y := fun _ => rfl
-  have hτ'x : ∀ y, τ' y = τ y := fun _ => rfl
-  have : Fintype (F ≃ₐ[ZMod 2] F) := Fintype.ofFinite _
-  have hsq : ∀ (ρ : F ≃ₐ[ZMod 2] F), (∀ y, ρ (ρ y) = y) → ρ ^ 2 = 1 := fun ρ hρ => by
-    ext y
-    rw [pow_two, AlgEquiv.mul_apply, hρ]
-    rfl
-  have hne : ∀ (ρ : F ≃ₐ[ZMod 2] F), (∃ y, ρ y ≠ y) → ρ ≠ 1 := fun ρ ⟨y, hy⟩ h => by
-    rw [h] at hy
-    exact hy rfl
-  have hσ' := hsq σ' fun y => by rw [hσ'x, hσ'x, hσ]
-  have hτ' := hsq τ' fun y => by rw [hτ'x, hτ'x, hτ]
-  have hσne := hne σ' (by obtain ⟨y, hy⟩ := hσ1; exact ⟨y, by rw [hσ'x]; exact hy⟩)
-  have hτne := hne τ' (by obtain ⟨y, hy⟩ := hτ1; exact ⟨y, by rw [hτ'x]; exact hy⟩)
-  by_contra hστ
-  have hστ' : σ' ≠ τ' := fun h => hστ (by
-    rw [← hσ'x, ← hτ'x, h])
-  have hle := IsCyclic.card_pow_eq_one_le (α := F ≃ₐ[ZMod 2] F) (n := 2) (by norm_num)
-  have hsub : ({1, σ', τ'} : Finset (F ≃ₐ[ZMod 2] F)) ⊆
-      ({a | a ^ 2 = 1} : Finset (F ≃ₐ[ZMod 2] F)) := by
-    intro ρ hρ
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hρ
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hρ with rfl | rfl | rfl
-    · exact one_pow 2
-    · exact hσ'
-    · exact hτ'
-  have hcard : ({1, σ', τ'} : Finset (F ≃ₐ[ZMod 2] F)).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hστ']
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨fun h => hσne h.symm, fun h => hτne h.symm⟩
-  have := (Finset.card_le_card hsub).trans hle
-  omega
 
 end Field
 
@@ -102,7 +45,7 @@ theorem coordSub_inf_centralizer (hβ : Function.Surjective β)
   · intro hx
     obtain ⟨u, rfl⟩ := exists_coord_eq hβ x
     refine ⟨u, ⟨?_, u.2⟩, rfl⟩
-    have hv := conj_mem_of_mem_normalizer hm u
+    have hv := mem_normalizer_conj hm u
     have he := hf u ⟨_, hv⟩ rfl
     rw [hx] at he
     have := crd_injective hβker (show crd β ⟨_, hv⟩ = crd β u from he)
@@ -190,7 +133,7 @@ theorem relIndex_eq_two_of_nonlinear {n : ℕ} (hcard : Fintype.card F = 2 ^ n) 
       obtain ⟨u, rfl⟩ := exists_coord_eq hβ x
       have hc : ⁅e, (u : G)⁆ ∈ Uq M T L := by
         rw [commutatorElement_def]
-        exact mul_mem (conj_mem_of_mem_normalizer (hTV (hE he)) u) (inv_mem u.2)
+        exact mul_mem (mem_normalizer_conj (hTV (hE he)) u) (inv_mem u.2)
       have hcE : ⁅e, (u : G)⁆ ∈ E := hUE (by
         rw [Subgroup.commutator_comm]
         exact Subgroup.commutator_mem_commutator he u.2)
@@ -204,7 +147,7 @@ theorem relIndex_eq_two_of_nonlinear {n : ℕ} (hcard : Fintype.card F = 2 ^ n) 
     have hid := eq_id_of_quadratic hσ₀ hne₀ (hlin g hg) hfg
     have hcU : e ∈ Subgroup.centralizer (Uq M T L : Set G) := by
       refine Subgroup.mem_centralizer_iff.mpr fun u hu => ?_
-      have hv := conj_mem_of_mem_normalizer (hTV (hE he)) ⟨u, hu⟩
+      have hv := mem_normalizer_conj (hTV (hE he)) ⟨u, hu⟩
       have h1 := hg ⟨u, hu⟩ ⟨_, hv⟩ rfl
       rw [hid] at h1
       have h2 := crd_injective hβker (show crd β ⟨_, hv⟩ = crd β ⟨u, hu⟩ from h1)
@@ -238,7 +181,7 @@ theorem relIndex_eq_two_of_nonlinear {n : ℕ} (hcard : Fintype.card F = 2 ^ n) 
     obtain ⟨g₂, hg₂⟩ := exists_isCoordAct' hβ hβker (hTV (hE he₂))
     obtain ⟨σ₁, hσ₁⟩ := exists_semilinear_of_mem h ha hβ hβker hβα (h.le (hE he₁)) hg₁
     obtain ⟨σ₂, hσ₂⟩ := exists_semilinear_of_mem h ha hβ hβker hβα (h.le (hE he₂)) hg₂
-    have heq := ringHom_eq_of_involutive (hσinv e₁ he₁ g₁ hg₁ σ₁ hσ₁)
+    have heq := eq_of_involution (hσinv e₁ he₁ g₁ hg₁ σ₁ hσ₁)
       (hσinv e₂ he₂ g₂ hg₂ σ₂ hσ₂) (hnt e₁ he₁ hn₁ g₁ hg₁ σ₁ hσ₁) (hnt e₂ he₂ hn₂ g₂ hg₂ σ₂ hσ₂)
     apply hA _ (mul_mem he₁ he₂)
     intro f hf c x

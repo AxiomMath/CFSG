@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.FzUT.AutW
 public import CFSG.Certificates.Kernel.FzUT.Shape
 public import CFSG.Certificates.Kernel.FzUT.BU
+import CFSG.Init.Core
+import CFSG.Init.Prelude
 
 public section
 
@@ -56,7 +58,7 @@ theorem emPT_eq {AT : ℕ} (hA : atOK (gc t) (gc s) (gc l) AT = true) (x y : FzE
   have hi : 64 * vcode x.2 + enc y.1 < 512 := by
     have := vcode_lt x.2
     omega
-  have hA' := (beq_iff _ _).1 ((allN_iff _ _).1 hA _ hi)
+  have hA' := (nat_beq_iff _ _).1 ((allN_iff _ _).1 hA _ hi)
   have h1 : (64 * vcode x.2 + enc y.1) >>> 6 = vcode x.2 := by
     rw [Nat.shiftRight_eq_div_pow]
     omega
@@ -96,27 +98,18 @@ theorem beq_one_aut {α : FzElt ≃ FzElt} (hα : IsAutC t s l α) (z : FzElt) :
     Nat.beq (encE (α z)) 0 = Nat.beq (encE z) 0 := by
   have e : α z = fzOneC ↔ z = fzOneC :=
     ⟨fun e => α.injective (e.trans (aut_one hα).symm), fun e => e ▸ aut_one hα⟩
-  rw [Bool.eq_iff_iff, beq_iff, beq_iff, ← encE_one, encE_injective.eq_iff,
+  rw [Bool.eq_iff_iff, nat_beq_iff, nat_beq_iff, ← encE_one, encE_injective.eq_iff,
     encE_injective.eq_iff]
   exact e
-
-theorem lt_of_succ {g : ℕ → ℕ} {n : ℕ} (h : ∀ j, j + 1 < n → g j < g (j + 1)) {i j : ℕ}
-    (hij : i < j) (hj : j < n) : g i < g j := by
-  induction j with
-  | zero => omega
-  | succ j ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hij with h' | rfl
-    · exact (ih h' (by omega)).trans (h j hj)
-    · exact h i hj
 
 theorem injOn_of_succ {g : ℕ → ℕ} {n : ℕ} (h : ∀ j, j + 1 < n → g j < g (j + 1)) :
     Set.InjOn g (Finset.range n) := by
   intro i hi j hj e
   simp only [Finset.coe_range, Set.mem_Iio] at hi hj
   rcases lt_trichotomy i j with h' | h' | h'
-  · exact absurd e (lt_of_succ h h' hj).ne
+  · exact absurd e (mono_lt h h' hj).ne
   · exact h'
-  · exact absurd e (lt_of_succ h h' hi).ne'
+  · exact absurd e (mono_lt h h' hi).ne'
 
 theorem rlA_lt (RL j : ℕ) : rlA RL j < 512 := fldN_lt RL 9 j
 
@@ -165,13 +158,13 @@ theorem rootsOK_spec {AT RL RO : ℕ} (h : rootsOK AT RL RO = true) :
   unfold rootsOK at h
   obtain ⟨h0, h⟩ := (band_iff _ _).1 h
   obtain ⟨h1, h⟩ := (band_iff _ _).1 h
-  refine ⟨(beq_iff _ _).1 h0, (beq_iff _ _).1 h1, fun c hc => ?_⟩
+  refine ⟨(nat_beq_iff _ _).1 h0, (nat_beq_iff _ _).1 h1, fun c hc => ?_⟩
   obtain ⟨hm, hj⟩ := (band_iff _ _).1 ((allN_iff _ _).1 h c hc)
   refine ⟨Nat.le_of_ble_eq_true hm, fun j hj' => ?_⟩
   have := (allN_iff _ _).1 hj j hj'
   rw [sb_eq] at this
   obtain ⟨e, i⟩ := (band_iff _ _).1 this
-  refine ⟨(beq_iff _ _).1 e, fun hlt => ?_⟩
+  refine ⟨(nat_beq_iff _ _).1 e, fun hlt => ?_⟩
   have hb := (bimp_iff _ _).1 i (by simpa [Nat.blt_eq] using hlt)
   simpa [Nat.blt_eq] using hb
 
@@ -193,7 +186,7 @@ theorem lab0_inv {AT RL RO LT : ℕ} (hA : atOK (gc t) (gc s) (gc l) AT = true)
     intro x
     have := (allN_iff _ _).1 h (encE x) (encE_lt x)
     rw [sb_eq, sb_eq, emPT_eq hA, emPT_eq hA] at this
-    exact (beq_iff _ _).1 this
+    exact (nat_beq_iff _ _).1 this
   intro α hα x
   rw [key, key, ← hα, ← hα]
   simp only [lab0F, nRoots_code hA hr, nRoots_aut hα, beq_one_aut hα]
@@ -220,12 +213,12 @@ theorem round_inv {AT LT LT' u n UL : ℕ} (hA : atOK (gc t) (gc s) (gc l) AT = 
   unfold roundOK at h
   obtain ⟨hn, h⟩ := (band_iff _ _).1 h
   obtain ⟨hl, h⟩ := (band_iff _ _).1 h
-  rw [beq_iff, cntB_eq] at hn
+  rw [nat_beq_iff, cntB_eq] at hn
   have hn' : ((Finset.range 512).filter fun y => ltA LT y = u).card = n := by
     rw [← hn]
-    exact congrArg Finset.card (Finset.filter_congr fun y _ => (beq_iff _ _).symm)
+    exact congrArg Finset.card (Finset.filter_congr fun y _ => (nat_beq_iff _ _).symm)
   have hu : ∀ j < n, ltA LT (rlA UL j) = u := fun j hj =>
-    (beq_iff _ _).1 ((band_iff _ _).1 ((allN_iff _ _).1 hl j hj)).1
+    (nat_beq_iff _ _).1 ((band_iff _ _).1 ((allN_iff _ _).1 hl j hj)).1
   have hinc : ∀ j, j + 1 < n → rlA UL j < rlA UL (j + 1) := fun j hj => by
     have := (bimp_iff _ _).1 ((band_iff _ _).1 ((allN_iff _ _).1 hl j (by omega))).2
       (by simpa [Nat.blt_eq] using hj)
@@ -234,14 +227,14 @@ theorem round_inv {AT LT LT' u n UL : ℕ} (hA : atOK (gc t) (gc s) (gc l) AT = 
       (Finset.univ.filter fun y : FzElt =>
         ltA LT (encE y) = u ∧ fzMulC t s l x y = fzMulC t s l y x).card := by
     intro x
-    rw [(beq_iff _ _).1 ((allN_iff _ _).1 h (encE x) (encE_lt x)), cntB_eq]
+    rw [(nat_beq_iff _ _).1 ((allN_iff _ _).1 h (encE x) (encE_lt x)), cntB_eq]
     have hc := count_list (rlA_lt UL) hn' hu hinc
       (fun y => cmT AT (encE x) y = true)
     rw [← hc, card_codes]
     exact congrArg (fun k => 16 * ltA LT (encE x) + k) (congrArg Finset.card
       (Finset.filter_congr fun y _ => by
         unfold cmT
-        rw [emPT_eq hA, emPT_eq hA, beq_iff, encE_injective.eq_iff]))
+        rw [emPT_eq hA, emPT_eq hA, nat_beq_iff, encE_injective.eq_iff]))
   intro α hα x
   rw [key, key, hL α hα x]
   exact congrArg (fun k => 16 * ltA LT (encE x) + k)
@@ -249,7 +242,7 @@ theorem round_inv {AT LT LT' u n UL : ℕ} (hA : atOK (gc t) (gc s) (gc l) AT = 
 
 theorem inWc_iff (x : FzElt) : inWc (gc t) (encE x) = true ↔ fzInW t x := by
   unfold inWc fzInW
-  rw [band_iff, beq_iff, beq_iff, encE_fst, evD_gc, enc_injective.eq_iff, encE_snd, vcode_W]
+  rw [band_iff, nat_beq_iff, nat_beq_iff, encE_fst, evD_gc, enc_injective.eq_iff, encE_snd, vcode_W]
 
 theorem autW_of_final {LT LW nw : ℕ} (hL : InvL t s l (ltA LT))
     (h : finalOK (gc t) LT LW nw = true) : FzAutW t s l := by

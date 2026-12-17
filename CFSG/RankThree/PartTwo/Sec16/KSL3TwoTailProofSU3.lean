@@ -5,6 +5,13 @@ public import CFSG.RankThree.PartTwo.KFacts.K71SU3TwoFree
 public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 import CFSG.RankThree.PartTwo.KFacts.AutPSUScalar
 import CFSG.RankThree.PartTwo.KFacts.AutPSUDet
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryAut.Core
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow_2
 
 public section
 
@@ -89,12 +96,6 @@ variable {n : ℕ} {K : Type} [Field K]
 theorem unitaryProj_eq_one_iff (h : UnitaryFieldData 2 n K) (g : unitarySU 2 n K 3) :
     unitaryProj h 3 g = 1 ↔ g ∈ unitaryScalars h 3 := by
   rw [← MonoidHom.mem_ker, ker_unitaryProj]
-
-theorem pow_three_eq_one_of_mem_unitaryScalars' {h : UnitaryFieldData 2 n K}
-    {z : unitarySU 2 n K 3} (hz : z ∈ unitaryScalars h 3) : z ^ 3 = 1 := by
-  obtain ⟨c, -, hc3, hzc⟩ := hz
-  apply Subtype.ext
-  rw [Subgroup.coe_pow, hzc, ← map_pow, hc3, map_one, Subgroup.coe_one]
 
 theorem mem_unitaryScalars_of_coe_eq_smul (h : UnitaryFieldData 2 n K) {g : unitarySU 2 n K 3}
     {a : K} (hg : ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = a • 1) :
@@ -196,7 +197,7 @@ theorem eq_bot_of_normalizes_psu (h : UnitaryFieldData 2 n K) (h3 : 2 ^ n % 3 = 
     rw [← unitaryProj_eq_one_iff, map_pow, hA, hs2]
   have ht2 : t ^ 2 = 1 := by
     rw [htdef, ← pow_mul, show 3 * 2 = 2 * 3 by rfl, pow_mul,
-      pow_three_eq_one_of_mem_unitaryScalars' hA2]
+      QuasithinUnique.Setup.X5.scalar_pow_three_matrix hA2]
   have hts : unitaryProj h 3 t = s := by
     rw [htdef, map_pow, hA, pow_succ, hs2, one_mul]
   have ht1 : t ≠ 1 := fun h1 => hs1 (by rw [← hts, h1, map_one])
@@ -219,7 +220,7 @@ theorem eq_bot_of_normalizes_psu (h : UnitaryFieldData 2 n K) (h3 : 2 ^ n % 3 = 
     set z0 := t * w * t⁻¹ * w⁻¹ with hz0
     have hz0c : ∀ y : unitarySU 2 n K 3, z0 * y = y * z0 := fun y =>
       (Subgroup.mem_center_iff.mp (unitaryScalars_le_center h 3 hk) y).symm
-    have hz03 : z0 ^ 3 = 1 := pow_three_eq_one_of_mem_unitaryScalars' hk
+    have hz03 : z0 ^ 3 = 1 := QuasithinUnique.Setup.X5.scalar_pow_three_matrix hk
     have h1 : t * w * t = z0 * w := by
       rw [hz0, htinv, hwinv]
       calc t * w * t = t * w * t * (w * w) := by rw [← sq, hw2, mul_one]
@@ -542,20 +543,6 @@ theorem exists_mem_unitaryScalars_of_commute (h : UnitaryFieldData 2 n K) (h3 : 
         _ = y 0 * e 0 ^ 2 * (ρ ^ 2 * d 0) ^ 2 := by ring
 
 
-theorem pow_apply_eq_pow_two_pow {φ : K ≃+* K} (hφ : ∀ a, φ a = a ^ 2) (k : ℕ) (a : K) :
-    (φ ^ k) a = a ^ 2 ^ k := by
-  induction k generalizing a with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, RingAut.mul_apply, hφ, ih, ← pow_mul, pow_succ']
-
-theorem even_of_two_pow_mod_three {k : ℕ} (hk : 2 ^ k % 3 = 1) : Even k := by
-  rcases Nat.even_or_odd k with he | ⟨m, rfl⟩
-  · exact he
-  · exfalso
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod] at hk
-    norm_num at hk
-
 theorem pow_eq_one_of_apply_eq (hK : Nat.card K = 2 ^ (2 * n)) (hn : Odd n) {ω : K}
     (hω3 : ω ^ 3 = 1) (hω1 : ω ≠ 1) {σ : K ≃+* K} (hσ : σ ω = ω) : σ ^ n = 1 := by
   have hn1 : 1 ≤ 2 * n := by obtain ⟨k, rfl⟩ := hn; omega
@@ -566,7 +553,7 @@ theorem pow_eq_one_of_apply_eq (hK : Nat.card K = 2 ^ (2 * n)) (hn : Odd n) {ω 
   have hmem : σ ∈ Subgroup.zpowers φ := hzp ▸ Subgroup.mem_top σ
   rw [← hfin.mem_powers_iff_mem_zpowers] at hmem
   obtain ⟨k, rfl⟩ := hmem
-  rw [pow_apply_eq_pow_two_pow hφ] at hσ
+  rw [excTw_pow_sq_apply hφ] at hσ
   have hord3 : orderOf ω = 3 := orderOf_eq_prime hω3 hω1
   have hω0 : ω ≠ 0 := by
     rintro rfl
@@ -584,7 +571,7 @@ theorem pow_eq_one_of_apply_eq (hK : Nat.card K = 2 ^ (2 * n)) (hn : Odd n) {ω 
       apply hω1
       have h2 : ω * ω = ω * 1 := by rw [← sq, h1, mul_one]
       exact mul_left_cancel₀ hω0 h2
-  obtain ⟨m, hm⟩ := even_of_two_pow_mod_three hmod
+  obtain ⟨m, hm⟩ := even_of_two_pow_mod_three_eq_one hmod
   rw [← pow_mul, hm, show (m + m) * n = 2 * n * m by ring, pow_mul, ← hord, pow_orderOf_eq_one,
     one_pow]
 
@@ -635,21 +622,6 @@ theorem mem_range_conj_of_pow_two_pow_eq_one (h : UnitaryFieldData 2 n K)
   exact ⟨(unitaryProj h 3 ⟨M, hMSU⟩) ^ m, by rw [← hm, h3, map_pow]⟩
 
 
-theorem mulAut_mul_conj_mul_inv {U : Type*} [Group U] (τ : MulAut U) (x : U) :
-    τ * MulAut.conj x * τ⁻¹ = MulAut.conj (τ x) := by
-  ext z
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem glAut_scalar (σ : K ≃+* K) (c : Kˣ) :
-    CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.glAut σ
-        (GeneralLinearGroup.scalar (Fin 3) c) =
-      GeneralLinearGroup.scalar (Fin 3) (Units.map (σ : K →* K) c) := by
-  apply Units.ext
-  rw [CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.coe_glAut, GeneralLinearGroup.coe_scalar,
-    GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.scalar_apply,
-    diagonal_map (map_zero σ), Units.coe_map]
-  rfl
-
 theorem commutator_mul_central {M : Type*} [Group M] {z1 z2 : M} (c1 : ∀ w, z1 * w = w * z1)
     (c2 : ∀ w, z2 * w = w * z2) (X Y : M) :
     z1 * X * (z2 * Y) * (z1 * X)⁻¹ * (z2 * Y)⁻¹ = X * Y * X⁻¹ * Y⁻¹ := by
@@ -663,13 +635,6 @@ theorem commutator_mul_central {M : Type*} [Group M] {z1 z2 : M} (c1 : ∀ w, z1
     _ = X * Y * X⁻¹ * (z2 * Y⁻¹) * z2⁻¹ := by group
     _ = X * Y * X⁻¹ * (Y⁻¹ * z2) * z2⁻¹ := by rw [c2 Y⁻¹]
     _ = X * Y * X⁻¹ * Y⁻¹ := by group
-
-theorem odd_of_two_pow_mod_three {n : ℕ} (h3 : 2 ^ n % 3 = 2) : Odd n := by
-  rcases Nat.even_or_odd n with ⟨m, rfl⟩ | ho
-  · exfalso
-    rw [← two_mul, pow_mul, Nat.pow_mod] at h3
-    norm_num at h3
-  · exact ho
 
 theorem eq_bot_of_normalized_psu (h : UnitaryFieldData 2 n K) (hn : 2 ≤ n)
     (h3 : 2 ^ n % 3 = 2) (h9 : ¬ 2 ^ n % 9 = 8) (E : Subgroup (unitaryPSU h 3))
@@ -756,7 +721,7 @@ theorem eq_bot_of_normalized_psu (h : UnitaryFieldData 2 n K) (hn : 2 ≤ n)
       (Subgroup.mem_normalizer_iff.mp (hET e he) τ).mp hτ
     have h2 : MulAut.conj e * τ * (MulAut.conj e)⁻¹ * τ⁻¹ ∈ T := mul_mem h1 (inv_mem hτ)
     have h3' : MulAut.conj e * τ * (MulAut.conj e)⁻¹ * τ⁻¹ = MulAut.conj (e * τ e⁻¹) := by
-      rw [map_mul, ← mulAut_mul_conj_mul_inv, map_inv]
+      rw [map_mul, ← Fischer.mul_conj_mul_inv, map_inv]
       group
     rw [h3'] at h2
     have h4 := hinn _ h2
@@ -824,7 +789,7 @@ theorem eq_bot_of_normalized_psu (h : UnitaryFieldData 2 n K) (hn : 2 ≤ n)
     rw [hcomm'] at h1
     have h2 := congrArg (fun z : unitarySU 2 n K 3 => (z : GL (Fin 3) K)) h1
     simp only [KFacts.coe_suConj, KFacts.coe_suField] at h2
-    rw [hCω, glAut_scalar, (commute_scalar _ _).eq, Subgroup.coe_inv, mul_inv_cancel_right] at h2
+    rw [hCω, Sec14.Item148Rank.glAut_scalar148, (commute_scalar _ _).eq, Subgroup.coe_inv, mul_inv_cancel_right] at h2
     have h3' := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) h2
     simp only [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, diagonal_apply_eq,
       Units.coe_map] at h3'

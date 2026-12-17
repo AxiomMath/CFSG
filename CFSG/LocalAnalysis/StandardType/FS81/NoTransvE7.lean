@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.NoTransvOrth
 public import CFSG.LocalAnalysis.StandardType.FS81.OddCoreTransvE7
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -79,7 +80,7 @@ theorem e7SignData {B : Basis3 G (7 + 1)} {b₀ : G} {K E : Subgroup G} (hB : Ad
     by_cases hi1 : i = 1
     · subst hi1
       exact ⟨dsign 1 1, ht1, dsign_left _ _, dsign_of_ne hji hji, fun l _ => dsign_isSign _ _ l⟩
-    · obtain ⟨m, hm0, hm1', hmi, hmj⟩ := fs81Nt_exists_ne4 (n := 7) (by norm_num) 0 1 i j
+    · obtain ⟨m, hm0, hm1', hmi, hmj⟩ := exists_fin_ne (n := 7) (by norm_num) 0 1 i j
       exact ⟨dsign i m, hsr hi hi1 hm0 hm1' (Ne.symm hmi), dsign_left _ _,
         dsign_of_ne hji (Ne.symm hmj), fun l _ => dsign_isSign _ _ l⟩
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩

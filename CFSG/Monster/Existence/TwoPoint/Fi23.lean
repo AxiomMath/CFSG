@@ -4,19 +4,16 @@ module
 public import CFSG.Monster.Existence.TwoPoint.Fi23Base
 import all CFSG.Monster.Existence.TwoPoint.Fi23Base
 
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels0
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels1
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels2
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels3
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels4
-public import CFSG.Monster.Existence.TwoPoint.Fi23Rels5
-public import CFSG.Monster.Existence.TwoPoint.Fi23RelsLongAD
-public import CFSG.Monster.Existence.TwoPoint.Fi23Misc
-public import CFSG.Monster.Existence.TwoPoint.Fi23Conj
 public import CFSG.Sporadic.Bridge.Fi23Surj
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import Certificates.Certificate16009
+import CFSG.Mathlib.Algebra.Group.Conj
+import Certificates.Kernel.Fi23M.PsiBase
+import Certificates.Kernel.KDenseP.TwoPoint.Fi
+import CFSG.Shared.Certificates.Data.CFSGNative.Bridge.Fi23GPL
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
+import CFSG.Shared.Mathlib.Data.Nat.Basic_4
 
 public section
 
@@ -35,7 +32,7 @@ theorem fiMiscCheck_parts :
       (∀ i, i < 10 → wordLin fiWU[i]! * wordLin fiWBeta = wordLin fiWBeta * wordLin fiWU[i]!) ∧
       wordLin fiWAlpha * wordLin fiWAlpha = 1 ∧ wordLin fiWBeta * wordLin fiWBeta = 1 ∧
       wordLin fiWAB ^ 3 = 1 ∧ wordLin fiWAB ≠ 1 ∧ wordLin fiWU[3]! ≠ 1 := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := fiMiscCheck_ok
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := CertificateChecks.KernelKDenseP.TwoPoint.c6048
   refine ⟨fun i hi => ?_, fun i hi => ?_, ?_, ?_, ?_, h6, h7⟩
   · have h := h1 i (List.mem_range.2 hi)
     rwa [wordLin_append, wordLin_append] at h
@@ -73,7 +70,7 @@ theorem orderOf_fiAlpha_mul_fiBeta :
 
 theorem fi_conj_alpha :
     fiMkW fiCAlpha * tGriess * (fiMkW fiCAlpha)⁻¹ = fiAlpha := by
-  have h := (fiConjCheck_parts fiConjCheck_ok).1
+  have h := (fiConjCheck_parts CertificateChecks.KernelKDenseP.TwoPoint.c6047).1
   have h' : fiMkW fiCAlpha * tGriess = fiAlpha * fiMkW fiCAlpha := by
     rw [← fiMkW_fiRhoT]
     exact Subtype.ext h
@@ -85,21 +82,15 @@ theorem isConj_fiAlpha :
 theorem isConj_fiBeta :
     IsConj tGriess fiBeta :=
   isConj_fiAlpha.trans
-    (fi_isConj_of_dihedral fiAlpha_mul_self fiBeta_mul_self fiAlpha_mul_fiBeta_pow_three)
+    (StandardType.ZS.isConj_of_mul_pow_three fiAlpha_mul_self fiBeta_mul_self fiAlpha_mul_fiBeta_pow_three)
 
 theorem isConj_fiAlpha_mul_fiBeta :
     IsConj (fiAlpha * fiBeta) threeARep := by
-  have h := (fiConjCheck_parts fiConjCheck_ok).2
+  have h := (fiConjCheck_parts CertificateChecks.KernelKDenseP.TwoPoint.c6047).2
   have h' : fiMkW fiCThreeA * (fiAlpha * fiBeta) = threeARep * fiMkW fiCThreeA := by
     rw [fiAlpha_mul_fiBeta]
     exact Subtype.ext h
   exact isConj_iff.2 ⟨fiMkW fiCThreeA, by rw [h', mul_inv_cancel_right]⟩
-
-theorem fiRels_lt : ∀ v ∈ rels, ∀ l ∈ v, l.1 < 10 :=
-  Certificates.certificate16009.1
-
-theorem fiRels_pos : ∀ v ∈ rels, ∀ l ∈ v, l.2 = true :=
-  Certificates.certificate16009.2
 
 theorem fiRelCheck_all :
     ∀ v ∈ rels, wordLin (fiRelW v) = 1 := by
@@ -117,23 +108,23 @@ theorem fiRelCheck_all :
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     omega
   rcases hcases with h | h | h | h | h | h | h55 | h56
-  · exact fiRelsCheck_ok_0 i h
-  · exact fiRelsCheck_ok_1 i h
-  · exact fiRelsCheck_ok_2 i h
-  · exact fiRelsCheck_ok_3 i h
-  · exact fiRelsCheck_ok_4 i h
-  · exact fiRelsCheck_ok_5 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6049 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6050 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6051 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6052 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6053 i h
+  · exact CertificateChecks.KernelKDenseP.TwoPoint.c6054 i h
   · rw [h55]
-    exact fiRelFixes_ok_AD.1
+    exact CertificateChecks.KernelKDenseP.TwoPoint.rel5556.1
   · rw [h56]
-    exact fiRelFixes_ok_AD.2
+    exact CertificateChecks.KernelKDenseP.TwoPoint.rel5556.2
 
 theorem fiE_rel
     (P : TauCeti.GroupPresentation) (hP : P.relatorLetters = rels) :
     ∀ v ∈ P.relatorLetters, wordProd fiE v = 1 := by
   intro v hv
   rw [hP] at hv
-  rw [wordProd_fiE (fiRels_lt v hv) (fiRels_pos v hv), fiMkW_eq_one_iff]
+  rw [wordProd_fiE (CertificateChecks.Batch16009.fiRels_lt_0 v hv) (CertificateChecks.Batch16009.fiRels_pos_1 v hv), fiMkW_eq_one_iff]
   exact fiRelCheck_all v hv
 
 noncomputable def fiHom
@@ -207,12 +198,31 @@ theorem exists_fi23_two_point :
     exact CFSG.Sporadic.Bridge.Fi23.relatorLetters_eq
   have hgen : TauCeti.SporadicName.Fi23.presentation.generatorCount = 10 := by
     rw [hP]
-    exact CFSG.Sporadic.Bridge.Fi23.generatorCount_eq
+    exact TauCeti.Sporadic.fi23Presentation_generatorCount
   have : IsSimpleGroup TauCeti.SporadicName.Fi23.Group :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Fi23.isSimpleGroup_Fi23 ψ.symm
   exact ⟨fiAlpha, fiBeta, xGriess, isConj_fiAlpha, isConj_fiBeta, orderOf_fiAlpha_mul_fiBeta,
     isConj_fiAlpha_mul_fiBeta, IsConj.refl _, xGriess_mem_cent2, (fiHom _ hrel).range,
     range_fiHom_le _ hrel hgen,
     ⟨(MonoidHom.ofInjective (fiHom_injective _ hrel hgen)).symm.trans ψ.symm⟩⟩
+
+end CFSG.Monster.Existence
+
+end
+
+namespace CFSG.Monster.Existence
+open CFSG.Monster
+open CFSG.Monster.AxisCount
+open CFSG.Monster.Griess
+open CFSG.Sporadic.Bridge (wordProd)
+open CFSG.Sporadic.Bridge.Fi23GPL.Native (rels)
+
+public theorem gx_fiE_mul_self
+    {i : ℕ} (hi : i < 10) : fiE i * fiE i = 1 := by
+  have hv := CertificateChecks.Batch16007.y433M_square_mem_rels_0 i hi
+  have h : wordProd fiE [(i, true), (i, true)] = 1 := by
+    rw [wordProd_fiE (CertificateChecks.Batch16009.fiRels_lt_0 _ hv) (CertificateChecks.Batch16009.fiRels_pos_1 _ hv), fiMkW_eq_one_iff]
+    exact fiRelCheck_all _ hv
+  simpa [wordProd] using h
 
 end CFSG.Monster.Existence

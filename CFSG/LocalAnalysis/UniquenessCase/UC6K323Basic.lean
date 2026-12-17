@@ -76,9 +76,9 @@ theorem frobenius {X : Subgroup (GL (Fin 3) (ZMod p))} {g : GL (Fin 3) (ZMod p)}
     push Not at hno
     apply hy1
     refine Units.ext ?_
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun u => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hno u, Units.val_one, Matrix.one_mulVec]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hno u, Units.val_one, Matrix.one_mulVec]
 
 theorem fixed_sq {X : Subgroup (GL (Fin 3) (ZMod p))} {g : GL (Fin 3) (ZMod p)} (hgX : g ∈ X)
     {n m : ℕ} (hm : 0 < m) (hnm : n = 4 * m) (horder : orderOf g = n) {z : Fin 3 → ZMod p}

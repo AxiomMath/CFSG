@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcUHerm
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcULevi
+import CFSG.Mathlib.Algebra.Module.Submodule.Map
 
 public section
 
@@ -322,7 +323,7 @@ theorem crossExcU_rank_GU (h : UnitaryFieldData ℓ f K) {p : ℕ} (hp : p.Prime
     rw [h.card_eq_sq]
     exact fun hd => hpℓ (hp.dvd_of_dvd_pow (hp.dvd_of_dvd_pow hd))
   have hpe : ∀ j : ℕ, p ∣ Nat.card K ^ j - 1 ↔ e ∣ j := crossExcU_card_pow_iff_of_odd h hodd
-  have hp0 : (p : K) ≠ 0 := natCast_ne_zero_of_not_dvd_card hp hpK
+  have hp0 : (p : K) ≠ 0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpK
   let u : Module.End K V := (uV : Module.End K V)
   have hd : HermOddData B u p (f * e) :=
     ⟨by rw [← Units.val_pow_eq_pow_val, hup, Units.val_one],

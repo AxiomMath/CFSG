@@ -41,13 +41,6 @@ theorem sz_wc {G : Type} [Group G] [Finite G] {s : ℕ}
     (bender_suzuki_borel_full a ha).map_mulEquiv e.symm
   exact bender_wc hK hB (by rw [hsyl, ← pow_mul, mul_comm]) hT hT1
 
-theorem exists_psu3_of_statedClassicalModel {G : Type} [Group G] {s : ℕ} (hs : 2 ≤ s)
-    (hG : StatedClassicalModel G .PSU 3 2 s) : Nonempty (G ≃* CFSG.Open.PSU3 2 s) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hG
-  have hcard : Nat.card K = 2 ^ (2 * s) := by rw [hK, ← pow_mul, mul_comm]
-  let e' : G ≃* CFSG.Open.GLAProj (CFSG.Open.GLASUGroup (Fin 3) K (2 ^ s)) := e
-  exact ⟨e'.trans (CFSG.ShultStronglyClosedTI.glaSU3EquivNative s hs hcard)⟩
-
 theorem card_sylow_le_of_borel {G₀ : Type} [Group G₀] [Finite G₀] {q k : ℕ}
     (hB : fusionBenderBorel G₀ q k) {U R : Subgroup G₀} (hR2 : IsPGroup 2 R)
     (hRcard : Nat.card R = q ^ k) (hUN : U ≤ Subgroup.normalizer (R : Set G₀)) {N : ℕ}
@@ -114,7 +107,7 @@ theorem psu3_wc {G : Type} [Group G] [Finite G] {s : ℕ}
     ∀ x ∈ T, x ≠ 1 → ∀ y ∈ T, y ≠ 1 →
       ∃ g ∈ Subgroup.normalizer (T : Set G), g * x * g⁻¹ = y := by
   have hsyl := card_sylow_psu3 hG
-  obtain ⟨e⟩ := exists_psu3_of_statedClassicalModel hs hG
+  obtain ⟨e⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hs hG
   have hK : IsBenderGroup G :=
     .isPSU3 s hs (e.trans (MulEquiv.subgroupCongr
       (show CFSG.Open.PSU3 2 s = PSU3Model s from rfl)))

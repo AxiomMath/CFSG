@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Universal.SpecialLinear
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -48,16 +49,6 @@ theorem uHom_injective : Function.Injective (uHom K) := by
   apply Multiplicative.toAdd.injective
   exact Prod.ext (by simpa using h1) (by simpa using h2)
 
-theorem center_pow_three {x : SpecialLinearGroup (Fin 3) K} (hx : x ∈ center _) : x ^ 3 = 1 := by
-  obtain ⟨c, hc, hcx⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hx
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  have hc3 : c ^ 3 = 1 := by simpa using hc
-  have h3 : (x : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1 := by
-    rw [← hcx, ← map_pow, hc3, map_one]
-  have := congrFun (congrFun h3 i) j
-  rwa [← Matrix.SpecialLinearGroup.coe_pow] at this
-
 theorem r2Shape_SL3 [Finite K] {r : ℕ} (hr : r.Prime) (hK : Nat.card K = r) :
     R2Shape r (SpecialLinearGroup (Fin 3) K) := by
   have : Fact r.Prime := ⟨hr⟩
@@ -65,7 +56,7 @@ theorem r2Shape_SL3 [Finite K] {r : ℕ} (hr : r.Prime) (hK : Nat.card K = r) :
   have : CharP K r := charP_of_card_eq_prime_pow (p := r) (f := 1)
     (by rw [← Nat.card_eq_fintype_card, hK, pow_one])
   refine ⟨CFSG.LieType.Universal.SpecialLinear.isQuasisimple (F := K) (m := 2) le_rfl,
-    fun z hz => center_pow_three hz, ⟨(uHom K).range, ⟨?_, ?_⟩, ?_⟩, ?_⟩
+    fun z hz => QuasithinUnique.Setup.Family.center_cube hz, ⟨(uHom K).range, ⟨?_, ?_⟩, ?_⟩, ?_⟩
   · refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩
     obtain ⟨x, hx⟩ := a.2
     obtain ⟨y, hy⟩ := b.2
@@ -100,10 +91,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.OE3
 open CFSG.Assembly.LowTwoRank Matrix Subgroup
 
 variable {K : Type} [Field K] {X Y : Type} [Group X] [Group Y]
-
-theorem statedPSL_of_mulEquiv {n p f : ℕ} (e : X ≃* Y) (h : StatedClassicalModel X .PSL n p f) :
-    StatedClassicalModel Y .PSL n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e h
 
 theorem eq_one_of_pow_three {r : ℕ} (hr : r.Prime) (hr5 : 5 ≤ r) {x : X} (h3 : x ^ 3 = 1)
     (hxr : x ^ r = 1) : x = 1 := by

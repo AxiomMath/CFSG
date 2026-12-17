@@ -126,7 +126,7 @@ theorem eq_M_of_F_le_of_le_S (d : TrialityD4Data X (2 ^ f)) {N : Subgroup X} (hF
     intro he
     rw [← he, d.card_F] at hlt
     exact (lt_irrefl _) hlt
-  obtain ⟨s, hs, hsF⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hFle hne)
+  obtain ⟨s, hs, hsF⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hFle hne)
   obtain ⟨a, n, hn, rfl⟩ := d.mem_M_iff.1 hs.2
   have ha : a ≠ 0 := by
     rintro rfl

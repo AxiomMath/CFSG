@@ -26,7 +26,7 @@ theorem nineH_subgroupOf_normal (V K : Subgroup G) :
   refine Subgroup.eq_of_le_of_card_ge
     (iSup₂_le fun U hU => le_iSup₂_of_le (conjSubgroup U k) (conjSubgroup_mem_omegaIn hU hk)
       le_rfl) ?_
-  rw [← hmap, E3.card_conjSubgroup]
+  rw [← hmap, S153E.card_conjSubgroup153]
 
 theorem pCoreOf_nineH_le_pCoreOf (V K : Subgroup G) :
     pCoreOf 2 (nineH V K) ≤ pCoreOf 2 K :=

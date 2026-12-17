@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TypeUBridge
 public import CFSG.ClassicalInvolution.RouteD.GenerationA
 public import CFSG.ClassicalInvolution.Phan.Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -16,31 +20,6 @@ open scoped MatrixGroups
 section Pairs
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p] {X : Type} [Group X]
-
-theorem typeU_standardPair_eq_sup (hK : Nat.card K = (p ^ f) ^ 2) (hq : p ^ f ≠ 2)
-    {W U V : Subgroup X} (h : UnitaryBlockStandardPair K p f W U V) : W = U ⊔ V := by
-  obtain ⟨θ, c, hrange, -, hcases⟩ := h
-  have hB : (B12 K p f).map (MulAut.conj c⁻¹).toMonoidHom ⊔
-      (B23 K p f).map (MulAut.conj c⁻¹).toMonoidHom = ⊤ := by
-    rw [← Subgroup.map_sup, B12_sup_B23 hK hq]
-    exact Subgroup.map_top_of_surjective _ (MulEquiv.surjective _)
-  have hW : W = ((B12 K p f).map (MulAut.conj c⁻¹).toMonoidHom).map θ ⊔
-      ((B23 K p f).map (MulAut.conj c⁻¹).toMonoidHom).map θ := by
-    rw [← hrange, MonoidHom.range_eq_map, ← hB, Subgroup.map_sup]
-  rcases hcases with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [hW, h1, h2]
-  · rw [hW, h1, h2, sup_comm]
-
-theorem typeU_map_codRestrict {G : Type*} [Group G] (θ : G →* X) (J : Subgroup X)
-    (hJ : ∀ g, θ g ∈ J) (A : Subgroup G) :
-    A.map (θ.codRestrict J hJ) = (A.map θ).subgroupOf J := by
-  ext x
-  simp only [Subgroup.mem_map, MonoidHom.codRestrict_apply, Subgroup.mem_subgroupOf]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨a, ha, rfl⟩
-  · rintro ⟨a, ha, h⟩
-    exact ⟨a, ha, Subtype.ext h⟩
 
 theorem typeU_standardPair_subgroupOf {W U V J : Subgroup X} (hW : W ≤ J)
     (h : UnitaryBlockStandardPair K p f W U V) :
@@ -61,10 +40,10 @@ theorem typeU_standardPair_subgroupOf {W U V J : Subgroup X} (hW : W ≤ J)
     simpa [MonoidHom.mem_ker, Subtype.ext_iff] using hx
   · rcases hUV with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · left
-      rw [typeU_map_codRestrict, typeU_map_codRestrict, h1, h2]
+      rw [map_codRestrict_eq, map_codRestrict_eq, h1, h2]
       exact ⟨rfl, rfl⟩
     · right
-      rw [typeU_map_codRestrict, typeU_map_codRestrict, h1, h2]
+      rw [map_codRestrict_eq, map_codRestrict_eq, h1, h2]
       exact ⟨rfl, rfl⟩
 
 end Pairs
@@ -92,7 +71,7 @@ theorem weakPhan_recognition_blocks (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ 
         intro h
         have : n + 1 = 3 := (Prod.mk.inj h).1
         omega)).1
-    exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+    exact LocalCores.isQuasisimple_of_mulEquiv
       (MulEquiv.subgroupCongr (CFSG.LieType.Universal.Unitary.SUid_eq_statedSU hK (n + 1))).symm h
   have hnontriv : ∃ k, ψ k ≠ 1 := by
     obtain ⟨i⟩ : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
@@ -121,13 +100,6 @@ section Chain
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G]
 
-theorem typeU_subgroupOf_sup_of_le {A B Y : Subgroup G} (hA : A ≤ Y) (hB : B ≤ Y) :
-    (A ⊔ B).subgroupOf Y = A.subgroupOf Y ⊔ B.subgroupOf Y := by
-  apply Subgroup.map_injective Y.subtype_injective
-  rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hA, inf_eq_left.mpr hB,
-    inf_eq_left.mpr (sup_le hA hB)]
-
 theorem exists_psi_of_chainU (hq : 5 ≤ p ^ f) {m : ℕ} (hm : 1 ≤ m) {U : Fin (m + 2) → Subgroup G}
     (hiso : ∀ i, Nonempty (Su (GaloisField p (2 * f)) p f 2 ≃* U i))
     (hcomm : ∀ i j : Fin (m + 2), (i : ℕ) + 1 < j → Commutes (U i) (U j))
@@ -151,7 +123,7 @@ theorem exists_psi_of_chainU (hq : 5 ≤ p ^ f) {m : ℕ} (hm : 1 ≤ m) {U : Fi
         have hWe := typeU_standardPair_eq_sup hK hq2 hWp
         have := typeU_standardPair_subgroupOf (J := Gs)
           (hWe ▸ sup_le (hUle i) (hUle j)) hWp
-        rw [hWe, typeU_subgroupOf_sup_of_le (hUle i) (hUle j)] at this
+        rw [hWe, sup_subgroupOf_eq (hUle i) (hUle j)] at this
         exact this
       gen := iSup_subgroupOf_self U }
   obtain ⟨ψ', hsurj, hker, hblk⟩ := weakPhan_recognition_blocks hK hq (n := m + 2) (by omega) hW
@@ -187,7 +159,7 @@ theorem typeU_centralizingMembers [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) 
   have hk : 2 ≤ m + 1 := by omega
   have hn : 2 ≤ m + 1 + 2 := by omega
   have hF := typeU_card_field (p := p) (f := f) hq
-  have h2 : (2 : GaloisField p (2 * f)) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : GaloisField p (2 * f)) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   set N := (rootSU2 (GaloisField p (2 * f)) p f hn).map ψ with hNdef
   have hKz : K ∈ centralizingMembers Ω {z} := ⟨hK, le_centralizer_of_isClassicalMember hz⟩
   have hNm : N ∈ centralizingMembers Ω {g₀ * z * g₀⁻¹} := by
@@ -255,14 +227,14 @@ theorem typeU_closure [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {m : ℕ} (h
         (by omega : 2 ≤ m + 1 + 2), L = R.map ψ} := by
   have hk : 2 ≤ m + 1 := by omega
   have hn : 2 ≤ m + 1 + 2 := by omega
-  have h2 : (2 : GaloisField p (2 * f)) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : GaloisField p (2 * f)) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   rintro N ⟨R₀, hR₀, rfl⟩ L hL hLN hcomm
   obtain ⟨g₁, rfl⟩ := (mem_longRootSetU_iff hn).mp hR₀
   set F := GaloisField p (2 * f)
   have hN₀Ω : (rootSU2 F p f hn).map ψ ∈ Ω := hΩψ _ ⟨_, isLongRootSU2_standard hn⟩
   obtain ⟨g₀, hg₀⟩ := hsingle _ hN₀Ω
   have hNeq : ((rootSU2 F p f hn).map (MulAut.conj g₁).toMonoidHom).map ψ =
-      conjSub (ψ g₁) ((rootSU2 F p f hn).map ψ) := map_map_conj ψ g₁ _
+      conjSub (ψ g₁) ((rootSU2 F p f hn).map ψ) := map_map_conj_comm ψ g₁ _
   rw [hNeq] at hLN hcomm
   set L' := conjSub (ψ g₁)⁻¹ L with hL'
   have hL'Ω : L' ∈ Ω := hΩ.conjInvariant _ L hL
@@ -282,7 +254,7 @@ theorem typeU_closure [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {m : ℕ} (h
     · exact longRootSetU_conjInvariant hn g₁ _ (map_tailBlockU_mem_longRootSetU h2 hk hR')
     · have hRL'' : (R'.map (tailBlockU F p f (m + 1))).map ψ = L' := by
         rw [Subgroup.map_map]; exact hRL'
-      rw [map_map_conj, hRL'']
+      rw [map_map_conj_comm, hRL'']
       exact hLL'
 
 end Closure
@@ -419,7 +391,7 @@ theorem routeD_typeU_of_chain [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {m :
   have hΩψ : ∀ R ∈ longRootSetU (K := F) (p := p) (f := f) hn, R.map ψ ∈ Ω := by
     intro R hR
     obtain ⟨g, rfl⟩ := (mem_longRootSetU_iff hn).mp hR
-    rw [map_map_conj, hU0]
+    rw [map_map_conj_comm, hU0]
     exact hΩ.conjInvariant _ _ (hUΩ _)
   set 𝔖 : Set (Subgroup G) := {L | ∃ R ∈ longRootSetU (K := F) (p := p) (f := f) hn,
     L = R.map ψ} with h𝔖

@@ -8,6 +8,8 @@ import CFSG.RankThree.PartOne.K133H.F4Weyl
 import CFSG.RankThree.PartOne.K133H.G2Plane
 import CFSG.RankThree.PartOne.KGD.D4Weyl
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorCyclic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -16,8 +18,7 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sylow5Omega
 open CFSG.Open
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.LocalAnalysis.RankFourTheoremC (isMulCommutative_sylow_of_surjective
-  isMulCommutative_sylow_adjointGroup isMulCommutative_sylow_derivedCentralQuotient
-  crossExc_not_dvd_pow_of_ne)
+  isMulCommutative_sylow_adjointGroup isMulCommutative_sylow_derivedCentralQuotient)
 
 private theorem isMulCommutative_sylow_of_mulEquiv' {K Q : Type} [Group K] [Group Q] [Finite K]
     {p : ℕ} [Fact p.Prime] (e : K ≃* Q) (h : ∀ R : Sylow p Q, IsMulCommutative (R : Subgroup Q))
@@ -34,7 +35,7 @@ private theorem factorization_card_eq_five {K : Type} [Group K] [Finite K] (S : 
 
 private theorem five_not_dvd_card_weylGroup_F4 :
     ¬ 5 ∣ Nat.card (WeylGroup Tag.F4) := by
-  rw [CFSG.RankThree.PartOne.K133H.card_weylGroup_F4]
+  rw [Monster.B.Geometry.card_f4WeylGroup]
   decide
 
 section Suzuki
@@ -42,16 +43,10 @@ section Suzuki
 private local instance : DecidableEq (Equiv.Perm (Fin 3)) :=
   Fintype.decidableEqEquivFintype
 
-private theorem certificate43_of_decide :
-      ∀ s t : Equiv.Perm (Fin 3),
-        (s ≠ 1 ∧ s ^ 2 = 1) → (t ≠ 1 ∧ t ^ 2 = 1) → s ≠ t →
-          (s * t) ^ 3 = 1 ∧ s * t ≠ 1 := by
-  decide +kernel
-
 private theorem isMulCommutative_sylow_of_suzukiModel {K : Type} [Group K] [Finite K] {ℓ f : ℕ}
     (h : SuzukiModel K ℓ f) (S : Sylow 5 K) : IsMulCommutative (S : Subgroup K) := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have := certificate43_of_decide
+  have := certificate43_holds
   obtain ⟨-, a, ha, F, _, _, hfa, hcard, ⟨e⟩⟩ := h
   have hF : Nat.card F = 2 ^ (2 * a + 1) := by rw [hcard, hfa]
   let e' : K ≃* GLASzGroup a F :=
@@ -111,7 +106,7 @@ private theorem exceptionalCase_of_factorization
     (h2E6 : ∀ q : ℕ, ¬ 5 ∣ q → (ordTwistedE6 q).factorization 5 ≠ 5) : ExceptionalCase := by
   intro K _ _ t ℓ f ht hmodel hℓ S hS
   have hℓp : ℓ.Prime := hmodel.admissible.1
-  have h5q : ¬ 5 ∣ ℓ ^ f := crossExc_not_dvd_pow_of_ne Nat.prime_five hℓp hℓ
+  have h5q : ¬ 5 ∣ ℓ ^ f := not_dvd_pow Nat.prime_five hℓp hℓ
   have hv := factorization_card_eq_five S hS
   have hD4 : ¬ 5 ∣ Nat.card (WeylGroup TwistTag.D4.tag) :=
     CFSG.RankThree.PartOne.KGD.not_dvd_card_weylGroup_D4 Nat.prime_five (by norm_num)

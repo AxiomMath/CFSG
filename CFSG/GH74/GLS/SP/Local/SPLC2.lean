@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.SP.Local.SPLKGU
 public import CFSG.GH74.GLS.SP.Local.SPLACore
 public import CFSG.GH74.GLS.SP.Local.SPLCCK
 public import CFSG.GH74.GLS.SP.Local.SPLWt1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -24,7 +26,7 @@ variable {G : Type} [Group G] [Finite G] (D : SPLNot3 G)
 theorem X₂_not_le_zpowers (hs : SPLSetup D.toSPLNot0) (h3 : SPL3X D) : ¬ D.X₂ ≤ zpowers D.z := by
   intro h
   have h1 := Subgroup.card_le_of_le h
-  rw [Nat.card_zpowers, hs.syl.z_inv, SPLNot3.X₂, card_conjBy, h3.X₁_card] at h1
+  rw [Nat.card_zpowers, hs.syl.z_inv, SPLNot3.X₂, Stage4.Rest.card_conjBy', h3.X₁_card] at h1
   have := hs.q_ge
   omega
 
@@ -149,7 +151,7 @@ theorem C2_eq (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (hc : SPL2C
         exact ⟨hmem, hX₂K₂ hx⟩
     have hKK : D.K₁ ⊔ D.K₂ = D.K := rfl
     have hksK : k * s ∈ D.K := Subgroup.mul_mem _ hk hsK
-    obtain ⟨κ₁, hκ₁, κ₂, hκ₂, hκ⟩ := mem_sup_of_commute hs.comps.comm hksK
+    obtain ⟨κ₁, hκ₁, κ₂, hκ₂, hκ⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hs.comps.comm hksK
     have hsS₁ : ∀ q ∈ (D.S : Subgroup G) ⊓ D.K₂, q ∈ D.S₁ := fun q hq =>
       ⟨hq.1, Subgroup.mem_sup_right hq.2⟩
     have hκ₂z : κ₂ ∈ zpowers D.z := by
@@ -204,7 +206,7 @@ theorem C2_eq (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (hc : SPL2C
       exact this
     have hyKall : ∀ x ∈ D.K, y * x = x * y := by
       intro x hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hs.comps.comm hx
+      obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hs.comps.comm hx
       have h1' : y * a = a * y := by
         have := hyK₁ a ha
         calc y * a = (y * a * y⁻¹) * y := by group

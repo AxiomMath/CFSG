@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9RThree
 import CFSG.Quasithin.Vol2.Ch10SecQ6SL2b
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec34Trans
 
 public section
 
@@ -186,7 +187,7 @@ private theorem conjSubgroup_le_normalizer (hc : Ctx M Q Z B) {t : G} {X Y : Sub
       group
     rw [e]
     exact (LB M Q B ⊓ X).mul_mem (hQE hq) he₀
-  exact conjSubgroup_eq_self_iff.mp
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp
     (HS9.conj_Y_eq_of_conj_mem hc hsplit0 h1 he₀ he₀Q hfM hfe)
 
 private theorem commutator_mem_Q_of_mem_conj (hc : Ctx M Q Z B) {X : Subgroup G} {g f f' : G}
@@ -462,7 +463,7 @@ private theorem exists_mem_conj_comm_not_mem_Q (h34 : Stroth34Statement) (hc : C
     exact Subgroup.card_eq_card_quotient_mul_card_subgroup ψ.ker
   have hcardE : Nat.card ↥F = Nat.card ↥(LB M Q B ⊓ X) := by
     change Nat.card ↥(conjSubgroup g (LB M Q B ⊓ X)) = _
-    exact card_conjSubgroup g _
+    exact natCard_conjSubgroup g _
   have hge := card_inf_ge hc hs hsplit0 h4
   have hn4 := HS6.four_le_of_omegaPlus_two h34 hc hs.toSec5 hs.plus4
   obtain ⟨f, hfker, hfQ⟩ := exists_mem_ker_not_mem (Z := Z) (n := n) (X := X)
@@ -520,7 +521,7 @@ private theorem mem_LB_of_comm_LB (hc : Ctx M Q Z B) {n : ℕ} {t : G}
   have hfM : f ∈ M := conjSubgroup_le_M hc hg hf
   let a : Mbar M Q := QuotientGroup.mk' (Q.subgroupOf M) ⟨g⁻¹ * f * g, hc.LB_le_M he.1⟩
   let x : Mbar M Q := QuotientGroup.mk' (Q.subgroupOf M) ⟨g⁻¹, M.inv_mem hg⟩
-  have ha : a ∈ A := (mk_mem_bar_iff_sec4 sec39_Q_le_LB _).mpr he.1
+  have ha : a ∈ A := (mk_mem_bar_iff sec39_Q_le_LB _).mpr he.1
   have hxconj : x⁻¹ * a * x = QuotientGroup.mk' (Q.subgroupOf M) ⟨f, hfM⟩ := by
     change (QuotientGroup.mk' (Q.subgroupOf M) ⟨g⁻¹, M.inv_mem hg⟩)⁻¹ *
       QuotientGroup.mk' (Q.subgroupOf M) ⟨g⁻¹ * f * g, hc.LB_le_M he.1⟩ *
@@ -553,7 +554,7 @@ private theorem mem_LB_of_comm_LB (hc : Ctx M Q Z B) {n : ℕ} {t : G}
       exact hfcent
     have hmemA : x⁻¹ * a * x ∈ A := hstrong.2 a ha x hcent
     rwa [hxconj] at hmemA
-  exact (mk_mem_bar_iff_sec4 sec39_Q_le_LB ⟨f, hfM⟩).mp hmem
+  exact (mk_mem_bar_iff sec39_Q_le_LB ⟨f, hfM⟩).mp hmem
 
 theorem sec97ThreeCaseB_of (h34 : Stroth34Statement) : Sec97ThreeCaseB := by
   intro G _ _ M Q Z B hc n t hs X Y hsplit h4 h1 _ g hg hF hcommQ

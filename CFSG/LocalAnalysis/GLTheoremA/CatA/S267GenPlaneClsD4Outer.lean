@@ -114,7 +114,7 @@ theorem compsNormal_d4_graph_type {ℓ f : ℕ} [Fact ℓ.Prime] (hℓ5 : 5 ≤ 
     rcases (show (ℓ ^ f) % 3 = 1 ∨ (ℓ ^ f) % 3 = 2 by omega) with h1 | h1
     · exact (compsNormal_outer_three_odd_one hℓ5 hf h1 hK₃ Fr hFr φ hφ3 hφout).of_mulEquiv e
     · exact (compsNormal_outer_three_odd_two hℓ5 hf h1 hK₃ Fr hFr φ hφ3 hφout).of_mulEquiv e
-  · obtain ⟨ℓ', e, T, -, hchar', he, hK, hT, hσT⟩ := LieComp.exists_frobenius_data_D4 σ hσ1 hσ3
+  · obtain ⟨ℓ', e, T, -, hchar', he, hK, hT, hσT⟩ := LieSemisimple.exists_frobenius_data σ hσ1 hσ3
     obtain rfl : ℓ' = ℓ := CharP.eq F hchar' ‹CharP F ℓ›
     refine compsNormal_of_lang_D4 he hK T hT g a σ hσT ε (fun j hj => ?_) hα
     refine compsNormal_fixSubgroup_twistedEntrywiseAut_D4 he hK T hT j ?_
@@ -167,7 +167,7 @@ theorem d4OuterCompNormal_holds : D4OuterCompNormal := by
   subst hq
   obtain ⟨e⟩ := hT.iso
   let F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩)
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have hFcard : Nat.card F = q.p ^ q.exponent := by
     change Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) = q.p ^ q.exponent

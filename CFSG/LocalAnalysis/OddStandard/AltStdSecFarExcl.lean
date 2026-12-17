@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarChain
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,10 +13,6 @@ open Subgroup Equiv Equiv.Perm CFSG.Permutation.SymmetricCoxeter
 section Pair
 
 variable {N : ℕ}
-
-theorem swap_conj_eq (c : Perm (Fin N)) (p q : Fin N) :
-    c * swap p q * c⁻¹ = swap (c p) (c q) := by
-  rw [mul_swap_eq_swap_mul, mul_assoc, mul_inv_cancel, mul_one]
 
 theorem swap_comm_of_apply {π : Perm (Fin N)} (h2 : π * π = 1) {p : Fin N} :
     swap p (π p) * π = π * swap p (π p) := by
@@ -37,12 +35,12 @@ theorem exists_swap_pair (hN : 7 ≤ N) {π : Perm (Fin N)} (h2 : π * π = 1) (
   classical
   have hπ := apply_apply_of_mul_self h2
   have hs := card_support_eq_two_mul_card_cycleType h2
-  have hpos : 0 < π.support.card := by
-    rw [Finset.card_pos, Finset.nonempty_iff_ne_empty, Ne, support_eq_empty_iff]
+  have hpos : 0 < π.supportFinset.card := by
+    rw [Finset.card_pos, ← Finset.ne_empty_iff_nonempty, Ne, supportFinset_eq_empty_iff]
     exact h1
-  have hne2 : π.support.card ≠ 2 := fun h => hns (card_support_eq_two.1 h)
+  have hne2 : π.supportFinset.card ≠ 2 := fun h => hns (card_supportFinset_eq_two.1 h)
   obtain ⟨p, hp⟩ := Finset.card_pos.1 hpos
-  rw [mem_support] at hp
+  rw [mem_supportFinset_iff] at hp
   set q := π p with hq
   have hpq : p ≠ q := fun h => hp h.symm
   have hπq : π q = p := hπ p
@@ -50,18 +48,18 @@ theorem exists_swap_pair (hN : 7 ≤ N) {π : Perm (Fin N)} (h2 : π * π = 1) (
     intro c hc x
     have := DFunLike.congr_fun hc x
     simpa using this.symm
-  by_cases h6 : 6 ≤ π.support.card
+  by_cases h6 : 6 ≤ π.supportFinset.card
   ·
-    obtain ⟨r, hr, hr'⟩ : ∃ r ∈ π.support, r ≠ p ∧ r ≠ q := by
+    obtain ⟨r, hr, hr'⟩ : ∃ r ∈ π.supportFinset, r ≠ p ∧ r ≠ q := by
       by_contra hcon
       push Not at hcon
-      have : π.support ⊆ {p, q} := fun r hr => by
+      have : π.supportFinset ⊆ {p, q} := fun r hr => by
         rcases eq_or_ne r p with h | h
         · simp [h]
         · simp [hcon r hr h]
       have := (Finset.card_le_card this).trans (Finset.card_le_two)
       omega
-    rw [mem_support] at hr
+    rw [mem_supportFinset_iff] at hr
     set s := π r with hsdef
     have hrs : r ≠ s := fun h => hr h.symm
     have hsp : s ≠ p := fun h => hr'.2 (by rw [← hπ r, ← hsdef, h])
@@ -72,19 +70,19 @@ theorem exists_swap_pair (hN : 7 ≤ N) {π : Perm (Fin N)} (h2 : π * π = 1) (
       have := DFunLike.congr_fun h p
       rw [swap_apply_left, swap_apply_of_ne_of_ne hr'.1.symm hsp.symm] at this
       exact hpq this.symm
-    · exact swap_mul_swap_comm_of_ne hr'.1.symm hsp.symm hr'.2.symm hsq.symm
+    · exact Permutation.SymmetricCoxeter.swap_mul_swap_comm hr'.1.symm hsp.symm hr'.2.symm hsq.symm
     ·
-      obtain ⟨t, ht, ht'⟩ : ∃ t ∈ π.support, t ≠ p ∧ t ≠ q ∧ t ≠ r ∧ t ≠ s := by
+      obtain ⟨t, ht, ht'⟩ : ∃ t ∈ π.supportFinset, t ≠ p ∧ t ≠ q ∧ t ≠ r ∧ t ≠ s := by
         by_contra hcon
         push Not at hcon
-        have : π.support ⊆ {p, q, r, s} := fun t ht => by
+        have : π.supportFinset ⊆ {p, q, r, s} := fun t ht => by
           by_cases h1 : t = p; · simp [h1]
           by_cases h2 : t = q; · simp [h2]
           by_cases h3 : t = r; · simp [h3]
           simp [hcon t ht h1 h2 h3]
         have := (Finset.card_le_card this).trans Finset.card_le_four
         omega
-      rw [mem_support] at ht
+      rw [mem_supportFinset_iff] at ht
       intro h
       apply ht
       rw [← h, Perm.mul_apply, swap_apply_of_ne_of_ne ht'.2.2.1 ht'.2.2.2,
@@ -105,13 +103,14 @@ theorem exists_swap_pair (hN : 7 ≤ N) {π : Perm (Fin N)} (h2 : π * π = 1) (
       · right; rw [hcq, h, ← hsdef]
       · right; rw [hcq, h, hπ r, swap_comm]
   ·
-    have h4 : π.support.card = 4 := by omega
-    have hfix : 3 ≤ (Finset.univ \ π.support).card := by
+    have h4 : π.supportFinset.card = 4 := by omega
+    have hfix : 3 ≤ (Finset.univ \ π.supportFinset).card := by
       rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, Fintype.card_fin]
       omega
-    obtain ⟨r, hr, s, hs', hrs⟩ := Finset.one_lt_card.1 (show 1 < (Finset.univ \ π.support).card
-      by omega)
-    simp only [Finset.mem_sdiff, Finset.mem_univ, true_and, mem_support, not_not] at hr hs'
+    obtain ⟨r, hr, s, hs', hrs⟩ := Finset.one_lt_card.1
+      (show 1 < (Finset.univ \ π.supportFinset).card by omega)
+    simp only [Finset.mem_sdiff, Finset.mem_univ, true_and, mem_supportFinset_iff, not_not]
+      at hr hs'
     have hrp : r ≠ p := fun h => hp (by rw [hq, ← h]; exact hr)
     have hrq : r ≠ q := fun h => hpq (by
       have := hr
@@ -123,12 +122,12 @@ theorem exists_swap_pair (hN : 7 ≤ N) {π : Perm (Fin N)} (h2 : π * π = 1) (
       rw [h, hπq] at this
       exact this)
     refine ⟨swap p q, swap r s, ⟨p, q, hpq, rfl⟩, ⟨r, s, hrs, rfl⟩, swap_comm_of_apply h2,
-      (swap_comm_of_fixed hr hs').symm.symm, ?_, ?_, ?_, ?_⟩
+      (swap_mul_comm_of_fix hr hs').symm.symm, ?_, ?_, ?_, ?_⟩
     · intro h
       have := DFunLike.congr_fun h p
       rw [swap_apply_left, swap_apply_of_ne_of_ne hrp.symm hsp.symm] at this
       exact hpq this.symm
-    · exact swap_mul_swap_comm_of_ne hrp.symm hsp.symm hrq.symm hsq.symm
+    · exact Permutation.SymmetricCoxeter.swap_mul_swap_comm hrp.symm hsp.symm hrq.symm hsq.symm
     · intro h
       have := DFunLike.congr_fun h r
       rw [Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne hsp hsq, hr] at this
@@ -312,12 +311,12 @@ theorem isSwap_of_isConj_of_cent (hm : 10 ≤ m) (D : NearData z (m + 1)) {M : S
   rcases card_support_le_four_of_normalizes (by simp; omega) hσe2 hσe'2 hσc
       (hne1 e he hpe) (hne1 e' he' hpe') hN with h | h
   · have hnear : IsNearPerm σe := by
-      have := NearData.fixFin_card_add_support_card σe
+      have := AltStdCycTwo.StageF.card_fixFin_add_card_support σe
       constructor <;> omega
     exact hns (isSwap_of_swap_partner_compat hm D eM hz hcompat he Da hpe
       (Da.near _ hpe hnear).1)
   · have hnear : IsNearPerm σe' := by
-      have := NearData.fixFin_card_add_support_card σe'
+      have := AltStdCycTwo.StageF.card_fixFin_add_card_support σe'
       constructor <;> omega
     exact hns (isSwap_of_swap_partner_compat hm D eM hz hcompat he' Da hpe'
       (Da.near _ hpe' hnear).1)

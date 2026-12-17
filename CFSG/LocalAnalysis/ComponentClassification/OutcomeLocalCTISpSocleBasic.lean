@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitaryS
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSocleBasic
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTISymplectic
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpField
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -23,7 +24,7 @@ theorem sp_socle_inner_false (ha : orderOf a = 2)
     {ρ : A →* MulAut (StatedProj (StatedSp r K))} (hinj : Function.Injective ρ)
     (hρW : ∀ w : W, ρ w = MulAut.conj (φ w)) (hZ : center (StatedProj (StatedSp r K)) = ⊥)
     (hρa : ρ a ∈ OuterAutomorphisms.inner (StatedProj (StatedSp r K))) : False := by
-  have hconj := conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   obtain ⟨t, ht⟩ := hρa
   have ht2 : orderOf t = 2 := by
     rw [← orderOf_injective _ hconj t, ht, orderOf_injective ρ hinj a, ha]
@@ -31,16 +32,16 @@ theorem sp_socle_inner_false (ha : orderOf a = 2)
     map_eq_range_conj φ hρW
   have hWle : OuterAutomorphisms.inner (StatedProj (StatedSp r K)) ≤ ρ.range :=
     hW ▸ map_le_range ρ W
-  have hCAimg := SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a
+  have hCAimg := map_centralizer_single ρ hinj a
   have hCWimg : (W ⊓ centralizer {a}).map ρ =
       OuterAutomorphisms.inner (StatedProj (StatedSp r K)) ⊓ centralizer {ρ a} := by
     rw [map_inf_eq _ _ _ hinj, hW, hCAimg, ← inf_assoc, inf_eq_left.mpr hWle]
   have hL₁ : CFSG.Assembly.IsComponentOf (L.map ρ)
       ((MulAut.conj : StatedProj (StatedSp r K) →* _).range ⊓ centralizer {MulAut.conj t}) := by
-    have := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLCW
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLCW
     rw [hCWimg, ← ht] at this
     exact this
-  exact UnbalancingLocal.ComponentFree.no_component_of_mulEquiv
+  exact Sporadic.Co2Schreier.no_component_of_equiv
     (UnbalancingLocal.ComponentFree.centralizerRangeEquiv hconj t).symm
     (even_symplectic_involution_centralizers_component_free he hr hK t ht2) _
     ((isComponentOf_iff_isComponent_subgroupOf hL₁.1).mp hL₁)
@@ -119,17 +120,17 @@ theorem sp_socle_field_case [Finite A] (ha : orderOf a = 2)
     map_eq_range_conj φ hρW
   have hWle : OuterAutomorphisms.inner (StatedProj (StatedSp r K)) ≤ ρ.range :=
     hW ▸ map_le_range ρ W
-  have hCAimg := SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a
+  have hCAimg := map_centralizer_single ρ hinj a
   have hCWimg : (W ⊓ centralizer {a}).map ρ =
       OuterAutomorphisms.inner (StatedProj (StatedSp r K)) ⊓ centralizer {ρ a} := by
     rw [map_inf_eq _ _ _ hinj, hW, hCAimg, ← inf_assoc, inf_eq_left.mpr hWle]
   have hCA' : (centralizer {a}).map ρ = ρ.range ⊓
       (centralizer {fieldAut r K σ}).map (MulAut.conj χ).toMonoidHom := by
-    rw [hCAimg, hh, map_conj_centralizer_singleton']
+    rw [hCAimg, hh, map_conj_cen]
   have hCW' : (W ⊓ centralizer {a}).map ρ = N₀.map (MulAut.conj χ).toMonoidHom := by
     rw [hCWimg, hh, ← map_conj_inner_inf_centralizer, inf_comm, hIC]
   have hL₁ : CFSG.Assembly.IsComponentOf (L.map ρ) (N₀.map (MulAut.conj χ).toMonoidHom) := by
-    have := SymmetricLocal.isComponentOf_map_of_injective ρ hinj hLCW
+    have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ hinj hLCW
     rwa [hCW'] at this
   have hid : (MulAut.conj χ⁻¹).toMonoidHom.comp (MulAut.conj χ).toMonoidHom =
       MonoidHom.id _ := MonoidHom.ext fun x => by

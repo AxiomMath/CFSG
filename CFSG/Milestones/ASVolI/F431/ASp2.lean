@@ -16,12 +16,6 @@ open Matrix CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {K : Type} [Field K]
 
-theorem burnsideF4m_isUnitriangular_N :
-    IsUnitriangular (!![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) K) := by
-  refine ⟨fun i j hij => ?_, fun i => ?_⟩
-  · fin_cases i <;> fin_cases j <;> simp_all
-  · fin_cases i <;> rfl
-
 theorem burnsideF4m_ctr_unipotent [CharP K 2] {y : StatedSp 2 K} (hy : y ∈ ctr (unipotent 2 K)) :
     ∃ s t : K, y = burnsideF4gSpInv_xl s * burnsideF4gSpInv_xs t := by
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
@@ -217,7 +211,7 @@ theorem burnsideF4m_spShape_map {D G : Type} [Group D] [Group G] (Φ : D ≃* G)
     {T : Subgroup D} {Q : Fin 2 → Subgroup D} (hS : SpShape T Q) :
     SpShape (T.map Φ.toMonoidHom) (fun j => (Q j).map Φ.toMonoidHom) := by
   have hZ : centerOf (T.map Φ.toMonoidHom) = (centerOf T).map Φ.toMonoidHom :=
-    burnsideF4j_ctr_map Φ.toMonoidHom Φ.injective T
+    burnsideF4jb_ctr_map Φ.toMonoidHom Φ.injective T
   have hmem : ∀ (X : Subgroup D) (x : D), Φ x ∈ X.map Φ.toMonoidHom ↔ x ∈ X :=
     fun X x => Subgroup.mem_map_iff_mem Φ.injective
   refine ⟨fun j => Subgroup.map_mono (hS.Q_le j), fun j => ?_, fun j => ?_, fun j => ?_, ?_, ?_,

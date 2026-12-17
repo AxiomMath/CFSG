@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PLt
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InvClassLb
 import CFSG.LieType.SteinbergBROddLinearThreeParabolic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -147,14 +148,10 @@ theorem bdSL_injective : Function.Injective (bdSL (F := F)) := by
   rw [lr_bd, lr_bd] at h2
   exact Prod.ext (Subtype.ext h1) (Subtype.ext h2)
 
-theorem card_SL_two [Finite F] :
-    Nat.card (SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.LieType.SteinbergBR.BlockPar.card_SL_two'
-
 theorem card_range_bdSL [Finite F] :
     Nat.card (bdSL (F := F)).range = (Nat.card F * (Nat.card F ^ 2 - 1)) ^ 2 := by
   rw [← Nat.card_congr (MonoidHom.ofInjective (bdSL_injective (F := F))).toEquiv, Nat.card_prod,
-    card_SL_two, ← sq]
+    card_specialLinearGroup_two, ← sq]
 
 theorem two_mul_card_dvd_of_t2 [Finite F] (h2 : (2 : F) ≠ 0) {D : GL (Fin 4) F}
     (hD : (D : Matrix (Fin 4) (Fin 4) F) = X1 1) {M : Subgroup (projectiveSL 4 F)}

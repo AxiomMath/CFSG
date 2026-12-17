@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigSingleExcOrbit
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigSingleExc
 public import CFSG.LieType.Chevalley.FixedRootCentralizerGeneration
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -96,7 +97,7 @@ theorem singleComponentCleanAt_E7 :
     ?_⟩
   · obtain ⟨hαg, hαo⟩ := conj_innerDiag center_adjointGroup_eq_bot hc
     exact bigCompUniqueGrp_of_mulEquiv
-      (MulEquiv.subgroupCongr (fixedSubgroup_conj_eq_centralizer c).symm)
+      (MulEquiv.subgroupCongr (OddStandard.AltStdSec.lookup_fixedSubgroup_conj c).symm)
       (bigCompUniqueGrp_E7_innerDiag hp hp2 hK (MulAut.conj c) c 1 hαg hαo)
   · have := centralizerGenerationAt_of_mulEquiv e' (centralizerGenerationAt_adjointGroup .E7 K hK2)
     rwa [ringChar.eq K p] at this
@@ -129,7 +130,7 @@ theorem singleComponentCleanAt_twisted
   · have hαo := orderOf_conj_eq_two hZ hc
     have hαi : MulAut.conj c ∈ (MulAut.conj : T →* MulAut T).range := ⟨c, rfl⟩
     refine bigCompUniqueGrp_of_mulEquiv
-      (MulEquiv.subgroupCongr (fixedSubgroup_conj_eq_centralizer c).symm) ?_
+      (MulEquiv.subgroupCongr (OddStandard.AltStdSec.lookup_fixedSubgroup_conj c).symm) ?_
     rcases ht with rfl | rfl
     · exact bigCompUniqueGrp_twistedE6_inner T p f hp hp2 hadm hLie _ hαo hαi
     · exact bigCompUniqueGrp_triality_inner T p f hp hp2 hadm hLie _ hαo hαi

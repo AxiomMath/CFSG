@@ -13,28 +13,6 @@ open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
-omit [Finite G] in
-theorem mk_mem_normalizer_bar_of_normalizer [(Q.subgroupOf M).Normal] {S : Subgroup G}
-    (hQS : Q ≤ S) (y : M) (hy : (y : G) ∈ Subgroup.normalizer (S : Set G)) :
-    QuotientGroup.mk' (Q.subgroupOf M) y ∈ Subgroup.normalizer (bar M Q S : Set (Mbar M Q)) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  obtain ⟨z, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) n
-  rw [← map_inv, ← map_mul, ← map_mul, mk_mem_bar_iff_sec4 hQS, mk_mem_bar_iff_sec4 hQS]
-  exact Subgroup.mem_normalizer_iff.mp hy (z : G)
-
-theorem mem_normalizer_of_mk_mem_normalizer_bar [(Q.subgroupOf M).Normal] {L : Subgroup G}
-    (hQL : Q ≤ L) (hLM : L ≤ M) (y : M)
-    (hN : QuotientGroup.mk' (Q.subgroupOf M) y ∈
-      Subgroup.normalizer (bar M Q L : Set (Mbar M Q))) :
-    (y : G) ∈ Subgroup.normalizer (L : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun z hz => ?_
-  have h1 : QuotientGroup.mk' (Q.subgroupOf M) (⟨z, hLM hz⟩ : M) ∈ bar M Q L :=
-    (mk_mem_bar_iff_sec4 hQL _).mpr hz
-  have h2 := (Subgroup.mem_normalizer_iff.mp hN _).mp h1
-  rw [← map_inv, ← map_mul, ← map_mul] at h2
-  exact (mk_mem_bar_iff_sec4 hQL _).mp h2
-
 theorem sylow_le_normalizer_bar_Z0 [(Q.subgroupOf M).Normal] {L Z0 : Subgroup G}
     (hQL : Q ≤ L) (hLM : L ≤ M) (hQZ : Q ≤ Z0)
     (hN : ∀ ν ∈ M, ν ∈ Subgroup.normalizer (L : Set G) → ν ∈ Subgroup.normalizer (Z0 : Set G))
@@ -43,7 +21,7 @@ theorem sylow_le_normalizer_bar_Z0 [(Q.subgroupOf M).Normal] {L Z0 : Subgroup G}
   intro p hp
   obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) p
   exact mk_mem_normalizer_bar_of_normalizer hQZ y
-    (hN y y.2 (mem_normalizer_of_mk_mem_normalizer_bar hQL hLM y (hP hp)))
+    (hN y y.2 (mem_normalizer_of_mk_mem_normalizer hQL hLM y (hP hp)))
 
 theorem Z0_normalizes_of_nat (hNR : Sec7NormZ0Statement) (hZV : Sec7ZVStatement) :
     ∀ (G : Type) [Group G] [Finite G] (M Q Z B : Subgroup G) (hc : Ctx M Q Z B) (n : ℕ)
@@ -65,7 +43,7 @@ theorem Z0_normalizes_of_nat (hNR : Sec7NormZ0Statement) (hZV : Sec7ZVStatement)
   have hconj := Ut_conj_of_normalizes (hc.conj_Q_eq hg) (hc.conj_Z_eq hg) u
   have hgV : conjSubgroup g (Vt M (LB M Q B) B Z t) = Vt M (LB M Q B) B Z t :=
     ((congrArg (conjSubgroup g) hZu).symm.trans hconj.symm).trans hZu'
-  exact hNR G M Q Z B hc n t hs hnom Z0 hZ0 g hg (conjSubgroup_eq_self_iff.mp hgV)
+  exact hNR G M Q Z B hc n t hs hnom Z0 hZ0 g hg (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hgV)
 
 theorem exists_sylow_Z0_of_trans [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ} {t : G}
     (hs : Sec7Hyp hc n t) (hno : ¬ Conc71abcd hc n t) (hZc : Sec7CentreMpStatement)
@@ -90,7 +68,7 @@ theorem exists_sylow_Z0_of_trans [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n
       Subgroup.normalizer (bar M Q (Fgen M Q (LB M Q B) Z0) : Set (Mbar M Q)) := by
     intro p hp
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) p
-    have hyL := mem_normalizer_of_mk_mem_normalizer_bar hQL hc.LB_le_M y (hP hp)
+    have hyL := mem_normalizer_of_mk_mem_normalizer hQL hc.LB_le_M y (hP hp)
     refine mk_mem_normalizer_bar_of_normalizer hQF y
       (Subgroup.mem_normalizer_fintype fun x hx => ?_)
     exact Fgen_conj_mem hc y.2 hyL hx
@@ -101,26 +79,26 @@ theorem exists_sylow_Z0_of_trans [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n
       (s := QuotientGroup.mk' (Q.subgroupOf M) ⟨t, htM⟩) ?_ ?_ ?_ ?_ P hPF
     · intro x hx
       obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) x
-      exact (mk_mem_bar_iff_sec4 hQF y).mpr (hZF ((mk_mem_bar_iff_sec4 hQZ0 y).mp hx))
+      exact (mk_mem_bar_iff hQF y).mpr (hZF ((mk_mem_bar_iff hQZ0 y).mp hx))
     · intro x hx
       obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) x
-      have hyF := (mk_mem_bar_iff_sec4 hQF y).mp hx
+      have hyF := (mk_mem_bar_iff hQF y).mp hx
       rw [← map_pow]
       exact (QuotientGroup.eq_one_iff (y ^ 2)).mpr
         (hc.sq_mem_Q_of_mem_LB (Fgen_le M Q (LB M Q B) Z0 hyF))
-    · exact (mk_mem_bar_iff_sec4 hQZ0 ⟨t, htM⟩).mpr htZ0
+    · exact (mk_mem_bar_iff hQZ0 ⟨t, htM⟩).mpr htZ0
     · intro h
       exact htQ ((QuotientGroup.eq_one_iff (⟨t, htM⟩ : M)).mp h)
     · intro g u hu hu1 hgu
       obtain ⟨g', rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) g
       obtain ⟨u', rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) u
-      have hu'Z := (mk_mem_bar_iff_sec4 hQZ0 u').mp hu
+      have hu'Z := (mk_mem_bar_iff hQZ0 u').mp hu
       have hu'Q : (u' : G) ∉ Q := fun h => hu1 ((QuotientGroup.eq_one_iff u').mpr h)
-      rw [← map_inv, ← map_mul, ← map_mul, mk_mem_bar_iff_sec4 hQZ0] at hgu
+      rw [← map_inv, ← map_mul, ← map_mul, mk_mem_bar_iff hQZ0] at hgu
       exact mk_mem_normalizer_bar_of_normalizer hQZ0 g' (hTI g' g'.2 u' hu'Z hu'Q hgu)
     · intro a ha ha1
       obtain ⟨a', rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) a
-      have ha'F := (mk_mem_bar_iff_sec4 hQF a').mp ha
+      have ha'F := (mk_mem_bar_iff hQF a').mp ha
       have ha'Q : (a' : G) ∉ Q := fun h => ha1 ((QuotientGroup.eq_one_iff a').mpr h)
       have htF : t ∈ Fgen M Q (LB M Q B) Z0 :=
         Subgroup.subset_closure ⟨ht, t, htZ0, ConjMod.of_mem htM⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.FiveActionLinearBasic
 public import CFSG.RankThree.GroupTheory.SteinbergCDCentralPrimeActorField
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 

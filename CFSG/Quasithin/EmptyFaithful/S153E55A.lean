@@ -33,7 +33,7 @@ theorem le_commV_of_fpf {y : MulAut W} (hy : Odd (orderOf y)) {V : Subgroup W}
   have h0 : V ⊓ fixV (Subgroup.zpowers y) = ⊥ := by
     rw [eq_bot_iff]
     rintro v ⟨hv, hvf⟩
-    exact Subgroup.mem_bot.2 (hf v hv (mem_fixV_zpowers_iff.mp hvf))
+    exact Subgroup.mem_bot.2 (hf v hv (mem_fixV_zpowers_iff_apply.mp hvf))
   rw [h0, bot_sup_eq] at h1
   rw [← h1, commV_eq_commSub]
   exact commSub_mono le_top le_rfl
@@ -49,7 +49,7 @@ theorem mem_of_commHom_mem {y : MulAut W} (hy : Odd (orderOf y)) {V : Subgroup W
   have hinf : V ⊓ (commHom y).ker = ⊥ := by
     rw [ker_commHom, eq_bot_iff]
     rintro v ⟨hv, hvf⟩
-    exact Subgroup.mem_bot.2 (hf v hv (mem_fixV_zpowers_iff.mp hvf))
+    exact Subgroup.mem_bot.2 (hf v hv (mem_fixV_zpowers_iff_apply.mp hvf))
   have hrk := rk_map_add_rk_inf_ker (commHom y) V
   rw [hinf, rk_bot, add_zero] at hrk
   have heq : V.map (commHom y) = V := eq_of_le_of_rk_le hW hmap_le hrk.ge
@@ -106,7 +106,7 @@ theorem exists_compl {V : Subgroup W} {y₁ y₂ : MulAut W} (hc : y₁ * y₂ =
     exact this b hb c hc'
   have hF₁inv : ∀ f ∈ fixV (Subgroup.zpowers y₁), y₂ f ∈ fixV (Subgroup.zpowers y₁) := by
     intro f hf
-    rw [mem_fixV_zpowers_iff] at hf ⊢
+    rw [mem_fixV_zpowers_iff_apply] at hf ⊢
     have := congrArg (fun t : MulAut W => t f) hc
     simp only [MulAut.mul_apply] at this
     rw [this, hf]
@@ -129,7 +129,7 @@ theorem exists_compl {V : Subgroup W} {y₁ y₂ : MulAut W} (hc : y₁ * y₂ =
       have e : a * b = (a * c) * d := by
         rw [← hbcd, mul_assoc]
       rw [e, hac, one_mul]
-    have hy2b : y₂ b = b := mem_fixV_zpowers_iff.mp hb
+    have hy2b : y₂ b = b := mem_fixV_zpowers_iff_apply.mp hb
     have hy2c : y₂ c ∈ fixV (Subgroup.zpowers y₁) := hF₁inv c hc'
     have hy2d : y₂ d ∈ commV (Subgroup.zpowers y₁) :=
       hD₁inv y₂ (Subgroup.mem_zpowers y₂) d hd
@@ -200,7 +200,7 @@ theorem invariant_sup_fixV {y₁ y₂ y' : MulAut W} (h₁ : y' * y₁ = y₁ * 
   have key : ∀ (z : MulAut W), y' * z = z * y' → ∀ f ∈ fixV (Subgroup.zpowers z),
       y' f ∈ fixV (Subgroup.zpowers z) := by
     intro z hz f hf
-    rw [mem_fixV_zpowers_iff] at hf ⊢
+    rw [mem_fixV_zpowers_iff_apply] at hf ⊢
     have := congrArg (fun t : MulAut W => t f) hz
     simp only [MulAut.mul_apply] at this
     rw [← this, hf]
@@ -302,7 +302,7 @@ theorem fixV_eq_bot_of_perm {N : Subgroup (MulAut W)} (e : ↥N ≃* Equiv.Perm 
   obtain ⟨hs, hi⟩ := decomp_top hW hao
   have hFinv : ∀ f ∈ fixV (Subgroup.zpowers a), σ f ∈ fixV (Subgroup.zpowers a) := by
     intro f hf
-    rw [mem_fixV_zpowers_iff] at hf ⊢
+    rw [mem_fixV_zpowers_iff_apply] at hf ⊢
     rw [hσa'']
     have : a⁻¹ f = f := by
       have h1 := congrArg (fun t : W => a⁻¹ t) hf

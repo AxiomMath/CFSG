@@ -41,6 +41,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -51,84 +52,6 @@ namespace G11
 namespace G118
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem sp44_charTwo (hK : Nat.card K = 4) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 2 ^ 2 := by rw [← Nat.card_eq_fintype_card, hK]; norm_num
-  exact charP_of_card_eq_prime_pow (p := 2) (f := 2) hcard
-
-theorem sp44_pow_three (hK : Nat.card K = 4) (a : K) (ha : a ≠ 0) : a ^ 3 = 1 := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.pow_card_sub_one_eq_one a ha
-  rwa [← Nat.card_eq_fintype_card, hK] at h
-
-theorem sp44_exists_omega (hK : Nat.card K = 4) : ∃ ω : K, ω ≠ 0 ∧ ω ≠ 1 ∧ ω ^ 2 + ω + 1 = 0 := by
-  classical
-  have := Fintype.ofFinite K
-  have h4 : 2 < Fintype.card K := by rw [← Nat.card_eq_fintype_card, hK]; norm_num
-  obtain ⟨ω, hω0, hω1⟩ : ∃ ω : K, ω ≠ 0 ∧ ω ≠ 1 := by
-    by_contra hcon
-    push Not at hcon
-    have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := by
-      intro x _
-      by_cases hx : x = 0
-      · simp [hx]
-      · simp [hcon x hx]
-    have := Finset.card_le_card hsub
-    rw [Finset.card_univ] at this
-    have h2 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-    omega
-  refine ⟨ω, hω0, hω1, ?_⟩
-  have h3 := sp44_pow_three hK ω hω0
-  have : (ω - 1) * (ω ^ 2 + ω + 1) = 0 := by linear_combination h3
-  rcases mul_eq_zero.1 this with h | h
-  · exact absurd (sub_eq_zero.1 h) hω1
-  · exact h
-
-theorem sp44_pow_four (hK : Nat.card K = 4) (a : K) : a ^ 4 = a := by
-  have := Fintype.ofFinite K
-  have h := FiniteField.pow_card a
-  rwa [← Nat.card_eq_fintype_card, hK] at h
-
-theorem sp44_cases (hK : Nat.card K = 4) {ω : K} (hω : ω ^ 2 + ω + 1 = 0) (t : K) :
-    t = 0 ∨ t = 1 ∨ t = ω ∨ t = ω ^ 2 := by
-  have h4 := sp44_pow_four hK t
-  have h : t * (t - 1) * (t - ω) * (t - ω ^ 2) = 0 := by
-    linear_combination h4 + t * (t - 1) * (ω - 1 - t) * hω
-  rcases mul_eq_zero.1 h with h | h
-  · rcases mul_eq_zero.1 h with h | h
-    · rcases mul_eq_zero.1 h with h | h
-      · exact Or.inl h
-      · exact Or.inr (Or.inl (sub_eq_zero.1 h))
-    · exact Or.inr (Or.inr (Or.inl (sub_eq_zero.1 h)))
-  · exact Or.inr (Or.inr (Or.inr (sub_eq_zero.1 h)))
-
-theorem sp44_ringHom_cases (hK : Nat.card K = 4) (θ : K →+* K) :
-    (∀ t, θ t = t) ∨ (∀ t, θ t = t ^ 2) := by
-  obtain ⟨ω, hω0, hω1, hω⟩ := sp44_exists_omega hK
-  have h3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
-  have hθω : (θ ω) ^ 2 + θ ω + 1 = 0 := by
-    have := congrArg θ hω
-    simpa using this
-  have hprod : (θ ω - ω) * (θ ω - ω ^ 2) = 0 := by
-    linear_combination hθω + (ω - 1 - θ ω) * hω
-  rcases mul_eq_zero.1 hprod with h | h
-  · left
-    have hω' : θ ω = ω := sub_eq_zero.1 h
-    intro t
-    rcases sp44_cases hK hω t with rfl | rfl | rfl | rfl
-    · simp
-    · simp
-    · exact hω'
-    · rw [map_pow, hω']
-  · right
-    have hω' : θ ω = ω ^ 2 := sub_eq_zero.1 h
-    intro t
-    rcases sp44_cases hK hω t with rfl | rfl | rfl | rfl
-    · simp
-    · simp
-    · exact hω'
-    · rw [map_pow, hω']
 
 end G118
 

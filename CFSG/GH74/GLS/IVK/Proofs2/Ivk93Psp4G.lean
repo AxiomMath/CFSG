@@ -41,7 +41,7 @@ theorem ivk93_psp4 (h93 : Ivk93Pair) (hctx : Stage2Ctx G z Kind.psp4 S)
   have hxH : x ∈ H := hCH (hctx.S_le_Cen hx.x_mem)
   have hxz : ¬ IsConj z x := fun h => hx.x_nonCentral (by
     obtain ⟨c, hc⟩ := isConj_iff.1 h
-    have := isCentralInvolution_of_equiv (MulAut.conj c) hctx.central
+    have := isCentralInvolution_map (MulAut.conj c) hctx.central
     have hx' : (MulAut.conj c) z = x := by
       show c * z * c⁻¹ = x
       exact hc
@@ -97,7 +97,7 @@ theorem ivk93_psp4 (h93 : Ivk93Pair) (hctx : Stage2Ctx G z Kind.psp4 S)
         (CFSG.GH74.GLS.Stage2.Final.modelOneClass _ p f hp' hp2 (Or.inr ⟨h38, hm⟩))
   ·
     exfalso
-    exact false_of_J_one_class hctx hCH hPerf hp.pair hx (g2_one_class hp' hp2 hm)
+    exact false_of_J_one_class hctx hCH hPerf hp.pair hx (Ivk47ab.ivk_4_7a_G2_aux hp' hp2 hm)
 
 end Psp4
 

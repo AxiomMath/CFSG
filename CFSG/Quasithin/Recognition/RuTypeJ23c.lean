@@ -12,23 +12,6 @@ open scoped MatrixGroups commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have h1 : g * x * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom := by rw [heq]; exact hx
-  obtain ⟨y, hy, hyx⟩ := h1
-  have : y = x := by simpa [MulAut.conj_apply] using hyx
-  rw [← this]
-  exact hy
-
 namespace SL3
 
 @[expose] def IsX (A : Matrix (Fin 3) (Fin 3) (ZMod 2)) : Prop :=
@@ -100,7 +83,7 @@ theorem card_preimage [Group G] [Finite G] (M : RuDataM G) (W : Subgroup G)
   let f : W.subgroupOf (ruS M.L) →* Multiplicative (Matrix (Fin 3) (Fin 3) (ZMod 2)) :=
     M.χ.comp (W.subgroupOf (ruS M.L)).subtype
   have h := Subgroup.card_ker_mul_card_range f
-  rw [card_subgroupOf_of_le hWS] at h
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq hWS] at h
   have hP0 : P 0 := by
     have := (hW 1 (ruS M.L).one_mem).mp W.one_mem
     rwa [show (⟨1, (ruS M.L).one_mem⟩ : ruS M.L) = 1 from rfl, map_one, toAdd_one] at this
@@ -704,7 +687,7 @@ theorem card_centralizer_L {s : G} (hs : s ∈ M.S0) (hs1 : s ≠ 1) :
   have hCL : CL ≤ M.L := inf_le_left
   let f : CL.subgroupOf M.L →* SL(3, ZMod 2) := M.θ.comp (CL.subgroupOf M.L).subtype
   have h := Subgroup.card_ker_mul_card_range f
-  rw [card_subgroupOf_of_le hCL] at h
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq hCL] at h
   have hker : Nat.card f.ker = 2 ^ 8 := by
     rw [← M.card_centralizer_S (M.mem_S0.mp hs).1 (M.not_mem_V_of_S0 hs hs1)]
     refine Nat.card_congr
@@ -825,7 +808,7 @@ theorem lemma_J23_3 {s : G} (hs : s ∈ M.S0) (hs1 : s ≠ 1) :
     have hc : Nat.card ↥((ruS M.L ⊓ Subgroup.centralizer ({s} : Set G)).subgroupOf
         (M.L ⊓ Subgroup.centralizer ({s} : Set G))) =
         2 ^ (Nat.card ↥(M.L ⊓ Subgroup.centralizer ({s} : Set G))).factorization 2 := by
-      rw [card_subgroupOf_of_le hle, hcard, M.card_centralizer_L hs hs1,
+      rw [GH74.GLS.TwoThin.card_subgroupOf_eq hle, hcard, M.card_centralizer_L hs hs1,
         Nat.factorization_mul (by norm_num) (by norm_num), Nat.factorization_pow]
       simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 7 by norm_num),
         Nat.Prime.factorization_self Nat.prime_two]
@@ -839,7 +822,7 @@ theorem lemma_J23_4 {s : G} (hs : s ∈ M.S0) (hs1 : s ≠ 1) :
         ((⁅ruS M.L ⊓ Subgroup.centralizer ({s} : Set G), M.B7⁆ : Subgroup G) : Set G) := by
   rw [M.centralizer_eq_S3 hs hs1, ← M.centralizer_eq_S3 hs hs1, M.commutator_eq_S1 hs hs1,
     M.centralizer_eq_S3 hs hs1]
-  refine ⟨?_, ?_, ?_⟩ <;> rw [Subgroup.zpowers_le] <;> refine mem_normalizer_of_conj_mem ?_
+  refine ⟨?_, ?_, ?_⟩ <;> rw [Subgroup.zpowers_le] <;> refine A4.mem_normalizer_of_conj_mem ?_
   · exact fun x hx => M.bel_conj_S3 hx
   · exact fun x hx => M.bel_conj_S0 hx
   · exact fun x hx => M.bel_conj_S1 hx
@@ -852,3 +835,20 @@ theorem lemma_J23_5 {s : G} (hs : s ∈ M.S0) (hs1 : s ≠ 1) :
 end RuDataM
 
 end CFSG.Quasithin.RuType
+
+end
+
+namespace CFSG.ASVolI
+
+open CFSG.Quasithin.RuType in
+open CFSG.LieType.BorelTits in
+public theorem burnsideJ28_sq_mul_V {G : Type} [Group G] [Finite G] (M : RuDataM G) {s v : G}
+    (hs : s ∈ ruS M.L) (hv : v ∈ ruV M.L) : (s * v) ^ 2 = s ^ 2 := by
+  have hc : s * v = v * s := M.V_comm_S hv hs
+  have hv2 : v * v = 1 := by rw [← pow_two]; exact M.sq_eq_one_of_V hv
+  calc (s * v) ^ 2 = s * (v * s) * v := by rw [pow_two]; group
+    _ = s * (s * v) * v := by rw [← hc]
+    _ = s * s * (v * v) := by group
+    _ = s ^ 2 := by rw [hv2, mul_one, pow_two]
+
+end CFSG.ASVolI

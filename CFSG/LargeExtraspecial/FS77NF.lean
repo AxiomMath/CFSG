@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.FS77Core
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -12,24 +14,15 @@ variable {G : Type*} [Group G]
 
 namespace NF
 
-theorem zmod2_val_one : (1 : ZMod 2).val = 1 := rfl
-
-theorem zmod2_one_add_one : (1 + 1 : ZMod 2) = 0 := rfl
-
-theorem pow_val_add {z : G} (hz : z * z = 1) (a b : ZMod 2) :
-    z ^ (a + b).val = z ^ a.val * z ^ b.val := by
-  rcases Core.zmod2_cases a with rfl | rfl <;> rcases Core.zmod2_cases b with rfl | rfl <;>
-    simp [zmod2_val_one, zmod2_one_add_one, hz]
-
 theorem pow_val_mul_pow_val {g h z : G} {c : ZMod 2} (hgh : g * h = h * g * z ^ c.val)
     (a b : ZMod 2) : g ^ a.val * h ^ b.val = h ^ b.val * g ^ a.val * z ^ (a * b * c).val := by
-  rcases Core.zmod2_cases a with rfl | rfl <;> rcases Core.zmod2_cases b with rfl | rfl <;>
-    simp [zmod2_val_one, hgh]
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl <;>
+    simp [CFSG.val_one2, hgh]
 
 theorem pow_val_mul_pow_val_self {g z : G} {q : ZMod 2} (hg : g * g = z ^ q.val) (a b : ZMod 2) :
     g ^ a.val * g ^ b.val = g ^ (a + b).val * z ^ (a * b * q).val := by
-  rcases Core.zmod2_cases a with rfl | rfl <;> rcases Core.zmod2_cases b with rfl | rfl <;>
-    simp [zmod2_val_one, zmod2_one_add_one, hg]
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl <;>
+    simp [CFSG.val_one2, CFSG.one_add_one_zmod_two, hg]
 
 @[expose] def secN : (n : ℕ) → (Fin n → G) → (Fin n → ZMod 2) → G
   | 0, _, _ => 1
@@ -47,21 +40,14 @@ theorem commute_secN {z : G} : ∀ (n : ℕ) (s : Fin n → G) (v : Fin n → ZM
   | 0, _, _, _ => Commute.one_right z
   | n + 1, _, _, h => ((h 0).pow_right _).mul_right (commute_secN n _ _ fun i => h i.succ)
 
-private theorem mul_mul_comm_aux {a x t u c : G} (hx : x * t = t * x * c) (ha : a * t = t * a * u)
-    (hu : Commute u x) : a * x * t = t * (a * x) * (u * c) := by
-  calc a * x * t = a * (t * x * c) := by rw [mul_assoc, hx]
-    _ = a * t * x * c := by simp only [mul_assoc]
-    _ = t * a * (u * x) * c := by rw [ha]; simp only [mul_assoc]
-    _ = t * (a * x) * (u * c) := by rw [hu.eq]; simp only [mul_assoc]
-
 theorem secN_mul_comm {z : G} (hz : z * z = 1) (t : G) :
     ∀ (n : ℕ) (s : Fin n → G) (v C : Fin n → ZMod 2), (∀ i, Commute z (s i)) →
       (∀ i, s i ^ (v i).val * t = t * s i ^ (v i).val * z ^ (C i).val) →
       secN n s v * t = t * secN n s v * z ^ (∑ i, C i).val
   | 0, _, _, _, _, _ => by simp [secN]
   | n + 1, s, v, C, hzs, h => by
-    rw [secN, Fin.sum_univ_succ, pow_val_add hz]
-    exact mul_mul_comm_aux (secN_mul_comm hz t n _ _ (fun i => C i.succ) (fun i => hzs i.succ)
+    rw [secN, Fin.sum_univ_succ, zpow_val_add hz]
+    exact HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF.mul_mul_comm_aux (secN_mul_comm hz t n _ _ (fun i => C i.succ) (fun i => hzs i.succ)
       fun i => h i.succ) (h 0) ((commute_secN n _ _ fun i => hzs i.succ).pow_left _)
 
 private theorem mul_mul_mul_aux {a x b y c d e u f : G} (hx : x * b = b * x * u) (hu : Commute u y)
@@ -83,7 +69,7 @@ theorem secN_mul_secN {z : G} (hz : z * z = 1) :
     have hc : ∀ (u : Fin n → ZMod 2) (a : ZMod 2),
         Commute (z ^ a.val) (secN n (fun i => s i.succ) u) := fun u _ =>
       (commute_secN n _ u fun i => hzs i.succ).pow_left _
-    rw [secN, secN, secN, betaN, pow_val_add hz, pow_val_add hz]
+    rw [secN, secN, secN, betaN, zpow_val_add hz, zpow_val_add hz]
     exact mul_mul_mul_aux
       (secN_mul_comm hz _ n _ _ (fun i => v i.succ * w 0 * B i.succ 0) (fun i => hzs i.succ)
         fun i => pow_val_mul_pow_val (hcomm i.succ 0) _ _)

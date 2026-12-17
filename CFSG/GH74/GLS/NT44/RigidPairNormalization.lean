@@ -9,7 +9,7 @@ import CFSG.GH74.GLS.NT44.RigidCenterInclusion
 import CFSG.GH74.GLS.NT44.RigidFamily
 import CFSG.GH74.GLS.Bg.Pu5.BalABasic
 import CFSG.GH74.GLS.Stage1.Thm4.P92Basic
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
 import CFSG.GroupTheory.InversionFourSubgroup
 import CFSG.GH74.GLS.NT44.RigidPump
 import CFSG.GH74.GLS.C3.Layer1.Th2Pump
@@ -108,8 +108,8 @@ private theorem normalizes_of_rigid_pair_odd_intersection
     IsPGroup.of_card (p := 2) (G := Subgroup.zpowers v) (n := 1) (by
       rw [Nat.card_zpowers, hv2]; norm_num)
   obtain ⟨S, hS, hzS⟩ :=
-    P92.exists_sylow_ge (C := centralizer ({x} : Set G))
-      (S := Subgroup.zpowers v) hzv2 (Subgroup.zpowers_le.mpr hvCx)
+    ComponentClassification.AschbacherTheorem3.exists_isSylowOf_le (L := centralizer ({x} : Set G))
+      (R := Subgroup.zpowers v) hzv2 (Subgroup.zpowers_le.mpr hvCx)
   let W : Subgroup G := S ⊓ zStar J
   have hvS : v ∈ S := hzS (Subgroup.mem_zpowers v)
   have hNW : v ∈ Subgroup.normalizer (W : Set G) :=
@@ -425,7 +425,7 @@ theorem orbitJoinLT_le_centralizerSection {G : Type} [Group G] [Finite G] {z t :
     simp only [Subgroup.mem_subgroupOf, hx]
     exact Subgroup.mem_normalizer_iff.mp htI (x : G)
   have hconjI : conjugate (I.subgroupOf Y) s = I.subgroupOf Y :=
-    CFSG.StandardType.GGPumpup.conjugate_eq_of_mem_normalizer hnorm
+    ComponentClassification.UnbalancedLayer.conjugate_eq_of_mem_normalizer hnorm
   have key : ∀ B : Subgroup Y, CFSG.IsPComponent 2 B → B ≠ I.subgroupOf Y →
       B ≤ (centralizerSection I (pPrimeCoreOf 2 I)).subgroupOf Y := by
     intro B hB hBne
@@ -451,15 +451,15 @@ theorem orbitJoinLT_le_centralizerSection {G : Type} [Group G] [Finite G] {z t :
     (centralizerSection I (pPrimeCoreOf 2 I)).subgroupOf Y
   refine CFSG.StandardType.GGPumpup.orbitJoinLT_le (A := A) (x := s) (n := 2) fun i hi => ?_
   interval_cases i
-  · rw [pow_zero, CFSG.ComponentClassification.UnbalancedLayer.conjugate_one]
+  · rw [pow_zero, ComponentClassification.LiteratureLocal.conjugate_one']
     exact key A hA (Ne.symm hne)
   · rw [pow_one]
     refine key (conjugate A s)
       (CFSG.ComponentClassification.UnbalancedLayer.isPComponent_conjugate hA s) ?_
     intro h
     have hAs : conjugate (conjugate A s) s = A := by
-      rw [CFSG.ComponentClassification.UnbalancedLayer.conjugate_conjugate, hss,
-        CFSG.ComponentClassification.UnbalancedLayer.conjugate_one]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hss,
+        ComponentClassification.LiteratureLocal.conjugate_one']
     have heq : conjugate (conjugate A s) s = conjugate (I.subgroupOf Y) s := by rw [h]
     rw [hAs, hconjI] at heq
     exact hne heq.symm

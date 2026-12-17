@@ -96,7 +96,7 @@ theorem b2NoncentralTable_proved :
       (((alternatingGroup (Fin n)).subtype.comp eA.toMonoidHom).comp
         (((QuotientGroup.mk' (center ↥L)).comp (Subgroup.inclusion hΛL)).comp e.symm.toMonoidHom))
       (Subtype.val_injective.comp (eA.injective.comp (hinj.comp e.symm.injective)))
-  · obtain ⟨-, K, _, _, hcardK, ⟨eP⟩⟩ := stated_of_lieModel_PSL hL34
+  · obtain ⟨-, K, _, _, hcardK, ⟨eP⟩⟩ := BProg.B2.T4.T4OutCore.stated_PSL hL34
     have hZ4 : ∀ z : ↥(center ↥L), z ^ 4 = 1 := by
       intro z
       rw [← hexp]

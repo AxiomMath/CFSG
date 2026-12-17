@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Step452
 public import CFSG.RankThree.PartTwo.KFacts.KS44Multiplier
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44Basic
 import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.Open.LocalVocabulary_7
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
 
 public section
 
@@ -23,7 +25,7 @@ theorem isPGroup_two_aschbacherSolvableCore (hmult : KFacts.L34CenterThreePrimeT
     IsPGroup 2 (aschbacherSolvableCore 3 L) := by
   set O := CFSG.pCore 2 L with hO
   have hOn : O.Normal := CFSG.pCore_normal
-  have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := isSimpleGroup_projSL
+  have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) := Sec20.isSimpleGroup_projSL_three_galois_four
   have : IsSimpleGroup (L ⧸ K) := ψ.isSimpleGroup
   have hOK : O ≤ K := Census.pCore_le 2
   set χ : L ⧸ O →* projSL 3 (GaloisField 2 2) :=
@@ -196,13 +198,6 @@ theorem inf_le_normalizer_inf {Q H : Subgroup G}
   simp only [Subgroup.mem_inf]
   rw [h1, h2]
 
-omit [Finite G] in
-theorem le_normalizer_pCoreOf (H : Subgroup G) :
-    H ≤ Subgroup.normalizer ((CFSG.Open.pCoreOf 2 H : Subgroup G) : Set G) := by
-  have := CFSG.LieType.BorelTits.pCore_characteristic (G := H) 2
-  exact Subgroup.le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.Open.pCore 2 H))
-
 theorem isPGroup_two_inf_of_quotient {Q L : Subgroup G} (hQ3 : ¬ 3 ∣ Nat.card Q)
     [(centralizerStar Q L).Normal] (hQC : IsPGroup 2 (Q ⧸ centralizerStar Q L))
     (hZ3 : Nat.card (Subgroup.center (L.map (starQuot G))) ∣ 3)
@@ -370,7 +365,7 @@ theorem Ctx444.mem_scriptH₀_of_sylow (h434 : Item4_34Sec) (h45 : Item4_5)
     rintro _ ⟨l, hl, rfl⟩
     have hcO : s * l * s⁻¹ * l⁻¹ ∈ CFSG.Open.pCoreOf 2 H := by
       have h1 : l * s⁻¹ * l⁻¹ ∈ CFSG.Open.pCoreOf 2 H :=
-        (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf H (hLH hl)) _).mp
+        (Subgroup.mem_normalizer_iff.mp (AGLEmbeddingD2.le_normalizer_twoCore H (hLH hl)) _).mp
           (inv_mem (hS'O hs))
       have h2 := mul_mem (hS'O hs) h1
       simpa [mul_assoc] using h2
@@ -381,7 +376,7 @@ theorem Ctx444.mem_scriptH₀_of_sylow (h434 : Item4_34Sec) (h45 : Item4_5)
       rw [Subgroup.mem_normalizer_iff]
       intro z
       simp only [Subgroup.mem_inf]
-      rw [Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf H (hLH hx)) z,
+      rw [Subgroup.mem_normalizer_iff.mp (AGLEmbeddingD2.le_normalizer_twoCore H (hLH hx)) z,
         Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hx) z]
     have hcθ : s * l * s⁻¹ * l⁻¹ ∈ inSubgroup (aschbacherSolvableCore 3) L :=
       le_inSubgroup_aschbacherSolvableCore_of_isPGroup_two inf_le_right hn

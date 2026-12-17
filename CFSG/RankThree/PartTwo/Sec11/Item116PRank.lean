@@ -10,11 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec11.Item116PRank
 
 open CFSG
 
-theorem isElemAbelian_map_hom {H K : Type*} [Group H] [Group K] {p : ℕ} (f : H →* K)
-    {E : Subgroup H} (hE : CFSG.Assembly.IsElemAbelian p E) :
-    CFSG.Assembly.IsElemAbelian p (E.map f) := by
-  exact CFSG.Open.IsElemAbelian.map hE f
-
 theorem exists_pSubgroup_le_normalizer_sylow {X : Type*} [Group X] [Finite X] {N : Subgroup X}
     [N.Normal] {q p : ℕ} [Fact q.Prime] [Fact p.Prime] (S : Sylow q N)
     (Pbar : Subgroup (X ⧸ N)) (hP : IsPGroup p Pbar) :
@@ -89,7 +84,7 @@ theorem exists_three_generators_of_even_normal (hB : KFacts.BlackburnRankTwo)
       rw [hE'def, Subgroup.card_map_of_injective C.subtype_injective,
         Subgroup.card_map_of_injective P.subtype_injective]
     have hE' : CFSG.Assembly.IsElemAbelian p E' :=
-      isElemAbelian_map_hom _ (isElemAbelian_map_hom _ hE)
+      StandardType.ExcFrames.isElemAbelian_map_frame _ (StandardType.ExcFrames.isElemAbelian_map_frame _ hE)
     obtain ⟨k, hk⟩ := (show IsPGroup p E' from fun x =>
       ⟨1, by rw [pow_one]; exact Subtype.ext (hE'.2 x x.2)⟩).exists_card_eq
     have hk2 : k ≤ 2 := by

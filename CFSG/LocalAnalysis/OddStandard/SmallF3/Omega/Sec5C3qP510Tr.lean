@@ -14,17 +14,7 @@ open Subgroup CFSG.Blueprint
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z r ρ : G}
   {B A : Subgroup G} {φ : (Fin 6 → ZMod 2) → G}
 
-private lemma sec5p510_permVec_single (σ : Equiv.Perm (Fin 6)) (i : Fin 6) :
-    permVec σ (Pi.single i (1 : ZMod 2)) = Pi.single (σ i) 1 := by
-  funext j
-  rw [permVec, Function.comp_apply]
-  by_cases h : σ.symm j = i
-  · have hj : j = σ i := (Equiv.symm_apply_eq σ).mp h
-    rw [h, Pi.single_eq_same, hj, Pi.single_eq_same]
-  · have hj : j ≠ σ i := fun hh => h (by rw [hh, Equiv.symm_apply_apply])
-    rw [Pi.single_eq_of_ne h, Pi.single_eq_of_ne hj]
-
-private lemma sec5p510_weight_one_eq_single {v : Fin 6 → ZMod 2} (hv : vecWeight v = 1) :
+public lemma sec5p510_weight_one_eq_single {v : Fin 6 → ZMod 2} (hv : vecWeight v = 1) :
     ∃ i : Fin 6, v = Pi.single i 1 := by
   revert v
   decide +kernel
@@ -83,9 +73,9 @@ private theorem sec5p510_W1_two_trans_aux (h : Sec510Ctx G t L S z r ρ B A φ)
     simpa [Subgroup.smul_def] using hσj
   obtain ⟨a, ha, ha_act⟩ := h.model.perm.2.2.2.2 σ σ.2
   have hperm_i : permVec (σ : Equiv.Perm (Fin 6)) (Pi.single i 1) = Pi.single i' 1 := by
-    rw [sec5p510_permVec_single, hσi']
+    rw [sec5c_permVec_single, hσi']
   have hperm_j : permVec (σ : Equiv.Perm (Fin 6)) (Pi.single j 1) = Pi.single j' 1 := by
-    rw [sec5p510_permVec_single, hσj']
+    rw [sec5c_permVec_single, hσj']
   refine ⟨a, ha, ?_, ?_, ?_⟩
   · rw [ha_act (Pi.single i 1) trivial, hperm_i]
   · rw [ha_act (Pi.single j 1) trivial, hperm_j]

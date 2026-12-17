@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.AschTight.S1916Omega
 public import CFSG.ClassicalInvolution.Asc77.AscS24BQ
 public import CFSG.ClassicalInvolution.Asc77.AscT7CSetup25
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,17 +18,6 @@ variable {G : Type} [Group G]
 
 @[expose] def InnerOn (y : G) (Q : Subgroup G) : Prop :=
   ∃ q ∈ Q, ∀ v ∈ Q, y * v * y⁻¹ = q * v * q⁻¹
-
-theorem isPGroup_zpowers_of_mul_self [Finite G] {y : G} (h : y * y = 1) :
-    IsPGroup 2 ↥(Subgroup.zpowers y) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [IsPGroup.iff_card, Nat.card_zpowers]
-  have h2 : orderOf y ∣ 2 ^ 1 := orderOf_dvd_of_pow_eq_one (by rw [pow_one, pow_two]; exact h)
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  exact ⟨j, hj⟩
-
-theorem orderOf_conj' (h x : G) : orderOf (h * x * h⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq h (show h * x = h * x * h⁻¹ * h by group)).symm
 
 theorem inv_conj_zpow_mem {x y : G} (hyx : y * x * y⁻¹ = x ∨ y * x * y⁻¹ = x⁻¹) (j : ℤ) :
     y⁻¹ * x ^ j * y ∈ Subgroup.zpowers x := by
@@ -211,8 +201,8 @@ theorem innerOn_of_commute [Finite G] {L Q : Subgroup G} (hQL : IsSylow2In Q L)
     (hyy : y * y = 1) {b : G} (hbL : b ∈ L) (hb : orderOf b = 4) (hyb : y * b = b * y) :
     InnerOn y Q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hb2 : IsPGroup 2 ↥(Subgroup.zpowers b) := T7A.isPGroup_zpowers_of_orderOf_four hb
-  have hy2 : IsPGroup 2 ↥(Subgroup.zpowers y) := isPGroup_zpowers_of_mul_self hyy
+  have hb2 : IsPGroup 2 ↥(Subgroup.zpowers b) := isPGroup_zpowers_of_orderOf_four hb
+  have hy2 : IsPGroup 2 ↥(Subgroup.zpowers y) := isPGroup_two_zpowers_of_sq hyy
   have hbN : Subgroup.zpowers b ≤
       Subgroup.normalizer ((Subgroup.zpowers y : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_le]
@@ -278,7 +268,7 @@ theorem innerOn_of_commute [Finite G] {L Q : Subgroup G} (hQL : IsSylow2In Q L)
   have hH₁L : H₁ ≤ L := hH₁ ▸ inf_le_left
   have hH₁N : H₁ ≤ Subgroup.normalizer (Q : Set G) := hH₁ ▸ inf_le_right
   have hnH₁ : n ∈ H₁ := hH₁ ▸ (⟨hnL, hnN⟩ : n ∈ L ⊓ Subgroup.normalizer (Q : Set G))
-  have hQS : IsSylow2In Q H₁ := AschTight.S1916.IsSylow2In.of_le hQL hQH₁ hH₁L
+  have hQS : IsSylow2In Q H₁ := T8.isSylow2In_of_le_of_le hQL hQH₁ hH₁L
   have hNn : (Q.subgroupOf H₁).Normal := ⟨fun a ha g => by
     rw [Subgroup.mem_subgroupOf] at ha ⊢
     simpa using (Subgroup.mem_normalizer_iff.mp (hH₁N g.2) a).mp ha⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainAbelCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1N
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainTransfer
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -120,10 +121,6 @@ theorem closeY_mem (T : Array (Array ℕ)) {y : ℕ} (hy : y < 64) (hT : tabGet 
   refine closeY_mono T y n ?_
   rw [Nat.testBit_or, Bool.or_eq_true]
   exact Or.inr ((testBit_imgMask T m y y).2 ⟨hy, 0, by norm_num, hm, hT⟩)
-
-theorem testBit_one_iff (a : ℕ) : (1 : ℕ).testBit a = true ↔ a = 0 := by
-  rw [show (1 : ℕ) = 2 ^ 0 from rfl, Nat.testBit_two_pow]
-  simp [eq_comm]
 
 variable (ε : Eps)
 
@@ -414,7 +411,7 @@ theorem relIndex_U_TH {t : G} (hS : Setup ε t L U Q P a ψ p) :
     U.relIndex (U ⊔ zpowers t) = 2 := by
   have htU : t ∉ U := fun h => hS.shape.not_mem (hS.rad.U_le_L h)
   rw [relIndex_eq_two_iff]
-  refine ⟨t, mem_sup_right (mem_zpowers t), fun b hb => ?_⟩
+  refine ⟨t, Subgroup.mem_sup_right (mem_zpowers t), fun b hb => ?_⟩
   obtain ⟨y, hy, rfl | rfl⟩ := (hS.shape.mem_sup_iff hS.rad.U_le_L).1 hb
   · exact Or.inr ⟨hy, fun h => htU (by simpa using mul_mem (inv_mem hy) h)⟩
   · refine Or.inl ⟨by rw [mul_assoc, hS.shape.mul_self, mul_one]; exact hy, fun h => htU ?_⟩

@@ -6,6 +6,7 @@ import CFSG.Certificates.Kernel.GMS78RuP.Basic
 import CFSG.Certificates.Kernel.GMS78RuS17.Basic
 import CFSG.Certificates.Kernel.GMS78RuS17.Key
 import CFSG.Certificates.Kernel.GMS78RuS17.Facts
+import CFSG.Init.Prelude
 
 public section
 
@@ -57,7 +58,7 @@ private theorem pair_step {gA : Array (Fin 8)} {dA : Array (Nat × Fin 8)} {dct 
         ((Gen.key17G gA dA dct ε u).2.2.2.2.1 != (Gen.key17G gA dA dct ε v).2.2.2.2.2 ||
           (Gen.key17G gA dA dct ε u).2.2.2.2.2 != (Gen.key17G gA dA dct ε v).2.2.2.2.1)) =
     true := by
-  simp only [P117.orB_eq, P117.andB_eq, P117.notB_eq, P117.beq_eq, shr10, a1, a2, a3, a4, b1, b2,
+  simp only [HeAutK.oB_eq, CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, P117.beq_eq, shr10, a1, a2, a3, a4, b1, b2,
     b3, b4] at h
   simp only [Gen.key17G]
   have hx' : inX17 u = false := by simpa using hx
@@ -90,7 +91,7 @@ theorem check17_of (gA : Array (Fin 8)) (dA : Array (Nat × Fin 8)) (dct : List 
   have _ := hT
   generalize hm : mul17K GT DPR LIN DM DO = m at *
   unfold kFin17 at hF
-  rw [P117.andB_iff, P117.andB_iff] at hF
+  rw [SortTree.andB_true_iff, SortTree.andB_true_iff] at hF
   obtain ⟨-, hc, hp⟩ := hF
   rw [allN_iff] at hc
   rw [sAllPairs_iff] at hp
@@ -117,7 +118,7 @@ theorem check17_of (gA : Array (Fin 8)) (dA : Array (Nat × Fin 8)) (dct : List 
     rw [← hI'] at hv
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 hv
     have hpij := hp i hi j hj
-    rw [getD_eq' _ _ hi, getD_eq' _ _ hj] at hpij
+    rw [NG.getD_of_lt _ _ hi, NG.getD_of_lt _ _ hj] at hpij
     have hlt : ∀ x ∈ INVL, x < 8192 := by
       intro x hx
       rw [hI'] at hx
@@ -126,8 +127,8 @@ theorem check17_of (gA : Array (Fin 8)) (dA : Array (Nat × Fin 8)) (dct : List 
     have hCi := hC i hi
     have hKj := hK j hj
     have hCj := hC j hj
-    rw [getD_eq' _ _ hi] at hKi hCi
-    rw [getD_eq' _ _ hj] at hKj hCj
+    rw [NG.getD_of_lt _ _ hi] at hKi hCi
+    rw [NG.getD_of_lt _ _ hj] at hKj hCj
     obtain ⟨a1, a2, a3, a4, a5⟩ := keyfacts hEq hLt hc' (hlt _ hu) hKi hCi
     obtain ⟨b1, b2, b3, b4, b5⟩ := keyfacts hEq hLt hc' (hlt _ hv) hKj hCj
     exact pair_step a1 a2 a3 a4 (fun hz => a5 (a4 ▸ hz)) b1 b2 b3 b4 (fun hz => b5 (b4 ▸ hz)) hpij hx

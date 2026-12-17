@@ -144,14 +144,14 @@ private lemma simple_compL
     (h : O1517bRed X p P A Y) {L : Subgroup X} (hL : CFSG.IsComponent L)
     (hLY : ¬ L ≤ Y) :
     IsSimpleGroup ↥(compL L) :=
-  CFSG.RankThree.GF2n.Stroth80.isSimpleGroup_of_center_eq_bot
+  RankThreeUC.AGL81C.isSimpleGroup_of_isComponent_center_eq_bot
     (CFSG.LocalCores.component_overgroup hL Subgroup.le_normalizer)
     (center_compL_eq_bot hKA h hL hLY)
 
 private lemma noncomm_compL {X : Type} [Group X] [Finite X] {p : ℕ} {P A Y : Subgroup X}
     (_h : O1517bRed X p P A Y) {L : Subgroup X} (hL : CFSG.IsComponent L) :
     ∃ a b : ↥(compL L), a * b ≠ b * a :=
-  CFSG.RankThree.GF2n.Stroth80.exists_noncomm_of_isComponent
+  UniquenessCase.PartTwo.s13_Layer13_component_not_commutative
     (CFSG.LocalCores.component_overgroup hL Subgroup.le_normalizer)
 
 private lemma inn_le_range {X : Type} [Group X] {L : Subgroup X} :
@@ -277,7 +277,7 @@ private lemma not_inn_le
       inf_eq_left.mpr inf_le_left] at hmap
     exact hmap
   have : IsSimpleGroup ↥L :=
-    CFSG.RankThree.GF2n.Stroth80.isSimpleGroup_of_center_eq_bot hL
+    RankThreeUC.AGL81C.isSimpleGroup_of_isComponent_center_eq_bot hL
       (O1517bRed.center_eq_bot hKA h hL hLY)
   have htop : (L ⊓ Y).subgroupOf L = ⊤ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((L ⊓ Y).subgroupOf L) with hbot | htop
@@ -460,7 +460,7 @@ private lemma isSylow_inf_preW
   refine CFSG.ABGLocalTools.isSylowOf_of_card (p := 3) inf_le_right ?_
   rw [card_inf_preW hKA h hL hLY hD, card_preW hKA h hL hLY hD, hk,
     Nat.factorization_mul (pow_ne_zero k (by norm_num))
-      (Nat.card_pos (α := ↥(compAut L).ker)).ne', Finsupp.add_apply,
+      (Nat.card_pos (α := ↥(compAut L).ker)).ne', add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     factorization_card_ker hKA h hL hLY, pow_succ]
 

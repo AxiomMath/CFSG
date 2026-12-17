@@ -9,6 +9,10 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Nonspl
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddBBridge
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddBSL2
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddOpen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,27 +30,6 @@ open scoped commutatorElement MatrixGroups
 section Generic
 
 variable {Γ G : Type*} [Group Γ] [Group G]
-
-theorem conj_apply_aut (τ : MulAut G) (a : G) :
-    MulAut.conj (τ a) = τ * MulAut.conj a * τ⁻¹ := by
-  ext z
-  show τ a * z * (τ a)⁻¹ = τ (a * τ.symm z * a⁻¹)
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
-theorem apply_eq_of_commute_conj (hZ : Subgroup.center G = ⊥) {β : MulAut G} {x : G}
-    (h : β * MulAut.conj x = MulAut.conj x * β) : β x = x := by
-  have h1 : MulAut.conj (β x) = MulAut.conj x := by
-    rw [conj_apply_aut, h, mul_assoc, mul_inv_cancel, mul_one]
-  have h2 : (β x)⁻¹ * x ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := congrArg (fun f : MulAut G => f g) h1
-    simp only [MulAut.conj_apply] at this
-    calc g * ((β x)⁻¹ * x) = (β x)⁻¹ * (β x * g * (β x)⁻¹) * x := by group
-      _ = (β x)⁻¹ * (x * g * x⁻¹) * x := by rw [this]
-      _ = (β x)⁻¹ * x * g := by group
-  rw [hZ, Subgroup.mem_bot, inv_mul_eq_one] at h2
-  exact h2
 
 theorem map_congr_eq_self {E : Subgroup (MulAut G)} {β : MulAut G}
     (h : ∀ e ∈ E, β * e = e * β) : E.map (MulAut.congr β).toMonoidHom = E := by
@@ -160,19 +143,6 @@ theorem eq_top_of_map_conj_comap (φ : Γ ≃* G) (n : Γ) {H : Subgroup G}
 
 end Generic
 
-theorem five_le_pow {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hℓ3 : ℓ ≠ 3)
-    (hf : 1 ≤ f) : 5 ≤ ℓ ^ f := by
-  have h5 : 5 ≤ ℓ := by
-    by_contra h
-    have h2 := hℓ.two_le
-    interval_cases ℓ
-    · exact hℓ2 rfl
-    · exact hℓ3 rfl
-    · norm_num at hℓ
-  calc 5 ≤ ℓ := h5
-    _ = ℓ ^ 1 := (pow_one ℓ).symm
-    _ ≤ ℓ ^ f := Nat.pow_le_pow_right hℓ.pos hf
-
 theorem exists_outer_fixed
     {K : Type} [Field K] [Finite K] (σ : K ≃+* K) (E : Subgroup (MulAut (C0 σ)))
     (x : C0 σ) (hE : CFSG.IsElementaryAbelian 3 E) (_hcard : Nat.card E = 3 ^ 2)
@@ -196,7 +166,7 @@ theorem exists_outer_fixed
   have hcomm : (⟨bet, hbetE⟩ : E) * ⟨MulAut.conj x, hcx⟩ =
       ⟨MulAut.conj x, hcx⟩ * ⟨bet, hbetE⟩ := hE.is_comm.comm _ _
   have hcomm' : bet * MulAut.conj x = MulAut.conj x * bet := congrArg Subtype.val hcomm
-  exact ⟨bet, hbetE, hbetout, hbet3, hbet1, hbetG, apply_eq_of_commute_conj hZ hcomm'⟩
+  exact ⟨bet, hbetE, hbetout, hbet3, hbet1, hbetG, fix_of_commute_conj hZ hcomm'⟩
 
 theorem exists_conj_eq_slShort
     {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
@@ -244,7 +214,7 @@ theorem longSub_le_comap
   have hZ : Subgroup.center (C0 σ) = ⊥ :=
     center_graphFixedRootGroup_eq_bot (t := TwistTag.D4) σ.surjective
   have hconj_inj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) :=
-    nf1_conj_injective hZ
+    conj_injective_of_center_bot hZ
   have hcx1 : MulAut.conj x ≠ 1 := fun hc => hx1 (hconj_inj (by rw [hc, map_one]))
   refine CFSG.LieType.SeitzGeneration.ExcWideThree.PlusTools.longSub_le_of_forall_mem
     hσ3 t hnorm _ ?_
@@ -626,15 +596,15 @@ theorem exists_lang_conj
   have hHSL : HSL t' * Matrix.SpecialLinearGroup.map σ.toRingHom (HSL t') *
       Matrix.SpecialLinearGroup.map σ.toRingHom
         (Matrix.SpecialLinearGroup.map σ.toRingHom (HSL t')) = 1 := by
-    rw [CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Nonsplit.mapSL_HSL,
-      CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Nonsplit.mapSL_HSL,
-      CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2Syl.HSL_mul',
-      CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2Syl.HSL_mul']
+    rw [LieType.Chevalley.map_HSL,
+      LieType.Chevalley.map_HSL,
+      RankThree.PartOne.HSL_mul_HSL',
+      RankThree.PartOne.HSL_mul_HSL']
     have hu : t' * Units.map σ.toMonoidHom t' *
         Units.map σ.toMonoidHom (Units.map σ.toMonoidHom t') = 1 := by
       apply Units.ext
       simpa using ht'norm
-    rw [hu, CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2Syl.HSL_one']
+    rw [hu, LieType.Chevalley.HSL_one]
   obtain ⟨g₀, hg₀⟩ := sl2_lang_general σ hσpow3 hσne1 (HSL t') hHSL
   let ĝ : C0 σ := k⁻¹ * ε₀ (slShort σ.toRingHom hσ3 g₀) * k
   have hτ'ĝ : τ' ĝ = k⁻¹ * ε₀ (slShort σ.toRingHom hσ3
@@ -694,7 +664,7 @@ theorem closing_fixed
   have hZ : Subgroup.center (C0 σ) = ⊥ :=
     center_graphFixedRootGroup_eq_bot (t := TwistTag.D4) σ.surjective
   have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) :=
-    nf1_conj_injective hZ
+    conj_injective_of_center_bot hZ
   have hcx1 : MulAut.conj x ≠ 1 := by
     intro hc
     apply hx1
@@ -709,7 +679,7 @@ theorem closing_fixed
       have h2 := congrArg (fun z => z⁻¹) hfix
       simpa using h2
   have hτ'cx : MulAut.conj x * τ' = τ' * MulAut.conj x := by
-    have h1 := conj_apply_aut τ' x
+    have h1 := conj_apply_eq τ' x
     rw [hτ'x] at h1
     calc MulAut.conj x * τ' = (τ' * MulAut.conj x * τ'⁻¹) * τ' := by rw [← h1]
       _ = τ' * MulAut.conj x := by group

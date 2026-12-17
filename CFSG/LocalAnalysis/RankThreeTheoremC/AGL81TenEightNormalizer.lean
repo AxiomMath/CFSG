@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenEightNormalizerQ
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenTenClaimOf
 import CFSG.LocalAnalysis.WeakClosure81.Eleven
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenEightComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -92,7 +93,7 @@ theorem normalizer_conj_le_of_not_normal (h31 : KFactThreeOne) (h75 : KFactSeven
       exact ⟨n, hn, by simp [MulAut.conj_apply]⟩
     have hLX : L ≤ d1PlusCore 3 N' (d1KBar 3 M N') := by
       have h1 := key 1 M.one_mem
-      rwa [TenTenClaim.map_conj_one] at h1
+      rwa [conj_map_one] at h1
     have hA : IsTwoPrimeComponent (d1PlusCore 3 N' (d1KBar 3 M N')) L :=
       IsTwoPrimeComponent.of_le hLc hLX hXM
     have hA' : IsTwoPrimeComponent (d1PlusCore 3 N' (d1KBar 3 M N'))

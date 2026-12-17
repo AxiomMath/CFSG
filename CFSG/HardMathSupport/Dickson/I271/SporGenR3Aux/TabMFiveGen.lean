@@ -16,20 +16,6 @@ open scoped commutatorElement
 
 section Inverted
 
-theorem tabMFive_quasisimple_of_simple_nonab {J : Type} [Group J] [IsSimpleGroup J]
-    (hnab : ∃ a b : J, a * b ≠ b * a) : CFSG.Open.IsQuasisimple J := by
-  have hZ : Subgroup.center J = ⊥ := center_eq_bot_of_simple_nonab hnab
-  refine ⟨?_, ((QuotientGroup.quotientMulEquivOfEq hZ).trans
-    QuotientGroup.quotientBot).isSimpleGroup⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator J) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have h1 : ⁅a, b⁆ = 1 := by
-      rw [← Subgroup.mem_bot, ← h]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    exact hab (commutatorElement_eq_one_iff_mul_comm.1 h1)
-  · exact h
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem tabMFive_shapeRkAt'_of_inverted {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -114,7 +100,7 @@ theorem tabMFive_shapeRkAt'_of_inverted {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have e1 : k ^ i * h * l * (k ^ i * h)⁻¹ = k ^ i * (h * l * h⁻¹) * (k ^ i)⁻¹ := by group
     rw [e1, hcomm i _ hmem]
     exact hmem
-  have hZ : Subgroup.center ↥H = ⊥ := center_eq_bot_of_simple_nonab hnab
+  have hZ : Subgroup.center ↥H = ⊥ := center_eq_bot_of_nonabelian hnab
   have hcentle : X ⊓ Subgroup.centralizer (H : Set G) ≤ Subgroup.zpowers k := by
     rintro c ⟨hcX, hcH⟩
     obtain ⟨i, h, hh, rfl⟩ := hdec c hcX
@@ -141,8 +127,8 @@ theorem tabMFive_shapeRkAt'_of_inverted {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hk, pow_one])
   have hcent : IsPGroup p ↥(X ⊓ Subgroup.centralizer (H : Set G)) := hKp.to_le hcentle
   have := hs
-  have hLq : CFSG.Open.IsQuasisimple ↥H := tabMFive_quasisimple_of_simple_nonab hnab
-  have hcoreH : GLAPPrimeCore p ↥H = ⊥ := glaPPrimeCore_eq_bot_of_simple hp hpH
+  have hLq : CFSG.Open.IsQuasisimple ↥H := LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab
+  have hcoreH : GLAPPrimeCore p ↥H = ⊥ := MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple hp hpH
   have hG' : Good (PSimple p H) :=
     hGood ↥H (PSimple p H) (pSimpleEquivSelf H hcoreH hZ).symm hG
   have hR' : Rk (PQuot p H) := hRk ↥H (PQuot p H) (pQuotEquivSelf H hcoreH).symm hR

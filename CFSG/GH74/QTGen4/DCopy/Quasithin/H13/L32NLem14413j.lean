@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32NLem14413j
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14413b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14413h
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -121,7 +124,7 @@ theorem Orders_F4.not_X_le_LT_F4 : ¬ X ≤ L ⊔ T := by
     rintro x ⟨hxX, hodd⟩
     obtain ⟨k, hk⟩ := L128P.exists_two_pow_mem_of_le_sup C.hyp.fsu.sylow.1
       C.s1282.hyp.hyp.normalizes hXLT hxX
-    exact Subgroup.subset_closure ⟨⟨L128P.mem_of_odd_of_two_pow_mem hodd hk, C.Y.1 hxX⟩, hodd⟩
+    exact Subgroup.subset_closure ⟨⟨mem_of_odd_of_two_pow_mem hodd hk, C.Y.1 hxX⟩, hodd⟩
   have heq : lOne L (fsuV1 T V) ⊔ X ⊔ T = T ⊔ lOne L (fsuV1 T V) := by
     rw [sup_comm T]
     exact le_antisymm (sup_le (sup_le le_sup_left (hXL1.trans le_sup_left)) le_sup_right)
@@ -129,7 +132,7 @@ theorem Orders_F4.not_X_le_LT_F4 : ¬ X ≤ L ⊔ T := by
   obtain ⟨b, hb⟩ := O.card_H2_F4
   obtain ⟨m, hm⟩ := card_of_relIndex_three O.L1_3
   obtain ⟨t, ht⟩ := C.hyp.fsu.sylow.1.exists_card_eq
-  have hsup := L32NSet14.card_sup_mul_card_inf C.T_le_normalizer_L1_F4
+  have hsup := L32A.TJ1.card_sup_mul_card_inf C.T_le_normalizer_L1_F4
   rw [ht, hm, ← heq, hb] at hsup
   have h9 : 9 ∣ 3 * 2 ^ (t + m) := by
     refine (Dvd.dvd.mul_right (by norm_num : (9 : ℕ) ∣ 36) (2 ^ b)).trans ⟨Nat.card
@@ -176,14 +179,14 @@ theorem Orders_F4.d4_F4 (h1332 : Stmt13_3_2_F4) (O : C.Orders_F4) (N : Subgroup 
       Subgroup.normalizer (N : Set G)) : N = ⊥ := by
   by_contra hne
   rw [O.inf_eq_T_F4] at hN
-  obtain ⟨M, hM, hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M, hM, hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨N, hne, C.hyp.fsu.sylow.1.to_le hN, rfl⟩ : IsTwoLocal (Subgroup.normalizer (N : Set G)))
   have hL13 := h1332 G T L C.hyp.hyp.h13 L C.hyp.hyp.h13.faithful
   have hMeq := hL13.2.1.2.2.2 M hM ((le_sup_left.trans le_sup_left).trans (hG₀.trans hle))
   have hH3L : lOne L V₂ ⊔ X ⊔ T ≤ Subgroup.normalizer (L : Set G) :=
     (le_sup_right.trans hG₀).trans (hle.trans hMeq.le)
   obtain ⟨ψ, hψs, hψk⟩ := O.hD2b
-  have hS : IsSimpleGroup SL3.S := Vol2Native.A312L.Seven.slThree_isSimple
+  have hS : IsSimpleGroup SL3.S := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hn : (L.subgroupOf (lOne L V₂ ⊔ X ⊔ T)).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer hH3L
   have : ((L.subgroupOf (lOne L V₂ ⊔ X ⊔ T)).map ψ).Normal := hn.map ψ hψs
@@ -231,9 +234,9 @@ theorem Orders_F4.isDSystemIn_F4 (h1332 : Stmt13_3_2_F4) (O : C.Orders_F4) :
     change IsSylowTwoOf ((L ⊔ T) ⊓ (lOne L (fsuV1 T V) ⊔ X ⊔ T) ⊓ (lOne L V₂ ⊔ X ⊔ T)) _
     rw [hT']
     fin_cases i
-    · exact isSylowTwoOf_of_quasithinIsSylowTwo C.hyp.fsu.sylow le_sup_right
-    · exact isSylowTwoOf_of_quasithinIsSylowTwo C.hyp.fsu.sylow le_sup_right
-    · exact isSylowTwoOf_of_quasithinIsSylowTwo C.hyp.fsu.sylow le_sup_right
+    · exact isSylowTwoOf_of_isSylowTwo C.hyp.fsu.sylow le_sup_right
+    · exact isSylowTwoOf_of_isSylowTwo C.hyp.fsu.sylow le_sup_right
+    · exact isSylowTwoOf_of_isSylowTwo C.hyp.fsu.sylow le_sup_right
   · intro i j hij
     change _ ≠ (L ⊔ T) ⊓ (lOne L (fsuV1 T V) ⊔ X ⊔ T) ⊓ (lOne L V₂ ⊔ X ⊔ T)
     rw [hT']

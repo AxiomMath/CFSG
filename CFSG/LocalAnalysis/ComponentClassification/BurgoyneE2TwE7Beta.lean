@@ -48,7 +48,7 @@ theorem wordElt_e7Word2_1_e7Beta0 : ToralSign.wordElt .E7 e7Word2_1 • e7Beta0 
   have h1 : e7Certificate.root 52 = e7Beta0 := by decide +kernel
   have h2 : applyWordIdx e7Certificate e7Word2_1 52 = 63 := by decide +kernel
   have h3 : e7Certificate.root 63 = -e7Beta0 := by decide +kernel
-  obtain ⟨-, he⟩ := applyWordIdx_spec e7Certificate_check e7Word2_1 (k := 52) (by decide +kernel)
+  obtain ⟨-, he⟩ := applyWordIdx_spec CertificateChecks.Batch113.e7Certificate_check e7Word2_1 (k := 52) (by decide +kernel)
   rw [h2, h3, h1] at he
   exact he.symm
 
@@ -136,7 +136,7 @@ theorem exists_conj_rootSL2_e7Beta0 (hL : ringChar L ≠ 2) {y : ModGL .E7 L}
   have hρ : ∀ B, rootSL2 .E7 L e7Beta0 B = W * simpleRootSL2 .E7 L (e7Node 1) B * W⁻¹ :=
     fun B => by rw [rootSL2_apply, pinnedData_e7Beta0]
   have hd : simpleRootSL2 .E7 L (e7Node 1) (-1) = rootDiagUnit .E7 (signTuple .E7 L (e7Node 1)) :=
-    by rw [neg_one_eq_HSL_neg_one, simpleRootSL2_HSL, torusElt_neg_one_eq]
+    by rw [ClassicalInvolution.Balance.Bootstrap.neg_one_eq_HSL, simpleRootSL2_HSL, torusElt_neg_one_eq]
   set y' := W⁻¹ * y * W with hy'
   have hy'G : y' ∈ adjointGroup .E7 L := mul_mem (mul_mem (inv_mem hWG) hy) hWG
   have hyt' := hyt

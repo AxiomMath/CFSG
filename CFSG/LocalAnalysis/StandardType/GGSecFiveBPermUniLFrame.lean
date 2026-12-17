@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 public import CFSG.LocalAnalysis.StandardType.GGSignedCoordBlocks
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermSpLFrameAlign
 import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -28,56 +29,6 @@ open CFSG.Assembly CFSG.ClassicalGroups.UnitaryFlag Matrix
       (D : Matrix (Fin n) (Fin n) K) = diagonal (fun k => ((χ (eta b (π k)) : Kˣ) : K)) ∧
         ∀ s : ↥(unitarySU 2 f K n), (b : G) * σ s * (b : G)⁻¹ = σ (LineU.conjN D hD s)
 
-private theorem ulf_exists_perm_of_mem_aPermutationFull {n p : ℕ}
-    {a : MulAut (Fin n → Multiplicative (ZMod p))} (ha : a ∈ aPermutationFull n p) :
-    ∃ τ : Equiv.Perm (Fin n), a = SpCoord.permAut τ := by
-  induction ha using Subgroup.closure_induction with
-  | mem a ha =>
-    obtain ⟨i, j, -, rfl⟩ := ha
-    exact ⟨Equiv.swap i j, rfl⟩
-  | one => exact ⟨1, by ext f k; rfl⟩
-  | mul a b _ _ iha ihb =>
-    obtain ⟨σ, rfl⟩ := iha
-    obtain ⟨τ, rfl⟩ := ihb
-    exact ⟨σ * τ, by ext f k; rfl⟩
-  | inv a _ iha =>
-    obtain ⟨σ, rfl⟩ := iha
-    exact ⟨σ⁻¹, by ext f k; rfl⟩
-
-private theorem ulf_ggAutomizer_fix {G : Type} [Group G] {Bs X : Subgroup G} {a : MulAut ↥Bs}
-    (ha : a ∈ ggAutomizer X Bs) (c : ↥Bs) (hc : (c : G) ∈ Subgroup.centralizer (X : Set G)) :
-    a c = c := by
-  have hle : ggAutomizer X Bs ≤ MulAction.stabilizer (MulAut ↥Bs) c := by
-    refine (Subgroup.closure_le _).2 ?_
-    rintro a ⟨g, hgX, -, hg⟩
-    rw [SetLike.mem_coe, MulAction.mem_stabilizer_iff, MulAut.smul_def]
-    apply Subtype.ext
-    rw [hg c, Subgroup.mem_centralizer_iff.mp hc g hgX, mul_inv_cancel_right]
-  exact MulAction.mem_stabilizer_iff.mp (hle ha)
-
-private theorem ulf_eta_const {G : Type} [Group G] {p : ℕ} {Bs X : Subgroup G} {n : ℕ}
-    (eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod p)))
-    (hA : (ggAutomizer X Bs).map (MulAut.congr eta).toMonoidHom = aPermutationFull n p)
-    (c : ↥Bs) (hc : (c : G) ∈ Subgroup.centralizer (X : Set G)) (k k' : Fin n) :
-    eta c k = eta c k' := by
-  by_cases hkk : k = k'
-  · rw [hkk]
-  have hmem : SpCoord.permAut (p := p) (Equiv.swap k k') ∈ aPermutationFull n p :=
-    Subgroup.subset_closure ⟨k, k', hkk, rfl⟩
-  rw [← hA] at hmem
-  obtain ⟨a, ha, hae⟩ := Subgroup.mem_map.mp hmem
-  have h1 : (MulAut.congr eta a) (eta c) = eta c := by
-    change eta (a (eta.symm (eta c))) = eta c
-    rw [MulEquiv.symm_apply_apply, ulf_ggAutomizer_fix ha c hc]
-  have h3 : SpCoord.permAut (p := p) (Equiv.swap k k') (eta c) = eta c := by
-    have h4 := congrArg (fun φ : MulAut _ => φ (eta c)) hae
-    rw [← h4]
-    exact h1
-  have h2 := congrFun h3 k
-  rw [SpCoord.permAut_apply, Function.comp_apply, Equiv.Perm.inv_def, Equiv.symm_swap,
-    Equiv.swap_apply_left] at h2
-  exact h2.symm
-
 theorem card_inf_centralizer_le_of_aPermutationFull {G : Type} [Group G] {p n : ℕ} [NeZero p]
     {Bs X : Subgroup G} (hn : 0 < n)
     (eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod p)))
@@ -91,8 +42,8 @@ theorem card_inf_centralizer_le_of_aPermutationFull {G : Type} [Group G] {p n : 
     change eta ⟨(a : G), a.2.1⟩ k0 = eta ⟨(b : G), b.2.1⟩ k0 at hab
     have hcoords : eta ⟨(a : G), a.2.1⟩ = eta ⟨(b : G), b.2.1⟩ := by
       funext k
-      exact (ulf_eta_const eta hA ⟨(a : G), a.2.1⟩ a.2.2 k k0).trans
-        (hab.trans (ulf_eta_const eta hA ⟨(b : G), b.2.1⟩ b.2.2 k k0).symm)
+      exact (LFrameCore.lfc_eta_const eta hA ⟨(a : G), a.2.1⟩ a.2.2 k k0).trans
+        (hab.trans (LFrameCore.lfc_eta_const eta hA ⟨(b : G), b.2.1⟩ b.2.2 k k0).symm)
     exact Subtype.ext (congrArg (fun c : ↥Bs => (c : G)) (eta.injective hcoords))
   calc
     Nat.card ↥(Bs ⊓ Subgroup.centralizer (X : Set G)) ≤
@@ -109,11 +60,6 @@ private noncomputable def ulfExp (a : ZMod p) : Fˣ :=
 
 private noncomputable def ulfLog (z : Fˣ) : ZMod p :=
   if hz : z ∈ Subgroup.zpowers ζ then hζ.zmodEquivZPowers.symm (Additive.ofMul ⟨z, hz⟩) else 0
-
-include hζ in
-private theorem ulf_mem_zpowers {z : Fˣ} (hz : z ^ p = 1) : z ∈ Subgroup.zpowers ζ := by
-  rw [hζ.zpowers_eq]
-  exact (mem_rootsOfUnity p z).mpr hz
 
 omit [NeZero p] in
 private theorem ulfExp_add (a b : ZMod p) : ulfExp hζ (a + b) = ulfExp hζ a * ulfExp hζ b := by
@@ -140,7 +86,7 @@ private theorem ulfExp_injective : Function.Injective (ulfExp hζ) := by
   exact Subtype.ext h
 
 private theorem ulfExp_ulfLog {z : Fˣ} (hz : z ^ p = 1) : ulfExp hζ (ulfLog hζ z) = z := by
-  have hm := ulf_mem_zpowers hζ hz
+  have hm := lfc_mem_zpowers hζ hz
   unfold ulfLog
   rw [dite_eq_left hm]
   unfold ulfExp
@@ -323,7 +269,7 @@ theorem exists_uniLFrame_of_model {G : Type} [Group G] [Finite G] {p : ℕ} (hp 
     have hc : ((Ev v : ↥Bs) : G) ∈ Subgroup.centralizer (X : Set G) :=
       (ggGamma_eq_one_iff X hN (Ev v)).mp hγ
     refine ⟨v h0, fun k => ?_⟩
-    rw [← hEta_Ev v k, ← hEta_Ev v h0, ulf_eta_const eta hA (Ev v) hc k h0]
+    rw [← hEta_Ev v k, ← hEta_Ev v h0, LFrameCore.lfc_eta_const eta hA (Ev v) hc k h0]
   have hsurj : ∀ y : Fin n → ZMod p, ∃ v s, ∀ k, y k = M v k + s := by
     let constAddHom : ZMod p →+ (Fin n → ZMod p) :=
       { toFun := fun s _ => s

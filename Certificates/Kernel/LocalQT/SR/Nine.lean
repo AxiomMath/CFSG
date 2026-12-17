@@ -8,7 +8,6 @@ public import CFSG.Open.Defs
 import CFSG.Adapters.ProjectiveSpecialLinear
 meta import CFSG.CGT.Timmesfeld75.L2Pair
 meta import CFSG.CGT.Timmesfeld75.ListWCBasic
-meta import CFSG.ClassicalGroups
 meta import CFSG.LieType.BorelTits.CompleteFlag
 meta import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingAction
 meta import CFSG.LocalAnalysis.ComponentClassification.BlockMutualRanks
@@ -32,6 +31,10 @@ meta import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF2
 meta import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsFp
 meta import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 meta import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
+meta import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+meta import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+meta import CFSG.ClassicalGroups.Symplectic.Model
+meta import CFSG.ClassicalGroups.Symplectic.Perfect
 
 set_option maxRecDepth 100000
 

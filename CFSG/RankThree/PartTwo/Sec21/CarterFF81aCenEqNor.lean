@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.CarterFF81aNorMono
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public section
 
@@ -59,7 +60,7 @@ theorem FF81Hyp.cen_tau_iff_nor_line (h : FF81Hyp b L)
       apply hbB_ne
       have h := congrArg (fun y => σ⁻¹ y) h1
       simpa using h
-    rcases eq_or_eq_inv_of_mem_zpowers (b := bB) horderB hσb_mem hσb_ne with hfix | hinv'
+    rcases eq_or_eq_inv_of_orderOf_three (y := bB) horderB hσb_mem hσb_ne with hfix | hinv'
     · exact Or.inl hfix
     · exact Or.inr hinv'
   ·

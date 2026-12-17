@@ -28,3 +28,16 @@ theorem twoRank_subgroup_le {G : Type*} [Group G] [Finite G] (subgroup : Subgrou
   exact le_twoRank_of_injective subgroup.subtype Subtype.val_injective
 
 end CFSG.TwoRankLowerBound.Helpers
+
+end
+
+namespace CFSG.LieType.Chevalley
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecA
+open CFSG.Open
+open scoped Matrix
+variable {G : Type} [Group G]
+
+end CFSG.Quasithin.Vol2.Ch11.SecA

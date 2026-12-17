@@ -9,6 +9,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocal
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34SporAux.BM2DownM
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4Rank4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPF4Small
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -23,7 +24,7 @@ theorem lThreeFourComponentFacts_of_rank4_only
     CFSG.Yardstones.M67c2c3e09a6b.LThreeFourComponentFacts :=
   lThreeFourComponentFacts_of_residuals
     (CFSG.HardMathSupport.Dickson.Sec6.BM.sporL3DownInner_B_of_leaf
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group (Dickson.Sec6.BM.b3BLeaf_of_rep
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group (Dickson.Sec6.BM.b3BLeaf_of_rep
           CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocal.bThreeB_seven_free))
     CFSG.HardMathSupport.Dickson.Sec6.BM2.sporL3DownInner_M_holds
     (LieComp.trialityOddA2Comps_of_toral LieComp.TriA2.a2PlusComps_holds

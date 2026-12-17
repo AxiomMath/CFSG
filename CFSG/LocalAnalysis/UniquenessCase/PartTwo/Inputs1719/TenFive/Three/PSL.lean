@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.PSLPair
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.PSLFrame
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Invol.PSL
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -103,7 +104,7 @@ theorem involAt_PSL : InvolAt .PSL := by
   intro S _ _ n _ _ hS
   obtain ⟨-, -, -, -, h23⟩ := hS.admissible
   obtain ⟨K, _, _, hKcard, ⟨φ⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hS
+    ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hS
   have hK : Nat.card K = 3 := by rw [hKcard, pow_one]
   have hn2 : 2 ≤ n := hS.admissible.2.2.1
   rcases Nat.lt_or_ge n 4 with h4 | h4

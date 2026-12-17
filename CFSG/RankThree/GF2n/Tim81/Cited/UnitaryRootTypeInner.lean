@@ -60,7 +60,6 @@ public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -79,8 +78,6 @@ public import CFSG.Quasithin.Background.FFC4Tr2
 public import CFSG.Quasithin.Background.HMathieuStatements
 public import CFSG.Quasithin.Background.SmithB42Sp4Real
 public import CFSG.Quasithin.Background.SmithB51LnRealB
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.H13.StatementsL6
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
@@ -101,13 +98,14 @@ public import CFSG.RankThree.GF2n.Tim81.Recog.L2Gen
 public import CFSG.RankThree.GF2n.Tim81.Sec4.Sec41Split
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.StronglyEmbedded
-public import Certificates.Certificate8026Base
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import CFSG.CharacterTheory.Semidihedral.OddFieldLift
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSUFieldOddCore
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryDescent
 import CFSG.Walter.JRFacts
+public import Certificates.Certificate7014
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 
@@ -158,7 +156,7 @@ private theorem W_data {F : Type} [Field F] [Finite F] [CharP F 2] {σ : F ≃+*
   obtain ⟨hW2, hsq⟩ := SUTrans.isPGroup_and_mul_self_eq_one_of_conjSubgroup_mem hσ hΔ hWΔ
   obtain ⟨k, hk⟩ := hWΔ
   refine ⟨?_, hW2, hsq⟩
-  rw [← CFSG.CGT.Timmesfeld75.card_conjSubgroup k W]
+  rw [← Stroth80.natCard_conjSubgroup k W]
   exact (SUTrans.natCard_of_mem hσ hN hΔ hker hk).trans hcard
 
 private theorem exists_involution_lift {F : Type} [Field F] [Finite F] [CharP F 2]
@@ -508,7 +506,7 @@ theorem IsSUImage.le_of_isRootTypeTI {K : Type} [Group K] [Finite K] {X₀ : Sub
   let σ : F ≃+* F := unitaryInvolution F 2 f
   let hF : Nat.card F = (2 ^ f) ^ 2 := card_galoisField_two_mul hf
   let hσ : ∀ c, σ (σ c) = c := unitaryInvolution_involutive hF
-  let h : UnitaryFieldData 2 f F := RootDetectSU.unitaryFieldData_two hF hf
+  let h : UnitaryFieldData 2 f F := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hF hf
   let htr : ∀ a, σ a = a → ∃ c, c + σ c = a :=
     fun a ha => exists_add_unitaryInvolution_eq hF ha
   let hnorm : ∀ d, σ d = d → ∃ l, σ l * l = d :=

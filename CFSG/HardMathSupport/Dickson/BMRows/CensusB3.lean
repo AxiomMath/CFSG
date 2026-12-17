@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.TableCo
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.ScopeBFrontier
 public import CFSG.HardMathSupport.Timmesfeld.Proving.SporadicOuterLeTwo
 public import CFSG.HardMathSupport.Solomon.Coordinator.SporOrders
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -108,7 +110,7 @@ theorem shapeRkAt_fi22_typeThree
       QuotientGroup.quotientBot)⟩
   have hpL : 3 ∣ Nat.card ↥(cnGroup v w) := by rw [hcardH]; norm_num
   have hcore : GLAPPrimeCore 3 ↥(cnGroup v w) = ⊥ :=
-    glaPPrimeCore_eq_bot_of_simple Nat.prime_three hpL
+    LocalAnalysis.GLTheoremB.MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple Nat.prime_three hpL
   obtain ⟨eB⟩ := hBr
   have hG : IsFi22 (PSimple 3 (cnGroup v w)) :=
     ⟨(pSimpleEquivSelf (cnGroup v w) hcore hcenter).trans (eF.trans eB)⟩
@@ -178,7 +180,7 @@ theorem census_B_three
       CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds)
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group hK)
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group hK)
 
 end KGroup
 

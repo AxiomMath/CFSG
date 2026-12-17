@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Sporadic.Bridge.MonsterModels
-public import CFSG.Open.MonsterY443Finiteness
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 public import CFSG.LocalAnalysis.LargeEvenClassification.C8FourSubgroupExhaustion
 public import CFSG.LocalAnalysis.LargeEvenClassification.C8FourSubgroupRanks
@@ -14,16 +13,12 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgrou
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import CFSG.Sporadic.Fi23.StarKernel
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -38,7 +33,6 @@ public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate16005
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -77,6 +71,12 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+public import CFSG.Milestones.FAM_M_finiteness
+public import CFSG.Milestones.FAM_M_simplicity
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.LocalAnalysis.RankTwoShapes.CentralMovement
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -92,7 +92,7 @@ theorem ggSporK_card_sporadicM
     ((CFSG.Blueprint.NativeSporadic.MonsterModel.y443DerivedEquivOpen.symm.trans e).toEquiv)
   have h2 : Nat.card (TauCeti.CFSGIndex.sporadic .M).Group =
       Nat.card CFSG.Open.MonsterY443Derived := h.symm
-  rw [h2, CFSG.Open.Thm.monster_y443_derived_card]
+  rw [h2, CFSG.Milestones.fam_m_finiteness]
   norm_num [CFSG.Open.monsterOrder]
 
 end CFSG.StandardType.SporadicShape

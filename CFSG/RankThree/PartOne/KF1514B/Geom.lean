@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KF1514B.AbsThompson
 public import CFSG.RankThree.PartOne.KF1514B.Thompson
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailSubspaceCount
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 set_option linter.unusedSectionVars false
 
@@ -26,11 +27,6 @@ theorem symm_mem_of_forall (e : V ≃ₗ[K] V) (W : Submodule K V) (h : ∀ w �
   rw [← heq] at hw
   obtain ⟨u, hu, rfl⟩ := hw
   simpa using hu
-
-theorem map_eq_of_forall (e : V ≃ₗ[K] V) (W : Submodule K V) (h : ∀ w ∈ W, e w ∈ W) :
-    W.map (e : V →ₗ[K] V) = W :=
-  Submodule.eq_of_le_of_finrank_eq (Submodule.map_le_iff_le_comap.2 fun w hw => h w hw)
-    (LinearEquiv.finrank_map_eq e W)
 
 variable (W₁ W₂ W₃ : Submodule K V) (h12 : W₁ ≤ W₂) (h23 : W₂ ≤ W₃)
 

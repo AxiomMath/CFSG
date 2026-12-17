@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFLevi
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerCentralKernel
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -116,7 +117,7 @@ theorem mul_self_eq_one_of_mem_center (hF : Nat.card F = 3) {z : StatedSp n F}
     MonoidHom.mem_range] at hz
   obtain ⟨c, hc⟩ := hz
   have hcc : (c : F) * c = 1 := by
-    rcases Q3MFOD.cases_of_card_three hF (c : F) with h | h | h
+    rcases eq_zero_or_one_or_neg_one hF (c : F) with h | h | h
     · exact absurd h c.ne_zero
     · rw [h, one_mul]
     · rw [h]; ring
@@ -135,7 +136,7 @@ theorem oddCoreIn_fixed_conjSp_a₀ (hF : Nat.card F = 3) (hn : 1 ≤ n) :
     oddCoreIn (fixedSubgroup (autToCentralQuotient (StatedSp n F)
       (conjSp n F ⟨Levi.a₀GL F n, a₀_mem_gsp⟩))) = ⊥ := by
   classical
-  have h2 : (2 : F) ≠ 0 := Q3MFOD.two_ne_zero_of_card_three hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   have hZ2 := isPGroup_center_statedSp (n := n) hF
   set A₀ : gsp n F := ⟨Levi.a₀GL F n, a₀_mem_gsp⟩ with hA₀
   have hker : ((QuotientGroup.mk' (Subgroup.center (StatedSp n F))).comp (embSp F n)).ker ≤
@@ -199,7 +200,7 @@ theorem oddCoreIn_fixed_conjSp_a₀ (hF : Nat.card F = 3) (hn : 1 ≤ n) :
       have := congr_fun (congr_fun h1 ⟨0, hn⟩) ⟨0, hn⟩
       simp at this
     have hcc : c * c = 1 := by
-      rcases Q3MFOD.cases_of_card_three hF c with h | h | h
+      rcases eq_zero_or_one_or_neg_one hF c with h | h | h
       · exact absurd h hc0
       · rw [h, one_mul]
       · rw [h]; ring

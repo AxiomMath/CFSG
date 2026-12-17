@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SmallAltK
 import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 public import CFSG.Walter.Cited.OddQuotient
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -16,19 +19,10 @@ section Basic
 
 variable {N : Type*} [Group N]
 
-theorem cKind_mem_normalizer {s : N} {Lb : Subgroup N}
-    (hLs : Lb ≤ centralizer ({s} : Set N)) : s ∈ normalizer (Lb : Set N) :=
-  centralizer_le_normalizer _
-    (mem_centralizer_iff.2 fun _l hl => mem_centralizer_singleton_iff.1 (hLs hl))
-
-theorem cKind_mem_centralizer {s : N} {Lb : Subgroup N}
-    (hLs : Lb ≤ centralizer ({s} : Set N)) : s ∈ centralizer (Lb : Set N) :=
-  mem_centralizer_iff.2 fun _l hl => mem_centralizer_singleton_iff.1 (hLs hl)
-
 theorem mem_or_mul_mem_of_centralizer_le_sup {s : N} (hs2 : s * s = 1) {Lb : Subgroup N}
     (hLs : Lb ≤ centralizer ({s} : Set N)) (hCs : centralizer ({s} : Set N) ≤ Lb ⊔ zpowers s)
     {c : N} (hc : c ∈ centralizer ({s} : Set N)) : c ∈ Lb ∨ c * s ∈ Lb :=
-  CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers hs2
+  diag_mem_sup_zpowers hs2
     (cKind_mem_normalizer hLs) (hCs hc)
 
 theorem normal_subgroupOf_centralizer_of_le_sup {s : N} (hs2 : s * s = 1) {Lb : Subgroup N}
@@ -46,15 +40,6 @@ theorem normal_subgroupOf_centralizer_of_le_sup {s : N} (hs2 : s * s = 1) {Lb : 
         _ = ((c : N) * s) * x * ((c : N) * s)⁻¹ := by group
     rw [he]
     exact Lb.mul_mem (Lb.mul_mem h hx) (Lb.inv_mem h)
-
-theorem cKind_eq_one_of_mem_centralizer {Lb : Subgroup N} (hLZ : center Lb = ⊥)
-    {g : N} (hg : g ∈ Lb) (hgc : g ∈ centralizer (Lb : Set N)) : g = 1 := by
-  have hz : (⟨g, hg⟩ : Lb) ∈ center Lb := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    exact Subtype.ext ((mem_centralizer_iff.1 hgc) h h.2)
-  rw [hLZ] at hz
-  exact congrArg Subtype.val ((Subgroup.mem_bot).1 hz)
 
 theorem inf_centralizer_le_zpowers_of_le_sup {s : N} (hs2 : s * s = 1) {Lb : Subgroup N}
     (hLs : Lb ≤ centralizer ({s} : Set N)) (hLZ : center Lb = ⊥)
@@ -74,11 +59,11 @@ theorem card_sup_zpowers_le_two_mul [Finite N] {s : N} (hs2 : s * s = 1) {A : Su
     (hsN : s ∈ normalizer (A : Set N)) :
     Nat.card (A ⊔ zpowers s : Subgroup N) ≤ 2 * Nat.card A := by
   let f : A × Fin 2 → (A ⊔ zpowers s : Subgroup N) := fun p =>
-    if p.2 = 0 then ⟨p.1, mem_sup_left p.1.2⟩
-    else ⟨p.1 * s, mul_mem (mem_sup_left p.1.2) (mem_sup_right (mem_zpowers s))⟩
+    if p.2 = 0 then ⟨p.1, Subgroup.mem_sup_left p.1.2⟩
+    else ⟨p.1 * s, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right (mem_zpowers s))⟩
   have hf : Function.Surjective f := by
     rintro ⟨g, hg⟩
-    rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers hs2 hsN hg with h | h
+    rcases diag_mem_sup_zpowers hs2 hsN hg with h | h
     · exact ⟨(⟨g, h⟩, 0), by simp [f]⟩
     · refine ⟨(⟨g * s, h⟩, 1), ?_⟩
       have hs' : s * s = 1 := hs2
@@ -377,7 +362,7 @@ theorem false_of_sporadic_of_centralizer_le_sup (hspor : SporadicFixedLFourTwoIn
     exact mem_subgroupOf.mpr (hDs (mem_subgroupOf.mp hx))
   have eD := F4Pilot.subgroupOfSubgroupOfEquiv hDK hDfix
   have hD'm : LieModel ((D.subgroupOf Kc).subgroupOf (fixedSubgroup τ)) .PSL 4 2 1 :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hDm
+    LieModel.of_mulEquiv eD.symm hDm
   have hD'c : Nat.card ((D.subgroupOf Kc).subgroupOf (fixedSubgroup τ)) = Nat.card D :=
     Nat.card_congr eD.toEquiv
   have hinj : ∀ (A : Subgroup Y) (hA : ∀ x : fixedSubgroup τ, ((x : Kc) : Y) ∈ A),
@@ -417,7 +402,7 @@ theorem not_neighbourOvergroupSLmSmall_of_centralizer_le_sup (hspor : SporadicFi
         ((ComponentClassification.AssemblyBPredicates.isComponentOf_iff_open _ _).2 hD)
     have hDcomp := CentralizerComponents.isComponent_subgroupOf_inf_centralizer hDs hDc hDK.le
     exact false_of_alternating_of_centralizer_le_sup (eZ.trans φ) hsN hs hsC hDK hDs hDcomp
-      (isSimpleGroup_of_lieModel_PSL hLm) hLc hsyl hC
+      (OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hLm) hLc hsyl hC
   · exact absurd h3 (by norm_num)
   · exact false_of_sporadic_of_centralizer_le_sup hspor ⟨sp, ⟨eZ.trans φ⟩⟩ hsN hs hsC hDK.le hDs
       hLm hC
@@ -442,7 +427,7 @@ theorem neighbourOvergroupSLmField_of_centralizer_le_sup {N : Type} [Group N] [F
   have hC := centralizer_mk_le_sup_of_le_sup hs hCs
   set φ := mapOddCoreMulEquivOfCenter hLq hLZ with hφ
   have hLhm : LieModel (Lb.map (QuotientGroup.mk' (oddCore N))) .PSL 4 2 1 :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       (((QuotientGroup.quotientMulEquivOfEq hLZ).trans QuotientGroup.quotientBot).trans φ) hLm
   have hLhc : Nat.card (Lb.map (QuotientGroup.mk' (oddCore N))) = 20160 := by
     rw [← Nat.card_congr φ.toEquiv, hLc]

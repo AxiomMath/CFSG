@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.NQS13412E
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_rep_of_odd (hC137 : U3.C137StatementFiveZ)
   obtain ⟨-, -, -, -, -, -, hZV1, -⟩ := D.one_six hC137 h1332 h1228 hC58 h317 h56 he
   have hL1Z := U3.s134_L1_le_centralizer_Z h1332 hC58 h317 h56 S D.exists_inH
   have hTZ : T ≤ centralizer (quasithinOmegaOneCenter T : Set G) :=
-    le_centralizer_iff.mp ((U3.s134_Z_le_center T).trans inf_le_right)
+    le_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   rcases htype with ⟨hK3, hnat⟩ | ⟨hK6, h6 | hc⟩
   · obtain ⟨C₀⟩ := exists_l3Coords hnat
     obtain ⟨C, hCB⟩ := C₀.exists_conj_eq D.Wirr.2.2.1 (S.h13.sylow.1.to_le inf_le_left)
@@ -53,7 +54,7 @@ theorem exists_rep_of_odd (hC137 : U3.C137StatementFiveZ)
       (sup_le_sup_right hL1 T) (centralizer_Z_le_L1T S hM hZV1) (sup_le hL1Z hTZ)
       D.mem_Z_of_mem_centralizer_T (D.mem_centralizer_Z_of_fix hZW)
     exact DP.exists_of_odd stab45_le_alt (frame4_ker F) (p := a6p) a6p_mem
-      (fun γ hγ ⟨m, hm, hγm⟩ => a6_selfnorm γ hγ (U3.pow_45_of_odd' hm hγm)) hyW hyK hyL hy
+      (fun γ hγ ⟨m, hm, hγm⟩ => a6_selfnorm γ hγ (pow_45_of_odd hm hγm)) hyW hyK hyL hy
   · obtain ⟨R⟩ := exists_rawData6 D.Wirr.2.2.1 hc.2.2
     obtain ⟨F⟩ := exists_frame5 R (D.normalizer_W_le h1332) S.h13.sylow.1 D.TW
       D.isSylowTwoOf_inf
@@ -62,13 +63,13 @@ theorem exists_rep_of_odd (hC137 : U3.C137StatementFiveZ)
       (sup_le_sup_right hL1 T) (centralizer_Z_le_L1T S hM hZV1) (sup_le hL1Z hTZ)
       D.mem_Z_of_mem_centralizer_T (D.mem_centralizer_Z_of_fix hZW)
     exact DP.exists_of_odd stab45_le_alt (frame5_ker F) (p := a6p) a6p_mem
-      (fun γ hγ ⟨m, hm, hγm⟩ => a6_selfnorm γ hγ (U3.pow_45_of_odd' hm hγm)) hyW hyK hyL hy
+      (fun γ hγ ⟨m, hm, hγm⟩ => a6_selfnorm γ hγ (pow_45_of_odd hm hγm)) hyW hyK hyL hy
 
 theorem le_normalizer_of_inH (h1332 : Stmt13_3_2) {X : Subgroup G} (hX : InH T X)
     (hKX : K ≤ X) : X ≤ normalizer (K : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, ⟨-, -, -, huniq⟩, -, -⟩ := h1332 G T L S.h13 K D.Kf
-  obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨pCoreOf 2 X, hX.2, LieType.BorelTits.pCoreOf_isPGroup 2 _, rfl⟩ :
       IsTwoLocal (normalizer (pCoreOf 2 X : Set G)))
   have hXM' : X ≤ M' := (LieType.BorelTits.le_normalizer_pCoreOf 2 _).trans hM'le
@@ -88,7 +89,7 @@ theorem false_of_le (hC137 : U3.C137StatementFiveZ)
   have hV1 : Nat.card ↥(fsuV1 T V) = 4 := hZV1 ▸ hZ4
   have hL1Z := U3.s134_L1_le_centralizer_Z h1332 hC58 h317 h56 S D.exists_inH
   have hTZ : T ≤ centralizer (quasithinOmegaOneCenter T : Set G) :=
-    le_centralizer_iff.mp ((U3.s134_Z_le_center T).trans inf_le_right)
+    le_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   set L₁T := L₁Of L (fsuV1 T V) ⊔ T with hL₁T
   have hL1TZ : L₁T ≤ centralizer (quasithinOmegaOneCenter T : Set G) := sup_le hL1Z hTZ
   have hL1TM : L₁T ≤ normalizer (L : Set G) :=

@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.TwoAC.Spin
 public import Certificates.Kernel.TwoAC.Check3
 public import Certificates.Kernel.TwoAC.Check4
 public import Certificates.Kernel.TwoAC.Check5
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -56,7 +57,7 @@ theorem spin_of_forest {S SA SB : List Nat} {k : ℕ} (hSA : stripMat S * aM = s
     · rw [ite_eq_left h0, ite_eq_left (by omega)]
     · rw [ite_eq_right h0, ite_eq_right (by omega)]
   · obtain ⟨hlt, he⟩ := hc (by omega)
-    rw [he, ← rowMul]
+    rw [he, ← CFSG.rowMul]
     by_cases h0 : codeAt TwoAC.Fb t.val % 2 = 0
     · rw [ite_eq_left h0, h0, Dm, ite_eq_left rfl, hSA, stripMat_row]
     · rw [ite_eq_right h0, Dm, ite_eq_right h0, hSB, stripMat_row]
@@ -67,28 +68,39 @@ theorem spin_of_forest {S SA SB : List Nat} {k : ℕ} (hSA : stripMat S * aM = s
 theorem prodA {S SA : List Nat} (hS : wfMat S = true) (h : AllStrips [TwoAC.a] S SA) :
     stripMat S * aM = stripMat SA := by
   rw [← e_a]
-  exact mul1 hS TwoAC.wf_a h
+  exact KernelBM.E35.mulA hS TwoAC.wf_a h
 
 theorem prodB {S SB : List Nat} (hS : wfMat S = true) (h : AllStrips [TwoAC.w2] S SB) :
     stripMat S * bM = stripMat SB := by
   rw [← e_b]
-  exact mul1 hS TwoAC.wf_w2 h
+  exact KernelBM.E35.mulA hS TwoAC.wf_w2 h
 
+set_option maxRecDepth 100000 in
 theorem rho_one : rho 1 = fun i => rho 0 i ᵥ* xM := by
   funext i
-  have e0 : rowOf (mulS TwoAC.x TwoAC.V0) 0 = rowOf TwoAC.V0 1 := Nat.eq_of_beq_eq_true TwoAC.xV0
-  have e1 : rowOf (mulS TwoAC.x TwoAC.V1) 0 = rowOf TwoAC.V1 1 := Nat.eq_of_beq_eq_true TwoAC.xV1
+  have e0 : rowOf (mulS TwoAC.x TwoAC.V0) 0 = rowOf TwoAC.V0 1 := by
+    have h := TwoAC.xV0
+    exact Nat.eq_of_beq_eq_true (by simpa only [Nat.beq_eq] using h)
+  have e1 : rowOf (mulS TwoAC.x TwoAC.V1) 0 = rowOf TwoAC.V1 1 := by
+    have h := TwoAC.xV1
+    exact Nat.eq_of_beq_eq_true (by simpa only [Nat.beq_eq] using h)
   unfold rho
   split_ifs
   · rw [← e0, mulS_rows TwoAC.wf_x _ (by norm_num), e_x]
   · rw [← e1, mulS_rows TwoAC.wf_x _ (by norm_num), e_x]
 
+set_option maxRecDepth 100000 in
 theorem mem0 (k : ℕ) (hk : k < 64) : vrow (rowOf TwoAC.V0 k) ᵥ* stripMat TwoAC.th0 = 0 := by
-  have e : mulS TwoAC.th0 TwoAC.V0 = 0 := Nat.eq_of_beq_eq_true TwoAC.ker0
+  have e : mulS TwoAC.th0 TwoAC.V0 = 0 := by
+    have h := TwoAC.ker0
+    exact Nat.eq_of_beq_eq_true (by simpa only [Nat.beq_eq] using h)
   rw [← mulS_rows TwoAC.wf_th0 _ hk, e, vrow_rowOf_zero]
 
+set_option maxRecDepth 100000 in
 theorem mem1 (k : ℕ) (hk : k < 64) : vrow (rowOf TwoAC.V1 k) ᵥ* stripMat TwoAC.th1 = 0 := by
-  have e : mulS TwoAC.th1 TwoAC.V1 = 0 := Nat.eq_of_beq_eq_true TwoAC.ker1
+  have e : mulS TwoAC.th1 TwoAC.V1 = 0 := by
+    have h := TwoAC.ker1
+    exact Nat.eq_of_beq_eq_true (by simpa only [Nat.beq_eq] using h)
   rw [← mulS_rows TwoAC.wf_th1 _ hk, e, vrow_rowOf_zero]
 
 theorem ker0_dim : finrank (ZMod 2) (kerL (stripMat TwoAC.th0)) ≤ 3 := by
@@ -198,11 +210,13 @@ theorem beta_rows {Bt : Nat} {D : List Nat} (hD : wfMat D = true)
   rw [← mulS_rows TwoAC.wf_Bv _ ht, Nat.eq_of_beq_eq_true h, mulS_rows hD _ ht,
     mulS_rows TwoAC.wf_Bv _ ht]
 
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 1000000 in
 theorem commutant : ∃ T₁ T₂ : MatB, T₁.rank ≤ 1 ∧ T₂.rank ≤ 78 ∧
     ∀ M : MatB, M * aM = aM * M → M * bM = bM * M →
       ∃ c : Fin 4 → ZMod 2, M = c 0 • 1 + c 1 • xM + c 2 • T₁ + c 3 • T₂ := by
   have hBi : stripMat TwoAC.Binv * stripMat TwoAC.Bv = 1 :=
-    one1 TwoAC.wf_Binv TwoAC.wf_Bv (by bm_strips4 CFSG.KC.BM.TwoAC.cBinv 69)
+    KernelBM.E35.oneA TwoAC.wf_Binv TwoAC.wf_Bv (by bm_strips4 CFSG.KC.BM.TwoAC.cBinv 69)
   have sp0 : SpinRel code Dm (rho 0) (stripMat TwoAC.Bv) :=
     spin_of_forest (prodA TwoAC.wf_Bv (by bm_strips4 CFSG.KC.BM.TwoAC.cBvA 69))
       (prodB TwoAC.wf_Bv (by bm_strips4 CFSG.KC.BM.TwoAC.cBvB 69)) TwoAC.forest0

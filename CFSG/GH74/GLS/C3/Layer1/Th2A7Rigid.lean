@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2P64A
 public import CFSG.GH74.GLS.C3.Layer1.St1P720Top
 public import CFSG.GH74.GLS.C3.Layer1.EvenSelBasic
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma18
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -11,35 +14,6 @@ namespace CFSG.GH74.GLS.Th2.A7Inv
 
 open Subgroup CFSG.GH74.GLS.IVK CFSG.GH74.GLS.IVK.Proofs2 CFSG.GorensteinWalter
 open scoped commutatorElement
-
-theorem card_A7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem isSimple_A7 : IsSimpleGroup (alternatingGroup (Fin 7)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem nonab_A7 : ∃ a b : alternatingGroup (Fin 7), a * b ≠ b * a := by
-  by_contra h
-  have h : ∀ a b : alternatingGroup (Fin 7), a * b = b * a := fun a b =>
-    by_contra fun hne => h ⟨a, b, hne⟩
-  have hc : center (alternatingGroup (Fin 7)) = ⊤ := by
-    rw [eq_top_iff']
-    intro a
-    rw [Subgroup.mem_center_iff]
-    intro b
-    exact h b a
-  have hb : center (alternatingGroup (Fin 7)) = ⊥ := alternatingGroup.center_eq_bot (by norm_num)
-  have h1 : Nat.card (alternatingGroup (Fin 7)) = 1 := by
-    rw [← Subgroup.card_top (G := alternatingGroup (Fin 7)), ← hc, hb, Subgroup.card_bot]
-  rw [card_A7] at h1
-  omega
-
-theorem not_isSolvable_A7 : ¬ Group.IsSolvable (alternatingGroup (Fin 7)) := by
-  intro h
-  have := isSimple_A7
-  obtain ⟨a, b, hab⟩ := nonab_A7
-  exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr h a b)
 
 theorem false_of_div_a7 {q : ℕ} (h : q * (q ^ 2 - 1) / 2 = 2520) : False := by
   have hq18 : q < 18 := by
@@ -54,12 +28,12 @@ theorem false_of_div_a7 {q : ℕ} (h : q * (q ^ 2 - 1) / 2 = 2520) : False := by
 theorem false_of_simple_surj {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (f : S →* alternatingGroup (Fin 7)) (hf : Function.Surjective f) {q : ℕ}
     (hq : Nat.card S = q * (q ^ 2 - 1) / 2) : False := by
-  have hA7 := isSimple_A7
+  have hA7 := alt7_simple
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal f.ker with h | h
   · have hinj : Function.Injective f := (MonoidHom.ker_eq_bot_iff f).mp h
     have h1 : Nat.card S = Nat.card (alternatingGroup (Fin 7)) :=
       Nat.card_congr (Equiv.ofBijective f ⟨hinj, hf⟩)
-    rw [card_A7, hq] at h1
+    rw [card_alt7, hq] at h1
     exact false_of_div_a7 h1
   · obtain ⟨a, ha⟩ := exists_ne (1 : alternatingGroup (Fin 7))
     obtain ⟨s, rfl⟩ := hf a
@@ -71,10 +45,10 @@ theorem not_involved_A7_L2 {F : Type} [Field F] [Finite F]
     (hF : L2Field F) {K : Type} [Group K] [Finite K] (e : K ≃* L2 F) (M : Subgroup K)
     (ψ : ↥M →* alternatingGroup (Fin 7)) (hψ : Function.Surjective ψ) : False := by
   have hns : ¬ Group.IsSolvable ↥M := fun h =>
-    not_isSolvable_A7 (Group.isSolvable_of_surjective (f := ψ) hψ)
+    RankThree.PartTwo.Sec14.Ronan148K.not_isSolvable_alt_seven (Group.isSolvable_of_surjective (f := ψ) hψ)
   have hcard : 2520 ≤ Nat.card ↥M := by
     have := Nat.card_le_card_of_surjective ψ hψ
-    rwa [card_A7] at this
+    rwa [card_alt7] at this
   obtain ⟨p, n, hp, hpodd, hn, hq⟩ := isOddPrimePower_of_L2Field hF
   have : Fact p.Prime := ⟨hp⟩
   have : Fintype F := Fintype.ofFinite F
@@ -125,10 +99,10 @@ theorem not_involved_A7_L2 {F : Type} [Field F] [Finite F]
         have hCn : ((_root_.commutator ↥M).map ψ).Normal :=
           Subgroup.Normal.map inferInstance ψ hψ
         have htop : (_root_.commutator ↥M).map ψ = ⊤ := by
-          have hA7 := isSimple_A7
+          have hA7 := alt7_simple
           rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((_root_.commutator ↥M).map ψ) with h | h
           · exfalso
-            obtain ⟨a, b, hab⟩ := nonab_A7
+            obtain ⟨a, b, hab⟩ := alt7_nonab
             obtain ⟨m₁, rfl⟩ := hψ a
             obtain ⟨m₂, rfl⟩ := hψ b
             apply hab
@@ -183,7 +157,7 @@ theorem a7_step_false {z u : G} {J H : Subgroup G}
     refine A7Inv.not_involved_A7_L2 hF eK ((PumpCalc.bar u Λ).subgroupOf (PumpCalc.bar u H))
       ((eA.toMonoidHom.comp φ).comp eM.toMonoidHom) ?_
     exact (eA.surjective.comp hφs).comp eM.surjective
-  · have hA7 := A7Inv.isSimple_A7
+  · have hA7 := alt7_simple
     have hJs : IsSimpleGroup (kBar J) := eA.isSimpleGroup
     obtain ⟨eq⟩ := PumpCalc.kBar_equiv_quotient_of_diag hlt hΛ hzY hzH hJs
     have hsK : IsSimpleGroup ↥(PumpCalc.bar u H) := isSimpleGroup_of_l2 hF eK
@@ -196,7 +170,7 @@ theorem a7_step_false {z u : G} {J H : Subgroup G}
           Nat.card_congr (eA.symm.trans eq).toEquiv
         have h2 : Nat.card (↥(PumpCalc.bar u H) ⧸ center ↥(PumpCalc.bar u H)) =
             (center ↥(PumpCalc.bar u H)).index := rfl
-        rw [h2, h, Subgroup.index_top, A7Inv.card_A7] at h1
+        rw [h2, h, Subgroup.index_top, card_alt7] at h1
         omega
     let e1 : (↥(PumpCalc.bar u H) ⧸ center ↥(PumpCalc.bar u H)) ≃* ↥(PumpCalc.bar u H) :=
       (QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot

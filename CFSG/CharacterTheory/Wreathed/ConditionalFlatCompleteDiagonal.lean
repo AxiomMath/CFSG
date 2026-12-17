@@ -3,6 +3,9 @@ module
 public import CFSG.CharacterTheory.Wreathed.ConditionalFlatCompleteFrame
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Ring.Int.Parity
 
 public section
 
@@ -33,36 +36,6 @@ theorem pairAt_one {I : Type*} {q : Fin 4 → I} {η : Fin 4 → ℤ} {v : I →
     (h0 : v (q 0) = 0) (h1 : v (q 1) = 0) (h2 : v (q 2) = σ * η 2)
     (h3 : v (q 3) = -(σ * η 3)) : PairAt q η v 1 σ :=
   ⟨h2, h3, h0, h1⟩
-
-theorem one_le_mul_self_of_odd' {x : ℤ} (hx : Odd x) : 1 ≤ x * x := by
-  obtain ⟨t, rfl⟩ := hx
-  rcases le_or_gt 0 t with h | h <;> nlinarith
-
-theorem eq_zero_of_sum_mul_self_eq_zero' {I : Type*} {S : Finset I} {v : I → ℤ}
-    (h : ∑ i ∈ S, v i * v i = 0) {i : I} (hi : i ∈ S) : v i = 0 :=
-  mul_self_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg fun j _ => mul_self_nonneg (v j)).mp h
-    i hi)
-
-theorem exists_unit_of_sum_mul_self_eq_one {I : Type*} [DecidableEq I] {S : Finset I}
-    {v : I → ℤ} (h : ∑ i ∈ S, v i * v i = 1) :
-    ∃ ξ ∈ S, (v ξ = 1 ∨ v ξ = -1) ∧ ∀ i ∈ S, i ≠ ξ → v i = 0 := by
-  have hne : ∃ ξ ∈ S, v ξ ≠ 0 := by
-    by_contra hc
-    push Not at hc
-    rw [Finset.sum_eq_zero fun i hi => by rw [hc i hi, mul_zero]] at h
-    exact absurd h (by norm_num)
-  obtain ⟨ξ, hξ, hξ0⟩ := hne
-  have hsplit := Finset.add_sum_erase S (fun i => v i * v i) hξ
-  have hrest : 0 ≤ ∑ i ∈ S.erase ξ, v i * v i :=
-    Finset.sum_nonneg fun i _ => mul_self_nonneg (v i)
-  have hpos : 1 ≤ v ξ * v ξ := by
-    rcases lt_or_gt_of_ne hξ0 with h' | h' <;> nlinarith
-  have h1 : v ξ * v ξ = 1 := by linarith
-  have h0 : ∑ i ∈ S.erase ξ, v i * v i = 0 := by linarith
-  refine ⟨ξ, hξ, ?_, fun i hi hiξ =>
-    eq_zero_of_sum_mul_self_eq_zero' h0 (Finset.mem_erase.mpr ⟨hiξ, hi⟩)⟩
-  have hb : -1 ≤ v ξ ∧ v ξ ≤ 1 := by constructor <;> nlinarith
-  omega
 
 namespace Frame
 
@@ -145,7 +118,7 @@ theorem diag_pair (hH : 2 ≤ Fintype.card H) (k : K) {c c' : I → ℤ}
     linarith
   have hsplitΔ := F.sum_split k fun i => Δ i * Δ i
   have hΔvv : Δ ⬝ᵥ Δ = ∑ i, Δ i * Δ i := rfl
-  have hq1 := fun l => one_le_mul_self_of_odd' (hΔodd l)
+  have hq1 := fun l => one_le_mul_self_of_odd (hΔodd l)
   have hcore0 := mul_self_nonneg (Δ i₀)
   have hcore1 := mul_self_nonneg (Δ i₁)
   have hcore2 := mul_self_nonneg (Δ i₂)
@@ -167,10 +140,10 @@ theorem diag_pair (hH : 2 ≤ Fintype.card H) (k : K) {c c' : I → ℤ}
   have hΔi₃ : Δ i₃ = 0 := mul_self_eq_zero.mp (by linarith)
   have hΔi₄ : Δ i₄ = 0 := mul_self_eq_zero.mp (by linarith)
   have hΔp : ∀ h, Δ (p h) = 0 := fun h =>
-    eq_zero_of_sum_mul_self_eq_zero' (v := fun h => Δ (p h)) (S := Finset.univ) (by linarith)
+    eq_zero_of_sum_mul_self_eq_zero (v := fun h => Δ (p h)) (S := Finset.univ) (by linarith)
       (Finset.mem_univ h)
   have hΔrest : ∀ i ∈ outK i₀ i₁ i₂ i₃ i₄ p (q k), Δ i = 0 := fun i hi =>
-    eq_zero_of_sum_mul_self_eq_zero' (by linarith) hi
+    eq_zero_of_sum_mul_self_eq_zero (by linarith) hi
   have hΔq : ∀ l, Δ (q k l) * Δ (q k l) = 1 := by
     intro l
     fin_cases l <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] <;> linarith
@@ -237,16 +210,16 @@ theorem diag_pair (hH : 2 ≤ Fintype.card H) (k : K) {c c' : I → ℤ}
     F.column_shape hH k hc'A hc'Ys hc'C hc'E hc'Y (by rw [hc'c', hs₂eq]; linarith)
   have hRnn : 0 ≤ ∑ i ∈ outK i₀ i₁ i₂ i₃ i₄ p (q k), c i * c i :=
     Finset.sum_nonneg fun i _ => mul_self_nonneg _
-  have hη₀ := sign_mul_self (F.sη k 0)
-  have hη₁ := sign_mul_self (F.sη k 1)
-  have hη₂ := sign_mul_self (F.sη k 2)
-  have hη₃ := sign_mul_self (F.sη k 3)
+  have hη₀ := mul_self_of_sign (F.sη k 0)
+  have hη₁ := mul_self_of_sign (F.sη k 1)
+  have hη₂ := mul_self_of_sign (F.sη k 2)
+  have hη₃ := mul_self_of_sign (F.sη k 3)
   have hnormA : caseNorm a = 5 ∨ caseNorm a = 6 := by
     fin_cases a <;> simp [caseNorm]
   have hsq : ∀ v : I → ℤ, ∀ l, (η k l * v (q k l)) * (η k l * v (q k l)) =
       v (q k l) * v (q k l) := by
     intro v l
-    have h := sign_mul_self (F.sη k l)
+    have h := mul_self_of_sign (F.sη k l)
     linear_combination (v (q k l) * v (q k l)) * h
   have hs₂c : ∑ l, c (q k l) * c (q k l) = 2 := by
     have e01 : c (q k 1) * c (q k 1) = c (q k 0) * c (q k 0) := by
@@ -274,7 +247,7 @@ theorem diag_pair (hH : 2 ≤ Fintype.card H) (k : K) {c c' : I → ℤ}
   have hrec : ∀ (v : I → ℤ) (l : Fin 4) (s : ℤ), η k l * v (q k l) = s →
       v (q k l) = s * η k l := by
     intro v l s hs
-    have h := sign_mul_self (F.sη k l)
+    have h := mul_self_of_sign (F.sη k l)
     linear_combination η k l * hs - v (q k l) * h
   have hR' : ∑ i ∈ outK i₀ i₁ i₂ i₃ i₄ p (q k), c i * c i = 6 - caseNorm a := by
     rw [hR, hcc, hs₂c]

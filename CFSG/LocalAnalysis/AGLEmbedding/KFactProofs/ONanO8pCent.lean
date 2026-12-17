@@ -30,7 +30,7 @@ theorem nonempty_mulEquiv_omegaT_catalog
     exact Nat.pow_right_injective (le_refl 2) h2
   let e := CFSG.RankThree.PartTwo.Census.Carrier.SpinD.typeDGroupEquivStatedProj_of_valid 4 q hv
   have : Finite ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) :=
-    CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+    TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) = 2 ^ 1 := by
     rw [TauCeti.ValidLieTypeIndex.card_fixedField,
       TauCeti.ValidLieTypeIndex.fieldOrder_eq_characteristic_pow]
@@ -69,7 +69,7 @@ theorem kFactD4TwoGraphCentralizer :
   obtain ⟨E, hE, hE9, hEfix⟩ := exists_fixed_elemAbelian_nine_of_sylow
     (Q := Q.map φ.symm.toMonoidHom) (D := D.map φ.symm.toMonoidHom) (g := φ.symm g)
     (by rw [hmapcard, hJ]; exact hQ) (by rw [hmapcard]; exact hQ243)
-    (Subgroup.map_mono hDQ) (isElemAbelian_map_hom _ hD) (by rw [hmapcard]; exact hD81)
+    (Subgroup.map_mono hDQ) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD) (by rw [hmapcard]; exact hD81)
     (Subgroup.mem_map_of_mem _ hgQ) hC' hα
   exact ⟨E, hE, by rw [hE9]; norm_num, hEfix⟩
 

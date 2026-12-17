@@ -86,37 +86,6 @@ theorem graphAut_graphAut (y : PGL3 F) : graphAut F (graphAut F y) = y := by
   obtain ⟨g, rfl⟩ := ProjGenLinGroup.mk_surjective y
   rw [graphAut_mk, graphAut_mk, thetaGL_thetaGL]
 
-theorem mem_stabilizer_one_iff {A : SpecialLinearGroup (Fin 3) F} :
-    A ∈ stabilizer (flagSpace 3 F 1) ↔
-      (A : Matrix (Fin 3) (Fin 3) F) 1 0 = 0 ∧ (A : Matrix (Fin 3) (Fin 3) F) 2 0 = 0 := by
-  constructor
-  · intro hA
-    have he : (Pi.single 0 1 : Fin 3 → F) ∈ flagSpace 3 F 1 := by
-      rw [mem_flagSpace]
-      intro j hj
-      fin_cases j <;> simp_all
-    have h1 : (A : Matrix (Fin 3) (Fin 3) F) *ᵥ Pi.single 0 1 ∈ flagSpace 3 F 1 := by
-      rw [← mem_stabilizer.mp hA]
-      exact ⟨_, he, rfl⟩
-    rw [mem_flagSpace] at h1
-    have a1 := h1 1 (by simp)
-    have a2 := h1 2 (by simp)
-    simp only [Matrix.mulVec_single_one] at a1 a2
-    exact ⟨a1, a2⟩
-  · rintro ⟨h10, h20⟩
-    refine mem_stabilizer_of_map_le ?_
-    rintro _ ⟨v, hv, rfl⟩
-    have hv' := (mem_flagSpace).mp hv
-    rw [mem_flagSpace]
-    have hv1 := hv' 1 (by simp)
-    have hv2 := hv' 2 (by simp)
-    intro j hj
-    show ((A : Matrix (Fin 3) (Fin 3) F) *ᵥ v) j = 0
-    fin_cases j
-    · simp at hj
-    · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, hv1, hv2, h10]
-    · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, hv1, hv2, h20]
-
 theorem mem_stabilizer_two_iff {A : SpecialLinearGroup (Fin 3) F} :
     A ∈ stabilizer (flagSpace 3 F 2) ↔
       (A : Matrix (Fin 3) (Fin 3) F) 2 0 = 0 ∧ (A : Matrix (Fin 3) (Fin 3) F) 2 1 = 0 := by
@@ -188,14 +157,14 @@ theorem thetaSL_mem_zero {A : SpecialLinearGroup (Fin 3) F}
   have hA' : A⁻¹ ∈ stabilizer (flagSpace 3 F 2) := inv_mem hA
   rw [mem_stabilizer_two_iff] at hA'
   show thetaSL A ∈ stabilizer (flagSpace 3 F 1)
-  rw [mem_stabilizer_one_iff, thetaSL_entries, thetaSL_entries]
+  rw [KGL34P.mem_stabilizer_flagSpace_one, thetaSL_entries, thetaSL_entries]
   exact ⟨hA'.2, hA'.1⟩
 
 theorem thetaSL_mem_one {A : SpecialLinearGroup (Fin 3) F}
     (hA : A ∈ stabilizer (flagSpace 3 F (((0 : Fin 2) : ℕ) + 1))) :
     thetaSL A ∈ stabilizer (flagSpace 3 F (((1 : Fin 2) : ℕ) + 1)) := by
   have hA' : A⁻¹ ∈ stabilizer (flagSpace 3 F 1) := inv_mem hA
-  rw [mem_stabilizer_one_iff] at hA'
+  rw [KGL34P.mem_stabilizer_flagSpace_one] at hA'
   show thetaSL A ∈ stabilizer (flagSpace 3 F 2)
   rw [mem_stabilizer_two_iff, thetaSL_entries, thetaSL_entries]
   exact ⟨hA'.2, hA'.1⟩

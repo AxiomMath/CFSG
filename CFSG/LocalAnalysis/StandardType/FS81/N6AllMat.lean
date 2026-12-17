@@ -653,7 +653,7 @@ theorem false_of_evenAll0_six (Xg : Subgroup (GL (Fin 7) (ZMod 3)))
     · left
       rw [hW0, Finset.card_empty]
     right
-    obtain ⟨σ₀, hσ₀⟩ := Finset.nonempty_iff_ne_empty.mpr hW0
+    obtain ⟨σ₀, hσ₀⟩ := Finset.ne_empty_iff_nonempty.mp hW0
     obtain ⟨hσ₀Cl, hσ₀D⟩ := Finset.mem_sdiff.mp hσ₀
     obtain ⟨g₀, hg₀, rfl⟩ := (hmemCl _).mp hσ₀Cl
     obtain ⟨w₀, hw₀⟩ : ∃ w₀ : Fin 7 → ZMod 3,

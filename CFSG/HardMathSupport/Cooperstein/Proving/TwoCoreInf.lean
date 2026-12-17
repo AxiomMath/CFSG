@@ -9,7 +9,7 @@ public section
 namespace CFSG.HardMathSupport.Cooperstein.Proving
 
 open CFSG.Open CFSG.AGLEmbedding CFSG.Quasithin
-open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry (barM_mono mem_barM)
+open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry (mem_barM)
 
 variable {G : Type} [Group G] {X S L : Subgroup G}
 
@@ -38,7 +38,7 @@ theorem pCoreOf_normalizer_inf_le (hA : Asc81bHyp X S) (hL : IsTwoPrimeComponent
   have hUL : CFSG.Open.pCoreOf 2 (Subgroup.normalizer (S : Set G) ⊓ L) ≤ L :=
     (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _).trans inf_le_right
   have hUS : CFSG.Open.pCoreOf 2 (Subgroup.normalizer (S : Set G) ⊓ L) ≤ S := by
-    refine CFSG.HardMathSupport.Cooperstein.Coordinator.le_of_le_twoPrimeComponent hA hL hUL
+    refine Asc81bHyp.le_of_le_twoPrimeComponent hA hL hUL
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _) fun g hg => ?_
     have hgY : g ∈ Subgroup.normalizer
         ((Subgroup.normalizer (S : Set G) ⊓ L : Subgroup G) : Set G) :=
@@ -59,7 +59,7 @@ variable {Y : Subgroup G}
 theorem barM_pCoreOf_le_pCoreOf_barM (_hYX : Y ≤ X) :
     barM X (CFSG.Open.pCoreOf 2 Y) ≤ CFSG.Open.pCoreOf 2 (barM X Y) := by
   have hinc : barM X (CFSG.Open.pCoreOf 2 Y) ≤ barM X Y :=
-    barM_mono (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Y)
+    AGLEmbedding.barM_mono (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 Y)
   have key : ∀ g ∈ barM X Y, ∀ h ∈ barM X (CFSG.Open.pCoreOf 2 Y),
       g * h * g⁻¹ ∈ barM X (CFSG.Open.pCoreOf 2 Y) := by
     intro g hg h hh

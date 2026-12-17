@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2CentKDefs
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -17,12 +18,6 @@ private theorem mulVec_coord_of_conj_eq {K Q : Subgroup G} {F : Type} [Field F]
     (hco : CoordData K Q F α β) (k : ↥K) (q : ↥Q) (h : (k : G) * q * (k : G)⁻¹ = q) (i : Fin 2) :
     (matOf (α k)).mulVec (coord β q i) = coord β q i :=
   (hco.eq k q q h.symm i).symm
-
-private theorem matOf_eq_one_of_fix {F : Type} [Field F] {M : Matrix (Fin 3) (Fin 3) F}
-    (h : ∀ x : Fin 3 → F, M *ᵥ x = x) : M = 1 := by
-  refine Matrix.ext_of_mulVec_single fun j => ?_
-  rw [Matrix.one_mulVec]
-  exact h _
 
 private theorem eq_one_of_matOf_eq_one {F : Type} [Field F] {g : ↥(StatedSL 3 F)}
     (h : matOf g = 1) : g = 1 :=

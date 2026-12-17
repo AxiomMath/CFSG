@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6EdgeFrame
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6EdgeRigid
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6RelayMain
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2OverlapUOOmegaParam
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -29,10 +30,6 @@ section YParam
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type} [Field K] [Finite K]
   [CharP K 2] {X₀ : Subgroup (adjointGroup .F4 K)}
-
-theorem trans_graphAutF4_symm_symm_apply (e : L ≃* adjointGroup .F4 K) (m : adjointGroup .F4 K) :
-    (e.trans (graphAutF4 K).symm).symm m = e.symm (graphAutF4 K m) := by
-  rw [MulEquiv.symm_trans_apply, MulEquiv.symm_symm]
 
 variable (e : L ≃* adjointGroup .F4 K) (g : adjointGroup .F4 K)
 
@@ -222,7 +219,7 @@ theorem commute_edgeAlpha_of_relay (hK : Nat.card K = 2) {hirr : ∀ s : K, s ^ 
   have hgen : ∀ (c : K) (hc : SpecialLinearGroup.transvection hab c ∈ blockSpecialLinear I),
       (⟨_, hc⟩ : blockSpecialLinear (K := K) I) ∈ H := by
     intro c hc
-    rcases SymplecticPilot.eq_zero_or_eq_one_of_natCard_two hK c with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
     · have h0 : (⟨_, hc⟩ : blockSpecialLinear (K := K) I) = 1 :=
         Subtype.ext (transvection_zero_eq_one hab)
       rw [h0]
@@ -233,7 +230,7 @@ theorem commute_edgeAlpha_of_relay (hK : Nat.card K = 2) {hirr : ∀ s : K, s ^ 
   have hgen' : ∀ (c : K) (hc : SpecialLinearGroup.transvection hab.symm c ∈ blockSpecialLinear I),
       (⟨_, hc⟩ : blockSpecialLinear (K := K) I) ∈ H := by
     intro c hc
-    rcases SymplecticPilot.eq_zero_or_eq_one_of_natCard_two hK c with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
     · have h0 : (⟨_, hc⟩ : blockSpecialLinear (K := K) I) = 1 :=
         Subtype.ext (transvection_zero_eq_one hab.symm)
       rw [h0]
@@ -464,28 +461,13 @@ theorem edgeInput_three (hK : Nat.card K = 2) {t : G} (hw : F4Work L K t 1)
 
 end Overlaps
 
-theorem eq_one_and_eq_one_of_irreducible_two {K : Type} [Field K] [CharP K 2]
-    (hK : Nat.card K = 2) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : b = 1 ∧ c = 1 := by
-  have hc : c = 1 := by
-    rcases SymplecticPilot.eq_zero_or_eq_one_of_natCard_two hK c with h | h
-    · exact absurd (by rw [h]; ring) (hirr 0)
-    · exact h
-  refine ⟨?_, hc⟩
-  rcases SymplecticPilot.eq_zero_or_eq_one_of_natCard_two hK b with h | h
-  · exfalso
-    apply hirr 1
-    rw [h, hc]
-    have h2 : (1 : K) + 1 = 0 := CharTwo.add_self_eq_zero 1
-    linear_combination h2
-  · exact h
-
 theorem twoE6RelayEdgeInput_holds : TwoE6RelayEdgeInput := by
   intro G _ _ L K _ _ _ e t hw X₀ hXJ hcyc hX₀ hκ hκ' ΦA hr hker hconj hn
   have : CharP K 2 := ‹CharP K ReeTag.F4.prime›
   have hK : Nat.card K = 2 := by rw [hw.card_eq, pow_one]
   obtain ⟨b, c, hirr, Φ₁, hΦ₁⟩ := twoOmegaMinusParamInput_holds K hK X₀ hXJ hcyc hX₀ G L
     (e.trans (graphAutF4 K).symm) t hw hκ'
-  obtain ⟨rfl, rfl⟩ := eq_one_and_eq_one_of_irreducible_two hK hirr
+  obtain ⟨rfl, rfl⟩ := eq_one_of_irreducible_two hK hirr
   have hXe : X₀ = zpowers (chainZ K rootR) :=
     eq_of_le_rootSL2 hK isRoot_rootR (le_rootSL2_rootR_of_le_highestRootRankOne hXJ)
       (zpowers_chainZ_le isRoot_rootR) hX₀ (by rw [Nat.card_zpowers, orderOf_chainZ_rootR hK])

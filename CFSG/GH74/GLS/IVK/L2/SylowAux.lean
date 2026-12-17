@@ -47,26 +47,6 @@ section CardSup
 
 variable {G : Type*} [Group G]
 
-theorem card_sup_of_le_normalizer (S Z : Subgroup G) (hZ : Z ≤ normalizer (S : Set G))
-    (hd : Disjoint S Z) : Nat.card ↥(S ⊔ Z) = Nat.card ↥S * Nat.card ↥Z := by
-  have hcoe : ((S ⊔ Z : Subgroup G) : Set G) = (S : Set G) * (Z : Set G) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left S Z hZ
-  have hc : (S.subgroupOf (S ⊔ Z)).IsComplement' (Z.subgroupOf (S ⊔ Z)) := by
-    apply Subgroup.isComplement'_of_disjoint_and_mul_eq_univ
-    · rw [Subgroup.disjoint_def]
-      intro x hx hx'
-      exact Subtype.ext (Subgroup.disjoint_def.mp hd hx hx')
-    · apply Set.eq_univ_of_forall
-      intro x
-      have hx : (x : G) ∈ ((S ⊔ Z : Subgroup G) : Set G) := x.2
-      rw [hcoe] at hx
-      obtain ⟨s, hs, z, hz, hsz⟩ := hx
-      exact ⟨⟨s, Subgroup.mem_sup_left hs⟩, hs, ⟨z, Subgroup.mem_sup_right hz⟩, hz, Subtype.ext hsz⟩
-  have h := hc.card_mul_card
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_left).toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv] at h
-  exact h.symm
-
 end CardSup
 
 section CardLemmas

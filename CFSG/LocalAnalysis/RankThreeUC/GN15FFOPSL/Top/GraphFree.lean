@@ -392,7 +392,10 @@ theorem graph_free_false {n f r : ℕ} (hn : 4 ≤ n) {K : Type} [Field K] [Fint
     have hes : e ≤ s := by
       have h2 : 2 * e ≤ 2 * s := by
         calc 2 * e = f := hfe.symm
-          _ ≤ s * 2 := by simpa [hcard2] using hs_bound
+          _ ≤ s * 2 := by
+            have h2 := hcard2
+            simp only [ne_eq, Finset.ne_empty_iff_nonempty] at h2 hs_bound
+            simpa [h2] using hs_bound
           _ = 2 * s := by ring
       exact Nat.le_of_mul_le_mul_left h2 (by norm_num)
     obtain ⟨r₁, hr₁⟩ := htε
@@ -468,7 +471,10 @@ theorem graph_free_false {n f r : ℕ} (hn : 4 ≤ n) {K : Type} [Field K] [Fint
     intro i₀ hε' hεset
     have hne₀ : ε i₀ ≠ ∅ := by rw [hεset]; simp
     have hcard1 := card_active_eq_one_of_forall_eq_empty hne₀ hε'
-    have hfs : f ≤ s := by simpa [hcard1] using hs_bound
+    have hfs : f ≤ s := by
+      have h1 := hcard1
+      simp only [ne_eq, Finset.ne_empty_iff_nonempty] at h1 hs_bound
+      simpa [h1] using hs_bound
     exact CFSG.LieType.SpecialLinear.stage_adjoint_false (n := n) (f := f)
       (hn := hn) (hF := hK)
       (E := E) (k := k) (D := ↥D) (σ := endFieldRep ρ) (X := ρ.asModule)
@@ -483,7 +489,10 @@ theorem graph_free_false {n f r : ℕ} (hn : 4 ≤ n) {K : Type} [Field K] [Fint
     subst n
     have hne₀ : ε i₀ ≠ ∅ := by rw [hεset]; simp
     have hcard1 := card_active_eq_one_of_forall_eq_empty hne₀ hε'
-    have hfs : f ≤ s := by simpa [hcard1] using hs_bound
+    have hfs : f ≤ s := by
+      have h1 := hcard1
+      simp only [ne_eq, Finset.ne_empty_iff_nonempty] at h1 hs_bound
+      simpa [h1] using hs_bound
     have hq : 2 < Fintype.card K := by
       have hfpos : 0 < f := by
         have h2 : 1 < 2 ^ f := by

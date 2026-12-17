@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Lemma111a
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Basic2
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Closed2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -43,7 +48,7 @@ theorem lemma11_1_star_thm : Lemma11_1_star := by
   obtain ⟨D, hDdef⟩ : ∃ D : Subgroup G, D = ⁅V, V⁆ := ⟨_, rfl⟩
   have hVQ : V ≤ Q := by
     rw [hVdef]
-    exact commutator_le_of_normalizes (Subgroup.zpowers_le.mpr hzN)
+    exact commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr hzN)
   have hVp : IsPGroup p ↥V := hQ.to_le hVQ
   have hVne : V ≠ ⊥ := fun hb => hQz (commutator_zpowers_eq_bot_iff.mp (by rw [← hVdef]; exact hb))
   have hVV : ⁅V, zpowers z⁆ = V := by
@@ -52,16 +57,16 @@ theorem lemma11_1_star_thm : Lemma11_1_star := by
   have hcomm_z : ∀ c ∈ Cen z, c * z = z * c := fun c hc => Subgroup.mem_centralizer_singleton_iff.mp hc
   have hCV : ∀ c ∈ Cen z, c ∈ normalizer (V : Set G) := fun c hc => by
     rw [hVdef]
-    exact mem_normalizer_commutator (hCQ hc) (mem_normalizer_zpowers_of_comm (hcomm_z c hc))
+    exact mem_normalizer_commutator_of_mem (hCQ hc) (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hcomm_z c hc))
   have hDV : D ≤ V := by
     rw [hDdef]
-    exact commutator_le_of_normalizes Subgroup.le_normalizer
+    exact commutator_le_left_of_le_normalizer Subgroup.le_normalizer
   have hVD : ∀ v ∈ V, v ∈ normalizer (D : Set G) := fun v hv => by
     rw [hDdef]
-    exact mem_normalizer_commutator (Subgroup.le_normalizer hv) (Subgroup.le_normalizer hv)
+    exact mem_normalizer_commutator_of_mem (Subgroup.le_normalizer hv) (Subgroup.le_normalizer hv)
   have hCD : ∀ c ∈ Cen z, c ∈ normalizer (D : Set G) := fun c hc => by
     rw [hDdef]
-    exact mem_normalizer_commutator (hCV c hc) (hCV c hc)
+    exact mem_normalizer_commutator_of_mem (hCV c hc) (hCV c hc)
   have hDlt : D < V := by
     rw [hDdef]
     exact commutator_lt_of_pgroup hp hVp hVne
@@ -74,7 +79,7 @@ theorem lemma11_1_star_thm : Lemma11_1_star := by
     refine hVV.symm.le.trans ?_
     rw [Subgroup.commutator_le]
     intro v hv y hy
-    rcases eq_one_or_eq_of_mem_zpowers hz hy with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz hy with h1 | h1
     · rw [h1, commutatorElement_one_right]
       exact one_mem _
     · rw [h1]
@@ -98,7 +103,7 @@ theorem lemma11_1_star_thm : Lemma11_1_star := by
       exact (Subgroup.mem_normalizer_iff.mp htV y).mp hy
     have hts : t * s * t⁻¹ = y := by
       rw [hs]
-      exact conj_conj_of_mul_self ht y
+      exact conj_conj_eq_of_mul_self ht y
     have hvV : y * s ∈ V := mul_mem hy hsV
     have hfix : t * (y * s) * t⁻¹ * (y * s)⁻¹ ∈ D := by
       have e : t * (y * s) * t⁻¹ * (y * s)⁻¹ = ⁅s, y⁆ := by
@@ -132,7 +137,7 @@ theorem lemma11_1_star_thm : Lemma11_1_star := by
       exact h1
     have hE2 : z * (y * s) * z⁻¹ * (y * s) ∈ D := hPz _ hvV
     have hsq : (y * s) * (y * s) ∈ D := sq_mem_of_mul_mem hVD hxV hE2 hE1
-    have hvD : y * s ∈ D := mem_of_sq_mem (hVodd _ hvV) hsq
+    have hvD : y * s ∈ D := mem_of_sq_mem_of_odd (hVodd _ hvV) hsq
     rw [← hs]
     exact hvD
   have hK : ∀ c ∈ Cen z, ⁅c, t⁆ ∈ centralizerSection V D := by
@@ -148,7 +153,7 @@ theorem lemma11_1_star_thm : Lemma11_1_star := by
     have hle : ⁅Cen z, zpowers t⁆ ≤ centralizerSection V D := by
       rw [Subgroup.commutator_le]
       intro c hc u hu
-      rcases eq_one_or_eq_of_mem_zpowers ht hu with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht hu with h1 | h1
       · rw [h1, commutatorElement_one_right]
         exact one_mem _
       · rw [h1]
@@ -164,6 +169,6 @@ theorem lemma11_1_star_thm : Lemma11_1_star := by
     rw [e]
     exact inv_mem h1
   have hxV : z * v * z⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp hzV _).mp hv
-  exact mem_of_sq_mem (hVodd v hv) (sq_mem_of_mul_mem hVD hxV (hPz v hv) hx)
+  exact mem_of_sq_mem_of_odd (hVodd v hv) (sq_mem_of_mul_mem hVD hxV (hPz v hv) hx)
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm2

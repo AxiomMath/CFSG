@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureUnitaryHullsCoordinates
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureChainInterface
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -25,12 +26,6 @@ theorem three_dvd_linear_not_dvd_suzuki {q : ℕ} (hq : (q : ZMod 3) = 2) (h1 : 
     push_cast [Nat.cast_sub h1]
     rw [hq]
     decide
-
-theorem cast_two_pow_odd (a : ℕ) : ((2 ^ (2 * a + 1) : ℕ) : ZMod 3) = 2 := by
-  rw [Nat.cast_pow, pow_succ, pow_mul]
-  have h4 : ((2 : ℕ) : ZMod 3) ^ 2 = 1 := by decide
-  rw [h4, one_pow, one_mul]
-  rfl
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -121,7 +116,7 @@ theorem degree_eq_of_linear_of_le
         rw [Nat.card_congr ψ.toEquiv, card_psl2_of_card_two_pow (hk.trans hqa), hk]
       have hdvd := Subgroup.card_dvd_of_le hKL
       rw [hKcard, hLcard] at hdvd
-      obtain ⟨h3K, h3L⟩ := three_dvd_linear_not_dvd_suzuki (hqa ▸ cast_two_pow_odd a)
+      obtain ⟨h3K, h3L⟩ := three_dvd_linear_not_dvd_suzuki (hqa ▸ q_mod_three a)
         (by omega)
       exact h3L (dvd_trans h3K hdvd)
     · omega

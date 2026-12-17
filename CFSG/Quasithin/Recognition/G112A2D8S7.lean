@@ -3,6 +3,9 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabG112Def
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -24,8 +27,8 @@ theorem s7σ0_cycleType : s7σ0.cycleType = {2, 2} := by
     revert x
     decide
   rw [s7σ0, hd.cycleType_mul, (Perm.isCycle_swap (by decide)).cycleType,
-    (Perm.isCycle_swap (by decide)).cycleType, Perm.card_support_swap (by decide),
-    Perm.card_support_swap (by decide)]
+    (Perm.isCycle_swap (by decide)).cycleType, Perm.card_supportFinset_swap (by decide),
+    Perm.card_supportFinset_swap (by decide)]
   rfl
 
 theorem sign_s7ρ0 : Perm.sign s7ρ0 = 1 := by decide
@@ -92,26 +95,16 @@ section Linear
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
 omit [Finite V] in
-theorem add_self_eq_zero (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-omit [Finite V] in
 theorem map_sub_le {I : Submodule (ZMod 2) V} {t : V ≃ₗ[ZMod 2] V} (htI : ∀ v ∈ I, t v ∈ I) :
     I.map (t.toLinearMap - LinearMap.id) ≤ I := by
   rintro _ ⟨v, hv, rfl⟩
   exact I.sub_mem (htI v hv) hv
 
-theorem natCard_eq_two_pow (W : Type*) [AddCommGroup W] [Module (ZMod 2) W] [Finite W] :
-    Nat.card W = 2 ^ finrank (ZMod 2) W := by
-  classical
-  let : Fintype W := Fintype.ofFinite _
-  rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod 2), ZMod.card]
-
 theorem eq_zero_or_eq_of_finrank_one {R : Submodule (ZMod 2) V} (hR : finrank (ZMod 2) R = 1)
     {n w : V} (hn : n ∈ R) (hn0 : n ≠ 0) (hw : w ∈ R) : w = 0 ∨ w = n := by
   classical
   have hc : Nat.card R = 2 := by
-    rw [natCard_eq_two_pow, hR]
+    rw [H.SL3Rep.natCard_eq_two_pow, hR]
     norm_num
   by_contra hne
   push Not at hne
@@ -153,15 +146,15 @@ theorem fix_sq_of_finrank_one {I : Submodule (ZMod 2) V} {t : V ≃ₗ[ZMod 2] V
         exact hn0 h.symm
       · rw [h'] at h
         have htn : t n = t 0 := by
-          rw [map_zero, sub_eq_iff_eq_add.mp h, add_self_eq_zero]
+          rw [map_zero, sub_eq_iff_eq_add.mp h, add_self_V]
         exact hn0 (t.injective htn)
   intro v hv
   have h1 := hkill _ (hmem v hv)
   rw [map_sub] at h1
   calc t (t v) = t v - v + t v := by rw [← h1]; abel
     _ = (t v + t v) - v := by abel
-    _ = -v := by rw [add_self_eq_zero, zero_sub]
-    _ = v := neg_eq_of_add_eq_zero_left (add_self_eq_zero v)
+    _ = -v := by rw [add_self_V, zero_sub]
+    _ = v := neg_eq_of_add_eq_zero_left (add_self_V v)
 
 theorem finrank_ker_domRestrict {I : Submodule (ZMod 2) V} (hI : finrank (ZMod 2) I = 4)
     {t : V ≃ₗ[ZMod 2] V} (hr : finrank (ZMod 2) (I.map (t.toLinearMap - LinearMap.id)) = 1) :
@@ -228,7 +221,7 @@ theorem fix_of_order_five {I : Submodule (ZMod 2) V} (hI : finrank (ZMod 2) I = 
       simp only [hF, LinearMap.mem_ker, LinearMap.domRestrict_apply, sub_apply_eq,
         sub_eq_zero] at hw
       exact Subtype.ext hw
-  rw [hfix, natCard_eq_two_pow, natCard_eq_two_pow, hI] at hmod
+  rw [hfix, H.SL3Rep.natCard_eq_two_pow, H.SL3Rep.natCard_eq_two_pow, hI] at hmod
   have hF4 : finrank (ZMod 2) F = 4 := by
     obtain ⟨k, hk⟩ : ∃ k, finrank (ZMod 2) F = k := ⟨_, rfl⟩
     rw [hk] at hmod hFr hFle ⊢
@@ -248,24 +241,6 @@ end Linear
 section Main
 
 open Equiv
-
-theorem isQuasisimple_of_simple {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hnab : ∃ a b : Q, a * b ≠ b * a) : CFSG.Open.IsQuasisimple Q := by
-  obtain ⟨a, b, hab⟩ := hnab
-  have hc : Subgroup.center Q = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-    · exact h
-    · exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a) hab
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-    · exfalso
-      apply hab
-      rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer] at h
-      exact (Subgroup.mem_centralizer_iff.mp (h (Subgroup.mem_top b)) a (Subgroup.mem_top a))
-    · exact h
-  · let e : Q ⧸ Subgroup.center Q ≃* Q :=
-      (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-    exact e.isSimpleGroup
 
 @[expose] def s7τ0 : Perm (Fin 7) := swap 0 1 * swap 1 2
 
@@ -308,7 +283,7 @@ theorem finrank_ne_two_of_concl8 {B : LinearMap.BilinForm (ZMod 2) V}
     simpa using this
   have hcomp : IsComponentOf Aγ ⊤ :=
     ⟨le_top, IsSubnormal.step le_top (hAn.comap (⊤ : Subgroup ↥Γ).subtype)
-      (IsSubnormal.refl ⊤), isQuasisimple_of_simple hnab⟩
+      (IsSubnormal.refl ⊤), HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab⟩
   have hAE : Aγ ≤ genFittingLayer ↥Γ := by
     rw [genFittingLayer.eq_sSup]
     exact le_sSup hcomp
@@ -471,7 +446,7 @@ theorem finrank_ne_two_of_concl8 {B : LinearMap.BilinForm (ZMod 2) V}
     have hbmap : I.map (b.toLinearMap - LinearMap.id) =
         (I.map (t.toLinearMap - LinearMap.id)).map (c : V →ₗ[ZMod 2] V) := by
       ext w
-      simp only [Submodule.mem_map, sub_apply_eq, LinearEquiv.coe_coe]
+      simp only [Submodule.mem_map, sub_apply_eq, LinearEquiv.coe_toLinearMap]
       constructor
       · rintro ⟨u, hu, rfl⟩
         refine ⟨t (c⁻¹ u) - c⁻¹ u, ⟨_, hciI u hu, rfl⟩, ?_⟩

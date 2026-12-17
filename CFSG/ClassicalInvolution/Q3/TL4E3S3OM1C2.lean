@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1C2B
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalDerivedCentralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -31,20 +32,8 @@ theorem two_ne_zero_of_card_three (hK : Nat.card K = 3) : (2 : K) ≠ 0 := by
   have h1 : (1 : K) = 0 := by linear_combination three_eq_zero_of_card_three hK - h
   exact one_ne_zero h1
 
-theorem eq_zero_or_one_or_neg_one_of_card_three (hK : Nat.card K = 3) (c : K) :
-    c = 0 ∨ c = 1 ∨ c = -1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h1 : (1 : K) ≠ -1 := fun h =>
-    two_ne_zero_of_card_three hK (by linear_combination h)
-  have hcard : ({0, 1, -1} : Finset K).card = Fintype.card K := by
-    rw [← Nat.card_eq_fintype_card, hK]
-    exact Finset.card_eq_three.2 ⟨0, 1, -1, zero_ne_one, by simp, h1, rfl⟩
-  have h := (Finset.eq_univ_of_card _ hcard) ▸ Finset.mem_univ c
-  simpa using h
-
 theorem ringEquiv_apply_of_card_three (hK : Nat.card K = 3) (σ : K ≃+* K) (c : K) : σ c = c := by
-  rcases eq_zero_or_one_or_neg_one_of_card_three hK c with rfl | rfl | rfl
+  rcases eq_zero_or_one_or_neg_one hK c with rfl | rfl | rfl
   · exact map_zero σ
   · exact map_one σ
   · rw [map_neg, map_one]

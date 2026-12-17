@@ -21,21 +21,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem n4_isTwoLocal_ne_top (hS : Setting G) {H : Subgroup G} (hH : IsTwoLocal H) : H ≠ ⊤ := by
-  have := hS.simple
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ1, hQ2, rfl⟩ := hH
-  intro htop
-  have hnorm : Q.Normal := Subgroup.normalizer_eq_top_iff.mp htop
-  rcases hnorm.eq_bot_or_eq_top with h | h
-  · exact hQ1 h
-  · subst h
-    have hG2 : IsPGroup 2 G := hQ2.of_equiv Subgroup.topEquiv
-    have : Group.IsNilpotent G := hG2.isNilpotent
-    have hsolv : Group.IsSolvable G := inferInstance
-    obtain ⟨a, b, hab⟩ := hS.nonab
-    exact hab ((IsSimpleGroup.comm_iff_isSolvable).mpr hsolv a b)
-
 theorem n4_centralizer_le_of_central (hS : Setting G) {p : ℕ} {P : Sylow p G} {M : Subgroup G}
     (hsit : SmallRankSituation G p P M) {z : G} (hz : SmallRankCentral P z) :
     centralizer ({z} : Set G) ≤ M := by

@@ -29,7 +29,7 @@ theorem mem_of_mem_centralizer_subgroupOf {A : Subgroup G} (hAe : IsElemAbelian 
       Subgroup.mem_centralizer_iff.mp hx ⟨a, hAX ha⟩ (Subgroup.mem_subgroupOf.mpr ha)
     have h2 : a * (x : G) = (x : G) * a := congrArg Subtype.val h1
     exact (Commute.zpow_right h2 k).eq
-  have hE := Sec13.isElemAbelian_sup hAe (Sec13.isElemAbelian_zpowers hx3') hcomm
+  have hE := Sec13.isElemAbelian_sup hAe (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hx3') hcomm
   have heq := hmax _ hE le_sup_left
   have hmem : (x : G) ∈ A := by
     rw [← heq]

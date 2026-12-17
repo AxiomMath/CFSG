@@ -183,7 +183,7 @@ theorem normalizer_VZ_le_normalizer_sup_uOfL22 (h : Hyp1281Two G T M L) :
   have hpm' : (p : G)⁻¹ * m ∈ Subgroup.centralizer (VZ T M : Set G) := by
     have h1 : conjAct (VZ T M) (p⁻¹ * ⟨m, hmN⟩) = 1 := by
       rw [map_mul, map_inv, hpm, inv_mul_cancel]
-    exact conjAct_eq_one_iff_mem_centralizer.mp h1
+    exact s14118_conjAct_eq_one_iff.mp h1
   set c := (p : G)⁻¹ * m with hc
   have hcM : c ∈ M := Subgroup.mul_mem _ (Subgroup.inv_mem _ ((sup_le h.le h.inM.2) hpLT)) hM
   have hcU : c ∈ Subgroup.normalizer (uOfL22 T M : Set G) := by

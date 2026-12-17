@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.SporSch.HNF5
 public import CFSG.Certificates.Kernel.Spor.RawSlSound
 public import CFSG.Sporadic.HNSchreier.SeedsCheckInputs
 import CFSG.Certificates.Kernel.SporSch.HNF5Lane
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -19,7 +20,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.Sporadic.He.Native CFSG.Sporadic.HNSchreier.Nativ
 theorem rows5_get (T : Nat → Nat) {i j : Nat} (hi : i < 133) (hj : j < 133) :
     ((rows5 T)[i]!)[j]! = lane5 (T i) j := by
   unfold rows5
-  rw [LyM.ofFn_get! _ hi, LyM.ofFn_get! _ hj]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
 
 theorem pay5_sound {R : Nat → Nat} {cs : List Char} (h : pay5K R cs = true) :
     rowsOf 5 133 (String.ofList cs) = rows5 R :=
@@ -173,3 +174,16 @@ theorem wordM5_chain {Ms : Nat → Array (Array Nat)} {LT : Nat → Nat → Nat}
 end CFSG.KS.SporSch
 
 end
+
+namespace CertificateChecks.KernelSporSch.HNIntr
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.SporSch
+open CFSG.KS
+set_option maxRecDepth 100000
+
+public theorem rows_eq {X T : ℕ → ℕ} (h : allN 133 (fun i => Nat.beq (X i) (T i)) = true) :
+    rows5 X = rows5 T :=
+  rows5_congr fun i hi => Nat.eq_of_beq_eq_true (allN_spec h i hi)
+
+end CertificateChecks.KernelSporSch.HNIntr

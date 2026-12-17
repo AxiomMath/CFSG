@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7P25VH00
 public import CFSG.ClassicalInvolution.Asc77.AscCX6
 import CFSG.ClassicalInvolution.Asc77.AscCX6Eng
 public import CFSG.ClassicalInvolution.Asc77.AscS22C
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -155,7 +156,7 @@ theorem exists_layer_conj_of_member (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂)
     (ExactLayer.exactLayer Ω a).mul_mem ((ExactLayer.exactLayer Ω a).mul_mem x.2 hzY)
         ((ExactLayer.exactLayer Ω a).inv_mem x.2)
   have hbY : b ∈ ExactLayer.exactLayer Ω a :=
-    ExactLayer.exactCore_le_exactLayer hM (T7H.isUniqueInvolution_exactCore hΩ hcpg hM hb).mem
+    ExactLayer.exactCore_le_exactLayer hM (ExactLayer.isUniqueInvolution_exactCore' hΩ hcpg hM hb).mem
   have hbarM := T7H.exactImg_isUnique hΩ hcpg hM hb hbY
   have hbar₁ := T7H.exactImg_isUnique hΩ hcpg hK₁ hb₁ hb₁Y
   have hEq : T7H.exactImg Ω a (conjSub (x : G) K) = T7H.exactImg Ω a M := by
@@ -237,7 +238,7 @@ theorem sq_mem_zConj_layer (hM6 : C25Y.Layer6Cen4 3 1) (h5 : C25W.Layer5Sq)
   have htt : (g * z * g⁻¹) * (g * z * g⁻¹) = 1 := by
     calc (g * z * g⁻¹) * (g * z * g⁻¹) = g * (z * z) * g⁻¹ := by group
       _ = 1 := by rw [hz2]; group
-  rcases C25X.layer_a_typed_proved facts25V.nc4 hyp ha2 ha1 haR haR' with h1 | h1 | h1
+  rcases C25X.layer_a_typed facts25V.nc4 hyp ha2 ha1 haR haR' with h1 | h1 | h1
   · exact absurd h1 hbad
   ·
     obtain ⟨t', n, hT, D, hD1, i₀, hDt, hDn⟩ := h1
@@ -603,7 +604,7 @@ theorem twinFacts_of_bad (h6 : Layer6Twin 3 1) (hyp : Hyp25 Ω K K' W S R R' z t
   have haR : ∀ x ∈ R, b * x = x * b := fun x hx => (hcent x (Subgroup.mem_sup_left hx)).symm
   have haR' : ∀ x ∈ R', b * x = x * b := fun x hx => (hcent x (Subgroup.mem_sup_right hx)).symm
   obtain ⟨hzY, hu₁Y, hu₂Y, hK₂, hK₂', -, -, htw⟩ := C25X.layer_a_frame hyp hb2 hb1 haR haR'
-  rcases C25X.layer_a_typed_proved facts25V.nc4 hyp hb2 hb1 haR haR' with h | h | h
+  rcases C25X.layer_a_typed facts25V.nc4 hyp hb2 hb1 haR haR' with h | h | h
   · exact absurd h hbad
   · obtain ⟨t', n, hT, D, hD1, i₀, hDt, hDn⟩ := h
     exact ⟨hzY, hK₂, hK₂', layerTwinFacts_five facts25V D hD1

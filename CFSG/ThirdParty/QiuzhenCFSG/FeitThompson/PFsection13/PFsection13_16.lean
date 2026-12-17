@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection13.PFsection13_15
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_1
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 namespace CFSG
 end CFSG
@@ -67,7 +68,7 @@ private theorem section13_theorem_13_16_Q_sup_W2_le_centralizer_W1_of_sourceCont
     change x ∈ Subgroup.centralizer (W1 : Set G)
     rw [Subgroup.mem_centralizer_iff]
     exact fun y hyW1 => hxcentQ y (hW1leQ hyW1)
-  have hprodSwap := section13_section12InternalDirectProduct_swap hprod
+  have hprodSwap := Section8.section12InternalDirectProduct_swap hprod
   rcases hprodSwap with ⟨_hW2leW, _hW1leW, _hWswap, _hdisj, hW2centW1⟩
   have hW2le : W2 ≤ subgroupCentralizerIn (⊤ : Subgroup G) W1 := by
     intro x hxW2
@@ -650,8 +651,8 @@ private theorem section13_theorem_13_16_MaschkeFrobeniusSourceData_of_inputs
       (by simpa [K, KW2] using hKW2normQ)
       (by simpa [K, KW2] using hKW2normW1)
   let : IsInvariant KW2 Q (W1.subgroupOf Q) := hW1inv
-  rcases section12_exists_isCompl_isInvariant_of_elementaryAbelian_coprime
-      (V := Q) (A := KW2) (p := q) (by simpa [K, KW2] using hcop)
+  rcases exists_isCompl_isInvariant_of_elementaryAbelian_coprime
+      (G := Q) (A := KW2) (p := q) (by simpa [K, KW2] using hcop)
       (W1.subgroupOf Q) with ⟨C, hcompl, hCinv⟩
   let Q1 : Subgroup G := C.map Q.subtype
   have hQcomm : Q ≤ Subgroup.centralizer (Q : Set G) := by
@@ -786,7 +787,7 @@ private theorem section13_theorem_13_16_Vinf_normalizer_W1_le_D_from_sourceData
     rcases hQprod with ⟨_hW1Q, _hQ1Q, hQ_eq, _hdisj, _hW1centQ1⟩
     have hK_le_centQ : K ≤ Subgroup.centralizer (Q : Set G) := by
       rw [hQ_eq]
-      exact section13_le_centralizer_sup_of_le_centralizers hK_le_centW1 hK_le_centQ1
+      exact Subgroup.le_centralizer_sup_of_le_centralizers hK_le_centW1 hK_le_centQ1
     rw [hD]
     intro x hxK
     exact ⟨hxK.1, hK_le_centQ hxK⟩
@@ -831,32 +832,6 @@ private theorem section13_theorem_13_16_KCentralizesQSourceData_from_maschkeData
       p q u v c d hsource hQprod,
     hKCW1⟩
 
-public theorem section13_prime_q_of_sourceContext
-    {G : Type u} [Group G] [Finite G]
-    (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d) :
-    Nat.Prime q := by
-  by_cases h10 : theorem_13_10_hypothesis Smax P C Sfam p q u
-  · rcases (theorem_13_4 Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d hsource h10).2 with ⟨hcase, _hv⟩
-    rcases hcase with
-      ⟨_h92, _hH0le, _hcent, hq, _hp, _hred, _hcard, _hcentby,
-        _hcyclic, _hirr, _hfield, _hcop, _hdiv⟩
-    exact hq
-  · rcases ((theorem_13_3 Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d hsource).2 h10) with
-      ⟨_hCbot, hcase, _hu⟩
-    rcases hcase with
-      ⟨_h92, _hH0le, _hcent, _hp, hq, _hred, _hcard, _hcentby,
-        _hcyclic, _hirr, _hfield, _hcop, _hdiv⟩
-    exact hq
-
 private theorem section13_theorem_13_16_q_coprime_KW2_of_sourceContext
     {G : Type u} [Group G] [Finite G]
     (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
@@ -885,7 +860,7 @@ private theorem section13_theorem_13_16_q_coprime_KW2_of_sourceContext
       _hW1cyc, _hW1ne, _hcent, _hnormType⟩
   have hQleT : Q ≤ Tmax := Section12.section16MFSubgroup_le hQMF
   have hD0leT : D0 ≤ Tmax := by
-    simpa [D0] using section12_ambientDerivedSubgroup_le (G := G) (E := Tmax)
+    simpa [D0] using section15_ambientDerived_le (G := G) (M := Tmax)
   have hQleD0 : Q ≤ D0 := by
     simpa [D0] using hDercomp.1
   have hVleD0 : V ≤ D0 := by
@@ -1079,7 +1054,7 @@ private theorem section13_theorem_13_16_MaschkeFrobeniusInputSourceData_of_sourc
     (_hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
       Sfam Tfam τS τT p q u v c d) :
     theorem_13_16_MaschkeFrobeniusInputSourceData W1 W2 Q V q := by
-  exact ⟨section13_prime_q_of_sourceContext
+  exact ⟨theorem_13_6_q_prime_of_source
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       p q u v c d _hsource,
     section13_theorem_13_16_KW2FrobeniusCoprimeSourceData_of_sourceContext
@@ -1216,7 +1191,7 @@ private theorem section13_theorem_13_16_Vinf_normalizer_W1_eq_bot_of_sourceConte
   exact le_antisymm (hKleD.trans (le_of_eq hD_bot)) bot_le
 
 /-- Source blocker for the Maschke/Frobenius step that removes the `V`-part in `(13.16)`. -/
-private theorem section13_theorem_13_16_remove_V_part_of_sourceContext
+public theorem section13_theorem_13_16_remove_V_part_of_sourceContext
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
     (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
     (Sfam : Finset (Section1.ClassFunction Smax))
@@ -1241,23 +1216,6 @@ private theorem section13_theorem_13_16_remove_V_part_of_sourceContext
       p q u v c d hsource hNleT
   simpa [hKbot, sup_assoc] using hNleQKW2
 
-/-- Peterfalvi `(13.16)` T-side decomposition, reduced to removing the `V`-part. -/
-private theorem section13_theorem_13_16_Tnormalizer_le_Q_sup_W2_of_sourceContext
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    (Smax Tmax W W1 W2 P Q U V C D : Subgroup G)
-    (Sfam : Finset (Section1.ClassFunction Smax))
-    (Tfam : Finset (Section1.ClassFunction Tmax))
-    (τS : Section1.ClassFunction Smax →ₗ[ℂ] Section1.ClassFunction G)
-    (τT : Section1.ClassFunction Tmax →ₗ[ℂ] Section1.ClassFunction G)
-    (p q u v c d : ℕ)
-    (hsource : hypothesis_13_1_sourceData Smax Tmax W W1 W2 P Q U V C D
-      Sfam Tfam τS τT p q u v c d)
-    (_hNleT : Subgroup.normalizer (W1 : Set G) ≤ Tmax) :
-    Subgroup.normalizer (W1 : Set G) ≤ Q ⊔ W2 := by
-  exact section13_theorem_13_16_remove_V_part_of_sourceContext
-    Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
-    p q u v c d hsource _hNleT
-
 /-- Peterfalvi `(13.16)` normalizer containment, reduced to the T-side source blocker. -/
 private theorem section13_theorem_13_16_normalizer_le_Q_sup_W2_of_sourceContext
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
@@ -1274,7 +1232,7 @@ private theorem section13_theorem_13_16_normalizer_le_Q_sup_W2_of_sourceContext
       Subgroup.normalizer (W1 : Set G) ≤ Tmax :=
     section13_theorem_13_16_normalizer_W1_le_Tmax_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT p q u v c d hsource
-  exact section13_theorem_13_16_Tnormalizer_le_Q_sup_W2_of_sourceContext
+  exact section13_theorem_13_16_remove_V_part_of_sourceContext
     Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT p q u v c d hsource hNleT
 
 /-- Peterfalvi `(13.16)`, reduced to the remaining normalizer containment source blocker. -/

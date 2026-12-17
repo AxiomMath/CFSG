@@ -37,7 +37,7 @@ theorem hyp51At_of_vacuous_component (hB : CFSG.Open.IsElemAbelian 2 B) (hcB : c
     by_contra hne
     obtain ⟨y, hyL, hy⟩ := hm _ (oddQuotMk_mem_modOdd hzB hzC)
       (Lemma52Proof.oddQuotMk_not_mem_zpowers hB hcB hc1 hzB hz1 hzc hzC)
-    exact hy (Q3.commute_of_ne_isComponent hQ hL (Ne.symm hne) hzQ hyL)
+    exact hy (LocalAnalysis.GLTheoremA.commute_of_comp_ne hQ hL (Ne.symm hne) hzQ hyL)
   refine ⟨fun L L' hL hL' hm hm' => ?_, fun L hL hm => ?_⟩
   · exact (hQeq L hL hm).trans (hQeq L' hL' hm').symm
   · exfalso

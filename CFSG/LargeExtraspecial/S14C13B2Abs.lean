@@ -1,6 +1,12 @@
 module
 
 public import CFSG.LargeExtraspecial.S14C13B2Weak38
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -48,7 +54,7 @@ theorem map_conj_eq (hB : B2Hyp W A L) {a b : O} (ha : a ∈ X) (hb : b ∈ X)
       _ = (b⁻¹ * a)⁻¹ * (b⁻¹ * a * t) * (b⁻¹ * a)⁻¹ := by rw [hc]
       _ = t * (b⁻¹ * a)⁻¹ := by group
   ext y
-  rw [mem_map_conj_iff, mem_map_conj_iff]
+  rw [mem_map_conj_iff', mem_map_conj_iff']
   constructor
   · intro h
     have := hB.A_norm _ (mul_mem (inv_mem hb) ha) hc _ h
@@ -64,7 +70,7 @@ theorem conj_norm (hB : B2Hyp W A L) {k h y : O} (hk : k ∈ X) (hh : h ∈ X)
     (hht : h * (k * t * k⁻¹) = (k * t * k⁻¹) * h)
     (hy : y ∈ A.map (MulAut.conj k).toMonoidHom) :
     h * y * h⁻¹ ∈ A.map (MulAut.conj k).toMonoidHom := by
-  rw [mem_map_conj_iff] at hy ⊢
+  rw [mem_map_conj_iff'] at hy ⊢
   have h1 : k⁻¹ * h * k * t = t * (k⁻¹ * h * k) := by
     calc k⁻¹ * h * k * t = k⁻¹ * (h * (k * t * k⁻¹)) * k := by group
       _ = k⁻¹ * ((k * t * k⁻¹) * h) * k := by rw [hht]
@@ -76,20 +82,9 @@ theorem conj_norm (hB : B2Hyp W A L) {k h y : O} (hk : k ∈ X) (hh : h ∈ X)
 omit [Finite O] in
 theorem conj_mem_conj (hB : B2Hyp W A L) (k : O) :
     k * t * k⁻¹ ∈ A.map (MulAut.conj k).toMonoidHom := by
-  rw [mem_map_conj_iff]
+  rw [mem_map_conj_iff']
   convert hB.t_mem_A using 1
   group
-
-omit [Finite O] in
-theorem conj_mem_L {k y : O} (hk : k ∈ normalizer (L : Set O)) (hy : y ∈ L) :
-    k * y * k⁻¹ ∈ L :=
-  (mem_normalizer_iff.mp hk y).mp hy
-
-omit [Finite O] in
-theorem inv_conj_mem_L {k y : O} (hk : k ∈ normalizer (L : Set O)) (hy : y ∈ L) :
-    k⁻¹ * y * k ∈ L := by
-  have := (mem_normalizer_iff.mp (inv_mem hk) y).mp hy
-  simpa using this
 
 theorem mem_A (hB : B2Hyp W A L) {k : O} (hk : k ∈ X) (hxL : k * t * k⁻¹ ∈ L)
     (hxN : k * t * k⁻¹ ∈ N) : k * t * k⁻¹ ∈ A := by
@@ -103,7 +98,7 @@ theorem mem_A (hB : B2Hyp W A L) {k : O} (hk : k ∈ X) (hxL : k * t * k⁻¹ �
   have hAx : A.map (MulAut.conj k').toMonoidHom = A.map (MulAut.conj g').toMonoidHom :=
     hB.map_conj_eq hk'X hg'X hg't.symm
   have htAx : t ∉ A.map (MulAut.conj k').toMonoidHom := by
-    rw [hAx, mem_map_conj_iff]
+    rw [hAx, mem_map_conj_iff']
     intro h
     apply hxA
     have e : g'⁻¹ * t * g' = k' * t * k'⁻¹ := by
@@ -129,7 +124,7 @@ theorem mem_A (hB : B2Hyp W A L) {k : O} (hk : k ∈ X) (hxL : k * t * k⁻¹ �
     push Not at hbc
     obtain ⟨n, hnN, hnx, hbn⟩ := hbc
     have hc : n * b * n⁻¹ * b⁻¹ = t := (W.comm_eq hnN hbN).resolve_left fun h =>
-      hbn ((comm_eq_one_iff n b).mp h).symm
+      hbn ((comm_iff_of_group n b).mp h).symm
     have hnb : n * b * n⁻¹ ∈ A.map (MulAut.conj k').toMonoidHom :=
       hB.conj_norm hk'X (W.N_le hnN) hnx hbAx
     exact htAx (by rw [← hc]; exact mul_mem hnb (inv_mem hbAx))
@@ -138,11 +133,11 @@ theorem mem_A (hB : B2Hyp W A L) {k : O} (hk : k ∈ X) (hxL : k * t * k⁻¹ �
   obtain ⟨a, haA, haL, ha1, hat⟩ := hB.exists_AL
   set y := k' * a * k'⁻¹ with hy
   have hyAx : y ∈ A.map (MulAut.conj k').toMonoidHom := by
-    rw [mem_map_conj_iff]
+    rw [mem_map_conj_iff']
     convert haA using 1
     rw [hy]
     group
-  have hyL : y ∈ L := conj_mem_L hk'L haL
+  have hyL : y ∈ L := uq_conj_mem hk'L haL
   have hyX : y ∈ X := hB.L_le hyL
   have hyt : y * t = t * y := hB.L_comm y hyL t hB.t_mem_L
   have hcent : ∀ a' ∈ A, a' * (k' * t * k'⁻¹) = (k' * t * k'⁻¹) * a' →
@@ -196,7 +191,7 @@ theorem mem_A (hB : B2Hyp W A L) {k : O} (hk : k ∈ X) (hxL : k * t * k⁻¹ �
 
 theorem mem_A_of_mem_conj (hB : B2Hyp W A L) {k : O} (hk : k ∈ X) {w : O} (hwN : w ∈ N)
     (hwAx : w ∈ A.map (MulAut.conj k).toMonoidHom) (hwL : w ∈ L) : w ∈ A := by
-  rw [mem_map_conj_iff] at hwAx
+  rw [mem_map_conj_iff'] at hwAx
   by_cases hD : ∃ h ∈ X, h * t * h⁻¹ = w
   · obtain ⟨h, hh, rfl⟩ := hD
     exact hB.mem_A hh hwL hwN
@@ -229,9 +224,9 @@ theorem comm_mem_of_mem_conj (hB : B2Hyp W A L) {k : O} (hk : k ∈ X)
       _ = y⁻¹ * (y * t) * y⁻¹ := by rw [hyt]
       _ = t * y⁻¹ := by group
   have htNx := W.mem_map_conj_of_conj_mem hk hxN hne
-  rw [mem_map_conj_iff] at htNx
+  rw [mem_map_conj_iff'] at htNx
   have htAx : t ∈ A.map (MulAut.conj k).toMonoidHom := by
-    rw [mem_map_conj_iff]
+    rw [mem_map_conj_iff']
     have e : k⁻¹ * t * k = k⁻¹ * t * k⁻¹⁻¹ := by group
     rw [e] at htNx ⊢
     exact hB.mem_A (inv_mem hk) (by rw [← e]; exact inv_conj_mem_L hkL hB.t_mem_L) htNx
@@ -244,13 +239,13 @@ theorem comm_mem_of_mem_conj (hB : B2Hyp W A L) {k : O} (hk : k ∈ X)
     · rw [show y⁻¹ * n * y * n⁻¹ = y⁻¹ * (n * y * n⁻¹) by group]
       exact mul_mem (inv_mem hyAx) (hB.conj_norm hk (W.N_le hnN) hnx hyAx)
     · rw [show y⁻¹ * n * y * n⁻¹ = y⁻¹ * (n * y * n⁻¹) by group]
-      exact mul_mem (inv_mem hyL) (conj_mem_L (hB.N_norm_L n hnN) hyL)
+      exact mul_mem (inv_mem hyL) (uq_conj_mem (hB.N_norm_L n hnN) hyL)
   refine hB.tv y hyL _ hxN fun a haA => ?_
   have haN := hB.A_le haA
   have hyaA : y * a * y⁻¹ ∈ A := hB.A_norm y hyX hyt a haA
   refine W.mem_centralizer_centralizer hxN hx1 hne (hB.A_le (mul_mem hyaA (inv_mem haA)))
     fun n hnN hnx => ?_
-  rw [← comm_eq_one_iff, W.comm_mul_left (hB.A_le hyaA) (inv_mem haN) hnN]
+  rw [← comm_iff_of_group, W.comm_mul_left (hB.A_le hyaA) (inv_mem haN) hnN]
   have hm : y⁻¹ * n * y = (y⁻¹ * n * y * n⁻¹) * n := by group
   have h1 : y * a * y⁻¹ * n * (y * a * y⁻¹)⁻¹ * n⁻¹ =
       y * (a * (y⁻¹ * n * y) * a⁻¹ * (y⁻¹ * n * y)⁻¹) * y⁻¹ := by group
@@ -260,14 +255,14 @@ theorem comm_mem_of_mem_conj (hB : B2Hyp W A L) {k : O} (hk : k ∈ X)
   have h2 : y * (a * (y⁻¹ * n * y) * a⁻¹ * (y⁻¹ * n * y)⁻¹) * y⁻¹ =
       a * (y⁻¹ * n * y) * a⁻¹ * (y⁻¹ * n * y)⁻¹ := by
     have hz := W.comm a haN _ hmN
-    rcases eq_one_or_eq_of_mem_zpowers W.tt hz with h | h
+    rcases mem_zpowers_involution W.tt hz with h | h
     · rw [h]; group
     · rw [h, hyt]
       group
   have hcA := hc' n hnN hnx
   have h3 : a * (y⁻¹ * n * y) * a⁻¹ * (y⁻¹ * n * y)⁻¹ = a * n * a⁻¹ * n⁻¹ := by
     rw [hm, W.comm_mul_right haN (hB.A_le hcA) hnN,
-      (comm_eq_one_iff a _).mpr (hB.A_comm a haA _ hcA), one_mul]
+      (comm_iff_of_group a _).mpr (hB.A_comm a haA _ hcA), one_mul]
   rw [h1, h2, h3]
   have h4 := W.comm_mul_left haN (inv_mem haN) hnN
   simp only [mul_inv_cancel, one_mul, inv_one, mul_one] at h4
@@ -285,10 +280,10 @@ theorem false {kτ e : O} (hB : B2Hyp W A L) (hkτ : kτ ∈ X) (hτL : kτ * t 
   have he' : (ke * kτ⁻¹) * (kτ * t * kτ⁻¹) * (ke * kτ⁻¹)⁻¹ = ke * t * ke⁻¹ := by group
   have hτNe := T.mem_map_conj_of_conj_mem (k := ke * kτ⁻¹) (mul_mem hkeX (inv_mem hkτ))
     (by rw [he']; exact heNτ) (by rw [he']; exact heτ)
-  rw [mem_map_conj_iff, mem_map_conj_iff] at hτNe
+  rw [mem_map_conj_iff', mem_map_conj_iff'] at hτNe
   have e1 : ke⁻¹ * (kτ * t * kτ⁻¹) * ke = (ke⁻¹ * kτ) * t * (ke⁻¹ * kτ)⁻¹ := by group
   have hτAe : kτ * t * kτ⁻¹ ∈ A.map (MulAut.conj ke).toMonoidHom := by
-    rw [mem_map_conj_iff, e1]
+    rw [mem_map_conj_iff', e1]
     refine hB.mem_A (mul_mem (inv_mem hkeX) hkτ) ?_ ?_
     · rw [← e1]
       exact inv_conj_mem_L hkeL hτL

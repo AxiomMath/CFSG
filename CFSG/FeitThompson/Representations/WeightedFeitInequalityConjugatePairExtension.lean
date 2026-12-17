@@ -10,6 +10,8 @@ import CFSG.FeitThompson.Representations.VirtualCharacterIntegerCoefficients
 import CFSG.FeitThompson.Representations.PowerOperationsPreserveVirtualChars
 import CFSG.FeitThompson.Representations.ConjugatePairsDisjointBlocksCoherence
 import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Shared.FeitThompson.Representations.CharacterMultiplicitiesIrreducibility
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms_2
 
 public section
 
@@ -29,10 +31,6 @@ open scoped ComplexOrder
 section Inner
 
 variable {X : Type*} [Fintype X]
-
-theorem cfInner_zsmul_right (k : ℤ) (f h : X → ℂ) :
-    cfInner f (k • h) = (k : ℂ) * cfInner f h := by
-  rw [← Int.cast_smul_eq_zsmul ℂ, cfInner_smul_right, map_intCast]
 
 theorem exists_nonneg_real_cfInner_self (f : X → ℂ) :
     ∃ t : ℝ, 0 ≤ t ∧ cfInner f f = (t : ℂ) := by
@@ -226,16 +224,11 @@ end Free
 theorem mem_span_Irr_of_isCharacter {La : Type*} [Group La] [Finite La] {γ : La → ℂ}
     (hγ : IsCharacter La γ) : γ ∈ Submodule.span ℤ (Irr La) := by
   obtain ⟨V, rfl⟩ := isCharacter_iff.1 hγ
-  exact FDRep.character_mem_span_Irr V
+  exact InducedCharacterConstruction.fdRepCharacter_mem_span_Irr V
 
 variable {L G : Type*} [Group L] [Fintype L] [Group G] [Fintype G]
   {S T : Finset (L → ℂ)} {tau : (L → ℂ) → (G → ℂ)} {R : (L → ℂ) → Finset (G → ℂ)}
   {χ ψ : L → ℂ}
-
-theorem cfInner_eq_zero_of_ne (hc : IsSubcoherent S tau R) {γ δ : L → ℂ} (hγ : γ ∈ S)
-    (hδ : δ ∈ S) (h : γ ≠ δ) : cfInner γ δ = 0 := by
-  rw [← charInner_eq_cfInner]
-  exact hc.charInner_eq_zero γ hγ δ hδ h
 
 theorem exists_pos_nat_cfInner_self_of_mem (hc : IsSubcoherent S tau R) {γ : L → ℂ}
     (hγ : γ ∈ S) : ∃ n : ℕ, 0 < n ∧ cfInner γ γ = (n : ℂ) :=
@@ -302,22 +295,15 @@ theorem smul_sub_smul_mem_charSpanZero {γ : L → ℂ} {p g : ℕ} (hγT : γ �
   simp only [Pi.smul_apply, zsmul_eq_mul, Int.cast_natCast, hp, hg]
   ring
 
-omit [Fintype L] [Group G] [Fintype G] in
-theorem mem_intSpanZeroAtOne_of_mem_charSpanZero {U : Set (L → ℂ)}
-    (hUS : U ⊆ (S : Set (L → ℂ))) {f : L → ℂ} (hf : f ∈ charSpanZero U) :
-    f ∈ intSpanZeroAtOne (S : Set (L → ℂ)) :=
-  mem_intSpanZeroAtOne.2
-    ⟨Submodule.span_mono hUS (mem_charSpanZero.1 hf).1, (mem_charSpanZero.1 hf).2⟩
-
 noncomputable def subTauHom (hc : IsSubcoherent S tau R) {U : Set (L → ℂ)}
     (hUS : U ⊆ (S : Set (L → ℂ))) : charSpanZero U →+ virtualChars G where
   toFun f := ⟨tau (f : L → ℂ), mem_virtualChars_of_mem_span_Irr
     (mem_span_Irr_of_mem_virtualCharSpan
-      (hc.tau_mem _ (mem_intSpanZeroAtOne_of_mem_charSpanZero hUS f.2)))⟩
+      (hc.tau_mem _ (WeightedEqualityBridge.mem_intSpanZeroAtOne_of_mem_charSpanZero hUS f.2)))⟩
   map_zero' := Subtype.ext (by simpa using hc.tau_zero)
   map_add' f g := Subtype.ext
-    (hc.map_add _ (mem_intSpanZeroAtOne_of_mem_charSpanZero hUS f.2) _
-      (mem_intSpanZeroAtOne_of_mem_charSpanZero hUS g.2))
+    (hc.map_add _ (WeightedEqualityBridge.mem_intSpanZeroAtOne_of_mem_charSpanZero hUS f.2) _
+      (WeightedEqualityBridge.mem_intSpanZeroAtOne_of_mem_charSpanZero hUS g.2))
 
 @[simp] theorem subTauHom_apply (hc : IsSubcoherent S tau R) {U : Set (L → ℂ)}
     (hUS : U ⊆ (S : Set (L → ℂ))) (f : charSpanZero U) :
@@ -422,7 +408,7 @@ theorem cfInner_tau_sub_apply (hc : IsSubcoherent S tau R) (hTS : T ⊆ S)
   have hFz : (p : ℤ) • γ - (gg : ℤ) • ψ ∈ charSpanZero (T : Set (L → ℂ)) :=
     smul_sub_smul_mem_charSpanZero hγT hψT hp hg
   have hFS : (p : ℤ) • γ - (gg : ℤ) • ψ ∈ intSpanZeroAtOne (S : Set (L → ℂ)) :=
-    mem_intSpanZeroAtOne_of_mem_charSpanZero (by exact_mod_cast hTS) hFz
+    WeightedEqualityBridge.mem_intSpanZeroAtOne_of_mem_charSpanZero (by exact_mod_cast hTS) hFz
   have hνF : (ν ⟨(p : ℤ) • γ - (gg : ℤ) • ψ, charSpanZero_le _ hFz⟩ : G → ℂ)
       = tau ((p : ℤ) • γ - (gg : ℤ) • ψ) := by
     rw [show (⟨(p : ℤ) • γ - (gg : ℤ) • ψ, charSpanZero_le _ hFz⟩
@@ -444,7 +430,7 @@ theorem cfInner_tau_sub_apply (hc : IsSubcoherent S tau R) (hTS : T ⊆ S)
   rw [key, cfInner_sub_left, cfInner_sub_right, cfInner_sub_right,
     cfInner_zsmul_left, cfInner_zsmul_left,
     cfInner_zsmul_right, cfInner_zsmul_right, cfInner_zsmul_right, cfInner_zsmul_right,
-    cfInner_eq_zero_of_ne hc hχS hγS hχγ, cfInner_eq_zero_of_ne hc hχS hψS hχψ]
+    IsSubcoherent.cfInner_eq_zero_of_ne hc hχS hγS hχγ, IsSubcoherent.cfInner_eq_zero_of_ne hc hχS hψS hχψ]
   by_cases hgp : γ = ψ
   · subst hgp
     rw [ite_eq_left rfl]
@@ -452,7 +438,7 @@ theorem cfInner_tau_sub_apply (hc : IsSubcoherent S tau R) (hTS : T ⊆ S)
     push_cast
     rw [hgpp]
     ring
-  · rw [ite_eq_right hgp, cfInner_eq_zero_of_ne hc hψS hγS (Ne.symm hgp)]
+  · rw [ite_eq_right hgp, IsSubcoherent.cfInner_eq_zero_of_ne hc hψS hγS (Ne.symm hgp)]
     push_cast
     ring
 
@@ -503,16 +489,16 @@ theorem exists_int_coeff_and_proj_sub_eq (hc : IsSubcoherent S tau R) (hTS : T �
   have hαsumR : cfInner α (∑ r ∈ R χ, r) = cfInner χ χ := by
     rw [halpha, ← hc.tau_sub_star χ hχS, cfInner_tau_tau hc hAmem (hc.sub_star_mem hχS),
       cfInner_sub_left, cfInner_sub_right, cfInner_sub_right, cfInner_zsmul_left,
-      cfInner_zsmul_left, cfInner_eq_zero_of_ne hc hχS hstarχS hχstar,
-      cfInner_eq_zero_of_ne hc hψS hχS hψχ, cfInner_eq_zero_of_ne hc hψS hstarχS hψstar]
+      cfInner_zsmul_left, IsSubcoherent.cfInner_eq_zero_of_ne hc hχS hstarχS hχstar,
+      IsSubcoherent.cfInner_eq_zero_of_ne hc hψS hχS hψχ, IsSubcoherent.cfInner_eq_zero_of_ne hc hψS hstarχS hψstar]
     ring
   have hsuma : ((∑ r ∈ R χ, a r : ℤ) : ℂ) = (n χ : ℂ) := by
     rw [← sum_cfInner_eq_intCast ha, ← cfInner_sum_right, hαsumR, hn χ hχS]
   have hnormα : cfInner α α = (n χ : ℂ) + (d : ℂ) ^ 2 * (n ψ : ℂ) := by
     rw [halpha, cfInner_tau_tau hc hAmem hAmem, cfInner_sub_left, cfInner_sub_right,
       cfInner_sub_right, cfInner_zsmul_left, cfInner_zsmul_right, cfInner_zsmul_right,
-      cfInner_zsmul_left, cfInner_eq_zero_of_ne hc hχS hψS hχψ,
-      cfInner_eq_zero_of_ne hc hψS hχS hψχ, hn χ hχS, hn ψ hψS]
+      cfInner_zsmul_left, IsSubcoherent.cfInner_eq_zero_of_ne hc hχS hψS hχψ,
+      IsSubcoherent.cfInner_eq_zero_of_ne hc hψS hχS hψχ, hn χ hχS, hn ψ hψS]
     push_cast; ring
   have hXXval : cfInner Xv Xv = ((∑ r ∈ R χ, a r ^ 2 : ℤ) : ℂ) := hXX
   have hYnorm : cfInner Y Y ≤ (d : ℂ) ^ 2 * (n ψ : ℂ) := by
@@ -555,7 +541,7 @@ theorem exists_int_coeff_and_proj_sub_eq (hc : IsSubcoherent S tau R) (hTS : T �
   have hnuvorth : ∀ γ ∈ T, ∀ δ ∈ T, γ ≠ δ → cfInner (nuv γ) (nuv δ) = 0 := by
     intro γ hγ δ hδ hne
     rw [hnuvgram γ hγ δ hδ]
-    exact cfInner_eq_zero_of_ne hc (hTS hγ) (hTS hδ) hne
+    exact IsSubcoherent.cfInner_eq_zero_of_ne hc (hTS hγ) (hTS hδ) hne
   obtain ⟨lamY, hlamY⟩ := exists_int_cfInner_of_mem_span_Irr
     (show Y ∈ Submodule.span ℤ (Irr G) from Submodule.sub_mem _
       (by rw [hXv, sum_cfInner_smul_eq ha]
@@ -714,7 +700,7 @@ theorem exists_isCoherentWith_of_tau_eq (hc : IsSubcoherent S tau R) (hTS : T �
   have h0 : ∀ f ∈ insertPair χ T, cfInner f f ≠ 0 :=
     fun f hf => cfInner_self_ne_zero_of_mem hc (hUS hf)
   have horth : ∀ f ∈ insertPair χ T, ∀ g ∈ insertPair χ T, f ≠ g → cfInner f g = 0 :=
-    fun f hf g hg h => cfInner_eq_zero_of_ne hc (hUS hf) (hUS hg) h
+    fun f hf g hg h => IsSubcoherent.cfInner_eq_zero_of_ne hc (hUS hf) (hUS hg) h
   have hFR : R χ \ E ⊆ R χ := Finset.sdiff_subset
   have hFcard : (R χ \ E).card = nχ := by
     rw [Finset.card_sdiff, Finset.inter_eq_left.2 hER, card_R_eq_two_mul' hc hχS hnχ, hEcard]
@@ -773,16 +759,16 @@ theorem exists_isCoherentWith_of_tau_eq (hc : IsSubcoherent S tau R) (hTS : T �
       · rw [show i = ⟨χ, self_mem_insertPair⟩ from Subtype.ext hi,
           show j = ⟨star χ, star_self_mem_insertPair⟩ from Subtype.ext hj,
           hVχeq, hVstareq, hVχcoe, hVstarcoe, cfInner_neg_right, hEF, neg_zero]
-        exact (cfInner_eq_zero_of_ne hc hχS hstarχS hχstar).symm
+        exact (IsSubcoherent.cfInner_eq_zero_of_ne hc hχS hstarχS hχstar).symm
       · rw [show i = ⟨χ, self_mem_insertPair⟩ from Subtype.ext hi,
           show j = ⟨(j : L → ℂ), subset_insertPair hj⟩ from Subtype.ext rfl,
           hVχeq, hVT _ hj, hVχcoe, hEν E hER]
-        exact (cfInner_eq_zero_of_ne hc hχS (hTS hj) (fun h => hχT (h ▸ hj))).symm
+        exact (IsSubcoherent.cfInner_eq_zero_of_ne hc hχS (hTS hj) (fun h => hχT (h ▸ hj))).symm
     · rcases mem_insertPair_iff.1 j.2 with hj | hj | hj
       · rw [show i = ⟨star χ, star_self_mem_insertPair⟩ from Subtype.ext hi,
           show j = ⟨χ, self_mem_insertPair⟩ from Subtype.ext hj,
           hVχeq, hVstareq, hVχcoe, hVstarcoe, cfInner_neg_left, hFE, neg_zero]
-        exact (cfInner_eq_zero_of_ne hc hstarχS hχS (Ne.symm hχstar)).symm
+        exact (IsSubcoherent.cfInner_eq_zero_of_ne hc hstarχS hχS (Ne.symm hχstar)).symm
       · rw [show i = ⟨star χ, star_self_mem_insertPair⟩ from Subtype.ext hi,
           show j = ⟨star χ, star_self_mem_insertPair⟩ from Subtype.ext hj,
           hVstareq, hVstarcoe, cfInner_neg_left, cfInner_neg_right, neg_neg]
@@ -790,16 +776,16 @@ theorem exists_isCoherentWith_of_tau_eq (hc : IsSubcoherent S tau R) (hTS : T �
       · rw [show i = ⟨star χ, star_self_mem_insertPair⟩ from Subtype.ext hi,
           show j = ⟨(j : L → ℂ), subset_insertPair hj⟩ from Subtype.ext rfl,
           hVstareq, hVT _ hj, hVstarcoe, cfInner_neg_left, hEν _ hFR, neg_zero]
-        exact (cfInner_eq_zero_of_ne hc hstarχS (hTS hj) (fun h => hstarχT (h ▸ hj))).symm
+        exact (IsSubcoherent.cfInner_eq_zero_of_ne hc hstarχS (hTS hj) (fun h => hstarχT (h ▸ hj))).symm
     · rcases mem_insertPair_iff.1 j.2 with hj | hj | hj
       · rw [show i = ⟨(i : L → ℂ), subset_insertPair hi⟩ from Subtype.ext rfl,
           show j = ⟨χ, self_mem_insertPair⟩ from Subtype.ext hj,
           hVχeq, hVT _ hi, hVχcoe, hνE E hER]
-        exact (cfInner_eq_zero_of_ne hc (hTS hi) hχS (fun h => hχT (h ▸ hi))).symm
+        exact (IsSubcoherent.cfInner_eq_zero_of_ne hc (hTS hi) hχS (fun h => hχT (h ▸ hi))).symm
       · rw [show i = ⟨(i : L → ℂ), subset_insertPair hi⟩ from Subtype.ext rfl,
           show j = ⟨star χ, star_self_mem_insertPair⟩ from Subtype.ext hj,
           hVstareq, hVT _ hi, hVstarcoe, cfInner_neg_right, hνE _ hFR, neg_zero]
-        exact (cfInner_eq_zero_of_ne hc (hTS hi) hstarχS (fun h => hstarχT (h ▸ hi))).symm
+        exact (IsSubcoherent.cfInner_eq_zero_of_ne hc (hTS hi) hstarχS (fun h => hstarχT (h ▸ hi))).symm
       · rw [show i = ⟨(i : L → ℂ), subset_insertPair hi⟩ from Subtype.ext rfl,
           show j = ⟨(j : L → ℂ), subset_insertPair hj⟩ from Subtype.ext rfl,
           hVT _ hi, hVT _ hj]
@@ -886,7 +872,7 @@ theorem exists_isCoherentWith_of_tau_eq (hc : IsSubcoherent S tau R) (hTS : T �
     sub_nsmul_mem_intSpanZeroAtOne hχS hψS hdeg
   have hbmemS : χ - star χ ∈ intSpanZeroAtOne (S : Set (L → ℂ)) := hc.sub_star_mem hχS
   have hhmemS : h ∈ intSpanZeroAtOne (S : Set (L → ℂ)) :=
-    mem_intSpanZeroAtOne_of_mem_charSpanZero (by exact_mod_cast hTS) hhz
+    WeightedEqualityBridge.mem_intSpanZeroAtOne_of_mem_charSpanZero (by exact_mod_cast hTS) hhz
   rw [hc.map_add _ (Submodule.add_mem _ (Submodule.smul_mem _ _ hamemS)
       (Submodule.smul_mem _ _ hbmemS)) _ hhmemS,
     hc.map_add _ (Submodule.smul_mem _ _ hamemS) _ (Submodule.smul_mem _ _ hbmemS),
@@ -934,9 +920,9 @@ theorem exists_isCoherentWith_insertPair (hc : IsSubcoherent S tau R) (hTS : T �
       cfInner_tau_tau hc (sub_nsmul_mem_intSpanZeroAtOne hχS (hTS hψT) hdeg)
         (hc.sub_star_mem hχS),
       cfInner_sub_left, cfInner_sub_right, cfInner_sub_right, cfInner_zsmul_left,
-      cfInner_zsmul_left, cfInner_eq_zero_of_ne hc hχS hstarχS hχstar,
-      cfInner_eq_zero_of_ne hc (hTS hψT) hχS (Ne.symm hχψ),
-      cfInner_eq_zero_of_ne hc (hTS hψT) hstarχS (fun h => hstarχT (h ▸ hψT)), hnχ]
+      cfInner_zsmul_left, IsSubcoherent.cfInner_eq_zero_of_ne hc hχS hstarχS hχstar,
+      IsSubcoherent.cfInner_eq_zero_of_ne hc (hTS hψT) hχS (Ne.symm hχψ),
+      IsSubcoherent.cfInner_eq_zero_of_ne hc (hTS hψT) hstarχS (fun h => hstarχT (h ▸ hψT)), hnχ]
     ring
   have hEcard : E.card = nχ := by
     have hint : (∑ r ∈ R χ, a r) = (E.card : ℤ) := by

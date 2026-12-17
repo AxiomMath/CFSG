@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4VtxE4O8Defs
 public import Certificates.Kernel.OmegaEight.Quat125MemberB
 public import Certificates.Kernel.OmegaEight.Quat125KL
 import CFSG.Certificates.Kernel.Spor.Co2ChainSound
+import CFSG.Init.Core
 
 public section
 
@@ -86,13 +87,13 @@ theorem q125c_tw {k : Nat} (hk : k ∈ [1, 3, 4]) :
   obtain ⟨hp, he⟩ := q125c_wsPk hk'
   obtain ⟨-, -, -, -, -, hpx, -, -⟩ := e4c_pm
   have h := kTw125
-  simp only [q125bAnd] at h
+  simp only [CFSG.band_true] at h
   have hc : twK k = true := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
     rcases hk with rfl | rfl | rfl
     exacts [h.1, h.2.1, h.2.2]
   unfold twK at hc
-  rw [q125sB] at hc
+  rw [CFSG.KS.PF.strictB_eqP] at hc
   rw [he, ← e4c_x0, ← e4c_mul hp hpx, ← e4c_mul hpx hp, Nat.eq_of_beq_eq_true hc]
 
 theorem q125c_three : E4O8.three ^ 3 = 1 ∧ conjSub E4O8.three E4O8.K0 = E4O8.K0 ∧
@@ -100,7 +101,7 @@ theorem q125c_three : E4O8.three ^ 3 = 1 ∧ conjSub E4O8.three E4O8.K0 = E4O8.K
   obtain ⟨-, -, -, -, -, -, hpu, -⟩ := e4c_pm
   have h := kThree125
   unfold threeK at h
-  simp only [q125bAnd] at h
+  simp only [CFSG.band_true] at h
   obtain ⟨hpm, h3, hn, hc⟩ := h
   have hpb : permB 360 9 (wO (E4O8.threeW ())) = true := hpm
   have hp := e4c_pp hpb

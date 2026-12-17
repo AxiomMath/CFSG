@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.H13.L32A714b
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -47,7 +48,7 @@ theorem fpf_of_commutator (h : HypF91 T V L V₁ Vp H) {Y : Subgroup G} (hYH : Y
     ∀ w : UMod h, rhoDot h c w = w → w = 1 := by
   set φ := rhoDot h c with hφ
   have hφ3 : φ ^ 3 = 1 := by rw [hφ, ← map_pow, hc3, map_one]
-  have hcube : ∀ w, φ (φ (φ w)) = w := S153Q.Q4A.z_cube_apply hφ3
+  have hcube : ∀ w, φ (φ (φ w)) = w := z_cube_apply hφ3
   let N : UMod h →* UMod h :=
     { toFun := fun w => w * φ w * φ (φ w)
       map_one' := by simp
@@ -130,7 +131,7 @@ theorem card_commV_le (h : HypF91 T V L V₁ Vp H) (s : ↥H) (hs2 : rhoH h s * 
   set C := (Subgroup.centralizer ({(s : G)} : Set G)).subgroupOf (conjClosure Vp H) with hC
   have hle : C.map π ≤ fixV (Subgroup.zpowers t) := by
     rintro _ ⟨u, hu, rfl⟩
-    rw [HeisMod.mem_fixV_zpowers]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     have hsu : (s : G) * u = u * s :=
       (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_subgroupOf.mp hu)).symm
     change t (clsU h u.2) = clsU h u.2

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.U3L14D5
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3L14B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -51,7 +52,7 @@ theorem isXf_P_F4 (hQ : pCoreOf 2 (A6.g1 T V) ≤ centralizer (V₂ : Set G))
     rcases hD.index with h | ⟨h, -⟩ <;> rw [h] at h1 <;>
       exact absurd h1 (Nat.one_lt_pow (by norm_num) hD.prime.one_lt).ne'
   have hPsub := isSubnormal_P hD
-  have hX : IsXClass P := ⟨hPne, hD.xi.1, charTwo_of_isSubnormal' S.charTwo_G1 hPsub⟩
+  have hX : IsXClass P := ⟨hPne, hD.xi.1, charTwo_of_isSubnormal_of_charTwo S.charTwo_G1 hPsub⟩
   refine ⟨hX, (a4_9 hX hPsub).1 fun h => ?_⟩
   apply S.comm_U_P_F4 h1336 h37 h38 h39 hD
   exact le_bot_iff.1 (h ▸ commutator_mono (S.U_omega hQ) le_rfl)
@@ -148,7 +149,7 @@ theorem isXiStarF_P_F4
     have hO2 : P ⊓ pCoreOf 2 L' = pCoreOf 2 P := by
       apply le_antisymm
       · exact LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-          (fun y hy => mem_normalizer_inf (le_normalizer hy)
+          (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hy)
             (LieType.BorelTits.le_normalizer_pCoreOf 2 L' (hPL hy)))
           ((LieType.BorelTits.pCoreOf_isPGroup 2 L').to_le inf_le_right)
       · refine le_inf (LieType.BorelTits.pCoreOf_le 2 P) ?_

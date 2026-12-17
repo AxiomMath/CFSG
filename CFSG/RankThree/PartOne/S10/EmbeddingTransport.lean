@@ -6,6 +6,7 @@ import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.GroupTheory.SteinbergBYRelativeCores
 public import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,19 +14,6 @@ namespace CFSG.RankThree.PartOne.EmbeddingTransport
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.GroupTheory
   CFSG.RankThreeEvenClassification.Helpers
-
-theorem isKGroup_quotient {X : Type} [Group X] (hX : CFSG.IsKGroup X) (M : Subgroup X)
-    [M.Normal] : CFSG.IsKGroup (X ⧸ M) :=
-  hX.quotient M
-
-theorem le_inSubgroup_perfectResidual_of_isPerfect {H : Type*} [Group H] [Finite H]
-    {P X : Subgroup H} (hPX : P ≤ X) (hP : Group.IsPerfect P) :
-    P ≤ inSubgroup perfectResidual X := by
-  have hperf : Group.IsPerfect (P.subgroupOf X) :=
-    Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hPX).symm.toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hPX).symm.surjective
-  have h := (perfect_residual_transport (MonoidHom.id X)).2.2 (P.subgroupOf X) hperf
-  exact fun x hx => ⟨⟨x, hPX hx⟩, h hx, rfl⟩
 
 theorem map_mem_thetaComponents_of_surjective {G G' : Type*} [Group G] [Group G'] [Finite G]
     {p : ℕ} (hp : p.Prime) (f : G →* G') (hf : Function.Surjective f)
@@ -87,8 +75,8 @@ theorem exists_centralizer_surjection {G : Type*} [Group G] [Finite G] {p : ℕ}
       Subgroup.centralizer ({π x} : Set (G ⧸ N)) := by
     have h := centralizer_map_eq_of_pGroup_prime_complement_kernel p hp π
       (QuotientGroup.mk'_surjective N) (by rwa [QuotientGroup.ker_mk']) _ hpg
-    rwa [← SteinbergBY.centralizer_singleton_eq_centralizer_zpowers, MonoidHom.map_zpowers,
-      ← SteinbergBY.centralizer_singleton_eq_centralizer_zpowers] at h
+    rwa [← centralizer_singleton_eq_centralizer_zpowers, MonoidHom.map_zpowers,
+      ← centralizer_singleton_eq_centralizer_zpowers] at h
   let f : Subgroup.centralizer ({x} : Set G) →* Subgroup.centralizer ({π x} : Set (G ⧸ N)) :=
     (π.comp (Subgroup.centralizer ({x} : Set G)).subtype).codRestrict _
       fun c => hmap ▸ Subgroup.mem_map_of_mem π c.2

@@ -13,16 +13,23 @@ public import CFSG.ClassicalInvolution.Balance.Theorem5Models
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalIsogeny
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Conj
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Roots
-public import CFSG.GH74.GLS.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.BadTwoComponentSubgroup
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Milestones.CL_LIT_Goldschmidt_strongly_closed_abelian_models
 public import CFSG.Open.QuasithinDefs
 public import CFSG.StronglyEmbedded.UniqueCoset
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -54,7 +61,7 @@ theorem minus_or_unitary_of_wcl_abelian (hC : HypothesisC D) (hH : Th91Hyp D hC)
   set K := commutator G with hKdef
   set L := CFSG.Quasithin.pResidualOf 2 (Halpha D hC.alpha) with hLdef
   obtain ⟨eL⟩ := nonempty_pResidualOf_mulEquiv h3 hU h5.1
-  have hLB : IsBenderGroup L := isBenderGroup_of_mulEquiv eL hH.bender
+  have hLB : IsBenderGroup L := CGT.Timmesfeld75.isBenderGroup_of_mulEquiv eL hH.bender
   have hLK : L ≤ K := pResidualOf_le_commutator hH h3 hU h5.1
   have hLns : ¬ Group.IsSolvable L := by
     intro hsol

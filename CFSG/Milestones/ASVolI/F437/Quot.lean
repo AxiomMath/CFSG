@@ -2,6 +2,9 @@ module
 
 public import CFSG.Milestones.ASVolI.F437.Gen
 public import CFSG.Milestones.ASVolI.F48.Core
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -31,22 +34,13 @@ theorem burnsideF437_c_normal (fb : E) : (Subgroup.zpowers (burnsideF437_c fb)).
     rw [this g, mul_assoc, mul_inv_cancel, mul_one]
     exact hn⟩
 
-theorem burnsideF437_zpow_eq {fb : E} (hsq : fb * fb = 1) (k : ℤ) : fb ^ k = 1 ∨ fb ^ k = fb := by
-  have h2 : fb ^ (2 : ℤ) = 1 := by rw [zpow_two, hsq]
-  have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, add_zero, zpow_mul, h2, one_zpow]
-  · right
-    rw [hk, h, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem burnsideF437_mem_zpowers_c {fb : E} (hsq : fb * fb = 1) {x : ↥(f437Ebar fb)}
     (hx : x ∈ Subgroup.zpowers (burnsideF437_c fb)) : (x : E) = 1 ∨ (x : E) = fb := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   have : ((burnsideF437_c fb ^ k : ↥(f437Ebar fb)) : E) = fb ^ k := by
     rw [Subgroup.coe_zpow]; rfl
   rw [this]
-  exact burnsideF437_zpow_eq hsq k
+  exact zpow_eq_one_or_eq hsq k
 
 theorem burnsideF437_eq_one_of_mem {Gp : Subgroup E} {fb : E} (hsq : fb * fb = 1) (hfG : fb ∉ Gp)
     {x : ↥(f437Ebar fb)} (hx : x ∈ Subgroup.zpowers (burnsideF437_c fb)) (hxG : (x : E) ∈ Gp) :
@@ -84,7 +78,7 @@ theorem burnsideF437_map_inf {A B : Subgroup E} (hB : fb ∈ B) :
       (A.subgroupOf (f437Ebar fb)).map (burnsideF437_q fb) ⊓
         (B.subgroupOf (f437Ebar fb)).map (burnsideF437_q fb) := by
   rw [burnsideF437_inf_subgroupOf, inf_comm (A.subgroupOf _), inf_comm ((A.subgroupOf _).map _)]
-  refine burnsideF4h_cl_map_inf_of_ker_le _ ?_
+  refine map_inf_of_ker_le _ ?_
   rw [burnsideF437_q_ker, Subgroup.zpowers_le, Subgroup.mem_subgroupOf]
   exact hB
 

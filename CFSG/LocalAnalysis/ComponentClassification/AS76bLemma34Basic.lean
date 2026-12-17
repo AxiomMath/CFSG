@@ -17,45 +17,13 @@ section Quasisimple
 
 variable {G : Type*} [Group G] {A : Subgroup G}
 
-theorem isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  have hperf : Group.IsPerfect Q := ⟨h.1⟩
-  refine ⟨hperf, h.2, ?_⟩
-  by_contra hab
-  push Not at hab
-  have hsimple : IsSimpleGroup (Q ⧸ center Q) := h.2
-  have : IsMulCommutative (Q ⧸ center Q) := ⟨⟨hab⟩⟩
-  have : Nontrivial (Q ⧸ center Q) := hsimple.toNontrivial
-  have : Group.IsPerfect (Q ⧸ center Q) :=
-    Group.IsPerfect.ofSurjective (G := Q) (G' := Q ⧸ center Q)
-      (f := QuotientGroup.mk' (center Q)) (QuotientGroup.mk'_surjective _)
-  exact Group.IsPerfect.not_isSolvable (Q ⧸ center Q) inferInstance
-
-theorem commutator_self_eq (hq : CFSG.Open.IsQuasisimple A) : ⁅A, A⁆ = A :=
-  isPerfect_iff.mp ⟨hq.1⟩
-
-theorem exists_not_commute (hq : CFSG.Open.IsQuasisimple A) :
-    ∃ a ∈ A, ∃ b ∈ A, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := isQuasisimple_of_open hq
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a, a.2, b, b.2, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  exact congrArg _ (Subtype.ext h)
-
-theorem not_le_centralizer_self (hq : CFSG.Open.IsQuasisimple A) :
-    ¬ A ≤ centralizer (A : Set G) := by
-  intro h
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_not_commute hq
-  exact hab (mem_centralizer_iff.mp (h hb) a ha)
-
 theorem le_or_inf_le_centralizer (hq : CFSG.Open.IsQuasisimple A) {X : Subgroup G}
     (hAX : A ≤ normalizer (X : Set G)) : A ≤ X ∨ A ⊓ X ≤ centralizer (A : Set G) := by
   have hn : (X.subgroupOf A).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [mem_subgroupOf] at hn ⊢
     simpa using (mem_normalizer_iff.mp (hAX g.2) n).mp hn
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups (isQuasisimple_of_open hq) hn with h | h
+  rcases CFSG.LocalCores.quasisimple_normal_subgroups (ClassicalInvolution.ModelFacts.native_isQuasisimple hq) hn with h | h
   · left
     intro a ha
     have : (⟨a, ha⟩ : A) ∈ X.subgroupOf A := h ▸ mem_top _
@@ -103,11 +71,6 @@ theorem mem_normalizer_of_dvd (hA : standardComponentIsStandard A) {P : Subgroup
     (hPg : P ≤ (centralizer (A : Set G)).map (MulAut.conj g).toMonoidHom)
     (hP : 2 ∣ Nat.card P) : g ∈ normalizer (A : Set G) :=
   hA.2.2.2.1 ▸ StandardSubgroupAPI.mem_of_odd_inf_map_conj_of_le hA.2.2.1 hPK hPg hP
-
-theorem mem_normalizer_of_commute (hA : standardComponentIsStandard A) {u g : G}
-    (hu : u ∈ centralizer (A : Set G)) (hu2 : orderOf u = 2) (hg : g * u = u * g) :
-    g ∈ normalizer (A : Set G) :=
-  hA.mem_normalizer_of_commute hu hu2 hg
 
 end Tight
 
@@ -323,37 +286,6 @@ theorem inf_eq_bot_of_isSimpleGroup {X Y : Subgroup G} [IsSimpleGroup X] [IsSimp
       exact ((nontrivial_iff_ne_bot X).mp this) hbot
     · rw [subgroupOf_eq_top] at h'
       exact absurd (le_antisymm hXle h') hne
-
-theorem commute_of_inf_eq_bot {X Y : Subgroup G} (hXY : X ≤ normalizer (Y : Set G))
-    (hYX : Y ≤ normalizer (X : Set G)) (h : X ⊓ Y = ⊥) {x y : G} (hx : x ∈ X) (hy : y ∈ Y) :
-    x * y = y * x := by
-  have h1 : ⁅x, y⁆ ∈ X := by
-    rw [commutatorElement_def]
-    have : y * x⁻¹ * y⁻¹ ∈ X := (mem_normalizer_iff.mp (hYX hy) x⁻¹).mp (inv_mem hx)
-    simpa [mul_assoc] using mul_mem hx this
-  have h2 : ⁅x, y⁆ ∈ Y := by
-    rw [commutatorElement_def]
-    exact mul_mem ((mem_normalizer_iff.mp (hXY hx) y).mp hy) (inv_mem hy)
-  have : ⁅x, y⁆ = 1 := by
-    rw [← mem_bot, ← h]
-    exact mem_inf.mpr ⟨h1, h2⟩
-  exact commutatorElement_eq_one_iff_mul_comm.mp this
-
-theorem le_normalizer_sup {A X Y : Subgroup G} (hX : A ≤ normalizer (X : Set G))
-    (hY : A ≤ normalizer (Y : Set G)) : A ≤ normalizer ((X ⊔ Y : Subgroup G) : Set G) := by
-  intro a ha
-  rw [← conj_eq_self_iff, conj, Subgroup.map_sup]
-  exact congrArg₂ (· ⊔ ·) (conj_eq_self_iff.mpr (hX ha)) (conj_eq_self_iff.mpr (hY ha))
-
-theorem le_normalizer_of_normal_subgroupOf {L N : Subgroup G} (hLN : L ≤ N)
-    (h : (L.subgroupOf N).Normal) : N ≤ normalizer (L : Set G) := by
-  intro n hn
-  rw [mem_normalizer_iff]
-  intro x
-  have hc := (normal_subgroupOf_iff hLN).mp h
-  refine ⟨fun hx => hc x n hx hn, fun hx => ?_⟩
-  have := hc _ n⁻¹ hx (inv_mem hn)
-  simpa [mul_assoc] using this
 
 end Conjugates
 

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.Wales154KFacts
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import CFSG.RankThree.PartTwo.Sec15.Wales154KSmall
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -48,13 +49,13 @@ private theorem eq_bot_of_orderOf_eq_seven {P : Subgroup (Perm (Fin 7))} (hP : I
   obtain ⟨j, hj⟩ := hP.nonempty_fixed_point_of_prime_not_dvd_card (Fin 7) (by simp)
   have hcyc : y.IsCycle := isCycle_of_prime_order' (by rw [hy]; norm_num)
     (by rw [hy, Fintype.card_fin]; norm_num)
-  have hsupp : y.support = Finset.univ := by
+  have hsupp : y.supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_card
     rw [← hcyc.orderOf, hy, Fintype.card_fin]
   have hfix : ∀ i : Fin 7, ∀ p ∈ P, p i = i := by
     intro i p hp
-    obtain ⟨m, rfl⟩ := hcyc.exists_pow_eq (mem_support.mp (hsupp ▸ Finset.mem_univ j))
-      (mem_support.mp (hsupp ▸ Finset.mem_univ i))
+    obtain ⟨m, rfl⟩ := hcyc.exists_pow_eq (mem_supportFinset_iff.mp (hsupp ▸ Finset.mem_univ j))
+      (mem_supportFinset_iff.mp (hsupp ▸ Finset.mem_univ i))
     have hq : (y ^ m)⁻¹ * p * y ^ m ∈ P := (mem_normalizer_iff''.mp (pow_mem hyN m) p).mp hp
     have h1 : ((y ^ m)⁻¹ * p * y ^ m) j = j := hj ⟨_, hq⟩
     rw [Perm.mul_apply, Perm.mul_apply, Perm.inv_eq_iff_eq] at h1
@@ -81,14 +82,6 @@ theorem ks154A7Seven : KS154A7Seven := by
     exact ⟨MulAut.conj k, hKP k hkK, hθc k⟩
   have h := eq_bot_of_orderOf_eq_seven (hP.map θ.toMonoidHom) hyN hy
   exact (Subgroup.map_eq_bot_iff_of_injective P (f := θ.toMonoidHom) θ.injective).mp h
-
-private theorem card_centralizer_of_orderOf_eq_five {x : Perm (Fin 7)} (hx : orderOf x = 5) :
-    Nat.card (centralizer ({x} : Set (Perm (Fin 7)))) = 10 := by
-  have hcyc : x.IsCycle := isCycle_of_prime_order' (by rw [hx]; norm_num)
-    (by rw [hx, Fintype.card_fin]; norm_num)
-  have hsupp : x.support.card = 5 := by rw [← hcyc.orderOf, hx]
-  rw [nat_card_centralizer, hcyc.cycleType, hsupp]
-  simp [Fintype.card_fin]
 
 private theorem eq_one_of_mem_normalizer_of_card_eq_five {S : Subgroup (Perm (Fin 7))}
     (hS : Nat.card S = 5) {t : Perm (Fin 7)} (ht : t ∈ normalizer (S : Set (Perm (Fin 7))))

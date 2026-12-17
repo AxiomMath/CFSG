@@ -46,6 +46,9 @@ public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.BitVec
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -55,105 +58,15 @@ open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.GMS
 open CFSG.ComponentClassification.GMS78.RuCz CFSG.Monster.B.Fischer CFSG.RankThree.Native
 open CFSG.EvenSporadicStandard.Fin76b.AutETable (mt ix tab ev)
 
-theorem andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
-
-theorem orB_iff {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> simp [orB]
-
-theorem notB_iff {a : Bool} : notB a = true ↔ a = false := by
-  cases a <;> simp [notB]
-
-theorem neStrictB_eq (y : Nat) (k : Nat → Bool) : neStrictB y k = k y := by
-  cases y <;> rfl
-
 theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
   cases y <;> rfl
-
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-private theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-private theorem beq_dec (a b : Nat) : Nat.beq a b = decide (a = b) := by
-  cases h : Nat.beq a b
-  · simp [Nat.ne_of_beq_eq_false h]
-  · simp [Nat.eq_of_beq_eq_true h]
-
-private theorem blt_dec (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  cases h : Nat.blt a b
-  · simp only [Bool.false_eq, decide_eq_false_iff_not]
-    intro hl
-    have := Nat.blt_eq.mpr hl
-    rw [h] at this
-    exact Bool.false_ne_true this
-  · simp [Nat.blt_eq.mp h]
-
-private theorem nIf (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
 
 private theorem pw2_eq (w : Nat) : pw2 w = 2 ^ w := by
   simp [pw2, Nat.shiftLeft_eq]
 
-private theorem maskN_eq (w : Nat) : maskN w = 2 ^ w - 1 := by
-  simp [maskN, pw2_eq]
-
-theorem neAllL_iff {α : Type} {p : α → Bool} {l : List α} :
-    neAllL p l = true ↔ ∀ x ∈ l, p x = true := by
-  induction l with
-  | nil => exact ⟨fun _ x hx => absurd hx List.not_mem_nil, fun _ => rfl⟩
-  | cons a l ih =>
-    change andB (p a) (neAllL p l) = true ↔ _
-    rw [andB_iff, ih, List.forall_mem_cons]
-
-theorem neLen_eq {α : Type} (l : List α) : neLen l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    change strictN (neLen l) Nat.succ = _
-    rw [strictN_eq', ih]
-    rfl
-
-theorem neGet_eq {α : Type} (d : α) (l : List α) (k : Nat) : neGet d l k = l.getD k d := by
-  induction l generalizing k with
-  | nil => rfl
-  | cons a l ih =>
-    cases k with
-    | zero => rfl
-    | succ k =>
-      change neGet d l k = _
-      rw [ih, List.getD_cons_succ]
-
-theorem allN_iff' {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
-  induction n with
-  | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero _), fun _ => rfl⟩
-  | succ n ih =>
-    change andB (f n) (allN n f) = true ↔ _
-    rw [andB_iff, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | h
-      · exact h2 i h
-      · exact h ▸ h1
-    · intro h
-      exact ⟨h n (Nat.lt_succ_self n), fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
-
-theorem fget_eq' (X i w : Nat) : fget X i w = X / 2 ^ (i * w) % 2 ^ w := by
-  change (X >>> (i * w)) &&& maskN w = _
-  rw [maskN_eq, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
 theorem fget11_lt (X i : Nat) : fget X i 11 < 2048 := by
-  rw [fget_eq']
+  rw [S17.fget_eq']
   exact Nat.mod_lt _ (by decide)
-
-private theorem fget_zero (i w : Nat) : fget 0 i w = 0 := by
-  simp [fget_eq']
-
-private theorem testBit_fget (X i w j : Nat) :
-    (fget X i w).testBit j = (decide (j < w) && X.testBit (i * w + j)) := by
-  change ((X >>> (i * w)) &&& maskN w).testBit j = _
-  rw [maskN_eq, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one,
-    Bool.and_comm]
 
 private theorem testBit_lt11 {v b : Nat} (hv : v < 2048) (hb : 11 ≤ b) : v.testBit b = false :=
   Nat.testBit_eq_false_of_lt (Nat.lt_of_lt_of_le hv
@@ -163,18 +76,18 @@ private theorem fget_lor_shl {X v a : Nat} (hv : v < 2048) (hX : fget X a 11 = 0
     fget (X ||| v <<< (11 * a)) j 11 = if j = a then v else fget X j 11 := by
   apply Nat.eq_of_testBit_eq
   intro b
-  rw [testBit_fget, Nat.testBit_or, Nat.testBit_shiftLeft]
+  rw [S17.testBit_fget, Nat.testBit_or, Nat.testBit_shiftLeft]
   by_cases hb : b < 11
   · by_cases hj : j = a
     · subst hj
       rw [ite_eq_left rfl]
       have h1 : X.testBit (j * 11 + b) = false := by
         have := congrArg (fun x => x.testBit b) hX
-        simp only [testBit_fget, Nat.zero_testBit] at this
+        simp only [S17.testBit_fget, Nat.zero_testBit] at this
         simpa [hb] using this
       rw [h1, show j * 11 + b - 11 * j = b by omega]
       simp [hb, show 11 * j ≤ j * 11 + b by omega]
-    · rw [ite_eq_right hj, testBit_fget]
+    · rw [ite_eq_right hj, S17.testBit_fget]
       have : (decide (j * 11 + b ≥ 11 * a) && v.testBit (j * 11 + b - 11 * a)) = false := by
         rcases Nat.lt_or_gt_of_ne hj with h | h
         · have : ¬ j * 11 + b ≥ 11 * a := by omega
@@ -186,7 +99,7 @@ private theorem fget_lor_shl {X v a : Nat} (hv : v < 2048) (hX : fget X a 11 = 0
     rw [hb', Bool.false_and]
     split
     · exact (testBit_lt11 hv (by omega)).symm
-    · rw [testBit_fget, hb', Bool.false_and]
+    · rw [S17.testBit_fget, hb', Bool.false_and]
 
 private def pv : List Nat → Nat
   | [] => 0
@@ -232,7 +145,7 @@ private theorem czPack_pv {l : List Nat} (hl : ∀ x ∈ l, x < 2048) : czPack l
 
 theorem czPack_fget {l : List Nat} (hl : ∀ x ∈ l, x < 2048) (i : Nat) :
     fget (czPack l) i 11 = l.getD i 0 := by
-  rw [czPack_pv hl, fget_eq', pv_field l hl]
+  rw [czPack_pv hl, S17.fget_eq', pv_field l hl]
 
 theorem czPack_inj {l l' : List Nat} (hl : ∀ x ∈ l, x < 2048) (hl' : ∀ x ∈ l', x < 2048)
     (hlen : l.length = l'.length) (h : czPack l = czPack l') : l = l' := by
@@ -277,7 +190,7 @@ private theorem tabL_succ (f : Nat → Nat) (n : Nat) :
 
 private theorem tabL_spec {f : Nat → Nat} (hf : ∀ i < 2048, f i < 2048) :
     ∀ n ≤ 2048, ∀ j, fget (tabL f n) j 11 = if j < n then f j else 0
-  | 0, _, j => fget_zero _ _
+  | 0, _, j => Co1Fix.fget_zero _ _
   | n + 1, hn, j => by
     have ih := tabL_spec hf n (by omega)
     rw [tabL_succ, fget_lor_shl (hf n (by omega)) (by rw [ih, ite_eq_right (Nat.lt_irrefl _)]), ih]
@@ -319,14 +232,7 @@ theorem czListEq_iff {a b : List Nat} : czListEq a b = true ↔ a = b := by
     | nil => exact ⟨fun h => Bool.noConfusion h, fun h => nomatch h⟩
     | cons y ys =>
       change andB (Nat.beq x y) (czListEq xs ys) = true ↔ _
-      rw [andB_iff, ih, List.cons.injEq, beq_dec, decide_eq_true_eq]
-
-theorem czAny_eq (p : Nat → Bool) (l : List Nat) : czAny p l = l.any p := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    change orB (p x) (czAny p l) = _
-    rw [orB_eq, ih, List.any_cons]
+      rw [SortTree.andB_true_iff, ih, List.cons.injEq, cen_beq, decide_eq_true_eq]
 
 private theorem conjs_aux (g : Nat → Nat) : ∀ (n : Nat) (acc : List Nat),
     Nat.rec (motive := fun _ => List Nat → List Nat) (fun acc => acc)
@@ -347,7 +253,7 @@ theorem czPtsK_spec {PT : Nat → Nat} : ∀ {l : List Nat} {i : Nat}, czPtsK PT
   | [], _, _, j, hj => absurd hj (Nat.not_lt_zero _)
   | u :: l, i, h, j, hj => by
     change andB (Nat.beq (PT i) u) (neStrictB (Nat.succ i) (czPtsK PT l)) = true at h
-    rw [andB_iff, neStrictB_eq] at h
+    rw [SortTree.andB_true_iff, neStrictB_eq] at h
     cases j with
     | zero => exact Nat.eq_of_beq_eq_true h.1
     | succ j =>
@@ -360,7 +266,7 @@ theorem czColsK_spec {LK : Nat → Nat} : ∀ {l : List (Array Nat)} {i : Nat}, 
   | e :: l, i, h, j, hj => by
     change andB (Nat.beq e.size 6) (andB (allN 6 fun k => Nat.beq (fget (LK k) i 11) (e.getD k 0))
       (neStrictB (Nat.succ i) (czColsK LK l))) = true at h
-    rw [andB_iff, andB_iff, allN_iff', neStrictB_eq] at h
+    rw [SortTree.andB_true_iff, SortTree.andB_true_iff, FixBoundK.Pair.fbkP_allN, neStrictB_eq] at h
     obtain ⟨h1, h2, h3⟩ := h
     cases j with
     | zero =>
@@ -374,7 +280,7 @@ theorem czFieldsK_spec {w F : Nat} : ∀ {l : List Nat} {i : Nat}, czFieldsK w F
   | [], _, _, j, hj => absurd hj (Nat.not_lt_zero _)
   | x :: l, i, h, j, hj => by
     change andB (Nat.beq (fget F i w) x) (neStrictB (Nat.succ i) (czFieldsK w F l)) = true at h
-    rw [andB_iff, neStrictB_eq] at h
+    rw [SortTree.andB_true_iff, neStrictB_eq] at h
     cases j with
     | zero => exact Nat.eq_of_beq_eq_true h.1
     | succ j =>
@@ -439,7 +345,7 @@ private theorem keysL_succ (PT : Nat → Nat) (i : Nat) :
       keysL PT i ||| 2 ^ (czKey (PT i) + 1) else keysL PT i ||| 1 := by
   refine (strictN_eq' (keysL PT i) fun S => (fun b => Bool.rec (motive := fun _ => Nat)
     (Nat.lor S 1) (Nat.lor S b) (Nat.beq (Nat.land S b) 0)) (pw2 (Nat.succ (czKey (PT i))))).trans ?_
-  simp only [nIf, beq_dec, pw2_eq, decide_eq_true_eq, true_and]
+  simp only [nIf_eq, cen_beq, pw2_eq, decide_eq_true_eq, true_and]
   rfl
 
 theorem kKeys_spec {PT : Nat → Nat} (h : kKeys PT = true) :
@@ -461,7 +367,7 @@ private theorem injL_succ (K : Nat) (i : Nat) :
   refine (strictN_eq' (injL K i) fun S => (fun v => Bool.rec (motive := fun _ => Nat)
     (Nat.lor S 1) (Nat.lor S (pw2 (Nat.succ v))) (andB (Nat.blt v 2048)
       (Nat.beq (Nat.land S (pw2 (Nat.succ v))) 0))) (fget K i 11)).trans ?_
-  simp only [nIf, andB_eq, beq_dec, blt_dec, pw2_eq, Bool.and_eq_true, decide_eq_true_eq]
+  simp only [nIf_eq, CertificateChecks.KernelCo1B.andB_eq_and, cen_beq, blt_eq_decide, pw2_eq, Bool.and_eq_true, decide_eq_true_eq]
   rfl
 
 theorem czInj_spec {K : Nat} (h : czInj K = true) :
@@ -482,7 +388,7 @@ private theorem invL_spec {K : Nat}
     (hinj : ∀ i < 2048, ∀ j < 2048, fget K i 11 = fget K j 11 → i = j) :
     ∀ n ≤ 2048, (∀ i < n, fget (invL K n) (fget K i 11) 11 = i) ∧
       (∀ j, (∀ i < n, fget K i 11 ≠ j) → fget (invL K n) j 11 = 0)
-  | 0, _ => ⟨fun i hi => absurd hi (Nat.not_lt_zero _), fun _ _ => fget_zero _ _⟩
+  | 0, _ => ⟨fun i hi => absurd hi (Nat.not_lt_zero _), fun _ _ => Co1Fix.fget_zero _ _⟩
   | n + 1, hn => by
     obtain ⟨h1, h2⟩ := invL_spec hinj n (by omega)
     have hz : fget (invL K n) (fget K n 11) 11 = 0 :=
@@ -511,7 +417,7 @@ private theorem hv_succ (RW : Nat → Nat) (PAR LAB T f a : Nat) :
       if a = 0 then 0 else czMt RW (fget T (fget LAB a 3) 11) (hv RW PAR LAB T f (fget PAR a 11)) := by
   show Bool.rec (motive := fun _ => Nat)
     (czMt RW (fget T (fget LAB a 3) 11) (hv RW PAR LAB T f (fget PAR a 11))) 0 (Nat.beq a 0) = _
-  rw [nIf, beq_dec]
+  rw [nIf_eq, cen_beq]
   simp only [decide_eq_true_eq]
 
 private theorem hv_fuel {RW : Nat → Nat} {PAR LAB T : Nat}
@@ -539,14 +445,14 @@ private theorem homL_succ (RW : Nat → Nat) (PAR LAB T n : Nat) :
   refine (strictN_eq' (homL RW PAR LAB T n) fun H => Bool.rec (motive := fun _ => Nat)
     (Nat.lor H (Nat.shiftLeft (czMt RW (fget T (fget LAB n 3) 11) (fget H (fget PAR n 11) 11))
       (Nat.mul 11 n))) H (Nat.beq n 0)).trans ?_
-  simp only [nIf, beq_dec, decide_eq_true_eq]
+  simp only [nIf_eq, cen_beq, decide_eq_true_eq]
   rfl
 
 private theorem homL_spec {RW : Nat → Nat} {PAR LAB T : Nat}
     (hpar : ∀ a < 2048, 0 < a → fget PAR a 11 < a) :
     ∀ m ≤ 2048, ∀ j, fget (homL RW PAR LAB T m) j 11 =
       if j < m then hv RW PAR LAB T 2048 j else 0
-  | 0, _, j => fget_zero _ _
+  | 0, _, j => Co1Fix.fget_zero _ _
   | m + 1, hm, j => by
     have ih := homL_spec (RW := RW) (LAB := LAB) (T := T) hpar m (by omega)
     rw [homL_succ]

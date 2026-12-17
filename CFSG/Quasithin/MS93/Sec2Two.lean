@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.Sec2One
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,7 +22,7 @@ theorem centHyp_of_edge {α β : Vtx X} (hα : IsMVtx X α) (hαβ : X.treeGraph
     (hC : Qv X β ⊓ Subgroup.centralizer (ZM X α : Set X.Universal) = Qv X α) : CentHyp X := by
   intro α' β' hα' hαβ'
   obtain ⟨g, rfl, rfl⟩ := exists_smul_edge_of_isMVtx X hα hαβ hα' hαβ'
-  rw [qv_smul, zm_smul, qv_smul, ← centralizer_map_mulEquiv,
+  rw [qv_smul, zm_smul, qv_smul, ← map_centralizer_mulAut,
     ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, hC]
 
 theorem two_le_critDist (h : Hyp20 X) (hb : 0 < critDist X) : 2 ≤ critDist X := by
@@ -129,21 +131,21 @@ theorem ms22_iv (h : Hyp20 X) (hb : 0 < critDist X) (hC : CentHyp X) {α α' : V
   set δ := geo X α α' 3
   have hγδ : X.treeGraph.Adj γ δ := adj_geo X (i := 2) (by omega)
   obtain ⟨g, hg, hgβ⟩ := exists_mem_stab_smul X hβγ.symm hγδ
-  have hgN := map_conj_eq_of_mem_normalizer (hN hg)
+  have hgN := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hN hg)
   rw [Subgroup.map_sup, ← zm_smul, ← xm_smul, (mem_stab X).mp hg] at hgN
   have hZ : ZM X α ≤ ZM X (g • α) ⊔ XM X γ := by
     rw [hgN]
     exact le_sup_left
   refine hc.2.2 (hZ.trans (sup_le ?_ (ms22_i X h hC hγ hα' (by omega))))
-  refine zm_le_qv_of_dist_lt X ((isMVtx_smul X g α).mpr hα) ?_
+  refine zm_le_qv_of_dist_lt X ((PU.isMVtx_smul X g α).mpr hα) ?_
   have h1 : X.treeGraph.dist (g • α) δ = 1 := by
-    rw [← hgβ, dist_smul, dist_eq_one_of_adj X hαβ]
+    rw [← hgβ, PU.dist_smul, dist_eq_one_of_adj X hαβ]
   have h2 : X.treeGraph.dist δ α' = critDist X - 3 := by
     rw [dist_geo_right X (by omega), hd]
   have := dist_triangle X (g • α) δ α'
   omega
 
-private theorem step_v (h : Hyp20 X) (hb : 0 < critDist X) {δ δ' : Vtx X}
+public theorem step_v (h : Hyp20 X) (hb : 0 < critDist X) {δ δ' : Vtx X}
     (hc : IsCritical X δ δ') (hV : ¬ Vv X δ ≤ Qv X (geo X δ' δ 2)) :
     ∃ ρ, X.treeGraph.dist δ ρ = 2 ∧ IsCritical X ρ (geo X δ' δ 2) := by
   have hd : X.treeGraph.dist δ δ' = critDist X := hc.2.1
@@ -177,7 +179,7 @@ private theorem step_v (h : Hyp20 X) (hb : 0 < critDist X) {δ δ' : Vtx X}
     exact hρε ((zh_le_zm X (dist_eq_one_iff_adj.mp h1)).trans
       (zm_le_qv_of_dist_lt X hc.1 (by omega)))
 
-private theorem iter_v (h : Hyp20 X) (hb : 0 < critDist X)
+public theorem iter_v (h : Hyp20 X) (hb : 0 < critDist X)
     (hV : ∀ δ δ' : Vtx X, IsCritical X δ δ' → ¬ Vv X δ ≤ Qv X (geo X δ' δ 2)) {α α' : Vtx X}
     (hc : IsCritical X α α') :
     ∀ i, 2 * i + 2 ≤ critDist X →
@@ -254,7 +256,7 @@ private theorem isFFAt_smul {V : Subgroup X.Universal} {α β : Vtx X} (g : X.Un
   · rw [qv_smul]
     exact Subgroup.map_mono hEβ
   · rwa [qv_smul, map_conj_le_map_conj_iff]
-  · rw [← centralizer_map_mulEquiv, qv_smul,
+  · rw [← map_centralizer_mulAut, qv_smul,
       Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
       Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
     exact hineq

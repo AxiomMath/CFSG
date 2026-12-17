@@ -123,7 +123,7 @@ theorem exists_J (hc : L2Ctx hs W) :
   obtain ⟨a, b, hab⟩ := nonabelian_of_lieModel_psl2 (hs.lieModel_KBar hc.h412)
   have hEnab : ∃ a b : ↥E, a * b ≠ b * a := ⟨⟨a, hKE a.2⟩, ⟨b, hKE b.2⟩, fun h => hab
     (Subtype.ext (by have := congrArg Subtype.val h; simpa using this))⟩
-  have hEq : IsQuasisimple ↥E := HarrisEnd.isQuasisimple_of_isSimpleGroup hEnab
+  have hEq : IsQuasisimple ↥E := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hEnab
   have hcomp : IsComponent E :=
     ⟨hEq, (@normal_of_characteristic _ _ E LocalCores.layer_characteristic).isSubnormal⟩
   exact LocalAnalysis.ComponentInitial.exists_isPComponent_of_isComponent 2 hcomp
@@ -158,7 +158,7 @@ theorem card_W_le (hc : L2Ctx hs W)
       five_le := by
         rw [pow_mul']
         nlinarith
-      lieModel := GSThmB.OddQuot.lieModel_of_equiv eBar.symm hc.lie
+      lieModel := Blueprint.LieModel.of_mulEquiv eBar.symm hc.lie
       isCyclic := fun P => by
         have hmem : ∀ x : ↥(P : Subgroup ↥(centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} :
             Set X) ⊓ coreActionKernel (J.map (centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} :

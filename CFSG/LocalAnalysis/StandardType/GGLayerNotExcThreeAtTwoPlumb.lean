@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.StandardType.GGLayerNotExcThreeAtTwo
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsBasic
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Defs
 public import Certificates.Certificate1952
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsExcBasic
@@ -38,7 +37,6 @@ public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
 import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Down
@@ -75,7 +73,6 @@ import CFSG.Quasithin.EmptyFaithful.S1421Defs
 import CFSG.Quasithin.EmptyFaithful.S142Statements
 import CFSG.Quasithin.H13.A5S1326
 import CFSG.Quasithin.H13.A5Top
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -83,9 +80,12 @@ import CFSG.Quasithin.Vol2.Ch11StatementsC
 import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 import CFSG.RankThree.PartOne.KE.E7FiveBlock
 import CFSG.RankThree.PartOne.KE.ThreeA1Group
-import Certificates.Certificate10050
 import Certificates.Certificate8117
 import Certificates.Kernel.J4Count.FixCE
+import Certificates.Certificate7014
+import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
 
 public section
 
@@ -289,7 +289,7 @@ theorem notExcThree_of_isComponentOf_centralizer {τ : Tag}
       (Or.inl le_rfl) hmon hperf β (s : ModGL τ K) hhL hβ hp1 hh1
   have h3L : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure Nat.prime_three h3K
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three h3L
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three h3L
     (fun h' => absurd h' (by rcases hτ with h | h | h | h <;> simp [h])) hT hap h1
   have hfix : fixSubgroup β = Subgroup.centralizer ({s} : Set ↥(adjointGroup τ K)) := by
     ext x

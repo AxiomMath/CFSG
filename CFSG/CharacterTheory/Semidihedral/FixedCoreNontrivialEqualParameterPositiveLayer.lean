@@ -2,6 +2,11 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterPositiveTorus
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialOddComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,7 +40,7 @@ theorem card_lt_sixteen (hI : PositiveInputs G t s₀ d J p f)
     obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S T
     have hmem : ∀ v ∈ Subgroup.zpowers t ⊔ Subgroup.zpowers s₀, g * v * g⁻¹ ∈ X := by
       intro v hv
-      rw [hXT', ← hg, coe_smul_sylow, mem_map_conj_iff]
+      rw [hXT', ← hg, coe_smul_sylow, mem_map_conj_iff']
       have e : g⁻¹ * (g * v * g⁻¹) * g = v := by group
       rw [e]
       exact hVS hv
@@ -68,7 +73,7 @@ theorem factorization_card_C (hI : PositiveInputs G t s₀ d J p f)
   have hw0 : w ≠ 0 := Nat.card_pos.ne'
   have hq0 : p ^ f ≠ 0 := pow_ne_zero _ h.prime.ne_zero
   rw [hCcard, show 16 * b ^ 2 * p ^ f * w = b ^ 2 * (16 * p ^ f * w) by ring,
-    Nat.factorization_mul (pow_ne_zero 2 Nat.card_pos.ne') (by positivity), Finsupp.add_apply,
+    Nat.factorization_mul (pow_ne_zero 2 Nat.card_pos.ne') (by positivity), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hrc, add_zero]
 
 theorem layer_prime_step (hI : PositiveInputs G t s₀ d J p f)
@@ -92,8 +97,8 @@ theorem layer_prime_step (hI : PositiveInputs G t s₀ d J p f)
   set X := O ⊔ B with hX
   obtain ⟨Br⟩ : Nonempty (Sylow r B) := inferInstance
   have hBrX : (Br : Subgroup B).map B.subtype ≤ X := (Subgroup.map_subtype_le _).trans le_sup_right
-  obtain ⟨Xr, hXr, hBrXr⟩ := exists_isSylowOf_le hBrX (Br.isPGroup.map B.subtype)
-  obtain ⟨Or, hOr, hXrOr⟩ := exists_isSylowOf_le (hXr.le.trans hXO) hXr.isPGroup
+  obtain ⟨Xr, hXr, hBrXr⟩ := ComponentClassification.GMS78.RuNR.exists_isSylowOf_ge_of_le hBrX (Br.isPGroup.map B.subtype)
+  obtain ⟨Or, hOr, hXrOr⟩ := ComponentClassification.GMS78.RuNR.exists_isSylowOf_ge_of_le (hXr.le.trans hXO) hXr.isPGroup
   obtain ⟨hOrC, -⟩ := hI.le_C_of_isPGroup hr hrb Br hOr.isPGroup (hBrXr.trans hXrOr)
   have hXrC : IsSylowOf r Xr (C t) := by
     apply isSylowOf_of_card (hXr.le.trans hXC)
@@ -108,7 +113,7 @@ theorem layer_prime_step (hI : PositiveInputs G t s₀ d J p f)
     have hk := hr.factorization_pos_of_dvd (Nat.card_pos (α := B)).ne' hrb
     apply Nat.pow_succ_factorization_not_dvd (Nat.card_pos (α := B)).ne' hr
     refine (Nat.pow_dvd_pow r ?_).trans hdvd
-    simp only [Finsupp.smul_apply, smul_eq_mul]
+    simp only [smul_apply, smul_eq_mul]
     omega
   obtain ⟨u, huBr, hu1⟩ : ∃ u ∈ (Br : Subgroup B).map B.subtype, u ≠ 1 := by
     have hne : (Br : Subgroup B).map B.subtype ≠ ⊥ := by
@@ -153,7 +158,7 @@ theorem layer_prime_step (hI : PositiveInputs G t s₀ d J p f)
   refine ⟨Or, hOr, hOrX, ?_, hOrcard⟩
   rintro n ⟨hnO, hnN⟩
   exact hXnorm Or hOrX hOrB n (Subgroup.mem_inf.mpr ⟨hNC ⟨hOMM hnO, hnN⟩, hnN⟩)
-    (odd_orderOf_of_mem hOModd hnO)
+    (ABGTheoremB.odd_orderOf_of_mem hOModd hnO)
 
 theorem layer_sylow_of_maximal (hI : PositiveInputs G t s₀ d J p f)
     (h : EqualParameterData G t s₀ d d₁ J p f F κ F' φ) (he : p ^ f % 4 = 1)
@@ -200,10 +205,10 @@ theorem layer_sylow_of_maximal (hI : PositiveInputs G t s₀ d J p f)
     have hb2 : ¬ 2 ∣ Nat.card B := fun h2 =>
       (Nat.not_even_iff_odd.mpr hbodd) (even_iff_two_dvd.mpr h2)
     rw [hY₂.card_eq, hYcard, h8, Nat.factorization_mul (by norm_num) Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hb2, add_zero,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hb2, add_zero,
       Nat.prime_two.factorization_pow, Finsupp.single_eq_same]
     norm_num
-  obtain ⟨SM, hSM, hY₂SM⟩ := exists_isSylowOf_le (hY₂.le.trans hYM) hY₂.isPGroup
+  obtain ⟨SM, hSM, hY₂SM⟩ := ComponentClassification.GMS78.RuNR.exists_isSylowOf_ge_of_le (hY₂.le.trans hYM) hY₂.isPGroup
   have hSMlt := hI.card_lt_sixteen h hSM.isPGroup (fun T hT => hno4 T (hT.trans hSM.le))
   have hSMeq : Y₂ = SM := by
     apply Subgroup.eq_of_le_of_card_ge hY₂SM
@@ -224,10 +229,10 @@ theorem layer_sylow_of_maximal (hI : PositiveInputs G t s₀ d J p f)
     exact Subgroup.isCyclic_of_le hY₂.le
   obtain ⟨SM', hSM'⟩ := exists_sylow_isCyclic hSM hSMcyc
   obtain ⟨hM2, hModd⟩ := hI.odd_mem_pPrimeCore_of_isCyclic_sylow SM' hSM'
-  have hOModd : Odd (Nat.card OM) := odd_card_map_pPrimeCore M
+  have hOModd : Odd (Nat.card OM) := ComponentClassification.UnbalancedGS.odd_card_map_pPrimeCore_two M
   have hOMM : OM ≤ M := Subgroup.map_subtype_le _
   have hle_OM : ∀ Z : Subgroup G, Z ≤ M → Odd (Nat.card Z) → Z ≤ OM :=
-    fun Z hZM hZ x hx => hModd x (hZM hx) (odd_orderOf_of_mem hZ hx)
+    fun Z hZM hZ x hx => hModd x (hZM hx) (ABGTheoremB.odd_orderOf_of_mem hZ hx)
   have hXodd : Odd (Nat.card X) := by
     rw [hXcard]
     exact hbodd.pow
@@ -238,7 +243,7 @@ theorem layer_sylow_of_maximal (hI : PositiveInputs G t s₀ d J p f)
     intro x hx y hy
     exact congrArg Subtype.val ((IsCyclic.commGroup (α := Y)).mul_comm ⟨x, hx⟩ ⟨y, hy⟩)
   have hXcomm : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x := fun x hx y hy =>
-    comm_of_mem_sup (fun a ha b hb => hYcomm a (hOY ha) b (hOY hb)) hL.B_comm hOB hx hy
+    sup_comm_of (fun a ha b hb => hYcomm a (hOY ha) b (hOY hb)) hL.B_comm hOB hx hy
   have hstep := fun r (hr : r.Prime) (hrb : r ∣ Nat.card B) =>
     hI.layer_prime_step h he hno4 htM hOMM hOModd hXO hXC hXcard hXnorm hr hrb
   have hcomp : ∀ r ∈ (Nat.card (X.subgroupOf OM)).primeFactors, ∃ M' : Subgroup OM,
@@ -260,7 +265,7 @@ theorem layer_sylow_of_maximal (hI : PositiveInputs G t s₀ d J p f)
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
       have hnN : (n : G) ∈ Subgroup.normalizer (Or : Set G) := by
-        apply mem_normalizer_of_conj_mem
+        apply mem_normalizer_of_forall
         rw [← hS]
         rintro _ ⟨s, hs, rfl⟩
         exact ⟨n * s * n⁻¹, (Subgroup.mem_normalizer_iff.mp hn s).mp hs, rfl⟩
@@ -288,7 +293,7 @@ theorem layer_sylow_of_maximal (hI : PositiveInputs G t s₀ d J p f)
     have h2 : (Nat.card X).factorization r = (Nat.card OM).factorization r :=
       Nat.pow_right_injective hr.two_le h1
     rw [← hV₀card, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Finsupp.add_apply] at h2
+      add_apply] at h2
     have hpos := hr.factorization_pos_of_dvd (Nat.card_pos (α := V₀)).ne' hrV
     omega
   have hV₀rel : V₀.relIndex OM = Nat.card X := by
@@ -301,7 +306,7 @@ theorem layer_sylow_of_maximal (hI : PositiveInputs G t s₀ d J p f)
     rw [hV₀rel]
     exact hV₀cop
   have hMV₀ : M ≤ Subgroup.normalizer (V₀ : Set G) := fun g hg =>
-    mem_normalizer_of_conj_mem (conj_mem_of_coprime_relIndex hV₀O hOV₀ hV₀cop'
+    mem_normalizer_of_forall (conj_mem_of_coprime_relIndex hV₀O hOV₀ hV₀cop'
       (le_normalizer_map_pPrimeCore M hg))
   have hRO : R ≤ OM := hle_OM R Subgroup.le_normalizer (odd_card_of_isPGroup h.odd hR)
   have hpX : Nat.Coprime p (Nat.card X) := by
@@ -313,7 +318,7 @@ theorem layer_sylow_of_maximal (hI : PositiveInputs G t s₀ d J p f)
     rw [hk]
     exact Nat.Coprime.pow_left k hpX)
   have hYN : Y ≤ Subgroup.normalizer (B : Set G) := fun y hy =>
-    mem_normalizer_of_conj_mem (fun x hx => hL.B_conj y (hY hy).1 x hx)
+    mem_normalizer_of_forall (fun x hx => hL.B_conj y (hY hy).1 x hx)
   have hYBcard : Nat.card (Y ⊔ B : Subgroup G) = 2 ^ 3 * Nat.card B * Nat.card B := by
     rw [sup_comm, CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer B Y hYN
       hYB.symm, hYcard, show 2 * (p ^ f - 1) = 2 ^ 3 * Nat.card B by omega]
@@ -359,7 +364,7 @@ theorem exists_layer_sylow (hI : PositiveInputs G t s₀ d J p f)
     hI.exists_layer_torus he hQ₁
   obtain ⟨-, hQ₁J, -⟩ := hI.sylow_C_facts hQ₁
   have hBQ₁ : (N t).map (C t).subtype ≤ Subgroup.normalizer (Q₁ : Set G) := fun x hx =>
-    mem_normalizer_of_conj_mem (fun y hy => by
+    mem_normalizer_of_forall (fun y hy => by
       rw [← hL.JB_comm y (hQ₁J hy) x hx, mul_inv_cancel_right]
       exact hy)
   have hQ₁inv : Y ⊔ (N t).map (C t).subtype ≤ Subgroup.normalizer (Q₁ : Set G) :=

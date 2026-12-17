@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrSetup
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13TwoC
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -139,68 +140,6 @@ private noncomputable def w16g_autSubEquiv {X : Subgroup (MulAut W)} {U : Subgro
     rfl
   exact (MonoidHom.ofInjective (f := f) hf).trans (MulEquiv.subgroupCongr hrange)
 
-private theorem w16g_card_mulAut_eq_card_GL (hW : ∀ w : W, w ^ 2 = 1) :
-    Nat.card (MulAut W) =
-      Nat.card (GL (Fin (rk ↥(⊤ : Subgroup W))) (ZMod 2)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcardW : Nat.card W = 2 ^ rk ↥(⊤ : Subgroup W) := by
-    rw [← Subgroup.card_top]
-    exact card_eq_two_pow hW ⊤
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
-    (fun a b => mul_comm a b) hW hcardW
-  exact CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e
-
-private theorem w16g_card_mulAut_four {W : Type} [CommGroup W] [Finite W]
-    (hW : ∀ w : W, w ^ 2 = 1) (hrk : rk ↥(⊤ : Subgroup W) = 4) :
-    Nat.card (MulAut W) = 20160 := by
-  rw [w16g_card_mulAut_eq_card_GL hW, hrk,
-    CFSG.SectionRank.Ccomm.card_GL_zmod (p := 2) 4]
-  norm_num [Fin.prod_univ_succ]
-
-private theorem w16g_card_mulAut_six {W : Type} [CommGroup W] [Finite W]
-    (hW : ∀ w : W, w ^ 2 = 1) (hrk : rk ↥(⊤ : Subgroup W) = 6) :
-    Nat.card (MulAut W) = 20158709760 := by
-  rw [w16g_card_mulAut_eq_card_GL hW, hrk,
-    CFSG.SectionRank.Ccomm.card_GL_zmod (p := 2) 6]
-  norm_num [Fin.prod_univ_succ]
-
-private theorem w16g_isZ3WrZ3_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : IsZ3WrZ3 X) : IsZ3WrZ3 Y := by
-  obtain ⟨hcard, z, b, hz, hcomm, hb, hconj, hgen⟩ := h
-  refine ⟨?_, fun i => e (z i), e b, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [← Nat.card_congr e.toEquiv, hcard]
-  · intro i; rw [← map_pow, hz i, map_one]
-  · intro i j; exact (hcomm i j).map e
-  · rw [← map_pow, hb, map_one]
-  · intro i
-    rw [← map_inv, ← map_mul, ← map_mul, hconj i]
-  · have himg : Set.range (fun i => e (z i)) ∪ {e b} =
-        (e : X →* Y) '' (Set.range z ∪ {b}) := by
-      ext y
-      simp only [Set.mem_union, Set.mem_range, Set.mem_singleton_iff, Set.mem_image]
-      constructor
-      · rintro (⟨i, rfl⟩ | rfl)
-        · exact ⟨z i, Or.inl ⟨i, rfl⟩, rfl⟩
-        · exact ⟨b, Or.inr rfl, rfl⟩
-      · rintro ⟨x, hx | rfl, rfl⟩
-        · obtain ⟨i, rfl⟩ := hx; exact Or.inl ⟨i, rfl⟩
-        · exact Or.inr rfl
-    have hmap := MonoidHom.map_closure (e : X →* Y) (Set.range z ∪ {b})
-    rw [hgen, Subgroup.map_top_of_surjective _ e.surjective] at hmap
-    rw [← himg] at hmap
-    exact hmap.symm
-
-private theorem w16g_isPOnePlusTwo_of_mulEquiv {p : ℕ} {X Y : Type} [Group X] [Group Y]
-    (e : X ≃* Y) (h : IsPOnePlusTwo p X) : IsPOnePlusTwo p Y := by
-  obtain ⟨hX, hc, hp⟩ := h
-  refine ⟨?_, ?_, ?_⟩
-  · have : CFSG.IsExtraspecial p X := hX
-    exact isExtraspecial_of_mulEquiv e.symm
-  · rw [← Nat.card_congr e.toEquiv, hc]
-  · intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_pow, hp x, map_one]
-
 private theorem w16g_extraspecial_unique_of_isZ3WrZ3 {X : Type} [Group X] (hX : IsZ3WrZ3 X) :
     ∀ Q Q' : Subgroup X, IsPOnePlusTwo 3 ↥Q → IsPOnePlusTwo 3 ↥Q' → Q = Q' := by
   obtain ⟨e⟩ := W16GTwoCB.w16g_nonempty_mulEquiv_zwr_one hX
@@ -247,7 +186,7 @@ theorem s13_U3_five (h : Cfg133 A t 5) {L : Subgroup (MulAut W)} (hLO : L ≤ pC
   have hCgrp : IsPGroup 5 ↥(w16g_C 5 A L) := w16g_C_isPGroup hLO
   have hLcard : Nat.card ↥L = 5 := hL5.2
   have hdvd : Nat.card ↥(w16g_C 5 A L) ∣ 20160 := by
-    rw [← w16g_card_mulAut_four hW'2 hrk4]
+    rw [← w16g_card_mulAut_of_rk_eq_four hW'2 hrk4]
     exact w16g_C_embed_dvd 5 A L hW2 (by norm_num) hLO
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hCgrp
   have hk1 : k ≤ 1 := by
@@ -294,7 +233,7 @@ theorem s13_U3_three (h : Cfg133 A t 3) {L : Subgroup (MulAut W)} (hLO : L ≤ p
   have hCgrp : IsPGroup 3 ↥(w16g_C 3 A L) := w16g_C_isPGroup hLO
   have hLcard : Nat.card ↥L = 27 := by rw [hLe.2.1]; norm_num
   have hdvd : Nat.card ↥(w16g_C 3 A L) ∣ 20158709760 := by
-    rw [← w16g_card_mulAut_six hW'2 hrk6]
+    rw [← w16g_card_mulAut_of_rk_eq_six hW'2 hrk6]
     exact w16g_C_embed_dvd 3 A L hW2 (by norm_num) hLO
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hCgrp
   have hk4 : k ≤ 4 := by
@@ -340,14 +279,14 @@ theorem s13_U3_three (h : Cfg133 A t 3) {L : Subgroup (MulAut W)} (hLO : L ≤ p
     have hgL_le_C : L.map (MulAut.conj g).toMonoidHom ≤ w16g_C 3 A L :=
       w16g_conj_le_C hLO hgA hgW
     have hLsub : IsPOnePlusTwo 3 ↥(L.subgroupOf (w16g_C 3 A L)) :=
-      w16g_isPOnePlusTwo_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLC).symm hLe
+      W16GTwoCB.w16g_isPOnePlusTwo_of_iso (Subgroup.subgroupOfEquivOfLe hLC).symm hLe
     have hMsub :
         IsPOnePlusTwo 3 ↥((L.map (MulAut.conj g).toMonoidHom).subgroupOf (w16g_C 3 A L)) := by
       have hMext : IsPOnePlusTwo 3 ↥(L.map (MulAut.conj g).toMonoidHom) :=
-        w16g_isPOnePlusTwo_of_mulEquiv
+        W16GTwoCB.w16g_isPOnePlusTwo_of_iso
           (Subgroup.equivMapOfInjective L (MulAut.conj g).toMonoidHom
             (MulAut.conj g).injective) hLe
-      exact w16g_isPOnePlusTwo_of_mulEquiv
+      exact W16GTwoCB.w16g_isPOnePlusTwo_of_iso
         (Subgroup.subgroupOfEquivOfLe hgL_le_C).symm hMext
     have huniq := w16g_extraspecial_unique_of_isZ3WrZ3 hIsZ3
     have h1 : L.subgroupOf (w16g_C 3 A L) =

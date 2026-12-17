@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FBlocks
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4FFour
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -24,11 +25,6 @@ theorem sec4F_dihedral {G : Type} [Group G] {y p κ : G} (hy : y * y = 1) (hp : 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {z : G} {A B P : Subgroup G}
   {x : G} {φ : (Fin 7 → ZMod 2) → G}
 
-private lemma sec4F_conj_mul_of_sq_one {G : Type*} [Group G] {y u v : G} (hyy : y * y = 1) :
-    y * (u * v) * y = (y * u * y) * (y * v * y) := by
-  rw [show (y * u * y) * (y * v * y) = y * u * (y * y) * v * y by group, hyy]
-  group
-
 theorem Sec4FSetup.K_fixed (h : Sec4FSetup t L S z A B φ) (hT : Sec4FTwo A P x) {y : G}
     (hy : ∃ g : G, y = g⁻¹ * t * g)
     (h1 : ∀ a, ∃ e, y * sec4MPt t φ a * y = sec4FD t φ x e)
@@ -50,7 +46,7 @@ theorem Sec4FSetup.K_fixed (h : Sec4FSetup t L S z A B φ) (hT : Sec4FTwo A P x)
     exact hb.1 (h.pt_injective (mul_left_cancel (mul_right_cancel h12)))
   have hκ' : y * (sec4MPt t φ a * sec4MPt t φ a') * y
       = sec4FD t φ x e₁ * sec4FD t φ x e₂ := by
-    rw [← he₁, ← he₂, sec4F_conj_mul_of_sq_one hyy]
+    rw [← he₁, ← he₂, conj_mul_of_sq hyy]
   have hprod : sec4FD t φ x e₁ * sec4FD t φ x e₂ = sec4FD t φ x c * sec4FD t φ x c' := by
     rw [← hκ', hfix, hκ]
   have hprod_pt : sec4MPt t φ e₁ * sec4MPt t φ e₂ = sec4MPt t φ c * sec4MPt t φ c' := by

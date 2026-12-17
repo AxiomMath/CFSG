@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Five
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Shape
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Good
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2Seventeen
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -14,25 +15,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16h_five_le_of_prime_ne {q : ℕ} (hq : q.Prime) (h2 : q ≠ 2) (h3 : q ≠ 3) :
-    5 ≤ q := by
-  by_contra h
-  have hlt : q < 5 := by omega
-  have hq2 := hq.two_le
-  interval_cases q
-  · exact h2 rfl
-  · exact h3 rfl
-  · exact absurd hq (by norm_num)
-
-private theorem s16h_v1Sub_eq_v0_of_odd_card_e3 (D : Data G) {V₀ V L : Subgroup G}
-    (hV : IsElemAbelian 2 V) (hodd : Odd (Nat.card ↥(lBar V₀ V hV L))) :
-    v1Sub D.M V₀ V hV L = V₀ := by
-  by_cases h0 : V₀ = ⊥
-  · subst h0
-    exact s16c167_v1Sub_eq_bot_of_inf_fixV D hV rfl
-      (s16c167_wTil_inf_fixV_eq_bot_of_odd hV L hodd)
-  · exact v1Sub_of_ne_bot D.M V₀ V hV L h0
 
 theorem s16h_hyp154_of_central_e3 (D : Data G) (S : s16h_Std D) (hσ : D.sig = D.sig1)
     {V₀ V L : Subgroup G} (h : Setting16 D V₀ V L)
@@ -65,14 +47,14 @@ theorem s16h_hyp154_of_central_e3 (D : Data G) (S : s16h_Std D) (hσ : D.sig = D
       (lBar V₀ V hV L) = ⊥ := s16c167_wTil_inf_fixV_eq_bot_of_odd hV L hodd
   have hBB : s16h_BlockBound (Mbar D.M V₀ V hV) (lBar V₀ V hV L) q 1 := by
     intro E hE hEab
-    have hle := s16h_card_le_mul_cent_of_shape (s15_Infra_vtil_sq_eq_one V₀ V hV)
+    have hle := s16h_card_le_mul_cent_of_shape (s15_LP_vtil_sq_eq_one V₀ V hV)
       hqprime hq2 hq3 hfix hshape (hE.trans inf_le_right) hEab
     simpa using hle
-  have hv1 : v1Sub D.M V₀ V hV L ≤ V₀ := (s16h_v1Sub_eq_v0_of_odd_card_e3 D hV hodd).le
+  have hv1 : v1Sub D.M V₀ V hV L ≤ V₀ := (s16h_v1Sub_eq_of_odd_card_Z3 D hV hodd).le
   by_cases hs2 : s15 D.M V₀ V hV L = 2
   · obtain ⟨E, hEM, hEab, hEcard⟩ :=
       c23_exists_elemAbelian_card_pow (p := q) (M := D.M) (k := 3) hqprime
-        (by rw [UC6.groupPRank_eq_pRank]; exact S.hx.three_le q hq)
+        (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact S.hx.three_le q hq)
     have hEn := s16h_barSub_le_normalizer_of_s15_le_two D h.hyp151 (by omega)
       (hqprime.odd_of_ne_two hq2) hEM hEab
     have hcard := s16h_card_le_pow_mul_card_inf_preBarSub D h.hyp151 hBB hEM hEab hEn
@@ -92,7 +74,7 @@ theorem s16h_hyp154_of_central_e3 (D : Data G) (S : s16h_Std D) (hσ : D.sig = D
     by_cases hs4 : 3 < s15 D.M V₀ V hV L
     · exact s16h_hyp154_of_condU2 D S.h61 h hσ3 hU₂ hs4
     · have hs_eq3 : s15 D.M V₀ V hV L = 3 := by omega
-      have h5 : 5 ≤ q := s16h_five_le_of_prime_ne hqprime hq2 hq3
+      have h5 : 5 ≤ q := Nat.Prime.five_le_of_ne_two_of_ne_three hqprime hq2 hq3
       exact s16h_hyp154_of_blockBound_one_five D S.h61 S.h127 h hs_eq3 hq
         (S.hSig.sig1_sp q (hσ ▸ hq)) (S.hx.three_le q hq) h5 hv1 hBB
 

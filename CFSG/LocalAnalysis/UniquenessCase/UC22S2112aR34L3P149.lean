@@ -14,6 +14,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Setup
 import CFSG.LocalAnalysis.UniquenessCase.UC22Sec7Three
 import CFSG.LocalAnalysis.UniquenessCase.UCFront07Use
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointSetup
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -28,56 +30,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7
 open CFSG.ABGLocalTools (IsSylowOf)
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem three_dvd_mul_sq_sub_one (p : ℕ) : 3 ∣ p * (p ^ 2 - 1) := by
-  rcases Nat.eq_zero_or_pos p with rfl | hp
-  · simp
-  have h1 : 1 ≤ p := hp
-  have h2 : 1 ≤ p ^ 2 := Nat.one_le_pow _ _ hp
-  have h : p ^ 2 - 1 = (p - 1) * (p + 1) := by
-    zify [h1, h2]
-    ring
-  rw [h]
-  rcases (by omega : 3 ∣ p ∨ 3 ∣ p - 1 ∨ 3 ∣ p + 1) with h3 | h3 | h3
-  · exact dvd_mul_of_dvd_left h3 _
-  · exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_left h3 _) _
-  · exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_right h3 _) _
-
-private theorem pRank_top_le_one_of_lieModel {X : Type} [Group X] [Finite X] {p q : ℕ}
-    (hq : q.Prime) (hq2 : q ≠ 2) (hqp : q ≠ p)
-    (hX : LieModel X .PSL 3 p 1 ∨ LieModel X .PSU 3 p 1) (hd : ¬ q ∣ p ^ 2 - 1) :
-    Open.pRank q (⊤ : Subgroup X) ≤ 1 := by
-  have : Fact q.Prime := ⟨hq⟩
-  have hpm : ∀ ε : ℤ, ε = 1 ∨ ε = -1 → 1 ≤ p → ¬ (q : ℤ) ∣ p - ε := fun ε hε hp h => hd <| by
-    have hcast : ((p ^ 2 - 1 : ℕ) : ℤ) = ((p : ℤ) - ε) * ((p : ℤ) + ε) := by
-      rw [Nat.cast_sub (Nat.one_le_pow _ _ hp)]
-      rcases hε with rfl | rfl <;> push_cast <;> ring
-    exact Int.natCast_dvd_natCast.1 (hcast ▸ dvd_mul_of_dvd_left h _)
-  have key : ∀ {H : Type} [Group H] [Finite H] (f : H →* X), Function.Surjective f →
-      (∀ S : Sylow q H, IsCyclic (S : Subgroup H)) → ∀ P : Sylow q X, IsCyclic (P : Subgroup X) := by
-    intro H _ _ f hf hH P
-    obtain ⟨S, rfl⟩ := Sylow.mapSurjective_surjective hf q P
-    have := hH S
-    rw [Sylow.coe_mapSurjective]
-    exact isCyclic_of_surjective _ (MonoidHom.subgroupMap_surjective _ _)
-  have hcyc : ∀ P : Sylow q X, IsCyclic (P : Subgroup X) := by
-    rcases hX with hX | hX
-    · obtain ⟨⟨hp, -⟩, K, _, _, hK, ⟨e⟩⟩ := hX.statedClassicalModel_of_ne_zero (by norm_num)
-      rw [pow_one] at hK
-      exact key (e.symm.toMonoidHom.comp (QuotientGroup.mk' _))
-        (e.symm.surjective.comp (QuotientGroup.mk'_surjective _))
-        ((CFSG.SectionRank.OddCover.prime_classical_three_cyclic_odd_sylows hp (ε := 1)
-          (H := StatedSL 3 K) (Or.inl ⟨rfl, hK, rfl⟩)).1 q hq2 hqp
-          (hpm 1 (.inl rfl) hp.one_lt.le))
-    · obtain ⟨⟨hp, -⟩, K, _, _, hK, ⟨e⟩⟩ := hX.statedClassicalModel_of_ne_zero (by norm_num)
-      rw [pow_one] at hK
-      exact key (e.symm.toMonoidHom.comp (QuotientGroup.mk' _))
-        (e.symm.surjective.comp (QuotientGroup.mk'_surjective _))
-        ((CFSG.SectionRank.OddCover.prime_classical_three_cyclic_odd_sylows hp (ε := -1)
-          (H := StatedSU 3 (p ^ 1) K) (Or.inr ⟨rfl, hK, by rw [pow_one]⟩)).1 q hq2 hqp
-          (hpm (-1) (.inr rfl) hp.one_lt.le))
-  obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow q X))
-  exact CFSG.AGLEmbedding.pRank_le_one_of_isCyclic_sylow hq P (hcyc P)
 
 theorem uc22s2112l3p_r149_setup4 (hGA : GriessAllModelsStatement)
     (hK35w : UCK.K35w) (hKZ : PartOne.Section8.StronglyEmbeddedCentralFree) (hS : Standing4 G)
@@ -140,7 +92,7 @@ theorem uc22s2112l3p_r149_setup4 (hGA : GriessAllModelsStatement)
   obtain ⟨Bp, hBM, hBel, hBc⟩ :=
     UC6S846.exists_elemAbelian_card_of_le_pRank hpp (UC6.four_le_pRank_of_sigma S.hp)
   have hLtop : L ≠ ⊤ :=
-    ne_top_of_le_ne_top (uc22p20a_M_ne_top (UC6.dataOfSetup4 hS hU S)) hLM
+    ne_top_of_le_ne_top (uc22br4_M_ne_top (UC6.dataOfSetup4 hS hU S)) hLM
   have hF := UC6.R869S.two_le_pRank_centralizer_of_pRank_mulAut hLM hpp hp2S
     (UC6.R869S.pRank_mulAut_bar2_le_two hOut (hS.kProper.isKGroup L hLtop) hL.2.2 hpp hp2S
       (by omega)) hBM (hBM.trans hMN) hBel hBc hp hp2 inf_le_right hQ.isPGroup

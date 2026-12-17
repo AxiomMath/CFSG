@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.SporSch.HNT0Inv
 public import CFSG.Certificates.Kernel.SporSch.HNXPtLSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -25,7 +27,7 @@ theorem fld_packL {w : ℕ} : ∀ l : List ℕ, (∀ x ∈ l, x < 2 ^ w) →
 
 theorem fldW_of_fld {w X : ℕ} {g : ℕ → ℕ} (hX : CFSG.KS.PF.Fld w X g) {i : ℕ}
     (hg : g i < 2 ^ w) : fldW X (w * i) w = g i := by
-  rw [← CFSG.KS.PF.pg_of_fld hX hg, fldW_eq']
+  rw [← CFSG.KS.PF.pg_of_fld hX hg, HNXP.fldW_eq]
   apply Nat.eq_of_testBit_eq
   intro k
   rw [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow, CFSG.KS.PF.testBit_pgM, Nat.add_comm]
@@ -43,19 +45,19 @@ theorem omK_spec {n N : ℕ} {OM : List ℕ} (hN : N ≤ 2 ^ 21) (h : omK n N OM
     OM.length = n ∧ (∀ x ∈ OM, x < N) ∧
       ∀ i < n, ∀ j < n, OM.getD i 0 = OM.getD j 0 → i = j := by
   unfold omK at h
-  rw [bAnd_eq, Bool.and_eq_true, bAnd_eq, Bool.and_eq_true, strictB_eq] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true, KC.C690.gcBA, Bool.and_eq_true, KC.C690.gcSB] at h
   obtain ⟨h1, h2, h3⟩ := h
   have hlt : ∀ x ∈ OM, x < N := fun x hx => by
     have := allL_spec h2 x hx
-    rwa [blt_eq, decide_eq_true_eq] at this
+    rwa [blt_eq_decide, decide_eq_true_eq] at this
   have h21 : ∀ x ∈ OM, x < 2 ^ 21 := fun x hx => Nat.lt_of_lt_of_le (hlt x hx) hN
   refine ⟨by rw [← lenK_eq]; exact Nat.eq_of_beq_eq_true h1, hlt, ?_⟩
   have key : ∀ i < n, ∀ j < i, OM.getD j 0 ≠ OM.getD i 0 := by
     intro i hi j hj e
     have h4 := allN_spec h3 i hi
-    rw [strictB_eq] at h4
+    rw [KC.C690.gcSB] at h4
     have h5 := allN_spec h4 j hj
-    rw [bIf_eq, fldW_packL h21, fldW_packL h21, e, ite_eq_left (Nat.beq_refl _)] at h5
+    rw [ON.bIfE, fldW_packL h21, fldW_packL h21, e, ite_eq_left (Nat.beq_refl _)] at h5
     exact Bool.false_ne_true h5
   intro i hi j hj e
   rcases lt_trichotomy i j with hij | rfl | hij
@@ -69,7 +71,7 @@ theorem ptsK_sound {n : ℕ} {T : ℕ → ℕ} {MS CM3 M W : ℕ} {OM : List ℕ
     ∀ i < n, pg 8 255 g i < n ∧
       HNXP.xvec T (OM.getD (pg 8 255 g i) 0) = ordMat 5 133 13 1729 W *ᵥ HNXP.xvec T (OM.getD i 0) := by
   unfold ptsK at h
-  rw [bAnd_eq, Bool.and_eq_true, strictB_eq, strictB_eq] at h
+  rw [KC.C690.gcBA, Bool.and_eq_true, KC.C690.gcSB, KC.C690.gcSB] at h
   obtain ⟨h1, h2⟩ := h
   have hg : ∀ k, OM.getD k 0 < 2 ^ 21 := fun k => by
     rcases Nat.lt_or_ge k OM.length with hk | hk
@@ -83,7 +85,7 @@ theorem ptsK_sound {n : ℕ} {T : ℕ → ℕ} {MS CM3 M W : ℕ} {OM : List ℕ
   intro i hi
   refine ⟨?_, ?_⟩
   · have := allN_spec h1 i hi
-    rwa [blt_eq, decide_eq_true_eq] at this
+    rwa [blt_eq_decide, decide_eq_true_eq] at this
   · have := e i hi
     rwa [fldW_packL h21, fldW_packL h21] at this
 
@@ -119,12 +121,12 @@ theorem rankK_sound {n : ℕ} {T : ℕ → ℕ} {CM3 M RI : ℕ} {OM RK : List �
       ∀ r < 133, ordMat 5 133 13 1729 RI *ᵥ HNXP.xvec T (OM.getD (RK.getD r 0) 0) =
         fun l => if l.val = r then 1 else 0 := by
   unfold rankK at h
-  simp only [bAnd_eq, Bool.and_eq_true, strictB_eq] at h
+  simp only [KC.C690.gcBA, Bool.and_eq_true, KC.C690.gcSB] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   have hlen : RK.length = 133 := by rw [← lenK_eq]; exact Nat.eq_of_beq_eq_true h1
   have hlt : ∀ x ∈ RK, x < n := fun x hx => by
     have := allL_spec h2 x hx
-    rwa [blt_eq, decide_eq_true_eq] at this
+    rwa [blt_eq_decide, decide_eq_true_eq] at this
   have hv : Canon 5 133 13 RI := HNXP.canon_of_validHN h3
   refine ⟨hlen, hlt, hv, fun r hr => ?_⟩
   have h8 : ∀ x ∈ RK, x < 2 ^ 8 := fun x hx => Nat.lt_of_lt_of_le (hlt x hx) hn
@@ -135,7 +137,7 @@ theorem rankK_sound {n : ℕ} {T : ℕ → ℕ} {CM3 M RI : ℕ} {OM RK : List �
     split <;> omega
   have hf : ∀ k < bCnt 133 (r / 64), fldW (packL 21 OM) (Nat.mul 21
       (fldW (packL 8 RK) (Nat.mul 8 (64 * (r / 64) + k)) 8)) 21 < 2 ^ 21 := fun k _ => by
-    rw [fldW_eq']
+    rw [HNXP.fldW_eq]
     exact Nat.mod_lt _ (Nat.two_pow_pos _)
   have h6 := allN_spec h5 (r % 64) hcnt.1
   have ek : 64 * (r / 64) + r % 64 = r := Nat.div_add_mod r 64

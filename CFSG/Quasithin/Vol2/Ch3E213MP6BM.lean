@@ -11,7 +11,7 @@ open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (antiSp glMat uElt u
   mem_antiSp antiUnipotentCenter transpose_mul_minorJ_mul_apply minorJ_apply)
 open CFSG.Quasithin.SteinbergBS (mul_uMat_apply_two mul_uMat_apply_three uMat_mul_apply_zero
   uMat_mul_apply_one uMat_mul_apply_two)
-open CFSG.QuasithinUnique.Setup.X7b (uElt_inj uElt_zero_eq_one)
+open CFSG.QuasithinUnique.Setup.X7b (uElt_inj)
 open CFSG.Blueprint (suzukiGroup)
 open CFSG.LieType.Ree (suzukiU suzukiSElt mem_suzukiZ0_iff)
 
@@ -142,9 +142,9 @@ theorem exists_isUpper_of_le_subfieldSz {W : Subgroup (antiSp k)}
     obtain ⟨v, hv⟩ := hmem e heE
     have hv0 : (v : k) ≠ 0 := by
       intro h0
-      rw [h0, zero_pow (pow_ne_zero _ two_ne_zero), uElt_zero_eq_one, mul_one,
+      rw [h0, zero_pow (pow_ne_zero _ two_ne_zero), LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one, mul_one,
         mul_inv_cancel] at hv
-      rw [hv, ← uElt_zero_eq_one] at he
+      rw [hv, ← LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] at he
       exact hβ (uElt_inj he).2.1.symm
     exact isUpper_of_conj_center hβ hγ hv0 (hv.symm.trans he)
   · intro w hw

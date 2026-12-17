@@ -13,38 +13,6 @@ variable {H : Type} [Group H] [Finite H]
 section SignSylow
 
 omit [Finite H] in
-theorem exists_sylow_of_isSylowTwoOf {Q A : Subgroup H} (h : IsSylowTwoOf Q A) :
-    ∃ P₀ : Sylow 2 ↥A, (P₀ : Subgroup ↥A) = Q.subgroupOf A := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 (Q.subgroupOf A) := h.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe h.1).symm
-  exact ⟨hp.toSylow h.2.2, rfl⟩
-
-theorem isSylowTwoOf_of_sylow {A : Subgroup H} (P : Sylow 2 ↥A) :
-    IsSylowTwoOf ((P : Subgroup ↥A).map A.subtype) A := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨Subgroup.map_subtype_le _, P.isPGroup.map A.subtype, ?_⟩
-  have h : ((P : Subgroup ↥A).map A.subtype).subgroupOf A = P :=
-    Subgroup.comap_map_eq_self_of_injective A.subtype_injective _
-  rw [h]
-  exact Sylow.not_dvd_index P
-
-theorem isSylowTwoOf_map {A B : Type} [Group A] [Finite A] [Group B] [Finite B] (φ : A →* B)
-    {Q₀ A₀ : Subgroup A} (h : IsSylowTwoOf Q₀ A₀) :
-    IsSylowTwoOf (Q₀.map φ) (A₀.map φ) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P₀, hP₀⟩ := exists_sylow_of_isSylowTwoOf h
-  set π : ↥A₀ →* ↥(A₀.map φ) := φ.subgroupMap A₀ with hπ
-  have hπs : Function.Surjective π := φ.subgroupMap_surjective A₀
-  have h1 := isSylowTwoOf_of_sylow (P₀.mapSurjective hπs)
-  have h2 : ((P₀.mapSurjective hπs : Subgroup ↥(A₀.map φ))).map (A₀.map φ).subtype = Q₀.map φ := by
-    rw [Sylow.coe_mapSurjective, hP₀, Subgroup.map_map]
-    have : (A₀.map φ).subtype.comp π = φ.comp A₀.subtype := by
-      ext x
-      rfl
-    rw [this, ← Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le h.1]
-  rwa [h2] at h1
-
-omit [Finite H] in
 theorem isSylowTwoOf_of_odd_index {Q X P : Subgroup H} (hQ : IsSylowTwoOf Q X) (hXP : X ≤ P)
     (hodd : ¬ 2 ∣ (X.subgroupOf P).index) : IsSylowTwoOf Q P := by
   refine ⟨hQ.1.trans hXP, hQ.2.1, ?_⟩

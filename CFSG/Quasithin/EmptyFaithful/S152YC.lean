@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152YB
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -11,11 +12,6 @@ open CFSG.QuasithinUnique CFSG.Quasithin
 
 set_option maxRecDepth 100000 in
 theorem card_SL3 : Fintype.card SL3 = 168 := by decide +kernel
-
-theorem factorization_two_pow_mul (k n : ℕ) (hn : ¬ 2 ∣ n) : (2 ^ k * n).factorization 2 = k := by
-  have hn0 : n ≠ 0 := fun h => hn (h ▸ dvd_zero 2)
-  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hn0]
-  simp [Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hn]
 
 section Bridge
 

@@ -29,7 +29,7 @@ theorem not_comm_memBar_pairVec (hn : 5 ≤ n) {δ : Finset (Fin n)} (hδ : δ.c
   have hij : i ≠ j := fun e => hac (by rw [e])
   obtain ⟨k, hk, hne⟩ := pairVec_not_comm_list b i j hij
   have hx := h _ (TC.Thin.mkQ_embed_mem_memBar hk)
-  rw [← TC.Thin.embedVec_pairVec, ← TC.Thin.embed_ofVec, ← map_mul, ← map_mul, ← map_mul,
+  rw [← TC.Thin.embedVec_pairVec, ← TL4.embed_ofVec, ← map_mul, ← map_mul, ← map_mul,
     ← map_mul] at hx
   exact hne (embed_injective ι
     (mkQ_inj_of_supportedOn hn (embed_supportedOn ι _) (embed_supportedOn ι _) hx))

@@ -35,7 +35,7 @@ theorem prop31_rank_le_one (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theor
   have hJN : J ≤ Subgroup.normalizer ((rankThreePrimeCore p J : Subgroup G) : Set G) :=
     (CFSG.LocalAnalysis.RankThreeUC.rankThreePrimeCore_spec p J).2.1
   have hRN : R ≤ Subgroup.normalizer ((rankThreePrimeCore p J : Subgroup G) : Set G) :=
-    hRC.trans (hCJ.trans (sps_normalizer_core J))
+    hRC.trans (hCJ.trans (RankFourTheoremC.PEmpty.normalizer_le_normalizer_rankThreePrimeCore J))
   exact hJM (sps_frattini hOJ hJN hRN hcop hRp hcomm hOM hNR)
 
 theorem point_prop31_ii (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCoreLocal G)

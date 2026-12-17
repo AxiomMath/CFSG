@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.MI301.LayerQuot
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301LayerQuot
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.BaseEmb
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -56,7 +58,7 @@ private theorem wr_sup_eq : wrInl.range ⊔ wrInr.range = commutator A5WrTwo := 
       exact ⟨(1, b), rfl⟩
   · rintro _ ⟨⟨a, b⟩, rfl⟩
     rw [← wrInl_mul_wrInr]
-    exact mul_mem (mem_sup_left ⟨a, rfl⟩) (mem_sup_right ⟨b, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨a, rfl⟩) (Subgroup.mem_sup_right ⟨b, rfl⟩)
 
 private theorem wr_normal_left : (wrInl.range.subgroupOf (wrInl.range ⊔ wrInr.range)).Normal := by
   rw [normal_subgroupOf_iff_le_normalizer le_sup_left]
@@ -71,10 +73,6 @@ private theorem wr_normal_right :
     mem_centralizer_iff.2 fun y hy => (wr_commute x hx y hy).symm
   exact sup_le (hc.trans (centralizer_le_normalizer _)) le_normalizer
 
-private theorem a5_nonabelian : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a :=
-  ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, by simp [Equiv.Perm.mem_alternatingGroup]⟩,
-    ⟨Equiv.swap 0 1 * Equiv.swap 1 3, by simp [Equiv.Perm.mem_alternatingGroup]⟩, by decide +kernel⟩
-
 variable {f : alternatingGroup (Fin 5) →* A5WrTwo}
 
 private theorem range_isSimple (hf : Function.Injective f) : IsSimpleGroup ↥f.range :=
@@ -83,7 +81,7 @@ private theorem range_isSimple (hf : Function.Injective f) : IsSimpleGroup ↥f.
 
 private theorem range_nonabelian (hf : Function.Injective f) :
     ∃ a b : ↥f.range, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := a5_nonabelian
+  obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
   refine ⟨MonoidHom.ofInjective hf a, MonoidHom.ofInjective hf b, fun h => hab ?_⟩
   apply (MonoidHom.ofInjective hf).injective
   rw [map_mul, map_mul, h]

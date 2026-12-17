@@ -9,6 +9,7 @@ public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -136,7 +137,7 @@ theorem mem_scriptQPiStar_top_of_twinAt (h : Sec14Std G A c L) (h149 : Item149 A
   have hAC : A ≤ Subgroup.normalizer (C : Set G) := by
     have hAS' : A ≤ Subgroup.normalizer
         (((C.subgroupOf S).map S.subtype : Subgroup G) : Set G) :=
-      hAS.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+      hAS.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hCS] at hAS'
   have hCp : IsPGroup 2 C := hSp.to_le hCS
   have hNC : Subgroup.normalizer (C : Set G) ≤ n155 A Y :=
@@ -144,8 +145,8 @@ theorem mem_scriptQPiStar_top_of_twinAt (h : Sec14Std G A c L) (h149 : Item149 A
       (CFSG.CGT.PushingUp.isPLocal_normalizer_of_isPGroup hCp hC1)
       (sup_le (le_sup_left.trans hYSC) hAC)
   have hnormS : Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-    have h' := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := S) (C.subgroupOf S)
+    have h' := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := S) (C.subgroupOf S)
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hCS] at h'
   refine ⟨?_, ?_⟩
   ·
@@ -155,8 +156,8 @@ theorem mem_scriptQPiStar_top_of_twinAt (h : Sec14Std G A c L) (h149 : Item149 A
         scriptQPi A (lB A) (n155 A Y) (piOf 2) := by
       have hAN : A ≤ Subgroup.normalizer
           ((T ⊓ Subgroup.normalizer (S : Set G) : Subgroup G) : Set G) :=
-        Late.le_normalizer_inf hT.1.1.1.2.2
-          (hAS.trans (Sec6.normalizer_le_normalizer_normalizer S))
+        LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hT.1.1.1.2.2
+          (hAS.trans (normalizer_le_normalizer_normalizer S))
       exact ⟨⟨mem_scriptQ_of_le hT.1.1 inf_le_left hAN,
         inf_le_right.trans (hnormS.trans hNC)⟩,
         (isPiSubgroup_piOf_iff Nat.prime_two _).mpr (hTp.to_le inf_le_left)⟩
@@ -169,12 +170,12 @@ theorem mem_scriptQPiStar_top_of_twinAt (h : Sec14Std G A c L) (h149 : Item149 A
       exact Subgroup.mem_subgroupOf.mp this
     have : Group.IsNilpotent T := hTp.isNilpotent
     obtain ⟨y, hyN, hyS⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     rw [← Subgroup.subgroupOf_normalizer_eq hST, Subgroup.mem_subgroupOf] at hyN
     exact hyS (Subgroup.mem_subgroupOf.mpr (hNTS ⟨y.2, hyN⟩))
   ·
     refine le_trans ?_ (hnormS.trans hNC)
-    refine Sec6.le_normalizer_of_forall_conj_mem fun g hg s hs => ?_
+    refine le_normalizer_of_forall_conj fun g hg s hs => ?_
     have hgs : g * s * g⁻¹ ∈ A ⊔ S :=
       (Subgroup.mem_normalizer_iff.mp hg s).mp (Subgroup.mem_sup_right hs)
     obtain ⟨k, hk⟩ := hSp ⟨s, hs⟩

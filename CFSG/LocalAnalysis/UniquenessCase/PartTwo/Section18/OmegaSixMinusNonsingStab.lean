@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.OmegaSixMinusNonsingStabHom
 public import CFSG.RankThree.GF2n.Smith81.OrthE2Natural
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.OmegaSixMinusSingStab
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -70,7 +71,7 @@ theorem orbit_nonsing_eq (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) :
   · rintro ⟨g, rfl⟩
     change StatedQuadMinus 3 F b c (((g : GL SixMinusIdx F) : Matrix SixMinusIdx SixMinusIdx F) *ᵥ
       CFSG.SeitzReduction.SymplecticPilot.kOmMVec F 2) = 1
-    rw [CFSG.SeitzReduction.F4Pilot.isometry_of_mem_statedOmega g.2,
+    rw [LieType.Steinberg.preserves_of_mem_statedOmega g.2,
       statedQuadMinus_three_kOmMVec]
   · intro hx
     have hx0 : x ≠ 0 := by
@@ -204,7 +205,7 @@ theorem card_norm_one_statedQuadMinus_three (hirr : ∀ s : F, s ^ 2 + b * s + c
       subst hcc'
       exact Prod.ext rfl (Subtype.ext (smul_right_injective (SixMinusIdx → F) cc.ne_zero h'))
     · rintro ⟨y, hy⟩
-      obtain ⟨cc, hc⟩ := CFSG.Timmesfeld.ClassicalOrders.exists_sq_eq_of_charTwo
+      obtain ⟨cc, hc⟩ := exists_sq_eq_charTwo
         (StatedQuadMinus 3 F b c y)
       have hc0 : cc ≠ 0 := by
         rintro rfl
@@ -297,7 +298,7 @@ theorem card_vecStab_eq_card_statedSp (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0
   have hNZ : (Nat.card {x : SixMinusIdx → F // StatedQuadMinus 3 F b c x = 1} : ℤ) =
       (Nat.card F : ℤ) ^ 2 * ((Nat.card F : ℤ) ^ 3 + 1) := by
     rw [card_norm_one_statedQuadMinus_three hirr]; push_cast; ring
-  have hΩZ := CFSG.RankThree.GF2n.Smith81.card_statedOmega_minus_eq_of_two_le
+  have hΩZ := RankThree.GF2n.Stroth80.endgK_card
     (K := F) (m := 3) (by norm_num) (b := b) (c := c) hirr
   rw [show (3 : ℕ) * (3 - 1) = 6 by norm_num,
     show Finset.Icc 1 2 = ({1, 2} : Finset ℕ) by decide,
@@ -363,7 +364,7 @@ theorem exists_vecStab_OmegaMinus6_nonsing_equiv {n : ℕ} (_hn : 2 ≤ n) {F : 
       ↥(StatedSp 2 F)) := by
   classical
   have : CharP F 2 := CFSG.ABGLocalTools.SL2Facts.charP_of_card_eq_prime_pow Nat.prime_two hF
-  obtain ⟨s, hs⟩ := CFSG.Timmesfeld.ClassicalOrders.exists_sq_eq_of_charTwo
+  obtain ⟨s, hs⟩ := exists_sq_eq_charTwo
     (StatedQuadMinus 3 F b c w)
   have hw0 : w ≠ 0 := by
     intro h0

@@ -25,7 +25,7 @@ theorem psl2_wc {G : Type} [Group G] [Finite G] {f : ℕ}
       ∀ x ∈ T, x ≠ 1 → ∀ y ∈ T, y ≠ 1 →
         ∃ g ∈ Subgroup.normalizer (T : Set G), g * x * g⁻¹ = y := by
   obtain ⟨hf, he⟩ := exists_psl2_galois_of_statedClassicalModel hG
-  obtain ⟨S, hTS⟩ := (isPGroup_two_of_isElemAbelian hT.1).exists_le_sylow
+  obtain ⟨S, hTS⟩ := (Quasithin.G92.isPGroup_two_of_elem hT.1).exists_le_sylow
   have hpair : IsL2Pair G (S : Subgroup G) (2 ^ f) := IsL2Pair.of_psl_sylow (by omega) he S
   have hTeq : T = S := hpair.eq_of_isWC hTS hT1 hT
   subst hTeq

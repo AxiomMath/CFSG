@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFDescent
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16ONorm
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -187,9 +188,6 @@ theorem bo_exists_matrix {a : AddAut (ι → F)} (ha : boIsLin a) :
     { toFun := a, map_add' := fun x y => map_add a x y, map_smul' := fun c x => ha c x }
   exact ⟨LinearMap.toMatrix' L, fun x => LinearMap.toMatrix'_mulVec L x⟩
 
-theorem bo_matrix_eq_of_mulVec {M N : Matrix ι ι F} (h : ∀ x : ι → F, M *ᵥ x = N *ᵥ x) : M = N :=
-  (LinearEquiv.injective Matrix.toLin') (LinearMap.ext h)
-
 end Generic
 
 abbrev OIdx : Type := Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2
@@ -215,7 +213,7 @@ theorem bo_isometry_of_isLin (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
         ((g' : GL OIdx F) : Matrix OIdx OIdx F) *ᵥ (a x)) :
     ∀ x : OIdx → F, StatedQuadMinus 3 F b c (a x) = StatedQuadMinus 3 F b c x := by
   obtain ⟨A, hA⟩ := bo_exists_matrix hlin
-  have hAA : A * A = 1 := bo_matrix_eq_of_mulVec fun x => by
+  have hAA : A * A = 1 := gl_ext fun x => by
     rw [Matrix.one_mulVec, ← Matrix.mulVec_mulVec, hA, hA, bo_invol_apply h]
   have key := omega_isometry_of_normalizes hirr A hAA (fun g hg => by
     obtain ⟨g', hg', hx⟩ := hN g hg

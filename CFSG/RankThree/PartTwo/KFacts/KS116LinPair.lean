@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS116LinRep
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,12 +11,6 @@ section CommutingPair
 
 open Representation
 open scoped commutatorElement
-
-private theorem perfect_top_of_perfect {H : Type} [Group H] (K : Subgroup H)
-    (hK : ⁅K, K⁆ = K) : ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ = ⊤ := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  exact hK
 
 private theorem inv_of_stable_AB {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
     {H : Type} [Group H] (ρ : Representation F H V) (A B : Subgroup H) (hAB : A ⊔ B = ⊤)
@@ -198,7 +193,7 @@ theorem no_commuting_perfect_pair_aux {F : Type} [Field F] [Finite F] :
         have hcS : ∀ g ∈ (⊤ : Subgroup A), ∀ g' ∈ (⊤ : Subgroup A),
             ρAS g * ρAS g' = ρAS g' * ρAS g :=
           fun g _ g' _ => comm_of_finrank_le_one hlt1 (ρAS g) (ρAS g')
-        have htriv := perfect_trivial_of_comm ρAS (perfect_top_of_perfect A hA) hcS
+        have htriv := perfect_trivial_of_comm ρAS (perfect_top_of_commutator_eq A hA) hcS
         have hfixA : ∀ a ∈ A, ∀ u ∈ S, ρ a u = u := by
           intro a ha u hu
           have h1 : ρAS ⟨a, ha⟩ = 1 := htriv ⟨a, ha⟩ (Subgroup.mem_top _)

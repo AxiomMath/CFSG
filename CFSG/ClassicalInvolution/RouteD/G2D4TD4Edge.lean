@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4Lin
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Edge
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -31,12 +34,6 @@ theorem sigma_three_td4 (e : ℕ) (he : 1 ≤ e) (c : GaloisField p (3 * e)) :
   have := finite_galoisField_three (p := p) e he
   exact sigma_three_of_card hK3 (fun c => iterateFrobenius_def p e c) c
 
-theorem two_ne_zero_galoisField_td4 (hp2 : p ≠ 2) (n : ℕ) : (2 : GaloisField p n) ≠ 0 := by
-  have hK2 : ringChar (GaloisField p n) ≠ 2 := by
-    rw [ringChar.eq (GaloisField p n) p]
-    exact hp2
-  exact Ring.two_ne_zero hK2
-
 theorem neg_one_ne_one_galoisField_td4 (hp2 : p ≠ 2) (n : ℕ) : (-1 : (GaloisField p n)ˣ) ≠ 1 := by
   intro h
   have hK2 : ringChar (GaloisField p n) ≠ 2 := by
@@ -50,17 +47,6 @@ theorem range_twistedIncl_eq (hp2 : p ≠ 2) (e : ℕ) (he : 1 ≤ e) :
         (iterateFrobenius (GaloisField p (3 * e)) p e) := by
   rw [← CFSG.ClassicalInvolution.RouteD.G2D4.map_twistedGroup_eq_graphFixedRootGroup p e hp2 he,
     twistedIncl, MonoidHom.range_comp, Subgroup.range_subtype]
-
-theorem odd_natCard_of_two_ne_zero_td4 {F : Type} [Field F] [Finite F] (h2 : (2 : F) ≠ 0) :
-    Odd (Nat.card F) := by
-  have hF : ringChar F ≠ 2 := by
-    intro h
-    apply h2
-    have : CharP F 2 := ringChar.of_eq h
-    exact_mod_cast CharP.cast_eq_zero F 2
-  have := Fintype.ofFinite F
-  rw [Nat.card_eq_fintype_card]
-  exact Nat.odd_iff.2 (FiniteField.odd_card_of_char_ne_two hF)
 
 end Facts
 
@@ -83,7 +69,7 @@ theorem noCommuting_node (hp2 : p ≠ 2) (he : 1 ≤ e) {F : Type} [Field F] [Fi
   set c₁ := g₀ * Φ₀ (-1) * g₀⁻¹ with hc₁
   have hperfA : ⁅Φ₀.range, Φ₀.range⁆ = Φ₀.range := by
     refine le_antisymm ((Subgroup.commutator_le).mpr fun x hx y hy => ?_)
-      (CFSG.ClassicalInvolution.ModelFacts.fundPerfect_range_le_commutator
+      (range_le_commutator
         (CFSG.ClassicalInvolution.sl2_isPerfect h4) Φ₀)
     rw [commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
@@ -180,7 +166,7 @@ theorem edge_node (hp2 : p ≠ 2) (hadm : StatedLieAdmissible .trialityD4 0 p e)
       h4q.trans (ModelFacts.le_card_fixedField_iterateFrobenius he)
     have hrk := ModelFacts.rankOne_long_eq_range hσ
     rw [hrk] at hRJ hmax hRN ⊢
-    exact edge_of_chart hp2 he (odd_natCard_of_two_ne_zero_td4 h2F) h4 (slLong_injective hσ) hrk
+    exact edge_of_chart hp2 he (odd_card_of_two_ne_zero h2F) h4 (slLong_injective hσ) hrk
       (fun x hx => linAct_of_centralizes_long hσ hK1 h2F hC₀ hgF hx) g₀ g hRJ hR2 hmax hRN
   | ⟨1, _⟩ =>
     have hq2 : 2 ≤ p ^ e := by
@@ -193,7 +179,7 @@ theorem edge_node (hp2 : p ≠ 2) (hadm : StatedLieAdmissible .trialityD4 0 p e)
       exact four_le_pow_three hq2
     have hrk := ModelFacts.rankOne_short_eq_range hσ
     rw [hrk] at hRJ hmax hRN ⊢
-    exact edge_of_chart hp2 he (odd_natCard_of_two_ne_zero_td4 h2K) h4 (slShort_injective hσ) hrk
+    exact edge_of_chart hp2 he (odd_card_of_two_ne_zero h2K) h4 (slShort_injective hσ) hrk
       (fun x hx => linAct_of_centralizes_short hσ hK1 h2K hC₀ hgF hx) g₀ g hRJ hR2 hmax hRN
 
 theorem eq_of_isMaxPGroup_le_normalizer_td4 (hp2 : p ≠ 2)

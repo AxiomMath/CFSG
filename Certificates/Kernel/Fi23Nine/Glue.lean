@@ -7,6 +7,7 @@ public import Certificates.Kernel.Fi23Nine.For
 public import Certificates.Kernel.Fi23Nine.Chk
 public import Certificates.Kernel.Fi23Cov.Words
 public import Certificates.Kernel.Fi23S.Letters
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -75,12 +76,6 @@ theorem wl_facts : (∀ z ∈ nineCWord, z.toNat < 24) ∧ (∀ z ∈ nineXWord,
     (∀ z ∈ nineYWord, z.toNat < 24) ∧ ∀ j < 3, ∀ z ∈ nineHWords.toList.getD j [], z.toNat < 24 := by
   decide +kernel
 
-theorem idx_inv_idx (g : J) {x : ℕ} : idx 31671 g⁻¹ (idx 31671 g x) = x := by
-  rw [← idx_mul, inv_mul_cancel, idx_one]
-
-theorem eq_of_idx {g : J} {p q : Fin 31671} (h : idx 31671 g p.val = q.val) : g • p = q :=
-  Fin.ext (by rw [smul_val_eq_idx]; exact h)
-
 theorem eq_one_of_base {g : J} (h : ∀ b < 6, idx 31671 g b = b) : g = 1 := by
   apply sep
   intro t ht
@@ -109,14 +104,14 @@ theorem spF_facts : cK GG DD (nineCWord.map rZ) sp = true ∧ spD 0 = spD 21 ∧
   unfold CFSG.KD.Fi23Nine.spF at h
   simp only [CFSG.KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h
-  exact ⟨h1, beq_true h2, beq_true h3, beq_true h4, beq_true h5,
-    fun j hj => beq_true (CFSG.KS.Raw.Orb.allN_iff.1 h6 j hj), h7, h8, h9⟩
+  exact ⟨h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5,
+    fun j hj => Nat.eq_of_beq_eq_true (CFSG.KS.Raw.Orb.allN_iff.1 h6 j hj), h7, h8, h9⟩
 
 theorem okE_spec {z : ℕ} (h : okE z = true) :
     z < 24 ∧ tb GG (52 + z) 0 = 0 ∧ tb GG (52 + z) 1 = 1 := by
   unfold okE at h
   simp only [CFSG.KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
-  exact ⟨blt_true h.1, beq_true h.2.1, beq_true h.2.2⟩
+  exact ⟨CFSG.lt_of_blt h.1, Nat.eq_of_beq_eq_true h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
 
 theorem eF_facts :
     trK (fun z x => tb GG (52 + z) x) okE DD 995 nineE 693 = true ∧ srtK DD 995 1017 693 = true := by
@@ -138,7 +133,7 @@ theorem fF_facts :
   refine ⟨fun j hj => ?_, h2, h3⟩
   have h' := CFSG.KS.Raw.Orb.allN_iff.1 h1 j hj
   simp only [Bool.and_eq_true] at h'
-  exact ⟨beq_true h'.1, beq_true h'.2.1, beq_true h'.2.2⟩
+  exact ⟨Nat.eq_of_beq_eq_true h'.1, Nat.eq_of_beq_eq_true h'.2.1, Nat.eq_of_beq_eq_true h'.2.2⟩
 
 abbrev q0 : Fin 31671 := ⟨0, by norm_num⟩
 
@@ -218,7 +213,7 @@ theorem forest : ∀ (d q : ℕ) (hq : q < 31671), depOf (fD DD 0 q) = d → ∀
     obtain ⟨hr', g, hg, hgq⟩ := forest d _ hp (by rw [hdp, hd]; omega) i (hr.trans hi)
     refine ⟨hr', pairG sylG (letOf (fD DD 0 q)) * g, Subgroup.mul_mem _ (syl_mem hl) hg, ?_⟩
     rw [mul_smul, hgq]
-    apply eq_of_idx
+    apply KernelFi23B0.smul_eq_of_idx
     rw [← tb_syl hl hp]
     exact he
 
@@ -503,14 +498,6 @@ theorem uniq_x₀ (d : J)
     exact O4_notMem_O2 a ha hp2
   rw [smul_x₀, h0, h2, h4]
 
-theorem card_lvl_two : Nat.card (lvl 2) = 36787322880 := by
-  rw [chain_facts'.2.2 2 (by rw [chainBase_size]; norm_num), chainBase_size]
-  have hs : ∀ l ∈ Finset.Ico 2 6, trees[l]!.pts.size =
-      [31671, 3510, 25344, 288, 1260, 4].getD l 0 := fun l hl =>
-    tree_size_of (by have := (Finset.mem_Ico.mp hl).2; interval_cases l <;> rfl)
-  rw [Finset.prod_congr rfl hs]
-  decide
-
 theorem mem_lvl_two {g : J} (h0 : g • q0 = q0) (h1 : g • q1 = q1) : g ∈ lvl 2 := by
   have hl1 : g ∈ lvl 1 :=
     (lvl_one_iff g).1 (by rw [idx_of_lt g (by norm_num)]; exact congrArg Fin.val h0)
@@ -536,7 +523,7 @@ theorem tree_mem {A : ℕ → ℕ → ℕ} {ok : ℕ → Bool} {o r n : ℕ} {K 
       obtain ⟨hpt, hm⟩ := ih _ hpa (lt_trans hpa hk)
       obtain ⟨g, hg, hgA⟩ := hA _ hok
       have e : g • (⟨ptOf (fD DD o (nodeOf (fD DD o k))), hpt⟩ : Fin 31671) =
-          ⟨ptOf (fD DD o k), h1⟩ := eq_of_idx (by rw [← hgA _ hpt]; exact hmap)
+          ⟨ptOf (fD DD o k), h1⟩ := KernelFi23B0.smul_eq_of_idx (by rw [← hgA _ hpt]; exact hmap)
       rw [← e]
       exact orbit_smul_mem g hg hm
 
@@ -562,7 +549,7 @@ theorem card_orbit_e : 693 ≤ Nat.card (MulAction.orbit (lvl 2) qe) := by
   obtain ⟨ht, hs⟩ := eF_facts
   refine le_card_tree (hr := by decide) ht hs fun z hz => ?_
   obtain ⟨hz24, h0, h1⟩ := okE_spec hz
-  refine ⟨pairG gs z, mem_lvl_two (eq_of_idx ?_) (eq_of_idx ?_), fun x hx =>
+  refine ⟨pairG gs z, mem_lvl_two (KernelFi23B0.smul_eq_of_idx ?_) (KernelFi23B0.smul_eq_of_idx ?_), fun x hx =>
     CFSG.KD.Fi23Cov.tb_chain hz24 hx⟩
   · rw [← CFSG.KD.Fi23Cov.tb_chain hz24 (by norm_num)]
     exact h0
@@ -579,9 +566,9 @@ theorem card_orbit_f :
     180 ≤ Nat.card (MulAction.orbit (lvl 2 ⊓ MulAction.stabilizer J qe : Subgroup J) qf) := by
   obtain ⟨hfix, ht, hs⟩ := fF_facts
   refine le_card_tree (hr := by decide) ht hs fun j hj => ?_
-  have hj3 : j < 3 := blt_true hj
+  have hj3 : j < 3 := CFSG.lt_of_blt hj
   obtain ⟨h0, h1, he⟩ := hfix j hj3
-  refine ⟨hE j, ⟨mem_lvl_two (eq_of_idx ?_) (eq_of_idx ?_), eq_of_idx ?_⟩,
+  refine ⟨hE j, ⟨mem_lvl_two (KernelFi23B0.smul_eq_of_idx ?_) (KernelFi23B0.smul_eq_of_idx ?_), KernelFi23B0.smul_eq_of_idx ?_⟩,
     fun x hx => wv_hR hj3 hx⟩
   · rw [← wv_hR hj3 (by norm_num)]
     exact h0
@@ -620,7 +607,7 @@ theorem card_stab_le : Nat.card (MulAction.stabilizer J x₀) ≤ 2359296 := by
     · exact absurd (smul_left_cancel g (h.trans hg1'.symm)) (Ne.symm q1_ne_qe)
     · exact Finset.mem_singleton.1 h
   have hH2c : Nat.card H2 ≤ 53084160 := by
-    rw [card_lvl_two] at e3
+    rw [CFSG.LocalAnalysis.GLTheoremA.H1017.Fi23Twist.card_lvl_two] at e3
     have hb : 693 * Nat.card H2 ≤ 36787322880 := by
       rw [e3]
       exact Nat.mul_le_mul_right _ card_orbit_e
@@ -705,7 +692,7 @@ theorem fix_of_idx {g : J} (h0 : idx 31671 g 0 = 0)
     (h2 : ∀ a ∈ [1, nineE], idx 31671 g a ∈ [1, nineE])
     (h4 : ∀ a ∈ nineO4, idx 31671 g a ∈ nineO4) : g • x₀ = x₀ := by
   rw [← MulAction.mem_stabilizer_iff, mem_stab_iff]
-  refine ⟨eq_of_idx h0, smul_eq_of_subset fun a ha => ?_, smul_eq_of_subset fun a ha => ?_⟩
+  refine ⟨KernelFi23B0.smul_eq_of_idx h0, smul_eq_of_subset fun a ha => ?_, smul_eq_of_subset fun a ha => ?_⟩
   · rw [mem_O2] at ha ⊢
     rw [smul_val_eq_idx]
     exact h2 a.val ha
@@ -739,7 +726,7 @@ theorem y_ne_one : yElt ≠ 1 := by
 
 theorem xy_comm : xElt * yElt = yElt * xElt := by
   have h : (yElt * xElt)⁻¹ * (xElt * yElt) = 1 := eq_one_of_base fun b hb => by
-    rw [idx_mul, idx_mul, (xy_facts.1 b hb).2.2, ← idx_mul yElt xElt, idx_inv_idx]
+    rw [idx_mul, idx_mul, (xy_facts.1 b hb).2.2, ← idx_mul yElt xElt, KernelFi23Nt.idx_inv_cancel]
   rw [inv_mul_eq_one] at h
   exact h.symm
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownSp
 public import CFSG.LocalAnalysis.StandardType.GGNbrGraphFieldB2der
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownLinearGeom
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_conj_of_commute [Finite K] [CharP K 2] [NeZero m] {σ : K ≃+* K
       _ = y⁻¹ * (fieldAut m K σ y * fieldAut m K σ z * (fieldAut m K σ y)⁻¹) *
             fieldAut m K σ y := by rw [e]
       _ = (y⁻¹ * fieldAut m K σ y) * fieldAut m K σ z := by group
-  have h1 : y⁻¹ * fieldAut m K σ y = 1 := FieldFixSp.eq_one_of_forall_comm hna hc
+  have h1 : y⁻¹ * fieldAut m K σ y = 1 := GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple hna hc
   have hy : fieldAut m K σ y = y := by
     have := congrArg (y * ·) h1
     simpa using this
@@ -121,7 +122,7 @@ theorem exists_fixGeom' [Finite K] [CharP K 2] [NeZero m] (hm : 2 ≤ m) {n p : 
       simp only [MulAut.conj_apply] at e
       calc g * y = (y * g * y⁻¹) * y := by rw [e]
         _ = y * g := by group
-    have h1 := FieldFixSp.eq_one_of_forall_comm hna₀ hc
+    have h1 := GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple hna₀ hc
     have h2 : (⟨y, hy⟩ : ggFixDer (fieldAut m K σ)) = 1 :=
       θ₀.injective (by rw [h1, map_one])
     rw [show y = 1 from congrArg Subtype.val h2, map_one]
@@ -205,7 +206,7 @@ theorem exists_raw_b2der [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 : 
       Ψ h := fun _ => rfl
   obtain ⟨e₁⟩ := nonempty_largeEvenProj_equiv_of_card_two hk2
     ⁅LargeEvenSpGroup (descentField σ) 2, LargeEvenSpGroup (descentField σ) 2⁆
-  obtain ⟨e₂⟩ := nonempty_commutator_subgroup_equiv (LargeEvenSpGroup (descentField σ) 2)
+  obtain ⟨e₂⟩ := commutator_subgroup_equiv (LargeEvenSpGroup (descentField σ) 2)
   obtain ⟨e₃⟩ := nonempty_largeEvenSpGroup_equiv_sympFour hk2
   have hmap₃ : (commutator ↥(LargeEvenSpGroup (descentField σ) 2)).map e₃.toMonoidHom =
       commutator sympFour := by
@@ -224,7 +225,7 @@ theorem exists_raw_b2der [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 : 
     have h1 := not_isMulCommutative_commutator_sympFour
     rw [isMulCommutative_iff] at h1
     push Not at h1
-    exact nonabelian_of_mulEquiv e₅.symm h1
+    exact exists_noncomm_of_mulEquiv' e₅.symm h1
   refine ⟨descentField σ, inferInstance, inferInstance, hk2, hS₀, hna₀, e.symm, ?_, ?_⟩
   ·
     intro φ hφI hφ

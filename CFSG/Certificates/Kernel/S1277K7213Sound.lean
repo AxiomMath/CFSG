@@ -28,16 +28,6 @@ namespace CFSG.KS.C7213
 
 open CFSG.Quasithin.H13.S127.Mod CFSG.KC.S1277ML CFSG.KC.S1277Gm CFSG.KC.C7213 CFSG.KS.S1277Gm
 
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Enum.strictN y k = k y := by cases y <;> rfl
-
 theorem allL_iff (f : ℕ → Bool) (l : List ℕ) : allL f l = true ↔ ∀ x ∈ l, f x = true := by
   induction l with
   | nil => simp [allL]
@@ -88,7 +78,7 @@ theorem setK_mem : ∀ (L : List ℕ) (s i : ℕ), memS (setK L s) i = true → 
   | [], _, _, h => Or.inl h
   | x :: xs, s, i, h => by
     change memS (CFSG.KC.Enum.strictN (insS s x) (setK xs)) i = true at h
-    rw [strictN_eq] at h
+    rw [QMdlK.strictN_q] at h
     rcases setK_mem xs _ i h with h1 | h1
     · rw [memS_insS, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at h1
       rcases h1 with h1 | ⟨rfl, -⟩

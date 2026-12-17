@@ -4,6 +4,7 @@ public import CFSG.Monster.VisQuot.Monomial
 public import CFSG.Monster.Griess.ShortPairs
 public import CFSG.Monster.Griess.TrialityBasis.Labels
 public import CFSG.Monster.VisCert.Delta
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -14,8 +15,6 @@ namespace CFSG.Monster.B.TwoA
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Lifts CFSG.Monster.Visible
   CFSG.Monster.VisQuot CFSG.Monster.ScalarKernel CFSG.Monster.SpinLattice
-
-private theorem zmod2_cases : ∀ t : ZMod 2, t = 0 ∨ t = 1 := by decide
 
 @[expose] def sgnI (t : ZMod 2) : ℤ := 1 - 2 * bitLift t
 

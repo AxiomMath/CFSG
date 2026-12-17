@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdWeakMain
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecPermFinal
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -76,7 +77,7 @@ theorem weakShape_quotient_oddCore {t : H} {B : Subgroup H} {m : ℕ} (h : WeakS
       rw [← QuotientGroup.mk_pow, h2]
       rfl
     · intro h1
-      exact ClassicalInvolution.QuaternionStructure.not_mem_oddCore_of_orderOf_eq_two h.order
+      exact Adapters.not_mem_oddCore_of_orderOf_eq_two h.order
         ((QuotientGroup.eq_one_iff t).1 h1)
   · exact ⟨(ClassicalInvolution.QuaternionStructure.mulEquivMapOfInjective
       (QuotientGroup.mk' P) B hinj).symm.trans e⟩

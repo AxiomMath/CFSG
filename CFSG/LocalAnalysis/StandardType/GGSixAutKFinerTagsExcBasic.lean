@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsBasic
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcDefs
 import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsOmega
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -158,10 +159,6 @@ theorem ggNotExcThree_of_isComponentOf_inner {L : Type} [Group L]
   have h1 := hL p hp hp2 l⁻¹ hsp _ (TagsExc.isComponentOf_comap ψ hinj hC)
   rwa [ggCQ_comap_of_injective ψ hinj hCr] at h1
 
-theorem TagsExc.four_le_card_galoisField {f : ℕ} (hf : 2 ≤ f) :
-    4 ≤ Nat.card (GaloisField 2 f) :=
-  CFSG.StandardType.LayerExcThree.ggAKFG_four_le_card_galoisField hf
-
 section Tags
 
 theorem ggLayerNotExcThreeTag_F4_of_cent
@@ -174,7 +171,7 @@ theorem ggLayerNotExcThreeTag_F4_of_cent
   exact ggNotExcThree_of_isComponentOf_inner
     (L := ↥(CFSG.Blueprint.Chevalley.adjointGroup .F4 (GaloisField 2 f)))
     CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
-    (h _ (TagsExc.four_le_card_galoisField hf)) hker hp hp2 hy
+    (h _ (ggSecFiveBFour_le_card_galois hf)) hker hp hp2 hy
     (PsiDiag.Adj.exists_mem_centralizer_F4 ψ hker hdiag) hC
 
 theorem ggLayerNotExcThreeTag_E8_of_cent
@@ -187,7 +184,7 @@ theorem ggLayerNotExcThreeTag_E8_of_cent
   exact ggNotExcThree_of_isComponentOf_inner
     (L := ↥(CFSG.Blueprint.Chevalley.adjointGroup .E8 (GaloisField 2 f)))
     CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
-    (h _ (TagsExc.four_le_card_galoisField hf)) hker hp hp2 hy
+    (h _ (ggSecFiveBFour_le_card_galois hf)) hker hp hp2 hy
     (PsiDiag.Adj.exists_mem_centralizer_E8 ψ hker hdiag) hC
 
 theorem ggLayerNotExcThreeTag_E7_of_cent
@@ -202,7 +199,7 @@ theorem ggLayerNotExcThreeTag_E7_of_cent
     CFSG.SeitzReduction.E8Pilot.center_minGroup_e7_eq_bot
     (ggCentCompNotExcThree_of_mulEquiv
       (CFSG.SeitzReduction.E8Pilot.e7MinEquivAdjoint (GaloisField 2 f))
-      (h _ (TagsExc.four_le_card_galoisField hf))) hker hp hp2 hy
+      (h _ (ggSecFiveBFour_le_card_galois hf))) hker hp hp2 hy
     (PsiDiag.Minu.exists_mem_centralizer_E7 ψ hker hdiag) hC
 
 end Tags

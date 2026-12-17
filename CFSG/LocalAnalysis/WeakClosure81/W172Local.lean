@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W172Cal
 public import CFSG.LocalAnalysis.WeakClosure81.W172Facts
 public import CFSG.LocalAnalysis.WeakClosure81.W18PackG
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,23 +20,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace MinCex172
 
 variable {D : Data G} {V₀ V H : Subgroup G}
-
-omit [Finite G] in
-private theorem w172_local_normalizer_le_normalizer_centralizer (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) :=
-  Subgroup.le_normalizer_of_normal_subgroupOf (H := Subgroup.centralizer (X : Set G))
-    (K := Subgroup.normalizer (X : Set G))
-    (Subgroup.centralizer_le_normalizer (X : Set G))
-
-private theorem w172_local_relIndex_inf_le_relIndex_sup (A B : Subgroup G) :
-    (A ⊓ B).relIndex A ≤ B.relIndex (A ⊔ B) := by
-  have hcard : (A ⊓ B).relIndex A = (B.subgroupOf A).index := by
-    show ((A ⊓ B).subgroupOf A).index = (B.subgroupOf A).index
-    rw [Subgroup.inf_subgroupOf_left]
-  rw [hcard]
-  exact Finite.card_le_of_embedding
-    (Subgroup.quotientSubgroupOfEmbeddingOfLE (α := G) B (le_sup_left : A ≤ A ⊔ B))
 
 private theorem w172_local_padicValNat_two_le_one_of_lt_four {n : ℕ} (hn : n < 4) :
     padicValNat 2 n ≤ 1 := by
@@ -52,60 +37,6 @@ private theorem w172_local_padicValNat_two_le_one_of_lt_four {n : ℕ} (hn : n <
   have : 4 ≤ n := Nat.le_of_dvd (Nat.pos_of_ne_zero hn0) h4'
   omega
 
-omit [Finite G] in
-private theorem w172_local_mem_sup_of_le_normalizer {A C : Subgroup G}
-    (hAC : A ≤ Subgroup.normalizer (C : Set G)) {x : G} :
-    x ∈ A ⊔ C ↔ ∃ a ∈ A, ∃ c ∈ C, a * c = x := by
-  constructor
-  · intro hx
-    have hx' : x ∈ (A : Set G) * (C : Set G) := by
-      rw [← Subgroup.coe_mul_of_left_le_normalizer_right A C hAC]
-      exact hx
-    exact Set.mem_mul.mp hx'
-  · rintro ⟨a, ha, c, hc, rfl⟩
-    show a * c ∈ (↑(A ⊔ C) : Set G)
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right A C hAC]
-    exact Set.mem_mul.mpr ⟨a, ha, c, hc, rfl⟩
-
-omit [Finite G] in
-private theorem w172_local_conj_mem {A C : Subgroup G}
-    (hAC : A ≤ Subgroup.normalizer (C : Set G)) {a : G} (ha : a ∈ A) {c : G} (hc : c ∈ C) :
-    a * c * a⁻¹ ∈ C :=
-  (Subgroup.mem_normalizer_iff.mp (hAC ha) c).mp hc
-
-omit [Finite G] in
-private theorem w172_local_sq_mem_of_mem_sup {A C : Subgroup G}
-    (hAC : A ≤ Subgroup.normalizer (C : Set G)) (hA2 : ∀ a ∈ A, a * a = 1) {x : G}
-    (hx : x ∈ A ⊔ C) : x * x ∈ C := by
-  obtain ⟨a, ha, c, hc, rfl⟩ := (w172_local_mem_sup_of_le_normalizer hAC).mp hx
-  have h1 : (a * c) * (a * c) = (a * c * a⁻¹) * (a * a) * c := by group
-  rw [h1, hA2 a ha, mul_one]
-  exact C.mul_mem (w172_local_conj_mem hAC ha hc) hc
-
-omit [Finite G] in
-private theorem w172_local_commutator_mem_of_mem_sup {A C : Subgroup G}
-    (hAC : A ≤ Subgroup.normalizer (C : Set G))
-    (hAcomm : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a) {x y : G} (hx : x ∈ A ⊔ C)
-    (hy : y ∈ A ⊔ C) : x * y * x⁻¹ * y⁻¹ ∈ C := by
-  obtain ⟨a, ha, c, hc, rfl⟩ := (w172_local_mem_sup_of_le_normalizer hAC).mp hx
-  obtain ⟨a', ha', c', hc', rfl⟩ := (w172_local_mem_sup_of_le_normalizer hAC).mp hy
-  have hkey : (a * c) * (a' * c') * (a * c)⁻¹ * (a' * c')⁻¹ =
-      (a * c * a⁻¹) * ((a * a') * c' * (a * a')⁻¹) *
-        ((a * a') * c⁻¹ * (a * a')⁻¹) *
-        ((a * a' * a⁻¹) * c'⁻¹ * (a * a' * a⁻¹)⁻¹) * (a * a' * a⁻¹ * a'⁻¹) := by
-    group
-  rw [hkey]
-  have h1 : a * c * a⁻¹ ∈ C := w172_local_conj_mem hAC ha hc
-  have h2 : (a * a') * c' * (a * a')⁻¹ ∈ C :=
-    w172_local_conj_mem hAC (A.mul_mem ha ha') hc'
-  have h3 : (a * a') * c⁻¹ * (a * a')⁻¹ ∈ C :=
-    w172_local_conj_mem hAC (A.mul_mem ha ha') (C.inv_mem hc)
-  have h4 : (a * a' * a⁻¹) * c'⁻¹ * (a * a' * a⁻¹)⁻¹ ∈ C :=
-    w172_local_conj_mem hAC (A.mul_mem (A.mul_mem ha ha') (A.inv_mem ha)) (C.inv_mem hc')
-  have h5 : a * a' * a⁻¹ * a'⁻¹ = 1 := by rw [hAcomm a ha a' ha']; group
-  rw [h5, mul_one]
-  exact C.mul_mem (C.mul_mem (C.mul_mem h1 h2) h3) h4
-
 theorem w172_inf_ne_bot (h162 : W3Thm162Gt2 G) (c : MinCex172 D V₀ V H) {g : G}
     (hg : Gam183 V H (eOmegaZ H D.T) 1 g) : eOmegaZ H D.T ⊓ conjSubgroup V₀ g ≠ ⊥ := by
   classical
@@ -120,7 +51,7 @@ theorem w172_inf_ne_bot (h162 : W3Thm162Gt2 G) (c : MinCex172 D V₀ V H) {g : G
     rw [show C = H ⊓ Subgroup.centralizer (E : Set G) from rfl]
     exact (le_inf H.le_normalizer
       ((Hyp183.normalizer_eOmegaZ H D.T).trans
-        (w172_local_normalizer_le_normalizer_centralizer E))).trans
+        (normalizer_le_normalizer_CE E))).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hAC : A ≤ Subgroup.normalizer (C : Set G) := hAH.trans hCnormH
   have hAcomm : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a := fun a ha a' ha' => hAab.comm ha ha'
@@ -132,9 +63,9 @@ theorem w172_inf_ne_bot (h162 : W3Thm162Gt2 G) (c : MinCex172 D V₀ V H) {g : G
   have hCle : C ≤ Subgroup.centralizer (E : Set G) := inf_le_right
   have hP4 : ∀ x ∈ A ⊔ C, ∀ y ∈ A ⊔ C, x * y * x⁻¹ * y⁻¹ ∈
       Subgroup.centralizer (E : Set G) :=
-    fun x hx y hy => hCle (w172_local_commutator_mem_of_mem_sup hAC hAcomm hx hy)
+    fun x hx y hy => hCle (kpack_commutator_mem_of_mem_sup hAC hAcomm hx hy)
   have hP5 : ∀ x ∈ A ⊔ C, x * x ∈ Subgroup.centralizer (E : Set G) :=
-    fun x hx => hCle (w172_local_sq_mem_of_mem_sup hAC hA2 hx)
+    fun x hx => hCle (kpack_sq_mem_of_mem_sup hAC hA2 hx)
   have hnotmem : ¬ InCalA 2 H E (A ⊔ C) := (c.ctx188 h162).not_inCalA A hAH hAab
   have hex : ∃ B : Subgroup G, C ≤ B ∧ B ≤ A ⊔ C ∧ B.relIndex (A ⊔ C) < 2 ^ 2 ∧
       E ⊓ Subgroup.centralizer ((A ⊔ C : Subgroup G) : Set G) ≠
@@ -150,7 +81,7 @@ theorem w172_inf_ne_bot (h162 : W3Thm162Gt2 G) (c : MinCex172 D V₀ V H) {g : G
     inf_le_inf_left E (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hBsup))
   have hltCent : E ⊓ Subgroup.centralizer ((A ⊔ C : Subgroup G) : Set G) <
       E ⊓ Subgroup.centralizer (B : Set G) := lt_of_le_of_ne hleCent hBne
-  obtain ⟨e, heB, heA⟩ := IsConcreteLE.exists_of_lt hltCent
+  obtain ⟨e, heB, heA⟩ := exists_mem_notMem_of_lt hltCent
   have heE : e ∈ E := heB.1
   have heCentB : e ∈ Subgroup.centralizer (B : Set G) := heB.2
   have heNotCent : e ∉ Subgroup.centralizer ((A ⊔ C : Subgroup G) : Set G) :=
@@ -163,7 +94,7 @@ theorem w172_inf_ne_bot (h162 : W3Thm162Gt2 G) (c : MinCex172 D V₀ V H) {g : G
     by_contra hne
     exact h ⟨x, hx, hne⟩
   obtain ⟨x, hx, hxe⟩ := hx
-  obtain ⟨a, ha, cc, hcc, rfl⟩ := (w172_local_mem_sup_of_le_normalizer hAC).mp hx
+  obtain ⟨a, ha, cc, hcc, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hAC).mp hx
   have hce : cc * e = e * cc := (Subgroup.mem_centralizer_iff.mp hcc.2 e heE).symm
   have hae : a * e ≠ e * a := by
     intro h
@@ -174,7 +105,7 @@ theorem w172_inf_ne_bot (h162 : W3Thm162Gt2 G) (c : MinCex172 D V₀ V H) {g : G
   have hsupAB : A ⊔ B = A ⊔ C :=
     le_antisymm (sup_le le_sup_left hBsup) (sup_le le_sup_left (hCB.trans le_sup_right))
   have hArel : (B ⊓ A).relIndex A ≤ B.relIndex (A ⊔ C) := by
-    have h1 := w172_local_relIndex_inf_le_relIndex_sup A B
+    have h1 := kpack_relIndex_inf_le_relIndex_sup A B
     rw [inf_comm, hsupAB] at h1
     exact h1
   have hBrel4 : B.relIndex (A ⊔ C) < 4 := by simpa using hBrel
@@ -203,7 +134,7 @@ theorem w172_centralizer_le_conj_M (h162 : W3Thm162Gt2 G) (c : MinCex172 D V₀ 
   set E := eOmegaZ H D.T
   have hne := w172_inf_ne_bot h162 c hg
   have hlt : (⊥ : Subgroup G) < E ⊓ conjSubgroup V₀ g := bot_lt_iff_ne_bot.mpr hne
-  obtain ⟨w, hw, hwbot⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨w, hw, hwbot⟩ := exists_mem_notMem_of_lt hlt
   have hw1 : w ≠ 1 := fun h => hwbot (Subgroup.mem_bot.mpr h)
   refine (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hw.1)).trans ?_
   exact w172_centralizer_le_conj c.hyp.setting c.hyp.ne_bot hw.2 hw1

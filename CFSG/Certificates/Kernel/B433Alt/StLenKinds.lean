@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.B433Alt.StLenWords
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField_2
 
 public section
 
@@ -86,10 +87,10 @@ theorem stL_isFact_iff (k : ℕ) : isFact k = true ↔ k < 6 := by
   unfold isFact; simp
 
 theorem stL_isStab_iff (k : ℕ) : isStab k = true ↔ k = 7 ∨ (8 ≤ k ∧ k ≤ 11) := by
-  unfold isStab; rw [stL_orB, stL_andB]; simp
+  unfold isStab; rw [B4A.ar_orB, B4A.ar_andB]; simp
 
 theorem stL_isCoinc_iff (k : ℕ) : isCoinc k = true ↔ k = 6 ∨ k = 12 := by
-  unfold isCoinc; rw [stL_orB]; simp
+  unfold isCoinc; rw [B4A.ar_orB]; simp
 
 variable {H x u X RD RW PW}
 
@@ -243,7 +244,7 @@ private theorem pathLoop_spec (hy : stL_Hyp LP RD RW PW N H x u) {i r : ℕ} (hr
           (andB (Nat.blt 0 acc) (andB (Nat.blt (L &&& ones 20) r)
             (andB (isStab (dKind (RD (L &&& ones 20))))
               (Nat.beq (dN2 (RD (L &&& ones 20))) i)))) := by
-      rw [pathLoop_succ, stL_sN, stL_sN, stL_sN]
+      rw [pathLoop_succ, B4A.sN_eq, B4A.sN_eq, B4A.sN_eq]
       rfl
     generalize L &&& ones 20 = g at e
     cases hc : andB (Nat.blt 0 acc) (andB (Nat.blt g r)
@@ -340,7 +341,7 @@ theorem stL_inv_sem (hy : stL_Hyp LP RD RW PW N H x u) {r J : ℕ} (hr : r < N)
     stL_rc H (X (dN1 (RD r)) * evalWord x (wList (PW (dPt (RD r)))) * u)
       (X (dN2 (RD r)) * evalWord x (wList (RW r))) := by
   unfold invOK at h
-  simp only [stL_sB, stL_andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [B4A.ar_sB, stL_andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   obtain ⟨hf, hfa, h1, h2, hpt, hnew⟩ := h
   have hfN : hNat J 20 < N := lt_trans hf hr
   have htl := stL_wLen_hWord (hDrop J 20)
@@ -359,7 +360,7 @@ theorem stL_trans_sem (hy : stL_Hyp LP RD RW PW N H x u) {r J : ℕ} (hr : r < N
     stL_rc H (X (dN1 (RD r)) * evalWord x (wList (PW (dPt (RD r)))) * u)
       (X (dN2 (RD r)) * evalWord x (wList (RW r))) := by
   unfold transOK at h
-  simp only [stL_sB, stL_andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [B4A.ar_sB, stL_andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   obtain ⟨hf, hfa, hs, h1, h2, -, hbr, hnew⟩ := h
   generalize hS : pathW RD RW (dN1 (RD r)) (fld J 40 255) (fld J 48 (ones (20 * fld J 40 255)))
     (Nat.beq (dAux (RD r)) 1) r = S at hs hbr
@@ -401,7 +402,7 @@ theorem stL_dead_sem (hy : stL_Hyp LP RD RW PW N H x u) {r J : ℕ} (hr : r < N)
     stL_rc H (X (dN1 (RD r)) * evalWord x (wList (PW (dPt (RD r)))) * u)
       (X (dN2 (RD r)) * evalWord x (wList (RW r))) := by
   unfold deadOK at h
-  simp only [stL_sB, stL_andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [B4A.ar_sB, stL_andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   obtain ⟨hf, hc, hfa, hca, h1, h2, h3, hpt, hnew⟩ := h
   generalize hTW : hWord (hDrop J 40) = tw at hpt hnew
   generalize hF : hNat J 20 = f at hf hfa h1 h3 hpt hnew
@@ -434,7 +435,7 @@ theorem stL_link_sem (hy : stL_Hyp LP RD RW PW N H x u) {r J : ℕ} (hr : r < N)
     stL_rc H (X (dN1 (RD r)) * evalWord x (wList (PW (dPt (RD r)))) * u)
       (X (dN2 (RD r)) * evalWord x (wList (RW r))) := by
   unfold linkOK at h
-  simp only [stL_sB, stL_andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [B4A.ar_sB, stL_andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   obtain ⟨hf, hc, hfa, hca, h1, h2, h3, h4, hone⟩ := h
   generalize hF : hNat J 20 = f at hf hfa h1 h2 h3 hone
   generalize hC : fld J 20 (ones 20) = c at hc hca h1 h4 hone
@@ -452,7 +453,7 @@ theorem stL_coinc_sem (hy : stL_Hyp LP RD RW PW N H x u) {r J : ℕ} (hr : r < N
     (h : coincOK LP RD RW r (RD r) J = true) (ih : ∀ q < r, stL_Sem H x u X RD RW PW q) :
     stL_rc H (X (dN2 (RD r))) (X (dN1 (RD r)) * evalWord x (wList (RW r))) := by
   unfold coincOK twoAt at h
-  simp only [stL_sB, stL_andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [B4A.ar_sB, stL_andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   obtain ⟨he, hf, hea, hfa, h1, h2, -, hbr⟩ := h
   generalize hE : hNat J 20 = e at he hea h1 h2 hbr
   generalize hF : fld J 20 (ones 20) = f at hf hfa h1 h2 hbr
@@ -491,7 +492,7 @@ theorem stL_seed_sem (hy : stL_Hyp LP RD RW PW N H x u) {r J : ℕ} (hr : r < N)
     (h : seedOK LP RD RW PW r (RD r) J = true) (ih : ∀ q < r, stL_Sem H x u X RD RW PW q) :
     stL_rc H (X (dN2 (RD r)) * evalWord x (wList (RW r))) (X (dN2 (RD r))) := by
   unfold seedOK at h
-  simp only [stL_sB, stL_andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [B4A.ar_sB, stL_andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   obtain ⟨ht, hg, htk, hgs, hgi, hux, huy, h1, hpt, hone⟩ := h
   generalize hT : hNat J 20 = t at ht htk hgi hux huy h1 hpt
   generalize hG : fld J 20 (ones 20) = g at hg hgs hgi hpt
@@ -558,7 +559,7 @@ theorem stL_diff_sem (hy : stL_Hyp LP RD RW PW N H x u) {r J : ℕ} (hr : r < N)
     (h : diffOK LP RD RW r (RD r) J = true) (ih : ∀ q < r, stL_Sem H x u X RD RW PW q) :
     stL_rc H (X (dN2 (RD r)) * evalWord x (wList (RW r))) (X (dN2 (RD r))) := by
   unfold diffOK twoAt at h
-  simp only [stL_sB, stL_andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [B4A.ar_sB, stL_andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   obtain ⟨he, hf, hea, hfa, h1, h2, h3, h4, hone⟩ := h
   generalize hE : hNat J 20 = e at he hea h1 h2 h3 h4 hone
   generalize hF : fld J 20 (ones 20) = f at hf hfa h1 h2 h3 hone
@@ -578,7 +579,7 @@ theorem stL_conj_sem (hy : stL_Hyp LP RD RW PW N H x u) {r J : ℕ} (hr : r < N)
     (h : conjOK LP RD RW r (RD r) J = true) (ih : ∀ q < r, stL_Sem H x u X RD RW PW q) :
     stL_rc H (X (dN2 (RD r)) * evalWord x (wList (RW r))) (X (dN2 (RD r))) := by
   unfold conjOK at h
-  simp only [stL_sB, stL_andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [B4A.ar_sB, stL_andB_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   obtain ⟨hc, hw, hca, hws, h1, h2, hone⟩ := h
   generalize hC : hNat J 20 = c at hc hca h1 h2 hone
   generalize hW : fld J 20 (ones 20) = w at hw hws h1 hone

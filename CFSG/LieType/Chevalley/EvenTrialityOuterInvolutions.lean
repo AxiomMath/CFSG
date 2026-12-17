@@ -63,7 +63,7 @@ theorem exists_conj_eq_of_sq_eq_twisted_frobenius
   have hmap : ((graphFixedRootGroup t K σ).map (baseChangeGL (algebraMap K L))).map
       (MulAut.conj (h : ModGL t.tag L)).toMonoidHom =
         (graphFixedRootGroup t K σ).map (baseChangeGL (algebraMap K L)) :=
-    map_conj_eq_of_mem_normalizer (hnorml ⟨h.2, hhF⟩)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hnorml ⟨h.2, hhF⟩)
   let eH : graphFixedRootGroup t K σ ≃*
       (graphFixedRootGroup t K σ).map (baseChangeGL (algebraMap K L)) :=
     Subgroup.equivMapOfInjective (graphFixedRootGroup t K σ) (baseChangeGL (algebraMap K L))
@@ -168,7 +168,7 @@ theorem even_triality_outer_involutions_canonical_field
   have hιH : ∀ u, (ιH u : ModGL TwistTag.D4.tag L) = baseChangeGL ι u := fun _ => rfl
   have hFeGL : ∀ u : ModGL TwistTag.D4.tag K, Units.map (entrywiseHom Fe) (baseChangeGL ι u) =
       baseChangeGL ι (Units.map (entrywiseHom η) u) := fun u => by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hFeι]
   have hβ : ∀ u, S (ιH u) = ιH (fieldActor σ δ u) := fun u => by
     apply Subtype.ext
@@ -199,3 +199,32 @@ theorem even_triality_outer_involutions_canonical_field
   exact ⟨ψ, hψ, (fixed_centralizer_of_conj_eq hψ).2.2.1⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Lang.D4Three
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [Finite K]
+
+public theorem exists_theta {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hK : Nat.card K = (p ^ f) ^ 3)
+    (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (p ^ f)) :
+    (∃ Θ : MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) →* (K ≃+* K),
+      (∀ α g δ, α = MulAut.conj g * fieldActor σ δ → Θ α = δ) ∧
+      Θ.ker = (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
+        MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range) ∧
+    Nonempty (DerivedCentralQuotient (twistedFixedGroup TwistTag.D4 K σ.toRingHom) ≃*
+      graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
+  by_cases hp2 : p = 2
+  · subst hp2
+    obtain ⟨-, -, ⟨Θ, hΘ, -, hker, -⟩, -, -, -, -, he⟩ :=
+      even_triality_exact_automorphism_normal_form hf K hK σ hσ
+    exact ⟨⟨Θ, hΘ, hker⟩, he⟩
+  · obtain ⟨-, -, ⟨Θ, hΘ, -, hker, -⟩, -, -, -, -, he⟩ :=
+      odd_triality_exact_automorphism_normal_form hp hp2 hf K hK σ hσ
+    exact ⟨⟨Θ, hΘ, hker⟩, he⟩
+
+end CFSG.HardMathSupport.Lang.D4Three

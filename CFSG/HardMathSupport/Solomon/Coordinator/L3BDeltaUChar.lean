@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.CoreTwistedA
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -32,11 +33,11 @@ theorem gLAPPrimeCoreOf_eq_bot_primeFormP_char (h : UnitaryFieldData p f K) (hn3
     have := not_commute_primeFormP_one h hn3 hq
     push Not at this
     exact this
-  have hZ : Subgroup.center (primeFormP h (Cm n K)) = ⊥ := center_eq_bot_of_simple hS hnab
+  have hZ : Subgroup.center (primeFormP h (Cm n K)) = ⊥ := sd_center_eq_bot_of_simple hS hnab
   obtain ⟨g, rfl⟩ := hx
   have hord : orderOf g = p := by
     rw [← orderOf_injective (MulAut.conj : primeFormP h (Cm n K) →* _)
-      (conj_injective_of_center_eq_bot hZ) g]
+      (conj_injective_of_center_bot hZ) g]
     exact hxo
   obtain ⟨u, N, hu1, hN, hN0, hUN, hu⟩ := exists_unipotent_lift (h := h) g hord
   refine gLAPPrimeCoreOf_eq_bot_of_framework' hZ hp g {q' | q' ∈ GenSet h N} ?_ ?_ ?_ ?_ ?_ H hH

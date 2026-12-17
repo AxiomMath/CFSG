@@ -46,7 +46,7 @@ theorem centralizer_le_mcOf {z : G} (hZ : quasithinOmegaOneCenter T = Subgroup.z
 
 theorem z_mem_sOf (st : Setting1427 T M H K1) {z : G} (hz : z ∈ quasithinOmegaOneCenter T) :
     z ∈ sOf T K1 := by
-  have hzT : z ∈ T := ((quasithinOmegaOneCenter_le_center T).trans inf_le_left) hz
+  have hzT : z ∈ T := ((SzF53B2.B2Base.zb_le_S T).trans inf_le_left) hz
   refine Subgroup.mem_inf.mpr ⟨hzT, ?_⟩
   rw [Subgroup.mem_normalizer_iff]
   intro k
@@ -89,19 +89,19 @@ theorem lemma115Hyp_g0 (st : Setting1427 T M H K1) {M₁ : Subgroup G}
   refine ⟨hne, hSylG0, hMcchar, hMcO, hSMc, ?_, centralizer_le_mcOf hZ, hz1, hzS, ?_, hz2⟩
   · intro x hx
     obtain ⟨hxO, hxC⟩ := hx
-    have hxT : x ∈ T := pCoreOf_two_le_of_isSylowTwoOf hTSyl hxO
-    have hO2M₁ : pCoreOf 2 M₁ ≤ sOf T K1 := pCoreOf_two_le_of_isSylowTwoOf hS
+    have hxT : x ∈ T := F53Push.pCoreOf_le_of_sylow hTSyl hxO
+    have hO2M₁ : pCoreOf 2 M₁ ≤ sOf T K1 := F53Push.pCoreOf_le_of_sylow hS
     have hO2G0 : pCoreOf 2 M₁ ≤ pCoreOf 2 (g0Of T M H K1) :=
       le_pCoreOf_of_le_normalizer (hO2M₁.trans hSG0)
         (hM₁.2.trans (le_normalizer_pCoreOf 2 M₁)) (pCoreOf_isPGroup 2 M₁)
     have hG0O : pCoreOf 2 (g0Of T M H K1) ≤ pCoreOf 2 (g0Of T M H K1 ⊓ mcOf T) :=
       le_pCoreOf_of_le_normalizer
-        (le_inf (pCoreOf_le 2 _) ((pCoreOf_two_le_of_isSylowTwoOf hSylG0).trans hSMc))
+        (le_inf (pCoreOf_le 2 _) ((F53Push.pCoreOf_le_of_sylow hSylG0).trans hSMc))
         (inf_le_left.trans (le_normalizer_pCoreOf 2 _)) (pCoreOf_isPGroup 2 _)
     have hxM₁ : x ∈ M₁ := by
       have hC : x ∈ Subgroup.centralizer (pCoreOf 2 M₁ : Set G) :=
         Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr (hO2G0.trans hG0O)) hxC
-      rw [← eq_normalizer_pCoreOf_of_isMaxTwoLocal hM₁.1]
+      rw [← H13.Ch4.normalizer_pCoreOf_eq_of_isMaxTwoLocal hM₁.1]
       exact (Subgroup.centralizer_le_normalizer (s := (pCoreOf 2 M₁ : Set G))) hC
     have hxS : x ∈ sOf T K1 :=
       (A4.isSylowTwoOf_iff_maximal.mp hS).2.2 (T ⊓ M₁) inf_le_right hyp.sylow.1.to_inf_left
@@ -114,3 +114,15 @@ theorem lemma115Hyp_g0 (st : Setting1427 T M H K1) {M₁ : Subgroup G}
 end S1421
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.QA24
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {H : Subgroup G} {K1 : Subgroup G}
+
+omit [Finite G] in
+public theorem K1_le_g0 (T M H K1 : Subgroup G) : K1 ≤ S1421.g0Of T M H K1 :=
+  (le_sup_left : K1 ≤ K1 ⊔ S1421.l2Of T H (yOfL22 T M)).trans le_sup_left
+
+end CFSG.Quasithin.QA24

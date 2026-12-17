@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.ONanIdZ
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,12 +49,6 @@ theorem xE_orderOf : orderOf xE = 4 := by
   refine ⟨by decide, fun m hm hm0 => ?_⟩
   interval_cases m <;> decide
 
-theorem isPGroup_zpowers_of_pow {K : Type*} [Group K] {u : K} {n : ℕ} (hu : u ^ 2 ^ n = 1) :
-    IsPGroup 2 (zpowers u) := by
-  have hd : orderOf u ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hu
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hd
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-
 namespace FusCtx
 
 variable {G : Type} [Group G] [Finite G] {v1 v2 v3 s t : G} (D : FusCtx G v1 v2 v3 s t)
@@ -97,7 +93,7 @@ theorem sq_ne_x (a : G) : a * a ≠ 𝔵 := by
   have h8 : a ^ 2 ^ 3 = 1 := by
     rw [show (2 : ℕ) ^ 3 = 2 * 4 by norm_num, pow_mul, pow_two a, ha, D.x_pow_four]
   obtain ⟨c, hc, hca⟩ := exists_conj_le_of_isSylowOf D.isSylowOf_P0 (zpowers_le.2 haC)
-    (isPGroup_zpowers_of_pow h8)
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two h8)
   obtain ⟨e, he⟩ := D.exists_phi_of_mem_P (hca a (mem_zpowers a)).1
   have hcx : c * 𝔵 * c⁻¹ = 𝔵 := by rw [mem_centralizer_singleton_iff.1 hc, mul_inv_cancel_right]
   apply sq_ne_xE e
@@ -179,7 +175,7 @@ theorem exists_conj_y0_of_sq (hone : OneClass G) {w : G} (hsq : w * w = 𝔷)
   have hw4 : w ^ 2 ^ 2 = 1 := by
     rw [show (2 : ℕ) ^ 2 = 2 * 2 by norm_num, pow_mul, pow_two w, hsq, pow_two, D.rep_sq 0]
   obtain ⟨c, hc, hcw⟩ := exists_conj_le_of_isSylowOf D.isSylowOf_P_centralizer_z
-    (zpowers_le.2 hwz) (isPGroup_zpowers_of_pow hw4)
+    (zpowers_le.2 hwz) (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hw4)
   have hcz : c * 𝔷 * c⁻¹ = 𝔷 := by rw [mem_centralizer_singleton_iff.1 hc, mul_inv_cancel_right]
   have hwP : c * w * c⁻¹ ∈ alpP v1 v2 v3 s t := hcw w (mem_zpowers w)
   have hsq' : c * w * c⁻¹ * (c * w * c⁻¹) = 𝔷 := by
@@ -240,7 +236,7 @@ theorem exists_conj_y0_of_mem_Cx (hone : OneClass G) {w : G}
       _ = g * (w * 𝔵) * g⁻¹ := by rw [hwx]
       _ = g * w * g⁻¹ * (g * 𝔵 * g⁻¹) := by group
   have hp : IsPGroup 2 (zpowers (g * 𝔵 * g⁻¹)) := by
-    refine isPGroup_zpowers_of_pow (n := 2) ?_
+    refine GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 2) ?_
     rw [conj_pow, show 𝔵 ^ 2 ^ 2 = 𝔵 ^ 4 by norm_num, D.x_pow_four]
     group
   obtain ⟨q, hq, hqx⟩ := exists_conj_le_of_isSylowOf D.isSylowOf_Q (zpowers_le.2 hxg) hp

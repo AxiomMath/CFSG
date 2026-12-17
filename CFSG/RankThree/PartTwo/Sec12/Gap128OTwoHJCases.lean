@@ -5,6 +5,8 @@ public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecogni
 import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44PartTwo
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -46,7 +48,7 @@ theorem pRank_fixedSubgroupOf_le {Y : Type} [Group Y] [Finite Y] {p : ℕ} [hp :
     calc (c : Y) * t = t * c * t⁻¹ * t := by rw [h]
       _ = t * c := by group
   have h1 := Sec4.Census.pRank_le_localRank_of_centralizes hp.out hp2 ht hC
-  rwa [← pRank_congr_mulEquiv hp.out.one_lt
+  rwa [← ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hp.out.one_lt
     (C.equivMapOfInjective D.subtype D.subtype_injective)] at h1
 
 theorem false_of_e8 {Y : Type} [Group Y] [Finite Y] (π : Y →* NativeSporadic.J2)

@@ -17,9 +17,9 @@ theorem c8k_amax_le_q {Γ : Type} [Group Γ] [Finite Γ] {B S C₀ : Subgroup Γ
     (hwB : centralizer ({w} : Set Γ) ≤ B) {A : Subgroup Γ} (hA : IsMaxElemAbelian S A) :
     A ≤ CFSG.pCore 2 Γ := by
   by_contra hAQ
-  obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   obtain ⟨W, hWn, hWe, hWq, hWc, hwW⟩ := c8k_exists_W conf.sylow conf.char2 hw hw2 hwc
-  obtain ⟨e, heO, hez⟩ := IsConcreteLE.not_le_iff_exists.mp
+  obtain ⟨e, heO, hez⟩ := not_le_iff_exists_mem_notMem.mp
     (fun h : O ≤ Z => by simpa [nat.index] using Subgroup.relIndex_eq_one.mpr h)
   have ha2 : a ^ 2 = 1 := hA.2.1.2 a haA
   have haO : a ∉ O := by
@@ -69,7 +69,7 @@ theorem c8k_exists_char_normal_of_amax {Γ : Type} [Group Γ] [Finite Γ] {S : S
     hS.le_of_normal le_top inferInstance CFSG.pCore_isPGroup
   have hJQ : thompsonJ S ≤ CFSG.pCore 2 Γ := iSup₂_le fun A hA' => hA A hA'
   have hEq : thompsonJ (CFSG.pCore 2 Γ) = thompsonJ S :=
-    CFSG.Quasithin.B6.thompsonJ_eq_of_le hJQ hQS
+    QuasithinUnique.GammaExtra.thompsonJ_eq_of_le hJQ hQS
   have hn : Subgroup.normalizer ((CFSG.pCore 2 Γ : Subgroup Γ) : Set Γ) = ⊤ :=
     Subgroup.normalizer_eq_top (CFSG.pCore 2 Γ)
   have hnorm : (thompsonJ S).Normal :=

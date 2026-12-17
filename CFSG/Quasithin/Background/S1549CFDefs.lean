@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.S1549CBasic
 public import CFSG.Quasithin.Background.F9Sixteen
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -27,19 +28,6 @@ section Gen
 
 variable {G : Type*} [Group G]
 
-theorem inv_conj_comm_iff (k a b : G) :
-    (k⁻¹ * a * k) * (k⁻¹ * b * k) = (k⁻¹ * b * k) * (k⁻¹ * a * k) ↔ a * b = b * a := by
-  constructor
-  · intro h
-    have := congrArg (fun x => k * x * k⁻¹) h
-    have e1 : k * (k⁻¹ * a * k * (k⁻¹ * b * k)) * k⁻¹ = a * b := by group
-    have e2 : k * (k⁻¹ * b * k * (k⁻¹ * a * k)) * k⁻¹ = b * a := by group
-    rwa [e1, e2] at this
-  · intro h
-    have e1 : k⁻¹ * a * k * (k⁻¹ * b * k) = k⁻¹ * (a * b) * k := by group
-    have e2 : k⁻¹ * b * k * (k⁻¹ * a * k) = k⁻¹ * (b * a) * k := by group
-    rw [e1, e2, h]
-
 theorem commutator_commutator_mem_of_abelian {B U N : Subgroup G} (hB : IsElemAbelian 2 B)
     (hUB : ⁅U, B⁆ ≤ B) : ∀ b₁ ∈ B, ∀ b₂ ∈ B, ∀ u ∈ U,
       b₂ * (b₁ * u * b₁⁻¹ * u⁻¹) * b₂⁻¹ * (b₁ * u * b₁⁻¹ * u⁻¹)⁻¹ ∈ N := by
@@ -48,7 +36,7 @@ theorem commutator_commutator_mem_of_abelian {B U N : Subgroup G} (hB : IsElemAb
     have := Subgroup.commutator_mem_commutator hb₁ hu
     rw [Subgroup.commutator_comm] at this
     exact hUB this
-  have := isElemAbelian_comm hB hb₂ hc0
+  have := StandardType.a8nr_comm_of_mem hB hb₂ hc0
   have e : b₂ * (b₁ * u * b₁⁻¹ * u⁻¹) * b₂⁻¹ * (b₁ * u * b₁⁻¹ * u⁻¹)⁻¹ = 1 := by
     rw [this]; group
   rw [e]; exact N.one_mem
@@ -138,7 +126,7 @@ theorem isA2_autOn_tilde (h : HypF91 T V L V₁ Vp H) {B : Subgroup G} (hBH : B 
   have hN : ∀ b ∈ B, b ∈ Subgroup.normalizer (V₁ : Set G) := fun b hb =>
     h.H_normalizes_V₁ (hBH hb)
   refine ⟨autOn_le_autOn _ (secImg_mono hBH), ?_, isElemAbelian2_autOn hŨ hBt hn⟩
-  refine autOn_ne_bot_of_not_le_centralizer hn ?_
+  refine AutOn.autOn_ne_bot_of_not_le_centralizer hn ?_
   intro hle
   apply hnt
   intro b hb

@@ -14,6 +14,7 @@ import CFSG.Adapters.SpecialLinearPerfect
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 import CFSG.LocalAnalysis.ComponentInitial.SolvableCoreComponents
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public section
 
@@ -35,7 +36,7 @@ private theorem ct_rg_sl2_range_rankOne {K : Type*} [Group K] {D : UniversalRoot
     have hMcl : M ∈ Subgroup.closure
         (Set.range (sl2Upper : k → Matrix.SpecialLinearGroup (Fin 2) k) ∪
           Set.range (sl2Lower : k → Matrix.SpecialLinearGroup (Fin 2) k)) := by
-      rw [CFSG.StandardType.RankOneXfer.closure_sl2Upper_sl2Lower_eq_top]
+      rw [HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top]
       exact Subgroup.mem_top M
     have hs : (Set.range (sl2Upper : k → Matrix.SpecialLinearGroup (Fin 2) k) ∪
         Set.range (sl2Lower : k → Matrix.SpecialLinearGroup (Fin 2) k)) ⊆
@@ -46,73 +47,30 @@ private theorem ct_rg_sl2_range_rankOne {K : Type*} [Group K] {D : UniversalRoot
           D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)
         rw [hφu c]
         exact Subgroup.mem_sup_left
-          (((hE.param (Pi.single i 1) (single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
+          (((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 _).mpr ⟨c, rfl⟩)
       · obtain ⟨c, rfl⟩ := hx
         change φ (sl2Lower c) ∈
           D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)
         rw [hφl c]
         exact Subgroup.mem_sup_right
-          (((hE.param (-Pi.single i 1) (neg_single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
+          (((hE.param (-Pi.single i 1) (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 _).mpr ⟨c, rfl⟩)
     exact Subgroup.mem_comap.mp
       (Subgroup.mem_closure.mp hMcl
         ((D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1)).comap φ) hs)
   · change D.rootGroup (Pi.single i 1) ⊔ D.rootGroup (-Pi.single i 1) ≤ φ.range
     apply sup_le
     · intro z hz
-      obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (single_mem_roots i)).1 z).mp hz
+      obtain ⟨c, hc⟩ := ((hE.param (Pi.single i 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)).1 z).mp hz
       exact ⟨sl2Upper c, by rw [hφu c, hc]⟩
     · intro z hz
-      obtain ⟨c, hc⟩ := ((hE.param (-Pi.single i 1) (neg_single_mem_roots i)).1 z).mp hz
+      obtain ⟨c, hc⟩ := ((hE.param (-Pi.single i 1) (SeitzReduction.F4Pilot.neg_single_mem_roots i)).1 z).mp hz
       exact ⟨sl2Lower c, by rw [hφl c, hc]⟩
-
-private theorem ct_rg_ggOTwoPrime_subgroupOf_normal {G : Type} [Group G] [Finite G]
-    (Y : Subgroup G) : ((ggOTwoPrime Y).subgroupOf Y).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff (ggOTwoPrime_le Y)]
-  intro h g hh hg
-  have hY : Y.map (MulAut.conj g).toMonoidHom = Y :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hg)
-  have hmem := Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom hh
-  rw [ggOTwoPrime_map_conj, hY] at hmem
-  simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hmem
-
-private theorem ct_rg_rankOneIn_isComponentOf {G : Type} [Group G] [Finite G]
-    {Bs K Y : Subgroup G} {r : MulAut ↥Bs}
-    (hK : CFSG.Assembly.IsComponentOf K Y)
-    (hY : Subgroup.centralizer (ggHyperplane Bs r : Set G) ≤ Y)
-    (hq : CFSG.Assembly.IsQuasisimple ↥(ggRankOneIn K Bs r)) :
-    CFSG.Assembly.IsComponentOf (ggRankOneIn K Bs r)
-      (Subgroup.centralizer (ggHyperplane Bs r : Set G)) := by
-  set H := Subgroup.centralizer (ggHyperplane Bs r : Set G)
-  have hSle : ggRankOneIn K Bs r ≤ K ⊓ H := ggOTwoPrime_le _
-  have hKH : CFSG.Assembly.IsSubnormal (K ⊓ H) H := by
-    have h := hK.2.1.inf H
-    rwa [inf_eq_right.mpr hY] at h
-  exact ⟨hSle.trans inf_le_right,
-    CFSG.Assembly.IsSubnormal.step hSle (ct_rg_ggOTwoPrime_subgroupOf_normal (K ⊓ H)) hKH, hq⟩
 
 private theorem ct_rg_ggFixG_eq_ggHyperplane {G : Type} [Group G] (Bs : Subgroup G)
     (r : MulAut ↥Bs) : ggFixG Bs r = ggHyperplane Bs r := by
   have h : ggFix r = MonoidHom.eqLocus (r : ↥Bs →* ↥Bs) (MonoidHom.id ↥Bs) := by
     ext b; rfl
   rw [ggFixG, ggHyperplane, h]
-
-private theorem ct_rg_isPComponent_subgroupOf {G : Type} [Group G] [Finite G]
-    {p : ℕ} {K H : Subgroup G} (hp : p.Prime)
-    (hcomp : CFSG.Assembly.IsComponentOf K H) (hpK : p ∣ Nat.card ↥K) :
-    CFSG.IsPComponent p (K.subgroupOf H) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hKH : K ≤ H := hcomp.1
-  have hKn : CFSG.IsComponent (K.subgroupOf H) :=
-    (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hKH).1 hcomp
-  have hnot : ¬ (K.subgroupOf H) ≤ CFSG.pPrimeCore p ↥H := by
-    intro hle
-    have hdvd1 : p ∣ Nat.card ↥(K.subgroupOf H) := by
-      rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv]
-    have hdvd2 : Nat.card ↥(K.subgroupOf H) ∣ Nat.card ↥(CFSG.pPrimeCore p ↥H) :=
-      Subgroup.card_dvd_of_le hle
-    have hpd : p ∣ Nat.card ↥(CFSG.pPrimeCore p ↥H) := hdvd1.trans hdvd2
-    exact (hp.coprime_iff_not_dvd.mp (CFSG.pPrimeCore_coprime_card (p := p) (G := ↥H))) hpd
-  exact CFSG.LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le p hKn hnot
 
 private theorem ct_rg_isQuasisimple_of_levi
     {G : Type} [Group G] [Finite G] {p f : ℕ} {Bs X : Subgroup G}
@@ -221,7 +179,7 @@ theorem ggSecFiveRootGenLInput_holds :
   have hcompH : CFSG.Assembly.IsComponentOf (ggRankOneIn L Bs r)
       (Subgroup.centralizer (ggFixG Bs r : Set G)) := by
     rw [ct_rg_ggFixG_eq_ggHyperplane Bs r]
-    exact ct_rg_rankOneIn_isComponentOf hLcomp hY hqs.1
+    exact nsRG_rankOneIn_isComponentOf hLcomp hY hqs.1
   obtain ⟨g, hgL, hgN, hgr⟩ := eq_ggConjAut_of_mem_ggAutomizer hrA
   have hgC : g ∈ Subgroup.centralizer (ggHyperplane Bs r : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -261,7 +219,7 @@ theorem ggSecFiveRootGenLInput_holds :
   refine ⟨ggRankOneIn L Bs r, hind, ?_, ?_⟩
   · rw [ct_rg_ggFixG_eq_ggHyperplane Bs r]
     exact (ggOTwoPrime_le _).trans inf_le_right
-  · exact ct_rg_isPComponent_subgroupOf hp hcompH hqs.2
+  · exact nsRG_isPComponent_subgroupOf hp hcompH hqs.2
 
 end CFSG.StandardType
 

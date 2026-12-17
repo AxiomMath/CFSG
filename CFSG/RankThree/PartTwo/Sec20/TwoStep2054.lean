@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec3.Sims321
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411L3Group
 import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoLThree
 public import CFSG.RankThree.PartTwo.Sec20.OneTools
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP
+import CFSG.Shared.LieType.BorelTits.Basic_2
 
 public section
 
@@ -34,13 +36,13 @@ private theorem sup_pCoreOf_eq_of_hKC {A M L N : Subgroup G} {c : G} {T : Subgro
   have hT2 : IsPGroup 2 T := hT.sylow.isPGroup
   have hT1 : T ≠ ⊥ := by
     intro hbot
-    have := pCoreOf_le_of_isSylowOf hT.sylow
+    have := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hT.sylow
     rw [hbot, le_bot_iff] at this
     exact pCoreOf_ne_bot_of_isMaximalTwoLocal hM this
   have hF : CFSG.generalizedFitting ↥(K ⊔ T) = CFSG.pCore 2 ↥(K ⊔ T) := by
     obtain ⟨P, hP, hP2, hMP⟩ := hM.1
     exact generalizedFitting_eq_of_pCoreOf_le hT.charTwoType ⟨P, hP, hP2, hMP⟩ hXM
-      ((pCoreOf_le_of_isSylowOf hT.sylow).trans le_sup_right)
+      ((CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf hT.sylow).trans le_sup_right)
   have hKX : K ∈ oTwoComponentsIn (K ⊔ T) := by
     obtain ⟨-, ⟨-, hsn, -⟩⟩ := mem_oTwoComponentsIn_iff.mp hKC
     exact Sec18.mem_oTwoComponentsIn_of_le hKC le_sup_left
@@ -56,7 +58,7 @@ private theorem sup_pCoreOf_eq_of_hKC {A M L N : Subgroup G} {c : G} {T : Subgro
     rw [Sec3.thompsonOf, hbot, Subgroup.map_bot]
   · exfalso
     have : (CFSG.omegaOneCenter (⊤ : Subgroup T)).Characteristic :=
-      omegaOneCenter_top_characteristic
+      Sec18.Item181ThreeProof.omegaOneCenter_top_characteristic
     refine h2 (CFSG.omegaOneCenter (⊤ : Subgroup T)) this ?_ ?_
     · intro hbot
       apply omegaZOf_ne_bot hT2 hT1
@@ -69,7 +71,7 @@ private theorem sup_pCoreOf_eq_of_hKC {A M L N : Subgroup G} {c : G} {T : Subgro
         exact Subgroup.le_centralizer_iff.mp h1
       refine sup_le (hKZ.trans (Subgroup.centralizer_le_normalizer _)) ?_
       exact Subgroup.le_normalizer.trans
-        (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+        (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   · exact hLQ
 
 private theorem projectiveSL_eq_one_of_commute_three {n : ℕ} (hn : Odd n)
@@ -109,25 +111,6 @@ private theorem eq_one_of_pow_two_of_commute {n : ℕ} (hn : Odd n)
     · exact absurd (projectiveSL_eq_one_of_commute_three hn hv3 hv1 (hc.pow_left (2 ^ j)).symm hz2)
         hz
 
-private theorem eq_one_of_conj_eq_one {P : Type*} [Group P] (hZ : Subgroup.center P = ⊥)
-    {h : P} (hh : MulAut.conj h = 1) : h = 1 := by
-  have hc : h ∈ Subgroup.center P := by
-    rw [Subgroup.mem_center_iff]
-    intro w
-    have hw := congrArg (fun φ : MulAut P => φ w) hh
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hw
-    exact (mul_inv_eq_iff_eq_mul.mp hw).symm
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
-private theorem mul_comm_of_conj_comm {P : Type*} [Group P] (hZ : Subgroup.center P = ⊥)
-    {g v : P} (h : MulAut.conj g * MulAut.conj v = MulAut.conj v * MulAut.conj g) :
-    g * v = v * g := by
-  have h1 : MulAut.conj ((v * g)⁻¹ * (g * v)) = 1 := by
-    simp only [map_mul, map_inv]
-    rw [h, inv_mul_cancel]
-  exact (inv_mul_eq_one.mp (eq_one_of_conj_eq_one hZ h1)).symm
-
 omit [Finite G] in
 private theorem conj_mem_pCoreOf_of_mem {K M : Subgroup G}
     (hMK : M ≤ Subgroup.normalizer (K : Set G))
@@ -166,8 +149,8 @@ private theorem mem_of_two_elem_comm {M N T K : Subgroup G} {c : G} {n : ℕ} (h
     refine ⟨j, Subtype.ext ?_⟩
     simp only [Subgroup.coe_pow, Subgroup.coe_one]
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hj, one_zpow]
-  obtain ⟨S, hS, hxS⟩ := exists_isSylowOf_le hxz (Subgroup.zpowers_le.mpr hxM)
-  obtain ⟨m, hmM, hSm⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hTsyl hS
+  obtain ⟨S, hS, hxS⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hxz (Subgroup.zpowers_le.mpr hxM)
+  obtain ⟨m, hmM, hSm⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hTsyl hS
   have hxS' : x ∈ S := hxS (Subgroup.mem_zpowers x)
   rw [hSm] at hxS'
   obtain ⟨t, ht, hxt⟩ := Subgroup.mem_map.mp hxS'
@@ -235,32 +218,6 @@ private theorem mem_of_two_elem_comm {M N T K : Subgroup G} {c : G} {n : ℕ} (h
     rw [hρx, hg1, map_one]
   exact hCN x hxM ((Sec3.Sims321.rho_eq_one_iff φ ⟨x, hxN⟩).mp hρx1)
 
-private theorem exists_isSylowOf_le_inf_of_hO2N {M N : Subgroup G} {c : G}
-    (hO2N : CFSG.Open.pCoreOf 2 (kTwenty M c) ≤ N)
-    (hpar : Sec18.IsMaxParabolicRankTwo (((kTwenty M c ⊓ N).subgroupOf (kTwenty M c)).map
-        (QuotientGroup.mk' (CFSG.pCore 2 (kTwenty M c))))) :
-    ∃ S₀ : Subgroup G, S₀ ≤ kTwenty M c ⊓ N ∧
-      CFSG.ABGLocalTools.IsSylowOf 2 S₀ (kTwenty M c) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set K := kTwenty M c with hKdef
-  obtain ⟨-, S, hS⟩ := hpar
-  have hodd : ¬ 2 ∣ (((K ⊓ N).subgroupOf K).map
-      (QuotientGroup.mk' (CFSG.pCore 2 K))).index := by
-    intro h
-    have hle : (S : Subgroup (K ⧸ CFSG.pCore 2 K)) ≤
-        ((K ⊓ N).subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 K)) :=
-      Subgroup.le_normalizer.trans hS
-    exact S.not_dvd_index (h.trans (Subgroup.index_dvd_of_le hle))
-  have hker : (QuotientGroup.mk' (CFSG.pCore 2 K)).ker ≤ (K ⊓ N).subgroupOf K := by
-    rw [QuotientGroup.ker_mk']
-    intro x hx
-    rw [Subgroup.mem_subgroupOf]
-    refine ⟨x.2, hO2N ?_⟩
-    exact ⟨x, hx, rfl⟩
-  rw [Subgroup.index_map_eq _ (QuotientGroup.mk'_surjective _) hker] at hodd
-  obtain ⟨S₀, hS₀⟩ := CFSG.ABGLocalTools.exists_isSylowOf 2 (K ⊓ N)
-  exact ⟨S₀, hS₀.le, isSylowOf_of_le_of_not_dvd hS₀ inf_le_left hodd⟩
-
 theorem step2054Two_of {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     (hT : Ctx20 G A M L N c T) (hc : orderOf c = 3)
     (h2 : ∀ C : Subgroup T, C.Characteristic → C ≠ ⊥ →
@@ -282,7 +239,7 @@ theorem step2054Two_of {A M L N : Subgroup G} {c : G} {T : Subgroup G}
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   have hcK : c ∈ K := self_mem_normalClosureIn M c
   set Q := CFSG.Open.pCoreOf 2 (K ⊔ T) with hQdef
-  have hQT : Q ≤ T := pCoreOf_le_of_isSylowOf (hT.sylow.of_le le_sup_right (sup_le hKM hTM))
+  have hQT : Q ≤ T := CGT.PushingUpLit.A78Sp4.pCoreOf_le_of_isSylowOf (hT.sylow.of_le le_sup_right (sup_le hKM hTM))
   have hXQ : K ⊔ T ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
   have hQK : ∀ q ∈ Q, ∀ k ∈ K, q * k * q⁻¹ * k⁻¹ ∈ CFSG.Open.pCoreOf 2 K := by
@@ -290,7 +247,7 @@ theorem step2054Two_of {A M L N : Subgroup G} {c : G} {T : Subgroup G}
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
         ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left)
       intro k hk
-      exact mem_normalizer_inf_of_mem (hXQ (Subgroup.mem_sup_left hk))
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hXQ (Subgroup.mem_sup_left hk))
         (Subgroup.le_normalizer hk)
     intro q hq k hk
     refine hle ⟨?_, ?_⟩
@@ -326,9 +283,9 @@ theorem step2054Two_of {A M L N : Subgroup G} {c : G} {T : Subgroup G}
   have hkey : ∀ x ∈ M, x * c = c * x → ∀ j : ℕ, x ^ 2 ^ j = 1 → x ∈ N :=
     fun x hx hxc j hj =>
       mem_of_two_elem_comm hn hT.sylow hKM hMK hMO hcK hc hQT hQK hTQ φ hCN hx hxc hj
-  obtain ⟨S₀, hS₀N, hS₀⟩ := exists_isSylowOf_le_inf_of_hO2N (M := M) (c := c) hO2N hpar
+  obtain ⟨S₀, hS₀N, hS₀⟩ := exists_isSylowOf_le_inf_core (M := M) (c := c) hO2N hpar
   have hTK : CFSG.ABGLocalTools.IsSylowOf 2 (T ⊓ K) K := hT.sylow.inf_of_le_normalizer hKM hMK
-  obtain ⟨k, hk, hkS⟩ := Sec18.exists_map_conj_eq_of_isSylowOf hTK hS₀
+  obtain ⟨k, hk, hkS⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hTK hS₀
   have hTkN : T.map (MulAut.conj k).toMonoidHom ≤ N := by
     rintro _ ⟨t, ht, rfl⟩
     obtain ⟨a, ha, b, hb, hab⟩ := hTQ t ht
@@ -362,7 +319,7 @@ theorem step2054Two_of {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     obtain ⟨j, hj⟩ := hSc.isPGroup ⟨x, hx⟩
     have hj' : x ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
     exact Subgroup.mem_inf.mpr ⟨hxC.1, hkey x hxC.1 hxc j hj'⟩
-  obtain ⟨T', hT', hScT'⟩ := exists_isSylowOf_le hSc.isPGroup hScN
+  obtain ⟨T', hT', hScT'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hSc.isPGroup hScN
   have hT'M : CFSG.ABGLocalTools.IsSylowOf 2 T' M :=
     isSylowOf_of_le_of_not_dvd hT' inf_le_left hodd
   have heq : T' ⊓ Subgroup.centralizer {c} = Sc :=

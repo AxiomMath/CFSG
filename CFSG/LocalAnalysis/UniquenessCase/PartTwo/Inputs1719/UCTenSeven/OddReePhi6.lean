@@ -11,6 +11,7 @@ import CFSG.GroupTheory.CentralizerMap
 import CFSG.ClassicalInvolution.Orders.Ree
 import CFSG.Blueprint.Catalog
 import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -160,7 +161,7 @@ theorem ree_exists_hall_torus
       apply hx1
       rw [h1, map_one]
     have hcen : centralizer ({m} : Set X) = M := hMcen m hmM hm1
-    have := CFSG.centralizer_singleton_map (MulAut.conj g⁻¹) m
+    have := map_centralizer_singleton_eq (MulAut.conj g⁻¹) m
     rw [hcen] at this
     exact this.symm
   have hHcard : Nat.card H = Nat.card M :=
@@ -346,7 +347,7 @@ theorem ree_centralizer_inf_cases
       exact Subgroup.card_eq_one.mp h1
     have hnorm : Subgroup.zpowers j ≤ Subgroup.normalizer ((J.F ⊓ M) : Set X) := by
       refine Subgroup.zpowers_le.mpr
-        (CFSG.Walter.JT.mem_normalizer_of_conj_mem (H := J.F ⊓ M) ?_)
+        (CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem (D := J.F ⊓ M) ?_)
       intro x hx
       refine ⟨?_, M.mul_mem (M.mul_mem hjM hx.2) (M.inv_mem hjM)⟩
       have hmem : j * x * j⁻¹ = x := by
@@ -508,7 +509,7 @@ theorem uc2_10_7OddReeSevenInnerPhi6_holds :
   have hXN : B.subgroupOf M ≤ normalizer ((S : Subgroup ↥M) : Set ↥M) := by
     rw [hS]
     intro x hx
-    refine CFSG.Walter.JT.mem_normalizer_of_conj_mem (H := T.subgroupOf M) ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem (D := T.subgroupOf M) ?_
     intro y hy
     rw [Subgroup.mem_subgroupOf] at hy ⊢
     have hb : (x : X) ∈ normalizer (T : Set X) := hBT hx

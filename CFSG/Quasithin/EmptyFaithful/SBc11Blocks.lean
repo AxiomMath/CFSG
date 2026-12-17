@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBc11Cent
 public import CFSG.Quasithin.EmptyFaithful.SBc11List
 public import CFSG.Quasithin.EmptyFaithful.SzN15Br2
 public import CFSG.Quasithin.Background.C4Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -80,7 +81,7 @@ theorem sl3_case (c : Ctx15331 T Mc M V₁ V₂ Yp I L t)
   · exact h
   · have := card_of_isAlt_six h
     omega
-  · have := card_of_isPSU_three_three h
+  · have := Vol2.Ch11.SecA.card_of_isPSU_three h
     omega
 
 theorem sl3_centralizer (c : Ctx15331 T Mc M V₁ V₂ Yp I L t)

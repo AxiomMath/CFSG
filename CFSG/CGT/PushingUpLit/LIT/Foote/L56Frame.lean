@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L56PartB
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,7 +23,7 @@ theorem sylow_ne_bot56 {M J : Subgroup G} {g : G} {T : Subgroup G} (hgood : Good
     rw [h, Subgroup.card_bot] at hW4
     omega
   have hWp : IsPGroup 2 W := IsPGroup.of_card (n := 2) (by rw [hW4]; norm_num)
-  exact ne_bot_of_isSylowOf_even hT (even_card_of_isPGroup hWp hW1 hWle)
+  exact ComponentClassification.Asc76.Sec4.ne_bot_of_even hT (even_card_of_isPGroup hWp hW1 hWle)
 
 theorem X_decomp {J T S : Subgroup G} (hS : SylowFrame J T S) {x : G}
     (hx : x ∈ S ⊓ Subgroup.normalizer (T : Set G)) :
@@ -33,7 +34,7 @@ theorem X_decomp {J T S : Subgroup G} (hS : SylowFrame J T S) {x : G}
   have hxTA : x ∈ T ⊔ J := by
     rw [sup_comm]
     exact hS.sylow.le hxS
-  obtain ⟨t, ht, a, ha, hta⟩ := exists_mul_of_mem_sup hTN hxTA
+  obtain ⟨t, ht, a, ha, hta⟩ := mem_sup_prod hTN hxTA
   have haX : a ∈ S ⊓ Subgroup.normalizer (T : Set G) := by
     have : a = t⁻¹ * x := by rw [← hta]; group
     rw [this]
@@ -110,7 +111,7 @@ theorem exists_of_not_tight {J T : Subgroup G} (hfr : Frame J T) (hT1 : T ≠ �
   have hyTJ : (y : G) ∈ T ⊔ J := by
     rw [sup_comm]
     exact y.2
-  obtain ⟨t, ht, j, hj, hyj⟩ := exists_mul_of_mem_sup hTN hyTJ
+  obtain ⟨t, ht, j, hj, hyj⟩ := mem_sup_prod hTN hyTJ
   have h1 : j * u * j⁻¹ ∈ T := by
     rw [← hyj] at hconj
     have e : t * j * u * (t * j)⁻¹ = t * (j * u * j⁻¹) * t⁻¹ := by group

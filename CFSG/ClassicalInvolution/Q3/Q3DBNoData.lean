@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3DBMain
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -16,12 +17,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 section Lift
 
 variable {G : Type} [Group G]
-
-theorem mem_conjClass_conjSub {K M : Subgroup G} (hM : M ∈ CoreAssembly.conjClass K) (g : G) :
-    conjSub g M ∈ CoreAssembly.conjClass K := by
-  obtain ⟨x, hx⟩ := hM
-  have hx' : conjSub x K = M := hx
-  exact ⟨g * x, by rw [← hx']; exact conjSub_mul g x K⟩
 
 theorem omegaConnected_of_le {K K' : Subgroup G} (hle : K ≤ K')
     (h : OmegaConnected (CoreAssembly.conjClass K'))
@@ -143,7 +138,7 @@ theorem exists_distinct_commuting_involutions [IsSimpleGroup G] (hnab : ∃ x y 
     have hgz : g * z * g⁻¹ = z := involution_unique3 (hK.conj g) hz
     calc g * z = (g * z * g⁻¹) * g := by group
       _ = z * g := by rw [hgz]
-  rw [CoreAssembly.center_eq_bot hnab, Subgroup.mem_bot] at hcen
+  rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hcen
   exact hK.ne_one hcen
 
 theorem exists_member_commuting_involution_ne [IsSimpleGroup G]
@@ -163,7 +158,7 @@ theorem exists_member_commuting_involution_ne [IsSimpleGroup G]
   have hagc : x * y⁻¹ * a₁ * (x * y⁻¹)⁻¹ = a := by
     rw [hax, ha₁y]
     group
-  refine ⟨conjSub (x * y⁻¹) N₁, x * y⁻¹ * u₁ * (x * y⁻¹)⁻¹, mem_conjClass_conjSub hN₁ _,
+  refine ⟨conjSub (x * y⁻¹) N₁, x * y⁻¹ * u₁ * (x * y⁻¹)⁻¹, AscFusion.conjSub_mem_conjClass hN₁ _,
     hu₁.conj _, ?_, ?_⟩
   · intro h'
     apply hne₁
@@ -215,7 +210,7 @@ theorem exists_commuting_partner_of_not_a2 [IsSimpleGroup G]
   have hMN := commutes_of_not_a2 hK hA2 hM hN ha hu hne hcomm
   obtain ⟨x, hx⟩ := hM
   have hx' : conjSub x K = M := hx
-  refine ⟨conjSub x⁻¹ N, mem_conjClass_conjSub hN x⁻¹, ?_⟩
+  refine ⟨conjSub x⁻¹ N, AscFusion.conjSub_mem_conjClass hN x⁻¹, ?_⟩
   have h1 := hMN.conjSub x⁻¹
   rwa [← hx', conjSub_inv_conjSub] at h1
 

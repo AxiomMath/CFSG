@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorSuzukiFamilyNormalizer
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -98,7 +99,7 @@ theorem suzuki_derangement_two_family_order_sum_product (hm : 0 < m)
   have hDer : Nat.card Der = n * (s - 1) + l * (r - 1) :=
     suzuki_derangement_two_family_count m hm c d hcd
   have hrel := two_full_family_count_order_relation q s r n l (Nat.card SzG) (Nat.card Der)
-    (by have h := suzuki_field_card_ge_two m; omega) (by omega) (by omega)
+    (by have h := two_le_two_pow_odd m; omega) (by omega) (by omega)
     Nat.card_pos hA hB hDer (suzuki_derangement_count_mul_degree m hm)
   exact coprime_full_degree_count_orders q s r hs hr (suzuki_degree_odd m)
     (suzuki_degree_coprime_field_succ m) (suzuki_derangement_family_card_dvd m hm A)

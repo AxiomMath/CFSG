@@ -34,11 +34,6 @@ variable (Q : RawSchreierDatum n) (hQ : ValidSchreier Q)
 
 include hQ
 
-theorem toA_mem_enumA {x : Equiv.Perm (Fin n)} (hx : x ∈ Q.originalSubgroup) :
-    toA x ∈ enumA Q := by
-  rw [enumA_eq]
-  exact List.mem_map.2 ⟨x, (mem_elemsT Q hQ x).2 hx, rfl⟩
-
 theorem exists_toA_of_mem_enumA {y : Array ℕ} (hy : y ∈ enumA Q) :
     ∃ x ∈ Q.originalSubgroup, toA x = y := by
   rw [enumA_eq] at hy
@@ -55,7 +50,7 @@ theorem twinCheckA_sound {t : Equiv.Perm (Fin n)} (h : twinCheckA n (enumA Q) (t
   have haC : toA a ∈ List.filter
       (fun g => eqA n (compA n g (toA t)) (compA n (toA t) g)) (enumA Q) := by
     rw [List.mem_filter]
-    exact ⟨toA_mem_enumA Q hQ ha, by rw [hceq_toA]; exact decide_eq_true hat⟩
+    exact ⟨OddStandard.Seitz77.toA_mem_enumA' Q hQ ha, by rw [hceq_toA]; exact decide_eq_true hat⟩
   have h1 := h _ haC
   have hsq : eqA n (compA n (toA a) (toA a)) (toA t) = true := by
     rw [toA_mul, heq_toA]
@@ -89,7 +84,7 @@ theorem invCoverCheckA_sound {ts : List (Equiv.Perm (Fin n))}
   intro u hu hu2 hu1
   unfold invCoverCheckA at h
   rw [List.all_eq_true] at h
-  have h1 := h _ (toA_mem_enumA Q hQ hu)
+  have h1 := h _ (OddStandard.Seitz77.toA_mem_enumA' Q hQ hu)
   have hinv : isInvolA n (toA u) = true := by
     rw [isInvolA_rep (rep_toA u)]
     simpa using ⟨hu2, hu1⟩

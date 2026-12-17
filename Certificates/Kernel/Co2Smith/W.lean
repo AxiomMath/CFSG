@@ -4,6 +4,7 @@ public import Certificates.Kernel.Co2Smith.Cox
 public import Certificates.Kernel.Co2Smith.Root
 public import Certificates.Kernel.Co2Smith.WK
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -89,7 +90,7 @@ theorem whConj_eq (A : Nat) : glWhConj (unpackR 22 A) = unpackR 22 (whConjK A) :
 theorem tab_eq (g : Nat) (tab : List Nat) : glWTabOK (unpackR 22 g) tab = tabWK g tab := by
   unfold glWTabOK tabWK
   congr 1
-  apply all_congr_mem
+  apply CFSG.all_eq_of
   intro i hi
   rw [List.mem_range] at hi
   rw [nb_get hi, jc_eq, mulRows_unpack, mulRows_unpack, beq_unpack]
@@ -114,12 +115,12 @@ theorem wJc_ok : glWJcOK = true := by
   unfold glWJcOK wJcK
   rw [← Array.all_toList]
   congr 1
-  apply all_congr_mem
+  apply CFSG.all_eq_of
   intro i hi
   rw [List.mem_range] at hi
   rw [nb_get hi, mulRows_unpack, idRows_eq, beq_unpack, glZ_eq, commRows_unpack]
   congr 1
-  apply all_congr_mem
+  apply CFSG.all_eq_of
   intro j hj
   rw [nb_get (List.mem_range.1 hj), commRows_unpack]
 
@@ -133,7 +134,7 @@ theorem wE1_ok : glWE1OK = true := by
   rw [← wE1_k]
   unfold glWE1OK wE1K
   congr 1
-  apply all_congr_mem
+  apply CFSG.all_eq_of
   intro j _
   by_cases ha : (glWE1w[j]!.all (· < 6)) = true
   · by_cases hb : (glWE1iw[j]!.all (· < 6)) = true
@@ -192,23 +193,23 @@ theorem filter_ok : glWFilterOK = true := by
   rw [← filter_k]
   unfold glWFilterOK filterK
   rw [dc_eq, List.all_map]
-  apply all_congr_mem
+  apply CFSG.all_eq_of
   intro R _
   simp only [Function.comp]
   rw [e25, commRows_unpack]
   have h1 : ((List.range glWbJ.length).all fun k => commRows (unpackR 22 R) (glJcR glWbJ[k]!)) =
       (List.range glWbJ.length).all fun k => commK R (jcK glWbJ[k]!) := by
-    apply all_congr_mem
+    apply CFSG.all_eq_of
     intro k _
     rw [jc_eq, commRows_unpack]
   have h2 : ((List.range glWbQ.size).all fun k => commRows (unpackR 22 R) (glR glWbQ[k]!)) =
       (List.range glWbQ.size).all fun k => commK R (wK LP glWbQ[k]!) := by
-    apply all_congr_mem
+    apply CFSG.all_eq_of
     intro k hk
     rw [glR_eq (wbQ_lt k (List.mem_range.1 hk)), commRows_unpack]
   have h3 : ((List.range 4).all fun j => commRows (unpackR 22 R) (glWE2R j)) =
       (List.range 4).all fun j => commK R (we2K j) := by
-    apply all_congr_mem
+    apply CFSG.all_eq_of
     intro j _
     rw [glWE2R, wh_eq.1, wh_eq.2, jc_eq, mulRows_unpack, mulRows_unpack, commRows_unpack]
     rfl
@@ -224,7 +225,7 @@ theorem wInj_ok : glWInjOK = true := by
   rw [← wInj_k]
   unfold glWInjOK wInjK
   congr 1
-  apply all_congr_mem
+  apply CFSG.all_eq_of
   intro i hi
   rw [List.mem_range] at hi
   by_cases h : glWInj[i]! < 36
@@ -235,7 +236,7 @@ theorem wInj_ok : glWInjOK = true := by
 theorem wRel_ok : glWRelOK = true := by
   rw [← wRel_k]
   unfold glWRelOK wRelK
-  apply all_congr_mem
+  apply CFSG.all_eq_of
   intro w _
   by_cases ha : (w.all (· < 7)) = true
   · rw [ha, wW7 (by simpa using ha), idRows_eq, beq_unpack]

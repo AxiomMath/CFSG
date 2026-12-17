@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldG2P3
 public import CFSG.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 public import CFSG.Quasithin.H13.GoldschmidtC137SQRkU33
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -140,7 +143,7 @@ theorem derived_range_adjointG2_two {C : Type*} [Group C] (k : Type) [Field k] [
   obtain ⟨hsimple, hcard⟩ := simple_card_commutator_adjointG2_two k hk
   have hTcard : Nat.card ↥⁅φ.range, φ.range⁆ = 6048 := by rw [Nat.card_congr eT.toEquiv, hcard]
   have hZ0 : Subgroup.center ↥⁅adjointGroup Tag.G2 k, adjointGroup Tag.G2 k⁆ = ⊥ :=
-    CFSG.Quasithin.H13.U3.GC137.SQ.center_eq_bot_of_simple (by rw [hcard]; norm_num)
+    center_eq_bot_of_card_not_prime (by rw [hcard]; norm_num)
   have hZT : Subgroup.center ↥⁅φ.range, φ.range⁆ = ⊥ := by
     have h1 := Subgroup.map_center_eq eT
     rw [hZ0] at h1
@@ -234,7 +237,7 @@ theorem fieldCoreAt_entrywise_G2_eight {K : Type} [Field K] [Finite K] (hK : Nat
       rw [Subgroup.mem_centralizer_iff]
       rintro _ ⟨j, hj, rfl⟩
       rw [← hJ₀] at hj
-      have h1 := mul_conj_mul_inv g j
+      have h1 := Fischer.mul_conj_mul_inv g j
       rw [hfixJ j hj] at h1
       change MulAut.conj j * g = g * MulAut.conj j
       calc MulAut.conj j * g = (g * MulAut.conj j * g⁻¹) * g := by rw [h1]

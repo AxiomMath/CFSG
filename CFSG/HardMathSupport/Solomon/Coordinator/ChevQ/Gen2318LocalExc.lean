@@ -49,7 +49,7 @@ theorem lift_witness {K G : Type} [Group K] [Finite K] [Group G] [Finite G]
   have hcard : Nat.card (E₀.map σ) = 3 ^ k := by
     rw [Subgroup.card_map_of_injective hinj]
     exact hEc
-  refine ⟨E₀.map σ, P₀.map σ, hE', ?_, le_of_eq (i271_pRank_eq Nat.prime_three hE' hcard).symm,
+  refine ⟨E₀.map σ, P₀.map σ, hE', ?_, le_of_eq (LocalBalance.pRank_eq_of_card Nat.prime_three hE' hcard).symm,
     fun h => hP0 ((Subgroup.map_eq_bot_iff_of_injective P₀ hinj).1 h), hP2.map σ,
     (Subgroup.map_mono hEN).trans (Subgroup.le_normalizer_map σ)⟩
   rw [eq_bot_iff]

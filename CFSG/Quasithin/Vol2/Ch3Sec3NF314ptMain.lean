@@ -49,6 +49,9 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem11
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem12
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem3
 public import CFSG.Sporadic.Recognition.M23MultiplierTables
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.Quasithin.EmptyFaithful.GoldschmidtA312Rest2J4
 
 public section
 
@@ -70,9 +73,9 @@ theorem obl3_3_13D12NF_314pt_of_inputs
 theorem obl3_3_13D12NF_314pt_holds :
     Obl3_3_13D12NF_314pt :=
   obl3_3_13D12NF_314pt_of_inputs VolI.a36ForSQTK_holds Vol2Native.a37ForSQTKCat_proved
-    Frontier331.a38Cat Vol2Native.a39ForSQTKCat_proved
-    (stmt3_3_5_of Frontier331.a38Cat Vol2Native.a39ForSQTKCat_proved)
-    (stmt3_3_7_of Frontier331.a38Cat Vol2Native.a39ForSQTKCat_proved) lemma128Two_proved
-    (Frontier331.a312Cat Frontier331.a312List)
+    A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved
+    (stmt3_3_5_of A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved)
+    (stmt3_3_7_of A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved) lemma128Two_proved
+    (Frontier331.a312Cat Vol2.Ch10.a312ListFactsCat_holds)
 
 end CFSG.Quasithin.H13.NF314pt

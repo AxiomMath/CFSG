@@ -84,7 +84,7 @@ theorem conf_of_wt {A : Type} [CommGroup A] (hQ : (polarBilin Q).Nondegenerate)
   set x : V ≃ₗ[K] V := (f yy : V ≃ₗ[K] V) with hx
   set y : V ≃ₗ[K] V := (f zz : V ≃ₗ[K] V) with hy
   have hoi : ∀ a : A, OddOrderIsometry Q p (f a : V ≃ₗ[K] V) := fun a =>
-    { mem := orthDerived_le_orthogonalGroup' Q (f a).2
+    { mem := StandardType.OmMv.orthDerived_le_O Q (f a).2
       pow_eq_one := congrArg Subtype.val (hfp a)
       cast_ne_zero := hpK
       regular := fun v hv => eq_zero_of_polar_eq_zero hQ hv }
@@ -129,7 +129,7 @@ theorem conf_of_wt {A : Type} [CommGroup A] (hQ : (polarBilin Q).Nondegenerate)
     exact Subgroup.mem_zpowers_iff.mpr ⟨k, by rw [← map_zpow, hk]⟩
   · have hnle : ¬ Wt.fixedSpace ρ (Subgroup.zpowers yy ⊔ Subgroup.zpowers zz) ≤
         Wt.fixedSpace ρ ⊤ := fun h => absurd (Submodule.finrank_mono h) (not_le.mpr h7)
-    obtain ⟨u, hu, hu'⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+    obtain ⟨u, hu, hu'⟩ := not_le_iff_exists_mem_notMem.mp hnle
     rw [Wt.mem_fixedSpace] at hu'
     push Not at hu'
     obtain ⟨a, -, ha⟩ := hu'
@@ -187,11 +187,6 @@ theorem h81Choice_of_lift [Finite (ProjOrthDerived Q)] (hQ : (polarBilin Q).Nond
 end Lift
 
 section Facts
-
-theorem map_map_symm_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (P : Subgroup A) :
-    (P.map e.toMonoidHom).map e.symm.toMonoidHom = P := by
-  ext x
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
 
 theorem ne_char_of_dvd_sq_sub_one {p : ℕ} {Q : TauCeti.PrimePower} (h : p ∣ Q.card ^ 2 - 1) :
     p ≠ Q.p := by

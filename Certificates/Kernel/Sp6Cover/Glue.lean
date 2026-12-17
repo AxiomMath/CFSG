@@ -32,17 +32,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.MulH CFSG.Monster.B.Co2
 
 open CFSG.KS.Raw.Orb (PRep prep_pcomp prep_pidn prep_of_rep rep_unpack prep_PS isInvA_unpack)
 
-theorem kb_and (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem kb_if (c t e : Bool) : bIf(c, t, e) = if c = true then t else e := by cases c <;> rfl
-
-theorem kn_if (c : Bool) (a b : Nat) : nIf(c, a, b) = if c = true then a else b := by
-  cases c <;> rfl
-
-theorem kn_strict (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem h32 : (240 : ℕ) < 2 ^ 32 := by norm_num
-
 theorem h24 : (240 : ℕ) < 16777216 := by norm_num
 
 theorem hw8 : (240 : ℕ) + 1 < 2 ^ 8 := by norm_num
@@ -55,7 +44,7 @@ theorem prep_idP : PRep 240 8 idP 1 := prep_pidn h24 hw8
 
 theorem prep_pc {P Q : ℕ} {g h : Equiv.Perm (Fin 240)} (hP : PRep 240 8 P g)
     (hQ : PRep 240 8 Q h) : PRep 240 8 (pc P Q) (g * h) :=
-  prep_pcomp h32 hP hQ
+  prep_pcomp CFSG.ComponentClassification.RankTwoClassical.ExcO8W.hn240 hP hQ
 
 theorem cn_pc {P Q : ℕ} (hP : cnK P = true) (hQ : cnK Q = true) : cnK (pc P Q) = true :=
   CFSG.KC.BfsPin.canonK_pcomp hP hQ
@@ -64,7 +53,7 @@ theorem ne_of_prep {P Q : ℕ} {g h : Equiv.Perm (Fin 240)} (hP : cnK P = true)
     (hQ : cnK Q = true) (hg : PRep 240 8 P g) (hh : PRep 240 8 Q h) (hne : P ≠ Q) : g ≠ h := by
   intro e
   apply hne
-  refine CFSG.KS.MulH.unpack_injH hP hQ ?_
+  refine CFSG.KC.L34KSnd.unpack_inj' hP hQ ?_
   unfold CFSG.KS.Raw.unpack
   congr 1
   funext i
@@ -74,7 +63,7 @@ theorem ne_of_neK {p q : ℕ} (h : neK p q = true) : p ≠ q := by
   intro e
   subst e
   unfold neK at h
-  rw [kb_if, Nat.beq_refl] at h
+  rw [Orb.bIf_eq, Nat.beq_refl] at h
   simp at h
 
 theorem comm_of {P Q : ℕ} {g h : Equiv.Perm (Fin 240)} (hP : PRep 240 8 P g)
@@ -87,7 +76,7 @@ theorem not_comm_of {P Q : ℕ} {g h : Equiv.Perm (Fin 240)} (hPc : cnK P = true
     (hc : bIf(commK P Q, false, true) = true) : g * h ≠ h * g := by
   have hne : pc P Q ≠ pc Q P := by
     intro e
-    rw [kb_if] at hc
+    rw [Orb.bIf_eq] at hc
     unfold commK at hc
     rw [e, Nat.beq_refl] at hc
     simp at hc
@@ -96,7 +85,7 @@ theorem not_comm_of {P Q : ℕ} {g h : Equiv.Perm (Fin 240)} (hPc : cnK P = true
 theorem wfoldK_cons (S : ℕ → ℕ) (l : ℕ) (wd : List ℕ) (acc : ℕ) :
     wfoldK 240 8 (mask 8) S (l :: wd) acc = wfoldK 240 8 (mask 8) S wd (pc acc (S l)) := by
   unfold wfoldK
-  exact kn_strict _ _
+  exact CFSG.KS.PF.strictN_eqP _ _
 
 theorem prep_wfoldK {S : ℕ → ℕ} {f : ℕ → Equiv.Perm (Fin 240)} :
     ∀ (wd : List ℕ) {acc : ℕ} {g : Equiv.Perm (Fin 240)},
@@ -116,7 +105,7 @@ theorem prep_wfoldK {S : ℕ → ℕ} {f : ℕ → Equiv.Perm (Fin 240)} :
 
 theorem pg_pc {P Q i : ℕ} (hi : i < 240) :
     pg 8 (mask 8) (pc P Q) i = pg 8 (mask 8) P (pg 8 (mask 8) Q i) :=
-  CFSG.KS.PF.pg_pcomp h32 hi
+  CFSG.KS.PF.pg_pcomp CFSG.ComponentClassification.RankTwoClassical.ExcO8W.hn240 hi
 
 theorem pg_idP {i : ℕ} (hi : i < 240) : pg 8 (mask 8) idP i = i := CFSG.KS.PF.pg_pidn h24 hw8 hi
 
@@ -132,12 +121,12 @@ theorem prep_inj {P : ℕ} (hc : cnK P = true) (hinj : Inj P) :
   have hcond : (∀ i < 240, (unpack 240 8 P)[i]! < 240) ∧
       ∀ i < 240, ∀ j < 240, (unpack 240 8 P)[i]! = (unpack 240 8 P)[j]! → i = j := by
     refine ⟨fun i hi => ?_, fun i hi j hj e => ?_⟩
-    · rw [CFSG.KS.Raw.Orb.unpack_get hi]
+    · rw [SporSch.unpack_getT hi]
       exact Nat.le_of_ble_eq_true (CFSG.KS.allN_spec hr i hi)
-    · rw [CFSG.KS.Raw.Orb.unpack_get hi, CFSG.KS.Raw.Orb.unpack_get hj] at e
+    · rw [SporSch.unpack_getT hi, SporSch.unpack_getT hj] at e
       exact hinj i hi j hj e
   intro x
-  rw [← CFSG.KS.Raw.Orb.unpack_get x.2, permOfArr, dite_eq_left hcond]
+  rw [← SporSch.unpack_getT x.2, permOfArr, dite_eq_left hcond]
   rfl
 
 theorem ybinds : Binds 240 8 YC.S 12 4 YC.BP yS yBaseA := by
@@ -196,7 +185,7 @@ theorem canon_parts : (∀ k < 32, cnK (E k) = true) ∧ cnK idP = true ∧
     ∀ k < 3, cnK (CC.S k) = true ∧ cnK (CC.SI k) = true ∧ cnK (YC.S k) = true ∧
       cnK (YC.SI k) = true := by
   have h := canon
-  simp only [kb_and, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, -, -, h5⟩ := h
   refine ⟨CFSG.KS.allN_spec h1, h2, fun k hk => ?_⟩
   have := CFSG.KS.allN_spec h5 k hk
@@ -208,7 +197,7 @@ theorem cnE {k : ℕ} (hk : k < 32) : cnK (E k) = true := canon_parts.1 k hk
 theorem rRel_parts : pc (E 0) (E 0) = idP ∧ E 0 ≠ idP ∧ pc (E 1) (E 1) = E 0 ∧
     pc (E 2) (E 2) = E 0 ∧ pc (pc (E 2) (E 1)) (pc (E 0) (E 2)) = pc (E 0) (E 1) := by
   have h := rRel
-  simp only [kb_and, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   exact ⟨Nat.eq_of_beq_eq_true h1, ne_of_neK h2, Nat.eq_of_beq_eq_true h3,
     Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5⟩
@@ -230,7 +219,7 @@ theorem prep_j : PRep 240 8 (E 2) jP := by
 theorem invs_parts : (∀ k < 3, CFSG.KS.Prim.invEqK 240 8 (mask 8) (240 * 8) (E (3 + k))
     (E (6 + k)) = true) ∧ CFSG.KS.Prim.invEqK 240 8 (mask 8) (240 * 8) (E 11) (E 12) = true := by
   have h := invs
-  simp only [kb_and, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   exact ⟨CFSG.KS.allN_spec h.1, h.2⟩
 
 theorem prep_g {k : ℕ} (hk : k < 3) : PRep 240 8 (E (3 + k)) (gP k) ∧
@@ -243,7 +232,7 @@ theorem prep_g {k : ℕ} (hk : k < 3) : PRep 240 8 (E (3 + k)) (gP k) ∧
 
 theorem sifts_parts : (∀ k < 6, siftY (E k) = true) ∧ ∀ k < 3, siftY (CC.S k) = true := by
   have h := sifts
-  simp only [kb_and, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   exact ⟨CFSG.KS.allN_spec h.1, CFSG.KS.allN_spec h.2⟩
 
 theorem t_mem : tP ∈ ySub := mem_Y (cnE (k := 0) (by norm_num)) prep_t (sifts_parts.1 0 (by norm_num))
@@ -291,7 +280,7 @@ open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOd
 theorem threp_of_prep {P : ℕ} {g : Equiv.Perm (Fin 240)} (hc : cnK P = true)
     (h : PRep 240 8 P g) : CFSG.Sporadic.Th.Rep 240 (tabT (unpack 240 8 P)) g := by
   intro i hi
-  rw [CFSG.KS.MulH.ap_tabT _ (CFSG.KS.MulH.unpack_lt hc), CFSG.KS.Raw.Orb.unpack_get hi,
+  rw [CFSG.KS.MulH.ap_tabT _ (CFSG.KS.MulH.unpack_lt hc), SporSch.unpack_getT hi,
     h ⟨i, hi⟩, CFSG.Sporadic.Th.idx_of_lt _ hi]
   rfl
 
@@ -347,7 +336,7 @@ theorem tcGens_parts : (∀ j < 3, TC.G j = YC.S j ∧ TC.GI j = YC.SI j) ∧
     (∀ j < 3, cnK (TC.G j) = true ∧ cnK (TC.GI j) = true) ∧ cnK TC.R = true ∧
     szOK 240 8 = true := by
   have h := tcGens
-  simp only [kb_and, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨fun j hj => ?_, fun j hj => ?_, h3, h4⟩
   · have := CFSG.KS.allN_spec h1 j hj
@@ -500,7 +489,7 @@ theorem words_parts :
     Nat.beq (E 13) (wfoldK 240 8 (mask 8) cL (ew.getD 3 []) idP) = true ∧
     ∀ k < 9, Nat.beq (E (14 + k)) (wfoldK 240 8 (mask 8) cL (ew.getD (4 + k) []) idP) = true := by
   have h := words
-  simp only [kb_and, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   exact ⟨CFSG.KS.allN_spec h.1, h.2.1, CFSG.KS.allN_spec h.2.2⟩
 
 noncomputable abbrev p1 : Equiv.Perm (Fin 240) := cw (ew.getD 0 [])
@@ -524,7 +513,7 @@ theorem prep_cinv : PRep 240 8 (E 12) cc⁻¹ :=
 
 theorem prep_rL (l : ℕ) : PRep 240 8 (rL l) (if l = 1 then iP else jP) := by
   unfold rL
-  rw [kn_if]
+  rw [CFSG.KC.SlpM.chk_nIf]
   by_cases h : l = 1
   · subst h
     rw [ite_eq_left (Nat.beq_refl 1), ite_eq_left rfl]
@@ -545,7 +534,7 @@ theorem conj_R : ∀ c ∈ CSub, ∀ r ∈ RSub, c * r * c⁻¹ ∈ RSub := by
   obtain ⟨j, rfl⟩ := hg
   refine conj_mem_closure fun r hr => ?_
   have hn := CFSG.KS.allN_spec CertificateChecks.KernelSp6Cover.norm j.val j.2
-  simp only [kb_and, Bool.and_eq_true] at hn
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at hn
   obtain ⟨hn1, hn2⟩ := hn
   have hc := prep_cS (j := j.val) (by omega)
   rcases hr with rfl | rfl
@@ -560,7 +549,7 @@ theorem conj_R : ∀ c ∈ CSub, ∀ r ∈ RSub, c * r * c⁻¹ ∈ RSub := by
 
 theorem prep_pL (l : ℕ) : PRep 240 8 (pL l) (if l = 1 then p1 else p2) := by
   unfold pL
-  rw [kn_if]
+  rw [CFSG.KC.SlpM.chk_nIf]
   by_cases h : l = 1
   · subst h
     rw [ite_eq_left (Nat.beq_refl 1), ite_eq_left rfl]
@@ -581,7 +570,7 @@ theorem pRel_parts : wfoldK 240 8 (mask 8) pL [1, 1, 1] idP = idP ∧
     wfoldK 240 8 (mask 8) pL [2, 2, 2] idP = idP ∧ commK (E 9) (E 10) = true ∧
     ∀ k < 8, neK (E (24 + k)) idP = true := by
   have h := pRel
-  simp only [kb_and, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2.1, h.2.2.1,
     CFSG.KS.allN_spec h.2.2.2⟩
 
@@ -614,13 +603,11 @@ theorem pe_ne {k : ℕ} (hk : k < 8) : pe (k + 1) ≠ 1 :=
   ne_of_prep (cnE (by omega)) canon_parts.2.1 (prep_pe1 hk) prep_idP
     (ne_of_neK (pRel_parts.2.2.2 k hk))
 
-theorem kb_strictB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem pe_conj_ne {a b : ℕ} (ha : a < 8) (hb : b < 8) : cc * pe (a + 1) * cc⁻¹ ≠ pe (b + 1) := by
   have h := disj
   unfold disjK at h
   have h1 := CFSG.KS.allN_spec h a ha
-  rw [kb_strictB] at h1
+  rw [CFSG.KS.PF.strictB_eqP] at h1
   have hne := ne_of_neK (CFSG.KS.allN_spec h1 b hb)
   exact ne_of_prep (cn_pc (cn_pc (cnE (by norm_num)) (cnE (by omega))) (cnE (by norm_num)))
     (cnE (by omega)) (prep_pc (prep_pc prep_c (prep_pe1 ha)) prep_cinv) (prep_pe1 hb) hne
@@ -704,7 +691,7 @@ theorem odd_fact : ∀ M : Subgroup (Equiv.Perm (Fin 240)), M ≤ CSub →
 
 theorem acts3_fact : ∃ x ∈ CSub, x ^ 3 = 1 ∧ x * iP ≠ iP * x := by
   have h := acts3
-  simp only [kb_and, Bool.and_eq_true] at h
+  simp only [Orb.bAnd_eq, Bool.and_eq_true] at h
   refine ⟨x3, cw_mem (by norm_num), ?_, not_comm_of (cnE (by norm_num)) (cnE (by norm_num))
     prep_x3 prep_i h.2⟩
   rw [pow_three']
@@ -726,13 +713,13 @@ theorem good_parts {k : ℕ} (hk : k < 9) :
     (commK (E (14 + k)) (E 1) = true ∧ commK (E (14 + k)) (E 2) = true ∧
       bIf(commK (E (23 + k)) (E (14 + k)), false, true) = true) := by
   have h := CFSG.KS.allN_spec good k hk
-  rw [kb_if] at h
+  rw [Orb.bIf_eq] at h
   by_cases hc : bAnd(commK (E (23 + k)) (E 1), commK (E (23 + k)) (E 2)) = true
   · left
-    rw [kb_and, Bool.and_eq_true] at hc
+    rw [Orb.bAnd_eq, Bool.and_eq_true] at hc
     exact hc
   · right
-    rw [ite_eq_right hc, kb_and, kb_and, Bool.and_eq_true, Bool.and_eq_true] at h
+    rw [ite_eq_right hc, Orb.bAnd_eq, Orb.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h
     exact h
 
 theorem i_mem_C : iP ∈ CSub :=

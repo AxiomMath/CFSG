@@ -12,19 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem commutator_le_solvRad_of_ne {H L K : Subgroup G} (hL : L ∈ cComp H) (hK : K ∈ cComp H)
-    (hne : L ≠ K) : ⁅L, K⁆ ≤ solvRad H := by
-  rcases cComp_commutator_dichotomy_of_le hL (le_of_mem_cComp hK) with ⟨h, -⟩ | h
-  · exact h
-  · exfalso
-    have hLN : L ≤ Subgroup.normalizer (K : Set G) := le_normalizer_of_mem_cComp hK hL
-    have hLK : L ≤ K :=
-      calc L ≤ conjClosure L K := le_conjClosure L K
-        _ = ⁅L, K⁆ := h.symm
-        _ ≤ K := Subgroup.le_normalizer_iff_commutator_le_right.mp hLN
-    exact not_subnormal_of_mem_cComp hK (lt_of_le_of_ne hLK hne) (ne_bot_of_mem_cComp hL)
-      (perfect_of_mem_cComp hL) (subnormal_of_mem_cComp hL)
-
 theorem inf_solvRad_le_solvRad {H K : Subgroup G} (hKH : K ≤ H) : K ⊓ solvRad H ≤ solvRad K := by
   have hs : Group.IsSolvable ↥(solvRad H) := solvRad_isSolvable H
   refine le_solvRad inf_le_left ?_ (Group.isSolvable_of_isSolvable_injective
@@ -106,7 +93,7 @@ theorem mem_solvRad_of_odd_of_conj {H K Q : Subgroup G} (hK : K ∈ cComp H) {x 
     exact Subgroup.zpow_mem _ h2s A
   refine mem_solvRad_of_commutator_mem hK hbK fun k hk => ?_
   have h1 : ⁅k⁻¹, b⁻¹⁆ ∈ solvRad H :=
-    commutator_le_solvRad_of_ne hK hK' hne
+    LocalAnalysis.UniquenessCase.UC22.uc22p20e_comm_le_solvRad hK hK' hne
       (Subgroup.commutator_mem_commutator (K.inv_mem hk) ((cjSub x K).inv_mem hbK'))
   have h2 : ⁅k⁻¹, b⁻¹⁆ ∈ K := by
     rw [commutatorElement_def]

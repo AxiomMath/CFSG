@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.G11Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -24,15 +27,12 @@ private noncomputable def subspaceActHom (Δ : Subgroup (GLV V)) (𝒮 : Set (Su
     ext S
     simp [conjSub_mul]
 
-private theorem finite_submodule_zmod_two [Finite V] : Finite (Submodule (ZMod 2) V) :=
-  Finite.of_injective (fun S : Submodule (ZMod 2) V => (S : Set V)) SetLike.coe_injective
-
 private theorem isSolvable_of_subspaceAct [Finite V] (Δ : Subgroup (GLV V))
     (𝒮 : Set (Submodule (ZMod 2) V)) (h : ∀ δ ∈ Δ, ∀ S ∈ 𝒮, conjSub δ S ∈ 𝒮)
     (hc : 𝒮.ncard ≤ 4)
     (hK : ∀ K : Subgroup (GLV V), K ≤ Δ → (∀ k ∈ K, ∀ S ∈ 𝒮, conjSub k S = S) →
       Group.IsSolvable K) : Group.IsSolvable Δ := by
-  have := finite_submodule_zmod_two (V := V)
+  have := i28_14_identB_finite_submodule (V := V)
   have : Finite 𝒮 := inferInstance
   have hperm : Group.IsSolvable (Equiv.Perm 𝒮) :=
     Equiv.Perm.isSolvable (by rw [Nat.card_coe_set_eq]; exact hc)
@@ -58,17 +58,6 @@ private theorem isSolvable_of_centralizerOn [Finite V] (Δ : Subgroup (GLV V))
   intro k hk
   have hk1 : ∀ i ∈ I, (k : GLV V) i = i := restrictHom_eq_one_iff.1 (MonoidHom.mem_ker.1 hk)
   exact ⟨⟨k, ⟨k.2, hk1⟩⟩, rfl⟩
-
-private theorem zmod_two_add_self (a : ZMod 2) : a + a = 0 := by
-  revert a
-  decide
-
-private theorem alt_symm (B : LinearMap.BilinForm (ZMod 2) V) (halt : ∀ v, B v v = 0) (x y : V) :
-    B x y = B y x := by
-  have h := halt (x + y)
-  simp only [map_add, LinearMap.add_apply, halt x, halt y, zero_add, add_zero] at h
-  have h2 := zmod_two_add_self (B y x)
-  exact add_left_cancel (h.trans h2.symm)
 
 private theorem nondeg_of_alt (B : LinearMap.BilinForm (ZMod 2) V) (halt : ∀ v, B v v = 0)
     (hnd : ∀ v, (∀ w, B v w = 0) → v = 0) : B.Nondegenerate := by
@@ -150,10 +139,6 @@ private theorem exists_not_mem_span_singleton [Finite V] (S : Submodule (ZMod 2)
   have h2 := finrank_span_singleton_le_one (V := V) z
   omega
 
-private theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 private theorem exists_generator_of_finrank_one [Finite V] (Z : Submodule (ZMod 2) V)
     (h1 : Module.finrank (ZMod 2) Z = 1) : ∃ z ∈ Z, z ≠ 0 ∧ ∀ w ∈ Z, w = 0 ∨ w = z := by
   obtain ⟨⟨z, hzZ⟩, hv0, hv⟩ := finrank_eq_one_iff'.1 h1
@@ -161,7 +146,7 @@ private theorem exists_generator_of_finrank_one [Finite V] (Z : Submodule (ZMod 
   intro w hw
   obtain ⟨c, hc⟩ := hv ⟨w, hw⟩
   have hc' : c • z = w := congrArg Subtype.val hc
-  rcases zmod_two_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · left
     rw [← hc', zero_smul]
   · right
@@ -239,7 +224,7 @@ private theorem isSolvable_of_invariant_one [Finite V] (B : LinearMap.BilinForm 
       subst hSeq
       have hcc : c • z = c' • z := add_left_cancel h'
       have : c = c' := by
-        rcases zmod_two_cases c with rfl | rfl <;> rcases zmod_two_cases c' with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl <;> rcases zmod2_cases c' with rfl | rfl
         · rfl
         · exact absurd (by simpa using hcc.symm : z = 0) hz0
         · exact absurd (by simpa using hcc : z = 0) hz0
@@ -289,7 +274,7 @@ private theorem mem_plane_cases [Finite V] {U : Submodule (ZMod 2) V}
   have hnot : u' ∉ Submodule.span (ZMod 2) {u} := by
     rw [Submodule.mem_span_singleton]
     rintro ⟨a, ha⟩
-    rcases zmod_two_cases a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · exact hu'0 (by rw [← ha, zero_smul])
     · exact hne (by rw [← ha, one_smul])
   have hspan : Submodule.span (ZMod 2) {u, u'} = U := by
@@ -303,7 +288,7 @@ private theorem mem_plane_cases [Finite V] {U : Submodule (ZMod 2) V}
   intro v hv
   rw [← hspan, Submodule.mem_span_pair] at hv
   obtain ⟨c, d, rfl⟩ := hv
-  rcases zmod_two_cases c with rfl | rfl <;> rcases zmod_two_cases d with rfl | rfl <;> simp
+  rcases zmod2_cases c with rfl | rfl <;> rcases zmod2_cases d with rfl | rfl <;> simp
 
 private theorem order_three_of_fixedPointFree [Finite V] {U : Submodule (ZMod 2) V}
     (hU : Module.finrank (ZMod 2) U = 2) (g : GLV V) (hg : ∀ u ∈ U, g u ∈ U)
@@ -437,10 +422,6 @@ private theorem exists_fixedPointFree [Finite V] {H : Subgroup (GLV V)} {U : Sub
   · rw [h] at hv₂
     exact hh₂w hv₂
 
-private theorem char2_eq_of_add_eq_zero {x y : V} (h : x + y = 0) : x = y := by
-  have := eq_neg_of_add_eq_zero_left h
-  rw [this, ZModModule.neg_eq_self]
-
 private theorem eq_or_eq_sq_on [Finite V] {U : Submodule (ZMod 2) V}
     (hU : Module.finrank (ZMod 2) U = 2) (σ τ : GLV V) (hσ : ∀ u ∈ U, σ u ∈ U)
     (hτ : ∀ u ∈ U, τ u ∈ U) (hσ3 : ∀ u ∈ U, σ (σ u) + σ u + u = 0)
@@ -470,7 +451,7 @@ private theorem eq_or_eq_sq_on [Finite V] {U : Submodule (ZMod 2) V}
     have hnot : σ u ∉ Submodule.span (ZMod 2) {u} := by
       rw [Submodule.mem_span_singleton]
       rintro ⟨a, ha⟩
-      rcases zmod_two_cases a with rfl | rfl
+      rcases zmod2_cases a with rfl | rfl
       · exact hσu0 (by rw [← ha, zero_smul])
       · exact hσun (by rw [← ha, one_smul])
     refine Submodule.eq_of_le_of_finrank_le ?_ ?_
@@ -679,7 +660,7 @@ private theorem exists_q_eq_one [Finite V] (B : LinearMap.BilinForm (ZMod 2) V)
   by_contra hcon
   push Not at hcon
   have hq0 : ∀ x, B x (g x) = 0 := fun x => by
-    rcases zmod_two_cases (B x (g x)) with h | h
+    rcases zmod2_cases (B x (g x)) with h | h
     · exact h
     · exact absurd h (hcon x)
   have hB0 : ∀ x y, B x y = 0 := fun x y => by
@@ -696,7 +677,7 @@ private theorem line_finrank [Finite V] (g : GLV V) (hg3 : ∀ v, g (g v) + g v 
   refine finrank_span_pair_eq_two hy ?_
   rw [Submodule.mem_span_singleton]
   rintro ⟨a, ha⟩
-  rcases zmod_two_cases a with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
   · rw [zero_smul] at ha
     exact hy (g.injective (ha.symm.trans (map_zero g).symm))
   · rw [one_smul] at ha
@@ -810,7 +791,7 @@ private theorem isSolvable_of_normalized_order_three [Finite V]
     intro b hb hb0
     by_contra hq
     have hq0 : B b (g b) = 0 := by
-      rcases zmod_two_cases (B b (g b)) with h | h
+      rcases zmod2_cases (B b (g b)) with h | h
       · exact h
       · exact absurd h hq
     have hPb : Submodule.span (ZMod 2) {b, g b} = A₂ := by
@@ -918,7 +899,7 @@ theorem isSolvable_of_normal_invariant_two [Finite V] (B : LinearMap.BilinForm (
     (hΓ : ∀ γ ∈ Γ, ∀ v w, B (γ v) (γ w) = B v w) (hHΓ : H ≤ Γ)
     (hHn : ∀ γ ∈ Γ, ∀ h ∈ H, γ * h * γ⁻¹ ∈ H) (hH1 : H ≠ ⊥) (U : Submodule (ZMod 2) V)
     (hU : Module.finrank (ZMod 2) U = 2) (hUi : Invariant H U) : Group.IsSolvable ↥Γ := by
-  have hfin := finite_submodule_zmod_two (V := V)
+  have hfin := i28_14_identB_finite_submodule (V := V)
   by_cases hC : fixedSpace H = ⊥
   swap
   · refine isSolvable_of_invariant_subspace_four B halt hnd hd Γ hΓ (fixedSpace H)

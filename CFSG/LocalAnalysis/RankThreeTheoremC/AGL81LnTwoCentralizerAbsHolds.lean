@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81LnTwoCentralizerLift
 import CFSG.HardMathSupport.Curtis.Coordinator.PerfThreeGLCore
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.LinearInner
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnAut
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -113,7 +115,7 @@ theorem kFactLnTwoCentralizerAbs_holds : KFactLnTwoCentralizerAbs := by
     (by omega : 3 ≤ r + 1) (m := 3) ⟨1, rfl⟩ hα
   have hσ : σ = 1 := by
     refine RingEquiv.ext fun a => ?_
-    rcases eq_zero_or_eq_one_of_card_eq_two hK a with rfl | rfl
+    rcases eq_zero_or_one_of_card_two hK a with rfl | rfl
     · exact (map_zero σ).trans (map_zero (1 : GaloisField 2 1 ≃+* GaloisField 2 1)).symm
     · exact (map_one σ).trans (map_one (1 : GaloisField 2 1 ≃+* GaloisField 2 1)).symm
   rw [hσ, map_one, mul_one] at hAσ
@@ -125,7 +127,7 @@ theorem kFactLnTwoCentralizerAbs_holds : KFactLnTwoCentralizerAbs := by
     obtain ⟨-, c, hc⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one (by omega : 3 ≤ r + 1) (A ^ 3) 1 h1
     have hc1 : c = 1 := by
       refine Units.ext ?_
-      rcases eq_zero_or_eq_one_of_card_eq_two hK (c : GaloisField 2 1) with h0 | h0
+      rcases eq_zero_or_one_of_card_two hK (c : GaloisField 2 1) with h0 | h0
       · exact absurd h0 c.ne_zero
       · exact h0
     rw [← hc, hc1, map_one]
@@ -188,8 +190,8 @@ theorem kFactLnTwoCentralizerAbs_holds : KFactLnTwoCentralizerAbs := by
     · rw [Subgroup.normal_subgroupOf_iff hle]
       rintro _ _ ⟨x, hx, rfl⟩ ⟨c, hc, rfl⟩
       exact ⟨c * x * c⁻¹, hFn c hc x hx, by simp⟩
-    · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
-        (F.equivMapOfInjective ψ hψinj) (open_isQuasisimple hFq)
+    · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
+        (F.equivMapOfInjective ψ hψinj) (GLTheoremA.T263.DX.open_of_native hFq)
   · rw [Subgroup.card_map_of_injective hψinj]
     exact hF3
 

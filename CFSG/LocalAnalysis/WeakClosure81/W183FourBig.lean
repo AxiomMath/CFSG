@@ -28,17 +28,6 @@ variable {G : Type} [Group G] [Finite G]
         E3.mQuot (conjSubgroup V g) (vInH V H g) ≤ i →
         3 ≤ (Subgroup.centralizer (eOmegaZ H D.T : Set G)).relIndex (vInH V H g) → False
 
-private theorem w183_fourbig_cj_conjSubgroup {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
-    (y : LGL 2 W) (B : Subgroup (LGL 2 W)) : cj y (conjSubgroup B y) = B := by
-  ext x
-  rw [mem_cj, mem_conjSubgroup_iff]
-  constructor
-  · intro h
-    rwa [show y * (y⁻¹ * x * y) * y⁻¹ = x from by group] at h
-  · intro hx
-    rw [show y * (y⁻¹ * x * y) * y⁻¹ = x from by group]
-    exact hx
-
 theorem tail1812Four_AS_of_big (h3 : Tail1812Two_AS G) (h4 : Tail1812FourBig G) :
     Tail1812Four_AS G := by
   intro h162 h172 h5_4 h5_11 h5_12 h5_13 D V₀ V H i c h2 hK g hgT hgK hgi hA

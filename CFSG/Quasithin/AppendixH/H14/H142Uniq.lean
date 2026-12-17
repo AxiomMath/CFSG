@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.AppendixH.H14.H142Std
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinM23
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -56,15 +58,6 @@ theorem inter_le_MY_octad {a : Fin 24} {O : Finset (Fin 24)} {T₀ : Subgroup S2
   refine ⟨hg.2, MulAction.mem_stabilizer_iff.mpr ?_⟩
   have hga : g a = a := ((mem_M23g_iff a g).mp hg.2).2
   rw [smul_erase_point, hstO g hg.1, hga]
-
-theorem pCoreOf_le_of_isSylowIn {Γ M T : Subgroup S24} (hTM : T ≤ M) (hMΓ : M ≤ Γ)
-    (hT : IsSylowIn 2 T Γ) : pCoreOf 2 M ≤ T := by
-  refine pCoreOf_le_of_sylow (H := M) (P := T) hTM hT.2.1 ?_
-  intro h2
-  apply hT.2.2
-  have hdvd : T.relIndex M ∣ T.relIndex Γ :=
-    ⟨M.relIndex Γ, (Subgroup.relIndex_mul_relIndex T M Γ hTM hMΓ).symm⟩
-  exact h2.trans hdvd
 
 theorem elemAb_subgroupOf {G : Type*} [Group G] {K L : Subgroup G}
     (h : IsElemAbelian 2 K) : ElemAb (K.subgroupOf L) := by
@@ -160,9 +153,9 @@ theorem h142_part1
   have hHle : T₀ ⊓ M23g a ≤ MY (M23g a) (O.erase a) :=
     inter_le_MY_octad hstO
   have hKQle : KY (M23g a) (S.erase B) ≤ T₀ ⊓ M23g a :=
-    pCoreOf_le_of_isSylowIn hQle inf_le_left hT
+    pCoreOf_le_of_sylow_in hQle inf_le_left hT
   have hKHle : KY (M23g a) (O.erase a) ≤ T₀ ⊓ M23g a :=
-    pCoreOf_le_of_isSylowIn hHle inf_le_left hT
+    pCoreOf_le_of_sylow_in hHle inf_le_left hT
   have hconjQ := conj_stdQ (a := a) (Q := S.erase B) (c := c) hcM24 hca hcQ
   have hconjH := conj_stdH (a := a) (H := O.erase a) (c := c) hcM24 hca hcH
   have heabQ : IsElemAbelian 2 (KY (M23g a) (S.erase B)) :=
@@ -170,9 +163,9 @@ theorem h142_part1
   have heabH : IsElemAbelian 2 (KY (M23g a) (O.erase a)) :=
     isElemAbelian_of_map_conj 2 c (by rw [hconjH.2]; exact isElemAbelian_stdEH)
   have hcardQ : Nat.card ↥(KY (M23g a) (S.erase B)) = 16 := by
-    rw [← card_map_conj c (KY (M23g a) (S.erase B)), hconjQ.2, card_stdEQ]
+    rw [← LocalAnalysis.GLTheoremA.H1017.card_map_conj c (KY (M23g a) (S.erase B)), hconjQ.2, card_stdEQ]
   have hcardH : Nat.card ↥(KY (M23g a) (O.erase a)) = 16 := by
-    rw [← card_map_conj c (KY (M23g a) (O.erase a)), hconjH.2, card_stdEH]
+    rw [← LocalAnalysis.GLTheoremA.H1017.card_map_conj c (KY (M23g a) (O.erase a)), hconjH.2, card_stdEH]
   have hKne : KY (M23g a) (S.erase B) ≠ KY (M23g a) (O.erase a) := by
     intro h
     apply stdEQ_ne_stdEH

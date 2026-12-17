@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.A78S4.H1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -226,7 +227,7 @@ theorem sp4Coords : Sp4Coords G (V ⊔ W) V W Z Z₂ (GaloisField 2 e) := by
       ℬ ((l⁻¹ : (GaloisField 2 e)ˣ) * r) ((l : GaloisField 2 e) ^ 2 * s) = ℬ r s := by
     intro l r s
     obtain ⟨x, hxL, hxJ, hxW, hxab, -⟩ := fr₁.torus (Units.ne_zero l)
-    have hxW' : x ∈ Subgroup.normalizer (W : Set G) := mem_normalizer_of_conj_le hxW
+    have hxW' : x ∈ Subgroup.normalizer (W : Set G) := od_mem_normalizer_of_conj_subset hxW
     have hαV : αf r ∈ V := hAV (hαA r)
     have hβW : βf s ∈ W := hBW (hβB s)
     have hxα : x * αf r * x⁻¹ ∈ V := D₁.norm x hxL _ hαV

@@ -45,13 +45,6 @@ theorem isRoot_vth : IsRoot .E6 vth := by
 
 theorem rho_vth : rho vth = vth := by decide
 
-theorem reflect_neg (i : Fin (Tag.rank .E6)) (v : Fin (Tag.rank .E6) → ℤ) :
-    reflect .E6 i (-v) = -reflect .E6 i v := by
-  funext j
-  simp only [reflect, Pi.sub_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul, mul_neg,
-    Finset.sum_neg_distrib, neg_mul]
-  ring
-
 
 section CharTwo
 

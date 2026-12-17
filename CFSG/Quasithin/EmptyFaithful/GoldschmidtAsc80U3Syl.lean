@@ -135,14 +135,11 @@ theorem commute_of_piU_commute (hF : Nat.card F = p ^ 2) {A B : ↥(GU2Stated (p
   calc A * B = X * (B * A) := by rw [hXdef]; group
     _ = B * A := by rw [hX1, one_mul]
 
-theorem two_ne_zero_u (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2) : (2 : F) ≠ 0 :=
-  two_ne_zero_of_card_sq hp2 hF
-
 theorem zOf_comm_leviU (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2) {U : Subgroup (PSU3F p F)}
     {c d : ↥(StatedSU 2 (p ^ 1) F)} (hQ : QuatPair c d) (hc : piU p F (ofSU2 hF c) ∈ U)
     (hd : piU p F (ofSU2 hF d) ∈ U) (hUB : U ≤ leviCU hF) {w b : PSU3F p F} (hw : w ∈ zOf U)
     (hb : b ∈ leviCU hF) : w * b = b * w := by
-  have h2 := two_ne_zero_u hp2 hF
+  have h2 := A312U3.two_ne_zero_of_card_sq hp2 hF
   obtain ⟨gw, ⟨A, rfl⟩, rfl⟩ := hUB hw.1
   obtain ⟨gb, ⟨B, rfl⟩, rfl⟩ := hb
   have hQ' := hQ.map (StatedSU 2 (p ^ 1) F).subtype (StatedSU 2 (p ^ 1) F).subtype_injective
@@ -189,7 +186,7 @@ theorem mem_leviCU_of_commute_z (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2) {g : P
     intro h0
     have : r = -1 := by linear_combination h0
     rw [this] at hr3
-    apply two_ne_zero_u hp2 hF
+    apply A312U3.two_ne_zero_of_card_sq hp2 hF
     linear_combination -hr3
   have e02 := congrFun (congrFun hm 0) 2
   have e12 := congrFun (congrFun hm 1) 2

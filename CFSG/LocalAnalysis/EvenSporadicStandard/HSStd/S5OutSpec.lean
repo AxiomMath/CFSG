@@ -2,9 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5CntSpec
 public import CFSG.Permutation.SymmetricCoxeter
-public import Certificates.Certificate26961
 public import Mathlib.GroupTheory.Perm.Centralizer
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import Certificates.Kernel.HS100.S5OGlue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5OutData
 
 public section
 
@@ -51,7 +52,7 @@ theorem s5oTau_cycleType : s5oTau.cycleType = {2, 2, 2, 2} := by
     intro x
     fin_cases x <;> decide
   have c : ∀ a b : Fin 8, a ≠ b → (Equiv.swap a b).cycleType = {2} := fun a b h => by
-    rw [(Equiv.Perm.isCycle_swap h).cycleType, Equiv.Perm.card_support_swap h]
+    rw [(Equiv.Perm.isCycle_swap h).cycleType, Equiv.Perm.card_supportFinset_swap h]
   rw [s5oTau, d3.cycleType_mul, d2.cycleType_mul, d1.cycleType_mul, c 0 4 (by decide),
     c 1 2 (by decide), c 3 6 (by decide), c 5 7 (by decide)]
   rfl
@@ -93,7 +94,7 @@ theorem s5o_spec1 :
         (∀ σ, ψ σ * s5oz = s5oz * ψ σ → ψ σ ^ 5 = 1 → ψ σ = 1) ∧
         (∀ i < 6, s5ox i * s5ox (i + 1) ∈ (alternatingGroup (Fin 8)).map ψ) := by
   classical
-  have h : s5oOK = true := Certificates.certificate26961
+  have h : s5oOK = true := CertificateChecks.KernelHS100.s5o
   simp only [s5oOK, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨henum, hsize⟩, hsift⟩, hvz⟩, hinz⟩, hnez⟩, hz2⟩, hcen⟩, hvy⟩, hny⟩,
     hy2⟩, hyin⟩, hvs⟩, hsin⟩, hsy⟩, hxs⟩, hcox⟩, hcent⟩, hzok⟩ := h

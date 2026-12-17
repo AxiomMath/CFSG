@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.AppendixH.H15.Vocab
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,24 +12,9 @@ open CFSG.ASVolI.ChH CFSG.Quasithin CFSG.Quasithin.H
 
 variable {V W : Type*} [CommGroup V] [CommGroup W]
 
-private theorem congrHom_mul_inv (e : V ≃* W) (g : MulAut V) (y : V) :
-    congrHom e g (e y) * (e y)⁻¹ = e.toMonoidHom (g y * y⁻¹) := by
-  simp
-
 private theorem congrHom_mul_inv_mul_inv (e : V ≃* W) (g : MulAut V) (y c : V) :
     congrHom e g (e y) * (e y)⁻¹ * (e c)⁻¹ = e.toMonoidHom (g y * y⁻¹ * c⁻¹) := by
   simp
-
-private theorem congrHom_conj (e : V ≃* W) (h g : MulAut V) :
-    congrHom e (h * g * h⁻¹) = congrHom e h * congrHom e g * (congrHom e h)⁻¹ := by
-  simp only [map_mul, map_inv]
-
-private theorem congrHom_apply_apply (e : V ≃* W) (h : MulAut V) (c : V) :
-    congrHom e h (e c) = e (h c) := by
-  simp
-
-private theorem mulAut_congr_apply (e : V ≃* W) (a : MulAut V) (w : W) :
-    (MulAut.congr e) a w = e (a (e.symm w)) := rfl
 
 private theorem isActsInv_actsOnModule_map_iff (e : V ≃* W) (G : Subgroup (MulAut V))
     (X : Subgroup V) :
@@ -88,7 +74,7 @@ private theorem isTranspAxis_conj_iff (e : V ≃* W) (h g : MulAut V) (U Z : Sub
     IsTranspAxis (congrHom e h * congrHom e g * (congrHom e h)⁻¹) (U.map e.toMonoidHom)
         (Z.map e.toMonoidHom) (congrHom e h (e c)) ↔
       IsTranspAxis (h * g * h⁻¹) U Z (h c) := by
-  rw [← congrHom_conj e h g, congrHom_apply_apply e h c]
+  rw [← congrHom_conj e h g, H156.congrHom_apply_eg e h c]
   exact isTranspAxis_map e (h * g * h⁻¹) U Z (h c)
 
 private theorem exists_beta_map_iff (e : V ≃* W) (U Z : Subgroup V)
@@ -169,29 +155,9 @@ private theorem exists_beta_map_iff (e : V ≃* W) (U Z : Subgroup V)
       rw [h2, h1]
       exact hgc u u₂ hu'
 
-theorem rk_map_mulEquiv (e : V ≃* W) (U : Subgroup V) :
-    rk ↥(U.map e.toMonoidHom) = rk ↥U := by
-  unfold rk
-  rw [Subgroup.card_map_of_injective e.injective]
-
 theorem rk_fixV_map_congrHom (e : V ≃* W) (X : Subgroup (MulAut V)) :
     rk ↥(fixV (X.map (congrHom e))) = rk ↥(fixV X) := by
   rw [fixV_map_congrHom, rk_map_mulEquiv]
-
-theorem commV_map_congrHom (e : V ≃* W) (X : Subgroup (MulAut V)) :
-    commV (X.map (congrHom e)) = (commV X).map e.toMonoidHom := by
-  unfold commV
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext w
-  constructor
-  · rintro ⟨x', hx', v', rfl⟩
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hx'
-    refine ⟨x (e.symm v') * (e.symm v')⁻¹, ⟨x, hx, e.symm v', rfl⟩, ?_⟩
-    simp only [map_mul, map_inv, e.apply_symm_apply, MulEquiv.coe_toMonoidHom, mulAut_congr_apply]
-  · rintro ⟨w₀, ⟨x, hx, v, rfl⟩, rfl⟩
-    refine ⟨congrHom e x, Subgroup.mem_map.mpr ⟨x, hx, rfl⟩, e v, ?_⟩
-    simp only [map_mul, map_inv, e.symm_apply_apply, MulEquiv.coe_toMonoidHom, mulAut_congr_apply]
 
 theorem commOn_map_congrHom (e : V ≃* W) (U : Subgroup V) (X : Subgroup (MulAut V)) :
     commOn (U.map e.toMonoidHom) (X.map (congrHom e)) = (commOn U X).map e.toMonoidHom := by

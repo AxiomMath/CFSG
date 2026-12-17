@@ -11,12 +11,6 @@ open scoped CharTwo
 
 variable {G : Type} [Group G]
 
-private lemma sec710_isEvenVec_add {n : ℕ} {v w : Fin n → ZMod 2} (hv : IsEvenVec v)
-    (hw : IsEvenVec w) : IsEvenVec (v + w) := by
-  unfold IsEvenVec at *
-  simp only [Pi.add_apply]
-  rw [Finset.sum_add_distrib, hv, hw, add_zero]
-
 theorem sec710_map_zero {φ : (Fin 5 → ZMod 2) → G} {B H : Subgroup G}
     (h : IsPermModuleVia IsEvenVec φ B H ⊤) : φ 0 = 1 := by
   have hz : IsEvenVec (0 : Fin 5 → ZMod 2) := by unfold IsEvenVec; simp
@@ -49,7 +43,7 @@ theorem sec710_closure_wt4 {φ : (Fin 5 → ZMod 2) → G} {B H : Subgroup G}
         exact ⟨isEvenVec_wt4 i, Subgroup.subset_closure ⟨i, rfl⟩⟩)
       ⟨by unfold IsEvenVec; simp, by
         rw [sec710_map_zero h]; exact Subgroup.one_mem _⟩
-      (fun a b _ _ iha ihb => ⟨sec710_isEvenVec_add iha.1 ihb.1, by
+      (fun a b _ _ iha ihb => ⟨sec1011_isEvenVec_add iha.1 ihb.1, by
         rw [h.1 a b iha.1 ihb.1]; exact Subgroup.mul_mem _ iha.2 ihb.2⟩)
       (fun a _ iha => by rw [CharTwo.neg_eq a]; exact iha)
       hv_mem).2
@@ -66,7 +60,7 @@ theorem sec710_equiv_E16 {φ : (Fin 5 → ZMod 2) → G} {B H : Subgroup G}
   let ψ : ↥B →* E16 := MonoidHom.mk' (fun b => toE16 (v b)) (fun b c => by
     have hb := (hv_spec b).1
     have hc := (hv_spec c).1
-    have hbc : IsEvenVec (v b + v c) := sec710_isEvenVec_add hb hc
+    have hbc : IsEvenVec (v b + v c) := sec1011_isEvenVec_add hb hc
     have hφ : φ (v b + v c) = (b * c : ↥B) := by
       rw [h.1 (v b) (v c) hb hc, (hv_spec b).2, (hv_spec c).2]
       rfl

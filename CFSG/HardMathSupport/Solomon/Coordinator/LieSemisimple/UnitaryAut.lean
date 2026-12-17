@@ -55,3 +55,41 @@ theorem perfectInLayer_primeFormP (h : UnitaryFieldData ℓ f K) (hn : 3 ≤ n)
     exact perfectInLayer_conj _ _ (perfectInLayer_primeFormFieldHom h hn hp hp2 _ hσp)
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.RankThree.PartOne.KCUnitaryModel
+
+public theorem primeFormConjHom_scalar_eq_one {ℓ f n : ℕ} {K : Type} [Field K]
+    (h : UnitaryFieldData ℓ f K) (c : Kˣ) (hc : h.norm (c : K) = 1) :
+    primeFormConjHom h (idGram K n)
+      ⟨Matrix.GeneralLinearGroup.scalar (Fin n) c, scalar_mem_primeFormUnitary_one h hc⟩ = 1 := by
+  refine MulEquiv.ext fun x => QuotientGroup.induction_on x fun g => ?_
+  rw [primeFormConjHom_mk, MulAut.one_apply]
+  congr 1
+  apply Subtype.ext
+  change Matrix.GeneralLinearGroup.scalar (Fin n) c * (g : GL (Fin n) K) *
+    (Matrix.GeneralLinearGroup.scalar (Fin n) c)⁻¹ = g
+  rw [Matrix.GeneralLinearGroup.scalar_commute, mul_inv_cancel_right]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.RankThree.PartOne.KCUnitaryModel
+
+public theorem primeFormConjHom_eq_conj {ℓ f n : ℕ} {K : Type} [Field K]
+    (h : UnitaryFieldData ℓ f K) (u : gramSU h (idGram K n)) :
+    primeFormConjHom h (idGram K n) ⟨(u : GL (Fin n) K), u.2.1⟩ =
+      MulAut.conj (u : primeFormP h (idGram K n)) := by
+  refine MulEquiv.ext fun x => QuotientGroup.induction_on x fun g => ?_
+  rw [primeFormConjHom_mk, MulAut.conj_apply]
+  rfl
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp

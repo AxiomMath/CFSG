@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Spor.PEnumSound
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.BfsPinSetSound
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -38,7 +39,7 @@ theorem fold_u {gens ginv : Array Tab} {G GI : Nat → Nat}
   | [], acc, h => ⟨rfl, h⟩
   | l :: wd, acc, h => by
     rw [List.foldl_cons, (letter_u hg hi l).1,
-      CFSG.KC.L34KSnd.comp_unpack' h (letter_u hg hi l).2]
+      KD.LQT.HO.comp_unp h (letter_u hg hi l).2]
     exact fold_u hg hi wd _ (canonK_pcomp h (letter_u hg hi l).2)
 
 theorem wordPermTab_unpack {gens ginv : Array Tab} {G GI : Nat → Nat}
@@ -48,7 +49,7 @@ theorem wordPermTab_unpack {gens ginv : Array Tab} {G GI : Nat → Nat}
     wordPermTab n gens ginv wd = unpack n w (wfK n w G GI (pidn n w) wd) ∧
       canonK n w (mask w) (n * w) (wfK n w G GI (pidn n w) wd) = true := by
   unfold wordPermTab
-  rw [CFSG.KC.L34KSnd.idTab_unpack' hsz]
+  rw [PEnum.idTab_unpack hsz]
   exact fold_u hg hi wd _ (CFSG.KC.L34KSnd.canon_pidn hsz)
 
 theorem invK_spec {G GI : Nat → Nat} {k : Nat} (h : invK n w G GI k = true) {j : Nat}
@@ -76,7 +77,7 @@ theorem regRel_of {α : Nat} {G GI : Nat → Nat} (hn : regN α = n) (hsz : szOK
   simp only [hn, hs, hI.2, beq_self_eq_true, Bool.true_and, List.all_eq_true]
   intro wd hwd
   have hr := List.all_eq_true.1 hrel wd hwd
-  rw [(wordPermTab_unpack hg hi hsz wd).1, CFSG.KC.L34KSnd.idTab_unpack' hsz,
+  rw [(wordPermTab_unpack hg hi hsz wd).1, PEnum.idTab_unpack hsz,
     CFSG.KC.L34KSnd.beq_unpack (wordPermTab_unpack hg hi hsz wd).2
       (CFSG.KC.L34KSnd.canon_pidn hsz)]
   exact hr
@@ -96,7 +97,7 @@ theorem regOrder_of {α k : Nat} {G GI T PL POS SRT SRI : Nat → Nat} (hn : reg
     rw [penumRec_eq, Array.toList_map, Array.toList_ofFn, List.map_ofFn]
     congr 1
     funext i
-    exact unpack_get' hn0
+    exact SporSch.unpack_getT hn0
   rw [hl, penumRec_eq, Array.size_ofFn, Nat.eq_of_beq_eq_true hreg]
   simp
 

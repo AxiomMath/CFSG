@@ -77,7 +77,7 @@ theorem secImg_eq_of_normalizes {s : Y} (hs : IsUniqueInvolution L s) {M₀ : Su
 theorem exists_nbr_of_fixed {s : Y} (hs : IsUniqueInvolution L s)
     {Mb : Subgroup (SecQuot (CoreAssembly.conjClass (tightCore Rd)) (u * t))}
     (hMb : Mb ∈ secFam (CoreAssembly.conjClass (tightCore Rd)) (u * t))
-    (hfix : ∀ m ∈ Mb, secAct (conjInvariant_conjClass (tightCore Rd))
+    (hfix : ∀ m ∈ Mb, secAct (Asc77.conjInvariant_conjClass (tightCore Rd))
       (h.mem_centralizer_a hs) m = m) :
     ∃ M₀, M₀ ∈ omegaNbr (CoreAssembly.conjClass (tightCore Rd)) L ∧
       XMem (CoreAssembly.conjClass (tightCore Rd)) (u * t) M₀ ∧
@@ -114,7 +114,7 @@ theorem exists_conj_of_nbr {s : Y} (hs : IsUniqueInvolution L s) {M : Subgroup Y
     refine hc ⟨1, Subgroup.one_mem _, ?_⟩
     rw [conjSub_one]
     refine (h.secImg_eq_of_normalizes hs hM hMa hT₀ fun τ hτ => ?_).symm
-    refine mem_normalizer_iff_conjSub_eq.mpr (Vtx.conjSub_eq_of_forall_commute fun x hx => ?_)
+    refine mem_normalizer_iff_conjSub_eq.mpr (AscL62.conjSub_eq_of_centralizes fun x hx => ?_)
     exact (hcomm x hx _ ⟨_, Subgroup.mem_subgroupOf.mpr (hT₀.1 hτ), rfl⟩).symm
 
 end Ctx

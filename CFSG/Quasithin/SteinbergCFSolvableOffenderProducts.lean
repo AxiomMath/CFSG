@@ -4,6 +4,7 @@ public import CFSG.Quasithin.SteinbergCFPlaneSupportGroups
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathSolvable
 public import CFSG.GH74.M12.HypGroup
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -198,10 +199,6 @@ theorem eq_coordProduct_of_mem [CharP k 2] [FiniteDimensional k V] [Finite V] {r
       refine iSup_congr fun j => iSup_congr fun hj => ?_
       rw [Function.update_of_ne (fun (h : j = i) => hiJ₀ (h ▸ hj))]
 
-theorem perm_three_centralizer_involution :
-    ∀ σ τ : Equiv.Perm (Fin 3), τ * τ = 1 → τ ≠ 1 → σ * τ = τ * σ → σ = 1 ∨ σ = τ := by
-  decide
-
 theorem card_linearEquiv_plane [Finite k] (hk : Nat.card k = 2) {P : Submodule k V}
     [FiniteDimensional k P] (hP : finrank k P = 2) : Nat.card (P ≃ₗ[k] P) = 6 := by
   classical
@@ -325,7 +322,7 @@ theorem planeSupport_perm_three [CharP k 2] [FiniteDimensional k V] [Finite k] {
       rw [← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext hsb
-    rcases perm_three_centralizer_involution _ _ h1 h2 h3 with h | h
+    rcases perm_three_eq_of_comm_inv _ _ h1 h2 h3 with h | h
     · left
       have := φ.injective (h.trans (map_one φ).symm)
       exact congrArg Subtype.val this
@@ -445,7 +442,7 @@ theorem solvable_faithful_offenders_generate_natural_S3_products [Finite k] [Cha
   have : Group.IsNilpotent ↥F := Group.nilpotent_of_mulEquiv eF
   have hFodd : Odd (Nat.card F) := by
     rw [← Nat.card_congr eF.toEquiv]
-    exact CFSG.QuasithinUnique.Setup.Wreath.odd_card_fittingSubgroup hO2
+    exact CGT.PushingUpLit.ThmOne.odd_card_fittingSubgroup_of_pCore_two_eq_bot hO2
   have hCF : G ⊓ Subgroup.centralizer (F : Set (V ≃ₗ[k] V)) ≤ F := by
     rintro x ⟨hxG, hxC⟩
     have h1 : (⟨x, hxG⟩ : ↥G) ∈ Subgroup.centralizer
@@ -455,7 +452,7 @@ theorem solvable_faithful_offenders_generate_natural_S3_products [Finite k] [Cha
       have hy' : (y : V ≃ₗ[k] V) ∈ F := ⟨y, hy, rfl⟩
       have := Subgroup.mem_centralizer_iff.1 hxC _ hy'
       exact Subtype.ext (by simpa using this)
-    have h2 := CFSG.QuasithinUnique.Setup.Wreath.solvable_fitting_self_centralizing hsolv h1
+    have h2 := centralizer_fittingSubgroup_le_fittingSubgroup_of_solvable hsolv h1
     exact ⟨⟨x, hxG⟩, h2, rfl⟩
   have hGNF : G ≤ Subgroup.normalizer (F : Set (V ≃ₗ[k] V)) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hFG).mp hFn

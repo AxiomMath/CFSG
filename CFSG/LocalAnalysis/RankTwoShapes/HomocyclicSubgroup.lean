@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankTwoShapes.FixedPointFreeThree
 public import CFSG.GroupTheory.PGroup.RankTwoCommute
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 

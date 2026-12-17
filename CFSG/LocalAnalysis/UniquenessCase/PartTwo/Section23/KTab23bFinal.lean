@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bHolds
 public import CFSG.Quasithin.Background.C126NatSL2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -27,7 +28,7 @@ theorem hsurjSplit_holds :
     omega
   have hm2 : 2 ≤ m := by omega
   have h4 : ∃ s : Finset K, s.card = 4 := by
-    refine CFSG.Quasithin.C126.Nat.exists_finset_card_four ?_
+    refine exists_finset_four ?_
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2

@@ -27,7 +27,7 @@ theorem not_case4Corr_extW {I : Set ℕ} (hD : FData G T M L D α) (h : Hyp331 G
     (h4 : CFSG.Quasithin.C134Case4Min (liftCore α (FLc.QI 4 I) ⊔ T) T
       (liftCore α (FLc.QI 4 I))) : False := by
   have hT : IsSylowTwoOf T (liftCore α (FLc.QI 4 I) ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hD.hyp.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo hD.hyp.sylow le_sup_right
   have hQT : c134Q (liftCore α (FLc.QI 4 I) ⊔ T) (liftCore α (FLc.QI 4 I)) ≤ T :=
     MSY.c134Q_le_pCoreOf.trans (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hT)
   obtain ⟨c, hcCQ, hc1, hcZ⟩ :=

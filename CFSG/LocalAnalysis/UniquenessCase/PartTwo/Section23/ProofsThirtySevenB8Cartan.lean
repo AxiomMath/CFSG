@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsThirtySe
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsThirtySevenB8KFacts
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsTwentyNineNormal
 public import CFSG.GroupTheory.AbelianHallSup
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,13 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.LocalAnalysis.RankThreeUC Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem le_normalizer_inf_of_le_normalizer {H K X : Subgroup G}
-    (hXH : X ≤ Subgroup.normalizer (H : Set G))
-    (hXK : X ≤ Subgroup.normalizer (K : Set G)) :
-    X ≤ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) :=
-  (le_inf hXH hXK).trans Subgroup.inf_normalizer_le_normalizer_inf
 
 omit [Finite G] in
 private theorem card_map_eq_card_of_inf_ker_bot {G' : Type} [Group G'] {f : G →* G'}
@@ -134,7 +130,7 @@ theorem rhoK_cartan_inner (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
   let H : Subgroup (Bar2 K) := Subgroup.map q (A₀.subgroupOf K)
   have hA₀leK : A₀ ≤ K := hA₀.trans inf_le_left
   have hA₀normTK : A₀ ≤ Subgroup.normalizer (TK : Set G) :=
-    le_normalizer_inf_of_le_normalizer (hA₀.trans inf_le_right)
+    le_normalizer_inf_of (hA₀.trans inf_le_right)
       (hA₀leK.trans (Subgroup.le_normalizer (H := K)))
   have hHle : H ≤ Subgroup.normalizer ((S : Subgroup (Bar2 K)) : Set (Bar2 K)) := by
     intro h hh
@@ -238,19 +234,19 @@ theorem exists_F (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
   have hPY₁ : TK ≤ Astar :=
     le_inf inf_le_right (inf_le_left.trans Subgroup.le_normalizer)
   have hY₁P : Astar ≤ Subgroup.normalizer (TK : Set G) :=
-    le_normalizer_inf_of_le_normalizer hAstarNT
+    le_normalizer_inf_of hAstarNT
       (hAstarK.trans (Subgroup.le_normalizer (H := K)))
   have hY₂P : DL ≤ Subgroup.normalizer (TK : Set G) :=
-    le_normalizer_inf_of_le_normalizer hDLN' (hDLM.trans hMNK)
+    le_normalizer_inf_of hDLN' (hDLM.trans hMNK)
   have hY₂Y₁ : DL ≤ Subgroup.normalizer (Astar : Set G) :=
-    le_normalizer_inf_of_le_normalizer (hDLM.trans hMNK)
+    le_normalizer_inf_of (hDLM.trans hMNK)
       (hDLN'.trans (Subgroup.le_normalizer (H := Subgroup.normalizer (D.T : Set G))))
   have hSylA : CFSG.ABGLocalTools.IsSylowOf 2 (D.T ⊓ Astar) Astar := by
     have hSylL : CFSG.ABGLocalTools.IsSylowOf 2 D.T (D.T ⊔ Astar) :=
       D.sylowG.of_le le_sup_left le_top
     have hKN : D.T ⊔ Astar ≤ Subgroup.normalizer (Astar : Set G) :=
       sup_le
-        (le_normalizer_inf_of_le_normalizer (T_le_normalizer_of_normal hK hKn)
+        (le_normalizer_inf_of (T_le_normalizer_of_normal hK hKn)
           ((Subgroup.le_normalizer (H := D.T)).trans
             (Subgroup.le_normalizer (H := Subgroup.normalizer (D.T : Set G)))))
         (Subgroup.le_normalizer (H := Astar))
@@ -333,7 +329,7 @@ theorem exists_F (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch)
       rw [hA₀card]
       exact CFSG.Timmesfeld.Orders.odd_two_pow_sub_one (by omega)
     have hbot2 : TK ⊓ A₀ = ⊥ :=
-      CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hTK2 hA₀odd
+      RankThree.OddKernel.inf_eq_bot_of_odd hTK2 hA₀odd
     have hA0bot : A₀ = ⊥ := by
       rw [inf_eq_right.mpr hA0leTK] at hbot2
       exact hbot2
@@ -380,27 +376,27 @@ theorem exists_hall_D_centralizing_F (D : Data G) (Ch : Choice2011 G) (h4 : S23_
   have hDLN' : DL ≤ Subgroup.normalizer (D.T : Set G) := hDLN.trans inf_le_left
   have hDLM : DL ≤ D.M := hDLN.trans inf_le_right
   have hY₂Y₁ : DL ≤ Subgroup.normalizer (Astar : Set G) :=
-    le_normalizer_inf_of_le_normalizer (hDLM.trans hMNK)
+    le_normalizer_inf_of (hDLM.trans hMNK)
       (hDLN'.trans (Subgroup.le_normalizer (H := Subgroup.normalizer (D.T : Set G))))
   have hY₁P : Astar ≤ Subgroup.normalizer (TK : Set G) :=
-    le_normalizer_inf_of_le_normalizer hAstarNT
+    le_normalizer_inf_of hAstarNT
       (hAstarK.trans (Subgroup.le_normalizer (H := K)))
   have hY₂P : F ≤ Subgroup.normalizer (TK : Set G) :=
-    le_normalizer_inf_of_le_normalizer hFleNT (hFleM.trans hMNK)
+    le_normalizer_inf_of hFleNT (hFleM.trans hMNK)
   have hDLP : DL ≤ Subgroup.normalizer (TK : Set G) :=
-    le_normalizer_inf_of_le_normalizer hDLN' (hDLM.trans hMNK)
+    le_normalizer_inf_of hDLN' (hDLM.trans hMNK)
   have hBKK : BK ≤ K := CFSG.Quasithin.F1.borelOf_le K D.T
   have hBKNTK : BK ≤ Subgroup.normalizer (TK : Set G) :=
     CFSG.Quasithin.F1.borelOf_le_normalizer K D.T
   have hBKY₂ : F ≤ Subgroup.normalizer (BK : Set G) :=
-    le_normalizer_inf_of_le_normalizer (hFleM.trans hMNK)
+    le_normalizer_inf_of (hFleM.trans hMNK)
       (hY₂P.trans (Subgroup.le_normalizer (H := Subgroup.normalizer (TK : Set G))))
   have hSylBK : CFSG.ABGLocalTools.IsSylowOf 2 (D.T ⊓ BK) BK := by
     have hSylL : CFSG.ABGLocalTools.IsSylowOf 2 D.T (D.T ⊔ BK) :=
       D.sylowG.of_le le_sup_left le_top
     have hKN : D.T ⊔ BK ≤ Subgroup.normalizer (BK : Set G) :=
       sup_le
-        (le_normalizer_inf_of_le_normalizer (T_le_normalizer_of_normal hK hKn)
+        (le_normalizer_inf_of (T_le_normalizer_of_normal hK hKn)
           ((T_le_normalizer_inf hK hKn).trans
             (Subgroup.le_normalizer (H := Subgroup.normalizer (TK : Set G)))))
         (Subgroup.le_normalizer (H := BK))

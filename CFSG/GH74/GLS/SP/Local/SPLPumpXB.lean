@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.SP.Local.SPLPumpXA
 public import CFSG.GH74.GLS.SP.Local.SPLPumpXCtx
 public import CFSG.GH74.GLS.TwoThin.G.Reduction
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5InvolutionQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -11,25 +14,6 @@ namespace CFSG.GH74.GLS.SP.Local
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.TwoThin
 open scoped commutatorElement
-
-theorem exists_mul_of_mem_sup_normalizes {G : Type} [Group G] {N F : Subgroup G}
-    (hF : F ≤ normalizer (N : Set G)) {x : G} (hx : x ∈ N ⊔ F) :
-    ∃ n ∈ N, ∃ f ∈ F, n * f = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-  · rintro y (hy | hy)
-    · exact ⟨y, hy, 1, one_mem _, by simp⟩
-    · exact ⟨1, one_mem _, y, hy, by simp⟩
-  · exact ⟨1, one_mem _, 1, one_mem _, by simp⟩
-  · rintro _ _ _ _ ⟨n₁, hn₁, f₁, hf₁, rfl⟩ ⟨n₂, hn₂, f₂, hf₂, rfl⟩
-    have h1 : f₁ * n₂ * f₁⁻¹ ∈ N := (Subgroup.mem_normalizer_iff.mp (hF hf₁) n₂).mp hn₂
-    refine ⟨n₁ * (f₁ * n₂ * f₁⁻¹), mul_mem hn₁ h1, f₁ * f₂, mul_mem hf₁ hf₂, ?_⟩
-    group
-  · rintro _ _ ⟨n, hn, f, hf, rfl⟩
-    have h1 : f⁻¹ * n⁻¹ * f⁻¹⁻¹ ∈ N :=
-      (Subgroup.mem_normalizer_iff.mp (hF (inv_mem hf)) n⁻¹).mp (inv_mem hn)
-    refine ⟨f⁻¹ * n⁻¹ * f⁻¹⁻¹, h1, f⁻¹, inv_mem hf, ?_⟩
-    group
 
 theorem perfect_le_of_solvable {G : Type} [Group G] [Finite G] {N F P : Subgroup G}
     (hF : Group.IsSolvable ↥F) (hnorm : F ≤ normalizer (N : Set G)) (hP : ⁅P, P⁆ = P)
@@ -118,7 +102,7 @@ theorem etaI_injective : Function.Injective S.etaI := by
       rw [← hx]
       exact orderOf_injective _ (Subgroup.inclusion_injective S.I_le_Y) x
     rw [hord] at hdvd
-    exact (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore _)) (even_iff_two_dvd.mpr hdvd)
+    exact (Nat.not_even_iff_odd.mpr (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _)) (even_iff_two_dvd.mpr hdvd)
 
 theorem mem_A_iff {x : barQ ↥(centralizer ({t} : Set G))} :
     x ∈ (I.subgroupOf (centralizer ({t} : Set G))).map (barMk ↥(centralizer ({t} : Set G))) ↔
@@ -150,14 +134,14 @@ theorem exists_W_of_cen {c : barQ ↥(centralizer ({t} : Set G))}
   exact ⟨w, S.mem_W_of_cen (mem_centralizer_singleton_iff.mp hw), rfl⟩
 
 theorem F₀_le_normalizer_N : F₀ ≤ normalizer ((zpowers z ⊔ zpowers t ⊔ I : Subgroup G) : Set G) :=
-  fun f hf => mem_normalizer_of_conj (S.F₀_conj_N hf)
+  fun f hf => mem_normalizer_of_conj' (S.F₀_conj_N hf)
     (fun n hn => by simpa using S.F₀_conj_N (inv_mem hf) n hn)
 
 theorem W_decomp : ∀ w ∈ centralizer ({z} : Set G) ⊓ centralizer ({t} : Set G),
     ∃ n ∈ zpowers z ⊔ zpowers t ⊔ I, ∃ f ∈ F₀, n * f = w := by
   intro w hw
   rw [S.W_eq_sup] at hw
-  exact exists_mul_of_mem_sup_normalizes S.F₀_le_normalizer_N hw
+  exact sixK_mem_sup_factor S.F₀_le_normalizer_N hw
 
 theorem map_Zb {ζ : G} (hζ : ζ ∈ zpowers z ⊔ zpowers t) (hζY : ζ ∈ centralizer ({t} : Set G)) :
     barMk ↥(centralizer ({t} : Set G)) ⟨ζ, hζY⟩ ∈
@@ -214,7 +198,7 @@ theorem zbar_ne_tbar : barMk ↥(centralizer ({t} : Set G)) ⟨z, S.z_mem_Y⟩ �
   have hord : orderOf g = 2 := orderOf_eq_prime hg2 hg1
   have hdvd := Subgroup.orderOf_dvd_natCard _ hmem
   rw [hord] at hdvd
-  exact (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore _)) (even_iff_two_dvd.mpr hdvd)
+  exact (Nat.not_even_iff_odd.mpr (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _)) (even_iff_two_dvd.mpr hdvd)
 
 theorem tbar_central (x : barQ ↥(centralizer ({t} : Set G))) :
     x * barMk ↥(centralizer ({t} : Set G)) ⟨t, S.t_mem_Y⟩ =
@@ -313,7 +297,7 @@ theorem Fbar_le_normalizer_Nbar :
     refine ⟨a * b * a⁻¹, ?_, by simp⟩
     exact S.F₀_conj_N (f := (a : G)) ha (b : G) hb
   intro x hx
-  exact mem_normalizer_of_conj (key x hx)
+  exact mem_normalizer_of_conj' (key x hx)
     (fun y hy => by simpa using key x⁻¹ (inv_mem hx) y hy)
 
 theorem cen_le_sup : ∀ c : barQ ↥(centralizer ({t} : Set G)),
@@ -448,7 +432,7 @@ theorem perfect_le' : ∀ P : Subgroup (barQ ↥(centralizer ({t} : Set G))),
     intro a b
     exact Subtype.ext (hZab a.1 a.2 b.1 b.2)
   have hZnorm : Zb ≤ normalizer (Ab : Set X) := fun ζ hζ =>
-    mem_normalizer_of_comm (fun a ha => hZA ζ hζ a ha)
+    CFSG.normalizer_of_commute (fun a ha => hZA ζ hζ a ha)
   exact perfect_le_of_solvable hZsolv hZnorm hP hPZA
 
 section Sylow
@@ -528,7 +512,7 @@ theorem bound'
       Nat.card ↥P ≤ 2 * Nat.card ↥(barT t T₁) ^ 2 := by
   intro P hP
   obtain ⟨W, -, hWp, hWc, -⟩ := CFSG.ComponentClassification.AschbacherTheorem5.Involution.exists_isPGroup_lift
-    (pPrimeCore 2 ↥(centralizer ({t} : Set G))) (odd_card_pPrimeCore _) (C := ⊤) (V := P) hP
+    (pPrimeCore 2 ↥(centralizer ({t} : Set G))) (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _) (C := ⊤) (V := P) hP
     (fun x _ => by
       obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
       exact ⟨y, Subgroup.mem_top y, rfl⟩)

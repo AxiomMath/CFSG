@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixMLift
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveGSyl
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveCLift
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveESwap
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,17 +16,11 @@ namespace CFSG.SeitzReduction.LinearPilot
 open Subgroup CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial
 open CFSG.SeitzReduction.F4Pilot (OddSchurTrivial oddCoreLift HasBLift)
 
-theorem exists_not_mem_of_card_lt_fin {n : ℕ} (S : Finset (Fin n)) (h : S.card < n) :
-    ∃ x : Fin n, x ∉ S := by
-  obtain ⟨x, -, hx⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := S) (t := Finset.univ) (by rw [Finset.card_univ, Fintype.card_fin]; exact h)
-  exact ⟨x, hx⟩
-
 theorem exists_pair_ne_ne_of_three_le {n : ℕ} (hn : 3 ≤ n) (c : Fin n) :
     ∃ a b : Fin n, a ≠ b ∧ c ≠ a ∧ c ≠ b := by
   classical
-  obtain ⟨a, ha⟩ := exists_not_mem_of_card_lt_fin {c} (by rw [Finset.card_singleton]; omega)
-  obtain ⟨b, hb⟩ := exists_not_mem_of_card_lt_fin {c, a}
+  obtain ⟨a, ha⟩ := exists_notMem_of_card_lt {c} (by rw [Finset.card_singleton]; omega)
+  obtain ⟨b, hb⟩ := exists_notMem_of_card_lt {c, a}
     ((Finset.card_le_two).trans_lt (by omega))
   simp only [Finset.mem_singleton, Finset.mem_insert, not_or] at ha hb
   exact ⟨a, b, Ne.symm hb.2, Ne.symm ha, Ne.symm hb.1⟩
@@ -32,9 +30,9 @@ theorem exists_linTv_path {n : ℕ} (hn : 5 ≤ n) (c : Fin n)
     ∃ r : {p : Fin n × Fin n // p.1 ≠ p.2 ∧ p.1 ≠ c ∧ p.2 ≠ c},
       (p.1.2 ≠ r.1.1 ∧ p.1.1 ≠ r.1.2) ∧ (r.1.2 ≠ q.1.1 ∧ r.1.1 ≠ q.1.2) := by
   classical
-  obtain ⟨b, hb⟩ := exists_not_mem_of_card_lt_fin {c, p.1.1, q.1.1}
+  obtain ⟨b, hb⟩ := exists_notMem_of_card_lt {c, p.1.1, q.1.1}
     ((Finset.card_le_three).trans_lt (by omega))
-  obtain ⟨a, ha⟩ := exists_not_mem_of_card_lt_fin {c, p.1.2, q.1.2, b}
+  obtain ⟨a, ha⟩ := exists_notMem_of_card_lt {c, p.1.2, q.1.2, b}
     ((Finset.card_le_four).trans_lt (by omega))
   simp only [Finset.mem_singleton, Finset.mem_insert, not_or] at ha hb
   exact ⟨⟨(a, b), ha.2.2.2, ha.1, hb.1⟩, ⟨Ne.symm ha.2.1, Ne.symm hb.2.1⟩,
@@ -84,7 +82,7 @@ theorem modelToG_blockSL_le_closure_linTv (hK : Nat.card K = 2)
         linTv e p.2.1) := by
   rw [modelToG, blockSL_eq_closure, MonoidHom.map_closure, MonoidHom.map_closure, closure_le]
   rintro _ ⟨_, ⟨_, ⟨i, j, hij, c', hi, hj, rfl⟩, rfl⟩, rfl⟩
-  rcases eq_zero_or_eq_one_of_natCard_eq_two hK c' with rfl | rfl
+  rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK c' with rfl | rfl
   · rw [Matrix.SpecialLinearGroup.transvection_coeff_zero, map_one, map_one, map_one]
     exact one_mem _
   · apply Subgroup.subset_closure
@@ -121,7 +119,7 @@ theorem isSimpleGroup_levi_compl (hK : Nat.card K = 2) (hn : 4 ≤ n)
     rw [eq_bot_iff]
     intro z hz
     exact (mem_bot).2 (eq_one_of_mem_center_specialLinearGroup_of_card_two hK hz)
-  have hZ : center L₁ = ⊥ := F4Pilot.center_eq_bot_congr φ.symm hZSL
+  have hZ : center L₁ = ⊥ := center_eq_bot_congr φ.symm hZSL
   have hsL : IsSimpleGroup L₁ := by
     have : IsSimpleGroup (L₁ ⧸ center L₁) := hq.2.1
     exact (quotientCenterMulEquiv hZ).symm.isSimpleGroup
@@ -186,7 +184,7 @@ theorem seitzLeviBar_facts (hK : Nat.card K = 2) (hn : 4 ≤ n)
   have hsB : IsSimpleGroup (seitzLeviBar e c W) := ψ.symm.isSimpleGroup
   have hnB : ∃ a b : seitzLeviBar e c W, a * b ≠ b * a :=
     ⟨ψ a, ψ b, fun h => hab (ψ.injective (by rw [map_mul, map_mul, h]))⟩
-  obtain ⟨hq, hZ⟩ := open_isQuasisimple_and_center_of_isSimpleGroup hnB
+  obtain ⟨hq, hZ⟩ := RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hnB
   refine ⟨hsB, hq, hZ, ⟨ψ⟩, ?_⟩
   rintro _ ⟨l, hl, rfl⟩
   rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
@@ -238,7 +236,7 @@ theorem exists_swapModuleData_of_swapType_of_dvd
     rw [h, orderOf_one] at ht
     exact absurd ht (by decide)
   have hWab : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_forall_mul_self_eq_one hW2 ha hb
+    comm_of_sq hW2 ha hb
   have htW : t ∉ W := fun h => by
     have h' : t ∈ W ⊓ centralizer ({t} : Set G) :=
       Subgroup.mem_inf.2 ⟨h, mem_centralizer_singleton_iff.2 rfl⟩
@@ -403,7 +401,7 @@ theorem two_pow_le_of_dvd_factorial_six (hK : Nat.card K = 2) : ∀ k, k ∣ 2 ^
       2 ^ (6 - 1) ≤ k := by
   intro k _ h
   have h' : 9999360 ∣ (k - 1).factorial := by
-    have h5 := card_specialLinearGroup_five_of_card_two hK
+    have h5 := RankThree.PartTwo.Sec21.Hering214.card_specialLinearGroup_five hK
     rw [h5] at h
     exact h
   exact thirty_two_le_of_dvd_factorial h'
@@ -414,7 +412,7 @@ theorem two_pow_le_of_dvd_factorial_five (hK : Nat.card K = 2) : ∀ k, k ∣ 2 
       2 ^ (5 - 1) ≤ k := by
   intro k hk h
   have h' : 20160 ∣ (k - 1).factorial := by
-    have h4 := card_specialLinearGroup_four_of_card_two hK
+    have h4 := RankThree.PartTwo.Sec21.Hering214.card_specialLinearGroup_four hK
     rw [h4] at h
     exact h
   exact sixteen_le_of_dvd_factorial hk h'

@@ -11,29 +11,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
 variable {K : Type*} [Field K]
 
-theorem scalars_four_eq_bot (hK : Nat.card K = 4) : scalars 4 K = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro A hA
-  rw [mem_scalars] at hA
-  obtain ⟨c, hc, hAeq⟩ := hA
-  have hcard : Nat.card Kˣ = 3 := by
-    rw [Nat.card_units K, hK]
-  have hc3 : c ^ 3 = 1 := by
-    simpa [hcard] using pow_card_eq_one' (x := c)
-  have hc1 : c = 1 := by
-    have h4 : c ^ 4 = c ^ 3 * c := by
-      rw [show (4 : ℕ) = 3 + 1 by norm_num, pow_succ]
-    have h : c ^ 3 * c = 1 := by rw [← h4]; exact hc
-    rw [hc3, one_mul] at h
-    exact h
-  have hA1 : (A : Matrix (Fin 4) (Fin 4) K) = 1 := by
-    rw [hAeq, hc1]
-    simp
-  exact Subtype.ext hA1
-
-theorem proj_four_injective (hK : Nat.card K = 4) : Function.Injective (proj 4 K) :=
-  (MonoidHom.ker_eq_bot_iff _).1 (by rw [ker_proj, scalars_four_eq_bot hK])
-
 theorem center_projectiveSL_four (hK : Nat.card K = 4) (z : projectiveSL 4 K)
     (hz : ∀ x : projectiveSL 4 K, x * z = z * x) : z = 1 := by
   obtain ⟨g, rfl⟩ := proj_surjective (n := 4) (K := K) z
@@ -47,7 +24,7 @@ theorem center_projectiveSL_four (hK : Nat.card K = 4) (z : projectiveSL 4 K)
     have hg' : g ∈ scalars 4 K := by
       rw [scalars_eq_center]
       exact hg
-    simpa [scalars_four_eq_bot hK] using hg'
+    simpa [SeitzReduction.LinearPilot.scalars_four_eq_bot_of_card_four hK] using hg'
   rw [hg1, map_one]
 
 theorem exists_lift_of_orderOf_seven (hK : Nat.card K = 4) {y : projectiveSL 4 K}
@@ -71,14 +48,6 @@ theorem exists_lift_of_orderOf_seven (hK : Nat.card K = 4) {y : projectiveSL 4 K
 section Outer
 
 variable {K : Type} [Field K]
-
-theorem card_outer_projectiveSL_four_dvd (hK : Nat.card K = 4) :
-    Nat.card (Outer (projectiveSL 4 K)) ∣ 4 := by
-  have h := UnitaryHigher.higher_linear_outer_order_divides_field_gcd_bound
-    (k := K) (p := 2) (f := 2) (n := 4) (by norm_num) (by norm_num) (by norm_num)
-    (by rw [hK]; norm_num)
-  have h4 : 2 * 2 * Nat.gcd 4 (2 ^ 2 - 1) = 4 := by norm_num
-  rwa [h4] at h
 
 end Outer
 

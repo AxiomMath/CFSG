@@ -107,7 +107,7 @@ theorem arrowNat_false_of_sl2 (hV : ∀ v : V, v ^ 2 = 1) {Y X : Subgroup (MulAu
     have : y = ⟨x, hx⟩ := ψ.injective hyx
     subst this
     exact hy
-  · obtain ⟨i, hi⟩ := Finset.nonempty_iff_ne_empty.mpr hF
+  · obtain ⟨i, hi⟩ := Finset.ne_empty_iff_nonempty.mp hF
     have hcard : Nat.card ↥({i}ᶜ : Finset (Fin (2 * a + 1))) ≤ 4 := by
       simp only [Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_compl,
         Finset.card_singleton, Fintype.card_fin]

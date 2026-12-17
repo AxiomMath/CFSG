@@ -40,6 +40,9 @@ public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate14952
 public import Certificates.Certificate3951
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,10 +53,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.K1 CFSG.QuasithinUnique
 open scoped commutatorElement
 
 namespace D4Exam
-
-theorem coe_commutator {G : Type*} [Group G] (H : Subgroup G) (x y : H) :
-    ((⁅x, y⁆ : H) : G) = ⁅(x : G), (y : G)⁆ := by
-  simp [commutatorElement_def]
 
 section Triality
 
@@ -264,12 +263,6 @@ theorem trialityX₂_comm_trialityX₁
   rw [coe_trialityX₁_one, coe_trialityX₃ σ _ hβ, coe_trialityX₄ σ _ hβ, trialityRoot_one,
     trialityRoot_four, trialityRoot_five]
   exact comm_root (β : K)
-
-omit [Finite K] in
-theorem d4_mul_self
-    (α : Fin TwistTag.D4.tag.rank → ℤ) (x : K) :
-    pinnedX TwistTag.D4.tag K α x * pinnedX TwistTag.D4.tag K α x = 1 := by
-  rw [← pinnedX_add, ← two_mul, CharTwo.two_eq_zero, zero_mul, pinnedX_zero]
 
 include hσ3 in
 theorem d4_core

@@ -22,9 +22,9 @@ theorem ThreeNat.exists_mul_kBar_of_card_eq_168 (h : ThreeNat A L T)
     s16t3_sumOfNat_one
       (SumOfNatShape.sl3_of_card_eq_168 h.quasi hc (h.natural_of_mem_irrSet hJ₀))
   have hfull : autSec L J₀ (J₀ ⊓ fixV L) = ⊤ := s16h_binarySL3_autSec_eq_top hnat
-  have hLJ : L ≤ stabSub J₀ := le_stabSub_of_forall_mem hJ₀.2.2.1
+  have hLJ : L ≤ stabSub J₀ := RonanD34.leStab_of_inv hJ₀.2.2.1
   have hLZ : L ≤ stabSub (J₀ ⊓ fixV L) := by
-    apply le_stabSub_of_forall_mem
+    apply RonanD34.leStab_of_inv
     intro l hl u hu
     rw [Subgroup.mem_inf] at hu ⊢
     have hlu : (l : MulAut W) u = u := (mem_fixV.mp hu.2) l hl

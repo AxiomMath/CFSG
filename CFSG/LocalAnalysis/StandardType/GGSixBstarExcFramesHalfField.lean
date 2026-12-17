@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfCore
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesFix
 public import CFSG.LieType.Chevalley.OrdinaryEFieldGraphQuotient
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -43,7 +44,7 @@ theorem exists_ext_ringAut (ι : K →+* L) {f : ℕ} (hf : 1 ≤ f) (hK : Nat.c
     rw [hordψ]
     calc 2 * f ∣ (p + 1) * (j * p) := mul_dvd_mul h2 hfj
       _ = j * (p + 1) * p := by ring
-  · rw [ringAut_pow_apply_of_frobenius hψ, ← map_pow, ← ringAut_pow_apply_of_frobenius hφ,
+  · rw [pow_apply_eq_pow_of_frobenius hψ, ← map_pow, ← pow_apply_eq_pow_of_frobenius hφ,
       pow_mul, hj, pow_succ, hσ, one_mul]
 
 

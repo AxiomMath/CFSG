@@ -8,6 +8,7 @@ import CFSG.GH74.Uniqueness.Bender.Core
 import CFSG.LocalAnalysis.SteinbergCEFrobeniusComplementFixedVector
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddRed
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.R920OddRep
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_fixed_diag {k V : Type*} {F : Type} [Field k] [AddCommGroup V] [M
   have hKu : ∀ A ∈ unipSL F, A = unip ((A : Matrix (Fin 2) (Fin 2) F) 0 1) := by
     intro A hA
     obtain ⟨h10, h00, h11⟩ := (CFSG.PSL2Table.mem_unipSL_iff A).mp hA
-    exact CFSG.PSL2Table.SL_ext (by simp [h00]) (by simp) (by simp [h10]) (by simp [h11])
+    exact SL_ext_entries (by simp [h00]) (by simp) (by simp [h10]) (by simp [h11])
   have hconj : ∀ a : Fˣ, ∀ A ∈ unipSL F, diag a * A * (diag a)⁻¹ ∈ unipSL F := by
     intro a A hA
     rw [hKu A hA, diag_conj_unip]
@@ -89,7 +90,7 @@ theorem exists_fixed_diag {k V : Type*} {F : Type} [Field k] [AddCommGroup V] [M
   have hKR : ((unipSL F).subgroupOf (unipSL F ⊔ zpowers (diag μ))).IsComplement'
       ((zpowers (diag μ)).subgroupOf (unipSL F ⊔ zpowers (diag μ))) := by
     refine Subgroup.isComplement'_of_coprime ?_ (by rw [hcK, hcR]; exact hcop)
-    rw [hcK, hcR, CFSG.GH74.Uniqueness.Bender.card_sup_eq_mul_of_le_normalizer hRN
+    rw [hcK, hcR, WeakClosure81.w16g_card_sup_of_inf_eq_bot hRN
       ((Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop)))]
   obtain ⟨v, hv0, hv⟩ := CFSG.LocalAnalysis.frobenius_complement_fixed_vector hKR
     (fun r hr hr1 x hx hxr => Subtype.ext (hfixSL r (Subgroup.mem_subgroupOf.mp hr)

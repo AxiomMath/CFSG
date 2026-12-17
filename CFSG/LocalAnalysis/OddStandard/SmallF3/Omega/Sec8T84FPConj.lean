@@ -3,6 +3,7 @@ module
 public import Certificates.Certificate442267
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,13 +26,6 @@ theorem sec8t84RhoGL_injective (F : Facts) : Function.Injective (sec8t84RhoGL F)
   have h : ((sec8t84RhoGL F p : GL (Fin 4) (ZMod 2)) : Mat4) = 1 := by rw [hp]; rfl
   rwa [sec8t84RhoGL_coe] at h
 
-private lemma t84Rel_map {M N : Type*} [Monoid M] [Monoid N] (f : M →* N) {x y : M}
-    (h : Rel x y) : Rel (f x) (f y) := by
-  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
-  exact ⟨by simpa using congrArg f h1, by simpa using congrArg f h2,
-    by simpa using congrArg f h3, by simpa using congrArg f h4,
-    by simpa using congrArg f h5, by simpa using congrArg f h6⟩
-
 private lemma t84Rel_subtype {G : Type*} [Group G] {H : Subgroup G} {x y : ↥H}
     (h : Rel (x : G) (y : G)) : Rel x y := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
@@ -47,11 +41,6 @@ private def t84tauA (F : Facts) : ↥(alternatingGroup (Fin 6)) :=
 
 private lemma t84rel_sigmaA_tauA (F : Facts) : Rel (t84sigmaA F) (t84tauA F) :=
   t84Rel_subtype (by simpa [t84sigmaA, t84tauA] using F.rel)
-
-private lemma t84sigma_ne_one : sigma ≠ 1 := by
-  intro h
-  have h0 : sigma 0 = (1 : Equiv.Perm (Fin 6)) 0 := by rw [h]
-  exact absurd h0 (by decide)
 
 private lemma t84closure_sigmaA_tauA_eq_top (F : Facts) :
     Subgroup.closure ({t84sigmaA F, t84tauA F} : Set ↥(alternatingGroup (Fin 6))) = ⊤ := by
@@ -165,7 +154,7 @@ theorem sec8t84_a6_conj_gl (H : Subgroup (GL (Fin 4) (ZMod 2)))
     have h3 : sigma = 1 := by
       have := congrArg (fun u : ↥(alternatingGroup (Fin 6)) => (u : Equiv.Perm (Fin 6))) h2
       simpa [t84sigmaA] using this
-    exact t84sigma_ne_one h3
+    exact sigma_ne_one h3
   obtain ⟨g, a, b, ha, hb, hgx, hgy⟩ :=
     t84exists_conj_rel Certificates.certificate442267 hrelx hxne
   exact ⟨g, t84H1_eq_conj_map Certificates.certificate442267 H varphi g a b
@@ -220,7 +209,7 @@ theorem sec8t84_a6_conj {G : Type} [Group G]
   have hcomm : ∀ a b : ↥B, a * b = b * a := fun a b => hB.1.1.is_comm.comm a b
   have hpow : ∀ a : ↥B, a ^ 2 = 1 := fun a => Subtype.ext (by simpa using hB.1.2 (a : G) a.2)
   have : Finite ↥B := Nat.finite_of_card_ne_zero (by rw [hB.2]; norm_num)
-  obtain ⟨e₀⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e₀⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (W := ↥B) hcomm hpow (n := 4) hB.2
   let Φ : MulAut ↥B ≃* GL (Fin 4) (ZMod 2) := CFSG.SectionRank.Ccomm.elemAutEquivGL e₀
   let H' : Subgroup (GL (Fin 4) (ZMod 2)) :=

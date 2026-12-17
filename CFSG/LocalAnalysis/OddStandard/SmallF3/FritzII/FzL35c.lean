@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzY4Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AB1A
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,26 +13,11 @@ open Subgroup CFSG.OddStandard.SmallF3.HarrisU33
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-private lemma twoCore_eq_zpowers (h : Ctx t L S x₁ x₂ lam rho tau)
+public lemma twoCore_eq_zpowers (h : Ctx t L S x₁ x₂ lam rho tau)
     (hK : Nat.card (twoCore t) = 2) : twoCore t = zpowers t := by
   refine (Subgroup.eq_of_le_of_card_ge (H := zpowers t) (K := twoCore t)
     (Subgroup.zpowers_le.mpr h.hyp.mem_twoCore) ?_).symm
   rw [hK, Nat.card_zpowers, h.hyp.ord_t]
-
-omit [Finite G] in
-private theorem fzl_prod_sup_equiv {H₁ H₂ : Subgroup G}
-    (hcomm : ∀ x ∈ H₁, ∀ y ∈ H₂, Commute x y) (hdisj : H₁ ⊓ H₂ = ⊥) :
-    Nonempty ((H₁ × H₂) ≃* (H₁ ⊔ H₂ : Subgroup G)) := by
-  have hc : ∀ (x : H₁) (y : H₂), Commute (H₁.subtype x) (H₂.subtype y) :=
-    fun x y => hcomm x x.2 y y.2
-  have hf : Function.Injective (MonoidHom.noncommCoprod H₁.subtype H₂.subtype hc) := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨H₁.subtype_injective, H₂.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
-    exact hdisj
-  have hrange : (MonoidHom.noncommCoprod H₁.subtype H₂.subtype hc).range = H₁ ⊔ H₂ := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  exact ⟨(MonoidHom.ofInjective hf).trans (MulEquiv.subgroupCongr hrange)⟩
 
 private lemma fourGrp_le_sq (_h : Ctx t L S x₁ x₂ lam rho tau) :
     fourGrp x₁ x₂ ≤ Subgroup.closure {z : G | ∃ w ∈ ctxW t x₁ x₂, w ^ 2 = z} := by
@@ -130,7 +117,7 @@ theorem fzl_sq_mem_Z (h : Ctx t L S x₁ x₂ lam rho tau) (hK : Nat.card (twoCo
     have hpz : p ∈ zpowers t := by
       rw [← twoCore_eq_zpowers h hK]
       exact hp
-    rcases S4A.pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hpz with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hpz with h1 | h1
     · rw [h1]
       simp
     · rw [h1]
@@ -171,7 +158,7 @@ theorem fzl_invol_mem_W (h : Ctx t L S x₁ x₂ lam rho tau) (hK : Nat.card (tw
   have hb2 : b ^ 2 = 1 := by
     have hc : Commute p b := S4A.pt_comm_base h.toCtx0 p hp b hb
     rw [hc.mul_pow] at hw2
-    rcases S4A.pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hpz with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hpz with h1 | h1
     · rw [h1, one_pow, one_mul] at hw2
       exact hw2
     · rw [h1, ht2, one_mul] at hw2
@@ -180,7 +167,7 @@ theorem fzl_invol_mem_W (h : Ctx t L S x₁ x₂ lam rho tau) (hK : Nat.card (tw
     have : b ∈ Subgroup.closure {a : G | a ∈ baseGrp x₁ x₂ ∧ a ^ 2 = 1} :=
       Subgroup.subset_closure ⟨hb, hb2⟩
     rwa [← (WreathRel.fourGrp_eq_omega h.wreath).1] at this
-  rcases S4A.pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hpz with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hpz with h1 | h1
   · left
     rw [h1, one_mul]
     exact hbZ

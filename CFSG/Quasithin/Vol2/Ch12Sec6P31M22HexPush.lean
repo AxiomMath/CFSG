@@ -2,19 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31SecNS
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.Quasithin.H13.P31Sec.M22Hex
-
-theorem push_mem_map_subtype_iff {Γ : Type} [Group Γ] (X : Subgroup Γ) (B' : Subgroup ↥X)
-    (y : ↥X) : (y : Γ) ∈ B'.map X.subtype ↔ y ∈ B' := by
-  constructor
-  · rintro ⟨z, hz, hzy⟩
-    have hzy' : z = y := Subtype.ext hzy
-    exact hzy' ▸ hz
-  · intro hy
-    exact ⟨y, hy, rfl⟩
 
 theorem push_to_gamma {Γ : Type} [Group Γ] (X S₀ : Subgroup Γ) (hS₀X : S₀ ≤ X)
     (B' : Subgroup ↥X) (hSB : S₀.subgroupOf X ≤ B')
@@ -38,7 +30,7 @@ theorem push_to_gamma {Γ : Type} [Group Γ] (X S₀ : Subgroup Γ) (hS₀X : S�
     intro s hs
     have hsX : s ∈ X := hS₀X hs
     have hmem : (⟨s, hsX⟩ : ↥X) ∈ S₀.subgroupOf X := Subgroup.mem_subgroupOf.2 hs
-    exact (push_mem_map_subtype_iff X B' ⟨s, hsX⟩).2 (hSB hmem)
+    exact (coe_mem_map X B' ⟨s, hsX⟩).2 (hSB hmem)
   ·
     obtain ⟨φ, hφs⟩ := hφ
     refine ⟨φ.comp e.symm.toMonoidHom, fun a => ?_⟩
@@ -49,11 +41,11 @@ theorem push_to_gamma {Γ : Type} [Group Γ] (X S₀ : Subgroup Γ) (hS₀X : S�
     have hx' : (⟨x, hxX⟩ : ↥X) ∈ Subgroup.normalizer (B' : Set ↥X) := by
       refine Subgroup.mem_set_normalizer_iff.2 (fun h => ?_)
       have h1 := Subgroup.mem_normalizer_iff.1 hx (h : Γ)
-      have h2 := push_mem_map_subtype_iff X B' h
-      have h4 := push_mem_map_subtype_iff X B'
+      have h2 := coe_mem_map X B' h
+      have h4 := coe_mem_map X B'
         ((⟨x, hxX⟩ : ↥X) * h * (⟨x, hxX⟩ : ↥X)⁻¹)
       exact h2.symm.trans (h1.trans h4)
-    exact (push_mem_map_subtype_iff X B' ⟨x, hxX⟩).2 (hself _ hx')
+    exact (coe_mem_map X B' ⟨x, hxX⟩).2 (hself _ hx')
   ·
     intro g hgX hgS
     have hconj : ∀ y : ↥X, g * (y : Γ) * g⁻¹ ∈ X := fun y =>
@@ -73,9 +65,9 @@ theorem push_to_gamma {Γ : Type} [Group Γ] (X S₀ : Subgroup Γ) (hS₀X : S�
     have hαB := hchar α hαS
     refine Subgroup.mem_normalizer_iff.2 (fun h => ?_)
     by_cases hhX : h ∈ X
-    · exact (push_mem_map_subtype_iff X B' (⟨h, hhX⟩ : ↥X)).trans
+    · exact (coe_mem_map X B' (⟨h, hhX⟩ : ↥X)).trans
         ((hαB (⟨h, hhX⟩ : ↥X)).trans
-          (push_mem_map_subtype_iff X B' (α (⟨h, hhX⟩ : ↥X))).symm)
+          (coe_mem_map X B' (α (⟨h, hhX⟩ : ↥X))).symm)
     · have hk : g * h * g⁻¹ ∉ X := fun hk => hhX ((Subgroup.mem_normalizer_iff.1 hgX h).2 hk)
       exact ⟨fun hB => absurd (hBX hB) hhX, fun hB => absurd (hBX hB) hk⟩
 

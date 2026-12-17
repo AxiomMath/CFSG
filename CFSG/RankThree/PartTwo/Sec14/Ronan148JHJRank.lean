@@ -2,18 +2,13 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148JProd
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res4ProofTripleA6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec14.Ronan148J
 
 open CFSG CFSG.RankThree.PartTwo
-
-theorem card_sup_eq_mul_of_commute {X : Type*} [Group X] {U V : Subgroup X}
-    (hUV : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u) (hint : U ⊓ V = ⊥) :
-    Nat.card ↥(U ⊔ V) = Nat.card U * Nat.card V := by
-  obtain ⟨e⟩ := nonempty_mulEquiv_prod_of_commute hUV hint
-  rw [Nat.card_congr e.toEquiv, Nat.card_prod]
 
 theorem card_zpowers_sup_zpowers_eq_nine {X : Type*} [Group X] {x y : X} (hxy : x * y = y * x)
     (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) (hy3 : y ^ 3 = 1) (hy : y ∉ Subgroup.zpowers x) :
@@ -47,7 +42,7 @@ theorem card_zpowers_sup_zpowers_eq_nine {X : Type*} [Group X] {x y : X} (hxy : 
         rw [hIeq]
         exact Subgroup.mem_zpowers y
       exact hy (Subgroup.mem_inf.mp hyI).1
-  rw [card_sup_eq_mul_of_commute hUV hint, hcx, hcy]
+  rw [card_sup_of_comm hUV hint, hcx, hcy]
 
 theorem card_le_nine_of_le_tripleCover {Γ : Type} [Group Γ] {K E : Subgroup Γ} [Finite K]
     (hK : Sec4.IsTripleCover ↥K (alternatingGroup (Fin 6))) (hKp : Group.IsPerfect ↥K)

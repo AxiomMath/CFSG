@@ -73,10 +73,10 @@ theorem false_of_sumNatDual {T Mc Z₁ Z₂ L : Subgroup G} (hF : Facts15128 T M
   obtain ⟨hU', A, hAQ, hAoff⟩ := hoff
   have hA : A ≠ ⊥ := hAoff.2.1
   have hst := FLc.stSetting_ctx hF.hU ρ hinj hF.LU hF.SL (le_refl _) hF.ZU hF.SZ hF.S2 hr1 hr2
-    (fun u hu => FLc.autOn_mono' (inf_le_left : s1516 T Z₁ ⊓ L ≤ s1516 T Z₁) (hT u hu))
+    (fun u hu => SBc17.autOn_mono_left (inf_le_left : s1516 T Z₁ ⊓ L ≤ s1516 T Z₁) (hT u hu))
   have hnormQ := FLc.normQ_of_ctx ρ hF.LU hF.MQ (inf_le_right : mZ1516 Mc Z₁ ⊓ L ≤ L) hQJ
-  have hlt := FLc.not_ff_sum_any hm hst hV2 hdirect.2 D₁' D₂' (FLc.autOn_mono' hF.QS) hnormQ hAQ hA
-  have hge := @FLc.card_le_of_offender ↥(uOf1527 Z₂ L) (commGroupOfElemAbelian hF.hU) _ _ hAoff
+  have hlt := FLc.not_ff_sum_any hm hst hV2 hdirect.2 D₁' D₂' (SBc17.autOn_mono_left hF.QS) hnormQ hAQ hA
+  have hge := @GE23.card_le_of_offender ↥(uOf1527 Z₂ L) (commGroupOfElemAbelian hF.hU) _ _ hAoff
   exact absurd hlt (not_lt.2 hge)
 
 variable {T Mc M H : Subgroup G} {B₀ : Subgroup (MulAut (V154 T Mc M))} {I X : Subgroup G}

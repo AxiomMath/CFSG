@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3e6LinkCheck
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS3bBridge
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -61,7 +64,7 @@ theorem levTwoS3e6_patStep_testBit (m acc i j : ℕ) :
       acc.testBit j = true ∨ (i = j ∧ levTwoS3e6_inPat m (levTwoS3e6_roots.getD i []) = true) := by
   unfold levTwoS3e6_patStep
   by_cases h : levTwoS3e6_inPat m (levTwoS3e6_roots.getD i [])
-  · rw [ite_eq_left h, Nat.testBit_lor, Bool.or_eq_true, levTwoS3b_testBit_one_shiftLeft]
+  · rw [ite_eq_left h, Nat.testBit_lor, Bool.or_eq_true, testBit_one_shift]
     constructor
     · rintro (hacc | hji)
       · exact Or.inl hacc
@@ -148,7 +151,7 @@ theorem levTwoS3e6_partOf_eq
     rw [levTwoS3e6_mem_patSet] at hβ
     obtain ⟨hroot, hinpat⟩ := hβ
     exact ⟨(levTwoS3e6_rootsOf_iff_inPat D hD hroot).mpr hinpat,
-      iform_self_eq_two_of_simplyLaced' (Or.inr (Or.inl rfl)) hroot⟩
+      HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (Or.inr (Or.inl rfl)) hroot⟩
 
 theorem levTwoS3e6_partOf_eq_empty
     (D : Finset (Option (Fin (Tag.rank Tag.E6)))) {l : ℤ} (hl : l ≠ 2) :
@@ -157,7 +160,7 @@ theorem levTwoS3e6_partOf_eq_empty
   simp only [Set.mem_empty_iff_false, iff_false]
   rintro ⟨hroot, hnorm⟩
   obtain ⟨hβ, -⟩ := hroot
-  exact hl (by rw [← hnorm]; exact iform_self_eq_two_of_simplyLaced' (Or.inr (Or.inl rfl)) hβ)
+  exact hl (by rw [← hnorm]; exact HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (Or.inr (Or.inl rfl)) hβ)
 
 theorem levTwoS3e6_mask_cases
     (D : Finset (Option (Fin (Tag.rank Tag.E6)))) (l : ℤ) (hD : D ≠ Finset.univ)

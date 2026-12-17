@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyConnLink
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,7 +38,7 @@ theorem exactCore_le_centralizer (c : G) (K : Subgroup G) :
   (exactCore_le c K).trans inf_le_right
 
 theorem isPGroup_zpowers_of_sq_eq_one (hc : c * c = 1) : IsPGroup 2 (Subgroup.zpowers c) := by
-  refine isPGroup_two_of_sq_eq_one fun x hx => ?_
+  refine isPGroup_two_of_sq fun x hx => ?_
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   rw [← (Commute.refl c).mul_zpow, hc, one_zpow]
 
@@ -50,15 +53,15 @@ theorem cover_centralizer (hc2 : IsPGroup 2 (Subgroup.zpowers c)) (hcK : c ∈ t
   intro x hx
   obtain ⟨h, hh, n, hn, hxhn⟩ :=
     exists_mem_inf_centralizer_mul hc2 (Subgroup.zpowers_le.mpr hcK) hx
-  exact ⟨h, by rwa [centralizer_zpowers_eq_singleton'] at hh, n, hn, hxhn⟩
+  exact ⟨h, by rwa [centralizer_zpowers'] at hh, n, hn, hxhn⟩
 
 theorem axisResidual_exactCore (hK : IsClassicalMember p f K z)
     (hc2 : IsPGroup 2 (Subgroup.zpowers c)) (hcK : c ∈ trivialOnQuot K) :
     AxisResidual K (Subgroup.zpowers c) (exactCore c K) z := by
-  have cK := isCentralInvolution_of_isClassicalMember hK
+  have cK := IsClassicalMember.isCentralInvolution hK
   have h := axisResidual_perfectResidual hK.perfect hK.mem cK.sq
     (fun x hx => (cK.central x hx).symm) hK.subnormal hc2 (Subgroup.zpowers_le.mpr hcK)
-  simpa only [exactCore, triangleResidual, centralizer_zpowers_eq_singleton'] using h
+  simpa only [exactCore, triangleResidual, centralizer_zpowers'] using h
 
 variable (hK : IsClassicalMember p f K z) (hc2 : IsPGroup 2 (Subgroup.zpowers c))
   (hcK : c ∈ trivialOnQuot K)
@@ -92,7 +95,7 @@ theorem perfect_exactCore (c : G) (K : Subgroup G) : Group.IsPerfect ↥(exactCo
 theorem isSectionMember_exactCore :
     IsSectionMember p f (Subgroup.centralizer ({c} : Set G)) (exactCore c K) z := by
   have h := (axisResidual_exactCore hK hc2 hcK).isSectionMember hK (perfect_exactCore c K)
-  simpa only [centralizer_zpowers_eq_singleton'] using h
+  simpa only [centralizer_zpowers'] using h
 
 theorem isClassicalMember_exactCore_subgroupOf {Y : Subgroup G} (hY : exactCore c K ≤ Y)
     (hYc : Y ≤ Subgroup.centralizer ({c} : Set G)) :
@@ -149,7 +152,7 @@ theorem mem_trivialOnQuot_exactCore {b : G} (hb : b ∈ trivialOnQuot K)
     (axisResidual_exactCore hK hc2 hcK) hl⟩
   have hnorm : b ∈ Subgroup.normalizer
       ((K ⊓ Subgroup.centralizer ({c} : Set G) : Subgroup G) : Set G) :=
-    mem_normalizer_inf hb.1 (Subgroup.le_normalizer hbc)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hb.1 (Subgroup.le_normalizer hbc)
   exact perfectResidualOf_normalizer_contains _ hnorm
 
 theorem le_trivialOnQuot_exactCore {B : Subgroup G} (hBc : B ≤ Subgroup.centralizer ({c} : Set G))
@@ -188,19 +191,19 @@ theorem mem_tqMembers_of_le_trivialOnQuot {B : Subgroup G} (hcB : c ∈ B)
 
 theorem mem_tqMembers_of_isClassicalMember {M : Subgroup G} (hM : M ∈ Ω)
     (hMc : IsClassicalMember p f M c) : M ∈ tqMembers Ω c :=
-  ⟨hM, mem_trivialOnQuot_of_le_centralizer (isSubnormal_le hMc.subnormal)⟩
+  ⟨hM, mem_trivialOnQuot_of_le_centralizer (IsSubnormal.le hMc.subnormal)⟩
 
 theorem mem_exactFamily_of_isClassicalMember {M : Subgroup G} (hM : M ∈ Ω)
     (hMc : IsClassicalMember p f M c) : M ∈ exactFamily Ω c :=
   ⟨M, mem_tqMembers_of_isClassicalMember hM hMc,
-    (exactCore_eq_self hMc.perfect (isSubnormal_le hMc.subnormal)).symm⟩
+    (exactCore_eq_self hMc.perfect (IsSubnormal.le hMc.subnormal)).symm⟩
 
 theorem conjSub_mem_tqMembers (hΩ : ConjInvariant Ω) {n : G}
     (hn : n ∈ Subgroup.centralizer ({c} : Set G)) (hK : K ∈ tqMembers Ω c) :
     conjSub n K ∈ tqMembers Ω c := by
   refine ⟨hΩ n K hK.1, ?_⟩
   have h := trivialOnQuot_conjSub hK.2 n
-  rwa [conj_eq_of_mem_centralizer_singleton hn] at h
+  rwa [t_conj_of_mem_C hn] at h
 
 theorem conjSub_mem_exactFamily (hΩ : ConjInvariant Ω) {n : G}
     (hn : n ∈ Subgroup.centralizer ({c} : Set G)) (hK' : K' ∈ exactFamily Ω c) :

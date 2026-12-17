@@ -14,6 +14,7 @@ public import Mathlib.LinearAlgebra.Matrix.CharP
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.SecTwoConstrained
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.SecTwoQuotient
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -23,13 +24,6 @@ open Subgroup CFSG.Open
 open scoped MatrixGroups
 
 section Arith
-
-theorem factorization_two_eq {n k : ℕ} (hn : n ≠ 0) (h1 : 2 ^ k ∣ n) (h2 : ¬ 2 ^ (k + 1) ∣ n) :
-    n.factorization 2 = k := by
-  have a := (Nat.prime_two.pow_dvd_iff_le_factorization hn).mp h1
-  have b : ¬ k + 1 ≤ n.factorization 2 := fun hb =>
-    h2 ((Nat.prime_two.pow_dvd_iff_le_factorization hn).mpr hb)
-  omega
 
 theorem prime_pow_dvd_N {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (hd : p ^ n ∣ sec622N) :
     (p = 2 ∧ n ≤ 28) ∨ (p = 3 ∧ n ≤ 5) ∨ (p = 5 ∧ n ≤ 2) ∨ (p = 7 ∧ n ≤ 2) ∨

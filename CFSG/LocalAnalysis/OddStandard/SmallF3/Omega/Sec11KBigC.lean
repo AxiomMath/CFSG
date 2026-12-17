@@ -11,12 +11,6 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-theorem sec11KB_oddCore_le (X : Subgroup G) : oddCoreIn X ≤ X :=
-  Subgroup.map_subtype_le (CFSG.oddCore X)
-
-theorem sec11KB_oddCore_odd [Finite G] (X : Subgroup G) : Odd (Nat.card (oddCoreIn X)) :=
-  odd_card_oddCoreIn X
-
 theorem sec11KB_oddCore_norm (X : Subgroup G) {x : G} (hx : x ∈ X) {n : G}
     (hn : n ∈ oddCoreIn X) : x * n * x⁻¹ ∈ oddCoreIn X := by
   rw [oddCoreIn, CFSG.inSubgroup, Subgroup.mem_map] at hn
@@ -32,10 +26,6 @@ theorem sec11KB_le_oddCore [Finite G] {X Y : Subgroup G} (hYX : Y ≤ X)
   rw [Subgroup.normal_subgroupOf_iff hYX]
   intro y x hy hx
   exact hYn x hx y hy
-
-theorem sec11KB_conj_oddCore [Finite G] {X : Subgroup G} {h : G} (hh : h ∈ normalizer (X : Set G))
-    {n : G} (hn : n ∈ oddCoreIn X) : h * n * h⁻¹ ∈ oddCoreIn X :=
-  conj_mem_oddCoreIn hh hn
 
 theorem sec11KB_frattini [Finite G] {X : Subgroup G} {t w : G} (ht2 : t * t = 1) (_htX : t ∈ X)
     (_hw : w ∈ normalizer (X : Set G)) (hwt : w * t * w⁻¹ * t⁻¹ ∈ oddCoreIn X) :
@@ -55,7 +45,7 @@ theorem sec11KB_frattini [Finite G] {X : Subgroup G} {t w : G} (ht2 : t * t = 1)
       rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha2]
     rwa [hgoal] at hinv
   obtain ⟨o, ho, huo⟩ := CFSG.ClassicalInvolution.Q3.Q3T8.AF.exists_conj_of_inv_mul_mem
-    ht2 ha2 (sec11KB_oddCore_odd X) htaO
+    ht2 ha2 (s888GT3_odd_card_oddCoreIn X) htaO
   refine ⟨o, ho, ?_⟩
   rw [Subgroup.mem_centralizer_singleton_iff]
   rw [ha] at huo

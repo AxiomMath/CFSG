@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsKinds
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndDefs
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 
 public section
 
@@ -25,12 +27,6 @@ theorem stdSL_one_eq (A : GL (Fin n) F) (ε : ℕ) :
     stdSL n F A 1 ε = CatalogueBHigherLinearAction.slConjugation n F A *
       CatalogueBGraphForm.slGraphAut n F ^ ε := by
   rw [stdSL_eq, map_one, mul_one]
-
-theorem slGraph_mul_slConjugation (A : GL (Fin n) F) :
-    CatalogueBGraphForm.slGraphAut n F * CatalogueBHigherLinearAction.slConjugation n F A =
-      CatalogueBHigherLinearAction.slConjugation n F (GeneralLinearGroup.inverseTranspose A) *
-        CatalogueBGraphForm.slGraphAut n F := by
-  rw [← slGraph_mul_slConjugation_mul_slGraph, mul_assoc, slGraph_mul_slGraph, mul_one]
 
 variable (n F) in
 @[expose] def linAut : Subgroup (MulAut SL(n, F)) where
@@ -108,21 +104,6 @@ theorem field_eq_of_stdSL_eq (hn : 3 ≤ n) {A B : GL (Fin n) F} {σ τ : F ≃+
   (ProjectivePlane.standard_form_unique hn hε hη
     (by rw [← descendAut_stdSL, ← descendAut_stdSL, h])).1
 
-omit [Finite F] in
-theorem eq_sq_of_ne_one (hF : Nat.card F = 4) {σ : F ≃+* F} (hσ : σ ≠ 1) :
-    ∀ c, σ c = c ^ 2 := by
-  obtain ⟨φ, hφ, hord, hzp, -⟩ := finite_field_automorphism_fixed_field_cardinality
-    (F := F) Nat.prime_two (n := 2) (by norm_num) (by rw [hF]; norm_num)
-  have hσmem : σ ∈ zpowers φ := hzp ▸ mem_top σ
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hσmem
-  rw [← zpow_mod_orderOf, hord] at hσ ⊢
-  simp only [Nat.cast_ofNat] at hσ ⊢
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · rw [h, zpow_zero] at hσ
-    exact absurd rfl hσ
-  · intro c
-    rw [h, zpow_one, hφ]
-
 end Field
 
 section Acts
@@ -160,7 +141,7 @@ variable (ψ : SL(n, F) →* K) in
 
 theorem Acts.eq (hn : 3 ≤ n) {ψ : SL(n, F) →* K} (hker : ψ.ker ≤ center SL(n, F)) {y : G}
     {β β' : MulAut SL(n, F)} (h : Acts ψ y β) (h' : Acts ψ y β') : β = β' := by
-  have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F) hn
+  have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := F) hn
   have hfg := eq_of_inv_mul_mem_center β.toMonoidHom β'.toMonoidHom fun x => by
     apply hker
     rw [MonoidHom.mem_ker, map_mul, map_inv]

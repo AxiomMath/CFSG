@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6Classify
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofGLS3Split
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -17,7 +20,7 @@ variable {S : Type} [Group S] [Finite S] {σ : MulAut S} {D : Subgroup ↥(fixed
 omit [Finite S] in
 theorem A6Hyp.card_D (h : A6Hyp σ D) : Nat.card ↥D = 360 := by
   obtain ⟨-, ⟨e⟩, -⟩ := h
-  rw [Nat.card_congr e.toEquiv, a6sq_card]
+  rw [Nat.card_congr e.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 omit [Finite S] in
 theorem A6Hyp.dvd (h : A6Hyp σ D) : 360 ∣ Nat.card (fixedSubgroup σ) := by
@@ -60,21 +63,21 @@ theorem A6Hyp.not_solvable (h : A6Hyp σ D) : ¬ Group.IsSolvable ↥(fixedSubgr
   have h1 : Group.IsSolvable ↥D := Group.isSolvable_of_isSolvable_injective D.subtype_injective
   have h2 : Group.IsSolvable (alternatingGroup (Fin 6)) :=
     Group.isSolvable_of_isSolvable_injective (f := e.symm.toMonoidHom) e.symm.injective
-  have := a6sq_simple
-  obtain ⟨a, b, hab⟩ := a6sq_nonab
+  have := isSimpleGroup_alt6
+  obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
   exact hab ((IsSimpleGroup.comm_iff_isSolvable.2 h2) a b)
 
 omit [Finite S] in
 theorem A6Hyp.component (h : A6Hyp σ D) :
     IsComponent D ∧ Nonempty (↥D ⧸ center ↥D ≃* alternatingGroup (Fin 6)) := by
   obtain ⟨hDn, ⟨eD⟩, -⟩ := h
-  have := a6sq_simple
+  have := isSimpleGroup_alt6
   have hq : CFSG.IsQuasisimple ↥D :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eD.symm
-      (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup a6sq_nonab).1
+      (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian).1
   refine ⟨⟨hq, Subgroup.Normal.isSubnormal hDn⟩, ⟨?_⟩⟩
   exact (quotientCenterEquiv eD).trans
-    ((QuotientGroup.quotientMulEquivOfEq a6sq_center).trans QuotientGroup.quotientBot)
+    ((QuotientGroup.quotientMulEquivOfEq center_alternatingGroup_six).trans QuotientGroup.quotientBot)
 
 omit [Finite S] in
 theorem A6Hyp.char_three (h : A6Hyp σ D) (hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasInput)

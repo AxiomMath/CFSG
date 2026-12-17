@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SingerKernelAction
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SingerKernelScalar
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SingerProjectiveBlocks
+import Mathlib.Algebra.Group.Pointwise.Set.Card
 
 public noncomputable section
 

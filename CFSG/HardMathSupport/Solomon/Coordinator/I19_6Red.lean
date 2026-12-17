@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAl
 public import CFSG.Adapters.LinearCatalog
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Families
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 

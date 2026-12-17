@@ -187,9 +187,6 @@ theorem coordEquiv_mk (m : ↥(FFModel.altDn n).sec) :
     C.coordEquiv (Additive.ofMul (QuotientGroup.mk m : (FFModel.altDn n).Sec)) =
       C.proj (secVec m) := rfl
 
-theorem permAct_allOnes (σ : Perm (Fin n)) : G6.permAct n σ (G6.allOnes n) = G6.allOnes n :=
-  rfl
-
 variable {Γ : Type*} [Group Γ] {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
 
 theorem intertwiner_of_witness {ρ : Representation (ZMod 2) Γ W}
@@ -218,7 +215,7 @@ theorem witness_of_intertwiner {ρ : Representation (ZMod 2) Γ W}
     obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
     have e : G6.permAct n g.1 (G6.allOnes n ^ z) = G6.allOnes n ^ z :=
       (map_zpow (G6.permAct n g.1) (G6.allOnes n) z).trans
-        (congrArg (· ^ z) (permAct_allOnes g.1))
+        (congrArg (· ^ z) (LocalAnalysis.UniquenessCase.PartTwo.s1614_permAct_allOnes g.1))
     exact (congrArg (· ∈ Subgroup.zpowers (G6.allOnes n)) e).mpr (Subgroup.zpow_mem_zpowers _ _)
   · intro γ w m hm hw
     apply C.coordEquiv.injective

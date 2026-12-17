@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.OverSylowHeBBase
 import all CFSG.Quasithin.H13.OverSylowHeBBase
 
 public import Certificates.Certificate589204
+import Certificates.Kernel.He7030.HeB
 
 public section
 
@@ -13,14 +14,10 @@ namespace CFSG.Quasithin.H13.LocDbl.OverHe
 open CFSG.Blueprint CFSG.QuasithinUnique
 open CFSG.Sporadic.He (J a b card_J heEquivJ)
 
-theorem heSubO2_J :
-    ∀ U : Subgroup J, Nat.card U = 2 ^ 10 * 3 ^ 2 → SubO2Prop (2 ^ 6 * 3) U :=
-  Certificates.certificate589204
-
 theorem heSubO2_He :
     ∀ U : Subgroup CFSG.Blueprint.NativeSporadic.He, Nat.card U = 2 ^ 10 * 3 ^ 2 →
       SubO2Prop (2 ^ 6 * 3) U := by
-  have key := SubO2Prop.of_equiv_card (Q := CFSG.Blueprint.NativeSporadic.He) (B := ↥J) heSubO2_J
+  have key := SubO2Prop.of_equiv_card (Q := CFSG.Blueprint.NativeSporadic.He) (B := ↥J) KD.He7030.heSubO2_JK
     heEquivJ
   exact key
 

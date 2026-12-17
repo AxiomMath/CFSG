@@ -39,7 +39,7 @@ theorem i19s_balanced_of_onePair {name : TauCeti.SporadicName} {p : ℕ} (hp : p
     {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S) (hnab : ∃ a b : S, a * b ≠ b * a)
     (he : Nonempty (S ≃* (TauCeti.CFSGIndex.sporadic name).Group)) :
     IsLocallyBalancedAbs p 2 S := by
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := b3Lie_center_eq_bot hnab
   obtain ⟨h1, h2⟩ := hpair
   have he' : Nonempty (S ≃* NativeSporadic.Carrier name) := ⟨he.some.trans hbr.some.symm⟩
   have := hS

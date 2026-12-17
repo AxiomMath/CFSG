@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A727k
 public import CFSG.Quasithin.Background.D2Thirteen
 public import CFSG.Quasithin.Background.D2Misc
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -94,16 +95,6 @@ theorem conj_eq_or_inv {M : Type*} [Group M] {g c : M} (hc3 : c ^ 3 = 1) (hc1 : 
     refine Or.inr ?_
     rw [← hk]
     exact eq_inv_of_mul_eq_one_left (by rw [← pow_three', hc3])
-
-theorem ne_inv_of_three {M : Type*} [Group M] {c : M} (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1) :
-    c ≠ c⁻¹ := by
-  intro h
-  apply hc1
-  have hcc : c * c = 1 := by
-    calc c * c = c * c⁻¹ := by rw [← h]
-      _ = 1 := mul_inv_cancel c
-  calc c = c ^ 3 * (c * c)⁻¹ := by group
-    _ = 1 := by rw [hc3, hcc, inv_one, one_mul]
 
 theorem mul_comm_of_same {a a' c : MulAut W} (ha : a * c * a⁻¹ = c ∨ a * c * a⁻¹ = c⁻¹)
     (ha' : a' * c * a'⁻¹ = c ∨ a' * c * a'⁻¹ = c⁻¹) (hc : c ≠ c⁻¹)

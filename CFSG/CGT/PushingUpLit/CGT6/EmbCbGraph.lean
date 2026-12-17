@@ -4,44 +4,13 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import Mathlib.GroupTheory.IsPerfect
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.CGT6
 
 open Equiv
-
-private theorem cbo_exists_comm_involutions (m : ℕ) (hm : 6 ≤ m) :
-    ∃ a₁ a₂ : alternatingGroup (Fin m), a₁ ^ 2 = 1 ∧ a₂ ^ 2 = 1 ∧ a₁ ≠ 1 ∧ a₂ ≠ 1 ∧
-      a₁ ≠ a₂ ∧ a₁ * a₂ = a₂ * a₁ := by
-  classical
-  let f : Fin 6 ≃ Set.range (Fin.castLEEmb hm) :=
-    Equiv.ofInjective (Fin.castLEEmb hm) (Fin.castLEEmb hm).injective
-  let Φ : Perm (Fin 6) →* Perm (Fin m) := Equiv.Perm.extendDomainHom f
-  have hΦ : Function.Injective Φ := Equiv.Perm.extendDomainHom_injective f
-  have hsign : ∀ σ : Perm (Fin 6), Perm.sign (Φ σ) = Perm.sign σ := fun σ =>
-    Equiv.Perm.sign_extendDomain σ f
-  let σ₁ : Perm (Fin 6) := swap 0 1 * swap 2 3
-  let σ₂ : Perm (Fin 6) := swap 0 1 * swap 4 5
-  have hs₁ : Perm.sign σ₁ = 1 := by
-    rw [map_mul, Perm.sign_swap (by decide), Perm.sign_swap (by decide)]; decide
-  have hs₂ : Perm.sign σ₂ = 1 := by
-    rw [map_mul, Perm.sign_swap (by decide), Perm.sign_swap (by decide)]; decide
-  have m₁ : Φ σ₁ ∈ alternatingGroup (Fin m) := Perm.mem_alternatingGroup.2 ((hsign σ₁).trans hs₁)
-  have m₂ : Φ σ₂ ∈ alternatingGroup (Fin m) := Perm.mem_alternatingGroup.2 ((hsign σ₂).trans hs₂)
-  have c₁ : σ₁ ^ 2 = 1 := by decide
-  have c₂ : σ₂ ^ 2 = 1 := by decide
-  have c₃ : σ₁ ≠ 1 := by decide
-  have c₄ : σ₂ ≠ 1 := by decide
-  have c₅ : σ₁ ≠ σ₂ := by decide
-  have c₆ : σ₁ * σ₂ = σ₂ * σ₁ := by decide
-  refine ⟨⟨Φ σ₁, m₁⟩, ⟨Φ σ₂, m₂⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact Subtype.ext (by show Φ σ₁ ^ 2 = 1; rw [← map_pow, c₁, map_one])
-  · exact Subtype.ext (by show Φ σ₂ ^ 2 = 1; rw [← map_pow, c₂, map_one])
-  · exact fun h => c₃ (hΦ ((congrArg Subtype.val h).trans (map_one Φ).symm))
-  · exact fun h => c₄ (hΦ ((congrArg Subtype.val h).trans (map_one Φ).symm))
-  · exact fun h => c₅ (hΦ (congrArg Subtype.val h))
-  · exact Subtype.ext (by simp only [Subgroup.coe_mul]; rw [← map_mul, ← map_mul, c₆])
 
 private theorem cbo_five_le_card {m : ℕ} (hm : 5 ≤ m) : 5 ≤ Nat.card (Fin m) := by
   rw [Nat.card_eq_fintype_card, Fintype.card_fin]
@@ -116,7 +85,7 @@ theorem cbo_eq_of_normalizes {Γ : Type*} [Group Γ] {m : ℕ} (hm : 7 ≤ m)
   ·
     exfalso
     have hinj : Function.Injective ψ := (MonoidHom.ker_eq_bot_iff ψ).mp hker
-    obtain ⟨a₁, a₂, ha1, ha2, ha1n, ha2n, ha12, hac⟩ := cbo_exists_comm_involutions m (by omega)
+    obtain ⟨a₁, a₂, ha1, ha2, ha1n, ha2n, ha12, hac⟩ := cbp_exists_comm_involutions m (by omega)
     have hmem : ∀ s, ψ s ∈ Gr := fun s => by
       rw [hψ]
       exact Gr.mul_mem (Gr.inv_mem (hY₁ (Z (e₂.symm s)).2)) (hY₂ (e₂.symm s).2)

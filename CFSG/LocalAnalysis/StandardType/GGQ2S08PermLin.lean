@@ -245,7 +245,6 @@ theorem TestHyp.exists_sorted [NeZero n] {W A M : Subgroup (Vn n ≃ₗ[ZMod 3] 
   let f : ZMod 3 → ZMod 3 := f0
   have hσ : σ.symm = τ := by
     dsimp [σ]
-    exact Equiv.symm_symm τ
   have hc_eq : c0 ∘ σ.symm = c := by
     funext i
     rw [hσ]

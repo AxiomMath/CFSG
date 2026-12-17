@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1AutModel
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1CheckSpecA
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1CheckSpecB
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1Facts
+import CFSG.Mathlib.Basic.Finite.Defs
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,10 +50,6 @@ inductive RepFacts (A₀ Aut : Subgroup (Equiv.Perm (Fin n))) (t : Equiv.Perm (F
       (hconfig : ∀ v ∈ Aut, orderOf v = 2 → v * t = t * v →
         (∃ l ∈ L, orderOf l = 2 ∧ orderOf (v * l) = 8) → A6Normal A₀ v) :
       RepFacts A₀ Aut t
-
-theorem orderOf_conj_inv {G : Type*} [Group G] (g x : G) : orderOf (g⁻¹ * x * g) = orderOf x := by
-  have e : g⁻¹ * x * g = MulAut.conj g⁻¹ x := by simp
-  rw [e, MulEquiv.orderOf_eq]
 
 theorem inf_centralizer_conj_of_mem_normalizer {G : Type*} [Group G] (H : Subgroup G) {d : G}
     (hd : d ∈ normalizer (H : Set G)) (v : G) :
@@ -164,24 +163,6 @@ theorem nonempty_equiv_alternating_six_of_card {x₁ x₂ : Equiv.Perm (Fin n)}
       decide
   exact ⟨e₁.symm.trans (e₂.trans (MulEquiv.subgroupCongr hA6))⟩
 
-theorem isPGroup_zpowers_of_orderOf {G : Type*} [Group G] {x : G} (hx : orderOf x = 2) :
-    IsPGroup 2 (zpowers x) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
-
-theorem exists_conj_mem_of_le {G : Type*} [Group G] [Finite G] {H S : Subgroup G} (hSH : S ≤ H)
-    (hS : Nat.card S = 2 ^ (Nat.card H).factorization 2) {x : G} (hxH : x ∈ H)
-    (hx : orderOf x = 2) : ∃ d ∈ H, d⁻¹ * x * d ∈ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS' : Nat.card (S.subgroupOf H) = 2 ^ (Nat.card H).factorization 2 := by
-    rw [← hS]
-    exact Nat.card_congr (subgroupOfEquivOfLe hSH).toEquiv
-  have hx' : orderOf (⟨x, hxH⟩ : H) = 2 := by rw [Subgroup.orderOf_mk, hx]
-  obtain ⟨d, hd⟩ := CFSG.KC.OrbGroup.exists_conj_mem_of_card (S.subgroupOf H) hS'
-    (isPGroup_zpowers_of_orderOf hx')
-  refine ⟨d, d.2, ?_⟩
-  rw [mem_subgroupOf] at hd
-  simpa using hd
-
 theorem cover_of_sylow {A₀ : Subgroup (Equiv.Perm (Fin n))} {U : Equiv.Perm (Fin n)}
     (hU : U ∈ normalizer (A₀ : Set (Equiv.Perm (Fin n)))) {reps : Set (Equiv.Perm (Fin n))}
     {S : Subgroup (Equiv.Perm (Fin n))} (hSH : S ≤ A₀ ⊔ zpowers U)
@@ -218,7 +199,7 @@ theorem cover_of_sylow {A₀ : Subgroup (Equiv.Perm (Fin n))} {U : Equiv.Perm (F
       exact ha _ (hb y hy)
     | inv a _ ha =>
       intro y hy
-      obtain ⟨z, hz, e⟩ := CFSG.KC.OrbGroup.surj_of_mapsTo (fun z => a * z * a⁻¹)
+      obtain ⟨z, hz, e⟩ := surj_of_mapsTo (fun z => a * z * a⁻¹)
         (fun u v e => by simpa using e) ha y hy
       have e2 : a⁻¹ * y * a⁻¹⁻¹ = z := by
         rw [← e]
@@ -266,7 +247,7 @@ theorem config_of_sylow {A₀ L : Subgroup (Equiv.Perm (Fin n))} {t w : Equiv.Pe
       exact mul_mem (mem_centralizer_singleton_iff.mpr hvt) (inv_mem hwc)
     have : v = v * w⁻¹ * w := by group
     rw [this]
-    exact mul_mem (mem_sup_left hvwC) (mem_sup_right (mem_zpowers w))
+    exact mul_mem (Subgroup.mem_sup_left hvwC) (Subgroup.mem_sup_right (mem_zpowers w))
   obtain ⟨d, hd, hdT⟩ := exists_conj_mem_of_le hTD hTcard hvD hv2
   have hdA := hDN hd
   have hvA : v ∈ A₀ ↔ w ∈ A₀ := by
@@ -344,7 +325,7 @@ theorem p1ModelFacts_of_facts {P : Type} [Group P] (M : AutModel P n)
       exact ((M.fixed_iff α y).mp (hLα y hy)).symm
     have hL'N : A₀ ⊓ centralizer ({τ} : Set (Equiv.Perm (Fin n))) ≤
         normalizer (L' : Set (Equiv.Perm (Fin n))) := by
-      refine Sol76.le_normalizer_of_forall_conj_mem ?_
+      refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem ?_
       rintro c hc _ ⟨y, hy, rfl⟩
       obtain ⟨hcA, hcτ⟩ := mem_inf.mp hc
       rw [← hrange] at hcA

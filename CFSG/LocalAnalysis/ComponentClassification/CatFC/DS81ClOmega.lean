@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.DS81ClCore
 public import CFSG.ClassicalGroups.Orthogonal.Simple
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalHighWitt
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentDS81Basic
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -37,30 +40,6 @@ theorem gram_facts (Q : QuadraticForm K (ι → K))
       rw [← Matrix.toBilin'_apply', hB, QuadraticMap.polarBilin_apply_apply]
     rw [h1, QuadraticMap.polar]
     ring
-
-theorem quad_mulVec_of_mem_closure {Q₀ : (ι → K) → K} {A : GL ι K}
-    (hA : A ∈ Subgroup.closure {A : GL ι K | ∀ v, Q₀ ((A : Matrix ι ι K) *ᵥ v) = Q₀ v})
-    (v : ι → K) : Q₀ ((A : Matrix ι ι K) *ᵥ v) = Q₀ v := by
-  induction hA using Subgroup.closure_induction generalizing v with
-  | mem A hA => exact hA v
-  | one => simp
-  | mul A B _ _ hA hB => rw [Units.val_mul, ← mulVec_mulVec, hA, hB]
-  | inv A _ hA =>
-    have h1 := hA (((A⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ v)
-    rw [mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mulVec] at h1
-    exact h1.symm
-
-theorem quad_mulVec_of_mem_statedOmega {Q₀ : (ι → K) → K} {A : GL ι K}
-    (hA : A ∈ StatedOmega Q₀) (v : ι → K) : Q₀ ((A : Matrix ι ι K) *ᵥ v) = Q₀ v := by
-  have hle : StatedOmega Q₀ ≤
-      Subgroup.closure {A : GL ι K | ∀ v, Q₀ ((A : Matrix ι ι K) *ᵥ v) = Q₀ v} := by
-    refine Subgroup.commutator_le.2 ?_
-    intro a ha b hb
-    rw [commutatorElement_def]
-    exact (Subgroup.closure _).mul_mem ((Subgroup.closure _).mul_mem
-      ((Subgroup.closure _).mul_mem ha hb) ((Subgroup.closure _).inv_mem ha))
-      ((Subgroup.closure _).inv_mem hb)
-  exact quad_mulVec_of_mem_closure (hle hA) v
 
 theorem mem_statedOmega_of_odd_order [Finite K] {Q : QuadraticForm K (ι → K)}
     {Q₀ : (ι → K) → K} (hQ : ⇑Q = Q₀) (hnd : (QuadraticMap.polarBilin Q).Nondegenerate)
@@ -97,7 +76,7 @@ theorem eightynine_dvd_card_centralizer [Finite K] [CharP K 2] {Q : QuadraticFor
     rwa [hτ] at this
   obtain ⟨yh, b, hyb, hy1, hc⟩ := exists_commuting_pow_lift th hτ2 h23
   set g : Matrix ι ι K := (((yh : StatedOmega Q₀) : GL ι K) : Matrix ι ι K) with hg
-  have hgQ : ∀ v, Q₀ (g *ᵥ v) = Q₀ v := quad_mulVec_of_mem_statedOmega yh.2
+  have hgQ : ∀ v, Q₀ (g *ᵥ v) = Q₀ v := LieType.Steinberg.preserves_of_mem_statedOmega yh.2
   have hgb : g ^ (23 ^ b) = 1 := (pow_eq_one_iff_matrix yh _).mp hyb
   have hg1 : g ≠ 1 := by
     intro h
@@ -126,9 +105,9 @@ theorem eightynine_dvd_card_centralizer [Finite K] [CharP K 2] {Q : QuadraticFor
   have hzh89 : zh ^ 89 = 1 := (pow_eq_one_iff_matrix zh 89).mpr (by rw [hzh]; exact hz89)
   have hzM : (zM.map (RingHom.id K))ᵀ * M * zM = M := by
     rw [show zM.map (RingHom.id K) = zM from Matrix.map_id' zM]
-    apply ClCore.eq_of_dotProduct_mulVec
+    apply matrix_eq_of_dotProduct
     intro x y
-    rw [← ClCore.dotProduct_mulVec_conj]
+    rw [← dotProduct_conj]
     have h1 := hpolar0 (zM *ᵥ x) (zM *ᵥ y)
     have h2 := hpolar0 x y
     rw [← Matrix.mulVec_add, hzQ, hzQ, hzQ] at h1
@@ -159,7 +138,7 @@ theorem lie23To89_pomegaPlus {X : Type} [Group X] [Finite X] {n f : ℕ}
     (by rw [← Nat.card_eq_fintype_card]; exact hcard)
   obtain ⟨hnd, hT⟩ := CFSG.ClassicalGroups.Orthogonal.regular_quadPlus (K := K) (n := n)
     (by omega)
-  rw [card_centralizer_eq φ τ] at h23 ⊢
+  rw [card_centralizer_congr φ τ] at h23 ⊢
   exact eightynine_dvd_card_centralizer (CFSG.LieType.Universal.Spin.coe_quadPlus n K) hnd hT
     (φ τ) (by rw [MulEquiv.orderOf_eq]; exact hτ) h23
 
@@ -173,7 +152,7 @@ theorem lie23To89_pomegaMinus {X : Type} [Group X] [Finite X] {n f : ℕ}
   have : CharP K 2 := charP_of_card_eq_prime_pow (p := 2) (f := f)
     (by rw [← Nat.card_eq_fintype_card]; exact hcard)
   obtain ⟨hnd, hT⟩ := CFSG.ClassicalGroups.Orthogonal.regular_quadMinus (K := K) (n := n) hn hirr
-  rw [card_centralizer_eq φ τ] at h23 ⊢
+  rw [card_centralizer_congr φ τ] at h23 ⊢
   exact eightynine_dvd_card_centralizer (CFSG.LieType.Universal.Spin.coe_quadMinus n K b c) hnd hT
     (φ τ) (by rw [MulEquiv.orderOf_eq]; exact hτ) h23
 

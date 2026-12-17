@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.RootSubgroupClosure
 public import CFSG.Timmesfeld.RankOne.Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,7 +35,7 @@ theorem map_conj_rootGroup_eq_iff [Finite G] (hclass : ∃ d₀ : G, D = {g | Is
     have hmem : a * b * a⁻¹ ∈ rootSet D (b * a * b⁻¹) := h ▸ mem_rootSet_self haba
     have hc := commute_of_mem_rootSet hbab (mem_rootSet_self hbab) hmem
     have h6 : (b * a) ^ 6 = 1 := by
-      have := (commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hbab)
+      have := (commute_iff_sq_eq_one (hD.mul_self_eq_one hbab)
         (hD.mul_self_eq_one haba)).1 hc
       rw [hainv, hbinv] at this
       rw [← this, show b * a * b * (a * b * a) = (b * a) ^ 3 by simp [pow_succ, mul_assoc],
@@ -76,10 +77,6 @@ theorem map_conj_subgroupOf {H X : Subgroup G} (x : X) :
       rw [this]
       exact X.mul_mem (X.mul_mem (X.inv_mem x.2) y.2) x.2
     exact ⟨⟨h, hhX⟩, hh, Subtype.ext (by simpa using hy)⟩
-
-theorem card_subgroupOf_of_le {H X : Subgroup G} (h : H ≤ X) :
-    Nat.card (H.subgroupOf X) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 variable [Finite G]
 
@@ -149,7 +146,7 @@ theorem exists_mulEquiv_SL2_of_moufang {G : Type} [Group G] [Finite G] {D : Set 
           ((rootGroup D c).subgroupOf (rootGroup D d ⊔ rootGroup D c)).map φ.toMonoidHom =
             lowerUnipotent (GaloisField 2 n) := by
   have h := isElemAbRankOne_of_moufang hclass hD hrc hd hcD hdc hodd hM hM'
-  have hcard := card_subgroupOf_of_le (le_sup_left : rootGroup D d ≤ rootGroup D d ⊔ rootGroup D c)
+  have hcard := natCard_subgroupOf_eq_natCard_of_le (le_sup_left : rootGroup D d ≤ rootGroup D d ⊔ rootGroup D c)
   rw [← hcard] at hq ⊢
   exact rankOne_mulEquiv_SL2 h hq
 
@@ -162,7 +159,7 @@ theorem card_sup_rootGroup_eq_six_of_moufang {G : Type} [Group G] [Finite G] {D 
     (hq : Nat.card (rootGroup D d) = 2) :
     Nat.card ↥(rootGroup D d ⊔ rootGroup D c) = 6 := by
   have h := isElemAbRankOne_of_moufang hclass hD hrc hd hcD hdc hodd hM hM'
-  have hcard := card_subgroupOf_of_le (le_sup_left : rootGroup D d ≤ rootGroup D d ⊔ rootGroup D c)
+  have hcard := natCard_subgroupOf_eq_natCard_of_le (le_sup_left : rootGroup D d ≤ rootGroup D d ⊔ rootGroup D c)
   exact rankOne_two h (hcard.trans hq)
 
 end CFSG.Timmesfeld

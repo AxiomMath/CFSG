@@ -57,7 +57,7 @@ theorem ZDSetup.prop74_of_centralizer_le (S : ZDSetup X Z M) (hL73 : Lemma73Stmt
       have := (Subgroup.mem_normalizer_iff.mp hu'P k).mp hkP
       rw [inv_inv] at this
       exact hP.le this
-    have hzMinv : conjugate M z⁻¹ = M := conjugate_eq_iff_mem_normalizer.mpr hz'MN
+    have hzMinv : conjugate M z⁻¹ = M := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hz'MN
     have hMu : conjugate M u = conjugate β z := by
       rw [hu, conjugate_mul_mul, hzMinv, htβ]
     refine ⟨t, htZ, htβ, h2, ?_, u, ?_, ?_⟩
@@ -71,15 +71,15 @@ theorem ZDSetup.prop74_of_centralizer_le (S : ZDSetup X Z M) (hL73 : Lemma73Stmt
         calc k * (u * x * u⁻¹) = u * ((u⁻¹ * k * u) * x) * u⁻¹ := by group
           _ = u * (x * (u⁻¹ * k * u)) * u⁻¹ := by rw [hcomm]
           _ = (u * x * u⁻¹) * k := by group
-      have hxMu : x ∈ conjugate M u := mem_conjugate_iff.mpr (hC hxu)
+      have hxMu : x ∈ conjugate M u := Bender.mem_conjugate_iff_mul_inv.mpr (hC hxu)
       rw [hMu] at hxMu
       exact ⟨⟨hxM, hxβ⟩, hxMu⟩
     ·
       have hβt : conjugate β t = M := by
-        rw [← htβ, conjugate_conjugate, htt, conjugate_one]
+        rw [← htβ, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, htt, ComponentClassification.LiteratureLocal.conjugate_one']
       have e : z * u = t * z := by rw [hu]; group
-      have hzM' : conjugate M z = M := conjugate_eq_iff_mem_normalizer.mpr hzMN
-      rw [conjugate_conjugate, e, ← conjugate_conjugate, hβt, hzM']
+      have hzM' : conjugate M z = M := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hzMN
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, e, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hβt, hzM']
     ·
       refine h.mem_omegaFix_iff.mpr ⟨conjugate_mem_omega hβ.1 u, ?_⟩
       have hKβ : CFSG.OddInversion.invertedSet W z ⊆ (conjugate β u : Set X) := by
@@ -87,7 +87,7 @@ theorem ZDSetup.prop74_of_centralizer_le (S : ZDSetup X Z M) (hL73 : Lemma73Stmt
         have h1 := h2 ⟨k, hk, rfl⟩
         have h3 : u⁻¹ * k * u ∈ β := (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp h1).1).2
         rw [huinv] at h3
-        rw [SetLike.mem_coe, mem_conjugate_iff, huinv]
+        rw [SetLike.mem_coe, Bender.mem_conjugate_iff_mul_inv, huinv]
         exact h3
       calc W = Subgroup.closure (CFSG.OddInversion.invertedSet W z) :=
             (hcand.closure_invertedSet hZ).symm

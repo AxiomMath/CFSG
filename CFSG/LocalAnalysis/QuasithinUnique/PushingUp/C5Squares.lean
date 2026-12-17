@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Conj
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -38,44 +41,11 @@ theorem sqSub_eq_bot_iff {D : Subgroup G} : sqSub D = ⊥ ↔ ∀ d ∈ D, d ^ 2
     refine eq_bot_iff.mpr (sqSub_le_of_forall fun d hd => ?_)
     rw [h d hd]; exact Subgroup.one_mem _
 
-theorem comm_of_sq_eq_one {D : Subgroup G} (h : ∀ d ∈ D, d ^ 2 = 1) :
-    ∀ a ∈ D, ∀ b ∈ D, a * b = b * a := by
-  intro a ha b hb
-  have h1 : (a * b) ^ 2 = 1 := h _ (D.mul_mem ha hb)
-  have h2 : a ^ 2 = 1 := h a ha
-  have h3 : b ^ 2 = 1 := h b hb
-  have ha' : a⁻¹ = a := by
-    rw [inv_eq_iff_mul_eq_one, ← pow_two]; exact h2
-  have hb' : b⁻¹ = b := by
-    rw [inv_eq_iff_mul_eq_one, ← pow_two]; exact h3
-  have hab : (a * b)⁻¹ = a * b := by
-    rw [inv_eq_iff_mul_eq_one, ← pow_two]; exact h1
-  rw [mul_inv_rev, ha', hb'] at hab
-  exact hab.symm
-
-theorem le_normalizer_of_commute {U D : Subgroup G} (hc : ∀ u ∈ U, ∀ a ∈ D, u * a = a * u) :
-    U ≤ normalizer (D : Set G) := by
-  intro u hu
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : u * y * u⁻¹ = y := by rw [hc u hu y hy]; simp
-    rw [this]; exact hy
-  · intro hy
-    have h1 := hc u⁻¹ (inv_mem hu) _ hy
-    have h2 : y = u * y * u⁻¹ := by
-      have h3 : y * u⁻¹ = (u * y * u⁻¹) * u⁻¹ := by
-        have : u⁻¹ * (u * y * u⁻¹) = y * u⁻¹ := by simp [mul_assoc]
-        rw [← this]; exact h1
-      exact mul_right_cancel h3
-    rw [← h2] at hy; exact hy
-
 theorem sqSub_sup_eq {U D : Subgroup G} (hU2 : ∀ u ∈ U, u ^ 2 = 1)
     (hc : ∀ u ∈ U, ∀ a ∈ D, u * a = a * u) : sqSub (U ⊔ D) = sqSub D := by
   refine le_antisymm ?_ (sqSub_mono le_sup_right)
   refine sqSub_le_of_forall fun d hd => ?_
-  have hN := le_normalizer_of_commute hc
+  have hN := shift_le_normalizer_of_comm hc
   have hd' : d ∈ ((U ⊔ D : Subgroup G) : Set G) := hd
   rw [Subgroup.coe_mul_of_left_le_normalizer_right U D hN] at hd'
   obtain ⟨u, hu, a, ha, rfl⟩ := hd'
@@ -108,27 +78,6 @@ theorem conjSubgroup_sqSub (D : Subgroup G) (g : G) :
 theorem conjSubgroup_sqSub_of_mem_normalizer {D : Subgroup G} {g : G}
     (hg : g ∈ normalizer (D : Set G)) : conjSubgroup (sqSub D) g = sqSub D := by
   rw [conjSubgroup_sqSub, conjSubgroup_eq_self hg]
-
-theorem mem_normalizer_centralizer {K : Subgroup G} {g : G} (hg : g ∈ normalizer (K : Set G)) :
-    g ∈ normalizer ((centralizer (K : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro y
-  simp only [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hy k hk
-    have hk' : g⁻¹ * k * g ∈ K := by
-      have := (hg (g⁻¹ * k * g)).mpr (by simpa [mul_assoc] using hk)
-      exact this
-    have h := hy _ hk'
-    calc k * (g * y * g⁻¹) = g * ((g⁻¹ * k * g) * y) * g⁻¹ := by group
-      _ = g * (y * (g⁻¹ * k * g)) * g⁻¹ := by rw [h]
-      _ = (g * y * g⁻¹) * k := by group
-  · intro hy k hk
-    have hk' : g * k * g⁻¹ ∈ K := (hg k).mp hk
-    have h := hy _ hk'
-    calc k * y = g⁻¹ * ((g * k * g⁻¹) * (g * y * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * y * g⁻¹) * (g * k * g⁻¹)) * g := by rw [h]
-      _ = y * k := by group
 
 @[expose] def ElemAb2 (E : Subgroup G) : Prop :=
   (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) ∧ ∀ a ∈ E, a ^ 2 = 1
@@ -164,27 +113,12 @@ theorem ElemAb2.conjSubgroup {A : Subgroup G} (h : ElemAb2 A) (g : G) :
     have h3 : g * a ^ 2 * g⁻¹ = 1 := by rw [h2]; exact this
     simpa using h3
 
-theorem mem_sup_of_commute {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hN := le_normalizer_of_commute hAB
-  have hx' : x ∈ ((A ⊔ B : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A B hN] at hx'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
-theorem mem_sup_of_le_normalizer {A B : Subgroup G} (hAB : A ≤ normalizer (B : Set G)) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hx' : x ∈ ((A ⊔ B : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A B hAB] at hx'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
 theorem ElemAb2.sup {A B : Subgroup G} (hA : ElemAb2 A) (hB : ElemAb2 B)
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : ElemAb2 (A ⊔ B) := by
   have hxy : ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x := by
     intro x hx y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hAB hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := mem_sup_of_commute hAB hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB hx
+    obtain ⟨a', ha', b', hb', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB hy
     have h1 := hA.1 a ha a' ha'
     have h2 := hB.1 b hb b' hb'
     have h3 := hAB a ha b' hb'
@@ -197,7 +131,7 @@ theorem ElemAb2.sup {A B : Subgroup G} (hA : ElemAb2 A) (hB : ElemAb2 B)
       _ = a' * (b' * a) * b := by rw [h3]
       _ = a' * b' * (a * b) := by simp [mul_assoc]
   refine ⟨hxy, fun x hx => ?_⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hAB hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB hx
   have e : (a * b) ^ 2 = a ^ 2 * b ^ 2 := by
     have h1 : b * a = a * b := (hAB a ha b hb).symm
     calc (a * b) ^ 2 = a * (b * a) * b := by simp [pow_two, mul_assoc]

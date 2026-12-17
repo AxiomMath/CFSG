@@ -120,8 +120,8 @@ theorem propagate [Finite G] (hd : RefFacts.ElemData p E) (hX : Nat.card (reflec
       omega
   have h1 : orderOf (t * (x * t * x⁻¹)) = 1 :=
     Nat.eq_one_of_dvd_one (hcop ▸ Nat.dvd_gcd hord hord48)
-  have htt : t * t = 1 := RefFacts.mul_self_eq_one ht
-  have hxx : x * x = 1 := RefFacts.mul_self_eq_one hx
+  have htt : t * t = 1 := S15K.ReflCtx.mul_self_eq_one_of ht
+  have hxx : x * x = 1 := S15K.ReflCtx.mul_self_eq_one_of hx
   have h2 : t * (x * t * x⁻¹) = 1 := orderOf_eq_one_iff.mp h1
   apply hnc
   have h3 : x * t * x⁻¹ = t := by
@@ -236,7 +236,7 @@ theorem Jc_irreducible (hGA : CFSG.Open.GriessAllModelsStatement)
   have ht4 : g₀ * a' * g₀⁻¹ ∈ clsOf p E a :=
     ⟨g₀ * h₁, Subgroup.mul_mem _ hg₀X hh₁X, by rw [← hh₁]; group⟩
   have hEB : E ≤ B :=
-    E_le_of_lines hd hcE (RefFacts.mul_self_eq_one ha.1) (RefFacts.mul_self_eq_one ha'.1) hcomm
+    E_le_of_lines hd hcE (S15K.ReflCtx.mul_self_eq_one_of ha.1) (S15K.ReflCtx.mul_self_eq_one_of ha'.1) hcomm
       (hucen b hbL) (hfixc b hbL hcE) hfixu hg₀W hg₀ H.hmov (hlines a (mem_clsOf_self p E a))
       (hlines a' ha'cls) (hlines _ ht3) (hlines _ ht4)
   exact le_antisymm hEB hBE |>.symm

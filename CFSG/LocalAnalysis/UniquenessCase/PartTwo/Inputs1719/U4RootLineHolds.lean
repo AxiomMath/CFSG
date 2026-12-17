@@ -25,10 +25,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87U4SvDefs
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.TorusBound
 public import CFSG.LieType.SeitzGeneration.RegimesExcFamilies
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -63,21 +61,6 @@ theorem normalizerQuotient_equiv_hypTorus_u4 {n : ℕ} {K : Type} [Field K]
   obtain ⟨eN⟩ := normalizerQuotient_equiv_of_isSylowTwoOf (S := hypUnitriangular h 2 0)
     (S' := S) (MulEquiv.refl (hypSU h 2 0)) D.sylow hS
   exact ⟨eN.symm.trans eC⟩
-
-theorem levHom_hypSU_injective {n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 n K) :
-    Function.Injective (levHom h) := by
-  intro A B hAB
-  have hsub : (⟨levHom h A, levHom_range_le_parH h ⟨A, rfl⟩⟩ : parH h) =
-      ⟨levHom h B, levHom_range_le_parH h ⟨B, rfl⟩⟩ := Subtype.ext hAB
-  have hρ := congrArg (rhoF h) hsub
-  rw [rhoF_levHom h A, rhoF_levHom h B] at hρ
-  exact hρ
-
-theorem levHom_range_apply_ie1_ie1 {n : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData 2 n K) (A : Matrix.SpecialLinearGroup (Fin 2) h.fixedField) :
-    ((((levHom h A : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K)) ie1 ie1 = 1 := by
-  rw [coe_levHom]
-  simp [levMat_apply, ie1, ie2, if1, if2]
 
 theorem diagonal_mul_levMat_comm {K : Type} [Field K]
     (A : Matrix (Fin 2) (Fin 2) K) (e : Ix → K) (hm : e ie2 = e if2) :
@@ -313,7 +296,7 @@ theorem exists_rootLine_hypSU {n : ℕ} {K : Type} [Field K]
     rw [Subgroup.card_map_of_injective (MulAut.conj γ).injective, hB0card]
   let Y0 : Subgroup H := (levHom h).range
   have hY0_entry : ∀ A, (((levHom h A : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K) ie1 ie1 = 1 :=
-    levHom_range_apply_ie1_ie1 h
+    RankThreeTheoremC.SmallRankE3.FongLevi.lv_levHom_ie1 h
   have hB0_le_cent_Y0 : B0 ≤ Subgroup.centralizer (Y0 : Set H) := by
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
@@ -353,7 +336,7 @@ theorem exists_rootLine_hypSU {n : ℕ} {K : Type} [Field K]
       exact ⟨A, Subtype.ext rfl⟩
     have hRinj : Function.Injective eR := by
       intro A B hAB
-      exact levHom_hypSU_injective h (Subtype.ext_iff.mp hAB)
+      exact UC22.levHom_injective h (Subtype.ext_iff.mp hAB)
     let eSL : ↥Y0 ≃* Matrix.SpecialLinearGroup (Fin 2) h.fixedField :=
       (MulEquiv.ofBijective eR ⟨hRinj, hRsurj⟩).symm
     have hKcard : Fintype.card h.fixedField = 2 ^ n := by
@@ -461,7 +444,7 @@ theorem exists_rootLine_hypSU {n : ℕ} {K : Type} [Field K]
   let d2 : H := levHom h A
   have hd2_mem_Y0 : d2 ∈ Y0 := MonoidHom.mem_range.mpr ⟨A, rfl⟩
   have hd2order : orderOf d2 = p := by
-    rw [orderOf_injective (levHom h) (levHom_hypSU_injective h) A, hAorder]
+    rw [orderOf_injective (levHom h) (UC22.levHom_injective h) A, hAorder]
   have hd1_cent_Y0 : d1 ∈ Subgroup.centralizer (Y0 : Set H) := by
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
@@ -572,7 +555,7 @@ theorem k_U4RootLine_holds : K_U4RootLine := by
     have h1 : Y00.map e.toMonoidHom ≤
         (Subgroup.centralizer (B0 : Set (hypSU h 2 0))).map e.toMonoidHom :=
       Subgroup.map_mono hY00le
-    rw [← CFSG.GroupTheory.CoprimeTransport.centralizer_map_mulEquiv e B0] at h1
+    rw [← StandardSubgroupAPI.centralizer_map_mulEquiv e B0] at h1
     exact h1
   have hY0L2 : IsL2 ↥Y0 n := by
     let eY0 : ↥Y00 ≃* ↥Y0 :=

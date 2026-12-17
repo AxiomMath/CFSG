@@ -21,24 +21,6 @@ structure SelectedSL2Model {K : Type*} [Group K] (D : UniversalRootDatum K) (k :
 
 variable {K K' G : Type*} [Group K] [Group K'] [Group G]
 
-private lemma ker_conj_comp_le_center (ψ : K →* G) (hker : ψ.ker ≤ Subgroup.center K) (u : K) :
-    (ψ.comp (MulAut.conj u).toMonoidHom).ker ≤ Subgroup.center K := by
-  intro y hy
-  have hy1 : ψ ((MulAut.conj u) y) = 1 := MonoidHom.mem_ker.mp hy
-  have hy' : u * y * u⁻¹ ∈ Subgroup.center K := by
-    apply hker
-    rw [MonoidHom.mem_ker]
-    rw [MulAut.conj_apply] at hy1
-    exact hy1
-  rw [Subgroup.mem_center_iff] at hy' ⊢
-  intro z
-  have hcy : y = u⁻¹ * (u * y * u⁻¹) * u := by group
-  rw [hcy]
-  have hcu : u⁻¹ * (u * y * u⁻¹) * u = u * y * u⁻¹ := by
-    rw [mul_assoc, ← hy' u, ← mul_assoc, inv_mul_cancel, one_mul]
-  rw [hcu]
-  exact hy' z
-
 theorem torusClause_of_sl2Embedding
     {D : UniversalRootDatum K} {D' : UniversalRootDatum K'}
     {k k' : Type*} [Field k] [Finite k] [CharP k 2] [Field k'] [Finite k'] [CharP k' 2]
@@ -65,7 +47,7 @@ theorem torusClause_of_sl2Embedding
   have hS' : Φ₁.range = Φ'.range := hS
   intro h' hh'
   obtain ⟨c, hc⟩ := model'.scalar h' hh'
-  obtain ⟨ζ, hζ⟩ := PsiDiagChar.exists_sq_eq c
+  obtain ⟨ζ, hζ⟩ := SpinM.exists_sq_eq c
   have hζval : ((ζ : k') ^ 2) = (c : k') := by
     have h := congrArg (fun s : k'ˣ => (s : k')) hζ
     simpa using h

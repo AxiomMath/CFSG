@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16Aux
 public import CFSG.LocalAnalysis.QuasithinUnique.BenderBranchBasic
 public import CFSG.Quasithin.Background.Basic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,30 +16,6 @@ open CFSG.Open CFSG.Quasithin
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem normalizer_closure_of_forall [Finite G] {s : Set G} {x : G}
-    (hx : ∀ g ∈ s, x * g * x⁻¹ ∈ Subgroup.closure s) :
-    x ∈ Subgroup.normalizer (Subgroup.closure s : Set G) := by
-  apply Subgroup.mem_normalizer_fintype
-  intro n hn
-  induction hn using Subgroup.closure_induction with
-  | mem g hg => exact hx g hg
-  | one => simp
-  | mul a b _ _ ha hb =>
-      have : x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) := by group
-      rw [this]; exact Subgroup.mul_mem _ ha hb
-  | inv a _ ha =>
-      have : x * a⁻¹ * x⁻¹ = (x * a * x⁻¹)⁻¹ := by group
-      rw [this]; exact Subgroup.inv_mem _ ha
-
-theorem conjAct_apply' (V : Subgroup G) (g : Subgroup.normalizer (V : Set G)) (x : ↥V) :
-    ((conjAct V g x : ↥V) : G) = (g : G) * x * (g : G)⁻¹ := rfl
-
-theorem isPGroup_two_of_sq {E : Subgroup G} (h : ∀ x ∈ E, x ^ 2 = 1) : IsPGroup 2 E := by
-  intro x
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  simpa using h x.1 x.2
 
 theorem odd_orbit_card [Finite G] (N : Subgroup G) (t : G) (U : Subgroup G)
     (hUt : ∀ u ∈ U, u * t = t * u) (hU : ¬ 2 ∣ (U.subgroupOf N).index) :
@@ -68,41 +47,11 @@ theorem odd_orbit_card [Finite G] (N : Subgroup G) (t : G) (U : Subgroup G)
       _ = t := by group
   exact hU (hdvd.trans (Subgroup.index_dvd_of_le hle))
 
-theorem card_le_mul_of_cover [Finite G] {R C : Subgroup G} (hCR : C ≤ R) {n : ℕ} (g : Fin n → G)
-    (hg : ∀ i, g i ∈ R) (hcov : ∀ r ∈ R, ∃ i, ∃ c ∈ C, r = c * g i) :
-    Nat.card R ≤ n * Nat.card C := by
-  classical
-  have h1 := (C.subgroupOf R).index_mul_card
-  have hC : Nat.card (C.subgroupOf R) = Nat.card C :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCR).toEquiv
-  have hidx : (C.subgroupOf R).index ≤ n := by
-    rw [Subgroup.index]
-    have := Nat.card_le_card_of_surjective
-      (fun i : Fin n => (QuotientGroup.mk ⟨(g i)⁻¹, R.inv_mem (hg i)⟩ : R ⧸ C.subgroupOf R)) (by
-        intro q
-        obtain ⟨⟨r, hr⟩, rfl⟩ := QuotientGroup.mk_surjective q
-        obtain ⟨i, c, hc, hrc⟩ := hcov r⁻¹ (R.inv_mem hr)
-        refine ⟨i, ?_⟩
-        show (QuotientGroup.mk ⟨(g i)⁻¹, R.inv_mem (hg i)⟩ : R ⧸ C.subgroupOf R) =
-          QuotientGroup.mk ⟨r, hr⟩
-        rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-        show ((g i)⁻¹)⁻¹ * r ∈ C
-        have : r = (g i)⁻¹ * c⁻¹ := by
-          calc r = (r⁻¹)⁻¹ := by group
-            _ = (c * g i)⁻¹ := by rw [← hrc]
-            _ = (g i)⁻¹ * c⁻¹ := by group
-        rw [this]
-        simpa using C.inv_mem hc)
-    simpa using this
-  rw [hC] at h1
-  calc Nat.card R = (C.subgroupOf R).index * Nat.card C := h1.symm
-    _ ≤ n * Nat.card C := Nat.mul_le_mul_right _ hidx
-
 theorem twoPart_eq_sixteen {X : Subgroup G} {b : ℕ} (hb : ¬ 2 ∣ b)
     (hX : Nat.card X = 16 * b) : twoPart X = 16 := by
   unfold twoPart
   have h16 : 16 * b = 2 ^ 4 * b := by norm_num
-  rw [hX, h16, factorization_two_pow_mul hb]
+  rw [hX, h16, factorization_two_pow_mul_of_not_dvd hb]
   norm_num
 
 theorem exists_elemAbelian_sup_zpowers [Finite G] {p : ℕ} (hp : p.Prime) {E : Subgroup G}
@@ -145,7 +94,7 @@ theorem exists_elemAbelian_sup_zpowers [Finite G] {p : ℕ} (hp : p.Prime) {E : 
     exact (Subgroup.zpowers_le.mpr hyE) this
   have hmem : ∀ x : G, x ∈ E ⊔ Subgroup.zpowers c ↔
       ∃ u ∈ E, ∃ v ∈ Subgroup.zpowers c, u * v = x := fun x =>
-    BenderBranch.mem_sup_iff_of_commute hc
+    mem_sup_iff_of_comm hc
   have hcomA : ∀ u u' : G, u ∈ E → u' ∈ E → u * u' = u' * u := by
     intro u u' hu hu'
     have := hE.1
@@ -171,7 +120,7 @@ theorem exists_elemAbelian_sup_zpowers [Finite G] {p : ℕ} (hp : p.Prime) {E : 
     obtain ⟨u, hu, v, hv, rfl⟩ := (hmem x).mp hx
     have hcuv : Commute u v := hc u hu v hv
     rw [hcuv.mul_pow, hE.2 u hu, hpowB v hv, one_mul]
-  · rw [BenderBranch.card_sup_of_commute_of_inf_eq_bot hc hinf, hEcard, hzc, pow_succ]
+  · rw [reduce_card_sup hc hinf, hEcard, hzc, pow_succ]
 
 end Generic
 

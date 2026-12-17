@@ -11,6 +11,9 @@ import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorSupLeOfCommutatorLeAndNormalize
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.RankThree.PartOne.S11d.OutCentral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -164,7 +167,7 @@ theorem exists_sylowThreeData (c : Ctx812 G) (h812 : ¬ QuasisimpleModOTwo c.L)
           (Subgroup.mem_subgroupOf.mpr ha)
       rw [hker, one_mul]
     have hQrank : CFSG.pRank 3 (↥H ⧸ A.subgroupOf H) ≤ 1 :=
-      CFSG.Quasithin.H13.Ch4.L436.pRank_le_one_of_surjective'
+      RankThree.OddKernel.pRank_le_one_of_surjective
         Nat.prime_three (by norm_num) ψ hψ hBrank.le
     have hleadd := CFSG.RankThree.OddKernel.pRank_le_add_of_normal
       (p := 3) Nat.prime_three (A.subgroupOf H)
@@ -279,7 +282,7 @@ theorem pRank_Lf_le_one (c : Ctx812E G) {p : ℕ} (hp : p ∈ c.sig)
           hP.isPGroup.to_le (Subgroup.zpowers_le.mpr hx)
         have hxS : x ∈ Subgroup.normalizer (d.S : Set G) := by
           rw [hdS]
-          exact CFSG.RankThree.PartOne.mem_normalizer_inf hx (hPnormL hx)
+          exact gmi_mem_normalizer_inf hx (hPnormL hx)
         exact d.threeElement_centralizes_A i hxZp hxS (hPn i hx) a ha
       · intro a ha
         rw [Subgroup.mem_centralizer_iff]
@@ -288,7 +291,7 @@ theorem pRank_Lf_le_one (c : Ctx812E G) {p : ℕ} (hp : p ∈ c.sig)
           hP.isPGroup.to_le (Subgroup.zpowers_le.mpr hx)
         have hxS : x ∈ Subgroup.normalizer (d.S : Set G) := by
           rw [hdS]
-          exact CFSG.RankThree.PartOne.mem_normalizer_inf hx (hPnormL hx)
+          exact gmi_mem_normalizer_inf hx (hPnormL hx)
         exact d.threeElement_centralizes_A j hxZp hxS (hPn j hx) a ha
     have hE : E ≤ P ⊓ Subgroup.centralizer (P : Set G) := le_inf hEP hEcent
     have hEcard : Nat.card E = 3 ^ 2 := by

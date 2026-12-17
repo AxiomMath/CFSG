@@ -5,10 +5,11 @@ public import Certificates.Certificate2085
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate16041
 public import Certificates.Certificate2107
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -137,7 +138,7 @@ theorem gen_label
     show (pword 12 natStrongArr (pinvs 12 natStrongArr) FAData.aWords[k]!)[5 + (i : ℕ)]! =
       5 + (j : ℕ)
     rw [← labLet_get i, ← labLet_get j]
-    rw [natImgs, map_getElem! _ _ (by rw [aWords_size]; exact hk)] at hl
+    rw [natImgs, getElem!_map_of_lt _ _ (by rw [aWords_size]; exact hk)] at hl
     exact hl.symm
 
 @[expose] def LabelEquiv

@@ -1,8 +1,9 @@
 module
 
 public import CFSG.Sporadic.Schreier.Co3Generation
-public import CFSG.Sporadic.Schreier.Co3SecondImageCheck
 public import CFSG.Certificates.SubgroupEnumeration
+import Certificates.Kernel.SporSch.Co3.Image2160
+public import CFSG.Sporadic.Schreier.Co3SecondImageCheckInputs
 
 public noncomputable section
 
@@ -80,15 +81,15 @@ theorem co3D0Img_eq_closure :
 
 theorem rep_co3D0ImgElt
     {i : ℕ} (hi : i < 192) : Rep 12 co3D0ImgRec.1[i]! (co3D0ImgElt i) :=
-  (rep_permOfArr (co3D0Img_check.2.2.2.1 i hi)).1
+  (rep_permOfArr (CertificateChecks.KernelSporSch.Co3Image.facts.2.2.2.1 i hi)).1
 
 theorem co3D0ImgElt_zero : co3D0ImgElt 0 = 1 :=
-  eq_of_eqA (rep_co3D0ImgElt (by norm_num)) rep_idA co3D0Img_check.2.1
+  eq_of_eqA (rep_co3D0ImgElt (by norm_num)) rep_idA CertificateChecks.KernelSporSch.Co3Image.facts.2.1
 
 theorem co3D0ImgElt_succ
     {i : ℕ} (hi : i < 192) (h1 : 1 ≤ i) :
     co3D0ImgElt i = co3D0K co3D0ImgRec.2.2[i]! * co3D0ImgElt co3D0ImgRec.2.1[i]! := by
-  obtain ⟨hpar, hlab, heq⟩ := co3D0Img_check.2.2.1 i hi h1
+  obtain ⟨hpar, hlab, heq⟩ := CertificateChecks.KernelSporSch.Co3Image.facts.2.2.1 i hi h1
   exact eq_of_eqA (rep_co3D0ImgElt hi)
     (rep_compA (rep_co3D0Kappa1 hlab) (rep_co3D0ImgElt (by omega))) heq
 
@@ -99,7 +100,7 @@ theorem co3D0ImgElt_mem_closure
   rcases Nat.eq_zero_or_pos i with rfl | h1
   · rw [co3D0ImgElt_zero]
     exact Subgroup.one_mem _
-  · obtain ⟨hpar, hlab, -⟩ := co3D0Img_check.2.2.1 i hi h1
+  · obtain ⟨hpar, hlab, -⟩ := CertificateChecks.KernelSporSch.Co3Image.facts.2.2.1 i hi h1
     rw [co3D0ImgElt_succ hi h1]
     exact Subgroup.mul_mem _ (Subgroup.subset_closure ⟨⟨_, hlab⟩, rfl⟩) (ih _ hpar (by omega))
 
@@ -112,12 +113,12 @@ theorem co3D0ImgSet_eq :
   · rintro _ ⟨i, rfl⟩
     exact SubgroupEnumeration.wordWitness_of_mem_closure (co3D0ImgElt_mem_closure i i.2)
   · rintro _ ⟨k, rfl⟩ _ ⟨i, rfl⟩
-    obtain ⟨j, hj, he⟩ := co3D0Img_check.2.2.2.2.2.1 k k.2 i i.2
+    obtain ⟨j, hj, he⟩ := CertificateChecks.KernelSporSch.Co3Image.facts.2.2.2.2.2.1 k k.2 i i.2
     exact ⟨⟨j, hj⟩, (eq_of_eqA (rep_compA (rep_co3D0Kappa1 k.2) (rep_co3D0ImgElt i.2))
       (rep_co3D0ImgElt hj) he).symm⟩
   · rintro _ ⟨k, rfl⟩ _ ⟨i, rfl⟩
-    obtain ⟨j, hj, he⟩ := co3D0Img_check.2.2.2.2.2.2.1 k k.2 i i.2
-    have hinv := rep_inv_of_isInvA (rep_co3D0Kappa1 k.2) (co3D0Img_check.2.2.2.2.1 k k.2)
+    obtain ⟨j, hj, he⟩ := CertificateChecks.KernelSporSch.Co3Image.facts.2.2.2.2.2.2.1 k k.2 i i.2
+    have hinv := rep_inv_of_isInvA (rep_co3D0Kappa1 k.2) (CertificateChecks.KernelSporSch.Co3Image.facts.2.2.2.2.1 k k.2)
     exact ⟨⟨j, hj⟩, (eq_of_eqA (rep_compA hinv (rep_co3D0ImgElt i.2)) (rep_co3D0ImgElt hj) he).symm⟩
 
 theorem co3D0ImgElt_injective :
@@ -125,10 +126,10 @@ theorem co3D0ImgElt_injective :
   intro i j h
   by_contra hne
   rcases Nat.lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hlt | hlt
-  · have h' := co3D0Img_check.2.2.2.2.2.2.2 j j.2 i hlt
+  · have h' := CertificateChecks.KernelSporSch.Co3Image.facts.2.2.2.2.2.2.2 j j.2 i hlt
     rw [← Bool.not_eq_true, eqA_iff (rep_co3D0ImgElt j.2) (rep_co3D0ImgElt i.2)] at h'
     exact h' h.symm
-  · have h' := co3D0Img_check.2.2.2.2.2.2.2 i i.2 j hlt
+  · have h' := CertificateChecks.KernelSporSch.Co3Image.facts.2.2.2.2.2.2.2 i i.2 j hlt
     rw [← Bool.not_eq_true, eqA_iff (rep_co3D0ImgElt i.2) (rep_co3D0ImgElt j.2)] at h'
     exact h' h
 
@@ -235,7 +236,7 @@ theorem co3D0Img_sylow :
   have hp : IsPGroup 2 K' := IsPGroup.of_card hK'
   have hidx : K'.index = 1485 := by
     have h := K'.card_mul_index
-    rw [hK', m12_card] at h
+    rw [hK', CFSG.Sporadic.Mathieu.card_M12] at h
     omega
   refine ⟨hp.toSylow (by rw [hidx]; decide), ?_⟩
   rw [IsPGroup.toSylow_coe]
@@ -253,3 +254,13 @@ theorem CTUC_Co3_second_centralizer_intersection_image :
     co3D0Img_sylow⟩
 
 end CFSG.Sporadic.Schreier.Co3
+
+end
+
+namespace CFSG.RankThree.PartOne
+open CFSG.Sporadic.Schreier.Co3
+
+public theorem co3ZM1_val :
+    ((co3ZM1 : co3M1) : Equiv.Perm (Fin 276)) = co3Z := rfl
+
+end CFSG.RankThree.PartOne

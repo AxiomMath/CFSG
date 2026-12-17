@@ -1,6 +1,10 @@
 module
 
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 
 public section
 
@@ -22,17 +26,17 @@ private theorem mem_inverse_image {X : Type*} [DecidableEq X]
 
 theorem outer_edges_card_identity
     {X : Type*} [Fintype X] [DecidableEq X]
-    (g : Perm X) (S : Finset X) (hS : S ⊆ g.support) :
-    (g.support.filter (fun x => x ∉ S ∧ g x ∉ S)).card + 2*S.card =
-      g.support.card + (S.filter (fun x => g x ∈ S)).card := by
+    (g : Perm X) (S : Finset X) (hS : S ⊆ g.supportFinset) :
+    (g.supportFinset.filter (fun x => x ∉ S ∧ g x ∉ S)).card + 2*S.card =
+      g.supportFinset.card + (S.filter (fun x => g x ∈ S)).card := by
   let U := S ∪ S.image g.symm
-  have hU : U ⊆ g.support := by
+  have hU : U ⊆ g.supportFinset := by
     intro x hx
     rcases Finset.mem_union.mp hx with hx | hx
     · exact hS hx
     · have h := hS ((mem_inverse_image g S x).mp hx)
-      exact Perm.apply_mem_support.mp h
-  have hB : g.support.filter (fun x => x ∉ S ∧ g x ∉ S) = g.support \ U := by
+      exact Perm.apply_mem_supportFinset.mp h
+  have hB : g.supportFinset.filter (fun x => x ∉ S ∧ g x ∉ S) = g.supportFinset \ U := by
     ext x
     simp only [Finset.mem_filter, Finset.mem_sdiff, U, Finset.mem_union,
       mem_inverse_image, not_or]
@@ -44,15 +48,15 @@ theorem outer_edges_card_identity
   have hdiff := Finset.card_sdiff_add_card_eq_card hU
   rw [hI,hpre] at hcard
   rw [hB]
-  change (g.support \ U).card + 2*S.card = _
+  change (g.supportFinset \ U).card + 2*S.card = _
   change U.card + _ = _ at hcard
   omega
 
 theorem outer_edges_card_of_no_internal
     {X : Type*} [Fintype X] [DecidableEq X]
-    (g : Perm X) (S : Finset X) (hS : S ⊆ g.support)
+    (g : Perm X) (S : Finset X) (hS : S ⊆ g.supportFinset)
     (hn : ∀ x ∈ S, g x ∉ S) :
-    (g.support.filter (fun x => x ∉ S ∧ g x ∉ S)).card = g.support.card - 2*S.card := by
+    (g.supportFinset.filter (fun x => x ∉ S ∧ g x ∉ S)).card = g.supportFinset.card - 2*S.card := by
   have he : S.filter (fun x => g x ∈ S) = ∅ := by
     apply Finset.eq_empty_iff_forall_notMem.mpr
     intro x hx
@@ -63,11 +67,11 @@ theorem outer_edges_card_of_no_internal
 
 private theorem distinguished_edges_eq_pair
     {X : Type*} [Fintype X] [DecidableEq X]
-    (g : Perm X) (S : Finset X) {c : X} (hc : c ∈ S) (hcs : c ∈ g.support)
+    (g : Perm X) (S : Finset X) {c : X} (hc : c ∈ S) (hcs : c ∈ g.supportFinset)
     (hpost : g c ∉ S) (hpre : g.symm c ∉ S) :
-    g.support.filter (fun x => (x=c ∧ g x ∉ S) ∨ (x∉S ∧ g x=c)) =
+    g.supportFinset.filter (fun x => (x=c ∧ g x ∉ S) ∨ (x∉S ∧ g x=c)) =
       {c,g.symm c} := by
-  have hpres : g.symm c ∈ g.support := Perm.apply_mem_support.mp (by simpa using hcs)
+  have hpres : g.symm c ∈ g.supportFinset := Perm.apply_mem_supportFinset.mp (by simpa using hcs)
   ext x
   simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
   constructor
@@ -80,20 +84,20 @@ private theorem distinguished_edges_eq_pair
 
 theorem distinguished_edges_card_two
     {X : Type*} [Fintype X] [DecidableEq X]
-    (g : Perm X) (S : Finset X) {c : X} (hc : c ∈ S) (hcs : c ∈ g.support)
+    (g : Perm X) (S : Finset X) {c : X} (hc : c ∈ S) (hcs : c ∈ g.supportFinset)
     (hpost : g c ∉ S) (hpre : g.symm c ∉ S) :
-    (g.support.filter (fun x => (x=c ∧ g x ∉ S) ∨ (x∉S ∧ g x=c))).card = 2 := by
+    (g.supportFinset.filter (fun x => (x=c ∧ g x ∉ S) ∨ (x∉S ∧ g x=c))).card = 2 := by
   rw [distinguished_edges_eq_pair g S hc hcs hpost hpre, Finset.card_pair]
   intro he
   exact hpre (he ▸ hc)
 
 theorem distinguished_edges_card_one
     {X : Type*} [Fintype X] [DecidableEq X]
-    (g : Perm X) (S : Finset X) {c : X} (hcs : c ∈ g.support)
+    (g : Perm X) (S : Finset X) {c : X} (hcs : c ∈ g.supportFinset)
     (hpost : g c ∈ S) (hpre : g.symm c ∉ S) :
-    (g.support.filter (fun x => (x=c ∧ g x ∉ S) ∨ (x∉S ∧ g x=c))).card = 1 := by
-  have hpres : g.symm c ∈ g.support := Perm.apply_mem_support.mp (by simpa using hcs)
-  have he : g.support.filter (fun x => (x=c ∧ g x ∉ S) ∨ (x∉S ∧ g x=c)) =
+    (g.supportFinset.filter (fun x => (x=c ∧ g x ∉ S) ∨ (x∉S ∧ g x=c))).card = 1 := by
+  have hpres : g.symm c ∈ g.supportFinset := Perm.apply_mem_supportFinset.mp (by simpa using hcs)
+  have he : g.supportFinset.filter (fun x => (x=c ∧ g x ∉ S) ∨ (x∉S ∧ g x=c)) =
       {g.symm c} := by
     ext x
     simp only [Finset.mem_filter, Finset.mem_singleton]

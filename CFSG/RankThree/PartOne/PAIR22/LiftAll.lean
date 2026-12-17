@@ -40,7 +40,7 @@ theorem pairLiftRows_holds
     have : p ^ 3 < p ^ 4 := Nat.pow_lt_pow_right (by omega) (by norm_num)
     omega
   have hsplit := (hF13.reflection u hu).1
-  have ht2 : u * u = 1 := RefFacts.mul_self_eq_one hu.1
+  have ht2 : u * u = 1 := S15K.ReflCtx.mul_self_eq_one_of hu.1
   interval_cases r
   · obtain ⟨f, g, -, -, hKF⟩ :=
       kf132At_row1 hGA G p A c L E h hF hF13 hT (by norm_num) hrow hrA hr9 u hu huL

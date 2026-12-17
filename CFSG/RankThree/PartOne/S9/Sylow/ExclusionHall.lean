@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.GroupTheory.SteinbergBKCoprimeHallContainment
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,21 +12,6 @@ open Subgroup CFSG
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_dvd_mul [Finite G] {U E : Subgroup G} (hE : E ≤ normalizer (U : Set G)) :
-    Nat.card (U ⊔ E : Subgroup G) ∣ Nat.card U * Nat.card E := by
-  have hsup : E ⊔ U = U ⊔ E := sup_comm _ _
-  have h1 := Subgroup.normal_subgroupOf_of_le_normalizer hE
-  have h2 := Subgroup.normal_subgroupOf_sup_of_le_normalizer hE
-  let equivalence := QuotientGroup.quotientInfEquivProdNormalizerQuotient E U hE
-  have hquotientCard : Nat.card ((E ⊔ U : Subgroup G) ⧸ U.subgroupOf (E ⊔ U)) ∣ Nat.card E := by
-    rw [← Nat.card_congr equivalence.toEquiv]
-    exact Subgroup.card_quotient_dvd_card _
-  have hsectionCard : Nat.card (U.subgroupOf (E ⊔ U)) = Nat.card U :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (show U ≤ E ⊔ U from le_sup_right)).toEquiv
-  rw [← hsup, Subgroup.card_eq_card_quotient_mul_card_subgroup (U.subgroupOf (E ⊔ U)),
-    hsectionCard, mul_comm]
-  exact mul_dvd_mul_left _ hquotientCard
 
 theorem exists_invariant_hall [Finite G] {N V X : Subgroup G} {c : G} {q : ℕ} (hq : q.Prime)
     (hNsolv : Group.IsSolvable N) (hcop : Nat.Coprime (Nat.card (zpowers c)) (Nat.card N))
@@ -66,7 +52,7 @@ theorem exists_invariant_hall [Finite G] {N V X : Subgroup G} {c : G} {q : ℕ} 
   have hfac : (Nat.card N).factorization q = (Nat.card K).factorization q := by
     have h := Subgroup.card_mul_index K
     rw [← h, Nat.factorization_mul Nat.card_pos.ne' (Subgroup.index_ne_zero_of_finite),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hqK, add_zero]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hqK, add_zero]
   obtain ⟨S₀⟩ : Nonempty (Sylow q K) := inferInstance
   have hS₁card : Nat.card ((S₀ : Subgroup K).map K.subtype) =
       q ^ (Nat.card N).factorization q := by
@@ -78,7 +64,7 @@ theorem exists_invariant_hall [Finite G] {N V X : Subgroup G} {c : G} {q : ℕ} 
   refine ⟨K.map N.subtype, ?_, Subgroup.map_subtype_le K, ?_, ?_, g, g.2, ?_⟩
   · intro v hv
     exact Subgroup.mem_map.mpr ⟨⟨v, hVN hv⟩, hVK hv, rfl⟩
-  · exact mem_normalizer_of_forward (hKact c (Subgroup.mem_zpowers c)) (fun x hx => by
+  · exact mem_normalizer_of_both (hKact c (Subgroup.mem_zpowers c)) (fun x hx => by
       simpa using hKact c⁻¹ (Subgroup.inv_mem _ (Subgroup.mem_zpowers c)) x hx)
   · intro p hp hdvd
     have hcardW : Nat.card (K.map N.subtype) = Nat.card K :=

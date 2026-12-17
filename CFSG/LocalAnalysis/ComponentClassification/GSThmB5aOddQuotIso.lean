@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalKGroup
 public import CFSG.LocalAnalysis.ComponentInitial.KProperSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,7 +25,7 @@ variable {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
 omit [Finite X] [Finite Y] in
 theorem mem_fusionZStar_iff {L : Type*} [Group L] {l : L} :
     l ∈ Open.fusionZStar L ↔ ∀ m : L, ⁅l, m⁆ ∈ pPrimeCore 2 L := by
-  rw [← UnbalancingLocal.fusionOddCore_eq_pPrimeCore]
+  rw [← EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
   change QuotientGroup.mk' (Open.fusionOddCore L) l ∈ center (L ⧸ Open.fusionOddCore L) ↔ _
   rw [mem_center_iff]
   constructor
@@ -112,64 +113,22 @@ section Invariance
 
 variable {G G' : Type*} [Group G] [Group G']
 
-theorem map_centralizer_singleton_equiv (e : G ≃* G') (g : G) :
-    (centralizer ({g} : Set G)).map e.toMonoidHom = centralizer ({e g} : Set G') := by
-  ext y
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h1 := congrArg e h
-    simpa only [map_mul, MulEquiv.apply_symm_apply, commute_iff_eq] using h1
-  · intro h
-    apply e.injective
-    simpa only [map_mul, MulEquiv.apply_symm_apply, commute_iff_eq] using h
-
-theorem map_centralizer_equiv (e : G ≃* G') (L : Subgroup G) :
-    (centralizer (L : Set G)).map e.toMonoidHom =
-      centralizer ((L.map e.toMonoidHom : Subgroup G') : Set G') := by
-  ext y
-  rw [mem_map_equiv, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h z hz
-    obtain ⟨l, hl, rfl⟩ := mem_map.mp hz
-    have h1 := congrArg e (h l hl)
-    simpa only [map_mul, MulEquiv.apply_symm_apply, MulEquiv.coe_toMonoidHom] using h1
-  · intro h l hl
-    apply e.injective
-    have h1 := h (e l) (mem_map_of_mem e.toMonoidHom hl)
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using h1
-
-theorem isStandardSubgroup_map_equiv (e : G ≃* G') {L : Subgroup G}
-    (hL : IsStandardSubgroup L) : IsStandardSubgroup (L.map e.toMonoidHom) :=
-  CFSG.IsStandardSubgroup.map_mulEquiv e hL
-
 theorem isComponent_subgroupOf_map_equiv (e : G ≃* G') {A C : Subgroup G} (hAC : A ≤ C)
     (h : IsComponent (A.subgroupOf C)) :
     IsComponent ((A.map e.toMonoidHom).subgroupOf (C.map e.toMonoidHom)) := by
-  have h1 := LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent
+  have h1 := LocalCores.isComponent_map_mulEquiv
     (C.equivMapOfInjective e.toMonoidHom e.injective) h
   have h2 : (A.subgroupOf C).map (C.equivMapOfInjective e.toMonoidHom e.injective).toMonoidHom =
       (A.map e.toMonoidHom).subgroupOf (C.map e.toMonoidHom) := by
     rw [show (C.equivMapOfInjective e.toMonoidHom e.injective).toMonoidHom =
       e.toMonoidHom.subgroupMap C from rfl]
-    exact map_subgroupOf_subgroupMap e.toMonoidHom hAC
+    exact map_subgroupMap_subgroupOf e.toMonoidHom hAC
   rwa [h2] at h1
-
-theorem lieModel_of_equiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    {t : Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ} (h : Blueprint.LieModel G t n p f) :
-    Blueprint.LieModel G' t n p f :=
-  CFSG.Blueprint.LieModel.of_mulEquiv e h
-
-theorem isSporadic_of_equiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G')
-    {s : TauCeti.SporadicName} (h : Blueprint.NativeSporadic.IsSporadic G s) :
-    Blueprint.NativeSporadic.IsSporadic G' s :=
-  let ⟨e'⟩ := h
-  ⟨e.symm.trans e'⟩
 
 theorem gsRestricted_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
     (h : GSRestricted Y) : GSRestricted Y' := by
   have hL : ∀ {t n p f}, Blueprint.LieModel Y t n p f → Blueprint.LieModel Y' t n p f :=
-    fun h => lieModel_of_equiv e h
+    fun h => Blueprint.LieModel.of_mulEquiv e h
   have hS : ∀ {s}, Blueprint.NativeSporadic.IsSporadic Y s →
       Blueprint.NativeSporadic.IsSporadic Y' s := fun h => isSporadic_of_equiv e h
   unfold GSRestricted at h ⊢
@@ -219,12 +178,8 @@ theorem smallType_of_equiv {G G' : Type} [Group G] [Group G'] {J : Subgroup G}
     SmallType J' := by
   rcases h with ⟨⟨e⟩⟩ | ⟨p, f, hp, hp2, hf, hq, hm⟩ | hm
   · exact Or.inl ⟨e₁.symm.trans e⟩
-  · exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, hq, lieModel_of_equiv e₁ hm⟩)
-  · exact Or.inr (Or.inr (lieModel_of_equiv e₂ hm))
-
-theorem isKGroupCat_of_surjective {X Y : Type} [Group X] [Group Y] (hX : SectionRank.IsKGroupCat X)
-    (f : X →* Y) (hf : Function.Surjective f) : SectionRank.IsKGroupCat Y :=
-  (hX.quotient f.ker).of_mulEquiv (QuotientGroup.quotientKerEquivOfSurjective f hf).symm
+  · exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, hq, Blueprint.LieModel.of_mulEquiv e₁ hm⟩)
+  · exact Or.inr (Or.inr (Blueprint.LieModel.of_mulEquiv e₂ hm))
 
 theorem kProper_quotient {X : Type} [Group X] (hX : Assembly.KProper Blueprint.Catalog X)
     (N : Subgroup X) [N.Normal] : Assembly.KProper Blueprint.Catalog (X ⧸ N) :=
@@ -301,3 +256,101 @@ end Wbar
 end OddQuot
 
 end CFSG.ComponentClassification.GSThmB
+
+end
+
+namespace CFSG.ComponentClassification.GS82PumpInputs.Residue
+open CFSG
+open Subgroup
+open scoped commutatorElement MatrixGroups
+
+public theorem apply_mem_fusionZStar {A B : Type*} [Group A] [Group B] (e : A ≃* B) {a : A}
+    (ha : a ∈ Open.fusionZStar A) : e a ∈ Open.fusionZStar B := by
+  rw [GSThmB.OddQuot.mem_fusionZStar_iff] at ha ⊢
+  intro m
+  have h1 := Subgroup.mem_map_of_mem e.toMonoidHom (ha (e.symm m))
+  rw [pPrimeCore_map_iso 2 e] at h1
+  have h2 : e.toMonoidHom ⁅a, e.symm m⁆ = ⁅e a, m⁆ := by
+    rw [MulEquiv.coe_toMonoidHom, map_commutatorElement, MulEquiv.apply_symm_apply]
+  rwa [h2] at h1
+
+end CFSG.ComponentClassification.GS82PumpInputs.Residue
+
+namespace CFSG.ComponentClassification.GSThmB.TwoQuot
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {G : Type*} {G' : Type*} [Group G] [Group G'] [Finite G] [Finite G']
+
+omit [Finite G] [Finite G'] in
+public theorem nonempty_fusionZStar_equiv_of_pPrimeCore_equiv {X₁ X₂ : Type*} [Group X₁] [Group X₂]
+    (e : X₁ ⧸ pPrimeCore 2 X₁ ≃* X₂ ⧸ pPrimeCore 2 X₂) :
+    Nonempty (X₁ ⧸ Open.fusionZStar X₁ ≃* X₂ ⧸ Open.fusionZStar X₂) := by
+  set Q₂ := X₂ ⧸ pPrimeCore 2 X₂
+  let ψ₂ : X₂ →* Q₂ ⧸ center Q₂ :=
+    (QuotientGroup.mk' (center Q₂)).comp (QuotientGroup.mk' (pPrimeCore 2 X₂))
+  let ψ₁ : X₁ →* Q₂ ⧸ center Q₂ :=
+    (QuotientGroup.mk' (center Q₂)).comp (e.toMonoidHom.comp (QuotientGroup.mk' _))
+  have hs₂ : Function.Surjective ψ₂ :=
+    (QuotientGroup.mk'_surjective _).comp (QuotientGroup.mk'_surjective _)
+  have hs₁ : Function.Surjective ψ₁ :=
+    (QuotientGroup.mk'_surjective _).comp (e.surjective.comp (QuotientGroup.mk'_surjective _))
+  have hk₂ : Open.fusionZStar X₂ = ψ₂.ker := by
+    ext x
+    rw [OddQuot.mem_fusionZStar_iff, MonoidHom.mem_ker]
+    change _ ↔ QuotientGroup.mk' (center Q₂) (QuotientGroup.mk' (pPrimeCore 2 X₂) x) = 1
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_center_iff]
+    constructor
+    · intro h z
+      obtain ⟨m, rfl⟩ := QuotientGroup.mk'_surjective _ z
+      have h1 := (QuotientGroup.eq_one_iff _).mpr (h m)
+      rw [← QuotientGroup.mk'_apply, map_commutatorElement,
+        commutatorElement_eq_one_iff_mul_comm] at h1
+      exact h1.symm
+    · intro h m
+      rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
+        commutatorElement_eq_one_iff_mul_comm]
+      exact (h _).symm
+  have hk₁ : Open.fusionZStar X₁ = ψ₁.ker := by
+    ext x
+    rw [OddQuot.mem_fusionZStar_iff, MonoidHom.mem_ker]
+    change _ ↔ QuotientGroup.mk' (center Q₂) (e (QuotientGroup.mk' (pPrimeCore 2 X₁) x)) = 1
+    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_center_iff]
+    constructor
+    · intro h z
+      obtain ⟨m, rfl⟩ := (e.surjective.comp (QuotientGroup.mk'_surjective _)) z
+      have h1 := (QuotientGroup.eq_one_iff _).mpr (h m)
+      rw [← QuotientGroup.mk'_apply, map_commutatorElement,
+        commutatorElement_eq_one_iff_mul_comm] at h1
+      have h2 := congrArg e h1
+      simp only [map_mul] at h2
+      exact h2.symm
+    · intro h m
+      rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
+        commutatorElement_eq_one_iff_mul_comm]
+      apply e.injective
+      simp only [map_mul]
+      exact (h _).symm
+  exact ⟨(QuotientGroup.liftEquiv _ hs₁ hk₁).trans (QuotientGroup.liftEquiv _ hs₂ hk₂).symm⟩
+
+end CFSG.ComponentClassification.GSThmB.TwoQuot
+
+namespace CFSG.ComponentClassification.HarrisLit.N36
+open CFSG
+open Subgroup
+open scoped commutatorElement
+
+public theorem fusionZStar_eq_center {Q : Type*} [Group Q] (hO : pPrimeCore 2 Q = ⊥) :
+    Open.fusionZStar Q = center Q := by
+  ext l
+  rw [GSThmB.OddQuot.mem_fusionZStar_iff, hO, mem_center_iff]
+  constructor
+  · intro h m
+    have h1 := h m
+    rw [mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
+    exact h1.symm
+  · intro h m
+    rw [mem_bot, commutatorElement_eq_one_iff_mul_comm]
+    exact (h m).symm
+
+end CFSG.ComponentClassification.HarrisLit.N36

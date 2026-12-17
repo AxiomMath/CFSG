@@ -142,7 +142,7 @@ theorem card_catGroup_twistedA_two_eight {q : TauCeti.PrimePower} (hq : q.card =
   let G := (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.twistedA 2 q, hv⟩).Group
   have hmodel : CFSG.Open.StatedClassicalModel G .PSU 3 q.p q.exponent := by
     simpa using CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv (MulEquiv.refl G)
-  have h := CFSG.Open.StatedAPI.card_mul_gcd_of_statedClassicalModel_psu_three hmodel
+  have h := GH74.Generic.S1.kl5_card_mul_gcd_psu_three hmodel
   have hq' : q.p ^ q.exponent = 8 := by
     rw [← TauCeti.PrimePower.card_def q]
     exact hq

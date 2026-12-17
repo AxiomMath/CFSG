@@ -159,7 +159,7 @@ theorem eq_of_fix_sylow [Fintype F] {m : ℕ} (hF : Fintype.card F = 2 ^ m) (hm 
     (A : SL(2, F)) : φ A = A := by
   classical
   have h2 : (2 : F) = 0 := by
-    have h := FiniteField.cast_card_eq_zero F
+    have h := Nat.cast_card_eq_zero F
     rw [hF, Nat.cast_pow, Nat.cast_ofNat] at h
     exact pow_eq_zero_iff (by omega) |>.mp h
   obtain ⟨μ, hμ0, hμ1⟩ : ∃ μ : F, μ ≠ 0 ∧ μ ≠ 1 := by
@@ -234,9 +234,9 @@ theorem conj_mul_inv_mem_pCoreOf_of_sylow {B S : Subgroup G} {x : G}
     intro k hk
     rw [hαk] at hk
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, ← MonoidHom.mem_ker, hαk]
-    apply CFSG.Quasithin.C2Six.mem_pCore_two_iff.mpr
+    apply H13.KGFFZ.mem_pCore_iff'.mpr
     rw [hc]
-    exact (Subgroup.mem_normalizer_iff.mp hxO k).mp (CFSG.Quasithin.C2Six.mem_pCore_two_iff.mp hk)
+    exact (Subgroup.mem_normalizer_iff.mp hxO k).mp (H13.KGFFZ.mem_pCore_iff'.mp hk)
   let φ : SL(2, K) →* SL(2, K) :=
     (α.liftOfRightInverse (Function.surjInv hαs) (Function.rightInverse_surjInv hαs))
       ⟨α.comp c, hker⟩
@@ -260,7 +260,7 @@ theorem conj_mul_inv_mem_pCoreOf_of_sylow {B S : Subgroup G} {x : G}
     intro l hl
     rw [hαk] at hl
     exact CFSG.QuasithinUnique.IsSylowTwoOf.pCoreOf_le hS
-      (CFSG.Quasithin.C2Six.mem_pCore_two_iff.mp hl)
+      (H13.KGFFZ.mem_pCore_iff'.mp hl)
   have hS'2 : IsPGroup 2 S' := by
     have e : ↥S' ≃* ↥S := Subgroup.subgroupOfEquivOfLe hS.le
     exact hS.isPGroup.of_equiv e.symm
@@ -278,7 +278,7 @@ theorem conj_mul_inv_mem_pCoreOf_of_sylow {B S : Subgroup G} {x : G}
     rw [hφ]
     have hmem : c s * s⁻¹ ∈ α.ker := by
       rw [hαk]
-      apply CFSG.Quasithin.C2Six.mem_pCore_two_iff.mpr
+      apply H13.KGFFZ.mem_pCore_iff'.mpr
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, hc]
       exact hSx s hs
     have h1 := MonoidHom.mem_ker.mp hmem
@@ -290,7 +290,7 @@ theorem conj_mul_inv_mem_pCoreOf_of_sylow {B S : Subgroup G} {x : G}
   have hmem : c ⟨b, hb⟩ * (⟨b, hb⟩ : ↥B)⁻¹ ∈ α.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, h, mul_inv_cancel]
   rw [hαk] at hmem
-  have := CFSG.Quasithin.C2Six.mem_pCore_two_iff.mp hmem
+  have := H13.KGFFZ.mem_pCore_iff'.mp hmem
   simpa [hc] using this
 
 end Block

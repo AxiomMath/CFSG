@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHalfShear
 public import CFSG.LocalAnalysis.StandardType.GGHalfNoTwistMatrix
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -10,20 +12,6 @@ namespace CFSG.StandardType.GGHalf
 open CFSG.Assembly
 
 variable {G : Type} [Group G] [Finite G]
-
-private lemma pow_eq_pow_mod_three {M : Type*} [Monoid M] {g : M} (hg : g ^ 3 = 1) (m : ℕ) :
-    g ^ m = g ^ (m % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div m 3]
-  rw [pow_add, pow_mul, hg, one_pow, mul_one]
-
-private lemma zpow_eq_pow_val {G : Type*} [Group G] {g : G} (hg : g ^ 3 = 1) (i : ℤ) :
-    g ^ i = g ^ ((i : ZMod 3).val) := by
-  rw [← zpow_natCast (a := g) (n := (i : ZMod 3).val), zpow_eq_zpow_emod' (x := g) i hg,
-    ZMod.val_intCast]
-
-private lemma pow_val_add {M : Type*} [Monoid M] {g : M} (hg : g ^ 3 = 1) (p q : ZMod 3) :
-    g ^ (p + q).val = g ^ p.val * g ^ q.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod_three hg, pow_add]
 
 private lemma pow_val_mul {M : Type*} [Monoid M] {g : M} (hg : g ^ 3 = 1) (p q : ZMod 3) :
     g ^ (p * q).val = (g ^ q.val) ^ p.val := by
@@ -48,7 +36,7 @@ private lemma iotaM_add {M : Type*} [CommMonoid M] {X Y U : M}
     (hX : X ^ 3 = 1) (hY : Y ^ 3 = 1) (hU : U ^ 3 = 1) (a b : Fin 3 → ZMod 3) :
     iotaM X Y U (a + b) = iotaM X Y U a * iotaM X Y U b := by
   simp only [iotaM, Pi.add_apply]
-  rw [pow_val_add hX, pow_val_add hY, pow_val_add hU]
+  rw [pow_val_add3 hX, pow_val_add3 hY, pow_val_add3 hU]
   ac_rfl
 
 private lemma iotaM_smul {M : Type*} [CommMonoid M] {X Y U : M}

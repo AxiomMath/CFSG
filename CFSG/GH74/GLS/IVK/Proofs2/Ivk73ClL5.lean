@@ -72,7 +72,7 @@ theorem ivk73_l5 (p f : ℕ)
   have hodd := odd_center_K h.kbar_cases
   have := h.normal
   have hCW := h.centralizer_eq_bot
-  obtain ⟨⟨hr, hf', -, -, -⟩, F, _, _, hF, ⟨e₀⟩⟩ := Generic.S45.LQ.stated_of_lieModel_PSL hm
+  obtain ⟨⟨hr, hf', -, -, -⟩, F, _, _, hF, ⟨e₀⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSL hm
   let φ : ↥L ≃* projectiveSL 5 F :=
     e₀.trans ((projectiveSpecialLinearGroupEquivStatedProj 5 F).symm.trans
       (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL 5 F))

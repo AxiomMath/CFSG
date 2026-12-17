@@ -187,3 +187,18 @@ theorem image_smul_residue
     rwa [inv_smul_smul] at h
 
 end CFSG.LieType.Chevalley.C2E6Std.FieldExtension
+
+end
+
+namespace CFSG.Monster.B.E6
+open CFSG.LieType.Chevalley.C2E6Std
+open CFSG.LieType.Chevalley.C2E6Std.FieldExtension
+open scoped commutatorElement
+
+public theorem betaGroup_comm
+    (a b : betaGroup) : a * b = b * a := by
+  rcases mem_betaGroup_iff.1 a.2 with ha | ha <;> rcases mem_betaGroup_iff.1 b.2 with hb | hb <;>
+    · apply Subtype.ext
+      simp only [Subgroup.coe_mul, ha, hb, one_mul, mul_one]
+
+end CFSG.Monster.B.E6

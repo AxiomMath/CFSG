@@ -6,7 +6,6 @@ public import CFSG.Certificates.Kernel.CensusFormSound
 public import CFSG.Certificates.Kernel.Common.Harness
 public meta import Certificates.Kernel.SporSch.Ru.RowsGen
 import CFSG.Fischer.F4
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3CensusCertBase
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
@@ -50,7 +49,7 @@ theorem qt_ok : qtK (QT 0) = true := by quickRfl
 
 theorem pre_unpackM (P : Nat) :
     ((unpackM P).size == 6 && allBelow 6 fun i => decide ((unpackM P)[i]! < 4096)) = true := by
-  simp only [Bool.and_eq_true, beq_iff_eq, CFSG.ComponentClassification.PSL3Four.allBelow_eq_true,
+  simp only [Bool.and_eq_true, beq_iff_eq, CFSG.KS.BfsReplay.allBelow_iff,
     decide_eq_true_eq]
   refine ⟨by simp [unpackM], fun i hi => ?_⟩
   rw [unpackM, getElem!_pos _ _ (by simpa using hi), Array.getElem_ofFn]

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.InternalSecSumB
 public import CFSG.Quasithin.Background.InternalSecTwo
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.B1MoreElevenD
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -19,16 +21,11 @@ theorem isFFStarOffender_of_le {X Y A : Subgroup (MulAut V)} (h : IsFFStarOffend
     (hAY : A ≤ Y) : IsFFStarOffender Y A :=
   ⟨hAY, h.2⟩
 
-theorem ffJ_ffJ (X : Subgroup (MulAut V)) : ffJ (ffJ X) = ffJ X := by
-  refine le_antisymm (B6.ffJ_le _) ?_
-  show (⨆ (A : Subgroup (MulAut V)) (_ : IsFFStarOffender X A), A) ≤ ffJ (ffJ X)
-  exact iSup₂_le fun A hA => B6.le_ffJ (isFFStarOffender_of_le hA (B6.le_ffJ hA))
-
 theorem ffJ_ne_bot_of_isFFModule [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     {X : Subgroup (MulAut V)} (hFF : IsFFModule X) : ffJ X ≠ ⊥ := by
   obtain ⟨A, hA⟩ := ((B1_4_5 hV X).out 1 2).1 hFF
   intro h
-  have := B6.le_ffJ hA
+  have := B19.le_ffJ hA
   rw [h, le_bot_iff] at this
   exact hA.2.1 this
 
@@ -37,7 +34,7 @@ theorem b51Hyp_ffJ_sup [Finite V] {K A : Subgroup (MulAut V)} (hK : CFSG.IsQuasi
     (hc : ∀ c : MulAut V, (∀ k ∈ K, c * k = k * c) → ∀ e : ℕ, c ^ 2 ^ e = 1 → c = 1) :
     B51Hyp (ffJ (K ⊔ A)) K ∧ A ≤ ffJ (K ⊔ A) := by
   set J := ffJ (K ⊔ A) with hJ
-  have hKo := B1Red.isQuasisimple_to_open hK
+  have hKo := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hK
   have hAn : A ≤ Subgroup.normalizer (K : Set (MulAut V)) := hA.1
   have hXn : K ⊔ A ≤ Subgroup.normalizer (K : Set (MulAut V)) :=
     sup_le (Subgroup.le_normalizer) hAn
@@ -45,7 +42,7 @@ theorem b51Hyp_ffJ_sup [Finite V] {K A : Subgroup (MulAut V)} (hK : CFSG.IsQuasi
     (Subgroup.mem_normalizer_iff.mp (hXn hx) k).mp hk
   have hJX : J ≤ K ⊔ A := B6.ffJ_le _
   have hXJ : K ⊔ A ≤ Subgroup.normalizer (J : Set (MulAut V)) := B6.le_normalizer_ffJ _
-  have hAJ : A ≤ J := B6.le_ffJ (isFFStarOffender_of_le hA le_sup_right)
+  have hAJ : A ≤ J := B19.le_ffJ (isFFStarOffender_of_le hA le_sup_right)
   have hA2 : ∀ a ∈ A, a ^ 2 = 1 := hA.2.2.1.2
   have hsq := B1Red.sq_mem_of_mem_sup hAn hA2
   have hKnil : ∀ P : Subgroup (MulAut V), K ≤ P → ¬ IsPGroup 2 ↥P := by
@@ -92,7 +89,7 @@ theorem b51Hyp_ffJ_sup [Finite V] {K A : Subgroup (MulAut V)} (hK : CFSG.IsQuasi
     have hodd : Odd (orderOf z) := Odd.of_dvd_nat hm (orderOf_dvd_of_pow_eq_one hzm)
     obtain ⟨e, he⟩ := h2 z hzJ
     exact mem_of_pow_mem_of_odd he hodd
-  exact ⟨⟨by rw [hF, sup_eq_left.2 hZ], hK, hS, hKJ, hQ, (ffJ_ffJ _).symm⟩, hAJ⟩
+  exact ⟨⟨by rw [hF, sup_eq_left.2 hZ], hK, hS, hKJ, hQ, (EmptyFaithfulMultiple.FFL.ffJ_ffJ _).symm⟩, hAJ⟩
 
 end FFJ
 

@@ -33,8 +33,8 @@ variable {L : Type*} [Group L] [Fintype L]
           · rintro rfl
             rw [Subgroup.mem_center_iff.mp hc conjugator, mul_inv_cancel_right]
         by_cases h : c = element
-        · rw [ite_eq_left h, ite_eq_left (hiff.mpr h)]
-        · rw [ite_eq_right h, ite_eq_right (fun h' => h (hiff.mp h'))]) other).eq).symm⟩⟩
+        · rw [ite_eq_left h.symm, ite_eq_left (hiff.mpr h).symm]
+        · rw [ite_eq_right (Ne.symm h), ite_eq_right (mt (hiff.mp ∘ Eq.symm) h)]) other).eq).symm⟩⟩
 
 theorem centralGroupElement_val (ring : Subring ℂ) (c : L) (hc : c ∈ Subgroup.center L) :
     (centralGroupElement ring c hc).val = MonoidAlgebra.single c 1 := rfl
@@ -85,11 +85,11 @@ theorem coefficientBlock_eq_univ_of_centralizer_central
         RingHom.id_apply, MonoidAlgebra.single_mul_single, one_mul, mul_one]
     have hcoeff : ∀ c : Q, v'.val.coeff c = v.val.coeff c := by
       intro c
-      rw [hval, MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, Finset.sum_eq_single c]
+      rw [hval, MonoidAlgebra.coeff_sum, sum_apply, Finset.sum_eq_single c]
       · simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply, ite_true]
       · intro c' _ hne
         simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply]
-        rw [ite_eq_right (fun h => hne (Subtype.ext h))]
+        rw [ite_eq_right (fun h => hne (Subtype.ext (Eq.symm h)))]
       · intro h
         exact absurd (Finset.mem_univ c) h
     have hproj : centralSubgroupCoefficientProjection R Q v =

@@ -12,6 +12,9 @@ import CFSG.FeitThompson.Local.PComplementQuotientSylowRank
 import CFSG.FeitThompson.Representations.ChiefActionKernelNormalQuotientLayers
 import CFSG.FeitThompson.OddOrder.SigmaCentralizerTransitivity
 import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -71,7 +74,7 @@ theorem exists_isPGroup_two_le_elementaryAbelianPRank_inf_normalizer [Finite G] 
   have hfac : (Nat.card ↥N).factorization p = (Nat.card ↥L).factorization p := by
     have hh := congrArg (fun n => n.factorization p) (Subgroup.card_mul_index N)
     simp only [Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hpidx] at hh
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hpidx] at hh
     simpa using hh
   let Q : Sylow p ↥N := Classical.arbitrary _
   set Qm : Subgroup ↥L := (Q : Subgroup ↥N).map N.subtype with hQm
@@ -124,10 +127,10 @@ theorem notMem_tauTwoPrimes_of_commutator_ne_bot [Finite G]
     exact h p (Nat.mem_primeFactors.2 ⟨hp, hpE, Nat.card_pos.ne'⟩)
   set R : Subgroup G := ⁅(sigmaCore M ⊓ L : Subgroup G), (M ⊓ L : Subgroup G)⁆ with hR
   have hnormML : (M ⊓ L : Subgroup G) ≤ normalizer ((sigmaCore M ⊓ L : Subgroup G) : Set G) :=
-    le_normalizer_inf (le_trans inf_le_left (le_normalizer_sigmaCore M))
+    le_normalizer_inf_of_le (le_trans inf_le_left (le_normalizer_sigmaCore M))
       (le_trans inf_le_right Subgroup.le_normalizer)
   have hRS : R ≤ sigmaCore M :=
-    (commutator_le_left_of_le_normalizer hnormML).trans inf_le_left
+    (comm_le_of_le_normalizer hnormML).trans inf_le_left
   have hRcomm : R ≤ (⁅L, L⁆ : Subgroup G) := Subgroup.commutator_mono inf_le_right inf_le_right
   obtain ⟨q, hq, hqR⟩ := Nat.exists_prime_and_dvd (n := Nat.card ↥R)
     (fun h1 => hne (Subgroup.card_eq_one.1 h1))

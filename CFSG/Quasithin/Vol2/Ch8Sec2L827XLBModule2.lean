@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,17 +12,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem ch827_le_normalizer_inf {Λ A B : Subgroup G}
-    (hA : Λ ≤ Subgroup.normalizer (A : Set G)) (hB : Λ ≤ Subgroup.normalizer (B : Set G)) :
-    Λ ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro l hl
-  have hA' : ∀ g, g ∈ A ↔ l * g * l⁻¹ ∈ A := fun g => Subgroup.mem_normalizer_iff.mp (hA hl) g
-  have hB' : ∀ g, g ∈ B ↔ l * g * l⁻¹ ∈ B := fun g => Subgroup.mem_normalizer_iff.mp (hB hl) g
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  simp only [Subgroup.mem_inf]
-  exact and_congr (hA' g) (hB' g)
-
 theorem ch827_normal [Finite G] {Λ W₀ W₁ : Subgroup G} (hW0W1 : W₀ < W₁)
     (hP : IsPGroup 2 W₁) (hΛ0 : Λ ≤ Subgroup.normalizer (W₀ : Set G))
     (hΛ1 : Λ ≤ Subgroup.normalizer (W₁ : Set G))
@@ -30,13 +20,13 @@ theorem ch827_normal [Finite G] {Λ W₀ W₁ : Subgroup G} (hW0W1 : W₀ < W₁
     (W₀.subgroupOf W₁).Normal := by
   have hΛN : Λ ≤ Subgroup.normalizer ((Subgroup.normalizer (W₀ : Set G) : Subgroup G) : Set G) :=
     hΛ0.trans Subgroup.le_normalizer
-  have hΛNW := ch827_le_normalizer_inf hΛ1 hΛN
+  have hΛNW := le_normalizer_inf' hΛ1 hΛN
   have hW0NW : W₀ ≤ W₁ ⊓ Subgroup.normalizer (W₀ : Set G) :=
     le_inf hW0W1.le Subgroup.le_normalizer
   rcases hch _ hW0NW inf_le_left hΛNW with hEq | hEq
   · exfalso
     have hlt : W₀.subgroupOf W₁ < ⊤ := by
-      obtain ⟨x, hxW1, hxW0⟩ := _root_.IsConcreteLE.exists_of_lt hW0W1
+      obtain ⟨x, hxW1, hxW0⟩ := _root_.exists_mem_notMem_of_lt hW0W1
       refine lt_top_iff_ne_top.mpr fun htop => hxW0 ?_
       have hmem : (⟨x, hxW1⟩ : ↥W₁) ∈ W₀.subgroupOf W₁ := by
         rw [htop]
@@ -44,7 +34,7 @@ theorem ch827_normal [Finite G] {Λ W₀ W₁ : Subgroup G} (hW0W1 : W₀ < W₁
       exact Subgroup.mem_subgroupOf.mp hmem
     have : Group.IsNilpotent ↥W₁ := hP.isNilpotent
     have hNC : NormalizerCondition ↥W₁ := Group.normalizerCondition_of_isNilpotent
-    obtain ⟨x, hxN, hxH⟩ := _root_.IsConcreteLE.exists_of_lt (hNC _ hlt)
+    obtain ⟨x, hxN, hxH⟩ := _root_.exists_mem_notMem_of_lt (hNC _ hlt)
     have key : ∀ z : ↥W₁,
         z ∈ Subgroup.normalizer ((W₀.subgroupOf W₁ : Subgroup ↥W₁) : Set ↥W₁) →
         ∀ g : G, g ∈ W₀ → (z : G) * g * (z : G)⁻¹ ∈ W₀ := by
@@ -128,7 +118,7 @@ theorem ch827CQ_one (Λ W₀ W₁ : Subgroup G) [hN : (W₀.subgroupOf W₁).Nor
 
 theorem ch827_nontrivial_quot {W₀ W₁ : Subgroup G} [(W₀.subgroupOf W₁).Normal] (hW0W1 : W₀ < W₁) :
     Nontrivial (ch827Quot W₀ W₁) := by
-  obtain ⟨x0, hx0W1, hx0W0⟩ := _root_.IsConcreteLE.exists_of_lt hW0W1
+  obtain ⟨x0, hx0W1, hx0W0⟩ := _root_.exists_mem_notMem_of_lt hW0W1
   refine ⟨⟨((⟨x0, hx0W1⟩ : ↥W₁) : ch827Quot W₀ W₁), 1, fun h => hx0W0 ?_⟩⟩
   exact Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h)
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -86,7 +88,7 @@ theorem pieceDichotomy_map_of_isSimpleGroup {S H : Type*} [Group S] [Group H] {P
       obtain ⟨n₁, hn₁, hc₁⟩ := hdec p₁ hp₁
       obtain ⟨n₂, hn₂, hc₂⟩ := hdec p₂ hp₂
       have e : ⁅p₁, p₂⁆ = ⁅n₁, n₂⁆ := by
-        rw [← CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hc₁ hc₂ n₁ n₂,
+        rw [← commutatorElement_mul_central' hc₁ hc₂ n₁ n₂,
           inv_mul_cancel_right, inv_mul_cancel_right]
       rw [e, commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hn₁ hn₂) (inv_mem hn₁)) (inv_mem hn₂)

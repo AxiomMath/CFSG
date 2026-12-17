@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -95,15 +96,10 @@ theorem orbit_subset_of {G X : Type*} [Group G] [MulAction G X] (K : Subgroup G)
   rintro v ⟨q, rfl⟩
   exact hS q q.2
 
-theorem nat_card_orbit_mul {G X : Type*} [Group G] [MulAction G X] (b : X) :
-    Nat.card (MulAction.orbit G b) * Nat.card (MulAction.stabilizer G b) = Nat.card G := by
-  rw [← Nat.card_prod]
-  exact Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup G b)
-
 theorem card_eq_orbit_mul_inf {G X : Type*} [Group G] [MulAction G X] (K H : Subgroup G) (b : X)
     (hH : ∀ g : G, g • b = b ↔ g ∈ H) :
     Nat.card ↥K = Nat.card (MulAction.orbit K b) * Nat.card ↥(K ⊓ H) := by
-  rw [← nat_card_orbit_mul (G := K) b]
+  rw [← card_orbit_mul_card_stabilizer (G := K) b]
   congr 1
   apply Nat.card_congr
   exact
@@ -118,7 +114,7 @@ theorem card_eq_card_mul_centralizer {G : Type*} [Group G] (H : Subgroup G) (z :
     Nat.card ↥H = Z.card * Nat.card ↥(Subgroup.centralizer ({z} : Set G) ⊓ H) := by
   let _ : MulAction ↥H G := MulAction.compHom G ((MulAut.conj : G →* MulAut G).comp H.subtype)
   have hsmul : ∀ (h : ↥H) (x : G), h • x = (h : G) * x * (h : G)⁻¹ := fun h x => rfl
-  rw [← nat_card_orbit_mul (G := ↥H) z]
+  rw [← card_orbit_mul_card_stabilizer (G := ↥H) z]
   have horb : MulAction.orbit ↥H z = ↑Z := by
     ext x
     rw [MulAction.mem_orbit_iff, Finset.mem_coe]
@@ -148,25 +144,5 @@ theorem card_eq_card_mul_centralizer {G : Type*} [Group G] (H : Subgroup G) (z :
           _ = z := by group)⟩
       left_inv := fun h => rfl
       right_inv := fun x => rfl }
-
-theorem card_centralizer_singleton_conj {G : Type*} [Group G] (h x : G) :
-    Nat.card ↥(Subgroup.centralizer ({h * x * h⁻¹} : Set G)) =
-      Nat.card ↥(Subgroup.centralizer ({x} : Set G)) := by
-  apply Nat.card_congr
-  exact
-    { toFun := fun q => ⟨h⁻¹ * q * h, by
-        have hq := Subgroup.mem_centralizer_singleton_iff.1 q.2
-        rw [Subgroup.mem_centralizer_singleton_iff]
-        calc h⁻¹ * (q : G) * h * x = h⁻¹ * ((q : G) * (h * x * h⁻¹)) * h := by group
-          _ = h⁻¹ * ((h * x * h⁻¹) * (q : G)) * h := by rw [hq]
-          _ = x * (h⁻¹ * (q : G) * h) := by group⟩
-      invFun := fun q => ⟨h * q * h⁻¹, by
-        have hq := Subgroup.mem_centralizer_singleton_iff.1 q.2
-        rw [Subgroup.mem_centralizer_singleton_iff]
-        calc h * (q : G) * h⁻¹ * (h * x * h⁻¹) = h * ((q : G) * x) * h⁻¹ := by group
-          _ = h * (x * (q : G)) * h⁻¹ := by rw [hq]
-          _ = (h * x * h⁻¹) * (h * (q : G) * h⁻¹) := by group⟩
-      left_inv := fun q => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun q => Subtype.ext (by simp [mul_assoc]) }
 
 end CFSG.Sporadic.J4.QT2

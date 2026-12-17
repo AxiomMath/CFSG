@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAutM12Fam
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -17,10 +18,6 @@ structure TProps64 (T : Type) [Group T] : Prop where
   rank : ∀ B : Subgroup T, IsElemAbelian 2 B → Nat.card B ≤ 8
   hasE8 : ∃ B : Subgroup T, IsElemAbelian 2 B ∧ Nat.card B = 8
 
-theorem isElemAbelian_map {G H : Type} [Group G] [Group H] (f : G →* H)
-    {B : Subgroup G} (hB : IsElemAbelian 2 B) : IsElemAbelian 2 (B.map f) :=
-  CFSG.SectionRank.isElemAbelian_map hB _
-
 theorem TProps64.of_mulEquiv {T T' : Type} [Group T] [Group T'] (h : TProps64 T) (e : T ≃* T') :
     TProps64 T' where
   card := by rw [← Nat.card_congr e.toEquiv]; exact h.card
@@ -34,11 +31,11 @@ theorem TProps64.of_mulEquiv {T T' : Type} [Group T] [Group T'] (h : TProps64 T)
     apply e.injective
     rw [map_pow, h4, map_one]
   rank := fun B hB => by
-    have h1 := h.rank (B.map e.symm.toMonoidHom) (isElemAbelian_map _ hB)
+    have h1 := h.rank (B.map e.symm.toMonoidHom) (Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map _ hB)
     rwa [Subgroup.card_map_of_injective e.symm.injective] at h1
   hasE8 := by
     obtain ⟨B, hB, hc⟩ := h.hasE8
-    exact ⟨B.map e.toMonoidHom, isElemAbelian_map _ hB,
+    exact ⟨B.map e.toMonoidHom, Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map _ hB,
       by rw [Subgroup.card_map_of_injective e.injective, hc]⟩
 
 @[expose] def Excl64 (K : Type) [Group K] [Finite K] : Prop :=
@@ -69,7 +66,7 @@ theorem card_sylow_eq {a m : ℕ} [Finite K] (hm : Odd m) (hK : Nat.card K = 2 ^
     Sylow.card_eq_multiplicity Q
   have hm0 : m ≠ 0 := hm.pos.ne'
   have h2 : (Nat.card K).factorization 2 = a := by
-    rw [hK, Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
+    rw [hK, Nat.factorization_mul (by positivity) hm0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by simpa [even_iff_two_dvd] using hm.not_two_dvd_nat)]
     simp
@@ -147,7 +144,7 @@ theorem excl64_of_hasE16 {K : Type} [Group K] [Finite K]
     Excl64 K := by
   intro T _ _ hT Q n N hQN hcard hA
   obtain ⟨B, hB, hc⟩ := h Q
-  have h1 := hT.rank (B.map (embed (Q : Subgroup K) N hQN)) (isElemAbelian_map _ hB)
+  have h1 := hT.rank (B.map (embed (Q : Subgroup K) N hQN)) (Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map _ hB)
   rw [Subgroup.card_map_of_injective (embed_injective _ N hQN), hc] at h1
   omega
 

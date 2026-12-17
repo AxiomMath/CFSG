@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.RankThreeUC.TIModule
 import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -24,11 +26,11 @@ theorem omegaOneCenterIn_eq_quasithinOmegaOneCenter (T : Subgroup G) :
     CFSG.RankThree.PartOne.omegaOneCenterIn T = CFSG.Open.quasithinOmegaOneCenter T := by
   apply le_antisymm
   · intro z hz
-    obtain ⟨hzT, hzc, hz2⟩ := CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hz
+    obtain ⟨hzT, hzc, hz2⟩ := CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hz
     exact Subgroup.subset_closure ⟨⟨hzT, mem_centralizer_iff.mpr hzc⟩, hz2⟩
   · refine (Subgroup.closure_le _).mpr ?_
     rintro z ⟨⟨hzT, hzc⟩, hz2⟩
-    exact CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mpr
+    exact CGT.PushingUp.mem_omegaOneCenterIn_iff.mpr
       ⟨hzT, mem_centralizer_iff.mp hzc, hz2⟩
 
 omit [Finite G] in
@@ -41,46 +43,6 @@ theorem uCore_eq_conjClosure (M T : Subgroup G) :
     exact CFSG.Quasithin.mem_conjClosure m.2 hz
   · refine CFSG.Quasithin.conjClosure_le fun h hh z hz => ?_
     exact mem_iSup_of_mem (⟨h, hh⟩ : M) ⟨z, hz, rfl⟩
-
-private theorem pow_eq_one_of_mem_iSup {Ω : Type*} [Group Ω] (n : ℕ) (𝓕 : Finset (Subgroup Ω))
-    (hn : ∀ H ∈ 𝓕, ∀ x ∈ H, x ^ n = 1)
-    (hc : ∀ H ∈ 𝓕, ∀ H' ∈ 𝓕, H ≠ H' → ∀ a ∈ H, ∀ b ∈ H', a * b = b * a) :
-    ∀ x ∈ ⨆ H ∈ 𝓕, H, x ^ n = 1 := by
-  classical
-  induction 𝓕 using Finset.induction_on with
-  | empty =>
-    intro x hx
-    have : (⨆ H ∈ (∅ : Finset (Subgroup Ω)), H) = ⊥ := by simp
-    rw [this, Subgroup.mem_bot] at hx
-    rw [hx, one_pow]
-  | insert H₀ 𝓕 hH₀ ih =>
-    intro x hx
-    rw [Finset.iSup_insert] at hx
-    have hn' : ∀ H ∈ 𝓕, ∀ x ∈ H, x ^ n = 1 := fun H hH => hn H (Finset.mem_insert_of_mem hH)
-    have hc' : ∀ H ∈ 𝓕, ∀ H' ∈ 𝓕, H ≠ H' → ∀ a ∈ H, ∀ b ∈ H', a * b = b * a :=
-      fun H hH H' hH' => hc H (Finset.mem_insert_of_mem hH) H' (Finset.mem_insert_of_mem hH')
-    have hK : (⨆ H ∈ 𝓕, H) ≤ centralizer (H₀ : Set Ω) := by
-      refine iSup₂_le fun H hH b hb => ?_
-      rw [mem_centralizer_iff]
-      intro a ha
-      have hne : H₀ ≠ H := fun h => hH₀ (h ▸ hH)
-      exact hc H₀ (Finset.mem_insert_self _ _) H (Finset.mem_insert_of_mem hH) hne a ha b hb
-    have hnorm : (⨆ H ∈ 𝓕, H) ≤ normalizer (H₀ : Set Ω) :=
-      hK.trans (centralizer_le_normalizer _)
-    have hx' : x ∈ ((H₀ ⊔ ⨆ H ∈ 𝓕, H : Subgroup Ω) : Set Ω) := hx
-    rw [coe_mul_of_right_le_normalizer_left H₀ _ hnorm] at hx'
-    obtain ⟨h, hh, k, hk, rfl⟩ := hx'
-    have hcomm : Commute h k := mem_centralizer_iff.1 (hK hk) h hh
-    rw [hcomm.mul_pow, hn H₀ (Finset.mem_insert_self _ _) h hh, ih hn' hc' k hk, one_mul]
-
-private theorem pow_six_of_actsAsNaturalL2 {W : Type*} [CommGroup W] {L : Subgroup (MulAut W)}
-    {U : Subgroup W} (hN : CFSG.Quasithin.ActsAsNaturalL2 L U) : ∀ x ∈ L, x ^ 6 = 1 := by
-  obtain ⟨e, -, -⟩ := hN
-  have h6 : ∀ g : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2), g ^ 6 = 1 := by decide
-  intro x hx
-  have h1 : e (⟨x, hx⟩ ^ 6) = 1 := by rw [map_pow]; exact h6 _
-  have h2 : (⟨x, hx⟩ : ↥L) ^ 6 = 1 := e.injective (by rw [h1, map_one])
-  exact congrArg Subtype.val h2
 
 theorem pow_six_mem_centralizer_of_thompsonJ {H T V : Subgroup G}
     (hF : CFSG.QuasithinUnique.CharTwo H) (hsolv : Group.IsSolvable ↥(CFSG.Quasithin.autOn H V))
@@ -103,18 +65,6 @@ theorem pow_six_mem_centralizer_of_thompsonJ {H T V : Subgroup G}
       exact h6
     exact (CFSG.Quasithin.convI_eq_one_iff hU _).mp h7
 
-omit [Finite G] in
-private theorem mem_of_pow_mem_of_pow_eq_one {K : Subgroup G} {e : G} {m p : ℕ}
-    (hmp : Nat.Coprime m p) (he : e ^ p = 1) (hm : e ^ m ∈ K) : e ∈ K := by
-  obtain ⟨a, b, hab⟩ := Nat.isCoprime_iff_coprime.mpr hmp
-  have h1 : e = (e ^ m) ^ a := by
-    calc e = e ^ ((m : ℤ) * a + p * b) := by
-          rw [show (m : ℤ) * a + p * b = 1 by linarith, zpow_one]
-      _ = (e ^ m) ^ a := by
-          rw [zpow_add, zpow_mul, zpow_mul, zpow_natCast, zpow_natCast, he, one_zpow, mul_one]
-  rw [h1]
-  exact K.zpow_mem hm a
-
 theorem pRank_thompsonJ_le_of_pow_six {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {H V : Subgroup G}
     (h6 : ∀ x ∈ CFSG.Quasithin.thompsonJ H, x ^ 6 ∈ centralizer (V : Set G)) :
     CFSG.Open.pRank p (CFSG.Quasithin.thompsonJ H) ≤
@@ -126,7 +76,7 @@ theorem pRank_thompsonJ_le_of_pow_six {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {
   · obtain ⟨E, hEJ, hE, hEc⟩ := pRank_attained p _ h0
     have hEK : E ≤ H ⊓ centralizer (V : Set G) := fun e he =>
       ⟨CFSG.Quasithin.thompsonJ_le_self H (hEJ he),
-        mem_of_pow_mem_of_pow_eq_one hcop (hE.2 e he) (h6 e (hEJ he))⟩
+        Quasithin.H13.S125Fin.mem_of_pow_mem_of_coprime hcop (hE.2 e he) (h6 e (hEJ he))⟩
     exact CFSG.SectionRank.le_pRank hp.one_lt hEK hE hEc
   · omega
 
@@ -143,7 +93,7 @@ theorem le_sup_normalizer_thompsonJ {M T : Subgroup G}
     CFSG.Quasithin.thompsonJ_eq_of_le
       (le_inf (CFSG.Quasithin.thompsonJ_le_self T)
         (CFSG.Quasithin.thompsonJ_le_thompsonJ_of_isSylowTwoOf hT')) inf_le_left
-  refine (le_sup_inf_normalizer_of_isSylowOf hLM hn hS).trans
+  refine (AGL81C.frattini_le_sup_normalizer hLM hn hS).trans
     (sup_le_sup_left (inf_le_inf_left M ?_) _)
   rw [hJ]
   exact CFSG.Quasithin.normalizer_le_normalizer_thompsonJ _
@@ -152,8 +102,8 @@ omit [Finite G] in
 private theorem isElemAbelian_omegaOneCenterIn (T : Subgroup G) :
     IsElemAbelian 2 (CFSG.RankThree.PartOne.omegaOneCenterIn T) := by
   refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx =>
-    (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hx).2.2⟩
-  obtain ⟨-, hbc, -⟩ := CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp b.2
+    (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hx).2.2⟩
+  obtain ⟨-, hbc, -⟩ := CGT.PushingUp.mem_omegaOneCenterIn_iff.mp b.2
   exact hbc a (CFSG.RankThree.PartOne.Sec15Final.omegaOneCenterIn_le T a.2)
 
 private theorem thompsonJ_ne_bot_of_isPGroup {T : Subgroup G} (hT2 : IsPGroup 2 T)

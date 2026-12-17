@@ -158,7 +158,7 @@ theorem longA2RE_range :
       rootSpan Tag.F4 ↥E
         (parabolicRoots Tag.F4 CFSG.RankThree.PartOne.KF4.f4LongSupport) := by
   rw [CFSG.StandardType.F4ExplicitPos.A2Actual.f4rhoLong_range_actual,
-    CFSG.StandardType.F4ExplicitPos.A2Actual.subsystemGroup_eq_rootSpan]
+    LieType.Chevalley.subsystemGroup_eq_rootSpan]
 
 noncomputable def longA2Model
     (v : WeylGroup Tag.F4) {Ψ : Set (Fin Tag.F4.rank → ℤ)}
@@ -179,7 +179,7 @@ theorem shortA2RE_range :
       rootSpan Tag.F4 ↥E
         (parabolicRoots Tag.F4 CFSG.RankThree.PartOne.KF4.f4ShortSupport) := by
   rw [CFSG.StandardType.F4ExplicitPos.A2Actual.f4rhoShort_range_actual,
-    CFSG.StandardType.F4ExplicitPos.A2Actual.subsystemGroup_eq_rootSpan]
+    LieType.Chevalley.subsystemGroup_eq_rootSpan]
 
 noncomputable def shortA2Model
     (v : WeylGroup Tag.F4) {Ψ : Set (Fin Tag.F4.rank → ℤ)}

@@ -43,7 +43,7 @@ theorem p211For_McL :
   exfalso
   have : (generalizedFitting X).Normal :=
     (LocalCores.generalized_fitting_characteristic (G := X)).2
-  have hKF := le_fstar_of_solvable hC (outer_solvable_of_equiv e AT_McL_Schreier.2) hKC hK
+  have hKF := le_fstar_of_solvable hC (AGLEmbedding.isSolvable_outer_congr e AT_McL_Schreier.2) hKC hK
   have hKcard := le_card_of_socle hp hp2 hf hKt
   have hbo : orderOf b = 2 := orderOf_eq_prime (by rw [pow_two]; exact hb) hb1
   have hbK := not_mem_of_center_socle hbo hKC (center_socle_eq_bot hp hp2 hf hKt)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.S1.FrameLift
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

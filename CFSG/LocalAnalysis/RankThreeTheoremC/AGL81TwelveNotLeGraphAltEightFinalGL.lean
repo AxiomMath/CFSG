@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeSymThreeBase
 import CFSG.GH74.Exceptional.LinearFourTwo
 import CFSG.LargeExtraspecial.S45QLin
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.SymmetricGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -38,10 +40,6 @@ theorem natCard_gl_fin_of_le_one (hK : Nat.card K = 2) {n : ℕ} (hn : n ≤ 1) 
   rw [natCard_gl_fin hK]
   interval_cases n <;> simp
 
-theorem natCard_gl_fin_three (hK : Nat.card K = 2) : Nat.card (GL (Fin 3) K) = 168 := by
-  rw [natCard_gl_fin hK]
-  simp [Fin.prod_univ_succ]
-
 theorem natCard_gl_fin_four (hK : Nat.card K = 2) : Nat.card (GL (Fin 4) K) = 20160 := by
   rw [natCard_gl_fin hK]
   simp [Fin.prod_univ_succ]
@@ -56,7 +54,7 @@ theorem pCore_gl_fin_eq_bot (hK : Nat.card K = 2) {n : ℕ} (hn3 : 3 ≤ n) (hn4
   have := isSimpleGroup_gl_fin hK hn3
   refine pCore_eq_bot_of_isSimpleGroup_of_dvd_card (r := 7) (by norm_num) (Ne.symm hp7) ?_
   interval_cases n
-  · rw [natCard_gl_fin_three hK]
+  · rw [card_GL_three hK]
     norm_num
   · rw [natCard_gl_fin_four hK]
     norm_num
@@ -79,7 +77,7 @@ theorem two_le_of_mulEquiv_perm_three (hK : Nat.card K = 2) {n : ℕ}
     (e : GL (Fin n) K ≃* Equiv.Perm (Fin 3)) : 2 ≤ n := by
   by_contra h
   have h1 := natCard_gl_fin_of_le_one hK (n := n) (by omega)
-  have h6 := SymThree.card_eq_six_of_mulEquiv e
+  have h6 := card_six_of_equiv e
   omega
 
 end GeneralLinear

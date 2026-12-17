@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.J42.S5Klein
 public import CFSG.CGT.PushingUpLit.SolK.RankOne
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -14,14 +16,6 @@ theorem qvec_eq_prod : ∀ X Y z : ZMod 2, qvec X Y z =
     (if X + z = 1 then pairVec 0 1 else 1) * (if Y + z = 1 then pairVec 0 2 else 1) *
       (if z = 1 then pairVec 0 3 else 1) := by
   decide +kernel
-
-theorem comm_of_sq_one {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b * (a * b) = 1) : a * b = b * a := by
-  have h1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have h2 : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h3 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right hab
-  rw [mul_inv_rev, h1, h2] at h3
-  exact h3.symm
 
 theorem perm_eq_one_of_fix : ∀ σ : Perm (Fin 5), σ 0 = 0 → σ 1 = 1 → σ 2 = 2 → σ 3 = 3 →
     σ = 1 := by
@@ -192,7 +186,7 @@ theorem CaseB.pairVec_mem_BP (hB : S.CaseB) {σ : Perm (Fin 5)} (hσ : σ ∈ kl
   rw [hθ] at h1
   have hβq : S.D.β q = pairVec a 4 := S.D.β.apply_symm_apply _
   show S.D.β (q * ⟨p * ((q⁻¹ : ↥S.D.W) : G) * p⁻¹, hconj⟩) = _
-  have hinv : (pairVec a 4 : ↥(coreMod 5))⁻¹ = pairVec a 4 := coreMod_inv_eq _
+  have hinv : (pairVec a 4 : ↥(coreMod 5))⁻¹ = pairVec a 4 := SmithC27.coreMod_inv_eq _
   rw [map_mul, h1, map_inv, hβq]
   show pairVec a 4 * coreAct 5 σ (pairVec a 4)⁻¹ = pairVec a (σ a)
   rw [hinv, coreAct_pairVec, hσ4]
@@ -509,7 +503,7 @@ theorem CaseB.exists_lifts (hB : S.CaseB) :
     have : (⟨p₁ * p₂, hM₃⟩ : ↥M) = ⟨p₁, hM₁⟩ * ⟨p₂, hM₂⟩ := rfl
     rw [this, map_mul, hθ₁, hθ₂, sA_mul_sB]
   rcases hC' (p₁ * p₂) (S.PP.mul_mem h1 h2) hM₃ hθ₃ with h3 | h3
-  · exact ⟨p₁, p₂, h1, h2, hM₁, hM₂, hθ₁, hθ₂, hs₁, hs₂, comm_of_sq_one hs₁ hs₂ h3⟩
+  · exact ⟨p₁, p₂, h1, h2, hM₁, hM₂, hθ₁, hθ₂, hs₁, hs₂, comm_of_sq_eq_one hs₁ hs₂ h3⟩
   ·
     have hqP := hB.qG_mem_PP 0 1 0
     have hqM : S.qG 0 1 0 ∈ M := hB.PP_le_M hqP
@@ -525,7 +519,7 @@ theorem CaseB.exists_lifts (hB : S.CaseB) :
       rw [e, S.conj_qG hM₂ hθ₂ (coreAct_sB 0 1 0), hs₂, mul_one, qG_mul, ← S.qG_zero]
       congr 1
     have hc : p₁ * (p₂ * S.qG 0 1 0) = (p₂ * S.qG 0 1 0) * p₁ := by
-      refine comm_of_sq_one hs₁ hs₂' ?_
+      refine comm_of_sq_eq_one hs₁ hs₂' ?_
       have e : p₁ * (p₂ * S.qG 0 1 0) * (p₁ * (p₂ * S.qG 0 1 0)) =
           ((p₁ * p₂) * S.qG 0 1 0 * (p₁ * p₂)⁻¹) * ((p₁ * p₂) * (p₁ * p₂)) * S.qG 0 1 0 := by
         group

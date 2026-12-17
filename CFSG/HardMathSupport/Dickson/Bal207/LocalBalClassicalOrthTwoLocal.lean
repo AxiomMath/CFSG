@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassicalOrthTwoPlane
 public import CFSG.HardMathSupport.Dickson.Bal207.CoreFreeInner
 public import CFSG.HardMathSupport.Dickson.Bal207.OrthEightFixed
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.SpTwoAux.Unitary
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,7 +26,7 @@ theorem noNormalPPrime_specialBlock_cyc3 (hK : Nat.card K = 2) (hx : OddOrderIso
     (hh : cyc3 K ∈ primaryFactors x.toLinearMap) :
     NoNormalPPrime 3 (specialBlock Q x (cyc3 K)) := by
   classical
-  have := charP_two hK
+  have := charP_two_of_card_two' hK
   have hirr := irreducible_cyc3 hK
   have : Fact (Irreducible (cyc3 K)) := ⟨hirr⟩
   obtain ⟨d, ℓ, f, hU, B, -, hq, hBsymm, hBl, hrange⟩ :=
@@ -86,7 +87,7 @@ theorem noNormalPPrime_supportedFixedDerived (hK : Nat.card K = 2)
     (hx : OddOrderIsometry Q 3 x) (hQ : (polarBilin Q).Nondegenerate)
     (h6 : 6 ≤ finrank K (fixedSpace x)) : NoNormalPPrime 3 (supportedFixedDerived Q x) := by
   classical
-  have := charP_two hK
+  have := charP_two_of_card_two' hK
   have h3 : 3 ≤ finrank K (fixedSpace x) := by omega
   have hnexc : ¬ SmallFixedException (Q.comp (fixedSpace x).subtype) := by
     rintro (⟨h, -⟩ | ⟨⟨h, -⟩, -⟩) <;> omega
@@ -202,7 +203,7 @@ theorem exists_wFactor_small (hK : Nat.card K = 2) (hx : OddOrderIsometry Q 3 x)
       ∀ {G : V ≃ₗ[K] V}, G * x = x * G → ∀ {k : ℕ}, Nat.Coprime 3 k → G ^ k = 1 →
         (∀ f ∈ J, G * f = f * G) → ∀ w ∈ fixedSpace x, G w = w := by
   classical
-  have := charP_two hK
+  have := charP_two_of_card_two' hK
   obtain ⟨-, -, -, -, -, -, hodd, -⟩ :=
     CFSG.RankThree.Classical.orthogonal_high_Witt_derived_quotient_and_odd_lifts hQ hT
   have hρL : ∀ ρ ∈ braidSet Q (fixedSpace x),
@@ -238,7 +239,7 @@ theorem exists_wFactor (hK : Nat.card K = 2) (hx : OddOrderIsometry Q 3 x)
         ∀ {k : ℕ}, Nat.Coprime 3 k → G ^ k = 1 → (∀ f ∈ J, G * f = f * G) →
           ∀ w ∈ fixedSpace x, G w = w := by
   classical
-  have := charP_two hK
+  have := charP_two_of_card_two' hK
   obtain ⟨a, ha⟩ := hx.even_finrank_fixed
   rcases (show a = 0 ∨ a = 1 ∨ a = 2 ∨ 3 ≤ a by omega) with h0 | h1 | h2 | h3
   · refine ⟨⊥, bot_le, ?_, fun N hN _ _ => le_bot_iff.mp hN, ?_⟩

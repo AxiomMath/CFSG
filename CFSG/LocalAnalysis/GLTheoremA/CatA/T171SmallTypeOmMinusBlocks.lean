@@ -70,7 +70,7 @@ theorem exists_invariant_totallyIsotropic_of_twoLocal
     have h := congrArg (LinearMap.BilinForm.orthogonal (polarBilin Q)) hbot
     rw [LinearMap.BilinForm.orthogonal_bot,
       LinearMap.BilinForm.orthogonal_orthogonal hQ
-        (CFSG.LargeExtraspecial.OrthoF2.isRefl_polarBilin Q)] at h
+        (omegaA2_isRefl Q)] at h
     exact h
   have hCinv : ∀ b ∈ Bb, ∀ v ∈ C, ((b : ↥(orthDerived Q)) : V ≃ₗ[ZMod 2] V) v ∈ C := by
     intro b hb v hv

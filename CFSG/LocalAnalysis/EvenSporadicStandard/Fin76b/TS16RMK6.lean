@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RMK3
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RMK4
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RMX2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RYLD
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

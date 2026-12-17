@@ -76,15 +76,6 @@ private theorem pPrimeCore_le_center [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     sSup_le (fun _ hA => le_centralizer_pPrimeCore hW hA) z.2
   exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hz _ ⟨k, hk, rfl⟩).symm
 
-private theorem pCore_eq_bot_of_o2Trivial {H : Subgroup (MulAut W)} (hO2 : O2Trivial H) :
-    CFSG.pCore 2 ↥H = ⊥ := by
-  have h := hO2 ((CFSG.pCore 2 ↥H).map H.subtype) (Subgroup.map_subtype_le _)
-    (by
-      rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-      infer_instance)
-    (CFSG.pCore_isPGroup.map H.subtype)
-  exact (Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective).1 h
-
 private theorem even_card_gomiGstar1 [Finite W] {Y : Subgroup (MulAut W)}
     (hne : (gomiPstar1Set Y).Nonempty) : Even (Nat.card ↥(gomiGstar1 Y)) := by
   have : Finite (MulAut W) := MulEquiv.finite_left
@@ -99,7 +90,7 @@ private theorem even_card_gomiGstar1 [Finite W] {Y : Subgroup (MulAut W)}
 theorem gomiFact33_holds : GomiFact33 := by
   intro W _ _ hW Y hne hO2
   have : Finite (MulAut W) := MulEquiv.finite_left
-  exact layer_ne_bot_and_of_pPrimeCore_le_center (pCore_eq_bot_of_o2Trivial hO2)
+  exact layer_ne_bot_and_of_pPrimeCore_le_center (pCore_two_eq_bot_of_o2Trivial hO2)
     (pPrimeCore_le_center hW Y) (even_card_gomiGstar1 hne)
 
 end CFSG.GroupTheory

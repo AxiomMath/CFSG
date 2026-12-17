@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFivePumpupMemberRoots
 import CFSG.LocalAnalysis.StandardType.GGSecFivePumpJoin
 import CFSG.LocalAnalysis.StandardType.GGSecFivePrimDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveL2SplitDkRoots
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -158,15 +159,15 @@ theorem ggDk_pumpup_roots
       rw [hw, map_mul, map_mul, map_inv, hφ, MulEquiv.apply_symm_apply])]
   refine ⟨K₁, hK₁, t₁, tδ, tρ, tσ, ht₁K, hrefl, htδ, htρ, htσ,
     sameSupp_of_signed hcb (hε c) (hε b) hσ hroot', ⟨xb, hxb, fun h => ?_⟩, fun h => ?_,
-    (hpt.2 _ _ hroot').2 (ggDPair_apply_of_ne (Ne.symm hca) (Ne.symm hb) _ _), ?_⟩
+    (hpt.2 _ _ hroot').2 (single_add_single_apply_of_ne (Ne.symm hca) (Ne.symm hb) _ _), ?_⟩
   · have h2 := (hfix _ _ hroot').1 h
     rw [ggDDot_comm, ggDDot_single_add_single, hsq, hsq] at h2
     norm_num at h2
   · have h2 := (hpt.2 _ _ hroot₁).1 h
-    rw [ggDPair_apply_left (Ne.symm hb)] at h2
+    rw [single_add_single_apply_left (Ne.symm hb)] at h2
     rcases hε a₀ with h3 | h3 <;> omega
   ·
-    have h := (hpt.2 _ _ hroot'').2 (ggDPair_apply_of_ne (Ne.symm hb) (Ne.symm hb'a) _ _)
+    have h := (hpt.2 _ _ hroot'').2 (single_add_single_apply_of_ne (Ne.symm hb) (Ne.symm hb'a) _ _)
     rwa [map_mul, map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,
       MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_def, MulEquiv.symm_apply_eq, map_mul e tρ tδ,
       Subgroup.coe_mul, MulAut.mul_apply] at h

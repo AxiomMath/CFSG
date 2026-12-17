@@ -110,8 +110,6 @@ theorem mem_kerL_W0_iff (x : ProjSU) :
   · rintro ⟨C, hC, rfl⟩
     exact mk_unipSU_mem_kerL_W0 C hC
 
-theorem neg_eq_self_F4 : ∀ a : F4, -a = a := by decide
-
 @[expose] def hermSub : AddSubgroup (Matrix (Fin 3) (Fin 3) F4) where
   carrier := {C | IsHerm C}
   add_mem' := IsHerm.add
@@ -119,7 +117,7 @@ theorem neg_eq_self_F4 : ∀ a : F4, -a = a := by decide
   neg_mem' {C} hC := by
     have e : -C = C := by
       ext i j
-      exact neg_eq_self_F4 _
+      exact Quasithin.H13.L1442.f4_neg_eq_self _
     change IsHerm (-C)
     rw [e]
     exact hC
@@ -219,7 +217,7 @@ theorem kerL_W0_sq : ∀ x ∈ kerL W0, x ^ 2 = 1 := by
     rw [pow_two]
     change Multiplicative.ofAdd (C.toAdd + C.toAdd) = Multiplicative.ofAdd 0
     congr 1
-    exact Subtype.ext (add_self_matrix _)
+    exact Subtype.ext (RankThree.Native.Fi22U.fi22Mat3_add_self _)
   rw [h, map_one]
 
 theorem isElementaryAbelian_kerL_W0 : CFSG.IsElementaryAbelian 2 (kerL W0) :=

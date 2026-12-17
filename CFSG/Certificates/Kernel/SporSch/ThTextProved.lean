@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.SporSch.ThText
 public import CFSG.Sporadic.ThSchreier.Text
 import CFSG.Certificates.Kernel.Spor.DecLinesRead
 import CFSG.Certificates.Kernel.SporSch.LyTxtLemmas
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.String.Defs
+import CFSG.Init.Prelude
 
 namespace CFSG.KS.SporSch.ThT
 
@@ -31,8 +34,6 @@ def okW (hex : Bool) (o : List Char) : Prop :=
 def wv (hex : Bool) (w : List Char) : ℕ :=
   if hex then hexNat (String.ofList w) else (String.ofList w).toNat!
 
-theorem strictN_eqT' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem decV_lt {c : Char} (h : decV c.toNat < 10) :
     c.isDigit = true ∧ decV c.toNat = c.toNat - 48 := by
   unfold decV at *
@@ -43,14 +44,6 @@ theorem decV_lt {c : Char} (h : decV c.toNat < 10) :
 theorem toNat_le_iff {a b : Char} : a ≤ b ↔ a.toNat ≤ b.toNat := by
   rw [Char.le_def, UInt32.le_iff_toNat_le]
   rfl
-
-theorem ble_dec (a x : ℕ) : Nat.ble a x = decide (a ≤ x) := by
-  cases h : Nat.ble a x
-  · have : ¬ a ≤ x := fun h' => by
-      rw [Nat.ble_eq_true_of_le h'] at h
-      exact absurd h (by decide)
-    simp [this]
-  · simp [Nat.le_of_ble_eq_true h]
 
 theorem bAnd_ble (a x b : ℕ) :
     bAnd(Nat.ble a x, Nat.ble x b) = decide (a ≤ x ∧ x ≤ b) := by
@@ -83,30 +76,6 @@ theorem hexV2_lt {c : Char} (h : hexV2 c.toNat < 16) : hexDigit c = hexV2 c.toNa
       · simp only [a1, a2, a3, decide_false] at h
         exact absurd h (by decide)
 
-theorem beq_dec (a b : ℕ) : Nat.beq a b = decide (a = b) := by
-  by_cases h : a = b
-  · subst h
-    simp [Nat.beq_refl]
-  · have : Nat.beq a b = false := by
-      cases e : Nat.beq a b
-      · rfl
-      · exact absurd (Nat.eq_of_beq_eq_true e) h
-    simp [this, h]
-
-theorem blt_dec (a b : ℕ) : Nat.blt a b = decide (a < b) := by
-  cases h : Nat.blt a b
-  · have : ¬ a < b := fun h' => by
-      have : Nat.blt a b = true := by simpa using h'
-      rw [this] at h
-      exact absurd h (by decide)
-    simp [this]
-  · have : a < b := by simpa using h
-    simp [this]
-
-theorem rec_dec (p : Prop) [Decidable p] (x y : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) y x (decide p) = if p then x else y := by
-  by_cases hp : p <;> simp [hp]
-
 theorem sepT_eq (c : Char) :
     bIf(Nat.beq c.toNat 32, true, Nat.beq c.toNat 10) = sepT c := by
   have e1 : (c == ' ') = decide (c.toNat = 32) := by
@@ -115,7 +84,7 @@ theorem sepT_eq (c : Char) :
   have e2 : (c == '\n') = decide (c.toNat = 10) := by
     rw [Bool.eq_iff_iff, beq_iff_eq, decide_eq_true_eq, ← Char.toNat_inj]
     exact Iff.rfl
-  rw [sepT, e1, e2, beq_dec, beq_dec]
+  rw [sepT, e1, e2, cen_beq, cen_beq]
   by_cases h1 : c.toNat = 32 <;> simp [h1]
 
 theorem run_cons (hex : Bool) (B v : ℕ) (ch : Char) (cs : List Char) (pos acc cnt bad found : ℕ) :
@@ -142,7 +111,7 @@ theorem run_cons (hex : Bool) (B v : ℕ) (ch : Char) (cs : List Char) (pos acc 
                   (fun acc' => strictN (Nat.succ pos) (fun pos' => thScanRun hex B v cs pos' acc' cnt bad found)),
                 thScanRun hex B v cs 1 acc cnt 1 found))))) := rfl
   rw [e]
-  simp only [strictN_eqT', sepT_eq]
+  simp only [QMdlK.strictN_q, sepT_eq]
   have hb : (Bool.rec (motive := fun _ => Nat) 10 16 hex) = bs hex := by cases hex <;> rfl
   have hd : (Bool.rec (motive := fun _ => Nat) (decV ch.toNat) (hexV2 ch.toNat) hex) = dv hex ch := rfl
   rw [hb, hd]
@@ -150,13 +119,13 @@ theorem run_cons (hex : Bool) (B v : ℕ) (ch : Char) (cs : List Char) (pos acc 
   · rw [hs]
     simp only [↓reduceIte]
     unfold wordEnd
-    rw [beq_dec, blt_dec, beq_dec]
+    rw [cen_beq, blt_eq_decide, cen_beq]
     by_cases hp : pos = 0
     · simp [hp]
-    · by_cases h1 : acc < B <;> by_cases h2 : acc = v <;> simp [hp, h1, h2, rec_dec]
+    · by_cases h1 : acc < B <;> by_cases h2 : acc = v <;> simp [hp, h1, h2, Lift.nIf_dec_l]
   · have hs' : sepT ch = false := by simpa using hs
     rw [hs']
-    simp only [Bool.false_eq_true, ↓reduceIte, beq_dec, blt_dec]
+    simp only [Bool.false_eq_true, ↓reduceIte, cen_beq, blt_eq_decide]
     by_cases hx : hex = true ∧ ch.toNat = 120 ∧ pos = 1 ∧ acc = 0
     · obtain ⟨h1, h2, h3, h4⟩ := hx
       subst h1
@@ -181,10 +150,10 @@ theorem run_nil (hex : Bool) (B v : ℕ) (pos acc cnt bad found : ℕ) :
       (fun cnt bad found => Nat.add (Nat.mul 4 cnt) (Nat.add (Nat.mul 2 found) bad)) := rfl
   rw [e]
   unfold wordEnd
-  rw [beq_dec, blt_dec, beq_dec]
+  rw [cen_beq, blt_eq_decide, cen_beq]
   by_cases hp : pos = 0
   · simp [hp]
-  · rw [rec_dec, rec_dec]
+  · rw [Lift.nIf_dec_l, Lift.nIf_dec_l]
     by_cases h1 : acc < B <;> by_cases h2 : acc = v <;> simp [hp, h1, h2]
 
 theorem run_bad (hex : Bool) (B v : ℕ) : ∀ (cs : List Char) (pos acc cnt found : ℕ), found ≤ 1 →
@@ -198,7 +167,7 @@ theorem run_bad (hex : Bool) (B v : ℕ) : ∀ (cs : List Char) (pos acc cnt fou
 
 theorem okC_sep {hex : Bool} {c : Char} (h : okC hex c) : sepT c = false := by
   have e : sepT c = bIf(Nat.beq c.toNat 32, true, Nat.beq c.toNat 10) := (sepT_eq c).symm
-  rw [e, beq_dec, beq_dec]
+  rw [e, cen_beq, cen_beq]
   unfold okC dv bs at h
   cases hex
   · unfold decV at h
@@ -478,7 +447,7 @@ theorem wv_eq {hex : Bool} {w : List Char} (hw : okW hex w) (hne : w ≠ []) :
       · exact fun c hc => (decV_lt (hw c hc)).1
       · exact absurd h (by decide)
     simp only [Bool.false_eq_true, ↓reduceIte, accV]
-    exact toNat!_of (toNat_digits hd hne)
+    exact KC.YModel.TextSem.toNat!_of (toNat_digits hd hne)
   · simp only [↓reduceIte, accV, hexNat, hexF, String.toList_ofList]
 
 theorem bind_cons (hex : Bool) (R : ℕ → ℕ) (ch : Char) (cs : List Char) (pos acc cnt bad : ℕ) :
@@ -505,21 +474,21 @@ theorem bind_cons (hex : Bool) (R : ℕ → ℕ) (ch : Char) (cs : List Char) (p
                   (fun acc' => strictN (Nat.succ pos) (fun pos' => thBindRun hex R cs pos' acc' cnt bad)),
                 thBindRun hex R cs 1 acc cnt 1))))) := rfl
   rw [e]
-  simp only [strictN_eqT', sepT_eq]
+  simp only [QMdlK.strictN_q, sepT_eq]
   have hb : (Bool.rec (motive := fun _ => Nat) 10 16 hex) = bs hex := by cases hex <;> rfl
   have hd : (Bool.rec (motive := fun _ => Nat) (decV ch.toNat) (hexV2 ch.toNat) hex) = dv hex ch := rfl
   rw [hb, hd]
   by_cases hs : sepT ch = true
   · rw [hs]
     simp only [↓reduceIte]
-    rw [beq_dec, beq_dec]
+    rw [cen_beq, cen_beq]
     by_cases hp : pos = 0
     · simp [hp]
-    · rw [rec_dec]
+    · rw [Lift.nIf_dec_l]
       by_cases h2 : acc = R cnt <;> simp [hp, h2]
   · have hs' : sepT ch = false := by simpa using hs
     rw [hs']
-    simp only [Bool.false_eq_true, ↓reduceIte, beq_dec, blt_dec]
+    simp only [Bool.false_eq_true, ↓reduceIte, cen_beq, blt_eq_decide]
     by_cases hx : hex = true ∧ ch.toNat = 120 ∧ pos = 1 ∧ acc = 0
     · obtain ⟨h1, h2, h3, h4⟩ := hx
       subst h1
@@ -542,10 +511,10 @@ theorem bind_nil (hex : Bool) (R : ℕ → ℕ) (pos acc cnt bad : ℕ) :
   have e : thBindRun hex R [] pos acc cnt bad =
       nIf(Nat.beq pos 0, Nat.add (Nat.mul 2 cnt) bad,
         Nat.add (Nat.mul 2 (Nat.succ cnt)) (nIf(Nat.beq acc (R cnt), bad, 1))) := rfl
-  rw [e, beq_dec, beq_dec]
+  rw [e, cen_beq, cen_beq]
   by_cases hp : pos = 0
   · simp [hp]
-  · rw [rec_dec]
+  · rw [Lift.nIf_dec_l]
     by_cases h2 : acc = R cnt <;> simp [hp, h2]
 
 theorem bind_bad (hex : Bool) (R : ℕ → ℕ) : ∀ (cs : List Char) (pos acc cnt : ℕ),

@@ -80,8 +80,6 @@ theorem chk_cent : ∀ x : P6, x * zA = zA * x → x * zB = zB * x →
     R6.enc x ∈ d0L ∨ R6.enc (x * zB) ∈ d0L := by
   decide +kernel
 
-theorem zA_mem_Z6 : zA ∈ Z6 := Or.inl ⟨zA_mem_VA, zA_mem_VB⟩
-
 theorem mem_S06_of_comm_Z6 {c : P6} (h : ∀ z ∈ Z6, z * c = c * z) : c ∈ S06 := by
   rcases chk_cent c (h zA zA_mem_Z6).symm (h zB zB_mem_extZ).symm with h1 | h1
   · exact Or.inl ((mem_D0 c).2 h1)

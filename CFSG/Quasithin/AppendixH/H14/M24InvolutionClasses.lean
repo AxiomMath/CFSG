@@ -30,16 +30,6 @@ theorem involution2A_fixed (i : Fin 24) : involution2A i = i ↔ i ∈ octadOf2A
 theorem involution2B_fixed (i : Fin 24) : involution2B i ≠ i :=
   fun h => not_fixed_fptFree i ((hasArr_fix_iff hasArr_involution2B i).1 h)
 
-theorem factorization_two_card_AutPerm :
-    (Nat.card AutPerm).factorization 2 = 10 := by
-  rw [card_AutPerm]
-  have h : (244823040 : ℕ) = 2 ^ 10 * 239085 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num),
-    Nat.Prime.factorization_pow Nat.prime_two]
-  have h2 : (239085 : ℕ).factorization 2 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  simp [h2]
-
 theorem isOctad_map_of_mem_AutPerm {g : Equiv.Perm (Fin 24)} (hg : g ∈ AutPerm)
     {O : Finset (Fin 24)} (hO : IsOctad O) : IsOctad (O.map g.toEmbedding) := by
   refine ⟨by rw [Finset.card_map]; exact hO.1, ?_⟩
@@ -184,7 +174,7 @@ theorem involution_dichotomy
       rw [isTwoCentralElt_iff_dvd_card]
       change 2 ^ (Nat.card AutPerm).factorization 2 ∣
         Nat.card (centralizerIn AutPerm involution2A)
-      rw [factorization_two_card_AutPerm, card_centralizerIn_involution2A]
+      rw [Monster.B.TwoA.Census.factorization_card_AutPerm, card_centralizerIn_involution2A]
       norm_num
     have hzc2 : IsTwoCentralElt M24g z := by
       rw [hzA]
@@ -224,7 +214,7 @@ theorem involution_dichotomy
       rw [isTwoCentralElt_iff_dvd_card]
       change ¬ (2 ^ (Nat.card AutPerm).factorization 2 ∣
         Nat.card (centralizerIn AutPerm involution2B))
-      rw [factorization_two_card_AutPerm, card_centralizerIn_involution2B]
+      rw [Monster.B.TwoA.Census.factorization_card_AutPerm, card_centralizerIn_involution2B]
       norm_num
     have hzBnc : ¬ IsTwoCentralElt M24g z := by
       rw [hzB]
@@ -264,13 +254,13 @@ theorem m24_involution_classes :
     rw [isTwoCentralElt_iff_dvd_card]
     change 2 ^ (Nat.card AutPerm).factorization 2 ∣
       Nat.card (centralizerIn AutPerm involution2A)
-    rw [factorization_two_card_AutPerm, card_centralizerIn_involution2A]
+    rw [Monster.B.TwoA.Census.factorization_card_AutPerm, card_centralizerIn_involution2A]
     norm_num
   have h2B : ¬ IsTwoCentralElt M24g involution2B := by
     rw [isTwoCentralElt_iff_dvd_card]
     change ¬ (2 ^ (Nat.card AutPerm).factorization 2 ∣
       Nat.card (centralizerIn AutPerm involution2B))
-    rw [factorization_two_card_AutPerm, card_centralizerIn_involution2B]
+    rw [Monster.B.TwoA.Census.factorization_card_AutPerm, card_centralizerIn_involution2B]
     norm_num
   refine ⟨?_, ⟨involution2A, involution2A_mem, orderOf_involution2A, h2A⟩,
     ⟨involution2B, involution2B_mem, orderOf_involution2B, h2B⟩, ?_, ?_⟩

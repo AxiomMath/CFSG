@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.SylowIntersectionControl.IsolatedEmbedded
 import CFSG.RankThree.PartOne.CTP.StrongPGlue
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,10 +18,6 @@ variable {α : Type*} [DecidableEq α]
 
 private def CentClosed {γ : Type*} [Group γ] (Q : Subgroup γ) : Prop :=
   ∀ t ∈ Q, t ≠ 1 → t ^ 2 = 1 → ∀ s, Commute t s → s ∈ Q
-
-private theorem commute_swap_of_fix {f : Perm α} {a b : α} (ha : f a = a) (hb : f b = b) :
-    Commute f (swap a b) :=
-  (mul_swap_eq_swap_mul f a b).trans (by rw [ha, hb])
 
 private theorem commute_swap_swap {a b c d : α} (hca : c ≠ a) (hcb : c ≠ b) (hda : d ≠ a)
     (hdb : d ≠ b) : Commute (swap a b) (swap c d) :=
@@ -114,7 +112,7 @@ private theorem centClosed_of_isStronglyPEmbedded {γ : Type*} [Group γ] {Q : S
 private theorem exists_conj_swap_mem {β : Type*} [Fintype β] [DecidableEq β]
     {M : Subgroup (Perm β)} (hM : IsStronglyPEmbedded 2 M) (a b : β) :
     ∃ g : Perm β, swap a b ∈ conjSub g M := by
-  obtain ⟨S, hS⟩ := (isPGroup_zpowers_of_pow_eq_one (swap_sq a b)).exists_le_sylow
+  obtain ⟨S, hS⟩ := (isPGroup_zpowers_four (swap_sq a b)).exists_le_sylow
   obtain ⟨g, hg⟩ := hM.exists_conj_ge (P := (S : Subgroup (Perm β)))
     ⟨le_top, S.isPGroup, by rw [relIndex_top_right]; exact S.not_dvd_index⟩
   exact ⟨g, hg (hS (mem_zpowers _))⟩

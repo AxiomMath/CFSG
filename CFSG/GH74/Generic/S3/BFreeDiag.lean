@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S3.OnlyInvT1
 import CFSG.GH74.Generic.S3.PumpDiag
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -42,7 +43,7 @@ theorem exists_l3Cover_of_diag {X : Type} [Group X] [Finite X] {L : Subgroup X} 
   refine ⟨E, ⟨hc.prime, hc.ne_two, hc.big, hEperf, hc.model, π₀.comp ψ₀, hπ₀.comp hψ₀, ?_⟩⟩
   intro e he
   have hcen : ψ₀ e ∈ center ↥Q := hπ₀c he
-  apply mem_center_of_perfect_of_commutator_mem_center hEperf
+  apply mem_center_of_commutators_central hEperf
   intro b
   rw [Subgroup.mem_center_iff]
   intro g

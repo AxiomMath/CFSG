@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerSmallF4
 public import CFSG.LieType.Chevalley.OrthogonalSemilinearFixedCells
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -21,24 +22,6 @@ section Basic
 variable {τ : Tag} {K : Type} [Field K] {M : Type*} [CommGroup M]
   {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
 
-private theorem conj_mem_commutator_self {G : Type*} [Group G] (H : Subgroup G) {g x : G}
-    (hg : g ∈ H)
-    (hx : x ∈ ⁅H, H⁆) : g * x * g⁻¹ ∈ ⁅H, H⁆ := by
-  rw [Subgroup.commutator_def] at hx ⊢
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    refine Subgroup.subset_closure ⟨g * a * g⁻¹, H.mul_mem (H.mul_mem hg ha) (H.inv_mem hg),
-      g * b * g⁻¹, H.mul_mem (H.mul_mem hg hb) (H.inv_mem hg), ?_⟩
-    simp only [commutatorElement_def]; group
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [this]; exact mul_mem hx hy
-  | inv x _ hx =>
-    have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [this]; exact inv_mem hx
-
 theorem good_reflect (i : KernelComponent χ) {ε γ : Fin τ.rank → ℤ}
     (hε : ε ∈ componentRoots χ i) (hγ : γ ∈ componentRoots χ i)
     (h : ∀ c : K, pinnedX τ K γ c ∈ ⁅componentRootSpan K χ i, componentRootSpan K χ i⁆) :
@@ -49,7 +32,7 @@ theorem good_reflect (i : KernelComponent χ) {ε γ : Fin τ.rank → ℤ}
   have hγr : IsRoot τ γ := hΨ.isRoot γ hγ
   obtain ⟨hsup, hmon, hmaps⟩ := rootWeylOne_spec (K := K) hεr
   have hnC : rootWeylOne τ K ε ∈ componentRootSpan K χ i :=
-    sup_le (rootSubgroup_le_rootSpan hε) (rootSubgroup_le_rootSpan (hΨ.neg_mem ε hε)) hsup
+    sup_le (Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hε) (Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (hΨ.neg_mem ε hε)) hsup
   have hπ : weylQuotientHom τ K ⟨rootWeylOne τ K ε, hmon⟩ = rootReflection ε :=
     weylQuotientHom_eq hmaps
   obtain ⟨μ, hμ⟩ := monomial_conj_pinnedX hmon hγr
@@ -59,7 +42,7 @@ theorem good_reflect (i : KernelComponent χ) {ε γ : Fin τ.rank → ℤ}
       rootWeylOne τ K ε * pinnedX τ K γ (μ⁻¹ * c) * (rootWeylOne τ K ε)⁻¹ := by
     rw [hμ, ← mul_assoc, Units.mul_inv, one_mul]
   rw [e]
-  exact conj_mem_commutator_self _ hnC (h _)
+  exact layer_conj_mem _ hnC (h _)
 
 theorem good_neg (i : KernelComponent χ) {γ : Fin τ.rank → ℤ} (hγ : γ ∈ componentRoots χ i)
     (h : ∀ c : K, pinnedX τ K γ c ∈ ⁅componentRootSpan K χ i, componentRootSpan K χ i⁆) :
@@ -145,13 +128,6 @@ theorem good_of_sameLength (i : KernelComponent χ) {α δ : Fin Tag.F4.rank →
   have := pinnedX_mem_commutator_of_formula i hβΨ hγΨ hCK (fun c d => hform K c d) t
   rwa [hsum] at this
 
-theorem neg_one_eq_one_of_two (hK2 : ∀ x : K, x = 0 ∨ x = 1) : (-1 : K) = 1 := by
-  rcases hK2 (1 + 1) with h | h
-  · exact neg_eq_of_add_eq_zero_right h
-  · exfalso
-    have : (1 : K) = 0 := by simp at h
-    exact one_ne_zero this
-
 theorem good_iff_one (hK2 : ∀ x : K, x = 0 ∨ x = 1) (i : KernelComponent χ)
     {γ : Fin Tag.F4.rank → ℤ} :
     (∀ c : K, pinnedX .F4 K γ c ∈ ⁅componentRootSpan K χ i, componentRootSpan K χ i⁆) ↔
@@ -173,8 +149,8 @@ theorem good_mixed (hK2 : ∀ x : K, x = 0 ∨ x = 1) (i : KernelComponent χ)
       ⁅componentRootSpan K χ i, componentRootSpan K χ i⁆ :=
     Subgroup.commutator_mem_commutator (pinnedX_mem_rootSpan hs _) (pinnedX_mem_rootSpan hl _)
   rw [hform K 1 1] at hcomm
-  have h1 : (C₁ : K) = 1 := by rcases hC₁ with h | h <;> simp [h, neg_one_eq_one_of_two hK2]
-  have h2 : (C₂ : K) = 1 := by rcases hC₂ with h | h <;> simp [h, neg_one_eq_one_of_two hK2]
+  have h1 : (C₁ : K) = 1 := by rcases hC₁ with h | h <;> simp [h, burnsideB4h_neg_one_eq hK2]
+  have h2 : (C₂ : K) = 1 := by rcases hC₂ with h | h <;> simp [h, burnsideB4h_neg_one_eq hK2]
   simp only [h1, h2, mul_one, one_pow] at hcomm
   constructor
   · intro hx
@@ -462,7 +438,7 @@ theorem eq_b2Block_of_noA2 (i : KernelComponent χ)
         exact h this
   refine ⟨s, l, hss, hll, hsl, ?_⟩
   rcases hΨ.irreducible B hBsub horth with h | h
-  · exact absurd h (Set.nonempty_iff_ne_empty.1 ⟨s, by simp [hB]⟩)
+  · exact absurd h (Set.ne_empty_iff_nonempty.2 ⟨s, by simp [hB]⟩)
   · exact h.symm
 
 end TwoField

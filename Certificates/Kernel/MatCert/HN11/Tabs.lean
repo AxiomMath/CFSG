@@ -6,7 +6,9 @@ meta import Certificates.Kernel.LocalComp.FactsVMeta
 meta import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporBigData7
 import Certificates.Kernel.LocalComp.FactsVMeta
 meta import Mathlib.Algebra.Group.Subgroup.Basic
-import Mathlib.Data.Finset.Attr
+import Aesop.Frontend
+import Aesop.Frontend.Basic
+import Mathlib.Init
 meta import Mathlib.Data.Fintype.Basic
 meta import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.Tactic.Finiteness.Attr

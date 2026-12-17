@@ -95,7 +95,7 @@ private theorem s15_Three_MbarStar_centralizer (hAbs : RAbsIrr153) (D : Data G)
   have hcomm1 : ∀ k ∈ lStar D.M V₀ V hV L,
       actTil (v1Sub D.M V₀ V hV L) V hV g * k =
         k * actTil (v1Sub D.M V₀ V hV L) V hV g := hcomm
-  have hz := hAbs (vStar D.M V₀ V hV L) (s15_Infra_vtil_sq_eq_one _ V hV) ↥(lBar V₀ V hV L)
+  have hz := hAbs (vStar D.M V₀ V hV L) (s15_LP_vtil_sq_eq_one _ V hV) ↥(lBar V₀ V hV L)
     (lStar D.M V₀ V hV L) (wStar D.M V₀ V hV L) hperf _ hstab hcomm1
   ext z
   have hzW : z ∈ wStar D.M V₀ V hV L := by rw [htop]; trivial
@@ -110,7 +110,7 @@ private theorem s15_Three_starEquiv (D : Data G) (h1217 : R1217 D) (h : Hyp151 D
     le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
   have hMs1 : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer
-      (s15_Infra_le_normalizer_v1Sub h.hyp125 hV)
+      (s15_LP_le_normalizer_v1Sub h.hyp125 hV)
   let f₀ : ↥X →* MulAut (Vtil V₀ V hV) :=
     (actTil V₀ V hV).comp (Subgroup.inclusion (hX.trans hMs0))
   let f₁ : ↥X →* MulAut (Vtil (v1Sub D.M V₀ V hV L) V hV) :=
@@ -187,44 +187,10 @@ private theorem s15_Three_starEquiv (D : Data G) (h1217 : R1217 D) (h : Hyp151 D
     (QuotientGroup.quotientKerEquivRange f₁).trans (MulEquiv.subgroupCongr hrange₁)
   exact ⟨e₀.symm.trans ((QuotientGroup.quotientMulEquivOfEq hker_eq).trans e₁)⟩
 
-private theorem s15_Three_isAlt_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {n : ℕ} (h : UC22.IsAlt X n) : UC22.IsAlt Y n :=
-  h.elim fun f => ⟨e.symm.trans f⟩
-
-private theorem s15_Three_isLn_of_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {n a : ℕ} (h : IsLn X n a) : IsLn Y n a :=
-  CFSG.Blueprint.LieModel.of_mulEquiv e h
-
 private theorem s15_Three_isOmegaMinus_of_equiv {X Y : Type} [Group X] [Group Y]
     (e : X ≃* Y) (h : IsOmegaMinus X 6 1) : IsOmegaMinus Y 6 1 := by
   obtain ⟨h6, K, hK, hFin, b, c, hcard, hnc, ⟨f⟩⟩ := h
   exact ⟨h6, K, hK, hFin, b, c, hcard, hnc, ⟨e.symm.trans f⟩⟩
-
-private theorem s15_Three_centralizes_v1 (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V)
-    (hV0 : V₀ = ⊥) : ∀ k ∈ L, ∀ x ∈ v1Sub D.M V₀ V hV L, k * x * k⁻¹ = x := by
-  intro k hk x hx
-  have hMs : D.M ≤ stabTil V₀ V :=
-    le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
-  have hxV : x ∈ V := s15_Infra_v1Sub_le h.hyp125 hV hx
-  have hkstab : k ∈ stabTil V₀ V := hMs (h.le hk)
-  have hfix := s15_Core_imgTil_v1Sub_le_fixV h (m := (1 : G)) D.M.one_mem
-  have hmem : mkTil V₀ V hV (IntMod.mk hV ⟨x, hxV⟩) ∈
-      imgTil V₀ V hV (v1Sub D.M V₀ V hV L) := by
-    rw [mem_imgTil]
-    exact ⟨IntMod.mk hV ⟨x, hxV⟩, hx, rfl⟩
-  have hkbar : actTil V₀ V hV ⟨k, hkstab⟩ ∈
-      barSub V₀ V hV (conjSubgroup L (1 : G)) := by
-    rw [conjSubgroup_one]
-    exact actTil_mem_barSub V₀ V hV hk hkstab
-  have h1 := mem_fixV.mp (hfix hmem) (actTil V₀ V hV ⟨k, hkstab⟩) hkbar
-  rw [actTil_mk, mkTil_eq_iff, actStab_apply_val] at h1
-  have hV0mem : ∀ e : G, e ∈ V₀ → e = 1 := by
-    intro e he
-    rw [hV0] at he
-    exact Subgroup.mem_bot.mp he
-  have h2 : k * x * k⁻¹ * x⁻¹ = 1 := hV0mem _ h1
-  rw [mul_inv_eq_one] at h2
-  exact h2
 
 private theorem s15_Three_lift_torus (hT : RTable137) (h : Hyp151 D V₀ V L)
     (hV : IsElemAbelian 2 V) (hL : barSub V₀ V hV L ≠ ⊥) (hs : s15 D.M V₀ V hV L = 1)
@@ -243,7 +209,7 @@ private theorem s15_Three_lift_torus (hT : RTable137) (h : Hyp151 D V₀ V L)
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hMs1 : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V :=
-    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_Infra_le_normalizer_v1Sub h.hyp125 hV)
+    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_LP_le_normalizer_v1Sub h.hyp125 hV)
   let p1 : ↥D.M →* ↥(Mbar D.M (v1Sub D.M V₀ V hV L) V hV) := s15_Three_barHom D hV hMs1
   have hp1s : Function.Surjective p1 := s15_Three_barHom_surjective D hV hMs1
   have hp1k : p1.ker = (F11.CTilde D.M (v1Sub D.M V₀ V hV L) V).subgroupOf D.M :=
@@ -281,7 +247,7 @@ private theorem s15_Three_lift_torus (hT : RTable137) (h : Hyp151 D V₀ V L)
   have hEN' : Nat.card (E' ⊓ p1.ker : Subgroup ↥D.M) ≤ 3 := by
     rw [hcardEN]; exact hboundEN
   have hV2 : ∀ w : vStar D.M V₀ V hV L, w ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV
+    s15_LP_vtil_sq_eq_one (v1Sub D.M V₀ V hV L) V hV
   have htop := s15_Three_wStar_eq_top D h1217 h hV hL hs
   set z : vStar D.M V₀ V hV L :=
     mkTil (v1Sub D.M V₀ V hV L) V hV (IntMod.mk hV ⟨v, hv⟩) with hz
@@ -350,7 +316,7 @@ private theorem s15_Three_lift_torus (hT : RTable137) (h : Hyp151 D V₀ V L)
         have hlcent : ∀ w ∈ v1Sub D.M V₀ V hV L, l.1 * w * l.1⁻¹ = w :=
           s15_Three_centralizes_v1 h hV hV0 l.1 hlL
         intro w hw
-        have hwV : w ∈ V := s15_Infra_v1Sub_le h.hyp125 hV hw
+        have hwV : w ∈ V := s15_LP_v1Sub_le h.hyp125 hV hw
         have h1 := hcentralW w hwV
         have h2 := hlcent w hw
         calc f.1 * w * f.1⁻¹ = ((f.1 * l.1⁻¹) * l.1) * w * ((f.1 * l.1⁻¹) * l.1)⁻¹ := by
@@ -358,7 +324,7 @@ private theorem s15_Three_lift_torus (hT : RTable137) (h : Hyp151 D V₀ V L)
           _ = (f.1 * l.1⁻¹) * (l.1 * w * l.1⁻¹) * (f.1 * l.1⁻¹)⁻¹ := by group
           _ = (f.1 * l.1⁻¹) * w * (f.1 * l.1⁻¹)⁻¹ := by rw [h2]
           _ = w := h1
-      have hfixv := s15_Three_cocycle_fixes hV (s15_Infra_v1Sub_le h.hyp125 hV) hcent
+      have hfixv := s15_Three_cocycle_fixes hV (s15_LP_v1Sub_le h.hyp125 hV) hcent
         ⟨1, hf3⟩ hxv
       refine ⟨f.2, ?_, ?_⟩
       · rw [hV0]
@@ -393,7 +359,7 @@ theorem s15_Three_O1a_of_torus (hT : RTable137) (hAbs : RAbsIrr153) (hTor : RTor
   have hMs0 : D.M ≤ stabTil V₀ V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
   have hMs1 : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V :=
-    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_Infra_le_normalizer_v1Sub h.hyp125 hV)
+    le_stabTil h.hyp125.pairFacts.le_normalizer (s15_LP_le_normalizer_v1Sub h.hyp125 hV)
   let p0 : ↥D.M →* ↥(Mbar D.M V₀ V hV) := s15_Three_barHom D hV hMs0
   let p1 : ↥D.M →* ↥(Mbar D.M (v1Sub D.M V₀ V hV L) V hV) := s15_Three_barHom D hV hMs1
   have hp0s : Function.Surjective p0 := s15_Three_barHom_surjective D hV hMs0

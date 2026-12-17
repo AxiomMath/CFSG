@@ -163,7 +163,7 @@ theorem map_symplectic_fundamental_eq_of_commutes_other_coordinates
       Commutes (R.map ψ) ((longRootSp2 (GaloisField p f) n j).map ψ)) :
     R.map ψ = (longRootSp2 (GaloisField p f) n k).map ψ := by
   have h2 : (2 : GaloisField p f) ≠ 0 :=
-    CFSG.ClassicalInvolution.RouteD.two_ne_zero_galoisField hp2
+    ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2
   obtain ⟨U, hU, rfl⟩ := (mem_fundamentalSubgroups_PSp_iff hadm R).mp hR
   have hc : ∀ j : Fin n, j ≠ k →
       Commutes (planeGroup U) (longRootSp2 (GaloisField p f) n j) := fun j hj =>
@@ -214,7 +214,7 @@ theorem exists_full_coordinate_frame_funSet_psp
         Set.range (fun k : Fin n =>
           ((longRootSp2 (GaloisField p f) n k).map ψ).map (MulAut.conj c).toMonoidHom) := by
   let F := GaloisField p f
-  have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.RouteD.two_ne_zero_galoisField hp2
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2
   have hmodel : ∀ k : Fin n, longRootSp2 F n k ∈
       fundamentalSubgroups .PSp (modelUniv .PSp n p f hp.out).D := fun k =>
     (CFSG.ClassicalInvolution.ModelFacts.fund_iff_isLongRootSp2 hadm h2 _).mpr

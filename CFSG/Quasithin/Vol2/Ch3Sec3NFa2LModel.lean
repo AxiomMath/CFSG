@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2E5aL
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2LVMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -67,7 +69,7 @@ theorem A2Cfg.exists_vmod (h36 : A36ForSQTK) (h5 : Stmt3_3_5)
     have h1 := (h7 G T M L D c.nf.hyp).2.2.2.2
     rw [hbot, sup_bot_eq, c.mPlus_eq] at h1
     exact h1
-  have hWV : ⁅vPlus L T, L⁆ ≤ vPlus L T := commutator_le_left_of_le_normalizer' hLV
+  have hWV : ⁅vPlus L T, L⁆ ≤ vPlus L T := comm_le_of_le_normalizer hLV
   have hmemC : ∀ y : ↥(vPlus L T), y ∈ commV (autOn L (vPlus L T)) := fun y => by
     exact e5_mem_commV hLV (x := (y : G)) (hVeq.le y.2)
   have hZ0 : ∀ u ∈ Z₀, (u : G) = 1 := by
@@ -96,7 +98,7 @@ theorem A2Cfg.exists_vmod (h36 : A36ForSQTK) (h5 : Stmt3_3_5)
     have hu : ρ (α l) y ∈ commV (autOn L (vPlus L T)) := Dm.inv (α l) _ (hmemC y)
     have key : ρ (α l) y = y' := by
       apply Subtype.ext
-      rw [hαv l, FLc.conjAct_coe]
+      rw [hαv l, SimsF5.tr_conjAct_apply]
       exact hy'.symm
     have h1 := Dm.equiv (α l) ⟨y, hmemC y⟩ hu
     have h2 : Dm.β ⟨y', hmemC y'⟩ = Dm.β ⟨ρ (α l) y, hu⟩ :=

@@ -72,10 +72,6 @@ theorem card_center_SL_dvd {k : ℕ} (hk : 1 ≤ k) :
   rw [← scalars_eq_center k K]
   exact card_scalars_dvd hk
 
-omit [Finite K] in
-theorem card_center_SL_two : Nat.card (Subgroup.center (SpecialLinearGroup (Fin 2) K)) = 1 := by
-  rw [← scalars_eq_center 2 K, LinearCover.scalars_two_eq_bot K, Subgroup.card_bot]
-
 omit [CharP K 2] in
 theorem dvd_card_slQuot {k : ℕ} (hk : 2 ≤ k) {p j : ℕ} (hp : p.Prime) (hj2 : 2 ≤ j) (hjk : j ≤ k)
     (hpj : p ∣ Nat.card K ^ j - 1) (hnd : ¬ p ∣ Nat.card K - 1) :

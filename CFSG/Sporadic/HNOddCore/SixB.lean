@@ -3,17 +3,11 @@ module
 public import CFSG.Sporadic.HNOddCore.SixA
 public import CFSG.Sporadic.Th.GroupTheory
 public import CFSG.GroupActions.PrimitiveCoprimeSimplicity
-public import Certificates.Certificate2084
-public import Certificates.Certificate2087
-public import Certificates.Certificate2091
-public import Certificates.Certificate2092
-public import Certificates.Certificate2094
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
+import Certificates.Kernel.Sporadic.OddCore.HN2092
 
 public noncomputable section
 
@@ -22,13 +16,6 @@ namespace CFSG.Sporadic.HNOddCore
 open CFSG.Sporadic.HNSchreier CFSG.Sporadic.HNSchreier.Native CFSG.ONSchreier
 open CFSG.ONSchreier.Native CFSG.Sporadic.HNOddCore.Native CFSG.Monster.B.Co2.Native
 open CFSG.Certificates CFSG.Certificates.Native Equiv
-
-theorem prep_ppowN {n : ℕ} {t : Array ℕ} {g : Perm (Fin n)} (h : PRep n t g) :
-    ∀ e, PRep n (ppow n t e) (g ^ e)
-  | 0 => by simpa [ppow] using (prep_pid (n := n))
-  | e + 1 => by
-    rw [pow_succ]
-    exact prep_pcomp (prep_ppowN h e) h
 
 theorem mem_arrGen_iff_sift {n : ℕ} (hn : 1 ≤ n) {O : Array (Array ℕ)} {W : Array (List ℤ)}
     {base : List (Fin n)} {sizes : List ℕ} (hb : base.Nodup)
@@ -89,13 +76,6 @@ theorem idPts (n : ℕ) : PtList n (Array.range n) where
     rwa [getElem!_pos _ k (by simpa using hk), getElem!_pos _ l (by simpa using hl),
       Array.getElem_range, Array.getElem_range] at he
 
-theorem isSolvable_of_card_two {G : Type*} [Group G] (h : Nat.card G = 2) : Group.IsSolvable G := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 G := IsPGroup.of_card (n := 1) (by rw [h, pow_one])
-  have : Finite G := Nat.finite_of_card_ne_zero (by rw [h]; norm_num)
-  have := hp.isNilpotent
-  infer_instance
-
 @[expose] def om0Perm
     (s : ℕ) : Perm (Fin 1100) := if h : s < 12 then phi6 (g6C ⟨s, h⟩) else 1
 
@@ -155,7 +135,7 @@ theorem six_parts :
       siftA 1100 lvArr dBaseArr 0
         (pcomp 1100 om0Gens[g]! (pcomp 1100 bArr (pinvCand 1100 om0Gens[g]!))) = true) ∧
     siftA 1100 lvArr dBaseArr 0 om0Gens[5]! = false := by
-  have h := six_cert
+  have h := CertificateChecks.KernelSpor.HN2092.facts2092
   unfold sixChecks sixChecksA sixChecksD at h
   rw [← aArr_eq, ← bArr_eq, ← hArr_eq, ← lvArr_eq, ← lsArr_eq, ← labArr_eq] at h
   unfold sixChecksH at h

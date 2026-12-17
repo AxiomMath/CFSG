@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Trans
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34Pocket
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PTCover
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2TrComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,22 +15,6 @@ open Subgroup CFSG.Blueprint
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-private theorem l34g_x_comm_mul_central_left {H : Type} [Group H] {x y z : H}
-    (hz : z ∈ Subgroup.center H) : ⁅x * z, y⁆ = ⁅x, y⁆ := by
-  have hzy : y * z = z * y := Subgroup.mem_center_iff.1 hz y
-  calc ⁅x * z, y⁆ = x * (z * y) * z⁻¹ * x⁻¹ * y⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = x * (y * z) * z⁻¹ * x⁻¹ * y⁻¹ := by rw [hzy]
-    _ = ⁅x, y⁆ := by rw [commutatorElement_def]; group
-
-private theorem l34g_x_comm_mul_central_right {H : Type} [Group H] {x y z : H}
-    (hz : z ∈ Subgroup.center H) : ⁅x, y * z⁆ = ⁅x, y⁆ := by
-  have hzx : z * x⁻¹ = x⁻¹ * z := (Subgroup.mem_center_iff.1 hz x⁻¹).symm
-  calc ⁅x, y * z⁆ = x * y * (z * x⁻¹) * z⁻¹ * y⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = x * y * (x⁻¹ * z) * z⁻¹ * y⁻¹ := by rw [hzx]
-    _ = ⁅x, y⁆ := by rw [commutatorElement_def]; group
 
 theorem l34g_x_isFStarGroup_of_cover {P P' : Type} [Group P] [Finite P] [Group P'] [Finite P']
     {φ : P →* P'} (h : OddCentralCover φ) (hq : CFSG.IsQuasisimple P) (hF : IsFStarGroup P') :
@@ -75,7 +60,7 @@ theorem l34g_x_isComponentIn_coverDerived_fix {A P : Type} [Group A] [Group P] {
     have e1 : σ a = a * (a⁻¹ * σ a) := by group
     have e2 : σ b = b * (b⁻¹ * σ b) := by group
     rw [map_commutatorElement, e1, e2,
-      l34g_x_comm_mul_central_left (hzc a ha), l34g_x_comm_mul_central_right (hzc b hb)]
+      commutator_mul_central_left (hzc a ha), commutator_mul_center_right (hzc b hb)]
   have hfixE : commutator ↥(X.comap ρ) ≤ (fixSub σ).comap (X.comap ρ).subtype := by
     rw [show commutator ↥(X.comap ρ) = ⁅(⊤ : Subgroup ↥(X.comap ρ)), ⊤⁆ from rfl,
       Subgroup.commutator_le]

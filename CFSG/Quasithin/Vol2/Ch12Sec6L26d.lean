@@ -7,6 +7,10 @@ public import CFSG.Quasithin.Vol2.Ch1Prop121
 public import CFSG.RankThree.PartOne.KLC.PRankTwo
 public import CFSG.Quasithin.Vol2.Ch12Sec6Amalgam
 public import CFSG.Quasithin.Vol2.Ch12Sec6L24b
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
+import CFSG.Shared.Quasithin.Background.F7Basic
 
 public section
 
@@ -20,14 +24,6 @@ open scoped IsMulCommutative
 namespace S126L26
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_one_of_two_three' {x : G} {n : ℕ} (h2 : x ^ 2 ^ n = 1) (h3 : x ^ 3 = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one h2
-  have h1' : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have hc : Nat.Coprime (2 ^ n) 3 := Nat.Coprime.pow_left n (by norm_num)
-  have : orderOf x = 1 := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hc) h1'
-  exact orderOf_eq_one_iff.mp this
 
 theorem false_of_e27 {H P : Subgroup G} (hSQ : SQTKGroup ↥H) (hPH : P ≤ H) (hP : IsElemAbelian 3 P)
     (hcP : Nat.card P = 9) {x v : G} (hxH : x ∈ H) (hvH : v ∈ H) (hx3 : x ^ 3 ∈ pCoreOf 2 H)
@@ -131,7 +127,7 @@ theorem false_of_e27 {H P : Subgroup G} (hSQ : SQTKGroup ↥H) (hPH : P ≤ H) (
       have h5 : (a : G) ∈ pCoreOf 2 H := (hq1 ⟨a, hPH a.2⟩).1 h4
       obtain ⟨e, he⟩ := (pCoreOf_isPGroup 2 H) ⟨_, h5⟩
       have he' : (a : G) ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
-      exact eq_one_of_two_three' he' (hP.2 _ a.2)
+      exact cube_two_pow_eq_one he' (hP.2 _ a.2)
     have ha1' : a = 1 := Subtype.ext ha1
     subst ha1'
     have hz1 : (z : ↥H ⧸ O) = 1 := by
@@ -162,11 +158,6 @@ theorem false_of_e27 {H P : Subgroup G} (hSQ : SQTKGroup ↥H) (hPH : P ≤ H) (
   rw [CFSG.SectionRank.pRank_quotient_eq O hO3] at hrk
   have h2 : CFSG.Open.pRank 3 (⊤ : Subgroup ↥H) ≤ 2 := hSQ.1 3 Nat.prime_three (by norm_num)
   omega
-
-omit [Finite G] in
-theorem conjSubgroup_eq (V : Subgroup G) (g : G) : conjSubgroup V g = conjSub g⁻¹ V := by
-  ext x
-  rw [mem_conjSubgroup_iff, mem_conjSub, inv_inv]
 
 theorem isPGroup_of_forall {H I : Subgroup G} (hall : ∀ x ∈ I, ∃ n : ℕ, x ^ 2 ^ n ∈ pCoreOf 2 H) :
     IsPGroup 2 ↥I := by
@@ -418,7 +409,7 @@ theorem exists_E9 (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 G T L V
     have hfb : Function.Injective (QuotientGroup.kerLift f) := QuotientGroup.kerLift_injective f
     have he₁ : QuotientGroup.kerLift f (⟨l₁, hl₁⟩ : ↥(Li L F.V1)) = c1 := hf1
     have he₂ : QuotientGroup.kerLift f (⟨l₂, hl₂⟩ : ↥(Li L F.V1)) = c2 := hf2
-    refine CFSG.RankThree.PartOne.KLC.two_le_pRank_of_two_commuting Nat.prime_three
+    refine two_le_pRank_of_commute_independent Nat.prime_three
       (e₁ := ((⟨l₁, hl₁⟩ : ↥(Li L F.V1)) : ↥(Li L F.V1) ⧸ f.ker))
       (e₂ := ((⟨l₂, hl₂⟩ : ↥(Li L F.V1)) : ↥(Li L F.V1) ⧸ f.ker)) ?_ ?_ ?_ ?_
     · apply hfb

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.T1515C6Set
 public import CFSG.Quasithin.EmptyFaithful.T1515C6P
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -74,7 +75,7 @@ theorem p_sub [Finite G]
     rw [this]
     exact O.one_mem
   have hTR : T ≤ Subgroup.normalizer (R : Set G) :=
-    le_normalizer_inf_centralizer' (fun y hy => Subgroup.le_normalizer hy) d.hTN
+    le_normalizer_inf_centralizer_of_le (fun y hy => Subgroup.le_normalizer hy) d.hTN
   have hSR : S ≤ Subgroup.normalizer (R : Set G) := inf_le_left.trans hTR
   have hRS : R ≤ S := fun x hx => ⟨hx.1, hCV hx.2⟩
   have hSL : S ≤ L := le_inf (le_inf (inf_le_left.trans d.hsyl.1) hSR) inf_le_right
@@ -106,7 +107,7 @@ theorem p_sub [Finite G]
   have hS2 : IsPGroup 2 S := d.hsyl.2.1.to_le inf_le_left
   have hP_N : P ≤ Subgroup.normalizer (V : Set G) := hPL.trans hLN
   have hKP : (P ⊓ Subgroup.centralizer (V : Set G)).relIndex P = 3 := by
-    have := card_autOn_eq_relIndex hP_N
+    have := AutOn.card_autOn_eq_relIndex hP_N
     rw [hautP, hO, Nat.card_zpowers, hc3] at this
     exact this.symm
   have hRM : IsSylowTwoOf R (M ⊓ Subgroup.centralizer (V : Set G)) := by

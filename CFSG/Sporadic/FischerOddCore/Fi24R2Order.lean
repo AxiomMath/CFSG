@@ -1,9 +1,12 @@
 module
 
-public import CFSG.Sporadic.FischerOddCore.Fi24R2KCheck
 public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.Assembly.Defs
 public import CFSG.Monster.B.Fischer.Fi22OuterBase
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.Array.Basic
+import Certificates.Kernel.Sporadic.Fi24K.C2077
+public import CFSG.Sporadic.FischerOddCore.Fi24R2KCheckInputs
 
 public noncomputable section
 
@@ -61,10 +64,6 @@ theorem conjPerm_apply {G : Type*} [Group G] (g x : G) : conjPerm g x = g * x * 
 
 end Family
 
-theorem map_getElem! {f : Array ℕ → Array ℕ} {S : Array (Array ℕ)} {j : ℕ} (hj : j < S.size) :
-    (S.map f)[j]! = f S[j]! := by
-  rw [getElem!_pos (S.map f) j (by simpa using hj), Array.getElem_map, getElem!_pos S j hj]
-
 theorem rep_conjA {n : ℕ} {g x : Array ℕ} {G X : Equiv.Perm (Fin n)} (hg : Rep n g G)
     (hgi : isInvA n g (invCand n g) = true) (hx : Rep n x X) :
     Rep n (conjA n g x) (G * X * G⁻¹) := by
@@ -82,7 +81,7 @@ theorem fi24KChain_facts : fi24KStrong.size = 12 ∧
     rawChainOK 504 (fi24KStrong.extract 0 (min 2 fi24KStrong.size)) fi24KStrong fi24KBase
       fi24KWords 4 = true ∧
     (rawOrbitSizes 504 fi24KStrong fi24KBase).prod = 80263249920 := by
-  have h := fi24KChain_certificate
+  have h := CertificateChecks.KernelSpor.Fi24C.kChain
   unfold fi24KChainOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -163,7 +162,7 @@ theorem fi24PChain_facts : fi24PStrong.size = 10 ∧
     rawChainOK 378 (fi24PStrong.extract 0 (min 2 fi24PStrong.size)) fi24PStrong fi24PBase
       fi24PWords 4 = true ∧
     (rawOrbitSizes 378 fi24PStrong fi24PBase).prod = 19595520 := by
-  have h := fi24PChain_certificate
+  have h := CertificateChecks.KernelSpor.Fi24C.pChain
   unfold fi24PChainOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -231,7 +230,7 @@ theorem fi24S_facts : fi24T.size = 378 ∧
     (∀ j < 378, ∀ k < 378, j = k ∨ eqA 504 fi24T[j]! fi24T[k]! = false) ∧
     (∀ j < 378, ∀ k < 378,
       eqA 504 (compA 504 fi24T[j]! fi24T[k]!) (compA 504 fi24T[k]! fi24T[j]!) = true) := by
-  have h := fi24S_certificate
+  have h := CertificateChecks.KernelSpor.Fi24C.sOK
   unfold fi24SOK at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h

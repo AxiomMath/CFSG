@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC8Z
 public import CFSG.Quasithin.Vol2.Ch10SecC8H1A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -25,7 +30,7 @@ theorem indecomp_fsuUL (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
       ∀ g ∈ autOn L (fsuUL T L I), ∀ c ∈ C.subgroupOf (fsuUL T L I),
         g c ∈ C.subgroupOf (fsuUL T L I) := by
     intro C hC g hg c hc
-    obtain ⟨x, hxL, rfl⟩ := SecB.mem_autOn_iff.mp hg
+    obtain ⟨x, hxL, rfl⟩ := SecA.mem_autOn_iff'.mp hg
     rw [Subgroup.mem_subgroupOf] at hc ⊢
     change (x : G) * c * (x : G)⁻¹ ∈ C
     exact (Subgroup.mem_normalizer_iff.mp (hC hxL) _).mp hc
@@ -80,7 +85,7 @@ theorem mem_sup_centralizer_fsuUL (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCa
   have hzV1 : z ∉ fsuUL T L I := fun h => hzn (Subgroup.mem_sup_left h)
   have hz2 : z ^ 2 = 1 := A4.sq_eq_one_of_mem_omegaOneCenterOf hz
   have hzN : Subgroup.zpowers z ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_of_comm hXc hV1X (Subgroup.zpowers_le.mpr hz)
+    le_normalizer_of_le_of_abelian hXc hV1X (Subgroup.zpowers_le.mpr hz)
   have hcomm : ⁅⁅fsuVM T L I, L⁆, L⁆ = ⁅fsuVM T L I, L⁆ := commutator_fsuUL_eq hyp
   obtain ⟨Y, hYdef⟩ : ∃ Y : Subgroup G, Y = fsuUL T L I ⊔ Subgroup.zpowers z := ⟨_, rfl⟩
   have hYX : Y ≤ omegaOneCenterOf (T ⊓ Subgroup.centralizer (fsuVM T L I : Set G)) :=
@@ -92,7 +97,7 @@ theorem mem_sup_centralizer_fsuUL (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCa
     have e : l * y * l⁻¹ * y⁻¹ = (y * l * y⁻¹ * l⁻¹)⁻¹ := by group
     rw [e]
     exact (fsuUL T L I).inv_mem h1
-  have hLY : L ≤ Subgroup.normalizer (Y : Set G) := le_normalizer_of_conj_mem fun l hl y hy => by
+  have hLY : L ≤ Subgroup.normalizer (Y : Set G) := CFSG.le_normalizer_of_conj fun l hl y hy => by
     have e : l * y * l⁻¹ = (l * y * l⁻¹ * y⁻¹) * y := by group
     rw [e]
     exact Y.mul_mem (hV1Y (hYL y hy l hl)) hy
@@ -126,7 +131,7 @@ theorem mem_sup_centralizer_fsuUL (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCa
     refine ⟨fun h => Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hV1Y) h, fun h => ?_⟩
     have hLN : L ≤ Subgroup.normalizer
         ((L ⊓ Subgroup.centralizer (fsuUL T L I : Set G) : Subgroup G) : Set G) :=
-      le_normalizer_inf' Subgroup.le_normalizer
+      le_normalizer_inf_of_le Subgroup.le_normalizer
         (SecA.le_normalizer_centralizer (le_normalizer_fsuUL T L I))
     rcases le_pCoreOf_or_eq_of_normal hyp.fsu.faithful.1.2.1.2.1
         (SecB.isSimpleGroup_of_LBarL32 h3.1) inf_le_left hLN with h' | h'
@@ -152,9 +157,9 @@ theorem mem_sup_centralizer_fsuUL (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCa
     have hmapL : ∀ {C : Subgroup ↥Y}, (∀ g ∈ autOn L Y, ∀ c ∈ C, g c ∈ C) →
         L ≤ Subgroup.normalizer (C.map Y.subtype : Set G) := by
       intro C hC
-      refine le_normalizer_of_conj_mem fun l hl c hc => ?_
+      refine CFSG.le_normalizer_of_conj fun l hl c hc => ?_
       obtain ⟨c, hc, rfl⟩ := hc
-      exact ⟨_, hC _ (SecB.mem_autOn_iff.mpr ⟨⟨l, hLY hl⟩, hl, rfl⟩) c hc, rfl⟩
+      exact ⟨_, hC _ (SecA.mem_autOn_iff'.mpr ⟨⟨l, hLY hl⟩, hl, rfl⟩) c hc, rfl⟩
     have hA'L := hmapL hA
     have hB'L := hmapL hB
     have hA'Y : A.map Y.subtype ≤ Y := Subgroup.map_subtype_le A
@@ -174,7 +179,7 @@ theorem mem_sup_centralizer_fsuUL (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCa
       intro y hy l hl
       have hy' : y ∈ (↑(A.map Y.subtype ⊔ B.map Y.subtype) : Set G) := by rw [hsup']; exact hy
       rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _
-        (le_normalizer_of_comm hXc (hA'Y.trans hYX) (hB'Y.trans hYX))] at hy'
+        (le_normalizer_of_le_of_abelian hXc (hA'Y.trans hYX) (hB'Y.trans hYX))] at hy'
       obtain ⟨a, ha, b, hb, rfl⟩ := hy'
       have hbl : ⁅b, l⁆ ∈ fsuUL T L I := hcV1 hB'Y (Subgroup.commutator_mem_commutator hb hl)
       have e : ⁅a * b, l⁆ = a * ⁅b, l⁆ * a⁻¹ * ⁅a, l⁆ := by
@@ -201,8 +206,8 @@ theorem mem_sup_centralizer_fsuUL (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCa
       rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
       exact h1.symm
     rcases indecomp_fsuUL h37 h38 hyp h1011 D (hcV1 hA'Y) (hcV1 hB'Y)
-        (SecA.le_normalizer_commutator hA'L Subgroup.le_normalizer)
-        (SecA.le_normalizer_commutator hB'L Subgroup.le_normalizer) hA1B1 hV1sup with h | h
+        (A5.le_normalizer_commutator hA'L Subgroup.le_normalizer)
+        (A5.le_normalizer_commutator hB'L Subgroup.le_normalizer) hA1B1 hV1sup with h | h
     · left
       have hle : A.map Y.subtype ≤ B.map Y.subtype := by
         refine (hcent hA'Y h).trans ?_
@@ -220,7 +225,7 @@ theorem mem_sup_centralizer_fsuUL (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCa
   have hU : ∀ g : ↥(autOn L Y), ∀ u ∈ (fsuUL T L I).subgroupOf Y,
       (g : MulAut ↥Y) u ∈ (fsuUL T L I).subgroupOf Y := by
     rintro ⟨g, hg⟩ u hu
-    obtain ⟨x, hxL, rfl⟩ := SecB.mem_autOn_iff.mp hg
+    obtain ⟨x, hxL, rfl⟩ := SecA.mem_autOn_iff'.mp hg
     rw [Subgroup.mem_subgroupOf] at hu ⊢
     change (x : G) * u * (x : G)⁻¹ ∈ fsuUL T L I
     exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_fsuUL T L I hxL) _).mp hu
@@ -233,7 +238,7 @@ theorem mem_sup_centralizer_fsuUL (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCa
       (g : MulAut ↥Y) u ∈
         (fsuUL T L I ⊓ Subgroup.centralizer (fsuL0 T L : Set G)).subgroupOf Y := by
     rintro ⟨g, hg⟩ u hu
-    obtain ⟨x, hxL, rfl⟩ := SecB.mem_autOn_iff.mp hg
+    obtain ⟨x, hxL, rfl⟩ := SecA.mem_autOn_iff'.mp hg
     rw [Subgroup.mem_subgroupOf] at hu ⊢
     change (x : G) * u * (x : G)⁻¹ ∈ _
     rw [hfixZ x hxL u hu.2]
@@ -253,12 +258,12 @@ theorem mem_sup_centralizer_fsuUL (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCa
       exact ⟨fun h => h.2, fun h => ⟨(u : ↥(fsuUL T L I)).2, h⟩⟩
     · rw [Subgroup.mem_subgroupOf] at hu ⊢
       exact hu.1
-    · obtain ⟨x, hxL, hgx⟩ := SecB.mem_autOn_iff.mp g.2
+    · obtain ⟨x, hxL, hgx⟩ := SecA.mem_autOn_iff'.mp g.2
       have hg : g = ⟨conjAct (fsuUL T L I) ⟨x, le_normalizer_fsuUL T L I hxL⟩,
-          SecB.mem_autOn_iff.mpr ⟨⟨x, le_normalizer_fsuUL T L I hxL⟩, hxL, rfl⟩⟩ :=
+          SecA.mem_autOn_iff'.mpr ⟨⟨x, le_normalizer_fsuUL T L I hxL⟩, hxL, rfl⟩⟩ :=
         Subtype.ext hgx.symm
       have hψg : ψ.symm g = ⟨conjAct Y ⟨x, hLY hxL⟩,
-          SecB.mem_autOn_iff.mpr ⟨⟨x, hLY hxL⟩, hxL, rfl⟩⟩ := by
+          SecA.mem_autOn_iff'.mpr ⟨⟨x, hLY hxL⟩, hxL, rfl⟩⟩ := by
         rw [MulEquiv.symm_apply_eq, hg]
         exact (hψ x hxL).symm
       rw [hψg]
@@ -275,13 +280,13 @@ theorem mem_sup_centralizer_fsuUL (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCa
       exact hu.1
     · rw [mem_fixV]
       intro g hg
-      obtain ⟨x, hxL, rfl⟩ := SecB.mem_autOn_iff.mp hg
+      obtain ⟨x, hxL, rfl⟩ := SecA.mem_autOn_iff'.mp hg
       rw [Subgroup.mem_subgroupOf] at hu
       apply Subtype.ext
       exact hfixZ x hxL u hu.2
     · rw [commV, Subgroup.closure_le]
       rintro _ ⟨g, hg, y, rfl⟩
-      obtain ⟨x, hxL, rfl⟩ := SecB.mem_autOn_iff.mp hg
+      obtain ⟨x, hxL, rfl⟩ := SecA.mem_autOn_iff'.mp hg
       rw [SetLike.mem_coe, Subgroup.mem_subgroupOf]
       exact hYL y y.2 x hxL
   have h := h484 ↥Y hsq (autOn L Y) hiso hind hsec

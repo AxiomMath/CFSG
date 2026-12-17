@@ -13,27 +13,6 @@ open CFSG CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial.Symplecti
 
 variable {K : Type} [Field K]
 
-theorem mem_normalizer_of_conj_le {M : Type} [Group M] [Finite M] {S : Subgroup M} {w : M}
-    (h : ∀ s ∈ S, w * s * w⁻¹ ∈ S) : w ∈ Subgroup.normalizer (S : Set M) := by
-  let φ : S → S := fun s => ⟨w * s * w⁻¹, h s s.2⟩
-  have hφ : Function.Injective φ := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    simp only [φ, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  have hs : Function.Surjective φ := Finite.injective_iff_surjective.1 hφ
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact h x hx
-  · intro hx
-    obtain ⟨s, hs'⟩ := hs ⟨w * x * w⁻¹, hx⟩
-    have := congrArg Subtype.val hs'
-    simp only [φ, mul_left_inj, mul_right_inj] at this
-    rw [← this]
-    exact s.2
-
 theorem conj_lam_torus_single (i k : Fin 3) (a : Kˣ) :
     lam i sl2W * (torusHom (Pi.mulSingle k a) : StatedSp 3 K) * (lam i sl2W)⁻¹ =
       torusHom (Pi.mulSingle k (if k = i then a⁻¹ else a)) := by

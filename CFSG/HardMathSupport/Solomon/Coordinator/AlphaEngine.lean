@@ -21,7 +21,7 @@ theorem exists_isEkIn_mem {p k n : ℕ} (hp : p.Prime) {A : Subgroup G} (hA : Is
     exact (orderOf_dvd_of_pow_eq_one (hA.2 b hb)).trans (dvd_pow_self p (by omega))
   obtain ⟨E, hEcard, hbE, hEA⟩ := Sylow.exists_subgroup_card_pow_prime_le_le hp hb1
     (hcard ▸ pow_dvd_pow p hkn) hbA
-  exact ⟨E, ⟨hEA, isElemAbelian_mono hA hEA, hEcard⟩, hbE (Subgroup.mem_zpowers b)⟩
+  exact ⟨E, ⟨hEA, LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hA hEA, hEcard⟩, hbE (Subgroup.mem_zpowers b)⟩
 
 theorem commutator_glaDelta_le_alphaE' {p k n : ℕ} (hp : p.Prime) (hk : 1 ≤ k)
     {A D₀ E₀ : Subgroup G} (hA : IsElemAbelian p A) (hcard : Nat.card A = p ^ n) (hkn : k + 1 ≤ n)

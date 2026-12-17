@@ -15,7 +15,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S265
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
-open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (fixSubgroup_congr)
 
 private theorem nontrivial_of_tyF {X : Type} [Group X] (h : catalogIs X (tyF 3)) :
     Nontrivial X := by
@@ -43,7 +42,7 @@ private theorem layer_congr_chevAut {Ω : Type} [Group Ω] [Finite Ω] {S B T : 
     with hg
   have hJ : ((K.subgroupOf S).map (chevQuotHom 3 S)).map (Φ : PSimple 3 S →* R) = g.range := by
     rw [hg, MonoidHom.range_comp, MonoidHom.range_comp, Subgroup.inclusion_range]
-  rw [fixSubgroup_congr, Y10F.glaLayer_map (ι := (Φ : PSimple 3 S →* R)) Φ.injective,
+  rw [GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k, Y10F.glaLayer_map (ι := (Φ : PSimple 3 S →* R)) Φ.injective,
     SG.glaLayer_fixSubgroup_chevAut h hdD hdx hdN]
   refine ⟨CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map Φ
     (SG.isComponentOf_fixSubgroup_chevAut h hdD hdx hdN).2, ?_⟩

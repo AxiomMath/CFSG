@@ -2,7 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.Harris.R1.J2VertIdentMain
 public import CFSG.Quasithin.Background.Harris.R1.J2VertHom
-public import CFSG.Quasithin.Background.Harris.R1.J2VertPres
+public import Certificates.Certificate300201
 
 public section
 
@@ -33,20 +33,6 @@ theorem wB_mem : g.wB ∈ g.L :=
   mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (inv_mem a_mem_L) (inv_mem b_mem_L))
     (inv_mem a_mem_L)) b_mem_L) a_mem_L) (inv_mem b_mem_L)
 
-theorem card_QM' : Nat.card QM = 32 := by
-  rw [Nat.card_eq_fintype_card]
-  rfl
-
-theorem liftT_mem' {K : Subgroup H} {w : H} {y : Fin 4 → H} (hw : w ∈ K) (hy : ∀ j, y j ∈ K)
-    (p : QM) : liftT w y p 1 ∈ K := by
-  have hpw : ∀ (h : H) (s : F2), h ∈ K → pw h s ∈ K := fun h s hh => by
-    cases s
-    · exact K.one_mem
-    · exact hh
-  simp only [liftT, mul_one]
-  exact K.mul_mem (hpw _ _ hw) (K.mul_mem (hpw _ _ (hy 0)) (K.mul_mem (hpw _ _ (hy 1))
-    (K.mul_mem (hpw _ _ (hy 2)) (hpw _ _ (hy 3)))))
-
 theorem sup_le_closure_gens (t : H) : g.Q ⊔ g.L ≤ Subgroup.closure (Set.range (gens g t)) := by
   have hg : ∀ i, gens g t i ∈ Subgroup.closure (Set.range (gens g t)) :=
     fun i => Subgroup.subset_closure ⟨i, rfl⟩
@@ -56,7 +42,7 @@ theorem sup_le_closure_gens (t : H) : g.Q ⊔ g.L ≤ Subgroup.closure (Set.rang
     exacts [hg 1, hg 2, hg 3, hg 4]
   refine sup_le ?_ ?_
   · rintro _ ⟨p, rfl⟩
-    exact liftT_mem' (hg 0) hy p
+    exact liftT_mem (hg 0) hy p
   · rw [Subgroup.closure_le]
     rintro _ (rfl | rfl)
     exacts [hg 5, hg 6]
@@ -68,7 +54,7 @@ theorem z_ne_one' : g.z ≠ 1 := fun h => QM.z_ne_one (hχ (by rw [g.chi_z, h, m
 
 include hχ in
 theorem card_Q : Nat.card g.Q = 32 := by
-  rw [← Nat.card_congr (MonoidHom.ofInjective hχ).toEquiv, card_QM']
+  rw [← Nat.card_congr (MonoidHom.ofInjective hχ).toEquiv, CFSG.Quasithin.card_QM]
 
 variable [g.Q.Normal]
 
@@ -190,7 +176,7 @@ theorem exists_mulEquiv [Finite H] (hH : Nat.card H = 3840)
     · exact ⟨false, by simpa using h⟩
     · exact ⟨true, by simpa using h⟩
   have hp := rels_hold t ε htz htx hta htb hε
-  obtain ⟨hfin, hle⟩ := card_PG_le ε
+  obtain ⟨hfin, hle⟩ := Certificates.certificate300201 ε
   have hsupC := sup_le_closure_gens (g := g) t
   have htC : t ∈ Subgroup.closure (Set.range (gens g t)) := Subgroup.subset_closure ⟨7, rfl⟩
   have htQL := not_mem_sup_of_kappa_eq_tau hχ ht

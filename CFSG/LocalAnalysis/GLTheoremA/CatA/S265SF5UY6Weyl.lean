@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBF4Three
 import CFSG.LocalAnalysis.StandardType.GGTableBExcThreeE8
 import CFSG.LocalAnalysis.StandardType.GGSixBstarNoOffenderExcWeyl
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265SF5UY6Nil
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -114,7 +115,7 @@ theorem finrank_eig_fix_le_one
   have hN3 : N ^ 3 = 0 := by
     refine LinearMap.ext fun x => ?_
     have hsup : eigE8 5 lam ⊔ eigE8 5 (-lam) = ⊤ :=
-      eig_sup_eq_top hdual.sq hlam (two_ne_zero_zmod hp2)
+      eig_sup_eq_top hdual.sq hlam (two_ne_zero_of_ne_two hp2)
     have hx : x ∈ eigE8 5 lam ⊔ eigE8 5 (-lam) := by rw [hsup]; exact Submodule.mem_top
     obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hx
     rw [map_add, pow_three_apply_eq_zero hN5 (hstab lam) (finrank_eigE8 hp2 hlam) hk1 a ha,

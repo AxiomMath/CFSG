@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Monster.B.Dyadic.Nodes
-public import Certificates.Certificate3107
+import Certificates.Kernel.BabyMonster.FactsA0
+public import CFSG.Monster.B.Dyadic.FactsA0
 
 public section
 
@@ -91,7 +92,7 @@ theorem beta_of_rows
   rw [coe_beta, Matrix.transpose_apply, Matrix.of_apply]
   change LinearMap.toMatrix' (betaLin R ρ hΛ hf s) i j = _
   rw [LinearMap.toMatrix'_apply, betaLin, LinearMap.comp_apply, LinearMap.comp_apply]
-  simp only [LinearEquiv.coe_coe]
+  simp only [LinearEquiv.coe_toLinearMap]
   rw [coordQ_symm_single]
   change coordQ R (quotEnd R ρ hΛ hf s (Submodule.Quotient.mk (bb R (pIdx.succAbove j)))) i = _
   rw [quotEnd_mk, coordQ_mk, Phi_apply, h, equivFun_sum]
@@ -123,7 +124,7 @@ theorem chi_a0Elt_apply
       (∀ t, (chi b : Vst →ₗ[ℚ] Vst) (Rbasis t) = ∑ u, B t u • Rbasis u) →
       ∀ t, (chi (a * b) : Vst →ₗ[ℚ] Vst) (Rbasis t) = ∑ u, (B * A) t u • Rbasis u := by
     intro a b A B ha hb t
-    rw [map_mul, LinearEquiv.coe_coe, mul_apply_eq_comp]
+    rw [map_mul, LinearEquiv.coe_toLinearMap, mul_apply_eq_comp]
     exact acts_mul ha hb t
   have h := hm _ _ _ _ (hm _ _ _ _ (hm _ _ _ _ (hm _ _ _ _ (hm _ _ _ _ (hm _ _ _ _
     (chi_packetElt_mq (k := 17) (by norm_num)) (chi_packetElt_mq (k := 10) (by norm_num)))
@@ -132,13 +133,13 @@ theorem chi_a0Elt_apply
     (chi_packetElt_mq (k := 28) (by norm_num)) t
   rw [a0Elt, h]
   simp only [← Matrix.mul_assoc]
-  rw [Certificates.certificate3107.1]
+  rw [CertificateChecks.KernelBM.A0.factA0_of.1]
   rfl
 
 theorem betaS_a0 :
     ((betaS a0Elt : GL (Fin 4370) (ZMod 2)) : Matrix (Fin 4370) (Fin 4370) (ZMod 2)) =
       (Matrix.of F0row).transpose := by
-  choose c hc hpar using Certificates.certificate3107.2
+  choose c hc hpar using CertificateChecks.KernelBM.A0.factA0_of.2
   rw [betaS, beta_of_rows Rbasis chi lamS_stable fbarS_fixed (X := fun j l => (c j l : ZMod 2))
     fun j => modTwo_ell_int chi_a0Elt_apply (lamS_stable a0Elt) (hc j)]
   congr 1

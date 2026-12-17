@@ -68,7 +68,7 @@ theorem data_lin {S : Type} [Group S] (hp : p.Prime) (hp7 : 7 ≤ p) {F : Type} 
     have hc : 1 ≤ Nat.card F := Nat.card_pos
     rw [show Nat.card F - (Nat.card F - 1) = 1 by omega] at h1
     exact hp.one_lt.ne' (Nat.dvd_one.1 h1)
-  have hpK : (p : F) ≠ 0 := CFSG.RankThree.PartOne.CTP.natCast_ne_zero_of_not_dvd_card hp hpF'
+  have hpK : (p : F) ≠ 0 := LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpF'
   refine data_of_mulEquiv e' ?_ (linLowerData hp hp7 hpF)
   exact upperP_of_model hp hpK (linUpperModel hp (by omega) (by omega) hpF)
 

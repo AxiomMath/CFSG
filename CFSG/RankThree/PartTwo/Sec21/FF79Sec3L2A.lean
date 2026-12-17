@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3Chr
 public import CFSG.RankThree.PartTwo.Sec8.TransferExtremal
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -59,8 +62,6 @@ theorem lin_01 (e₁ e₂ : Z3) : lin e₁ e₂ (0, 1) = e₂ := by rw [lin_eq];
 theorem lin_cols (E₁ E₂ q : Z3) : lin (lin E₁ E₂ (1, 0)) (lin E₁ E₂ (0, 1)) q = lin E₁ E₂ q := by
   rw [lin_10, lin_01]
 
-theorem two_ne_zero_z3 : (2 : ZMod 3) ≠ 0 := by decide
-
 theorem one_val_smul (q : Z3) : (1 : ZMod 3).val • q = q := one_smul ℕ q
 
 set_option maxRecDepth 4000 in
@@ -74,11 +75,6 @@ theorem scalar_inj : ∀ l : ZMod 3, l ≠ 0 → ∀ q : Z3, ((l * q.1, l * q.2)
 theorem noncomm_check :
     ∃ q : Z3, linHom (2, 0) (0, 1) (linHom (0, 1) (1, 0) q) ≠
       linHom (0, 1) (1, 0) (linHom (2, 0) (0, 1) q) := ⟨(1, 0), by decide⟩
-
-omit [Finite G] in
-theorem comm_conj {g a : G} (h : g * a * g⁻¹ = a) : g⁻¹ * a * g = a := by
-  calc g⁻¹ * a * g = g⁻¹ * (g * a * g⁻¹) * g := by rw [h]
-    _ = a := by group
 
 namespace PCtx
 
@@ -97,7 +93,7 @@ theorem cube_comm_J {c₁ c₂ : Z3} (h1 : x ^ 3 = ψ u v c₁) (h2 : y ^ 3 = ψ
   have hf₂ : m * v * m⁻¹ = ψ u v (lin E₁ E₂ (0, 1)) := by
     rw [hmR v CFSG.RankThree.PartTwo.Sec21.FF79.S3.Ctx.vR, ← hr, ψ_01]
   have he : m⁻¹ * b * m = b ^ (1 : ZMod 3).val * ψ u v 0 := by
-    rw [comm_conj hmb, ψ_zero, mul_one]; exact (pow_val_one b).symm
+    rw [inv_fix hmb, ψ_zero, mul_one]; exact (pow_val_one b).symm
   have := K.cube_equivariant h1 h2 hmP hmB hf₁ hf₂ he q
   rwa [one_val_smul, lin_cols, lin_cols] at this
 
@@ -164,7 +160,7 @@ theorem cube_one_of_simple (hs : IsSimpleGroup G) (hna : ∃ g h : G, g * h ≠ 
     rw [K.cube_bpow ha] at h3
     exact B.mul_mem (B.pow_mem K.toCtx.bB _) (K.toCtx.R_le_B (hinj a ha h3))
   have hNB : ∀ g : G, (∀ y ∈ B, g * y * g⁻¹ ∈ P) → g ∈ Nor B := fun g hg =>
-    L41.mem_nor_of_forall fun y hy => hΩ _ (hg y hy) (by rw [conj_pow, K.toCtx.pow3_B hy]; group)
+    StandardType.GGFF.mem_nor_of_conj_mem fun y hy => hΩ _ (hg y hy) (by rw [conj_pow, K.toCtx.pow3_B hy]; group)
   have hsyl : IsSylowOf 3 P ⊤ := by
     have hle : Nor P ≤ Nor B := fun n hn => hNB n fun y hy =>
       (Subgroup.mem_normalizer_iff.mp hn y).mp (K.hBP hy)

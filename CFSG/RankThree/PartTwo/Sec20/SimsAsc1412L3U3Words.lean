@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411U37Group
 import CFSG.RankThree.PartTwo.KFacts.AutPSUFaithful
 import CFSG.RankThree.PartTwo.KFacts.AutPSUInner
+import CFSG.Mathlib.Algebra.CharP.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,15 +15,6 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.RankThree.PartTwo.KF
 open CFSG.RankThree.Classical
 
 variable {K : Type} [Field K]
-
-private theorem unitaryScalars_eq_bot_of_mod_three {p : ℕ} (h : UnitaryFieldData p 1 K)
-    (hp3 : p % 3 = 1) : unitaryScalars h 3 = ⊥ := by
-  rw [← Subgroup.card_eq_one, card_unitaryScalars h (by norm_num), pow_one]
-  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (by omega)
-
-theorem unitaryProj_injective_of_mod_three1412 {p : ℕ} (h : UnitaryFieldData p 1 K)
-    (hp3 : p % 3 = 1) : Function.Injective (unitaryProj h 3) := by
-  rw [← MonoidHom.ker_eq_bot_iff, ker_unitaryProj, unitaryScalars_eq_bot_of_mod_three h hp3]
 
 theorem center_unitaryPSU_of_mod_three1412 {p : ℕ} (h : UnitaryFieldData p 1 K) (hp3 : p % 3 = 1) :
     Subgroup.center (unitaryPSU h 3) = ⊥ := by
@@ -37,7 +30,7 @@ theorem center_unitaryPSU_of_mod_three1412 {p : ℕ} (h : UnitaryFieldData p 1 K
     intro y
     have := Subgroup.mem_center_iff.mp hx (unitaryProj h 3 y)
     rw [← map_mul, ← map_mul] at this
-    exact unitaryProj_injective_of_mod_three1412 h hp3 this
+    exact unitaryProj_injective_exc h hp3 this
   rw [center_unitarySU_three (h := h) hq, unitaryScalars_eq_bot_of_mod_three h hp3,
     Subgroup.mem_bot] at hg
   rw [hg, map_one]
@@ -52,10 +45,6 @@ private theorem exists_dvd_orderOf_mul_inv_of_conj {G : Type*} [Group G] {α α�
   rw [e, MulEquiv.orderOf_eq]
   exact hy
 
-private theorem one_add_pow_prime_eq_one {R : Type*} [Ring R] {p : ℕ} [Fact p.Prime] [CharP R p]
-    (hp : 3 ≤ p) {N : R} (hN : N ^ 3 = 0) : (1 + N) ^ p = 1 := by
-  rw [add_pow_char_of_commute p (Commute.one_left N), one_pow, pow_eq_zero_of_le hp hN, add_zero]
-
 private theorem exists_mul_bar_eq_neg_one {p f : ℕ} (h : UnitaryFieldData p f K) :
     ∃ c : K, c * h.bar c = -1 := by
   have hm : (-1 : K) ∈ h.fixedField := by rw [h.mem_fixedField, map_neg, map_one]
@@ -66,10 +55,6 @@ private theorem exists_bar_eq_neg_of_unitary {p f : ℕ} (h : UnitaryFieldData p
     ∃ t : K, t ≠ 0 ∧ h.bar t = -t := by
   obtain ⟨c, hc⟩ := h.exists_bar_ne
   exact ⟨c - h.bar c, sub_ne_zero.mpr (Ne.symm hc), by rw [map_sub, h.bar_bar, neg_sub]⟩
-
-private theorem orderOf_eq_two_of_mul_self_of_ne_one {G : Type*} [Group G] {g : G} (hg : g * g = 1)
-    (h1 : g ≠ 1) : orderOf g = 2 :=
-  orderOf_eq_prime (by rw [sq]; exact hg) h1
 
 section Reflections
 
@@ -125,7 +110,7 @@ private theorem exists_orderOf_two_orderOf_mul_unitaryInvT {p : ℕ} [Fact p.Pri
     change ((u3Refl c d).map h.bar)ᵀ * u3Refl c d = 1
     rw [map_transpose_u3Refl h.bar hd.symm hbd, u3Refl_mul_self hcd]
   refine ⟨⟨S, hS⟩, ?_, ?_⟩
-  · refine orderOf_eq_two_of_mul_self_of_ne_one
+  · refine orderOf_eq_two'
       (Subtype.ext (Units.ext (u3Refl_mul_self hcd))) fun h1 => ?_
     have e := congrArg (fun g : unitarySU p 1 K 3 =>
       ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 1) h1
@@ -138,7 +123,7 @@ private theorem exists_orderOf_two_orderOf_mul_unitaryInvT {p : ℕ} [Fact p.Pri
         coe_unitaryInvT]
       change (negNegOneDiag K * u3Refl c d) ^ p = _
       rw [negNegOneDiag_mul_u3Refl]
-      exact one_add_pow_prime_eq_one hp3 (u3Nil_pow_three hcd)
+      exact pow_eq_one_of_pow_three_eq_zero hp3 (u3Nil_pow_three hcd)
     · have e := congrArg (fun g : unitarySU p 1 K 3 =>
         ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 1) h1
       simp only [Subgroup.coe_mul, Units.val_mul, coe_unitaryInvT, OneMemClass.coe_one,
@@ -167,7 +152,7 @@ private theorem exists_dvd_orderOf_conj_unitaryInvT_of_mod_three {p : ℕ} [Fact
       (unitaryProj h 3 g)⁻¹ = unitaryProj h 3 (unitaryInvT h * s) := by
     rw [← hg, MulAut.conj_apply, inv_eq_of_mul_eq_one_right htt]
     simp only [map_mul, map_inv, mul_assoc]
-  rw [e, orderOf_injective (unitaryProj h 3) (unitaryProj_injective_of_mod_three1412 h hp3), hsp]
+  rw [e, orderOf_injective (unitaryProj h 3) (unitaryProj_injective_exc h hp3), hsp]
 
 section Unipotent
 
@@ -242,7 +227,7 @@ private theorem exists_symm_unipotent_bar_inv {p : ℕ} [Fact p.Prime] (h : Unit
   · apply Units.ext
     rw [Units.val_pow_eq_pow_val]
     change (1 + u3Rank i v) ^ p = 1
-    refine one_add_pow_prime_eq_one hp3 ?_
+    refine pow_eq_one_of_pow_three_eq_zero hp3 ?_
     rw [pow_succ, sq, hNN, Matrix.zero_mul]
   · intro h1
     have e := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K)) h1
@@ -311,7 +296,7 @@ private theorem exists_dvd_orderOf_mul_inv_of_bar {p : ℕ} [Fact p.Prime]
     rw [Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hy1]
   have hxS : C * y * C⁻¹ ∈ unitarySU p 1 K 3 := by
     rw [unitarySU_eq_gramSU h 3]
-    exact conj_mem_gramSU_of_gram h hCC hyS
+    exact PartOne.KCUnitaryDefining.conj_mem_gramSU_of_gram h hCC hyS
   set x : unitarySU p 1 K 3 := ⟨C * y * C⁻¹, hxS⟩
   have hyσ : glAut σ y = y⁻¹ := by
     apply Units.ext
@@ -342,7 +327,7 @@ private theorem exists_dvd_orderOf_mul_inv_of_bar {p : ℕ} [Fact p.Prime]
         rw [conj_pow, hyp, mul_one, mul_inv_cancel]
       rw [← map_pow, this, map_one]
     · have hx1 : x = 1 :=
-        unitaryProj_injective_of_mod_three1412 h hp3 (h1.trans (map_one _).symm)
+        unitaryProj_injective_exc h hp3 (h1.trans (map_one _).symm)
       have hy1' : y = 1 := by
         have e : C * y * C⁻¹ = 1 := congrArg Subtype.val hx1
         calc y = C⁻¹ * (C * y * C⁻¹) * C := by group

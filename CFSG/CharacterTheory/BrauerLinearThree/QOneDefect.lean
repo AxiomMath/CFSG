@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.BrauerLinearThree.QOneCentralizer
 public import CFSG.CharacterTheory.BrauerLinearThree.QOneFourG
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -35,7 +38,7 @@ theorem character_four_eq_neg_one_of_pow {Q : G} (hQ1 : Q ≠ 1) (hQp : Q ^ ring
   have : Fact (ringChar F).Prime := ⟨hp₀⟩
   have hQord : orderOf Q = ringChar F := orderOf_eq_prime hQp hQ1
   exact character_four_eq_neg_one hZ hcard basis hχ₁ hrel
-    (by rw [hQord]; exact hp₀.odd_of_ne_two (ringChar_ne_two h2)) (by rw [hQord])
+    (by rw [hQord]; exact hp₀.odd_of_ne_two (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2)) (by rw [hQord])
 
 include φ hZ h2 hcard hχ₁ hχ₄ hrel in
 theorem exists_conj_mem_centerSub_of_character_ne_zero
@@ -100,7 +103,7 @@ theorem exists_conj_mem_centerSub_of_character_ne_zero
         exact Subgroup.card_dvd_of_le hPC
       exact (Nat.Prime.pow_dvd_iff_le_factorization hp Nat.card_pos.ne').mp h1
   have hPsyl : Nat.card (P.subgroupOf C₀) = p ^ (Nat.card C₀).factorization p := by
-    rw [card_subgroupOf_of_le hPC, hPcard, hfac]
+    rw [toAConfig_aux_card hPC, hPcard, hfac]
   have hclass : classDefect p (ConjClasses.mk Q₀) P := by
     refine ⟨Q₀, rfl, Sylow.ofCard (P.subgroupOf C₀) hPsyl, ?_⟩
     rw [Sylow.coe_ofCard, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hPC]
@@ -116,8 +119,8 @@ theorem exists_conj_mem_centerSub_of_character_ne_zero
     intro hpN
     have hv' : p ^ (q - 1).factorization p ∣ Nat.card C₀ * Nat.card Z := by
       have e : (q - 1).factorization p = (Nat.card C₀ * Nat.card Z).factorization p := by
-        rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hfac,
-          ← hUcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply]
+        rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hfac,
+          ← hUcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply]
       rw [e]
       exact Nat.ordProj_dvd _ _
     have h1 : p ^ ((q - 1).factorization p + 1) ∣ q ^ 3 * (q + 1) * (q - 1) := by
@@ -182,7 +185,7 @@ theorem card_centralizer_dvd_cube_of_odd (hJ : orderOf J = 2)
   set C := Subgroup.centralizer ({Q} : Set G) with hCdef
   have hp₀ : (ringChar F).Prime := CharP.char_is_prime F _
   have : Fact (ringChar F).Prime := ⟨hp₀⟩
-  have hp₀odd : Odd (ringChar F) := hp₀.odd_of_ne_two (ringChar_ne_two h2)
+  have hp₀odd : Odd (ringChar F) := hp₀.odd_of_ne_two (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2)
   have hQord : orderOf Q = ringChar F := orderOf_eq_prime hQp hQ1
   have hcq : Nat.card C ∣ Nat.card F ^ 3 * (Nat.card F - 1) :=
     (Dvd.intro _ rfl).trans (hcA Q hQ1 hQp)
@@ -228,7 +231,7 @@ theorem card_centralizer_dvd_cube_of_odd (hJ : orderOf J = 2)
   have h2dvd : 2 ∣ Nat.card (Subgroup.centralizer ({x * Q * x⁻¹} : Set G)) := by
     have := orderOf_dvd_natCard (⟨J, hJmem⟩ : Subgroup.centralizer ({x * Q * x⁻¹} : Set G))
     rwa [Subgroup.orderOf_mk, hJ] at this
-  rw [card_centralizer_conj] at h2dvd
+  rw [nat_card_centralizer_conj] at h2dvd
   exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2dvd)
 
 include φ hZ hZodd h2 hcard hχ₁ hχ₄ hrel in

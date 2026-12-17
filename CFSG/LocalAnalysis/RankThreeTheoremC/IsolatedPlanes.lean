@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S9.Planes.Basic
 public import CFSG.RankThree.PartOne.S9.Planes.Transfer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -54,7 +55,7 @@ theorem isolatedPlane_structure [Finite G] {p : ℕ} (hp : p.Prime)
     obtain ⟨-, hbig⟩ := normalPlane_concrete hp hP hVP hVn hVe hVc hAP hA hAc
     have : CFSG.IsElementaryAbelian p V := hVe
     have : CFSG.IsElementaryAbelian p ↥(A ⊓ centralizer (V : Set G)) :=
-      isElementaryAbelian_of_le inf_le_left hA
+      Quasithin.BlueprintB2.isElementaryAbelian_of_le inf_le_left hA
     have hle : V ≤ centralizer ((A ⊓ centralizer (V : Set G) : Subgroup G) : Set G) := by
       intro v hv
       exact mem_centralizer_iff.2 fun x hx => (mem_centralizer_iff.1 hx.2 v hv).symm
@@ -147,7 +148,7 @@ theorem not_elemAbelian_cube_le_normalizer_of_isIsolatedPlane [Finite G] {p : �
   obtain ⟨-, hbig⟩ := normalPlane_concrete hp hNp hVN inf_le_right hVe hVc hEN hE hEc
   have : CFSG.IsElementaryAbelian p V := hVe
   have : CFSG.IsElementaryAbelian p ↥(E ⊓ centralizer (V : Set G)) :=
-    isElementaryAbelian_of_le inf_le_left hE
+    Quasithin.BlueprintB2.isElementaryAbelian_of_le inf_le_left hE
   have hle : V ≤ centralizer ((E ⊓ centralizer (V : Set G) : Subgroup G) : Set G) := by
     intro v hv
     exact mem_centralizer_iff.2 fun x hx => (mem_centralizer_iff.1 hx.2 v hv).symm

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Alternating.Generation
 public import CFSG.ClassicalGroups.Alternating.SteinbergBQTransvectionConjugation
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -16,10 +17,6 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {B : BilinForm K 
     LinearMap.GeneralLinearGroup K V :=
   symplecticTransvection B hB (v + w) 1 * symplecticTransvection B hB w (-1) *
     symplecticTransvection B hB v (c - 1)
-
-private theorem gl_ext' {g h : LinearMap.GeneralLinearGroup K V}
-    (H : ∀ x, (g : V →ₗ[K] V) x = (h : V →ₗ[K] V) x) : g = h :=
-  Units.ext (LinearMap.ext H)
 
 private theorem flip_eq_zero (hB : B.IsAlt) {v w : V} (h : B v w = 0) : B w v = 0 := by
   rw [← hB.neg_eq v w, h, neg_zero]
@@ -42,7 +39,7 @@ theorem siegel_mul (hB : B.IsAlt) {v w w' : V} (hw : B v w = 0) (hw' : B v w' = 
   have hww' : B v (w + w') = 0 := by rw [map_add, hw, hw', add_zero]
   have hwv := flip_eq_zero hB hw
   have hw'v := flip_eq_zero hB hw'
-  refine gl_ext' fun x => ?_
+  refine gl_ext_card fun x => ?_
   rw [Units.val_mul, mul_apply_eq_comp, siegel_apply hB hw', siegel_apply hB hw,
     siegel_apply hB hww']
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
@@ -50,7 +47,7 @@ theorem siegel_mul (hB : B.IsAlt) {v w w' : V} (hw : B v w = 0) (hw' : B v w' = 
   module
 
 theorem siegel_zero (hB : B.IsAlt) (v : V) : siegel B hB v 0 0 = 1 :=
-  gl_ext' fun x => by
+  gl_ext_card fun x => by
     rw [siegel_apply hB (map_zero (B v))]
     simp
 
@@ -94,7 +91,7 @@ theorem pointRadical_le_bilinIsometryGroup (hB : B.IsAlt) (v : V) :
 
 theorem symplecticTransvection_mem_pointRadical (hB : B.IsAlt) (v : V) (c : K) :
     symplecticTransvection B hB v c ∈ pointRadical B hB v := by
-  refine ⟨0, c, map_zero (B v), gl_ext' fun x => ?_⟩
+  refine ⟨0, c, map_zero (B v), gl_ext_card fun x => ?_⟩
   rw [siegel_apply hB (map_zero (B v)), symplecticTransvection_apply]
   simp
 
@@ -124,7 +121,7 @@ theorem siegel_smul_left (hB : B.IsAlt) {v w : V} (hw : B v w = 0) (s c : K) :
     siegel B hB (s • v) w c = siegel B hB v (s • w) (s ^ 2 * c) := by
   have h1 : B (s • v) w = 0 := by rw [map_smul, LinearMap.smul_apply, hw, smul_zero]
   have h2 : B v (s • w) = 0 := by rw [map_smul, hw, smul_zero]
-  refine gl_ext' fun x => ?_
+  refine gl_ext_card fun x => ?_
   rw [siegel_apply hB h1, siegel_apply hB h2]
   simp only [map_smul, smul_eq_mul]
   module
@@ -154,10 +151,6 @@ theorem exists_mem_pointRadical_apply_eq (hB : B.IsAlt) {v u u' : V} (h : B u v 
     neg_smul]
   abel
 
-private theorem gl_inv_apply_apply' (g : LinearMap.GeneralLinearGroup K V) (x : V) :
-    ((g⁻¹ : LinearMap.GeneralLinearGroup K V) : V →ₗ[K] V) ((g : V →ₗ[K] V) x) = x := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_apply_eq_self]
-
 theorem eq_one_of_mem_pointRadical_of_apply_eq (hB : B.IsAlt) {u v : V} (huv : B u v ≠ 0)
     {g : LinearMap.GeneralLinearGroup K V} (hg : g ∈ pointRadical B hB v)
     (hgu : (g : V →ₗ[K] V) u = u) : g = 1 := by
@@ -182,7 +175,7 @@ theorem eq_one_of_mem_pointRadical_of_apply_eq (hB : B.IsAlt) {u v : V} (huv : B
     have h1 := (smul_eq_zero.mp hcoef).resolve_right hv0
     have h3 : (2 * t + c) * B u v = 0 := by linear_combination h1
     linear_combination (mul_eq_zero.mp h3).resolve_right huv
-  refine gl_ext' fun x => ?_
+  refine gl_ext_card fun x => ?_
   rw [siegel_apply hB hw, h2tc, Units.val_one, one_apply_eq_self]
   simp only [map_smul, smul_eq_mul]
   module
@@ -214,7 +207,7 @@ theorem pointRadical_sup_eq_bilinIsometryGroup [FiniteDimensional K V] (hB : B.I
     intro y hy
     have hgO := pointRadical_le_bilinIsometryGroup hB a hg
     have h1 := conj_mem_pointRadical hB (inv_mem hgO) hy
-    rw [← hgb, inv_inv, gl_inv_apply_apply'] at h1
+    rw [← hgb, inv_inv, CFSG.gl_inv_apply_apply] at h1
     have hgX : g ∈ X := ha hg
     have hy' : y = g * (g⁻¹ * y * g) * g⁻¹ := by group
     rw [hy']
@@ -232,7 +225,7 @@ theorem pointRadical_sup_eq_bilinIsometryGroup [FiniteDimensional K V] (hB : B.I
     by_cases ha0 : a = 0
     · subst ha0
       rintro _ ⟨w, c, -, rfl⟩
-      have h1 : siegel B hB 0 w c = 1 := gl_ext' fun x => by
+      have h1 : siegel B hB 0 w c = 1 := gl_ext_card fun x => by
         rw [siegel_apply hB (by simp)]
         simp
       rw [h1]
@@ -270,7 +263,7 @@ theorem pointRadical_sup_zpowers_siegel [FiniteDimensional K V] (h2 : (2 : K) = 
   rw [← pointRadical_sup_eq_bilinIsometryGroup hB hBn hxv]
   refine sup_le le_sup_left fun y hy => ?_
   have h1 := conj_mem_pointRadical hB (inv_mem hxO) hy
-  rw [inv_inv, gl_inv_apply_apply'] at h1
+  rw [inv_inv, CFSG.gl_inv_apply_apply] at h1
   have hxX : x ∈ pointRadical B hB v ⊔ Subgroup.zpowers x :=
     le_sup_right (a := pointRadical B hB v) (b := Subgroup.zpowers x) (Subgroup.mem_zpowers x)
   have hy' : y = x * (x⁻¹ * y * x) * x⁻¹ := by group
@@ -294,9 +287,40 @@ theorem exists_mem_pointRadical_mul_eq (hB : B.IsAlt) {u v : V} (huv : B u v ≠
   have hsO := pointRadical_le_bilinIsometryGroup hB v hs
   have hsv := apply_self_of_mem_pointRadical hB hs
   refine ⟨s, hs, s⁻¹ * g, mul_mem (inv_mem hsO) hg, ?_, ?_, by group⟩
-  · rw [Units.val_mul, mul_apply_eq_comp, ← hsu, gl_inv_apply_apply']
+  · rw [Units.val_mul, mul_apply_eq_comp, ← hsu, CFSG.gl_inv_apply_apply]
   · rw [Units.val_mul, mul_apply_eq_comp, hgv]
     conv_lhs => rw [← hsv]
-    rw [gl_inv_apply_apply']
+    rw [CFSG.gl_inv_apply_apply]
+
+end CFSG.ClassicalGroups.Alternating
+
+end
+
+namespace CFSG.ClassicalGroups.Alternating
+open LinearMap (BilinForm)
+
+public theorem siegel_add_smul_self_eq {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+    {B : BilinForm K V} (h2 : (2 : K) = 0) (hB : B.IsAlt) {v w : V} (hvw : B v w = 0)
+    (s c : K) : siegel B hB v (w + s • v) c = siegel B hB v w c := by
+  have hvw' : B v (w + s • v) = 0 := by
+    rw [map_add, hvw, map_smul, hB.self_eq_zero, smul_zero, add_zero]
+  refine Units.ext (LinearMap.ext fun x => ?_)
+  rw [siegel_apply hB hvw', siegel_apply hB hvw]
+  have key : (2 * (s * B x v)) • v = 0 := by rw [h2, zero_mul, zero_smul]
+  simp only [map_add, map_smul, smul_eq_mul]
+  linear_combination (norm := module) key
+
+end CFSG.ClassicalGroups.Alternating
+
+namespace CFSG.ClassicalGroups.Alternating
+open LinearMap (BilinForm)
+open Module
+variable {K : Type*} {V : Type*} [Field K] [AddCommGroup V] [Module K V] {B : BilinForm K V}
+
+public theorem siegel_zero_eq (hB : B.IsAlt) (v : V) (c : K) :
+    siegel B hB v 0 c = symplecticTransvection B hB v c := by
+  refine Units.ext (LinearMap.ext fun x => ?_)
+  rw [siegel_apply hB (map_zero (B v)), symplecticTransvection_apply]
+  simp
 
 end CFSG.ClassicalGroups.Alternating

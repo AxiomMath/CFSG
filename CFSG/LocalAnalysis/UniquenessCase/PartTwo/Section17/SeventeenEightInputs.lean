@@ -186,7 +186,7 @@ theorem gap17_8_normal_of {D : Data G} {V₀ V L : Subgroup G} {r q : ℕ}
       have hU' : UniqueMax D.M (L ⊔ D.T) :=
         uc22p22u_uniqueMax_mono D le_sup_left (sup_le hC.memL.1.le D.sylowM.le) hU
       have hUc : UniqueMax D.M (UC22.conjClosure D.M L) :=
-        uc22p22u_uniqueMax_mono D (TwelveTwentyThree.le_conjClosure D.M L)
+        uc22p22u_uniqueMax_mono D (InS3.Campbell340.le_conjClosure_self D.M L)
           (TwelveTwentyThree.conjClosure_le hC.memL.1.le) hU
       have hb : bBar (UC22.conjClosure D.M L) D.M V₀ V hV.isElemAbelian ≤ 2 :=
         hB L hC.memL hL3

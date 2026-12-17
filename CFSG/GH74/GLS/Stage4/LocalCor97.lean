@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage4.LocalRankOne
 public import CFSG.GH74.GLS.SP.GlueDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -43,11 +44,6 @@ structure Cor97 (p : ℕ) (H : Subgroup G) (r₁ r₂ : G) (U : Subgroup G) (roo
   sl2₆ : SL2Pair H r₂ (root 6) (root (-6))
 
 
-theorem iff_of_conjBy {m : G} {A B : Subgroup G} (h : conjBy m⁻¹ A = B) (x : G) :
-    x ∈ A ↔ m * x * m⁻¹ ∈ B := by
-  rw [← h, mem_conjBy_iff]
-  simp [mul_assoc]
-
 @[expose] def ActsAs (root : ℤ → Subgroup G) (u : G) (σ : ℤ → ℤ) : Prop :=
   ∀ q : ℤ, ∀ x : G, x ∈ root (Rt 6 q) ↔ u * x * u⁻¹ ∈ root (Rt 6 (σ q))
 
@@ -68,17 +64,12 @@ theorem ActsAs.one {root : ℤ → Subgroup G} : ActsAs root (1 : G) (fun q => q
   intro q x
   simp
 
-theorem Rt6_val0 : Rt 6 0 = 1 := by decide
-theorem Rt6_val1 : Rt 6 1 = 2 := by decide
 theorem Rt6_val2 : Rt 6 2 = 3 := by decide
 theorem Rt6_val3 : Rt 6 3 = 4 := by decide
-theorem Rt6_val4 : Rt 6 4 = 5 := by decide
-theorem Rt6_val5 : Rt 6 5 = 6 := by decide
 theorem Rt6_val6 : Rt 6 6 = -1 := by decide
 theorem Rt6_val7 : Rt 6 7 = -2 := by decide
 theorem Rt6_val8 : Rt 6 8 = -3 := by decide
 theorem Rt6_val9 : Rt 6 9 = -4 := by decide
-theorem Rt6_val10 : Rt 6 10 = -5 := by decide
 theorem Rt6_val11 : Rt 6 11 = -6 := by decide
 
 theorem Rt6_emod (q : ℤ) : Rt 6 q = Rt 6 (q % 12) := Rt_congr (by simp)
@@ -102,27 +93,27 @@ theorem actsAs_r₁ {root : ℤ → Subgroup G} {r₁ : G}
   have h1 := Int.emod_lt_of_pos q (by norm_num : (0 : ℤ) < 12)
   generalize q % 12 = v at *
   interval_cases v
-  · norm_num [Rt6_val0, Rt6_val6]
+  · norm_num [SP.bruhat_rt_0, Rt6_val6]
     exact iff_of_conjBy a1 x
-  · norm_num [Rt6_val1, Rt6_val5]
+  · norm_num [SP.Rt_one_six, SP.Rt_five_six]
     exact iff_of_conjBy (a3 2 (by norm_num) (by norm_num)).1 x
-  · norm_num [Rt6_val2, Rt6_val4]
+  · norm_num [Rt6_val2, SP.bruhat_rt_4]
     exact iff_of_conjBy (a3 3 (by norm_num) (by norm_num)).1 x
   · norm_num [Rt6_val3]
     exact iff_of_conjBy (a3 4 (by norm_num) (by norm_num)).1 x
-  · norm_num [Rt6_val4, Rt6_val2]
+  · norm_num [SP.bruhat_rt_4, Rt6_val2]
     exact iff_of_conjBy (a3 5 (by norm_num) (by norm_num)).1 x
-  · norm_num [Rt6_val5, Rt6_val1]
+  · norm_num [SP.Rt_five_six, SP.Rt_one_six]
     exact iff_of_conjBy (a3 6 (by norm_num) (by norm_num)).1 x
-  · norm_num [Rt6_val6, Rt6_val0]
+  · norm_num [Rt6_val6, SP.bruhat_rt_0]
     exact iff_of_conjBy a2 x
   · norm_num [Rt6_val7, Rt6_val11]
     exact iff_of_conjBy (a3 2 (by norm_num) (by norm_num)).2 x
-  · norm_num [Rt6_val8, Rt6_val10]
+  · norm_num [Rt6_val8, SP.bruhat_rt_10]
     exact iff_of_conjBy (a3 3 (by norm_num) (by norm_num)).2 x
   · norm_num [Rt6_val9]
     exact iff_of_conjBy (a3 4 (by norm_num) (by norm_num)).2 x
-  · norm_num [Rt6_val10, Rt6_val8]
+  · norm_num [SP.bruhat_rt_10, Rt6_val8]
     exact iff_of_conjBy (a3 5 (by norm_num) (by norm_num)).2 x
   · norm_num [Rt6_val11, Rt6_val7]
     exact iff_of_conjBy (a3 6 (by norm_num) (by norm_num)).2 x
@@ -146,19 +137,19 @@ theorem actsAs_r₂ {root : ℤ → Subgroup G} {r₂ : G}
   have h1 := Int.emod_lt_of_pos q (by norm_num : (0 : ℤ) < 12)
   generalize q % 12 = v at *
   interval_cases v
-  · norm_num [Rt6_val0, Rt6_val4]
+  · norm_num [SP.bruhat_rt_0, SP.bruhat_rt_4]
     exact iff_of_conjBy (b3 1 (by norm_num) (by norm_num)).1 x
-  · norm_num [Rt6_val1, Rt6_val3]
+  · norm_num [SP.Rt_one_six, Rt6_val3]
     exact iff_of_conjBy (b3 2 (by norm_num) (by norm_num)).1 x
   · norm_num [Rt6_val2]
     exact iff_of_conjBy (b3 3 (by norm_num) (by norm_num)).1 x
-  · norm_num [Rt6_val3, Rt6_val1]
+  · norm_num [Rt6_val3, SP.Rt_one_six]
     exact iff_of_conjBy (b3 4 (by norm_num) (by norm_num)).1 x
-  · norm_num [Rt6_val4, Rt6_val0]
+  · norm_num [SP.bruhat_rt_4, SP.bruhat_rt_0]
     exact iff_of_conjBy (b3 5 (by norm_num) (by norm_num)).1 x
-  · norm_num [Rt6_val5, Rt6_val11]
+  · norm_num [SP.Rt_five_six, Rt6_val11]
     exact iff_of_conjBy b1 x
-  · norm_num [Rt6_val6, Rt6_val10]
+  · norm_num [Rt6_val6, SP.bruhat_rt_10]
     exact iff_of_conjBy (b3 1 (by norm_num) (by norm_num)).2 x
   · norm_num [Rt6_val7, Rt6_val9]
     exact iff_of_conjBy (b3 2 (by norm_num) (by norm_num)).2 x
@@ -166,9 +157,9 @@ theorem actsAs_r₂ {root : ℤ → Subgroup G} {r₂ : G}
     exact iff_of_conjBy (b3 3 (by norm_num) (by norm_num)).2 x
   · norm_num [Rt6_val9, Rt6_val7]
     exact iff_of_conjBy (b3 4 (by norm_num) (by norm_num)).2 x
-  · norm_num [Rt6_val10, Rt6_val6]
+  · norm_num [SP.bruhat_rt_10, Rt6_val6]
     exact iff_of_conjBy (b3 5 (by norm_num) (by norm_num)).2 x
-  · norm_num [Rt6_val11, Rt6_val5]
+  · norm_num [Rt6_val11, SP.Rt_five_six]
     exact iff_of_conjBy b2 x
 
 theorem actsAs_rot {root : ℤ → Subgroup G} {r₁ r₂ : G} (h₁ : ActsAs root r₁ (fun q => 6 - q))
@@ -193,38 +184,6 @@ theorem Rt6_of_ge {q : ℤ} (h0 : 6 ≤ q) (h1 : q ≤ 11) : Rt 6 q = -(q - 5) :
   ring
 
 theorem Rt6_isRoot (q : ℤ) : IsRoot 6 (Rt 6 q) := Rt_isRoot (by norm_num) q
-
-theorem exists_mem_normalizer_of_lt [Finite G] {p : ℕ} [Fact p.Prime] {V V' : Subgroup G}
-    (hV' : IsPGroup p V') (hlt : V < V') : ∃ x ∈ V', x ∈ normalizer (V : Set G) ∧ x ∉ V := by
-  have hnil : Group.IsNilpotent V' := IsPGroup.isNilpotent hV'
-  have hc : NormalizerCondition V' := Group.normalizerCondition_of_isNilpotent
-  have hlt' : V.subgroupOf V' < ⊤ := by
-    refine lt_of_le_of_ne le_top ?_
-    intro h
-    have : V' ≤ V := by
-      intro x hx
-      have := (Subgroup.mem_top (⟨x, hx⟩ : V'))
-      rw [← h] at this
-      exact this
-    exact absurd hlt (not_lt_of_ge this)
-  obtain ⟨x, hx, hxn⟩ := IsConcreteLE.exists_of_lt (hc _ hlt')
-  refine ⟨x, x.2, ?_, ?_⟩
-  · rw [mem_normalizer_iff]
-    intro g
-    by_cases hg : g ∈ V'
-    · have := (mem_normalizer_iff.1 hx) ⟨g, hg⟩
-      simpa [Subgroup.mem_subgroupOf] using this
-    · constructor
-      · intro hgV
-        exact absurd (hlt.le hgV) hg
-      · intro h
-        have := hlt.le h
-        have h2 : (x : G)⁻¹ * ((x : G) * g * (x : G)⁻¹) * x ∈ V' :=
-          V'.mul_mem (V'.mul_mem (V'.inv_mem x.2) this) x.2
-        have e : (x : G)⁻¹ * ((x : G) * g * (x : G)⁻¹) * x = g := by group
-        rw [e] at h2
-        exact absurd h2 hg
-  · exact fun h => hxn (by simpa [Subgroup.mem_subgroupOf] using h)
 
 theorem normalizer_inv_of_inv {H V : Subgroup G} (hV : ∀ h ∈ H, ∀ z ∈ V, h * z * h⁻¹ ∈ V) {h : G}
     (hh : h ∈ H) {y : G} (hy : y ∈ normalizer (V : Set G)) :
@@ -530,12 +489,6 @@ theorem root_le_Zij_iff {i j k : ℤ} (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤
     omega
 
 
-theorem nodup_intList (i j : ℤ) : (intList i j).Nodup := by
-  unfold intList
-  refine (List.nodup_range).map (fun a b h => ?_)
-  have : (a : ℤ) = b := by simpa using h
-  exact_mod_cast this
-
 include D in
 theorem Zij_eq_chainProd {i j : ℤ} (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ 6) (l : List ℤ)
     (hl : l.Nodup) (hlm : ∀ k, k ∈ l ↔ i ≤ k ∧ k ≤ j) :
@@ -573,7 +526,7 @@ theorem root_le_normalizer [Finite G] {i j i' j' k : ℤ} (hi' : 1 ≤ i') (hii'
     have h1 : root k ≤ Zij root i' j' := le_Zij hkV'
     rw [← heq] at h1
     exact (D.root_le_Zij_iff hi hij hj hk).1 h1
-  obtain ⟨x₀, hx₀V', hx₀n, hx₀V⟩ := exists_mem_normalizer_of_lt hp' hlt
+  obtain ⟨x₀, hx₀V', hx₀n, hx₀V⟩ := kx_exists_mem_normalizer_not_mem_of_lt hp' hlt
   by_cases hkN : root k ≤ normalizer (Zij root i j : Set G) ⊓ Zij root i' j'
   · exact hkN.trans inf_le_left
   · exfalso
@@ -598,8 +551,8 @@ theorem root_le_normalizer [Finite G] {i j i' j' k : ℤ} (hi' : 1 ≤ i') (hii'
         · exact absurd (hlk ▸ hle) hkN
         · exact hrest l h1.1 h1.2 hlk
     have hN := D.L92 _ (inf_le_right.trans (D.Zij_le_U hi' hj')) hNinv (intList i j)
-      (nodup_intList i j) hNroots
-    have hV := (D.Zij_eq_chainProd hi hij hj (intList i j) (nodup_intList i j)
+      (BNPair.intList_nodup i j) hNroots
+    have hV := (D.Zij_eq_chainProd hi hij hj (intList i j) (BNPair.intList_nodup i j)
       (fun l => mem_intList_iff)).1
     have hx : x₀ ∈ normalizer (Zij root i j : Set G) ⊓ Zij root i' j' := ⟨hx₀n, hx₀V'⟩
     have hx2 : x₀ ∈ (Zij root i j : Set G) := by
@@ -614,7 +567,7 @@ theorem subgroup_aux [Finite G] (i j : ℤ) (hi : 1 ≤ i) (hij : i ≤ j) (hj :
       (1 < i → ∀ x ∈ root (i - 1), ∀ v ∈ V, x * v * x⁻¹ ∈ V) ∧
       (j < 6 → ∀ x ∈ root (j + 1), ∀ v ∈ V, x * v * x⁻¹ ∈ V) := by
   refine ⟨Zij root i j,
-    (D.Zij_eq_chainProd hi hij hj _ (nodup_intList i j) (fun l => mem_intList_iff)).1,
+    (D.Zij_eq_chainProd hi hij hj _ (BNPair.intList_nodup i j) (fun l => mem_intList_iff)).1,
     D.Zij_le_U hi hj, ?_, ?_⟩
   · intro hi1 x hx v hv
     have hnorm : root (i - 1) ≤ normalizer (Zij root i j : Set G) :=
@@ -632,10 +585,10 @@ theorem subgroup_aux [Finite G] (i j : ℤ) (hi : 1 ≤ i) (hij : i ≤ j) (hj :
 include D in
 theorem reverse_eq_aux (i j : ℤ) (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ 6) :
     chainProd root (intList i j) = chainProd root (intList i j).reverse := by
-  have h1 := (D.Zij_eq_chainProd hi hij hj (intList i j) (nodup_intList i j)
+  have h1 := (D.Zij_eq_chainProd hi hij hj (intList i j) (BNPair.intList_nodup i j)
     (fun l => mem_intList_iff)).1
   have h2 := (D.Zij_eq_chainProd hi hij hj (intList i j).reverse
-    (List.nodup_reverse.2 (nodup_intList i j))
+    (List.nodup_reverse.2 (BNPair.intList_nodup i j))
     (fun l => by rw [List.mem_reverse]; exact mem_intList_iff)).1
   rw [← h1, ← h2]
 
@@ -762,7 +715,7 @@ theorem unique_aux [Finite G] :
     ∀ f g : ℤ → G, (∀ k ∈ intList 1 6, f k ∈ root k) → (∀ k ∈ intList 1 6, g k ∈ root k) →
       ((intList 1 6).map f).prod = ((intList 1 6).map g).prod → ∀ k ∈ intList 1 6, f k = g k := by
   have h := D.Zij_eq_chainProd (i := 1) (j := 6) le_rfl (by norm_num) le_rfl (intList 1 6)
-    (nodup_intList 1 6) (fun l => mem_intList_iff)
+    (BNPair.intList_nodup 1 6) (fun l => mem_intList_iff)
   rw [D.Zij_one_six] at h
   apply unique_of_card root (intList 1 6)
   rw [← h.2]
@@ -793,7 +746,7 @@ theorem bruhat₂_aux : ∀ y ∈ root (-6), y ≠ 1 →
 include D in
 theorem carrier_eq_aux [Finite G] : (U : Set G) = chainProd root (intList 1 6) := by
   have h := D.Zij_eq_chainProd (i := 1) (j := 6) le_rfl (by norm_num) le_rfl (intList 1 6)
-    (nodup_intList 1 6) (fun l => mem_intList_iff)
+    (BNPair.intList_nodup 1 6) (fun l => mem_intList_iff)
   rw [D.Zij_one_six] at h
   exact h.1
 
@@ -865,7 +818,7 @@ theorem sl2At₄ : SL2At H (Subgroup.closure ((H : Set G) ∪ {r₁, r₂})) roo
   have hx4 : ∀ x, x ∈ root 4 ↔ (r₁ * r₂) * x * (r₁ * r₂)⁻¹ ∈ root 6 := by
     intro x
     have := hn 3 x
-    simpa [Rt6_val3, Rt6_val5, pow_one] using this
+    simpa [Rt6_val3, SP.Rt_five_six, pow_one] using this
   have hx4' : ∀ x, x ∈ root (-4) ↔ (r₁ * r₂) * x * (r₁ * r₂)⁻¹ ∈ root (-6) := by
     intro x
     have := hn 9 x

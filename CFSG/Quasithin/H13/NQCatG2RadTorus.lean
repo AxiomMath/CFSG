@@ -226,7 +226,7 @@ theorem exists_model_parabolic
     rw [map_perfectCore, hM]
   have hO : (pCoreOf 2 (perfectCore (((parabolicSubgroup Tag.G2 K {i}).subgroupOf
       (adjointGroup Tag.G2 K)).map θ.toMonoidHom))).map ι = parabolicRadical Tag.G2 K {i} := by
-    rw [← G24X3.pCoreOf_map_of_inj ι hι, hK', pCoreOf_perfectCore_parabolic hK hn i]
+    rw [← ASVolI.burnsideB46_pCoreOf_map ι hι, hK', pCoreOf_perfectCore_parabolic hK hn i]
   have hi : i = i1 := by
     rcases G2.fin_two_cases i with rfl | rfl
     · exfalso

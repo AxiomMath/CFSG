@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.FF531.GN
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -18,17 +19,10 @@ open CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542
     ∀ H L : Subgroup (MulAut V), FFHyp H L → IsFFModule H →
       FFChevConclusion (↥L ⧸ Subgroup.center ↥L)
 
-theorem isChevTwo_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
-    (h : IsChevTwo Y) : IsChevTwo Y' := by
-  rcases h with ⟨d, hd, ⟨φ⟩⟩ | ⟨n, hn, ⟨φ⟩⟩ | ⟨d, hd, ⟨φ⟩⟩
-  · exact Or.inl ⟨d, hd, ⟨e.symm.trans φ⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans φ⟩⟩)
-  · exact Or.inr (Or.inr ⟨d, hd, ⟨e.symm.trans φ⟩⟩)
-
 theorem ffChevConclusion_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
     (h : FFChevConclusion Y) : FFChevConclusion Y' := by
   rcases h with h | ⟨m, hm, ⟨φ⟩⟩
-  · exact Or.inl (isChevTwo_of_mulEquiv e h)
+  · exact Or.inl (AGLEmbeddingD2.Tits.GN516.GOrbReduce.isChevTwo_congr e h)
   · exact Or.inr ⟨m, hm, ⟨e.symm.trans φ⟩⟩
 
 theorem ffChevConclusion_of_ffConclusion {Y : Type} [Group Y] (h : FFConclusion Y) :
@@ -53,7 +47,7 @@ theorem exists_ffHyp_of_component (X : Type) [Group X] [Finite X]
   obtain ⟨V, _, _, f, E, hV, hf0, hirr, hEN, hE0, hEel, -, hoff⟩ :=
     GeneralFF.componentSectionProp X W ρ hρ hO2 A hAel hAbest K hKc hKA
   have hKq : CFSG.IsQuasisimple ↥K := ((CFSG.isComponent_iff_open K).mpr hKc).1
-  obtain ⟨hLq, ⟨e⟩⟩ := CFSG.QuasithinUnique.Setup.X5.quasisimple_range_centerQuotientEquiv hKq f hf0
+  obtain ⟨hLq, ⟨e⟩⟩ := Setup.Family.quasisimple_range_centerQuotientEquiv hKq f hf0
   set L := f.range with hL
   set H : Subgroup (MulAut V) := L ⊔ E with hH
   have hLH : L ≤ H := le_sup_left
@@ -101,7 +95,7 @@ theorem exists_ffHyp_of_component (X : Type) [Group X] [Finite X]
     exact hNorm2 N hNn hN2
   have hF : CFSG.Open.quasithinGenFitting H = L := by
     refine C124.quasithinGenFitting_eq_of_two_group_quot hLH (fun y hy l hl =>
-      (Subgroup.mem_normalizer_iff.mp (hHN hy) l).mp hl) (.inl (B1Red.isQuasisimple_to_open hLq))
+      (Subgroup.mem_normalizer_iff.mp (hHN hy) l).mp hl) (.inl (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLq))
       (fun y hy => ?_) hpCoreOf
     have hmem : y ∈ ((L ⊔ E : Subgroup (MulAut V)) : Set (MulAut V)) := hy
     rw [Subgroup.coe_mul_of_right_le_normalizer_left L E hEN] at hmem

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223JPair
 public import CFSG.Quasithin.EmptyFaithful.S152FinShape
 public import CFSG.Quasithin.EmptyFaithful.S152U21
 public import CFSG.Quasithin.EmptyFaithful.S152NBasic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -55,7 +56,7 @@ theorem input15112J_of (h15112 : StageLemma15112)
   obtain ⟨_, ⟨A₀, hA₀, -⟩, -⟩ := hNo.sigmaPrime_nonempty
   obtain ⟨A₁, hA₁, A₂, hA₂, hA₁T, hA₂T, hA₁H₁, hA₂H₂⟩ :=
     exists_delta_pair hT φ hP ⟨A₀, hA₀⟩
-  have hQT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hT
   have hY := card_join_pair hP hA₁H₁ hA₂H₂ (hNo.card_delta A₁ hA₁) (hNo.card_delta A₂ hA₂)
   have hN₁ : (thompsonJ H ⊔ pCoreOf 2 H).relIndex H = 2 := relIndex_J_sup_Q hC ⟨φ⟩
   have hN₁H : thompsonJ H ⊔ pCoreOf 2 H ≤ H :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.LaterSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item112
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -107,15 +109,6 @@ theorem mem_zpowers_of_mem_sectionCentralizer (h45 : Sec4.Item4_5) {A : Subgroup
     · exact hcT
     · exact heT
   exact hle (heq ▸ Subgroup.subset_closure (Set.mem_insert_of_mem c rfl))
-
-theorem mem_normalizer_of_conj_mem_zpowers {c g : G} (h : g⁻¹ * c * g ∈ Subgroup.zpowers c) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  have hg : g⁻¹ ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-    refine Subgroup.mem_normalizer_fintype fun n hn => ?_
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-    rw [SetLike.mem_coe, ← conj_zpow, inv_inv]
-    exact Subgroup.zpow_mem _ h k
-  simpa using Subgroup.inv_mem _ hg
 
 theorem item118_of (h117 : Item117) (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) : Item118 := by
   intro G _ _ A c L a R Y h d g hdL hA hgW hgH hb
@@ -258,9 +251,9 @@ theorem item118_of (h117 : Item117) (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) : 
   have hI : inSubgroup perfectResidual (Subgroup.centralizer {a} ⊓ Lg) =
       (sec11K L a').map (MulAut.conj g).toMonoidHom := by
     rw [sec11K, map_inSubgroup_perfectResidual, Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-      map_centralizer_singleton, hφa, inf_comm]
+      Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, hφa, inf_comm]
   have hIY : inSubgroup perfectResidual (Subgroup.centralizer {a} ⊓ Lg) ≤ Y := by
-    rw [hI, ← map_map_symm (MulAut.conj g) Y]
+    rw [hI, ← LargeEvenClassification.Helpers.subgroup_map_forward_inverse_mulEquiv (MulAut.conj g) Y]
     exact Subgroup.map_mono hKY''
   have hAY : A ≤ Subgroup.normalizer (Y : Set G) :=
     Sec6.le_normalizer_of_mem_thetaComponentsAt h45 hG hAe haA h.a_ne_one Y
@@ -319,7 +312,7 @@ theorem item118_of (h117 : Item117) (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) : 
     have he1' : e = 1 := by
       by_contra hne
       apply hgH
-      refine mem_normalizer_of_conj_mem_zpowers ?_
+      refine fus_mem_normalizer_of_conj_mem ?_
       have hord : orderOf e = 3 := orderOf_eq_prime (hexp e (hcdA he)) hne
       have hce : c ∈ Subgroup.zpowers e := by
         have heq : Subgroup.zpowers e = Subgroup.zpowers c :=

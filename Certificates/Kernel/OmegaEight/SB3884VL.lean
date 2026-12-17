@@ -75,14 +75,14 @@ theorem vSq4_eq {k m z c : ℕ} (h1 : 65536 ≤ c) (h2 : c < 131072) :
     isOrd4 (MK k m z) c = (vSq4 k m z c == 0) := by
   have hs : vMKh k m z c < 65536 := by
     unfold vMKh
-    rw [strictN_eq']
+    rw [CFSG.KS.QMdlK.strictN_q]
     exact mulK_lt _ _
   have hsq : MK k m z (vMKh k m z c) (vMKh k m z c) = mulK (vMKh k m z c) (vMKh k m z c) := by
     unfold MK extMul
     simp only [hs, ↓reduceIte]
   unfold isOrd4 vSq4
   rw [vMKh_eq h1 h2]
-  simp only [strictN_eq']
+  simp only [CFSG.KS.QMdlK.strictN_q]
   rw [hsq]
   by_cases h0 : vMKh k m z c = 0 <;> simp [h0]
 
@@ -104,8 +104,8 @@ theorem vCnt2_eq {k m z : ℕ} :
     have hq : vSq4 k m z c =
         bif vMKh k m z c == 0 then 1 else mulK (vMKh k m z c) (vMKh k m z c) := by
       unfold vSq4
-      rw [strictN_eq']
-    rw [hstep, strictN_eq', ih]
+      rw [CFSG.KS.QMdlK.strictN_q]
+    rw [hstep, CFSG.KS.QMdlK.strictN_q, ih]
     by_cases hs : vMKh k m z c = 0
     · simp [hs, hc, hq]
       omega

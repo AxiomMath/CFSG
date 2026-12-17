@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.Sporadic.ON3.Strong
 public import CFSG.Sporadic.Schreier.ONLocalOrders
 public import CFSG.Sporadic.ONOddCore.InvolutionCheckInputs
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.ONSchreier.Compact
 
 public section
 
@@ -108,11 +110,6 @@ theorem prodArr_nil (n : Nat) (gs : Array (Array Nat)) : prodArr n gs [] = pid n
 theorem prodArr_cons (n : Nat) (gs : Array (Array Nat)) (j : Nat) (w : List Nat) :
     prodArr n gs (j :: w) = pcomp n gs[j]! (prodArr n gs w) := rfl
 
-theorem repeat_zero {α : Type} (f : α → α) (a : α) : Nat.repeat f 0 a = a := rfl
-
-theorem repeat_succ {α : Type} (f : α → α) (m : Nat) (a : α) :
-    Nat.repeat f (m + 1) a = f (Nat.repeat f m a) := rfl
-
 theorem good_prodArr {gs : Array (Array Nat)} {G : Nat → Nat → Nat} {k : Nat}
     (hgs : ∀ j < k, Good gs[j]! (G j)) (w : List Nat) (hw : ∀ j ∈ w, j < k) :
     Good (prodArr nPts gs w) (fun x => w.foldr (fun j y => G j y) x) := by
@@ -130,11 +127,11 @@ theorem good_repeat {t : Array Nat} {F : Nat → Nat} (ht : Good t F) (m : Nat) 
     Good (Nat.repeat (pcomp nPts t) m (pid nPts)) (fun x => Nat.repeat F m x) := by
   induction m with
   | zero =>
-    rw [repeat_zero]
+    rw [CFSG.repeat_zero']
     exact good_pid
   | succ m ih =>
     have h := good_pcomp ht ih
-    rw [repeat_succ]
+    rw [CFSG.repeat_succ']
     exact h
 
 theorem peq_good {t u : Array Nat} {F G : Nat → Nat} (ht : Good t F) (hu : Good u G)
@@ -177,7 +174,7 @@ theorem mw_size : Data.MWords.size = 3 := by decide +kernel
 theorem tw_size : Data.TWords.size = 6 := by decide +kernel
 
 theorem mwords_size : (wordArrs Data.MWords).size = 3 := by
-  rw [wordArrs, CFSG.ONSchreier.pwords_eq, Array.size_map, mw_size]
+  rw [wordArrs, CFSG.KS.PW.pwords_eq, Array.size_map, mw_size]
 
 theorem bA_get {h : Nat} (hh : h < 4) : (wordArrs Data.MWords ++ #[cArr])[h]! = wordArr (bW h) := by
   rw [getElem!_pos _ h (by simp [mwords_size]; omega)]
@@ -278,8 +275,6 @@ theorem base_rtab : (List.range 6).all (fun j => (List.range 32).all fun i =>
     true := by
   decide +kernel
 
-theorem tp_size : Data.TPoints.size = 32 := by decide +kernel
-
 theorem tp_lt : ∀ i < Data.TPoints.size, Data.TPoints[i]! < 245520 := by decide +kernel
 
 section Fusion
@@ -295,11 +290,11 @@ theorem rtab_ok {j : Nat} (hj : j < 6) :
   unfold peq rTab restrictTab rPos
   rw [allBelowN_iff]
   intro i hi
-  have hi32 : i < Data.TPoints.size := by rw [tp_size]; exact hi
+  have hi32 : i < Data.TPoints.size := by rw [CFSG.ONSchreier.tpoints_size]; exact hi
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 (hb i (List.mem_range.2 hi))
   have hp : Data.TPoints[i]! < 245520 := tp_lt i hi32
   have hs : (Data.T32Chain.generators[j]!)[i]! < Data.TPoints.size := by
-    rw [tp_size]; rw [Nat.blt_eq] at h1; exact h1
+    rw [CFSG.ONSchreier.tpoints_size]; rw [Nat.blt_eq] at h1; exact h1
   rw [getElem!_pos _ i (by simpa using hi32), Array.getElem_map, ← getElem!_pos _ i hi32,
     ((good_tA hj).2.2 _ hp).1, Nat.eq_of_beq_eq_true h2, tpoints_pos.2 _ hs]
   exact beq_self_eq_true _
@@ -315,7 +310,7 @@ theorem fusion2119 : fusionCheck (wordArrs Data.TWords) (wordArrs Data.MWords ++
   unfold fusionCheck
   simp only [Bool.and_eq_true, beq_iff_eq]
   and_intros
-  · rw [wordArrs, CFSG.ONSchreier.pwords_eq, Array.size_map, tw_size]
+  · rw [wordArrs, CFSG.KS.PW.pwords_eq, Array.size_map, tw_size]
   · simp [mwords_size]
   · simp [pinvs, mwords_size]
   · rw [allBelowN_iff]

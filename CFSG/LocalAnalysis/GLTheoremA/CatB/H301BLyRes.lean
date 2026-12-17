@@ -22,16 +22,6 @@ private theorem mulConj_lyJ (α : MulAut (J lySeed)) (x : J lySeed) :
   change α (x * α.symm u * x⁻¹) = α x * u * (α x)⁻¹
   rw [map_mul, map_mul, map_inv, α.apply_symm_apply]
 
-theorem center_lyJ_eq_bot : Subgroup.center (J lySeed) = ⊥ := by
-  have : IsSimpleGroup (J lySeed) := isSimpleGroup_J
-  have hnc : ¬ IsMulCommutative (J lySeed) := by
-    intro hcomm
-    have : IsMulCommutative (J lySeed) := hcomm
-    have hp : (Nat.card (J lySeed)).Prime := (Group.is_simple_iff_prime_card).mp inferInstance
-    rw [card_J] at hp
-    exact (by norm_num : ¬ Nat.Prime 51765179004000000) hp
-  exact TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative hnc
-
 theorem conj_injective_lyJ {g h : J lySeed} (hgh : MulAut.conj g = MulAut.conj h) : g = h := by
   have key : ∀ u : J lySeed, (g⁻¹ * h)⁻¹ * u * (g⁻¹ * h) = u := fun u => by
     have hu : g * u * g⁻¹ = h * u * h⁻¹ := by

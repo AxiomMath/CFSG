@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.Timmesfeld75.L2Defs
 import CFSG.GH74.GLS.Stage1.Thm3.Sec6.G2SylIASL2
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -31,9 +34,6 @@ theorem conjSubgroup_inf_eq_inf (g : G) (S T : Subgroup G) :
   Subgroup.map_inf S T _ (MulAut.conj g).injective
 
 theorem conjSubgroup_bot (g : G) : conjSubgroup g (⊥ : Subgroup G) = ⊥ := Subgroup.map_bot _
-
-theorem conjSubgroup_sup_eq_sup (g : G) (S T : Subgroup G) :
-    conjSubgroup g (S ⊔ T) = conjSubgroup g S ⊔ conjSubgroup g T := Subgroup.map_sup S T _
 
 theorem conjSubgroup_top (g : G) : conjSubgroup g (⊤ : Subgroup G) = ⊤ :=
   Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective
@@ -66,12 +66,6 @@ theorem exists_conjSubgroup_eq_of_sylow [Finite G] (P Q : Sylow 2 G) :
   rw [mem_conjSubgroup, ← hg]
   exact mem_smul_sylow_iff_inv_mul_mul_mem.symm
 
-theorem isPGroup_two_zpowers_of_mul_self_eq_one {g : G} (hg : g * g = 1) :
-    IsPGroup 2 (Subgroup.zpowers g) :=
-  IsPGroup.of_card_dvd_pow (n := 1) (by
-    rw [Nat.card_zpowers, pow_one]
-    exact orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hg))
-
 end ConjGeneric
 
 section Bruhat
@@ -84,8 +78,8 @@ theorem exists_borel_mul_wElt_mul_borel {g : SL(2, F)} (hg : g ∉ borel F) :
   refine ⟨utriElt (g 0 0 / g 1 0), utri_le_borel (utriElt_mem_utri _),
     utriElt (g 1 1 * g 1 0) * torusElt (Units.mk0 (g 1 0) hc),
     Subgroup.mul_mem _ (utri_le_borel (utriElt_mem_utri _)) (torusElt_mem_borel _), ?_⟩
-  have hd := sl2_det g
-  apply sl2_ext
+  have hd := det_two g
+  apply SL_ext_entries
   all_goals sl2_simp
   all_goals simp only [Units.val_mk0, Units.val_inv_eq_inv_val]
   · field_simp
@@ -130,7 +124,7 @@ theorem conjSubgroup_wElt_utri : conjSubgroup wElt (utri F) = ltri F := by
     sl2_simp
     ring
   rw [e10, e00, neg_eq_zero]
-  have hd := sl2_det x
+  have hd := det_two x
   constructor
   · rintro ⟨h01, h11⟩
     refine ⟨h01, ?_⟩
@@ -203,10 +197,10 @@ section Gauss
 variable {F : Type} [Field F]
 
 theorem mem_sup_of_apply_10_ne_zero {g : SL(2, F)} (hc : g 1 0 ≠ 0) : g ∈ utri F ⊔ ltri F := by
-  have hd := sl2_det g
+  have hd := det_two g
   have hg : g = utriElt ((g 0 0 - 1) / g 1 0) * ltriElt (g 1 0) *
       utriElt ((g 1 1 - 1) / g 1 0) := by
-    apply sl2_ext
+    apply SL_ext_entries
     all_goals sl2_simp
     · field_simp
       ring
@@ -223,7 +217,7 @@ theorem utri_sup_ltri : utri F ⊔ ltri F = ⊤ := by
   rw [eq_top_iff]
   intro g _
   by_cases hc : g 1 0 = 0
-  · have hd := sl2_det g
+  · have hd := det_two g
     have h00 : g 0 0 ≠ 0 := by
       intro h
       rw [h, hc] at hd
@@ -253,10 +247,8 @@ section Card
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem two_le_natCard_field : 2 ≤ Nat.card F := Finite.one_lt_card
-
 theorem card_sl2 : Nat.card SL(2, F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.natCard_sl2
+  card_specialLinear_two
 
 end Card
 
@@ -296,7 +288,7 @@ theorem exists_conjSubgroup_utri_eq_of_sylow (P : Sylow 2 SL(2, F)) :
 
 theorem exists_conj_utriElt_one {g : SL(2, F)} (hg : g * g = 1) (hg1 : g ≠ 1) :
     ∃ x : SL(2, F), x * utriElt 1 * x⁻¹ = g := by
-  obtain ⟨P, hP⟩ := (isPGroup_two_zpowers_of_mul_self_eq_one hg).exists_le_sylow
+  obtain ⟨P, hP⟩ := (isPGroup_two_zpowers_of_mul_self hg).exists_le_sylow
   obtain ⟨x, hx⟩ := exists_conjSubgroup_utri_eq_of_sylow P
   have hgP : g ∈ conjSubgroup x (utri F) := by
     rw [hx]
@@ -325,7 +317,7 @@ theorem isConj_of_mul_self_eq_one {g h : SL(2, F)} (hg : g * g = 1) (hg1 : g ≠
 
 theorem existsUnique_sylow_of_mul_self_eq_one {g : SL(2, F)} (hg : g * g = 1) (hg1 : g ≠ 1) :
     ∃! P : Sylow 2 SL(2, F), g ∈ (P : Subgroup SL(2, F)) := by
-  obtain ⟨P, hP⟩ := (isPGroup_two_zpowers_of_mul_self_eq_one hg).exists_le_sylow
+  obtain ⟨P, hP⟩ := (isPGroup_two_zpowers_of_mul_self hg).exists_le_sylow
   refine ⟨P, hP (Subgroup.mem_zpowers g), fun Q hQ => ?_⟩
   by_contra hne
   obtain ⟨x, hx⟩ := exists_conjSubgroup_utri_eq_of_sylow P
@@ -363,3 +355,28 @@ theorem centralizer_eq_of_mem_sylow {g : SL(2, F)} (hg1 : g ≠ 1) {P : Sylow 2 
 end SylowSL
 
 end CFSG.CGT.Timmesfeld75
+
+end
+
+namespace CFSG.Quasithin.E1.RootLift
+open CFSG.CGT.Timmesfeld75
+open scoped MatrixGroups
+variable {F : Type} [Field F] [Finite F] [CharP F 2]
+
+public theorem exists_conj_utri_eq {P : Subgroup SL(2, F)} (hP : IsPGroup 2 P)
+    (hcard : Nat.card P = Nat.card F) : ∃ g : SL(2, F), conjSubgroup g (utri F) = P := by
+  have h := Subgroup.card_mul_index P
+  rw [hcard, card_sl2] at h
+  have hidx : P.index = Nat.card F ^ 2 - 1 := Nat.eq_of_mul_eq_mul_left Nat.card_pos h
+  have hodd : Odd P.index := by
+    obtain ⟨n, hn1, hn⟩ := exists_natCard_eq_two_pow (F := F)
+    rw [hidx, hn]
+    refine Nat.Even.sub_odd (Nat.one_le_pow _ _ (by positivity)) ?_ odd_one
+    exact Nat.even_pow.mpr ⟨Nat.even_pow.mpr ⟨even_two, hn1.ne'⟩, two_ne_zero⟩
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  set Q : Sylow 2 SL(2, F) := IsPGroup.toSylow hP (by
+    rw [← even_iff_two_dvd, Nat.not_even_iff_odd]
+    exact hodd) with hQ
+  exact exists_conjSubgroup_utri_eq_of_sylow Q
+
+end CFSG.Quasithin.E1.RootLift

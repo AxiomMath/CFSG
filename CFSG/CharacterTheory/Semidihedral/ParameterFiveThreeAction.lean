@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.KleinFour
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -12,30 +13,21 @@ section Coordinates
 
 variable {X : Type*} [Group X] {n k : X}
 
-theorem pow_mul_pow_mul (hnk : Commute n k) (i j i' j' : ℕ) :
-    n ^ i * k ^ j * (n ^ i' * k ^ j') = n ^ (i + i') * k ^ (j + j') := by
-  have h : k ^ j * n ^ i' = n ^ i' * k ^ j := ((hnk.pow_pow i' j).eq).symm
-  rw [pow_add, pow_add, mul_assoc, ← mul_assoc (k ^ j), h, mul_assoc, ← mul_assoc]
-
-theorem pow_mul_pow_pow (hnk : Commute n k) (i j x : ℕ) :
-    (n ^ i * k ^ j) ^ x = n ^ (i * x) * k ^ (j * x) := by
-  rw [(hnk.pow_pow i j).mul_pow, pow_mul, pow_mul]
-
 theorem conj_pow_mul_pow (hnk : Commute n k) (g : X) {a b c e : ℕ}
     (hgn : g * n * g⁻¹ = n ^ a * k ^ b) (hgk : g * k * g⁻¹ = n ^ c * k ^ e) (x y : ℕ) :
     g * (n ^ x * k ^ y) * g⁻¹ = n ^ (a * x + c * y) * k ^ (b * x + e * y) := by
   have h1 : g * (n ^ x * k ^ y) * g⁻¹ = (g * n * g⁻¹) ^ x * (g * k * g⁻¹) ^ y := by
     simp only [← MulAut.conj_apply, map_mul, map_pow]
-  rw [h1, hgn, hgk, pow_mul_pow_pow hnk, pow_mul_pow_pow hnk, pow_mul_pow_mul hnk]
+  rw [h1, hgn, hgk, pow_mul_pow_pow hnk, pow_mul_pow_pow hnk, pow_pair_mul hnk]
 
 theorem coord_eq (hn : n ^ 3 = 1) (hk : k ^ 3 = 1) (hnk : Commute n k)
     (hind : ∀ i j : ℕ, n ^ i * k ^ j = 1 → 3 ∣ i ∧ 3 ∣ j) {i j i' j' : ℕ}
     (h : n ^ i * k ^ j = n ^ i' * k ^ j') : (i : ZMod 3) = i' ∧ (j : ZMod 3) = j' := by
   have h1 : n ^ (i + 2 * i') * k ^ (j + 2 * j') = 1 := by
     have e1 : n ^ (i + 2 * i') * k ^ (j + 2 * j') = n ^ i * k ^ j * (n ^ (2 * i') * k ^ (2 * j')) :=
-      (pow_mul_pow_mul hnk _ _ _ _).symm
+      (pow_pair_mul hnk _ _ _ _).symm
     have e2 : n ^ i' * k ^ j' * (n ^ (2 * i') * k ^ (2 * j')) = 1 := by
-      rw [pow_mul_pow_mul hnk, show i' + 2 * i' = 3 * i' by ring,
+      rw [pow_pair_mul hnk, show i' + 2 * i' = 3 * i' by ring,
         show j' + 2 * j' = 3 * j' by ring, pow_mul, pow_mul, hn, hk, one_pow, one_pow, one_mul]
     rw [e1, h, e2]
   obtain ⟨hi, hj⟩ := hind _ _ h1

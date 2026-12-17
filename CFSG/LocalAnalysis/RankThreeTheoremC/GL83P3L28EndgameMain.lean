@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Reduced3
 import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantConjugacy
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3KFacts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3KFactsL28
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

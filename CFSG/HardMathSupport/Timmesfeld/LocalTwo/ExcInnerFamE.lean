@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerBase
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerReduction
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerF4Toral
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -13,20 +15,8 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Ti
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.HardMathSupport.Timmesfeld.DefChar
   CFSG.LieType.SeitzGeneration CFSG.LieType.Chevalley CFSG.Blueprint CFSG.Blueprint.Chevalley
   CFSG.TauCetiBridge
-open CFSG.ComponentClassification.CatalogueSchreierLinearTwo (fieldAut_isCyclic)
 
 set_option linter.unusedSectionVars false
-
-theorem seven_le_of_prime_of_five_lt {p : ℕ} (hp : p.Prime) (h : 5 < p) : 7 ≤ p := by
-  by_contra h7
-  have : p = 6 := by omega
-  subst this
-  exact absurd hp (by norm_num)
-
-theorem orderOf_eq_of_pow_eq_one_of_not_mem {K : Type*} [Group K] {p : ℕ} (hp : p.Prime)
-    {x : MulAut K} (hxp : x ^ p = 1) (hxo : x ∉ innerAut K) : orderOf x = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  exact orderOf_eq_prime hxp fun h => hxo (by rw [h]; exact one_mem _)
 
 theorem degCount_E8_ge_two {e : ℕ} (h : 2 ≤ degCount Tag.E8 e) :
     e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 5 ∨ e = 6 ∨ e = 8 ∨ e = 10 ∨ e = 12 := by

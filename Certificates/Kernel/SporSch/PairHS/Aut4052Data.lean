@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporAutHSInputs
 meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporAutHSInputs
 import CFSG.Certificates.Kernel.Common.JsonGz
 import CFSG.Certificates.Kernel.Common.Repo
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -18,7 +17,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporAutLocal
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.Sporadic.Schreier.PairHSPairs
-meta import CFSG.Foundations
 meta import CFSG.GroupTheory.LocalCores.Fitting
 meta import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 meta import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -30,6 +28,8 @@ meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporAutLocal
 meta import CFSG.LocalAnalysis.SectionRank.PRank
 meta import CFSG.LocalAnalysis.SectionRank.SQT
 meta import CFSG.Sporadic.Schreier.PairHSPairs
+meta import CFSG.Foundations.Catalog
+public import CFSG.Foundations.Catalog
 
 public section
 

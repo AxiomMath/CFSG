@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.SkHyp
 public import CFSG.Quasithin.MS93.ASGroup
 public import CFSG.Quasithin.Background.A4V
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -50,20 +52,9 @@ theorem eq_one_of_odd_of_commute {M L : Subgroup G} (hC : CharTwo M) (hLM : L �
     Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd)
   exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp (hcop ▸ Nat.dvd_gcd hd2 dvd_rfl))
 
-theorem isPGroup_of_odd_eq_one {X : Type*} [Group X] [Finite X] {K : Subgroup X}
-    (h : ∀ k ∈ K, Odd (orderOf k) → k = 1) : IsPGroup 2 K := by
-  rintro ⟨k, hk⟩
-  obtain ⟨a, m, hm, he⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos k).ne'
-  refine ⟨a, Subtype.ext ?_⟩
-  simp only [SubmonoidClass.coe_pow, OneMemClass.coe_one]
-  apply h _ (K.pow_mem hk _)
-  rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) ⟨m, he⟩, he,
-    Nat.mul_div_cancel_left _ (pow_pos two_pos a)]
-  exact hm
-
 theorem ker_le_pCore_of_odd {L : Subgroup G} {Γ : Type*} [Group Γ] (α : ↥L →* Γ)
     (h : ∀ ℓ : ↥L, α ℓ = 1 → Odd (orderOf ℓ) → ℓ = 1) : α.ker ≤ CFSG.pCore 2 ↥L :=
-  le_sSup ⟨MonoidHom.normal_ker α, isPGroup_of_odd_eq_one fun k hk hodd => h k hk hodd⟩
+  le_sSup ⟨MonoidHom.normal_ker α, isPGroup_two_of_forall_odd fun k hk hodd => h k hk hodd⟩
 
 theorem pCore_le_ker_of_surjective {L : Subgroup G} {Γ : Type*} [Group Γ] (α : ↥L →* Γ)
     (hα : Function.Surjective α)
@@ -85,15 +76,6 @@ theorem charTwo_L {M T L : Subgroup G} (h : PUHyp M T L) : CharTwo L :=
   CharTwo.of_normal h.charTwo h.L_le
     ((Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer)
 
-theorem eq_top_of_isPGroup_quot {X : Type*} [Group X] [Finite X] [Group.IsPerfect X]
-    (N : Subgroup X) [N.Normal] (h : IsPGroup 2 (X ⧸ N)) : N = ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [← QuotientGroup.subsingleton_iff]
-  by_contra hnt
-  rw [not_subsingleton_iff_nontrivial] at hnt
-  have : Group.IsNilpotent (X ⧸ N) := h.isNilpotent
-  exact Group.IsPerfect.not_isSolvable (X ⧸ N) inferInstance
-
 theorem isShort2_of {M T L : Subgroup G} (h : PUHyp M T L) (hVX : Vq M L ≤ Xq M)
     (hlt : Vq M L ⊓ Subgroup.centralizer (L : Set G) < Vq M L)
     (hirr : ∀ W : Subgroup G, Vq M L ⊓ Subgroup.centralizer (L : Set G) ≤ W → W ≤ Vq M L →
@@ -111,7 +93,7 @@ theorem isShort2_of {M T L : Subgroup G} (h : PUHyp M T L) (hVX : Vq M L ≤ Xq 
     intro y hy
     have hyQ : y ∈ pCoreOf 2 M := pCoreOf_le_pCoreOf_of_le_normalizer h.L_le h.le_normalizer hy
     exact Subgroup.mem_centralizer_iff.mp
-      (A4.centerOf_le_centralizer _ (A4.omegaOneCenterOf_le_centerOf _ hx)) y hyQ
+      (A4.centerOf_le_centralizer _ (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hx)) y hyQ
   · intro x hx
     rw [blockU_eq h] at hx
     exact A4.sq_eq_one_of_mem_omegaOneCenterOf (hVX hx)

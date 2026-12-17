@@ -152,57 +152,6 @@ theorem conj_mem_closure {H : Type*} [Group H] {A : Subgroup H} {S : Set H}
       rw [e]
       exact Subgroup.inv_mem _ ihx
 
-theorem le_normalizer_closure {H : Type*} [Group H] {A : Subgroup H} {S : Set H}
-    (hS : ∀ a ∈ A, ∀ s ∈ S, a * s * a⁻¹ ∈ S) :
-    A ≤ Subgroup.normalizer ((Subgroup.closure S : Subgroup H) : Set H) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · exact conj_mem_closure hS ha
-  · intro hh
-    have h' := conj_mem_closure hS (A.inv_mem ha) hh
-    have e : a⁻¹ * (a * h * a⁻¹) * a⁻¹⁻¹ = h := by group
-    rw [e] at h'
-    exact h'
-
-theorem isPGroup_two_closure {H : Type*} [Group H] {S : Set H} (hsq : ∀ s ∈ S, s * s = 1)
-    (hcomm : ∀ s ∈ S, ∀ s' ∈ S, s * s' = s' * s) : IsPGroup 2 (Subgroup.closure S) := by
-  have hc1 : Subgroup.closure S ≤ Subgroup.centralizer S := by
-    rw [Subgroup.closure_le]
-    intro s hs
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro h hh
-    exact hcomm h hh s hs
-  have hc2 : S ⊆ (Subgroup.centralizer ((Subgroup.closure S : Subgroup H) : Set H) : Set H) := by
-    intro s hs
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro h hh
-    exact (Subgroup.mem_centralizer_iff.mp (hc1 hh) s hs).symm
-  have hc3 : Subgroup.closure S ≤
-      Subgroup.centralizer ((Subgroup.closure S : Subgroup H) : Set H) :=
-    (Subgroup.closure_le _).mpr hc2
-  have hcomm' : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x :=
-    fun x hx y hy => (Subgroup.mem_centralizer_iff.mp (hc3 hx) y hy).symm
-  have hsq' : ∀ x ∈ Subgroup.closure S, x * x = 1 := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx => exact hsq x hx
-    | one => simp
-    | mul x y hx hy ihx ihy =>
-        have hxy : x * y = y * x := hcomm' x hx y hy
-        calc x * y * (x * y) = x * (y * x) * y := by group
-          _ = x * (x * y) * y := by rw [← hxy]
-          _ = (x * x) * (y * y) := by group
-          _ = 1 := by rw [ihx, ihy, one_mul]
-    | inv x hx ihx =>
-        have e : x⁻¹ * x⁻¹ = (x * x)⁻¹ := by group
-        rw [e, ihx, inv_one]
-  intro g
-  refine ⟨1, ?_⟩
-  rw [pow_one, pow_two]
-  exact Subtype.ext (hsq' g.1 g.2)
-
 end Group
 
 end CFSG.StandardType.SpRootTv

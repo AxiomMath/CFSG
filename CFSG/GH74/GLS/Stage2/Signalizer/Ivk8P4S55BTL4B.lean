@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTSp4M
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.TotallySplit
+import CFSG.Mathlib.LinearAlgebra.Matrix.Trace
 
 public section
 
@@ -35,10 +36,6 @@ theorem eq_fromBlocks_of_comm_dD (h2 : (2 : F) ≠ 0)
     exact (smul_eq_zero.mp this).resolve_left h2
   conv_lhs => rw [← hx, e12, e21]
 
-theorem trace_fromBlocks' (a b c d : Matrix (Fin 2) (Fin 2) F) :
-    (fromBlocks a b c d).trace = a.trace + d.trace := by
-  simp [Matrix.trace, Fintype.sum_sum_type]
-
 theorem ne_smul_of_trace_eq_zero (h2 : (2 : F) ≠ 0) {b : Matrix (Fin 2) (Fin 2) F}
     (hb : b * b = 1) (htr : b.trace = 0) : ∀ c : F, b ≠ c • 1 := by
   intro c hc
@@ -58,7 +55,7 @@ theorem comm_of_two_involutions (h2 : (2 : F) ≠ 0)
   rw [eq_fromBlocks_of_comm_dD h2 hx] at hxB ⊢
   rw [eq_fromBlocks_of_comm_dD h2 hy] at hyB ⊢
   simp only [fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add,
-    Matrix.one_mul, Matrix.neg_mul, fromBlocks_inj, ← fromBlocks_one, trace_fromBlocks',
+    Matrix.one_mul, Matrix.neg_mul, fromBlocks_inj, ← fromBlocks_one, trace_fromBlocks_two,
     trace_neg] at hB2 htr htrD hxB hyB ⊢
   obtain ⟨hp, -, -, hm⟩ := hB2
   obtain ⟨hxp, -, -, hxm⟩ := hxB

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8D4D0
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8D4Res
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsD4Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -21,22 +22,6 @@ set_option linter.unusedSectionVars false
 section Generic
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem syl_of_card_mul {S H : Subgroup G} (hSH : S ≤ H) (hp : IsPGroup 2 S) {m : ℕ}
-    (hm : ¬ 2 ∣ m) (hc : Nat.card H = Nat.card S * m) : IsSylowTwoOf S H := by
-  refine ⟨hSH, hp, ?_⟩
-  have h := Subgroup.relIndex_mul_card S H
-  rw [inf_of_le_left hSH, hc] at h
-  have hpos : 0 < Nat.card S := Nat.card_pos
-  have h1 : S.relIndex H = m := Nat.eq_of_mul_eq_mul_right hpos (by rw [h, mul_comm])
-  show ¬ 2 ∣ S.relIndex H
-  rw [h1]
-  exact hm
-
-theorem syl_of_le {P S H : Subgroup G} (hP : IsSylowTwoOf P H) (hPS : P ≤ S) (hSH : S ≤ H)
-    (hp : IsPGroup 2 S) : IsSylowTwoOf S H := by
-  refine ⟨hSH, hp, fun hdvd => hP.2.2 ?_⟩
-  exact hdvd.trans (Subgroup.relIndex_dvd_of_le_left H hPS)
 
 end Generic
 
@@ -65,7 +50,7 @@ theorem syl_Ma_le_normalizer :
     exact (Subgroup.mem_normalizer_iff.1
       (orbitRankOneGroup_le_normalizer_d4 σ ⟨1, by decide⟩ hm) u).1 hu1
   intro m hm
-  exact mem_normalizer_of_conj_mem (key m hm) fun u hu => by
+  exact mem_normalizer_of_both (key m hm) fun u hu => by
     simpa using key m⁻¹ (inv_mem hm) u hu
 
 theorem syl_disjoint : Disjoint (d4U0t K σ) (d4Ma K σ) :=

@@ -12,6 +12,8 @@ public import CFSG.Milestones.ASVolI.I6
 public import CFSG.Milestones.ASVolI.I7
 public import CFSG.Goldschmidt.Steps.Fusion
 public import CFSG.Goldschmidt.StrongClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -67,16 +69,12 @@ open scoped MatrixGroups
 section BurnsideIc
 
 open CFSG.ASVolI.ChIJK in
-private theorem burnsideIc_exists_sylow_of_top {G : Type} [Group G] [Finite G] {T : Subgroup G}
+public theorem burnsideIc_exists_sylow_of_top {G : Type} [Group G] [Finite G] {T : Subgroup G}
     (hT : IsSylowTwoIn T ⊤) : ∃ S : Sylow 2 G, (S : Subgroup G) = T := by
   have hidx : ¬ 2 ∣ T.index := by
     have := hT.2.2
     rwa [← Subgroup.relIndex, Subgroup.relIndex_top_right] at this
   exact ⟨hT.2.1.toSylow hidx, IsPGroup.toSylow_coe _ _⟩
-
-private theorem burnsideIc_map_conj_eq_iff {G : Type} [Group G] (U : Subgroup G) (g : G) :
-    U.map (MulAut.conj g).toMonoidHom = U ↔ g ∈ Subgroup.normalizer (U : Set G) :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.symm
 
 open CFSG.ASVolI.ChIJK in
 private theorem burnsideIc_isTISubgroup_iff {G : Type} [Group G] (U : Subgroup G) :
@@ -87,51 +85,13 @@ private theorem burnsideIc_isTISubgroup_iff {G : Type} [Group G] (U : Subgroup G
   constructor
   · intro h g hg
     have hg' : g⁻¹ ∉ Subgroup.normalizer (U : Set G) := fun hn =>
-      hg ((burnsideIc_map_conj_eq_iff U g).2 ((hinv g).1 hn))
+      hg ((cc_map_conj_eq_iff U g).2 ((hinv g).1 hn))
     simpa [CFSG.conjugate, inv_inv] using h g⁻¹ hg'
   · intro h g hg
     have hg' : U.map (MulAut.conj g⁻¹).toMonoidHom ≠ U := fun hn =>
-      hg ((hinv g).1 ((burnsideIc_map_conj_eq_iff U g⁻¹).1 hn))
+      hg ((hinv g).1 ((cc_map_conj_eq_iff U g⁻¹).1 hn))
     exact h g⁻¹ hg'
 
-
-private theorem burnsideIc_mem_conjugate {G : Type} [Group G] {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
-private theorem burnsideIc_even_card_of_le {G : Type} [Group G] [Finite G] {Q X : Subgroup G}
-    (hQ : IsPGroup 2 Q) (hne : Q ≠ ⊥) (hle : Q ≤ X) : Even (Nat.card X) := by
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hQ
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    apply hne
-    rw [pow_zero] at hn
-    exact Subgroup.eq_bot_of_card_eq Q hn
-  have h2 : 2 ∣ Nat.card X := by
-    have := Subgroup.card_dvd_of_le hle
-    rw [hn] at this
-    exact (dvd_pow_self 2 hn0).trans this
-  exact even_iff_two_dvd.2 h2
-
-private theorem burnsideIc_exists_involution_of_even {G : Type} [Group G] [Finite G] {K :
-    Subgroup G}
-    (hK : Even (Nat.card K)) : ∃ i ∈ K, i ^ 2 = 1 ∧ i ≠ 1 := by
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥K) 2 (even_iff_two_dvd.1 hK)
-  have hx' : orderOf (x : G) = 2 := by rw [Subgroup.orderOf_coe, hx]
-  refine ⟨x, x.2, ?_, ?_⟩
-  · have := pow_orderOf_eq_one (x : G)
-    rwa [hx'] at this
-  · intro h1
-    rw [h1, orderOf_one] at hx'
-    omega
-
-private theorem burnsideIc_exists_involution {G : Type} [Group G] [Finite G] {K : Subgroup G}
-    (hK : IsPGroup 2 K) (hne : K ≠ ⊥) : ∃ i ∈ K, i ^ 2 = 1 ∧ i ≠ 1 :=
-  burnsideIc_exists_involution_of_even (burnsideIc_even_card_of_le hK hne le_rfl)
 
 private theorem burnsideIc_isPGroup_zpowers {G : Type} [Group G] {i : G} (hi2 : i ^ 2 = 1)
     (hi1 : i ≠ 1) : IsPGroup 2 (Subgroup.zpowers i) := by
@@ -148,18 +108,6 @@ private theorem burnsideIc_conj_involution {G : Type} [Group G] {i : G} (g : G) 
     have : i = g⁻¹ * (g * i * g⁻¹) * g := by group
     rw [this, h]
     group
-
-private theorem burnsideIc_conj_mem_centralizer {G : Type} [Group G] {i c : G} (g : G)
-    (hc : c ∈ Subgroup.centralizer ({i} : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer ({g * i * g⁻¹} : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro h hh
-  rw [Set.mem_singleton_iff] at hh
-  subst hh
-  have := hc i (Set.mem_singleton i)
-  calc g * i * g⁻¹ * (g * c * g⁻¹) = g * (i * c) * g⁻¹ := by group
-    _ = g * (c * i) * g⁻¹ := by rw [this]
-    _ = g * c * g⁻¹ * (g * i * g⁻¹) := by group
 
 open CFSG.ASVolI.ChIJK in
 private theorem burnsideIc_exists_isSylowTwoIn_ge {G : Type} [Group G] [Finite G] {M R : Subgroup G}
@@ -245,11 +193,11 @@ private theorem burnsideIc_centralizer_le_inf_conjugate {G : Type} [Group G] [Fi
     {g i : G} (hi : i ∈ M ⊓ CFSG.conjugate M g) (hi2 : i ^ 2 = 1) (hi1 : i ≠ 1) :
     Subgroup.centralizer ({i} : Set G) ≤ M ⊓ CFSG.conjugate M g := by
   have h1 := burnsideIc_centralizer_le_of_mem hT hC hi.1 hi2 hi1
-  have hgi : g * i * g⁻¹ ∈ M := burnsideIc_mem_conjugate.1 hi.2
+  have hgi : g * i * g⁻¹ ∈ M := ChIJK.burnsideI2BN_mem_conjugate.1 hi.2
   obtain ⟨hgi2, hgi1⟩ := burnsideIc_conj_involution g hi2 hi1
   have h2 := burnsideIc_centralizer_le_of_mem hT hC hgi hgi2 hgi1
   intro c hc
-  exact ⟨h1 hc, burnsideIc_mem_conjugate.2 (h2 (burnsideIc_conj_mem_centralizer g hc))⟩
+  exact ⟨h1 hc, ChIJK.burnsideI2BN_mem_conjugate.2 (h2 (burnsideIc_conj_mem_centralizer g hc))⟩
 
 private theorem burnsideIc_exists_normalizing_gt {G : Type} [Group G] [Finite G] {P Q : Subgroup G}
     (hP : IsPGroup 2 P) (hQP : Q < P) :
@@ -261,7 +209,7 @@ private theorem burnsideIc_exists_normalizing_gt {G : Type} [Group G] [Finite G]
     rw [Subgroup.subgroupOf_eq_top] at h
     exact not_le_of_gt hQP h
   have hgrow := Group.normalizerCondition_of_isNilpotent (G := ↥P) _ hlt
-  obtain ⟨x, hxN, hxQ⟩ := _root_.IsConcreteLE.exists_of_lt hgrow
+  obtain ⟨x, hxN, hxQ⟩ := _root_.exists_mem_notMem_of_lt hgrow
   have hxN' : (x : G) ∈ Subgroup.normalizer (Q : Set G) := by
     have := hxN
     rw [← Subgroup.subgroupOf_normalizer_eq hQP.le] at this
@@ -318,7 +266,7 @@ private theorem burnsideIc_exists_central_involution {G : Type} [Group G] [Finit
     have : ((a : R) : G) ∈ Q ⊓ Subgroup.centralizer (R : Set G) := ⟨haQ, haC⟩
     rw [h] at this
     exact ha1 (Subgroup.mem_bot.1 this)
-  obtain ⟨i, hi, hi2, hi1⟩ := burnsideIc_exists_involution
+  obtain ⟨i, hi, hi2, hi1⟩ := exists_sq_eq_one_ne_one
     (hR.to_le (inf_le_left.trans hQR)) hK
   refine ⟨i, hi.1, hi2, hi1, fun r hr => ?_⟩
   rw [Subgroup.mem_centralizer_iff]
@@ -334,7 +282,7 @@ private theorem burnsideIc_mem_of_sylow_le_conjugate {G : Type} [Group G] [Finit
     (hg : T ≤ CFSG.conjugate M g) : g ∈ M := by
   have hT₂M : T.map (MulAut.conj g).toMonoidHom ≤ M := by
     rintro _ ⟨t, ht, rfl⟩
-    exact burnsideIc_mem_conjugate.1 (hg ht)
+    exact ChIJK.burnsideI2BN_mem_conjugate.1 (hg ht)
   have hT₂p : IsPGroup 2 (T.map (MulAut.conj g).toMonoidHom) := hT.2.1.map _
   obtain ⟨m, hm, hmT⟩ := burnsideIc_exists_conj_le hT hT₂M hT₂p
   have hle : T.map (MulAut.conj (m * g)).toMonoidHom ≤ T := by
@@ -363,9 +311,9 @@ private theorem burnsideIc_core {G : Type} [Group G] [Finite G] {M T : Subgroup 
     · obtain ⟨m, hm, hmQ⟩ := burnsideIc_isSylowTwoIn_conj hT hsyl
       have hTg : T ≤ CFSG.conjugate M (g * m) := by
         intro t ht
-        rw [burnsideIc_mem_conjugate]
+        rw [ChIJK.burnsideI2BN_mem_conjugate]
         have h1 : m * t * m⁻¹ ∈ Q := (hmQ _).2 (by simpa [mul_assoc] using ht)
-        have h2 := burnsideIc_mem_conjugate.1 (hQg h1)
+        have h2 := ChIJK.burnsideI2BN_mem_conjugate.1 (hQg h1)
         simpa [mul_assoc] using h2
       have h3 := M.mul_mem (burnsideIc_mem_of_sylow_le_conjugate hT hN hTg) (M.inv_mem hm)
       simpa using h3
@@ -386,7 +334,7 @@ private theorem burnsideIc_odd_of_three {G : Type} [Group G] [Finite G] {M T : S
     ∀ g : G, g ∉ M → Odd (Nat.card ↥(M ⊓ CFSG.conjugate M g)) := by
   intro g hg
   by_contra hodd
-  obtain ⟨t, ht, ht2, ht1⟩ := burnsideIc_exists_involution_of_even
+  obtain ⟨t, ht, ht2, ht1⟩ := bar_exists_involution
     (Nat.not_odd_iff_even.1 hodd)
   exact hg (burnsideIc_core hT hN hC _ (Subgroup.zpowers t) rfl
     (burnsideIc_isPGroup_zpowers ht2 ht1)
@@ -398,7 +346,7 @@ private theorem burnsideIc_mem_of_two_group_le_inter {G : Type} [Group G] [Finit
     (h2 : ∀ g : G, g ∉ M → Odd (Nat.card ↥(M ⊓ CFSG.conjugate M g)))
     (hQ : IsPGroup 2 Q) (hQ1 : Q ≠ ⊥) {g : G} (hle : Q ≤ M ⊓ CFSG.conjugate M g) : g ∈ M := by
   by_contra hg
-  exact (Nat.not_even_iff_odd.2 (h2 g hg)) (burnsideIc_even_card_of_le hQ hQ1 hle)
+  exact (Nat.not_even_iff_odd.2 (h2 g hg)) (even_card_of_isPGroup_le hQ hQ1 hle)
 
 private theorem burnsideIc_mem_of_involution_mem_inter {G : Type} [Group G] [Finite G] {M :
     Subgroup G}
@@ -412,17 +360,8 @@ private theorem burnsideIc_normalizer_le_of_odd {G : Type} [Group G] [Finite G] 
     (hQ : IsPGroup 2 Q) (hQ1 : Q ≠ ⊥) (hQM : Q ≤ M) : Subgroup.normalizer (Q : Set G) ≤ M := by
   intro n hn
   refine burnsideIc_mem_of_two_group_le_inter h2 hQ hQ1 (le_inf hQM fun q hq => ?_)
-  rw [burnsideIc_mem_conjugate]
+  rw [ChIJK.burnsideI2BN_mem_conjugate]
   exact hQM ((Subgroup.mem_normalizer_iff.1 hn q).1 hq)
-
-private theorem burnsideIc_centralizer_le_normalizer_zpowers {G : Type} [Group G] (i : G) :
-    Subgroup.centralizer ({i} : Set G) ≤
-      Subgroup.normalizer ((Subgroup.zpowers i : Subgroup G) : Set G) := by
-  intro c hc
-  have : c ∈ Subgroup.centralizer ((Subgroup.zpowers i : Subgroup G) : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-    exact hc
-  exact Subgroup.centralizer_le_normalizer _ this
 
 open CFSG.ASVolI.ChIJK in
 private theorem burnsideIc_ne_bot_of_even {G : Type} [Group G] {M T : Subgroup G}
@@ -440,7 +379,7 @@ private theorem burnsideIc_three_of_odd {G : Type} [Group G] [Finite G] {M T : S
       ∀ i ∈ T, i ^ 2 = 1 → i ≠ 1 → Subgroup.centralizer ({i} : Set G) ≤ M := by
   refine ⟨burnsideIc_normalizer_le_of_odd h2 hT.2.1 (burnsideIc_ne_bot_of_even hE hT) hT.1,
     fun i hi hi2 hi1 => ?_⟩
-  exact (burnsideIc_centralizer_le_normalizer_zpowers i).trans
+  exact (ggCentralizer_le_normalizer_zpowers i).trans
     (burnsideIc_normalizer_le_of_odd h2 (burnsideIc_isPGroup_zpowers hi2 hi1)
       (fun h => hi1 (by simpa using (Subgroup.zpowers_eq_bot).1 h))
       ((Subgroup.zpowers_le.2 hi).trans hT.1))
@@ -480,8 +419,8 @@ private theorem burnsideIc_normalizer_le_of_stronglyEmbedded {G : Type} [Group G
         (MulAut.conj m).toMonoidHom.comp (MulAut.conj n).toMonoidHom := by
       ext x
       simp [MulAut.conj_apply, mul_assoc]
-    rw [hcomp, ← Subgroup.map_map, (burnsideIc_map_conj_eq_iff Q n).2 hn]
-  have h3 := hN ((burnsideIc_map_conj_eq_iff _ _).1 hconj)
+    rw [hcomp, ← Subgroup.map_map, (cc_map_conj_eq_iff Q n).2 hn]
+  have h3 := hN ((cc_map_conj_eq_iff _ _).1 hconj)
   have h4 := M.mul_mem (M.mul_mem (M.inv_mem hm) h3) hm
   simpa [mul_assoc] using h4
 
@@ -493,7 +432,7 @@ private theorem burnsideIc_three_of_stronglyEmbedded {G : Type} [Group G] [Finit
       ∀ i ∈ T, i ^ 2 = 1 → i ≠ 1 → Subgroup.centralizer ({i} : Set G) ≤ M := by
   refine ⟨burnsideIc_normalizer_le_of_stronglyEmbedded h1 hT.2.1 (burnsideIc_ne_bot_of_even hE hT)
     hT.1, fun i hi hi2 hi1 => ?_⟩
-  exact (burnsideIc_centralizer_le_normalizer_zpowers i).trans
+  exact (ggCentralizer_le_normalizer_zpowers i).trans
     (burnsideIc_normalizer_le_of_stronglyEmbedded h1 (burnsideIc_isPGroup_zpowers hi2 hi1)
       (fun h => hi1 (by simpa using (Subgroup.zpowers_eq_bot).1 h))
       ((Subgroup.zpowers_le.2 hi).trans hT.1))
@@ -535,7 +474,7 @@ private theorem burnsideIc_fixed_unique {G : Type} [Group G] [Finite G] {M : Sub
   have hi2' : (a⁻¹ * t * a) ^ 2 = 1 := by simpa using hi2
   have hi1' : a⁻¹ * t * a ≠ 1 := by simpa using hi1
   have hconj : a⁻¹ * t * a ∈ CFSG.conjugate M (a⁻¹ * b)⁻¹ := by
-    rw [burnsideIc_mem_conjugate]
+    rw [ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using hyb
   have hmem : (a⁻¹ * b)⁻¹ ∈ M :=
     burnsideIc_mem_of_involution_mem_inter h2 ⟨hxa, hconj⟩ hi2' hi1'
@@ -572,7 +511,7 @@ private theorem burnsideIc_three_of_four {G : Type} [Group G] [Finite G] {M T : 
     Subgroup.normalizer (T : Set G) ≤ M ∧
       ∀ i ∈ T, i ^ 2 = 1 → i ≠ 1 → Subgroup.centralizer ({i} : Set G) ≤ M := by
   obtain ⟨i₀, hi₀T, hi₀2, hi₀1⟩ :=
-    burnsideIc_exists_involution hT.2.1 (burnsideIc_ne_bot_of_even hE hT)
+    exists_sq_eq_one_ne_one hT.2.1 (burnsideIc_ne_bot_of_even hE hT)
   have key : ∀ i ∈ M, i ^ 2 = 1 → i ≠ 1 → ∀ c : G, i • (c : G ⧸ M) = (c : G ⧸ M) → c ∈ M := by
     intro i hiM hi2 hi1 c hc
     obtain ⟨x, -, hx⟩ := h4 i hi2 hi1

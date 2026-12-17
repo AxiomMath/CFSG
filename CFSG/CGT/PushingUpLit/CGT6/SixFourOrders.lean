@@ -59,11 +59,6 @@ theorem eight_sl_not_sz {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal]
 section Sporadic
 
 
-theorem card_nativeM23 : Nat.card CFSG.Blueprint.NativeSporadic.M23 = 10200960 := by
-  rw [CFSG.Sporadic.Mathieu.nativeM23_eq]
-  exact (Nat.card_eq_fintype_card (α := CFSG.M23.M23Group.H0)).trans
-    CFSG.M23.M23Group.card_M23
-
 theorem eight_sl_not_m2j {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h : EightCtx Y T R) {n : ℕ}
     (hn : 1 ≤ n) (hnat : IsNaturalSLTwoModule ↥Y n)
     (hS : CFSG.CGT.Timmesfeld75.SimpleCaseListStmt) (h215 : CFSG.CGT.Timmesfeld75.Lemma215Stmt)
@@ -85,7 +80,7 @@ theorem eight_sl_not_m2j {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h : Eigh
   have h17' := h17.trans hdvd
   have hc22 : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .M22) = 443520 :=
     CFSG.Sporadic.Mathieu.card_M22
-  have hc23 : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .M23) = 10200960 := card_nativeM23
+  have hc23 : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .M23) = 10200960 := Sporadic.Schreier.m23_card
   have hc24 : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .M24) = 244823040 :=
     CFSG.Sporadic.Mathieu.card_M24
   rcases hM with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩

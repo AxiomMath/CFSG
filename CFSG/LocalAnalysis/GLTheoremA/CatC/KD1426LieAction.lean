@@ -14,6 +14,8 @@ public import CFSG.Timmesfeld.Orders.ClassicalLinearThree
 public import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
 public import CFSG.GroupTheory.PCore.SubgroupCore
 public import CFSG.Models.PGLSimple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -40,7 +42,7 @@ theorem four_of_facts (hF : L3AutFourFacts) {K B : Subgroup Y}
   set π : ↥K →* S := QuotientGroup.mk' (Subgroup.center ↥K) with hπ
   let ψ : ↥B →* MulAut S := normalizerToCenterQuotientAut K B hBN
   have hmodel : L3Model S := l3Model_of_catalogIs hcat
-  have hAel : IsElemAbelian 3 ψ.range := KD1426Common.isElemAbelian_range hB ψ
+  have hAel : IsElemAbelian 3 ψ.range := H1017.elemAbelian_range hB ψ
   have hAne : ∀ α ∈ ψ.range, α ≠ 1 → GLAPLayer 3 (fixSubgroup α) = ⊥ := by
     rintro α ⟨b, rfl⟩ h1
     have hbC : (b : Y) ∉ Subgroup.centralizer (K : Set Y) := by
@@ -233,7 +235,7 @@ theorem field_of_facts (hL : L3AutFieldFacts) {K B : Subgroup Y}
   set π : ↥K →* S := QuotientGroup.mk' (Subgroup.center ↥K) with hπ
   let ψ : ↥B →* MulAut S := normalizerToCenterQuotientAut K B hBN
   have hmodel : L3Model S := l3Model_of_catalogIs hcat
-  have hAel : IsElemAbelian 3 ψ.range := KD1426Common.isElemAbelian_range hB ψ
+  have hAel : IsElemAbelian 3 ψ.range := H1017.elemAbelian_range hB ψ
   have hcard : Nat.card ψ.range = (B ⊓ Subgroup.centralizer (K : Set Y)).relIndex B :=
     card_range_normalizerToCenterQuotientAut ⟨hq.1⟩ hBN
   have hcard27 : 27 ≤ Nat.card ψ.range := by rw [hcard]; exact h27
@@ -343,7 +345,7 @@ theorem field_of_facts (hL : L3AutFieldFacts) {K B : Subgroup Y}
   let eAJ : ↥A ≃* ↥(A.map K.subtype) := Subgroup.equivMapOfInjective A K.subtype K.subtype_injective
   have hJq : CFSG.Open.IsQuasisimple
       ↥(GLAPLayer 3 (K ⊓ Subgroup.centralizer ({(b : Y)} : Set Y))) :=
-    KD1426Common.isQuasisimple_of_mulEquiv
+    MovingAround.Lemma1314.openQuasi_of_equiv
       (eAJ.trans (MulEquiv.subgroupCongr hAmapY)) hAq
   have eZ : (↥A ⧸ Subgroup.center ↥A) ≃*
       (↥(GLAPLayer 3 (K ⊓ Subgroup.centralizer ({(b : Y)} : Set Y))) ⧸
@@ -367,7 +369,7 @@ theorem field_of_facts (hL : L3AutFieldFacts) {K B : Subgroup Y}
   let ZJbar : Subgroup S := Jbar ⊓ Subgroup.centralizer (Jbar : Set S)
   have hZJbarBot : ZJbar = ⊥ := by
     rw [show ZJbar = Jbar ⊓ Subgroup.centralizer (Jbar : Set S) from rfl,
-      CFSG.GroupTheory.inf_centralizer_eq_map_center, hZbar, Subgroup.map_bot]
+      inf_centralizer_self_eq, hZbar, Subgroup.map_bot]
   have hcomapA := CFSG.LocalCores.comap_center_eq_of_perfect hAperf
     (MonoidHom.subgroupMap π A) (MonoidHom.subgroupMap_surjective π A) hkA
   have hZmap : Subgroup.center ↥(A.map π) = ⊥ := by
@@ -396,7 +398,7 @@ theorem field_of_facts (hL : L3AutFieldFacts) {K B : Subgroup Y}
       rw [hJsub]
       exact hmapLayer
     have hZKp : IsPGroup 3 ZK :=
-      (CFSG.HardMathSupport.Solomon.Coordinator.isPGroup_center_of_pPrimeCore_eq_bot
+      (HardMathSupport.Solomon.LocalBalance.Lemma55Ns.t4_isPGroup_center
         Nat.prime_three hcore).map K.subtype
     have hZKcomap : IsPGroup 3 (ZK.comap J.subtype) :=
       hZKp.comap_of_injective J.subtype J.subtype_injective

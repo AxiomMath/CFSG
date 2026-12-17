@@ -23,7 +23,7 @@ private theorem pRank_three_eq_one_and_thin8_of_isL2 {K : Subgroup G} {n : ℕ}
 private theorem pRank_three_eq_one_and_thin8_of_isU3 {K : Subgroup G} {m : ℕ}
     (hm : IsPowTwo m) (h : IsU3 (Bar2 K) m) :
     CFSG.Open.pRank 3 K = 1 ∧ (F08.Thin8 K ∨ ∃ n : ℕ, IsU3 (Bar2 K) n) := by
-  have hm2 : 2 ≤ m := CFSG.LocalAnalysis.EvenBN.GMSK.two_le_of_lieModel_PSU3 h
+  have hm2 : 2 ≤ m := InS3.two_le_of_lieModel_psu3 h
   exact ⟨pRank_three_eq_one_of_isU3FourPow h hm hm2, Or.inr ⟨m, h⟩⟩
 
 private theorem pRank_three_eq_one_and_thin8_of_isJ1 {K : Subgroup G}

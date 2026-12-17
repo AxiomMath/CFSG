@@ -7,6 +7,8 @@ public import CFSG.GroupTheory.PGroup.RankTwoCommute
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -35,21 +37,6 @@ theorem HasRankTwoPair.of_map {G G' : Type*} [Group G] [Group G'] (d : G →* G'
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hmem
     exact Subgroup.mem_zpowers_iff.mpr ⟨m, by simp⟩
 
-theorem mulAutConj_eq_one_iff_mem_center {G : Type*} [Group G] (g : G) :
-    (MulAut.conj g : MulAut G) = 1 ↔ g ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have := DFunLike.congr_fun h x
-    change g * x * g⁻¹ = x at this
-    rw [mul_inv_eq_iff_eq_mul] at this
-    exact this.symm
-  · intro h
-    refine MulEquiv.ext fun x => ?_
-    change g * x * g⁻¹ = x
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (h x).symm
-
 theorem hasRankTwoPair_of_central_pair {G : Type*} [Group G] {ℓ : ℕ} [hℓ : Fact ℓ.Prime] (a b : G)
     (ha : a ^ ℓ ∈ Subgroup.center G) (hb : b ^ ℓ ∈ Subgroup.center G)
     (hab : a * b * a⁻¹ * b⁻¹ ∈ Subgroup.center G) (ha' : a ∉ Subgroup.center G)
@@ -60,12 +47,12 @@ theorem hasRankTwoPair_of_central_pair {G : Type*} [Group G] {ℓ : ℕ} [hℓ :
     exact hb' 0 (by simpa using Subgroup.inv_mem _ h)
   have hao : orderOf (MulAut.conj a : MulAut G) = ℓ := by
     refine orderOf_eq_prime ?_ ?_
-    · rw [← map_pow]; exact (mulAutConj_eq_one_iff_mem_center _).mpr ha
-    · exact fun h => ha' ((mulAutConj_eq_one_iff_mem_center _).mp h)
+    · rw [← map_pow]; exact (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center _).mpr ha
+    · exact fun h => ha' ((HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center _).mp h)
   have hbo : orderOf (MulAut.conj b : MulAut G) = ℓ := by
     refine orderOf_eq_prime ?_ ?_
-    · rw [← map_pow]; exact (mulAutConj_eq_one_iff_mem_center _).mpr hb
-    · exact fun h => hb1 ((mulAutConj_eq_one_iff_mem_center _).mp h)
+    · rw [← map_pow]; exact (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center _).mpr hb
+    · exact fun h => hb1 ((HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center _).mp h)
   refine ⟨MulAut.conj a, hJ ⟨a, rfl⟩, MulAut.conj b, hJ ⟨b, rfl⟩, hao, hbo, ?_, ?_⟩
   · have hz : ∀ g, g * (a * b * a⁻¹ * b⁻¹) = (a * b * a⁻¹ * b⁻¹) * g :=
       Subgroup.mem_center_iff.mp hab
@@ -84,7 +71,7 @@ theorem hasRankTwoPair_of_central_pair {G : Type*} [Group G] {ℓ : ℕ} [hℓ :
       have := zpow_mod_orderOf (MulAut.conj a : MulAut G) m
       rwa [hao] at this
     apply hb' (m % (ℓ : ℤ)).toNat
-    rw [← mulAutConj_eq_one_iff_mem_center, map_mul, map_inv, map_pow, hm', inv_mul_cancel]
+    rw [← HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center, map_mul, map_inv, map_pow, hm', inv_mul_cancel]
 
 theorem exists_conj_mem_sup_zpowers_of_quotient {G : Type} [Group G] [Finite G] (I D : Subgroup G)
     [I.Normal] [D.Normal] {ℓ : ℕ} (hℓ : ℓ.Prime)

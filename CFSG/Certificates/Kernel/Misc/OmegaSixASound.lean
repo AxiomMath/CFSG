@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Misc.OmegaSixA
 public import CFSG.Certificates.Kernel.Misc.OmegaSixOSound
+import CFSG.Init.Core
 
 public section
 
@@ -31,7 +32,7 @@ theorem orbit_inv3 {gs gsInv : Array (Array ℕ)} {x : Array ℕ} {fuel : ℕ} (
       conjTreeOK (conjEnum gs gsInv x fuel) gs gsInv x = true ∧
       (∀ t < n, recX S 5 t < 2 ^ 36) ∧ ∀ m < n, recF S 5 2 m < n := by
   unfold headC3 at hh
-  simp only [bAnd_iffO, Nat.beq_eq] at hh
+  simp only [bAnd_eq_true, Nat.beq_eq] at hh
   obtain ⟨h0, hC0, hCn⟩ := hh
   have hBi := build_of_rows hr
   have hSi := step_of_rows (by norm_num) (by norm_num) hr
@@ -94,7 +95,7 @@ theorem orbitO3 {L m fuel x : ℕ} (hA : aMat = matF (G 0)) (hB : bMat = matF (G
         (arrF x) = true ∧
       (∀ t < n, recX S 5 t < 2 ^ 36) ∧ ∀ m < n, recF S 5 2 m < n := by
   unfold hdrO at hd
-  simp only [bAnd_iffO, Nat.beq_eq] at hd
+  simp only [bAnd_eq_true, Nat.beq_eq] at hd
   obtain ⟨d0, d1, d2, d4⟩ := hd
   subst d4
   have hgi : ∀ j < 3, (genOInv ())[j]! = arrF (S j) := by

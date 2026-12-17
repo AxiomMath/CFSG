@@ -150,10 +150,6 @@ end Concrete
 
 section Transfer
 
-private theorem isSolvable_map_mulEquiv {A B : Type*} [Group A] [Group B] (f : A ≃* B) (F : Subgroup A)
-    (hF : Group.IsSolvable ↥F) : Group.IsSolvable ↥(F.map f.toMonoidHom) :=
-  Group.isSolvable_of_surjective (f := (f.subgroupMap F).toMonoidHom) (f.subgroupMap F).surjective
-
 private theorem isSolvable_map_subtype {Y : Type*} [Group Y] (L : Subgroup Y) (F : Subgroup ↥L)
     (hF : Group.IsSolvable ↥F) : Group.IsSolvable ↥(F.map L.subtype) :=
   Group.isSolvable_of_surjective (f := L.subtype.subgroupMap F) (L.subtype.subgroupMap_surjective F)
@@ -181,15 +177,15 @@ private theorem l32_type (e : L ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2))
   have hmem : ∀ x : L, x ∈ P → h⁻¹ * e x * h ∈ sl3P0 := fun x hx =>
     (hh _).mp (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩)
   have hcj1 : Group.IsSolvable ↥(conjSub h sl3E1) :=
-    isSolvable_map_mulEquiv (MulAut.conj h) sl3E1 isSolvable_sl3E1
+    Setup.X6.map_isSolvable_equiv (MulAut.conj h) sl3E1 isSolvable_sl3E1
   have hcj2 : Group.IsSolvable ↥(conjSub h sl3E2) :=
-    isSolvable_map_mulEquiv (MulAut.conj h) sl3E2 isSolvable_sl3E2
+    Setup.X6.map_isSolvable_equiv (MulAut.conj h) sl3E2 isSolvable_sl3E2
   have hcjtop : conjSub h sl3E1 ⊔ conjSub h sl3E2 = ⊤ := by
     unfold conjSub
     rw [← Subgroup.map_sup, sl3E1_sup_E2]
     exact Subgroup.map_top_of_surjective _ (MulEquiv.surjective _)
   refine ⟨?_, (conjSub h sl3E1).map e.symm.toMonoidHom, (conjSub h sl3E2).map e.symm.toMonoidHom,
-    ?_, ?_, isSolvable_map_mulEquiv e.symm _ hcj1, isSolvable_map_mulEquiv e.symm _ hcj2, ?_⟩
+    ?_, ?_, Setup.X6.map_isSolvable_equiv e.symm _ hcj1, Setup.X6.map_isSolvable_equiv e.symm _ hcj2, ?_⟩
   · intro x hx
     have hx' : ∀ y ∈ sl3P0, (h⁻¹ * e x * h) * y * (h⁻¹ * e x * h)⁻¹ ∈ sl3P0 := by
       intro y hy

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RWCls2
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.CardCommute_2
 
 public section
 
@@ -38,7 +39,7 @@ theorem invol_classes (hPA : Pg ≤ AutC) (htF : ∀ c ∈ Pg, c tF = tF) :
     simp only [card_Pg, card_cent]
     rw [show Nat.card X = 10575 from card_invol]
     exact sum_cent_eq
-  exact fun g hg1 hg2 => cover_by_classes X hX (fun j : Fin 9 => repPg j) hr
+  exact fun g hg1 hg2 => U16.cover_by_classes X hX (fun j : Fin 9 => repPg j) hr
     (fun g : Pg => fp (g : Equiv.Perm (Fin 128))) hinv hdist hsum g ⟨hg1, hg2⟩
 
 end Main

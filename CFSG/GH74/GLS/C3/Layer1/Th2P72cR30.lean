@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR29
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR25
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -167,7 +168,7 @@ theorem b_row2_stageB_of_aut (hrank : B_ivk_L29_rank) (hU : B_row2_autU) (hZ : B
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_right (show Commute a w from hwE a ha) k).eq
     have hAel : CFSG.IsElementaryAbelian 2 ↥(E ⊔ zpowers w) :=
-      isElementaryAbelian_sup_zpowers hEel hww hwE
+      Generic.BProg.B3.S3Sec29H.isElementaryAbelian_sup_zpowers hEel hww hwE
     have hAn : E ⊔ zpowers w ≤ NxK v L := by
       refine sup_le ?_ ?_
       · intro x hx
@@ -198,10 +199,10 @@ theorem b_row2_stageB_of_aut (hrank : B_ivk_L29_rank) (hU : B_row2_autU) (hZ : B
         rw [← h3, h2]
         exact hg
     have hcardA : Nat.card ↥(E ⊔ zpowers w) = 8 := by
-      have hprod := Th2.HY.card_sup_mul_card_inf_of_le_normalizer hwnorm
+      have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hwnorm
       have hinf : zpowers w ⊓ E = ⊥ := by
         refine eq_bot_iff.2 fun x hx => ?_
-        rcases mem_zpowers_two hw2 hx.1 with h | h
+        rcases eq_one_or_eq_of_mem_zpowers_two hw2 hx.1 with h | h
         · rw [h]
           exact one_mem _
         · exfalso
@@ -213,10 +214,10 @@ theorem b_row2_stageB_of_aut (hrank : B_ivk_L29_rank) (hU : B_row2_autU) (hZ : B
     have hbot : (E ⊔ zpowers w) ⊓ CxK v L = ⊥ := by
       refine eq_bot_iff.2 fun a ha => ?_
       obtain ⟨haA, haC⟩ := ha
-      obtain ⟨f, hf, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hAB haA
+      obtain ⟨f, hf, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hAB haA
       have haN : f * b ∈ normalizer (L : Set G) := haC.2.1
       have hρa : rhoL L (f * b) = 1 := (rhoL_eq_one_iff haN).2 haC.2
-      rcases mem_zpowers_two hw2 hb with hb1 | hbw
+      rcases eq_one_or_eq_of_mem_zpowers_two hw2 hb with hb1 | hbw
       · rw [hb1, mul_one] at hρa ⊢
         rw [hker f hf hρa]
         exact one_mem _
@@ -252,7 +253,7 @@ theorem b_row2_stageB_of_aut (hrank : B_ivk_L29_rank) (hU : B_row2_autU) (hZ : B
       · rintro ⟨x, hx, rfl⟩
         exact ⟨⟨x, hx⟩, hρE ⟨x, hx⟩⟩
     have hEbel : CFSG.IsElementaryAbelian 2 ↥ρE.range := by
-      apply C3.Layer1.Back.isElementaryAbelian_of_forall
+      apply Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall
       · intro a ha b hb
         obtain ⟨x, hx, rfl⟩ := (hmemE a).1 ha
         obtain ⟨y, hy, rfl⟩ := (hmemE b).1 hb

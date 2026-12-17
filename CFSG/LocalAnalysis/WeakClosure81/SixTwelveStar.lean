@@ -29,7 +29,7 @@ theorem UOf_ne_NOf (h : Hyp612Sym n M V g) : UOf M V g ≠ NOf M V g := by
     exact (elemAbelian_conj h).comm (hUVg hu) hw
   have hle : conjSubgroup V g ≤ V := fun w hw => h.centralizer_le' ⟨hw, hcent hw⟩
   have heq : conjSubgroup V g = V :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [E3.card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge hle (by rw [S153E.card_conjSubgroup153])
   apply h.not_V_le_conjM
   have h1 := h.conjV_le_conjM
   rwa [heq] at h1
@@ -48,40 +48,6 @@ theorem NOf_lt_UOf (h : Hyp612Sym n M V g) : NOf M V g < UOf M V g :=
 
 theorem NOf_lt_BOf (h : Hyp612Sym n M V g) : NOf M V g < BOf M V g :=
   lt_of_le_of_ne inf_le_right (Ne.symm h.BOf_ne_NOf)
-
-omit [Finite G] in
-theorem BOf_le_normalizer_UOf (h : Hyp612Sym n M V g) :
-    BOf M V g ≤ normalizer ((UOf M V g : Subgroup G) : Set G) := by
-  have hconj_mem : ∀ b ∈ BOf M V g, ∀ u ∈ UOf M V g, b * u * b⁻¹ ∈ UOf M V g := by
-    intro b hb u hu
-    have hN : ⁅u, b⁆ ∈ NOf M V g := commutator_mem_N h hu hb
-    have hcU : ⁅b, u⁆ ∈ UOf M V g := by
-      have h1 : ⁅u, b⁆⁻¹ ∈ NOf M V g := (NOf M V g).inv_mem hN
-      have h2 : ⁅u, b⁆⁻¹ ∈ UOf M V g := by
-        have := h1
-        rw [NOf, Subgroup.mem_inf] at this
-        exact this.1
-      rwa [commutatorElement_inv u b] at h2
-    have hbub : b * u * b⁻¹ = ⁅b, u⁆ * u := by rw [commutatorElement_def]; group
-    rw [hbub]
-    exact (UOf M V g).mul_mem hcU hu
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro u
-  constructor
-  · exact hconj_mem b hb u
-  · intro hbu
-    have hb' : b⁻¹ ∈ BOf M V g := (BOf M V g).inv_mem hb
-    have hmem : b⁻¹ * (b * u * b⁻¹) * (b⁻¹)⁻¹ ∈ UOf M V g :=
-      hconj_mem b⁻¹ hb' (b * u * b⁻¹) hbu
-    rwa [show b⁻¹ * (b * u * b⁻¹) * (b⁻¹)⁻¹ = u by group] at hmem
-
-omit [Finite G] in
-theorem coe_KOf_eq_BOf_mul_UOf (h : Hyp612Sym n M V g) :
-    ((KOf M V g : Subgroup G) : Set G) = (BOf M V g : Set G) * (UOf M V g : Set G) := by
-  rw [KOf, sup_comm]
-  exact Subgroup.coe_mul_of_left_le_normalizer_right (BOf M V g) (UOf M V g)
-    h.BOf_le_normalizer_UOf
 
 omit [Finite G] in
 theorem KOf_le_M (h : Hyp612Sym n M V g) : KOf M V g ≤ M :=
@@ -204,7 +170,7 @@ theorem mQuot_conjV_BOf (h : Hyp612Sym n M V g) :
   have hB : BOf M V g ≤ conjSubgroup V g := inf_le_left
   have h1 := E3.card_eq_two_pow_mul hV hU
   have h2 := E3.card_eq_two_pow_mul hVg hB
-  rw [E3.card_conjSubgroup, h1, h.card_UOf_eq_card_BOf] at h2
+  rw [S153E.card_conjSubgroup153, h1, h.card_UOf_eq_card_BOf] at h2
   have hpos : 0 < Nat.card (BOf M V g) := Nat.card_pos
   have := Nat.eq_of_mul_eq_mul_right hpos h2
   exact (Nat.pow_right_injective (le_refl 2) this).symm

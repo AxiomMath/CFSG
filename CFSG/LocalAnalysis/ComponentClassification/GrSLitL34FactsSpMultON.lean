@@ -11,6 +11,8 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.ONan
 import all TauCeti.GroupTheory.Presentation.GroupPresentation
 import all TauCeti.GroupTheory.Presentation.Relator
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
+import Certificates.Kernel.Bounds.ONR1Bridge
 
 public section
 
@@ -289,7 +291,7 @@ theorem on_card_le
   have hgenE : (Subgroup.closure (Set.range f₇) ⊔ ρ.ker : Subgroup E) = ⊤ := by
     rw [← comap_map_eq, MonoidHom.map_closure, ← Set.range_comp]
     rw [show (⇑ρ ∘ f₇) = g from funext hf₇, hgen, comap_top]
-  obtain ⟨hR1fin, hR1⟩ := Sporadic.Presentation.ONan.card_R1_le
+  obtain ⟨hR1fin, hR1⟩ := CertificateChecks.KernelBounds.onanR1
   have hrestr := restrict_onCoverRels
   have : Finite (PG (subsetOf onGens [0, 1, 2, 3, 4, 5]).length
       (restrictWords (subsetOf onGens [0, 1, 2, 3, 4, 5]) onCoverRels)) := by
@@ -300,7 +302,7 @@ theorem on_card_le
     ⟨this, le_refl _⟩
   have hle := card_le_card_of_relators ρ hker f₇ hrel hgenE
   rw [hrestr] at hcardP
-  rw [Sporadic.ON.card_ON]
+  rw [CFSG.Sporadic.ON.card_ON_eq]
   exact hle.trans (hcardP.trans (by
     have := Nat.mul_le_mul_left 122760 hR1
     exact this.trans (by norm_num)))

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec6.Item611Res4ProofUPlusL2
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -130,7 +131,7 @@ theorem false_of_field {A E T L : Subgroup G} {c : G} (hEA : E ≤ A)
   set P := Subgroup.centralizer ({u} : Set (L ⧸ θL)) with hP
   have hPmap : (Subgroup.centralizer ({x} : Set (CFSG.GorensteinWalter.PSL2
       (GaloisField 3 (3 * m))))).map ψ.symm.toMonoidHom = P :=
-    CFSG.RankThree.GroupTheory.SteinbergBY.map_centralizer_singleton_mulEquiv ψ.symm x
+    map_centralizer_singleton_eq ψ.symm x
   have hPe : CFSG.Assembly.IsElemAbelian 3 P := by
     rw [← hPmap]
     exact CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 _ _ hCe
@@ -176,11 +177,11 @@ theorem false_of_char3 {A E T L B : Subgroup G} (hAe : CFSG.Assembly.IsElemAbeli
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set θL := aschbacherSolvableCore 3 L with hθL
   set Q := E ⊓ L with hQdef
-  have hQ3 : IsPGroup 3 Q := (Sec5.isPGroup_of_isElemAbelian hEe).to_le inf_le_left
+  have hQ3 : IsPGroup 3 Q := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEe).to_le inf_le_left
   set Qb := (Q.subgroupOf L).map (QuotientGroup.mk' θL) with hQb
   have hQbe : CFSG.Assembly.IsElemAbelian 3 Qb := by
     refine CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 _ _ ?_
-    refine Item434Kit.isElemAbelian_of_map_injective L.subtype_injective ?_
+    refine HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' L.subtype_injective ?_
     rw [Subgroup.map_subgroupOf_eq_of_le inf_le_right]
     exact Sec5.isElemAbelian_of_le hEe inf_le_left
   have hQb9 : 9 ≤ Nat.card Qb := by
@@ -210,7 +211,7 @@ theorem false_of_char3 {A E T L B : Subgroup G} (hAe : CFSG.Assembly.IsElemAbeli
       Subtype.ext (by simpa [pow_two] using hTab.2 t ht)
     rw [h1, map_one]
   have hBe : CFSG.Assembly.IsElemAbelian 3 B := Sec5.isElemAbelian_of_le hAe hBA
-  have hB3 : IsPGroup 3 B := Sec5.isPGroup_of_isElemAbelian hBe
+  have hB3 : IsPGroup 3 B := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hBe
   set Bb := (B.subgroupOf L).map (QuotientGroup.mk' θL) with hBb
   have hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hAe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -231,7 +232,7 @@ theorem false_of_char3 {A E T L B : Subgroup G} (hAe : CFSG.Assembly.IsElemAbeli
     · exact hTCb.trans (fixG_anti L hBbC)
   have hBbe : CFSG.Assembly.IsElemAbelian 3 Bb := by
     refine CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 _ _ ?_
-    refine Item434Kit.isElemAbelian_of_map_injective L.subtype_injective ?_
+    refine HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' L.subtype_injective ?_
     rw [Subgroup.map_subgroupOf_eq_of_le hBL]
     exact hBe
   have hBb81 : 81 ≤ Nat.card Bb := by

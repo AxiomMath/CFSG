@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec4ZtMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -43,7 +45,7 @@ theorem fan49_main_five (F : FanTree Γ G) (h40 : Fan40 F) (h33 : Fan33 F) (h48 
   have hx₃c : ∀ z ∈ ZT T (a + 1), (x₃ : G) * z = z * x₃ := fun z hz =>
     hcentral x₃ x₃.2 hx₃o z (mem_ZT_iff.1 hz).1
   have hx₃N : (x₃ : G) ∈ Subgroup.normalizer (ZT T (a + 1) : Set G) :=
-    mem_normalizer_of_comm hx₃c
+    normalizer_of_commute hx₃c
   obtain ⟨w, hwH, hwβ, hwα⟩ := hS.exists_swap F hm
   have hnormZ : ∀ w ∈ H, w • T.line.vert (a + 1) = T.line.vert (a + 1) →
       ∀ z ∈ ZT T (a + 1), w * z * w⁻¹ ∈ ZT T (a + 1) := by

@@ -4,6 +4,7 @@ public import CFSG.OddTranspositions.PartThree.Twelve.SevenForm
 public import CFSG.OddTranspositions.PartThree.Twelve.Ten
 import CFSG.OddTranspositions.PartThree.Twelve.Five
 import CFSG.OddTranspositions.PartThree.Nine.Setup
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 

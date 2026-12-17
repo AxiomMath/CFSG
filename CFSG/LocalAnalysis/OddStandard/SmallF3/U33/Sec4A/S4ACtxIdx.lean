@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ACtxSteps
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC0A
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,18 +14,13 @@ namespace S4A
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
 
-private theorem relIndex_ne_zero_of_finite (A B : Subgroup G) : A.relIndex B ≠ 0 := fun h0 => by
-  have h := Subgroup.relIndex_dvd_card (H := A) (K := B)
-  rw [h0, zero_dvd_iff] at h
-  exact Nat.card_pos.ne' h
-
 theorem relIndex_two_of_ne (h : Ctx0 t L S x₁ x₂ lam rho) (h1 : Lemma4_1Concl t L) :
     (twoCore t ⊔ L).relIndex (invCent t) = 2 := by
   have hKH : twoCore t ⊔ L ≤ invCent t := sup_le (twoCore_le_invCent t) (L_le_invCent h.hyp)
   have hle : (twoCore t ⊔ L).relIndex (invCent t) ≤ 2 := h.hyp.relIndex_le
   have hne1 : (twoCore t ⊔ L).relIndex (invCent t) ≠ 1 := fun h1' =>
     h1 (le_antisymm (Subgroup.relIndex_eq_one.mp h1') hKH)
-  have hne0 : (twoCore t ⊔ L).relIndex (invCent t) ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have hne0 : (twoCore t ⊔ L).relIndex (invCent t) ≠ 0 := Quasithin.Stroth.s1_relIndex_ne_zero _ _
   omega
 
 theorem relIndex_PT_two (h : Ctx0 t L S x₁ x₂ lam rho) (h1 : Lemma4_1Concl t L) :
@@ -41,7 +37,7 @@ theorem relIndex_PT_two (h : Ctx0 t L S x₁ x₂ lam rho) (h1 : Lemma4_1Concl t
     apply h.relIndex_odd
     rw [← hmul, hK]
     exact Dvd.intro_left _ rfl
-  have hne0 : (twoCore t ⊔ L).relIndex S ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have hne0 : (twoCore t ⊔ L).relIndex S ≠ 0 := Quasithin.Stroth.s1_relIndex_ne_zero _ _
   omega
 
 theorem card_S_of_ne (h : Ctx0 t L S x₁ x₂ lam rho) (h1 : Lemma4_1Concl t L) :

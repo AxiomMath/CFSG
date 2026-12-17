@@ -69,7 +69,7 @@ theorem two_le_finrank_of_polarNondegOn [FiniteDimensional K V] {W : Submodule K
 theorem four_le_finrank_of_lt [FiniteDimensional K V] {W₁ W₂ : Submodule K V}
     (h1 : PolarNondegOn Q W₁) (h2 : PolarNondegOn Q W₂) (h0 : W₁ ≠ ⊥) (hlt : W₁ < W₂) :
     4 ≤ finrank K W₂ := by
-  obtain ⟨x, hx2, hx1⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hx2, hx1⟩ := exists_mem_notMem_of_lt hlt
   have hsplit : ∀ z : V, ∃ a ∈ W₁, ∃ b ∈ perpSub Q W₁, z = a + b := by
     intro z
     have hz : z ∈ W₁ ⊔ perpSub Q W₁ := by rw [(isCompl_perpSub h1).sup_eq_top]; trivial

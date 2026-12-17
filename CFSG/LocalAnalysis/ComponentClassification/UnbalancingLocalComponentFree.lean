@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -47,34 +49,12 @@ theorem no_component_of_two_radical {M : Type*} [Group M] [Finite M] {X R : Subg
     obtain ⟨k, hk⟩ := hcent _ b.2 hbc
     exact ⟨k, Subtype.ext (by simpa using hk)⟩
 
-theorem no_component_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : ∀ B : Subgroup Y, ¬ IsComponent B) (B : Subgroup X) : ¬ IsComponent B := fun hB =>
-  hY _ ((component_isomorphism e).1 B |>.mp hB)
-
-theorem map_centralizer_eq {G M : Type*} [Group G] [Group M] {φ : G →* M}
-    (hφ : Function.Injective φ) (g : G) :
-    (Subgroup.centralizer ({g} : Set G)).map φ =
-      φ.range ⊓ Subgroup.centralizer ({φ g} : Set M) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine Subgroup.mem_inf.mpr ⟨⟨x, rfl⟩, ?_⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact hx.map φ
-  · intro hy
-    obtain ⟨⟨x, rfl⟩, hxc⟩ := Subgroup.mem_inf.mp hy
-    refine ⟨x, ?_, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hxc
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    exact hφ (by simpa only [map_mul] using hxc.eq)
-
 @[expose] noncomputable def centralizerRangeEquiv {G M : Type*} [Group G] [Group M] {φ : G →* M}
     (hφ : Function.Injective φ) (g : G) :
     Subgroup.centralizer ({g} : Set G) ≃*
       ↥(φ.range ⊓ Subgroup.centralizer ({φ g} : Set M)) :=
   ((Subgroup.centralizer ({g} : Set G)).equivMapOfInjective φ hφ).trans
-    (MulEquiv.subgroupCongr (map_centralizer_eq hφ g))
+    (MulEquiv.subgroupCongr (LocalAnalysis.ComponentInitial.map_centralizer_singleton_of_injective hφ g))
 
 theorem no_component_centralizer {T P : Type*} [Group T] [Group P] (e : T ≃* P)
     (hconj : Function.Injective (MulAut.conj : P →* MulAut P)) (t : T)
@@ -92,7 +72,7 @@ theorem no_component_centralizer {T P : Type*} [Group T] [Group P] (e : T ≃* P
       inner P ⊓ Subgroup.centralizer ({MulAut.conj (e t)} : Set (MulAut P)) := by
     rw [hrange]
     rfl
-  exact no_component_of_mulEquiv
+  exact Sporadic.Co2Schreier.no_component_of_equiv
     ((centralizerRangeEquiv hφ t).trans (MulEquiv.subgroupCongr hX)) h
 
 end ComponentFree

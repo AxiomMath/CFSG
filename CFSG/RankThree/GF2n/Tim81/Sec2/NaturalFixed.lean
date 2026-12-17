@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Conj
 public import CFSG.CGT.Timmesfeld75.L2Basic
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SzSmall
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SzFixedCentre
+import CFSG.Shared.RankThree.GF2n.Tim81.Sec2.SzFixedCentre
 
 public section
 
@@ -19,24 +20,6 @@ variable {F : Type} [Field F] [Fintype F] [CharP F 2]
   {W : Type} [AddCommMonoid W] [Module (ZMod 2) W]
 
 omit [Fintype F] [CharP F 2] in
-private theorem utriElt_mulVec (s : F) (v : Fin 2 → F) :
-    (utriElt s : Matrix (Fin 2) (Fin 2) F).mulVec v = ![v 0 + s * v 1, v 1] := by
-  have h : v = ![v 0, v 1] := by ext i; fin_cases i <;> simp
-  rw [h]
-  ext i
-  fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, utriElt_apply_00,
-    utriElt_apply_01, utriElt_apply_10, utriElt_apply_11]
-
-omit [Fintype F] [CharP F 2] in
-private theorem ltriElt_mulVec (s : F) (v : Fin 2 → F) :
-    (ltriElt s : Matrix (Fin 2) (Fin 2) F).mulVec v = ![v 0, s * v 0 + v 1] := by
-  have h : v = ![v 0, v 1] := by ext i; fin_cases i <;> simp
-  rw [h]
-  ext i
-  fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, ltriElt_apply_00,
-    ltriElt_apply_01, ltriElt_apply_10, ltriElt_apply_11]
-
-omit [Fintype F] [CharP F 2] in
 private theorem mem_fixedSub_utri_iff {ρ : Representation (ZMod 2) SL(2, F) W}
     {φ : W ≃+ (Fin 2 → F)}
     (hφ : ∀ g w, φ (ρ g w) = (g : Matrix (Fin 2) (Fin 2) F).mulVec (φ w)) {w : W} :
@@ -47,14 +30,14 @@ private theorem mem_fixedSub_utri_iff {ρ : Representation (ZMod 2) SL(2, F) W}
     have h1 : ρ (utriElt (1 : F)) w = w := hw _ (utriElt_mem_utri 1)
     have h2 : (utriElt (1 : F) : Matrix (Fin 2) (Fin 2) F).mulVec (φ w) = φ w := by
       rw [← hφ, h1]
-    rw [utriElt_mulVec] at h2
+    rw [Quasithin.F112R.St84.utriElt_mulVec] at h2
     have h3 := congrFun h2 0
     simp only [Matrix.cons_val_zero, one_mul] at h3
     exact add_left_cancel (a := (φ w) 0) (b := (φ w) 1) (c := 0) (by simpa using h3)
   · intro hw u hu
     obtain ⟨s, rfl⟩ := mem_utri_iff.1 hu
     apply φ.injective
-    rw [hφ, utriElt_mulVec]
+    rw [hφ, Quasithin.F112R.St84.utriElt_mulVec]
     ext i
     fin_cases i <;> simp [hw]
 
@@ -69,14 +52,14 @@ private theorem mem_fixedSub_ltri_iff {ρ : Representation (ZMod 2) SL(2, F) W}
     have h1 : ρ (ltriElt (1 : F)) w = w := hw _ (ltriElt_mem_ltri 1)
     have h2 : (ltriElt (1 : F) : Matrix (Fin 2) (Fin 2) F).mulVec (φ w) = φ w := by
       rw [← hφ, h1]
-    rw [ltriElt_mulVec] at h2
+    rw [Quasithin.F112R.St84.ltriElt_mulVec] at h2
     have h3 := congrFun h2 1
     simp only [Matrix.cons_val_one, one_mul] at h3
     exact add_right_cancel (a := (φ w) 0) (b := (φ w) 1) (c := 0) (by simpa using h3)
   · intro hw u hu
     obtain ⟨t, rfl⟩ := mem_ltri_iff.1 hu
     apply φ.injective
-    rw [hφ, ltriElt_mulVec]
+    rw [hφ, Quasithin.F112R.St84.ltriElt_mulVec]
     ext i
     fin_cases i <;> simp [hw]
 
@@ -263,29 +246,6 @@ private theorem sup_fixedSub_szZ_szZ0 (hK : Nat.card K = 2 ^ (2 * a + 1))
   · rw [mem_fixedSub_suzukiZ0_iff hK ρ hφ, AddEquiv.apply_symm_apply]
     simp [v1]
   · rw [← φ.symm.map_add, ← huv, AddEquiv.symm_apply_apply]
-
-omit [CharP K 2] in
-private theorem suzukiB_le_normalizer_suzukiZ0 (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    suzukiB a K ≤ Subgroup.normalizer (suzukiZ0 a K : Set ↥(suzukiGroup a K)) := by
-  have hU : suzukiU a K ≤ Subgroup.centralizer (suzukiZ0 a K : Set ↥(suzukiGroup a K)) := by
-    intro u hu
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    exact suzukiZ0_comm_suzukiU hK hz hu
-  have hT : suzukiT a K ≤ Subgroup.normalizer (suzukiZ0 a K : Set ↥(suzukiGroup a K)) := by
-    intro d hd
-    obtain ⟨l, rfl⟩ := mem_suzukiT_iff.1 hd
-    rw [mem_normalizer_iff_conjSubgroup_eq]
-    refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-    · rintro y ⟨z, hz, rfl⟩
-      obtain ⟨v, rfl⟩ := (mem_suzukiZ0_iff hK).1 hz
-      change suzukiDElt a K l * suzukiSElt a K 0 v * (suzukiDElt a K l)⁻¹ ∈ suzukiZ0 a K
-      rw [suzukiDElt_conj' hK]
-      exact (mem_suzukiZ0_iff hK).mpr
-        ⟨((↑l⁻¹ : K) ^ (2 ^ (a + 1) + 1)) * v, by simp⟩
-    · rw [card_conjSubgroup]
-  exact sup_le (hU.trans (Subgroup.centralizer_le_normalizer
-    (G := ↥(suzukiGroup a K)) (suzukiZ0 a K : Set _))) hT
 
 omit [CharP K 2] in
 private theorem exists_conj_eq_szZ_suzukiZ0 (hK : Nat.card K = 2 ^ (2 * a + 1))

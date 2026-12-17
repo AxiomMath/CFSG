@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotAutDHR7
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotNonsplit
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -37,13 +39,13 @@ theorem neighbour_standard_E6_nonsplit [Finite G] (hL : standardComponentIsStand
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   obtain ⟨hcent, -, hAD⟩ := centralizer_nonsplit_E6 hAJ hA hcyc
   have hodd : Odd (Nat.card A) := by
     rw [hA, hKc]
     exact (Nat.even_pow.2 ⟨even_two, by omega⟩).add_one
   exact neighbour_standard_E6_of_centralizer_eq_sup hL htC ht hK hf hKc e hcent hAD
-    (F4Pilot.le_centralizer_self_of_isCyclic hcyc) hodd hX htX hDe
+    (le_centralizer_self_of_isCyclic hcyc) hodd hX htX hDe
 
 end CFSG.SeitzReduction.E6Pilot

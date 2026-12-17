@@ -17,27 +17,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
   CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local CFSG.GH74.GLS.Bg CFSG.GH74.GLS.Stage2.Final.Thm4
 open scoped commutatorElement
 
-theorem isCentralInvolution_of_conj {G : Type} [Group G] {z x : G} (hz : IsCentralInvolution z)
-    (h : IsConj z x) : IsCentralInvolution x := by
-  obtain ⟨hord, S₀, hzS, hzc⟩ := hz
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  refine ⟨?_, c • S₀, ?_, ?_⟩
-  · have h1 := MulEquiv.orderOf_eq (MulAut.conj c) z
-    rw [MulAut.conj_apply] at h1
-    rw [← hc, h1]
-    exact hord
-  · rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
-    exact ⟨z, hzS, by rw [← hc]; rfl⟩
-  · intro s hs
-    rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def] at hs
-    obtain ⟨s', hs', rfl⟩ := hs
-    have := hzc s' hs'
-    rw [← hc]
-    show (c * s' * c⁻¹) * (c * z * c⁻¹) = (c * z * c⁻¹) * (c * s' * c⁻¹)
-    calc (c * s' * c⁻¹) * (c * z * c⁻¹) = c * (s' * z) * c⁻¹ := by group
-      _ = c * (z * s') * c⁻¹ := by rw [this]
-      _ = (c * z * c⁻¹) * (c * s' * c⁻¹) := by group
-
 section Symp
 
 variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S : Subgroup G}
@@ -59,7 +38,7 @@ theorem exists_sympCtx (hctx : Stage2Ctx G z k S) {q : ℕ} {L₁ L₂ : Subgrou
     intro hconj
     have hxt := (hx.swap_conseq t htS htc hsw).1
     have hzx : IsConj z x := hconj.trans hxt.symm
-    exact hx.x_nonCentral (isCentralInvolution_of_conj hctx.central hzx)
+    exact hx.x_nonCentral (P27.Psp4Stage1.isCentralInvolution_of_isConj hctx.central hzx)
 
 end Symp
 

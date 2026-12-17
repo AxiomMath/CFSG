@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Cell
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3Field
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87BadSL3
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -31,8 +32,8 @@ theorem fl3_field_false {G : Type} [Group G] [Finite G] {z : G} {k : Kind}
   have hQ : Group.IsPerfect ↥Q := hQperf
   have hCS : CentSection (zSec z H₀ hz H₁) (projectiveSL 3 F0) :=
     centSection_of_fixed_perfect (π := e.toMonoidHom) e.surjective hker (α := α) hcomm Q hQfix c hc
-  have : IsSimpleGroup (projectiveSL 3 F0) := isSimpleGroup_projectiveSL3_fl3 F0
-  have : Group.IsPerfect (projectiveSL 3 F0) := isPerfect_projectiveSL3_fl3 F0
+  have : IsSimpleGroup (projectiveSL 3 F0) := RankThree.PartTwo.Sec4.isSimpleGroup_projectiveSL_three F0
+  have : Group.IsPerfect (projectiveSL 3 F0) := isPerfect_projectiveSL3 F0
   have : Nontrivial (projectiveSL 3 F0) := IsSimpleGroup.toNontrivial
   have hns : ¬ Group.IsSolvable (projectiveSL 3 F0) := Group.IsPerfect.not_isSolvable _
   have hKF := kindFactor_of_section_sec hctx hsig hns hCS.isSection

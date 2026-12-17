@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S33Lin
 public import CFSG.Quasithin.MS93.S33Base
 public import CFSG.Quasithin.MS93.S33Semi
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 

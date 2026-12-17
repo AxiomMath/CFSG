@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationTriple
 public import CFSG.ClassicalInvolution.Balance.BootstrapFinal
 import CFSG.ClassicalInvolution.ModelFacts.ClauseZero
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 

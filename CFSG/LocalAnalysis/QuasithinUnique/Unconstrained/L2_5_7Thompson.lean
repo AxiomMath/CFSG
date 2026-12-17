@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7Conf
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -17,7 +20,7 @@ namespace L257
 omit [Finite G] in
 theorem conjugate_eq_cjSub {A : Subgroup G} {g : G} : CFSG.conjugate A g = cjSub g⁻¹ A := by
   ext x
-  rw [BenderBranch.mem_conjugate_iff, mem_cjSub]
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, mem_cjSub]
   simp
 
 end L257
@@ -36,15 +39,15 @@ theorem SC_eq : N.SC = N.S ⊓ Subgroup.centralizer (N.K : Set G) :=
 
 include c in
 theorem S_le_normalizer_SK : N.S ≤ Subgroup.normalizer (N.SK : Set G) :=
-  B2F.le_normalizer_inf Subgroup.le_normalizer c.S_le_normalizer_K
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer c.S_le_normalizer_K
 
 include c in
 theorem SK_le_K₁ : N.SK ≤ K₁ :=
-  (le_inf (L257.SK_le_K N) Subgroup.le_normalizer).trans c.setup.pair.lt₁.le
+  (le_inf (Notation25.SK_le_K N) Subgroup.le_normalizer).trans c.setup.pair.lt₁.le
 
 include c in
 theorem SK_le_K₂ : N.SK ≤ K₂ :=
-  (le_inf (L257.SK_le_K N) Subgroup.le_normalizer).trans c.setup.pair.lt₂.le
+  (le_inf (Notation25.SK_le_K N) Subgroup.le_normalizer).trans c.setup.pair.lt₂.le
 
 include c in
 theorem isSylow_K₁ : IsSylowTwoOf N.SK K₁ := by
@@ -75,7 +78,7 @@ theorem V'_elem : IsElemAbelian 2 V' := by
 
 include c in
 theorem card_V'_eq : Nat.card V' = Nat.card V := by
-  rw [← c.conjugate_V_eq, BenderBranch.card_conjugate]
+  rw [← c.conjugate_V_eq, LocalAnalysis.GorensteinLyons.card_conjugate_wc]
 
 include c in
 theorem V_le_SK : V ≤ N.SK := by
@@ -105,16 +108,16 @@ theorem not_K₁_le_M : ¬ K₁ ≤ M := by
   exact c.setup.pair.lt₁.not_ge h1
 
 include c in
-theorem V_le_K : V ≤ N.K := c.V_le_SK.trans (L257.SK_le_K N)
+theorem V_le_K : V ≤ N.K := c.V_le_SK.trans (Notation25.SK_le_K N)
 
 include c in
-theorem V'_le_K : V' ≤ N.K := c.V'_le_SK.trans (L257.SK_le_K N)
+theorem V'_le_K : V' ≤ N.K := c.V'_le_SK.trans (Notation25.SK_le_K N)
 
 include c in
-theorem V_le_S : V ≤ N.S := c.V_le_SK.trans (L257.SK_le_S N)
+theorem V_le_S : V ≤ N.S := c.V_le_SK.trans (Notation25.SK_le_S N)
 
 include c in
-theorem V'_le_S : V' ≤ N.S := c.V'_le_SK.trans (L257.SK_le_S N)
+theorem V'_le_S : V' ≤ N.S := c.V'_le_SK.trans (Notation25.SK_le_S N)
 
 include c in
 theorem V_comm_centralizer {v x : G} (hv : v ∈ V) (hx : x ∈ Subgroup.centralizer (N.K : Set G)) :
@@ -123,7 +126,7 @@ theorem V_comm_centralizer {v x : G} (hv : v ∈ V) (hx : x ∈ Subgroup.central
 
 include c in
 theorem center_le_V : centerOf N.K ≤ V := by
-  have hZ2 : IsPGroup 2 (centerOf N.K) := B2F.isPGroup_of_isElemAbelian c.center_elem
+  have hZ2 : IsPGroup 2 (centerOf N.K) := G92.isPGroup_two_of_elem c.center_elem
   have hZK : centerOf N.K ≤ N.K := inf_le_left
   have hKZ : N.K ≤ Subgroup.normalizer (centerOf N.K : Set G) := by
     refine Subgroup.le_normalizer_iff.mpr fun k hk y hy => ?_
@@ -141,7 +144,7 @@ theorem center_le_V : centerOf N.K ≤ V := by
 
 include c in
 theorem center_le_V' : centerOf N.K ≤ V' := by
-  have hZ2 : IsPGroup 2 (centerOf N.K) := B2F.isPGroup_of_isElemAbelian c.center_elem
+  have hZ2 : IsPGroup 2 (centerOf N.K) := G92.isPGroup_two_of_elem c.center_elem
   have hZK : centerOf N.K ≤ N.K := inf_le_left
   have hKZ : N.K ≤ Subgroup.normalizer (centerOf N.K : Set G) := by
     refine Subgroup.le_normalizer_iff.mpr fun k hk y hy => ?_
@@ -234,7 +237,7 @@ theorem center_le_of_max {E : Subgroup G} (hE : IsMaxElemAbelian N.SC E) :
 include c in
 theorem card_sup_rad {W E : Subgroup G} (hW : W = V ∨ W = V') (hE : IsMaxElemAbelian N.SC E) :
     Nat.card ↥(W ⊔ E) * Nat.card ↥(centerOf N.K) = Nat.card W * Nat.card E := by
-  have h := B2F.card_sup_mul_card_inf_of_commute (A := W) (B := E)
+  have h := card_sup_mul_card_inf_of_comm (A := W) (B := E)
     (fun a ha b hb => c.rad_comm hW ha (c.SC_le_centralizer (hE.1 hb)))
   have hinf : W ⊓ E = centerOf N.K := by
     refine le_antisymm ?_ (le_inf (c.rad_center_le hW) (c.center_le_of_max hE))
@@ -250,8 +253,8 @@ theorem eq_sup_of_le_sup {W A : Subgroup G} (hW : W = V ∨ W = V') (hA : IsMaxE
     fun w hw x hx => c.rad_comm hW hw hx
   have hcomm : ∀ w ∈ W, ∀ a ∈ A, w * a = a * w := by
     intro w hw a ha
-    obtain ⟨w', hw', x, hx, rfl⟩ := mem_sup_of_commute hWC (hle ha)
-    have h1 : w * w' = w' * w := B2F.isElemAbelian_comm (c.rad_elem hW) hw hw'
+    obtain ⟨w', hw', x, hx, rfl⟩ := mem_sup_of_comm hWC (hle ha)
+    have h1 : w * w' = w' * w := LocalAnalysis.RankThreeTheoremC.parity_comm (c.rad_elem hW) hw hw'
     have h2 : w * x = x * w := hWC w hw x hx
     calc w * (w' * x) = (w * w') * x := by group
       _ = (w' * w) * x := by rw [h1]
@@ -266,7 +269,7 @@ theorem eq_sup_of_le_sup {W A : Subgroup G} (hW : W = V ∨ W = V') (hA : IsMaxE
     rw [heq]
     exact le_sup_left.trans (le_of_eq (by rw [← heq]))
   refine le_antisymm (fun a ha => ?_) (sup_le hWle inf_le_left)
-  obtain ⟨w', hw', x, hx, rfl⟩ := mem_sup_of_commute hWC (hle ha)
+  obtain ⟨w', hw', x, hx, rfl⟩ := mem_sup_of_comm hWC (hle ha)
   have hxA : x ∈ A := by
     have := A.mul_mem (A.inv_mem (hWle hw')) ha
     simpa using this
@@ -290,7 +293,7 @@ theorem exists_of_isMaxElemAbelian {A : Subgroup G} (hA : IsMaxElemAbelian N.S A
     rw [c.SC_eq]
     exact inf_le_inf_right _ hA.1
   have h2 : Nat.card ↥(A ⊓ Subgroup.centralizer (N.K : Set G)) ≤ Nat.card E₀ :=
-    hE₀.2.2 _ hACg (B2F.isElemAbelian_mono inf_le_left hA.2.1)
+    hE₀.2.2 _ hACg (Fan86.Sigma3.elem_mono inf_le_left hA.2.1)
   have hcard := c.card_sup_rad (Or.inl rfl) hE₀
   have hVpos : 0 < Nat.card V := Nat.card_pos
   have hchain : Nat.card E₀ * Nat.card V ≤ Nat.card A * Nat.card ↥(centerOf N.K) := by
@@ -306,7 +309,7 @@ theorem exists_of_isMaxElemAbelian {A : Subgroup G} (hA : IsMaxElemAbelian N.S A
       Nat.card ↥(A ⊓ Subgroup.centralizer (N.K : Set G)) * Nat.card V :=
     le_antisymm hb (by rw [e2]; exact hchain)
   have hE : IsMaxElemAbelian N.SC (A ⊓ Subgroup.centralizer (N.K : Set G)) :=
-    ⟨hACg, B2F.isElemAbelian_mono inf_le_left hA.2.1, fun B hB hBe => by
+    ⟨hACg, Fan86.Sigma3.elem_mono inf_le_left hA.2.1, fun B hB hBe => by
       rw [e3]
       exact hE₀.2.2 B hB hBe⟩
   rcases heq e1 with hle | hle
@@ -328,7 +331,7 @@ theorem isMaxElemAbelian_of_exists {W E : Subgroup G} (hW : W = V ∨ W = V')
     rw [c.SC_eq]
     exact inf_le_inf_right _ hBS
   have h2 : Nat.card ↥(B ⊓ Subgroup.centralizer (N.K : Set G)) ≤ Nat.card E :=
-    hE.2.2 _ hBC (B2F.isElemAbelian_mono inf_le_left hB)
+    hE.2.2 _ hBC (Fan86.Sigma3.elem_mono inf_le_left hB)
   have hcard := c.card_sup_rad hW hE
   rw [c.rad_card hW] at hcard
   have hZpos : 0 < Nat.card ↥(centerOf N.K) := Nat.card_pos

@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UCFront07Use
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.CentralizingRank
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Setup
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -69,7 +70,7 @@ theorem uc22s213_not_centralizesBar_of_prime (hS : Standing4 G) (hU : uniqueFour
   obtain ⟨Bp, hBM, hBel, hBc⟩ :=
     UC6S846.exists_elemAbelian_card_of_le_pRank hpp (UC6.four_le_pRank_of_sigma S.hp)
   have hLtop : L ≠ ⊤ :=
-    ne_top_of_le_ne_top (uc22p20a_M_ne_top (UC6.dataOfSetup4 hS hU S)) hLM
+    ne_top_of_le_ne_top (uc22br4_M_ne_top (UC6.dataOfSetup4 hS hU S)) hLM
   have hF := UC6.R869S.two_le_pRank_centralizer_of_pRank_mulAut hLM hpp hp2
     (UC6.R869S.pRank_mulAut_bar2_le_two hOut (hS.kProper.isKGroup L hLtop) hL.2.2 hpp hp2
       (uc22s213_pRank_le_one_of_centralizesBar hLM hodd hpr haL hpp hp2 (hN S.p S.hp)))

@@ -27,7 +27,7 @@ theorem exists_permutes_of_invariant_member {Y : Type} [Group Y] [Finite Y] {K S
   obtain ⟨e', he'⟩ := exists_equiv_sylow e hSK hU
   have hα : ∀ t ∈ S, U.map (autK e' t).toMonoidHom = U := fun t ht => by
     rw [← he']
-    exact map_autK_of_mem_normalizer' e' inf_le_right (SporB.le_normalizer_inf hK ht)
+    exact map_autK_of_mem_normalizer' e' inf_le_right (WeakClosure81.Chev2Orbit.le_normalizer_inf_of_normal hK ht)
   set H₀ : Subgroup Y := (P.map e'.symm.toMonoidHom).map K.subtype with hH₀
   have hSH₀ : S ⊓ K ≤ H₀ := (le_pull_iff e' inf_le_right).mpr (he' ▸ hUP)
   have hnorm : S ≤ Subgroup.normalizer (H₀ : Set Y) := fun t ht =>

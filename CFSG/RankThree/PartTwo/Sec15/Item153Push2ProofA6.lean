@@ -8,6 +8,10 @@ import CFSG.RankThree.PartTwo.KFacts.KS12ClassOut
 import CFSG.RankThree.PartTwo.KFacts.KS12ClassExp
 import CFSG.RankThree.PartTwo.KFacts.KS12Moves
 import CFSG.RankThree.PartTwo.Sec15.Item155Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -110,16 +114,6 @@ omit [Finite G] in
 theorem mk_eq_one_iff {y : G} (hy : y ∈ Y) :
     (QuotientGroup.mk ⟨y, hy⟩ : Ybar Y) = 1 ↔ y ∈ CFSG.Open.pCoreOf 2 Y := by
   rw [QuotientGroup.eq_one_iff, Push153.mem_pCore_iff_mem_pCoreOf]
-
-omit [Finite G] in
-theorem mulAut_mem_center {X : Type*} [Group X] (σ : MulAut X) {z : X}
-    (hz : z ∈ Subgroup.center X) : σ z ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro y
-  have h := hz (σ.symm y)
-  have h2 := congrArg σ h
-  rw [map_mul, map_mul, MulEquiv.apply_symm_apply] at h2
-  exact h2
 
 end Action
 
@@ -289,7 +283,7 @@ theorem mem_pCoreOf_of_barAct_eq_one {S : Subgroup G} (hS2 : IsPGroup 2 S)
     rintro _ ⟨⟨g, hg⟩, h1, rfl⟩
     exact ⟨hg, h1⟩
   have hHK : H ≤ Subgroup.normalizer (K : Set G) :=
-    Sec15.le_normalizer_map_of_normal155 (MonoidHom.normal_ker f)
+    le_normalizer_map_subtype_of_normal (MonoidHom.normal_ker f)
   have hYcen : ∀ (y : G) (hy : y ∈ Y), barAct Y ⟨y, Subgroup.le_normalizer hy⟩ = 1 →
       (QuotientGroup.mk ⟨y, hy⟩ : Ybar Y) ∈ Subgroup.center (Ybar Y) := by
     intro y hy h1
@@ -348,7 +342,7 @@ theorem mem_pCoreOf_of_barAct_eq_one {S : Subgroup G} (hS2 : IsPGroup 2 S)
     intro x
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective Db x
     obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective V' y
-    obtain ⟨j, hj⟩ := Push153.exists_pow_two_mem_of_sup hS2 hSY (hKH a.2)
+    obtain ⟨j, hj⟩ := Sec3.Sims321.exists_pow_mem_of_sup hS2 hSY (hKH a.2)
     refine ⟨j, ?_⟩
     have haK : ((a ^ 2 ^ j : ↥K) : G) ∈ Y := by simpa using hj
     obtain ⟨haH, ha1⟩ := hKmem _ (a ^ 2 ^ j).2
@@ -419,7 +413,7 @@ theorem mem_pCoreOf_of_barAct_eq_one {S : Subgroup G} (hS2 : IsPGroup 2 S)
     exact hb'
   have hQK : Q ≤ K := Subgroup.map_subtype_le _
   have hKQ : K ≤ Subgroup.normalizer (Q : Set G) :=
-    Sec15.le_normalizer_map_of_normal155 (hP2n.comap π)
+    le_normalizer_map_subtype_of_normal (hP2n.comap π)
   have hQO : Q ≤ CFSG.Open.pCoreOf 2 K :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQK hKQ hQ2
   have hOO : CFSG.Open.pCoreOf 2 K ≤ CFSG.Open.pCoreOf 2 H :=
@@ -428,21 +422,6 @@ theorem mem_pCoreOf_of_barAct_eq_one {S : Subgroup G} (hS2 : IsPGroup 2 S)
       (hHK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K)
   exact hOO (hQO hkQ)
-
-omit [Finite G] in
-theorem commutator_mul_center {X : Type*} [Group X] {z₁ z₂ : X} (h1 : z₁ ∈ Subgroup.center X)
-    (h2 : z₂ ∈ Subgroup.center X) (a b : X) :
-    (z₁ * a) * (z₂ * b) * (z₁ * a)⁻¹ * (z₂ * b)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have c1 := Subgroup.mem_center_iff.mp h1
-  have c2 := Subgroup.mem_center_iff.mp h2
-  calc (z₁ * a) * (z₂ * b) * (z₁ * a)⁻¹ * (z₂ * b)⁻¹
-      = z₁ * (a * z₂ * b * a⁻¹) * z₁⁻¹ * b⁻¹ * z₂⁻¹ := by group
-    _ = (a * z₂ * b * a⁻¹) * z₁ * z₁⁻¹ * b⁻¹ * z₂⁻¹ := by rw [← c1 (a * z₂ * b * a⁻¹)]
-    _ = a * z₂ * (b * a⁻¹ * b⁻¹) * z₂⁻¹ := by group
-    _ = z₂ * a * (b * a⁻¹ * b⁻¹) * z₂⁻¹ := by rw [c2 a]
-    _ = z₂ * (a * b * a⁻¹ * b⁻¹) * z₂⁻¹ := by group
-    _ = (a * b * a⁻¹ * b⁻¹) * z₂ * z₂⁻¹ := by rw [← c2 (a * b * a⁻¹ * b⁻¹)]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 omit [Finite G] in
 theorem exists_mem_center_ne_one (hZ : Nat.card (Subgroup.center (Ybar Y)) = 3) :
@@ -557,7 +536,7 @@ theorem not_commute_of_lifts (hperf : commutator (Ybar Y) = ⊤)
   have hfac : (Nat.card (Ybar Y)).factorization 3 = 3 := by
     rw [hcard, show (1080 : ℕ) = 3 ^ 3 * 40 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num), Nat.Prime.factorization_pow
-        Nat.prime_three, Finsupp.add_apply, Finsupp.single_eq_same,
+        Nat.prime_three, add_apply, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   let PS : Sylow 3 (Ybar Y) := Sylow.ofCard P (by rw [hn', hn3, hfac])
   obtain ⟨z, hz, hz1⟩ := exists_mem_center_ne_one hZ
@@ -566,7 +545,7 @@ theorem not_commute_of_lifts (hperf : commutator (Ybar Y) = ⊤)
     rcases (Nat.dvd_prime Nat.prime_three).mp hd with h | h
     · exact absurd (orderOf_eq_one_iff.mp h) hz1
     · exact h
-  exact KFacts.not_isMulCommutative_sylow_of_perfect hperf hz hzo PS hPc
+  exact not_isMulCommutative_sylow_of_perfect hperf hz hzo PS hPc
 
 theorem autAct_mem_m10 (hperf : commutator (Ybar Y) = ⊤)
     (hZ : Nat.card (Subgroup.center (Ybar Y)) = 3) (hcard : Nat.card (Ybar Y) = 1080)
@@ -708,7 +687,7 @@ theorem invA315_of_a6 {A S : Subgroup G} (hAF : A ∈ partTwoF G)
     have h1 := hq.1
     rwa [Group.isPerfect_def] at h1
   have hcard : Nat.card (Ybar Y) = 1080 := by
-    rw [KFacts.card_of_isTripleCover hT, DoubleA3.card_alt6']
+    rw [card_of_isTripleCover hT, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   obtain ⟨hZ, ⟨e6⟩⟩ := hT
   obtain ⟨ψ0, -⟩ := DoubleA3.exists_psl_equiv
   set ψ6 : Ybar Y ⧸ Subgroup.center (Ybar Y) ≃* ↥A6Models.psl29 := e6.trans ψ0.symm with hψ6
@@ -1049,7 +1028,7 @@ theorem invA315_of_a6 {A S : Subgroup G} (hAF : A ∈ partTwoF G)
       have hSP' : S ≤ P' := fun s hs =>
         ⟨⟨s, hSH hs⟩, hSQ (Subgroup.mem_subgroupOf.mpr hs), rfl⟩
       have hb₁P' : b₁ ∈ Subgroup.normalizer (P' : Set G) :=
-        mem_normalizer_map (H := H) (a := ⟨b₁, hAYH hb₁⟩)
+        Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (K := H) (x := ⟨b₁, hAYH hb₁⟩)
           (hQ.2.2 (Subgroup.mem_subgroupOf.mpr hb₁))
       have hle : imgP ψ6 S ≤ imgP ψ6 P' := by
         intro v hv

@@ -8,6 +8,7 @@ public import Certificates.Certificate5117
 public import CFSG.Quasithin.Vol2.Ch3Sec3L32CenterInputs
 public import Certificates.Certificate7054
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -24,9 +25,6 @@ open CFSG.GH74.KGroups CFSG.GH74.KGroups.L27 CFSG.Certificates
 
 namespace L32Cen
 
-theorem chk_ok : chk₀ = true ∧ chk₁ = true ∧ chk₂ = true :=
-  Certificates.certificate7054
-
 theorem mem_cent {c π : Equiv.Perm (Fin 8)}
     (hπ : π ∈ QP.originalSubgroup) (h : c * π = π * c) :
     π ∈ cent c := by
@@ -37,7 +35,7 @@ theorem center_P
     {c : Equiv.Perm (Fin 8)}
     (hc : c ∈ QP.originalSubgroup)
     (h : ∀ π ∈ QP.originalSubgroup, c * π = π * c) : c = 1 := by
-  have h0 := chk_ok.1
+  have h0 := CertificateChecks.Batch7054.chk_ok_0.1
   rw [chk₀, List.all_eq_true] at h0
   have := h0 c ((mem_elemsT QP QP_ok c).mpr hc)
   simp only [Bool.or_eq_true, beq_iff_eq, List.any_eq_true, Bool.not_eq_true',
@@ -50,7 +48,7 @@ theorem check₁
     {σ : Equiv.Perm (Fin 8)}
     (hσ : σ ∈ QA.originalSubgroup) (h1 : σ ≠ 1)
     (h8 : 8 ≤ (cent σ).length) : σ ∈ QP.originalSubgroup := by
-  have h := chk_ok.2.1
+  have h := CertificateChecks.Batch7054.chk_ok_0.2.1
   rw [chk₁, List.all_eq_true] at h
   have := h σ ((mem_elemsT QA QA_ok σ).mpr hσ)
   simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at this
@@ -65,7 +63,7 @@ theorem check₂
     (h8 : 8 ≤ (cent c).length) (hh : h ∈ QP.originalSubgroup) (hch : c * h = h * c)
     (hh1 : h ≠ 1) (hhc : h ≠ c) :
     ((cent c).filter fun π => decide (h * π = π * h)).length < 8 := by
-  have h2 := chk_ok.2.2
+  have h2 := CertificateChecks.Batch7054.chk_ok_0.2.2
   rw [chk₂, List.all_eq_true] at h2
   have := h2 c ((mem_elemsT QP QP_ok c).mpr hc)
   simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq, List.all_eq_true] at this
@@ -136,7 +134,7 @@ theorem factL32CenterTwo_holds :
     set X := A ⊓ Subgroup.centralizer (K : Set Ω) with hX
     have hXA : X ≤ A := inf_le_left
     have hAX : A ≤ Subgroup.normalizer (X : Set Ω) := fun a ha =>
-      Ch3Sec3.mem_normalizer_inf (Subgroup.le_normalizer ha)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ha)
         (B2F.normalizer_le_normalizer_centralizer K (hAK ha))
     have hX2 : IsPGroup 2 ↥X := by
       intro x
@@ -168,7 +166,7 @@ theorem factL32CenterTwo_holds :
     set σ : Equiv.Perm (Fin 8) := (M.Φ φ : Equiv.Perm (Fin 8)) with hσ
     have hσA : σ ∈ QA.originalSubgroup := hMA ▸ (M.Φ φ).2
     have hφx : ∀ x : ↥K, ((φ x : ↥K) : Ω) = z * x * z⁻¹ := fun x =>
-      InternalSec.coe_conjAct_apply _ x
+      Ch4.G2Ru.conjAct_apply_coe _ x
     have hσc : ∀ s (hs : s ∈ S ⊓ K), σ * (M.e ⟨s, (Subgroup.mem_inf.mp hs).2⟩ :
         Equiv.Perm (Fin 8)) = (M.e ⟨s, (Subgroup.mem_inf.mp hs).2⟩ : Equiv.Perm (Fin 8)) * σ := by
       intro s hs

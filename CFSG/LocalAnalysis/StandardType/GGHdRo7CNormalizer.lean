@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthSPerm
 import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ExtensionPCore
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.LucasPrimality
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -10,17 +13,6 @@ namespace CFSG.StandardType.HdRo7C
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma hdRo7CNormAux_sq_pm (a : ZMod 3) (h : a = 1 ∨ a = -1) : a * a = 1 := by
-  rcases h with h | h <;> rw [h] <;> decide
-private lemma hdRo7CNormAux_char3 {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (x : V) : -x - x = x := by
-  have h : (-1 : ZMod 3) + (-1 : ZMod 3) = 1 := by decide
-  calc -x - x = (-1 : ZMod 3) • x + (-1 : ZMod 3) • x := by rw [sub_eq_add_neg, neg_one_smul]
-    _ = ((-1 : ZMod 3) + (-1 : ZMod 3)) • x := by rw [add_smul]
-    _ = (1 : ZMod 3) • x := by rw [h]
-    _ = x := by rw [one_smul]
-private lemma hdRo7CNormAux_coord_smul_basis {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {n : ℕ}
-    (b : Module.Basis (Fin (n + 1)) (ZMod 3) V) (k i : Fin (n + 1)) (c : ZMod 3) : b.coord k (c • b i) = c * (if i = k then 1 else 0) := by
-  rw [map_smul, Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply, smul_eq_mul]
 private noncomputable def hdRo7CNormAux_P {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {n : ℕ}
     (b : Module.Basis (Fin (n + 1)) (ZMod 3) V) : Subgroup (V ≃ₗ[ZMod 3] V) where
   carrier := {s | C2SP 3 b s}
@@ -52,7 +44,7 @@ private noncomputable def hdRo7CNormAux_P {V : Type} [AddCommGroup V] [Module (Z
       change s.symm (b j) = c (σ.symm j) • b (σ.symm j)
       rw [LinearEquiv.symm_apply_eq]
       calc b j = (c (σ.symm j) * c (σ.symm j)) • b j := by
-              rw [hdRo7CNormAux_sq_pm (c (σ.symm j)) (hc (σ.symm j)), one_smul]
+              rw [c2sp_sq_pm (c (σ.symm j)) (hc (σ.symm j)), one_smul]
         _ = c (σ.symm j) • (c (σ.symm j) • b (σ (σ.symm j))) := by
               rw [← mul_smul, Equiv.apply_symm_apply σ j]
         _ = c (σ.symm j) • s (b (σ.symm j)) := by rw [hs]
@@ -175,7 +167,7 @@ private lemma hdRo7CNormAux_D_sq {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
       _ = hdRo7CNormAux_sign b s i • s.1 (b i) := by rw [map_smul]
       _ = hdRo7CNormAux_sign b s i • (hdRo7CNormAux_sign b s i • b i) := by rw [h2]
       _ = b i := by
-            rw [← mul_smul, hdRo7CNormAux_sq_pm _ (hdRo7CNormAux_sign_pm b s i), one_smul]
+            rw [← mul_smul, c2sp_sq_pm _ (hdRo7CNormAux_sign_pm b s i), one_smul]
   have hmap : (s.1 : V →ₗ[ZMod 3] V) * (s.1 : V →ₗ[ZMod 3] V) = 1 := by
     apply b.ext
     intro i
@@ -397,7 +389,7 @@ private lemma hdRo7CNormAux_coord_line {V : Type} [AddCommGroup V] [Module (ZMod
     refine ⟨b k, ?_⟩
     change rP.1 (b k) - b k = b k
     rw [hdiag k, hk, neg_one_smul]
-    exact hdRo7CNormAux_char3 (b k)
+    exact sec5c3q_neg_sub_self (b k)
   have hspan_le : Submodule.span (ZMod 3) ({b k} : Set V) ≤
       LinearMap.range ((rP.1 : V →ₗ[ZMod 3] V) - LinearMap.id) := by
     rw [Submodule.span_le]
@@ -419,7 +411,7 @@ private lemma hdRo7CNormAux_coord_line {V : Type} [AddCommGroup V] [Module (ZMod
       rw [show a⁻¹ (a (b j.succ)) = b j.succ from LinearEquiv.symm_apply_apply a (b j.succ)]
       rw [CFSG.StandardType.OrthF3.ggOrthSignChange_apply_self, map_neg]
     rw [hr]
-    exact hdRo7CNormAux_char3 (a (b j.succ))
+    exact sec5c3q_neg_sub_self (a (b j.succ))
   rw [hrange_eq, Submodule.mem_span_singleton] at ha_mem
   obtain ⟨lam, hlam⟩ := ha_mem
   refine ⟨Fin.pred k hk0, lam, ?_, ?_⟩

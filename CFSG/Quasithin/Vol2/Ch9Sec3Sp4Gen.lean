@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.BorelTits.Flag
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,31 +26,6 @@ theorem slRep_apply (g : SL(2, K)) (v : Fin 2 → K) :
     slRep g v = (g : Matrix (Fin 2) (Fin 2) K) *ᵥ v :=
   rfl
 
-theorem exists_sl2_mulVec_single {v : Fin 2 → K} (hv : v ≠ 0) :
-    ∃ m : SL(2, K), (m : Matrix (Fin 2) (Fin 2) K) *ᵥ Pi.single 0 1 = v := by
-  by_cases h0 : v 0 = 0
-  · have h1 : v 1 ≠ 0 := fun h1 => hv (funext fun i => by fin_cases i <;> simp [h0, h1])
-    refine ⟨⟨!![0, -(v 1)⁻¹; v 1, 0], by simp [det_fin_two_of, h1]⟩, ?_⟩
-    ext i
-    fin_cases i <;> simp [h0]
-  · refine ⟨⟨!![v 0, 0; v 1, (v 0)⁻¹], by simp [det_fin_two_of, h0]⟩, ?_⟩
-    ext i
-    fin_cases i <;> simp
-
-theorem exists_sl2_mulVec_eq {u v : Fin 2 → K} (hu : u ≠ 0) (hv : v ≠ 0) :
-    ∃ m : SL(2, K), (m : Matrix (Fin 2) (Fin 2) K) *ᵥ u = v := by
-  obtain ⟨a, ha⟩ := exists_sl2_mulVec_single hu
-  obtain ⟨b, hb⟩ := exists_sl2_mulVec_single hv
-  refine ⟨b * a⁻¹, ?_⟩
-  rw [← ha, mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel_right, hb]
-
-theorem exists_sl2_vecMul_eq {u v : Fin 2 → K} (hu : u ≠ 0) (hv : v ≠ 0) :
-    ∃ m : SL(2, K), u ᵥ* (m : Matrix (Fin 2) (Fin 2) K) = v := by
-  obtain ⟨m, hm⟩ := exists_sl2_mulVec_eq hu hv
-  refine ⟨⟨(m : Matrix (Fin 2) (Fin 2) K)ᵀ, by rw [det_transpose]; exact m.2⟩, ?_⟩
-  change u ᵥ* (m : Matrix (Fin 2) (Fin 2) K)ᵀ = v
-  rw [vecMul_transpose, hm]
-
 theorem eq_bot_of_isPGroup_two [Finite K] [CharP K 2] {N : Subgroup SL(2, K)}
     (hN : IsPGroup 2 N) (hnorm : ∀ m : SL(2, K), ∀ n ∈ N, m * n * m⁻¹ ∈ N) : N = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -57,7 +34,7 @@ theorem eq_bot_of_isPGroup_two [Finite K] [CharP K 2] {N : Subgroup SL(2, K)}
     intro n hn u
     by_cases hu : u = 0
     · rw [hu, mulVec_zero]
-    obtain ⟨m, hm⟩ := exists_sl2_mulVec_eq hv0 hu
+    obtain ⟨m, hm⟩ := CFSG.exists_sl2_mulVec_eq hv0 hu
     have h1 : slRep (m⁻¹ * n * m) v = v := hv _ (by simpa using hnorm m⁻¹ n hn)
     rw [slRep_apply] at h1
     calc (n : Matrix (Fin 2) (Fin 2) K) *ᵥ u
@@ -77,41 +54,6 @@ theorem eq_bot_of_isPGroup_two [Finite K] [CharP K 2] {N : Subgroup SL(2, K)}
   ext i j
   have h := congrFun (hfix n hn (Pi.single j 1)) i
   simpa [mulVec_single, Matrix.one_apply, Pi.single_apply] using h
-
-theorem card_sl2_of_card_four [Fintype K] (hK : Fintype.card K = 4) :
-    Nat.card SL(2, K) = 60 := by
-  rw [Matrix.card_SL_field, hK]
-  norm_num [Fin.prod_univ_two]
-
-theorem charP_two_of_card_four [Fintype K] (hK : Fintype.card K = 4) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := 2) (by rw [hK]; norm_num)
-
-theorem exists_ne_zero_ne_one_of_card_four [Fintype K] (hK : Fintype.card K = 4) :
-    ∃ μ : K, μ ≠ 0 ∧ μ ≠ 1 := by
-  classical
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := fun x _ => by
-    by_cases hx : x = 0
-    · simp [hx]
-    · simp [h x hx]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, hK] at h1
-  have h2 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-  omega
-
-theorem commutator_eq_top_of_perfect {G : Type*} [Group G] {L : Subgroup G}
-    (hL : ⁅L, L⁆ = L) : commutator ↥L = ⊤ := by
-  apply Subgroup.map_injective L.subtype_injective
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype,
-    hL]
-
-theorem eq_one_of_perfect {G A : Type*} [Group G] [CommGroup A] {L : Subgroup G}
-    (hL : ⁅L, L⁆ = L) (f : ↥L →* A) (l : ↥L) : f l = 1 := by
-  have h := Group.Abelianization.commutator_le_ker f
-  rw [commutator_eq_top_of_perfect hL] at h
-  exact h (Subgroup.mem_top l)
 
 theorem surjective_of_isPGroup_ker {G H : Type*} [Group G] [Group H] [Finite H] {L : Subgroup G}
     {c : ℕ} (hL : ∀ N : Subgroup G, N ≤ L → L ≤ Subgroup.normalizer (N : Set G) →

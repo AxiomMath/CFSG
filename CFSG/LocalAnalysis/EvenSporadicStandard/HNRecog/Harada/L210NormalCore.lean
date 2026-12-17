@@ -10,13 +10,6 @@ open Subgroup CFSG.Open
 
 variable {X : Type} [Group X] [Finite X] {A : Subgroup X}
 
-private theorem goldschmidtOddCore_eq_pPrimeCore_local (H : Type*) [Group H] :
-    goldschmidtOddCore H = CFSG.pPrimeCore 2 H := by
-  unfold goldschmidtOddCore CFSG.pPrimeCore
-  congr 1
-  ext N
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
 omit [Finite X] in
 private lemma normal_map_subtype_of_characteristic {M : Subgroup X} [M.Normal]
     {O : Subgroup ↥M} (hO : O.Characteristic) : (O.map M.subtype).Normal := by

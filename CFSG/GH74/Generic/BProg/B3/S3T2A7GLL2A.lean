@@ -10,10 +10,6 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRank Subgro
 
 variable {Y : Type} [Group Y] [Finite Y] {L B X₀ : Subgroup Y} {z : Y}
 
-theorem odd_card_W (X₀ : Subgroup Y) : Odd (Nat.card ↥(pPrimeCoreOf 2 X₀)) := by
-  rw [pPrimeCoreOf, Subgroup.card_map_of_injective X₀.subtype_injective]
-  exact TwoThin.odd_card_pPrimeCore _
-
 theorem centralizer_le_normalizer_W (hs : Setting125 Y L B X₀ z) {D : Subgroup Y} (hDB : D ≤ B)
     (hDz : D ⊓ zpowers z = ⊥) (hDsup : D ⊔ zpowers z = B) {E : Subgroup Y} (hED : E ≤ D)
     (hE : 2 ≤ pRank 2 ↥E) :
@@ -71,7 +67,7 @@ theorem false_of_sig_of_inner (hs : Setting125 Y L B X₀ z) (hsig : Sig125 L X�
   classical
   set W : Subgroup Y := pPrimeCoreOf 2 X₀ with hW
   obtain ⟨w, hwW, hwN, hwC⟩ := hsig
-  have hWodd : Odd (Nat.card ↥W) := odd_card_W X₀
+  have hWodd : Odd (Nat.card ↥W) := Stage2.Signalizer.L52Two.odd_card_O X₀
   have hxi : ∀ x c : Y, (∀ y ∈ L, x * y * x⁻¹ = c * y * c⁻¹) → c ∈ L → ∀ y ∈ L,
       x⁻¹ * y * x = c⁻¹ * y * c := by
     intro x c hx hc y hy

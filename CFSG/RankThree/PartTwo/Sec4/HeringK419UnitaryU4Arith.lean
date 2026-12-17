@@ -1,42 +1,13 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item419Res3ProofUnitary
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec4.HeringUnitary
 
 open CFSG.Assembly.RankThreeEven (projSU)
-
-theorem two_pow_mul_eq_of_odd_mul {a b u v : ℕ} (hu : Odd u) (hv : Odd v)
-    (h : 2 ^ a * u = 2 ^ b * v) : a = b := by
-  induction a generalizing b with
-  | zero =>
-    cases b with
-    | zero => rfl
-    | succ b =>
-      exfalso
-      obtain ⟨i, hi⟩ := hu
-      have h2 : (2 : ℕ) ^ (b + 1) = 2 * 2 ^ b := by ring
-      rw [h2, pow_zero, one_mul] at h
-      have h' : u = 2 * (2 ^ b * v) := by linarith
-      omega
-  | succ a ih =>
-    cases b with
-    | zero =>
-      exfalso
-      obtain ⟨i, hi⟩ := hv
-      have h2 : (2 : ℕ) ^ (a + 1) = 2 * 2 ^ a := by ring
-      rw [h2, pow_zero, one_mul] at h
-      have h' : v = 2 * (2 ^ a * u) := by linarith
-      omega
-    | succ b =>
-      have h2a : (2 : ℕ) ^ (a + 1) = 2 * 2 ^ a := by ring
-      have h2b : (2 : ℕ) ^ (b + 1) = 2 * 2 ^ b := by ring
-      rw [h2a, h2b] at h
-      have h' : 2 ^ a * u = 2 ^ b * v := by linarith
-      have hab : a = b := ih (b := b) h'
-      omega
 
 theorem odd_pow_sub_one_of_two_dvd {x j : ℕ} (hx : 2 ∣ x) (hx0 : x ≠ 0) (hj : j ≠ 0) :
     Odd (x ^ j - 1) := by
@@ -96,7 +67,7 @@ theorem card_projSU_three_two_ne_unitarySU_four {m k : ℕ} (hm : Odd m) (hk : 1
       ring
     rw [e1, e2, hstep]
     exact hmain
-  have h6 := two_pow_mul_eq_of_odd_mul hB hA hkey
+  have h6 := eq_of_pow_mul_odd hB hA hkey
   obtain ⟨j, hj⟩ := hm
   omega
 
@@ -124,7 +95,7 @@ theorem card_projSU_three_two_ne_sl_two {m n : ℕ} (hm : Odd m) (hn : 1 ≤ n) 
       ring
     rw [e2, hstep]
     exact hmain
-  have hnm : n = 3 * m := two_pow_mul_eq_of_odd_mul hC hA hkey
+  have hnm : n = 3 * m := eq_of_pow_mul_odd hC hA hkey
   subst hnm
   rw [← e2] at hmain
   have h2le : 2 ≤ (2 : ℕ) ^ m := by

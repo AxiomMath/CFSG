@@ -299,6 +299,7 @@ theorem th_ok : ∀ m ∈ combos uSBasis, actM thC m < 2 ^ 6 ∧ (actM thC m = 0
         bvec 6 (actM thC m) (s2P⁻¹ i) + bvec 6 (actM thC m) (s2P⁻¹ 5) := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 theorem uSMasks_combos : ∀ m < 2 ^ 11, m ∈ combos uSBasis ↔ m ∈ uSMasks := by
   decide +kernel
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.CaseHField
 public import CFSG.Timmesfeld.ARS.CaseHCoord
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -100,14 +101,6 @@ theorem conjSub_rootSubgroup_diag3 {i j : Fin 3} (hij : i ≠ j) (l : Fˣ) :
     group] at this
 
 end Diag
-
-theorem conjSub_map {H : Type*} [Group H] (ψ : H →* G) (X : Subgroup H) (g : H) :
-    conjSub (X.map ψ) (ψ g) = (conjSub X g).map ψ := by
-  change Subgroup.map _ (Subgroup.map _ _) = Subgroup.map _ (Subgroup.map _ _)
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
 
 variable {A A₀ P P' : Subgroup G}
 
@@ -238,9 +231,9 @@ theorem _root_.CFSG.Timmesfeld.ARS.CaseH.cxy_conj (S : Setup R A A₀ P P') {g :
     (hx' : g * x * g⁻¹ ∈ shortRoot R A A₀ P') (hy' : g * y * g⁻¹ ∈ P) :
     cxy S (g * x * g⁻¹) (g * y * g⁻¹) = g * cxy S x y * g⁻¹ := by
   obtain ⟨h1, h2⟩ := cxy_spec S hx hy
-  rw [cxy, FrameSL3.commutatorElement_conj]
+  rw [cxy, commutatorElement_conj]
   refine comp5_eq S ?_ ?_ ?_
-  · rw [← FrameSL3.commutatorElement_conj]
+  · rw [← commutatorElement_conj]
     exact commutator_mem_H S hx' hy'
   · have hU : conjSub (shortRoot R P' ⁅A₀, P⁆ A) g = shortRoot R P' ⁅A₀, P⁆ A := by
       rw [conjSub_shortRoot' S.hyp.root, hgP', hgQ, hgA]

@@ -174,3 +174,32 @@ theorem lift_unique (μ : ∀ d, α.X d →* G)
 end Amalgam
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.VolI
+open Subgroup
+variable {W : Type*} [CommGroup W]
+
+public theorem _root_.CFSG.s16c11_v1_exists_mul_of_sup_eq_top {Y Z : Subgroup W} (h : Y ⊔ Z = ⊤) (w : W) :
+    ∃ y ∈ Y, ∃ z ∈ Z, w = y * z := by
+  have hw : w ∈ Y ⊔ Z := h ▸ mem_top w
+  obtain ⟨y, hy, z, hz, rfl⟩ := mem_sup.1 hw
+  exact ⟨y, hy, z, hz, rfl⟩
+
+end CFSG.Quasithin.H13.VolI
+
+namespace CFSG.Quasithin.S152T
+variable {Y : Type} [Group Y] [Finite Y]
+
+omit [Finite Y] in
+public theorem mem_normalizer_subgroupOf {G : Type} [Group G] {C P : Subgroup G} (_hPC : P ≤ C) {g : C}
+    (hg : (g : G) ∈ Subgroup.normalizer (P : Set G)) :
+    g ∈ Subgroup.normalizer ((P.subgroupOf C : Subgroup C) : Set C) := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro y
+  have := Subgroup.mem_normalizer_iff.1 hg (y : G)
+  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, this]
+  simp
+
+end CFSG.Quasithin.S152T

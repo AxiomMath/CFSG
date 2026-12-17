@@ -59,11 +59,6 @@ noncomputable def mkSU (M : Matrix (Fin 4) (Fin 4) F9) (hd : M.det = 1)
     (hu : (M.map (· ^ 3))ᵀ * M = 1) : StatedSU 4 3 F9 :=
   ⟨GeneralLinearGroup.mk'' M (by rw [hd]; exact isUnit_one), Subgroup.subset_closure ⟨hd, hu⟩⟩
 
-theorem SU_ext {a b : StatedSU 4 3 F9}
-    (h : ((a : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9) =
-      ((b : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9)) : a = b :=
-  Subtype.ext (Units.ext h)
-
 noncomputable def xS : StatedSU 4 3 F9 := mkSU xM (by decide +kernel) (by decide +kernel)
 
 noncomputable def xiS : StatedSU 4 3 F9 := mkSU xiM (by decide +kernel) (by decide +kernel)
@@ -79,43 +74,43 @@ noncomputable def gS : StatedSU 4 3 F9 := mkSU gM (by decide +kernel) (by decide
 noncomputable def hS : StatedSU 4 3 F9 := mkSU hM (by decide +kernel) (by decide +kernel)
 
 theorem xS_inv : xS⁻¹ = xiS :=
-  inv_eq_of_mul_eq_one_right (by apply SU_ext; decide +kernel)
+  inv_eq_of_mul_eq_one_right (by apply HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix; decide +kernel)
 
 theorem yS_inv : yS⁻¹ = yiS :=
-  inv_eq_of_mul_eq_one_right (by apply SU_ext; decide +kernel)
+  inv_eq_of_mul_eq_one_right (by apply HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix; decide +kernel)
 
 theorem gS_inv : gS⁻¹ = gS :=
-  inv_eq_of_mul_eq_one_right (by apply SU_ext; decide +kernel)
+  inv_eq_of_mul_eq_one_right (by apply HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix; decide +kernel)
 
 theorem hS_inv : hS⁻¹ = hS :=
-  inv_eq_of_mul_eq_one_right (by apply SU_ext; decide +kernel)
+  inv_eq_of_mul_eq_one_right (by apply HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix; decide +kernel)
 
 theorem xS_pow3 : xS ^ 3 = 1 := by
-  rw [pow_three]; apply SU_ext; decide +kernel
+  rw [pow_three]; apply HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix; decide +kernel
 
 theorem yS_pow3 : yS ^ 3 = 1 := by
-  rw [pow_three]; apply SU_ext; decide +kernel
+  rw [pow_three]; apply HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix; decide +kernel
 
 theorem tS_pow2 : tS ^ 2 = 1 := by
-  rw [sq]; apply SU_ext; decide +kernel
+  rw [sq]; apply HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix; decide +kernel
 
 theorem xS_yS_comm : xS * yS = yS * xS := by
-  apply SU_ext; decide +kernel
+  apply HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix; decide +kernel
 
 theorem tS_xS_comm : tS * xS = xS * tS := by
-  apply SU_ext; decide +kernel
+  apply HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix; decide +kernel
 
 theorem tS_yS_comm : tS * yS = yS * tS := by
-  apply SU_ext; decide +kernel
+  apply HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix; decide +kernel
 
 theorem gS_xS_conj : gS * xS * gS⁻¹ = xS⁻¹ := by
-  rw [gS_inv, xS_inv]; apply SU_ext; decide +kernel
+  rw [gS_inv, xS_inv]; apply HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix; decide +kernel
 
 theorem gS_yS_conj : gS * yS * gS⁻¹ = yS := by
-  rw [gS_inv]; apply SU_ext; decide +kernel
+  rw [gS_inv]; apply HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix; decide +kernel
 
 theorem hS_yS_conj : hS * yS * hS⁻¹ = yS⁻¹ := by
-  rw [hS_inv, yS_inv]; apply SU_ext; decide +kernel
+  rw [hS_inv, yS_inv]; apply HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix; decide +kernel
 
 theorem piU_ne_one_of_entry {a : StatedSU 4 3 F9} {i j : Fin 4} (hij : i ≠ j)
     (hne : ((a : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9) i j ≠ 0) : piU a ≠ 1 := by

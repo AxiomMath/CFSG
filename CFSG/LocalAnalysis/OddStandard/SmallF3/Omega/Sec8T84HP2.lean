@@ -29,7 +29,7 @@ theorem sec8t84h_simHasType_conj (hQ : Q.Nondegenerate) {x : ProjSim Q} {r : ℕ
   · calc projOrthToProjSim Q (toProj Q (simConj hc t))
         = projOrthToProjSim Q (toProj Q (simAct Q γ t)) := by rw [hγt]
       _ = QuotientGroup.mk (orthToSim Q (simAct Q γ t)) := projOrthToProjSim_toProj _
-      _ = QuotientGroup.mk (γ * orthToSim Q t * γ⁻¹) := by rw [sec9u_orthToSim_simAct]
+      _ = QuotientGroup.mk (γ * orthToSim Q t * γ⁻¹) := by rw [orthToSim_simAct]
       _ = QuotientGroup.mk γ * QuotientGroup.mk (orthToSim Q t) *
             (QuotientGroup.mk γ)⁻¹ := by
           simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]

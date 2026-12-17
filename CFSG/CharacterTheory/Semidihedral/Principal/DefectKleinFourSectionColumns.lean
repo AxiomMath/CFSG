@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.BrauerFiberSectionIndu
 public import CFSG.CharacterTheory.Semidihedral.Principal.ThreeNormFourColumns
 public import CFSG.CharacterTheory.Semidihedral.Principal.DefectFourOddSectionMatrix
 public import CFSG.CharacterTheory.Semidihedral.Principal.DefectPrimaryVanishing
+import CFSG.Mathlib.RingTheory.Complex
 
 public section
 
@@ -206,10 +207,6 @@ theorem norm_four_column_entries {ι : Type*} (s : Finset ι) (u : ι → ℤ) (
     mul_one] at hnorm
   exact_mod_cast hnorm
 
-theorem trace_idempotent_nat {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (P : Module.End ℂ V) (hP : IsIdempotentElem P) : ∃ m : ℕ, LinearMap.trace ℂ V P = m :=
-  ⟨Module.finrank ℂ (LinearMap.range P), (LinearMap.IsIdempotentElem.isProj_range P hP).trace⟩
-
 theorem half_one_add_idempotent {V : Type*} [AddCommGroup V] [Module ℂ V]
     (T : Module.End ℂ V) (hT : T * T = 1) (c : ℂ) (hc : c * c = 1) :
     IsIdempotentElem ((2 : ℂ)⁻¹ • (1 + c • T)) := by
@@ -371,16 +368,6 @@ theorem pairing_finset_sum_left {H ι : Type*} [Group H] [Fintype H] (s : Finset
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun x _ => ?_
   ring
-
-theorem pairing_basis {H : Type*} [Group H] [Fintype H] (basis : FiniteIrreducibleCharacterBasis H)
-    (χ ψ : basis.index) :
-    characterPairing (basis.representation χ).character (basis.representation ψ).character =
-      if χ = ψ then 1 else 0 := by
-  rw [characterPairing_irreducible _ _ (basis.irreducible χ) (basis.irreducible ψ)]
-  by_cases h : χ = ψ
-  · subst h
-    simp
-  · rw [ite_eq_right (fun hc => h (basis.distinct hc)), ite_eq_right h]
 
 end KleinFourColumns
 

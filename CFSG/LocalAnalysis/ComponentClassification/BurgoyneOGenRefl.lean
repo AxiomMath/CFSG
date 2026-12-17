@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOFieldDesc
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOBlock
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOEigen
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -24,12 +25,6 @@ theorem bil_eq_sum (w : Fin d → K) (v y : Fin d → K) : bil w v y = ∑ i, v 
   simp only [bil, dotProduct, mulVec_diagonal]
   refine Finset.sum_congr rfl fun i _ => ?_
   ring
-
-theorem matrix_ext_mulVec {M N : Matrix (Fin d) (Fin d) K} (h : ∀ y, M *ᵥ y = N *ᵥ y) :
-    M = N := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa only [mulVec_single_one, col_apply] using this
 
 @[expose] def reflM (w : Fin d → K) (v : Fin d → K) : Matrix (Fin d) (Fin d) K :=
   1 - (2 / bil w v v) • vecMulVec v (fun j => w j * v j)
@@ -83,7 +78,7 @@ theorem reflM_reflM_mulVec (w : Fin d → K) {v : Fin d → K} (hv : bil w v v �
 
 theorem reflM_mul_self (w : Fin d → K) {v : Fin d → K} (hv : bil w v v ≠ 0) :
     reflM w v * reflM w v = 1 := by
-  refine matrix_ext_mulVec fun y => ?_
+  refine matrix_eq_of_mulVec_eq fun y => ?_
   rw [← mulVec_mulVec, reflM_reflM_mulVec w hv, one_mulVec]
 
 theorem reflM_isometry (w : Fin d → K) {v : Fin d → K} (hv : bil w v v ≠ 0) :
@@ -128,7 +123,7 @@ theorem conj_reflM (w : Fin d → K) (v : Fin d → K) {g : GL (Fin d) K}
       (((g⁻¹ : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) *ᵥ y) = y := by
     intro y
     rw [mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mulVec]
-  refine matrix_ext_mulVec fun y => ?_
+  refine matrix_eq_of_mulVec_eq fun y => ?_
   rw [← mulVec_mulVec, ← mulVec_mulVec, reflM_mulVec, mulVec_sub, mulVec_smul, hgg,
     reflM_mulVec, hbil v v]
   congr 3
@@ -192,3 +187,54 @@ theorem exists_smul_of_commute_reflM (h2 : (2 : K) ≠ 0) (w : Fin d → K) {u :
   field_simp
 
 end CFSG.ComponentClassification.Burgoyne.O
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.QPUCl
+open CFSG
+open Matrix
+open CFSG.ComponentClassification.Burgoyne.O
+open scoped commutatorElement
+variable {K : Type} [Field K] {d : ℕ}
+
+public theorem bil_add_left (w : Fin d → K) (v v' y : Fin d → K) :
+    bil w (v + v') y = bil w v y + bil w v' y := by
+  rw [bil, add_dotProduct]
+
+end CFSG.ComponentClassification.GSThmB.QPUCl
+
+namespace CFSG.ComponentClassification.GSThmB.QPUCl
+open CFSG
+open Matrix
+open CFSG.ComponentClassification.Burgoyne.O
+open scoped commutatorElement
+variable {K : Type} [Field K] {d : ℕ}
+
+public theorem bil_add_right (w : Fin d → K) (v y y' : Fin d → K) :
+    bil w v (y + y') = bil w v y + bil w v y' := by
+  rw [bil, mulVec_add, dotProduct_add]
+
+end CFSG.ComponentClassification.GSThmB.QPUCl
+
+namespace CFSG.ComponentClassification.GSThmB.Orth516
+open CFSG
+open CFSG.ComponentClassification.Burgoyne
+open CFSG.ComponentClassification.Burgoyne.O
+open scoped commutatorElement
+variable {K : Type} [Field K] {d : ℕ} {w : Fin d → K}
+
+public theorem bil_single_single (w : Fin d → K) (a b : Fin d) :
+    bil w (Pi.single a 1) (Pi.single b 1) = if a = b then w a else 0 := by
+  rw [bil_eq_sum]
+  by_cases hab : a = b
+  · subst hab
+    rw [Finset.sum_eq_single a (fun i _ hi => by simp [hi]) (by simp)]
+    simp
+  · rw [ite_eq_right_iff.2 (fun h => absurd h hab), Finset.sum_eq_zero]
+    intro i _
+    by_cases hia : i = a
+    · subst hia
+      simp [hab]
+    · simp [hia]
+
+end CFSG.ComponentClassification.GSThmB.Orth516

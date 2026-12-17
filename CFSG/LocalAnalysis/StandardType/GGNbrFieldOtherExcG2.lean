@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherExcHead
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherExcRowG2
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherExcFixG2
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalRk2Rows
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -15,7 +16,7 @@ theorem ggFieldOtherG2Dvd_subfield {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabe
     (hlab : LargeEvenInLambda2 lab) (h : GGFieldOtherG2DvdLabel p lab) :
     p ∣ 2 ^ (lab.n / p) - 1 ∧ 2 ≤ lab.n / p := by
   obtain ⟨hdvd, -, hp5, hq⟩ := h
-  have hq₀ : p ∣ 2 ^ (lab.n / p) - 1 := (ggFermat_dvd_two_pow_sub_one_iff hp hdvd).mp hq
+  have hq₀ : p ∣ 2 ^ (lab.n / p) - 1 := (ggDvd_two_pow_sub_one_iff hp hdvd).mp hq
   refine ⟨hq₀, ?_⟩
   have h1 : 1 ≤ lab.n / p := Nat.div_pos (Nat.le_of_dvd hlab.1 hdvd) hp.pos
   by_contra h2

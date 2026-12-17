@@ -100,29 +100,6 @@ private theorem map_orthGroup {F : Type} [Field F] {ι : Type} [Fintype ι] [Dec
     change (ggA6_toQuadraticForm Φ) (f v) = (ggA6_toQuadraticForm Φ) v
     exact h
 
-private theorem ggA6_map_centralizer {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (P : Subgroup G) :
-    (Subgroup.centralizer (P : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ((P.map e.toMonoidHom : Subgroup H) : Set H) := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro p hp
-    obtain ⟨p0, hp0, rfl⟩ := Subgroup.mem_map.mp hp
-    simpa using congrArg (⇑e) (hc p0 hp0)
-  · intro hx
-    have hsymm : e.toMonoidHom (e.symm x) = x := by
-      rw [MulEquiv.coe_toMonoidHom]
-      exact e.apply_symm_apply x
-    refine Subgroup.mem_map.mpr ⟨e.symm x, ?_, hsymm⟩
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro p hp
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hx (e p) (Subgroup.mem_map.mpr ⟨p, hp, rfl⟩)
-
 theorem ggA6_shape_orthCentralizer {F : Type} [Field F] [Finite F] [CharP F 2]
     {ι : Type} [Fintype ι] [DecidableEq ι] (Φ : QuadForm F (ι → F)) (P : Subgroup (GL ι F))
     (hPO : P ≤ orthGroup Φ.Q) (hP : Odd (Nat.card P)) (hPn : Group.IsNilpotent ↥P)
@@ -136,7 +113,7 @@ theorem ggA6_shape_orthCentralizer {F : Type} [Field F] [Finite F] [CharP F 2]
   have hmapO : (orthGroup Φ.Q).map e.toMonoidHom =
       TauCeti.QuadraticMap.orthogonalGroup Q' := map_orthGroup Φ
   have hmapC : (Subgroup.centralizer (P : Set (GL ι F))).map e.toMonoidHom =
-      Subgroup.centralizer (A : Set ((ι → F) ≃ₗ[F] (ι → F))) := ggA6_map_centralizer e P
+      Subgroup.centralizer (A : Set ((ι → F) ≃ₗ[F] (ι → F))) := map_centralizer_subgroup e P
   have hmapI : (orthGroup Φ.Q ⊓ Subgroup.centralizer (P : Set (GL ι F))).map e.toMonoidHom =
       TauCeti.QuadraticMap.orthogonalGroup Q' ⊓
         Subgroup.centralizer (A : Set ((ι → F) ≃ₗ[F] (ι → F))) := by

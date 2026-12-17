@@ -25,20 +25,6 @@ theorem isRootInvolutionSet_of_isOddTransp (hD : IsOddTransp D) : IsRootInvoluti
     · exact absurd (Nat.le_of_dvd (by norm_num) h) (by norm_num)
     · exact absurd h (by decide)
 
-theorem eq_bot_of_isPGroup_quotient_pCore (N : Subgroup (G ⧸ CFSG.pCore 2 G)) (hN : N.Normal)
-    (h2 : IsPGroup 2 N) : N = ⊥ := by
-  set π := QuotientGroup.mk' (CFSG.pCore 2 G)
-  have hker : IsPGroup 2 π.ker := by
-    rw [QuotientGroup.ker_mk']
-    exact CFSG.pCore_isPGroup
-  have hle : N.comap π ≤ CFSG.pCore 2 G :=
-    le_sSup ⟨Subgroup.Normal.comap hN π, h2.comap_of_ker_isPGroup π hker⟩
-  rw [eq_bot_iff]
-  intro y hy
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 G) y
-  rw [Subgroup.mem_bot]
-  exact (QuotientGroup.eq_one_iff x).mpr (hle hy)
-
 theorem solvableRadical_eq_zStar [Finite G] (hS : Setup G D) (h : MeetsSq D) :
     CFSG.solvableRadical G = zStar G := by
   refine le_antisymm ?_ zStar_le_solvableRadical
@@ -63,7 +49,7 @@ theorem solvableRadical_eq_zStar [Finite G] (hS : Setup G D) (h : MeetsSq D) :
     exact ⟨⟨x, hx⟩, rfl⟩
   have hcent := le_center_of_isSolvable hS'.isClass (isRootInvolutionSet_of_isOddTransp hS'.oddT)
     hS'.gen ⟨u', hu', rfl⟩ ⟨v', hv', rfl⟩ hne hc huv
-    (fun N hN h2 => eq_bot_of_isPGroup_quotient_pCore N hN h2) hRn hRs
+    (fun N hN h2 => CGT.Timmesfeld75.normal_pGroup_quot_pCore_eq_bot N hN h2) hRn hRs
   intro x hx
   exact hcent ⟨x, hx, rfl⟩
 

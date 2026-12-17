@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11d.BenderLemma
 public import CFSG.RankThree.PartOne.S11d.Facts
 public import CFSG.RankThree.PartOne.S11d.InnerBasic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,46 +17,6 @@ namespace S11d
 section Lift
 
 variable {C : Type*} [Group C] [Finite C] {p : ℕ} [Fact p.Prime]
-
-theorem exists_pSubgroup_lift (N : Subgroup C) [N.Normal] {A₀ : Subgroup C} (hA₀ : IsPGroup p A₀)
-    {E : Subgroup (C ⧸ N)} (hE : IsPGroup p E) (hAE : A₀.map (QuotientGroup.mk' N) ≤ E) :
-    ∃ P : Subgroup C, IsPGroup p P ∧ A₀ ≤ P ∧ P.map (QuotientGroup.mk' N) = E := by
-  classical
-  set π := QuotientGroup.mk' N with hπ
-  set M : Subgroup C := E.comap π with hM
-  have hA₀M : A₀ ≤ M := fun a ha => hAE ⟨a, ha, rfl⟩
-  let f : ↥M →* C ⧸ N := π.comp M.subtype
-  have hfrange : f.range = E := by
-    ext e
-    constructor
-    · rintro ⟨m, rfl⟩
-      exact m.2
-    · intro he
-      obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective e
-      exact ⟨⟨c, he⟩, rfl⟩
-  have hA₀' : IsPGroup p (A₀.subgroupOf M) := hA₀.comap_subtype
-  obtain ⟨P₀, hP₀⟩ := hA₀'.exists_le_sylow
-  set Q₀ : Subgroup ↥M := (P₀ : Subgroup ↥M) with hQ₀
-  refine ⟨Q₀.map M.subtype, P₀.isPGroup.map _, ?_, ?_⟩
-  · intro a ha
-    exact ⟨⟨a, hA₀M ha⟩, hP₀ (Subgroup.mem_subgroupOf.mpr ha), rfl⟩
-  · have hpf : IsPGroup p f.range := by
-      intro x
-      obtain ⟨k, hk⟩ := hE ⟨x.1, by rw [← hfrange]; exact x.2⟩
-      exact ⟨k, Subtype.ext (by simpa using congrArg Subtype.val hk)⟩
-    have hf' : Function.Surjective f.rangeRestrict := MonoidHom.rangeRestrict_surjective f
-    have hT : ⊤ ≤ Q₀.map f.rangeRestrict :=
-      (P₀.mapSurjective hf').maximal_isPGroup.2 (hpf.to_subgroup ⊤) le_top
-    have hmap : Q₀.map f.rangeRestrict = ⊤ := top_le_iff.mp hT
-    have hf'' : f = f.range.subtype.comp f.rangeRestrict := by ext; rfl
-    have key : Q₀.map f = f.range := by
-      calc Q₀.map f = (Q₀.map f.rangeRestrict).map f.range.subtype := by
-            rw [Subgroup.map_map, ← hf'']
-        _ = (⊤ : Subgroup f.range).map f.range.subtype := by rw [hmap]
-        _ = f.range := by rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    calc (Q₀.map M.subtype).map π = Q₀.map f := by rw [Subgroup.map_map]
-      _ = f.range := key
-      _ = E := hfrange
 
 end Lift
 
@@ -111,7 +72,7 @@ theorem mem_image_of_centralizes {C : Subgroup G} (N : Subgroup ↥C) [N.Normal]
     rw [hc.mul_pow, hAXpow β hβ, hdj, one_mul]
   have hEp : IsPGroup p E := fun x => ⟨1, Subtype.ext (by simpa using hEpow x x.2)⟩
   have hACp : IsPGroup p AC := (IsElementaryAbelian.isPGroup p A).comap_subtype
-  obtain ⟨P, hPp, hAP, hPE⟩ := exists_pSubgroup_lift N hACp hEp (le_sup_left : AX ≤ E)
+  obtain ⟨P, hPp, hAP, hPE⟩ := CFSG.exists_pSubgroup_lift N hACp hEp (le_sup_left : AX ≤ E)
   have hinj : ∀ x ∈ P, π x = 1 → x = 1 := by
     intro x hx h1
     have hxN : x ∈ N := (QuotientGroup.eq_one_iff x).mp h1

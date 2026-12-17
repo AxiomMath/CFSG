@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToralBlocks
 public import CFSG.HardMathSupport.Timmesfeld.Torality.SL3Monomial
 public import CFSG.RankThree.PartOne.KE.E7A2Sigma
 public import CFSG.RankThree.Lattice.SteinbergBIRoots
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public noncomputable section
 
@@ -91,13 +93,6 @@ theorem wordProd_smul_E7 (l : List (Fin Tag.E7.rank)) (v : Fin Tag.E7.rank → �
 section
 
 
-theorem iform_self_E7 {α : Fin Tag.E7.rank → ℤ} (hα : IsRoot Tag.E7 α) : iform α α = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hα
-  have h1 : Tag.E7.symmetrizer j j = 1 := by
-    change (1 : Matrix (Fin 7) (Fin 7) ℤ) j j = 1
-    exact Matrix.one_apply_eq j
-  rw [hj, h1, mul_one]
-
 theorem exists_weyl_a2Pair_E7 {α β : Fin Tag.E7.rank → ℤ} (h : IsA2Pair α β) :
     ∃ v : WeylGroup Tag.E7, v • (Pi.single 0 1 : Fin Tag.E7.rank → ℤ) = α ∧
       v • (Pi.single 2 1 : Fin Tag.E7.rank → ℤ) = β := by
@@ -125,29 +120,6 @@ theorem exists_weyl_a2Pair_E7 {α β : Fin Tag.E7.rank → ℤ} (h : IsA2Pair α
   · rw [mul_smul, wordProd_smul_E7, h2, hentl, ← hβ'l, hβ', smul_inv_smul]
 
 end
-
-private theorem det_monoM₁ {K : Type*} [Field K] (a b c : K) : (monoM₁ a b c).det = a * b * c := by
-  simp [monoM₁, Matrix.det_fin_three]
-  ring
-
-private theorem three_ne_zero_of_ringChar {L : Type} [Field L] (hL : ringChar L ≠ 3) :
-    (3 : L) ≠ 0 := by
-  intro h
-  have h' : ((3 : ℕ) : L) = 0 := by exact_mod_cast h
-  rw [ringChar.spec] at h'
-  rcases (Nat.dvd_prime Nat.prime_three).1 h' with h1 | h1
-  · exact CharP.ringChar_ne_one h1
-  · exact hL h1
-
-private theorem exists_cube_root_unity (L : Type) [Field L] [IsAlgClosed L] :
-    ∃ ω : L, ω ^ 2 + ω + 1 = 0 := by
-  obtain ⟨ω, hω⟩ := IsAlgClosed.exists_root (Polynomial.X ^ 2 + Polynomial.X + 1 : Polynomial L)
-    (by
-      rw [Polynomial.degree_add_eq_left_of_degree_lt, Polynomial.degree_add_eq_left_of_degree_lt]
-      · simp
-      · simp
-      · rw [Polynomial.degree_add_eq_left_of_degree_lt] <;> simp)
-  exact ⟨ω, by simpa using hω⟩
 
 section
 
@@ -277,7 +249,7 @@ theorem a2BlockToral_E7 : A2BlockToral Tag.E7 := by
     obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
     have htor := rhoSigma_torus (L := L) v b
     set d : Fin 3 → Lˣ := fun i => rootChar b (wbE7 v i) with hd
-    obtain ⟨ω, hω⟩ := exists_cube_root_unity L
+    obtain ⟨ω, hω⟩ := exists_root_sq_add_self_add_one L
     have h3 := three_ne_zero_of_ringChar hL
     set a₀ : L := -((d 0 : Lˣ) : L) with ha₀
     set b₀ : L := -((d 1 : Lˣ) : L) with hb₀

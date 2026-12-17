@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma104b
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma104c
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Input31
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.KD26
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -135,35 +138,9 @@ section BarLemmas
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_glaPPrimeCoreOf_iff' {p : ℕ} {C : Subgroup G} {x : G} (hx : x ∈ C) :
-    x ∈ GLAPPrimeCoreOf p C ↔ (⟨x, hx⟩ : ↥C) ∈ GLAPPrimeCore p ↥C := by
-  constructor
-  · intro h
-    obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 h
-    have : y = ⟨x, hx⟩ := Subtype.ext hyx
-    rw [← this]
-    exact hy
-  · intro h
-    exact Subgroup.mem_map.2 ⟨⟨x, hx⟩, h, rfl⟩
-
-omit [Finite G] in
 theorem mem_glaPPrimeCoreOf_iff {p : ℕ} {C : Subgroup G} {x : G} (hx : x ∈ C) :
     x ∈ GLAPPrimeCoreOf p C ↔ QuotientGroup.mk' (GLAPPrimeCore p ↥C) ⟨x, hx⟩ = 1 := by
-  rw [mem_glaPPrimeCoreOf_iff', QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-
-omit [Finite G] in
-theorem mk_eq_mk_iff_mem {p : ℕ} {C : Subgroup G} {c d : G} (hc : c ∈ C) (hd : d ∈ C) :
-    QuotientGroup.mk' (GLAPPrimeCore p ↥C) (⟨c, hc⟩ : ↥C) =
-      QuotientGroup.mk' (GLAPPrimeCore p ↥C) ⟨d, hd⟩ ↔ c⁻¹ * d ∈ GLAPPrimeCoreOf p C := by
-  have hcd : c⁻¹ * d ∈ C := C.mul_mem (C.inv_mem hc) hd
-  have e : (⟨c, hc⟩ : ↥C)⁻¹ * ⟨d, hd⟩ = ⟨c⁻¹ * d, hcd⟩ := Subtype.ext (by simp)
-  rw [mem_glaPPrimeCoreOf_iff' hcd, ← e, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
-    QuotientGroup.eq]
-
-omit [Finite G] in
-theorem barX_mono {p : ℕ} {C K K' : Subgroup G} (h : K ≤ K') : barX p C K ≤ barX p C K' := by
-  rintro _ ⟨c, hc, rfl⟩
-  exact ⟨c, Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hc)), rfl⟩
+  rw [GLTheoremA.chev_mem_glaPPrimeCoreOf_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
 
 omit [Finite G] in
 theorem card_eq_card_inter_mul_card_barX {p : ℕ} (_hp : p.Prime) {C H : Subgroup G} (hHC : H ≤ C) :
@@ -197,7 +174,7 @@ theorem card_eq_card_inter_mul_card_barX {p : ℕ} (_hp : p.Prime) {C H : Subgro
 theorem coprime_inter_O {p : ℕ} [Fact p.Prime] (C H : Subgroup G) :
     Nat.Coprime p (Nat.card (GLAPPrimeCoreOf p C ⊓ H : Subgroup G)) :=
   Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
-    (sec11_glaPPrimeCoreOf_coprime C)
+    (HardMathSupport.Solomon.UniquenessMaximal.coprime_card_glaPPrimeCoreOf C)
 
 theorem sylow_barX_cover {p : ℕ} [hp : Fact p.Prime] {C H : Subgroup G} (hHC : H ≤ C)
     (hH : IsPGroup p ↥(barX p C H)) (Q : Sylow p H) :
@@ -227,7 +204,7 @@ theorem barX_sylow_eq {p : ℕ} [hp : Fact p.Prime] {C H : Subgroup G} (hHC : H 
     (hH : IsPGroup p ↥(barX p C H)) (Q : Sylow p H) :
     barX p C ((Q : Subgroup H).map H.subtype) = barX p C H := by
   apply le_antisymm
-  · exact barX_mono (Subgroup.map_subtype_le _)
+  · exact Lemma129.barX_mono129 (Subgroup.map_subtype_le _)
   · rintro z ⟨c, hc, rfl⟩
     have hcH : (c : G) ∈ H := Subgroup.mem_subgroupOf.1 hc
     obtain ⟨q, hq, n, hn, hqn⟩ := sylow_barX_cover hHC hH Q (c : G) hcH
@@ -411,7 +388,7 @@ theorem exists_lift_elemAbelian {p : ℕ} [hp : Fact p.Prime] {C : Subgroup G}
       unfold GLAPPrimeCoreOf
       rw [Subgroup.card_map_of_injective C.subtype_injective]
     rw [h1]
-    exact (Nat.Prime.coprime_iff_not_dvd hp.out).1 (sec11_glaPPrimeCoreOf_coprime C)
+    exact (Nat.Prime.coprime_iff_not_dvd hp.out).1 (HardMathSupport.Solomon.UniquenessMaximal.coprime_card_glaPPrimeCoreOf C)
   obtain ⟨S', hS'el, hS'map, hS'card⟩ := exists_elemAbelian_lift (GLAPPrimeCore p ↥C) hN hW
   refine ⟨S'.map C.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_⟩
   · exact CFSG.SectionRank.isElemAbelian_map hS'el _
@@ -438,19 +415,9 @@ section Connected
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem isElemAbelian_gLBConj {p : ℕ} {S : Subgroup G} (x : G)
-    (hS : CFSG.Open.IsElemAbelian p S) : CFSG.Open.IsElemAbelian p (GLBConj x S) :=
-  CFSG.SectionRank.isElemAbelian_map hS _
-
-omit [Finite G] in
-theorem card_gLBConj (x : G) (S : Subgroup G) : Nat.card (GLBConj x S) = Nat.card S := by
-  unfold GLBConj
-  exact Subgroup.card_map_of_injective (MulAut.conj x⁻¹).injective
-
-omit [Finite G] in
 theorem isEkIn_top_gLBConj {p : ℕ} {S : Subgroup G} (x : G) (hS : IsEkIn p 3 ⊤ S) :
     IsEkIn p 3 ⊤ (GLBConj x S) :=
-  ⟨le_top, isElemAbelian_gLBConj x hS.2.1, by rw [card_gLBConj, hS.2.2]⟩
+  ⟨le_top, isElemAbelian_GLBConj x hS.2.1, by rw [Lemma1112b.card_glbConj, hS.2.2]⟩
 
 theorem exists_isEkIn_three_le {p : ℕ} [hp : Fact p.Prime] {B : Subgroup G}
     (hB : CFSG.Open.IsElemAbelian p B) (hB3 : p ^ 3 ≤ Nat.card B) :
@@ -466,35 +433,18 @@ theorem exists_isEkIn_three_le {p : ℕ} [hp : Fact p.Prime] {B : Subgroup G}
   exact ⟨W, hWB, le_top, hWel, hWcard⟩
 
 omit [Finite G] in
-theorem gLBConj_le_of_mem {C S : Subgroup G} {x : G} (hx : x ∈ C) (hS : S ≤ C) :
-    GLBConj x S ≤ C := by
-  have h1 : GLBConj x S ≤ GLBConj x C := gLBConj_mono x hS
-  rwa [gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hx)] at h1
-
-omit [Finite G] in
-theorem isKConnStep_symm {p k : ℕ} {X U V : Subgroup G} (h : IsKConnStep p k X U V) :
-    IsKConnStep p k X V U :=
-  ⟨h.2.1, h.1, fun v hv => Subgroup.mem_centralizer_iff.2 fun _u hu =>
-    (Subgroup.mem_centralizer_iff.1 (h.2.2 hu) v hv).symm⟩
-
-omit [Finite G] in
-theorem le_centralizer_of_forall {S T : Subgroup G} (h : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) :
-    S ≤ Subgroup.centralizer (T : Set G) :=
-  fun s hs => Subgroup.mem_centralizer_iff.2 fun t ht => (h s hs t ht).symm
-
-omit [Finite G] in
 theorem isKConnectedIn_symm' {p k : ℕ} {A B : Subgroup G} (h : IsKConnectedIn p k ⊤ A B) :
     IsKConnectedIn p k ⊤ B A := by
   obtain ⟨hA, hAel, hAc, hB, hBel, hBc, hcases⟩ := h
   refine ⟨hB, hBel, hBc, hA, hAel, hAc, ?_⟩
   rcases hcases with h1 | ⟨U, V, hU, hV, hAU, hr, hVB⟩
-  · exact Or.inl (le_centralizer_of_forall fun b hb a ha =>
+  · exact Or.inl (le_centralizer_of_comm fun b hb a ha =>
       (Subgroup.mem_centralizer_iff.1 (h1 ha)) b hb)
-  · refine Or.inr ⟨V, U, hV, hU, ?_, input31_reflTransGen_symm
-      (fun a b hab => isKConnStep_symm hab) hr, ?_⟩
-    · exact le_centralizer_of_forall fun b hb v hv =>
+  · refine Or.inr ⟨V, U, hV, hU, ?_, reflTransGen_symm
+      (fun a b hab => Claims1110.isKConnStep_symm hab) hr, ?_⟩
+    · exact le_centralizer_of_comm fun b hb v hv =>
         (Subgroup.mem_centralizer_iff.1 (hVB hv)) b hb
-    · exact le_centralizer_of_forall fun u hu a ha =>
+    · exact le_centralizer_of_comm fun u hu a ha =>
         (Subgroup.mem_centralizer_iff.1 (hAU ha)) u hu
 
 theorem isKConnectedIn_extend {p : ℕ} [hp : Fact p.Prime] {A B B' : Subgroup G}
@@ -503,7 +453,7 @@ theorem isKConnectedIn_extend {p : ℕ} [hp : Fact p.Prime] {A B B' : Subgroup G
   obtain ⟨hA, hAel, hAc, hB, hBel, hBc, hcases⟩ := h
   obtain ⟨W, hWB, hW⟩ := exists_isEkIn_three_le hBel hBc
   have hcommB : ∀ x ∈ B, ∀ y ∈ B', x * y = y * x := fun x hx y hy =>
-    elemAbelian_comm hB' (hBB' hx) hy
+    StandardType.a8nr_comm_of_mem hB' (hBB' hx) hy
   refine ⟨hA, hAel, hAc, le_top, hB', ?_, ?_⟩
   · exact le_trans hBc (Subgroup.card_le_of_le hBB')
   · rcases hcases with h1 | ⟨U, V, hU, hV, hAU, hr, hVB⟩
@@ -518,14 +468,14 @@ theorem isKConnectedIn_extend {p : ℕ} [hp : Fact p.Prime] {A B B' : Subgroup G
           (h3.trans (CFSG.SectionRank.le_pRank hp.out.one_lt le_rfl hAel hk))
       have hU₁ : IsEkIn p 3 ⊤ U₁ := ⟨le_top, hU₁el, hU₁c⟩
       refine Or.inr ⟨U₁, W, hU₁, hW, ?_, Relation.ReflTransGen.single ⟨hU₁, hW, ?_⟩, ?_⟩
-      · exact le_centralizer_of_forall fun a ha u hu => elemAbelian_comm hAel ha (hU₁A hu)
-      · exact le_centralizer_of_forall fun u hu w hw =>
+      · exact le_centralizer_of_comm fun a ha u hu => StandardType.a8nr_comm_of_mem hAel ha (hU₁A hu)
+      · exact le_centralizer_of_comm fun u hu w hw =>
           (Subgroup.mem_centralizer_iff.1 (h1 (hU₁A hu)) w (hWB hw)).symm
-      · exact le_centralizer_of_forall fun w hw b' hb' => hcommB w (hWB hw) b' hb'
+      · exact le_centralizer_of_comm fun w hw b' hb' => hcommB w (hWB hw) b' hb'
     · refine Or.inr ⟨U, W, hU, hW, hAU, hr.tail ⟨hV, hW, ?_⟩, ?_⟩
-      · exact le_centralizer_of_forall fun v hv w hw =>
+      · exact le_centralizer_of_comm fun v hv w hw =>
           (Subgroup.mem_centralizer_iff.1 (hVB hv) w (hWB hw)).symm
-      · exact le_centralizer_of_forall fun w hw b' hb' => hcommB w (hWB hw) b' hb'
+      · exact le_centralizer_of_comm fun w hw b' hb' => hcommB w (hWB hw) b' hb'
 
 theorem chain_lift {p : ℕ} [hp : Fact p.Prime] {C : Subgroup G}
     {Ub Vb : Subgroup (↥C ⧸ GLAPPrimeCore p ↥C)}
@@ -546,16 +496,16 @@ theorem chain_lift {p : ℕ} [hp : Fact p.Prime] {C : Subgroup G}
     have hcomm : barX p C Vt' ≤ Subgroup.centralizer ((barX p C S₀ : Subgroup _) : Set _) := by
       rw [hb', hS₀bar]
       exact hstep.2.2
-    have hp1 : IsPGroup p Vt' := isPGroup_of_isElemAbelian' hE'.2.1
-    have hp2 : IsPGroup p S₀ := isPGroup_of_isElemAbelian' hS₀el
+    have hp1 : IsPGroup p Vt' := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE'.2.1
+    have hp2 : IsPGroup p S₀ := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hS₀el
     obtain ⟨x, hx, hxcomm⟩ := exists_conj_commute hC' hS₀C hp1 hp2 hcomm
-    have hxC : x ∈ C := (sec11_glaPPrimeCoreOf_le C) hx
-    refine ⟨GLBConj x S₀, gLBConj_le_of_mem hxC hS₀C, isEkIn_top_gLBConj x hS₀E,
+    have hxC : x ∈ C := (HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le C) hx
+    refine ⟨GLBConj x S₀, GLTheoremA.S11.y10xD_glbConj_le hxC hS₀C, isEkIn_top_gLBConj x hS₀E,
       ?_, ?_⟩
     · rw [barX_gLBConj_of_mem p hx S₀, hS₀bar]
     · apply Relation.ReflTransGen.tail hr'
       refine ⟨hE', isEkIn_top_gLBConj x hS₀E, ?_⟩
-      exact le_centralizer_of_forall fun u hu w hw => hxcomm u hu w hw
+      exact le_centralizer_of_comm fun u hu w hw => hxcomm u hu w hw
 
 theorem kconn_lift {p : ℕ} [hp : Fact p.Prime] {C E : Subgroup G}
     {Eb Es : Subgroup (↥C ⧸ GLAPPrimeCore p ↥C)} (hEC : E ≤ C) (hEbar : barX p C E = Eb)
@@ -563,38 +513,38 @@ theorem kconn_lift {p : ℕ} [hp : Fact p.Prime] {C E : Subgroup G}
     ∃ Ets : Subgroup G, Ets ≤ C ∧ barX p C Ets = Es ∧ CFSG.Open.IsElemAbelian p Ets ∧
       Nat.card Ets = Nat.card Es ∧ IsKConnectedIn p 3 ⊤ E Ets := by
   obtain ⟨-, -, hEbc, -, hEsel, hEsc, hcases⟩ := hconn
-  have hEp : IsPGroup p E := isPGroup_of_isElemAbelian' hE
+  have hEp : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE
   have hEc : p ^ 3 ≤ Nat.card E := by
     rw [← card_barX_of_le hp.out hEC hEp, hEbar]
     exact hEbc
   obtain ⟨Es₀, hEs₀C, hEs₀el, hEs₀bar, hEs₀card⟩ :=
     exists_lift_elemAbelian (C := C) (W := Es) hEsel
-  have hEs₀p : IsPGroup p Es₀ := isPGroup_of_isElemAbelian' hEs₀el
+  have hEs₀p : IsPGroup p Es₀ := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEs₀el
   rcases hcases with h1 | ⟨U, V, hU, hV, hEbU, hUV, hVEs⟩
   · have hcomm : barX p C E ≤ Subgroup.centralizer ((barX p C Es₀ : Subgroup _) : Set _) := by
       rw [hEbar, hEs₀bar]
       exact h1
     obtain ⟨x, hx, hxc⟩ := exists_conj_commute hEC hEs₀C hEp hEs₀p hcomm
-    have hxC : x ∈ C := (sec11_glaPPrimeCoreOf_le C) hx
-    refine ⟨GLBConj x Es₀, gLBConj_le_of_mem hxC hEs₀C, ?_, isElemAbelian_gLBConj x hEs₀el,
+    have hxC : x ∈ C := (HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le C) hx
+    refine ⟨GLBConj x Es₀, GLTheoremA.S11.y10xD_glbConj_le hxC hEs₀C, ?_, isElemAbelian_GLBConj x hEs₀el,
       ?_, ?_⟩
     · rw [barX_gLBConj_of_mem p hx Es₀, hEs₀bar]
-    · rw [card_gLBConj, hEs₀card]
-    · refine ⟨le_top, hE, hEc, le_top, isElemAbelian_gLBConj x hEs₀el, ?_, Or.inl ?_⟩
-      · rw [card_gLBConj, hEs₀card]
+    · rw [Lemma1112b.card_glbConj, hEs₀card]
+    · refine ⟨le_top, hE, hEc, le_top, isElemAbelian_GLBConj x hEs₀el, ?_, Or.inl ?_⟩
+      · rw [Lemma1112b.card_glbConj, hEs₀card]
         exact hEsc
-      · exact le_centralizer_of_forall fun e he w hw => hxc e he w hw
+      · exact le_centralizer_of_comm fun e he w hw => hxc e he w hw
   · obtain ⟨U₀, hU₀C, hU₀el, hU₀bar, hU₀card⟩ :=
       exists_lift_elemAbelian (C := C) (W := U) hU.2.1
-    have hU₀p : IsPGroup p U₀ := isPGroup_of_isElemAbelian' hU₀el
+    have hU₀p : IsPGroup p U₀ := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hU₀el
     have hcomm1 : barX p C E ≤ Subgroup.centralizer ((barX p C U₀ : Subgroup _) : Set _) := by
       rw [hEbar, hU₀bar]
       exact hEbU
     obtain ⟨x₁, hx₁, hx₁c⟩ := exists_conj_commute hEC hU₀C hEp hU₀p hcomm1
-    have hx₁C : x₁ ∈ C := (sec11_glaPPrimeCoreOf_le C) hx₁
+    have hx₁C : x₁ ∈ C := (HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le C) hx₁
     have hUtE : IsEkIn p 3 ⊤ (GLBConj x₁ U₀) :=
       isEkIn_top_gLBConj x₁ ⟨le_top, hU₀el, by rw [hU₀card, hU.2.2]⟩
-    have hUtC : GLBConj x₁ U₀ ≤ C := gLBConj_le_of_mem hx₁C hU₀C
+    have hUtC : GLBConj x₁ U₀ ≤ C := GLTheoremA.S11.y10xD_glbConj_le hx₁C hU₀C
     have hUtbar : barX p C (GLBConj x₁ U₀) = U := by
       rw [barX_gLBConj_of_mem p hx₁ U₀, hU₀bar]
     obtain ⟨Vt, hVtC, hVtE, hVtbar, hr⟩ := chain_lift hUV (GLBConj x₁ U₀) hUtC hUtE hUtbar
@@ -602,18 +552,18 @@ theorem kconn_lift {p : ℕ} [hp : Fact p.Prime] {C E : Subgroup G}
       rw [hVtbar, hEs₀bar]
       exact hVEs
     obtain ⟨x₂, hx₂, hx₂c⟩ :=
-      exists_conj_commute hVtC hEs₀C (isPGroup_of_isElemAbelian' hVtE.2.1) hEs₀p hcomm2
-    have hx₂C : x₂ ∈ C := (sec11_glaPPrimeCoreOf_le C) hx₂
-    refine ⟨GLBConj x₂ Es₀, gLBConj_le_of_mem hx₂C hEs₀C, ?_, isElemAbelian_gLBConj x₂ hEs₀el,
+      exists_conj_commute hVtC hEs₀C (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hVtE.2.1) hEs₀p hcomm2
+    have hx₂C : x₂ ∈ C := (HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le C) hx₂
+    refine ⟨GLBConj x₂ Es₀, GLTheoremA.S11.y10xD_glbConj_le hx₂C hEs₀C, ?_, isElemAbelian_GLBConj x₂ hEs₀el,
       ?_, ?_⟩
     · rw [barX_gLBConj_of_mem p hx₂ Es₀, hEs₀bar]
-    · rw [card_gLBConj, hEs₀card]
-    · refine ⟨le_top, hE, hEc, le_top, isElemAbelian_gLBConj x₂ hEs₀el, ?_, ?_⟩
-      · rw [card_gLBConj, hEs₀card]
+    · rw [Lemma1112b.card_glbConj, hEs₀card]
+    · refine ⟨le_top, hE, hEc, le_top, isElemAbelian_GLBConj x₂ hEs₀el, ?_, ?_⟩
+      · rw [Lemma1112b.card_glbConj, hEs₀card]
         exact hEsc
       · refine Or.inr ⟨GLBConj x₁ U₀, Vt, hUtE, hVtE, ?_, hr, ?_⟩
-        · exact le_centralizer_of_forall fun e he w hw => hx₁c e he w hw
-        · exact le_centralizer_of_forall fun v hv w hw => hx₂c v hv w hw
+        · exact le_centralizer_of_comm fun e he w hw => hx₁c e he w hw
+        · exact le_centralizer_of_comm fun v hv w hw => hx₂c v hv w hw
 
 end Connected
 
@@ -663,32 +613,17 @@ theorem pRank_eq_of_card {p : ℕ} [hp : Fact p.Prime] {E : Subgroup G} {k : ℕ
     exact (Nat.pow_le_pow_iff_right hp.out.one_lt).1 hle
   · exact CFSG.SectionRank.le_pRank hp.out.one_lt le_rfl hE hk
 
-theorem normalizer_le_glbCore {p : ℕ} {Q P : Subgroup G} (hQP : Q ≤ P)
-    (hQ : 2 ≤ CFSG.Open.pRank p Q) : Subgroup.normalizer (Q : Set G) ≤ GLBCore p 2 P := by
-  unfold GLBCore
-  exact le_sSup ⟨Q, hQP, hQ, rfl⟩
-
 theorem inf_O_eq_bot {p : ℕ} [hp : Fact p.Prime] {C S : Subgroup G} (hS : IsPGroup p S) :
     S ⊓ GLAPPrimeCoreOf p C = ⊥ := by
   obtain ⟨k, hk⟩ := hS.exists_card_eq
   have hcop : Nat.Coprime (Nat.card S) (Nat.card (GLAPPrimeCoreOf p C)) := by
     rw [hk]
-    exact Nat.Coprime.pow_left k (sec11_glaPPrimeCoreOf_coprime C)
+    exact Nat.Coprime.pow_left k (HardMathSupport.Solomon.UniquenessMaximal.coprime_card_glaPPrimeCoreOf C)
   exact (Subgroup.disjoint_of_coprime_natCard hcop).eq_bot
 
 end SmallFacts
 
 section QuotientFacts
-
-theorem isoInvariant_isCatalogGroup :
-    CFSG.KCore.IsoInvariant (@CFSG.Open.IsCatalogGroup) := by
-  intro X Y _ _ e h
-  obtain ⟨i, ⟨f⟩⟩ := h
-  exact ⟨i, ⟨e.trans f⟩⟩
-
-theorem isKGroup_barX_quotient {G : Type} [Group G] [Finite G] {p : ℕ} {C : Subgroup G}
-    (hC : CFSG.Open.IsKGroup ↥C) : CFSG.Open.IsKGroup (↥C ⧸ GLAPPrimeCore p ↥C) :=
-  CFSG.KCore.KGroupNonab.quotient isoInvariant_isCatalogGroup hC (GLAPPrimeCore p ↥C)
 
 theorem isKHat_of_component {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsKGroup Y)
     {K : Subgroup Y} (hK : IsComponentOf K ⊤) :
@@ -744,7 +679,7 @@ theorem coprime_card_glaPPrimeCore {G : Type} [Group G] [Finite G] {p : ℕ} [Fa
     unfold GLAPPrimeCoreOf
     rw [Subgroup.card_map_of_injective C.subtype_injective]
   rw [h1]
-  exact sec11_glaPPrimeCoreOf_coprime C
+  exact HardMathSupport.Solomon.UniquenessMaximal.coprime_card_glaPPrimeCoreOf C
 
 theorem glaPComponent_barX_top {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {C K : Subgroup G} (hK : GLAPComponent p C K) :
@@ -773,7 +708,7 @@ theorem barX_inf_eq {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) {C 
     refine ⟨e, Subgroup.mem_subgroupOf.2 (Subgroup.mem_inf.2 ⟨Subgroup.mem_subgroupOf.1 he, ?_⟩), rfl⟩
     rw [hea']
     exact Subgroup.mem_subgroupOf.1 ha
-  · exact le_inf (barX_mono inf_le_left) (barX_mono inf_le_right)
+  · exact le_inf (Lemma129.barX_mono129 inf_le_left) (Lemma129.barX_mono129 inf_le_right)
 
 end QuotientFacts
 
@@ -830,12 +765,12 @@ theorem centralizer_bar_eq {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact 
       rw [hcomm']
       group
     have hVp : ¬ p ∣ Nat.card ↥(GLAPPrimeCoreOf p C) :=
-      (Nat.Prime.coprime_iff_not_dvd hp.out).1 (sec11_glaPPrimeCoreOf_coprime C)
+      (Nat.Prime.coprime_iff_not_dvd hp.out).1 (HardMathSupport.Solomon.UniquenessMaximal.coprime_card_glaPPrimeCoreOf C)
     obtain ⟨v, hv, hcv⟩ := exists_mul_mem_centralizer (p := p) (d := a) (x := c)
       (V := GLAPPrimeCoreOf p C) ha hVp
       (sec11_le_normalizer_glaPPrimeCoreOf (p := p) C haC)
       (sec11_le_normalizer_glaPPrimeCoreOf (p := p) C hcC) hx
-    have hcvC : c * v ∈ C := C.mul_mem hcC (sec11_glaPPrimeCoreOf_le C hv)
+    have hcvC : c * v ∈ C := C.mul_mem hcC (HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le C hv)
     refine ⟨⟨c * v, hcvC⟩, Subgroup.mem_subgroupOf.2 hcv, ?_⟩
     show QuotientGroup.mk' (GLAPPrimeCore p ↥C) (⟨c * v, hcvC⟩ : ↥C) =
       QuotientGroup.mk' (GLAPPrimeCore p ↥C) (⟨c, hcC⟩ : ↥C)
@@ -869,7 +804,7 @@ theorem glbCore_barX_le {p : ℕ} [hp : Fact p.Prime] {C B M' : Subgroup G} (k :
   have hEC : E ≤ C := hEB.trans hBC
   rw [← hEQ]
   refine (normalizer_barX_le hp.out hEp hEC).trans ?_
-  refine barX_mono (fun y hy => ?_)
+  refine Lemma129.barX_mono129 (fun y hy => ?_)
   exact hnorm E hEB (by rw [hEr]; exact hQk) hy
 
 omit [Finite G] in
@@ -912,7 +847,7 @@ omit [Finite G] in
 theorem isElemAbelian_zpowers_of_mem {p : ℕ} {A : Subgroup G} {a : G}
     (hA : CFSG.Open.IsElemAbelian p A) (ha : a ∈ A) :
     CFSG.Open.IsElemAbelian p (Subgroup.zpowers a) :=
-  isElemAbelian_mono hA (Subgroup.zpowers_le.2 ha)
+  RankFourTheoremC.crossRank_isElemAbelian_of_le hA (Subgroup.zpowers_le.2 ha)
 
 theorem barX_cg2_le_glaDelta {p : ℕ} [hp : Fact p.Prime] {e a : G}
     (haC : a ∈ Subgroup.centralizer ({e} : Set G)) (ha : IsPGroup p (Subgroup.zpowers a))
@@ -928,23 +863,23 @@ theorem barX_cg2_le_glaDelta {p : ℕ} [hp : Fact p.Prime] {e a : G}
     Subgroup.centralizer_le (Set.singleton_subset_iff.2 (Set.mem_insert _ _))
   have hC2a : Subgroup.centralizer ({e, a} : Set G) ≤ Subgroup.centralizer ({a} : Set G) :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.2 (Set.mem_insert_of_mem _ rfl))
-  have hX₀C : X₀ ≤ C := (sec11_glaPPrimeCoreOf_le _).trans hC2
+  have hX₀C : X₀ ≤ C := (HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le _).trans hC2
   have hX₀a : X₀ ≤ Subgroup.centralizer ({a} : Set G) :=
-    (sec11_glaPPrimeCoreOf_le _).trans hC2a
+    (HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le _).trans hC2a
   set g := QuotientGroup.mk' (GLAPPrimeCore p ↥C) (⟨a, haC⟩ : ↥C) with hgdef
   have hg : g ^ p = 1 := by
     rw [hgdef, ← map_pow, show (⟨a, haC⟩ : ↥C) ^ p = 1 from Subtype.ext (by simpa using hord),
       map_one]
   have hsub : barX p C X₀ ≤ Subgroup.centralizer ({g} : Set (↥C ⧸ GLAPPrimeCore p ↥C)) := by
     rw [hgdef, centralizer_bar_eq haC ha]
-    exact barX_mono hX₀a
+    exact Lemma129.barX_mono129 hX₀a
   have hcop : Nat.Coprime p (Nat.card (barX p C X₀)) := by
     have h1 := Subgroup.card_map_dvd (H := X₀.subgroupOf C)
       (QuotientGroup.mk' (GLAPPrimeCore p ↥C))
     have h2 : Nat.card (X₀.subgroupOf C) = Nat.card X₀ :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX₀C).toEquiv
     rw [h2] at h1
-    exact Nat.Coprime.coprime_dvd_right h1 (sec11_glaPPrimeCoreOf_coprime _)
+    exact Nat.Coprime.coprime_dvd_right h1 (HardMathSupport.Solomon.UniquenessMaximal.coprime_card_glaPPrimeCoreOf _)
   unfold GLADelta
   refine le_iInf fun d => le_iInf fun hd => le_iInf fun hd1 => ?_
   rw [centralizer_eq_of_mem_zpowers hg hd hd1]
@@ -1017,19 +952,19 @@ theorem prop112_of_inputs (hI273 : Input27_3) (hI1913 : Input19_1_3Gen)
   obtain ⟨hEsc, hAsc⟩ := lemma104_ii_holds h.toSec10Fails h.pair
   have hEel : CFSG.Open.IsElemAbelian p E := hEsc.2.1
   have hAel : CFSG.Open.IsElemAbelian p A := hAsc.2.1
-  have hEp : IsPGroup p E := isPGroup_of_isElemAbelian' hEel
-  have hAp : IsPGroup p A := isPGroup_of_isElemAbelian' hAel
+  have hEp : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel
+  have hAp : IsPGroup p A := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel
   have hEAp4 : IsPGroup p ↥(E ⊔ A) := lemma104_i_holds h.toSec10Fails h.pair
   have heE : e ∈ E := (Subgroup.mem_inf.1 he).1
   have heA : e ∈ A := (Subgroup.mem_inf.1 he).2
   have hEC : E ≤ Cg e := fun x hx =>
     Subgroup.mem_centralizer_iff.2 fun g hg => by
       rw [Set.mem_singleton_iff.1 hg]
-      exact elemAbelian_comm hEel heE hx
+      exact StandardType.a8nr_comm_of_mem hEel heE hx
   have hAC : A ≤ Cg e := fun x hx =>
     Subgroup.mem_centralizer_iff.2 fun g hg => by
       rw [Set.mem_singleton_iff.1 hg]
-      exact elemAbelian_comm hAel heA hx
+      exact StandardType.a8nr_comm_of_mem hAel heA hx
   have hGz : Subgroup.center G = ⊥ := by
     rcases Subgroup.Normal.eq_bot_or_eq_top (Subgroup.center G) with h1 | h1
     · exact h1
@@ -1063,7 +998,7 @@ theorem prop112_of_inputs (hI273 : Input27_3) (hI1913 : Input19_1_3Gen)
   have hĒel : CFSG.Open.IsElemAbelian p (barX p (Cg e) E) := isElemAbelian_barX hEel
   have hĀel : CFSG.Open.IsElemAbelian p (barX p (Cg e) A) := isElemAbelian_barX hAel
   have hEAbar : barX p (Cg e) E ⊔ barX p (Cg e) A ≤ barX p (Cg e) (E ⊔ A) :=
-    sup_le (barX_mono le_sup_left) (barX_mono le_sup_right)
+    sup_le (Lemma129.barX_mono129 le_sup_left) (Lemma129.barX_mono129 le_sup_right)
   have hEAp' : IsPGroup p ↥(barX p (Cg e) E ⊔ barX p (Cg e) A) :=
     (isPGroup_barX_of_le (sup_le hEC hAC) hEAp4).to_le hEAbar
   have hEinfp : IsPGroup p ↥(E ⊓ A) := hEp.to_le inf_le_left
@@ -1109,7 +1044,7 @@ theorem prop112_of_inputs (hI273 : Input27_3) (hI1913 : Input19_1_3Gen)
   have haC : a ∈ Cg e := hAC ha
   have hord : a ^ p = 1 := hAel.2 a ha
   have ha_pg : IsPGroup p (Subgroup.zpowers a) :=
-    isPGroup_of_isElemAbelian' (isElemAbelian_zpowers_of_mem hAel ha)
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (isElemAbelian_zpowers_of_mem hAel ha)
   rcases hdisj with ⟨Es, hEsSC, hEsrank, hEsConn, hKEs⟩ | hdisj
   ·
     obtain ⟨Ets, hEtsC, hEtsbar, hEtsel, hEtscard, hEtsConn⟩ :=
@@ -1120,17 +1055,17 @@ theorem prop112_of_inputs (hI273 : Input27_3) (hI1913 : Input19_1_3Gen)
       (by rw [hrank]; exact isKConnectedIn_symm' hEH)
     have hHM : GLBCore p 2 H ≤ M := hHD.2.clause_d
     have hKM : K ≤ M := by
-      refine le_of_barX_le_glbCore hp 2 (isPGroup_of_isElemAbelian' hEtsel) hEtsC hK.1 ?_ hO ?_
+      refine le_of_barX_le_glbCore hp 2 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEtsel) hEtsC hK.1 ?_ hO ?_
       · intro E' hE' hr'
         exact (normalizer_le_glbCore (hE'.trans hEtsH) hr').trans hHM
       · rw [hEtsbar]
         exact hKEs
-    exact hnotcov (barX_mono (le_inf hKM hK.1))
+    exact hnotcov (Lemma129.barX_mono129 (le_inf hKM hK.1))
   rcases hdisj with hEAconn | hdisj
   ·
     obtain ⟨Ets, hEtsC, hEtsbar, hEtsel, hEtscard, hEtsConn⟩ :=
       kconn_lift (C := Cg e) hEC rfl hEel hEAconn
-    have hEtsp : IsPGroup p Ets := isPGroup_of_isElemAbelian' hEtsel
+    have hEtsp : IsPGroup p Ets := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEtsel
     obtain ⟨y, hyO, hyconj⟩ := exists_conj_of_barX_eq hAC hEtsC hAp hEtsp hEtsbar.symm
     have hEtsSC : IsSCp p ⊤ Ets := by
       rw [← hyconj]
@@ -1154,8 +1089,8 @@ theorem prop112_of_inputs (hI273 : Input27_3) (hI1913 : Input19_1_3Gen)
       hmmy
     have hconjbar : barX p (Cg e) (GLBConj (mm : G) E) = barX p (Cg e) A := by
       rw [barX_gLBConj_mem mm.2 hEC, hmmy', hyconj]
-    obtain ⟨x, hxO, hxconj⟩ := exists_conj_of_barX_eq hAC (gLBConj_le_of_mem mm.2 hEC) hAp
-      (isPGroup_of_isElemAbelian' (isElemAbelian_gLBConj _ hEel)) hconjbar.symm
+    obtain ⟨x, hxO, hxconj⟩ := exists_conj_of_barX_eq hAC (GLTheoremA.S11.y10xD_glbConj_le mm.2 hEC) hAp
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian (isElemAbelian_GLBConj _ hEel)) hconjbar.symm
     have hAeq : GLBConj ((mm : G) * x⁻¹) E = A := by
       calc GLBConj ((mm : G) * x⁻¹) E = GLBConj x⁻¹ (GLBConj (mm : G) E) :=
             (gLBConj_gLBConj _ _ _).symm
@@ -1201,7 +1136,7 @@ theorem prop112_of_inputs (hI273 : Input27_3) (hI1913 : Input19_1_3Gen)
       Subgroup.zpowers_le.2 (Subgroup.mem_map.2 ⟨⟨a, haC⟩, Subgroup.mem_subgroupOf.2 ha, rfl⟩)
     have hDel : CFSG.Open.IsElemAbelian p (Subgroup.zpowers (QuotientGroup.mk'
         (GLAPPrimeCore p ↥(Cg e)) (⟨a, haC⟩ : ↥(Cg e)))) :=
-      isElemAbelian_mono (isElemAbelian_barX (C := Cg e) hAel) hDle
+      RankFourTheoremC.crossRank_isElemAbelian_of_le (isElemAbelian_barX (C := Cg e) hAel) hDle
     have hDcard : Nat.card (Subgroup.zpowers (QuotientGroup.mk'
         (GLAPPrimeCore p ↥(Cg e)) (⟨a, haC⟩ : ↥(Cg e)))) = p ^ 1 := by
       rw [pow_one, Nat.card_zpowers, orderOf_eq_prime hgpow hgne]

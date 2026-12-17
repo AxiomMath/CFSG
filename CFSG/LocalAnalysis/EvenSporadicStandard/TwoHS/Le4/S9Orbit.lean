@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9E1
-public import Certificates.Certificate26752
+import Certificates.Kernel.HS3850.S9OrbitFacts
 
 public section
 
@@ -193,7 +193,7 @@ section Final
 
 theorem exists_orbit_list : ∃ l : List (Finset (Fin 3850)), l.length = 4125 ∧ l.Nodup ∧
     ∀ s ∈ l, ∃ g : ↥hsP, g • fsOf sigmaPts = s := by
-  have hok := Certificates.certificate26752
+  have hok := KD.HS3850.S9.orbitOK_true
   unfold orbitOK at hok
   cases hsets : orbitSets with
   | none =>

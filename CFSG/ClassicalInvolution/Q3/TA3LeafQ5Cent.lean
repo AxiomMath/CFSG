@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreQuot
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -76,25 +77,6 @@ theorem noOddNormal_of_equiv_sl2 {H : Subgroup G} {F : Type} [Field F] [Finite F
 
 namespace Q5Cent
 
-theorem sup_le_normalizer {K L : Subgroup G} (hKL : ∀ a ∈ K, ∀ b ∈ L, a * b = b * a) :
-    K ⊔ L ≤ Subgroup.normalizer (K : Set G) := by
-  refine sup_le Subgroup.le_normalizer fun y hy => ?_
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have hcx : ∀ z ∈ K, y * z * y⁻¹ = z := fun z hz => by
-    rw [← hKL z hz y hy, mul_inv_cancel_right]
-  constructor
-  · intro hx
-    rwa [hcx x hx]
-  · intro hx
-    have hz := hKL _ hx y hy
-    have h1 : x = y * x * y⁻¹ := by
-      calc x = y⁻¹ * ((y * x * y⁻¹) * y) := by group
-        _ = y⁻¹ * (y * (y * x * y⁻¹)) := by rw [hz]
-        _ = y * x * y⁻¹ := by group
-    rw [h1]
-    exact hx
-
 theorem commute_of_noOddNormal {K L M : Subgroup G} (hKL : ∀ a ∈ K, ∀ b ∈ L, a * b = b * a)
     (hK : NoOddNormal K) (hMH : M ≤ K ⊔ L) (hMn : (M.subgroupOf (K ⊔ L)).Normal)
     (hMo : Odd (Nat.card M)) {m a : G} (hm : m ∈ M) (ha : a ∈ K) : m * a = a * m := by
@@ -116,7 +98,7 @@ theorem commute_of_noOddNormal {K L M : Subgroup G} (hKL : ∀ a ∈ K, ∀ b �
       refine Subgroup.mul_mem _ hm ?_
       rw [← mul_assoc]
       exact hconjM _ haH _ (Subgroup.inv_mem _ hm)
-    · have hmN := sup_le_normalizer hKL (hMH hm)
+    · have hmN := le_normalizer_sup_of_commuting hKL (hMH hm)
       exact Subgroup.mul_mem _ ((Subgroup.mem_normalizer_iff.mp hmN a).mp ha)
         (Subgroup.inv_mem _ ha)
   rw [hbot, Subgroup.mem_bot] at hc

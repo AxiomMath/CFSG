@@ -96,13 +96,6 @@ theorem exists_sylow_central_pair_aux4 {P A : Subgroup X} (hP : IsPGroup 3 P) (h
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
   exact Commute.zpow_left (hbc y hy) n
 
-omit [Finite X] in
-theorem exists_sylow_central_pair_aux5 {H : Subgroup X} (hH : Nat.card H = 3) {x : X}
-    (hx : x ∈ H) : x ^ 3 = 1 := by
-  have h := pow_card_eq_one' (G := ↥H) (x := (⟨x, hx⟩ : ↥H))
-  rw [hH] at h
-  simpa using congrArg Subtype.val h
-
 end Row28SylowPair
 
 end CFSG.LocalAnalysis.RankThreeUC.S15

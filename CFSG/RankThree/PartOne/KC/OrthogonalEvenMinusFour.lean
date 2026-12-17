@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusFourDefs
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -44,28 +45,6 @@ theorem algebraMap_hermFourForm (X : hermFourSpace D.σ) :
 
 section SL2
 
-theorem sl2_center_eq_bot {F : Type} [Field F] [CharP F 2] : Subgroup.center SL(2, F) = ⊥ := by
-  refine eq_bot_iff.mpr fun A hA => ?_
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have h5 : (r - 1) ^ 2 = 0 := by linear_combination hr + (1 - r) * h2
-  have hr1 : r = 1 := sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h5)
-  subst hr1
-  rw [Subgroup.mem_bot]
-  ext i j
-  have := congrFun (congrFun hrA i) j
-  simpa [Matrix.scalar_apply, Matrix.one_apply] using this.symm
-
-theorem sl2_isSimpleGroup {F : Type} [Field F] [CharP F 2] (h4 : 4 ≤ Nat.card F) :
-    IsSimpleGroup SL(2, F) := by
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
-  have e : SL(2, F) ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F :=
-    QuotientGroup.quotientBot.symm.trans
-      (QuotientGroup.quotientMulEquivOfEq sl2_center_eq_bot.symm)
-  exact e.isSimpleGroup
-
 theorem sl2_isPerfect {F : Type} [Field F] (h4 : 4 ≤ Nat.card F) : Group.IsPerfect SL(2, F) := by
   have : Finite F := Nat.finite_of_card_ne_zero (by omega)
   have : Fintype F := Fintype.ofFinite F
@@ -73,22 +52,6 @@ theorem sl2_isPerfect {F : Type} [Field F] (h4 : 4 ≤ Nat.card F) : Group.IsPer
   obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset F)) (n := 4)
     (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h4)
   exact ⟨s, hs⟩
-
-theorem card_sl2 {F : Type} [Field F] [Finite F] :
-    Nat.card SL(2, F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, ← Nat.card_eq_fintype_card]
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  set q := Nat.card F with hq
-  have hq1 : 2 ≤ q := by
-    have := Fintype.one_lt_card (α := F)
-    rw [← Nat.card_eq_fintype_card] at this
-    omega
-  have h1 : q ^ 2 - q = q * (q - 1) := by
-    rw [Nat.mul_sub_one, _root_.sq]
-  rw [h1, show (q ^ 2 - 1) * (q * (q - 1)) = q * (q ^ 2 - 1) * (q - 1) by ring,
-    Nat.mul_div_cancel _ (by omega)]
 
 end SL2
 
@@ -143,7 +106,7 @@ theorem hermFourRho_range_le :
 
 theorem hermFourRho_injective (h4 : 4 ≤ Nat.card E) : Function.Injective (hermFourRho D) := by
   have : CharP E 2 := charP_two_of_algebra (K := K)
-  have hS := sl2_isSimpleGroup h4
+  have hS := Quasithin.H.Om4.sl2_isSimple h4
   rw [← MonoidHom.ker_eq_bot_iff]
   rcases hS.eq_bot_or_eq_top_of_normal (hermFourRho D).ker with h | h
   · exact h
@@ -206,13 +169,13 @@ theorem even_minus_four_hermitian_derived_model {K E : Type} [Field K] [Finite K
   have hinj := hermFourRho_injective D hE4
   obtain ⟨hnd, ⟨-, hts⟩, -, -, -, -, hcard1, -⟩ :=
     even_norm_tail_orthogonal_group_order D.finrank_eq D.σ D.σ_ne_one D.N D.algebraMap_N 1
-  have hsimple : IsSimpleGroup SL(2, E) := sl2_isSimpleGroup hE4
+  have hsimple : IsSimpleGroup SL(2, E) := Quasithin.H.Om4.sl2_isSimple hE4
   have hperf : Group.IsPerfect SL(2, E) := sl2_isPerfect hE4
   let e : SL(2, E) ≃* (hermFourRho D).range := MonoidHom.ofInjective hinj
   have hJsimple : IsSimpleGroup (hermFourRho D).range := e.symm.isSimpleGroup
   have hJperf : Group.IsPerfect (hermFourRho D).range := Group.IsPerfect.range (hermFourRho D)
   have hJcard : Nat.card (hermFourRho D).range = Nat.card K ^ 2 * (Nat.card K ^ 4 - 1) := by
-    rw [← Nat.card_congr e.toEquiv, card_sl2, D.card_E, ← pow_mul]
+    rw [← Nat.card_congr e.toEquiv, card_specialLinearGroup_two, D.card_E, ← pow_mul]
   have hOcard : Nat.card (TauCeti.QuadraticMap.orthogonalGroup (hermFourForm D)) =
       2 * (Nat.card K ^ 2 * (Nat.card K ^ 4 - 1)) := by
     rw [← CFSG.Timmesfeld.ClassicalOrders.card_orthogonalGroup_congr (hermFourIsometry D), hcard1,

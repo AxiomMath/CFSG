@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotUniqueGen
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Quasithin.Background.G11Stmts
 public import CFSG.RankThree.PartOne.S11d.OrthSubfieldDickson
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -57,16 +58,12 @@ theorem chevSub (τ : Tag) (K : Type) [Field K] [Finite K] (σ : K ≃+* K) {e :
     rfl
   subst hΓ'
   refine ⟨fixedFieldImage τ σ, fixedFieldImage_le, commutator_entrywise_le τ σ, ?_, ?_⟩
-  · obtain ⟨-, hdq⟩ := fixedFieldImage_index_dvd_card (τ := τ) σ
+  · obtain ⟨-, hdq⟩ := LieType.Chevalley.fixedFieldImage_index_dvd_and_card_units (τ := τ) σ
     refine Odd.of_dvd_nat ?_ hdq
     rw [he]
     exact (Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.2 ⟨even_two, by omega⟩) odd_one).pow
   · exact ⟨(fixedFieldImageEquiv (τ := τ) σ).symm.trans
       (MulEquiv.subgroupCongr (chevH_false_eq_adjointGroup (fixSubfield σ) τ).symm)⟩
-
-theorem nonempty_equiv_centerQuot {G : Type*} [Group G] (h : Subgroup.center G = ⊥) :
-    Nonempty (G ≃* G ⧸ Subgroup.center G) :=
-  ⟨(QuotientGroup.quotientBot).symm.trans (QuotientGroup.quotientMulEquivOfEq h.symm)⟩
 
 theorem subBody_chevalley {τ : Tag}
     (hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {m : ℕ} (hm : 1 ≤ m) {K : Type}

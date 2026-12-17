@@ -1,21 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQMinusLat
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.StandardType
-
-private lemma c2slomqmtv_coprime {f : ℕ} (hf : 1 ≤ f) : (2 ^ f - 1).Coprime (2 ^ f + 1) := by
-  have heven : Even (2 ^ f : ℕ) := (even_two : Even (2 : ℕ)).pow_of_ne_zero (by omega)
-  have hodd : Odd (2 ^ f - 1) := Nat.Even.sub_odd Nat.one_le_two_pow heven odd_one
-  have hsplit : 2 ^ f + 1 = (2 ^ f - 1) + 2 := by
-    have := Nat.one_le_two_pow (n := f)
-    omega
-  rw [hsplit, Nat.coprime_self_add_right]
-  exact hodd.coprime_two_right
 
 private lemma c2slomqmtv_prod_eq_neg_one {l : ℕ} {s : Fin l → ℤ} (hs : SpIsSign s)
     (hodd : Odd (Finset.univ.filter fun a => s a = -1).card) : ∏ a, s a = -1 := by
@@ -25,9 +18,6 @@ private lemma c2slomqmtv_prod_eq_neg_one {l : ℕ} {s : Fin l → ℤ} (hs : SpI
     rcases hs a with h | h <;> simp [h]
   rw [h1, ← Finset.prod_filter, Finset.prod_const]
   exact hodd.neg_one_pow
-
-private lemma c2slomqmtv_one_symm_apply {l : ℕ} (b : Fin l) :
-    ((1 : Equiv.Perm (Fin l)).symm) b = b := rfl
 
 private lemma c2slomqmtv_triv_fst {l m h j : ℕ} (hl : 1 ≤ l) :
     (omqMinusTriv l m h j hl).1 ⟨0, by omega⟩ = -(j : ZMod m) := by
@@ -193,7 +183,7 @@ theorem omq_minus_exists_trivial_weights {f : ℕ} (hf : 2 ≤ f) {l : ℕ} (hl 
   have hmh15 : 15 ≤ m * h := by nlinarith
   have hc : m.Coprime h := by
     rw [hm, hh]
-    exact c2slomqmtv_coprime (by omega : 1 ≤ f)
+    exact uc22pwsu3_coprime_two_pow (by omega : 1 ≤ f)
   rcases hsh with hA | hC
   · obtain ⟨_, _, _, hπ1⟩ := hA
     refine ⟨c2slomqmtv_J m, ?_, ?_, ?_⟩

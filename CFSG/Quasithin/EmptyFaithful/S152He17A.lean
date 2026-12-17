@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He10E
 public import CFSG.Quasithin.EmptyFaithful.S152He16C
+import CFSG.Shared.Quasithin.Background.B6Sections
 
 public section
 
@@ -19,25 +20,10 @@ theorem isQuasisimple_quot {H L : Subgroup G} (hL : L ∈ cComp H)
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hq
 
 omit [Finite G] in
-theorem mem_oTwoZIn_iff {L : Subgroup G} {z : G} :
-    z ∈ oTwoZIn L ↔ z ∈ L ∧ ∀ l ∈ L, z * l * z⁻¹ * l⁻¹ ∈ pCoreOf 2 L := by
-  unfold oTwoZIn
-  rw [mem_preimageModTwoCore]
-  constructor
-  · rintro ⟨hz, hcen⟩
-    refine ⟨hz, fun l hl => ?_⟩
-    have := Subgroup.mem_center_iff.mp hcen (QuotientGroup.mk ⟨l, hl⟩)
-    exact (mk_commute_iff' ⟨z, hz⟩ ⟨l, hl⟩).mp this.symm
-  · rintro ⟨hz, h⟩
-    refine ⟨hz, Subgroup.mem_center_iff.mpr fun u => ?_⟩
-    obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective u
-    exact ((mk_commute_iff' ⟨z, hz⟩ l).mpr (h l l.2)).symm
-
-omit [Finite G] in
 theorem conj_mem_oTwoZIn {L : Subgroup G} {g z : G} (hg : g ∈ Subgroup.normalizer (L : Set G))
     (hz : z ∈ oTwoZIn L) : g * z * g⁻¹ ∈ oTwoZIn L := by
-  obtain ⟨hzL, h⟩ := mem_oTwoZIn_iff.mp hz
-  refine mem_oTwoZIn_iff.mpr ⟨(Subgroup.mem_normalizer_iff.mp hg z).mp hzL, fun l hl => ?_⟩
+  obtain ⟨hzL, h⟩ := SmithC27.mem_oTwoZIn_iff.mp hz
+  refine SmithC27.mem_oTwoZIn_iff.mpr ⟨(Subgroup.mem_normalizer_iff.mp hg z).mp hzL, fun l hl => ?_⟩
   have hl' : g⁻¹ * l * g ∈ L := by
     have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) l).mp hl
     simpa using this
@@ -70,8 +56,8 @@ theorem commutator_le_of_le_O2_oTwoZ {G₀ L R Y : Subgroup G} (hLG : L ≤ G₀
   intro y hy l hl
   have hy' : y ∈ oTwoZIn L ⊔ O := by rw [sup_comm]; exact hY hy
   obtain ⟨z, hz, o, ho, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hZN).1 hy'
-  have hzL : z ∈ L := (mem_oTwoZIn_iff.mp hz).1
-  have h1 : z * l * z⁻¹ * l⁻¹ ∈ pCoreOf 2 L := (mem_oTwoZIn_iff.mp hz).2 l hl
+  have hzL : z ∈ L := (SmithC27.mem_oTwoZIn_iff.mp hz).1
+  have h1 : z * l * z⁻¹ * l⁻¹ ∈ pCoreOf 2 L := (SmithC27.mem_oTwoZIn_iff.mp hz).2 l hl
   have h2 : o * l * o⁻¹ * l⁻¹ ∈ pCoreOf 2 L := by
     have hLN : L ≤ Subgroup.normalizer ((O ⊓ L : Subgroup G) : Set G) := fun g hg =>
       Subgroup.inf_normalizer_le_normalizer_inf ⟨hON (Subgroup.mem_sup_left hg),
@@ -110,7 +96,7 @@ theorem exists_five_element (hC27 : ASC27Statement G) {T Mc M H K₁ K₂ : Subg
   have hRN : R ≤ Subgroup.normalizer (Lc : Set G) := hRG.trans hNG
   obtain ⟨⟨-, h12, -⟩, -, -⟩ := hC27 (g0Of T Mc M K₁) R (M ⊓ g0Of T Mc M K₁) Lc V tail.hyp tail.comp
     (isQuasisimple_quot tail.comp hq)
-    (CFSG.Quasithin.CT.CharTwo.of_normal tail.charTwo hLG tail.normal) tail.not_le hRN rfl
+    (CharTwo.of_normal tail.charTwo hLG tail.normal) tail.not_le hRN rfl
   have hYC : yOf152 T Mc M ≤ (Lc ⊔ R) ⊓ Subgroup.centralizer (V : Set G) := by
     rw [yOf152_eq_oTwoUpper T Mc M]
     refine (Subgroup.closure_le _).mpr fun y hy => ?_

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.AutCenterIb
 import CFSG.HardMathSupport.Curtis.Coordinator.AutCenterIbPerfect
 import CFSG.HardMathSupport.Curtis.Proving.CommutatorCentreThreePart
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsII
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -57,7 +58,7 @@ theorem citedBlockAutCenterFF_of_sl3 (hShort : ShortBlockCommutatorCentre)
     have : Group.IsPerfect ↥(barM M L) := Group.isPerfect_def.mpr hL.component.2.2.1
     have : Nontrivial (↥(barM M L) ⧸ Subgroup.center ↥(barM M L)) :=
       hL.component.2.2.2.toNontrivial
-    have hn5 := five_le_of_isPerfect_mulEquiv_alternatingGroup e
+    have hn5 := five_le_of_perfect_mulEquiv_alternatingGroup e
     have h9A : 9 ∣ Nat.card (↥(barM M L) ⧸ Subgroup.center ↥(barM M L)) := by
       rw [Nat.card_congr e.toEquiv]
       exact nine_dvd_card_alternatingGroup (by omega)
@@ -70,7 +71,7 @@ theorem citedBlockAutCenterFF_of_sl3 (hShort : ShortBlockCommutatorCentre)
     have : Nontrivial ↥(barM M L) := by
       have := hL.component.2.2.2.toNontrivial
       exact (QuotientGroup.mk'_surjective (Subgroup.center ↥(barM M L))).nontrivial
-    have hn5 := five_le_of_isPerfect_mulEquiv_alternatingGroup e
+    have hn5 := five_le_of_perfect_mulEquiv_alternatingGroup e
     have h9L : 9 ∣ Nat.card ↥(barM M L) := by
       rw [Nat.card_congr e.toEquiv]
       exact nine_dvd_card_alternatingGroup (by omega)

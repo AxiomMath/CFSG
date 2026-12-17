@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.StandardType.GGTwE6KGLPlainOrderCard
 import CFSG.LocalAnalysis.StandardType.GGTwE6KGLPlainOrderPSU
 import CFSG.LocalAnalysis.StandardType.Marking
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Shared.LocalAnalysis.SeitzReduction.F4PilotCatTypeDet
+import CFSG.Shared.Open.Defs_3
 
 public section
 
@@ -55,7 +57,7 @@ private theorem finite_card_lt_plainOrd {R : Type} {g x : ℕ} (hg : 1 ≤ g)
 theorem not_largeEvenMarking_twA_five_of_card_lt {R : Type} [Group R] [Finite R] {g : ℕ}
     (hR : Nat.card R < CFSG.Open.ordTwistedA 5 (2 ^ g)) (J : Subgroup R) {n : ℕ} (hgn : g ∣ n) :
     ¬ LargeEvenMarking ↥J (fun lab' _ _ _ _ _ => lab' = ⟨.twA, 5, n⟩) := fun hmark => by
-  obtain ⟨hn, hdvd⟩ := ordTwistedA_five_dvd_card_of_twA_marking hmark
+  obtain ⟨hn, hdvd⟩ := ordTwistedA_five_dvd_card_of_marking hmark
   have h1 := Nat.le_of_dvd Nat.card_pos hdvd
   have h2 := ordTwistedA_five_two_pow_le_of_dvd hn hgn
   omega

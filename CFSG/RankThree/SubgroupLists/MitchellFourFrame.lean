@@ -106,7 +106,7 @@ theorem false_of_frame_signs [Finite K'] {p : ℕ} [Fact p.Prime]
       Matrix V₄ V₄ K)) = -1)
     (hcm : minusBlock (frameMat φ k ((x ^ 2 * y ^ 2 * (x ^ 2)⁻¹ * (y ^ 2)⁻¹ : GL V₄ K) :
       Matrix V₄ V₄ K)) = 1) : False := by
-  have h2 : (2 : K') ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : K') ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   have hkσ : k * swapGL ∈ StatedSp 2 K' := mul_mem hk swapGL_mem
   have hvσ := frameMat_swap_of φ k hv
   have hsσ : -s ≠ 0 := neg_ne_zero.mpr hs
@@ -178,7 +178,7 @@ theorem sq_mul_sq_of_nonisotropic [Finite K] {p : ℕ} [Fact p.Prime]
     (hy4 : y ^ 4 = -1) :
     x ^ 2 * y ^ 2 = y ^ 2 * x ^ 2 ∨ x ^ 2 * y ^ 2 = -(y ^ 2 * x ^ 2) := by
   obtain ⟨K', iF, iFin, iCh, φ, k, s, hk, hs, hv⟩ := exists_frame hp2 hvM hQv
-  have h2 : (2 : K') ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : K') ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   have hkσ : k * swapGL ∈ StatedSp 2 K' := mul_mem hk swapGL_mem
   have hvσ := frameMat_swap_of φ k hv
   have hsσ : -s ≠ 0 := neg_ne_zero.mpr hs

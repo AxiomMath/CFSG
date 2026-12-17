@@ -14,24 +14,6 @@ open Subgroup CFSG.RankThree.PartTwo.Sec4 CFSG.Open CFSG.AGLEmbedding Matrix
   CFSG.ComponentClassification.CatalogueBHigherLinearAction
 open scoped commutatorElement
 
-theorem normal_eq_top_or_le_center' {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hcomm : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top
-        (H := Subgroup.center Q) hsup
-    exact eq_top_iff.mpr (hp ▸ hcomm)
-
 theorem aschbacherSolvableCore_eq_bot_of_mulEquiv {L : Type*} [Group L] [Finite L]
     (hq : CFSG.Open.IsQuasisimple L) {F : Type*} [Field F]
     (φ : L ≃* SpecialLinearGroup (Fin 3) F) :
@@ -39,7 +21,7 @@ theorem aschbacherSolvableCore_eq_bot_of_mulEquiv {L : Type*} [Group L] [Finite 
   obtain ⟨hsol, -, h3, -⟩ :=
     CFSG.RankThree.LocalRank.solvable_prime_complement_core_characterization (H := L)
       Nat.prime_three
-  rcases normal_eq_top_or_le_center' hq
+  rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hq
       (CFSG.RankThree.LocalRank.aschbacherSolvableCore_normal 3 L) with h | h
   · exfalso
     rw [h] at hsol

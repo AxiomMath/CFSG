@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979W3.CaseD.PermTables
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.SmallOmegaSix
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -70,34 +71,6 @@ theorem cycleType_s1 : (swap (0 : Fin 8) 1).cycleType = Multiset.replicate 1 2 :
   rw [Multiset.replicate_one]
   exact isSwap_iff_cycleType.mp (swap_isSwap_iff.mpr (by decide))
 
-theorem cycleType_s2 : (swap (0 : Fin 8) 1 * swap 2 3).cycleType = Multiset.replicate 2 2 := by
-  have h := cycleType_swap_mul_swap_of_nodup (α := Fin 8) (x := 0) (y := 1) (z := 2) (t := 3)
-    (by decide)
-  simpa using h
-
-theorem cycleType_s3 :
-    (swap (0 : Fin 8) 1 * swap 2 3 * swap 4 5).cycleType = Multiset.replicate 3 2 := by
-  have hd : Disjoint (swap (0 : Fin 8) 1 * swap 2 3) (swap 4 5) :=
-    Disjoint.mul_left
-      (disjoint_swap_swap (α := Fin 8) (x := 0) (y := 1) (z := 4) (t := 5) (by decide))
-      (disjoint_swap_swap (α := Fin 8) (x := 2) (y := 3) (z := 4) (t := 5) (by decide))
-  rw [Disjoint.cycleType_mul hd, cycleType_s2,
-    isSwap_iff_cycleType.mp (swap_isSwap_iff.mpr (by decide : (4 : Fin 8) ≠ 5))]
-  rw [← Multiset.replicate_one, ← Multiset.replicate_add]
-
-theorem cycleType_s4 :
-    (swap (0 : Fin 8) 1 * swap 2 3 * swap 4 5 * swap 6 7).cycleType =
-      Multiset.replicate 4 2 := by
-  have hd : Disjoint (swap (0 : Fin 8) 1 * swap 2 3 * swap 4 5) (swap 6 7) :=
-    Disjoint.mul_left
-      (Disjoint.mul_left
-        (disjoint_swap_swap (α := Fin 8) (x := 0) (y := 1) (z := 6) (t := 7) (by decide))
-        (disjoint_swap_swap (α := Fin 8) (x := 2) (y := 3) (z := 6) (t := 7) (by decide)))
-      (disjoint_swap_swap (α := Fin 8) (x := 4) (y := 5) (z := 6) (t := 7) (by decide))
-  rw [Disjoint.cycleType_mul hd, cycleType_s3,
-    isSwap_iff_cycleType.mp (swap_isSwap_iff.mpr (by decide : (6 : Fin 8) ≠ 7))]
-  rw [← Multiset.replicate_one, ← Multiset.replicate_add]
-
 theorem card_commImage_s1 : (commImage (swap (0 : Fin 8) 1)).card ≠ 4 := by
   decide +kernel
 
@@ -122,7 +95,7 @@ theorem isDT_of_commImage {σ : Perm (Fin 8)} (h1 : σ * σ = 1) (h2 : σ ≠ 1)
   have hk4 : k ≤ 4 := by
     have hsum := sum_cycleType σ
     rw [hct', Multiset.sum_replicate, nsmul_eq_mul] at hsum
-    have hle : σ.support.card ≤ 8 := by simpa using Finset.card_le_univ σ.support
+    have hle : σ.supportFinset.card ≤ 8 := by simpa using Finset.card_le_univ σ.supportFinset
     have h2' : σ.cycleType.card * 2 ≤ 8 := hsum.le.trans hle
     rw [hk]; omega
   interval_cases k

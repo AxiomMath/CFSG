@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2TSubB
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -31,7 +32,7 @@ theorem card_H' : Nat.card ↥((N ⊔ Subgroup.zpowers w) ⊔ W) = 6 * Nat.card 
   linarith
 
 theorem relIndex_H' : ((N ⊔ Subgroup.zpowers w) ⊔ W).relIndex H = 2 := by
-  have h1 := card_eq_relIndex_mul d.H'_le_H
+  have h1 := card_eq_relIndex_mul_card d.H'_le_H
   rw [d.card_H, d.card_H'] at h1
   have hpos : 0 < 6 * Nat.card ↥N := by have := Nat.card_pos (α := ↥N); omega
   refine Nat.eq_of_mul_eq_mul_right hpos ?_
@@ -139,7 +140,7 @@ theorem pCoreOf_H' : pCoreOf 2 ((N ⊔ Subgroup.zpowers w) ⊔ W) = N := by
 theorem vertex_H' : Vertex ((N ⊔ Subgroup.zpowers w) ⊔ W) (N ⊔ W) := by
   obtain ⟨ψ, hψ, hker⟩ := d.exists_hom_H'
   have hidx : (N ⊔ W).relIndex ((N ⊔ Subgroup.zpowers w) ⊔ W) = 3 := by
-    have h1 := card_eq_relIndex_mul d.T'_le_H'
+    have h1 := card_eq_relIndex_mul_card d.T'_le_H'
     rw [d.card_H', d.card_T'] at h1
     have hpos : 0 < 2 * Nat.card ↥N := by have := Nat.card_pos (α := ↥N); omega
     refine Nat.eq_of_mul_eq_mul_right hpos ?_

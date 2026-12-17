@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Steinberg.CentralExt.FieldFourMultiplier
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

@@ -144,3 +144,24 @@ theorem psi_mk_apply (A : StatedSU 4 3 F9) (i : Fin 820) :
   rw [h1, ptEquiv_symm_apply, rhoSU_mk, ptEquiv_apply, ptFin_mk]
 
 end CFSG.LieType.Multipliers.U43
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.U43Lift
+open Matrix
+open CFSG.Assembly.LowTwoRank
+open CFSG.LieType.Multipliers.U43
+open TauCeti
+
+public theorem _root_.CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.U43Six.ext_matrix {A B : StatedSU 4 3 F9}
+    (h : ((A : GL (Fin 4) F9) : Matrix (Fin 4) (Fin 4) F9) = (B : GL (Fin 4) F9)) : A = B :=
+  Subtype.ext (Units.ext h)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.U43Lift
+
+namespace CFSG.EvenSmallLie.Child3.SelL39
+open CFSG.LieType.Multipliers.U43
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.TL4.E3S3O.U4M.natCard_F9 : Nat.card F9 = 9 := by rw [Nat.card_eq_fintype_card, F9.card_eq]
+
+end CFSG.EvenSmallLie.Child3.SelL39

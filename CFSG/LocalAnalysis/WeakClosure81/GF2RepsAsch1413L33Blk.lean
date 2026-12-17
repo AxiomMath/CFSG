@@ -66,7 +66,7 @@ theorem l33_conjAut_mem_inner (A : GL (Fin 3) (ZMod 3)) :
       simpa using this
     let g : SL(3, ZMod 3) := ⟨(A : Matrix (Fin 3) (Fin 3) (ZMod 3)), hA1⟩
     refine ⟨proj 3 (ZMod 3) g, ?_⟩
-    rw [← CFSG.GH74.KGroups.L3Eps.conjAut_toGL g]
+    rw [← UniquenessCase.UC22.L3Lin.conjAut_toGL_eq g]
     exact congrArg (conjAut 3 (ZMod 3)) (Units.ext rfl)
   · let A' : GL (Fin 3) (ZMod 3) := GeneralLinearGroup.scalar (Fin 3) (-1) * A
     have hdet' : GeneralLinearGroup.det A' = 1 := by
@@ -79,7 +79,7 @@ theorem l33_conjAut_mem_inner (A : GL (Fin 3) (ZMod 3)) :
     have hinner : conjAut 3 (ZMod 3) A' ∈ inner L33P := by
       let g : SL(3, ZMod 3) := ⟨(A' : Matrix (Fin 3) (Fin 3) (ZMod 3)), hA1⟩
       refine ⟨proj 3 (ZMod 3) g, ?_⟩
-      rw [← CFSG.GH74.KGroups.L3Eps.conjAut_toGL g]
+      rw [← UniquenessCase.UC22.L3Lin.conjAut_toGL_eq g]
       exact congrArg (conjAut 3 (ZMod 3)) (Units.ext rfl)
     convert hinner using 1
     dsimp [A']
@@ -95,7 +95,7 @@ theorem l33Kap_neg_one : l33Kap (-1) = MulAut.conj (tInv : L33P) := by
     fin_cases i <;> fin_cases j <;>
       simp [l33Blk, bM, coe_dNeg, Matrix.SpecialLinearGroup.coe_GL_coe_matrix]
   change conjAut 3 (ZMod 3) (l33Blk (-1)) = MulAut.conj (tInv : L33P)
-  rw [h, CFSG.GH74.KGroups.L3Eps.conjAut_toGL]
+  rw [h, UniquenessCase.UC22.L3Lin.conjAut_toGL_eq]
   rfl
 
 theorem l33Kap_dual (N : GL (Fin 2) (ZMod 3)) :

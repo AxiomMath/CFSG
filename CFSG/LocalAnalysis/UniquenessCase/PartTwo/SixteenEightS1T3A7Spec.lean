@@ -99,7 +99,7 @@ theorem s16t3_exists_coverL_alt (hset : Setting16 D V₀ V L) (h127 : R127 D)
           rcases hLbcard with hc | hc <;> rw [hc] at hle <;> omega
         by_contra h
         have h51 : 51 ≤ p := by omega
-        have hle'' : 51 ^ 2 ≤ p ^ 2 := pow_le_pow_left' h51 2
+        have hle'' : 51 ^ 2 ≤ p ^ 2 := pow_le_pow_left h51 2
         norm_num at hle''
         omega
       have hcheck : ∀ q : Fin 51, (q : ℕ).Prime → (q : ℕ) ≠ 2 →
@@ -187,7 +187,7 @@ theorem s16t3_exists_covers_alt (hset : Setting16 D V₀ V L) (h127 : R127 D)
           have hle : d ^ 2 ≤ 168 := Nat.le_of_dvd (by norm_num) hd2dvd
           by_contra h
           have h13 : 13 ≤ d := by omega
-          have hle' : 13 ^ 2 ≤ d ^ 2 := pow_le_pow_left' h13 2
+          have hle' : 13 ^ 2 ≤ d ^ 2 := pow_le_pow_left h13 2
           norm_num at hle'
           omega
         have hcheck : ∀ q : Fin 13, (q : ℕ).Prime → (q : ℕ) ≠ 2 →

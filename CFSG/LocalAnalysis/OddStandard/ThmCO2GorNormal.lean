@@ -30,20 +30,6 @@ theorem eq_bot_of_odd (hO : pPrimeCore 2 Q = ⊥) {M H : Subgroup Q} (hM : M.Nor
   exact le_bot_iff.1 h1
 
 omit [Finite Q] in
-theorem gn_pCore_normal_le (M : Subgroup Q) [M.Normal] :
-    (pCore 2 M).map M.subtype ≤ pCore 2 Q := by
-  have hK : ((pCore 2 M).map M.subtype).Normal := by
-    refine ⟨fun x hx g => ?_⟩
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
-    have hc := (pCore_characteristic (p := 2) (G := M)).fixed (MulAut.conjNormal g)
-    have : ((MulAut.conjNormal g) y : M) ∈ pCore 2 M := by
-      have h2 : y ∈ (pCore 2 M).comap (MulAut.conjNormal g).toMonoidHom := by
-        rw [hc]; exact hy
-      exact h2
-    exact ⟨_, this, by simp [MulAut.conjNormal_apply]⟩
-  exact le_sSup ⟨hK, (pCore_isPGroup (p := 2) (G := M)).map M.subtype⟩
-
-omit [Finite Q] in
 theorem eq_bot_of_two (hP : pCore 2 Q = ⊥) {M H : Subgroup Q} (hM : M.Normal)
     (hHM : H ≤ M) (hMH : M ≤ normalizer (H : Set Q)) (h2 : IsPGroup 2 H) : H = ⊥ := by
   have := hM

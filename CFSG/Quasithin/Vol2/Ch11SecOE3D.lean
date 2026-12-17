@@ -21,18 +21,6 @@ structure Setting (G : Type) [Group G] [Finite G] (T K I : Subgroup G) (r : ℕ)
   five_le : 5 ≤ r
   shape : R2Shape r (↥K ⧸ CFSG.pCore 2 ↥K)
 
-theorem reducedAggregate_le_centralizer' (X : Subgroup G) :
-    reducedAggregate X ≤ Subgroup.centralizer (pCoreOf 2 X : Set G) := by
-  obtain ⟨-, -, hZ⟩ := primeReducedAggregate_normal_elementaryAbelian (E := ↥X) 2
-  rintro _ ⟨x', hx', rfl⟩
-  obtain ⟨-, h2, -⟩ := BlueprintB2.mem_centerTorsion_iff.mp (hZ hx')
-  rw [Subgroup.mem_centralizer_iff]
-  rintro _ ⟨k, hk, rfl⟩
-  exact congrArg Subtype.val (h2 k hk)
-
-omit [Finite G] in
-theorem I_le_V (T I : Subgroup G) : I ≤ fsuV T I := le_conjClosure I T
-
 omit [Finite G] in
 theorem exists_autOn_hom {K V : Subgroup G} (hKN : K ≤ Subgroup.normalizer (V : Set G)) :
     ∃ f : ↥K →* ↥(autOn K V), Function.Surjective f ∧
@@ -45,12 +33,12 @@ theorem exists_autOn_hom {K V : Subgroup G} (hKN : K ≤ Subgroup.normalizer (V 
   · intro hk v hv
     have h1 := congrArg (fun φ : ↥(autOn K V) => ((φ : MulAut ↥V) ⟨v, hv⟩ : G)) hk
     change ((conjAct V ⟨k, hKN k.2⟩ ⟨v, hv⟩ : ↥V) : G) = v at h1
-    rwa [SecB.K5.conjAct_coe] at h1
+    rwa [M22F.conjAct_apply_m22f] at h1
   · intro hk
     apply Subtype.ext
     refine MulEquiv.ext fun v => Subtype.ext ?_
     change ((conjAct V ⟨k, hKN k.2⟩ v : ↥V) : G) = v
-    rw [SecB.K5.conjAct_coe]
+    rw [M22F.conjAct_apply_m22f]
     exact hk v v.2
 
 namespace Setting
@@ -71,7 +59,7 @@ theorem le_reducedAggregate : fsuV T I ≤ reducedAggregate (K ⊔ T) := by
 theorem pCoreOf_le_centralizer : pCoreOf 2 (K ⊔ T) ≤ Subgroup.centralizer (fsuV T I : Set G) :=
   fun x hx => Subgroup.mem_centralizer_iff.mpr fun _ hv =>
     (Subgroup.mem_centralizer_iff.mp
-      (reducedAggregate_le_centralizer' (K ⊔ T) (h.le_reducedAggregate hv)) x hx).symm
+      (SecA.reducedAggregate_le_centralizer (K ⊔ T) (h.le_reducedAggregate hv)) x hx).symm
 
 theorem pCoreOf_K_le : pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ T) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

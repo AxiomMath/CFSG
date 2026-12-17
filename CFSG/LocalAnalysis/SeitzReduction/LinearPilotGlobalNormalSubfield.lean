@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.FixedCommutingProduct
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCoresAbstract
 import CFSG.LieType.Steinberg.CentralExt.PerfectCover
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -117,10 +120,6 @@ section FixedPoints
 
 variable {n : ℕ} {K F : Type*} [Field K] [Field F]
 
-theorem mem_fixedSubgroup_iff_apply_eq {X : Type*} [Group X] {α : MulAut X} {x : X} :
-    x ∈ fixedSubgroup α ↔ α x = x :=
-  Iff.rfl
-
 theorem commutator_projectiveSL_eq_top (hn : 3 ≤ n) :
     ⁅(⊤ : Subgroup (projectiveSL n K)), (⊤ : Subgroup (projectiveSL n K))⁆ = ⊤ := by
   have hSL := CFSG.ClassicalModels.specialLinear_commutator_eq_top_of_three_le (K := K) hn
@@ -150,12 +149,12 @@ theorem commutator_fixedSubgroup_fieldAut_le (ι : K →+* F) {σ : F ≃+* F}
   obtain ⟨g, rfl⟩ := proj_surjective n F x
   obtain ⟨h, rfl⟩ := proj_surjective n F y
   obtain ⟨z, hz, hgz⟩ :=
-    exists_mem_center_map_eq_mul_of_fieldAut (mem_fixedSubgroup_iff_apply_eq.mp hx)
+    exists_mem_center_map_eq_mul_of_fieldAut (CatFC.nfdc_mem_fixedSubgroup.mp hx)
   obtain ⟨w, hw, hhw⟩ :=
-    exists_mem_center_map_eq_mul_of_fieldAut (mem_fixedSubgroup_iff_apply_eq.mp hy)
+    exists_mem_center_map_eq_mul_of_fieldAut (CatFC.nfdc_mem_fixedSubgroup.mp hy)
   have hc : SpecialLinearGroup.map σ.toRingHom ⁅g, h⁆ = ⁅g, h⁆ := by
     rw [map_commutatorElement, hgz, hhw]
-    exact CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hz hw g h
+    exact commutatorElement_mul_central' hz hw g h
   rw [← map_commutatorElement]
   refine (mem_range_projMap ι).mpr ⟨⁅g, h⁆, fun i j => (hfix _).mp ?_, rfl⟩
   have := congrFun (congrFun (congrArg Subtype.val hc) i) j
@@ -208,14 +207,6 @@ theorem entrywise_slGraphAut (ι : K →+* F) (g : SpecialLinearGroup (Fin n) K)
     CatalogueBGraphForm.slGraphAut_matrix, ← map_inv, SpecialLinearGroup.map_apply_coe]
   rfl
 
-theorem std_eq_descendAut (A : GL (Fin n) K) (ρ : K ≃+* K) (ε : ℕ) :
-    conjAut n K A * fieldAut n K ρ * dualAut n K ^ ε =
-      descendAut n K (CatalogueBHigherLinearAction.slConjugation n K A *
-        CatalogueBHigherLinearField.slFieldAut (Fin n) K ρ *
-          CatalogueBGraphForm.slGraphAut n K ^ ε) := by
-  simp only [LinearFlag.conjAut, LinearFlag.fieldAut, LinearFlag.dualAut, map_mul, map_pow,
-    MonoidHom.comp_apply]
-
 theorem projMap_std_apply (ι : K →+* F) (A : GL (Fin n) K) {ρ : K ≃+* K} {ρ' : F ≃+* F}
     (h : ∀ c, ρ' (ι c) = ι (ρ c)) {ε : ℕ} (hε : ε ≤ 1) (x : projectiveSL n K) :
     (conjAut n F (Matrix.GeneralLinearGroup.map ι A) * fieldAut n F ρ' * dualAut n F ^ ε)
@@ -231,22 +222,16 @@ theorem projMap_std_apply (ι : K →+* F) (A : GL (Fin n) K) {ρ : K ≃+* K} {
   · simp only [pow_one, MulAut.mul_apply]
     rw [entrywise_slConjugation, entrywise_slFieldAut ι h, entrywise_slGraphAut]
 
-theorem exists_natCard_eq_two_pow_of_charP (L : Type*) [Field L] [Finite L] [CharP L 2] :
-    ∃ f : ℕ, 1 ≤ f ∧ Nat.card L = 2 ^ f := by
-  have := Fintype.ofFinite L
-  obtain ⟨m, -, hm⟩ := FiniteField.card L 2
-  exact ⟨m, m.pos, by rw [Nat.card_eq_fintype_card, hm]⟩
-
 theorem exists_frobenius_and_pow_eq (L : Type*) [Field L] [Finite L] [CharP L 2] :
     (∃ φ : L ≃+* L, ∀ c, φ c = c ^ 2) ∧ ∀ ρ : L ≃+* L, ∃ m : ℕ, ∀ c, ρ c = c ^ 2 ^ m := by
-  obtain ⟨f, hf, hL⟩ := exists_natCard_eq_two_pow_of_charP L
+  obtain ⟨f, hf, hL⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow L
   obtain ⟨φ, hφ, hord, hzp, -⟩ :=
     finite_field_automorphism_fixed_field_cardinality Nat.prime_two hf hL
   refine ⟨⟨φ, hφ⟩, fun ρ => ?_⟩
   have hfin : IsOfFinOrder φ := orderOf_pos_iff.mp (by rw [hord]; omega)
   obtain ⟨m, hm⟩ := (Submonoid.mem_powers_iff _ _).mp
     (hfin.mem_powers_iff_mem_zpowers.mpr (hzp ▸ Subgroup.mem_top ρ))
-  exact ⟨m, fun c => by rw [← hm, LinearFlag.pow_apply_of_sq hφ]⟩
+  exact ⟨m, fun c => by rw [← hm, ringAut_pow_apply_of_sq hφ]⟩
 
 theorem exists_mulAut_projMap_comm [Finite K] [CharP K 2] [Finite F] [CharP F 2] (hn : 3 ≤ n)
     (ι : K →+* F) {σ : F ≃+* F} (hσ : ∀ c, σ (ι c) = ι c) (δ : MulAut (projectiveSL n K)) :
@@ -255,7 +240,7 @@ theorem exists_mulAut_projMap_comm [Finite K] [CharP K 2] [Finite F] [CharP F 2]
   obtain ⟨A, ρ, ε, hε, hδ⟩ := (automorphism_generation (K := K) hn).2 δ
   obtain ⟨m, hm⟩ := (exists_frobenius_and_pow_eq K).2 ρ
   obtain ⟨⟨φ, hφ⟩, -⟩ := exists_frobenius_and_pow_eq F
-  have hρ' : ∀ c, (φ ^ m) c = c ^ 2 ^ m := LinearFlag.pow_apply_of_sq hφ m
+  have hρ' : ∀ c, (φ ^ m) c = c ^ 2 ^ m := ringAut_pow_apply_of_sq hφ m
   have hρι : ∀ c, (φ ^ m) (ι c) = ι (ρ c) := fun c => by rw [hρ', hm, map_pow]
   refine ⟨conjAut n F (Matrix.GeneralLinearGroup.map ι A) * fieldAut n F (φ ^ m) *
     dualAut n F ^ ε, fun x => by rw [hδ]; exact projMap_std_apply ι A hρι hε x, ?_⟩

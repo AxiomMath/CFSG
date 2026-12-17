@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.K71SU3AutFacts
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public noncomputable section
 
@@ -144,7 +145,7 @@ theorem conj_eq_one_of_le_fixed (h : UnitaryFieldData 2 3 K) {σ : K ≃+* K} (h
   have hτu3 : τu ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_mk0, hτ3,
     Units.val_one])
   set v : unitarySU 2 3 K 3 := ⟨_, diag3_one_cube_mem h hτu3⟩ with hv
-  have hστ : σ τ = τ := apply_eq_of_pow_three_eq_one hσ3 hτ3
+  have hστ : σ τ = τ := uni_fix_cube_root hσ3 hτ3
   have hvfix : suField h σ v = v := by
     apply Subtype.ext
     apply Units.ext
@@ -305,7 +306,7 @@ theorem eq_bot_of_commute_suField (h : UnitaryFieldData 2 3 K) {σ : K ≃+* K}
   set τu : Kˣ := Units.mk0 τ hτ0 with hτu
   have hτu3 : τu ^ 3 = 1 := Units.ext (by
     rw [Units.val_pow_eq_pow_val, Units.val_mk0, hτ3, Units.val_one])
-  have hστ : σ τ = τ := apply_eq_of_pow_three_eq_one hσ3 hτ3
+  have hστ : σ τ = τ := uni_fix_cube_root hσ3 hτ3
   have hbar01 : (swap01Mat : Matrix (Fin 3) (Fin 3) K).map h.bar = swap01Mat := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [swap01Mat]

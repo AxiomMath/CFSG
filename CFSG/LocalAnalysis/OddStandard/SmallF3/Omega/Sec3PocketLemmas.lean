@@ -71,3 +71,17 @@ theorem inSubgroup_layer_eq_bot_of_forall {H : Subgroup G}
   rw [CFSG.layer.eq_sSup, hs, Subgroup.map_bot]
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem sec68_t_mem_centralizer [Finite G] {t : G} {L : Subgroup G} (hS : Sec3SettingLB G t L) :
+    t ∈ centralizer (L : Set G) := by
+  rw [Subgroup.mem_centralizer_iff]
+  intro x hx
+  exact Subgroup.mem_centralizer_singleton_iff.mp (hS.component.le hx)
+
+end CFSG.OddStandard.SmallF3.Omega

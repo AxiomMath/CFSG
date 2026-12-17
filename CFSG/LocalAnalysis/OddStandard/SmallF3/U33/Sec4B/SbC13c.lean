@@ -15,23 +15,6 @@ open Subgroup
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G}
 
-omit [Finite G] in
-private theorem c13_O_le_M (t tau x₁ x₂ : G) : ctxO t tau x₁ x₂ ≤ ctxM t tau x₁ x₂ := by
-  rw [ctxO, CFSG.Open.pCoreOf]
-  exact Subgroup.map_subtype_le _
-
-omit [Finite G] in
-private theorem fourGrp_le_baseGrp (x₁ x₂ : G) : fourGrp x₁ x₂ ≤ baseGrp x₁ x₂ := by
-  rw [fourGrp, baseGrp, Subgroup.closure_le]
-  intro y hy
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-  rcases hy with rfl | rfl
-  · exact Subgroup.pow_mem (baseGrp x₁ x₂)
-      (Subgroup.subset_closure (by simp)) 2
-  · exact Subgroup.pow_mem (baseGrp x₁ x₂)
-      (Subgroup.mul_mem (baseGrp x₁ x₂) (Subgroup.subset_closure (by simp))
-        (Subgroup.subset_closure (by simp))) 2
-
 private theorem baseGrp_comm (hc : Ctx13A t L S x₁ x₂ lam rho tau om) {a b : G}
     (ha : a ∈ baseGrp x₁ x₂) (hb : b ∈ baseGrp x₁ x₂) : a * b = b * a := by
   have : IsMulCommutative ↥(baseGrp x₁ x₂) := hc.wreath.baseGrp_eq.1
@@ -73,17 +56,17 @@ theorem c13_cent_V (hc : Ctx13A t L S x₁ x₂ lam rho tau om) :
 
 theorem c13_t_data (hc : Ctx13A t L S x₁ x₂ lam rho tau om) :
     t ∈ ctxM t tau x₁ x₂ ∧ t * t = 1 ∧ t * rho = rho * t := by
-  refine ⟨c13_O_le_M t tau x₁ x₂ (c13_mem_O hc).1, S4A.t_mul_self hc.hyp, ?_⟩
+  refine ⟨p0_O_le_M t tau x₁ x₂ (c13_mem_O hc).1, p12a_hyp_t_sq hc.hyp, ?_⟩
   exact (S4A.mem_invCent_iff.mp (S4A.L_le_invCent hc.hyp hc.rho_mem)).symm
 
 theorem c13_tau_data (hc : Ctx13A t L S x₁ x₂ lam rho tau om) :
     tau ∈ ctxM t tau x₁ x₂ ∧ tau * tau = 1 ∧ tau * rho = rho * tau := by
-  refine ⟨c13_O_le_M t tau x₁ x₂ (c13_mem_O hc).2.1, ?_, hc.tau_rho⟩
+  refine ⟨p0_O_le_M t tau x₁ x₂ (c13_mem_O hc).2.1, ?_, hc.tau_rho⟩
   simpa [pow_two] using hc.l44.1
 
 theorem c13_om_data (hc : Ctx13A t L S x₁ x₂ lam rho tau om) :
     om ∈ ctxM t tau x₁ x₂ ∧ om * om = 1 ∧ om * rho = rho * om := by
-  refine ⟨c13_O_le_M t tau x₁ x₂ (c13_mem_O hc).2.2, hc.om_sq, ?_⟩
+  refine ⟨p0_O_le_M t tau x₁ x₂ (c13_mem_O hc).2.2, hc.om_sq, ?_⟩
   have hom := hc.om_mem
   rw [ctxCO] at hom
   exact Subgroup.mem_centralizer_singleton_iff.mp hom.2
@@ -329,8 +312,8 @@ theorem c13_Q_eq_sup (hc : Ctx13B t L S x₁ x₂ lam rho tau om) :
       exact ⟨fourGrp_le_baseGrp x₁ x₂ hv, hc.V_le_Y hv⟩
   refine ⟨hinf, ?_⟩
   have hcard : Nat.card ↥(baseGrp x₁ x₂ ⊔ ctxYq t tau x₁ x₂ rho) = 64 := by
-    have h := card_sup_mul_card_inf (H := baseGrp x₁ x₂)
-      (K := ctxYq t tau x₁ x₂ rho) hBY_comm
+    have h := RankThree.GF2n.Parrott.card_sup_mul_card_inf_of_commute' (A := baseGrp x₁ x₂)
+      (B := ctxYq t tau x₁ x₂ rho) hBY_comm
     rw [hinf, hc.wreath.fourGrp_eq_omega.2.2, hc.wreath.baseGrp_eq.2.2,
       card_ctxYq hc.q_iso] at h
     omega
@@ -366,8 +349,8 @@ theorem c13_tau_inv_Q (hc : Ctx13B t L S x₁ x₂ lam rho tau om)
   have hsplit : a ∈ baseGrp x₁ x₂ ⊔ ctxYq t tau x₁ x₂ rho := by
     rw [← (c13_Q_eq_sup hc).2]
     exact ha
-  obtain ⟨b, hbB, y, hyY, hby⟩ := exists_mul_of_sup (H := baseGrp x₁ x₂)
-    (K := ctxYq t tau x₁ x₂ rho) hBY_comm hsplit
+  obtain ⟨b, hbB, y, hyY, hby⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := baseGrp x₁ x₂)
+    (C := ctxYq t tau x₁ x₂ rho) hBY_comm hsplit
   rw [hby]
   have hb_inv : tau * b * tau⁻¹ = b⁻¹ := c13_tau_inv_B hc.toCtx13A b hbB
   have hy_inv : tau * y * tau⁻¹ = y := by rw [htc y hyY]; group

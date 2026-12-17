@@ -82,7 +82,7 @@ noncomputable def chartOfSecData {δ : Geo H M} (hle : Zv δ ≤ Vn δ)
       rw [← MonoidHom.mem_ker, hθk, Subgroup.mem_subgroupOf]
       constructor
       · intro h x hx
-        exact ((F53B3.N37.mem_cSecIn_iff (F := stab δ) (L := Zv δ) (X := Vn δ)
+        exact ((F53Mod.mem_cSecIn_iff (F := stab δ) (L := Zv δ) (N := Vn δ)
           hsec.normL).mp h).2 x hx
       · intro h
         exact Subgroup.subset_closure ⟨g.2, h⟩ }
@@ -111,9 +111,6 @@ theorem comm_mem_Zv_of_Qv (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = fals
     group
   rw [this]
   exact (Zv δ).inv_mem h2
-
-omit [Finite G] in
-theorem Qv_le_stab' (δ : Geo H M) : Qv δ ≤ stab δ := pCoreOf_le 2 _
 
 omit [Finite G] in
 theorem index_ker_five {X : Subgroup G} (φ : ↥X →* Perm (Fin 5)) (hφ : Function.Surjective φ) :

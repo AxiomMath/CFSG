@@ -34,7 +34,7 @@ theorem mem_S_iff_F4 (Mo : L3Model (sec53G1 M L H B) (sec53G2 M L H D) F)
       ((isoφ12 Mo.iso x : ↥(Subgroup.normalizer (Mo.R₁ : Set (projectiveSL 3 F)) ⊓
         Subgroup.normalizer (Mo.R₂ : Set (projectiveSL 3 F)))) : projectiveSL 3 F) ∈
         projUnitriangular 3 F := by
-  rw [← pCoreOf_inf_F4 h527 hyp, mem_pCoreOf_iff_of_equiv (isoφ12 Mo.iso) x,
+  rw [← pCoreOf_inf_F4 h527 hyp, Sec53F.mem_pCoreOf_iff_of_equiv (isoφ12 Mo.iso) x,
     pCoreOf_normalizer_inf Mo.data]
 
 end L3Model

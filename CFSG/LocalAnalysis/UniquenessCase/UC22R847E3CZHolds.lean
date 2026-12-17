@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22InE229Z3Inv
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Conclusion76Three
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846h
 import CFSG.RankThree.PartTwo.Sec3.ThreeGroupCentralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -81,8 +82,8 @@ theorem R847E3.normalizer_le_of_thin_three_of_ne_bot
   have hs2 : s ^ 2 ^ 1 = 1 := by
     rw [pow_one]
     by_contra h
-    have h' : s ^ 2 = s := congrArg Subtype.val (uc22ine229_eq_of_ne_one hQ
-      (c := ⟨s ^ 2, Subgroup.pow_mem _ hsQ 2⟩) (d := ⟨s, hsQ⟩)
+    have h' : s ^ 2 = s := congrArg Subtype.val (eq_of_ne_one_of_card_le_two hQ
+      (a := ⟨s ^ 2, Subgroup.pow_mem _ hsQ 2⟩) (b := ⟨s, hsQ⟩)
       (fun h1 => h (congrArg Subtype.val h1)) fun h1 => hs1 (congrArg Subtype.val h1))
     rw [pow_two, mul_eq_left] at h'
     exact hs1 h'

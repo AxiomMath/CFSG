@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartOne.KF.R9Perm
 import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,12 +25,6 @@ open CFSG.RankThree.PartOne.KFU (permGL permGL_conj_diagU diagU diagU_val)
 section Matrices
 
 variable {K : Type} [Field K]
-
-theorem blockHom_zero_zero (B : GL (Fin 2) K) :
-    ((blockHom B : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 0 =
-      (((GeneralLinearGroup.det B)⁻¹ : Kˣ) : K) := by
-  rw [coe_blockHom]
-  rfl
 
 theorem commutator_blockHom_range_le {M : GL (Fin 3) K}
     (hM : M ∈ ⁅(⊤ : Subgroup (GL (Fin 2) K)).map blockHom,
@@ -144,21 +141,13 @@ theorem scalar_mul_diagUnits_pow (l s t : Kˣ) (k : ℕ) :
     (GeneralLinearGroup.scalar (Fin 3) l * diagUnits 1 s t) ^ k =
       GeneralLinearGroup.scalar (Fin 3) (l ^ k) * diagUnits 1 (s ^ k) (t ^ k) := by
   induction k with
-  | zero => simp [SL3Lines.diagUnits_one_one_one]
+  | zero => simp [Sec12.KS128Move.diagUnits_one]
   | succ k ih => rw [pow_succ, ih, Sec4.scalar_diagUnits_mul, pow_succ, pow_succ, pow_succ]
-
-theorem scalar_apply_self (l : Kˣ) (i : Fin 3) :
-    ((GeneralLinearGroup.scalar (Fin 3) l : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) i i = l := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq]
 
 theorem mul_scalar_apply (M : GL (Fin 3) K) (l : Kˣ) (i j : Fin 3) :
     ((M * GeneralLinearGroup.scalar (Fin 3) l : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) i j =
       (M : Matrix (Fin 3) (Fin 3) K) i j * l := by
   rw [Units.val_mul, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.mul_diagonal]
-
-theorem conj_scalar (w : GL (Fin 3) K) (l : Kˣ) :
-    w * GeneralLinearGroup.scalar (Fin 3) l * w⁻¹ = GeneralLinearGroup.scalar (Fin 3) l := by
-  rw [← SL3Lines.scalar_mul_comm, mul_inv_cancel_right]
 
 theorem distinct_of_conj_diag {M g : GL (Fin 3) K} {μ s t : Kˣ} (hs : s ^ 3 = 1)
     (ht : t ^ 3 = 1)
@@ -170,7 +159,7 @@ theorem distinct_of_conj_diag {M g : GL (Fin 3) K} {μ s t : Kˣ} (hs : s ^ 3 = 
       have := conj_pow (a := g⁻¹) (b := M) (i := 3)
       rw [inv_inv] at this
       rw [this, h3, mul_one, inv_mul_cancel]
-    rw [hM, scalar_mul_diagUnits_pow, hs, ht, SL3Lines.diagUnits_one_one_one, mul_one] at h1
+    rw [hM, scalar_mul_diagUnits_pow, hs, ht, Sec12.KS128Move.diagUnits_one, mul_one] at h1
     have h2 := congrArg (fun X : GL (Fin 3) K => (X : Matrix (Fin 3) (Fin 3) K) 0 0) h1
     simp only [scalar_apply_self, Units.val_one, Matrix.one_apply_eq] at h2
     rw [← Units.val_pow_eq_pow_val, h2]
@@ -243,7 +232,7 @@ theorem eq_scalar_mul_of_conj {y M g : GL (Fin 3) K} {l μ s t : Kˣ}
   calc y = g * (g⁻¹ * y * g) * g⁻¹ := by group
     _ = g * (GeneralLinearGroup.scalar (Fin 3) (l * μ⁻¹) * (g⁻¹ * M * g)) * g⁻¹ := by rw [h1]
     _ = g * GeneralLinearGroup.scalar (Fin 3) (l * μ⁻¹) * g⁻¹ * M := by group
-    _ = GeneralLinearGroup.scalar (Fin 3) (l * μ⁻¹) * M := by rw [conj_scalar]
+    _ = GeneralLinearGroup.scalar (Fin 3) (l * μ⁻¹) * M := by rw [LocalAnalysis.GLTheoremA.KD1426Lie.conj_scalar_eq]
 
 end Matrices
 
@@ -283,7 +272,7 @@ theorem le_normalizer_of_isPGroup_centralizer (h45 : Sec4.Item4_5) (hG : Theorem
     (hQC : Q ≤ Subgroup.centralizer ({c} : Set G)) :
     ∀ L ∈ thetaComponentsAt 3 c, Q ≤ Subgroup.normalizer (L : Set G) := by
   set C := Subgroup.centralizer ({c} : Set G) with hCdef
-  have hC4 : SectionFourHyp C := hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG hc1)
+  have hC4 : SectionFourHyp C := hG.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG hc1)
   have hQ' : IsPGroup 3 (Q.subgroupOf C) := hQ.comap_subtype
   have hcC : c ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have hcore : CFSG.pCore 3 C ≠ ⊥ := by
@@ -368,7 +357,7 @@ theorem item2118TypeTwo_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118T
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr
       ⟨hcA, Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hLc⟩) ?_
     rw [Nat.card_zpowers, hc3]
-    exact Sec6.card_le_three_of_isCyclic (h66 G hpair.standing A hpair.mem_S L hLs)
+    exact casegamma_card_le_three_of_cyclic (h66 G hpair.standing A hpair.mem_S L hLs)
       fun y hy => h3 y hy.1
   have hcZL : Subgroup.zpowers c ≤ L := Subgroup.zpowers_le.mpr hcL
   set T : Subgroup.normalizer (L : Set G) →* MulAut (lBar L) :=
@@ -489,12 +478,12 @@ theorem item2118TypeTwo_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118T
           calc g⁻¹ * (yb * GeneralLinearGroup.scalar (Fin 3) lam) * g
               = g⁻¹ * yb * (GeneralLinearGroup.scalar (Fin 3) lam * g) := by group
             _ = g⁻¹ * yb * (g * GeneralLinearGroup.scalar (Fin 3) lam) := by
-              rw [SL3Lines.scalar_mul_comm]
+              rw [km4_scalar_comm]
             _ = g⁻¹ * yb * g * GeneralLinearGroup.scalar (Fin 3) lam := by group
       _ = GeneralLinearGroup.scalar (Fin 3) lb * diagUnits 1 sb tb *
           GeneralLinearGroup.scalar (Fin 3) lam := by rw [hybg]
       _ = GeneralLinearGroup.scalar (Fin 3) (lb * lam) * diagUnits 1 sb tb := by
-          rw [mul_assoc, ← SL3Lines.scalar_mul_comm lam, ← mul_assoc, ← map_mul]
+          rw [mul_assoc, ← km4_scalar_comm lam, ← mul_assoc, ← map_mul]
   have hbb3 : ψ bb ^ 3 = 1 := by
     have : bb ^ 3 = 1 := by
       rw [hbb, ← QuotientGroup.mk_pow]
@@ -505,10 +494,10 @@ theorem item2118TypeTwo_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118T
     (Sec4.mem_slPi_true _).mp (ε bb).2
   have hnsb : ¬ (sb = 1 ∧ tb = 1) := by
     rintro ⟨rfl, rfl⟩
-    rw [SL3Lines.diagUnits_one_one_one, mul_one] at hMb
+    rw [Sec12.KS128Move.diagUnits_one, mul_one] at hMb
     have hbbS : ψ bb = GeneralLinearGroup.scalar (Fin 3) (lb * lam) := by
       calc ψ bb = g * (g⁻¹ * ψ bb * g) * g⁻¹ := by group
-        _ = GeneralLinearGroup.scalar (Fin 3) (lb * lam) := by rw [hMb, conj_scalar]
+        _ = GeneralLinearGroup.scalar (Fin 3) (lb * lam) := by rw [hMb, LocalAnalysis.GLTheoremA.KD1426Lie.conj_scalar_eq]
     exact hb₀c (hT1 b₀ hb₀.1 (hTone b₀ (hAL hb₀.1) (ψ bb) ⟨lb * lam, hbbS.symm⟩ hbbT))
   obtain ⟨hsb1, htb1, hsbtb⟩ := distinct_of_conj_diag hsb3 htb3 hMb hbbdet hbb3 hnsb
   obtain ⟨ye, hyeD, hye⟩ := hyA e heA
@@ -517,10 +506,10 @@ theorem item2118TypeTwo_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118T
   have hte3 : te ^ 3 = 1 := (mem_rootsOfUnity _ _).mp hte
   have hnse : ¬ (se = 1 ∧ te = 1) := by
     rintro ⟨rfl, rfl⟩
-    rw [SL3Lines.diagUnits_one_one_one, mul_one] at hyeg
+    rw [Sec12.KS128Move.diagUnits_one, mul_one] at hyeg
     have hyeS : ye = GeneralLinearGroup.scalar (Fin 3) le := by
       calc ye = g * (g⁻¹ * ye * g) * g⁻¹ := by group
-        _ = GeneralLinearGroup.scalar (Fin 3) le := by rw [hyeg, conj_scalar]
+        _ = GeneralLinearGroup.scalar (Fin 3) le := by rw [hyeg, LocalAnalysis.GLTheoremA.KD1426Lie.conj_scalar_eq]
     exact heL (hcZL (hT1 e heA (hTone e (hAL heA) ye ⟨le, hyeS.symm⟩ hye)))
   have hnde : ¬ (se ≠ 1 ∧ te ≠ 1 ∧ se ≠ te) := by
     intro hd
@@ -549,7 +538,7 @@ theorem item2118TypeTwo_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118T
           GeneralLinearGroup.scalar (Fin 3) ν * (ψ bb ^ k * ψ z * (ψ bb ^ k)⁻¹) *
             (GeneralLinearGroup.scalar (Fin 3) ν)⁻¹ := by group
         _ = ψ bb ^ k * ψ z * (ψ bb ^ k)⁻¹ := by
-          rw [SL3Lines.scalar_mul_comm, mul_inv_cancel_right]
+          rw [km4_scalar_comm, mul_inv_cancel_right]
     have hm := hTeq e heA (b₀ ^ k) hbk.1 hTk
     have := L.mul_mem (hcZL hm) hbk.2
     rwa [inv_mul_cancel_right] at this
@@ -584,7 +573,7 @@ theorem item2118TypeTwo_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118T
   have hcQ : ∀ i : ℕ, cb ^ i ∈ ⁅Cb, Cb⁆ → (ζ : K) ^ i = 1 := by
     intro i hi
     have hci : cb ^ i ∈ Cb := Cb.pow_mem (hfixA c hcA hcL) i
-    rw [hcrit _ hci, map_pow, ← hζ, ← map_pow, mul_assoc, SL3Lines.scalar_mul_comm,
+    rw [hcrit _ hci, map_pow, ← hζ, ← map_pow, mul_assoc, km4_scalar_comm,
       ← mul_assoc, inv_mul_cancel, one_mul, scalar_apply_self] at hi
     rw [← Units.val_pow_eq_pow_val, hi]
   have hbbX : w⁻¹ * ψ bb * w ∈ X₀ := by
@@ -627,7 +616,7 @@ theorem item2118TypeTwo_of (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) : Item2118T
       calc w⁻¹ * (ψ bb * GeneralLinearGroup.scalar (Fin 3) (ζ ^ m)) * w =
           w⁻¹ * ψ bb * (GeneralLinearGroup.scalar (Fin 3) (ζ ^ m) * w) := by group
         _ = w⁻¹ * ψ bb * (w * GeneralLinearGroup.scalar (Fin 3) (ζ ^ m)) := by
-          rw [SL3Lines.scalar_mul_comm]
+          rw [km4_scalar_comm]
         _ = w⁻¹ * ψ bb * w * GeneralLinearGroup.scalar (Fin 3) (ζ ^ m) := by group
     rw [e1, mul_scalar_apply, ← hB, blockHom_zero_zero, Units.val_pow_eq_pow_val]
     exact hm

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwCodes
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwRAB
 public import Certificates.Certificate33102
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
+import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34TwRAFacts
 
 public section
 
@@ -14,7 +15,7 @@ open CFSG Subgroup CFSG.ComponentClassification.PSL3Four
 @[expose] def codeSet (X : Subgroup WrE) : Set (Fin 4 × Fin 4 × Bool) := {c | ∃ x ∈ X, cc x = c}
 
 theorem N0w_le_Pw : N0w ≤ Pw := fun _x hx =>
-  ⟨T0_le_RA (mem_N0w_iff.1 hx).2.1, T0_le_RA (mem_N0w_iff.1 hx).2.2⟩
+  ⟨RAHyp.T0_le_RA (mem_N0w_iff.1 hx).2.1, RAHyp.T0_le_RA (mem_N0w_iff.1 hx).2.2⟩
 
 theorem g₅_mem_RA : g₅ ∈ RA := Subgroup.subset_closure (Or.inr (by simp))
 

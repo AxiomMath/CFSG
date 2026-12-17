@@ -17,9 +17,6 @@ namespace Sec1510Five
 
 variable {G : Type} [Group G]
 
-theorem isElementaryAbelian_of_le' {p : ℕ} {A K : Subgroup G} (hA : IsElementaryAbelian p ↥A)
-    (hKA : K ≤ A) : IsElementaryAbelian p ↥K := CFSG.IsElementaryAbelian.of_le hA hKA
-
 end Sec1510Five
 
 namespace Sec1510Five
@@ -84,7 +81,7 @@ theorem exists_sylow_cent {p : ℕ} (hp : p.Prime) (h155 : Node155) {A E : Subgr
     have hE₂card : Nat.card ↥E₂ = p ^ 2 := by
       rw [hE₂, Subgroup.card_map_of_injective E.subtype_injective]
       exact hK
-    have hE₂el : IsElementaryAbelian p ↥E₂ := isElementaryAbelian_of_le' hEel hE₂E
+    have hE₂el : IsElementaryAbelian p ↥E₂ := AlphaTheory.isElementaryAbelian_of_le_alpha hEel hE₂E
     have hyE₂ : y ∉ E₂ := fun hy' => hyE (hE₂E hy')
     have hdisj : Disjoint (Subgroup.zpowers y) E₂ :=
       Sec159Five.disjoint_zpowers_of_not_mem hyp hy1 hyE₂

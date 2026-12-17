@@ -5,6 +5,8 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -21,7 +23,7 @@ theorem ker_isPGroup {L I S : Subgroup G} (hLI : L ≤ I) (hN : I ≤ Subgroup.n
   have hx1 : ρ x = 1 := hx
   have hSL : S ≤ Subgroup.normalizer (L : Set G) := fun s hs => hN (hSI hs)
   have hxmem : (x : G) ∈ L ⊔ S := hIeq ▸ x.2
-  obtain ⟨p, hp, s, hs, hxe⟩ := ModG.Red.exists_mul_of_mem_sup' hSL hxmem
+  obtain ⟨p, hp, s, hs, hxe⟩ := SBd8.mem_sup_of_le_normalizer hSL hxmem
   obtain ⟨k, hk⟩ := hS ⟨s, hs⟩
   have hnorm : (L.subgroupOf I).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hLI).2 hN
   let ψ : ↥I →* ↥I ⧸ L.subgroupOf I := QuotientGroup.mk' (L.subgroupOf I)

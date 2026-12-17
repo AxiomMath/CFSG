@@ -146,46 +146,6 @@ theorem cyc3_distinct : cyc3a ≠ cyc3a ^ 2 ∧ cyc3a ≠ cyc3b ∧ cyc3a ≠ cy
     ((g : Equiv.Perm (Fin 6)) 0, (g : Equiv.Perm (Fin 6)) 3)) at h <;> revert h <;>
     simp only [cyc3a, cyc3b, pow_two, Subgroup.coe_mul] <;> decide
 
-theorem nonempty_alt6_of_catalogIs_isA6 {S : Type} [Group S] (hS : catalogIs S S8.isA6) :
-    Nonempty (S ≃* alternatingGroup (Fin 6)) := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := hS
-  cases i with
-  | cyclic p hp => rcases hi with h | h <;> exact (show False from h).elim
-  | alternating n hn =>
-    rcases hi with h | h
-    · have h6 : n = 6 := h
-      subst h6
-      exact ⟨e⟩
-    · exact (show False from h).elim
-  | sporadic s => rcases hi with h | h <;> exact (show False from h).elim
-  | lie j =>
-    rcases hi with h | h
-    · exact (show False from h).elim
-    · rcases j with ⟨d, hv⟩
-      cases d with
-      | A n q =>
-        rcases n with _ | _ | n
-        · exact (show False from h).elim
-        · have h9 : q.card = 9 := h
-          obtain ⟨p, f, hpp, hf⟩ := q
-          have hpf : p ^ f = 3 ^ 2 := by
-            have hc := TauCeti.PrimePower.card_def (⟨p, f, hpp, hf⟩ : TauCeti.PrimePower)
-            simp only at hc
-            rw [← hc]
-            exact h9
-          obtain ⟨hp3, hf2⟩ := Nat.Prime.pow_inj' hpp Nat.prime_three hf.ne' (by norm_num) hpf
-          subst hp3
-          subst hf2
-          have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-          have eP := CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 1 ⟨3, 2, hpp, hf⟩ hv
-          have hcard : Nat.card (GaloisField 3 2) = 9 := by
-            rw [GaloisField.card 3 2 (by norm_num)]
-            norm_num
-          obtain ⟨e2⟩ := CFSG.Sporadic.Recognition.JankoWong.nonempty_mulEquiv_alternatingGroup_six_of_card_nine hcard
-          exact ⟨e.trans (eP.trans e2)⟩
-        · exact (show False from h).elim
-      | _ => exact (show False from h).elim
-
 theorem cyc3a2_cube : (cyc3a ^ 2) ^ 3 = 1 := by
   rw [← pow_mul, mul_comm, pow_mul, cyc3a_cube, one_pow]
 
@@ -206,7 +166,7 @@ theorem cyc3b2_ne_one : cyc3b ^ 2 ≠ 1 := by
 
 theorem not_all_sylow_three_cyclic_of_isA6 {S : Type} [Group S] [Finite S]
     (hS : catalogIs S S8.isA6) : ¬ ∀ Q : Sylow 3 S, IsCyclic ↥(↑Q : Subgroup S) := by
-  obtain ⟨e⟩ := nonempty_alt6_of_catalogIs_isA6 hS
+  obtain ⟨e⟩ := S8.L84.ClsRed.nonempty_equiv_a6 hS
   obtain ⟨d1, d2, d3, d4, d5, d6⟩ := cyc3_distinct
   have hE := isPGroup_three_closure cyc3a cyc3b cyc3a_cube cyc3b_cube cyc3_comm
   have hES := hE.map e.symm.toMonoidHom

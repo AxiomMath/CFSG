@@ -9,7 +9,6 @@ public import CFSG.RankThree.PartOne.Q1327T.R8Item8
 public import CFSG.RankThree.PartOne.K133.MaxItems
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalDescentEndpoint
@@ -65,11 +64,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorNormalizer
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -89,7 +87,7 @@ theorem row8U3At_leaf4_three
   have : Fact p.Prime := ⟨hp⟩
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have hmod : StatedClassicalModel (Q ⧸ Subgroup.center Q) .PSL 4 q.p q.exponent :=
-    CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e0
+    HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e0
   have hZ : Subgroup.center Q = ⊥ :=
     center_eq_bot_of_multiplier' hp hGA h.quasisimple h.center_p (t := .PSL) (n := 4)
       (f := q.exponent) (ℓ := q.p) ⟨hmod.1, Or.inl hmod⟩ fun hd =>
@@ -122,11 +120,11 @@ theorem row8U3At_leaf4_three
       intro hd
       exact hpr ((Nat.prime_dvd_prime_iff_eq hp q.prime_p).1 hd)
     obtain ⟨F, hFel, hFM, hFc, hFmax⟩ := R8.exists_lifted_plane (StatedSL 4 K) h hZ e (d := 4)
-      (fun c hc => R8.scalar_pow_four_of_mem_statedSL c hc) hpd
+      (fun c hc => LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.LinThree.scalar_pow_four_eq_one c hc) hpd
     have := hFel
     by_cases he2 : orderOf ((Nat.card K : ℕ) : ZMod p) = 2
     · obtain ⟨m, u, hu, hm0, hmn, hm3, hmo⟩ := row8_weight_numbers' hK (StatedSL 4 K)
-        (ce.trans e) hpr hp5 (d := 4) (fun c hc => R8.scalar_pow_four_of_mem_statedSL c hc) hpd
+        (ce.trans e) hpr hp5 (d := 4) (fun c hc => LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.LinThree.scalar_pow_four_eq_one c hc) hpd
         h.elem h.card (fun D hD hDc hĒD => by simpa [hZ] using h.max D hD hDc hĒD) hW
       have hu2 : orderOf u = 2 := by
         rw [← orderOf_units, hu, ← hK]

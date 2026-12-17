@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15412Class
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -77,7 +78,7 @@ theorem ps_sup {D₁ D₂ : Subgroup (MulAut (IntMod (VZ T M) h.elem))} (h₁ : 
     (psi_eq_oTwoUpper h.elem h.le_normalizer D₂)
   have hC : M ⊓ Subgroup.centralizer (VZ T M : Set G) ≤
       Subgroup.normalizer ((h.ps D₁ ⊔ h.ps D₂ : Subgroup G) : Set G) :=
-    B2F.le_normalizer_sup (inf_centralizer_le_normalizer_psi h.elem h.le_normalizer D₁)
+    A1a.le_normalizer_sup (inf_centralizer_le_normalizer_psi h.elem h.le_normalizer D₁)
       (inf_centralizer_le_normalizer_psi h.elem h.le_normalizer D₂)
   have e := eq_psi_autI h.elem h.le_normalizer hle hO hC h.isPGroup_inf
   rw [autI_sup h.elem hN₁ hN₂, h.autI_ps h₁ ho₁, h.autI_ps h₂ ho₂] at e
@@ -127,9 +128,9 @@ theorem commutator_thompsonJ_ps {D : Subgroup (MulAut (IntMod (VZ T M) h.elem))}
     have := X.mul_mem (X.inv_mem (hCle hc)) hx
     simpa using this
   have hqN : q ∈ Subgroup.normalizer ((⁅X, thompsonJ T⁆ : Subgroup G) : Set G) :=
-    A4.mem_normalizer_commutator (Subgroup.le_normalizer hqX)
+    mem_normalizer_commutator' (Subgroup.le_normalizer hqX)
       (normalizer_le_normalizer_thompsonJ T (Subgroup.le_normalizer (h.inf_le_T hq)))
-  obtain ⟨c', hc', hpow⟩ := A4.exists_pow_mul_eq hc hqN (2 ^ k)
+  obtain ⟨c', hc', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hc hqN (2 ^ k)
   exact ⟨k, by rw [hpow, hk', mul_one]; exact hc'⟩
 
 end Setup

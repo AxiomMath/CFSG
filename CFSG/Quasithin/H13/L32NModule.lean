@@ -10,6 +10,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.Quasithin.H13.A6NotU33
 import CFSG.Adapters.StatedClassicalUnitaryOrders
 import CFSG.Quasithin.Background.F420Orders
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.Adapters.StatedClassicalOrders
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -17,10 +22,6 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Blueprint HSType
 open scoped IsMulCommutative
-
-theorem card_of_lieModel_PSU_three_three {X : Type} [Group X] (h : LieModel X .PSU 3 3 1) :
-    Nat.card X = 6048 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_three (h.statedClassicalModel (by decide))
 
 theorem card_eq_of_surjective_of_isSimpleGroup {S A : Type*} [Group S] [Group A]
     [IsSimpleGroup S] (π : S →* A) (hπ : Function.Surjective π) (hA : Nontrivial A) :
@@ -40,12 +41,12 @@ theorem not_five_dvd_card_autOn [Finite G] {L V : Subgroup G}
     (hlin : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 3 2 1)
     (hLV : L ≤ Subgroup.normalizer (V : Set G)) : ¬ 5 ∣ Nat.card (autOn L V) := by
   intro h5
-  rw [card_autOn_eq_relIndex hLV] at h5
+  rw [AutOn.card_autOn_eq_relIndex hLV] at h5
   have hdvd := Subgroup.relIndex_dvd_card (L ⊓ Subgroup.centralizer (V : Set G)) L
   have hL : Nat.card ↥L = Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) * Nat.card (CFSG.pCore 2 ↥L) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup _
-  obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel hlin
-  rw [Nat.card_congr e.toEquiv, card_SL_three_two] at hL
+  obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two hlin
+  rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3] at hL
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥L)).exists_card_eq
   rw [hk] at hL
@@ -70,7 +71,7 @@ theorem modules13_3_2_of_L32 [Finite G] {L V : Subgroup G} [IsMulCommutative ↥
     (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hne : ¬ L ≤ Subgroup.centralizer (V : Set G))
     (h : Modules13_3_2 L V) :
     BinaryNaturalSL (V := ↥V) (autOn L V) ⊤ ⊥ 3 1 ∧ V ⊓ Subgroup.centralizer (L : Set G) = ⊥ := by
-  have hA := autOn_ne_bot_of_not_le_centralizer hLV hne
+  have hA := AutOn.autOn_ne_bot_of_not_le_centralizer hLV hne
   have h5 := not_five_dvd_card_autOn hlin hLV
   rcases h with ⟨⟨π, hπ, -⟩, -⟩ | ⟨⟨π, hπ, -⟩, -⟩ | ⟨-, -, ⟨π, hπ, -⟩⟩ | hd | ⟨he, -⟩
   · rw [card_autOn_of_alt (by norm_num) hA π hπ] at h5
@@ -80,9 +81,9 @@ theorem modules13_3_2_of_L32 [Finite G] {L V : Subgroup G} [IsMulCommutative ↥
   · rw [card_autOn_of_alt (by norm_num) hA π hπ] at h5
     exact absurd (by decide) h5
   · exact hd.2
-  · obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel hlin
-    have h1 := card_of_lieModel_PSU_three_three he
-    rw [Nat.card_congr e.toEquiv, card_SL_three_two] at h1
+  · obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two hlin
+    have h1 := LieModel.card_psu_three_three he
+    rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3] at h1
     norm_num at h1
 
 theorem stmt13_3_2_two_of_stmt13_3_2 (h : Stmt13_3_2) : Stmt13_3_2_two :=
@@ -115,3 +116,12 @@ theorem stmtL32NModule_of_inputs (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) :
   · rw [hV1, hCV, Subgroup.card_bot]
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.S126C
+
+public theorem card_of_isPSL34 {X : Type} [Group X] (h : IsPSL 3 2 2 X) : Nat.card X = 20160 :=
+  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four h
+
+end CFSG.Quasithin.H13.S126C

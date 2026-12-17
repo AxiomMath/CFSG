@@ -26,6 +26,7 @@ public import CFSG.RankThree.PartTwo.Sec17.RouteProvers
 public import CFSG.RankThree.PartTwo.Sec17.RouteProvers142
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import Certificates.Certificate8166
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -230,7 +231,7 @@ theorem ntpRT_sigma_eq_frob_pow {f r : ℕ} (hf : 1 ≤ f) {K : Type} [Field K]
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two (by omega : 1 ≤ 3 * f) hK3
   exact ⟨φ, hord, RingEquiv.ext fun c => by
-    rw [hσ, ringAut_pow_apply_of_frobenius hφ (r * f) c, ← pow_mul, Nat.mul_comm f r]⟩
+    rw [hσ, pow_apply_eq_pow_of_frobenius hφ (r * f) c, ← pow_mul, Nat.mul_comm f r]⟩
 
 theorem ntpRT_sigma_cube {f r : ℕ} (hf : 1 ≤ f) {K : Type} [Field K]
     (hK : Nat.card K = ((2 : ℕ) ^ f) ^ 3) (σ : K ≃+* K)

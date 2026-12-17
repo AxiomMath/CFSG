@@ -60,7 +60,7 @@ theorem campbell_seed (D : Data G) {X H₀ : Subgroup G}
       exact hy
     have hcore : ι (α s) ∈ CFSG.pCore 2 ↥X :=
       hle (Subgroup.mem_map_of_mem _ (Subgroup.mem_map_of_mem _ hsF))
-    rw [← map_pCore X]
+    rw [← QuasithinUnique.Setup.Lift.map_pCore_eq_pCoreOf X]
     refine ⟨ι (α s), hcore, ?_⟩
     change ((α s : ↥S) : G) = g * ((y : ↥H₀) : G) * g⁻¹
     rw [hαs, ← hs]

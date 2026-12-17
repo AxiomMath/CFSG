@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelStar
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,16 +24,16 @@ theorem four_dvd_card_centralizer_of_klein {T : Type} [Group T] [Finite T] {p u 
     4 ∣ Nat.card (centralizer ({p} : Set T)) := by
   have hnorm : zpowers v ≤ normalizer ((zpowers u : Subgroup T) : Set T) :=
     zpowers_le.2 (centralizer_le_normalizer _ (mem_centralizer_iff.2 fun x hx => by
-      rcases (mem_zpowers_iff_of_orderOf_eq_two hu).1 hx with rfl | rfl
+      rcases (mem_zpowers_iff_of_order hu).1 hx with rfl | rfl
       · rw [one_mul, mul_one]
       · exact hcomm))
   have hdisj : Disjoint (zpowers u) (zpowers v) := by
     rw [disjoint_iff, eq_bot_iff]
     intro x hx
     obtain ⟨hxu, hxv⟩ := mem_inf.1 hx
-    rcases (mem_zpowers_iff_of_orderOf_eq_two hv).1 hxv with rfl | rfl
+    rcases (mem_zpowers_iff_of_order hv).1 hxv with rfl | rfl
     · exact one_mem _
-    · rcases (mem_zpowers_iff_of_orderOf_eq_two hu).1 hxu with h1 | h1
+    · rcases (mem_zpowers_iff_of_order hu).1 hxu with h1 | h1
       · rw [h1, orderOf_one] at hv
         exact absurd hv (by norm_num)
       · exact absurd h1.symm huv
@@ -42,10 +44,6 @@ theorem four_dvd_card_centralizer_of_klein {T : Type} [Group T] [Finite T] {p u 
       (zpowers_le.2 (mem_centralizer_singleton_iff.2 hvp))
   have := Subgroup.card_dvd_of_le hle
   rwa [hcard] at this
-
-theorem card_centralizer_conj {T : Type} [Group T] (g x : T) :
-    Nat.card (centralizer ({g * x * g⁻¹} : Set T)) = Nat.card (centralizer ({x} : Set T)) :=
-  card_centralizer_mulEquiv (MulAut.conj g) x
 
 theorem k3_of_sylow {T : Type} [Group T] [Finite T] (P : Subgroup T)
     (hP : Nat.card P = 3 ^ (Nat.card T).factorization 3)
@@ -67,7 +65,7 @@ theorem k3_of_sylow {T : Type} [Group T] [Finite T] (P : Subgroup T)
     have h' := MulEquiv.orderOf_eq (MulAut.conj g⁻¹) x
     rw [MulAut.conj_apply, inv_inv] at h'
     rw [h', hx]
-  have hconj := card_centralizer_conj g⁻¹ x
+  have hconj := nat_card_centralizer_conj g⁻¹ x
   rw [inv_inv] at hconj
   rw [← hconj]
   exact hw _ hxP hord

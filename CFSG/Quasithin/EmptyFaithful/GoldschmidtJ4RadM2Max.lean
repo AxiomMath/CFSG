@@ -86,7 +86,7 @@ theorem card_inf_Hj_of_mem_Zl
   have hM := hF.mat
   have h := card_eq_card_mul_centralizer Hj z Zl hz (fun h hh x hx => (Zl_conj hM h hh).1 x hx)
     (fun x hx => Zl_trans hM z hz x hx)
-  rw [card_Hj hF, card_Zl hM] at h
+  rw [J4Facts.cardHj hF, card_Zl hM] at h
   omega
 
 theorem card_centralizer_eq

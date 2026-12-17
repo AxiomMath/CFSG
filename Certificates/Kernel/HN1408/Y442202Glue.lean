@@ -15,6 +15,8 @@ import Certificates.Kernel.HN1408.Y442202Good
 import Certificates.Kernel.HN1408.Y442202Cent
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.Basic
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,7 +29,7 @@ open Subgroup CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.K
 open CFSG.EvenSporadicStandard.HNRecog CFSG.EvenSporadicStandard.HNRecog.Simple2S5
   CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.SmallOddCore
   CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore.Native
-open CFSG.KS.Raw.Orb (strictB_eq bAnd_eq bIf_eq nIf_eq)
+open CFSG.KS.Raw.Orb (strictB_eq bAnd_eq bIf_eq)
 
 abbrev RC (X : ℕ) (g : Equiv.Perm (Fin 1408)) : Prop :=
   Cn X ∧ Rep 1408 (tabT (unpack 1408 11 X)) g
@@ -45,7 +47,7 @@ theorem rc_word {w : List ℕ} (hw : lettersOK w = true) : RC (WK w) (elemW w) :
 theorem rc_id : RC idK 1 := ⟨cId, by rw [← idT_eq]; exact Rep.idT (by norm_num)⟩
 
 theorem perm_eq {X : ℕ} {g h : Equiv.Perm (Fin 1408)} (hg : RC X g) (hh : RC X h) : g = h :=
-  CFSG.Sporadic.Schreier.rep_unique hg.2 hh.2
+  EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hg.2 hh.2
 
 theorem nat_eq {X Y : ℕ} {g : Equiv.Perm (Fin 1408)} (hX : RC X g) (hY : RC Y g) : X = Y := by
   obtain ⟨-, hw, h1, -⟩ := CFSG.KS.PF.canon_facts hX.1
@@ -69,13 +71,6 @@ theorem conj_of {X Y Z : ℕ} {g h k : Equiv.Perm (Fin 1408)} (hX : RC X g) (hY 
   unfold conjInK at hc
   have e : pc X Y = pc Z X := Nat.eq_of_beq_eq_true hc
   exact mul_inv_eq_iff_eq_mul.2 (perm_eq (rc_pc hX hY) (by rw [e]; exact rc_pc hZ hX))
-
-theorem ne_of_bIf {a b : ℕ}
-    (h : Bool.rec (motive := fun _ => Bool) true false (Nat.beq a b) = true) : a ≠ b := by
-  intro e
-  subst e
-  rw [Nat.beq_refl] at h
-  exact Bool.false_ne_true h
 
 theorem oneOr_of {t q : ℕ} (h : q = idK ∨ q = t) : oneOr t q = true := by
   unfold oneOr
@@ -126,7 +121,7 @@ theorem rec_facts {G GI T PL POS SRT SRI : ℕ → ℕ} {k cnt : ℕ} {ws : List
   have hcl : closure ((fun j => elemW (ws.getD j [])) '' {j | j < k}) = wSub ws := by
     rw [← hk, image_getD]
     rfl
-  refine ⟨x, ⟨h0, fun i hi => ⟨(penumPt_specH (hp i hi)).1, hrep i hi⟩, hinj, fun y => ?_, ?_⟩⟩
+  refine ⟨x, ⟨h0, fun i hi => ⟨(PEnum.penumPt_spec (hp i hi)).1, hrep i hi⟩, hinj, fun y => ?_, ?_⟩⟩
   · rw [← hcl]
     exact hmem y
   · rw [← hcl]
@@ -283,9 +278,6 @@ theorem flt_at {T : ℕ → ℕ} {cnt s₁K s₂K tK nA nB : ℕ} {YA YB FA FB :
   · rw [ite_eq_left ho, Bool.and_eq_true, Nat.blt_eq] at hB
     exact ⟨hB.1, Nat.eq_of_beq_eq_true hB.2⟩
 
-theorem pow5 (y : Equiv.Perm (Fin 1408)) : y * y * (y * y) * y = y ^ 5 := by
-  simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-
 theorem pairs_of {T : ℕ → ℕ} {O : Subgroup (Equiv.Perm (Fin 1408))}
     {x : ℕ → Equiv.Perm (Fin 1408)} (R : Rec T 128 O x) {tK s₁K s₂K : ℕ}
     {t s₁ s₂ : Equiv.Perm (Fin 1408)} (ht : RC tK t) (h1 : RC s₁K s₁) (h2 : RC s₂K s₂)
@@ -308,7 +300,7 @@ theorem pairs_of {T : ℕ → ℕ} {O : Subgroup (Equiv.Perm (Fin 1408))}
       exact Or.inr (nat_eq r ht)))
   have hb := (flt_at hf hj).2 (oneOr_of (by
     have r := rc_pc (rc_pc (rc_pc hy₂ hy₂) (rc_pc hy₂ hy₂)) hy₂
-    rw [pow5] at r
+    rw [pow5_eq] at r
     rcases hq₂ with e | e
     · rw [e] at r
       exact Or.inl (nat_eq r rc_id)

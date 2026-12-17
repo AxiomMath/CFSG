@@ -45,10 +45,11 @@ theorem wcp12_3 :
     walkS (NS 0) (NS 1) pk kp tc td ((dfs.getD (nat_lit 12) []).drop 756) (Wc12.X3.map (tri (NS 0) (NS 1))) = true := by
   quickRfl
 
-theorem wk12 : walkSAt (nat_lit 12) = true :=
-  walkSFrom_cut wcp12_0
-    (walkS_cut (triInv_map _ _ _) (by decide) wcp12_1
-      (walkS_cut (triInv_map _ _ _) (by decide) wcp12_2
+theorem wk12 : walkSAt (nat_lit 12) = true := by
+  unfold walkSAt walkSWith
+  exact walkSFrom_cut (es := dfs.getD (nat_lit 12) []) (b := 238) wcp12_0
+    (walkS_cut (es := dfs.getD (nat_lit 12) []) (a := 238) (b := 484) (triInv_map _ _ _) (by decide) wcp12_1
+      (walkS_cut (es := dfs.getD (nat_lit 12) []) (a := 484) (b := 756) (triInv_map _ _ _) (by decide) wcp12_2
       wcp12_3))
 
 theorem wcp13_0 :
@@ -67,10 +68,11 @@ theorem wcp13_3 :
     walkS (NS 0) (NS 1) pk kp tc td ((dfs.getD (nat_lit 13) []).drop 791) (Wc13.X3.map (tri (NS 0) (NS 1))) = true := by
   quickRfl
 
-theorem wk13 : walkSAt (nat_lit 13) = true :=
-  walkSFrom_cut wcp13_0
-    (walkS_cut (triInv_map _ _ _) (by decide) wcp13_1
-      (walkS_cut (triInv_map _ _ _) (by decide) wcp13_2
+theorem wk13 : walkSAt (nat_lit 13) = true := by
+  unfold walkSAt walkSWith
+  exact walkSFrom_cut (es := dfs.getD (nat_lit 13) []) (b := 267) wcp13_0
+    (walkS_cut (es := dfs.getD (nat_lit 13) []) (a := 267) (b := 516) (triInv_map _ _ _) (by decide) wcp13_1
+      (walkS_cut (es := dfs.getD (nat_lit 13) []) (a := 516) (b := 791) (triInv_map _ _ _) (by decide) wcp13_2
       wcp13_3))
 
 theorem wcp14_0 :
@@ -89,10 +91,11 @@ theorem wcp14_3 :
     walkS (NS 0) (NS 1) pk kp tc td ((dfs.getD (nat_lit 14) []).drop 743) (Wc14.X3.map (tri (NS 0) (NS 1))) = true := by
   quickRfl
 
-theorem wk14 : walkSAt (nat_lit 14) = true :=
-  walkSFrom_cut wcp14_0
-    (walkS_cut (triInv_map _ _ _) (by decide) wcp14_1
-      (walkS_cut (triInv_map _ _ _) (by decide) wcp14_2
+theorem wk14 : walkSAt (nat_lit 14) = true := by
+  unfold walkSAt walkSWith
+  exact walkSFrom_cut (es := dfs.getD (nat_lit 14) []) (b := 263) wcp14_0
+    (walkS_cut (es := dfs.getD (nat_lit 14) []) (a := 263) (b := 489) (triInv_map _ _ _) (by decide) wcp14_1
+      (walkS_cut (es := dfs.getD (nat_lit 14) []) (a := 489) (b := 743) (triInv_map _ _ _) (by decide) wcp14_2
       wcp14_3))
 
 end CertificateChecks.KernelLyDce

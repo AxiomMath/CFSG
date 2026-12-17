@@ -14,16 +14,12 @@ namespace CFSG.EvenSporadicStandard.M24Std
 
 open Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.Blueprint.Multiplier
 
-theorem card_of_statedClassicalModel_psl_five_two {E : Type} [Group E]
-    (hc : StatedClassicalModel E .PSL 5 2 1) : Nat.card E = 9999360 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_five_two hc
-
 theorem eData_L52
     {E : Type} [Group E]
     (h : LieModel E .PSL 5 2 1) : EData E := by
   have hc : StatedClassicalModel E .PSL 5 2 1 :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
-  have hcard := card_of_statedClassicalModel_psl_five_two hc
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
+  have hcard := Open.StatedAPI.card_of_statedClassicalModel_psl_five_two hc
   have : IsSimpleGroup E := (CFSG.LieType.Simplicity.fam_PSL_simplicity E 5 2 1 hc).2
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := id hc
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
@@ -44,7 +40,7 @@ theorem eData_L52
     rw [Nat.card_fun, Nat.card_fun, hK]
     simp
   · obtain ⟨-, ⟨f⟩⟩ := CFSG.LieType.Steinberg.CentralExt.GriessClassical.psl_row hc
-    rw [Nat.card_congr f.toEquiv, card_generic_prod_exceptional]
+    rw [Nat.card_congr f.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional']
     simp [genericOrders, exceptionalOrders]
 
 end CFSG.EvenSporadicStandard.M24Std

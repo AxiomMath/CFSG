@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL4CA2AA
+import CFSG.Shared.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -53,7 +54,7 @@ theorem s16h_sl4_cClos_isPGroup_two
   have hdisj : Y ⊓ D.T = ⊥ :=
     disjoint_iff.mp (IsPGroup.disjoint_of_ne 3 2 (by norm_num) Y D.T hY3 hT2)
   have hcardH : Nat.card ↥(Y ⊔ D.T) = 3 ^ a * 2 ^ b := by
-    rw [CFSG.ABGTheoremB.V56.card_sup_of_permutable hperm hdisj, ha, hb]
+    rw [AGLEmbeddingD2.Tits.S3AmalgamBound.card_sup_of_permutable hperm hdisj, ha, hb]
   change IsPGroup 2 ↥R
   rw [isPGroup_iff_card_dvd_pow]
   refine ⟨b, ?_⟩

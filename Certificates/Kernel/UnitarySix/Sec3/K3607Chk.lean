@@ -171,7 +171,7 @@ theorem c7_all (h : ∀ a < 5, ∀ b < 4, c7Run a b = true) :
   refine allN_of_forall₀ fun b hb => ?_
   have := h a ha b hb
   unfold c7Run at this
-  simp only [strictB_eq₀] at this
+  simp only [CFSG.KC.C690.gcSB] at this
   exact this
 
 end CertificateChecks.KernelU6.Sec3

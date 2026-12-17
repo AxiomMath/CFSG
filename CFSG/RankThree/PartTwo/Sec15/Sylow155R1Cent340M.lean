@@ -10,6 +10,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
 public import CFSG.RankThree.PartTwo.Sec15.Item1514StepsQuot
 public import CFSG.RankThree.PartTwo.Sec15.Item153Claims
 public import CFSG.RankThree.PartTwo.Sec15.Item15Type
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.RankThree.PartTwo.KFacts.KS14Orders
 
 public section
 
@@ -64,7 +66,7 @@ theorem res1340_le_sup_of_card_img148_le {A Y L D : Subgroup G} [(ker148 A Y).No
     (hcard : Nat.card (img148 A Y D) ≤ Nat.card (↥L ⧸ aschbacherSolvableCore 3 ↥L)) :
     D ≤ L ⊔ pPrimeCoreOf 3 Y := by
   have heq : img148 A Y L = img148 A Y D :=
-    Subgroup.eq_of_le_of_card_ge (Liebeck1515.img148_mono hLD)
+    Subgroup.eq_of_le_of_card_ge (Sec14.img148_mono hLD)
       (hcard.trans (res1340_card_le_card_img148 (hLD.trans hDY) hsimple h3))
   intro d hd
   have hdα : QuotientGroup.mk' (ker148 A Y) ⟨d, hDY hd⟩ ∈ img148 A Y L := by
@@ -80,49 +82,6 @@ theorem res1340_le_sup_of_card_img148_le {A Y L D : Subgroup G} [(ker148 A Y).No
   exact Subgroup.mul_mem_sup hgL h1
 
 section Types
-
-private theorem res1340_card {X : Type} [Group X]
-    (hQ : Nonempty (X ≃* alternatingGroup (Fin 7)) ∨
-      Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.M22)) :
-    Nat.card X = 2520 ∨ Nat.card X = 443520 := by
-  rcases hQ with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
-  · left
-    rw [Nat.card_congr e.toEquiv]
-    exact KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1
-  · right
-    rw [Nat.card_congr e.toEquiv]
-    exact KFacts.KS14.card_nativeM22
-
-private theorem res1340_not_isoLThreePi {X : Type} [Group X]
-    (hQ : Nonempty (X ≃* alternatingGroup (Fin 7)) ∨
-      Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.M22)) (p e : ℕ) [Fact p.Prime] :
-    ¬ Sec4.IsoLThreePi X p e := by
-  rcases res1340_card hQ with h | h
-  · exact Proof1514.not_isoLThreePi_of_card_2520 h p e
-  · exact KFacts.KS14.not_isoLThreePi_of_card h
-      (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) KFacts.KS14.checkSL_m22)
-      (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) KFacts.KS14.checkSU_m22) p e
-
-private theorem res1340_not_isLThreeEpsAt {X : Type} [Group X]
-    (hQ : Nonempty (X ≃* alternatingGroup (Fin 7)) ∨
-      Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.M22)) (p f : ℕ) [Fact p.Prime] :
-    ¬ IsLThreeEpsAt X p f := by
-  rcases res1340_card hQ with h | h
-  · exact KFacts.KS14.not_isLThreeEpsAt_of_card h
-      (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) Proof1514.checkSL_a7)
-      (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) Proof1514.checkSU_a7) p f
-  · exact KFacts.KS14.not_isLThreeEpsAt_of_card h
-      (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) KFacts.KS14.checkSL_m22)
-      (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) KFacts.KS14.checkSU_m22) p f
-
-private theorem res1340_not_j2 {X : Type} [Group X]
-    (hQ : Nonempty (X ≃* alternatingGroup (Fin 7)) ∨
-      Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.M22)) :
-    ¬ Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2) := by
-  rintro ⟨e⟩
-  have h := Nat.card_congr e.toEquiv
-  rw [KFacts.KS14.card_nativeJ2] at h
-  rcases res1340_card hQ with h' | h' <;> omega
 
 end Types
 

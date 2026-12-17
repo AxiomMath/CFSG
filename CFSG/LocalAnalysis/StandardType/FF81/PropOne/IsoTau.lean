@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.Setup
+import CFSG.Mathlib.Algebra.Group.Basic
 
 @[expose] public section
 
@@ -33,12 +34,6 @@ private theorem conj_vecElt_of_conj_eq {H : Type*} [Group H] {z : Fin 3 → H} {
     funext i; rw [MulAut.conj_apply, h i]
   rw [hfun] at hmap
   simpa [MulAut.conj_apply] using hmap.symm
-
-private theorem eq_one_of_sq_eq_one_of_cube_eq_one {H : Type*} [Group H] {x : H}
-    (h2 : x ^ 2 = 1) (h3 : x ^ 3 = 1) : x = 1 := by
-  have h : x ^ 3 = x := by rw [show (3 : ℕ) = 2 + 1 from rfl, pow_succ, h2, one_mul]
-  rw [h] at h3
-  exact h3
 
 private theorem commute_zpow_vecElt {G : Type} [Group G] {b : G} {L : Subgroup G}
     {z : Fin 3 → ↥L} (hS : GGFF.SettingCore b L z) (j : ℤ) (v : Fin 3 → ZMod 3) :
@@ -109,7 +104,7 @@ private theorem conj_fix_zpowers {G : Type} [Group G] {b : G} {L : Subgroup G}
       rwa [pow_two]
     have hy3 : (vecElt (GGFF.zs z) v) ^ 3 = 1 :=
       (GGFF.isElemAbelian_tor hS.zs_pow hS.zs_comm).2 _ (GGFF.vecElt_mem_tor _ v)
-    have hy1 : vecElt (GGFF.zs z) v = 1 := eq_one_of_sq_eq_one_of_cube_eq_one hy2 hy3
+    have hy1 : vecElt (GGFF.zs z) v = 1 := eq_one_of_sq_of_cube hy2 hy3
     rw [hy1, mul_one]
     exact Subgroup.zpow_mem_zpowers b j
   · rintro ⟨j, rfl⟩
@@ -138,7 +133,7 @@ private theorem conj_inv_b_fix_tor {G : Type} [Group G] {b : G} {L : Subgroup G}
       rw [← zpow_add, neg_add_cancel, zpow_zero]
     have h3 : (b ^ j) ^ 3 = 1 := by
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hS.b_cube, one_zpow]
-    have hbj1 : b ^ j = 1 := eq_one_of_sq_eq_one_of_cube_eq_one h2 h3
+    have hbj1 : b ^ j = 1 := eq_one_of_sq_of_cube h2 h3
     rw [hbj1, one_mul]
     exact GGFF.vecElt_mem_tor _ v
   · intro hx'
@@ -176,7 +171,7 @@ private theorem conj_inv_b_inv_zpowers {G : Type} [Group G] {b : G} {L : Subgrou
       rwa [pow_two]
     have hy3 : (vecElt (GGFF.zs z) v) ^ 3 = 1 :=
       (GGFF.isElemAbelian_tor hS.zs_pow hS.zs_comm).2 _ (GGFF.vecElt_mem_tor _ v)
-    have hy1 : vecElt (GGFF.zs z) v = 1 := eq_one_of_sq_eq_one_of_cube_eq_one hy2 hy3
+    have hy1 : vecElt (GGFF.zs z) v = 1 := eq_one_of_sq_of_cube hy2 hy3
     rw [hy1, mul_one]
     exact Subgroup.zpow_mem_zpowers b j
   · rintro ⟨j, rfl⟩
@@ -315,7 +310,7 @@ theorem isolated_tau {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subg
     have hh := hyk1
     rw [show k + 1 = 3 * m + 2 by linarith, zpow_add, zpow_mul, hy3z, one_zpow, one_mul] at hh
     rwa [zpow_ofNat] at hh
-  have hy1 : vecElt (GGFF.zs z) v = 1 := eq_one_of_sq_eq_one_of_cube_eq_one hy2 hy3
+  have hy1 : vecElt (GGFF.zs z) v = 1 := eq_one_of_sq_of_cube hy2 hy3
   have hb'eq : g * b * g⁻¹ = b ^ i := by rw [hbv, hy1, mul_one]
   have hb'ord : orderOf (g * b * g⁻¹) = 3 := by
     have hdvd : orderOf (g * b * g⁻¹) ∣ 3 := by
@@ -372,12 +367,12 @@ theorem isolated_tau {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subg
       rw [pow_two]; nth_rewrite 1 [hb2j_eq]; exact inv_mul_cancel _
     have hb2j3 : (b ^ (2 * j)) ^ 3 = 1 := by
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb3, one_zpow]
-    have hb2j1 : b ^ (2 * j) = 1 := eq_one_of_sq_eq_one_of_cube_eq_one hb2j2 hb2j3
+    have hb2j1 : b ^ (2 * j) = 1 := eq_one_of_sq_of_cube hb2j2 hb2j3
     have hbj2 : (b ^ j) ^ 2 = 1 := by
       rw [pow_two, ← zpow_add, show j + j = 2 * j by ring, hb2j1]
     have hbj3 : (b ^ j) ^ 3 = 1 := by
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb3, one_zpow]
-    have hbj1 : b ^ j = 1 := eq_one_of_sq_eq_one_of_cube_eq_one hbj2 hbj3
+    have hbj1 : b ^ j = 1 := eq_one_of_sq_of_cube hbj2 hbj3
     rw [show x = vecElt (GGFF.zs z) w by rw [hxw, hbj1, one_mul]]
     exact hwB₁
   have hJle : (GGFF.tor (GGFF.zs z)).map (MulAut.conj g).toMonoidHom
@@ -677,7 +672,7 @@ theorem isolated_t {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgro
     have h := mul_inv_cancel (vecElt (GGFF.zs z) v)
     rw [← hy_eq] at h
     rwa [pow_two]
-  have hy1 : vecElt (GGFF.zs z) v = 1 := eq_one_of_sq_eq_one_of_cube_eq_one hy2 hy3
+  have hy1 : vecElt (GGFF.zs z) v = 1 := eq_one_of_sq_of_cube hy2 hy3
   have hb'eq : g * b * g⁻¹ = b ^ i := by rw [hbv, hy1, mul_one]
   have hb'ord : orderOf (g * b * g⁻¹) = 3 := by
     have hdvd : orderOf (g * b * g⁻¹) ∣ 3 := by
@@ -727,12 +722,12 @@ theorem isolated_t {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgro
       rw [pow_two]; nth_rewrite 1 [hb2j_eq]; exact inv_mul_cancel _
     have hb2j3 : (b ^ (2 * j)) ^ 3 = 1 := by
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb3, one_zpow]
-    have hb2j1 : b ^ (2 * j) = 1 := eq_one_of_sq_eq_one_of_cube_eq_one hb2j2 hb2j3
+    have hb2j1 : b ^ (2 * j) = 1 := eq_one_of_sq_of_cube hb2j2 hb2j3
     have hbj2 : (b ^ j) ^ 2 = 1 := by
       rw [pow_two, ← zpow_add, show j + j = 2 * j by ring, hb2j1]
     have hbj3 : (b ^ j) ^ 3 = 1 := by
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb3, one_zpow]
-    have hbj1 : b ^ j = 1 := eq_one_of_sq_eq_one_of_cube_eq_one hbj2 hbj3
+    have hbj1 : b ^ j = 1 := eq_one_of_sq_of_cube hbj2 hbj3
     rw [show x = vecElt (GGFF.zs z) w by rw [hxw, hbj1, one_mul]]
     exact hwB₁
   have hKle : (GGFF.tor (GGFF.zs z)).map (MulAut.conj g).toMonoidHom

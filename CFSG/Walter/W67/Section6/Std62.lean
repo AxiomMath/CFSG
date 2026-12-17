@@ -3,6 +3,12 @@ module
 public import CFSG.Walter.W67.Section6.Core62B
 public import CFSG.Walter.W67.Section6.Basic
 public import CFSG.Walter.W67.Section6.Core61
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,26 +18,9 @@ namespace Sec6
 
 variable {G : Type} [Group G] [Finite G] (s : Std G)
 
-theorem index_ne_two_of_perfect {X : Type*} [Group X] (hX : commutator X = ⊤)
-    (H : Subgroup X) : H.index ≠ 2 := by
-  intro hidx
-  have : H.Normal := Subgroup.normal_of_index_eq_two hidx
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcyc : IsCyclic (X ⧸ H) := isCyclic_of_prime_card (p := 2) (by
-    rw [← Subgroup.index_eq_card, hidx])
-  have hle : commutator X ≤ H := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro u _ v _
-    rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_commutatorElement,
-      commutatorElement_eq_one_iff_commute]
-    exact hcyc.commGroup.mul_comm _ _
-  rw [hX, top_le_iff] at hle
-  rw [hle, Subgroup.index_top] at hidx
-  exact absurd hidx (by norm_num)
-
 theorem isConj_J
     {u : G} (hu : orderOf u = 2) : IsConj u s.J :=
-  (lemma_2_2 G s.toHyp s.fr fun N _ => index_ne_two_of_perfect s.perfect N).2.2 u s.J hu
+  (lemma_2_2 G s.toHyp s.fr fun N _ => index_ne_two_of_commutator_eq_top s.perfect N).2.2 u s.J hu
     s.orderOf_J
 
 include s in
@@ -112,7 +101,7 @@ theorem no_real
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hxr) ⟨x, Subgroup.mem_zpowers x⟩
   rw [Subgroup.orderOf_mk] at hk
   have hrodd : Odd r := s.fr.odd_card_E.of_dvd_nat ((mem_sigma_iff s).mp hrσ).2
-  have hodd : Odd (orderOf (g * x * g⁻¹)) := by rw [orderOf_conj_mul, hk]; exact hrodd.pow
+  have hodd : Odd (orderOf (g * x * g⁻¹)) := by rw [Monster.GMS.orderOf_conj_aux, hk]; exact hrodd.pow
   have hx'H : g * x * g⁻¹ ∈ Subgroup.zpowers s.J ⊔ (s.K ⊔ s.fr.E) := by rw [hIDP.1]; exact hx'
   have hx'KE := mem_of_odd_of_mem_zpowers_sup' s.orderOf_J hKE hJKE hx'H hodd
   have ht'H : g * t * g⁻¹ ∈ (s.K ⊔ s.fr.E) ⊔ Subgroup.zpowers s.J := by
@@ -168,7 +157,7 @@ theorem no_real
       _).mp (s.K.mul_mem hk₁ hk₂))) (s.K.mul_mem (s.K.inv_mem hk₂) hk₁)
   rw [he₂1, mul_one] at hx'eq
   have hdvd : orderOf x ∣ Nat.card s.K := by
-    rw [← orderOf_conj_mul g x, ← hx'eq]
+    rw [← Monster.GMS.orderOf_conj_aux g x, ← hx'eq]
     exact Subgroup.orderOf_dvd_natCard _ hk₂
   have hk0 : k = 0 := by
     by_contra hk0
@@ -204,7 +193,7 @@ theorem pow_mem_sup_zpowers {K₀ : Subgroup G} {g : G}
     (hgN : Subgroup.zpowers g ≤ Subgroup.normalizer (K₀ : Set G)) {m : G}
     (hm : m ∈ Subgroup.zpowers g ⊔ K₀) (n : ℕ) : m ^ n ∈ K₀ ⊔ Subgroup.zpowers (g ^ n) := by
   obtain ⟨e, he, k, hk, rfl⟩ := exists_mul_of_mem_sup hgN hm
-  obtain ⟨k', hk', e1⟩ := exists_pow_mul_eq (hgN he) hk n
+  obtain ⟨k', hk', e1⟩ := exists_pow_mul_eq_pow_mul (hgN he) hk n
   rw [e1]
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
   refine Subgroup.mul_mem _ (Subgroup.mem_sup_right ?_) (Subgroup.mem_sup_left hk')
@@ -258,7 +247,7 @@ theorem inf_H₃
   have hgE : Subgroup.zpowers (g ^ Nat.card P₀) ≤ s.fr.E :=
     Subgroup.zpowers_le.mpr (hg ▸ Subgroup.pow_mem _ (Subgroup.mem_zpowers g) _)
   have hEN : s.fr.E ≤ Subgroup.normalizer ((Subgroup.zpowers s.J ⊔ s.K : Subgroup G) : Set G) :=
-    fun e he => mem_normalizer_sup (Subgroup.centralizer_le_normalizer _
+    fun e he => mem_normalizer_sup_of_mem (Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun j hj => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hj
         exact (Commute.zpow_left (s.commute_J (s.fr.E_le_H he)).symm i).eq))
@@ -281,7 +270,7 @@ theorem pow_mem_H₃
     x ^ n ∈ Subgroup.zpowers s.J ⊔ s.K ⊔ Subgroup.zpowers (g ^ n) := by
   have hIDP := s.fr.isInternalDirectProduct_H
   have hEN : s.fr.E ≤ Subgroup.normalizer ((Subgroup.zpowers s.J ⊔ s.K : Subgroup G) : Set G) :=
-    fun e he => mem_normalizer_sup (Subgroup.centralizer_le_normalizer _
+    fun e he => mem_normalizer_sup_of_mem (Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun j hj => by
         obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hj
         exact (Commute.zpow_left (s.commute_J (s.fr.E_le_H he)).symm i).eq))

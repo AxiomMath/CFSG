@@ -49,7 +49,7 @@ theorem invol_comm_fix_eq
   rw [ThompsonN.mul_κ, h1, h2, neg_one_mul, neg_neg] at h3
   have := congrArg Units.val h3
   simp only [Units.val_one, Units.val_neg] at this
-  exact two_ne_zero' (by linear_combination this)
+  exact two_ne_zero_of_charThree (by linear_combination this)
 
 theorem not_mem_fixSet_K_of_J
     {ω : Option (k × k × k)} (hJ : R.act ω R.Jg = ω) :
@@ -58,7 +58,7 @@ theorem not_mem_fixSet_K_of_J
   have := R.invol_comm_fix_eq R.Jg_mul_Jg (fun h => by
     have := congrArg (fun z => R.act (some (1, 0, 0)) z) h
     simp only [act_J, act_one, Option.some.injEq, Prod.mk.injEq] at this
-    exact two_ne_zero' (by linear_combination -this.1)) R.K_mul_K R.K_ne_one R.Jg_mul_K hJ hK
+    exact two_ne_zero_of_charThree (by linear_combination -this.1)) R.K_mul_K R.K_ne_one R.Jg_mul_K hJ hK
   exact R.K_not_mem (this ▸ R.ι_mem _)
 
 theorem act_YT_J :
@@ -66,14 +66,14 @@ theorem act_YT_J :
   rw [act_J]
   simp only [ne_eq, Option.some.injEq, Prod.mk.injEq, true_and, not_and]
   intro h
-  exact absurd h (fun h => two_ne_zero' (by linear_combination -h))
+  exact absurd h (fun h => two_ne_zero_of_charThree (by linear_combination -h))
 
 theorem act_001_J :
     R.act (some (0, 0, 1)) R.Jg ≠ some (0, 0, 1) := by
   rw [act_J]
   simp only [neg_zero, ne_eq, Option.some.injEq, Prod.mk.injEq, true_and]
   intro h
-  exact two_ne_zero' (by linear_combination -h)
+  exact two_ne_zero_of_charThree (by linear_combination -h)
 
 section Orbits
 

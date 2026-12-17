@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.HeringSec63Step1
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec63Lom
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec63Bar
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec63Glue
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -345,7 +346,7 @@ theorem OmegaModel.conj_LB_eq (I : Inputs) (e : Env hc n t m X)
     have : y = (l : G) * ((l : G)⁻¹ * y) := by group
     rw [this]
     exact (LB M Q B).mul_mem hlL (e.N_le_LB I hN)
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])
 
 omit [Finite K] [CharP K 2] in
 theorem OmegaModel.conj_epsHom (I : Inputs) (e : Env hc n t m X) (_hg : OmegaGeom Q' m)
@@ -502,7 +503,7 @@ theorem OmegaModel.glue_trans (I : Inputs) (e : Env hc n t m X) (hg : OmegaGeom 
     rw [hz', hv', key, hval]
     exact ⟨Multiplicative.ofAdd ((a * c) • w'), ofAdd_smul_mem_lineGrp w' (a * c), rfl⟩
   refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [card_conjSubgroup, Subgroup.card_map_of_injective hεinj,
+  rw [natCard_conjSubgroup, Subgroup.card_map_of_injective hεinj,
     Subgroup.card_map_of_injective hεinj, card_lineGrp hw0, card_lineGrp hw0']
 
 theorem OmegaModel.glue_torus (I : Inputs) (e : Env hc n t m X) (hg : OmegaGeom Q' m)
@@ -581,7 +582,7 @@ theorem Env.conj_CN_eq (I : Inputs) (e : Env hc n t m X) {h : G} (hhM : h ∈ M)
     have := (e.N_mod_Q I.h34).2 a ha
     rwa [pow_two] at this
   case card =>
-    have h1 := card_bar_mul (hc.Q_le_CN e.hs.toSec5.mem) e.CN_le_M
+    have h1 := Tim37.card_bar_mul_card_of_le (hc.Q_le_CN e.hs.toSec5.mem) e.CN_le_M
     have h2 := e.hs.cardN
     have hQpos : 0 < Nat.card Q := Nat.card_pos
     rw [hK]

@@ -18,7 +18,7 @@ theorem fixV_altPre_eq_bot {V : Type} [CommGroup V] {H : Subgroup (MulAut V)} {n
     {ψ : ↥H →* Perm (Fin n)} (hn : 3 ≤ n) (hA : alternatingGroup (Fin n) ≤ ψ.range)
     (hirr : IsIrrOn H ⊤ ⊥) : fixV (altPre ψ) = ⊥ := by
   have hst : StableUnder H (fixV (altPre ψ)) := fun x hx u hu =>
-    (le_stabSub_fixV le_normalizer_altPre hx u).2 hu
+    (FixVLat.le_stabSub_fixV_of_le_normalizer le_normalizer_altPre hx u).2 hu
   rcases hirr.2.2.2 _ hst bot_le le_top with h | h
   · exact h
   · exfalso
@@ -116,7 +116,7 @@ theorem card_commV_altPre_le_seven {V : Type} [CommGroup V] [Finite V]
     exact ⟨k, hk, by rw [hkeq]; rfl⟩
   have hle : commV (altPre ψ) ≤ commV (Subgroup.closure (S : Set (MulAut V))) := by
     rw [← hKS]
-    exact MS93.commV_mono hK
+    exact H13.Mat.commV_mono_mat hK
   have hcard : ∀ s : MulAut V, Nat.card (commV (Subgroup.zpowers s)) =
       (fixV (Subgroup.zpowers s)).index := fun s => by
     rw [commV_zpowers_eq_map, ← MonoidHom.range_eq_map, ← ker_commHom, Subgroup.index_ker]

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer2.NumMoved
 public import CFSG.GH74.GLS.C3.Layer3.AltInvolutions
 public import CFSG.GH74.GLS.C3.Layer3.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,12 +20,12 @@ theorem numMoved_eq_four_of_card_centralizer (u : alternatingGroup (Fin 9)) (hu 
   · exfalso
     have h8 : 8 ≤ 9 := by norm_num
     have hY : numMoved ((altY h8 : alternatingGroup (Fin 9)) : Perm (Fin 9)) = 8 := by
-      show (yPerm h8).support.card = 8
+      show (yPerm h8).supportFinset.card = 8
       rw [← Equiv.Perm.sum_cycleType, yPerm_cycleType]
       rfl
     have hconj : IsConj u (altY h8) :=
       isConj_alternating_of_numMoved_eq 9 u (altY h8) hu (orderOf_altY h8) (by rw [h, hY])
-    have h1 := card_centralizer_eq_of_isConj hconj
+    have h1 := natCard_centralizer_eq_of_isConj hconj
     have h2 := card_centralizer_altY h8
     rw [hc] at h1
     simp at h2

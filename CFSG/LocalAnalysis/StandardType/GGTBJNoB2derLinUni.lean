@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownLinearProj
 public import CFSG.Assembly.GL83StatedBridge
 public import CFSG.Models.PGLSimple
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -70,7 +72,7 @@ private theorem a1l_linNoB2der_of_guard {R : Type} [Group R] [Finite R]
   intro φ _ hφ3 hφI J hJ hlab
   have : IsSimpleGroup R := hsimple
   have hna : ∃ a b : R, a * b ≠ b * a := a1l_exists_noncomm_of_isQuasisimple hJ.2.2
-  have hcen : Subgroup.center R = ⊥ := center_eq_bot_of_simple_nonabelian hna
+  have hcen : Subgroup.center R = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hin : CFSG.LocalAnalysis.GLTheoremA.Y10GField.InnDiagKind R lab φ :=
     hguard hsimple hna φ hφI
   have hJ' : IsComponentOf J (ggAutFixedSubgroup φ) := by
@@ -94,7 +96,7 @@ private theorem a1l_uniNoB2der_of_guard {R : Type} [Group R] [Finite R]
   intro φ _ hφ3 hφI J hJ hlab
   have : IsSimpleGroup R := hsimple
   have hna : ∃ a b : R, a * b ≠ b * a := a1l_exists_noncomm_of_isQuasisimple hJ.2.2
-  have hcen : Subgroup.center R = ⊥ := center_eq_bot_of_simple_nonabelian hna
+  have hcen : Subgroup.center R = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hin : CFSG.LocalAnalysis.GLTheoremA.Y10GField.InnDiagKind R lab φ :=
     hguard hsimple hna φ hφI
   have hJ' : IsComponentOf J (ggAutFixedSubgroup φ) := by

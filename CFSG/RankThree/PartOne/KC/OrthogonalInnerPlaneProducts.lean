@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalQPlusOneModel
 public import CFSG.RankThree.PartOne.KC.PlaneReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -9,19 +10,6 @@ namespace CFSG.RankThree.PartOne
 
 open CFSG CFSG.RankThree.PartOne.KCOrthogonalD4 CFSG.RankThree.PartOne.KCOrthogonalModel
   CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem isElementaryAbelian_map_of_mulEquiv {X Y : Type*} [Group X] [Group Y] {p : ℕ}
-    (ψ : X ≃* Y) {A : Subgroup X} (hA : IsElementaryAbelian p A) :
-    IsElementaryAbelian p (A.map ψ.toMonoidHom) ∧ Nat.card (A.map ψ.toMonoidHom) = Nat.card A := by
-  refine ⟨?_, Subgroup.card_map_of_injective ψ.injective⟩
-  let j : ↥A ≃* ↥(A.map ψ.toMonoidHom) := ψ.subgroupMap A
-  exact
-    { is_comm := ⟨fun a b => j.symm.injective (by
-        rw [map_mul, map_mul]
-        exact hA.1.1.1 (j.symm a) (j.symm b))⟩
-      exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun g => j.symm.injective (by
-        rw [map_pow, map_one]
-        exact Monoid.exponent_dvd_iff_forall_pow_eq_one.1 hA.2 (j.symm g)) }
 
 theorem CommonLayerCentralizerTrivial.of_mulEquiv {P P' : Type} [Group P] [Group P']
     (e : P ≃* P') {p : ℕ} (h : CommonLayerCentralizerTrivial P p) :
@@ -105,7 +93,7 @@ theorem orthogonal_inner_plane_planeLocalCoreInner
     fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
   have hcenter : Subgroup.center (ProjOrthDerived Q) = ⊥ := center_projOrthDerived_eq_bot hQ hT
   have hinj : Function.Injective (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) :=
-    conj_injective_of_trivial_center hcenter
+    conj_injective_of_center_bot hcenter
   have hfinT : Finite (ProjOrthDerived Q) := inferInstance
   have hfinAut : Finite (MulAut (ProjOrthDerived Q)) :=
     Finite.of_injective (fun f : MulAut (ProjOrthDerived Q) => (f : ProjOrthDerived Q → _))

@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotInvolutionCentralizer
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
 public import CFSG.RankThree.PartOne.Q1327T.Perm3
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -335,61 +338,6 @@ theorem exists_conj [Finite F] [CharP F 2] (hm : 1 ≤ m)
     have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
     linear_combination -h2⟩
 
-theorem nonempty_sl2_equiv_perm [Finite F] [CharP F 2] (hF : Nat.card F = 2) :
-    Nonempty (SpecialLinearGroup (Fin 2) F ≃* Equiv.Perm (Fin 3)) := by
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have h11 : (1 : F) + 1 = 0 := by linear_combination h2
-  have hn1 : (-1 : F) = 1 := by linear_combination -h2
-  have hr : ((rhoTwo F : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
-      !![0, 1; 1, 1] := rfl
-  have hs : ((sigTwo F : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
-      !![0, 1; 1, 0] := rfl
-  refine CFSG.RankThree.PartOne.Q1327T.nonempty_mulEquiv_perm_three (rhoTwo F) (sigTwo F)
-    ?_ ?_ ?_ ?_ ?_ ?_
-  · apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.coe_pow, hr, Matrix.SpecialLinearGroup.coe_one]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_two, h11]
-  · intro h
-    have := congrArg (fun A : SpecialLinearGroup (Fin 2) F => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-    simp only [hr, Matrix.SpecialLinearGroup.coe_one] at this
-    simp at this
-  · apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.coe_mul, hs, Matrix.SpecialLinearGroup.coe_one]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two]
-  · intro h
-    have := congrArg (fun A : SpecialLinearGroup (Fin 2) F => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-    simp only [hs, Matrix.SpecialLinearGroup.coe_one] at this
-    simp at this
-  · apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-      Matrix.SpecialLinearGroup.coe_inv, Matrix.SpecialLinearGroup.coe_inv, hs, hr,
-      Matrix.adjugate_fin_two, Matrix.adjugate_fin_two]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two, hn1]
-  · rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hF]
-    norm_num
-
-theorem center_eq_bot_four [CharP F 2] :
-    Subgroup.center (SpecialLinearGroup (Fin 4) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  obtain ⟨c, hc4, hcz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hz
-  rw [Fintype.card_fin] at hc4
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have h0 : (c - 1) ^ 4 = 0 := by
-    linear_combination hc4 + (-2 * c ^ 3 + 3 * c ^ 2 - 2 * c + 1) * h2
-  have hc1 : c = 1 := by
-    have := pow_eq_zero_iff (n := 4) (by norm_num) |>.mp h0
-    linear_combination this
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [← hcz, hc1, map_one, Matrix.SpecialLinearGroup.coe_one]
-
 theorem derivedAt_fourTwo [Finite G] [Finite F] [CharP F 2] (hF : Nat.card F = 2) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (ψ : SpecialLinearGroup (Fin (3 + 1)) F →* G)
     (hker : ψ.ker ≤ Subgroup.center (SpecialLinearGroup (Fin (3 + 1)) F)) :
@@ -412,7 +360,7 @@ theorem derivedAt_fourTwo [Finite G] [Finite F] [CharP F 2] (hF : Nat.card F = 2
     subst hp3
     refine Or.inr (Or.inr ⟨(P.radical F).map ψ, radical_le_X hm1 ψ hker, hR2, hQn, ?_⟩)
     intro _
-    have hcen : Subgroup.center (SpecialLinearGroup (Fin (3 + 1)) F) = ⊥ := center_eq_bot_four
+    have hcen : Subgroup.center (SpecialLinearGroup (Fin (3 + 1)) F) = ⊥ := RankThree.PartOne.K159.Klein.center_sl4_eq_bot
     have hinj : Function.Injective f := by
       rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
       intro d hd
@@ -437,7 +385,7 @@ theorem derivedAt_fourTwo [Finite G] [Finite F] [CharP F 2] (hF : Nat.card F = 2
       · subst hab
         simp
       · rw [Matrix.one_apply_ne (fun h => hab (Subtype.ext h)), Matrix.one_apply_ne hab]
-    obtain ⟨e3⟩ := nonempty_sl2_equiv_perm hF
+    obtain ⟨e3⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two hF
     exact ⟨((MulEquiv.ofBijective f ⟨hinj, hfs⟩).symm.trans eJ).trans e3⟩
   ·
     left

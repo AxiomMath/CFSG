@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.L26.Pair
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -116,32 +120,12 @@ theorem diag_centralizes (hperf : ⁅K₁, K₁⁆ = K₁) (hc : ∀ a ∈ K₁,
 
 
 
-theorem commutator_mul_central {a b p q : G} (hpb : p * b = b * p)
-    (hpq : p * q = q * p) (hqa : q * a = a * q) :
-    ⁅a * p, b * q⁆ = ⁅a, b⁆ := by
-  have hqa' : q * a⁻¹ = a⁻¹ * q := by
-    calc q * a⁻¹ = a⁻¹ * (a * q) * a⁻¹ := by group
-      _ = a⁻¹ * (q * a) * a⁻¹ := by rw [← hqa]
-      _ = a⁻¹ * q := by group
-  calc ⁅a * p, b * q⁆ = a * (p * b) * q * p⁻¹ * a⁻¹ * q⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = a * (b * p) * q * p⁻¹ * a⁻¹ * q⁻¹ * b⁻¹ := by rw [hpb]
-    _ = a * b * (p * q * p⁻¹) * a⁻¹ * q⁻¹ * b⁻¹ := by group
-    _ = a * b * q * a⁻¹ * q⁻¹ * b⁻¹ := by
-        have : p * q * p⁻¹ = q := by rw [hpq]; group
-        rw [this]
-    _ = a * b * (q * a⁻¹ * q⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by
-        have : q * a⁻¹ * q⁻¹ = a⁻¹ := by rw [hqa']; group
-        rw [this]
-    _ = ⁅a, b⁆ := by simp only [commutatorElement_def]
-
 
 theorem exists_diag_of_fixed (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a)
     (hs₁ : ∀ a ∈ K₁, s * a * s⁻¹ ∈ K₂) (hs₂ : ∀ b ∈ K₂, s * b * s⁻¹ ∈ K₁)
     {d : G} (hd : d ∈ K₁ ⊔ K₂) (hsd : s * d * s⁻¹ = d) :
     ∃ a ∈ K₁, ∃ ζ ∈ K₁ ⊓ K₂, d = a * (s * a * s⁻¹) * ζ := by
-  obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := CFSG.GH74.GLS.Stage2.Final.L26.exists_mul_of_mem_sup_of_commute hc hd
+  obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hd
   set u := s * k₂ * s⁻¹ with hu
   set v := s * k₁ * s⁻¹ with hv
   have huK : u ∈ K₁ := hs₂ k₂ hk₂
@@ -166,21 +150,6 @@ theorem exists_diag_of_fixed (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a
     _ = k₁ * (v * ζ₀⁻¹) := by rw [hcomm]
     _ = k₁ * (s * k₁ * s⁻¹) * ζ₀⁻¹ := by simp only [hv]; group
 
-theorem central_of_mem_inf (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a) {ζ : G} (hζ : ζ ∈ K₁ ⊓ K₂)
-    {w : G} (hw : w ∈ K₁ ⊔ K₂) : ζ * w = w * ζ := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := CFSG.GH74.GLS.Stage2.Final.L26.exists_mul_of_mem_sup_of_commute hc hw
-  have h1 : ζ * a = a * ζ := (hc a ha ζ hζ.2).symm
-  have h2 : ζ * b = b * ζ := hc ζ hζ.1 b hb
-  calc ζ * (a * b) = (ζ * a) * b := by group
-    _ = (a * ζ) * b := by rw [h1]
-    _ = a * (ζ * b) := by group
-    _ = a * (b * ζ) := by rw [h2]
-    _ = a * b * ζ := by group
-
-
-theorem swap_swap (hs2 : s * s = 1) (a : G) : s * (s * a * s⁻¹) * s⁻¹ = a := by
-  calc s * (s * a * s⁻¹) * s⁻¹ = (s * s) * a * (s * s)⁻¹ := by group
-    _ = a := by rw [hs2]; group
 
 theorem diagHom_mem (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a) (hs2 : s * s = 1)
     (hs₁ : ∀ a ∈ K₁, s * a * s⁻¹ ∈ K₂) (a : ↥K₁) :
@@ -189,7 +158,7 @@ theorem diagHom_mem (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a) (hs2 : 
   rw [Subgroup.mem_centralizer_singleton_iff, diagHom_apply]
   have h1 : s * ((a : G) * (s * a * s⁻¹)) * s⁻¹ = (a : G) * (s * a * s⁻¹) := by
     calc s * ((a : G) * (s * a * s⁻¹)) * s⁻¹ = (s * a * s⁻¹) * (s * (s * a * s⁻¹) * s⁻¹) := by group
-      _ = (s * a * s⁻¹) * a := by rw [swap_swap hs2]
+      _ = (s * a * s⁻¹) * a := by rw [conj_conj_eq_of_mul_self hs2]
       _ = a * (s * a * s⁻¹) := (hc a a.2 _ (hs₁ a a.2)).symm
   calc (a : G) * (s * a * s⁻¹) * s = (s * ((a : G) * (s * a * s⁻¹)) * s⁻¹) * s := by rw [h1]
     _ = s * ((a : G) * (s * a * s⁻¹)) := by group
@@ -213,7 +182,7 @@ theorem diag_le_layer (hq : IsQuasisimple ↥K₁) (hc : ∀ a ∈ K₁, ∀ b �
           _ = g := by group)
     set a₀' : ↥K₁ := ⟨a₀, ha₀⟩ with ha₀'
     have hnK : (n : G) ∈ K₁ ⊔ K₂ := (Subgroup.mem_inf.mp n.2).1
-    have hζn : ζ * (n : G) = (n : G) * ζ := central_of_mem_inf hc hζ hnK
+    have hζn : ζ * (n : G) = (n : G) * ζ := ComponentClassification.GrSLit.HeDG.commute_of_mem_inf hc hζ hnK
     have hd' : (g : G) = δ a₀' * ζ := hd
     refine ⟨a₀' * a * a₀'⁻¹, ?_⟩
     rw [map_mul, map_mul, map_inv, ha]
@@ -266,8 +235,8 @@ theorem perfect_le_diag (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a)
     have hζ'K : ζ' ∈ K₁ ⊔ K₂ := Subgroup.mem_sup_left hζ'.1
     have e1 : p = δ ⟨a, ha⟩ * ζ := hpe
     have e2 : p' = δ ⟨a', ha'⟩ * ζ' := hpe'
-    rw [e1, e2, commutator_mul_central (central_of_mem_inf hc hζ hδa') (central_of_mem_inf hc hζ hζ'K)
-      (central_of_mem_inf hc hζ' hδa)]
+    rw [e1, e2, commutator_mul_commuting (ComponentClassification.GrSLit.HeDG.commute_of_mem_inf hc hζ hδa') (ComponentClassification.GrSLit.HeDG.commute_of_mem_inf hc hζ hζ'K)
+      (ComponentClassification.GrSLit.HeDG.commute_of_mem_inf hc hζ' hδa)]
     exact ⟨⁅(⟨a, ha⟩ : ↥K₁), ⟨a', ha'⟩⁆, map_commutatorElement δ _ _⟩
   intro p hp
   have : p ∈ ⁅P, P⁆ := by rw [hP]; exact hp

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428GaloisUnits
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -31,10 +32,5 @@ theorem eq_of_pow_three_eq_pow_three {k : Type*} [Field k] [Finite k]
       _ = 1 * b := by rw [h2]
       _ = b := one_mul b
 
-
-theorem coprime_three_two_pow_sub_one_of_odd {s : ℕ} (hs : Odd s) :
-    Nat.Coprime 3 (2 ^ s - 1) := by
-  have h3 : Nat.Prime 3 := by decide
-  exact h3.coprime_iff_not_dvd.2 (three_not_dvd_two_pow_sub_one_of_odd hs)
 
 end CFSG.LocalAnalysis.GLTheoremA

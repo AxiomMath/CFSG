@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoClBase
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PsuBadRk
 public import CFSG.RankThree.PartOne.FOC.PSUModel
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PsuBadCover
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -17,7 +18,7 @@ theorem false_of_twistedA_high (hGA : CFSG.Open.GriessAllModelsStatement)
     {n : ℕ} {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.twistedA n q).Valid)
     (hq : q.card = 2) (hn : 6 ≤ n)
     (e : Y ⧸ Subgroup.center Y ≃* (TauCeti.CFSGIndex.lie ⟨.twistedA n q, hv⟩).Group) : False := by
-  obtain ⟨hp, hf⟩ := cl_primePower_card_two hq
+  obtain ⟨hp, hf⟩ := primePower_card_two hq
   have hC := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA n q hv e
   rw [hp, hf] at hC
   obtain ⟨K, _, _, h, -, -, ⟨e0⟩⟩ := CFSG.RankThree.PartOne.FOC.exists_psu_model hC

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangWeylRestVac
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangTypeAWeyl
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSL
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -72,7 +73,7 @@ theorem exists_sl_pow_eq_one {X : Type*} [Group X]
     rw [map_pow, hYGL, hA'p, map_one]
   · rw [hb h]
     congr 1
-    rw [← slConjugation_toGL, hYGL]
+    rw [← ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL, hYGL]
     apply SpecialLinearGroup.toGL_injective
     rw [CatalogueBHigherLinearAction.toGL_slConjugation,
       CatalogueBHigherLinearAction.toGL_slConjugation, hA', _root_.mul_inv_rev]
@@ -91,7 +92,7 @@ theorem commute_of_conj_eq {X : Type*} [Group X] {φ : SpecialLinearGroup (Fin d
       (SpecialLinearGroup.toGL (Y * Z)) g) = φ (CatalogueBHigherLinearAction.slConjugation d F
       (SpecialLinearGroup.toGL (Z * Y)) g) := by
     intro g
-    rw [slConjugation_toGL, slConjugation_toGL]
+    rw [ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL, ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL]
     exact h g
   obtain ⟨c, hc⟩ := exists_scalar_of_forall_conj_eq hφ h1
   set z := (Z * Y)⁻¹ * (Y * Z) with hz
@@ -290,7 +291,7 @@ theorem weyl_of_frame (hpK : ¬ p ∣ Nat.card K - 1) (hpK0 : (p : K) ≠ 0)
         (SpecialLinearGroup.toGL (T₂ x)) h) = φ (CatalogueBHigherLinearAction.slConjugation n K
         (SpecialLinearGroup.toGL (T x ^ j)) h) := by
       intro h
-      rw [slConjugation_toGL, slConjugation_toGL]
+      rw [ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL, ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL]
       exact hag h
     obtain ⟨c, hc⟩ := exists_scalar_of_forall_conj_eq hφ hag'
     have hzm : (((T x ^ j)⁻¹ * T₂ x : SpecialLinearGroup (Fin n) K) :
@@ -600,7 +601,7 @@ theorem exists_lift_of_five_le {d : ℕ} {F : Type} [Field F] [Finite F] {K : Ty
       obtain ⟨g₂, hg₂⟩ := hdecomp b
       have ea : a = φ g₁ * ((φ g₁)⁻¹ * a) := by group
       have eb : b = φ g₂ * ((φ g₂)⁻¹ * b) := by group
-      rw [ea, eb, commutatorElement_mul_mem_center hg₁ hg₂, ← map_commutatorElement]
+      rw [ea, eb, CFSG.commutatorElement_mul_center hg₁ hg₂, ← map_commutatorElement]
       exact ⟨_, rfl⟩
     intro l
     exact (hle (hK ▸ Subgroup.mem_top l) : l ∈ φ.range)

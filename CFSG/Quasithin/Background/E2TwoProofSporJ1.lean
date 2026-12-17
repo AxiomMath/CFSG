@@ -94,7 +94,7 @@ theorem asc86bClauseB_J1 :
   exact @asc86bClauseB_of_inner .J1 ↥J inferInstance inferInstance nativeEquiv j1_inner
     j1S (memberOrTop _ j1Y 16) (memberOrTop _ j1Y 1) j1_sylow
     (list_S_le (fun j _ => j1_S_le_Y j) 16) (list_S_le (fun j _ => j1_S_le_Y j) 1)
-    (list_ne_top' j1_cards j1_card_J (by decide)) (list_ne_top' j1_cards j1_card_J (by decide))
+    (LocalAnalysis.WeakClosure81.list_ne_top_of_ne j1_cards j1_card_J (by decide)) (LocalAnalysis.WeakClosure81.list_ne_top_of_ne j1_cards j1_card_J (by decide))
     (list_sup_eq_top j1_all (fun j _ => j1_S_le_Y j) j1_cards j1_card_J (by decide +kernel))
 
 end J1

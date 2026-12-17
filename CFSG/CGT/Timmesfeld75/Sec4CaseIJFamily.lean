@@ -50,7 +50,7 @@ theorem Sec4Ext.isWC₃ (e : Sec4Ext T T₁ T₂ a x T₃) : IsWC T₃ := by
 
 omit [Finite G] in
 theorem Sec4Ext.mul_self_eq_one (e : Sec4Ext T T₁ T₂ a x T₃) : x * x = 1 :=
-  elemAbelian_mul_self e.isWC₃.1 e.mem
+  Sporadic.Co2Heavy.mul_self_of_isElemAbelian e.isWC₃.1 e.mem
 
 theorem Sec4Ext.normT₁ (e : Sec4Ext T T₁ T₂ a x T₃) : x ∈ Subgroup.normalizer (T₁ : Set G) :=
   e.acts.mem_normalizer_of_le e.hyp e.hyp.isWC₁ mid_le_sec4Y
@@ -73,21 +73,21 @@ theorem Sec4Ext.sec4N_le_normalizer₂ (e : Sec4Ext T T₁ T₂ a x T₃) :
 theorem Sec4Ext.exists_L (e : Sec4Ext T T₁ T₂ a x T₃) :
     ∃ u ∈ normIn T T₁, u ≠ 1 ∧ x * u = u * x :=
   exists_ne_one_mem_centralizer_of_involution
-    (isElemAbelian_of_le e.hyp.pair.wc.1 (normIn_le _ _)) e.hyp.sec3.cfg.ne e.mul_self_eq_one
+    (Quasithin.S153D.isElemAbelian_mono_152 e.hyp.pair.wc.1 (normIn_le _ _)) e.hyp.sec3.cfg.ne e.mul_self_eq_one
     fun _ hv => (conjSubgroup_normIn_eq_of_mem_normalizer e.normT e.normT₁) ▸
       conj_mem_conjSubgroup x hv
 
 theorem Sec4Ext.exists_L₁ (e : Sec4Ext T T₁ T₂ a x T₃) :
     ∃ u ∈ normIn T₁ T, u ≠ 1 ∧ x * u = u * x :=
   exists_ne_one_mem_centralizer_of_involution
-    (isElemAbelian_of_le e.hyp.isWC₁.1 (normIn_le _ _)) e.hyp.sec3.cfg.ne₁ e.mul_self_eq_one
+    (Quasithin.S153D.isElemAbelian_mono_152 e.hyp.isWC₁.1 (normIn_le _ _)) e.hyp.sec3.cfg.ne₁ e.mul_self_eq_one
     fun _ hv => (conjSubgroup_normIn_eq_of_mem_normalizer e.normT₁ e.normT) ▸
       conj_mem_conjSubgroup x hv
 
 theorem Sec4Ext.exists_L₂ (e : Sec4Ext T T₁ T₂ a x T₃) :
     ∃ u ∈ normIn T₂ T, u ≠ 1 ∧ x * u = u * x :=
   exists_ne_one_mem_centralizer_of_involution
-    (isElemAbelian_of_le e.hyp.isWC₂.1 (normIn_le _ _)) e.hyp.normIn₂_ne_bot e.mul_self_eq_one
+    (Quasithin.S153D.isElemAbelian_mono_152 e.hyp.isWC₂.1 (normIn_le _ _)) e.hyp.normIn₂_ne_bot e.mul_self_eq_one
     fun _ hv => (conjSubgroup_normIn_eq_of_mem_normalizer e.normT₂ e.normT) ▸
       conj_mem_conjSubgroup x hv
 

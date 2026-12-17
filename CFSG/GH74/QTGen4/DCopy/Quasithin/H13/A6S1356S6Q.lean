@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1356S6
 public import CFSG.Quasithin.Background.C124AsmStmt
 public import CFSG.Quasithin.Vol2.Ch1Prop121
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -58,7 +59,7 @@ theorem input1356TwoS6_of_sqtk_F4
     (hC124 : ∀ (G : Type) [Group G] [Finite G], C124StatementSQTK (G := G)) (h1222 : Stmt12_2_2_F4)
     (hB : Input1356TwoS6Block_F4) : Input1356TwoS6_F4 := by
   intro G _ _ T L V S hNS hS6 g hW
-  have hcardW : Nat.card ↥(conjSub g S.V2) = 4 := by rw [A5.card_conjSub', S.card_V2]
+  have hcardW : Nat.card ↥(conjSub g S.V2) = 4 := by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, S.card_V2]
   obtain ⟨a, haW, b, hbW, hpair⟩ := S.exists_pairHyp hW hcardW
   rcases zmod2_cases (dot (S.frame.ψ ⟨a, hW haW⟩ : P6) (S.frame.ψ ⟨b, hW hbW⟩ : P6)) with
     hd | hd

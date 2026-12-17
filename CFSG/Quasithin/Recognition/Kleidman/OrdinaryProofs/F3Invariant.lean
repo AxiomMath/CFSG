@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Charpoly.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -17,7 +19,7 @@ lemma adj_step (B : V →ₗ[ZMod 2] V →ₗ[ZMod 2] ZMod 2) (g : V ≃ₗ[ZMod
     (hgB : ∀ v w, B (g v) (g w) = B v w) (x y : V) :
     B ((g.symm : V →ₗ[ZMod 2] V) x) y = B x ((g : V →ₗ[ZMod 2] V) y) := by
   have h := hgB (g.symm x) y
-  simp only [LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] at h ⊢
+  simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply] at h ⊢
   exact h.symm
 
 lemma adj_pow (B : V →ₗ[ZMod 2] V →ₗ[ZMod 2] ZMod 2) (g : V ≃ₗ[ZMod 2] V)
@@ -132,11 +134,6 @@ lemma natDegree_minpoly_le_four {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
   have h := Polynomial.natDegree_le_of_dvd hdvd hne
   rwa [LinearMap.charpoly_natDegree, hfin] at h
 
-lemma two_eq_zero_poly : (2 : (ZMod 2)[X]) = 0 := by
-  have h2 : (2 : (ZMod 2)[X]) = C (2 : ZMod 2) := (map_ofNat C 2).symm
-  have h0 : (2 : ZMod 2) = 0 := rfl
-  rw [h2, h0, C_0]
-
 lemma eq_sum5 (p : (ZMod 2)[X]) (h : p.natDegree ≤ 4) :
     p = C (p.coeff 0) + C (p.coeff 1) * X + C (p.coeff 2) * X ^ 2
       + C (p.coeff 3) * X ^ 3 + C (p.coeff 4) * X ^ 4 := by
@@ -147,8 +144,6 @@ lemma coeff_sym (p : (ZMod 2)[X]) (hrev : p.reverse = p) (i : ℕ) :
     p.coeff (revAt p.natDegree i) = p.coeff i := by
   have h := congrArg (fun q : (ZMod 2)[X] => q.coeff i) hrev
   simpa only [coeff_reverse] using h
-
-lemma zmod2_cases : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
 
 lemma shape_d1 (p : (ZMod 2)[X]) (hd : p.natDegree = 1) (hm : p.Monic) (h0 : p.coeff 0 = 1) :
     p = X + 1 := by

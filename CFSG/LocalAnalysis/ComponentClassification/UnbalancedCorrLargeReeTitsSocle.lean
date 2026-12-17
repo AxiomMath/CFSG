@@ -9,6 +9,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitaryS
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalSocleSelector
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalComponentFree
 public import CFSG.Sporadic.Schreier.TitsComponent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,17 +20,6 @@ namespace CFSG.ComponentClassification.UnbalancedCorr
 
 open Subgroup CFSG.Blueprint CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-
-theorem le_ker_of_isPerfect_of_isSolvable {G Q : Type*} [Group G] [Group Q]
-    [Group.IsSolvable Q] (K : Subgroup G) [Group.IsPerfect K] (f : G →* Q) : K ≤ f.ker := by
-  have : Group.IsPerfect (f.comp K.subtype).range := Group.IsPerfect.range _
-  have : Subsingleton (f.comp K.subtype).range := by
-    by_contra h
-    rw [not_subsingleton_iff_nontrivial] at h
-    exact Group.IsPerfect.not_isSolvable (f.comp K.subtype).range inferInstance
-  intro k hk
-  have h1 : (⟨f k, ⟨k, hk⟩, rfl⟩ : (f.comp K.subtype).range) = 1 := Subsingleton.elim _ _
-  exact congrArg Subtype.val h1
 
 theorem socle_action_facts {A : Type} [Group A] {W : Subgroup A} [W.Normal] [IsSimpleGroup W]
     (hWnab : ∃ x y : W, x * y ≠ y * x) (hCW : centralizer (W : Set A) = ⊥) {a : A}
@@ -44,7 +37,7 @@ theorem socle_action_facts {A : Type} [Group A] {W : Subgroup A} [W.Normal] [IsS
       ((QuotientGroup.mk' (OuterAutomorphisms.inner T)).comp ρ).ker = W := by
   have hZ : center T = ⊥ := by
     have : IsSimpleGroup T := φ.symm.isSimpleGroup
-    refine OutcomeLocal.center_eq_bot_of_isSimpleGroup ?_
+    refine GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ?_
     obtain ⟨x, y, hxy⟩ := hWnab
     exact ⟨φ x, φ y, fun h => hxy (φ.injective (by rw [map_mul, map_mul, h]))⟩
   obtain ⟨ρ, hinj, hρW, huniq, hρapp⟩ := OutcomeLocal.socle_extension hCW φ hZ
@@ -75,7 +68,7 @@ theorem socle_action_facts {A : Type} [Group A] {W : Subgroup A} [W.Normal] [IsS
     rw [hρ' w v (mul_mem (mul_mem w.2 v.2) (inv_mem w.2)), MulAut.conj_apply, ← map_inv,
       ← map_mul, ← map_mul]
     exact congrArg φ (Subtype.ext rfl)
-  · rw [SymmetricLocal.map_centralizer_singleton_of_injective ρ hinj a, hρa]
+  · rw [map_centralizer_single ρ hinj a, hρa]
   · ext χ
     constructor
     · rintro ⟨x, ⟨hxW, hxa⟩, rfl⟩
@@ -121,7 +114,7 @@ theorem simple_generalized_fitting_large_Ree_Tits_involution_centralizers_compon
   have hWn : W.Normal := by
     rw [← hW, CFSG.generalizedFitting_eq_componentClassification]
     exact ComponentClassification.GeneralizedFitting.normal A
-  have hZW : center W = ⊥ := OutcomeLocal.center_eq_bot_of_isSimpleGroup hWnab
+  have hZW : center W = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hWnab
   have hCW : centralizer (W : Set A) = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
@@ -175,7 +168,7 @@ theorem simple_generalized_fitting_large_Ree_Tits_involution_centralizers_compon
         (Sporadic.Schreier.Tits.AT_Tits_model_Schreier _ p₀ e hmod).2⟩
   have hZ₀ : center T₀ = ⊥ := by
     have : IsSimpleGroup T₀ := φ₀.symm.isSimpleGroup
-    refine OutcomeLocal.center_eq_bot_of_isSimpleGroup ?_
+    refine GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ?_
     obtain ⟨x, y, hxy⟩ := hWnab
     exact ⟨φ₀ x, φ₀ y, fun h => hxy (φ₀.injective (by rw [map_mul, map_mul, h]))⟩
   obtain ⟨ρ₀, hinj₀, hρW₀, -, -⟩ := OutcomeLocal.socle_extension hCW φ₀ hZ₀
@@ -202,21 +195,21 @@ theorem simple_generalized_fitting_large_Ree_Tits_involution_centralizers_compon
       hker₀ ▸ le_ker_of_isPerfect_of_isSolvable L
         ((QuotientGroup.mk' (OuterAutomorphisms.inner T₀)).comp ρ₀)
     have hLCW : Assembly.IsComponentOf L (W ⊓ centralizer {a}) :=
-      LocalAnalysis.ComponentInitial.isComponentOf_of_le hL (le_inf hLW hL.1) inf_le_right
-    have hconj := OutcomeLocal.conj_injective_of_center_eq_bot hZ₀
+      Assembly.IsComponentOf.of_le_of_le hL (le_inf hLW hL.1) inf_le_right
+    have hconj := conj_injective_of_center_bot hZ₀
     have hz2 : orderOf (φ₀ ⟨a, haW⟩) = 2 := by
       rw [MulEquiv.orderOf_eq, ← ha]
       exact (orderOf_injective W.subtype W.subtype_injective ⟨a, haW⟩).symm
-    have hCAimg := SymmetricLocal.map_centralizer_singleton_of_injective ρ₀ hinj₀ a
+    have hCAimg := map_centralizer_single ρ₀ hinj₀ a
     have hCWimg : (W ⊓ centralizer {a}).map ρ₀ =
         (MulAut.conj : T₀ →* MulAut T₀).range ⊓ centralizer {ρ₀ a} := by
       rw [map_inf_eq _ _ _ hinj₀, hWρ₀, hCAimg, ← inf_assoc, inf_eq_left.mpr hle₀]
     have hL₁ : Assembly.IsComponentOf (L.map ρ₀)
         ((MulAut.conj : T₀ →* MulAut T₀).range ⊓ centralizer {MulAut.conj (φ₀ ⟨a, haW⟩)}) := by
-      have := SymmetricLocal.isComponentOf_map_of_injective ρ₀ hinj₀ hLCW
+      have := StandardType.E6ThreeModel.isComponentOf_map_of_injective ρ₀ hinj₀ hLCW
       rw [hCWimg, hρW₀ ⟨a, haW⟩] at this
       exact this
-    exact UnbalancingLocal.ComponentFree.no_component_of_mulEquiv
+    exact Sporadic.Co2Schreier.no_component_of_equiv
       (UnbalancingLocal.ComponentFree.centralizerRangeEquiv hconj (φ₀ ⟨a, haW⟩)).symm
       (hfree _ hz2) _
       ((LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hL₁.1).mp hL₁)

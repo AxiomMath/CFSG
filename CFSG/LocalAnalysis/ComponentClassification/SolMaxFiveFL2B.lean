@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallH
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSubfield
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsOuterCent
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
 
 public section
 
@@ -168,22 +169,6 @@ theorem exists_eq_conj_of_odd_psl2_sq {p : ℕ} (hp : p.Prime) (hF : Nat.card F 
   refine ⟨e.symm z, (autEquiv e).injective ?_⟩
   rw [autEquiv_conj, MulEquiv.apply_symm_apply, incl_apply, hz, ← hgl]
 
-theorem conj_injective_psl2 (e : Y ≃* PSL2 F) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  have hgZ : e g ∈ center (PSL2 F) := by
-    rw [mem_center_iff]
-    intro h
-    have h1 := congrArg (fun φ : MulAut Y => φ (e.symm h)) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    have h2 := congrArg e h1
-    rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply] at h2
-    calc h * e g = e g * h * (e g)⁻¹ * e g := by rw [h2]
-      _ = e g * h := by group
-  rw [psl2_center_eq_bot, mem_bot] at hgZ
-  exact mem_bot.mpr (e.injective (by rw [hgZ, map_one]))
-
 theorem pPrimeCore_eq_bot_psl2 (hpp : IsOddPrimePower (Nat.card F)) (h4 : 4 ≤ Nat.card F)
     (e : Y ≃* PSL2 F) : pPrimeCore 2 Y = ⊥ := by
   have : IsSimpleGroup (PSL2 F) := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
@@ -224,7 +209,7 @@ theorem pPrimeCore_fixedSubgroup_field
   have hgg : g * g = 1 := by rw [hgdef, ← map_mul, hα2, map_one]
   have hg1 : g ≠ 1 := fun h => hr (by rw [h]; rfl)
   have hgo : orderOf g = 2 := orderOf_eq_prime (by rw [pow_two]; exact hgg) hg1
-  obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hpp g hgo hr
+  obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hpp g hgo hr
   have hσσ' : g.right * g.right = 1 := by
     have := congrArg SemidirectProduct.right hgg
     simpa using this

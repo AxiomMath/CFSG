@@ -16,21 +16,6 @@ namespace S143
 
 variable {G : Type} [Group G]
 
-theorem isSylowTwoOf_map_range' {G W : Type*} [Group G] [Group W] {H S : Subgroup G}
-    (hS : IsSylowTwoOf S H) (ρ : ↥H →* W) :
-    IsSylowTwoOf ((S.subgroupOf H).map ρ) ρ.range := by
-  have hS2 : IsPGroup 2 (S.subgroupOf H) :=
-    hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  refine ⟨Subgroup.map_le_range ρ _, hS2.map ρ, ?_⟩
-  have h1 : ((S.subgroupOf H).map ρ).subgroupOf ρ.range =
-      (S.subgroupOf H).map ρ.rangeRestrict := by
-    ext x
-    simp [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subtype.ext_iff]
-  rw [h1]
-  intro hd
-  apply hS.2.2
-  exact hd.trans (Subgroup.index_map_dvd _ ρ.rangeRestrict_surjective)
-
 section Action
 
 variable (Z U H : Subgroup G) (hHN : H ≤ Subgroup.normalizer (Z : Set G))
@@ -54,7 +39,7 @@ theorem actTilde_apply (h : ↥H) (w : ↥(tildeOf Z U)) :
     ((actTilde Z U H hHN hHU h w : ↥(tildeOf Z U)) : SecQuot (Subgroup.normalizer (Z : Set G)) Z) =
       secMk (Subgroup.normalizer (Z : Set G)) Z ⟨h, hHN h.2⟩ * w *
         (secMk (Subgroup.normalizer (Z : Set G)) Z ⟨h, hHN h.2⟩)⁻¹ :=
-  conjAct_coe_apply _ _ _
+  AutOn.coe_conjAct_apply _ _ _
 
 theorem range_actTilde :
     (actTilde Z U H hHN hHU).range = autOn (tildeOf Z H) (tildeOf Z U) := by
@@ -126,7 +111,7 @@ theorem card_le_of_invariant
   set ρ := actTilde Z U H hHN hHU with hρ
   have hrange : ρ.range = orthogonalGroupOf q := (range_actTilde Z U H hHN hHU).trans hq6
   have hT' : IsSylowTwoOf ((T₀.subgroupOf H).map ρ) (orthogonalGroupOf q) := by
-    have := isSylowTwoOf_map_range' hT ρ
+    have := A38c7.isSylowTwoOf_map_hom_range hT ρ
     rwa [hrange] at this
   set F : Subgroup ↥(tildeOf Z U) := (tildeOf Z E).subgroupOf (tildeOf Z U) with hFdef
   have hF : ∀ f ∈ F, q f = 0 := by

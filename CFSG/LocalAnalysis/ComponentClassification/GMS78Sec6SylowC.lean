@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6NotNormal
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4Prelim
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6KFacts
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6MainC
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -140,27 +146,6 @@ theorem exists_conj_mul_inv_mem {P Z : Subgroup G} {y : G}
     exact hcomm _ hs _ ht₀
 
 omit [Finite G] in
-theorem mem_of_pow_two_pow_mem {S : Subgroup G} {l : G} {n : ℕ} (hl : l ^ 2 ^ n ∈ S)
-    (hlo : Odd (orderOf l)) : l ∈ S := by
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime
-    ((Nat.coprime_two_left.mpr hlo).pow_left n : Nat.Coprime (2 ^ n) (orderOf l))
-  rw [← hm]
-  exact pow_mem hl m
-
-omit [Finite G] in
-theorem mul_commutator_mul_eq {c c' z z' : G} (h1 : z * c' = c' * z) (h2 : z * z' = z' * z)
-    (h3 : z' * c⁻¹ = c⁻¹ * z') :
-    c * z * (c' * z') * (c * z)⁻¹ * (c' * z')⁻¹ = c * c' * c⁻¹ * c'⁻¹ := by
-  calc c * z * (c' * z') * (c * z)⁻¹ * (c' * z')⁻¹
-      = c * (z * c') * z' * z⁻¹ * c⁻¹ * z'⁻¹ * c'⁻¹ := by group
-    _ = c * (c' * z) * z' * z⁻¹ * c⁻¹ * z'⁻¹ * c'⁻¹ := by rw [h1]
-    _ = c * c' * (z * z') * z⁻¹ * c⁻¹ * z'⁻¹ * c'⁻¹ := by group
-    _ = c * c' * (z' * z) * z⁻¹ * c⁻¹ * z'⁻¹ * c'⁻¹ := by rw [h2]
-    _ = c * c' * (z' * c⁻¹) * z'⁻¹ * c'⁻¹ := by group
-    _ = c * c' * (c⁻¹ * z') * z'⁻¹ * c'⁻¹ := by rw [h3]
-    _ = c * c' * c⁻¹ * c'⁻¹ := by group
-
-omit [Finite G] in
 theorem mem_normalizer_u3X₀ {L K : Subgroup G} {g : G} (hgL : g ∈ normalizer (L : Set G))
     (hgK : g ∈ centralizer (K : Set G)) :
     g ∈ normalizer (u3X₀ L K : Set G) ∧
@@ -266,7 +251,7 @@ theorem mem_centralizer_of_mem_sup (h3 : Sec3 G L T) {f : ℕ} (hf : 2 ≤ f)
       mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)).trans inf_le_left)
   have hLC : L ≤ normalizer (C : Set G) :=
     le_normalizer.trans h3.normalizer_le_normalizer_centralizer
-  obtain ⟨l, hl, k, hk, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hLC hyLC
+  obtain ⟨l, hl, k, hk, rfl⟩ := gmh_exists_mul_of_mem_sup hLC hyLC
   have hlk : l * k = k * l := mem_centralizer_iff.mp hk l hl
   have hlK : l ∈ centralizer (K : Set G) := by
     have := mul_mem hyK (inv_mem (Subgroup.centralizer_le hKL hk))
@@ -306,16 +291,16 @@ theorem mem_centralizer_of_mem_sup (h3 : Sec3 G L T) {f : ℕ} (hf : 2 ≤ f)
     have hsup := hu2.to_sup_of_normal_right' hP.isPGroup hle
     have heq := hP.eq_of_le le_sup_right (sup_le ((zpowers_le).mpr huL) hP.le) hsup
     rw [← heq]
-    exact mem_sup_left (mem_zpowers u)
+    exact Subgroup.mem_sup_left (mem_zpowers u)
   have huA : u ∈ gmsA L T := hT₁K (mem_inf.mpr ⟨huT₁, huK⟩)
   have huX' : u ∈ X₀' := hAX' huA
   have huZ : (⟨u, huX'⟩ : X₀') ∈ center X₀' :=
     mem_center_iff.mpr fun g => Subtype.ext (mem_centralizer_iff.mp huX g g.2)
-  have hu1 : (⟨u, huX'⟩ : X₀') = 1 := eq_one_of_pow_two_pow_of_mem_odd hZX' huZ
+  have hu1 : (⟨u, huX'⟩ : X₀') = 1 := eq_one_of_mem_odd hZX' huZ
     (Subtype.ext (by simpa using hun))
   have hlr : l ^ Nat.card (center L) = 1 := hu ▸ congrArg Subtype.val hu1
   have hlo : Odd (orderOf l) := hZ.of_dvd_nat (orderOf_dvd_of_pow_eq_one hlr)
-  exact mul_mem (mem_of_pow_two_pow_mem hw hlo) hk
+  exact mul_mem (mem_of_pow_mem_of_odd hw hlo) hk
 
 theorem false_of_not_mem_sup (h3 : Sec3 G L T) {f : ℕ} (hf : 2 ≤ f)
     (e : rankTwoQuot L ≃* PSU3 2 f) {K : Subgroup G} (hKL : K ≤ L) (hKo : Odd (Nat.card K))
@@ -437,7 +422,7 @@ theorem mem_T₀_of_mem_normalizer
     have hsyl := h3.isSylowOf_T₀
     have hsup := hy2'.to_sup_of_normal_right' hsyl.isPGroup ((zpowers_le).mpr hyN₀)
     have heq := hsyl.eq_of_le le_sup_right (sup_le ((zpowers_le).mpr hyC) hsyl.le) hsup
-    have hmem : y ∈ zpowers y ⊔ (T ⊓ centralizer (L : Set G)) := mem_sup_left (mem_zpowers y)
+    have hmem : y ∈ zpowers y ⊔ (T ⊓ centralizer (L : Set G)) := Subgroup.mem_sup_left (mem_zpowers y)
     rw [heq] at hmem
     exact hmem
   · exact h3.false_of_not_mem_sup hf e hKL hKo hKH hyM hyT₁ hyA hyK hyn hLC (mem_inf.mp hy2).2

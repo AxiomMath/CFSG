@@ -11,8 +11,6 @@ namespace CFSG.KD.LQT.C4051
 
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.X6
 
-theorem hrank : rankOK = true := by quickRfl
-
 theorem nrank1 : notB (allP 6 fun x => Nat.beq (unrank6 (Nat.add (rank6 x) 1)) x) = true := by
   quickRfl
 

@@ -157,10 +157,6 @@ theorem card_eq_pow (hM : IsMatModel D X β ρ σ) {I : Subgroup V} (hI0 : I ≠
   obtain ⟨e, -⟩ := exists_equiv_column hM hI0 hIinv hImin
   exact card_eq_pow_of_equiv e
 
-theorem mem_fixV_zpowers_iff (g : MulAut V) (v : V) :
-    v ∈ fixV (Subgroup.zpowers g) ↔ g v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem card_inf_fixV_zpowers_of_equiv {I : Subgroup V} (hIinv : ∀ y ∈ D, ∀ v ∈ I, y v ∈ I)
     (e : ↥I ≃* Multiplicative (Fin d → F))
     (he : ∀ (y : ↥D) (v : ↥I) (hv : (y : MulAut V) (v : V) ∈ I),
@@ -174,13 +170,13 @@ theorem card_inf_fixV_zpowers_of_equiv {I : Subgroup V} (hIinv : ∀ y ∈ D, �
       invFun := fun w => ⟨((e.symm (Multiplicative.ofAdd w.1) : ↥I) : V), (e.symm _).2, ?_⟩
       left_inv := fun x => ?_
       right_inv := fun w => ?_ }
-  · have hx := (mem_fixV_zpowers_iff _ _).1 x.2.2
+  · have hx := (LocalAnalysis.UniquenessCase.PartTwo.s16h_mem_fixV_zpowers_iff _ _).1 x.2.2
     have hv : (j : MulAut V) x.1 ∈ I := hIinv j j.2 x.1 x.2.1
     have h1 := he j ⟨x.1, x.2.1⟩ hv
     have h2 : (⟨(j : MulAut V) x.1, hv⟩ : ↥I) = ⟨x.1, x.2.1⟩ := Subtype.ext hx
     rw [h2] at h1
     exact (congrArg Multiplicative.toAdd h1).symm
-  · refine (mem_fixV_zpowers_iff _ _).2 ?_
+  · refine (LocalAnalysis.UniquenessCase.PartTwo.s16h_mem_fixV_zpowers_iff _ _).2 ?_
     set u := e.symm (Multiplicative.ofAdd w.1) with hu
     have hv : (j : MulAut V) (u : V) ∈ I := hIinv j j.2 u u.2
     have h1 := he j u hv
@@ -243,13 +239,6 @@ theorem exists_ringHom_of_commuting_scalars (hM : IsMatModel D X β ρ σ) (hd :
   rw [hT, AddEquiv.symm_apply_apply] at h
   exact h
 
-theorem le_stabSub_of_invariant {I : Subgroup V} (hIinv : ∀ y ∈ D, ∀ v ∈ I, y v ∈ I) :
-    D ≤ stabSub I := by
-  intro a ha u
-  refine ⟨fun hu => ?_, hIinv a ha u⟩
-  have := hIinv a⁻¹ (D.inv_mem ha) _ hu
-  simpa using this
-
 theorem exists_ringHom_of_smul_comm (hM : IsMatModel D X β ρ σ) {I : Subgroup V} (hI0 : I ≠ ⊥)
     (hIinv : ∀ y ∈ D, ∀ v ∈ I, y v ∈ I)
     (hImin : ∀ U ≤ I, (∀ y ∈ D, ∀ v ∈ U, y v ∈ U) → U = ⊥ ∨ U = I) {K : Type} [Field K]
@@ -266,7 +255,7 @@ theorem exists_ringHom_of_smul_comm (hM : IsMatModel D X β ρ σ) {I : Subgroup
       left_inv := fun x => by simp
       right_inv := fun w => by simp
       map_add' := fun x y => by simp }
-  have hstab := le_stabSub_of_invariant hIinv
+  have hstab := RonanD34.leStab_of_inv hIinv
   have hE : ∀ (g : ↥D) (x : Additive ↥I),
       E.symm ((ρ g : Matrix (Fin d) (Fin d) F) *ᵥ E x) =
         Additive.ofMul (resHom I ⟨(g : MulAut V), hstab g.2⟩ (Additive.toMul x)) := by

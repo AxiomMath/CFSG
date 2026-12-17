@@ -52,15 +52,10 @@ theorem hnLetterP_eq {l : ℕ × Bool} (hl : l.1 < 5) : hnLetterP l = HS.pw (hnL
   · simp only [↓reduceIte]
     exact hnPU_get hl
 
-theorem hn_pw_flatten (L : List (List Native.Gen)) :
-    HS.pw L.flatten = (L.map HS.pw).flatten := by
-  unfold HS.pw Native.prepWordG
-  exact List.map_flatten ..
-
 theorem hnRelP_eq {R : List (ℕ × Bool)} (hR : ∀ l ∈ R, l.1 < 5) :
     hnRelP R = HS.pw (hnRelW R) := by
   unfold hnRelP hnRelW
-  rw [hn_pw_flatten, List.map_map]
+  rw [fi_pw_flatten, List.map_map]
   congr 1
   apply List.map_congr_left
   intro l hl

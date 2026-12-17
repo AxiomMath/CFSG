@@ -12,9 +12,6 @@ open Matrix exteriorPower CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 variable {K : Type*} [Field K]
 
-private theorem n1_rho_one : rho K 1 = 1 :=
-  map_one (TauCeti.extPowerRep K 6 3)
-
 private theorem n1_sub_one_ne_zero {a b : Fin 6} (hab : a.val + 1 = b.val ∨ b.val + 1 = a.val)
     (hne : a ≠ b) (I : Set.powersetCard (Fin 6) 3) (hb : b ∈ I.val) (ha : a ∉ I.val) :
     rho K (transvGL K a b hne 1) - 1 ≠ 0 := by
@@ -76,9 +73,9 @@ theorem sigma_eq_one_of_twist {T : Cube K ≃ₗ[K] Cube K} {σ : K ≃+* K} {A 
       rho K (A * transvGL K a' b' hne' (σ t) * A⁻¹) (T ξ)) :
     σ = 1 := by
   have hQP : rho K (A⁻¹) * rho K A = 1 := by
-    rw [← rho_mul, inv_mul_cancel, n1_rho_one]
+    rw [← rho_mul, inv_mul_cancel, rho_one_scr]
   have hPQ : rho K A * rho K (A⁻¹) = 1 := by
-    rw [← rho_mul, mul_inv_cancel, n1_rho_one]
+    rw [← rho_mul, mul_inv_cancel, rho_one_scr]
   have hY : rho K A * (rho K (transvGL K a' b' hne' 1) - 1) * rho K (A⁻¹) ≠ 0 := by
     intro hY0
     apply hX'

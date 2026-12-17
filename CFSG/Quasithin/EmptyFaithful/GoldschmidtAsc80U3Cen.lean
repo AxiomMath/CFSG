@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtAsc80U3Syl
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +25,7 @@ theorem zcU_comm_leviCU (hF : Nat.card F = p ^ 2) {b : PSU3F p F} (hb : b ∈ le
 
 theorem tU_eq_sq (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2) {c d : ↥(StatedSU 2 (p ^ 1) F)}
     (hQ : QuatPair c d) : tU hF = ofSU2 hF c * ofSU2 hF c := by
-  have h2 := two_ne_zero_u hp2 hF
+  have h2 := A312U3.two_ne_zero_of_card_sq hp2 hF
   have hQ' := hQ.map (StatedSU 2 (p ^ 1) F).subtype (StatedSU 2 (p ^ 1) F).subtype_injective
   obtain ⟨hC, -, -⟩ := quat_relations h2 (det_of_mem_su2 hF c) hQ'
   apply ext_matU
@@ -60,7 +61,7 @@ theorem centralizer_zOf_eq_leviCU (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2)
   obtain ⟨g, hg, hUg⟩ := isSylowTwoOf_exists_conj (isSylowTwoOf_mono hU₀ hU₀B le_top)
     (isSylowTwoOf_mono hU hUB le_top)
   have hUeq : U = U₀.map (MulAut.conj g).toMonoidHom := hUg
-  rw [hUeq, ← map_zOf, ← map_centralizer_eq, centralizer_zOf_eq_special_u hp2 hF hQ hc hd hU₀B]
+  rw [hUeq, ← map_zOf, ← map_centralizer_aut, centralizer_zOf_eq_special_u hp2 hF hQ hc hd hU₀B]
   exact conjSub_eq_self (Subgroup.le_normalizer hg)
 
 end CFSG.Quasithin.E2P.Asc80

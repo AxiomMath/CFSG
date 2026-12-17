@@ -25,15 +25,10 @@ section J2
 
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.Quasithin.E2P.SporB.J2Lat CFSG.Sporadic.J2
 
-theorem j2_lat_cert :
-    LatFactsK (codeSetLab 315) 315 j2ta.toArray j2tb.toArray j2Delta (a : J) (b : J) j2Sg j2STabs
-      j2LatD ∧ j2LatD.Om.map (fun o => o.lbl.size) = #[1, 3, 9, 15, 3] :=
-  Certificates.certificate7125
-
 @[expose] noncomputable def j2Ctx :
     LatCtx ↥J 315 (List ℕ) :=
   LatFactsK.ctx codeSetLab_lawful j2_delta_valid j2_ta' j2_tb' closure_ab j2_sGens.1 j2_sGens.2
-    4725 (by rw [card_J]; norm_num) j2_lat_cert.1
+    4725 (by rw [card_J]; norm_num) Certificates.certificate7125.1
 
 theorem j2_O_size :
     j2Ctx.D.O.lbl.size = 4725 :=
@@ -41,7 +36,7 @@ theorem j2_O_size :
 
 theorem j2_Om_size :
     j2Ctx.D.Om.map (fun o => o.lbl.size) = #[1, 3, 9, 15, 3] :=
-  j2_lat_cert.2
+  Certificates.certificate7125.2
 
 theorem hasInvPair_J2 :
     HasInvPair ↥J := by

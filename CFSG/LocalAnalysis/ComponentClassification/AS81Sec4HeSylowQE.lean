@@ -1,7 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeSylowQECert
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4S1
+import Certificates.Kernel.LocalComp.HeAutCheck
+import Certificates.Kernel.LocalComp.HeSylowQECheck
+public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HeSylowQETests
 
 public section
 
@@ -88,15 +90,15 @@ theorem heSylowQECheck_parts (h : heSylowQECheck = true) :
 
 theorem sylQE16 :
     SylQE X16 Q16 E16 F16 z16 := by
-  obtain ⟨hX, hQ, hE, hF, -, hvz, -⟩ := sylCheck16_parts (sylCheck16_of he_sylowCheck)
-  obtain ⟨h1, h2, h3, -⟩ := heSylowQECheck_parts he_sylowQECheck
+  obtain ⟨hX, hQ, hE, hF, -, hvz, -⟩ := sylCheck16_parts (sylCheck16_of Certificates.certificate15041)
+  obtain ⟨h1, h2, h3, -⟩ := heSylowQECheck_parts CertificateChecks.KernelLC.HeSylowQECheck.heSylowQECheck_true
   exact ⟨card_inf_of_interCountN hE hQ rfl h1, card_inf_of_interCountN hF hQ rfl h2,
     fun x hx hc => mem_zpowers_of_eq (eq_of_centQN hX hQ (rep_of_validA hvz) h3 hx hc)⟩
 
 theorem sylQE32 :
     SylQE Y32 Q32 E32 F32 z32 := by
-  obtain ⟨hX, hQ, hE, hF, -, hvz, -⟩ := heAutSylowCheck_parts he_autSylowCheck
-  obtain ⟨-, -, -, h1, h2, h3⟩ := heSylowQECheck_parts he_sylowQECheck
+  obtain ⟨hX, hQ, hE, hF, -, hvz, -⟩ := heAutSylowCheck_parts CertificateChecks.KernelLC.HeAutCheck.heAutSylowCheck_true
+  obtain ⟨-, -, -, h1, h2, h3⟩ := heSylowQECheck_parts CertificateChecks.KernelLC.HeSylowQECheck.heSylowQECheck_true
   exact ⟨card_inf_of_interCountN hE hQ rfl h1, card_inf_of_interCountN hF hQ rfl h2,
     fun x hx hc => mem_zpowers_of_eq (eq_of_centQN hX hQ (rep_of_validA hvz) h3 hx hc)⟩
 

@@ -47,8 +47,8 @@ theorem ggWeyl_exists_cartanTree {ι : Type} [Fintype ι] [DecidableEq ι] {M : 
       (cartanTree_A n hn)
   · exact key e _ _ hMB (ggIntCartan_B n) (TauCeti.isFiniteType_cartanMatrix_B n)
       (cartanTree_B n (by omega))
-  · exact key e _ _ hMD (ggIntCartan_D n) (TauCeti.isFiniteType_cartanMatrix_D n)
-      (cartanTree_D n hn4)
+  · exact key e _ _ hMD (ggIntCartan_D n)
+      ((TauCeti.isFiniteType_cartanMatrix_D n).submatrix Fin.rev_injective) (cartanTree_D n hn4)
   · have h := TauCeti.DynkinType.isFiniteType_cartanMatrix_E6
     rw [TauCeti.DynkinType.cartanMatrix_E6] at h
     exact key e _ _ hE6 ggIntCartan_E₆ h (cartanTree_E 6 (by norm_num))
@@ -171,14 +171,14 @@ theorem simpleSystems_conj {Λ Λ' : Type} [Fintype Λ] [DecidableEq Λ] [Fintyp
     intro k l
     by_cases hkl : k = l
     · subst hkl
-      rw [h2, hC.apply_self]
+      rw [h2, hC.isGeneralizedCartan.diag]
     · rw [hA'kl, hA'kl, ← (hprod k l hkl).2]
       linear_combination (a k l * a l k * ε l * ε l) * hε2 k + (a k l * a l k) * hε2 l
   have hcox : coxeterMatrix hA' = coxeterMatrix hC := by
     refine CoxeterMatrix.ext (Matrix.ext fun k l => ?_)
-    have := CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply A' hA'.apply_self
+    have := CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply A' hA'.isGeneralizedCartan.diag
       (fun _ _ h => hA'.apply_mul_apply_mem_of_ne h) k l
-    have h' := CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply C hC.apply_self
+    have h' := CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply C hC.isGeneralizedCartan.diag
       (fun _ _ h => hC.apply_mul_apply_mem_of_ne h) k l
     rw [hAA] at this
     exact this.trans h'.symm

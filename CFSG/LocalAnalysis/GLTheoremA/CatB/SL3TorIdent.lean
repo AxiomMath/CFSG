@@ -8,6 +8,7 @@ public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Defs
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.SL3TorArith
 public import CFSG.Models.PGLSimple
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,28 +16,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.CatB.SL3Tor
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.Open.StatedAPI
 open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.LocalAnalysis.ComponentInitial
-
-theorem index_A2_of_isL3char2 (d : TauCeti.LieTypeIndex) (hv : d.Valid)
-    (h : CFSG.LocalAnalysis.GLTheoremA.S9.isL3char2 (TauCeti.CFSGIndex.lie ⟨d, hv⟩)) :
-    ∃ q : TauCeti.PrimePower, d = TauCeti.LieTypeIndex.A 2 q ∧ q.p = 2 ∧ q.card % 3 = 1 := by
-  match d, hv, h with
-  | .A r q, hv, h =>
-    rcases r with _ | _ | _ | r
-    · exact (show False from h).elim
-    · exact (show False from h).elim
-    · exact ⟨q, rfl, h⟩
-    · exact (show False from h).elim
-  | .twistedA _ _, _, h => exact (show False from h).elim
-  | .B _ _, _, h => exact (show False from h).elim
-  | .C _ _, _, h => exact (show False from h).elim
-  | .D _ _, _, h => exact (show False from h).elim
-  | .twistedD _ _, _, h => exact (show False from h).elim
-  | .E6 _, _, h => exact (show False from h).elim
-  | .E7 _, _, h => exact (show False from h).elim
-  | .E8 _, _, h => exact (show False from h).elim
-  | .F4 _, _, h => exact (show False from h).elim
-  | .G2 _, _, h => exact (show False from h).elim
-  | .twistedE6 _, _, h => exact (show False from h).elim
 
 theorem exists_pow_of_card_sq {F : Type} [Field F] [Finite F] {q : ℕ} (hq : 2 ≤ q)
     (h : Nat.card F = q ^ 2) :
@@ -60,15 +39,6 @@ theorem exists_pow_of_card_sq {F : Type} [Field F] [Finite F] {q : ℕ} (hq : 2 
     · exact h0
   refine ⟨p, j, hp, hj1, hqj, hchar, ?_⟩
   rw [Nat.card_eq_fintype_card, h, hqj]
-
-theorem two_le_of_card_sq {F : Type} [Field F] [Finite F] {q : ℕ} (h : Nat.card F = q ^ 2) :
-    2 ≤ q := by
-  have h2 : 1 < Nat.card F := Finite.one_lt_card
-  by_contra hc
-  push Not at hc
-  have : q ^ 2 ≤ 1 := by interval_cases q <;> norm_num
-  rw [h] at h2
-  linarith
 
 theorem card_center_eq_one_of_simple {Y : Type} [Group Y] (hQ : CFSG.Open.IsQuasisimple Y)
     (hs : IsSimpleGroup Y) : Nat.card (Subgroup.center Y) = 1 := by
@@ -113,7 +83,7 @@ theorem pquot_sl3_iso {G : Type} [Group G] [Finite G] {X K : Subgroup G}
   | sporadic _ => exact (show False from hi).elim
   | lie j =>
     obtain ⟨d, hv⟩ := j
-    obtain ⟨q, rfl, hq2, hq3⟩ := index_A2_of_isL3char2 d hv hi
+    obtain ⟨q, rfl, hq2, hq3⟩ := autL3_index_A2 d hv hi
     have hm := CFSG.Models.lieModel_A 2 q hv e
     rcases hm.2 with hcl | ⟨h0, -⟩
     swap
@@ -186,7 +156,7 @@ theorem pquot_sl3_iso {G : Type} [Group G] [Finite G] {X K : Subgroup G}
         have hinj := sl_card_inj hF'2 hN2 (hcardY.symm.trans hY3)
         have hF'card : Nat.card F' = 2 ^ q.exponent := by
           rw [hinj, hFcard, hq2]
-        exact ⟨F', hF'f, hF'fin, CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF'card,
+        exact ⟨F', hF'f, hF'fin, HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF'card,
           hF'mod, ⟨eY⟩⟩
       · exfalso
         have hq'2 : 2 ≤ q' := two_le_of_card_sq hq'card

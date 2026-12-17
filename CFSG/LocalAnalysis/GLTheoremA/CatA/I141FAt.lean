@@ -56,16 +56,11 @@ theorem GLAPPrimeCoreOf_eq_map (p : ℕ) (L : Subgroup G) :
     GLAPPrimeCoreOf p L = (CFSG.pPrimeCore p ↥L).map L.subtype := rfl
 
 omit [Finite G] in
-theorem GLAPPrimeCoreOf_le_self (p : ℕ) (L : Subgroup G) : GLAPPrimeCoreOf p L ≤ L := by
-  rw [GLAPPrimeCoreOf_eq_map]
-  exact Subgroup.map_subtype_le _
-
-omit [Finite G] in
 theorem le_wn (L : Subgroup G) : L ≤ Wn L := Subgroup.le_normalizer
 
 omit [Finite G] in
 theorem glaPPrimeCoreOf_le_wn (p : ℕ) (L : Subgroup G) : GLAPPrimeCoreOf p L ≤ Wn L :=
-  (GLAPPrimeCoreOf_le_self p L).trans (le_wn L)
+  (HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p L).trans (le_wn L)
 
 theorem not_dvd_card_GLAPPrimeCoreOf {p : ℕ} (hp : p.Prime) (L : Subgroup G) :
     ¬ p ∣ Nat.card (GLAPPrimeCoreOf p L) := by
@@ -73,38 +68,6 @@ theorem not_dvd_card_GLAPPrimeCoreOf {p : ℕ} (hp : p.Prime) (L : Subgroup G) :
   rw [GLAPPrimeCoreOf_eq_map, Subgroup.card_map_of_injective L.subtype_injective]
   exact (Nat.Prime.coprime_iff_not_dvd hp).1 CFSG.pPrimeCore_coprime_card
 
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) (K : Subgroup G) :
-    IsElemAbelian p (E.subgroupOf K) := by
-  obtain ⟨hc, hpow⟩ := hE
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun a ha => ?_⟩
-  · apply Subtype.ext
-    apply Subtype.ext
-    have key : (a : G) * (b : G) = (b : G) * (a : G) := by
-      have h := hc.is_comm.comm (⟨(a : G), Subgroup.mem_subgroupOf.1 a.2⟩ : ↥E)
-        ⟨(b : G), Subgroup.mem_subgroupOf.1 b.2⟩
-      exact congrArg Subtype.val h
-    exact key
-  · apply Subtype.ext
-    exact hpow (a : G) (Subgroup.mem_subgroupOf.1 ha)
-
-theorem isElemAbelian_map {p : ℕ} {X Y : Type*} [Group X] [Group Y] (f : X →* Y) {A : Subgroup X}
-    (hA : IsElemAbelian p A) : IsElemAbelian p (A.map f) := by
-  obtain ⟨hc, hpow⟩ := hA
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun a ha => ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-    have hxy : x * y = y * x := by
-      have h := hc.is_comm.comm (⟨x, hx⟩ : ↥A) ⟨y, hy⟩
-      exact congrArg Subtype.val h
-    apply Subtype.ext
-    show (a : Y) * (b : Y) = (b : Y) * (a : Y)
-    rw [← hxa, ← hyb, ← map_mul, ← map_mul, hxy]
-  · obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 ha
-    rw [← map_pow]
-    have := hpow x hx
-    rw [this, map_one]
 
 omit [Finite G] in
 theorem card_Nw (p : ℕ) (L : Subgroup G) : Nat.card (Nw p L) = Nat.card (GLAPPrimeCoreOf p L) :=
@@ -162,12 +125,6 @@ theorem hq_core (p : ℕ) (hp : p.Prime) (L : Subgroup G) : GLAPPrimeCoreOf p (H
     CFSG.pPrimeCore_eq_bot_of_mulEquiv p (hqEquiv p L) (CFSG.pPrimeCore_quotient_eq_bot hp)
   rw [GLAPPrimeCoreOf_eq_map, h, Subgroup.map_bot]
 
-theorem isChevSimple_congr' {q : ℕ} {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : IsChevSimple q A) : IsChevSimple q B := by
-  rcases h with ⟨i, hi, ⟨f⟩⟩ | ⟨i, hi, ⟨f⟩⟩
-  · exact Or.inl ⟨i, hi, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
 omit [Finite G] in
 theorem hq_chev (p : ℕ) (_hp : p.Prime) (L : Subgroup G)
     (hchev : IsChevSimple 2 (PSimple p L)) :
@@ -184,14 +141,14 @@ omit [Finite G] in
 theorem nw_le_L (p : ℕ) (L : Subgroup G) : Nw p L ≤ L.subgroupOf (Wn L) := by
   intro x hx
   rw [Subgroup.mem_subgroupOf]
-  exact GLAPPrimeCoreOf_le_self p L (Subgroup.mem_subgroupOf.1 hx)
+  exact HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p L (Subgroup.mem_subgroupOf.1 hx)
 
 theorem centralizer_map (p : ℕ) (hp : p.Prime) (L E : Subgroup G) (hE : IsElemAbelian p E) :
     (Subgroup.centralizer ((E.subgroupOf (Wn L)) : Set ↥(Wn L))).map (piq p L) =
       Subgroup.centralizer ((Eq' p L E : Subgroup (Gam p L)) : Set (Gam p L)) := by
   have : Fact p.Prime := ⟨hp⟩
   have hA : IsPGroup p (E.subgroupOf (Wn L)) :=
-    isPGroup_of_isElemAbelian (isElemAbelian_subgroupOf hE _)
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l119_isElemAbelian_subgroupOf hE _)
   exact (CFSG.Semidihedral.Local.coprime_centralizer_prime_complement_core_quotient p (Nw p L)
     (not_dvd_card_Nw hp L) (E.subgroupOf (Wn L)) hA).1
 
@@ -318,7 +275,7 @@ theorem component_transfer (p : ℕ) (hp : p.Prime) (L E J : Subgroup G) (hE : I
     exact hmap
 
 def phiJ (p : ℕ) (L J : Subgroup G) (hJL : J ≤ L) : ↥(GLAPPrimeCoreOf p J) →* Gam p L :=
-  (piq p L).comp (Subgroup.inclusion ((GLAPPrimeCoreOf_le_self p J).trans (hJL.trans (le_wn L))))
+  (piq p L).comp (Subgroup.inclusion ((HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p J).trans (hJL.trans (le_wn L))))
 
 
 omit [Finite G] in
@@ -328,7 +285,7 @@ theorem phiJ_ker (p : ℕ) (L J : Subgroup G) (hJL : J ≤ L) :
   rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
   constructor
   · intro h
-    have h' : Subgroup.inclusion ((GLAPPrimeCoreOf_le_self p J).trans (hJL.trans (le_wn L))) x ∈
+    have h' : Subgroup.inclusion ((HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p J).trans (hJL.trans (le_wn L))) x ∈
         Nw p L := (QuotientGroup.eq_one_iff _).1 h
     exact Subgroup.mem_subgroupOf.1 h'
   · intro h
@@ -344,7 +301,7 @@ theorem range_le_core (p : ℕ) (hp : p.Prime) (L J : Subgroup G) (hJL : J ≤ L
   have : Fact p.Prime := ⟨hp⟩
   have hTJ : (phiJ p L J hJL).range ≤ Jq p L J := by
     rintro _ ⟨o, rfl⟩
-    exact Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 (GLAPPrimeCoreOf_le_self p J o.2))
+    exact Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 (HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p J o.2))
   have hcomm : ∀ g : ↥(Jq p L J), ∀ t ∈ (phiJ p L J hJL).range,
       (g : Gam p L) * t * (g : Gam p L)⁻¹ ∈ (phiJ p L J hJL).range := by
     intro g t ht
@@ -355,7 +312,7 @@ theorem range_le_core (p : ℕ) (hp : p.Prime) (L J : Subgroup G) (hJL : J ≤ L
     let o' : ↥(GLAPPrimeCoreOf p J) :=
       ⟨(j : G) * (o : G) * (j : G)⁻¹, glaPPrimeCore_conj_mem p J hjN o.2⟩
     refine ⟨o', ?_⟩
-    have hOW : GLAPPrimeCoreOf p J ≤ Wn L := (GLAPPrimeCoreOf_le_self p J).trans (hJL.trans (le_wn L))
+    have hOW : GLAPPrimeCoreOf p J ≤ Wn L := (HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p J).trans (hJL.trans (le_wn L))
     have hval : (phiJ p L J hJL o') = piq p L (j * Subgroup.inclusion hOW o * j⁻¹) := by
       apply congrArg (piq p L)
       apply Subtype.ext
@@ -398,7 +355,7 @@ theorem i141At_of_facts (hF : ParityModel) (G : Type) [Group G] [Finite G] (p : 
     ((CFSG.HardMathSupport.Solomon.Coordinator.i183_glaPComponent_iff_isPComponent hp).1 hJ).1.trans
       inf_le_left
   have hodd := hF p hp hp2 (Gam p L) (Hq p L) (Eq' p L E) (Jq p L J) (hq_normal p L)
-    (hq_core p hp L) (hq_chev p hp L hchev) (isElemAbelian_map _ (isElemAbelian_subgroupOf hE _))
+    (hq_core p hp L) (hq_chev p hp L hchev) (StandardType.ggIE_isElemAbelian_map _ (MovingAround.l119_isElemAbelian_subgroupOf hE _))
     (component_transfer p hp L E J hE hEL hJ)
   rw [relIndex_eq_card p L J hJL]
   exact hodd.of_dvd_nat (Subgroup.card_dvd_of_le (range_le_core p hp L J hJL))

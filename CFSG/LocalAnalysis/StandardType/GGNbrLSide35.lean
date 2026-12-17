@@ -12,6 +12,9 @@ import CFSG.LocalAnalysis.StandardType.GGTwE6KGLTorusOrthPlus
 import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticOmega
 import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeNbrKnownLemmas
 import CFSG.LocalAnalysis.StandardType.Marking
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -39,26 +42,11 @@ theorem ggNbrLSide35At_of_torusLift {lab : LargeEvenLabel}
   exact ⟨E, U, hE, hcard, hU2, hU, hEU⟩
 
 
-private theorem ggNbrLSide_three_dvd_pow_sub {n : ℕ} (h : Even n) : 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨m, rfl⟩ := h
-  have h4 : 2 ^ (m + m) = 4 ^ m := by rw [← two_mul, pow_mul]; norm_num
-  rw [h4]
-  simpa using Nat.sub_dvd_pow_sub_pow 4 1 m
-
-private theorem ggNbrLSide_three_dvd_pow_add {n : ℕ} (h : Odd n) : 3 ∣ 2 ^ n + 1 := by
-  simpa using Odd.nat_add_dvd_pow_add_pow 2 1 h
-
 private theorem ggNbrLSide_not_even_of_dvd_pow_add {n : ℕ} (h : 3 ∣ 2 ^ n + 1) : ¬ Even n := by
   intro he
-  have h1 := ggNbrLSide_three_dvd_pow_sub he
+  have h1 := three_dvd_two_pow_sub_one_of_even he
   have h2 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
   omega
-
-private theorem ggNbrLSide_torusLift_five_of_le {lab : LargeEvenLabel} {r : ℕ} (hr : 5 ≤ r)
-    (h : LargeEvenLabelAll lab fun R _ _ _ => GGTorusLift 3 r R) :
-    LargeEvenLabelAll lab fun R _ _ _ => GGTorusLift 3 5 R := fun Q hQ =>
-  largeEvenRawDatum_mono (fun _ _ _ _ hq => ⟨hq.1, ggTorusLift_mono Nat.prime_three hq.2 hr⟩)
-    (h Q hQ)
 
 open SCFourCover
 
@@ -68,9 +56,9 @@ theorem ggNbrLSide35At_A (rank n : ℕ) : GGNbrLSide35At ⟨.A, rank, n⟩ := by
   unfold GGNbrLSideLargeRank at hrank
   simp only [ggNbrLSideRank] at hrank
   rcases hrank with ⟨he, h6⟩ | ⟨ho, h12⟩
-  · exact largeEvenLabelAll_torusLift_typeA_threeFive rfl (ggNbrLSide_three_dvd_pow_sub he)
+  · exact largeEvenLabelAll_torusLift_typeA_threeFive rfl (three_dvd_two_pow_sub_one_of_even he)
       (by show 7 ≤ rank + 1; omega)
-  · exact largeEvenLabelAll_torusLift_typeAPlus_threeFive rfl (ggNbrLSide_three_dvd_pow_add ho)
+  · exact largeEvenLabelAll_torusLift_typeAPlus_threeFive rfl (three_dvd_two_pow_add_one ho)
       (by show 10 ≤ rank + 1; omega)
 
 theorem ggNbrLSide35At_twA
@@ -111,10 +99,10 @@ theorem ggNbrLSide35At_D
   unfold GGNbrLSideLargeRank at hrank
   simp only [ggNbrLSideRank] at hrank
   rcases hrank with ⟨he, h6⟩ | ⟨ho, h12⟩
-  · exact ggNbrLSide_torusLift_five_of_le (r := rank) (by omega)
+  · exact SCFourCover.labelAll_torusLift_five (r := rank) (by omega)
       (largeEvenLabelAll_torusLift_D rfl hlab (by show 4 ≤ rank; omega) Nat.prime_three
-        (ggNbrLSide_three_dvd_pow_sub he))
-  · exact largeEvenLabelAll_torusLift_orthPlus_threeFive rfl (ggNbrLSide_three_dvd_pow_add ho)
+        (three_dvd_two_pow_sub_one_of_even he))
+  · exact largeEvenLabelAll_torusLift_orthPlus_threeFive rfl (three_dvd_two_pow_add_one ho)
       (by show 6 ≤ rank; omega)
 
 theorem ggNbrLSide35At_twD
@@ -124,10 +112,10 @@ theorem ggNbrLSide35At_twD
   unfold GGNbrLSideLargeRank at hrank
   simp only [ggNbrLSideRank] at hrank
   rcases hrank with ⟨he, h6⟩ | ⟨ho, h12⟩
-  · exact ggNbrLSide_torusLift_five_of_le (r := rank - 1) (by omega)
+  · exact SCFourCover.labelAll_torusLift_five (r := rank - 1) (by omega)
       (largeEvenLabelAll_torusLift_twD rfl hlab (by show 4 ≤ rank; omega) Nat.prime_three
-        (ggNbrLSide_three_dvd_pow_sub he))
-  · exact largeEvenLabelAll_torusLift_orthMinus_threeFive rfl (ggNbrLSide_three_dvd_pow_add ho)
+        (three_dvd_two_pow_sub_one_of_even he))
+  · exact largeEvenLabelAll_torusLift_orthMinus_threeFive rfl (three_dvd_two_pow_add_one ho)
       (by show 6 ≤ rank; omega)
 
 theorem ggNbrLSide35At_E6
@@ -137,7 +125,7 @@ theorem ggNbrLSide35At_E6
   unfold GGNbrLSideLargeRank at hrank
   simp only [ggNbrLSideRank] at hrank
   rcases hrank with ⟨he, -⟩ | ⟨-, h12⟩
-  · exact largeEvenLabelAll_torusLift_E6_three rfl (ggNbrLSide_three_dvd_pow_sub he)
+  · exact largeEvenLabelAll_torusLift_E6_three rfl (three_dvd_two_pow_sub_one_of_even he)
   · omega
 
 theorem ggNbrLSide35At_E7
@@ -148,7 +136,7 @@ theorem ggNbrLSide35At_E7
   simp only [ggNbrLSideRank] at hrank
   rcases hrank with ⟨he, -⟩ | ⟨-, h12⟩
   · exact largeEvenLabelAll_torusLift_excMinus_threeFive (Or.inl rfl)
-      (ggNbrLSide_three_dvd_pow_sub he)
+      (three_dvd_two_pow_sub_one_of_even he)
   · omega
 
 theorem ggNbrLSide35At_E8
@@ -159,7 +147,7 @@ theorem ggNbrLSide35At_E8
   simp only [ggNbrLSideRank] at hrank
   rcases hrank with ⟨he, -⟩ | ⟨-, h12⟩
   · exact largeEvenLabelAll_torusLift_excMinus_threeFive (Or.inr rfl)
-      (ggNbrLSide_three_dvd_pow_sub he)
+      (three_dvd_two_pow_sub_one_of_even he)
   · omega
 
 theorem ggNbrLSide35At_twE6 (rank n : ℕ) : GGNbrLSide35At ⟨.twE6, rank, n⟩ := by

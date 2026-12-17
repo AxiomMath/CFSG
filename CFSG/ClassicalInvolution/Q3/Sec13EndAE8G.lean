@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.Sec13EndAE8A
 public import CFSG.ClassicalInvolution.Q3.Sec13EndAE8F
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinMuLayer
 import CFSG.ClassicalInvolution.Q3.Sec13EndDETwin
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Perm.ClosureSwap
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -52,12 +55,6 @@ private theorem ae8ga_sq_eq_one_of_mem_zpowers {z x : G} (hz2 : z * z = 1) (hz1 
   rw [hzo, pow_two] at h
   exact h
 
-private theorem ae8ga_q8 {Ω : Set (Subgroup G)} (h : EndHyp Ω) {J : Subgroup G} (hJ : J ∈ Ω)
-    {z : G} (hz : IsUniqueInvolution J z) : ∃ i j : G, Q8Data J z i j := by
-  obtain ⟨i, j, hi, hj, hii, hjj, hji, hNF⟩ :=
-    exists_q8_gen hz (h.isQuatSub_of_mem hJ) (h.card_eq_eight hJ)
-  exact ⟨i, j, hz, hi, hj, hii, hjj, hji, hNF⟩
-
 private theorem ae8ga_mem_zpowers_of_central {Ω : Set (Subgroup G)} (h : EndHyp Ω)
     {J : Subgroup G} (hJ : J ∈ Ω) {z x : G} (hz : IsUniqueInvolution J z) (hxJ : x ∈ J)
     (hc : ∀ y ∈ J, x * y = y * x) : x ∈ Subgroup.zpowers z := by
@@ -66,65 +63,15 @@ private theorem ae8ga_mem_zpowers_of_central {Ω : Set (Subgroup G)} (h : EndHyp
   obtain ⟨w, hw, hne⟩ := det_tw_q8_noncomm hQ hxJ hxz
   exact hne (hc w hw)
 
-omit [Finite G] in
-private theorem ae8ga_twinSet_eq {Ω : Set (Subgroup G)} {K K' : Subgroup G}
-    (h : K' ∈ twinSet Ω K) : twinSet Ω K' = twinSet Ω K := by
-  obtain ⟨_, z, hzK, hzK'⟩ := h
-  ext J
-  constructor
-  · rintro ⟨hJ, z', hz'K', hz'J⟩
-    have hzz : z = z' := hzK'.eq hz'K'
-    refine ⟨hJ, z, hzK, ?_⟩
-    rw [hzz]
-    exact hz'J
-  · rintro ⟨hJ, z', hz'K, hz'J⟩
-    have hzz : z = z' := hzK.eq hz'K
-    refine ⟨hJ, z, hzK', ?_⟩
-    rw [hzz]
-    exact hz'J
-
-private theorem ae8ga_exists_noncomm_pair {M : Type} [Group M] {S : Set M}
-    (ψ : ↥(Subgroup.closure S) ≃* Equiv.Perm (Fin 4))
-    (hψ : ∀ (x : M) (hx : x ∈ Subgroup.closure S), x ∈ S ↔ (ψ ⟨x, hx⟩).IsSwap) :
-    ∃ x₁ ∈ S, ∃ x₂ ∈ S, x₁ * x₂ ≠ x₂ * x₁ := by
-  set p₁ := ψ.symm (Equiv.swap (0 : Fin 4) 1) with hp₁
-  set p₂ := ψ.symm (Equiv.swap (1 : Fin 4) 2) with hp₂
-  have e1 : ψ p₁ = Equiv.swap 0 1 := ψ.apply_symm_apply _
-  have e2 : ψ p₂ = Equiv.swap 1 2 := ψ.apply_symm_apply _
-  have hs₁ : (ψ ⟨(p₁ : M), p₁.2⟩).IsSwap := by
-    rw [show (⟨(p₁ : M), p₁.2⟩ : ↥(Subgroup.closure S)) = p₁ from rfl, e1]
-    exact ⟨0, 1, by decide, rfl⟩
-  have hs₂ : (ψ ⟨(p₂ : M), p₂.2⟩).IsSwap := by
-    rw [show (⟨(p₂ : M), p₂.2⟩ : ↥(Subgroup.closure S)) = p₂ from rfl, e2]
-    exact ⟨1, 2, by decide, rfl⟩
-  refine ⟨p₁, (hψ _ p₁.2).mpr hs₁, p₂, (hψ _ p₂.2).mpr hs₂, fun heq => ?_⟩
-  have hp : p₁ * p₂ = p₂ * p₁ := Subtype.ext heq
-  have h12 : (Equiv.swap (0 : Fin 4) 1) * Equiv.swap 1 2 ≠ Equiv.swap 1 2 * Equiv.swap 0 1 := by
-    decide
-  apply h12
-  have := congrArg ψ hp
-  rw [map_mul, map_mul, e1, e2] at this
-  exact this
-
-omit [Finite G] in
-private theorem ae8ga_isSylow2_self {Ω : Set (Subgroup G)} (h2 : ∀ J ∈ Ω, IsPGroup 2 ↥J)
-    {K : Subgroup G} (hK : K ∈ Ω) : IsSylow2In K K :=
-  ⟨le_rfl, h2 K hK, fun _ hVK _ hKV => le_antisymm hVK hKV⟩
-
 private def ae8ga_repOf {Ω : Set (Subgroup G)} (h : EndHyp Ω) {W R : Subgroup G}
     (hR : R ∈ DSet Ω W) {r : G} (hr : r ∈ R) (hrW : r ∉ W) : Asc77.Thompson.Rep Ω W :=
   ⟨R, R, r, (h.mem_dSet_iff.mp hR).1, hR,
-    ae8ga_isSylow2_self h.thmD.two (h.mem_dSet_iff.mp hR).1, hr, hrW⟩
+    endU_isSylow2_self h.thmD.two (h.mem_dSet_iff.mp hR).1, hr, hrW⟩
 
 private noncomputable def ae8ga_rep {Ω : Set (Subgroup G)} (h : EndHyp Ω) {W R : Subgroup G}
     (hW : W ∈ WSet Ω) (hR : R ∈ DSet Ω W) : Asc77.Thompson.Rep Ω W :=
   ae8ga_repOf h hR (Q3CL.Thompson.exists_not_mem_of_mem_D h.thmD.hyp hW hR).choose_spec.1
     (Q3CL.Thompson.exists_not_mem_of_mem_D h.thmD.hyp hW hR).choose_spec.2
-
-omit [Finite G] in
-private theorem ae8ga_mem_kperp_iff {Ω : Set (Subgroup G)} {R T : Subgroup G} :
-    T ∈ KPerp Ω R ↔ T = R ∨ T ∈ omegaNbr Ω R :=
-  Iff.rfl
 
 private theorem ae8ga_ncard_eq {Ω : Set (Subgroup G)} (h : EndHyp Ω) {W : Subgroup G}
     (hW : W ∈ WSet Ω) {R : Subgroup G} (hR : R ∈ DSet Ω W) (ρ : Asc77.Thompson.Rep Ω W)
@@ -156,7 +103,7 @@ private theorem ae8ga_ncard_eq {Ω : Set (Subgroup G)} (h : EndHyp Ω) {W : Subg
       rw [← hfR]
       by_cases hTR : T = R
       · rw [hTR]
-      · have hTn : T ∈ omegaNbr Ω R := (ae8ga_mem_kperp_iff.mp hTp).resolve_left hTR
+      · have hTn : T ∈ omegaNbr Ω R := (perpD_mem_KPerp_iff.mp hTp).resolve_left hTR
         have hne : (rep R).K ≠ (rep T).K := by
           rw [hrep R hR, hrep T hTD]
           exact fun e => hTR e.symm
@@ -175,8 +122,8 @@ private theorem ae8ga_ncard_eq {Ω : Set (Subgroup G)} (h : EndHyp Ω) {W : Subg
         exact σ.hR
       refine ⟨σ.K, ⟨?_, hσD⟩, ?_⟩
       · by_cases hσR : σ.K = R
-        · exact ae8ga_mem_kperp_iff.mpr (Or.inl hσR)
-        · refine ae8ga_mem_kperp_iff.mpr (Or.inr ?_)
+        · exact perpD_mem_KPerp_iff.mpr (Or.inl hσR)
+        · refine perpD_mem_KPerp_iff.mpr (Or.inr ?_)
           have hne : (rep R).K ≠ σ.K := by
             rw [hrep R hR]
             exact fun e => hσR e.symm
@@ -191,21 +138,6 @@ private theorem ae8ga_ncard_eq {Ω : Set (Subgroup G)} (h : EndHyp Ω) {W : Subg
         exact (Q3T6.Mu.muTabElt_eq_iff hP hW _ _).mpr (hrep σ.K hσD)
   rw [← himg]
   exact hinj.ncard_image.symm
-
-private theorem ae8ga_involution_mem {Ω : Set (Subgroup G)} (h : EndHyp Ω) {W : Subgroup G}
-    (hW : W ∈ WSet Ω) {K : Subgroup G} (hK : K ∈ DSet Ω W) {z : G}
-    (hz : IsUniqueInvolution K z) : z ∈ W := by
-  have hKΩ : K ∈ Ω := (h.mem_dSet_iff.mp hK).1
-  have hKK : IsSylow2In K K :=
-    ⟨le_rfl, h.thmD.two K hKΩ, fun _ hV' _ hKV' => le_antisymm hV' hKV'⟩
-  obtain ⟨-, -, -, h4, -⟩ := Q3CL.Thompson.inf_W_of_mem_D h.thmD.hyp hW hK hKΩ hKK
-  exact (hz.mem_of_le inf_le_left ((h.thmD.two K hKΩ).to_le inf_le_left) (by omega)).2
-
-private theorem ae8ga_twinSet_subset_dSet {Ω : Set (Subgroup G)} (h : EndHyp Ω)
-    {W : Subgroup G} (hW : W ∈ WSet Ω) {R : Subgroup G} (hR : R ∈ DSet Ω W) :
-    twinSet Ω R ⊆ DSet Ω W := by
-  rintro M ⟨hM, z, hzR, hzM⟩
-  exact h.mem_dSet_of_mem hW hM hzM (ae8ga_involution_mem h hW hR hzR)
 
 omit [Finite G] in
 private theorem ae8ga_cent_iff {y u : G} :
@@ -225,7 +157,7 @@ private theorem ae8ga_isU_conj (H : Hyp Ω) (F : WFrame Ω W K s g₀) {z : G}
 private theorem ae8ga_sq_conj (H : Hyp Ω) (F : WFrame Ω W K s g₀) {z : G}
     (hz : IsUniqueInvolution K z) : (s * g₀ * s⁻¹) * (s * g₀ * s⁻¹) = z := by
   calc (s * g₀ * s⁻¹) * (s * g₀ * s⁻¹) = s * (g₀ * g₀) * s⁻¹ := by group
-    _ = s * z * s⁻¹ := by rw [Thompson.sq_eq_involution_of_orderOf_four hz F.hg₀.1 F.hg₀4]
+    _ = s * z * s⁻¹ := by rw [Uniform.U4.mul_self_eq_of_orderOf_four hz F.hg₀.1 F.hg₀4]
     _ = z := ae8ga_conj_inv_eq H F hz
 
 omit [Finite G] in
@@ -287,10 +219,6 @@ private theorem ae8ga_conj_mem_W (H : Hyp Ω) (F : WFrame Ω W K s g₀) : s * g
   (Subgroup.mem_normalizer_iff.mp (CFSG.ClassicalInvolution.Q3.Sec13.End18.Hyp.pCore_le_normalizer F.hW (H.endHyp.zGroup_le_pCore F.hs))
     g₀).mp F.hg₀.2
 
-omit [Finite G] in
-private theorem ae8ga_orderOf_conj (s g₀ : G) : orderOf (s * g₀ * s⁻¹) = orderOf g₀ :=
-  orderOf_injective (MulAut.conj s).toMonoidHom (MulAut.conj s).injective g₀
-
 private theorem ae8ga_adj_of (H : Hyp Ω) (F : WFrame Ω W K s g₀) {v : G}
     (hv : v ∈ conjSub s K ⊓ W) (hv4 : orderOf v = 4) :
     ∃ R ∈ Generic.centMembers Ω (g₀ * v), ∃ T ∈ Generic.centMembers Ω (g₀ * v),
@@ -337,7 +265,7 @@ private theorem ae8ga_adj_of (H : Hyp Ω) (F : WFrame Ω W K s g₀) {v : G}
     exact hcls
   obtain ⟨ψ, hψ⟩ := Q3T8.Asc77.Thompson.exists_perm_four_of_wv hc' hTT hS hKD hKsD hDC hr₁ hr₁W
     (MuTab.muTabElt_coe ρK) (MuTab.muTabElt_mem ρK) haΔ hconn hk F.hg₀ hv F.hg₀4 hv4
-  obtain ⟨x₁, hx₁, x₂, hx₂, hnc12⟩ := ae8ga_exists_noncomm_pair ψ hψ
+  obtain ⟨x₁, hx₁, x₂, hx₂, hnc12⟩ := endU_exists_noncomm_pair ψ hψ
   obtain ⟨T₁, hT₁C, t₁, ht₁, ht₁W, hx₁e⟩ := hx₁
   obtain ⟨T₂, hT₂C, t₂, ht₂, ht₂W, hx₂e⟩ := hx₂
   let ρ₁ : Asc77.Thompson.Rep Ω W := ae8ga_repOf H.endHyp hT₁C.1 ht₁ ht₁W
@@ -382,7 +310,7 @@ theorem mem_zGroup (H : Hyp Ω) (F : WFrame Ω W K s g₀) {u : G}
     (hz : IsUniqueInvolution K z) :
     u ∈ zGroup Ω ∧ u * u = 1 ∧ u ∈ K ⊔ conjSub s K ∧ u ∉ Subgroup.zpowers z := by
   have hΩ : HypOmegaGen Ω := H.endHyp.thmD.hyp
-  have hD : (zGroup Ω).Normal := zGroup_normal_of_conjInvariant hΩ.conjInvariant
+  have hD : (zGroup Ω).Normal := deb_zGroup_normal_of hΩ.conjInvariant
   have hKV : K ∈ twinSet Ω K := ⟨F.hK, z, hz, hz⟩
   have hKs : conjSub s K ∈ twinSet Ω K := H.conjSub_mem_twinSet F.hK F.hs
   obtain ⟨-, z', hz'K, hz'Ks⟩ := id hKs
@@ -398,7 +326,7 @@ theorem mem_zGroup (H : Hyp Ω) (F : WFrame Ω W K s g₀) {u : G}
   have hg₀K : g₀ ∈ K := F.hg₀.1
   have hg₀W : g₀ ∈ W := F.hg₀.2
   have hg₁K : s * g₀ * s⁻¹ ∈ conjSub s K := conj_mem_conjSub hg₀K
-  have hg₀2 : g₀ * g₀ = z := Thompson.sq_eq_involution_of_orderOf_four hz hg₀K F.hg₀4
+  have hg₀2 : g₀ * g₀ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hg₀K F.hg₀4
   have hg₁2 : (s * g₀ * s⁻¹) * (s * g₀ * s⁻¹) = z := by
     calc (s * g₀ * s⁻¹) * (s * g₀ * s⁻¹) = s * (g₀ * g₀) * s⁻¹ := by group
       _ = s * z * s⁻¹ := by rw [hg₀2]
@@ -495,7 +423,7 @@ theorem twin (H : Hyp Ω) (F : WFrame Ω W K s g₀) {u : G}
     have hg₀z : g₀ ∈ Subgroup.zpowers z :=
       ae8ga_mem_zpowers_of_central H.endHyp F.hK hz F.hg₀.1 hc
     have h2' := ae8ga_sq_eq_one_of_mem_zpowers hz.sq hz.ne_one hg₀z
-    rw [Thompson.sq_eq_involution_of_orderOf_four hz F.hg₀.1 F.hg₀4] at h2'
+    rw [Uniform.U4.mul_self_eq_of_orderOf_four hz F.hg₀.1 F.hg₀4] at h2'
     exact hz.ne_one h2'
   have hKsnot : conjSub s K ∉ Generic.centMembers Ω u := by
     rintro ⟨-, hKc⟩
@@ -511,7 +439,7 @@ theorem twin (H : Hyp Ω) (F : WFrame Ω W K s g₀) {u : G}
     exact hz.ne_one h2'
   refine ⟨K₃, hK3P, ?_⟩
   have hsetE : twinSet Ω K₃ ∩ Generic.centMembers Ω u = {K₃, conjSub s K₃} := by
-    rw [ae8ga_twinSet_eq hK₃V, hVeq]
+    rw [NDB.NDBG.twinSet_eq_of_mem hK₃V, hVeq]
     ext x
     constructor
     · rintro ⟨hx, hxP⟩
@@ -533,7 +461,7 @@ theorem adj (H : Hyp Ω) (F : WFrame Ω W K s g₀) {u : G}
   have hg₁W : s * g₀ * s⁻¹ ∈ W := ae8ga_conj_mem_W H F
   have hg₁K : s * g₀ * s⁻¹ ∈ conjSub s K := conj_mem_conjSub F.hg₀.1
   have hg₁o : orderOf (s * g₀ * s⁻¹) = 4 := by
-    rw [ae8ga_orderOf_conj]
+    rw [Asc77.orderOf_conj_mul_inv_eq]
     exact F.hg₀4
   rcases hu with rfl | rfl
   · exact ae8ga_adj_of H F ⟨hg₁K, hg₁W⟩ hg₁o
@@ -557,28 +485,28 @@ theorem exists_twin_le_centralizer (H : Hyp Ω) (F : WFrame Ω W K s g₀) {u : 
   have hg₁W : s * g₀ * s⁻¹ ∈ W := ae8ga_conj_mem_W H F
   have hg₂ : (s * g₀ * s⁻¹) * (s * g₀ * s⁻¹) = z := ae8ga_sq_conj H F hz
   have hKsz : IsUniqueInvolution (conjSub s K) z := ae8ga_isU_conj H F hz
-  have hg₀2 : g₀ * g₀ = z := Thompson.sq_eq_involution_of_orderOf_four hz F.hg₀.1 F.hg₀4
+  have hg₀2 : g₀ * g₀ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz F.hg₀.1 F.hg₀4
   have cKKs := (H.sup_twin hz hKV hKsV (Ne.symm F.hsK)).1
   have hKs_om : conjSub s K ∈ omegaNbr Ω K :=
     (TC.mem_omegaNbr_iff H.endHyp.thmD.hyp H.endHyp.thmD.two).mpr
       ⟨hKsV.1, F.hsK, Asc77.AscL62.le_normalizer_of_commutes cKKs.symm⟩
   by_cases hLK : L ∈ twinSet Ω K
   · refine ⟨K₃, ?_, F.hV hK₃V, ?_⟩
-    · rw [ae8ga_twinSet_eq hLK]
+    · rw [NDB.NDBG.twinSet_eq_of_mem hLK]
       exact hK₃V
     · have c₃K := (H.sup_twin hz hK₃V hKV h1).1
       have c₃Ks := (H.sup_twin hz hK₃V hKsV h2).1
       exact (ae8ga_mem_centMembers hK₃V.1 c₃K c₃Ks F.hg₀.1 hg₁K hu).2
   · by_contra hcon
-    have hsub : twinSet Ω L ⊆ DSet Ω W := ae8ga_twinSet_subset_dSet H.endHyp F.hW hL
+    have hsub : twinSet Ω L ⊆ DSet Ω W := EndHyp.twinSet_subset_dSet H.endHyp F.hW hL
     have hnot : ∀ M ∈ twinSet Ω L, ¬ M ≤ Subgroup.centralizer ({u} : Set G) :=
       fun M hM hle => hcon ⟨M, hM, hsub hM, hle⟩
     obtain ⟨zL, hzL⟩ := H.endHyp.exists_isUniqueInvolution hLΩ
     have hLself : L ∈ twinSet Ω L := ⟨hLΩ, zL, hzL, hzL⟩
     have hMK : ∀ M ∈ twinSet Ω L, M ∉ twinSet Ω K := by
       intro M hM hMK'
-      have e1 := ae8ga_twinSet_eq hM
-      have e2 := ae8ga_twinSet_eq hMK'
+      have e1 := NDB.NDBG.twinSet_eq_of_mem hM
+      have e2 := NDB.NDBG.twinSet_eq_of_mem hMK'
       apply hLK
       have hLM : L ∈ twinSet Ω M := by
         rw [e1]
@@ -634,7 +562,7 @@ theorem exists_twin_le_centralizer (H : Hyp Ω) (F : WFrame Ω W K s g₀) {u : 
       have hnotK2 : conjSub s K ∉ omegaNbr Ω M := fun hKsM => hMK M hM (by
         have hMK2 := ae8ga_omega_symm H.endHyp hP F.hW hMD hKsD hMKs_ne hKsM
         have hKP : M ∈ KPerp Ω (conjSub s K) := Set.mem_insert_of_mem _ hMK2
-        rw [H.kPerp_eq_twinSet hKsV.1, ae8ga_twinSet_eq hKsV] at hKP
+        rw [H.kPerp_eq_twinSet hKsV.1, NDB.NDBG.twinSet_eq_of_mem hKsV] at hKP
         exact hKP)
       obtain ⟨rM, hrM, hrMW⟩ :=
         Q3CL.Thompson.exists_not_mem_of_mem_D H.endHyp.thmD.hyp F.hW hMD
@@ -682,37 +610,6 @@ theorem exists_twin_le_centralizer (H : Hyp Ω) (F : WFrame Ω W K s g₀) {u : 
     have hle4 := Set.ncard_le_ncard hsetsub
     have h2' := hP2 (conjSub r₁ L) hM₀C
     omega
-
-private theorem ae8gb_mem_of_USet {Ω : Set (Subgroup G)} (h : EndHyp Ω) {L : Subgroup G}
-    (hL : L ∈ Ω) {z : G} (hz : IsUniqueInvolution L z) {U : Subgroup G} (hU : U ∈ USet Ω)
-    (hUL : U ≤ L) : z ∈ U := by
-  obtain ⟨-, -, -, -, -, -, -, -, h4⟩ := Sec6Gen.exists_data_of_mem_USet h.thmD.hyp hU
-  have hdvd : Nat.card U ∣ 8 := by
-    rw [← h.card_eq_eight hL]
-    exact Subgroup.card_dvd_of_le hUL
-  have h2 : 2 ∣ Nat.card U := by
-    obtain ⟨m, hm⟩ : ∃ m, Nat.card U = m := ⟨_, rfl⟩
-    rw [hm] at hdvd h4 ⊢
-    have hle : m ≤ 8 := Nat.le_of_dvd (by norm_num) hdvd
-    interval_cases m <;> omega
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := U) 2 h2
-  have hy2 : y ^ 2 = 1 := by
-    rw [← hy]
-    exact pow_orderOf_eq_one y
-  have hy1 : y ≠ 1 := by
-    intro e
-    rw [e, orderOf_one] at hy
-    norm_num at hy
-  have hyG : ((y : U) : G) * ((y : U) : G) = 1 := by
-    have h' := congrArg Subtype.val hy2
-    rw [pow_two] at h'
-    simpa only [Subgroup.coe_mul, Subgroup.coe_one] using h'
-  have hyL : ((y : U) : G) ∈ L := hUL y.2
-  have hyne : ((y : U) : G) ≠ 1 := fun e => hy1 (Subtype.ext e)
-  rcases hz.unique _ hyL hyG with e | e
-  · exact absurd e hyne
-  · rw [← e]
-    exact y.2
 
 theorem exists_twin_cent (H : Hyp Ω) (F : WFrame Ω W K s g₀) {u : G}
     (hu : u = g₀ * (s * g₀ * s⁻¹) ∨ u = g₀ * (s * g₀ * s⁻¹)⁻¹)
@@ -776,7 +673,7 @@ theorem exists_twin_cent (H : Hyp Ω) (F : WFrame Ω W K s g₀) {u : G}
   obtain ⟨zL, hzL⟩ := Sec6Gen.exists_uniqueInvolution H.endHyp.thmD.hyp hL
   have hzW : zL ∈ conjSub c W := by
     rw [hWc_eq]
-    exact (Subgroup.mem_inf.mp (ae8gb_mem_of_USet H.endHyp hL hzL hUS inf_le_left)).2
+    exact (Subgroup.mem_inf.mp (e18a_mem_of_USet H.endHyp hL hzL hUS inf_le_left)).2
   have hzL0 : IsUniqueInvolution (conjSub c⁻¹ L) (c⁻¹ * zL * c) := by
     have := hzL.conj c⁻¹
     rwa [inv_inv] at this
@@ -810,7 +707,7 @@ theorem mem_pSpan (H : Hyp Ω) (F : WFrame Ω W K s g₀) {u : G}
   have hg₁K : s * g₀ * s⁻¹ ∈ conjSub s K := conj_mem_conjSub F.hg₀.1
   have hg₁W : s * g₀ * s⁻¹ ∈ W := ae8ga_conj_mem_W H F
   have hg₂ : (s * g₀ * s⁻¹) * (s * g₀ * s⁻¹) = z := ae8ga_sq_conj H F hz
-  have hg₀2 : g₀ * g₀ = z := Thompson.sq_eq_involution_of_orderOf_four hz F.hg₀.1 F.hg₀4
+  have hg₀2 : g₀ * g₀ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz F.hg₀.1 F.hg₀4
   have c₃K := (H.sup_twin hz hK₃V hKV h1).1
   have c₃Ks := (H.sup_twin hz hK₃V hKsV h2).1
   have cKKs := (H.sup_twin hz hKV hKsV (Ne.symm F.hsK)).1
@@ -875,13 +772,13 @@ theorem mem_pSpan (H : Hyp Ω) (F : WFrame Ω W K s g₀) {u : G}
     rw [← huv] at hmem
     exact hcd hmem
   rcases hu with hu1 | hu2
-  · have := hstep (s * g₀ * s⁻¹) ⟨hg₁K, hg₁W⟩ (by rw [ae8ga_orderOf_conj]; exact F.hg₀4) hg₂ hu1
+  · have := hstep (s * g₀ * s⁻¹) ⟨hg₁K, hg₁W⟩ (by rw [Asc77.orderOf_conj_mul_inv_eq]; exact F.hg₀4) hg₂ hu1
     have h' := Subgroup.mul_mem _ this hzP
     rwa [mul_assoc, hz.sq, mul_one] at h'
   · have hinv2 : (s * g₀ * s⁻¹)⁻¹ * (s * g₀ * s⁻¹)⁻¹ = z := by
       rw [← mul_inv_rev, hg₂, inv_eq_of_mul_eq_one_right hz.sq]
     have := hstep (s * g₀ * s⁻¹)⁻¹ ⟨Subgroup.inv_mem _ hg₁K, W.inv_mem hg₁W⟩
-      (by rw [orderOf_inv, ae8ga_orderOf_conj]; exact F.hg₀4) hinv2 hu2
+      (by rw [orderOf_inv, Asc77.orderOf_conj_mul_inv_eq]; exact F.hg₀4) hinv2 hu2
     have h' := Subgroup.mul_mem _ this hzP
     rwa [mul_assoc, hz.sq, mul_one] at h'
 

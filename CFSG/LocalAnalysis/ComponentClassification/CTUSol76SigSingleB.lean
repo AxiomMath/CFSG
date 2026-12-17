@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigSingleFull
 public import CFSG.CGT.T75H.CoprimeFour
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_3
 
 public section
 
@@ -27,72 +31,6 @@ section Tools
 
 variable {G : Type*} [Group G]
 
-theorem sig_not_isSolvable_of_isQuasisimple {C : Type*} [Group C] (hQ : CFSG.IsQuasisimple C) :
-    ¬ Group.IsSolvable C := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  have : Nontrivial C := (QuotientGroup.mk_surjective (s := Subgroup.center C)).nontrivial
-  exact Group.IsPerfect.not_isSolvable C
-
-theorem sigPerfect_le_of_le_sup_normal {P R J : Subgroup G} [P.Normal]
-    (hR : Group.IsSolvable R) (hJ : ⁅J, J⁆ = J) (hJPR : J ≤ P ⊔ R) : J ≤ P := by
-  set q := QuotientGroup.mk' P
-  have hle : J.map q ≤ R.map q :=
-    calc J.map q ≤ (P ⊔ R).map q := map_mono hJPR
-      _ = R.map q := by
-        rw [Subgroup.map_sup, (Subgroup.map_eq_bot_iff P).mpr (QuotientGroup.ker_mk' P).ge,
-          bot_sup_eq]
-  have : Group.IsSolvable (R.map q) := Group.isSolvable_of_surjective (q.subgroupMap_surjective R)
-  have : Group.IsSolvable (J.map q) :=
-    Group.isSolvable_of_isSolvable_injective (inclusion_injective hle)
-  have : Group.IsPerfect (J.map q) := isPerfect_iff.mpr (by rw [← map_commutator, hJ])
-  have hbot : J.map q = ⊥ := by
-    by_contra hne
-    have : Nontrivial (J.map q) := (nontrivial_iff_ne_bot _).mpr hne
-    exact Group.IsPerfect.not_isSolvable (J.map q) inferInstance
-  rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
-
-theorem sigPerfect_le_of_le_sup {P R J : Subgroup G} (hRP : R ≤ normalizer (P : Set G))
-    (hR : Group.IsSolvable R) (hJ : ⁅J, J⁆ = J) (hJPR : J ≤ P ⊔ R) : J ≤ P := by
-  set H := P ⊔ R with hH
-  have hPH : P ≤ H := le_sup_left
-  have hRH : R ≤ H := le_sup_right
-  have hJH : J ≤ H := hJPR
-  have : (P.subgroupOf H).Normal :=
-    (normal_subgroupOf_iff_le_normalizer hPH).mpr (sup_le le_normalizer hRP)
-  have hR' : Group.IsSolvable (R.subgroupOf H) :=
-    Group.isSolvable_of_isSolvable_injective (f := (subgroupOfEquivOfLe hRH).toMonoidHom)
-      (subgroupOfEquivOfLe hRH).injective
-  have hJ' : ⁅J.subgroupOf H, J.subgroupOf H⁆ = J.subgroupOf H := by
-    apply map_injective H.subtype_injective
-    rw [map_commutator, map_subgroupOf_eq_of_le hJH, hJ]
-  have hJ'le : J.subgroupOf H ≤ P.subgroupOf H ⊔ R.subgroupOf H := by
-    rw [← subgroupOf_sup hPH hRH]
-    exact fun g hg => hJPR hg
-  have h := sigPerfect_le_of_le_sup_normal hR' hJ' hJ'le
-  intro j hj
-  exact h (show (⟨j, hJH hj⟩ : H) ∈ J.subgroupOf H from hj)
-
-theorem sig_mul_comm_of_commutator_eq_bot {P S : Subgroup G} (h : ⁅P, S⁆ = ⊥) {p s : G}
-    (hp : p ∈ P) (hs : s ∈ S) : p * s = s * p := by
-  have h1 := commutator_mem_commutator hp hs
-  rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-  exact h1
-
-theorem sig_le_normalizer_of_commutator_eq_bot {P S : Subgroup G} (h : ⁅P, S⁆ = ⊥) :
-    S ≤ normalizer (P : Set G) := by
-  intro s hs
-  rw [mem_normalizer_iff]
-  intro p
-  constructor
-  · intro hp
-    rw [← sig_mul_comm_of_commutator_eq_bot h hp hs, mul_inv_cancel_right]
-    exact hp
-  · intro hp
-    have h1 := sig_mul_comm_of_commutator_eq_bot h hp hs
-    have h2 : s * p = s * (s * p * s⁻¹) := by rw [← h1, inv_mul_cancel_right]
-    rw [mul_left_cancel h2]
-    exact hp
-
 end Tools
 
 section B
@@ -108,10 +46,10 @@ theorem exists_component_le_of_oddFullCoverAt {X : Subgroup T} {y : T}
   obtain ⟨P, R, J, hP, hRC, hRn, hRodd, hJ, hJp, hPJR, hJPR, hJcov⟩ := h
   set C := centralizer ({y} : Set T) with hC
   have hPq := hB P hP
-  have hPp : ⁅P, P⁆ = P := UnbalancedCorr.commutator_eq_of_isPComponent hP.1 hP.2
+  have hPp : ⁅P, P⁆ = P := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hP.1 hP.2
   have hPcomp : CFSG.IsComponent (P.subgroupOf C) := by
     refine ⟨?_, ?_⟩
-    · exact CatalogueBAlternating.quasisimple_iff_native.mpr (Components.quasisimple_of_equiv
+    · exact CatalogueBAlternating.quasisimple_iff_native.mpr (Open.IsQuasisimple.of_mulEquiv
         (subgroupOfEquivOfLe hP.1) (CatalogueBAlternating.quasisimple_iff_native.mp hPq))
     · obtain ⟨-, -, hsub, -, -⟩ := hP.2
       exact hsub
@@ -121,16 +59,16 @@ theorem exists_component_le_of_oddFullCoverAt {X : Subgroup T} {y : T}
     have hPR : P ≤ R := fun g hg =>
       hle (show (⟨g, hP.1 hg⟩ : C) ∈ P.subgroupOf C from hg)
     have : Group.IsSolvable P := Group.isSolvable_of_isSolvable_injective (inclusion_injective hPR)
-    exact sig_not_isSolvable_of_isQuasisimple hPq this
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hPq this
   · have hPR : ⁅P, R⁆ = ⊥ := by
       have h1 := congrArg (Subgroup.map C.subtype) hcomm
       rwa [Subgroup.map_commutator, map_subgroupOf_eq_of_le hP.1, map_subgroupOf_eq_of_le hRC,
         Subgroup.map_bot] at h1
     have hJP : J ≤ P :=
-      sigPerfect_le_of_le_sup (sig_le_normalizer_of_commutator_eq_bot hPR) hRsolv hJp hJPR
+      SeitzReduction.perfect_le_of_le_sup (sig_le_normalizer_of_commutator_eq_bot hPR) hRsolv hJp hJPR
     have hJR : ⁅J, R⁆ = ⊥ := eq_bot_iff.mpr ((commutator_mono hJP le_rfl).trans hPR.le)
     have hPJ : P ≤ J :=
-      sigPerfect_le_of_le_sup (sig_le_normalizer_of_commutator_eq_bot hJR) hRsolv hPp hPJR
+      SeitzReduction.perfect_le_of_le_sup (sig_le_normalizer_of_commutator_eq_bot hJR) hRsolv hPp hPJR
     obtain rfl : J = P := le_antisymm hJP hPJ
     exact ⟨J, hP, hPq, hJ.trans inf_le_left, hJcov⟩
 
@@ -178,7 +116,7 @@ theorem eq_of_isTwoComponentIn_of_sup_eq {H X K₁ K₂ : Subgroup T}
     have h2 : Odd (Nat.card (((oddCoreIn H).subgroupOf X).map π)) :=
       Odd.of_dvd_nat hodd1 (Subgroup.card_map_dvd _ _)
     rwa [eq_top_iff.mpr htop, Subgroup.card_top] at h2
-  exact sig_not_isSolvable_of_isQuasisimple hXq (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hXq (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
 
 theorem mem_centralizer_of_commutator_mem_oddCoreIn {X K : Subgroup T} {g : T}
     (hKq : CFSG.IsQuasisimple K) (hKX : K ≤ X) (hgK : g ∈ normalizer (K : Set T))
@@ -200,7 +138,7 @@ theorem mem_centralizer_of_commutator_mem_oddCoreIn {X K : Subgroup T} {g : T}
       have hKodd : Odd (Nat.card K) :=
         Odd.of_dvd_nat (Nat.coprime_two_left.mp (coprime_card_oddCoreIn X))
           (Subgroup.card_dvd_of_le hKO)
-      exact sig_not_isSolvable_of_isQuasisimple hKq (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hKodd)
+      exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hKq (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hKodd)
     · exact hle
   have hgk : ∀ k ∈ K, g * k * g⁻¹ ∈ K := fun k hk => (mem_normalizer_iff.mp hgK k).mp hk
   have hgk' : ∀ k ∈ K, g⁻¹ * k * g ∈ K := fun k hk => by
@@ -213,7 +151,7 @@ theorem mem_centralizer_of_commutator_mem_oddCoreIn {X K : Subgroup T} {g : T}
       right_inv := fun k => Subtype.ext (by simp [mul_assoc])
       map_mul' := fun u v => Subtype.ext (by simp [mul_assoc]) }
   have hα : α = MulEquiv.refl _ := by
-    refine GorensteinWalter.perfect_central_automorphism_eq hKq.1 α (MulEquiv.refl _) ?_
+    refine perfect_central_automorphism_eq hKq.1 α (MulEquiv.refl _) ?_
     intro k
     have hkg : ⁅(k : T), g⁆ ∈ K := by
       have he : ⁅(k : T), g⁆ = k * (g * (k : T)⁻¹ * g⁻¹) := by rw [commutatorElement_def]; group
@@ -260,7 +198,7 @@ theorem mul_comm_of_mem_oddCoreIn {X : Subgroup T} (hXq : CFSG.IsQuasisimple X) 
     have hXodd : Odd (Nat.card X) :=
       Odd.of_dvd_nat (Nat.coprime_two_left.mp (coprime_card_oddCoreIn X))
         (Subgroup.card_dvd_of_le hXO)
-    exact sig_not_isSolvable_of_isQuasisimple hXq (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hXodd)
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hXq (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hXodd)
   · have hz := hle (show (⟨o, hoX⟩ : X) ∈ (oddCoreIn X).subgroupOf X from ho)
     have h1 := (mem_center_iff.mp hz) ⟨x, hx⟩
     exact (congrArg Subtype.val h1).symm
@@ -363,7 +301,7 @@ theorem isQuasisimple_and_forall_of_oddFullCoverAt (hB : TwoComponentsQuasisimpl
     hgen.trans (sup_le (sup_le (hOK e₁ he₁Y ho₁ rfl) (hOK e₂ he₂Y ho₂ hK12.symm))
       (hOK _ he₃Y ho₃ hK13.symm))
   have hKq := (hKf e₁ he₁Y ho₁).2.1
-  have hXK : X ≤ K := sigPerfect_le_of_le_sup (hOC.trans (centralizer_le_normalizer _))
+  have hXK : X ≤ K := SeitzReduction.perfect_le_of_le_sup (hOC.trans (centralizer_le_normalizer _))
     (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hOodd) hXp (hKf e₁ he₁Y ho₁).2.2.2.ge
   have hXeq : X = K := le_antisymm hXK (hKf e₁ he₁Y ho₁).2.2.1
   have hXqs : CFSG.IsQuasisimple X := hXeq ▸ hKq
@@ -373,7 +311,7 @@ theorem isQuasisimple_and_forall_of_oddFullCoverAt (hB : TwoComponentsQuasisimpl
     refine centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun k hk => ?_)
     exact (mul_comm_of_mem_oddCoreIn hXqs ho (h3 hk)).symm
   have hXy : X ≤ Kf y :=
-    sigPerfect_le_of_le_sup hOy (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hOodd) hXp h4.ge
+    SeitzReduction.perfect_le_of_le_sup hOy (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hOodd) hXp h4.ge
   have heq : Kf y = X := le_antisymm h3 hXy
   exact heq ▸ h1
 

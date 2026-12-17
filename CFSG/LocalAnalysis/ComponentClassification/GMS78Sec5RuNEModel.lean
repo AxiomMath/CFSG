@@ -2,6 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuNEChecks
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuAsmAlign
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import Certificates.Kernel.GMS78.Coset.Cards115
+import Certificates.Kernel.GMS78.W115
+import Certificates.Kernel.GMS78.WNE
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -48,19 +57,6 @@ theorem neW_w0 : neW [5, 0, 2, 6] =
     PresentedGroup.of 5 * PresentedGroup.of 0 * PresentedGroup.of 2 * PresentedGroup.of 6 := by
   rw [neW_cons, neW_cons, neW_cons, neW_cons, neW_nil, mul_one, mul_assoc, mul_assoc]
 
-theorem getD_mem_or {α : Type*} (l : List α) (n : ℕ) (d : α) :
-    l.getD n d ∈ l ∨ l.getD n d = d := by
-  by_cases h : n < l.length
-  · left
-    rw [List.getD_eq_getElem _ _ h]
-    exact List.getElem_mem h
-  · right
-    exact List.getD_eq_default _ _ (Nat.le_of_not_lt h)
-
-theorem conj_mul_conj {G : Type*} [Group G] (a b t : G) :
-    a * b * t * (a * b)⁻¹ = a * (b * t * b⁻¹) * a⁻¹ := by
-  group
-
 theorem ne_basis :
     ∀ p ∈ neBasisEqs, pi7Word p.1 = pi7Word p.2 :=
   fun p hp => pi7Word_eq_of_wordProd (ne_basisEqs p hp)
@@ -73,7 +69,7 @@ theorem ne_act :
     (∀ u ∈ neOrbitWords, ∀ l ∈ u, l ∈ ([0, 1, 2, 3, 4, 5] : List (Fin 7))) ∧
     (neActWords.map neActPerm).Nodup ∧ neActWords.length = 192 ∧ neOrbitWords.length = 20 ∧
     ∀ k < 20, ∀ l < 20, k < l → ∃ t ∈ neOrbitWit, t.1 = k ∧ t.2.1 = l := by
-  have h := ne_actCheck
+  have h := CertificateChecks.KernelGMS78.NE.neActCheck_true
   simp only [neActCheck, Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq,
     List.any_eq_true, beq_iff_eq, Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not]
     at h
@@ -85,7 +81,7 @@ theorem ne_act :
 
 theorem ne_w0 :
     ∀ i < 64, (neActPerm [5, 0, 2, 6]).getD i 0 ≠ i ∨ i = 0 := by
-  have h := ne_w0Check
+  have h := CertificateChecks.KernelGMS78.NE.neW0Check_true
   simp only [neW0Check, List.all_eq_true, List.mem_range, Bool.or_eq_true, bne_iff_ne, ne_eq,
     beq_iff_eq] at h
   exact h
@@ -109,13 +105,6 @@ theorem mem_neBasis_conj {k j : ℕ} (hk : k < 6) (hj : j < 6) :
 
 theorem mem_neBasis_w0 : ((List.replicate 7 neW0Word).flatten, []) ∈ neBasisEqs :=
   List.mem_append_right _ (List.mem_singleton.2 rfl)
-
-theorem xor_lt_64 {a b : ℕ} (ha : a < 64) (hb : b < 64) : a ^^^ b < 64 :=
-  Nat.xor_lt_two_pow (n := 6) ha hb
-
-theorem two_pow_lt_64 {j : ℕ} (hj : j < 6) : 2 ^ j < 64 :=
-  calc 2 ^ j < 2 ^ 6 := Nat.pow_lt_pow_right (by norm_num) hj
-    _ = 64 := by norm_num
 
 theorem testBit_xor_two_pow_ne {i m j : ℕ} (h : j ≠ m) : (i ^^^ 2 ^ m).testBit j = i.testBit j := by
   rw [Nat.testBit_xor, Nat.testBit_two_pow]
@@ -304,11 +293,11 @@ theorem conj_neT_tab {k i : ℕ} (hk : k < 6) (hi : i < 64) :
     | nil => intro a _; simp
     | cons j L' ih =>
       intro a ha
-      have hcj : c j < 64 := (ne_act.1 k hk (2 ^ j) (two_pow_lt_64 (hL' j List.mem_cons_self))).2
+      have hcj : c j < 64 := (ne_act.1 k hk (2 ^ j) (KC.Misc.Oq.two_pow_lt (hL' j List.mem_cons_self))).2
       rw [List.map_cons, List.prod_cons, ← mul_assoc, neT_mul ha,
-        ih (fun j' hj' => hL' j' (List.mem_cons_of_mem _ hj')) _ (xor_lt_64 ha hcj)]
+        ih (fun j' hj' => hL' j' (List.mem_cons_of_mem _ hj')) _ (Certificates.Kernel.RouteCK.xor_lt64 ha hcj)]
       rfl
-  rw [ne_conjLin k hk i hi, neT_eq_neP i]
+  rw [CertificateChecks.KernelGMS78.W.neConjTab_lin k hk i hi, neT_eq_neP i]
   change g * (L.map neE).prod * g⁻¹ = neT (L.foldl (fun a j => a ^^^ c j) 0)
   rw [hconj, ← one_mul (List.prod _), ← neT_zero]
   exact hfold L hL6 0 (by norm_num)
@@ -316,7 +305,7 @@ theorem conj_neT_tab {k i : ℕ} (hk : k < 6) (hi : i < 64) :
 theorem neT_injective {i k : ℕ} (hi : i < 64) (hk : k < 64) (h : neT i = neT k) : i = k := by
   by_contra hne
   have h0 : i ^^^ k ≠ 0 := fun e => hne (xor_eq_zero_iff.mp e)
-  apply pi7Word_ne_of_wordProd (u := neTWord (i ^^^ k)) (v := []) (ne_tNe _ (xor_lt_64 hi hk) h0)
+  apply pi7Word_ne_of_wordProd (u := neTWord (i ^^^ k)) (v := []) (ne_tNe _ (Certificates.Kernel.RouteCK.xor_lt64 hi hk) h0)
   rw [pi7Word_nil]
   change neT (i ^^^ k) = 1
   rw [← neT_mul hi, h, neT_mul hk, Nat.xor_self, neT_zero]
@@ -329,12 +318,12 @@ theorem mem_ruE0_iff {x : Pi7} : x ∈ ruE0 ↔ ∃ i < 64, neT i = x := by
   | mul_left y hy z _ ih =>
     obtain ⟨j, hj, rfl⟩ := exists_neE hy
     obtain ⟨i, hi, rfl⟩ := ih
-    exact ⟨_, xor_lt_64 hi (two_pow_lt_64 hj), (neE_mul_neT hj i).symm⟩
+    exact ⟨_, Certificates.Kernel.RouteCK.xor_lt64 hi (KC.Misc.Oq.two_pow_lt hj), (neE_mul_neT hj i).symm⟩
   | inv_mul_cancel y hy z _ ih =>
     obtain ⟨j, hj, rfl⟩ := exists_neE hy
     obtain ⟨i, hi, rfl⟩ := ih
     rw [inv_eq_of_mul_eq_one_right (neE_mul_self hj)]
-    exact ⟨_, xor_lt_64 hi (two_pow_lt_64 hj), (neE_mul_neT hj i).symm⟩
+    exact ⟨_, Certificates.Kernel.RouteCK.xor_lt64 hi (KC.Misc.Oq.two_pow_lt hj), (neE_mul_neT hj i).symm⟩
 
 theorem orbitX_not_mem {t : ℕ × ℕ × ℕ} (ht : t ∈ neOrbitWit) : pi7Word (neOrbitX t) ∉ ruE0 := by
   intro hx
@@ -388,7 +377,7 @@ theorem conj_neW
     obtain ⟨h1, h2⟩ := ih fun l' hl' => hu l' (List.mem_cons_of_mem _ hl')
     obtain ⟨h3, h4⟩ := conj_neT (hu l (by simp)) h2
     refine ⟨?_, h4⟩
-    rw [neW_cons, conj_mul_conj, h1, h3]
+    rw [neW_cons, conj_frob_eq, h1, h3]
     rfl
 
 theorem of_mem_normalizer
@@ -490,7 +479,7 @@ theorem ruM1_eq_genSub :
   rw [ruM1, letterSub, h]
 
 theorem card_ruM1_le : Nat.card ruM1 ≤ 245760 := by
-  obtain ⟨hfin1, hcard1⟩ := card_relsM1
+  obtain ⟨hfin1, hcard1⟩ := CertificateChecks.KernelGMS78.Coset.card_M1
   have h := (card_genSub_le pi7Rels sub1).2
   rw [ruM1_eq_genSub]
   exact h.trans hcard1

@@ -3,9 +3,6 @@ module
 public import CFSG.RankThree.PartTwo.Sec19.Step1914MoreProof
 public import CFSG.RankThree.PartTwo.Sec13.Item138ProofOmega
 public import CFSG.RankThree.PartTwo.Sec13.Item138ProofMain
-public import Certificates.Certificate3029
-public import Certificates.Certificate3086
-public import Certificates.Certificate3139
 import CFSG.RankThree.PartTwo.Sec19.Step1914MoreSProofCore
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.Sec19.O2Centralizer
@@ -19,7 +16,6 @@ import CFSG.RankThree.PartTwo.Sec13.Item137ProofOrbit
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.CentralCover.FourGroupWitness
-public import Certificates.Certificate2201
 public import Certificates.Certificate8171
 public import Certificates.Certificate8172
 public import Certificates.Certificate9950
@@ -37,6 +33,20 @@ import CFSG.RankThree.PartTwo.Sec6.Statements
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Basic
+public import Certificates.Data.CFSGNative.Mathieu.M22
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+public import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
+public import Certificates.Data.CFSGNative.J2.Certificate
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
+import CFSG.Shared.Mathlib.Tactic.Group_3
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914E
 
 public section
 
@@ -76,7 +86,7 @@ theorem exists_pow_mul_pow {X₁ X₂ y : G} (h12 : X₁ * X₂ = X₂ * X₁) (
   have hred : ∀ {x : G}, x ^ 3 = 1 → ∀ i : ℤ, ∃ a : ℕ, a < 3 ∧ x ^ i = x ^ a := by
     intro x hx i
     refine ⟨(i % 3).toNat, by omega, ?_⟩
-    rw [Sec13.zpow_eq_zpow_emod_of_pow_three hx i, ← zpow_natCast,
+    rw [GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three hx i, ← zpow_natCast,
       Int.toNat_of_nonneg (Int.emod_nonneg i (by norm_num))]
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
@@ -165,7 +175,7 @@ theorem inf_ne_bot_of_ctx
       obtain ⟨l, hlN, hlL, rfl⟩ := Sec4.mem_autIn_iff.mp hσ
       rw [Subgroup.mem_bot]
       ext a
-      rw [Sec4.normalizerMonoidHom_apply_coe, MulAut.one_apply]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply]
       have hmem : l * (a : G) * l⁻¹ * (a : G)⁻¹ ∈ A ⊓ L := by
         refine ⟨A.mul_mem ((Subgroup.mem_normalizer_iff.mp hlN a).mp a.2) (A.inv_mem a.2), ?_⟩
         have h1 : (a : G) * l⁻¹ * (a : G)⁻¹ ∈ L :=
@@ -229,7 +239,7 @@ theorem l34Facts_of
   have hLperf : Group.IsPerfect L := isPerfect_of_mem_thetaComponentsIn hctx.mem_lA.1
   obtain ⟨hXs, -⟩ := Step1914TriProof.isSimpleGroup_of_isoLThreePi (by norm_num) hiso
   have hθeq : aschbacherSolvableCore 3 L = CFSG.pCore 2 L :=
-    Step1914TriProof.theta_eq_pCore_two_of_isSimpleGroup
+    SimsC198.theta_eq_pCore_two_of_simple
   have hisoθ : Sec4.IsoLThreePi (L ⧸ aschbacherSolvableCore 3 L) 2 2 := by
     obtain ⟨φ⟩ := hφ
     exact Or.inl ⟨by norm_num, ⟨(QuotientGroup.quotientMulEquivOfEq hθeq).trans φ⟩⟩
@@ -240,7 +250,7 @@ theorem l34Facts_of
     have hle : E ⊓ L ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
       (inf_le_left.trans (le_centralizer_of_mem hE.1.1 hcE)).trans
         (Sec13.centralizer_le_normalizer_zpowers c)
-    have h1 := CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer hle hdisj
+    have h1 := inv_card_sup hle hdisj
     rw [← hEeq, hE.2, Nat.card_zpowers, hco] at h1
     omega
   have hBab : CFSG.Assembly.IsElemAbelian 3 (E ⊓ L) :=
@@ -249,7 +259,7 @@ theorem l34Facts_of
   have hθ := solvable_prime_complement_core_characterization (H := L) Nat.prime_three
   have hfacL : (Nat.card L).factorization 3 = 2 := by
     rw [(aschbacherSolvableCore 3 L).card_eq_card_quotient_mul_card_subgroup,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Item138Proof.factorization_card_three_eq_two (by norm_num) hisoθ h9,
       Nat.factorization_eq_zero_of_not_dvd hθ.2.2.1]
   have hP3 : IsPGroup 3 (E ⊔ A : Subgroup G) := hctx.isPGroup_sup
@@ -306,14 +316,14 @@ theorem l34Facts_of
       (inf_le_left.trans hAC).trans (Sec13.centralizer_le_normalizer_zpowers c)
     have hdisj' : Subgroup.zpowers c ⊓ (A ⊓ L) = ⊥ :=
       eq_bot_iff.mpr ((inf_le_inf_left _ inf_le_right).trans (zpowers_inf_eq_bot hc3 hcL).le)
-    have h1 := CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer hle hdisj'
+    have h1 := inv_card_sup hle hdisj'
     rw [Nat.card_zpowers, hco] at h1
     have h2 : Subgroup.zpowers c ⊔ (A ⊓ L) ≤ A ⊓ E :=
       sup_le (Subgroup.zpowers_le.mpr ⟨hcA, hcE⟩) (le_inf inf_le_left hALE)
     have h3 := Subgroup.card_le_of_le h2
     omega
   have hP81 : Nat.card (E ⊔ A : Subgroup G) = 81 := by
-    have hcard := Sec6.card_sup_mul_card_inf hAEN
+    have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hAEN
     rw [hAE.2, hE.2, sup_comm] at hcard
     have hne : Nat.card (A ⊓ E : Subgroup G) ≠ 27 := by
       intro h27
@@ -360,7 +370,7 @@ theorem step1914MoreSL34_of_cartan
   have hENF : E ≤ Subgroup.normalizer (F : Set G) :=
     le_sup_left.trans (le_normalizer_of_card hFP hF27 hP81)
   have hFE9 : 9 ≤ Nat.card (F ⊓ E : Subgroup G) := by
-    have hcard := Sec6.card_sup_mul_card_inf hFNE
+    have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hFNE
     have hle : Nat.card (F ⊔ E : Subgroup G) ≤ 81 :=
       hP81 ▸ Subgroup.card_le_of_le (sup_le hFP le_sup_left)
     rw [hF27, hE.2] at hcard

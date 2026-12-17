@@ -32,7 +32,7 @@ theorem ff6p_swap (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)
       simpa only [MulEquiv.coe_toMonoidHom] using hqp
     have hcomm : ffTs fr * ffOmegaToSim hQ q = ffOmegaToSim hQ q * ffTs fr :=
       ffTs_comm_normalizer hQ h2 hπ fr (ffP1p_le_normalizer hQ hπ fr hq)
-    rw [← hqp', ff_omegaToSim_act hQ h2 y q]
+    rw [← hqp', ffOutMono_omegaToSim_act hQ h2 y q]
     calc (y * ffTs fr * y⁻¹) * (y * ffOmegaToSim hQ q * y⁻¹)
         = y * (ffTs fr * ffOmegaToSim hQ q) * y⁻¹ := by group
       _ = y * (ffOmegaToSim hQ q * ffTs fr) * y⁻¹ := by rw [hcomm]
@@ -41,7 +41,7 @@ theorem ff6p_swap (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)
     simpa using ff_simHasType_conj_outer hQ hyG (show Odd 1 from ⟨0, rfl⟩) (ffTs_hasType hQ fr)
   rcases ff6p_cent_P1 hQ h2 hπ fr hz with h1 | h1 | h1 | h1
   · exfalso
-    exact ff_simHasType_ne_one (h1 ▸ htype) rfl
+    exact simHasType_ne_one (h1 ▸ htype) rfl
   · exfalso
     have h' : SimHasType (ffOmegaToSim hQ (ffZ0s hQ fr)) 1 1 := h1 ▸ htype
     rcases ff_simHasType_rank hQ hdim h' (ffZ0s_hasType hQ fr) with h | h
@@ -83,7 +83,7 @@ theorem ff6p_tsz0_comm_normalizer_B2 (hQ : Q.Nondegenerate)
     ffTs_comm_normalizer hQ h2 hπ fr hm
   have hιn : ffOmegaToSim hQ n = y * ffOmegaToSim hQ m * y⁻¹ := by
     rw [← hcm]
-    exact ff_omegaToSim_act hQ h2 y m
+    exact ffOutMono_omegaToSim_act hQ h2 y m
   have hswap : ffTs fr * ffOmegaToSim hQ (ffZ0s hQ fr) = y * ffTs fr * y⁻¹ :=
     (ff6p_swap hQ hdim hsgn h2 fr hyG hy).symm
   rw [hswap, hιn]

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.G10FifteenRing
 public import CFSG.Quasithin.Background.G10Local
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -157,7 +160,7 @@ theorem eq_zero_of_conj_add {I : Submodule (ZMod 2) V} {x : GLV V}
   have h1 : x z = z := by
     have := eq_neg_of_add_eq_zero_left h
     rw [this]
-    exact neg_eq_of_add_eq_zero_left (add_self_eq_zero_of_zmod2 z)
+    exact neg_eq_of_add_eq_zero_left (add_self_V z)
   have h2 : z ∈ conjSub x I := by
     rw [← h1]
     exact apply_mem_conjSub hz
@@ -190,7 +193,7 @@ theorem permutes {I : Submodule (ZMod 2) V} (hI : IrrPlus (normalClosure Γ L) I
     intro u hu
     have := hyp.commutator_le x hx u hu.2
     have h2 : x u + u = x u - u := by
-      rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_right (add_self_eq_zero_of_zmod2 u)]
+      rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_right (add_self_V u)]
     rw [h2]
     exact this
   have hmem : ∀ u ∈ I, x u ∈ conjSub x I := fun u hu => apply_mem_conjSub hu
@@ -217,7 +220,7 @@ theorem permutes {I : Submodule (ZMod 2) V} (hI : IrrPlus (normalClosure Γ L) I
     have hwv : x u + u ∉ Submodule.span (ZMod 2) {v₁} := by
       intro hmemw
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmemw
-      rcases hc2 c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · rw [zero_smul] at hc
         exact hwne u hu hu0 hc.symm
       · rw [one_smul] at hc
@@ -229,30 +232,30 @@ theorem permutes {I : Submodule (ZMod 2) V} (hI : IrrPlus (normalClosure Γ L) I
       have hzsum : x (u' + u) + (u' + u) = (x u' + u') + (x u + u) := by
         rw [map_add]
         abel
-      rcases hc2 a with rfl | rfl <;> rcases hc2 b with rfl | rfl
+      rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl
       · rw [zero_smul, zero_smul, add_zero] at hab
         exact hwne u' hu' hu'0 hab.symm
       · rw [zero_smul, one_smul, zero_add] at hab
         have h0 : x (u' + u) + (u' + u) = 0 := by
           rw [hzsum, ← hab]
-          exact add_self_eq_zero_of_zmod2 _
+          exact add_self_V _
         have hz0 : u' + u = 0 := hφ0 _ hz.1 h0
         apply huu'
         have : u' = -u := eq_neg_of_add_eq_zero_left hz0
         rw [this]
-        exact (neg_eq_of_add_eq_zero_left (add_self_eq_zero_of_zmod2 u)).symm
+        exact (neg_eq_of_add_eq_zero_left (add_self_V u)).symm
       · rw [one_smul, zero_smul, add_zero] at hab
         exact hA u' hu' hab.symm
       · rw [one_smul, one_smul] at hab
         apply hA _ hz
-        rw [hzsum, ← hab, add_assoc, add_self_eq_zero_of_zmod2, add_zero]
+        rw [hzsum, ← hab, add_assoc, add_self_V, add_zero]
     have hh1 := hyp.toG101Hyp.relIndex_fixIn hwW hwv
     have hh2 := hyp.toG101Hyp.relIndex_fixIn hw'W
       (fun hs => hw'v (Submodule.span_mono (Set.singleton_subset_iff.2 (Set.mem_insert _ _)) hs))
     have hne12 := hyp.toG101Hyp.fixIn_ne hwW hw'W hwv hw'v
     have hle1 : fixIn X (x u + u) ≤ X := fun y hy => hy.1
     have hle2 : fixIn X (x u' + u') ≤ X := fun y hy => hy.1
-    have hsup := sup_eq_of_relIndex_two hle1 hle2 hh1 hh2 hne12
+    have hsup := wrSect_sup_eq hle1 hle2 hh1 hh2 hne12
     let P := permSub X I x hXc hx hX2
     have hP : ∀ (z : V) (hz : z ∈ I), z ≠ 0 → ∀ y ∈ fixIn X (x z + z), y ∈ P := by
       intro z hz hz0 y hy

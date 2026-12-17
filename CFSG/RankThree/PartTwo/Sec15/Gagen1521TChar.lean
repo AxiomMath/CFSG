@@ -9,6 +9,8 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm35Aux2
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.L64Setup
 import CFSG.HardMathSupport.Solomon.Coordinator.Generation228
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -36,7 +38,7 @@ theorem isCharacteristicP_sup_of_ext1521 {A : Subgroup G} {c : G} {L : Subgroup 
   have hA3 : IsPGroup 3 A := hA.isPGroup
   set P₀ : Subgroup G := CFSG.Open.pCoreOf p (P ⊔ T) with hP₀def
   have hAP : A ≤ Subgroup.normalizer ((P ⊔ T : Subgroup G) : Set G) :=
-    le_normalizer_sup hPQ.1.2.2 hE.mem_t.1.1.1.2.2
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hPQ.1.2.2 hE.mem_t.1.1.1.2.2
   have hAP₀ : A ≤ Subgroup.normalizer (P₀ : Set G) :=
     hAP.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf p (P ⊔ T))
   have hHP₀ : (P ⊔ T : Subgroup G) ≤ Subgroup.normalizer (P₀ : Set G) :=
@@ -94,7 +96,7 @@ theorem isCharacteristicP_sup_of_ext1521 {A : Subgroup G} {c : G} {L : Subgroup 
       (p := 3) Nat.prime_three hA3 hAP₀ hnot3P₀
   have hP₀comm : P₀ = ⁅P₀, A⁆ := by
     refine le_antisymm ?_
-      (CFSG.GH74.GLS.Stage2.Bender.Thm1.L64.commutator_le_left_of_le_normalizer hAP₀)
+      (commutator_le_left_of_le_normalizer hAP₀)
     refine hca.trans ?_
     rw [hP₀Cbot, sup_bot_eq]
   set V : Subgroup G := CFSG.Open.pCoreOf 2 X with hVdef
@@ -133,15 +135,15 @@ theorem isCharacteristicP_sup_of_ext1521 {A : Subgroup G} {c : G} {L : Subgroup 
     (le_delta hE.mem_t.1.1 le_rfl).trans (delta_le_normalizer_delta hΔ hVinv (hTX.trans hXV))
   set Z : Subgroup G := ⁅D, P₀⁆ with hZdef
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) :=
-    CFSG.GH74.GLS.Stage2.Bender.Thm1.L64.le_normalizer_commutator hDQ.1.2.2 hAP₀
+    le_normalizer_commutator_of hDQ.1.2.2 hAP₀
   have hZD : Z ≤ D :=
-    CFSG.GH74.GLS.Stage2.Bender.Thm1.L64.commutator_le_left_of_le_normalizer hP₀D
+    commutator_le_left_of_le_normalizer hP₀D
   have hZQ : Z ∈ scriptQ A (lB A) := mem_scriptQ_of_le hDQ hZD hAZ
   have hZ2 : IsPGroup 2 Z := hD2.to_le hZD
   have hTP₀ : T ≤ Subgroup.normalizer (P₀ : Set G) :=
     (le_sup_right : T ≤ P ⊔ T).trans hHP₀
   have hTZ : T ≤ Subgroup.normalizer (Z : Set G) :=
-    CFSG.GH74.GLS.Stage2.Bender.Thm1.L64.le_normalizer_commutator hTD hTP₀
+    le_normalizer_commutator_of hTD hTP₀
   have hTZQ : T ⊔ Z ∈ scriptQ A (lB A) :=
     sup_mem_scriptQ_of_item146 hA h146 hE.mem_t.1.1 hZQ hTZ
   have hTZX : T ⊔ Z ≤ X := sup_le hTX (hZD.trans (hDV.trans hVX))
@@ -155,14 +157,14 @@ theorem isCharacteristicP_sup_of_ext1521 {A : Subgroup G} {c : G} {L : Subgroup 
   have hZT : Z ≤ T := hTeq ▸ le_sup_right
   have hZP₀ : Z ≤ Subgroup.normalizer (P₀ : Set G) := hZT.trans hTP₀
   have hP₀Z : P₀ ≤ Subgroup.normalizer (Z : Set G) :=
-    CFSG.GH74.GLS.Stage2.Bender.Thm1.L64.le_normalizer_commutator hP₀D Subgroup.le_normalizer
+    le_normalizer_commutator_of hP₀D Subgroup.le_normalizer
   have hcommZbot : ⁅Z, P₀⁆ = ⊥ := by
     have hdisj : Disjoint Z P₀ :=
       IsPGroup.disjoint_of_ne 2 p (Ne.symm hp2) Z P₀ hZ2 hP₀p
     refine eq_bot_iff.mpr ?_
     exact (le_inf
-      (CFSG.GH74.GLS.Stage2.Bender.Thm1.L64.commutator_le_left_of_le_normalizer hP₀Z)
-      (CFSG.GH74.GLS.Stage2.Bender.Thm1.L64.commutator_le_right_of_le_normalizer hZP₀)).trans
+      (commutator_le_left_of_le_normalizer hP₀Z)
+      (commutator_le_right_of_le_normalizer hZP₀)).trans
       (le_of_eq hdisj.eq_bot)
   have hnotp2 : ∀ {U : Subgroup G}, IsPGroup 2 U → ¬ p ∣ Nat.card U := by
     intro U hU
@@ -212,19 +214,19 @@ theorem isCharacteristicP_sup_of_ext1521 {A : Subgroup G} {c : G} {L : Subgroup 
         (congrArg Subtype.val (hA.1.1.is_comm.comm ⟨x, hx⟩ ⟨b, hbA⟩))) Subgroup.le_normalizer
     set Vb : Subgroup G := V ⊓ Subgroup.centralizer ({b} : Set G) with hVbdef
     have hQVb : Q ≤ Subgroup.normalizer (Vb : Set G) :=
-      Late.le_normalizer_inf hQV (hQb.trans Subgroup.le_normalizer)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQV (hQb.trans Subgroup.le_normalizer)
     have hle1 : ⁅Q, Vb⁆ ≤ delta A (lB A) (pPrimeCoreOf 3 X) :=
       (Subgroup.commutator_mono le_rfl (inf_le_inf_right _ hVpp)).trans
         (commutator_inf_centralizer_le_delta h1444 hA.1.1 hAX hbA hb1 ⟨hQ0, hQb⟩
           (hQP₀.trans hP₀X))
     have hAQVb : A ≤ Subgroup.normalizer ((⁅Q, Vb⁆ : Subgroup G) : Set G) :=
-      CFSG.GH74.GLS.Stage2.Bender.Thm1.L64.le_normalizer_commutator hQ0.1.1.2.2
-        (Late.le_normalizer_inf hAV hAb)
+      le_normalizer_commutator_of hQ0.1.1.2.2
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAV hAb)
     have hQVbQ : ⁅Q, Vb⁆ ∈ scriptQ A (lB A) :=
       mem_scriptQ_of_le (hΔ _ hppInv) hle1 hAQVb
     have hQVbV : ⁅Q, Vb⁆ ≤ V :=
       (Subgroup.commutator_mono le_rfl inf_le_left).trans
-        (CFSG.GH74.GLS.Stage2.Bender.Thm1.L64.commutator_le_right_of_le_normalizer hQV)
+        (commutator_le_right_of_le_normalizer hQV)
     have hQVbD : ⁅Vb, Q⁆ ≤ D := by
       rw [Subgroup.commutator_comm]
       exact le_delta hQVbQ hQVbV

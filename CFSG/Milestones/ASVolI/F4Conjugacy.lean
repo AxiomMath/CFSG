@@ -109,7 +109,6 @@ public import CFSG.Quasithin.Background.F6CatInstancesG22Shape
 public import CFSG.Quasithin.Background.F6CatRecogL2
 public import CFSG.Quasithin.Background.F6CatRecogOut
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ParG2
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.CertU33Wreath
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs
 public import CFSG.Quasithin.Vol2.Ch5StatementsB
@@ -119,10 +118,35 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431TSStd
 public import CFSG.Quasithin.Vol2.GoldschmidtF431q2Abs
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModF4
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisNormalizers
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Init.Data.Fin.Basic
+import CFSG.RankThree.PartTwo.Census.Criteria
+public import Certificates.Certificate7014
+public import CFSG.Walter.J1Props.W67
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+public import CFSG.Shared.GH74.GLS.Stage4.HexModelG2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Milestones.ASVolI.F4
+import CFSG.Shared.Quasithin.Recognition.CertU33DcPG
+import CFSG.Shared.Quasithin.Vol2.GoldschmidtF431TwoF4Defs
+import CFSG.Shared.Quasithin.Vol2.GoldschmidtF431TwoF4StdTwoCls
 
 public section
 
@@ -261,11 +285,11 @@ theorem burnsideF4g_incl_graph_iso [Finite E] (hyp : HypF_4_4g κ p f Gp M₁ M�
   have h1 : c.φ1.range.map θ.toMonoidHom = ι0.φ1.range := by
     have := burnsideF4g_map_range c.φ1 θ (ι0.φ1.comp X.iso.φ1.toMonoidHom) (fun g => rfl)
     rw [this]
-    exact U42.Am.range_comp_mulEquiv ι0.φ1 X.iso.φ1
+    exact range_comp_mulEquiv ι0.φ1 X.iso.φ1
   have h2 : c.φ2.range.map θ.toMonoidHom = ι0.φ2.range := by
     have := burnsideF4g_map_range c.φ2 θ (ι0.φ2.comp X.iso.φ2.toMonoidHom) (fun g => rfl)
     rw [this]
-    exact U42.Am.range_comp_mulEquiv ι0.φ2 X.iso.φ2
+    exact range_comp_mulEquiv ι0.φ2 X.iso.φ2
   exact burnsideF4g_completion_graph_iso c ι0 θ h1 h2
 
 theorem burnsideF4g_polygon_of_facts [Finite E] (hyp : HypF_4_4g κ p f Gp M₁ M₂)
@@ -543,7 +567,7 @@ theorem burnsideF4g_polygon_G2_of_yam (hy : burnsideF4g_YamG2) {f : ℕ} (hf : 2
   obtain ⟨K, fK, finK, hcard, marking, h1, h2⟩ := burnsideF4g_chart_G2 hyp
   let := fK
   have := finK
-  have : CharP K 2 := burnsideF4f_charP_of_card (by omega) hcard
+  have : CharP K 2 := burnsideB49_charP_two (by omega) hcard
   have hK3 : 3 ≤ Nat.card K := by
     rw [hcard]
     have : 2 ^ 2 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
@@ -712,32 +736,6 @@ open scoped Pointwise
 
 variable {K : Type} [Field K] {f : ℕ} (h : UnitaryFieldData 2 f K)
 
-theorem burnsideF4gU4_smul_eq_iff {ι : Type} [Fintype ι] [DecidableEq ι] (g : GL ι K)
-    (W : Submodule K (ι → K)) :
-    g • W = W ↔ ∀ v, (g : Matrix ι ι K) *ᵥ v ∈ W ↔ v ∈ W := by
-  constructor
-  · intro hgW v
-    constructor
-    · intro hgv
-      rw [← hgW] at hgv
-      obtain ⟨b, hb, hbv⟩ := (Submodule.mem_smul_pointwise_iff_exists _ _ W).mp hgv
-      have : b = v := by
-        have h1 : (g : Matrix ι ι K) *ᵥ b = (g : Matrix ι ι K) *ᵥ v := hbv
-        have h2 := congrArg (fun x => ((g⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ x) h1
-        simpa only [mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-          one_mulVec] using h2
-      rw [← this]
-      exact hb
-    · intro hv
-      have : g • v ∈ g • W := Submodule.smul_mem_pointwise_smul v g W hv
-      rw [hgW] at this
-      exact this
-  · intro H
-    refine smul_eq_of_mulVec_mem (fun v hv => (H v).2 hv) (fun v hv => ?_)
-    refine (H _).1 ?_
-    rw [mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mulVec]
-    exact hv
-
 variable {R : Matrix (Fin (2 * 2 + 0)) (HypIndex 2 0) K}
 
 theorem burnsideF4gU4_mem_image_iff (hR : IsHypTransport h R) (W : Set (HypIndex 2 0 → K))
@@ -811,7 +809,7 @@ theorem burnsideF4gU4_mem_isoStabilizer_iff (B : Matrix (Fin 4) (Fin 4) K)
             (fun u => B *ᵥ u) '' {u : Fin 4 → K | ∀ j, j ∉ S → u j = 0} ↔
           v ∈ (fun u => B *ᵥ u) '' {u : Fin 4 → K | ∀ j, j ∉ S → u j = 0} := by
   rw [UnitaryHigher.mem_isoStabilizer, hypFlag_eq_posFlag h (by norm_num) (by omega),
-    Subgroup.smul_def, burnsideF4gU4_smul_eq_iff]
+    Subgroup.smul_def, burnsideF4h_clu_smul_eq_iff]
   have := burnsideF4gU4_stab_iff h hR
     ((posFlag 2 0 K i : Submodule K (HypIndex 2 0 → K)) : Set (HypIndex 2 0 → K)) g
   simp only [burnsideF4gU4_image_posFlag B i S hS, SetLike.mem_coe] at this
@@ -979,7 +977,7 @@ theorem burnsideF4gSp_exists_iso {K : Type} [Field K] [Finite K] [CharP K 2] {n 
     ∃ θ : antiSp K ≃* StatedProj (StatedSp 2 K),
       (antiUnipotent K).map θ.toMonoidHom = projUnipotent 2 K := by
   obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
-  have hU₀ : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+  have hU₀ : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   obtain ⟨θ, hθU, -⟩ := (symplectic_two_residualOvergroupsAt ⟨n, hK⟩).exists_iso_of_isSylow
     (antiProjEquiv K) hU₀ card_and_isSylowTwoOf_antiUnipotent.2
   exact ⟨θ, hθU⟩
@@ -1048,7 +1046,7 @@ theorem burnsideF4gSp_noNormalTwo {K : Type} [Field K] [Finite K] [CharP K 2] :
   obtain ⟨a₂, b₂, c₂, h2⟩ := hP2 hx2
   obtain ⟨-, -, -, hc⟩ := uElt_inj h2
   subst hc
-  exact uElt_zero_eq_one
+  exact LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one
 
 theorem burnsideF4gSp_yam_stated {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
     (hK : Nat.card K = 2 ^ n) :
@@ -1092,31 +1090,6 @@ section Marking
 
 open CFSG.ASVolI.ChF CFSG.ASVolI.ChF.ClassicalRoots CFSG.QuasithinUnique.Setup.X7a
   CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
-
-theorem burnsideF4gSp_mem_rawStabilizer {index : Type} [Fintype index] [DecidableEq index]
-    {K : Type} [Field K] (space : Set (index → K)) (g : GL index K) :
-    g ∈ rawStabilizer space ↔
-      ∀ vector : index → K, (g : Matrix index index K).mulVec vector ∈ space ↔ vector ∈ space := by
-  let S : Subgroup (GL index K) :=
-    { carrier := {actor | ∀ vector : index → K,
-        (actor : Matrix index index K).mulVec vector ∈ space ↔ vector ∈ space}
-      one_mem' := by
-        intro vector
-        simp
-      mul_mem' := by
-        intro a b ha hb vector
-        have h1 := ha ((b : Matrix index index K).mulVec vector)
-        have h2 := hb vector
-        rw [Units.val_mul, ← Matrix.mulVec_mulVec]
-        exact h1.trans h2
-      inv_mem' := by
-        intro a ha vector
-        have h1 := ha (((a⁻¹ : GL index K) : Matrix index index K).mulVec vector)
-        rw [Matrix.mulVec_mulVec, Units.mul_inv, Matrix.one_mulVec] at h1
-        exact h1.symm }
-  have hS : rawStabilizer space = S := Subgroup.closure_eq S
-  rw [hS]
-  exact Iff.rfl
 
 theorem burnsideF4gSp_mem_stabilizer_iff {r : ℕ} {K : Type} [Field K]
     (W : Submodule K (Fin r ⊕ Fin r → K)) (g : StatedSp r K) :
@@ -1189,18 +1162,6 @@ theorem burnsideF4gSp_coordinateSpace_flag {K : Type} [Field K] (v : Fin 2 ⊕ F
         fin_cases j <;> simp
       · exact h1 j
 
-theorem burnsideF4gSp_image_one {index : Type} [Fintype index] [DecidableEq index] {K : Type}
-    [Field K] (S : Set (index → K)) :
-    (fun vector => ((1 : GL index K) : Matrix index index K).mulVec vector) '' S = S := by
-  simp
-
-theorem burnsideF4gSp_charP_of_card {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := f)
-    (by rw [← Nat.card_eq_fintype_card]; exact hK)
-
 theorem burnsideF4gSp_yam_of_marking_ge {f : ℕ} {H : Type} [Group H]
     (marking : ClassicalRoots.Marking .Sp4 2 f H) :
     ∃ TD : Subgroup H, CFSG.Quasithin.IsYAmalgamPair TD (marking.parabolic false)
@@ -1208,7 +1169,7 @@ theorem burnsideF4gSp_yam_of_marking_ge {f : ℕ} {H : Type} [Group H]
   have hK : Nat.card marking.field = 2 ^ f := by
     have := marking.field_card
     simpa using this
-  have : CharP marking.field 2 := burnsideF4gSp_charP_of_card hK
+  have : CharP marking.field 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hbasis : marking.basis = 1 := marking.basis_compatible
   have hY := burnsideF4gSp_yam_stated hK
   have keyS : ∀ (S : Set (Fin 2 ⊕ Fin 2))
@@ -1231,7 +1192,7 @@ theorem burnsideF4gSp_yam_of_marking_ge {f : ℕ} {H : Type} [Group H]
               marking.field).mulVec vector) ''
           coordinateSpace (if b then flagTwo .Sp4 else flagOne .Sp4 : Set (Coord .Sp4))) :=
       Iff.rfl
-    rw [h1, burnsideF4gSp_mem_rawStabilizer, burnsideF4gSp_image_one, Q2]
+    rw [h1, ChF.burnsideF4c_mem_rawStabilizer, burnsideF4c_image_one, Q2]
     refine Iff.trans ?_
       (burnsideF4gSp_mem_stabilizer_iff (r := 2) (K := marking.field) _ g).symm
     cases b
@@ -1441,12 +1402,6 @@ section Elements
 
 variable {F : Type} [Field F] (σ : F ≃+* F)
 
-theorem burnsideF4gU5_rev_zero : Fin.rev (0 : Fin 5) = 4 := by decide
-
-theorem burnsideF4gU5_rev_one : Fin.rev (1 : Fin 5) = 3 := by decide
-
-theorem burnsideF4gU5_rev_three : Fin.rev (3 : Fin 5) = 1 := by decide
-
 @[expose] noncomputable def burnsideF4gU5_Y1 (hσ : ∀ c, σ (σ c) = c) : SU σ 5 :=
   rootHom σ hσ (i := (1 : Fin 5)) (j := (0 : Fin 5)) (by decide) (by decide) (by decide)
     (Multiplicative.ofAdd 1)
@@ -1473,14 +1428,14 @@ theorem burnsideF4gU5_Y1_mem_stab_two (hσ : ∀ c, σ (σ c) = c) :
     have h3 := h 3 (by decide)
     have h4 := h 4 (by decide)
     rw [burnsideF4gU5_rootMatrix_mulVec] at h2 h3 h4
-    simp [burnsideF4gU5_rev_one] at h2 h3 h4
+    simp [fin5_rev1] at h2 h3 h4
     fin_cases a <;> simp_all
   · intro hv a ha
     rw [burnsideF4gU5_rootMatrix_mulVec]
     have h2 := hv 2 (by decide)
     have h3 := hv 3 (by decide)
     have h4 := hv 4 (by decide)
-    fin_cases a <;> simp_all [burnsideF4gU5_rev_one]
+    fin_cases a <;> simp_all [fin5_rev1]
 
 theorem burnsideF4gU5_Y1_not_mem_stab_one (hσ : ∀ c, σ (σ c) = c) :
     burnsideF4gU5_Y1 σ hσ ∉ burnsideF4gU5_stab σ 1 := by
@@ -1509,7 +1464,7 @@ theorem burnsideF4gU5_Y0_mem_stab_one (h1 : (1 : F) + σ 1 = 0) :
     have h3 := h 3 (by decide)
     have h4 := h 4 (by decide)
     rw [burnsideF4gU5_longRootMatrix_mulVec] at h1' h2 h3 h4
-    simp [burnsideF4gU5_rev_three] at h1' h2 h3 h4
+    simp [fin5_rev3] at h1' h2 h3 h4
     fin_cases a <;> simp_all
   · intro hv a ha
     rw [burnsideF4gU5_longRootMatrix_mulVec]
@@ -1517,7 +1472,7 @@ theorem burnsideF4gU5_Y0_mem_stab_one (h1 : (1 : F) + σ 1 = 0) :
     have h2 := hv 2 (by decide)
     have h3 := hv 3 (by decide)
     have h4 := hv 4 (by decide)
-    fin_cases a <;> simp_all [burnsideF4gU5_rev_three]
+    fin_cases a <;> simp_all [fin5_rev3]
 
 theorem burnsideF4gU5_Y0_not_mem_stab_two (h1 : (1 : F) + σ 1 = 0) :
     burnsideF4gU5_Y0 σ h1 ∉ burnsideF4gU5_stab σ 2 := by
@@ -1532,7 +1487,7 @@ theorem burnsideF4gU5_Y0_not_mem_stab_two (h1 : (1 : F) + σ 1 = 0) :
   rw [burnsideF4gU5_Y0_val] at h1'
   have h2 := h1' 3 (by decide)
   rw [burnsideF4gU5_longRootMatrix_mulVec] at h2
-  simp [burnsideF4gU5_rev_three] at h2
+  simp [fin5_rev3] at h2
 
 end Elements
 
@@ -1678,7 +1633,7 @@ theorem burnsideF4gU5_ker_comp {H : Type} [Group H] (B : GL (Fin 5) F)
       burnsideF4gU5_Φ hF B hB A ∈ Subgroup.center (StatedSU 5 (2 ^ f) F) := by
     rw [hZ]
     exact Subgroup.mem_subgroupOf.symm
-  rw [h1, ← map_center_mulEquiv (burnsideF4gU5_Φ hF B hB), Subgroup.mem_map_equiv,
+  rw [h1, ← ComponentClassification.OuterAutomorphisms.center_map_equiv (burnsideF4gU5_Φ hF B hB), Subgroup.mem_map_equiv,
     MulEquiv.symm_apply_apply]
 
 end Phi
@@ -1827,7 +1782,7 @@ theorem burnsideF4gU5_yam_of_marking {f : ℕ} {H : Type} [Group H]
     simpa using this
   have : CharP marking.field 2 := by
     have h2 : Nat.card marking.field = 2 ^ (f * 2) := by rw [hcard, ← pow_mul]
-    exact burnsideF4f_charP_of_card (by have := marking.exponent_pos; omega) h2
+    exact burnsideB49_charP_two (by have := marking.exponent_pos; omega) h2
   have hB := burnsideF4gU5_basis_gram marking
   let Φ := burnsideF4gU5_Φn hcard marking.basis hB
   let θ : SU (unitaryInvolution marking.field 2 f) 5 →* H :=
@@ -1936,10 +1891,6 @@ theorem burnsideF4gG2_weylWordOperator_eq_weylWord (word : List (Fin Tag.G2.rank
   unfold ChF.G2Native.weylWordOperator burnsideF4gG2_weylWord
   rfl
 
-theorem burnsideF4gG2_height_single (index : Fin Tag.G2.rank) :
-    height (τ := Tag.G2) (Pi.single index 1 : Fin Tag.G2.rank → ℤ) = 1 := by
-  simp [height]
-
 end NoCert
 
 section Basic
@@ -2000,26 +1951,6 @@ theorem burnsideF4gG2_mem_rootGenerators (root : Fin Tag.G2.rank → ℤ)
       (burnsideF4gG2_weylWordOperator_eq word).symm, ⟨xUnit Tag.G2 K index c,
         xUnit_mem_adjointGroup index c⟩, ⟨c, rfl⟩, ?_⟩
     exact Subtype.ext hx
-
-theorem burnsideF4gG2_mem_torusGenerators (x : ChF.G2Native.Parent K) :
-    x ∈ ChF.G2Native.torusGenerators K ↔
-      ∃ (index : Fin Tag.G2.rank) (t : Kˣ),
-        (x : ModGL Tag.G2 K) = torusElt Tag.G2 K index t := by
-  unfold ChF.G2Native.torusGenerators
-  simp only [Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨index, t, h⟩
-    exact ⟨index, t, Units.ext h⟩
-  · rintro ⟨index, t, h⟩
-    exact ⟨index, t, by rw [h]; rfl⟩
-
-theorem burnsideF4gG2_xUnit_mem_borel (index : Fin Tag.G2.rank) (c : K) :
-    xUnit Tag.G2 K index c ∈ borelGroup Tag.G2 K :=
-  Subgroup.mem_sup_right
-    (le_biSup (fun α => rootSubgroup Tag.G2 K α) (show (Pi.single index 1 : Fin Tag.G2.rank → ℤ) ∈
-      {α | IsRoot Tag.G2 α ∧ 0 < height α} from ⟨isRoot_single Tag.G2 index, by
-        rw [burnsideF4gG2_height_single]; exact one_pos⟩)
-      (mem_rootSubgroup.2 ⟨c, pinnedX_single Tag.G2 K index c⟩))
 
 end Basic
 
@@ -2169,7 +2100,7 @@ theorem burnsideF4gG2_yam {K : Type} [Field K] [Finite K] [CharP K 2] (hK : 3 �
     ∃ TD : Subgroup H, CFSG.Quasithin.IsYAmalgamPair TD
       (CFSG.ASVolI.ChF.G2Native.fullImage K marking (CFSG.ASVolI.ChF.G2Native.pointParabolic K))
       (CFSG.ASVolI.ChF.G2Native.fullImage K marking (CFSG.ASVolI.ChF.G2Native.lineParabolic K)) := by
-  have := isSimpleGroup_adjointQuotient hK
+  have := GH74.GLS.Stage4.Hex.isSimpleGroup_g2Model hK
   have hY := CFSG.Quasithin.H13.F431.BN.isYAmalgamPair (GH74.GLS.Stage4.Hex.g2ModelSystem K hK)
     (isSylowTwoOf_modelU hK)
   refine ⟨(GH74.GLS.Stage4.Hex.g2ModelSystem K hK).U.map marking.toMonoidHom, ?_⟩
@@ -2198,7 +2129,7 @@ theorem burnsideF4gG2_yam_borel {K : Type} [Field K] [Finite K] [CharP K 2] (hK 
       (CFSG.ASVolI.ChF.G2Native.fullImage K marking (CFSG.ASVolI.ChF.G2Native.lineParabolic K)) ∧
       CFSG.ASVolI.ChF.G2Native.fullImage K marking (CFSG.ASVolI.ChF.G2Native.positiveBorel K) =
         Subgroup.normalizer (TD : Set H) := by
-  have := isSimpleGroup_adjointQuotient hK
+  have := GH74.GLS.Stage4.Hex.isSimpleGroup_g2Model hK
   have hY := CFSG.Quasithin.H13.F431.BN.isYAmalgamPair (GH74.GLS.Stage4.Hex.g2ModelSystem K hK)
     (isSylowTwoOf_modelU hK)
   refine ⟨(GH74.GLS.Stage4.Hex.g2ModelSystem K hK).U.map marking.toMonoidHom, ?_, ?_⟩
@@ -2229,42 +2160,6 @@ set_option linter.unusedSectionVars false
 variable {tag : Tag} {K : Type}
   [Field K]
 
-theorem burnsideF4gF4_weylWordOperator_eq (word : List (Fin tag.rank)) :
-    weylWordOperator tag K word =
-      ((((word.map fun i => weylElt tag K i 1).reverse).prod : (Module.End K (RootModule tag K))ˣ) :
-        Module.End K (RootModule tag K)) := by
-  unfold weylWordOperator
-  have h := map_list_prod (Units.coeHom (Module.End K (RootModule tag K)))
-    ((word.map fun i => weylElt tag K i 1).reverse)
-  simp only [Units.coeHom_apply, List.map_reverse, List.map_map] at h
-  rw [h]
-  rfl
-
-theorem burnsideF4gF4_rootSubgroup_le_absoluteRoot {α : Fin tag.rank → ℤ} (hα : IsRoot tag α) :
-    rootSubgroup tag K α ≤ absoluteRoot tag K α := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨c, rfl⟩
-  refine Subgroup.subset_closure ⟨(pinnedData tag α).2.2 • c, (pinnedData tag α).1,
-    (pinnedData tag α).2.1.map tag.idx, pinnedWeyl tag K α, ?_, ?_, ?_⟩
-  · rw [List.foldl_map]
-    exact foldl_reflect_pinnedData hα
-  · rw [burnsideF4gF4_weylWordOperator_eq]
-    congr 1
-    unfold pinnedWeyl
-    rw [List.map_map]
-    rfl
-  · rfl
-
-theorem burnsideF4gF4_absoluteTorus_eq : absoluteTorus tag K = torusGroup tag K := by
-  unfold absoluteTorus torusGroup
-  congr 1
-  ext e
-  constructor
-  · rintro ⟨i, p, h⟩
-    exact ⟨(i, p), (Units.ext h).symm⟩
-  · rintro ⟨⟨i, p⟩, rfl⟩
-    exact ⟨i, p, rfl⟩
-
 theorem burnsideF4gF4_relativeWeyl_eq (word : List (Fin tag.rank)) :
     relativeWeyl tag K word =
       Subgroup.zpowers ((word.map fun i => weylElt tag K i 1).reverse.prod) := by
@@ -2273,7 +2168,7 @@ theorem burnsideF4gF4_relativeWeyl_eq (word : List (Fin tag.rank)) :
   congr 1
   ext e
   simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  rw [burnsideF4gF4_weylWordOperator_eq]
+  rw [burnsideF4h_ree_weylWordOperator_eq]
   exact ⟨fun h => Units.ext h, fun h => h ▸ rfl⟩
 
 theorem burnsideF4gF4_comm_zero_three :
@@ -2305,33 +2200,13 @@ set_option linter.unusedSectionVars false
 variable
     {tag : Tag} {K : Type} [Field K]
 
-theorem burnsideF4gF4_absoluteRoot_le {α : Fin tag.rank → ℤ} (_hα : IsRoot tag α) :
-    absoluteRoot tag K α ≤ rootSubgroup tag K α := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro e ⟨c, seed, word, actor, hfold, hact, he⟩
-  have hactor : actor = (word.map fun i => weylElt tag K i 1).reverse.prod :=
-    Units.ext (hact.trans (burnsideF4gF4_weylWordOperator_eq word))
-  have he' : e = actor * xUnit tag K seed c * actor⁻¹ := Units.ext he
-  have h1 : xUnit tag K seed c ∈ rootSubgroup tag K (Pi.single seed 1) := by
-    rw [← pinnedX_single]
-    exact Subgroup.subset_closure ⟨c, rfl⟩
-  have h2 := map_conj_prod_weylElt_rootSubgroup K word.reverse (isRoot_single tag seed)
-  rw [wordProd_reverse_smul, hfold] at h2
-  have h3 : e ∈ (rootSubgroup tag K (Pi.single seed 1)).map
-      (MulAut.conj (word.reverse.map fun i => weylElt tag K i 1).prod).toMonoidHom := by
-    refine ⟨xUnit tag K seed c, h1, ?_⟩
-    rw [he', hactor, List.map_reverse]
-    rfl
-  rw [h2] at h3
-  exact h3
-
 theorem burnsideF4gF4_absoluteRoot_eq {α : Fin tag.rank → ℤ} (hα : IsRoot tag α) :
     absoluteRoot tag K α = rootSubgroup tag K α :=
-  le_antisymm (burnsideF4gF4_absoluteRoot_le hα) (burnsideF4gF4_rootSubgroup_le_absoluteRoot hα)
+  le_antisymm (burnsideF4h_ree_absoluteRoot_le hα) (burnsideF4h_ree_rootSubgroup_le_absoluteRoot hα)
 
 theorem burnsideF4gF4_absoluteBorel_eq : absoluteBorel tag K = borelGroup tag K := by
   unfold absoluteBorel borelGroup absolutePositive posUnipotent rootSpan
-  rw [sup_comm, burnsideF4gF4_absoluteTorus_eq]
+  rw [sup_comm, burnsideF4h_ree_absoluteTorus_eq]
   congr 1
   exact iSup_congr fun α => iSup_congr fun hα => burnsideF4gF4_absoluteRoot_eq hα.1
 
@@ -2395,22 +2270,6 @@ section BN
 
 open CFSG.GH74.BNPair CFSG.Quasithin.H13.F431.BN
 
-theorem burnsideF4gF4_P_eq_sup {X : Type} [Group X] {n : ℕ} (D : RankTwoSystem X n) (i : Bool)
-    {m : X} (hm : m ∈ D.N)
-    (hw : ((⟨m, hm⟩ : D.N) : WeylGroup D.B D.N) = gen D.w₁ D.w₂ i) :
-    P D i = D.B ⊔ Subgroup.zpowers m := by
-  apply le_antisymm
-  · intro x hx
-    rcases (mem_P_iff D).1 hx with hB | hd
-    · exact Subgroup.mem_sup_left hB
-    · obtain ⟨b, hb, b', hb', rfl⟩ := (mem_dc_of_lift hw).1 hd
-      exact mul_mem (mul_mem (Subgroup.mem_sup_left hb)
-        (Subgroup.mem_sup_right (Subgroup.mem_zpowers m))) (Subgroup.mem_sup_left hb')
-  · refine sup_le (B_le_P D i) ?_
-    rw [Subgroup.zpowers_le]
-    exact (mem_P_iff D).2 (Or.inr ((mem_dc_of_lift hw).2
-      ⟨1, D.B.one_mem, 1, D.B.one_mem, by simp⟩))
-
 end BN
 
 section Main
@@ -2424,12 +2283,9 @@ set_option linter.unusedSectionVars false
 variable
   {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
-theorem burnsideF4gF4_reeGroup_eq : reeGroup K a = F4.reeGamma K a :=
-  (reeGamma_eq_reeFixedGroup (t := F4) (K := K) (a := a)).symm
-
 theorem burnsideF4gF4_reeBorel_eq : reeBorel K a = F4.reeFixedBorel K a := by
   unfold ChF.ExceptionalRoots.reeBorel
-  rw [burnsideF4gF4_absoluteBorel_eq, burnsideF4gF4_reeGroup_eq]
+  rw [burnsideF4gF4_absoluteBorel_eq, burnsideF4h_ree_reeGroup_eq]
   exact inf_comm _ _
 
 theorem burnsideF4gF4_reeParabolic_one :
@@ -2444,7 +2300,7 @@ theorem burnsideF4gF4_reeParabolic_one :
   refine inf_eq_right.2 ?_
   refine Subgroup.zpowers_le.2 ?_
   have h : weylTwo K ∈ F4.reeGamma K a := (octR1 K a).2
-  rw [burnsideF4gF4_reeGroup_eq]
+  rw [burnsideF4h_ree_reeGroup_eq]
   exact h
 
 theorem burnsideF4gF4_reeParabolic_zero :
@@ -2459,19 +2315,8 @@ theorem burnsideF4gF4_reeParabolic_zero :
   refine inf_eq_right.2 ?_
   refine Subgroup.zpowers_le.2 ?_
   have h : weylOne K ∈ F4.reeGamma K a := (octR2 K a).2
-  rw [burnsideF4gF4_reeGroup_eq]
+  rw [burnsideF4h_ree_reeGroup_eq]
   exact h
-
-open CFSG.GH74.BNPair CFSG.Quasithin.H13.F431.BN in
-theorem burnsideF4gF4_mem_sup_iff (y : Gm K a) (r : Gm K a) :
-    y ∈ (octH K a ⊔ Ug K a) ⊔ Subgroup.zpowers r ↔
-      (y : ModGL F4.tag K) ∈ F4.reeFixedBorel K a ⊔ Subgroup.zpowers (r : ModGL F4.tag K) := by
-  have hB : (octH K a ⊔ Ug K a).map (F4.reeGamma K a).subtype = F4.reeFixedBorel K a := by
-    rw [sup_octH_Ug]
-    exact Subgroup.map_subgroupOf_eq_of_le reeFixedBorel_le_reeGamma
-  rw [← Subgroup.mem_map_iff_mem (F4.reeGamma K a).subtype_injective, Subgroup.map_sup, hB,
-    MonoidHom.map_zpowers]
-  rfl
 
 open CFSG.GH74.BNPair CFSG.Quasithin.H13.F431.BN in
 theorem burnsideF4gF4_mem_P₁_iff (hK : Nat.card K = 2 ^ (2 * a + 1)) [IsSimpleGroup (Gm K a)]
@@ -2480,10 +2325,10 @@ theorem burnsideF4gF4_mem_P₁_iff (hK : Nat.card K = 2 ^ (2 * a + 1)) [IsSimple
       (y : ModGL F4.tag K) ∈ ChF.ExceptionalRoots.reeParabolic K a 1 := by
   have hm : octR1 K a ∈ (octSystemOf (octRGD2 hK)).N := (octRGD2 hK).r₁_mem_N
   rw [burnsideF4gF4_reeParabolic_one]
-  have hP := burnsideF4gF4_P_eq_sup (octSystemOf (octRGD2 hK)) true (m := octR1 K a) hm rfl
+  have hP := burnsideF4h_ree_P_eq_sup (octSystemOf (octRGD2 hK)) true (m := octR1 K a) hm rfl
   show y ∈ P (octSystemOf (octRGD2 hK)) true ↔ _
   rw [hP]
-  exact burnsideF4gF4_mem_sup_iff y (octR1 K a)
+  exact burnsideF4h_ree_mem_sup_iff y (octR1 K a)
 
 open CFSG.GH74.BNPair CFSG.Quasithin.H13.F431.BN in
 theorem burnsideF4gF4_mem_P₂_iff (hK : Nat.card K = 2 ^ (2 * a + 1)) [IsSimpleGroup (Gm K a)]
@@ -2492,22 +2337,16 @@ theorem burnsideF4gF4_mem_P₂_iff (hK : Nat.card K = 2 ^ (2 * a + 1)) [IsSimple
       (y : ModGL F4.tag K) ∈ ChF.ExceptionalRoots.reeParabolic K a 0 := by
   have hm : octR2 K a ∈ (octSystemOf (octRGD2 hK)).N := (octRGD2 hK).r₂_mem_N
   rw [burnsideF4gF4_reeParabolic_zero]
-  have hP := burnsideF4gF4_P_eq_sup (octSystemOf (octRGD2 hK)) false (m := octR2 K a) hm rfl
+  have hP := burnsideF4h_ree_P_eq_sup (octSystemOf (octRGD2 hK)) false (m := octR2 K a) hm rfl
   show y ∈ P (octSystemOf (octRGD2 hK)) false ↔ _
   rw [hP]
-  exact burnsideF4gF4_mem_sup_iff y (octR2 K a)
-
-theorem burnsideF4gF4_exists_quotEquiv {G : Type} [Group G] (hz : Subgroup.center G = ⊥) :
-    ∃ e : G ≃* (G ⧸ Subgroup.center G), ∀ x : G, e x = (x : G ⧸ Subgroup.center G) := by
-  refine ⟨MulEquiv.ofBijective (QuotientGroup.mk' (Subgroup.center G))
-    ⟨(MonoidHom.ker_eq_bot_iff _).1 (by rw [QuotientGroup.ker_mk', hz]),
-      QuotientGroup.mk'_surjective _⟩, fun x => rfl⟩
+  exact burnsideF4h_ree_mem_sup_iff y (octR2 K a)
 
 open CFSG.GH74.BNPair CFSG.Quasithin.H13.F431.BN in
 theorem burnsideF4gF4_center_trivial (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     Subgroup.center ↥(reeGroup K a) = ⊥ := by
   have : IsSimpleGroup (Gm K a) := isSimpleGroup_gm ha hK
-  let e0 : Gm K a ≃* ↥(reeGroup K a) := MulEquiv.subgroupCongr burnsideF4gF4_reeGroup_eq.symm
+  let e0 : Gm K a ≃* ↥(reeGroup K a) := MulEquiv.subgroupCongr burnsideF4h_ree_reeGroup_eq.symm
   have hcen : Subgroup.center (Gm K a) = ⊥ := by
     rcases (inferInstance : (Subgroup.center (Gm K a)).Normal).eq_bot_or_eq_top with h | h
     · exact h
@@ -2546,8 +2385,8 @@ theorem burnsideF4gF4_yam {K : Type} [Field K] [Finite K] [CharP K 2] {a : ℕ} 
   have : Finite (Gm K a) := Subtype.finite
   have hY := CFSG.Quasithin.H13.F431.BN.isYAmalgamPair (octSystemOf (octRGD2 hK'))
     (isSylowTwoOf_Ug hK')
-  obtain ⟨q, hq⟩ := burnsideF4gF4_exists_quotEquiv (burnsideF4gF4_center_trivial ha hK')
-  let e0 : Gm K a ≃* ↥(reeGroup K a) := MulEquiv.subgroupCongr burnsideF4gF4_reeGroup_eq.symm
+  obtain ⟨q, hq⟩ := burnsideF4h_ree_exists_quotEquiv (burnsideF4gF4_center_trivial ha hK')
+  let e0 : Gm K a ≃* ↥(reeGroup K a) := MulEquiv.subgroupCongr burnsideF4h_ree_reeGroup_eq.symm
   let Φ : Gm K a ≃* H := (e0.trans q).trans marking
   have key : ∀ (P : Subgroup (Gm K a)) (R : Subgroup (ModGL F4.tag K)),
       (∀ y : Gm K a, y ∈ P ↔ (y : ModGL F4.tag K) ∈ R) →
@@ -2639,16 +2478,6 @@ theorem burnsideF4gD4_wordUnit_cons (i : Fin τ.rank) (word : List (Fin τ.rank)
       burnsideF4gD4_wordUnit τ K word * weylElt τ K i 1 := by
   simp [burnsideF4gD4_wordUnit]
 
-theorem burnsideF4gD4_absoluteTorus_eq : absoluteTorus τ K = torusGroup τ K := by
-  unfold absoluteTorus torusGroup
-  congr 1
-  ext g
-  constructor
-  · rintro ⟨i, t, hg⟩
-    exact ⟨(i, t), Units.ext hg.symm⟩
-  · rintro ⟨⟨i, t⟩, rfl⟩
-    exact ⟨i, t, rfl⟩
-
 theorem burnsideF4gD4_relativeWeyl_eq (word : List (Fin Tag.D4.rank)) :
     relativeWeyl Tag.D4 K word = Subgroup.closure {burnsideF4gD4_wordUnit Tag.D4 K word} := by
   unfold relativeWeyl
@@ -2687,43 +2516,6 @@ theorem burnsideF4gD4_conj_mem_rootSubgroup (word : List (Fin τ.rank)) :
       group
     rw [e]
     exact h2
-
-theorem burnsideF4gD4_absoluteRoot_eq {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    absoluteRoot τ K α = rootSubgroup τ K α := by
-  apply le_antisymm
-  · refine (Subgroup.closure_le _).2 ?_
-    rintro e ⟨c, seed, word, actor, hfold, hactor, helem⟩
-    have hact : actor = burnsideF4gD4_wordUnit τ K word :=
-      (burnsideF4gD4_eq_wordUnit_iff word actor).1 hactor
-    have he : e = burnsideF4gD4_wordUnit τ K word * xUnit τ K seed c *
-        (burnsideF4gD4_wordUnit τ K word)⁻¹ := by
-      refine Units.ext ?_
-      rw [helem, hact]
-      rfl
-    have hx : xUnit τ K seed c ∈ rootSubgroup τ K (Pi.single seed 1) := by
-      rw [← pinnedX_single]
-      exact Subgroup.subset_closure ⟨c, rfl⟩
-    have h := burnsideF4gD4_conj_mem_rootSubgroup word (IsRoot.basis seed) hx
-    rw [hfold] at h
-    rw [he]
-    exact h
-  · refine (Subgroup.closure_le _).2 ?_
-    rintro _ ⟨c, rfl⟩
-    refine Subgroup.subset_closure ⟨(pinnedData τ α).2.2 • c, (pinnedData τ α).1,
-      (pinnedData τ α).2.1.map τ.idx, pinnedWeyl τ K α, ?_, ?_, ?_⟩
-    · rw [List.foldl_map]
-      exact foldl_reflect_pinnedData hα
-    · rw [← burnsideF4gD4_coe_wordUnit]
-      simp [pinnedWeyl, burnsideF4gD4_wordUnit, List.map_map, Function.comp_def]
-    · rfl
-
-theorem burnsideF4gD4_absoluteBorel_eq : absoluteBorel τ K = borelGroup τ K := by
-  have hpos : absolutePositive τ K = posUnipotent τ K := by
-    unfold absolutePositive posUnipotent rootSpan
-    refine iSup_congr fun α => iSup_congr fun hα => ?_
-    exact burnsideF4gD4_absoluteRoot_eq hα.1
-  unfold absoluteBorel borelGroup
-  rw [hpos, burnsideF4gD4_absoluteTorus_eq, sup_comm]
 
 end RootGroups
 
@@ -2815,7 +2607,7 @@ theorem burnsideF4gD4_trialityBorel_eq (σ : K →+* K)
     trialityBorel K σ = graphFixedRootBorel TwistTag.D4 K σ := by
   ext x
   simp only [trialityBorel, graphFixedRootBorel, graphFixedBorel]
-  rw [burnsideF4gD4_absoluteBorel_eq, hΓ]
+  rw [burnsideF4gF4_absoluteBorel_eq, hΓ]
   constructor
   · rintro ⟨h1, h2⟩
     exact ⟨⟨h2, h1⟩, h1⟩
@@ -2882,29 +2674,6 @@ open CFSG.Blueprint CFSG.ASVolI.ChF.ExceptionalRoots
 
 variable {M : Type} [Group M]
 
-theorem burnsideF4gD4_exists_derivedEquiv (Γ C : Subgroup M) (hD : ⁅Γ, Γ⁆ = C)
-    (hZ : Subgroup.center ↥C = ⊥) :
-    ∃ e : DerivedCentralQuotient Γ ≃* ↥C,
-      ∀ x : ↥⁅Γ, Γ⁆, ((e (QuotientGroup.mk x) : ↥C) : M) = (x : M) := by
-  subst hD
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot, fun x => rfl⟩
-
-theorem burnsideF4gD4_map_derivedImage (Γ C P : Subgroup M) (hD : ⁅Γ, Γ⁆ = C)
-    (e : DerivedCentralQuotient Γ ≃* ↥C)
-    (he : ∀ x : ↥⁅Γ, Γ⁆, ((e (QuotientGroup.mk x) : ↥C) : M) = (x : M)) :
-    (derivedImage Γ P).map e.toMonoidHom = P.subgroupOf C := by
-  ext y
-  constructor
-  · rintro ⟨q, ⟨x, hx, rfl⟩, rfl⟩
-    rw [Subgroup.mem_subgroupOf]
-    have hxP : (x : M) ∈ P := hx
-    exact (he x).symm ▸ hxP
-  · intro hy
-    have hyP : (y : M) ∈ P := hy
-    have hyD : (y : M) ∈ ⁅Γ, Γ⁆ := hD ▸ y.2
-    refine ⟨QuotientGroup.mk ⟨(y : M), hyD⟩, ⟨⟨(y : M), hyD⟩, hyP, rfl⟩, ?_⟩
-    exact Subtype.ext (he ⟨(y : M), hyD⟩)
-
 end Quotient
 
 section Main
@@ -2934,7 +2703,7 @@ theorem burnsideF4gD4_yam {K : Type} [Field K] [Finite K] (sigma : K →+* K) {f
   have hchar : ringChar K = 2 := ringChar.eq K 2
   have hΓ := twistedFixedGroup_eq_graphFixedRootGroup_triality σ hσ3 (Or.inl hchar)
   obtain ⟨-, -, -, -, -, hD, hZ, -⟩ := even_triality_exact_automorphism_normal_form hf K hK σ hσ'
-  obtain ⟨e, he⟩ := burnsideF4gD4_exists_derivedEquiv _ _ hD hZ
+  obtain ⟨e, he⟩ := burnsideF4h_tits_exists_derivedEquiv _ _ hD hZ
   have hY := (CFSG.Quasithin.H13.F431.D4q.Hex.d4_yamStd σ hf hK hσ').isYAmalgamPair
   have hmap : ∀ P : Subgroup (ModGL TwistTag.D4.tag K),
       ((derivedImage (twistedFixedGroup TwistTag.D4 K σ.toRingHom) P).map marking.toMonoidHom) =
@@ -2945,7 +2714,7 @@ theorem burnsideF4gD4_yam {K : Type} [Field K] [Finite K] (sigma : K →+* K) {f
       refine MonoidHom.ext fun q => ?_
       simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.trans_apply,
         MulEquiv.symm_apply_apply]
-    rw [← burnsideF4gD4_map_derivedImage _ _ P hD e he, Subgroup.map_map, hcomp]
+    rw [← burnsideF4h_tri_map_derivedImage _ _ P hD e he, Subgroup.map_map, hcomp]
   have h0 := burnsideF4gD4_trialityParabolic_zero σ.toRingHom hΓ
   have h1 := burnsideF4gD4_trialityParabolic_one σ.toRingHom hΓ
   have key0 := (hmap (trialityParabolic K σ.toRingHom 0)).trans
@@ -3007,47 +2776,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Borel252
   CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
   CFSG.ComponentClassification.UnbalancedCatalog.SpChain
 
-theorem burnsideF4gSpOne_exists_iso {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) :
-    ∃ θ : antiSp K ≃* StatedProj (StatedSp 2 K),
-      (antiUnipotent K).map θ.toMonoidHom = projUnipotent 2 K := by
-  obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
-  have hU₀ : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
-  obtain ⟨θ, hθU, -⟩ := (symplectic_two_residualOvergroupsAt ⟨n, hK⟩).exists_iso_of_isSylow
-    (antiProjEquiv K) hU₀ card_and_isSylowTwoOf_antiUnipotent.2
-  exact ⟨θ, hθU⟩
-
-theorem burnsideF4gSpOne_borelData {K : Type} [Field K] [Finite K] [CharP K 2]
-    (θ : antiSp K ≃* StatedProj (StatedSp 2 K))
-    (hθ : (antiUnipotent K).map θ.toMonoidHom = projUnipotent 2 K) :
-    BorelData (antiSp K) (antiUnipotent K) (radA1 K) (radA2 K) := by
-  have hov := (Borel252.Sp4.overgroupData_Sp K).map θ.symm
-  have hU' : (projUnipotent 2 K).map θ.symm.toMonoidHom = antiUnipotent K := by
-    rw [← hθ, Subgroup.map_map]
-    ext x
-    simp
-  rw [hU'] at hov
-  exact
-    { center_trivial := Fin257.Sp4.center_trivial_Sp
-      sylow := card_and_isSylowTwoOf_antiUnipotent.2
-      le₁ := radA1_le_antiUnipotent
-      le₂ := radA2_le_antiUnipotent
-      sup := antiUnipotent_eq_radA1_sup_radA2.symm
-      cent₁ := fun g hg => Fin257.Sp4.cent_radA1 hg
-      cent₂ := fun g hg => Fin257.Sp4.cent_radA2 hg
-      lt₁ := Fin257.Sp4.lt_normalizer_radA1
-      lt₂ := Fin257.Sp4.lt_normalizer_radA2
-      lt_top₁ := Fin257.Sp4.normalizer_radA1_lt_top
-      lt_top₂ := Fin257.Sp4.normalizer_radA2_lt_top
-      core₁ := Fin257.Sp4.core_radA1
-      core₂ := Fin257.Sp4.core_radA2
-      only := fun _ h1 h2 =>
-        only_of_overgroupData hov Fin257.Sp4.lt_normalizer_radA1
-          Fin257.Sp4.normalizer_radA1_lt_top Fin257.Sp4.lt_normalizer_radA2
-          Fin257.Sp4.normalizer_radA2_lt_top
-          (ne_normalizer_of_sup antiUnipotent_eq_radA1_sup_radA2.symm
-            Fin257.Sp4.lt_normalizer_radA1) h1 h2 }
-
 end Stated
 
 section Marking
@@ -3075,114 +2803,6 @@ theorem burnsideF4gSpOne_marking {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : 
       exact Subgroup.comap_map_eq_self_of_injective Gp.subtype_injective _
   all_goals exact absurd hk (by decide)
 
-theorem burnsideF4gSpOne_mem_rawStabilizer {index : Type} [Fintype index] [DecidableEq index]
-    {K : Type} [Field K] (space : Set (index → K)) (g : GL index K) :
-    g ∈ rawStabilizer space ↔
-      ∀ vector : index → K, (g : Matrix index index K).mulVec vector ∈ space ↔ vector ∈ space := by
-  let S : Subgroup (GL index K) :=
-    { carrier := {actor | ∀ vector : index → K,
-        (actor : Matrix index index K).mulVec vector ∈ space ↔ vector ∈ space}
-      one_mem' := by
-        intro vector
-        simp
-      mul_mem' := by
-        intro a b ha hb vector
-        have h1 := ha ((b : Matrix index index K).mulVec vector)
-        have h2 := hb vector
-        rw [Units.val_mul, ← Matrix.mulVec_mulVec]
-        exact h1.trans h2
-      inv_mem' := by
-        intro a ha vector
-        have h1 := ha (((a⁻¹ : GL index K) : Matrix index index K).mulVec vector)
-        rw [Matrix.mulVec_mulVec, Units.mul_inv, Matrix.one_mulVec] at h1
-        exact h1.symm }
-  have hS : rawStabilizer space = S := Subgroup.closure_eq S
-  rw [hS]
-  exact Iff.rfl
-
-theorem burnsideF4gSpOne_mem_stabilizer_iff {r : ℕ} {K : Type} [Field K]
-    (W : Submodule K (Fin r ⊕ Fin r → K)) (g : StatedSp r K) :
-    g ∈ stabilizer r K W ↔
-      ∀ v : Fin r ⊕ Fin r → K,
-        ((g : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K).mulVec v ∈ W ↔
-          v ∈ W := by
-  set A : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K :=
-    ((g : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) with hA
-  set B : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K :=
-    (((g : GL (Fin r ⊕ Fin r) K)⁻¹ : GL (Fin r ⊕ Fin r) K) :
-      Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) with hB
-  have hBA : B * A = 1 := by rw [hA, hB, ← Units.val_mul, inv_mul_cancel, Units.val_one]
-  have hAB : A * B = 1 := by rw [hA, hB, ← Units.val_mul, mul_inv_cancel, Units.val_one]
-  rw [mem_stabilizer]
-  constructor
-  · intro h v
-    constructor
-    · intro hv
-      rw [← h] at hv
-      obtain ⟨w, hw, hwv⟩ := hv
-      have h2 : A.mulVec w = A.mulVec v := hwv
-      have : w = v := by
-        calc w = B.mulVec (A.mulVec w) := by rw [Matrix.mulVec_mulVec, hBA, Matrix.one_mulVec]
-          _ = B.mulVec (A.mulVec v) := by rw [h2]
-          _ = v := by rw [Matrix.mulVec_mulVec, hBA, Matrix.one_mulVec]
-      rw [this] at hw
-      exact hw
-    · intro hv
-      rw [← h]
-      exact ⟨v, hv, rfl⟩
-  · intro h
-    ext x
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      exact (h w).2 hw
-    · intro hx
-      have hv : B.mulVec x ∈ W := by
-        refine (h _).1 ?_
-        rw [Matrix.mulVec_mulVec, hAB, Matrix.one_mulVec]
-        exact hx
-      refine ⟨_, hv, ?_⟩
-      show A.mulVec (B.mulVec x) = x
-      rw [Matrix.mulVec_mulVec, hAB, Matrix.one_mulVec]
-
-theorem burnsideF4gSpOne_coordinateSpace_flag {K : Type} [Field K] (v : Fin 2 ⊕ Fin 2 → K) :
-    (v ∈ coordinateSpace ({Sum.inl 0} : Set (Fin 2 ⊕ Fin 2)) ↔ v ∈ flag 2 K 1) ∧
-      (v ∈ coordinateSpace ({Sum.inl 0, Sum.inl 1} : Set (Fin 2 ⊕ Fin 2)) ↔
-        v ∈ flag 2 K 2) := by
-  rw [mem_flag_of_le (by norm_num), mem_flag_of_le (by norm_num), mem_isoFlag, mem_isoFlag]
-  simp only [coordinateSpace, Set.mem_ofPred_eq]
-  constructor
-  · constructor
-    · intro h
-      refine ⟨fun j => h (Sum.inr j) (by simp), fun j hj => h (Sum.inl j) ?_⟩
-      fin_cases j <;> simp_all
-    · rintro ⟨h1, h2⟩ pos hpos
-      rcases pos with j | j
-      · apply h2 j
-        fin_cases j <;> simp_all
-      · exact h1 j
-  · constructor
-    · intro h
-      refine ⟨fun j => h (Sum.inr j) (by simp), fun j hj => ?_⟩
-      exact absurd hj (by have := j.isLt; omega)
-    · rintro ⟨h1, -⟩ pos hpos
-      rcases pos with j | j
-      · exfalso
-        apply hpos
-        fin_cases j <;> simp
-      · exact h1 j
-
-theorem burnsideF4gSpOne_image_one {index : Type} [Fintype index] [DecidableEq index] {K : Type}
-    [Field K] (S : Set (index → K)) :
-    (fun vector => ((1 : GL index K) : Matrix index index K).mulVec vector) '' S = S := by
-  simp
-
-theorem burnsideF4gSpOne_charP_of_card {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := f)
-    (by rw [← Nat.card_eq_fintype_card]; exact hK)
-
 end Marking
 
 section Parabolics
@@ -3203,7 +2823,7 @@ theorem burnsideF4gSpOne_parabolic_cases {K : Type} [Field K] [Finite K] [CharP 
         (Q2 K 1).map (proj 2 K) ∧
       (Subgroup.normalizer (radA2 K : Set (antiSp K))).map θ.toMonoidHom =
         (Q2 K 0).map (proj 2 K)) := by
-  have hBD := burnsideF4gSpOne_borelData θ hθ
+  have hBD := burnsideF4gSp_borelData θ hθ
   have hOG := Borel252.Sp4.overgroupData_Sp K
   have hlt : ∀ R : Subgroup (antiSp K),
       Subgroup.normalizer (antiUnipotent K : Set (antiSp K)) <
@@ -3263,12 +2883,12 @@ theorem burnsideF4gSpOne_parabolic_eq {f : ℕ} {H : Type} [Group H]
               marking.field).mulVec vector) ''
           coordinateSpace (if b then flagTwo .Sp4 else flagOne .Sp4 : Set (Coord .Sp4))) :=
       Iff.rfl
-    rw [h1, burnsideF4gSpOne_mem_rawStabilizer, burnsideF4gSpOne_image_one, Q2]
+    rw [h1, ChF.burnsideF4c_mem_rawStabilizer, burnsideF4c_image_one, Q2]
     refine Iff.trans ?_
-      (burnsideF4gSpOne_mem_stabilizer_iff (r := 2) (K := marking.field) _ g).symm
+      (burnsideF4gSp_mem_stabilizer_iff (r := 2) (K := marking.field) _ g).symm
     cases b
-    · exact keyS _ _ _ (fun v => (burnsideF4gSpOne_coordinateSpace_flag v).1)
-    · exact keyS _ _ _ (fun v => (burnsideF4gSpOne_coordinateSpace_flag v).2)
+    · exact keyS _ _ _ (fun v => (burnsideF4gSp_coordinateSpace_flag v).1)
+    · exact keyS _ _ _ (fun v => (burnsideF4gSp_coordinateSpace_flag v).2)
   refine ⟨marking.identification, fun b => ?_⟩
   have e1 : marking.parabolic b =
       (Q2 marking.field (if b then 1 else 0)).map marking.transport :=
@@ -3396,8 +3016,8 @@ theorem burnsideF4gSpOne_polygon_gen {f : ℕ} {E : Type} [Group E] {Gp M₁ M�
   have hK : Nat.card marking.field = 2 ^ f := by
     have := marking.field_card
     simpa using this
-  have : CharP marking.field 2 := burnsideF4gSpOne_charP_of_card hK
-  obtain ⟨θ, hθU⟩ := burnsideF4gSpOne_exists_iso hK
+  have : CharP marking.field 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  obtain ⟨θ, hθU⟩ := burnsideF4gSp_exists_iso hK
   obtain ⟨e, he⟩ := burnsideF4gSpOne_parabolic_eq marking
   let Ψ : antiSp marking.field →* E := Gp.subtype.comp (e.toMonoidHom.comp θ.toMonoidHom)
   have hΨinj : Function.Injective Ψ :=
@@ -3518,10 +3138,6 @@ theorem burnsideF4gG2Two_weylWordOperator_eq_weylWord (word : List (Fin Tag.G2.r
   unfold ChF.G2Native.weylWordOperator burnsideF4gG2Two_weylWord
   rfl
 
-theorem burnsideF4gG2Two_height_single (index : Fin Tag.G2.rank) :
-    height (τ := Tag.G2) (Pi.single index 1 : Fin Tag.G2.rank → ℤ) = 1 := by
-  simp [height]
-
 end NoCert
 
 section Basic
@@ -3583,26 +3199,6 @@ theorem burnsideF4gG2Two_mem_rootGenerators (root : Fin Tag.G2.rank → ℤ)
         xUnit_mem_adjointGroup index c⟩, ⟨c, rfl⟩, ?_⟩
     exact Subtype.ext hx
 
-theorem burnsideF4gG2Two_mem_torusGenerators (x : ChF.G2Native.Parent K) :
-    x ∈ ChF.G2Native.torusGenerators K ↔
-      ∃ (index : Fin Tag.G2.rank) (t : Kˣ),
-        (x : ModGL Tag.G2 K) = torusElt Tag.G2 K index t := by
-  unfold ChF.G2Native.torusGenerators
-  simp only [Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨index, t, h⟩
-    exact ⟨index, t, Units.ext h⟩
-  · rintro ⟨index, t, h⟩
-    exact ⟨index, t, by rw [h]; rfl⟩
-
-theorem burnsideF4gG2Two_xUnit_mem_borel (index : Fin Tag.G2.rank) (c : K) :
-    xUnit Tag.G2 K index c ∈ borelGroup Tag.G2 K :=
-  Subgroup.mem_sup_right
-    (le_biSup (fun α => rootSubgroup Tag.G2 K α) (show (Pi.single index 1 : Fin Tag.G2.rank → ℤ) ∈
-      {α | IsRoot Tag.G2 α ∧ 0 < height α} from ⟨isRoot_single Tag.G2 index, by
-        rw [burnsideF4gG2Two_height_single]; exact one_pos⟩)
-      (mem_rootSubgroup.2 ⟨c, pinnedX_single Tag.G2 K index c⟩))
-
 end Basic
 
 section Transport
@@ -3620,107 +3216,6 @@ theorem burnsideF4gG2Two_map_conj_wordUnit (word : List (Fin Tag.G2.rank)) (inde
   rw [burnsideF4gG2Two_reflect_eq_wordProd]
   exact h
 
-theorem burnsideF4gG2Two_rootGenerators_mem {root : Fin Tag.G2.rank → ℤ}
-    {x : ChF.G2Native.Parent K} (hgen : x ∈ ChF.G2Native.rootGenerators K root) :
-    IsRoot Tag.G2 root ∧ (x : ModGL Tag.G2 K) ∈ rootSubgroup Tag.G2 K root := by
-  obtain ⟨word, index, c, hroot, hx⟩ := (burnsideF4gG2Two_mem_rootGenerators root x).1 hgen
-  subst hroot
-  refine ⟨burnsideF4gG2Two_isRoot_reflect word (isRoot_single Tag.G2 index), ?_⟩
-  rw [← burnsideF4gG2Two_map_conj_wordUnit, hx]
-  exact ⟨xUnit Tag.G2 K index c, mem_rootSubgroup.2 ⟨c, pinnedX_single Tag.G2 K index c⟩, rfl⟩
-
-theorem burnsideF4gG2Two_map_rootSubgroup {root : Fin Tag.G2.rank → ℤ} (hroot : IsRoot Tag.G2 root) :
-    (ChF.G2Native.rootSubgroup K root).map (adjointGroup Tag.G2 K).subtype =
-      rootSubgroup Tag.G2 K root := by
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine (Subgroup.closure_le _).2 fun x hx => ?_
-    exact (burnsideF4gG2Two_rootGenerators_mem hx).2
-  · obtain ⟨word, index, h⟩ := burnsideF4gG2Two_exists_word_of_isRoot hroot
-    subst h
-    rw [← burnsideF4gG2Two_map_conj_wordUnit]
-    rintro _ ⟨y, hy, rfl⟩
-    obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hy
-    rw [pinnedX_single]
-    have hmem : burnsideF4gG2Two_wordUnit K word ∈ adjointGroup Tag.G2 K :=
-      Subgroup.list_prod_mem _ fun g hg => by
-        obtain ⟨i, -, rfl⟩ := List.mem_map.1 hg
-        exact weylElt_mem_adjointGroup i 1
-    refine ⟨⟨burnsideF4gG2Two_wordUnit K word * xUnit Tag.G2 K index c *
-      (burnsideF4gG2Two_wordUnit K word)⁻¹, mul_mem (mul_mem hmem (xUnit_mem_adjointGroup index c))
-        (inv_mem hmem)⟩, ?_, rfl⟩
-    exact Subgroup.subset_closure
-      ((burnsideF4gG2Two_mem_rootGenerators _ _).2 ⟨word, index, c, rfl, rfl⟩)
-
-theorem burnsideF4gG2Two_map_positiveBorel :
-    (ChF.G2Native.positiveBorel K).map (adjointGroup Tag.G2 K).subtype =
-      borelGroup Tag.G2 K := by
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    unfold ChF.G2Native.positiveBorel
-    refine (Subgroup.closure_le _).2 ?_
-    intro x hx
-    rcases hx with hx | ⟨root, hpos, hx⟩
-    · obtain ⟨index, t, h⟩ := (burnsideF4gG2Two_mem_torusGenerators x).1 hx
-      show (x : ModGL Tag.G2 K) ∈ borelGroup Tag.G2 K
-      rw [h]
-      exact Subgroup.mem_sup_left (torusElt_mem_torusGroup index t)
-    · obtain ⟨hroot, hmem⟩ := burnsideF4gG2Two_rootGenerators_mem hx
-      exact Subgroup.mem_sup_right
-        (le_biSup (fun α => rootSubgroup Tag.G2 K α) (show root ∈ {α | IsRoot Tag.G2 α ∧
-          0 < height α} from ⟨hroot, hpos⟩) hmem)
-  · refine sup_le ?_ ?_
-    · refine (Subgroup.closure_le _).2 ?_
-      rintro _ ⟨⟨index, t⟩, rfl⟩
-      refine ⟨⟨torusElt Tag.G2 K index t, torusElt_mem_adjointGroup index t⟩, ?_, rfl⟩
-      unfold ChF.G2Native.positiveBorel
-      exact Subgroup.subset_closure (Or.inl
-        ((burnsideF4gG2Two_mem_torusGenerators _).2 ⟨index, t, rfl⟩))
-    · refine iSup₂_le fun root hroot => ?_
-      rw [← burnsideF4gG2Two_map_rootSubgroup hroot.1]
-      refine Subgroup.map_mono ?_
-      unfold ChF.G2Native.rootSubgroup ChF.G2Native.positiveBorel
-      exact Subgroup.closure_mono fun x hx => Or.inr ⟨root, hroot.2, hx⟩
-
-theorem burnsideF4gG2Two_map_parabolic (index : Fin Tag.G2.rank) :
-    (ChF.G2Native.positiveBorel K ⊔ ChF.G2Native.rootSubgroup K (-Pi.single index 1)).map
-        (adjointGroup Tag.G2 K).subtype = parabolicSubgroup Tag.G2 K {index} := by
-  rw [Subgroup.map_sup, burnsideF4gG2Two_map_positiveBorel,
-    burnsideF4gG2Two_map_rootSubgroup (isRoot_neg_single Tag.G2 index)]
-  unfold parabolicSubgroup
-  apply le_antisymm
-  · refine sup_le le_sup_left ?_
-    have hn : weylElt Tag.G2 K index 1 ∈ borelGroup Tag.G2 K ⊔
-        Subgroup.closure ((fun j => weylElt Tag.G2 K j 1) '' {index}) :=
-      Subgroup.mem_sup_right (Subgroup.subset_closure ⟨index, rfl, rfl⟩)
-    rw [← reflect_single_self Tag.G2 index,
-      ← map_conj_weylElt_rootSubgroup K index (isRoot_single Tag.G2 index)]
-    rintro _ ⟨y, hy, rfl⟩
-    obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hy
-    rw [pinnedX_single]
-    exact mul_mem (mul_mem hn (Subgroup.mem_sup_left (burnsideF4gG2Two_xUnit_mem_borel index c)))
-      (inv_mem hn)
-  · refine sup_le le_sup_left ((Subgroup.closure_le _).2 ?_)
-    rintro _ ⟨j, hj, rfl⟩
-    rw [Set.mem_singleton_iff] at hj
-    subst hj
-    show weylElt Tag.G2 K j 1 ∈ _
-    rw [CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul]
-    have hx : xUnit Tag.G2 K j 1 ∈ borelGroup Tag.G2 K ⊔ rootSubgroup Tag.G2 K (-Pi.single j 1) :=
-      Subgroup.mem_sup_left (burnsideF4gG2Two_xUnit_mem_borel j 1)
-    have hy : yUnit Tag.G2 K j (-(((1 : Kˣ)⁻¹ : Kˣ) : K)) ∈
-        borelGroup Tag.G2 K ⊔ rootSubgroup Tag.G2 K (-Pi.single j 1) :=
-      Subgroup.mem_sup_right
-        (mem_rootSubgroup.2 ⟨_, pinnedX_neg_single Tag.G2 K j _⟩)
-    exact mul_mem (mul_mem hx hy) hx
-
-theorem burnsideF4gG2Two_eq_Pmin (index : Fin Tag.G2.rank) :
-    ChF.G2Native.positiveBorel K ⊔ ChF.G2Native.rootSubgroup K (-Pi.single index 1) =
-      CFSG.Quasithin.H13.F431.G2.Pmin K index := by
-  unfold CFSG.Quasithin.H13.F431.G2.Pmin
-  rw [← burnsideF4gG2Two_map_parabolic index]
-  exact (Subgroup.comap_map_eq_self_of_injective (adjointGroup Tag.G2 K).subtype_injective _).symm
-
 end Transport
 
 
@@ -3732,28 +3227,6 @@ open CFSG.GH74.BNPair CFSG.GH74.GLS.SP CFSG.GH74.GLS.Stage4.Hex CFSG.Blueprint
 
 
 variable {K : Type} [Field K]
-
-theorem burnsideF4gG2Two_torus_eq_bot (hK : Nat.card K = 2) (i : Fin 2) :
-    torus (τ := Tag.G2) K i = ⊥ := by
-  have h1 : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
-  have : Subsingleton Kˣ := (Nat.card_eq_one_iff_unique.1 h1).1
-  unfold torus
-  rw [eq_bot_iff]
-  rintro _ ⟨t, rfl⟩
-  rw [Subsingleton.elim t 1, map_one]
-  exact Subgroup.one_mem _
-
-theorem burnsideF4gG2Two_faithful (hK : Nat.card K = 2) :
-    FaithfulOnBuilding (hexQuotPre (g2Data K)).B (hexQuotPre (g2Data K)).N
-      (hexQuotPre (g2Data K)).w₁ (hexQuotPre (g2Data K)).w₂ := by
-  have := (hexQuotRGD2 (g2Data K)).cartan_normal
-  refine (hexQuotRGD2 (g2Data K)).faithful (hexQuotRGD2_gen (g2Data K)) ?_
-  intro g hg _
-  have h0 : (⨆ i : Fin 2, torus (τ := Tag.G2) K i) = ⊥ := by
-    rw [iSup_eq_bot]
-    exact burnsideF4gG2Two_torus_eq_bot hK
-  rw [h0, Subgroup.map_bot] at hg
-  exact Subgroup.mem_bot.1 hg
 
 @[expose] def burnsideF4gG2Two_sys (hK : Nat.card K = 2) : RankTwoSystem (AdjointQuotient .G2 K) 6 :=
   (hexQuotPre (g2Data K)).toSystem (burnsideF4gG2Two_faithful hK)
@@ -3851,32 +3324,6 @@ theorem burnsideF4gG2Two_cg_not_adj_inl {G : Type*} [Group G] {G₁ G₂ : Subgr
 theorem burnsideF4gG2Two_cg_not_adj_inr {G : Type*} [Group G] {G₁ G₂ : Subgroup G}
     {y y' : G ⧸ G₂} : ¬ (burnsideF4gG2Two_cg G₁ G₂).Adj (Sum.inr y) (Sum.inr y') := fun h => h
 
-theorem burnsideF4gG2Two_exists_quotEquiv {S Q : Type*} [Group S] [Group Q] (ι : S →* Q)
-    {S₁ : Subgroup S} {Q₁ : Subgroup Q} (h : S₁ = Q₁.comap ι)
-    (hcov : ∀ q : Q, ∃ s : S, (ι s)⁻¹ * q ∈ Q₁) :
-    ∃ e : S ⧸ S₁ ≃ Q ⧸ Q₁, ∀ s : S, e (s : S ⧸ S₁) = ((ι s : Q) : Q ⧸ Q₁) := by
-  subst h
-  have hm : ∀ a b : S, a⁻¹ * b ∈ Q₁.comap ι ↔ (ι a)⁻¹ * ι b ∈ Q₁ := fun a b => by
-    rw [Subgroup.mem_comap, map_mul, map_inv]
-  refine ⟨Equiv.ofBijective (Quotient.map' ι (fun a b hab => ?_)) ⟨?_, ?_⟩, fun s => rfl⟩
-  · rw [QuotientGroup.leftRel_apply] at hab ⊢
-    exact (hm a b).1 hab
-  · intro x y
-    induction x using QuotientGroup.induction_on with
-    | H a =>
-      induction y using QuotientGroup.induction_on with
-      | H b =>
-        intro hab
-        have hab' : ((ι a : Q) : Q ⧸ Q₁) = ((ι b : Q) : Q ⧸ Q₁) := hab
-        rw [QuotientGroup.eq] at hab'
-        exact QuotientGroup.eq.2 ((hm a b).2 hab')
-  · intro y
-    induction y using QuotientGroup.induction_on with
-    | H q =>
-      obtain ⟨s, hs⟩ := hcov q
-      refine ⟨(s : S ⧸ Q₁.comap ι), ?_⟩
-      exact QuotientGroup.eq.2 hs
-
 theorem burnsideF4gG2Two_cg_iso {S Q : Type*} [Group S] [Group Q] (ι : S →* Q)
     {S₁ S₂ : Subgroup S} {Q₁ Q₂ : Subgroup Q} (h1 : S₁ = Q₁.comap ι) (h2 : S₂ = Q₂.comap ι)
     (hcov : ∀ q : Q, ∃ s : S, ∃ b ∈ Q₁ ⊓ Q₂, q = ι s * b) :
@@ -3887,8 +3334,8 @@ theorem burnsideF4gG2Two_cg_iso {S Q : Type*} [Group S] [Group Q] (ι : S →* Q
   have hc2 : ∀ q : Q, ∃ s : S, (ι s)⁻¹ * q ∈ Q₂ := fun q => by
     obtain ⟨s, b, hb, rfl⟩ := hcov q
     exact ⟨s, by simpa using hb.2⟩
-  obtain ⟨e1, he1⟩ := burnsideF4gG2Two_exists_quotEquiv ι h1 hc1
-  obtain ⟨e2, he2⟩ := burnsideF4gG2Two_exists_quotEquiv ι h2 hc2
+  obtain ⟨e1, he1⟩ := burnsideF45_quotEquiv ι h1 hc1
+  obtain ⟨e2, he2⟩ := burnsideF45_quotEquiv ι h2 hc2
   have step : ∀ (x : S ⧸ S₁) (y : S ⧸ S₂),
       (∃ g' : Q, (g' : Q ⧸ Q₁) = e1 x ∧ (g' : Q ⧸ Q₂) = e2 y) ↔
         ∃ g : S, (g : S ⧸ S₁) = x ∧ (g : S ⧸ S₂) = y := by
@@ -4099,28 +3546,6 @@ section Charts
 
 open CFSG.ASVolI.ChF
 
-theorem burnsideF4gG2Two_chart_G2 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
-    (h : HypF_4_4g .G2 2 f Gp M₁ M₂) :
-    ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 2 ^ f ∧
-      ∃ marking : G2Native.FullModel K ≃* ↥Gp,
-        M₁.subgroupOf Gp = G2Native.fullImage K marking (G2Native.pointParabolic K) ∧
-        M₂.subgroupOf Gp = G2Native.fullImage K marking (G2Native.lineParabolic K) := by
-  obtain ⟨chart, -, hpts, hlines⟩ := h.lie_amalgam
-  rcases chart.coordinates with
-    ⟨c', hk, marking, h1, h2, h3, h4, h5⟩ | ⟨hk, hp, hd, K, fK, finK, card, marking, h1, h2, h3, h4, h5⟩ |
-    ⟨hk, -⟩ | ⟨hk, -⟩ | ⟨-, exponent, K, fK, finK, charK, scope, ⟨hk, -⟩ | ⟨hk, -⟩⟩
-  · exact absurd hk (by cases c' <;> decide)
-  · refine ⟨K, fK, finK, card, marking, ?_, ?_⟩
-    · have : Gp ⊓ M₁ = (G2Native.fullImage K marking (G2Native.pointParabolic K)).map Gp.subtype :=
-        hpts.trans h2
-      rw [← Subgroup.inf_subgroupOf_left M₁ Gp, this]
-      exact Subgroup.comap_map_eq_self_of_injective Gp.subtype_injective _
-    · have : Gp ⊓ M₂ = (G2Native.fullImage K marking (G2Native.lineParabolic K)).map Gp.subtype :=
-        hlines.trans h3
-      rw [← Subgroup.inf_subgroupOf_left M₂ Gp, this]
-      exact Subgroup.comap_map_eq_self_of_injective Gp.subtype_injective _
-  all_goals exact absurd hk (by decide)
-
 theorem burnsideF4gG2Two_chart_G2d {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (h : HypF_4_4g .G2d 2 1 Gp M₁ M₂) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 2 ∧
@@ -4163,7 +3588,7 @@ theorem burnsideF4gG2Two_fullLocal_point {K : Type} [Field K] [Finite K] (hK : N
   rw [← h]
   unfold G2Native.fullLocal G2Native.pointParabolic
   rw [show (-G2Native.simpleVector 1 : G2Native.Lattice) =
-    -Pi.single (⟨1, by decide⟩ : Fin Tag.G2.rank) 1 from rfl, burnsideF4gG2Two_eq_Pmin]
+    -Pi.single (⟨1, by decide⟩ : Fin Tag.G2.rank) 1 from rfl, burnsideF4gG2_eq_Pmin]
   rfl
 
 theorem burnsideF4gG2Two_fullLocal_line {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
@@ -4173,14 +3598,14 @@ theorem burnsideF4gG2Two_fullLocal_line {K : Type} [Field K] [Finite K] (hK : Na
   rw [← h]
   unfold G2Native.fullLocal G2Native.lineParabolic
   rw [show (-G2Native.simpleVector 0 : G2Native.Lattice) =
-    -Pi.single (⟨0, by decide⟩ : Fin Tag.G2.rank) 1 from rfl, burnsideF4gG2Two_eq_Pmin]
+    -Pi.single (⟨0, by decide⟩ : Fin Tag.G2.rank) 1 from rfl, burnsideF4gG2_eq_Pmin]
   rfl
 
 theorem burnsideF4gG2Two_polygon {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (hyp : CFSG.ASVolI.ChF.HypF_4_4g .G2 2 1 Gp M₁ M₂) :
     CFSG.Quasithin.IsGenPolygon (CFSG.ASVolI.ChF.incl M₁ M₂).graph
       CFSG.ASVolI.ChF.GLKind.G2.m := by
-  obtain ⟨K, fK, finK, hcard, marking, h1, h2⟩ := burnsideF4gG2Two_chart_G2 hyp
+  obtain ⟨K, fK, finK, hcard, marking, h1, h2⟩ := burnsideF4g_chart_G2 hyp
   let := fK
   have := finK
   have hK : Nat.card K = 2 := by simpa using hcard
@@ -4217,17 +3642,6 @@ open CFSG.Quasithin (isSimpleGroup_u33Pres u33GenP u33PresHom u33PresHom_genPG U
   two_eq_zero_of_card_two eq_zero_or_eq_one_of_card_two u33El g2L_mem_adjointGroup)
 
 
-theorem burnsideF4gG2Two_center_u33 : Subgroup.center U33G = ⊥ := by
-  have := isSimpleGroup_u33Pres
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center U33G) with h | h
-  · exact h
-  · exfalso
-    have hc : u33GenPG 0 ∈ Subgroup.center U33G := by rw [h]; trivial
-    have := Subgroup.mem_center_iff.1 hc (u33GenPG 3)
-    have h' := congrArg u33PresHom this
-    simp only [map_mul, u33PresHom_genPG] at h'
-    exact (by decide +kernel : u33GenP 3 * u33GenP 0 ≠ u33GenP 0 * u33GenP 3) h'
-
 @[expose] noncomputable def burnsideF4gG2Two_iota {K : Type} [Field K] (h2 : (2 : K) = 0)
     (hk2 : ∀ c : K, c = 0 ∨ c = 1) : U33G →* ChF.G2Native.Derived K :=
   (g2Hom h2).codRestrict _ (fun x => by
@@ -4256,7 +3670,7 @@ theorem burnsideF4gG2Two_center_derived {K : Type} [Field K] [Finite K] (hK : Na
     intro v
     have := Subgroup.mem_center_iff.1 hc (burnsideF4gG2Two_iota h2 hk2 v)
     exact burnsideF4gG2Two_iota_injective h2 hk2 (by simpa [map_mul] using this)
-  rw [burnsideF4gG2Two_center_u33, Subgroup.mem_bot] at hu
+  rw [LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinG2_center_u33G, Subgroup.mem_bot] at hu
   rw [hu, map_one]
   exact Subgroup.one_mem _
 
@@ -4353,8 +3767,8 @@ theorem burnsideF4gG2Two_smallToFull_cover (hK : Nat.card K = 2) (q : G2Native.F
           G2Native.positiveBorel K := by
         have hmem : (g2L 1 : ModGL Tag.G2 K) ∈ borelGroup Tag.G2 K := by
           rw [g2L_one]
-          exact burnsideF4gG2Two_xUnit_mem_borel _ 1
-        rw [← burnsideF4gG2Two_map_positiveBorel] at hmem
+          exact burnsideF4gG2_xUnit_mem_borel _ 1
+        rw [← burnsideF4gG2_map_positiveBorel] at hmem
         obtain ⟨b', hb', hbb'⟩ := hmem
         have : b' = ⟨g2L 1, g2L_mem_adjointGroup 1⟩ := Subtype.ext hbb'
         rw [← this]
@@ -4551,9 +3965,6 @@ theorem burnsideF4gU4InvW_mem_shortRad {g : hypSU h 2 0} :
       ∃ x : K, ((g : GL Ix K) : Matrix Ix Ix K) = sMat h x 0 0 :=
   Iff.rfl
 
-theorem burnsideF4gU4InvW_sMat_zero : sMat h 0 0 0 = (1 : Matrix Ix Ix K) := by
-  ext i j; simp [sMat_apply]
-
 @[expose] noncomputable def burnsideF4gU4InvW_z1 : hypSU h 2 0 :=
   sElt h ((sAdm_zero_zero_iff h).mpr (map_one h.bar) : SAdm h 0 0 1)
 
@@ -4571,7 +3982,7 @@ theorem burnsideF4gU4InvW_zRad_ne_one :
   · apply hypSU_ext
     rw [coe_mul_hypSU]
     simp only [burnsideF4gU4InvW_z1, coe_sElt, sMat_mul, add_zero, map_zero, mul_zero]
-    rw [CharTwo.add_self_eq_zero, burnsideF4gU4InvW_sMat_zero]
+    rw [CharTwo.add_self_eq_zero, Quasithin.H13.Sec53F.Unit.sMat_zero_zero_zero]
     rfl
 
 theorem burnsideF4gU4InvW_short_ne_one :
@@ -4585,7 +3996,7 @@ theorem burnsideF4gU4InvW_short_ne_one :
   · apply hypSU_ext
     rw [coe_mul_hypSU]
     simp only [burnsideF4gU4InvW_t1, coe_sElt, sMat_mul, map_zero, mul_zero, zero_mul, add_zero]
-    rw [CharTwo.add_self_eq_zero, burnsideF4gU4InvW_sMat_zero]
+    rw [CharTwo.add_self_eq_zero, Quasithin.H13.Sec53F.Unit.sMat_zero_zero_zero]
     rfl
 
 end ShortRad
@@ -4635,7 +4046,7 @@ theorem burnsideF4gU4InvW_zRad_param {z : hypSU h 2 0} (hz : z ∈ zRad h) (hz1 
   rintro rfl
   apply hz1
   apply hypSU_ext
-  rw [hzc, burnsideF4gU4InvW_sMat_zero]
+  rw [hzc, Quasithin.H13.Sec53F.Unit.sMat_zero_zero_zero]
   rfl
 
 theorem burnsideF4gU4InvW_short_param {t : hypSU h 2 0} (ht : t ∈ burnsideF4gU4InvW_shortRad h)
@@ -4645,7 +4056,7 @@ theorem burnsideF4gU4InvW_short_param {t : hypSU h 2 0} (ht : t ∈ burnsideF4gU
   rintro rfl
   apply ht1
   apply hypSU_ext
-  rw [htx, burnsideF4gU4InvW_sMat_zero]
+  rw [htx, Quasithin.H13.Sec53F.Unit.sMat_zero_zero_zero]
   rfl
 
 theorem burnsideF4gU4InvW_zRad_conj {z z' : hypSU h 2 0} (hz : z ∈ zRad h) (hz1 : z ≠ 1)
@@ -5087,41 +4498,21 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 
 variable {m : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 m K)
 
-theorem burnsideF4gU4Inv_parP_inf_parP2 : parP h ⊓ parP2 h = hypBorel h 2 0 := by
-  ext g
-  simp only [Subgroup.mem_inf, UnitaryHigher.mem_isoStabilizer, mem_hypBorel]
-  constructor
-  · rintro ⟨h1, h2⟩ i hi1 hi2
-    interval_cases i <;> assumption
-  · intro H
-    exact ⟨H 1 le_rfl (by norm_num), H 2 (by norm_num) le_rfl⟩
-
 theorem burnsideF4gU4Inv_pCore_borel :
     pCoreOf 2 (parP h ⊓ parP2 h) = hypUnitriangular h 2 0 := by
   have := CFSG.Quasithin.H13.U4Par.finite_hypSU h
   have hN : Subgroup.normalizer (hypUnitriangular h 2 0 : Set (hypSU h 2 0)) = hypBorel h 2 0 :=
     UnitaryHigher.normalizer_hypUnitriangular h (by norm_num) (by norm_num)
   have hUB : hypUnitriangular h 2 0 ≤ hypBorel h 2 0 := hypUnitriangular_le_hypBorel h
-  rw [burnsideF4gU4Inv_parP_inf_parP2]
+  rw [H13.Sec53F.Unit.parP_inf_parP2]
   refine burnsideF4f_pCoreOf_eq hUB ?_ (isSylowTwoOf_hypUnitriangular h).2.1 ?_
   · intro b hb u hu
     have hb' : b ∈ Subgroup.normalizer (hypUnitriangular h 2 0 : Set (hypSU h 2 0)) := hN ▸ hb
     exact (Subgroup.mem_normalizer_iff.mp hb' u).mp hu
   · intro x hx k hxk
     exact le_of_isPGroup_of_sylow_le hUB (hN ▸ le_rfl) le_rfl (isSylowTwoOf_hypUnitriangular h)
-      (isPGroup_zpowers_of_pow hxk) ((Subgroup.zpowers_le (H := hypBorel h 2 0)).mpr hx)
+      (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hxk) ((Subgroup.zpowers_le (H := hypBorel h 2 0)).mpr hx)
       (Subgroup.mem_zpowers x)
-
-theorem burnsideF4gU4Inv_radQ_le_U : radQ h ≤ hypUnitriangular h 2 0 := by
-  rintro g ⟨x, y, c, -, hg⟩
-  rw [mem_hypUnitriangular, hg]
-  refine ⟨?_, fun a => ?_⟩
-  · intro i j hij
-    rcases ix_cases i with rfl | rfl | rfl | rfl <;>
-      rcases ix_cases j with rfl | rfl | rfl | rfl <;>
-      simp [sMat_apply, ie1, ie2, if1, if2] at hij ⊢
-  · rcases ix_cases a with rfl | rfl | rfl | rfl <;>
-      simp [sMat_apply, ie1, ie2, if1, if2]
 
 theorem burnsideF4gU4Inv_mem_zRad_of_comm {z : hypSU h 2 0} (hz : z ∈ parP h)
     (hchi : chi h z = 1) (hcomm : ∀ g ∈ radQ h, z * g = g * z) : z ∈ zRad h := by
@@ -5243,9 +4634,9 @@ theorem burnsideF4gU4Inv_ctr_U : ctr (hypUnitriangular h 2 0) = zRad h := by
     have hzH := hypUnitriangular_le_parH h hzU
     refine burnsideF4gU4Inv_mem_zRad_of_comm h hzH.1 hzH.2.1 fun g hg => ?_
     exact (Subgroup.mem_centralizer_iff.mp hzC g
-      (burnsideF4gU4Inv_radQ_le_U h hg)).symm
+      (F112R.St84.radQ_le_hypUnitriangular_u4 h hg)).symm
   · intro z hz
-    exact ⟨(burnsideF4gU4Inv_radQ_le_U h) (zRad_le_radQ h hz),
+    exact ⟨(F112R.St84.radQ_le_hypUnitriangular_u4 h) (zRad_le_radQ h hz),
       burnsideF4gU4Inv_zRad_le_centralizer_U h hz⟩
 
 theorem burnsideF4gU4Inv_mem_oPPrime {Y : Type} [Group Y] {P : Subgroup Y} {x : Y} (hx : x ∈ P)
@@ -5625,13 +5016,6 @@ structure burnsideF4gU4Inv_Data {E : Type} [Group E] (M₁ M₂ L S : Subgroup E
 
 variable {E : Type} [Group E] {M₁ M₂ L S : Subgroup E}
 
-theorem burnsideF4gU4Inv_conj_sq {x y : E} (hxy : IsConj x y) (hx : x * x = 1) : y * y = 1 := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp hxy
-  rw [← hc]
-  have : c * x * c⁻¹ * (c * x * c⁻¹) = c * (x * x) * c⁻¹ := by group
-  rw [this, hx]
-  group
-
 theorem burnsideF4gU4Inv_ncard (D : burnsideF4gU4Inv_Data M₁ M₂ L S) :
     Set.ncard (InvClasses E) = 2 := by
   obtain ⟨z₁, hz₁, hz₁1⟩ := D.long_ne
@@ -5736,14 +5120,6 @@ theorem burnsideF4gU4Inv_oPPrime_map {ψ : Y →* E} (hψ : Function.Injective �
   · rintro ⟨x, ⟨hx, k, hk⟩, rfl⟩
     exact ⟨⟨x, hx, rfl⟩, k, by rwa [orderOf_injective ψ hψ x]⟩
 
-theorem burnsideF4gU4Inv_isConj_equiv (Ψ : Y ≃* E) {a b : Y} :
-    IsConj (Ψ a) (Ψ b) ↔ IsConj a b := by
-  constructor
-  · intro h
-    have := Ψ.symm.toMonoidHom.map_isConj h
-    simpa using this
-  · exact fun h => Ψ.toMonoidHom.map_isConj h
-
 theorem burnsideF4gU4Inv_Data_map (Ψ : Y ≃* E) {P P₂ L S : Subgroup Y}
     (D : burnsideF4gU4Inv_Data P P₂ L S) :
     burnsideF4gU4Inv_Data (P.map Ψ.toMonoidHom) (P₂.map Ψ.toMonoidHom) (L.map Ψ.toMonoidHom)
@@ -5774,27 +5150,27 @@ theorem burnsideF4gU4Inv_Data_map (Ψ : Y ≃* E) {P P₂ L S : Subgroup Y}
     rintro _ ⟨a, ha, rfl⟩ h1 _ ⟨b, hb, rfl⟩ h2
     have ha1 : a ≠ 1 := fun e => h1 (by rw [e, map_one])
     have hb1 : b ≠ 1 := fun e => h2 (by rw [e, map_one])
-    exact (burnsideF4gU4Inv_isConj_equiv Ψ).mpr (D.conj_long a ha ha1 b hb hb1)
+    exact (burnsideF4gF4Inv_isConj_map Ψ).mpr (D.conj_long a ha ha1 b hb hb1)
   conj_short := by
     rintro _ ⟨a, ha, rfl⟩ h1 _ ⟨b, hb, rfl⟩ h2
     have ha1 : a ≠ 1 := fun e => h1 (by rw [e, map_one])
     have hb1 : b ≠ 1 := fun e => h2 (by rw [e, map_one])
-    exact (burnsideF4gU4Inv_isConj_equiv Ψ).mpr (D.conj_short a ha ha1 b hb hb1)
+    exact (burnsideF4gF4Inv_isConj_map Ψ).mpr (D.conj_short a ha ha1 b hb hb1)
   not_conj := by
     rintro _ ⟨a, ha, rfl⟩ h1 _ ⟨b, hb, rfl⟩ h2
     have ha1 : a ≠ 1 := fun e => h1 (by rw [e, map_one])
     have hb1 : b ≠ 1 := fun e => h2 (by rw [e, map_one])
-    exact fun hc => D.not_conj a ha ha1 b hb hb1 ((burnsideF4gU4Inv_isConj_equiv Ψ).mp hc)
+    exact fun hc => D.not_conj a ha ha1 b hb hb1 ((burnsideF4gF4Inv_isConj_map Ψ).mp hc)
   ctr_pCore := by
     rw [← Subgroup.map_inf P P₂ Ψ.toMonoidHom Ψ.injective,
       pCoreOf_map_of_inj (ψ := Ψ.toMonoidHom) Ψ.injective]
-    exact (centerOf_map_of_inj (ψ := Ψ.toMonoidHom) Ψ.injective _).trans
+    exact (burnsideC56_tr_centerOf (ι := Ψ.toMonoidHom) Ψ.injective _).trans
       (by rw [← D.ctr_pCore]; rfl)
   ctr_oPPrime := by
     rw [burnsideF4gU4Inv_oPPrime_map Ψ.injective]
     intro z hz
     have hz' : z ∈ Quasithin.centerOf ((oPPrime 2 P).map Ψ.toMonoidHom) := hz
-    rw [centerOf_map_of_inj (ψ := Ψ.toMonoidHom) Ψ.injective] at hz'
+    rw [burnsideC56_tr_centerOf (ι := Ψ.toMonoidHom) Ψ.injective] at hz'
     obtain ⟨x, hx, rfl⟩ := hz'
     exact ⟨x, D.ctr_oPPrime hx, rfl⟩
   centralizer_long := by
@@ -6273,16 +5649,6 @@ theorem burnsideF4gSpInv_xl_xs_comm (s t : K) :
 
 end Native
 
-theorem burnsideF4gSpInv_isConj_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) {a b : G} :
-    IsConj (e a) (e b) ↔ IsConj a b := by
-  constructor
-  · intro h
-    obtain ⟨c, hc⟩ := isConj_iff.1 h
-    refine isConj_iff.2 ⟨e.symm c, e.injective ?_⟩
-    simpa using hc
-  · intro h
-    exact e.toMonoidHom.map_isConj h
-
 section Classes
 
 open CFSG.Quasithin.H13.F431.SpModel CFSG.ComponentClassification.UnbalancedCatalog.SpChain
@@ -6312,7 +5678,7 @@ theorem burnsideF4gSpInv_anti_inv_cases (x : antiSp K) (hx1 : x ≠ 1) (hx2 : x 
       _ = 1 := by rw [hx2]; group
   obtain ⟨a, b, c, d, hy'⟩ := hy
   rw [hy'] at hy1 hy2 hconj
-  rw [uElt_mul_self, ← uElt_zero_eq_one] at hy2
+  rw [uElt_mul_self, ← LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] at hy2
   have had : a * d = 0 := (uElt_inj hy2).2.1
   rcases mul_eq_zero.mp had with ha | hd
   · subst ha
@@ -6693,13 +6059,6 @@ theorem burnsideF4gSpInv_mv_pow_e0 {g : StatedSp 2 K} {c : K}
     rw [pow_succ, burnsideF4gSpInv_mv_mul, hc, burnsideF4gSpInv_mv_smul, ih, smul_smul, pow_succ,
       mul_comm]
 
-theorem burnsideF4gSpInv_eq_one_of_pow [CharP K 2] {c : K} {k : ℕ} (h : c ^ (2 ^ k) = 1) :
-    c = 1 := by
-  have : (c - 1) ^ (2 ^ k) = 0 := by
-    rw [sub_pow_char_pow, h]
-    simp
-  exact sub_eq_zero.1 (pow_eq_zero_iff (by positivity) |>.1 this)
-
 theorem burnsideF4gSpInv_oPPrime_le_S1 [CharP K 2] :
     oPPrime 2 (Q2 K 0) ≤ burnsideF4gSpInv_S1 K := by
   unfold oPPrime
@@ -6712,7 +6071,7 @@ theorem burnsideF4gSpInv_oPPrime_le_S1 [CharP K 2] :
   have hc1 : c ^ (2 ^ k) = 1 := by
     have := congrFun h2 (Sum.inl 0)
     simpa using this.symm
-  have hc2 : c = 1 := burnsideF4gSpInv_eq_one_of_pow hc1
+  have hc2 : c = 1 := eq_one_of_pow_two_pow hc1
   show burnsideF4gSpInv_mv x _ = _
   rw [hc, hc2, one_smul]
 
@@ -7236,7 +6595,7 @@ theorem burnsideF4gSpInv_pCoreOf_borel [Finite K] [CharP K 2] :
   apply le_antisymm
   · obtain ⟨P, hP⟩ := exists_sylow_unipotent (K := K) 2 2
     have hU0 : CFSG.QuasithinUnique.IsSylowTwoOf (unipotent 2 K) ⊤ :=
-      hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+      hP ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
     exact CFSG.QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf
       (CFSG.QuasithinUnique.Fin257.isSylowTwoOf_of_le hU0 unipotent_le_borelSubgroup)
   · exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 unipotent_le_borelSubgroup
@@ -7294,25 +6653,6 @@ theorem burnsideF4gSpInv_ctr_map (Ψ : G ≃* E) (H : Subgroup G) :
     have := Subgroup.mem_centralizer_iff.1 hc h hh
     simpa using congrArg Ψ this
 
-theorem burnsideF4gSpInv_centralizer_map (Ψ : G ≃* E) (x : G) :
-    Subgroup.centralizer ({Ψ x} : Set E) =
-      (Subgroup.centralizer ({x} : Set G)).map Ψ.toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    refine ⟨Ψ.symm y, ?_, by simp⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    apply Ψ.injective
-    simpa [Commute, SemiconjBy] using h
-  · rintro ⟨g, hg, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hg
-    simpa [Commute, SemiconjBy] using congrArg Ψ hg
-
-theorem burnsideF4gSpInv_pCoreOf_map (Ψ : G ≃* E) (H : Subgroup G) :
-    pCoreOf 2 (H.map Ψ.toMonoidHom) = (pCoreOf 2 H).map Ψ.toMonoidHom :=
-  CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective Ψ.toMonoidHom Ψ.injective H
-
 end Transport
 
 section Native
@@ -7364,7 +6704,7 @@ theorem burnsideF4gSpInv_clause4 [Finite K] [CharP K 2] {f : ℕ} {E : Type} [Gr
       rw [burnsideF4gSpInv_xl_zero, map_one]
     have hcent : Subgroup.centralizer ({Ψ (burnsideF4gSpInv_xl t)} : Set E) =
         (burnsideF4gSpInv_S1 K).map Ψ.toMonoidHom := by
-      rw [burnsideF4gSpInv_centralizer_map, burnsideF4gSpInv_centralizer_xl ht]
+      rw [centralizer_map, burnsideF4gSpInv_centralizer_xl ht]
     have hO : oPPrime 2 M₁ = (burnsideF4gSpInv_S1 K).map Ψ.toMonoidHom := by
       rw [hM₁, burnsideF4gSpInv_oPPrime_map, burnsideF4gSpInv_oPPrime_eq_S1]
     refine ⟨?_, ?_, ?_, ?_⟩
@@ -7378,7 +6718,7 @@ theorem burnsideF4gSpInv_clause4 [Finite K] [CharP K 2] {f : ℕ} {E : Type} [Gr
     · rw [hcent, hO, burnsideF4gSpInv_oPPrime_map, burnsideF4gSpInv_oPPrime_S1]
     · rw [hcent, hO]
   · refine ⟨Ψ (burnsideF4gSpInv_xs 1), ?_, ?_, ?_⟩
-    · rw [hM₂, burnsideF4gSpInv_pCoreOf_map]
+    · rw [hM₂, Quasithin.H13.K1262Two.pCoreOf_map_mulEquiv]
       exact ⟨burnsideF4gSpInv_xs 1, burnsideF4gSpInv_xs_mem_pCoreOf 1, rfl⟩
     · rw [burnsideF4gSpInv_RootInvolution_iff]
       refine ⟨?_, ?_, 1, ?_⟩
@@ -7388,7 +6728,7 @@ theorem burnsideF4gSpInv_clause4 [Finite K] [CharP K 2] {f : ℕ} {E : Type} [Gr
       · rw [← map_mul, burnsideF4gSpInv_xs_sq, map_one]
       · simp only [ite_true, one_mul, inv_one, mul_one]
         exact (hshort _).2 ⟨1, rfl⟩
-    · rw [burnsideF4gSpInv_centralizer_map, hM₂]
+    · rw [centralizer_map, hM₂]
       exact Subgroup.map_mono (burnsideF4gSpInv_centralizer_xs_le one_ne_zero)
 
 theorem burnsideF4gSpInv_conj_eq_iff {G E : Type} [Group G] [Group E] (Ψ : G ≃* E) (c y z : G) :
@@ -7412,7 +6752,7 @@ theorem burnsideF4gSpInv_long_iff_E (Ψ : StatedSp 2 K ≃* E) (x : E) :
     (x ≠ 1 ∧ x * x = 1 ∧ ∃ (c : E) (t : K), c * x * c⁻¹ = Ψ (burnsideF4gSpInv_xl t)) ↔
       IsConj x (Ψ (burnsideF4gSpInv_xl 1)) := by
   obtain ⟨y, rfl⟩ := Ψ.surjective x
-  rw [burnsideF4gSpInv_isConj_equiv Ψ, ← burnsideF4gSpInv_long_iff y,
+  rw [isConj_map_iff Ψ, ← burnsideF4gSpInv_long_iff y,
     burnsideF4gSpInv_ne_one_iff, burnsideF4gSpInv_mul_self_iff]
   refine and_congr Iff.rfl (and_congr Iff.rfl ⟨?_, ?_⟩)
   · rintro ⟨c, t, h⟩
@@ -7425,7 +6765,7 @@ theorem burnsideF4gSpInv_short_iff_E (Ψ : StatedSp 2 K ≃* E) (x : E) :
     (x ≠ 1 ∧ x * x = 1 ∧ ∃ (c : E) (t : K), c * x * c⁻¹ = Ψ (burnsideF4gSpInv_xs t)) ↔
       IsConj x (Ψ (burnsideF4gSpInv_xs 1)) := by
   obtain ⟨y, rfl⟩ := Ψ.surjective x
-  rw [burnsideF4gSpInv_isConj_equiv Ψ, ← burnsideF4gSpInv_short_iff y,
+  rw [isConj_map_iff Ψ, ← burnsideF4gSpInv_short_iff y,
     burnsideF4gSpInv_ne_one_iff, burnsideF4gSpInv_mul_self_iff]
   refine and_congr Iff.rfl (and_congr Iff.rfl ⟨?_, ?_⟩)
   · rintro ⟨c, t, h⟩
@@ -7439,7 +6779,7 @@ theorem burnsideF4gSpInv_mixed_iff_E (Ψ : StatedSp 2 K ≃* E) (x : E) :
         c * x * c⁻¹ = Ψ (burnsideF4gSpInv_xl s * burnsideF4gSpInv_xs t)) ↔
       IsConj x (Ψ (burnsideF4gSpInv_xl 1 * burnsideF4gSpInv_xs 1)) := by
   obtain ⟨y, rfl⟩ := Ψ.surjective x
-  rw [burnsideF4gSpInv_isConj_equiv Ψ, ← burnsideF4gSpInv_mixed_iff y,
+  rw [isConj_map_iff Ψ, ← burnsideF4gSpInv_mixed_iff y,
     burnsideF4gSpInv_ne_one_iff, burnsideF4gSpInv_mul_self_iff]
   refine and_congr Iff.rfl (and_congr Iff.rfl ⟨?_, ?_⟩)
   · rintro ⟨c, s, t, hs, ht, h⟩
@@ -7475,9 +6815,9 @@ theorem burnsideF4gSpInv_clause2 {f : ℕ}
     have hy1 : y ≠ 1 := (burnsideF4gSpInv_ne_one_iff Ψ y).1 hx1
     have hy2 : y * y = 1 := (burnsideF4gSpInv_mul_self_iff Ψ y).1 hx2
     rcases burnsideF4gSpInv_inv_exhaust y hy1 hy2 with h | h | h
-    · exact Or.inl ((burnsideF4gSpInv_isConj_equiv Ψ).2 h)
-    · exact Or.inr (Or.inl ((burnsideF4gSpInv_isConj_equiv Ψ).2 h))
-    · exact Or.inr (Or.inr ((burnsideF4gSpInv_isConj_equiv Ψ).2 h))
+    · exact Or.inl ((isConj_map_iff Ψ).2 h)
+    · exact Or.inr (Or.inl ((isConj_map_iff Ψ).2 h))
+    · exact Or.inr (Or.inr ((isConj_map_iff Ψ).2 h))
   have hl1 : Ψ (burnsideF4gSpInv_xl (1 : K)) ≠ 1 :=
     (burnsideF4gSpInv_ne_one_iff Ψ _).2 (burnsideF4gSpInv_xl_ne_one one_ne_zero)
   have hs1 : Ψ (burnsideF4gSpInv_xs (1 : K)) ≠ 1 :=
@@ -7495,13 +6835,13 @@ theorem burnsideF4gSpInv_clause2 {f : ℕ}
       Ψ (burnsideF4gSpInv_xl 1 * burnsideF4gSpInv_xs 1) = 1 := by
     rw [← map_mul, burnsideF4gSpInv_mixed_sq, map_one]
   have hls : ¬ IsConj (Ψ (burnsideF4gSpInv_xl (1 : K))) (Ψ (burnsideF4gSpInv_xs 1)) := fun h =>
-    burnsideF4gSpInv_not_conj_xl_xs ((burnsideF4gSpInv_isConj_equiv Ψ).1 h)
+    burnsideF4gSpInv_not_conj_xl_xs ((isConj_map_iff Ψ).1 h)
   have hlm : ¬ IsConj (Ψ (burnsideF4gSpInv_xl (1 : K)))
       (Ψ (burnsideF4gSpInv_xl 1 * burnsideF4gSpInv_xs 1)) := fun h =>
-    burnsideF4gSpInv_not_conj_xl_mixed ((burnsideF4gSpInv_isConj_equiv Ψ).1 h)
+    burnsideF4gSpInv_not_conj_xl_mixed ((isConj_map_iff Ψ).1 h)
   have hsm : ¬ IsConj (Ψ (burnsideF4gSpInv_xs (1 : K)))
       (Ψ (burnsideF4gSpInv_xl 1 * burnsideF4gSpInv_xs 1)) := fun h =>
-    burnsideF4gSpInv_not_conj_xs_mixed ((burnsideF4gSpInv_isConj_equiv Ψ).1 h)
+    burnsideF4gSpInv_not_conj_xs_mixed ((isConj_map_iff Ψ).1 h)
   refine ⟨?_, ?_, Ψ (burnsideF4gSpInv_xl 1), Ψ (burnsideF4gSpInv_xs 1),
     Ψ (burnsideF4gSpInv_xl 1 * burnsideF4gSpInv_xs 1), ?_, ?_, Subgroup.mem_top _, hm1, hm2, ?_,
     hls, hlm, hsm, hexh, ?_, ?_, ?_⟩
@@ -7531,7 +6871,7 @@ theorem burnsideF4gSpInv_clause2 {f : ℕ}
     have hbor : M₁ ⊓ M₂ = (borelSubgroup 2 K).map Ψ.toMonoidHom := by
       rw [hM₁, hM₂, ← Subgroup.map_inf_eq _ _ _ Ψ.injective, burnsideF4gSpInv_Q2_inf_eq_borel]
     have hctr : ctr (pCoreOf 2 (M₁ ⊓ M₂)) = (ctr (unipotent 2 K)).map Ψ.toMonoidHom := by
-      rw [hbor, burnsideF4gSpInv_pCoreOf_map, burnsideF4gSpInv_pCoreOf_borel,
+      rw [hbor, Quasithin.H13.K1262Two.pCoreOf_map_mulEquiv, burnsideF4gSpInv_pCoreOf_borel,
         burnsideF4gSpInv_ctr_map]
     rintro C ⟨x, hxC, hx1, hx2⟩
     have hCx : ConjClasses.mk x = C := ConjClasses.mem_carrier_iff_mk_eq.1 hxC
@@ -7695,7 +7035,7 @@ theorem burnsideF4gSpInv_F427_kind_Sp4 : burnsideF4f_F427_kind .Sp4 := by
   have hK : Nat.card marking.field = 2 ^ f := by
     have := marking.field_card
     simpa using this
-  have : CharP marking.field 2 := burnsideF4gSp_charP_of_card hK
+  have : CharP marking.field 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hbasis : marking.basis = 1 := marking.basis_compatible
   let φ : StatedSp 2 marking.field →* E := (⊤ : Subgroup E).subtype.comp marking.transport
   have hφinj : Function.Injective φ := by
@@ -7729,7 +7069,7 @@ theorem burnsideF4gSpInv_F427_kind_Sp4 : burnsideF4f_F427_kind .Sp4 := by
               marking.field).mulVec vector) ''
           coordinateSpace (if b then flagTwo .Sp4 else flagOne .Sp4 : Set (Coord .Sp4))) :=
       Iff.rfl
-    rw [h1, burnsideF4gSp_mem_rawStabilizer, burnsideF4gSp_image_one, Q2]
+    rw [h1, ChF.burnsideF4c_mem_rawStabilizer, burnsideF4c_image_one, Q2]
     refine Iff.trans ?_
       (burnsideF4gSp_mem_stabilizer_iff (r := 2) (K := marking.field) _ g).symm
     cases b
@@ -7846,52 +7186,6 @@ open CFSG.ASVolI.ChF
 
 variable {G E : Type} [Group G] [Group E]
 
-theorem burnsideF4gG2Inv_ctr_map (Ψ : G ≃* E) (H : Subgroup G) :
-    ctr (H.map Ψ.toMonoidHom) = (ctr H).map Ψ.toMonoidHom := by
-  ext x
-  simp only [ctr, Subgroup.mem_inf, Subgroup.mem_map, MulEquiv.coe_toMonoidHom,
-    Subgroup.mem_centralizer_iff, SetLike.mem_coe]
-  constructor
-  · rintro ⟨⟨g, hg, rfl⟩, hc⟩
-    refine ⟨g, ⟨hg, fun h hh => ?_⟩, rfl⟩
-    have := hc (Ψ h) ⟨h, hh, rfl⟩
-    exact Ψ.injective (by simpa using this)
-  · rintro ⟨g, ⟨hg, hc⟩, rfl⟩
-    refine ⟨⟨g, hg, rfl⟩, ?_⟩
-    rintro _ ⟨h, hh, rfl⟩
-    have := hc h hh
-    simpa using congrArg Ψ this
-
-theorem burnsideF4gG2Inv_oPPrime_map (Ψ : G ≃* E) (H : Subgroup G) :
-    oPPrime 2 (H.map Ψ.toMonoidHom) = (oPPrime 2 H).map Ψ.toMonoidHom := by
-  unfold oPPrime
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext y
-  simp only [Set.mem_ofPred_eq, Set.mem_image, Subgroup.mem_map,
-    MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨⟨x, hx, rfl⟩, k, hk⟩
-    exact ⟨x, ⟨hx, k, by rwa [MulEquiv.orderOf_eq] at hk⟩, rfl⟩
-  · rintro ⟨x, ⟨hx, k, hk⟩, rfl⟩
-    exact ⟨⟨x, hx, rfl⟩, k, by rw [MulEquiv.orderOf_eq]; exact hk⟩
-
-theorem burnsideF4gG2Inv_centralizer_map (Ψ : G ≃* E) (x : G) :
-    Subgroup.centralizer ({Ψ x} : Set E) =
-      (Subgroup.centralizer ({x} : Set G)).map Ψ.toMonoidHom := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · intro hy
-    refine ⟨Ψ.symm y, ?_, by simp⟩
-    apply Ψ.injective
-    simpa [Commute, SemiconjBy] using hy
-  · rintro ⟨g, hg, rfl⟩
-    simpa [Commute, SemiconjBy] using congrArg Ψ hg
-
-theorem burnsideF4gG2Inv_oPPrime_le (H : Subgroup G) : oPPrime 2 H ≤ H :=
-  (Subgroup.closure_le _).2 fun _ hx => hx.1
-
 theorem burnsideF4gG2Inv_mem_oPPrime {H : Subgroup G} {x : G} (hx : x ∈ H) {k : ℕ}
     (hk : orderOf x = 2 ^ k) : x ∈ oPPrime 2 H :=
   Subgroup.subset_closure ⟨hx, k, hk⟩
@@ -7910,7 +7204,7 @@ theorem burnsideF4gG2Inv_oPPrime_conj (H : Subgroup G) {p x : G} (hp : p ∈ H)
 
 theorem burnsideF4gG2Inv_oPPrime_idem (H : Subgroup G) :
     oPPrime 2 (oPPrime 2 H) = oPPrime 2 H := by
-  refine le_antisymm (burnsideF4gG2Inv_oPPrime_le _) ?_
+  refine le_antisymm (burnsideF4d_oPPrime_le _) ?_
   refine (Subgroup.closure_le _).2 ?_
   rintro x ⟨hx, k, hk⟩
   exact Subgroup.subset_closure ⟨Subgroup.subset_closure ⟨hx, k, hk⟩, k, hk⟩
@@ -7947,7 +7241,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
 omit [Finite K] [CharP K 2] in
 theorem burnsideF4gG2Inv_longRoot_eq : ChF.G2Native.longRoot K = Xc K := by
-  have hroot : IsRoot Tag.G2 rC := CFSG.Quasithin.H13.Sec53F.G2.isRoot_rC
+  have hroot : IsRoot Tag.G2 rC := Quasithin.H13.RootData.G2.rC_isRoot
   have h := burnsideF4gG2_map_rootSubgroup (K := K) hroot
   ext x
   have hx : x ∈ ChF.G2Native.longRoot K ↔ (x : ModGL Tag.G2 K) ∈ rootSubgroup Tag.G2 K rC := by
@@ -8120,7 +7414,7 @@ theorem burnsideF4gG2Inv_ctr_oPPrime_le {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf 
   intro z hz
   obtain ⟨hzD, hzC⟩ := hz
   have hzP : (z : ModGL Tag.G2 K) ∈ parabolicSubgroup Tag.G2 K {i1} :=
-    Cent.mem_Pr_iff.1 (burnsideF4gG2Inv_oPPrime_le _ hzD)
+    Cent.mem_Pr_iff.1 (burnsideF4d_oPPrime_le _ hzD)
   have hzQ : (z : ModGL Tag.G2 K) ∈
       Subgroup.centralizer (parabolicRadical Tag.G2 K {i1} : Set (ModGL Tag.G2 K)) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -8224,7 +7518,7 @@ theorem burnsideF4gG2Inv_conj_xc (τ : Kˣ) (s : K) :
     torusHom K i0 τ * xc s * (torusHom K i0 τ)⁻¹ = xc ((τ : K) * s) := by
   apply Subtype.ext
   show torusElt Tag.G2 K i0 τ * gX rC s * (torusElt Tag.G2 K i0 τ)⁻¹ = gX rC ((τ : K) * s)
-  rw [CFSG.Quasithin.H13.Sec53F.G2.conj_torus i0 CFSG.Quasithin.H13.Sec53F.G2.isRoot_rC τ s,
+  rw [CFSG.Quasithin.H13.Sec53F.G2.conj_torus i0 Quasithin.H13.RootData.G2.rC_isRoot τ s,
     show (∑ j, Tag.G2.cartan i0 j * rC j) = 1 by decide, zpow_one]
 
 theorem burnsideF4gG2Inv_centralizer_le {s : K} (hs : s ≠ 0) :
@@ -8426,7 +7720,7 @@ theorem burnsideF4gG2Inv_main {f : ℕ} (hf : 2 ≤ f) {E : Type} [Group E] {M�
       CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 Ψ, burnsideF4gG2Inv_pCoreOf_borel hK3]
   have hctr : ctr (pCoreOf 2 ((Cent.Pr K).map Ψ.toMonoidHom ⊓ (Cent.Pa K).map Ψ.toMonoidHom)) =
       (Xc K).map Ψ.toMonoidHom := by
-    rw [hB, burnsideF4gG2Inv_ctr_map, burnsideF4gG2Inv_ctr_U]
+    rw [hB, burnsideF4gSpInv_ctr_map, burnsideF4gG2Inv_ctr_U]
   refine ⟨⟨burnsideF4gG2Inv_ncard_InvClasses Ψ, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
   ·
     refine ⟨ConjClasses.mk (Ψ (xc 1)), ⟨?_, ?_⟩, ?_⟩
@@ -8482,7 +7776,7 @@ theorem burnsideF4gG2Inv_main {f : ℕ} (hf : 2 ≤ f) {E : Type} [Group E] {M�
       ((hconj₁.trans hconj₂.symm).trans (CFSG.Quasithin.H13.F431.G2.Cls.isConj_t_xv hs').symm)
   ·
     intro z hz hz1
-    rw [burnsideF4gG2Inv_oPPrime_map Ψ, burnsideF4gG2Inv_ctr_map Ψ] at hz
+    rw [burnsideF4gSpInv_oPPrime_map Ψ, burnsideF4gSpInv_ctr_map Ψ] at hz
     obtain ⟨y, hy, rfl⟩ := hz
     obtain ⟨s, rfl⟩ := mem_Xc_iff.1 (burnsideF4gG2Inv_ctr_oPPrime_le hcard hf hy)
     have hs : s ≠ 0 := fun h => hz1 (by rw [h, xc_zero, map_one])
@@ -8493,12 +7787,12 @@ theorem burnsideF4gG2Inv_main {f : ℕ} (hf : 2 ≤ f) {E : Type} [Group E] {M�
       refine ⟨hz1, by rw [← map_mul, xc_mul_self, map_one], 1, ?_⟩
       rw [one_mul, inv_one, mul_one]
       exact ⟨xc s, xc_mem_Xc s, rfl⟩
-    · rw [burnsideF4gG2Inv_centralizer_map Ψ]
+    · rw [centralizer_map Ψ]
       exact Subgroup.map_mono (Cent.cz hs)
-    · rw [burnsideF4gG2Inv_centralizer_map Ψ, burnsideF4gG2Inv_oPPrime_map Ψ,
-        burnsideF4gG2Inv_oPPrime_map Ψ, ← burnsideF4gG2Inv_oPPrime_eq_centralizer hs,
+    · rw [centralizer_map Ψ, burnsideF4gSpInv_oPPrime_map Ψ,
+        burnsideF4gSpInv_oPPrime_map Ψ, ← burnsideF4gG2Inv_oPPrime_eq_centralizer hs,
         burnsideF4gG2Inv_oPPrime_idem]
-    · rw [burnsideF4gG2Inv_centralizer_map Ψ, burnsideF4gG2Inv_oPPrime_map Ψ,
+    · rw [centralizer_map Ψ, burnsideF4gSpInv_oPPrime_map Ψ,
         burnsideF4gG2Inv_oPPrime_eq_centralizer hs]
   ·
     refine ⟨Ψ (xv 1), ?_, ?_, ?_⟩
@@ -8510,7 +7804,7 @@ theorem burnsideF4gG2Inv_main {f : ℕ} (hf : 2 ≤ f) {E : Type} [Group E] {M�
         exact one_ne_zero (xv_eq_one_iff.1 (Ψ.injective (h.trans (map_one Ψ).symm)))
       · rw [one_mul, inv_one, mul_one]
         exact ⟨xv 1, xv_mem_Xv 1, rfl⟩
-    · rw [burnsideF4gG2Inv_centralizer_map Ψ]
+    · rw [centralizer_map Ψ]
       exact Subgroup.map_mono Cent.ct
 
 theorem burnsideF4gG2Inv_F427 {f : ℕ} (hf : 2 ≤ f) : burnsideF4g_F427At .G2 f := by
@@ -8542,53 +7836,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.ASVolI.ChF.ExceptionalRoots
 variable {tag : Tag} {K : Type}
   [Field K]
 
-theorem burnsideF4gF4Two_weylWordOperator_eq (word : List (Fin tag.rank)) :
-    weylWordOperator tag K word =
-      ((((word.map fun i => weylElt tag K i 1).reverse).prod : (Module.End K (RootModule tag K))ˣ) :
-        Module.End K (RootModule tag K)) := by
-  unfold weylWordOperator
-  have h := map_list_prod (Units.coeHom (Module.End K (RootModule tag K)))
-    ((word.map fun i => weylElt tag K i 1).reverse)
-  simp only [Units.coeHom_apply, List.map_reverse, List.map_map] at h
-  rw [h]
-  rfl
-
-theorem burnsideF4gF4Two_rootSubgroup_le_absoluteRoot {α : Fin tag.rank → ℤ} (hα : IsRoot tag α) :
-    rootSubgroup tag K α ≤ absoluteRoot tag K α := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨c, rfl⟩
-  refine Subgroup.subset_closure ⟨(pinnedData tag α).2.2 • c, (pinnedData tag α).1,
-    (pinnedData tag α).2.1.map tag.idx, pinnedWeyl tag K α, ?_, ?_, ?_⟩
-  · rw [List.foldl_map]
-    exact foldl_reflect_pinnedData hα
-  · rw [burnsideF4gF4Two_weylWordOperator_eq]
-    congr 1
-    unfold pinnedWeyl
-    rw [List.map_map]
-    rfl
-  · rfl
-
-theorem burnsideF4gF4Two_absoluteTorus_eq : absoluteTorus tag K = torusGroup tag K := by
-  unfold absoluteTorus torusGroup
-  congr 1
-  ext e
-  constructor
-  · rintro ⟨i, p, h⟩
-    exact ⟨(i, p), (Units.ext h).symm⟩
-  · rintro ⟨⟨i, p⟩, rfl⟩
-    exact ⟨i, p, rfl⟩
-
-theorem burnsideF4gF4Two_relativeWeyl_eq (word : List (Fin tag.rank)) :
-    relativeWeyl tag K word =
-      Subgroup.zpowers ((word.map fun i => weylElt tag K i 1).reverse.prod) := by
-  unfold relativeWeyl
-  rw [Subgroup.zpowers_eq_closure]
-  congr 1
-  ext e
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  rw [burnsideF4gF4Two_weylWordOperator_eq]
-  exact ⟨fun h => Units.ext h, fun h => h ▸ rfl⟩
-
 theorem burnsideF4gF4Two_comm_zero_three :
     weylElt Tag.F4 K 3 1 * weylElt Tag.F4 K 0 1 = weylElt Tag.F4 K 0 1 * weylElt Tag.F4 K 3 1 := by
   have h := prod_alternatingWord_weylElt Tag.F4 K (0 : Fin Tag.F4.rank) 3
@@ -8615,36 +7862,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.ASVolI.ChF.ExceptionalRoots
 
 variable
     {tag : Tag} {K : Type} [Field K]
-
-theorem burnsideF4gF4Two_absoluteRoot_le {α : Fin tag.rank → ℤ} (_hα : IsRoot tag α) :
-    absoluteRoot tag K α ≤ rootSubgroup tag K α := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro e ⟨c, seed, word, actor, hfold, hact, he⟩
-  have hactor : actor = (word.map fun i => weylElt tag K i 1).reverse.prod :=
-    Units.ext (hact.trans (burnsideF4gF4Two_weylWordOperator_eq word))
-  have he' : e = actor * xUnit tag K seed c * actor⁻¹ := Units.ext he
-  have h1 : xUnit tag K seed c ∈ rootSubgroup tag K (Pi.single seed 1) := by
-    rw [← pinnedX_single]
-    exact Subgroup.subset_closure ⟨c, rfl⟩
-  have h2 := map_conj_prod_weylElt_rootSubgroup K word.reverse (isRoot_single tag seed)
-  rw [wordProd_reverse_smul, hfold] at h2
-  have h3 : e ∈ (rootSubgroup tag K (Pi.single seed 1)).map
-      (MulAut.conj (word.reverse.map fun i => weylElt tag K i 1).prod).toMonoidHom := by
-    refine ⟨xUnit tag K seed c, h1, ?_⟩
-    rw [he', hactor, List.map_reverse]
-    rfl
-  rw [h2] at h3
-  exact h3
-
-theorem burnsideF4gF4Two_absoluteRoot_eq {α : Fin tag.rank → ℤ} (hα : IsRoot tag α) :
-    absoluteRoot tag K α = rootSubgroup tag K α :=
-  le_antisymm (burnsideF4gF4Two_absoluteRoot_le hα) (burnsideF4gF4Two_rootSubgroup_le_absoluteRoot hα)
-
-theorem burnsideF4gF4Two_absoluteBorel_eq : absoluteBorel tag K = borelGroup tag K := by
-  unfold absoluteBorel borelGroup absolutePositive posUnipotent rootSpan
-  rw [sup_comm, burnsideF4gF4Two_absoluteTorus_eq]
-  congr 1
-  exact iSup_congr fun α => iSup_congr fun hα => burnsideF4gF4Two_absoluteRoot_eq hα.1
 
 end WeylTransport
 
@@ -8704,22 +7921,6 @@ section BN
 
 open CFSG.GH74.BNPair CFSG.Quasithin.H13.F431.BN
 
-theorem burnsideF4gF4Two_P_eq_sup {X : Type} [Group X] {n : ℕ} (D : RankTwoSystem X n) (i : Bool)
-    {m : X} (hm : m ∈ D.N)
-    (hw : ((⟨m, hm⟩ : D.N) : WeylGroup D.B D.N) = gen D.w₁ D.w₂ i) :
-    P D i = D.B ⊔ Subgroup.zpowers m := by
-  apply le_antisymm
-  · intro x hx
-    rcases (mem_P_iff D).1 hx with hB | hd
-    · exact Subgroup.mem_sup_left hB
-    · obtain ⟨b, hb, b', hb', rfl⟩ := (mem_dc_of_lift hw).1 hd
-      exact mul_mem (mul_mem (Subgroup.mem_sup_left hb)
-        (Subgroup.mem_sup_right (Subgroup.mem_zpowers m))) (Subgroup.mem_sup_left hb')
-  · refine sup_le (B_le_P D i) ?_
-    rw [Subgroup.zpowers_le]
-    exact (mem_P_iff D).2 (Or.inr ((mem_dc_of_lift hw).2
-      ⟨1, D.B.one_mem, 1, D.B.one_mem, by simp⟩))
-
 end BN
 
 section Main
@@ -8730,61 +7931,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.ASVolI.ChF.ExceptionalRoots
 
 variable
   {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
-
-theorem burnsideF4gF4Two_reeGroup_eq : reeGroup K a = F4.reeGamma K a :=
-  (reeGamma_eq_reeFixedGroup (t := F4) (K := K) (a := a)).symm
-
-theorem burnsideF4gF4Two_reeBorel_eq : reeBorel K a = F4.reeFixedBorel K a := by
-  unfold ChF.ExceptionalRoots.reeBorel
-  rw [burnsideF4gF4Two_absoluteBorel_eq, burnsideF4gF4Two_reeGroup_eq]
-  exact inf_comm _ _
-
-theorem burnsideF4gF4Two_reeParabolic_one :
-    ChF.ExceptionalRoots.reeParabolic K a 1 =
-      F4.reeFixedBorel K a ⊔ Subgroup.zpowers (weylTwo K) := by
-  unfold ChF.ExceptionalRoots.reeParabolic
-  rw [burnsideF4gF4Two_reeBorel_eq]
-  have h1 : (if (1 : Fin 2) = 0 then [0, 3] else [1, 2, 1, 2] : List (Fin Tag.F4.rank)) =
-      [1, 2, 1, 2] := by decide
-  rw [h1, burnsideF4gF4Two_relativeWeyl_eq, burnsideF4gF4Two_wordUnit_one]
-  congr 1
-  refine inf_eq_right.2 ?_
-  refine Subgroup.zpowers_le.2 ?_
-  have h : weylTwo K ∈ F4.reeGamma K a := (octR1 K a).2
-  rw [burnsideF4gF4Two_reeGroup_eq]
-  exact h
-
-theorem burnsideF4gF4Two_reeParabolic_zero :
-    ChF.ExceptionalRoots.reeParabolic K a 0 =
-      F4.reeFixedBorel K a ⊔ Subgroup.zpowers (weylOne K) := by
-  unfold ChF.ExceptionalRoots.reeParabolic
-  rw [burnsideF4gF4Two_reeBorel_eq]
-  have h1 : (if (0 : Fin 2) = 0 then [0, 3] else [1, 2, 1, 2] : List (Fin Tag.F4.rank)) =
-      [0, 3] := by decide
-  rw [h1, burnsideF4gF4Two_relativeWeyl_eq, burnsideF4gF4Two_wordUnit_zero]
-  congr 1
-  refine inf_eq_right.2 ?_
-  refine Subgroup.zpowers_le.2 ?_
-  have h : weylOne K ∈ F4.reeGamma K a := (octR2 K a).2
-  rw [burnsideF4gF4Two_reeGroup_eq]
-  exact h
-
-open CFSG.GH74.BNPair CFSG.Quasithin.H13.F431.BN in
-theorem burnsideF4gF4Two_mem_sup_iff (y : Gm K a) (r : Gm K a) :
-    y ∈ (octH K a ⊔ Ug K a) ⊔ Subgroup.zpowers r ↔
-      (y : ModGL F4.tag K) ∈ F4.reeFixedBorel K a ⊔ Subgroup.zpowers (r : ModGL F4.tag K) := by
-  have hB : (octH K a ⊔ Ug K a).map (F4.reeGamma K a).subtype = F4.reeFixedBorel K a := by
-    rw [sup_octH_Ug]
-    exact Subgroup.map_subgroupOf_eq_of_le reeFixedBorel_le_reeGamma
-  rw [← Subgroup.mem_map_iff_mem (F4.reeGamma K a).subtype_injective, Subgroup.map_sup, hB,
-    MonoidHom.map_zpowers]
-  rfl
-
-theorem burnsideF4gF4Two_exists_quotEquiv {G : Type} [Group G] (hz : Subgroup.center G = ⊥) :
-    ∃ e : G ≃* (G ⧸ Subgroup.center G), ∀ x : G, e x = (x : G ⧸ Subgroup.center G) := by
-  refine ⟨MulEquiv.ofBijective (QuotientGroup.mk' (Subgroup.center G))
-    ⟨(MonoidHom.ker_eq_bot_iff _).1 (by rw [QuotientGroup.ker_mk', hz]),
-      QuotientGroup.mk'_surjective _⟩, fun x => rfl⟩
 
 end Main
 
@@ -8810,74 +7956,6 @@ open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.
 theorem burnsideF4gF4Two_quotEquiv_mk {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
     (H : Subgroup G) (H' : Subgroup G') (h : H.map e.toMonoidHom = H') (g : G) :
     burnsideF4gF4Two_quotEquiv e H H' h (g : G ⧸ H) = ((e g : G') : G' ⧸ H') := rfl
-
-theorem burnsideF4gF4Two_cosetGeom_iso {G G' : Type*} [Group G] [Group G'] (θ : G ≃* G')
-    {G₀ G₁ G₂ : Subgroup G} {G₀' G₁' G₂' : Subgroup G'}
-    (h0 : G₀.map θ.toMonoidHom = G₀') (h1 : G₁.map θ.toMonoidHom = G₁')
-    (h2 : G₂.map θ.toMonoidHom = G₂') :
-    Nonempty (CosetGeom.graph G₀ G₁ G₂ ≃g CosetGeom.graph G₀' G₁' G₂') := by
-  let θ0 : ↥G₀ ≃* ↥G₀' := (θ.subgroupMap G₀).trans (MulEquiv.subgroupCongr h0)
-  have hθ0 : ∀ g : ↥G₀, ((θ0 g : ↥G₀') : G') = θ (g : G) := fun g => rfl
-  have key : ∀ (K : Subgroup G) (K' : Subgroup G'), K.map θ.toMonoidHom = K' →
-      (K.subgroupOf G₀).map θ0.toMonoidHom = K'.subgroupOf G₀' := by
-    intro K K' hK
-    ext y
-    rw [Subgroup.mem_map, Subgroup.mem_subgroupOf]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      have hx' : (x : G) ∈ K := Subgroup.mem_subgroupOf.mp hx
-      rw [← hK]
-      exact ⟨(x : G), hx', hθ0 x⟩
-    · intro hy
-      rw [← hK] at hy
-      obtain ⟨x, hx, hxy⟩ := hy
-      have hyG : (y : G') ∈ G₀.map θ.toMonoidHom := by rw [h0]; exact y.2
-      obtain ⟨x', hx', hx'y⟩ := hyG
-      have hxx' : x' = x := θ.injective (hx'y.trans hxy.symm)
-      have hxG₀ : x ∈ G₀ := hxx' ▸ hx'
-      exact ⟨⟨x, hxG₀⟩, Subgroup.mem_subgroupOf.mpr hx, Subtype.ext ((hθ0 ⟨x, hxG₀⟩).trans hxy)⟩
-  have m1 := key G₁ G₁' h1
-  have m2 := key G₂ G₂' h2
-  let e1 := burnsideF4gF4Two_quotEquiv θ0 (G₁.subgroupOf G₀) (G₁'.subgroupOf G₀') m1
-  let e2 := burnsideF4gF4Two_quotEquiv θ0 (G₂.subgroupOf G₀) (G₂'.subgroupOf G₀') m2
-  have step1 : ∀ (x : ↥G₀ ⧸ G₁.subgroupOf G₀) (y : ↥G₀ ⧸ G₂.subgroupOf G₀),
-      (∃ g' : ↥G₀', (g' : ↥G₀' ⧸ G₁'.subgroupOf G₀') = e1 x ∧
-        (g' : ↥G₀' ⧸ G₂'.subgroupOf G₀') = e2 y) ↔
-      ∃ g : ↥G₀, (g : ↥G₀ ⧸ G₁.subgroupOf G₀) = x ∧ (g : ↥G₀ ⧸ G₂.subgroupOf G₀) = y := by
-    intro x y
-    constructor
-    · rintro ⟨g', hg1, hg2⟩
-      refine ⟨θ0.symm g', ?_, ?_⟩
-      · apply e1.injective
-        rw [burnsideF4gF4Two_quotEquiv_mk, MulEquiv.apply_symm_apply]
-        exact hg1
-      · apply e2.injective
-        rw [burnsideF4gF4Two_quotEquiv_mk, MulEquiv.apply_symm_apply]
-        exact hg2
-    · rintro ⟨g, hg1, hg2⟩
-      refine ⟨θ0 g, ?_, ?_⟩
-      · rw [← hg1]; rfl
-      · rw [← hg2]; rfl
-  refine ⟨{ toEquiv := Equiv.sumCongr e1 e2, map_rel_iff' := ?_ }⟩
-  intro a b
-  rcases a with x | y <;> rcases b with x' | y'
-  · exact iff_of_false CosetGeom.not_adj_inl_inl CosetGeom.not_adj_inl_inl
-  · show (CosetGeom.graph G₀' G₁' G₂').Adj (Sum.inl (e1 x)) (Sum.inr (e2 y')) ↔
-      (CosetGeom.graph G₀ G₁ G₂).Adj (Sum.inl x) (Sum.inr y')
-    rw [CosetGeom.adj_inl_inr, CosetGeom.adj_inl_inr]
-    exact step1 x y'
-  · show (CosetGeom.graph G₀' G₁' G₂').Adj (Sum.inr (e2 y)) (Sum.inl (e1 x')) ↔
-      (CosetGeom.graph G₀ G₁ G₂).Adj (Sum.inr y) (Sum.inl x')
-    rw [CosetGeom.adj_inr_inl, CosetGeom.adj_inr_inl]
-    exact step1 x' y
-  · exact iff_of_false CosetGeom.not_adj_inr_inr CosetGeom.not_adj_inr_inr
-
-theorem burnsideF4gF4Two_completion_graph_iso {α α' : RankTwoAmalgam.{0}} {Y Y' : Type} [Group Y]
-    [Group Y'] (c : α.Completion Y) (c' : α'.Completion Y') (θ : Y ≃* Y')
-    (h1 : c.φ1.range.map θ.toMonoidHom = c'.φ1.range)
-    (h2 : c.φ2.range.map θ.toMonoidHom = c'.φ2.range) :
-    Nonempty (c.graph ≃g c'.graph) :=
-  burnsideF4gF4Two_cosetGeom_iso θ (by rw [Subgroup.map_sup, h1, h2]) h1 h2
 
 end GraphIso
 
@@ -8947,7 +8025,7 @@ theorem burnsideF4gF4Two_polygon_of_equiv {E : Type} [Group E] {M₁ M₂ : Subg
       refine ⟨θ.symm z, ?_, by simp⟩
       refine (burnsideF4gF4Two_mem_range_φ2 M₁ M₂ (M₁ ⊔ M₂) rfl _).2 ((h2 (θ.symm z)).2 ?_)
       simpa using (burnsideF4gF4Two_mem_range_φ2 A B (A ⊔ B) rfl z).1 hz
-  obtain ⟨φ⟩ := burnsideF4gF4Two_completion_graph_iso (ChF.incl M₁ M₂) (RuType.subCompletion A B)
+  obtain ⟨φ⟩ := burnsideF4g_completion_graph_iso (ChF.incl M₁ M₂) (RuType.subCompletion A B)
     θ hr1 hr2
   exact IsGenPolygon.of_iso φ hpoly
 
@@ -8983,7 +8061,7 @@ theorem burnsideF4gF4Two_polygon_of_equiv_swap {E : Type} [Group E] {M₁ M₂ :
       (RuType.subCompletion A B).φ1.range ⊔ (RuType.subCompletion A B).φ2.range := by
     rw [Subgroup.map_sup, hr1, hr2]
     exact sup_comm _ _
-  obtain ⟨φ⟩ := burnsideF4gF4Two_cosetGeom_iso θ h0 hr1 hr2
+  obtain ⟨φ⟩ := burnsideF4g_cosetGeom_iso θ h0 hr1 hr2
   obtain ⟨ψ⟩ := burnsideF4gF4Two_cosetGeom_swap ((RuType.subCompletion A B).φ1.range ⊔
     (RuType.subCompletion A B).φ2.range) (RuType.subCompletion A B).φ2.range
     (RuType.subCompletion A B).φ1.range
@@ -9000,14 +8078,9 @@ variable
   {K : Type} [Field K] [Finite K] [CharP K F4.prime]
 
 omit [Finite K] [CharP K F4.prime] in
-theorem burnsideF4gF4Two_units_subsingleton (hK : Nat.card K = 2) : Subsingleton Kˣ := by
-  have h2 : Nat.card Kˣ = 1 := by rw [Nat.card_units, hK]
-  exact (Nat.card_eq_one_iff_unique.1 h2).1
-
-omit [Finite K] [CharP K F4.prime] in
 theorem burnsideF4gF4Two_torusGroup_eq_bot (hK : Nat.card K = 2) {τ : Tag} :
     torusGroup τ K = ⊥ := by
-  have := burnsideF4gF4Two_units_subsingleton hK
+  have := subsingleton_units_of_natCard_eq_two hK
   rw [eq_bot_iff, torusGroup, Subgroup.closure_le]
   rintro _ ⟨⟨i, u⟩, rfl⟩
   rw [Subsingleton.elim u 1]
@@ -9108,22 +8181,22 @@ theorem burnsideF4gF4Two_mem_P₁_iff (hK : Nat.card K = 2) (y : Gm K 0) :
       (y : ModGL F4.tag K) ∈ ChF.ExceptionalRoots.reeParabolic K 0 1 := by
   have hK' : Nat.card K = 2 ^ (2 * 0 + 1) := by simpa using hK
   have hm : octR1 K 0 ∈ (burnsideF4gF4Two_system hK).N := (octRGD2 hK').r₁_mem_N
-  rw [burnsideF4gF4Two_reeParabolic_one]
-  have hP := burnsideF4gF4Two_P_eq_sup (burnsideF4gF4Two_system hK) true (m := octR1 K 0) hm rfl
+  rw [burnsideF4gF4_reeParabolic_one]
+  have hP := burnsideF4h_ree_P_eq_sup (burnsideF4gF4Two_system hK) true (m := octR1 K 0) hm rfl
   show y ∈ CFSG.Quasithin.H13.F431.BN.P (burnsideF4gF4Two_system hK) true ↔ _
   rw [hP]
-  exact burnsideF4gF4Two_mem_sup_iff y (octR1 K 0)
+  exact burnsideF4h_ree_mem_sup_iff y (octR1 K 0)
 
 theorem burnsideF4gF4Two_mem_P₂_iff (hK : Nat.card K = 2) (y : Gm K 0) :
     y ∈ (burnsideF4gF4Two_system hK).P₂ ↔
       (y : ModGL F4.tag K) ∈ ChF.ExceptionalRoots.reeParabolic K 0 0 := by
   have hK' : Nat.card K = 2 ^ (2 * 0 + 1) := by simpa using hK
   have hm : octR2 K 0 ∈ (burnsideF4gF4Two_system hK).N := (octRGD2 hK').r₂_mem_N
-  rw [burnsideF4gF4Two_reeParabolic_zero]
-  have hP := burnsideF4gF4Two_P_eq_sup (burnsideF4gF4Two_system hK) false (m := octR2 K 0) hm rfl
+  rw [burnsideF4gF4_reeParabolic_zero]
+  have hP := burnsideF4h_ree_P_eq_sup (burnsideF4gF4Two_system hK) false (m := octR2 K 0) hm rfl
   show y ∈ CFSG.Quasithin.H13.F431.BN.P (burnsideF4gF4Two_system hK) false ↔ _
   rw [hP]
-  exact burnsideF4gF4Two_mem_sup_iff y (octR2 K 0)
+  exact burnsideF4h_ree_mem_sup_iff y (octR2 K 0)
 
 theorem burnsideF4gF4Two_yamPair (hK : Nat.card K = 2) :
     CFSG.Quasithin.IsYAmalgamPair (Ug K 0) (burnsideF4gF4Two_system hK).P₁
@@ -9188,47 +8261,6 @@ section Perfect
 open CFSG.Open CFSG.Quasithin CFSG.Sporadic.Schreier.Tits
 
 
-theorem burnsideF4gF4Two_Dm_perfect :
-    ⁅titsD.subgroupOf twoF4M, titsD.subgroupOf twoF4M⁆ = titsD.subgroupOf twoF4M := by
-  apply Subgroup.map_injective twoF4M.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le titsD_le_twoF4M]
-  exact titsD_commutator
-
-theorem burnsideF4gF4Two_Dm_eq_commutator :
-    titsD.subgroupOf twoF4M = ⁅(⊤ : Subgroup ↥twoF4M), (⊤ : Subgroup ↥twoF4M)⁆ := by
-  apply le_antisymm
-  · calc titsD.subgroupOf twoF4M = ⁅titsD.subgroupOf twoF4M, titsD.subgroupOf twoF4M⁆ :=
-          burnsideF4gF4Two_Dm_perfect.symm
-      _ ≤ ⁅(⊤ : Subgroup ↥twoF4M), (⊤ : Subgroup ↥twoF4M)⁆ :=
-          Subgroup.commutator_mono le_top le_top
-  · have : (titsD.subgroupOf twoF4M).Normal := twoF4D_normal
-    have hc2 : Nat.card (↥twoF4M ⧸ titsD.subgroupOf twoF4M) = 2 := by
-      rw [← Subgroup.index_eq_card, index_titsD_twoF4M]
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hcyc : IsCyclic (↥twoF4M ⧸ titsD.subgroupOf twoF4M) := isCyclic_of_prime_card hc2
-    have hcomm : commutator ↥twoF4M ≤ titsD.subgroupOf twoF4M := by
-      rw [← Subgroup.Normal.quotient_commutative_iff_commutator_le]
-      exact ⟨⟨fun a b => hcyc.commGroup.mul_comm a b⟩⟩
-    exact hcomm
-
-theorem burnsideF4gF4Two_commutator_equiv {M' : Type} [Group M'] (Γ : Subgroup M')
-    (Φ' : ↥Γ ≃* ↥twoF4M) :
-    ∃ Θ : ↥⁅Γ, Γ⁆ ≃* ↥titsD, ∀ x : ↥⁅Γ, Γ⁆,
-      ((Θ x : ↥titsD) : Equiv.Perm (Fin 1755)) =
-        ((Φ' ⟨x, Subgroup.commutator_le_self Γ x.2⟩ : ↥twoF4M) : Equiv.Perm (Fin 1755)) := by
-  have hle : ⁅Γ, Γ⁆ ≤ Γ := Subgroup.commutator_le_self Γ
-  have h1 : (⁅(⊤ : Subgroup ↥Γ), (⊤ : Subgroup ↥Γ)⁆).map Γ.subtype = ⁅Γ, Γ⁆ := by
-    rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hCg : (⁅Γ, Γ⁆).subgroupOf Γ = ⁅(⊤ : Subgroup ↥Γ), (⊤ : Subgroup ↥Γ)⁆ := by
-    rw [← h1]
-    exact Subgroup.comap_map_eq_self_of_injective Γ.subtype_injective _
-  have hCD : ((⁅Γ, Γ⁆).subgroupOf Γ).map Φ'.toMonoidHom = titsD.subgroupOf twoF4M := by
-    rw [hCg, Subgroup.map_commutator, Subgroup.map_top_of_surjective _ Φ'.surjective,
-      ← burnsideF4gF4Two_Dm_eq_commutator]
-  exact ⟨(Subgroup.subgroupOfEquivOfLe hle).symm.trans ((Φ'.subgroupMap _).trans
-    ((MulEquiv.subgroupCongr hCD).trans (Subgroup.subgroupOfEquivOfLe titsD_le_twoF4M))),
-    fun x => rfl⟩
-
 end Perfect
 
 section Restrict
@@ -9251,7 +8283,7 @@ open CFSG.Open CFSG.Quasithin CFSG.Sporadic.Schreier.Tits
 theorem burnsideF4gF4Two_complete (α : MulAut ↥twoF4M) :
     ∃ m : ↥twoF4M, ∀ x : ↥twoF4M, α x = m * x * m⁻¹ := by
   have hchar : (titsD.subgroupOf twoF4M).Characteristic := by
-    rw [burnsideF4gF4Two_Dm_eq_commutator]
+    rw [burnsideF4h_tits_Dm_eq_commutator]
     infer_instance
   have : (titsD.subgroupOf twoF4M).Normal := twoF4D_normal
   let e0 : ↥(titsD.subgroupOf twoF4M) ≃* ↥titsD := Subgroup.subgroupOfEquivOfLe titsD_le_twoF4M
@@ -9324,34 +8356,6 @@ section Charts
 
 open CFSG.ASVolI.ChF CFSG.ASVolI.ChF.ExceptionalRoots
 
-theorem burnsideF4gF4Two_chart_F4tw {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
-    (h : HypF_4_4g .F4tw 2 f Gp M₁ M₂) :
-    ∃ (exponent : ℕ) (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K 2),
-      ReeScope K exponent ∧ f = 2 * exponent + 1 ∧
-      ∃ marking : (reeGroup K exponent ⧸ Subgroup.center (reeGroup K exponent)) ≃* ↥Gp,
-        M₁.subgroupOf Gp = (centralImage (reeGroup K exponent)
-          (reeParabolic K exponent 1)).map marking.toMonoidHom ∧
-        M₂.subgroupOf Gp = (centralImage (reeGroup K exponent)
-          (reeParabolic K exponent 0)).map marking.toMonoidHom := by
-  obtain ⟨chart, -, hpts, hlines⟩ := h.lie_amalgam
-  rcases chart.coordinates with
-    ⟨c', hk, marking, h1, h2, h3, h4, h5⟩ | ⟨hk, -⟩ | ⟨hk, -⟩ | ⟨hk, -⟩ |
-    ⟨-, exponent, K, fK, finK, charK, scope, ⟨hk, hd, marking, h1, h2, h3, h4, h5⟩ | ⟨hk, -⟩⟩
-  · exact absurd hk (by cases c' <;> decide)
-  · exact absurd hk (by decide)
-  · exact absurd hk (by decide)
-  · exact absurd hk (by decide)
-  · refine ⟨exponent, K, fK, finK, charK, scope, hd, marking, ?_, ?_⟩
-    · have : Gp ⊓ M₁ = ((centralImage (reeGroup K exponent)
-          (reeParabolic K exponent 1)).map marking.toMonoidHom).map Gp.subtype := hpts.trans h2
-      rw [← Subgroup.inf_subgroupOf_left M₁ Gp, this]
-      exact Subgroup.comap_map_eq_self_of_injective Gp.subtype_injective _
-    · have : Gp ⊓ M₂ = ((centralImage (reeGroup K exponent)
-          (reeParabolic K exponent 0)).map marking.toMonoidHom).map Gp.subtype := hlines.trans h3
-      rw [← Subgroup.inf_subgroupOf_left M₂ Gp, this]
-      exact Subgroup.comap_map_eq_self_of_injective Gp.subtype_injective _
-  · exact absurd hk (by decide)
-
 theorem burnsideF4gF4Two_chart_tits {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (h : HypF_4_4g .Tits 2 f Gp M₁ M₂) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K 2), ReeScope K 0 ∧
@@ -9389,29 +8393,6 @@ section Quotient
 open CFSG.Blueprint CFSG.ASVolI.ChF.ExceptionalRoots
 
 variable {M : Type} [Group M]
-
-theorem burnsideF4gF4Two_exists_derivedEquiv (Γ C : Subgroup M) (hD : ⁅Γ, Γ⁆ = C)
-    (hZ : Subgroup.center ↥C = ⊥) :
-    ∃ e : DerivedCentralQuotient Γ ≃* ↥C,
-      ∀ x : ↥⁅Γ, Γ⁆, ((e (QuotientGroup.mk x) : ↥C) : M) = (x : M) := by
-  subst hD
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot, fun x => rfl⟩
-
-theorem burnsideF4gF4Two_map_derivedImage (Γ C P : Subgroup M) (hD : ⁅Γ, Γ⁆ = C)
-    (e : DerivedCentralQuotient Γ ≃* ↥C)
-    (he : ∀ x : ↥⁅Γ, Γ⁆, ((e (QuotientGroup.mk x) : ↥C) : M) = (x : M)) :
-    (derivedImage Γ P).map e.toMonoidHom = P.subgroupOf C := by
-  ext y
-  constructor
-  · rintro ⟨q, ⟨x, hx, rfl⟩, rfl⟩
-    rw [Subgroup.mem_subgroupOf]
-    have hxP : (x : M) ∈ P := hx
-    exact (he x).symm ▸ hxP
-  · intro hy
-    have hyP : (y : M) ∈ P := hy
-    have hyD : (y : M) ∈ ⁅Γ, Γ⁆ := hD ▸ y.2
-    refine ⟨QuotientGroup.mk ⟨(y : M), hyD⟩, ⟨⟨(y : M), hyD⟩, hyP, rfl⟩, ?_⟩
-    exact Subtype.ext (he ⟨(y : M), hyD⟩)
 
 end Quotient
 
@@ -9455,7 +8436,7 @@ theorem burnsideF4gF4Two_polygon {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E
     CFSG.Quasithin.IsGenPolygon (CFSG.ASVolI.ChF.incl M₁ M₂).graph
       CFSG.ASVolI.ChF.GLKind.F4tw.m := by
   have := hyp.normal
-  obtain ⟨a, K, fK, finK, charK, hscope, hfa, marking, h1, h2⟩ := burnsideF4gF4Two_chart_F4tw hyp
+  obtain ⟨a, K, fK, finK, charK, hscope, hfa, marking, h1, h2⟩ := burnsideF4g_chart_F4tw hyp
   have ha : a = 0 := by omega
   subst ha
   let := fK
@@ -9465,10 +8446,10 @@ theorem burnsideF4gF4Two_polygon {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E
   have hK : Nat.card K = 2 := by simpa using hK'
   have hcen : Subgroup.center ↥(reeGroup K 0) = ⊥ := by
     have := large_Ree_fixed_group_center_trivial 0 K hK'
-    rwa [burnsideF4gF4Two_reeGroup_eq]
-  obtain ⟨q, hq⟩ := burnsideF4gF4Two_exists_quotEquiv hcen
+    rwa [burnsideF4h_ree_reeGroup_eq]
+  obtain ⟨q, hq⟩ := burnsideF4h_ree_exists_quotEquiv hcen
   obtain ⟨Φ, hΦ⟩ := burnsideF4gF4Two_key hK
-  let e1 : ↥(reeGroup K 0) ≃* Gm K 0 := MulEquiv.subgroupCongr burnsideF4gF4Two_reeGroup_eq
+  let e1 : ↥(reeGroup K 0) ≃* Gm K 0 := MulEquiv.subgroupCongr burnsideF4h_ree_reeGroup_eq
   let Ψ0 : ↥(reeGroup K 0) ≃* ↥Gp := q.trans marking
   let Ψ : ↥Gp ≃* ↥twoF4M := Ψ0.symm.trans (e1.trans Φ)
   have hGp : Gp = ⊤ := burnsideF4gF4Two_eq_top hyp.centralizer_trivial Ψ
@@ -9529,14 +8510,14 @@ theorem burnsideF4gF4Two_polygon_tits {E : Type} [Group E] {Gp M₁ M₂ : Subgr
   have hK' : Nat.card K = 2 ^ (2 * 0 + 1) := hscope
   have hK : Nat.card K = 2 := by simpa using hK'
   obtain ⟨Φ, hΦ⟩ := burnsideF4gF4Two_key hK
-  let e1 : ↥(reeGroup K 0) ≃* Gm K 0 := MulEquiv.subgroupCongr burnsideF4gF4Two_reeGroup_eq
+  let e1 : ↥(reeGroup K 0) ≃* Gm K 0 := MulEquiv.subgroupCongr burnsideF4h_ree_reeGroup_eq
   let Φ' : ↥(reeGroup K 0) ≃* ↥twoF4M := e1.trans Φ
   obtain ⟨Θ, hΘ⟩ := burnsideF4gF4Two_commutator_equiv (reeGroup K 0) Φ'
   have hZ : Subgroup.center ↥⁅reeGroup K 0, reeGroup K 0⁆ = ⊥ := by
     have h := CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv Θ
     rw [titsD_center] at h
     exact (Subgroup.map_eq_bot_iff_of_injective _ Θ.injective).1 h
-  obtain ⟨eC, heC⟩ := burnsideF4gF4Two_exists_derivedEquiv (reeGroup K 0)
+  obtain ⟨eC, heC⟩ := burnsideF4h_tits_exists_derivedEquiv (reeGroup K 0)
     ⁅reeGroup K 0, reeGroup K 0⁆ rfl hZ
   let Ψ : ↥Gp ≃* ↥titsD := marking.symm.trans (eC.trans Θ)
   have hsup : M₁ ⊔ M₂ = Gp := hyp4.gen.trans hGp.symm
@@ -9549,7 +8530,7 @@ theorem burnsideF4gF4Two_polygon_tits {E : Type} [Group E] {Gp M₁ M₂ : Subgr
         (((eC (marking.symm y) : ↥⁅reeGroup K 0, reeGroup K 0⁆) : ModGL Tag.F4 K) ∈ P) := by
     intro M P hMP y
     have hy : (y : E) ∈ M ↔ y ∈ M.subgroupOf Gp := Iff.rfl
-    have h3 := burnsideF4gF4Two_map_derivedImage (reeGroup K 0) ⁅reeGroup K 0, reeGroup K 0⁆ P rfl
+    have h3 := burnsideF4h_tri_map_derivedImage (reeGroup K 0) ⁅reeGroup K 0, reeGroup K 0⁆ P rfl
       eC heC
     have h4 : ∀ z : DerivedCentralQuotient (reeGroup K 0),
         z ∈ derivedImage (reeGroup K 0) P ↔ ((eC z : ↥⁅reeGroup K 0, reeGroup K 0⁆) : ModGL Tag.F4 K) ∈ P := by
@@ -9693,53 +8674,6 @@ set_option linter.unusedSectionVars false
 variable {tag : Tag} {K : Type}
   [Field K]
 
-theorem burnsideF4gF4Inv_weylWordOperator_eq (word : List (Fin tag.rank)) :
-    weylWordOperator tag K word =
-      ((((word.map fun i => weylElt tag K i 1).reverse).prod : (Module.End K (RootModule tag K))ˣ) :
-        Module.End K (RootModule tag K)) := by
-  unfold weylWordOperator
-  have h := map_list_prod (Units.coeHom (Module.End K (RootModule tag K)))
-    ((word.map fun i => weylElt tag K i 1).reverse)
-  simp only [Units.coeHom_apply, List.map_reverse, List.map_map] at h
-  rw [h]
-  rfl
-
-theorem burnsideF4gF4Inv_rootSubgroup_le_absoluteRoot {α : Fin tag.rank → ℤ} (hα : IsRoot tag α) :
-    rootSubgroup tag K α ≤ absoluteRoot tag K α := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨c, rfl⟩
-  refine Subgroup.subset_closure ⟨(pinnedData tag α).2.2 • c, (pinnedData tag α).1,
-    (pinnedData tag α).2.1.map tag.idx, pinnedWeyl tag K α, ?_, ?_, ?_⟩
-  · rw [List.foldl_map]
-    exact foldl_reflect_pinnedData hα
-  · rw [burnsideF4gF4Inv_weylWordOperator_eq]
-    congr 1
-    unfold pinnedWeyl
-    rw [List.map_map]
-    rfl
-  · rfl
-
-theorem burnsideF4gF4Inv_absoluteTorus_eq : absoluteTorus tag K = torusGroup tag K := by
-  unfold absoluteTorus torusGroup
-  congr 1
-  ext e
-  constructor
-  · rintro ⟨i, p, h⟩
-    exact ⟨(i, p), (Units.ext h).symm⟩
-  · rintro ⟨⟨i, p⟩, rfl⟩
-    exact ⟨i, p, rfl⟩
-
-theorem burnsideF4gF4Inv_relativeWeyl_eq (word : List (Fin tag.rank)) :
-    relativeWeyl tag K word =
-      Subgroup.zpowers ((word.map fun i => weylElt tag K i 1).reverse.prod) := by
-  unfold relativeWeyl
-  rw [Subgroup.zpowers_eq_closure]
-  congr 1
-  ext e
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  rw [burnsideF4gF4Inv_weylWordOperator_eq]
-  exact ⟨fun h => Units.ext h, fun h => h ▸ rfl⟩
-
 theorem burnsideF4gF4Inv_comm_zero_three :
     weylElt Tag.F4 K 3 1 * weylElt Tag.F4 K 0 1 = weylElt Tag.F4 K 0 1 * weylElt Tag.F4 K 3 1 := by
   have h := prod_alternatingWord_weylElt Tag.F4 K (0 : Fin Tag.F4.rank) 3
@@ -9757,12 +8691,6 @@ theorem burnsideF4gF4Inv_braid_one_two :
   simp [TauCeti.coxeterOrder_two, CoxeterSystem.alternatingWord] at h
   simpa only [mul_assoc] using h.symm
 
-theorem burnsideF4gF4Inv_wordUnit_append (w₁ w₂ : List (Fin tag.rank)) :
-    ((w₁ ++ w₂).map fun i => weylElt tag K i 1).reverse.prod =
-      (w₂.map fun i => weylElt tag K i 1).reverse.prod *
-        (w₁.map fun i => weylElt tag K i 1).reverse.prod := by
-  simp [List.map_append, List.reverse_append, List.prod_append]
-
 end WeylBasic
 
 section WeylTransport
@@ -9774,36 +8702,6 @@ set_option linter.unusedSectionVars false
 
 variable
     {tag : Tag} {K : Type} [Field K]
-
-theorem burnsideF4gF4Inv_absoluteRoot_le {α : Fin tag.rank → ℤ} (_hα : IsRoot tag α) :
-    absoluteRoot tag K α ≤ rootSubgroup tag K α := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro e ⟨c, seed, word, actor, hfold, hact, he⟩
-  have hactor : actor = (word.map fun i => weylElt tag K i 1).reverse.prod :=
-    Units.ext (hact.trans (burnsideF4gF4Inv_weylWordOperator_eq word))
-  have he' : e = actor * xUnit tag K seed c * actor⁻¹ := Units.ext he
-  have h1 : xUnit tag K seed c ∈ rootSubgroup tag K (Pi.single seed 1) := by
-    rw [← pinnedX_single]
-    exact Subgroup.subset_closure ⟨c, rfl⟩
-  have h2 := map_conj_prod_weylElt_rootSubgroup K word.reverse (isRoot_single tag seed)
-  rw [wordProd_reverse_smul, hfold] at h2
-  have h3 : e ∈ (rootSubgroup tag K (Pi.single seed 1)).map
-      (MulAut.conj (word.reverse.map fun i => weylElt tag K i 1).prod).toMonoidHom := by
-    refine ⟨xUnit tag K seed c, h1, ?_⟩
-    rw [he', hactor, List.map_reverse]
-    rfl
-  rw [h2] at h3
-  exact h3
-
-theorem burnsideF4gF4Inv_absoluteRoot_eq {α : Fin tag.rank → ℤ} (hα : IsRoot tag α) :
-    absoluteRoot tag K α = rootSubgroup tag K α :=
-  le_antisymm (burnsideF4gF4Inv_absoluteRoot_le hα) (burnsideF4gF4Inv_rootSubgroup_le_absoluteRoot hα)
-
-theorem burnsideF4gF4Inv_absoluteBorel_eq : absoluteBorel tag K = borelGroup tag K := by
-  unfold absoluteBorel borelGroup absolutePositive posUnipotent rootSpan
-  rw [sup_comm, burnsideF4gF4Inv_absoluteTorus_eq]
-  congr 1
-  exact iSup_congr fun α => iSup_congr fun hα => burnsideF4gF4Inv_absoluteRoot_eq hα.1
 
 end WeylTransport
 
@@ -9865,22 +8763,6 @@ section BN
 
 open CFSG.GH74.BNPair CFSG.Quasithin.H13.F431.BN
 
-theorem burnsideF4gF4Inv_P_eq_sup {X : Type} [Group X] {n : ℕ} (D : RankTwoSystem X n) (i : Bool)
-    {m : X} (hm : m ∈ D.N)
-    (hw : ((⟨m, hm⟩ : D.N) : WeylGroup D.B D.N) = gen D.w₁ D.w₂ i) :
-    P D i = D.B ⊔ Subgroup.zpowers m := by
-  apply le_antisymm
-  · intro x hx
-    rcases (mem_P_iff D).1 hx with hB | hd
-    · exact Subgroup.mem_sup_left hB
-    · obtain ⟨b, hb, b', hb', rfl⟩ := (mem_dc_of_lift hw).1 hd
-      exact mul_mem (mul_mem (Subgroup.mem_sup_left hb)
-        (Subgroup.mem_sup_right (Subgroup.mem_zpowers m))) (Subgroup.mem_sup_left hb')
-  · refine sup_le (B_le_P D i) ?_
-    rw [Subgroup.zpowers_le]
-    exact (mem_P_iff D).2 (Or.inr ((mem_dc_of_lift hw).2
-      ⟨1, D.B.one_mem, 1, D.B.one_mem, by simp⟩))
-
 end BN
 
 section Main
@@ -9893,99 +8775,6 @@ set_option linter.unusedSectionVars false
 
 variable
   {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
-
-theorem burnsideF4gF4Inv_reeGroup_eq : reeGroup K a = F4.reeGamma K a :=
-  (reeGamma_eq_reeFixedGroup (t := F4) (K := K) (a := a)).symm
-
-theorem burnsideF4gF4Inv_reeBorel_eq : reeBorel K a = F4.reeFixedBorel K a := by
-  unfold ChF.ExceptionalRoots.reeBorel
-  rw [burnsideF4gF4Inv_absoluteBorel_eq, burnsideF4gF4Inv_reeGroup_eq]
-  exact inf_comm _ _
-
-theorem burnsideF4gF4Inv_reeParabolic_one :
-    ChF.ExceptionalRoots.reeParabolic K a 1 =
-      F4.reeFixedBorel K a ⊔ Subgroup.zpowers (weylTwo K) := by
-  unfold ChF.ExceptionalRoots.reeParabolic
-  rw [burnsideF4gF4Inv_reeBorel_eq]
-  have h1 : (if (1 : Fin 2) = 0 then [0, 3] else [1, 2, 1, 2] : List (Fin Tag.F4.rank)) =
-      [1, 2, 1, 2] := by decide
-  rw [h1, burnsideF4gF4Inv_relativeWeyl_eq, burnsideF4gF4Inv_wordUnit_one]
-  congr 1
-  refine inf_eq_right.2 ?_
-  refine Subgroup.zpowers_le.2 ?_
-  have h : weylTwo K ∈ F4.reeGamma K a := (octR1 K a).2
-  rw [burnsideF4gF4Inv_reeGroup_eq]
-  exact h
-
-theorem burnsideF4gF4Inv_reeParabolic_zero :
-    ChF.ExceptionalRoots.reeParabolic K a 0 =
-      F4.reeFixedBorel K a ⊔ Subgroup.zpowers (weylOne K) := by
-  unfold ChF.ExceptionalRoots.reeParabolic
-  rw [burnsideF4gF4Inv_reeBorel_eq]
-  have h1 : (if (0 : Fin 2) = 0 then [0, 3] else [1, 2, 1, 2] : List (Fin Tag.F4.rank)) =
-      [0, 3] := by decide
-  rw [h1, burnsideF4gF4Inv_relativeWeyl_eq, burnsideF4gF4Inv_wordUnit_zero]
-  congr 1
-  refine inf_eq_right.2 ?_
-  refine Subgroup.zpowers_le.2 ?_
-  have h : weylOne K ∈ F4.reeGamma K a := (octR2 K a).2
-  rw [burnsideF4gF4Inv_reeGroup_eq]
-  exact h
-
-open CFSG.GH74.BNPair CFSG.Quasithin.H13.F431.BN in
-theorem burnsideF4gF4Inv_mem_sup_iff (y : Gm K a) (r : Gm K a) :
-    y ∈ (octH K a ⊔ Ug K a) ⊔ Subgroup.zpowers r ↔
-      (y : ModGL F4.tag K) ∈ F4.reeFixedBorel K a ⊔ Subgroup.zpowers (r : ModGL F4.tag K) := by
-  have hB : (octH K a ⊔ Ug K a).map (F4.reeGamma K a).subtype = F4.reeFixedBorel K a := by
-    rw [sup_octH_Ug]
-    exact Subgroup.map_subgroupOf_eq_of_le reeFixedBorel_le_reeGamma
-  rw [← Subgroup.mem_map_iff_mem (F4.reeGamma K a).subtype_injective, Subgroup.map_sup, hB,
-    MonoidHom.map_zpowers]
-  rfl
-
-open CFSG.GH74.BNPair CFSG.Quasithin.H13.F431.BN in
-theorem burnsideF4gF4Inv_mem_P₁_iff (hK : Nat.card K = 2 ^ (2 * a + 1)) [IsSimpleGroup (Gm K a)]
-    (y : Gm K a) :
-    y ∈ (octSystemOf (octRGD2 hK)).P₁ ↔
-      (y : ModGL F4.tag K) ∈ ChF.ExceptionalRoots.reeParabolic K a 1 := by
-  have hm : octR1 K a ∈ (octSystemOf (octRGD2 hK)).N := (octRGD2 hK).r₁_mem_N
-  rw [burnsideF4gF4Inv_reeParabolic_one]
-  have hP := burnsideF4gF4Inv_P_eq_sup (octSystemOf (octRGD2 hK)) true (m := octR1 K a) hm rfl
-  show y ∈ P (octSystemOf (octRGD2 hK)) true ↔ _
-  rw [hP]
-  exact burnsideF4gF4Inv_mem_sup_iff y (octR1 K a)
-
-open CFSG.GH74.BNPair CFSG.Quasithin.H13.F431.BN in
-theorem burnsideF4gF4Inv_mem_P₂_iff (hK : Nat.card K = 2 ^ (2 * a + 1)) [IsSimpleGroup (Gm K a)]
-    (y : Gm K a) :
-    y ∈ (octSystemOf (octRGD2 hK)).P₂ ↔
-      (y : ModGL F4.tag K) ∈ ChF.ExceptionalRoots.reeParabolic K a 0 := by
-  have hm : octR2 K a ∈ (octSystemOf (octRGD2 hK)).N := (octRGD2 hK).r₂_mem_N
-  rw [burnsideF4gF4Inv_reeParabolic_zero]
-  have hP := burnsideF4gF4Inv_P_eq_sup (octSystemOf (octRGD2 hK)) false (m := octR2 K a) hm rfl
-  show y ∈ P (octSystemOf (octRGD2 hK)) false ↔ _
-  rw [hP]
-  exact burnsideF4gF4Inv_mem_sup_iff y (octR2 K a)
-
-theorem burnsideF4gF4Inv_exists_quotEquiv {G : Type} [Group G] (hz : Subgroup.center G = ⊥) :
-    ∃ e : G ≃* (G ⧸ Subgroup.center G), ∀ x : G, e x = (x : G ⧸ Subgroup.center G) := by
-  refine ⟨MulEquiv.ofBijective (QuotientGroup.mk' (Subgroup.center G))
-    ⟨(MonoidHom.ker_eq_bot_iff _).1 (by rw [QuotientGroup.ker_mk', hz]),
-      QuotientGroup.mk'_surjective _⟩, fun x => rfl⟩
-
-open CFSG.GH74.BNPair CFSG.Quasithin.H13.F431.BN in
-theorem burnsideF4gF4Inv_center_trivial (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    Subgroup.center ↥(reeGroup K a) = ⊥ := by
-  have : IsSimpleGroup (Gm K a) := isSimpleGroup_gm ha hK
-  let e0 : Gm K a ≃* ↥(reeGroup K a) := MulEquiv.subgroupCongr burnsideF4gF4Inv_reeGroup_eq.symm
-  have hcen : Subgroup.center (Gm K a) = ⊥ := by
-    rcases (inferInstance : (Subgroup.center (Gm K a)).Normal).eq_bot_or_eq_top with h | h
-    · exact h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := not_comm (octSystemOf (octRGD2 hK))
-      have hx : x ∈ Subgroup.center (Gm K a) := by rw [h]; exact Subgroup.mem_top x
-      exact hxy (Subgroup.mem_center_iff.1 hx y).symm
-  rw [← Subgroup.map_center_eq e0, hcen, Subgroup.map_bot]
 
 end Main
 
@@ -10017,13 +8806,6 @@ structure burnsideF4gF4Inv_Datum (M₁ M₂ L S : Subgroup E) (z t : E) : Prop w
   t_core : t ∈ pCoreOf 2 M₂
   ct_le : Subgroup.centralizer ({t} : Set E) ≤ M₂
 
-theorem burnsideF4gF4Inv_oPPrime_idem (P : Subgroup E) : oPPrime 2 (oPPrime 2 P) = oPPrime 2 P :=
-  le_antisymm ((Subgroup.closure_le _).2 fun _ hx => hx.1)
-    (Subgroup.closure_mono fun _ hx => ⟨Subgroup.subset_closure hx, hx.2⟩)
-
-theorem burnsideF4gF4Inv_oPPrime_le (p : ℕ) (P : Subgroup E) : oPPrime p P ≤ P :=
-  (Subgroup.closure_le _).2 fun _ hx => hx.1
-
 theorem burnsideF4gF4Inv_oPPrime_map {A B : Type} [Group A] [Group B] (e : A ≃* B) (p : ℕ)
     (X : Subgroup A) : oPPrime p (X.map e.toMonoidHom) = (oPPrime p X).map e.toMonoidHom := by
   unfold oPPrime
@@ -10035,47 +8817,6 @@ theorem burnsideF4gF4Inv_oPPrime_map {A B : Type} [Group A] [Group B] (e : A ≃
     exact ⟨x, ⟨hx, k, by rwa [orderOf_injective e.toMonoidHom e.injective x] at hk⟩, rfl⟩
   · rintro ⟨x, ⟨hx, k, hk⟩, rfl⟩
     exact ⟨⟨x, hx, rfl⟩, k, by rw [orderOf_injective e.toMonoidHom e.injective x]; exact hk⟩
-
-theorem burnsideF4gF4Inv_ctr_map {A B : Type} [Group A] [Group B] (e : A ≃* B) (X : Subgroup A) :
-    ctr (X.map e.toMonoidHom) = (ctr X).map e.toMonoidHom := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  simp only [ctr, Subgroup.mem_inf, Subgroup.mem_map, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨⟨x', hx', hx'e⟩, hc⟩
-    have hx : x' = x := e.injective hx'e
-    subst hx
-    refine ⟨x', ⟨hx', fun g hg => ?_⟩, rfl⟩
-    have := hc (e g) ⟨g, hg, rfl⟩
-    exact e.injective (by simpa using this)
-  · rintro ⟨x', ⟨hx', hc⟩, hx'e⟩
-    have hx : x' = x := e.injective hx'e
-    subst hx
-    refine ⟨⟨x', hx', rfl⟩, ?_⟩
-    rintro _ ⟨g, hg, rfl⟩
-    have := hc g hg
-    simpa using congrArg e this
-
-theorem burnsideF4gF4Inv_centralizer_map {A B : Type} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    Subgroup.centralizer ({e a} : Set B) = (Subgroup.centralizer ({a} : Set A)).map e.toMonoidHom := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  simp only [Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq, Subgroup.mem_map]
-  constructor
-  · intro h
-    refine ⟨x, ?_, rfl⟩
-    have : e a * e x = e x * e a := h
-    exact e.injective (by simpa using this)
-  · rintro ⟨x', hx', hx'e⟩
-    have hx : x' = x := e.injective hx'e
-    subst hx
-    have : a * x' = x' * a := hx'
-    simpa using congrArg e this
-
-theorem burnsideF4gF4Inv_isConj_map {A B : Type} [Group A] [Group B] (e : A ≃* B) {a b : A} :
-    IsConj (e a) (e b) ↔ IsConj a b :=
-  ⟨fun h => by simpa using e.symm.toMonoidHom.map_isConj h,
-    fun h => e.toMonoidHom.map_isConj h⟩
 
 end Abstract
 
@@ -10193,7 +8934,7 @@ theorem burnsideF4gF4Inv_clause4a (x : E) (hx : x ∈ ctr (oPPrime 2 M₁)) (hx1
   obtain ⟨h, hh, rfl⟩ := D.oP_ctr x hx hx1
   have hconj : (MulAut.conj h) z = h * z * h⁻¹ := rfl
   have hC : Subgroup.centralizer ({h * z * h⁻¹} : Set E) = oPPrime 2 M₁ := by
-    rw [← hconj, burnsideF4gF4Inv_centralizer_map (MulAut.conj h) z, ← D.oP,
+    rw [← hconj, centralizer_map (MulAut.conj h) z, ← D.oP,
       ← burnsideF4gF4Inv_oPPrime_map (MulAut.conj h) 2 M₁]
     congr 1
     ext y
@@ -10211,8 +8952,8 @@ theorem burnsideF4gF4Inv_clause4a (x : E) (hx : x ∈ ctr (oPPrime 2 M₁)) (hx1
     rw [ite_eq_right (by decide), this]
     exact D.z_L
   · rw [hC]
-    exact burnsideF4gF4Inv_oPPrime_le 2 M₁
-  · rw [hC, burnsideF4gF4Inv_oPPrime_idem]
+    exact burnsideF4k_oPPrime_le 2 M₁
+  · rw [hC, burnsideF4gG2Inv_oPPrime_idem]
 
 include D in
 theorem burnsideF4gF4Inv_clause4b :
@@ -10232,7 +8973,7 @@ theorem burnsideF4gF4Inv_ctr_pCoreOf_map (M₁ M₂ : Subgroup G) :
     ctr (pCoreOf 2 (M₁.map Φ.toMonoidHom ⊓ M₂.map Φ.toMonoidHom)) =
       (ctr (pCoreOf 2 (M₁ ⊓ M₂))).map Φ.toMonoidHom := by
   rw [← Subgroup.map_inf _ _ _ Φ.injective,
-    CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 Φ, burnsideF4gF4Inv_ctr_map]
+    CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 Φ, burnsideF4gSpInv_ctr_map]
 
 theorem burnsideF4gF4Inv_Datum.map {M₁ M₂ L S : Subgroup G} {z t : G}
     (D : burnsideF4gF4Inv_Datum M₁ M₂ L S z t) :
@@ -10271,13 +9012,13 @@ theorem burnsideF4gF4Inv_Datum.map {M₁ M₂ L S : Subgroup G} {z t : G}
     have : y' ≠ 1 := fun h => hy1 (by rw [h]; exact map_one _)
     exact (burnsideF4gF4Inv_isConj_map Φ).2 (D.S_conj y' hy' this)
   oP := by
-    rw [burnsideF4gF4Inv_oPPrime_map Φ, burnsideF4gF4Inv_centralizer_map Φ, D.oP]
+    rw [burnsideF4gF4Inv_oPPrime_map Φ, centralizer_map Φ, D.oP]
   cz_le := by
-    rw [burnsideF4gF4Inv_centralizer_map Φ]
+    rw [centralizer_map Φ]
     exact Subgroup.map_mono D.cz_le
   oP_ctr := by
     intro x hx hx1
-    rw [burnsideF4gF4Inv_oPPrime_map Φ, burnsideF4gF4Inv_ctr_map] at hx
+    rw [burnsideF4gF4Inv_oPPrime_map Φ, burnsideF4gSpInv_ctr_map] at hx
     obtain ⟨x', hx', rfl⟩ := hx
     have : x' ≠ 1 := fun h => hx1 (by rw [h]; exact map_one _)
     obtain ⟨h, hh, hhx⟩ := D.oP_ctr x' hx' this
@@ -10288,7 +9029,7 @@ theorem burnsideF4gF4Inv_Datum.map {M₁ M₂ L S : Subgroup G} {z t : G}
     rw [CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 Φ]
     exact Subgroup.mem_map_of_mem _ D.t_core
   ct_le := by
-    rw [burnsideF4gF4Inv_centralizer_map Φ]
+    rw [centralizer_map Φ]
     exact Subgroup.map_mono D.ct_le
 
 end MapDatum
@@ -10320,30 +9061,17 @@ theorem burnsideF4gF4Inv_reeLocalParabolic_zero :
 
 theorem burnsideF4gF4Inv_reeParabolic_one_eq :
     reeParabolic K a 1 = F4.reeLocalParabolic K a ⟨1, by decide⟩ := by
-  rw [burnsideF4gF4Inv_reeParabolic_one, burnsideF4gF4Inv_reeLocalParabolic_one]
+  rw [burnsideF4gF4_reeParabolic_one, burnsideF4gF4Inv_reeLocalParabolic_one]
 
 theorem burnsideF4gF4Inv_reeParabolic_zero_eq :
     reeParabolic K a 0 = F4.reeLocalParabolic K a ⟨0, by decide⟩ := by
-  rw [burnsideF4gF4Inv_reeParabolic_zero, burnsideF4gF4Inv_reeLocalParabolic_zero]
+  rw [burnsideF4gF4_reeParabolic_zero, burnsideF4gF4Inv_reeLocalParabolic_zero]
 
 end GLevel
 
 section Helpers
 
 open CFSG.ASVolI.ChF
-
-theorem burnsideF4gF4Inv_oPPrime_map_inj {A B : Type} [Group A] [Group B] (f : A →* B)
-    (hf : Function.Injective f) (p : ℕ) (X : Subgroup A) :
-    oPPrime p (X.map f) = (oPPrime p X).map f := by
-  unfold oPPrime
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext y
-  constructor
-  · rintro ⟨⟨x, hx, rfl⟩, k, hk⟩
-    exact ⟨x, ⟨hx, k, by rwa [orderOf_injective f hf x] at hk⟩, rfl⟩
-  · rintro ⟨x, ⟨hx, k, hk⟩, rfl⟩
-    exact ⟨⟨x, hx, rfl⟩, k, by rw [orderOf_injective f hf x]; exact hk⟩
 
 theorem burnsideF4gF4Inv_oPPrime_conj {E : Type} [Group E] (p : ℕ) {P : Subgroup E} {g : E}
     (hg : g ∈ P) {x : E} (hx : x ∈ oPPrime p P) : g * x * g⁻¹ ∈ oPPrime p P := by
@@ -10397,26 +9125,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.ASVolI.ChF.ExceptionalRoots
 variable {tag : Tag} {K : Type}
   [Field K]
 
-theorem burnsideF4gF4Inv_fixedWeylConjugate_eq (model root : Subgroup (ModGL tag K))
-    (word : List (Fin tag.rank)) (n : ModGL tag K) (hn : n ∈ model)
-    (hop : (n : Module.End K (RootModule tag K)) = weylWordOperator tag K word) :
-    fixedWeylConjugate tag K model word root = root.map (MulAut.conj n).toMonoidHom := by
-  unfold fixedWeylConjugate
-  have h : {element | ∃ actor : ModGL tag K, actor ∈ model ∧
-      (actor : Module.End K (RootModule tag K)) = weylWordOperator tag K word ∧
-      ∃ generator ∈ root, element = actor * generator * actor⁻¹} =
-      ((root.map (MulAut.conj n).toMonoidHom : Subgroup (ModGL tag K)) : Set (ModGL tag K)) := by
-    ext x
-    constructor
-    · rintro ⟨actor, -, hact, g, hg, rfl⟩
-      have : actor = n := Units.ext (hact.trans hop.symm)
-      subst this
-      exact ⟨g, hg, rfl⟩
-    · rintro ⟨g, hg, rfl⟩
-      exact ⟨n, hn, hop, g, hg, rfl⟩
-  rw [h]
-  exact Subgroup.closure_eq _
-
 end WeylConj
 
 section LongShort
@@ -10430,22 +9138,12 @@ set_option linter.unusedSectionVars false
 variable
   {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
-theorem burnsideF4gF4Inv_weylOne_mem : weylOne K ∈ reeGroup K a := by
-  have h : weylOne K ∈ F4.reeGamma K a := (octR2 K a).2
-  rw [burnsideF4gF4Inv_reeGroup_eq]
-  exact h
-
-theorem burnsideF4gF4Inv_weylTwo_mem : weylTwo K ∈ reeGroup K a := by
-  have h : weylTwo K ∈ F4.reeGamma K a := (octR1 K a).2
-  rw [burnsideF4gF4Inv_reeGroup_eq]
-  exact h
-
 theorem burnsideF4gF4Inv_longActor :
     (([0, 3, 1, 2, 1, 2, 0, 3] : List (Fin Tag.F4.rank)).map fun i => weylElt Tag.F4 K i 1).reverse.prod =
       weylOne K * weylTwo K * weylOne K := by
   have h : ([0, 3, 1, 2, 1, 2, 0, 3] : List (Fin Tag.F4.rank)) = [0, 3] ++ [1, 2, 1, 2] ++ [0, 3] :=
     rfl
-  rw [h, burnsideF4gF4Inv_wordUnit_append, burnsideF4gF4Inv_wordUnit_append,
+  rw [h, burnsideF4h_ree_wordUnit_append, burnsideF4h_ree_wordUnit_append,
     burnsideF4gF4Inv_wordUnit_zero, burnsideF4gF4Inv_wordUnit_one, mul_assoc]
   rfl
 
@@ -10454,7 +9152,7 @@ theorem burnsideF4gF4Inv_shortActor :
       fun i => weylElt Tag.F4 K i 1).reverse.prod = weylTwo K * weylOne K * weylTwo K := by
   have h : ([1, 2, 1, 2, 0, 3, 1, 2, 1, 2] : List (Fin Tag.F4.rank)) =
       [1, 2, 1, 2] ++ [0, 3] ++ [1, 2, 1, 2] := rfl
-  rw [h, burnsideF4gF4Inv_wordUnit_append, burnsideF4gF4Inv_wordUnit_append,
+  rw [h, burnsideF4h_ree_wordUnit_append, burnsideF4h_ree_wordUnit_append,
     burnsideF4gF4Inv_wordUnit_zero, burnsideF4gF4Inv_wordUnit_one, mul_assoc]
   rfl
 
@@ -10462,41 +9160,21 @@ theorem burnsideF4gF4Inv_reeLongRoot_eq :
     reeLongRoot K a = (reeMiddleCentralRoot K a).map
       (MulAut.conj (weylOne K * weylTwo K * weylOne K)).toMonoidHom := by
   unfold ChF.ExceptionalRoots.reeLongRoot
-  refine burnsideF4gF4Inv_fixedWeylConjugate_eq _ _ _ _ ?_ ?_
-  · exact mul_mem (mul_mem burnsideF4gF4Inv_weylOne_mem burnsideF4gF4Inv_weylTwo_mem)
-      burnsideF4gF4Inv_weylOne_mem
-  · rw [burnsideF4gF4Inv_weylWordOperator_eq, burnsideF4gF4Inv_longActor]
+  refine burnsideF4h_ree_fixedWeylConjugate_eq _ _ _ _ ?_ ?_
+  · exact mul_mem (mul_mem burnsideF4h_ree_weylOne_mem burnsideF4h_ree_weylTwo_mem)
+      burnsideF4h_ree_weylOne_mem
+  · rw [burnsideF4h_ree_weylWordOperator_eq, burnsideF4gF4Inv_longActor]
 
 theorem burnsideF4gF4Inv_reeShortRoot_eq :
     reeShortRoot K a = (reeTwoRoot K a).map
       (MulAut.conj (weylTwo K * weylOne K * weylTwo K)).toMonoidHom := by
   unfold ChF.ExceptionalRoots.reeShortRoot
-  refine burnsideF4gF4Inv_fixedWeylConjugate_eq _ _ _ _ ?_ ?_
-  · exact mul_mem (mul_mem burnsideF4gF4Inv_weylTwo_mem burnsideF4gF4Inv_weylOne_mem)
-      burnsideF4gF4Inv_weylTwo_mem
-  · rw [burnsideF4gF4Inv_weylWordOperator_eq, burnsideF4gF4Inv_shortActor]
+  refine burnsideF4h_ree_fixedWeylConjugate_eq _ _ _ _ ?_ ?_
+  · exact mul_mem (mul_mem burnsideF4h_ree_weylTwo_mem burnsideF4h_ree_weylOne_mem)
+      burnsideF4h_ree_weylTwo_mem
+  · rw [burnsideF4h_ree_weylWordOperator_eq, burnsideF4gF4Inv_shortActor]
 
 end LongShort
-
-theorem burnsideF4gF4Inv_le_normalizer_of_commute {G : Type*} [Group G] {H K : Subgroup G}
-    (h : ∀ x ∈ H, ∀ y ∈ K, Commute x y) : H ≤ Subgroup.normalizer (K : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have e : x * y * x⁻¹ = y := by
-      rw [(h x hx y hy).eq, mul_assoc, mul_inv_cancel, mul_one]
-    rw [e]
-    exact hy
-  · intro hy
-    have h2 := (h x⁻¹ (H.inv_mem hx) _ hy).eq
-    have e : y = x * y * x⁻¹ := by
-      calc y = x⁻¹ * (x * y * x⁻¹) * x := by group
-        _ = (x * y * x⁻¹) * x⁻¹ * x := by rw [h2]
-        _ = x * y * x⁻¹ := by group
-    rw [e]
-    exact hy
 
 section LongShortB
 
@@ -10509,27 +9187,24 @@ set_option linter.unusedSectionVars false
 variable
   {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
-theorem burnsideF4gF4Inv_reeFourSeed_eq (i : Fin 4) : reeFourSeed i = largeReeRoot i := by
-  fin_cases i <;> rfl
-
 open scoped Pointwise in
 theorem burnsideF4gF4Inv_middleCentral_coord (hK : Nat.card K = 2 ^ (2 * a + 1))
     {g : ModGL Tag.F4 K} (hg : g ∈ reeMiddleCentralRoot K a) :
     ∃ v : K, g = largeReeCoord a K 0 v := by
   obtain ⟨hgΓ, hgJ⟩ := Subgroup.mem_inf.1 hg
-  rw [burnsideF4gF4Inv_reeGroup_eq] at hgΓ
+  rw [burnsideF4h_ree_reeGroup_eq] at hgΓ
   have e2 : absoluteRoot Tag.F4 K (reeFourSeed 2) = rootSubgroup Tag.F4 K (largeReeRoot 2) := by
-    rw [burnsideF4gF4Inv_reeFourSeed_eq]
-    exact burnsideF4gF4Inv_absoluteRoot_eq (largeReeRoot_pos 2).1
+    rw [burnsideF4h_ree_reeFourSeed_eq]
+    exact burnsideF4gF4_absoluteRoot_eq (largeReeRoot_pos 2).1
   have e3 : absoluteRoot Tag.F4 K (reeFourSeed 3) = rootSubgroup Tag.F4 K (largeReeRoot 3) := by
-    rw [burnsideF4gF4Inv_reeFourSeed_eq]
-    exact burnsideF4gF4Inv_absoluteRoot_eq (largeReeRoot_pos 3).1
+    rw [burnsideF4h_ree_reeFourSeed_eq]
+    exact burnsideF4gF4_absoluteRoot_eq (largeReeRoot_pos 3).1
   rw [e2, e3] at hgJ
   have h2 : (2 : K) = 0 := F4_two_eq_zero
   have hcomm : ∀ x ∈ rootSubgroup Tag.F4 K (largeReeRoot 2),
       ∀ y ∈ rootSubgroup Tag.F4 K (largeReeRoot 3), Commute x y :=
     (large_Ree_B2_characteristic_two_commutators K h2).2.1 2 3 (by decide) (by decide)
-  have hle := burnsideF4gF4Inv_le_normalizer_of_commute hcomm
+  have hle := le_normalizer_of_forall_commute hcomm
   have hmem : g ∈ ((rootSubgroup Tag.F4 K (largeReeRoot 2) : Subgroup (ModGL Tag.F4 K)) :
       Set (ModGL Tag.F4 K)) * (rootSubgroup Tag.F4 K (largeReeRoot 3) : Set (ModGL Tag.F4 K)) := by
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right _ _ hle]
@@ -10562,21 +9237,21 @@ theorem burnsideF4gF4Inv_coord_mem_middleCentral (hK : Nat.card K = 2 ^ (2 * a +
   refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
   · have h : largeReeCoord a K 0 v ∈ F4.reeGamma K a :=
       (Subgroup.mem_inf.1 (largeReeCoord_mem hK 0 v)).2
-    rw [burnsideF4gF4Inv_reeGroup_eq]
+    rw [burnsideF4h_ree_reeGroup_eq]
     exact h
   · have e : largeReeCoord a K 0 v =
         pinnedX Tag.F4 K (reeFourSeed 2) v * pinnedX Tag.F4 K (reeFourSeed 3) (largeReeSigma a v) := by
-      simp [largeReeCoord, largeReeP, largeReeX, burnsideF4gF4Inv_reeFourSeed_eq, pinnedX_zero,
+      simp [largeReeCoord, largeReeP, largeReeX, burnsideF4h_ree_reeFourSeed_eq, pinnedX_zero,
         largeReeSigma_zero]
     rw [e]
     have hr2 : IsRoot Tag.F4 (reeFourSeed 2) := by
-      rw [burnsideF4gF4Inv_reeFourSeed_eq]; exact (largeReeRoot_pos 2).1
+      rw [burnsideF4h_ree_reeFourSeed_eq]; exact (largeReeRoot_pos 2).1
     have hr3 : IsRoot Tag.F4 (reeFourSeed 3) := by
-      rw [burnsideF4gF4Inv_reeFourSeed_eq]; exact (largeReeRoot_pos 3).1
+      rw [burnsideF4h_ree_reeFourSeed_eq]; exact (largeReeRoot_pos 3).1
     exact mul_mem
-      (Subgroup.mem_sup_left (burnsideF4gF4Inv_rootSubgroup_le_absoluteRoot hr2
+      (Subgroup.mem_sup_left (burnsideF4h_ree_rootSubgroup_le_absoluteRoot hr2
         (Subgroup.subset_closure ⟨v, rfl⟩)))
-      (Subgroup.mem_sup_right (burnsideF4gF4Inv_rootSubgroup_le_absoluteRoot hr3
+      (Subgroup.mem_sup_right (burnsideF4h_ree_rootSubgroup_le_absoluteRoot hr3
         (Subgroup.subset_closure ⟨largeReeSigma a v, rfl⟩)))
 
 open CFSG.LieType.Ree.LargeReeCover in
@@ -10610,12 +9285,12 @@ theorem burnsideF4gF4Inv_reeTwoRoot_coord (hK : Nat.card K = 2 ^ (2 * a + 1))
   obtain ⟨hgΓ0, hgJ⟩ := Subgroup.mem_inf.1 hg
   have hgΓ : g ∈ F4.reeGamma K a := by
     have h : g ∈ reeGroup K a := hgΓ0
-    rw [burnsideF4gF4Inv_reeGroup_eq] at h
+    rw [burnsideF4h_ree_reeGroup_eq] at h
     exact h
   have e0 : absoluteRoot Tag.F4 K (Pi.single 0 1) = rootSubgroup Tag.F4 K (Pi.single 0 1) :=
-    burnsideF4gF4Inv_absoluteRoot_eq (isRoot_single Tag.F4 _)
+    burnsideF4gF4_absoluteRoot_eq (isRoot_single Tag.F4 _)
   have e3 : absoluteRoot Tag.F4 K (Pi.single 3 1) = rootSubgroup Tag.F4 K (Pi.single 3 1) :=
-    burnsideF4gF4Inv_absoluteRoot_eq (isRoot_single Tag.F4 _)
+    burnsideF4gF4_absoluteRoot_eq (isRoot_single Tag.F4 _)
   rw [e0, e3] at hgJ
   have hU : g ∈ F4.reeFixedOrbitUnipotent K a ⟨0, by decide⟩ := by
     refine Subgroup.mem_inf.2 ⟨?_, hgΓ⟩
@@ -10637,15 +9312,15 @@ theorem burnsideF4gF4Inv_sylowA_mem_reeTwoRoot (hK : Nat.card K = 2 ^ (2 * a + 1
     exact stdTwoG_mem hK s
   have hΓ : sylowA a K s ∈ reeGroup K a := by
     have h : sylowA a K s ∈ F4.reeGamma K a := (Subgroup.mem_inf.1 hU).2
-    rw [burnsideF4gF4Inv_reeGroup_eq]
+    rw [burnsideF4h_ree_reeGroup_eq]
     exact h
   refine ⟨hΓ, ?_⟩
   · rw [burnsideF4gF4Inv_sylowA_eq_stdTwoG, stdTwoG,
       (stdTwoRoot_eq_single).1, (stdTwoRoot_eq_single).2]
     exact mul_mem
-      (Subgroup.mem_sup_right (burnsideF4gF4Inv_rootSubgroup_le_absoluteRoot
+      (Subgroup.mem_sup_right (burnsideF4h_ree_rootSubgroup_le_absoluteRoot
         (isRoot_single Tag.F4 _) (Subgroup.subset_closure ⟨s, rfl⟩)))
-      (Subgroup.mem_sup_left (burnsideF4gF4Inv_rootSubgroup_le_absoluteRoot
+      (Subgroup.mem_sup_left (burnsideF4h_ree_rootSubgroup_le_absoluteRoot
         (isRoot_single Tag.F4 _) (Subgroup.subset_closure ⟨largeReeSigma a s, rfl⟩)))
 
 theorem burnsideF4gF4Inv_reeShortRoot_coord (hK : Nat.card K = 2 ^ (2 * a + 1))
@@ -10696,35 +9371,20 @@ set_option linter.unusedSectionVars false
 variable
   {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
-theorem burnsideF4gF4Inv_of_orderOf_two {G : Type} [Group G] {x : G} (h : orderOf x = 2) :
-    x ≠ 1 ∧ x * x = 1 := by
-  refine ⟨?_, ?_⟩
-  · rintro rfl
-    rw [orderOf_one] at h
-    omega
-  · rw [← sq]
-    have := pow_orderOf_eq_one x
-    rwa [h] at this
-
-theorem burnsideF4gF4Inv_orderOf_eq_two {G : Type} [Group G] {x : G} (h1 : x ≠ 1)
-    (h2 : x * x = 1) : orderOf x = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rw [sq]; exact h2) h1
-
 local instance burnsideF4gF4Inv_finite_Gm : Finite (Gm K a) := Subtype.finite
 
 theorem burnsideF4gF4Inv_Pg_one_eq (hK : Nat.card K = 2 ^ (2 * a + 1))
     [IsSimpleGroup (Gm K a)] :
     Pg K a ⟨1, by decide⟩ = (octSystemOf (octRGD2 hK)).P₁ := by
   ext y
-  rw [burnsideF4gF4Inv_mem_P₁_iff hK y, burnsideF4gF4Inv_reeParabolic_one_eq]
+  rw [burnsideF4gF4_mem_P₁_iff hK y, burnsideF4gF4Inv_reeParabolic_one_eq]
   exact Subgroup.mem_subgroupOf
 
 theorem burnsideF4gF4Inv_Pg_zero_eq (hK : Nat.card K = 2 ^ (2 * a + 1))
     [IsSimpleGroup (Gm K a)] :
     Pg K a ⟨0, by decide⟩ = (octSystemOf (octRGD2 hK)).P₂ := by
   ext y
-  rw [burnsideF4gF4Inv_mem_P₂_iff hK y, burnsideF4gF4Inv_reeParabolic_zero_eq]
+  rw [burnsideF4gF4_mem_P₂_iff hK y, burnsideF4gF4Inv_reeParabolic_zero_eq]
   exact Subgroup.mem_subgroupOf
 
 theorem burnsideF4gF4Inv_pCoreOf_inf (hK : Nat.card K = 2 ^ (2 * a + 1))
@@ -10733,16 +9393,6 @@ theorem burnsideF4gF4Inv_pCoreOf_inf (hK : Nat.card K = 2 ^ (2 * a + 1))
   rw [P₁_inf_P₂ (octSystemOf (octRGD2 hK)),
     burnsideF4gF4Inv_pCoreOf_B _ (isSylowTwoOf_Ug hK)]
   rfl
-
-theorem burnsideF4gF4Inv_coe_zg (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    (zg hK : ModGL F4.tag K) = centralZ K a 1 := by
-  rw [coe_zg]
-  exact (CFSG.LocalAnalysis.EvenBN.TwoF4.invE_eq_centralZ (K := K) (a := a)).1
-
-theorem burnsideF4gF4Inv_coe_tg (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    (tg hK : ModGL F4.tag K) = sylowL a K 1 := by
-  rw [coe_tg]
-  exact (CFSG.LocalAnalysis.EvenBN.TwoF4.invE_eq_centralZ (K := K) (a := a)).2
 
 theorem burnsideF4gF4Inv_mem_ctr_Ug (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     (y : Gm K a) (hy : ∃ v : K, (y : ModGL F4.tag K) = centralZ K a v) :
@@ -10763,27 +9413,9 @@ theorem burnsideF4gF4Inv_mem_ctr_Ug (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a
     rw [Subgroup.coe_mul, Subgroup.coe_mul, hv, ← hwv]
     exact congrArg Subtype.val h
 
-theorem burnsideF4gF4Inv_zg_inv (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    zg hK ≠ 1 ∧ zg hK * zg hK = 1 :=
-  burnsideF4gF4Inv_of_orderOf_two (orderOf_zg hK)
-
-theorem burnsideF4gF4Inv_tg_inv (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    tg hK ≠ 1 ∧ tg hK * tg hK = 1 :=
-  burnsideF4gF4Inv_of_orderOf_two (orderOf_tg hK)
-
-theorem burnsideF4gF4Inv_cls (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) (x : Gm K a)
-    (hx1 : x ≠ 1) (hx2 : x * x = 1) : IsConj (zg hK) x ∨ IsConj (tg hK) x :=
-  cls_gm ha hK x (burnsideF4gF4Inv_orderOf_eq_two hx1 hx2)
-
-theorem burnsideF4gF4Inv_not_conj (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    ¬ IsConj (zg hK) (tg hK) := by
-  intro h
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  exact noconj_gm ha hK (MulAut.conj c) (by rw [MulAut.conj_apply]; exact hc)
-
 theorem burnsideF4gF4Inv_zg_ctr (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     zg hK ∈ ctr (Ug K a) := by
-  exact burnsideF4gF4Inv_mem_ctr_Ug ha hK _ ⟨1, burnsideF4gF4Inv_coe_zg hK⟩
+  exact burnsideF4gF4Inv_mem_ctr_Ug ha hK _ ⟨1, burnsideF4h_invree_coe_zg hK⟩
 
 theorem burnsideF4gF4Inv_ctr_conj (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     (w : Gm K a) (hw : w ∈ ctr (Ug K a)) (hw1 : w ≠ 1) : IsConj (zg hK) w := by
@@ -10801,13 +9433,13 @@ theorem burnsideF4gF4Inv_LR_le (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)
 theorem burnsideF4gF4Inv_zg_LR (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     zg hK ∈ (reeLongRoot K a).subgroupOf (F4.reeGamma K a) := by
   refine Subgroup.mem_subgroupOf.2 ?_
-  rw [burnsideF4gF4Inv_coe_zg]
+  rw [burnsideF4h_invree_coe_zg]
   exact burnsideF4gF4Inv_centralZ_mem_reeLongRoot hK 1
 
 theorem burnsideF4gF4Inv_tg_SR (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     tg hK ∈ (reeShortRoot K a).subgroupOf (F4.reeGamma K a) := by
   refine Subgroup.mem_subgroupOf.2 ?_
-  rw [burnsideF4gF4Inv_coe_tg]
+  rw [burnsideF4h_invree_coe_tg]
   exact burnsideF4gF4Inv_sylowL_mem_reeShortRoot hK
 
 theorem burnsideF4gF4Inv_SR_conj (hK : Nat.card K = 2 ^ (2 * a + 1))
@@ -10817,15 +9449,8 @@ theorem burnsideF4gF4Inv_SR_conj (hK : Nat.card K = 2 ^ (2 * a + 1))
   obtain ⟨c, hc, hcy⟩ := burnsideF4gF4Inv_reeShortRoot_conj hK hy'
     (fun h => hy1 (Subtype.ext (by rw [h]; rfl)))
   refine isConj_iff.2 ⟨⟨c, hc⟩, Subtype.ext ?_⟩
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, burnsideF4gF4Inv_coe_tg]
+  rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, burnsideF4h_invree_coe_tg]
   exact hcy
-
-theorem burnsideF4gF4Inv_eq_one_of_pow {L : Type} [Field L] [CharP L 2] {l : L} {k : ℕ}
-    (h : l ^ 2 ^ k = 1) : l = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := sub_pow_char_pow (R := L) (p := 2) l 1 k
-  rw [h, one_pow, sub_self] at h1
-  exact sub_eq_zero.1 (pow_eq_zero_iff (by positivity) |>.1 h1)
 
 theorem burnsideF4gF4Inv_Cz_le_P1 (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     centralizerZ K a ≤ F4.reeLocalParabolic K a ⟨1, by decide⟩ := by
@@ -10882,7 +9507,7 @@ theorem burnsideF4gF4Inv_oPPrime_P1_le (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 
   have h1 := hit (2 ^ k) 1
   rw [hxk, one_mul, inv_one, mul_one, mul_one] at h1
   have hlam1 : lam = 1 := by
-    have := burnsideF4gF4Inv_eq_one_of_pow (l := lam) (k := k) (by
+    have := eq_one_of_pow_two_pow (c := lam) (n := k) (by
       have h2 := centralZ_injective (K := K) (a := a) h1
       exact h2.symm)
     exact this
@@ -10960,8 +9585,8 @@ theorem burnsideF4gF4Inv_oPPrime_subgroupOf {E : Type} [Group E] (p : ℕ) {Γ P
   apply Subgroup.map_injective Γ.subtype_injective
   have h1 : (P.subgroupOf Γ).map Γ.subtype = P := Subgroup.map_subgroupOf_eq_of_le h
   have h2 : ((oPPrime p P).subgroupOf Γ).map Γ.subtype = oPPrime p P :=
-    Subgroup.map_subgroupOf_eq_of_le ((burnsideF4gF4Inv_oPPrime_le p P).trans h)
-  rw [← burnsideF4gF4Inv_oPPrime_map_inj Γ.subtype Γ.subtype_injective, h1, h2]
+    Subgroup.map_subgroupOf_eq_of_le ((burnsideF4k_oPPrime_le p P).trans h)
+  rw [← burnsideF4d_oPPrime_map Γ.subtype Γ.subtype_injective, h1, h2]
 
 theorem burnsideF4gF4Inv_mem_centralizer_zg_iff (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     (y : Gm K a) :
@@ -10974,7 +9599,7 @@ theorem burnsideF4gF4Inv_mem_centralizer_zg_iff (ha : 1 ≤ a) (hK : Nat.card K 
       exact Subgroup.mem_centralizer_iff.1 h (zg hK) (Set.mem_singleton _)
     have h2 : centralZ K a 1 * (y : ModGL F4.tag K) = (y : ModGL F4.tag K) * centralZ K a 1 := by
       have h3 := congrArg Subtype.val h1
-      rw [Subgroup.coe_mul, Subgroup.coe_mul, burnsideF4gF4Inv_coe_zg] at h3
+      rw [Subgroup.coe_mul, Subgroup.coe_mul, burnsideF4h_invree_coe_zg] at h3
       exact h3
     have hy : (y : ModGL F4.tag K) ∈ F4.reeGamma K a ⊓
         Subgroup.centralizer ({centralZ K a 1} : Set (ModGL F4.tag K)) := by
@@ -10993,7 +9618,7 @@ theorem burnsideF4gF4Inv_mem_centralizer_zg_iff (ha : 1 ≤ a) (hK : Nat.card K 
     apply Subtype.ext
     show (zg hK : ModGL F4.tag K) * (y : ModGL F4.tag K) =
       (y : ModGL F4.tag K) * (zg hK : ModGL F4.tag K)
-    rw [burnsideF4gF4Inv_coe_zg]
+    rw [burnsideF4h_invree_coe_zg]
     exact h2
 
 theorem burnsideF4gF4Inv_ctr_Cz_le (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
@@ -11070,7 +9695,7 @@ theorem burnsideF4gF4Inv_tg_core (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 
   have hV : tg hK ∈ (F4.reeFixedOrbitComplementUnipotent K a ⟨0, by decide⟩).subgroupOf
       (F4.reeGamma K a) := by
     refine Subgroup.mem_subgroupOf.2 ?_
-    rw [burnsideF4gF4Inv_coe_tg]
+    rw [burnsideF4h_invree_coe_tg]
     exact (blocks_mem hK 0 0 0 0 0 0 1).2.2.2.2.2.2.1
   have hle : (F4.reeFixedOrbitComplementUnipotent K a ⟨0, by decide⟩).subgroupOf
       (F4.reeGamma K a) ≤ Pg K a ⟨0, by decide⟩ := by
@@ -11094,7 +9719,7 @@ theorem burnsideF4gF4Inv_datum (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)
   t_ne := (burnsideF4gF4Inv_tg_inv hK).1
   t_sq := (burnsideF4gF4Inv_tg_inv hK).2
   cls := burnsideF4gF4Inv_cls ha hK
-  not_conj := burnsideF4gF4Inv_not_conj ha hK
+  not_conj := burnsideF4h_invree_not_conj_large ha hK
   z_ctr := by
     rw [burnsideF4gF4Inv_pCoreOf_inf hK]
     exact burnsideF4gF4Inv_zg_ctr ha hK
@@ -11120,8 +9745,8 @@ theorem burnsideF4gF4Inv_exists_iso (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a
     ∃ Φ : Gm K a ≃* H, ∀ (P : Subgroup (Gm K a)) (R : Subgroup (ModGL F4.tag K)),
       (∀ y : Gm K a, y ∈ P ↔ (y : ModGL F4.tag K) ∈ R) →
         (centralImage (reeGroup K a) R).map marking.toMonoidHom = P.map Φ.toMonoidHom := by
-  obtain ⟨q, hq⟩ := burnsideF4gF4Inv_exists_quotEquiv (burnsideF4gF4Inv_center_trivial ha hK)
-  let e0 : Gm K a ≃* ↥(reeGroup K a) := MulEquiv.subgroupCongr burnsideF4gF4Inv_reeGroup_eq.symm
+  obtain ⟨q, hq⟩ := burnsideF4h_ree_exists_quotEquiv (burnsideF4gF4_center_trivial ha hK)
+  let e0 : Gm K a ≃* ↥(reeGroup K a) := MulEquiv.subgroupCongr burnsideF4h_ree_reeGroup_eq.symm
   refine ⟨(e0.trans q).trans marking, fun P R hPR => ?_⟩
   ext z
   constructor
@@ -11211,10 +9836,10 @@ theorem burnsideF4gF4Inv_F427 {f : ℕ} (hf : 3 ≤ f) : burnsideF4g_F427At .F4t
   rw [top_inf_eq] at hM1 hM2
   have hM₁ : M₁ = (octSystemOf (octRGD2 hK)).P₁.map Φ.toMonoidHom := by
     rw [hM1, h2]
-    exact hmap _ _ (burnsideF4gF4Inv_mem_P₁_iff hK)
+    exact hmap _ _ (burnsideF4gF4_mem_P₁_iff hK)
   have hM₂ : M₂ = (octSystemOf (octRGD2 hK)).P₂.map Φ.toMonoidHom := by
     rw [hM2, h3]
-    exact hmap _ _ (burnsideF4gF4Inv_mem_P₂_iff hK)
+    exact hmap _ _ (burnsideF4gF4_mem_P₂_iff hK)
   have hL : chart.longRoot =
       ((reeLongRoot K a).subgroupOf (F4.reeGamma K a)).map Φ.toMonoidHom := by
     rw [h4]
@@ -11261,46 +9886,6 @@ open CFSG.ASVolI.ChF
 
 variable {G G' : Type} [Group G] [Group G']
 
-theorem burnsideF4gD4Inv_map_centralizer_singleton (φ : G ≃* G') (x : G) :
-    (Subgroup.centralizer ({x} : Set G)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ x} : Set G') := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have := congrArg φ h
-    simpa [Commute, SemiconjBy] using this
-  · intro h
-    apply φ.injective
-    simpa [Commute, SemiconjBy] using h
-
-theorem burnsideF4gD4Inv_map_ctr (φ : G ≃* G') (K : Subgroup G) :
-    ctr (K.map φ.toMonoidHom) = (ctr K).map φ.toMonoidHom := by
-  ext y
-  constructor
-  · rintro ⟨⟨x, hxK, rfl⟩, hy⟩
-    refine ⟨x, ⟨hxK, Subgroup.mem_centralizer_iff.2 fun k hk => ?_⟩, rfl⟩
-    have h := Subgroup.mem_centralizer_iff.1 hy (φ k) ⟨k, hk, rfl⟩
-    apply φ.injective
-    simpa using h
-  · rintro ⟨x, ⟨hxK, hxc⟩, rfl⟩
-    refine ⟨⟨x, hxK, rfl⟩, Subgroup.mem_centralizer_iff.2 ?_⟩
-    rintro _ ⟨k, hk, rfl⟩
-    have h := Subgroup.mem_centralizer_iff.1 hxc k hk
-    change φ k * φ x = φ x * φ k
-    rw [← map_mul, ← map_mul, h]
-
-theorem burnsideF4gD4Inv_map_pCoreOf (φ : G ≃* G') (K : Subgroup G) :
-    pCoreOf 2 (K.map φ.toMonoidHom) = (pCoreOf 2 K).map φ.toMonoidHom := by
-  show pCoreOf 2 (K.map (φ : G →* G')) = (pCoreOf 2 K).map (φ : G →* G')
-  unfold pCoreOf
-  have h1 : CFSG.pCore 2 ↥(K.map (φ : G →* G')) =
-      (CFSG.pCore 2 ↥K).map (φ.subgroupMap K).toMonoidHom :=
-    (CFSG.pCore_map_iso 2 (φ.subgroupMap K)).symm
-  rw [h1, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem burnsideF4gD4Inv_map_oPPrime (f : G →* G') (hf : Function.Injective f)
     (K : Subgroup G) : oPPrime 2 (K.map f) = (oPPrime 2 K).map f := by
   unfold oPPrime
@@ -11344,9 +9929,6 @@ structure burnsideF4gD4Inv_Facts (E : Type) [Group E] (M₁ M₂ L S : Subgroup 
   x ≠ 1 ∧ x * x = 1 ∧ ∃ c : E, c * x * c⁻¹ ∈ X
 
 variable {E : Type} [Group E] {M₁ M₂ L S : Subgroup E} {z t : E}
-
-theorem burnsideF4gD4Inv_eq_one_of_isConj {x y : E} (h : IsConj x y) (hy : y = 1) : x = 1 :=
-  isConj_one_left.1 (hy ▸ h)
 
 theorem burnsideF4gD4Inv_Facts.RI_L_iff (F : burnsideF4gD4Inv_Facts E M₁ M₂ L S z t) (x : E) :
     burnsideF4gD4Inv_RI L x ↔ IsConj z x := by
@@ -11401,35 +9983,6 @@ theorem burnsideF4gD4Inv_Facts.invClasses_eq (F : burnsideF4gD4Inv_Facts E M₁ 
     · exact ⟨z, ConjClasses.mem_carrier_mk, F.z_ne, F.z_sq⟩
     · exact ⟨t, ConjClasses.mem_carrier_mk, F.t_ne, F.t_sq⟩
 
-theorem burnsideF4gD4Inv_oPPrime_conj_mem (M : Subgroup E) {h x : E} (hh : h ∈ M)
-    (hx : x ∈ oPPrime 2 M) : h * x * h⁻¹ ∈ oPPrime 2 M := by
-  unfold oPPrime at hx ⊢
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨hxM, k, hk⟩ := hx
-    refine Subgroup.subset_closure ⟨M.mul_mem (M.mul_mem hh hxM) (M.inv_mem hh), k, ?_⟩
-    rw [← hk]
-    exact (orderOf_injective (MulAut.conj h).toMonoidHom (MulAut.conj h).injective x)
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have := mul_mem hx hy
-    simpa [mul_assoc] using this
-  | inv x _ hx =>
-    have := inv_mem hx
-    simpa [mul_assoc] using this
-
-theorem burnsideF4gD4Inv_oPPrime_oPPrime (M : Subgroup E) :
-    oPPrime 2 (oPPrime 2 M) = oPPrime 2 M := by
-  apply le_antisymm
-  · unfold oPPrime
-    refine (Subgroup.closure_le _).2 ?_
-    intro x hx
-    exact hx.1
-  · unfold oPPrime
-    refine (Subgroup.closure_le _).2 ?_
-    intro x hx
-    exact Subgroup.subset_closure ⟨Subgroup.subset_closure hx, hx.2⟩
-
 theorem burnsideF4gD4Inv_Facts.map {E' : Type} [Group E']
     (F : burnsideF4gD4Inv_Facts E M₁ M₂ L S z t) (φ : E ≃* E') :
     burnsideF4gD4Inv_Facts E' (M₁.map φ.toMonoidHom) (M₂.map φ.toMonoidHom)
@@ -11467,24 +10020,24 @@ theorem burnsideF4gD4Inv_Facts.map {E' : Type} [Group E']
     apply F.not_conj
     have := φ.symm.toMonoidHom.map_isConj h
     simpa using this
-  · rw [hinf, burnsideF4gD4Inv_map_pCoreOf, burnsideF4gD4Inv_map_ctr]
+  · rw [hinf, Quasithin.H13.K1262Two.pCoreOf_map_mulEquiv, burnsideF4gSpInv_ctr_map]
     exact Subgroup.mem_map_of_mem _ F.z_ctr
   · intro w hw hw1
-    rw [hinf, burnsideF4gD4Inv_map_pCoreOf, burnsideF4gD4Inv_map_ctr] at hw
+    rw [hinf, Quasithin.H13.K1262Two.pCoreOf_map_mulEquiv, burnsideF4gSpInv_ctr_map] at hw
     obtain ⟨y, hy, rfl⟩ := hw
     exact φ.toMonoidHom.map_isConj (F.ctr_conj y hy (fun h => hw1 (by rw [h, map_one])))
   · intro w hw hw1
-    rw [burnsideF4gD4Inv_map_oPPrime φ.toMonoidHom φ.injective, burnsideF4gD4Inv_map_ctr] at hw
+    rw [burnsideF4gD4Inv_map_oPPrime φ.toMonoidHom φ.injective, burnsideF4gSpInv_ctr_map] at hw
     obtain ⟨y, hy, rfl⟩ := hw
     obtain ⟨h, hh, hhy⟩ := F.pos_conj y hy (fun h => hw1 (by rw [h, map_one]))
     exact ⟨φ h, Subgroup.mem_map_of_mem _ hh, by rw [← map_mul, ← map_inv, ← map_mul, hhy]; rfl⟩
-  · rw [← burnsideF4gD4Inv_map_centralizer_singleton φ z]
+  · rw [← lmap_centralizer φ z]
     exact Subgroup.map_mono F.cent_z
   · rw [burnsideF4gD4Inv_map_oPPrime φ.toMonoidHom φ.injective, F.oPP_eq,
-      burnsideF4gD4Inv_map_centralizer_singleton]
-  · rw [burnsideF4gD4Inv_map_pCoreOf]
+      lmap_centralizer]
+  · rw [Quasithin.H13.K1262Two.pCoreOf_map_mulEquiv]
     exact Subgroup.mem_map_of_mem _ F.t_core
-  · rw [← burnsideF4gD4Inv_map_centralizer_singleton φ t]
+  · rw [← lmap_centralizer φ t]
     exact Subgroup.map_mono F.cent_t
   · obtain ⟨a, ha, ha1⟩ := F.L_ne
     exact ⟨φ a, Subgroup.mem_map_of_mem _ ha, fun h => ha1 (hone a h)⟩
@@ -11563,10 +10116,10 @@ theorem burnsideF4gD4Inv_Facts.part4 (F : burnsideF4gD4Inv_Facts E M₁ M₂ L S
       rw [hcz, ← F.oPP_eq]
       constructor
       · intro hg
-        have := burnsideF4gD4Inv_oPPrime_conj_mem M₁ hh hg
+        have := burnsideF4gG2Inv_oPPrime_conj M₁ hh hg
         simpa [mul_assoc] using this
       · intro hg
-        have := burnsideF4gD4Inv_oPPrime_conj_mem M₁ (M₁.inv_mem hh) hg
+        have := burnsideF4gG2Inv_oPPrime_conj M₁ (M₁.inv_mem hh) hg
         simpa [mul_assoc] using this
     have hEq : oPPrime 2 M₁ = Subgroup.centralizer ({w} : Set E) :=
       Subgroup.ext fun g => (hOcz g).symm
@@ -11575,7 +10128,7 @@ theorem burnsideF4gD4Inv_Facts.part4 (F : burnsideF4gD4Inv_Facts E M₁ M₂ L S
       have hg' := (hcz g).1 hg
       have := M₁.mul_mem (M₁.mul_mem hh (F.cent_z hg')) (M₁.inv_mem hh)
       simpa [mul_assoc] using this
-    · rw [← hEq, burnsideF4gD4Inv_oPPrime_oPPrime]
+    · rw [← hEq, burnsideF4gG2Inv_oPPrime_idem]
   · refine ⟨t, F.t_core, (F.RI_S_iff t).2 (IsConj.refl t), F.cent_t⟩
 
 theorem burnsideF4gD4Inv_rootInvolution_false_iff {kind : GLKind} {prime degree : ℕ}
@@ -11602,46 +10155,6 @@ section PCoreNormalizer
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem burnsideF4gD4Inv_pCoreOf_normalizer {U : Subgroup G}
-    (hU : CFSG.QuasithinUnique.IsSylowTwoOf U ⊤) :
-    pCoreOf 2 (Subgroup.normalizer (U : Set G)) = U := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set N := Subgroup.normalizer (U : Set G) with hN
-  have hUN : U ≤ N := Subgroup.le_normalizer
-  have hUp : IsPGroup 2 U := hU.2.1
-  have hodd : ¬ 2 ∣ U.index := by
-    have h := hU.2.2
-    rwa [← Subgroup.relIndex, Subgroup.relIndex_top_right] at h
-  have hU'p : IsPGroup 2 (U.subgroupOf N) := hUp.comap_subtype
-  have hodd' : ¬ 2 ∣ (U.subgroupOf N).index := fun h =>
-    hodd (h.trans (Subgroup.relIndex_dvd_index_of_le hUN))
-  have hnorm : (U.subgroupOf N).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hUN).2 le_rfl
-  apply le_antisymm
-  · rintro _ ⟨y, hy, rfl⟩
-    have hle := IsPGroup.le_sylow_of_normal (CFSG.pCore_isPGroup (p := 2) (G := ↥N))
-      (hU'p.toSylow hodd')
-    exact hle hy
-  · intro u hu
-    have h1 : (⟨u, hUN hu⟩ : ↥N) ∈ CFSG.pCore 2 ↥N :=
-      le_sSup (show U.subgroupOf N ∈ {K : Subgroup ↥N | K.Normal ∧ IsPGroup 2 K} from
-        ⟨hnorm, hU'p⟩) (show (⟨u, hUN hu⟩ : ↥N) ∈ U.subgroupOf N from hu)
-    exact ⟨⟨u, hUN hu⟩, h1, rfl⟩
-
-omit [Finite G] in
-theorem burnsideF4gD4Inv_le_pCoreOf {K N : Subgroup G} (hNK : N ≤ K)
-    (hnorm : ∀ k ∈ K, ∀ n ∈ N, k * n * k⁻¹ ∈ N) (hp : IsPGroup 2 N) : N ≤ pCoreOf 2 K := by
-  have hn : (N.subgroupOf K).Normal := ⟨fun n hn k => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact hnorm k.1 k.2 n.1 hn⟩
-  have hp' : IsPGroup 2 (N.subgroupOf K) := hp.comap_subtype
-  intro u hu
-  have h1 : (⟨u, hNK hu⟩ : ↥K) ∈ CFSG.pCore 2 ↥K :=
-    le_sSup (show N.subgroupOf K ∈ {L : Subgroup ↥K | L.Normal ∧ IsPGroup 2 L} from ⟨hn, hp'⟩)
-      (show (⟨u, hNK hu⟩ : ↥K) ∈ N.subgroupOf K from hu)
-  exact ⟨⟨u, hNK hu⟩, h1, rfl⟩
-
 end PCoreNormalizer
 
 section OPPrime
@@ -11649,27 +10162,6 @@ section OPPrime
 open CFSG.ASVolI.ChF
 
 variable {G : Type} [Group G]
-
-theorem burnsideF4gD4Inv_orderOf_of_isPGroup {H : Subgroup G} (hH : IsPGroup 2 H) {x : G}
-    (hx : x ∈ H) : ∃ k : ℕ, orderOf x = 2 ^ k := by
-  obtain ⟨n, hn⟩ := hH ⟨x, hx⟩
-  have h1 : x ^ (2 ^ n) = 1 := by simpa using congrArg Subtype.val hn
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h1)
-  exact ⟨k, hk⟩
-
-theorem burnsideF4gD4Inv_le_oPPrime {P Q : Subgroup G} (hQP : Q ≤ P) (hQ : IsPGroup 2 Q) :
-    Q ≤ oPPrime 2 P := fun _x hx =>
-  Subgroup.subset_closure ⟨hQP hx, burnsideF4gD4Inv_orderOf_of_isPGroup hQ hx⟩
-
-theorem burnsideF4gD4Inv_isSylowTwoOf_of_le {U P : Subgroup G}
-    (hU : CFSG.QuasithinUnique.IsSylowTwoOf U ⊤) (hUP : U ≤ P) :
-    CFSG.QuasithinUnique.IsSylowTwoOf U P := by
-  refine ⟨hUP, hU.2.1, fun h => hU.2.2 ?_⟩
-  have h1 := Subgroup.relIndex_mul_relIndex U P ⊤ hUP le_top
-  have h' : 2 ∣ U.relIndex P := h
-  have h2 := Dvd.dvd.mul_right h' (P.relIndex ⊤)
-  rw [h1] at h2
-  exact h2
 
 theorem burnsideF4gD4Inv_oPPrime_le_of_sylow [Finite G] {P N S : Subgroup G} (_hNP : N ≤ P)
     (hnorm : ∀ g ∈ P, ∀ n ∈ N, g * n * g⁻¹ ∈ N)
@@ -11735,19 +10227,6 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K)
   (hσ : ∀ c, σ (σ (σ c)) = c) {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 3)
   (hσq : ∀ c, σ.toRingHom c = c ^ (2 ^ f))
 
-include hσ in
-theorem burnsideF4gD4Inv_cover : ∀ x : Cm σ, x ≠ 1 → x * x = 1 →
-    IsConj (zC σ) x ∨ IsConj (tC σ hσ) x := by
-  intro x hx1 hx2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact cls_d4 σ hσ x (orderOf_eq_prime (by rw [sq]; exact hx2) hx1)
-
-include hσ in
-theorem burnsideF4gD4Inv_not_conj : ¬ IsConj (zC σ) (tC σ hσ) := by
-  intro h
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  exact no_aut_zC_tC σ hσ (MulAut.conj c) (by simpa [MulAut.conj_apply] using hc)
-
 include hf hK hσq in
 omit [CharP K 2] hf hK hσq in
 theorem burnsideF4gD4Inv_B_eq :
@@ -11764,7 +10243,7 @@ theorem burnsideF4gD4Inv_pCore_B : pCoreOf 2 (Pst0 σ ⊓ Pst1 σ) = Ust σ := b
   have hS := CFSG.Quasithin.H13.F431.D4q.Hex.d4_yamStd σ hf hK hσq
   have : Finite (ModGL TwistTag.D4.tag K) := finite_modGL
   rw [burnsideF4gD4Inv_B_eq σ]
-  exact burnsideF4gD4Inv_pCoreOf_normalizer hS.sylow
+  exact QuasithinUnique.Borel252.pCoreOf_normalizer_sylow hS.sylow
 
 include hσ hf hK hσq in
 theorem burnsideF4gD4Inv_z_ctr : zC σ ∈ ctr (pCoreOf 2 (Pst0 σ ⊓ Pst1 σ)) := by
@@ -11780,16 +10259,6 @@ theorem burnsideF4gD4Inv_ctr_conj :
     (fun y hy => Subgroup.mem_centralizer_iff.1 hw.2 y hy) hw1
   exact isConj_iff.2 ⟨h, hh⟩
 
-include hf hK in
-omit [Field K] [Finite K] [CharP K 2] in
-theorem burnsideF4gD4Inv_four_le_card : 4 ≤ Nat.card K := by
-  rw [hK]
-  have h2 : 2 ≤ 2 ^ f := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  calc 4 ≤ 2 ^ 3 := by norm_num
-    _ ≤ (2 ^ f) ^ 3 := Nat.pow_le_pow_left h2 3
-
 include hσ in
 theorem burnsideF4gD4Inv_RV_le :
     CFSG.ComponentClassification.RankTwoExceptional.D4.d4Vr K σ ⊔
@@ -11804,7 +10273,7 @@ theorem burnsideF4gD4Inv_RV_le :
         {(⟨0, by decide⟩ : Fin TwistTag.D4.foldedTag.rank)} :=
     graphFixedPosUnipotent_le_graphFixedRootBorel.trans
       (graphFixedRootBorel_le_graphFixedParabolic _ _ _ _)
-  have hUo := burnsideF4gD4Inv_le_oPPrime hUP hU
+  have hUo := burnsideF4gF4Inv_mem_oPPrime_of_isPGroup hUP hU
   refine sup_le ((graphFixedSimpleComplement_le _).trans hUo) ?_
   refine (Subgroup.closure_le _).2 ?_
   have hn : canonicalRep (coxeterSystem TwistTag.D4.tag) K
@@ -11816,7 +10285,7 @@ theorem burnsideF4gD4Inv_RV_le :
   · exact hUo (orbitX_mem_graphFixedPosUnipotent TwistTag.D4 σ.toRingHom _ c)
   · have hx := hUo (orbitX_mem_graphFixedPosUnipotent TwistTag.D4 σ.toRingHom
       (⟨0, by decide⟩ : Fin TwistTag.D4.foldedTag.rank) (-c))
-    have := burnsideF4gD4Inv_oPPrime_conj_mem _ hn hx
+    have := burnsideF4gG2Inv_oPPrime_conj _ hn hx
     rw [canonicalRep_orbitReflection_conj_orbitX] at this
     exact this
 
@@ -11832,13 +10301,13 @@ theorem burnsideF4gD4Inv_oPPrime_le_perfectCore :
       graphFixedRootGroup TwistTag.D4 K σ.toRingHom := graphFixedParabolic_le _ _ _ _
   have hUP : Ust σ ≤ Pst0 σ := hS.le₀.trans' Subgroup.le_normalizer
   refine burnsideF4gD4Inv_oPPrime_le_of_sylow (S := Ust σ) (CFSG.Quasithin.perfectCore_le _)
-    ?_ (burnsideF4gD4Inv_isSylowTwoOf_of_le hS.sylow hUP) ?_
+    ?_ (QuasithinUnique.Fin257.isSylowTwoOf_of_le hS.sylow hUP) ?_
   · intro g hg n hn
     exact (Subgroup.mem_normalizer_iff.1 (CFSG.Quasithin.normalizer_le_normalizer_perfectCore
       (Pst0 σ) (Subgroup.le_normalizer hg)) n).1 hn
-  · exact fun x hx => (CFSG.Quasithin.H13.Sec53F.TriD4.mem_perfectCore_subgroupOf hP0C x).2
+  · exact fun x hx => (Quasithin.H13.Sec53F.ReeF4.mem_perfectCore_subgroupOf hP0C x).2
       (CFSG.Quasithin.H13.Sec53F.TriD4.posUnipotent_le_perfectCore_P0 σ hσ3
-        (burnsideF4gD4Inv_four_le_card hf hK) (Subgroup.mem_subgroupOf.1 hx))
+        (d4_four_le_card hf hK) (Subgroup.mem_subgroupOf.1 hx))
 
 include hσ hf hK in
 theorem burnsideF4gD4Inv_perfectCore_le_cent :
@@ -11887,7 +10356,7 @@ theorem burnsideF4gD4Inv_pos_conj :
           {(⟨0, by decide⟩ : Fin TwistTag.D4.foldedTag.rank)})) :=
     (CFSG.Quasithin.H13.Sec53F.TriD4.mem_centerOf_subgroupOf_iff hP0C w).1 hw
   obtain ⟨f', hf'⟩ := CFSG.Quasithin.H13.Sec53F.TriD4.centerOf_perfectCore_P0_form σ hσ3
-    (burnsideF4gD4Inv_four_le_card hf hK) hw'
+    (d4_four_le_card hf hK) hw'
   have hf'0 : f' ≠ 0 := by
     rintro rfl
     apply hw1
@@ -11913,17 +10382,12 @@ theorem burnsideF4gD4Inv_t_core : tC σ hσ ∈ pCoreOf 2 (Pst1 σ) := by
       CFSG.QuasithinUnique.Vol2Native.L239.Lie.D4.singleton_ne_univ_fa1
   have hNK : (CFSG.QuasithinUnique.Vol2Native.L239.Lie.D4.Q1 σ).subgroupOf
       (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) ≤ Pst1 σ := fun x hx => hQP hx
-  refine burnsideF4gD4Inv_le_pCoreOf hNK ?_ hQ2.comap_subtype ?_
+  refine OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two hNK ?_ hQ2.comap_subtype ?_
   · intro k hk n hn
     have hk' := Subgroup.mem_subgroupOf.1 hk
     have hn' := Subgroup.mem_subgroupOf.1 hn
     exact (Subgroup.mem_normalizer_iff.1 (hPN hk') (n : ModGL TwistTag.D4.tag K)).1 hn'
   · exact CFSG.QuasithinUnique.Vol2Native.L239.Lie.D4.ox₄_mem_Q1 σ hσ3 1
-
-include hσ in
-theorem burnsideF4gD4Inv_Gamma_eq :
-    twistedFixedGroup TwistTag.D4 K σ.toRingHom = graphFixedRootGroup TwistTag.D4 K σ.toRingHom :=
-  twistedFixedGroup_eq_graphFixedRootGroup_triality σ hσ (Or.inl (ringChar.eq K 2))
 
 omit [Finite K] [CharP K 2] in
 theorem burnsideF4gD4Inv_wordUnit_append {τ : Tag} (w w' : List (Fin τ.rank)) :
@@ -11969,7 +10433,7 @@ theorem burnsideF4gD4Inv_posRoot_one {g : ModGL TwistTag.D4.tag K}
   obtain ⟨hgΓ, hgA⟩ := hg
   have hseed : trialitySeed 1 = Pi.single (2 : Fin Tag.D4.rank) 1 := by
     funext i; fin_cases i <;> rfl
-  rw [hseed, burnsideF4gD4_absoluteRoot_eq (IsRoot.basis _)] at hgA
+  rw [hseed, burnsideF4gF4_absoluteRoot_eq (IsRoot.basis _)] at hgA
   have hspan : g ∈ rootSpan TwistTag.D4.tag K ((fun i => (Pi.single i 1 : Fin TwistTag.D4.tag.rank → ℤ)) ''
       ↑(TwistTag.D4.orbit (⟨1, by decide⟩ : Fin TwistTag.D4.foldedTag.rank))) :=
     Subgroup.mem_iSup_of_mem (Pi.single (2 : Fin Tag.D4.rank) 1)
@@ -11991,7 +10455,7 @@ theorem burnsideF4gD4Inv_x₂_mem_posRoot :
   refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
   · rw [burnsideF4gD4Inv_Gamma_eq σ hσ]
     exact (d4x_long_mem σ (map_one σ)).1
-  · rw [hseed, burnsideF4gD4_absoluteRoot_eq (IsRoot.basis _)]
+  · rw [hseed, burnsideF4gF4_absoluteRoot_eq (IsRoot.basis _)]
     have h : d4x₂ K 1 ∈ rootSubgroup TwistTag.D4.tag K (trialityRoot 1) :=
       Subgroup.subset_closure ⟨1, rfl⟩
     rw [e] at h
@@ -12114,7 +10578,7 @@ theorem burnsideF4gD4Inv_posRoot_zero {g : ModGL TwistTag.D4.tag K}
         (permLattice (τ := Tag.D4) (TwistTag.D4.perm ^ (index : ℕ)) (trialitySeed 0)) := by
       rw [e]
       exact IsRoot.basis _
-    rw [burnsideF4gD4_absoluteRoot_eq hroot, e]
+    rw [burnsideF4gF4_absoluteRoot_eq hroot, e]
     exact le_iSup₂_of_le (Pi.single ((TwistTag.D4.perm ^ (index : ℕ)) 0) 1)
       ⟨_, TwistTag.D4.perm_pow_mem_orbit (by decide) _, rfl⟩ le_rfl
   obtain ⟨c, hc⟩ := exists_orbitX_eq (σ := σ.toRingHom) hspan hgΓ.2
@@ -12142,7 +10606,7 @@ theorem burnsideF4gD4Inv_x₁_mem_posRoot :
     obtain ⟨h, rfl⟩ := hβ
     refine le_iSup_of_le h ?_
     rw [hseed]
-    exact le_of_eq (burnsideF4gD4_absoluteRoot_eq (isRoot_trialityRoot 0 (h : ℕ)).1).symm
+    exact le_of_eq (burnsideF4gF4_absoluteRoot_eq (isRoot_trialityRoot 0 (h : ℕ)).1).symm
   exact hle hmem.1
 
 include hσ in
@@ -12186,17 +10650,6 @@ theorem burnsideF4gD4Inv_shortRoot_elements :
       burnsideF4gD4Inv_nS K * d4x₁ K σ (-c) * (burnsideF4gD4Inv_nS K)⁻¹
     rw [h]
     group
-
-include hσ in
-theorem burnsideF4gD4Inv_d4Conj_x₁ {c : K} (hc : c ≠ 0) :
-    d4Conj σ (d4x₁ K σ 1) (d4x₁ K σ c) := by
-  obtain ⟨a, ha⟩ := exists_mul_self_eq_d4 c
-  have ha0 : a ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at ha
-    exact hc ha.symm
-  refine ⟨_, trialityOuterTorus_mem_d4C σ hσ (Units.mk0 a ha0), ?_⟩
-  rw [ho_conj_d4x₁, Units.val_mk0, mul_one, sq, ha]
 
 include hσ in
 theorem burnsideF4gD4Inv_S_ne : ∃ a : Cm σ, a ∈ burnsideF4gD4Inv_SC σ ∧ a ≠ 1 := by
@@ -12301,7 +10754,7 @@ theorem burnsideF4gD4Inv_main (f : ℕ) {E : Type} [Group E] {M₁ M₂ : Subgro
     have hchar : ringChar K = 2 := ringChar.eq K 2
     have hΓ := twistedFixedGroup_eq_graphFixedRootGroup_triality σ hσ3 (Or.inl hchar)
     obtain ⟨-, -, -, -, -, hD, hZ, -⟩ := even_triality_exact_automorphism_normal_form hf K hK σ hσ'
-    obtain ⟨e, he⟩ := burnsideF4gD4_exists_derivedEquiv _ _ hD hZ
+    obtain ⟨e, he⟩ := burnsideF4h_tits_exists_derivedEquiv _ _ hD hZ
     let φ : Cm σ ≃* E := (e.symm.trans marking).trans Subgroup.topEquiv
     have hmap0 : ∀ P : Subgroup (ModGL TwistTag.D4.tag K),
         ((derivedImage (twistedFixedGroup TwistTag.D4 K σ.toRingHom) P).map marking.toMonoidHom) =
@@ -12312,7 +10765,7 @@ theorem burnsideF4gD4Inv_main (f : ℕ) {E : Type} [Group E] {M₁ M₂ : Subgro
         refine MonoidHom.ext fun q => ?_
         simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.trans_apply,
           MulEquiv.symm_apply_apply]
-      rw [← burnsideF4gD4_map_derivedImage _ _ P hD e he, Subgroup.map_map, hcomp]
+      rw [← burnsideF4h_tri_map_derivedImage _ _ P hD e he, Subgroup.map_map, hcomp]
     have hcomp : (⊤ : Subgroup E).subtype.comp (e.symm.trans marking).toMonoidHom =
         φ.toMonoidHom := MonoidHom.ext fun x => rfl
     have hmap : ∀ P : Subgroup (ModGL TwistTag.D4.tag K),
@@ -12572,10 +11025,6 @@ theorem burnsideF4gU5Inv_Umat_pow_eight [CharP F 2] {A : SU σ 5}
     exact h2
   rw [h3, h8, add_zero, one_pow]
 
-theorem burnsideF4gU5Inv_rev_two : Fin.rev (2 : Fin 5) = 2 := by decide
-
-theorem burnsideF4gU5Inv_rev_four : Fin.rev (4 : Fin 5) = 0 := by decide
-
 theorem burnsideF4gU5Inv_mem_Umat_iff (A : SU σ 5) :
     A ∈ burnsideF4gU5Inv_Umat σ ↔ (∀ i j : Fin 5, j < i → SUExtras.mat σ 5 A i j = 0) ∧
       ∀ i, SUExtras.mat σ 5 A i i = 1 := by
@@ -12607,19 +11056,19 @@ theorem burnsideF4gU5Inv_xl04_mat (c : F) (hc : c + σ c = 0) :
 theorem burnsideF4gU5Inv_xl13_mat (c : F) (hc : c + σ c = 0) :
     SUExtras.mat σ 5 (burnsideF4gU5Inv_xl13 σ c hc) = 1 + Matrix.single 1 3 c := by
   show longRootMatrix (1 : Fin 5) c = _
-  simp [longRootMatrix, burnsideF4gU5_rev_one]
+  simp [longRootMatrix, fin5_rev1]
 
 theorem burnsideF4gU5Inv_x01_mat (hσ : ∀ c, σ (σ c) = c) (a : F) :
     SUExtras.mat σ 5 (burnsideF4gU5Inv_x01 σ hσ a) =
       1 + Matrix.single 0 1 a - Matrix.single 3 4 (σ a) := by
   show rootMatrix σ (0 : Fin 5) 1 a = _
-  simp [rootMatrix, burnsideF4gU5_rev_one]
+  simp [rootMatrix, fin5_rev1]
 
 theorem burnsideF4gU5Inv_x03_mat (hσ : ∀ c, σ (σ c) = c) (a : F) :
     SUExtras.mat σ 5 (burnsideF4gU5Inv_x03 σ hσ a) =
       1 + Matrix.single 0 3 a - Matrix.single 1 4 (σ a) := by
   show rootMatrix σ (0 : Fin 5) 3 a = _
-  simp [rootMatrix, burnsideF4gU5_rev_three]
+  simp [rootMatrix, fin5_rev3]
 
 @[expose] noncomputable def burnsideF4gU5Inv_h0 (hσ : ∀ c, σ (σ c) = c) (a b : F)
     (hab : b + σ b + σ a * a = 0) : SU σ 5 :=
@@ -12645,7 +11094,7 @@ theorem burnsideF4gU5Inv_h1_mat (hσ : ∀ c, σ (σ c) = c) (a b : F)
     SUExtras.mat σ 5 (burnsideF4gU5Inv_h1 σ hσ a b hab) =
       1 + Matrix.single 1 2 a - Matrix.single 2 3 (σ a) + Matrix.single 1 3 b := by
   show heisenbergMatrix σ (1 : Fin 5) 2 a b = _
-  simp [heisenbergMatrix, burnsideF4gU5_rev_one]
+  simp [heisenbergMatrix, fin5_rev1]
 
 theorem burnsideF4gU5Inv_xl04_mem_Umat (c : F) (hc : c + σ c = 0) :
     burnsideF4gU5Inv_xl04 σ c hc ∈ burnsideF4gU5Inv_Umat σ := by
@@ -12914,13 +11363,13 @@ theorem burnsideF4gU5Inv_centralizer_Umat
         Matrix (Fin 5) (Fin 5) F)) i j := fun i j => by rw [hGl]
   have hN : σ l * l = 1 := by
     have := SUExtras.sum_mat_mul_mat g 0 4
-    simp only [Fin.sum_univ_five, hent, burnsideF4gU5_rev_zero, burnsideF4gU5_rev_one,
-      burnsideF4gU5Inv_rev_two, burnsideF4gU5_rev_three, burnsideF4gU5Inv_rev_four] at this
+    simp only [Fin.sum_univ_five, hent, fin5_rev0, fin5_rev1,
+      fin5_rev2, fin5_rev3, fin5_rev4] at this
     simpa [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, Matrix.single_apply] using this
   have hT : σ l * c + σ c * l = 0 := by
     have := SUExtras.sum_mat_mul_mat g 4 4
-    simp only [Fin.sum_univ_five, hent, burnsideF4gU5_rev_zero, burnsideF4gU5_rev_one,
-      burnsideF4gU5Inv_rev_two, burnsideF4gU5_rev_three, burnsideF4gU5Inv_rev_four] at this
+    simp only [Fin.sum_univ_five, hent, fin5_rev0, fin5_rev1,
+      fin5_rev2, fin5_rev3, fin5_rev4] at this
     simp [Matrix.add_apply, Matrix.smul_apply] at this
     linear_combination this
   have hl0 : l ≠ 0 := by
@@ -12985,13 +11434,6 @@ theorem burnsideF4gU5Inv_pow_two_eq_one {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2
   rw [← hux, this]
   rfl
 
-omit [Finite F] in
-theorem burnsideF4gU5Inv_matrix_ext {M N : Matrix (Fin 5) (Fin 5) F}
-    (h : ∀ x, M *ᵥ x = N *ᵥ x) : M = N := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using this
-
 @[expose] def burnsideF4gU5Inv_e0 : Fin 5 → F := Pi.single 0 1
 
 omit [Finite F] in
@@ -13029,7 +11471,7 @@ theorem burnsideF4gU5Inv_commute_xl04_of_fix (c : F) (hc : c + σ c = 0) {g : SU
     g * burnsideF4gU5Inv_xl04 σ c hc = burnsideF4gU5Inv_xl04 σ c hc * g := by
   apply SUExtras.mat_injective
   rw [map_mul, map_mul]
-  apply burnsideF4gU5Inv_matrix_ext
+  apply eq_of_mulVec_eq
   intro x
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, burnsideF4gU5Inv_xl04_mulVec,
     burnsideF4gU5Inv_xl04_mulVec, Matrix.mulVec_add, Matrix.mulVec_smul, hg]
@@ -13269,7 +11711,7 @@ theorem burnsideF4gU5Inv_centralizer_x03_le_stab (hσ : ∀ c, σ (σ c) = c) {g
 omit [Finite F] in
 theorem burnsideF4gU5Inv_hh_e1_left (x : Fin 5 → F) :
     burnsideF4gU5Inv_hh σ (burnsideF4gU5Inv_e1 : Fin 5 → F) x = x 3 := by
-  simp [burnsideF4gU5Inv_hh, burnsideF4gU5Inv_e1, Pi.single_apply, burnsideF4gU5_rev_one]
+  simp [burnsideF4gU5Inv_hh, burnsideF4gU5Inv_e1, Pi.single_apply, fin5_rev1]
 
 omit [Finite F] in
 theorem burnsideF4gU5Inv_mem_flag_three_iff (v : Fin 5 → F) :
@@ -13365,7 +11807,7 @@ theorem burnsideF4gU5Inv_R2m_pow_four [CharP F 2] {A : SU σ 5}
   set M := SUExtras.mat σ 5 A with hM
   set N := M - 1 with hNdef
   have hN3 : N * N * N = 0 := by
-    apply burnsideF4gU5Inv_matrix_ext
+    apply eq_of_mulVec_eq
     intro v
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.zero_mulVec]
     have h1 := hA.1 v
@@ -13786,13 +12228,6 @@ section Lift
 
 variable {G E : Type} [Group G] [Group E]
 
-theorem burnsideF4gU5Inv_eq_one_of_odd {z : G} (hz : Odd (orderOf z)) {m : ℕ}
-    (h : z ^ (2 ^ m) = 1) : z = 1 := by
-  have h1 : orderOf z ∣ 2 ^ m := orderOf_dvd_of_pow_eq_one h
-  have h2 : Nat.Coprime (2 ^ m) (orderOf z) :=
-    Nat.Coprime.pow_left m (Nat.coprime_two_left.mpr hz)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd h2.symm h1)
-
 variable (θ : G →* E) (hcent : θ.ker ≤ Subgroup.center G) (hodd : ∀ z ∈ θ.ker, Odd (orderOf z))
 
 include hcent hodd in
@@ -13820,7 +12255,7 @@ theorem burnsideF4gU5Inv_eq_of_two_power {A B : G} {a b : ℕ} (hA : A ^ (2 ^ a)
       group
     rw [hB', hA', one_mul] at h2
     exact h2.symm
-  exact inv_mul_eq_one.mp (burnsideF4gU5Inv_eq_one_of_odd (hodd _ hζ) h1)
+  exact inv_mul_eq_one.mp (Quasithin.H13.KG4413.eq_one_of_odd_of_pow_two_pow (hodd _ hζ) h1)
 
 include hcent hodd in
 theorem burnsideF4gU5Inv_exists_two_power_lift {K : Subgroup G} (_hK : θ.ker ≤ K) {x : E}
@@ -14233,21 +12668,6 @@ open CFSG.ASVolI.ChF
 
 variable {E : Type} [Group E]
 
-theorem burnsideF4gU5Inv_oPPrime_eq {M : Subgroup E} {z : E} (hz : z ∈ ctr (oPPrime 2 M))
-    (hC : Subgroup.centralizer ({z} : Set E) ≤ M) :
-    oPPrime 2 M = oPPrime 2 (Subgroup.centralizer ({z} : Set E)) := by
-  apply le_antisymm
-  · refine (Subgroup.closure_le _).mpr ?_
-    rintro x ⟨hxM, hx⟩
-    apply Subgroup.subset_closure
-    refine ⟨?_, hx⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have hxP : x ∈ oPPrime 2 M := Subgroup.subset_closure ⟨hxM, hx⟩
-    exact Subgroup.mem_centralizer_iff.mp hz.2 x hxP
-  · refine (Subgroup.closure_le _).mpr ?_
-    rintro x ⟨hxC, hx⟩
-    exact Subgroup.subset_closure ⟨hC hxC, hx⟩
-
 end Generic
 
 end U5InvC
@@ -14300,7 +12720,7 @@ theorem burnsideF4gU5Inv_eq_one_of_Nv_zero {A : SU σ 5}
     (h : ∀ v, burnsideF4gU5Inv_Nv σ A v = 0) : A = 1 := by
   apply SUExtras.mat_injective
   rw [map_one]
-  apply burnsideF4gU5Inv_matrix_ext
+  apply eq_of_mulVec_eq
   intro v
   rw [burnsideF4gU5Inv_mulVec_eq_add_Nv, h, add_zero, Matrix.one_mulVec]
 
@@ -14968,8 +13388,8 @@ theorem burnsideF4gU5Inv_exists_of_pairs (hσI : IsUnitaryInvolution σ) {w₁ w
     have z2' : burnsideF4gU5Inv_hh σ z x₂ = 0 := conj0 _ _ z2
     have z3' : burnsideF4gU5Inv_hh σ z x₁ = 0 := conj0 _ _ z3
     fin_cases i <;> fin_cases j <;>
-      simp [v, burnsideF4gU5_rev_one, burnsideF4gU5Inv_rev_two,
-        burnsideF4gU5_rev_three, burnsideF4gU5Inv_rev_four, h11, h12, h22, g11, g12, g21, g22, k11,
+      simp [v, fin5_rev1, fin5_rev2,
+        fin5_rev3, fin5_rev4, h11, h12, h22, g11, g12, g21, g22, k11,
         k12, k22, conj0 _ _ h12, conj0 _ _ g12, conj0 _ _ g21, conj0 _ _ k12, conj1 _ _ g11,
         conj1 _ _ g22, hzz, z0, z1, z2, z3, z0', z1', z2', z3']
   obtain ⟨g, hg⟩ := burnsideF4gU5Inv_exists_of_frame hσI v hG
@@ -15013,7 +13433,7 @@ theorem burnsideF4gU5Inv_y0_sq (h1 : (1 : F) + σ 1 = 0) :
     burnsideF4gU5Inv_y0 σ h1 * burnsideF4gU5Inv_y0 σ h1 = 1 := by
   apply SUExtras.mat_injective
   rw [map_mul, map_one]
-  apply burnsideF4gU5Inv_matrix_ext
+  apply eq_of_mulVec_eq
   intro x
   rw [← Matrix.mulVec_mulVec, burnsideF4gU5Inv_y0_mulVec, burnsideF4gU5Inv_y0_mulVec,
     Matrix.one_mulVec]
@@ -15041,7 +13461,7 @@ theorem burnsideF4gU5Inv_isConj_y0 (hσI : IsUnitaryInvolution σ) {A : SU σ 5}
   have key : A * g = g * burnsideF4gU5Inv_y0 σ h1 := by
     apply SUExtras.mat_injective
     rw [map_mul, map_mul]
-    apply burnsideF4gU5Inv_matrix_ext
+    apply eq_of_mulVec_eq
     intro v
     have e1 : burnsideF4gU5Inv_hh σ w₁ (SUExtras.mat σ 5 g *ᵥ v) = v 4 := by
       rw [← hg0, burnsideF4gU5Inv_hh_mulVec, burnsideF4gU5Inv_hh_e0_left]
@@ -15138,7 +13558,7 @@ theorem burnsideF4gU5Inv_isConj_xl04 {A : SU (unitaryInvolution F 2 f) 5} (_hA :
   have key : g * A = burnsideF4gU5Inv_xl04 (unitaryInvolution F 2 f) 1 h1 * g := by
     apply SUExtras.mat_injective
     rw [map_mul, map_mul]
-    apply burnsideF4gU5Inv_matrix_ext
+    apply eq_of_mulVec_eq
     intro v
     have e : (SUExtras.mat (unitaryInvolution F 2 f) 5 g *ᵥ v) 4 =
         burnsideF4gU5Inv_hh (unitaryInvolution F 2 f) w v := by
@@ -15648,7 +14068,7 @@ theorem burnsideF4gU5Inv_clause4a :
     rw [hM₁]
     exact burnsideF4gU5Inv_centralizer_le_M1 hF θ hker hsurj hzX hz1
   exact ⟨burnsideF4gU5Inv_rootInv_false_of_mem θ chart hL hzL hz1, hC,
-    burnsideF4gU5Inv_oPPrime_eq hz hC⟩
+    burnsideF4gU4Inv_oPPrime_eq hz hC⟩
 
 include hF hsurj hker hM₂ hS in
 theorem burnsideF4gU5Inv_clause4b :
@@ -15683,7 +14103,7 @@ theorem burnsideF4gU5Inv_F427 : burnsideF4f_F427_kind .U5 := by
     simpa using this
   have : CharP marking.field 2 := by
     have h2 : Nat.card marking.field = 2 ^ (f * 2) := by rw [hcard, ← pow_mul]
-    exact burnsideF4f_charP_of_card (by have := marking.exponent_pos; omega) h2
+    exact burnsideB49_charP_two (by have := marking.exponent_pos; omega) h2
   obtain ⟨θ0, hs0, hk0, hpar, hr1, hr2⟩ := burnsideF4gU5Inv_marking_data marking hcard
   let θ : SU (unitaryInvolution marking.field 2 f) 5 →* E :=
     (⊤ : Subgroup E).subtype.comp θ0
@@ -15758,66 +14178,6 @@ structure burnsideF4gF4TwoInv_Datum (M₁ M₂ L S : Subgroup E) (z t : E) : Pro
   oP_ctr : ∀ x ∈ ctr (oPPrime 2 M₁), x ≠ 1 → ∃ h ∈ M₁, h * z * h⁻¹ = x
   t_core : t ∈ pCoreOf 2 M₂
   ct_le : Subgroup.centralizer ({t} : Set E) ≤ M₂
-
-theorem burnsideF4gF4TwoInv_oPPrime_idem (P : Subgroup E) : oPPrime 2 (oPPrime 2 P) = oPPrime 2 P :=
-  le_antisymm ((Subgroup.closure_le _).2 fun _ hx => hx.1)
-    (Subgroup.closure_mono fun _ hx => ⟨Subgroup.subset_closure hx, hx.2⟩)
-
-theorem burnsideF4gF4TwoInv_oPPrime_le (p : ℕ) (P : Subgroup E) : oPPrime p P ≤ P :=
-  (Subgroup.closure_le _).2 fun _ hx => hx.1
-
-theorem burnsideF4gF4TwoInv_oPPrime_map {A B : Type} [Group A] [Group B] (e : A ≃* B) (p : ℕ)
-    (X : Subgroup A) : oPPrime p (X.map e.toMonoidHom) = (oPPrime p X).map e.toMonoidHom := by
-  unfold oPPrime
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext y
-  constructor
-  · rintro ⟨⟨x, hx, rfl⟩, k, hk⟩
-    exact ⟨x, ⟨hx, k, by rwa [orderOf_injective e.toMonoidHom e.injective x] at hk⟩, rfl⟩
-  · rintro ⟨x, ⟨hx, k, hk⟩, rfl⟩
-    exact ⟨⟨x, hx, rfl⟩, k, by rw [orderOf_injective e.toMonoidHom e.injective x]; exact hk⟩
-
-theorem burnsideF4gF4TwoInv_ctr_map {A B : Type} [Group A] [Group B] (e : A ≃* B) (X : Subgroup A) :
-    ctr (X.map e.toMonoidHom) = (ctr X).map e.toMonoidHom := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  simp only [ctr, Subgroup.mem_inf, Subgroup.mem_map, Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨⟨x', hx', hx'e⟩, hc⟩
-    have hx : x' = x := e.injective hx'e
-    subst hx
-    refine ⟨x', ⟨hx', fun g hg => ?_⟩, rfl⟩
-    have := hc (e g) ⟨g, hg, rfl⟩
-    exact e.injective (by simpa using this)
-  · rintro ⟨x', ⟨hx', hc⟩, hx'e⟩
-    have hx : x' = x := e.injective hx'e
-    subst hx
-    refine ⟨⟨x', hx', rfl⟩, ?_⟩
-    rintro _ ⟨g, hg, rfl⟩
-    have := hc g hg
-    simpa using congrArg e this
-
-theorem burnsideF4gF4TwoInv_centralizer_map {A B : Type} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    Subgroup.centralizer ({e a} : Set B) = (Subgroup.centralizer ({a} : Set A)).map e.toMonoidHom := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  simp only [Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq, Subgroup.mem_map]
-  constructor
-  · intro h
-    refine ⟨x, ?_, rfl⟩
-    have : e a * e x = e x * e a := h
-    exact e.injective (by simpa using this)
-  · rintro ⟨x', hx', hx'e⟩
-    have hx : x' = x := e.injective hx'e
-    subst hx
-    have : a * x' = x' * a := hx'
-    simpa using congrArg e this
-
-theorem burnsideF4gF4TwoInv_isConj_map {A B : Type} [Group A] [Group B] (e : A ≃* B) {a b : A} :
-    IsConj (e a) (e b) ↔ IsConj a b :=
-  ⟨fun h => by simpa using e.symm.toMonoidHom.map_isConj h,
-    fun h => e.toMonoidHom.map_isConj h⟩
 
 end Abstract
 
@@ -15935,8 +14295,8 @@ theorem burnsideF4gF4TwoInv_clause4a (x : E) (hx : x ∈ ctr (oPPrime 2 M₁)) (
   obtain ⟨h, hh, rfl⟩ := D.oP_ctr x hx hx1
   have hconj : (MulAut.conj h) z = h * z * h⁻¹ := rfl
   have hC : Subgroup.centralizer ({h * z * h⁻¹} : Set E) = oPPrime 2 M₁ := by
-    rw [← hconj, burnsideF4gF4TwoInv_centralizer_map (MulAut.conj h) z, ← D.oP,
-      ← burnsideF4gF4TwoInv_oPPrime_map (MulAut.conj h) 2 M₁]
+    rw [← hconj, centralizer_map (MulAut.conj h) z, ← D.oP,
+      ← burnsideF4gF4Inv_oPPrime_map (MulAut.conj h) 2 M₁]
     congr 1
     ext y
     constructor
@@ -15953,8 +14313,8 @@ theorem burnsideF4gF4TwoInv_clause4a (x : E) (hx : x ∈ ctr (oPPrime 2 M₁)) (
     rw [ite_eq_right (by decide), this]
     exact D.z_L
   · rw [hC]
-    exact burnsideF4gF4TwoInv_oPPrime_le 2 M₁
-  · rw [hC, burnsideF4gF4TwoInv_oPPrime_idem]
+    exact burnsideF4k_oPPrime_le 2 M₁
+  · rw [hC, burnsideF4gG2Inv_oPPrime_idem]
 
 include D in
 theorem burnsideF4gF4TwoInv_clause4b :
@@ -15970,12 +14330,6 @@ open CFSG.ASVolI.ChF
 
 variable {G E : Type} [Group G] [Group E] (Φ : G ≃* E)
 
-theorem burnsideF4gF4TwoInv_ctr_pCoreOf_map (M₁ M₂ : Subgroup G) :
-    ctr (pCoreOf 2 (M₁.map Φ.toMonoidHom ⊓ M₂.map Φ.toMonoidHom)) =
-      (ctr (pCoreOf 2 (M₁ ⊓ M₂))).map Φ.toMonoidHom := by
-  rw [← Subgroup.map_inf _ _ _ Φ.injective,
-    CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 Φ, burnsideF4gF4TwoInv_ctr_map]
-
 theorem burnsideF4gF4TwoInv_Datum.map {M₁ M₂ L S : Subgroup G} {z t : G}
     (D : burnsideF4gF4TwoInv_Datum M₁ M₂ L S z t) :
     burnsideF4gF4TwoInv_Datum (M₁.map Φ.toMonoidHom) (M₂.map Φ.toMonoidHom) (L.map Φ.toMonoidHom)
@@ -15990,20 +14344,20 @@ theorem burnsideF4gF4TwoInv_Datum.map {M₁ M₂ L S : Subgroup G} {z t : G}
     have hy1 : y ≠ 1 := fun h => hx1 (by rw [h, map_one])
     have hy2 : y * y = 1 := Φ.injective (by rw [map_mul, hx2, map_one])
     rcases D.cls y hy1 hy2 with h | h
-    · exact Or.inl ((burnsideF4gF4TwoInv_isConj_map Φ).2 h)
-    · exact Or.inr ((burnsideF4gF4TwoInv_isConj_map Φ).2 h)
-  not_conj h := D.not_conj ((burnsideF4gF4TwoInv_isConj_map Φ).1 h)
+    · exact Or.inl ((burnsideF4gF4Inv_isConj_map Φ).2 h)
+    · exact Or.inr ((burnsideF4gF4Inv_isConj_map Φ).2 h)
+  not_conj h := D.not_conj ((burnsideF4gF4Inv_isConj_map Φ).1 h)
   z_ctr := by
-    rw [burnsideF4gF4TwoInv_ctr_pCoreOf_map]
+    rw [burnsideF4gF4Inv_ctr_pCoreOf_map]
     exact Subgroup.mem_map_of_mem _ D.z_ctr
   ctr_conj := by
     intro w hw hw1
-    rw [burnsideF4gF4TwoInv_ctr_pCoreOf_map] at hw
+    rw [burnsideF4gF4Inv_ctr_pCoreOf_map] at hw
     obtain ⟨w', hw', rfl⟩ := hw
     have : w' ≠ 1 := fun h => hw1 (by rw [h]; exact map_one _)
-    exact (burnsideF4gF4TwoInv_isConj_map Φ).2 (D.ctr_conj w' hw' this)
+    exact (burnsideF4gF4Inv_isConj_map Φ).2 (D.ctr_conj w' hw' this)
   L_le := by
-    rw [burnsideF4gF4TwoInv_ctr_pCoreOf_map]
+    rw [burnsideF4gF4Inv_ctr_pCoreOf_map]
     exact Subgroup.map_mono D.L_le
   z_L := Subgroup.mem_map_of_mem _ D.z_L
   t_S := Subgroup.mem_map_of_mem _ D.t_S
@@ -16011,15 +14365,15 @@ theorem burnsideF4gF4TwoInv_Datum.map {M₁ M₂ L S : Subgroup G} {z t : G}
     intro y hy hy1
     obtain ⟨y', hy', rfl⟩ := hy
     have : y' ≠ 1 := fun h => hy1 (by rw [h]; exact map_one _)
-    exact (burnsideF4gF4TwoInv_isConj_map Φ).2 (D.S_conj y' hy' this)
+    exact (burnsideF4gF4Inv_isConj_map Φ).2 (D.S_conj y' hy' this)
   oP := by
-    rw [burnsideF4gF4TwoInv_oPPrime_map Φ, burnsideF4gF4TwoInv_centralizer_map Φ, D.oP]
+    rw [burnsideF4gF4Inv_oPPrime_map Φ, centralizer_map Φ, D.oP]
   cz_le := by
-    rw [burnsideF4gF4TwoInv_centralizer_map Φ]
+    rw [centralizer_map Φ]
     exact Subgroup.map_mono D.cz_le
   oP_ctr := by
     intro x hx hx1
-    rw [burnsideF4gF4TwoInv_oPPrime_map Φ, burnsideF4gF4TwoInv_ctr_map] at hx
+    rw [burnsideF4gF4Inv_oPPrime_map Φ, burnsideF4gSpInv_ctr_map] at hx
     obtain ⟨x', hx', rfl⟩ := hx
     have : x' ≠ 1 := fun h => hx1 (by rw [h]; exact map_one _)
     obtain ⟨h, hh, hhx⟩ := D.oP_ctr x' hx' this
@@ -16030,7 +14384,7 @@ theorem burnsideF4gF4TwoInv_Datum.map {M₁ M₂ L S : Subgroup G} {z t : G}
     rw [CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 Φ]
     exact Subgroup.mem_map_of_mem _ D.t_core
   ct_le := by
-    rw [burnsideF4gF4TwoInv_centralizer_map Φ]
+    rw [centralizer_map Φ]
     exact Subgroup.map_mono D.ct_le
 
 end MapDatum
@@ -16040,39 +14394,6 @@ section ModelDatum
 open CFSG.ASVolI.ChF CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G]
-
-theorem burnsideF4gF4TwoInv_orderOf_eq_two {x : G} (h1 : x ≠ 1) (h2 : x * x = 1) :
-    orderOf x = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rw [sq]; exact h2) h1
-
-theorem burnsideF4gF4TwoInv_of_orderOf_two {x : G} (h : orderOf x = 2) : x ≠ 1 ∧ x * x = 1 := by
-  refine ⟨?_, ?_⟩
-  · rintro rfl
-    rw [orderOf_one] at h
-    omega
-  · rw [← sq]
-    have := pow_orderOf_eq_one x
-    rwa [h] at this
-
-theorem burnsideF4gF4TwoInv_oPPrime_conj (p : ℕ) {P : Subgroup G} {g : G}
-    (hg : g ∈ P) {x : G} (hx : x ∈ oPPrime p P) : g * x * g⁻¹ ∈ oPPrime p P := by
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    refine Subgroup.subset_closure ⟨P.mul_mem (P.mul_mem hg hy.1) (P.inv_mem hg), ?_⟩
-    obtain ⟨k, hk⟩ := hy.2
-    refine ⟨k, ?_⟩
-    rw [← hk]
-    exact (orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective y)
-  | one => simp
-  | mul y z _ _ hy hz =>
-    have e : g * (y * z) * g⁻¹ = (g * y * g⁻¹) * (g * z * g⁻¹) := by group
-    rw [e]
-    exact (oPPrime p P).mul_mem hy hz
-  | inv y _ hy =>
-    have e : g * y⁻¹ * g⁻¹ = (g * y * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact (oPPrime p P).inv_mem hy
 
 theorem burnsideF4gF4TwoInv_oPPrime_eq_self [Finite G] {T M₁ : Subgroup G} (hT2 : IsPGroup 2 T)
     (hTM : T ≤ M₁) (hcard : Nat.card M₁ = 5 * Nat.card T)
@@ -16101,10 +14422,10 @@ theorem burnsideF4gF4TwoInv_oPPrime_eq_self [Finite G] {T M₁ : Subgroup G} (hT
       intro x
       constructor
       · intro hx
-        have := burnsideF4gF4TwoInv_oPPrime_conj 2 hg (hNT ▸ hx : x ∈ oPPrime 2 M₁)
+        have := burnsideF4gF4Inv_oPPrime_conj 2 hg (hNT ▸ hx : x ∈ oPPrime 2 M₁)
         rwa [hNT] at this
       · intro hx
-        have := burnsideF4gF4TwoInv_oPPrime_conj 2 (M₁.inv_mem hg)
+        have := burnsideF4gF4Inv_oPPrime_conj 2 (M₁.inv_mem hg)
           (hNT ▸ hx : g * x * g⁻¹ ∈ oPPrime 2 M₁)
         rw [hNT] at this
         simpa [mul_assoc] using this
@@ -16113,22 +14434,6 @@ theorem burnsideF4gF4TwoInv_oPPrime_eq_self [Finite G] {T M₁ : Subgroup G} (hT
     omega
   · exact Subgroup.eq_of_le_of_card_ge hNM (by rw [hk, hcard]; omega)
 
-theorem burnsideF4gF4TwoInv_zpow_involution {t : G} (hto : orderOf t = 2) (k : ℤ) :
-    t ^ k = 1 ∨ t ^ k = t := by
-  have h1 := zpow_mod_orderOf t k
-  rw [hto] at h1
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← h1]
-    have : ((2 : ℕ) : ℤ) = 2 := rfl
-    rw [this, h]
-    simp
-  · right
-    rw [← h1]
-    have : ((2 : ℕ) : ℤ) = 2 := rfl
-    rw [this, h]
-    simp
-
 theorem burnsideF4gF4TwoInv_datum_of_lie [Finite G] {T M1 M2 : Subgroup G} {z t₀ : G}
     (hL : F431LieI T M1 M2 z t₀) (hinf : M1 ⊓ M2 ≤ T)
     (hnorm : ∀ x, x ∈ Subgroup.normalizer (T : Set G) → x ∈ T)
@@ -16136,7 +14441,7 @@ theorem burnsideF4gF4TwoInv_datum_of_lie [Finite G] {T M1 M2 : Subgroup G} {z t�
     {t : G} (ht1 : t ≠ 1) (ht2 : t * t = 1) (htc : t ∈ pCoreOf 2 M2)
     (hct : Subgroup.centralizer ({t} : Set G) ≤ M2) :
     burnsideF4gF4TwoInv_Datum M1 M2 (Subgroup.zpowers z) (Subgroup.zpowers t) z t := by
-  obtain ⟨hz1, hz2⟩ := burnsideF4gF4TwoInv_of_orderOf_two hL.hz
+  obtain ⟨hz1, hz2⟩ := burnsideF4h_tits_of_orderOf_two hL.hz
   have hT2 : IsPGroup 2 T := hL.sylow.2.1
   have hTle : T ≤ M1 ⊓ M2 := le_inf hL.T_le₁ hL.T_le₂
   have hMT : M1 ⊓ M2 = T := le_antisymm hinf hTle
@@ -16149,13 +14454,13 @@ theorem burnsideF4gF4TwoInv_datum_of_lie [Finite G] {T M1 M2 : Subgroup G} {z t�
   have hzctr : z ∈ ctr (pCoreOf 2 (M1 ⊓ M2)) := by
     rw [hpc]
     exact Subgroup.mem_inf.2 ⟨hL.z_mem, Subgroup.mem_centralizer_iff.2 fun y hy => hzc y hy⟩
-  have hto : orderOf t = 2 := burnsideF4gF4TwoInv_orderOf_eq_two ht1 ht2
+  have hto : orderOf t = 2 := orderOf_eq_two_of_involution ht1 ht2
   have hnc : ¬ IsConj z t := by
     intro h
     obtain ⟨c, hc⟩ := isConj_iff.1 h
     have e1 : Subgroup.centralizer ({t} : Set G) =
         (Subgroup.centralizer ({z} : Set G)).map (MulAut.conj c).toMonoidHom := by
-      have := burnsideF4gF4TwoInv_centralizer_map (MulAut.conj c) z
+      have := centralizer_map (MulAut.conj c) z
       rwa [MulAut.conj_apply, hc] at this
     have e2 : Nat.card (Subgroup.centralizer ({t} : Set G)) = Nat.card M1 := by
       rw [e1, Subgroup.card_map_of_injective (MulAut.conj c).injective, hL.cent_z]
@@ -16181,7 +14486,7 @@ theorem burnsideF4gF4TwoInv_datum_of_lie [Finite G] {T M1 M2 : Subgroup G} {z t�
       t_core := htc
       ct_le := hct }
   · intro x hx1 hx2
-    have hxo := burnsideF4gF4TwoInv_orderOf_eq_two hx1 hx2
+    have hxo := orderOf_eq_two_of_involution hx1 hx2
     rcases hL.classes x hxo with h | h
     · exact Or.inl h
     · right
@@ -16195,7 +14500,7 @@ theorem burnsideF4gF4TwoInv_datum_of_lie [Finite G] {T M1 M2 : Subgroup G} {z t�
     exact isConj_iff.2 ⟨m, hmz⟩
   · intro y hy hy1
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    rcases burnsideF4gF4TwoInv_zpow_involution hto k with h | h
+    rcases zpow_eq_one_or_self_of_orderOf_eq_two hto k with h | h
     · exact absurd h hy1
     · rw [h]
   · intro x hx hx1
@@ -16238,19 +14543,6 @@ theorem burnsideF4gF4TwoInv_card_twoF4TT : Nat.card twoF4TT = 4096 := by
   unfold twoF4TT
   exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe twoF4S_le_twoF4M).toEquiv).trans card_twoF4S
 
-theorem burnsideF4gF4TwoInv_card_twoF4N : Nat.card twoF4N = 12288 := by
-  have h := Subgroup.card_mul_index (titsN.subgroupOf twoF4N)
-  have h2 : (titsN.subgroupOf twoF4N).index = 2 :=
-    relIndex_extSub (fun hq => tπ_not_mem_D (titsN_le_titsD hq))
-  have hle : titsN ≤ twoF4N := le_extSub
-  rw [h2, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv, (titsQN_facts).2.2.2] at h
-  omega
-
-theorem burnsideF4gF4TwoInv_card_twoF4M2 : Nat.card twoF4M2 = 12288 := by
-  have e : Nat.card twoF4M2 = Nat.card twoF4N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (extSub_mono titsN_le_titsD)).toEquiv
-  rw [e, burnsideF4gF4TwoInv_card_twoF4N]
-
 theorem burnsideF4gF4TwoInv_twoF4_oPPrime : oPPrime 2 twoF4M1 = twoF4M1 := by
   have hS := twoF4Lattice_S
   refine burnsideF4gF4TwoInv_oPPrime_eq_self (T := twoF4TT) ?_ twoF4_F431LieI.T_le₁ ?_ ?_
@@ -16277,7 +14569,7 @@ theorem burnsideF4gF4TwoInv_datum_twoF4 {t : ↥twoF4M} (ht1 : t ≠ 1) (ht2 : t
   · intro x hx
     rw [← hS] at hx ⊢
     exact twoF4Lattice.normS hx
-  · rw [burnsideF4gF4TwoInv_card_twoF4M2, card_twoF4M1]
+  · rw [CFSG.Quasithin.H13.F431.TwoF4.card_twoF4M2, card_twoF4M1]
     norm_num
 
 end ModelM
@@ -16318,53 +14610,7 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.ASVolI.ChF.ExceptionalRoots
 variable {tag : Tag} {K : Type}
   [Field K]
 
-theorem burnsideF4gF4TwoInv_wordUnit_append (w₁ w₂ : List (Fin tag.rank)) :
-    ((w₁ ++ w₂).map fun i => weylElt tag K i 1).reverse.prod =
-      (w₂.map fun i => weylElt tag K i 1).reverse.prod *
-        (w₁.map fun i => weylElt tag K i 1).reverse.prod := by
-  simp [List.map_append, List.reverse_append, List.prod_append]
-
-theorem burnsideF4gF4TwoInv_fixedWeylConjugate_eq (model root : Subgroup (ModGL tag K))
-    (word : List (Fin tag.rank)) (n : ModGL tag K) (hn : n ∈ model)
-    (hop : (n : Module.End K (RootModule tag K)) = weylWordOperator tag K word) :
-    fixedWeylConjugate tag K model word root = root.map (MulAut.conj n).toMonoidHom := by
-  unfold fixedWeylConjugate
-  have h : {element | ∃ actor : ModGL tag K, actor ∈ model ∧
-      (actor : Module.End K (RootModule tag K)) = weylWordOperator tag K word ∧
-      ∃ generator ∈ root, element = actor * generator * actor⁻¹} =
-      ((root.map (MulAut.conj n).toMonoidHom : Subgroup (ModGL tag K)) : Set (ModGL tag K)) := by
-    ext x
-    constructor
-    · rintro ⟨actor, -, hact, g, hg, rfl⟩
-      have : actor = n := Units.ext (hact.trans hop.symm)
-      subst this
-      exact ⟨g, hg, rfl⟩
-    · rintro ⟨g, hg, rfl⟩
-      exact ⟨n, hn, hop, g, hg, rfl⟩
-  rw [h]
-  exact Subgroup.closure_eq _
-
 end WeylConjInv
-
-theorem burnsideF4gF4TwoInv_le_normalizer_of_commute {G : Type*} [Group G] {H K : Subgroup G}
-    (h : ∀ x ∈ H, ∀ y ∈ K, Commute x y) : H ≤ Subgroup.normalizer (K : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have e : x * y * x⁻¹ = y := by
-      rw [(h x hx y hy).eq, mul_assoc, mul_inv_cancel, mul_one]
-    rw [e]
-    exact hy
-  · intro hy
-    have h2 := (h x⁻¹ (H.inv_mem hx) _ hy).eq
-    have e : y = x * y * x⁻¹ := by
-      calc y = x⁻¹ * (x * y * x⁻¹) * x := by group
-        _ = (x * y * x⁻¹) * x⁻¹ * x := by rw [h2]
-        _ = x * y * x⁻¹ := by group
-    rw [e]
-    exact hy
 
 section LongShortInv
 
@@ -16377,22 +14623,12 @@ set_option linter.unusedSectionVars false
 variable
   {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
-theorem burnsideF4gF4TwoInv_weylOne_mem : weylOne K ∈ reeGroup K a := by
-  have h : weylOne K ∈ F4.reeGamma K a := (octR2 K a).2
-  rw [burnsideF4gF4Two_reeGroup_eq]
-  exact h
-
-theorem burnsideF4gF4TwoInv_weylTwo_mem : weylTwo K ∈ reeGroup K a := by
-  have h : weylTwo K ∈ F4.reeGamma K a := (octR1 K a).2
-  rw [burnsideF4gF4Two_reeGroup_eq]
-  exact h
-
 theorem burnsideF4gF4TwoInv_longActor :
     (([0, 3, 1, 2, 1, 2, 0, 3] : List (Fin Tag.F4.rank)).map fun i => weylElt Tag.F4 K i 1).reverse.prod =
       weylOne K * weylTwo K * weylOne K := by
   have h : ([0, 3, 1, 2, 1, 2, 0, 3] : List (Fin Tag.F4.rank)) = [0, 3] ++ [1, 2, 1, 2] ++ [0, 3] :=
     rfl
-  rw [h, burnsideF4gF4TwoInv_wordUnit_append, burnsideF4gF4TwoInv_wordUnit_append,
+  rw [h, burnsideF4h_ree_wordUnit_append, burnsideF4h_ree_wordUnit_append,
     burnsideF4gF4Two_wordUnit_zero, burnsideF4gF4Two_wordUnit_one, mul_assoc]
   rfl
 
@@ -16401,182 +14637,9 @@ theorem burnsideF4gF4TwoInv_shortActor :
       fun i => weylElt Tag.F4 K i 1).reverse.prod = weylTwo K * weylOne K * weylTwo K := by
   have h : ([1, 2, 1, 2, 0, 3, 1, 2, 1, 2] : List (Fin Tag.F4.rank)) =
       [1, 2, 1, 2] ++ [0, 3] ++ [1, 2, 1, 2] := rfl
-  rw [h, burnsideF4gF4TwoInv_wordUnit_append, burnsideF4gF4TwoInv_wordUnit_append,
+  rw [h, burnsideF4h_ree_wordUnit_append, burnsideF4h_ree_wordUnit_append,
     burnsideF4gF4Two_wordUnit_zero, burnsideF4gF4Two_wordUnit_one, mul_assoc]
   rfl
-
-theorem burnsideF4gF4TwoInv_reeLongRoot_eq :
-    reeLongRoot K a = (reeMiddleCentralRoot K a).map
-      (MulAut.conj (weylOne K * weylTwo K * weylOne K)).toMonoidHom := by
-  unfold ChF.ExceptionalRoots.reeLongRoot
-  refine burnsideF4gF4TwoInv_fixedWeylConjugate_eq _ _ _ _ ?_ ?_
-  · exact mul_mem (mul_mem burnsideF4gF4TwoInv_weylOne_mem burnsideF4gF4TwoInv_weylTwo_mem)
-      burnsideF4gF4TwoInv_weylOne_mem
-  · rw [burnsideF4gF4Two_weylWordOperator_eq, burnsideF4gF4TwoInv_longActor]
-
-theorem burnsideF4gF4TwoInv_reeShortRoot_eq :
-    reeShortRoot K a = (reeTwoRoot K a).map
-      (MulAut.conj (weylTwo K * weylOne K * weylTwo K)).toMonoidHom := by
-  unfold ChF.ExceptionalRoots.reeShortRoot
-  refine burnsideF4gF4TwoInv_fixedWeylConjugate_eq _ _ _ _ ?_ ?_
-  · exact mul_mem (mul_mem burnsideF4gF4TwoInv_weylTwo_mem burnsideF4gF4TwoInv_weylOne_mem)
-      burnsideF4gF4TwoInv_weylTwo_mem
-  · rw [burnsideF4gF4Two_weylWordOperator_eq, burnsideF4gF4TwoInv_shortActor]
-
-theorem burnsideF4gF4TwoInv_reeFourSeed_eq (i : Fin 4) : reeFourSeed i = largeReeRoot i := by
-  fin_cases i <;> rfl
-
-open scoped Pointwise in
-theorem burnsideF4gF4TwoInv_middleCentral_coord (hK : Nat.card K = 2 ^ (2 * a + 1))
-    {g : ModGL Tag.F4 K} (hg : g ∈ reeMiddleCentralRoot K a) :
-    ∃ v : K, g = largeReeCoord a K 0 v := by
-  obtain ⟨hgΓ, hgJ⟩ := Subgroup.mem_inf.1 hg
-  rw [burnsideF4gF4Two_reeGroup_eq] at hgΓ
-  have e2 : absoluteRoot Tag.F4 K (reeFourSeed 2) = rootSubgroup Tag.F4 K (largeReeRoot 2) := by
-    rw [burnsideF4gF4TwoInv_reeFourSeed_eq]
-    exact burnsideF4gF4Two_absoluteRoot_eq (largeReeRoot_pos 2).1
-  have e3 : absoluteRoot Tag.F4 K (reeFourSeed 3) = rootSubgroup Tag.F4 K (largeReeRoot 3) := by
-    rw [burnsideF4gF4TwoInv_reeFourSeed_eq]
-    exact burnsideF4gF4Two_absoluteRoot_eq (largeReeRoot_pos 3).1
-  rw [e2, e3] at hgJ
-  have h2 : (2 : K) = 0 := F4_two_eq_zero
-  have hcomm : ∀ x ∈ rootSubgroup Tag.F4 K (largeReeRoot 2),
-      ∀ y ∈ rootSubgroup Tag.F4 K (largeReeRoot 3), Commute x y :=
-    (large_Ree_B2_characteristic_two_commutators K h2).2.1 2 3 (by decide) (by decide)
-  have hle := burnsideF4gF4TwoInv_le_normalizer_of_commute hcomm
-  have hmem : g ∈ ((rootSubgroup Tag.F4 K (largeReeRoot 2) : Subgroup (ModGL Tag.F4 K)) :
-      Set (ModGL Tag.F4 K)) * (rootSubgroup Tag.F4 K (largeReeRoot 3) : Set (ModGL Tag.F4 K)) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right _ _ hle]
-    exact hgJ
-  rw [Set.mem_mul] at hmem
-  obtain ⟨x, hx, y, hy, rfl⟩ := hmem
-  obtain ⟨C, rfl⟩ := mem_rootSubgroup.1 hx
-  obtain ⟨D, rfl⟩ := mem_rootSubgroup.1 hy
-  have hP : pinnedX Tag.F4 K (largeReeRoot 2) C * pinnedX Tag.F4 K (largeReeRoot 3) D =
-      largeReeP K 0 0 C D := by
-    simp [largeReeP, largeReeX, pinnedX_zero]
-  have hU : pinnedX Tag.F4 K (largeReeRoot 2) C * pinnedX Tag.F4 K (largeReeRoot 3) D ∈
-      F4.reeFixedOrbitUnipotent K a ⟨1, by decide⟩ := by
-    refine Subgroup.mem_inf.2 ⟨?_, hgΓ⟩
-    rw [F4_fixedOrbitRoots_one, hP]
-    exact largeReeP_mem_rootSpan _ _ _ _
-  obtain ⟨p, -, hp⟩ := (bijOn_largeReeCoord hK).2.2 hU
-  have hp' : largeReeP K p.1 (largeReeSigma a p.1) p.2
-      (largeReeSigma a p.2 + p.1 ^ 2 * largeReeSigma a p.1) = largeReeP K 0 0 C D := by
-    rw [← hP, ← hp]
-    rfl
-  obtain ⟨h1, -, -, -⟩ := largeReeP_injective hp'
-  refine ⟨p.2, ?_⟩
-  rw [← hp]
-  show largeReeCoord a K p.1 p.2 = _
-  rw [h1]
-
-theorem burnsideF4gF4TwoInv_coord_mem_middleCentral (hK : Nat.card K = 2 ^ (2 * a + 1)) (v : K) :
-    largeReeCoord a K 0 v ∈ reeMiddleCentralRoot K a := by
-  refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
-  · have h : largeReeCoord a K 0 v ∈ F4.reeGamma K a :=
-      (Subgroup.mem_inf.1 (largeReeCoord_mem hK 0 v)).2
-    rw [burnsideF4gF4Two_reeGroup_eq]
-    exact h
-  · have e : largeReeCoord a K 0 v =
-        pinnedX Tag.F4 K (reeFourSeed 2) v * pinnedX Tag.F4 K (reeFourSeed 3) (largeReeSigma a v) := by
-      simp [largeReeCoord, largeReeP, largeReeX, burnsideF4gF4TwoInv_reeFourSeed_eq, pinnedX_zero,
-        largeReeSigma_zero]
-    rw [e]
-    have hr2 : IsRoot Tag.F4 (reeFourSeed 2) := by
-      rw [burnsideF4gF4TwoInv_reeFourSeed_eq]; exact (largeReeRoot_pos 2).1
-    have hr3 : IsRoot Tag.F4 (reeFourSeed 3) := by
-      rw [burnsideF4gF4TwoInv_reeFourSeed_eq]; exact (largeReeRoot_pos 3).1
-    exact mul_mem
-      (Subgroup.mem_sup_left (burnsideF4gF4Two_rootSubgroup_le_absoluteRoot hr2
-        (Subgroup.subset_closure ⟨v, rfl⟩)))
-      (Subgroup.mem_sup_right (burnsideF4gF4Two_rootSubgroup_le_absoluteRoot hr3
-        (Subgroup.subset_closure ⟨largeReeSigma a v, rfl⟩)))
-
-open CFSG.LieType.Ree.LargeReeCover in
-theorem burnsideF4gF4TwoInv_sylowA_eq_stdTwoG (s : K) : sylowA a K s = stdTwoG a s := by
-  have h : stdTwoRoot 0 = RootOps.orbitCertRoot F4.tag 24 ∧
-      stdTwoRoot 1 = RootOps.orbitCertRoot F4.tag 33 := by
-    decide +kernel
-  rw [stdTwoG, sylowA, sylowX, sylowX, h.1, h.2]
-
-theorem burnsideF4gF4TwoInv_reeLongRoot_coord (hK : Nat.card K = 2 ^ (2 * a + 1))
-    {y : ModGL Tag.F4 K} (hy : y ∈ reeLongRoot K a) : ∃ v : K, y = centralZ K a v := by
-  rw [burnsideF4gF4TwoInv_reeLongRoot_eq] at hy
-  obtain ⟨g, hg, rfl⟩ := hy
-  obtain ⟨v, rfl⟩ := burnsideF4gF4TwoInv_middleCentral_coord hK hg
-  refine ⟨v, ?_⟩
-  have h := weyl_conj_sylowB_zero (m := a) (K := K) v
-  rw [sylowH_zero_eq_centralZ, sylowB_eq_largeReeCoord] at h
-  exact h
-
-theorem burnsideF4gF4TwoInv_centralZ_mem_reeLongRoot (hK : Nat.card K = 2 ^ (2 * a + 1)) (v : K) :
-    centralZ K a v ∈ reeLongRoot K a := by
-  rw [burnsideF4gF4TwoInv_reeLongRoot_eq]
-  refine ⟨largeReeCoord a K 0 v, burnsideF4gF4TwoInv_coord_mem_middleCentral hK v, ?_⟩
-  have h := weyl_conj_sylowB_zero (m := a) (K := K) v
-  rw [sylowH_zero_eq_centralZ, sylowB_eq_largeReeCoord] at h
-  exact h
-
-open scoped Pointwise in
-theorem burnsideF4gF4TwoInv_reeTwoRoot_coord (hK : Nat.card K = 2 ^ (2 * a + 1))
-    {g : ModGL Tag.F4 K} (hg : g ∈ reeTwoRoot K a) : ∃ s : K, g = sylowA a K s := by
-  obtain ⟨hgΓ0, hgJ⟩ := Subgroup.mem_inf.1 hg
-  have hgΓ : g ∈ F4.reeGamma K a := by
-    have h : g ∈ reeGroup K a := hgΓ0
-    rw [burnsideF4gF4Two_reeGroup_eq] at h
-    exact h
-  have e0 : absoluteRoot Tag.F4 K (Pi.single 0 1) = rootSubgroup Tag.F4 K (Pi.single 0 1) :=
-    burnsideF4gF4Two_absoluteRoot_eq (isRoot_single Tag.F4 _)
-  have e3 : absoluteRoot Tag.F4 K (Pi.single 3 1) = rootSubgroup Tag.F4 K (Pi.single 3 1) :=
-    burnsideF4gF4Two_absoluteRoot_eq (isRoot_single Tag.F4 _)
-  rw [e0, e3] at hgJ
-  have hU : g ∈ F4.reeFixedOrbitUnipotent K a ⟨0, by decide⟩ := by
-    refine Subgroup.mem_inf.2 ⟨?_, hgΓ⟩
-    rw [F4_fixedOrbitRoots_zero]
-    have h0 : rootSubgroup Tag.F4 K (Pi.single 0 1) ≤
-        rootSpan Tag.F4 K {Pi.single largeReeI1 1, Pi.single largeReeI4 1} :=
-      le_iSup₂_of_le (Pi.single largeReeI1 1) (Set.mem_insert _ _) le_rfl
-    have h3 : rootSubgroup Tag.F4 K (Pi.single 3 1) ≤
-        rootSpan Tag.F4 K {Pi.single largeReeI1 1, Pi.single largeReeI4 1} :=
-      le_iSup₂_of_le (Pi.single largeReeI4 1) (Set.mem_insert_of_mem _ (Set.mem_singleton _)) le_rfl
-    exact (sup_le h0 h3) hgJ
-  obtain ⟨s, hs⟩ := exists_stdTwoG_eq hK hU
-  exact ⟨s, by rw [burnsideF4gF4TwoInv_sylowA_eq_stdTwoG, hs]⟩
-
-theorem burnsideF4gF4TwoInv_sylowA_mem_reeTwoRoot (hK : Nat.card K = 2 ^ (2 * a + 1)) (s : K) :
-    sylowA a K s ∈ reeTwoRoot K a := by
-  have hU : sylowA a K s ∈ F4.reeFixedOrbitUnipotent K a ⟨0, by decide⟩ := by
-    rw [burnsideF4gF4TwoInv_sylowA_eq_stdTwoG]
-    exact stdTwoG_mem hK s
-  have hΓ : sylowA a K s ∈ reeGroup K a := by
-    have h : sylowA a K s ∈ F4.reeGamma K a := (Subgroup.mem_inf.1 hU).2
-    rw [burnsideF4gF4Two_reeGroup_eq]
-    exact h
-  refine ⟨hΓ, ?_⟩
-  · rw [burnsideF4gF4TwoInv_sylowA_eq_stdTwoG, stdTwoG,
-      (stdTwoRoot_eq_single).1, (stdTwoRoot_eq_single).2]
-    exact mul_mem
-      (Subgroup.mem_sup_right (burnsideF4gF4Two_rootSubgroup_le_absoluteRoot
-        (isRoot_single Tag.F4 _) (Subgroup.subset_closure ⟨s, rfl⟩)))
-      (Subgroup.mem_sup_left (burnsideF4gF4Two_rootSubgroup_le_absoluteRoot
-        (isRoot_single Tag.F4 _) (Subgroup.subset_closure ⟨largeReeSigma a s, rfl⟩)))
-
-theorem burnsideF4gF4TwoInv_reeShortRoot_coord (hK : Nat.card K = 2 ^ (2 * a + 1))
-    {y : ModGL Tag.F4 K} (hy : y ∈ reeShortRoot K a) :
-    ∃ s : K, y = (weylTwo K * weylOne K * weylTwo K) * sylowA a K s *
-      (weylTwo K * weylOne K * weylTwo K)⁻¹ := by
-  rw [burnsideF4gF4TwoInv_reeShortRoot_eq] at hy
-  obtain ⟨g, hg, rfl⟩ := hy
-  obtain ⟨s, rfl⟩ := burnsideF4gF4TwoInv_reeTwoRoot_coord hK hg
-  exact ⟨s, rfl⟩
-
-theorem burnsideF4gF4TwoInv_sylowL_mem_reeShortRoot (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    sylowL a K 1 ∈ reeShortRoot K a := by
-  rw [burnsideF4gF4TwoInv_reeShortRoot_eq]
-  refine ⟨sylowA a K 1, burnsideF4gF4TwoInv_sylowA_mem_reeTwoRoot hK 1, ?_⟩
-  have h := weyl_conj_sylowA_one (m := a) (K := K)
-  exact h
 
 end LongShortInv
 
@@ -16593,36 +14656,11 @@ set_option linter.unusedSectionVars false
 variable
   {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
-theorem burnsideF4gF4TwoInv_units_subsingleton {L : Type} [Field L] [Finite L]
-    (hL : Nat.card L = 2) : Subsingleton Lˣ := by
-  have h2 : Nat.card Lˣ = 1 := by rw [Nat.card_units, hL]
-  exact (Nat.card_eq_one_iff_unique.1 h2).1
-
-theorem burnsideF4gF4TwoInv_eq_zero_or_one {L : Type} [Field L] [Finite L]
-    (hL : Nat.card L = 2) (v : L) : v = 0 ∨ v = 1 := by
-  by_cases hv : v = 0
-  · exact Or.inl hv
-  · right
-    have := burnsideF4gF4TwoInv_units_subsingleton hL
-    exact congrArg Units.val (Subsingleton.elim (Units.mk0 v hv) 1)
-
-theorem burnsideF4gF4TwoInv_coe_zg (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    (zg hK : ModGL F4.tag K) = centralZ K a 1 :=
-  (CFSG.LocalAnalysis.EvenBN.TwoF4.invE_eq_centralZ (K := K) (a := a)).1
-
-theorem burnsideF4gF4TwoInv_coe_tg (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    (tg hK : ModGL F4.tag K) = sylowL a K 1 :=
-  (CFSG.LocalAnalysis.EvenBN.TwoF4.invE_eq_centralZ (K := K) (a := a)).2
-
 theorem burnsideF4gF4TwoInv_centralZ_eq (c : K) :
     centralZ K a c = f4x K 44 c * f4x K 47 (c ^ (2 * 2 ^ a)) := by
   rw [CFSG.ComponentClassification.UnbalancedCatalog.LargeReeCatalog.f4x_44,
     CFSG.ComponentClassification.UnbalancedCatalog.LargeReeCatalog.f4x_47]
   rfl
-
-theorem burnsideF4gF4TwoInv_commute_mul {G : Type*} [Group G] {u x y : G}
-    (hx : u * x = x * u) (hy : u * y = y * u) : u * (x * y) = x * y * u := by
-  rw [← mul_assoc, hx, mul_assoc, hy, mul_assoc]
 
 theorem burnsideF4gF4TwoInv_commute_centralZ {u : ModGL F4.tag K}
     (hu : u ∈ F4.reeFixedPosUnipotent K a) (c : K) :
@@ -16630,7 +14668,7 @@ theorem burnsideF4gF4TwoInv_commute_centralZ {u : ModGL F4.tag K}
   have : CharP K 2 := ‹CharP K F4.prime›
   have hu' : u ∈ posUnipotent .F4 K := (Subgroup.mem_inf.1 hu).1
   rw [burnsideF4gF4TwoInv_centralZ_eq]
-  exact burnsideF4gF4TwoInv_commute_mul (f4x_central (k := 44) (Or.inl rfl) c hu')
+  exact comm_mul_mul (f4x_central (k := 44) (Or.inl rfl) c hu')
     (f4x_central (k := 47) (Or.inr rfl) _ hu')
 
 theorem burnsideF4gF4TwoInv_borel_commute_centralZ (hK : Nat.card K = 2 ^ (2 * a + 1))
@@ -16640,7 +14678,7 @@ theorem burnsideF4gF4TwoInv_borel_commute_centralZ (hK : Nat.card K = 2 ^ (2 * a
   rw [reeFixedBorel_eq_mul] at hb'
   obtain ⟨h, hh, x, hx, rfl⟩ := hb'
   obtain ⟨u, v, rfl⟩ := rankOne_exists_torusPair_eq hK hh
-  have := burnsideF4gF4TwoInv_units_subsingleton hK2
+  have := Monster.Existence.Compat.subsingleton_units_of_card_two hK2
   have hu : u = 1 := Subsingleton.elim _ _
   subst hu
   have h1 := torusPair_conj_centralZ hK 1 v c
@@ -16661,7 +14699,7 @@ theorem burnsideF4gF4TwoInv_borel_commute_centralZ (hK : Nat.card K = 2 ^ (2 * a
 theorem burnsideF4gF4TwoInv_reeParabolic_one_le (hK : Nat.card K = 2 ^ (2 * a + 1))
     (hK2 : Nat.card K = 2) (c : K) :
     ChF.ExceptionalRoots.reeParabolic K a 1 ≤ Subgroup.centralizer {centralZ K a c} := by
-  rw [burnsideF4gF4Two_reeParabolic_one]
+  rw [burnsideF4gF4_reeParabolic_one]
   refine sup_le (fun b hb => ?_) ?_
   · exact Subgroup.mem_centralizer_singleton_iff.2
       (burnsideF4gF4TwoInv_borel_commute_centralZ hK hK2 hb c)
@@ -16678,60 +14716,49 @@ theorem burnsideF4gF4TwoInv_zg_ctr (hK : Nat.card K = 2 ^ (2 * a + 1)) :
   refine Subgroup.mem_inf.2 ⟨zg_mem_Ug hK, Subgroup.mem_centralizer_iff.2 fun u hu => ?_⟩
   have hu' : (u : ModGL F4.tag K) ∈ F4.reeFixedPosUnipotent K a := Subgroup.mem_subgroupOf.1 hu
   apply Subtype.ext
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, burnsideF4gF4TwoInv_coe_zg hK]
+  rw [Subgroup.coe_mul, Subgroup.coe_mul, burnsideF4h_invree_coe_zg hK]
   exact burnsideF4gF4TwoInv_commute_centralZ hu' 1
 
 theorem burnsideF4gF4TwoInv_LR_char (hK : Nat.card K = 2 ^ (2 * a + 1)) (hK2 : Nat.card K = 2)
     (y : Gm K a) : (y : ModGL F4.tag K) ∈ reeLongRoot K a ↔ y = 1 ∨ y = zg hK := by
   constructor
   · intro hy
-    obtain ⟨v, hv⟩ := burnsideF4gF4TwoInv_reeLongRoot_coord hK hy
-    rcases burnsideF4gF4TwoInv_eq_zero_or_one hK2 v with rfl | rfl
+    obtain ⟨v, hv⟩ := burnsideF4gF4Inv_reeLongRoot_coord hK hy
+    rcases eq_zero_or_one_of_card_two hK2 v with rfl | rfl
     · left
       exact Subtype.ext (hv.trans centralZ_zero)
     · right
-      exact Subtype.ext (hv.trans (burnsideF4gF4TwoInv_coe_zg hK).symm)
+      exact Subtype.ext (hv.trans (burnsideF4h_invree_coe_zg hK).symm)
   · rintro (rfl | rfl)
     · rw [Subgroup.coe_one]
       exact one_mem _
-    · rw [burnsideF4gF4TwoInv_coe_zg hK]
-      exact burnsideF4gF4TwoInv_centralZ_mem_reeLongRoot hK 1
+    · rw [burnsideF4h_invree_coe_zg hK]
+      exact burnsideF4gF4Inv_centralZ_mem_reeLongRoot hK 1
 
 theorem burnsideF4gF4TwoInv_SR_char (hK : Nat.card K = 2 ^ (2 * a + 1)) (hK2 : Nat.card K = 2)
     (y : Gm K a) : (y : ModGL F4.tag K) ∈ reeShortRoot K a ↔ y = 1 ∨ y = tg hK := by
   constructor
   · intro hy
-    obtain ⟨s, hs⟩ := burnsideF4gF4TwoInv_reeShortRoot_coord hK hy
-    rcases burnsideF4gF4TwoInv_eq_zero_or_one hK2 s with rfl | rfl
+    obtain ⟨s, hs⟩ := burnsideF4gF4Inv_reeShortRoot_coord hK hy
+    rcases eq_zero_or_one_of_card_two hK2 s with rfl | rfl
     · left
       apply Subtype.ext
       rw [hs, sylowA_zero]
       simp
     · right
       apply Subtype.ext
-      rw [hs, burnsideF4gF4TwoInv_coe_tg hK]
+      rw [hs, burnsideF4h_invree_coe_tg hK]
       exact weyl_conj_sylowA_one (m := a) (K := K)
   · rintro (rfl | rfl)
     · rw [Subgroup.coe_one]
       exact one_mem _
-    · rw [burnsideF4gF4TwoInv_coe_tg hK]
-      exact burnsideF4gF4TwoInv_sylowL_mem_reeShortRoot hK
-
-theorem burnsideF4gF4TwoInv_reeLocalParabolic_zero :
-    F4.reeLocalParabolic K a ⟨0, by decide⟩ =
-      F4.reeFixedBorel K a ⊔ Subgroup.zpowers (weylOne K) := by
-  rw [← F4.reeParabolic_singleton (K := K) (a := a) (j := ⟨0, by decide⟩)]
-  unfold ReeTag.reeParabolic
-  rw [Set.image_singleton, ← Subgroup.zpowers_eq_closure]
-
-theorem burnsideF4gF4TwoInv_reeParabolic_zero_eq :
-    reeParabolic K a 0 = F4.reeLocalParabolic K a ⟨0, by decide⟩ := by
-  rw [burnsideF4gF4Two_reeParabolic_zero, burnsideF4gF4TwoInv_reeLocalParabolic_zero]
+    · rw [burnsideF4h_invree_coe_tg hK]
+      exact burnsideF4gF4Inv_sylowL_mem_reeShortRoot hK
 
 theorem burnsideF4gF4TwoInv_Pg_zero_eq (hK : Nat.card K = 2) :
     Pg K 0 ⟨0, by decide⟩ = (burnsideF4gF4Two_system hK).P₂ := by
   ext y
-  rw [burnsideF4gF4Two_mem_P₂_iff hK y, burnsideF4gF4TwoInv_reeParabolic_zero_eq]
+  rw [burnsideF4gF4Two_mem_P₂_iff hK y, burnsideF4gF4Inv_reeParabolic_zero_eq]
   exact Subgroup.mem_subgroupOf
 
 theorem burnsideF4gF4TwoInv_ct_le (hK : Nat.card K = 2) (hKa : Nat.card K = 2 ^ (2 * 0 + 1)) :
@@ -16745,14 +14772,14 @@ theorem burnsideF4gF4TwoInv_tg_core (hK : Nat.card K = 2) (hKa : Nat.card K = 2 
   have hV : tg hKa ∈ (F4.reeFixedOrbitComplementUnipotent K 0 ⟨0, by decide⟩).subgroupOf
       (F4.reeGamma K 0) := by
     refine Subgroup.mem_subgroupOf.2 ?_
-    rw [burnsideF4gF4TwoInv_coe_tg]
+    rw [burnsideF4h_invree_coe_tg]
     exact (blocks_mem hKa 0 0 0 0 0 0 1).2.2.2.2.2.2.1
   have hle : (F4.reeFixedOrbitComplementUnipotent K 0 ⟨0, by decide⟩).subgroupOf
       (F4.reeGamma K 0) ≤ Pg K 0 ⟨0, by decide⟩ := by
     intro y hy
     refine Subgroup.mem_subgroupOf.2 ?_
     have hy' := Subgroup.mem_subgroupOf.1 hy
-    rw [burnsideF4gF4TwoInv_reeLocalParabolic_zero]
+    rw [burnsideF4gF4Inv_reeLocalParabolic_zero]
     exact Subgroup.mem_sup_left (reeFixedPosUnipotent_le_reeFixedBorel
       (reeFixedOrbitComplementUnipotent_le _ hy'))
   have hp2 : IsPGroup 2 ↥((F4.reeFixedOrbitComplementUnipotent K 0 ⟨0, by decide⟩).subgroupOf
@@ -16829,7 +14856,7 @@ theorem burnsideF4gF4TwoInv_gamma (hK : Nat.card K = 2) (hKa : Nat.card K = 2 ^ 
     rw [← map_mul, ← map_mul, hcomm]
   have hne : Φ (zg hKa) ≠ 1 := by
     intro h1
-    have h2 := (burnsideF4gF4TwoInv_of_orderOf_two (orderOf_zg hKa)).1
+    have h2 := (burnsideF4h_tits_of_orderOf_two (orderOf_zg hKa)).1
     exact h2 (Φ.injective (h1.trans (map_one Φ).symm))
   have hzT : ∀ y ∈ twoF4TT, y * zM = zM * y := fun y hy =>
     Subgroup.mem_centralizer_singleton_iff.1 (hL.cent_z ▸ hL.T_le₁ hy)
@@ -16848,10 +14875,10 @@ theorem burnsideF4gF4TwoInv_gamma (hK : Nat.card K = 2) (hKa : Nat.card K = 2 ^ 
       have hc := Subgroup.mem_centralizer_singleton_iff.1
         (burnsideF4gF4TwoInv_reeParabolic_one_le hKa hK 1 hy)
       refine Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext ?_)
-      rw [Subgroup.coe_mul, Subgroup.coe_mul, burnsideF4gF4TwoInv_coe_zg hKa]
+      rw [Subgroup.coe_mul, Subgroup.coe_mul, burnsideF4h_invree_coe_zg hKa]
       exact hc
     have hmap := Subgroup.map_mono (f := Φ.toMonoidHom) hle
-    rw [h1, ← burnsideF4gF4TwoInv_centralizer_map Φ, hz] at hmap
+    rw [h1, ← centralizer_map Φ, hz] at hmap
     exact twoF4Lattice.P₂_not_le_P₁ (hmap.trans (by rw [hL.cent_z]; exact twoF4Lattice_P₁'.ge))
 
 theorem burnsideF4gF4TwoInv_gamma_t (hK : Nat.card K = 2) (hKa : Nat.card K = 2 ^ (2 * 0 + 1)) :
@@ -16861,14 +14888,14 @@ theorem burnsideF4gF4TwoInv_gamma_t (hK : Nat.card K = 2) (hKa : Nat.card K = 2 
       Φ (tg hKa) ≠ 1 ∧ Φ (tg hKa) * Φ (tg hKa) = 1 ∧ Φ (tg hKa) ∈ pCoreOf 2 twoF4M2 ∧
       Subgroup.centralizer ({Φ (tg hKa)} : Set ↥twoF4M) ≤ twoF4M2 := by
   obtain ⟨Φ, hz, h1, h2⟩ := burnsideF4gF4TwoInv_gamma hK hKa
-  obtain ⟨ht1, ht2⟩ := burnsideF4gF4TwoInv_of_orderOf_two (orderOf_tg hKa)
+  obtain ⟨ht1, ht2⟩ := burnsideF4h_tits_of_orderOf_two (orderOf_tg hKa)
   refine ⟨Φ, hz, h1, h2, ?_, ?_, ?_, ?_⟩
   · intro h
     exact ht1 (Φ.injective (h.trans (map_one Φ).symm))
   · rw [← map_mul, ht2, map_one]
   · rw [← h2, CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 Φ]
     exact Subgroup.mem_map_of_mem _ (burnsideF4gF4TwoInv_tg_core hK hKa)
-  · rw [burnsideF4gF4TwoInv_centralizer_map Φ, ← h2]
+  · rw [centralizer_map Φ, ← h2]
     exact Subgroup.map_mono (burnsideF4gF4TwoInv_ct_le hK hKa)
 
 theorem burnsideF4gF4TwoInv_gamma_datum (hK : Nat.card K = 2)
@@ -16919,7 +14946,7 @@ theorem burnsideF4gF4TwoInv_mem_zpowers {g : G} (hg : orderOf g = 2) (x : G) :
   constructor
   · intro hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rcases burnsideF4gF4TwoInv_zpow_involution hg k with h | h
+    rcases zpow_eq_one_or_self_of_orderOf_eq_two hg k with h | h
     · exact Or.inl h
     · exact Or.inr h
   · rintro (rfl | rfl)
@@ -17075,10 +15102,10 @@ theorem burnsideF4gF4TwoInv_F427_F4tw : burnsideF4g_F427At .F4tw 1 := by
   have hK : Nat.card K = 2 := by simpa using hKa
   have hcen : Subgroup.center ↥(reeGroup K 0) = ⊥ := by
     have := large_Ree_fixed_group_center_trivial 0 K hKa
-    rwa [burnsideF4gF4Two_reeGroup_eq]
-  obtain ⟨q, hq⟩ := burnsideF4gF4Two_exists_quotEquiv hcen
+    rwa [burnsideF4h_ree_reeGroup_eq]
+  obtain ⟨q, hq⟩ := burnsideF4h_ree_exists_quotEquiv hcen
   obtain ⟨Φ, hΦz, hΦ1, hΦ2, D⟩ := burnsideF4gF4TwoInv_gamma_datum hK hKa
-  let e1 : ↥(reeGroup K 0) ≃* Gm K 0 := MulEquiv.subgroupCongr burnsideF4gF4Two_reeGroup_eq
+  let e1 : ↥(reeGroup K 0) ≃* Gm K 0 := MulEquiv.subgroupCongr burnsideF4h_ree_reeGroup_eq
   let Ψ0 : ↥(reeGroup K 0) ≃* ↥(⊤ : Subgroup E) := q.trans marking
   let Ξ : E ≃* ↥twoF4M := Subgroup.topEquiv.symm.trans (Ψ0.symm.trans (e1.trans Φ))
   have hz : ∀ (P : Subgroup (Gm K 0)) (z : Gm K 0), Φ z ∈ P.map Φ.toMonoidHom ↔ z ∈ P := by
@@ -17162,7 +15189,7 @@ theorem burnsideF4gF4TwoInv_mem_chart_image_tits {E : Type} [Group E] {K : Type}
   have hMP : Y.subgroupOf Gp = (derivedImage (reeGroup K 0) P).map marking.toMonoidHom := by
     rw [hY]
     exact Subgroup.comap_map_eq_self_of_injective Gp.subtype_injective _
-  have h3 := burnsideF4gF4Two_map_derivedImage (reeGroup K 0) ⁅reeGroup K 0, reeGroup K 0⁆ P rfl
+  have h3 := burnsideF4h_tri_map_derivedImage (reeGroup K 0) ⁅reeGroup K 0, reeGroup K 0⁆ P rfl
     eC heC
   have h4 : ∀ z : DerivedCentralQuotient (reeGroup K 0),
       z ∈ derivedImage (reeGroup K 0) P ↔
@@ -17185,7 +15212,7 @@ theorem burnsideF4gF4TwoInv_inv_mem_D {s : ↥twoF4M} (h1 : s ≠ 1) (h2 : s * s
   have ht : tM ∈ titsD.subgroupOf twoF4M :=
     Subgroup.mem_subgroupOf.2 (titsS_le_titsD tEl_mem_titsS)
   have hs : s ∈ titsD.subgroupOf twoF4M := by
-    rcases twoF4_F431LieI.classes s (burnsideF4gF4TwoInv_orderOf_eq_two h1 h2) with h | h
+    rcases twoF4_F431LieI.classes s (orderOf_eq_two_of_involution h1 h2) with h | h
     · obtain ⟨c, hc⟩ := isConj_iff.1 h
       rw [← hc]
       exact (inferInstance : (titsD.subgroupOf twoF4M).Normal).conj_mem _ hz c
@@ -17261,14 +15288,14 @@ theorem burnsideF4gF4TwoInv_F427_Tits : burnsideF4g_F427At .Tits 1 := by
   have hK : Nat.card K = 2 := by simpa using hKa
   obtain ⟨Φ, hΦz, hΦ1, hΦ2, ht1, ht2, htc, hct⟩ := burnsideF4gF4TwoInv_gamma_t hK hKa
   obtain ⟨tD', hιt, D⟩ := burnsideF4gF4TwoInv_datum_titsD_of ht1 ht2 htc hct
-  let e1 : ↥(reeGroup K 0) ≃* Gm K 0 := MulEquiv.subgroupCongr burnsideF4gF4Two_reeGroup_eq
+  let e1 : ↥(reeGroup K 0) ≃* Gm K 0 := MulEquiv.subgroupCongr burnsideF4h_ree_reeGroup_eq
   let Φ' : ↥(reeGroup K 0) ≃* ↥twoF4M := e1.trans Φ
   obtain ⟨Θ, hΘ⟩ := burnsideF4gF4Two_commutator_equiv (reeGroup K 0) Φ'
   have hZ : Subgroup.center ↥⁅reeGroup K 0, reeGroup K 0⁆ = ⊥ := by
     have h := CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv Θ
     rw [titsD_center] at h
     exact (Subgroup.map_eq_bot_iff_of_injective _ Θ.injective).1 h
-  obtain ⟨eC, heC⟩ := burnsideF4gF4Two_exists_derivedEquiv (reeGroup K 0)
+  obtain ⟨eC, heC⟩ := burnsideF4h_tits_exists_derivedEquiv (reeGroup K 0)
     ⁅reeGroup K 0, reeGroup K 0⁆ rfl hZ
   have hle : ⁅reeGroup K 0, reeGroup K 0⁆ ≤ reeGroup K 0 := Subgroup.commutator_le_self _
   let Ψ : ↥(⊤ : Subgroup E) ≃* ↥titsD := marking.symm.trans (eC.trans Θ)
@@ -17330,7 +15357,7 @@ theorem burnsideF4gF4TwoInv_F427_Tits : burnsideF4g_F427At .Tits 1 := by
   have keyS : ∀ y : E, y ∈ chart.shortRoot ↔ Ξ y ∈ Subgroup.zpowers tD' := by
     intro y
     rw [hmem chart.shortRoot _ h5 y, burnsideF4gF4TwoInv_SR_char hKa hK,
-      burnsideF4gF4TwoInv_mem_zpowers (burnsideF4gF4TwoInv_orderOf_eq_two D.t_ne D.t_sq)]
+      burnsideF4gF4TwoInv_mem_zpowers (orderOf_eq_two_of_involution D.t_ne D.t_sq)]
     refine (burnsideF4gF4TwoInv_mem_pair Φ rfl (γ y)).trans ?_
     rw [← hιΞ y, ← hιt]
     exact burnsideF4gF4TwoInv_pair_of_inj ιD ιD_injective tD' (Ξ y)
@@ -17363,63 +15390,6 @@ theorem burnsideF4gG2TwoInv_mem_ctr {K : Subgroup G} {x : G} :
   unfold ctr
   rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
   exact Iff.rfl
-
-theorem burnsideF4gG2TwoInv_mem_centralizer_singleton {u x : G} :
-    x ∈ Subgroup.centralizer ({u} : Set G) ↔ u * x = x * u := by
-  rw [Subgroup.mem_centralizer_iff]
-  simp only [Set.mem_singleton_iff, forall_eq]
-
-theorem burnsideF4gG2TwoInv_oPPrime_map (θ : G ≃* H) (P : Subgroup G) :
-    oPPrime 2 (P.map θ.toMonoidHom) = (oPPrime 2 P).map θ.toMonoidHom := by
-  unfold oPPrime
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext x
-  constructor
-  · rintro ⟨hx, k, hk⟩
-    obtain ⟨y, hy, rfl⟩ := hx
-    exact ⟨y, ⟨hy, k, (MulEquiv.orderOf_eq θ y).symm.trans hk⟩, rfl⟩
-  · rintro ⟨y, ⟨hy, k, hk⟩, rfl⟩
-    exact ⟨⟨y, hy, rfl⟩, k, (MulEquiv.orderOf_eq θ y).trans hk⟩
-
-theorem burnsideF4gG2TwoInv_ctr_map (θ : G ≃* H) (K : Subgroup G) :
-    ctr (K.map θ.toMonoidHom) = (ctr K).map θ.toMonoidHom := by
-  ext x
-  rw [burnsideF4gG2TwoInv_mem_ctr, Subgroup.mem_map]
-  constructor
-  · rintro ⟨⟨y, hy, rfl⟩, hc⟩
-    refine ⟨y, burnsideF4gG2TwoInv_mem_ctr.2 ⟨hy, fun g hg => ?_⟩, rfl⟩
-    have h1 := hc (θ g) ⟨g, hg, rfl⟩
-    exact θ.injective (by simpa using h1)
-  · rintro ⟨y, hy, rfl⟩
-    obtain ⟨hyK, hyC⟩ := burnsideF4gG2TwoInv_mem_ctr.1 hy
-    refine ⟨⟨y, hyK, rfl⟩, ?_⟩
-    rintro _ ⟨g, hg, rfl⟩
-    simpa using congrArg θ (hyC g hg)
-
-theorem burnsideF4gG2TwoInv_centralizer_map (θ : G ≃* H) (u : G) :
-    Subgroup.centralizer ({θ u} : Set H) = (Subgroup.centralizer ({u} : Set G)).map θ.toMonoidHom := by
-  ext x
-  rw [burnsideF4gG2TwoInv_mem_centralizer_singleton, Subgroup.mem_map]
-  constructor
-  · intro hx
-    refine ⟨θ.symm x, burnsideF4gG2TwoInv_mem_centralizer_singleton.2 ?_, by simp⟩
-    exact θ.injective (by simpa using hx)
-  · rintro ⟨y, hy, rfl⟩
-    have := burnsideF4gG2TwoInv_mem_centralizer_singleton.1 hy
-    simpa using congrArg θ this
-
-theorem burnsideF4gG2TwoInv_isConj_map (θ : G ≃* H) {a b : G} :
-    IsConj (θ a) (θ b) ↔ IsConj a b := by
-  constructor
-  · rintro h
-    obtain ⟨c, hc⟩ := isConj_iff.1 h
-    refine isConj_iff.2 ⟨θ.symm c, ?_⟩
-    apply θ.injective
-    simpa using hc
-  · intro h
-    obtain ⟨c, hc⟩ := isConj_iff.1 h
-    exact isConj_iff.2 ⟨θ c, by simpa using congrArg θ hc⟩
 
 end Transport
 
@@ -17467,7 +15437,7 @@ theorem burnsideF4gG2TwoInv_exists_conj_mem_sylow {N : Type} [Group N] [Finite N
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let S₀ : Sylow 2 N := hS.1.toSylow hS.2
   obtain ⟨Q, hQ⟩ :=
-    (CFSG.Quasithin.H13.F431.G2Two.isPGroup_zpowers_of_sq hv).exists_le_sylow
+    (isPGroup_two_zpowers_of_mul_self hv).exists_le_sylow
   obtain ⟨k, hk⟩ := MulAction.exists_smul_eq N S₀ Q
   have hvQ : v ∈ (Q : Subgroup N) := hQ (Subgroup.mem_zpowers v)
   rw [← hk, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at hvQ
@@ -17490,9 +15460,6 @@ open CFSG.ASVolI.ChF
 open CFSG.Quasithin (u33GenP u33GenPG u33Tel u33Data u33Extra U33G u33z u33PresHom
   u33PresHom_genPG u33Tel_hom u33PresHom_z u33_syl u33PresHom_injective card_u33Pres u33Tel_zero)
 
-
-theorem burnsideF4gG2TwoInv_finite_u33 : Finite U33G :=
-  Nat.finite_of_card_ne_zero (by rw [card_u33Pres]; norm_num)
 
 theorem burnsideF4gG2TwoInv_Tel26 : u33Tel u33GenPG 26 = u33z := by
   apply u33PresHom_injective
@@ -17533,7 +15500,7 @@ theorem burnsideF4gG2TwoInv_Tel_conj (i : ℕ)
 
 theorem burnsideF4gG2TwoInv_inv_conj {u : U33G} (hu1 : u ≠ 1) (hu2 : u * u = 1) :
     IsConj u u33z := by
-  have := burnsideF4gG2TwoInv_finite_u33
+  have := Quasithin.F6.GoldAmL4.u33_finite
   obtain ⟨h, hh⟩ := burnsideF4gG2TwoInv_exists_conj_mem_sylow u33_syl hu2
   obtain ⟨i, hi⟩ := (u33Data.mem_T_iff _).1 hh
   have hi' : u33Tel u33GenPG i = h⁻¹ * u * h := hi
@@ -17570,11 +15537,6 @@ open CFSG.Quasithin (u33GenP u33GenPG u33Tel u33Data u33Extra U33G u33z u33PresH
   u33PresHom_genPG u33Tel_hom u33PresHom_z u33_syl u33PresHom_injective card_u33Pres u33Tel_zero
   u33_orders)
 
-theorem burnsideF4gG2TwoInv_orderOf_two_pow {G : Type} [Group G] {g : G} {n : ℕ}
-    (h : g ^ (2 ^ n) = 1) : ∃ k : ℕ, orderOf g = 2 ^ k := by
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h)
-  exact ⟨k, hk⟩
-
 theorem burnsideF4gG2TwoInv_biy_perm : ((u33GenP 1)⁻¹ * u33GenP 4) ^ 4 = 1 := by
   decide +kernel
 
@@ -17599,14 +15561,14 @@ theorem burnsideF4gG2TwoInv_oPPrime_B : oPPrime 2 u33Data.B = u33Data.B := by
     have hy : u33GenPG 4 ∈ u33Data.B := u33Data.y_mem_B
     refine (Subgroup.closure_le _).2 ?_
     rintro g (rfl | rfl | rfl | rfl)
-    · obtain ⟨k, hk⟩ := burnsideF4gG2TwoInv_orderOf_two_pow (n := 2) (by simpa using h0)
+    · obtain ⟨k, hk⟩ := exists_orderOf_pow_of_pow_eq_one (n := 2) (by simpa using h0)
       exact Subgroup.subset_closure ⟨u33Data.T_le_B u33Data.a_mem_T, k, hk⟩
-    · obtain ⟨k, hk⟩ := burnsideF4gG2TwoInv_orderOf_two_pow (n := 2) (by simpa using h1)
+    · obtain ⟨k, hk⟩ := exists_orderOf_pow_of_pow_eq_one (n := 2) (by simpa using h1)
       exact Subgroup.subset_closure ⟨hb, k, hk⟩
-    · obtain ⟨k, hk⟩ := burnsideF4gG2TwoInv_orderOf_two_pow (n := 1) (by simpa using h2)
+    · obtain ⟨k, hk⟩ := exists_orderOf_pow_of_pow_eq_one (n := 1) (by simpa using h2)
       exact Subgroup.subset_closure ⟨u33Data.T_le_B u33Data.s_mem_T, k, hk⟩
-    · obtain ⟨k1, hk1⟩ := burnsideF4gG2TwoInv_orderOf_two_pow (n := 2) (by simpa using h1)
-      obtain ⟨k2, hk2⟩ := burnsideF4gG2TwoInv_orderOf_two_pow (n := 2)
+    · obtain ⟨k1, hk1⟩ := exists_orderOf_pow_of_pow_eq_one (n := 2) (by simpa using h1)
+      obtain ⟨k2, hk2⟩ := exists_orderOf_pow_of_pow_eq_one (n := 2)
         (burnsideF4gG2TwoInv_biy_pow)
       have e : u33Data.y = u33GenPG 1 * ((u33GenPG 1)⁻¹ * u33GenPG 4) := by
         show u33GenPG 4 = _
@@ -17673,7 +15635,7 @@ theorem burnsideF4gG2TwoInv_centralizer_B {u : U33G} (hu : u ∈ ctr (oPPrime 2 
   rw [burnsideF4gG2TwoInv_oPPrime_B] at hu
   obtain ⟨huB, huc⟩ := burnsideF4gG2TwoInv_mem_ctr.1 hu
   have hBle : u33Data.B ≤ Subgroup.centralizer ({u} : Set U33G) := fun b hb =>
-    burnsideF4gG2TwoInv_mem_centralizer_singleton.2 (huc b hb).symm
+    sixK_mem_cent_iff.2 (huc b hb).symm
   have hTle : u33Data.T ≤ Subgroup.centralizer ({u} : Set U33G) := u33Data.T_le_B.trans hBle
   rcases u33Data.lattice _ hTle with h | h | h | h
   · exfalso
@@ -17687,7 +15649,7 @@ theorem burnsideF4gG2TwoInv_centralizer_B {u : U33G} (hu : u ∈ ctr (oPPrime 2 
   · exfalso
     refine burnsideF4gG2TwoInv_no_x ⊤ (le_top) (Subgroup.mem_top _) u hu1 fun p _ => ?_
     have : p ∈ Subgroup.centralizer ({u} : Set U33G) := by rw [h]; exact Subgroup.mem_top p
-    exact (burnsideF4gG2TwoInv_mem_centralizer_singleton.1 this).symm
+    exact (sixK_mem_cent_iff.1 this).symm
 
 end U33B
 
@@ -17748,7 +15710,7 @@ theorem burnsideF4gG2TwoInv_wU_conj
         = weylElt Tag.G2 K i 1 * (a * pinnedX Tag.G2 K α c * a⁻¹) * (weylElt Tag.G2 K i 1)⁻¹ := by
           group
       _ = pinnedX Tag.G2 K (reflect Tag.G2 i β) c := by
-          rw [h]; exact nC_conj_pinnedX (τ := Tag.G2) (K := K) i hβ c
+          rw [h]; exact SeitzReduction.classListE8_weylElt_conj_pinnedX (τ := Tag.G2) (K := K) i hβ c
 
 theorem burnsideF4gG2TwoInv_reflW_snoc (w : List (Fin 2)) (i : Fin 2) (v : Fin 2 → ℤ) :
     burnsideF4gG2TwoInv_reflW (w ++ [i]) v = reflect Tag.G2 i (burnsideF4gG2TwoInv_reflW w v) := by
@@ -17919,27 +15881,6 @@ theorem burnsideF4gG2TwoInv_card_positiveBorel
   rw [← h2, h1, card_posUnipotent, hK, CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_G2]
   norm_num
 
-theorem burnsideF4gG2TwoInv_card_le_two_mul {G : Type*} [Group G] (U R : Subgroup G) (ρ : G)
-    (hcov : ∀ g : G, g ∈ R ∨ g * ρ ∈ R) [Finite U] :
-    Nat.card U ≤ 2 * Nat.card ↥(R ⊓ U) := by
-  have hdvd : R.relIndex U ∣ 2 := by
-    rw [Subgroup.relIndex_dvd_two_iff]
-    by_cases hU : U ≤ R
-    · exact ⟨1, U.one_mem, fun b hb => Or.inr (hU hb)⟩
-    · obtain ⟨a₀, ha₀U, ha₀R⟩ := IsConcreteLE.not_le_iff_exists.1 hU
-      refine ⟨a₀⁻¹, U.inv_mem ha₀U, fun b hb => ?_⟩
-      by_cases hbR : b ∈ R
-      · exact Or.inr hbR
-      · refine Or.inl ?_
-        have h1 : b * ρ ∈ R := (hcov b).resolve_left hbR
-        have h2 : a₀ * ρ ∈ R := (hcov a₀).resolve_left ha₀R
-        have := R.mul_mem h1 (R.inv_mem h2)
-        simpa [mul_assoc] using this
-  have hle : R.relIndex U ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  have hmul := Subgroup.relIndex_mul_card (H := R) (K := U)
-  calc Nat.card U = R.relIndex U * Nat.card ↥(R ⊓ U) := hmul.symm
-    _ ≤ 2 * Nat.card ↥(R ⊓ U) := Nat.mul_le_mul_right _ hle
-
 theorem burnsideF4gG2TwoInv_Sg_syl
     [Finite K] (hK : Nat.card K = 2) (h2 : (2 : K) = 0)
     (hk2 : ∀ c : K, c = 0 ∨ c = 1) :
@@ -17963,7 +15904,7 @@ theorem burnsideF4gG2TwoInv_Sg_syl
     have hcov := fun g : G2Group K => (g2IndexTwoData h2 hk2).cover g
     have h64 : Nat.card (G2Native.positiveBorel K) ≤
         2 * Nat.card ↥((g2HomC h2).range ⊓ G2Native.positiveBorel K) :=
-      burnsideF4gG2TwoInv_card_le_two_mul (G2Native.positiveBorel K) (g2HomC h2).range (g2RhoC h2) hcov
+      burnsideF4c_card_le_two_mul (G2Native.positiveBorel K) (g2HomC h2).range (g2RhoC h2) hcov
     rw [burnsideF4gG2TwoInv_card_positiveBorel hK] at h64
     have hm : Nat.card ↥((g2HomC h2).range ⊓ G2Native.positiveBorel K) =
         Nat.card ((G2Native.positiveBorel K).comap (g2HomC h2)) := by
@@ -18033,15 +15974,6 @@ theorem burnsideF4gG2TwoInv_posRoot_cases
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (List.ofFn_injective (h.trans (by decide)))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (List.ofFn_injective (h.trans (by decide)))))))
 
-theorem burnsideF4gG2TwoInv_cRoot_isRoot : IsRoot Tag.G2 ![2, 3] := by
-  have h : IsRoot Tag.G2 (reflect Tag.G2 (0 : Fin 2) (reflect Tag.G2 (1 : Fin 2)
-      (Pi.single (0 : Fin 2) 1))) :=
-    IsRoot.reflect (τ := Tag.G2) (0 : Fin 2) (IsRoot.reflect (τ := Tag.G2) (1 : Fin 2)
-      (IsRoot.basis (τ := Tag.G2) (0 : Fin 2)))
-  have e : reflect Tag.G2 (0 : Fin 2) (reflect Tag.G2 (1 : Fin 2) (Pi.single (0 : Fin 2) 1)) =
-      ![2, 3] := List.ofFn_injective (by decide +kernel)
-  rwa [e] at h
-
 theorem burnsideF4gG2TwoInv_commute_cRoot
     {α : Fin Tag.G2.rank → ℤ} (hα : IsRoot Tag.G2 α)
     (hpos : 0 < height (τ := Tag.G2) α) (x : K) :
@@ -18062,17 +15994,17 @@ theorem burnsideF4gG2TwoInv_commute_negr
     (y : K) :
     pinnedX Tag.G2 K (-Pi.single (1 : Fin 2) 1) y * pinnedX Tag.G2 K ![2, 3] 1 =
       pinnedX Tag.G2 K ![2, 3] 1 * pinnedX Tag.G2 K (-Pi.single (1 : Fin 2) 1) y := by
-  have hc : IsRoot Tag.G2 ![2, 3] := burnsideF4gG2TwoInv_cRoot_isRoot
+  have hc : IsRoot Tag.G2 ![2, 3] := CFSG.Quasithin.H13.F431.G2.Cls.isRoot_c
   have hr : IsRoot Tag.G2 (-Pi.single (1 : Fin 2) 1) := isRoot_neg_single Tag.G2 (1 : Fin 2)
   have h1 : weylElt Tag.G2 K (1 : Fin 2) 1 * pinnedX Tag.G2 K ![2, 3] 1 *
       (weylElt Tag.G2 K (1 : Fin 2) 1)⁻¹ = pinnedX Tag.G2 K ![2, 3] 1 := by
-    have := nC_conj_pinnedX (τ := Tag.G2) (K := K) (1 : Fin 2) hc 1
+    have := SeitzReduction.classListE8_weylElt_conj_pinnedX (τ := Tag.G2) (K := K) (1 : Fin 2) hc 1
     have e : reflect Tag.G2 (1 : Fin 2) ![2, 3] = ![2, 3] :=
       List.ofFn_injective (by decide +kernel)
     rwa [e] at this
   have h2 : weylElt Tag.G2 K (1 : Fin 2) 1 * pinnedX Tag.G2 K (-Pi.single (1 : Fin 2) 1) y *
       (weylElt Tag.G2 K (1 : Fin 2) 1)⁻¹ = pinnedX Tag.G2 K ![0, 1] y := by
-    have := nC_conj_pinnedX (τ := Tag.G2) (K := K) (1 : Fin 2) hr y
+    have := SeitzReduction.classListE8_weylElt_conj_pinnedX (τ := Tag.G2) (K := K) (1 : Fin 2) hr y
     have e : reflect Tag.G2 (1 : Fin 2) (-Pi.single (1 : Fin 2) 1) = ![0, 1] :=
       List.ofFn_injective (by decide +kernel)
     rwa [e] at this
@@ -18192,21 +16124,6 @@ open CFSG.Quasithin (isSimpleGroup_u33Pres u33GenP u33PresHom u33PresHom_genPG c
   g2L_one_mul_three g2Img_mem_range g2L_mem_normalizer g2_derived_eq_range adjointGroup_G2_eq
   g2Hom_of u33GenPG_of g2Hom_injective two_eq_zero_of_card_two eq_zero_or_eq_one_of_card_two)
 
-open scoped Pointwise in
-theorem burnsideF4gG2TwoInv_sylow_conj {G : Type*} [Group G] [Finite G] (S T : Subgroup G)
-    (hS : IsPGroup 2 S) (hSi : ¬ 2 ∣ S.index) (hT : IsPGroup 2 T) (hTi : ¬ 2 ∣ T.index) :
-    ∃ h : G, ∀ g : G, g ∈ T ↔ ∃ s ∈ S, h * s * h⁻¹ = g := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let S' : Sylow 2 G := hS.toSylow hSi
-  let T' : Sylow 2 G := hT.toSylow hTi
-  obtain ⟨h, hh⟩ := MulAction.exists_smul_eq G S' T'
-  refine ⟨h, fun g => ?_⟩
-  have hT' : (T : Subgroup G) = MulAut.conj h • S := by
-    have := congrArg (fun P : Sylow 2 G => (P : Subgroup G)) hh
-    simpa [Sylow.coe_subgroup_smul, S', T', IsPGroup.toSylow_coe] using this.symm
-  rw [hT', Subgroup.mem_smul_pointwise_iff_exists]
-  simp [MulAut.smul_def, MulAut.conj_apply]
-
 theorem burnsideF4gG2TwoInv_y_ne_one : u33GenP 4 ≠ 1 := by decide +kernel
 
 theorem burnsideF4gG2TwoInv_y_not_mem_Sylow
@@ -18267,7 +16184,7 @@ theorem burnsideF4gG2TwoInv_Pg_conj
   set S := (G2Native.positiveBorel K).comap (g2HomC h2) with hS
   set P := (G2Native.pointParabolic K).comap (g2HomC h2) with hP
   have : Finite U33G := Nat.finite_of_card_ne_zero (by rw [card_u33Pres]; norm_num)
-  obtain ⟨h, hh⟩ := burnsideF4gG2TwoInv_sylow_conj S u33Data.T hSp hSi u33_syl.1 u33_syl.2
+  obtain ⟨h, hh⟩ := burnsideF4c_sylow_conj S u33Data.T hSp hSi u33_syl.1 u33_syl.2
   obtain ⟨z, hz1, hz2, hzφ⟩ := burnsideF4gG2TwoInv_exists_z (K := K) h2 hk2
   have hzc := burnsideF4gG2TwoInv_Pg_comm hK h2 z hzφ
   refine ⟨h, burnsideF4gG2TwoInv_eq_B _ ?_ ?_ (h * z * h⁻¹) ?_ ?_⟩
@@ -18302,7 +16219,7 @@ theorem burnsideF4gG2TwoInv_z_mem_Lg
     show g2Hom h2 z ∈ _
     rw [hz]
     exact mem_rootSubgroup.2 ⟨1, rfl⟩
-  rw [← burnsideF4gG2TwoInv_map_rootSubgroup (K := K) burnsideF4gG2TwoInv_cRoot_isRoot] at hmem
+  rw [← burnsideF4gG2TwoInv_map_rootSubgroup (K := K) CFSG.Quasithin.H13.F431.G2.Cls.isRoot_c] at hmem
   obtain ⟨x, hx, hxe⟩ := hmem
   have : x = g2HomC h2 z := Subtype.ext hxe
   rwa [this] at hx
@@ -18464,7 +16381,7 @@ theorem burnsideF4gG2TwoInv_F427_G2d
         rw [map_mul, MulEquiv.apply_symm_apply, hx2, map_one]
       have h := (burnsideF4gG2TwoInv_inv_conj hu1 hu2).trans
         (burnsideF4gG2TwoInv_inv_conj hz1 hz2).symm
-      have h' := (burnsideF4gG2TwoInv_isConj_map θ).2 h
+      have h' := (burnsideF4gF4Inv_isConj_map θ).2 h
       rwa [MulEquiv.apply_symm_apply] at h'
     have hinv : ∀ x : E, x ≠ 1 → x * x = 1 → chart.RootInvolution false x := by
       intro x hx1 hx2
@@ -18474,16 +16391,16 @@ theorem burnsideF4gG2TwoInv_F427_G2d
       rw [hc, hLong]
       exact ⟨z, hzL, rfl⟩
     have hoP : oPPrime 2 M₁ = M₁ := by
-      rw [hM1', burnsideF4gG2TwoInv_oPPrime_map θ', burnsideF4gG2TwoInv_oPPrime_B]
+      rw [hM1', burnsideF4gSpInv_oPPrime_map θ', burnsideF4gG2TwoInv_oPPrime_B]
     have hctr : ctr (oPPrime 2 M₁) = (ctr (oPPrime 2 u33Data.B)).map θ'.toMonoidHom := by
-      rw [hM1', burnsideF4gG2TwoInv_oPPrime_map θ', burnsideF4gG2TwoInv_ctr_map θ']
+      rw [hM1', burnsideF4gSpInv_oPPrime_map θ', burnsideF4gSpInv_ctr_map θ']
     have hcen : ∀ element ∈ ctr (oPPrime 2 M₁), element ≠ 1 →
         Subgroup.centralizer ({element} : Set E) = M₁ := by
       intro element hel hne
       rw [hctr] at hel
       obtain ⟨u, hu, rfl⟩ := hel
       have hu1 : u ≠ 1 := fun h => hne (by rw [h, map_one])
-      have e1 := burnsideF4gG2TwoInv_centralizer_map θ' u
+      have e1 := centralizer_map θ' u
       rw [MulEquiv.coe_toMonoidHom] at *
       rw [e1, burnsideF4gG2TwoInv_centralizer_B hu hu1, hM1']
     refine ⟨hmatch, fun _ => ⟨?_, hinv⟩, fun kind => absurd kind (by decide),
@@ -18526,34 +16443,6 @@ theorem burnsideF4gG2TwoInv_mem_of_cent {G : Type*} [Group G] {H : Subgroup G}
           _ = z * (z * g * z⁻¹) := this.symm
       exact (mul_left_cancel h3).symm
     rwa [e] at hg
-
-theorem burnsideF4gG2TwoInv_pCoreOf_eq_self {E : Type} [Group E] {B : Subgroup E}
-    (hp : IsPGroup 2 ↥B) : pCoreOf 2 B = B := by
-  apply le_antisymm (Subgroup.map_subtype_le _)
-  intro b hb
-  have htop : (⊤ : Subgroup ↥B) ≤ CFSG.pCore 2 ↥B := by
-    refine le_sSup ⟨⟨fun x hx g => ?_⟩, hp.of_equiv Subgroup.topEquiv.symm⟩
-    exact Subgroup.mem_top _
-  exact ⟨⟨b, hb⟩, htop (Subgroup.mem_top _), rfl⟩
-
-theorem burnsideF4gG2TwoInv_le_pCoreOf {E : Type} [Group E] {P Q : Subgroup E} (hQP : Q ≤ P)
-    (hn : P ≤ Subgroup.normalizer (Q : Set E)) (hp : IsPGroup 2 ↥Q) : Q ≤ pCoreOf 2 P := by
-  intro q hq
-  have hQ0 : Q.subgroupOf P ≤ CFSG.pCore 2 ↥P := by
-    refine le_sSup ⟨⟨fun x hx g => ?_⟩, hp.comap_subtype⟩
-    show ((g : E) * (x : E) * (g : E)⁻¹ ∈ Q)
-    exact (Subgroup.mem_normalizer_iff.1 (hn g.2) _).1 hx
-  exact ⟨⟨q, hQP hq⟩, hQ0 (show (⟨q, hQP hq⟩ : ↥P) ∈ Q.subgroupOf P from hq), rfl⟩
-
-theorem burnsideF4gG2TwoInv_pCoreOf_map {G H : Type} [Group G] [Group H] (θ : G ≃* H)
-    (X : Subgroup G) : pCoreOf 2 (X.map θ.toMonoidHom) = (pCoreOf 2 X).map θ.toMonoidHom := by
-  let e : ↥X ≃* ↥(X.map θ.toMonoidHom) := X.equivMapOfInjective θ.toMonoidHom θ.injective
-  have h1 := CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 e
-  have h2 : (X.map θ.toMonoidHom).subtype.comp e.toMonoidHom = θ.toMonoidHom.comp X.subtype := by
-    ext x
-    rfl
-  unfold pCoreOf
-  rw [← h1, Subgroup.map_map, h2, ← Subgroup.map_map]
 
 end G2General
 
@@ -18677,7 +16566,7 @@ theorem burnsideF4gG2TwoInv_cent_zbar (h2 : (2 : K) = 0) (hk2 : ∀ c : K, c = 0
     have hx : g2HomC h2 (u33GenPG 3) ∈ Subgroup.centralizer ({sEl h2 26} : Set (G2Group K)) := by
       rw [h]; exact Subgroup.mem_top _
     apply burnsideF4gG2TwoInv_x_moves_zbar h2
-    have := burnsideF4gG2TwoInv_mem_centralizer_singleton.1 hx
+    have := sixK_mem_cent_iff.1 hx
     rw [← this]
     group
 
@@ -18726,7 +16615,7 @@ theorem burnsideF4gG2TwoInv_rho_mem_pCore (h2 : (2 : K) = 0) (hk2 : ∀ c : K, c
   have hρ : g2RhoC h2 ∈ CFSG.Quasithin.F6.G22Shape.R1 h2 hk2 := by
     rw [← burnsideF4gG2TwoInv_sEl32 h2]
     exact ⟨32, by decide, rfl⟩
-  have hle := burnsideF4gG2TwoInv_le_pCoreOf (CFSG.Quasithin.F6.G22Shape.R1_le_P₁ h2 hk2)
+  have hle := StandardType.ggLe_pCoreOf_two (CFSG.Quasithin.F6.G22Shape.R1_le_P₁ h2 hk2)
     (CFSG.Quasithin.F6.G22Shape.P₁_le_normalizer h2 hk2
       CFSG.Quasithin.F6.g22_R1_lt_chk (fun _ => Iff.rfl) CFSG.Quasithin.F6.g22_R1_norm_chk)
     ((lat h2 hk2).sylow.1.to_le (CFSG.Quasithin.F6.G22Shape.R1_le_S h2 hk2))
@@ -18738,10 +16627,6 @@ theorem burnsideF4gG2TwoInv_psi_sEl (h2 : (2 : K) = 0) (hk2 : ∀ c : K, c = 0 �
   split_ifs
   · rw [psi_f, u33Tel_hom]
   · rw [map_mul, psi_rho, psi_f, u33Tel_hom]
-
-theorem burnsideF4gG2TwoInv_J_normal (h2 : (2 : K) = 0) (hk2 : ∀ c : K, c = 0 ∨ c = 1) :
-    (g2HomC h2).range.Normal :=
-  Subgroup.normal_of_index_eq_two (g2IndexTwoData h2 hk2).index_range
 
 theorem burnsideF4gG2TwoInv_S_conj_rho (h2 : (2 : K) = 0) (hk2 : ∀ c : K, c = 0 ∨ c = 1)
     {g : G2Group K} (hg : g ∈ (lat h2 hk2).S) :
@@ -18861,7 +16746,7 @@ theorem burnsideF4gG2TwoInv_outer_inv_conj [Finite K] (h2 : (2 : K) = 0)
   obtain ⟨g, hg⟩ := burnsideF4gG2TwoInv_exists_conj_mem_sylow (lat h2 hk2).sylow hv
   obtain ⟨i, hi, hvi⟩ := (mem_S_iff h2 hk2).1 hg
   have hnotJ : g⁻¹ * v * g ∉ (g2HomC h2).range := fun h => hvJ (by
-    have := (burnsideF4gG2TwoInv_J_normal h2 hk2).conj_mem _ h g
+    have := (Quasithin.normal_range_g2HomC h2 hk2).conj_mem _ h g
     have e : g * (g⁻¹ * v * g) * g⁻¹ = v := by group
     rwa [e] at this)
   have hi32 : 32 ≤ i := by
@@ -18934,20 +16819,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem burnsideF4gG2TwoInv_one_add_one : (1 : K) + 1 = 0 := by
-  rw [one_add_one_eq_two]
-  have := CharP.cast_eq_zero K 2
-  simpa using this
-
-theorem burnsideF4gG2TwoInv_sRoot_isRoot : IsRoot Tag.G2 ![1, 2] := by
-  have h : IsRoot Tag.G2 (reflect Tag.G2 (1 : Fin 2) (reflect Tag.G2 (0 : Fin 2)
-      (Pi.single (1 : Fin 2) 1))) :=
-    IsRoot.reflect (τ := Tag.G2) (1 : Fin 2) (IsRoot.reflect (τ := Tag.G2) (0 : Fin 2)
-      (IsRoot.basis (τ := Tag.G2) (1 : Fin 2)))
-  have e : reflect Tag.G2 (1 : Fin 2) (reflect Tag.G2 (0 : Fin 2) (Pi.single (1 : Fin 2) 1)) =
-      ![1, 2] := List.ofFn_injective (by decide +kernel)
-  rwa [e] at h
-
 end G2cFree
 
 
@@ -18972,7 +16843,7 @@ theorem burnsideF4gG2TwoInv_zL_sq :
     burnsideF4gG2TwoInv_zL (K := K) * burnsideF4gG2TwoInv_zL = 1 := by
   apply Subtype.ext
   have h := pinnedX_add Tag.G2 K ![2, 3] 1 1
-  rw [burnsideF4gG2TwoInv_one_add_one] at h
+  rw [one_add_one_eq_zero] at h
   exact h.symm.trans (pinnedX_zero Tag.G2 K ![2, 3])
 
 omit [CharP K 2] in
@@ -18986,7 +16857,7 @@ theorem burnsideF4gG2TwoInv_zS_sq :
     burnsideF4gG2TwoInv_zS (K := K) * burnsideF4gG2TwoInv_zS = 1 := by
   apply Subtype.ext
   have h := pinnedX_add Tag.G2 K ![1, 2] 1 1
-  rw [burnsideF4gG2TwoInv_one_add_one] at h
+  rw [one_add_one_eq_zero] at h
   exact h.symm.trans (pinnedX_zero Tag.G2 K ![1, 2])
 
 omit [CharP K 2] in
@@ -19020,7 +16891,7 @@ theorem burnsideF4gG2TwoInv_zL_mem_borel (hK : Nat.card K = 2) :
   have hmem : ((burnsideF4gG2TwoInv_zL (K := K) : G2Group K) : ModGL Tag.G2 K) ∈
       (G2Native.positiveBorel K).map (adjointGroup Tag.G2 K).subtype := by
     rw [burnsideF4gG2TwoInv_map_positiveBorel hK]
-    refine burnsideF4gG2TwoInv_rootSubgroup_le_posUnipotent burnsideF4gG2TwoInv_cRoot_isRoot ?_
+    refine burnsideF4gG2TwoInv_rootSubgroup_le_posUnipotent CFSG.Quasithin.H13.F431.G2.Cls.isRoot_c ?_
       (mem_rootSubgroup.2 ⟨1, rfl⟩)
     show 0 < height (τ := Tag.G2) ![2, 3]
     decide +kernel
@@ -19059,7 +16930,7 @@ theorem burnsideF4gG2TwoInv_Pc_comm (hK : Nat.card K = 2) :
 omit [Finite K] in
 theorem burnsideF4gG2TwoInv_mem_longRoot (hk2 : ∀ c : K, c = 0 ∨ c = 1) {x : G2Group K} :
     x ∈ G2Native.longRoot K ↔ x = 1 ∨ x = burnsideF4gG2TwoInv_zL := by
-  have hmap := burnsideF4gG2TwoInv_map_rootSubgroup (K := K) burnsideF4gG2TwoInv_cRoot_isRoot
+  have hmap := burnsideF4gG2TwoInv_map_rootSubgroup (K := K) CFSG.Quasithin.H13.F431.G2.Cls.isRoot_c
   constructor
   · intro hx
     have h : (x : ModGL Tag.G2 K) ∈
@@ -19086,7 +16957,7 @@ theorem burnsideF4gG2TwoInv_mem_longRoot (hk2 : ∀ c : K, c = 0 ∨ c = 1) {x :
 omit [Finite K] in
 theorem burnsideF4gG2TwoInv_mem_shortRoot (hk2 : ∀ c : K, c = 0 ∨ c = 1) {x : G2Group K} :
     x ∈ G2Native.shortRoot K ↔ x = 1 ∨ x = burnsideF4gG2TwoInv_zS := by
-  have hmap := burnsideF4gG2TwoInv_map_rootSubgroup (K := K) burnsideF4gG2TwoInv_sRoot_isRoot
+  have hmap := burnsideF4gG2TwoInv_map_rootSubgroup (K := K) CFSG.Quasithin.H13.F431.G2.Cls.isRoot_v
   constructor
   · intro hx
     have h : (x : ModGL Tag.G2 K) ∈
@@ -19132,7 +17003,7 @@ theorem burnsideF4gG2TwoInv_zS_not_mem_J (h2 : (2 : K) = 0) (hk2 : ∀ c : K, c 
   obtain ⟨n, hn⟩ := burnsideF4gG2TwoInv_zS_conj (K := K)
   intro hJ
   have D := g2IndexTwoData h2 hk2
-  have hN := burnsideF4gG2TwoInv_J_normal h2 hk2
+  have hN := Quasithin.normal_range_g2HomC h2 hk2
   have h1 : (⟨g2L 1, g2L_mem_adjointGroup 1⟩ : G2Group K) ∈ (g2HomC h2).range := by
     have := hN.conj_mem _ hJ n⁻¹
     have e : n⁻¹ * burnsideF4gG2TwoInv_zS * n⁻¹⁻¹ = (⟨g2L 1, g2L_mem_adjointGroup 1⟩ : G2Group K) := by
@@ -19164,7 +17035,7 @@ theorem burnsideF4gG2TwoInv_borel_conj (hK : Nat.card K = 2) (h2 : (2 : K) = 0)
       ∃ b ∈ G2Native.positiveBorel K, h * b * h⁻¹ = g := by
   have : Finite (G2Group K) := finite_g2Group
   obtain ⟨hp, hi⟩ := burnsideF4gG2TwoInv_borel_sylow hK
-  exact burnsideF4gG2TwoInv_sylow_conj _ _ hp hi (CFSG.Quasithin.F6.G22Shape.lat h2 hk2).sylow.1
+  exact burnsideF4c_sylow_conj _ _ hp hi (CFSG.Quasithin.F6.G22Shape.lat h2 hk2).sylow.1
     (CFSG.Quasithin.F6.G22Shape.lat h2 hk2).sylow.2
 
 theorem burnsideF4gG2TwoInv_Pc_conj (hK : Nat.card K = 2) (h2 : (2 : K) = 0)
@@ -19206,7 +17077,7 @@ theorem burnsideF4gG2TwoInv_Pc_conj (hK : Nat.card K = 2) (h2 : (2 : K) = 0)
       Set (G2Group K)) := by
     intro g hg
     obtain ⟨p, hp, rfl⟩ := (hmem g).1 hg
-    rw [burnsideF4gG2TwoInv_mem_centralizer_singleton, ← hz'']
+    rw [sixK_mem_cent_iff, ← hz'']
     have hcomm := burnsideF4gG2TwoInv_Pc_comm hK p hp
     calc h * burnsideF4gG2TwoInv_zL * h⁻¹ * (h * p * h⁻¹)
         = h * (burnsideF4gG2TwoInv_zL * p) * h⁻¹ := by group
@@ -19214,7 +17085,7 @@ theorem burnsideF4gG2TwoInv_Pc_conj (hK : Nat.card K = 2) (h2 : (2 : K) = 0)
       _ = h * p * h⁻¹ * (h * burnsideF4gG2TwoInv_zL * h⁻¹) := by group
   have hxc : ∀ (hx : g2HomC h2 (u33GenPG 3) ∈ P'), False := by
     intro hx
-    have := burnsideF4gG2TwoInv_mem_centralizer_singleton.1 (hcent hx)
+    have := sixK_mem_cent_iff.1 (hcent hx)
     exact burnsideF4gG2TwoInv_x_moves_zbar h2 (by rw [← this]; group)
   rcases L.lattice P' hSP with h' | h' | h' | h'
   · exfalso
@@ -19242,7 +17113,7 @@ theorem burnsideF4gG2TwoInv_P₂_cent (hK : Nat.card K = 2) (h2 : (2 : K) = 0)
   rw [← hP]
   intro g hg
   obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.1 hg
-  rw [burnsideF4gG2TwoInv_mem_centralizer_singleton, ← hz]
+  rw [sixK_mem_cent_iff, ← hz]
   have hcomm := burnsideF4gG2TwoInv_Pc_comm hK p hp
   show h * burnsideF4gG2TwoInv_zL * h⁻¹ * (h * p * h⁻¹) =
     h * p * h⁻¹ * (h * burnsideF4gG2TwoInv_zL * h⁻¹)
@@ -19283,7 +17154,7 @@ theorem burnsideF4gG2TwoInv_Qc_conj (hK : Nat.card K = 2) (h2 : (2 : K) = 0)
     have hx : g2HomC h2 (u33GenPG 3) ∈ Subgroup.centralizer
         ({CFSG.Quasithin.F6.G22Perm.sEl h2 26} : Set (G2Group K)) :=
       hcent (htop ▸ Subgroup.mem_top _)
-    have := burnsideF4gG2TwoInv_mem_centralizer_singleton.1 hx
+    have := sixK_mem_cent_iff.1 hx
     exact burnsideF4gG2TwoInv_x_moves_zbar h2 (by rw [← this]; group)
   rcases L.lattice Q' hSQ with h' | h' | h' | h'
   · exfalso
@@ -19322,7 +17193,7 @@ theorem burnsideF4gG2TwoInv_cfacts (hK : Nat.card K = 2)
   have hCz := burnsideF4gG2TwoInv_cent_zbar h2 hk2 hcent
   obtain ⟨z0, hz01, hz02, hz0φ⟩ := burnsideF4gG2TwoInv_exists_z (K := K) h2 hk2
   have hzLJ : burnsideF4gG2TwoInv_zL (K := K) ∈ (g2HomC h2).range := ⟨z0, Subtype.ext hz0φ⟩
-  have hJn := burnsideF4gG2TwoInv_J_normal h2 hk2
+  have hJn := Quasithin.normal_range_g2HomC h2 hk2
   have hρJ : g2RhoC h2 ∉ (g2HomC h2).range := D.rho_not_mem
   have hzSρ : IsConj (burnsideF4gG2TwoInv_zS (K := K)) (g2RhoC h2) :=
     burnsideF4gG2TwoInv_outer_inv_conj h2 hk2 (burnsideF4gG2TwoInv_zS_not_mem_J h2 hk2)
@@ -19398,7 +17269,7 @@ theorem burnsideF4gG2TwoInv_cfacts (hK : Nat.card K = 2)
     · exact Or.inl ((burnsideF4gG2TwoInv_inner_inv_conj h2 hxJ hx1 hx2).trans hzLz.symm)
     · exact Or.inr ((burnsideF4gG2TwoInv_outer_inv_conj h2 hk2 hxJ hx2).trans hzSρ.symm)
   ·
-    have e := burnsideF4gG2TwoInv_oPPrime_map (MulAut.conj h) (G2Native.pointParabolic K)
+    have e := burnsideF4gSpInv_oPPrime_map (MulAut.conj h) (G2Native.pointParabolic K)
     rw [hP, burnsideF4gG2TwoInv_oPPrime_P₂ h2 hk2] at e
     have e' : (G2Native.pointParabolic K).map (MulAut.conj h).toMonoidHom =
         (oPPrime 2 (G2Native.pointParabolic K)).map (MulAut.conj h).toMonoidHom := by
@@ -19408,14 +17279,14 @@ theorem burnsideF4gG2TwoInv_cfacts (hK : Nat.card K = 2)
     exact burnsideF4gG2TwoInv_mem_ctr.2 ⟨hzLB, fun k hk =>
       burnsideF4gG2TwoInv_Pc_comm hK k hk⟩
   ·
-    have e := burnsideF4gG2TwoInv_centralizer_map (MulAut.conj h) burnsideF4gG2TwoInv_zL
+    have e := centralizer_map (MulAut.conj h) burnsideF4gG2TwoInv_zL
     have hzc : (MulAut.conj h) burnsideF4gG2TwoInv_zL = CFSG.Quasithin.F6.G22Perm.sEl h2 26 := by
       rw [MulAut.conj_apply]; exact hz
     rw [hzc, hCz, ← hP] at e
     exact Subgroup.map_injective (MulAut.conj h).injective e.symm
   ·
     have hρmem := burnsideF4gG2TwoInv_rho_mem_pCore h2 hk2
-    rw [← hQ, burnsideF4gG2TwoInv_pCoreOf_map (MulAut.conj h)] at hρmem
+    rw [← hQ, Quasithin.H13.K1262Two.pCoreOf_map_mulEquiv (MulAut.conj h)] at hρmem
     obtain ⟨q, hq, hqρ⟩ := Subgroup.mem_map.1 hρmem
     have hqρ' : h * q * h⁻¹ = g2RhoC h2 := by
       have := hqρ
@@ -19434,7 +17305,7 @@ theorem burnsideF4gG2TwoInv_cfacts (hK : Nat.card K = 2)
     · have hqρc : IsConj q (g2RhoC h2) := isConj_iff.2 ⟨h, hqρ'⟩
       exact hqρc.trans hzSρ.symm
     · intro c hc
-      have hc' := burnsideF4gG2TwoInv_mem_centralizer_singleton.1 hc
+      have hc' := sixK_mem_cent_iff.1 hc
       have hcρ : (h * c * h⁻¹) * g2RhoC h2 = g2RhoC h2 * (h * c * h⁻¹) := by
         rw [← hqρ']
         calc h * c * h⁻¹ * (h * q * h⁻¹) = h * (c * q) * h⁻¹ := by group
@@ -19564,7 +17435,7 @@ theorem burnsideF4gG2TwoInv_F427_G2
       obtain ⟨c, hc⟩ := isConj_iff.1 hab
       exact isConj_iff.2 ⟨ψ c, by rw [← map_mul, ← map_inv, ← map_mul, hc]⟩
     have hψnconj : ∀ a b : G2Group K, ¬ IsConj a b → ¬ IsConj (ψ a) (ψ b) := fun a b hab h =>
-      hab ((burnsideF4gG2TwoInv_isConj_map θ).1 h)
+      hab ((burnsideF4gF4Inv_isConj_map θ).1 h)
     have hψ1 : ∀ a : G2Group K, a ≠ 1 → ψ a ≠ 1 := fun a ha h => ha (hψi (by rw [h, map_one]))
     have hψsq : ∀ a : G2Group K, a * a = 1 → ψ a * ψ a = 1 := fun a ha => by
       rw [← map_mul, ha, map_one]
@@ -19657,7 +17528,7 @@ theorem burnsideF4gG2TwoInv_F427_G2
           ((G2Native.positiveBorel K).equivMapOfInjective ψ hψi))
     have hctrmap : ∀ X : Subgroup (G2Group K), ctr (X.map ψ) = (ctr X).map ψ := by
       intro X
-      have := burnsideF4gG2TwoInv_ctr_map θ X
+      have := burnsideF4gSpInv_ctr_map θ X
       rwa [hθ] at this
     have hctrBE : ∀ z : E, z ∈ ctr (pCoreOf 2 (M₁ ⊓ M₂)) ↔ z = 1 ∨ z = ψ zL := by
       intro z
@@ -19724,7 +17595,7 @@ theorem burnsideF4gG2TwoInv_F427_G2
       intro x hx hx1
       have hoPE : oPPrime 2 M₁ = M₁ := by
         rw [hM1]
-        have := burnsideF4gG2TwoInv_oPPrime_map θ (G2Native.pointParabolic K)
+        have := burnsideF4gSpInv_oPPrime_map θ (G2Native.pointParabolic K)
         rw [hθ, hoP] at this
         exact this
       have hctrE : ∀ z : E, z ∈ ctr (oPPrime 2 M₁) → z ≠ 1 → z = ψ zL := by
@@ -19736,7 +17607,7 @@ theorem burnsideF4gG2TwoInv_F427_G2
       have hxz := hctrE x hx hx1
       have hCE : Subgroup.centralizer ({x} : Set E) = M₁ := by
         rw [hxz]
-        have := burnsideF4gG2TwoInv_centralizer_map θ zL
+        have := centralizer_map θ zL
         rw [hθ, hCzL] at this
         rw [hM1]
         exact this
@@ -19747,7 +17618,7 @@ theorem burnsideF4gG2TwoInv_F427_G2
     ·
       refine ⟨ψ q, ?_, ?_, ?_⟩
       · rw [hM2]
-        have := burnsideF4gG2TwoInv_pCoreOf_map θ (G2Native.lineParabolic K)
+        have := Quasithin.H13.K1262Two.pCoreOf_map_mulEquiv θ (G2Native.lineParabolic K)
         rw [hθ] at this
         rw [this]
         exact ⟨q, hq, rfl⟩
@@ -19755,7 +17626,7 @@ theorem burnsideF4gG2TwoInv_F427_G2
           obtain ⟨c, hc⟩ := isConj_iff.1 (hψconj _ _ hqS)
           exact ⟨c, hc⟩⟩
       · rw [hM2]
-        have := burnsideF4gG2TwoInv_centralizer_map θ q
+        have := centralizer_map θ q
         rw [hθ] at this
         rw [show ψ q = θ q from rfl, this]
         exact Subgroup.map_mono hCq
@@ -19862,5 +17733,26 @@ theorem as_F_4_27 : F_4_27 := by
   · exact burnsideF4g_F427_kind_Tits
 
 end F427Master
+
+end CFSG.ASVolI
+
+end
+
+namespace CFSG.ASVolI
+open Matrix
+open CFSG.Open
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Setup.X7a
+open CFSG.ASVolI.ChF
+
+public theorem burnsideF4m_xl_mem_ctr_oPPrime {K : Type} [Field K] [Finite K] [CharP K 2] {t : K}
+    (ht : t ≠ 0) : burnsideF4gSpInv_xl t ∈ ctr (oPPrime 2 (Q2 K 0)) := by
+  rw [burnsideF4gSpInv_oPPrime_eq_S1]
+  refine ⟨show burnsideF4gSpInv_xl t ∈ burnsideF4gSpInv_S1 K from ?_,
+    Subgroup.mem_centralizer_iff.2 fun s hs => ?_⟩
+  · rw [burnsideF4gSpInv_mem_S1, burnsideF4gSpInv_xl_mv]
+    simp
+  · rw [← burnsideF4gSpInv_centralizer_xl ht] at hs
+    exact Subgroup.mem_centralizer_singleton_iff.1 hs
 
 end CFSG.ASVolI

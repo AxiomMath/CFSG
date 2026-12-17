@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Twist
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co3Std.CentT.ExcFi22
 public import Certificates.Certificate431009
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -12,28 +13,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA CFSG.
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.RankThree.Native CFSG.Monster.B.Fischer CFSG.Sporadic.FischerOddCore
 open CFSG.LocalAnalysis.GLTheoremA.H1017.Fi22TwistNative
-
-theorem factorization_three_mul {a c : ℕ} (hc : ¬ 3 ∣ c) : (3 ^ a * c).factorization 3 = a := by
-  have hc0 : c ≠ 0 := by rintro rfl; exact hc (dvd_zero 3)
-  rw [Nat.factorization_mul (by positivity) hc0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hc, add_zero]
-
-theorem card_centralizer_mk {G : Type*} [Group G] {H : Subgroup G} {t : G} (ht : t ∈ H) :
-    Nat.card (Subgroup.centralizer ({⟨t, ht⟩} : Set H)) =
-      Nat.card ↥(H ⊓ Subgroup.centralizer ({t} : Set G)) := by
-  rw [← Subgroup.card_map_of_injective H.subtype_injective]
-  have e : (Subgroup.centralizer ({⟨t, ht⟩} : Set H)).map H.subtype =
-      H ⊓ Subgroup.centralizer ({t} : Set G) := by
-    ext g
-    simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_iff,
-      Set.mem_singleton_iff, forall_eq, Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨x.2, by simpa using congrArg Subtype.val hx⟩
-    · rintro ⟨hg, hc⟩
-      exact ⟨⟨g, hg⟩, Subtype.ext (by simpa using hc), rfl⟩
-  rw [e]
 
 @[expose] noncomputable def Qk (k : ℕ) : Subgroup (Equiv.Perm (Fin 3510)) :=
   Subgroup.closure (permsA 3510 (qGens k))
@@ -124,7 +103,7 @@ theorem closed_of_inv (D : Subgroup fi22P) (hD : IsElemAbelian 3 D) (hc : Nat.ca
     exact map_conj_le_centralizer_singleton g hDt
   have hD₁c : Nat.card D₁ = 27 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hc]
-  have hD₁e : IsElemAbelian 3 D₁ := isElemAbelian_map' _ hD
+  have hD₁e : IsElemAbelian 3 D₁ := HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hD
   have hQC : (Qk k).subgroupOf fi22P ≤ Subgroup.centralizer ({tk} : Set fi22P) := by
     intro q hq
     have hq' := Qk_le_centralizer hk (Subgroup.mem_subgroupOf.1 hq)
@@ -136,7 +115,7 @@ theorem closed_of_inv (D : Subgroup fi22P) (hD : IsElemAbelian 3 D) (hc : Nat.ca
   set D₂ := D₁.map (MulAut.conj h).toMonoidHom with hD₂
   have hD₂c : Nat.card D₂ = 27 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj h).injective, hD₁c]
-  have hD₂e : IsElemAbelian 3 D₂ := isElemAbelian_map' _ hD₁e
+  have hD₂e : IsElemAbelian 3 D₂ := HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hD₁e
   have hAQ : D₂.map fi22P.subtype ≤ Qk k := by
     rintro _ ⟨w, hw, rfl⟩
     exact Subgroup.mem_subgroupOf.1 (hh hw)
@@ -145,7 +124,7 @@ theorem closed_of_inv (D : Subgroup fi22P) (hD : IsElemAbelian 3 D) (hc : Nat.ca
   obtain ⟨g', hg', j, hj, hx⟩ := Certificates.certificate431009.e27_conj k hk _ hAQ hAc
     (by
       rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-      exact congrArg Subtype.val (comm_of_isElemAbelian' hD₂e ha hb))
+      exact congrArg Subtype.val (IsElemAbelian.comm hD₂e ha hb))
     (by
       rintro _ ⟨a, ha, rfl⟩
       simpa using congrArg Subtype.val (hD₂e.2 _ ha))

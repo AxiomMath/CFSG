@@ -179,7 +179,7 @@ theorem ggTBJTorusNoncommAt_of_twE6Plus {G : Type} [Group G] [Finite G] {p : ℕ
   have hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs := hcfg.2.1.2.2.2
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := GGTBTwE6PlusLabel p)
-    (fun lab hlab hs => nbrC_labelAll_guard (ggTBJTwE6Row_labelAll hp hlab hs))
+    (fun lab hlab hs => tm_labelAll_guard (ggTBJTwE6Row_labelAll hp hlab hs))
     (fun _ _ _ _ _ _ hP => hP.1) hLF
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, hlift, hNC⟩ := largeEvenRawDatum_exists hraw
   have hBsI : ∀ (b : G) (hb : b ∈ Bs), ggLAut L θ ⟨b, hBsN hb⟩ ∈ I :=

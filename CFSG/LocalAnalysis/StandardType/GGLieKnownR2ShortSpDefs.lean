@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.Defs
 public import CFSG.Open.StatedAPI
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieSpCent
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
@@ -24,14 +23,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.J4Base
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
-public import Certificates.Certificate8026Base
 
 public section
 
@@ -103,3 +99,18 @@ theorem exists_mem_spAltSiegel_mulVec {n : ℕ} {F : Type} [Field F] [CharP F 2]
   exact ⟨g, mem_spAltSiegel_of_mulVec c hg', hg'⟩
 
 end CFSG.StandardType.LieKnownR2.Short
+
+end
+
+namespace CFSG.StandardType.RCKK1IIISp
+open CFSG.StandardType
+open CFSG.LieType.BorelTits
+open CFSG.StandardType.LieKnownR2.Short
+open scoped Matrix commutatorElement
+
+public lemma rckSpP_spJ_dotProduct_comm {n : ℕ} {K : Type} [Field K] [CharP K 2]
+    (u v : Fin n ⊕ Fin n → K) :
+    ((spJ n K) *ᵥ u) ⬝ᵥ v = u ⬝ᵥ ((spJ n K) *ᵥ v) := by
+  rw [← Matrix.vecMul_transpose, Matrix.dotProduct_mulVec, spJ_transpose_char_two]
+
+end CFSG.StandardType.RCKK1IIISp

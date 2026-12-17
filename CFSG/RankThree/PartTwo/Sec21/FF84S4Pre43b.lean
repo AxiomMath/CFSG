@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre43a
 
 import CFSG.Goldschmidt.Steps.G310Basic
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre42c
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,9 +28,9 @@ theorem S43_T (hA : A8Model L) (h : FF84Sec4 b L B K b₁ b₂)
     rw [Subgroup.mem_normalizer_iff]
     intro x
     constructor
-    · exact fun hx => FF79.L14.Opp_conj_mem (hBD hβ) hx
+    · exact fun hx => FF79.m42_Opp_conj_mem (hBD hβ) hx
     · intro hx
-      have := FF79.L14.Opp_conj_mem (hBD (inv_mem hβ)) hx
+      have := FF79.m42_Opp_conj_mem (hBD (inv_mem hβ)) hx
       simpa [mul_assoc] using this
   have hbot : IsPGroup 2 ↥(⊥ : Subgroup G) := (IsPGroup.iff_card).2 ⟨0, by simp⟩
   have hBbot : B ≤ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := fun β _ => by
@@ -57,7 +58,7 @@ theorem S43_T (hA : A8Model L) (h : FF84Sec4 b L B K b₁ b₂)
       have ha := (Subgroup.mem_normalizer_iff.1 (hBT (mem_b₂ h)) t).1 ht
       exact mul_mem ha (inv_mem ht)
     have h3 := hc t (hTY ht)
-    have := eq_one_of_two_group_odd hT2 hΘ h1 h3
+    have := eq_one_of_two_odd hT2 hΘ h1 h3
     calc t * b₂ = (b₂ * t * b₂⁻¹ * t⁻¹)⁻¹ * (b₂ * t) := by group
       _ = b₂ * t := by rw [this]; group
   obtain ⟨-, -, -, -, -, n, hnN, hnb, hnb₁, hnb₂⟩ := h.mono

@@ -26,15 +26,6 @@ theorem five_le_pow_of_odd_prime_of_ne_three {r e : ℕ} (hr : r.Prime) (hr2 : r
 
 variable {G : Type*} [Group G]
 
-theorem le_normalizer_of_forall_conj_mem {C A : Subgroup G}
-    (h : ∀ c ∈ C, ∀ x ∈ A, c * x * c⁻¹ ∈ A) : C ≤ Subgroup.normalizer (A : Set G) := by
-  intro c hc
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h c hc x hx, fun hx => ?_⟩
-  have := h c⁻¹ (C.inv_mem hc) _ hx
-  simpa [mul_assoc] using this
-
 theorem le_or_commutator_eq_bot_of_normalizes {K L T : Subgroup G} (hK : CFSG.Open.IsQuasisimple K)
     (hTK : T ≤ Subgroup.normalizer (K : Set G)) (hTL : T ≤ L)
     (hKL : K ≤ Subgroup.normalizer (L : Set G)) : K ≤ L ∨ ⁅K, T⁆ = ⊥ := by
@@ -45,7 +36,7 @@ theorem le_or_commutator_eq_bot_of_normalizes {K L T : Subgroup G} (hK : CFSG.Op
   let DK := D.subgroupOf K
   let : DK.Normal := Subgroup.normal_subgroupOf_of_le_normalizer
     (Subgroup.normalizer_commutator_ge_left K T)
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hK DK with
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hK DK with
     hcentral | htop
   · right
     let : Group.IsPerfect K := ⟨hK.1⟩
@@ -75,7 +66,7 @@ theorem le_or_commutator_eq_bot_of_isSubnormal {C A N : Subgroup G}
     rcases ih hAC hAn with hAM | hAM
     · have hMn : M ≤ Subgroup.normalizer (H : Set G) :=
         (Subgroup.normal_subgroupOf_iff_le_normalizer hHM).mp hHn
-      have hMC : M ≤ K' := CFSG.ClassicalInvolution.isSubnormal_le hM
+      have hMC : M ≤ K' := IsSubnormal.le hM
       exact le_or_commutator_eq_bot_of_normalizes hA ((hHM.trans hMC).trans hAn) le_rfl
         (hAM.trans hMn)
     · exact Or.inr (eq_bot_iff.mpr (hAM ▸ Subgroup.commutator_mono le_rfl hHM))
@@ -88,7 +79,7 @@ theorem commute_of_isSubnormal_of_isSolvable {C A N : Subgroup G}
     have hAs : Group.IsSolvable ↥A :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion h)
         (Subgroup.inclusion_injective h)
-    exact false_of_isQuasisimple_of_isSolvable hA hAs
+    exact HardMathSupport.Solomon.Coordinator.false_of_quasisimple_of_solvable hA hAs
   · intro n hn a ha
     have hle : A ≤ Subgroup.centralizer (N : Set G) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp h

@@ -6,8 +6,10 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I19SporCrit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.OuterTrivial
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM11
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23
-public import Certificates.Certificate13527
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_6Red
+import Certificates.Kernel.B3S3.M11Facts
+public import Certificates.Data.I19Spor3
+public meta import Certificates.Data.I19Spor3
 
 public section
 
@@ -36,7 +38,7 @@ theorem i19s_oPrimeCoreTrivialAt_of_perm {n : ℕ} (P : Subgroup (Equiv.Perm (Fi
 theorem i19s_oPrime_m11 : OPrimeCoreTrivialAt 3 ↥NativeSporadic.M11 :=
   i19s_oPrimeCoreTrivialAt_of_perm _
     (i19s_check_sound m11S3DataO rep_m11A rep_m11B (by decide)
-      Certificates.certificate13527)
+      CertificateChecks.KernelB3S3.M11.m11O_ok)
 
 theorem i19s_oPrime_m23 : OPrimeCoreTrivialAt 3 ↥NativeSporadic.M23 :=
   i19s_oPrimeCoreTrivialAt_of_perm _
@@ -56,14 +58,14 @@ theorem sporadicOnePairHolds_M11_three :
     SporadicOnePairHolds .M11 3 :=
   ⟨fun _ _ _ _ ⟨e⟩ => OPrimeCoreTrivialAt.of_mulEquiv e i19s_oPrime_m11,
     sporadicOuterHolds_of_inner .M11 3 (i19s_innerAut_eq_top (G := ↥NativeSporadic.M11)
-      CFSG.Sporadic.Schreier.m11_center_eq_bot' CFSG.Sporadic.Schreier.m11_mulAut_card)⟩
+      ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot CFSG.Sporadic.Schreier.m11_mulAut_card)⟩
 
 
 theorem sporadicOnePairHolds_M23_three :
     SporadicOnePairHolds .M23 3 :=
   ⟨fun _ _ _ _ ⟨e⟩ => OPrimeCoreTrivialAt.of_mulEquiv e i19s_oPrime_m23,
     sporadicOuterHolds_of_inner .M23 3 (i19s_innerAut_eq_top (G := ↥NativeSporadic.M23)
-      CFSG.Sporadic.Schreier.m23_center_eq_bot' CFSG.Sporadic.Schreier.m23_mulAut_card)⟩
+      ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot CFSG.Sporadic.Schreier.m23_mulAut_card)⟩
 
 theorem sporadicTwoBalanceThree_M11
     (hbr : SporadicBridges) (hOut : SporadicOuterLeTwo) : SporadicTwoBalanceThree .M11 :=

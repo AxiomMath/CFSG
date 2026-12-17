@@ -200,7 +200,7 @@ theorem conditional_flat_central_section_integral_fourier_columns
       exact Subgroup.zpow_mem_zpowers _ _
     obtain ⟨-, hle, hloc⟩ := hA (a ^ k) hk2 hxu
     obtain ⟨-, hlb⟩ := hloc lb
-    obtain ⟨principal, hprincipal⟩ := finiteIrreducibleCharacterBasis_exists_principal_label lb
+    obtain ⟨principal, hprincipal⟩ := FiveKernel.exists_principal_label lb
     have hℓ' : ∀ c, (lb.representation ℓ).character c =
         lam (Subgroup.inclusion (FlatTwistedBases.centralizer_zpowers_le_involutionCentralizer S
           e hxu) c) := fun c => by
@@ -212,10 +212,10 @@ theorem conditional_flat_central_section_integral_fourier_columns
   let _ : Fintype (centralizerOddCoreQuotient n S e) := Fintype.ofFinite _
   obtain ⟨basisH⟩ := finiteIrreducibleCharacterBasis_exists (G := centralizerOddCoreQuotient n S e)
   obtain ⟨principalH, hprincipalH⟩ :=
-    finiteIrreducibleCharacterBasis_exists_principal_label basisH
+    FiveKernel.exists_principal_label basisH
   obtain ⟨basisN⟩ := finiteIrreducibleCharacterBasis_exists (G := involutionCentralizer n S e)
   obtain ⟨principalN, hprincipalN⟩ :=
-    finiteIrreducibleCharacterBasis_exists_principal_label basisN
+    FiveKernel.exists_principal_label basisN
   obtain ⟨-, -, -, hpow⟩ :=
     (conditional_actual_central_power_principal_regular_integral_bases.{0} hnonab n hn S e
       hfour p f hp hpodd hf hmodel ideal basisH principalH hprincipalH basisN principalN
@@ -223,7 +223,7 @@ theorem conditional_flat_central_section_integral_fourier_columns
   have h1m : 1 ∈ Finset.Ico 1 m := Finset.mem_Ico.mpr ⟨le_rfl, by omega⟩
   obtain ⟨lb₁⟩ := finiteIrreducibleCharacterBasis_exists
     (G := centralSylowPowerCentralizer n S e (1 : ℕ))
-  obtain ⟨l₁, hl₁⟩ := finiteIrreducibleCharacterBasis_exists_principal_label lb₁
+  obtain ⟨l₁, hl₁⟩ := FiveKernel.exists_principal_label lb₁
   obtain ⟨-, hP₁, -⟩ := hpow (1 : ℕ) (hkdvd 1 h1m) lb₁ l₁ hl₁
   have hC₁ : centralSylowPowerCentralizer n S e (1 : ℕ) = Subgroup.centralizer {a} := by
     rw [hCk 1, pow_one]

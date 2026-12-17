@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinRad
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.ThreeConstrained
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22l
 public import CFSG.Quasithin.Background.C2PushLift
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -176,24 +177,11 @@ private theorem comp_cent {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
       (image_not_isPGroup_two (c := c) h1930 h37 hK) ht2 htN htC
   exact h7 y hy1 hyodd v w hvW hwW hwZh hyinv (hwc y hyK)
 
-private theorem map_conj_map_conj {Q : Type*} [Group Q] (K : Subgroup Q) (g h : Q) :
-    (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      K.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 private theorem map_conj_ne_of_not_mem_normalizer {Q : Type*} [Group Q] {K : Subgroup Q}
     {g : Q} (hg : g ∉ Subgroup.normalizer (K : Set Q)) :
     K.map (MulAut.conj g).toMonoidHom ≠ K := by
   intro h
   exact hg ((Subgroup.mem_normalizer_iff_map_conj_eq (H := K) (g := g)).mpr h)
-
-private theorem map_conj_one {Q : Type*} [Group Q] (K : Subgroup Q) :
-    K.map (1 : MulAut Q).toMonoidHom = K := by
-  ext x
-  simp
 
 private theorem map_conj_four_ne {Q : Type*} [Group Q] {K : Subgroup Q} {a b : Q}
     (ha2 : a * a = 1) (hb2 : b * b = 1) (hab : a * b = b * a)
@@ -218,18 +206,18 @@ private theorem map_conj_four_ne {Q : Type*} [Group Q] {K : Subgroup Q} {a b : Q
     map_conj_ne_of_not_mem_normalizer habN, ?_, ?_, ?_⟩
   · intro h
     have h' := congrArg (fun L => L.map (MulAut.conj a).toMonoidHom) h
-    rw [map_conj_map_conj K a a, map_conj_map_conj K b a, ha2,
-      map_one (MulAut.conj), map_conj_one] at h'
+    rw [Subgroup.map_conj_map_conj K a a, Subgroup.map_conj_map_conj K b a, ha2,
+      map_one (MulAut.conj), LieType.Chevalley.map_mulAut_one] at h'
     exact map_conj_ne_of_not_mem_normalizer habN h'.symm
   · intro h
     have h' := congrArg (fun L => L.map (MulAut.conj a).toMonoidHom) h
-    rw [map_conj_map_conj K a a, map_conj_map_conj K (a * b) a, hab', ha2,
-      map_one (MulAut.conj), map_conj_one] at h'
+    rw [Subgroup.map_conj_map_conj K a a, Subgroup.map_conj_map_conj K (a * b) a, hab', ha2,
+      map_one (MulAut.conj), LieType.Chevalley.map_mulAut_one] at h'
     exact map_conj_ne_of_not_mem_normalizer hbN h'.symm
   · intro h
     have h' := congrArg (fun L => L.map (MulAut.conj b).toMonoidHom) h
-    rw [map_conj_map_conj K b b, map_conj_map_conj K (a * b) b, hba', hb2,
-      map_one (MulAut.conj), map_conj_one] at h'
+    rw [Subgroup.map_conj_map_conj K b b, Subgroup.map_conj_map_conj K (a * b) b, hba', hb2,
+      map_one (MulAut.conj), LieType.Chevalley.map_mulAut_one] at h'
     exact map_conj_ne_of_not_mem_normalizer haN h'.symm
 
 private structure CompNormData {D : Data G} {Ch : Choice2011 G} {c : Ctx23L D Ch}
@@ -396,17 +384,17 @@ private theorem four_conj_comm_outer {Q : Type*} [Group Q] [Finite Q]
   have hfour := map_conj_four_ne ha2 hb2 hab haN hbN habN
   refine ⟨?_, ?_, ?_⟩
   · intro x hx y hy
-    exact CFSG.QuasithinUnique.BenderBranch.commute_of_commutator_eq_bot
+    exact commute_of_commutator_eq_bot
       (CFSG.ComponentClassification.LocalComponents.commute_of_ne K
         (K.map (MulAut.conj a).toMonoidHom) ((CFSG.isComponent_iff_open K).mp hK)
         ((CFSG.isComponent_iff_open _).mp h2) hfour.1.symm) hx hy
   · intro x hx y hy
-    exact CFSG.QuasithinUnique.BenderBranch.commute_of_commutator_eq_bot
+    exact commute_of_commutator_eq_bot
       (CFSG.ComponentClassification.LocalComponents.commute_of_ne K
         (K.map (MulAut.conj b).toMonoidHom) ((CFSG.isComponent_iff_open K).mp hK)
         ((CFSG.isComponent_iff_open _).mp h3) hfour.2.1.symm) hx hy
   · intro x hx y hy
-    exact CFSG.QuasithinUnique.BenderBranch.commute_of_commutator_eq_bot
+    exact commute_of_commutator_eq_bot
       (CFSG.ComponentClassification.LocalComponents.commute_of_ne K
         (K.map (MulAut.conj (a * b)).toMonoidHom) ((CFSG.isComponent_iff_open K).mp hK)
         ((CFSG.isComponent_iff_open _).mp h4) hfour.2.2.1.symm) hx hy
@@ -429,19 +417,19 @@ private theorem four_conj_comm_inner {Q : Type*} [Group Q] [Finite Q]
   have hfour := map_conj_four_ne ha2 hb2 hab haN hbN habN
   refine ⟨?_, ?_, ?_⟩
   · intro x hx y hy
-    exact CFSG.QuasithinUnique.BenderBranch.commute_of_commutator_eq_bot
+    exact commute_of_commutator_eq_bot
       (CFSG.ComponentClassification.LocalComponents.commute_of_ne
         (K.map (MulAut.conj a).toMonoidHom) (K.map (MulAut.conj b).toMonoidHom)
         ((CFSG.isComponent_iff_open _).mp h2) ((CFSG.isComponent_iff_open _).mp h3)
         hfour.2.2.2.1) hx hy
   · intro x hx y hy
-    exact CFSG.QuasithinUnique.BenderBranch.commute_of_commutator_eq_bot
+    exact commute_of_commutator_eq_bot
       (CFSG.ComponentClassification.LocalComponents.commute_of_ne
         (K.map (MulAut.conj a).toMonoidHom) (K.map (MulAut.conj (a * b)).toMonoidHom)
         ((CFSG.isComponent_iff_open _).mp h2) ((CFSG.isComponent_iff_open _).mp h4)
         hfour.2.2.2.2.1) hx hy
   · intro x hx y hy
-    exact CFSG.QuasithinUnique.BenderBranch.commute_of_commutator_eq_bot
+    exact commute_of_commutator_eq_bot
       (CFSG.ComponentClassification.LocalComponents.commute_of_ne
         (K.map (MulAut.conj b).toMonoidHom) (K.map (MulAut.conj (a * b)).toMonoidHom)
         ((CFSG.isComponent_iff_open _).mp h3) ((CFSG.isComponent_iff_open _).mp h4)
@@ -768,9 +756,9 @@ private noncomputable def comp_norm_sup_cent_y {D : Data G} {Ch : Choice2011 G}
       ((CFSG.isComponent_iff_open _).mp P.hKcomp)
       ((CFSG.isComponent_iff_open _).mp hK2) hne
   exact SupCentY.mk y y2 hyK hy1 hyodd rfl hy2 hy2odd
-    (CFSG.QuasithinUnique.BenderBranch.commute_of_commutator_eq_bot hcomm hyK hy2)
+    (commute_of_commutator_eq_bot hcomm hyK hy2)
     (fun k hk =>
-      CFSG.QuasithinUnique.BenderBranch.commute_of_commutator_eq_bot hcomm hk hy2)
+      commute_of_commutator_eq_bot hcomm hk hy2)
 
 private noncomputable def comp_norm_sup_cent_basic {D : Data G} {Ch : Choice2011 G}
     {c : Ctx23L D Ch} (X : S2341Frame D Ch c) {K : Subgroup G} {v : D.M}
@@ -909,9 +897,9 @@ private noncomputable def comp_norm_sup_noncent_y {D : Data G} {Ch : Choice2011 
       ((CFSG.isComponent_iff_open _).mp P.hKcomp)
       ((CFSG.isComponent_iff_open _).mp hK2) hne
   exact SupNoncentY.mk y y2 hyK hy1 hyodd rfl hy2 hy2odd
-    (CFSG.QuasithinUnique.BenderBranch.commute_of_commutator_eq_bot hcomm hyK hy2)
+    (commute_of_commutator_eq_bot hcomm hyK hy2)
     (fun k hk =>
-      CFSG.QuasithinUnique.BenderBranch.commute_of_commutator_eq_bot hcomm hk hy2)
+      commute_of_commutator_eq_bot hcomm hk hy2)
     hyinv
 
 private noncomputable def comp_norm_sup_noncent_basic {D : Data G} {Ch : Choice2011 G}
@@ -1290,7 +1278,7 @@ private theorem exists_faithful_comp_false {D : Data G} {Ch : Choice2011 G}
     exact sup_le (Subgroup.le_centralizer_iff.mp hAleF)
       (Subgroup.le_centralizer_iff.mp hAle)
   have hAleFit : imageOTwoQuot D.M X.W ≤ CFSG.fittingSubgroup (Bar2 D.M) := fun x hx =>
-    CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup (G := Bar2 D.M)
+    G8.centralizer_generalizedFitting_le_fitting (H := Bar2 D.M)
       (hAleFstar hx)
   have h2A : 2 ∣ Nat.card (imageOTwoQuot D.M X.W) := by
     rw [Wstar_card X h4 h23 h39 h40 h1930 hneq]

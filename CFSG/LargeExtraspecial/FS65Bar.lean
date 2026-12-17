@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.AS35CS63E
 public import CFSG.LargeExtraspecial.FS65Wall
 public import CFSG.LargeExtraspecial.AS35CS63F
 public import CFSG.LargeExtraspecial.AS35CS63Res
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -156,7 +158,7 @@ theorem conj_mem_E_gen (hn : 3 ≤ S.width) {τ : Cbar K.t}
   by_cases hyz : (c : G) * S.z * (c : G)⁻¹ = S.z
   · have : c * K.zC * c⁻¹ = K.zC := Subtype.ext hyz
     rw [this]
-    exact mem_sup_left K.zeta_mem_Fbar
+    exact Subgroup.mem_sup_left K.zeta_mem_Fbar
   · have hyH := (K.pair c hyM hyz).x_mem_Hhat_gen hn
     obtain ⟨f, hfQ, hft0, hf0⟩ := exists_inner_of_mem_Hhat hyH
     have hft : f * K.t = K.t * f := hft0
@@ -167,7 +169,7 @@ theorem conj_mem_E_gen (hn : 3 ≤ S.width) {τ : Cbar K.t}
     set fC : centralizer ({K.t} : Set G) := ⟨f, mem_centralizer_singleton_iff.mpr hft⟩ with hfC
     have hy : c * K.zC * c⁻¹ = fC * (fC⁻¹ * (c * K.zC * c⁻¹)) := by group
     rw [hy, map_mul]
-    refine mul_mem (mem_sup_left (K.mem_Fbar_of hfQ)) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left (K.mem_Fbar_of hfQ)) (Subgroup.mem_sup_right ?_)
     rw [mem_centralizer_iff]
     intro x hx
     obtain ⟨e, he, rfl⟩ := K.exists_of_mem_Fbar hx
@@ -213,10 +215,10 @@ theorem oddCore_gen (hn : 3 ≤ S.width)
         rwa [show n * (x * n⁻¹ * x⁻¹) = n * x * n⁻¹ * x⁻¹ by group] at this
       have hmF : n * x * n⁻¹ * x⁻¹ ∈ K.Fbar :=
         K.Fbar.mul_mem (K.conj_mem_Fbar hnC hx) (K.Fbar.inv_mem hx)
-      have hc := eq_one_of_mem_of_odd hodd h2F hmN hmF
+      have hc := ggEq_one_of_mem_odd_of_mem_two hodd h2F hmN hmF
       calc x * n = n * x * n⁻¹ * x⁻¹ * (x * n) := by rw [hc, one_mul]
         _ = n * x := by group
-    exact eq_one_of_mem_of_odd hodd K.isPGroup_Hbar hnN (K.centralizer_Fbar_le_Hbar hnF)
+    exact ggEq_one_of_mem_odd_of_mem_two hodd K.isPGroup_Hbar hnN (K.centralizer_Fbar_le_Hbar hnF)
   have h2 : ∀ y, IsConj K.zeta y → ∀ n ∈ N, n * y = y * n → n = 1 := by
     intro y hy n hnN hny
     obtain ⟨k, rfl⟩ := isConj_iff.mp hy
@@ -236,7 +238,7 @@ theorem oddCore_gen (hn : 3 ≤ S.width)
       _ = 1 := by rw [K.zeta_mul_zeta]; group
   have hinv : ∀ y, IsConj K.zeta y → y * y = 1 → ∀ n ∈ N, y * n * y⁻¹ = n⁻¹ := by
     intro y hy hyy n hn
-    exact conj_eq_inv_of_fixedPointFree (fun k hk => hN.conj_mem k hk y) hyy
+    exact conj_eq_inv_of_trivial_inf (fun k hk => hN.conj_mem k hk y) hyy
       (fun k hk hky => h2 y hy k hk hky) hn
   rw [eq_bot_iff]
   intro n hn

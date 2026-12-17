@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Quadratic.SL2
 public import CFSG.SignalizerFunctorTheorem.Quadratic.Offenders
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -454,7 +456,7 @@ theorem pair_isBlock : (p = 2 ∨ p = 3) ∧ IsBlock p (A ⊔ cj x A) := by
     omega
   have hcardE : Nat.card (A ⊔ cj x A : Subgroup (LGL p V)) = p * (p ^ 2 - 1) := by
     have h1 : Nat.card (Subgroup.closure {a, a'}) = p * (p ^ 2 - 1) :=
-      (Nat.card_congr Φ.toEquiv).trans card_sl2
+      (Nat.card_congr Φ.toEquiv).trans card_SL2_zmod
     rwa [hcl] at h1
   have haE : a ∈ Subgroup.closure {a, a'} := Subgroup.subset_closure (by simp)
   have ha'E : a' ∈ Subgroup.closure {a, a'} := Subgroup.subset_closure (by simp)
@@ -698,12 +700,6 @@ theorem pair_commSub_Qx :
 omit [Fact p.Prime] [Finite V] in
 theorem commSub_le_pair : commSub A ≤ commSub (A ⊔ cj x A) :=
   commSub_mono _ _ le_sup_left
-
-include hH hA hxQ hx in
-theorem pair_irred (U : Submodule (ZMod p) V) (hU : U ≤ commSub (A ⊔ cj x A))
-    (hinv : ∀ g ∈ (A ⊔ cj x A) ⊓ Qp p H, ∀ u ∈ U, g u ∈ U) :
-    U = ⊥ ∨ U = commSub (A ⊔ cj x A) :=
-  pairQ_irred_core hH hA hxQ hx U hU hinv
 
 end Pair
 
@@ -973,19 +969,6 @@ theorem comm_mem_Qx {A : Subgroup (LGL p V)} (hAH : A ≤ H) {q a : LGL p V} (hq
     rw [h4]
     exact Subgroup.mul_mem _ hq h3
 
-theorem comm_mem_commutator_conj {G : Type*} [Group G] {Q A : Subgroup G} {g n : G}
-    (hg : g ∈ Q) (hn : n ∈ ⁅Q, A⁆) : g * n * g⁻¹ ∈ ⁅Q, A⁆ := by
-  have key : ⁅Q, A⁆ ≤ (⁅Q, A⁆).comap (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro q hq a ha
-    show g * (q * a * q⁻¹ * a⁻¹) * g⁻¹ ∈ ⁅Q, A⁆
-    have h1 : g * (q * a * q⁻¹ * a⁻¹) * g⁻¹ =
-        (g * q * a * (g * q)⁻¹ * a⁻¹) * (g * a * g⁻¹ * a⁻¹)⁻¹ := by group
-    rw [h1]
-    exact Subgroup.mul_mem _ (Subgroup.commutator_mem_commutator (Q.mul_mem hg hq) ha)
-      (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator hg ha))
-  exact key hn
-
 end CommutatorAux
 
 section Commutator
@@ -1006,7 +989,7 @@ theorem commutator_ne_bot : ⁅Qp p H, A⁆ ≠ ⊥ := by
 include hH hA in
 theorem comm_exists_noncentral :
     ∃ x ∈ Qp p H, x ∉ Subgroup.centralizer (A : Set (LGL p V)) :=
-  IsConcreteLE.not_le_iff_exists.mp fun hle =>
+  not_le_iff_exists_mem_notMem.mp fun hle =>
     commutator_ne_bot hH hA (Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hle)
 
 include hA in

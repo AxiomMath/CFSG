@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec8.Hering88FModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -44,7 +46,7 @@ theorem classOne_of_model {G : Type} [Group G] [Finite G] {Y : Subgroup G} {c d 
       (Nat.card (Subgroup.centralizer ({y} : Set H))).factorization 3 = 3) :
     ClassOneDichotomy Y c d := by
   classical
-  have hinj := Item812Res7.conj_injective_of_center_trivial hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hdin₁ : KFacts.IsInnerAut (KFacts.inducedAutHom Y E ⟨d, hdN⟩) := by
     rw [KFacts.inducedAutHom_apply, KFacts.isInnerAut_congr]
     exact hdin
@@ -55,7 +57,7 @@ theorem classOne_of_model {G : Type} [Group G] [Finite G] {Y : Subgroup G} {c d 
     exact congrArg _ (Subtype.ext hcd)
   have hfix : φ w = w := by
     rw [hφ, ← hw] at hcomm
-    have h1 := KFacts.mul_mulAutConj_mul_inv φ w
+    have h1 := Fischer.mul_conj_mul_inv φ w
     rw [hcomm, mul_inv_cancel_right] at h1
     exact (hinj h1).symm
   obtain ⟨w₀, hw₀⟩ := (hrange w).mpr hfix

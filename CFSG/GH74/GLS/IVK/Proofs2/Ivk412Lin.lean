@@ -213,13 +213,13 @@ theorem exists_rotData_lin (h4 : Nat.card F % 4 = 3) :
     exact hRn
   · refine ⟨Nat.card F * (a * j), hqodd.mul (ha.mul hj), ?_⟩
     show Nat.card ↥(StatedSL 2 F) = _
-    rw [CFSG.GH74.GLS.Stage2.Final.ModelOrd.card_statedSL_two, hq2]
+    rw [Open.StatedAPI.card_statedSL_two, hq2]
     ring
 
 theorem prop412_lin (h5 : 5 ≤ Nat.card F) (h4 : Nat.card F % 4 = 3) :
     Prop412 (PG (ModelData.lin F)) := by
   have h2 : (2 : F) ≠ 0 :=
-    CFSG.GH74.L5U5.two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
+    ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))
   have hG := goodModel_lin h2 h5
   have hZ := zsTwo_lin h4
   have hC := clsFacts_lin h2 h5 h4

@@ -11,14 +11,14 @@ namespace CFSG.EvenSporadicStandard.M11Std
 open Equiv Equiv.Perm
 
 theorem four_dvd_card_support_of_sign_eq_one {α : Type*} [Fintype α] [DecidableEq α]
-    {σ : Perm α} (h2 : σ * σ = 1) (hs : sign σ = 1) : 4 ∣ σ.support.card := by
+    {σ : Perm α} (h2 : σ * σ = 1) (hs : sign σ = 1) : 4 ∣ σ.supportFinset.card := by
   by_cases h1 : σ = 1
   · simp [h1]
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hord : orderOf σ = 2 := orderOf_eq_prime (by rw [pow_two]; exact h2) h1
     obtain ⟨n, hn⟩ := cycleType_prime_order (hord ▸ Nat.prime_two)
     rw [hord] at hn
-    have hsum : σ.support.card = 2 * (n + 1) := by
+    have hsum : σ.supportFinset.card = 2 * (n + 1) := by
       rw [← sum_cycleType, hn]
       simp [Multiset.sum_replicate]
       ring
@@ -68,7 +68,7 @@ theorem four_dvd_card_sub_card_inf_centralizer [Finite G] [IsSimpleGroup G]
   have hsup := four_dvd_card_support_of_sign_eq_one h2 hsign
   have hcard := card_fixedPoints (conjClassHom t t)
   rw [sum_cycleType] at hcard
-  have hle := Finset.card_le_univ (conjClassHom t t).support
+  have hle := Finset.card_le_univ (conjClassHom t t).supportFinset
   have e : Function.fixedPoints (conjClassHom t t) ≃ {x : G // IsConj t x ∧ t * x = x * t} :=
     { toFun := fun x => ⟨x.1.1, x.1.2, by
         have h := congrArg Subtype.val x.2

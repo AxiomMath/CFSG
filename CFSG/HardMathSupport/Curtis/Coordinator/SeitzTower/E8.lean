@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.Abelian
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.ExcE
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzNonNormal.E8Diag
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -19,7 +20,7 @@ theorem outerComm_adjoint_E8 (K : Type) [Field K] [Finite K] :
   refine outerComm_of_normalForm {θ | ∃ σ : K ≃+* K, θ = exactNormalAut .E8 K 1 σ 0} ?_ ?_
   · rintro _ ⟨σ, rfl⟩ _ ⟨σ', rfl⟩
     rw [exactNormalAut_one_zero_mul, exactNormalAut_one_zero_mul,
-      SeitzNonNormal.ringEquiv_mul_comm_of_finite]
+      ringAut_comm]
   · intro α
     obtain ⟨x, hx, σ, hσ⟩ := SeitzNonNormal.exists_E8_normal_form K α
     refine ⟨⟨x, hx⟩, exactNormalAut .E8 K 1 σ 0, ⟨σ, rfl⟩, MulEquiv.ext fun h => Subtype.ext ?_⟩

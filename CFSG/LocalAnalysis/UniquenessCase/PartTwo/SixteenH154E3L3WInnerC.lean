@@ -122,10 +122,10 @@ theorem s16h_e3_l3_quotient_natSum3 (_hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (
     exact le_sup_of_le_right (le_iSup I i)
   have hLU : L ≤ stabSub U := by
     rw [hU]
-    exact le_stabSub_of_inv (s16jp_commSub_stable (Y := ⊤) (fun _ _ _ _ => Subgroup.mem_top _))
+    exact RonanD34.leStab_of_inv (s16jp_commSub_stable (Y := ⊤) (fun _ _ _ _ => Subgroup.mem_top _))
   have hLZ : L ≤ stabSub Z := by
     rw [hZ]
-    refine le_stabSub_of_inv fun l hl z hz => ?_
+    refine RonanD34.leStab_of_inv fun l hl z hz => ?_
     rw [Subgroup.mem_inf] at hz ⊢
     refine ⟨(mem_stabSub.mp (hLU hl) z).mpr hz.1, ?_⟩
     rw [mem_fixV] at hz ⊢
@@ -135,7 +135,7 @@ theorem s16h_e3_l3_quotient_natSum3 (_hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (
   have hLI : ∀ i, L ≤ stabSub (I i) := by
     intro i
     obtain ⟨K, hK, hKfin, hcard, hR⟩ := hnat i
-    exact le_stabSub_of_inv (s16c1614_invariant_of_realizes hR)
+    exact RonanD34.leStab_of_inv (s16c1614_invariant_of_realizes hR)
   have hfaith_I : ∀ i, L ⊓ centSec (I i) Z = ⊥ := by
     intro i
     rw [eq_bot_iff]

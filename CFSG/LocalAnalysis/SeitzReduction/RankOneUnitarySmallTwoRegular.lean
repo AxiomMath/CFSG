@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySmallTwoDegree
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySmallTwoForm
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,7 +24,7 @@ theorem eq_one_or_eq_of_dvd {f k N : ℕ} (hf : 2 ≤ f)
   have hQ : 16 ≤ q ^ 2 := by nlinarith
   have hg3 : g ∣ 3 := Nat.gcd_dvd_left 3 (q + 1)
   have hgq : g ∣ q ^ 2 - 1 := by
-    rw [sq_sub_one_eq_sub_one_mul_add_one q (by omega)]
+    rw [sq_sub_one q (by omega)]
     exact Dvd.dvd.mul_left (Nat.gcd_dvd_right 3 (q + 1)) _
   have hgm : g * m = q ^ 2 - 1 := Nat.mul_div_cancel' hgq
   have hg : g = 1 ∨ g = 3 := (Nat.dvd_prime Nat.prime_three).mp hg3
@@ -92,10 +95,6 @@ namespace AffineCoords
 
 variable {Ω : Type*} {E : Type*} [AddCommGroup E] (κ : Ω → E) (x₀ : Ω)
 
-omit [AddCommGroup E] in
-theorem perm_apply_inv (π : Equiv.Perm Ω) (X : Ω) : π (π⁻¹ X) = X := by
-  rw [← Equiv.Perm.mul_apply, mul_inv_cancel, Equiv.Perm.one_apply]
-
 @[expose] def trans (hx₀ : κ x₀ = 0) (H : Subgroup (Equiv.Perm Ω)) : Subgroup (Equiv.Perm Ω) where
   carrier := {π | π ∈ H ∧ ∀ X, κ (π X) = κ X + κ (π x₀)}
   mul_mem' := by
@@ -110,7 +109,7 @@ theorem perm_apply_inv (π : Equiv.Perm Ω) (X : Ω) : π (π⁻¹ X) = X := by
     refine ⟨inv_mem hπ, fun X => ?_⟩
     have h1 := hπX (π⁻¹ X)
     have h2 := hπX (π⁻¹ x₀)
-    rw [perm_apply_inv] at h1 h2
+    rw [perm_apply_inv_self] at h1 h2
     rw [hx₀] at h2
     have e1 : κ (π⁻¹ X) = κ X - κ (π x₀) := by rw [h1]; abel
     have e2 : κ (π⁻¹ x₀) = -κ (π x₀) := by
@@ -132,7 +131,7 @@ theorem trans_normal {hx₀ : κ x₀ = 0} {H : Subgroup (Equiv.Perm Ω)}
     simp only [Equiv.Perm.mul_apply]
     rw [hφ, hπX, map_add]
     have h3 := hφ (h⁻¹ X)
-    rw [perm_apply_inv] at h3
+    rw [perm_apply_inv_self] at h3
     rw [h3]
     show φ (κ (h⁻¹ X)) + φ (κ (π x₀)) + κ (h x₀) = φ (κ (h⁻¹ X)) + κ (h x₀) + φ (κ (π x₀))
     abel
@@ -349,7 +348,7 @@ theorem hasRegularNormalSubgroup_of_affine {Ω : Type*} [Finite Ω] {E : Type*} 
       simp only [Equiv.Perm.mul_apply] at h1
       rw [Equiv.Perm.one_apply]
       have h2 := congrArg π h1
-      rwa [AffineCoords.perm_apply_inv] at h2
+      rwa [perm_apply_inv_self] at h2
     ·
       have hdvdH₀ : 2 ^ (f * 2) ∣ Nat.card H₀ := by
         have h1 := MulAction.index_stabilizer H₀ x₀
@@ -482,7 +481,7 @@ theorem hasRegularNormalSubgroup_of_ncard_of_card_sylow (h : U3Start G L f t T)
       refine centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun x hx => ?_)
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hx
       exact ((Commute.zpow_right hdt k).eq).symm
-    exact mem_normalizer_sup_of_mem_inf hdA₁ hdtN
+    exact mem_normalizer_sup' hdA₁ hdtN
   have hdY := hNA hdA
   have hδ : ∀ X, κ (u3OmegaAction L T R₂ t ⟨d, hdY⟩ X) = μ * κ X := by
     intro X
@@ -527,9 +526,9 @@ theorem hasRegularNormalSubgroup_of_ncard_of_card_sylow (h : U3Start G L f t T)
     obtain ⟨w', hw', rfl⟩ := hc.u_surj b
     have hyH := (mem_inf.mp (hNR₁ y₀.2)).1
     obtain ⟨w₁, hw₁, r₁, hr₁, he₁⟩ :=
-      hR.mem_sup_iff.mp ((mem_normalizer_iff.mp hyH _).mp (mem_sup_left hw))
+      hR.mem_sup_iff.mp ((mem_normalizer_iff.mp hyH _).mp (Subgroup.mem_sup_left hw))
     obtain ⟨w₁', hw₁', r₁', hr₁', he₁'⟩ :=
-      hR.mem_sup_iff.mp ((mem_normalizer_iff.mp hyH _).mp (mem_sup_left hw'))
+      hR.mem_sup_iff.mp ((mem_normalizer_iff.mp hyH _).mp (Subgroup.mem_sup_left hw'))
     rw [← hφ w hw w₁ hw₁ r₁ hr₁ he₁.symm, ← hφ w' hw' w₁' hw₁' r₁' hr₁' he₁'.symm,
       ← (hc.commutator_coords hw hw').2, ← (hc.commutator_coords hw₁ hw₁').2]
     congr 1

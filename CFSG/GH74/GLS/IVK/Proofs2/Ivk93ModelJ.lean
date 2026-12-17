@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.ModelIVK410Final
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Cfg
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Nu
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.GH74.GLS.IVK.Statements.Sec4
 
 public section
 
@@ -11,80 +15,9 @@ namespace CFSG.GH74.GLS.IVK.Proofs2.Ivk93Adapt
 open Subgroup CFSG CFSG.GH74.GLS CFSG.ABGLocalTools CFSG.GorensteinWalter
   CFSG.GH74.GLS.Stage2.Final.ModelBlock
 
-theorem jm_card_sup_mul_card_inf {Q : Type*} [Group Q] (A B : Subgroup Q)
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  have hcm : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) :=
-    fun a b => hc a a.2 b b.2
-  obtain ⟨φ, hφ⟩ : ∃ φ : ↥A × ↥B →* Q, φ = A.subtype.noncommCoprod B.subtype hcm := ⟨_, rfl⟩
-  have happ : ∀ p : ↥A × ↥B, φ p = (p.1 : Q) * (p.2 : Q) := fun p => by rw [hφ]; rfl
-  have hrange : φ.range = A ⊔ B := by
-    rw [hφ, MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  have hker : Nat.card ↥φ.ker = Nat.card ↥(A ⊓ B) := by
-    have key : ∀ u : ↥φ.ker, (u.1.1 : Q) * (u.1.2 : Q) = 1 := fun u => by
-      have := u.2
-      rw [MonoidHom.mem_ker, happ] at this
-      exact this
-    refine Nat.card_congr
-      { toFun := fun u => ⟨(u.1.1 : Q), u.1.1.2, by
-          rw [eq_inv_of_mul_eq_one_left (key u)]; exact B.inv_mem u.1.2.2⟩
-        invFun := fun x => ⟨(⟨(x : Q), x.2.1⟩, ⟨(x : Q)⁻¹, B.inv_mem x.2.2⟩), by
-          rw [MonoidHom.mem_ker, happ]
-          exact mul_inv_cancel _⟩
-        left_inv := fun u => ?_
-        right_inv := fun x => rfl }
-    exact Subtype.ext (Prod.ext (Subtype.ext rfl) (Subtype.ext (inv_eq_of_mul_eq_one_right (key u))))
-  have h1 := Subgroup.card_ker_mul_card_range φ
-  rw [Nat.card_prod, hker] at h1
-  have h2 : Nat.card ↥φ.range = Nat.card ↥(A ⊔ B) := by rw [hrange]
-  rw [h2] at h1
-  rw [mul_comm]
-  exact h1
-
 section SylowPart
 
 variable {K : Type} [Group K]
-
-theorem jm_Ez_le_centralizer (z : K) : IVK.Ez z ≤ centralizer ({z} : Set K) :=
-  Subgroup.map_subtype_le _
-
-theorem jm_centralizer_le_normalizer_Ez (z : K) :
-    centralizer ({z} : Set K) ≤ normalizer ((IVK.Ez z : Subgroup K) : Set K) := by
-  have hn : ((IVK.Ez z).subgroupOf (centralizer ({z} : Set K))).Normal := by
-    have h : (IVK.Ez z).subgroupOf (centralizer ({z} : Set K)) =
-        layer ↥(centralizer ({z} : Set K)) := by
-      unfold IVK.Ez
-      rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective
-        (centralizer ({z} : Set K)).subtype_injective]
-    rw [h]
-    have : (layer ↥(centralizer ({z} : Set K))).Characteristic :=
-      CFSG.LocalCores.layer_characteristic
-    infer_instance
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (jm_Ez_le_centralizer z)).mp hn
-
-theorem jm_le_normalizer_inf {S T : Subgroup K} (hST : S ≤ normalizer (T : Set K)) :
-    S ≤ normalizer ((S ⊓ T : Subgroup K) : Set K) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hgT := Subgroup.mem_normalizer_iff.mp (hST hg) h
-  constructor
-  · rintro ⟨hS, hT⟩
-    exact ⟨S.mul_mem (S.mul_mem hg hS) (S.inv_mem hg), hgT.mp hT⟩
-  · rintro ⟨hS, hT⟩
-    refine ⟨?_, hgT.mpr hT⟩
-    have := S.mul_mem (S.mul_mem (S.inv_mem hg) hS) hg
-    simpa [mul_assoc] using this
-
-theorem jm_isSylowOf_of_le [Finite K] (P : Sylow 2 K) {L : Subgroup K}
-    (hPL : (P : Subgroup K) ≤ L) : IsSylowOf 2 (P : Subgroup K) L := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have htop : IsSylowOf 2 (P : Subgroup K) ⊤ := by
-    rw [isSylowOf_iff]
-    refine ⟨le_top, P.isPGroup, ?_⟩
-    rw [Subgroup.relIndex_top_right]
-    exact P.not_dvd_index
-  exact htop.of_le hPL le_top
 
 theorem jm_card_sylow_of_decomp [Finite K] (P : Sylow 2 K) {z t w : K}
     (hzc : ∀ x ∈ (P : Subgroup K), x * z = z * x)
@@ -98,16 +31,16 @@ theorem jm_card_sylow_of_decomp [Finite K] (P : Sylow 2 K) {z t w : K}
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hzc x hx
   have hPN : (P : Subgroup K) ≤ normalizer ((IVK.Ez z : Subgroup K) : Set K) :=
-    hPC.trans (jm_centralizer_le_normalizer_Ez z)
+    hPC.trans (Lifted.centralizer_le_normalizer_Ez z)
   have hsyl : IsSylowOf 2 ((P : Subgroup K) ⊓ IVK.Ez z) (IVK.Ez z) :=
-    (jm_isSylowOf_of_le P hPC).inf_of_le_normalizer (jm_Ez_le_centralizer z)
-      (jm_centralizer_le_normalizer_Ez z)
+    (Stage1.Thm3.Sec8.Fin81.ModelCfg.isSylowOf_of_le P hPC).inf_of_le_normalizer (Lifted.Ez_le_centralizer z)
+      (Lifted.centralizer_le_normalizer_Ez z)
   have hNcard := hsyl.card_eq
   have hTP : zpowers t ⊔ zpowers w ≤ (P : Subgroup K) :=
     sup_le (Subgroup.zpowers_le.mpr htP) (Subgroup.zpowers_le.mpr hwP)
   have hTN : zpowers t ⊔ zpowers w ≤
       normalizer (((P : Subgroup K) ⊓ IVK.Ez z : Subgroup K) : Set K) :=
-    hTP.trans (jm_le_normalizer_inf hPN)
+    hTP.trans (le_normalizer_inf_of_le_normalizer hPN)
   have hdisj : Disjoint ((P : Subgroup K) ⊓ IVK.Ez z) (zpowers t ⊔ zpowers w) := by
     rw [disjoint_iff]
     exact le_bot_iff.mp (hinf ▸ inf_le_inf_right (zpowers t ⊔ zpowers w) inf_le_right)
@@ -126,19 +59,9 @@ theorem jm_two_mul_card_Ez {q : ℕ} {z t : K} {E₁ E₂ : Subgroup K}
   have hE₂card : Nat.card ↥E₂ = Nat.card ↥E₁ := by
     rw [hE₂]
     exact Subgroup.card_map_of_injective (MulAut.conj t).injective
-  rw [hinf, Nat.card_zpowers, hz2, hE₂card, card_of_hasSL2Model hsl, ← hEz] at h1
+  rw [hinf, Nat.card_zpowers, hz2, hE₂card, card_eq_of_hasSL2Model hsl, ← hEz] at h1
   rw [h1]
   ring
-
-theorem jm_mem_zpowers_of_mul_self {a x : K} (ha : a * a = 1) (hx : x ∈ zpowers a) :
-    x = 1 ∨ x = a := by
-  have h := mem_sup_pair_of_comm (a := a) (b := 1) (by rw [mul_one, one_mul]) ha (mul_one 1)
-    (x := x) (Subgroup.mem_sup_left hx)
-  rcases h with h | h | h | h
-  · exact Or.inl h
-  · exact Or.inr h
-  · exact Or.inl h
-  · exact Or.inr (by rw [h, mul_one])
 
 theorem jm_card_zpowers_sup_eq_four {t w : K} (ht : orderOf t = 2) (hw : orderOf w = 2)
     (hcomm : Commute t w) (htw : t * w ≠ 1) : Nat.card ↥(zpowers t ⊔ zpowers w) = 4 := by
@@ -150,9 +73,9 @@ theorem jm_card_zpowers_sup_eq_four {t w : K} (ht : orderOf t = 2) (hw : orderOf
   have hdisj : zpowers t ⊓ zpowers w = ⊥ := by
     rw [eq_bot_iff]
     intro x hx
-    rcases jm_mem_zpowers_of_mul_self ht1 hx.1 with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht1 hx.1 with h | h
     · rw [h]; exact one_mem _
-    · rcases jm_mem_zpowers_of_mul_self hw1 hx.2 with h' | h'
+    · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw1 hx.2 with h' | h'
       · rw [h']; exact one_mem _
       · exact absurd (by rw [← h, ← h', h]; exact ht1) htw
   have h := jm_card_sup_mul_card_inf (zpowers t) (zpowers w) hcomm'

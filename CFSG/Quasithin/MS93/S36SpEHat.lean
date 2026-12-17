@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.FFStatement
 public import CFSG.Quasithin.Background.SmithB42HatA6Off
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -33,7 +35,7 @@ theorem not_elemAbelian_eight_alt6 {A : Subgroup ↥(alternatingGroup (Fin 6))}
     rw [pow_one]
     exact Subtype.ext (hA a a.2)⟩
   have h360 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-    rw [H13.card_alternatingGroup_fin 6 (by norm_num)]
+    rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
     decide
   have hidx : A.index = 45 := by
     have h := A.card_mul_index

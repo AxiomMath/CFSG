@@ -65,10 +65,6 @@ end Kind3A2
 section Card
 
 
-private theorem shadowDim_iform_neg_right {τ : Tag} (x y : Fin τ.rank → ℤ) :
-    iform x (-y) = -iform x y := by
-  rw [← neg_one_smul ℤ y, iform_smul_right, neg_one_mul]
-
 theorem card_filter_smul_eq_self_of_a2 {τ : Tag} {w : WeylGroup τ} {γ₁ γ₂ : Fin τ.rank → ℤ}
     (hγ : IsA2Pair γ₁ γ₂) (h₁ : w • γ₁ = γ₁) (h₂ : w • γ₂ = γ₂)
     (hfix : ∀ γ, IsRoot τ γ → w • γ = γ → γ ∈ a2Roots γ₁ γ₂) :
@@ -103,23 +99,23 @@ theorem card_filter_smul_eq_self_of_a2 {τ : Tag} {w : WeylGroup τ} {γ₁ γ�
   have n1 : γ₁ ∉ ({-γ₁, γ₂, -γ₂, γ₁ + γ₂, -(γ₁ + γ₂)} : Finset (Fin τ.rank → ℤ)) := by
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
     refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> refine hne _ _ ?_ <;>
-      simp only [shadowDim_iform_neg_right, iform_add_right, h11, h22, hm, h21] <;> omega
+      simp only [Timmesfeld.CrossChar.iform_neg_snd, iform_add_right, h11, h22, hm, h21] <;> omega
   have n2 : -γ₁ ∉ ({γ₂, -γ₂, γ₁ + γ₂, -(γ₁ + γ₂)} : Finset (Fin τ.rank → ℤ)) := by
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
     refine ⟨?_, ?_, ?_, ?_⟩ <;> refine hne _ _ ?_ <;>
-      simp only [shadowDim_iform_neg_right, iform_add_right, h11, h22, hm, h21] <;> omega
+      simp only [Timmesfeld.CrossChar.iform_neg_snd, iform_add_right, h11, h22, hm, h21] <;> omega
   have n3 : γ₂ ∉ ({-γ₂, γ₁ + γ₂, -(γ₁ + γ₂)} : Finset (Fin τ.rank → ℤ)) := by
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
     refine ⟨?_, ?_, ?_⟩ <;> refine hne _ _ ?_ <;>
-      simp only [shadowDim_iform_neg_right, iform_add_right, h11, h22, hm, h21] <;> omega
+      simp only [Timmesfeld.CrossChar.iform_neg_snd, iform_add_right, h11, h22, hm, h21] <;> omega
   have n4 : -γ₂ ∉ ({γ₁ + γ₂, -(γ₁ + γ₂)} : Finset (Fin τ.rank → ℤ)) := by
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
     refine ⟨?_, ?_⟩ <;> refine hne _ _ ?_ <;>
-      simp only [shadowDim_iform_neg_right, iform_add_right, h11, h22, hm, h21] <;> omega
+      simp only [Timmesfeld.CrossChar.iform_neg_snd, iform_add_right, h11, h22, hm, h21] <;> omega
   have n5 : γ₁ + γ₂ ∉ ({-(γ₁ + γ₂)} : Finset (Fin τ.rank → ℤ)) := by
     simp only [Finset.mem_singleton]
     refine hne _ _ ?_
-    simp only [shadowDim_iform_neg_right, iform_add_right, h11, h22, hm, h21]
+    simp only [Timmesfeld.CrossChar.iform_neg_snd, iform_add_right, h11, h22, hm, h21]
     omega
   rw [hset, Finset.card_insert_of_notMem n1, Finset.card_insert_of_notMem n2,
     Finset.card_insert_of_notMem n3, Finset.card_insert_of_notMem n4,
@@ -263,20 +259,6 @@ theorem twE6RootVecFixer_anti {K : Type} [Field K] {σ : K ≃+* K}
   fun _ hx γ hγ => hx γ (h hγ)
 
 end Fixer
-
-theorem eq_one_or_eq_or_eq_inv_of_mem_zpowers {G : Type*} [Group G] {w u : G} (hw : w ^ 3 = 1)
-    (hu : u ∈ Subgroup.zpowers w) : u = 1 ∨ u = w ∨ u = w⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
-  have hw' : w ^ (3 : ℤ) = 1 := by rw [zpow_ofNat]; exact hw
-  have hk : w ^ k = w ^ (k % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 3, zpow_add, zpow_mul, hw', one_zpow, mul_one]
-  rw [hk]
-  rcases (by omega : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2) with h | h | h <;> rw [h]
-  · exact Or.inl (zpow_zero w)
-  · exact Or.inr (Or.inl (zpow_one w))
-  · refine Or.inr (Or.inr (eq_inv_of_mul_eq_one_left ?_))
-    rw [← zpow_add_one]
-    exact hw'
 
 section CaseII
 

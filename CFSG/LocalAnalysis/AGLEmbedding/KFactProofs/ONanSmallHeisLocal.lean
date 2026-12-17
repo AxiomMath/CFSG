@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallAutGlue
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HeisLocal
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.BorelLocal
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_4
 
 public section
 
@@ -15,20 +22,11 @@ section Commutators
 
 variable {G : Type*} [Group G]
 
-theorem commutatorElement_mul_mul_of_commute {a b z₁ z₂ : G} (h₁ : Commute z₁ (b * z₂))
-    (h₂ : Commute a z₂) : ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, h₁.commutator_eq,
-    commutatorElement_mul_right_eq_mul_conj, h₂.commutator_eq]
-  simp
-
 theorem commutatorElement_pow_pow_of_commute {x y : G} (hx : Commute x ⁅x, y⁆)
     (hy : Commute y ⁅x, y⁆) (m n : ℕ) : ⁅x ^ m, y ^ n⁆ = ⁅x, y⁆ ^ (m * n) := by
   have h1 : ⁅x ^ m, y⁆ = ⁅x, y⁆ ^ m := (hx.commutatorElement_pow_left m).symm
   have h2 : Commute y ⁅x ^ m, y⁆ := by rw [h1]; exact hy.pow_right m
   rw [← h2.commutatorElement_pow_right n, h1, ← pow_mul]
-
-theorem pow_zpow_comm (c : G) (n : ℕ) (j : ℤ) : (c ^ n) ^ j = (c ^ j) ^ n := by
-  rw [← zpow_natCast, ← zpow_mul, ← zpow_natCast (c ^ j) n, ← zpow_mul, mul_comm]
 
 end Commutators
 
@@ -38,7 +36,7 @@ theorem sporCore_of_heisLocal {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {K : Type
   have hpf : Fact p.Prime := ⟨hp⟩
   obtain ⟨hcard, hmax, hcent, hZ, hcomm, hexp, hsolv, t, htN, m, lam, e, hm, hlam, he, hpow, hinv,
     hline⟩ := h
-  have hcen : Subgroup.center K = ⊥ := center_eq_bot_of_simple hs hnab
+  have hcen : Subgroup.center K = ⊥ := center_eq_bot_of_simple' hs hnab
   have hlam0 : lam ≠ 0 := by
     rintro rfl
     rw [Nat.cast_zero, orderOf_zero] at hlam
@@ -105,7 +103,7 @@ theorem sporCore_of_heisLocal {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {K : Type
     have hxc : Commute x₀ ⁅x₀, y₀⁆ := (hZc _ hcZ x₀ hx₀).symm
     have hyc : Commute y₀ ⁅x₀, y₀⁆ := (hZc _ hcZ y₀ hy₀).symm
     rw [conjugate_commutatorElement, h₁, h₂,
-      commutatorElement_mul_mul_of_commute ?_ ?_]
+      commutator_mul_of_commute ?_ ?_]
     · exact commutatorElement_pow_pow_of_commute hxc hyc lam lam
     · exact Commute.mul_right (hZc _ hz₁ _ hy₀l) (hZc _ hz₁ _ (hZP hz₂))
     · exact (hZc _ hz₂ _ hx₀l).symm
@@ -217,7 +215,7 @@ theorem sporCore_of_heisLocal {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {K : Type
       exact hline 1 (by norm_num) (by omega) V hZV hVP hrel (by simpa using htV)
     · left
       exact Subgroup.eq_of_le_of_card_ge hVP (by rw [hiV, hcard])
-  refine ⟨?_, hcen, ?_, isCoatom_of_overgroups (normalizer_ne_top_of_simple hs hPbot hPtop) hmax,
+  refine ⟨?_, hcen, ?_, isCoatom_of_overgroups (normalizer_ne_top_of_ne_bot_ne_top hs hPbot hPtop) hmax,
     hsolv, torus_of_conj_data hp huN hfix, hinvariant⟩
   · rw [hcard]; exact dvd_pow_self p (by norm_num)
   · intro g hg
@@ -229,7 +227,7 @@ theorem sporCore_of_d2HeisLocalAt {i : TauCeti.CFSGIndex} {p : ℕ} (hp : p.Prim
     (H : D2HeisLocalAt i fun q => q = p) {K : Type} [Group K] [Finite K]
     (hs : IsSimpleGroup K) (hnab : ∃ a b : K, a * b ≠ b * a) (hK : Nonempty (K ≃* i.Group))
     (T : Sylow p K) : SporCore p K T := by
-  have hcen : Subgroup.center K = ⊥ := center_eq_bot_of_simple hs hnab
+  have hcen : Subgroup.center K = ⊥ := center_eq_bot_of_simple' hs hnab
   obtain ⟨e⟩ := hK
   have hKc : Subgroup.centralizer (((⊤ : Subgroup K) : Subgroup K) : Set K) = ⊥ := by
     rw [Subgroup.coe_top, Subgroup.centralizer_univ, hcen]
@@ -241,15 +239,15 @@ theorem autFixInner_of_d2HeisLocalAt {i : TauCeti.CFSGIndex} {p : ℕ} (hp : p.P
     (hs : IsSimpleGroup K) (hnab : ∃ a b : K, a * b ≠ b * a) (hK : Nonempty (K ≃* i.Group))
     (T : Sylow p K) : AutFixInner p K T := by
   have hpf : Fact p.Prime := ⟨hp⟩
-  have hcen : Subgroup.center K = ⊥ := center_eq_bot_of_simple hs hnab
+  have hcen : Subgroup.center K = ⊥ := center_eq_bot_of_simple' hs hnab
   obtain ⟨e⟩ := hK
-  have hnormal : ((MulAut.conj : K →* MulAut K).range).Normal := innerRange_normal
+  have hnormal : ((MulAut.conj : K →* MulAut K).range).Normal := conj_range_normal
   have hKc : Subgroup.centralizer (((⊤ : Subgroup K) : Subgroup K) : Set K) = ⊥ := by
     rw [Subgroup.coe_top, Subgroup.centralizer_univ, hcen]
   refine autFixInner_of_centralizer hcen T
     (H K ⊤ inferInstance hKc ⟨Subgroup.topEquiv.trans e⟩ p rfl T).2.1 fun R => ?_
   have hR := H (MulAut K) (MulAut.conj : K →* MulAut K).range hnormal
-    (centralizer_innerRange hcen) ⟨(innerEquiv hcen).symm.trans e⟩ p rfl R
+    (LocalAnalysis.RankThreeTheoremC.RankOneCent.centralizer_conj_range_eq_bot hcen) ⟨(innerEquiv hcen).symm.trans e⟩ p rfl R
   exact ⟨hR.2.1, hR.2.2.2.1⟩
 
 end D2

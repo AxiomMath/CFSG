@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LinearInner
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -133,37 +134,6 @@ theorem isQuasisimple_pslBlock (hpk : (3 : K) ≠ 0) (hap : a ^ 3 = 1) {h : K[X]
         (QuotientGroup.eq_one_iff w).mpr (by rw [hZF]; exact Subgroup.mem_top w)]
 
 omit hZ hap in
-theorem t6psl_isSolvable_pi {ι : Type*} [Finite ι] {G : ι → Type*} [∀ i, Group (G i)]
-    [∀ i, Group.IsSolvable (G i)] : Group.IsSolvable (∀ i, G i) := by
-  cases nonempty_fintype ι
-  have hle : ∀ m : ℕ, Subgroup.derivedSeries (∀ i, G i) m ≤
-      Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m) := by
-    intro m
-    induction m with
-    | zero =>
-      simp only [Subgroup.derivedSeries_zero]
-      rw [Subgroup.pi_top]
-    | succ m ih =>
-      rw [Subgroup.derivedSeries_succ]
-      calc ⁅Subgroup.derivedSeries (∀ i, G i) m, Subgroup.derivedSeries (∀ i, G i) m⁆
-          ≤ ⁅Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m),
-              Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m)⁆ :=
-            Subgroup.commutator_mono ih ih
-        _ ≤ Subgroup.pi Set.univ
-              (fun i => ⁅Subgroup.derivedSeries (G i) m, Subgroup.derivedSeries (G i) m⁆) :=
-            Subgroup.commutator_pi_pi_le _ _
-        _ = Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) (m + 1)) := by
-            simp_rw [Subgroup.derivedSeries_succ]
-  choose d hd using fun i => (inferInstance : Group.IsSolvable (G i)).solvable
-  refine ⟨⟨Finset.univ.sup d, ?_⟩⟩
-  rw [eq_bot_iff]
-  refine (hle _).trans ?_
-  rw [le_bot_iff, Subgroup.pi_eq_bot_iff]
-  intro i
-  rw [eq_bot_iff, ← hd i]
-  exact Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (f := d) (Finset.mem_univ i))
-
-omit hZ hap in
 theorem t6psl_derived_le_ker {G Q : Type*} [Group G] [Group Q] [Group.IsSolvable Q]
     (f : G →* Q) : ∃ k : ℕ, Subgroup.derivedSeries G k ≤ f.ker := by
   obtain ⟨k, hk⟩ := (inferInstance : Group.IsSolvable Q).solvable
@@ -191,7 +161,7 @@ theorem pslBlocks_derived (hpk : (3 : K) ≠ 0) :
       (AdjoinRoot (b : K[X]))ˣ) := inferInstance
   have : Group.IsSolvable ((b : {b : primaryFactors (glA A : Module.End K (Fin n → K)) //
       ¬ IsGoodFactor A b}) → blockGL (glA A : Module.End K (Fin n → K)) b.1.1) :=
-    t6psl_isSolvable_pi
+    isSolvable_pi_of_finite
   obtain ⟨k, hk⟩ := t6psl_derived_le_ker f
   set X := Subgroup.centralizer ({proj n K a} : Set (projectiveSL n K)) with hX
   have hmemX : ∀ g : ↥C, (proj n K) (g : SpecialLinearGroup (Fin n) K) ∈ X := by

@@ -130,10 +130,10 @@ theorem eq_smul_i0_of_fixed (x : Fin e6Data.d →₀ K) (hxf : fT K x = 0)
     rw [e13', e14'] at this
     linear_combination this - x i12 * h2'
   refine ⟨x i0, Finsupp.ext fun i => ?_⟩
-  simp only [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+  simp only [smul_apply, Finsupp.single_apply, smul_eq_mul]
   by_cases hi0 : i0 = i
   · subst hi0; simp
-  · rw [ite_eq_right hi0, mul_zero]
+  · rw [ite_eq_right (Ne.symm hi0), mul_zero]
     by_cases hi : i.val = 0 ∨ i.val = 12 ∨ i.val = 13 ∨ i.val = 14
     · rcases hi with h | h | h | h
       · exact absurd (Fin.ext h.symm) hi0
@@ -167,14 +167,14 @@ theorem vecOf_single (i : Ix) : vecOf K (Pi.single i 1) = Finsupp.single i (1 : 
   rw [coe_vecOf, Finsupp.single_apply]
   by_cases h : i = j
   · subst h; simp
-  · simp [h, Ne.symm h]
+  · simp [Ne.symm h]
 
 theorem vecOf_Nact (k : ℕ) (hk : k < 72) (v : Ix → ZMod 2) :
     e6Data_valid.endo K (gen e6Data_valid K (e6root k) 1) (vecOf K v) - vecOf K v =
       vecOf K (Nact k v) := by
   refine Finsupp.ext fun j => ?_
   have h := congrFun (coe_endo e6Data_valid (gen e6Data_valid K (e6root k) 1) (vecOf K v)) j
-  rw [Finsupp.sub_apply, h, rho_gen_one e6Data_valid k hk, coe_vecOf, coe_vecOf]
+  rw [sub_apply, h, rho_gen_one e6Data_valid k hk, coe_vecOf, coe_vecOf]
   have e : (Gm2 k - 1).map (cast2 K) = (cast2 K).mapMatrix (Gm2 k) - 1 := by
     rw [← RingHom.mapMatrix_apply, map_sub, map_one]
   have : (cast2 K).mapMatrix (Gm2 k) *ᵥ (cast2 K ∘ v) - cast2 K ∘ v =

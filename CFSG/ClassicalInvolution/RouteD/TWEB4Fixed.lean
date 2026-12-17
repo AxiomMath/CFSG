@@ -11,7 +11,6 @@ open CFSG.ClassicalInvolution.Models.OrthogonalPairs CFSG.ClassicalGroups.Orthog
   CFSG.ClassicalInvolution.RouteD CFSG.ClassicalInvolution.RouteD.TWE.B6
 open CFSG.LieType.Universal.Spin
 open CFSG.ClassicalInvolution.Generic (Commutes)
-open CFSG.ClassicalInvolution.ModelFacts.Orth15 (polarNondegOn_sup)
 
 set_option linter.unusedSectionVars false
 
@@ -51,7 +50,7 @@ theorem exists_fixed_pair_b4 (hodd : Odd (Nat.card K)) (hQ : (polarBilin Q).Nond
       rw [← hneg] at this
       exact this
     have hnd : PolarNondegOn Q (hypPlane (p' 4) ⊔ hypPlane (p' 2)) :=
-      polarNondegOn_sup (polarNondegOn_hypPlane (p' 4)) (polarNondegOn_hypPlane (p' 2))
+      Balance.StrongBalance.Orth.polarNondegOn_sup (polarNondegOn_hypPlane (p' 4)) (polarNondegOn_hypPlane (p' 2))
         (polar_hypPlane_of_orth (hpp 4 2 (by norm_num) (by norm_num) (by norm_num)))
     exact (p' 3).e_ne_zero (hnd _ hmem fun y hy =>
       polar_zero_of_mem_sup (A := hypPlane (p' 3))
@@ -186,12 +185,12 @@ theorem exists_fixed_member_b4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass
   obtain ⟨N, hN, hNT⟩ := e.comp T hT
   obtain ⟨N', hN', hN'T⟩ := e.comp T' hT'
   refine ⟨N, hN, N', hN', ?_, ?_, ?_, ?_, ?_⟩
-  · exact commutes_symm ((e.commutes_iff hY hΩ hP1 hN hK hT hNT hKR).mpr c0)
-  · exact commutes_symm ((e.commutes_iff hY hΩ hP1 hN hβ hT hNT hβR).mpr c1)
-  · exact commutes_symm ((e.commutes_iff hY hΩ hP1 hN' hK hT' hN'T hKR).mpr c0')
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hP1 hN hK hT hNT hKR).mpr c0)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hP1 hN hβ hT hNT hβR).mpr c1)
+  · exact Commutes.symm ((e.commutes_iff hY hΩ hP1 hN' hK hT' hN'T hKR).mpr c0')
   · exact fun h => hnc ((e.commutes_iff hY hΩ hP1 hN hN' hT hNT hN'T).mp h)
   · intro h
-    refine hne (CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect e.φ e.ker_le
+    refine hne (StandardType.TableCRes.tcPerfect_eq_of_map_eq e.φ e.ker_le
       (cq.perf T hT) (cq.perf T' hT') ?_)
     rw [← hNT, ← hN'T, h]
 

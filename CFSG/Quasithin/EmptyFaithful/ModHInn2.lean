@@ -19,21 +19,13 @@ theorem ker_rho0_isPGroup (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
   have hLI : L ≤ I := le_of_mem_cComp c.c33.mem
   have hSI : Sgp153 T V₁ ≤ I := le_sup_right.trans c.inH.1.1
   have hZ : centerOf L = CFSG.Open.pCoreOf 2 L := c.c33.center_eq
-  have hcen2 : IsPGroup 2 (Subgroup.center ↥L) := SBd11.isPGroup_center_of_center_eq hZ
+  have hcen2 : IsPGroup 2 (Subgroup.center ↥L) := S153H.isPGroup_two_center_szn hZ
   have hS2 : IsPGroup 2 ↥(Sgp153 T V₁) := c.facts.sylow.2.1
   have hS02 : IsPGroup 2 ↥(Sgp153 T V₁ ⊓ innerPart hN) :=
     hS2.of_injective (Subgroup.inclusion inf_le_left) (Subgroup.inclusion_injective _)
   exact ker_isPGroup (L := L) (I := innerPart hN) (S := Sgp153 T V₁ ⊓ innerPart hN)
     (le_innerPart hN hLI) ((innerPart_le hN).trans hN) (innerPart_eq_sup hN hLI hIeq hSI) hS02
     inf_le_right hcen2 (rho0 hN hcen) (rho0_mk hN hcen hLI)
-
-omit [Finite G] in
-theorem isPGroup_subgroupOf {S K : Subgroup G} (hS : IsPGroup 2 ↥S) : IsPGroup 2 ↥(S.subgroupOf K) := by
-  intro x
-  obtain ⟨k, hk⟩ := hS ⟨x.1.1, x.2⟩
-  refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
-  have := congrArg (fun z : ↥S => ((z : ↥S) : G)) hk
-  simpa using this
 
 theorem isSylowTwoOf_img_S0 (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
     (hN : I ≤ Subgroup.normalizer (L : Set G))
@@ -42,7 +34,7 @@ theorem isSylowTwoOf_img_S0 (c : CtxComp2 T Mc M V₁ V₂ Yp I L t)
   have hLI : L ≤ I := le_of_mem_cComp c.c33.mem
   have hS2 : IsPGroup 2 ↥(Sgp153 T V₁) := c.facts.sylow.2.1
   have hP2 : IsPGroup 2 ↥(img (rho0 hN hcen) (Sgp153 T V₁)) := by
-    have h1 : IsPGroup 2 ↥((Sgp153 T V₁).subgroupOf (innerPart hN)) := isPGroup_subgroupOf hS2
+    have h1 : IsPGroup 2 ↥((Sgp153 T V₁).subgroupOf (innerPart hN)) := sec31_isPGroup_subgroupOf hS2
     exact h1.of_surjective ((rho0 hN hcen).subgroupMap ((Sgp153 T V₁).subgroupOf (innerPart hN)))
       ((rho0 hN hcen).subgroupMap_surjective _)
   refine isSylowTwoOf_of_le_top (quotSylow_of_ctx c hN) ?_ hP2

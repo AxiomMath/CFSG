@@ -36,15 +36,9 @@ theorem negOne_eq_longInv_mul (k : Fin 2) :
   · rfl
   · exact (longInv_one_mul_zero (F := F)).symm
 
-theorem longInv_ne_one (h2 : (2 : F) ≠ 0) (k : Fin 2) : longInv F 2 k ≠ 1 := by
-  intro h
-  have := (isClassicalSL2_longRootSp2 (K := F) (n := 2) h2 k).orderOf_eq_two
-  rw [h, orderOf_one] at this
-  omega
-
 theorem longInv_rev_not_mem (h2 : (2 : F) ≠ 0) (k : Fin 2) :
     longInv F 2 (Fin.rev k) ∉ longRootSp2 F 2 k := fun h =>
-  longInv_ne_one h2 (Fin.rev k)
+  NDB.Model.longInv_ne_one h2 (Fin.rev k)
     (Subgroup.disjoint_def.1 (disjoint_L (F := F) k) h (longInv_mem (Fin.rev k)))
 
 theorem conj_mul_L (k : Fin 2) {x₁ y₁ x₂ y₂ : StatedSp 2 F} (hx₁ : x₁ ∈ longRootSp2 F 2 k)

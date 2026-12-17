@@ -17,7 +17,6 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveThreeYTransport
 import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineGamma
 import CFSG.LocalAnalysis.AGL81I.Section3.SL3BorelOvergroups
 import CFSG.LocalAnalysis.AGL81I.Section3.SL3Parabolic
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage2.Local.Statements
 public import CFSG.LocalAnalysis.AGL81I.Section3.GammaBasics
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.ThreeTenConstrained

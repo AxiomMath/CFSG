@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.F106.QD32Dim
 public import CFSG.RankThree.PartOne.F106.QD32Perm
 public import CFSG.RankThree.PartOne.N143X.WeylMatrix
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -151,7 +152,7 @@ theorem exists_cover_embedding_of_matrix_model {ι : Type} [Fintype ι] [Decidab
     exact Subgroup.mem_center_iff.1 hcen (y : GL ι K)
   have hpk : ¬ p ∣ Nat.card π.ker := by
     rw [hπker]
-    exact not_dvd_card_scalarKernel' M hp hpd hd
+    exact Open.StatedAPI.not_dvd_card_statedScalars_subgroupOf M hp hpd hd
   have hEp : IsPGroup p E := by
     have := hE
     exact IsElementaryAbelian.isPGroup p E
@@ -159,7 +160,7 @@ theorem exists_cover_embedding_of_matrix_model {ι : Type} [Fintype ι] [Decidab
     exists_lift_normalizerRange_embedding π hπ hker hpk hEp
   let eF : F₀ ≃* E := (MonoidHom.ofInjective hF₀inj).trans (MulEquiv.subgroupCongr (by
     rw [MonoidHom.range_comp, Subgroup.range_subtype, hF₀map]))
-  have hF₀el : IsElementaryAbelian p F₀ := isElementaryAbelian_of_equiv eF.symm hE
+  have hF₀el : IsElementaryAbelian p F₀ := IsElementaryAbelian.of_mulEquiv eF.symm hE
   have : IsElementaryAbelian p F₀ := hF₀el
   obtain ⟨g₂, hg₂⟩ := exists_normalizerRange_embedding_of_injective M.subtype M.subtype_injective F₀
   refine ⟨F₀.map M.subtype, IsElementaryAbelian.map_subtype, ?_, ?_, g₂.comp g₁, hg₂.comp hg₁⟩

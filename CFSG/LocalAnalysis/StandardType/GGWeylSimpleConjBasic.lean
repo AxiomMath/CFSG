@@ -14,7 +14,7 @@ theorem isFiniteType_of_diagonal_similar {B : Type*} [Fintype B] [DecidableEq B]
   obtain ⟨d, hd, hpd⟩ := hC.exists_symmetrizer
   have hle : ∀ i j, i ≠ j → A i j ≤ 0 := by
     intro i j hij
-    have hc : (C i j : ℚ) ≤ 0 := by exact_mod_cast hC.apply_le_zero_of_ne hij
+    have hc : (C i j : ℚ) ≤ 0 := by exact_mod_cast hC.isGeneralizedCartan.offDiag_nonpos _ _ hij
     have : (A i j : ℚ) ≤ 0 := by
       rw [hsim i j hij]
       exact div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos (hD i).le hc)
@@ -31,7 +31,7 @@ theorem isFiniteType_of_diagonal_similar {B : Type*} [Fintype B] [DecidableEq B]
     have hDi := (hD i).ne'
     have hDj := (hD j).ne'
     rcases eq_or_ne i j with rfl | hij
-    · rw [h2 i, hC.apply_self i]
+    · rw [h2 i, hC.isGeneralizedCartan.diag i]
       push_cast
       field_simp
     · rw [hsim i j hij]
@@ -167,22 +167,7 @@ theorem rootCoroot_apply (w : (coxeterMatrix hA).Group) (i : I) (v : I → ℤ) 
 
 theorem rootCoroot_self (w : (coxeterMatrix hA).Group) (i : I) :
     rootCoroot hA w i (weylAction hA w (Pi.single i 1)) = 2 := by
-  rw [rootCoroot_apply, weylAction_inv_apply_apply, coroot_single, hA.apply_self]
-
-private theorem l05nCJ_coxPairing_eq_coroot
-    (g : (coxeterMatrix hA).Group) (i : I) (v : I → ℤ) :
-    ((coroot A i (weylAction hA g⁻¹ v) : ℤ) : ℚ) = coxPairing hA v (coxRoot hA g i) := by
-  have hρ : coxRoot hA g i = weylAction hA g (Pi.single i 1) := rfl
-  have hBne : form hA (toRat (coxRoot hA g i)) (toRat (coxRoot hA g i)) ≠ 0 :=
-    (form_pos hA (toRat_weylAction_single_ne_zero hA g i)).ne'
-  have hself : ((coroot A i (weylAction hA g⁻¹ v) : ℤ) : ℚ) *
-      form hA (toRat (coxRoot hA g i)) (toRat (coxRoot hA g i)) =
-      2 * form hA (toRat v) (toRat (coxRoot hA g i)) := by
-    have h := coroot_mul_form_self hA g i v
-    rw [hρ]
-    rwa [form_comm hA (toRat (weylAction hA g (Pi.single i 1))) (toRat v)] at h
-  rw [coxPairing, eq_div_iff hBne]
-  exact hself
+  rw [rootCoroot_apply, weylAction_inv_apply_apply, coroot_single, hA.isGeneralizedCartan.diag]
 
 theorem orderOf_conj_mul_conj {w u : (coxeterMatrix hA).Group} {i j : I}
     (hne : w * (coxeterMatrix hA).toCoxeterSystem.simple i * w⁻¹ ≠
@@ -261,8 +246,8 @@ theorem orderOf_conj_mul_conj {w u : (coxeterMatrix hA).Group} {i j : I}
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
     generalize a * b = c at *
     omega
-  have haP : (a : ℚ) = coxPairing hA γ β := l05nCJ_coxPairing_eq_coroot hA w i γ
-  have hbP : (b : ℚ) = coxPairing hA β γ := l05nCJ_coxPairing_eq_coroot hA u j β
+  have haP : (a : ℚ) = coxPairing hA γ β := CoxTriple.ct_pr_coxPairing_eq_coroot hA w i γ
+  have hbP : (b : ℚ) = coxPairing hA β γ := CoxTriple.ct_pr_coxPairing_eq_coroot hA u j β
   have hpair : coxPairing hA γ β * coxPairing hA β γ = (a * b : ℚ) := by
     rw [← haP, ← hbP]
   have hnp : ¬ ∃ q : ℚ, toRat (coxRoot hA u j) = q • toRat (coxRoot hA w i) := by

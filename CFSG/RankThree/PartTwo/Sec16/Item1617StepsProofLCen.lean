@@ -80,7 +80,7 @@ theorem ks1619LCen_of (hK : KS1619AutPerfect) : KS1619LCen := by
     have h3 := congrArg Subtype.val h1
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_one] at h3
     exact inv_mul_eq_one.mp h3
-  rw [Sec4.normalizerMonoidHom_apply_coe] at h2
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h2
   calc l * j = j * l * j⁻¹ * j := by rw [h2]
     _ = j * l := by group
 

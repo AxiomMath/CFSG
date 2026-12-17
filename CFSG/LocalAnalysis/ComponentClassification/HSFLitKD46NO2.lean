@@ -27,7 +27,7 @@ theorem blockHom_eq_one_of_mem (H : Hyp S R) {n : normalizer (I.E : Set X)}
   have hμ : ∀ i, I.μ n (bas i) = bas i := (I.μ_eq_id_iff n).mpr hn
   have hcols : (fun i => I.μ n (bas i)) = bas := funext hμ
   refine Equiv.ext fun j => ?_
-  rw [I.blockHom_apply, I.μ_eq_lin, hcols, lin_bas_self]
+  rw [I.blockHom_apply, I.μ_eq_lin, hcols, CFSG.ComponentClassification.HSFLit.A7Base.Inst.lin_bas_self]
   rfl
 
 theorem cols_of_mem_Pre (H : Hyp S R) (ε : Fin 2)
@@ -59,7 +59,7 @@ theorem oddTwoCoreIn_eq (H : Hyp S R) :
     have hnK : (n : X) ∈ A7Base.oddTwoCoreIn N := ⟨n, hn, rfl⟩
     have h8 : ∀ g : N, (g : X) ∈ A7Base.oddTwoCoreIn N → I.blockHom H g ^ 8 = 1 := by
       intro g hg
-      obtain ⟨a, ha⟩ := exists_pow_mem_oddCoreIn' hg
+      obtain ⟨a, ha⟩ := A7Base.Inst.exists_pow_mem_oddCoreIn' hg
       have hgC : ((g ^ (2 ^ a) : N) : X) ∈ centralizer (I.E : Set X) := by
         have := I.oddCoreIn_le_centralizerE ha
         simpa using this
@@ -71,7 +71,7 @@ theorem oddTwoCoreIn_eq (H : Hyp S R) :
       rfl
     have hgK : ((n * D * n⁻¹ * D⁻¹ : N) : X) ∈ A7Base.oddTwoCoreIn N := by
       have h1 : (D : X) * (n : X)⁻¹ * (D : X)⁻¹ ∈ A7Base.oddTwoCoreIn N :=
-        conj_mem_oddTwoCoreIn' D.2 (inv_mem hnK)
+        Sec7.conj_mem_oddTwoCoreIn D.2 (inv_mem hnK)
       have := mul_mem hnK h1
       simpa [mul_assoc] using this
     have hc := h8 _ hgK

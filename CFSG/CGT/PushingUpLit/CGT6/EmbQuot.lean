@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbRes
 public import CFSG.CGT.PushingUpLit.CGT6.EmbEightFive
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.CGT.PushingUpLit.CGT6.EmbRes
 
 public section
 
@@ -257,41 +259,17 @@ section Faithful
 
 variable {V : Type} [CommGroup V]
 
-theorem normalizer_trivQ_of_ginv {G : Subgroup (MulAut V)} {W : Subgroup V} (h : GInv G W) :
-    G ≤ Subgroup.normalizer (trivQ W : Set (MulAut V)) := by
-  have key : ∀ g ∈ G, ∀ x ∈ trivQ W, g * x * g⁻¹ ∈ trivQ W := by
-    intro g hg x hx v
-    have h1 : (g * x * g⁻¹) v * v⁻¹ = g (x (g⁻¹ v) * (g⁻¹ v)⁻¹) := by
-      simp [MulAut.mul_apply]
-    rw [h1]
-    exact h g hg _ (hx _)
-  intro g hg
-  exact mem_normalizer_of_conj_mem (key g hg) (fun x hx => by
-    simpa using key g⁻¹ (G.inv_mem hg) x hx)
-
-theorem normalizer_fixW_of_ginv {G : Subgroup (MulAut V)} {W : Subgroup V} (h : GInv G W) :
-    G ≤ Subgroup.normalizer (fixW W : Set (MulAut V)) := by
-  have key : ∀ g ∈ G, ∀ x ∈ fixW W, g * x * g⁻¹ ∈ fixW W := by
-    intro g hg x hx w hw
-    have h1 : g⁻¹ w ∈ W := h g⁻¹ (G.inv_mem hg) w hw
-    show g (x (g⁻¹ w)) = w
-    rw [hx _ h1]
-    simp
-  intro g hg
-  exact mem_normalizer_of_conj_mem (key g hg) (fun x hx => by
-    simpa using key g⁻¹ (G.inv_mem hg) x hx)
-
 theorem inf_fixW_trivQ_le_oTwoIn_of_ginv [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     {G : Subgroup (MulAut V)} {W : Subgroup V} (h : GInv G W) :
     G ⊓ fixW W ⊓ trivQ W ≤ oTwoIn G := by
   have hnorm : G ≤ Subgroup.normalizer
       ((G ⊓ fixW W ⊓ trivQ W : Subgroup (MulAut V)) : Set (MulAut V)) := by
     have h1 : G ≤ Subgroup.normalizer ((G ⊓ fixW W : Subgroup (MulAut V)) : Set (MulAut V)) :=
-      le_trans (le_inf Subgroup.le_normalizer (normalizer_fixW_of_ginv h))
+      le_trans (le_inf Subgroup.le_normalizer (normalizer_fixW h))
         Subgroup.inf_normalizer_le_normalizer_inf
     exact le_trans (le_inf h1 (normalizer_trivQ_of_ginv h))
       Subgroup.inf_normalizer_le_normalizer_inf
-  exact le_oTwoIn_of_normal (inf_le_left.trans inf_le_left) hnorm
+  exact C2L.le_oTwoIn_of_normal (inf_le_left.trans inf_le_left) hnorm
     (fun x => ⟨1, Subtype.ext (by
       simpa using sq_eq_one_of_mem_trivQ_fixW hV x.2.2 x.2.1.2)⟩)
 

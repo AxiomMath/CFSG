@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.S10EightG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -22,62 +26,14 @@ theorem map_conj_le_normalizer {H H' : Subgroup X} (h : H' ≤ normalizer (H : S
     H'.map (MulAut.conj g).toMonoidHom ≤
       normalizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup X) : Set X) := by
   intro x hx
-  rw [mem_map_conj_iff] at hx
+  rw [mem_map_conj_iff'] at hx
   rw [mem_normalizer_iff]
   intro y
-  rw [mem_map_conj_iff, mem_map_conj_iff]
+  rw [mem_map_conj_iff', mem_map_conj_iff']
   have e : g⁻¹ * (x * y * x⁻¹) * g =
       (g⁻¹ * x * g) * (g⁻¹ * y * g) * (g⁻¹ * x * g)⁻¹ := by group
   rw [e]
   exact mem_normalizer_iff.mp (h hx) _
-
-theorem map_conj_map_conj (H : Subgroup X) (g g' : X) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g').toMonoidHom =
-      H.map (MulAut.conj (g' * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem map_conj_one (H : Subgroup X) : H.map (MulAut.conj (1 : X)).toMonoidHom = H := by
-  ext x
-  rw [mem_map_conj_iff]
-  simp
-
-theorem map_conj_eq_self {H : Subgroup X} {g : X} (hg : ∀ h ∈ H, g * h = h * g) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  rw [mem_map_conj_iff]
-  constructor
-  · intro hx
-    have e : x = g * (g⁻¹ * x * g) * g⁻¹ := by group
-    rw [e, hg _ hx]
-    simpa using hx
-  · intro hx
-    have e : g⁻¹ * x * g = x := by
-      calc g⁻¹ * x * g = g⁻¹ * (x * g) := by group
-        _ = g⁻¹ * (g * x) := by rw [hg x hx]
-        _ = x := by group
-    rw [e]
-    exact hx
-
-theorem exists_mem_normalizer_not_mem_of_lt [Finite X] {p : ℕ} [Fact p.Prime]
-    {P S₀ : Subgroup X} (hP : IsPGroup p P) (hlt : S₀ < P) :
-    ∃ x ∈ P, x ∉ S₀ ∧ x ∈ normalizer (S₀ : Set X) := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt' : S₀.subgroupOf P < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hlt.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : P) ∈ S₀.subgroupOf P := by
-      rw [htop]
-      trivial
-    exact mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := P) _ hlt')
-  refine ⟨y, y.2, fun h => hyP (mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (normalizer (S₀ : Set X)).subgroupOf P := by
-    rw [subgroupOf_normalizer_eq hlt.le]
-    exact hyN
-  exact mem_subgroupOf.mp hy
 
 theorem exists_conj_mutual [Finite X] {p : ℕ} [Fact p.Prime] {A K : Subgroup X}
     (hA : IsPGroup p A) (hAK : A ≤ K) {m : X} (hm : m ∈ K)
@@ -97,12 +53,12 @@ theorem exists_conj_mutual [Finite X] {p : ℕ} [Fact p.Prime] {A K : Subgroup X
   · exact ⟨m, hm, hne, hle, le_sup_left.trans hN⟩
   set N₁ := (A ⊔ C) ⊓ normalizer (C : Set X) with hN₁
   have hlt : N₁ < A ⊔ C := lt_of_le_of_ne inf_le_left fun h => hN (h ▸ inf_le_right)
-  obtain ⟨y, hyP, hyN₁, hyN⟩ := exists_mem_normalizer_not_mem_of_lt hPp hlt
+  obtain ⟨y, hyP, hyN₁, hyN⟩ := S4.exists_mem_normalizer_not_mem_of_lt hPp hlt
   have hyK : y ∈ K := sup_le hAK hCK hyP
   have hCN₁ : C ≤ N₁ := le_inf le_sup_right le_normalizer
   have hN₁y : N₁.map (MulAut.conj y).toMonoidHom = N₁ := by
     ext x
-    rw [mem_map_conj_iff]
+    rw [mem_map_conj_iff']
     constructor
     · intro hx
       have := (mem_normalizer_iff.mp hyN (y⁻¹ * x * y)).mp hx
@@ -141,24 +97,20 @@ theorem exists_conj_mutual [Finite X] {p : ℕ} [Fact p.Prime] {A K : Subgroup X
     apply hC'ne
     have e1 : C' = (A.map (MulAut.conj (m⁻¹ * y * m)).toMonoidHom).map
         (MulAut.conj m).toMonoidHom := by
-      rw [hC', hC, map_conj_map_conj, map_conj_map_conj]
+      rw [hC', hC, Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj]
       congr 2
       group
     rw [e1, h]
   · have h1 := map_conj_le_normalizer hC'N m⁻¹
-    rw [hC', hC, map_conj_map_conj, map_conj_map_conj, map_conj_map_conj] at h1
-    rw [show m⁻¹ * m = 1 by group, map_conj_one] at h1
+    rw [hC', hC, Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj] at h1
+    rw [show m⁻¹ * m = 1 by group, map_conj_one'] at h1
     exact h1
   · have h1 := map_conj_le_normalizer hCN' m⁻¹
-    rw [hC', hC, map_conj_map_conj, map_conj_map_conj, map_conj_map_conj] at h1
-    rw [show m⁻¹ * m = 1 by group, map_conj_one] at h1
+    rw [hC', hC, Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj] at h1
+    rw [show m⁻¹ * m = 1 by group, map_conj_one'] at h1
     exact h1
 
 end Groups
-
-theorem perm_three_cube_of_comm : ∀ σ ρ : Equiv.Perm (Fin 3), ρ ^ 3 = 1 → ρ ≠ 1 →
-    σ * ρ = ρ * σ → σ ^ 3 = 1 := by
-  decide +kernel
 
 theorem eq_τ₁_of_stab_Γ₁ : ∀ γ : Gm, act γ E00 = E00 → γ.2 = 1 → γ ≠ 1 → γ = τ₁ := by
   decide +kernel
@@ -263,7 +215,7 @@ theorem map_eq_of_Lbar_eq (hCE : CentralExtInput.{u}) (hP : NoPGL25 S g) {k k₁
   have hk : k = k₁ * k₂ := by rw [hk₂]; group
   rw [hk]
   change (S.Lbar g ⊓ Xb).map (MulAut.conj (S.ρ (k₁ * k₂))).toMonoidHom = _
-  rw [map_mul, ← map_conj_map_conj]
+  rw [map_mul, ← Subgroup.map_conj_map_conj]
   change ((S.Lbar g ⊓ Xb).map (cK S k₂)).map (cK S k₁) = _
   rw [h2]
 
@@ -282,8 +234,8 @@ theorem eq_of_mem_inf_lin {k : S.M} (hY : ⁅Yb, Yb⁆.map (cK S k) = ⁅Yb, Yb�
       D.dec.le_Rbar_right hcR
     have hcc : c * c = 1 := S4.mul_self_of_mem_Lbar S (conj_mem_QG' S k.2 X.haQ) hcL
     have hcX := D.dec.mem_Xb_of_mul_self hdY' hd1 hcR' hcc (D.commute_of_map_eq hY hdY' hc)
-    obtain ⟨e, he, u, hu, rfl⟩ := exists_mul_of_mem_sup_of_commute (A := S.Lbar g ⊓ Xb)
-      (B := Yb) (fun a ha b hb => D.dec.comm a ha.2 b hb) hcR
+    obtain ⟨e, he, u, hu, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := S.Lbar g ⊓ Xb)
+      (R := Yb) (fun a ha b hb => D.dec.comm a ha.2 b hb) hcR
     have hu1 : u = 1 := by
       have heX : e ∈ Xb := (Subgroup.mem_inf.mp he).2
       have h1 : e⁻¹ * (e * u) ∈ Xb := mul_mem (inv_mem heX) hcX

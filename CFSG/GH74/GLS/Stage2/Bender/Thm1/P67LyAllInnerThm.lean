@@ -20,7 +20,7 @@ theorem lyAllInner_thm :
   obtain ⟨eT⟩ := hLy
   have hcard : Nat.card Y = 51765179004000000 := by
     rw [Nat.card_congr eT.toEquiv]
-    exact CFSG.Sporadic.Ly.card_Ly
+    exact CFSG.Sporadic.Ly.card_Ly'
   have hfin : Finite Y := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   obtain ⟨t, ρ, D⟩ :=
     exists_lyData_of_oneClassDoubleCover (LyMult.oneClassDoubleCover_of_ly ⟨eT⟩)

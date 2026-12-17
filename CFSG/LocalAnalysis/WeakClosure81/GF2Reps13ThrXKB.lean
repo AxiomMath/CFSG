@@ -12,13 +12,6 @@ open scoped commutatorElement BigOperators
 variable {W : Type} [CommGroup W] [Finite W]
 variable {A X Q : Subgroup (MulAut W)} {t : MulAut W}
 
-omit [Finite W] in
-private theorem w16g_card_supp_compSet {A X Q : Subgroup (MulAut W)}
-    (c : (s13SuppGraph A X Q).ConnectedComponent) :
-    Nat.card ↥c.supp = (s13CompSet A X Q c).ncard := by
-  rw [Nat.card_coe_set_eq, s13CompSet]
-  exact (Set.ncard_image_of_injective c.supp Subtype.val_injective).symm
-
 private theorem w16g_sum_single {ι : Type*} [Fintype ι] [DecidableEq ι] (y : ι → ZMod 3) :
     y = ∑ V, y V • (Pi.single V (1 : ZMod 3) : ι → ZMod 3) := by
   funext j
@@ -46,7 +39,7 @@ theorem w16g_case_one_hyperplane (h : HAb A X Q t 3)
   have : Fact (Nat.Prime 3) := ⟨hp3⟩
   have h2 : ∀ a ∈ A, (s13Supp X (Q.map (MulAut.conj a).toMonoidHom)).ncard = 2 := by
     intro a ha
-    have hconj := s13Supp_conj (X := X) (L := Q) (g := a)
+    have hconj := w16g_s13Supp_conj (X := X) (L := Q) (g := a)
       (h.hXA a ha) (by simpa using h.hXA a⁻¹ (A.inv_mem ha))
     rw [hconj, Set.ncard_image_of_injective _ (Subgroup.map_injective a.injective)]
     exact he
@@ -60,7 +53,7 @@ theorem w16g_case_one_hyperplane (h : HAb A X Q t 3)
     have hsub : s13Supp X Q ⊆ C :=
       (le_s13XSupp_iff h.hW hp3 hp32 h.hXe h.hQX).mp hQc
     have hne : (s13Supp X Q).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro hempty
       rw [hempty] at he
       simp at he
@@ -119,7 +112,7 @@ theorem w16g_case_one_hyperplane (h : HAb A X Q t 3)
   have htop_card : Nat.card (↥c.supp → ZMod 3) = 3 ^ C.ncard := by
     rw [Nat.card_eq_fintype_card, Fintype.card_fun, ZMod.card,
       show Fintype.card ↥c.supp = Nat.card ↥c.supp from Nat.card_eq_fintype_card.symm,
-      w16g_card_supp_compSet]
+      w16g_card_supp_eq]
   have hTlt : T < ⊤ := by
     rw [lt_top_iff_ne_top]
     intro htop
@@ -144,7 +137,7 @@ theorem w16g_case_one_hyperplane (h : HAb A X Q t 3)
     have hsum := LinearMap.finrank_range_add_finrank_ker F
     have hcardι : Fintype.card ↥c.supp = C.ncard := by
       rw [show Fintype.card ↥c.supp = Nat.card ↥c.supp from Nat.card_eq_fintype_card.symm,
-        w16g_card_supp_compSet]
+        w16g_card_supp_eq]
     have htop : Module.finrank (ZMod 3) (↥c.supp → ZMod 3) = C.ncard := by
       rw [Module.finrank_fintype_fun_eq_card, hcardι]
     have hFrange : Module.finrank (ZMod 3) (LinearMap.range F) = 1 := by

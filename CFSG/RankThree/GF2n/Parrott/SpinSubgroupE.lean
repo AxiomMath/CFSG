@@ -7,6 +7,7 @@ public import CFSG.RankThree.GF2n.Parrott.SpinFixedS
 public import TauCeti.Algebra.Group.Subgroup.ZPowers
 public import CFSG.GF2Type.Aschbacher1976
 public import CFSG.GroupTheory.Fitting.MulEquiv
+import CFSG.Shared.Certificates.Data.ParrottSpin
 
 public section
 
@@ -76,10 +77,6 @@ private theorem zp_injective (hz1 : z ≠ 1) {a a' : ZMod 2} (h : zp z a = zp z 
   · rfl
 
 omit [Finite G] in
-theorem H_mul_z_comm {y : G} (hy : y ∈ H z) : y * z = z * y :=
-  Subgroup.mem_centralizer_singleton_iff.mp hy
-
-omit [Finite G] in
 theorem exists_action_functional (hκ : IsSpinCoord ψ κ) (hz1 : z ≠ 1) (hz2 : z * z = 1)
     {x : G} (hx : x ∈ H z) (U : AddSubgroup V)
     (hU : ∀ u ∈ U, ((rhoA (ψ ⟨x, hx⟩) : GL8) : Mat8) *ᵥ u = u) :
@@ -89,7 +86,7 @@ theorem exists_action_functional (hκ : IsSpinCoord ψ κ) (hz1 : z ≠ 1) (hz2 
   have hJn : ∀ j ∈ J z, x * j * x⁻¹ ∈ J z := fun j hj =>
     (mem_normalizer_iff.mp (J_le_normalizer_A hx) j).mp hj
   have hxz : x * z * x⁻¹ = z := by
-    rw [H_mul_z_comm hx]
+    rw [H_commute_w hx]
     group
   let ℓ : V → ZMod 2 := fun u =>
     if ∃ j ∈ J z, κ j = u ∧ x * j * x⁻¹ = j then 0 else 1
@@ -146,7 +143,7 @@ theorem exists_action_functional (hκ : IsSpinCoord ψ κ) (hz1 : z ≠ 1) (hz2 
         have : ∀ a : ZMod 2, a ≠ 0 → a = 1 := by decide
         exact this _ h
       rw [this, zp_one]
-      exact (H_mul_z_comm (J_le_H hj')).symm
+      exact (H_commute_w (J_le_H hj')).symm
   have h4 : x * (j * j') * x⁻¹ = j * j' * (zp z (ℓ (κ j)) * zp z (ℓ (κ j'))) := by
     calc x * (j * j') * x⁻¹ = (x * j * x⁻¹) * (x * j' * x⁻¹) := by group
       _ = (j * zp z (ℓ (κ j))) * (j' * zp z (ℓ (κ j'))) := by rw [h1, h2]
@@ -169,11 +166,11 @@ theorem J_conj_formula (hκ : IsSpinCoord ψ κ) (_hz : z * z = 1) {j f : G} (hj
   · rw [ite_eq_right hb] at h ⊢
     calc j * f * j⁻¹ = (j * f * j⁻¹ * f⁻¹) * f := by group
       _ = z * f := by rw [h]
-      _ = f * z := (H_mul_z_comm (J_le_H hf)).symm
+      _ = f * z := (H_commute_w (J_le_H hf)).symm
 
 omit [Finite G] in
 theorem J_conj_z (_hz : z * z = 1) {j : G} (hj : j ∈ J z) : j * z * j⁻¹ = z := by
-  rw [H_mul_z_comm (J_le_H hj)]
+  rw [H_commute_w (J_le_H hj)]
   group
 
 @[expose] noncomputable def spinFixF (hκ : IsSpinCoord ψ κ) : Subgroup G := kappaPre hκ spinFixS
@@ -467,7 +464,7 @@ theorem relIndex_spinFixE (h : Tim79a.ParrottHypA z) (hκ : IsSpinCoord (qH D) �
       rw [this]
       exact ha
   have h1 := card_eq_card_inf_J_mul_card_imageQA45 D hMH
-  rw [hMJ, card_J_A h, himg, card_normalizer_sQA45] at h1
+  rw [hMJ, Tim79a.ParrottHypA.card_J h, himg, card_normalizer_sQA45] at h1
   have h2 := Subgroup.relIndex_mul_card (spinFixE hκ)
     (Subgroup.normalizer (spinFixE hκ : Set G) ⊓ H z)
   rw [inf_eq_left.mpr hEM, card_spinFixE D h hκ, h1] at h2
@@ -536,5 +533,16 @@ theorem spinFixE_eq_inf_centralizer (h : Tim79a.ParrottHypA z) (hκ : IsSpinCoor
     spinFixE hκ = H z ⊓ Subgroup.centralizer ((spinFixE hκ ⊓ J z : Subgroup G) : Set G) := by
   rw [spinFixE_inf_J hκ (z_ne_one_A h)]
   rfl
+
+end CFSG.RankThree.GF2n.Parrott
+
+end
+
+namespace CFSG.RankThree.GF2n.Parrott
+
+public theorem eq_of_add_eq_zero_V {v w : V} (h : v + w = 0) : v = w := by
+  have h1 : -v = w := neg_eq_of_add_eq_zero_right h
+  rw [← h1]
+  exact (neg_eq_of_add_eq_zero_right (v_add_self v)).symm
 
 end CFSG.RankThree.GF2n.Parrott

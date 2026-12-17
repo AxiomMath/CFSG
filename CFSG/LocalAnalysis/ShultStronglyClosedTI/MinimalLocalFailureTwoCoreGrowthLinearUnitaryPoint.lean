@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Borel
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTwoCoreGrowthLinearUnitaryLine
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -62,36 +63,6 @@ theorem unitary_entire_root_fixes_first_coordinate (J : HermitianForm 3 K)
   · exact (hk rfl).elim
   · simp [hermitianUnipotentGL_val, hermitianUnipotentMatrix]
   · simp [hermitianUnipotentGL_val, hermitianUnipotentMatrix]
-
-theorem unitary_full_coordinate_range (J : HermitianForm 3 K)
-    (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
-    (R : Subgroup (ProjectiveSpecialUnitaryMatrixGroup J))
-    (coord : hermitianUnipotentCoord J ≃ R)
-    (hcoord : ∀ z : hermitianUnipotentCoord J,
-      ∃ M : GL (Fin 3) K,
-        (M : Matrix (Fin 3) (Fin 3) K) =
-          !![1, z.1.1, z.1.2; 0, 1, -J.conj z.1.1; 0, 0, 1] ∧
-        (((coord z : R) : ProjectiveSpecialUnitaryMatrixGroup J) :
-          ProjGenLinGroup (Fin 3) K) = ProjGenLinGroup.mk M) :
-    (hermitianUnipotentPSU J hJ).range = R := by
-  have hmatch (z : hermitianUnipotentCoord J) :
-      (coord z : ProjectiveSpecialUnitaryMatrixGroup J) =
-        hermitianUnipotentPSU J hJ z := by
-    obtain ⟨M, hM, hproj⟩ := hcoord z
-    have hMeq : M = hermitianUnipotentGL J z := by
-      apply GeneralLinearGroup.ext
-      intro i j
-      rw [hM, hermitianUnipotentGL_val, hermitianUnipotentMatrix_eq]
-    apply Subtype.ext
-    simpa only [hermitianUnipotentPSU_val, hMeq] using hproj
-  ext g
-  constructor
-  · rintro ⟨z, rfl⟩
-    rw [← hmatch]
-    exact (coord z).property
-  · intro hg
-    obtain ⟨z, hz⟩ := coord.surjective ⟨g, hg⟩
-    exact ⟨z, (hmatch z).symm.trans (congrArg Subtype.val hz)⟩
 
 theorem unitary_entire_root_point_structure [Finite K] (J : HermitianForm 3 K)
     (f : ℕ) (hf : 2 ≤ f)
@@ -206,7 +177,7 @@ theorem unitary_entire_root_point_structure [Finite K] (J : HermitianForm 3 K)
     rw [← hstab']
     exact normalizer_eq_stabilizer_of_regular_compl R a
       (hstab'.symm ▸ hRle) hRne hreg' (hstab'.symm ▸ hN)
-  obtain ⟨S, hS⟩ := exists_sylow_map_eq_of_normalizer_le P (by
+  obtain ⟨S, hS⟩ := exists_sylow_eq_map_of_normalizer_le P (by
     rw [hP, hnormalizer])
   have hSR : (S : Subgroup G) = R := hS.trans hP
   have hScard : Nat.card S = q ^ 3 := by

@@ -8,6 +8,8 @@ public import Certificates.Kernel.BabyMonster.CTIB.CosetQWords
 public import Certificates.Kernel.BabyMonster.CTIB.CosetQSym
 public import Certificates.Data.Kernel.BabyMonster.CTIB.CentWords
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Core
+import CFSG.Shared.Certificates.Kernel.BabyMonster.CTIB.CosetQStep
 
 public section
 
@@ -18,8 +20,6 @@ namespace CertificateChecks.KernelBM.CTIB.CosetQ
 open CFSG.KC.BM CFSG.KC.BM.CosetQ CFSG.Monster.B.CTIB.Native CertificateChecks.KernelBM.CTIB
 
 set_option exponentiation.threshold 1024
-
-theorem loq_eq : LOq = loOf (gArr ()) := Nat.eq_of_beq_eq_true (by quickRfl)
 
 theorem g0_eq : genImgs 0 = arrOf (nthN Syms 0) := by decide +kernel
 
@@ -35,7 +35,7 @@ theorem ds_eq : ∀ t < 45, deltaVals.getD t 0 = nthN Ds t := by decide +kernel
 theorem ct_eq : ∀ s < 17, nthN CTs s = ctabK (loOf (gArr ())) (nthN Syms s) := fun s hs => by
   have h := cqw_cts s hs
   unfold ctOK at h
-  rw [loq_eq, beq_true] at h
+  rw [QK.lo_eq, CFSG.beq_eq_true] at h
   exact h.symm
 
 theorem pow_fold {S CT : ℕ} (hct : CT = ctabK (loOf (gArr ())) S) : ∀ n,
@@ -50,7 +50,7 @@ theorem pow_fold {S CT : ℕ} (hct : CT = ctabK (loOf (gArr ())) S) : ∀ n,
 
 theorem symFacts : SymFacts (gArr ()) Syms := by
   have h := cqw_syms
-  rw [loq_eq] at h
+  rw [QK.lo_eq] at h
   unfold symsOK at h
   obtain ⟨h0, h⟩ := andB_true.1 h
   obtain ⟨h1, h⟩ := andB_true.1 h
@@ -58,18 +58,18 @@ theorem symFacts : SymFacts (gArr ()) Syms := by
   obtain ⟨hpow, h⟩ := andB_true.1 h
   obtain ⟨h47, hipow⟩ := andB_true.1 h
   have hr := cqs_rel
-  rw [loq_eq] at hr
+  rw [QK.lo_eq] at hr
   have hi := cqs_inv
-  rw [loq_eq] at hi
+  rw [QK.lo_eq] at hi
   obtain ⟨hi1, hi13⟩ := andB_true.1 hi
   have e : ∀ {A B C : ℕ}, Nat.beq (compAut (loOf (gArr ())) A B) C = true →
       autComp (gArr ()) (arrOf A) (arrOf B) = arrOf C := fun hc => by
-    rw [← compAut_loOf _ symG_gArr, beq_true.1 hc]
+    rw [← compAut_loOf _ symG_gArr, CFSG.beq_eq_true.1 hc]
   refine ⟨g0_eq, g1_eq, ?_, (relOK_spec _ symG_gArr h0).2, (relOK_spec _ symG_gArr h1).2,
     (relOK_spec _ symG_gArr hr).2, by rw [e hsq, ← id23_eq], by rw [e hi1, ← id23_eq],
     by rw [e hi13, ← id23_eq], fun r hr => (e (allLt_true.1 hpow r hr)).symm,
     fun r hr => ?_⟩
-  · rw [genInvImgs, g1_eq, ← beq_true.1 h47]
+  · rw [genInvImgs, g1_eq, ← CFSG.beq_eq_true.1 h47]
     exact (pow_fold (ct_eq 1 (by decide)) 47).symm
   · exact (e (allLt_true.1 hipow r hr)).symm
 
@@ -77,47 +77,47 @@ theorem wOK_eq {t : ℕ} (ht : t < 45) :
     wordKF Syms CTs (nthLL Steps t) (id32 22) = nthN Gs t ∧ relOK (loOf (gArr ())) (nthN Gs t) = true := by
   have h := cqw_words t ht
   unfold wOK at h
-  rw [loq_eq] at h
+  rw [QK.lo_eq] at h
   obtain ⟨h1, h2⟩ := andB_true.1 h
-  exact ⟨beq_true.1 h1, h2⟩
+  exact ⟨CFSG.beq_eq_true.1 h1, h2⟩
 
 theorem rank6 : RankOK (gArr ()) AH6 6 Bs6 T6 4194304 VT6 PT6 TR6 RT6 529 Gs Ds 0 where
   symm := symG_gArr
-  setup := by rw [← loq_eq]; exact cq6_setup
+  setup := by rw [← QK.lo_eq]; exact cq6_setup
   hk := by decide
   hw := Or.inr rfl
-  v := fun j hj => by rw [← loq_eq]; exact cq6_v j hj
-  pt := fun p hp => by rw [← loq_eq]; exact cq6_pt p hp
+  v := fun j hj => by rw [← QK.lo_eq]; exact cq6_v j hj
+  pt := fun p hp => by rw [← QK.lo_eq]; exact cq6_pt p hp
   inc := (andB_true.1 cq6_agg).2
-  clos := fun q hq => by rw [← loq_eq]; exact cq6_clos q hq
-  tr := fun q hq => by rw [← loq_eq]; exact cq6_tr q hq
-  d := fun t ht => by rw [← loq_eq, Nat.zero_add]; exact cq6_d t ht
+  clos := fun q hq => by rw [← QK.lo_eq]; exact cq6_clos q hq
+  tr := fun q hq => by rw [← QK.lo_eq]; exact cq6_tr q hq
+  d := fun t ht => by rw [← QK.lo_eq, Nat.zero_add]; exact cq6_d t ht
   rel := fun t ht => (wOK_eq (by omega)).2
 
 theorem rank8 : RankOK (gArr ()) AH8 8 Bs8 T8 0 VT8 PT8 TR8 RT8 37 Gs Ds 15 where
   symm := symG_gArr
-  setup := by rw [← loq_eq]; exact cq8_setup
+  setup := by rw [← QK.lo_eq]; exact cq8_setup
   hk := by decide
   hw := Or.inl rfl
-  v := fun j hj => by rw [← loq_eq]; exact cq8_v j hj
-  pt := fun p hp => by rw [← loq_eq]; exact cq8_pt p hp
+  v := fun j hj => by rw [← QK.lo_eq]; exact cq8_v j hj
+  pt := fun p hp => by rw [← QK.lo_eq]; exact cq8_pt p hp
   inc := (andB_true.1 cq8_agg).2
-  clos := fun q hq => by rw [← loq_eq]; exact cq8_clos q hq
-  tr := fun q hq => by rw [← loq_eq]; exact cq8_tr q hq
-  d := fun t ht => by rw [← loq_eq]; exact cq8_d t ht
+  clos := fun q hq => by rw [← QK.lo_eq]; exact cq8_clos q hq
+  tr := fun q hq => by rw [← QK.lo_eq]; exact cq8_tr q hq
+  d := fun t ht => by rw [← QK.lo_eq]; exact cq8_d t ht
   rel := fun t ht => (wOK_eq (by omega)).2
 
 theorem rank10 : RankOK (gArr ()) AH10 10 Bs10 T10 4194304 VT10 PT10 TR10 RT10 3 Gs Ds 30 where
   symm := symG_gArr
-  setup := by rw [← loq_eq]; exact cq10_setup
+  setup := by rw [← QK.lo_eq]; exact cq10_setup
   hk := by decide
   hw := Or.inr rfl
-  v := fun j hj => by rw [← loq_eq]; exact cq10_v j hj
-  pt := fun p hp => by rw [← loq_eq]; exact cq10_pt p hp
+  v := fun j hj => by rw [← QK.lo_eq]; exact cq10_v j hj
+  pt := fun p hp => by rw [← QK.lo_eq]; exact cq10_pt p hp
   inc := (andB_true.1 cq10_agg).2
-  clos := fun q hq => by rw [← loq_eq]; exact cq10_clos q hq
-  tr := fun q hq => by rw [← loq_eq]; exact cq10_tr q hq
-  d := fun t ht => by rw [← loq_eq]; exact cq10_d t ht
+  clos := fun q hq => by rw [← QK.lo_eq]; exact cq10_clos q hq
+  tr := fun q hq => by rw [← QK.lo_eq]; exact cq10_tr q hq
+  d := fun t ht => by rw [← QK.lo_eq]; exact cq10_d t ht
   rel := fun t ht => (wOK_eq (by omega)).2
 
 theorem words_of (hP : parseWords centWordStr = centWordsL) {k : ℕ} {j : ℕ}
@@ -186,7 +186,7 @@ theorem coset6 (hP : parseWords centWordStr = centWordsL) (hO : orbitRecs 6 = qr
   cosetOK_of (nl := 5) (Steps := Steps) rank6 symFacts ct_eq lift6 rows6 (by decide)
     (by
       change 2 ^ 7 * cntV VT6 1024 = 67584
-      rw [beq_true.1 (andB_true.1 cq6_agg).1]
+      rw [CFSG.beq_eq_true.1 (andB_true.1 cq6_agg).1]
       rfl)
     hO sum6 fr6 root6 frs_ok.1 frs_ok.2.1 (fun j hj => words_of hP (by simp [rankOff]; omega))
     (fun j hj => steps_of (by omega)) (fun j hj => (wOK_eq (by omega)).1)
@@ -197,7 +197,7 @@ theorem coset8 (hP : parseWords centWordStr = centWordsL) (hO : orbitRecs 8 = qr
   cosetOK_of (nl := 3) (Steps := Steps) rank8 symFacts ct_eq lift8 rows8 (by decide)
     (by
       change 2 ^ 9 * cntV VT8 64 = 18432
-      rw [beq_true.1 (andB_true.1 cq8_agg).1]
+      rw [CFSG.beq_eq_true.1 (andB_true.1 cq8_agg).1]
       rfl)
     hO sum8 fr8 root8 frs_ok.2.2.1 frs_ok.2.2.2.1
     (fun j hj => words_of hP (by simp [rankOff]; omega))
@@ -209,7 +209,7 @@ theorem coset10 (hP : parseWords centWordStr = centWordsL) (hO : orbitRecs 10 = 
   cosetOK_of (nl := 2) (Steps := Steps) rank10 symFacts ct_eq lift10 rows10 (by decide)
     (by
       change 2 ^ 11 * cntV VT10 4 = 6144
-      rw [beq_true.1 (andB_true.1 cq10_agg).1]
+      rw [CFSG.beq_eq_true.1 (andB_true.1 cq10_agg).1]
       rfl)
     hO sum10 fr10 root10 frs_ok.2.2.2.2.1 frs_ok.2.2.2.2.2
     (fun j hj => words_of hP (by simp [rankOff]; omega))

@@ -104,7 +104,7 @@ theorem levi_inj_three [Finite K] [Finite E] (hK : 8 ≤ Nat.card K) {θ : E →
     (hθ : Function.Surjective θ) (hC : θ.ker ≤ Subgroup.center E) (h2 : IsPGroup 2 θ.ker) :
     ∀ y ∈ ⁅(leviHom h 3).range.comap θ, (leviHom h 3).range.comap θ⁆, θ y = 1 → y = 1 := by
   have : Group.IsPerfect (SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   have : Group.IsPerfect (leviHom h 3).range := Group.IsPerfect.range _
   set R := (leviHom h 3).range with hR
   set Y := ⁅R.comap θ, R.comap θ⁆ with hY
@@ -248,7 +248,7 @@ theorem exists_levi_split_large [Finite E] (hf : 2 ≤ f) (hr : 2 ≤ r)
     rw [hbot, Subgroup.mem_bot] at hk
     exact congrArg Subtype.val hk
   · have : Group.IsPerfect (SpecialLinearGroup (Fin 3) K) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+      ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
     exact ⟨Group.IsPerfect.range _, levi_inj_three (by omega) hθ hC h2⟩
   · exact exists_levi_split (by omega) hr4 hθ hC h2
 

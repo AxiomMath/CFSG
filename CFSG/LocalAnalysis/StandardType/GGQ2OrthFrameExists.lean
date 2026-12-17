@@ -13,6 +13,8 @@ import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksGroup
 import CFSG.RankThree.CentralCover.SteinbergBNLinearTorus
 import CFSG.LocalAnalysis.StandardType.GGTBJOmModelMap
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutNonsplitOmChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.StandardType.GGQ2OrthTorusAutBasic
 
 public section
 
@@ -81,25 +83,6 @@ lemma otc_zeta_injective (K : Type) [Field K] [CharP K 2] :
   exact CFSG.RankThree.CentralCover.zmodPowHom_injective (otc_keyElt_orderOf K)
     (otc_keyElt_pow_three K)
 
-private theorem otc_liftV_injective (t : ℕ) (δ : Fin 2) :
-    Function.Injective (liftV t δ) := by
-  intro u v h
-  funext i
-  have h1 : Fin.append u (0 : Fin δ.val → ZMod 3) (Fin.castAdd δ.val i) =
-      Fin.append v (0 : Fin δ.val → ZMod 3) (Fin.castAdd δ.val i) := congrFun h _
-  simpa [liftV, Fin.append_left] using h1
-
-theorem otc_otau_mul {K : Type} [Field K]
-    (ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K) (t : ℕ) (δ : Fin 2)
-    (u v : PlaneRaw.V t) :
-    otau ζ t δ (u + v) = otau ζ t δ u * otau ζ t δ v := by
-  rw [otau, otau, otau, map_add, SpBlocks.tau_add, Subgroup.coe_mul]
-
-theorem otc_otau_zero {K : Type} [Field K]
-    (ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K) (t : ℕ) (δ : Fin 2) :
-    otau ζ t δ (0 : PlaneRaw.V t) = 1 := by
-  rw [otau, map_zero, SpBlocks.tau_zero, Subgroup.coe_one]
-
 private noncomputable def otc_otauHom {K : Type} [Field K] [Finite K] [CharP K 2]
     (ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K) (t : ℕ) (δ : Fin 2)
     (hτ : OrthTauMemOmega) (hK : Nat.card K = 2) :
@@ -107,10 +90,10 @@ private noncomputable def otc_otauHom {K : Type} [Field K] [Finite K] [CharP K 2
   toFun x := ⟨otau ζ t δ (Multiplicative.toAdd x), hτ ζ t δ hK _⟩
   map_one' := by
     apply Subtype.ext
-    simpa using otc_otau_zero ζ t δ
+    simpa using otau_zero ζ t δ
   map_mul' x y := by
     apply Subtype.ext
-    simp [otc_otau_mul]
+    simp [otau_add]
 
 private theorem otc_otauHom_apply {K : Type} [Field K] [Finite K] [CharP K 2]
     (ζ : Multiplicative (ZMod 3) →* SpecialLinearGroup (Fin 2) K) (t : ℕ) (δ : Fin 2)
@@ -125,7 +108,7 @@ private theorem otc_otauHom_injective {K : Type} [Field K] [Finite K] [CharP K 2
     Function.Injective (otc_otauHom ζ t δ hτ hK) := by
   intro x y h
   apply Multiplicative.toAdd.injective
-  apply otc_liftV_injective t δ
+  apply OrthPlacement.oef_liftV_injective t δ
   apply SpBlocks.tau_injective (K := K) (ζ := ζ) hζ (t + δ.val)
   have h1 := congrArg (fun g : ↥(omegaQ (K := K) t δ) =>
     (g : GL (Fin (t + δ.val) ⊕ Fin (t + δ.val)) K)) h
@@ -160,9 +143,6 @@ private theorem otc_torus_le_omega {K : Type} [Field K] [Finite K] [CharP K 2]
   change (otc_otauHom ζ t δ hτ hK).range.map (omegaQ (K := K) t δ).subtype ≤
     omegaQ (K := K) t δ
   exact Subgroup.map_subtype_le _
-
-private theorem otc_zmod_three_nsmul (z : ZMod 3) : (3 : ℕ) • z = 0 := by
-  rw [nsmul_eq_mul, show ((3 : ℕ) : ZMod 3) = 0 from ZMod.natCast_self 3, zero_mul]
 
 private theorem otc_isElemAbelian_top_planeRaw (t : ℕ) :
     IsElemAbelian 3 (⊤ : Subgroup (Multiplicative (PlaneRaw.V t))) := by
@@ -280,7 +260,7 @@ theorem otc_selfCent_of_max_isElemAbelian {G : Type} [Group G] [Finite G]
   intro g hcomm hgp
   by_contra hgM
   have hsup : IsElemAbelian p (M ⊔ Subgroup.zpowers g) :=
-    hM.sup_of_commute (isElemAbelian_zpowers hgp) (fun a ha b hb => by
+    hM.sup_of_commute (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hgp) (fun a ha b hb => by
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       have hav : Commute a g := (hcomm a ha).symm
       exact (hav.zpow_right n).eq)
@@ -290,31 +270,6 @@ theorem otc_selfCent_of_max_isElemAbelian {G : Type} [Group G] [Finite G]
   have heq : M ⊔ Subgroup.zpowers g = M :=
     (Subgroup.eq_of_le_of_card_ge (H := M) (K := M ⊔ Subgroup.zpowers g) le_sup_left hcard).symm
   exact hgM (heq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers g))
-
-private theorem otc_nondegenerate_reindexQuadraticForm {ι K : Type} [Field K] {d : ℕ}
-    (e : ι ≃ Fin d) {Q₀ : QuadraticForm K (ι → K)}
-    (hQ₀ : Q₀.polarBilin.Nondegenerate) :
-    (reindexQuadraticForm e Q₀).polarBilin.Nondegenerate := by
-  have hpol : ∀ y z, polar (reindexQuadraticForm e Q₀) y z =
-      polar Q₀ ((reindexVectorEquiv (K := K) e).symm y)
-        ((reindexVectorEquiv (K := K) e).symm z) := by
-    intro y z
-    simp only [polar, reindexQuadraticForm, QuadraticMap.comp_apply, LinearEquiv.coe_coe,
-      map_add]
-  have hsep : ∀ x : Fin d → K,
-      (∀ y, polar (reindexQuadraticForm e Q₀) x y = 0) → x = 0 := by
-    intro x hx
-    have h0 : (reindexVectorEquiv (K := K) e).symm x = 0 := by
-      apply hQ₀.1
-      intro y
-      have h := hx (reindexVectorEquiv e y)
-      rwa [hpol, LinearEquiv.symm_apply_apply, ← polarBilin_apply_apply] at h
-    exact ((reindexVectorEquiv (K := K) e).symm.map_eq_zero_iff).mp h0
-  refine ⟨fun x hx => hsep x fun y => ?_, fun x hx => hsep x fun y => ?_⟩
-  · rw [← polarBilin_apply_apply]
-    exact hx y
-  · rw [polar_comm, ← polarBilin_apply_apply]
-    exact hx y
 
 private theorem otc_card_le_pair_of_charSum {K : Type} [Field K] [Finite K] [CharP K 2]
     {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
@@ -362,14 +317,14 @@ theorem orthTorusConj_of_tauMemOmega (hτ : OrthTauMemOmega) : OrthTorusConj := 
   have hneA : ∃ b ∈ A, b ≠ 1 :=
     otc_exists_ne_one_of_hmax t δ Q (congrArg LargeEvenOmega hQcoe) hK ht hτ A hmax
   have hEsc : ∀ g : ↥(orthDerived Q), (∀ z ∈ E, g * z = z * g) → g ^ 3 = 1 → g ∈ E :=
-    CFSG.StandardType.selfCent_map_mulEquiv eΩ hmax
+    selfCent_map_mulEquiv eΩ hmax
   have hneE : ∃ b ∈ E, b ≠ 1 := by
     obtain ⟨b, hb, hb1⟩ := hneA
     exact ⟨eΩ b, ⟨b, hb, rfl⟩, fun h => hb1 (eΩ.injective (by simpa using h))⟩
   obtain ⟨hlinΩ, hlinpow, hlincomm, hlinmax, hlinne⟩ :=
     CFSG.StandardType.map_subtype_hyps E hEelem hneE hEsc
   obtain ⟨r, τ, F, hτF, hdimF, hdimVle, hτinj, hτrange, hperm, hdinv, hnorm, hcharAlt⟩ :=
-    OrthTorus.exists_torus_frame_full (p := 3) (hp2 := by norm_num)
+    OrthTorus.exists_torus_frame_aux (p := 3) (hp2 := by norm_num)
       (hpq := Or.inr (by norm_num [hK]))
       (hQ := nondegenerate_planeQForm (K := K) (t := t) (δ := δ))
       (hT := exists_totallySingular_planeQForm (K := K) (t := t) (δ := δ) (by exact ht))
@@ -521,7 +476,7 @@ theorem orthTorusConj_of_tauMemOmega (hτ : OrthTauMemOmega) : OrthTorusConj := 
       _ ≤ 3 ^ t := hFΩle
       _ = Nat.card Eψ := hEψcard.symm
   have hQ'nd : (QuadraticMap.polarBilin Q').Nondegenerate :=
-    otc_nondegenerate_reindexQuadraticForm e hQnd
+    OddTranspositions.PartFour.nondegenerate_reindexQuadraticForm e hQnd
   have hT' : ∃ S : Submodule K (Fin ((t + δ.val) + (t + δ.val)) → K),
       Module.finrank K S = 3 ∧ ∀ v ∈ S, Q' v = 0 := by
     obtain ⟨S, hSdim, hSsing⟩ := hTsing

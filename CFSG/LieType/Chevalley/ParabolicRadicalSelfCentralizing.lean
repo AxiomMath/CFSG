@@ -214,11 +214,6 @@ theorem exists_mul_torus_of_centralizes
     (mul_mem (mul_mem hnP hgP) (inv_mem hnP)) hg'C
   exact ⟨q, hq, t, ht, by simp [eq_one_of_conj_mem_borelGroup hq ht hv hwJ hwJΦ hg'B]⟩
 
-theorem rootChar_single (l : Fin τ.rank → Kˣ) (i : Fin τ.rank) :
-    rootChar l (Pi.single i 1) = l i := by
-  have := rootChar_nsmul_single l i 1
-  rwa [one_smul, pow_one] at this
-
 theorem torus_eq_one_of_centralizes
     {J : Set (Fin τ.rank)} (hJ : J ≠ Set.univ)
     {q t : ModGL τ K} (hq : q ∈ parabolicRadical τ K J) (ht : t ∈ torusGroup τ K)
@@ -273,7 +268,7 @@ theorem torus_eq_one_of_centralizes
   have hl : l = 1 := funext fun i => by
     have h1 : φ (Pi.single i 1) = 0 := hle (Submodule.mem_top (x := Pi.single i 1))
     change Additive.ofMul (rootChar l (Pi.single i 1)) = 0 at h1
-    rw [rootChar_single] at h1
+    rw [RankThree.PartOne.KE.CTTorus.rootChar_single] at h1
     exact h1
   rw [hl, rootDiagUnit_one]
 
@@ -303,3 +298,27 @@ theorem Chevalley_proper_parabolic_root_radical_self_centralizing
     exact this
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE
+open CFSG.LieType.Steinberg
+open scoped MatrixGroups
+variable {Fld : Type} [Field Fld]
+
+public theorem hmbMat_sl2Lower_eq_componentInitial (c : Fld) :
+    sl2Lower (k := Fld) c = CFSG.LocalAnalysis.ComponentInitial.sl2Lower Fld c :=
+  Subtype.ext rfl
+
+end CFSG.ClassicalInvolution.Phan.PhanE
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE
+open CFSG.LieType.Steinberg
+open scoped MatrixGroups
+variable {Fld : Type} [Field Fld]
+
+public theorem hmbMat_sl2Upper_eq_componentInitial (c : Fld) :
+    sl2Upper (k := Fld) c = CFSG.LocalAnalysis.ComponentInitial.sl2Upper Fld c :=
+  Subtype.ext rfl
+
+end CFSG.ClassicalInvolution.Phan.PhanE

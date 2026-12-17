@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W16PIrrTrans
 public import CFSG.LocalAnalysis.WeakClosure81.ThirteenTwo
 public import CFSG.LocalAnalysis.WeakClosure81.SevenNineDefs
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -222,7 +223,7 @@ theorem eq_bot_or_eq_of_hyp711 (hTim : TimmesfeldTIRootInput) (h : Assumption131
             have hconjS : conjSubgroup S (m : VG G) = S :=
               conjSubgroup_eq_iff_mem_normalizer.mpr hmNS
             have hconj_bar : conjSubgroup (barSub K φ S) (φ m) = barSub K φ S := by
-              have h1 := barSub_conjSubgroup (K := K) φ S m
+              have h1 := DichCfg.w16q_barSub_conjSubgroup (K := K) φ S m
               rw [hconjS] at h1
               exact h1.symm
             have hconj_inv : conjSubgroup (barSub K φ S) ((φ m)⁻¹) = barSub K φ S := by

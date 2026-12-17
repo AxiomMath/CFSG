@@ -10,8 +10,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T171Sh
 open CFSG.ComponentClassification.PerfectAutomorphisms
   (centerQuotientHom onCenterQuotient_apply_mk)
 open CFSG.Yardstones.Md0ec50421ce4
-open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived mem_innAutDerived_congr inner
-  congr_mem_inner_iff)
+open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived mem_innAutDerived_congr inner)
 
 theorem indAut_mem_innAutDerived_iff_centerQuotientHom {Γ : Type} [Group Γ] [Finite Γ]
     {p : ℕ} (hp : p.Prime) {J : Subgroup Γ} (hq : CFSG.Open.IsQuasisimple ↥J)
@@ -171,7 +170,7 @@ theorem indAut_mem_inner_iff_centerQuotientHom {Γ : Type} [Group Γ] [Finite Γ
     simp only [inv_inv]
   have hinner_iff : MulAut.congr e.symm (MI.indAut p J y hN) ∈
       inner (↥J ⧸ Subgroup.center ↥J) ↔ MI.indAut p J y hN ∈ inner (PSimple p J) :=
-    congr_mem_inner_iff e.symm (MI.indAut p J y hN)
+    HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e.symm (MI.indAut p J y hN)
   rw [← hinner_iff, hkey]
   exact inv_mem_iff
 

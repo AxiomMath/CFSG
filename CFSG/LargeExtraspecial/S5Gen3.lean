@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -45,32 +46,6 @@ namespace CFSG.LargeExtraspecial.S5
 open Subgroup
 
 variable {X : Type*} [Group X]
-
-theorem mul_injective_of_inf_eq_bot {A B : Subgroup X} (h : A ⊓ B = ⊥) :
-    Function.Injective fun p : A × B => (p.1 : X) * p.2 := by
-  rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-  simp only at hab
-  have hm : (a' : X)⁻¹ * a = b' * (b : X)⁻¹ := by
-    calc (a' : X)⁻¹ * a = (a' : X)⁻¹ * (a * b) * (b : X)⁻¹ := by group
-      _ = (a' : X)⁻¹ * (a' * b') * (b : X)⁻¹ := by rw [hab]
-      _ = b' * (b : X)⁻¹ := by group
-  have h1 : (a' : X)⁻¹ * a ∈ A ⊓ B :=
-    Subgroup.mem_inf.mpr ⟨mul_mem (inv_mem a'.2) a.2, hm ▸ mul_mem b'.2 (inv_mem b.2)⟩
-  rw [h, mem_bot] at h1
-  have ha : (a : X) = a' := by
-    calc (a : X) = a' * ((a' : X)⁻¹ * a) := by group
-      _ = a' := by rw [h1, mul_one]
-  have hb : (b : X) = b' := by
-    rw [ha] at hab
-    exact mul_left_cancel hab
-  exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
-
-theorem card_mul_card_le_of_inf_eq_bot {A B C : Subgroup X} [Finite C] (hA : A ≤ C) (hB : B ≤ C)
-    (h : A ⊓ B = ⊥) : Nat.card A * Nat.card B ≤ Nat.card C := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun p : A × B => (⟨p.1 * p.2, mul_mem (hA p.1.2) (hB p.2.2)⟩ : C)) fun p q hpq => ?_
-  exact mul_injective_of_inf_eq_bot h (congrArg Subtype.val hpq)
 
 theorem exists_mul_of_card_le {A B C : Subgroup X} [Finite C] (hA : A ≤ C) (hB : B ≤ C)
     (h : A ⊓ B = ⊥) (hcard : Nat.card C ≤ Nat.card A * Nat.card B) {c : X} (hc : c ∈ C) :
@@ -81,14 +56,5 @@ theorem exists_mul_of_card_le {A B C : Subgroup X} [Finite C] (hA : A ≤ C) (hB
   have hbij := hinj.bijective_of_nat_card_le (by rw [Nat.card_prod]; exact hcard)
   obtain ⟨⟨a, b⟩, hab⟩ := hbij.2 ⟨c, hc⟩
   exact ⟨a, a.2, b, b.2, (congrArg Subtype.val hab).symm⟩
-
-theorem mem_map_conj_iff {A : Subgroup X} {c y : X} :
-    y ∈ A.map (MulAut.conj c).toMonoidHom ↔ c⁻¹ * y * c ∈ A := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [mul_assoc] using hx
-  · intro hy
-    refine ⟨c⁻¹ * y * c, hy, ?_⟩
-    simp [mul_assoc]
 
 end CFSG.LargeExtraspecial.S5

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialClosuresLayer
 public import CFSG.LocalAnalysis.SteinbergSFRankOneSelectorSmall
 import CFSG.LocalAnalysis.EvenBN.TwoF4.BenderOutcomesExclusions
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,15 +16,6 @@ namespace BothTrivialLayer
 open Subgroup CFSG.Blueprint
 open CFSG.LocalAnalysis.SymplecticFourStandard.RankOneSelector
 
-theorem comm_of_mul_self {D : Type*} [Group D] {E : Subgroup D} (hE : ∀ x ∈ E, x * x = 1) :
-    ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := by
-  intro x hx y hy
-  have hxy := hE _ (mul_mem hx hy)
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hE x hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hE y hy)
-  calc x * y = (y⁻¹ * x⁻¹) := by rw [← mul_inv_rev, inv_eq_of_mul_eq_one_right hxy]
-    _ = y * x := by rw [hx', hy']
-
 theorem smallSurvivorsNoElementary :
     SmallSurvivorsNoElementary := by
   have hclass : ∀ {D : Type} [Group D] {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {d p f : ℕ},
@@ -31,7 +25,7 @@ theorem smallSurvivorsNoElementary :
     · exact h
     all_goals exact absurd h0 hd
   refine ⟨fun D _ _ hD E hE => ?_, fun D _ hD E hE => ?_⟩
-  · have hc := comm_of_mul_self hE
+  · have hc := comm_of_sq_one hE
     have hP : IsPGroup 2 E := isPGroup_of_mul_self hE
     rcases hD with h | h | h | h | h | h
     · have := card_le_of_J1 h hP

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphTorusEmbed
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueStep3Transfer
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainPieceTables
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -72,7 +73,7 @@ theorem exists_exact6_X {t : G} {f : ℕ} (hw : F4Work L K t f) (hf : 2 ≤ f)
       (linTorusA (lin6Torus F) ⊤).map Φ' = leviTorusG e {1, 2} ⊓ neighbourLeviG e .X ∧
       (linTorusM2 (lin6Torus F) ⊤).map Φ' = leviTorusG e {1} ⊓ neighbourLeviG e .X ∧
       (linTorusM3 (lin6Torus F) ⊤).map Φ' = leviTorusG e {2} ⊓ neighbourLeviG e .X := by
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow hF
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   obtain ⟨ε⟩ := graphTorus_nonempty_ringEquiv hF hw.card_eq
   obtain ⟨Φ₁, hr₁, hk₁, hc₁⟩ := exists_graphCover6_X hw hf e hX hF Φ hE hker
   have hD : perfectCore (Φ₁.range ⊓ centralizer ({t} : Set G)) = neighbourLeviG e .X := by
@@ -90,7 +91,7 @@ theorem exists_exact7_X {t : G} {f : ℕ} (hw : F4Work L K t f) (hf : 2 ≤ f)
       (linTorusA (lin7Torus F) ⊤).map Φ' = leviTorusG e {1, 2} ⊓ neighbourLeviG e .X ∧
       (linTorusM2 (lin7Torus F) ⊤).map Φ' = leviTorusG e {1} ⊓ neighbourLeviG e .X ∧
       (linTorusM3 (lin7Torus F) ⊤).map Φ' = leviTorusG e {2} ⊓ neighbourLeviG e .X := by
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow hF
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow hF
   obtain ⟨ε⟩ := graphTorus_nonempty_ringEquiv hF hw.card_eq
   obtain ⟨Φ₁, hr₁, hk₁, hc₁⟩ := exists_graphCover7_X hw hf e hX hF Φ hE hker
   have hD : perfectCore (Φ₁.range ⊓ centralizer ({t} : Set G)) = neighbourLeviG e .X := by
@@ -101,7 +102,7 @@ theorem exists_exact7_X {t : G} {f : ℕ} (hw : F4Work L K t f) (hf : 2 ≤ f)
 
 theorem linearGraphTorusExactInput_holds : LinearGraphTorusExactInput := by
   intro G _ _ L K _ _ _ e t f hw hf N hN
-  have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := charTwo_of_natCard_eq_two_pow hw.card_eq
   cases N with
   | X =>
     exact ⟨fun hk F _ _ hF Φ hE hker => exists_exact6_X hw hf e hk hF Φ hE hker,

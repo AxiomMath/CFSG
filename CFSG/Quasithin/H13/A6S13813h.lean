@@ -66,7 +66,7 @@ theorem false_of_key (h13314 : Stmt13_3_14)
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hu₀U) (Subgroup.mem_sup_right h1)
   have h1 : mIdx (F8.Uγ S.V3 H (g : G)) (F8.Dγ S.V3 (fsuV1 T V) H (g : G)) = 1 := by
     have hU2 : IsPGroup 2 ↥(F8.Uγ S.V3 H (g : G)) :=
-      isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
+      LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
     have hidx := HypF98.relIndex_eq_two_pow_mIdx
       (Y := F8.Dγ S.V3 (fsuV1 T V) H (g : G)) hU2
     have hdvd : ((F8.Dγ S.V3 (fsuV1 T V) H (g : G)).subgroupOf

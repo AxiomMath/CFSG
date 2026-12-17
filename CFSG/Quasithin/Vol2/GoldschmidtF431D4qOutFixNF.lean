@@ -75,25 +75,6 @@ section Normalizer
 
 variable {C : Type} [Group C]
 
-theorem conj_mem_autStab_iff (P : Subgroup C) (y : C) :
-    (MulAut.conj y : MulAut C) ∈ autStab P ↔ y ∈ Subgroup.normalizer (P : Set C) := by
-  rw [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    simpa [MulAut.conj_apply] using h x
-  · intro h x
-    simpa [MulAut.conj_apply] using h x
-
-theorem normalizer_eq_of_isCoatom [IsSimpleGroup C] {P : Subgroup C} (hP : IsCoatom P)
-    (hbot : P ≠ ⊥) : Subgroup.normalizer (P : Set C) = P := by
-  rcases hP.le_iff.1 (Subgroup.le_normalizer (H := P)) with h | h
-  · exfalso
-    have hn : P.Normal := Subgroup.normalizer_eq_top_iff.1 h
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal P with h' | h'
-    · exact hbot h'
-    · exact hP.1 h'
-  · exact h
-
 end Normalizer
 
 end CFSG.Quasithin.H13.F431.D4q.Out

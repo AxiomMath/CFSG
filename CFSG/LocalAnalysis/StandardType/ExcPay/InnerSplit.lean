@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,15 +18,6 @@ private lemma excPayS_mul_comm_of_conj_eq {G : Type} [Group G] {x x' y : G}
       _ = (x⁻¹ * x') * y * (x⁻¹ * x')⁻¹ := by group
   calc y * (x⁻¹ * x') = ((x⁻¹ * x') * y * (x⁻¹ * x')⁻¹) * (x⁻¹ * x') := by rw [← hz]
     _ = (x⁻¹ * x') * y := by group
-
-private lemma excPayS_eq_of_forall_conj_eq {G : Type} [Group G] {X : Subgroup G}
-    (hZ : Subgroup.center ↥X = ⊥) {x x' : G} (hx : x ∈ X) (hx' : x' ∈ X)
-    (h : ∀ y ∈ X, x * y * x⁻¹ = x' * y * x'⁻¹) : x = x' := by
-  have hmem : (⟨x⁻¹ * x', X.mul_mem (X.inv_mem hx) hx'⟩ : ↥X) ∈ Subgroup.center ↥X :=
-    Subgroup.mem_center_iff.mpr fun w => Subtype.ext (excPayS_mul_comm_of_conj_eq (h w w.2))
-  have hone : (⟨x⁻¹ * x', X.mul_mem (X.inv_mem hx) hx'⟩ : ↥X) = 1 :=
-    Subgroup.mem_bot.mp (hZ ▸ hmem)
-  exact inv_mul_eq_one.mp (by simpa using congrArg Subtype.val hone)
 
 private lemma excPayS_conj_mem {G : Type} [Group G] {Bs X : Subgroup G}
     (hinn : ∀ b ∈ Bs, ∃ x ∈ X, ∀ y ∈ X, b * y * b⁻¹ = x * y * x⁻¹)
@@ -52,22 +45,6 @@ private lemma excPayS_conj_conj_eq {G : Type} [Group G] {Bs X : Subgroup G}
     _ = b * y * b⁻¹ := by rw [hb'conj]
     _ = x * y * x⁻¹ := (hx y hy).symm
 
-private lemma excPayS_conj_pow_eq {G : Type} [Group G] {X : Subgroup G} {b x : G}
-    (hxX : x ∈ X) (hx : ∀ y ∈ X, x * y * x⁻¹ = b * y * b⁻¹) (n : ℕ) :
-    ∀ y ∈ X, x ^ n * y * (x ^ n)⁻¹ = b ^ n * y * (b ^ n)⁻¹ := by
-  induction n with
-  | zero => intro y _; simp
-  | succ n ih =>
-    intro y hy
-    have hby : b ^ n * y * (b ^ n)⁻¹ ∈ X := by
-      rw [← ih y hy]
-      exact X.mul_mem (X.mul_mem (X.pow_mem hxX n) hy) (X.inv_mem (X.pow_mem hxX n))
-    calc x ^ (n + 1) * y * (x ^ (n + 1))⁻¹
-        = x * (x ^ n * y * (x ^ n)⁻¹) * x⁻¹ := by rw [pow_succ', mul_inv_rev]; group
-      _ = x * (b ^ n * y * (b ^ n)⁻¹) * x⁻¹ := by rw [ih y hy]
-      _ = b * (b ^ n * y * (b ^ n)⁻¹) * b⁻¹ := hx _ hby
-      _ = b ^ (n + 1) * y * (b ^ (n + 1))⁻¹ := by rw [pow_succ', mul_inv_rev]; group
-
 private lemma excPayI_key_of_center_bot {G : Type} [Group G] {p : ℕ} {Bs X : Subgroup G}
     (hBs : IsElemAbelian p Bs)
     (hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs)
@@ -87,11 +64,11 @@ private lemma excPayI_key_of_center_bot {G : Type} [Group G] {p : ℕ} {Bs X : S
     have hx'inX : b' * x * b'⁻¹ ∈ X := hconj b' hb' x hxX
     have hsame : ∀ y ∈ X, x * y * x⁻¹ = (b' * x * b'⁻¹) * y * (b' * x * b'⁻¹)⁻¹ :=
       fun y hy => (excPayS_conj_conj_eq hcomm hconj hb hb' hxX hxconj' y hy).symm
-    have heq : x = b' * x * b'⁻¹ := excPayS_eq_of_forall_conj_eq hZ hxX hx'inX hsame
+    have heq : x = b' * x * b'⁻¹ := eq_of_act_eq hZ hxX hx'inX hsame
     calc b' * x = (b' * x * b'⁻¹) * b' := by group
       _ = x * b' := by rw [← heq]
   have hxpow : x ^ p = 1 := by
-    refine excPayS_eq_of_forall_conj_eq hZ (X.pow_mem hxX p) X.one_mem ?_
+    refine eq_of_act_eq hZ (X.pow_mem hxX p) X.one_mem ?_
     intro y hy
     simpa [hBs.2 b hb] using excPayS_conj_pow_eq hxX hxconj' p y hy
   have hxBs : x ∈ Bs := hSC x hxcent hxpow

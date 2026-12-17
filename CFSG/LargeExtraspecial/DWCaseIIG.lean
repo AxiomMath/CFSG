@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.DWCaseIIGBasic
 public import CFSG.LargeExtraspecial.DWTransCaseI
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -86,7 +87,7 @@ theorem span_good_eq_top {g₀ : G} (hgA : g₀ * S.z * g₀⁻¹ ∈ A) (hne : 
     by_contra! h
     exact hf0 (LinearMap.ext h)
   have hy1 : f y = 1 := by
-    rcases zmod_two_eq_zero_or_one (f y) with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (f y) with h | h
     · exact absurd h hy
     · exact h
   have h2 := hρ y

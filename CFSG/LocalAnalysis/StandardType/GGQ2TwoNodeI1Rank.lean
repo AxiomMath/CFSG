@@ -48,7 +48,7 @@ theorem ggQ2_card_bstar_le_of_I1_twA
     GGDichotomy.le_normalizer_stdSub
       (fun a ha b hb => congrArg Subtype.val
         (hcfg.tableB_facts.2.1.1.is_comm.comm (⟨a, ha⟩ : ↥Bs) ⟨b, hb⟩))
-      hcfg.2.1.1 hcfg.2.2.1 (GGDichotomy.le_normalizer_of_innerDiagOn hIDA.1)
+      hcfg.2.1.1 hcfg.2.2.1 (ggInnerDiagOn_le_normalizer hIDA.1)
   have hpd' : p ∣ rJ + 2 + 1 := by simpa only [Nat.add_assoc] using hpd
   have hJLab : GGHasLabel ⟨.twA, rJ + 2 - 2, nX⟩ (J ⧸ Subgroup.center J) := by
     simpa only [Nat.add_sub_cancel] using hhasJ

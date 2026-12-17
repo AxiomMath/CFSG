@@ -16,7 +16,6 @@ public import CFSG.Dihedral.DihedralFusionPrefixes
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
 public import CFSG.GH74.GLS.Bg.Statements
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.SmallRanks.AltM11
 public import CFSG.Goldschmidt.Basic
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec5Statements
@@ -54,9 +53,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Aut
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure312
@@ -69,9 +66,7 @@ public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.C124Offender
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C2PushH129
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -126,7 +121,6 @@ public import CFSG.RankThree.PartOne.KFOUT3.KtyWCtx
 public import CFSG.RankThree.PartOne.S12.InputsKF2
 public import CFSG.RankThree.PartOne.S12.Sec1322Inputs
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Schreier.J4SThree
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremB
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremC
@@ -134,9 +128,21 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
-public import Certificates.Certificate1
-public import Certificates.Certificate2
-public import Certificates.Certificate8026Base
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Data.Matrix.Block
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Tactic
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_4
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -195,41 +201,6 @@ private def bmdualm_scalarAction (n f : ℕ)
     (s : Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f)) * e = c • e ∧
     (s : Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f)) * bmdualmestar n f e =
       c⁻¹ • bmdualmestar n f e
-
-private theorem bmdualm_formAdj_zero {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (σ : F →+* F) (G : Matrix ι ι F) : formAdj σ G 0 = 0 := by
-  unfold formAdj
-  rw [Matrix.map_zero σ (map_zero σ), Matrix.transpose_zero, Matrix.mul_zero, Matrix.zero_mul]
-
-private lemma bmdualm_adjoin_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ a ∈ Algebra.adjoin F (Units.val '' S), ∀ b ∈ Algebra.adjoin F (Units.val '' S),
-      Commute a b := by
-  intro a ha b hb
-  have hgen : (Units.val '' S : Set (Matrix ι ι F)) ⊆
-      (Subalgebra.centralizer F (Units.val '' S) : Set (Matrix ι ι F)) := by
-    rintro x ⟨s, hs, rfl⟩
-    refine (Subalgebra.mem_centralizer_iff F).mpr ?_
-    intro y hy
-    rcases hy with ⟨s', hs', rfl⟩
-    have h := congrArg (fun u : GL ι F => (u : Matrix ι ι F)) (hS s' hs' s hs).eq
-    simpa [Units.val_mul] using h
-  have hA : Algebra.adjoin F (Units.val '' S) ≤ Subalgebra.centralizer F (Units.val '' S) :=
-    Algebra.adjoin_le hgen
-  have ha' : a ∈ Subalgebra.centralizer F (Units.val '' S) := hA ha
-  have hgen2 : (Units.val '' S : Set (Matrix ι ι F)) ⊆
-      (Subalgebra.centralizer F ({a} : Set (Matrix ι ι F)) : Set (Matrix ι ι F)) := by
-    rintro x ⟨s, hs, rfl⟩
-    refine (Subalgebra.mem_centralizer_iff F).mpr ?_
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    have h := (Subalgebra.mem_centralizer_iff F).mp ha' (s : Matrix ι ι F) ⟨s, hs, rfl⟩
-    exact h.symm
-  have hA2 : Algebra.adjoin F (Units.val '' S) ≤
-      Subalgebra.centralizer F ({a} : Set (Matrix ι ι F)) := Algebra.adjoin_le hgen2
-  have hb' : b ∈ Subalgebra.centralizer F ({a} : Set (Matrix ι ι F)) := hA2 hb
-  exact (Subalgebra.mem_centralizer_iff F).mp hb' a (Set.mem_singleton a)
 
 private theorem bmdualm_blockDegree_eq_one
     (n f : ℕ) (S : Set (GL (bmdualmι n) (GaloisField 2 f)))
@@ -315,36 +286,6 @@ private theorem bmdualm_spinMatrix_isometry (n f : ℕ)
       Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f)) v) = bmdualmQ n f v := by
   exact Spin.spinMatrix_mem (bmdualmQ n f) x v
 
-private lemma bmdualm_polar_eq_dot {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) (x y : ι → F) :
-    QuadraticMap.polar Q x y =
-      dotProduct x ((LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)).mulVec y) := by
-  have h1 : (LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q)) =
-      LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q) := rfl
-  rw [h1]
-  rw [← Matrix.toBilin'_apply' (LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Q)) x y,
-    Matrix.toBilin'_toMatrix', QuadraticMap.polarBilin_apply_apply]
-
-private lemma bmdualm_isometry_of_quad {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    (Q : QuadraticForm F (ι → F)) (M : Matrix ι ι F)
-    (hM : ∀ x : ι → F, Q (M.mulVec x) = Q x) :
-    M.transpose * LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) * M =
-      LinearMap.toMatrix₂' F (QuadraticMap.polarBilin Q) := by
-  have hpol : ∀ x y, QuadraticMap.polar Q (M.mulVec x) (M.mulVec y) =
-      QuadraticMap.polar Q x y := by
-    intro x y
-    rw [QuadraticMap.polar, QuadraticMap.polar, ← Matrix.mulVec_add, hM (x + y), hM x, hM y]
-  apply (LinearEquiv.injective Matrix.toBilin')
-  apply LinearMap.ext
-  intro x
-  apply LinearMap.ext
-  intro y
-  rw [Matrix.toBilin'_apply', Matrix.toBilin'_apply']
-  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
-    Matrix.vecMul_transpose, ← bmdualm_polar_eq_dot Q (M.mulVec x) (M.mulVec y),
-    ← bmdualm_polar_eq_dot Q x y]
-  exact hpol x y
-
 private theorem bmdualm_statedSpin_isometry (n f : ℕ)
     (S : Set (GL (bmdualmι n) (GaloisField 2 f)))
     (hSU : ∀ s ∈ S, s ∈ (bmdualmJ n f).range) :
@@ -358,7 +299,7 @@ private theorem bmdualm_statedSpin_isometry (n f : ℕ)
         ((bmdualmJ n f x : GL (bmdualmι n) (GaloisField 2 f)) :
           Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f)) v) =
         bmdualmQ n f v := bmdualm_spinMatrix_isometry n f x
-  simpa [Matrix.map_id] using bmdualm_isometry_of_quad (bmdualmQ n f)
+  simpa [Matrix.map_id] using TableC.og_isometry_of_quad (bmdualmQ n f)
     ((bmdualmJ n f x : GL (bmdualmι n) (GaloisField 2 f)) :
       Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f)) hQ
 
@@ -379,7 +320,7 @@ private theorem bmdualm_dualPair_data
       from rfl, Matrix.map_id]
     exact bmdualm_G_symmetric n f
   have hSU' := bmdualm_statedSpin_isometry n f S hSU
-  obtain ⟨horth1, horth2⟩ := Geo.mul_formAdj_eq_zero_of_dualPair (RingHom.id (GaloisField 2 f))
+  obtain ⟨horth1, horth2⟩ := Geo.gDP_mul_formAdj_eq_zero (RingHom.id (GaloisField 2 f))
     (fun x => rfl) hG hGh hSU' hS he hpair
   have hstar_idem : IsIdempotentElem (bmdualmestar n f e) := by
     show bmdualmestar n f e * bmdualmestar n f e = bmdualmestar n f e
@@ -393,13 +334,13 @@ private theorem bmdualm_dualPair_data
             (bmdualmestar n f e) :=
             (Geo.formAdj_formAdj (RingHom.id (GaloisField 2 f)) (fun x => rfl) hG hGh e).symm
         _ = formAdj (RingHom.id (GaloisField 2 f)) (bmdualmG n f) 0 := by rw [h0]
-        _ = 0 := bmdualm_formAdj_zero (RingHom.id (GaloisField 2 f)) (bmdualmG n f)
+        _ = 0 := Geo.gDP_formAdj_zero (RingHom.id (GaloisField 2 f)) (bmdualmG n f)
     exact he.2.2.1 he0
   have hprim : ∀ e' ∈ bmdualmA n f S, IsIdempotentElem e' →
       e' * bmdualmestar n f e = e' → e' = 0 ∨ e' = bmdualmestar n f e := by
     intro e' he'A he'idem he'e
     have he'e' : bmdualmestar n f e * e' = e' := by
-      rw [← (bmdualm_adjoin_comm hS e' he'A (bmdualmestar n f e) hstarA).eq, he'e]
+      rw [← (adjoin_comm hS e' he'A (bmdualmestar n f e) hstarA).eq, he'e]
     have hformA : formAdj (RingHom.id (GaloisField 2 f)) (bmdualmG n f) e' ∈
         bmdualmA n f S :=
       Geo.formAdj_mem_adjoin (RingHom.id (GaloisField 2 f)) hG hSU' he'A
@@ -420,7 +361,7 @@ private theorem bmdualm_dualPair_data
     · left
       have h := congrArg (formAdj (RingHom.id (GaloisField 2 f)) (bmdualmG n f)) h0
       rw [Geo.formAdj_formAdj (RingHom.id (GaloisField 2 f)) (fun x => rfl) hG hGh e'] at h
-      rw [h, bmdualm_formAdj_zero (RingHom.id (GaloisField 2 f)) (bmdualmG n f)]
+      rw [h, Geo.gDP_formAdj_zero (RingHom.id (GaloisField 2 f)) (bmdualmG n f)]
     · right
       have h := congrArg (formAdj (RingHom.id (GaloisField 2 f)) (bmdualmG n f)) heq
       rwa [Geo.formAdj_formAdj (RingHom.id (GaloisField 2 f)) (fun x => rfl) hG hGh e'] at h
@@ -963,12 +904,6 @@ private theorem bmdualm_exists_basis_range_e_span
     · exact hrepr
   · rfl
 
-private theorem bmdualm_finrank_range_mulVecLin_eq_rank (f : ℕ) {ι : Type*} [Fintype ι]
-    (M : Matrix ι ι (GaloisField 2 f)) :
-    M.rank = Module.finrank (GaloisField 2 f) (LinearMap.range (Matrix.mulVecLin M)) := by
-  rw [← Matrix.rank_transpose M, Matrix.rank_eq_finrank_span_row (Matrix.transpose M),
-    Matrix.row_transpose, ← Matrix.range_mulVecLin M]
-
 private theorem bmdualm_estar_eq_conj_transpose (n f : ℕ)
     (e : Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f)) :
     bmdualmestar n f e = (bmdualmG n f)⁻¹ * Matrix.transpose e * bmdualmG n f := by
@@ -991,8 +926,8 @@ private theorem bmdualm_estar_range_finrank (n f : ℕ)
     Module.finrank (GaloisField 2 f)
         (LinearMap.range (Matrix.mulVecLin (bmdualmestar n f e))) =
       Module.finrank (GaloisField 2 f) (LinearMap.range (Matrix.mulVecLin e)) := by
-  rw [← bmdualm_finrank_range_mulVecLin_eq_rank f (bmdualmestar n f e),
-      ← bmdualm_finrank_range_mulVecLin_eq_rank f e, bmdualm_rank_estar_eq_rank]
+  rw [← bmDPS_finrank_range_mulVecLin_eq_rank f (bmdualmestar n f e),
+      ← bmDPS_finrank_range_mulVecLin_eq_rank f e, bmdualm_rank_estar_eq_rank]
 
 private theorem bmdualm_dual_bases_ws_span (n f r : ℕ)
     {e : Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f)}
@@ -1209,13 +1144,6 @@ private theorem bmdualm_adapted_basis_e_span
     ← bmdualm_range_eps_eq_sup n f S he horth horth'
       hestar]
   exact ⟨x, rfl⟩
-
-private theorem bmdualm_dot_mulVec_conj {m n : Type*} [Fintype m] [Fintype n] {F : Type}
-    [CommSemiring F] (M : Matrix m n F) (B : Matrix m m F) (a b : n → F) :
-    dotProduct (Matrix.mulVec M a) (Matrix.mulVec B (Matrix.mulVec M b)) =
-      dotProduct a (Matrix.mulVec (Matrix.transpose M * B * M) b) := by
-  rw [Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_mulVec,
-    ← Matrix.mul_assoc, ← Matrix.dotProduct_mulVec]
 
 private noncomputable def bmdualm_J12 (f R r' : ℕ) (lam : GaloisField 2 f) :
     Matrix (Fin (R + 1)) (Fin (R + 1) ⊕ Fin r') (GaloisField 2 f) :=
@@ -1544,7 +1472,7 @@ private theorem bmdualm_witt (n f r s : ℕ) (hn : 4 ≤ n) (hrs : r + s = n) (h
     have hPeG' : (Matrix.transpose Pe * bmdualmG n f * Pe) c d =
         QuadraticMap.polar (bmdualmQ n f) (Matrix.mulVec Pe (Pi.single c 1))
           (Matrix.mulVec Pe (Pi.single d 1)) := by
-      rw [bmdualm_polar_eq_dot, bmdualm_dot_mulVec_conj]
+      rw [nbrpom_polar_eq_dot, bmdual_dot_mulVec_conj]
       simp [Matrix.col_apply, dotProduct, Pi.single_apply]
     rw [bmdualm_polar_eidx, ← hPeG', hPeG]
   have ha : bmdualmQ n f (Pi.single (Sum.inr (Sum.inr 0)) 1) ≠ 0 := by
@@ -1818,36 +1746,6 @@ private theorem bmdualm_blockMat_mulVec
   rcases i with k | (k | k) <;>
     simp [bmdualm_blockMat, Matrix.fromBlocks, Matrix.mulVec, dotProduct, Fintype.sum_sum_type,
       Sum.elim_inl, Sum.elim_inr, Matrix.one_apply, Finset.sum_ite_eq]
-
-private theorem bmdualm_reindex_mulVec {m n : Type*} [Fintype m] [Fintype n] {F : Type}
-    [Semiring F] (e : m ≃ n) (A : Matrix m m F) (v : n → F) :
-    Matrix.mulVec (Matrix.reindex e e A) v = (Matrix.mulVec A (v ∘ e)) ∘ e.symm := by
-  funext i
-  show (∑ j : n, A (e.symm i) (e.symm j) * v j) =
-    ∑ k : m, A (e.symm i) k * v (e k)
-  have h := (Equiv.sum_comp e (fun j : n => A (e.symm i) (e.symm j) * v j)).symm
-  simpa using h
-
-private theorem bmdualm_quadPlus_sl_isometry (m f : ℕ)
-    (x : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f))
-    (c d : Fin m → GaloisField 2 f) :
-    Spin.quadPlus m (GaloisField 2 f)
-      (Sum.elim (Matrix.mulVec (x : Matrix (Fin m) (Fin m) (GaloisField 2 f)) c)
-        (Matrix.mulVec (Matrix.transpose
-          ((x⁻¹ : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f)) :
-            Matrix (Fin m) (Fin m) (GaloisField 2 f))) d)) =
-      Spin.quadPlus m (GaloisField 2 f) (Sum.elim c d) := by
-  have hmul : Matrix.transpose ((x : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f)) :
-        Matrix (Fin m) (Fin m) (GaloisField 2 f)) *
-      Matrix.transpose ((x⁻¹ : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f)) :
-        Matrix (Fin m) (Fin m) (GaloisField 2 f)) = 1 := by
-    rw [← Matrix.transpose_mul, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-      Matrix.SpecialLinearGroup.coe_one, Matrix.transpose_one]
-  have hdot : Matrix.mulVec (x : Matrix (Fin m) (Fin m) (GaloisField 2 f)) c ⬝ᵥ
-      Matrix.mulVec (Matrix.transpose ((x⁻¹ : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f)) :
-        Matrix (Fin m) (Fin m) (GaloisField 2 f))) d = c ⬝ᵥ d := by
-    rw [Matrix.dotProduct_mulVec, Matrix.vecMul_mulVec, hmul, Matrix.vecMul_one]
-  simpa only [Spin.quadPlus_apply, Sum.elim_inl, Sum.elim_inr, dotProduct] using hdot
 
 private theorem bmdualm_explicit_hform (n f r s : ℕ) (hrs : r + s = n) (hs : 1 ≤ s) (hr1 : 1 ≤ r) :
     bmdualm_IsFormStandardOne n f (r - 1) (2 * s) (bmdualm_eidxR r s n hrs hs hr1) :=
@@ -2182,8 +2080,8 @@ private theorem bmdualm_explicit_hblock (n f r s : ℕ) (hrs : r + s = n) (hs : 
   have hcomp : (Sum.elim c (Sum.elim d e) ∘ (bmdualm_eidxR r s n hrs hs hr1).symm) ∘
       (bmdualm_eidxR r s n hrs hs hr1) = Sum.elim c (Sum.elim d e) := by
     funext k; simp
-  rw [hw, bmdualm_reindex_mulVec, hcomp, bmdualm_blockMat_mulVec,
-    bmdualm_explicit_hQ_decomp n f r s hrs hs hr1, bmdualm_quadPlus_sl_isometry]
+  rw [hw, bmdual_reindex_mulVec, hcomp, bmdualm_blockMat_mulVec,
+    bmdualm_explicit_hQ_decomp n f r s hrs hs hr1, bmdual_quadPlus_sl_isometry]
   exact (bmdualm_explicit_hQ_decomp n f r s hrs hs hr1 c d e).symm
 
 private def bmdualm_blockIndexR (r s : ℕ) (hr1 : 1 ≤ r) (c : Fin r ⊕ Fin r) :
@@ -2264,7 +2162,7 @@ private theorem bmdualm_explicit_D0_apply (n f r s : ℕ) (hrs : r + s = n) (hs 
       ∑ a, v ((bmdualm_eidxR r s n hrs hs hr1) (Sum.inl a)) •
         Pi.single ((bmdualm_eidxR r s n hrs hs hr1) (Sum.inl a)) 1 := by
   intro v
-  rw [bmdualm_reindex_mulVec]
+  rw [bmdual_reindex_mulVec]
   have hbase : ∀ w : Fin (r - 1 + 1) ⊕ (Fin (r - 1 + 1) ⊕ Fin (2 * s)) → GaloisField 2 f,
       Matrix.mulVec (bmdualm_D0 (r - 1 + 1) (2 * s) (GaloisField 2 f)) w =
         ∑ a, w (Sum.inl a) • Pi.single (Sum.inl a) 1 := by
@@ -2407,7 +2305,7 @@ private theorem bmdualm_explicit_ker_D0 (n f r s : ℕ) (hrs : r + s = n) (hs : 
         (Pi.single ((bmdualm_eidxR r s n hrs hs hr1) (Sum.inr (Sum.inl a))) 1) =
       w ((bmdualm_eidxR r s n hrs hs hr1) (Sum.inl a)) := by
     intro w a
-    rw [bmdualm_polar_eq_dot,
+    rw [nbrpom_polar_eq_dot,
       show (LinearMap.toMatrix₂' (GaloisField 2 f) (QuadraticMap.polarBilin (bmdualmQ n f))) =
         bmdualmG n f from rfl, Matrix.mulVec_single_one, dotProduct]
     simp only [Matrix.col_apply]
@@ -2443,8 +2341,8 @@ private theorem bmdualm_explicit_ker_D0 (n f r s : ℕ) (hrs : r + s = n) (hs : 
     intro x y
     have heps : bmdualmeps n f e = e + bmdualmestar n f e := rfl
     rw [heps, Matrix.add_mulVec, Matrix.add_mulVec, QuadraticMap.polar_add_right,
-      QuadraticMap.polar_add_left, bmdualm_polar_eq_dot, bmdualm_polar_eq_dot,
-      bmdualm_polar_eq_dot, bmdualm_polar_eq_dot, hadj e, hadj (bmdualmestar n f e), hest,
+      QuadraticMap.polar_add_left, nbrpom_polar_eq_dot, nbrpom_polar_eq_dot,
+      nbrpom_polar_eq_dot, nbrpom_polar_eq_dot, hadj e, hadj (bmdualmestar n f e), hest,
       add_comm]
   have hker : ∀ a : Fin (r - 1 + 1),
       (Matrix.mulVec (↑(bmdualmJ n f g) : Matrix (bmdualmι n) (bmdualmι n)
@@ -3129,73 +3027,6 @@ private theorem bmdualm_embedGL_isometry (n f R r' : ℕ)
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
   rw [hPinv, hblock x (Matrix.mulVec P v), hP v]
 
-private theorem bmdualm_finrank_prod {m n : Type*} [Fintype m] [Fintype n]
-    (F : Type) [Field F] (S : Submodule F (m → F)) (T : Submodule F (n → F)) :
-    Module.finrank F (S.prod T) = Module.finrank F S + Module.finrank F T := by
-  have iso : S.prod T ≃ₗ[F] (S × T) :=
-    { toFun := fun x => (⟨x.1.1, x.2.1⟩, ⟨x.1.2, x.2.2⟩)
-      invFun := fun y => ⟨(y.1.1, y.2.1), ⟨y.1.2, y.2.2⟩⟩
-      left_inv := by intro x; ext <;> rfl
-      right_inv := by intro y; ext <;> rfl
-      map_add' := by intro x y; ext <;> rfl
-      map_smul' := by intro c x; ext <;> rfl }
-  rw [LinearEquiv.finrank_eq iso, Module.finrank_prod]
-
-private theorem bmdualm_rank_fromBlocks_zero {m n : Type*} [Fintype m] [Fintype n]
-    (F : Type) [Field F] (A : Matrix m m F) (D : Matrix n n F) :
-    (Matrix.fromBlocks A (0 : Matrix m n F) (0 : Matrix n m F) D).rank = A.rank + D.rank := by
-  set B := Matrix.fromBlocks A (0 : Matrix m n F) (0 : Matrix n m F) D with hB
-  have hmap : (LinearMap.range B.mulVecLin).map
-        (LinearEquiv.sumArrowLequivProdArrow m n F F).toLinearMap =
-      (LinearMap.range A.mulVecLin).prod (LinearMap.range D.mulVecLin) := by
-    ext z
-    constructor
-    · rintro ⟨_, ⟨v, rfl⟩, rfl⟩
-      constructor
-      · refine ⟨v ∘ Sum.inl, ?_⟩
-        rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
-        funext i
-        simp [hB, Matrix.fromBlocks, Matrix.mulVec, dotProduct, Fintype.sum_sum_type]
-      · refine ⟨v ∘ Sum.inr, ?_⟩
-        rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
-        funext j
-        simp [hB, Matrix.fromBlocks, Matrix.mulVec, dotProduct, Fintype.sum_sum_type]
-    · rintro ⟨hu, hw⟩
-      obtain ⟨u', hu'⟩ := hu
-      obtain ⟨w', hw'⟩ := hw
-      refine ⟨Matrix.mulVec B (Sum.elim u' w'), ⟨⟨Sum.elim u' w', rfl⟩, ?_⟩⟩
-      apply Prod.ext
-      · funext i
-        simpa [LinearEquiv.sumArrowLequivProdArrow_apply_fst, hB, Matrix.fromBlocks,
-          Matrix.mulVec, dotProduct, Fintype.sum_sum_type] using congrFun hu' i
-      · funext j
-        simpa [LinearEquiv.sumArrowLequivProdArrow_apply_snd, hB, Matrix.fromBlocks,
-          Matrix.mulVec, dotProduct, Fintype.sum_sum_type] using congrFun hw' j
-  rw [Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_cols,
-    Matrix.rank_eq_finrank_span_cols, ← Matrix.range_mulVecLin, ← Matrix.range_mulVecLin,
-    ← Matrix.range_mulVecLin]
-  rw [← LinearEquiv.finrank_map_eq (LinearEquiv.sumArrowLequivProdArrow m n F F)
-    (LinearMap.range B.mulVecLin), hmap]
-  exact bmdualm_finrank_prod F _ _
-
-private theorem bmdualm_finrank_commSpace_toLinEquiv {ι : Type} [Fintype ι] [DecidableEq ι]
-    (F : Type) [Field F] (A : GL ι F) :
-    Module.finrank F (CFSG.RankThree.OrthogonalInvolutions.commSpace
-        (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι F A)) =
-      (((A : Matrix ι ι F) - 1)).rank := by
-  unfold CFSG.RankThree.OrthogonalInvolutions.commSpace
-  have h1 : ((CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι F A : (ι → F) ≃ₗ[F] (ι → F)) :
-      (ι → F) →ₗ[F] (ι → F)) = (A : Matrix ι ι F).mulVecLin := by
-    apply LinearMap.ext
-    intro v
-    exact CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply A v
-  have h2 : (A : Matrix ι ι F).mulVecLin - 1 =
-      ((A : Matrix ι ι F) - 1).mulVecLin := by
-    apply LinearMap.ext
-    intro v
-    simp
-  rw [h1, h2, Matrix.range_mulVecLin, Matrix.rank_eq_finrank_span_cols]
-
 private theorem bmdualm_rank_sub_one_conj (n f : ℕ)
     (P Pinv B : Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f))
     (hPP : P * Pinv = 1) (hPinvP : Pinv * P = 1) :
@@ -3211,38 +3042,6 @@ private theorem bmdualm_rank_sub_one_conj (n f : ℕ)
   rw [heq, Matrix.mul_assoc]
   rw [Matrix.rank_mul_eq_right_of_isUnit_det Pinv ((B - 1) * P) hPinvU,
     Matrix.rank_mul_eq_left_of_isUnit_det P (B - 1) hPU]
-
-private theorem bmdualm_rank_inv_transpose_sub_one (m f : ℕ)
-    (x : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f)) :
-    (Matrix.transpose ((x⁻¹ : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f)) :
-        Matrix (Fin m) (Fin m) (GaloisField 2 f)) - 1).rank =
-      ((x : Matrix (Fin m) (Fin m) (GaloisField 2 f)) - 1).rank := by
-  have htrans : Matrix.transpose ((x⁻¹ : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f)) :
-        Matrix (Fin m) (Fin m) (GaloisField 2 f)) - 1 =
-      Matrix.transpose (((x⁻¹ : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f)) :
-        Matrix (Fin m) (Fin m) (GaloisField 2 f)) - 1) := by
-    rw [Matrix.transpose_sub, Matrix.transpose_one]
-  rw [htrans, Matrix.rank_transpose]
-  have hxunit : IsUnit (((x⁻¹ : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f)) :
-      Matrix (Fin m) (Fin m) (GaloisField 2 f))).det := by
-    rw [Matrix.SpecialLinearGroup.det_coe]
-    exact isUnit_one
-  have hrel : ((x⁻¹ : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f)) :
-        Matrix (Fin m) (Fin m) (GaloisField 2 f)) - 1 =
-      ((x⁻¹ : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f)) :
-        Matrix (Fin m) (Fin m) (GaloisField 2 f)) *
-      ((x : Matrix (Fin m) (Fin m) (GaloisField 2 f)) - 1) := by
-    rw [Matrix.mul_sub, Matrix.mul_one]
-    have hmul : ((x⁻¹ : Matrix.SpecialLinearGroup (Fin m) (GaloisField 2 f)) :
-        Matrix (Fin m) (Fin m) (GaloisField 2 f)) *
-        (x : Matrix (Fin m) (Fin m) (GaloisField 2 f)) = 1 := by
-      rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-        Matrix.SpecialLinearGroup.coe_one]
-    rw [hmul]
-    ext i j
-    simp only [Matrix.sub_apply]
-    rw [CharTwo.sub_eq_add, CharTwo.sub_eq_add, add_comm]
-  rw [hrel, Matrix.rank_mul_eq_right_of_isUnit_det _ _ hxunit]
 
 private theorem bmdualm_blockMat_sub_one (n f R r' : ℕ)
     (x : Matrix.SpecialLinearGroup (Fin (R + 1)) (GaloisField 2 f)) :
@@ -3273,9 +3072,9 @@ private theorem bmdualm_even_rank_reindex_blockMat (n f R r' : ℕ)
         (bmdualm_blockMat n f (R + 1) r' x - 1)
     rw [map_sub, map_one]
   rw [hreindex, Matrix.rank_reindex, bmdualm_blockMat_sub_one,
-    bmdualm_rank_fromBlocks_zero (GaloisField 2 f),
-    bmdualm_rank_fromBlocks_zero (GaloisField 2 f), Matrix.rank_zero,
-    bmdualm_rank_inv_transpose_sub_one]
+    bmDPS_rank_fromBlocks_zero (GaloisField 2 f),
+    bmDPS_rank_fromBlocks_zero (GaloisField 2 f), Matrix.rank_zero,
+    bmdual_rank_inv_transpose_sub_one]
   exact ⟨((x : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)) - 1).rank,
     by ring⟩
 
@@ -3288,7 +3087,7 @@ private theorem bmdualm_even_finrank_commSpace_embedGL (n f R r' : ℕ)
       (CFSG.RankThree.OrthogonalInvolutions.commSpace
         (CFSG.ClassicalGroups.Orthogonal.toLinEquiv (bmdualmι n) (GaloisField 2 f)
           (bmdualm_embedGL n f R r' eidx P Pinv hPP hPinvP x)))) := by
-  rw [bmdualm_finrank_commSpace_toLinEquiv]
+  rw [bmdual_finrank_commSpace_toLinEquiv]
   have hcoe : ((bmdualm_embedGL n f R r' eidx P Pinv hPP hPinvP x :
         GL (bmdualmι n) (GaloisField 2 f)) : Matrix (bmdualmι n) (bmdualmι n)
           (GaloisField 2 f)) =
@@ -3454,27 +3253,6 @@ private noncomputable def bmdualm_embedHom (n f R r' : ℕ) (hn : 4 ≤ n)
       ↥(spinGroup (bmdualmQ n f)) :=
   bmdualm_embedSpin n f R r' hn eidx P Pinv hPP hPinvP hP hblock
 
-private theorem bmdualm_reindex_mul (f : ℕ) {ι κ : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype κ] [DecidableEq κ] (e : ι ≃ κ) (A B : Matrix ι ι (GaloisField 2 f)) :
-    Matrix.reindex e e (A * B) = Matrix.reindex e e A * Matrix.reindex e e B := by
-  change (Matrix.reindexAlgEquiv (GaloisField 2 f) (GaloisField 2 f) e) (A * B) =
-    (Matrix.reindexAlgEquiv (GaloisField 2 f) (GaloisField 2 f) e) A *
-      (Matrix.reindexAlgEquiv (GaloisField 2 f) (GaloisField 2 f) e) B
-  rw [map_mul]
-
-private theorem bmdualm_reindex_one (f : ℕ) {ι κ : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype κ] [DecidableEq κ] (e : ι ≃ κ) :
-    Matrix.reindex e e (1 : Matrix ι ι (GaloisField 2 f)) = 1 := by
-  change (Matrix.reindexAlgEquiv (GaloisField 2 f) (GaloisField 2 f) e)
-    (1 : Matrix ι ι (GaloisField 2 f)) = 1
-  rw [map_one]
-
-private theorem bmdualm_reindex_comp_symm (f : ℕ) {ι κ : Type*} (e : ι ≃ κ)
-    (A : Matrix ι ι (GaloisField 2 f)) :
-    Matrix.reindex e.symm e.symm (Matrix.reindex e e A) = A := by
-  ext i j
-  simp [Matrix.reindex_apply]
-
 private noncomputable def bmdualm_glBlock (f R r' : ℕ)
     (a : GL (Fin (R + 1)) (GaloisField 2 f)) :
     Matrix (Fin (R + 1) ⊕ (Fin (R + 1) ⊕ Fin r')) (Fin (R + 1) ⊕ (Fin (R + 1) ⊕ Fin r'))
@@ -3567,7 +3345,7 @@ private theorem bmdualm_matOf_mul (n f R r' : ℕ)
     bmdualm_matOf n f R r' eidx P Pinv (g * h) =
       bmdualm_matOf n f R r' eidx P Pinv g * bmdualm_matOf n f R r' eidx P Pinv h := by
   unfold bmdualm_matOf
-  rw [← bmdualm_reindex_mul, bmdualm_gm_mul]
+  rw [← bmDPS_reindex_mul, bmdualm_gm_mul]
   congr 1
   calc P * (bmdualm_gm n f g * bmdualm_gm n f h) * Pinv
       = (P * bmdualm_gm n f g * Pinv) * (P * bmdualm_gm n f h * Pinv) := by
@@ -3585,7 +3363,7 @@ private theorem bmdualm_matOf_one (n f R r' : ℕ)
   rw [show bmdualm_gm n f (1 : ↥(spinGroup (bmdualmQ n f))) = 1 from by
     unfold bmdualm_gm
     rw [map_one (bmdualmJ n f), Units.val_one]]
-  rw [Matrix.mul_one, hPP, bmdualm_reindex_one]
+  rw [Matrix.mul_one, hPP, bmDPS_reindex_one]
 
 private theorem bmdualm_matOf_inv (n f R r' : ℕ)
     (eidx : Fin (R + 1) ⊕ (Fin (R + 1) ⊕ Fin r') ≃ bmdualmι n)
@@ -3618,61 +3396,6 @@ private noncomputable abbrev bmdualm_D1 (r r' : ℕ) (F : Type) [Zero F] [One F]
       (0 : Matrix (Fin r) (Fin r') F) (0 : Matrix (Fin r') (Fin r) F)
       (1 : Matrix (Fin r') (Fin r') F))
 
-private theorem bmdualm_eq_scalar_of_commute_sl (r f : ℕ)
-    {M : Matrix (Fin r) (Fin r) (GaloisField 2 f)}
-    (h : ∀ g : Matrix.SpecialLinearGroup (Fin r) (GaloisField 2 f),
-      (g : Matrix (Fin r) (Fin r) (GaloisField 2 f)) * M =
-        M * (g : Matrix (Fin r) (Fin r) (GaloisField 2 f))) :
-    ∃ l : GaloisField 2 f, M = l • (1 : Matrix (Fin r) (Fin r) (GaloisField 2 f)) := by
-  have hs : M ∈ Set.range (Matrix.scalar (Fin r) :
-      GaloisField 2 f → Matrix (Fin r) (Fin r) (GaloisField 2 f)) := by
-    refine Matrix.mem_range_scalar_of_commute_single (fun i j hij => ?_)
-    have h1 := h (Matrix.SpecialLinearGroup.transvection hij 1)
-    rw [CFSG.LinearGroups.coe_transvection hij 1, add_mul, mul_add, one_mul, mul_one] at h1
-    exact (add_right_injective _ h1 : _)
-  obtain ⟨l, hl⟩ := hs
-  refine ⟨l, ?_⟩
-  rw [← hl]
-  ext i j
-  by_cases hij : i = j <;> simp [Matrix.scalar_apply, hij]
-
-private theorem bmdualm_transpose_fromBlocks' {m n m' n' : Type*} {F : Type}
-    (A : Matrix m m' F) (B : Matrix m n' F) (C : Matrix n m' F) (D : Matrix n n' F) :
-    Matrix.transpose (Matrix.fromBlocks A B C D) =
-      Matrix.fromBlocks (Matrix.transpose A) (Matrix.transpose C)
-        (Matrix.transpose B) (Matrix.transpose D) := by
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.fromBlocks, Matrix.transpose_apply]
-
-private theorem bmdualm_reindex_transpose' (f : ℕ) {ι κ : Type*} (e : ι ≃ κ)
-    (A : Matrix ι ι (GaloisField 2 f)) :
-    Matrix.transpose (Matrix.reindex e e A) = Matrix.reindex e e (Matrix.transpose A) := by
-  ext i j
-  simp [Matrix.reindex_apply, Matrix.transpose_apply]
-
-private theorem bmdualm_eq_zero_of_transpose_mul_eq_rect
-    {r r' : ℕ} (f : ℕ) (hr : 2 ≤ r)
-    {B : Matrix (Fin r) (Fin r') (GaloisField 2 f)}
-    (h : ∀ g : Matrix.SpecialLinearGroup (Fin r) (GaloisField 2 f),
-      Matrix.transpose (g : Matrix (Fin r) (Fin r) (GaloisField 2 f)) * B = B) :
-    B = 0 := by
-  ext i l
-  have : 1 < Fintype.card (Fin r) := by rw [Fintype.card_fin]; omega
-  obtain ⟨j, hji⟩ : ∃ j : Fin r, j ≠ i := Fintype.exists_ne_of_one_lt_card this i
-  have hij : i ≠ j := hji.symm
-  let E : Matrix (Fin r) (Fin r) (GaloisField 2 f) := Matrix.single j i 1
-  have h1 := congrFun (congrFun (h (Matrix.SpecialLinearGroup.transvection hij 1)) j) l
-  rw [CFSG.LinearGroups.coe_transvection hij 1, Matrix.transpose_add, Matrix.transpose_one,
-    Matrix.transpose_single] at h1
-  have h1' : B j l + (E * B) j l = B j l := by
-    rw [Matrix.add_mul, Matrix.one_mul, Matrix.add_apply] at h1
-    simpa only [E] using h1
-  have hsingle : (E * B) j l = B i l := by
-    simp [E, Matrix.mul_apply, Matrix.single_apply]
-  rw [hsingle] at h1'
-  exact add_left_cancel (show B j l + B i l = B j l + 0 by simpa using h1')
-
 private theorem bmdualm_blockMat_gram_conj
     (n f R r' : ℕ)
     (eidx : Fin (R + 1) ⊕ (Fin (R + 1) ⊕ Fin r') ≃ bmdualmι n)
@@ -3686,75 +3409,16 @@ private theorem bmdualm_blockMat_gram_conj
       Matrix.reindex eidx.symm eidx.symm (bmdualmG n f) *
       bmdualm_blockMat n f (R + 1) r' x =
       Matrix.reindex eidx.symm eidx.symm (bmdualmG n f) := by
-  have hM := bmdualm_isometry_of_quad (bmdualmQ n f)
+  have hM := TableC.og_isometry_of_quad (bmdualmQ n f)
     (Matrix.reindex eidx eidx (bmdualm_blockMat n f (R + 1) r' x)) (hblock x)
   have hM1 : Matrix.reindex eidx eidx (Matrix.transpose (bmdualm_blockMat n f (R + 1) r' x)) *
       bmdualmG n f *
       Matrix.reindex eidx eidx (bmdualm_blockMat n f (R + 1) r' x) =
       bmdualmG n f := by
-    simpa only [bmdualm_reindex_transpose'] using hM
+    simpa only [bmDPS_reindex_transpose] using hM
   have hM2 := congrArg (Matrix.reindex eidx.symm eidx.symm) hM1
-  simp only [bmdualm_reindex_mul, bmdualm_reindex_comp_symm] at hM2
+  simp only [bmDPS_reindex_mul, bmDPS_reindex_comp_symm] at hM2
   exact hM2
-
-private theorem bmdualm_block12_mul_eq
-    (f R r' : ℕ) (x : Matrix.SpecialLinearGroup (Fin (R + 1)) (GaloisField 2 f))
-    (B : Matrix (Fin (R + 1)) (Fin (R + 1) ⊕ Fin r') (GaloisField 2 f))
-    (h : Matrix.transpose (x : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)) * B *
-      Matrix.fromBlocks
-        (Matrix.transpose ((x⁻¹ : Matrix.SpecialLinearGroup (Fin (R + 1)) (GaloisField 2 f)) :
-          Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)))
-        (0 : Matrix (Fin (R + 1)) (Fin r') (GaloisField 2 f))
-        (0 : Matrix (Fin r') (Fin (R + 1)) (GaloisField 2 f))
-        (1 : Matrix (Fin r') (Fin r') (GaloisField 2 f)) = B) :
-    Matrix.transpose (x : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)) *
-        Matrix.of (fun a b => B a (Sum.inl b)) *
-        Matrix.transpose ((x⁻¹ : Matrix.SpecialLinearGroup (Fin (R + 1)) (GaloisField 2 f)) :
-          Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)) =
-      Matrix.of (fun a b => B a (Sum.inl b)) ∧
-    Matrix.transpose (x : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)) *
-        Matrix.of (fun a c => B a (Sum.inr c)) =
-      Matrix.of (fun a c => B a (Sum.inr c)) := by
-  constructor
-  · ext a b
-    have hh := congrFun (congrFun h a) (Sum.inl b)
-    have hkey : (Matrix.transpose (x : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)) *
-        B * Matrix.fromBlocks
-          (Matrix.transpose ((x⁻¹ : Matrix.SpecialLinearGroup (Fin (R + 1))
-            (GaloisField 2 f)) : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)))
-          (0 : Matrix (Fin (R + 1)) (Fin r') (GaloisField 2 f))
-          (0 : Matrix (Fin r') (Fin (R + 1)) (GaloisField 2 f))
-          (1 : Matrix (Fin r') (Fin r') (GaloisField 2 f))) a (Sum.inl b) =
-        (Matrix.transpose (x : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)) *
-          Matrix.of (fun a b => B a (Sum.inl b)) *
-          Matrix.transpose ((x⁻¹ : Matrix.SpecialLinearGroup (Fin (R + 1))
-            (GaloisField 2 f)) : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f))) a b := by
-      simp only [Matrix.mul_apply, Fintype.sum_sum_type, Matrix.fromBlocks_apply₁₁,
-        Matrix.fromBlocks_apply₂₁, Matrix.of_apply, Matrix.zero_apply, mul_zero,
-        Finset.sum_const_zero, add_zero]
-    rw [← hkey]
-    simpa only [Matrix.of_apply] using hh
-  · ext a c
-    have hh := congrFun (congrFun h a) (Sum.inr c)
-    have hkey : (Matrix.transpose (x : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)) *
-        B * Matrix.fromBlocks
-          (Matrix.transpose ((x⁻¹ : Matrix.SpecialLinearGroup (Fin (R + 1))
-            (GaloisField 2 f)) : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)))
-          (0 : Matrix (Fin (R + 1)) (Fin r') (GaloisField 2 f))
-          (0 : Matrix (Fin r') (Fin (R + 1)) (GaloisField 2 f))
-          (1 : Matrix (Fin r') (Fin r') (GaloisField 2 f))) a (Sum.inr c) =
-        (Matrix.transpose (x : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)) *
-          Matrix.of (fun a c => B a (Sum.inr c))) a c := by
-      rw [Matrix.mul_apply]
-      rw [Fintype.sum_eq_single (Sum.inr c) (fun k hk => by
-        rcases k with i | c'
-        · simp only [Matrix.fromBlocks_apply₁₂, Matrix.zero_apply, mul_zero]
-        · have hne : c' ≠ c := fun hh' => hk (by rw [hh'])
-          simp only [Matrix.fromBlocks_apply₂₂, Matrix.one_apply, hne, ite_false, mul_zero])]
-      simp only [Matrix.fromBlocks_apply₂₂, Matrix.one_apply, ite_true, mul_one,
-        Matrix.of_apply, Matrix.mul_apply]
-    rw [← hkey]
-    simpa only [Matrix.of_apply] using hh
 
 private theorem bmdualm_formStandard_pair
     (n f : ℕ) {e : Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f)}
@@ -3801,14 +3465,14 @@ private theorem bmdualm_formStandard_pair
     have h := hconj x
     rw [← Matrix.fromBlocks_toBlocks G'] at h
     unfold bmdualm_blockMat at h
-    rw [bmdualm_transpose_fromBlocks'] at h
+    rw [bmDPS_transpose_fromBlocks] at h
     rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply] at h
     simp only [Matrix.transpose_zero, Matrix.mul_zero, Matrix.zero_mul, add_zero,
       zero_add] at h
     rw [Matrix.fromBlocks_inj] at h
     exact h.2.1
   have hentries := fun x : Matrix.SpecialLinearGroup (Fin (R + 1)) (GaloisField 2 f) =>
-    bmdualm_block12_mul_eq f R r' x (Matrix.toBlocks₁₂ G') (h12 x)
+    bmdual_block12_mul_eq f R r' x (Matrix.toBlocks₁₂ G') (h12 x)
   have hcomm1 : ∀ g : Matrix.SpecialLinearGroup (Fin (R + 1)) (GaloisField 2 f),
       Matrix.transpose (g : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)) *
           Matrix.of (fun a b => Matrix.toBlocks₁₂ G' a (Sum.inl b)) =
@@ -3833,14 +3497,14 @@ private theorem bmdualm_formStandard_pair
         Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f))) hx
     rw [Matrix.mul_assoc, hxinv, Matrix.mul_one] at h
     exact h
-  obtain ⟨lam, hB1eq⟩ := bmdualm_eq_scalar_of_commute_sl (R + 1) f (M :=
+  obtain ⟨lam, hB1eq⟩ := bmdual_eq_scalar_of_commute_sl (R + 1) f (M :=
     Matrix.of (fun a b => Matrix.toBlocks₁₂ G' a (Sum.inl b))) (fun g => by
       have hx := hcomm1 ⟨Matrix.transpose ((g : Matrix.SpecialLinearGroup (Fin (R + 1))
         (GaloisField 2 f)) : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)),
         by rw [Matrix.det_transpose]; exact g.2⟩
       simpa only [Matrix.transpose_transpose] using hx)
   have hB2eq : Matrix.of (fun a c => Matrix.toBlocks₁₂ G' a (Sum.inr c)) = 0 :=
-    bmdualm_eq_zero_of_transpose_mul_eq_rect f hR2
+    bmdual_eq_zero_of_transpose_mul_eq_rect f hR2
       (B := Matrix.of (fun a (c : Fin r') => Matrix.toBlocks₁₂ G' a (Sum.inr c)))
       (fun g => (hentries g).2)
   have hshape : Matrix.toBlocks₁₂ G' = bmdualm_J12 f R r' lam := by
@@ -3859,7 +3523,7 @@ private theorem bmdualm_formStandard_pair
   intro hlam0
   have hGsymm : Matrix.transpose G' = G' := by
     simp only [G']
-    rw [bmdualm_reindex_transpose', bmdualm_G_symmetric n f]
+    rw [bmDPS_reindex_transpose, bmdualm_G_symmetric n f]
   have hGinv : IsUnit G'.det := by
     simp only [G']
     rw [Matrix.det_reindex_self]
@@ -4058,9 +3722,9 @@ private theorem bmdualm_D0_inv_D0_eq_zero
       simp [bmdualm_D0, Matrix.fromBlocks, Matrix.transpose_apply, Matrix.one_apply, eq_comm]
   have hR0symm : Matrix.transpose R0 = R0 := by
     simp only [R0]
-    rw [bmdualm_reindex_transpose', hD0symm]
+    rw [bmDPS_reindex_transpose, hD0symm]
   have hiso : Matrix.transpose P * G * P = G :=
-    bmdualm_isometry_of_quad (bmdualmQ n f) P hP
+    TableC.og_isometry_of_quad (bmdualmQ n f) P hP
   have hPtG : Matrix.transpose P * G = G * Pinv := by
     calc Matrix.transpose P * G
         = Matrix.transpose P * G * 1 := (Matrix.mul_one _).symm
@@ -4118,7 +3782,7 @@ private theorem bmdualm_D0_inv_D0_eq_zero
         _ = R0 * G⁻¹ * R0 := by rw [one_mul, mul_one, hPGinvPt]
     rwa [hkey] at h
   have h := congrArg (Matrix.reindex eidx.symm eidx.symm) hR0
-  simp only [R0, bmdualm_reindex_mul, bmdualm_reindex_comp_symm, ← Matrix.inv_reindex] at h
+  simp only [R0, bmDPS_reindex_mul, bmDPS_reindex_comp_symm, ← Matrix.inv_reindex] at h
   simpa using h
 
 private theorem bmdualm_formStandard_diag
@@ -4164,7 +3828,7 @@ private theorem bmdualm_formStandard_diag
     simp
   have hGsymm : Matrix.transpose G' = G' := by
     simp only [G']
-    rw [bmdualm_reindex_transpose', bmdualm_G_symmetric n f]
+    rw [bmDPS_reindex_transpose, bmdualm_G_symmetric n f]
   have hsymm : ∀ i j, G' i j = G' j i := by
     intro i j
     have h := congrFun (congrFun hGsymm i) j
@@ -4198,7 +3862,7 @@ private theorem bmdualm_formStandard_diag
     have h := hconj x
     rw [← Matrix.fromBlocks_toBlocks G'] at h
     unfold bmdualm_blockMat at h
-    rw [bmdualm_transpose_fromBlocks'] at h
+    rw [bmDPS_transpose_fromBlocks] at h
     rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply] at h
     simp only [Matrix.transpose_zero, Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add] at h
     rw [Matrix.fromBlocks_inj] at h
@@ -4211,14 +3875,14 @@ private theorem bmdualm_formStandard_diag
     intro x
     have h := h22eq x
     rw [← Matrix.fromBlocks_toBlocks (Matrix.toBlocks₂₂ G')] at h
-    rw [bmdualm_transpose_fromBlocks'] at h
+    rw [bmDPS_transpose_fromBlocks] at h
     rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply] at h
     simp only [Matrix.transpose_zero, Matrix.transpose_transpose, Matrix.mul_zero,
       Matrix.mul_one, Matrix.zero_mul, add_zero, zero_add] at h
     rw [Matrix.fromBlocks_inj] at h
     exact h.2.1
   have hD12 : Matrix.toBlocks₁₂ (Matrix.toBlocks₂₂ G') = 0 := by
-    apply bmdualm_eq_zero_of_transpose_mul_eq_rect f hR2
+    apply bmdual_eq_zero_of_transpose_mul_eq_rect f hR2
     intro g
     have hleft : ∀ y : Matrix.SpecialLinearGroup (Fin (R + 1)) (GaloisField 2 f),
         (y : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)) *
@@ -4520,7 +4184,7 @@ private theorem bmdualm_formAdj_P
   have hG : IsUnit (bmdualmG n f).det := bmdualm_G_isUnit_det n f
   have hiso : Matrix.transpose P * bmdualmG n f * P =
       bmdualmG n f :=
-    bmdualm_isometry_of_quad (bmdualmQ n f) P hP
+    TableC.og_isometry_of_quad (bmdualmQ n f) P hP
   have hPtG : Matrix.transpose P * bmdualmG n f =
       bmdualmG n f * Pinv := by
     calc Matrix.transpose P * bmdualmG n f
@@ -4566,15 +4230,6 @@ private theorem bmdualm_D1_eq (R r' : ℕ) (F : Type) [Zero F] [One F] :
   rcases i with a | (b | c) <;> rcases j with a' | (b' | c') <;>
     simp [bmdualm_D1, Matrix.fromBlocks, Matrix.one_apply]
 
-private theorem bmdualm_transpose_fromBlocks {m n m' n' : Type*} {F : Type}
-    (A : Matrix m m' F) (B : Matrix m n' F) (C : Matrix n m' F) (D : Matrix n n' F) :
-    Matrix.transpose (Matrix.fromBlocks A B C D) =
-      Matrix.fromBlocks (Matrix.transpose A) (Matrix.transpose C)
-        (Matrix.transpose B) (Matrix.transpose D) := by
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.fromBlocks, Matrix.transpose_apply]
-
 private theorem bmdualm_J12_mul (f R r' : ℕ) (lam : GaloisField 2 f)
     (E : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f))
     (G : Matrix (Fin r') (Fin (R + 1)) (GaloisField 2 f)) :
@@ -4619,30 +4274,6 @@ private theorem bmdualm_block_diag_outer (R r' : ℕ) {F : Type} [Field F]
   nth_rewrite 1 [← Matrix.fromBlocks_toBlocks A]
   rw [h12', h21']
 
-private theorem bmdualm_block_diag_inner (R r' : ℕ) {F : Type} [Field F]
-    {D : Matrix (Fin (R + 1) ⊕ Fin r') (Fin (R + 1) ⊕ Fin r') F}
-    (h : D * Matrix.fromBlocks (0 : Matrix (Fin (R + 1)) (Fin (R + 1)) F)
-          (0 : Matrix (Fin (R + 1)) (Fin r') F) (0 : Matrix (Fin r') (Fin (R + 1)) F)
-          (1 : Matrix (Fin r') (Fin r') F) =
-        Matrix.fromBlocks (0 : Matrix (Fin (R + 1)) (Fin (R + 1)) F)
-          (0 : Matrix (Fin (R + 1)) (Fin r') F) (0 : Matrix (Fin r') (Fin (R + 1)) F)
-          (1 : Matrix (Fin r') (Fin r') F)) :
-    ∃ E : Matrix (Fin (R + 1)) (Fin (R + 1)) F, ∃ G : Matrix (Fin r') (Fin (R + 1)) F,
-      D = Matrix.fromBlocks E 0 G 1 := by
-  let E : Matrix (Fin (R + 1)) (Fin (R + 1)) F := Matrix.toBlocks₁₁ D
-  let G : Matrix (Fin r') (Fin (R + 1)) F := Matrix.toBlocks₂₁ D
-  refine ⟨E, G, ?_⟩
-  have h' := h
-  rw [← Matrix.fromBlocks_toBlocks D] at h'
-  rw [Matrix.fromBlocks_multiply] at h'
-  simp only [Matrix.mul_zero, add_zero, zero_add, Matrix.mul_one] at h'
-  rw [Matrix.fromBlocks_inj] at h'
-  obtain ⟨-, h12, -, h22⟩ := h'
-  have h12' : Matrix.toBlocks₁₂ D = 0 := h12
-  have h22' : Matrix.toBlocks₂₂ D = 1 := h22
-  nth_rewrite 1 [← Matrix.fromBlocks_toBlocks D]
-  rw [h12', h22']
-
 private theorem bmdualm_block_symplectic (n f R r' : ℕ)
     (eidx : Fin (R + 1) ⊕ (Fin (R + 1) ⊕ Fin r') ≃ bmdualmι n)
     (hform : bmdualm_IsFormStandard n f R r' eidx)
@@ -4656,7 +4287,7 @@ private theorem bmdualm_block_symplectic (n f R r' : ℕ)
   obtain ⟨lam, hlam, hGblocks, hQunit⟩ := hform
   have hs1 := hs
   rw [hGblocks] at hs1
-  simp only [bmdualm_transpose_fromBlocks, Matrix.transpose_zero, Matrix.fromBlocks_multiply,
+  simp only [bmDPS_transpose_fromBlocks, Matrix.transpose_zero, Matrix.fromBlocks_multiply,
     Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add] at hs1
   rw [Matrix.fromBlocks_inj] at hs1
   obtain ⟨-, hAE, -, hGG⟩ := hs1
@@ -4685,35 +4316,6 @@ private theorem bmdualm_block_symplectic (n f R r' : ℕ)
       rw [← Matrix.mul_one (Matrix.transpose G), ← hQinv, ← Matrix.mul_assoc, hGQ',
         Matrix.zero_mul]
     rw [← Matrix.transpose_transpose G, hGt, Matrix.transpose_zero]
-
-private theorem bmdualm_reindex_transpose (f : ℕ) {ι κ : Type*} (e : ι ≃ κ)
-    (A : Matrix ι ι (GaloisField 2 f)) :
-    Matrix.transpose (Matrix.reindex e e A) = Matrix.reindex e e (Matrix.transpose A) := by
-  ext i j
-  simp [Matrix.reindex_apply, Matrix.transpose_apply]
-
-private theorem bmdualm_formStandard_noH
-    (n f : ℕ) {e : Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f)}
-    {R r' : ℕ} (eidx : Fin (R + 1) ⊕ (Fin (R + 1) ⊕ Fin r') ≃ bmdualmι n)
-    {P Pinv : Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f)}
-    (hPP : P * Pinv = 1) (hPinvP : Pinv * P = 1)
-    (hP : ∀ v : bmdualmι n → GaloisField 2 f,
-      bmdualmQ n f (Matrix.mulVec P v) = bmdualmQ n f v)
-    (hblock : ∀ (x : Matrix.SpecialLinearGroup (Fin (R + 1)) (GaloisField 2 f))
-      (w : bmdualmι n → GaloisField 2 f),
-      bmdualmQ n f (Matrix.mulVec
-        (Matrix.reindex eidx eidx (bmdualm_blockMat n f (R + 1) r' x)) w) =
-        bmdualmQ n f w)
-    (hconv : Pinv * Matrix.reindex eidx eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f)) * P = e)
-    (hquad : ∀ x : bmdualmι n → GaloisField 2 f,
-      bmdualmQ n f (Matrix.mulVec e x) = 0)
-    (hquad' : ∀ x : bmdualmι n → GaloisField 2 f,
-      bmdualmQ n f (Matrix.mulVec (bmdualmestar n f e) x) = 0)
-    (heps : IsIdempotentElem (bmdualmeps n f e))
-    (horth : e * bmdualmestar n f e = 0) (horth' : bmdualmestar n f e * e = 0) (hR : 1 ≤ R) :
-    bmdualm_IsFormStandard n f R r' eidx :=
-  bmdualm_formStandard n f (e := e) eidx hPP hPinvP hP hblock hconv hquad hquad' heps horth
-    horth' hR
 
 private theorem bmdualm_estar_conj_noH
     (n f : ℕ) {e : Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f)}
@@ -4838,7 +4440,7 @@ private theorem bmdualm_estar_conj_noH
       rcases i with a | (b | c) <;> rcases j with a' | (b' | c') <;>
         simp [bmdualm_D0, Matrix.fromBlocks, Matrix.transpose_apply, Matrix.one_apply, eq_comm]
     simp only [R0]
-    rw [bmdualm_reindex_transpose', hD0symm]
+    rw [bmDPS_reindex_transpose, hD0symm]
   have hformR0 : formAdj (RingHom.id (GaloisField 2 f)) G R0 = R0s := by
     unfold formAdj
     rw [show (R0.map ⇑(RingHom.id (GaloisField 2 f))).transpose = Matrix.transpose R0 from
@@ -4854,7 +4456,7 @@ private theorem bmdualm_estar_conj_noH
       simp [Matrix.reindex_apply, Matrix.submatrix_apply]
     rw [hGinvEq, hGeq,
       show R0 = Matrix.reindex eidx eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f)) from rfl]
-    rw [← bmdualm_reindex_mul, ← bmdualm_reindex_mul, hX]
+    rw [← bmDPS_reindex_mul, ← bmDPS_reindex_mul, hX]
   have hGdet : IsUnit G.det := bmdualm_G_isUnit_det n f
   have hformP : formAdj (RingHom.id (GaloisField 2 f)) G P = Pinv :=
     bmdualm_formAdj_P n f hPP hP
@@ -4991,7 +4593,7 @@ private theorem bmdualm_block_of_mem
   have hgf : bmdualm_gm n f g * (1 - bmdualmeps n f e) = 1 - bmdualmeps n f e := hgF
   have hgsp : Matrix.transpose (bmdualm_gm n f g) * bmdualmG n f *
       bmdualm_gm n f g = bmdualmG n f := by
-    simpa [bmdualm_gm] using bmdualm_isometry_of_quad (bmdualmQ n f)
+    simpa [bmdualm_gm] using TableC.og_isometry_of_quad (bmdualmQ n f)
       ((bmdualmJ n f g : GL (bmdualmι n) (GaloisField 2 f)) :
         Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f))
       (bmdualm_spinMatrix_isometry n f g)
@@ -5015,9 +4617,9 @@ private theorem bmdualm_block_of_mem
   have hM0 : M * bmdualm_D0 (R + 1) r' (GaloisField 2 f) =
       bmdualm_D0 (R + 1) r' (GaloisField 2 f) * M := by
     have h1 := congrArg (Matrix.reindex eidx.symm eidx.symm) hM0'
-    conv at h1 => lhs; rw [bmdualm_reindex_mul]
-    conv at h1 => rhs; rw [bmdualm_reindex_mul]
-    rw [bmdualm_reindex_comp_symm] at h1
+    conv at h1 => lhs; rw [bmDPS_reindex_mul]
+    conv at h1 => rhs; rw [bmDPS_reindex_mul]
+    rw [bmDPS_reindex_comp_symm] at h1
     simpa only [M, bmdualm_matOf, M'] using h1
   have hM1 : M * bmdualm_D1 (R + 1) r' (GaloisField 2 f) =
       bmdualm_D1 (R + 1) r' (GaloisField 2 f) := by
@@ -5034,15 +4636,15 @@ private theorem bmdualm_block_of_mem
         Matrix.reindex eidx eidx (bmdualm_D1 (R + 1) r' (GaloisField 2 f))
       rw [← h1, bmdualm_conj_mul'' n f P Pinv hPinvP (bmdualm_gm n f g) (1 - bmdualmeps n f e), hgf]
     have h2 := congrArg (Matrix.reindex eidx.symm eidx.symm) h0
-    nth_rewrite 1 [bmdualm_reindex_mul] at h2
-    rw [bmdualm_reindex_comp_symm] at h2
+    nth_rewrite 1 [bmDPS_reindex_mul] at h2
+    rw [bmDPS_reindex_comp_symm] at h2
     simpa only [M, bmdualm_matOf, M'] using h2
   have hMsp : Matrix.transpose M *
       Matrix.reindex eidx.symm eidx.symm (bmdualmG n f) * M =
       Matrix.reindex eidx.symm eidx.symm (bmdualmG n f) := by
     have hiso : Matrix.transpose P * bmdualmG n f * P =
         bmdualmG n f :=
-      bmdualm_isometry_of_quad (bmdualmQ n f) P hP
+      TableC.og_isometry_of_quad (bmdualmQ n f) P hP
     have hsinv : Matrix.transpose Pinv * bmdualmG n f * Pinv =
         bmdualmG n f := by
       have h := congrArg (fun N => Matrix.transpose Pinv * N * Pinv) hiso
@@ -5071,9 +4673,9 @@ private theorem bmdualm_block_of_mem
         _ = Matrix.transpose Pinv * bmdualmG n f * Pinv := by rw [hgsp]
         _ = bmdualmG n f := hsinv
     have h2 := congrArg (Matrix.reindex eidx.symm eidx.symm) h1
-    nth_rewrite 1 [bmdualm_reindex_mul] at h2
-    nth_rewrite 1 [bmdualm_reindex_mul] at h2
-    rw [← bmdualm_reindex_transpose] at h2
+    nth_rewrite 1 [bmDPS_reindex_mul] at h2
+    nth_rewrite 1 [bmDPS_reindex_mul] at h2
+    rw [← bmDPS_reindex_transpose] at h2
     simpa only [M, bmdualm_matOf, M'] using h2
   obtain ⟨A, D, hAD⟩ := bmdualm_block_diag_outer R r' (F := GaloisField 2 f) hM0
   have hD1 : D * Matrix.fromBlocks (0 : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f))
@@ -5090,7 +4692,7 @@ private theorem bmdualm_block_of_mem
     simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add] at h
     rw [Matrix.fromBlocks_inj] at h
     exact h.2.2.2
-  obtain ⟨E, G, hDE⟩ := bmdualm_block_diag_inner R r' (F := GaloisField 2 f) hD1
+  obtain ⟨E, G, hDE⟩ := bmdual_block_diag_inner R r' (F := GaloisField 2 f) hD1
   have hs : Matrix.transpose (Matrix.fromBlocks A 0 0 (Matrix.fromBlocks E 0 G 1)) *
       Matrix.reindex eidx.symm eidx.symm (bmdualmG n f) *
       Matrix.fromBlocks A 0 0 (Matrix.fromBlocks E 0 G 1) =
@@ -5112,40 +4714,6 @@ private theorem bmdualm_block_of_mem
     show (((a⁻¹ : GL (Fin (R + 1)) (GaloisField 2 f))) :
         Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)) = Matrix.transpose E from rfl]
   rw [Matrix.transpose_transpose]
-
-private theorem bmdualm_block_of_mem_rank_zero
-    (n f : ℕ) (hn : 4 ≤ n) (S : Set (GL (bmdualmι n) (GaloisField 2 f)))
-    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
-    {e : Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f)}
-    (he : IsPrimIdemIn (bmdualmA n f S) e)
-    (hestar : IsPrimIdemIn (bmdualmA n f S) (bmdualmestar n f e))
-    (hgen : bmdualm_scalarAction n f S e)
-    {J' : Subgroup ↥(spinGroup (bmdualmQ n f))}
-    (hJe : IsComponentOf J' (bmdualmrange n f S e))
-    {R r' : ℕ} (eidx : Fin (R + 1) ⊕ (Fin (R + 1) ⊕ Fin r') ≃ bmdualmι n)
-    {P Pinv : Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f)}
-    (hPP : P * Pinv = 1) (hPinvP : Pinv * P = 1)
-    (hP : ∀ v : bmdualmι n → GaloisField 2 f,
-      bmdualmQ n f (Matrix.mulVec P v) = bmdualmQ n f v)
-    (hblock : ∀ (x : Matrix.SpecialLinearGroup (Fin (R + 1)) (GaloisField 2 f))
-      (w : bmdualmι n → GaloisField 2 f),
-      bmdualmQ n f (Matrix.mulVec
-        (Matrix.reindex eidx eidx (bmdualm_blockMat n f (R + 1) r' x)) w) =
-        bmdualmQ n f w)
-    (hconv : Pinv * Matrix.reindex eidx eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f)) * P = e)
-    (hquad : ∀ x : bmdualmι n → GaloisField 2 f,
-      bmdualmQ n f (Matrix.mulVec e x) = 0)
-    (hquad' : ∀ x : bmdualmι n → GaloisField 2 f,
-      bmdualmQ n f (Matrix.mulVec (bmdualmestar n f e) x) = 0)
-    (heps : IsIdempotentElem (bmdualmeps n f e))
-    (horth : e * bmdualmestar n f e = 0) (horth' : bmdualmestar n f e * e = 0)
-    (hform : bmdualm_IsFormStandard n f R r' eidx)
-    (g : ↥(spinGroup (bmdualmQ n f)))
-    (hg : g ∈ glBlockCentralizer (bmdualmJ n f) S (bmdualmeps n f e)) :
-    ∃ a : GL (Fin (R + 1)) (GaloisField 2 f),
-      bmdualm_matOf n f R r' eidx P Pinv g = bmdualm_glBlock f R r' a :=
-  bmdualm_block_of_mem n f hn S hS he hestar hgen hJe eidx hPP hPinvP hP hblock hconv hquad hquad'
-    heps horth horth' hform g hg
 
 private theorem bmdualm_range_le_embedHom
     (n f : ℕ) (hn : 4 ≤ n) (S : Set (GL (bmdualmι n) (GaloisField 2 f)))
@@ -5181,7 +4749,7 @@ private theorem bmdualm_range_le_embedHom
         bmdualm_matOf n f R r' eidx P Pinv g = bmdualm_glBlock f R r' a :=
     fun g hg => by
       by_cases hR0 : R = 0
-      · exact bmdualm_block_of_mem_rank_zero n f hn S hS he hestar hgen hJe eidx hPP hPinvP hP
+      · exact bmdualm_block_of_mem n f hn S hS he hestar hgen hJe eidx hPP hPinvP hP
           hblock hconv hquad hquad' heps horth horth' hform g hg
       · exact bmdualm_block_of_mem n f hn S hS he hestar hgen hJe eidx hPP hPinvP hP hblock
           hconv hquad hquad' heps horth horth' hform g hg
@@ -5256,7 +4824,7 @@ private theorem bmdualm_range_le_embedHom
       (Matrix.reindex eidx.symm eidx.symm
         (P * bmdualm_gm n f (u * v * u⁻¹ * v⁻¹) * Pinv)) =
       Matrix.reindex eidx eidx (bmdualm_blockMat n f (R + 1) r' x) at h
-    rw [bmdualm_reindex_comp_symm f eidx.symm
+    rw [bmDPS_reindex_comp_symm f eidx.symm
       (P * bmdualm_gm n f (u * v * u⁻¹ * v⁻¹) * Pinv)] at h
     exact h
   change ((bmdualm_embedGL n f R r' eidx P Pinv hPP hPinvP x : GL (bmdualmι n)
@@ -5344,7 +4912,7 @@ private theorem bmdualm_component_sl2_card_le
   have hcomp : J' ≤ (bmdualm_embedHom n f R r' hn eidx P Pinv hPP hPinvP hP hblock).range :=
     le_trans hJe.1 (bmdualm_range_le_embedHom n f hn S hS he hestar hgen hJe eidx hPP hPinvP hP
       hblock hconv hquad hquad' heps horth horth'
-      (bmdualm_formStandard_noH n f (e := e) eidx hPP hPinvP hP hblock hconv hquad hquad' heps
+      (bmdualm_formStandard n f (e := e) eidx hPP hPinvP hP hblock hconv hquad hquad' heps
         horth horth' (by omega)))
   let φ : J' → Matrix.SpecialLinearGroup (Fin (R + 1)) (GaloisField 2 f) :=
     fun x => (MonoidHom.mem_range.mp (hcomp x.2)).choose
@@ -5398,7 +4966,7 @@ private theorem bmdualm_component_sl2_card_field
     hblock hconv hquad hquad' heps horth horth' hR
   have hcard : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) =
       Nat.card (GaloisField 2 f) * (Nat.card (GaloisField 2 f) ^ 2 - 1) :=
-    CFSG.RankThree.PartOne.KFOUT3.card_sl2 (GaloisField 2 f)
+    LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two (GaloisField 2 f)
   set m := Nat.card (GaloisField 2 f) with hm
   have h60' : 60 ≤ m * (m ^ 2 - 1) := by
     calc 60 ≤ Nat.card (J' ⧸ Subgroup.center J') := h60
@@ -5482,7 +5050,7 @@ private theorem bmdualm_component_perfectSL
         hP hblock hconv hquad hquad' heps horth horth' hR2
       exact CFSG.LinearGroups.special_linear_isPerfect (K := GaloisField 2 f) (n := R + 1)
         (by omega) (Or.inr ⟨s, hs⟩)
-  · exact CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect
+  · exact ClassicalModels.specialLinear_isPerfect_of_three_le
       (K := GaloisField 2 f) (n := R + 1) hge
 
 private theorem bmdualm_D1_eq_sub (r r' : ℕ) (F : Type) [Field F] :
@@ -5500,14 +5068,6 @@ private theorem bmdualm_embedGL_coe (n f R r' : ℕ)
     ((bmdualm_embedGL n f R r' eidx P Pinv hPP hPinvP x : GL (bmdualmι n) (GaloisField 2 f)) :
         Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f)) =
       Pinv * Matrix.reindex eidx eidx (bmdualm_blockMat n f (R + 1) r' x) * P := rfl
-
-private theorem bmdualm_reindex_smul (f : ℕ) {ι κ : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype κ] [DecidableEq κ] (e : ι ≃ κ) (c : GaloisField 2 f)
-    (A : Matrix ι ι (GaloisField 2 f)) :
-    Matrix.reindex e e (c • A) = c • Matrix.reindex e e A := by
-  change (Matrix.reindexAlgEquiv (GaloisField 2 f) (GaloisField 2 f) e) (c • A) =
-    c • (Matrix.reindexAlgEquiv (GaloisField 2 f) (GaloisField 2 f) e) A
-  rw [map_smul]
 
 private theorem bmdualm_D0_add_D0s_add_D1 (r r' : ℕ) (F : Type) [Semiring F] :
     bmdualm_D0 r r' F + bmdualm_D0s r r' F + bmdualm_D1 r r' F = 1 := by
@@ -5583,7 +5143,7 @@ private theorem bmdualm_embedGL_fixes_compl (n f R r' : ℕ)
   rw [← bmdualm_eps_conj_noH n f eidx hPP hPinvP hP hblock hconv hquad hquad' heps horth horth'
     hform]
   rw [bmdualm_embedGL_coe n f R r' eidx hPP hPinvP x]
-  rw [bmdualm_conj_mul n f P Pinv hPP, ← bmdualm_reindex_mul,
+  rw [bmdualm_conj_mul n f P Pinv hPP, ← bmDPS_reindex_mul,
     bmdualm_blockMat_mul_D1 n f (R + 1) r' x]
 
 private theorem bmdualm_embedGL_centralizes (n f R r' : ℕ)
@@ -5632,14 +5192,14 @@ private theorem bmdualm_embedGL_centralizes (n f R r' : ℕ)
   have hceM' : sM * bmdualmestar n f e = c⁻¹ • bmdualmestar n f e := hce'
   have hsA : sM ∈ bmdualmA n f S :=
     Algebra.subset_adjoin (Set.mem_image_of_mem Units.val hs)
-  have hse : sM * e = e * sM := (bmdualm_adjoin_comm hS sM hsA e he.1).eq
+  have hse : sM * e = e * sM := (adjoin_comm hS sM hsA e he.1).eq
   have hse' : sM * bmdualmestar n f e = bmdualmestar n f e * sM :=
-    (bmdualm_adjoin_comm hS sM hsA (bmdualmestar n f e) hestar.1).eq
+    (adjoin_comm hS sM hsA (bmdualmestar n f e) hestar.1).eq
   let T : Matrix (Fin (R + 1) ⊕ (Fin (R + 1) ⊕ Fin r'))
       (Fin (R + 1) ⊕ (Fin (R + 1) ⊕ Fin r')) (GaloisField 2 f) :=
     Matrix.reindex eidx.symm eidx.symm (P * sM * Pinv)
   have hT_eq : Matrix.reindex eidx eidx T = P * sM * Pinv :=
-    bmdualm_reindex_comp_symm f eidx.symm (P * sM * Pinv)
+    bmDPS_reindex_comp_symm f eidx.symm (P * sM * Pinv)
   have hs_eq : sM = Pinv * Matrix.reindex eidx eidx T * P := by
     rw [hT_eq]
     calc sM = (Pinv * P) * sM * (Pinv * P) := by rw [hPinvP]; simp
@@ -5666,54 +5226,54 @@ private theorem bmdualm_embedGL_centralizes (n f R r' : ℕ)
       c • bmdualm_D0 (R + 1) r' (GaloisField 2 f) := by
     have hkey : Matrix.reindex eidx eidx (T * bmdualm_D0 (R + 1) r' (GaloisField 2 f)) =
         c • Matrix.reindex eidx eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f)) := by
-      rw [bmdualm_reindex_mul f eidx T (bmdualm_D0 (R + 1) r' (GaloisField 2 f)), hT_eq, hD0']
+      rw [bmDPS_reindex_mul f eidx T (bmdualm_D0 (R + 1) r' (GaloisField 2 f)), hT_eq, hD0']
       calc (P * sM * Pinv) * (P * e * Pinv) = P * (sM * e) * Pinv :=
             bmdualm_conj_mul'' n f P Pinv hPinvP sM e
         _ = P * (c • e) * Pinv := by rw [hceM]
         _ = c • (P * e * Pinv) := by rw [Matrix.mul_smul, Matrix.smul_mul]
     have h := congrArg (Matrix.reindex eidx.symm eidx.symm) hkey
-    rw [bmdualm_reindex_smul f eidx.symm c
+    rw [bmdual_reindex_smul f eidx.symm c
         (Matrix.reindex eidx eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f))),
-      bmdualm_reindex_comp_symm f eidx (T * bmdualm_D0 (R + 1) r' (GaloisField 2 f)),
-      bmdualm_reindex_comp_symm f eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f))] at h
+      bmDPS_reindex_comp_symm f eidx (T * bmdualm_D0 (R + 1) r' (GaloisField 2 f)),
+      bmDPS_reindex_comp_symm f eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f))] at h
     exact h
   have hD0_T : bmdualm_D0 (R + 1) r' (GaloisField 2 f) * T =
       c • bmdualm_D0 (R + 1) r' (GaloisField 2 f) := by
     have hkey : Matrix.reindex eidx eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f) * T) =
         c • Matrix.reindex eidx eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f)) := by
-      rw [bmdualm_reindex_mul f eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f)) T, hT_eq, hD0']
+      rw [bmDPS_reindex_mul f eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f)) T, hT_eq, hD0']
       calc (P * e * Pinv) * (P * sM * Pinv) = P * (e * sM) * Pinv :=
             bmdualm_conj_mul'' n f P Pinv hPinvP e sM
         _ = P * (sM * e) * Pinv := by rw [← hse]
         _ = P * (c • e) * Pinv := by rw [hceM]
         _ = c • (P * e * Pinv) := by rw [Matrix.mul_smul, Matrix.smul_mul]
     have h := congrArg (Matrix.reindex eidx.symm eidx.symm) hkey
-    rw [bmdualm_reindex_smul f eidx.symm c
+    rw [bmdual_reindex_smul f eidx.symm c
         (Matrix.reindex eidx eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f))),
-      bmdualm_reindex_comp_symm f eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f) * T),
-      bmdualm_reindex_comp_symm f eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f))] at h
+      bmDPS_reindex_comp_symm f eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f) * T),
+      bmDPS_reindex_comp_symm f eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f))] at h
     exact h
   have hT_D0s : T * bmdualm_D0s (R + 1) r' (GaloisField 2 f) =
       c⁻¹ • bmdualm_D0s (R + 1) r' (GaloisField 2 f) := by
     have hkey : Matrix.reindex eidx eidx (T * bmdualm_D0s (R + 1) r' (GaloisField 2 f)) =
         c⁻¹ • Matrix.reindex eidx eidx (bmdualm_D0s (R + 1) r' (GaloisField 2 f)) := by
-      rw [bmdualm_reindex_mul f eidx T (bmdualm_D0s (R + 1) r' (GaloisField 2 f)), hT_eq, hD0s']
+      rw [bmDPS_reindex_mul f eidx T (bmdualm_D0s (R + 1) r' (GaloisField 2 f)), hT_eq, hD0s']
       calc (P * sM * Pinv) * (P * bmdualmestar n f e * Pinv) =
             P * (sM * bmdualmestar n f e) * Pinv :=
             bmdualm_conj_mul'' n f P Pinv hPinvP sM (bmdualmestar n f e)
         _ = P * (c⁻¹ • bmdualmestar n f e) * Pinv := by rw [hceM']
         _ = c⁻¹ • (P * bmdualmestar n f e * Pinv) := by rw [Matrix.mul_smul, Matrix.smul_mul]
     have h := congrArg (Matrix.reindex eidx.symm eidx.symm) hkey
-    rw [bmdualm_reindex_smul f eidx.symm (c⁻¹)
+    rw [bmdual_reindex_smul f eidx.symm (c⁻¹)
         (Matrix.reindex eidx eidx (bmdualm_D0s (R + 1) r' (GaloisField 2 f))),
-      bmdualm_reindex_comp_symm f eidx (T * bmdualm_D0s (R + 1) r' (GaloisField 2 f)),
-      bmdualm_reindex_comp_symm f eidx (bmdualm_D0s (R + 1) r' (GaloisField 2 f))] at h
+      bmDPS_reindex_comp_symm f eidx (T * bmdualm_D0s (R + 1) r' (GaloisField 2 f)),
+      bmDPS_reindex_comp_symm f eidx (bmdualm_D0s (R + 1) r' (GaloisField 2 f))] at h
     exact h
   have hD0s_T : bmdualm_D0s (R + 1) r' (GaloisField 2 f) * T =
       c⁻¹ • bmdualm_D0s (R + 1) r' (GaloisField 2 f) := by
     have hkey : Matrix.reindex eidx eidx (bmdualm_D0s (R + 1) r' (GaloisField 2 f) * T) =
         c⁻¹ • Matrix.reindex eidx eidx (bmdualm_D0s (R + 1) r' (GaloisField 2 f)) := by
-      rw [bmdualm_reindex_mul f eidx (bmdualm_D0s (R + 1) r' (GaloisField 2 f)) T, hT_eq, hD0s']
+      rw [bmDPS_reindex_mul f eidx (bmdualm_D0s (R + 1) r' (GaloisField 2 f)) T, hT_eq, hD0s']
       calc (P * bmdualmestar n f e * Pinv) * (P * sM * Pinv) =
             P * (bmdualmestar n f e * sM) * Pinv :=
             bmdualm_conj_mul'' n f P Pinv hPinvP (bmdualmestar n f e) sM
@@ -5721,10 +5281,10 @@ private theorem bmdualm_embedGL_centralizes (n f R r' : ℕ)
         _ = P * (c⁻¹ • bmdualmestar n f e) * Pinv := by rw [hceM']
         _ = c⁻¹ • (P * bmdualmestar n f e * Pinv) := by rw [Matrix.mul_smul, Matrix.smul_mul]
     have h := congrArg (Matrix.reindex eidx.symm eidx.symm) hkey
-    rw [bmdualm_reindex_smul f eidx.symm (c⁻¹)
+    rw [bmdual_reindex_smul f eidx.symm (c⁻¹)
         (Matrix.reindex eidx eidx (bmdualm_D0s (R + 1) r' (GaloisField 2 f))),
-      bmdualm_reindex_comp_symm f eidx (bmdualm_D0s (R + 1) r' (GaloisField 2 f) * T),
-      bmdualm_reindex_comp_symm f eidx (bmdualm_D0s (R + 1) r' (GaloisField 2 f))] at h
+      bmDPS_reindex_comp_symm f eidx (bmdualm_D0s (R + 1) r' (GaloisField 2 f) * T),
+      bmDPS_reindex_comp_symm f eidx (bmdualm_D0s (R + 1) r' (GaloisField 2 f))] at h
     exact h
   have hT_decomp : T = c • bmdualm_D0 (R + 1) r' (GaloisField 2 f) +
       c⁻¹ • bmdualm_D0s (R + 1) r' (GaloisField 2 f) +
@@ -5771,14 +5331,14 @@ private theorem bmdualm_embedGL_centralizes (n f R r' : ℕ)
       Pinv * Matrix.reindex eidx eidx (T * bmdualm_blockMat n f (R + 1) r' x) * P := by
     rw [hs_eq, bmdualm_embedGL_coe n f R r' eidx hPP hPinvP x]
     rw [bmdualm_conj_mul n f P Pinv hPP,
-      ← bmdualm_reindex_mul f eidx T (bmdualm_blockMat n f (R + 1) r' x)]
+      ← bmDPS_reindex_mul f eidx T (bmdualm_blockMat n f (R + 1) r' x)]
   have hfin' : ((bmdualm_embedGL n f R r' eidx P Pinv hPP hPinvP x :
       GL (bmdualmι n) (GaloisField 2 f)) :
         Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f)) * sM =
       Pinv * Matrix.reindex eidx eidx (bmdualm_blockMat n f (R + 1) r' x * T) * P := by
     rw [hs_eq, bmdualm_embedGL_coe n f R r' eidx hPP hPinvP x]
     rw [bmdualm_conj_mul n f P Pinv hPP,
-      ← bmdualm_reindex_mul f eidx (bmdualm_blockMat n f (R + 1) r' x) T]
+      ← bmDPS_reindex_mul f eidx (bmdualm_blockMat n f (R + 1) r' x) T]
   rw [hfin, hfin', hTB]
 
 private theorem bmdualm_embedHom_range_le_centralizer
@@ -5922,13 +5482,6 @@ private theorem bmdualm_embedHom_injective (n f R r' : ℕ) (hn : 4 ≤ n)
     Function.Injective (bmdualm_embedHom n f R r' hn eidx P Pinv hPP hPinvP hP hblock) :=
   bmdualm_embedSpin_injective n f R r' hn eidx hPP hPinvP hP hblock
 
-private theorem bmdualm_assembly_isSubnormal_open {G : Type*} [Group G] {H K : Subgroup G}
-    (h : CFSG.Assembly.IsSubnormal H K) : CFSG.Open.IsSubnormal H K :=
-  CFSG.Assembly.IsSubnormal.rec
-    (motive := fun H K _ => CFSG.Open.IsSubnormal H K)
-    (fun H => CFSG.Open.IsSubnormal.refl H)
-    (fun hHM hnorm _ ih => CFSG.Open.IsSubnormal.step hHM hnorm ih) h
-
 private theorem bmdualm_component_range_quasisimple
     (n f : ℕ) (hn : 4 ≤ n) (S : Set (GL (bmdualmι n) (GaloisField 2 f)))
     (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
@@ -5980,7 +5533,7 @@ private theorem bmdualm_component_range_quasisimple
     have : Nontrivial ↥J' := hntJ'
     exact not_subsingleton ↥J' (by rw [hJ'bot]; infer_instance)
   rw [hRg]
-  refine CFSG.LocalAnalysis.GLTheoremA.S11.y10xF_qs_of_mulEquiv
+  refine LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv
     (MonoidHom.ofInjective
       (bmdualm_embedHom_injective n f R r' hn eidx hPP hPinvP hP hblock)) ?_
   have h2 : 2 ≤ R + 1 := by omega
@@ -6028,7 +5581,7 @@ private theorem bmdualm_component_range_le
       (bmdualm_spinMatrix_injective n f)
   have hMq : CFSG.Open.IsQuasisimple ↥J' := hJe.2.2
   have hsub : CFSG.Open.IsSubnormal J' (bmdualmrange n f S e) :=
-    bmdualm_assembly_isSubnormal_open hJe.2.1
+    LocalAnalysis.GLTheoremA.KD264Lie.X1Exc.E6.assembly_isSubnormal hJe.2.1
   exact le_of_eq (CFSG.LocalAnalysis.GLTheoremA.S11.y10xF_eq_of_subnormal
     (bmdualm_component_range_quasisimple n f hn S hS he hestar hgen hJe eidx hPP hPinvP hP hblock
       hconv hquad hquad' heps horth horth' hform)
@@ -6270,14 +5823,6 @@ private theorem bmdualm_conj_add_smul (n f : ℕ)
     Pinv * (1 + c • R) * P = 1 + c • (Pinv * R * P) := by
   rw [bmdualm_conj_add n f P Pinv 1 (c • R), bmdualm_conj_smul, Matrix.mul_one, hPinvP]
 
-private theorem bmdualm_reindex_add_smul (f : ℕ) {ι κ : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype κ] [DecidableEq κ] (e : ι ≃ κ) (c : GaloisField 2 f)
-    (M : Matrix ι ι (GaloisField 2 f)) :
-    Matrix.reindex e e (1 + c • M) = 1 + c • (Matrix.reindex e e M) := by
-  change (Matrix.reindexAlgEquiv (GaloisField 2 f) (GaloisField 2 f) e) (1 + c • M) =
-    1 + c • Matrix.reindexAlgEquiv (GaloisField 2 f) (GaloisField 2 f) e M
-  rw [map_add, map_one, map_smul]
-
 private theorem bmdualm_conj_reindex_add_smul (n f R r' : ℕ)
     (eidx : Fin (R + 1) ⊕ (Fin (R + 1) ⊕ Fin r') ≃ bmdualmι n)
     (P Pinv : Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f))
@@ -6286,7 +5831,7 @@ private theorem bmdualm_conj_reindex_add_smul (n f R r' : ℕ)
       (Fin (R + 1) ⊕ (Fin (R + 1) ⊕ Fin r')) (GaloisField 2 f)) :
     Pinv * Matrix.reindex eidx eidx (1 + c • M) * P =
       1 + c • (Pinv * Matrix.reindex eidx eidx M * P) := by
-  rw [bmdualm_reindex_add_smul, bmdualm_conj_add_smul n f P Pinv hPinvP]
+  rw [bmdual_reindex_add_smul, bmdualm_conj_add_smul n f P Pinv hPinvP]
 
 private theorem bmdualm_embedGL_transvection
     (n f R r' : ℕ)
@@ -6470,7 +6015,7 @@ private theorem bmdualm_transpose_mul_G (n f : ℕ)
     (hP : ∀ v : bmdualmι n → GaloisField 2 f,
       bmdualmQ n f (Matrix.mulVec P v) = bmdualmQ n f v) :
     Matrix.transpose P * bmdualmG n f = bmdualmG n f * Pinv := by
-  have hPG := bmdualm_isometry_of_quad (bmdualmQ n f) P hP
+  have hPG := TableC.og_isometry_of_quad (bmdualmQ n f) P hP
   calc Matrix.transpose P * bmdualmG n f
       = Matrix.transpose P * bmdualmG n f * (P * Pinv) := by
         rw [hPP, Matrix.mul_one]
@@ -6500,14 +6045,9 @@ private theorem bmdualm_polar_pinv (n f : ℕ)
       QuadraticMap.polar (bmdualmQ n f) x y := by
   have hPinvG : Matrix.transpose Pinv * bmdualmG n f * Pinv =
       bmdualmG n f :=
-    bmdualm_isometry_of_quad (bmdualmQ n f) Pinv (bmdualm_pinv_isometry n f hPP hP)
-  rw [bmdualm_polar_eq_dot, bmdualm_polar_eq_dot, Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
+    TableC.og_isometry_of_quad (bmdualmQ n f) Pinv (bmdualm_pinv_isometry n f hPP hP)
+  rw [nbrpom_polar_eq_dot, nbrpom_polar_eq_dot, Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
     Matrix.vecMul_mulVec, ← Matrix.dotProduct_mulVec, ← Matrix.mul_assoc, hPinvG]
-
-private theorem bmdualm_rootSubgroup_eq (R : ℕ) (F : Type) [Field F]
-    {i j : Fin (R + 1)} (hij : i ≠ j) :
-    SpecialLinear.rootSubgroup R F hij =
-      (Matrix.SpecialLinearGroup.transvectionHom hij).range := rfl
 
 private theorem bmdualm_transpose_mulVec_single_inl (n f R r' : ℕ)
     (eidx : Fin (R + 1) ⊕ (Fin (R + 1) ⊕ Fin r') ≃ bmdualmι n) (lam : GaloisField 2 f)
@@ -6628,10 +6168,10 @@ private theorem bmdualm_embedHom_transvection_eq_eichler
   rw [hneg]
   have h1 : Matrix.mulVec (bmdualmG n f) B ⬝ᵥ w =
       QuadraticMap.polar (bmdualmQ n f) w B := by
-    rw [dotProduct_comm, bmdualm_polar_eq_dot]
+    rw [dotProduct_comm, nbrpom_polar_eq_dot]
   have h2 : Matrix.mulVec (bmdualmG n f) A ⬝ᵥ w =
       QuadraticMap.polar (bmdualmQ n f) w A := by
-    rw [dotProduct_comm, bmdualm_polar_eq_dot]
+    rw [dotProduct_comm, nbrpom_polar_eq_dot]
   rw [h1, h2]
   module
 
@@ -6781,7 +6321,7 @@ private theorem bmdualm_embedHom_rootGroup_siegel
   · rw [show (SpecialLinear.rootDatum R (GaloisField 2 f)).rootGroup β₀ =
         (SpecialLinear.rootGroup R (GaloisField 2 f)) β₀ from rfl,
       SpecialLinear.rootGroup_eq R (GaloisField 2 f) hij hβ₀,
-      bmdualm_rootSubgroup_eq R (GaloisField 2 f) hij, MonoidHom.map_range, MonoidHom.map_range]
+      bmdual_rootSubgroup_eq R (GaloisField 2 f) hij, MonoidHom.map_range, MonoidHom.map_range]
     apply le_antisymm
     · rw [siegelGroup]
       rintro x ⟨d, rfl⟩
@@ -6801,7 +6341,7 @@ private theorem bmdualm_embedHom_rootGroup_siegel
   · rw [show (SpecialLinear.rootDatum R (GaloisField 2 f)).rootGroup (-β₀) =
         (SpecialLinear.rootGroup R (GaloisField 2 f)) (-β₀) from rfl,
       SpecialLinear.rootGroup_eq R (GaloisField 2 f) hij.symm hβ₀neg,
-      bmdualm_rootSubgroup_eq R (GaloisField 2 f) hij.symm, MonoidHom.map_range,
+      bmdual_rootSubgroup_eq R (GaloisField 2 f) hij.symm, MonoidHom.map_range,
       MonoidHom.map_range]
     apply le_antisymm
     · rw [siegelGroup]
@@ -6926,32 +6466,11 @@ private theorem bmdualm_root_configuration_explicit
       (hι' := hι') β₀ _hβ₀std
   exact ⟨β₀, a₁, a₂, b₁, b₂, hlong, hrest⟩
 
-private theorem bmdualm_closure_transport {K G H : Type*} [Group K] [Group G] [Group H]
-    (ι : K →* G) (s : G →* H) (hs : Function.Injective s) (X : Subgroup K) (Y : Subgroup H)
-    (hY : (X.map ι).map s = Y) (u : K) :
-    ((X.map (MulAut.conj u).toMonoidHom).map ι).map s =
-      Subgroup.map s (Subgroup.map (MulAut.conj (ι u)).toMonoidHom (Subgroup.comap s Y)) := by
-  have hcomap : Subgroup.comap s Y = X.map ι := by
-    apply le_antisymm
-    · intro x hx
-      rw [Subgroup.mem_comap] at hx
-      rw [← hY] at hx
-      obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hx
-      rwa [hs hyx] at hy
-    · intro x hx
-      rw [Subgroup.mem_comap, ← hY]
-      exact Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
-  rw [hcomap]
-  simp only [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MonoidHom.comp_apply, MulAut.conj_apply, map_mul, map_inv]
-
 private theorem bmdualm_polar_single_left (n f : ℕ) (j : bmdualmι n)
     (v : bmdualmι n → GaloisField 2 f) :
     QuadraticMap.polar (bmdualmQ n f) (Pi.single j 1) v =
       Matrix.mulVec (bmdualmG n f) v j := by
-  rw [bmdualm_polar_eq_dot]
+  rw [nbrpom_polar_eq_dot]
   change dotProduct (Pi.single j 1) (Matrix.mulVec (bmdualmG n f) v) =
     Matrix.mulVec (bmdualmG n f) v j
   rw [dotProduct]
@@ -7035,65 +6554,10 @@ private theorem bmdualm_rank_reindex_blockMat (n f R r' : ℕ)
         (bmdualm_blockMat n f (R + 1) r' x - 1)
     rw [map_sub, map_one]
   rw [hreindex, Matrix.rank_reindex, bmdualm_blockMat_sub_one,
-    bmdualm_rank_fromBlocks_zero (GaloisField 2 f),
-    bmdualm_rank_fromBlocks_zero (GaloisField 2 f), Matrix.rank_zero,
-    bmdualm_rank_inv_transpose_sub_one]
+    bmDPS_rank_fromBlocks_zero (GaloisField 2 f),
+    bmDPS_rank_fromBlocks_zero (GaloisField 2 f), Matrix.rank_zero,
+    bmdual_rank_inv_transpose_sub_one]
   ring
-
-private theorem bmdualm_rank_one_eq_vecMulVec {m n : Type*} [Fintype m] [Fintype n]
-    (F : Type) [Field F] (A : Matrix m n F) (hA : A.rank ≤ 1) :
-    ∃ v : m → F, ∃ φ : n → F, A = Matrix.vecMulVec v φ := by
-  classical
-  by_cases hA0 : A = 0
-  · subst hA0
-    exact ⟨0, 0, by ext i j; simp [Matrix.vecMulVec]⟩
-  · obtain ⟨i, hi⟩ : ∃ i, A.row i ≠ 0 := by
-      by_contra h
-      push Not at h
-      exact hA0 (by ext k l; simpa using congrFun (h k) l)
-    have hrank : A.rank = Module.finrank F (Submodule.span F (Set.range A.row)) :=
-      Matrix.rank_eq_finrank_span_row A
-    have hle1 : Module.finrank F (Submodule.span F (Set.range A.row)) ≤ 1 := by
-      rw [← hrank]; exact hA
-    have hspan_le : Submodule.span F ({A.row i} : Set (n → F)) ≤
-        Submodule.span F (Set.range A.row) := by
-      apply Submodule.span_le.mpr
-      rintro x rfl
-      exact Submodule.subset_span ⟨i, rfl⟩
-    have hfr : Module.finrank F (Submodule.span F ({A.row i} : Set (n → F))) = 1 := by
-      have hsp : Submodule.span F ({A.row i} : Set (n → F)) = F ∙ A.row i := rfl
-      rw [hsp]
-      exact finrank_span_singleton hi
-    have hspan_eq : Submodule.span F ({A.row i} : Set (n → F)) =
-        Submodule.span F (Set.range A.row) :=
-      Submodule.eq_of_le_of_finrank_le hspan_le (by rw [hfr]; exact hle1)
-    have hrow : ∀ k, ∃ c : F, c • A.row i = A.row k := by
-      intro k
-      have hmem : A.row k ∈ Submodule.span F (Set.range A.row) :=
-        Submodule.subset_span ⟨k, rfl⟩
-      rw [← hspan_eq] at hmem
-      change A.row k ∈ F ∙ A.row i at hmem
-      rwa [Submodule.mem_span_singleton] at hmem
-    choose v hv using hrow
-    exact ⟨v, fun l => A i l, by
-      ext k l
-      have h := congrFun (hv k) l
-      simpa [Matrix.vecMulVec_apply, Pi.smul_apply, smul_eq_mul] using h.symm⟩
-
-private theorem bmdualm_vecMulVec_eq_replicate (R f : ℕ)
-    (v φ : Fin R → GaloisField 2 f) :
-    Matrix.vecMulVec v φ = Matrix.replicateCol (Fin 1) v * Matrix.replicateRow (Fin 1) φ := by
-  ext i j
-  simp [Matrix.vecMulVec_apply, Matrix.mul_apply, Matrix.replicateCol, Matrix.replicateRow]
-
-private theorem bmdualm_det_one_add_vecMulVec (R f : ℕ)
-    (v φ : Fin R → GaloisField 2 f) :
-    (1 + Matrix.vecMulVec v φ).det = 1 + φ ⬝ᵥ v := by
-  rw [bmdualm_vecMulVec_eq_replicate]
-  rw [Matrix.det_one_add_mul_comm (Matrix.replicateCol (Fin 1) v)
-      (Matrix.replicateRow (Fin 1) φ), Matrix.det_unique]
-  simp [Matrix.add_apply, Matrix.mul_apply, Matrix.replicateCol,
-    Matrix.replicateRow, dotProduct]
 
 private theorem bmdualm_siegel_gen_rank_one
     (n f : ℕ) (_hn : 4 ≤ n)
@@ -7176,7 +6640,7 @@ private theorem bmdualm_siegel_gen_rank_one
       intro w
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp w.2
       exact ⟨c, Subtype.ext hc⟩
-    rw [Matrix.rank_eq_finrank_span_cols]
+    rw [← Matrix.finrank_span_range_col]
     have hsub : Submodule.span (GaloisField 2 f) (Set.range τ.col) ≤
         Submodule.span (GaloisField 2 f) {a₁} ⊔
           Submodule.span (GaloisField 2 f) {a₂} := by
@@ -7220,7 +6684,7 @@ private theorem bmdualm_siegel_gen_rank_one
       rw [← hrank_eq]
       exact hτrank
     omega
-  obtain ⟨v, φ, hvφ⟩ := bmdualm_rank_one_eq_vecMulVec (m := Fin (R + 1))
+  obtain ⟨v, φ, hvφ⟩ := bmDPS_rank_one_eq_vecMulVec (m := Fin (R + 1))
     (n := Fin (R + 1)) (GaloisField 2 f)
     ((x : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)) - 1) hmrank
   have hm0 : (x : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)) - 1 ≠ 0 := by
@@ -7241,7 +6705,7 @@ private theorem bmdualm_siegel_gen_rank_one
       rw [← hvφ]; abel
     have hdet : (1 + Matrix.vecMulVec v φ).det = 1 := by
       rw [hx1, Matrix.SpecialLinearGroup.det_coe]
-    have hdet2 := bmdualm_det_one_add_vecMulVec (R + 1) f v φ
+    have hdet2 := bmDPS_det_one_add_vecMulVec (R + 1) f v φ
     rw [hdet] at hdet2
     exact add_left_cancel (hdet2.symm.trans (add_zero 1).symm)
   refine ⟨v, φ, ?_, ?_, hφv, hvφ⟩
@@ -7251,56 +6715,6 @@ private theorem bmdualm_siegel_gen_rank_one
   · intro hφ0
     have hne : Matrix.vecMulVec v φ ≠ 0 := by rw [← hvφ]; exact hm0
     exact hne (by rw [hφ0]; exact Matrix.vecMulVec_zero v)
-
-private theorem bmdualm_smul_vecMulVec (R f : ℕ)
-    (v φ : Fin R → GaloisField 2 f) (c : GaloisField 2 f) :
-    c • Matrix.vecMulVec v φ = Matrix.vecMulVec (c • v) φ := by
-  ext i j
-  simp only [Matrix.vecMulVec_apply, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul]
-  ring
-
-private theorem bmdualm_det_one_add_smul_vecMulVec (R f : ℕ)
-    (v φ : Fin R → GaloisField 2 f) (h : φ ⬝ᵥ v = 0) (c : GaloisField 2 f) :
-    (1 + c • Matrix.vecMulVec v φ).det = 1 := by
-  rw [bmdualm_smul_vecMulVec, bmdualm_det_one_add_vecMulVec, dotProduct_smul, h, smul_zero,
-    add_zero]
-
-private theorem bmdualm_vecMulVec_mul_self (R f : ℕ)
-    (v φ : Fin R → GaloisField 2 f) :
-    Matrix.vecMulVec v φ * Matrix.vecMulVec v φ =
-      (φ ⬝ᵥ v) • Matrix.vecMulVec v φ := by
-  rw [Matrix.vecMulVec_mul_vecMulVec, Matrix.vecMulVec_smul]
-
-private theorem bmdualm_generators_subset_range_toGL (R f : ℕ)
-    (v φ : Fin R → GaloisField 2 f) (h : φ ⬝ᵥ v = 0) :
-    {g : GL (Fin R) (GaloisField 2 f) | ∃ c : GaloisField 2 f,
-      (g : Matrix (Fin R) (Fin R) (GaloisField 2 f)) = 1 + c • Matrix.vecMulVec v φ} ⊆
-      (Matrix.SpecialLinearGroup.toGL (n := Fin R) (R := GaloisField 2 f)).range := by
-  rintro g ⟨c, hg⟩
-  rw [Matrix.SpecialLinearGroup.range_toGL_eq_ker_det]
-  change Matrix.GeneralLinearGroup.det g = 1
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_det_apply, hg]
-  simpa using bmdualm_det_one_add_smul_vecMulVec R f v φ h c
-
-private theorem bmdualm_comap_closure_of_injective {G H : Type*} [Group G] [Group H]
-    (f : G →* H) (hf : Function.Injective f) (s : Set H) (hs : s ⊆ Set.range f) :
-    Subgroup.comap f (Subgroup.closure s) = Subgroup.closure (f ⁻¹' s) := by
-  apply Subgroup.map_injective hf
-  rw [Subgroup.map_comap_eq, MonoidHom.map_closure, Set.image_preimage_eq_inter_range,
-    Set.inter_eq_left.mpr hs]
-  exact inf_eq_right.mpr ((Subgroup.closure_le f.range).mpr hs)
-
-private theorem bmdualm_comap_map_eq_of_injective {G H : Type*} [Group G] [Group H]
-    (f : G →* H) (hf : Function.Injective f) (K : Subgroup G) :
-    Subgroup.comap f (Subgroup.map f K) = K := by
-  apply le_antisymm
-  · intro x hx
-    obtain ⟨k, hk, hkx⟩ := Subgroup.mem_map.mp hx
-    rw [← hf hkx]
-    exact hk
-  · intro x hx
-    exact Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
 
 private theorem bmdualm_blockMat_of_eq_one_add (n f R r' : ℕ)
     (w : Matrix.SpecialLinearGroup (Fin (R + 1)) (GaloisField 2 f))
@@ -7380,13 +6794,6 @@ private theorem bmdualm_toMatrix_spinAction_embedHom (n f R r' : ℕ) (hn : 4 �
   rw [← h]
   exact bmdualm_embedSpin_spinMatrix n f R r' hn eidx hPP hPinvP hP hblock y
 
-private theorem bmdualm_toGL_injective (R f : ℕ) :
-    Function.Injective (Matrix.SpecialLinearGroup.toGL (n := Fin (R + 1))
-      (R := GaloisField 2 f)) := by
-  intro a b h
-  exact Subtype.ext (congrArg (fun z : GL (Fin (R + 1)) (GaloisField 2 f) =>
-    (z : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f))) h)
-
 private theorem bmdualm_matTransv_of_embedGL_rank_one
     (n f : ℕ) (hn : 4 ≤ n)
     {R r' : ℕ} (eidx : Fin (R + 1) ⊕ (Fin (R + 1) ⊕ Fin r') ≃ bmdualmι n)
@@ -7416,7 +6823,7 @@ private theorem bmdualm_matTransv_of_embedGL_rank_one
         (siegelGroup (bmdualmQ n f) a₁ a₂)) =
       Subgroup.comap (Matrix.SpecialLinearGroup.toGL) (matTransvGroup v φ) := by
   have hm2 : Matrix.vecMulVec v φ * Matrix.vecMulVec v φ = 0 := by
-    rw [bmdualm_vecMulVec_mul_self, hφv, zero_smul]
+    rw [bmDPS_vecMulVec_mul_self, hφv, zero_smul]
   have hx1 : (x : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)) =
       1 + Matrix.vecMulVec v φ := by
     rw [← hM]; abel
@@ -7435,7 +6842,7 @@ private theorem bmdualm_matTransv_of_embedGL_rank_one
       conv_lhs => rw [show bmdualm_blockMat n f (R + 1) r' x =
           1 + (1 : GaloisField 2 f) • (bmdualm_blockMat n f (R + 1) r' x - 1)
           from by rw [one_smul]; abel]
-      exact bmdualm_reindex_add_smul f eidx (1 : GaloisField 2 f)
+      exact bmdual_reindex_add_smul f eidx (1 : GaloisField 2 f)
         (bmdualm_blockMat n f (R + 1) r' x - 1)
     have h3 : Pinv * (1 + (1 : GaloisField 2 f) • Matrix.reindex eidx eidx
         (bmdualm_blockMat n f (R + 1) r' x - 1)) * P =
@@ -7462,7 +6869,7 @@ private theorem bmdualm_matTransv_of_embedGL_rank_one
         GL (bmdualmι n) (GaloisField 2 f)) : Matrix (bmdualmι n) (bmdualmι n)
           (GaloisField 2 f)) = 1 + c • τ := by
       rw [bmdualm_embedGL_coe n f R r' eidx hPP hPinvP y, hblock_y,
-        bmdualm_reindex_add_smul, bmdualm_conj_add_smul n f P Pinv hPinvP, ← hτeq]
+        bmdual_reindex_add_smul, bmdualm_conj_add_smul n f P Pinv hPinvP, ← hτeq]
     have hemb' : ((bmdualm_embedGL n f R r' eidx P Pinv hPP hPinvP y :
         GL (bmdualmι n) (GaloisField 2 f)) : Matrix (bmdualmι n) (bmdualmι n)
           (GaloisField 2 f)) =
@@ -7487,7 +6894,7 @@ private theorem bmdualm_matTransv_of_embedGL_rank_one
     exact LinearEquiv.toLinearMap_injective
       (LinearMap.toMatrix'.injective (by rw [hσ, hσe]))
   have htoGLinj : Function.Injective (Matrix.SpecialLinearGroup.toGL (n := Fin (R + 1))
-      (R := GaloisField 2 f)) := bmdualm_toGL_injective R f
+      (R := GaloisField 2 f)) := bmDPS_toGL_injective R f
   have hcompinj : Function.Injective ((Spin.spinAction (bmdualmQ n f)).comp
       (bmdualm_embedHom n f R r' hn eidx P Pinv hPP hPinvP hP hblock)) :=
     (CFSG.StandardType.RootCentOmega.spinAction_quadMinus_injective (n := n)
@@ -7504,8 +6911,8 @@ private theorem bmdualm_matTransv_of_embedGL_rank_one
       Subgroup.closure ((Matrix.SpecialLinearGroup.toGL (n := Fin (R + 1))
         (R := GaloisField 2 f)) ⁻¹' Tgen) := by
     rw [matTransvGroup]
-    exact bmdualm_comap_closure_of_injective (Matrix.SpecialLinearGroup.toGL) htoGLinj Tgen
-      (bmdualm_generators_subset_range_toGL (R + 1) f v φ hφv)
+    exact comap_closure_eq_of_injective (Matrix.SpecialLinearGroup.toGL) htoGLinj Tgen
+      (bmDPS_generators_subset_range_toGL (R + 1) f v φ hφv)
   have hset : ((Spin.spinAction (bmdualmQ n f)).comp
         (bmdualm_embedHom n f R r' hn eidx P Pinv hPP hPinvP hP hblock)) ''
       ((Matrix.SpecialLinearGroup.toGL (n := Fin (R + 1))
@@ -7525,7 +6932,7 @@ private theorem bmdualm_matTransv_of_embedGL_rank_one
         Units.mk (1 + c • Matrix.vecMulVec v φ) (1 + c • Matrix.vecMulVec v φ) hsq hsq
       have hg₀ : g₀ ∈ (Matrix.SpecialLinearGroup.toGL (n := Fin (R + 1))
           (R := GaloisField 2 f)).range :=
-        bmdualm_generators_subset_range_toGL (R + 1) f v φ hφv ⟨c, rfl⟩
+        bmDPS_generators_subset_range_toGL (R + 1) f v φ hφv ⟨c, rfl⟩
       obtain ⟨y, hy⟩ := hg₀
       have hy' : (y : Matrix (Fin (R + 1)) (Fin (R + 1)) (GaloisField 2 f)) =
           1 + c • Matrix.vecMulVec v φ := by
@@ -7540,50 +6947,7 @@ private theorem bmdualm_matTransv_of_embedGL_rank_one
     rw [hT, MonoidHom.map_closure, hset, siegelGroup]
   rw [Subgroup.comap_comap]
   rw [← hmap]
-  exact bmdualm_comap_map_eq_of_injective _ hcompinj _
-
-private theorem bmdualm_conj_vecMulVec' {m : Type*} [Fintype m]
-    (F : Type) [Field F] (A B : Matrix m m F) (u v : m → F) :
-    A * Matrix.vecMulVec u v * B =
-      Matrix.vecMulVec (Matrix.mulVec A u) (Matrix.mulVec (Matrix.transpose B) v) := by
-  ext i k
-  simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.mulVec, dotProduct]
-  rw [Finset.sum_mul_sum, Finset.sum_comm]
-  refine Finset.sum_congr rfl (fun j _ => ?_)
-  rw [Finset.sum_mul]
-  refine Finset.sum_congr rfl (fun l _ => ?_)
-  rw [Matrix.transpose_apply]
-  ring
-
-private theorem bmdualm_coe_conj_toGL (R' f : ℕ)
-    (g : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f))
-    (h : GL (Fin R') (GaloisField 2 f)) :
-    ((MulAut.conj (Matrix.SpecialLinearGroup.toGL g)) h :
-      Matrix (Fin R') (Fin R') (GaloisField 2 f)) =
-    (g : Matrix (Fin R') (Fin R') (GaloisField 2 f)) *
-      (h : Matrix (Fin R') (Fin R') (GaloisField 2 f)) *
-      ((g⁻¹ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f)) :
-        Matrix (Fin R') (Fin R') (GaloisField 2 f)) := by
-  rw [MulAut.conj_apply, Units.val_mul, Units.val_mul,
-    show (Matrix.SpecialLinearGroup.toGL g)⁻¹ = Matrix.SpecialLinearGroup.toGL g⁻¹ from
-      (map_inv _ _).symm,
-    Matrix.SpecialLinearGroup.coe_GL_coe_matrix g,
-    Matrix.SpecialLinearGroup.coe_GL_coe_matrix g⁻¹]
-
-private theorem bmdualm_coe_conj_toGL_inv (R' f : ℕ)
-    (g : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f))
-    (h : GL (Fin R') (GaloisField 2 f)) :
-    (((MulAut.conj (Matrix.SpecialLinearGroup.toGL g))⁻¹) h :
-      Matrix (Fin R') (Fin R') (GaloisField 2 f)) =
-    ((g⁻¹ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f)) :
-      Matrix (Fin R') (Fin R') (GaloisField 2 f)) *
-      (h : Matrix (Fin R') (Fin R') (GaloisField 2 f)) *
-      (g : Matrix (Fin R') (Fin R') (GaloisField 2 f)) := by
-  rw [MulAut.conj_inv_apply, Units.val_mul, Units.val_mul,
-    show (Matrix.SpecialLinearGroup.toGL g)⁻¹ = Matrix.SpecialLinearGroup.toGL g⁻¹ from
-      (map_inv _ _).symm,
-    Matrix.SpecialLinearGroup.coe_GL_coe_matrix g,
-    Matrix.SpecialLinearGroup.coe_GL_coe_matrix g⁻¹]
+  exact bmdual_comap_map_eq_of_injective _ hcompinj _
 
 private theorem bmdualm_map_conj_matTransvGroup_le (R' f : ℕ)
     (g : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f))
@@ -7603,45 +6967,11 @@ private theorem bmdualm_map_conj_matTransvGroup_le (R' f : ℕ)
     rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
   rw [show (MulEquiv.toMonoidHom (MulAut.conj (Matrix.SpecialLinearGroup.toGL g))) h₀ =
       (MulAut.conj (Matrix.SpecialLinearGroup.toGL g)) h₀ from rfl]
-  rw [bmdualm_coe_conj_toGL R' f g h₀, hc, Matrix.mul_add, Matrix.mul_one, Matrix.mul_smul,
+  rw [bmDPS_coe_conj_toGL R' f g h₀, hc, Matrix.mul_add, Matrix.mul_one, Matrix.mul_smul,
     Matrix.add_mul, Matrix.smul_mul,
-    bmdualm_conj_vecMulVec' (GaloisField 2 f) (g : Matrix (Fin R') (Fin R') (GaloisField 2 f))
+    bmDPS_conj_vecMulVec' (GaloisField 2 f) (g : Matrix (Fin R') (Fin R') (GaloisField 2 f))
       ((g⁻¹ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f)) :
         Matrix (Fin R') (Fin R') (GaloisField 2 f)) v φ, hgg]
-
-private theorem bmdualm_map_conj_matTransvGroup_ge (R' f : ℕ)
-    (g : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f))
-    (v φ : Fin R' → GaloisField 2 f) :
-    matTransvGroup (Matrix.mulVec (g : Matrix (Fin R') (Fin R') (GaloisField 2 f)) v)
-        (Matrix.mulVec (Matrix.transpose
-          ((g⁻¹ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f)) :
-            Matrix (Fin R') (Fin R') (GaloisField 2 f))) φ) ≤
-      Subgroup.map (MulAut.conj (Matrix.SpecialLinearGroup.toGL g)).toMonoidHom
-        (matTransvGroup v φ) := by
-  have hgg' : ((g⁻¹ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f)) :
-        Matrix (Fin R') (Fin R') (GaloisField 2 f)) *
-      (g : Matrix (Fin R') (Fin R') (GaloisField 2 f)) = 1 := by
-    rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
-  simp only [matTransvGroup]
-  rw [MonoidHom.map_closure, Subgroup.closure_le]
-  rintro h ⟨c, hc⟩
-  refine Subgroup.subset_closure ⟨(MulAut.conj (Matrix.SpecialLinearGroup.toGL g))⁻¹ h,
-    ⟨c, ?_⟩, by
-      simp only [MulEquiv.coe_toMonoidHom]
-      exact MulEquiv.apply_symm_apply _ _⟩
-  rw [bmdualm_coe_conj_toGL_inv R' f g h, hc, Matrix.mul_add, Matrix.mul_one, Matrix.mul_smul,
-    Matrix.add_mul, Matrix.smul_mul,
-    bmdualm_conj_vecMulVec' (GaloisField 2 f)
-      ((g⁻¹ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f)) :
-        Matrix (Fin R') (Fin R') (GaloisField 2 f))
-      (g : Matrix (Fin R') (Fin R') (GaloisField 2 f))
-      (Matrix.mulVec (g : Matrix (Fin R') (Fin R') (GaloisField 2 f)) v)
-      (Matrix.mulVec (Matrix.transpose ((g⁻¹ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f))
-          :
-        Matrix (Fin R') (Fin R') (GaloisField 2 f))) φ),
-    hgg', Matrix.mulVec_mulVec, hgg', Matrix.one_mulVec,
-    Matrix.mulVec_mulVec, ← Matrix.transpose_mul, hgg', Matrix.transpose_one,
-    Matrix.one_mulVec]
 
 private theorem bmdualm_conj_matTransvGroup (R' f : ℕ)
     (g : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f))
@@ -7653,73 +6983,15 @@ private theorem bmdualm_conj_matTransvGroup (R' f : ℕ)
           ((g⁻¹ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f)) :
             Matrix (Fin R') (Fin R') (GaloisField 2 f))) φ) := by
   exact le_antisymm (bmdualm_map_conj_matTransvGroup_le R' f g v φ)
-    (bmdualm_map_conj_matTransvGroup_ge R' f g v φ)
-
-private theorem bmdualm_exists_sl_map_vec (R' f : ℕ)
-    (v₁ v₂ : Fin R' → GaloisField 2 f) (hv₁ : v₁ ≠ 0) (hv₂ : v₂ ≠ 0) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f), ∃ c : GaloisField 2 f,
-      c ≠ 0 ∧
-      Matrix.mulVec (g : Matrix (Fin R') (Fin R') (GaloisField 2 f)) v₁ = c • v₂ := by
-  have : NeZero R' := ⟨fun h => hv₁ (by subst h; exact Subsingleton.elim _ _)⟩
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq
-    (M := Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f))
-    (Projectivization.mk (GaloisField 2 f) v₁ hv₁)
-    (Projectivization.mk (GaloisField 2 f) v₂ hv₂)
-  rw [Projectivization.smul_mk] at hg
-  obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff (GaloisField 2 f) (g • v₁) v₂ _ hv₂).mp hg
-  exact ⟨g, (a : GaloisField 2 f), a.ne_zero, ha.symm⟩
+    (bmDPS_map_conj_matTransvGroup_ge R' f g v φ)
 
 private noncomputable def bmdualm_wStd (R' f : ℕ) (j : Fin R')
     (u φ : Fin R' → GaloisField 2 f) : Fin R' → GaloisField 2 f :=
   (u j)⁻¹ • ((u j * (u ⬝ᵥ φ)⁻¹) • φ - Pi.single j (1 : GaloisField 2 f))
 
-private theorem bmdualm_exists_coord_ne_zero (R' f : ℕ) (φ : Fin R' → GaloisField 2 f)
-    (hφ : φ ≠ 0) : ∃ i, φ i ≠ 0 := by
-  by_contra h
-  simp only [not_exists, not_not] at h
-  exact hφ (funext h)
-
-private theorem bmdualm_single_apply_self (R' f : ℕ) (j : Fin R') :
-    (Pi.single j (1 : GaloisField 2 f) : Fin R' → GaloisField 2 f) j ≠ 0 := by
-  rw [Pi.single_eq_same]
-  exact one_ne_zero
-
-private theorem bmdualm_single_dotProduct_vec (R' f : ℕ) (j : Fin R')
-    (φ : Fin R' → GaloisField 2 f) :
-    (Pi.single j (1 : GaloisField 2 f) : Fin R' → GaloisField 2 f) ⬝ᵥ φ = φ j := by
-  rw [dotProduct, Finset.sum_eq_single j]
-  · rw [Pi.single_eq_same, one_mul]
-  · intro b _ hb
-    rw [Pi.single_eq_of_ne hb, zero_mul]
-  · intro h; exact absurd (Finset.mem_univ j) h
-
-private theorem bmdualm_single_add_apply_self (R' f : ℕ) (i j : Fin R') (hij : i ≠ j) :
-    (Pi.single j (1 : GaloisField 2 f) + Pi.single i 1 : Fin R' → GaloisField 2 f) j ≠ 0 := by
-  have hji : j ≠ i := Ne.symm hij
-  simp [Pi.single_eq_same, Pi.single_eq_of_ne, hji, one_ne_zero]
-
-private theorem bmdualm_single_add_dotProduct (R' f : ℕ) (i j : Fin R')
-    (φ : Fin R' → GaloisField 2 f) :
-    (Pi.single j (1 : GaloisField 2 f) + Pi.single i 1 : Fin R' → GaloisField 2 f) ⬝ᵥ φ
-      = φ j + φ i := by
-  rw [add_dotProduct, bmdualm_single_dotProduct_vec, bmdualm_single_dotProduct_vec]
-
-private theorem bmdualm_exists_u_dot_ne_zero (R' f : ℕ) (j : Fin R') (φ : Fin R' → GaloisField 2 f)
-    (hφ : φ ≠ 0) : ∃ u : Fin R' → GaloisField 2 f, u j ≠ 0 ∧ u ⬝ᵥ φ ≠ 0 := by
-  by_cases hj : φ j = 0
-  · obtain ⟨i, hi⟩ := bmdualm_exists_coord_ne_zero R' f φ hφ
-    have hij : i ≠ j := fun h => hi (by rw [h]; exact hj)
-    refine ⟨Pi.single j (1 : GaloisField 2 f) + Pi.single i 1, ?_, ?_⟩
-    · exact bmdualm_single_add_apply_self R' f i j hij
-    · rw [bmdualm_single_add_dotProduct R' f i j φ, hj, zero_add]
-      exact hi
-  · refine ⟨Pi.single j (1 : GaloisField 2 f), bmdualm_single_apply_self R' f j, ?_⟩
-    rw [bmdualm_single_dotProduct_vec R' f j φ]
-    exact hj
-
 private theorem bmdualm_wStd_dot_u (R' f : ℕ) (j : Fin R') (u φ : Fin R' → GaloisField 2 f) (huφ : u
     ⬝ᵥ φ ≠ 0) : bmdualm_wStd R' f j u φ ⬝ᵥ u = 0 := by
-  rw [bmdualm_wStd, smul_dotProduct, sub_dotProduct, smul_dotProduct, bmdualm_single_dotProduct_vec]
+  rw [bmdualm_wStd, smul_dotProduct, sub_dotProduct, smul_dotProduct, bmDPS_single_dotProduct_vec]
   rw [dotProduct_comm φ u]
   rw [show (u j * (u ⬝ᵥ φ)⁻¹) • (u ⬝ᵥ φ) = u j from by
     rw [smul_eq_mul, mul_assoc, inv_mul_cancel₀ huφ, mul_one]]
@@ -7732,23 +7004,6 @@ private theorem bmdualm_wStd_apply_zero (R' f : ℕ) (hR : 1 ≤ R') (j : Fin R'
   rw [bmdualm_wStd, Pi.smul_apply, Pi.sub_apply, Pi.smul_apply, h0, smul_zero,
     Pi.single_eq_of_ne (Ne.symm hj), sub_zero, smul_zero]
 
-private theorem bmdualm_det_one_add_vecMulVec_phi (R' f : ℕ)
-    (φ w : Fin R' → GaloisField 2 f) (h : w ⬝ᵥ φ = 0) :
-    (1 + Matrix.vecMulVec φ w : Matrix (Fin R') (Fin R') (GaloisField 2 f)).det = 1 := by
-  rw [bmdualm_det_one_add_vecMulVec, h, add_zero]
-
-private theorem bmdualm_transpose_vecMulVec_phi (R' f : ℕ) (j : Fin R')
-    (φ w : Fin R' → GaloisField 2 f) :
-    Matrix.mulVec (Matrix.transpose (1 + Matrix.vecMulVec φ w :
-        Matrix (Fin R') (Fin R') (GaloisField 2 f)))
-        (Pi.single j (1 : GaloisField 2 f)) =
-      Pi.single j (1 : GaloisField 2 f) + (φ j) • w := by
-  rw [Matrix.transpose_add, Matrix.transpose_one, Matrix.transpose_vecMulVec, Matrix.add_mulVec,
-    Matrix.one_mulVec, Matrix.vecMulVec_mulVec,
-    show φ ⬝ᵥ (Pi.single j (1 : GaloisField 2 f) : Fin R' → GaloisField 2 f) = φ j from by
-      rw [dotProduct_comm]; exact bmdualm_single_dotProduct_vec R' f j φ]
-  simp only [op_smul_eq_smul]
-
 private theorem bmdualm_mulVec_vecMulVec_phi (R' f : ℕ) (hR : 1 ≤ R')
     (φ w : Fin R' → GaloisField 2 f) (h : w (⟨0, by omega⟩ : Fin R') = 0) :
     Matrix.mulVec (1 + Matrix.vecMulVec φ w :
@@ -7758,7 +7013,7 @@ private theorem bmdualm_mulVec_vecMulVec_phi (R' f : ℕ) (hR : 1 ≤ R')
   rw [Matrix.add_mulVec, Matrix.one_mulVec, Matrix.vecMulVec_mulVec, op_smul_eq_smul,
     show w ⬝ᵥ (Pi.single (⟨0, by omega⟩ : Fin R') (1 : GaloisField 2 f) : Fin R' → GaloisField 2 f)
         = 0 from by
-      rw [dotProduct_comm, bmdualm_single_dotProduct_vec]; exact h,
+      rw [dotProduct_comm, bmDPS_single_dotProduct_vec]; exact h,
     zero_smul, add_zero]
 
 private theorem bmdualm_exists_sl_map_phi_j (R' f : ℕ) (hR : 1 ≤ R') (j : Fin R')
@@ -7771,14 +7026,14 @@ private theorem bmdualm_exists_sl_map_phi_j (R' f : ℕ) (hR : 1 ≤ R') (j : Fi
       Matrix.mulVec (g : Matrix (Fin R') (Fin R') (GaloisField 2 f))
         (Pi.single (⟨0, by omega⟩ : Fin R') (1 : GaloisField 2 f)) =
         Pi.single (⟨0, by omega⟩ : Fin R') (1 : GaloisField 2 f) := by
-  obtain ⟨u, huj, huφ⟩ := bmdualm_exists_u_dot_ne_zero R' f j φ (fun h => hφj (congrFun h j))
+  obtain ⟨u, huj, huφ⟩ := bmDPS_exists_u_dot_ne_zero R' f j φ (fun h => hφj (congrFun h j))
   have hdot : bmdualm_wStd R' f j u φ ⬝ᵥ u = 0 := bmdualm_wStd_dot_u R' f j u φ huφ
   have hdet : (1 + Matrix.vecMulVec u (bmdualm_wStd R' f j u φ) :
       Matrix (Fin R') (Fin R') (GaloisField 2 f)).det = 1 :=
-    bmdualm_det_one_add_vecMulVec_phi R' f u (bmdualm_wStd R' f j u φ) hdot
+    bmDPS_det_one_add_vecMulVec_phi R' f u (bmdualm_wStd R' f j u φ) hdot
   refine ⟨⟨1 + Matrix.vecMulVec u (bmdualm_wStd R' f j u φ), hdet⟩, u j * (u ⬝ᵥ φ)⁻¹, ?_, ?_, ?_⟩
   · exact mul_ne_zero huj (inv_ne_zero huφ)
-  · rw [Subtype.coe_mk, bmdualm_transpose_vecMulVec_phi, bmdualm_wStd, smul_smul,
+  · rw [Subtype.coe_mk, bmDPS_transpose_vecMulVec_phi, bmdualm_wStd, smul_smul,
       mul_inv_cancel₀ huj, one_smul, add_sub_cancel]
   · rw [Subtype.coe_mk]
     exact bmdualm_mulVec_vecMulVec_phi R' f hR u (bmdualm_wStd R' f j u φ)
@@ -7800,8 +7055,8 @@ private theorem bmdualm_swapVec_dot_self (R' f : ℕ) (hR : 2 ≤ R') (j : Fin R
     (hj1 : j ≠ ⟨1, by omega⟩) :
     bmdualm_swapVec R' f hR j ⬝ᵥ bmdualm_swapVec R' f hR j = 0 := by
   rw [bmdualm_swapVec, add_dotProduct, dotProduct_add, dotProduct_add,
-    bmdualm_single_dotProduct_vec, bmdualm_single_dotProduct_vec, bmdualm_single_dotProduct_vec,
-    bmdualm_single_dotProduct_vec, Pi.single_eq_same, Pi.single_eq_of_ne (Ne.symm hj1),
+    bmDPS_single_dotProduct_vec, bmDPS_single_dotProduct_vec, bmDPS_single_dotProduct_vec,
+    bmDPS_single_dotProduct_vec, Pi.single_eq_same, Pi.single_eq_of_ne (Ne.symm hj1),
     Pi.single_eq_of_ne hj1, Pi.single_eq_same, add_zero, zero_add]
   exact CharTwo.add_self_eq_zero 1
 
@@ -7809,7 +7064,7 @@ private theorem bmdualm_swapVec_dot_one (R' f : ℕ) (hR : 2 ≤ R') (j : Fin R'
     (hj1 : j ≠ ⟨1, by omega⟩) :
     bmdualm_swapVec R' f hR j ⬝ᵥ (Pi.single (⟨1, by omega⟩ : Fin R')
       (1 : GaloisField 2 f) : Fin R' → GaloisField 2 f) = 1 := by
-  rw [bmdualm_swapVec, add_dotProduct, bmdualm_single_dotProduct_vec, bmdualm_single_dotProduct_vec,
+  rw [bmdualm_swapVec, add_dotProduct, bmDPS_single_dotProduct_vec, bmDPS_single_dotProduct_vec,
     Pi.single_eq_same, Pi.single_eq_of_ne hj1, add_zero]
 
 private theorem bmdualm_exists_sl_swap_single (R' f : ℕ) (hR : 2 ≤ R') (j : Fin R')
@@ -7828,14 +7083,14 @@ private theorem bmdualm_exists_sl_swap_single (R' f : ℕ) (hR : 2 ≤ R') (j : 
     · rw [Matrix.SpecialLinearGroup.coe_one, Matrix.transpose_one, Matrix.one_mulVec]
   · have hdet : (1 + Matrix.vecMulVec (bmdualm_swapVec R' f hR j) (bmdualm_swapVec R' f hR j) :
         Matrix (Fin R') (Fin R') (GaloisField 2 f)).det = 1 :=
-      bmdualm_det_one_add_vecMulVec_phi R' f _ _ (bmdualm_swapVec_dot_self R' f hR j hj1)
+      bmDPS_det_one_add_vecMulVec_phi R' f _ _ (bmdualm_swapVec_dot_self R' f hR j hj1)
     refine ⟨⟨1 + Matrix.vecMulVec (bmdualm_swapVec R' f hR j) (bmdualm_swapVec R' f hR j), hdet⟩,
       ?_, ?_⟩
     · rw [Subtype.coe_mk, Matrix.add_mulVec, Matrix.one_mulVec,
         Matrix.vecMulVec_mulVec, op_smul_eq_smul,
         show bmdualm_swapVec R' f hR j ⬝ᵥ (Pi.single (⟨0, by omega⟩ : Fin R')
             (1 : GaloisField 2 f) : Fin R' → GaloisField 2 f) = 0 from by
-          rw [dotProduct_comm, bmdualm_single_dotProduct_vec]
+          rw [dotProduct_comm, bmDPS_single_dotProduct_vec]
           exact bmdualm_swapVec_apply_zero R' f hR j hj,
         zero_smul, add_zero]
     · rw [Subtype.coe_mk, Matrix.transpose_add, Matrix.transpose_one,
@@ -7961,14 +7216,14 @@ private theorem bmdualm_dotProduct_single_zero (R' f : ℕ) (hR : 1 ≤ R')
     (h : φ ⬝ᵥ (Pi.single (⟨0, by omega⟩ : Fin R') (1 : GaloisField 2 f) :
       Fin R' → GaloisField 2 f) = 0) :
     φ (⟨0, by omega⟩ : Fin R') = 0 := by
-  rw [dotProduct_comm, bmdualm_single_dotProduct_vec] at h
+  rw [dotProduct_comm, bmDPS_single_dotProduct_vec] at h
   exact h
 
 private theorem bmdualm_exists_coord_ne_zero_ne (R' f : ℕ) (hR : 1 ≤ R')
     (φ : Fin R' → GaloisField 2 f)
     (hφ : φ ≠ 0) (h0 : φ (⟨0, by omega⟩ : Fin R') = 0) :
     ∃ j : Fin R', j ≠ ⟨0, by omega⟩ ∧ φ j ≠ 0 := by
-  obtain ⟨i, hi⟩ := bmdualm_exists_coord_ne_zero R' f φ hφ
+  obtain ⟨i, hi⟩ := bmDPS_exists_coord_ne_zero R' f φ hφ
   refine ⟨i, ?_, hi⟩
   rintro rfl
   exact hi h0
@@ -8060,50 +7315,6 @@ private theorem bmdualm_matTransvGroup_smul (R' f : ℕ) (c : GaloisField 2 f) (
     exact ⟨d * c⁻¹, by
       rw [hd, Matrix.smul_vecMulVec, smul_smul, mul_assoc, inv_mul_cancel₀ hc, mul_one]⟩
 
-private theorem bmdualm_transpose_mulVec_inv_transpose (R' f : ℕ)
-    (g : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f))
-    (φ : Fin R' → GaloisField 2 f) :
-    Matrix.mulVec (Matrix.transpose (g : Matrix (Fin R') (Fin R') (GaloisField 2 f)))
-      (Matrix.mulVec (Matrix.transpose
-        ((g⁻¹ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f)) :
-          Matrix (Fin R') (Fin R') (GaloisField 2 f))) φ) = φ := by
-  rw [Matrix.mulVec_mulVec,
-    show Matrix.transpose (g : Matrix (Fin R') (Fin R') (GaloisField 2 f))
-      * Matrix.transpose ((g⁻¹ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f)) :
-        Matrix (Fin R') (Fin R') (GaloisField 2 f)) = 1 from by
-      rw [← Matrix.transpose_mul, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-        Matrix.SpecialLinearGroup.coe_one, Matrix.transpose_one],
-    Matrix.one_mulVec]
-
-private theorem bmdualm_dotProduct_mulVec_transpose (R' f : ℕ)
-    (g : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f))
-    (ψ w : Fin R' → GaloisField 2 f) :
-    Matrix.mulVec (Matrix.transpose (g : Matrix (Fin R') (Fin R') (GaloisField 2 f))) ψ ⬝ᵥ w
-      = ψ ⬝ᵥ Matrix.mulVec (g : Matrix (Fin R') (Fin R') (GaloisField 2 f)) w := by
-  rw [Matrix.dotProduct_mulVec, Matrix.mulVec_transpose]
-
-private theorem bmdualm_transpose_inv_ne_zero (R' f : ℕ)
-    (g : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f))
-    (φ : Fin R' → GaloisField 2 f) (hφ : φ ≠ 0) :
-    Matrix.mulVec (Matrix.transpose
-      ((g⁻¹ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f)) :
-        Matrix (Fin R') (Fin R') (GaloisField 2 f))) φ ≠ 0 := by
-  intro hzero
-  refine hφ ?_
-  have hcomp := bmdualm_transpose_mulVec_inv_transpose R' f g φ
-  rw [hzero, Matrix.mulVec_zero] at hcomp
-  exact hcomp.symm
-
-private theorem bmdualm_transpose_inv_dot_mulVec (R' f : ℕ)
-    (g : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f))
-    (φ v : Fin R' → GaloisField 2 f) :
-    Matrix.mulVec (Matrix.transpose
-      ((g⁻¹ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f)) :
-        Matrix (Fin R') (Fin R') (GaloisField 2 f))) φ ⬝ᵥ
-      Matrix.mulVec (g : Matrix (Fin R') (Fin R') (GaloisField 2 f)) v = φ ⬝ᵥ v := by
-  rw [← bmdualm_dotProduct_mulVec_transpose,
-    bmdualm_transpose_mulVec_inv_transpose]
-
 private theorem bmdualm_transpose_inv_dot_zero_of_smul_single (R' f : ℕ) (hR : 1 ≤ R')
     (g : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f))
     (φ v : Fin R' → GaloisField 2 f) (c : GaloisField 2 f) (hc : c ≠ 0)
@@ -8114,7 +7325,7 @@ private theorem bmdualm_transpose_inv_dot_zero_of_smul_single (R' f : ℕ) (hR :
       ((g⁻¹ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f)) :
         Matrix (Fin R') (Fin R') (GaloisField 2 f))) φ ⬝ᵥ
       (Pi.single (⟨0, by omega⟩ : Fin R') (1 : GaloisField 2 f)) = 0 := by
-  have hzero := bmdualm_transpose_inv_dot_mulVec R' f g φ v
+  have hzero := bmDPS_transpose_inv_dot_mulVec R' f g φ v
   rw [hgv, h, dotProduct_smul] at hzero
   rcases (mul_eq_zero.mp hzero) with hc0 | h0
   · exact absurd hc0 hc
@@ -8131,13 +7342,13 @@ private theorem bmdualm_exists_sl_map_pair_std_high (R' f : ℕ) (hR3 : 3 ≤ R'
         (Pi.single (⟨1, by omega⟩ : Fin R') (1 : GaloisField 2 f)) := by
   have heO : (Pi.single (⟨0, by omega⟩ : Fin R') (1 : GaloisField 2 f) :
       Fin R' → GaloisField 2 f) ≠ 0 :=
-    fun hzero => bmdualm_single_apply_self R' f (⟨0, by omega⟩ : Fin R') (by rw [hzero]; rfl)
-  obtain ⟨g₁, c₁, hc₁, hg₁⟩ := bmdualm_exists_sl_map_vec R' f v
+    fun hzero => bmDPS_single_apply_self R' f (⟨0, by omega⟩ : Fin R') (by rw [hzero]; rfl)
+  obtain ⟨g₁, c₁, hc₁, hg₁⟩ := bmDPS_exists_sl_map_vec R' f v
     (Pi.single (⟨0, by omega⟩ : Fin R') (1 : GaloisField 2 f)) hv heO
   have hψne : Matrix.mulVec (Matrix.transpose
       ((g₁⁻¹ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f)) :
         Matrix (Fin R') (Fin R') (GaloisField 2 f))) φ ≠ 0 :=
-    bmdualm_transpose_inv_ne_zero R' f g₁ φ hφ
+    bmDPS_transpose_inv_ne_zero R' f g₁ φ hφ
   have hψ0 : Matrix.mulVec (Matrix.transpose
       ((g₁⁻¹ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f)) :
         Matrix (Fin R') (Fin R') (GaloisField 2 f))) φ ⬝ᵥ
@@ -8196,13 +7407,13 @@ private theorem bmdualm_exists_sl_map_pair_std_two (R' f : ℕ) (hR2 : R' = 2)
         (Pi.single (⟨1, by omega⟩ : Fin R') (1 : GaloisField 2 f)) := by
   have heO : (Pi.single (⟨0, by omega⟩ : Fin R') (1 : GaloisField 2 f) :
       Fin R' → GaloisField 2 f) ≠ 0 :=
-    fun hzero => bmdualm_single_apply_self R' f (⟨0, by omega⟩ : Fin R') (by rw [hzero]; rfl)
-  obtain ⟨g₁, c₁, hc₁, hg₁⟩ := bmdualm_exists_sl_map_vec R' f v
+    fun hzero => bmDPS_single_apply_self R' f (⟨0, by omega⟩ : Fin R') (by rw [hzero]; rfl)
+  obtain ⟨g₁, c₁, hc₁, hg₁⟩ := bmDPS_exists_sl_map_vec R' f v
     (Pi.single (⟨0, by omega⟩ : Fin R') (1 : GaloisField 2 f)) hv heO
   let ψ : Fin R' → GaloisField 2 f := Matrix.mulVec (Matrix.transpose
     ((g₁⁻¹ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f)) :
       Matrix (Fin R') (Fin R') (GaloisField 2 f))) φ
-  have hψne : ψ ≠ 0 := bmdualm_transpose_inv_ne_zero R' f g₁ φ hφ
+  have hψne : ψ ≠ 0 := bmDPS_transpose_inv_ne_zero R' f g₁ φ hφ
   have hψ0 : ψ ⬝ᵥ (Pi.single (⟨0, by omega⟩ : Fin R') (1 : GaloisField 2 f)) = 0 :=
     bmdualm_transpose_inv_dot_zero_of_smul_single R' f (by omega) g₁ φ v c₁ hc₁ hg₁ h
   have hψeq : ψ = (ψ (⟨1, by omega⟩ : Fin R')) •
@@ -8235,22 +7446,6 @@ private theorem bmdualm_exists_sl_map_pair_std (R' f : ℕ) (hR : 2 ≤ R')
   · exact bmdualm_exists_sl_map_pair_std_high R' f hR3 v φ hv hφ h
   · exact bmdualm_exists_sl_map_pair_std_two R' f (by omega) v φ hv hφ h
 
-private theorem bmdualm_map_conj_mul (R' f : ℕ)
-    (g₁ g₂ : Matrix.SpecialLinearGroup (Fin R') (GaloisField 2 f))
-    (X : Subgroup (GL (Fin R') (GaloisField 2 f))) :
-    Subgroup.map (MulAut.conj (Matrix.SpecialLinearGroup.toGL (g₂ * g₁))).toMonoidHom X
-      = Subgroup.map (MulAut.conj (Matrix.SpecialLinearGroup.toGL g₂)).toMonoidHom
-          (Subgroup.map (MulAut.conj (Matrix.SpecialLinearGroup.toGL g₁)).toMonoidHom X) := by
-  rw [Subgroup.map_map]
-  congr 1
-  apply MonoidHom.ext
-  intro y
-  change MulAut.conj (Matrix.SpecialLinearGroup.toGL (g₂ * g₁)) y
-      = MulAut.conj (Matrix.SpecialLinearGroup.toGL g₂)
-          (MulAut.conj (Matrix.SpecialLinearGroup.toGL g₁) y)
-  rw [MulAut.conj_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul, mul_inv_rev]
-  group
-
 private theorem bmdualm_exists_sl_map_pair (R' f : ℕ)
     (v₁ φ₁ v₂ φ₂ : Fin R' → GaloisField 2 f)
     (hv₁ : v₁ ≠ 0) (hφ₁ : φ₁ ≠ 0) (hv₂ : v₂ ≠ 0) (hφ₂ : φ₂ ≠ 0)
@@ -8277,21 +7472,21 @@ private theorem bmdualm_exists_sl_map_pair (R' f : ℕ)
     have h3 : Subgroup.map (MulAut.conj (Matrix.SpecialLinearGroup.toGL g₂⁻¹)).toMonoidHom
         (Subgroup.map (MulAut.conj (Matrix.SpecialLinearGroup.toGL g₂)).toMonoidHom
           (matTransvGroup v₂ φ₂)) = matTransvGroup v₂ φ₂ := by
-      rw [← bmdualm_map_conj_mul R' f g₂ g₂⁻¹ (matTransvGroup v₂ φ₂)]
+      rw [← bmDPS_map_conj_mul R' f g₂ g₂⁻¹ (matTransvGroup v₂ φ₂)]
       have hconj1 : MulAut.conj (Matrix.SpecialLinearGroup.toGL (g₂⁻¹ * g₂)) = 1 := by
         rw [inv_mul_cancel g₂, map_one, map_one]
       rw [hconj1]
       exact Subgroup.map_id (matTransvGroup v₂ φ₂)
     refine ⟨g₂⁻¹ * g₁, ?_⟩
     rw [← bmdualm_conj_matTransvGroup R' f (g₂⁻¹ * g₁) v₁ φ₁,
-      bmdualm_map_conj_mul R' f g₁ g₂⁻¹ (matTransvGroup v₁ φ₁), hm₁, ← hm₂]
+      bmDPS_map_conj_mul R' f g₁ g₂⁻¹ (matTransvGroup v₁ φ₁), hm₁, ← hm₂]
     exact h3
   · exfalso
     have hle : R' ≤ 1 := by omega
     have : Subsingleton (Fin R') :=
       ⟨fun a b => Fin.ext (by have ha := a.isLt; have hb := b.isLt; omega)⟩
-    obtain ⟨i, hi⟩ := bmdualm_exists_coord_ne_zero R' f v₁ hv₁
-    obtain ⟨j, hj⟩ := bmdualm_exists_coord_ne_zero R' f φ₁ hφ₁
+    obtain ⟨i, hi⟩ := bmDPS_exists_coord_ne_zero R' f v₁ hv₁
+    obtain ⟨j, hj⟩ := bmDPS_exists_coord_ne_zero R' f φ₁ hφ₁
     have hji : j = i := Subsingleton.elim j i
     rw [hji] at hj
     have hdot : φ₁ ⬝ᵥ v₁ = φ₁ i * v₁ i := by
@@ -8313,64 +7508,6 @@ private theorem bmdualm_exists_conj_matTransvGroup (R f : ℕ)
   refine ⟨g, ?_⟩
   rw [bmdualm_conj_matTransvGroup (R + 1) f g v' φ']
   exact hg
-
-private theorem bmdualm_map_conj_comap {G H : Type*} [Group G] [Group H]
-    (f : G →* H) (g : G) (L : Subgroup H) :
-    Subgroup.map (MulAut.conj g).toMonoidHom (Subgroup.comap f L)
-      = Subgroup.comap f (Subgroup.map (MulAut.conj (f g)).toMonoidHom L) := by
-  have hconj : ∀ y : G, f (MulAut.conj g y) = MulAut.conj (f g) (f y) := by
-    intro y
-    simp [MulAut.conj_apply, map_mul, map_inv, mul_assoc]
-  have hconj_inv : ∀ y : G, f (MulAut.conj g⁻¹ y) = (MulAut.conj (f g))⁻¹ (f y) := by
-    intro y
-    rw [MulAut.conj_apply, MulAut.conj_inv_apply]
-    simp [map_mul, map_inv, inv_inv, mul_assoc]
-  have hconj_inv' : ∀ y : G, (MulAut.conj (f g))⁻¹ (f y) = f (MulAut.conj g⁻¹ y) :=
-    fun y => (hconj_inv y).symm
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_comap]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨f y, hy, (hconj y).symm⟩
-  · rintro ⟨z, hz, hzx⟩
-    refine ⟨MulAut.conj g⁻¹ x, ?_, ?_⟩
-    · have hz_eq : f (MulAut.conj g⁻¹ x) = z := by
-        rw [hconj_inv x, ← hzx, MulAut.conj_inv_apply]
-        simp [MulAut.conj_apply, mul_assoc]
-      rwa [hz_eq]
-    · simp [MulAut.conj_apply, mul_assoc]
-
-private theorem bmdualm_map_conj_comp {G H : Type*} [Group G] [Group H]
-    (f : G →* H) (g : G) (K : Subgroup G) :
-    Subgroup.map f (Subgroup.map (MulAut.conj g).toMonoidHom K)
-      = Subgroup.map (MulAut.conj (f g)).toMonoidHom (Subgroup.map f K) := by
-  ext x
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hk
-    exact Subgroup.mem_map.mpr ⟨f a, Subgroup.mem_map.mpr ⟨a, ha, rfl⟩, by
-      simp [MulAut.conj_apply, map_mul, map_inv, mul_assoc]⟩
-  · rintro ⟨y, hy, rfl⟩
-    obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp hy
-    exact Subgroup.mem_map.mpr ⟨MulAut.conj g k, Subgroup.mem_map.mpr ⟨k, hk, rfl⟩, by
-      simp [MulAut.conj_apply, map_mul, map_inv, mul_assoc]⟩
-
-private theorem bmdualm_map_conj_map_comap {G H : Type*} [Group G] [Group H]
-    (f : G →* H) (g : G) (K : Subgroup G) :
-    Subgroup.map (MulAut.conj (f g)).toMonoidHom (Subgroup.map f K)
-      = Subgroup.map f (Subgroup.map (MulAut.conj g).toMonoidHom K) :=
-  (bmdualm_map_conj_comp f g K).symm
-
-private theorem bmdualm_map_comap_self {G H : Type*} [Group G] [Group H]
-    (f : G →* H) (X : Subgroup H) (hX : X ≤ f.range) :
-    Subgroup.map f (Subgroup.comap f X) = X := by
-  rw [Subgroup.map_comap_eq, inf_eq_right.mpr hX]
-
-private theorem bmdualm_eq_map_of_comap_eq {G H I : Type*} [Group G] [Group H] [Group I]
-    (E : G →* H) (φ : G →* I) (X : Subgroup H) (L : Subgroup I)
-    (hX : X ≤ E.range) (h : Subgroup.comap E X = Subgroup.comap φ L) :
-    X = Subgroup.map E (Subgroup.comap φ L) := by
-  rw [← bmdualm_map_comap_self E X hX, h]
 
 private theorem bmdualm_siegel_preimage_matTransv_ne
     (n f : ℕ) (hn : 4 ≤ n)
@@ -8469,27 +7606,27 @@ private theorem bmdualm_siegel_conj_in_range
         Subgroup.map ((Spin.spinAction (bmdualmQ n f)).comp
           (bmdualm_embedHom n f R r' hn eidx P Pinv hPP hPinvP hP hblock))
           (Subgroup.comap (Matrix.SpecialLinearGroup.toGL) (matTransvGroup v₁ φ₁)) :=
-      bmdualm_eq_map_of_comap_eq _ _ _ _ hS₁range hc₁
+      bmDPS_eq_map_of_comap_eq _ _ _ _ hS₁range hc₁
     have hS₂eq : siegelGroup (bmdualmQ n f) a₁ a₂ =
         Subgroup.map ((Spin.spinAction (bmdualmQ n f)).comp
           (bmdualm_embedHom n f R r' hn eidx P Pinv hPP hPinvP hP hblock))
           (Subgroup.comap (Matrix.SpecialLinearGroup.toGL) (matTransvGroup v₂ φ₂)) :=
-      bmdualm_eq_map_of_comap_eq _ _ _ _ hS₂range hc₂
+      bmDPS_eq_map_of_comap_eq _ _ _ _ hS₂range hc₂
     have hσS₁ : Subgroup.map (Spin.spinAction (bmdualmQ n f))
         (Subgroup.comap (Spin.spinAction (bmdualmQ n f))
           (siegelGroup (bmdualmQ n f) A₁ A₂)) =
         siegelGroup (bmdualmQ n f) A₁ A₂ :=
-      bmdualm_map_comap_self _ _ (hstd_le.trans (Subgroup.map_le_range _ _))
-    rw [bmdualm_map_conj_comp, hσS₁, hS₁eq,
+      bmDPS_map_comap_self _ _ (hstd_le.trans (Subgroup.map_le_range _ _))
+    rw [map_map_conj_comm, hσS₁, hS₁eq,
       show (Spin.spinAction (bmdualmQ n f))
           ((bmdualm_embedHom n f R r' hn eidx P Pinv hPP hPinvP hP hblock) g) =
         ((Spin.spinAction (bmdualmQ n f)).comp
           (bmdualm_embedHom n f R r' hn eidx P Pinv hPP hPinvP hP hblock)) g from rfl,
-      bmdualm_map_conj_map_comap
+      bmDPS_map_conj_map_comap
         ((Spin.spinAction (bmdualmQ n f)).comp
           (bmdualm_embedHom n f R r' hn eidx P Pinv hPP hPinvP hP hblock)) g
         (Subgroup.comap (Matrix.SpecialLinearGroup.toGL) (matTransvGroup v₁ φ₁)),
-      bmdualm_map_conj_comap (Matrix.SpecialLinearGroup.toGL) g (matTransvGroup v₁ φ₁),
+      bmDPS_map_conj_comap (Matrix.SpecialLinearGroup.toGL) g (matTransvGroup v₁ φ₁),
       hg, ← hS₂eq]
 
 private theorem bmdualm_siegel_conj_of_le
@@ -8542,7 +7679,7 @@ private theorem bmdualm_siegel_conj_of_le
   obtain ⟨u, hu⟩ := bmdualm_modelHom_surjective f R g' ρ g
   have hιu : ι' u = v := by rw [hι', MonoidHom.comp_apply, hu, hg]
   refine ⟨u, ?_⟩
-  rw [bmdualm_closure_transport ι' (Spin.spinAction (bmdualmQ n f))
+  rw [bmDPS_closure_transport ι' (Spin.spinAction (bmdualmQ n f))
     (CFSG.StandardType.RootCentOmega.spinAction_quadMinus_injective (n := n)
       (K := GaloisField 2 f) (minusCoeffs_irr 2 f))
     ((ggU .PSL (R + 1) g').D.rootGroup β₀) (siegelGroup (bmdualmQ n f) A₁ A₂)
@@ -8628,49 +7765,12 @@ private theorem bmdualm_closure_explicit
       a₁ a₂ ha₂ hli ⟨hQa₁, hQa₂⟩ horth hle hA₂ hliA ⟨hQA.1, hQA.2.1⟩ h3.1
   exact ⟨β₀, u, hβ₀roots, hβ₀long, hu⟩
 
-private theorem bmdualm_mem_center_of_map_mem_center {K G : Type*} [Group K] [Group G]
-    (ι : K →* G) (hι : Function.Injective ι) {y : K}
-    (hy : ι y ∈ Subgroup.center G) : y ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff] at hy ⊢
-  intro z
-  apply hι
-  rw [map_mul, map_mul]
-  exact hy (ι z)
-
-private theorem bmdualm_range_comp_eq_of_surjective {A B C : Type*} [Group A] [Group B] [Group C]
-    (f : B →* C) (g : A →* B) (hg : Function.Surjective g) :
-    (f.comp g).range = f.range := by
-  rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr hg, Subgroup.map_top]
-
-private theorem bmdualmx_isUnit_det_of_mul_eq_one (f : ℕ) {ι : Type*} [Fintype ι]
-    [DecidableEq ι] {A B : Matrix ι ι (GaloisField 2 f)} (h : A * B = 1) : IsUnit A.det := by
-  refine ⟨Units.mk A.det B.det ?_ ?_, rfl⟩
-  · rw [← Matrix.det_mul, h, Matrix.det_one]
-  · rw [mul_comm, ← Matrix.det_mul, h, Matrix.det_one]
-
-private theorem bmdualmx_rank_conj_eq (f : ℕ) {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {A P Pinv : Matrix ι ι (GaloisField 2 f)} (hPP : P * Pinv = 1) (hPinvP : Pinv * P = 1) :
-    (Pinv * A * P).rank = A.rank := by
-  have hPunit : IsUnit P.det := bmdualmx_isUnit_det_of_mul_eq_one f hPP
-  have hPinvunit : IsUnit Pinv.det := bmdualmx_isUnit_det_of_mul_eq_one f hPinvP
-  rw [Matrix.rank_mul_eq_left_of_isUnit_det P (Pinv * A) hPunit,
-    Matrix.rank_mul_eq_right_of_isUnit_det Pinv A hPinvunit]
-
 private theorem bmdualmx_rank_reindex_D0 (n f R r' : ℕ)
     (eidx : Fin (R + 1) ⊕ (Fin (R + 1) ⊕ Fin r') ≃ bmdualmι n) :
     (Matrix.reindex eidx eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f))).rank = R + 1 := by
-  rw [Matrix.rank_reindex, bmdualm_D0, bmdualm_rank_fromBlocks_zero,
-    bmdualm_rank_fromBlocks_zero, Matrix.rank_one, Matrix.rank_zero, Matrix.rank_zero, add_zero,
+  rw [Matrix.rank_reindex, bmdualm_D0, bmDPS_rank_fromBlocks_zero,
+    bmDPS_rank_fromBlocks_zero, Matrix.rank_one, Matrix.rank_zero, Matrix.rank_zero, add_zero,
     Fintype.card_fin]
-
-private theorem bmdualmx_finrank_range_toLin_eq_rank (f : ℕ) {ι : Type*} [Fintype ι]
-    [DecidableEq ι] (e : Matrix ι ι (GaloisField 2 f)) :
-    Module.finrank (GaloisField 2 f) (LinearMap.range (Matrix.toLin' e)) = e.rank := by
-  have h : Matrix.toLin' e = Matrix.mulVecLin e := by
-    apply LinearMap.ext
-    intro v
-    rw [Matrix.toLin'_apply, Matrix.mulVecLin_apply]
-  rw [h, ← bmdualm_finrank_range_mulVecLin_eq_rank f e]
 
 private theorem bmdualmx_block_rank_eq (n f R r' : ℕ)
     (eidx : Fin (R + 1) ⊕ (Fin (R + 1) ⊕ Fin r') ≃ bmdualmι n)
@@ -8679,8 +7779,8 @@ private theorem bmdualmx_block_rank_eq (n f R r' : ℕ)
     {e : Matrix (bmdualmι n) (bmdualmι n) (GaloisField 2 f)}
     (hconv : Pinv * Matrix.reindex eidx eidx (bmdualm_D0 (R + 1) r' (GaloisField 2 f)) * P = e) :
     R + 1 = Module.finrank (GaloisField 2 f) (LinearMap.range (Matrix.toLin' e)) := by
-  rw [bmdualmx_finrank_range_toLin_eq_rank f e, ← hconv,
-    bmdualmx_rank_conj_eq f hPP hPinvP, bmdualmx_rank_reindex_D0 n f R r' eidx]
+  rw [bmDPS_finrank_range_toLin_eq_rank f e, ← hconv,
+    bmDPS_rank_conj_eq f hPP hPinvP, bmdualmx_rank_reindex_D0 n f R r' eidx]
 
 theorem exists_blockModel_dualPair_POmegaMinus_explicit
     (n f : ℕ) (_hf : 1 ≤ f) (S : Set (GL (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) (GaloisField 2 f)))
@@ -8771,12 +7871,12 @@ theorem exists_blockModel_dualPair_POmegaMinus_explicit
       intro x z hxz
       exact bmdualm_modelHom_injective f R f (RingEquiv.refl (GaloisField 2 f))
         (bmdualm_embedSpin_injective n f R r' hn eidx hPP hPinvP hP hblock hxz)
-    exact fun y hy => bmdualm_mem_center_of_map_mem_center ι' hι'inj hy
+    exact fun y hy => pinned_center_of_inj ι' hι'inj hy
   · rw [hJ'range]
     change ((bmdualm_embedHom n f R r' hn eidx P Pinv hPP hPinvP hP hblock).comp
       (bmdualm_modelHom f R f (RingEquiv.refl (GaloisField 2 f)))).range =
       (bmdualm_embedHom n f R r' hn eidx P Pinv hPP hPinvP hP hblock).range
-    exact bmdualm_range_comp_eq_of_surjective _ _
+    exact bmDPS_range_comp_eq_of_surjective _ _
       (bmdualm_modelHom_surjective f R f (RingEquiv.refl (GaloisField 2 f)))
 
 theorem exists_blockModelClosure_dualPair_POmegaMinus_explicit
@@ -8852,12 +7952,12 @@ theorem exists_blockModelClosure_dualPair_POmegaMinus_explicit
       intro x z hxz
       exact bmdualm_modelHom_injective f R f (RingEquiv.refl (GaloisField 2 f))
         (bmdualm_embedSpin_injective n f R r' hn eidx hPP hPinvP hP hblock hxz)
-    exact fun y hy => bmdualm_mem_center_of_map_mem_center ι' hι'inj hy
+    exact fun y hy => pinned_center_of_inj ι' hι'inj hy
   · rw [hJ'range]
     change ((bmdualm_embedHom n f R r' hn eidx P Pinv hPP hPinvP hP hblock).comp
       (bmdualm_modelHom f R f (RingEquiv.refl (GaloisField 2 f)))).range =
       (bmdualm_embedHom n f R r' hn eidx P Pinv hPP hPinvP hP hblock).range
-    exact bmdualm_range_comp_eq_of_surjective _ _
+    exact bmDPS_range_comp_eq_of_surjective _ _
       (bmdualm_modelHom_surjective f R f (RingEquiv.refl (GaloisField 2 f)))
   · exact bmdualm_closure_explicit n f hn eidx hPP hPinvP hP hblock hformOne hRpos hQA hQB
       hJ'range f (RingEquiv.refl (GaloisField 2 f)) (hι' := rfl)

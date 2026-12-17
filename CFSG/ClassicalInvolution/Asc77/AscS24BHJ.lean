@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscS24BH1
 public import CFSG.ClassicalInvolution.Asc77.AscS24BCyc2
 public import CFSG.ClassicalInvolution.Asc77.WP3LayerSec
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,33 +17,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 namespace S24B
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
-
-omit [Finite G] in
-theorem le_centralizer_mul {X : Subgroup G} {b c : G} (hb : X ≤ Subgroup.centralizer ({b} : Set G))
-    (hc : X ≤ Subgroup.centralizer ({c} : Set G)) :
-    X ≤ Subgroup.centralizer ({b * c} : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have h1 : x * b = b * x := Subgroup.mem_centralizer_singleton_iff.mp (hb hx)
-  have h2 : x * c = c * x := Subgroup.mem_centralizer_singleton_iff.mp (hc hx)
-  calc x * (b * c) = (x * b) * c := by group
-    _ = b * (x * c) := by rw [h1]; group
-    _ = b * c * x := by rw [h2]; group
-
-omit [Finite G] [Fact p.Prime] in
-theorem mul_mul_self {b c : G} (hb : b * b = 1) (hc : c * c = 1) (hbc : b * c = c * b) :
-    b * c * (b * c) = 1 := by
-  calc b * c * (b * c) = b * (c * b) * c := by group
-    _ = b * (b * c) * c := by rw [hbc]
-    _ = (b * b) * (c * c) := by group
-    _ = 1 := by rw [hb, hc]; group
-
-omit [Finite G] in
-theorem le_centralizer_of_unique {M : Subgroup G} {b : G} (hb : IsUniqueInvolution M b) :
-    M ≤ Subgroup.centralizer ({b} : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact (e189_commute_of_mem hb hx).symm
 
 
 theorem le_exactCore {K₀ M V : Subgroup G} (hst : AscStand p f Ω K₀) (hM : M ∈ Ω)
@@ -142,26 +117,26 @@ theorem Js_ne : H.Js ≠ H.C.D.F.ρ₃.K := by
     have e : z * H.C.D.x₃⁻¹ * H.C.D.x₃ = z := by group
     rwa [e] at h3
   have h3 : z ∈ Subgroup.zpowers H.C.D.x₃ := H.C.J_inf_W ▸ ⟨h2, H.C.hd.hzW⟩
-  rcases eq_one_or_eq_sq_of_mem_zpowers H.C.orderOf_x₃ h3 H.C.hzK.sq with h4 | h4
+  rcases pt_eq_one_or_sq_of_mem_zpowers H.C.orderOf_x₃ h3 H.C.hzK.sq with h4 | h4
   · exact H.C.hzK.ne_one h4
   · exact H.C.z_ne_j (h4.trans H.C.x₃_sq)
 
-theorem za_sq : z * H.a * (z * H.a) = 1 := mul_mul_self H.C.hzK.sq H.ha2 H.comm_z
+theorem za_sq : z * H.a * (z * H.a) = 1 := mul_self_of_commute H.C.hzK.sq H.ha2 H.comm_z
 
 theorem ja_sq : H.C.D.F.j * H.a * (H.C.D.F.j * H.a) = 1 :=
-  mul_mul_self H.C.hjJ.sq H.ha2 H.comm_j
+  mul_self_of_commute H.C.hjJ.sq H.ha2 H.comm_j
 
 theorem R_le_za : R ≤ Subgroup.centralizer ({z * H.a} : Set G) :=
-  le_centralizer_mul ((H.C.hd.hR.2.1).trans (le_centralizer_of_unique H.C.hzK)) H.haR
+  RouteD.TWT4.le_centralizer_mul ((H.C.hd.hR.2.1).trans (Q3.PhilipHall.Frame.le_centralizer_of_unique H.C.hzK)) H.haR
 
 theorem R'_le_za : R' ≤ Subgroup.centralizer ({z * H.a} : Set G) :=
-  le_centralizer_mul ((H.C.hd.hR'.2.1).trans (le_centralizer_of_unique H.C.hzK')) H.haR'
+  RouteD.TWT4.le_centralizer_mul ((H.C.hd.hR'.2.1).trans (Q3.PhilipHall.Frame.le_centralizer_of_unique H.C.hzK')) H.haR'
 
 theorem T_le_ja : H.T₃ ≤ Subgroup.centralizer ({H.C.D.F.j * H.a} : Set G) :=
-  le_centralizer_mul (H.hT.1.trans (le_centralizer_of_unique H.C.hjJ)) H.hTa
+  RouteD.TWT4.le_centralizer_mul (H.hT.1.trans (Q3.PhilipHall.Frame.le_centralizer_of_unique H.C.hjJ)) H.hTa
 
 theorem Ts_le_ja : H.Ts ≤ Subgroup.centralizer ({H.C.D.F.j * H.a} : Set G) :=
-  le_centralizer_mul (H.Ts_syl.1.trans (le_centralizer_of_unique H.hjJs)) H.Ts_le
+  RouteD.TWT4.le_centralizer_mul (H.Ts_syl.1.trans (Q3.PhilipHall.Frame.le_centralizer_of_unique H.hjJs)) H.Ts_le
 
 include H in
 theorem hR'syl : IsSylow2In R' K' :=

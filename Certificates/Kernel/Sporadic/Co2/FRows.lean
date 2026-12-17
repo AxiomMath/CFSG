@@ -10,7 +10,7 @@ import all Init.Data.Array.Basic
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.InvariantMerge
 public import CFSG.Certificates.SpanningLinearAction
-public import CFSG.Sporadic.Co2Cert.FaithfulCheckBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -34,7 +34,7 @@ theorem mat_of_bits {R : Array Nat} {M : Nat} (hR : R.size = 22)
   ext i j
   rw [rowsMatrix_apply, Array.getElem?_eq_getElem (by rw [hR]; exact i.2), Option.getD_some]
   unfold ordMat toVecD
-  rw [natCast_zmod_two, ← h i i.2 j j.2, getElem!_pos R (i : ℕ) (by rw [hR]; exact i.2)]
+  rw [CFSG.natCast_zmod_two', ← h i i.2 j j.2, getElem!_pos R (i : ℕ) (by rw [hR]; exact i.2)]
 
 theorem bitsA : ∀ i < 22, ∀ j < 22, RA[i]!.testBit j =
     (CFSG.KD.OrdCo2.RH 1 / 2 ^ (132 * i + 6 * j) % 2 ^ 6 % 2 == 1) := by

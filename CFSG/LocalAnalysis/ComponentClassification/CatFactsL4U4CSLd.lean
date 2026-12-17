@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CSLc
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CSLb
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4DiagLg
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -82,7 +84,7 @@ theorem eq_one_or_eq_kG (h4 : (4 : F) ≠ 0) {τ' : MulAut (projectiveSL 4 F)}
       g * MulAut.conj x = MulAut.conj x * g → g x = x := by
     intro g x h
     apply conj_injective
-    rw [← mul_conj_mul_inv, h, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, h, mul_inv_cancel_right]
   set u₁ := x₁ * proj 4 F (uSL hc) * x₁⁻¹ with hu₁
   have hu₁CA : MulAut.conj u₁ ∈ CA F neg_one_ne_zero' := by
     intro y hy
@@ -149,7 +151,7 @@ theorem eq_one_or_eq_kG (h4 : (4 : F) ≠ 0) {τ' : MulAut (projectiveSL 4 F)}
   · left
     rw [hback, h, mul_one, mul_inv_cancel]
   · right
-    rw [hback, h, conjAut_kG_eq, mul_conj_mul_inv, MulAut.conj_apply, hx₂k,
+    rw [hback, h, conjAut_kG_eq, Fischer.mul_conj_mul_inv, MulAut.conj_apply, hx₂k,
       mul_inv_cancel_right]
 
 end CSL

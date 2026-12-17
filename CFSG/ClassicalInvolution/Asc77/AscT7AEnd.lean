@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7AAlpha
 public import CFSG.ClassicalInvolution.Asc77.WP2Thm8
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -71,12 +72,6 @@ theorem mem_centralizer_conj {g c a : G} (hc : c ∈ Subgroup.centralizer ({a} :
     _ = g * (a * c) * g⁻¹ := by rw [hc]
     _ = (g * a * g⁻¹) * (g * c * g⁻¹) := by group
 
-theorem mem_of_conj_mem {H : Subgroup G} {g c : G} (hg : g ∈ H) (hc : g * c * g⁻¹ ∈ H) :
-    c ∈ H := by
-  have h2 : g⁻¹ * (g * c * g⁻¹) * g ∈ H := H.mul_mem (H.mul_mem (H.inv_mem hg) hc) hg
-  have e : g⁻¹ * (g * c * g⁻¹) * g = c := by group
-  rwa [e] at h2
-
 theorem sup_le_normalizer_of_twin [Finite G] (hΩ : HypOmegaMod p f Ω) {K K' : Subgroup G}
     {z : G} (hK : K ∈ Ω) (hK' : K' ∈ Ω) (hne : K' ≠ K) (hz : IsUniqueInvolution K z)
     (hz' : IsUniqueInvolution K' z) : K ⊔ K' ≤ Subgroup.normalizer (K : Set G) :=
@@ -98,38 +93,6 @@ theorem dstarComp_eq_of_mem {K L : Subgroup G} (hK : K ∈ Ω) (hL : L ∈ dstar
     exact hL.trans hM
   · intro hM
     exact (T3.mem_dstarComp_symm hK hL).2.trans hM
-
-theorem dComp_conj (hΩ : ConjInvariant Ω) {K J : Subgroup G} (h : J ∈ dComp Ω K) (g : G) :
-    conjSub g J ∈ dComp Ω (conjSub g K) := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact ih.tail ⟨hΩ g _ hbc.1, dAdj_conjSub hΩ hbc.2 g⟩
-
-theorem dComp_eq_of_mem {K L : Subgroup G} (hK : K ∈ Ω) (hL : L ∈ dComp Ω K) :
-    dComp Ω L = dComp Ω K := by
-  ext M
-  constructor
-  · intro hM
-    exact hL.trans hM
-  · intro hM
-    exact (reflTransGen_dAdj_symm hK hL).trans hM
-
-theorem le_sigmaNorm_of_mem_dComp (hΩ : ConjInvariant Ω) {K M : Subgroup G} (hK : K ∈ Ω)
-    (hM : M ∈ dComp Ω K) : M ≤ sigmaNorm Ω K := by
-  intro a ha N
-  have hMa : conjSub a M = M := mem_normalizer_iff_conjSub_eq.mp (Subgroup.le_normalizer ha)
-  have hKM : dComp Ω M = dComp Ω K := dComp_eq_of_mem hK hM
-  constructor
-  · intro hN
-    have h1 : N ∈ dComp Ω M := by rw [hKM]; exact hN
-    have h2 := dComp_conj hΩ h1 a
-    rw [hMa, hKM] at h2
-    exact h2
-  · intro hN
-    have h1 : conjSub a N ∈ dComp Ω (conjSub a M) := by rw [hMa, hKM]; exact hN
-    have h2 := dComp_conj hΩ h1 a⁻¹
-    rw [conjSub_inv_conjSub, conjSub_inv_conjSub, hKM] at h2
-    exact h2
 
 theorem sigmaGen_le_sigmaNorm (hΩ : ConjInvariant Ω) {K : Subgroup G} (hK : K ∈ Ω) :
     sigmaGen Ω K ≤ sigmaNorm Ω K :=
@@ -222,7 +185,7 @@ theorem stdCentTail_of_frames (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaM
         _ = (g * z * g⁻¹) * (g * z'' * g⁻¹) := by rw [hgz]
         _ = g * (z * z'') * g⁻¹ := by group
     intro c hc
-    refine T7A.mem_of_conj_mem hgH ?_
+    refine EvenSmallLie.UnitarySix.IsDoubleCover.mem_of_conj_mem hgH ?_
     have hc' := T7A.mem_centralizer_conj (g := g) hc
     rw [← e1] at hc'
     exact hcl hc'
@@ -252,10 +215,10 @@ theorem T7A.conjSub_sigmaGen_eq (hΩ : ConjInvariant Ω) {K : Subgroup G} (hK : 
     conjSub g (sigmaGen Ω K) = sigmaGen Ω K := by
   have hmap : ∀ {g : G}, conjSub g K ∈ dComp Ω K → ∀ M ∈ dComp Ω K, conjSub g M ∈ dComp Ω K :=
     fun {g} hg M hM => by
-      have := T7A.dComp_conj hΩ hM g
+      have := Thompson.mem_dComp_conjSub hΩ hM g
       rwa [T7A.dComp_eq_of_mem hK hg] at this
   unfold sigmaGen
-  simp only [T7A.conjSub_iSup]
+  simp only [conjSub_iSup]
   apply le_antisymm
   · refine iSup_le fun M => iSup_le fun hM => ?_
     exact le_iSup₂_of_le (conjSub g M) (hmap hg M hM) le_rfl
@@ -298,7 +261,7 @@ theorem c21_4_of (h3 : C21_3 p f) (h4 : TwinNormAlpha p f) : C21_4 p f := by
       have h1 := congrArg (fun x => c⁻¹ * x * c) hcz
       simpa [mul_assoc] using h1.symm
     have hSig := T7A.conjSub_sigmaGen_eq hΩ.conjInvariant hK (hcm hcz) (hcm hcz')
-    rw [T7A.conjSub_sup_eq, hcα, hSig]
+    rw [AschTight.Sec7.conjSub_sup_eq, hcα, hSig]
 
 end Alpha4
 

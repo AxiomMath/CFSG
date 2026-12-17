@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TSetup
 public import CFSG.ClassicalInvolution.Q3.Q3WANoA1
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -13,23 +14,6 @@ open CFSG.Open CFSG.Assembly.Dichotomy CFSG.ClassicalInvolution CFSG.ClassicalIn
 open scoped MatrixGroups commutatorElement
 
 namespace Q3NT
-
-theorem mul_self_eq_one_of_orderOf_eq_two {H : Type*} [Group H] {x : H} (h : orderOf x = 2) :
-    x * x = 1 := by
-  rw [← sq]
-  exact (orderOf_eq_prime_iff.mp h).1
-
-theorem eq_one_of_mem_oddCore_of_mul_self_eq_one {H : Type} [Group H] [Finite H] {y : H}
-    (hy : y ∈ classicalInvolutionOddCore H) (h : y * y = 1) : y = 1 := by
-  by_contra hne
-  have h2 : orderOf y = 2 := orderOf_eq_prime (by rwa [← sq] at h) hne
-  have h3 : orderOf (⟨y, hy⟩ : classicalInvolutionOddCore H) = 2 := by
-    rw [Subgroup.orderOf_mk]
-    exact h2
-  have h5 := orderOf_dvd_natCard (⟨y, hy⟩ : classicalInvolutionOddCore H)
-  rw [h3] at h5
-  exact (Nat.not_even_iff_odd.mpr (CFSG.ComponentClassification.OddCore.odd_card H))
-    (even_iff_two_dvd.mpr h5)
 
 theorem inv_mul_mul_self_eq_one {H : Type*} [Group H] {x y : H} (hxy : x * y = y * x)
     (hx : x * x = 1) (hy : y * y = 1) : (x⁻¹ * y) * (x⁻¹ * y) = 1 := by
@@ -130,12 +114,12 @@ theorem le_centralizer_of_alphaCore_eq_bot3 [Finite G] [IsSimpleGroup G]
     K₁ ≤ Subgroup.centralizer ({w} : Set G) := by
   have hnc : ¬ ({z₁} : Set G) ⊆ Subgroup.center G := not_subset_center_of_ne_one hnab hz₁.ne_one
   obtain ⟨ι, hι, ⟨D⟩⟩ := hIH {z₁} hnc
-  have hK₁mem : K₁ ∈ centralizingMembers Ω {z₁} := ⟨hK₁, isSubnormal_le hz₁.subnormal⟩
+  have hK₁mem : K₁ ∈ centralizingMembers Ω {z₁} := ⟨hK₁, IsSubnormal.le hz₁.subnormal⟩
   have hLmem : L ∈ centralizingMembers Ω {z₁} := ⟨hL, hLz⟩
   have hzY : z₁ ∈ locLayer Ω z₁ := le_centralizingLayer hK₁mem hz₁.mem
   have hwY : w ∈ locLayer Ω z₁ := le_centralizingLayer hLmem hw.mem
-  have hz₁2 : z₁ * z₁ = 1 := Q3NT.mul_self_eq_one_of_orderOf_eq_two hz₁.orderOf_eq_two
-  have hw2 : w * w = 1 := Q3NT.mul_self_eq_one_of_orderOf_eq_two hw.orderOf_eq_two
+  have hz₁2 : z₁ * z₁ = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hz₁.orderOf_eq_two
+  have hw2 : w * w = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hw.orderOf_eq_two
   have hzw : z₁ * w = w * z₁ := (Subgroup.mem_centralizer_singleton_iff.mp (hLz hw.mem)).symm
   set π := QuotientGroup.mk' (classicalInvolutionOddCore ↥(locLayer Ω z₁)) with hπ
   set a : ↥(locLayer Ω z₁) := ⟨z₁, hzY⟩ with ha
@@ -164,13 +148,13 @@ theorem le_centralizer_of_alphaCore_eq_bot3 [Finite G] [IsSimpleGroup G]
       exact D.card_eq _ (mem_locFamily_iff.mpr ⟨K₁, hK₁mem, rfl⟩)
     have hπa1 : π a ≠ 1 := Q3W.mk_involution_ne_one3 Ω hz₁.orderOf_eq_two hzY
     have hπb1 : π b ≠ 1 := fun h => by
-      have := Q3NT.eq_one_of_mem_oddCore_of_mul_self_eq_one ((QuotientGroup.eq_one_iff _).mp h) hb2
+      have := ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq ((QuotientGroup.eq_one_iff _).mp h) hb2
       exact hw.ne_one (congrArg Subtype.val this)
     have hπab : π a = π b :=
       Q3NT.eq_of_involutions_of_kind_eq_sl23 (D.kind j) hi (D.hom j) hcard (hπK z₁ hz₁.mem) hπb
         (by rw [← map_mul, ha2, map_one]) (by rw [← map_mul, hb2, map_one]) hπa1 hπb1
     have hmem : a⁻¹ * b ∈ classicalInvolutionOddCore ↥(locLayer Ω z₁) := QuotientGroup.eq.mp hπab
-    have h1 : a⁻¹ * b = 1 := Q3NT.eq_one_of_mem_oddCore_of_mul_self_eq_one hmem
+    have h1 : a⁻¹ * b = 1 := ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq hmem
       (Q3NT.inv_mul_mul_self_eq_one hab ha2 hb2)
     exact hne (congrArg Subtype.val (inv_mul_eq_one.mp h1))
   ·
@@ -189,7 +173,7 @@ theorem le_centralizer_of_alphaCore_eq_bot3 [Finite G] [IsSimpleGroup G]
       group
     have hcG : ⁅u, w⁆ ∈ oddCoreIn (centralizingLayer Ω {z₁}) :=
       ⟨ua * b * ua⁻¹ * b⁻¹, hc, rfl⟩
-    have hcF := oddCoreIn_centralizer_le_centralizer_of_alphaCore_eq_bot3
+    have hcF := TypeCSetup.oddCoreIn_centralizer_le_centralizer_of_alphaCore_eq_bot
       (F := Subgroup.closure ({z₁, w} : Set G)) (x := z₁)
       (Subgroup.subset_closure (by simp)) hz₁.ne_one hα
       (oddCoreIn_centralizingLayer_le hΩ z₁ hcG)
@@ -197,7 +181,7 @@ theorem le_centralizer_of_alphaCore_eq_bot3 [Finite G] [IsSimpleGroup G]
       Subgroup.mem_centralizer_iff.mp hcF w (Subgroup.subset_closure (by simp))
     have hsq : ⁅u, w⁆ * ⁅u, w⁆ = 1 := Q3NT.commutator_mul_self_eq_one_of_commute hw2 hwc
     have h1 : ua * b * ua⁻¹ * b⁻¹ = 1 :=
-      Q3NT.eq_one_of_mem_oddCore_of_mul_self_eq_one hc (Subtype.ext hsq)
+      ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq hc (Subtype.ext hsq)
     have h2 : ⁅u, w⁆ = 1 := congrArg Subtype.val h1
     exact commutatorElement_eq_one_iff_mul_comm.mp h2
 

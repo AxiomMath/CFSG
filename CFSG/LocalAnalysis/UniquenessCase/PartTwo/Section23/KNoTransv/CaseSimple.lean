@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNoTransv.Core
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNoTransv.Kernel
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNoTransv.OrderNe
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNoTransv.XData
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -34,7 +36,7 @@ theorem not_isTransvection_of_simple {B : Type} [CommGroup B] [Finite B]
   have : Finite S := Finite.of_surjective f hf
   have hSnab := exists_mul_ne_of_ordData hS
   obtain ⟨e⟩ := nonempty_mulEquiv_of_ker hf hker (fun N hN h4 => eq_bot_of_pow_four hSnab hN h4)
-    hψ (center_eq_bot_of_isSimpleGroup hTnab) hψk
+    hψ (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hTnab) hψk
   have hST : Nat.card S = Nat.card T := Nat.card_congr e.toEquiv
   rcases hS with hS | hS
   · exact false_of_ordData_of_isMcLaughlinGroup hW hS hc (by rw [hST]; exact hcard) hperm

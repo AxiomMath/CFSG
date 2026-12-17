@@ -264,7 +264,7 @@ private theorem ef_refl_comp (μ : ef_D) (i : Fin 6) :
     μ ∘ₗ (ef_rhoP 3 (CoxeterMatrix.E₆.simple i) : ef_P 3 →ₗ[ZMod 3] ef_P 3) =
       μ - μ (Pi.single i 1) • ef_phi 3 i := by
   refine LinearMap.ext fun x => ?_
-  rw [LinearMap.comp_apply, LinearEquiv.coe_coe, ef_rhoP_simple, ef_refl_apply, map_sub, map_smul]
+  rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ef_rhoP_simple, ef_refl_apply, map_sub, map_smul]
   simp [mul_comm]
 
 private theorem ef_phi_mem_start {μ : ef_D} (hμ : μ ∈ ef_Lam) (i : Fin 6)
@@ -438,7 +438,7 @@ theorem ggCoxeterIso_of_E6_three_reindex {Λ : Type} {M : CoxeterMatrix Λ} (e :
     have h0 := GGIntCartan.reindex e.symm hC
     have h1 : (CoxeterMatrix.E₆.reindex e).reindex e.symm = CoxeterMatrix.E₆ := by
       ext i j
-      simp [CoxeterMatrix.reindex_apply]
+      simp
     rw [h1] at h0
     have h2 : Matrix.reindex e.symm e.symm C = C.submatrix e e := by
       ext a b

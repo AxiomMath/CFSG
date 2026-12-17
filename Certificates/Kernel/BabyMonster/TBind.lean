@@ -2,7 +2,6 @@ module
 
 import CFSG.Certificates.Kernel.BabyMonster.Load
 public import CFSG.Certificates.Kernel.BabyMonster.B64Sound
-public import CFSG.Certificates.Kernel.BabyMonster.TBind24.All
 public import Certificates.Data.Kernel.BabyMonster.TText24
 public import Certificates.Kernel.BabyMonster.ForallLt
 public import Certificates.Kernel.BabyMonster.Chain

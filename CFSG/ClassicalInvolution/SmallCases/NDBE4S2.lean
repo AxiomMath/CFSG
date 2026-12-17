@@ -104,7 +104,7 @@ theorem hyp51At_of_witness (hres : SpinOuterKleinAlpha p) {a b : G} (haB : a ∈
       _ = s⁻¹ * a * s := by rw [hsz]
   rw [← hyp51At_conj s⁻¹ a L.B, show s⁻¹ * a * s⁻¹⁻¹ = z by rw [inv_inv, ← hzs]]
   set B' := conjSub s⁻¹ L.B with hB'
-  have hB'e : IsElemAbelian 2 B' := isElemAbelian_conjSub L.B_elem s⁻¹
+  have hB'e : IsElemAbelian 2 B' := BootRank3.isElemAbelian_two_conjSub L.B_elem s⁻¹
   have hmem : ∀ {x : G}, x ∈ L.B → s⁻¹ * x * s ∈ B' := fun {x} hx => by
     rw [hB', mem_conjSub_iff]
     convert hx using 1

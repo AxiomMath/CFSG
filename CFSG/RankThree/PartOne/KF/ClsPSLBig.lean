@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.Open.GriessAllModelsStatement
 public import CFSG.RankThree.PartOne.KC.LinearSubfieldInclusion
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -21,47 +22,6 @@ open CFSG CFSG.Assembly CFSG.Assembly.RankThreeEven CFSG.Assembly.LowTwoRank
 open Matrix
 
 namespace KFU
-
-theorem exists_odd_prime_dvd_two_pow_sub_one_ne_five {f : ℕ} (hf : 2 ≤ f) :
-    ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ≠ 5 ∧ r ∣ 2 ^ f - 1 := by
-  rcases Nat.even_or_odd f with ⟨k, hk⟩ | ⟨k, hk⟩
-  · refine ⟨3, Nat.prime_three, by norm_num, by norm_num, ?_⟩
-    have h : 2 ^ f = 4 ^ k := by
-      rw [hk, ← two_mul, pow_mul]
-      norm_num
-    have h3 : 3 ∣ 4 ^ k - 1 := by
-      have := Nat.sub_dvd_pow_sub_pow 4 1 k
-      simpa only [one_pow] using this
-    rw [h]
-    exact h3
-  · have hne : 2 ^ f - 1 ≠ 1 := by
-      have : 8 ≤ 2 ^ f := by
-        calc 8 = 2 ^ 3 := by norm_num
-          _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
-      omega
-    obtain ⟨r, hr, hrd⟩ := Nat.exists_prime_and_dvd hne
-    have hodd : (2 ^ f - 1) % 2 = 1 := by
-      have : 2 ∣ 2 ^ f := dvd_pow_self 2 (by omega)
-      have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-      omega
-    have hr2 : r ≠ 2 := by
-      rintro rfl
-      omega
-    refine ⟨r, hr, hr2, ?_, hrd⟩
-    rintro rfl
-    have h4 : ∀ j : ℕ, 4 ^ j % 5 = 1 ∨ 4 ^ j % 5 = 4 := by
-      intro j
-      induction j with
-      | zero => left; rfl
-      | succ j ih =>
-        rcases ih with h | h <;> [right; left] <;> omega
-    have h2f : 2 ^ f = 2 * 4 ^ k := by
-      rw [hk, pow_succ, pow_mul]
-      norm_num
-      ring
-    have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-    have := h4 k
-    omega
 
 theorem card_hopfMultiplier_psl
     (hGA : CFSG.Open.GriessAllModelsStatement)
@@ -105,7 +65,7 @@ theorem exists_cover_psl
       ρ.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup (Fin n) K) := by
   obtain ⟨hperf, hcardM⟩ := card_hopfMultiplier_psl hGA hn hf hK
   have hSL : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin n) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by omega)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by omega)
   set π : Matrix.SpecialLinearGroup (Fin n) K →* Matrix.ProjectiveSpecialLinearGroup (Fin n) K :=
     QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin n) K)) with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
@@ -162,7 +122,7 @@ theorem psl_large_false {G : Type} [Group G] [Finite G] {p : ℕ} {L A₀ F : Su
     exact h.not_PSL_two n ⟨hadm, K, hKf, hKfin, hK,
       ⟨ψ.symm.trans (χ.trans (projectiveSpecialLinearGroupEquivStatedProj n K))⟩⟩
   ·
-    obtain ⟨r, hr, hr2, hr5, hrd⟩ := exists_odd_prime_dvd_two_pow_sub_one_ne_five hf2
+    obtain ⟨r, hr, hr2, hr5, hrd⟩ := exists_prime_ne_five_dvd_two_pow_sub_one hf2
     have hrK : r ∣ Nat.card Kˣ := by rw [Nat.card_units, hK]; exact hrd
     have hcen : 4 + 1 < n ∨ ¬ r ∣ n := by
       by_cases hn6 : 6 ≤ n

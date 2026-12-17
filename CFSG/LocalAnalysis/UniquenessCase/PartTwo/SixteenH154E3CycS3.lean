@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Std
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154ChiD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -10,14 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16h_e3_card_two_eq {M : Type*} [Group M] {A : Subgroup M}
-    (hA : Nat.card A = 2) {a b : M} (ha : a ∈ A) (hb : b ∈ A) (ha1 : a ≠ 1) (hb1 : b ≠ 1) :
-    a = b := by
-  obtain ⟨y, -, hyuniq⟩ := (Nat.card_eq_two_iff' (1 : ↥A)).mp hA
-  have hay : (⟨a, ha⟩ : ↥A) = y := hyuniq ⟨a, ha⟩ (by simpa using ha1)
-  have hby : (⟨b, hb⟩ : ↥A) = y := hyuniq ⟨b, hb⟩ (by simpa using hb1)
-  exact Subtype.ext_iff.mp (hay.trans hby.symm)
 
 private theorem s16h_e3_prime_ne_two (D : Data G) {V₀ V L : Subgroup G}
     (hV : IsElemAbelian 2 V) {p : ℕ} (_hp : p.Prime)
@@ -38,7 +32,7 @@ private theorem s16h_e3_prime_ne_two (D : Data G) {V₀ V L : Subgroup G}
     apply hl1
     have h2 := congrArg (fun x => n⁻¹ * x * n) h
     simpa [mul_assoc] using h2
-  have heq : n * l * n⁻¹ = l := s16h_e3_card_two_eq hcard hconj hl hconj1 hl1
+  have heq : n * l * n⁻¹ = l := LieType.Multipliers.L34Upper.eq_of_card_two hcard hconj hl hconj1 hl1
   calc n * l = (n * l * n⁻¹) * n := by group
     _ = l * n := by rw [heq]
 

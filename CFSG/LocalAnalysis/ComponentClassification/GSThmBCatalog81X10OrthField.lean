@@ -28,7 +28,7 @@ theorem false_of_field [Finite K] (hK : ringChar K ≠ 2) (hp2 : p ≠ 2) {d : �
   set H := matrixDerived (oQ (diagGL (wK_ne_zero h hwF))) with hH
   set Qb := (M.subgroupOf H).map (projH H) with hQb
   set s := oκ _ (barPair h h2 hwF) with hs
-  have hFK : ringChar h.fixedField ≠ 2 := two_ne_zero_fixedField h hp2
+  have hFK : ringChar h.fixedField ≠ 2 := GH74.GLS.Stage2.Signalizer.Ivk8.kaUGOrth_ringChar h hp2
   have hperfH : ⁅M.subgroupOf H, M.subgroupOf H⁆ = M.subgroupOf H := by
     apply Subgroup.map_injective H.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hd'.le, hd'.perf]

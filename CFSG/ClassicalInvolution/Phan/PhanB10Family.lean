@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.PhanB9Glue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E2Three
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,16 +33,6 @@ theorem exists_fixed_of_isPGroup {Γ M : Type*} [Group Γ] [Group M] [Finite M]
   obtain ⟨b, hb, hb1⟩ := hX.exists_fixed_point_of_prime_dvd_card_of_fixed_point E hcard h0
   refine ⟨b, b.2, fun h => hb1 (Subtype.ext h.symm), fun x hx => ?_⟩
   exact congrArg Subtype.val (MulAction.mem_fixedPoints.mp hb ⟨x, hx⟩)
-
-theorem eq_zero_of_fixed_three_cycles (x : Fin 5 → ZMod 2) (hx : ∑ i, x i = 0)
-    (h1 : ∀ i, x (((Equiv.swap 0 1 * Equiv.swap 1 2)⁻¹ : Equiv.Perm (Fin 5)) i) = x i)
-    (h2 : ∀ i, x (((Equiv.swap 2 3 * Equiv.swap 3 4)⁻¹ : Equiv.Perm (Fin 5)) i) = x i) :
-    x = 0 := by
-  have key : ∀ y : Fin 5 → ZMod 2, ∑ i, y i = 0 →
-      (∀ i, y (((Equiv.swap 0 1 * Equiv.swap 1 2)⁻¹ : Equiv.Perm (Fin 5)) i) = y i) →
-      (∀ i, y (((Equiv.swap 2 3 * Equiv.swap 3 4)⁻¹ : Equiv.Perm (Fin 5)) i) = y i) →
-      y = 0 := by decide
-  exact key x hx h1 h2
 
 variable {W : Type*} [CommGroup W]
 

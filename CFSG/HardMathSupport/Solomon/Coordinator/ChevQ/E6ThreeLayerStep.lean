@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeLayerCases
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -119,7 +120,7 @@ theorem layerStep_of_three_copies (h3 : 3 ∣ Nat.card K - 1) (h4 : Nat.card K �
     intro j
     have hfix : ∀ x ∈ R j, τ x = x := by
       rintro _ ⟨t, rfl⟩
-      exact zpow_apply_eq_of_apply_eq (hσρ j t) hmem
+      exact fixed_of_mem_zpowers_abs (hσρ j t) hmem
     ext y
     rw [add_zero]
     constructor

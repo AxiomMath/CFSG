@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.RonanE68Two
 public import CFSG.Quasithin.Background.RonanE68A6
 public import CFSG.Quasithin.Background.ONanE68A6
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -66,7 +67,7 @@ theorem rootClause_a6 (h : HypE61 T M V) (hU : U ∈ gammaE64 V M)
     le_inf inf_le_right (inf_le_left.trans (inf_le_right.trans h.centralizer_le))
   have hXP : L ⊓ M ≠ P₀ := by
     intro hXP
-    have hker : IsPGroup 2 e.toMonoidHom.ker := isPGroup_two_ker_of_injective _ e.injective
+    have hker : IsPGroup 2 e.toMonoidHom.ker := isPGroup_ker_of_injective _ e.injective
     obtain ⟨-, P₁, P₂, h1, h1', -⟩ := CFSG.QuasithinUnique.Borel252.borelFacts_of_data hq hS
       CFSG.QuasithinUnique.Borel252.A6.borelData_A6 e.toMonoidHom e.surjective hker
     rw [hN] at h1

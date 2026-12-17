@@ -13,7 +13,7 @@ variable {M : Type*} [Group M] [Finite M]
 omit [Finite M] in
 theorem exists_card_sup_zpowers {F K : Subgroup M} (hF : IsElemAbelian 2 F) (hK : K < F) :
     ∃ x ∈ F, x ∉ K ∧ Nat.card ↥(K ⊔ zpowers x) = 2 * Nat.card K := by
-  obtain ⟨x, hxF, hxK⟩ := IsConcreteLE.exists_of_lt hK
+  obtain ⟨x, hxF, hxK⟩ := exists_mem_notMem_of_lt hK
   have hcomm : ∀ a ∈ F, ∀ b ∈ F, a * b = b * a := by
     have := hF.1
     rwa [isMulCommutative_iff_of_setLike] at this

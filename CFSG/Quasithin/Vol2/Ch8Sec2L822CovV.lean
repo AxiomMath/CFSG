@@ -71,7 +71,7 @@ theorem step822M22_ofV (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     (fsuM T L) (fsuL0 T L ⊔ T) H (fsuV T I) h318.inM hbase hII hq h318.unique hVH
     (fun ⟨_, hd⟩ => hdual hd) hconcl h6i h6ii h6iii hKS.1 hKS.2
   have hXi : IsXi T (twoResidual H) :=
-    isXi_of_quot_S3Wr (isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hH.1.1) hH.1.2 φ hφs hφk
+    isXi_of_quot_S3Wr (isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow hH.1.1) hH.1.2 φ hφs hφk
   exact hKz G T L I hyp h731 h821 hc hrow hrowM hnot H hH hVH hXi ⟨φ, hφs, hφk⟩
 
 end CFSG.Quasithin.H13

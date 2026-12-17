@@ -33,17 +33,17 @@ variable {E : Type u} [Field E] (sigma : E ≃+* E)
   invFun M := ⟨⟨SpecialLinearGroup.toLin' M.val, M.property⟩, by
     rw [mem_specialIsometry_iff]
     change LinearMap.det (Matrix.toLin' M.val.val) = 1
-    rw [← LinearMap.det_toMatrix', LinearMap.toMatrix'_toLin']
+    rw [← LinearMap.det_toMatrix', Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
     exact M.val.property⟩
   left_inv g := by
     apply Subtype.ext
     apply Subtype.ext
     apply LinearEquiv.toLinearMap_injective
-    exact Matrix.toLin'_toMatrix' g.val.val.toLinearMap
+    exact LinearMap.mulVecLin_toMatrix' g.val.val.toLinearMap
   right_inv M := by
     apply Subtype.ext
     apply Subtype.ext
-    exact LinearMap.toMatrix'_toLin' M.val.val
+    exact Matrix.toMatrix'_mulVecLin M.val.val
   map_mul' g j := by
     apply Subtype.ext
     apply Subtype.ext

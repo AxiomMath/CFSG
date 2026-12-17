@@ -6,6 +6,8 @@ public import Mathlib.GroupTheory.Complement
 import CFSG.FeitThompson.Representations.CentralSubgroupBoundsDegreeSquare
 import CFSG.FeitThompson.Foundations.FittingContainsCentralizerSolvable
 import CFSG.FeitThompson.Representations.PGroupIrreducibleDegreePower
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -19,13 +21,9 @@ variable {L : Type*} [Group L] {p a : ℕ} {P E Z : Subgroup L}
 theorem irrChar_eq_Irr (G : Type*) [Group G] : irrChar ℂ G = Irr G := by
   ext χ; rw [mem_irrChar, mem_Irr]
 
-theorem relIndex_mul_card_of_le (h : Z ≤ P) : Z.relIndex P * Nat.card Z = Nat.card P := by
-  rw [Subgroup.relIndex, ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv,
-    Subgroup.index_mul_card]
-
 theorem relIndex_pos_of_le [Finite L] (h : Z ≤ P) : 0 < Z.relIndex P := by
   refine Nat.pos_of_ne_zero fun h0 => ?_
-  have h1 := relIndex_mul_card_of_le h
+  have h1 := relIndex_mul_natCard h
   rw [h0, zero_mul] at h1
   exact (Nat.card_pos (α := P)).ne' h1.symm
 
@@ -48,14 +46,6 @@ theorem index_sq_mul_relIndex_pos [Finite L] (hZP : Z ≤ P) : 0 < P.index ^ 2 *
     (relIndex_pos_of_le hZP)
 
 variable [Fintype L]
-
-theorem indClassFun_apply_one (P : Subgroup L) (θ : P → ℂ) :
-    indClassFun P θ 1 = (P.index : ℂ) * θ 1 := by
-  rw [indClassFun_one]
-  congr 1
-  have hcard : (Nat.card P : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Nat.card_pos.ne'
-  field_simp
-  rw [← Nat.cast_mul, Subgroup.card_mul_index]
 
 theorem exists_degree_eq_index_mul_pow_and_sq_dvd (hp : p.Prime) (hP : Nat.card P = p ^ a)
     (hZ : Z ≤ P ⊓ Subgroup.centralizer (P : Set L)) {χ : L → ℂ}

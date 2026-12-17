@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop112
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma113b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -59,7 +62,7 @@ theorem final_of_prop1310_of_lemma133 (h133 : Lemma133Statement) : Final_of_prop
       exact le_iSup₂_of_le (1 : G) M.one_mem (le_of_eq (gLBConj_one _).symm)
     exact h1.trans h2
   have hLpi : barX p M L ≤ barX p M (piStar p D) :=
-    (barX_mono (p := p) (C := M) hLI).trans hcov
+    (Lemma129.barX_mono129 (p := p) (C := M) hLI).trans hcov
   have hU2 : IsPGroup 2 ↥(pCoreOf 2 (piStar p D) ⊓ M) :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (piStar p D)).to_le inf_le_left
   have hS2 : IsPGroup 2 ↥(barX p M (pCoreOf 2 (piStar p D) ⊓ M)) := by
@@ -91,7 +94,7 @@ theorem final_of_prop1310_of_lemma133 (h133 : Lemma133Statement) : Final_of_prop
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcomm
   have hΓ : barX p M (gammaStar p D) ≤ barX p M (pCoreOf 2 (piStar p D) ⊓ M) := by
     rw [← barX_inf_self (p := p) M (gammaStar p D)]
-    exact barX_mono (p := p) (C := M)
+    exact Lemma129.barX_mono129 (p := p) (C := M)
       (inf_le_inf (gammaStar_le_pCoreOf_piStar p D) (le_refl M))
   exact hnc (hΓ.trans hcentr)
 
@@ -120,18 +123,6 @@ variable {G : Type} [Group G] [Finite G]
     show ((s * s' : S) : G) * b * ((s * s' : S) : G)⁻¹ = s * (s' * b * (s' : G)⁻¹) * (s : G)⁻¹
     rw [Subgroup.coe_mul]
     group)
-
-omit [Finite G] in
-theorem cex117_le_normalizer_of_invariant {A R : Subgroup G}
-    (hA : ∀ a ∈ A, ∀ r ∈ R, a * r * a⁻¹ ∈ R) : A ≤ Subgroup.normalizer (R : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact hA a ha x
-  · intro hx
-    have := hA a⁻¹ (A.inv_mem ha) _ hx
-    simpa [mul_assoc] using this
 
 theorem exists_isMaxInvTwoSub_ge {H A R : Subgroup G} (hRH : R ≤ H) (hR2 : IsPGroup 2 ↥R)
     (hRA : A ≤ Subgroup.normalizer (R : Set G)) :
@@ -229,8 +220,8 @@ theorem prop117_cex_false_of_lemmas (h1111 : Lemma1111Statement) (h1114 : Lemma1
       exact Nat.Coprime.pow_right k (by norm_num)
     exact (le_iSup₂_of_le (f := fun (T' : Subgroup G) (_ : IsInvThreePrimeSub ⊤ A T') => T') T
       ⟨le_top, hcop, hT.2.2.1⟩ le_rfl).trans (h1114 h)
-  have hX3 : Nat.Coprime 3 (Nat.card ↥(GLAPPrimeCoreOf 3 M)) := sec11_glaPPrimeCoreOf_coprime M
-  have hXM : GLAPPrimeCoreOf 3 M ≤ M := sec11_glaPPrimeCoreOf_le (p := 3) M
+  have hX3 : Nat.Coprime 3 (Nat.card ↥(GLAPPrimeCoreOf 3 M)) := HardMathSupport.Solomon.UniquenessMaximal.coprime_card_glaPPrimeCoreOf M
+  have hXM : GLAPPrimeCoreOf 3 M ≤ M := HardMathSupport.Solomon.UniquenessMaximal.glaPPrimeCoreOf_le (p := 3) M
   have hNX : Subgroup.normalizer (T : Set G) ⊓ GLAPPrimeCoreOf 3 M ≤ GLAPPrimeCoreOf 3 M :=
     inf_le_right
   have hN3 : ¬ 3 ∣ Nat.card ↥(Subgroup.normalizer (T : Set G) ⊓ GLAPPrimeCoreOf 3 M) := by
@@ -263,7 +254,7 @@ theorem prop117_cex_false_of_lemmas (h1111 : Lemma1111Statement) (h1114 : Lemma1
     have heq : T ⊔ R₀ = R₀ := hR₀N.2.2 (T ⊔ R₀) hsup_le hsup2 le_sup_right
     exact le_sup_left.trans heq.le
   have hTeqR₀ : R₀ = T :=
-    hmaxH₀ R₀ hR₀H hR₀2 (cex117_le_normalizer_of_invariant hR₀A) hTR₀
+    hmaxH₀ R₀ hR₀H hR₀2 (le_normalizer_of_conj hR₀A) hTR₀
   have hTsylowX : IsSylowIn 2 (GLAPPrimeCoreOf 3 M) T := by
     refine ⟨hTX, hT.2.1, fun S hSX hS2 hTS => ?_⟩
     have hle : S ⊓ Subgroup.normalizer (T : Set G) ≤
@@ -295,7 +286,7 @@ theorem prop117_cex_false_of_lemmas (h1111 : Lemma1111Statement) (h1114 : Lemma1
       have e : (c * m') * k * (c * m')⁻¹ = c * (m' * k * m'⁻¹) * c⁻¹ := by group
       rw [e]
       exact hck
-    exact ⟨c⁻¹, (GLAPPrimeCoreOf 3 M).inv_mem hc, c * m', mem_normalizer_of_conj_le hgT,
+    exact ⟨c⁻¹, (GLAPPrimeCoreOf 3 M).inv_mem hc, c * m', mem_normalizer_of_forall_conj_mem hgT,
       by group⟩
   have hcover : barX 3 M ⊤ ≤ barX 3 M (Subgroup.normalizer (T0 : Set G)) := by
     rintro z ⟨c, -, rfl⟩

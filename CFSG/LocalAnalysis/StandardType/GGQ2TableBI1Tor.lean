@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
 import CFSG.LocalAnalysis.StandardType.GGForkJrPumpLattice
 import CFSG.LocalAnalysis.StandardType.GGStdSubExist
 import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,7 +51,7 @@ theorem ggQ2_shape_linear {p : ℕ} [Fact p.Prime] {N : ℕ} {V : Type} [AddComm
     rw [Submodule.map_span, ← Set.range_comp, hρh, ← Matrix.range_mulVecLin]
   have hHmap_fin : Module.finrank (ZMod p) (H.map ρ) = D.rank := by
     rw [hHmap]
-    rfl
+    exact Matrix.finrank_range_mulVecLin D
   have hDrank_le : D.rank ≤ N := Matrix.rank_le_width D
   have hDcases : D.rank = N ∨ D.rank + 1 = N := by omega
   have hVrank : Module.finrank (ZMod p) V =
@@ -321,7 +323,7 @@ theorem exists_ggQ2LDatum_of_torData_of_closure {G : Type} [Group G] [Finite G] 
       change α i (coroot i) = 0
       rw [h0, map_zero]
     rw [hC.1 i] at h2
-    exact zmod_two_ne_zero hp2 (by simpa using h2)
+    exact two_ne_zero_of_ne_two hp2 (by simpa using h2)
   have hker : (LinearMap.pi α).ker = Submodule.span (ZMod p) {xV} := by
     apply le_antisymm
     · intro v hv

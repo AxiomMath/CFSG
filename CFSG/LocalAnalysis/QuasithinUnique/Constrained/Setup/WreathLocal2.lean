@@ -126,7 +126,7 @@ theorem IsSelected.charTwo_P (hchar : CharTwo (⊤ : Subgroup H)) : CharTwo P :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hQP).mpr (hPNS.trans (le_normalizer_blockQ _))
   have hQ0P : blockQ (oddOrderSubgroup (⊤ : Subgroup H) ⊔ elemBaumannIn 2 R) ≤
       CFSG.Open.pCoreOf 2 P :=
-    CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _ hQP hnormal
+    RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ hQP hnormal
       (isPGroup_blockQ _)
   rintro x ⟨hxP, hxc⟩
   have hx : x ∈ (oddOrderSubgroup (⊤ : Subgroup H) ⊔ elemBaumannIn 2 R) ⊓

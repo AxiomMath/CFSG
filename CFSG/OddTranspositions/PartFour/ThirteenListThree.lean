@@ -110,7 +110,6 @@ theorem oddTranspListAlt_of_fischerOrth {m : ℕ} (hm : 2 ≤ m)
     by_contra h
     push Not at h
     refine hv0 (hnd v fun y => ?_)
-    rw [QuadraticMap.polar_comm]
     simpa using h y
   obtain ⟨x₀, hx₀⟩ := hx₀
   have hrank := rank_sub_one_eq_one_of_transvection ((QuadraticMap.polarBilin Q).flip v) hgv hv0

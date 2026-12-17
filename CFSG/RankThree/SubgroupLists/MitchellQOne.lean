@@ -177,7 +177,7 @@ theorem exists_pow_eq_of_three [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (
     (hγ : cliffB (d : Matrix V₄ V₄ K) (f : Matrix V₄ V₄ K) ≠ 0) :
     ∃ k, 1 ≤ k ∧ k < 6 ∧ ((d * e) ^ k = 1 ∨ (d * e) ^ k = -1) := by
   have hp2 : p ≠ 2 := by omega
-  have h2 := two_ne_zero_of_charP (K := K) hp2
+  have h2 := PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   by_contra hcon
   push Not at hcon
   have hx6 : ∀ k, 1 ≤ k → k < 6 → (d * e) ^ k ≠ 1 ∧ (d * e) ^ k ≠ -1 := hcon
@@ -362,7 +362,7 @@ theorem exists_conj_not_mem_span (hp2 : p ≠ 2) (hGS : G ≤ StatedSp 2 K)
         cliffB ((e : GL V₄ K) : Matrix V₄ V₄ K)
             (((g * t * g⁻¹ : G) : GL V₄ K) : Matrix V₄ V₄ K) ≠ 0) := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : K) ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   set T : Matrix V₄ V₄ K := ((t : GL V₄ K) : Matrix V₄ V₄ K) with hT
   set E : Matrix V₄ V₄ K := ((e : GL V₄ K) : Matrix V₄ V₄ K) with hE
   set F : G → Matrix V₄ V₄ K :=
@@ -628,7 +628,7 @@ theorem exists_pow_mul_conj_eq_one_or_neg (hp5 : 5 ≤ p) (hGS : G ≤ StatedSp 
     ∃ k, 1 ≤ k ∧ k < 6 ∧ (((t : GL V₄ K) * ((g * t * g⁻¹ : G) : GL V₄ K)) ^ k = 1 ∨
       ((t : GL V₄ K) * ((g * t * g⁻¹ : G) : GL V₄ K)) ^ k = -1) := by
   have hp2 : p ≠ 2 := by omega
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP hp2
+  have h2 : (2 : K) ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   set e : G := g * t * g⁻¹ with he
   have hN : ∀ g : G, IsNCInv ((g * t * g⁻¹ : G) : GL V₄ K) := conj_isNCInv hGS ht
   have heN := hN g

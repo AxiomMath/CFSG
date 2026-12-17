@@ -10,6 +10,9 @@ import CFSG.RankThree.PartTwo.Sec13.Naturality
 import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.RankThree.PartTwo.Sec11.FixedCentralizer
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.RankThree.LocalRank.ThetaPlaneAlpha
 
 public section
 
@@ -144,7 +147,7 @@ theorem thetaAlpha_eq_bot_of_fixedCore {A K : Subgroup G} {a : G}
           change MulAut.conj (QuotientGroup.mk' (aschbacherSolvableCore 3 K) l) * (b : MulAut _) =
             (b : MulAut _) * MulAut.conj (QuotientGroup.mk' (aschbacherSolvableCore 3 K) l)
           rw [hε] at hℓ
-          have h1 := KFacts.mul_conj_mul_inv (b : MulAut _)
+          have h1 := Fischer.mul_conj_mul_inv (b : MulAut _)
             (QuotientGroup.mk' (aschbacherSolvableCore 3 K) l)
           rw [hℓ] at h1
           calc MulAut.conj (QuotientGroup.mk' (aschbacherSolvableCore 3 K) l) * (b : MulAut _) =

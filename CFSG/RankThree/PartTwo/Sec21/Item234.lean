@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.KS21Terminal
 public import CFSG.RankThree.PartTwo.Sec21.Item23Tools
 import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -27,9 +28,9 @@ variable {G : Type} [Group G]
 theorem pRank_le_pRank_subgroupOf [Finite G] {p : ℕ} (hp : p.Prime) {K C : Subgroup G}
     (hKC : K ≤ C) : CFSG.Open.pRank p K ≤ CFSG.Open.pRank p (K.subgroupOf C) := by
   obtain ⟨E, hEK, hEe, hEc⟩ :=
-    CFSG.RankThreeEvenClassification.Helpers.pRank_attained p hp K
-  apply le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove p hp _)
-  have hEe' := isElemAbelian_subgroupOf (p := p) (E := E) ⟨hEe.1, hEe.2⟩ C
+    PreuniquenessRankFour.Helpers.pRank_attained p hp K
+  apply le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove p hp _)
+  have hEe' := LocalAnalysis.GLTheoremB.MovingAround.l119_isElemAbelian_subgroupOf (p := p) (E := E) ⟨hEe.1, hEe.2⟩ C
   refine ⟨E.subgroupOf C, fun x hx =>
     Subgroup.mem_subgroupOf.mpr (hEK (Subgroup.mem_subgroupOf.mp hx)), ⟨hEe'.1, hEe'.2⟩, ?_⟩
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (hEK.trans hKC)).toEquiv]
@@ -46,7 +47,7 @@ theorem pRank_pos_of_orderOf_eq_three [Finite G] {K : Subgroup G} {y : G} (hy : 
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hy,
         pow_orderOf_eq_one, one_zpow]
   have h1 : 1 ≤ CFSG.Open.pRank 3 K := by
-    apply le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three K)
+    apply le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three K)
     exact ⟨_, (Subgroup.zpowers_le).mpr hyK, hE, by rw [Nat.card_zpowers, hy, pow_one]⟩
   omega
 

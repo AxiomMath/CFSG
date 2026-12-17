@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3C2
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3Mx
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,37 +14,11 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 
 section LocFusL3Inn
 
-private theorem ker_conj_eq_center614Inn (Q : Type) [Group Q] :
-    (MulAut.conj : Q →* MulAut Q).ker = Subgroup.center Q := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h z
-    have hz := congrArg (fun σ : MulAut Q => σ z) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hz
-    calc z * g = g * z * g⁻¹ * g := by rw [hz]
-      _ = g * z := by group
-  · intro h
-    ext z
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h z, mul_inv_cancel_right]
-
 private theorem card_conj_range614Inn (Q : Type) [Group Q] :
     Nat.card (MulAut.conj : Q →* MulAut Q).range = Nat.card (Q ⧸ Subgroup.center Q) := by
-  rw [← ker_conj_eq_center614Inn Q]
+  rw [← qtwoDB40_ker_conj Q]
   exact (Nat.card_congr
     (QuotientGroup.quotientKerEquivRange (MulAut.conj : Q →* MulAut Q)).toEquiv).symm
-
-private theorem finite_mulAut614Inn (Q : Type) [Group Q] [Finite Q] : Finite (MulAut Q) :=
-  Finite.of_injective (fun σ : MulAut Q => (σ : Q → Q)) fun _ _ h => MulEquiv.ext (congrFun h)
-
-private theorem conj_range_normal614Inn (Q : Type) [Group Q] :
-    (MulAut.conj : Q →* MulAut Q).range.Normal := by
-  constructor
-  rintro _ ⟨q, rfl⟩ g
-  refine ⟨g q, ?_⟩
-  ext x
-  simp [MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv]
 
 private theorem exists_surj_ker614Inn {Q : Type} [Group Q] {F : Type} [Field F]
     (S : Subgroup (Matrix.GeneralLinearGroup (Fin 3) F))
@@ -75,9 +50,9 @@ private theorem locFusL3_inn_bridge614 {Q : Type} [Group Q] [Finite Q]
       ψ.range.Normal → (∀ v : MulAut Q, (∀ n ∈ ψ.range, v * n = n * v) → v = 1) →
       L3FusFacts ψ.range p) :
     LocFusL3 (MulAut Q) (MulAut.conj : Q →* MulAut Q).range := by
-  have : Finite (MulAut Q) := finite_mulAut614Inn Q
+  have : Finite (MulAut Q) := quotFiniteMulAut Q
   have hZ : Subgroup.center Q ≤ (MulAut.conj : Q →* MulAut Q).ker := by
-    rw [ker_conj_eq_center614Inn Q]
+    rw [qtwoDB40_ker_conj Q]
   let innEmb : Q ⧸ Subgroup.center Q →* MulAut Q :=
     QuotientGroup.lift (Subgroup.center Q) (MulAut.conj : Q →* MulAut Q) hZ
   have hinnEmb : ∀ q : Q, innEmb (q : Q ⧸ Subgroup.center Q) = MulAut.conj q :=
@@ -89,7 +64,7 @@ private theorem locFusL3_inn_bridge614 {Q : Type} [Group Q] [Finite Q]
     rw [hinnEmb] at hx
     rw [QuotientGroup.eq_one_iff]
     have hq' : q ∈ (MulAut.conj : Q →* MulAut Q).ker := MonoidHom.mem_ker.mpr hx
-    rwa [ker_conj_eq_center614Inn Q] at hq'
+    rwa [qtwoDB40_ker_conj Q] at hq'
   let ψ : ↥S →* MulAut Q := innEmb.comp φ
   have hψK : ψ.ker ≤ (StatedScalars (Fin 3) F).subgroupOf S := by
     intro s hs
@@ -111,7 +86,7 @@ private theorem locFusL3_inn_bridge614 {Q : Type} [Group Q] [Finite Q]
       refine ⟨s, ?_⟩
       show innEmb (φ s) = MulAut.conj q
       rw [hs, hinnEmb]
-  have hconjN : (MulAut.conj : Q →* MulAut Q).range.Normal := conj_range_normal614Inn Q
+  have hconjN : (MulAut.conj : Q →* MulAut Q).range.Normal := ggInn_normal Q
   have hN : ψ.range.Normal := by
     rw [hrange]
     exact hconjN

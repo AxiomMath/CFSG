@@ -24,7 +24,7 @@ theorem toMatrix_mmul (A B : Mat) : toMatrix (mmul A B) = toMatrix A * toMatrix 
   ext i j
   rw [Matrix.mul_apply, toMatrix_apply]
   unfold mmul
-  rw [mget_mofFn, fsum_eq]
+  rw [KC.M3BIrr.mget_mofFn, fsum_eq]
   simp only [toZ_mul]
   rfl
 
@@ -32,7 +32,7 @@ theorem toMatrix_mone : toMatrix mone = 1 := by
   ext i j
   rw [toMatrix_apply]
   unfold mone
-  rw [mget_mofFn, Matrix.one_apply]
+  rw [KC.M3BIrr.mget_mofFn, Matrix.one_apply]
   split_ifs <;> rfl
 
 theorem toMatrix_mpow (A : Mat) : ∀ k, toMatrix (mpow A k) = toMatrix A ^ k

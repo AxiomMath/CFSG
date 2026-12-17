@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3E8BShape
 public import CFSG.ClassicalInvolution.RouteD.TypeF4TwinPerpLayer
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCGeneration
 public import CFSG.ClassicalInvolution.RouteD.TypeF4PatternShape
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -189,14 +191,14 @@ theorem linked_visible_f4 [Finite G] {Ω : Set (Subgroup G)} (hΩ : InClass3 Ω)
     · exact absurd rfl hd3
   have hMx : M ∈ centralizingMembers Ω {z₀ * z₃} := ⟨hM, (le_layerSub hM hMall).trans hL03⟩
   have hKx : Kf 0 ∈ centralizingMembers Ω {z₀ * z₃} :=
-    ⟨hK.mem 0, le_centralizer_mul_of_le3 (isSubnormal_le hz₀.subnormal)
+    ⟨hK.mem 0, le_centralizer_mul_of_le (Open.IsSubnormal.le hz₀.subnormal)
       (le_centralizer_of_commutes3 (hK.comm 0 3 (by decide)) hz₃.mem)⟩
   have hK3x : Kf 3 ∈ centralizingMembers Ω {z₀ * z₃} :=
-    ⟨hK.mem 3, le_centralizer_mul_of_le3
+    ⟨hK.mem 3, le_centralizer_mul_of_le
       (le_centralizer_of_commutes3 (hK.comm 3 0 (by decide)) hz₀.mem)
-      (isSubnormal_le hz₃.subnormal)⟩
+      (Open.IsSubnormal.le hz₃.subnormal)⟩
   have hNx : N ∈ centralizingMembers Ω {z₀ * z₃} :=
-    ⟨hN, le_centralizer_mul_of_le3 (le_centralizer_of_commutes3 hN0 hz₀.mem)
+    ⟨hN, le_centralizer_mul_of_le (le_centralizer_of_commutes3 hN0 hz₀.mem)
       (le_centralizer_of_commutes3 hN3 hz₃.mem)⟩
   have hnc0 : ¬ Commutes M (Kf 0) := by
     intro hc
@@ -244,9 +246,9 @@ theorem linked_visible_f4 [Finite G] {Ω : Set (Subgroup G)} (hΩ : InClass3 Ω)
     apply hN'3
     rw [hN'P, e, hK3]
   have hP'o : ∀ u ∈ P', ∀ v ∈ stdPlane F₃ 3 2, form u v = 0 :=
-    (Q3Z.commute_planeGroup_iff Q3Z.gf3_two_ne_zero (by norm_num) hP'
+    (Q3Z.commute_planeGroup_iff two_ne_zero_gf3 (by norm_num) hP'
       (isHyperbolicPlane_stdPlane 2)).1
-      (commutes_planeGroup_stdPlane_of_le_centralizer Q3Z.gf3_two_ne_zero 2 hP' hle hne)
+      (commutes_planeGroup_stdPlane_of_le_centralizer two_ne_zero_gf3 2 hP' hle hne)
   obtain ⟨h, hh, hPh⟩ := exists_sp_fix_plane_two hP₀ hP' hP₀o hP'o
   have hconj : conjSub (l.Θ h) N = N' := by
     rw [hNP₀, conjSub_map l.Θ h, hN'P]

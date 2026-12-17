@@ -10,7 +10,7 @@ namespace CFSG.ComponentClassification.CatalogueBSmallRee
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
 open CFSG.ComponentClassification.CatalogueBFixedCentralQuotient
-open CFSG.LocalAnalysis.ComponentInitial (isQuasisimple_congr quasisimple_subnormal_subgroups)
+open CFSG.LocalAnalysis.ComponentInitial (isQuasisimple_congr)
 
 theorem pComponent_eq_top_of_isSimpleGroup {S : Type*} [Group S] [Finite S]
     [IsSimpleGroup S] (hnc : ∃ x y : S, x * y ≠ y * x) {p : ℕ} (J : Subgroup S)
@@ -24,7 +24,7 @@ theorem pComponent_eq_top_of_isSimpleGroup {S : Type*} [Group S] [Finite S]
       exact hxy (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y) x)
   have hJnt := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_nontrivial hJ
   obtain ⟨-, -, hJsub, -, -⟩ := hJ
-  rcases quasisimple_subnormal_subgroups hquasi hJsub with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hquasi hJsub with h | h
   · exact h
   · rw [hZ] at h
     exfalso

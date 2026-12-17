@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.SP.Local.SPLSL2ThreeField
 public import CFSG.GH74.GLS.LU.Local.SL2Aut2
 public import CFSG.GH74.GLS.IVK.L2.TorusMatrices
 public import CFSG.GH74.GLS.LU.Local.SL2Aux
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -17,44 +18,16 @@ section Anticomm
 
 variable {F : Type} [Field F]
 
-theorem matrix_rel_of_anticomm (α β : SL(2, F))
-    (hα : α * α = minusIdentity F) (hβ : β * β = minusIdentity F)
-    (hβα : β * α = α * β * minusIdentity F) :
-    (α : Matrix (Fin 2) (Fin 2) F) * α = -1 ∧ (β : Matrix (Fin 2) (Fin 2) F) * β = -1 ∧
-      (β : Matrix (Fin 2) (Fin 2) F) * α = -((α : Matrix (Fin 2) (Fin 2) F) * β) := by
-  have hneg : ((minusIdentity F : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = -1 := by
-    rw [minusIdentity_matrix]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply]
-  refine ⟨?_, ?_, ?_⟩
-  · have := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F)) hα
-    simpa [hneg] using this
-  · have := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F)) hβ
-    simpa [hneg] using this
-  · have := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F)) hβα
-    simpa [hneg] using this
-
 theorem exists_smul_one_of_comm (h2 : (2 : F) ≠ 0) (α β : SL(2, F))
     (hα : α * α = minusIdentity F) (hβ : β * β = minusIdentity F)
     (hβα : β * α = α * β * minusIdentity F) (X : Matrix (Fin 2) (Fin 2) F)
     (hXα : X * α = α * X) (hXβ : X * β = β * X) :
     ∃ c : F, X = c • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  obtain ⟨hA, hB, hBA⟩ := matrix_rel_of_anticomm α β hα hβ hβα
+  obtain ⟨hA, hB, hBA⟩ := Stage1.Thm3.Sec8.Fin81.matrix_rel_of_sl α β hα hβ hβα
   obtain ⟨h01, h10, h00⟩ := SL2.scalar_of_comm_anticomm h2 _ _ _ α.2 β.2 hA hB hBA hXα hXβ
   refine ⟨X 0 0, ?_⟩
   ext i j
   fin_cases i <;> fin_cases j <;> simp [h01, h10, h00]
-
-theorem mul_comm_of_slConjugation_eq (G : GL (Fin 2) F) (x : SL(2, F))
-    (h : slConjugation F G x = x) :
-    (G : Matrix (Fin 2) (Fin 2) F) * x = x * G := by
-  have h2 := congrArg SpecialLinearGroup.toGL h
-  rw [slConjugation_toGL] at h2
-  have h3 : G * SpecialLinearGroup.toGL x = SpecialLinearGroup.toGL x * G := by
-    calc G * SpecialLinearGroup.toGL x = (G * SpecialLinearGroup.toGL x * G⁻¹) * G := by group
-      _ = SpecialLinearGroup.toGL x * G := by rw [h2]
-  have h4 := congrArg (fun g : GL (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F)) h3
-  simpa using h4
 
 end Anticomm
 
@@ -69,9 +42,9 @@ theorem eq_one_of_right_eq_one (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F) (
   obtain ⟨G, hG⟩ := eq_slConjugation_of_right_eq_one hodd h3 φ h1
   have h2 := two_ne_zero_of_odd_card F hodd
   have hGα : (G : Matrix (Fin 2) (Fin 2) F) * α = α * G :=
-    mul_comm_of_slConjugation_eq G α (by rw [← hG]; exact hφα)
+    LU.Local.slConjugation_fix_comm G α (by rw [← hG]; exact hφα)
   have hGβ : (G : Matrix (Fin 2) (Fin 2) F) * β = β * G :=
-    mul_comm_of_slConjugation_eq G β (by rw [← hG]; exact hφβ)
+    LU.Local.slConjugation_fix_comm G β (by rw [← hG]; exact hφβ)
   obtain ⟨c, hc⟩ := exists_smul_one_of_comm h2 α β hα hβ hβα _ hGα hGβ
   rw [hG]
   exact slConjugation_eq_one_of_scalar G c hc
@@ -80,7 +53,7 @@ theorem isCyclic_of_fix (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F) (α β :
     (hα : α * α = minusIdentity F) (hβ : β * β = minusIdentity F)
     (hβα : β * α = α * β * minusIdentity F) (Φ : Subgroup (MulAut SL(2, F)))
     (hfix : ∀ φ ∈ Φ, φ α = α ∧ φ β = β) : IsCyclic Φ := by
-  have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+  have := fieldAut_isCyclic F
   let f : Φ →* (F ≃+* F) :=
     (SemidirectProduct.rightHom : CFSG.GorensteinWalter.PGammaL2 F →* (F ≃+* F)).comp
       ((gammaOf hodd h3).comp Φ.subtype)
@@ -137,7 +110,7 @@ theorem exists_descent (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F) (hmod : N
   set s := orderOf σ with hs
   set Gm : Matrix (Fin 2) (Fin 2) F := (G : Matrix (Fin 2) (Fin 2) F) with hGm
   have hσs : σ ^ s = 1 := pow_orderOf_eq_one σ
-  obtain ⟨hA, hB, hBA⟩ := matrix_rel_of_anticomm α β hα hβ hβα
+  obtain ⟨hA, hB, hBA⟩ := Stage1.Thm3.Sec8.Fin81.matrix_rel_of_sl α β hα hβ hβα
   have hcomm : ∀ x : SL(2, F), φ x = x → (x : Matrix (Fin 2) (Fin 2) F) * Mseq σ Gm s =
       Mseq σ Gm s * x := by
     intro x hx

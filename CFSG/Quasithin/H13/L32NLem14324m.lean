@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.CentralLift
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -68,25 +70,6 @@ theorem three_le_pRank_of_triple [Finite X] {x y z : X} (hx : x ^ 3 = 1) (hy : y
   · rw [← hcard₃]
     exact Nat.card_congr (MonoidHom.ofInjective hF₃).toEquiv.symm
 
-theorem commutatorElement_mul_central {x y z w : X} (hz : ∀ v, z * v = v * z)
-    (hw : ∀ v, w * v = v * w) : ⁅x * z, y * w⁆ = ⁅x, y⁆ := by
-  have h1 : z * (y * w) * z⁻¹ = y * w := by rw [hz]; group
-  have h2 : w * x⁻¹ * w⁻¹ = x⁻¹ := by rw [hw]; group
-  calc ⁅x * z, y * w⁆ = x * (z * (y * w) * z⁻¹) * x⁻¹ * (y * w)⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = x * y * (w * x⁻¹ * w⁻¹) * y⁻¹ := by rw [h1]; group
-    _ = ⁅x, y⁆ := by rw [h2, commutatorElement_def]
-
-theorem commutatorElement_inv_left_of_central {x y : X} (hc : ∀ v, ⁅x, y⁆ * v = v * ⁅x, y⁆) :
-    ⁅x⁻¹, y⁆ = ⁅x, y⁆⁻¹ := by
-  have hc' : ∀ v, ⁅x, y⁆⁻¹ * v = v * ⁅x, y⁆⁻¹ := fun v => by
-    have := hc v⁻¹
-    rw [← inv_inj, mul_inv_rev, mul_inv_rev, inv_inv] at this
-    exact this.symm
-  calc ⁅x⁻¹, y⁆ = x⁻¹ * (⁅x, y⁆⁻¹ * x) := by
-        rw [commutatorElement_def, commutatorElement_def]; group
-    _ = ⁅x, y⁆⁻¹ := by rw [hc' x]; group
-
 theorem comm_of_inverters {Y : Type*} [Group Y] (φ : X →* Y)
     (hker : ∀ c, φ c = 1 → ∀ w, c * w = w * c) (hker3 : ∀ c, φ c = 1 → c ^ 3 = 1)
     {a b n₁ n₂ : X} (hab : φ a * φ b = φ b * φ a) (ha3 : φ a ^ 3 = 1) (hb3 : φ b ^ 3 = 1)
@@ -110,7 +93,7 @@ theorem comm_of_inverters {Y : Type*} [Group Y] (φ : X →* Y)
     calc n₁ * c * n₁⁻¹ = ⁅n₁ * a * n₁⁻¹, n₁ * b * n₁⁻¹⁆ := by
           rw [hcdef, commutatorElement_def, commutatorElement_def]; group
       _ = ⁅a⁻¹ * k₁, b * (b⁻¹ * (n₁ * b * n₁⁻¹))⁆ := by rw [e1, ← e2]
-      _ = ⁅a⁻¹, b⁆ := commutatorElement_mul_central (hker _ hk₁) (hker _ hk₂)
+      _ = ⁅a⁻¹, b⁆ := commutatorElement_mul_central_central (hker _ hk₁) (hker _ hk₂)
       _ = c⁻¹ := commutatorElement_inv_left_of_central hcc
   have hc1 : c = 1 := by
     have h1 : n₁ * c * n₁⁻¹ = c := by rw [← hcc n₁]; group

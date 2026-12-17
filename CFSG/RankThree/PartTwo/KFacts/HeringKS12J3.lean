@@ -2,7 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.HeringKS12Cert
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF2Fast
-public import Certificates.Certificate799010
+import Certificates.Kernel.MatCert.GlueHering
+public import CFSG.RankThree.PartTwo.KFacts.HeringKS12J3Data
 
 public section
 
@@ -20,7 +21,7 @@ theorem ks12Facts_J3 : KS12Facts KS12J3.cert 6 7 15 3 4 9 :=
 
 theorem ks12ConfigN_J3 :
     KS12ConfigN Blueprint.NativeSporadic.J3 :=
-  KS12Facts.config (spec2fr 80) Certificates.certificate799010 ks12Facts_J3
+  KS12Facts.config (spec2fr 80) CertificateChecks.KernelMC.ks12J3Mcert ks12Facts_J3
 
 theorem ks12CoverJ3 : KS12CoverJ3 := by
   intro X _ _ _ hZ ⟨e⟩

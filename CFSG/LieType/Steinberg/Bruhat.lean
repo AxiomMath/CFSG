@@ -489,3 +489,39 @@ theorem existsUnique_bruhat_normalForm (hext : SteinbergExtras D n H) (hBU : Bru
 end Bruhat
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.AGLEmbeddingD2.Tits.GN516.CardPar
+open CFSG.LieType.Universal
+open CFSG.LieType.CurtisTits
+open CFSG.LieType.RootSystem
+open CFSG.LieType.Steinberg
+variable {K : Type*} [Group K] [Finite K] {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
+    (weylAction D.isFiniteType) D.roots D.rootGroup n H) (hext : SteinbergExtras D n H)
+
+include hct hext in
+omit [Finite K] in
+public theorem cpNotMemBorel (i : Fin D.rank) : n i ∉ borel D H := by
+  intro hn
+  apply not_map_conj_n_borel_le hct hext i
+  rintro _ ⟨b, hb, rfl⟩
+  exact mul_mem (mul_mem hn hb) (inv_mem hn)
+
+end CFSG.AGLEmbeddingD2.Tits.GN516.CardPar
+
+namespace CFSG.StandardType.SteinbergAut
+open CFSG.LieType.Universal
+open CFSG.LieType.CurtisTits
+open CFSG.LieType.RootSystem
+open CFSG.LieType.Steinberg
+open scoped commutatorElement
+
+public theorem n_mem_bruhatCell {K : Type*} [Group K]
+    {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K}
+    (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
+      (weylAction D.isFiniteType) D.roots D.rootGroup n H) (i : Fin D.rank) :
+    n i ∈ bruhatCell hct ((coxeterMatrix D.isFiniteType).toCoxeterSystem.simple i) :=
+  ⟨1, one_mem _, 1, one_mem _, by rw [nrep_simple]; group⟩
+
+end CFSG.StandardType.SteinbergAut

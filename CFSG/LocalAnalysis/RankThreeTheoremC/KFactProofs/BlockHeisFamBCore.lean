@@ -6,6 +6,7 @@ import CFSG.GroupTheory.WeirSylow.Symplectic
 import CFSG.RankThree.PartOne.S11d.OutClassicalTwo
 import CFSG.RankThree.PartOne.S11d.OutSymplectic
 import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.OuterFixedPSp
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -65,7 +66,7 @@ theorem heisB_noHeisAut_of_model {X : Type} [Group X] [Finite X] {p : ℕ} (hp :
   have hW := heisB_sylowShape_of_mulEquiv (e.trans (heisBProjEquiv r K))
     (fun P => sylow_Sp hodd K hpK r P)
   have ha1 : 1 ≤ padicValNat p (Fintype.card K ^ orderOf (Fintype.card K : ZMod p) - 1) :=
-    heisB_one_le_padicValNat (by rw [hKc]; exact Nat.one_lt_two_pow (by omega)) hpK
+    qsPSp_one_le_padicValNat (by rw [hKc]; exact Nat.one_lt_two_pow (by omega)) hpK
   have hlt := heisB_lt_of_sigmaModel hp hp5 ha1 hW hrk
   have hH := sylow_equiv_homC_of_sigmaModel hp hlt hW
   refine noHeisAut_of_homC_sylow hp hp5 hZ hCyc hrk fun S => ⟨_, _, hH S, Or.inr fun hout => ?_⟩

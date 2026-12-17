@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42J2Index
 import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Assembly.LowTwoRankDefs
 public import Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Init.Prelude
 
 public section
 
@@ -44,38 +45,6 @@ open CFSG.QuasithinUnique.Bridge.J2Excl CFSG.Monster.B.Co2.Native
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KC.LQT.TC CFSG.KC.LQT.SV
 
-private theorem jx_bAnd (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-private theorem jx_bIf (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = cond c t e := by
-  cases c <;> rfl
-
-private theorem jx_c1 (c t : Bool) : cond c t false = (c && t) := by cases c <;> rfl
-
-private theorem jx_c2 (c e : Bool) : cond c true e = (c || e) := by cases c <;> rfl
-
-private theorem jx_c3 (c : Bool) : cond c false true = !c := by cases c <;> rfl
-
-private theorem jx_c4 (c t : Bool) : cond c t true = (!c || t) := by cases c <;> rfl
-
-private theorem jx_strictB (y : Nat) (k : Nat → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem jx_allLt {n : ℕ} {p : ℕ → Bool} : allLt n p = true ↔ ∀ i < n, p i = true := by
-  induction n with
-  | zero => simp [allLt]
-  | succ n ih =>
-    have : allLt (n + 1) p = (allLt n p && p n) := by
-      simp only [allLt, Nat.all_succ]
-    rw [this, Bool.and_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | h
-      · exact h1 i h
-      · rw [h]; exact h2
-    · intro h
-      exact ⟨fun i hi => h i (by omega), h n (by omega)⟩
-
 private theorem jx_allBlk {b : ℕ} {f : ℕ → Bool} {len : ℕ} :
     CFSG.KC.Enum.allBlk b f len = true ↔ ∀ l < len, f (b + l) = true := by
   constructor
@@ -87,7 +56,7 @@ private theorem jx_allBlk {b : ℕ} {f : ℕ → Bool} {len : ℕ} :
     | succ n ih =>
       have : CFSG.KC.Enum.allBlk b f (n + 1) = (f (b + n) && CFSG.KC.Enum.allBlk b f n) := by
         change Bool.rec (motive := fun _ => Bool) false (CFSG.KC.Enum.allBlk b f n) (f (b + n)) = _
-        rw [jx_bAnd]
+        rw [C690.gcBA]
       rw [this, Bool.and_eq_true]
       exact ⟨h n (by omega), ih fun l hl => h l (by omega)⟩
 
@@ -99,7 +68,7 @@ private theorem row_spec {b gb N ng : ℕ} {PT LT TB MR IT GW : ℕ → ℕ} {re
     (IT i < N ∧ mtJ b MR i (IT i) = 0 ∧ ∀ j < IT i, mtJ b MR i j ≠ 0) ∧
     (∀ j < N, witJ b N MR IT reps i j (pg gb (mask gb) (GW i) j) = true) := by
   unfold rowJX at h
-  simp only [jx_bIf, jx_strictB, jx_c1, jx_c2, jx_c3, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', Nat.beq_eq, Nat.blt_eq, jx_allBlk, Nat.zero_add, Nat.mul_eq, Nat.add_eq] at h
+  simp only [bIf_eqF, C690.gcSB, Bool.cond_false_right, Bool.cond_true_left, bif_not, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', Nat.beq_eq, Nat.blt_eq, jx_allBlk, Nat.zero_add, Nat.mul_eq, Nat.add_eq] at h
   obtain ⟨h1, h2, ⟨h3, h4, h5⟩, h6⟩ := h
   refine ⟨h1, fun j hj => ?_, ⟨h3, h4, fun j hj hz => ?_⟩, h6⟩
   · obtain ⟨a, b⟩ := h2 j hj
@@ -241,13 +210,13 @@ private theorem jx_chunks {N K L : ℕ} (hKL : N ≤ K * L) {f : ℕ → Bool}
     rw [Nat.mul_eq, Nat.mul_comm]; exact Nat.div_add_mod i L
   rw [heq] at h1
   have hb : Nat.blt i N = true := by rw [Nat.blt_eq]; exact hi
-  rw [jx_bIf, hb, _root_.Bool.cond_true] at h1
+  rw [bIf_eqF, hb, _root_.Bool.cond_true] at h1
   exact h1
 
 private theorem jx_isInv {b : ℕ} {MR : ℕ → ℕ} {k : ℕ} :
     isInvJ b MR k = true ↔ k ≠ 0 ∧ mtJ b MR k k = 0 := by
   unfold isInvJ
-  simp only [jx_bIf, jx_c1, jx_c3, Bool.and_eq_true, Bool.not_eq_true', Nat.beq_eq]
+  simp only [bIf_eqF, Bool.cond_false_right, bif_not, Bool.and_eq_true, Bool.not_eq_true', Nat.beq_eq]
   constructor
   · rintro ⟨h1, h2⟩
     exact ⟨fun h => by simp [h] at h1, h2⟩
@@ -261,7 +230,7 @@ private theorem jx_reps_spec {b N : ℕ} {MR : ℕ → ℕ} : ∀ reps : List (�
   | x :: t, h, ab, hab => by
     have h' : (bAnd(Nat.blt x.1 N, bAnd(Nat.blt x.2 N, bAnd(isInvJ b MR x.1,
         bAnd(isInvJ b MR x.2, repsJX b N MR t))))) = true := h
-    simp only [jx_bIf, jx_c1, Bool.and_eq_true, Nat.blt_eq] at h'
+    simp only [bIf_eqF, Bool.cond_false_right, Bool.and_eq_true, Nat.blt_eq] at h'
     obtain ⟨h1, h2, h3, h4, h5⟩ := h'
     rcases List.mem_cons.1 hab with rfl | hab
     · exact ⟨h1, h2, h3, h4⟩
@@ -301,7 +270,7 @@ private theorem jx_rec1 (P : ℕ → Bool) : ∀ L : List ℕ,
   | x :: t, h, k, hk => by
     have h' : (bAnd(P x, List.rec (motive := fun _ => Bool) true (fun k _ ih2 => bAnd(P k, ih2)) t))
       = true := h
-    rw [jx_bIf, jx_c1, Bool.and_eq_true] at h'
+    rw [bIf_eqF, Bool.cond_false_right, Bool.and_eq_true] at h'
     rcases List.mem_cons.1 hk with rfl | hk
     · exact h'.1
     · exact jx_rec1 P t h'.2 k hk
@@ -316,7 +285,7 @@ private theorem jx_rec2 (Q : ℕ → ℕ → Bool) (L : List ℕ) : ∀ L' : Lis
       true (fun k _ ih2 => bAnd(Q x k, ih2)) L, List.rec (motive := fun _ => Bool) true
       (fun j _ ih => bAnd(List.rec (motive := fun _ => Bool)
       true (fun k _ ih2 => bAnd(Q j k, ih2)) L, ih)) t)) = true := h
-    rw [jx_bIf, jx_c1, Bool.and_eq_true] at h'
+    rw [bIf_eqF, Bool.cond_false_right, Bool.and_eq_true] at h'
     rcases List.mem_cons.1 hj with rfl | hj
     · exact jx_rec1 _ L h'.1
     · exact jx_rec2 Q L t h'.2 j hj
@@ -326,7 +295,7 @@ private theorem jx_tri_spec {b gb N : ℕ} {MR GW : ℕ → ℕ} {i : ℕ}
     ∀ j < N, isInvJ b MR j = true → ∀ k < N, isInvJ b MR k = true →
       tripJ b gb MR GW i j k = true := by
   unfold triJX at h
-  rw [jx_bIf, hi, _root_.Bool.cond_true] at h
+  rw [bIf_eqF, hi, _root_.Bool.cond_true] at h
   intro j hj hjj k hk hkk
   exact jx_rec2 (fun j k => tripJ b gb MR GW i j k) _ _ h j
     ((jx_invs_mem N j).2 ⟨hj, hjj⟩) k ((jx_invs_mem N k).2 ⟨hk, hkk⟩)
@@ -337,7 +306,7 @@ private theorem jx_trip_spec {b gb : ℕ} {MR GW : ℕ → ℕ} {i j k : ℕ}
       mtJ b MR i k = mtJ b MR k i ∧ mtJ b MR j k = mtJ b MR k j) :
     goodJ gb GW i j = true ∨ goodJ gb GW i k = true ∨ goodJ gb GW j k = true := by
   unfold tripJ at h
-  simp only [jx_bIf, jx_c1, jx_c2, jx_c4, Bool.or_eq_true, Bool.not_eq_true'] at h
+  simp only [bIf_eqF, Bool.cond_false_right, Bool.cond_true_left, Bool.cond_true_right, Bool.or_eq_true, Bool.not_eq_true'] at h
   have e : ∀ x y : ℕ, Nat.beq x y = decide (x = y) := fun x y => by
     cases hh : Nat.beq x y
     · have : ¬ x = y := fun hxy => by rw [hxy] at hh; simp at hh
@@ -380,8 +349,8 @@ private theorem jx_wit_spec {b N : ℕ} {MR IT : ℕ → ℕ} {reps : List (ℕ 
     cases hh : Nat.beq v 0
     · rfl
     · exact absurd (Nat.eq_of_beq_eq_true hh) hv
-  rw [jx_bIf, hv0, Bool.cond_false] at h
-  simp only [jx_strictB, jx_bIf, jx_c1, jx_c3, Bool.and_eq_true, Bool.not_eq_true', Nat.beq_eq,
+  rw [bIf_eqF, hv0, Bool.cond_false] at h
+  simp only [C690.gcSB, bIf_eqF, Bool.cond_false_right, bif_not, Bool.and_eq_true, Bool.not_eq_true', Nat.beq_eq,
     Nat.blt_eq] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
   rw [jx_len2] at h4
@@ -392,12 +361,6 @@ private theorem jx_wit_spec {b N : ℕ} {MR IT : ℕ → ℕ} {reps : List (ℕ 
   intro heq
   rw [heq] at h6
   simp at h6
-
-private theorem jx_beq (x y : ℕ) : Nat.beq x y = decide (x = y) := by
-  cases hh : Nat.beq x y
-  · have : ¬ x = y := fun hxy => by rw [hxy] at hh; simp at hh
-    simp [this]
-  · simp [Nat.eq_of_beq_eq_true hh]
 
 private theorem jx_goodTbl {N : ℕ} {mulF : ℕ → ℕ → ℕ} {invF : ℕ → ℕ} {reps : List (ℕ × ℕ)}
     {i j : ℕ} (hi : i < N) (hj : j < N) (h1 : isInvF mulF i = true) (h2 : isInvF mulF j = true)
@@ -420,7 +383,7 @@ private theorem jx_inFg {b N : ℕ} {MR : ℕ → ℕ} {mulF : ℕ → ℕ → �
     inFgF mulF a b' u = inFgJ b MR a b' u := by
   unfold inFgF inFgJ
   rw [hmul a ha b' hb]
-  simp only [jx_bIf, jx_beq]
+  simp only [bIf_eqF, cen_beq]
   by_cases h1 : u = a <;> by_cases h2 : u = b' <;> simp [h1, h2, beq_eq_decide]
 
 open CFSG.KC.Enum CFSG.KC.LQT.SV in
@@ -478,7 +441,7 @@ theorem idxJX_sound {b gb N ng K L : ℕ} {tab par lab : List ℕ} {reps : List 
     have hv : pg gb (mask gb) (GW i) j ≠ 0 := by
       intro h0
       unfold goodJ at hg
-      rw [jx_bIf] at hg
+      rw [bIf_eqF] at hg
       have : Nat.beq (pg gb (mask gb) (GW i) j) 0 = true := by rw [h0]; rfl
       rw [this] at hg
       simp at hg
@@ -505,9 +468,9 @@ theorem idxJX_sound {b gb N ng K L : ℕ} {tab par lab : List ℕ} {reps : List 
       exact ⟨⟨hne, hf1⟩, hf2⟩
   refine ⟨?_, ?_, ?_, ?_⟩
   · unfold mulOKG
-    rw [jx_allLt]
+    rw [CosetJ.ModelKS.allLt_iffM]
     intro i hi
-    rw [jx_allLt]
+    rw [CosetJ.ModelKS.allLt_iffM]
     intro j hj
     have hmij := hmul i hi j hj
     have hlt := hMlt i hi j hj
@@ -520,7 +483,7 @@ theorem idxJX_sound {b gb N ng K L : ℕ} {tab par lab : List ℕ} {reps : List 
       rw [← hMrec i hi j hj hj0]
       simp [hlt]
   · unfold invOKG
-    rw [jx_allLt]
+    rw [CosetJ.ModelKS.allLt_iffM]
     intro s hs
     obtain ⟨hIT, hIT0, hITmin⟩ := (row_spec (hrow s hs)).2.2.1
     rw [hinvG s hs, hmul s hs _ hIT]

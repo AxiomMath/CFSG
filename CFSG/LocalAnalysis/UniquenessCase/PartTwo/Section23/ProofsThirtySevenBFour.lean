@@ -22,7 +22,7 @@ theorem not_mem_pCoreOf_of_prime_order {K : Subgroup G} {r : ℕ} (hr : r.Prime)
     {a : G} (haK : a ∈ K) (har : orderOf a = r) : a ∉ CFSG.Open.pCoreOf 2 K := by
   intro hmem
   have hpc : (⟨a, haK⟩ : ↥K) ∈ CFSG.pCore 2 ↥K :=
-    (CFSG.mem_openPCoreOf_iff (p := 2) (H := K) ⟨a, haK⟩).1 hmem
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := K) ⟨a, haK⟩).1 hmem
   obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.1
     (CFSG.pCore_isPGroup (p := 2) (G := ↥K)) ⟨⟨a, haK⟩, hpc⟩
   rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk, har] at hk

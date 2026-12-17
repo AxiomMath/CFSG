@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.SquareRootSmallCharacterRigidityIntegralAverage
 public import CFSG.CharacterTheory.BlockBasics.Bridge
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public noncomputable section
 namespace CFSG.Wreathed.SquareRootSmallCharacterRigidity
@@ -88,7 +89,7 @@ theorem actual_root_exists_negative_principal_irreducible {G : Type} [Group G] [
   have hnontrivial : (basis.representation χ).character ≠ 1 := by
     intro h
     exact hχp (basis.distinct (h.trans hprincipal.symm))
-  refine ⟨χ, hχ, CFSG.BlockBasics.basis_character_mem_irr basis χ, hblock, hnontrivial, hc, ?_⟩
+  refine ⟨χ, hχ, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis χ, hblock, hnontrivial, hc, ?_⟩
   change (cyclicEigenmultiplicity (basis.representation χ) (actualRoot S e) root 0 : ℤ) -
     cyclicEigenmultiplicity (basis.representation χ) (actualRoot S e) root (2 ^ n) < 0 at hc
   omega

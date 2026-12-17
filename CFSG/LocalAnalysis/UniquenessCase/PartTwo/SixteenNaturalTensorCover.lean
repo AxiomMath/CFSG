@@ -157,7 +157,7 @@ theorem exists_unique_tensor_cover_of_finrank_H1_le_one
     refine (Module.forall_dual_apply_eq_zero_iff (ZMod 2)
       (c (g * h) p - (c g p + c h (ρP g⁻¹ p)))).mp ?_
     intro lam
-    have hlam := s16sp_extCocycle_mem ρW ρP qW s hqρP hsq hkerfix (lam.comp r)
+    have hlam := Quasithin.extCocycle_mem ρW ρP qW s hqρP hsq hkerfix (lam.comp r)
     have happ := DFunLike.congr_fun (hlam g h) p
     have hab : lam (c (g * h) p) = lam (c g p) + lam (c h (ρP g⁻¹ p)) := by
       simpa only [extCocycle, LinearMap.comp_apply, LinearMap.add_apply,

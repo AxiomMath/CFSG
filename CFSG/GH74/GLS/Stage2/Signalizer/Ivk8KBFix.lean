@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Stmt813
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Cert
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P85gGraph
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,19 +12,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local CFSG.GH74.GLS.Bg
   CFSG.GH74.GLS.Stage2.Signalizer.Odd87 CFSG.ComponentClassification.PSL3Four
-
-theorem fixSub_congr {Y Y' : Type} [Group Y] [Group Y'] (ψ : Y ≃* Y') (α : MulAut Y) :
-    (fixSub α).map ψ.toMonoidHom = fixSub (MulAut.congr ψ α) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, mem_fixSub, mem_fixSub]
-  constructor
-  · intro h
-    have : MulAut.congr ψ α y = ψ (α (ψ.symm y)) := rfl
-    rw [this, h, MulEquiv.apply_symm_apply]
-  · intro h
-    have h1 : ψ (α (ψ.symm y)) = y := h
-    have h2 := congrArg ψ.symm h1
-    rwa [MulEquiv.symm_apply_apply] at h2
 
 theorem card_of_unitaryFix {Y : Type} [Group Y] {α : MulAut Y} (h : UnitaryFix α) :
     Nat.card (fixSub α) = 72 := by
@@ -44,9 +32,6 @@ theorem conjIso_Rinc (s : ↥S) :
 theorem conjIso_symm_conj (s : ↥S) :
     Cls3.conjIso.symm (MulAut.conj s) = Rinc s := by
   rw [MulEquiv.symm_apply_eq, conjIso_Rinc]
-
-theorem congr_trans {A B C : Type} [Group A] [Group B] [Group C] (ψ : A ≃* B) (β : B ≃* C)
-    (α : MulAut A) : MulAut.congr (ψ.trans β) α = MulAut.congr β (MulAut.congr ψ α) := rfl
 
 theorem exists_mulEquiv_r₄ {Y : Type} [Group Y] [Finite Y]
     (ψ : Y ≃* ↥S) {α : MulAut Y} (h2 : α * α = 1) (h72 : Nat.card (fixSub α) = 72) :
@@ -73,14 +58,14 @@ theorem exists_mulEquiv_r₄ {Y : Type} [Group Y] [Finite Y]
     · rw [CC_two, card_C₃] at hc; omega
     · rfl
   subst hi
-  exact ⟨ψ.trans β, by rw [congr_trans]; exact hβ⟩
+  exact ⟨ψ.trans β, by rw [ksMulAut_congr_trans]; exact hβ⟩
 
 
 
 theorem map_fixSub_r₄ {Y : Type} [Group Y] {α : MulAut Y}
     (χ : Y ≃* ↥S) (hχ : MulAut.congr χ α = Cls3.conjIso (rrR 3)) :
     (fixSub α).map χ.toMonoidHom = C₄.subgroupOf S := by
-  rw [fixSub_congr, hχ]
+  rw [Bender.Thm1.fixSub_congr, hχ]
   exact P85.fixSub_conjIso 3
 
 @[expose] noncomputable def toR {Y : Type} [Group Y]
@@ -90,7 +75,7 @@ theorem map_fixSub_r₄ {Y : Type} [Group Y] {α : MulAut Y}
 theorem toR_conj {Y : Type} [Group Y] (ψ : Y ≃* ↥S) (y : Y) :
     toR ψ (MulAut.conj y) = Rinc (ψ y) := by
   show Cls3.conjIso.symm (MulAut.congr ψ (MulAut.conj y)) = _
-  rw [congr_conj, conjIso_symm_conj]
+  rw [congr_conj', conjIso_symm_conj]
 
 
 theorem pRank_eq_of_mulEquiv' {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (p : ℕ) :

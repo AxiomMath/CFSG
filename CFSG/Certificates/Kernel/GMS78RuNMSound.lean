@@ -3,12 +3,12 @@ module
 public import Certificates.Data.Kernel.GMS78RuNM
 public import CFSG.Certificates.Kernel.GMS78RuGenN
 import CFSG.Certificates.Kernel.GMS78RuNMGlue
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_4
 
 namespace CFSG.KC.GMS
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.GMS78Ru CFSG.GMS78RuSim CFSG.GMS78RuN
-
-theorem packV_linId : packV linId = LINID := by decide +kernel
 
 theorem maskAppK_two_pow (A : Nat) {k : Nat} (hk : k < 8) : maskAppK A (2 ^ k) = fget A k 8 := by
   rw [NG.maskAppK_eq, NG.selN_two_pow _ hk]
@@ -20,13 +20,6 @@ theorem inv_closed : (glList.all fun r => glList.contains (linInv r) && linComp 
 theorem trans_closed : ((List.finRange 8).all fun t => (List.finRange 8).all fun t' =>
     t == 0 || t' == 0 || glList.any fun s => linApply s t == t') = true := by
   decide +kernel
-
-theorem idx_mem {r : Lin8} (hr : r ∈ glList) :
-    glList.idxOf r < 168 ∧ glList.getD (glList.idxOf r) linId = r := by
-  have hl := List.idxOf_lt_length_of_mem hr
-  rw [NG.glList_length] at hl
-  refine ⟨hl, ?_⟩
-  rw [NG.getD_of_lt _ _ (by rw [NG.glList_length]; exact hl), List.getElem_idxOf]
 
 theorem valid_of {p : NTrip} (hp : p.1 < 256) (hg : glK (trR (packT p)) = true) : nValid p = true := by
   obtain ⟨m, t, r⟩ := p
@@ -81,7 +74,7 @@ theorem nm_sound (nbt ntw : List (List (Fin 8))) (nc nb sb : List Nat) (dct : Li
     have hb := NG.fget_lt NBAS j 8
     have hmb : m ^^^ fget NBAS j 8 < 256 := Nat.xor_lt_two_pow (n := 8) hm hb
     apply Fin.ext
-    rw [NG.fxor_val, NG.fxor_val, NG.fxor_val, NG.tauTab_val F r hmb, NG.tauTab_val F r hm,
+    rw [fin8_xor_val, fin8_xor_val, fin8_xor_val, NG.tauTab_val F r hmb, NG.tauTab_val F r hm,
       NG.tauTab_val F r hb, NG.linApply_val, NG.betaArr_val F (NG.adTab_lt F r hm) (NG.adTab_lt F r hb),
       NG.betaArr_val F hm hb, NG.adTab_eq F r hm, NG.adTab_eq F r hb]
     obtain ⟨-, hT⟩ := NG.rOK_facts (F.rok hr)
@@ -111,7 +104,7 @@ theorem nm_sound (nbt ntw : List (List (Fin 8))) (nc nb sb : List Nat) (dct : Li
       exact Nat.eq_of_beq_eq_true e1
     · rw [hnB k hk]
       apply Fin.ext
-      rw [NG.fxor_val, NG.tauTab_val F _ hb, NG.tauTab_val F _ hsb, NG.linApply_val, NG.tauTab_val F _ hb,
+      rw [fin8_xor_val, NG.tauTab_val F _ hb, NG.tauTab_val F _ hsb, NG.linApply_val, NG.tauTab_val F _ hb,
         NG.adTab_eq F _ hb]
       exact Nat.eq_of_beq_eq_true e2
   · rw [Gen.nIdCheck, Bool.and_eq_true, Bool.and_eq_true]
@@ -152,7 +145,7 @@ theorem nm_sound (nbt ntw : List (List (Fin 8))) (nc nb sb : List Nat) (dct : Li
     intro e
     have e' := congrArg Fin.val e
     rw [NG.betaArr_val F (by omega) hn, NG.betaArr_val F hn (by omega)] at e'
-    rw [NG.notB_eq, e', Nat.beq_refl] at h2
+    rw [O8.PA.ctNotB_eq, e', Nat.beq_refl] at h2
     exact absurd h2 (by decide)
   · rw [Gen.nImgCheck, List.all_eq_true]
     intro i hi
@@ -188,7 +181,7 @@ theorem nm_sound (nbt ntw : List (List (Fin 8))) (nc nb sb : List Nat) (dct : Li
       obtain ⟨h1, h2⟩ := NG.evalC_pack F hI1 hI2 rW[i] nOneT (by decide)
       rw [NG.evalC_eq, NG.ONET_eq, h1, ← hRTp i hi] at e
       rw [NG.getD_of_lt rW [] hi', beq_iff_eq]
-      exact NG.packT_inj h2 (NG.smallM_spec hRT _ (NG.getD_mem _ (by rw [hRTl]; exact hi))) e
+      exact NG.packT_inj h2 (NG.smallM_spec hRT _ (KD.GL33K.getD_mem' _ (by rw [hRTl]; exact hi))) e
     · rw [List.mem_range] at hi
       have hi' : i < kW.length := by rw [l2]; exact hi
       have e := Nat.eq_of_beq_eq_true (c2 i hi')

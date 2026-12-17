@@ -35,16 +35,9 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate8033
 
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.A10EndAutThreeOrders
@@ -62,6 +55,9 @@ import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
 public import CFSG.Perm.ChainSpec
 import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
+public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -72,15 +68,6 @@ open CFSG.Blueprint.Chevalley
 open CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.ComponentClassification.UnbalancedCatalog
 open CFSG.Open
-
-private lemma three_dvd_sq_sub_one {q : ℕ} (hq : ¬ 3 ∣ q) : 3 ∣ q ^ 2 - 1 := by
-  have hq3 : q % 3 = 1 ∨ q % 3 = 2 := by
-    have h := Nat.mod_lt q (by norm_num : 0 < 3)
-    omega
-  have h2 : q ^ 2 % 3 = 1 := by
-    rcases hq3 with h | h <;> rw [Nat.pow_mod, h]
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow 2 q (by omega)
-  exact Nat.dvd_of_mod_eq_zero (by omega)
 
 private lemma sq_sub_one_ne_zero {q : ℕ} (hq : 2 ≤ q) : q ^ 2 - 1 ≠ 0 := by
   have h : 1 < q ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
@@ -95,36 +82,11 @@ private lemma one_le_factorization_three_of_three_dvd {n : ℕ} (h : 3 ∣ n) (h
 private lemma four_le_factorization_three_of_eightyone_dvd {n : ℕ} (h : 81 ∣ n) (hn : n ≠ 0) :
     4 ≤ n.factorization 3 := by
   have h81 : (81 : ℕ).factorization 3 = 4 := by
-    rw [show (81 : ℕ) = 3 ^ 4 by norm_num, Nat.factorization_pow, Finsupp.smul_apply,
+    rw [show (81 : ℕ) = 3 ^ 4 by norm_num, Nat.factorization_pow, smul_apply,
       Nat.Prime.factorization_self Nat.prime_three]
     norm_num
   rw [← h81]
   exact (Nat.factorization_le_iff_dvd (by norm_num) hn).mpr h 3
-
-private theorem mem_conj_range_of_congr {L H : Type} [Group L] [Group H] (ψ : L ≃* H)
-    (α : MulAut L) (h : MulAut.congr ψ α ∈ (MulAut.conj : H →* MulAut H).range) :
-    α ∈ (MulAut.conj : L →* MulAut L).range := by
-  obtain ⟨g, hg⟩ := h
-  refine ⟨ψ.symm g, ?_⟩
-  ext y
-  apply ψ.injective
-  have hy : g * ψ y * g⁻¹ = ψ (α y) := by
-    have h' := congrArg (fun φ : MulAut H => φ (ψ y)) hg
-    simpa [MulAut.conj_apply, MulAut.congr_apply, MulEquiv.trans_apply] using h'
-  simp only [MulAut.conj_apply, map_mul, map_inv, MulEquiv.apply_symm_apply]
-  exact hy
-
-private lemma two_pow_mod_three_of_odd {f : ℕ} (hf : Odd f) : 2 ^ f % 3 = 2 := by
-  obtain ⟨m, rfl⟩ : ∃ m, f = 2 * m + 1 := hf
-  have h4 : (4 : ℕ) ^ m % 3 = 1 := by
-    induction m with
-    | zero => norm_num
-    | succ m ih => rw [pow_succ, Nat.mul_mod, ih]
-  have hpow : 2 ^ (2 * m + 1) = 2 * 4 ^ m := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  rw [hpow, Nat.mul_mod, h4]
 
 section Certificate34
 
@@ -244,7 +206,7 @@ theorem exists_eq_conj_of_lieModel_twistedF4 {L : Type} [Group L] [Finite L] {f 
     large_Ree_model_field_outer_group_and_inner_involutions L 2 f hR
   have hcard : Nat.card L = ordTwistedF4 (2 ^ f) :=
     CFSG.AGLEmbedding.card_of_reeTitsModel_twistedF4_exact hR
-  have hqmod : 2 ^ f % 3 = 2 := two_pow_mod_three_of_odd hodd
+  have hqmod : 2 ^ f % 3 = 2 := two_pow_mod_three_odd hodd
   have hord := factorization_three_ordTwistedF4 (q := 2 ^ f) hqmod
   rw [hcard, hord] at h27
   have hone : (2 ^ f + 1).factorization 3 = 1 := by omega

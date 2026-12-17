@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22P22t
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDSolvableQuotient
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S22c
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,17 +26,6 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace P22s
 
-omit [Finite G] in
-theorem isSubnormal_le {L Y : Subgroup G} (h : CFSG.Open.IsSubnormal L Y) : L ≤ Y := by
-  induction h with
-  | refl => exact le_rfl
-  | step hle _ _ ih => exact hle.trans ih
-
-theorem le_of_commutator_eq_self {N S L : Subgroup G} (hS : IsPGroup 2 S)
-    (hSN : S ≤ normalizer (N : Set G)) (hL : L ≤ N ⊔ S) (hLp : ⁅L, L⁆ = L) : L ≤ N :=
-  (CFSG.Quasithin.perfect_le_oTwoUpper hL (Subgroup.isPerfect_iff.2 hLp)).trans
-    (CFSG.Quasithin.oTwoUpper_le_of_pow_mem fun _ hx => exists_two_pow_mem_of_mem_sup hS hSN hx)
-
 end P22s
 
 open P22s
@@ -46,9 +37,6 @@ theorem uc22p22se_proofS_eq (D : Data G) : proofS D = baum D.T := by
   rw [proofS, uc22p22se_proofE_eq]
   rfl
 
-theorem uc22p22se_jOf_eq (T : Subgroup G) : jOf T = thompsonJ T :=
-  CFSG.Quasithin.elemThompson_map_subtype_eq_thompsonJ T
-
 theorem uc22p22se_Z_eq (D : Data G) : D.Z = CFSG.Open.quasithinOmegaOneCenter D.T :=
   omegaOneCenterIn_eq_quasithinOmegaOneCenter D.T
 
@@ -56,16 +44,10 @@ theorem uc22p22se_Z_le_proofE (D : Data G) : D.Z ≤ proofE D := by
   rw [uc22p22se_Z_eq, uc22p22se_proofE_eq]
   exact CFSG.Quasithin.S1417.omegaOneCenter_le_omegaOneCenterOf D.T
 
-theorem uc22p22se_T_le_normalizer_proofE (D : Data G) : D.T ≤ normalizer (proofE D : Set G) := by
-  rw [uc22p22se_proofE_eq]
-  exact (Subgroup.le_normalizer.trans
-    (CFSG.Quasithin.normalizer_le_normalizer_thompsonJ D.T)).trans
-    (CFSG.Quasithin.normalizer_le_normalizer_omegaOneCenterOf _)
-
 theorem uc22p22se_isSylowTwoOf (D : Data G) {H : Subgroup G} (hTH : D.T ≤ H) :
     CFSG.QuasithinUnique.IsSylowTwoOf D.T H := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.Quasithin.SteinbergCF.isSylowTwoOf_of_le_of_le
+  exact Quasithin.SmithC27.isSylowTwoOf_of_le_of_le''
     (CFSG.ABGLocalTools.isSylowOf_iff.mp D.sylowG) hTH le_top
 
 theorem uc22p22se_mem_hSet {D : Data G} {Ch : Choice2011 G} (c : Ctx21 D Ch) :
@@ -108,8 +90,8 @@ theorem uc22p22se_minParabolic {D : Data G} {Ch : Choice2011 G} (h204 : S20_4 D)
     rw [Subgroup.coe_bot, Set.mem_singleton_iff] at ha
     rw [← hab, ha, one_mul]
     exact hb.2
-  have hLY : L ≤ Y := isSubnormal_le hLsub
-  have hLL0 : L ≤ c.L0 := le_of_commutator_eq_self hT2 hTL (hLY.trans hYH.le) hLc.2.1
+  have hLY : L ≤ Y := uc22p22a_le_of_isSubnormal hLsub
+  have hLL0 : L ≤ c.L0 := le_of_le_sup hT2 hTL (hLY.trans hYH.le) hLc.2.1
   have hL0L : c.L0 ≤ L := c.hL0.2 hLc hLL0
   exact hYH.ne (le_antisymm hYH.le (sup_le (hL0L.trans hLY) hTY))
 
@@ -121,12 +103,12 @@ theorem uc22p22se_normalizer_proofE_le (D : Data G) (hS7 : normalizer (proofS D 
     (Subgroup.centralizer_le (uc22p22se_Z_le_proofE D)).trans hZ
   have hKH : centralizer (E : Set G) ≤ normalizer (E : Set G) := Subgroup.centralizer_le_normalizer _
   have hHK : normalizer (E : Set G) ≤ normalizer (centralizer (E : Set G) : Set G) :=
-    fun g hg => mem_normalizer_centralizer hg
+    fun g hg => mem_normalizer_centralizer_of_mem_normalizer hg
   have hTsyl : CFSG.QuasithinUnique.IsSylowTwoOf D.T (normalizer (E : Set G)) :=
-    uc22p22se_isSylowTwoOf D (uc22p22se_T_le_normalizer_proofE D)
+    uc22p22se_isSylowTwoOf D (PartTwo.TwelveTwentyFive.T_le_normalizer_proofE D)
   have hSsyl : CFSG.ABGLocalTools.IsSylowOf 2 (proofS D) (centralizer (E : Set G)) :=
     CFSG.ABGLocalTools.isSylowOf_iff.mpr (CFSG.Quasithin.B6.isSylowTwoOf_inf_normal hTsyl hKH hHK)
-  exact (uc22p22t_frattini_sup hKH hHK hSsyl).trans (sup_le hCE (inf_le_right.trans hS7))
+  exact (AGL81C.frattini_le_sup_normalizer hKH hHK hSsyl).trans (sup_le hCE (inf_le_right.trans hS7))
 
 theorem uc22p22se_V0_facts {D : Data G} {Ch : Choice2011 G} (c : Ctx21 D Ch) :
     VZ D.T (c.L0 ⊔ D.T) ≤

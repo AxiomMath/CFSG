@@ -70,7 +70,7 @@ lemma char_eq_of_iso
     {V W : FDRep k G} (e : V ≅ W) :
     ClassFun.character V = ClassFun.character W := by
   ext g
-  exact congrFun (FDRep.char_eq_of_iso e) g
+  exact congrFun (FDRep.char_iso e) g
 
 /--
 The trivial representation has constant character `1`.

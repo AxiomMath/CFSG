@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6InnerIsoTw
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.ConjOneProof
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -83,6 +85,6 @@ theorem e6InnerIsotropic_of_frame_of_scBase (hsc : ScBaseChange) (h : E6HeisFram
   obtain ⟨F⟩ := exists_e6HeisenbergFrame hK3 hK4 K₁ hroot E hEab hcardE hd hniso
   obtain ⟨R, hR1, hRp, hRfix⟩ := h K hK3 hK4 E hEab hcardE hd F
   exact hnorm ⟨R, hR1, hRp, fun x hx =>
-    mem_normalizer_of_map_conj_eq R x (hRfix _ ⟨x, hx, rfl⟩)⟩
+    mem_normalizer_of_map_conj R x (hRfix _ ⟨x, hx, rfl⟩)⟩
 
 end CFSG.LieType.SeitzGeneration.ExcHighThree

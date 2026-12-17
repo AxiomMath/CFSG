@@ -8,6 +8,7 @@ public import CFSG.LieType.Chevalley.CLSOddG2F4E8AllInvolutionFourGroup
 public import CFSG.LieType.Chevalley.CLSOddTrialityAllInvolutionFourGroup
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup
 public import CFSG.LieType.Ree.SuzukiReeOuterTwoPart
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -26,31 +27,6 @@ theorem fourFix_of_fixedSubgroup {K : Type} [Group K] [Finite K]
   obtain ⟨V, hV, hVel, hVc⟩ := h α hα
   exact Or.inl ⟨V, fun v hv => hV hv,
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 V).1 hVel, hVc⟩
-
-theorem statedClassical_of_lieModel {K : Type} [Group K] {t : StatedLieTag} {n p f : ℕ}
-    (hn : n ≠ 0) (h : LieModel K t n p f) : StatedClassicalModel K t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero hn h
-
-theorem chevalley_of_lieModel_g2 {K : Type} [Group K] {p f : ℕ} (h : LieModel K .G2 0 p f) :
-    ChevalleyExceptionalModel K .G2 p f :=
-  CFSG.Blueprint.LieModel.chevalleyExceptionalModel h (by decide)
-
-theorem chevalley_of_lieModel_trialityD4 {K : Type} [Group K] {p f : ℕ}
-    (h : LieModel K .trialityD4 0 p f) : ChevalleyExceptionalModel K .trialityD4 p f :=
-  CFSG.Blueprint.LieModel.chevalleyExceptionalModel h (by decide)
-
-theorem ree_of_lieModel {K : Type} [Group K] {f : ℕ} (h : LieModel K .twistedG2 0 3 f) :
-    ReeTitsModel K .twistedG2 3 f :=
-  (CFSG.Blueprint.LieModel.reeTitsModel h (by decide)).2
-
-theorem alternatingGroup_nonabelian {n : ℕ} (hn : 4 ≤ n) :
-    ∃ a b : alternatingGroup (Fin n), a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have hc : IsMulCommutative (alternatingGroup (Fin n)) := ⟨⟨fun a b => hcon a b⟩⟩
-  have h3 := alternatingGroup.isMulCommutative_iff_card_le_three.1 hc
-  rw [Nat.card_eq_fintype_card, Fintype.card_fin] at h3
-  omega
 
 end FamLieAux
 
@@ -77,49 +53,49 @@ theorem famLie_psl3 : FamLie .PSL 3 := by
   intro K _ _ _ _ p f _ hp2 h
   exact fourFix_of_fixedSubgroup fun α hα =>
     odd_higher_linear_all_involution_fixed_four_group
-      K hp2 (by norm_num) (statedClassical_of_lieModel (by norm_num) h) α hα
+      K hp2 (by norm_num) (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h) α hα
 
 theorem famLie_psl4 : FamLie .PSL 4 := by
   intro K _ _ _ _ p f _ hp2 h
   exact fourFix_of_fixedSubgroup fun α hα =>
     odd_higher_linear_all_involution_fixed_four_group
-      K hp2 (by norm_num) (statedClassical_of_lieModel (by norm_num) h) α hα
+      K hp2 (by norm_num) (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h) α hα
 
 theorem famLie_psl5 : FamLie .PSL 5 := by
   intro K _ _ _ _ p f _ hp2 h
   exact fourFix_of_fixedSubgroup fun α hα =>
     odd_higher_linear_all_involution_fixed_four_group
-      K hp2 (by norm_num) (statedClassical_of_lieModel (by norm_num) h) α hα
+      K hp2 (by norm_num) (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h) α hα
 
 theorem famLie_psu3 : FamLie .PSU 3 := by
   intro K _ _ _ _ p f _ hp2 h
   exact fourFix_of_fixedSubgroup fun α hα =>
     CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.odd_unitary_all_involution_fixed_four_group
-      K hp2 (statedClassical_of_lieModel (by norm_num) h) α hα
+      K hp2 (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h) α hα
 
 theorem famLie_psu4 : FamLie .PSU 4 := by
   intro K _ _ _ _ p f _ hp2 h
   exact fourFix_of_fixedSubgroup fun α hα =>
     CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.odd_unitary_all_involution_fixed_four_group
-      K hp2 (statedClassical_of_lieModel (by norm_num) h) α hα
+      K hp2 (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h) α hα
 
 theorem famLie_psu5 : FamLie .PSU 5 := by
   intro K _ _ _ _ p f _ hp2 h
   exact fourFix_of_fixedSubgroup fun α hα =>
     CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.odd_unitary_all_involution_fixed_four_group
-      K hp2 (statedClassical_of_lieModel (by norm_num) h) α hα
+      K hp2 (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h) α hα
 
 theorem famLie_psp2 : FamLie .PSp 2 := by
   intro K _ _ _ _ p f _ hp2 h
   exact fourFix_of_fixedSubgroup fun α hα =>
     CFSG.LocalAnalysis.ComponentInitial.OddSymplectic.odd_symplectic_all_involution_fixed_four_group
-      K hp2 (statedClassical_of_lieModel (by norm_num) h) α hα
+      K hp2 (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h) α hα
 
 theorem famLie_g2 :
     FamLie .G2 0 := by
   intro K _ _ hsimple hnab p f hp hp2 h
   have := hsimple
-  have hS := chevalley_of_lieModel_g2 h
+  have hS := GLS.IVK.chevalleyExceptionalModel_of_lieModel_G2 h
   exact fourFix_of_fixedSubgroup fun α hα =>
     CFSG.LieType.Chevalley.odd_G2_F4_E8_all_involution_fixed_four_group K hnab .G2 (Or.inl rfl)
       hp hp2 hS.1.2.1 hS α hα
@@ -139,7 +115,7 @@ theorem famRee :
   have := hsimple
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine FourFix.of_inner hnab fun α hα => ?_
-  have hout := (CFSG.LieType.Ree.SuzukiReeOuterTwoPart.small_Ree_case (ree_of_lieModel h)).1
+  have hout := (CFSG.LieType.Ree.SuzukiReeOuterTwoPart.small_Ree_case (Generic.BProg.B1.reeTitsModel_of_lieModel_twistedG2 h)).1
   have : Finite (MulAut K) := MulEquiv.finite_left
   have hpos : 0 < Nat.card (Outer K) := Nat.card_pos
   have hodd : ¬ 2 ∣ Nat.card (Outer K) := by

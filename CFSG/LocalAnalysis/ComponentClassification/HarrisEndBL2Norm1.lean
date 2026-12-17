@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL2Aut
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL2Dih
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -58,10 +60,10 @@ theorem zBar_mem_layer (hc : L2Ctx hs W) :
   hs.KBar_le_layer ⟨⟨z, hc.z_mem_M⟩, hs.lemma45.z_mem.2, rfl⟩
 
 theorem z_mem_W (hc : L2Ctx hs W) : z ∈ W :=
-  hc.T_le (mem_sup_left (mem_sup_right hs.setup.z_mem))
+  hc.T_le (Subgroup.mem_sup_left (Subgroup.mem_sup_right hs.setup.z_mem))
 
 theorem t_mem_W (hc : L2Ctx hs W) : t ∈ W :=
-  hc.T_le (mem_sup_left (mem_sup_left (mem_zpowers t)))
+  hc.T_le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
 
 theorem conjOn_zBar_ne_one (hc : L2Ctx hs W) :
     conjOn (layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)))
@@ -125,7 +127,7 @@ theorem _root_.CFSG.ComponentClassification.HarrisLit.EndB.mem_centralizer_cases
     exact ⟨y, hy, c, hc', rfl⟩
   obtain ⟨y, hy, c, hcZ, hτyc⟩ := hdecomp τ hτ
   have hyv : y = v₀ := by
-    rcases eq_one_or_eq_of_mem_zpowers_two hv₀2 hy with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hv₀2 hy with h | h
     · exfalso
       rw [h, one_mul] at hτyc
       exact hτR (hτyc ▸ hcZ.1)
@@ -138,7 +140,7 @@ theorem _root_.CFSG.ComponentClassification.HarrisLit.EndB.mem_centralizer_cases
     rcases hZcases c hcZ with h' | h'
     · rw [h', mul_one, mul_one]
     · rw [h', hζ2, mul_one]
-  rcases eq_one_or_eq_of_mem_zpowers_two hv₀2 hy' with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hv₀2 hy' with h | h
   · rw [h, one_mul]
     rcases hZcases c' hc'Z with h' | h'
     · exact Or.inl h'

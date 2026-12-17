@@ -1,17 +1,14 @@
 module
 
 public import CFSG.Certificates.Kernel.ONOut.RowsSound
+import CFSG.Init.Control.Id
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
 namespace CFSG.KS.ONOut.InvV
 
 open CFSG.F3.Native CFSG.Sporadic.ON.Native CFSG.KS.ONOut Matrix
-
-theorem ite_pure_yield {β : Type} (c : Prop) [Decidable c] (a b : β) :
-    (if c then (pure (ForInStep.yield a) : Id (ForInStep β)) else pure (ForInStep.yield b)) =
-      pure (ForInStep.yield (if c then a else b)) := by
-  split <;> rfl
 
 @[expose] def pivStep (d c : ℕ) (A : Array V) (piv r : ℕ) : ℕ :=
   if (piv == d && A[r]!.get c != 0) = true then r else piv
@@ -508,12 +505,6 @@ theorem loop_aug {d : ℕ} {Xm : Matrix (Fin d) (Fin d) (ZMod 3)} :
     rw [List.range'_succ, List.foldl_cons, show s + (m + 1) = s + 1 + m by omega]
     exact ih (s + 1) _ (by omega) (gj_aug h (by omega))
 
-theorem testBit_one_shl (i j : ℕ) : (1 <<< i).testBit j = decide (j = i) := by
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow]
-  by_cases h : j = i
-  · simp [h]
-  · simp [h, Ne.symm h]
-
 theorem aug_get {d : ℕ} (X : Array V) {i : ℕ} (hi : i < d) :
     (augF d X)[i]! = (⟨X[i]!.p ||| (1 <<< (d + i)), X[i]!.m⟩ : V) := by
   unfold augF
@@ -529,13 +520,13 @@ theorem aug_base {d : ℕ} {X : Array V} (hX : canonM d X = true)
     · rw [aug_get X hi]
       obtain ⟨hw, hb⟩ := hXr i
       refine ⟨V.wf_of_bits fun j => ?_, fun j hj => ?_⟩
-      · simp only [Nat.testBit_or, testBit_one_shl]
+      · simp only [Nat.testBit_or, pow_testBit]
         by_cases hj : j = d + i
         · rw [(hb j (by omega)).2]
           simp
         · simp only [hj, decide_false, Bool.or_false]
           exact V.not_both hw j
-      · simp only [Nat.testBit_or, testBit_one_shl, (hb j (by omega)).1, (hb j (by omega)).2]
+      · simp only [Nat.testBit_or, pow_testBit, (hb j (by omega)).1, (hb j (by omega)).2]
         simp only [Bool.false_or, decide_eq_false_iff_not, and_true]
         omega
     · unfold augF
@@ -545,14 +536,14 @@ theorem aug_base {d : ℕ} {X : Array V} (hX : canonM d X = true)
     ext i j
     simp only [Lm, Matrix.of_apply, toMat_apply]
     rw [aug_get X i.isLt, V.val_eq_bitVal, V.val_eq_bitVal]
-    simp only [Nat.testBit_or, testBit_one_shl]
+    simp only [Nat.testBit_or, pow_testBit]
     rw [decide_eq_false (by omega : ¬ j.val = d + i.val), Bool.or_false]
   have hR : Rm d (augF d X) = 1 := by
     ext i j
     simp only [Rm, Matrix.of_apply, Matrix.one_apply]
     rw [aug_get X i.isLt, V.val_eq_bitVal]
     obtain ⟨-, hb⟩ := hXr i.val
-    simp only [Nat.testBit_or, testBit_one_shl, (hb (d + j.val) (by omega)).1,
+    simp only [Nat.testBit_or, pow_testBit, (hb (d + j.val) (by omega)).1,
       (hb (d + j.val) (by omega)).2, Bool.false_or]
     by_cases hij : i = j
     · subst hij

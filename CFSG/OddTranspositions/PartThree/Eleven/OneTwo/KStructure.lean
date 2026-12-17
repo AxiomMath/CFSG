@@ -40,7 +40,7 @@ private theorem kbar_rad_eq_bot {hC : HypothesisC D} {r : Fin 3 → Halpha D hC.
     (hN : N.Normal) (hNs : Group.IsSolvable N) : N = ⊥ := by
   have hle : N ≤ CFSG.solvableRadical (localGroup D (frameE hC r) ⧸
       CFSG.solvableRadical (localGroup D (frameE hC r))) :=
-    CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical hN hNs
+    Bridge.le_solvableRadical' hN hNs
   rw [CFSG.SignalizerFunctorTheorem.Nonsolvable.solvableRadical_quotient] at hle
   exact eq_bot_iff.mpr hle
 

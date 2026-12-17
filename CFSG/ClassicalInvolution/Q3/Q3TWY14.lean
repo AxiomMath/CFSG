@@ -38,7 +38,7 @@ theorem exists_spin_pair3_gen_Q (hQ : Q.Nondegenerate) {m : ℕ} (hm : 4 ≤ m) 
       R₁ = ((rootSL2 F₀ 1 2 (by omega) (by omega) (by omega) true false).map
         (MulAut.conj x).toMonoidHom) := by
   classical
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have : Invertible (2 : 𝔽₃) := invertibleOfNonzero h2
   let L : ℕ → Subgroup (V ≃ₗ[𝔽₃] V) := fun a => (if a = 0 then R₀ else R₁).map (spinAction Q)
@@ -101,54 +101,6 @@ section Group
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {x : G} {tY : StatedLieTag}
   {nY : ℕ} {N : Subgroup G}
-
-theorem conjSub_eq3 (cx : TCtx3 tY nY Ω N x) {L : Subgroup G}
-    {R : Subgroup (modelUniv tY nY 3 1 Nat.prime_three).K}
-    (hR : R ∈ fundamentalSubgroups tY (modelUniv tY nY 3 1 Nat.prime_three).D)
-    (hLR : locImg Ω x L = R.map cx.d.ψ) {w : G} (hwx : w ∈ locLayer Ω x)
-    {r : (modelUniv tY nY 3 1 Nat.prime_three).K} (hr : cx.d.ψ r = locElt Ω x w hwx)
-    (hN : conjSub w L = L) : conjSub r R = R := by
-  refine eq_of_map_eq_of_pow3 cx.d.ψ cx.d.ker_le cx.ker_cop ((cx.hY.pow3 R hR).conjSub r)
-    (cx.hY.pow3 R hR) ?_
-  have h1 := locImg_conjSub_layer (Ω := Ω) (x := x) L ⟨w, hwx⟩
-  rw [hN, hLR] at h1
-  have h2 : (conjSub r R).map cx.d.ψ =
-      (R.map cx.d.ψ).map (MulAut.conj (locMk Ω x ⟨w, hwx⟩)).toMonoidHom := by
-    show (R.map (MulAut.conj r).toMonoidHom).map cx.d.ψ = _
-    rw [Subgroup.map_map, Subgroup.map_map]
-    congr 1
-    ext y
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul,
-      map_inv]
-    rw [show locMk Ω x ⟨w, hwx⟩ = locElt Ω x w hwx from rfl, ← hr]
-  rw [h2, ← h1]
-
-theorem modelAdj_of_adj3 (cx : TCtx3 tY nY Ω N x) {L L' : Subgroup G}
-    (hL : L ∈ centralizingMembers Ω {x}) (hL' : L' ∈ centralizingMembers Ω {x})
-    {R R' : Subgroup (modelUniv tY nY 3 1 Nat.prime_three).K}
-    (hR : R ∈ fundamentalSubgroups tY (modelUniv tY nY 3 1 Nat.prime_three).D)
-    (hR' : R' ∈ fundamentalSubgroups tY (modelUniv tY nY 3 1 Nat.prime_three).D)
-    (hLR : locImg Ω x L = R.map cx.d.ψ) (hLR' : locImg Ω x L' = R'.map cx.d.ψ) {w w' : G}
-    (hw : IsClassicalMember3 L w) (hw' : IsClassicalMember3 L' w') (hne : L ≠ L')
-    (hnc : ¬ Commutes L L') (hc : Commute w w') (hN : conjSub w' L = L) :
-    ModelAdj (Subgroup.center (modelUniv tY nY 3 1 Nat.prime_three).K) R R' := by
-  obtain ⟨r, hr, hψr⟩ := exists_involution_of_fund3 cx hL hR hLR hw
-  obtain ⟨r', hr', hψr'⟩ := exists_involution_of_fund3 cx hL' hR' hLR' hw'
-  have hcen : ⁅r, r'⁆ ∈ Subgroup.center (modelUniv tY nY 3 1 Nat.prime_three).K := by
-    refine cx.d.ker_le ?_
-    have hcomm : cx.d.ψ r * cx.d.ψ r' = cx.d.ψ r' * cx.d.ψ r := by
-      rw [hψr, hψr', locElt_mul, locElt_mul]
-      congr 1
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr hcomm
-  refine ⟨fun h => hne (cx.eq_of_locImg_eq hL hL' (by rw [hLR, hLR', h])), ?_, r, r', hr, hr',
-    hcen, ?_⟩
-  · intro h
-    exact hnc ((cx.commutes_iff_fund hL hL' hR hLR hLR').mpr h)
-  · intro y hy
-    have h := conjSub_eq3 cx hR hLR (le_centralizingLayer hL' hw'.mem) hψr' hN
-    rw [← h]
-    exact ⟨y, hy, rfl⟩
 
 end Group
 

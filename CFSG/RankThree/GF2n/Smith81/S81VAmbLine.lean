@@ -12,15 +12,6 @@ open CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary CFSG.RankThree.
 variable {F : Type} [Field F] [CharP F 2] {σ : F ≃+* F} {a b : Fin 3 → Fin 6 → F}
 
 omit [CharP F 2] in
-private theorem gu1a_herm_ba (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) (i j : Fin 3) :
-    herm σ (b i) (a j) = if i = j then 1 else 0 := by
-  rw [herm_conj σ hσ (a j) (b i), hf.ab j i]
-  by_cases h : i = j
-  · subst h
-    simp
-  · simp [h, Ne.symm h]
-
-omit [CharP F 2] in
 private theorem gu1a_expand (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) (v : Fin 6 → F) :
     v = herm σ (b 0) v • a 0 + herm σ (b 1) v • a 1 + herm σ (b 2) v • a 2 +
       (herm σ (a 0) v • b 0 + herm σ (a 1) v • b 1 + herm σ (a 2) v • b 2) := by
@@ -34,7 +25,7 @@ omit [CharP F 2] in
 private theorem gu1a_herm_w (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) (t : F) :
     herm σ (b 0 + t • a 0) (b 0 + t • a 0) = σ t + t := by
   simp [herm_add_left, herm_add_right, herm_smul_left, herm_smul_right, hf.bb, hf.aa,
-    gu1a_herm_ba hσ hf, hf.ab]
+    frameBA hσ hf, hf.ab]
 
 omit [CharP F 2] in
 private theorem gu1a_span_iso {X : Set (Fin 6 → F)} (hX : ∀ x ∈ X, ∀ y ∈ X, herm σ x y = 0) :
@@ -60,7 +51,7 @@ private theorem gu1a_iso {t : F} (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
   rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;>
     simp [herm_add_left, herm_add_right, herm_smul_left, herm_smul_right, hf.aa, hf.bb, hf.ab,
-      gu1a_herm_ba hσ hf, ht, CharTwo.add_self_eq_zero]
+      frameBA hσ hf, ht, CharTwo.add_self_eq_zero]
 
 omit [CharP F 2] in
 private theorem gu1a_alg {v : Fin 6 → F} {α₀ α₁ α₂ β : F}
@@ -85,10 +76,10 @@ private theorem gu1a_pt (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) {t : F}
     rw [h0, zero_smul, zero_add] at hg'
     have h1 : g 1 = 0 := by
       have h := congrArg (herm σ (b 1)) hg'
-      simpa [herm_add_right, herm_smul_right, gu1a_herm_ba hσ hf] using h
+      simpa [herm_add_right, herm_smul_right, frameBA hσ hf] using h
     have h2 : g 2 = 0 := by
       have h := congrArg (herm σ (b 2)) hg'
-      simpa [herm_add_right, herm_smul_right, gu1a_herm_ba hσ hf] using h
+      simpa [herm_add_right, herm_smul_right, frameBA hσ hf] using h
     intro i
     fin_cases i
     · exact h0
@@ -142,7 +133,7 @@ theorem line_through_H₀ (hσ : ∀ c, σ (σ c) = c) (hf : Frame σ a b) {z : 
       rw [finrank_span_eq_card hli, Fintype.card_fin]
     exact Submodule.eq_of_le_of_finrank_eq hzW (hz.2.trans hWa3.symm)
   · right
-    obtain ⟨v, hvz, hvW⟩ := IsConcreteLE.not_le_iff_exists.1 hzW
+    obtain ⟨v, hvz, hvW⟩ := not_le_iff_exists_mem_notMem.1 hzW
     have hv1 : herm σ (a 1) v = 0 := hz.1 _ ha1 _ hvz
     have hv2 : herm σ (a 2) v = 0 := hz.1 _ ha2 _ hvz
     have hβ : herm σ (a 0) v ≠ 0 := by

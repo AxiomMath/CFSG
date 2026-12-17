@@ -1,9 +1,9 @@
 module
 
-public import CFSG.Quasithin.AppendixH.Common.InducedAut
 public import CFSG.Quasithin.AppendixH.Common.OctadAltHom
 public import CFSG.Quasithin.AppendixH.H16.OctadQuad
 public import CFSG.Quasithin.AppendixH.H16.OmegaPlus6
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -43,7 +43,7 @@ theorem octBeta_octRho_eq_one_iff (γ : ↥(octStab octad0)) (x : W11) :
 
 theorem exists_octPhi : ∃ Φ : ↥(octStab octad0) →* MulAut (Wn 6),
     ∀ (γ : ↥(octStab octad0)) (x : W11), Φ γ (octBeta x) = octBeta (octRho γ x) :=
-  exists_hom_induced octBeta octBeta_surjective octRho octBeta_octRho_eq_one_iff
+  exists_act_quot octBeta octBeta_surjective octRho octBeta_octRho_eq_one_iff
 
 @[expose] noncomputable def octPhi : ↥(octStab octad0) →* MulAut (Wn 6) :=
   Classical.choose exists_octPhi

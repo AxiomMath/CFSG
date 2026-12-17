@@ -4,6 +4,7 @@ public import CFSG.Monster.Visible.SignCompat.Labels
 import Mathlib.Tactic.ReduceModChar
 public import CFSG.Monster.Griess.TrialityMatrix
 public import CFSG.Monster.Visible.Action
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -18,20 +19,6 @@ open scoped symmDiff
 
 namespace SignCompat
 
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
-
-private theorem sgn_one' : sgn 1 = -1 := rfl
-
-theorem mk_zero_zero_smul' (s : ℚ) (N : SpaceW) :
-    ((0 : symMat), (0 : SpaceX), s • N) = s • ((0 : symMat), (0 : SpaceX), N) := by
-  rw [Prod.smul_mk, Prod.smul_mk, smul_zero, smul_zero]
-
-theorem mk_zero_X_smul (s : ℚ) (x : SpaceX) :
-    ((0 : symMat), s • x, (0 : SpaceW)) = s • ((0 : symMat), x, (0 : SpaceW)) := by
-  rw [Prod.smul_mk, Prod.smul_mk, smul_zero, smul_zero]
-
 theorem mk_zero_X_neg (x : SpaceX) :
     ((0 : symMat), -x, (0 : SpaceW)) = -((0 : symMat), x, (0 : SpaceW)) := by
   rw [Prod.neg_mk, Prod.neg_mk, neg_zero, neg_zero]
@@ -43,10 +30,6 @@ theorem mk_A_smul (s : ℚ) (A : symMat) :
 theorem tensor_smul_smul (x y : ℚ) (q : SpinIdx → ℚ) (v : Fin 24 → ℚ) :
     tensor (x • q) (y • v) = (x * y) • tensor q v := by
   rw [tensor, tensor, smul_vecMulVec, vecMulVec_smul, smul_smul]
-
-theorem tensor_smul_left (x : ℚ) (q : SpinIdx → ℚ) (v : Fin 24 → ℚ) :
-    tensor (x • q) v = x • tensor q v := by
-  rw [tensor, tensor, smul_vecMulVec]
 
 theorem thetaA_gmat_basisA (a : C) (i j : Fin 24) :
     thetaA (gmat a) (basisA s(i, j)) =
@@ -101,18 +84,6 @@ theorem case_diag (i : Fin 24) :
     theta (signLiftPair e) (tauB (tbasis (.inl i))) = tauB (rhoEquiv (XQ e) (tbasis (.inl i))) := by
   rw [tauB_diag, theta_sign_diag, rho_diag, tauB_diag]
 
-theorem tbasis_pair_one_eq (p : LtPair) :
-    tbasis (.inr (.inl (p, 1))) =
-      ((0 : symMat), Xlift (rMinus p.1.1 p.1.2), (0 : SpaceW)) -
-        ((0 : symMat), Xlift (rPlus p.1.1 p.1.2), (0 : SpaceW)) := by
-  rw [tbasis_pair_one, Prod.mk_sub_mk, Prod.mk_sub_mk, sub_zero, sub_zero]
-
-theorem tbasis_pair_two_eq (p : LtPair) :
-    tbasis (.inr (.inl (p, 2))) =
-      ((0 : symMat), Xlift (rMinus p.1.1 p.1.2), (0 : SpaceW)) +
-        ((0 : symMat), Xlift (rPlus p.1.1 p.1.2), (0 : SpaceW)) := by
-  rw [tbasis_pair_two, Prod.mk_add_mk, Prod.mk_add_mk, add_zero, add_zero]
-
 theorem rho_rMinus (i j : Fin 24) :
     rhoEquiv (XQ e) ((0 : symMat), Xlift (rMinus i j), (0 : SpaceW)) =
       sgn (pair e.code (deltaPair i j)) • ((0 : symMat), Xlift (rMinus i j), (0 : SpaceW)) := by
@@ -145,7 +116,7 @@ theorem theta_sign_pair_two (p : LtPair) :
   rcases zmod2_cases (pair e.code (deltaPair p.1.1 p.1.2)) with h | h
   · rw [Xlift_conjYQ_rMinus_of_zero e h, Xlift_conjYQ_rPlus_of_zero e h, h, sgn_zero, one_smul]
   · rw [Xlift_conjYQ_rMinus_of_one e h, Xlift_conjYQ_rPlus_of_one e h, mk_zero_X_neg,
-      mk_zero_X_neg, h, sgn_one']
+      mk_zero_X_neg, h, Spin.sgn_one']
     exact (neg_add_rev _ _).symm.trans (neg_one_smul ℚ _).symm
 
 theorem rho_pair_zero (p : LtPair) :
@@ -183,8 +154,8 @@ theorem theta_sign_odd_one (c : C₀) (i : Fin 24) :
     theta (signLiftPair e) (tbasis (.inr (.inr (.inl (c, i, 1))))) =
       sgn (K (e.code : Fin 24 → ZMod 2) ((c : C) : Fin 24 → ZMod 2) +
         (e.code : Fin 24 → ZMod 2) i) • tbasis (.inr (.inr (.inl (c, i, 1)))) := by
-  rw [tbasis_odd_one, mk_zero_zero_smul', map_smul, theta_sign_W, E_one_vecMul_Ymat,
-    single_vecMul_gmat, tensor_smul_smul, mk_zero_zero_smul', smul_smul, smul_smul]
+  rw [tbasis_odd_one, Generated.OddCocode.mk_zero_zero_smul, map_smul, theta_sign_W, E_one_vecMul_Ymat,
+    single_vecMul_gmat, tensor_smul_smul, Generated.OddCocode.mk_zero_zero_smul, smul_smul, smul_smul]
   congr 1
   rw [sgn_add]
   ring
@@ -194,9 +165,9 @@ theorem theta_sign_odd_two (c : C₀) (i : Fin 24) :
       sgn (P ((c : C) : Fin 24 → ZMod 2) + e.sign + θ (c : C) e.code +
         (e.code : Fin 24 → ZMod 2) i + P ((shift e.code c : C) : Fin 24 → ZMod 2)) •
         tbasis (.inr (.inr (.inl (shift e.code c, i, 2)))) := by
-  rw [tbasis_odd_two, mk_zero_zero_smul', map_smul, theta_sign_W, E_zero_vecMul_Ymat,
-    single_vecMul_gmat, tensor_smul_smul, mk_zero_zero_smul', smul_smul, tbasis_odd_two,
-    mk_zero_zero_smul', smul_smul]
+  rw [tbasis_odd_two, Generated.OddCocode.mk_zero_zero_smul, map_smul, theta_sign_W, E_zero_vecMul_Ymat,
+    single_vecMul_gmat, tensor_smul_smul, Generated.OddCocode.mk_zero_zero_smul, smul_smul, tbasis_odd_two,
+    Generated.OddCocode.mk_zero_zero_smul, smul_smul]
   congr 1
   have h := sgn_mul_self (P ((shift e.code c : C) : Fin 24 → ZMod 2))
   simp only [sgn_add]
@@ -216,8 +187,8 @@ theorem rho_odd_one (c : C₀) (i : Fin 24) :
       sgn (((c : C) : Fin 24 → ZMod 2) i + (e.sign + P (e.code : Fin 24 → ZMod 2) +
         θ e.code (c : C) + μ₀ e.code) + ((shift e.code c : C) : Fin 24 → ZMod 2) i) •
         tbasis (.inr (.inr (.inl (shift e.code c, i, 1)))) := by
-  rw [tbasis_odd_one, mk_zero_zero_smul', map_smul, rho_W, E_vecMul_Xmat, tensor_smul_left,
-    mk_zero_zero_smul', smul_smul, tbasis_odd_one, mk_zero_zero_smul', smul_smul]
+  rw [tbasis_odd_one, Generated.OddCocode.mk_zero_zero_smul, map_smul, rho_W, E_vecMul_Xmat, B.Rep4371.tensor_smul_left,
+    Generated.OddCocode.mk_zero_zero_smul, smul_smul, tbasis_odd_one, Generated.OddCocode.mk_zero_zero_smul, smul_smul]
   congr 1
   have h := sgn_mul_self (((shift e.code c : C) : Fin 24 → ZMod 2) i)
   simp only [sgn_add, one_mul]
@@ -229,8 +200,8 @@ theorem rho_odd_two (c : C₀) (i : Fin 24) :
       sgn (P ((c : C) : Fin 24 → ZMod 2) + (e.sign + P (e.code : Fin 24 → ZMod 2) +
         θ e.code (c : C)) + P ((shift e.code c : C) : Fin 24 → ZMod 2)) •
         tbasis (.inr (.inr (.inl (shift e.code c, i, 2)))) := by
-  rw [tbasis_odd_two, mk_zero_zero_smul', map_smul, rho_W, E_vecMul_Xmat, tensor_smul_left,
-    mk_zero_zero_smul', smul_smul, tbasis_odd_two, mk_zero_zero_smul', smul_smul]
+  rw [tbasis_odd_two, Generated.OddCocode.mk_zero_zero_smul, map_smul, rho_W, E_vecMul_Xmat, B.Rep4371.tensor_smul_left,
+    Generated.OddCocode.mk_zero_zero_smul, smul_smul, tbasis_odd_two, Generated.OddCocode.mk_zero_zero_smul, smul_smul]
   congr 1
   have h := sgn_mul_self (P ((shift e.code c : C) : Fin 24 → ZMod 2))
   simp only [sgn_add, zero_mul, add_zero]
@@ -263,7 +234,7 @@ theorem case_odd (c : C₀) (i : Fin 24) (k : Fin 3) :
 theorem quadForm_octCls (a : C) (d : OctadWord) :
     Octad.quadForm (octSupp d) (octCls a d) =
       K (a : Fin 24 → ZMod 2) ((d : C) : Fin 24 → ZMod 2) := by
-  rw [octCls, Octad.quadForm_cls (four_dvd_card_octSupp d) (octMeet_subset a d)
+  rw [octCls, Octad.quadForm_cls (OctadInv.four_dvd_card_octSupp d) (octMeet_subset a d)
     (even_card_octMeet a d), K_eq_card_octMeet]
 
 theorem polar_octCls (a : C) (d : OctadWord) (v : Octad.EvenQuot (octSupp d)) :
@@ -271,7 +242,7 @@ theorem polar_octCls (a : C) (d : OctadWord) (v : Octad.EvenQuot (octSupp d)) :
       (a : Fin 24 → ZMod 2) ⬝ᵥ Octad.ind (octRep d v) := by
   obtain ⟨h1, h2, h3⟩ := octRep_spec d v
   conv_lhs => rw [← h3]
-  rw [octCls, Octad.polarBilin_quadForm_cls (four_dvd_card_octSupp d) h1 h2 (octMeet_subset a d)
+  rw [octCls, Octad.polarBilin_quadForm_cls (OctadInv.four_dvd_card_octSupp d) h1 h2 (octMeet_subset a d)
     (even_card_octMeet a d), dotProduct_ind a d h1]
 
 theorem tbasis_oct' (d : OctadWord) (v : Octad.EvenQuot (octSupp d)) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Octad.EvenSubset
 public import CFSG.Monster.Griess.Short
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,13 +13,8 @@ namespace CFSG.Monster.Griess
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
 
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
 theorem XQ_mul_DQ (e : Parker) (δ : Cocode) :
     XQ e * DQ δ = spinEquiv ⟨e.sign, e.code, thetaD e.code + δ⟩ := Subtype.ext (XU_mul_DU e δ)
-
-theorem coordOf_spinEquiv (x : SpinCoord) : coordOf (spinEquiv x) = (x.a, x.δ) :=
-  congrArg (fun y : SpinCoord => (y.a, y.δ)) (spinEquiv.symm_apply_apply x)
 
 theorem centralCoord_spinEquiv (x : SpinCoord) : centralCoord (spinEquiv x) = x.s :=
   congrArg SpinCoord.s (spinEquiv.symm_apply_apply x)
@@ -36,19 +32,8 @@ theorem classOf_eq_cls {u : Fin 24 → ℤ} (hu : u ∈ codeLattice C) : classOf
   unfold classOf
   exact dite_eq_left hu
 
-theorem cls_eq_of_eq_add {x u w : Fin 24 → ℤ} (hx : x ∈ codeLattice C) (hu : u ∈ codeLattice C)
-    (hw : w ∈ codeLattice C) (h : x = u + (2 : ℤ) • w) : cls x hx = cls u hu := by
-  have h2 : (2 : ℤ) • w ∈ codeLattice C := (codeLatticeSubgroup allOnes_mem_C).zsmul_mem hw 2
-  rw [cls_congr hx h, ← cls_add hu h2, cls_two_smul hw h2, add_zero]
-
-theorem mem_L_sub {u v : Fin 24 → ℤ} (hu : u ∈ codeLattice C) (hv : v ∈ codeLattice C) :
-    u - v ∈ codeLattice C := (codeLatticeSubgroup allOnes_mem_C).sub_mem hu hv
-
 theorem mem_L_add {u v : Fin 24 → ℤ} (hu : u ∈ codeLattice C) (hv : v ∈ codeLattice C) :
     u + v ∈ codeLattice C := (codeLatticeSubgroup allOnes_mem_C).add_mem hu hv
-
-theorem mem_L_zsmul {u : Fin 24 → ℤ} (hu : u ∈ codeLattice C) (n : ℤ) :
-    n • u ∈ codeLattice C := (codeLatticeSubgroup allOnes_mem_C).zsmul_mem hu n
 
 @[expose] def lamI (i : Fin 24) : Fin 24 → ℤ :=
   fun k => 1 - 4 * (Pi.single i (1 : ℤ) : Fin 24 → ℤ) k
@@ -76,19 +61,10 @@ theorem twoLift_mem {d : Fin 24 → ZMod 2} (hd : d ∈ C) : twoLift d ∈ codeL
 @[expose] def vOct (d : Fin 24 → ZMod 2) (δ : Finset (Fin 24)) : Fin 24 → ℤ :=
   (2 : ℤ) • liftℤ d - (4 : ℤ) • liftℤ (Octad.ind δ)
 
-theorem K_Ω_right {x : Fin 24 → ZMod 2} (hx : x ∈ C) : K x Ω = 0 := by
-  have h : x * Ω = x := by
-    funext i
-    simp [Ω]
-  rw [K_eq, h]
-  obtain ⟨m, hm⟩ := four_dvd_wt hx
-  rw [hm, show 4 * m / 2 = 2 * m by omega, Nat.cast_mul, Nat.cast_ofNat,
-    show (2 : ZMod 2) = 0 from rfl, zero_mul]
-
 theorem P_add_smul_Ω {x : Fin 24 → ZMod 2} (hx : x ∈ C) (m : ZMod 2) : P (x + m • Ω) = P x := by
   rcases zmod2_cases m with rfl | rfl
   · rw [zero_smul, add_zero]
-  · rw [one_smul, P_add hx Ω_mem_C, P_Ω, K_Ω_right hx, add_zero, add_zero]
+  · rw [one_smul, P_add hx Ω_mem_C, P_Ω, Visible.SignCompat.K_Ω_right' hx, add_zero, add_zero]
 
 @[expose] def deltaPair (i j : Fin 24) : Cocode :=
   Submodule.Quotient.mk (Pi.single i 1 + Pi.single j 1)
@@ -300,21 +276,6 @@ theorem lamCode_aOct_add {d : C} (hP : P (d : Fin 24 → ZMod 2) = 0) {δ : Fins
   rw [hs']
   linarith
 
-theorem fam₁Param_ne_zero_iff' {p : (Fin 24 × Fin 24) × (Bool × Bool)} (hp : p.1.1 < p.1.2)
-    (k : Fin 24) : fam₁Param p k ≠ 0 ↔ k = p.1.1 ∨ k = p.1.2 := by
-  have hne : p.1.1 ≠ p.1.2 := ne_of_lt hp
-  have h1 := sgn_ne_zero p.2.1
-  have h2 := sgn_ne_zero p.2.2
-  by_cases hk1 : k = p.1.1
-  · subst hk1
-    simp only [fam₁Param, ite_true, hne, ite_false, add_zero, true_or, iff_true]
-    exact mul_ne_zero (by norm_num) h1
-  · by_cases hk2 : k = p.1.2
-    · subst hk2
-      simp only [fam₁Param, hk1, ite_false, ite_true, zero_add, or_true, iff_true]
-      exact mul_ne_zero (by norm_num) h2
-    · simp [fam₁Param, hk1, hk2]
-
 theorem fam₁Param_mem {p : (Fin 24 × Fin 24) × (Bool × Bool)} (hp : p.1.1 < p.1.2) :
     fam₁Param p ∈ minFamily₁ := by
   refine ⟨?_, fun k hk => ?_⟩
@@ -322,10 +283,10 @@ theorem fam₁Param_mem {p : (Fin 24 × Fin 24) × (Bool × Bool)} (hp : p.1.1 <
       ext k
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
         Finset.mem_singleton]
-      exact fam₁Param_ne_zero_iff' hp k
+      exact Code.fam₁Param_ne_zero_iff hp k
     rw [this, Finset.card_pair (ne_of_lt hp)]
   · have hne : p.1.1 ≠ p.1.2 := ne_of_lt hp
-    rcases (fam₁Param_ne_zero_iff' hp k).1 hk with rfl | rfl
+    rcases (Code.fam₁Param_ne_zero_iff hp k).1 hk with rfl | rfl
     · simp only [fam₁Param, ite_true, hne, ite_false, add_zero, Code.sgn]
       split_ifs <;> norm_num
     · simp only [fam₁Param, Ne.symm hne, ite_false, ite_true, zero_add, Code.sgn]
@@ -491,3 +452,15 @@ theorem rOct_compl {d : C} (hw : hammingNorm (d : Fin 24 → ZMod 2) = 8) {δ : 
     (nOct_compl (by rw [card_supp, hw]) hδ he) (mk_ind_compl hδ)
 
 end CFSG.Monster.Griess
+
+end
+
+namespace CFSG.Monster.B.Rep4371
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Griess
+
+public theorem sum_vMinus01 (v : Fin 24 → ℤ) : ∑ i, vMinus 0 1 i * v i = 4 * v 0 - 4 * v 1 := by
+  simp [vMinus, eℤ, Pi.single_apply, sub_mul, Finset.sum_sub_distrib, ite_mul]
+
+end CFSG.Monster.B.Rep4371

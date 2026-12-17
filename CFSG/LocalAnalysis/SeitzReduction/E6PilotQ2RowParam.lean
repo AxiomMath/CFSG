@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotQ2Main
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2SwapParam
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddSplitSmall
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2RootSL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,9 +19,9 @@ open CFSG.LieType.Chevalley
 open CFSG.Quasithin (perfectCore perfectCore_le)
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.SeitzReduction.F4Pilot (centralizerPerfectCore OddSchurTrivial SwapComponentData
-  HasBLift oddCoreLift swapDiagHom swapDiagHom_injective range_swapDiagHom F4Work
-  oddCore_quotient_oddCore_eq_bot_of_finite map_subtype_map_conj)
+open CFSG.SeitzReduction.F4Pilot (centralizerPerfectCore OddSchurTrivial SwapComponentData HasBLift
+  oddCoreLift swapDiagHom swapDiagHom_injective range_swapDiagHom F4Work
+  oddCore_quotient_oddCore_eq_bot_of_finite)
 open CFSG.SeitzReduction.SeitzQ2 (SwapParam)
 
 section Kinds
@@ -55,8 +58,8 @@ variable {K : Type} [Field K]
 
 theorem oddSchurTrivial_a5Levi_two (hK : Nat.card K = 2) : OddSchurTrivial (a5Levi K) := by
   have hK' : Nat.card K = 2 ^ 1 := by rw [pow_one]; exact hK
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK'
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK'
+  have := finite_of_card_eq_two_pow hK'
+  have := charTwo_of_natCard_eq_two_pow hK'
   have hZ : center (Matrix.SpecialLinearGroup (Fin 6) K) = ⊥ :=
     eq_bot_iff.2 fun z hz => mem_bot.2
       (LinearPilot.eq_one_of_mem_center_specialLinearGroup_of_card_two hK hz)
@@ -85,8 +88,8 @@ theorem exists_swapDecomposition_nonsplit_E6_two {t : G} (hw : F4Work L K t 1)
       Kc ⊔ Kc.map (MulAut.conj t).toMonoidHom = centralizerPerfectCore X ∧
       centralizerPerfectCore X ⊓ centralizer ({t} : Set G) = D := by
   have hK2 : Nat.card K = 2 := by rw [hw.card_eq, pow_one]
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have htC := hw.mem_centralizer
   have htt : t * t = 1 := by rw [← sq, ← hw.orderOf_eq, pow_orderOf_eq_one]
   have hKt := hw.inf_eq
@@ -132,9 +135,9 @@ theorem exists_swapDecomposition_nonsplit_E6_two {t : G} (hw : F4Work L K t 1)
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZK.symm)
   let eD' : a5Levi K ≃* D.subgroupOf H := eD.trans (subgroupOfEquivOfLe hDH).symm
   have hD'q : CFSG.Open.IsQuasisimple (D.subgroupOf H) :=
-    F4Pilot.isQuasisimple_open_of_mulEquiv eD' isQuasisimple_open_a5Levi
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eD' isQuasisimple_open_a5Levi
   have hD'Z : center (D.subgroupOf H) = ⊥ :=
-    F4Pilot.center_eq_bot_congr eD' center_a5Levi_eq_bot
+    center_eq_bot_congr eD' center_a5Levi_eq_bot
   let eDb : D.subgroupOf H ≃* Db :=
     F4Pilot.mapMkEquivOfInfEqBot (oddCore H) (D.subgroupOf H)
       (F4Pilot.inf_oddCore_eq_bot hD'q hD'Z)
@@ -204,7 +207,7 @@ theorem exists_swapDecomposition_nonsplit_E6_two {t : G} (hw : F4Work L K t 1)
     exact ⟨hx.1, hdH' hx⟩
   have hKct : (Kh.map H.subtype).map (MulAut.conj t).toMonoidHom =
       (Kh.map (MulAut.conj t').toMonoidHom).map H.subtype :=
-    (map_subtype_map_conj Kh t').symm
+    (map_subtype_conj Kh t').symm
   have hc1 : (Kh.map H.subtype).map (MulAut.conj t).toMonoidHom ≤
       centralizer ((Kh.map H.subtype : Subgroup G) : Set G) := by
     rw [hKct]

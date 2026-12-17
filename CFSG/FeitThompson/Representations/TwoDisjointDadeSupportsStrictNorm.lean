@@ -13,13 +13,6 @@ open ComplexOrder
 
 variable {G : Type*} [Group G] [Fintype G]
 
-theorem sum_norm_sq_of_cfInner_self_eq_one {χ : G → ℂ} (hχ : cfInner χ χ = 1) :
-    ∑ g : G, ‖χ g‖ ^ 2 = (Nat.card G : ℝ) := by
-  have hcard : (Nat.card G : ℂ) ≠ 0 := by simp
-  rw [cfInner_self_eq_sum_norm_sq, inv_mul_eq_one₀ hcard] at hχ
-  have h : ((∑ g : G, ‖χ g‖ ^ 2 : ℝ) : ℂ) = ((Nat.card G : ℝ) : ℂ) := by push_cast; exact hχ.symm
-  exact_mod_cast h
-
 variable {L₁ L₂ : Subgroup G} {A₁ A₂ : Set G} {H₁ H₂ : G → Subgroup G}
 
 theorem sum_add_sum_totalDadeSupport_le (hD₁ : IsDadeData L₁ A₁ H₁) (hD₂ : IsDadeData L₂ A₂ H₂)

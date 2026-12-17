@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactFieldAutEvenOLThreeArith
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -77,7 +79,7 @@ theorem padicValNat_three_prod_gl_le_six {p : ℕ} (hp : p % 6 = 1 ∨ p % 6 = 5
     have hi1 : 1 ≤ a - (i : ℕ) := by have := i.2; omega
     have hi6 : a - (i : ℕ) ≤ 6 := by omega
     rw [Nat.padicValNat_def, Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) (hne1 i),
-      multiplicity_eq_zero_of_not_dvd (OLThreeAdic.not_three_dvd_two_pow _), zero_add,
+      multiplicity_eq_zero_of_not_dvd (not_three_dvd_two_pow _), zero_add,
       ← Nat.padicValNat_def, padicValNat_three_two_pow_mul_sub_one_le_six hp hi1 hi6]
   simp only [hterm]
   interval_cases a <;> simp [Fin.sum_univ_succ]
@@ -85,12 +87,6 @@ theorem padicValNat_three_prod_gl_le_six {p : ℕ} (hp : p % 6 = 1 ∨ p % 6 = 5
 section Card
 
 variable {F : Type*} [Field F] [Finite F]
-
-theorem natCard_GL (a : ℕ) :
-    Nat.card (GL (Fin a) F) = ∏ i : Fin a, (Nat.card F ^ a - Nat.card F ^ (i : ℕ)) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  rw [Matrix.card_GL_field, Nat.card_eq_fintype_card (α := F)]
 
 theorem padicValNat_three_card_GL_le_six {p : ℕ} (hq : Nat.card F = 2 ^ p)
     (hp : p % 6 = 1 ∨ p % 6 = 5) {a : ℕ} (ha : a ≤ 6) :

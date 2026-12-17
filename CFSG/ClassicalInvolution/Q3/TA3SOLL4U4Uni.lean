@@ -90,7 +90,7 @@ theorem false_of_D1 (hp : p ≠ 2) (h8 : p ^ f % 8 ≠ 7) {A : hypSU h 2 0} {d :
   have hd4 : d ^ 4 = -1 := by
     rw [(mem_hypSU.mp A.2).2] at hdA
     linear_combination hdA
-  have h2 : (2 : K) ≠ 0 := UnitaryHigher.two_ne_zero_of_odd h hp
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hord : orderOf d = 2 ^ (2 + 1) := by
     refine orderOf_eq_prime_pow ?_ ?_

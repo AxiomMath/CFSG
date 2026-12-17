@@ -215,3 +215,39 @@ variable {G : Type} [Group G] [Finite G]
 end Final
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem quadF2_one {W : Type*} [CommGroup W] {Q : W → ZMod 2} (hQ : IsQuadF2 Q) :
+    Q 1 = 0 := by
+  have h := hQ.1 1 1 1
+  simp only [polarQ, mul_one] at h
+  generalize Q 1 = a at h ⊢
+  revert a
+  decide
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem s16c1_mQuot_uOne_eq_one {V : Subgroup G} (hV : IsElemAbelian 2 V) {z : G}
+    (hcard : Nat.card ↥V = 2 * Nat.card ↥(uOne V z)) :
+    E3.mQuot V (uOne V z) = 1 := by
+  have hV2 : IsPGroup 2 V := fun y => ⟨1, Subtype.ext (by simpa using hV.2 y y.2)⟩
+  have hcard' : Nat.card ↥V = 2 ^ E3.mQuot V (uOne V z) * Nat.card ↥(uOne V z) :=
+    E3.card_eq_two_pow_mul (U := uOne V z) hV2 (inf_le_left : uOne V z ≤ V)
+  have hmul : 2 ^ E3.mQuot V (uOne V z) * Nat.card ↥(uOne V z) =
+      2 * Nat.card ↥(uOne V z) := by
+    rw [← hcard']; exact hcard
+  have h2 : 2 ^ E3.mQuot V (uOne V z) = 2 :=
+    Nat.eq_of_mul_eq_mul_right Nat.card_pos hmul
+  exact Nat.pow_right_injective (a := 2) (by norm_num) (by simpa using h2)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -28,11 +28,11 @@ theorem weaklyClosed_pCore_centralizer_of_equiv_lieModel
   have h64 : 64 ∣ Nat.card (Subgroup.centralizer ({x} : Set X)) := by
     obtain ⟨T, hxT, hxc⟩ := hx2
     have hXcard : Nat.card X = 25920 := by
-      rw [Nat.card_congr e₀.toEquiv, CFSG.Sporadic.Co2Smith.card_QP45]
+      rw [Nat.card_congr e₀.toEquiv, OddStandard.SmallF3.Omega.card_QP45]
     have hT64 : Nat.card T = 64 := by
       have : Finite X := Nat.finite_of_card_ne_zero (by rw [hXcard]; norm_num)
       rw [T.card_eq_multiplicity, hXcard, show (25920 : ℕ) = 2 ^ 6 * 405 by norm_num,
-        Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+        Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
       norm_num

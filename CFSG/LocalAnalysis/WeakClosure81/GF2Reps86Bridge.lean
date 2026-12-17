@@ -25,13 +25,6 @@ open CFSG.RankThree.PartTwo (altHeart evenWeightOnes evenWeightPerm)
 open CFSG.ASVolI.ChIJK (evenWeightRep constInEven symNaturalRep)
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo (IsIrrOn StableUnder)
 
-private theorem coe_evenWeightRep_apply (n : ℕ) (σ : Perm (Fin n))
-    (x : ↥(CFSG.ASVolI.ChIJK.evenWeight n)) (i : Fin n) :
-    ((evenWeightRep n σ x : ↥(CFSG.ASVolI.ChIJK.evenWeight n)) : Fin n → ZMod 2) i =
-      (x : Fin n → ZMod 2) (σ⁻¹ i) := by
-  simp [CFSG.ASVolI.ChIJK.evenWeightRep, CFSG.ASVolI.ChIJK.permRepF2,
-    Representation.subrepresentation, LinearMap.funLeft, Equiv.Perm.inv_def]
-
 private theorem mem_constInEven_iff (n : ℕ) (x : ↥(CFSG.ASVolI.ChIJK.evenWeight n)) :
     x ∈ constInEven n ↔ ∃ c : ZMod 2, ∀ i, (x : Fin n → ZMod 2) i = c := by
   have hx : x ∈ constInEven n ↔

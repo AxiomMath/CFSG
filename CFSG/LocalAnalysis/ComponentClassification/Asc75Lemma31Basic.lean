@@ -9,6 +9,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Borel
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -116,9 +118,9 @@ theorem linHyp : LinHyp (conjRep h.le).range (conjRep h.le ⟨y, h.mem⟩) where
     have hxA : conjSub (x : G)⁻¹ V = V := conjSub_eq_of_mem_normalizer (h.le (X.inv_mem x.2))
     have hne' : conjSub (x : G)⁻¹ (V ⊓ centralizer ({y} : Set G)) ≠
         V ⊓ centralizer ({y} : Set G) := by
-      rwa [conjSub_inf, hxA]
+      rwa [Goldschmidt75.conjSub_inf, hxA]
     have := h.ti _ (X.inv_mem x.2) hne'
-    rw [conjSub_inf, hxA] at this
+    rw [Goldschmidt75.conjSub_inf, hxA] at this
     rw [← this]
     ext g
     simp only [Subgroup.mem_inf]
@@ -176,29 +178,9 @@ theorem exists_mul {v : G} (hv : v ∈ V) : ∃ u ∈ fixGrp V y, ∃ w ∈ comG
 theorem sup_eq : fixGrp V y ⊔ comGrp V y = V := by
   refine le_antisymm (sup_le inf_le_left h.comGrp_le) fun v hv => ?_
   obtain ⟨u, hu, w, hw, rfl⟩ := h.exists_mul hv
-  exact mul_mem (mem_sup_left hu) (mem_sup_right hw)
+  exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hw)
 
 end Hyp
-
-omit [Finite G] in
-theorem le_normalizer_of_le {p : ℕ} {V A B : Subgroup G} (hV : IsElemAbelian p V) (hA : A ≤ V)
-    (hB : B ≤ V) : B ≤ normalizer (A : Set G) := by
-  intro b hb
-  have hbV := hB hb
-  have hcomm : ∀ a ∈ V, b * a * b⁻¹ = a := fun a ha => by
-    have hc : b * a = a * b := congrArg Subtype.val (hV.1.is_comm.comm ⟨b, hbV⟩ ⟨a, ha⟩)
-    rw [hc, mul_assoc, mul_inv_cancel, mul_one]
-  rw [mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    rw [hcomm a (hA ha)]
-    exact ha
-  · intro ha
-    have haV : a ∈ V := by
-      have h1 := mul_mem (mul_mem (inv_mem hbV) (hA ha)) hbV
-      simpa [mul_assoc] using h1
-    rwa [hcomm a haV] at ha
 
 namespace Hyp
 
@@ -206,7 +188,7 @@ variable {V X : Subgroup G} {y : G} (h : Hyp V X y)
 include h
 
 theorem card_eq : Nat.card V = Nat.card (fixGrp V y) * Nat.card (comGrp V y) := by
-  rw [← AS76b.card_sup_eq_mul (le_normalizer_of_le h.elem inf_le_left h.comGrp_le) h.inf_eq_bot,
+  rw [← inv_card_sup (le_normalizer_of_le h.elem inf_le_left h.comGrp_le) h.inf_eq_bot,
     h.sup_eq]
 
 theorem mem_centralizer_of_conj_eq {z w : G} (hz : z ∈ zpowers y) (hw : w ∈ comGrp V y)

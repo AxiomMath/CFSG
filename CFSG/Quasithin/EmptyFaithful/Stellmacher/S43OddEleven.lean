@@ -62,9 +62,9 @@ theorem relIndex_Wn_inf_stab_le_two (hA : F53Amalgam H M S) (h26 : Hss26AAt H M)
     le_inf ((Wn_le_Qv_of_dist hA hs (by omega)).trans (pCoreOf_le 2 _))
       (Wn_le_stab_of_dist hA hs (by omega))
   have h2 : (Qv κ).relIndex (stab θ ⊓ stab κ) = 2 :=
-    Sit43.relIndex_Qv_edge hA hθv (nbrs_symm hθ)
+    Sit43.relIndex_Qv_edge hA hθv (S42B1.nbrs_symm hθ)
   have hle : Qv κ ⊓ Wn α ≤ Wn α ⊓ stab ν := fun x hx =>
-    ⟨hx.2, Qv_le_stab_of_mem_nbrs hA (nbrs_symm hκ) hx.1⟩
+    ⟨hx.2, Qv_le_stab_of_mem_nbrs hA (S42B1.nbrs_symm hκ) hx.1⟩
   calc (Wn α ⊓ stab ν).relIndex (Wn α) ≤ (Qv κ ⊓ Wn α).relIndex (Wn α) :=
         Subgroup.relIndex_le_of_le_left hle Subgroup.index_ne_zero_of_finite
     _ = (Qv κ).relIndex (Wn α) := Subgroup.inf_relIndex_right _ _

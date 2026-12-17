@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeThreeModelRegularitySupport
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -30,13 +31,13 @@ theorem degree_three_model_characteristic_valuation_regularity {G : Type} [Group
         e.trans (projectiveSpecialLinearGroupEquivStatedProj 3 K).symm
       refine ⟨Finite.of_equiv _ e.symm.toEquiv, ?_, fun t ht => ?_⟩
       · rw [Nat.card_congr e.toEquiv, padicValNat_card_psl3 hp hf hK]
-      · rw [← card_centralizer_mulEquiv e' t]
+      · rw [← card_centralizer_equiv e' t]
         exact padicValNat_centralizer_psl3 hp hpodd hf hK (e' t)
           (by rw [MulEquiv.orderOf_eq]; exact ht)
     · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmodel
       refine ⟨Finite.of_equiv _ e.symm.toEquiv, ?_, fun t ht => ?_⟩
       · rw [Nat.card_congr e.toEquiv, padicValNat_card_psu3 hf hK]
-      · rw [← card_centralizer_mulEquiv e t]
+      · rw [← card_centralizer_equiv e t]
         exact padicValNat_centralizer_psu3 hpodd hf hK (e t)
           (by rw [MulEquiv.orderOf_eq]; exact ht)
   obtain ⟨hfin, hG, hC⟩ := key

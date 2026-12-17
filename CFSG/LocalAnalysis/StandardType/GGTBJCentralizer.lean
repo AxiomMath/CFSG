@@ -11,7 +11,6 @@ public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
 public import CFSG.Dihedral.DihedralFusionPrefixes
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3FamPC
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.WeylCharStab
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28
@@ -54,6 +53,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -62,33 +63,6 @@ namespace CFSG.StandardType
 open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
   CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
 open CFSG.HardMathSupport.Timmesfeld.CrossChar
-
-private theorem ggTBJ_exists_unit_sq_ne_one_aux {K : Type} [Field K] [Finite K]
-    (hK : 4 ≤ Nat.card K) : ∃ t : Kˣ, t ^ 2 ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have h1 : Nat.card (rootsOfUnity 2 K) ≤ 2 := card_rootsOfUnity K 2
-  have h2 : Nat.card Kˣ ≤ Nat.card (rootsOfUnity 2 K) :=
-    Nat.card_le_card_of_injective (fun t => ⟨t, (mem_rootsOfUnity 2 t).2 (hcon t)⟩)
-      fun s t h => congrArg Subtype.val h
-  have h3 : Nat.card Kˣ = Nat.card K - 1 := Nat.card_units K
-  omega
-
-private theorem ggTBJ_torusGroup_mul_comm_aux
-    {τ : Tag} {K : Type} [Field K] {x y : ModGL τ K}
-    (hx : x ∈ torusGroup τ K) (hy : y ∈ torusGroup τ K) : x * y = y * x := by
-  obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
-  obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hy
-  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
-
-private theorem ggTBJ_isSolvable_sup_quotient_aux {G : Type*} [Group G] {H N : Subgroup G}
-    [(N.subgroupOf (H ⊔ N)).Normal] (hH : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x)
-    (hLE : H ≤ Subgroup.normalizer (N : Set G)) :
-    Group.IsSolvable (↥(H ⊔ N) ⧸ N.subgroupOf (H ⊔ N)) := by
-  have : (N.subgroupOf H).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hLE
-  have : Group.IsSolvable ↥H := Group.isSolvable_of_comm fun x y => Subtype.ext (hH x x.2 y y.2)
-  let e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hLE
-  exact Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
 
 theorem ggTBJ_perfect_le_rootSpan
     (τ : Tag) {K : Type} [Field K] [Finite K]
@@ -114,19 +88,19 @@ theorem ggTBJ_perfect_le_rootSpan
     have : ((rootSpan τ K (rootCharKernel a)).subgroupOf
         (torusGroup τ K ⊔ rootSpan τ K (rootCharKernel a))).Normal :=
       Subgroup.normal_subgroupOf_sup_of_le_normalizer hTU
-    exact ggTBJ_isSolvable_sup_quotient_aux
-      (fun _ hx _ hy => ggTBJ_torusGroup_mul_comm_aux hx hy) hTU
+    exact isSolvable_sup_quotient_of_comm
+      (fun _ hx _ hy => RankThree.Chevalley.commute_of_mem_torusGroup hx hy) hTU
   exact perfect_le_of_solvable_quotient hUM hMU hPM hperf
 
 theorem ggTBJ_isComponentOf_componentRootSpan
     (τ : Tag) {K : Type} [Field K] [Finite K]
     (hK : 4 ≤ Nat.card K) (a : Fin τ.rank → Kˣ) (i : KernelComponent (rootCharHom a)) :
     IsComponentOf (componentRootSpan K (rootCharHom a) i) (toralCentralizer τ K a) := by
-  obtain ⟨t, ht⟩ := ggTBJ_exists_unit_sq_ne_one_aux hK
+  obtain ⟨t, ht⟩ := exists_unit_sq_ne_one_fin hK
   exact ⟨componentRootSpan_le_toralCentralizer a i,
     (CFSG.Open.IsSubnormal.iff_subgroupOf (componentRootSpan_le_toralCentralizer a i)).2
       (isSubnormal_componentRootSpan a i),
-    open_isQuasisimple (isQuasisimple_componentRootSpan_of_sq_ne_one ht i)⟩
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native (isQuasisimple_componentRootSpan_of_sq_ne_one ht i)⟩
 
 end CFSG.StandardType
 

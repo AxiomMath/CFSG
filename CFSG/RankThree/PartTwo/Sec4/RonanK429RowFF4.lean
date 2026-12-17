@@ -23,18 +23,6 @@ namespace F4
 
 variable {X : Type} [Group X]
 
-theorem fixSubgroup_conj (x : X) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set X) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    rw [← h]
-    group
-
 theorem card_statedSp_quot {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
     Nat.card (↥(StatedSp 3 F) ⧸ Subgroup.center ↥(StatedSp 3 F)) = 1451520 := by
   have : Fintype F := Fintype.ofFinite F
@@ -47,7 +35,7 @@ theorem card_statedSp_quot {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2)
       (MulEquiv.subgroupCongr (CFSG.Adapters.RankTwoModelTransports.glCongr_statedSp
         (φ := φ) 3))
   have : IsSimpleGroup H6 := Sp8.isSimpleGroup_H6
-  have hZ : Subgroup.center H6 = ⊥ := center_eq_bot_of_simple_nonab Sp8.exists_not_comm_H6
+  have hZ : Subgroup.center H6 = ⊥ := center_eq_bot_of_nonabelian Sp8.exists_not_comm_H6
   have hZ' : Subgroup.center ↥(StatedSp 3 F) = ⊥ := by
     have h := Subgroup.map_center_eq e.symm
     rw [hZ] at h
@@ -62,7 +50,7 @@ theorem good429_of_compShape
     {x : X} (h : CompShape F42CompType (MulAut.conj x)) :
     Good429 (Subgroup.centralizer ({x} : Set X)) := by
   set C := Subgroup.centralizer ({x} : Set X) with hCdef
-  have hfix : fixSubgroup (MulAut.conj x) = C := fixSubgroup_conj x
+  have hfix : fixSubgroup (MulAut.conj x) = C := LocalAnalysis.GLTheoremA.u42_fix_conj x
   intro K hKC hKp hKs hT
   have := hKp
   set T := K ⧸ CFSG.pCore 2 K
@@ -82,7 +70,7 @@ theorem good429_of_compShape
       L ≤ K ∨ ∀ l ∈ L, ∀ k ∈ K, l * k = k * l := by
     intro L hL
     have hLC : L ≤ C := hfix ▸ hL.1
-    have hLq : IsQuasisimple L := isQuasisimple_of_open hL.2.2
+    have hLq : IsQuasisimple L := Quasithin.B1Red.isQuasisimple_of_open hL.2.2
     set L' : Subgroup C := L.subgroupOf C
     have hL'n : L'.Normal := by
       constructor
@@ -126,7 +114,7 @@ theorem good429_of_compShape
       infer_instance
     have : Subsingleton T := QuotientGroup.mk'_surjective (CFSG.pCore 2 K) |>.subsingleton
     exact not_subsingleton T inferInstance
-  have hLq : IsQuasisimple L := isQuasisimple_of_open hL.2.2
+  have hLq : IsQuasisimple L := Quasithin.B1Red.isQuasisimple_of_open hL.2.2
   have hLC : L ≤ C := hfix ▸ hL.1
   set π : K →* T := QuotientGroup.mk' (CFSG.pCore 2 K)
   set ψ : L →* T := π.comp (Subgroup.inclusion hLK)
@@ -226,7 +214,7 @@ theorem noCfgS429_f42
     NoCfgS429 S := by
   obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := Item434F42.exists_model e
   have : Finite ↥(adjointGroup Tag.F4 K) := Finite.of_equiv S φ.toEquiv
-  exact noCfgS429_of_model φ (center_eq_bot_of_simple_nonab hna)
+  exact noCfgS429_of_model φ (center_eq_bot_of_nonabelian hna)
     (Item434F42.not_three_dvd_card_outer e) (good429_adjointF4 hK)
 
 theorem eight_F4 :

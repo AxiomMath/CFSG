@@ -1,6 +1,6 @@
 module
+public import CFSG.Certificates.Kernel.Spor.JoinCore
 
-public import CFSG.Certificates.Kernel.Spor.JoinSound
 
 public section
 
@@ -14,7 +14,7 @@ theorem hexT_join_proved {cs : List Char} {d n₀ w c N : Nat} {Fc F : Nat → N
     ∀ j < N, CFSG.Sporadic.SmallOddCore.Native.natArr
       (CFSG.Sporadic.SmallOddCore.Native.hexT d (c * n₀) (c * n₀ * j) (String.ofList cs)) =
         unpack (c * n₀) w (F j) :=
-  hexT_join_sound hx hj hw
+  CFSG.KS.Join.hexT_join_core hx hj hw
 
 end CFSG.KS.Join
 

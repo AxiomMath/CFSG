@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214c
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S217Defs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFiveComponents
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyTwo
+import CFSG.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -40,11 +41,11 @@ theorem s17_45_shape_bar2 {D : Data G} {V₀ V L X : Subgroup G} {p n l : ℕ}
       show (Nat.gcd 2 (2 ^ n - 1), 1) = (1, 1)
       rw [Nat.Coprime.gcd_eq_one hcop]
     have hZ := uc22p20v_center_eq_bot hN ctx.mem_calC.2.2 hodd hQ hg
-    exact Or.inl (LieModel.of_mulEquiv (uc22p21k_quotCenter_equiv hZ).some hQ)
+    exact Or.inl (LieModel.of_mulEquiv (nonempty_quotCenter_mulEquiv hZ).some hQ)
   · have hQ : LieModel (Bar2 L ⧸ Subgroup.center (Bar2 L)) .twistedB2 0 2 n :=
       LieModel.of_mulEquiv (uc22p21k_barInf_equiv_of_calC ctx.mem_calC).some hSz
     have hZ := uc22p20v_center_eq_bot hN ctx.mem_calC.2.2 hodd hQ rfl
-    exact Or.inr (LieModel.of_mulEquiv (uc22p21k_quotCenter_equiv hZ).some hQ)
+    exact Or.inr (LieModel.of_mulEquiv (nonempty_quotCenter_mulEquiv hZ).some hQ)
 
 theorem s17_45_pair {D : Data G} {V₀ V L X : Subgroup G} {p n l : ℕ}
     {C Dc : Subgroup G} {Gamma : Set G}
@@ -112,7 +113,7 @@ theorem s17_45_pair {D : Data G} {V₀ V L X : Subgroup G} {p n l : ℕ}
     have hpos : 0 < (conjSetOf D.M L).ncard :=
       (Set.ncard_pos (Set.toFinite _)).2 ⟨L, ⟨1, D.M.one_mem, by ext y; simp⟩⟩
     have hne1 : (conjSetOf D.M L).ncard ≠ 1 := fun h1 =>
-      hXne (ctx.X_eq.trans (uc22s217_conjClosure_eq_of_ncard_eq_one h1))
+      hXne (ctx.X_eq.trans (UC22.conjClosure_eq_self_of_ncard_eq_one h1))
     rcases Nat.even_or_odd n with hnEven | hnOdd
     · have h3dvd : 3 ∣ 2 ^ n - 1 := by
         obtain ⟨k, rfl⟩ := hnEven
@@ -134,12 +135,12 @@ theorem s17_45_pair {D : Data G} {V₀ V L X : Subgroup G} {p n l : ℕ}
       omega
     · have hn3 : 3 ≤ n := by
         rcases hshapeInf with hL2 | hSz
-        · have h2 := s13_two_le_of_isL2 hL2
+        · have h2 := UC22.two_le_of_isL2 hL2
           obtain ⟨k, hk⟩ := hnOdd
           omega
         · exact CFSG.LocalAnalysis.EvenBN.GMSK.three_le_of_lieModel_twistedB2 hSz
       obtain ⟨r, hr, hrdvd⟩ := s13_exists_prime_dvd (show 1 < n by omega)
-      have hr7 : 7 ≤ r := s13_seven_le_of_dvd hnOdd hr hrdvd
+      have hr7 : 7 ≤ r := CFSG.seven_le_of_prime_dvd_two_pow_sub_one hnOdd hr hrdvd
       have hr2 : r ≠ 2 := by omega
       have hCr : 1 ≤ CFSG.Open.pRank r C := hCrank r hr hr2 hrdvd
       have hle3 : Gamma.ncard ≤ 3 :=

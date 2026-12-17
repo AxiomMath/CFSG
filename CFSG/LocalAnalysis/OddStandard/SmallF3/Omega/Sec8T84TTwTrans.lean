@@ -12,55 +12,6 @@ open Subgroup CFSG.Blueprint
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V} {G : Type} [Group G] {L : Subgroup G}
 
-private theorem sec8t84tw_isSylow2Of_normalizer {H : Type} [Group H] {P B : Subgroup H}
-    (hP : IsSylow2Of P ⊤) (hNB : P ≤ Subgroup.normalizer (B : Set H)) :
-    IsSylow2Of P (Subgroup.normalizer (B : Set H)) := by
-  refine ⟨hNB, hP.2.1, ?_⟩
-  intro hdvd
-  apply hP.2.2
-  have hrel := Subgroup.relIndex_mul_relIndex (H := P)
-    (K := Subgroup.normalizer (B : Set H)) (L := ⊤) hNB le_top
-  rw [← hrel]
-  exact dvd_mul_of_dvd_left hdvd _
-
-private theorem sec8t84tw_map_conj_eq_self {H : Type} [Group H] {a : H} {U : Subgroup H}
-    (ha : a ∈ Subgroup.normalizer (U : Set H)) :
-    U.map (MulAut.conj a).toMonoidHom = U := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    simpa [MulAut.conj_apply] using (Subgroup.mem_normalizer_iff.mp ha u).mp hu
-  · intro hx
-    refine ⟨a⁻¹ * x * a, (Subgroup.mem_normalizer_iff.mp ha (a⁻¹ * x * a)).mpr ?_, ?_⟩
-    · rw [show a * (a⁻¹ * x * a) * a⁻¹ = x by group]
-      exact hx
-    · show MulAut.conj a (a⁻¹ * x * a) = x
-      rw [MulAut.conj_apply]
-      group
-
-private theorem sec8t84tw_map_conj_eq_of_iff {H : Type} [Group H] {a : H} {U Q : Subgroup H}
-    (h : ∀ x : H, x ∈ Q ↔ a⁻¹ * x * a ∈ U) :
-    U.map (MulAut.conj a).toMonoidHom = Q := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    refine (h (a * u * a⁻¹)).mpr ?_
-    rwa [show a⁻¹ * (a * u * a⁻¹) * a = u by group]
-  · intro hx
-    refine ⟨a⁻¹ * x * a, (h x).mp hx, ?_⟩
-    show MulAut.conj a (a⁻¹ * x * a) = x
-    rw [MulAut.conj_apply]
-    group
-
-private theorem sec8t84tw_act_omega {hQ : Q.Nondegenerate}
-    {h2 : 2 ≤ Module.finrank (ZMod 3) V} (a : ↥(omegaProj hQ)) :
-    ffSimOmegaAct hQ h2 (ffOmegaToSim hQ a) = MulAut.conj a := by
-  apply MulEquiv.ext; intro w
-  apply ffOmegaToSim_injective hQ
-  rw [ff_omegaToSim_act, MulAut.conj_apply, map_mul, map_mul, map_inv]
-
 theorem sec8t84tw_adapt [Finite G] (hL : IsOm6M L) {P B : Subgroup G} (hP : IsSylow2Of P L)
     (hB : IsNormalE16In P B) {hQ : Q.Nondegenerate} (hdim : Module.finrank (ZMod 3) V = 6)
     (hsgn : quadSign Q = -1) (e : ↥L ⧸ Subgroup.center ↥L ≃* omegaProj hQ) {s : G}
@@ -82,23 +33,23 @@ theorem sec8t84tw_adapt [Finite G] (hL : IsOm6M L) {P B : Subgroup G} (hP : IsSy
     rwa [hy] at h
   have hP1N : IsSylow2Of (ffP1 hQ fr)
       (Subgroup.normalizer (ffB1 hQ fr : Set ↥(omegaProj hQ))) :=
-    sec8t84tw_isSylow2Of_normalizer hP1
+    ff_isSylow2Of_normalizer hP1
       ((Subgroup.normal_subgroupOf_iff_le_normalizer (ffB1_le_ffP1 hQ fr)).mp
         (ffB1_normalE16 hQ hdim hsgn fr).2.2)
   have hQ1N : IsSylow2Of (ffImg (ff6mPhi (ffAdapt h2 e y)) P)
       (Subgroup.normalizer (ffB1 hQ fr : Set ↥(omegaProj hQ))) :=
-    sec8t84tw_isSylow2Of_normalizer hQ1
+    ff_isSylow2Of_normalizer hQ1
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hNE.1).mp hNE.2.2)
   obtain ⟨a, haN, hcond⟩ := IsSylow2Of.exists_conj_mem hP1N hQ1N
   have hact : ffSimOmegaAct hQ h2 (ffOmegaToSim hQ a) = MulAut.conj a :=
-    sec8t84tw_act_omega a
+    ff_ffSimOmegaAct_ffOmegaToSim a
   have hPmap : ffImg (ff6mPhi (ffAdapt h2 e y)) P =
       (ffP1 hQ fr).map (ffSimOmegaAct hQ h2 (ffOmegaToSim hQ a)).toMonoidHom := by
     rw [hact]
-    exact (sec8t84tw_map_conj_eq_of_iff hcond).symm
+    exact (ff_map_conj_eq_of_iff hcond).symm
   have hBmap : ffImg (ff6mPhi (ffAdapt h2 e y)) B =
       (ffB1 hQ fr).map (ffSimOmegaAct hQ h2 (ffOmegaToSim hQ a)).toMonoidHom := by
-    rw [hact, sec8t84tw_map_conj_eq_self haN, hy]
+    rw [hact, swap_map_eq_of_mem_normalizer haN, hy]
   refine ⟨ffAdapt h2 (ffAdapt h2 e y) (ffOmegaToSim hQ a), fr,
     (y * ffOmegaToSim hQ a)⁻¹ * x * (y * ffOmegaToSim hQ a), ?_, ?_, ?_, ?_, ?_⟩
   · exact ffImg_ffAdapt h2 (ffAdapt h2 e y) (ffOmegaToSim hQ a) B (ffB1 hQ fr) hBmap
@@ -151,7 +102,7 @@ private theorem sec8t84tw_conj_mem_ffPS {hQ : Q.Nondegenerate}
   let l' : ↥L := ⟨s * (l : G) * s⁻¹, hPL hl'P⟩
   have hact := ff6m_phi_conj hQ h2 e hs l l' rfl
   have hconj : x * ffOmegaToSim hQ (ff6mPhi e l) * x⁻¹ = ffOmegaToSim hQ (ff6mPhi e l') := by
-    rw [← ff_omegaToSim_act hQ h2 x, hact]
+    rw [← ffOutMono_omegaToSim_act hQ h2 x, hact]
   rw [hconj]
   exact (sec8t84tw_mem_map_iff hPfr).mpr ⟨l', hl'P, rfl⟩
 
@@ -182,7 +133,7 @@ theorem sec8t84tw_cent_model {hQ : Q.Nondegenerate} (h2 : 2 ≤ Module.finrank (
   have hl'P : g * (l : G) * g⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp hgP (l : G)).mp hl
   let l' : ↥L := ⟨g * (l : G) * g⁻¹, hPL hl'P⟩
   have hconj : y * ffOmegaToSim hQ (ff6mPhi e l) * y⁻¹ = ffOmegaToSim hQ (ff6mPhi e l') := by
-    rw [← ff_omegaToSim_act hQ h2 y, ff6m_phi_conj hQ h2 e hy l l' rfl]
+    rw [← ffOutMono_omegaToSim_act hQ h2 y, ff6m_phi_conj hQ h2 e hy l l' rfl]
   have e1 : y * ffOmegaToSim hQ (ff6mPhi e l) = ffOmegaToSim hQ (ff6mPhi e l) * y ↔
       y * ffOmegaToSim hQ (ff6mPhi e l) * y⁻¹ = ffOmegaToSim hQ (ff6mPhi e l) :=
     mul_inv_eq_iff_eq_mul.symm

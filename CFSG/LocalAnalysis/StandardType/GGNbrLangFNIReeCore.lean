@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45ConfigIso
 public import CFSG.LocalAnalysis.StandardType.GGAssemblyFiveDefs
 public import CFSG.LocalAnalysis.StandardType.GGExclNoIso
 public import CFSG.RankThree.PartOne.TCX.LayerEngineG
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -35,7 +36,7 @@ theorem kgfniRee_layer_ge5 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite
         Nonempty (CFSG.Blueprint.suzukiGroup a K ≃* ↥J)) := by
   classical
   have : Finite (CFSG.LieType.Ree.ReeTag.F4.reeGamma K a) := Subtype.finite
-  rw [CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj] at hJ
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hJ
   have hnt : Nontrivial ↥J := by
     have : Nontrivial (↥J ⧸ Subgroup.center ↥J) := hJ.2.2.2.toNontrivial
     exact Function.Surjective.nontrivial (QuotientGroup.mk'_surjective (Subgroup.center ↥J))
@@ -67,7 +68,7 @@ theorem kgfniRee_layer_ge5 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite
         (Subgroup.centralizer ({s} : Set (CFSG.LieType.Ree.ReeTag.F4.reeGamma K a)))).Normal :=
       CFSG.LocalAnalysis.GLTheoremA.K155X.l154_normal_subgroupOf_of_commutator_le hNC hCN
     have hsub : CFSG.Open.IsSubnormal J N := by
-      have h := CFSG.LocalAnalysis.GLTheoremA.K155X.l154_isSubnormal_inf_normal
+      have h := RankThree.PartTwo.Sec20.SimsStep2053.isSubnormal_inf_normal
         hJ.2.1 hNC hNnorm
       rwa [inf_eq_left.2 hJN] at h
     have hty' : Nonempty (↥N ≃* CFSG.Blueprint.suzukiGroup a K) ∨
@@ -80,7 +81,7 @@ theorem kgfniRee_layer_ge5 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite
     obtain ⟨hNq, hNZ, hNdvd⟩ :=
       CFSG.HardMathSupport.Timmesfeld.LocalTwo.ReeF4Big.layerType_props ha hK hty'
     have hNqOpen : CFSG.Open.IsQuasisimple ↥N :=
-      CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hNq
+      LocalAnalysis.GLTheoremA.T263.DX.open_of_native hNq
     have heq : J = N :=
       CFSG.LocalAnalysis.GLTheoremA.K155X.l154_eq_of_subnormal_quasisimple
         hsub hNqOpen hperfJ ((Subgroup.nontrivial_iff_ne_bot J).mp hnt)
@@ -198,8 +199,8 @@ theorem kgfniRee_component_three {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [
     CFSG.RankThree.PartTwo.Sec19.SimsC198.reeGamma_isQuasisimple_centralizer ha hK s hs
   have hCq' : CFSG.Open.IsQuasisimple ↥(Subgroup.centralizer
       ({s} : Set (CFSG.LieType.Ree.ReeTag.F4.reeGamma K a))) :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hCq
-  rw [CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj] at hJ
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native hCq
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hJ
   have hnt : Nontrivial ↥J := by
     have : Nontrivial (↥J ⧸ Subgroup.center ↥J) := hJ.2.2.2.toNontrivial
     exact Function.Surjective.nontrivial (QuotientGroup.mk'_surjective (Subgroup.center ↥J))
@@ -212,18 +213,6 @@ theorem kgfniRee_component_three {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [
     exact h.symm
   exact CFSG.LocalAnalysis.GLTheoremA.K155X.l154_eq_of_subnormal_quasisimple
     hJ.2.1 hCq' hperfJ ((Subgroup.nontrivial_iff_ne_bot J).mp hnt)
-
-theorem kgfniRee_kgInducedAut_congr {X Y R : Type*} [Group X] [Group Y] [Group R]
-    (e : X ≃* Y) (θ : X ⧸ Subgroup.center X ≃* R) (f : MulAut X) :
-    kgInducedAut ((centerQuotCongr e).symm.trans θ) (e.symm.trans (f.trans e)) =
-      kgInducedAut θ f := by
-  ext x
-  obtain ⟨q, rfl⟩ := θ.surjective x
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-  simp [kgInducedAut, MulAut.congr_apply, centerQuotAut_mk, centerQuotCongr_mk,
-    MulEquiv.trans_apply]
-  rw [← centerQuotCongr_mk e (f y)]
-  exact MulEquiv.symm_apply_apply (centerQuotCongr e) _
 
 theorem kgfniRee_canonical_of_twA {X : Type*} [Group X] {P : LargeEvenMarkProp X}
     (h : LargeEvenMarking X (fun lab R _ I F θ => P lab R I F θ ∧ lab.tag = .twA)) :

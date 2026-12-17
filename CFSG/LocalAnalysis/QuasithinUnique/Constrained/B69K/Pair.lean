@@ -34,6 +34,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -63,18 +65,6 @@ theorem map_mem_of_cover (hco : ∀ P ∈ Ps, IsCoatom P ∧ U ≤ P)
   have h' : P' = P.map α.toMonoidHom := (hc'.le_iff.mp hle).resolve_left (hco P' hP').1.1
   exact h' ▸ hP'
 
-theorem index_map_aut (α : MulAut C) (P : Subgroup C) : (P.map α.toMonoidHom).index = P.index :=
-  Subgroup.index_map_equiv P α
-
-theorem map_inv_eq_of_map_eq {α : MulAut C} (hα : U.map α.toMonoidHom = U) :
-    U.map α⁻¹.toMonoidHom = U := by
-  conv_lhs => rw [← hα]
-  rw [Subgroup.map_map]
-  have : (α⁻¹.toMonoidHom).comp α.toMonoidHom = MonoidHom.id C := by
-    ext x
-    simp
-  rw [this, Subgroup.map_id]
-
 theorem map_sInf_eq {S : Set (Subgroup C)}
     (hS : ∀ α : MulAut C, U.map α.toMonoidHom = U → ∀ P ∈ S, P.map α.toMonoidHom ∈ S)
     {α : MulAut C} (hα : U.map α.toMonoidHom = U) :
@@ -84,7 +74,7 @@ theorem map_sInf_eq {S : Set (Subgroup C)}
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
     rw [Subgroup.mem_sInf] at hy ⊢
     intro P hP
-    have hP' := hS β⁻¹ (map_inv_eq_of_map_eq hβ) P hP
+    have hP' := hS β⁻¹ (r872_map_inv_of_map_eq_self hβ) P hP
     obtain ⟨z, hz, hzy⟩ := Subgroup.mem_map.mp (hy _ hP')
     have : β y = z := by
       rw [← hzy]
@@ -92,7 +82,7 @@ theorem map_sInf_eq {S : Set (Subgroup C)}
     exact this ▸ hz
   refine le_antisymm (key α hα) ?_
   intro x hx
-  refine Subgroup.mem_map.mpr ⟨α⁻¹ x, key α⁻¹ (map_inv_eq_of_map_eq hα)
+  refine Subgroup.mem_map.mpr ⟨α⁻¹ x, key α⁻¹ (r872_map_inv_of_map_eq_self hα)
     (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩), ?_⟩
   simp
 

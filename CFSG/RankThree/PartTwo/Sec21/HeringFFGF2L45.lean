@@ -30,8 +30,8 @@ theorem item212XL45_of_papers_gf2 (hGF2 : GF2TypeStatementKP) (hb : Item310Bridg
   have hQ : CFSG.IsQuasisimple (lBar X) := Sec6.isQuasisimple_of_mem_thetaComponentsAt hXa
   have := ff_isSimpleGroup_lBar hXmod
   have hXs : IsSimpleGroup X := eX.isSimpleGroup
-  obtain ⟨p, q, hpq⟩ := ff_exists_noncomm_of_isQuasisimple hQ
-  have hXq : CFSG.IsQuasisimple X := Tables.isQuasisimple_of_isSimpleGroup hXs
+  obtain ⟨p, q, hpq⟩ := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hQ
+  have hXq : CFSG.IsQuasisimple X := Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hXs
     ⟨eX.symm p, eX.symm q, fun h => hpq (by simpa using congrArg eX h)⟩
   exact ff_false_papers_gf2 hGF2 hb h79 h81 h84 (ffCentCyclic_of_kE9 fFKE9_holds)
     (ffLocalRankC_of_kE9 fFKE9_holds) ffSylowIsAL45_holds ffPRankL5_holds

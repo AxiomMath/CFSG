@@ -78,7 +78,7 @@ theorem solvable_signalizer_image_completion_iff [Finite GroupType]
   have kernel_coprime := signalizer_subgroup_coprime prime rank prime_prime actor elementary
     rank_large values coprime homomorphism.ker kernel_compatible.1.1 kernel_compatible.1.2
   have actor_injective := actor_image_injective_of_coprime_kernel prime prime_prime homomorphism actor
-    (elementary_abelian_isPGroup prime actor elementary) kernel_coprime
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) kernel_coprime
   have kernel_contained := signalizer_maximality prime rank prime_prime actor elementary large values
     coprime homomorphism.ker kernel_compatible.1.1 kernel_compatible.1.2
   rw [signalizer_image_completion prime rank homomorphism actor actor_injective values]

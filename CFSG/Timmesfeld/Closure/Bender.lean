@@ -6,6 +6,8 @@ public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
 public import CFSG.StronglyEmbedded
 import CFSG.StronglyEmbedded.BenderUnitaryBorel
 import CFSG.Models.BenderSuzuki
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -19,13 +21,6 @@ section Embedding
 
 variable {X : Type*} [Group X] {M : Subgroup X}
 
-theorem not_mem_of_odd_card {H : Subgroup X} (hH : Odd (Nat.card H)) {t : X}
-    (ht : orderOf t = 2) : t ∉ H := by
-  intro htH
-  have h := Subgroup.orderOf_dvd_natCard H htH
-  rw [ht] at h
-  exact (Nat.not_even_iff_odd.2 hH) (even_iff_two_dvd.2 h)
-
 theorem odd_card_inf_map_conj (hM : fusionStronglyEmbedded M) {g : X} (hg : g ∉ M) :
     Odd (Nat.card ↥(M ⊓ M.map (MulAut.conj g).toMonoidHom)) := by
   have hg' : g⁻¹ ∉ M := fun h => hg (by simpa using M.inv_mem h)
@@ -34,17 +29,9 @@ theorem odd_card_inf_map_conj (hM : fusionStronglyEmbedded M) {g : X} (hg : g �
 theorem mem_of_commute_of_stronglyEmbedded (hM : fusionStronglyEmbedded M) {t c : X}
     (htM : t ∈ M) (ht : orderOf t = 2) (hc : Commute c t) : c ∈ M := by
   by_contra hcM
-  refine not_mem_of_odd_card (odd_card_inf_map_conj hM hcM) ht (Subgroup.mem_inf.2 ⟨htM, ?_⟩)
+  refine Goldschmidt.LemmaX.not_mem_of_odd_card (odd_card_inf_map_conj hM hcM) ht (Subgroup.mem_inf.2 ⟨htM, ?_⟩)
   refine Subgroup.mem_map.2 ⟨t, htM, ?_⟩
   simp [MulAut.conj_apply, hc.eq]
-
-theorem conj_pow_mul_left {u j : X} (hu : u * u = 1) (hj : j * j = 1) (m : ℕ) :
-    u * (u * j) ^ m * u⁻¹ = ((u * j) ^ m)⁻¹ := by
-  have hj' : j⁻¹ = j := inv_eq_of_mul_eq_one_right hj
-  have h1 : u * (u * j) * u⁻¹ = (u * j)⁻¹ :=
-    calc u * (u * j) * u⁻¹ = (u * u) * j * u⁻¹ := by group
-      _ = (u * j)⁻¹ := by rw [hu, one_mul, mul_inv_rev, hj']
-  rw [← conj_pow, h1, inv_pow]
 
 theorem conj_pow_mul_right {u j : X} (hu : u * u = 1) (hj : j * j = 1) (m : ℕ) :
     j * (u * j) ^ m * j⁻¹ = ((u * j) ^ m)⁻¹ := by
@@ -93,7 +80,7 @@ theorem isConj_of_stronglyEmbedded [Finite X] (hM : fusionStronglyEmbedded M) {g
     calc g⁻¹ * k * g * j' = g⁻¹ * (k * (g * j' * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * j' * g⁻¹) * k) * g := by rw [e]
       _ = j' * (g⁻¹ * k * g) := by group
-  exact not_mem_of_odd_card (odd_card_inf_map_conj hM hg) hk2 (Subgroup.mem_inf.2 ⟨hkM, hkM'⟩)
+  exact Goldschmidt.LemmaX.not_mem_of_odd_card (odd_card_inf_map_conj hM hg) hk2 (Subgroup.mem_inf.2 ⟨hkM, hkM'⟩)
 
 theorem commute_of_mem_sylow [Finite X] (Q : Sylow 2 X)
     (hM : fusionStronglyEmbedded (Subgroup.normalizer ((Q : Subgroup X) : Set X)))

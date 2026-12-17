@@ -139,12 +139,6 @@ theorem eq_one_of_mem_xPoint_gv {k : Sp4 F} (hk : k ∈ Q₁ F) (hb : mat k (.in
   exact eq_of_mem_Q₁ hk (one_mem _) (by rw [hb, entry_one]) (by rw [hc, entry_one])
     (by rw [hd, entry_one])
 
-omit [CharP F 2] in
-theorem entry_mul_inv_of_mem_Q₁ {k k' : Sp4 F} (hk : k ∈ Q₁ F) (hk' : k' ∈ Q₁ F) (i j : Fin 2) :
-    mat (k * k'⁻¹) (.inl i) (.inr j) = mat k (.inl i) (.inr j) - mat k' (.inl i) (.inr j) := by
-  rw [entry_mul_of_mem_Q₁ hk (inv_mem hk'), entry_inv_of_mem_Q₁ hk']
-  ring
-
 theorem injective_bd_of_inf_le_xPoint {E : Subgroup (Sp4 F)} (hE : E ≤ Q₁ F) {ν : F}
     (hI : E ⊓ qPoint (F ∙ gv ν) ≤ xPoint (F ∙ gv ν)) :
     Function.Injective fun k : E =>
@@ -156,9 +150,9 @@ theorem injective_bd_of_inf_le_xPoint {E : Subgroup (Sp4 F)} (hE : E ≤ Q₁ F)
   have hkE : (x : Sp4 F) * (y : Sp4 F)⁻¹ ∈ E := mul_mem x.2 (inv_mem y.2)
   have hkQ := hE hkE
   have hb : mat ((x : Sp4 F) * (y : Sp4 F)⁻¹) (.inl 0) (.inr 0) = 0 := by
-    rw [entry_mul_inv_of_mem_Q₁ (hE x.2) (hE y.2), h1, sub_self]
+    rw [S37L.entry_mul_inv_of_mem_Q₁ (hE x.2) (hE y.2), h1, sub_self]
   have hd : mat ((x : Sp4 F) * (y : Sp4 F)⁻¹) (.inl 1) (.inr 1) = 0 := by
-    rw [entry_mul_inv_of_mem_Q₁ (hE x.2) (hE y.2), h2, sub_self]
+    rw [S37L.entry_mul_inv_of_mem_Q₁ (hE x.2) (hE y.2), h2, sub_self]
   have := eq_one_of_mem_xPoint_gv hkQ hb hd (hI ⟨hkE, mem_qPoint_gv_of hkQ hb hd ν⟩)
   exact Subtype.ext (mul_inv_eq_one.1 this)
 
@@ -180,8 +174,8 @@ theorem exists_transv_mem_of_inf_le_xPoint [Finite F] {E : Subgroup (Sp4 F)} (hE
     have hkE : (x : Sp4 F) * (y : Sp4 F)⁻¹ ∈ E := mul_mem x.2 (inv_mem y.2)
     have hkQ := hE hkE
     have hkq : (x : Sp4 F) * (y : Sp4 F)⁻¹ ∈ qPoint (F ∙ gv ν) := by
-      rw [mem_qPoint_gv_iff hkQ, entry_mul_inv_of_mem_Q₁ (hE x.2) (hE y.2),
-        entry_mul_inv_of_mem_Q₁ (hE x.2) (hE y.2)]
+      rw [mem_qPoint_gv_iff hkQ, S37L.entry_mul_inv_of_mem_Q₁ (hE x.2) (hE y.2),
+        S37L.entry_mul_inv_of_mem_Q₁ (hE x.2) (hE y.2)]
       linear_combination hxy + (ν ^ 2 * mat (y : Sp4 F) (.inl 1) (.inr 1) -
         ν ^ 2 * mat (x : Sp4 F) (.inl 1) (.inr 1)) * h2
     obtain ⟨s, hs⟩ := (mem_xPoint_span (gv_ne_zero ν)).1 (hI ⟨hkE, hkq⟩)
@@ -269,7 +263,7 @@ theorem covers_of_lam {Y : Subgroup (Sp4 F)} {ν : F}
   intro k hk
   obtain ⟨y, hyY, hyQ, hy⟩ := hY (mat k (.inl 0) (.inr 0) + ν ^ 2 * mat k (.inl 1) (.inr 1))
   refine ⟨y, hyY, hyQ, (mem_qPoint_gv_iff (mul_mem hyQ (inv_mem hk)) ν).2 ?_⟩
-  rw [entry_mul_inv_of_mem_Q₁ hyQ hk, entry_mul_inv_of_mem_Q₁ hyQ hk]
+  rw [S37L.entry_mul_inv_of_mem_Q₁ hyQ hk, S37L.entry_mul_inv_of_mem_Q₁ hyQ hk]
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   linear_combination hy + (ν ^ 2 * mat k (.inl 1) (.inr 1) - ν ^ 2 * mat y (.inl 1) (.inr 1)) * h2
 

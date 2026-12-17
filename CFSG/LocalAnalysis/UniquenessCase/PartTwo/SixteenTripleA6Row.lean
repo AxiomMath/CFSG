@@ -84,13 +84,13 @@ theorem tripleA6Six_top_bot_of_s15_eq_one
     have h := wTil_eq_top_of_case163_2 c.conc hs
     simpa [H, wTil, lBar] using h
   have hIr : commV H ∈ IrrPlus H (⊤ : Subgroup (Vtil V₀ V hV)) := by
-    have h := (s16t3_mem_irrSet_iff (L := H) (commSub ⊤ H)).mp hirrH
+    have h := (s16t3_mem_irrSet_iff' (L := H) (commSub ⊤ H)).mp hirrH
     simpa [commV_eq_commSub] using h
   have hN' : TripleA6Six H (commV H) (fixV H ⊓ commV H) := by
     have h := hNH
     rw [hU] at h
     simpa [commV_eq_commSub, hU, inf_comm] using h
-  have hZ := H13.VolI.tripleA6Six_eq_bot (s15_Infra_vtil_sq_eq_one V₀ V hV) hIr hN'
+  have hZ := H13.VolI.tripleA6Six_eq_bot (s15_LP_vtil_sq_eq_one V₀ V hV) hIr hN'
   have hZfix : fixV H = ⊥ := by
     have h := hZ
     rw [commV_eq_commSub, hU, inf_top_eq] at h
@@ -125,17 +125,17 @@ theorem rank_bounds_of_tripleA6_component
     rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup H]
     exact CFSG.Quasithin.pRank_three_hatA6 hHat
   have hrank3A : CFSG.Open.pRank 3 A ≤ 2 := by
-    have h := s16k_pRank_normalizer_hat_a6 (s15_Infra_vtil_sq_eq_one V₀ V hV) hcardW
+    have h := s16k_pRank_normalizer_hat_a6 (s15_LP_vtil_sq_eq_one V₀ V hV) hcardW
       hHat hAnorm' Nat.prime_three (by norm_num)
     exact h.trans (le_of_eq hrankH)
   have hcardH : Nat.card ↥H = 1080 :=
     (CFSG.Quasithin.HatA6.quasisimple_card hHat.1.1 hHat.2.1 hHat.2.2.some).2
   have hp_odd : ∀ p : ℕ, p.Prime → p ≠ 2 → p ≠ 3 → CFSG.Open.pRank p A ≤ 1 := by
     intro p hp hp2 hp3
-    have hle := s16k_pRank_normalizer_hat_a6 (s15_Infra_vtil_sq_eq_one V₀ V hV) hcardW
+    have hle := s16k_pRank_normalizer_hat_a6 (s15_LP_vtil_sq_eq_one V₀ V hV) hcardW
       hHat hAnorm' hp hp2
     have hH : CFSG.Open.pRank p H ≤ 1 := by
-      apply CFSG.LocalAnalysis.RankThreeUC.S15.pRank_le_one_of_not_sq_dvd hp
+      apply RankThreeUC.S15.pRank_centre_barO2_normalClosure_le_one_aux_rank hp
       rw [hcardH]
       have hfac : (1080 : ℕ) = 2 ^ 3 * (3 ^ 3 * 5) := by norm_num
       intro hdvd

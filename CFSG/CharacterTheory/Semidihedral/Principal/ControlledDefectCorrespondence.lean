@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.DefectNormalizerBrauerCorrespondence
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerProjectionTower
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,31 +28,6 @@ theorem conjClasses_map_symm_map (e : K ≃* K') (C : ConjClasses K') :
   change ConjClasses.mk (e (e.symm c)) = ConjClasses.mk c
   rw [e.apply_symm_apply]
 
-theorem subgroup_map_symm_map (e : K ≃* K') (Q : Subgroup K') :
-    (Q.map e.symm.toMonoidHom).map e.toMonoidHom = Q := by
-  rw [Subgroup.map_map]
-  have hcomp : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id K' := by
-    ext x
-    simp
-  rw [hcomp, Subgroup.map_id]
-
-theorem centralizer_singleton_map_equiv (e : K ≃* K') (r : K) :
-    (Subgroup.centralizer ({r} : Set K)).map e.toMonoidHom =
-      Subgroup.centralizer ({e r} : Set K') := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' := Subgroup.mem_centralizer_singleton_iff.mp hx
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    change e x * e r = e r * e x
-    rw [← map_mul, ← map_mul, hx']
-  · intro hy
-    have hy' := Subgroup.mem_centralizer_singleton_iff.mp hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply, hy']
-
 theorem subgroupSubconjugate_map_equiv (e : K ≃* K') {A B : Subgroup K}
     (h : subgroupSubconjugate A B) :
     subgroupSubconjugate (A.map e.toMonoidHom) (B.map e.toMonoidHom) := by
@@ -70,7 +47,7 @@ theorem classDefect_map_equiv (p : ℕ) [Fact p.Prime] (e : K ≃* K') {C : Conj
   obtain ⟨r, rfl, sylow, rfl⟩ := h
   let f : Subgroup.centralizer ({r} : Set K) ≃* Subgroup.centralizer ({e r} : Set K') :=
     (e.subgroupMap (Subgroup.centralizer ({r} : Set K))).trans
-      (MulEquiv.subgroupCongr (centralizer_singleton_map_equiv e r))
+      (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e r))
   have hf : Function.Surjective f.toMonoidHom := fun y => ⟨f.symm y, f.apply_symm_apply y⟩
   refine ⟨e r, rfl, sylow.mapSurjective hf, ?_⟩
   rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
@@ -121,7 +98,7 @@ theorem coefficientBlockDefect_map_equiv (sourceBasis : FiniteIrreducibleCharact
       rw [← hres, centralConjugacyClassSum_transport, conjClasses_map_symm_map]
       exact hne'
     have hsub := subgroupSubconjugate_map_equiv e (hdefect.2 _ _ hC hne)
-    rwa [subgroup_map_symm_map] at hsub
+    rwa [map_symm_map'] at hsub
 
 end Transport
 
@@ -190,7 +167,7 @@ theorem brauerProjection_compose (ring : Subring ℂ) (P H D : Subgroup G)
   have hmem : ((normalizerInEquiv D H hDH hND).symm y).val ∈
       Subgroup.centralizer ((D.subgroupOf H : Subgroup H) : Set H) ↔
         (y : G) ∈ Subgroup.centralizer (D : Set G) :=
-    relativeCentralizer_mem_iff D H hDH _
+    centralizer_subgroupOf_iff D H hDH _
   by_cases hy : (y : G) ∈ Subgroup.centralizer (D : Set G)
   · rw [ite_eq_left (hmem.mpr hy), ite_eq_left hy]
     have hyP : (((normalizerInEquiv D H hDH hND).symm y : H) : G) ∈

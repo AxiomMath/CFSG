@@ -30,11 +30,6 @@ theorem eq_single_of_height_eq_one {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot 
   obtain ⟨k, rfl⟩ := exists_e6Root_eq hα
   exact e6Root_height_one_table k h1
 
-theorem iform_self_E6 {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α) : iform α α = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hα
-  have hd : Tag.E6.symmetrizer j j = 1 := by fin_cases j <;> rfl
-  rw [hj, hd, mul_one]
-
 theorem iform_single_right_E6 (x : Fin Tag.E6.rank → ℤ) (j : Fin Tag.E6.rank) :
     iform x (Pi.single j 1) = ∑ i, Tag.E6.cartan j i * x i := by
   have hd : Tag.E6.symmetrizer j j = 1 := by fin_cases j <;> rfl
@@ -78,10 +73,10 @@ theorem support_split_pos (n : ℕ) : ∀ {α : Fin Tag.E6.rank → ℤ}, IsRoot
             rw [e]
             exact hi)
       have hβj : iform β (Pi.single j 1) = -1 := by
-        have e := iform_self_E6 hα
-        rw [hαβ, iform_add_left, iform_add_right, iform_add_right, iform_self_E6 hβ,
+        have e := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hα
+        rw [hαβ, iform_add_left, iform_add_right, iform_add_right, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hβ,
           iform_comm (Pi.single j 1) β, show iform (Pi.single j 1 : Fin Tag.E6.rank → ℤ)
-            (Pi.single j 1) = 2 from iform_self_E6 (isRoot_single Tag.E6 j)] at e
+            (Pi.single j 1) = 2 from HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self (isRoot_single Tag.E6 j)] at e
         omega
       have hjα : α j ≠ 0 := by
         have e : α j = β j + 1 := by rw [hαβ]; simp
@@ -260,3 +255,12 @@ theorem height_δ_pos {α : Fin Tag.E6.rank → ℤ} (hα : α ∈ D.Ξ) (hpos :
 end E6EvenFixedRootDatum
 
 end CFSG.RankThree.Lattice
+
+end
+
+namespace CFSG.StandardType.E6ThreeEnd
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+
+end CFSG.StandardType.E6ThreeEnd

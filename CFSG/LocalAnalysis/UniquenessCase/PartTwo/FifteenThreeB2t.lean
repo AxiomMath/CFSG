@@ -334,7 +334,7 @@ theorem s15_Three_trans_AW (hx : DataExt D) (h61 : UC6.R6_1 D) (h127 : R127 D)
           preTil (v1Sub D.M V₀ V hV L) V hV S :=
         Subgroup.map_mono (Subgroup.comap_mono bot_le)
       have hpt : preTil (v1Sub D.M V₀ V hV L) V hV ⊥ = v1Sub D.M V₀ V hV L := by
-        rw [preTil_bot, inf_eq_right.mpr (s15_Infra_v1Sub_le h.hyp125 hV)]
+        rw [preTil_bot, inf_eq_right.mpr (s15_LP_v1Sub_le h.hyp125 hV)]
       have hV₁S : v1Sub D.M V₀ V hV L ≤ preTil (v1Sub D.M V₀ V hV L) V hV S :=
         (le_of_eq hpt.symm).trans hmono
       exact le_sup_of_le_left hV₁S
@@ -342,9 +342,9 @@ theorem s15_Three_trans_AW (hx : DataExt D) (h61 : UC6.R6_1 D) (h127 : R127 D)
       exact hPbigsup
   rcases twelve_fifteen D hx h61 h127 h1214 h.hyp125
     ⟨hVaNe, hVaV.trans h.hyp125.pairFacts.le_M, hMVa,
-      uc22p22n_isElemAbelian_of_le hVaV hV⟩
+      RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hVaV hV⟩
     ⟨hVbNe, hVbV.trans h.hyp125.pairFacts.le_M, hMVb,
-      uc22p22n_isElemAbelian_of_le hVbV hV⟩ hVasup with hVaV' | hVbV'
+      RankFourTheoremC.PPointFrobenius.ms_isElemAbelian_mono hVbV hV⟩ hVasup with hVaV' | hVbV'
   · have hStop : S = ⊤ := by
       rw [← hSa, ← hVaV', s15_Infra_imgTil_top (v1Sub D.M V₀ V hV L) V hV]
     have hP₀W : P.map Wc.subtype = Wc := by rw [← hPspread, hStop, top_inf_eq]

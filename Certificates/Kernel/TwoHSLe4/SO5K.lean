@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFxPGBase
 public import Certificates.Data.Kernel.BfsPin
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_11
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_12
 
 public section
 
@@ -29,31 +31,19 @@ open CFSG.EvenSporadicStandard.TwoHS CFSG.KC.Enum CFSG.KS CFSG.KC.BfsPin Matrix
   | 0 => oneK
   | n + 1 => mulK p (powK p n)
 
-theorem pg_mask_eq (w p i : ℕ) : pg w (mask w) p i = p / 2 ^ (w * i) % 2 ^ w := by
-  have hm : mask w = 2 ^ w - 1 := by
-    change 1 <<< w - 1 = _
-    rw [Nat.shiftLeft_eq, Nat.one_mul]
-  change (p >>> (w * i)) &&& mask w = _
-  rw [hm, Nat.shiftRight_eq_div_pow, Nat.and_two_pow_sub_one_eq_mod]
-
-theorem packA_cons_eq {w x : ℕ} (M : List ℕ) (hx : x < 2 ^ w) :
-    packA w (x :: M) = packA w M * 2 ^ w + x := by
-  change x ||| (packA w M <<< w) = _
-  rw [Nat.or_comm, ← Nat.shiftLeft_add_eq_or_of_lt hx, Nat.shiftLeft_eq]
-
 theorem pg_packA {w : ℕ} : ∀ {M : List ℕ}, (∀ x ∈ M, x < 2 ^ w) →
     ∀ i (hi : i < M.length), pg w (mask w) (packA w M) i = M[i]
   | [], _, i, hi => absurd hi (Nat.not_lt_zero i)
   | x :: M, h, i, hi => by
     have hx := h x List.mem_cons_self
-    rw [pg_mask_eq, packA_cons_eq M hx]
+    rw [PEnumR.pg_div, CFSG.KC.PermTool.packA_cons_eq M hx]
     rcases i with _ | i
     · rw [Nat.mul_zero, Nat.pow_zero, Nat.div_one, Nat.add_comm, Nat.add_mul_mod_self_right,
         Nat.mod_eq_of_lt hx, List.getElem_cons_zero]
     · have e : 2 ^ (w * (i + 1)) = 2 ^ w * 2 ^ (w * i) := by
         rw [Nat.mul_succ, Nat.pow_add, Nat.mul_comm]
       rw [e, ← Nat.div_div_eq_div_mul, Nat.add_comm, Nat.add_mul_div_right _ _ (Nat.two_pow_pos w),
-        Nat.div_eq_of_lt hx, Nat.zero_add, ← pg_mask_eq, List.getElem_cons_succ]
+        Nat.div_eq_of_lt hx, Nat.zero_add, ← PEnumR.pg_div, List.getElem_cons_succ]
       exact pg_packA (fun y hy => h y (List.mem_cons_of_mem x hy)) i (Nat.lt_of_succ_lt_succ hi)
 
 theorem unpk_getD (p : ℕ) {i : ℕ} (hi : i < 25) : (unpk p).getD i 0 = fk p i := by

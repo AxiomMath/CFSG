@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.SeitzMaxSL2
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -70,10 +71,6 @@ variable {F : Type} [Field F] [CharP F 2]
     simp only [toAdd_mul, Prod.fst_add, Prod.snd_add, map_add]
     ring
 
-theorem zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 theorem pairHom_injective {s₁ s₂ : F} (h₁ : s₁ ≠ 0) (h₂ : s₂ ≠ 0) (h₁₂ : s₁ ≠ s₂) :
     Function.Injective (pairHom F s₁ s₂) := by
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -86,7 +83,7 @@ theorem pairHom_injective {s₁ s₂ : F} (h₁ : s₁ ≠ 0) (h₂ : s₂ ≠ 0
   have hz := u2_injective hc'
   rw [Subgroup.mem_bot]
   apply Multiplicative.toAdd.injective
-  rcases zmod_two_cases c.toAdd.1 with h1 | h1 <;> rcases zmod_two_cases c.toAdd.2 with h2 | h2 <;>
+  rcases zmod2_cases c.toAdd.1 with h1 | h1 <;> rcases zmod2_cases c.toAdd.2 with h2 | h2 <;>
     rw [h1, h2] at hz <;> simp only [map_zero, map_one, zero_mul, one_mul, zero_add,
       add_zero] at hz
   · exact Prod.ext h1 h2
@@ -102,8 +99,8 @@ theorem four_dvd_card_of_root_pair {M : Subgroup (SpecialLinearGroup (Fin 2) F)}
     change u2 _ ∈ M
     rw [u2_add]
     refine M.mul_mem ?_ ?_
-    · rcases zmod_two_cases c.toAdd.1 with h | h <;> rw [h] <;> simp [u2_zero, hu₁, M.one_mem]
-    · rcases zmod_two_cases c.toAdd.2 with h | h <;> rw [h] <;> simp [u2_zero, hu₂, M.one_mem]
+    · rcases zmod2_cases c.toAdd.1 with h | h <;> rw [h] <;> simp [u2_zero, hu₁, M.one_mem]
+    · rcases zmod2_cases c.toAdd.2 with h | h <;> rw [h] <;> simp [u2_zero, hu₂, M.one_mem]
   have hcard : Nat.card (pairHom F s₁ s₂).range = 4 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective (pairHom_injective h₁ h₂ h₁₂)).toEquiv,
       Nat.card_congr Multiplicative.toAdd, Nat.card_prod, Nat.card_zmod]
@@ -122,7 +119,7 @@ theorem false_of_root_elements {F : Type} [Field F] [Finite F] [CharP F 2]
     (h₁ : s₁ ≠ 0) (h₂ : s₂ ≠ 0) (h₁₂ : s₁ ≠ s₂) (hb : b ≠ 0) (hu₁ : u2 s₁ ∈ M)
     (hu₂ : u2 s₂ ∈ M) (hl : l2 b ∈ M) : False := by
   classical
-  obtain ⟨f, hf1, hF⟩ := exists_card_eq_two_pow F
+  obtain ⟨f, hf1, hF⟩ := spHomTriv_card F
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hinj := mkPSL_injective (F := F)
   have hHcard : Nat.card (M.map (mkPSL F)) = Nat.card M := Subgroup.card_map_of_injective hinj

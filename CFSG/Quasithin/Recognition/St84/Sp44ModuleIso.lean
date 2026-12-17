@@ -201,7 +201,7 @@ theorem L1_beta_inj (hF : Fintype.card F = 4) (D : ModHyp Q Z K τ α β) {c : �
   have hfix : conjHom D.norm_Q (hT α hF) (coeC D x) = coeC D x :=
     conjHom_eq_self_of_mem_Z D hF hxZ (hT α hF)
   show coeC D x * conjHom D.norm_Q (hT α hF) (coeC D x) = 1
-  rw [hfix, mul_self_mem_Q D.elem]
+  rw [hfix, LocalAnalysis.UniquenessCase.PartTwo.Small.s1667_kgl2_mul_self_eq_one D.elem]
 
 omit [Finite G] in
 theorem L1_beta_surj (hF : Fintype.card F = 4) (D : ModHyp Q Z K τ α β) (a : F) :
@@ -619,7 +619,7 @@ theorem zz_eq_zeta (hF : Fintype.card F = 4) (D : ModHyp Q Z K τ α β) (t b : 
     have hμ2 : ((μ : F) ^ 2) = t := by
       rw [hμ]
       calc (t * t) ^ 2 = t ^ 4 := by ring
-        _ = t := pow_four_eq_self hF t
+        _ = t := H13.Ch4.B414.pow_four_eq hF t
     have hμinv : (μ : F)⁻¹ * ((μ : F) * b) = b := by
       have h0 : (μ : F) ≠ 0 := Units.ne_zero μ
       rw [← mul_assoc, inv_mul_cancel₀ h0, one_mul]
@@ -628,7 +628,7 @@ theorem zz_eq_zeta (hF : Fintype.card F = 4) (D : ModHyp Q Z K τ α β) (t b : 
     rw [h, zeta]
     congr 1
     calc (t * t) * b = t ^ 2 * b := by ring
-      _ = t ^ 2 * b ^ 4 := by rw [pow_four_eq_self hF b]
+      _ = t ^ 2 * b ^ 4 := by rw [H13.Ch4.B414.pow_four_eq hF b]
       _ = (t * b * b) * (t * b * b) := by ring
 
 omit [Finite G] in
@@ -1053,7 +1053,7 @@ theorem zeta_injective (hF : Fintype.card F = 4) (D : ModHyp Q Z K τ α β) {ν
     · exact hinj
   intro s t hst
   have h1 : zeta hF D (s + t) = 1 := by
-    rw [zeta_add, hst, mul_self_mem_Q D.elem]
+    rw [zeta_add, hst, LocalAnalysis.UniquenessCase.PartTwo.Small.s1667_kgl2_mul_self_eq_one D.elem]
   have h2 : s + t = 0 := hinj _ h1
   have h3 : s = -t := add_eq_zero_iff_eq_neg.mp h2
   rwa [CharTwo.neg_eq] at h3
@@ -1307,10 +1307,6 @@ theorem sElt_mul (M N : SL₂ F) : sElt (M * N) = sElt M * sElt N := by
   simpa only [sHom₂_apply] using map_mul (sHom₂ F) M N
 
 omit [Fintype F] [DecidableEq F] in
-theorem sElt_one : sElt (1 : SL₂ F) = 1 := by
-  simpa only [sHom₂_apply] using map_one (sHom₂ F)
-
-omit [Fintype F] [DecidableEq F] in
 theorem sElt_inv (M : SL₂ F) : sElt M⁻¹ = (sElt M)⁻¹ := by
   simpa only [sHom₂_apply] using map_inv (sHom₂ F) M
 
@@ -1323,10 +1319,6 @@ theorem sElt_conj_aElt (M : SL₂ F) (v : Fin 2 → F) (c : F) :
 omit [Fintype F] [DecidableEq F] [CharP F 2] in
 theorem dElt_mul (l m : Fˣ) : dElt (l * m) = dElt l * dElt m := by
   simpa only [dHom₂_apply] using map_mul (dHom₂ F) l m
-
-omit [Fintype F] [DecidableEq F] [CharP F 2] in
-theorem dElt_one : dElt (1 : Fˣ) = 1 := by
-  simpa only [dHom₂_apply] using map_one (dHom₂ F)
 
 omit [Fintype F] [DecidableEq F] [CharP F 2] in
 theorem dElt_inv (l : Fˣ) : dElt l⁻¹ = (dElt l)⁻¹ := by
@@ -1426,7 +1418,7 @@ theorem good_all (hF : Fintype.card F = 4) (D : ModHyp Q Z K τ α β) {ν : F}
   · intro q
     change ((moduleIso hF D hν hν3 hν1 (conjHom D.norm_Q (1 : ↥K) q) :
       ↥(radA2 F)) : antiSp F) = _
-    rw [conjHom_one (D := D) (q := q), map_one, sElt_one]
+    rw [conjHom_one (D := D) (q := q), map_one, RankThree.PartOne.KCRootAxis.sElt_one]
     group
   · intro k₁ k₂ _ _ hk₁ hk₂ q
     change ((moduleIso hF D hν hν3 hν1 (conjHom D.norm_Q (k₁ * k₂) q) :

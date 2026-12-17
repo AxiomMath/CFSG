@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcFldTwoLayer
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcFldConc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,7 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S267.BadExc
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.SeitzReduction CFSG.SeitzReduction.EPilot
   CFSG.LieType.Steinberg.Adjoint CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-open CFSG.RankThree.Chevalley (range_rootSL2_of_isRoot)
 open scoped commutatorElement
 
 
@@ -74,7 +74,7 @@ theorem modelAGen_frame [Finite K] (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨
   have eJ : ↥J ≃* ↥(rootSpan τ K (perpRoots τ)) :=
     Subgroup.subgroupOfEquivOfLe (rootSpan_le_adjointGroup K _)
   have hJXq : CFSG.Open.IsQuasisimple ↥J :=
-    CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.isQuasisimple_of_equiv eJ.symm hJq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eJ.symm hJq
   have hpJX : p ∣ Nat.card ↥J := by rw [Nat.card_congr eJ.toEquiv]; exact hpJ
   have hfac0 : ∀ s, ∀ j ∈ rootSpan τ K (perpRoots τ),
       ((frameFactor (τ := τ) (K := K) hA₀p i₀ s : X) : ModGL τ K) * j =
@@ -82,7 +82,7 @@ theorem modelAGen_frame [Finite K] (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨
     rw [frameFactor_apply]
     exact frameSL2_zero_commute_perp hτ _ hj
   have htcomm : ∀ B : SL2 K, frameSL2 τ K i₀ B * t = t * frameSL2 τ K i₀ B := fun B => by
-    rw [ht, ← map_mul, ← map_mul, HSL_neg_one_mul_comm]
+    rw [ht, ← map_mul, ← map_mul, ClassicalInvolution.ModelFacts.E7Model.HSL_neg_one_mul]
   have hL₁₂J : rootSpan τ K (leviRootsOff τ (frameTwoNodes τ)) ≤ rootSpan τ K (perpRoots τ) :=
     rootSpan_mono fun β hβ => ⟨hβ.1, hβ.2 _ (highNode_mem_frameTwoNodes hτ)⟩
   have hfac1 : ∀ s, ∀ l ∈ rootSpan τ K (leviRootsOff τ (frameTwoNodes τ)),
@@ -91,7 +91,7 @@ theorem modelAGen_frame [Finite K] (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨
     rw [frameFactor_apply, coe_frameSL2, frameRoot_frame1 hτ]
     have hmem : rootSL2 τ K (frameTwoRoot τ) (sl2PowHom hA₀p s) ∈
         (rootSL2 τ K (frameTwoRoot τ)).range := ⟨_, rfl⟩
-    rw [range_rootSL2_of_isRoot (isRoot_frameTwoRoot hτ)] at hmem
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_frameTwoRoot hτ)] at hmem
     have h1 := rootSubgroup_frameTwo_le_centralizer (K := K) hτ (Or.inl rfl)
     have h2 := rootSubgroup_frameTwo_le_centralizer (K := K) hτ (Or.inr rfl)
     rw [one_smul] at h1
@@ -113,7 +113,7 @@ theorem modelAGen_frame [Finite K] (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨
           zero_mul]
       rw [this, map_one]
   ·
-    rw [hA, card_range_of_injective' hEinj, Nat.card_pi, card_multiplicative_zmod,
+    rw [hA, card_range_eq_of_injective hEinj, Nat.card_pi, card_multiplicative_zmod,
       Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   ·
     rintro _ ⟨s, rfl⟩
@@ -125,10 +125,10 @@ theorem modelAGen_frame [Finite K] (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨
   ·
     have hinj : Function.Injective (frameFactor (τ := τ) (K := K) hA₀p i₀) :=
       (frameSL2_injective i₀).comp (sl2PowHom_injective hA₀)
-    rw [hA₁, card_range_of_injective' hinj, card_multiplicative_zmod]
+    rw [hA₁, card_range_eq_of_injective hinj, card_multiplicative_zmod]
   ·
     have hinj : Function.Injective (E.comp π) := hEinj.comp hπinj
-    rw [hA₁₂, card_range_of_injective' hinj, Nat.card_prod, card_multiplicative_zmod, sq]
+    rw [hA₁₂, card_range_eq_of_injective hinj, Nat.card_prod, card_multiplicative_zmod, sq]
   ·
     refine CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.glaPComponent_subgroupOf _ hp _
       (rootSpan_le_adjointGroup K _) ?_ ?_ hJq hpJ
@@ -238,7 +238,7 @@ theorem modelAGen_frame [Finite K] (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨
     simp [coe_HSL] at h3
     exact hK2 ((neg_one_eq_one_iff (R := K)).1 h3)
   ·
-    rw [ht, ← map_pow, HSL_pow, show ((-1 : Kˣ) ^ 2) = 1 by norm_num, HSL_one, map_one]
+    rw [ht, ← map_pow, RankThree.PartTwo.Sec11.KS11Lie6Proof.HSL_pow_units, show ((-1 : Kˣ) ^ 2) = 1 by norm_num, LieType.Chevalley.HSL_one, map_one]
   ·
     intro j hj
     rw [Subgroup.mem_centralizer_singleton_iff]

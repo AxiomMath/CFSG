@@ -18,29 +18,6 @@ namespace Sp
 
 variable {F : Type} [Field F]
 
-theorem psp4_map_inv_eq (h2 : (2 : F) ≠ 0) {Y : Type} [Group Y] (ψ : StatedSp 2 F →* Y)
-    (hker : ψ.ker ≤ Subgroup.center (StatedSp 2 F)) {L : Subgroup (StatedSp 2 F)}
-    {j : StatedSp 2 F} (hL : IsLongRootSp2 L j) {z : Y} (hzL : IsUniqueInvolution (L.map ψ) z) :
-    ψ j = z := by
-  have hcen : Subgroup.center (StatedSp 2 F) = spScalars 2 F :=
-    CFSG.LieType.Universal.Symplectic.center_eq 2 F
-  have hjL : j ∈ L := (hL.isClassicalSL2 h2).mem
-  have hj2 : j * j = 1 := by
-    have := pow_orderOf_eq_one j
-    rwa [(hL.isClassicalSL2 h2).orderOf_eq_two, pow_two] at this
-  have hmem : ψ j ∈ L.map ψ := Subgroup.mem_map_of_mem ψ hjL
-  have hψj2 : ψ j * ψ j = 1 := by rw [← map_mul, hj2, map_one]
-  rcases hzL.unique (ψ j) hmem hψj2 with h | h
-  · exfalso
-    have hjk : j ∈ ψ.ker := h
-    have hjc := hker hjk
-    rw [hcen] at hjc
-    obtain ⟨c, hc⟩ := scalar_of_mem_spScalars hjc
-    obtain ⟨k, g, -, hjg⟩ := hL
-    rw [hjg] at hc
-    exact longInv_conj_not_scalar h2 k g ⟨c, hc⟩
-  · exact h
-
 theorem psp4_model_cent [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F) {Y : Type} [Group Y]
     (ψ : StatedSp 2 F →* Y) (hker : ψ.ker ≤ Subgroup.center (StatedSp 2 F))
     (hsurj : Function.Surjective ψ) {R R' : Subgroup (StatedSp 2 F)} {i i' : StatedSp 2 F}
@@ -49,8 +26,8 @@ theorem psp4_model_cent [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F) 
     (β : MulAut Y) (hβ : ∀ y ∈ R.map ψ, β y = y) (hβ' : ∀ y ∈ R'.map ψ, β y = y) :
     β = 1 ∨ ∀ y, β y = z' * y * z'⁻¹ := by
   have hk := ker_eq_spScalars h2 ψ hker hR hR' hne hz hz'
-  have hψi := psp4_map_inv_eq h2 ψ hker hR hz
-  have hψi' := psp4_map_inv_eq h2 ψ hker hR' hz'
+  have hψi := C5O.M.map_inv_eq h2 ψ hker hR hz
+  have hψi' := C5O.M.map_inv_eq h2 ψ hker hR' hz'
   have hcen : Subgroup.center (StatedSp 2 F) = spScalars 2 F :=
     CFSG.LieType.Universal.Symplectic.center_eq 2 F
   set e := projEquiv ψ hsurj hk with he
@@ -139,7 +116,7 @@ theorem cent5_of_hom (hp2 : p ≠ 2) {Y : Type} [Group Y] (t : StatedLieTag) (k 
   have he : e ≠ 0 := by
     rintro rfl
     simp at hq
-  have h2 := two_ne_zero_gf (p := p) e hp2
+  have h2 := ModelFacts.two_ne_zero_galoisField (p := p) e hp2
   have h4 : 4 ≤ Nat.card (GaloisField p e) := by
     rw [GaloisField.card p e he]
     omega

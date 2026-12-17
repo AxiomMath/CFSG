@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.LieType.TitsSimplicity.Simplicity
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -17,6 +16,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.Asc1930
 public import CFSG.Quasithin.Background.A1bGroups
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,19 +24,13 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.KAdjE
 
 open scoped commutatorElement
 
-private theorem normal_subgroupOf_of_le_normalizer_A04 {G : Type} [Group G] {K N : Subgroup G}
-    (hNK : N ≤ K) (hnorm : K ≤ Subgroup.normalizer (N : Set G)) : (N.subgroupOf K).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff hNK]
-  intro h k hh hk
-  exact (Subgroup.mem_normalizer_iff.1 (hnorm hk) h).1 hh
-
 theorem eq_of_map_pCore_eq_top {G : Type} [Group G] [Finite G] {K : Subgroup G}
     (hperf : ⁅K, K⁆ = K) {N : Subgroup G} (hNK : N ≤ K)
     (hnorm : K ≤ Subgroup.normalizer (N : Set G))
     (hN : (N.subgroupOf K).map (QuotientGroup.mk' (CFSG.pCore 2 ↥K)) = ⊤) : N = K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hMnorm : (N.subgroupOf K).Normal :=
-    normal_subgroupOf_of_le_normalizer_A04 hNK hnorm
+    normal_subgroupOf_of_le hNK hnorm
   have hperf' : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.2 hperf
   have := CFSG.pCore_isNilpotent (p := 2) (G := ↥K)
   have hsup : N.subgroupOf K ⊔ CFSG.pCore 2 ↥K = ⊤ := by
@@ -63,7 +57,7 @@ theorem normal_closure_top {G : Type} [Group G] [Finite G] (K : Subgroup G)
   have hρker : ρ.ker = Subgroup.center (Bar2 K) := by
     rw [hρ]; exact QuotientGroup.ker_mk' (Subgroup.center (Bar2 K))
   have hMnorm : (N.subgroupOf K).Normal :=
-    normal_subgroupOf_of_le_normalizer_A04 hNK hnorm
+    normal_subgroupOf_of_le hNK hnorm
   have hMbar_normal : ((N.subgroupOf K).map π).Normal :=
     hMnorm.map π (by rw [hπ]; exact QuotientGroup.mk'_surjective _)
   have hQperf : Group.IsPerfect (Bar2 K) := ⟨hqs.1⟩

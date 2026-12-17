@@ -15,10 +15,6 @@ theorem getLL_eq : ∀ (l : List (List Nat)) (i : Nat), getLL l i = l.getD i []
   | _ :: _, 0 => rfl
   | _ :: l, i + 1 => getLL_eq l i
 
-theorem neN_spec {a b : Nat} (h : neN a b = true) : a ≠ b := by
-  rintro rfl
-  simp [neN, notB, Nat.beq_refl] at h
-
 theorem eq_of_neN_false {a b : Nat} (h : neN a b = false) : a = b := by
   unfold neN notB at h
   cases hb : Nat.beq a b
@@ -45,7 +41,7 @@ theorem rowsDiffer_of_ne {A B : Array V2} (hA : WfA A) (hB : WfA B) (h : encR A 
       simp only [List.any_eq_true, List.mem_range, not_exists, not_and, Bool.not_eq_true] at hd
       exact hd i hi
     rw [differs_eq (row_wf hA hi) (row_wf hB hi)] at hd'
-    rw [CFSG.KC.J4Q.VOrbBFS.v2N_inj (eq_of_neN_false hd')]
+    rw [KC.J4Q.v2N_inj (eq_of_neN_false hd')]
     unfold V2.beq
     simp
   rw [eqRows_eq hA hB] at he

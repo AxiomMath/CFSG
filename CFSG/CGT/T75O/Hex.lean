@@ -53,7 +53,7 @@ theorem exists_setup (hL : ListWCIdentification) (hJ : ¬ NativeSporadic.IsSpora
       exact ⟨A₀, P, P', S, h23⟩
   · exfalso
     obtain ⟨f, -, -, hLM⟩ := caseL_psl3 h hno hA hmax
-    have hm2 := statedClassicalModel_of_lieModel_of_ne_zero (by norm_num) hLM
+    have hm2 := LieModel.statedClassicalModel_of_ne_zero (by norm_num) hLM
     exact c.false_of_listGroup hL (Or.inl ⟨3, f, by norm_num, hm2.1.2.1, hm2⟩)
 
 end Cfg56

@@ -43,8 +43,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalMod
 public import CFSG.Sporadic.Recognition.HNMultiplier
 public import Certificates.Certificate1004
 public import Certificates.Certificate1011
-public import Certificates.Certificate1018
-public import Certificates.Certificate1018Base
 public import Certificates.Certificate8086
 public import Certificates.Certificate8087
 public import Certificates.Certificate8088
@@ -53,7 +51,11 @@ public import Certificates.Certificate8090
 public import Certificates.Certificate8091
 public import Certificates.Certificate8092
 public import Certificates.Certificate8126
-public import Certificates.Certificate8152
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.HSLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
+import CFSG.Shared.Walter.Bender1970.S2.PSL2Overgroups
 
 public section
 
@@ -590,37 +592,6 @@ private theorem burnsideI13_psl25_of_alt5 {G : Type} [Group G]
   exact ⟨⟨by norm_num, le_rfl, by norm_num, by decide, by decide⟩, ZMod 5, inferInstance,
     inferInstance, by rw [Nat.card_zmod, pow_one], ⟨e.trans e5.symm⟩⟩
 
-private theorem burnsideI13_psl25_of_psl24 {G : Type} [Group G]
-    (h : StatedClassicalModel G .PSL 2 2 2) : StatedClassicalModel G .PSL 2 5 1 := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  obtain ⟨e5⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five K
-    (Or.inl (by rw [hK]; norm_num))
-  exact burnsideI13_psl25_of_alt5 ⟨e.trans e5⟩
-
-private theorem burnsideI13_alt6_of_psl29 {G : Type} [Group G] (h : StatedClassicalModel G .PSL
-    2 3 2) :
-    Nonempty (G ≃* alternatingGroup (Fin 6)) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have : Fintype K := Fintype.ofFinite K
-  have hK9 : Fintype.card K = 9 := by rw [← Nat.card_eq_fintype_card, hK]; norm_num
-  obtain ⟨e6⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.unique_field_nine_projective_linear_alternating_six_isomorphism
-      K hK9
-  exact ⟨e.trans
-    ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm.trans e6)⟩
-
-private theorem burnsideI13_psl42_of_alt8 {G : Type} [Group G]
-    (e : Nonempty (G ≃* alternatingGroup (Fin 8))) : StatedClassicalModel G .PSL 4 2 1 :=
-  CFSG.Blueprint.LieModel.statedClassicalModel
-    ((CFSG.ComponentClassification.SymmetricLocal.lie_model_linear_four_two_iff G).2 e) (by decide)
-
-private theorem burnsideI13_psl27_of_psl32 {G : Type} [Group G] (h : StatedClassicalModel G
-    .PSL 3 2 1) :
-    StatedClassicalModel G .PSL 2 7 1 :=
-  CFSG.Blueprint.LieModel.statedClassicalModel
-    (CFSG.LocalAnalysis.ComponentInitial.PSL3_two_PSL2_seven_paired_isomorphism G
-      (Or.inl ⟨by decide, h⟩)) (by decide)
-
 
 private theorem burnsideI13_table1 (hGr : burnsideI13_Griess)
     (hM12 : quasithinMultiplierCyclic (CFSG.Blueprint.NativeSporadic.Carrier .M12) 2)
@@ -642,11 +613,11 @@ private theorem burnsideI13_table1 (hGr : burnsideI13_Griess)
   · obtain ⟨e⟩ := h
     exact ASVolIRegistered.multCyc_congr e hRu
   · have hpp : p.Prime := h.1.1
-    have hodd := ASVolIRegistered.odd_pow_of_ne_two (k := f) hpp hp
+    have hodd := ASVolIRegistered.odd_pow_of_ne_two (f := f) hpp hp
     refine ASVolIRegistered.multCyc_gen (hGr G .PSL 2 p f (Or.inl ⟨by decide, h⟩)) ?_
       (burnsideI13_exc_psl2 p f hp h9)
     show (Nat.gcd 2 (p ^ f - 1), 1) = (2, 1)
-    rw [ASVolIRegistered.gcd_two_odd hodd]
+    rw [gcd_two_sub_one_of_odd hodd]
 
 private theorem burnsideI13_table2 (hGr : burnsideI13_Griess) (G : Type) [Group G]
     (h : ChIJK.ListedI13D3 G) : quasithinMultiplierCyclic G 3 := by
@@ -761,7 +732,7 @@ private theorem burnsideI13_goal_alt {G : Type} [Group G] {n : ℕ}
       (by norm_num) (burnsideI13_psl25_of_alt5 e))
   · exact burnsideI13_goal_D6 (Or.inl e)
   · exact burnsideI13_goal_D6 (Or.inr e)
-  · exact burnsideI13_goal_D2 (burnsideI13_D2_psl4 (burnsideI13_psl42_of_alt8 e))
+  · exact burnsideI13_goal_D2 (burnsideI13_D2_psl4 (Quasithin.P134.statedClassicalModel_of_alternating_eight e))
 
 private theorem burnsideI13_goal_psl2_odd {G : Type} [Group G] {p f : ℕ} (hp : p ≠ 2) (hf : 1 ≤ f)
     (h : StatedClassicalModel G .PSL 2 p f) : burnsideI13_Goal G := by
@@ -820,7 +791,7 @@ private theorem burnsideI13_goal_char2 (hGr : burnsideI13_Griess)
     by_cases hf2 : f = 2
     · subst hf2
       exact burnsideI13_goal_D2 (burnsideI13_D2_psl2 (p := 5) (f := 1) (by norm_num) le_rfl
-        (by norm_num) (burnsideI13_psl25_of_psl24 h))
+        (by norm_num) (Quasithin.H13.Ch837.statedClassicalModel_psl25_of_psl24 h))
     · exfalso
       refine burnsideI13_false_of_row (hGr G .PSL 2 2 f (Or.inl ⟨by decide, h⟩)) ?_
         (burnsideI13_exc_psl2_two f (by omega)) hn
@@ -830,7 +801,7 @@ private theorem burnsideI13_goal_char2 (hGr : burnsideI13_Griess)
     by_cases hf1 : f = 1
     · subst hf1
       exact burnsideI13_goal_D2 (burnsideI13_D2_psl2 (p := 7) (f := 1) (by norm_num) le_rfl
-        (by norm_num) (burnsideI13_psl27_of_psl32 h))
+        (by norm_num) (StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two h))
     · exact burnsideI13_goal_psl3 hGr (fun h' => hf1 h'.2) h34 hn h
   ·
     exact burnsideI13_goal_psu3 hGr h34 hn h
@@ -1105,11 +1076,11 @@ private theorem burnsideI13_i14_table1 (hGr : burnsideI13_Griess)
   · exact ASVolIRegistered.multCyc_gen (hGr G .PSL 4 3 1 (Or.inl ⟨by decide, h⟩)) (by decide)
       (by decide)
   · have hpp : p.Prime := h.1.1
-    have hodd := ASVolIRegistered.odd_pow_of_ne_two (k := f) hpp hp
+    have hodd := ASVolIRegistered.odd_pow_of_ne_two (f := f) hpp hp
     refine ASVolIRegistered.multCyc_gen (hGr G .PSL 2 p f (Or.inl ⟨by decide, h⟩)) ?_
       (burnsideI13_exc_psl2 p f hp (by omega))
     show (Nat.gcd 2 (p ^ f - 1), 1) = (2, 1)
-    rw [ASVolIRegistered.gcd_two_odd hodd]
+    rw [gcd_two_sub_one_of_odd hodd]
 
 private theorem burnsideI13_i14_table2 (hGr : burnsideI13_Griess)
     (hJ3 : quasithinMultiplierCyclic (CFSG.Blueprint.NativeSporadic.Carrier .J3) 3)
@@ -1191,7 +1162,7 @@ private theorem burnsideI13_i14_table7 (hGr : burnsideI13_Griess) (G : Type) [Gr
   refine ASVolIRegistered.multCyc_gen (hGr G .PSp 2 p 1 (Or.inl ⟨by decide, h⟩)) ?_
     (burnsideI13_exc_psp2 p 1)
   show (Nat.gcd 2 (p ^ 1 - 1), 1) = (2, 1)
-  rw [ASVolIRegistered.gcd_two_odd hodd]
+  rw [gcd_two_sub_one_of_odd hodd]
 
 private def burnsideI13_i14_Goal (G : Type) [Group G] : Prop :=
   ChIJK.ListedI14D2 G ∨ ChIJK.ListedI14D3 G ∨ ChIJK.ListedI14D4 G ∨
@@ -1467,7 +1438,7 @@ private theorem burnsideI13_i14_sqt_J2_native :
   · rw [hc]; exact (burnsideI13_i14_arith_J2 p hp hp2).2
   · rw [hc] at h3
     obtain rfl := (burnsideI13_i14_arith_J2 p hp hp2).1 h3
-    obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CFSG.SectionRank.J2_sylow3_cubic_witness
+    obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
     exact burnsideI13_i14_witness hp hz hcard
 
 private theorem burnsideI13_i14_sqt_HS_native :
@@ -1479,7 +1450,7 @@ private theorem burnsideI13_i14_sqt_HS_native :
   · rw [hc]; exact (burnsideI13_i14_arith_HS p hp hp2).2
   · rw [hc] at h3
     obtain rfl := (burnsideI13_i14_arith_HS p hp hp2).1 h3
-    obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CFSG.SectionRank.HS_sylow5_cubic_witness
+    obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CertificateChecks.KernelLocalQT.hs_sylow5
     exact burnsideI13_i14_witness hp hz hcard
 
 private theorem burnsideI13_i14_sqt_Ru_native :
@@ -1491,9 +1462,9 @@ private theorem burnsideI13_i14_sqt_Ru_native :
   · rw [hc]; exact (burnsideI13_i14_arith_Ru p hp hp2).2
   · rw [hc] at h3
     rcases (burnsideI13_i14_arith_Ru p hp hp2).1 h3 with rfl | rfl
-    · obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CFSG.SectionRank.Ru_sylow3_cubic_witness
+    · obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
       exact burnsideI13_i14_witness hp hz hcard
-    · obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CFSG.SectionRank.Ru_sylow5_cubic_witness
+    · obtain ⟨x, y, -, -, -, hz, -, -, hcard, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow5
       exact burnsideI13_i14_witness hp hz hcard
 
 private theorem burnsideI13_i14_sqt_M12_native :
@@ -1538,7 +1509,7 @@ section G24
 open CFSG.Blueprint.Chevalley CFSG.RankThree.PartTwo.Sec4.Item434RemG24 in
 private theorem burnsideI13_i14_sqt_g2four_adjoint {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4)
     [Finite (adjointGroup .G2 K)] : CFSG.IsStronglyQuasithin (adjointGroup .G2 K) := by
-  have : CharP K 2 := CFSG.RankThree.Chevalley.charP_two_of_natCard (n := 2) (by rw [hK]; norm_num)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hK]; norm_num)
   have hcard : Nat.card (adjointGroup .G2 K) = 251596800 := by
     rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hK]
     norm_num [CFSG.Open.ordG2]
@@ -1587,11 +1558,6 @@ private def burnsideI13_i14_SqtHard : Prop :=
     CFSG.IsStronglyQuasithin G) ∧
   (∀ (G : Type) [Group G] [Finite G], CFSG.Blueprint.NativeSporadic.IsSporadic G .Ru →
     CFSG.IsStronglyQuasithin G)
-
-private theorem burnsideI13_i14_five_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) : 5 ≤ p := by
-  by_contra hlt
-  have := hp.two_le
-  interval_cases p <;> first | omega | exact absurd hp (by norm_num)
 
 section
 
@@ -1735,7 +1701,7 @@ private theorem burnsideI13_i14_goal_odd (hGr : burnsideI13_Griess) {G : Type} [
     · subst hp3
       exact Or.inl (burnsideI13_i14_D2_psu42 (burnsideI13_i14_psu42_of_psp23 h))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-        ⟨p, hp, burnsideI13_i14_five_le hp hp2 hp3, h⟩)))))
+        ⟨p, hp, Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3, h⟩)))))
   ·
     by_cases hp3 : p = 3
     · subst hp3
@@ -1747,7 +1713,7 @@ private theorem burnsideI13_i14_goal_odd (hGr : burnsideI13_Griess) {G : Type} [
     by_cases hp3 : p = 3
     · subst hp3
       exact Or.inl (Or.inr (Or.inr (Or.inl h)))
-    · have h3 : 3 < p := by have := burnsideI13_i14_five_le hp hp2 hp3; omega
+    · have h3 : 3 < p := by have := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3; omega
       have ha0 : a ≠ 0 := by
         rintro rfl
         omega
@@ -1757,7 +1723,7 @@ private theorem burnsideI13_i14_goal_odd (hGr : burnsideI13_Griess) {G : Type} [
     by_cases hp3 : p = 3
     · subst hp3
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
-    · have h3 : 3 < p := by have := burnsideI13_i14_five_le hp hp2 hp3; omega
+    · have h3 : 3 < p := by have := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3; omega
       exact Or.inr (Or.inr (Or.inl (Or.inr ⟨p, b, hp, by omega, h3, h⟩)))
 
 private theorem burnsideI13_i14_complete

@@ -5,6 +5,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec8.L83.Simple
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec7.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec7.L74.Center
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec7.StructB
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +31,7 @@ theorem zOf_inf_centralizer_le
   have heE : e ∈ E := hEe ▸ Subgroup.mem_zpowers e
   have hθe : thetaOf θ E = θ e := h.thetaOf_line hB.mem heE he1
   have hCe : S ⊓ Subgroup.centralizer (E : Set G) = S ⊓ Subgroup.centralizer {e} := by
-    rw [← hEe, centralizer_zpowers_eq_singleton]
+    rw [← hEe, centralizer_zpowers_om]
   obtain ⟨hPθ, hPp, hidx, -⟩ := h.sylow_of_isSr hr hS he he1
   have hPH : S ⊓ Subgroup.centralizer (E : Set G) ≤ thetaOf θ E := by
     rw [hCe, hθe]

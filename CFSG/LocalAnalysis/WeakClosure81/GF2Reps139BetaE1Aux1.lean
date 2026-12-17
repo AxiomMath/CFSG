@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.Defs
 public import CFSG.LocalAnalysis.WeakClosure81.SixFourteenN2F4Module
+import CFSG.Mathlib.Algebra.Group.TypeTags.Basic
 
 public section
 
@@ -317,20 +318,6 @@ theorem w1369Alpha_involutive (hw2 : ∀ m : M, m ^ 2 = 1) [Module (ZMod 2) (Add
   rw [w1369LinHom_mul_self hw2 hd2, one_mul, mul_one]
 
 omit [Finite M] in
-theorem w1369_mem_zpowers_two {d x : MulAut M} (hd2 : d ^ 2 = 1)
-    (hx : x ∈ Subgroup.zpowers d) : x = 1 ∨ x = d := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : d ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, hd2]
-  have hmod : d ^ n = d ^ (n % 2) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod n 2]
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul]
-  rw [hmod]
-  rcases Int.emod_two_eq_zero_or_one n with h | h <;> rw [h]
-  · left; simp
-  · right; simp
-
-omit [Finite M] in
 theorem w1369_commSub_eq (hw2 : ∀ m : M, m ^ 2 = 1) [Module (ZMod 2) (Additive M)]
     {d : MulAut M} (hd2 : d ^ 2 = 1) :
     commSub ⊤ (Subgroup.zpowers d) =
@@ -522,18 +509,12 @@ theorem w1369_phi_alpha_apply (hw2 : ∀ m : M, m ^ 2 = 1) [Module (ZMod 2) (Add
   simpa [mul_apply_eq_comp] using h
 
 omit [Finite M] in
-theorem w1369_add_self (hw2 : ∀ m : M, m ^ 2 = 1) (v : Additive M) : v + v = 0 := by
-  apply Additive.toMul.injective
-  rw [toMul_add, toMul_zero, ← pow_two]
-  exact hw2 (Additive.toMul v)
-
-omit [Finite M] in
 theorem w1369_E_add_self (hw2 : ∀ m : M, m ^ 2 = 1) [Module (ZMod 2) (Additive M)]
     {K : Subgroup (MulAut M)} (x : w1369E hw2 K) : x + x = 0 := by
   apply Subtype.ext
   ext v
   change (x : Module.End (ZMod 2) (Additive M)) v + (x : Module.End (ZMod 2) (Additive M)) v = 0
-  exact w1369_add_self hw2 ((x : Module.End (ZMod 2) (Additive M)) v)
+  exact burnsideB49_additive_exp2 hw2 ((x : Module.End (ZMod 2) (Additive M)) v)
 
 omit [Finite M] in
 theorem w1369_card_eq_ker_sq (hw2 : ∀ m : M, m ^ 2 = 1) [Module (ZMod 2) (Additive M)]
@@ -606,7 +587,7 @@ theorem w1369_card_eq_ker_sq (hw2 : ∀ m : M, m ^ 2 = 1) [Module (ZMod 2) (Addi
     rw [map_add, w1369_alpha_phi_apply hw2 hd2 hdN ε v]
     rw [show αε v + w1369LinHom hw2 d (εe v) + (εe v + w1369LinHom hw2 d (εe v)) =
       (αε v + εe v) + (w1369LinHom hw2 d (εe v) + w1369LinHom hw2 d (εe v)) from by abel,
-      w1369_add_self hw2, add_zero]
+      burnsideB49_additive_exp2 hw2, add_zero]
     rw [add_comm (αε v) (εe v)]
     exact hsum v
   have hinj : Function.Injective Θ := by
@@ -642,7 +623,7 @@ theorem w1369_card_eq_ker_sq (hw2 : ∀ m : M, m ^ 2 = 1) [Module (ZMod 2) (Addi
         rw [show (εe u + αε u) + (w + w) = (αε u + w) + (εe u + w) from by abel,
           show (εe u' + αε u') + (w' + w') = (αε u' + w') + (εe u' + w') from by abel]
         exact h
-      rw [hsum u, hsum u', w1369_add_self hw2 w, w1369_add_self hw2 w',
+      rw [hsum u, hsum u', burnsideB49_additive_exp2 hw2 w, burnsideB49_additive_exp2 hw2 w',
         add_zero, add_zero] at h4
       exact h4
     have hww : w = w' := by

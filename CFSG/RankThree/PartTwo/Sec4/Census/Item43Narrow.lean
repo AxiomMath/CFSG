@@ -23,6 +23,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Seed.McL
 public import CFSG.RankThree.PartTwo.Sec4.Census.BridgeG2
 public import CFSG.RankThree.PartTwo.Census.Exceptional.Main
 import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Sporadic.J4
 
 public section
 
@@ -113,14 +115,6 @@ theorem three_dvd_tableOrder_cases {t : StatedLieTag} {n p f : ℕ} (h : 3 ∣ t
     · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (three_dvd_exceptionalOrders_cases h))))
 
-theorem lieModel_of_statedClassicalModel {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (h : StatedClassicalModel X t n p f) : LieModel X t n p f :=
-  ⟨h.1, Or.inl h⟩
-
-theorem lieModel_typeA (r : ℕ) (q : PrimePower) (hv : (LieTypeIndex.A r q).Valid) :
-    LieModel (CFSGIndex.lie ⟨.A r q, hv⟩).Group .PSL (r + 1) q.p q.exponent :=
-  CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_typeA r q hv
-
 theorem lieModel_of_namesTag {t : StatedLieTag} {p f : ℕ} (d : ValidLieTypeIndex)
     (hd : NamesTag d.1 t p f) (h : StatedLieAdmissible t 0 p f) :
     LieModel (CFSGIndex.lie d).Group t 0 p f :=
@@ -136,7 +130,7 @@ theorem tripleCoverLie_of_griess (hGA : GriessMultipliersAllModels) : TripleCove
   have hdup := (LieTypeIndex.valid_iff _).1 hv
   cases d with
   | A r q =>
-    rcases three_dvd_tableOrder_cases (key (lieModel_typeA r q hv)) with
+    rcases three_dvd_tableOrder_cases (key (HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_typeA r q hv)) with
       ⟨-, h1, h2⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, hn, hp, hf⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
     · exact ⟨h1, by simpa only [PrimePower.card_def] using h2⟩
     all_goals first
@@ -146,7 +140,7 @@ theorem tripleCoverLie_of_griess (hGA : GriessMultipliersAllModels) : TripleCove
          simp only [LieTypeIndex.isDuplicateRepresentative_iff, PrimePower.card_def, hp, hf]
          omega)
   | twistedA r q =>
-    have hm := lieModel_of_statedClassicalModel
+    have hm := Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv (MulEquiv.refl _))
     rcases three_dvd_tableOrder_cases (key hm) with
       ⟨h, -⟩ | ⟨-, h1, h2⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, hn, hp, hf⟩
@@ -161,19 +155,19 @@ theorem tripleCoverLie_of_griess (hGA : GriessMultipliersAllModels) : TripleCove
   | B r q =>
     have hr : 2 ≤ r := hrange.1
     rcases (show r = 2 ∨ 3 ≤ r by omega) with rfl | hr3
-    · have hm := lieModel_of_statedClassicalModel
+    · have hm := Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeB2 q hv (MulEquiv.refl _))
       rcases three_dvd_tableOrder_cases (key hm) with
         ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;>
         exact absurd h (by decide)
     · by_cases hp : q.p = 2
-      · have hm := lieModel_of_statedClassicalModel
+      · have hm := Quasithin.B69K.OddCovers.lieModel_of_stated
           (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even r q hv hp hr3
             (MulEquiv.refl _))
         rcases three_dvd_tableOrder_cases (key hm) with
           ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;>
           exact absurd h (by decide)
-      · have hm := lieModel_of_statedClassicalModel
+      · have hm := Quasithin.B69K.OddCovers.lieModel_of_stated
           (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd r q hv hp hr3
             (MulEquiv.refl _))
         rcases three_dvd_tableOrder_cases (key hm) with
@@ -187,19 +181,19 @@ theorem tripleCoverLie_of_griess (hGA : GriessMultipliersAllModels) : TripleCove
         · exact absurd h (by decide)
         · exact absurd h (by decide)
   | C r q =>
-    have hm := lieModel_of_statedClassicalModel
+    have hm := Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeC r q hv (MulEquiv.refl _))
     rcases three_dvd_tableOrder_cases (key hm) with
       ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;>
       exact absurd h (by decide)
   | D r q =>
-    have hm := lieModel_of_statedClassicalModel
+    have hm := Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD r q hv (MulEquiv.refl _))
     rcases three_dvd_tableOrder_cases (key hm) with
       ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;>
       exact absurd h (by decide)
   | twistedD r q =>
-    have hm := lieModel_of_statedClassicalModel
+    have hm := Quasithin.B69K.OddCovers.lieModel_of_stated
       (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD r q hv (MulEquiv.refl _))
     rcases three_dvd_tableOrder_cases (key hm) with
       ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;>
@@ -350,21 +344,6 @@ theorem not_isThreeCenterCover_of_odd {G S T : Type} [Group G] [Finite G] [Group
   rw [hbot, Subgroup.card_bot] at h3k
   omega
 
-theorem J1_perfect_odd_cover_trivial {E : Type} [Group E]
-    [Finite E] [Group.IsPerfect E] (π : E →* Blueprint.NativeSporadic.J1)
-    (hπ : Function.Surjective π) (hC : π.ker ≤ Subgroup.center E)
-    (hodd : Odd (Nat.card π.ker)) : π.ker = ⊥ := by
-  have : Finite Blueprint.NativeSporadic.J1 := Finite.of_surjective π hπ
-  refine CFSG.SectionRank.ker_eq_bot_of_sylow_kernel_eq_bot π hπ hC hodd
-    fun r hr hr2 hsq _ _ => ?_
-  exfalso
-  rw [CFSG.Sporadic.J1.card_J1] at hsq
-  by_cases h3 : r = 3
-  · subst h3
-    exact absurd hsq (by norm_num)
-  · exact (CFSG.SectionRank.small_sporadic_order_conditions (Or.inr (Or.inr (Or.inr rfl)))).2
-      r hr hr2 h3 hsq
-
 section NoTripleCover
 
 theorem not_isThreeCenterCover_sporadic {G : Type} [Group G] [Finite G] {s : SporadicName}
@@ -387,7 +366,7 @@ theorem not_isThreeCenterCover_sporadic {G : Type} [Group G] [Finite G] {s : Spo
   · obtain ⟨b⟩ := CFSG.Sporadic.Bridge.J1.nonempty_mulEquiv
     exact @not_isThreeCenterCover_of_odd G _ Blueprint.NativeSporadic.J1 _ _ _ Units.instGroup b
       fun _ _ _ _ π hπ hC hodd =>
-        J1_perfect_odd_cover_trivial π hπ hC hodd
+        Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp.j1_perfect_odd_cover_trivial π hπ hC hodd
   · obtain ⟨b⟩ := CFSG.Sporadic.Bridge.J2.nonempty_mulEquiv
     exact @not_isThreeCenterCover_of_odd G _ Blueprint.NativeSporadic.J2 _ _ _ Units.instGroup b
       fun _ _ _ _ π hπ hC hodd =>
@@ -407,7 +386,7 @@ theorem not_isThreeCenterCover_sporadic {G : Type} [Group G] [Finite G] {s : Spo
   · obtain ⟨b⟩ := CFSG.Sporadic.Bridge.J4.nonempty_mulEquiv
     exact @not_isThreeCenterCover_of_odd G _ Blueprint.NativeSporadic.J4 _ _ _ Units.instGroup b
       fun _ _ _ _ π hπ hC hodd =>
-        CFSG.SectionRank.J4_perfect_odd_cover_trivial CFSG.SectionRank.j4OrderHyp π hπ hC
+        CFSG.SectionRank.J4_perfect_odd_cover_trivial OddKernel.j4OrderHyp π hπ hC
           hodd
 
 end NoTripleCover
@@ -530,7 +509,7 @@ theorem rank3II_4_3_of_narrow (h41 : Item4_1) (hGA : GriessMultipliersAllModels)
               obtain ⟨rfl, -, -⟩ := h62
               exact htc))).elim
           · exact (hex (excludedIndex_twistedA_of_five_le r q hv hr5 h62) e).elim
-      · obtain ⟨hp3, hf1⟩ := eq_three_of_card_eq_three hq3
+      · obtain ⟨hp3, hf1⟩ := primePower_eq_three hq3
         obtain ⟨p, f, hp, hf⟩ := q
         obtain rfl : p = 3 := hp3
         obtain rfl : f = 1 := hf1
@@ -538,11 +517,11 @@ theorem rank3II_4_3_of_narrow (h41 : Item4_1) (hGA : GriessMultipliersAllModels)
           ⟨e.trans (CFSG.RankThree.PartTwo.Census.typeTwistedAGroupEquivProjSU 3 _ hv)⟩))))
     | B r q =>
       obtain ⟨rfl, hq3⟩ := hd
-      obtain ⟨hp3, -⟩ := eq_three_of_card_eq_three hq3
+      obtain ⟨hp3, -⟩ := primePower_eq_three hq3
       exact (hex (excludedIndex_of_four_le (hspin.typeB 3 q hv le_rfl (fun h => by omega)
         (fun h => by omega))) e).elim
     | G2 q =>
-      obtain ⟨hp3, hf1⟩ := eq_three_of_card_eq_three hd
+      obtain ⟨hp3, hf1⟩ := primePower_eq_three hd
       exact Or.inr (Or.inr (Or.inr (Or.inl
         (CFSG.SectionRank.chevalleyExceptionalModel_of_mulEquiv e
           (chevalleyExceptionalModel_G2_three q hv hp3 hf1)))))

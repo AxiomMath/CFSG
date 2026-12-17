@@ -93,14 +93,6 @@ theorem det_permGL_cyc : ((permGL cyc : GL (Fin 6) L) : Matrix (Fin 6) (Fin 6) L
 theorem toGL_shiftSL : Matrix.SpecialLinearGroup.toGL (shiftSL : SL(6, L)) = permGL cyc :=
   Units.ext rfl
 
-theorem conjSLn_toGL {n : ℕ} (S X : SL(n, L)) :
-    conjSLn (Matrix.SpecialLinearGroup.toGL S) X = S * X * S⁻¹ := by
-  apply Subtype.ext
-  rw [coe_conjSLn, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    ← Matrix.SpecialLinearGroup.coe_GL_coe_matrix, ← map_inv,
-    Matrix.SpecialLinearGroup.coe_GL_coe_matrix]
-  rfl
-
 theorem transvection_congr {n : ℕ} {i j i' j' : Fin n} (hij : i ≠ j) (hij' : i' ≠ j')
     (hi : i = i') (hj : j = j') (t : L) :
     Matrix.SpecialLinearGroup.transvection hij t =
@@ -120,7 +112,7 @@ theorem blockSL2_one_eq (A : SL(2, L)) :
     · rw [MonoidHom.comp_apply, show sl2Lower L t = vSL t from rfl, blockSL2_vSL, blockSL2_vSL,
         conjSLn_perm_transvection]
       exact transvection_congr _ _ (by decide) (by decide) t
-  rw [DFunLike.congr_fun h A, MonoidHom.comp_apply, ← toGL_shiftSL, conjSLn_toGL]
+  rw [DFunLike.congr_fun h A, MonoidHom.comp_apply, ← toGL_shiftSL, Classical2.conjSLn_toGL]
 
 theorem exists_conj_simpleRootSL2_mem (Φ' : SL(6, L) ≃* SL(6, L)) {k : Type} [Field k]
     [Algebra k L] (J : SL(6, L))

@@ -79,7 +79,7 @@ theorem nonLocalized_orthogonalSubfield_of_centralizer (hext : IsExtension k Q�
     rw [hrange]
     have := matrixProjectiveDerived_simple hd0 hnd₀ hT₀
     exact (MonoidHom.ofInjective (incl_injective k hext hd0)).symm.isSimpleGroup
-  obtain ⟨P3, hP3⟩ := exists_hyp_triple' hnd₀ hT₀
+  obtain ⟨P3, hP3⟩ := RankThree.PartOne.KCOrthogonalSubfield.exists_hyp_triple hnd₀ hT₀
   obtain ⟨m, A, Z, y, hdm, hAcomm, hArp, hZA, hcomm, ⟨z, hzZ, hz⟩, hdist⟩ :=
     exists_heisenberg_system (exists_matrixDerived_eichler hnd₀ hT₀) hnd₀ (P3 0) (P3 1)
       (hP3 0 1 (by decide)) (r := r)
@@ -107,7 +107,7 @@ theorem nonLocalized_orthogonalSubfield_of_centralizer (hext : IsExtension k Q�
       exact h3
     rw [h2, vecIncl_add] at h1
     have h4 := congrArg (fun v => polar Q v (vecIncl k (P3 1).f)) h1
-    simp only [polar_add_left, polar_smul_left_eq, polar_vecIncl' k hext] at h4
+    simp only [polar_add_left, polar_smul_left_eq, RankThree.PartOne.KCOrthogonalSubfield.polar_vecIncl k hext] at h4
     rw [(hP3 0 1 (by decide)).ff, (P3 1).polar_ef] at h4
     simp at h4
   · intro s _ F _ _ ξ h1 h2 h3 i j hij

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscQuot614
 public import CFSG.ClassicalInvolution.Asc77.AscE184Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -90,7 +91,7 @@ theorem MinCex.exists_section_W (c : MinCex p f Ω K S R W H) (hA : EtaAbelian �
     rintro V' ⟨hV'η, J, hJ, hJY, hVJ⟩
     refine ⟨?_, ?_⟩
     · have := mem_USet_subgroupOf hp hΩ (hηU _ hV'η).1 hVJ hJ hJY
-      rwa [subgroupOf_map_subtype'] at this
+      rwa [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at this
     · intro x hx
       rw [hmemS₁]
       exact (hηU _ hV'η).2 ⟨x, hx, rfl⟩
@@ -121,7 +122,7 @@ theorem MinCex.exists_section_W (c : MinCex p f Ω K S R W H) (hA : EtaAbelian �
     · rw [Subgroup.map_subgroupOf_eq_of_le (inf_le_left.trans hJY)]
       exact inf_le_left
     · calc (J ⊓ W).subgroupOf Y ≤ J.subgroupOf Y := Subgroup.subgroupOf_mono Y inf_le_left
-        _ = J' := subgroupOf_map_subtype' J'
+        _ = J' := EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq J'
   have hηYetaSet : ηY ∈ etaSet (restrictFamily Ω Y) (S₁ : Subgroup ↥Y) :=
     mem_etaSet_of_cover hp hΩY hUS hηYd hcov
   have hηYinv : ∀ s ∈ (S₁ : Subgroup ↥Y), ∀ V' ∈ ηY, conjSub s V' ∈ ηY := by

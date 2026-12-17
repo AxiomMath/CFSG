@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T25
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -42,7 +45,7 @@ variable [Finite G]
 omit [Finite G] in
 theorem card_sup_e8Struct (hE : E8Struct X E) {K : Subgroup G} (hKX : K ≤ X) {z : G}
     (hz : IsUniqueInvolution K z) (hzE : z ∈ E) : Nat.card ↥(K ⊔ E) * 2 = Nat.card K * 8 := by
-  have h := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer (A := K) (B := E)
+  have h := nfCard_sup_mul_card_inf (A := K) (B := E)
     (le_normalizer_of_le_e8Struct hE hKX)
   rw [card_inf_e8Struct hE hz hzE, hE.card] at h
   exact h
@@ -77,8 +80,8 @@ theorem e8Struct_le_normalizer (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGro
     refine natCard_subgroup_le_two_of_subset (a := 1) (b := z) fun x hx => ?_
     refine hz.unique x hx.1 (hq.sq_eq_one_of_central hx.1 fun w hw => ?_)
     exact (hcomm w hw x hx.2).symm
-  have hprod := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer (A := K) (B := conjSub e K)
-    (le_normalizer_of_comm hcomm)
+  have hprod := nfCard_sup_mul_card_inf (A := K) (B := conjSub e K)
+    (q_normalizes_of_comm hcomm)
   have hcardJ : Nat.card ↥(conjSub e K) = Nat.card K :=
     Subgroup.card_map_of_injective (MulAut.conj e).injective
   have hle : Nat.card ↥(K ⊔ conjSub e K) ≤ Nat.card ↥(K ⊔ E) :=
@@ -92,7 +95,7 @@ theorem e8Struct_le_normalizer (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGro
   have heq : K ⊔ conjSub e K = K ⊔ E :=
     Subgroup.eq_of_le_of_card_ge (sup_le le_sup_left hJKE) hge
   have heN : e ∈ K ⊔ conjSub e K := heq ▸ Subgroup.mem_sup_right he
-  exact hne ((sup_le (Subgroup.le_normalizer) (le_normalizer_of_comm fun x hx y hy =>
+  exact hne ((sup_le (Subgroup.le_normalizer) (q_normalizes_of_comm fun x hx y hy =>
     (hcomm y hy x hx).symm)) heN)
 
 theorem conj_mem_or_of_e8Struct (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsPGroup 2 J)
@@ -149,7 +152,7 @@ theorem card_inf_centralizer_le_of_e8Struct (hΩ : HypOmegaGen Ω) (h2 : ∀ J �
     (hz : IsUniqueInvolution K z) (hzE : z ∈ E) [DecidableEq G] {j e₀ : G}
     (F : E8Frame E z j e₀) : Nat.card ↥(K ⊓ Subgroup.centralizer {j}) ≤ 4 := by
   have hzc : ∀ k ∈ K ⊓ Subgroup.centralizer {j}, k * z = z * k :=
-    fun k hk => isUniqueInvolution_comm hz hk.1
+    fun k hk => Sec13.comm_uniqueInvolution hz hk.1
   have h1 := card_le_two_mul_centralizer hzc hz.sq
     (fun k hk => conj_mem_or_of_e8Struct hΩ h2 hE hK hKX hz hzE hk.1 F.eE)
   have h3 : Nat.card ↥((K ⊓ Subgroup.centralizer {j}) ⊓ Subgroup.centralizer {e₀}) ≤ 2 := by
@@ -157,7 +160,7 @@ theorem card_inf_centralizer_le_of_e8Struct (hΩ : HypOmegaGen Ω) (h2 : ∀ J �
     have hxK : x ∈ K := hx.1.1
     have hxj : x * j = j * x := Subgroup.mem_centralizer_singleton_iff.mp hx.1.2
     have hxe : x * e₀ = e₀ * x := Subgroup.mem_centralizer_singleton_iff.mp hx.2
-    have hxz : x * z = z * x := isUniqueInvolution_comm hz hxK
+    have hxz : x * z = z * x := Sec13.comm_uniqueInvolution hz hxK
     have hxE : x ∈ E := hE.cent x (hKX hxK) (F.comm_of_comm hxz hxj hxe)
     exact hz.unique x hxK (hE.sq x hxE)
   omega
@@ -169,7 +172,7 @@ theorem card_eq_eight_of_e8Struct (hΩ : HypOmegaGen Ω) (h2 : ∀ J ∈ Ω, IsP
   obtain ⟨j, hjE, hj1, hjz⟩ := exists_ne_of_card_eight hE.card z
   obtain ⟨e₀, F⟩ := exists_frame_of_card_eight hE.card hE.sq hzE hz.ne_one hjE hj1 (Ne.symm hjz)
   have h1 := card_le_two_mul_centralizer (K := K) (y := j)
-    (fun k hk => isUniqueInvolution_comm hz hk) hz.sq
+    (fun k hk => Sec13.comm_uniqueInvolution hz hk) hz.sq
     (fun k hk => conj_mem_or_of_e8Struct hΩ h2 hE hK hKX hz hzE hk hjE)
   have h3 := card_inf_centralizer_le_of_e8Struct hΩ h2 hE hK hKX hz hzE F
   have h8 := (Sec6Gen.isQuatSub_of_mem_RSet hΩ

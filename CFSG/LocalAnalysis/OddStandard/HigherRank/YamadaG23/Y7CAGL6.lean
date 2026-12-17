@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FrameDefs
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,7 +17,7 @@ theorem y7c_mulAut_equiv_GL6 {M : Type} [Group M] [Finite M] (hM : IsE 6 M) :
   have hcomm : ∀ a b : M, a * b = b * a := fun a b =>
     congrArg Subtype.val
       (isMulCommutative_iff.mp hM.1.1 ⟨a, Subgroup.mem_top a⟩ ⟨b, Subgroup.mem_top b⟩)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (W := M) (p := 2) (n := 6)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (W := M) (p := 2) (n := 6)
     hcomm (fun a => hM.1.2 a (Subgroup.mem_top a)) hM.2
   exact ⟨CFSG.SectionRank.Ccomm.elemAutEquivGL e⟩
 

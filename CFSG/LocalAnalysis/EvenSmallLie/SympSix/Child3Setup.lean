@@ -13,23 +13,20 @@ import CFSG.Adapters.LieModelOrders
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.LieType.Chevalley.RootCommutator
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -70,7 +67,7 @@ theorem setting_of_standardSetting {G : Type} [Group G] [Finite G] {L : Subgroup
       kProper := hset.kProper
       oddCore_eq := SteinbergBI.oddCore_eq_bot_of_isStandardSubgroup hset.simple hL
       standard := hL
-      not_normal := SteinbergBI.not_normal_of_isStandardSubgroup hset.simple hset.nonab hL
+      not_normal := SteinbergCF.not_normal_of_isStandardSubgroup hset.simple hset.nonab hL
       center_eq := hZ
       model := SteinbergBI.lieModel_PSp_of_center_eq_bot hZ hQ
       core := hset.core
@@ -89,15 +86,6 @@ theorem exists_symplectic_model {G : Type} [Group G] {L : Subgroup G}
   obtain ⟨e, he⟩ := exists_isSymplecticBasis hb hnd (n := 3) (by rw [hV])
   exact ⟨V, i1, i2, i3, b, hb, hnd, hV, φ, e, he⟩
 
-theorem card_of_lieModel_classical {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (hn : n ≠ 0) (h : CFSG.Blueprint.LieModel X t n p f) :
-    Nat.card X = CFSG.EvenSmallLie.CatalogOrders.lieOrd t n (p ^ f) :=
-  CFSG.Blueprint.LieModel.card_eq_lieOrd hn h
-
-theorem card_of_lieModel_PSp_three_two {X : Type} [Group X]
-    (h : CFSG.Blueprint.LieModel X .PSp 3 2 1) : Nat.card X = 1451520 :=
-  CFSG.Blueprint.LieModel.card_psp_three_two h
-
 theorem evenStandardType_of {Q : Type} [Group Q] (h : CFSG.Blueprint.LieModel Q .PSp 3 2 1) :
     CFSG.Blueprint.Recognition.Exact.EvenStandardType Q :=
   Or.inl ⟨.PSp, 3, 1, ⟨Nat.prime_two, le_rfl, by norm_num, by decide⟩, h⟩
@@ -113,13 +101,13 @@ theorem not_evenStandardException_of {Q : Type} [Group Q]
     (h : CFSG.Blueprint.LieModel Q .PSp 3 2 1) :
     ¬ CFSG.Blueprint.Recognition.Exact.EvenStandardException Q := by
   classical
-  have hQ := card_of_lieModel_PSp_three_two h
+  have hQ := Blueprint.LieModel.card_psp_three_two h
   rintro (h1 | h1 | h1 | ⟨K, _, _, hK, ⟨e⟩⟩ | ⟨K, _, _, hK, ⟨e⟩⟩ | h1 | h1 | h1)
-  · rw [card_of_lieModel_classical (by norm_num) h1] at hQ
+  · rw [Blueprint.LieModel.card_eq_lieOrd (by norm_num) h1] at hQ
     exact absurd hQ (by decide)
-  · rw [card_of_lieModel_classical (by norm_num) h1] at hQ
+  · rw [Blueprint.LieModel.card_eq_lieOrd (by norm_num) h1] at hQ
     exact absurd hQ (by decide)
-  · rw [card_of_lieModel_classical (by norm_num) h1] at hQ
+  · rw [Blueprint.LieModel.card_eq_lieOrd (by norm_num) h1] at hQ
     exact absurd hQ (by decide)
   ·
     have hle : Nat.card Q ≤ Fintype.card K ^ 16 := by
@@ -148,9 +136,9 @@ theorem not_evenStandardException_of {Q : Type} [Group Q]
       exact mul_mem (mul_mem (mul_mem ha hc) (inv_mem ha)) (inv_mem hc)
     rw [hQ] at hle
     exact absurd hle (by norm_num)
-  · rw [card_of_lieModel_classical (by norm_num) h1] at hQ
+  · rw [Blueprint.LieModel.card_eq_lieOrd (by norm_num) h1] at hQ
     exact absurd hQ (by decide)
-  · rw [card_of_lieModel_classical (by norm_num) h1] at hQ
+  · rw [Blueprint.LieModel.card_eq_lieOrd (by norm_num) h1] at hQ
     exact absurd hQ (by decide)
   · obtain ⟨e⟩ := h1
     rw [Nat.card_congr e.toEquiv] at hQ

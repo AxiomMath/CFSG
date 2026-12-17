@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodCheck
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -30,7 +34,7 @@ theorem isGoodRoot_of_rankOneOrbit_odd (hτ : SimplyLacedTag τ) {β : Fin τ.ra
   have : NeZero m := ⟨hm0.ne'⟩
   have hτ2 : τ ≠ .G2 := by rcases hτ with rfl | rfl | rfl | rfl <;> decide
   have hlen : ∀ α, IsRoot τ α → iform α α = iform β β := fun α hα => by
-    rw [iform_self_eq_two_of_simplyLaced hτ hα, iform_self_eq_two_of_simplyLaced hτ hβ]
+    rw [Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ hα, Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hτ hβ]
   have hQ3 : 3 ≤ S.D.q ^ m := hq3.trans (Nat.le_self_pow hm0.ne' _)
   have hQ4 : 4 ≤ S.D.q ^ m := by
     by_contra hlt
@@ -149,7 +153,7 @@ theorem isGoodRoot_of_rankOneOrbit_odd (hτ : SimplyLacedTag τ) {β : Fin τ.ra
     exact false_of_fixed_by_twist_of_norm S hτ2 z hβ (fixSubfield σ).subtype hKcard' hr' hq'
       (Or.inr hτ) hj0 hjf z' (fun t => hfixY _ (hkey β (Or.inl rfl) t))
   have hdvd : p ∣ Nat.card (SL(2, fixSubfield σ)) := by
-    rw [card_SL2_field, hKcard]
+    rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hKcard]
     exact Dvd.dvd.mul_left hpmQ _
   have : Fact p.Prime := ⟨S.hp⟩
   obtain ⟨B, hB⟩ := exists_prime_orderOf_dvd_card' p hdvd

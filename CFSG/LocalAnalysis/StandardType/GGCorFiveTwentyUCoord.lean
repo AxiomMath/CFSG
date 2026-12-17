@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestPerm
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -154,7 +158,7 @@ theorem isPseudoReflection_permAutV_swap (hp : p.Prime) (hp2 : p ≠ 2) {i j : F
   have h1 := congrArg (fun f => crd f i) h
   simp only [crd_mul, crd_inv, crd_permAutV, crd_one, Equiv.swap_inv, Equiv.swap_apply_left,
     crd_rootV_left hij, crd_rootV_right hij, neg_neg] at h1
-  exact coord_two_ne_zero hp hp2 (by rw [← h1, one_add_one_eq_two])
+  exact two_ne_zero_zmod hp hp2 (by rw [← h1, one_add_one_eq_two])
 
 theorem mem_closure_permAutV {H : Subgroup (MulAut ↥(sumZero d p))}
     (hH : ∀ i j : Fin d, i ≠ j → permAutV (Equiv.swap i j) ∈ H) (σ : Equiv.Perm (Fin d)) :
@@ -180,7 +184,7 @@ theorem permAutV_injective (hp : p.Prime) (hp2 : p ≠ 2) :
     simp only [MulAut.one_apply, crd_permAutV] at h2
     rw [Equiv.Perm.inv_eq_iff_eq.mpr rfl, crd_rootV_left (Ne.symm hi),
       crd_rootV_right (Ne.symm hi)] at h2
-    exact coord_two_ne_zero hp hp2 (by
+    exact two_ne_zero_zmod hp hp2 (by
       rw [← one_add_one_eq_two]
       calc (1 : ZMod p) + 1 = 1 - -1 := by rw [sub_neg_eq_add]
         _ = 0 := by rw [← h2, sub_self])
@@ -245,7 +249,7 @@ theorem isSwap_of_isPseudoReflection (hp : p.Prime) (hp2 : p ≠ 2) (hd : 4 ≤ 
     σ.IsSwap := by
   have : NeZero p := ⟨hp.ne_zero⟩
   have hrank := fix_or_fix_pow_mul_inv hp (fun a b => mul_comm a b) (permAutV σ) h.2
-  have h1ne : (1 : ZMod p) ≠ -1 := fun h1 => coord_two_ne_zero hp hp2 (by
+  have h1ne : (1 : ZMod p) ≠ -1 := fun h1 => two_ne_zero_zmod hp hp2 (by
     rw [← one_add_one_eq_two]
     nth_rewrite 2 [h1]
     exact add_neg_cancel 1)
@@ -292,7 +296,7 @@ theorem isSwap_of_isPseudoReflection (hp : p.Prime) (hp2 : p ≠ 2) (hd : 4 ≤ 
       exact h1ne h2
   ·
     have hk_j : σ (σ i) ≠ σ i := fun h => hi (σ.injective h)
-    obtain ⟨l, hli, hlj, hlk⟩ := TypeA.exists_fin_avoid_three hd i (σ i) (σ (σ i))
+    obtain ⟨l, hli, hlj, hlk⟩ := exists_ne_three hd i (σ i) (σ (σ i))
     rcases hrank (rootV i (σ i)) (rootV (σ i) l) with hf | ⟨e, he⟩
     · exact hg₁ hf
     · have h_i := crd_apply_eq_of_fix he i
@@ -333,15 +337,6 @@ theorem exists_eq_conj_of_normalizes (hp : p.Prime) (hp2 : p ≠ 2) (hd : 4 ≤ 
   obtain ⟨π₀, hπ₀⟩ := exists_eq_conj_of_isSwap (by omega) αh hαinj hαswap
   exact ⟨π₀, fun σ => by rw [hα, ← hπ₀ σ]; rfl⟩
 
-theorem exists_perm_apply_apply {a b i j : Fin d} (hab : a ≠ b) (hij : i ≠ j) :
-    ∃ σ : Equiv.Perm (Fin d), σ a = i ∧ σ b = j := by
-  refine ⟨Equiv.swap (Equiv.swap a i b) j * Equiv.swap a i, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-    refine Equiv.swap_apply_of_ne_of_ne (fun h => hab ?_) hij
-    have h2 : Equiv.swap a i b = Equiv.swap a i a := by rw [Equiv.swap_apply_left]; exact h.symm
-    exact ((Equiv.swap a i).injective h2).symm
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-
 theorem exists_pow_of_commute_permAutV (hp : p.Prime) (hp2 : p ≠ 2) (hd : 2 ≤ d)
     (hpd : ¬ p ∣ d) (F : ↥(sumZero d p) →* ↥(sumZero d p))
     (hF : ∀ (σ : Equiv.Perm (Fin d)) (f : ↥(sumZero d p)), F (permAutV σ f) = permAutV σ (F f)) :
@@ -374,7 +369,7 @@ theorem exists_pow_of_commute_permAutV (hp : p.Prime) (hp2 : p ≠ 2) (hd : 2 �
       · rw [hv0 k hk0 hk1, crd_rootV_other hk0 hk1, mul_zero]
   have hroot : ∀ i j : Fin d, i ≠ j → F (rootV i j) = rootV i j ^ c := by
     intro i j hij
-    obtain ⟨σ, hσi, hσj⟩ := exists_perm_apply_apply h01 hij
+    obtain ⟨σ, hσi, hσj⟩ := exists_perm_pair h01 hij
     rw [← hσi, ← hσj, ← permAutV_rootV, hF, ← hv, hvc, map_pow]
   refine ⟨c, fun f => ?_⟩
   have hconst : ∀ i j : Fin d, crd (F f) i - (c : ZMod p) * crd f i =
@@ -398,7 +393,7 @@ theorem exists_pow_of_commute_permAutV (hp : p.Prime) (hp2 : p ≠ 2) (hd : 2 �
       intro h0
       rw [ZMod.natCast_eq_zero_iff] at h0
       exact hpd h0
-    exact (coord_mul_eq_zero hp hsum).resolve_left hd0
+    exact (zmod_mul_eq_zero hp hsum).resolve_left hd0
   refine ext_crd fun k => ?_
   rw [crd_pow]
   exact sub_eq_zero.mp ((hconst k i₀).trans hzero)
@@ -408,3 +403,30 @@ end UCoord
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem UCoord.card_sumZero_le (m p : ℕ) [NeZero p] : Nat.card ↥(sumZero (m + 1) p) ≤ p ^ m := by
+  let F : ↥(sumZero (m + 1) p) → (Fin m → Multiplicative (ZMod p)) :=
+    fun f i => (f : Fin (m + 1) → Multiplicative (ZMod p)) (Fin.castSucc i)
+  have hF : Function.Injective F := by
+    intro f g hfg
+    have hi : ∀ i : Fin m, crd f (Fin.castSucc i) = crd g (Fin.castSucc i) := fun i =>
+      congrArg Multiplicative.toAdd (congrFun hfg i)
+    refine ext_crd fun k => ?_
+    induction k using Fin.lastCases with
+    | last =>
+      have hf := sum_crd f
+      have hg := sum_crd g
+      rw [Fin.sum_univ_castSucc] at hf hg
+      simp only [hi] at hf
+      exact add_left_cancel (hf.trans hg.symm)
+    | cast i => exact hi i
+  calc Nat.card ↥(sumZero (m + 1) p) ≤ Nat.card (Fin m → Multiplicative (ZMod p)) :=
+        Nat.card_le_card_of_injective F hF
+    _ = p ^ m := by
+        rw [Nat.card_fun, Nat.card_fin]
+        congr 1
+        exact Nat.card_zmod p
+
+end CFSG.StandardType

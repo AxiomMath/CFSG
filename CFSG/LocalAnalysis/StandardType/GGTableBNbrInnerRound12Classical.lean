@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerLinearNonsplit
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryHyperbolic
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerUnitaryDvd
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylUnitaryCover
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -15,39 +16,10 @@ open CFSG CFSG.Assembly
 
 namespace Round12Cl
 
-theorem not_two_dvd_sub {n : ℕ} (hn : 1 ≤ n) : ¬ 2 ∣ 2 ^ n - 1 := by
-  have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  omega
-
-theorem not_two_dvd_add {n : ℕ} (hn : 1 ≤ n) : ¬ 2 ∣ 2 ^ n + 1 := by
-  have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-  omega
-
-theorem sq_sub_one_eq (n : ℕ) : (2 ^ n) ^ 2 - 1 = (2 ^ n - 1) * (2 ^ n + 1) := by
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  obtain ⟨m, hm⟩ : ∃ m, 2 ^ n = m + 1 := ⟨2 ^ n - 1, by omega⟩
-  rw [hm]
-  have h2 : (m + 1) ^ 2 = m * (m + 1 + 1) + 1 := by ring
-  simp only [Nat.add_sub_cancel]
-  omega
-
 theorem dvd_sub_or_add {p n : ℕ} (hp : p.Prime) (h : p ∣ (2 ^ n) ^ 2 - 1) :
     p ∣ 2 ^ n - 1 ∨ p ∣ 2 ^ n + 1 := by
-  rw [sq_sub_one_eq] at h
+  rw [ltrca_two_pow_sq_sub_one] at h
   exact (Nat.Prime.dvd_mul hp).mp h
-
-theorem dvd_sq_of_dvd_sub {p n : ℕ} (h : p ∣ 2 ^ n - 1) : p ∣ (2 ^ n) ^ 2 - 1 := by
-  rw [sq_sub_one_eq]
-  exact Dvd.dvd.mul_right h _
-
-theorem ne_two_of_sub {p n : ℕ} (hn : 1 ≤ n) (h : p ∣ 2 ^ n - 1) : p ≠ 2 := by
-  rintro rfl
-  exact not_two_dvd_sub hn h
-
-theorem ne_two_of_add {p n : ℕ} (hn : 1 ≤ n) (h : p ∣ 2 ^ n + 1) : p ≠ 2 := by
-  rintro rfl
-  exact not_two_dvd_add hn h
 
 end Round12Cl
 
@@ -72,7 +44,7 @@ theorem linear {p l n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (hl1 : 1 ≤ l)
   · have hpl : p ∣ l + 1 := by
       by_contra hpl
       exact hTA (Or.inl ⟨rfl, hq, hpl⟩)
-    have hp2 : p ≠ 2 := ne_two_of_sub hn hq
+    have hp2 : p ≠ 2 := CFSG.ne_two_of_dvd_two_pow_sub_one hn hq
     rcases Nat.lt_or_ge l 4 with hl4 | hl4
     · exfalso
       rcases (show l = 1 ∨ l = 2 ∨ l = 3 by omega) with rfl | rfl | rfl
@@ -118,7 +90,7 @@ theorem twA {p l n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (hl : 2 ≤ l)
       have hl3 : l = 3 := by omega
       subst hl3
       have h4 : p ∣ 2 ^ 2 := by simpa using hpl
-      exact ne_two_of_add hn hq1
+      exact ne_two_of_dvd_two_pow_add_one hn hq1
         ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h4))
     by_cases h63 : l = 5 ∧ p = 3
     · exact Or.inr (Or.inr ⟨⟨rfl, (show 3 ≤ l by omega), hq1, hpl⟩, h63⟩)
@@ -137,9 +109,9 @@ theorem twA {p l n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (hl : 2 ≤ l)
         subst hj1
         simpa using hsq
       rcases dvd_sub_or_add hp hsq with hq | hq
-      · exact Or.inl ⟨Or.inl ⟨rfl, Or.inl rfl⟩, ne_two_of_sub hn hq, hq⟩
+      · exact Or.inl ⟨Or.inl ⟨rfl, Or.inl rfl⟩, CFSG.ne_two_of_dvd_two_pow_sub_one hn hq, hq⟩
       · exact absurd hq hq1
-    · exact Or.inl ⟨Or.inl ⟨rfl, Or.inr rfl⟩, ne_two_of_sub hn hq, hq⟩
+    · exact Or.inl ⟨Or.inl ⟨rfl, Or.inr rfl⟩, CFSG.ne_two_of_dvd_two_pow_sub_one hn hq, hq⟩
 
 theorem twD {p l n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (hl : 2 ≤ l)
     (h : GGTableBNbrInnerRound12Label p ⟨.twD, l, n⟩) :
@@ -157,7 +129,7 @@ theorem twD {p l n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) (hl : 2 ≤ l)
         subst hj1
         simpa using hsq
       rcases dvd_sub_or_add hp hsq with hq | hq
-      · exact ⟨Or.inr ⟨rfl, rfl⟩, ne_two_of_sub hn hq, hq⟩
+      · exact ⟨Or.inr ⟨rfl, rfl⟩, CFSG.ne_two_of_dvd_two_pow_sub_one hn hq, hq⟩
       · exact absurd hq hq1
   · exfalso
     by_cases hq : p ∣ 2 ^ n - 1

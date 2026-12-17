@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SCrit
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowA1112
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -11,27 +12,10 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.Sec4
 open scoped commutatorElement
 
-theorem eq_bot_of_commutator_eq_self {G : Type*} [Group G] [Group.IsSolvable G] {H : Subgroup G}
-    (hH : ⁅H, H⁆ = H) : H = ⊥ := by
-  obtain ⟨N, hN⟩ := (Group.IsSolvable.solvable : ∃ n : ℕ, Subgroup.derivedSeries G n = ⊥)
-  have key : ∀ n : ℕ, H ≤ Subgroup.derivedSeries G n := by
-    intro n
-    induction n with
-    | zero =>
-      rw [Subgroup.derivedSeries_zero]
-      exact le_top
-    | succ n ih =>
-      rw [Subgroup.derivedSeries_succ]
-      calc H = ⁅H, H⁆ := hH.symm
-        _ ≤ ⁅Subgroup.derivedSeries G n, Subgroup.derivedSeries G n⁆ := Subgroup.commutator_mono ih ih
-  have hN' := key N
-  rw [hN] at hN'
-  exact le_bot_iff.mp hN'
-
 theorem apply_eq_of_le_centralizer {α : Type*} [Fintype α] [DecidableEq α] {g : Equiv.Perm α}
     (hg : g.cycleFactorsFinset.card ≤ 4) {K : Subgroup (Equiv.Perm α)}
     (hK : K ≤ Subgroup.centralizer {g}) (hKK : ⁅K, K⁆ = K) {k : Equiv.Perm α} (hk : k ∈ K)
-    {m : α} (hm : m ∈ g.support) : k m = m := by
+    {m : α} (hm : m ∈ g.supportFinset) : k m = m := by
   have : Group.IsPerfect K := Subgroup.isPerfect_iff.mpr hKK
   let ρ : K →* Equiv.Perm g.cycleFactorsFinset :=
     (Equiv.Perm.OnCycleFactors.toPermHom g).comp (Subgroup.inclusion hK)
@@ -42,7 +26,7 @@ theorem apply_eq_of_le_centralizer {α : Type*} [Fintype α] [DecidableEq α] {g
     exact hg
   have : Group.IsSolvable (Equiv.Perm g.cycleFactorsFinset) :=
     Equiv.Perm.isSolvable hcardF
-  have hbot : ρ.range = ⊥ := eq_bot_of_commutator_eq_self hR
+  have hbot : ρ.range = ⊥ := eq_bot_of_commutator_eq hR
   have hcommute : ∀ x ∈ K, ∀ c ∈ g.cycleFactorsFinset, Commute x c := by
     intro x hx
     have hmem : ρ ⟨x, hx⟩ ∈ ρ.range := MonoidHom.mem_range.mpr ⟨⟨x, hx⟩, rfl⟩
@@ -54,10 +38,10 @@ theorem apply_eq_of_le_centralizer {α : Type*} [Fintype α] [DecidableEq α] {g
     exact (Equiv.Perm.OnCycleFactors.mem_ker_toPermHom_iff (g := g) ⟨x, hK hx⟩).mp hker
   have hτc : g.cycleOf m ∈ g.cycleFactorsFinset :=
     Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr hm
-  have hgm : g m ≠ m := Equiv.Perm.mem_support.mp hm
+  have hgm : g m ≠ m := Equiv.Perm.mem_supportFinset_iff.mp hm
   have hτ : (g.cycleOf m).IsCycle := Equiv.Perm.isCycle_cycleOf g hgm
-  have hmτ : m ∈ (g.cycleOf m).support :=
-    Equiv.Perm.mem_support_cycleOf_iff.mpr ⟨Equiv.Perm.SameCycle.refl g m, hm⟩
+  have hmτ : m ∈ (g.cycleOf m).supportFinset :=
+    Equiv.Perm.mem_supportFinset_cycleOf_iff.mpr ⟨Equiv.Perm.SameCycle.refl g m, hm⟩
   have hle : ⁅K, K⁆ ≤ MulAction.stabilizer (Equiv.Perm α) m := by
     refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
     rw [MulAction.mem_stabilizer_iff, Equiv.Perm.smul_def]
@@ -118,12 +102,12 @@ theorem noCQ425_alternatingGroup_le_fourteen {n : ℕ} (hn : n ≤ 14) :
     rw [h, orderOf_one] at hg3
     norm_num at hg3
   obtain ⟨m, hm⟩ :
-      (((s : alternatingGroup (Fin n)) : Equiv.Perm (Fin n))).support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+      (((s : alternatingGroup (Fin n)) : Equiv.Perm (Fin n))).supportFinset.Nonempty := by
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h
-    exact hg1 (Equiv.Perm.support_eq_empty_iff.mp h)
+    exact hg1 (Equiv.Perm.supportFinset_eq_empty_iff.mp h)
   have hfix := apply_eq_of_le_centralizer hcard hK'C hK'K hgK' hm
-  exact (Equiv.Perm.mem_support.mp hm) hfix
+  exact (Equiv.Perm.mem_supportFinset_iff.mp hm) hfix
 
 theorem noCQOf_alternating_le_fourteen {n : ℕ} (hn : n ≤ 14) :
     NoCQOf (alternatingGroup (Fin n)) :=

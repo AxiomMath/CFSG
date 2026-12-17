@@ -54,7 +54,7 @@ variable {k : Type} [Field k] {L : Subgroup (MulAut V)} {π : ↥(StatedSL 3 k) 
     (hs : s ∈ Subgroup.normalizer (L : Set (MulAut V))) :
     ↥L ≃* ↥L :=
   (L.equivMapOfInjective (MulAut.conj s).toMonoidHom (MulAut.conj s).injective).trans
-    (MulEquiv.subgroupCongr (A38.map_conj_eq_iff.2 hs))
+    (MulEquiv.subgroupCongr (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.2 hs))
 
 theorem coe_conjL {s : MulAut V} (hs : s ∈ Subgroup.normalizer (L : Set (MulAut V))) (l : ↥L) :
     ((conjL hs l : ↥L) : MulAut V) = s * l * s⁻¹ := rfl
@@ -157,10 +157,10 @@ theorem card_eq_four_of_realizes {K' : Type} [Field K'] [Finite K'] {U Z : Subgr
     {π : ↥(StatedSL 3 K') →* ↥L} (hπ : (FFModel.nat (StatedSL 3 K')).RealizesVia L U Z π)
     (hL : Nat.card ↥L = 60480) : Nat.card K' = 4 := by
   have := Fintype.ofFinite K'
-  have hinj := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   have hc : Nat.card ↥L = Nat.card ↥(StatedSL 3 K') :=
     (Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)).symm
-  rw [FFL.card_statedSL_three, hL, ← Nat.card_eq_fintype_card] at hc
+  rw [B5.card_statedSL_three_eq, hL, ← Nat.card_eq_fintype_card] at hc
   exact eq_four_of_card_sl3 hc.symm
 
 omit [Finite V] in
@@ -168,13 +168,13 @@ theorem false_of_realizes_sl_zmod {n : ℕ} (hn : n = 4 ∨ n = 5) {U Z : Subgro
     {π : ↥(StatedSL n (ZMod 2)) →* ↥L}
     (hπ : (FFModel.nat (StatedSL n (ZMod 2))).RealizesVia L U Z π)
     (hL : Nat.card ↥L = 60480) : False := by
-  have hinj := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   have hc : Nat.card ↥L = Nat.card ↥(StatedSL n (ZMod 2)) :=
     (Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)).symm
   rcases hn with rfl | rfl
-  · rw [FFL.card_statedSL_four, hL] at hc
+  · rw [Open.StatedAPI.card_statedSL_four_zmod_two, hL] at hc
     omega
-  · rw [FFL.card_statedSL_five, hL] at hc
+  · rw [Open.StatedAPI.card_statedSL_five_zmod_two, hL] at hc
     omega
 
 theorem b51_cases_sl34 (hV : ∀ v : V, v ^ 2 = 1) {k : Type} [Field k] [Finite k]
@@ -189,7 +189,7 @@ theorem b51_cases_sl34 (hV : ∀ v : V, v ^ 2 = 1) {k : Type} [Field k] [Finite 
   have hL : Nat.card ↥L = 60480 := by
     have := Fintype.ofFinite k
     rw [Nat.card_congr (e.trans (specialLinearGroupEquivStatedSL 3 k)).toEquiv,
-      FFL.card_statedSL_three, ← Nat.card_eq_fintype_card, hk]
+      B5.card_statedSL_three_eq, ← Nat.card_eq_fintype_card, hk]
     norm_num
   obtain ⟨-, h⟩ := h1
   rcases h with ⟨-, hB, -⟩ | ⟨-, n, K', _, _, hK', I, π, hind, hsup, hreal, -, -⟩ |
@@ -262,7 +262,7 @@ theorem false_of_ff_sl34 (h56 : AsB56) (hV : ∀ v : V, v ^ 2 = 1)
   have hc : 360 < Nat.card ↥L := by
     have := Fintype.ofFinite k
     rw [Nat.card_congr (e.trans (specialLinearGroupEquivStatedSL 3 k)).toEquiv,
-      FFL.card_statedSL_three, ← Nat.card_eq_fintype_card, hk]
+      B5.card_statedSL_three_eq, ← Nat.card_eq_fintype_card, hk]
     norm_num
   obtain ⟨-, -, hconc⟩ := fstar_ffJ_eq h56 hV hQ hq hLΓ hΓL hC hc hoff
   have hn₁ := hΓL hs₁
@@ -304,14 +304,14 @@ theorem false_of_ff_sl34 (h56 : AsB56) (hV : ∀ v : V, v ^ 2 = 1)
   rcases b51_cases_sl34 hV hk e hconc.1 with ⟨K', _, _, hK', π, hπ⟩ |
     ⟨K', _, _, hK', I, π, hind, hsup, hreal⟩
   · have hbij : Function.Bijective π :=
-      ⟨FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ, hπ.1⟩
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ, hπ.1⟩
     rcases hgraph hK' hbij with hg | hg
     · obtain ⟨a, b, c, d⟩ := hinv hs₁
       exact not_isGraphType_of_natural_section hπ a b c d (twistAut_spec hbij hn₁) hg
     · obtain ⟨a, b, c, d⟩ := hinv hs₂
       exact not_isGraphType_of_natural_section hπ a b c d (twistAut_spec hbij hn₂) hg
   · have hbij : Function.Bijective π :=
-      ⟨FFC.injective_of_faithful_sec (FFModel.nat_faithful _) (hreal 0), (hreal 0).1⟩
+      ⟨FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal 0), (hreal 0).1⟩
     rcases hgraph hK' hbij with hg | hg
     · obtain ⟨a, b, -, -⟩ := hinv hs₁
       exact not_isGraphType_of_two_natural hind hsup hreal a b hbot hbot

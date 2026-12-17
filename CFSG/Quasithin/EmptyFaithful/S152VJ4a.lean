@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.J4TypeDefs
 public import CFSG.Quasithin.EmptyFaithful.S152VM22
 public import CFSG.Quasithin.EmptyFaithful.S152VKc
 public import CFSG.Quasithin.EmptyFaithful.S152VL2b
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,22 +34,19 @@ theorem conj_mem_oPrimeResidualOf {G : Type} [Group G] {p : ℕ} {H : Subgroup G
     rw [e]
     exact Subgroup.inv_mem _ ih
 
-theorem oPrimeResidualOf_le {G : Type} [Group G] (p : ℕ) (H : Subgroup G) : oPrimeResidualOf p H ≤ H :=
-  (Subgroup.closure_le H).2 fun _ hx => hx.1
-
 theorem exists_surjective_oPrimeResidual {G : Type} [Group G] [Finite G]
     {H : Subgroup G} {C : Type} [Group C] (φ : ↥H ≃* C)
     (hX : CFSG.Quasithin.H13.J4.IsAutTripleM22 (C ⧸ CFSG.pCore 2 C)) :
     ∃ f : ↥(oPrimeResidualOf 3 H) →* NativeSporadic.Carrier .M22, Function.Surjective f := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hfinM : Finite H13.J4.M22 := CFSG.Sporadic.Mathieu.fam_m22_simplicity.1
-  have hsimple : IsSimpleGroup H13.J4.M22 := isSimpleGroup_M22
+  have hsimple : IsSimpleGroup H13.J4.M22 := KGC31.KG443.isSimpleGroup_m22
   obtain ⟨Z, -, -, hidx, -, -, -, ψ, θ, hψs, -, hcomp, hθs, -, -⟩ := hX
   let ρ : ↥H →* C ⧸ CFSG.pCore 2 C := (QuotientGroup.mk' (CFSG.pCore 2 C)).comp φ.toMonoidHom
   have hρs : Function.Surjective ρ := (QuotientGroup.mk'_surjective _).comp φ.surjective
   have hDodd : ∀ y : C ⧸ CFSG.pCore 2 C, Odd (orderOf y) → y ∈ Subgroup.centralizer (Z : Set _) :=
     fun y hy => mem_of_mul_self_mem_of_odd (by simpa [pow_two] using Subgroup.sq_mem_of_index_two hidx y) hy
-  have hAH : oPrimeResidualOf 3 H ≤ H := oPrimeResidualOf_le 3 H
+  have hAH : oPrimeResidualOf 3 H ≤ H := oPrimeResidualOf_le1516 3 H
   let ρ' : ↥(oPrimeResidualOf 3 H) →* C ⧸ CFSG.pCore 2 C := ρ.comp (Subgroup.inclusion hAH)
   have hρ'D : ∀ a : ↥(oPrimeResidualOf 3 H), ρ' a ∈ Subgroup.centralizer (Z : Set _) := by
     have hle : oPrimeResidualOf 3 H ≤

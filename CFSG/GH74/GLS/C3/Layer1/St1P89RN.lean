@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.St1P89RCfg
 public import CFSG.GH74.GLS.C3.Layer1.St1P89RLift
 public import CFSG.GH74.GLS.C3.Layer1.St1P89Z
 public import CFSG.GH74.GLS.C3.Layer1.BkIv10
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,11 +15,6 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.GH74.
 
 variable {G : Type} [Group G] {K : Subgroup G}
 
-theorem mulConjMulInv89 {H : Type} [Group H] (γ : MulAut H) (g : H) :
-    γ * MulAut.conj g * γ⁻¹ = MulAut.conj (γ g) := by
-  ext y
-  simp [MulAut.conj_apply, MulAut.mul_apply]
-
 theorem mem_O_of_mk_eq {a b : G} (ha : a ∈ K) (hb : b ∈ K)
     (h : (QuotientGroup.mk ⟨a, ha⟩ : kBar K) = QuotientGroup.mk ⟨b, hb⟩) :
     a * b⁻¹ ∈ pPrimeCoreOf 2 K := by
@@ -26,7 +22,7 @@ theorem mem_O_of_mk_eq {a b : G} (ha : a ∈ K) (hb : b ∈ K)
   have hdiv : ((⟨a, ha⟩ : ↥K) / ⟨b, hb⟩ : ↥K) = ⟨a * b⁻¹, K.mul_mem ha (K.inv_mem hb)⟩ :=
     Subtype.ext (by simp [div_eq_mul_inv])
   rw [hdiv] at h1
-  exact Back.Setup91.mem_pPrimeCoreOf_iff.2 ⟨_, h1⟩
+  exact Bg.Iii2.mem_pPrimeCoreOf_iff.2 ⟨_, h1⟩
 
 namespace Base89
 
@@ -60,7 +56,7 @@ theorem exists_n [Finite G] {Eb : Subgroup (MulAut (kBar K))} {rb sb fb : MulAut
     have hfb : Back.actHom H.KN ⟨f, hfC⟩ = fb := by rw [← hfa, act_of_mem H.KN hfC]
     rw [hfb]
     apply H.cen
-    rw [← mulConjMulInv89, hk]
+    rw [← mul_conj_mul_inv, hk]
     group
   have hclass : ∀ (k : kBar K) (c' : ↥K), (QuotientGroup.mk c' : kBar K) = k → ∀ (a b : G)
       (ha : a ∈ K) (hb : b ∈ K), MulAut.conj k * act H.KN a * (MulAut.conj k)⁻¹ = act H.KN b →

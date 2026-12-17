@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.MS93.S34RLin
 public import CFSG.Quasithin.MS93.S34RAsm
 public import CFSG.Quasithin.MS93.SkAssembly
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -16,24 +20,6 @@ variable {G : Type} [Group G]
 
 section Linear
 
-theorem exists_mul_of_mem_sup {L N : Subgroup G} (hN : N ≤ Subgroup.normalizer (L : Set G))
-    {x : G} (hx : x ∈ L ⊔ N) : ∃ ℓ ∈ L, ∃ n ∈ N, x = ℓ * n := by
-  let S : Subgroup G :=
-    { carrier := {y | ∃ ℓ ∈ L, ∃ n ∈ N, y = ℓ * n}
-      one_mem' := ⟨1, L.one_mem, 1, N.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨ℓ₁, hℓ₁, n₁, hn₁, rfl⟩ ⟨ℓ₂, hℓ₂, n₂, hn₂, rfl⟩
-        have hc : n₁ * ℓ₂ * n₁⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 (hN hn₁) ℓ₂).1 hℓ₂
-        exact ⟨ℓ₁ * (n₁ * ℓ₂ * n₁⁻¹), L.mul_mem hℓ₁ hc, n₁ * n₂, N.mul_mem hn₁ hn₂, by group⟩
-      inv_mem' := by
-        rintro _ ⟨ℓ, hℓ, n, hn, rfl⟩
-        have hc : n⁻¹ * ℓ⁻¹ * n⁻¹⁻¹ ∈ L :=
-          (Subgroup.mem_normalizer_iff.1 (hN (N.inv_mem hn)) ℓ⁻¹).1 (L.inv_mem hℓ)
-        exact ⟨n⁻¹ * ℓ⁻¹ * n⁻¹⁻¹, hc, n⁻¹, N.inv_mem hn, by group⟩ }
-  have hle : L ⊔ N ≤ S := sup_le (fun ℓ hℓ => ⟨ℓ, hℓ, 1, N.one_mem, (mul_one ℓ).symm⟩)
-    (fun n hn => ⟨1, L.one_mem, n, hn, (one_mul n).symm⟩)
-  exact hle hx
-
 variable [Finite G] {M T L : Subgroup G}
 
 theorem le_sup_pCoreOf_of_le (h : PUHyp M T L) {M₁ T₁ : Subgroup G} (h₁ : PUHyp M₁ T₁ L)
@@ -42,14 +28,14 @@ theorem le_sup_pCoreOf_of_le (h : PUHyp M T L) {M₁ T₁ : Subgroup G} (h₁ : 
     rw [h₁.eq_sup, h.eq_sup]
     exact sup_le_sup_left hT L
   have hQL : pCoreOf 2 M ≤ Subgroup.normalizer (L : Set G) :=
-    (pCoreOf_le' M).trans h.le_normalizer
+    (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M).trans h.le_normalizer
   have hinf : M₁ ⊓ pCoreOf 2 M ≤ pCoreOf 2 M₁ := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (le_normalizer_inf Subgroup.le_normalizer (hM₁M.trans (le_normalizer_pCoreOf M))) ?_
+      (le_normalizer_inf' Subgroup.le_normalizer (hM₁M.trans (AGLEmbeddingD2.le_normalizer_twoCore M))) ?_
     exact (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le inf_le_right
   intro t ht
-  obtain ⟨ℓ, hℓ, x, hx, rfl⟩ := exists_mul_of_mem_sup hQL (hlin ht)
+  obtain ⟨ℓ, hℓ, x, hx, rfl⟩ := SBd8.mem_sup_of_le_normalizer hQL (hlin ht)
   have hxM₁ : x ∈ M₁ := by
     have hℓ₁ : ℓ ∈ M₁ := h₁.L_le hℓ
     have h' : ℓ⁻¹ * (ℓ * x) ∈ M₁ := M₁.mul_mem (M₁.inv_mem hℓ₁) (h₁.le ht)
@@ -65,7 +51,7 @@ theorem le_linPart_of_le_sup (h : PUHyp M T L) {ι : Type} [Fintype ι] [Decidab
     refine sup_le (fun a ha => ?_) (fun x hx => ?_)
     · obtain ⟨γ, hγ⟩ := hL a ha
       exact ⟨h.L_le ha, ⟨γ, Subgroup.mem_top γ⟩, hγ⟩
-    · exact ⟨pCoreOf_le' M hx, (S34R.pCoreOf_le_linPart h β hx).2⟩
+    · exact ⟨LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M hx, (S34R.pCoreOf_le_linPart h β hx).2⟩
   intro t ht
   exact ⟨ht, (hX (hlin ht)).2⟩
 

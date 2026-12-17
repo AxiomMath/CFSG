@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.GL33KSound
 public import Certificates.Data.Kernel.GL33TShape
 public import CFSG.RankThree.PartTwo.Sec21.FF79GL33Phi
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,11 +14,9 @@ open CFSG.RankThree.PartTwo.Sec21.FF79
 open CFSG.RankThree.PartTwo.Sec21.FF79.GL33 (GL33At e0 e1 e2 decV dec decV_one decV_two
   decV_three decV_nine decV_negV decV_inj mem_span_e12 decV_coord0_eq_zero li_of_raw det_dec)
 
-theorem one_shiftLeft' (c : ℕ) : Nat.shiftLeft 1 c = 2 ^ c := Nat.one_shiftLeft c
-
 theorem bitT_eq (M c : ℕ) : bitT M c = bitK M c := by
   unfold bitT bitK
-  rw [one_shiftLeft']
+  rw [shl_one]
   cases h : M.testBit c
   · have h0 : Nat.land M (2 ^ c) = 0 := by
       apply Nat.eq_of_testBit_eq
@@ -41,7 +40,7 @@ theorem bitT_eq (M c : ℕ) : bitT M c = bitK M c := by
 
 theorem setT_eq (M c : ℕ) : setT M c = M ||| 2 ^ c := by
   unfold setT
-  rw [one_shiftLeft']
+  rw [shl_one]
   rfl
 
 theorem bitT_setT (S a c : ℕ) : bitT (setT S a) c = true ↔ bitT S c = true ∨ c = a := by
@@ -169,9 +168,6 @@ theorem encode_ofCode {c : ℕ} (hc : Good c) (hl : c < 3 ^ 9) :
     encode ((ofCode c : G) : Matrix (Fin 3) (Fin 3) (ZMod 3)) = c := by
   rw [coe_ofCode hc]
   exact eq_of_toM_eq (encode_lt _) hl (toM_encode _)
-
-theorem good_encode (g : G) : Good (encode (g : Matrix (Fin 3) (Fin 3) (ZMod 3))) :=
-  good_of_mem_glCodes (encode_mem_glCodes g)
 
 theorem mulK_sentinel (d : ℕ) : mulK d 19683 = 0 := by
   simp [mulK, mul9]

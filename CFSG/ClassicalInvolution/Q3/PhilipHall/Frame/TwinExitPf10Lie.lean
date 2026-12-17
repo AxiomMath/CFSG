@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T6CoreRestr
 public import CFSG.ClassicalInvolution.Asc77.AscIHSectF
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinIdentLie
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.LiftTransfer
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -33,7 +34,7 @@ theorem oddCent_bot_of_lieSystemData3 {ι X : Type} [Finite ι] [Group X] [Finit
     exact le_bot_iff.mp h2
   exact oddCoreIn_centralizer_eq_bot_of_lieSystemData3
     CFSG.ClassicalInvolution.ModelFacts.modelClauseZero modelOddCentralizerFree3_proved
-    m11Facts m11OddCentralizerFree D hO' x hx
+    MilestoneAssembly.m11Facts m11OddCentralizerFree D hO' x hx
 
 theorem oddCent_bot_of_liftFam' {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)} {n : ℕ}
     (hcit : CIT3Below n) (hΦ : HypOmegaGen Φ) (hlt : Nat.card X < n)

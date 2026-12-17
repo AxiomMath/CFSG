@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Smith81.InspKSpCard
 public import CFSG.LocalAnalysis.StandardType.GGRootCentKGOTwoOmCent
 public import CFSG.LocalAnalysis.StandardType.GGStructSOnePrimeRootCountOmega
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -16,12 +18,6 @@ open Subgroup CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.U
 open CFSG.RankThree.Classical2 (orthDerived)
 open CFSG.RankThree.OrthogonalInvolutions (omegaGroup)
 open scoped MatrixGroups
-
-theorem card_comap_eq_of_le_range {U G : Type*} [Group U] [Group G] {σ : U →* G}
-    (hσ : Function.Injective σ) {L : Subgroup G} (hL : L ≤ σ.range) :
-    Nat.card (L.comap σ) = Nat.card L :=
-  Nat.card_congr (((L.comap σ).equivMapOfInjective σ hσ).trans
-    (MulEquiv.subgroupCongr (Subgroup.map_comap_eq_self hL))).toEquiv
 
 theorem card_dvd_of_decomp {U : Type} [Group U] [Finite U] {x : U} {R L₁ L₂ : Subgroup U}
     (hC : Subgroup.centralizer ({x} : Set U) = R ⊔ (L₁ ⊔ L₂))
@@ -377,6 +373,6 @@ theorem card_centralizer_conj_mulEquiv {P Y : Type*} [Group P] [Group Y] (e : P 
     Nat.card (Subgroup.centralizer ({e (g * x * g⁻¹)} : Set Y)) =
       Nat.card (Subgroup.centralizer ({x} : Set P)) := by
   have hconj : g * x * g⁻¹ = (MulAut.conj g) x := rfl
-  rw [card_centralizer_mulEquiv e, hconj, card_centralizer_mulEquiv (MulAut.conj g) x]
+  rw [card_centralizer_equiv e, hconj, card_centralizer_equiv (MulAut.conj g) x]
 
 end CFSG.RankThree.GF2n.Smith81.Insp.KFact

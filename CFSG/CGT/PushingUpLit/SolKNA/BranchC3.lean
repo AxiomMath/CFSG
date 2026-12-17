@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.BranchC0
 public import CFSG.CGT.PushingUpLit.SolKNA.FinalCaseB
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,7 +22,6 @@ open CFSG.ComponentClassification.AschbacherTightEmbedding (rightConjugate right
 
 open CFSG.Open (IsElemAbelian)
 
-open CFSG.RankThree.GF2n (mem_normalizer_inf)
 
 open CFSG.ComponentClassification.LiteratureLocal.TightCommuting (rightConjugate_mono)
 
@@ -35,27 +35,7 @@ theorem oUpperTwoPrime_eq_of_isPGroup {P : Subgroup G} (h2 : IsPGroup 2 P) :
   apply le_antisymm
   · exact (Subgroup.closure_le _).mpr fun x hx => hx.1
   · intro x hx
-    exact Subgroup.subset_closure ⟨hx, exists_pow_two_pow_eq_one h2 hx⟩
-
-theorem le_of_isSylowOf_of_normal {P T X : Subgroup G} (hT : IsSylowOf 2 T P) (hXP : X ≤ P)
-    (hPX : P ≤ Subgroup.normalizer (X : Set G)) (hX2 : IsPGroup 2 X) : X ≤ T := by
-  obtain ⟨Q, hQ⟩ := hT
-  have hn : (X.subgroupOf P).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hXP).mpr hPX
-  have hp : IsPGroup 2 (X.subgroupOf P) := hX2.of_equiv (Subgroup.subgroupOfEquivOfLe hXP).symm
-  have hle : X.subgroupOf P ≤ (Q : Subgroup ↥P) := hp.le_sylow_of_normal Q
-  rw [← hQ, ← Subgroup.map_subgroupOf_eq_of_le hXP]
-  exact Subgroup.map_mono hle
-
-theorem mem_normalizer_rightConjugate' {K : Subgroup G} {g x : G} :
-    x ∈ Subgroup.normalizer ((rightConjugate K g : Subgroup G) : Set G) ↔
-      g * x * g⁻¹ ∈ Subgroup.normalizer (K : Set G) := by
-  have h : rightConjugate K g = conjSubgroup g⁻¹ K := rfl
-  rw [h, ← conjSubgroup_normalizer, mem_conjSubgroup]
-  simp
-
-theorem isElemAbelian_mono {T X : Subgroup G} (h : IsElemAbelian 2 T) (hXT : X ≤ T) :
-    IsElemAbelian 2 X := CFSG.Open.IsElemAbelian.mono h hXT
+    exact Subgroup.subset_closure ⟨hx, Quasithin.St84.Setup.exists_pow_two_of_mem h2 hx⟩
 
 theorem card_le_two_mul_inf [Finite G] {A B T : Subgroup G} (hB : A.relIndex B = 2) (hTB : T ≤ B) :
     Nat.card ↥T ≤ 2 * Nat.card ↥(A ⊓ T) := by
@@ -115,7 +95,7 @@ theorem normalizer_eq (cfg : NAConfig G K R T g) (h5 : CaseII5 K R T H)
 
 theorem le_pCoreOf (cfg : NAConfig G K R T g) (h5 : CaseII5 K R T H) :
     H ≤ pCoreOf 2 K :=
-  le_pCoreOf_of_normal (le_K cfg h5) (isPGroup cfg h5) (K_le_normalizer cfg h5)
+  Quasithin.RonanE42.Gen.le_pCoreOf_of_normal (le_K cfg h5) (isPGroup cfg h5) (K_le_normalizer cfg h5)
 
 theorem stSetting (cfg : NAConfig G K R T g) (h5 : CaseII5 K R T H)
     (hHM : Subgroup.normalizer (K : Set G) ≤ Subgroup.normalizer (H : Set G)) :
@@ -155,16 +135,16 @@ theorem TH_le_T (cfg : NAConfig G K R T g) (h5 : CaseII5 K R T H)
   have hHK := le_K cfg h5
   have hKH := K_le_normalizer cfg h5
   have hJn : rightConjugate K g ≤ Subgroup.normalizer (rightConjugate H g : Set G) :=
-    fun x hx => mem_normalizer_rightConjugate'.mpr (hKH ((mem_rightConjugate_iff K g x).mp hx))
+    fun x hx => ComponentClassification.Asc76.Sec5.mem_normalizer_rightConjugate.mpr (hKH ((mem_rightConjugate_iff K g x).mp hx))
   have hPn : rightConjugate K g ⊓ Subgroup.normalizer (K : Set G) ≤
       Subgroup.normalizer ((TH H g : Subgroup G) : Set G) := fun x hx => by
     obtain ⟨hxJ, hxM⟩ := Subgroup.mem_inf.mp hx
-    refine mem_normalizer_inf (hJn hxJ) ?_
+    refine ABGLocalTools.mem_normalizer_inf (hJn hxJ) ?_
     rw [hHN]
     exact Subgroup.le_normalizer hxM
   have hTHP : TH H g ≤ rightConjugate K g ⊓ Subgroup.normalizer (K : Set G) :=
     le_inf (inf_le_left.trans (rightConjugate_mono g hHK)) (by rw [← hHN]; exact inf_le_right)
-  exact le_of_isSylowOf_of_normal cfg.sylowT hTHP hPn (isPGroup_TH cfg h5)
+  exact LocalAnalysis.UniquenessCase.UC22.uc22p22na_le_sylow_of_normal cfg.sylowT hTHP hPn (isPGroup_TH cfg h5)
 
 theorem card_T_le_two_mul_TH (cfg : NAConfig G K R T g) (h5 : CaseII5 K R T H)
     (hHM : Subgroup.normalizer (K : Set G) ≤ Subgroup.normalizer (H : Set G)) :

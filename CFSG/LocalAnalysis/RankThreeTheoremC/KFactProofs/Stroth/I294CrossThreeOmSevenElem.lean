@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossT
 public import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -39,7 +40,7 @@ theorem pairRot_pow_three {Q : QuadraticForm K V} {x y : V} (hxy : Q x = Q y)
 
 theorem pairRot_apply_y {Q : QuadraticForm K V} {x y : V} (hxy : Q x = Q y)
     (hB : polar Q x y = Q y) (hy : Q y ≠ 0) : pairRot Q x y y = x - y := by
-  rw [pairRot, mul_apply_eq_comp, reflect_apply_vec_self hy, map_neg,
+  rw [pairRot, mul_apply_eq_comp, ComponentClassification.HarrisLit.Hin.reflect_self_eq hy, map_neg,
     reflect_apply_left hxy hB hy]
   abel
 
@@ -52,7 +53,7 @@ theorem commute_pairRot {Q : QuadraticForm K V} {x y x' y' : V} (h1 : polar Q x 
     (h2 : polar Q x y' = 0) (h3 : polar Q y x' = 0) (h4 : polar Q y y' = 0) :
     Commute (pairRot Q x y) (pairRot Q x' y') := by
   have c : ∀ {a b : V}, polar Q a b = 0 → Commute (reflect Q a) (reflect Q b) :=
-    fun h => reflect_mul_comm_of_polar_eq_zero h
+    fun h => GH74.Filter.reflect_comm h
   exact ((c h1).mul_right (c h2)).mul_left ((c h3).mul_right (c h4))
 
 theorem commute_pairRot_of_goodPair {Q : QuadraticForm K V} {g : V ≃ₗ[K] V}
@@ -70,7 +71,7 @@ theorem commute_pairRot_of_goodPair {Q : QuadraticForm K V} {g : V ≃ₗ[K] V}
     · rw [h1, h2, reflect_neg_vec]
       have h5 := reflect_conj (reflect_mem_orthogonalGroup Q y) (x - y)
       have h6 : reflect Q y (x - y) = x := by
-        rw [map_sub, reflect_apply_right hB hy, reflect_apply_vec_self hy]
+        rw [map_sub, reflect_apply_right hB hy, ComponentClassification.HarrisLit.Hin.reflect_self_eq hy]
         abel
       rw [reflect_inv, h6] at h5
       calc reflect Q y * reflect Q (x - y) = reflect Q y * reflect Q (x - y) * reflect Q y *

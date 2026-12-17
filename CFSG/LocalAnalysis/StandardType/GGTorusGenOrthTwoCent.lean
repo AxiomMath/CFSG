@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTorusGenSpTwoCentFrame
 import CFSG.LocalAnalysis.AGLEmbedding.ThreeCentLieTwoOFix
 import CFSG.LocalAnalysis.AGLEmbedding.ThreeCentLieTwoBasic
 import CFSG.LocalAnalysis.AGLEmbedding.ThreeCentLieTwoBlocks
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -48,7 +49,7 @@ private theorem quad_map_of_polar {K : Type} [Field K] [CharP K 2] {V : Type} [A
     (hgA : ∀ (a : V ≃ₗ[K] V) (ha : a ∈ A) (w : freeSp A),
       (g (restrFree A ⟨a, le_stab ha⟩ w) : V) = a (g w : V))
     (w : freeSp A) : Q (g w : V) = Q (w : V) := by
-  have hA : (Fintype.card A : K) ≠ 0 := natCast_card_ne_zero_of_odd hodd
+  have hA : (Fintype.card A : K) ≠ 0 := cast_ne_zero_of_odd hodd
   let D : freeSp A →+ K :=
     { toFun := fun u => Q (g u : V) - Q (u : V)
       map_zero' := by simp
@@ -91,7 +92,7 @@ private theorem restrict_hsc {K : Type} [Field K] [Finite K] [CharP K 2]
       (∀ e ∈ (orthRestrict A A hAO le_stab).range, g * e = e * g) → g ^ 3 = 1 →
       g ∈ (orthRestrict A A hAO le_stab).range := by
   intro g hgcomm hg3
-  have hA : (Fintype.card A : K) ≠ 0 := natCast_card_ne_zero_of_odd hodd
+  have hA : (Fintype.card A : K) ≠ 0 := cast_ne_zero_of_odd hodd
   let gL : freeSp A ≃ₗ[K] freeSp A :=
     LinearMap.GeneralLinearGroup.generalLinearEquiv K (freeSp A) g.val
   have gL_apply : ∀ w, gL w = (g.val : Module.End K (freeSp A)) w := fun w => by
@@ -162,7 +163,7 @@ theorem ggTorusCentSC_orthDerivedTwo {K : Type} [Field K] [Finite K] [CharP K 2]
     obtain ⟨n, hn⟩ := hE.isPGroup.exists_card_eq
     rw [hn]
     exact (by norm_num : Odd 3).pow
-  have hA0 : (Fintype.card A : K) ≠ 0 := natCast_card_ne_zero_of_odd hAodd
+  have hA0 : (Fintype.card A : K) ≠ 0 := cast_ne_zero_of_odd hAodd
   have hDO := CFSG.RankThree.PartOne.KCOrthogonal.orthDerived_le_orthogonalGroup (Q := Q)
   have hAO : A ≤ TauCeti.QuadraticMap.orthogonalGroup Q := (Subgroup.map_subtype_le _).trans hDO
   have hscA : ∀ g : ↥(orthDerived Q),

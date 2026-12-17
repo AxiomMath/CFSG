@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Subfunctors
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec4.Thm41AuxBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -23,7 +25,7 @@ theorem mem_signalizers_thetaSolFun_of_solvable (hθ : NearFunctor p A θ) {Q : 
   have hDb : dsub A θ ≤ Subgroup.centralizer {a} :=
     (dsub_le_centralizer hθ).trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr ha))
   have hAb : A ≤ Subgroup.centralizer {a} := fun g hg =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem hθ.elemAbelian.1 hg ha)
+    Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem_comm hθ.elemAbelian.1 hg ha)
   have hadm : Admits (dsub A θ ⊔ A) (Q ⊓ Subgroup.centralizer {a}) :=
     Admits.inf (sup_le hQ.2 hAQ) (admits_centralizer_singleton (sup_le hDb hAb))
   have hle : Q ⊓ Subgroup.centralizer {a} ≤ θ a := hθQ a ha ha1
@@ -78,7 +80,7 @@ theorem exists_ssol
       exact (Subgroup.mem_normalizer_iff.mp hdn s).mp hsS
     have hle : S' ≤ S := hmax S' hS'mem
     have heq : S' = S := Subgroup.eq_of_le_of_card_ge hle hcard.ge
-    exact Thm41Aux.mem_normalizer_of_map_conj_eq heq
+    exact mem_normalizer_of_map_conj_eq_self_k heq
   exact ⟨S, ⟨hSassoc, hDS⟩, hSsol, fun Q hQ hQs =>
     hmax Q (mem_signalizers_thetaSolFun_of_solvable hθ hQ hQs)⟩
 

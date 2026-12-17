@@ -2,6 +2,10 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbFourSevenRed
 public import CFSG.CGT.PushingUpLit.CGT6.EmbFourSevenSympl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -43,37 +47,9 @@ theorem NabHyp.conj_mem' (h : NabHyp Y P p) {y : G} (hy : y ∈ Y) {a : G} (ha :
     y⁻¹ * a * y ∈ P := by
   simpa using h.conj_mem (inv_mem hy) ha
 
-theorem le_normalizer_of_forall {A S : Subgroup G} (h : ∀ a ∈ A, ∀ s ∈ S, a * s * a⁻¹ ∈ S) :
-    A ≤ Subgroup.normalizer (S : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  refine ⟨fun hs => h a ha s hs, fun hs => ?_⟩
-  have := h a⁻¹ (inv_mem ha) _ hs
-  simpa [mul_assoc] using this
-
-theorem conj_mem_commutator {A B : Subgroup G} {g : G}
-    (h1 : ∀ a ∈ A, ∀ b ∈ B, g * ⁅a, b⁆ * g⁻¹ ∈ ⁅A, B⁆) :
-    ∀ x ∈ ⁅A, B⁆, g * x * g⁻¹ ∈ ⁅A, B⁆ := by
-  intro x hx
-  rw [Subgroup.commutator_def] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    exact h1 a ha b hb
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [this]
-    exact mul_mem hx hy
-  | inv x _ hx =>
-    have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact inv_mem hx
-
 theorem P_le_normalizer_commutator {P : Subgroup G} (B : Subgroup G) :
     P ≤ Subgroup.normalizer ((⁅P, B⁆ : Subgroup G) : Set G) :=
-  le_normalizer_of_forall fun g hg => conj_mem_commutator fun a ha b hb => by
+  le_normalizer_of_conj fun g hg => r187_conj_mem fun a ha b hb => by
     have : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a, b⁆ * ⁅g, b⁆⁻¹ := by
       simp only [commutatorElement_def]
       group
@@ -84,7 +60,7 @@ theorem P_le_normalizer_commutator {P : Subgroup G} (B : Subgroup G) :
 theorem NabHyp.Y_le_normalizer_commutator (h : NabHyp Y P p) {B : Subgroup G}
     (hB : ∀ y ∈ Y, ∀ b ∈ B, y * b * y⁻¹ ∈ B) :
     Y ≤ Subgroup.normalizer ((⁅P, B⁆ : Subgroup G) : Set G) :=
-  le_normalizer_of_forall fun y hy => conj_mem_commutator fun a ha b hb => by
+  le_normalizer_of_conj fun y hy => r187_conj_mem fun a ha b hb => by
     have : y * ⁅a, b⁆ * y⁻¹ = ⁅y * a * y⁻¹, y * b * y⁻¹⁆ := by
       simp only [commutatorElement_def]
       group
@@ -123,7 +99,7 @@ theorem NabHyp.nabZ_lt (h : NabHyp Y P p) : nabZ P < P := by
 
 theorem NabHyp.Y_le_normalizer_nabZ (h : NabHyp Y P p) :
     Y ≤ Subgroup.normalizer (nabZ P : Set G) :=
-  le_normalizer_of_forall fun y hy z hz => by
+  le_normalizer_of_conj fun y hy z hz => by
     obtain ⟨hzP, hzc⟩ := mem_nabZ.mp hz
     refine mem_nabZ.mpr ⟨h.conj_mem hy hzP, fun a ha => ?_⟩
     have h1 := hzc (y⁻¹ * a * y) (h.conj_mem' hy ha)
@@ -168,12 +144,12 @@ variable {Γ : Type*} [Group Γ] {M : Type*} [Group M]
   mul_mem' := fun {a b} ha hb k hk => by
     have e : (⟨⁅a * b, k⁆, hk⟩ : ↥(Subgroup.center Γ)) =
         ⟨⁅a, k⁆, hc a k⟩ * ⟨⁅b, k⁆, hc b k⟩ :=
-      Subtype.ext (comm_mul_left_of_central hc a b k)
+      Subtype.ext (cm_left hc a b k)
     rw [e, map_mul, ha k (hc a k), hb k (hc b k), one_mul]
   inv_mem' := fun {a} ha k hk => by
     have e : (⟨⁅a⁻¹, k⁆, hk⟩ : ↥(Subgroup.center Γ)) = (⟨⁅a, k⁆, hc a k⟩)⁻¹ := by
       apply Subtype.ext
-      have := comm_mul_left_of_central hc a⁻¹ a k
+      have := cm_left hc a⁻¹ a k
       rw [inv_mul_cancel, commutatorElement_one_left] at this
       exact eq_inv_of_mul_eq_one_left this.symm
     rw [e, map_inv, ha k (hc a k), inv_one]
@@ -285,7 +261,7 @@ theorem NabHyp.le_center_of_invariant (h : NabHyp Y P p) (Q : Subgroup ↥P)
     have : q = g := Subtype.ext hqg
     rwa [← this]
   have hY : Y ≤ Subgroup.normalizer ((Q.map P.subtype : Subgroup G) : Set G) :=
-    le_normalizer_of_forall fun y hy s hs => by
+    le_normalizer_of_conj fun y hy s hs => by
       obtain ⟨q, hq, rfl⟩ := hs
       exact ⟨normConj P y (h.normalizes hy) q, hQ y hy q hq, coe_normConj P y (h.normalizes hy) q⟩
   intro q hq
@@ -410,7 +386,7 @@ theorem NabHyp.exists_gen_act (h : NabHyp Y P p) {S : Set G} (hgen : Subgroup.cl
       rw [this]
       exact inv_mem h1
   have hPN : P ≤ Subgroup.normalizer (nabZ P : Set G) :=
-    le_normalizer_of_forall fun g hg z hz => by
+    le_normalizer_of_conj fun g hg z hz => by
       have : g * z * g⁻¹ = z := by
         rw [(mem_nabZ.mp hz).2 g hg, mul_inv_cancel_right]
       rw [this]

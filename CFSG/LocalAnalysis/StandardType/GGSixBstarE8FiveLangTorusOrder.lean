@@ -10,6 +10,7 @@ public import CFSG.LieType.SeitzGeneration.RegimesExcFamilies
 public import CFSG.RankThree.PartOne.KE.A1SL2
 public import CFSG.RankThree.PartOne.KE.A1Torus
 public import CFSG.RankThree.PartOne.KE.SigmaUntwisted
+import CFSG.Shared.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 

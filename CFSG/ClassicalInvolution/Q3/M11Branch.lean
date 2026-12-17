@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.M11Exact
 public import CFSG.ClassicalInvolution.Q3.Quasisimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -14,29 +17,12 @@ section Transport
 
 variable {X X' : Type} [Group X] [Group X']
 
-theorem map_centralizer_singleton_mulEquiv₃ (e : X ≃* X') (z : X) :
-    (Subgroup.centralizer ({z} : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ({e z} : Set X') := by
-  ext x'
-  obtain ⟨x, rfl⟩ := e.surjective x'
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_centralizer_iff,
-    Subgroup.mem_centralizer_iff]
-  simp only [Set.mem_singleton_iff, forall_eq]
-  rw [← map_mul, ← map_mul, e.injective.eq_iff]
-
-theorem map_map_symm_mulEquiv₃ (e : X ≃* X') (L : Subgroup X) :
-    (L.map e.toMonoidHom).map e.symm.toMonoidHom = L := by
-  rw [Subgroup.map_map]
-  have : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id X :=
-    MonoidHom.ext fun x => e.symm_apply_apply x
-  rw [this, Subgroup.map_id]
-
 theorem IsClassicalMember3.map_mulEquiv (e : X ≃* X') {L : Subgroup X} {z : X}
     (h : IsClassicalMember3 L z) : IsClassicalMember3 (L.map e.toMonoidHom) (e z) where
   orderOf_eq_two := by rw [MulEquiv.orderOf_eq]; exact h.orderOf_eq_two
   mem := Subgroup.mem_map_of_mem _ h.mem
   subnormal := by
-    rw [← map_centralizer_singleton_mulEquiv₃]
+    rw [← lmap_centralizer]
     exact isSubnormal_map_mulEquiv e h.subnormal
   nonempty_equiv := by
     obtain ⟨e'⟩ := h.nonempty_equiv
@@ -58,11 +44,11 @@ theorem IsClassicalMember3.card_eq_of_mulEquiv_m11 (e : X ≃* ↥NativeSporadic
   have hC : Nat.card (Subgroup.centralizer ({z} : Set X)) ≤ 48 := by
     have h1 := Subgroup.card_map_of_injective (f := e.toMonoidHom)
       (K := Subgroup.centralizer ({z} : Set X)) e.injective
-    rw [map_centralizer_singleton_mulEquiv₃] at h1
+    rw [lmap_centralizer] at h1
     rw [← h1]
     exact card_centralizer_le_of_orderOf_eq_two hz
   have hle : Nat.card L ≤ 48 :=
-    (Subgroup.card_le_of_le (isSubnormal_le h.subnormal)).trans hC
+    (Subgroup.card_le_of_le (IsSubnormal.le h.subnormal)).trans hC
   obtain ⟨e'⟩ := h.nonempty_equiv
   have hq : Nat.card (L ⧸ classicalInvolutionOddCore L) = 24 := by
     rw [Nat.card_congr e'.toEquiv, natCard_sl2Three]
@@ -81,7 +67,7 @@ theorem m11Branch3 : M11Branch3 := by
   intro Y _ _ Λ hΛ hqs hO hex
   obtain ⟨ψ, hψ⟩ := hex
   have hsimple : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hqs.2
-  have hM : IsSimpleGroup ↥NativeSporadic.M11 := m11Facts.1
+  have hM : IsSimpleGroup ↥NativeSporadic.M11 := MilestoneAssembly.m11Facts.1
   have hψinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff]
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ψ.ker with h | h
@@ -127,11 +113,11 @@ theorem m11Branch3 : M11Branch3 := by
       exact Subgroup.mem_iSup_of_mem () ⟨f x, f.symm_apply_apply x⟩
     fundamental := fun L hL => by
       obtain ⟨z, hz⟩ := hΛ.classical L hL
-      exact ⟨(), L.map f.toMonoidHom, ⟨f z, hz.map_mulEquiv f⟩, (map_map_symm_mulEquiv₃ f L).symm⟩
+      exact ⟨(), L.map f.toMonoidHom, ⟨f z, hz.map_mulEquiv f⟩, (map_symm_map_equiv f L).symm⟩
     meets := fun _ => by
       obtain ⟨z, hz⟩ := hΛ.classical L₀ hL₀
       exact ⟨L₀.map f.toMonoidHom, ⟨f z, hz.map_mulEquiv f⟩, by
-        rw [map_map_symm_mulEquiv₃ f L₀]
+        rw [map_symm_map_equiv f L₀]
         exact hL₀⟩
     card_eq := fun L hL => by
       obtain ⟨z, hz⟩ := hΛ.classical L hL

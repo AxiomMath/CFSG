@@ -10,6 +10,13 @@ public import CFSG.Quasithin.Vol2.KGFactC31HSData
 public import CFSG.RankThree.Native.HSMcLSmall
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.List.Basic
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.LocalComp.ExcGlue
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -65,7 +72,7 @@ theorem orb5 : orbCheck 100 5 invs [lineT 0] cands5 = true := by
     Bool.true_and, List.all_eq_true]
   intro t ht
   obtain ⟨j, hj, rfl⟩ := mem_invs t ht
-  rw [orbOne_tabP hsz ppL0 (inv_facts hj).1 ppC5]
+  rw [orbOne_tabP CertificateChecks.KernelHS100.hw ppL0 (inv_facts hj).1 ppC5]
   exact (inv_facts hj).2.1
 
 theorem act5b : actCheck 100 5 invs [lineT 2] = true := by
@@ -91,7 +98,7 @@ theorem orb7 : orbCheck 100 7 invs [x7T] cands7 = true := by
     Bool.true_and, List.all_eq_true]
   intro t ht
   obtain ⟨j, hj, rfl⟩ := mem_invs t ht
-  rw [orbOne_tabP hsz pX (inv_facts hj).1 ppC7]
+  rw [orbOne_tabP CertificateChecks.KernelHS100.hw pX (inv_facts hj).1 ppC7]
   exact (inv_facts hj).2.2.2.2.1
 
 theorem act11 : actCheck 100 11 invs [x11T] = true := by
@@ -113,9 +120,9 @@ theorem candInv : ((List.range 7).all fun k => invOK 100 (candT k) (invT 100 (ca
 theorem ebW (ws : List (List Int)) :
     ebasisOK 100 (ws.map (wordT 100 gensT)) = pebasis 100 7 (ws.map pw) := by
   rw [mapW]
-  exact ebasisOK_tabP hsz (ppL ws)
+  exact ebasisOK_tabP CertificateChecks.KernelHS100.hw (ppL ws)
 
-theorem kEbP : pebasis 100 7 u16P = true ∧ pebasis 100 7 u8P = true := and_split kEb
+theorem kEbP : pebasis 100 7 u16P = true ∧ pebasis 100 7 u8P = true := CFSG.and_of kEb
 
 theorem eb16 : ebasisOK 100 u16T = true := (ebW u16W).trans kEbP.1
 theorem eb8 : ebasisOK 100 u8T = true := (ebW u8W).trans kEbP.2
@@ -124,7 +131,7 @@ theorem cntW (ws : List (List Int)) :
     (cbP.map (tabP 100 7)).countP (commAll 100 (ws.map (wordT 100 gensT))) =
       cbP.countP (pcommAll 100 7 (ws.map pw)) := by
   rw [mapW, List.countP_map]
-  exact countP_congr' fun c hcc => commAll_tabP (ppL ws) (ppcb c hcc)
+  exact CFSG.countP_congr' fun c hcc => commAll_tabP (ppL ws) (ppcb c hcc)
 
 theorem cent16 : cbT.countP (commAll 100 u16T) = 16 := by
   have h1 : cbT.countP (commAll 100 u16T) = cbP.countP (pcommAll 100 7 u16P) := by
@@ -139,16 +146,16 @@ theorem cent8 : cbT.countP (commAll 100 u8T) = 64 := by
   rw [h1, Nat.eq_of_beq_eq_true kC8]
 
 theorem kCosP : pcosetOK 100 7 (HP.F 0) u16P r16P = true ∧ pcosetOK 100 7 (HP.F 0) u8P r8P = true :=
-  and_split kCos
+  CFSG.and_of kCos
 
 theorem coset16 : cosetOK 100 b0T u16T u16CosetT = true := by
   have e : b0T = tabP 100 7 (HP.F 0) := aT_eq
-  rw [e, u16T, u16CosetT, tabsOf, tabsOf, mapW, mapW, cosetOK_tabP hsz ppA (ppL u16W) (ppL u16CosetW)]
+  rw [e, u16T, u16CosetT, tabsOf, tabsOf, mapW, mapW, cosetOK_tabP CertificateChecks.KernelHS100.hw ppA (ppL u16W) (ppL u16CosetW)]
   exact kCosP.1
 
 theorem coset8 : cosetOK 100 b0T u8T u8CosetT = true := by
   have e : b0T = tabP 100 7 (HP.F 0) := aT_eq
-  rw [e, u8T, u8CosetT, tabsOf, tabsOf, mapW, mapW, cosetOK_tabP hsz ppA (ppL u8W) (ppL u8CosetW)]
+  rw [e, u8T, u8CosetT, tabsOf, tabsOf, mapW, mapW, cosetOK_tabP CertificateChecks.KernelHS100.hw ppA (ppL u8W) (ppL u8CosetW)]
   exact kCosP.2
 
 theorem cos_map (ws : List (List Int)) : ∀ {l : List Nat}, (∀ r ∈ l, PP 100 7 r) →
@@ -163,9 +170,9 @@ theorem cos_map (ws : List (List Int)) : ∀ {l : List Nat}, (∀ r ∈ l, PP 10
     congr 1
     unfold cosCnt
     rw [List.countP_map]
-    refine countP_congr' fun c hc => ?_
+    refine CFSG.countP_congr' fun c hc => ?_
     simp only [Function.comp_apply]
-    rw [compT_tabP' hrp (ppcb c hc), normAll_tabP hsz (ppL ws) (hrp.pc (ppcb c hc))]
+    rw [compT_tabP' hrp (ppcb c hc), normAll_tabP CertificateChecks.KernelHS100.hw (ppL ws) (hrp.pc (ppcb c hc))]
 
 theorem sum_rec {l : List Nat} {f : Nat → Nat} {K : Nat → Nat} {m : Nat} (hl : l.length = m)
     (h : ∀ i < m, f (l.getD i 0) = K i) : (l.map f).sum = ((List.range m).map K).sum := by
@@ -188,7 +195,7 @@ theorem ptEq_eq {T b s : Nat} (hT : PP 100 7 T) (hb : PP 100 7 b) (hs : PP 100 7
   unfold ptEq CFSG.Monster.B.Co2.Native.eqA
   rw [CFSG.Monster.B.Co2.allLt_iff, CFSG.KS.Raw.Orb.allN_iff]
   refine forall_congr' fun p => forall_congr' fun hp => ?_
-  rw [CFSG.KC.Child3.unpack_get' hp, CFSG.KC.Child3.unpack_get' hp, CFSG.KS.PF.pg_pcomp (by norm_num) hp,
+  rw [SporSch.unpack_getT hp, SporSch.unpack_getT hp, CFSG.KS.PF.pg_pcomp (by norm_num) hp,
     CFSG.KS.PF.pg_pcomp (by norm_num) hp, Nat.beq_eq, beq_iff_eq]
 
 theorem preFT_of {nb ns : Nat} {B S : Nat → Nat} {L T : Nat} {τ : Nat → Nat}
@@ -216,7 +223,7 @@ theorem pnormF_eq {nb ns : Nat} {B S P : Nat → Nat} {T : Nat} {τ : Nat → Na
   refine all_congr' fun b hb => ?_
   obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hb
   have hbP := hB j (List.mem_range.1 hj)
-  refine any_congr' fun m _ => ?_
+  refine CFSG.KTabPack.any_congr_mem fun m _ => ?_
   rw [hτ 0 (by norm_num), hτ _ (hbP.2.1 0 (by norm_num))]
   congr 1
   apply Bool.eq_iff_iff.2
@@ -267,7 +274,7 @@ theorem norm_rec {ws : List (List Int)} {B S : Nat → Nat} {nb ns : Nat} (hl : 
   have hsp := span_rec (by rw [List.length_map, hl, hns]) hS
   unfold pnormAll pnormT
   rw [hsp, basis_rec hl hB]
-  refine all_congr' fun b hb => any_congr' fun s hs => ?_
+  refine all_congr' fun b hb => CFSG.KTabPack.any_congr_mem fun s hs => ?_
   obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hb
   obtain ⟨m, hm, rfl⟩ := List.mem_map.1 hs
   have hbP : PP 100 7 (B j) := by
@@ -275,7 +282,7 @@ theorem norm_rec {ws : List (List Int)} {B S : Nat → Nat} {nb ns : Nat} (hl : 
     exact ppw' _
   have hsP : PP 100 7 (S m) := by
     rw [hS m (List.mem_range.1 hm)]
-    exact PP_pmask hsz _ (ppL ws) m
+    exact PP_pmask CertificateChecks.KernelHS100.hw _ (ppL ws) m
   rw [← beq_comm_conj hT hbP hsP, ptEq_eq hT hbP hsP]
 
 @[expose] def InHS (x : Nat) : Prop := PP 100 7 x ∧ CFSG.KC.HeGlueK.sg 100 7 x ∈ hs100P
@@ -310,7 +317,7 @@ theorem eqB5 {x y : Nat} (hx : InHS x) (hy : InHS y)
     rw [Equiv.Perm.mul_apply, Equiv.Perm.inv_eq_iff_eq]
     apply Fin.ext
     rw [← CFSG.KC.HeGlueK.rep_sg hx.1 q, ← CFSG.KC.HeGlueK.rep_sg hy.1 q,
-      CFSG.KC.Child3.unpack_get' q.2, CFSG.KC.Child3.unpack_get' q.2]
+      SporSch.unpack_getT q.2, SporSch.unpack_getT q.2]
     exact h q hq5
   exact (inv_mul_eq_one.1 h1).symm
 
@@ -345,7 +352,7 @@ theorem pnormL_eq {nb ns : Nat} {B S P : Nat → Nat} (hB : ∀ j < nb, InHS (B 
   refine all_congr' fun b hb => ?_
   obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hb
   rw [List.any_map]
-  refine any_congr' fun m hm => ?_
+  refine CFSG.KTabPack.any_congr_mem fun m hm => ?_
   change _ = ptEq T (B j) (S m)
   rw [ptB5_eq hT (hB j (List.mem_range.1 hj)) (hS m (List.mem_range.1 hm))]
   cases h : ptEq T (B j) (S m)
@@ -380,13 +387,6 @@ theorem kHSsP : (∀ i < 15, hsMemK (R16 i) = true) ∧ (∀ i < 7, hsMemK (R8 i
 theorem trHS : ∀ L ∈ trPL 100 7 CCA.LR CCA.TR 3, ∀ t ∈ L, InHS t := fun L hL t ht =>
   inHS_of (kTRP.1 L hL t ht) (kHSsP.2.2.2.2.2.2 L hL t ht)
 
-theorem foldl_addS {α : Type} (k : α → Nat) : ∀ (T : List α) (a : Nat),
-    T.foldl (fun c t => c + k t) a = a + (T.map k).sum
-  | [], a => by simp
-  | t :: T, a => by
-    rw [List.foldl_cons, foldl_addS k T, List.map_cons, List.sum_cons]
-    omega
-
 theorem countP_sumI {α : Type} (p : α → Bool) : ∀ T : List α,
     T.countP p = (T.map fun t => if p t then 1 else 0).sum
   | [] => rfl
@@ -402,7 +402,7 @@ theorem pf_countP (F : Nat → Bool) : ∀ (Ls : List (List Nat)) (g : Nat) (acc
     omega
   | T :: Ts, g, acc => by
     simp only [pfilterProducts, pcountProducts]
-    rw [foldl_addS, Nat.zero_add]
+    rw [CFSG.foldl_addS, Nat.zero_add]
     induction T generalizing acc with
     | nil => simp
     | cons t T ih =>
@@ -420,8 +420,8 @@ theorem pc_assocP {a b c : Nat} (ha : PP 100 7 a) (hb : PP 100 7 b) (hc : PP 100
     rw [sg_pcK ha (hb.pc hc), sg_pcK hb hc, sg_pcK (ha.pc hb) hc, sg_pcK ha hb, mul_assoc])
 
 theorem pc_ridP {a : Nat} (ha : PP 100 7 a) : pc 100 7 a (pidn 100 7) = a :=
-  (CFSG.KC.HeGlueK.PP_eq_iff (ha.pc (PP.id hsz)) ha).2 (by
-    rw [sg_pcK ha (PP.id hsz), CFSG.KC.HeGlueK.sg_id hsz, mul_one])
+  (CFSG.KC.HeGlueK.PP_eq_iff (ha.pc (PP.id CertificateChecks.KernelHS100.hw)) ha).2 (by
+    rw [sg_pcK ha (PP.id CertificateChecks.KernelHS100.hw), CFSG.KC.HeGlueK.sg_id CertificateChecks.KernelHS100.hw, mul_one])
 
 theorem pcount_shift (F : Nat → Bool) {R : Nat} (hR : PP 100 7 R) : ∀ (Ls : List (List Nat)),
     (∀ T ∈ Ls, ∀ t ∈ T, PP 100 7 t) → ∀ g, PP 100 7 g →
@@ -429,7 +429,7 @@ theorem pcount_shift (F : Nat → Bool) {R : Nat} (hR : PP 100 7 R) : ∀ (Ls : 
   | [], _, g, _ => by simp only [pcountProducts]
   | T :: Ts, hL, g, hg => by
     simp only [pcountProducts]
-    rw [foldl_addS, foldl_addS]
+    rw [CFSG.foldl_addS, CFSG.foldl_addS]
     congr 2
     refine List.map_congr_left fun t ht => ?_
     have htP := hL T List.mem_cons_self t ht
@@ -450,14 +450,14 @@ theorem cosF_eq {f : (Nat → Nat) → Bool} {F : Nat → Bool}
   | [], h, _, _, _, _, _ => absurd rfl h
   | [T], _, hL, g, G, hG, hg => by
     simp only [cosF, pcountProducts]
-    rw [foldl_addS, Nat.zero_add, countP_sumI]
+    rw [CFSG.foldl_addS, Nat.zero_add, countP_sumI]
     congr 1
     refine List.map_congr_left fun t ht => ?_
     have htH := hL T List.mem_cons_self t ht
     rw [hf _ _ (hG.mul htH) (pg_stepF hg htH.1)]
   | T :: T' :: Ts, _, hL, g, G, hG, hg => by
     simp only [cosF]
-    rw [pcountProducts, foldl_addS, foldl_addS]
+    rw [pcountProducts, CFSG.foldl_addS, CFSG.foldl_addS]
     congr 2
     refine List.map_congr_left fun t ht => ?_
     have htH := hL T List.mem_cons_self t ht
@@ -479,12 +479,12 @@ theorem cosCnt_rec {ws rs : List (List Int)} {B S R P K : Nat → Nat} {nb ns L 
   unfold cosCnt
   have hRP : PP 100 7 (R i) := by rw [hR i hi]; exact ppw' _
   have hBP : ∀ j < nb, PP 100 7 (B j) := fun j hj => by rw [hB j hj]; exact ppw' _
-  have hSP : ∀ m < ns, PP 100 7 (S m) := fun m hm => by rw [hS m hm]; exact PP_pmask hsz _ (ppL ws) m
+  have hSP : ∀ m < ns, PP 100 7 (S m) := fun m hm => by rw [hS m hm]; exact PP_pmask CertificateChecks.KernelHS100.hw _ (ppL ws) m
   have h1 : cbP.countP (fun c => pnormAll 100 7 (ws.map pw) (pc 100 7 (R i) c)
       (pinv 100 7 (pc 100 7 (R i) c))) = cbP.countP fun c => pnormT nb ns B S (pc 100 7 (R i) c) :=
-    countP_congr' fun c hc => norm_rec hl hns hB hS (hRP.pc (ppcb c hc))
+    CFSG.countP_congr' fun c hc => norm_rec hl hns hB hS (hRP.pc (ppcb c hc))
   rw [h1, cbP, pf_countP, List.countP_nil, Nat.add_zero,
-    pcount_shift _ hRP _ kTRP.1 _ (PP.id hsz), pc_ridP hRP]
+    pcount_shift _ hRP _ kTRP.1 _ (PP.id CertificateChecks.KernelHS100.hw), pc_ridP hRP]
   exact (cosF_eq (fun τ G hG hτ => by
       rw [pnormF_eq hBP hτ, pnormL_eq (fun j hj => inHS_of (hBP j hj) (hBH j hj))
         (fun m hm => inHS_of (hSP m hm) (hSH m hm)) hPT hG]
@@ -517,11 +517,11 @@ theorem mzW {bs : List Nat} (hb : ∀ b ∈ bs, PP 100 7 b) (ws : List (List Int
   rw [permsOf, List.zip_map_left, List.zip_map_left, List.all_map, List.all_map]
   refine all_congr' fun p _ => ?_
   simp only [Function.comp_apply, Prod.map_fst, Prod.map_snd, id]
-  rw [toTable_tab, masksOK_tabP hsz hb (ppw' _)]
+  rw [toTable_tab, masksOK_tabP CertificateChecks.KernelHS100.hw hb (ppw' _)]
 
 theorem kMasksP : ((m16GenW.map pw).zip m16Masks).all (fun p => pmasksOK 100 7 u16P p.1 p.2) = true ∧
     ((n8GenW.map pw).zip n8Masks).all (fun p => pmasksOK 100 7 u8P p.1 p.2) = true :=
-  and_split kMasks
+  CFSG.and_of kMasks
 
 theorem masks16 : ((permsOf m16GenW).zip m16Masks).all
     (fun p => masksOK 100 u16T (toTable p.1) p.2) = true := by
@@ -535,10 +535,7 @@ theorem masks8 : ((permsOf n8GenW).zip n8Masks).all
 
 theorem kSIP : ((List.range 2).all fun j => permOK 100 7 (mask 7) (100 * 7) (CM16.S j) (CM16.SI j)) =
       true ∧ ((List.range 2).all fun j => permOK 100 7 (mask 7) (100 * 7) (CN8.S j) (CN8.SI j)) =
-      true := and_split kSI
-
-theorem idImg : imageList (1 : Equiv.Perm (Fin 100)) = (unpack 100 7 (pidn 100 7)).toList :=
-  CertificateChecks.KernelLC.ExcGlue.one_img (idK_of_szOK hsz)
+      true := CFSG.and_of kSI
 
 theorem permsOf_len (ws : List (List Int)) : (permsOf ws).length = ws.length := by
   simp [permsOf]
@@ -546,16 +543,16 @@ theorem permsOf_len (ws : List (List Int)) : (permsOf ws).length = ws.length := 
 theorem evalM16 {wd : List Int} (h : lettersK 2 wd = true) :
     imageList (evalCodes (permsOf m16GenW) wd) =
       (unpack 100 7 (wordK 100 7 (mask 7) (pidn 100 7) CM16.S CM16.SI wd)).toList := by
-  refine evalCodes_img hsz (gens_img (ws := m16GenW) (m := 2) rfl kGensP.2.2.2.1) (fun j hj => ?_)
-    idImg h
+  refine evalCodes_img CertificateChecks.KernelHS100.hw (gens_img (ws := m16GenW) (m := 2) rfl kGensP.2.2.2.1) (fun j hj => ?_)
+    KernelHS100.kdId h
   have hj' : j < 2 := by simpa [m16GenW] using hj
   exact List.all_eq_true.1 kSIP.1 j (List.mem_range.2 hj')
 
 theorem evalN8 {wd : List Int} (h : lettersK 2 wd = true) :
     imageList (evalCodes (permsOf n8GenW) wd) =
       (unpack 100 7 (wordK 100 7 (mask 7) (pidn 100 7) CN8.S CN8.SI wd)).toList := by
-  refine evalCodes_img hsz (gens_img (ws := n8GenW) (m := 2) rfl kGensP.2.2.2.2.1)
-    (fun j hj => ?_) idImg h
+  refine evalCodes_img CertificateChecks.KernelHS100.hw (gens_img (ws := n8GenW) (m := 2) rfl kGensP.2.2.2.2.1)
+    (fun j hj => ?_) KernelHS100.kdId h
   have hj' : j < 2 := by simpa [n8GenW] using hj
   exact List.all_eq_true.1 kSIP.2 j (List.mem_range.2 hj')
 
@@ -565,10 +562,10 @@ theorem u16in : ((List.range 4).all fun i => tblEq 100 (u16T.getD i (idT 100))
   intro i hi
   have hi4 : i < 4 := List.mem_range.1 hi
   have h := allN_spec kU16 i (by simpa [u16InM16] using hi4)
-  obtain ⟨h1, h2⟩ := CertificateChecks.KernelLC.ExcGlue.and_of_bAnd h
+  obtain ⟨h1, h2⟩ := SporSch.CodesImg.bAnd_true h
   have hP : PP 100 7 (pw (u16W.getD i [])) := ppw' _
   rw [CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img (evalM16 h1), Nat.eq_of_beq_eq_true h2,
-    u16T, tabsOf, mapW, getD_map_tabP hsz]
+    u16T, tabsOf, mapW, getD_map_tabP CertificateChecks.KernelHS100.hw]
   have hl : i < u16W.length := by simpa [u16W] using hi4
   have e : (u16W.map pw).getD i (pidn 100 7) = pw (u16W.getD i []) := by
     rw [List.getD_eq_getElem _ _ (by simpa using hl), List.getElem_map,
@@ -586,8 +583,8 @@ theorem kPerfW {j : Nat} (hj : j < 2) :
           (pinv 100 7 (wordK 100 7 (mask 7) (pidn 100 7) CN8.S CN8.SI ((n8PerfW.getD j []).getD 1 []))))
         = true := by
   have h := List.all_eq_true.1 kPerf j (List.mem_range.2 hj)
-  obtain ⟨h1, h2⟩ := CertificateChecks.KernelLC.ExcGlue.and_of_bAnd h
-  obtain ⟨h2, h3⟩ := CertificateChecks.KernelLC.ExcGlue.and_of_bAnd h2
+  obtain ⟨h1, h2⟩ := SporSch.CodesImg.bAnd_true h
+  obtain ⟨h2, h3⟩ := SporSch.CodesImg.bAnd_true h2
   exact ⟨h1, h2, h3⟩
 
 theorem kPerfI : (List.range 2).all (fun j =>
@@ -608,7 +605,7 @@ theorem perf : ((List.range 2).all fun j => tblEq 100 (wordT 100 gensT (n8GenW.g
   obtain ⟨i1, i2⟩ := Bool.and_eq_true_iff.1 (List.all_eq_true.1 kPerfI j hj)
   have iu := evalN8 l1
   have iv := evalN8 l2
-  have himg := mulK_rep hsz (mulK_rep hsz (mulK_rep hsz iu iv) (invK_rep iu i1)) (invK_rep iv i2)
+  have himg := SporSch.MOC.mulK_rep' CertificateChecks.KernelHS100.hw (SporSch.MOC.mulK_rep' CertificateChecks.KernelHS100.hw (SporSch.MOC.mulK_rep' CertificateChecks.KernelHS100.hw iu iv) (SporSch.MOC.invK_rep' iu i1)) (SporSch.MOC.invK_rep' iv i2)
   unfold pc at h3
   rw [commOf, CFSG.KS.SporSch.CodesImg.toTable_eq_arrTable_of_img himg, wT,
     ← Nat.eq_of_beq_eq_true h3]
@@ -616,10 +613,10 @@ theorem perf : ((List.range 2).all fun j => tblEq 100 (wordT 100 gensT (n8GenW.g
   exact (tblEq_tabP hP hP).trans (Nat.beq_refl _)
 
 theorem qT_get (i : Nat) : qT.getD i (idT 100) = tabP 100 7 (qP.getD i (pidn 100 7)) := by
-  rw [qT, tabsOf, mapW, getD_map_tabP hsz]
+  rw [qT, tabsOf, mapW, getD_map_tabP CertificateChecks.KernelHS100.hw]
   rfl
 
-theorem ppQ (i : Nat) : PP 100 7 (qP.getD i (pidn 100 7)) := PP_getD hsz (ppL qGenW) i
+theorem ppQ (i : Nat) : PP 100 7 (qP.getD i (pidn 100 7)) := PP_getD CertificateChecks.KernelHS100.hw (ppL qGenW) i
 
 theorem qmem {i : Nat} (hi : i < 3) : qP.getD i (pidn 100 7) ∈ qP := by
   rw [List.getD_eq_getElem _ _ (by simpa [qP, qGenW] using hi)]
@@ -657,8 +654,8 @@ theorem qSqOK : ((List.range 3).all fun i => tblEq 100
   rw [List.all_eq_true]
   intro i hi
   have h := List.all_eq_true.1 kQP.2.2 i hi
-  rw [qT_get, compT_tabP' (ppQ i) (ppQ i), u8T, tabsOf, mapW, maskProd_tabP hsz _ (ppL u8W),
-    tblEq_tabP ((ppQ i).pc (ppQ i)) (PP_pmask hsz _ (ppL u8W) _)]
+  rw [qT_get, compT_tabP' (ppQ i) (ppQ i), u8T, tabsOf, mapW, maskProd_tabP CertificateChecks.KernelHS100.hw _ (ppL u8W),
+    tblEq_tabP ((ppQ i).pc (ppQ i)) (PP_pmask CertificateChecks.KernelHS100.hw _ (ppL u8W) _)]
   exact h
 
 open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native CFSG.Sporadic.Th.Native

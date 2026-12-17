@@ -28,3 +28,23 @@ theorem parabolicSubgroup_le_adjointGroup
   exact weylElt_mem_adjointGroup j 1
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LieType.Chevalley.C2E6Std
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped Pointwise
+
+public theorem smul_eq_of_mem_parabolicWeylGroup
+    {J : Set (Fin Tag.E6.rank)} {w : WeylGroup Tag.E6}
+    (hw : w ∈ parabolicWeylGroup Tag.E6 J) {v : Fin Tag.E6.rank → ℤ}
+    (hv : ∀ j ∈ J, ∑ k, Tag.E6.cartan j k * v k = 0) : w • v = v := by
+  have hle : parabolicWeylGroup Tag.E6 J ≤ MulAction.stabilizer (WeylGroup Tag.E6) v := by
+    refine (Subgroup.closure_le _).2 ?_
+    rintro _ ⟨j, hj, rfl⟩
+    rw [SetLike.mem_coe, MulAction.mem_stabilizer_iff, simple_smul, reflect, hv j hj, zero_smul,
+      sub_zero]
+  exact hle hw
+
+end CFSG.LieType.Chevalley.C2E6Std

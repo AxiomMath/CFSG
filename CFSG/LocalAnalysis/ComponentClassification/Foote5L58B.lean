@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L58A
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L56H
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -23,12 +28,12 @@ theorem inf_conjugate_Q_eq_bot_of_ne {g : G} (hgT : g ∈ T) (hne : conjugate Q 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hQ₀
   have hQgT : conjugate Q g ≤ T := fun x hx => by
-    have h1 := h.ST (h.QS (mem_conjugate_iff.mp hx))
+    have h1 := h.ST (h.QS (SolAltLit.mem_conjugate_iff_conj.mp hx))
     rw [show x = g⁻¹ * (g * x * g⁻¹) * g by group]
     exact mul_mem (mul_mem (inv_mem hgT) h1) hgT
   have hQgp : IsPGroup 2 (conjugate Q g) := h.sylT.isPGroup.to_le hQgT
   have hQ₀N : conjugate Q g ⊓ S ≤ normalizer ((Q ⊓ conjugate Q g : Subgroup G) : Set G) :=
-    le_normalizer_of_conj_mem fun s hs w hw => mem_inf.mpr
+    le_normalizer_of_conj fun s hs w hw => mem_inf.mpr
       ⟨h.conj_mem_Q (mem_inf.mp hs).2 (mem_inf.mp hw).1, mul_mem (mul_mem (mem_inf.mp hs).1
         (mem_inf.mp hw).2) (inv_mem (mem_inf.mp hs).1)⟩
   obtain ⟨x₀, hx₀, hx₀2, hx₀Z⟩ := exists_involution_center (hQgp.to_le inf_le_left)
@@ -36,8 +41,8 @@ theorem inf_conjugate_Q_eq_bot_of_ne {g : G} (hgT : g ∈ T) (hne : conjugate Q 
   have hQup : ∀ y ∈ conjugate Q g ⊓ S, y ∈ Q := by
     intro y hy
     have h1 := h.conj_mem_Q_of_conj_mem_Q (a := g) (v := g * x₀ * g⁻¹) (v' := g * y * g⁻¹)
-      (mem_conjugate_iff.mp (mem_inf.mp hx₀).2) (mem_conjugate_iff.mp (mem_inf.mp hy).1)
-      (by rw [orderOf_conj', hx₀2])
+      (SolAltLit.mem_conjugate_iff_conj.mp (mem_inf.mp hx₀).2) (SolAltLit.mem_conjugate_iff_conj.mp (mem_inf.mp hy).1)
+      (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hx₀2])
       (by
         have h2 := hx₀Z y hy
         calc g * x₀ * g⁻¹ * (g * y * g⁻¹) = g * (x₀ * y) * g⁻¹ := by group
@@ -49,8 +54,8 @@ theorem inf_conjugate_Q_eq_bot_of_ne {g : G} (hgT : g ∈ T) (hne : conjugate Q 
   have hlt : Q ⊓ conjugate Q g < conjugate Q g := by
     refine lt_of_le_of_ne inf_le_right fun h1 => hne ?_
     refine (eq_of_le_of_card_ge (h1 ▸ inf_le_left : conjugate Q g ≤ Q) ?_)
-    rw [card_conjugate_eq_card]
-  obtain ⟨y, hyQg, hyQ₀, hyN⟩ := exists_mem_normalizer_not_mem_of_lt hQgp hlt
+    rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]
+  obtain ⟨y, hyQg, hyQ₀, hyN⟩ := exists_mem_normalizer_of_lt hQgp hlt
   have hyS : y ∉ S := fun h1 => hyQ₀ (mem_inf.mpr ⟨hQup y (mem_inf.mpr ⟨hyQg, h1⟩), hyQg⟩)
   have hyT := hQgT hyQg
   have hP : IsPGroup 2 ↥((Q ⊓ conjugate Q g) ⊔ zpowers y) :=
@@ -59,7 +64,7 @@ theorem inf_conjugate_Q_eq_bot_of_ne {g : G} (hgT : g ∈ T) (hne : conjugate Q 
       normalizer ((Q ⊓ conjugate Q g : Subgroup G) : Set G) :=
     sup_le le_normalizer (zpowers_le.mpr hyN)
   obtain ⟨x, hx, hx2, hxy⟩ := exists_involution_center hP le_sup_left hPN hQ₀
-  have hyx : y * x = x * y := hxy y (mem_sup_right (mem_zpowers y))
+  have hyx : y * x = x * y := hxy y (Subgroup.mem_sup_right (mem_zpowers y))
   have hxQ := (mem_inf.mp hx).1
   have hxQg := (mem_inf.mp hx).2
   have hx22 : x * x = 1 := by rw [← sq, ← hx2, pow_orderOf_eq_one]
@@ -80,7 +85,7 @@ theorem inf_conjugate_Q_eq_bot_of_ne {g : G} (hgT : g ∈ T) (hne : conjugate Q 
     obtain ⟨s, hs, hsx⟩ := hxZ
     have h2 : s ∈ S ⊓ centralizer ({x} : Set G) := by rw [h1]; exact hs
     exact hsx (mem_centralizer_singleton_iff.mp (mem_inf.mp h2).2)
-  obtain ⟨s₀, hs₀S, hs₀C, hs₀N⟩ := exists_mem_normalizer_not_mem_of_lt h.isPGroup_S hCx
+  obtain ⟨s₀, hs₀S, hs₀C, hs₀N⟩ := exists_mem_normalizer_of_lt h.isPGroup_S hCx
   have hs₀z : s₀ * z * s₀⁻¹ = z := by rw [h.zS s₀ hs₀S, mul_inv_cancel_right]
   have hs₀x : s₀ * x * s₀⁻¹ = x * z := by
     have hxmem : x ∈ S ⊓ centralizer ({x} : Set G) :=
@@ -121,7 +126,7 @@ theorem inf_conjugate_Q_eq_bot_of_ne {g : G} (hgT : g ∈ T) (hne : conjugate Q 
     refine lt_of_le_of_ne hQsQ₁ fun h1 => hyS ?_
     have h2 : y ∈ Q ⊓ centralizer ({x} : Set G) := by rw [h1]; exact hyQ₁
     exact h.QS (mem_inf.mp h2).1
-  obtain ⟨b, hbQ₁, hbQs, hbN⟩ := exists_mem_normalizer_not_mem_of_lt
+  obtain ⟨b, hbQ₁, hbQs, hbN⟩ := exists_mem_normalizer_of_lt
     (h.sylT.isPGroup.to_le (inf_le_left.trans inf_le_left)) hlt'
   have hbS : b ∉ S := fun h1 => hbQs (hQ₁S b hbQ₁ h1)
   have hbT := (mem_inf.mp (mem_inf.mp hbQ₁).1).1

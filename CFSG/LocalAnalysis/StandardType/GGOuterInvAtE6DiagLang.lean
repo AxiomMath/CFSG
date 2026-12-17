@@ -99,7 +99,7 @@ theorem e6_solvable_of_ambient_centralizer_of_diag {K : Type} [Field K] [Finite 
   classical
   have hΓadj : S.Γ ≤ adjointGroup Tag.E6 (AlgebraicClosure K) := by
     change ⁅S.D.model, S.D.model⁆ ≤ adjointGroup Tag.E6 (AlgebraicClosure K)
-    exact (commutator_le_self_of_subgroup S.D.model).trans inf_le_left
+    exact (Subgroup.commutator_le_self S.D.model).trans inf_le_left
   let f' : ↥L₁ →* ↥(adjointGroup Tag.E6 (AlgebraicClosure K) ⊓
       Subgroup.centralizer {rootDiagUnit Tag.E6 a₀}) :=
     { toFun := fun y => ⟨ι (y : adjointGroup Tag.E6 K), by

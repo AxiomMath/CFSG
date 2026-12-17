@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L57B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -21,11 +25,11 @@ include h
 
 theorem mem_S_of_commute_t {s : G} (hsT : s ∈ T) (hsN : s ∈ normalizer (S : Set G))
     (htQs : t ∈ conjugate Q s) {y : G} (hyT : y ∈ T) (hyt : y * t = t * y) : y ∈ S := by
-  have huQ : s * t * s⁻¹ ∈ Q := mem_conjugate_iff.mp htQs
-  have hu2 : orderOf (s * t * s⁻¹) = 2 := by rw [orderOf_conj', h.t2]
+  have huQ : s * t * s⁻¹ ∈ Q := SolAltLit.mem_conjugate_iff_conj.mp htQs
+  have hu2 : orderOf (s * t * s⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, h.t2]
   have huS : ∀ g ∈ S, g * (s * t * s⁻¹) = s * t * s⁻¹ * g := by
     intro g hg
-    have h1 := h.tZ _ (conj_mem_of_mem_normalizer hsN hg)
+    have h1 := h.tZ _ (conj_inv_mem_of_mem_normalizer hsN hg)
     calc g * (s * t * s⁻¹) = s * ((s⁻¹ * g * s) * t) * s⁻¹ := by group
       _ = s * (t * (s⁻¹ * g * s)) * s⁻¹ := by rw [h1]
       _ = s * t * s⁻¹ * g := by group
@@ -35,7 +39,7 @@ theorem mem_S_of_commute_t {s : G} (hsT : s ∈ T) (hsN : s ∈ normalizer (S : 
       calc s * y * s⁻¹ * (s * t * s⁻¹) = s * (y * t) * s⁻¹ := by group
         _ = s * (t * y) * s⁻¹ := by rw [hyt]
         _ = s * t * s⁻¹ * (s * y * s⁻¹) := by group)
-  have h2 := conj_mem_of_mem_normalizer hsN h1
+  have h2 := conj_inv_mem_of_mem_normalizer hsN h1
   rwa [show s⁻¹ * (s * y * s⁻¹) * s = y by group] at h2
 
 include ε in
@@ -47,12 +51,12 @@ theorem exists_r₀ (hD : Foote5AutData 𝕊 Lin) (hQ4 : Nat.card Q = 4)
       ∀ x ∈ S, x * r₀ * x⁻¹ = r₀ ∨ x * r₀ * x⁻¹ = t * r₀ := by
   classical
   have ht22 : t * t = 1 := by rw [← sq, ← h.t2, pow_orderOf_eq_one]
-  have hQs4 : Nat.card (conjugate Q s) = 4 := by rw [card_conjugate_eq_card, hQ4]
+  have hQs4 : Nat.card (conjugate Q s) = 4 := by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hQ4]
   have hQssq : ∀ c ∈ conjugate Q s, c * c = 1 := fun c hc => conjugate_sq_eq_one hQsq hc
   obtain ⟨v, hv, hv1, hvt⟩ : ∃ v ∈ conjugate Q s, v ≠ 1 ∧ v ≠ t := by
     by_contra hno
     push Not at hno
-    have h1 := SmallLocal.card_le_of_forall_mem_finset ({1, t} : Finset G) fun c hc => by
+    have h1 := card_le_of_forall_mem_finset ({1, t} : Finset G) fun c hc => by
       by_cases hc1 : c = 1
       · rw [hc1]
         exact Finset.mem_insert_self _ _

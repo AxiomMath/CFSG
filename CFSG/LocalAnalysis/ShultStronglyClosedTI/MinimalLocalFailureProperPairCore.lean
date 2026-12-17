@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPairData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.ElementaryHull
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureOddCore
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -46,14 +47,6 @@ theorem minimalLocalFailureProperPairOddCore_odd [Finite G] (H : Subgroup G) (z 
     Odd (Nat.card (minimalLocalFailureProperPairOddCore H z beta t)) := by
   rw [minimalLocalFailureProperPairOddCore, Subgroup.card_subtype]
   exact CFSG.ComponentClassification.OddCore.odd_card _
-
-private theorem closure_pair_eq_zpowers_sup (z s : G) :
-    Subgroup.closure ({z, s} : Set G) = Subgroup.zpowers z ⊔ Subgroup.zpowers s := by
-  have hpair : ({z, s} : Set G) = {z} ∪ {s} := by
-    ext x
-    simp [or_comm]
-  rw [hpair, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
-    ← Subgroup.zpowers_eq_closure]
 
 theorem minimalLocalFailure_commuting_class_member [Finite G]
     {H : Subgroup G} {z : G} (h : MinimalInvolutionPointLocalFailure H z) :
@@ -102,9 +95,9 @@ theorem minimalLocalFailureProperPair_four_group [Finite G]
     h.local_datum h.central_sylow hbeta ht
   have hzclass : z ∈ conjugacyWithin H z := ⟨1, by simp⟩
   refine ⟨s, hsclass, hsne, hscomm, ?_, ?_, ?_⟩
-  · rwa [closure_pair_eq_zpowers_sup]
-  · rwa [closure_pair_eq_zpowers_sup]
-  · rw [closure_pair_eq_zpowers_sup]
+  · rwa [closure_pair_eq]
+  · rwa [closure_pair_eq]
+  · rw [closure_pair_eq]
     exact sup_le (Subgroup.zpowers_le.mpr (hclass hzclass))
       (Subgroup.zpowers_le.mpr (hclass hsclass))
 

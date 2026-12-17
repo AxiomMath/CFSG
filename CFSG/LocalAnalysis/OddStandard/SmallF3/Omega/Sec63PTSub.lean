@@ -36,7 +36,7 @@ theorem sec63PT_isComponentIn_map_iff {X : Type} [Group X] (f : X →* G)
       exact h.2
     have hc := CFSG.LocalCores.isComponent_map_mulEquiv e.symm h'
     have heq' : ((K.map f).subgroupOf (H.map f)).map e.symm.toMonoidHom = K.subgroupOf H := by
-      rw [← heq, CFSG.LocalCores.map_map_symm]
+      rw [← heq, LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv]
     rw [heq] at hc
     rw [heq'] at hc
     exact hc
@@ -53,17 +53,6 @@ theorem sec63PT_isComponentIn_map_iff {X : Type} [Group X] (f : X →* G)
         Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr (Subgroup.map_mono h.1)]
     rw [← heq]
     exact CFSG.LocalCores.isComponent_map_mulEquiv e h.2
-
-theorem sec63PT_map_subtype_centralizer (Y : Subgroup G) (y : ↥Y) :
-    (centralizer ({y} : Set ↥Y)).map Y.subtype = Y ⊓ centralizer ({(y : G)} : Set G) := by
-  ext g
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    exact ⟨u.2, congrArg Subtype.val hu⟩
-  · rintro ⟨hg, hc⟩
-    exact ⟨⟨g, hg⟩, Subtype.ext hc, rfl⟩
 
 theorem sec63PT_map_subtype_fixSub (Y : Subgroup G) {s : G} (hs : s * s = 1)
     (hsN : s ∈ normalizer (Y : Set G)) :
@@ -87,14 +76,6 @@ theorem sec63PT_isL29_map_iff [Finite G] {X : Type} [Group X] (f : X →* G)
     exact odd_one
   unfold IsL29
   exact (sec63PT_lieModel_psl_iff e.toMonoidHom hsurj hker 2 3 2).symm
-
-theorem sec63PT_isPGroup_subgroupOf {Y P : Subgroup G} (_hPY : P ≤ Y) (hP : IsPGroup 2 P) :
-    IsPGroup 2 (P.subgroupOf Y) :=
-  hP.comap_subtype
-
-theorem sec63PT_card_subgroupOf {Y P : Subgroup G} (hPY : P ≤ Y) :
-    Nat.card (P.subgroupOf Y) = Nat.card P :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPY).toEquiv
 
 theorem sec63PT_map_subtype_closure {Y : Subgroup G} {R : Subgroup ↥Y}
     (hgen : R = closure {r : ↥Y | r ∈ R ∧ orderOf r = 2}) :

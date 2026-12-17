@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeFibreAct
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeS4FrameBase
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -13,29 +15,11 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
   {ρ : ↥K →* Equiv.Perm (ZMod p)}
 
-private lemma nine3_two_ne_zero (hp : p.Prime) (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-  · exact hp.ne_one h1
-  · exact hp2 h2
-
-private lemma nine3_zmodRefl_mul_refl (c c' : ZMod p) :
+public lemma nine3_zmodRefl_mul_refl (c c' : ZMod p) :
     zmodRefl p c * zmodRefl p c' = Equiv.addRight (2 * (c - c')) := by
   ext i
   simp only [zmodRefl, Equiv.Perm.mul_apply, Equiv.subLeft_apply, Equiv.coe_addRight]
   ring
-
-private lemma nine3_addRight_pow (d : ZMod p) : ∀ (n : ℕ) (i : ZMod p),
-    ((Equiv.addRight d) ^ n) i = i + (n : ZMod p) * d := by
-  intro n
-  induction n with
-  | zero => intro i; simp
-  | succ n ih =>
-      intro i
-      rw [pow_succ, Equiv.Perm.mul_apply, ih ((Equiv.addRight d) i),
-        Equiv.coe_addRight, Nat.cast_succ]
-      ring
 
 @[expose] def Nine3Fib (K : Subgroup G) (p : ℕ) (ρ : ↥K →* Equiv.Perm (ZMod p))
     (U : Subgroup G) (c : ZMod p) : Prop :=
@@ -89,7 +73,7 @@ theorem nine3_exists_fib (hc : Nine3Choice V T A K S X p g x)
     (hρ : Nine3FibreAct K S p x ρ) {U : Subgroup G} (hU : U ∈ omegaIn V K (nineE V K)) :
     ∃ c : ZMod p, Nine3Fib K p ρ U c := by
   obtain ⟨y, hUy, -, hnle⟩ := mem_omegaSet.mp hU.1
-  obtain ⟨u, huU, huR⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨u, huU, huR⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have huK : u ∈ K := hU.2 huU
   have hu2 : u * u = 1 := by
     have hel : IsElemAbelian 2 U := by
@@ -103,7 +87,7 @@ theorem nine3_exists_fib (hc : Nine3Choice V T A K S X p g x)
     simpa [k] using hu2
   obtain ⟨c, hkc⟩ := hρ.refl k huR hkk
   refine ⟨c, fun u' hu'U hu'R => ?_⟩
-  have hrel : (U ⊓ pCoreOf 2 K).relIndex U = 2 := nine3_relIndex_of_mem_omegaIn hc hU
+  have hrel : (U ⊓ pCoreOf 2 K).relIndex U = 2 := nine3_relIndex_of_mem_omega hc hU
   have hinv : u⁻¹ * (u' : G) ∈ pCoreOf 2 K := by
     have hiff : (⟨u⁻¹, U.inv_mem huU⟩ : ↥U) ∈ (U ⊓ pCoreOf 2 K).subgroupOf U ↔
         (⟨(u' : G), hu'U⟩ : ↥U) ∈ (U ⊓ pCoreOf 2 K).subgroupOf U := by
@@ -148,7 +132,7 @@ theorem nine3_fib_zero_iff (hc : Nine3Choice V T A K S X p g x)
       exact sub_eq_zero.mp h0.symm
     have hc0 : c = 0 :=
       (mul_eq_zero.mp h2c).resolve_left
-        (nine3_two_ne_zero hc.core.hyp.base.toTwoPTwo.prime hc.core.hyp.base.toTwoPTwo.odd)
+        (two_ne_zero_zmod hc.core.hyp.base.toTwoPTwo.prime hc.core.hyp.base.toTwoPTwo.odd)
     rw [hcu, hc0]
 
 theorem nine3_fib_comm (hc : Nine3Choice V T A K S X p g x) (hρ : Nine3FibreAct K S p x ρ)
@@ -209,18 +193,18 @@ theorem nine3_fib_pow (hc : Nine3Choice V T A K S X p g x) (hρ : Nine3FibreAct 
   have hpow_one : ρ ((ku * ku') ^ p) = 1 := by
     rw [map_pow, hprod]
     ext i
-    rw [nine3_addRight_pow]
+    rw [addRight_pow_apply]
     simp
   have hd_ne : 2 * (c - c') ≠ 0 := by
     intro h0
-    have h2 : (2 : ZMod p) ≠ 0 := nine3_two_ne_zero hp hc.core.hyp.base.toTwoPTwo.odd
+    have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp hc.core.hyp.base.toTwoPTwo.odd
     exact hne (sub_eq_zero.mp ((mul_eq_zero.mp h0).resolve_left h2))
   have horder : orderOf (ρ (ku * ku')) = p := by
     rw [hprod]
     have hdvd : orderOf (Equiv.addRight (2 * (c - c'))) ∣ p :=
       orderOf_dvd_iff_pow_eq_one.mpr (by
         ext i
-        rw [nine3_addRight_pow]
+        rw [addRight_pow_apply]
         simp)
     have hne1 : orderOf (Equiv.addRight (2 * (c - c'))) ≠ 1 := by
       intro h1
@@ -299,8 +283,8 @@ theorem nine3_fib_inf_centralizer (hc : Nine3Choice V T A K S X p g x)
     exact ((Subgroup.mem_centralizer_iff.mp hbcent) z hzU).symm
   obtain ⟨-, -, -, hnleU⟩ := mem_omegaSet.mp hU.1
   obtain ⟨-, -, -, hnleU'⟩ := mem_omegaSet.mp hU'.1
-  obtain ⟨u, huU, huR⟩ := IsConcreteLE.not_le_iff_exists.mp hnleU
-  obtain ⟨u', hu'U', hu'R⟩ := IsConcreteLE.not_le_iff_exists.mp hnleU'
+  obtain ⟨u, huU, huR⟩ := not_le_iff_exists_mem_notMem.mp hnleU
+  obtain ⟨u', hu'U', hu'R⟩ := not_le_iff_exists_mem_notMem.mp hnleU'
   obtain ⟨a, hUa, -, -⟩ := mem_omegaSet.mp hU.1
   have huConj : u ∈ conjSubgroup V a := by rw [← hUa]; exact huU
   have hu'Conj : u' ∈ conjSubgroup V y' := by rw [← hU'y']; exact hu'U'
@@ -341,6 +325,6 @@ theorem nine3_fib_inf_centralizer (hc : Nine3Choice V T A K S X p g x)
   have h2 : (2 : ZMod p) * c = (2 : ZMod p) * c' := by
     have := congrArg (fun f : Equiv.Perm (ZMod p) => f 0) hρeq
     simpa [zmodRefl, Equiv.subLeft_apply] using this
-  exact hne (mul_left_cancel₀ (nine3_two_ne_zero hp hc.core.hyp.base.toTwoPTwo.odd) h2)
+  exact hne (mul_left_cancel₀ (two_ne_zero_zmod hp hc.core.hyp.base.toTwoPTwo.odd) h2)
 
 end CFSG.LocalAnalysis.WeakClosure81

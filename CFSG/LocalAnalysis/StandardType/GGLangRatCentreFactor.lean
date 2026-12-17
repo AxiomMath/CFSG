@@ -16,22 +16,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.AlgebraicGroups CFSG.LieType.Steinberg.Adjoint
 open scoped TensorProduct
 
-private theorem langRatCF_rootChar_mul {τ : Tag} {K : Type} [Field K]
-    (a b : Fin τ.rank → Kˣ) (δ : Fin τ.rank → ℤ) :
-    rootChar (a * b) δ = rootChar a δ * rootChar b δ := by
-  simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
-
-private theorem langRatCF_rootChar_Hchar
-    {τ : Tag} {L : Type} [Field L] (x v : Fin τ.rank → ℤ) (u : Lˣ) :
-    rootChar (Hchar x u) v = u ^ iform x v := by
-  have hsum : iform x v = ∑ l, v l * iform x (Pi.single l 1) := by
-    rw [iform_comm x v, CFSG.LieType.Chevalley.iform_eq_sum_single v x]
-    exact Finset.sum_congr rfl fun l _ => by rw [iform_comm (Pi.single l 1) x]
-  rw [hsum]
-  simp only [rootChar, Hchar, ← zpow_mul]
-  rw [← Finset.prod_zpow_eq_zpow_sum]
-  exact Finset.prod_congr rfl fun l _ => by rw [mul_comm]
-
 private noncomputable def langRatCF_psi
     {τ : Tag} (Ψ : Set (Fin τ.rank → ℤ)) (L : Type) [Field L] (δ : Fin τ.rank → ℤ) :=
   TensorProduct.lift (LinearMap.mk₂ ℤ
@@ -61,7 +45,7 @@ private theorem langRatCF_psi_toMul
     rw [langRatCF_psi_tmul, toMul_langRatPiT_tmul]
     change Additive.toMul (iform (x : Fin τ.rank → ℤ) δ • v) =
       rootChar (Hchar (x : Fin τ.rank → ℤ) (Additive.toMul v)) δ
-    rw [langRatCF_rootChar_Hchar]
+    rw [HardMathSupport.Timmesfeld.LangTorus.rootChar_Hchar]
     rfl
   refine TensorProduct.inductionOn (motive := fun z =>
       Additive.toMul (langRatCF_psi Ψ L δ z) =
@@ -70,7 +54,7 @@ private theorem langRatCF_psi_toMul
     rw [map_add (langRatCF_psi Ψ L δ) z1 z2, map_add (langRatPiT Ψ L) z1 z2]
     change Additive.toMul (langRatCF_psi Ψ L δ z1) * Additive.toMul (langRatCF_psi Ψ L δ z2) =
       rootChar (Additive.toMul (langRatPiT Ψ L z1) * Additive.toMul (langRatPiT Ψ L z2)) δ
-    rw [langRatCF_rootChar_mul, h1, h2]
+    rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, h1, h2]
 
 private theorem langRatCF_psi_eq_zero
     {τ : Tag} (Ψ : Set (Fin τ.rank → ℤ)) (L : Type) [Field L] {δ : Fin τ.rank → ℤ}

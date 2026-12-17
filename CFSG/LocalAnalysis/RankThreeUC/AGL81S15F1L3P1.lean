@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15F1L3Gl2
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811.L3.Main
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.CoreFrobPair
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 
 public section
 
@@ -105,7 +106,7 @@ theorem false_of_embed_P1_odd (hq : Nat.card F % 3 = 2) (hodd : ¬ 2 ∣ Nat.car
       (orderOf_map_dvd (QuotientGroup.mk' N) g).trans hord
     have hc2 : orderOf (g : ↥Y ⧸ N) ∣ 168 := by
       have := orderOf_dvd_natCard (g : ↥Y ⧸ N)
-      rwa [CFSG.AGLEmbeddingD2.McLaughlin.isLThreeTwo_card_eq hY] at this
+      rwa [RankThreeTheoremC.a6a_card_isLThreeTwo hY] at this
     have hcop2 : Nat.Coprime (Nat.card F ^ 2) 168 := Nat.Coprime.pow_left 2 hcop
     have hc3 : orderOf (g : ↥Y ⧸ N) = 1 :=
       Nat.dvd_one.mp (hcop2.gcd_eq_one ▸ Nat.dvd_gcd hc1 hc2)

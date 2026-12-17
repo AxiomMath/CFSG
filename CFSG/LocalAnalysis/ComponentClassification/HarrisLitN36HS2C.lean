@@ -1,7 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36SporHS
-public import Certificates.Certificate22619
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.HS3850.H2CGlue
+public import Certificates.Data.HarrisLitN36HS2C
 
 public section
 
@@ -140,7 +142,7 @@ theorem hs2CNormalFact_holds :
     HS2CNormalFact := by
   intro Y _ _ _ ⟨e⟩ σ hσ _ hcard L hLn
   have hn : (3850 : ℕ) < 2 ^ 32 := by norm_num
-  have hcheck := Certificates.certificate22619
+  have hcheck := CertificateChecks.KernelHS3850.H2C.hs2CCheck_true
   simp only [HS2C.hs2CCheck, Bool.and_eq_true] at hcheck
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨ht, h23⟩, h24⟩, h25⟩, hy7p⟩, hy7s⟩, hy7c⟩, hy7o⟩, hy5p⟩, hy5s⟩,
     hy5c⟩, hy5o⟩, hg7p⟩, hg7i⟩, hg5p⟩, hg5i⟩, hx7p⟩, hw5⟩, hw1⟩, hx5p⟩, hz7⟩, hz1⟩ := hcheck
@@ -168,12 +170,12 @@ theorem hs2CNormalFact_holds :
   have hg5rep : Rep 3850 HS2C.g5 (tp 3850 (hsCentTbl 25) * tp 3850 (hsCentTbl 23)) :=
     Rep.compT (rep_tp h25) (rep_tp h23)
   have hg5eq : tp 3850 HS2C.g5 = tp 3850 (hsCentTbl 25) * tp 3850 (hsCentTbl 23) :=
-    rep_unique (rep_tp hg5p) hg5rep
+    EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hg5p) hg5rep
   have hg5C : tp 3850 HS2C.g5 ∈ C₀ := hg5eq ▸ C₀.mul_mem h25' h23'
   have hg7rep : Rep 3850 HS2C.g7 (tp 3850 (hsCentTbl 23) * tp 3850 (hsCentTbl 24)) :=
     Rep.compT (rep_tp h23) (rep_tp h24)
   have hg7eq : tp 3850 HS2C.g7 = tp 3850 (hsCentTbl 23) * tp 3850 (hsCentTbl 24) :=
-    rep_unique (rep_tp hg7p) hg7rep
+    EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hg7p) hg7rep
   have hg7C : tp 3850 HS2C.g7 ∈ C₀ := hg7eq ▸ C₀.mul_mem h23' h24'
   have hconjC : ∀ {g y x : Table}, permOK 3850 g = true → invOK 3850 g (invT 3850 g) = true →
       permOK 3850 y = true → permOK 3850 x = true →
@@ -183,7 +185,7 @@ theorem hs2CNormalFact_holds :
     have hrep : Rep 3850 x (tp 3850 g * tp 3850 y * (tp 3850 g)⁻¹) := by
       rw [hx]
       exact Rep.compT (Rep.compT (rep_tp hgp) (rep_tp hyp)) (rep_invT (rep_tp hgp) hgi)
-    have heq := rep_unique (rep_tp hxp) hrep
+    have heq := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hxp) hrep
     exact ⟨heq, heq ▸ C₀.mul_mem (C₀.mul_mem hgC hyC) (C₀.inv_mem hgC)⟩
   obtain ⟨hx7eq, hx7C⟩ := hconjC hg7p hg7i hy7p hx7p rfl hg7C hy7C
   obtain ⟨hx5eq, hx5C⟩ := hconjC hg5p hg5i hy5p hx5p rfl hg5C hy5C

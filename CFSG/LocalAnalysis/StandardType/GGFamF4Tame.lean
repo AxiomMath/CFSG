@@ -19,140 +19,26 @@ open CFSG.RankThree.PartOne.KF4 CFSG.SeitzReduction.F4Pilot CFSG.RankThree.E6
   CFSG.StandardType.F4ExplicitPos.SelectedLiteral
 open scoped MatrixGroups commutatorElement
 
-private theorem l10lH5_compRank_parabolicRoots_of_two
-    {J : Set (Fin Tag.F4.rank)} {C : Finset (Option (Fin Tag.F4.rank))}
-    (hnone : none ∉ C) (hCJ : ∀ j, some j ∈ C ↔ j ∈ J) (hcard : C.card = 2) :
-    compRank (parabolicRoots Tag.F4 J) = 2 := by
-  have hroots := rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 hnone hCJ
-  calc compRank (parabolicRoots Tag.F4 J)
-      = compRank (kacF4.rootsOf (C : Set (Option (Fin Tag.F4.rank)))) := by rw [← hroots]
-    _ = C.card := compRank_rootsOf kacF4 facts_F4 ⟨none, hnone⟩
-    _ = 2 := hcard
-
-private theorem l10lH5_compRank_f4LongSupport :
-    compRank (parabolicRoots Tag.F4 f4LongSupport) = 2 := by
-  refine l10lH5_compRank_parabolicRoots_of_two
-    (C := ({some 0, some 1} : Finset (Option (Fin Tag.F4.rank)))) ?_ ?_ ?_
-  · decide
-  · intro j
-    rw [mem_f4LongSupport]
-    revert j
-    decide
-  · decide
-
-private theorem l10lH5_compRank_f4ShortSupport :
-    compRank (parabolicRoots Tag.F4 f4ShortSupport) = 2 := by
-  refine l10lH5_compRank_parabolicRoots_of_two
-    (C := ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank)))) ?_ ?_ ?_
-  · decide
-  · intro j
-    rw [mem_f4ShortSupport]
-    revert j
-    decide
-  · decide
-
-private theorem l10lH5_compRank_b2LeviRoots :
-    compRank (CFSG.SeitzReduction.F4Pilot.b2LeviRoots) = 2 := by
-  rw [CFSG.SeitzReduction.F4Pilot.b2LeviRoots]
-  refine l10lH5_compRank_parabolicRoots_of_two
-    (C := ({some 1, some 2} : Finset (Option (Fin Tag.F4.rank)))) ?_ ?_ ?_
-  · decide
-  · intro j
-    rw [mem_nodesTU]
-    revert j
-    decide
-  · decide
-
-private theorem l10lH5_ncard_f4LongSupport :
-    (parabolicRoots Tag.F4 f4LongSupport).ncard = 6 := by
-  have hnone : none ∉ ({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) := by
-    decide +kernel
-  have hCJ : ∀ j : Fin Tag.F4.rank,
-      some j ∈ ({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) ↔ j ∈ f4LongSupport := by
-    intro j
-    rw [mem_f4LongSupport]
-    revert j
-    decide +kernel
-  have hroots : kacF4.rootsOf (↑({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) :
-      Set (Option (Fin Tag.F4.rank))) = parabolicRoots Tag.F4 f4LongSupport :=
-    rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := f4LongSupport) hnone hCJ
-  have hθ : kacF4.θ = ![2, 3, 4, 2] := rfl
-  calc (parabolicRoots Tag.F4 f4LongSupport).ncard
-      = (kacF4.rootsOf (↑({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) :
-          Set (Option (Fin Tag.F4.rank)))).ncard := by rw [hroots]
-    _ = kacCount Tag.F4 kacF4.θ ({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) :=
-        ncard_rootsOf kacF4 facts_F4 ⟨none, hnone⟩
-    _ = kacCount Tag.F4 ![2, 3, 4, 2]
-        ({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) := by rw [hθ]
-    _ = 6 := by decide +kernel
-
-private theorem l10lH5_ncard_f4ShortSupport :
-    (parabolicRoots Tag.F4 f4ShortSupport).ncard = 6 := by
-  have hnone : none ∉ ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) := by
-    decide +kernel
-  have hCJ : ∀ j : Fin Tag.F4.rank,
-      some j ∈ ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) ↔ j ∈ f4ShortSupport := by
-    intro j
-    rw [mem_f4ShortSupport]
-    revert j
-    decide +kernel
-  have hroots : kacF4.rootsOf (↑({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) :
-      Set (Option (Fin Tag.F4.rank))) = parabolicRoots Tag.F4 f4ShortSupport :=
-    rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := f4ShortSupport) hnone hCJ
-  have hθ : kacF4.θ = ![2, 3, 4, 2] := rfl
-  calc (parabolicRoots Tag.F4 f4ShortSupport).ncard
-      = (kacF4.rootsOf (↑({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) :
-          Set (Option (Fin Tag.F4.rank)))).ncard := by rw [hroots]
-    _ = kacCount Tag.F4 kacF4.θ ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) :=
-        ncard_rootsOf kacF4 facts_F4 ⟨none, hnone⟩
-    _ = kacCount Tag.F4 ![2, 3, 4, 2]
-        ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) := by rw [hθ]
-    _ = 6 := by decide +kernel
-
-private theorem l10lH5_ncard_b2LeviRoots :
-    (CFSG.SeitzReduction.F4Pilot.b2LeviRoots).ncard = 8 := by
-  rw [CFSG.SeitzReduction.F4Pilot.b2LeviRoots]
-  have hnone : none ∉ ({some 1, some 2} : Finset (Option (Fin Tag.F4.rank))) := by
-    decide +kernel
-  have hCJ : ∀ j : Fin Tag.F4.rank,
-      some j ∈ ({some 1, some 2} : Finset (Option (Fin Tag.F4.rank))) ↔ j ∈ nodesTU := by
-    intro j
-    rw [mem_nodesTU]
-    revert j
-    decide +kernel
-  have hroots : kacF4.rootsOf (↑({some 1, some 2} : Finset (Option (Fin Tag.F4.rank))) :
-      Set (Option (Fin Tag.F4.rank))) = parabolicRoots Tag.F4 nodesTU :=
-    rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := nodesTU) hnone hCJ
-  have hθ : kacF4.θ = ![2, 3, 4, 2] := rfl
-  calc (parabolicRoots Tag.F4 nodesTU).ncard
-      = (kacF4.rootsOf (↑({some 1, some 2} : Finset (Option (Fin Tag.F4.rank))) :
-          Set (Option (Fin Tag.F4.rank)))).ncard := by rw [hroots]
-    _ = kacCount Tag.F4 kacF4.θ ({some 1, some 2} : Finset (Option (Fin Tag.F4.rank))) :=
-        ncard_rootsOf kacF4 facts_F4 ⟨none, hnone⟩
-    _ = kacCount Tag.F4 ![2, 3, 4, 2]
-        ({some 1, some 2} : Finset (Option (Fin Tag.F4.rank))) := by rw [hθ]
-    _ = 8 := by decide +kernel
-
 theorem famF4_longA2Shape_rankCard
     {Ψ : Set (Fin Tag.F4.rank → ℤ)}
     (h : FamF4LongA2Shape Ψ) : compRank Ψ = 2 ∧ Ψ.ncard = 6 := by
   obtain ⟨w, rfl⟩ := h
   rw [compRank_image, ncard_image_smul]
-  exact ⟨l10lH5_compRank_f4LongSupport, l10lH5_ncard_f4LongSupport⟩
+  exact ⟨l10lH5_compRank_f4LongSupport, F4ExplicitPos.FiveToralKernel.ncard_long⟩
 
 theorem famF4_shortA2Shape_rankCard
     {Ψ : Set (Fin Tag.F4.rank → ℤ)}
     (h : FamF4ShortA2Shape Ψ) : compRank Ψ = 2 ∧ Ψ.ncard = 6 := by
   obtain ⟨w, rfl⟩ := h
   rw [compRank_image, ncard_image_smul]
-  exact ⟨l10lH5_compRank_f4ShortSupport, l10lH5_ncard_f4ShortSupport⟩
+  exact ⟨l10lH5_compRank_f4ShortSupport, F4ExplicitPos.FiveToralKernel.ncard_short⟩
 
 theorem famF4_b2Shape_rankCard
     {Ψ : Set (Fin Tag.F4.rank → ℤ)}
     (h : FamF4B2Shape Ψ) : compRank Ψ = 2 ∧ Ψ.ncard = 8 := by
   obtain ⟨w, rfl⟩ := h
   rw [compRank_image, ncard_image_smul]
-  exact ⟨l10lH5_compRank_b2LeviRoots, l10lH5_ncard_b2LeviRoots⟩
+  exact ⟨l10lH5_compRank_b2LeviRoots, LieCore.l10lG3_card_b2LeviRoots⟩
 
 theorem famF4_b3Shape_rankCard
     {Ψ : Set (Fin Tag.F4.rank → ℤ)}
@@ -167,26 +53,6 @@ theorem famF4_c3Shape_rankCard
   obtain ⟨w, rfl⟩ := h
   rw [compRank_image, ncard_image_smul]
   exact ⟨compRank_parabolicRoots_f4LeviC3, ncard_parabolicRoots_f4LeviC3⟩
-
-private theorem l10lH5_exc_rank {τ : Tag} (ρ : Equiv.Perm (Fin τ.rank → ℤ))
-    {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    {i : KernelComponent χ} (hk : twistKindM ρ χ i = .exc) :
-    compRank (componentRoots χ i) = 6 ∨ compRank (componentRoots χ i) = 4 := by
-  unfold twistKindM at hk
-  split_ifs at hk with h1 h2
-  rcases h2 with ⟨hr, -⟩ | ⟨hr, -⟩
-  · exact Or.inl hr
-  · exact Or.inr hr
-
-private theorem l10lH5_suN_rank_ncard {τ : Tag} (ρ : Equiv.Perm (Fin τ.rank → ℤ))
-    {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    {i : KernelComponent χ} (h : twistKindM ρ χ i = .suN) :
-    2 ≤ compRank (componentRoots χ i) ∧
-      (componentRoots χ i).ncard =
-        compRank (componentRoots χ i) * (compRank (componentRoots χ i) + 1) := by
-  unfold twistKindM at h
-  split_ifs at h with h1 h2 h3 h4
-  exact h4
 
 private theorem l10lH5_famF4_shape_rank_le_three
     {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ p : ℕ} (S : LangSetup Tag.F4 L p₀)
@@ -218,7 +84,7 @@ theorem famF4_suN_frame
       3 ≤ ν ∧ IsSLFrame ψ σ ∧ κ ≠ 0 ∧
       (∀ a b, a ≠ b → iform (σ a b) (σ a b) = 2 * κ) ∧
       componentRoots (famCharHom a) i = frameRoots σ := by
-  obtain ⟨h2r, hnc⟩ := l10lH5_suN_rank_ncard S.ρ hk
+  obtain ⟨h2r, hnc⟩ := twistKindM_suN_rank_ncard S.ρ hk
   rcases famF4_shape S hp hp2 hT hap h1 i with hP | hL | hS | hB2 | hB3 | hC3
   · obtain ⟨hr, -⟩ := famF4_pairShape_rankCard hP
     omega
@@ -326,7 +192,7 @@ private theorem l10lH5_langFamTame_suN_F4
         exact hQ32 (by rw [hQ]; exact h)
       have hQS := hqsC hne
       rw [le_antisymm hf1 (hf2 hQS.1)]
-      exact isQuasisimple_range_of_ker_le_center hQS f hfker
+      exact GH74.Generic.S1.isQuasisimple_range_of_ker hQS f hfker
 
 theorem langFamTame_F4
     {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ p : ℕ} (S : LangSetup Tag.F4 L p₀)

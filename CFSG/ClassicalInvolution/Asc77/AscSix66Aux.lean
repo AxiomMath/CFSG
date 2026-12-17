@@ -93,14 +93,4 @@ theorem conjSub_biSup_conj_le {S A : Subgroup G} {t : G} (ht : t ∈ S) :
   rw [← conjSub_mul]
   exact le_iSup₂_of_le (t * s) (S.mul_mem ht hs) le_rfl
 
-theorem commute_of_isCyclic {A : Subgroup G} (h : IsCyclic ↥A) {x y : G} (hx : x ∈ A)
-    (hy : y ∈ A) : x * y = y * x := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥A)
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨x, hx⟩)
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨y, hy⟩)
-  have hx' : x = (g : G) ^ m := by simpa using (congrArg Subtype.val hm).symm
-  have hy' : y = (g : G) ^ n := by simpa using (congrArg Subtype.val hn).symm
-  rw [hx', hy']
-  exact (Commute.zpow_zpow_self (g : G) m n).eq
-
 end CFSG.ClassicalInvolution.Asc77

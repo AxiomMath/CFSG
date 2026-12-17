@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Recognition.JankoWongSec4Struct
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -17,25 +19,11 @@ section Generic
 
 variable {G : Type*} [Group G]
 
-theorem zpow_pair_mul {x y : G} (hxy : x * y = y * x) (p q p' q' : ℤ) :
-    (x ^ p * y ^ q) * (x ^ p' * y ^ q') = x ^ (p + p') * y ^ (q + q') := by
-  have hc : y ^ q * x ^ p' = x ^ p' * y ^ q :=
-    ((show Commute x y from hxy).zpow_zpow p' q).eq.symm
-  calc x ^ p * y ^ q * (x ^ p' * y ^ q') = x ^ p * (y ^ q * x ^ p') * y ^ q' := by
-        simp only [mul_assoc]
-    _ = x ^ p * (x ^ p' * y ^ q) * y ^ q' := by rw [hc]
-    _ = x ^ p * x ^ p' * (y ^ q * y ^ q') := by simp only [mul_assoc]
-    _ = x ^ (p + p') * y ^ (q + q') := by rw [← zpow_add, ← zpow_add]
-
-theorem zpow_pair_zpow {x y : G} (hxy : x * y = y * x) (p q n : ℤ) :
-    (x ^ p * y ^ q) ^ n = x ^ (p * n) * y ^ (q * n) := by
-  rw [((show Commute x y from hxy).zpow_zpow p q).mul_zpow, ← zpow_mul, ← zpow_mul]
-
 theorem zpow_pair_eq {x y : G} (hxy : x * y = y * x)
     (hind : ∀ i j : ℤ, x ^ i * y ^ j = 1 → 3 ∣ i ∧ 3 ∣ j) {p q p' q' : ℤ}
     (e : x ^ p * y ^ q = x ^ p' * y ^ q') : 3 ∣ p - p' ∧ 3 ∣ q - q' := by
   have h1 : x ^ (p + -p') * y ^ (q + -q') = 1 := by
-    rw [← zpow_pair_mul hxy, e, zpow_pair_mul hxy]
+    rw [← comb_mul hxy, e, comb_mul hxy]
     simp
   simpa only [← sub_eq_add_neg] using hind _ _ h1
 
@@ -45,17 +33,6 @@ theorem zpow_pair_eq_zmod {x y : G} (hxy : x * y = y * x)
   obtain ⟨h1, h2⟩ := zpow_pair_eq hxy hind e
   exact ⟨((ZMod.intCast_eq_intCast_iff_dvd_sub p' p 3).mpr (by exact_mod_cast h1)).symm,
     ((ZMod.intCast_eq_intCast_iff_dvd_sub q' q 3).mpr (by exact_mod_cast h2)).symm⟩
-
-theorem zpow_eq_of_cube {x : G} (hx : x ^ 3 = 1) {p p' : ℤ} (hp : 3 ∣ p - p') :
-    x ^ p = x ^ p' := by
-  obtain ⟨m, hm⟩ := hp
-  have h3 : x ^ (3 : ℤ) = 1 := by exact_mod_cast hx
-  have e : p = p' + 3 * m := by omega
-  rw [e, zpow_add, zpow_mul, h3, one_zpow, mul_one]
-
-theorem zpow_pair_congr {x y : G} (hx3 : x ^ 3 = 1) (hy3 : y ^ 3 = 1) {p q p' q' : ℤ}
-    (hp : 3 ∣ p - p') (hq : 3 ∣ q - q') : x ^ p * y ^ q = x ^ p' * y ^ q' := by
-  rw [zpow_eq_of_cube hx3 hp, zpow_eq_of_cube hy3 hq]
 
 theorem exists_zpow_pair_of_card_nine {Q : Subgroup G} {x y : G} (hxy : x * y = y * x)
     (hx : x ∈ Q) (hy : y ∈ Q) (hcard : Nat.card Q = 9)
@@ -95,8 +72,8 @@ theorem exists_action_of_relation {x y u v v₁ : G} (hxy : x * y = y * x) (hx3 
   have hv : ∀ p q : ℤ, cj (x ^ p * y ^ q) v₁ =
       x ^ (p₁ * p + p₂ * q) * y ^ (q₁ * p + q₂ * q) := by
     intro p q
-    rw [cj_mul_left, cj_zpow_left, cj_zpow_left, h1, h2, zpow_pair_zpow hxy,
-      zpow_pair_zpow hxy, zpow_pair_mul hxy]
+    rw [cj_mul_left, cj_zpow_left, cj_zpow_left, h1, h2, comb_zpow hxy,
+      comb_zpow hxy, comb_mul hxy]
   have hrel' : ∀ g : G, cj (cj (cj (cj g v₁) u) v₁) u = cj g v := by
     intro g
     rw [← hrel]
@@ -125,9 +102,9 @@ theorem exists_action_of_relation {x y u v v₁ : G} (hxy : x * y = y * x) (hx3 
     exact_mod_cast (ZMod.intCast_eq_intCast_iff_dvd_sub m n 3).mp hmn
   refine ⟨i, hi, ?_, ?_⟩
   · rw [h1]
-    exact zpow_pair_congr hx3 hy3 (key hai.symm) (key (hai.symm.trans hb.symm))
+    exact RankThree.PartOne.NF7J.indep_eq hx3 hy3 (key hai.symm) (key (hai.symm.trans hb.symm))
   · rw [h2]
-    refine zpow_pair_congr hx3 hy3 (key (hai.symm.trans hc.symm)) (key ?_)
+    refine RankThree.PartOne.NF7J.indep_eq hx3 hy3 (key (hai.symm.trans hc.symm)) (key ?_)
     push_cast
     rw [← hai]
     exact hd.symm

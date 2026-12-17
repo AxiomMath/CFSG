@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Main.BrFusedH4
 public import CFSG.GH74.GLS.Stage1.Main.BrFusedDefs
 public import CFSG.GH74.GLS.Stage2.Final.ModelPGLGen
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -47,7 +48,7 @@ theorem dgen_mem_U2_of_pow_four {M : ModelData F} {i : Fˣ} (hii : i * i = -1)
   have h3 : (dgen i 1 : GL (Fin 2) F)⁻¹ = dgen (-i) 1 := by
     have hi : i⁻¹ = -i := inv_eq_of_mul_eq_one_right (by rw [mul_neg, hii, neg_neg])
     rw [dgen_inv, inv_one, hi]
-  rcases units_cases_pow_four hii hδ with rfl | rfl | rfl | rfl
+  rcases eq_of_pow_four hii hδ with rfl | rfl | rfl | rfl
   · rw [dgen_one_one]; exact M.U2.one_mem
   · rw [← h2]; exact M.U2.pow_mem ha₀ 2
   · exact ha₀
@@ -165,7 +166,7 @@ theorem range_Theta4 (M : ModelData F) {i : Fˣ} (hii : i * i = -1) (ha₀ : dge
   apply le_antisymm
   · rintro _ ⟨g, rfl⟩
     obtain ⟨k, hk⟩ : ∃ k : ℕ, Matrix.GeneralLinearGroup.det (g : GL (Fin 2) F) = i ^ k := by
-      rcases units_cases_pow_four hii g.2.2 with h | h | h | h
+      rcases eq_of_pow_four hii g.2.2 with h | h | h | h
       · exact ⟨0, by rw [h, pow_zero]⟩
       · exact ⟨2, by rw [h, sq, hii]⟩
       · exact ⟨1, by rw [h, pow_one]⟩
@@ -188,12 +189,6 @@ theorem range_Theta4 (M : ModelData F) {i : Fˣ} (hii : i * i = -1) (ha₀ : dge
       exact ⟨⟨a, H2_le_H4 a.2⟩, Theta4_iota1 M h4 a (H2_le_H4 a.2)⟩
     · rw [Subgroup.zpowers_le]
       exact ⟨⟨dgen i 1, a0_mem_H4 hii ha₀⟩, Theta4_a0 M hii ha₀ h4⟩
-
-theorem sc2_eq_dgen (c : Fˣ) : (sc2 c : GL (Fin 2) F) = dgen c c := by
-  apply Units.ext
-  ext a b
-  fin_cases a <;> fin_cases b <;>
-    simp [sc2, coe_dgen, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal]
 
 theorem a0_sq_eq {i : Fˣ} (hii : i * i = -1) :
     (dgen i 1 : GL (Fin 2) F) * dgen i 1 = sc2 i * dgen i (-i) := by

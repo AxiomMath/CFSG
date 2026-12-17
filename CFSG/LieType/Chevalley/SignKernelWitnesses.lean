@@ -139,6 +139,6 @@ theorem sign_kernel_nonrankone_root_commutator_witnesses
   · exact nonrankone_witnesses_of_certs d4SignOrbit_check kernelRootWitness_D4 χ i hi hα
   · exact nonrankone_witnesses_of_certs e6SignOrbit_check kernelRootWitness_E6 χ i hi hα
   · exact nonrankone_witnesses_of_certs e7SignOrbit_check kernelRootWitness_E7 χ i hi hα
-  · exact nonrankone_witnesses_of_certs e8SignOrbit_check kernelRootWitness_E8 χ i hi hα
+  · exact nonrankone_witnesses_of_certs CertificateChecks.Batch3952.e8SignOrbit_check_0 kernelRootWitness_E8 χ i hi hα
 
 end CFSG.LieType.Chevalley

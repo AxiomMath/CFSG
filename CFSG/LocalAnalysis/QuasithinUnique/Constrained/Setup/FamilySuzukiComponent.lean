@@ -22,29 +22,6 @@ theorem not_isSolvable_of_isComp {G : Type} [Group G] {L H : Subgroup G} (hL : I
   have : Nontrivial ↥L := (QuotientGroup.mk'_surjective (Subgroup.center ↥L)).nontrivial
   exact Group.IsPerfect.not_isSolvable (G := ↥L) hLsolv
 
-theorem quasisimple_range_centerQuotientEquiv {Q H : Type*} [Group Q] [Group H]
-    (hQ : CFSG.IsQuasisimple Q) (ρ : Q →* H) (h0 : ρ.range ≠ ⊥) :
-    CFSG.IsQuasisimple ρ.range ∧
-      Nonempty ((ρ.range ⧸ Subgroup.center ρ.range) ≃* (Q ⧸ Subgroup.center Q)) := by
-  have hker : ρ.ker ≤ Subgroup.center Q := by
-    rcases quasisimple_normal_subgroups hQ ρ.normal_ker with h | h
-    · exact absurd (by rw [MonoidHom.range_eq_bot_iff, ← MonoidHom.ker_eq_top_iff]; exact h) h0
-    · exact h
-  obtain ⟨hqs, -, hmap⟩ := quasisimple_central_quotient hQ hker
-  let e₁ : Q ⧸ ρ.ker ≃* ρ.range := QuotientGroup.quotientKerEquivRange ρ
-  refine ⟨(isQuasisimple_congr e₁).1 hqs, ⟨?_⟩⟩
-  have hc : (Subgroup.center (Q ⧸ ρ.ker)).map e₁.toMonoidHom = Subgroup.center ρ.range :=
-    Subgroup.map_center_eq e₁
-  have h1 : (Q ⧸ ρ.ker) ⧸ Subgroup.center (Q ⧸ ρ.ker) ≃* ρ.range ⧸ Subgroup.center ρ.range :=
-    QuotientGroup.congr _ _ e₁ hc
-  have h2 : (Q ⧸ ρ.ker) ⧸ (Subgroup.center Q).map (QuotientGroup.mk' ρ.ker) ≃*
-      Q ⧸ Subgroup.center Q :=
-    QuotientGroup.quotientQuotientEquivQuotient ρ.ker (Subgroup.center Q) hker
-  have h3 : (Q ⧸ ρ.ker) ⧸ Subgroup.center (Q ⧸ ρ.ker) ≃*
-      (Q ⧸ ρ.ker) ⧸ (Subgroup.center Q).map (QuotientGroup.mk' ρ.ker) :=
-    QuotientGroup.quotientMulEquivOfEq hmap
-  exact h1.symm.trans (h3.trans h2)
-
 @[expose] def SectionProductionProp : Prop :=
   ∀ (V : Type) [CommGroup V] [Finite V], (∀ v : V, v * v = 1) →
     ∀ G L A : Subgroup (MulAut V), IsComp L G → IsBestOffender G A → ⁅L, A⁆ ≠ ⊥ →

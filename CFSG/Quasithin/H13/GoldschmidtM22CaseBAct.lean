@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseBRho
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseBS5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,30 +11,13 @@ namespace CFSG.Quasithin.H13.GM22
 
 variable {G : Type} [Group G] {V : Subgroup G}
 
-theorem conj_mem_centralizer {x q : G} (hx : x ∈ Subgroup.normalizer (V : Set G))
-    (hq : q ∈ Subgroup.centralizer (V : Set G)) :
-    x * q * x⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have hv' : x⁻¹ * v * x ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (V : Set G)).inv_mem hx) v).mp hv
-    simpa using this
-  have h1 := Subgroup.mem_centralizer_iff.mp hq _ hv'
-  calc v * (x * q * x⁻¹) = x * ((x⁻¹ * v * x) * q) * x⁻¹ := by group
-    _ = x * (q * (x⁻¹ * v * x)) * x⁻¹ := by rw [h1]
-    _ = (x * q * x⁻¹) * v := by group
-
-theorem conj_mem {x v : G} (hx : x ∈ Subgroup.normalizer (V : Set G)) (hv : v ∈ V) :
-    x * v * x⁻¹ ∈ V :=
-  (Subgroup.mem_normalizer_iff.mp hx v).mp hv
-
 @[expose] def actTriv (V : Subgroup G) : Subgroup G where
   carrier := {x | x ∈ Subgroup.normalizer (V : Set G) ∧
     ∀ q ∈ Subgroup.centralizer (V : Set G), x * q * x⁻¹ * q⁻¹ ∈ V}
   mul_mem' := by
     rintro x y ⟨hxN, hx⟩ ⟨hyN, hy⟩
     refine ⟨(Subgroup.normalizer (V : Set G)).mul_mem hxN hyN, fun q hq => ?_⟩
-    have h1 := conj_mem hxN (hy q hq)
+    have h1 := conj_mem_of_mem_normalizer' hxN (hy q hq)
     have h2 := V.mul_mem h1 (hx q hq)
     convert h2 using 1
     group
@@ -41,7 +26,7 @@ theorem conj_mem {x v : G} (hx : x ∈ Subgroup.normalizer (V : Set G)) (hv : v 
     rintro x ⟨hxN, hx⟩
     refine ⟨(Subgroup.normalizer (V : Set G)).inv_mem hxN, fun q hq => ?_⟩
     have hq' : x⁻¹ * q * x ∈ Subgroup.centralizer (V : Set G) := by
-      simpa using conj_mem_centralizer ((Subgroup.normalizer (V : Set G)).inv_mem hxN) hq
+      simpa using EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer ((Subgroup.normalizer (V : Set G)).inv_mem hxN) hq
     have h1 := V.inv_mem (hx _ hq')
     convert h1 using 1
     group
@@ -55,8 +40,8 @@ theorem conj_mem_actTriv {n x : G} (hn : n ∈ Subgroup.normalizer (V : Set G)) 
       ((Subgroup.normalizer (V : Set G)).mul_mem hn hx.1)
       ((Subgroup.normalizer (V : Set G)).inv_mem hn)
   · have hq' : n⁻¹ * q * n ∈ Subgroup.centralizer (V : Set G) := by
-      simpa using conj_mem_centralizer ((Subgroup.normalizer (V : Set G)).inv_mem hn) hq
-    have h1 := conj_mem hn (hx.2 _ hq')
+      simpa using EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer ((Subgroup.normalizer (V : Set G)).inv_mem hn) hq
+    have h1 := conj_mem_of_mem_normalizer' hn (hx.2 _ hq')
     convert h1 using 1
     group
 

@@ -55,6 +55,7 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -120,7 +121,7 @@ theorem twinYPatternAtL_b3_of_one_mod_four (hq1 : p ^ f % 4 = 1) :
     TwinYPatternAtL p f .POmegaOdd 3 (@PartnerPatternBPair p f 3 _) := by
   intro G _ _ _ hnab K z S hshape T e J J' w e' β s hcfg hP1 hP1' hty hty'
   classical
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hΩ : InClass p f (𝒞 K) := S.inClass
   have hKΩ : K ∈ 𝒞 K := CoreAssembly.mem_conjClass_self K
   have h2 : (2 : GaloisField p f) ≠ 0 :=
@@ -220,14 +221,14 @@ theorem twinYPatternAtL_b3_of_one_mod_four (hq1 : p ^ f % 4 = 1) :
     · exact ⟨N₂, hN₂, hKN₂, hβN₂, fun h' => hne₁₂ (h.trans h'.symm)⟩
     · exact ⟨N₁, hN₁, hKN₁, hβN₁, h⟩
   have hN₀z : N₀ ∈ centralizingMembers (𝒞 K) {z} :=
-    mem_centralizingMembers_of_commutes hN₀u.1 c.hz.mem (commutes_symm hKN₀)
+    mem_centralizingMembers_of_commutes hN₀u.1 c.hz.mem (Commutes.symm hKN₀)
   have hN₀K : N₀ ≠ K := fun h => not_commutes_self_of_mem hΩ hKΩ (by rw [h] at hKN₀; exact hKN₀)
   have hN₀L : IsLayerMember c N₀ := ⟨hN₀z, hN₀K, fun hle =>
     hN₀T (c.eq_of_locImg_le_Q₁ hN₀z hTz hle hTQ)⟩
   obtain ⟨RN, hRN, hN₀R⟩ := hN₀L.exists_fund
   obtain ⟨W₁, hW₁⟩ := hβN₀
   have hβN₀' : ∃ W, LinearBlockStandardPair (GaloisField p f) W N₀ β :=
-    ⟨W₁, linearBlockStandardPair_symm hW₁⟩
+    ⟨W₁, Generic.linearBlockStandardPair_symm hW₁⟩
   obtain ⟨W₂, hW₂⟩ := hβN₀'
   have hN₀t : conjSub s N₀ = N₀ :=
     conjSub_eq_of_standardPair h2 hW₂ ht.mem ht.orderOf_eq_two

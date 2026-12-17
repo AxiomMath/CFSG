@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecA1012P5VecAux
 public import CFSG.Quasithin.Vol2.Ch10SecB6C23
 public import CFSG.Quasithin.Vol2.Ch10SecEBlock
 public import CFSG.Quasithin.Vol2.Ch10SecEOver
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,7 +22,7 @@ theorem fsuCVM_eq_bot_case2 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A
   refine SecA.fsuCVM_eq_bot_of_cV1 h37 h38 hyp (le_bot_iff.mp fun u hu => ?_)
   obtain ⟨-, hcU, hA⟩ := h2
   have hLV : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    SecA.le_normalizer_commutator ((SecA.le_fsuL0 T L).trans
+    A5.le_normalizer_commutator ((SecA.le_fsuL0 T L).trans
       (SecA.fsuL0_le_normalizer_fsuVM T L I)) Subgroup.le_normalizer
   have huL : (u : G) ∈ Subgroup.centralizer (L : Set G) :=
     Subgroup.centralizer_le (SecA.le_fsuL0 T L) (Subgroup.mem_subgroupOf.mp hu)
@@ -54,11 +55,6 @@ theorem conjugate_fsuUL_eq_or (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native
   · right
     rw [h]
 
-omit [Finite G] in
-theorem mem_conjugate_iff' {X : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate X g ↔ g * x * g⁻¹ ∈ X :=
-  SecA.mem_conjugate_iff
-
 theorem eq_one_of_le_centralizer (h37 : Vol2Native.A37ForSQTKCat)
     (h38 : Vol2Native.A38ForSQTKCat) (hyp : Hyp10 G T L I) (h2 : Ch10.Case10_1_1Two T L I)
     {t : G} (ht : t ∈ T) (htn : t ∉ Subgroup.normalizer (L : Set G)) {u : G}
@@ -70,33 +66,14 @@ theorem eq_one_of_le_centralizer (h37 : Vol2Native.A37ForSQTKCat)
     group
   have hmem : u ∈ fsuUL T L I ⊓ CFSG.conjugate (fsuUL T L I) t := by
     rcases hu with hu | hu
-    · refine ⟨hu, mem_conjugate_iff'.mpr ?_⟩
+    · refine ⟨hu, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr ?_⟩
       rw [htu]
       exact hu
     · refine ⟨?_, hu⟩
-      have := mem_conjugate_iff'.mp hu
+      have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hu
       rwa [htu] at this
   rw [fsuUL_inf_conjugate_eq_bot h37 h38 hyp h2 ht htn] at hmem
   exact hmem
-
-omit [Finite G] in
-theorem exists_mem_normalizer_not_mem_of_lt {p : ℕ} [Fact p.Prime] {P Q : Subgroup G}
-    [Finite Q] (hQ : IsPGroup p Q) (hPQ : P < Q) :
-    ∃ x ∈ Q, x ∉ P ∧ x ∈ Subgroup.normalizer (P : Set G) := by
-  have : Group.IsNilpotent Q := hQ.isNilpotent
-  have hlt : P.subgroupOf Q < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hPQ.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : Q) ∈ P.subgroupOf Q := by
-      rw [htop]
-      trivial
-    exact Subgroup.mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := Q) _ hlt)
-  refine ⟨y, y.2, fun h => hyP (Subgroup.mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (Subgroup.normalizer (P : Set G)).subgroupOf Q := by
-    rw [Subgroup.subgroupOf_normalizer_eq hPQ.le]
-    exact hyN
-  exact Subgroup.mem_subgroupOf.mp hy
 
 theorem exists_conj_of_not_isSylowTwoOf (hT : quasithinIsSylowTwo T) {T₁ X : Subgroup G}
     (hT₁T : T₁ ≤ T) (hidx : (T₁.subgroupOf T).index = 2)
@@ -164,7 +141,7 @@ theorem isSylowTwoOf_T1_centralizer
     IsSylowTwoOf (Ch10.T1 T L) (Subgroup.centralizer ({w} : Set G)) := by
   by_contra hns
   obtain ⟨m, hmN, hTm⟩ := exists_conj_of_not_isSylowTwoOf hyp.fsu.sylow inf_le_left
-    (SecA.index_T1 h37 h38 hyp) (SecE.le_normalizer_T1 h37 h38 hyp) hT1 hns
+    (SecA.index_T1 h37 h38 hyp) (SecB.T1_normal h37 h38 hyp) hT1 hns
   have hmM : m ∈ fsuM T L :=
     SecE.normalizer_T1_le h311 h331 h37 h38 hshape hyp (Or.inr h2) hmN
   have hTc : T ≤ Subgroup.centralizer ({m * w * m⁻¹} : Set G) :=
@@ -172,8 +149,8 @@ theorem isSylowTwoOf_T1_centralizer
   have hsM : t * m⁻¹ ∈ fsuM T L := (fsuM T L).mul_mem (SecA.le_fsuM T L ht)
     ((fsuM T L).inv_mem hmM)
   have hmem : m * w * m⁻¹ ∈ CFSG.conjugate (fsuUL T L I) (t * m⁻¹) := by
-    rw [mem_conjugate_iff']
-    have := mem_conjugate_iff'.mp hw
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
+    have := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hw
     simpa [mul_assoc] using this
   have hmem' : m * w * m⁻¹ ∈ fsuUL T L I ∨
       m * w * m⁻¹ ∈ CFSG.conjugate (fsuUL T L I) t := by
@@ -222,8 +199,8 @@ theorem exists_cComp_centralizer (h37 : Vol2Native.A37ForSQTKCat)
   have hJx := SecB.map_conj_mem_cComp' hJ hxX
   have hLJx : L ≤ J.map (MulAut.conj x).toMonoidHom := by
     have h := Subgroup.map_mono (f := (MulAut.conj x).toMonoidHom) hLJ
-    rwa [A38.map_conj_eq_iff.mpr hx.2] at h
+    rwa [LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hx.2] at h
   have heq := Vol2Native.lemma_1_2_4_unique hK h37 hX2 hLfam hJ hJx hLJ hLJx
-  exact A38.map_conj_eq_iff.mp heq.symm
+  exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp heq.symm
 
 end CFSG.Quasithin.Vol2.Ch10.SecF

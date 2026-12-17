@@ -12,6 +12,9 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1547Two
 public import CFSG.Quasithin.Vol2.Ch10SecB6Bar
 public import CFSG.Quasithin.H13.L32NLem1444d
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2_2
 
 public section
 
@@ -54,16 +57,16 @@ theorem exists_tits_parabolic {D : Data G} {K : Subgroup G}
         P.map (MulAut.conj t).toMonoidHom = P := by
   have hKM : K ≤ D.M := CFSG.Quasithin.A3.subnormal_le hK.1
   have hsubK : (K.subgroupOf D.M).IsSubnormal :=
-    (CFSG.Quasithin.isSubnormal_iff_subgroupOf hKM).mp hK.1
+    (IsSubnormal.iff_subgroupOf hKM).mp hK.1
   have hTM : CFSG.QuasithinUnique.IsSylowTwoOf D.T D.M :=
     CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf.mpr D.sylowM
   have hSylK : CFSG.QuasithinUnique.IsSylowTwoOf (D.T ⊓ K) K :=
     CFSG.QuasithinUnique.RankOneRecog.isSylowTwoOf_inf_of_subnormal hTM hKM hsubK
   have hS : CFSG.QuasithinUnique.IsSylowTwoOf (UC22.barImage K (D.T ⊓ K)) ⊤ :=
-    CFSG.Quasithin.Vol2.Ch10.SecB.isSylowTwoOf_modO2Image hSylK
+    P134.sylow_bar hSylK
   obtain ⟨P₁, P₂, hSle, -, hcard, -, -, hinv⟩ :=
     hTi (Bar2 K) hTits (UC22.barImage K (D.T ⊓ K)) hS
-  refine ⟨UC22.barPreimage K P₁, ?_, UC22.uc22p21c_barPreimage_le K P₁, ?_, ?_⟩
+  refine ⟨UC22.barPreimage K P₁, ?_, s13_barPreimage_le K P₁, ?_, ?_⟩
   · intro x hx
     rw [UC22.uc22p21c_mem_barPreimage]
     exact ⟨hx.2, hSle (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hx))⟩
@@ -136,7 +139,7 @@ theorem tits_three_permutes {D : Data G} {K P A : Subgroup G}
     have h := CFSG.Quasithin.pCore_two_le_subgroupOf
       (CFSG.QuasithinUnique.RankOneRecog.isSylowTwoOf_inf_of_subnormal
         (CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf.mpr D.sylowM) hKM
-        ((CFSG.Quasithin.isSubnormal_iff_subgroupOf hKM).mp hK.1))
+        ((IsSubnormal.iff_subgroupOf hKM).mp hK.1))
     intro x hx
     obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hx
     exact hyx ▸ Subgroup.mem_subgroupOf.mp (h hy)
@@ -229,8 +232,8 @@ theorem tits_three_permutes {D : Data G} {K P A : Subgroup G}
     · exact le_inf hSbar_le_S1 (CFSG.Quasithin.imageOTwoQuot_mono hSP)
   have hPsup : Nat.card ↥(UC22.barImage D.M P ⊔ S1Nine D K) =
       3 * Nat.card ↥(S1Nine D K) := by
-    have h := CFSG.Quasithin.EmptyFaithfulMultiple.L1547.card_sup_mul_card_inf
-      (H := S1Nine D K) (K := UC22.barImage D.M P) hTPbar
+    have h := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf
+      (A := S1Nine D K) (B := UC22.barImage D.M P) hTPbar
     rw [hS1inf, hPbar_card] at h
     have hpos : 0 < Nat.card ↥(UC22.barImage D.M (D.T ⊓ K)) := Nat.card_pos
     refine Nat.eq_of_mul_eq_mul_right hpos ?_
@@ -458,7 +461,7 @@ theorem exists_of_not_normalizes
   have hLM : L ≤ D.M := CFSG.Quasithin.A3.subnormal_le hL.1
   obtain ⟨P, hSP, hPK, hPcard, hPinv⟩ := exists_tits_parabolic hTi hKcal hTitsK
   obtain ⟨A, hAP, hAcard⟩ :=
-    CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.exists_le_card_three_of_three_dvd (S := P)
+    exists_card_three_of_dvd (X := P)
       ⟨Nat.card ↥(D.T ⊓ K), hPcard⟩
   let Abar : Subgroup (Mbar9 D) := UC22.barImage D.M A
   have hAM : A ≤ D.M := hAP.trans (hPK.trans hKM)
@@ -543,11 +546,11 @@ theorem exists_of_fixed_pair
   have hK₂M : K₂ ≤ D.M := CFSG.Quasithin.A3.subnormal_le hK₂cal.1
   obtain ⟨P₁, hS₁P₁, hP₁L, hP₁card, hP₁inv⟩ := exists_tits_parabolic hTi hL hTits
   obtain ⟨A₁, hA₁P₁, hA₁card⟩ :=
-    CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.exists_le_card_three_of_three_dvd (S := P₁)
+    exists_card_three_of_dvd (X := P₁)
       ⟨Nat.card ↥(D.T ⊓ L), hP₁card⟩
   obtain ⟨P₂, hS₂P₂, hP₂K₂, hP₂card, hP₂inv⟩ := exists_tits_parabolic hTi hK₂cal hTits₂
   obtain ⟨A₂, hA₂P₂, hA₂card⟩ :=
-    CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.exists_le_card_three_of_three_dvd (S := P₂)
+    exists_card_three_of_dvd (X := P₂)
       ⟨Nat.card ↥(D.T ⊓ K₂), hP₂card⟩
   let A₁bar : Subgroup (Mbar9 D) := UC22.barImage D.M A₁
   let A₂bar : Subgroup (Mbar9 D) := UC22.barImage D.M A₂
@@ -569,7 +572,7 @@ theorem exists_of_fixed_pair
   have hA₂K : A₂bar ≤ K1Nine D K₂ := CFSG.Quasithin.imageOTwoQuot_mono (hA₂P₂.trans hP₂K₂)
   have hA₁R : A₁bar ≤ UC22.barImage D.M (UC22.conjClosure D.M L) :=
     CFSG.Quasithin.imageOTwoQuot_mono
-      (hA₁P₁.trans (hP₁L.trans (uc22p22v_le_conjClosure D.M L)))
+      (hA₁P₁.trans (hP₁L.trans (InS3.Campbell340.le_conjClosure_self D.M L)))
   have hc : ∀ a ∈ A₁bar, ∀ b ∈ A₂bar, a * b = b * a := by
     intro a ha b hb
     exact uc22p22l_barImage_commute hL hK₂cal (Ne.symm hne) a (hA₁K ha) b (hA₂K hb)

@@ -18,7 +18,7 @@ variable {K : Type} [Field K] [CharP K 2] {r : ℕ}
 variable (r K) in
 @[expose] noncomputable def spProjEquivCharTwo : StatedProj (StatedSp r K) ≃* StatedSp r K :=
   (QuotientGroup.quotientMulEquivOfEq
-    (CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot r)).trans
+    (SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot r)).trans
     QuotientGroup.quotientBot
 
 @[expose] noncomputable def spTrace (x : StatedProj (StatedSp r K)) : K :=

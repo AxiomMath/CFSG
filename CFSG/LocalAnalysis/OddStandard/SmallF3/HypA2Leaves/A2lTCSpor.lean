@@ -7,7 +7,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSporadicCasesB
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSporadicCasesD
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpP1SporTable
 public import CFSG.Monster.SteinbergMSporadicOddCoreFree
-public import CFSG.Open.MonsterY443Finiteness
 public import CFSG.Sporadic.Co2Schreier.ModelSimple
 public import CFSG.Sporadic.HNOddCore.HN
 public import CFSG.Sporadic.ONOddCore.ONan
@@ -15,6 +14,8 @@ public import CFSG.Sporadic.Schreier.J4SCatalogU
 public import CFSG.Sporadic.Schreier.LyOddCoreFree
 public import CFSG.Sporadic.SmallOddCore.Co3Catalogue
 public import CFSG.Sporadic.ThSchreier.NodeGFExclusion
+public import CFSG.Milestones.FAM_M_finiteness
+public import CFSG.Milestones.FAM_M_simplicity
 
 public section
 
@@ -34,7 +35,7 @@ theorem a2l_spor_arm {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     {P : Subgroup S} (h : ProperFixedComponent σ P)
     (hS : TCSmall (↥P ⧸ Open.fusionZStar ↥P)) : NativeSporadic.IsSporadic S .HS := by
   obtain ⟨s, ⟨e⟩⟩ := hsp
-  have hMcard := Open.Thm.monster_y443_derived_card
+  have hMcard := CFSG.Milestones.fam_m_finiteness
   have hO := a2l_oddLieOrder_of_tcSmall hS
   cases s
   case HS => exact ⟨e⟩

@@ -59,7 +59,7 @@ theorem pairData_ZQ (h3228 : TmpL6_3_2_2_eight)
   have hK : L ∈ cComp H := SecE.mem_cComp_L0T hyp
   have hK₂ : CFSG.conjugate L t ∈ cComp H := by
     have h1 := cComp_map_mulEquiv (MulAut.conj t⁻¹) hK
-    rwa [A38.map_conj_eq_iff.mpr (Subgroup.le_normalizer (Subgroup.inv_mem _ htH))] at h1
+    rwa [LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.le_normalizer (Subgroup.inv_mem _ htH))] at h1
   have hsL : IsSimpleGroup (ModO2 L) := SecA.isSimpleGroup_of_not_normal h37 h38
     hyp.fsu.simple hyp.fsu.nonabelian hyp.fsu.qtke hyp.fsu.faithful hyp.not_normal
   obtain ⟨eLt⟩ := nonempty_modO2_conjugate L t

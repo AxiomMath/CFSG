@@ -3,6 +3,8 @@ module
 
 public import Certificates.Kernel.Sporadic.ON4.Arrays
 public import Certificates.Kernel.Sporadic.ON.Order2212
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -115,11 +117,11 @@ theorem jO_inJ {j : Nat} (hj : j < 6) : InJ (jO j) := by
   rcases Nat.lt_or_ge j 3 with h | h
   · refine inJ_congr (mG_inJ h).1 fun x _ => ?_
     unfold jO
-    rw [nIf_t (blt_of h)]
+    rw [nIf_t (CFSG.blt_t h)]
   · refine inJ_congr (inJ_comp c_inJ.1 (inJ_comp (mG_inJ (j := j - 3) (by omega)).1 c_inJ.2))
       fun x _ => ?_
     unfold jO
-    have hb : Nat.blt j 3 = false := blt_false h
+    have hb : Nat.blt j 3 = false := CFSG.blt_f h
     rw [hb]
     rfl
 

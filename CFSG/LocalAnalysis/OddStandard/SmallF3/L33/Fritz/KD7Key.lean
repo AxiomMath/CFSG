@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.KD7W
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.SDSyl
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -26,7 +29,7 @@ theorem uw_eq_k {w : X} (hwQ : w ∈ P.Q₀) (hwE : ∀ e ∈ P.E₀, w * e * w�
   set u := P.D.u with hu
   set f := u * w * u⁻¹ * w⁻¹ with hfdef
   set g := (w * P.D.w₂)⁻¹ * (u * P.D.w₂ * u⁻¹) with hgdef
-  have hut : u * t * u⁻¹ = t := Sec7.conj_eq_of_comm P.u_comm_t
+  have hut : u * t * u⁻¹ = t := conj_of_comm P.u_comm_t
   have hA : (u * P.D.w₂ * u⁻¹) * t * (u * P.D.w₂ * u⁻¹)⁻¹ = t * (S.z * P.F.yF) := by
     calc (u * P.D.w₂ * u⁻¹) * t * (u * P.D.w₂ * u⁻¹)⁻¹ =
           u * (P.D.w₂ * (u⁻¹ * t * u) * P.D.w₂⁻¹) * u⁻¹ := by group
@@ -34,11 +37,11 @@ theorem uw_eq_k {w : X} (hwQ : w ∈ P.Q₀) (hwE : ∀ e ∈ P.E₀, w * e * w�
         rw [show u⁻¹ * t * u = t by
             calc u⁻¹ * t * u = u⁻¹ * (u * t * u⁻¹) * u := by rw [hut]
               _ = t := by group,
-          P.w₂_t, Sec7.conj_mul_eq, hut, P.u_y]
+          P.w₂_t, conj_mul_eq_mul_conj, hut, P.u_y]
   have hB : (w * P.D.w₂) * t * (w * P.D.w₂)⁻¹ = t * (S.z * P.F.yF) := by
     calc (w * P.D.w₂) * t * (w * P.D.w₂)⁻¹ = w * (P.D.w₂ * t * P.D.w₂⁻¹) * w⁻¹ := by group
       _ = t * (S.z * P.F.yF) := by
-        rw [P.w₂_t, Sec7.conj_mul_eq, hwt, hwE _ P.F.yF_mem_E0, mul_assoc]
+        rw [P.w₂_t, conj_mul_eq_mul_conj, hwt, hwE _ P.F.yF_mem_E0, mul_assoc]
   have hgt : g * t = t * g := by
     have h1 : (w * P.D.w₂)⁻¹ * (u * P.D.w₂ * u⁻¹) * t * ((w * P.D.w₂)⁻¹ *
         (u * P.D.w₂ * u⁻¹))⁻¹ = t := by
@@ -72,7 +75,7 @@ theorem uw_eq_k {w : X} (hwQ : w ∈ P.Q₀) (hwE : ∀ e ∈ P.E₀, w * e * w�
           (g * (u * g * u⁻¹))) := by group
       _ = _ := by rw [hc1]; group
   have key : f * w ^ 2 * (g * (u * g * u⁻¹)) = 1 := (mul_right_cancel h2).symm
-  have hfv : f = 1 ∨ f = P.F.kF := eq_one_or_eq_of_mem_zpowers P.F.kF_sq hf
+  have hfv : f = 1 ∨ f = P.F.kF := mem_zpowers_of_sq P.F.kF_sq hf
   have hw1sq : P.D.w₁ ^ 2 = P.F.kF ∨ P.D.w₁ ^ 2 = S.z * P.F.kF := by
     have h := P.D.q0_holds
     rcases P.hq with hq | hq <;> rw [hq] at h
@@ -127,20 +130,20 @@ theorem exists_w₁' : ∃ w : X, (w = P.D.w₁ ∨ w = P.F.yF * P.D.w₁) ∧
       rw [← pow_two]; exact P.F.elemAbelianTwo_E0.sq_eq_one f hfE)
   have hfzk := P.mem_zk_of_mem_E0 hfE hfix
   rw [sup_comm] at hfzk
-  have hkel : ElemAbelianTwo (zpowers P.F.kF) := elemAbelianTwo_zpowers P.F.kF_sq
+  have hkel : ElemAbelianTwo (zpowers P.F.kF) := KD7.elemAbelianTwo_zpowers P.F.kF_sq
   have hw1t := P.w₁_t
   rcases Sec7.mem_or_of_mem_sup hkel (z_sq S) (fun a ha =>
-      (P.F.elemAbelianTwo_zk.comm S.z (mem_sup_left (mem_zpowers _)) a
-        (mem_sup_right ha))) hfzk with h | h
+      (P.F.elemAbelianTwo_zk.comm S.z (Subgroup.mem_sup_left (mem_zpowers _)) a
+        (Subgroup.mem_sup_right ha))) hfzk with h | h
   · exact ⟨w₁, Or.inl rfl, P.uw_eq_k P.w₁_mem_Q0 (fun e he => P.w₁_E0 he) hw1t rfl h⟩
   · refine ⟨P.F.yF * w₁, Or.inr rfl, P.uw_eq_k (mul_mem (P.E0_le_Q0 P.F.yF_mem_E0)
       P.w₁_mem_Q0) (fun e he => ?_) ?_ ?_ ?_⟩
     · rw [show P.F.yF * w₁ * e * (P.F.yF * w₁)⁻¹ = P.F.yF * (w₁ * e * w₁⁻¹) * P.F.yF⁻¹ by
         group, P.w₁_E0 he]
-      exact Sec7.conj_eq_of_comm (P.F.comm_E0 P.F.yF_mem_E0 he)
+      exact conj_of_comm (P.F.comm_E0 P.F.yF_mem_E0 he)
     · rw [show P.F.yF * w₁ * t * (P.F.yF * w₁)⁻¹ = P.F.yF * (w₁ * t * w₁⁻¹) * P.F.yF⁻¹ by
         group, hw1t]
-      exact Sec7.conj_eq_of_comm (Sec7.comm_mul_of (P.F.t_comm_E0 P.F.yF_mem_E0).symm
+      exact conj_of_comm (comm_mul_of (P.F.t_comm_E0 P.F.yF_mem_E0).symm
         (P.F.comm_E0 P.F.yF_mem_E0 P.F.z_mem_E0))
     · rw [pow_two, pow_two, show P.F.yF * w₁ * (P.F.yF * w₁) = P.F.yF * (w₁ * P.F.yF) * w₁ by
         group, ← P.comm_of_mem_E0 P.F.yF_mem_E0 P.w₁_mem_Q0, ← mul_assoc, P.F.yF_yF, one_mul]
@@ -167,14 +170,14 @@ theorem w₁'_E0 {e : X} (he : e ∈ P.E₀) : P.w₁' * e * P.w₁'⁻¹ = e :=
   · exact P.w₁_E0 he
   · rw [show P.F.yF * P.D.w₁ * e * (P.F.yF * P.D.w₁)⁻¹ =
       P.F.yF * (P.D.w₁ * e * P.D.w₁⁻¹) * P.F.yF⁻¹ by group, P.w₁_E0 he]
-    exact Sec7.conj_eq_of_comm (P.F.comm_E0 P.F.yF_mem_E0 he)
+    exact conj_of_comm (P.F.comm_E0 P.F.yF_mem_E0 he)
 
 theorem w₁'_t : P.w₁' * t * P.w₁'⁻¹ = t * S.z := by
   rcases P.w₁'_eq with h | h <;> rw [h]
   · exact P.w₁_t
   · rw [show P.F.yF * P.D.w₁ * t * (P.F.yF * P.D.w₁)⁻¹ =
       P.F.yF * (P.D.w₁ * t * P.D.w₁⁻¹) * P.F.yF⁻¹ by group, P.w₁_t]
-    exact Sec7.conj_eq_of_comm (Sec7.comm_mul_of (P.F.t_comm_E0 P.F.yF_mem_E0).symm
+    exact conj_of_comm (comm_mul_of (P.F.t_comm_E0 P.F.yF_mem_E0).symm
       (P.F.comm_E0 P.F.yF_mem_E0 P.F.z_mem_E0))
 
 theorem w₁'_u : P.w₁' * P.D.u * P.w₁'⁻¹ = P.F.kF * P.D.u := by
@@ -189,27 +192,27 @@ theorem u_cases : (∃ c ∈ zpowers S.z, P.D.u = c * (P.F.xF * P.F.yF)) ∨
   · exact Or.inl ⟨S.z, mem_zpowers _, by rw [h, h']⟩
   · exact Or.inr ⟨1, one_mem _, by rw [h, h', one_mul]⟩
   · refine Or.inr ⟨S.z, mem_zpowers _, ?_⟩
-    rw [h, h', ← mul_assoc, (A.commute_t (z_mem_T S)).symm]
+    rw [h, h', ← mul_assoc, (A.commute_t (KD46.z_mem_T S)).symm]
 
 theorem w₁'_xy : P.w₁' * (P.F.xF * P.F.yF) * P.w₁'⁻¹ = P.F.kF * (P.F.xF * P.F.yF) ∨
     P.w₁' * (P.F.xF * P.F.yF) * P.w₁'⁻¹ = S.z * P.F.kF * (P.F.xF * P.F.yF) := by
   have hwu := P.w₁'_u
   have hcz : ∀ c ∈ zpowers S.z, P.w₁' * c * P.w₁'⁻¹ = c := fun c hc =>
     P.w₁'_E0 ((zpowers_le.mpr P.F.z_mem_E0) hc)
-  have hcT : ∀ c ∈ zpowers S.z, c ∈ A.T := fun c hc => zpowers_le.mpr (z_mem_T S) hc
+  have hcT : ∀ c ∈ zpowers S.z, c ∈ A.T := fun c hc => zpowers_le.mpr (KD46.z_mem_T S) hc
   rcases P.u_cases with ⟨c, hc, hu⟩ | ⟨c, hc, hu⟩
   · left
     have hxy : P.F.xF * P.F.yF = c⁻¹ * P.D.u := by rw [hu]; group
     conv_lhs => rw [hxy]
-    rw [Sec7.conj_mul_eq, hwu, show P.w₁' * c⁻¹ * P.w₁'⁻¹ = (P.w₁' * c * P.w₁'⁻¹)⁻¹ by group,
+    rw [conj_mul_eq_mul_conj, hwu, show P.w₁' * c⁻¹ * P.w₁'⁻¹ = (P.w₁' * c * P.w₁'⁻¹)⁻¹ by group,
       hcz c hc, ← mul_assoc, (comm_zpowers_z S P.F.kF_mem_T (inv_mem hc)).symm, mul_assoc,
       ← hxy]
   · right
     have hxy : P.F.xF * P.F.yF = (c * t)⁻¹ * P.D.u := by rw [hu]; group
     have hct : P.w₁' * (c * t) * P.w₁'⁻¹ = c * t * S.z := by
-      rw [Sec7.conj_mul_eq, hcz c hc, P.w₁'_t, mul_assoc]
+      rw [conj_mul_eq_mul_conj, hcz c hc, P.w₁'_t, mul_assoc]
     conv_lhs => rw [hxy]
-    rw [Sec7.conj_mul_eq, hwu, show P.w₁' * (c * t)⁻¹ * P.w₁'⁻¹ =
+    rw [conj_mul_eq_mul_conj, hwu, show P.w₁' * (c * t)⁻¹ * P.w₁'⁻¹ =
       (P.w₁' * (c * t) * P.w₁'⁻¹)⁻¹ by group, hct, hu]
     have hkc : P.F.kF * c = c * P.F.kF := comm_zpowers_z S P.F.kF_mem_T hc
     have hkt : P.F.kF * t = t * P.F.kF := P.F.kF_comm_t

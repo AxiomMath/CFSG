@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecKHA5j
 public import CFSG.Quasithin.Vol2.Ch10SecKHA5l
 public import CFSG.Quasithin.Vol2.Ch10SecKHA5m
 public import CFSG.Quasithin.Vol2.Ch10SecKHA5n
+import CFSG.Shared.Milestones.CL_LIT_SQTK_simple_listBase
 
 public section
 
@@ -91,7 +92,7 @@ theorem noSL25_quasisimple
     (hJ4 : ∀ (X : Type) [Group X] [Finite X], IsSporadic .J4 X → NoSL25Norm X)
     (X : Type) [Group X] [Finite X] (hq : CFSG.IsQuasisimple X) (hS : IsSQTKCat X)
     (hO : CFSG.pCore 2 X = ⊥) : NoSL25In X := by
-  have hodd : Odd (Nat.card (Subgroup.center X)) := A36A.odd_card_center hO
+  have hodd : Odd (Nat.card (Subgroup.center X)) := SteinbergCD.odd_card_center_of_pCore_eq_bot hO
   have hstep : CatalogStepConclusion X := catalogStepHyp X hq hS hodd
   have hnonab : ∃ a b : X ⧸ Subgroup.center X, a * b ≠ b * a := hq.2.2
   have hlist : CFSG.Milestones.SQTKSimpleList (X ⧸ Subgroup.center X) :=
@@ -100,7 +101,7 @@ theorem noSL25_quasisimple
   rcases hstep.1 with h1 | h3
   · have hZbot : Subgroup.center X = ⊥ := Subgroup.eq_bot_of_card_eq _ h1
     exact noSL25_of_sqtkSimpleList hM hR2 hJ4 hq
-      (CFSG.QuasithinUnique.Ch1.sqtkSimpleList_of_mulEquiv
+      (F6.sqtkSimpleList_of_mulEquiv
         (CFSG.QuasithinUnique.Ch1.mulEquivQuotientOfCenterEqBot hZbot) hlist)
   · exact noSL25_of_coverList hM hR2 hJ4 hq (hT X hq h3 hlist)
 

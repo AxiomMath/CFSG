@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionCosetNormalizerIndexUnitaryRoot
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionModelPairBasic
 public import CFSG.StronglyEmbedded.BenderUnitaryBorel
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -103,7 +104,7 @@ theorem unitary_natural_action_whole_point_parameter
     IsPGroup.of_card (n := f * 3) (by simpa only [q, ← pow_mul] using hRcard)
   obtain ⟨Q, hQ⟩ := exists_sylow_map_eq_of_normal_complement
     hRle' hDle' hN' hinf hsup' hRp hDodd.not_two_dvd_nat
-  obtain ⟨S, hS⟩ := exists_sylow_map_eq_of_normalizer_le Q (by
+  obtain ⟨S, hS⟩ := exists_sylow_eq_map_of_normalizer_le Q (by
     rw [hQ, hnormalizer])
   have hSR : (S : Subgroup G) = R := hS.trans hQ
   have hNS : Subgroup.normalizer ((S : Subgroup G) : Set G) =

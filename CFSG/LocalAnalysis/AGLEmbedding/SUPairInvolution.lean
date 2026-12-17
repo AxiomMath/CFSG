@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -21,10 +22,6 @@ structure Heis27 (A Z : Subgroup Y) : Prop where
   nonabelian : ∃ a ∈ A, ∃ b ∈ A, a * b ≠ b * a
 
 variable {A Z : Subgroup Y}
-
-theorem eq_one_of_cube_of_sq {c : Y} (h3 : c ^ 3 = 1) (h2 : c ^ 2 = 1) : c = 1 := by
-  calc c = c ^ 3 * (c ^ 2)⁻¹ := by group
-    _ = 1 := by rw [h3, h2]; group
 
 theorem eq_of_conj_eq_mul (hA : Heis27 A Z) {u x c : Y} (hu2 : u ^ 2 = 1)
     (huZ : ∀ z ∈ Z, u * z = z * u) (hc : c ∈ Z) (h : u * x * u⁻¹ = x * c) : u * x * u⁻¹ = x := by

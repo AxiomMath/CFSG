@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzAutCentr
 public import CFSG.CharacterTheory.Semidihedral.OddCentralizerSylowTwo
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -58,7 +59,7 @@ theorem sup_zpowers_le_centralizer_inf_of_l34SuzOdd (hS : L34SuzOddSetting A t)
       intro k hk
       exact Subgroup.mem_centralizer_iff.1 hS.t_mem k (hKA hk)
 
-private theorem not_mem_A_of_l34SuzOdd (hS : L34SuzOddSetting A t) : t ∉ A := by
+public theorem not_mem_A_of_l34SuzOdd (hS : L34SuzOddSetting A t) : t ∉ A := by
   intro htA
   have htZ : (⟨t, htA⟩ : ↥A) ∈ center ↥A := by
     rw [Subgroup.mem_center_iff]
@@ -128,7 +129,7 @@ private theorem isSolvable_centralizer_of_l34SuzOdd (hS : L34SuzOddSetting A t) 
     have : Group.IsNilpotent (↥X ⧸ CFSG.oddCore ↥X) := hp.isNilpotent
     exact Group.IsNilpotent.to_isSolvable
   have : Group.IsSolvable (↥X ⧸ CFSG.oddCore ↥X) := hquot
-  exact CFSG.isSolvable_of_normal_subgroup_and_quotient (CFSG.oddCore ↥X)
+  exact Group.isSolvable_of_subgroup_quotient (CFSG.oddCore ↥X)
 
 section Certificates
 

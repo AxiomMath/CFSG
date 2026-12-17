@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.CrossP
 public import CFSG.GroupTheory.WeirSylow.Unitary
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieGUDet
 public import CFSG.LocalAnalysis.UniquenessCase.UCKQSDispatch
+import CFSG.Mathlib.NumberTheory.LucasPrimality
+import CFSG.Mathlib.NumberTheory.SumTwoSquares
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -88,61 +92,12 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure
 
 variable {L : Type} [Field L] [Finite L] {ℓ f n p : ℕ}
 
-theorem qsPSU_field (hL : Nat.card L = (ℓ ^ f) ^ 2) :
-    ∃ f', ℓ ^ f = ringChar L ^ f' ∧ UnitaryFieldData (ringChar L) f' L := by
-  have := Fintype.ofFinite L
-  exact exists_unitaryFieldData L (by rw [Fintype.card_eq_nat_card]; exact hL)
-
-omit [Finite L] in
-theorem qsPSU_mem_statedSU_iff (hℓ : ℓ.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 2) (hn : 1 ≤ n)
-    (A : GL (Fin n) L) :
-    A ∈ StatedSU n (ℓ ^ f) L ↔ (A : Matrix (Fin n) (Fin n) L).det = 1 ∧
-      ((A : Matrix (Fin n) (Fin n) L).map (· ^ ℓ ^ f))ᵀ * (A : Matrix (Fin n) (Fin n) L) = 1 :=
-  Set.ext_iff.1 (CFSG.LinearGroups.unitary_scalar_kernel hℓ hL hn).1 A
-
-theorem qsPSU_exp_pos (hp : p.Prime) {q : ℕ} (hq2 : 2 ≤ q) (hpq : ¬ p ∣ q) :
-    1 ≤ padicValInt p ((-(q : ℤ)) ^ orderOf (-(q : ZMod p)) - 1) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hne0 : (-(q : ZMod p)) ≠ 0 :=
-    neg_ne_zero.2 (fun h => hpq ((ZMod.natCast_eq_zero_iff q p).1 h))
-  have hdvd : (p : ℤ) ∣ (-(q : ℤ)) ^ orderOf (-(q : ZMod p)) - 1 := by
-    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-    have hx : (-(q : ZMod p)) ^ orderOf (-(q : ZMod p)) = 1 := pow_orderOf_eq_one _
-    push_cast
-    exact sub_eq_zero.2 hx
-  have hne : (-(q : ℤ)) ^ orderOf (-(q : ZMod p)) - 1 ≠ 0 := by
-    intro h
-    have h1 : (-(q : ℤ)) ^ orderOf (-(q : ZMod p)) = 1 := sub_eq_zero.1 h
-    have h2 := congrArg Int.natAbs h1
-    rw [Int.natAbs_pow, Int.natAbs_neg, Int.natAbs_natCast, Int.natAbs_one] at h2
-    have h3 : q = 1 := (Nat.pow_eq_one.1 h2).resolve_right (by
-      have hepos : 0 < orderOf (-(q : ZMod p)) := by
-        rw [orderOf_pos_iff]
-        exact isOfFinOrder_iff_pow_eq_one.2
-          ⟨p - 1, by have := hp.two_le; omega, ZMod.pow_card_sub_one_eq_one hne0⟩
-      omega)
-    omega
-  rcases (padicValInt_dvd_iff 1 ((-(q : ℤ)) ^ orderOf (-(q : ZMod p)) - 1)).1
-      (by simpa using hdvd) with h | h
-  · exact absurd h hne
-  · exact h
-
-theorem qsPSU_two_le (hL : Nat.card L = (ℓ ^ f) ^ 2) : 2 ≤ ℓ ^ f := by
-  have h1 : 1 < Nat.card L := Finite.one_lt_card
-  rw [hL] at h1
-  by_contra h
-  have h2 : ℓ ^ f ≤ 1 := by omega
-  have h3 : (ℓ ^ f) ^ 2 ≤ 1 := by
-    calc (ℓ ^ f) ^ 2 ≤ 1 ^ 2 := Nat.pow_le_pow_left h2 2
-      _ = 1 := by norm_num
-  omega
-
 theorem qsPSU_pca_GU (hp : p.Prime) (h5 : 5 ≤ p) (hL : Nat.card L = (ℓ ^ f) ^ 2)
     (hpq : ¬ p ∣ ℓ ^ f) (hn : 1 ≤ n) : PCentralAbelianAt ↥(StatedGU n (ℓ ^ f) L) p := by
   have : Fact p.Prime := ⟨hp⟩
   have := Fintype.ofFinite L
   have hLc : Fintype.card L = (ℓ ^ f) ^ 2 := by rw [Fintype.card_eq_nat_card]; exact hL
-  exact PCentralAbelianAt.of_sylow_sigmaModel hp h5 (qsPSU_exp_pos hp (qsPSU_two_le hL) hpq)
+  exact PCentralAbelianAt.of_sylow_sigmaModel hp h5 (qsPSU_exp_pos hp (RankThreeTheoremC.WeakClosureHeis.psu_two_le hL) hpq)
     (fun P => sylow_GU (hp.odd_of_ne_two (by omega)) L hLc hpq hn P)
 
 @[expose] noncomputable def qsPSU_det (n q : ℕ) (L : Type) [Field L] : ↥(StatedGU n q L) →* Lˣ :=
@@ -154,7 +109,7 @@ theorem qsPSU_det_val {q : ℕ} (g : ↥(StatedGU n q L)) :
 
 theorem qsPSU_subgroupOf_eq_ker (hℓ : ℓ.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 2) (hn : 1 ≤ n) :
     (StatedSU n (ℓ ^ f) L).subgroupOf (StatedGU n (ℓ ^ f) L) = (qsPSU_det n (ℓ ^ f) L).ker := by
-  obtain ⟨f', hq, h⟩ := qsPSU_field hL
+  obtain ⟨f', hq, h⟩ := RankThreeTheoremC.KFactProofs.famU_field hL
   ext g
   rw [Subgroup.mem_subgroupOf, MonoidHom.mem_ker]
   constructor
@@ -166,7 +121,7 @@ theorem qsPSU_subgroupOf_eq_ker (hℓ : ℓ.Prime) (hL : Nat.card L = (ℓ ^ f) 
 theorem qsPSU_not_dvd_index (hp : p.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 2) (hpq1 : ¬ p ∣ ℓ ^ f + 1) :
     ¬ p ∣ (qsPSU_det n (ℓ ^ f) L).ker.index := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨f', hq, h⟩ := qsPSU_field hL
+  obtain ⟨f', hq, h⟩ := RankThreeTheoremC.KFactProofs.famU_field hL
   intro hdvd
   rw [Subgroup.index_ker] at hdvd
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := (qsPSU_det n (ℓ ^ f) L).range) p hdvd
@@ -203,66 +158,11 @@ theorem qsPSU_pca_of_not_dvd (hp : p.Prime) (h5 : 5 ≤ p) (hℓ : ℓ.Prime) (h
   exact PCentralAbelianAt.of_surjective_coprime_ker (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
     (qsPSU_not_dvd_ker hℓ hL hn hpq1) hSU
 
-theorem qsPSU_exists_zeta (hp : p.Prime) (hL : Nat.card L = (ℓ ^ f) ^ 2) (hpq1 : p ∣ ℓ ^ f + 1) :
-    ∃ ζ : Lˣ, orderOf ζ = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  refine exists_prime_orderOf_dvd_card' p ?_
-  rw [Nat.card_units, hL]
-  refine hpq1.trans ⟨ℓ ^ f - 1, ?_⟩
-  have h2 := qsPSU_two_le hL
-  obtain ⟨m, hm⟩ : ∃ m, ℓ ^ f = m + 1 := ⟨ℓ ^ f - 1, by omega⟩
-  rw [hm]
-  apply Nat.sub_eq_of_eq_add
-  simp only [Nat.add_sub_cancel]
-  ring
-
-omit [Finite L] in
-theorem qsPSU_zeta_pow (hpq1 : p ∣ ℓ ^ f + 1) {ζ : Lˣ} (hζ : orderOf ζ = p) :
-    ∀ x ∈ Subgroup.zpowers ζ, x ^ (ℓ ^ f + 1) = 1 := fun x hx => by
-  rw [← orderOf_dvd_iff_pow_eq_one]
-  exact (orderOf_dvd_of_mem_zpowers hx).trans (by rw [hζ]; exact hpq1)
-
-omit [Finite L] in
-theorem qsPSU_diagGL_mem_statedSU {q : ℕ} (hq : q ≠ 0) (u : Fin n → Lˣ)
-    (hu : ∀ i, (u i) ^ (q + 1) = 1) (hprod : ∏ i, u i = 1) : diagGL n u ∈ StatedSU n q L := by
-  have hdet : ((diagGL n u : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).det = 1 := by
-    rw [det_diagGL, ← Units.coe_prod, hprod, Units.val_one]
-  have hunit : (((diagGL n u : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).map (· ^ q))ᵀ *
-      ((diagGL n u : GL (Fin n) L) : Matrix (Fin n) (Fin n) L) = 1 := by
-    rw [coe_diagGL, Matrix.diagonal_map (f := fun x : L => x ^ q) (zero_pow hq),
-      Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
-    congr 1
-    funext i
-    have := congrArg Units.val (hu i)
-    rw [Units.val_pow_eq_pow_val, Units.val_one] at this
-    rw [← pow_succ]
-    exact this
-  unfold StatedSU
-  exact Subgroup.subset_closure ⟨hdet, hunit⟩
-
-omit [Finite L] in
-theorem qsPSU_permGL_mem_statedSU {q : ℕ} (hq : q ≠ 0) (σ : Equiv.Perm (Fin n))
-    (hσ : Equiv.Perm.sign σ = 1) : permGL n σ ∈ StatedSU n q L := by
-  have hdet : ((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).det = 1 := by
-    rw [det_permGL, hσ]; simp
-  have hmap : ((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).map (· ^ q) =
-      ((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L) := by
-    rw [coe_permGL]
-    ext i j
-    simp only [Matrix.map_apply, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
-    split_ifs <;> simp [hq]
-  have hunit : (((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).map (· ^ q))ᵀ *
-      ((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L) = 1 := by
-    rw [hmap, coe_permGL, Matrix.transpose_permMatrix, inv_inv, ← Matrix.permMatrix_mul,
-      inv_mul_cancel, Matrix.permMatrix_one]
-  unfold StatedSU
-  exact Subgroup.subset_closure ⟨hdet, hunit⟩
-
 theorem qsPSU_pca_of_dvd (hp : p.Prime) (h5 : 5 ≤ p) (hL : Nat.card L = (ℓ ^ f) ^ 2)
     (hpq : ¬ p ∣ ℓ ^ f) (hn : 1 ≤ n) (hpq1 : p ∣ ℓ ^ f + 1) :
     PCentralAbelianAt (StatedProj (StatedSU n (ℓ ^ f) L)) p := by
   have : Fact p.Prime := ⟨hp⟩
-  have hq0 : ℓ ^ f ≠ 0 := by have := qsPSU_two_le hL; omega
+  have hq0 : ℓ ^ f ≠ 0 := by have := RankThreeTheoremC.WeakClosureHeis.psu_two_le hL; omega
   by_cases hnp5 : n < 5
   · have hnp : n < p := by omega
     have he : orderOf (-((ℓ ^ f : ℕ) : ZMod p)) = 1 := by
@@ -287,11 +187,11 @@ theorem qsPSU_pca_of_dvd (hp : p.Prime) (h5 : 5 ≤ p) (hL : Nat.card L = (ℓ ^
     exact PCentralAbelianAt.of_sylow_comm
       (sylow_comm_of_surjective (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _) hSU)
   · push Not at hnp5
-    obtain ⟨ζ, hζ⟩ := qsPSU_exists_zeta hp hL hpq1
+    obtain ⟨ζ, hζ⟩ := RankThreeTheoremC.WeakClosureHeis.psu_exists_zeta hp hL hpq1
     have hzp := qsPSU_zeta_pow hpq1 hζ
     have hdiag : ∀ u : Fin n → Lˣ, (∀ i, u i ∈ Subgroup.zpowers ζ) → ∏ i, u i = 1 →
         diagGL n u ∈ StatedSU n (ℓ ^ f) L := fun u hu hprod =>
-      qsPSU_diagGL_mem_statedSU hq0 u (fun i => hzp _ (hu i)) hprod
+      RankThreeTheoremC.WeakClosureThree.PSUThree.diagGL_mem hq0 u (fun i => hzp _ (hu i)) hprod
     by_cases hnp : 6 ≤ n ∨ ¬ p ∣ n
     · obtain ⟨E, hE, hEc⟩ := exists_elemAbelian_four_projDiag hp hnp5 hnp hζ
         (StatedSU n (ℓ ^ f) L) (fun u hu _ hprod => hdiag u hu hprod)
@@ -313,7 +213,7 @@ theorem qsPSU_pca_of_dvd (hp : p.Prime) (h5 : 5 ≤ p) (hL : Nat.card L = (ℓ ^
           · exact Subgroup.one_mem _
         · simp [Fin.prod_univ_five]
       have hc : permGL 5 (finRotate 5) ∈ StatedSU 5 (ℓ ^ f) L :=
-        qsPSU_permGL_mem_statedSU hq0 _ (by rw [sign_finRotate]; decide)
+        RankThreeTheoremC.WeakClosureThree.PSUThree.permGL_mem hq0 _ (by rw [sign_finRotate]; decide)
       exact qsCross_pca_projFive hζ (StatedSU 5 (ℓ ^ f) L) hd hc
 
 end PSU
@@ -330,18 +230,6 @@ theorem pcaLieCross_PSU : PCALieCrossAt .PSU := by
   · exact qsPSU_pca_of_not_dvd hp h5 hℓ hL hpq (by omega) hpq1
 
 section PSp
-
-theorem qsPSp_one_le_padicValNat {p q : ℕ} [hp : Fact p.Prime] (hq : 1 < q) (hpq : ¬ p ∣ q) :
-    1 ≤ padicValNat p (q ^ orderOf (q : ZMod p) - 1) := by
-  have hq0 : (q : ZMod p) ≠ 0 := fun h => hpq ((ZMod.natCast_eq_zero_iff q p).1 h)
-  have hepos : 0 < orderOf (q : ZMod p) := by
-    rw [orderOf_pos_iff, isOfFinOrder_iff_pow_eq_one]
-    exact ⟨p - 1, Nat.sub_pos_of_lt hp.out.one_lt, ZMod.pow_card_sub_one_eq_one hq0⟩
-  have h1 : 1 < q ^ orderOf (q : ZMod p) := Nat.one_lt_pow hepos.ne' hq
-  rw [Nat.padicValNat_def]
-  refine one_le_multiplicity_of_dvd (by omega) ?_
-  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub h1.le, Nat.cast_pow, pow_orderOf_eq_one, Nat.cast_one,
-    sub_self]
 
 theorem qsPSp_not_dvd_card_ker {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) {n : ℕ} (hn : 1 ≤ n) {F : Type}
     [Field F] [Finite F] :

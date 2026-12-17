@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowXUnStructAb
 import CFSG.LocalAnalysis.StandardType.GGUSixThreeKGField1
 public import Mathlib
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -58,7 +60,7 @@ private theorem p9uCard_three_dvd_card_weight_class [FiniteDimensional K V] {ι 
       obtain ⟨t, ht⟩ := Function.ne_iff.1 hne
       have h1 : b.repr (f t (c (b j))) i = μ t i * b.repr (c (b j)) i :=
         repr_apply_of_eigen b (f t) (μ t) (hf t) _ i
-      rw [hw t, map_smul, Finsupp.smul_apply, smul_eq_mul] at h1
+      rw [hw t, map_smul, smul_apply, smul_eq_mul] at h1
       have h3 : (μ t i - χ t) * b.repr (c (b j)) i = 0 := by rw [sub_mul, ← h1, sub_self]
       rcases mul_eq_zero.1 h3 with h | h
       · exact absurd (sub_eq_zero.1 h) ht
@@ -158,7 +160,7 @@ theorem three_dvd_finrank_and_card_le_of_abelian_cube [Finite K] (hK : Nat.card 
     · subst ha0
       rw [zero_pow (by norm_num)] at ha
       exact ω.ne_zero ha.symm
-    · rw [pow_three_of_ne_zero hK ha0] at ha
+    · rw [pow_three_of_card hK ha0] at ha
       exact hωne1 ha.symm
   have hx3L : ((x : V ≃ₗ[K] V) : V →ₗ[K] V) ^ 3 =
       algebraMap K (Module.End K V) (ω : K) := by

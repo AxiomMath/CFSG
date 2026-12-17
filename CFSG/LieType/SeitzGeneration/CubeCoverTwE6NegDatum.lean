@@ -22,9 +22,9 @@ public import CFSG.LieType.Chevalley.GraphFixedCenterTrivial
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoFixedRootMono
 public import CFSG.LieType.SeitzGeneration.CubeCoverE6Bad
 public import Certificates.Certificate214104
-public import Certificates.Certificate214105
-public import Certificates.Certificate214106
-public import Certificates.Certificate214107
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -110,7 +110,7 @@ theorem coverImage_eq_map_innerImage {K G : Type*} [Group K] [Group G]
       mk_mem_innerImage hf, rfl⟩, ?_⟩
     change MulAut.conj (θ.toMonoidHom ((QuotientGroup.mk' (Subgroup.center K)) k)) =
       MulAut.congr θ (quotientCenterAut' K (MulAut.conj k))
-    rw [quotientCenterAut'_conj]
+    rw [MovingAround.Inputs123b.quotientCenterAut'_conj]
     ext g
     simp [MulAut.congr_apply, MulAut.conj_apply]
   · rintro ⟨s, ⟨k, hk, rfl⟩, rfl⟩
@@ -119,7 +119,7 @@ theorem coverImage_eq_map_innerImage {K G : Type*} [Group K] [Group G]
     rw [← hk'eq]
     change MulAut.congr θ (quotientCenterAut' K (MulAut.conj k')) =
       MulAut.conj (θ.toMonoidHom ((QuotientGroup.mk' (Subgroup.center K)) k'))
-    rw [quotientCenterAut'_conj]
+    rw [MovingAround.Inputs123b.quotientCenterAut'_conj]
     ext g
     simp [MulAut.congr_apply, MulAut.conj_apply]
 
@@ -247,7 +247,7 @@ theorem map_comap_levi_eq_of_inner {K G : Type*} [Group K] [Group G]
         MulAut.conj (π k) := by
     intro k
     change MulAut.congr θ (quotientCenterAut' K (MulAut.conj k)) = MulAut.conj (π k)
-    rw [quotientCenterAut'_conj]
+    rw [MovingAround.Inputs123b.quotientCenterAut'_conj]
     ext g
     simp [MulAut.congr_apply, MulAut.conj_apply, π]
   have hxE₀ : ∀ k : K, MulAut.conj k ∈ E → π k ∈ E₀ := by
@@ -306,7 +306,7 @@ theorem leviAction_inner {K G : Type} [Group K] [Group G]
         (MulAut.conj k) = MulAut.conj (coverPi θ k) := by
       change MulAut.congr θ (quotientCenterAut' K (MulAut.conj k)) =
         MulAut.conj (coverPi θ k)
-      rw [quotientCenterAut'_conj]
+      rw [MovingAround.Inputs123b.quotientCenterAut'_conj]
       ext g
       simp [MulAut.congr_apply, MulAut.conj_apply, coverPi]
     rw [← hconj]
@@ -364,7 +364,7 @@ theorem leviAction_injective {K G : Type} [Group K] [Group G] [Finite K]
     have hconj : ((MulAut.congr θ).toMonoidHom.comp (quotientCenterAut' K))
         (MulAut.conj k) = MulAut.conj (coverPi θ k) := by
       change MulAut.congr θ (quotientCenterAut' K (MulAut.conj k)) = MulAut.conj (coverPi θ k)
-      rw [quotientCenterAut'_conj]
+      rw [MovingAround.Inputs123b.quotientCenterAut'_conj]
       ext g
       simp [MulAut.congr_apply, MulAut.conj_apply, coverPi]
     rw [← hconj]
@@ -407,7 +407,7 @@ theorem leviAction_injective {K G : Type} [Group K] [Group G] [Finite K]
     rw [← coverPi_ker θ]
     exact MonoidHom.mem_ker.2 hπk1
   have hconj1 : MulAut.conj k = 1 := by
-    rw [← MonoidHom.mem_ker, ker_conj]
+    rw [← MonoidHom.mem_ker, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj]
     exact hkZ
   have hε'1 : ε' = 1 := Subtype.ext hconj1
   rw [← hε'eq, hε'1]
@@ -523,7 +523,7 @@ theorem leviAction_unitary {K G : Type} [Group K] [Group G] [Finite K]
         ↥(derivedPreimage (coverPi θ) J) →* MulAut ↥(derivedPreimage (coverPi θ) J)).range) := by
     by_cases h8 : Q.card = 8
     · refine Or.inr ⟨?_, hE_J_inner⟩
-      exact Or.inr (Or.inr ⟨isTwoPow_of_card_eq' (by rw [h8]; norm_num), Or.inr rfl⟩)
+      exact Or.inr (Or.inr ⟨OuterHigh.isTwoPow_of_card_eq (by rw [h8]; norm_num), Or.inr rfl⟩)
     · refine Or.inl (not_excIndex_twistedA (p := 3) (r := 5) ?_ ?_)
       · rintro ⟨hp, he⟩
         exact hq2 (by rw [TauCeti.PrimePower.card_def, hp, he]; norm_num)
@@ -715,7 +715,7 @@ theorem seitzHyperGamma_eq_top_of_longRoot_containments {K : Type} [Group K] [Fi
     have h2 := congrArg (Subgroup.comap π) hYtop
     rw [Subgroup.comap_map_eq, hπker, Subgroup.comap_top] at h2
     exact h2
-  exact eq_top_of_sup_center_eq_top hperf hsup
+  exact eq_top_of_sup_center hperf hsup
 
 end MainFinal
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalInvolutions
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSplit
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,41 +14,6 @@ open scoped MatrixGroups commutatorElement
 section Hom
 
 variable {K Γ : Type*} [Group K] [Group Γ] (θ : K →* Γ)
-
-theorem commutatorElement_mul_central {a b c d : K} (hc : c ∈ Subgroup.center K)
-    (hd : d ∈ Subgroup.center K) : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-  have hc' := fun g : K => Subgroup.mem_center_iff.mp hc g
-  have hd' := fun g : K => Subgroup.mem_center_iff.mp hd g
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹
-      = a * (c * (b * d)) * c⁻¹ * a⁻¹ * (d⁻¹ * b⁻¹) := by group
-    _ = a * ((b * d) * c) * c⁻¹ * a⁻¹ * (d⁻¹ * b⁻¹) := by rw [← hc' (b * d)]
-    _ = a * (b * d) * a⁻¹ * (d⁻¹ * b⁻¹) := by group
-    _ = a * b * (d * a⁻¹) * (d⁻¹ * b⁻¹) := by group
-    _ = a * b * (a⁻¹ * d) * (d⁻¹ * b⁻¹) := by rw [← hd' a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem eq_of_map_eq_of_isPerfect (hker : θ.ker ≤ Subgroup.center K) {L L' : Subgroup K}
-    (hL : ⁅L, L⁆ = L) (hL' : ⁅L', L'⁆ = L') (h : L.map θ = L'.map θ) : L = L' := by
-  have key : ∀ {L L' : Subgroup K}, ⁅L', L'⁆ = L' → L.map θ ≤ L'.map θ → ⁅L, L⁆ ≤ L' := by
-    intro L L' hL' h
-    refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
-    obtain ⟨x', hx', hxx'⟩ := h (Subgroup.mem_map_of_mem θ hx)
-    obtain ⟨y', hy', hyy'⟩ := h (Subgroup.mem_map_of_mem θ hy)
-    have hcx : x'⁻¹ * x ∈ Subgroup.center K := hker (by
-      rw [MonoidHom.mem_ker, map_mul, map_inv, hxx', inv_mul_cancel])
-    have hcy : y'⁻¹ * y ∈ Subgroup.center K := hker (by
-      rw [MonoidHom.mem_ker, map_mul, map_inv, hyy', inv_mul_cancel])
-    have hx2 : x = x' * (x'⁻¹ * x) := by group
-    have hy2 : y = y' * (y'⁻¹ * y) := by group
-    rw [hx2, hy2, commutatorElement_mul_central hcx hcy]
-    rw [← hL']
-    exact Subgroup.commutator_mem_commutator hx' hy'
-  refine le_antisymm ?_ ?_
-  · calc L = ⁅L, L⁆ := hL.symm
-      _ ≤ L' := key hL' h.le
-  · calc L' = ⁅L', L'⁆ := hL'.symm
-      _ ≤ L := key hL h.ge
 
 theorem commutator_le_map_centralizer (hker : θ.ker ≤ Subgroup.center K) (z : K) :
     ⁅θ.range ⊓ Subgroup.centralizer ({θ z} : Set Γ),
@@ -78,7 +44,7 @@ theorem commutator_le_map_centralizer (hker : θ.ker ≤ Subgroup.center K) (z :
     have e1 : (MulAut.conj z).toMonoidHom ⁅x', y'⁆ = z * ⁅x', y'⁆ * z⁻¹ := rfl
     have e2 : (MulAut.conj z).toMonoidHom x' = z * x' * z⁻¹ := rfl
     have e3 : (MulAut.conj z).toMonoidHom y' = z * y' * z⁻¹ := rfl
-    rw [e1, e2, e3, hzx, hzy, commutatorElement_mul_central hx1 hy1] at h
+    rw [e1, e2, e3, hzx, hzy, commutatorElement_mul_center hx1 hy1] at h
     exact h
   calc z * ⁅x', y'⁆ = (z * ⁅x', y'⁆ * z⁻¹) * z := by group
     _ = ⁅x', y'⁆ * z := by rw [hconj_comm]
@@ -96,21 +62,6 @@ theorem le_map_centralizer_of_isPerfect (hker : θ.ker ≤ Subgroup.center K) {O
         θ.range ⊓ Subgroup.centralizer ({θ z} : Set Γ)⁆ :=
       Subgroup.commutator_mono (le_inf hNr hNC) (le_inf hNr hNC)
     _ ≤ _ := commutator_le_map_centralizer θ hker z
-
-theorem isSubnormal_inf {A T B : Subgroup K} (h : IsSubnormal A T) (hB : B ≤ T) :
-    IsSubnormal (A ⊓ B) B := by
-  induction h generalizing B with
-  | refl => rw [inf_eq_right.mpr hB]; exact IsSubnormal.refl B
-  | @step H M K' hHM hN _ ih =>
-    refine IsSubnormal.step (H := H ⊓ B) (M := M ⊓ B) (inf_le_inf_right B hHM) ?_ (ih hB)
-    rw [Subgroup.normal_subgroupOf_iff (inf_le_inf_right B hHM)]
-    intro h k hh hk
-    exact ⟨(Subgroup.normal_subgroupOf_iff hHM).mp hN h k hh.1 hk.1,
-      B.mul_mem (B.mul_mem hk.2 hh.2) (B.inv_mem hk.2)⟩
-
-theorem isSubnormal_map {A B : Subgroup K} (h : IsSubnormal A B) :
-    IsSubnormal (A.map θ) (B.map θ) :=
-  h.map θ
 
 end Hom
 
@@ -202,7 +153,7 @@ theorem false_of_isClassicalMember_of_central [Finite K] (hK : CFSG.Open.IsQuasi
     have := h.subnormal
     rwa [hcent] at this
   have hq : CFSG.Open.IsQuasisimple (⊤ : Subgroup K) :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv Subgroup.topEquiv hK
+    Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv hK
   rcases eq_or_le_center_of_isSubnormal hsub (native_isQuasisimple hq) with hL | hL
   · have hyL : y ∈ L := by rw [hL]; exact Subgroup.mem_top y
     exact false_of_two_commuting_involutions_sl2 hodd e (a := ⟨y, hyL⟩) (b := ⟨z, h.mem⟩)

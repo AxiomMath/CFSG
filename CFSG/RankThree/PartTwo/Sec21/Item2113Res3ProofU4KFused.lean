@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec21.Item222ProofParts
 import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofOne
 import CFSG.RankThree.PartTwo.Sec11.Item113
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -47,7 +49,7 @@ theorem nonempty_u4OddCtx_of_pair {A E U L : Subgroup G} {c : G}
   have hLp : Group.IsPerfect L := Sec6.isPerfect_of_mem_thetaComponentsAt hLc
   have := isSimpleGroup_projSU (m := 4) (n := n) le_rfl (by omega)
   have : IsSimpleGroup L := eL.isSimpleGroup
-  obtain ⟨a, b, hab⟩ := Item222Proof.exists_not_commute_of_isPerfect hLp
+  obtain ⟨a, b, hab⟩ := exists_ne_comm_of_isPerfect hLp
   have hcL : c ∉ L := Item222Proof.not_mem_of_isSimpleGroup ⟨a, b, hab⟩ hc1 hLC
   obtain ⟨e⟩ := hS4
   have hAL := Item222Proof.card_inf_eq_of_star_four hAe h81 hcA hcL hLc e
@@ -75,7 +77,7 @@ theorem exists_mul_zpow_of_mem_normalizer (h45 : Sec4.Item4_5) {A E U L : Subgro
   have hLp : Group.IsPerfect L := Sec6.isPerfect_of_mem_thetaComponentsAt hLc
   have := isSimpleGroup_projSU (m := 4) (n := n) le_rfl (by omega)
   have : IsSimpleGroup L := eL.isSimpleGroup
-  obtain ⟨a, b, hab⟩ := Item222Proof.exists_not_commute_of_isPerfect hLp
+  obtain ⟨a, b, hab⟩ := exists_ne_comm_of_isPerfect hLp
   have hZL : center L = ⊥ := Item223KFactsProof.center_eq_bot_of_mulEquiv_projSU (by omega) eL hab
   have hθ : aschbacherSolvableCore 3 L = ⊥ := by
     obtain ⟨hTs, -⟩ := solvable_prime_complement_core_characterization (H := L) Nat.prime_three
@@ -96,7 +98,7 @@ theorem exists_mul_zpow_of_mem_normalizer (h45 : Sec4.Item4_5) {A E U L : Subgro
     refine ⟨1, Subtype.ext ?_⟩
     change (x ^ i) ^ 3 ^ 1 = 1
     rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx3, one_zpow]
-  have hQC := Sec11.le_centralizer_of_le_normalizer_zpowers hco hQ3 (zpowers_le.mpr hx)
+  have hQC := Sec12.le_centralizer_of_isPGroup hco hQ3 (zpowers_le.mpr hx)
   have hxc : x * c = c * x := mem_centralizer_singleton_iff.mp (hQC (mem_zpowers x))
   have hxN : x ∈ normalizer (L : Set G) :=
     Sec11.le_normalizer_of_isPGroup_of_le_centralizer h45 hG hc3 hc1 hQ3 hQC L hLc
@@ -116,7 +118,7 @@ theorem exists_mul_zpow_of_mem_normalizer (h45 : Sec4.Item4_5) {A E U L : Subgro
   have h33 : y ^ 3 * z ^ 3 = 1 := by rw [← hyz.mul_pow, ← hxyz, hx3]
   have hy3 : y ^ 3 = 1 := by
     have h2 : y ^ 3 = (z ^ 3)⁻¹ := eq_inv_of_mul_eq_one_left h33
-    apply Item223PrintProof.eq_one_of_forall_conj_eq hZL (L.pow_mem hyL 3)
+    apply eq_one_of_forall_conj_eq hZL (L.pow_mem hyL 3)
     intro l hl
     have hz3 : z ^ 3 * l = l * z ^ 3 := (Commute.pow_left (hzL l hl : Commute z l) 3).eq
     rw [h2, inv_inv]
@@ -142,7 +144,7 @@ theorem exists_mul_zpow_of_mem_normalizer (h45 : Sec4.Item4_5) {A E U L : Subgro
       _ = z * (C.theta d * c ^ i) := by group
   obtain ⟨d, k, hdk⟩ := C.decomp hzA
   have hθd : C.theta d = 1 := by
-    apply Item223PrintProof.eq_one_of_forall_conj_eq hZL (C.theta_mem_L d)
+    apply eq_one_of_forall_conj_eq hZL (C.theta_mem_L d)
     intro l hl
     have he : C.theta d = z * (c ^ k)⁻¹ := by rw [hdk]; group
     have h1 : z * l = l * z := hzL l hl

@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.PerfectC
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census228Spor.J3
 public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofSpor
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -12,59 +18,6 @@ namespace CFSG.AGLEmbeddingD2.Wilson.NormalizerAction
 open Subgroup CFSG.RankThree.PartTwo.KFacts.K426 CFSG.RankThree.PartTwo.Sec21 CFSG.Blueprint
 open CFSG.Sporadic.Schreier (j3P)
 open scoped commutatorElement
-
-theorem centralizer_conj_map' {S : Type*} [Group S] (g a : S) :
-    centralizer ({g * a * g⁻¹} : Set S) =
-      (centralizer ({a} : Set S)).map (MulAut.conj g).toMonoidHom := by
-  ext y
-  simp only [mem_centralizer_singleton_iff, mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, by group⟩
-    have : y * (g * a * g⁻¹) = g * a * g⁻¹ * y := hy
-    calc g⁻¹ * y * g * a = g⁻¹ * (y * (g * a * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * a * g⁻¹ * y) * g := by rw [this]
-      _ = a * (g⁻¹ * y * g) := by group
-  · rintro ⟨z, hz, rfl⟩
-    have : z * a = a * z := hz
-    calc g * z * g⁻¹ * (g * a * g⁻¹) = g * (z * a) * g⁻¹ := by group
-      _ = g * (a * z) * g⁻¹ := by rw [this]
-      _ = g * a * g⁻¹ * (g * z * g⁻¹) := by group
-
-theorem map_conj_eq_of_mem {S : Type*} [Group S] {P : Subgroup S} {k : S} (hk : k ∈ P) :
-    P.map (MulAut.conj k).toMonoidHom = P := by
-  ext x
-  simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact P.mul_mem (P.mul_mem hk hz) (P.inv_mem hk)
-  · intro hx
-    exact ⟨k⁻¹ * x * k, P.mul_mem (P.mul_mem (P.inv_mem hk) hx) hk, by group⟩
-
-theorem commutator_alt6_eq_top : commutator (alternatingGroup (Fin 6)) = ⊤ := by
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  have hn : (commutator (alternatingGroup (Fin 6))).Normal := inferInstance
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (alternatingGroup (Fin 6))) with h | h
-  · exfalso
-    let g1 : alternatingGroup (Fin 6) :=
-      ⟨Equiv.swap 0 1 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-    let g2 : alternatingGroup (Fin 6) :=
-      ⟨Equiv.swap 1 2 * Equiv.swap 3 4, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-    have hmem : ⁅g1, g2⁆ ∈ commutator (alternatingGroup (Fin 6)) :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    have hne : g1 * g2 ≠ g2 * g1 := by decide +kernel
-    exact hne hmem
-  · exact h
-
-theorem perfect_of_equiv_alt6 {S : Type*} [Group S] (D : Subgroup S)
-    (e : ↥D ≃* alternatingGroup (Fin 6)) : ⁅D, D⁆ = D := by
-  rw [← isPerfect_iff_commutator_eq]
-  refine ⟨?_⟩
-  apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
-  rw [show commutator ↥D = ⁅(⊤ : Subgroup ↥D), ⊤⁆ from rfl,
-    Subgroup.map_commutator, Subgroup.map_top, MonoidHom.range_eq_top.2 e.surjective]
-  exact commutator_alt6_eq_top
 
 section Main
 
@@ -93,8 +46,8 @@ theorem exists_A6_in_centralizer_j3P {y : Equiv.Perm (Fin 6156)} (hy : y ∈ j3P
     have hσinj : Function.Injective σ := (MulAut.conj k0).injective
     have hCy : centralizer ({y} : Set (Equiv.Perm (Fin 6156))) ⊓ j3P =
         (centralizer ({j3tXA} : Set (Equiv.Perm (Fin 6156))) ⊓ j3P).map σ := by
-      rw [Subgroup.map_inf_eq _ _ σ hσinj, hσ, map_conj_eq_of_mem hk0, hyeq,
-        centralizer_conj_map', CFSG.Quasithin.Kleidman.centralizer_pow_eq hA3 he']
+      rw [Subgroup.map_inf_eq _ _ σ hσinj, hσ, map_conj_self_of_mem hk0, hyeq,
+        Assembly.Dichotomy.centralizer_conj_eq, centralizer_pow_eq_of_pow_three hA3 he']
     refine ⟨D.map σ, ?_, ?_, ?_, ?_⟩
     · rw [hCy]; exact Subgroup.map_mono hDC
     · rw [hCy, ← Subgroup.map_commutator]
@@ -161,7 +114,7 @@ theorem perfect_core_centralizer_J3Cover {X : Type} [Group X] [Finite X]
     have h5c : 5 ∣ Nat.card (centralizer ({e (a : X ⧸ center X)} :
         Set (NativeSporadic.Carrier .J3))) := h5
     generalize e (a : X ⧸ center X) = x at h5c ⊢
-    have := CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv
+    have := card_centralizer_of_mulEquiv
       Item228CensusProof.j3CarrierEquiv x
     exact Dvd.dvd.trans h5c (dvd_of_eq this)
   obtain ⟨Dy, hDy1, hDy2, hDy3, ⟨eD⟩⟩ := exists_A6_in_centralizer_j3P hyR hy3 h5'

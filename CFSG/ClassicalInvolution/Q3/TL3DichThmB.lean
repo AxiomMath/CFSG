@@ -50,7 +50,7 @@ theorem TightDatum.exists_inner (hd : TightDatum R S t) {A : Subgroup Y}
       rwa [commutatorElement_def] at this
     · intro a ha
       have hu : r * x⁻¹ * r⁻¹ ∈ conjSub r A := conj_mem_conjSub (A.inv_mem hx)
-      have hc := comm_of_ne hAr hA hrA hu ha
+      have hc := LocalAnalysis.GLTheoremA.commute_of_comp_ne hAr hA hrA hu ha
       calc x * r * x⁻¹ * r⁻¹ * a * (x * r * x⁻¹ * r⁻¹)⁻¹
           = x * ((r * x⁻¹ * r⁻¹) * a) * (r * x⁻¹ * r⁻¹)⁻¹ * x⁻¹ := by group
         _ = x * a * x⁻¹ := by rw [hc]; group
@@ -63,7 +63,7 @@ theorem TightDatum.exists_inner (hd : TightDatum R S t) {A : Subgroup Y}
     intro y hy
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
-    exact (comm_of_ne (AscThmA.isComponent_conjSub hA _) hA g.2 hy hx).symm
+    exact (LocalAnalysis.GLTheoremA.commute_of_comp_ne (AscThmA.isComponent_conjSub hA _) hA g.2 hy hx).symm
   have hE₀le : E₀ ≤ A ⊔ E' := by
     refine iSup_le fun g => ?_
     by_cases h : conjSub (g : Y) A = A
@@ -112,7 +112,7 @@ theorem TightDatum.no_twin (hd : TightDatum R S t) (hO : classicalInvolutionOddC
   have hwtA : t * w⁻¹ * t⁻¹ ∈ A := by
     rw [hta _ (A.inv_mem hw)]
     exact A.mul_mem (A.mul_mem haA (A.inv_mem hw)) (A.inv_mem haA)
-  have hcomm := comm_of_ne hB hA hrA hwB hwtA
+  have hcomm := LocalAnalysis.GLTheoremA.commute_of_comp_ne hB hA hrA hwB hwtA
   set v : Y := w * (r * w * r⁻¹) with hvdef
   have hvr : v * r * v⁻¹ = c * r := by
     have e1 : v * r * v⁻¹ * r⁻¹ =
@@ -251,7 +251,7 @@ theorem TightDatum.false_of_inner (hd : TightDatum R S t) (hO : classicalInvolut
     intro x hx
     refine mem_normalizer_iff_conjSub_eq.mpr ?_
     refine conjSub_eq_of_mem_of_commutes (K := V₀) hx fun u hu v hv => ?_
-    exact comm_of_ne hA hAr hrA.symm (hV0A hu) (conjSub_mono hV0A hv)
+    exact LocalAnalysis.GLTheoremA.commute_of_comp_ne hA hAr hrA.symm (hV0A hu) (conjSub_mono hV0A hv)
   have hW2 : IsPGroup 2 ↥W := IsPGroup.to_sup_of_normal_right' hV₀.2.1 (hV₀.2.1.map _) hVrc
   have hrW : conjSub r W = W := by
     have h1 : conjSub r (conjSub r V₀) = V₀ := by
@@ -317,7 +317,7 @@ theorem TightDatum.false_of_inner (hd : TightDatum R S t) (hO : classicalInvolut
     have hacts : ∀ y ∈ A, x * r * x⁻¹ * r⁻¹ * y * (x * r * x⁻¹ * r⁻¹)⁻¹ = x * y * x⁻¹ := by
       intro y hy
       have hu : r * x⁻¹ * r⁻¹ ∈ conjSub r A := conj_mem_conjSub (A.inv_mem (hV0A hx))
-      have hc := comm_of_ne hAr hA hrA hu hy
+      have hc := LocalAnalysis.GLTheoremA.commute_of_comp_ne hAr hA hrA hu hy
       calc x * r * x⁻¹ * r⁻¹ * y * (x * r * x⁻¹ * r⁻¹)⁻¹
           = x * ((r * x⁻¹ * r⁻¹) * y) * (r * x⁻¹ * r⁻¹)⁻¹ * x⁻¹ := by group
         _ = x * y * x⁻¹ := by rw [hc]; group

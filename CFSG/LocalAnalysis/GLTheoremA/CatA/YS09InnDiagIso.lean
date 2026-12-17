@@ -31,16 +31,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.StandardType CFSG.Assembly
 open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.LocalAnalysis.ComponentInitial
 
-private theorem indAut_zpow {G : Type} [Group G] {p : ℕ} {L : Subgroup G} {y : G}
-    (hy : y ∈ Subgroup.normalizer (L : Set G)) (k : ℤ)
-    (hk : y ^ k ∈ Subgroup.normalizer (L : Set G)) :
-    MI.indAut p L (y ^ k) hk = (MI.indAut p L y hy) ^ k := by
-  unfold MI.indAut
-  rw [← map_zpow]
-  congr 1
-  apply Subtype.ext
-  simp [zpow_neg, inv_zpow']
-
 theorem innDiagIsoAt_holds (G : Type) [Group G] [Finite G] (p : ℕ) : InnDiagIsoAt G p := by
   intro X X' J K y e hJ hK hch hyJ hyK hpres hdiag
   obtain ⟨hdJ, hcomm, lab, hlab, hraw⟩ := hdiag
@@ -68,27 +58,14 @@ theorem innDiagIsoAt_holds (G : Type) [Group G] [Finite G] (p : ℕ) : InnDiagIs
         MulEquiv.symm_apply_apply, h1, ← hr, h4, hr']
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     have hKa : MI.indAut p K (y ^ k) haK = MulAut.congr e (MI.indAut p J (y ^ k) haJ) := by
-      rw [indAut_zpow hyK k haK, indAut_zpow hyJ k haJ, key, map_zpow]
+      rw [T171Sh.KExit.indAut_zpow hyK k haK, T171Sh.KExit.indAut_zpow hyJ k haJ, key, map_zpow]
     have hφ' := (MI.induces_indRel_iff (p := p) haJ θ).1 hφ
     refine (MI.induces_indRel_iff (p := p) haK (e.symm.trans θ)).2 ?_
     rw [hφ', hKa]
     ext r
     simp [MulAut.congr_apply]
 
-private theorem pow_eq_one_of_mem_field_unitary {K : Type} [Field K] [Finite K] {d n : ℕ}
-    (h : UnitaryFieldData 2 n K) (hd : 1 ≤ d) (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
-    {φ : MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))}
-    (hφ : φ ∈ LargeEvenMatFieldImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n)))) :
-    φ ^ (2 * n) = 1 := by
-  obtain ⟨σ, hσ⟩ := RecipeFieldSU.congr_field_eq h hd hφ
-  have hK' : Nat.card K = 2 ^ (2 * n) := by rw [hK, ← pow_mul, mul_comm]
-  obtain ⟨-, -, -, -, hcard, -⟩ :=
-    finite_field_automorphism_fixed_field_cardinality Nat.prime_two (by omega) hK'
-  have hσm : σ ^ (2 * n) = 1 := hcard ▸ pow_card_eq_one'
-  apply (MulAut.congr (InndiagSU.projEquiv h hd)).injective
-  rw [map_pow, hσ, ← map_pow, hσm, map_one, map_one]
-
-private theorem tag_of_marks6 {m : ℕ} (lab : LargeEvenLabel) (ht : markTag lab = .PSU)
+public theorem tag_of_marks6 {m : ℕ} (lab : LargeEvenLabel) (ht : markTag lab = .PSU)
     (hr : markRank lab = 6) (hn : markDeg lab = m) (h2 : markChar lab = 2) :
     lab.tag = .twA ∧ lab.rank = 5 ∧ lab.n = m := by
   obtain ⟨tag, rank, n⟩ := lab
@@ -110,7 +87,7 @@ private theorem recipe_of_label6 {m : ℕ} {lab : LargeEvenLabel}
 section Certified
 
 
-private theorem label_of_markedModel6 {lab : LargeEvenLabel} {R : Type} [Group R] {m : ℕ}
+public theorem label_of_markedModel6 {lab : LargeEvenLabel} {R : Type} [Group R] {m : ℕ}
     (hM : MarkedModel lab R) (hX : CFSG.Blueprint.LieModel R .PSU 6 2 m) :
     lab.tag = .twA ∧ lab.rank = 5 ∧ lab.n = m := by
   by_cases h2 : markChar lab = 2
@@ -127,10 +104,10 @@ private theorem label_of_markedModel6 {lab : LargeEvenLabel} {R : Type} [Group R
       cases tag <;> simp [markChar] at h2
       · have h : CFSG.Blueprint.LieModel R .PSL 2 3 2 := hM
         exact ⟨.PSL, 2, 3, 2, Nat.prime_three, by norm_num,
-          CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h, h⟩
+          Blueprint.LieModel.admissible h, h⟩
       · have h : CFSG.Blueprint.LieModel R .PSU 3 3 1 := hM
         exact ⟨.PSU, 3, 3, 1, Nat.prime_three, by norm_num,
-          CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel h, h⟩
+          Blueprint.LieModel.admissible h, h⟩
     exact CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two_of_ne_Tits hX (by decide)
       (by simp) (by simp) (by simp) hodd
 
@@ -144,7 +121,7 @@ theorem fieldU6ExpAt_holds (G : Type) [Group G] [Finite G] : FieldU6ExpAt G := b
     | twistedA r q =>
       rcases r with _ | _ | _ | _ | _ | _ | r
       all_goals try exact hP.elim
-      · have hm := lieModel_twistedA' 5 q hv e
+      · have hm := lieModel_twistedA_pp 5 q hv e
         rw [hP.1, hP.2] at hm
         exact CFSG.Models.LieModel.toBlueprint (by decide) hm
     | _ => exact hP.elim
@@ -159,7 +136,7 @@ theorem fieldU6ExpAt_holds (G : Type) [Group G] [Finite G] : FieldU6ExpAt G := b
   have hUFD : UnitaryFieldData 2 m K' :=
     ⟨Nat.prime_two, hm1, by rw [hKc, ← pow_mul, mul_comm]⟩
   have := hUFD.finite
-  have hf6 := pow_eq_one_of_mem_field_unitary hUFD (by norm_num) hm1 hKc hf
+  have hf6 := fieldOrder_unitary hUFD (by norm_num) hm1 hKc hf
   have h3 : 3 ∣ 2 * m := by
     rw [← hord]
     exact orderOf_dvd_of_pow_eq_one hf6

@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.E6TT.Enum
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TableTRoots
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
 
 public section
 
@@ -10,22 +12,9 @@ namespace CFSG.KC.E6TT
 open CFSG.KC.Enum (strictN strictB)
 open Certificates.Data.E6TableT (Vec dot iform reps cartan)
 
-theorem strictN_eqE (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_eqE (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem nIf_eqE (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem bAnd_true {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
     a = true ∧ b = true := by
   cases a <;> simp_all
-
-theorem bIf_true {c t : Bool} (h : Bool.rec (motive := fun _ => Bool) true t c = true)
-    (hc : c = true) : t = true := by
-  subst hc
-  exact h
 
 theorem beq_zero_eqE (x : Nat) : Nat.beq x 0 = decide (x = 0) := by
   cases x <;> rfl
@@ -48,7 +37,7 @@ theorem allBelow_specE {m hi : Nat} {f : Nat → Bool} (h : CFSG.KC.Loop.allBelo
       obtain ⟨h1, h2⟩ := bAnd_true hn
       rcases Nat.lt_succ_iff_lt_or_eq.1 hl with hl | rfl
       · exact ih h2 l hl hlm
-      · exact bIf_true h1 (Nat.blt_eq.mpr hlm)
+      · exact CertificateChecks.KernelO8.bImp h1 (Nat.blt_eq.mpr hlm)
   have outer : ∀ n, Nat.rec (motive := fun _ => Bool) true (fun hh ih => bAnd(
       Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
         bAnd((fun i => bIf(Nat.blt i m, f i, true)) (Nat.add (Nat.shiftLeft hh 6) l), ih2)) 64,
@@ -77,7 +66,7 @@ theorem allBelow_specE {m hi : Nat} {f : Nat → Bool} (h : CFSG.KC.Loop.allBelo
 
 theorem sumP_succ (m : Nat) (f : Nat → Nat) (p : Nat) :
     sumP (m + 1) f p = if p % 128 = 0 then 0 else f (p % 128 - 1) + sumP m f (p / 128) := by
-  simp only [sumP, strictN_eqE, nIf_eqE]
+  simp only [sumP, KS.QMdlK.strictN_q, nIf_eq]
   have h1 : Nat.land p 127 = p % 128 := Nat.and_two_pow_sub_one_eq_mod p 7
   have h2 : Nat.shiftRight p 7 = p / 128 := Nat.shiftRight_eq_div_pow p 7
   rw [h1, h2]
@@ -141,7 +130,7 @@ theorem packF_eq (n : Nat) (pr : Nat → Bool) (hn : n ≤ 127) :
   have e : packF n pr = (Nat.rec (motive := fun _ => Nat) 0
       (fun j acc => if pr ((n.sub j).sub 1) = true then
         (acc.shiftLeft 7).lor ((n.sub j).sub 1).succ else acc) n : Nat) := by
-    simp only [packF, strictN_eqE, nIf_eqE]
+    simp only [packF, KS.QMdlK.strictN_q, nIf_eq]
   rw [e]
   have := packF_aux n pr hn n le_rfl
   rw [Nat.sub_self, ← List.range_eq_range'] at this
@@ -323,7 +312,7 @@ theorem lvlOK_spec {GR FL b N : Nat} (h : lvlOK GR FL b N = true) : ∀ i < 72,
     slotOf N i = packF 72 (fun j => Nat.beq (lane (rowOf GR i) j) 7 && bitF FL j b) := by
   intro i hi
   have := allBelow_specE h i hi (by norm_num; omega)
-  rw [strictB_eqE] at this
+  rw [KS.PackFld.strictB_eqP] at this
   exact Nat.eq_of_beq_eq_true this
 
 theorem nbOK_spec {GR FL k L0 N1 N2 N3 N4 N5 : Nat} (h : nbOK GR FL k L0 N1 N2 N3 N4 N5 = true) :
@@ -333,7 +322,7 @@ theorem nbOK_spec {GR FL k L0 N1 N2 N3 N4 N5 : Nat} (h : nbOK GR FL k L0 N1 N2 N
   change strictB (6 * k) (fun b => bAnd(Nat.beq L0 (packF 72 fun j => bitF FL j b),
     bAnd(lvlOK GR FL (b + 1) N1, bAnd(lvlOK GR FL (b + 2) N2, bAnd(lvlOK GR FL (b + 3) N3,
     bAnd(lvlOK GR FL (b + 4) N4, lvlOK GR FL (b + 5) N5)))))) = true at h
-  rw [strictB_eqE] at h
+  rw [KS.PackFld.strictB_eqP] at h
   obtain ⟨h0, h⟩ := bAnd_true h
   obtain ⟨h1, h⟩ := bAnd_true h
   obtain ⟨h2, h⟩ := bAnd_true h
@@ -376,7 +365,7 @@ theorem le_enumK {R : List Vec} {GR FL k L0 N1 N2 N3 N4 N5 : Nat} (hk : k < 5)
   have f3 : bitF FL (a 3) (6 * k + 3) = true := hfl 3
   have f4 : bitF FL (a 4) (6 * k + 4) = true := hfl 4
   have f5 : bitF FL (a 5) (6 * k + 5) = true := hfl 5
-  simp only [enumK, strictN_eqE, nIf_eqE]
+  simp only [enumK, KS.QMdlK.strictN_q, nIf_eq]
   rw [hL0]
   refine le_trans ?_ (le_sumP_packF_len _ (by norm_num) le_rfl (ha 0) f0)
   refine le_trans ?_ (le_sumP_slot _ (s2 (a 0) (ha 0)) (ha 2)

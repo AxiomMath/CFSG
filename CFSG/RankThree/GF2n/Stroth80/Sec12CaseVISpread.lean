@@ -17,7 +17,7 @@ theorem caseVIMeet : CaseVIMeetStatement := by
   obtain ⟨φ, hφπ, hφQ, hφiso⟩ := exists_actionHom_H0 hcX.hyp h
   obtain ⟨F, _, _, ρ', C, hrange, -, -⟩ := exists_natDualCoord hcX hw hn hVI h φ hφπ
   exact caseVIMeet_of_coord hcB hw hn (Lgen_le_H0 hcX)
-    (le_trans le_sup_left (le_Lgen_self M (LB M Q X)))
+    (le_trans le_sup_left (Smith81.le_Lgen_aux M (LB M Q X)))
     (fun m hm s hs => (Subgroup.mem_normalizer_iff.mp
       (Lgen_normalizes M (LB M Q X) hm) s).mp hs) h.card φ hφQ hφiso ρ' hrange C
 

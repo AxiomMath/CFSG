@@ -30,6 +30,6 @@ theorem rootChar_pow_apply (b : Fin Tag.E7.rank → Lˣ) (n : ℕ) (u : Fin Tag.
     rootChar (b ^ n) u = rootChar b u ^ n := by
   induction n with
   | zero => simp [CTTorus.rootChar_one]
-  | succ n ih => rw [pow_succ, CTTorus.rootChar_mul, ih, pow_succ]
+  | succ n ih => rw [pow_succ, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ih, pow_succ]
 
 end CFSG.LocalAnalysis.GLTheoremA.Y10F.ExcE7Three

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCommutatorSupElemAbelian
 public import CFSG.LocalAnalysis.StandardType.GGSummandImgSubnormal
 public import CFSG.LocalAnalysis.StandardType.GGSummandImgQuasisimple
 public import CFSG.LocalAnalysis.StandardType.GGSummandMarking
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -15,14 +16,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 
 open scoped commutatorElement
-
-theorem exists_derivedSeries_succ_eq' (G : Type*) [Group G] [Finite G] :
-    ∃ n, Subgroup.derivedSeries G (n + 1) = Subgroup.derivedSeries G n := by
-  have : Finite (Subgroup G) :=
-    Finite.of_injective (fun H : Subgroup G => (H : Set G))
-      (SetLike.coe_injective : Function.Injective (fun H : Subgroup G => (H : Set G)))
-  obtain ⟨k, hk⟩ := WellFoundedLT.antitone_chain_condition (Subgroup.derivedSeries_antitone (G := G))
-  exact ⟨k, (hk (k + 1) (Nat.le_succ k)).symm⟩
 
 section Config
 
@@ -171,7 +164,7 @@ theorem ggSum_derived' (hp : p.Prime) (hp2 : p ≠ 2) (hE : IsElemAbelian p E)
     (hS : GGSummandStruct E K V Q 𝒞) :
     ∃ k : ℕ, Subgroup.derivedSeries ↥(ggSumT V E K) k ≤
       (ggHypLayer (ggSumT V E K)).subgroupOf (ggSumT V E K) := by
-  obtain ⟨k, hk⟩ := exists_derivedSeries_succ_eq' ↥(ggSumT V E K)
+  obtain ⟨k, hk⟩ := exists_derivedSeries_succ_eq ↥(ggSumT V E K)
   refine ⟨k, fun t ht => ?_⟩
   have hperf : ⁅Subgroup.derivedSeries ↥(ggSumT V E K) k, Subgroup.derivedSeries ↥(ggSumT V E K) k⁆ =
       Subgroup.derivedSeries ↥(ggSumT V E K) k := by

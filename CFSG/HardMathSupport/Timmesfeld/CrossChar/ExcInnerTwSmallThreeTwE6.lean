@@ -172,7 +172,7 @@ theorem innerPlaneBalance_twistedE6_six_three (hcp : LangComponentPieces)
     CFSG.LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
       (CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot σ.surjective)
   have hinj : Function.Injective (MulAut.conj : ↥S.Γ →* MulAut ↥S.Γ) :=
-    CFSG.HardMathSupport.Timmesfeld.LocalTwo.conj_injective_of_mulEquiv ε hC
+    ComponentClassification.Burgoyne.D4.conj_injective_of_equiv ε hC
   exact InnerPlaneBalance.of_mulEquiv (eq.trans ε)
     (innerPlaneBalance_of_langSetup_rigid S hsyl hrig hcp hinj)
 

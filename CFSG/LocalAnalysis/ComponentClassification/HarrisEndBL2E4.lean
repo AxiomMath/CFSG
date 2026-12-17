@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL2Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -15,15 +20,6 @@ variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {p f : ℕ} {S
 local notation "β₀" => w ^ (orderOf w / 2) * t ^ i * z ^ j
 local notation "T₀" => (zpowers t ⊔ (S ⊓ L) ⊔ zpowers w : Subgroup X)
 local notation "X₈" => (closure {t, w ^ (orderOf w / 2), z} : Subgroup X)
-
-theorem EndB.mem_normalizer_of_conj {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H) (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) :
-    g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at this
 
 namespace EndB.L2Ctx
 
@@ -41,7 +37,7 @@ theorem beta_sq (_hc : L2Ctx hs W) : β₀ * β₀ = 1 := by
 
 theorem conj_zpowers_eq (hc : L2Ctx hs W) {g b : X} (hg : g ∈ W) (hb : b ∈ zpowers β₀) :
     g * b * g⁻¹ = b := by
-  rcases L415.mem_zpowers_two hc.beta_sq hb with rfl | rfl
+  rcases mem_zpowers_involution hc.beta_sq hb with rfl | rfl
   · group
   · rw [hc.beta_comm hg]
     group
@@ -107,7 +103,7 @@ theorem comm_mem (hc : L2Ctx hs W) (h4 : Nat.card ↥(Q₀) = 4) {x q : X} (hx :
       rw [show x⁻¹ * (x * q * x⁻¹) * x⁻¹⁻¹ = q by group] at h1
       rw [h1]
       exact h
-    have hmem := inv_mul_mem_of_relIndex_two (hc.relIndex_beta h4) hq hxq hqb hxqb
+    have hmem := inv_mul_mem_of_not_mem (hc.relIndex_beta h4) hq hxq hqb hxqb
     have e : x * q * x⁻¹ * q⁻¹ = q * (q⁻¹ * (x * q * x⁻¹)) * q⁻¹ := by group
     rw [e, hc.conj_zpowers_eq (hc.qTilde_le hq) hmem]
     exact hmem
@@ -132,11 +128,11 @@ theorem exists_y0 (hc : L2Ctx hs W) (h4 : Nat.card ↥(Q₀) = 4) :
     have := hc.card_zpowers_beta
     rw [h, h4] at this
     norm_num at this
-  obtain ⟨y₀, hy₀, hy₀b⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨y₀, hy₀, hy₀b⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨y₀, hy₀, hy₀b, ?_⟩
   have hm := hc.comm_mem h4 hc.t_mem_W hy₀
   have e : t * y₀ * t⁻¹ = (t * y₀ * t⁻¹ * y₀⁻¹) * y₀ := by group
-  rcases L415.mem_zpowers_two hc.beta_sq hm with h1 | h1
+  rcases mem_zpowers_involution hc.beta_sq hm with h1 | h1
   · exfalso
     apply hy₀b
     have h2 : t * y₀ * t⁻¹ = y₀ := by rw [e, h1, one_mul]
@@ -152,12 +148,12 @@ theorem mem_qTilde_cases (hc : L2Ctx hs W) (h4 : Nat.card ↥(Q₀) = 4) {y₀ q
     (hy₀ : y₀ ∈ Q₀) (hy₀b : y₀ ∉ zpowers β₀) (hq : q ∈ Q₀) :
     q = 1 ∨ q = β₀ ∨ q = y₀ ∨ q = y₀ * β₀ := by
   by_cases hqb : q ∈ zpowers β₀
-  · rcases L415.mem_zpowers_two hc.beta_sq hqb with h | h
+  · rcases mem_zpowers_involution hc.beta_sq hqb with h | h
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
-  · have hm := inv_mul_mem_of_relIndex_two (hc.relIndex_beta h4) hy₀ hq hy₀b hqb
+  · have hm := inv_mul_mem_of_not_mem (hc.relIndex_beta h4) hy₀ hq hy₀b hqb
     have e : q = y₀ * (y₀⁻¹ * q) := by group
-    rcases L415.mem_zpowers_two hc.beta_sq hm with h | h
+    rcases mem_zpowers_involution hc.beta_sq hm with h | h
     · exact Or.inr (Or.inr (Or.inl (by rw [e, h, mul_one])))
     · exact Or.inr (Or.inr (Or.inr (by rw [e, h])))
 
@@ -182,7 +178,7 @@ theorem A_elem (hKC : AutPSL2CentralizerInput) (hc : L2Ctx hs W) (h4 : Nat.card 
     (hQ2 : ∀ q ∈ Q₀, q * q = 1) :
     (∀ a ∈ A₀, ∀ b ∈ A₀, a * b = b * a) ∧ (∀ a ∈ A₀, a * a = 1) ∧ Nat.card ↥(A₀) = 8 := by
   have hz2 : z * z = 1 := by rw [← sq, ← hs.setup.z_order, pow_orderOf_eq_one]
-  obtain ⟨h1, h2, h3⟩ := L415.elem_sup (fun a ha b hb => EndB.comm_of_sq hQ2 ha hb) hQ2 hz2
+  obtain ⟨h1, h2, h3⟩ := L415.elem_sup (fun a ha b hb => comm_of_sq hQ2 ha hb) hQ2 hz2
     hc.z_not_mem_qTilde (fun a ha => hc.z_comm hKC (hc.qTilde_le ha))
   exact ⟨h1, h2, by rw [h3, h4]⟩
 
@@ -204,7 +200,7 @@ theorem relIndex_centralizer_eq (hc : L2Ctx hs W) (h4 : Nat.card ↥(Q₀) = 4) 
       have hm := hc.comm_mem h4 hg hy₀
       have e : g * y₀ * g⁻¹ = (g * y₀ * g⁻¹ * y₀⁻¹) * y₀ := by group
       simp only [Finset.mem_insert, Finset.mem_singleton]
-      rcases L415.mem_zpowers_two hc.beta_sq hm with h1 | h1
+      rcases mem_zpowers_involution hc.beta_sq hm with h1 | h1
       · left
         rw [e, h1, one_mul]
       · right
@@ -253,7 +249,7 @@ theorem eq_U_of_normal_X (hc : L2Ctx hs W)
     calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
       _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
       _ = g * x * g⁻¹ * y := by group
-  refine hc.eq_U_of_le_normalizer fun g hg => EndB.mem_normalizer_of_conj (key g hg) ?_
+  refine hc.eq_U_of_le_normalizer fun g hg => mem_normalizer_of_both (key g hg) ?_
   intro x hx
   have := key g⁻¹ (W.inv_mem hg) x hx
   rwa [inv_inv] at this

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKK1IDefs
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -304,7 +305,7 @@ private lemma rckK1Ib_eq_one_of_no_cube {Fq : Type} [Field Fq] [Finite Fq] [Char
   classical
   have : Algebra (ZMod 2) Fq := ZMod.algebra Fq 2
   let ψa : Fq ≃ₐ[ZMod 2] Fq :=
-    AlgEquiv.ofRingEquiv (f := ψ) (fun x => by
+    AlgEquiv.ofCommutes (e := ψ) (fun x => by
       have h : (ψ : Fq →+* Fq).comp (algebraMap (ZMod 2) Fq) =
           (algebraMap (ZMod 2) Fq) := Subsingleton.elim _ _
       simpa using DFunLike.congr_fun h x)
@@ -336,14 +337,6 @@ private lemma rckK1Ib_eq_one_of_no_cube {Fq : Type} [Field Fq] [Finite Fq] [Char
   ext x
   exact congrFun (congrArg DFunLike.coe hψa1) x
 
-private lemma rckK1Ib_sq_eq_one {Fq : Type} [Field Fq] [CharP Fq 2]
-    (z : Multiplicative Fq) : z ^ 2 = 1 := by
-  have hz : z = Multiplicative.ofAdd (Multiplicative.toAdd z) := (ofAdd_toAdd z).symm
-  rw [hz, pow_two, ← ofAdd_add]
-  have ht : Multiplicative.toAdd z + Multiplicative.toAdd z = 0 :=
-    CharTwo.add_self_eq_zero (Multiplicative.toAdd z)
-  rw [ht, ofAdd_zero]
-
 private lemma rckK1Ib_conj_eq {X : Type*} [Group X] {R : Subgroup X} {Fq : Type}
     [Field Fq] [CharP Fq 2] (ε : Multiplicative Fq ≃* R) (φ : MulAut X)
     (hRmap : R.map φ.toMonoidHom = R) (z : Multiplicative Fq) :
@@ -359,26 +352,6 @@ private lemma rckK1Ib_conj_eq {X : Type*} [Group X] {R : Subgroup X} {Fq : Type}
   congr 1
   rw [← ofAdd_toAdd z]
   simp [ofAdd_add, ofAdd_neg, sub_eq_add_neg]
-
-private lemma rckK1Ib_map_isElemAbelian {G H : Type*} [Group G] [Group H] {p : ℕ}
-    {K : Subgroup G} (f : G →* H) (h : CFSG.Open.IsElemAbelian p K) :
-    CFSG.Open.IsElemAbelian p (K.map f) := by
-  constructor
-  · refine IsMulCommutative.of_comm ?_
-    intro x y
-    obtain ⟨a, ha, hx⟩ := Subgroup.mem_map.mp x.2
-    obtain ⟨b, hb, hy⟩ := Subgroup.mem_map.mp y.2
-    apply Subtype.ext
-    have hab : a * b = b * a := by
-      have : IsMulCommutative K := h.1
-      exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : K) (⟨b, hb⟩ : K))
-    simp only [Subgroup.coe_mul]
-    rw [show x.val = f a from hx.symm, show y.val = f b from hy.symm]
-    rw [← map_mul, ← map_mul, hab]
-  · intro x hx
-    obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hx
-    show f a ^ p = 1
-    rw [← map_pow, h.2 a ha, map_one]
 
 private lemma rckK1Ib_data_of_scalar {X : Type*} [Group X] [Finite X] {R : Subgroup X}
     {Fq : Type} [Field Fq] [Finite Fq] [CharP Fq 2]
@@ -397,8 +370,8 @@ private lemma rckK1Ib_data_of_scalar {X : Type*} [Group X] [Finite X] {R : Subgr
   let bF : Multiplicative Fq := Multiplicative.ofAdd b0
   let Wb : Subgroup (Multiplicative Fq) := Subgroup.closure ({a, bF} : Set (Multiplicative Fq))
   let Vb : Subgroup X := Wb.map (R.subtype.comp ε.toMonoidHom)
-  have ha2 : a ^ 2 = 1 := rckK1Ib_sq_eq_one a
-  have hb2 : bF ^ 2 = 1 := rckK1Ib_sq_eq_one bF
+  have ha2 : a ^ 2 = 1 := sq_eq_one_mult a
+  have hb2 : bF ^ 2 = 1 := sq_eq_one_mult bF
   have ha1 : a ≠ 1 := by
     intro h
     have : (1 : Fq) = 0 := by
@@ -440,8 +413,8 @@ private lemma rckK1Ib_data_of_scalar {X : Type*} [Group X] [Finite X] {R : Subgr
         constructor
         · exact IsMulCommutative.of_comm (fun x y => Subtype.ext (mul_comm _ _))
         · intro x hx
-          exact rckK1Ib_sq_eq_one x
-      exact rckK1Ib_map_isElemAbelian (R.subtype.comp ε.toMonoidHom) hEAWb
+          exact sq_eq_one_mult x
+      exact ltqSl_isElemAbelian_map (R.subtype.comp ε.toMonoidHom) hEAWb
     · rw [show Nat.card Vb = Nat.card Wb from
         Subgroup.card_map_of_injective (K := Wb) (f := R.subtype.comp ε.toMonoidHom) ?_,
         hcardWb]

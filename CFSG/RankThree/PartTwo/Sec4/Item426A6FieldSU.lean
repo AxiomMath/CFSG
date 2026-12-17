@@ -174,7 +174,7 @@ theorem suThreeFieldComponent : K426.SUThreeFieldComponent := by
         (P₁'.equivMapOfInjective (fixSub σs).subtype (fixSub σs).subtype_injective).symm)).trans
       (P₁'.equivMapOfInjective e₀.symm.toMonoidHom e₀.symm.injective)
   have htc₂ : IsTripleCover (P₂ ⧸ aschbacherSolvableCore 3 P₂) (alternatingGroup (Fin 6)) :=
-    isTripleCover_of_mulEquiv (quotThetaEquiv eP) htc
+    KS14.isTripleCover_congr (quotThetaEquiv eP) htc
   have hcard₂ : Nat.card (P₂ ⧸ aschbacherSolvableCore 3 P₂) = 1080 :=
     KFacts.KS14.card_eq_of_isExtOf_alternating_six htc₂.isExtOf
   have hP₂1 : P₂ ≠ ⊥ := by

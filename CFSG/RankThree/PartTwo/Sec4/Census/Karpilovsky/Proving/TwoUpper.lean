@@ -8,15 +8,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving
 
 open Subgroup
 
-theorem center_eq_bot_of_simple_nonabelian (X : Type) [Group X] [IsSimpleGroup X]
-    (hnc : ∃ a b : X, a * b ≠ b * a) : center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have ha : a ∈ center X := by rw [h]; exact Subgroup.mem_top a
-    exact hab ((mem_center_iff.mp ha) b).symm
-
 theorem twoUpper_of_rowBound (s : TauCeti.SporadicName)
     [Finite (CFSG.Blueprint.NativeSporadic.Carrier s)]
     [IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier s)]

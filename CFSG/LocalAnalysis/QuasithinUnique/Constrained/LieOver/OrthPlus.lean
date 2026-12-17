@@ -364,8 +364,4 @@ theorem lj_coatom_holds : POmegaPlusCoatom := by
     subst hWW'
     exact lt_irrefl _ (lt_of_lt_of_le hc hcW')
 
-theorem pOmegaPlusCover_holds : POmegaPlusCover := lj_cover_holds
-
-theorem pOmegaPlusCoatom_holds : POmegaPlusCoatom := lj_coatom_holds
-
 end CFSG.Quasithin.LieOver

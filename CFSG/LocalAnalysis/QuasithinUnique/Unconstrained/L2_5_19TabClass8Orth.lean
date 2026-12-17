@@ -108,9 +108,6 @@ theorem orthHom_injective {A : Type} [Group A] (κ : A →* S) (hκ : Function.I
   rw [map_one]
   exact Subtype.ext h2
 
-theorem card_GL_four : Nat.card (GL (Fin 4) (ZMod 2)) = 20160 :=
-  CFSG.OddStandard.Seitz77.card_GL_four_two
-
 theorem orth_of_dl_fixed (h : S) (hh : dl h = h) : (h : M5) * (h : M5)ᵀ = 1 := by
   have h1 : ((h⁻¹ : S) : M5)ᵀ = (h : M5) := by
     have := congrArg (fun x : S => (x : M5)) hh

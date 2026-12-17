@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB51
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrTwoLocalOrbits
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,30 +16,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
 
 variable {X : Type} [Group X]
-
-theorem mem_normalizer_sup {A B : Subgroup X} {g : X} (hA : g ∈ normalizer (A : Set X))
-    (hB : g ∈ normalizer (B : Set X)) : g ∈ normalizer ((A ⊔ B : Subgroup X) : Set X) := by
-  have hmap : ∀ (h : X) {C : Subgroup X}, h⁻¹ ∈ normalizer (C : Set X) →
-      C.map (MulAut.conj h).toMonoidHom = C := fun h C hC => by
-    have h1 := UnbalancedLayer.conjugate_eq_of_mem_normalizer hC
-    rwa [conjugate, inv_inv] at h1
-  have hsup : (A ⊔ B).map (MulAut.conj g).toMonoidHom = A ⊔ B := by
-    rw [Subgroup.map_sup, hmap g (inv_mem hA), hmap g (inv_mem hB)]
-  have hsup' : (A ⊔ B).map (MulAut.conj g⁻¹).toMonoidHom = A ⊔ B := by
-    rw [Subgroup.map_sup, hmap g⁻¹ (by rw [inv_inv]; exact hA),
-      hmap g⁻¹ (by rw [inv_inv]; exact hB)]
-  rw [mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    have h1 : (MulAut.conj g).toMonoidHom z ∈ (A ⊔ B).map (MulAut.conj g).toMonoidHom :=
-      mem_map_of_mem _ hz
-    rwa [hsup] at h1
-  · intro hz
-    have h1 : (MulAut.conj g⁻¹).toMonoidHom (g * z * g⁻¹) ∈
-        (A ⊔ B).map (MulAut.conj g⁻¹).toMonoidHom := mem_map_of_mem _ hz
-    rwa [hsup', MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      show g⁻¹ * (g * z * g⁻¹) * g⁻¹⁻¹ = z by group] at h1
 
 variable [Finite X]
 
@@ -95,7 +75,7 @@ theorem sylow_fixed_core_of_central {a x : X} {J : Subgroup X}
   obtain ⟨h, hh, hhS⟩ := exists_conjugate_le_of_sylow hSsyl (zpowers_le.mpr hxH) hx2
   set y := h⁻¹ * x * h with hydef
   have hyS : y ∈ S := hhS (by
-    rw [mem_conjugate_iff, hydef, show h * (h⁻¹ * x * h) * h⁻¹ = x by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, hydef, show h * (h⁻¹ * x * h) * h⁻¹ = x by group]
     exact mem_zpowers x)
   have hUy : GSUnbalancingTriple a y J :=
     gsUnbalancingTriple_conj hU (mem_inf.mp hh).1 (mem_inf.mp hh).2
@@ -108,7 +88,7 @@ theorem sylow_fixed_core_of_central {a x : X} {J : Subgroup X}
   have hMpc : IsPComponent 2 (M.subgroupOf (centralizer ({z} : Set X))) := hC.2.2.2.2.2.2.1
   set Cz := centralizer ({z} : Set X) with hCzdef
   have hNz : normalizer ((zpowers z : Subgroup X) : Set X) = Cz :=
-    UnbalancedCorr.normalizer_zpowers_eq_centralizer hz
+    normalizer_zpowers_eq hz
   have hCzz : centralizer ((zpowers z : Subgroup X) : Set X) = Cz :=
     UnbalancedLayer.centralizer_zpowers_eq z
   have hXz' : Xz = UnbalancedGS.gsFixedLayer J z ⊔ oddCoreIn Cz := by
@@ -134,14 +114,14 @@ theorem sylow_fixed_core_of_central {a x : X} {J : Subgroup X}
     · rintro g ⟨hgC, hgM⟩
       refine mem_inf.mpr ⟨hgC, ?_⟩
       rw [hXM]
-      exact mem_normalizer_sup hgM
-        (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic Cz (pPrimeCore 2 Cz)
+      exact mem_normalizer_sup_of_mem hgM
+        (normalizer_le_normalizer_map_characteristic Cz (pPrimeCore 2 Cz)
           (le_normalizer hgC))
     · rintro g ⟨hgC, hgX⟩
       refine mem_inf.mpr ⟨hgC, ?_⟩
       have : (CatalogueBPrimeJoin.primeResidual 2 ↥Xz).Characteristic :=
         CatalogueBPrimeJoin.primeResidual_characteristic 2 _
-      have h1 := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic Xz
+      have h1 := normalizer_le_normalizer_map_characteristic Xz
         (CatalogueBPrimeJoin.primeResidual 2 ↥Xz) hgX
       have h2 : (CatalogueBPrimeJoin.primeResidual 2 ↥Xz).map Xz.subtype = M := by
         have h3 := primeResidual_sup_oddCore_eq hMz hMpc

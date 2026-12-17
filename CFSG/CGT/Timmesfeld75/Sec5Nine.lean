@@ -134,7 +134,7 @@ theorem not_comm_hBar (hT : IsElemAbelian 2 T) (hT4 : 4 ≤ Nat.card T)
   obtain ⟨x, hx, y, hy, hx1, hy1, hxy⟩ := exists_mul_ne_one_of_four_le_card hT hT4
   obtain ⟨h, hh, hhx⟩ := htr x hx hx1 y hy hy1
   rw [hcen h hh x hx] at hhx
-  exact hxy (by rw [hhx]; exact elemAbelian_mul_self hT hy)
+  exact hxy (by rw [hhx]; exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT hy)
 
 end O2
 
@@ -225,7 +225,7 @@ theorem sec59
   have hTc : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a := fun a ha b hb => elemAbelian_mul_comm hT.1 ha hb
   have hL₁N : normIn T₁ T ≤ Subgroup.normalizer (T : Set G) := fun x hx => (mem_normIn.1 hx).2
   have hL₁2 : IsPGroup 2 (normIn T₁ T) :=
-    (isPGroup_two_of_isElemAbelian hS3.cfg.wc₁.1).to_le (normIn_le _ _)
+    (Quasithin.G92.isPGroup_two_of_elem hS3.cfg.wc₁.1).to_le (normIn_le _ _)
   have hWC : IsWC (barSub T (normIn T₁ T)) := sec48_of_noA h1 G T T₁ hy hS hI
   have hsec58 := sec58 h1 hy hS hI
   have htr := h57 G T T₁ hy
@@ -251,7 +251,7 @@ theorem sec59
     (normalClosure_subgroupOf_eq_top hWC) (not_comm_hBar hT.1 (by omega) hWC hL₁N hL₁2 htr)
     (hEcard ▸ hL4) (hBar_O2_le_center hT.1 hT1 hL₁N hnine htr)
     (card_quotient_lt hT1 hTtop _ _) (fun a b => Subtype.ext (hTc a a.2 b b.2))
-    (fun a => Subtype.ext (elemAbelian_mul_self hT.1 a.2)) (actHBar T (normIn T₁ T) hTc)
+    (fun a => Subtype.ext (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 a.2)) (actHBar T (normIn T₁ T) hTc)
     (ker_actHBar_le_center hTc hL₁N hnine) (hEcard ▸ hTL)
 
 end CFSG.CGT.Timmesfeld75

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec15.MathAsch1513Of316
 import CFSG.RankThree.PartTwo.Sec15.Item1514StepsHJ
 import CFSG.RankThree.PartTwo.Sec12.Hering129KH2b
 import CFSG.RankThree.PartTwo.Sec19.Step1917EqProofArith
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -44,9 +46,9 @@ theorem false_of_a7_at_two
   have hYΔ := eq_deltaZero_of_mem_scriptY4 Sec14.Ronan149.item145BotS14_holds h hY4
   obtain ⟨φY⟩ := hY7
   have hYc : Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) = 2520 := by
-    rw [Nat.card_congr φY.toEquiv, card_alternatingGroup_seven]
+    rw [Nat.card_congr φY.toEquiv, card_alt7]
   have hQs : IsSimpleGroup (↥Y ⧸ CFSG.pCore 2 ↥Y) :=
-    Proof1514.isSimpleGroup_of_mulEquiv_alternating (by norm_num) φY
+    isSimpleGroup_of_alt (by norm_num) φY
   have heq : CFSG.pPrimeCore 3 ↥Y = CFSG.pCore 2 ↥Y :=
     pPrimeCore_three_eq_pCore_two (pPrimeCore_three_eq_bot_of_isSimpleGroup hQs
       (by rw [hYc]; norm_num))
@@ -74,21 +76,21 @@ theorem false_of_a7_at_two
   · obtain rfl := hpt c' L' hc' hL'
     rcases hcases with hφ | ⟨hL'', -⟩ | ⟨p', f, e', hp', -, -, -, hε⟩ | ⟨⟨φJ⟩, -⟩
     · obtain ⟨φ⟩ := hφ
-      exact Proof1514.not_isoLThreePi_of_card_2520 (by
+      exact Item148Rank.not_isoLThreePi_of_card_2520 (by
         rw [← Nat.card_congr φ.toEquiv, hY7']) 2 m hL
     · rcases hL'' with hM | ⟨h5f, ⟨φ⟩⟩ | ⟨h5f, ⟨φU⟩⟩
       · obtain ⟨φM⟩ := hM
-        exact KFacts.KS14.not_isoLThreePi_M22 2 m (isoLThreePi_congr φM hL)
+        exact KFacts.KS14.not_isoLThreePi_M22 2 m (isoLThreePi_of_mulEquiv' φM hL)
       · exact h5 2 (by norm_num) h5f (Or.inl ⟨by norm_num, ⟨φ⟩⟩)
       · exact h5 1 le_rfl h5f (Or.inr ⟨by norm_num, ⟨φU⟩⟩)
-    · exact not_isLThreeEpsAt_of_card_2520 hY7' p' f hε
+    · exact Item148Rank.not_isLThreeEpsAt_of_card_2520 hY7' p' f hε
     · exact Proof1514.not_isoLThreePi_of_j2 φJ hL
   · obtain rfl := hpt c' L' hc' hL'
     exact Proof1514.not_isoLThreePi_of_j2 φJ hL
   · have h1 := Nat.card_congr φ10.toEquiv
     rw [hY7', KFacts.KS14.card_alternatingGroup_five_seven_ten.2.2] at h1
     omega
-  · exact Proof1514.not_isoLThreePi_of_card_2520 hY7' 2 (3 * n) hiso'
+  · exact Item148Rank.not_isoLThreePi_of_card_2520 hY7' 2 (3 * n) hiso'
 
 section Step
 
@@ -106,10 +108,10 @@ theorem step1515_at_two
     Res1Omega1513.omegaA_eq_of_isoLThreePi h316 h hL hnPGL hWH ⟨Y, hY.prop⟩
   have hAHY : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
       Subgroup.normalizer (Y : Set G) :=
-    le_inf (hD.A_le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c))
+    le_inf (hD.A_le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c))
       hY.prop.1.1.2
   have hA3 : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [hD.card_eq]; norm_num)
-  obtain ⟨P, hP, hAP⟩ := Item134SylowBarProof.exists_isSylowOf_le hAHY hA3
+  obtain ⟨P, hP, hAP⟩ := Ronan148D.exists_isSylowOf_ge hAHY hA3
   obtain ⟨hprod, -, hYL, hcases, -⟩ :=
     Res1H1.item1511R_of_item316 h316 G A c L h 2 m hm hL Y hY.prop hmY P hAP hP
   rcases hcases with hε | hY7

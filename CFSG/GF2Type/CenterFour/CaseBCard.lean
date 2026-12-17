@@ -177,14 +177,6 @@ theorem CaseB.card (hC : Config z n) {g : G}
   exact eq_pow_of_dvd_bounds hdvd hle hsq
 
 omit [Finite G] in
-private theorem sq_eq_one_of_mem_zpowers {y : G} (hy2 : y ^ 2 = 1) {q : G}
-    (hq : q ∈ Subgroup.zpowers y) : q ^ 2 = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  have h : y ^ ((2 : ℕ) : ℤ) = 1 := by simpa using hy2
-  rw [h, one_zpow]
-
-omit [Finite G] in
 private theorem commute_zpowers {R₁ : Subgroup G} {y : G} (hyR : ∀ r ∈ R₁, y * r = r * y) :
     ∀ x ∈ R₁, ∀ w ∈ Subgroup.zpowers y, x * w = w * x := by
   intro x hx w hw
@@ -225,7 +217,7 @@ private theorem isElemAbelian_sup_zpowers {R₁ : Subgroup G} {y : G} (hy2 : y ^
   · intro x hx
     obtain ⟨p, hp, q, hq, rfl⟩ := decomp x hx
     have hpq : Commute p q := hc p hp q hq
-    rw [hpq.mul_pow, hRsq p hp, sq_eq_one_of_mem_zpowers hy2 hq, one_mul]
+    rw [hpq.mul_pow, hRsq p hp, RankThree.PartTwo.Sec21.FF79.sq_eq_one_of_mem_zpowers hy2 hq, one_mul]
 
 private theorem card_inf_eq_one_of_card_two {R K : Subgroup G} (hK : Nat.card K = 2)
     (hKR : ¬ K ≤ R) : Nat.card (R ⊓ K : Subgroup G) = 1 := by

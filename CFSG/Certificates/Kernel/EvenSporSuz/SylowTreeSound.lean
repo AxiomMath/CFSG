@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.EvenSporSuz.SylowTree
 public import CFSG.Certificates.Kernel.EvenSporSuz.SylowSound
 public import CFSG.Certificates.Kernel.EvenSporSuz.Sound
+import CFSG.Init.Data.String.Search
+import CFSG.Init.Data.String.Bootstrap
 
 public section
 
@@ -185,9 +187,6 @@ theorem tree_sound {ED : List (Nat × Nat)} {G PS IV : List Nat} {TP : List (Nat
 theorem nilK_eq {β : Type} : ∀ {L : List β}, nilK L = true → L = []
   | [], _ => rfl
   | _ :: _, h => by cases h
-
-theorem toNat?_nil : (String.ofList []).toNat? = none :=
-  String.toNat?_eq_none (Bool.eq_false_iff.2 fun h => (String.isNat_iff.1 h).1 String.ofList_nil)
 
 def flatP (TP : List (Nat × Nat)) : List Nat := TP.flatMap fun e => [e.1, e.2]
 

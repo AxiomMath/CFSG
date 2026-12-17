@@ -18,9 +18,9 @@ theorem le_pCoreOf_of_normal_pGroup (Y Q : Subgroup X) (hQY : Q ≤ Y)
   have hnorm : (Q.subgroupOf Y).Normal :=
     (Subgroup.normal_subgroupOf_iff hQY).2 fun h g hh hg => hQn g hg h hh
   have hQ2' : IsPGroup 2 (Q.subgroupOf Y) := hQ2.of_equiv (Subgroup.subgroupOfEquivOfLe hQY).symm
-  have hle : Q.subgroupOf Y ≤ CFSG.pCore 2 ↥Y := le_pCore_of_normal hQ2'
+  have hle : Q.subgroupOf Y ≤ CFSG.pCore 2 ↥Y := J4Fam.le_pCore_two hQ2'
   intro q hq
-  rw [pCoreOf_eq_map]
+  rw [S153M.pCoreTwo_pCoreOf_eq]
   exact ⟨⟨q, hQY hq⟩, hle (show (⟨q, hQY hq⟩ : ↥Y) ∈ Q.subgroupOf Y from hq), rfl⟩
 
 theorem goodLocal_of_sylow3_witnesses (Y : Subgroup X) [Finite ↥Y] (N M : Subgroup X)
@@ -37,7 +37,7 @@ theorem goodLocal_of_sylow3_witnesses (Y : Subgroup X) [Finite ↥Y] (N M : Subg
   have hnorm : (N.subgroupOf Y).Normal :=
     (Subgroup.normal_subgroupOf_iff hNY).2 fun h g hh hg => hNn g hg h hh
   have hN2' : IsPGroup 2 (N.subgroupOf Y) := hN2.of_equiv (Subgroup.subgroupOfEquivOfLe hNY).symm
-  have hle : N.subgroupOf Y ≤ CFSG.pCore 2 ↥Y := le_pCore_of_normal hN2'
+  have hle : N.subgroupOf Y ≤ CFSG.pCore 2 ↥Y := J4Fam.le_pCore_two hN2'
   have hMpc : M ≤ pCoreOf 2 Y := le_pCoreOf_of_normal_pGroup Y M hMY hMn hM2
   obtain ⟨k, hk⟩ := hN2.exists_card_eq
   have hord2 : ∀ c : ↥Y, (∀ q ∈ N, (c : X) * q = q * (c : X)) → ∃ n, orderOf c = 2 ^ n := by

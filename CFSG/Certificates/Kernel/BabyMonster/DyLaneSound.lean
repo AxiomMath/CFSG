@@ -4,6 +4,10 @@ public import CFSG.Certificates.Kernel.BabyMonster.DyLaneSim
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.BabyMonster.DyLaneTree
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -33,11 +37,13 @@ theorem KKOK_lnKK : KKOK lnKK 4 := by
   intro l hl
   interval_cases l <;> rfl
 
+set_option shiftLeft.threshold 70000 in
 theorem fld_lnFail : fld lnFail 4371 = 512 := by
   change fld (512 <<< 69936) 4371 = 512
   rw [Nat.shiftLeft_eq, show 69936 = 16 * 4371 by rfl, fld_mul_pow, ite_eq_left le_rfl, Nat.sub_self]
   rfl
 
+set_option shiftLeft.threshold 70000 in
 theorem lnFail_lt : lnFail < 2 ^ (16 * 8192) := by
   change 512 <<< 69936 < _
   rw [Nat.shiftLeft_eq, show (512 : ℕ) = 2 ^ 9 from rfl, ← Nat.pow_add]
@@ -79,10 +85,6 @@ theorem fld_parity {r : ℕ} (hr : r < 2 ^ 4371) (j q : ℕ) :
     fld_mul _ (fun f => by rw [hf]; split <;> omega), hf]
   split <;> simp
 
-theorem and_one_eq (x : ℕ) : x &&& 1 = if x.testBit 0 then 1 else 0 := by
-  rw [Nat.and_one_is_mod, Nat.testBit_zero]
-  rcases Nat.mod_two_eq_zero_or_one x with h | h <;> simp [h]
-
 theorem testBit8 {a : ℕ} (ha : a < 256) (c : Bool) : (a + if c then 256 else 0).testBit 8 = c := by
   rw [Nat.testBit_eq_decide_div_mod_eq]
   cases c
@@ -113,7 +115,7 @@ theorem leaf_ok {e : ℕ} (he : e ≤ 8) {F R : ℕ → ℕ} {B j i : ℕ} (hB :
     have hFB : F i < B := Nat.le_of_ble_eq_true hc2
     have hR : R i < 2 ^ 4371 := by
       have : R i < Nat.shiftLeft (nat_lit 1) (nat_lit 4371) := Nat.le_of_ble_eq_true hc3
-      rwa [shl_one] at this
+      rwa [bmS_shl] at this
     have hFf : ∀ q, fld (F i) q < 2 ^ e := fun q => by
       rw [← hF, fld_land_dyMask (by omega)]
       split
@@ -131,7 +133,7 @@ theorem leaf_ok {e : ℕ} (he : e ≤ 8) {F R : ℕ → ℕ} {B j i : ℕ} (hB :
     refine ⟨?_, fun _ => ⟨hFB, hR, hFf, hfields⟩⟩
     have hlt := lt_of_fld (x := Nat.add (F i) (Nat.shiftLeft (lnSpr (lnKs 1 16) (lnD 1 16)
         (Nat.shiftRight (R i) j)) 8)) (n := 4371) (fun q hq => by
-      rw [hfields, fld_of_lt (lt_of_lt_of_le hFB hB) hq, testBit_x_ge hR (by omega)]
+      rw [hfields, fld_of_lt (lt_of_lt_of_le hFB hB) hq, bit_hi hR (by omega)]
       rfl)
     exact lt_of_lt_of_le hlt (Nat.pow_le_pow_right (by decide) (by decide))
 
@@ -145,7 +147,7 @@ theorem lnSt_sound {Bs SS KK : List (List ℕ)} (hB : blocksOK Bs = true)
   set B := Nat.shiftLeft (nat_lit 1) (Nat.mul (nat_lit 16) (Nat.sub (nat_lit 4371) (Nat.mul (nat_lit 16) s)))
     with hBdef
   have hB' : B ≤ 2 ^ (16 * 4371) := by
-    rw [hBdef, shl_one]
+    rw [hBdef, bmS_shl]
     exact Nat.pow_le_pow_right (by decide) (by
       change 16 * (4371 - 16 * s) ≤ _
       omega)
@@ -192,9 +194,9 @@ theorem lnSt_sound {Bs SS KK : List (List ℕ)} (hB : blocksOK Bs = true)
           show (8 + (16 * (16 * q + t) + 0)) % 16 = 8 by omega, hZf t ht, hf q,
           testBit8 (by omega)]
         simp
-      · rw [ite_eq_right (by omega), Nat.and_zero, testBit_x_ge hR (by omega)]
+      · rw [ite_eq_right (by omega), Nat.and_zero, bit_hi hR (by omega)]
         rfl
-    · exact lt_of_lt_of_le (hleaf t ht).1 (by rw [hBdef, shl_one]; rfl)
+    · exact lt_of_lt_of_le (hleaf t ht).1 (by rw [hBdef, bmS_shl]; rfl)
     · exact (hleaf t ht).2.2.1 q
     · simp
   have hsim := sim_outer hB hr hSS hlen he1 he (fun t ht => (hleaf t ht).2.1) (274 - s) s (by omega)

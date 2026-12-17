@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGMemberRowsDefs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveL1PhanLocal
 public import CFSG.LocalAnalysis.StandardType.GGNSJoinQFourRows
 public import CFSG.LocalAnalysis.StandardType.GGNSJoinQFourUniOrd
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -73,7 +74,7 @@ theorem nsQFourInputOf_of_exactRk1 {T : ∀ {ι : Type}, CoxeterMatrix ι → Pr
     let : Field F := hFfield
     let : Finite F := hFfin
     have hcard : Nat.card ↥(ggRankOneIn L Bs r₀) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-      rw [← hrange, ← ggSL2_card F]
+      rw [← hrange, ← LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F]
       exact Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
     have hguard := hbig r₀ hA hC
     rw [hcard, hFcard] at hguard

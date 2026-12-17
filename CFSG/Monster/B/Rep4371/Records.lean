@@ -20,7 +20,7 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice C
 @[expose] def deltaBasis (j : Fin 12) : Cocode := Submodule.Quotient.mk (bvec 24 (Umask j))
 
 theorem pair_deltaBasis (i j : Fin 12) : pair (basisC i) (deltaBasis j) = if i = j then 1 else 0 := by
-  rw [deltaBasis, pair_mk, basisC_apply, B_dot_Umask]
+  rw [deltaBasis, pair_mk, basisC_apply, Code.B_dot_U]
 
 @[expose] def epsStar (j : ℕ) : ZMod 2 := boolZ ((191 : ℕ).testBit j)
 
@@ -108,7 +108,5 @@ theorem toC_foldl_frame (w : List ℤ) (hw : ∀ k ∈ w, k.toNat - 3 < 12) (a :
 theorem frameSum_eq (w : List ℤ) (hw : ∀ k ∈ w, k.toNat - 3 < 12) :
     frameSum w = toC (Model.frameCode w) := by
   rw [Model.frameCode, toC_foldl_frame w hw, toC_zero, zero_add]
-
-theorem toC_one_eq : toC 1 = basisC 0 := toC_two_pow 0
 
 end CFSG.Monster.B.Rep4371

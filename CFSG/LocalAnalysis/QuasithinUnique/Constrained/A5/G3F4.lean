@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3Rank2Glue
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieDelta5
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieF4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,7 +42,7 @@ theorem not_isDelta5_perfectCore_f4
   obtain ⟨hF0, hF1⟩ := F4.largeReeParabolicFacts a K ha hK
   refine not_isDelta5_perfectCore_of_equiv e ?_
   refine not_isDelta5_perfectCore_parabolic hU₀ (large_Ree_residualOvergroupsAt hK) (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   have hPC : F4.reeParabolic K a {f4Index j} ≤ F4.reeGamma K a := reeParabolic_le F4 K a _
   refine not_isDelta5_perfectCore_subgroupOf_of hPC ?_
   rw [reeParabolic_singleton (t := F4) (K := K) (a := a)]

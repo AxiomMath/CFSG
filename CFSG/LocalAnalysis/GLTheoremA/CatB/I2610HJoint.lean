@@ -108,11 +108,7 @@ private theorem card_statedSU_four : Nat.card ↥(StatedSU 4 (2 ^ 1) F4) = 25920
   norm_num at h
   exact h
 
-private theorem omega_ne_zero : (F4.ω : F4) ≠ 0 := by decide
-
-private theorem omega_ne_one : (F4.ω : F4) ≠ 1 := by decide
-
-private theorem one_ne_omega : (1 : F4) ≠ F4.ω := fun h => omega_ne_one h.symm
+private theorem one_ne_omega : (1 : F4) ≠ F4.ω := fun h => KU6Cent.F4_omega_ne_one h.symm
 
 private abbrev indPair (d₁ d₂ : Fin 6 → F4) (a b : F4) (i : Fin 6) : F4 :=
   if (d₁ i, d₂ i) = (a, b) then 1 else F4.ω
@@ -123,7 +119,7 @@ private theorem indPair_eq_one_iff (d₁ d₂ : Fin 6 → F4) (a b : F4) (i : Fi
   · have hp : d₁ i = a ∧ d₂ i = b := by simpa using h
     simp [indPair, hp]
   · have hp : ¬ (d₁ i = a ∧ d₂ i = b) := fun hp => h (by simpa using hp)
-    simp [indPair, h, hp, omega_ne_one]
+    simp [indPair, h, hp, KU6Cent.F4_omega_ne_one]
 
 private theorem indPair_eq_omega_iff (d₁ d₂ : Fin 6 → F4) (a b : F4) (i : Fin 6) :
     indPair d₁ d₂ a b i = F4.ω ↔ ¬ (d₁ i = a ∧ d₂ i = b) := by
@@ -135,7 +131,7 @@ private theorem indPair_eq_omega_iff (d₁ d₂ : Fin 6 → F4) (a b : F4) (i : 
 
 private theorem indPair_ne_zero (d₁ d₂ : Fin 6 → F4) (a b : F4) (i : Fin 6) :
     indPair d₁ d₂ a b i ≠ 0 := by
-  by_cases h : (d₁ i, d₂ i) = (a, b) <;> simp [indPair, h, omega_ne_zero]
+  by_cases h : (d₁ i, d₂ i) = (a, b) <;> simp [indPair, h, LinearGroups.F4_ω_ne_zero]
 
 private theorem card_indPair_one (d₁ d₂ : Fin 6 → F4) (a b : F4) :
     Fintype.card (Blk (indPair d₁ d₂ a b) 1) =
@@ -275,7 +271,7 @@ private theorem eq_bot_of_joint_small {D₁ D₂ : GL (Fin 6) F4} {d₁ d₂ : F
     have huDab : u ∈ CenD (indGL d₁ d₂ a b) := hJab hu
     have heij : indPair d₁ d₂ a b i ≠ indPair d₁ d₂ a b j := by
       rw [hi1, hjω]
-      exact fun h => omega_ne_one h.symm
+      exact fun h => KU6Cent.F4_omega_ne_one h.symm
     have hMij : mM6 u i j = 0 := CenD_zero (indGL_val d₁ d₂ a b) ⟨u, huDab⟩ heij
     have hij : i ≠ j := fun h => hpair (by rw [h])
     rw [hMij, Matrix.one_apply, ite_eq_right hij]

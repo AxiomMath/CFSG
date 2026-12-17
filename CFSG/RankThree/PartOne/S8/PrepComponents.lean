@@ -36,21 +36,4 @@ theorem plane_normalizes_quotient_component {X : Type} [Group X] [Finite X]
   · exact selected_prime_elements_fix_coprime_quotient_components X hX p hp hp3 N hN x hx L hL
       hpL
 
-theorem commutator_normalizes_component {Q : Type*} [Group Q] {U E : Subgroup Q}
-    (hE : ∀ L : Subgroup Q, IsComponent L → E ≤ Subgroup.normalizer (L : Set Q))
-    {L : Subgroup Q} (hL : IsComponent L) : ⁅U, E⁆ ≤ Subgroup.normalizer (L : Set Q) := by
-  rw [Subgroup.commutator_le]
-  intro u _ e he
-  have h1 : u * e * u⁻¹ ∈ Subgroup.normalizer (L : Set Q) := by
-    have h := hE _ (CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj u⁻¹) hL) he
-    rw [← Subgroup.map_equiv_normalizer_eq] at h
-    obtain ⟨z, hz, hze⟩ := h
-    have hzu : u * e * u⁻¹ = z := by
-      rw [← hze]
-      simp [mul_assoc]
-    rw [hzu]
-    exact hz
-  rw [commutatorElement_def]
-  exact mul_mem h1 (inv_mem (hE L hL he))
-
 end CFSG.RankThree.PartOne.S8

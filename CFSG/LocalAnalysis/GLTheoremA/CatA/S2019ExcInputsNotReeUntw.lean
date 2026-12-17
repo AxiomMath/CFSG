@@ -7,6 +7,8 @@ public import CFSG.HardMathSupport.Lang.E6Descent.OuterDescentE
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.FieldCopy
 public import CFSG.LieType.SeitzGeneration.ExcPlaneModel
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangCore
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_3
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
 
 public section
 

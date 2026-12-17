@@ -20,6 +20,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4Conn274M
 public import CFSG.ClassicalInvolution.Q3.TL4SepSub
 public import CFSG.ClassicalInvolution.SmallCases.NDBH5
 public import CFSG.ClassicalInvolution.SmallCases.NobqFinal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,22 +34,6 @@ open scoped commutatorElement MatrixGroups
 section Aut
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem map_centralizer_singleton_mulAut (σ : MulAut X) (z : X) :
-    (Subgroup.centralizer ({z} : Set X)).map σ.toMonoidHom =
-      Subgroup.centralizer ({σ z} : Set X) := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hw
-    simpa only [MulEquiv.coe_toMonoidHom] using hw.map σ
-  · intro hy
-    refine ⟨σ.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply σ.injective
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using hy.eq
 
 omit [Finite X] in
 theorem isClassicalMember3_mulAut {L : Subgroup X} {z : X} (h : IsClassicalMember3 L z)
@@ -85,21 +70,6 @@ theorem lift_map_eq_of_map_eq (hΩ : HypOmegaGen Δ) (hJ : J ∈ Δ) (h : IsLift
     h.le_sat
   rwa [satU_eq_of_oddCoreIn_eq_bot hO, satU_eq_of_oddCoreIn_eq_bot hO] at this
 
-theorem lift_oddCore_eq_bot (h : IsLiftOf J L u)
-    (hO : Balance.oddCoreIn (Subgroup.centralizer ({u} : Set X)) = ⊥) :
-    classicalInvolutionOddCore ↥L = ⊥ := by
-  have h1 := Balance.oddCoreIn_le_of_isSubnormal h.member.subnormal
-  rw [hO, le_bot_iff] at h1
-  exact (Subgroup.map_eq_bot_iff_of_injective _ L.subtype_injective).mp h1
-
-theorem factorization_two_natCard_sl2Three :
-    (Nat.card SL(2, ZMod 3)).factorization 2 = 3 := by
-  rw [Q3T6.Aut.sl2Three_natCard]
-  have h : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem lift_fix_of_fix (hΩ : HypOmegaGen Δ) (hJ : J ∈ Δ) (hJ2 : IsPGroup 2 ↥J)
     (h : IsLiftOf J L u) (hO : Balance.oddCoreIn (Subgroup.centralizer ({u} : Set X)) = ⊥)
     (σ : MulAut X) (hfix : ∀ j ∈ J, σ j = j) : ∀ k ∈ L, σ k = k := by
@@ -114,7 +84,7 @@ theorem lift_fix_of_fix (hΩ : HypOmegaGen Δ) (hJ : J ∈ Δ) (hJ2 : IsPGroup 2
     · intro hj
       exact ⟨j, hj, hfix j hj⟩
   have hL := lift_map_eq_of_map_eq hΩ hJ h hO σ hσJ (hfix u h.inv.mem)
-  obtain ⟨e⟩ := h.member.nonempty_equiv_sl2 (lift_oddCore_eq_bot h hO)
+  obtain ⟨e⟩ := h.member.nonempty_equiv_sl2 (TwinExitPf6.oddCore_lift_eq_bot h hO)
   let τ : MulAut ↥L :=
     (L.equivMapOfInjective σ.toMonoidHom σ.injective).trans (MulEquiv.subgroupCongr hL)
   have hτ : ∀ k : ↥L, (τ k : X) = σ k := fun _ => rfl
@@ -144,7 +114,7 @@ theorem lift_fix_of_fix (hΩ : HypOmegaGen Δ) (hJ : J ∈ Δ) (hJ2 : IsPGroup 2
     rw [hQdef, Subgroup.card_map_of_injective e.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe h.le).toEquiv, hcardJ]
   have hcardP : Nat.card ↥(P : Subgroup SL(2, ZMod 3)) = 8 := by
-    rw [Sylow.card_eq_multiplicity, factorization_two_natCard_sl2Three]
+    rw [Sylow.card_eq_multiplicity, Q3T6.factorization_two_card]
     norm_num
   have hQP' : Q = P := Subgroup.eq_of_le_of_card_ge hQP (by rw [hcardQ, hcardP])
   have hα1 := Q3T6.sl2Three_mulAut_eq_one_of_fixes_sylow P α fun x hx => hQfix x (hQP' ▸ hx)
@@ -171,11 +141,6 @@ theorem SecIdLie3.liftFam_noTwins {K : Subgroup X} {S : Sylow 2 K} {z : X} (hd :
   have h2 := isUniqueInvolution_of_le_liftFam hv' hJM' hw'
   have hJJ : J' = J := hnt J hJ J' ⟨hJ', w, h1, h2⟩
   exact liftFam_eq_of_le hΩ hM' hM hJ (hJJ ▸ hJM') hJM
-
-theorem oddCoreOf_eq_bot_of_two {A : Subgroup X} (hA : IsPGroup 2 ↥A) :
-    oddCoreOf A = ⊥ := by
-  show (classicalInvolutionOddCore ↥A).map A.subtype = ⊥
-  rw [oddCore_eq_bot_of_isPGroup hA, Subgroup.map_bot]
 
 end Aut
 
@@ -209,7 +174,7 @@ theorem SecIdLie3.noRoot {n : ℕ} (hCIT : CITBelowT (.sl2 3 1) n) (hIH : IH8T 3
   have hO : classicalInvolutionOddCore X = ⊥ := hc.2.2
   have hntΛ := SecIdLie3.liftFam_noTwins hd hnt
   have hdsΛ : ¬ T3.DStarConnected (liftFam Δ) := fun h' =>
-    hds (dstarConnected_of_liftFam hΩ h2 hlift hex h')
+    hds (TwinDisc.dstarConnected_of_liftFam hΩ h2 hlift hex h')
   intro A hAΔ B hB x x' hx hx' hxx'
   obtain ⟨LA, uA, hLA⟩ := hlift A hAΔ
   obtain ⟨LB, uB, hLB⟩ := hlift B hB.1
@@ -228,7 +193,7 @@ theorem SecIdLie3.noRoot {n : ℕ} (hCIT : CITBelowT (.sl2 3 1) n) (hIH : IH8T 3
     have hfix : ∀ j ∈ J, σ j = j := by
       intro j hj
       have := hσ j hj
-      rw [oddCoreOf_eq_bot_of_two (h2 J hJ), Subgroup.mem_bot,
+      rw [E3S3O.oddCoreOf_eq_bot_of_two (h2 J hJ), Subgroup.mem_bot,
         mul_inv_eq_one] at this
       exact this
     rw [lift_fix_of_fix hΩ hJ (h2 J hJ) h (hOC h) σ hfix k hk, mul_inv_cancel]
@@ -268,7 +233,7 @@ theorem SecIdLie3.e4Gen {n : ℕ} (hCIT : CITBelowT (.sl2 3 1) n) (hIH : IH8T 3 
   have hO : classicalInvolutionOddCore X = ⊥ := hc.2.2
   have hntΛ := SecIdLie3.liftFam_noTwins hd hnt
   have hdsΛ : ¬ T3.DStarConnected (liftFam Δ) := fun h' =>
-    hds (dstarConnected_of_liftFam hΩ h2 hlift hex h')
+    hds (TwinDisc.dstarConnected_of_liftFam hΩ h2 hlift hex h')
   intro A hAΔ B hB x x' hx hx' hxx' σ hσ2 hσx' hσA hσB hσnB
   obtain ⟨LA, uA, hLA⟩ := hlift A hAΔ
   obtain ⟨LB, uB, hLB⟩ := hlift B hB.1
@@ -283,13 +248,13 @@ theorem SecIdLie3.e4Gen {n : ℕ} (hCIT : CITBelowT (.sl2 3 1) n) (hIH : IH8T 3 
   rw [satU_eq_of_oddCoreIn_eq_bot (hOC hLB)] at hR
   have hOLB : oddCoreOf LB = ⊥ := by
     show (classicalInvolutionOddCore ↥LB).map LB.subtype = ⊥
-    rw [lift_oddCore_eq_bot hLB (hOC hLB), Subgroup.map_bot]
+    rw [TwinExitPf6.oddCore_lift_eq_bot hLB (hOC hLB), Subgroup.map_bot]
   refine hR ?_ ?_ ?_
   ·
     have hfix : ∀ j ∈ A, σ j = j := by
       intro j hj
       have := hσA j hj
-      rw [oddCoreOf_eq_bot_of_two (h2 A hAΔ), Subgroup.mem_bot,
+      rw [E3S3O.oddCoreOf_eq_bot_of_two (h2 A hAΔ), Subgroup.mem_bot,
         mul_inv_eq_one] at this
       exact this
     intro k hk

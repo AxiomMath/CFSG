@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight105KU3Census
 
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.ParNMinimal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 
 open CFSG.Open Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.UC22
-
-private lemma commutator_subgroupOf_eq_of_commutator_eq {G : Type} [Group G] {X K : Subgroup G}
-    (hKX : K ≤ X) (hK : ⁅K, K⁆ = K) :
-    ⁅K.subgroupOf X, K.subgroupOf X⁆ = K.subgroupOf X := by
-  refine Subgroup.map_subtype_inj.mp ?_
-  simp only [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_of_le_left hKX, hK]
 
 private lemma isL2_bar2_subgroupOf {G : Type} [Group G] {X K : Subgroup G} (hKX : K ≤ X)
     {m : ℕ} (h : IsL2 (Bar2 K) m) : IsL2 (Bar2 (K.subgroupOf X)) m := by

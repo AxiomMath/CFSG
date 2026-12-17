@@ -11,17 +11,6 @@ open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
 
 variable {k : Type} [Field k]
 
-theorem spBil_apply (x y : Fin 4 → k) :
-    spBil x y = x 0 * y 3 + x 1 * y 2 + x 2 * y 1 + x 3 * y 0 := by
-  simp [spBil, Matrix.toBilin'_apply, Fin.sum_univ_four, minorJ_apply]
-
-theorem spBil_comm (x y : Fin 4 → k) : spBil x y = spBil y x := by
-  rw [spBil_apply, spBil_apply]
-  ring
-
-theorem natLin_apply (g : antiSp k) (v : Fin 4 → k) : natLin g v = natAct g v :=
-  Matrix.toLin'_apply _ _
-
 section CharTwo
 
 variable [CharP k 2]
@@ -52,7 +41,7 @@ theorem isTransvection_zl {a : k} (ha : a ≠ 0) : IsTransvection (uElt 0 0 a 0)
       · rintro _ ⟨v, rfl⟩
         have e : Matrix.toLin' (glMat ((uElt 0 0 a 0 : antiSp k) : GL (Fin 4) k) - 1) v =
             (a * v 3) • Pi.single 0 1 := by
-          rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
+          rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
           have := natAct_zl a v
           simp only [natAct] at this
           rw [this, add_sub_cancel_left]
@@ -60,7 +49,7 @@ theorem isTransvection_zl {a : k} (ha : a ≠ 0) : IsTransvection (uElt 0 0 a 0)
         exact Submodule.smul_mem _ _ (Submodule.subset_span rfl)
       · rw [Submodule.span_le, Set.singleton_subset_iff]
         refine ⟨a⁻¹ • Pi.single 3 1, ?_⟩
-        rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec]
         have := natAct_zl a (a⁻¹ • Pi.single 3 1)
         simp only [natAct] at this
         rw [this, add_sub_cancel_left]
@@ -77,9 +66,9 @@ theorem not_g41Orth {G₀ : Subgroup (antiSp k)} {a b : k} (ha : a ≠ 0) (hb : 
     ring
   have hQl := hG _ hl (Pi.single 3 1)
   have hQs := hG _ hs (Pi.single 2 1)
-  rw [natAct_zl, hpol, QuadraticMap.map_smul, spBil_apply] at hQl
-  rw [natAct_zs, hpol, hpol, QuadraticMap.map_smul, QuadraticMap.map_smul, spBil_apply,
-    spBil_apply] at hQs
+  rw [natAct_zl, hpol, QuadraticMap.map_smul, G41.bil_apply] at hQl
+  rw [natAct_zs, hpol, hpol, QuadraticMap.map_smul, QuadraticMap.map_smul, G41.bil_apply,
+    G41.bil_apply] at hQs
   simp at hQl hQs
   have h0 : Q (Pi.single 0 1) = 0 := by
     rcases hQs with h | h
@@ -109,7 +98,7 @@ theorem zs_not_fix {b : k} (hb : b ≠ 0) {X : Submodule k (Fin 4 → k)}
       rw [Submodule.eq_bot_iff]
       intro v hv
       exact hnd v hv fun w hw => by
-        rw [spBil_apply, (hc w hw).1, (hc w hw).2, (hc v hv).1, (hc v hv).2]
+        rw [G41.bil_apply, (hc w hw).1, (hc w hw).2, (hc v hv).1, (hc v hv).2]
         ring
     rw [hbot, finrank_bot] at hX
     norm_num at hX
@@ -131,11 +120,11 @@ theorem zs_not_fix {b : k} (hb : b ≠ 0) {X : Submodule k (Fin 4 → k)}
     · exact h (e0.resolve_left hb)
     · exact h (e1.resolve_left hb)
   have hxy : spBil x y = 0 := by
-    rw [spBil_apply]
+    rw [G41.bil_apply]
     simp [hydef]
     linear_combination b * x 2 * x 3 * h2
   have hyy : spBil y y = 0 := by
-    rw [spBil_apply]
+    rw [G41.bil_apply]
     simp [hydef]
   have hli : LinearIndependent k ![x, y] := by
     rw [LinearIndependent.pair_iff]

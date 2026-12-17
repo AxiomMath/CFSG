@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HL3WrMParam
 public import CFSG.Quasithin.Background.HL3WrShat
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -579,10 +580,6 @@ theorem fixV_A2 : fixV A2 = fixV (Subgroup.zpowers (rho (1, t02))) := by
       rfl
     · rw [← fixV_rho_R1_right hg hg1] at hw
       exact mem_fixV_zpowers.mp hw
-
-theorem padicValNat_four : padicValNat 2 4 = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Nat.padicValNat_def, show (4 : ℕ) = 2 ^ 2 by norm_num, Nat.multiplicity_prime_pow]
 
 theorem A1_mem_aSet {Y : Subgroup (MulAut WMod)} (hY : (U3.prod U3).map rho ≤ Y) :
     A1 ∈ E3.aSet 2 Y := by

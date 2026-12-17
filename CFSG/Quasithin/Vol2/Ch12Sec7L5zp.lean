@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zo
 public import CFSG.LargeExtraspecial.Setting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -233,7 +234,7 @@ theorem centralizer_U :
       Subgroup.normalizer (U714 T L V z : Set G) := Subgroup.centralizer_le_normalizer _
   have hNC : Subgroup.normalizer (U714 T L V z : Set G) ≤
       Subgroup.normalizer (Subgroup.centralizer (U714 T L V z : Set G) : Set G) := fun g hg =>
-    Subgroup.mem_normalizer_fintype fun x hx => S127.conj_mem_centralizer hg hx
+    Subgroup.mem_normalizer_fintype fun x hx => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hg hx
   have hUC : U714 T L V z ≤ Subgroup.centralizer (U714 T L V z : Set G) := fun u hu =>
     Subgroup.mem_centralizer_iff.mpr fun u' hu' => s.comm_U hn hu' hu
   have hU2 : IsPGroup 2 ↥(U714 T L V z) := IsPGroup.of_card (n := 4) (by rw [hn.card_U]; norm_num)
@@ -283,7 +284,7 @@ theorem extraspecial :
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (s.Qz_le_Gz h1222)).toEquiv, hn.card_Q]
   have hmemQ : ∀ x : ↥((s.Qz h1222).subgroupOf (Subgroup.centralizer ({z} : Set G))),
       ((x : ↥(Subgroup.centralizer ({z} : Set G))) : G) ∈ s.Qz h1222 := fun x => x.2
-  refine CFSG.RankThree.PartOne.PlaneCommuting.isExtraspecialPGroup_of_pairing
+  refine RonanF95.isExtraspecial_of_pairing
     (Z := Subgroup.zpowers hn.zQ) (IsPGroup.of_card hcard) ?_ ?_ ?_ ?_ ?_ ?_
   · rw [Nat.card_zpowers, hn.orderOf_zQ]
   · rw [Subgroup.zpowers_le, Subgroup.mem_center_iff]

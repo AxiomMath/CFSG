@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Recognition.HSType15a
 public import CFSG.Quasithin.Recognition.HSTypeB6
 public import CFSG.Quasithin.Recognition.HSType13a
 public import CFSG.Quasithin.Recognition.L34AmalgamParabolic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,10 +15,6 @@ namespace CFSG.Quasithin.HSType
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.L34Amalgam
 
 variable {G : Type*} [Group G]
-
-theorem spV_add_self : ∀ v : SpV, v + v = 0 := by decide
-
-theorem zmod2_eq_zero_or_one : ∀ e : ZMod 2, e = 0 ∨ e = 1 := by decide
 
 theorem card_InV2m : Fintype.card {v : SpV // InV2m v} = 4 := by
   rw [Fintype.card_subtype]
@@ -34,13 +33,13 @@ namespace S6Model
 variable (M : S6Model z s)
 
 theorem Φ_mul_self (v : SpV) : M.Φ v * M.Φ v = 1 := by
-  rw [← M.add, spV_add_self, M.Φ_zero]
+  rw [← M.add, GH74.QTGen4.Ku.A6.add_self_sp, M.Φ_zero]
 
 theorem Φ_inv (v : SpV) : (M.Φ v)⁻¹ = M.Φ v :=
   inv_eq_of_mul_eq_one_right (M.Φ_mul_self v)
 
 theorem Φ_smul (e : ZMod 2) (v : SpV) : M.Φ (e • v) = 1 ∨ M.Φ (e • v) = M.Φ v := by
-  rcases zmod2_eq_zero_or_one e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · left
     rw [zero_smul, M.Φ_zero]
   · right
@@ -193,10 +192,10 @@ theorem exists_setting_V2 [Finite G] (h : HSSetting z V) :
       _ = z := by group
   refine ⟨V.map (MulAut.conj k⁻¹).toMonoidHom, hkz ▸ h.conj k⁻¹, ?_⟩
   have hzV' : z ∈ V.map (MulAut.conj k⁻¹).toMonoidHom := by
-    rw [mem_map_conj_iff, inv_inv, hc, mul_inv_cancel_right]
+    rw [mem_map_conj_iff', inv_inv, hc, mul_inv_cancel_right]
     exact h.mem_V
   have hv₁V' : v₁ ∈ V.map (MulAut.conj k⁻¹).toMonoidHom := by
-    rw [mem_map_conj_iff, inv_inv, hk]
+    rw [mem_map_conj_iff', inv_inv, hk]
     exact hvV
   rintro _ ⟨w, hw, rfl⟩
   rcases InV2m_cases w hw with rfl | rfl | rfl | rfl
@@ -353,7 +352,7 @@ theorem card_normalizer_V2 [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z)
           _ = n⁻¹ * m * (z * M.Φ (spE 3)) := by rw [← mul_assoc, ← hcz, mul_assoc]
     have := Subgroup.mul_mem_sup hnNN hR'
     rwa [mul_inv_cancel_left] at this
-  have hp := card_sup_mul_card_inf_of_le_normalizer hNNle
+  have hp := card_sup_mul_card_inf_of_normalizes hNNle
   rw [hNNR, hfix, hNN, hR] at hp
   rw [hsup]
   omega
@@ -503,26 +502,26 @@ theorem hsB'_ne : (hsB z s).map (MulAut.conj g).toMonoidHom ≠ hsB z s := by
   have hgN : g ∈ hsNB z s := by
     refine Subgroup.mem_normalizer_iff.mpr fun y => ⟨fun hy => ?_, fun hy => ?_⟩
     · have hy' : g * y * g⁻¹ ∈ (hsB z s).map (MulAut.conj g).toMonoidHom := by
-        rw [mem_map_conj_iff, show g⁻¹ * (g * y * g⁻¹) * g = y by group]
+        rw [mem_map_conj_iff', show g⁻¹ * (g * y * g⁻¹) * g = y by group]
         exact hy
       rwa [he] at hy'
     · have hy' : g * y * g⁻¹ ∈ (hsB z s).map (MulAut.conj g).toMonoidHom := by
         rw [he]
         exact hy
-      rwa [mem_map_conj_iff, show g⁻¹ * (g * y * g⁻¹) * g = y by group] at hy'
+      rwa [mem_map_conj_iff', show g⁻¹ * (g * y * g⁻¹) * g = y by group] at hy'
   exact M.mem_NN_of_normalizes hgN hg
 
 omit [Finite G] in
 include hg in
 theorem V2_le_hsB' : M.V2 ≤ (hsB z s).map (MulAut.conj g).toMonoidHom := fun x hx => by
-  rw [mem_map_conj_iff]
+  rw [mem_map_conj_iff']
   exact M.V2_le_hsB (M.conj_inv_mem_V2 hg hx)
 
 include h hsmemH hsnotK hss hg₀ hg in
 theorem conj_mem_hsB'_of_NN {x y : G} (hx : x ∈ M.NN)
     (hy : y ∈ (hsB z s).map (MulAut.conj g).toMonoidHom) :
     x * y * x⁻¹ ∈ (hsB z s).map (MulAut.conj g).toMonoidHom := by
-  rw [mem_map_conj_iff] at hy ⊢
+  rw [mem_map_conj_iff'] at hy ⊢
   have hx' : g⁻¹ * x * g ∈ M.NN := by
     have := M.conj_mem_NN h hsmemH hsnotK hss hg₀ ((Subgroup.normalizer _).inv_mem hg) hx
     rwa [inv_inv] at this
@@ -576,7 +575,7 @@ theorem C0_inf_hsB : M.C0 g ⊓ hsB z s = ⊥ := by
   have hyV : y ∈ M.V2 := by
     rw [← M.hsB_inf_hsB' h hsmemH hsnotK hss hg₀ hg hgNN]
     exact ⟨hyB, M.C0_le_hsB' hyC⟩
-  have h1 : g⁻¹ * y * g ∈ M.V2 ⊓ M.C0m := ⟨M.conj_inv_mem_V2 hg hyV, mem_map_conj_iff.mp hyC⟩
+  have h1 : g⁻¹ * y * g ∈ M.V2 ⊓ M.C0m := ⟨M.conj_inv_mem_V2 hg hyV, mem_map_conj_iff'.mp hyC⟩
   rw [M.V2_inf_C0m, Subgroup.mem_bot] at h1
   calc y = g * (g⁻¹ * y * g) * g⁻¹ := by group
     _ = 1 := by rw [h1]; group
@@ -590,7 +589,7 @@ theorem hsB'_le_R : (hsB z s).map (MulAut.conj g).toMonoidHom ≤ M.R := by
   obtain ⟨hyN, hρ⟩ := M.mem_pre.mp hyRX
   refine M.mem_pre.mpr ⟨hyN, mem_kleinS_of_lam0 _ hρ ?_⟩
   have hyy : y * y = 1 := by
-    rw [mem_map_conj_iff] at hy
+    rw [mem_map_conj_iff'] at hy
     have hbb := h.hsB_sq hsmemH hsnotK hss hy
     calc y * y = g * ((g⁻¹ * y * g) * (g⁻¹ * y * g)) * g⁻¹ := by group
       _ = 1 := by rw [hbb]; group
@@ -602,7 +601,7 @@ include h hsmemH hsnotK hss hg₀ hg hgNN in
 theorem hsB_sup_C0 : hsB z s ⊔ M.C0 g = M.R := by
   have hC0R : M.C0 g ≤ M.R := M.C0_le_hsB'.trans (M.hsB'_le_R h hsmemH hsnotK hss hg₀ hg)
   have hC0N : M.C0 g ≤ Subgroup.normalizer (hsB z s : Set G) := hC0R.trans (M.pre_le_hsNB _)
-  have hp := card_sup_mul_card_inf_of_le_normalizer hC0N
+  have hp := card_sup_mul_card_inf_of_normalizes hC0N
   rw [M.C0_inf_hsB h hsmemH hsnotK hss hg₀ hg hgNN, Subgroup.card_bot, mul_one, M.card_C0,
     h.card_hsB hsmemH hsnotK hss] at hp
   have hp' : Nat.card ↥(hsB z s ⊔ M.C0 g) = 64 := by

@@ -37,7 +37,7 @@ theorem wordValue_eq_evalCodes (S : List (Equiv.Perm (Fin n))) :
     ∀ wd : List ℤ, wordValue S wd = evalCodes S wd
   | [] => by simp [wordValue, evalCodes]
   | z :: wd => by
-    rw [wordValue_cons, evalCodes, wordValue_eq_evalCodes S wd, letterValue_def]
+    rw [wordValue_cons, evalCodes, wordValue_eq_evalCodes S wd, Sporadic.Schreier.letterValue_eq]
     congr 1
     by_cases h : 0 < z
     · rw [ite_eq_left h, ite_eq_left h]
@@ -75,7 +75,7 @@ theorem prep_conjK {a b x : Equiv.Perm (Fin n)} {A Ai B Bi R : Nat} (hsz : szOK 
   have hn := szOK_lt hsz
   have hf := szOK_facts hsz
   have hW := prep_of_imageList (abWordK_rep' hsz hA hB hAi hBi hw)
-  rw [conjK, Orb.strictN_eq, wordValue_eq_evalCodes]
+  rw [conjK, QMdlK.strictN_q, wordValue_eq_evalCodes]
   exact prep_pcomp hn (prep_pcomp hn (prep_pinvS (by omega) hW).1 hR) hW
 
 theorem baseVec_map [NeZero n] {B : List Nat} (h : ∀ x ∈ B, x < n) :

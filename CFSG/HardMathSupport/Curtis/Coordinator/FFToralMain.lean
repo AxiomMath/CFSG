@@ -13,6 +13,8 @@ import CFSG.RankThree.PartOne.TCB.Final
 public import CFSG.Open.GriessAllModelsStatement
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -25,7 +27,7 @@ open CFSG.HardMathSupport.Cooperstein.Coordinator CFSG.HardMathSupport.Cooperste
 theorem exists_cube_root {F : Type} [Field F] [Finite F] {f : ℕ} (hF : Nat.card F = 2 ^ f)
     (hf : Even f) : ∃ ω : F, ω ≠ 1 ∧ ω ^ 3 = 1 := by
   obtain ⟨ω, hω⟩ := exists_primitiveRoot_of_dvd (K := F) (d := 3)
-    (by rw [hF]; exact three_dvd_two_pow_sub_one hf)
+    (by rw [hF]; exact three_dvd_two_pow_sub_one_of_even hf)
   exact ⟨ω, hω.ne_one (by norm_num), hω.pow_eq_one⟩
 
 theorem ff_toral_main
@@ -83,7 +85,7 @@ theorem ff_toral_main
     let _ : CommGroup ↥(blockV S L) := blockVCommGroup S L
     have hVsq : ∀ v : ↥(blockV S L), v ^ 2 = 1 := fun v =>
       Subtype.ext
-        ((CFSG.AGLEmbedding.isElemAbelian_omegaOneCenterOf (pCoreOf 2 (L ⊔ S))).2 v v.2)
+        ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian (pCoreOf 2 (L ⊔ S))).2 v v.2)
     obtain ⟨h, hs, hker0, hcompat, hB⟩ := block_b51_setup h51 hbridge hK hA hL hSL hfe
       (by omega) ψ
     have hhb : Function.Bijective h := ⟨(MonoidHom.ker_eq_bot_iff h).mp hker0, hs⟩
@@ -103,7 +105,7 @@ theorem ff_toral_main
           ∀ p ∈ (Setup.rho (blockV S L) Q hQV).range, ∀ p' ∈ (Setup.rho (blockV S L) Q hQV).range,
             A p * A p' = A p' * A p := by
       intro F' _ _ π hF' hπb
-      have : CharP F' 2 := FFC.charP_two_of_card_pow hF'
+      have : CharP F' 2 := Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF'
       obtain ⟨g', d', hd', hJ'⟩ := exists_setup' hCP (natCoord h hhb π hπb)
       have cfg' : ToralCfg (barM M L) (blockPL M S L)
           ((natCoord h hhb π hπb).trans (MulAut.conj g'⁻¹)) d' u :=

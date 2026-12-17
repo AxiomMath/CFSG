@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallConfig
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveComponents
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Mathlib.GroupTheory.Solvable
 
 public section
 namespace CFSG.AGLEmbedding
@@ -18,19 +19,6 @@ open CFSG.RankThreeCoreUniqueness.Helpers
 section Abstract
 
 variable {Y : Type*} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem ne_bot_of_component {L : Subgroup Y} (hL : IsComponentOf L ⊤) : L ≠ ⊥ := by
-  intro hbot
-  have hs : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hL.2.2.2
-  obtain ⟨a, b, hab⟩ := hs.toNontrivial.exists_pair_ne
-  apply hab
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  have ha : (a' : Y) ∈ (⊥ : Subgroup Y) := hbot ▸ a'.2
-  have hb : (b' : Y) ∈ (⊥ : Subgroup Y) := hbot ▸ b'.2
-  have : a' = b' := Subtype.ext ((Subgroup.mem_bot.mp ha).trans (Subgroup.mem_bot.mp hb).symm)
-  rw [this]
 
 theorem eq_one_of_mem_center_component_of_pCore {p : ℕ} [Fact p.Prime]
     (hY : CFSG.pCore p Y = ⊥) {L : Subgroup Y} (hL : IsComponentOf L ⊤) {w : Y} (hwL : w ∈ L)

@@ -16,7 +16,6 @@ public import CFSG.GH74.Generic.FrontEnd
 public import CFSG.GH74.Generic.S1.LinFull
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LargeExtraspecial.O62Model
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S4SevenInput
 public import CFSG.LieType.SeitzGeneration.OuterSpPair
@@ -33,7 +32,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma47Fbar
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitProperComplete
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAllInvolutionFourGroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
-public import CFSG.Open.GeneralizedFittingSelfCentralizing
 public import CFSG.RankThree.PartOne.CTP.SeitzLinear
 public import CFSG.RankThree.PartOne.CTP.SeitzSpOuter
 public import CFSG.RankThree.PartOne.KC.LinearCommutatorOdd
@@ -48,7 +46,7 @@ public import CFSG.RankThree.PartOne.S11d.PSLDescent
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.Theta.ThreeComponentOrbitCover
-public import CFSG.Sporadic.McL
+public import CFSG.Milestones.LC_generalized_fitting_self_centralizing
 
 public section
 

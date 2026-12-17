@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S172XLayer
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T173AMExcSyl
 import CFSG.Assembly.ComponentTypeDefs
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,37 +15,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T173A
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremA
 open scoped commutatorElement Pointwise
-
-private theorem exists_mul_of_comm_sup' {Ω : Type} [Group Ω] {H K : Subgroup Ω}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : Ω} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  have hN : H ≤ Subgroup.normalizer (K : Set Ω) := by
-    intro h hh
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    constructor
-    · intro hy
-      have : h * y * h⁻¹ = y := by rw [hc h hh y hy]; group
-      rwa [this]
-    · intro hy
-      have h1 : h⁻¹ * (h * y * h⁻¹) = (h * y * h⁻¹) * h⁻¹ := hc h⁻¹ (H.inv_mem hh) _ hy
-      have h2 : y = h * y * h⁻¹ := by
-        calc y = h⁻¹ * (h * y * h⁻¹) * h := by group
-          _ = (h * y * h⁻¹) * h⁻¹ * h := by rw [h1]
-          _ = h * y * h⁻¹ := by group
-      rwa [← h2] at hy
-  have := Subgroup.coe_mul_of_left_le_normalizer_right H K hN
-  have hx' : x ∈ (H : Set Ω) * (K : Set Ω) := by rw [← this]; exact hx
-  obtain ⟨h, hh, k, hk, rfl⟩ := Set.mem_mul.1 hx'
-  exact ⟨h, hh, k, hk, rfl⟩
-
-private theorem map_conj_map' {Ω Ω' : Type} [Group Ω] [Group Ω'] (π : Ω →* Ω') (K : Subgroup Ω)
-    (a : Ω) : (K.map (MulAut.conj a).toMonoidHom).map π =
-      (K.map π).map (MulAut.conj (π a)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext g
-  simp
 
 private theorem le_of_map_le_of_perfect' {Ω Ω' : Type} [Group Ω] [Group Ω'] (π : Ω →* Ω')
     {S P K : Subgroup Ω} (hkc : π.ker ≤ Subgroup.centralizer (S : Set Ω)) (hPS : P ≤ S)
@@ -78,7 +49,7 @@ private theorem conj_le_of_mod {Ω Ω' : Type} [Group Ω] [Group Ω'] (π : Ω �
       K.map (MulAut.conj n).toMonoidHom := by
     rw [← Subgroup.map_commutator, hKperf]
   refine le_of_map_le_of_perfect' π hkc hK₂S hKS hK₂perf ?_
-  rw [map_conj_map']
+  rw [map_map_conj_hom]
   exact (Subgroup.mem_normalizer_iff_map_conj_eq.1 hn).le
 
 theorem uexc_lift {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω Ω' : Type} [Group Ω] [Finite Ω]
@@ -93,8 +64,8 @@ theorem uexc_lift {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω Ω' : Type} [Grou
     ∃ B' U : Subgroup Ω, IsElemAbelian p B' ∧ B' ≤ S ⊔ B ∧ B ≤ B' ∧ B ≠ B' ∧ U ≠ ⊥ ∧
       IsPGroup 2 U ∧ U ≤ K ∧ B' = (B' ⊓ K) ⊔ (B' ⊓ Subgroup.normalizer (U : Set Ω)) := by
   obtain ⟨B'', U'', hel, hle, hBle, hne, hU, hU2, hUK, hfac, hnK⟩ := h
-  have hBp : IsPGroup p B := isPGroup_of_isElemAbelian hB
-  have hB''p : IsPGroup p B'' := isPGroup_of_isElemAbelian hel
+  have hBp : IsPGroup p B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB
+  have hB''p : IsPGroup p B'' := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hel
   obtain ⟨B₁, hBB₁, hB₁p, hB₁map, hB₁ker⟩ := uexc_exists_lift hp hp2 π hπ hk2 hBp hB''p hBle
   have hinj : ∀ a ∈ B₁, ∀ b ∈ B₁, π a = π b → a = b := by
     intro a ha b hb hab
@@ -111,7 +82,7 @@ theorem uexc_lift {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω Ω' : Type} [Grou
     · apply Subtype.ext
       refine hinj _ (B₁.mul_mem a.2 b.2) _ (B₁.mul_mem b.2 a.2) ?_
       simp only [Subgroup.coe_mul, map_mul]
-      exact isElemAbelian_commute hel (hπB₁ _ a.2) (hπB₁ _ b.2)
+      exact RankThreeUC.S15.tiPair_comm hel (hπB₁ _ a.2) (hπB₁ _ b.2)
     · refine hinj _ (B₁.pow_mem ha p) _ B₁.one_mem ?_
       rw [map_pow, map_one]
       exact hel.2 _ (hπB₁ a ha)
@@ -152,9 +123,9 @@ theorem uexc_lift {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Ω Ω' : Type} [Grou
   have hπb : π b ∈ (B'' ⊓ K.map π) ⊔ (B'' ⊓ Subgroup.normalizer (U'' : Set Ω')) := by
     rw [← hfac]
     exact hπB₁ b hb
-  obtain ⟨u, hu, v, hv, huv⟩ := exists_mul_of_comm_sup' (H := B'' ⊓ K.map π)
-    (K := B'' ⊓ Subgroup.normalizer (U'' : Set Ω'))
-    (fun a ha b hb => isElemAbelian_commute hel (Subgroup.mem_inf.1 ha).1
+  obtain ⟨u, hu, v, hv, huv⟩ := exists_mul_of_mem_sup_of_comm (A := B'' ⊓ K.map π)
+    (B := B'' ⊓ Subgroup.normalizer (U'' : Set Ω'))
+    (fun a ha b hb => RankThreeUC.S15.tiPair_comm hel (Subgroup.mem_inf.1 ha).1
       (Subgroup.mem_inf.1 hb).1) hπb
   obtain ⟨c, hcB₁, hcu⟩ := Subgroup.mem_map.1 (hB₁map.symm ▸ hu.1)
   obtain ⟨n, hnB₁, hnv⟩ := Subgroup.mem_map.1 (hB₁map.symm ▸ hv.1)

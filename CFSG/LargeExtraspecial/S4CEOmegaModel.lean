@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S4CEOmegaSpin
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticNormalForms
 public import CFSG.Timmesfeld.Orders.ClassicalOrthogonal
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Bird.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
 
 public section
 
@@ -43,11 +45,6 @@ theorem exists_isometry_model (hQ : Q.polarBilin.Nondegenerate) {n : ℕ} (hn : 
     conv_rhs => rw [hw]
     rw [hb, quadMinus_apply]
     rfl
-
-theorem odd_prod_two_pow_sub_one (m : ℕ) :
-    Odd (∏ i ∈ Finset.Icc 1 m, ((2 : ℤ) ^ (2 * i) - 1)) :=
-  Finset.prod_induction _ Odd (fun _ _ ha hb => ha.mul hb) odd_one fun i hi =>
-    (even_two.pow_of_ne_zero (by have := (Finset.mem_Icc.mp hi).1; omega)).sub_odd odd_one
 
 theorem card_omegaGroup_eq (hQ : Q.polarBilin.Nondegenerate) {n : ℕ} (hn : 1 ≤ n)
     (hdim : finrank (ZMod 2) V = 2 * n) :
@@ -107,7 +104,7 @@ theorem isPGroup_two (hQ : Q.polarBilin.Nondegenerate) (ha0 : a ≠ 0) (ha : Q a
   have hπe : π e ∈ pointRadical Q a := h.map_eq ▸ ⟨e, e.2, rfl⟩
   obtain ⟨u, hu, he⟩ := (mem_pointRadical_iff hQ ha0 ha).mp hπe
   have hsq : π ((e : K) ^ 2) = π 1 := by
-    rw [map_pow, he, pow_two, CFSG.LargeExtraspecial.eichler_mul_self hu, map_one]
+    rw [map_pow, he, pow_two, AS35YR.siegel_mul_self hu, map_one]
   simpa using h.eq_of_mem (pow_mem e.2 2) (one_mem E) hsq
 
 theorem ker_eq_bot_of_omega_of_odd

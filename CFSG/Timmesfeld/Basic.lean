@@ -95,12 +95,6 @@ section Dihedral
 
 variable {d e : G}
 
-theorem commute_iff_mul_sq_eq_one (hd : d * d = 1) (he : e * e = 1) :
-    Commute d e ↔ (d * e) ^ 2 = 1 := by
-  rw [pow_two, ← eq_inv_iff_mul_eq_one, mul_inv_rev, inv_eq_of_mul_eq_one_right hd,
-    inv_eq_of_mul_eq_one_right he]
-  rfl
-
 theorem mul_zpow_mul_eq_zpow_neg_mul (hd : d * d = 1) (he : e * e = 1) (i : ℤ) :
     d * (d * e) ^ i = (d * e) ^ (-i) * d := by
   have hdi : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
@@ -332,3 +326,26 @@ theorem center_eq_bot (h : Hyp G D) : Subgroup.center G = ⊥ := by
 end Hyp
 
 end CFSG.Timmesfeld
+
+end
+
+namespace CFSG.Timmesfeld.Bridge.ClassTwo
+open CFSG.Timmesfeld
+variable {G : Type*} [Group G] {D : Set G}
+
+public theorem commutator_eq_sq (hD : IsRootInvolutionSet D) {s t : G} (hs : s ∈ D)
+    (ht : t ∈ D) : s * t * s⁻¹ * t⁻¹ = (s * t) ^ 2 := by
+  rw [hD.inv_eq hs, hD.inv_eq ht, sq, ← mul_assoc]
+
+end CFSG.Timmesfeld.Bridge.ClassTwo
+
+namespace CFSG.Timmesfeld.Moufang
+variable {G : Type*} [Group G]
+
+public theorem not_commute_of_orderOf_eq_four {x c : G} (hx : x * x = 1) (hc : c * c = 1)
+    (h4 : orderOf (x * c) = 4) : ¬ Commute x c := fun hxc => by
+  have h := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one hx hc).1 hxc)
+  rw [h4] at h
+  exact absurd h (by norm_num)
+
+end CFSG.Timmesfeld.Moufang

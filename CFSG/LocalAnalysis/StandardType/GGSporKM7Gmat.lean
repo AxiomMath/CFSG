@@ -25,7 +25,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -38,7 +37,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -47,7 +45,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -59,13 +56,9 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.RankThree.Chevalley.SteinbergBIE7ThreeA1
 public import CFSG.RankThree.OddKernel.SporadicKernelCases
 public import CFSG.RankThree.PartOne.K1214.OmegaAlg
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.Walter.Defs
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckW
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -311,7 +304,7 @@ private theorem m7r_conj4 :
       (by simp [m7hPairs])
     have h1 : gw m7hW * gw wq1 =
         (gw wq1 * gw wq2 * gw wq4 ^ 2) * gw m7hW := by
-      simp only [gw_append, gw_powL'] at h
+      simp only [gw_append, AGLEmbedding.Norton.MON11_13.gw_powL] at h
       rw [h]; group
     rw [m7r_intro_gq1, m7r_intro_gq2, m7r_intro_gq4]
     exact m7r_conj h1
@@ -329,7 +322,7 @@ private theorem m7r_conj4 :
       (by simp [m7hPairs])
     have h1 : gw m7hW * gw wq3 =
         (gw wq1 ^ 4 * gw wq3 * gw wq4 ^ 5) * gw m7hW := by
-      simp only [gw_append, gw_powL'] at h
+      simp only [gw_append, AGLEmbedding.Norton.MON11_13.gw_powL] at h
       rw [h]; group
     rw [m7r_intro_gq1, m7r_intro_gq3, m7r_intro_gq4]
     exact m7r_conj h1
@@ -337,7 +330,7 @@ private theorem m7r_conj4 :
       (wq4 ++ m7hW, m7hW ++ CFSG.YGroups.Y443.powL 3 wq4 ++ CFSG.YGroups.Y443.powL 2 wq1)
       (by simp [m7hPairs])
     have h1 : gw m7hW * gw wq4 = (gw wq1 ^ 2 * gw wq4 ^ 3) * gw m7hW := by
-      simp only [gw_append, gw_powL'] at h
+      simp only [gw_append, AGLEmbedding.Norton.MON11_13.gw_powL] at h
       rw [h]; group
     rw [m7r_intro_gq1, m7r_intro_gq4]
     exact m7r_conj h1
@@ -347,7 +340,7 @@ theorem gq_commData :
   have hz5 : gq 5 ≠ 1 := by
     have h0 := orb_conj (k := 0) (by norm_num)
     have h1 : Timmesfeld.Mon7.orbWord[0]! = [5] := by decide +kernel
-    rw [h1, gw_Wrho] at h0
+    rw [h1, CFSG.KC.KDenseP.MonSeven.AutGen.gw_Wrho] at h0
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h0
     rw [show gw (wq[5]!) = gq 5 from rfl] at h0
     intro h1
@@ -587,7 +580,7 @@ private theorem m7l_mem_normalizer {b : Gmat}
     fun i => by simpa only [inv_inv] using hb i
   have h : b⁻¹ ∈ Subgroup.normalizer
       (Subgroup.closure (Set.range ![gq 1, gq 2, gq 3, gq 4]) : Set Gmat) :=
-    mem_normalizer_of_conj (fun g hg => CommData.conj_mem hb' hg)
+    mem_normalizer_of_forall_conj_mem (fun g hg => CommData.conj_mem hb' hg)
   simpa only [inv_inv] using Subgroup.inv_mem _ h
 
 private theorem m7l_hz (hD : CommData 7 ![gq 1, gq 2, gq 3, gq 4] (gq 5) m7M) :
@@ -638,7 +631,7 @@ private theorem m7l_factorization :
         71) := by
     norm_num [CFSG.Open.monsterOrder]
   rw [CFSG.YGroups.Y443.natCard_Gmat_eq_monsterOrder, h,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -874,7 +867,7 @@ private theorem m7d_conj_mem
     exact m7l_q0_conj_mem hD j
   · change (gw m7hW ^ 6)⁻¹ * ![gq 1, gq 2, gq 3, gq 4] j * gw m7hW ^ 6 ∈
       Subgroup.closure (Set.range ![gq 1, gq 2, gq 3, gq 4])
-    exact conj_pow_mem (m7d_h_inv_conj_mem hD) 6
+    exact CFSG.Monster.B.Pinned.conj_pow_mem (m7d_h_inv_conj_mem hD) 6
       (Subgroup.subset_closure (Set.mem_range_self j))
 
 private theorem m7d_actMat_q0 :
@@ -927,7 +920,7 @@ private theorem m7d_actMat_h_pow
     rw [pow_succ']
     rw [CommData.actMat_mul hD (b := gw m7hW) (c := gw m7hW ^ k)
       (fun i => hxG _ (Subgroup.subset_closure (Set.mem_range_self i)))
-      (fun i => conj_pow_mem hxG k (Subgroup.subset_closure (Set.mem_range_self i)))]
+      (fun i => CFSG.Monster.B.Pinned.conj_pow_mem hxG k (Subgroup.subset_closure (Set.mem_range_self i)))]
     rw [ih, pow_succ']
 
 private theorem m7d_actMat_h6

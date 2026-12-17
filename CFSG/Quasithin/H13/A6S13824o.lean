@@ -7,6 +7,7 @@ public import CFSG.Quasithin.H13.A6S13824i
 public import CFSG.Quasithin.Background.HA7Rec
 public import CFSG.Quasithin.H13.A6S13824f
 public import CFSG.Quasithin.H13.A6S13824m
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -97,7 +98,7 @@ theorem lem13824_of
       refine ⟨hred G T L V S hS H hH K hK h7 W hV1W hWU hHW hmax hA, ?_⟩
       refine hsU.card_le_4096_of_le_sq hmax hαs (ρ := ρ) (fun k => hρk k) hρ1 (hF.Uγ_le_H s)
         (hd.not_Uγ_le s hDγ) (A6Gen.comm_mem_of_elem hUγel _) (A6Gen.sq_mem_of_elem hUγel _) ?_
-      refine (Subgroup.relIndex_le_of_le_left ?_ (relIndex_ne_zero' _ _)).trans hq.2.2.2.2
+      refine (Subgroup.relIndex_le_of_le_left ?_ (Stroth.s1_relIndex_ne_zero _ _)).trans hq.2.2.2.2
       intro x hx
       exact ⟨hx.1, hHW (hd.UH_le_H hx.1), fun u hu => hV1W (hx.2.2 u hu)⟩
   obtain ⟨-, -, h3, -, h4, -⟩ := h1376 G T L V S hS.hNS hS.hNU H hH hab K hK
@@ -125,12 +126,12 @@ theorem lem13824_of
     refine ⟨conjSub c (F8.Uγ V H (g : G)), hcR, ?_, ?_⟩
     · have h1 := congrArg (conjSub c) (S.comm_comm_UH_Vγ hF s)
       rwa [← conjSub_commutator, ← conjSub_commutator,
-        conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure S.V3 H hcH), conjSub_bot] at h1
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure S.V3 H hcH), conjSub_bot] at h1
     · have hY2 : IsPGroup 2 (conjSub c (F8.Uγ V H (g : G))) :=
         (pCoreOf_isPGroup 2 _).to_le hcR
       rw [HypF98.relIndex_eq_two_pow_mIdx hY2]
       have hQ : conjSub c (pCoreOf 2 H) = pCoreOf 2 H :=
-        conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hcH)
+        SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hcH)
       rw [← hQ, ← conjSub_inf, F9.mIdx_conjSub]
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ mIdx (F8.Uγ V H (g : G)) (F8.Uγ V H (g : G) ⊓ pCoreOf 2 H) :=

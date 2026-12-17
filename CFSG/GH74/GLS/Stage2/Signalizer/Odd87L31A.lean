@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31Hat
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31CaseI
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Kind
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Class
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.FeitThompson.OddOrderTheorem_5
+import CFSG.Shared.FeitThompson.OddOrderTheorem_7
 
 public section
 
@@ -15,52 +19,6 @@ section Solv
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem l31_solvable_of_hasNormal2Compl {X : Subgroup G} (h : HasNormal2Compl X) :
-    Group.IsSolvable ↥X := by
-  obtain ⟨N, hNX, hNn, hNodd, a, ha⟩ := h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hNsol : Group.IsSolvable ↥(N.subgroupOf X) := by
-    have hcard : Nat.card ↥(N.subgroupOf X) = Nat.card ↥N :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNX).toEquiv
-    exact CFSG.FeitThompson.isSolvable_of_odd_natCard _ (by rw [hcard]; exact hNodd)
-  have hQ : IsPGroup 2 (↥X ⧸ N.subgroupOf X) := by
-    rw [IsPGroup.iff_card]
-    refine ⟨a, ?_⟩
-    rw [← Subgroup.index_eq_card]
-    exact ha
-  have hQsol : Group.IsSolvable (↥X ⧸ N.subgroupOf X) := by
-    have := hQ.isNilpotent
-    infer_instance
-  exact Group.isSolvable_of_ker_le_range (N.subgroupOf X).subtype
-    (QuotientGroup.mk' (N.subgroupOf X)) (by simp)
-
-
-theorem l31_solvable_pPrimePCore (X : Type*) [Group X] [Finite X] :
-    Group.IsSolvable ↥(pPrimePCore 2 X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let P : Subgroup X := pPrimePCore 2 X
-  let N : Subgroup X := pPrimeCore 2 X
-  let g : ↥P →* ↥(pCore 2 (X ⧸ N)) :=
-    ((QuotientGroup.mk' N).comp P.subtype).codRestrict (pCore 2 (X ⧸ N)) fun x => x.2
-  have hNP : N ≤ P := by
-    intro n hn
-    show QuotientGroup.mk' N n ∈ pCore 2 (X ⧸ N)
-    have h : QuotientGroup.mk' N n = 1 := (QuotientGroup.eq_one_iff n).mpr hn
-    rw [h]
-    exact one_mem _
-  have hNsol : Group.IsSolvable ↥(N.subgroupOf P) := by
-    have hcard : Nat.card ↥(N.subgroupOf P) = Nat.card ↥N :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNP).toEquiv
-    exact CFSG.FeitThompson.isSolvable_of_odd_natCard _ (by
-      rw [hcard]
-      exact Nat.coprime_two_left.mp pPrimeCore_coprime_card)
-  have hQsol : Group.IsSolvable ↥(pCore 2 (X ⧸ N)) := by
-    have := (pCore_isPGroup (p := 2) (G := X ⧸ N)).isNilpotent
-    infer_instance
-  refine Group.isSolvable_of_ker_le_range (N.subgroupOf P).subtype g ?_
-  intro x hx
-  have h1 : QuotientGroup.mk' N (x : X) = 1 := congrArg Subtype.val ((MonoidHom.mem_ker).mp hx)
-  exact ⟨⟨x, (QuotientGroup.eq_one_iff (x : X)).mp h1⟩, rfl⟩
 
 theorem l31_solvable_of_pPrimePCore_quotient (X : Type*) [Group X] [Finite X]
     (h : Group.IsSolvable (X ⧸ pPrimePCore 2 X)) : Group.IsSolvable X := by
@@ -129,27 +87,9 @@ theorem l31_classical_of_four (h29 : Lemma29First) {z : G} {k : Kind} {S : Subgr
     hJ₀ (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hJU)
       (Subgroup.inclusion_injective hJU))
   rcases h29 G z k S hctx U hU with h | ⟨hk, -⟩ | ⟨-, hb⟩
-  · exact absurd (l31_solvable_of_hasNormal2Compl h) hnonsolv
+  · exact absurd (Final.Thm6.L203.isSolvable_of_hasNormal2Compl h) hnonsolv
   · exact hk
   · exact absurd (l31_solvable_of_lemma29b hb) hnonsolv
-
-theorem l31_exists_central_invol {R : Subgroup G} (hR : IsPGroup 2 ↥R) (h : R ≠ ⊥) :
-    ∃ s ∈ R, orderOf s = 2 ∧ ∀ r ∈ R, r * s = s * r := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnt : Nontrivial ↥R := (Subgroup.nontrivial_iff_ne_bot R).mpr h
-  have hZn : Nontrivial ↥(Subgroup.center ↥R) := hR.center_nontrivial
-  have hZ : IsPGroup 2 ↥(Subgroup.center ↥R) := hR.to_subgroup _
-  obtain ⟨n, hn0, hn⟩ := (hZ.nontrivial_iff_card).mp hZn
-  have hdvd : 2 ∣ Nat.card ↥(Subgroup.center ↥R) := by
-    rw [hn]
-    exact dvd_pow_self 2 (by omega)
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥(Subgroup.center ↥R)) 2 hdvd
-  refine ⟨((x : ↥R) : G), (x : ↥R).2, ?_, ?_⟩
-  · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe]
-    exact hx
-  · intro r hr
-    have := Subgroup.mem_center_iff.mp x.2 ⟨r, hr⟩
-    exact congrArg Subtype.val this
 
 end Dichotomy
 
@@ -163,7 +103,7 @@ theorem l31_exists_invol_not_zpowers {s : G} (hs2 : orderOf s = 2) {U : Subgroup
     (hU : IVK.IsFourSubgroup U) : ∃ u ∈ U, u * u = 1 ∧ u ∉ zpowers s := by
   by_contra hcon
   push Not at hcon
-  have hle : U ≤ zpowers s := fun u hu => hcon u hu (four_sq_eq_one hU hu)
+  have hle : U ≤ zpowers s := fun u hu => hcon u hu (Stage1.Thm3.Sec6.P49T.sq_of_four hU hu)
   have h1 : Nat.card ↥U ≤ Nat.card ↥(zpowers s) := Subgroup.card_le_of_le hle
   have h2 : Nat.card ↥(zpowers s) ≤ 2 := by rw [Nat.card_zpowers, hs2]
   have := hU.2
@@ -181,15 +121,6 @@ theorem l31_cd_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
   · exact Or.inr ⟨m, k, hm, hk, ⟨e.trans e'⟩⟩
 
 variable {G : Type} [Group G]
-
-theorem l31_mem_conjMap_iff (c : G) (K : Subgroup G) (y : G) :
-    y ∈ K.map (MulAut.conj c⁻¹).toMonoidHom ↔ ∃ x ∈ K, y = c⁻¹ * x * c := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, hx, by simp⟩
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, hx, by simp⟩
 
 theorem l31_a_central_of_conj {z : G}
     (hII : ∀ {R' J₀' : Subgroup G}, IsPGroup 2 ↥R' → z ∈ R' → (∀ r ∈ R', r * z = z * r) →
@@ -273,7 +204,7 @@ theorem l31_a_of_cases
     have hk : IsClassicalKind k :=
       l31_classical_of_four h29 hctx hns hU (fun x hx =>
         Subgroup.mem_centralizer_iff.mpr fun u hu => (hcomm x hx u (hUR hu)).symm)
-    obtain ⟨s, hsR, hs2, hsZ⟩ := l31_exists_central_invol hpg hR1
+    obtain ⟨s, hsR, hs2, hsZ⟩ := exists_central_involution_of_ne_bot hpg hR1
     by_cases hsc : IsCentralInvolution s
     · obtain ⟨u, huU, hu2, hus⟩ := l31_exists_invol_not_zpowers hs2 hU
       rcases l31_a_central_of_conj (hII hk) hpg hsR hsZ ⟨u, hUR huU, hu2, hus⟩ hcomm hns

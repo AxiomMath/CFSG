@@ -3,8 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeNamed
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaHAutModel
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeRhoT
-public import Certificates.Certificate1003
-public import Certificates.Certificate1009
 public import Certificates.Certificate3600
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaNativeData
 

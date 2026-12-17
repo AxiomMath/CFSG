@@ -15,12 +15,9 @@ public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.CentralResidueMaps
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Generic.InductionMain
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.RouteD.MultiModelGlue
 public import CFSG.ClassicalInvolution.RouteD.MultiStarStd
 public import CFSG.ClassicalInvolution.RouteD.TypeAChain
@@ -64,11 +61,9 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -99,12 +94,10 @@ public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.Schreier.TitsOther
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -118,7 +111,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
@@ -131,6 +123,14 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Timmesfeld.RankTwo.SimplyLaced_2
 
 public noncomputable section
 
@@ -224,20 +224,6 @@ section Homs
 
 open CFSG.HardMathSupport.Lang.AnisoE6 CFSG.RankThree.E6 CFSG.LieType.Universal
 
-theorem tv_zero_one_eq_uSL {F : Type} [Field F] (c : F) : (tv 0 1 c : SL(2, F)) = uSL c := by
-  apply Matrix.SpecialLinearGroup.coeMonoidHom_injective
-  rw [Matrix.SpecialLinearGroup.coeMonoidHom_apply, Matrix.SpecialLinearGroup.coeMonoidHom_apply,
-    tv_of_ne (by decide), Matrix.SpecialLinearGroup.transvection_coe]
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [uSL]
-
-theorem tv_one_zero_eq_vSL {F : Type} [Field F] (c : F) : (tv 1 0 c : SL(2, F)) = vSL c := by
-  apply Matrix.SpecialLinearGroup.coeMonoidHom_injective
-  rw [Matrix.SpecialLinearGroup.coeMonoidHom_apply, Matrix.SpecialLinearGroup.coeMonoidHom_apply,
-    tv_of_ne (by decide), Matrix.SpecialLinearGroup.transvection_coe]
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp [vSL]
-
 omit
   [Finite K] in
 theorem fixIncl_uSL (σ : K →+* K) (a : Fin TwistTag.E6.foldedTag.rank)
@@ -263,7 +249,7 @@ theorem rankOneFix_tv01 (σ : K →+* K) (a : Fin TwistTag.E6.foldedTag.rank)
     rankOneFix σ a ha (tv 0 1 c) =
       (orbitX TwistTag.E6 K σ a (Subfield.inclusion (fix_le_orbitField σ a ha) c) :
         ModGL TwistTag.E6.tag K) := by
-  rw [tv_zero_one_eq_uSL, rankOneFix, MonoidHom.comp_apply, fixIncl_uSL, orbitRankOneHom_uSL]
+  rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_uSL, rankOneFix, MonoidHom.comp_apply, fixIncl_uSL, orbitRankOneHom_uSL]
 
 omit
   [Finite K] in
@@ -272,7 +258,7 @@ theorem rankOneFix_tv10 (σ : K →+* K) (a : Fin TwistTag.E6.foldedTag.rank)
     rankOneFix σ a ha (tv 1 0 c) =
       (orbitY TwistTag.E6 K σ a (Subfield.inclusion (fix_le_orbitField σ a ha) c) :
         ModGL TwistTag.E6.tag K) := by
-  rw [tv_one_zero_eq_vSL, rankOneFix, MonoidHom.comp_apply, fixIncl_vSL, orbitRankOneHom_vSL]
+  rw [LocalAnalysis.GLTheoremA.T173O.TwFace.tv_eq_vSL, rankOneFix, MonoidHom.comp_apply, fixIncl_vSL, orbitRankOneHom_vSL]
 
 omit
   [Finite K] in
@@ -768,7 +754,7 @@ theorem wordD_fold :
       ⟨1, by decide⟩, ⟨0, by decide⟩, ⟨1, by decide⟩, ⟨2, by decide⟩, ⟨1, by decide⟩,
       ⟨0, by decide⟩, ⟨3, by decide⟩].foldl (fun v a => TwistTag.E6.orbitReflection a • v)
         (e6Vec ![0, 0, 0, 1, 0, 0]) = e6Vec ![1, 2, 2, 3, 2, 1] := by
-    simp only [TwistTag.orbitReflection, wordProd_smul]
+    simp only [TwistTag.orbitReflection, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     decide +kernel
   rw [he3]
   exact h
@@ -967,13 +953,6 @@ section D4Cover
 open CFSG.Assembly.LowTwoRank CFSG.LieType.Universal CFSG.LieType.Universal.Spin
   CFSG.ClassicalInvolution.ModelFacts.OrthAut CFSG.HardMathSupport.Lang.AnisoF4
 
-theorem finite_spinPlus_four (k : Type) [Field k] [Finite k] :
-    Finite (spinGroup (Spin.quadPlus 4 k)) := by
-  classical
-  have : NeZero 4 := ⟨by norm_num⟩
-  have : Nonempty (Fin 4 ⊕ Fin 4) := ⟨Sum.inl ⟨0, by omega⟩⟩
-  exact CFSG.ClassicalInvolution.ModelFacts.finite_spinGroup_of_ker _ coe_ker_spinMatrix_quadPlus
-
 theorem not_dvd_card_center_spinPlus_four {k : Type} [Field k] [Finite k] {p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (hpq1 : ¬ p ∣ Nat.card k - 1) :
     ¬ p ∣ Nat.card (Subgroup.center (spinGroup (Spin.quadPlus 4 k))) := by
@@ -981,7 +960,7 @@ theorem not_dvd_card_center_spinPlus_four {k : Type} [Field k] [Finite k] {p : �
   have : Fact p.Prime := ⟨hp⟩
   have hp2 : p ≠ 2 := by omega
   have hn3 : 3 ≤ 4 := by norm_num
-  have := finite_spinPlus_four k
+  have := finite_spinGroup_quadPlus_four k
   obtain ⟨-, hcomap, hZ⟩ := spinToStatedProj_quadPlus (n := 4) (K := k) hn3
   exact not_dvd_card_center_spin_of_not_dvd_pred (Spin.quadPlus 4 k)
     (range_spinMatrix_quadPlus hn3) hZ hcomap
@@ -1009,7 +988,7 @@ theorem twE6D4Cover : TwE6D4Cover := by
     rw [show ℓ ^ f + 1 - (ℓ ^ f - 1) = 2 by omega] at h1
     have := Nat.le_of_dvd (by norm_num) h1
     omega
-  have := finite_spinPlus_four (RingHom.eqLocusField σ.toRingHom (RingHom.id K))
+  have := finite_spinGroup_quadPlus_four (RingHom.eqLocusField σ.toRingHom (RingHom.id K))
   have hcen := not_dvd_card_center_spinPlus_four hpF.out (by omega) hpq1
   have hcomm : ∀ (t : ↥(normOne σ.toRingHom) × ↥(normOne σ.toRingHom))
       (x : spinGroup (Spin.quadPlus 4 (RingHom.eqLocusField σ.toRingHom (RingHom.id K)))),

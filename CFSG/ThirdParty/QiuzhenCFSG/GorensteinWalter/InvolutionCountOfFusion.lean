@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 import Mathlib.GroupTheory.GroupAction.CardCommute
+import CFSG.Mathlib.GroupTheory.Index
 
 namespace CFSG
 end CFSG
@@ -16,53 +17,6 @@ noncomputable section
 namespace CFSG.GorensteinWalter
 
 universe u
-
-public theorem card_conjClass_eq_centralizer_index_local
-    {G : Type u} [Group G] [Finite G] (x : G) :
-    Nat.card (ConjClasses.mk x).carrier =
-      (Subgroup.centralizer ({x} : Set G)).index := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  let : Fintype (ConjClasses.mk x).carrier := Fintype.ofFinite _
-  let : Fintype (MulAction.stabilizer (ConjAct G) x) := Fintype.ofFinite _
-  have hst := MulAction.card_orbit_mul_card_stabilizer_eq_card_group
-    (ConjAct G) x
-  have hst' : Fintype.card (ConjClasses.mk x).carrier *
-      Fintype.card (MulAction.stabilizer (ConjAct G) x) = Fintype.card G := by
-    simpa [ConjAct.orbit_eq_carrier_conjClasses] using hst
-  let e : MulAction.stabilizer (ConjAct G) x ≃
-      Subgroup.centralizer ({x} : Set G) :=
-    { toFun := fun y =>
-        ⟨ConjAct.ofConjAct y.1, by
-          rw [Subgroup.mem_centralizer_iff]
-          intro z hz
-          simp at hz
-          rw [hz]
-          have hy : y.1 • x = x := y.2
-          rw [ConjAct.smul_def] at hy
-          exact (mul_inv_eq_iff_eq_mul.mp (by simpa [mul_assoc] using hy)).symm⟩
-      invFun := fun z =>
-        ⟨ConjAct.toConjAct (z : G), by
-          change ConjAct.toConjAct (z : G) • x = x
-          rw [ConjAct.toConjAct_smul]
-          exact mul_inv_eq_of_eq_mul
-            ((Subgroup.mem_centralizer_iff.mp z.2) x (by simp)).symm⟩
-      left_inv := by intro y; apply Subtype.ext; rfl
-      right_inv := by intro z; apply Subtype.ext; rfl }
-  have hC : Fintype.card (MulAction.stabilizer (ConjAct G) x) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-    rw [Nat.card_eq_fintype_card]
-    exact Fintype.card_congr e
-  have hN : (Subgroup.centralizer ({x} : Set G)).index *
-      Fintype.card (MulAction.stabilizer (ConjAct G) x) = Fintype.card G := by
-    rw [hC]
-    rw [← Nat.card_eq_fintype_card]
-    exact Subgroup.index_mul_card (Subgroup.centralizer ({x} : Set G))
-  rw [Nat.card_eq_fintype_card]
-  exact Nat.mul_right_cancel
-    (by positivity : 0 < Fintype.card (MulAction.stabilizer (ConjAct G) x)) (by
-      rw [← hN] at hst'
-      exact hst')
 
 /-- If every involution of a finite group is conjugate to `t`, then the
 involution set has cardinality equal to the index of `C_G(t)`. -/
@@ -117,7 +71,21 @@ public theorem involutions_card_eq_centralizer_index_of_fusion
       (Subgroup.centralizer ({t} : Set G)).index := by
     change Nat.card (MulAction.orbit (ConjAct G) t) = _
     rw [ConjAct.orbit_eq_carrier_conjClasses]
-    rw [card_conjClass_eq_centralizer_index_local]
+    rw [card_conjClass_eq_index]
   simpa [I] using hIO.trans hO
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.ComponentClassification.Asc75T4
+open Subgroup
+variable {X : Type*} [Group X]
+
+public theorem _root_.CFSG.Quasithin.I4.le_of_odd_index {N P : Subgroup X} [N.Normal] (hN : Odd N.index) (hP : IsPGroup 2 P) :
+    P ≤ N := by
+  intro x hx
+  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
+  exact mem_of_pow_two_pow_eq_one hN (k := k) (by simpa using congrArg Subtype.val hk)
+
+end CFSG.ComponentClassification.Asc75T4

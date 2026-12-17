@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC5OM32
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -23,7 +26,7 @@ theorem isSquare_swap_det [Finite F] (hF : ringChar F ≠ 2) (π τ : F ≃+* F)
     (hμ : μ ≠ 0) (hη : η ≠ 0) (hν : ν ≠ 0) (κ : Fˣ) (h : η' * τ ν = (κ : F) ^ 2 * ν * η) :
     IsSquare (μ * π η * (τ μ)⁻¹ * η'⁻¹) := by
   have h1 := isSquare_comm_det hF π τ hμ hη
-  have h2 := CFSG.ComponentClassification.RankTwoOddLie.isSquare_ringEquiv_mul_inv hF τ hν
+  have h2 := isSquare_map_mul_inv hF τ hν
   have h3 : IsSquare (((κ : F)⁻¹) ^ 2) := ⟨(κ : F)⁻¹, sq _⟩
   have hτν : τ ν ≠ 0 := (map_ne_zero τ).mpr hν
   have hκ : (κ : F) ≠ 0 := κ.ne_zero
@@ -63,8 +66,8 @@ theorem om5TwinCommSwap_proved : Om5TwinCommSwap p f := by
     hψA _ hψ'A _ hδ₁A _ hδ₂A _ hψ hδ
   obtain ⟨fr₁, Φ₂', fr₂, θ, d, hker, hθ, hrel⟩ := M.exists_setup hT
   have hp := hT.data₁.odd
-  have h2 := M.two_ne_zero_gf (p := p) f hp
-  have h5 := M.five_le_card_gf (p := p) (f := f) hT.data₁.five
+  have h2 := ModelFacts.two_ne_zero_galoisField (p := p) f hp
+  have h5 := five_le_card_gf (p := p) (f := f) hT.data₁.five
   have h4 : 4 ≤ Nat.card (GaloisField p f) := by omega
   have hF : ringChar (GaloisField p f) ≠ 2 := by
     rw [ringChar.eq (GaloisField p f) p]
@@ -144,7 +147,7 @@ theorem om5TwinCommSwap_proved : Om5TwinCommSwap p f := by
   have hdc : ∀ k, ((c₂ k : GL (Fin 2) (GaloisField p f)) :
       Matrix (Fin 2) (Fin 2) (GaloisField p f)).det =
       mu P * π (mu N₁) * (τ₁ (mu P))⁻¹ * (mu N₂)⁻¹ := fun k => by
-    simp only [hc₂def, det_gl_mul, det_gl_inv, det_glm, hdpb, hdn₁, hdn₂]
+    simp only [hc₂def, det_gl_mul, det_inv_gl, det_glm, hdpb, hdn₁, hdn₂]
   obtain ⟨w₀, hw₀⟩ := exists_sl_smul hs0 ((hdc 0).trans hs)
   obtain ⟨w₁, hw₁⟩ := exists_sl_smul hs0 ((hdc 1).trans hs)
   have hp' : ∀ k, pb' k = scl (lam k) * ((d k)⁻¹ * pb k * (glm π (d k))⁻¹) := fun k => by

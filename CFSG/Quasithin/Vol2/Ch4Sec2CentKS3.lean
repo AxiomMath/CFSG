@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2CentKCoreA
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.DicksonNonLocal
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -12,70 +16,6 @@ open CFSG.Assembly.LowTwoRank Matrix CFSG.Open CFSG.QuasithinUnique CFSG.Quasith
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem conj_mem_sup_S3 {K A : Subgroup G} {g : G}
-    (hK : g ∈ Subgroup.normalizer (K : Set G)) (hA : g ∈ Subgroup.normalizer (A : Set G)) {x : G}
-    (hx : x ∈ K ⊔ A) : g * x * g⁻¹ ∈ K ⊔ A := by
-  have hle : K ⊔ A ≤ (K ⊔ A).comap (MulAut.conj g).toMonoidHom := by
-    refine sup_le (fun k hk => ?_) (fun a ha => ?_)
-    · rw [Subgroup.mem_comap]
-      exact (le_sup_left : K ≤ K ⊔ A) ((Subgroup.mem_normalizer_iff.mp hK k).mp hk)
-    · rw [Subgroup.mem_comap]
-      exact (le_sup_right : A ≤ K ⊔ A) ((Subgroup.mem_normalizer_iff.mp hA a).mp ha)
-  exact hle hx
-
-omit [Finite G] in
-private theorem normalizer_sup_S3 {K A : Subgroup G} {g : G}
-    (hK : g ∈ Subgroup.normalizer (K : Set G)) (hA : g ∈ Subgroup.normalizer (A : Set G)) :
-    g ∈ Subgroup.normalizer ((K ⊔ A : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact conj_mem_sup_S3 hK hA hx
-  · intro hx
-    have := conj_mem_sup_S3 (Subgroup.inv_mem _ hK) (Subgroup.inv_mem _ hA) hx
-    simpa [mul_assoc] using this
-
-private theorem charP_two_of_card_S3 {F : Type} [Field F] [Fintype F] {n : ℕ}
-    (hF : Fintype.card F = 2 ^ n) : CharP F 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow hF
-
-private theorem eq_one_of_sq_eq_one_S3 {F : Type} [Field F] [CharP F 2] {r : F}
-    (hr : r ^ 2 = 1) : r = 1 := by
-  have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
-  have h : (r - 1) ^ 2 = 0 := by linear_combination hr + (1 - r) * h2
-  exact sub_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp h)
-
-private theorem center_sl2_eq_bot_S3 {F : Type} [Field F] [CharP F 2] :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hAr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  obtain rfl := eq_one_of_sq_eq_one_S3 hr
-  rw [Subgroup.mem_bot]
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  have hA1 : (A : Matrix (Fin 2) (Fin 2) F) = 1 := by rw [← hAr, map_one]
-  simp [hA1]
-
-private theorem isSimpleGroup_sl2_S3 {F : Type} [Field F] [Finite F] [CharP F 2]
-    (h4 : 4 ≤ Nat.card F) : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) :=
-    (CFSG.SignalizerFunctorTheorem.CatalogBridge.psl2_simple_not_isSolvable h4).1
-  have hinj : Function.Injective
-      (QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F))) := by
-    rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', center_sl2_eq_bot_S3]
-  exact (MulEquiv.ofBijective (QuotientGroup.mk' (Subgroup.center
-    (Matrix.SpecialLinearGroup (Fin 2) F))) ⟨hinj, QuotientGroup.mk'_surjective _⟩).isSimpleGroup
-
-private theorem isSimpleGroup_statedSL2_S3 {F : Type} [Field F] [Finite F] [CharP F 2]
-    (h4 : 4 ≤ Nat.card F) : IsSimpleGroup ↥(StatedSL 2 F) := by
-  have := isSimpleGroup_sl2_S3 h4
-  exact (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).symm.isSimpleGroup
 
 theorem le_of_mem_sup_of_ne_one {H K Y : Subgroup G}
     (hKN : H ≤ Subgroup.normalizer (K : Set G)) (hYH : Y ≤ H) (hYp : ⁅Y, Y⁆ = Y)
@@ -93,18 +33,18 @@ theorem le_of_mem_sup_of_ne_one {H K Y : Subgroup G}
     infer_instance
   have hXN : H ≤ Subgroup.normalizer ((K ⊔ pCoreOf 2 H : Subgroup G) : Set G) := by
     intro g hg
-    exact normalizer_sup_S3 (hKN hg) (hAH hg)
+    exact mem_normalizer_sup_of_mem (hKN hg) (hAH hg)
   set N₁ : Subgroup ↥Y := (K ⊔ pCoreOf 2 H).subgroupOf Y with hN₁def
   have hN₁ : N₁.Normal := by
     refine ⟨fun m hm g => ?_⟩
     rw [hN₁def, Subgroup.mem_subgroupOf] at hm ⊢
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-    exact conj_mem_sup_S3 (hKN (hYH g.2)) (hAH (hYH g.2)) hm
+    exact conj_mem_sup_of_mem_normalizer (hKN (hYH g.2)) (hAH (hYH g.2)) hm
   have h4 : 4 ≤ Nat.card F := by
     rw [Nat.card_eq_fintype_card, hF]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have : CharP F 2 := charP_two_of_card_S3 hF
+  have : CharP F 2 := SBc17.charP_two_of_card_eq_pow hF
   have : IsSimpleGroup ↥(StatedSL 2 F) := isSimpleGroup_statedSL2_S3 h4
   have hMn : (N₁.map ρ).Normal := Subgroup.Normal.map hN₁ ρ hρ
   have hy₀N : (⟨y₀, hy₀Y⟩ : ↥Y) ∈ N₁ := Subgroup.mem_subgroupOf.mpr hy₀

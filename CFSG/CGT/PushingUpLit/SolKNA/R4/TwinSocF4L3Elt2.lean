@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4Defs
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4L3Aut
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSocF4L3Two
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -37,7 +38,7 @@ theorem two_elt_conj {l ν : Kˣ} {k : ℕ} (hk : 2 ≤ k) (hlord : orderOf l = 
   have hβ : β ^ 2 ^ j = 1 := by rw [hβdef, ← map_pow, hψj, map_one]
   have hβc : β (proj 3 K (blkP 1 (GeneralLinearGroup.scalar (Fin 2) l))) =
       proj 3 K (blkP 1 (GeneralLinearGroup.scalar (Fin 2) l)) := by
-    apply apply_eq_of_comm_conj hZ
+    apply apply_eq_of_commute_conj hZ
     have h1 : F.ι (F.scal l) =
         MulAut.conj (proj 3 K (blkP 1 (GeneralLinearGroup.scalar (Fin 2) l))) :=
       F.ι_π ⟨GeneralLinearGroup.scalar (Fin 2) l, Subgroup.mem_top _⟩

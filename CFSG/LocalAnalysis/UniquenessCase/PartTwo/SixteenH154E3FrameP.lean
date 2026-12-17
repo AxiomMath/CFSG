@@ -3,37 +3,13 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Frame
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.EmptyFaithful.S153DGen
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
-
-private theorem s16h_e3_fp_finite_mulAut (W : Type) [Group W] [Finite W] : Finite (MulAut W) :=
-  Finite.of_injective (fun _f : MulAut W => (_f : W → W))
-    (fun _f _g h => MulEquiv.ext (congrFun h))
-
-private theorem s16h_e3_fp_centralizer_sup {W : Type} [CommGroup W]
-    (L L' : Subgroup (MulAut W)) :
-    Subgroup.centralizer ((L ⊔ L' : Subgroup (MulAut W)) : Set (MulAut W)) =
-      Subgroup.centralizer (L : Set (MulAut W)) ⊓
-        Subgroup.centralizer (L' : Set (MulAut W)) := by
-  ext x
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff,
-    Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h
-    exact ⟨fun a ha => h a (Subgroup.mem_sup_left ha),
-      fun b hb => h b (Subgroup.mem_sup_right hb)⟩
-  · rintro ⟨h1, h2⟩
-    have hL1 : L ≤ Subgroup.centralizer ({x} : Set (MulAut W)) :=
-      fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr (h1 a ha)
-    have hL2 : L' ≤ Subgroup.centralizer ({x} : Set (MulAut W)) :=
-      fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr (h2 a ha)
-    have hsup : L ⊔ L' ≤ Subgroup.centralizer ({x} : Set (MulAut W)) := sup_le hL1 hL2
-    intro y hy
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hsup hy)
 
 private theorem s16h_e3_fp_mem_normalizer {W : Type} [CommGroup W]
     {L L' : Subgroup (MulAut W)} {e : MulAut W} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -100,7 +76,7 @@ private theorem s16h_e3_fp_ker_card {W : Type} [CommGroup W] [Finite W]
     (hAut : ¬ p ^ 2 ∣ Nat.card (MulAut ↥A)) :
     p ^ 2 ≤ Nat.card ↥(E ⊓ Subgroup.centralizer (A : Set (MulAut W))) := by
   classical
-  have : Finite (MulAut W) := s16h_e3_fp_finite_mulAut W
+  have : Finite (MulAut W) := quotFiniteMulAut W
   let φ : E →* MulAut ↥A := (Subgroup.normalizerMonoidHom A).comp (Subgroup.inclusion hEN)
   have hker : φ.ker = (E ⊓ Subgroup.centralizer (A : Set (MulAut W))).subgroupOf E := by
     ext x
@@ -198,7 +174,7 @@ theorem s16h_e3_frame_p {W : Type} [CommGroup W] [Finite W]
       ∀ x ∈ X ⊓ Subgroup.centralizer ((L ⊔ L' : Subgroup (MulAut W)) : Set (MulAut W)),
         x ^ p = 1 → x ≠ 1 → (∃ u ∈ U, x u ≠ u) ∧ ∃ u ∈ U', x u ≠ u := by
   classical
-  have : Finite (MulAut W) := s16h_e3_fp_finite_mulAut W
+  have : Finite (MulAut W) := quotFiniteMulAut W
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨E, hEX, hEab, hEcard⟩ := hrk
   obtain ⟨t, htT, hLt, hUt⟩ := F.swap
@@ -225,7 +201,7 @@ theorem s16h_e3_frame_p {W : Type} [CommGroup W] [Finite W]
       rcases F.perm e (hEX he) with h | h
       · exact Or.inl ⟨h.1, h.2.1⟩
       · exact Or.inr ⟨h.1, h.2.1⟩)).2
-  have hcent_split := s16h_e3_fp_centralizer_sup (W := W) L L'
+  have hcent_split := w16g_centralizer_sup (W := W) L L'
   let K : Subgroup (MulAut W) :=
     X ⊓ Subgroup.centralizer (((L ⊔ L' : Subgroup (MulAut W)) : Set (MulAut W)))
   have hcardA : p ^ 2 ≤ Nat.card ↥(E ⊓ Subgroup.centralizer (L : Set (MulAut W))) :=
@@ -310,8 +286,8 @@ theorem s16h_e3_frame_p {W : Type} [CommGroup W] [Finite W]
       have hE9ab : IsElemAbelian p
           (Subgroup.zpowers x ⊔ Subgroup.zpowers (y' : MulAut W)) := by
         apply IsElemAbelian.sup_of_commute
-        · exact isElemAbelian_zpowers hxp
-        · exact isElemAbelian_zpowers hy'p
+        · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp
+        · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy'p
         · intro a ha b hb
           obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
           obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -364,8 +340,8 @@ theorem s16h_e3_frame_p {W : Type} [CommGroup W] [Finite W]
       have hE9ab : IsElemAbelian p
           (Subgroup.zpowers x ⊔ Subgroup.zpowers (y : MulAut W)) := by
         apply IsElemAbelian.sup_of_commute
-        · exact isElemAbelian_zpowers hxp
-        · exact isElemAbelian_zpowers hyp
+        · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp
+        · exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyp
         · intro a ha b hb
           obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
           obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb

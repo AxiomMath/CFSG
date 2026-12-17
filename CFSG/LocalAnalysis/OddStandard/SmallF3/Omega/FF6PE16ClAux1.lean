@@ -21,17 +21,11 @@ theorem ffOutFF6PE16Cl_hat_conv (fr : PFrame Q (Option (Fin 5)) ffC)
   rw [ffHat, mul_assoc, fr.signChange_mul]
 
 omit [FiniteDimensional (ZMod 3) V] in
-theorem ffOutFF6PE16Cl_hat_inv (fr : PFrame Q (Option (Fin 5)) ffC)
-    (τ : Equiv.Perm (Fin 5)) : (ffHat fr τ)⁻¹ = ffHat fr τ⁻¹ := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [ffHat_mul, mul_inv_cancel, ffHat_one]
-
-omit [FiniteDimensional (ZMod 3) V] in
 theorem ffOutFF6PE16Cl_conj_hat (fr : PFrame Q (Option (Fin 5)) ffC)
     (τ σ : Equiv.Perm (Fin 5)) (J : Finset (Fin 5)) :
     ffHat fr τ * (ffHat fr σ * fr.signChange (ffOpt J)) * (ffHat fr τ)⁻¹ =
       ffHat fr (τ * σ * τ⁻¹) * fr.signChange (ffOpt (ffAct τ J)) := by
-  have htinv := ffOutFF6PE16Cl_hat_inv fr τ
+  have htinv := ffOutFF6PN1_hat_inv fr τ
   have h1 := ffHat_conj_signChange_ffOpt fr τ J
   have h2 : fr.signChange (ffOpt J) * (ffHat fr τ)⁻¹ =
       (ffHat fr τ)⁻¹ * fr.signChange (ffOpt (ffAct τ J)) := by
@@ -110,7 +104,7 @@ theorem ffOutFF6PE16Cl_sq_fix (hQ : Q.Nondegenerate) (fr : PFrame Q (Option (Fin
   rw [fr.signChange_injective.eq_iff, ffOpt_injective.eq_iff] at heq
   exact heq.symm
 
-private theorem ffOutFF6PE16Cl_g0_fixed_even_E0 {J : Finset (Fin 5)} (hJ : Even J.card)
+public theorem ffOutFF6PE16Cl_g0_fixed_even_E0 {J : Finset (Fin 5)} (hJ : Even J.card)
     (h : ffAct ffD8g J = J) : J ∈ ffE0s := by
   revert J
   decide +kernel

@@ -6,15 +6,14 @@ public import Certificates.Certificate6007
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
+import Certificates.Kernel.KDense.Ctx6007Ctx
+import Certificates.Kernel.KDense.Ctx6007Tab
 
 public section
 
 namespace CFSG.Monster.AxisCount.Native
 
 open CFSG.Monster.B.Rep4371.Native
-
-theorem tabCheck_eq : tabCheck () = true :=
-  Certificates.certificate6007.1
 
 theorem tabCheck_parts :
     pairTab.size = 276 ∧
@@ -25,7 +24,7 @@ theorem tabCheck_parts :
     (∀ o, o < 759 → octTab[o]! < 4096 ∧ popcN 24 (wordN octTab[o]!) = 8) ∧
     evenTab.size = 64 ∧
     (∀ q, q < 64 → evenTab[q]! < 128 ∧ popcN 8 evenTab[q]! % 2 = 0) := by
-  have h := tabCheck_eq
+  have h := CertificateChecks.KernelKDense.tabCheck_ok
   simp only [tabCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   refine ⟨by simpa using h1, fun tp htp => ?_, fun i j hi hj => ?_, by simpa using h4,
@@ -48,8 +47,6 @@ theorem pairTab_spec (tp : Nat) (h : tp < 276) :
 
 theorem aIdx_spec (i j : Nat) (hi : i < 24) (hj : j < 24) :
     aIdx i j < 300 ∧ aPos (aIdx i j) = (min i j, max i j) := tabCheck_parts.2.2.1 i j hi hj
-
-theorem octTab_size : octTab.size = 759 := tabCheck_parts.2.2.2.1
 
 theorem octTab_spec (o : Nat) (h : o < 759) :
     octTab[o]! < 4096 ∧ popcN 24 (wordN octTab[o]!) = 8 := tabCheck_parts.2.2.2.2.1 o h
@@ -96,19 +93,11 @@ theorem octCheck_eq : octCheck () = true := by
     simp only [Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true, bne_iff_ne, ne_eq]
     exact ⟨ha, hb⟩
 
-theorem ctx_keys_size : (mkCtx ()).keys.size = 98280 :=
-  Certificates.certificate6007.2.2.1
-
-theorem ctx_key_spec (p : Nat) (hp : p < 98280) :
-    (mkCtx ()).keys[p]!.1 < 4096 ∧ (mkCtx ()).keys[p]!.2 < 4096 ∧
-      (mkCtx ()).find (mkCtx ()).keys[p]!.1 (mkCtx ()).keys[p]!.2 = p :=
-  Certificates.certificate6007.2.2.2 p hp
-
 theorem ctxCheck_eq : ctxCheck (mkCtx ()) = true := by
   unfold ctxCheck
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨ctx_keys_size, List.all_eq_true.2 fun p hp => ?_⟩
-  obtain ⟨h1, h2, h3⟩ := ctx_key_spec p (List.mem_range.1 hp)
+  refine ⟨CertificateChecks.KernelKDense.mkCtx_keys_size, List.all_eq_true.2 fun p hp => ?_⟩
+  obtain ⟨h1, h2, h3⟩ := CertificateChecks.KernelKDense.mkCtx_key_spec p (List.mem_range.1 hp)
   simp [h1, h2, h3]
 
 theorem latA_aIdx
@@ -130,3 +119,14 @@ theorem latA_aIdx
     ring
 
 end CFSG.Monster.AxisCount.Native
+
+end
+
+namespace CFSG.YGroups.Y443
+open CFSG.Monster
+open CFSG.Monster.AxisCount
+
+public theorem _root_.CFSG.Monster.AxisCount.aIdx_lt_300
+    (i j : Fin 24) : Native.aIdx i j < 300 := (Native.aIdx_spec i j i.2 j.2).1
+
+end CFSG.YGroups.Y443

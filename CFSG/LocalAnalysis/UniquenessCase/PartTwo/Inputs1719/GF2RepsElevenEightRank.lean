@@ -11,6 +11,7 @@ import CFSG.GroupTheory.ElemAbelianPlaneAction
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.IsIrrOnInvolution
 import CFSG.Quasithin.Background.D2RkIdxBounds
 public import CFSG.CharacterTheory.SteinbergBYFieldFour
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -78,7 +79,7 @@ theorem w4Lem11_8Rk_of_inverts
   set y : MulAut W := (x : MulAut W)⁻¹ * (t * x * t⁻¹) with hy
   have hfix2 : fixV (Subgroup.zpowers y) ⊓
       fixV (Subgroup.zpowers ((g : MulAut W) * y * (g : MulAut W)⁻¹)) = ⊥ := by
-    rw [← FixVLat.fixV_sup_eq, Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure,
+    rw [← RankThree.S4Free.Stell.fixV_sup_eq_inf, Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure,
       ← Subgroup.closure_union, ← Set.insert_eq, hgenL, hfixL]
   have hrk1 : rkIdx (fixV (Subgroup.zpowers y)) ≤ 2 * E3.mParam Y := by
     have h := CFSG.GroupTheory.rk_commV_conj_comm_le (W := W) (φ := t) (x := (x : MulAut W))
@@ -91,11 +92,11 @@ theorem w4Lem11_8Rk_of_inverts
     rcases hordy with h5 | h7
     · have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
       have hd := orderOf_two_dvd_rkIdx_fixV (p := 5) hW h25 h5
-      rw [CFSG.GroupTheory.PlaneAction.orderOf_two_zmod_five] at hd
+      rw [orderOf_two_zmod_five] at hd
       omega
     · have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
       have hd := orderOf_two_dvd_rkIdx_fixV (p := 7) hW h27 h7
-      rw [CFSG.GroupTheory.PlaneAction.orderOf_two_zmod_seven] at hd
+      rw [orderOf_two_zmod_seven] at hd
       omega
   have hrkW : rk W ≤ 24 := by
     have h1 := rkIdx_inf_le_add (fixV (Subgroup.zpowers y))

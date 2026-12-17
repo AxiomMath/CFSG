@@ -211,8 +211,8 @@ theorem rmT_permOK (h : b0OK = true) : permOK 315 (rmT ()) = true :=
 theorem κT_mul (h : b1OK = true) (x y : Q1M) :
     tblEq 315 (κT (x * y)) (compT 315 (κT x) (κT y)) = true := by
   obtain ⟨hp, -⟩ := Bool.and_eq_true_iff.mp h
-  have hx := allIn_eq_true.mp hp (q1mIdx x) (Nat.zero_le _) (q1mIdx_lt x)
-  have hy := allIn_eq_true.mp hx (q1mIdx y) (Nat.zero_le _) (q1mIdx_lt y)
+  have hx := KS.PK.mth_allIn_iff.mp hp (q1mIdx x) (Nat.zero_le _) (q1mIdx_lt x)
+  have hy := KS.PK.mth_allIn_iff.mp hx (q1mIdx y) (Nat.zero_le _) (q1mIdx_lt y)
   rw [q1mAt_q1mIdx x, q1mAt_q1mIdx y] at hy
   rw [κArr_getElem (q1mIdx x) (q1mIdx_lt x), κArr_getElem (q1mIdx y) (q1mIdx_lt y),
     κArr_getElem (q1mIdx (x * y)) (q1mIdx_lt (x * y))] at hy
@@ -222,7 +222,7 @@ theorem κT_mul (h : b1OK = true) (x y : Q1M) :
 theorem κT_ne_one (h : b1OK = true) {x : Q1M} (hx : x ≠ 1) :
     tblEq 315 (κT x) (idT 315) = false := by
   obtain ⟨-, hi⟩ := Bool.and_eq_true_iff.mp h
-  have hx' := allIn_eq_true.mp hi (q1mIdx x) (Nat.zero_le _) (q1mIdx_lt x)
+  have hx' := KS.PK.mth_allIn_iff.mp hi (q1mIdx x) (Nat.zero_le _) (q1mIdx_lt x)
   rw [κArr_getElem (q1mIdx x) (q1mIdx_lt x), q1mAt_q1mIdx x] at hx'
   have hne : decide (x = 1) = false := decide_eq_false_iff_not.mpr hx
   rw [hne, Bool.false_or] at hx'

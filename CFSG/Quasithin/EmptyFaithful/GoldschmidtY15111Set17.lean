@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.E2SeventeenCore
 public import CFSG.Quasithin.Recognition.GoldschmidtBasic
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -33,32 +34,13 @@ theorem exists_setting17 {H T M V : Subgroup G} (h : E2.Hyp28 H T M V) (hchar : 
 theorem perm_eq_one_of_sq : ∀ y : Equiv.Perm (Fin 3), y ^ 2 = 1 →
     (∀ σ : Equiv.Perm (Fin 3), (σ * y * σ⁻¹ * y) ^ 2 = 1) → y = 1 := by decide
 
-theorem perm_sq_of_pow_two_pow {y : Equiv.Perm (Fin 3)} {k : ℕ} (h : y ^ 2 ^ k = 1) :
-    y ^ 2 = 1 := by
-  have h2 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  have h3 : orderOf y ∣ 6 := by
-    have := orderOf_dvd_natCard y
-    rwa [gold_card_perm_fin_three] at this
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  have hj1 : j ≤ 1 := by
-    by_contra hcon
-    have h4 : 4 ∣ orderOf y := by
-      rw [hj]
-      exact (Nat.pow_dvd_pow 2 (by omega : 2 ≤ j))
-    have : 4 ∣ 6 := h4.trans h3
-    omega
-  have : orderOf y ∣ 2 := by
-    rw [hj]
-    exact Nat.pow_dvd_pow 2 hj1
-  exact orderOf_dvd_iff_pow_eq_one.mp this
-
 theorem sq_eq_one_of_mem_pCoreOf {Y : Subgroup G} (φ : ↥Y →* Equiv.Perm (Fin 3)) {x : G}
     (hx : x ∈ pCoreOf 2 Y) : φ ⟨x, pCoreOf_le 2 Y hx⟩ ^ 2 = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := (pCoreOf_isPGroup 2 Y) ⟨x, hx⟩
   have hk' : (⟨x, pCoreOf_le 2 Y hx⟩ : ↥Y) ^ 2 ^ k = 1 :=
     Subtype.ext (by simpa using congrArg Subtype.val hk)
-  exact perm_sq_of_pow_two_pow (by rw [← map_pow, hk', map_one])
+  exact perm3_sq_of_two_pow (by rw [← map_pow, hk', map_one])
 
 theorem map_eq_one_of_mem_pCoreOf {Y : Subgroup G} (φ : ↥Y →* Equiv.Perm (Fin 3))
     (hφs : Function.Surjective φ) {x : G} (hx : x ∈ pCoreOf 2 Y) :

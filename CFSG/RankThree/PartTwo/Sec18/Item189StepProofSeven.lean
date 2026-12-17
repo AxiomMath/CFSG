@@ -5,6 +5,11 @@ public import CFSG.SignalizerFunctorTheorem.MinimalAction.Baer
 public import CFSG.SignalizerFunctorTheorem.MinimalAction.AbelianCase
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ComplementConjugacy
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.MinimalInvariantCommutator
+import CFSG.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,11 +22,6 @@ open CFSG.SignalizerFunctorTheorem.MinimalAction
 section Seven
 
 variable {Y : Type*} [Group Y]
-
-theorem commute_of_mem_zpowers189 {a g y : Y} (hg : a * g = g * a)
-    (hy : y ∈ Subgroup.zpowers a) : y * g = g * y := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact (Commute.zpow_left hg k).eq
 
 @[expose] def abelianizationEnd189 (P : Subgroup Y) :
     MulAut P →* AddMonoid.End (Additive (Group.Abelianization P)) where
@@ -154,7 +154,7 @@ theorem commutator_eq_self (h : MinimalSeven189 P x) : ⁅P, Subgroup.zpowers x�
 omit [Finite Y] in
 theorem mem_normalizer_commutator (h : MinimalSeven189 P x) :
     x ∈ Subgroup.normalizer ((⁅P, P⁆ : Subgroup Y) : Set Y) :=
-  CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer (Subgroup.zpowers x) P P
+  normalizes_commutator_pair (Subgroup.zpowers x) P P
     h.zpowers_le_normalizer h.zpowers_le_normalizer (Subgroup.mem_zpowers x)
 
 theorem commute_of_mem_commutator (h : MinimalSeven189 P x) {g : Y} (hg : g ∈ ⁅P, P⁆) :
@@ -163,7 +163,7 @@ theorem commute_of_mem_commutator (h : MinimalSeven189 P x) {g : Y} (hg : g ∈ 
 
 theorem commutator_commutator_eq_bot (h : MinimalSeven189 P x) : ⁅⁅P, P⁆, P⁆ = ⊥ := by
   have hPP' : P ≤ Subgroup.normalizer ((⁅P, P⁆ : Subgroup Y) : Set Y) :=
-    CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer P P P Subgroup.le_normalizer
+    normalizes_commutator_pair P P P Subgroup.le_normalizer
       Subgroup.le_normalizer
   have hP'A : ⁅⁅P, P⁆, Subgroup.zpowers x⁆ = ⊥ :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mpr fun g hg =>
@@ -235,7 +235,7 @@ theorem sq_mem_commutator (h : MinimalSeven189 P x) {g : Y} (hg : g ∈ P) : g ^
     (hR z).mpr ⟨Subgroup.commutator_le_of_le le_rfl le_rfl hz, pow_mem hz 2⟩
   rcases h.eq_commutator_or_eq hPR (fun y hy => ((hR y).mp hy).1) hxR with hRe | hRe
   · exfalso
-    obtain ⟨g₀, hg₀, hg₀'⟩ := IsConcreteLE.exists_of_lt h.commutator_lt
+    obtain ⟨g₀, hg₀, hg₀'⟩ := exists_mem_notMem_of_lt h.commutator_lt
     have key : ∀ y ∈ P, y ^ 2 ∈ ⁅P, P⁆ → y ∈ ⁅P, P⁆ := fun y hy hy2 => by
       have hyR : y ∈ R := (hR y).mpr ⟨hy, hy2⟩
       rwa [hRe] at hyR
@@ -264,9 +264,6 @@ variable {H : Type*} [Group H]
 theorem of_eq_one_iff189 (g : H) : Group.Abelianization.of g = 1 ↔ g ∈ commutator H := by
   rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker]
 
-theorem of_surjective189 (v : Group.Abelianization H) : ∃ g : H, Group.Abelianization.of g = v :=
-  QuotientGroup.induction_on v fun g => ⟨g, rfl⟩
-
 @[expose] noncomputable def tau189 (σ : MulAut H) (k : ℕ) :
     Group.Abelianization H →* Group.Abelianization H :=
   Group.Abelianization.map (σ ^ k).toMonoidHom
@@ -282,11 +279,11 @@ theorem tau189_of (k : ℕ) (g : H) :
 
 theorem tau189_tau189 (k l : ℕ) (v : Group.Abelianization H) :
     tau189 σ k (tau189 σ l v) = tau189 σ (k + l) v := by
-  obtain ⟨g, rfl⟩ := of_surjective189 v
+  obtain ⟨g, rfl⟩ := exists_abelianizationOf_eq v
   rw [tau189_of, tau189_of, tau189_of, pow_add, MulAut.mul_apply]
 
 theorem tau189_seven (hσ7 : σ ^ 7 = 1) (v : Group.Abelianization H) : tau189 σ 7 v = v := by
-  obtain ⟨g, rfl⟩ := of_surjective189 v
+  obtain ⟨g, rfl⟩ := exists_abelianizationOf_eq v
   rw [tau189_of, hσ7, MulAut.one_apply]
 
 theorem pbar189_of (g : H) :
@@ -311,14 +308,14 @@ theorem mem_center_of_mem_commutator189 (hcen : ∀ a b : H, ⁅a, b⁆ ∈ Subg
 
 theorem mul_self_eq_one189 (hsq : ∀ g : H, g ^ 2 ∈ commutator H) (v : Group.Abelianization H) :
     v * v = 1 := by
-  obtain ⟨g, rfl⟩ := of_surjective189 v
+  obtain ⟨g, rfl⟩ := exists_abelianizationOf_eq v
   rw [← map_mul, ← sq, of_eq_one_iff189]
   exact hsq g
 
 theorem eq_one_of_tau189_eq [Finite H] (hH : IsPGroup 2 H) (hσ7 : σ ^ 7 = 1)
     (hσc : ∀ c ∈ commutator H, σ c = c) (hfix : ∀ g : H, σ g = g → g ∈ commutator H)
     {v : Group.Abelianization H} (hv : tau189 σ 1 v = v) : v = 1 := by
-  obtain ⟨g, rfl⟩ := of_surjective189 v
+  obtain ⟨g, rfl⟩ := exists_abelianizationOf_eq v
   rw [tau189_of, pow_one] at hv
   set c := g⁻¹ * σ g with hcdef
   have hc : c ∈ commutator H := by
@@ -408,10 +405,10 @@ theorem commutator_eq_one_of_pbar189 (hσ7 : σ ^ 7 = 1)
   have he : (σ ^ 3) u * (σ ^ 1) u * u ∈ commutator H := by
     rw [← of_eq_one_iff189, ← pbar189_of]
     exact hu
-  have hzy := Baer.commutator_eq_one_of_mem_center_left
+  have hzy := commutatorElement_eq_one_of_mem_center_left
     (mem_center_of_mem_commutator189 hcen he) w
-  rw [Baer.commutator_mul_left hcen, Baer.commutator_mul_left hcen, hshift 3 (by norm_num),
-    hshift 1 (by norm_num), ← Baer.commutator_mul_right hcen, ← Baer.commutator_mul_right hcen]
+  rw [cm_left hcen, cm_left hcen, hshift 3 (by norm_num),
+    hshift 1 (by norm_num), ← cm_right hcen, ← cm_right hcen]
     at hzy
   norm_num only at hzy
   set y := (σ ^ 4) w * (σ ^ 6) w * w with hy
@@ -422,8 +419,8 @@ theorem commutator_eq_one_of_pbar189 (hσ7 : σ ^ 7 = 1)
   have hc : c ∈ commutator H := by
     rw [← of_eq_one_iff189, hcdef, map_mul, map_inv, hwy, inv_mul_cancel]
   have hyc : y = (σ ^ 1) w * c := by rw [hcdef]; group
-  rw [hyc, Baer.commutator_mul_right hcen,
-    Baer.commutator_eq_one_of_mem_center_right (mem_center_of_mem_commutator189 hcen hc),
+  rw [hyc, cm_right hcen,
+    StandardType.commutatorElement_center_right (mem_center_of_mem_commutator189 hcen hc),
     mul_one, pow_one] at hzy
   exact hzy
 
@@ -464,7 +461,7 @@ theorem ker_pbar_trivial_or189 [Finite H] (hσ7 : σ ^ 7 = 1)
   · left
     push Not at hW
     intro v hv
-    obtain ⟨g, rfl⟩ := of_surjective189 v
+    obtain ⟨g, rfl⟩ := exists_abelianizationOf_eq v
     exact (of_eq_one_iff189 g).mpr (hfix g (hW g (mem_wSub189.mpr hv)))
 
 theorem pbar189_inv (hσ7 : σ ^ 7 = 1) (v : Group.Abelianization H) :
@@ -529,15 +526,6 @@ namespace MinimalSeven189
 
 variable {Q : Subgroup Y} {x : Y}
 
-omit [Finite Y] in
-theorem mem_commutator_iff (g : Q) : g ∈ commutator Q ↔ (g : Y) ∈ ⁅Q, Q⁆ := by
-  rw [← Subgroup.map_subtype_commutator]
-  constructor
-  · intro hg
-    exact ⟨g, hg, rfl⟩
-  · rintro ⟨g', hg', hgg'⟩
-    rwa [← Subtype.ext hgg']
-
 theorem commutator_eq_bot (h : MinimalSeven189 Q x) : ⁅Q, Q⁆ = ⊥ := by
   set σ : MulAut Q := Q.normalizerMonoidHom ⟨x, h.normalizes⟩ with hσdef
   have hσk : ∀ (k : ℕ) (g : Q), (((σ ^ k) g : Q) : Y) = x ^ k * g * (x ^ k)⁻¹ := by
@@ -557,18 +545,18 @@ theorem commutator_eq_bot (h : MinimalSeven189 Q x) : ⁅Q, Q⁆ = ⊥ := by
     intro g
     apply Subtype.ext
     have hab : ((⁅a, b⁆ : Q) : Y) ∈ ⁅Q, Q⁆ := by
-      rw [← mem_commutator_iff, commutator_def]
+      rw [← mem_commutator_top_iff, commutator_def]
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
     exact (h.commutator_central hab g.2).symm
   have hσc : ∀ c ∈ commutator Q, σ c = c := by
     intro c hc
     apply Subtype.ext
-    rw [hσ, h.commute_of_mem_commutator ((mem_commutator_iff c).mp hc), mul_inv_cancel_right]
+    rw [hσ, h.commute_of_mem_commutator ((mem_commutator_top_iff c).mp hc), mul_inv_cancel_right]
   have hsq : ∀ g : Q, g ^ 2 ∈ commutator Q := fun g =>
-    (mem_commutator_iff _).mpr (by simpa using h.sq_mem_commutator g.2)
+    (mem_commutator_top_iff _).mpr (by simpa using h.sq_mem_commutator g.2)
   have hfix : ∀ g : Q, σ g = g → g ∈ commutator Q := by
     intro g hg
-    refine (mem_commutator_iff g).mpr (h.mem_commutator_of_commute g.2 ?_)
+    refine (mem_commutator_top_iff g).mpr (h.mem_commutator_of_commute g.2 ?_)
     have := congrArg Subtype.val hg
     rw [hσ] at this
     calc x * g = x * g * x⁻¹ * x := by group

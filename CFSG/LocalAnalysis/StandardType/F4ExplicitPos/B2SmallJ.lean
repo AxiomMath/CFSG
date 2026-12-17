@@ -12,7 +12,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKCover
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKQuot
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Listed
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C31Steps
 public import CFSG.Quasithin.Background.GoldschmidtS146RArith2

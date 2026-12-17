@@ -13,7 +13,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148SGood
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
 public import Certificates.Certificate8057
 public import Certificates.Certificate8058
-public import Certificates.Certificate8059
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -112,9 +112,6 @@ open CFSG.Sporadic.HNSchreier
 
 instance finite_JH : Finite ↥JH := Finite.of_equiv _ hnEquivJ.toEquiv
 
-theorem hn_three_class : ∀ x : JH, orderOf x = 3 ↔ IsConj (sJ 0) x ∨ IsConj (sJ 2) x :=
-  ctuc_hn_intrinsic_three_class_and_alternating_localization.1
-
 theorem card_L1J_eq : Nat.card ↥L1J = 181440 := by
   rw [Subgroup.card_map_of_injective iotaA_injective, card_alt3]
 
@@ -158,10 +155,10 @@ theorem good425_hn_s1 : Good425 (CJ (sJ 0)) := by
   · have hKeq : K = L1J := le_antisymm hKL (Subgroup.subgroupOf_eq_top.mp htop)
     subst hKeq
     have hz : Subgroup.center ↥L1J = ⊥ :=
-      CFSG.RankThree.PartTwo.Sec4.RonanK429H.center_eq_bot_of_simple_nonab
+      center_eq_bot_of_nonabelian
         (exists_noncomm_of_perfect (K := L1J))
     have hθ : aschbacherSolvableCore 3 ↥L1J = ⊥ :=
-      le_bot_iff.mp ((aschbacherSolvableCore_le_center hKq).trans hz.le)
+      le_bot_iff.mp ((Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hKq).trans hz.le)
     have hcard : Nat.card (↥L1J ⧸ aschbacherSolvableCore 3 ↥L1J) = 181440 := by
       rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hθ).trans
         QuotientGroup.quotientBot).toEquiv, card_L1J_eq]
@@ -173,11 +170,11 @@ theorem good425_hn_s1 : Good425 (CJ (sJ 0)) := by
 theorem good425_hn_s3 : Good425 (CJ (sJ 2)) :=
   good425_of_pConstrained
     (CFSG.HardMathSupport.Dickson.I271.pConstrainedShape_of_hn3bRChecks
-      CFSG.HardMathSupport.Dickson.I271.hn3bR_checks)
+      CertificateChecks.KernelSporSch.HN17380.facts17380)
 
 theorem good425_hnJ (x : JH) (hx : orderOf x = 3) :
     Good425 (Subgroup.centralizer ({x} : Set JH)) := by
-  rcases (hn_three_class x).1 hx with h | h
+  rcases (CFSG.Sporadic.HNSchreier.order_three_classes x).1 hx with h | h
   · exact Good425.of_isConj h good425_hn_s1
   · exact Good425.of_isConj h good425_hn_s3
 
@@ -216,11 +213,11 @@ theorem pConstrained_thU :
       (Subgroup.centralizer ({thU} : Set ↥J)) := by
   refine CFSG.HardMathSupport.Dickson.I271.pConstrainedShape_of_map_injective J.subtype
     J.subtype_injective ?_
-  rw [CFSG.HardMathSupport.Dickson.I271.map_centralizer_subtype']
+  rw [map_centralizer_subtype']
   obtain ⟨R, hle, hnorm, hcard, hcent⟩ := CFSG.HardMathSupport.Dickson.I271.th_caseU_spec
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   exact CFSG.HardMathSupport.Dickson.I271.pConstrainedShape_of_normal_pgroup hle
-    (CFSG.HardMathSupport.Dickson.I271.normal_subgroupOf_of_conj hnorm)
+    (normal_subgroupOf_of_conj hnorm)
     (IsPGroup.of_card (n := 5) hcard) hcent
 
 theorem good425_thU : Good425 (Subgroup.centralizer ({thU} : Set ↥J)) :=
@@ -269,7 +266,7 @@ theorem good425_thS : Good425 (Subgroup.centralizer ({thS} : Set ↥J)) := by
 theorem good425_thJ (x : ↥J) (hx : orderOf x = 3) :
     Good425 (Subgroup.centralizer ({x} : Set ↥J)) := by
   obtain ⟨k, c, hc, e, he, rfl⟩ := th_census x hx
-  obtain ⟨hs3, hz3, hu3⟩ := CFSG.RankThree.PartTwo.Sec4.RonanK429H.th_reps_pow_three
+  obtain ⟨hs3, hz3, hu3⟩ := HardMathSupport.Dickson.I271.th_orders
   have hg : Good425 (Subgroup.centralizer ({c} : Set ↥J)) ∧ c ^ 3 = 1 := by
     rcases hc with rfl | rfl | rfl
     · exact ⟨good425_thS, hs3⟩

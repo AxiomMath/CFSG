@@ -24,14 +24,14 @@ theorem ggA6_isComponentOf_subgroupOf_top {G : Type} [Group G] {C J : Subgroup G
   have h0 : CFSG.Open.IsComponentOf (J.subgroupOf C) (⊤ : Subgroup ↥C) := by
     refine ⟨le_top, ?_, ?_⟩
     · exact CFSG.Open.IsSubnormal.top_iff.mpr (IsSubnormal.subgroupOf hJ.2.1)
-    · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    · exact Open.IsQuasisimple.of_mulEquiv
         (Subgroup.subgroupOfEquivOfLe hJ.1) hJ.2.2
   exact CFSG.Assembly.isComponentOf_iff_open.2 h0
 
 theorem isComponentOf_of_isCoreFamily {G : Type} [Group G] {C : Subgroup G}
     {β : Type} {S : β → Subgroup G} (hS : LayerCores.IsCoreFamily C S) (c : β) :
     IsComponentOf (S c) C := by
-  refine ⟨hS.1 c, ?_, (TableBSymp.isQuasisimple_iff (S c)).mpr (hS.2.2.1 c)⟩
+  refine ⟨hS.1 c, ?_, (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native (S c)).mpr (hS.2.2.1 c)⟩
   refine IsSubnormal.step (hS.1 c) ?_ (IsSubnormal.refl C)
   constructor
   intro x hx g
@@ -46,8 +46,8 @@ theorem GGA6CharTwoLie_of_isCoreFamily {G : Type} [Group G] [Finite G]
   classical
   have hS1 : LayerCores.IsCoreFamily C S := hS
   obtain ⟨hSC, hSn, hSq, ⟨k, hk⟩, _hZ⟩ := hS
-  have hJq : CFSG.IsQuasisimple J := (TableBSymp.isQuasisimple_iff J).mp hJ.2.2
-  have hJperf : ⁅J, J⁆ = J := LayerFacts.ggCommutator_eq_of_isQuasisimple hJq
+  have hJq : CFSG.IsQuasisimple J := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native J).mp hJ.2.2
+  have hJperf : ⁅J, J⁆ = J := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hJq
   have hJle : J ≤ sSup (Set.range S) := by
     calc J = LayerFacts.ggDer J k := (LayerFacts.ggDer_of_perfect hJperf k).symm
       _ ≤ LayerFacts.ggDer C k := LayerFacts.ggDer_mono hJ.1 k

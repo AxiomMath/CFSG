@@ -27,7 +27,7 @@ theorem pCoreOf_subgroupOf {G : Type u} [Group G] (prime : ℕ)
     (smaller larger : Subgroup G) (hle : smaller ≤ larger) :
     (pCoreOf prime smaller).subgroupOf larger = pCoreOf prime (smaller.subgroupOf larger) := by
   apply Subgroup.map_injective larger.subtype_injective
-  rw [Subgroup.map_subgroupOf_eq_of_le ((pCoreOf_le prime smaller).trans hle)]
+  rw [Subgroup.map_subgroupOf_eq_of_le ((RankThreeCoreUniqueness.Helpers.pCoreOf_le prime smaller).trans hle)]
   unfold pCoreOf
   rw [Subgroup.map_map]
   have hcomposition : larger.subtype.comp (smaller.subgroupOf larger).subtype =
@@ -47,14 +47,10 @@ theorem pCoreOf_le_pCoreOf_of_normal {G : Type u} [Group G] (prime : ℕ)
     (smaller larger : Subgroup G) (hle : smaller ≤ larger)
     (hnormal : (smaller.subgroupOf larger).Normal) :
     pCoreOf prime smaller ≤ pCoreOf prime larger := by
-  exact normal_pSubgroup_le_pCoreOf prime (pCoreOf prime smaller) larger
-    ((pCoreOf_le prime smaller).trans hle)
+  exact RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf prime (pCoreOf prime smaller) larger
+    ((RankThreeCoreUniqueness.Helpers.pCoreOf_le prime smaller).trans hle)
     (pCoreOf_normal_subgroupOf prime smaller larger hle hnormal)
     (pCoreOf_isPGroup prime smaller)
-
-theorem subnormal_le {G : Type u} [Group G] {smaller larger : Subgroup G}
-    (hsubnormal : IsSubnormal smaller larger) : smaller ≤ larger :=
-  hsubnormal.le
 
 theorem pCoreOf_le_pCoreOf_of_subnormal {G : Type u} [Group G] (prime : ℕ)
     {smaller larger : Subgroup G} (hsubnormal : IsSubnormal smaller larger) :
@@ -70,7 +66,7 @@ theorem subnormal_pSubgroup_le_pCoreOf {G : Type u} [Group G] (prime : ℕ)
   have hself : (smaller.subgroupOf smaller).Normal := by
     rw [Subgroup.subgroupOf_self]
     infer_instance
-  exact (normal_pSubgroup_le_pCoreOf prime smaller smaller le_rfl hself hpgroup).trans
+  exact (RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf prime smaller smaller le_rfl hself hpgroup).trans
     (pCoreOf_le_pCoreOf_of_subnormal prime hsubnormal)
 
 theorem charTwoType_subnormal_local_odd_subgroup_eq_bot {G : Type u} [Group G]

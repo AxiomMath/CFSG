@@ -7,6 +7,8 @@ public import CFSG.Quasithin.H13.A5S136ModL34
 public import CFSG.Quasithin.Background.S1567Y
 public import CFSG.Quasithin.EmptyFaithful.S153EB6E
 public import CFSG.Quasithin.Vol2.Ch9Prop927
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -18,30 +20,11 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace L34
 
-theorem mem_normalizer_of_forall {A : Subgroup G} {c : G} (h : ∀ v ∈ A, c * v * c⁻¹ ∈ A) :
-    c ∈ Subgroup.normalizer (A : Set G) := by
-  have hle : A.map (MulAut.conj c).toMonoidHom ≤ A := by
-    rintro _ ⟨v, hv, rfl⟩
-    exact h v hv
-  have hcard : Nat.card ↥(A.map (MulAut.conj c).toMonoidHom) = Nat.card A :=
-    Subgroup.card_map_of_injective (MulAut.conj c).injective
-  have heq : A.map (MulAut.conj c).toMonoidHom = A := Subgroup.eq_of_le_of_card_ge hle hcard.ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  have : x = y := by
-    have h1 : c * y * c⁻¹ = c * x * c⁻¹ := hyx
-    exact (mul_left_cancel (mul_right_cancel h1)).symm
-  rw [this]
-  exact hy
-
 theorem eq_of_mem_cComp_sup {H K K' T : Subgroup G} (hKc : K ∈ cComp H) (hK'c : K' ∈ cComp H)
     (hHK : H = K ⊔ T) (hTK : T ≤ Subgroup.normalizer (K : Set G)) (hT : IsPGroup 2 T) :
     K' = K := by
   have hperf : Group.IsPerfect ↥K' := Subgroup.isPerfect_iff.mpr (perfect_of_mem_cComp hK'c)
-  have h1 : K' ≤ oTwoUpper H := perfect_le_oTwoUpper (le_of_mem_cComp hK'c) hperf
+  have h1 : K' ≤ oTwoUpper H := B1Red.perfect_le_oTwoUpper' (le_of_mem_cComp hK'c) hperf
   rw [hHK] at h1
   have hle : K' ≤ K := h1.trans (S1567.oTwoUpper_sup_le hTK hT)
   by_contra hne
@@ -54,7 +37,7 @@ theorem not_isBenderOf_of_psl34 {X : Type} [Group X] {n : ℕ} (hB : E2.IsBender
   obtain ⟨hn, h | h | h⟩ := hB
   · have h1 := S146zX.card_isPSL_two_even h
     rw [hc, show (2 ^ n) ^ 2 = 4 ^ n by rw [← pow_mul, mul_comm, pow_mul]; norm_num] at h1
-    exact A5.psl22_ne_20160 n h1.symm
+    exact two_pow_mul_ne_20160 n h1.symm
   · exact S146zX.not_three_dvd_card_isSz h (by rw [hc]; norm_num)
   · have h1 := Vol2.Ch11.SecB.card_isPSU3 h
     have h2 := Vol2.Ch11.SecB.lt_ordTwistedA_two hn
@@ -136,7 +119,7 @@ theorem isDiagramNontrivial_of_l34 (hE22 : E2.E22StatementC) (h331 : Stmt3_3_1)
       ((E2.star X H (T ⊓ K) : Subgroup (E2.StarQuot X H)) : Set (E2.StarQuot X H)) →
       m ∈ Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) := by
     intro m hm hmH hmN
-    refine L34.mem_normalizer_of_forall fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have hxH : x ∈ H := hTH hx.1
     have hmx : m * x * m⁻¹ ∈ K := K.mul_mem (K.mul_mem hm hx.2) (K.inv_mem hm)
     refine hTKpre _ hmx (H.mul_mem (H.mul_mem hmH hxH) (H.inv_mem hmH)) ?_

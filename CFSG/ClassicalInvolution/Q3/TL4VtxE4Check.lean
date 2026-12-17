@@ -60,7 +60,7 @@ theorem conjSub_eq_of_norms {L : List (Equiv.Perm (Fin n))} {i j : Equiv.Perm (F
     rcases hy with rfl | rfl
     · exact (hiff _).mpr hn.1
     · exact (hiff _).mpr hn.2
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [Vtx.natCard_conjSub])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [NDB.NDBG.card_conjSub])
 
 theorem norms_of_conjSub_eq {L : List (Equiv.Perm (Fin n))} {i j : Equiv.Perm (Fin n)}
     (hiff : ∀ x, x ∈ Subgroup.closure ({i, j} : Set _) ↔ x ∈ L) {h : Equiv.Perm (Fin n)}

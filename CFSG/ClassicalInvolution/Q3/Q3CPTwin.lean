@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Uniform.UFacade
 public import CFSG.ClassicalInvolution.Balance.GoodDataBasic
 public import CFSG.ClassicalInvolution.Q3.Q3TEdge
 public import CFSG.ClassicalInvolution.Q3.Q3YAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -96,8 +97,8 @@ theorem false_of_twin_pair {Ω : Set (Subgroup G)} (hB : ¬ BootData3 Ω) {K₁ 
   classical
   set R : Subgroup G := Subgroup.centralizer (J : Set G) ⊓ Subgroup.centralizer ({w} : Set G)
     with hR
-  have hK₁w : K₁ ≤ Subgroup.centralizer ({w} : Set G) := isSubnormal_le hK₁.subnormal
-  have hK₂w : K₂ ≤ Subgroup.centralizer ({w} : Set G) := isSubnormal_le hK₂.subnormal
+  have hK₁w : K₁ ≤ Subgroup.centralizer ({w} : Set G) := IsSubnormal.le hK₁.subnormal
+  have hK₂w : K₂ ≤ Subgroup.centralizer ({w} : Set G) := IsSubnormal.le hK₂.subnormal
   have hK₁R : K₁ ≤ R := fun x hx =>
     ⟨Subgroup.mem_centralizer_iff.mpr fun j hj => hJ₁ j hj x hx, hK₁w hx⟩
   have hK₂R : K₂ ≤ R := fun x hx =>
@@ -181,7 +182,7 @@ theorem false_of_twin_pair {Ω : Set (Subgroup G)} (hB : ¬ BootData3 Ω) {K₁ 
     intro h
     have h1 := (mk_comm_eq_iff hx₁R hy₁R).mp h
     rw [hxy] at h1
-    exact hK₁.ne_one (eq_one_of_mem_of_odd_of_sq (Balance.odd_card_oddCoreIn R) h1 hw2)
+    exact hK₁.ne_one (QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (Balance.odd_card_oddCoreIn R) h1 hw2)
   have hab : ρ ⟨x₁, hx₁R⟩ * ρ ⟨x₂, hx₂R⟩ = ρ ⟨x₂, hx₂R⟩ * ρ ⟨x₁, hx₁R⟩ :=
     (mk_comm_eq_iff hx₁R hx₂R).mpr (hQR (Subgroup.commutator_mem_commutator hx₁ hx₂))
   have ha'b : ρ ⟨y₁, hy₁R⟩ * ρ ⟨x₂, hx₂R⟩ = ρ ⟨x₂, hx₂R⟩ * ρ ⟨y₁, hy₁R⟩ :=

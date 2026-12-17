@@ -84,3 +84,45 @@ structure A7Frame (D H V : Subgroup G) (ι : ↥H →* Perm (Fin 7)) : Prop wher
     3 ∣ Nat.card (V ⊔ V.map (MulAut.conj n).toMonoidHom : Subgroup G)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+open Equiv
+variable {G : Type} [Group G] [Finite G] {D : Subgroup G} {H : Subgroup G} {V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
+
+omit [Finite G] in
+public theorem a7b_K_le (hF : A7Frame D H V ι) : a7K H ≤ a7I H ι := by
+  rintro _ ⟨k, hk, rfl⟩
+  have hk' : k ∈ ι.ker := hF.ker_eq ▸ hk
+  exact mem_a7I_iff.2 ⟨k, (MonoidHom.mem_ker.1 hk').symm ▸ one_mem _, rfl⟩
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem a7n_le_normalizer_a7K (H : Subgroup G) : H ≤ normalizer (a7K H : Set G) := by
+  have h := Subgroup.le_normalizer_map (H := primeComplementCore (G := H) 3) H.subtype
+  rwa [normalizer_eq_top_iff.mpr inferInstance, ← MonoidHom.range_eq_map, range_subtype] at h
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+open Equiv
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem a7r_map_eq_one_iff {D H V : Subgroup G} {ι : ↥H →* Perm (Fin 7)}
+    (hF : A7Frame D H V ι) (h : ↥H) : ι h = 1 ↔ (h : G) ∈ a7K H := by
+  rw [← MonoidHom.mem_ker, hF.ker_eq]
+  exact (Subgroup.mem_map_iff_mem H.subtype_injective).symm
+
+end CFSG.LocalAnalysis.RankThreeTheoremC

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G47CoordDefs
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,7 +56,7 @@ theorem s16c1_G47_coord_elem {U N : Subgroup G} (hNU : N ≤ U)
     have h16 : Nat.card Q = 16 := by omega
     rw [h16]
     norm_num
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary
     (p := 2) (W := Q) hQcomm hQpow (n := 4) hQcard
   let κ : G → (Fin 4 → ZMod 2) := fun g =>
     if h : g ∈ U then (e ((⟨g, h⟩ : ↥U) : Q)).toAdd else 0

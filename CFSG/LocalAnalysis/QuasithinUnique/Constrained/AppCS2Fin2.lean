@@ -22,12 +22,6 @@ theorem sig0_conj01 : sig0 * swap 0 1 * sig0⁻¹ = swap 2 3 := by decide +kerne
 
 theorem sig0_conj23 : sig0 * swap 2 3 * sig0⁻¹ = swap 0 1 := by decide +kernel
 
-theorem swap23_ne_one : swap (2 : Fin 5) 3 ≠ 1 := by decide +kernel
-
-theorem swap01_ne_one : swap (0 : Fin 5) 1 ≠ 1 := by decide +kernel
-
 theorem swap23_ne_swap01 : swap (2 : Fin 5) 3 ≠ swap 0 1 := by decide +kernel
-
-theorem swap01_ne_swap23 : swap (0 : Fin 5) 1 ≠ swap 2 3 := by decide +kernel
 
 end CFSG.QuasithinUnique.AppCS2

@@ -91,7 +91,7 @@ theorem isSumOfNaturalModulesVia_two_of_ext
   obtain ⟨hLU, -, βU, hβUs, hβUk, hβUeq⟩ := hU
   obtain ⟨hLV, hUV, βV, hβVs, hβVk, hβVeq⟩ := hVU
   have hF' : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hF]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hF'
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF'
   let _ : CommGroup ↥V :=
     { (inferInstance : Group ↥V) with
       mul_comm := fun a b => Subtype.ext (hVc a a.2 b b.2) }

@@ -18,7 +18,6 @@ open CFSG.EvenSporadicStandard.HNRecog
 theorem kHA : headM [y0Word, vWord] 2 7920 MR1.G MR1.GI MR1I MR1.T MR1.PL MR1.cnt = true := by
   quickRfl
 theorem kYP : allN 12 (fun k => Nat.beq (MYP k) (ppK (WK y0Word) k)) = true := by quickRfl
-theorem kG : allN 7 (fun j => Nat.beq (pc (WK [j + 1]) (WK [j + 1])) idK) = true := by quickRfl
 theorem kVW : Nat.beq (WK vWordYI) (WK vWord) = true := by quickRfl
 
 @[expose] def invWs : List (List Nat) := [y0Word, vWord, n1Word, ck2Word, ck3Word, ck4Word, cBWord]

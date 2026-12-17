@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitAutL34Scan
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -33,13 +34,6 @@ theorem exists_conj_mem_of_card {M : Type*} [Group M] [Finite M] {H P X : Subgro
     simpa [MulAut.smul_def, MulAut.conj_apply] using this
   rw [← hval]
   simpa [mul_assoc] using hp'
-
-theorem factorization_241920 : (241920 : ℕ).factorization 2 = 8 := by
-  have h : (241920 : ℕ) = 2 ^ 8 * 945 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 945)]
-  simp
 
 theorem le_sixteen_of_lt {G : Type*} [Group G] [Finite G] (hG : IsPGroup 2 G)
     (h : Nat.card G < 32) : Nat.card G ≤ 16 := by
@@ -85,8 +79,8 @@ theorem mem_normalizer_of_involution {r : Equiv.Perm (Fin 42)} (hr : r * r = 1)
   rwa [show r * (r * t * r) * r = (r * r) * t * (r * r) by group, hr, one_mul, mul_one] at this
 
 theorem TR_le_normalizer : TR ≤ normalizer (T0 : Set (Equiv.Perm (Fin 42))) := by
-  have h2 := mem_normalizer_of_involution r₂_mul_self' fun t ht => r₂_conj_mem ht
-  have h3 := mem_normalizer_of_involution r₃_mul_self' fun t ht => r₃_conj_mem ht
+  have h2 := mem_normalizer_of_involution GrSLit.L34Facts.r₂_mul_self fun t ht => r₂_conj_mem ht
+  have h3 := mem_normalizer_of_involution GrSLit.L34Facts.r₃_mul_self fun t ht => r₃_conj_mem ht
   rw [TR, closure_le]
   rintro x (hx | hx)
   · exact le_normalizer (subset_closure hx)
@@ -152,7 +146,7 @@ theorem exists_std {X : Subgroup (Equiv.Perm (Fin 42))}
     have := congrArg Subtype.val h
     simpa [f] using this)
   have hb : Function.Bijective f :=
-    hf.bijective_of_nat_card_le (by rw [hXS, card_T0'])
+    hf.bijective_of_nat_card_le (by rw [hXS, CFSG.ComponentClassification.GrSLit.L34Facts.card_T0])
   intro t ht
   obtain ⟨x, hx⟩ := hb.2 ⟨t, ht⟩
   exact ⟨x, x.2, congrArg Subtype.val hx⟩

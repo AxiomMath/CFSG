@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma55
 public import CFSG.RankThree.GroupTheory.ComponentCubeObstruction
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,11 +17,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.NG915
 open Subgroup
 
 variable {Z : Type*} [Group Z]
-
-theorem map_conj_inv_eq {B C : Subgroup Z} {a : Z} (h : B.map (MulAut.conj a).toMonoidHom = C) :
-    C.map (MulAut.conj a⁻¹).toMonoidHom = B := by
-  rw [← h]
-  exact CFSG.RankThree.map_conj_inv_map_conj B a
 
 section FixSwap
 
@@ -153,7 +150,7 @@ theorem centralizer_sup_eq_bot [Finite Z] {L1b L2b Tb : Subgroup Z} [(L1b ⊔ L2
       intro l
       apply Subtype.ext
       simp only [Subgroup.coe_mul]
-      have h1 := hab l (mem_sup_left l.2)
+      have h1 := hab l (Subgroup.mem_sup_left l.2)
       have h2 := hcm l l.2 b hb
       calc (l : Z) * a = l * (a * b) * b⁻¹ := by group
         _ = a * b * l * b⁻¹ := by rw [h1]
@@ -168,7 +165,7 @@ theorem centralizer_sup_eq_bot [Finite Z] {L1b L2b Tb : Subgroup Z} [(L1b ⊔ L2
       intro m
       apply Subtype.ext
       simp only [Subgroup.coe_mul]
-      have h1 := hab m (mem_sup_right m.2)
+      have h1 := hab m (Subgroup.mem_sup_right m.2)
       have h2 := hcm a ha m m.2
       calc (m : Z) * b = a⁻¹ * (a * m) * b := by group
         _ = a⁻¹ * (m * a) * b := by rw [h2]
@@ -202,8 +199,8 @@ theorem centralizer_sup_eq_bot_of_isL3 {Y : Type} [Group Y] [Finite Y] {L1b L2b 
     rw [hconj]
     exact (L1b.equivMapOfInjective _ (MulAut.conj t₀).injective).symm.isSimpleGroup
   exact centralizer_sup_eq_bot hcomm
-    (CFSG.ComponentClassification.GSThmB.center_eq_bot_of_isSimpleGroup_of_isQuasisimple hcomp.1)
-    (CFSG.ComponentClassification.GSThmB.center_eq_bot_of_isSimpleGroup_of_isQuasisimple
+    (Quasithin.SmithD37.center_eq_bot_b hcomp.1)
+    (Quasithin.SmithD37.center_eq_bot_b
       hcomp2.1) hTb hsup hO2
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.NG915

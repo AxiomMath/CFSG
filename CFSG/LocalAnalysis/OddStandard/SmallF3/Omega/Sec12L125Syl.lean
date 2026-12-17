@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L125Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,34 +22,14 @@ theorem V_le_centralizer (h : Sec125Core t V E) : V ≤ centralizer (V : Set G) 
   intro w hw
   exact h.comm w hw v hv
 
-theorem conj_mem_centralizer {x d : G} (hx : x ∈ normalizer (V : Set G))
-    (hd : d ∈ centralizer (V : Set G)) : x * d * x⁻¹ ∈ centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have hv' : x⁻¹ * v * x ∈ V := by
-    refine (Subgroup.mem_normalizer_iff.mp hx (x⁻¹ * v * x)).mpr ?_
-    have e : x * (x⁻¹ * v * x) * x⁻¹ = v := by group
-    rw [e]
-    exact hv
-  have hcomm : (x⁻¹ * v * x) * d = d * (x⁻¹ * v * x) :=
-    Subgroup.mem_centralizer_iff.mp hd _ hv'
-  calc v * (x * d * x⁻¹) = x * ((x⁻¹ * v * x) * d) * x⁻¹ := by group
-    _ = x * (d * (x⁻¹ * v * x)) * x⁻¹ := by rw [hcomm]
-    _ = x * d * x⁻¹ * v := by group
-
-theorem conj_mem_centralizer' {x d : G} (hx : x ∈ normalizer (V : Set G))
-    (hd : d ∈ centralizer (V : Set G)) : x⁻¹ * d * x ∈ centralizer (V : Set G) := by
-  have := conj_mem_centralizer (inv_mem hx) hd
-  simpa using this
-
 theorem zpowers_le_normalizer_centralizer (h : Sec125Core t V E) :
     zpowers t ≤ normalizer (centralizer (V : Set G) : Set G) := by
   intro s hs
   have hsN : s ∈ normalizer (V : Set G) := h.zpowers_le_normalizer hs
   rw [Subgroup.mem_normalizer_iff]
   intro d
-  exact ⟨fun hd => conj_mem_centralizer hsN hd, fun hd => by
-    have h1 := conj_mem_centralizer' hsN hd
+  exact ⟨fun hd => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hsN hd, fun hd => by
+    have h1 := z4o_conj_mem_centralizer hsN hd
     have e : s⁻¹ * (s * d * s⁻¹) * s = d := by group
     rwa [e] at h1⟩
 
@@ -123,7 +104,7 @@ theorem eq_of_le [Finite G] (h : Sec125Core t V E) {Q : Subgroup G}
     have : (⟨q, hq⟩ : ↥Q) ∈ E.subgroupOf Q := by rw [htop]; trivial
     exact Subgroup.mem_subgroupOf.mp this
   have hlt' := Group.normalizerCondition_of_isNilpotent (E.subgroupOf Q) hlt
-  obtain ⟨x, hxN, hxn⟩ := _root_.IsConcreteLE.exists_of_lt hlt'
+  obtain ⟨x, hxN, hxn⟩ := _root_.exists_mem_notMem_of_lt hlt'
   apply hxn
   rw [Subgroup.mem_subgroupOf]
   refine h.mem_E_of_normalizes hQH hQ hEQ x.2 ?_
@@ -138,7 +119,7 @@ theorem two_mem [Finite G] (h : Sec125Core t V E) (hE2 : IsPGroup 2 E) {g : G}
   have hEH : E ≤ centralizer (V : Set G) ⊔ zpowers t := by
     rw [← h.sup]
     exact sup_le (h.V_le_centralizer.trans hDH) le_sup_right
-  obtain ⟨U, hU, hEU⟩ := exists_isSylow2Of_ge hE2 hEH
+  obtain ⟨U, hU, hEU⟩ := sec68_exists_sylow_ge hE2 hEH
   have hUE : U = E := h.eq_of_le hU.1 hU.2.1 hEU
   have hg2 : IsPGroup 2 (zpowers g) := by
     obtain ⟨k, hk⟩ := h2
@@ -147,11 +128,11 @@ theorem two_mem [Finite G] (h : Sec125Core t V E) (hE2 : IsPGroup 2 E) {g : G}
     exact orderOf_dvd_of_pow_eq_one hk
   have hgH : zpowers g ≤ centralizer (V : Set G) ⊔ zpowers t :=
     (Subgroup.zpowers_le.mpr hg).trans hDH
-  obtain ⟨Q, hQ, hgQ⟩ := exists_isSylow2Of_ge hg2 hgH
+  obtain ⟨Q, hQ, hgQ⟩ := sec68_exists_sylow_ge hg2 hgH
   obtain ⟨a, haH, ha⟩ := hU.exists_conj_mem hQ
   have haN : a ∈ normalizer (V : Set G) := h.sup_le_normalizer haH
   have hgU : a⁻¹ * g * a ∈ E := hUE ▸ (ha g).1 (hgQ (Subgroup.mem_zpowers g))
-  have hgD : a⁻¹ * g * a ∈ centralizer (V : Set G) := conj_mem_centralizer' haN hg
+  have hgD : a⁻¹ * g * a ∈ centralizer (V : Set G) := z4o_conj_mem_centralizer haN hg
   have hgV : a⁻¹ * g * a ∈ V :=
     h.mem_V_of_centralizes hgU (fun v hv => (Subgroup.mem_centralizer_iff.mp hgD v hv).symm)
   have e : g = a * (a⁻¹ * g * a) * a⁻¹ := by group

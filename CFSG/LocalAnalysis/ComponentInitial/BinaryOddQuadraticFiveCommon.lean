@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticTransvection
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+public import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -14,26 +17,6 @@ variable {E : Type} [AddCommGroup E] [Module (ZMod 2) E]
 @[expose] def rV : E × ZMod 2 := (0, 1)
 
 @[expose] def qV (Q : QuadraticForm (ZMod 2) E) (v : E × ZMod 2) : ZMod 2 := Q v.1 + v.2
-
-theorem zmod2_add_self (c : ZMod 2) : c + c = 0 := by
-  rcases zmod_two_cases c with rfl | rfl <;> decide
-
-theorem zmod2_mul_self (c : ZMod 2) : c * c = c := by
-  rcases zmod_two_cases c with rfl | rfl <;> decide
-
-theorem zmod2_neg (c : ZMod 2) : -c = c := by
-  rcases zmod_two_cases c with rfl | rfl <;> decide
-
-theorem neg_eq_self_zmod2 {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (x : M) : -x = x :=
-  neg_eq_of_add_eq_zero_left (add_self_eq_zero_zmod_two x)
-
-theorem sub_eq_add_zmod2 {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] (x y : M) :
-    x - y = x + y := by
-  rw [sub_eq_add_neg, neg_eq_self_zmod2]
-
-theorem eq_of_add_eq_zero_zmod2 {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] {x y : M}
-    (h : x + y = 0) : x = y := by
-  rw [← sub_eq_zero, sub_eq_add_zmod2, h]
 
 variable {b : LinearMap.BilinForm (ZMod 2) E}
 
@@ -123,21 +106,21 @@ theorem hLin_comp (hQ : QuadraticMap.polarBilin Q = b) (g g' : E →ₗ[ZMod 2] 
         simp only [hLin_apply, LinearMap.comp_apply, sE_apply_inv, LinearMap.id_apply]
         refine Prod.ext rfl ?_
         simp only
-        rw [add_assoc, zmod2_add_self, add_zero])
+        rw [add_assoc, two_add_self, add_zero])
       (LinearMap.ext fun v => by
         rw [LinearMap.comp_apply, hLin_comp]
         simp only [hLin_apply, LinearMap.comp_apply, sE_inv_apply, LinearMap.id_apply]
         refine Prod.ext rfl ?_
         simp only
-        rw [add_assoc, zmod2_add_self, add_zero]))
+        rw [add_assoc, two_add_self, add_zero]))
 
 @[expose] def hHom (hQ : QuadraticMap.polarBilin Q = b) :
     bilinIsometryGroup b →* LinearMap.GeneralLinearGroup (ZMod 2) (E × ZMod 2) where
   toFun := hGL hQ
-  map_one' := gl_ext fun v => by
+  map_one' := i285_ext fun v => by
     change (v.1, v.2 + Q v.1 + Q v.1) = v
-    rw [add_assoc, zmod2_add_self, add_zero]
-  map_mul' s t := gl_ext fun v => by
+    rw [add_assoc, two_add_self, add_zero]
+  map_mul' s t := i285_ext fun v => by
     change hLin hQ (sE (s * t)) (b_sE (s * t)) v =
       hLin hQ (sE s) (b_sE s) (hLin hQ (sE t) (b_sE t) v)
     rw [hLin_comp]
@@ -184,12 +167,12 @@ theorem exists_orth_of_ne (hb : b.IsAlt) (hnd : b.Nondegenerate) [Finite E]
   obtain ⟨u₀, hu₀v, hu₀w⟩ : ∃ u₀, b v u₀ = 0 ∧ b w u₀ = 1 := by
     obtain ⟨x, hx⟩ := exists_apply_eq_one hnd hw
     rw [← symm_apply hb] at hx
-    rcases zmod_two_cases (b v x) with hvx | hvx
+    rcases zmod2_cases (b v x) with hvx | hvx
     · exact ⟨x, hvx, hx⟩
-    · have hvw' : v + w ≠ 0 := fun h => hvw (eq_of_add_eq_zero_zmod2 h).symm
+    · have hvw' : v + w ≠ 0 := fun h => hvw (eq_of_add_eq_zero_V h).symm
       obtain ⟨y, hy⟩ := exists_apply_eq_one hnd hvw'
       rw [← symm_apply hb, map_add, LinearMap.add_apply] at hy
-      rcases zmod_two_cases (b v y) with hvy | hvy
+      rcases zmod2_cases (b v y) with hvy | hvy
       · rw [hvy, zero_add] at hy
         exact ⟨y, hvy, hy⟩
       · refine ⟨x + y, ?_, ?_⟩
@@ -198,7 +181,7 @@ theorem exists_orth_of_ne (hb : b.IsAlt) (hnd : b.Nondegenerate) [Finite E]
         · rw [map_add, hx]
           rw [hvy] at hy
           have hwy : b w y = 0 := by
-            rcases zmod_two_cases (b w y) with h | h
+            rcases zmod2_cases (b w y) with h | h
             · exact h
             · rw [h] at hy
               exact absurd hy (by decide)

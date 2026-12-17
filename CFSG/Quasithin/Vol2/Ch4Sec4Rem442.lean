@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec4Lem444
 public import CFSG.Quasithin.Background.BlueprintB2Reduced
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,40 +19,6 @@ theorem conjClosure_eq_self {L T : Subgroup G} (h : T ≤ Subgroup.normalizer (L
   le_antisymm (conjClosure_le fun _ ht l hl => (Subgroup.mem_normalizer_iff.1 (h ht) l).1 hl)
     (le_conjClosure L T)
 
-theorem conjugate_eq_self_of_normalizes {L : Subgroup G} {t : G}
-    (ht : t ∈ Subgroup.normalizer (L : Set G)) : CFSG.conjugate L t = L :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.1 (inv_mem ht)
-
-theorem three_subgroups_le {X Y Z N : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (N : Set G)) (hY : Y ≤ Subgroup.normalizer (N : Set G))
-    (hZ : Z ≤ Subgroup.normalizer (N : Set G)) (h1 : ⁅⁅X, Y⁆, Z⁆ ≤ N) (h2 : ⁅⁅Y, Z⁆, X⁆ ≤ N) :
-    ⁅⁅Z, X⁆, Y⁆ ≤ N := by
-  set K := Subgroup.normalizer (N : Set G)
-  have hN : (N.subgroupOf K).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).mpr le_rfl
-  have hmap : ∀ A B C : Subgroup G, A ≤ K → B ≤ K → C ≤ K →
-      ⁅⁅A, B⁆, C⁆ = (⁅⁅A.subgroupOf K, B.subgroupOf K⁆, C.subgroupOf K⁆).map K.subtype := by
-    intro A B C hA hB hC
-    rw [Subgroup.map_commutator, Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-      Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le hC]
-  have key : ∀ A B C : Subgroup G, A ≤ K → B ≤ K → C ≤ K →
-      (⁅⁅A, B⁆, C⁆ ≤ N ↔
-        ⁅⁅(A.subgroupOf K).map (QuotientGroup.mk' (N.subgroupOf K)),
-          (B.subgroupOf K).map (QuotientGroup.mk' (N.subgroupOf K))⁆,
-          (C.subgroupOf K).map (QuotientGroup.mk' (N.subgroupOf K))⁆ = ⊥) := by
-    intro A B C hA hB hC
-    rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff,
-      QuotientGroup.ker_mk', hmap A B C hA hB hC]
-    constructor
-    · intro h x hx
-      exact Subgroup.mem_subgroupOf.mpr (h ⟨x, hx, rfl⟩)
-    · rintro h _ ⟨x, hx, rfl⟩
-      exact Subgroup.mem_subgroupOf.mp (h hx)
-  rw [key X Y Z hX hY hZ] at h1
-  rw [key Y Z X hY hZ hX] at h2
-  rw [key Z X Y hZ hX hY]
-  exact Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-
 variable [Finite G] {T M L B Tp VB V : Subgroup G}
 
 omit [Finite G] in
@@ -65,7 +33,7 @@ theorem Hyp4_4_1TwoOrbit.toBot (h : Hyp4_4_1TwoOrbit G T M L B Tp)
     Tp_le := bot_le
     mul_comm_Tp := mul_bot_eq_bot_mul B
     orbit_Tp := fun t ht => ⟨1, Subgroup.one_mem _, by
-      rw [conjugate_eq_self_of_normalizes (hLn (h.T_le ht)),
+      rw [CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (hLn (h.T_le ht)),
         conjugate_eq_self_of_mem L.one_mem]⟩ }
 
 theorem Hyp4_4_1Orbit.toBot (h : Hyp4_4_1Orbit G T M L B Tp VB)
@@ -114,7 +82,7 @@ theorem remark_4_4_2 (hs : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a
   have hBL : B ≤ Subgroup.normalizer (L : Set G) := hBM.trans hLn
   have hVnormal : (V.subgroupOf (L ⊔ T)).Normal := hV.1
   have hVn : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := by
-    have h := le_normalizer_map_subtype_of_normal (L ⊔ T) (V.subgroupOf (L ⊔ T))
+    have h := uc22s218_le_normalizer_map_subtype (L ⊔ T) (V.subgroupOf (L ⊔ T))
     rwa [Subgroup.map_subgroupOf_eq_of_le hVLT] at h
   obtain ⟨hVZ, hRV⟩ := le_omegaOneCenter_of_isPrimeReduced hVLT hV
   have hQL : pCoreOf 2 L ≤ pCoreOf 2 (L ⊔ T) := by
@@ -172,7 +140,7 @@ theorem remark_4_4_2 (hs : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a
     set π := QuotientGroup.mk' (CFSG.pCore 2 ↥L) with hπ
     have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
     have hCbar : ((C.subgroupOf L).map π).Normal := hCnormal.map π hπs
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq
         ((C.subgroupOf L).map π) with hcen | htop
     · rw [Subgroup.commutator_le]
       intro c hc l hl
@@ -209,7 +177,7 @@ theorem remark_4_4_2 (hs : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a
     hBL.trans (normalizer_le_normalizer_pCoreOf 2 L)
   have h1 : ⁅⁅L, B⁆, L⁆ ≤ pCoreOf 2 L := (Subgroup.commutator_mono hLB le_rfl).trans hCQ
   have h2 : ⁅⁅B, L⁆, L⁆ ≤ pCoreOf 2 L := by rw [Subgroup.commutator_comm B L]; exact h1
-  have h3 : ⁅⁅L, L⁆, B⁆ ≤ pCoreOf 2 L := three_subgroups_le hQn hBQ hQn h1 h2
+  have h3 : ⁅⁅L, L⁆, B⁆ ≤ pCoreOf 2 L := three_subgroups_mod hQn hBQ hQn h1 h2
   have hLperf : ⁅L, L⁆ = L := hL.1.2.1.2.1
   rw [hLperf] at h3
   refine
@@ -231,7 +199,7 @@ theorem remark_4_4_2 (hs : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a
       Tp_le := bot_le
       mul_comm_Tp := mul_bot_eq_bot_mul B
       orbit_Tp := fun t ht => ⟨1, Subgroup.one_mem _, by
-        rw [conjugate_eq_self_of_normalizes (hTL ht), conjugate_eq_self_of_mem L.one_mem]⟩
+        rw [CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (hTL ht), conjugate_eq_self_of_mem L.one_mem]⟩
       VB_le := by rw [hL0]; exact hVZ
       VB_normalized := by rw [hL0]; exact hVn
       VB_eq := by rw [hL0]; exact hVL

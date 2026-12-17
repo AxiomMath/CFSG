@@ -54,7 +54,7 @@ theorem hdRo7CKCoordAux_coord_transfer_core (_hRig : GGLabelRigidInput)
       simpa [S, Subgroup.mem_comap, hE] using F.tor_mem c⟩
   have hT_inj : Function.Injective T := by
     intro c c' h
-    apply hdRo7CKCoordAux_tor_injective F hζ
+    apply ChoiceTwo.SpFrame.tor_injective F hζ
     apply hinj
     exact Subtype.ext_iff.mp h
   have hT_surj : Function.Surjective T := by
@@ -154,7 +154,7 @@ theorem hdRo7CKCoordAux_coord_transfer_core (_hRig : GGLabelRigidInput)
     intro c c'
     apply Subtype.ext
     change φ (F.tor (c + c')) = φ (F.tor c) * φ (F.tor c')
-    rw [hdRo7CKCoordAux_tor_add F hζ3 c c', map_mul]
+    rw [ChoiceTwo.SpFrame.tor_add F hζ3 c c', map_mul]
   let Bfun : (Fin F.s → ZMod 3) →+ (Fin n → ZMod 3) :=
     { toFun := fun c k => Multiplicative.toAdd (τ.symm (ΨS (T c)) (Fin.succ k))
       map_zero' := by
@@ -163,7 +163,7 @@ theorem hdRo7CKCoordAux_coord_transfer_core (_hRig : GGLabelRigidInput)
         have hT0 : T 0 = 1 := by
           apply Subtype.ext
           change φ (F.tor 0) = (1 : G)
-          rw [hdRo7CKCoordAux_tor_zero F, map_one]
+          rw [ChoiceTwo.SpFrame.tor_zero F, map_one]
         have hΨ0 : ΨS (T 0) = (1 : ↥Bs) := by
           rw [hT0]
           exact Subtype.ext rfl

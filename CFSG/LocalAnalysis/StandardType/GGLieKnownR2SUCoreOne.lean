@@ -11,7 +11,8 @@ public import CFSG.Timmesfeld.Transvection.ModelRankSU
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import CFSG.Timmesfeld.RankOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -22,15 +23,6 @@ open CFSG.LieType.BorelTits (unitaryInvolution)
 open CFSG.Timmesfeld.Transvection.ModelRank
 open CFSG.Timmesfeld.Transvection CFSG.Timmesfeld.LieEmbed CFSG.Timmesfeld.ARS
 open CFSG.LieType.Universal.Unitary
-
-private theorem l10scsub_toStd_neg (n : ℕ) (v : Fin (n / 2) → ℤ) :
-    toStd n (-v) = -toStd n v := by
-  funext a
-  by_cases h : Even n
-  · simp only [toStd, h, ite_true, Symplectic.toStd, Pi.neg_apply]
-    split_ifs <;> ring
-  · simp only [toStd, h, ite_false, Pi.neg_apply]
-    split_ifs <;> ring
 
 private theorem l10scsub_uTrans_one_ne_one {F : Type} [Field F] {σ : F ≃+* F}
     {n : ℕ} {v : Fin n → F} (hv : v ≠ 0) : uTrans σ v 1 ≠ 1 := by
@@ -80,7 +72,7 @@ private theorem l10scsub_coreOne_one {F : Type} [Field F] [Finite F] [CharP F 2]
   have hB : SUBothStmt (unitaryInvolution F 2 f) n :=
     fun ha hu haa huu => exists_isotropic_both hσ htr ha hu haa huu
   have hβ : β ∈ (Unitary.rootDatum hF n).roots := l10su4_mem_roots hF hl
-  obtain ⟨i, hi, hβi⟩ := l10su4_exists_weight_of_ggLongRoot hF hβ hl
+  obtain ⟨i, hi, hβi⟩ := Geo.exists_weight_of_ggLongRoot hF hβ hl
   let β' : Fin (n / 2) → ℤ := β
   have hβ'i : toStd n β' = 2 • weight n i := hβi
   let v : Fin n → F := Pi.single i 1
@@ -109,7 +101,7 @@ private theorem l10scsub_coreOne_one {F : Type} [Field F] [Finite F] [CharP F 2]
       (Unitary.rootGroup (unitaryInvolution F 2 f) hσ n β')
     exact isUTransGroup_rootGroup_long' hσ hi hβ'i
   have hβ'mi : toStd n (-β') = 2 • weight n (Fin.rev i) := by
-    rw [l10scsub_toStd_neg, hβ'i, CFSG.LieType.Universal.Unitary.SUExtras.weight_rev',
+    rw [Unitary.toStd_neg, hβ'i, CFSG.LieType.Universal.Unitary.SUExtras.weight_rev',
       smul_neg]
   have hTm : IsUTransGroup (unitaryInvolution F 2 f) w
       ((Unitary.rootDatum hF n).rootGroup (-β)) := by
@@ -167,11 +159,11 @@ private theorem l10scsub_coreOne_SU {F : Type} [Field F] [Finite F] [CharP F 2] 
   have h1 := l10scsub_coreOne_one hF hn hnf hl
   have h2 := congrArg (Subgroup.map (MulAut.conj u).toMonoidHom) h1
   rw [Subgroup.map_sup, Subgroup.map_sup,
-    ← GGRootNorm.pCoreOf_map_mulEquiv (MulAut.conj u)
+    ← SporadicShape.l937z_rd_pCoreOf_map_mulEquiv (MulAut.conj u)
       (Subgroup.normalizer (((Unitary.rootDatum hF n).rootGroup β :
         Subgroup ↥(Unitary.SU (unitaryInvolution F 2 f) n)) :
         Set ↥(Unitary.SU (unitaryInvolution F 2 f) n))),
-    ← GGRootNorm.normalizer_map_mulEquiv (MulAut.conj u) ((Unitary.rootDatum hF n).rootGroup β),
+    ← normalizer_map_equiv (MulAut.conj u) ((Unitary.rootDatum hF n).rootGroup β),
     Subgroup.map_top_of_surjective (MulAut.conj u).toMonoidHom
       (MulAut.conj u).surjective] at h2
   exact h2
@@ -188,11 +180,6 @@ private theorem l10scsub_coreOne_of_eq {F : Type} [Field F] [Finite F] [CharP F 
   subst hL
   subst hRr hRm hQ
   simpa only [ggRootSub, Subgroup.map_id] using l10scsub_coreOne_SU hc hn hnf hl u
-
-private theorem l10scsub_false_of_mem_roots_trivialUniversal (L : LieUniversal)
-    (hL : L = trivialUniversal) {β : Fin L.D.rank → ℤ} (hβ : β ∈ L.D.roots) : False := by
-  subst hL
-  rcases hβ with ⟨w, i, -⟩ | ⟨w, i, -, -⟩ <;> exact i.elim0
 
 theorem coreOne_PSU_long
     {n f : ℕ} (hn : 3 ≤ n) (hnf : ¬ (n = 3 ∧ f = 1))
@@ -212,6 +199,6 @@ theorem coreOne_PSU_long
     have e : ggU .PSU n f = trivialUniversal := by
       simp only [ggU, lieUniversal, hf1, ↓reduceDIte]
     obtain ⟨w, γ₀, hγ₀, -, -⟩ := hl
-    exact l10scsub_false_of_mem_roots_trivialUniversal _ e hγ₀
+    exact Short.false_of_mem_roots_trivialUniversal _ e hγ₀
 
 end CFSG.StandardType.LieKnownR2.PSU

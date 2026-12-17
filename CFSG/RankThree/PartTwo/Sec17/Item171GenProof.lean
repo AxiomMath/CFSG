@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec17.Item171Proof
 import CFSG.RankThree.PartTwo.Sec17.Item171GenProofA7
 import CFSG.RankThree.PartTwo.Sec17.Item171GenProofV
 import CFSG.RankThree.PartTwo.Sec17.Item171GenProofA10
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,7 +39,7 @@ theorem step171GenA10_of (h1514 : Item1514S17) (hMeets : Claim1715Meets) : Step1
   ·
     refine (Proof171.le_yc_of_cover h (Proof171.cover_of_omega h (h1514 G A c L Y₀ h)
       (hMeets G A c L Y₀ h) hΩ)).trans (le_iSup_of_le 1 (le_iSup_of_le (one_mem _) ?_))
-    rw [Late.map_conj_one]
+    rw [LieType.Steinberg.map_conj_one]
   ·
     exact Proof171Gen.le_iSup_of_le_sup_pCoreOf h
       (Proof171Gen.le_iSup_sup_pCoreOf_of_a10 h hA10 hA7 hT)

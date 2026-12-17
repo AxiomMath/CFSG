@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.FramedPlanes.Hull
 public import CFSG.RankThree.Classical2.OrthogonalIsotropicUnipotent
 import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -66,11 +68,6 @@ theorem orth_iff_plane_le_orthogonal {x y : FrameVert Q ν n} :
     obtain ⟨b, d⟩ := (mem_orthogonal_plane_iff x y.w).1 h.2
     exact ⟨a, b, c, d⟩
 
-private lemma polar_self_eq_zero_of_char_two [CharP F 2] (v : V) : polar Q v v = 0 := by
-  rw [QuadraticMap.polar_self, two_nsmul]
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  rw [← two_mul, h2, zero_mul]
-
 theorem finrank_plane [CharP F 2] (x : FrameVert Q ν n) : finrank F x.plane = 2 := by
   have hu0 : x.u ≠ 0 := by
     intro h0
@@ -81,7 +78,7 @@ theorem finrank_plane [CharP F 2] (x : FrameVert Q ν n) : finrank F x.plane = 2
     rw [LinearIndependent.pair_iff' hu0]
     intro a ha
     have h1 : polar Q x.u (a • x.u) = polar Q x.u x.w := by rw [ha]
-    rw [QuadraticMap.polar_smul_right, polar_self_eq_zero_of_char_two, smul_zero,
+    rw [QuadraticMap.polar_smul_right, onPolar_self, smul_zero,
       x.polar_u_w] at h1
     exact zero_ne_one h1
   have hspan : finrank F (Submodule.span F {x.u, x.w}) = 2 := by

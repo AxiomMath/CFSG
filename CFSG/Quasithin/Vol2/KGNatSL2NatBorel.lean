@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGNatSL2Nat
 public import CFSG.Quasithin.Vol2.Ch11SecHFacts
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -33,10 +34,10 @@ theorem factSL2NatBorel_holds : Ch11.SecH.FactSL2NatBorel := by
       map_mul (rho2 π) (A * (g * h * g⁻¹)) A⁻¹, map_mul (rho2 π) A (g * h * g⁻¹),
       map_inv (rho2 π) A]
     exact Subgroup.mem_normalizer_iff.mp hyN _
-  rw [normalizer_utri_eq_borel] at hbN
+  rw [CGT.Timmesfeld75.normalizer_utri] at hbN
   have hb10 : b 1 0 = 0 := hbN
   have hdet : b 0 0 * b 1 1 = 1 := by
-    have h := sl2_det b
+    have h := det_two b
     rw [hb10, mul_zero, sub_zero] at h
     exact h
   set ge : Fin 2 → F := (g : Matrix (Fin 2) (Fin 2) F) *ᵥ ![1, 0] with hge

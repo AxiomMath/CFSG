@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -55,7 +58,7 @@ theorem ncChain_succ_le (K₀ : Subgroup G) (n : ℕ) : ncChain K₀ (n + 1) ≤
 variable [Finite G]
 
 theorem le_normalizer_ncIn (K₀ H : Subgroup G) : H ≤ normalizer (ncIn K₀ H : Set G) :=
-  fun _ hw => mem_normalizer_of_map_conj_le (map_conj_ncIn_le_of_mem hw)
+  fun _ hw => mem_normalizer_of_map_le (map_conj_ncIn_le_of_mem hw)
 
 theorem ncChain_le_normalizer_succ (K₀ : Subgroup G) (n : ℕ) :
     ncChain K₀ n ≤ normalizer (ncChain K₀ (n + 1) : Set G) :=
@@ -66,19 +69,9 @@ theorem normalizer_le_normalizer_ncChain (K₀ : Subgroup G) :
   | 0 => fun _ _ => by rw [ncChain_zero]; exact mem_normalizer_iff.mpr fun _ => by simp
   | n + 1 => fun w hw => by
     have hH := normalizer_le_normalizer_ncChain K₀ n hw
-    refine mem_normalizer_of_map_conj_le (map_conj_ncIn_le
+    refine mem_normalizer_of_map_le (map_conj_ncIn_le
       (fun h hh => (mem_normalizer_iff.mp hH h).mp hh)
       fun k hk => (mem_normalizer_iff.mp hw k).mp hk)
-
-omit [Finite G] in
-theorem le_oddCoreIn {N L : Subgroup G} (hNL : N ≤ L) (hLN : L ≤ normalizer (N : Set G))
-    (hodd : Odd (Nat.card N)) : N ≤ oddCoreIn L := by
-  have hn : (N.subgroupOf L).Normal := (normal_subgroupOf_iff_le_normalizer hNL).mpr hLN
-  have hodd' : Odd (Nat.card (N.subgroupOf L)) := by
-    rwa [Nat.card_congr (subgroupOfEquivOfLe hNL).toEquiv]
-  have h := le_assemblyOddCore hn hodd'
-  intro x hx
-  exact ⟨⟨x, hNL hx⟩, h hx, rfl⟩
 
 theorem eq_bot_of_odd_of_le_ncChain (K₀ : Subgroup G) (hO : standardComponentOddCore G = ⊥) :
     ∀ n (N : Subgroup G), N ≤ ncChain K₀ n → ncChain K₀ n ≤ normalizer (N : Set G) →
@@ -89,10 +82,10 @@ theorem eq_bot_of_odd_of_le_ncChain (K₀ : Subgroup G) (hO : standardComponentO
     exact le_sSup ⟨hn, hodd⟩
   | n + 1, N, hNL, hLN, hodd => by
     set L := ncChain K₀ (n + 1)
-    have hNO : N ≤ oddCoreIn L := le_oddCoreIn hNL hLN hodd
+    have hNO : N ≤ oddCoreIn L := AS81.Sec3SHat.le_oddCoreIn_of_odd hNL hLN hodd
     have hO' : oddCoreIn L = ⊥ :=
       eq_bot_of_odd_of_le_ncChain K₀ hO n (oddCoreIn L)
-        ((oddCoreIn_le L).trans (ncChain_succ_le K₀ n))
+        ((Asc76X.oddCoreIn_le L).trans (ncChain_succ_le K₀ n))
         ((ncChain_le_normalizer_succ K₀ n).trans (normalizer_le_normalizer_oddCoreIn L))
         (odd_card_oddCoreIn L)
     exact le_bot_iff.mp (hO' ▸ hNO)
@@ -119,7 +112,7 @@ theorem false_of_ncChain_le_normalizer {A K₀ : Subgroup G} (hA : standardCompo
     (hNK : normalizer (centralizer (A : Set G) : Set G) ≤ normalizer (K₀ : Set G))
     {g : G} (hg : g ∉ normalizer (A : Set G)) :
     ∀ n, ¬ ncChain K₀ n ≤ normalizer (K₀ : Set G) := by
-  have hK : TightlyEmbedded (centralizer (A : Set G)) := tightlyEmbedded_centralizer hA
+  have hK : TightlyEmbedded (centralizer (A : Set G)) := standardComponentIsStandard.tightlyEmbedded_centralizer hA
   have hK₀N : normalizer (K₀ : Set G) ≤ normalizer (A : Set G) := by
     rw [← normalizer_centralizer_eq hA]
     exact normalizer_le_normalizer_of_tightlyEmbedded hK hK₀K hK₀

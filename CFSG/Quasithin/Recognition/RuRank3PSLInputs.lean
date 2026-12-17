@@ -13,11 +13,6 @@ public meta import CFSG.Certificates.NativeSchreierEnum
 public meta import Certificates.Data.CFSGNative.Schreier.Enum3
 public meta import Certificates.Data.CFSGNative.Schreier.Check
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
-public import CFSG.Sporadic.Schreier.RuCheckChainsBase
-public import CFSG.Sporadic.Schreier.RuCheckLocalBase
-public meta import CFSG.Sporadic.Schreier.RuCheckLocalBase
-public meta import CFSG.Sporadic.Schreier.RuCheckOrbitsBase
-public import CFSG.Sporadic.Schreier.RuCheckOrbitsBase
 public import CFSG.Sporadic.Schreier.RuRestrictBase
 public meta import CFSG.Sporadic.Schreier.RuRestrictBase
 

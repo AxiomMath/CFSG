@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecBK10A
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -87,7 +88,7 @@ theorem exists_mem_normalizer_of_conj_mem {Y S R : Subgroup G} (hS2 : IsPGroup 2
   have hSW : S ≤ R ⊔ S := le_sup_right
   have hRW : R ≤ R ⊔ S := le_sup_left
   have hidx1 : R.relIndex (R ⊔ S) = Q.relIndex S := by
-    have h1 := CFSG.Quasithin.A4.relIndex_sup_eq_of_le_normalizer' hSR
+    have h1 := relIndex_sup_of_le_normalizer_ctl hSR
     rw [sup_comm] at h1
     rw [h1, ← Subgroup.inf_relIndex_right R S, hRS]
   have hcardS : Nat.card S ≠ 0 := Nat.card_pos.ne'

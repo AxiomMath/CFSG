@@ -105,7 +105,7 @@ theorem eq_of_keyOf_eq {n : ℕ} {B : List ℕ} {H : Subgroup (Perm (Fin n))} (h
       keyEq B (tab.getD i 1 * tab.getD j 1) (tab.getD (sporKRestMulIdx mul i j) 1)) &&
   sporKRestECond tab.length p mul (goodOf d.base tab.length)
 
-private theorem ggSporKRestKey_eval_mem {n : ℕ} (a b : Perm (Fin n)) (H : Subgroup (Perm (Fin n)))
+public theorem ggSporKRestKey_eval_mem {n : ℕ} (a b : Perm (Fin n)) (H : Subgroup (Perm (Fin n)))
     (ha : a ∈ H) (hb : b ∈ H) (w : List ℤ) :
     sporKRestEval [a, b] w ∈ H := by
   apply sporKRestEval_mem
@@ -116,7 +116,7 @@ private theorem ggSporKRestKey_eval_mem {n : ℕ} (a b : Perm (Fin n)) (H : Subg
     rw [hg]
     exact hb
 
-private theorem ggSporKRestKey_sg_mem {n : ℕ} (a b : Perm (Fin n)) (d : Data)
+public theorem ggSporKRestKey_sg_mem {n : ℕ} (a b : Perm (Fin n)) (d : Data)
     (H : Subgroup (Perm (Fin n))) (ha : a ∈ H) (hb : b ∈ H) :
     ∀ g ∈ sg a b d, g ∈ H := by
   intro g hg
@@ -124,7 +124,7 @@ private theorem ggSporKRestKey_sg_mem {n : ℕ} (a b : Perm (Fin n)) (d : Data)
   obtain ⟨w, _, rfl⟩ := hg
   exact ggSporKRestKey_eval_mem a b H ha hb (sporKRestParse w)
 
-private theorem ggSporKRestKey_tab_mem {n : ℕ} (a b : Perm (Fin n)) (d : Data)
+public theorem ggSporKRestKey_tab_mem {n : ℕ} (a b : Perm (Fin n)) (d : Data)
     (H : Subgroup (Perm (Fin n))) (ha : a ∈ H) (hb : b ∈ H) :
     ∀ t ∈ tab a b d, t ∈ H := by
   intro t ht
@@ -132,7 +132,7 @@ private theorem ggSporKRestKey_tab_mem {n : ℕ} (a b : Perm (Fin n)) (d : Data)
   obtain ⟨w, _, rfl⟩ := ht
   exact sporKRestEval_mem (sg a b d) (sporKRestParse w) H (ggSporKRestKey_sg_mem a b d H ha hb)
 
-private theorem ggSporKRestKey_tab_getD_mem {n : ℕ} (a b : Perm (Fin n)) (d : Data)
+public theorem ggSporKRestKey_tab_getD_mem {n : ℕ} (a b : Perm (Fin n)) (d : Data)
     (H : Subgroup (Perm (Fin n))) (ha : a ∈ H) (hb : b ∈ H) (i : ℕ) :
     (tab a b d).getD i 1 ∈ H := by
   by_cases hi : i < (tab a b d).length
@@ -141,12 +141,12 @@ private theorem ggSporKRestKey_tab_getD_mem {n : ℕ} (a b : Perm (Fin n)) (d : 
   · rw [List.getD_eq_default _ _ (by omega)]
     exact H.one_mem
 
-private theorem ggSporKRestKey_rep_mem {n : ℕ} (a b : Perm (Fin n))
+public theorem ggSporKRestKey_rep_mem {n : ℕ} (a b : Perm (Fin n))
     (H : Subgroup (Perm (Fin n))) (ha : a ∈ H) (hb : b ∈ H) (c : ClassData) :
     rep a b c ∈ H :=
   ggSporKRestKey_eval_mem a b H ha hb (sporKRestParse c.x)
 
-private theorem ggSporKRestKey_letters_mem {n : ℕ} (a b : Perm (Fin n)) (d : Data)
+public theorem ggSporKRestKey_letters_mem {n : ℕ} (a b : Perm (Fin n)) (d : Data)
     (H : Subgroup (Perm (Fin n))) (ha : a ∈ H) (hb : b ∈ H) (c : ClassData) :
     ∀ g ∈ letters a b d c, g ∈ H := by
   intro g hg
@@ -165,10 +165,10 @@ private theorem ggSporKRestKey_rep_getD {n : ℕ} (a b : Perm (Fin n)) (d : Data
   rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map,
       List.getD_eq_getElem _ _ hi, repMat_eq]
 
-private theorem ggSporKRestKey_tabK {n : ℕ} (a b : Perm (Fin n)) (d : Data) :
+public theorem ggSporKRestKey_tabK {n : ℕ} (a b : Perm (Fin n)) (d : Data) :
     tabK (sg a b d) d = tab a b d := rfl
 
-private theorem ggSporKRestKey_lettersK {n : ℕ} (a b : Perm (Fin n)) (d : Data) (c : ClassData) :
+public theorem ggSporKRestKey_lettersK {n : ℕ} (a b : Perm (Fin n)) (d : Data) (c : ClassData) :
     lettersK (sg a b d) a b c = letters a b d c := by
   have h1 : lettersK (sg a b d) a b c = lettersMat a b d c := by
     simp only [lettersMat, lettersK, sgMat_eq]

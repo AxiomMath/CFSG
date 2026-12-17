@@ -2,8 +2,9 @@ module
 
 public import Certificates.Data.ChengHeldCover
 public import CFSG.LocalAnalysis.OddStandard.ONanDefs
-public import Certificates.Certificate6148
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsRealNFBase
+import Certificates.Kernel.L34Cov.CM6148
+public import CFSG.LocalAnalysis.OddStandard.ONanIdCMInputs
 
 public section
 
@@ -22,9 +23,9 @@ structure CMCertParts : Prop where
   specs : ∀ s ∈ cmSpecs, cv s.1 = cv (zword s.2.1 s.2.2.1 s.2.2.2)
 
 theorem cmCertParts : CMCertParts :=
-  ⟨Certificates.certificate6148.1, Certificates.certificate6148.2.1,
-    Certificates.certificate6148.2.2.1, Certificates.certificate6148.2.2.2.1,
-    Certificates.certificate6148.2.2.2.2⟩
+  ⟨CertificateChecks.KernelL34Cov.facts6148.1, CertificateChecks.KernelL34Cov.facts6148.2.1,
+    CertificateChecks.KernelL34Cov.facts6148.2.2.1, CertificateChecks.KernelL34Cov.facts6148.2.2.2.1,
+    CertificateChecks.KernelL34Cov.facts6148.2.2.2.2⟩
 
 theorem cv_cmSpec
     {s : List (Fin 2 × Bool) × ℕ × ℕ × ℕ} (hs : s ∈ cmSpecs) :

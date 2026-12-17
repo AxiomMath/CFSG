@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4TowerFacts
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4TowerCheckFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,31 +18,14 @@ section Transfer
 variable (hφ : Function.Injective φ)
 include hφ
 
-theorem map_centralizer_eq (x : X) :
-    (centralizer {x}).map φ = φ.range ⊓ centralizer {φ x} := by
-  ext z
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    refine mem_inf.2 ⟨⟨w, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
-    exact (mem_centralizer_singleton_iff.1 hw).map φ
-  · intro hz
-    obtain ⟨⟨w, rfl⟩, hc⟩ := mem_inf.1 hz
-    refine ⟨w, mem_centralizer_singleton_iff.2 (hφ ?_), rfl⟩
-    rw [map_mul, map_mul]
-    exact mem_centralizer_singleton_iff.1 hc
-
 noncomputable def centEquiv (x : X) :
     (centralizer {x} : Subgroup X) ≃* (φ.range ⊓ centralizer {φ x} : Subgroup G) :=
   ((centralizer {x}).equivMapOfInjective φ hφ).trans
-    (MulEquiv.subgroupCongr (map_centralizer_eq hφ x))
-
-theorem card_cent_map (x : X) :
-    Nat.card (φ.range ⊓ centralizer {φ x} : Subgroup G) = Nat.card (centralizer {x}) :=
-  (Nat.card_congr (centEquiv hφ x).toEquiv).symm
+    (MulEquiv.subgroupCongr (LocalAnalysis.ComponentInitial.map_centralizer_singleton_of_injective hφ x))
 
 theorem pinv_map_iff (x : X) :
     PInv (φ.range ⊓ centralizer {φ x} : Subgroup G) ↔ PInv (centralizer {x} : Subgroup X) :=
-  ⟨pinv_of_mulEquiv (centEquiv hφ x).symm, pinv_of_mulEquiv (centEquiv hφ x)⟩
+  ⟨PInv.of_mulEquiv (centEquiv hφ x).symm, PInv.of_mulEquiv (centEquiv hφ x)⟩
 
 theorem isPInv_map_iff (x : X) : IsPInvol φ.range (φ x) ↔ IsPInv x := by
   rw [IsPInvol, ← map_pow, Ne, map_eq_one_iff φ hφ, map_eq_one_iff φ hφ, pinv_map_iff hφ]

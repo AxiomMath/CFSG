@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TypeOne
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -148,11 +150,6 @@ private theorem a1413StrProjSwap_mem_centralizer :
           rw [show u1 K = proj 2 K (T1 K) from rfl, hT1]
 
 omit [Finite K] in
-private theorem a1413Str_neg_one_ne_one (h2 : (2 : K) ≠ 0) : (-1 : K) ≠ 1 := by
-  intro h
-  exact h2 (by linear_combination -h)
-
-omit [Finite K] in
 private theorem a1413StrSwap_T1_entry :
     (a1413StrMat (a1413StrSwapSp (K := K)) * a1413StrMat (T1 K)) (Sum.inl 0) (Sum.inl 1) =
       -1 := by
@@ -177,7 +174,7 @@ private theorem a1413StrSwapSp_not_commute_T1 (h2 : (2 : K) ≠ 0) :
     congrArg a1413StrMat hEq
   have hentry := congrFun (congrFun hmat (Sum.inl 0)) (Sum.inl 1)
   rw [a1413StrSwap_T1_entry, a1413StrT1_swap_entry] at hentry
-  exact a1413Str_neg_one_ne_one h2 hentry
+  exact neg_one_ne_one_of_two h2 hentry
 
 omit [Finite K] in
 private theorem a1413StrProjSwap_notMem_X0 (h2 : (2 : K) ≠ 0) :
@@ -217,63 +214,12 @@ private theorem a1413StrSwapProj_mul_self :
   (a1413StrProjSwap_mul_self (K := K))
 
 omit [Finite K] in
-theorem a1413StrX0_eq_sup (h2 : (2 : K) ≠ 0) : X0 K = E1 K ⊔ E2 K := by
-  refine le_antisymm ?_ (sup_le (E1_le_X0 h2) (E2_le_X0 h2))
-  intro x hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_X0 h2 hx
-  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
-
-omit [Finite K] in
-theorem a1413Str_eq_one_or_u1_of_central_E1 (h2 : (2 : K) ≠ 0)
-    {x : StatedProj (StatedSp 2 K)} (hx : x ∈ E1 K)
-    (hc : ∀ y ∈ E1 K, x * y = y * x) : x = 1 ∨ x = u1 K := by
-  obtain ⟨g, rfl⟩ := mem_E1.mp hx
-  have hg : g ∈ center (Matrix.SpecialLinearGroup (Fin 2) K) := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    apply injective_E1 h2
-    have h1 := hc (proj 2 K (blkSL K (h, 1))) (mem_E1.mpr ⟨h, rfl⟩)
-    rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, Prod.mk_mul_mk, Prod.mk_mul_mk,
-      mul_one] at h1
-    simp only [MonoidHom.comp_apply, MonoidHom.inl_apply]
-    exact h1.symm
-  rcases eq_one_or_neg_of_mem_center hg with h | h
-  · left
-    have hg1 : g = 1 := Subtype.ext h
-    rw [hg1, show ((1 : Matrix.SpecialLinearGroup (Fin 2) K),
-      (1 : Matrix.SpecialLinearGroup (Fin 2) K)) = 1 from rfl, map_one, map_one]
-  · right
-    rw [show g = negOneSL from Subtype.ext h, u1_eq_proj_blkSL']
-
-omit [Finite K] in
-theorem a1413Str_eq_one_or_u1_of_central_E2 (h2 : (2 : K) ≠ 0)
-    {x : StatedProj (StatedSp 2 K)} (hx : x ∈ E2 K)
-    (hc : ∀ y ∈ E2 K, x * y = y * x) : x = 1 ∨ x = u1 K := by
-  obtain ⟨g, rfl⟩ := mem_E2.mp hx
-  have hg : g ∈ center (Matrix.SpecialLinearGroup (Fin 2) K) := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    apply injective_E2 h2
-    have h1 := hc (proj 2 K (blkSL K (1, h))) (mem_E2.mpr ⟨h, rfl⟩)
-    rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, Prod.mk_mul_mk, Prod.mk_mul_mk,
-      mul_one] at h1
-    simp only [MonoidHom.comp_apply, MonoidHom.inr_apply]
-    exact h1.symm
-  rcases eq_one_or_neg_of_mem_center hg with h | h
-  · left
-    have hg1 : g = 1 := Subtype.ext h
-    rw [hg1, show ((1 : Matrix.SpecialLinearGroup (Fin 2) K),
-      (1 : Matrix.SpecialLinearGroup (Fin 2) K)) = 1 from rfl, map_one, map_one]
-  · right
-    rw [show g = negOneSL from Subtype.ext h, u1_eq_proj_blkSL]
-
-omit [Finite K] in
 theorem a1413Str_inter_E1_E2 (h2 : (2 : K) ≠ 0) :
     E1 K ⊓ E2 K = zpowers (u1 K) := by
   refine le_antisymm ?_ ?_
   · intro z hz
     obtain ⟨hz1, hz2⟩ := Subgroup.mem_inf.mp hz
-    rcases a1413Str_eq_one_or_u1_of_central_E1 h2 hz1
+    rcases ComponentClassification.CatFactsSp4.eq_one_or_u1_of_central_E1 h2 hz1
       (fun y hy => (commute_E1_E2 hy hz2).symm) with h | h
     · rw [h]; exact Subgroup.one_mem _
     · rw [h]; exact Subgroup.mem_zpowers _
@@ -284,7 +230,7 @@ theorem a1413StrPerfect_X0 (h2 : (2 : K) ≠ 0) (h4 : 4 ≤ Nat.card K) :
     ⁅X0 K, X0 K⁆ = X0 K := by
   refine le_antisymm ?_ ?_
   · exact (Subgroup.commutator_le_sup (X0 K) (X0 K)).trans (le_of_eq (sup_idem _))
-  · nth_rw 1 [a1413StrX0_eq_sup h2]
+  · nth_rw 1 [ClassicalInvolution.Q3.TA3.Q5Sp4.X0_eq_sup h2]
     refine sup_le ?_ ?_
     · have hperf : Group.IsPerfect (E1 K) := (isQuasisimple_E1 h2 h4).1
       have hle : ⁅E1 K, E1 K⁆ ≤ ⁅X0 K, X0 K⁆ :=
@@ -439,7 +385,7 @@ theorem a1413StrCommutator_C_eq_X0 (h2 : (2 : K) ≠ 0) (h4 : 4 ≤ Nat.card K) 
           (x * a1413StrSwapProj)⁻¹ ∈ X0 K :=
         Subgroup.mul_mem _ (Subgroup.mul_mem _ hxX h1) (Subgroup.inv_mem _ hxX)
       exact Subgroup.mul_mem _ hconj h2'
-  · nth_rw 1 [a1413StrX0_eq_sup h2]
+  · nth_rw 1 [ClassicalInvolution.Q3.TA3.Q5Sp4.X0_eq_sup h2]
     refine sup_le ?_ ?_
     · have hperf : Group.IsPerfect (E1 K) := (isQuasisimple_E1 h2 h4).1
       have hle : ⁅E1 K, E1 K⁆ ≤
@@ -493,7 +439,7 @@ private theorem a1413StrExistsE1NotMemE2 (h2 : (2 : K) ≠ 0) :
   have hcomm : ∀ y ∈ E1 K, proj 2 K (blkSL K (g, 1)) * y =
       y * proj 2 K (blkSL K (g, 1)) :=
     fun y hy => (commute_E1_E2 hy hmem).symm
-  rcases a1413Str_eq_one_or_u1_of_central_E1 h2 hx1 hcomm with h1 | h1
+  rcases ComponentClassification.CatFactsSp4.eq_one_or_u1_of_central_E1 h2 hx1 hcomm with h1 | h1
   · rcases (proj_blkSL_eq_one_iff (g, 1)).mp h1 with ⟨hg, -⟩ | ⟨-, h1'⟩
     · exact hg_ne_one hg
     · exact one_ne_neg_one_mat h2 h1'
@@ -540,11 +486,11 @@ theorem a1413StrCentralizer_X0 (h2 : (2 : K) ≠ 0) (_h4 : 4 ≤ Nat.card K) :
             _ = e1 * (y * e2) := by rw [mul_assoc]
         exact mul_left_cancel h3
       have hz1 : e1 ∈ zpowers (u1 K) := by
-        rcases a1413Str_eq_one_or_u1_of_central_E1 h2 he1 he1c with h | h <;> rw [h]
+        rcases ComponentClassification.CatFactsSp4.eq_one_or_u1_of_central_E1 h2 he1 he1c with h | h <;> rw [h]
         · exact Subgroup.one_mem _
         · exact Subgroup.mem_zpowers _
       have hz2 : e2 ∈ zpowers (u1 K) := by
-        rcases a1413Str_eq_one_or_u1_of_central_E2 h2 he2 he2c with h | h <;> rw [h]
+        rcases ComponentClassification.CatFactsSp4.eq_one_or_u1_of_central_E2 h2 he2 he2c with h | h <;> rw [h]
         · exact Subgroup.one_mem _
         · exact Subgroup.mem_zpowers _
       exact Subgroup.mul_mem _ hz1 hz2
@@ -589,23 +535,6 @@ theorem a1413StrCentralizer_X0 (h2 : (2 : K) ≠ 0) (_h4 : 4 ≤ Nat.card K) :
 section Generic
 
 variable {G : Type} [Group G]
-
-theorem a1413StrMapCentralizerSingleton (φ : MulAut G) (b : G) :
-    (centralizer ({b} : Set G)).map φ.toMonoidHom = centralizer ({φ b} : Set G) := by
-  ext h
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    have hg' : g * b = b * g := mem_centralizer_singleton_iff.mp hg
-    exact mem_centralizer_singleton_iff.mpr (by
-      show (MulEquiv.toMonoidHom φ) g * (MulEquiv.toMonoidHom φ) b =
-        (MulEquiv.toMonoidHom φ) b * (MulEquiv.toMonoidHom φ) g
-      rw [← MonoidHom.map_mul, ← MonoidHom.map_mul, hg'])
-  · intro hh
-    have hh' : h * φ b = φ b * h := mem_centralizer_singleton_iff.mp hh
-    refine ⟨φ.symm h, ?_, by simp⟩
-    exact mem_centralizer_singleton_iff.mpr (by
-      apply φ.injective
-      simpa only [map_mul, MulEquiv.apply_symm_apply] using hh')
 
 end Generic
 

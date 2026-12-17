@@ -13,17 +13,6 @@ section TwoPower
 
 variable {G : Type*} [Group G]
 
-theorem mul_mem_of_two_power {K : Subgroup G} {k r : G} (hk : k ∈ K)
-    (hr : r ∈ Subgroup.normalizer (K : Set G)) {e : ℕ} (hre : r ^ 2 ^ e = 1)
-    (hodd : Odd (orderOf (k * r))) : k * r ∈ K := by
-  obtain ⟨k', hk', h⟩ := A4.exists_pow_mul_eq hk hr (2 ^ e)
-  rw [hre, mul_one] at h
-  have hcop : Nat.Coprime (2 ^ e) (orderOf (k * r)) :=
-    Nat.Coprime.pow_left e (Nat.coprime_two_left.mpr hodd)
-  have h2 := A4.mem_zpowers_pow_of_coprime hcop
-  rw [h] at h2
-  exact (Subgroup.zpowers_le.mpr hk') h2
-
 end TwoPower
 
 section Prod

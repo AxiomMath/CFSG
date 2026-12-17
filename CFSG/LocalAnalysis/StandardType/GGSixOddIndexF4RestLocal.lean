@@ -12,6 +12,9 @@ public import CFSG.LieType.Chevalley.C2E6SubsystemBruhatDefs
 public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 public import CFSG.LieType.Chevalley.GraphFixedE6DiagonalCubes
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Quasithin.Background.E1Sec7
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -26,16 +29,6 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem isPGroup_of_isElemAbelian {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
-theorem isElemAbelian_map {H : Type*} [Group H] {p : ℕ} (f : G →* H) {E : Subgroup G}
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := CFSG.SectionRank.isElemAbelian_map hE _
-
-theorem isElemAbelian_subgroupOf {p : ℕ} {E : Subgroup G} (Y : Subgroup G)
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.subgroupOf Y) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hE Y
-
 theorem isElemAbelian_comap {H : Type*} [Group H] {ψ : H →* G} (hψ : Function.Injective ψ)
     {p : ℕ} {B : Subgroup G} (hB : IsElemAbelian p B) : IsElemAbelian p (B.comap ψ) := by
   refine ⟨⟨⟨fun a b => Subtype.ext (hψ ?_)⟩⟩, fun x hx => hψ ?_⟩
@@ -43,10 +36,6 @@ theorem isElemAbelian_comap {H : Type*} [Group H] {ψ : H →* G} (hψ : Functio
     rw [map_mul, map_mul]
     exact congrArg Subtype.val (hB.1.is_comm.comm ⟨ψ a, a.2⟩ ⟨ψ b, b.2⟩)
   · rw [map_pow, hB.2 _ hx, map_one]
-
-theorem card_map_conj (g : G) (E : Subgroup G) :
-    Nat.card (E.map (MulAut.conj g).toMonoidHom) = Nat.card E :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 theorem card_eq_mul_of_existsUnique {P Q M : Subgroup G} (hQ : Q ≤ P) (hM : M ≤ P)
     (h : ∀ g ∈ P, ∃! qm : G × G, qm.1 ∈ Q ∧ qm.2 ∈ M ∧ g = qm.1 * qm.2) :
@@ -239,8 +228,8 @@ theorem twoLocal_card_le_of_levi
   set F := (E.map (MulAut.conj g⁻¹).toMonoidHom).map (adjointGroup .F4 K).subtype with hFdef
   have hFA : F ≤ A := Subgroup.map_mono (Subgroup.map_mono (hER.trans hNP))
   have hFcard : Nat.card F = Nat.card E := by
-    rw [Subgroup.card_map_of_injective (adjointGroup .F4 K).subtype_injective, card_map_conj]
-  have hFel : IsElemAbelian p F := isElemAbelian_map _ (isElemAbelian_map _ hE)
+    rw [Subgroup.card_map_of_injective (adjointGroup .F4 K).subtype_injective, LocalAnalysis.GLTheoremA.H1017.card_map_conj]
+  have hFel : IsElemAbelian p F := SignalizerFunctorTheorem.Quadratic.lift_elem_map _ (SignalizerFunctorTheorem.Quadratic.lift_elem_map _ hE)
   obtain ⟨hQP, -, -, hMP, -, -, huniq, -, -, -, -, -, hfin⟩ :=
     parabolic_root_radical_Levi_factors (τ := .F4) (K := K) J₀
   obtain ⟨-, hQ2, -⟩ := hfin 2
@@ -251,9 +240,9 @@ theorem twoLocal_card_le_of_levi
     intro hd
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd))
   obtain ⟨x, -, hxM⟩ := exists_conj_le_of_card_eq_mul hMP hcard hQp (hFA.trans hAP)
-    (isPGroup_of_isElemAbelian hFel)
+    (Open.IsElemAbelian.isPGroup hFel)
   set F' := F.map (MulAut.conj x).toMonoidHom with hF'def
-  have hF'el : IsElemAbelian p F' := isElemAbelian_map _ hFel
+  have hF'el : IsElemAbelian p F' := SignalizerFunctorTheorem.Quadratic.lift_elem_map _ hFel
   have hF'L : F' ≤ subsystemGroup .F4 K J₀ := by
     intro y hy
     have hyM : y ∈ subsystemGroup .F4 K J₀ ⊔ torusGroup .F4 K := by
@@ -261,7 +250,7 @@ theorem twoLocal_card_le_of_levi
       exact hxM hy
     exact mem_of_mem_sup_of_pow_eq_one (RootCentExc.torusGroup_le_normalizer_leviGens J₀) hp hpq
       (fun h hh => pow_card_sub_one_eq_one_of_mem_torusGroup hh) hyM (hF'el.2 y hy)
-  calc Nat.card E = Nat.card F' := by rw [card_map_conj, hFcard]
+  calc Nat.card E = Nat.card F' := by rw [LocalAnalysis.GLTheoremA.H1017.card_map_conj, hFcard]
     _ ≤ p ^ 3 := hL i F' hF'L hF'el
 
 end F4
@@ -305,3 +294,46 @@ end Main
 end F4Rest
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG
+open CFSG.Open
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.StandardType.F4Rest
+open scoped MatrixGroups
+
+public theorem card_le_pow_of_le_map_subtype {τ : Tag} {K : Type} [Field K] [Finite K] {p k : ℕ}
+    (hp : p.Prime) {S : Subgroup (adjointGroup τ K)} [Finite S]
+    (hS : CFSG.Open.pRank p (⊤ : Subgroup S) ≤ k) {E : Subgroup (ModGL τ K)}
+    (hE : E ≤ S.map (adjointGroup τ K).subtype) (hEel : IsElemAbelian p E) :
+    Nat.card E ≤ p ^ k := by
+  have : Fact p.Prime := ⟨hp⟩
+  have : Fintype K := Fintype.ofFinite K
+  set E' : Subgroup (adjointGroup τ K) := E.comap (adjointGroup τ K).subtype with hE'def
+  have hErange : E ≤ (adjointGroup τ K).subtype.range :=
+    hE.trans (Subgroup.map_le_range _ _)
+  have hE'le : E' ≤ S := by
+    intro x hx
+    obtain ⟨y, hy, hyx⟩ := hE hx
+    rwa [show y = x from Subtype.ext hyx] at hy
+  have hcard : Nat.card E' = Nat.card E := by
+    calc Nat.card E' = Nat.card (E'.map (adjointGroup τ K).subtype) :=
+          (Subgroup.card_map_of_injective (adjointGroup τ K).subtype_injective).symm
+      _ = Nat.card E := by rw [hE'def, Subgroup.map_comap_eq_self hErange]
+  have hE'el : IsElemAbelian p E' :=
+    isElemAbelian_comap (adjointGroup τ K).subtype_injective hEel
+  obtain ⟨m, hm⟩ := (hE'el.isPGroup : IsPGroup p E').exists_card_eq
+  have hmle : m ≤ k := by
+    have h1 : m ≤ CFSG.Open.pRank p S :=
+      CFSG.SectionRank.le_pRank hp.one_lt hE'le hE'el hm
+    rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup S] at h1
+    exact h1.trans hS
+  calc Nat.card E = Nat.card E' := hcard.symm
+    _ = p ^ m := hm
+    _ ≤ p ^ k := Nat.pow_le_pow_right hp.pos hmle
+
+end CFSG.LocalAnalysis.GLTheoremA

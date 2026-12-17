@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I167ExcDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInputs
 public import CFSG.Quasithin.Vol2.Ch11SecOE5B
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Shared.LocalAnalysis.GLTheoremA.S12.Inputs123
 
 public section
 
@@ -57,7 +58,7 @@ theorem exc3_fieldRel {B X D J : Subgroup Ω} {x : Ω} (H : ExcHyp 3 B X D J x) 
     obtain ⟨iJ, hiJ, ⟨eJ'⟩⟩ := hJ
     rcases hiJ with ⟨hf1, n, -, hn5, hi⟩ | ⟨hf1, n, -, hn6, hi⟩ | ⟨n, -, hn3, hnk, hk1, -, hi⟩
     · exact exc_fieldRel_of_lieModel (d := ⟨LocalTwo.excIndex k qc, hv⟩) H hd eE
-        (hf1.symm ▸ fld_lieModel_of_isLnA hn5 ⟨iJ, hi, ⟨eJ'⟩⟩)
+        (hf1.symm ▸ exists_label_isLnA_aux1 hn5 ⟨iJ, hi, ⟨eJ'⟩⟩)
     · exact exc_fieldRel_of_lieModel (d := ⟨LocalTwo.excIndex k qc, hv⟩) H hd eE
         (hf1.symm ▸ fld_lieModel_of_isOmMA (by omega) ⟨iJ, hi, ⟨eJ'⟩⟩)
     · rcases fld_lieModel_of_isOmPA hk1 hn3 hnk ⟨iJ, hi, ⟨eJ'⟩⟩ with ⟨-, hm⟩ | ⟨-, -, hm⟩

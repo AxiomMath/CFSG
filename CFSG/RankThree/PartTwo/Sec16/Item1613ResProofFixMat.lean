@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec16.Item1613StepsProofFixMat
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseI
 import CFSG.RankThree.PartTwo.Sec12.KS128NotHJPGL
+import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldFour
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_2
 
 public section
 
@@ -20,53 +22,11 @@ open scoped Matrix
 
 variable {K : Type} [Field K]
 
-theorem offdiag_eq_zero_of_commute_diagTau {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
-    {h : GL (Fin 3) K} (hh : h * diagTau hτ = diagTau hτ * h) :
-    ∀ i j : Fin 3, i ≠ j → (h : Matrix (Fin 3) (Fin 3) K) i j = 0 := by
-  have hτ0 : τ ≠ 0 := by
-    rintro rfl
-    rw [zero_pow (by norm_num)] at hτ
-    exact zero_ne_one hτ
-  have hτ2 : τ ^ 2 ≠ 1 := by
-    intro h1
-    apply hτ1
-    calc τ = τ ^ 3 / τ ^ 2 := by field_simp
-      _ = 1 := by rw [hτ, h1, div_one]
-  have hττ2 : τ ≠ τ ^ 2 := by
-    intro h1
-    apply hτ1
-    have : τ * τ = τ * 1 := by rw [← sq, ← h1, mul_one]
-    exact mul_left_cancel₀ hτ0 this
-  set H : Matrix (Fin 3) (Fin 3) K := (h : Matrix (Fin 3) (Fin 3) K) with hHdef
-  have hM := congrArg (fun A : GL (Fin 3) K => (A : Matrix (Fin 3) (Fin 3) K)) hh
-  simp only [Units.val_mul, coe_diagTau] at hM
-  rw [← hHdef] at hM
-  have ent : ∀ i j, (H * !![τ, 0, 0; 0, τ ^ 2, 0; 0, 0, 1]) i j =
-      (!![τ, 0, 0; 0, τ ^ 2, 0; 0, 0, 1] * H) i j := fun i j => by rw [hM]
-  have aux : ∀ {X u v : K}, u ≠ v → X * u = v * X → X = 0 := fun {X u v} huv hX => by
-    have h' : X * (u - v) = 0 := by rw [mul_sub, hX, mul_comm, sub_self]
-    exact (mul_eq_zero.mp h').resolve_right (sub_ne_zero.mpr huv)
-  have e01 := ent 0 1
-  have e02 := ent 0 2
-  have e10 := ent 1 0
-  have e12 := ent 1 2
-  have e20 := ent 2 0
-  have e21 := ent 2 1
-  simp [Matrix.mul_apply, Fin.sum_univ_three] at e01 e02 e10 e12 e20 e21
-  have y01 : H 0 1 = 0 := aux (Ne.symm hττ2) (by linear_combination e01)
-  have y02 : H 0 2 = 0 := aux (Ne.symm hτ1) (by linear_combination e02)
-  have y10 : H 1 0 = 0 := aux hττ2 (by linear_combination e10)
-  have y12 : H 1 2 = 0 := aux (Ne.symm hτ2) (by linear_combination e12)
-  have y20 : H 2 0 = 0 := aux hτ1 (by linear_combination e20)
-  have y21 : H 2 1 = 0 := aux hτ2 (by linear_combination e21)
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp [y01, y02, y10, y12, y20, y21] at hij ⊢
-
 theorem commute_of_commute_diagTau {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {h k : GL (Fin 3) K}
     (hh : h * diagTau hτ = diagTau hτ * h) (hk : k * diagTau hτ = diagTau hτ * k) :
     h * k = k * h := by
-  have zh := offdiag_eq_zero_of_commute_diagTau hτ hτ1 hh
-  have zk := offdiag_eq_zero_of_commute_diagTau hτ hτ1 hk
+  have zh := Sec4.offdiag_eq_zero_of_commute_diagTau hτ hτ1 hh
+  have zk := Sec4.offdiag_eq_zero_of_commute_diagTau hτ hτ1 hk
   apply Units.ext
   rw [Units.val_mul, Units.val_mul]
   ext i j

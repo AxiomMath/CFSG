@@ -13,6 +13,7 @@ public import CFSG.GH74.GLS.C3.Layer1.PU4Proved
 public import CFSG.Milestones.CT_rank_two_standard_recognition_frontier
 public import CFSG.Milestones.CT_even_small_Lie_standard_frontier
 public import CFSG.Milestones.CL_LIT_classical_involution_theorem
+import CFSG.LocalAnalysis.ComponentClassification.RankTwoFrontierFinal
 
 public section
 
@@ -45,7 +46,7 @@ theorem phaseInputs_holds
   · exact
     { bIg := CFSG.GH74.GLS.b_ig_6_10_proved
       bPU4 := CFSG.GH74.GLS.b_cor_PU4_proved
-      rankTwo := CFSG.Milestones.ct_rank_two_standard_recognition_frontier_models
+      rankTwo := RankTwoStandard.ct_rank_two_standard_recognition_models
       smallLie := CFSG.Milestones.ct_even_small_lie_standard_frontier_models
       quat := fun hC G _ _ L hS S r hr e =>
         CFSG.OddStandard.quaternion_oddLie_or_M12 hC hS S hr e
@@ -57,11 +58,11 @@ theorem phaseInputs_holds
          fun ⟨e⟩ => by rw [Nat.card_congr e.toEquiv]; exact CFSG.Sporadic.HS.card_HS⟩
       g2Four := fun X _ h =>
         (CFSG.Timmesfeld.card_chevalleyExceptionalModel_two
-          (CFSG.Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel (t := .G2) (by decide)
+          (HarrisLit.T1.F3FG.lieModel_exceptional (τ := .G2) (by decide)
             h)).trans (by decide : CFSG.Open.ordG2 (2 ^ 2) = 251596800)
       a8 := fun X _ h n hn =>
         (CFSG.ComponentClassification.PSL3Four.excludes_alternating_models_stated X
-          (CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) h)).2.2 (Fin n)
+          (LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)).2.2 (Fin n)
             (by simpa using hn)
       g2Derived := CFSG.Quasithin.EmptyFaithfulMultiple.g2TwoDerivedUnitaryTransport_holds }
 

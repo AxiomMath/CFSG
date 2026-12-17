@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.PartII.O2Row
 public import CFSG.Fischer.Classification.PartII.Herm.Graph
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public noncomputable section
 
@@ -25,8 +26,6 @@ theorem sign_of_eq_one_or_forall_ne :
 theorem commute_finRotate_of_sign :
     ∀ σ : Equiv.Perm (Fin 3), Equiv.Perm.sign σ = 1 → σ * finRotate 3 = finRotate 3 * σ := by
   decide
-
-theorem sign_swap_zero_one : Equiv.Perm.sign (Equiv.swap (0 : Fin 3) 1) = -1 := by decide
 
 @[expose] def swapIf (b : ZMod 2) : Equiv.Perm (Fin 3) := by
   classical exact if b = 0 then 1 else Equiv.swap 0 1
@@ -209,7 +208,7 @@ theorem signBit_swapIf (b : ZMod 2) : signBit (Equiv.Perm.sign (swapIf b)) = b :
   rcases Symplectic.zmod_two_cases b with rfl | rfl
   · simp [swapIf, signBit_one]
   · simp only [swapIf, one_ne_zero, ite_false]
-    rw [sign_swap_zero_one, signBit_neg_one]
+    rw [s3_sign_swap01, signBit_neg_one]
 
 namespace IsTwinSection
 

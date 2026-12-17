@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.SymNatSplit
 public import CFSG.CGT.PushingUpLit.Glue.NaturalIrred
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -88,7 +89,7 @@ theorem eq_one_of_fixed_alt (hodd : Odd n) (h3 : 3 ≤ n) (v : ↥(coreMod n))
     intro i j
     by_cases hij : i = j
     · rw [hij]
-    · obtain ⟨k, hki, hkj⟩ := exists_ne_ne h3 i j
+    · obtain ⟨k, hki, hkj⟩ := CFSG.exists_ne_ne h3 i j
       have hσ : cyc i j k ∈ alternatingGroup (Fin n) :=
         Equiv.Perm.mem_alternatingGroup.2
           (cyc_isThreeCycle hij (Ne.symm hki) (Ne.symm hkj)).sign

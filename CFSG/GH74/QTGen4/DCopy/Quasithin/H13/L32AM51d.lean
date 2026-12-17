@@ -26,7 +26,7 @@ theorem exists_coords51_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h133
       unitriangular 4 (ZMod 2) ⊔ ((l1 T L V).subgroupOf K).map πK = Lin.par 4 2 := by
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   obtain ⟨πK, hπs, hkerK, hD⟩ := exists_pi_sln hP hKH hKn hTsylH
   have hHN : H ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
     hKn.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K)

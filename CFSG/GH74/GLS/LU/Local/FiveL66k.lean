@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL66g
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,7 +66,7 @@ theorem ModelPic.inf_cent_eq_bot (pic : ModelPic z t u K₁ K₂ ht hu z' S' K�
     intro y hy
     have hy' : g⁻¹ * y * g ∈ Rs := mem_cjL.mp hy
     have hconj : IsConj y (g⁻¹ * y * g) := isConj_iff.mpr ⟨g⁻¹, by group⟩
-    rw [orderOf_eq_of_isConj hconj]
+    rw [EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj]
     exact hYo _ hy'.1
   have hbot := pic.no_inv_G b66 hle hinv hord
   have h3 : cjL g Rs = cjL g ⊥ := hbot.trans (Subgroup.map_bot _).symm

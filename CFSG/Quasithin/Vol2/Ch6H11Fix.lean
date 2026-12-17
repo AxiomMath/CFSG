@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6H11Norm
 public import CFSG.Quasithin.Vol2.Ch9H11Fix
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -11,9 +12,9 @@ namespace CFSG.Quasithin.H13.H11M
 
 open CFSG.Quasithin (fixV mem_fixV rk rkIdx frobPow hermSub)
 open CFSG.Quasithin.JonesParshall (hermA mem_hermA sig sig_apply frobPow_eq_map hermA_apply
-  frobPow_mul frobPow_transpose frobPow_frobPow twist_mem)
-open CFSG.Quasithin.H13.H11P (Mat uu dd ww ul coe_uu coe_dd coe_ww coe_ul coe_inv_mul
-  coe_mul_inv eq_one_of_sq_eq_one Uu card_Uu)
+  frobPow_mul frobPow_frobPow twist_mem)
+open CFSG.Quasithin.H13.H11P (Mat uu dd ww ul coe_uu coe_dd coe_ww coe_ul coe_inv_mul coe_mul_inv Uu
+  card_Uu)
 open CFSG.RankThree.PartOne.KCRootAxis (SL₂ slFieldAut slFieldAut_apply)
 open scoped Matrix
 
@@ -62,11 +63,6 @@ theorem conj_of_form {x : MulAut (VH a F)} {c : F} {M : SL₂ F} {τ : F ≃+* F
 omit [CharP F 2] in
 theorem mapMatrix_mul (τ ψ : F ≃+* F) (X : Mat F) :
     (τ * ψ).mapMatrix X = τ.mapMatrix (ψ.mapMatrix X) := by
-  ext i j
-  rfl
-
-omit [CharP F 2] in
-theorem mapMatrix_one (X : Mat F) : (1 : F ≃+* F).mapMatrix X = X := by
   ext i j
   rfl
 
@@ -159,13 +155,13 @@ theorem mem_LH_or_formS [Fintype F] (ha : 1 ≤ a) (hF : Fintype.card F = 2 ^ (2
   obtain ⟨hP, hl⟩ := eq_one_of_twist_eq_smul hσ (g := M * slFieldAut F τ M) (l := (c * c)⁻¹)
     fun X hX => by
       conv_rhs => rw [← hid X hX]
-      rw [mapMatrix_one, smul_smul, inv_mul_cancel₀ hcc, one_smul]
-  have hc1 : c = 1 := H11P.eq_one_of_sq_eq_one (by rw [sq]; exact inv_eq_one.mp hl)
+      rw [H11P.mapMatrix_one_apply, smul_smul, inv_mul_cancel₀ hcc, one_smul]
+  have hc1 : c = 1 := eq_one_of_sq_eq_one (by rw [sq]; exact inv_eq_one.mp hl)
   subst hc1
   rcases hτ with rfl | rfl
   · left
     refine ⟨M, MulEquiv.ext fun v => hm_injective ?_⟩
-    rw [hm_rhoH, hform, mapMatrix_one, one_smul]
+    rw [hm_rhoH, hform, H11P.mapMatrix_one_apply, one_smul]
   · right
     refine ⟨M, ?_, fun v => by rw [hform, one_smul, mapMatrix_sigE]⟩
     have := congrArg (fun g : SL₂ F => (g : Mat F)) hP
@@ -271,14 +267,6 @@ section Conj
 
 variable {V : Type} [CommGroup V]
 
-omit [CharP F 2] in
-theorem mem_fixV_zpowers {x : MulAut V} {v : V} : v ∈ fixV (Subgroup.zpowers x) ↔ x v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
-omit [CharP F 2] in
-theorem fixV_anti {X Y : Subgroup (MulAut V)} (h : X ≤ Y) : fixV Y ≤ fixV X :=
-  fun _ hv x hx => hv x (h hx)
-
 abbrev conjSub (g : MulAut V) (A : Subgroup (MulAut V)) : Subgroup (MulAut V) :=
   A.map (MulAut.conj g).toMonoidHom
 
@@ -327,7 +315,7 @@ theorem card_fix_sigH [Fintype F] (ha : 1 ≤ a) (hF : Fintype.card F = 2 ^ (2 *
     rwa [k.2.1.2] at h
   have hfix : ∀ k, mkH _ (hmem k) ∈ fixV (Subgroup.zpowers (sigH hσ)) := by
     intro k
-    rw [mem_fixV_zpowers]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     apply hm_injective
     have e1 := k.1.2
     have e2 := k.2.1.2
@@ -338,7 +326,7 @@ theorem card_fix_sigH [Fintype F] (ha : 1 ≤ a) (hF : Fintype.card F = 2 ^ (2 *
   · rw [← h3]
     refine Nat.card_le_card_of_injective (fun v => (⟨hm v.1 0 0, sig_diag (hm_mem _) 0⟩,
       ⟨hm v.1 0 1, ?_⟩, ⟨hm v.1 1 1, sig_diag (hm_mem _) 1⟩)) ?_
-    · have h := congrArg hm ((mem_fixV_zpowers (x := sigH hσ)).mp v.2)
+    · have h := congrArg hm ((Vol2.Ch10.SecB.KL7.mem_fixV_zp (f := sigH hσ)).mp v.2)
       rw [hm_sigH] at h
       have e := congrFun (congrFun h 0) 1
       rwa [frobPow_apply, ← sig_apply] at e

@@ -3,6 +3,10 @@ module
 public import Certificates.Kernel.M22Out24790.Checks
 public import CFSG.Certificates.Kernel.M22Out.CensusSound
 import all CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutTab47Check
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Init.Data.List.Lemmas_2
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 public section
 
@@ -13,18 +17,6 @@ namespace CertificateChecks.KernelM22Out24790
 open CFSG.KC.M22Out CFSG.KD.M22Out24790
 open CFSG.EvenSporadicStandard.M22Std.TabCheck CFSG.EvenSporadicStandard.M22Std.FusionCheck
   CFSG.EvenSporadicStandard.M22Std.OutCheck
-
-private theorem gD {α : Type} {l : List α} {d : α} {i : Nat} (h : i < l.length) :
-    l.getD i d = l[i] := by
-  simp [List.getD_eq_getElem?_getD, h]
-
-private theorem gD_mem {α : Type} {l : List α} {d : α} {i : Nat} (h : i < l.length) :
-    l.getD i d ∈ l := by
-  rw [gD h]
-  exact List.getElem_mem h
-
-private theorem blt_dec (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  rw [Bool.eq_iff_iff, Nat.blt_eq, decide_eq_true_iff]
 
 private theorem validT_iff (t : Tab) : validT t = true ↔ ValidT t := validK_iff t
 
@@ -207,8 +199,8 @@ private theorem bfs : bfsWords nGensTab = W ∧ W.map (wordTab nGensTab) = T := 
   obtain ⟨hT0, hW0, hT, hWl, -, -, -, hW⟩ := head
   have hW0' : W.getD 0 [] = [] := by
     have hpos : 0 < W.length := by omega
-    rw [gD hpos]
-    rw [headD_getD, gD hpos] at hW0
+    rw [CFSG.KC.M22Out.getD_of_lt hpos]
+    rw [headD_getD, CFSG.KC.M22Out.getD_of_lt hpos] at hW0
     exact hW0
   exact bfsWords_eq_of_replay sm2 (all_valid sm1) valid.1 (List.Nodup.of_map keyOf nodupT)
     (by rw [← headD_getD]; exact hT0) hW0' (by rw [hT, hWl]) hW replay_full
@@ -228,7 +220,7 @@ private theorem hyp : ClosedHyp nGensTab GI T betaTab := by
   refine ⟨valid.1, hnd, ?_, ?_, ?_, ?_, ?_, ?_, ?_, (validT_iff _).1 sm5, sm6, ?_⟩
   · rw [headD_getD] at hT0
     rw [← hT0]
-    exact gD_mem (by omega)
+    exact CFSG.q125m_mem_getD (by omega)
   · exact mul_mem_of_replay sm2 (all_valid sm1) valid.1 hnd (by rw [hT, hWl]) hW replay_full
   · intro t ht
     rw [← bfs.2] at ht
@@ -265,7 +257,7 @@ private theorem hvL : ∀ t ∈ T ++ U, ValidT t :=
   fun t ht => (List.mem_append.1 ht).elim (valid.1 t) (valid.2.1 t)
 
 private theorem hvIT {j : Nat} (hj : j < 375) : ValidT (IT.getD j idTab) :=
-  valid.2.2 _ (gD_mem (by rw [icf.2.2.1]; exact hj))
+  valid.2.2 _ (CFSG.q125m_mem_getD (by rw [icf.2.2.1]; exact hj))
 
 private theorem hi : ∀ s < 12, invSegOK s = true := fun s hs =>
   match s, hs with
@@ -326,7 +318,7 @@ private theorem hclass : ∀ j (hj : j < 375),
   have hlen : j < (PR.zip CL).length := by simp [treef.2.1, treef.2.2.1, hj]
   have := List.all_eq_true.1 h _ (List.getElem_mem hlen)
   simp only [List.getElem_zip, Nat.beq_eq] at this
-  rw [this, gD (by rw [treef.2.2.1]; exact hj)]
+  rw [this, CFSG.KC.M22Out.getD_of_lt (by rw [treef.2.2.1]; exact hj)]
 
 private theorem hpar : ∀ j (hj : j < 375), (PR[j]'(by rw [treef.2.1]; exact hj)).1 < 375 := by
   intro j hj
@@ -372,7 +364,7 @@ private theorem tree_conj : ∀ d j (hj : j < 375),
     · exact ⟨j, root_rep hj h3, rfl, idTab, List.mem_append_left _ hyp.one,
         by rw [tmul_id_left (hvIT hj), tmul_id_right (hvIT hj)]⟩
     · have hp := hpar j hj
-      rw [gD (l := PR) (d := (0, 0, 0)) (by omega)] at hdep
+      rw [CFSG.KC.M22Out.getD_of_lt (l := PR) (d := (0, 0, 0)) (by omega)] at hdep
       obtain ⟨r, hr, hcr, g, hg, he⟩ := ih _ hp (by omega)
       obtain ⟨hgl, hgil, h1, -⟩ := letter hl
       have hgv := hyp.valid hg
@@ -432,17 +424,17 @@ private theorem repCent {i r : Nat} (hr : r ∈ repIdx) (hok : repOK i r = true)
     obtain ⟨k, hk, hke⟩ := List.mem_iff_getElem.1 he.1
     have hk' : k < 375 := by simpa [hIT, hCL] using hk
     refine ⟨k, hk', ?_, ?_⟩
-    · rw [← hke, List.getElem_zip, gD (l := IT) (by omega)]
-    · rw [← he.2, ← hke, List.getElem_zip, gD (l := CL) (by omega)]
+    · rw [← hke, List.getElem_zip, CFSG.KC.M22Out.getD_of_lt (l := IT) (by omega)]
+    · rw [← he.2, ← hke, List.getElem_zip, CFSG.KC.M22Out.getD_of_lt (l := CL) (by omega)]
   have hITL : ∀ s ∈ IT, s ∈ T ++ T.map (tmul betaTab) := by
     intro s hs
     rw [← filter_eq] at hs
     rw [U_eq]
     exact (List.mem_filter.1 hs).1
-  have hup := HG.orbit_bound (hITL _ (gD_mem (l := IT) (i := r) (by omega))) O hOnd
+  have hup := HG.orbit_bound (hITL _ (CFSG.q125m_mem_getD (l := IT) (k := r) (by omega))) O hOnd
     (fun s hs => by
       obtain ⟨k, hk, rfl, -⟩ := hmem s hs
-      exact hITL _ (gD_mem (l := IT) (i := k) (by omega)))
+      exact hITL _ (CFSG.q125m_mem_getD (l := IT) (k := k) (by omega)))
     (fun s hs => by
       obtain ⟨k, hk, rfl, hck⟩ := hmem s hs
       obtain ⟨r', hr', hcr', g, hg, he⟩ := tree_conj _ k hk (Nat.le_refl _)
@@ -494,7 +486,7 @@ private theorem cent_all : ∀ d j (hj : j < 375),
     · have hp := hpar j hj
       obtain ⟨hg, hgi, h1, h2⟩ := letter hl
       rw [← hconj, centN_conj hg hgi h1 h2 nodupL hvL (hcl hl) (hvIT hp)]
-      rw [gD (l := PR) (d := (0, 0, 0)) (by omega)] at hdep
+      rw [CFSG.KC.M22Out.getD_of_lt (l := PR) (d := (0, 0, 0)) (by omega)] at hdep
       rw [ih _ hp (by omega), hclass j hj]
 
 private theorem data_j {j : Nat} (hj : j < 375) :
@@ -511,8 +503,8 @@ private theorem data_j {j : Nat} (hj : j < 375) :
   have := List.all_eq_true.1 h _ (List.getElem_mem hlen)
   simp only [List.getElem_zip, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq, beq_iff_eq, fixK_eq,
     memK_eq] at this
-  rw [gD (l := IT) (by rw [hIT]; exact hj), gD (l := IX) (by rw [hIX]; exact hj),
-    gD (l := CL) (by rw [hCL]; exact hj)]
+  rw [CFSG.KC.M22Out.getD_of_lt (l := IT) (by rw [hIT]; exact hj), CFSG.KC.M22Out.getD_of_lt (l := IX) (by rw [hIX]; exact hj),
+    CFSG.KC.M22Out.getD_of_lt (l := CL) (by rw [hCL]; exact hj)]
   exact ⟨this.1.1.1.1, this.1.1.1.2, this.1.1.2, this.1.2, this.2⟩
 
 private theorem memT {j : Nat} (hj : j < 375) :
@@ -524,7 +516,7 @@ private theorem memT {j : Nat} (hj : j < 375) :
   have hp' : packT (IT.getD j idTab) = tabAt (packTs (T ++ U)) (IX.getD j 0) := hp
   rw [tabAt_packTs hvL hk] at hp'
   have he := packT_inj (hvIT hj) (hvL _ (List.getElem_mem hk)) hp'
-  rw [blt_dec, decide_eq_decide]
+  rw [CFSG.blt_eq_decide, decide_eq_decide]
   constructor
   · intro hmem
     by_contra hx
@@ -544,8 +536,8 @@ private theorem data_eq :
   · simp [hIT, hCL]
   · intro j h1 h2
     have hj : j < 375 := by simpa [hIT] using h1
-    rw [List.getElem_map, List.getElem_map, ← gD (d := idTab) (by rw [hIT]; exact hj),
-      ← gD (d := 5) (by rw [hCL]; exact hj)]
+    rw [List.getElem_map, List.getElem_map, ← CFSG.KC.M22Out.getD_of_lt (d := idTab) (by rw [hIT]; exact hj),
+      ← CFSG.KC.M22Out.getD_of_lt (d := 5) (by rw [hCL]; exact hj)]
     obtain ⟨-, -, hin, hfix, hf1⟩ := data_j hj
     unfold invData
     rw [cent_all _ j hj (Nat.le_refl _), hfix, memT hj, hin, hf1]

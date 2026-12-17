@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF1Stab
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -33,12 +34,6 @@ theorem exists_span_singleton_eq {p : Submodule (ZMod 2) I} (hp : finrank (ZMod 
   · rw [Submodule.span_le, Set.singleton_subset_iff]
     exact hxp
   · rw [finrank_span_singleton hx0, hp]
-
-theorem natCard_submodule_eq {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-    (W : Submodule (ZMod 2) V) : Nat.card W = 2 ^ finrank (ZMod 2) W := by
-  have : Fintype W := Fintype.ofFinite W
-  rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod 2) (V := W)]
-  rfl
 
 omit [Module.Finite (ZMod 2) I] in
 theorem mem_unipRad_iff' (W : Submodule (ZMod 2) I) (g : I ≃ₗ[ZMod 2] I) :

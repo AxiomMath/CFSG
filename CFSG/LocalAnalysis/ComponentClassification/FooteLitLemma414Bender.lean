@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma413Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,11 +20,11 @@ theorem exists_isSylowOf_ge_mem_normalizer {D P : Subgroup G} (hPD : P ≤ D)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hXD : D ⊔ zpowers y ≤ normalizer (D : Set G) := sup_le le_normalizer (zpowers_le.mpr hyD)
   have hPy : IsPGroup 2 ↥(P ⊔ zpowers y) :=
-    hP.to_sup_of_normal_left' (isPGroup_two_zpowers_of_sq_eq_one hy2) (zpowers_le.mpr hyP)
-  obtain ⟨Q, hQ, hPQ⟩ := exists_isSylowOf_ge_of_le (sup_le_sup_right hPD _) hPy
+    hP.to_sup_of_normal_left' (GroupTheory.isPGroup_zpowers_of_sq_eq_one hy2) (zpowers_le.mpr hyP)
+  obtain ⟨Q, hQ, hPQ⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (sup_le_sup_right hPD _) hPy
   refine ⟨Q ⊓ D, hQ.inf_of_le_normalizer le_sup_left hXD,
     le_inf (le_sup_left.trans hPQ) hPD, ?_⟩
-  exact mem_normalizer_inf_of_mem (le_normalizer (hPQ (mem_sup_right (mem_zpowers y)))) hyD
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (hPQ (Subgroup.mem_sup_right (mem_zpowers y)))) hyD
 
 theorem exists_card_eight_le_of_sq_eq_one {V : Subgroup G} (hV2 : ∀ x ∈ V, x ^ 2 = 1)
     (hV8 : 8 ≤ Nat.card V) :
@@ -84,7 +87,7 @@ theorem exists_commutator_mem_pair {A K : Subgroup G} (hA2 : ∀ x ∈ A, x ^ 2 
   classical
   set F := A ⊓ K with hF
   have hF2 : ∀ x ∈ F, x ^ 2 = 1 := fun x hx => hA2 x (mem_inf.mp hx).1
-  have hyF : y ∈ normalizer (F : Set G) := mem_normalizer_inf_of_mem hyA hyK
+  have hyF : y ∈ normalizer (F : Set G) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hyA hyK
   have hcF := fun {x : G} (hx : x ∈ F) => mul_conj_mem_inf_centralizer hF2 hy2 hyF hx
   obtain ⟨a, haF, hay⟩ : ∃ a ∈ F, y * a * y⁻¹ ≠ a := by
     by_contra hall

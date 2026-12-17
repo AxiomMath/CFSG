@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Step9
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -30,22 +33,6 @@ theorem exists_conj_normalizes {M T : Subgroup G} (hT : IsSylowOf 2 T M) {c : G}
     have hyt' : c * y * c⁻¹ = k * t * k⁻¹ := by simpa [MulAut.conj_apply] using hyt
     rwa [show (k⁻¹ * c)⁻¹ * t * (k⁻¹ * c) = c⁻¹ * (k * t * k⁻¹) * c by group, ← hyt',
       show c⁻¹ * (c * y * c⁻¹) * c = y by group]
-
-omit [Finite G] in
-theorem map_conj_centralizer_inf (a b c : G) :
-    (centralizer ({a} : Set G) ⊓ centralizer {b}).map (MulAut.conj c).toMonoidHom =
-      centralizer {c * a * c⁻¹} ⊓ centralizer {c * b * c⁻¹} := by
-  rw [Subgroup.map_inf _ _ _ (MulAut.conj c).injective, map_centralizer_singleton_mulEquiv,
-    map_centralizer_singleton_mulEquiv, MulAut.conj_apply, MulAut.conj_apply]
-
-omit [Finite G] in
-theorem conj_eq_of_commute {k x : G} (h : k * x = x * k) : k⁻¹ * x * k = x := by
-  rw [mul_assoc, ← h, ← mul_assoc, inv_mul_cancel, one_mul]
-
-omit [Finite G] in
-theorem commute_mul' {k a b : G} (ha : k * a = a * k) (hb : k * b = b * k) :
-    k * (a * b) = (a * b) * k :=
-  (Commute.mul_right (a := k) (b := a) (c := b) ha hb).eq
 
 namespace Step6
 
@@ -98,7 +85,7 @@ theorem exists_pi (hI : C3Inputs) (h : C3Config G z L p f)
   have hMz : ∀ {c : G}, c * z * c⁻¹ = z → c * d.z₁ * c⁻¹ = z * d.z₁ →
       M.map (MulAut.conj c).toMonoidHom = M := by
     intro c h1 h2
-    rw [hMdef, map_conj_centralizer_inf, h1, h2, T23.centralizer_inf_mul]
+    rw [hMdef, HarrisEnd.map_conj_inf_centralizer', h1, h2, T23.centralizer_inf_mul]
   obtain ⟨k₁, hk₁M, hn₁, hn₂⟩ := exists_conj_normalizes hT (hMz haz ha)
   set n := k₁⁻¹ * a with hn
   have hk₁H : k₁ ∈ centralizer ({z} : Set G) := (mem_inf.mp hk₁M).1
@@ -110,7 +97,7 @@ theorem exists_pi (hI : C3Inputs) (h : C3Config G z L p f)
   have hnz₁ : n * d.z₁ * n⁻¹ = z * d.z₁ := by
     calc n * d.z₁ * n⁻¹ = k₁⁻¹ * (a * d.z₁ * a⁻¹) * k₁ := by rw [hn]; group
       _ = k₁⁻¹ * (z * d.z₁) * k₁ := by rw [ha]
-      _ = z * d.z₁ := conj_eq_of_commute (commute_mul' hk₁z hk₁z₁)
+      _ = z * d.z₁ := conj_eq_of_commute (comm_mul_of hk₁z hk₁z₁)
   have hπz : (a * d.b) * z * (a * d.b)⁻¹ = d.z₁ := by
     calc (a * d.b) * z * (a * d.b)⁻¹ = a * (d.b * z * d.b⁻¹) * a⁻¹ := by group
       _ = (a * z * a⁻¹) * (a * d.z₁ * a⁻¹) := by rw [d.hbz]; group
@@ -119,7 +106,7 @@ theorem exists_pi (hI : C3Inputs) (h : C3Config G z L p f)
     calc (a * d.b) * d.z₁ * (a * d.b)⁻¹ = a * (d.b * d.z₁ * d.b⁻¹) * a⁻¹ := by group
       _ = z * d.z₁ := by rw [d.hbz₁, ha]
   have hMπ : M.map (MulAut.conj (a * d.b)).toMonoidHom = M := by
-    rw [hMdef, map_conj_centralizer_inf, hπz, hπz₁, hc, T23.centralizer_inf_mul, inf_comm]
+    rw [hMdef, HarrisEnd.map_conj_inf_centralizer', hπz, hπz₁, hc, T23.centralizer_inf_mul, inf_comm]
   obtain ⟨k₂, hk₂M, hπ₁, hπ₂⟩ := exists_conj_normalizes hT hMπ
   set π := k₂⁻¹ * (a * d.b) with hπ
   have hk₂z₁ : k₂ * d.z₁ = d.z₁ * k₂ := mem_centralizer_singleton_iff.mp (mem_inf.mp hk₂M).2
@@ -129,7 +116,7 @@ theorem exists_pi (hI : C3Inputs) (h : C3Config G z L p f)
       _ = d.z₁ := by rw [hπz]; exact conj_eq_of_commute hk₂z₁
   have hπz₁' : π * d.z₁ * π⁻¹ = z * d.z₁ := by
     calc π * d.z₁ * π⁻¹ = k₂⁻¹ * ((a * d.b) * d.z₁ * (a * d.b)⁻¹) * k₂ := by rw [hπ]; group
-      _ = z * d.z₁ := by rw [hπz₁]; exact conj_eq_of_commute (commute_mul' hk₂z hk₂z₁)
+      _ = z * d.z₁ := by rw [hπz₁]; exact conj_eq_of_commute (comm_mul_of hk₂z hk₂z₁)
   have hK1 : ∀ k ∈ centralizer ({z} : Set G), (∀ t ∈ T, k * t * k⁻¹ ∈ T) →
       ∀ t ∈ T, t⁻¹ * (k * t * k⁻¹) ∈ L := fun k hk hkT t ht =>
     h.inv_mul_conj_mem hI hTH hTp ht hk (hkT t ht)

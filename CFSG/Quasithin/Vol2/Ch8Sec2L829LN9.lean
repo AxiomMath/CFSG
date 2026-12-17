@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS4L2
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -187,13 +188,13 @@ theorem not_surv1_of_pRank_three {G : Type} [Group G] [Finite G] {H K M : Subgro
       rw [map_pow, hE₀.2 _ hpE]
     exact (QuotientGroup.eq_one_iff _).mp h1
   have hcard_P : Nat.card P = 9 * Nat.card Y := by
-    rw [hPdef, card_comap_mk' Y E₀, hE₀9]
+    rw [hPdef, card_comap_quot Y E₀, hE₀9]
   obtain ⟨F, -, hF, hF9⟩ := exists_elemAb9_of_two_kernel P Y hJ2 hYP hcomm_P hcube_P hcard_P
   have hFH : F.map H.subtype ≤ H := by
     intro x hx
     obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.mp hx
     exact y.2
-  have hF' : IsElemAbelian 3 (F.map H.subtype) := isElemAbelian_map 3 H.subtype hF
+  have hF' : IsElemAbelian 3 (F.map H.subtype) := QuasithinUnique.Id2519.isElemAbelian_map_hom 3 H.subtype hF
   have hF'9 : Nat.card (F.map H.subtype) = 9 := by
     rw [Subgroup.card_map_of_injective H.subtype_injective, hF9]
   have h2 := two_le_pRank_three_of_elemAb9 hFH hF' hF'9

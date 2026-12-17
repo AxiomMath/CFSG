@@ -25,15 +25,6 @@ theorem e6Char_eq : e6Char q hv = q.p := LieTypeIndex.characteristic_twistedE6 q
 abbrev e6Fr : e6Closure q hv →+* e6Closure q hv :=
   iterateFrobenius (e6Closure q hv) (e6Char q hv) (ValidLieTypeIndex.fieldExponent ⟨_, hv⟩)
 
-theorem graphPermE6_eq (i : Fin 6) : graphPermE6 i = TwistTag.E6.perm i := by
-  fin_cases i
-  · rw [show ((fun i => i) ⟨0, by decide⟩ : Fin 6) = 0 from rfl, graphPermE6_apply_zero]; rfl
-  · rw [show ((fun i => i) ⟨1, by decide⟩ : Fin 6) = 1 from rfl, graphPermE6_apply_one]; rfl
-  · rw [show ((fun i => i) ⟨2, by decide⟩ : Fin 6) = 2 from rfl, graphPermE6_apply_two]; rfl
-  · rw [show ((fun i => i) ⟨3, by decide⟩ : Fin 6) = 3 from rfl, graphPermE6_apply_three]; rfl
-  · rw [show ((fun i => i) ⟨4, by decide⟩ : Fin 6) = 4 from rfl, graphPermE6_apply_four]; rfl
-  · rw [show ((fun i => i) ⟨5, by decide⟩ : Fin 6) = 5 from rfl, graphPermE6_apply_five]; rfl
-
 theorem e6_steinberg_rootSubgroupPoints (k : Fin 6 ⊕ Fin 6) (c : e6Closure q hv) :
     (e6Index q hv).steinberg (E6DoubledMinuscule.rootSubgroupPoints k (e6Closure q hv)
         (Multiplicative.ofAdd c)) =

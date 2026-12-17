@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesSplit
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -32,7 +33,7 @@ theorem frameDiag_mem_adjointGroup_of_fullp
     (hfullp : ∀ a : Fin τ.rank → Lˣ, (∀ i, a i ^ p = 1) → rootDiagUnit τ a ∈ torusGroup τ L)
     (ζ : Lˣ) (hζ : ζ ^ p = 1) (s : Fin τ.rank → ZMod p) :
     frameDiag (τ := τ) ζ hζ s ∈ adjointGroup τ L :=
-  CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup
+  LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
     (frameDiag_mem_torusGroup_of_fullp hfullp ζ hζ s)
 
 @[expose] noncomputable def frameHomP

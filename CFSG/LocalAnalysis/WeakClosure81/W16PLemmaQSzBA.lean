@@ -26,12 +26,6 @@ private lemma mat_torusSz {a : ℕ} (x : (F a)ˣ) :
     (((torusSz a x : ↥(Sz a)) : GL (Fin 4) (F a)) : Matrix (Fin 4) (Fin 4) (F a)) =
       torusMat a x := rfl
 
-private lemma torusMat_mulVec (a : ℕ) (x : (F a)ˣ) (v : Fin 4 → F a) :
-    torusMat a x *ᵥ v = ![(x : F a) ^ (1 + 2 ^ a) * v 0, (x : F a) ^ (2 ^ a) * v 1,
-      ((x : F a) ^ (2 ^ a))⁻¹ * v 2, ((x : F a) ^ (1 + 2 ^ a))⁻¹ * v 3] := by
-  ext i
-  fin_cases i <;> simp [torusMat, Matrix.mulVec] <;> rfl
-
 private lemma exists_pow_two_pow_ne_self (a : ℕ) {k : ℕ} (hk0 : 0 < k) (hk : k < 2 * a + 1) :
     ∃ u : F a, u ^ (2 ^ k) ≠ u := by
   classical
@@ -208,7 +202,7 @@ theorem exists_eq_mulVec_sub_of_rootSz_torusSz {a : ℕ} (ha : 1 ≤ a)
   have hd3 : ∀ x : (F a)ˣ, (δ (torusSz a x)) 3 = 0 := by
     intro x
     have e := hcomp x 1 2
-    rw [mul_one, hvec 1, torusMat_mulVec, hvec x, rootMat_mulVec] at e
+    rw [mul_one, hvec 1, CGT.PushingUpLit.SolKNA.torusMat_mulVec, hvec x, rootMat_mulVec] at e
     simp at e
     have h0 : (x : F a) * (δ (torusSz a x)) 3 = 0 := by
       have h1 : (δ (torusSz a x)) 2 + 0 =
@@ -219,7 +213,7 @@ theorem exists_eq_mulVec_sub_of_rootSz_torusSz {a : ℕ} (ha : 1 ≤ a)
       r ((x : F a) * u) + ((x : F a) * u) ^ 2 ^ (a + 1) * (δ (torusSz a x)) 2 := by
     intro x u
     have e := hcomp x u 1
-    rw [hvec u, hvec ((x : F a) * u), torusMat_mulVec, rootMat_mulVec] at e
+    rw [hvec u, hvec ((x : F a) * u), CGT.PushingUpLit.SolKNA.torusMat_mulVec, rootMat_mulVec] at e
     rw [hd3 x] at e
     simp at e
     linear_combination (norm := char2_norm) e
@@ -256,7 +250,7 @@ theorem exists_eq_mulVec_sub_of_rootSz_torusSz {a : ℕ} (ha : 1 ≤ a)
       (x : F a) ^ (1 + 2 ^ a) * p u + ((x : F a) * u) * (δ (torusSz a x)) 1 := by
     intro x u
     have e := hcomp x u 0
-    rw [hvec u, hvec ((x : F a) * u), torusMat_mulVec, rootMat_mulVec] at e
+    rw [hvec u, hvec ((x : F a) * u), CGT.PushingUpLit.SolKNA.torusMat_mulVec, rootMat_mulVec] at e
     rw [hd3 x] at e
     simp at e
     have h1 : δ (torusSz a x) 0 + (x : F a) ^ (1 + 2 ^ a) * p u =

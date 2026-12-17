@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneCount
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -27,14 +29,6 @@ theorem exists_hom_range_of_ker_le {T G S : Type*} [Group T] [Group G] [Group S]
   refine ⟨f', fun s => ?_, key⟩
   obtain ⟨t, rfl⟩ := hf s
   exact ⟨⟨φ t, t, rfl⟩, key t⟩
-
-theorem not_isSolvable_alternatingGroup' {α : Type*} [Fintype α] [DecidableEq α]
-    (h5 : 5 ≤ Fintype.card α) : ¬ Group.IsSolvable (alternatingGroup α) := by
-  intro h
-  refine Equiv.Perm.not_isSolvable α ?_ (Group.isSolvable_of_ker_le_range
-    (alternatingGroup α).subtype (Equiv.Perm.sign (α := α)) fun σ hσ => ⟨⟨σ, hσ⟩, rfl⟩)
-  rw [Cardinal.mk_fintype]
-  exact_mod_cast h5
 
 theorem card_alternatingGroup_eq {α : Type*} [Fintype α] [DecidableEq α]
     (h2 : 2 ≤ Fintype.card α) :
@@ -159,7 +153,7 @@ theorem card_alt_mul_le_factorial {Γ : Type*} [Group Γ] [Finite Γ]
     rw [e3]
     exact h1
   have h := card_mul_le_factorial_of_hom Φ hΦ L hLodd φ₁ φ₂ hcommL
-    (not_isSolvable_alternatingGroup' h5₁) (not_isSolvable_alternatingGroup' h5₂) he₁ he₂
+    (GH74.GLS.Stage2.Signalizer.Ivk8.BT.ResA7.not_isSolvable_alternatingGroup_of_card h5₁) (GH74.GLS.Stage2.Signalizer.Ivk8.BT.ResA7.not_isSolvable_alternatingGroup_of_card h5₂) he₁ he₂
     f₁ f₂ hf₁ hf₂ hk₁ hk₂
   rwa [card_alternatingGroup_eq (by omega), card_alternatingGroup_eq (by omega)] at h
 

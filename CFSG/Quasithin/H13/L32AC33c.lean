@@ -6,6 +6,7 @@ public import CFSG.Quasithin.H13.A5S136c
 public import CFSG.Quasithin.Background.F6ComponentBound
 public import CFSG.Quasithin.Background.F918P1
 public import CFSG.Quasithin.H13.L32AC33a
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -16,14 +17,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Q
 section Generic
 
 variable {Y : Type} [Group Y]
-
-theorem mem_normalizer_of_conj_mem_fin [Finite Y] {A : Subgroup Y} {g : Y}
-    (h : ∀ a ∈ A, g * a * g⁻¹ ∈ A) : g ∈ Subgroup.normalizer (A : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨a, ha, rfl⟩
-    exact h a ha
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 theorem mem_normalizer_of_cube {H K : Subgroup Y} (hKH : K ≤ H)
     (hK : (K.subgroupOf H).Normal ∨ (conjSubgroupsBy H K).ncard = 2) {y : Y} (hyH : y ∈ H)
@@ -56,39 +49,6 @@ theorem centralizes_sz_of_inv' {N : Subgroup Y} [Finite N]
     (n := ⟨n, hNM hn⟩) (Subgroup.mem_subgroupOf.mpr hn)
   simpa using congrArg Subtype.val h
 
-theorem isSolvable_sup_of_le_normalizer' {A B : Subgroup Y}
-    (hBA : B ≤ Subgroup.normalizer (A : Set Y)) (hA : Group.IsSolvable ↥A)
-    (hB : Group.IsSolvable ↥B) : Group.IsSolvable ↥(A ⊔ B) := by
-  have hAV : A ≤ A ⊔ B := le_sup_left
-  have hBV : B ≤ A ⊔ B := le_sup_right
-  have hVN : A ⊔ B ≤ Subgroup.normalizer (A : Set Y) := sup_le Subgroup.le_normalizer hBA
-  have : (A.subgroupOf (A ⊔ B)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hAV).mpr hVN
-  have hsA : Group.IsSolvable ↥(A.subgroupOf (A ⊔ B)) :=
-    Group.isSolvable_of_isSolvable_injective (f := (Subgroup.subgroupOfEquivOfLe hAV).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hAV).injective
-  let ρ : ↥B →* ↥(A ⊔ B) ⧸ A.subgroupOf (A ⊔ B) :=
-    (QuotientGroup.mk' (A.subgroupOf (A ⊔ B))).comp (Subgroup.inclusion hBV)
-  have hρ : Function.Surjective ρ := by
-    intro q
-    obtain ⟨z, rfl⟩ := QuotientGroup.mk'_surjective _ q
-    obtain ⟨a, ha, b, hb, hz⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hBA).mp z.2
-    refine ⟨⟨b, hb⟩, ?_⟩
-    show QuotientGroup.mk' (A.subgroupOf (A ⊔ B)) (Subgroup.inclusion hBV ⟨b, hb⟩) =
-      QuotientGroup.mk' (A.subgroupOf (A ⊔ B)) z
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      Subgroup.mem_subgroupOf]
-    have e : ((Subgroup.inclusion hBV ⟨b, hb⟩)⁻¹ * z : ↥(A ⊔ B)) = (b⁻¹ * a * b : Y) := by
-      simp [hz, mul_assoc]
-    rw [e]
-    have h1 := (Subgroup.mem_normalizer_iff.mp (hBA (B.inv_mem hb)) a).mp ha
-    simpa using h1
-  have hsQ : Group.IsSolvable (↥(A ⊔ B) ⧸ A.subgroupOf (A ⊔ B)) := Group.isSolvable_of_surjective hρ
-  refine Group.isSolvable_of_ker_le_range (A.subgroupOf (A ⊔ B)).subtype
-    (QuotientGroup.mk' (A.subgroupOf (A ⊔ B))) fun x hx => ?_
-  rw [QuotientGroup.ker_mk'] at hx
-  exact ⟨⟨x, hx⟩, rfl⟩
-
 theorem isSolvable_of_isPGroup_odd [Finite Y] {S B : Subgroup Y} (hSB : S ≤ B)
     (hBN : B ≤ Subgroup.normalizer (S : Set Y)) (hS : IsPGroup 2 ↥S)
     (hodd : Odd (S.relIndex B)) : Group.IsSolvable ↥B := by
@@ -110,13 +70,6 @@ theorem isSolvable_of_isPGroup_odd [Finite Y] {S B : Subgroup Y} (hSB : S ≤ B)
 end Generic
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_cComp_of_le_of_le {H X K : Subgroup G} (hK : K ∈ cComp H) (hKX : K ≤ X)
-    (hXH : X ≤ H) : K ∈ cComp X :=
-  ⟨hK.1, hK.2.1, A3.subnormal_of_le_of_le hK.2.2.1 hKX hXH, fun J hJK hJ1 hJp hJX =>
-    hK.2.2.2 J hJK hJ1 hJp (A3.subnormal_trans (A3.subnormal_of_le_of_le hJX hJK.le hKX)
-      hK.2.2.1)⟩
 
 omit [Finite G] in
 theorem modO2Image_map_conj {H K : Subgroup G} (hKH : K ≤ H) (h : ↥H) :
@@ -192,9 +145,9 @@ theorem false_of_l1_comm (h7 : Lemma14_7_7) (h1332 : Stmt13_3_2)
   have hKsz : IsSz e ↥(modO2Image (X ⊔ (l1 T L V ⊔ T)) K) :=
     isSz_congr ((cStarEquiv K).trans φ) hSz
   have hsub : (modO2Image (X ⊔ (l1 T L V ⊔ T)) K).IsSubnormal :=
-    A3.subnormal_top_iff.mp (modO2Image_mem_cComp hK).2.2.1
+    IsSubnormal.top_iff.mp (modO2Image_mem_cComp hK).2.2.1
   have hcop : Nat.Coprime 3 (Nat.card ↥(modO2Image (X ⊔ (l1 T L V ⊔ T)) K)) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (H13.A5.ConfSz.three_not_dvd_card hKsz)
+    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (A6.SzCase.not_three_dvd_of_isSz hKsz)
   have hbot := F6.eq_bot_of_isSubnormal_of_coprime 3 hP hsub hcop
   have hnt := (H13.A5.ConfSz.isSimpleGroup hKsz).toNontrivial
   exact (Subgroup.nontrivial_iff_ne_bot _).mp hnt hbot

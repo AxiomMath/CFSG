@@ -21,7 +21,7 @@ theorem kFactL28_U3_even {Q : Type} [Group Q] [Finite Q] {f : ℕ} (hQ : LieMode
   have hB : fusionIsBenderGroup Q := uc22p2214_bor_bender_U3 hQ
   have hBor : fusionBenderBorel Q (2 ^ f) 3 :=
     CFSG.LocalAnalysis.EvenBN.GMSK.fusionBenderBorel_of_lieModel_PSU3 hQ
-  obtain ⟨S, hS⟩ := uc22p2214_bor_sylow c.T_sylow
+  obtain ⟨S, hS⟩ := RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe c.T_sylow
   by_contra hW
   have hQle : (S : Subgroup Q) ≤ W := hS ▸ c.T_le
   have hle : W ≤ Subgroup.normalizer ((S : Subgroup Q) : Set Q) :=

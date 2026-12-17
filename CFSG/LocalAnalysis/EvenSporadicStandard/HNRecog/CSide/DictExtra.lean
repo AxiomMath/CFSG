@@ -21,7 +21,7 @@ theorem cSide_cent_isExtraspecial [Finite Q] (hE : IsExtraspecialPGroup 2 Q) {ρ
       Nat.card ↥(Q ⊓ Subgroup.centralizer ({ρ} : Set C)) = 2 ^ 5 := by
   classical
   set R : Subgroup C := Q ⊓ Subgroup.centralizer ({ρ} : Set C) with hRdef
-  have hZle : centerOf Q ≤ R := cSide_centerOf_le_cent hE ρ
+  have hZle : centerOf Q ≤ R := dictFix_centerOf_le_inf_centralizer_singleton hE ρ
   have hcardZ : Nat.card ↥(centerOf Q) = 2 := cSide_card_centerOf hE
   have hcardR : Nat.card ↥R = 2 ^ 5 := by
     have h := cSide_card_cent_of_odd hE hρ
@@ -64,7 +64,7 @@ theorem cSide_cent_isExtraspecial [Finite Q] (hE : IsExtraspecialPGroup 2 Q) {ρ
         show (q : C) * (r : C) * ((r : C) * (q : C))⁻¹ = ⁅(q : C), (r : C)⁆
         rw [commutatorElement_def]; group
       have hZc : ⁅(q : C), (r : C)⁆ ∈ centerOf Q := by
-        have hmem := commutatorElement_mem_center hE (⟨(q : C), q.2.1⟩ : ↥Q)
+        have hmem := LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hE (⟨(q : C), q.2.1⟩ : ↥Q)
           (⟨(r : C), r.2.1⟩ : ↥Q)
         have hcoe : ((⁅(⟨(q : C), q.2.1⟩ : ↥Q), (⟨(r : C), r.2.1⟩ : ↥Q)⁆ : ↥Q) : C) =
             ⁅(q : C), (r : C)⁆ := rfl
@@ -99,7 +99,7 @@ theorem cSide_cent_isExtraspecial [Finite Q] (hE : IsExtraspecialPGroup 2 Q) {ρ
         congrArg (fun S : Subgroup C => Nat.card ↥S) h
       rw [hcardZ, hcardR] at hh
       norm_num at hh
-    obtain ⟨-, q, hqR, hqZ⟩ := IsConcreteLE.lt_iff_le_and_exists.mp hlt
+    obtain ⟨-, q, hqR, hqZ⟩ := lt_iff_le_and_exists_mem_notMem.mp hlt
     refine ⟨⟨q, hqR⟩, ?_, ?_⟩
     · intro h
       apply hqZ

@@ -230,3 +230,10 @@ namespace CFSG.KC.E7Plane
 end CFSG.KC.E7Plane
 
 end
+
+namespace CFSG.KC.E8Plane
+
+public theorem toN_lt (b : Bool) : E7Plane.toN b < 2 := by
+  cases b <;> decide
+
+end CFSG.KC.E8Plane

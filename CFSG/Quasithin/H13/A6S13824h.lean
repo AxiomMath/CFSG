@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S13834Q
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -177,14 +178,14 @@ theorem lem13818Four_loc (h13314 : Stmt13_3_14)
   set U := F8.Uγ S.V3 H (g : G) with hUdef
   set W := F8.Uγ V H (g : G) with hWdef
   have hUW : U ≤ W := hF.Uγ_le_Vγ
-  have hU2 : IsPGroup 2 U := isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
-  have hW2 : IsPGroup 2 W := isPGroup_of_isElemAbelian hF.isElemAbelian_Vγ
+  have hU2 : IsPGroup 2 U := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
+  have hW2 : IsPGroup 2 W := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.isElemAbelian_Vγ
   have hDQ : F8.Dγ S.V3 (fsuV1 T V) H (g : G) = U ⊓ Q := hF.Dγ_eq_inf_pCoreOf s
   have iU : (U ⊓ Q).relIndex U = 2 ^ mIdx U (U ⊓ Q) := HypF98.relIndex_eq_two_pow_mIdx hU2
   have iW : (W ⊓ Q).relIndex W = 2 ^ mIdx W (W ⊓ Q) := HypF98.relIndex_eq_two_pow_mIdx hW2
   rw [Subgroup.inf_relIndex_left] at iU iW
   have hmono : mIdx U (U ⊓ Q) ≤ mIdx W (W ⊓ Q) := by
-    have h1 := Subgroup.relIndex_le_of_le_right hUW (relIndex_ne_zero' Q W)
+    have h1 := Subgroup.relIndex_le_of_le_right hUW (Stroth.s1_relIndex_ne_zero Q W)
     rw [iU, iW] at h1
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h1
   have hmU : mIdx U (U ⊓ Q) ≠ 0 := by
@@ -202,7 +203,7 @@ theorem lem13818Four_loc (h13314 : Stmt13_3_14)
   have hDγk' : F8.Dγ S.V3 (fsuV1 T V) H (k : G) < F8.Uγ S.V3 H (k : G) := by
     rw [hDγk, hUδ]
     exact lt_of_le_of_ne (conjSub_mono _ hDH.le) fun e => hDH.ne ((conjSub_inj _).1 e)
-  obtain ⟨x, hxU, hxD⟩ := IsConcreteLE.exists_of_lt hDγk'
+  obtain ⟨x, hxU, hxD⟩ := exists_mem_notMem_of_lt hDγk'
   have hxH : x ∈ H := hUδH hxU
   have hxc : ∀ u ∈ F8.DH S.V3 (fsuV1 T V) H (k : G), x * u = u * x := by
     intro u hu
@@ -225,7 +226,7 @@ theorem lem13818Four_loc (h13314 : Stmt13_3_14)
     refine lt_of_le_of_ne (centralizerMod_le_left _ _ _) fun e => ?_
     rw [e, Subgroup.relIndex_self] at hidx
     exact absurd hidx (by norm_num)
-  obtain ⟨u₀, hu₀U, hu₀D⟩ := IsConcreteLE.exists_of_lt hDHlt
+  obtain ⟨u₀, hu₀U, hu₀D⟩ := exists_mem_notMem_of_lt hDHlt
   have hxt : InducesTransvMod x (conjClosure S.V3 H) (fsuV1 T V) := by
     refine ⟨fun hall => hxD ⟨hxU, hF1.H_normalizes_V₁ hxH, hall⟩, x * u₀ * x⁻¹ * u₀⁻¹,
       fun u hu => ?_⟩

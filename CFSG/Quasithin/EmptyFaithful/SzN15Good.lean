@@ -14,12 +14,6 @@ section Cover
 
 open CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.X6
 
-theorem isSylowTwoOf_top_of {G : Type*} [Group G] {S : Subgroup G} (h2 : IsPGroup 2 S)
-    (hidx : ¬ 2 ∣ S.index) : IsSylowTwoOf S ⊤ := by
-  refine ⟨le_top, h2, ?_⟩
-  rw [← Subgroup.relIndex, Subgroup.relIndex_top_right]
-  exact hidx
-
 theorem exists_sylow_cover {Γ X : Type*} [Group Γ] [Finite Γ] [Group X] (π : Γ →* X)
     (hπ : Function.Surjective π) {S : Subgroup X} (hS : IsSylowTwoOf S ⊤) :
     ∃ T : Subgroup Γ, IsSylowTwoOf T ⊤ ∧ T.map π = S := by
@@ -30,13 +24,13 @@ theorem exists_sylow_cover {Γ X : Type*} [Group Γ] [Finite Γ] [Group X] (π :
   have hA2 : IsPGroup 2 ((P : Subgroup Γ).map π) := hP2.map π
   have hAidx : ¬ 2 ∣ ((P : Subgroup Γ).map π).index := fun h =>
     hPidx (h.trans (Subgroup.index_map_dvd (P : Subgroup Γ) hπ))
-  have hA : IsSylowTwoOf ((P : Subgroup Γ).map π) ⊤ := isSylowTwoOf_top_of hA2 hAidx
+  have hA : IsSylowTwoOf ((P : Subgroup Γ).map π) ⊤ := H13.NQCore.isSylowTwoOf_top_of hA2 hAidx
   obtain ⟨k, -, hk⟩ := CFSG.ABGLocalTools.IsSylowOf.exists_mem_conj
     (isSylowTwoOf_iff_isSylowOf.1 hA) (isSylowTwoOf_iff_isSylowOf.1 hS)
   obtain ⟨γ, rfl⟩ := hπ k
   refine ⟨(P : Subgroup Γ).map (MulAut.conj γ).toMonoidHom, ?_, ?_⟩
   · have h := isSylowOf_map_injective (p := 2) (MulAut.conj γ).toMonoidHom
-      (MulAut.conj γ).injective (isSylowTwoOf_iff_isSylowOf.1 (isSylowTwoOf_top_of hP2 hPidx))
+      (MulAut.conj γ).injective (isSylowTwoOf_iff_isSylowOf.1 (H13.NQCore.isSylowTwoOf_top_of hP2 hPidx))
     rw [Subgroup.map_top_of_surjective _ (MulAut.conj γ).surjective] at h
     exact isSylowTwoOf_iff_isSylowOf.2 h
   · ext x
@@ -72,7 +66,7 @@ variable {V : Type} [CommGroup V]
 
 theorem isSylowTwoOf_subgroupOf_top {X S : Subgroup (MulAut V)} (hS : IsSylowTwoOf S X) :
     IsSylowTwoOf (S.subgroupOf X) ⊤ := by
-  refine isSylowTwoOf_top_of ?_ hS.2.2
+  refine H13.NQCore.isSylowTwoOf_top_of ?_ hS.2.2
   exact hS.2.1.of_injective (Subgroup.subgroupOfEquivOfLe hS.1).toMonoidHom
     (Subgroup.subgroupOfEquivOfLe hS.1).injective
 

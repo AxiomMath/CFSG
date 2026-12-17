@@ -210,7 +210,7 @@ theorem burnsideF429a_U5_U_le_perfectCore_u5LnStab :
     hypUnitriangular h 2 1 ≤ perfectCore (u5LnStab h) := by
   rw [U_eq_sup_Ssub_I₁.1]
   exact sup_le burnsideF429a_U5_Ssub_le_perfectCore
-    (patSub_sI₁_le_N₁sub.trans N₁sub_le_perfectCore_u5LnStab)
+    (LocalAnalysis.EvenBN.U5.patSub_I₁_le_N₁sub.trans N₁sub_le_perfectCore_u5LnStab)
 
 theorem burnsideF429a_U5_U_le_perfectCore_u5LnP :
     hypProjUnitriangular h 2 1 ≤ perfectCore (u5LnP h) := by

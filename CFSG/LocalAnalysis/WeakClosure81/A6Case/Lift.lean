@@ -5,6 +5,10 @@ import CFSG.LocalAnalysis.WeakClosure81.SevenThreeTI
 import CFSG.LocalAnalysis.WeakClosure81.A6Case.Triangle
 import CFSG.LocalAnalysis.WeakClosure81.A6Case.Alt6
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -29,16 +33,6 @@ private theorem mul_involution_mul_inv_eq {G : Type*} [Group G] {a s : G} (ha : 
     _ = (s * a⁻¹) * a⁻¹ := by rw [has]
     _ = s * (a⁻¹ * a⁻¹) := by rw [mul_assoc]
     _ = s * a := by rw [haa]
-
-private theorem conj_mul_eq_inv {G : Type*} [Group G] {d e : G} (hd : d * d = 1)
-    (he : e * e = 1) : d * (d * e) * d⁻¹ = (d * e)⁻¹ := by
-  have hd' : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
-  have he' : e⁻¹ = e := inv_eq_of_mul_eq_one_right he
-  have hgoal : d * (d * e) * d⁻¹ = (d * e)⁻¹ := by
-    rw [mul_inv_rev, hd', he']
-    calc d * (d * e) * d = d * d * e * d := by group
-      _ = e * d := by rw [hd, one_mul]
-  exact hgoal
 
 private theorem conj_pow_three_eq_one {G : Type*} [Group G] {d x : G} (hx : x ^ 3 = 1) :
     (d * x * d⁻¹) ^ 3 = 1 := by
@@ -86,7 +80,7 @@ private theorem pow_three_eq_one_of_isBarMap {G : Type*} [Group G] [Finite G] {K
       rw [Subgroup.coe_pow]
       exact orderOf_dvd_of_mem_zpowers (Subgroup.mem_zpowers_iff.mpr ⟨3, by simp⟩)
     exact hodd.of_dvd_nat hdvd
-  have h := eq_one_of_mem_isPGroup_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) hmem hodd3
+  have h := eq_one_of_odd_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K) hmem hodd3
   rwa [Subgroup.coe_pow] at h
 
 private theorem conj_pow_mul_eq_inv_mul_inv {G : Type*} [Group G] {d a b : G} (m : ℕ)
@@ -113,11 +107,6 @@ private theorem map_mul_of_inverted {K Q : Type*} [Group K] [Group Q] (ψ : K �
   have hinv' : s * p₂ * s = p₂⁻¹ := by rwa [hs] at hinv
   rw [map_mul, h₂, h₁,
     show s * p₂ * (s * p₁) = (s * p₂ * s) * p₁ by group, hinv']
-
-private theorem mul_self_eq_one_of_mem {G : Type*} [Group G] {E : Subgroup G}
-    (hE : IsElemAbelian 2 E) {d : G} (hd : d ∈ E) : d * d = 1 := by
-  have h2 := hE.2 d hd
-  rwa [pow_two] at h2
 
 private theorem inverted_pair_aux {p₁ p₂ : alternatingGroup (Fin 6)} (hcomm : Commute p₁ p₂)
     (hp₁3 : p₁ ^ 3 = 1) (hp₂3 : p₂ ^ 3 = 1) (hnotin : p₂ ∉ Subgroup.zpowers p₁) :
@@ -281,7 +270,7 @@ theorem exists_inverted_pair_of_isBarMap (h : Hyp711 V H E)
       ρ ^ 3 = 1 ∧ ρ ≠ 1 ∧ c ^ 3 = 1 ∧ Commute ρ c ∧ d * ρ * d⁻¹ = ρ⁻¹ ∧
       d * c * d⁻¹ = c⁻¹ ∧ c ∉ Subgroup.zpowers ρ := by
   obtain ⟨d, hdV, hdO⟩ := exists_member_element h
-  have hd2 : d * d = 1 := mul_self_eq_one_of_mem h.elemAbelian hdV
+  have hd2 : d * d = 1 := IsElemAbelian.mul_self_eq_one h.elemAbelian hdV
   have hdK : d ∈ kSub V H E := le_kSub h.mem hdV
   obtain ⟨hs2, hs1⟩ := bar_involution h hψ hdK hd2 hdO
   obtain ⟨p₁, p₂, hp₁3, hp₂3, hp₁1, hcomm, hinv₁, hinv₂, hnotin⟩ :=
@@ -308,8 +297,8 @@ theorem exists_inverted_pair_of_isBarMap (h : Hyp711 V H E)
     odd_cube_of_pair h hψ hU₂ hU₁ he₂mem he₁mem hψe₂e₁ hp₂₁3 hp₂₁1
   have hσρ3 : ((d * e₂) * (d * e₁)⁻¹) ^ 3 = 1 :=
     mul_mul_inv_pow_three_eq_one hd2 he₁2 hee3
-  have hdρ : d * (d * e₁) * d⁻¹ = (d * e₁)⁻¹ := conj_mul_eq_inv hd2 he₁2
-  have hdσ : d * (d * e₂) * d⁻¹ = (d * e₂)⁻¹ := conj_mul_eq_inv hd2 he₂2
+  have hdρ : d * (d * e₁) * d⁻¹ = (d * e₁)⁻¹ := dihedral_conj hd2 he₁2
+  have hdσ : d * (d * e₂) * d⁻¹ = (d * e₂)⁻¹ := dihedral_conj hd2 he₂2
   have hρK : d * e₁ ∈ kSub V H E := (kSub V H E).mul_mem hdK he₁K
   have hσK : d * e₂ ∈ kSub V H E := (kSub V H E).mul_mem hdK he₂K
   have hcK : (d * e₁) * (d * e₂) ∈ kSub V H E := (kSub V H E).mul_mem hρK hσK

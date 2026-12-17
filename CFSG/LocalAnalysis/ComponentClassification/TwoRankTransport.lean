@@ -11,20 +11,6 @@ open CFSG.Open
 
 namespace CFSG.ComponentClassification.TwoRankTransport
 
-theorem bounded {G : Type*} [Group G] [Finite G] (subgroup : Subgroup G) :
-    BddAbove {rank | ∃ elementary : Subgroup G, elementary ≤ subgroup ∧
-      IsElemAbelian 2 elementary ∧ Nat.card elementary = 2 ^ rank} := by
-  refine ⟨Nat.card G, ?_⟩
-  rintro rank ⟨elementary, _, _, hcard⟩
-  have hle := elementary.card_le_card_group
-  rw [hcard] at hle
-  exact (Nat.lt_two_pow_self (n := rank)).le.trans hle
-
-theorem witness {G : Type*} [Group G] [Finite G] (subgroup : Subgroup G) :
-    ∃ elementary : Subgroup G, elementary ≤ subgroup ∧ IsElemAbelian 2 elementary ∧
-      Nat.card elementary = 2 ^ pRank 2 subgroup :=
-  CFSG.SectionRank.exists_pRank one_lt_two subgroup
-
 theorem rank_le {G : Type*} [Group G] [Finite G] (subgroup elementary : Subgroup G)
     (hle : elementary ≤ subgroup) (helementary : IsElemAbelian 2 elementary)
     (rank : ℕ) (hcard : Nat.card elementary = 2 ^ rank) : rank ≤ pRank 2 subgroup :=
@@ -41,10 +27,6 @@ theorem injective {G H : Type*} [Group G] [Group H] [Finite G] [Finite H]
     (elementary_map homomorphism elementary helementary)
   rw [Subgroup.card_map_of_injective hinjective]
   exact hcard
-
-theorem mono {G : Type*} [Group G] [Finite G] {first second : Subgroup G}
-    (hle : first ≤ second) : pRank 2 first ≤ pRank 2 second :=
-  CFSG.SectionRank.pRank_mono one_lt_two hle
 
 theorem subgroup {G : Type*} [Group G] [Finite G] (subgroup : Subgroup G) :
     twoRank subgroup = pRank 2 subgroup :=

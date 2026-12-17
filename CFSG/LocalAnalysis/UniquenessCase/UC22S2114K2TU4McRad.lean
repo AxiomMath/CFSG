@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S2114K2TU4McGen
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22e
 import CFSG.LieType.BorelTits.Basic
 import CFSG.Quasithin.Background.BlueprintB2Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -96,7 +97,7 @@ theorem uc22mcRad_le_normalizer {X U W : Subgroup G} (hXU : X ≤ normalizer (U 
   have key : ∀ g ∈ X, ∀ x ∈ uc22mcRad X U W hXU, g * x * g⁻¹ ∈ uc22mcRad X U W hXU := by
     intro g hg x hx
     refine ⟨X.mul_mem (X.mul_mem hg hx.1) (X.inv_mem hg),
-      uc22mc_conj_mem_centralizer (hXW hg) hx.2.1, fun v hv => ?_⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hXW hg) hx.2.1, fun v hv => ?_⟩
     have hv' : g⁻¹ * v * g⁻¹⁻¹ ∈ U := (mem_normalizer_iff.mp (hXU (X.inv_mem hg)) v).mp hv
     have h1 := hx.2.2 _ hv'
     have e : g * x * g⁻¹ * v * (g * x * g⁻¹)⁻¹ * v⁻¹ =

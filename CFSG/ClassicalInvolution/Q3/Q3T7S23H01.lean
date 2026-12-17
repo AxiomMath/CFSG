@@ -20,6 +20,7 @@ public import CFSG.ClassicalInvolution.Uniform.U3IH8
 public import CFSG.LieType.Chevalley.E7SupportedBruhat
 public import CFSG.Sporadic.J4.QT2LocProof
 public import CFSG.Sporadic.J4.QTOutChar
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -54,7 +55,7 @@ theorem spin_twin_sq_false3 (hodd : Odd (Nat.card F)) (hQ : (polarBilin Q).Nonde
     (hx2 : x * x = 1) (hx1 : x ≠ 1) (hx' : x' ∈ R') (hx'2 : x' * x' = 1) (hx'1 : x' ≠ 1)
     {c : spinGroup Q} (hc : c ∈ Subgroup.center (spinGroup Q)) (hcc : c * c = x * x') : False := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have hnt : Nontrivial V := Module.nontrivial_of_finrank_pos (R := F) (by omega)
   set θ := spinAction Q with hθ
   obtain ⟨μ, hμ⟩ := exists_smul_of_central hrange hZ hc
@@ -159,7 +160,7 @@ theorem psp2_twin_no_sq3 (hadm : StatedLieAdmissible .PSp 2 3 1) :
       ∀ x ∈ R, ∀ x' ∈ R', x * x = 1 → x ≠ 1 → x' * x' = 1 → x' ≠ 1 →
         ∀ c ∈ Subgroup.center (modelUniv .PSp 2 3 1 Fact.out).K, c * c = x * x' → False := by
   intro R hR R' hR' hne hcomm x hxR x' hx'R' hx2 hx1 hx'2 hx'1 c hc hcc
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   exact sp4_twin_sq_false h2 ((fund_iff_isLongRootSp2 hadm h2 R).mp hR)
     ((fund_iff_isLongRootSp2 hadm h2 R').mp hR') hne hcomm hxR hx2 hx1 hx'R' hx'2 hx'1 hc hcc
 
@@ -168,7 +169,7 @@ theorem psl4_twin_no_sq3 :
       ∀ x ∈ R, ∀ x' ∈ R', x * x = 1 → x ≠ 1 → x' * x' = 1 → x' ≠ 1 →
         ∀ c ∈ Subgroup.center (modelUniv .PSL 4 3 1 Fact.out).K, c * c = x * x' → False := by
   intro R hR R' hR' hne hcomm x hxR x' hx'R' hx2 hx1 hx'2 hx'1 c hc hcc
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have hfund := Exotic.fundamentalSubgroups_psl_eq (p := 3) (f := 1) (m := 3) (by norm_num)
   have hR1 : R ∈ longRootSet (K := GaloisField 3 1) (show 2 ≤ 4 by norm_num) := by
     rw [← hfund]
@@ -197,14 +198,14 @@ theorem twin_no_sq3_of_ctx {ι : Type} [Fintype ι]
   generalize modelUniv tY nY 3 1 Fact.out = M at hM ⊢
   subst hM
   have := hperf
-  exact spin_family_twin_no_sq3 Q3W.odd_gf3 hQ hrange hZ hV hV4 cq
+  exact spin_family_twin_no_sq3 Quasithin.Ch3E213M.OLB.odd_card_gf3 hQ hrange hZ hV hV4 cq
 
 theorem spinOdd_twin_no_sq3 :
     ∀ R ∈ ModelFund 3 .POmegaOdd 3 1, ∀ R' ∈ ModelFund 3 .POmegaOdd 3 1, R ≠ R' →
       Commutes R R' → ∀ x ∈ R, ∀ x' ∈ R', x * x = 1 → x ≠ 1 → x' * x' = 1 → x' ≠ 1 →
         ∀ c ∈ Subgroup.center (modelUniv .POmegaOdd 3 3 1 Fact.out).K, c * c = x * x' → False := by
   have hn3 : 3 ≤ 3 := le_rfl
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have hdim : Module.finrank (GaloisField 3 1) (Fin 3 ⊕ Fin 3 ⊕ Unit → GaloisField 3 1) = 7 := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
       Fintype.card_unit]

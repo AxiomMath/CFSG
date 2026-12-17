@@ -21,26 +21,6 @@ theorem d5Cartan3_det_ne_zero : d5Cartan3.det ≠ 0 := by
   change (Matrix.of fun i j => (CartanMatrix.E 6 (Fin.succ i) (Fin.succ j) : ZMod 3)).det ≠ 0
   decide +kernel
 
-theorem e6Cartan_reindex {Λ : Type} [Fintype Λ] [DecidableEq Λ]
-    {ML : CoxeterMatrix Λ} {CL : Matrix Λ Λ ℤ} (e : Fin 6 ≃ Λ)
-    (hCL : GGIntCartan ML CL) (hML : ML = CoxeterMatrix.E₆.reindex e) :
-    ∀ i j : Fin 6, CL (e i) (e j) = CartanMatrix.E 6 i j := by
-  intro i j
-  by_cases hij : i = j
-  · subst hij
-    rw [hCL.1]
-    fin_cases i <;> decide
-  · have heij : e i ≠ e j := fun h => hij (e.injective h)
-    have h₂ : GGIntCartan ML (Matrix.reindex e e (CartanMatrix.E 6)) := by
-      rw [hML]
-      exact GGIntCartan.reindex e ggIntCartan_E₆
-    have hMle : ML.M (e i) (e j) ≤ 3 := by
-      rw [hML, CoxeterMatrix.reindex_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
-      fin_cases i <;> fin_cases j <;> decide
-    have h1 := (hCL.pair h₂ heij).2 hMle
-    rw [h1.1]
-    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply]
-
 theorem d5_roots_linearIndependent
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     {h : Fin 6 → V} {α : Fin 6 → Module.Dual (ZMod 3) V}

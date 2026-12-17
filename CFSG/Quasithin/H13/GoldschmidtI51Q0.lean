@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtI51Index2
 public import CFSG.Quasithin.H13.GoldschmidtI51Rx
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -18,10 +19,10 @@ theorem cj_pCoreOf_self {X : Subgroup G} {h : G} (hh : h ∈ X) :
   rw [mem_cj]
   constructor
   · intro hx
-    have := normalizes_pCoreOf X hh hx
+    have := HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem X hh hx
     simpa [mul_assoc] using this
   · intro hx
-    have := normalizes_pCoreOf X ((X).inv_mem hh) hx
+    have := HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem X ((X).inv_mem hh) hx
     simpa [mul_assoc] using this
 
 noncomputable def Kq (Gs : Fin 3 → Subgroup G) (x : LinesO Gs) : Subgroup ↥(QQ Gs 0) :=
@@ -60,9 +61,9 @@ theorem Kq_inj (hD : IsDSystem D Gs) : Function.Injective (Kq Gs) := by
       intro u
       constructor
       · intro hu
-        simpa using normalizes_pCoreOf (Gs 1) ((Gs 1).inv_mem hb1) hu
+        simpa using HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 1) ((Gs 1).inv_mem hb1) hu
       · intro hu
-        have := normalizes_pCoreOf (Gs 1) hb1 hu
+        have := HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 1) hb1 hu
         simpa [mul_assoc] using this
     have e : ((Quotient.out y : ↥(Gs 0)) : G)⁻¹ * (n : G) * ((Quotient.out y : ↥(Gs 0)) : G) =
         ((b⁻¹ * Quotient.out y : ↥(Gs 0)) : G)⁻¹ * ((b : G)⁻¹ * (n : G) * (b : G)) *
@@ -81,7 +82,7 @@ theorem Kq_inj (hD : IsDSystem D Gs) : Function.Injective (Kq Gs) := by
     obtain ⟨m, hm, hmc⟩ := Q01_conj_ne hD (g := ((a' : G)⁻¹ * a)⁻¹)
       ((Gs 0).inv_mem ((Gs 0).mul_mem ((Gs 0).inv_mem a'.2) a.2))
       (fun h0 => hg1 (by simpa using (Gs 1).inv_mem h0))
-    have hn0 : (a' : G) * m * (a' : G)⁻¹ ∈ QQ Gs 0 := normalizes_pCoreOf (Gs 0) a'.2 hm.1
+    have hn0 : (a' : G) * m * (a' : G)⁻¹ ∈ QQ Gs 0 := HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 0) a'.2 hm.1
     have e0 : (a' : G)⁻¹ * ((a' : G) * m * (a' : G)⁻¹) * a' = m := by group
     have h1 := (hiff ⟨_, hn0⟩).2 (by
       show (a' : G)⁻¹ * ((a' : G) * m * (a' : G)⁻¹) * a' ∈ QQ Gs 1
@@ -92,7 +93,7 @@ theorem Kq_inj (hD : IsDSystem D Gs) : Function.Injective (Kq Gs) := by
     rw [e] at h1
     rw [inv_inv] at hmc
     have hq0 : ((a' : G)⁻¹ * a)⁻¹ * m * ((a' : G)⁻¹ * a) ∈ QQ Gs 0 := by
-      have := normalizes_pCoreOf (Gs 0) ((Gs 0).inv_mem ((Gs 0).mul_mem ((Gs 0).inv_mem a'.2) a.2))
+      have := HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 0) ((Gs 0).inv_mem ((Gs 0).mul_mem ((Gs 0).inv_mem a'.2) a.2))
         hm.1
       simpa using this
     exact hmc ⟨hq0, h1⟩

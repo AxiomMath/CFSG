@@ -234,7 +234,7 @@ private theorem fr_refl_comp {Γ : Type} [Fintype Γ] [DecidableEq Γ] {M : Coxe
     μ ∘ₗ (fr_rhoP D (M.simple i) : (Γ → ZMod p) →ₗ[ZMod p] (Γ → ZMod p)) =
       μ - μ (Pi.single i 1) • fr_phi D i := by
   refine LinearMap.ext fun x => ?_
-  rw [LinearMap.comp_apply, LinearEquiv.coe_coe, fr_rhoP_simple, fr_refl_apply, map_sub, map_smul]
+  rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, fr_rhoP_simple, fr_refl_apply, map_sub, map_smul]
   simp [mul_comm]
 
 private theorem fr_phi_mem_start {Γ : Type} [Fintype Γ] [DecidableEq Γ] {M : CoxeterMatrix Γ}

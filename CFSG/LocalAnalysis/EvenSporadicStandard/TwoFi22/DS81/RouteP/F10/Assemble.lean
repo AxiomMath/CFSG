@@ -1,9 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.F10.Restrict
-public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.F10.Induced
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.F10.Char
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.F10.Rigid
+import CFSG.Mathlib.Algebra.Group.Units.Hom
 
 public section
 
@@ -21,7 +21,7 @@ theorem exists_conj_of_aut_preimage (X : ExtData ρ N) {K K' : Subgroup M} {B : 
     ∃ c : N, X.π c ∈ K' ∧ ∀ b : ↥B, ((γ b : ↥B) : N) = c * (b : N) * c⁻¹ := by
   let XB := X.restrict K B hB
   have hker : ∀ b, XB.π (γ b) = 1 ↔ XB.π b = 1 := XB.π_map_eq_one_iff hnc γ
-  obtain ⟨γ', hγ'⟩ := exists_mulEquiv_induced XB.π XB.π_surjective γ hker
+  obtain ⟨γ', hγ'⟩ := exists_descent_mulEquiv XB.π XB.π_surjective γ hker
   obtain ⟨k', hk', hconj⟩ := hAut γ'
   obtain ⟨c₀, hc₀⟩ := X.π_surjective k'
   have hπc : ∀ b : ↥B, X.π (c₀ * (b : N) * c₀⁻¹) = ((γ' (XB.π b) : ↥K) : M) := by

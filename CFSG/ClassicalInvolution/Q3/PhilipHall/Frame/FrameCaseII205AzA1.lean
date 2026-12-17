@@ -70,7 +70,7 @@ theorem secCoreHyp_of_member {n : ℕ} (hP : TL4.TightBelowRPlus 3 n) {K : Subgr
     exact hΩ
   refine ⟨S, hP.twin rfl |>.toHasLift |> fun tw => ?_⟩
   exact ⟨TL4.tightBelow_of_plus hP, tw, ⟨⟨3, le_rfl, hqS⟩, by rw [hS]; exact hzP, hz2,
-    CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.le_centralizer_of_isUniqueInvolution hz, h2M⟩,
+    T7FU.CentQ.le_centralizer_of_uniq hz, h2M⟩,
     hqS, hΩM⟩
 
 end Member

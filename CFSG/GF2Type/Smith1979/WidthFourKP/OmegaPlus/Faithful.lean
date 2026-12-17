@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaPlus.Component
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaPlus.Orbit
 public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaPlus.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -12,22 +14,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.GF2Type.Smith1979.OmegaPlus
 
 open Subgroup Module CFSG.Open CFSG.LargeExtraspecial CFSG.LargeExtraspecial.S4
-
-theorem alt5_eq_one_of_forall_commute :
-    ∀ x : alternatingGroup (Fin 5), (∀ y : alternatingGroup (Fin 5), x * y = y * x) → x = 1 := by
-  decide +kernel
-
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
-theorem eq_one_of_forall_commute_of_alt5 {X : Type*} [Group X]
-    (φ : X ≃* alternatingGroup (Fin 5)) {x : X} (hx : ∀ y : X, x * y = y * x) : x = 1 := by
-  apply φ.injective
-  rw [map_one]
-  refine alt5_eq_one_of_forall_commute _ fun y => ?_
-  obtain ⟨y', rfl⟩ := φ.surjective y
-  rw [← map_mul, ← map_mul, hx]
 
 theorem card_centralizer_alt5_of_involution :
     ∀ c : alternatingGroup (Fin 5), c * c = 1 → c ≠ 1 →
@@ -77,11 +63,6 @@ theorem eq_one_of_conj_eq_mul {X : Type*} [Group X] {ω s e : X} (he2 : e * e = 
 section Generic
 
 variable {X : Type*} [Group X]
-
-theorem eq_one_of_mem_of_alt5 {E : Subgroup X} (φ : E ≃* alternatingGroup (Fin 5)) {x : X}
-    (hx : x ∈ E) (hxE : ∀ y ∈ E, x * y = y * x) : x = 1 := by
-  have h := eq_one_of_forall_commute_of_alt5 φ (x := ⟨x, hx⟩) fun y => Subtype.ext (hxE y y.2)
-  exact congrArg Subtype.val h
 
 theorem mem_of_commute_of_alt5 {E T : Subgroup X} (φ : E ≃* alternatingGroup (Fin 5))
     (hTE : T ≤ E) (hT4 : Nat.card T = 4) (hTc : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) {e : X}
@@ -163,7 +144,7 @@ theorem conj_mul_eq_of_commute_layer {E : Subgroup X} (φ : E ≃* alternatingGr
       _ = l⁻¹ * t⁻¹ * (t * ω * l * ω⁻¹) := by rw [hωt]
       _ = l⁻¹ * (ω * l * ω⁻¹) := by group
   have hcE : (t * l)⁻¹ * (ω * (t * l) * ω⁻¹) ∈ E := mul_mem (inv_mem htl) (hE _ htl)
-  have h1 := eq_one_of_mem_of_alt5 φ hcE fun y hy => by
+  have h1 := EvenSporadicStandard.M12Std.PropA.alt5_subgroup_center φ hcE fun y hy => by
     rw [hc]
     have h1 : l * (ω⁻¹ * y * ω) = (ω⁻¹ * y * ω) * l := hlE _ (hE' y hy)
     have h2 : l⁻¹ * y = y * l⁻¹ := by
@@ -180,7 +161,7 @@ theorem conj_mul_eq_of_commute_layer {E : Subgroup X} (φ : E ≃* alternatingGr
 theorem card_inf_eq_four {L E : Subgroup X} (φ : E ≃* alternatingGroup (Fin 5))
     (hL : Nat.card L = 8) (h4 : 4 ≤ Nat.card (L ⊓ E : Subgroup X)) :
     Nat.card (L ⊓ E : Subgroup X) = 4 := by
-  have hE : Nat.card E = 60 := by rw [Nat.card_congr φ.toEquiv, card_alt5]
+  have hE : Nat.card E = 60 := by rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
   have h1 : Nat.card (L ⊓ E : Subgroup X) ∣ 8 := by
     rw [← hL]
     exact Subgroup.card_dvd_of_le inf_le_left
@@ -272,7 +253,7 @@ theorem layer_faithful_of_data (hCE : CentralExtInput.{0}) (hw : S.width = 4)
     norm_num
   obtain ⟨P, hPR, hP9⟩ := exists_le_Rbar_card_nine H C ht ht1 hVQ hΩ h4 hplus
   obtain ⟨u, huL, hu1, hut, huP⟩ := exists_commute_of_alt5 φ
-    (fun a ha b hb => Lbar_comm S H.conj_mem ha hb)
+    (fun a ha b hb => Setting.Lbar_comm S H.conj_mem ha hb)
     (fun a ha => mul_self_of_mem_Lbar S H.conj_mem ha) (card_inf_eq_four φ hLcard h4E) ht hl
     ht1 hlt hlE (hcov t ht) (fun ω hω y hy => conj_mem_layer (Rbar_le_Mbar (hPR hω)) hy)
     (fun ω hω => mem_centralizer_singleton_iff.mp (Rbar_le_centralizer H.conj_mem (hPR hω)))

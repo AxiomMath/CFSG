@@ -2,6 +2,9 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Quadratic.Toolkit
 public import CFSG.LocalAnalysis.WeakClosure81.W172ModDim
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,11 +21,6 @@ variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
   fixSub K ⊓ commSub A
 
 open scoped Classical
-
-omit [Finite W] in
-private lemma w172_odd_nsmul {n : ℕ} (hn : Odd n) (v : W) : n • v = v := by
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 2) n v, (ZMod.natCast_eq_one_iff_odd).mpr hn,
-    one_smul]
 
 private instance w172_finite_submodule : Finite (Submodule (ZMod 2) W) :=
   Finite.of_injective (fun U : Submodule (ZMod 2) W => (U : Set W)) SetLike.coe_injective
@@ -55,7 +53,7 @@ private lemma w172Sum_fixed {H : Subgroup (LGL 2 W)} {v : W}
 
 private lemma w172Sum_fixed_odd {H : Subgroup (LGL 2 W)} (hH : Odd (Nat.card H)) {v : W}
     (hv : ∀ h ∈ H, h v = v) : w172Sum H v = v := by
-  rw [w172Sum_fixed hv, w172_odd_nsmul hH]
+  rw [w172Sum_fixed hv, nsmul_odd hH]
 
 private lemma w172Sum_sum_sub {A K : Subgroup (LGL 2 W)} (hKA : K ≤ A)
     (hK : Odd (Nat.card K)) (x : W) : w172Sum A (w172Sum K x) = w172Sum A x := by
@@ -65,7 +63,7 @@ private lemma w172Sum_sum_sub {A K : Subgroup (LGL 2 W)} (hKA : K ≤ A)
           w172Sum_right A (hKA h.2) x
     _ = Nat.card K • w172Sum A x := by
         simp only [Finset.sum_const, Finset.card_univ, Nat.card_eq_fintype_card]
-    _ = w172Sum A x := w172_odd_nsmul hK _
+    _ = w172Sum A x := nsmul_odd hK _
 
 private lemma w172_sum_eq_of_sup {A K L : Subgroup (LGL 2 W)}
     (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hKA : K ≤ A) (hLA : L ≤ A)
@@ -107,7 +105,7 @@ private lemma w172_commSub_eq_ker_sum {A : Subgroup (LGL 2 W)} (hAodd : Odd (Nat
     rw [LinearMap.mem_ker] at hx
     have hsum : ∑ b : A, ((b : LGL 2 W) x - x) = x := by
       rw [Finset.sum_sub_distrib, ← w172Sum_apply, hx, zero_sub, ZModModule.neg_eq_self,
-        Finset.sum_const, Finset.card_univ, Fintype.card_eq_nat_card, w172_odd_nsmul hAodd]
+        Finset.sum_const, Finset.card_univ, Fintype.card_eq_nat_card, nsmul_odd hAodd]
     rw [← hsum]
     exact Submodule.sum_mem _ fun b _ => sub_mem_commSub A b.2 x
 
@@ -122,7 +120,7 @@ private lemma w172_mem_X {A K : Subgroup (LGL 2 W)} (hAodd : Odd (Nat.card A)) {
   rw [Submodule.mem_inf, mem_fixSub, w172_mem_commSub_iff hAodd]
 
 omit [Finite W] in
-private lemma w172_maxsub {p : ℕ} (hp : p.Prime) {A K M : Subgroup (LGL 2 W)}
+public lemma w172_maxsub {p : ℕ} (hp : p.Prime) {A K M : Subgroup (LGL 2 W)}
     (hK : K.relIndex A = p) (hKM : K ≤ M) (hMA : M ≤ A) (hne : M ≠ K) : M = A := by
   have h1 := Subgroup.relIndex_mul_relIndex K M A hKM hMA
   have hne1 : K.relIndex M ≠ 1 := fun h =>
@@ -188,7 +186,7 @@ private lemma w172_map_commSub_of_commute {A : Subgroup (LGL 2 W)} {g : LGL 2 W}
     exact Submodule.smul_mem _ c hx
 
 omit [Finite W] in
-private lemma w172_map_X {A K : Subgroup (LGL 2 W)} (hKA : K ≤ A) {g : LGL 2 W}
+public lemma w172_map_X {A K : Subgroup (LGL 2 W)} (hKA : K ≤ A) {g : LGL 2 W}
     (hg : ∀ a ∈ A, g * a = a * g) {w : W} (hw : w ∈ w172X A K) : g w ∈ w172X A K := by
   refine Submodule.mem_inf.mpr ⟨?_, w172_map_commSub_of_commute hg hw.2⟩
   rw [mem_fixSub]
@@ -198,7 +196,7 @@ private lemma w172_map_X {A K : Subgroup (LGL 2 W)} (hKA : K ≤ A) {g : LGL 2 W
     _ = g (k w) := rfl
     _ = g w := by rw [(mem_fixSub K).mp hw.1 k hk]
 
-private lemma w172_fixed_eq_zero {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+public lemma w172_fixed_eq_zero {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {A K : Subgroup (LGL 2 W)} (_hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
     (hexp : ∀ a ∈ A, a ^ p = 1) (hK : W172Hyp p A K) {g : LGL 2 W} (hgA : g ∈ A)
     (hgK : g ∉ K) {w : W} (hw : w ∈ w172X A K) (hgw : g w = w) : w = 0 := by
@@ -275,7 +273,7 @@ private lemma w172_avg {A : Subgroup (LGL 2 W)} (hodd : Odd (Nat.card A))
       _ = ∑ _a : A, u := Finset.sum_congr rfl fun a _ => by simp
       _ = Nat.card A • u := by
           simp only [Finset.sum_const, Finset.card_univ, Nat.card_eq_fintype_card]
-      _ = u := w172_odd_nsmul hodd u
+      _ = u := nsmul_odd hodd u
   have hPavmem : ∀ v, Pav v ∈ U := by
     intro v
     rw [hPav]
@@ -298,119 +296,6 @@ private lemma w172_avg {A : Subgroup (LGL 2 W)} (hodd : Odd (Nat.card A))
       rw [Submodule.mem_sup]
       refine ⟨Pav v, hPavmem v, v - Pav v, ?_, by abel⟩
       rw [LinearMap.mem_ker, map_sub, hPavU (Pav v) (hPavmem v), sub_self]
-
-private lemma w172_simple_card {p : ℕ} (hp : p.Prime) {M G : Type} [AddCommGroup M]
-    [Module (ZMod 2) M] [Finite M] [Nontrivial M] [Group G] [Finite G]
-    (ψ : G →* (M ≃ₗ[ZMod 2] M))
-    (hcomm : ∀ g h : G, ψ g * ψ h = ψ h * ψ g) (hexp : ∀ g : G, g ^ p = 1)
-    (hsimple : ∀ N : Submodule (ZMod 2) M, (∀ g : G, ∀ x ∈ N, ψ g x ∈ N) → N = ⊥ ∨ N = ⊤) :
-    Nat.card ψ.range ≤ p := by
-  let E : (M ≃ₗ[ZMod 2] M) → Module.End (ZMod 2) M := fun e => (e : M →ₗ[ZMod 2] M)
-  have hEmul : ∀ e f : M ≃ₗ[ZMod 2] M, E (e * f) = E e * E f := fun e f => by
-    apply LinearMap.ext
-    intro x
-    rfl
-  have hE1 : E 1 = 1 := by
-    apply LinearMap.ext
-    intro x
-    rfl
-  let S : Set (Module.End (ZMod 2) M) := {r | ∃ g : G, r = E (ψ g)}
-  have hScomm : S.Pairwise Commute := by
-    rintro _ ⟨g, rfl⟩ _ ⟨h, rfl⟩ _
-    show E (ψ g) * E (ψ h) = E (ψ h) * E (ψ g)
-    rw [← hEmul, ← hEmul, hcomm g h]
-  have hScomm' : IsMulCommutative (Subring.closure S) :=
-    Subring.isMulCommutative_closure hScomm
-  let : CommRing (Subring.closure S) := by
-    open scoped IsMulCommutative in infer_instance
-  have hRS : ∀ r ∈ S, ∀ a : Subring.closure S,
-      (a : Module.End (ZMod 2) M) * r = r * (a : Module.End (ZMod 2) M) := by
-    intro r hr a
-    have hc := mul_comm a (⟨r, Subring.subset_closure hr⟩ : Subring.closure S)
-    have := congrArg Subtype.val hc
-    simpa using this
-  have hnzd : NoZeroDivisors (Subring.closure S) := by
-    constructor
-    intro a b hab
-    by_cases ha : a = 0
-    · exact Or.inl ha
-    right
-    have hab' : (a : Module.End (ZMod 2) M) * (b : Module.End (ZMod 2) M) = 0 := by
-      have := congrArg Subtype.val hab
-      simpa using this
-    have hker : ∀ g : G, ∀ x ∈ LinearMap.ker (a : Module.End (ZMod 2) M),
-        ψ g x ∈ LinearMap.ker (a : Module.End (ZMod 2) M) := by
-      intro g x hx
-      rw [LinearMap.mem_ker] at hx ⊢
-      have hc := hRS (E (ψ g)) ⟨g, rfl⟩ a
-      have := congrArg (fun r : Module.End (ZMod 2) M => r x) hc
-      simp only [mul_apply_eq_comp] at this
-      rw [hx, map_zero] at this
-      exact this
-    rcases hsimple _ hker with hbot | htop
-    · apply Subtype.ext
-      apply LinearMap.ext
-      intro x
-      have hbx : (b : Module.End (ZMod 2) M) x ∈ LinearMap.ker (a : Module.End (ZMod 2) M) := by
-        rw [LinearMap.mem_ker]
-        have := congrArg (fun r : Module.End (ZMod 2) M => r x) hab'
-        simpa [mul_apply_eq_comp] using this
-      rw [hbot, Submodule.mem_bot] at hbx
-      simpa using hbx
-    · exfalso
-      apply ha
-      apply Subtype.ext
-      apply LinearMap.ext
-      intro x
-      have hx : x ∈ LinearMap.ker (a : Module.End (ZMod 2) M) := by
-        rw [htop]
-        exact Submodule.mem_top
-      rw [LinearMap.mem_ker] at hx
-      simpa using hx
-  have : NoZeroDivisors (Subring.closure S) := hnzd
-  have : IsDomain (Subring.closure S) := NoZeroDivisors.to_isDomain _
-  let f : Polynomial (Subring.closure S) := Polynomial.X ^ p - Polynomial.C 1
-  have hf0 : f ≠ 0 := Polynomial.X_pow_sub_C_ne_zero hp.pos 1
-  have hfdeg : f.natDegree = p := Polynomial.natDegree_X_pow_sub_C (1 : Subring.closure S)
-  let rts : Finset (Subring.closure S) := f.roots.toFinset
-  have hrts : ∀ r : Subring.closure S, r ^ p = 1 → r ∈ rts := by
-    intro r hr
-    rw [Multiset.mem_toFinset, Polynomial.mem_roots hf0]
-    simp [f, hr]
-  have hcardrts : rts.card ≤ p := by
-    calc rts.card ≤ Multiset.card f.roots := Multiset.toFinset_card_le _
-      _ ≤ f.natDegree := Polynomial.card_roots' f
-      _ = p := hfdeg
-  have hmemS : ∀ x ∈ ψ.range, E (x : M ≃ₗ[ZMod 2] M) ∈ Subring.closure S := by
-    intro x hx
-    obtain ⟨g, rfl⟩ := MonoidHom.mem_range.mp hx
-    exact Subring.subset_closure ⟨g, rfl⟩
-  have hEpow : ∀ g : G, ∀ n : ℕ, E (ψ g) ^ n = E (ψ g ^ n) := by
-    intro g n
-    induction n with
-    | zero => rw [pow_zero, pow_zero, hE1]
-    | succ n ih => rw [pow_succ, pow_succ, ih, hEmul]
-  have hpowE : ∀ x ∈ ψ.range, E (x : M ≃ₗ[ZMod 2] M) ^ p = 1 := by
-    intro x hx
-    obtain ⟨g, rfl⟩ := MonoidHom.mem_range.mp hx
-    have hgp : ψ g ^ p = 1 := by rw [← map_pow, hexp g, map_one]
-    rw [hEpow, hgp, hE1]
-  let F : ψ.range → rts := fun x =>
-    ⟨⟨E (x.1 : M ≃ₗ[ZMod 2] M), hmemS x.1 x.2⟩, hrts _ (Subtype.ext (by
-      simpa using hpowE x.1 x.2))⟩
-  have hFinj : Function.Injective F := by
-    intro x y hxy
-    have h1 : E (x.1 : M ≃ₗ[ZMod 2] M) = E (y.1 : M ≃ₗ[ZMod 2] M) := by
-      have := congrArg (fun r : rts => (r.1 : Module.End (ZMod 2) M)) hxy
-      exact this
-    apply Subtype.ext
-    apply LinearEquiv.ext
-    intro m
-    exact congrArg (fun f : Module.End (ZMod 2) M => f m) h1
-  have hle : Nat.card ψ.range ≤ Nat.card rts := Nat.card_le_card_of_injective F hFinj
-  have hrtsc : Nat.card rts = rts.card := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_coe]
-  omega
 
 private lemma w172_exists_hyp_aux {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {A : Subgroup (LGL 2 W)} (hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
@@ -511,7 +396,7 @@ private lemma w172_exists_hyp_aux {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     · right
       apply Submodule.map_injective_of_injective U.injective_subtype
       rw [h, Submodule.map_subtype_top]
-  have hcard := w172_simple_card hp ψ hcommψ hexpψ hsimpleψ
+  have hcard := g71_simple_card hp ψ hcommψ hexpψ hsimpleψ
   let K : Subgroup (LGL 2 W) := ψ.ker.map A.subtype
   have hKA : K ≤ A := Subgroup.map_subtype_le ψ.ker
   have hKmem : ∀ k ∈ K, ∀ u ∈ U, k u = u := by
@@ -648,17 +533,6 @@ theorem w172_X_le_commSub_of_not_mem {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     rfl
   rw [hwu]
   exact sub_mem_commSub (Subgroup.zpowers y) (Subgroup.mem_zpowers y) u
-
-theorem w172_X_fixed_eq_zero {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A K : Subgroup (LGL 2 W)}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hexp : ∀ a ∈ A, a ^ p = 1)
-    (hK : W172Hyp p A K) {g : LGL 2 W} (hgA : g ∈ A) (hgK : g ∉ K) {w : W}
-    (hw : w ∈ w172X A K) (hgw : g w = w) : w = 0 :=
-  w172_fixed_eq_zero hp hp2 hcomm hexp hK hgA hgK hw hgw
-
-omit [Finite W] in
-theorem w172_map_X_of_commute {A K : Subgroup (LGL 2 W)} (hKA : K ≤ A) {g : LGL 2 W}
-    (hg : ∀ a ∈ A, g * a = a * g) {w : W} (hw : w ∈ w172X A K) : g w ∈ w172X A K :=
-  w172_map_X hKA hg hw
 
 end CFSG.LocalAnalysis.WeakClosure81
 

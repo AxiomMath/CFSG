@@ -2,21 +2,16 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma213Defs
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma213Perm
+import CFSG.Mathlib.Data.Nat.Prime.Infinite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.Lemma213
 
 open Subgroup CFSG.Open
-
-theorem not_sq_dvd_factorial {p : ℕ} (hp : p.Prime) : ¬ p ^ 2 ∣ p.factorial := by
-  intro h
-  have h1 : p * (p - 1).factorial = p.factorial := Nat.mul_factorial_pred hp.ne_zero
-  rw [← h1, sq] at h
-  have h2 : p ∣ (p - 1).factorial := Nat.dvd_of_mul_dvd_mul_left hp.pos h
-  have h3 := (hp.dvd_factorial).1 h2
-  have h4 := hp.pos
-  omega
 
 theorem injective_of_surjective_perm {p : ℕ} (hp : p.Prime) {S : Type*} [Group S] [Finite S]
     (hdvd : p ∣ Nat.card S) {V : Subgroup (Equiv.Perm (Fin p))} (f : V →* S)
@@ -58,29 +53,6 @@ theorem injective_of_surjective_perm {p : ℕ} (hp : p.Prime) {S : Type*} [Group
     · exact Subgroup.le_normalizer_map V.subtype ⟨c, hcN, rfl⟩
   exact (Subgroup.map_eq_bot_iff_of_injective _ V.subtype_injective).1 hkernel
 
-theorem center_eq_bot_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center S) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have : a ∈ center S := by rw [h]; exact Subgroup.mem_top a
-    exact hab (mem_center_iff.1 this b).symm
-
-theorem conj_injective_of_center_eq_bot {S : Type*} [Group S] (hc : center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  intro s t h
-  have h1 : t⁻¹ * s ∈ center S := by
-    rw [mem_center_iff]
-    intro g
-    have := congrArg (fun a : MulAut S => a g) h
-    simp only [MulAut.conj_apply] at this
-    calc g * (t⁻¹ * s) = t⁻¹ * (t * g * t⁻¹) * s := by group
-      _ = t⁻¹ * (s * g * s⁻¹) * s := by rw [this]
-      _ = t⁻¹ * s * g := by group
-  rw [hc, Subgroup.mem_bot, inv_mul_eq_one] at h1
-  exact h1.symm
-
 theorem GL83I203Sigma_of_centralizer (h : SigmaCentralizerPGroup) : GL83I203Sigma := by
   intro p hp h5 S _ _ _ hnab hcat hdvd hinv x hx A hAcop hAnorm
   classical
@@ -89,7 +61,7 @@ theorem GL83I203Sigma_of_centralizer (h : SigmaCentralizerPGroup) : GL83I203Sigm
   have hfinj := injective_of_surjective_perm hp hdvd f hf
   let e : V ≃* S := MulEquiv.ofBijective f ⟨hfinj, hf⟩
   have hconjinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    conj_injective_of_center_eq_bot (center_eq_bot_of_simple hnab)
+    conj_injective_of_center_bot (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab)
   let A' : Subgroup S := A.comap (MulAut.conj : S →* MulAut S)
   have hA'cop : p.Coprime (Nat.card A') := by
     have h1 : Nat.card A' ∣ Nat.card A := Subgroup.card_dvd_of_injective

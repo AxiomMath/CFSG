@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorBin
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyStatements
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorTransport
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,10 +16,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup
 open scoped Multiplicative commutatorElement
 
 section Generic
-
-theorem kerIn_top_eq_normalCore {X : Type*} [Group X] (S : Subgroup X) :
-    kerIn S ⊤ = S.normalCore :=
-  Subgroup.ext fun _ => ⟨fun h b => h b trivial, fun h b _ => h b⟩
 
 variable {G : Type} [Group G]
 
@@ -76,7 +73,7 @@ theorem actorLayer_of_map {H T M : Subgroup (MulAut V)}
     (map_ambient (fun K _ => CFSG.fittingSubgroup K) (fun e => fittingSubgroup_map e)
       (binPsi θ) H).symm
   have hlay : (layerIn H).map (binPsi θ).toMonoidHom = layerIn (H.map (binPsi θ).toMonoidHom) :=
-    (map_ambient (fun K _ => CFSG.layer K) (fun e => layer_map e) (binPsi θ) H).symm
+    (map_ambient (fun K _ => CFSG.layer K) (fun e => Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e) (binPsi θ) H).symm
   have hgf : (genFittingIn H).map (binPsi θ).toMonoidHom = genFittingIn (H.map (binPsi
       θ).toMonoidHom) :=
     (map_ambient (fun K _ => CFSG.generalizedFitting K) (fun e => generalizedFitting_map e)
@@ -86,7 +83,7 @@ theorem actorLayer_of_map {H T M : Subgroup (MulAut V)}
     (map_normalCore_subgroupOf (binPsi θ) H M).symm
   have hcen : ∀ K : Subgroup (MulAut V), (Family.centerIn K).map (binPsi θ).toMonoidHom =
       Family.centerIn (K.map (binPsi θ).toMonoidHom) := fun K =>
-    map_inf_centralizer (binPsi θ) K
+    RankThree.PartTwo.Sec4.Sporadic.map_inf_centralizer (binPsi θ) K
   have hcore_rad : coreIn (H.map (binPsi θ).toMonoidHom) (M.map (binPsi θ).toMonoidHom) = radIn
       (H.map (binPsi θ).toMonoidHom) := by
     unfold coreIn radIn
@@ -226,9 +223,9 @@ theorem actorLayer_of_map {H T M : Subgroup (MulAut V)}
     apply Subgroup.map_injective hinj
     have ht1eq' : (binPsi θ) t1 = ((t : ↥(H.map (binPsi θ).toMonoidHom)) : W ≃ₗ[ZMod 2] W) := ht1eq
     have h1 := congrArg (Subgroup.map (H.map (binPsi θ).toMonoidHom).subtype) hconj
-    rw [map_conj_subtype, Subgroup.map_subgroupOf_eq_of_le hLc.1,
+    rw [map_subtype_conj, Subgroup.map_subgroupOf_eq_of_le hLc.1,
       Subgroup.map_subgroupOf_eq_of_le hLc'.1] at h1
-    rw [map_map_conj, ht1eq']
+    rw [map_conj_map_equiv, ht1eq']
     exact h1.symm
   · intro L hL
     have hLc := hcomp L hL
@@ -238,7 +235,7 @@ theorem actorLayer_of_map {H T M : Subgroup (MulAut V)}
     obtain ⟨A, rfl⟩ := exists_map_eq θ A'
     refine ⟨A, (isMinOffender_map_iff θ H A).1 hA', ?_⟩
     apply Subgroup.map_injective hinj
-    rw [map_commutator_mulEquiv]
+    rw [GH74.GLS.Stage2.Signalizer.Odd87.Transport.map_commutator]
     exact hcomm
 
 end Main

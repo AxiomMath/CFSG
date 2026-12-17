@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_3.ExtTensor
 public import CFSG.CGT.Timmesfeld75.L2Sylow
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -24,7 +25,7 @@ private theorem tmatE_uElt_col_top (J : Finset ℕ) (t : F) (x : J → Fin 2) :
   rw [← Finset.prod_pow_eq_pow_sum]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [twistMat_uElt]
-  rcases fin2_cases (x i) with h | h <;> simp [h]
+  rcases fin_two_cases (x i) with h | h <;> simp [h]
 
 private theorem aexp_add_aexp_one_sub (J : Finset ℕ) (x : J → Fin 2) :
     aexp (fun i : J => (i : ℕ)) x + aexp (fun i : J => (i : ℕ)) (fun i => 1 - x i) =
@@ -33,7 +34,7 @@ private theorem aexp_add_aexp_one_sub (J : Finset ℕ) (x : J → Fin 2) :
   rw [← Finset.sum_attach J (fun i => 2 ^ i)]
   refine Finset.sum_congr rfl fun i _ => ?_
   have hx : (x i : ℕ) + ((1 - x i : Fin 2) : ℕ) = 1 := by
-    rcases fin2_cases (x i) with h | h <;> simp [h]
+    rcases fin_two_cases (x i) with h | h <;> simp [h]
   rw [← add_mul, hx, one_mul]
 
 private theorem aexp_one (J : Finset ℕ) :

@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5KFacts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.K1NoBMDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactSections3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,13 +19,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools CFSG.AGLEmbedding Subgroup
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}
-
-omit [Finite G] in
-theorem coprime_card_map_subgroupOf {Y : Type*} [Group Y] {N W : Subgroup G} (hWN : W ≤ N)
-    (hW : Nat.Coprime p (Nat.card W)) (f : N →* Y) :
-    Nat.Coprime p (Nat.card ((W.subgroupOf N).map f)) :=
-  Nat.Coprime.coprime_dvd_right ((card_map_dvd _ f).trans
-    (dvd_of_eq (Nat.card_congr (subgroupOfEquivOfLe hWN).toEquiv))) hW
 
 theorem gen5_caseI_N (hG : Gen5Global G) (K1 : StronglyEmbeddedRankTwoKFactNoBM)
     (Sch : KFactCatalogSchreier) (KA : KFactSignalizerTrivial) (hExcl : NoExcludedSection3 G)

@@ -37,15 +37,10 @@ variable {G : Type} [Group G]
         ∃ m : ℕ, 8 ≤ m ∧
           IsDoubleCoverOfAlt (↥(layerClosure L u) ⧸ pPrimeCore 2 ↥(layerClosure L u)) m
 
-theorem conjugate_one_eq (B : Subgroup G) : CFSG.conjugate B 1 = B := by
-  unfold CFSG.conjugate
-  ext x
-  simp
-
 theorem le_layerClosure (L : Subgroup G) (u : G) :
     centralizer ({u} : Set G) ⊓ L ≤ layerClosure L u := by
   unfold layerClosure
-  refine le_trans (le_of_eq (conjugate_one_eq _).symm) ?_
+  refine le_trans (le_of_eq (OddStandard.SmallF3.Omega.sec5b517_conjugate_one _).symm) ?_
   exact le_iSup₂_of_le (1 : G) (Subgroup.one_mem _) le_rfl
 
 variable [Finite G]

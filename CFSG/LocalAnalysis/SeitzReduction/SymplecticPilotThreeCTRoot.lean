@@ -21,12 +21,12 @@ variable {K : Type} [Field K] {F : Type} [Field F]
 theorem specialLinearMap_sl2Upper {R : Type} [Field R] (f : K →+* R) (c : K) :
     SpecialLinearGroup.map f (sl2Upper c) = sl2Upper (f c) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [CFSG.LieType.Steinberg.coe_sl2Upper]
+  fin_cases i <;> fin_cases j <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
 
 theorem specialLinearMap_sl2Lower {R : Type} [Field R] (f : K →+* R) (c : K) :
     SpecialLinearGroup.map f (sl2Lower c) = sl2Lower (f c) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [CFSG.LieType.Steinberg.coe_sl2Lower]
+  fin_cases i <;> fin_cases j <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
 
 theorem apply_apply_of_eq_one_or_eq {σ ρ : F ≃+* F} (hσ : orderOf σ = 2) (hρ : ρ = 1 ∨ ρ = σ)
     (a : F) : ρ (ρ a) = a := by

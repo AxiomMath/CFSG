@@ -48,8 +48,8 @@ theorem u81_dvd_of_inf_eq_bot (u : U4X D L K n)
   obtain ⟨x₀, hx₀, x₁, hx₁, c', hc', rfl⟩ := u.u81_omega_decomp hR hBR hΩ hβ
   rw [hB0, Subgroup.mem_bot] at hc'
   rw [hc', mul_one]
-  exact Commute.mul_left (mem_centralizer_iff.1 hcC x₀ (mem_sup_left hx₀.2))
-    (mem_centralizer_iff.1 hcC x₁ (mem_sup_right hx₁.2))
+  exact Commute.mul_left (mem_centralizer_iff.1 hcC x₀ (Subgroup.mem_sup_left hx₀.2))
+    (mem_centralizer_iff.1 hcC x₁ (Subgroup.mem_sup_right hx₁.2))
 
 theorem u81_mem_uniqueSet_of_residual (u : U4X D L K n)
     (hSg : UC6S846.SigmaStd D) (hfour : ∀ p ∈ D.sig, 4 ≤ CFSG.Open.pRank p D.M)

@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevAutFieldGraph
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Basic
 public import CFSG.RankThree.PartTwo.Sec4.LTwoPiCenter
 public import CFSG.RankThree.PartTwo.Sec11.Item1120V0BarL3Mat
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -31,7 +33,7 @@ private theorem t158NormL3_card2_eq {X : Type} [Group X] [Finite X] {K L₁ : Su
   have hp : Nat.Prime 3 := Nat.prime_three
   have hp2 : 3 ≠ 2 := by norm_num
   have hap1 : IsPGroup 3 (Subgroup.zpowers x₁) :=
-    isPGroup_zpowers_of_pow_eq_one (p := 3) hx13
+    ggIsPGroup_zpowers (p := 3) hx13
   have hL1star' : GLAPComponent 3
       (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510Ns.fixSub β) Φ.range := by
     rw [← hL1eq]
@@ -40,7 +42,7 @@ private theorem t158NormL3_card2_eq {X : Type} [Group X] [Finite X] {K L₁ : Su
   subst hp2eq
   have hqΦ : CFSG.Open.IsQuasisimple ↥Φ.range :=
     CFSG.Open.IsQuasisimple.of_mulEquiv (MonoidHom.ofInjective hΦ).symm
-      (CFSG.HardMathSupport.Solomon.Coordinator.isQuasisimple_open
+      (T263.DX.open_of_native
         (CFSG.HardMathSupport.Solomon.Coordinator.isQuasisimple_slPi_two hKf hq h2))
   have hPS : Nat.card (PSimple 3 L₁) = Nat.card (↥(slPi π 2 (2 ^ f) F) ⧸
       Subgroup.center ↥(slPi π 2 (2 ^ f) F)) := by
@@ -58,8 +60,8 @@ private theorem t158NormL3_card2_eq {X : Type} [Group X] [Finite X] {K L₁ : Su
   rw [hZ, Nat.card_congr (QuotientGroup.quotientBot).toEquiv]
   rw [CFSG.RankThree.PartTwo.Sec11.Item1120V0Bar.card_slPi_two hKf]
   have hodd : Odd ((2 ^ f) ^ 2 - 1) :=
-    CatDistinct.odd_pow_two_pow_sub_one (a := f) (j := 2) hKf.one_le (by norm_num)
-  exact FQ.twoPart_two_pow_mul_odd (N := f) hodd
+    odd_pow_sub_one_two_pow (n := f) (j := 2) hKf.one_le (by norm_num)
+  exact K155X.l154d4tp_twoPart_two_pow_mul_odd (a := f) hodd
 
 private theorem t158NormL3_false_of_fieldAut {p f : ℕ} {F : Type} [Field F] [Finite F]
     {π : Bool} (hKf : PiField π p f F) (hσ : ∃ σ : F ≃+* F, orderOf σ = 3)
@@ -103,7 +105,7 @@ private theorem t158NormL3_inner {X : Type} [Group X] [Finite X] {K B : Subgroup
   have hx13 : x₁ ^ 3 = 1 := hBel.2 x₁ hx1B
   have hx23 : x₂ ^ 3 = 1 := hBel.2 x₂ hx2B
   have hap1 : IsPGroup 3 (Subgroup.zpowers x₁) :=
-    isPGroup_zpowers_of_pow_eq_one (p := 3) hx13
+    ggIsPGroup_zpowers (p := 3) hx13
   have hL1star : GLAPComponent 3
       (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510Ns.fixSub β)
       (chevTransfer 3 K L₁) := by

@@ -51,7 +51,7 @@ theorem IsFrame.exists_third_mem_frameResidue (hF : IsFrame Δ P Q) (hΔ : IsTra
   · intro e
     exact hx1 ((hF.opposite k).symm.eq_one_of_conjSub_eq hx e)
   · intro e
-    refine (hF.opposite k).ne (conjSub_injective x ?_)
+    refine (hF.opposite k).ne (CaseH.conjSub_injective x ?_)
     show conjSub (P k) x = conjSub (Q k) x
     rw [e, conjSub_of_mem hx]
 

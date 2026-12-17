@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameTorusElt
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -130,7 +131,7 @@ variable [NeZero p]
     rw [LinearEquiv.trans_apply, torD_apply, torD_apply, torD_apply]
     congr 2
     funext i
-    rw [toAdd_mul, Pi.add_apply, CoordSL.pow_val_add hc, mul_apply_eq_comp]
+    rw [toAdd_mul, Pi.add_apply, pow_val_add_of_pow_eq_one hc, mul_apply_eq_comp]
 
 theorem coe_torHomD (hc : c ^ p = 1)
     (hdec : ∀ d d' w w', B (Φ (d, w)) (Φ (d', w')) =
@@ -212,3 +213,17 @@ end Torus
 end CoordSpNs
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.OmMv
+open Module
+variable {K : Type} [Field K] {D : Type} [AddCommGroup D] [Module K D]
+
+public theorem powE_apply {c : D →ₗ[K] D} {cE : D ≃ₗ[K] D} (hcE : ∀ x, cE x = c x) (m : ℕ) (x : D) :
+    (cE ^ m) x = (c ^ m) x := by
+  induction m generalizing x with
+  | zero => simp
+  | succ m ih => rw [CoordSpNs.pow_apply_succ, ih, hcE, pow_succ', mul_apply_eq_comp]
+
+end CFSG.StandardType.OmMv

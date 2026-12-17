@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF84Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF84
 open CFSG CFSG.RankThree.PartTwo.Sec21
 
 variable {G : Type} [Group G] [Finite G] {b b₁ b₂ : G} {L B : Subgroup G}
-
-omit [Finite G] in
-private theorem sq_comm_of_inv {n x : G} (h : n * x * n⁻¹ = x⁻¹) : n ^ 2 * x = x * n ^ 2 := by
-  have hc : n ^ 2 * x * (n ^ 2)⁻¹ = x := by
-    have e : n ^ 2 * x * (n ^ 2)⁻¹ = n * (n * x * n⁻¹) * n⁻¹ := by
-      simp only [pow_two, mul_inv_rev, mul_assoc]
-    rw [e, h]
-    have e2 : n * x⁻¹ * n⁻¹ = (n * x * n⁻¹)⁻¹ := by group
-    rw [e2, h, inv_inv]
-  exact mul_inv_eq_iff_eq_mul.1 hc
 
 omit [Finite G] in
 private theorem sq_comm_of_fix {n x : G} (h : n * x * n⁻¹ = x) : n ^ 2 * x = x * n ^ 2 := by

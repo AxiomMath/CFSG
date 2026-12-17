@@ -5,6 +5,7 @@ public import CFSG.Milestones.ASVolI.B610.Frat
 public import CFSG.Quasithin.EmptyFaithful.LRed10Core
 public import CFSG.Milestones.ASVolI.B610.FamE
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -141,7 +142,7 @@ theorem two_mul_rkIdx_le [Finite G] [Fintype F] [CharP F 2] [DecidableEq ι] {n 
   have hJN : thompsonJ T ≤ Subgroup.normalizer (V : Set G) := hJH.trans hHV
   have hKN : twoResidual H ≤ Subgroup.normalizer (V : Set G) := (twoResidual_le H).trans hHV
   have hJfix := B2F.rkIdx_fixV_autI hV hJN
-  have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => B2F.isElemAbelian_comm hV ha hb
+  have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV ha hb
   have hsub := burnsideB610_rk_le_sum hVc (fun i => Subgroup.centralizer (Bf i : Set G)) S
   have hle : V ⊓ ⨅ i ∈ S, Subgroup.centralizer (Bf i : Set G) ≤
       V ⊓ Subgroup.centralizer (thompsonJ T : Set G) := by
@@ -189,7 +190,7 @@ theorem two_mul_rkIdx_le [Finite G] [Fintype F] [CharP F 2] [DecidableEq ι] {n 
   have hWV := hFam.famW_le hHV
   have hcV : ∀ a ∈ burnsideB610_famW S X V,
       ∀ b ∈ V ⊓ Subgroup.centralizer (twoResidual H : Set G), a * b = b * a :=
-    fun a ha b hb => B2F.isElemAbelian_comm hV (hWV ha) hb.1
+    fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV (hWV ha) hb.1
   have hw1 := B2F.rk_sup_add_rk_inf_of_commute hcV
   have hw2 : burnsideB610_famW S X V ⊓ (V ⊓ Subgroup.centralizer (twoResidual H : Set G)) =
       burnsideB610_famW S X V ⊓ Subgroup.centralizer (twoResidual H : Set G) := by
@@ -269,7 +270,7 @@ theorem exists_generating [Finite G] [Fintype F] [CharP F 2] [DecidableEq ι] {M
     have hk'' : k' ∈ ((I₀ ⊔ pCoreOf 2 H : Subgroup G) : Set G) := hKIQ hk'
     rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hI₀Q] at hk''
     obtain ⟨i, hi, q, hq, rfl⟩ := hk''
-    have hqT : q ∈ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT hq
+    have hqT : q ∈ T := pCoreOf_le_of_isSylowTwoOf hT hq
     have hJTN : T ≤ Subgroup.normalizer (thompsonJ T : Set G) :=
       Subgroup.le_normalizer.trans (normalizer_le_normalizer_thompsonJ T)
     have hz' : (q * t) * z * (q * t)⁻¹ ∈ thompsonJ T :=
@@ -283,7 +284,7 @@ theorem exists_generating [Finite G] [Fintype F] [CharP F 2] [DecidableEq ι] {M
     have h1 : thompsonJ T ≤ pCoreOf 2 H :=
       hMP.le_pCoreOf_of_isPGroup_of_le_kerIn (hT.2.1.to_le hJT)
         ((le_conjClosure _ _).trans hle)
-    exact h1.trans (MinParabolic.pCoreOf_le_centralizer hred)
+    exact h1.trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred)
   have hclH : conjClosure (thompsonJ T) H ≤ H :=
     conjClosure_le fun y hy z hz => H.mul_mem (H.mul_mem hy (hJH hz)) (H.inv_mem hy)
   have hKcl := (hMP.le_kerIn_or_twoResidual_le hclH (le_normalizer_conjClosure _ _)).resolve_left

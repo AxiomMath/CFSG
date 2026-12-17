@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOFour
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -15,16 +16,6 @@ variable {K : Type} [Field K] [CharP K 2]
   ∀ v, oMat K ((X : Matrix _ _ K) *ᵥ v) = (A : Matrix (Fin 2) (Fin 2) K) * oMat K v *
     ((B⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K)
 
-omit [CharP K 2] in
-theorem gl_mul_inv_val (B : GL (Fin 2) K) :
-    (B : Matrix (Fin 2) (Fin 2) K) * ((B⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
-omit [CharP K 2] in
-theorem gl_inv_mul_val (B : GL (Fin 2) K) :
-    ((B⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) * (B : Matrix (Fin 2) (Fin 2) K) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
 namespace IsLeftRight
 
 variable {X : GL (Fin 2 ⊕ Fin 2) K} {A B : GL (Fin 2) K}
@@ -33,15 +24,15 @@ omit [CharP K 2] in
 theorem inv (h : IsLeftRight X A B) : IsLeftRight X⁻¹ A⁻¹ B⁻¹ := fun v => by
   have h1 := h (((X⁻¹ : GL (Fin 2 ⊕ Fin 2) K) : Matrix _ _ K) *ᵥ v)
   rw [mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mulVec] at h1
-  rw [inv_inv, h1, ← Matrix.mul_assoc, ← Matrix.mul_assoc, gl_inv_mul_val, Matrix.one_mul,
-    Matrix.mul_assoc, gl_inv_mul_val, Matrix.mul_one]
+  rw [inv_inv, h1, ← Matrix.mul_assoc, ← Matrix.mul_assoc, glInv_mul, Matrix.one_mul,
+    Matrix.mul_assoc, glInv_mul, Matrix.mul_one]
 
 theorem conj_rhoTwo (h : IsLeftRight X A B) (C : SL(2, K)) :
     ∃ C' : SL(2, K), (X : Matrix _ _ K) * rhoTwoMat C * ((X⁻¹ : GL (Fin 2 ⊕ Fin 2) K) :
       Matrix _ _ K) = rhoTwoMat C' := by
   set b : Matrix (Fin 2) (Fin 2) K := (B : Matrix (Fin 2) (Fin 2) K)
   set b' : Matrix (Fin 2) (Fin 2) K := ((B⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K)
-  have hbb : b * b' = 1 := gl_mul_inv_val B
+  have hbb : b * b' = 1 := mul_glInv B
   obtain ⟨C', hC'⟩ : ∃ C' : SL(2, K),
       (C' : Matrix (Fin 2) (Fin 2) K) = (b * (C : Matrix (Fin 2) (Fin 2) K)ᵀ * b')ᵀ :=
     ⟨⟨(b * (C : Matrix (Fin 2) (Fin 2) K)ᵀ * b')ᵀ, by
@@ -51,7 +42,7 @@ theorem conj_rhoTwo (h : IsLeftRight X A B) (C : SL(2, K)) :
   rw [← mulVec_mulVec, ← mulVec_mulVec, h, oMat_rhoTwoMat, h.inv, oMat_rhoTwoMat C' v, hC',
     transpose_transpose]
   have hA : (A : Matrix (Fin 2) (Fin 2) K) * ((A⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
-    1 := gl_mul_inv_val A
+    1 := mul_glInv A
   simp only [inv_inv]
   calc (A : Matrix (Fin 2) (Fin 2) K) * (((A⁻¹ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *
         oMat K v * b * (C : Matrix (Fin 2) (Fin 2) K)ᵀ) * b' =

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec8.Hering611KFInvMap
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -52,24 +55,12 @@ theorem mem_preimageSub_iff_mk_mem {K : Subgroup G}
   rw [mem_preimageSub]
   exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨x.2, h⟩⟩
 
-private theorem card_comap_mk'_core {X : Type*} [Group X] [Finite X] (N : Subgroup X) [N.Normal]
-    (U : Subgroup (X ⧸ N)) :
-    Nat.card (U.comap (QuotientGroup.mk' N)) = Nat.card N * Nat.card U := by
-  have h1 := Subgroup.card_mul_index (U.comap (QuotientGroup.mk' N))
-  rw [Subgroup.index_comap_of_surjective U (QuotientGroup.mk'_surjective N)] at h1
-  have h2 := Subgroup.card_mul_index U
-  have h3 := Subgroup.card_mul_index N
-  have hU0 : U.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hU0)
-  rw [h1, ← h3, Subgroup.index_eq_card, ← h2]
-  ring
-
 theorem card_preimageSub (K : Subgroup G) (W : Subgroup (K ⧸ aschbacherSolvableCore 3 K)) :
     Nat.card (preimageSub K W) =
       Nat.card (inSubgroup (aschbacherSolvableCore 3) K) * Nat.card W := by
   unfold preimageSub inSubgroup
   rw [Subgroup.card_subtype, Subgroup.card_subtype,
-    card_comap_mk'_core (aschbacherSolvableCore 3 K) W]
+    card_comap_mk_eq_mul (aschbacherSolvableCore 3 K) W]
 
 omit [Finite G] in
 theorem inf_theta_eq_bot_of_isPGroup {p : ℕ} [Fact p.Prime] {K D : Subgroup G}

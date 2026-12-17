@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.Open.StatedCenterThree
 public import CFSG.LocalAnalysis.SteinbergBNUnitaryThreeOuterInvolutionRigidity
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -17,22 +18,15 @@ variable {n : ℕ} {K : Type} [Field K]
 abbrev pI (h : UnitaryFieldData 2 n K) : Type :=
   primeFormP h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)
 
-theorem three_dvd_two_pow_add_one (hodd : n % 2 = 1) : 3 ∣ 2 ^ n + 1 := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = 2 * k + 1 := ⟨n / 2, by omega⟩
-  rw [pow_succ, pow_mul]
-  have : (2 ^ 2) ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]; norm_num
-  omega
-
 theorem center_eq_unitaryScalars (h : UnitaryFieldData 2 n K) (hodd : n % 2 = 1) :
     Subgroup.center (unitarySU 2 n K 3) = unitaryScalars h 3 := by
   have : Finite K := h.finite
   have hK : Nat.card K = (2 ^ n) ^ 2 := by
     rw [h.card, ← pow_mul, mul_comm]
   refine (Subgroup.eq_of_le_of_card_ge (unitaryScalars_le_center h 3) ?_).symm
-  rw [CFSG.Open.StatedCenterThree.card_center_statedSU_three hK (three_dvd_two_pow_add_one hodd),
+  rw [CFSG.Open.StatedCenterThree.card_center_statedSU_three hK (three_dvd_two_pow_add_one_of_odd hodd),
     card_unitaryScalars h (by norm_num)]
-  have := three_dvd_two_pow_add_one hodd
+  have := three_dvd_two_pow_add_one_of_odd hodd
   rw [Nat.gcd_eq_left this]
 
 theorem exists_autHom_injective {L : Type} [Group L] (h : UnitaryFieldData 2 n K)

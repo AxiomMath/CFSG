@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.K73Recognition
 public import CFSG.RankThree.PartTwo.KFacts.KS10L27
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,31 +39,6 @@ theorem prime_mul_card_le_of_le_of_ne {M : Type*} [Group M] [Finite M] {p : ℕ}
     exact hne (Subgroup.eq_of_le_of_card_ge hHK (by rw [hm, hl]))
   rw [hm, hl, ← pow_succ']
   exact Nat.pow_le_pow_right hp.pos (by omega)
-
-theorem mem_zpowers_of_mem_zpowers_of_ne_one' {M : Type*} [Group M] {p : ℕ} [Fact p.Prime]
-    {d x : M} (hd : orderOf d = p) (hx : x ∈ Subgroup.zpowers d) (hx1 : x ≠ 1) :
-    d ∈ Subgroup.zpowers x := by
-  have hp := (Fact.out : p.Prime)
-  have hfin : (Subgroup.zpowers d : Set M).Finite := by
-    have : IsOfFinOrder d := orderOf_pos_iff.mp (hd ▸ hp.pos)
-    exact this.finite_zpowers
-  have : Finite (Subgroup.zpowers d) := hfin.to_subtype
-  have hle : Subgroup.zpowers x ≤ Subgroup.zpowers d := Subgroup.zpowers_le.mpr hx
-  have hcx : Nat.card (Subgroup.zpowers x) ∣ p := by
-    rw [← hd, ← Nat.card_zpowers]
-    exact Subgroup.card_dvd_of_le hle
-  have hcx1 : Nat.card (Subgroup.zpowers x) ≠ 1 := by
-    rw [Nat.card_zpowers]
-    intro h1
-    exact hx1 (orderOf_eq_one_iff.mp h1)
-  have hcx' : Nat.card (Subgroup.zpowers x) = p := by
-    rcases (Nat.dvd_prime hp).mp hcx with h | h
-    · exact absurd h hcx1
-    · exact h
-  have heq : Subgroup.zpowers x = Subgroup.zpowers d :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [hcx', Nat.card_zpowers, hd])
-  rw [heq]
-  exact Subgroup.mem_zpowers d
 
 theorem exists_eBase_eq {G : Type*} [Group G] [Finite G] {E : Subgroup G}
     (hE : CFSG.Assembly.IsElemAbelian 3 E) (hE27 : Nat.card E = 27) {a : G} (ha3 : a ^ 3 = 1)
@@ -112,7 +89,7 @@ theorem exists_eBase_eq {G : Type*} [Group G] [Finite G] {E : Subgroup G}
   have hkercard : Nat.card f.ker = 3 := by rw [hker, Nat.card_zpowers, hdd3]
   have hEcard : Nat.card E = 27 := hE27
   have hrange : Nat.card f.range = 9 := by
-    have h1 := card_eq_card_ker_mul_card_range f
+    have h1 := orth_card_eq_ker_mul_range f
     rw [hEcard, hkercard] at h1
     omega
   have hE3 : IsPGroup 3 E := fun x => ⟨1, by rw [pow_one]; exact hexp x⟩
@@ -121,7 +98,7 @@ theorem exists_eBase_eq {G : Type*} [Group G] [Finite G] {E : Subgroup G}
     have hinj : ∀ x ∈ f.range, f x = 1 → x = 1 := by
       intro x hx hx1
       by_contra hne
-      exact hdI (Subgroup.zpowers_le.mpr hx (mem_zpowers_of_mem_zpowers_of_ne_one' hdd3
+      exact hdI (Subgroup.zpowers_le.mpr hx (mem_zpowers_of_orderOf_eq_prime hdd3
         (hker ▸ hx1) hne))
     set f' : f.range →* E := f.comp f.range.subtype with hf'
     have hf'inj : Function.Injective f' := by
@@ -161,7 +138,7 @@ theorem exists_eBase_eq {G : Type*} [Group G] [Finite G] {E : Subgroup G}
         · intro hx
           exact ⟨⟨x, hkerI hx⟩, hx, rfl⟩
       rw [← hkercard, ← this, Subgroup.card_map_of_injective f.range.subtype_injective]
-    have h1 := card_eq_card_ker_mul_card_range f''
+    have h1 := orth_card_eq_ker_mul_range f''
     rw [hrange, hk''] at h1
     have hr'' : f''.range = f.range.map f := by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
@@ -231,7 +208,7 @@ theorem exists_eBase_eq {G : Type*} [Group G] [Finite G] {E : Subgroup G}
     exact ⟨f e0, ⟨e0, rfl⟩, rfl⟩
   have hkerB : f.ker ≤ B' := by
     rw [hker, Subgroup.zpowers_le]
-    have h1 := mem_zpowers_of_mem_zpowers_of_ne_one' hdd3 (hker ▸ hffe0K) hffe0
+    have h1 := mem_zpowers_of_orderOf_eq_prime hdd3 (hker ▸ hffe0K) hffe0
     exact Subgroup.zpowers_le.mpr (hfB _ (hfB _ he0B)) h1
   have hIB : f.range ≤ B' := by
     have hle : f.ker ≤ B' ⊓ f.range := le_inf hkerB hkerI
@@ -304,7 +281,7 @@ theorem exists_commMap_mem_zpowers {G : Type*} [Group G] [Finite G] {E : Subgrou
   have hkercard : Nat.card f.ker = 3 := by rw [hker, Nat.card_zpowers, hdd3]
   have hEcard : Nat.card E = 27 := hE27
   have hrange : Nat.card f.range = 9 := by
-    have h1 := card_eq_card_ker_mul_card_range f
+    have h1 := orth_card_eq_ker_mul_range f
     rw [hEcard, hkercard] at h1
     omega
   have hE3 : IsPGroup 3 E := fun x => ⟨1, by rw [pow_one]; exact hexp x⟩
@@ -313,7 +290,7 @@ theorem exists_commMap_mem_zpowers {G : Type*} [Group G] [Finite G] {E : Subgrou
     have hinj : ∀ x ∈ f.range, f x = 1 → x = 1 := by
       intro x hx hx1
       by_contra hne
-      exact hdI (Subgroup.zpowers_le.mpr hx (mem_zpowers_of_mem_zpowers_of_ne_one' hdd3
+      exact hdI (Subgroup.zpowers_le.mpr hx (mem_zpowers_of_orderOf_eq_prime hdd3
         (hker ▸ hx1) hne))
     set f' : f.range →* E := f.comp f.range.subtype with hf'
     have hf'inj : Function.Injective f' := by
@@ -353,7 +330,7 @@ theorem exists_commMap_mem_zpowers {G : Type*} [Group G] [Finite G] {E : Subgrou
         · intro hx
           exact ⟨⟨x, hkerI hx⟩, hx, rfl⟩
       rw [← hkercard, ← this, Subgroup.card_map_of_injective f.range.subtype_injective]
-    have h1 := card_eq_card_ker_mul_card_range f''
+    have h1 := orth_card_eq_ker_mul_range f''
     rw [hrange, hk''] at h1
     have hr'' : f''.range = f.range.map f := by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]

@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Co2Slp
 public import CFSG.Sporadic.Co2Schreier.Centralizers
 public import Certificates.Certificate129080
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import Certificates.Kernel.SporSch.Co2M.Chains2049
 
 public noncomputable section
 
@@ -15,16 +17,8 @@ open CFSG.Monster.B.Co2.Native CFSG.Monster.B.Co2 CFSG.Certificates.Native CFSG.
 
 @[expose] def d1gs : List (Equiv.Perm (Fin 2300)) := aSeeds ++ [locZ, locT] ++ cTuple ++ dTuple
 
-theorem repTuple_pair {x y : Array ℕ} {a b : Equiv.Perm (Fin 2300)} (hx : Rep 2300 x a)
-    (hy : Rep 2300 y b) : RepTuple 2300 #[x, y] [a, b] := by
-  refine ⟨rfl, fun h hh => ?_⟩
-  have hh' : h < 2 := hh
-  interval_cases h
-  · exact hx
-  · exact hy
-
 theorem d1_base_rep : RepTuple 2300 (d1Base ()) d1gs :=
-  (((repTuple_a.append (repTuple_pair rep_z rep_t)).append repTuple_c).append repTuple_d)
+  (((CertificateChecks.KernelSporSch.Co2M.repTupleK_a.append (repTuple_pair rep_z CertificateChecks.KernelSporSch.Co2M.repK_t)).append repTuple_c).append repTuple_d)
 
 theorem d1gs_mem : ∀ g ∈ d1gs, g ∈ co2P := by
   intro g hg
@@ -39,22 +33,13 @@ theorem d1gs_mem : ∀ g ∈ d1gs, g ∈ co2P := by
 
 @[expose] def d1Vals : List (Equiv.Perm (Fin 2300)) := extendTuple d1gs d1SlpA
 
-theorem getD_one_mem' {H : Subgroup (Equiv.Perm (Fin 2300))} {l : List (Equiv.Perm (Fin 2300))}
-    (hl : ∀ g ∈ l, g ∈ H) (i : ℕ) : l.getD i 1 ∈ H := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : l[i]? with
-  | none => exact H.one_mem
-  | some g => exact hl g (List.mem_of_getElem? h)
-
 theorem d1Vals_mem (i : ℕ) : d1Vals.getD i 1 ∈ co2P :=
-  getD_one_mem' (extendTuple_mem co2P d1gs d1SlpA d1gs_mem) i
-
-theorem d1_checks : d1Check () = true := Certificates.certificate129080
+  getD_one_mem_of (extendTuple_mem co2P d1gs d1SlpA d1gs_mem) i
 
 theorem d1_stageA :
     (∀ e ∈ d1EqsA, wordValue d1Vals e.1 = wordValue d1Vals e.2) ∧
       (∀ e ∈ d1NesA, wordValue d1Vals e.1 ≠ wordValue d1Vals e.2) := by
-  have h := d1_checks
+  have h := Certificates.certificate129080
   simp only [d1Check, Bool.and_eq_true] at h
   exact slpOK_sound d1_base_rep h.1
 
@@ -100,10 +85,7 @@ theorem d1_d (j : ℕ) (hj : j < 2) : d1Vals.getD (6 + j) 1 = dTuple.getD j 1 :=
   interval_cases j <;> simp [d1gs, aSeeds, List.getD_eq_getElem?_getD, List.getElem?_append_right, h1]
 
 theorem cTuple_getD_mem (j : ℕ) : cTuple.getD j 1 ∈ locC :=
-  getD_one_mem' (fun _ hg => Subgroup.subset_closure hg) j
-
-theorem dTuple_getD_mem (j : ℕ) : dTuple.getD j 1 ∈ locD :=
-  getD_one_mem' (fun _ hg => Subgroup.subset_closure hg) j
+  getD_one_mem_of (fun _ hg => Subgroup.subset_closure hg) j
 
 theorem cTuple_getD_comm (j : ℕ) : cTuple.getD j 1 * locZ = locZ * cTuple.getD j 1 := by
   have h := cTuple_getD_mem j
@@ -111,7 +93,7 @@ theorem cTuple_getD_comm (j : ℕ) : cTuple.getD j 1 * locZ = locZ * cTuple.getD
   exact Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 h).2
 
 theorem d1_repA : RepTuple 2300 (slpFinal (d1Base ()) d1SlpA) d1Vals := by
-  have h := d1_checks
+  have h := Certificates.certificate129080
   simp only [d1Check, Bool.and_eq_true, slpOK] at h
   exact slp_repTuple d1_base_rep h.1.1 h.1.2.1.1
 
@@ -119,7 +101,7 @@ theorem d1_stages :
     d1StageOK (slpFinal (d1Base ()) d1SlpA) d1Stage1 = true ∧
       d1StageOK (slpFinal (d1Base ()) d1SlpA) d1Stage2 = true ∧
       d1StageOK (slpFinal (d1Base ()) d1SlpA) d1Stage3 = true := by
-  have h := d1_checks
+  have h := Certificates.certificate129080
   simp only [d1Check, Bool.and_eq_true] at h
   exact ⟨h.2.1.1, h.2.1.2, h.2.2⟩
 
@@ -138,9 +120,9 @@ theorem co2P_le_of_stage {st : D1Stage}
   have hl0 : 0 < aSeeds.length := by rw [aSeeds_length]; exact Nat.two_pos
   have hl1 : 1 < aSeeds.length := by rw [aSeeds_length]; exact Nat.one_lt_two
   have h0 := key (st.w0, aArrs[0]!) (List.mem_cons.2 (Or.inl rfl)) (aSeeds.getD 0 1)
-    (repTuple_a.rep hl0)
+    (CertificateChecks.KernelSporSch.Co2M.repTupleK_a.rep hl0)
   have h1 := key (st.w1, aArrs[1]!) (List.mem_cons.2 (Or.inr (List.mem_cons.2 (Or.inl rfl))))
-    (aSeeds.getD 1 1) (repTuple_a.rep hl1)
+    (aSeeds.getD 1 1) (CertificateChecks.KernelSporSch.Co2M.repTupleK_a.rep hl1)
   have e0 : aSeeds.getD 0 1 = co2Gen 0 := List.getD_cons_zero
   have e1 : aSeeds.getD 1 1 = co2Gen 1 := List.getD_cons_succ.trans List.getD_cons_zero
   rw [co2P, Subgroup.closure_le]
@@ -217,7 +199,7 @@ theorem d1_ne : d1Vals.getD 9 1 ≠ d1Vals.getD 10 1 := by
 theorem cTuple_getD_mem_P (j : ℕ) : cTuple.getD j 1 ∈ co2P := locC_le_P (cTuple_getD_mem j)
 
 theorem dTuple_getD_mem_cent (j : ℕ) : dTuple.getD j 1 ∈ co2P ⊓ Subgroup.centralizer {locT} := by
-  have h := dTuple_getD_mem j
+  have h := Sporadic.Co2Schreier.dTuple_getD_mem_D j
   rwa [locD_eq_centralizer] at h
 
 theorem NN_mem_left (zp fp : Equiv.Perm (Fin 2300)) : zp ∈ NN zp fp :=

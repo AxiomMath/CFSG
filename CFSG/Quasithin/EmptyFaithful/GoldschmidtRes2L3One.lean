@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.E22QPlumb
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRes2L3Dih
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRes2L3Two
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRes2L3Cases
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,7 +52,7 @@ theorem oddComm_of_wr [Finite G] {p : ℕ} {T M J₁ J₂ : Subgroup G} {z₁ : 
       rw [this]
       exact M.mul_mem (M.mul_mem (M.inv_mem htM) hu.1) htM
     have hvodd : Odd (orderOf v) := by
-      have := orderOf_conj_eq t v
+      have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq t v
       rw [hvu'] at this
       exact this ▸ hou
     obtain ⟨k, hk⟩ := h1 v ⟨hvM, hv⟩ hvodd
@@ -68,7 +71,7 @@ theorem oddComm_of_wr [Finite G] {p : ℕ} {T M J₁ J₂ : Subgroup G} {z₁ : 
       rw [Subgroup.normalizer_eq_top_iff.mpr hX]
       exact Subgroup.mem_top s
     have hxX : x ∈ J₁ ⊔ J₂ := by
-      refine odd_mem_of_sup hT2 hXn ?_ hox
+      refine odd_mem_of_mem_sup_normalizer hT2 hXn ?_ hox
       rw [h.gen]
       exact Subgroup.mem_top x
     have hxM := h.M_X ⟨hx, hxX⟩

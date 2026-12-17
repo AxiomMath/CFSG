@@ -271,3 +271,25 @@ theorem blockOmega_normal_in_centralizer (hQ : Q.Nondegenerate) {s : OGroup Q} (
     rfl
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+omit [FiniteDimensional (ZMod 3) V] in
+public lemma piOrth_mul_t_eq_blockHom {t : OGroup Q} (htt : t * t = 1) :
+    (piOrth Q * t : OGroup Q) =
+      blockHom htt (piOrth (Q.restrict (fixSp t)), 1) := by
+  have h1 := blockHom_piOrth_piOrth htt
+  have h2 := blockHom_one_piOrth htt
+  calc piOrth Q * t
+      = blockHom htt (piOrth (Q.restrict (fixSp t)), piOrth (Q.restrict (commSp t))) *
+          blockHom htt (1, piOrth (Q.restrict (commSp t))) := by rw [h1, h2]
+    _ = blockHom htt ((piOrth (Q.restrict (fixSp t)), piOrth (Q.restrict (commSp t))) *
+          (1, piOrth (Q.restrict (commSp t)))) := (map_mul _ _ _).symm
+    _ = blockHom htt (piOrth (Q.restrict (fixSp t)), 1) := by
+          rw [Prod.mk_mul_mk, mul_one, piOrth_mul_self]
+
+end CFSG.OddStandard.SmallF3.Omega

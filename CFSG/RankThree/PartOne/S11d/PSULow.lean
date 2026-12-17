@@ -17,10 +17,6 @@ open CFSG.RankThree.PartOne.K128 (zmodIncl zmodIncl_injective)
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 open CFSG.Blueprint (LieModel)
 
-theorem two_le_pRank_of_sylowShape' {p e : ℕ} (hp : p.Prime) (he : 1 ≤ e) {X : Type*} [Group X]
-    [Finite X] (h : SylowShape p 2 e X) : 2 ≤ CFSG.pRank p X :=
-  CFSG.RankThree.PartOne.K1214.two_le_pRank_of_sylowShape_sq hp he h
-
 theorem psu_low_cases {T : Type} [Group T] [Finite T] {p n f₀ : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     (hLR2 : LocalRankLeTwo p T) (h2 : 2 ≤ CFSG.pRank p T) (hf₀ : 1 ≤ f₀)
     (hM : LieModel T .PSU n 2 (p * f₀)) (hn5 : n ≤ 5) (α : MulAut T) (hαp : α ^ p = 1)
@@ -31,11 +27,11 @@ theorem psu_low_cases {T : Type} [Group T] [Finite T] {p n f₀ : ℕ} (hp : p.P
   have hf5 : 5 ≤ p * f₀ := by nlinarith
   have hf1 : 1 ≤ p * f₀ := by omega
   have hcl : StatedClassicalModel T .PSU n 2 (p * f₀) :=
-    K1214.statedClassicalModel_of_lieModel_of_tag' (Or.inl rfl) hM
+    S12K.statedClassicalModel_of_lieModel_of_tag (Or.inl rfl) hM
   obtain ⟨hadm, K, hKf, hKfin, hK, ⟨e⟩⟩ := id hcl
   have hn3 : 3 ≤ n := hadm.2.2.1
-  have : CharP K 2 := K128.charP_two_of_card_eq_two_pow (f := p * f₀ * 2) (by rw [hK, ← pow_mul])
-  have hU : UnitaryFieldData 2 (p * f₀) K := unitaryFieldData_two hK hf1
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := p * f₀ * 2) (by rw [hK, ← pow_mul])
+  have hU : UnitaryFieldData 2 (p * f₀) K := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf1
   have hq32 : 2 ^ 5 ≤ 2 ^ (p * f₀) := Nat.pow_le_pow_right (by norm_num) hf5
   have hT0 : Subgroup.center T = ⊥ := by
     have hSU : Group.IsPerfect (StatedSU n (2 ^ (p * f₀)) K) :=
@@ -121,12 +117,12 @@ theorem TCX.fixedRankTL_PSU : TCX.FixedRankTL .PSU := by
     rcases hX with hX | ⟨ht, -⟩
     · exact hX
     · exact absurd ht (by decide)
-  have hclN := K1214.statedClassicalModel_of_lieModel_of_tag' (Or.inl rfl) hXc
+  have hclN := S12K.statedClassicalModel_of_lieModel_of_tag (Or.inl rfl) hXc
   have hpg : p ∣ 2 ^ f₀ + 1 := dvd_two_pow_add_one_of_mul hp hpQ
   obtain ⟨e', m, m', he2, hm', hm'p, -, -⟩ := K1214.lte_plus hp hp2 hpg
   have hsh : SylowShape p 2 (e' - 1) (↥(fixRes α) ⧸ Subgroup.center ↥(fixRes α)) :=
     K1214.sylowShape_of_psu3Model hp hp2 hp3 (by omega) hm' hm'p hclN
-  exact two_le_pRank_of_sylowShape' hp (by omega)
+  exact K1214.two_le_pRank_of_sylowShape_sq hp (by omega)
     (SylowShape.of_mulEquiv (K128.fixResEquivQuotient hF) hsh)
 
 end CFSG.RankThree.PartOne

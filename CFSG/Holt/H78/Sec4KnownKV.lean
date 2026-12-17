@@ -23,7 +23,7 @@ theorem IsTypeL.of_mem_fixSet (hG : IsStarGroup G Ω) {α β : Ω} {v : G}
     rw [fixSet_zpowers, mem_fixedBy]
     exact hv.smul_eq
   obtain ⟨c, hc, hcβ⟩ := hG.exists_centralizer_smul_eq_of_mem_fixSet
-    (isPGroup_zpowers_of_orderOf_eq_two hv.orderOf_eq_two) hα hβ
+    (isPGroup_zpowers_of_orderOf_two hv.orderOf_eq_two) hα hβ
   have hcv : c * v * c⁻¹ = v := by
     rw [← Subgroup.mem_centralizer_iff.mp hc v (Subgroup.mem_zpowers v), mul_inv_cancel_right]
   obtain ⟨t, ht, u, hu, htu, hcomm, rfl, hvJ⟩ := hv

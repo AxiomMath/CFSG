@@ -1,22 +1,11 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.Quasithin.SBd14
-
-theorem mulAut_mem_center_iff {L : Type*} [Group L] (φ : MulAut L) (z : L) :
-    φ z ∈ Subgroup.center L ↔ z ∈ Subgroup.center L := by
-  simp only [Subgroup.mem_center_iff]
-  constructor
-  · intro h y
-    apply φ.injective
-    rw [map_mul, map_mul]
-    exact h (φ y)
-  · intro h y
-    obtain ⟨y', rfl⟩ := φ.surjective y
-    rw [← map_mul, ← map_mul, h y']
 
 theorem exists_induced_aut {L P : Type*} [Group L] [Group P] {ρ : L →* P}
     (hρ : Function.Surjective ρ) (hker : ρ.ker = Subgroup.center L) (φ : MulAut L) :

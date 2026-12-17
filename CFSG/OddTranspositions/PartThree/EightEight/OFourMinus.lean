@@ -36,8 +36,6 @@ import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderInvUnit
 import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderAutE4Unitary
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderONan
-import CFSG.OddTranspositions.AlmostSimple
-import CFSG.OddTranspositions.Disconnected
 import CFSG.OddTranspositions.Reduction
 import CFSG.OddTranspositions.WidthTwoNoProduct
 import CFSG.OddTranspositions.WreathQuotient
@@ -122,7 +120,7 @@ theorem derivedSeries_quot_solvableRadical_Halpha_of_o4PairData {G : Type} [Grou
   have hker : Group.IsSolvable φ.ker :=
     isSolvable_ker_comp_leftHomYten_comp ψ e
   have hKle : φ.ker ≤ R :=
-    CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical
+    Timmesfeld.Bridge.le_solvableRadical'
       (MonoidHom.normal_ker φ) hker
   have hRle : R ≤ φ.ker := solvableRadical_le_ker_comp_leftHomYten_comp ψ e
   have hRK : R = φ.ker := le_antisymm hRle hKle

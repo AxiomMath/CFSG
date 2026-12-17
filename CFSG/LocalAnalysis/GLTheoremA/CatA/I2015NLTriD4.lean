@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2015NLCore
 import CFSG.LocalAnalysis.StandardType.GGRawAutRestTri
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NonLocalTrialityMain
 import CFSG.SignalizerFunctorTheorem.NonLocal.TrialityTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -65,7 +67,7 @@ theorem triD4_exists_nonLocalized_fix {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega) (by rw [hφord, hff']; exact ⟨p, by ring⟩),
       hφord, hff', show 3 * (p * f') = 3 * f' * p by ring, Nat.mul_div_cancel_left p (by omega)]
@@ -160,7 +162,7 @@ theorem nlWitness_triD4 {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
   have hβp : MulAut.congr e f ^ p = 1 := by rw [← map_pow, hfp, map_one]
   have hβout : MulAut.congr e f ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (graphFixedRootGroup TwistTag.D4 K' σ.toRingHom) :=
-    fun hin => hinn ((CFSG.LocalAnalysis.GLTheoremA.FQ.congr_mem_range_conj e f).1 hin)
+    fun hin => hinn ((congr_mem_range_conj_iff e f).1 hin)
   obtain ⟨D, hD, hDs, hDn, hDNL⟩ := triD4_exists_nonLocalized_fix Nat.prime_two hn hp hp5 K'
     hcard' σ hσ (MulAut.congr e f) hβp hβout
   have : Finite (graphFixedRootGroup TwistTag.D4 K' σ.toRingHom) :=

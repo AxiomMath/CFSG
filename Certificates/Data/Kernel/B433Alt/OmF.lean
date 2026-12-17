@@ -15,8 +15,6 @@ theorem sF_eq (v : Nat) (k : Nat → Nat) : sF v k = k v := by
   unfold sF
   cases Nat.beq v 0 <;> rfl
 
-theorem sN_eq (v : Nat) (k : Nat → Nat) : sN v k = k v := by cases v <;> rfl
-
 @[expose] noncomputable def netApp19F (MS : Nat → Nat) (c x : Nat) : Nat :=
   Nat.rec (motive := fun _ => Nat) x
     (fun t acc => sF acc (fun a => CFSG.KC.MonsterConv.Perm.dsw

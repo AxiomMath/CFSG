@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.L2Grp
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.S3Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -68,7 +70,7 @@ theorem iso_Z2_S3 {C : Type} [Group C] [Finite C] {z : C} (hzz : z * z = 1) (hz1
       · rw [h1]; exact one_mem _
       · rw [h1]; exact mem_zpowers z
     · intro h
-      rcases mem_zpowers_invol hzz h with h1 | h1
+      rcases zpowers_cases hzz h with h1 | h1
       · rw [h1]; exact map_one φ
       · rw [h1]; exact hφz
   have hrange : φ.range = ⊤ := MonoidHom.range_eq_top_of_surjective φ hφs

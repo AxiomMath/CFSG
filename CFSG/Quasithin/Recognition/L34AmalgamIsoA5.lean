@@ -4,7 +4,7 @@ public import CFSG.Quasithin.Recognition.L34AmalgamIsoRef
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public meta import CFSG.Certificates.CosetTablePresented
 public import CFSG.Quasithin.Recognition.L34AmalgamIsoA5Inputs
-public import Certificates.Certificate7038
+import Certificates.Kernel.CosetW.Assembly
 
 public section
 
@@ -60,31 +60,9 @@ theorem bitCoord_zero : bitCoord η 0 = 1 := by
 
 end Coord
 
-theorem additive_eq_lin (f : Fin 16 → Fin 16) (hf : ∀ x y, f (bxor x y) = bxor (f x) (f y))
-    (x : Fin 16) : f x = lin (fun i => f (basisVec i)) x := by
-  have h0 : f 0 = 0 := by
-    have h := hf 0 0
-    rw [bxor_self] at h
-    have h2 : bxor (f 0) (f 0) = 0 := bxor_self _
-    rw [← h] at h2
-    exact h2
-  have hsel : ∀ (b : Bool) (m : Fin 16), f (sel b m) = sel b (f m) := by
-    intro b m
-    cases b
-    · simp [sel, h0]
-    · simp [sel]
-  conv_lhs => rw [← eq_lin_basis x]
-  show f (bxor (bxor (sel (bit 0 x) _) (sel (bit 1 x) _)) (bxor (sel (bit 2 x) _)
-    (sel (bit 3 x) _))) = _
-  rw [hf, hf, hf, hsel, hsel, hsel, hsel]
-  rfl
-
-theorem a5_check : subsetCheck a5Rels [] 100000 60 = true :=
-  Certificates.certificate7038
-
 theorem card_a5_le :
     Finite (PG 2 a5Rels) ∧ Nat.card (PG 2 a5Rels) ≤ 60 :=
-  card_le_of_subsetCheck_nil a5Rels a5_check
+  card_le_of_subsetCheck_nil a5Rels CertificateChecks.CosetW.proof7038
 
 @[expose] noncomputable def a5Hom {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b ^ 3 = 1)
     (hab : (a * b) ^ 5 = 1) : PG 2 a5Rels →* G :=

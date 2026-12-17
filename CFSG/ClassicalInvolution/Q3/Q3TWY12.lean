@@ -59,7 +59,7 @@ theorem exists_twin_inv_odd3 {m : ℕ} (hm : 3 ≤ m)
   have hdimV : Module.finrank 𝔽₃ (Fin m ⊕ Fin m ⊕ Unit → 𝔽₃) = 2 * m + 1 :=
     Gaps.finrank_odd 3 1 m
   have hY := yData3_odd hm hadm
-  obtain ⟨F₁, A, A', hF₁, hF₁', hθx, hθx', hθa, hθa', hAA, hA'A'⟩ := exists_twin_frame3 odd_gf3
+  obtain ⟨F₁, A, A', hF₁, hF₁', hθx, hθx', hθa, hθa', hAA, hA'A'⟩ := exists_twin_frame3 Quasithin.Ch3E213M.OLB.odd_card_gf3
     (range_spinAction_quadOdd h2 hm) (centerScalar_quadOdd h2 hm) (by omega)
     (fun F₁ F₂ h => ModelFacts.TG3.hproj_odd F₁ F₂ h) (cq.map_inj hR hR') (cq.map_mem R hR)
     (cq.map_mem R' hR') (hY.central R hR) (hY.central R' hR') hne hx hcx hx1 hx' hcx' hx'1 hsame

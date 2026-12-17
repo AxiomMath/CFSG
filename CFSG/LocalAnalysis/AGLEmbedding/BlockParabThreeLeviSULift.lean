@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviCover
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,31 +12,11 @@ open CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits CFSG.Assembly.LowTwoR
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
-omit [CharP F 2] in
-theorem exists_primitive_cube_root_of_card_four (hF : Nat.card F = (2 ^ 1) ^ 2) :
-    ∃ ω : F, ω ≠ 0 ∧ ω ≠ 1 ∧ ω ^ 3 = 1 := by
-  classical
-  have := Fintype.ofFinite F
-  have hF4 : Fintype.card F = 4 := by rw [← Nat.card_eq_fintype_card, hF]; norm_num
-  obtain ⟨ω, hω⟩ : ∃ ω : F, ω ≠ 0 ∧ ω ≠ 1 := by
-    by_contra h
-    push Not at h
-    have hle : (Finset.univ : Finset F) ⊆ {0, 1} := fun x _ => by
-      by_cases hx : x = 0
-      · simp [hx]
-      · simp [h x hx]
-    have := (Finset.card_le_card hle).trans (Finset.card_le_two (a := (0 : F)) (b := 1))
-    rw [Finset.card_univ, hF4] at this
-    omega
-  refine ⟨ω, hω.1, hω.2, ?_⟩
-  have := FiniteField.pow_card_sub_one_eq_one ω hω.1
-  rwa [hF4] at this
-
 theorem exists_mem_center_orderOf_eq_three (hF : Nat.card F = (2 ^ 1) ^ 2) {n : ℕ}
     (hn : 3 ∣ n) (hn0 : 0 < n) :
     ∃ z ∈ Subgroup.center (SU (unitaryInvolution F 2 1) n), orderOf z = 3 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨ω, hω0, hω1, hω3⟩ := exists_primitive_cube_root_of_card_four hF
+  obtain ⟨ω, hω0, hω1, hω3⟩ := exists_omega_eightU hF
   set u : Fˣ := Units.mk0 ω hω0 with hu
   set g : GL (Fin n) F := Matrix.GeneralLinearGroup.scalar (Fin n) u with hg
   have hgmat : (g : Matrix (Fin n) (Fin n) F) = Matrix.scalar (Fin n) ω :=

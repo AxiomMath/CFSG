@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item22Refl
 import CFSG.RankThree.PartTwo.Sec13.Item13GL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -21,13 +23,6 @@ theorem mem_commOf_of_apply_eq_inv (hP3 : ∀ a : P, a ^ 3 = 1) {φ : MulAut P} 
   have e : w⁻¹ * φ w = w := by rw [h, inv_mul_inv_eq_self hP3]
   rw [← e]
   exact mem_commOf φ w
-
-theorem eq_one_of_eq_inv (hP3 : ∀ a : P, a ^ 3 = 1) {w : P} (h : w = w⁻¹) : w = 1 := by
-  have h2 : w * w = 1 := by
-    calc w * w = w * w⁻¹ := by rw [← h]
-      _ = 1 := mul_inv_cancel w
-  have h3 : w * w * w = 1 := by rw [← pow_three', hP3]
-  rwa [h2, one_mul] at h3
 
 theorem apply_mem_commOf (hP : ∀ a b : P, a * b = b * a) {φ ψ : MulAut P} (hc : φ * ψ = ψ * φ)
     {x : P} (hx : x ∈ commOf φ) : ψ x ∈ commOf φ := by
@@ -57,14 +52,6 @@ theorem eq_zpowers_of_card_three (hP3 : ∀ a : P, a ^ 3 = 1) {ℓ : Subgroup P}
   symm
   refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hz) ?_
   rw [hℓ, Nat.card_zpowers, orderOf_eq_prime (hP3 z) hz1]
-
-theorem exists_ne_one_of_card_three {ℓ : Subgroup P} (hℓ : Nat.card ℓ = 3) :
-    ∃ z ∈ ℓ, z ≠ 1 := by
-  by_contra h
-  push Not at h
-  have hb : ℓ = ⊥ := (Subgroup.eq_bot_iff_forall ℓ).mpr h
-  rw [hb, Subgroup.card_bot] at hℓ
-  omega
 
 theorem nine_lt_card_of_klein [Finite P] (hP : ∀ a b : P, a * b = b * a)
     (hP3 : ∀ a : P, a ^ 3 = 1) {v₁ v₂ : MulAut P} (h₁ : orderOf v₁ = 2) (h₂ : orderOf v₂ = 2)
@@ -182,7 +169,7 @@ theorem nine_lt_card_of_klein [Finite P] (hP : ∀ a b : P, a * b = b * a)
         have hzφ := eq_zpowers_of_card_three hP3 hcφ hz hz1
         have hψz : ψ z ∈ commOf φ := apply_mem_commOf hP hφψ hz
         rw [hzφ] at hψz
-        rcases Sec13.eq_of_mem_zpowers_of_pow_three (hP3 z) hψz with h | h | h
+        rcases mem_zpowers_cube (hP3 z) hψz with h | h | h
         · exact absurd ((map_eq_one_iff ψ ψ.injective).mp h) hz1
         · exact h
         · exfalso

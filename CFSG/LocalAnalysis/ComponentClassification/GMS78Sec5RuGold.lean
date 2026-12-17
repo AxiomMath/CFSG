@@ -15,18 +15,6 @@ open Subgroup CFSG.Open CFSG.Goldschmidt
 
 namespace RuGold
 
-theorem goldschmidtSimpleType_of_mulEquiv {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
-    (h : goldschmidtSimpleType L) : goldschmidtSimpleType L' := by
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨n, hn, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ |
-      ⟨p, f, hp, hpo, hf, h5, h8, ⟨e'⟩⟩ | ⟨m, hm, hcard⟩ | ⟨⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans e'⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.symm.trans e'⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hpo, hf, h5, h8, ⟨e.symm.trans e'⟩⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨m, hm, (Nat.card_congr e.toEquiv).symm.trans hcard⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.symm.trans e'⟩))))
-
 noncomputable def quotCenterCongr {K L : Type*} [Group K] [Group L] (e : K ≃* L) :
     K ⧸ center K ≃* L ⧸ center L :=
   QuotientGroup.congr (center K) (center L) e (Subgroup.map_center_eq e)
@@ -136,7 +124,7 @@ theorem stronglyClosed_components_or_normal
     rw [hMeq]
     exact subset_normalClosure
   have hOM : goldschmidtOddCore M = ⊥ :=
-    G37.goldschmidtOddCore_eq_bot_of_isSubnormal hO hMn.isSubnormal
+    G310.goldschmidtOddCore_eq_bot_of_isSubnormal hO hMn.isSubnormal
   set π := QuotientGroup.mk' (goldschmidtOddCore M) with hπ
   have hπinj : Function.Injective π := by
     rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hOM]
@@ -155,7 +143,7 @@ theorem stronglyClosed_components_or_normal
     have eKL : K ≃* L := (subgroupOfEquivOfLe hKM).symm.trans
       ((K.subgroupOf M).equivMapOfInjective e.toMonoidHom e.injective)
     have htype : goldschmidtSimpleType (K ⧸ center K) :=
-      goldschmidtSimpleType_of_mulEquiv (quotCenterCongr eKL).symm (hConc.2.2 L hLo)
+      Goldschmidt.goldschmidtSimpleType_congr (quotCenterCongr eKL).symm (hConc.2.2 L hLo)
     have hind0 := hC3 L hLo
     rw [hbar, hbar] at hind0
     have hind1 := inducesOmega1_map M.subtype M.subtype_injective

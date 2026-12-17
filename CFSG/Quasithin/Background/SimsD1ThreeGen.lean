@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SimsD1Three
 public import CFSG.Quasithin.Background.SimsD1Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,9 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.SimsD1.Transpo
 section Helpers
 
 variable {G : Type} [Group G]
-
-theorem twoPrimeResidual_le_self (X : Subgroup G) : twoPrimeResidual X ≤ X :=
-  iInf₂_le X ⟨le_rfl, Subgroup.le_normalizer, by rw [Subgroup.relIndex_self]; decide⟩
 
 theorem map_conj_le {X H : Subgroup G} (hX : X ≤ H) {g : G} (hg : g ∈ H) :
     X.map (MulAut.conj g⁻¹).toMonoidHom ≤ H := by
@@ -30,12 +29,12 @@ theorem secFix_map_eq {A B : Type} [Group A] [Group B] (f : A →* B) (hf : Func
   ext y
   constructor
   · rintro ⟨⟨x, hxN, rfl⟩, hyL, hy⟩
-    refine ⟨x, ⟨hxN, (TransGrp.mem_normalizer_map_iff f hf L x).1 hyL, fun a ha => ?_⟩, rfl⟩
+    refine ⟨x, ⟨hxN, (map_mem_normalizer_iff f hf L x).1 hyL, fun a ha => ?_⟩, rfl⟩
     have h1 := hy (f a) ⟨a, ha, rfl⟩
     simp only [← map_inv, ← map_mul] at h1
     exact (Subgroup.mem_map_iff_mem hf).1 h1
   · rintro ⟨x, ⟨hxN, hxL, hx⟩, rfl⟩
-    refine ⟨⟨x, hxN, rfl⟩, (TransGrp.mem_normalizer_map_iff f hf L x).2 hxL, ?_⟩
+    refine ⟨⟨x, hxN, rfl⟩, (map_mem_normalizer_iff f hf L x).2 hxL, ?_⟩
     rintro _ ⟨a, ha, rfl⟩
     simp only [← map_inv, ← map_mul]
     exact ⟨_, hx a ha, rfl⟩
@@ -59,9 +58,9 @@ theorem img_conj' {X : Subgroup G} (hX : X ≤ H) {g : G} (hg : g ∈ H) :
 theorem quad_img_iff (hι : Function.Injective ι) {U A : Subgroup G} (hU : U ≤ H) (hA : A ≤ H) :
     (⁅⁅img ι U, img ι A⁆, img ι A⁆ = ⊥ ∧ ⁅img ι U, img ι A⁆ ≠ ⊥) ↔
       (⁅⁅U, A⁆, A⁆ = ⊥ ∧ ⁅U, A⁆ ≠ ⊥) := by
-  have hUA : ⁅U, A⁆ ≤ H := commutator_le_of_le hU hA
+  have hUA : ⁅U, A⁆ ≤ H := commutator_le_M hU hA
   rw [← img_commutator hU hA, ← img_commutator hUA hA, ne_eq, ne_eq,
-    img_eq_bot_iff hι (commutator_le_of_le hUA hA), img_eq_bot_iff hι hUA]
+    img_eq_bot_iff hι (commutator_le_M hUA hA), img_eq_bot_iff hι hUA]
 
 end Helpers
 
@@ -156,7 +155,7 @@ theorem d13_general (hN : D125NonsolvableSQTK) [hf₁ : Finite G₁] [Finite G�
     rw [hRF₂, hU, ← img_inf_centralizer e.inj₂ hR₂ hU₂, ← img_inf_centralizer e.inj₂ le_rfl hU₂,
       ← img_twoPrimeResidual e.inj₂ inf_le_left] at hF2
     exact (img_inj e.inj₂ (inf_le_left.trans hR₂)
-      ((twoPrimeResidual_le_self _).trans inf_le_left)).1 hF2
+      ((E6.E68Proof.twoPrimeResidual_le_self _).trans inf_le_left)).1 hF2
   ·
     intro hsq
     rw [← hq']
@@ -237,7 +236,7 @@ theorem d13_general (hN : D125NonsolvableSQTK) [hf₁ : Finite G₁] [Finite G�
       have hneF : ⁅(img e.ι₁ V).map (MulAut.conj (e.ι₂ ⟨g, hg⟩)⁻¹).toMonoidHom,
           img e.ι₁ A ⊓ pCoreOf 2 (img e.ι₂ G₂)⁆ ≠ ⊥ := by
         rw [hVeq, ← hVg, e.img_eq hAT, hRF₂, ← img_inf e.inj₂, ← img_commutator hVg₂ hB₂, ne_eq,
-          img_eq_bot_iff e.inj₂ (commutator_le_of_le hVg₂ hB₂)]
+          img_eq_bot_iff e.inj₂ (commutator_le_M hVg₂ hB₂)]
         exact hne
       have E := E3 (e.ι₂ ⟨g, hg⟩) hgF hneF
       rw [hVeq, ← hVg, e.img_eq hAT, hRF₂, ← img_inf e.inj₂,

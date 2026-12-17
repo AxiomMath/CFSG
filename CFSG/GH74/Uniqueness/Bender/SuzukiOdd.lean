@@ -4,6 +4,10 @@ public import CFSG.GH74.Uniqueness.Bender.OddCentralizer
 public import CFSG.GH74.Uniqueness.Bender.SuzukiDerangement
 public import CFSG.GH74.Uniqueness.Bender.Dickson
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,18 +34,6 @@ theorem inv_of_involution_of_trivial_fixed {G : Type*} [Group G] {C : Subgroup G
     exact mul_inv_eq_iff_eq_mul.mp h1
   have h2 := hfix _ hd hyd
   exact (mul_eq_one_iff_eq_inv.mp h2)
-
-theorem eq_one_of_isPGroup_two_of_odd {G : Type*} [Group G] [Finite G] {S C : Subgroup G}
-    (hS : IsPGroup 2 S) (hC : Odd (Nat.card C)) {c : G} (hcS : c ∈ S) (hcC : c ∈ C) : c = 1 := by
-  obtain ⟨k, hk⟩ := hS ⟨c, hcS⟩
-  have h1 : orderOf c ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  have h2 : orderOf c ∣ Nat.card C := by
-    have := orderOf_dvd_natCard (⟨c, hcC⟩ : C)
-    rwa [Subgroup.orderOf_mk] at this
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card C) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hC)
-  have := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2
-  exact orderOf_eq_one_iff.mp this
 
 end Abstract
 
@@ -184,20 +176,6 @@ section Torus
 
 variable {K : Type*} [Group K] [Finite K]
 
-theorem mul_comm_of_isCyclic {G : Type*} [Group G] {H : Subgroup G} (hH : IsCyclic H) {a b : G}
-    (ha : a ∈ H) (hb : b ∈ H) : a * b = b * a := by
-  obtain ⟨g, hg⟩ := hH.exists_generator
-  obtain ⟨i, hi⟩ := hg ⟨a, ha⟩
-  obtain ⟨j, hj⟩ := hg ⟨b, hb⟩
-  have h1 : a = (g : G) ^ i := by
-    have := congrArg Subtype.val hi
-    simpa using this.symm
-  have h2 : b = (g : G) ^ j := by
-    have := congrArg Subtype.val hj
-    simpa using this.symm
-  rw [h1, h2]
-  exact ((Commute.refl (g : G)).zpow_zpow i j).eq
-
 theorem mem_of_odd_of_card_normalizer {G : Type*} [Group G] [Finite G] {T : Subgroup G}
     (h : Nat.card (normalizer (T : Set G)) = 2 * Nat.card T ∨
       Nat.card (normalizer (T : Set G)) = 4 * Nat.card T) {a : G}
@@ -266,7 +244,7 @@ theorem BenderType.suzuki_odd_centralizer
     have hCD : centralizer ({g * x * g⁻¹} : Set K) = D :=
       hc.centralizer_cartan_eq Q.isPGroup hg hx'1
     have hmap : (centralizer ({x} : Set K)).map (MulAut.conj g).toMonoidHom = D := by
-      rw [map_centralizer_singleton (MulAut.conj g) x]
+      rw [map_centralizer_singleton_eq (MulAut.conj g) x]
       simpa [MulAut.conj_apply] using hCD
     have hcardC : Nat.card (centralizer ({x} : Set K)) = Nat.card D := by
       rw [← hmap, Subgroup.card_map_of_injective (MulAut.conj g).injective]
@@ -307,10 +285,10 @@ theorem BenderType.suzuki_odd_centralizer_eq
   apply le_antisymm
   · intro d hd
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (mul_comm_of_isCyclic hcycc hd hxc)
+    exact (cyc_comm hcycc hd hxc)
   · intro d hd
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (mul_comm_of_isCyclic hcycx hd hcx)
+    exact (cyc_comm hcycx hd hcx)
 
 theorem BenderType.suzuki_odd_involution
     {n e : ℕ} (h : BenderType K n 2 e) {x : K} (hx1 : x ≠ 1)
@@ -335,11 +313,11 @@ theorem BenderType.suzuki_odd_involution
       have h2 : orderOf (y : K) = 2 := by rw [Subgroup.orderOf_coe]; exact hy
       rw [h1, orderOf_one] at h2
       omega
-  · apply inv_of_involution_of_trivial_fixed (fun a ha b hb => mul_comm_of_isCyclic hcyc ha hb) hy hyN
+  · apply inv_of_involution_of_trivial_fixed (fun a ha b hb => cyc_comm hcyc ha hb) hy hyN
     intro c hc hyc
     have h2 : IsPGroup 2 (centralizer ({y} : Set K)) :=
       (h.e_eq_one_of_two ▸ h : BenderType K n 2 1).centralizer_involution_isPGroup hy hy1
-    exact eq_one_of_isPGroup_two_of_odd h2 hoddC
+    exact eq_one_of_mem_of_mem_odd h2 hoddC
       (Subgroup.mem_centralizer_singleton_iff.mpr hyc.symm) hc
 
 end Torus
@@ -369,30 +347,6 @@ theorem exists_abelian_normal_of_solvable {G : Type*} [Group G] [Group.IsSolvabl
       exact Subgroup.commutator_mem_commutator ha hb
     rw [hk, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hcomm
     exact hcomm
-
-theorem isPGroup_two_of_sq_eq_one {G : Type*} [Group G] {A : Subgroup G}
-    (hA : ∀ x ∈ A, x * x = 1) : IsPGroup 2 A := fun g => ⟨1, Subtype.ext (by simpa [sq] using hA g g.2)⟩
-
-theorem mem_normalizer_centralizer_of_mem_normalizer {G : Type*} [Group G] {A : Subgroup G} {y : G}
-    (hy : y ∈ normalizer (A : Set G)) : y ∈ normalizer ((centralizer (A : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ y ∈ normalizer (A : Set G), ∀ c ∈ centralizer (A : Set G), y * c * y⁻¹ ∈ centralizer (A : Set G) := by
-    intro y hy c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    have h1 : y⁻¹ * a * y ∈ A := by
-      have := (Subgroup.mem_normalizer_iff.mp ((normalizer (A : Set G)).inv_mem hy) a).mp ha
-      simpa using this
-    have h2 := Subgroup.mem_centralizer_iff.mp hc _ h1
-    calc a * (y * c * y⁻¹) = y * ((y⁻¹ * a * y) * c) * y⁻¹ := by group
-      _ = y * (c * (y⁻¹ * a * y)) * y⁻¹ := by rw [h2]
-      _ = y * c * y⁻¹ * a := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · exact key y hy c
-  · intro hc
-    have := key y⁻¹ ((normalizer (A : Set G)).inv_mem hy) _ hc
-    simpa [mul_assoc] using this
 
 theorem BenderType.suzuki_odd_subgroup_le
     {n e : ℕ} (h : BenderType K n 2 e) {A : Subgroup K}
@@ -436,7 +390,7 @@ theorem BenderType.suzuki_odd_subgroup_le
   have hnormT : ∀ a ∈ A, ∀ c ∈ centralizer ({x₀} : Set K), a * c * a⁻¹ ∈ centralizer ({x₀} : Set K) := by
     intro a ha c hc
     rw [Subgroup.mem_centralizer_singleton_iff]
-    have h3 := mul_comm_of_isCyclic hTcyc hc (hconjT a ha)
+    have h3 := cyc_comm hTcyc hc (hconjT a ha)
     calc a * c * a⁻¹ * x₀ = a * (c * (a⁻¹ * x₀ * a)) * a⁻¹ := by group
       _ = a * ((a⁻¹ * x₀ * a) * c) * a⁻¹ := by rw [h3]
       _ = x₀ * (a * c * a⁻¹) := by group
@@ -490,10 +444,10 @@ theorem BenderType.suzuki_odd_subgroup
     · intro c hc
       rw [Subgroup.mem_centralizer_iff]
       intro b hb
-      exact (mul_comm_of_isCyclic hTcyc (hAT hb) hc)
+      exact (cyc_comm hTcyc (hAT hb) hc)
   have hyN : y ∈ normalizer ((centralizer ({x₀} : Set K) : Subgroup K) : Set K) := by
     rw [← hCA]
-    exact mem_normalizer_centralizer_of_mem_normalizer hyA
+    exact mem_normalizer_centralizer_of_mem hyA
   exact hinv y hyN hy hy1 a (hAT ha)
 
 theorem BenderType.suzuki_solvable_subgroup
@@ -584,7 +538,7 @@ theorem BenderType.suzuki_solvable_subgroup
         j * c * j⁻¹ ∈ centralizer ({x} : Set K) := by
       intro j hj c hc
       rw [Subgroup.mem_centralizer_singleton_iff]
-      have h3 := mul_comm_of_isCyclic hTcyc hc (hconjT j hj)
+      have h3 := cyc_comm hTcyc hc (hconjT j hj)
       calc j * c * j⁻¹ * x = j * (c * (j⁻¹ * x * j)) * j⁻¹ := by group
         _ = j * ((j⁻¹ * x * j) * c) * j⁻¹ := by rw [h3]
         _ = x * (j * c * j⁻¹) := by group
@@ -597,7 +551,7 @@ theorem BenderType.suzuki_solvable_subgroup
       simpa [mul_assoc] using this
   ·
     left
-    have hV2 : IsPGroup 2 V := isPGroup_two_of_sq_eq_one (fun x hx => hx.2)
+    have hV2 : IsPGroup 2 V := isPGroup_of_mul_self (fun x hx => hx.2)
     obtain ⟨Q, hVQ⟩ := hV2.exists_le_sylow
     obtain ⟨t, hc⟩ := h.exists_benderCore Q
     refine ⟨Q, ?_⟩
@@ -648,7 +602,7 @@ theorem BenderType.suzuki_odd_normal_card_le_two
     rw [hAx _ a₀.2 ha₀1] at hmem
     have hUsq : (u * v) * (u * v) = 1 := hU _ (U.mul_mem hu hv)
     have hp2 : IsPGroup 2 (zpowers (u * v)) := by
-      apply isPGroup_two_of_sq_eq_one
+      apply isPGroup_of_mul_self
       rintro _ ⟨k, rfl⟩
       rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
       · have : (u * v) ^ (2 * m) = 1 := by
@@ -663,7 +617,7 @@ theorem BenderType.suzuki_odd_normal_card_le_two
         rw [this]
         exact hUsq
     have h1 : u * v = 1 :=
-      eq_one_of_isPGroup_two_of_odd hp2 hTodd (Subgroup.mem_zpowers _) hmem
+      eq_one_of_mem_of_mem_odd hp2 hTodd (Subgroup.mem_zpowers _) hmem
     exact (mul_eq_one_iff_eq_inv.mp h1).trans (inv_eq_of_mul_eq_one_right (hU v hv))
   by_cases hU1 : U = ⊥
   · rw [hU1, Subgroup.card_bot]

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,7 +49,7 @@ theorem relative_maximal_pair_twoCore_eq_intersection_of_contained
   let intersection := first ⊓ second
   let localGroup := Subgroup.normalizer (intersection : Set G)
   let localCore := pCoreOf 2 localGroup
-  have hlocalActor := common_normalizer_le_normalizer_inf actingGroup first second
+  have hlocalActor := SignalizerFunctor.Helpers.normalizer_inf_of_le actingGroup first second
     hfirst.2.1 hsecond.2.1
   have hintersectionCore : intersection ≤ localCore :=
     twoLocal_witness_le_pCoreOf intersection localGroup hfirst.1.to_inf_left rfl
@@ -70,7 +72,7 @@ theorem relative_maximal_pair_twoCore_eq_intersection_of_contained
       refine lt_of_le_of_ne inf_le_left ?_
       intro hequal
       exact hfirstEscape (hequal.symm.le.trans (inf_le_right.trans hsecondLe))
-    have hgrows := pGroup_proper_subgroup_lt_internal_normalizer 2 Nat.prime_two
+    have hgrows := pgroup_normalizer_strict_growth 2 Nat.prime_two
       first intersection hfirst.1 hfirstProper
     have hboundNormalizer : first ⊓ localGroup ≤ overgroup :=
       le_sup_left.trans (hextendedLe.trans hbound)

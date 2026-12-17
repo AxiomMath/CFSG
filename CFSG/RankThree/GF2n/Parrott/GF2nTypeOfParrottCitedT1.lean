@@ -1,8 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim81.GF2nTypeNoSqE1Parrott
-public import CFSG.RankThree.GF2n.Parrott.ParrottFi22CitedS
 public import CFSG.RankThree.GF2n.Parrott.Section2Theorem1EqualityBranchHolds
+public import CFSG.RankThree.GF2n.Parrott.ParrottFi22CitedL345
 
 public section
 
@@ -25,7 +25,7 @@ theorem gf2nType_of_noSqE1_parrott_h5_janko_gh (h2 : Tim79a.OddTranspNoSqE1Dich)
       Subgroup.centralizer ({z} : Set G) ⊔ pPrimeCore 2 G ≠ ⊤ →
         CFSG.Blueprint.NativeSporadic.IsSporadic G .Fi22) :
     GF2nTypeStatement :=
-  Tim81.gf2nType_of_noSqE1_parrott h2 (parrottFi22Statement_of_theorem1_theorem5_janko_gh
+  Tim81.gf2nType_of_noSqE1_parrott h2 (parrottFi22Statement_of_theorem1_theorem5_cited
       parrott_theorem1_equalityBranch_holds hJ14 h5)
 
 end CFSG.RankThree.GF2n.Parrott

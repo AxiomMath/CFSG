@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15TwinSpin
 import CFSG.ClassicalInvolution.Asc77.AscE186CentA
 import CFSG.ClassicalInvolution.Asc77.AscIH8Red
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -49,7 +51,7 @@ theorem swap_of_twin_pair_ord [Finite F] (hodd : Odd (Nat.card F))
   rcases Frame.La_range_eq_or_eq_swap h2 hFeq with h | h
   · exfalso
     apply hne
-    apply ih8_eq_of_map_eq θ (ker_spinAction_le_center Q) hRp hR'p
+    apply RouteD.eq_of_map_eq_of_perfect θ (ker_spinAction_le_center Q) hRp hR'p
     rw [hF₁, hF₂, h]
   · refine ⟨F₁, hF₁, hF₂.trans h, hθx, ?_⟩
     have hmem : θ x' ∈ F₁.swap.La.range := by
@@ -85,13 +87,13 @@ theorem alphaOf_spin_twin_pair_ord (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.car
         Set ↥(inducedAutOn ψ.range))) = ⊥ := by
   classical
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := F) (by omega)
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   obtain ⟨F₁, hF₁, hF₁', hθx, hθx'⟩ := swap_of_twin_pair_ord hodd hRp hR'p hR hR'
     hinj hinj' hne hx hx2 hx1 hx' hx'2 hx'1 hord
   have hcommψ : Commutes (R.map ψ) (R'.map ψ) := by
     rintro _ ⟨r, hr, rfl⟩ _ ⟨r', hr', rfl⟩
     rw [← map_mul, ← map_mul, hcomm r hr r' hr']
-  obtain ⟨a, ha, b, hb, hab⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hcommψ hu
+  obtain ⟨a, ha, b, hb, hab⟩ := TG3.mem_sup_of_commutes hcommψ hu
   obtain ⟨r, hr, rfl⟩ := ha
   obtain ⟨r', hr', rfl⟩ := hb
   have hθr : spinAction Q r ∈ F₁.La.range := hF₁ ▸ Subgroup.mem_map_of_mem _ hr

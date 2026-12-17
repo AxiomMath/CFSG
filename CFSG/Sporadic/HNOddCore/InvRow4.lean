@@ -9,17 +9,13 @@ public import CFSG.Sporadic.HNOddCore.NatCheckInputs
 public meta import CFSG.Sporadic.HNOddCore.InvData
 public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.CCheck
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
 public import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 public import CFSG.Sporadic.HNSchreier.LevelInputs
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalData
 public meta import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
@@ -69,7 +65,7 @@ theorem nat_c4G
     {j : ℕ} (hj : j < 9) :
     PRep 12 (natArr InvData.c4Nat[j]!) (thetaJ ⟨c4G j, c4G_mem_HJ j⟩ : Perm (Fin 12)) := by
   have := (c4_spec.2 j (by rw [row4_parts.2.2.2.1]; exact hj)).2
-  rw [← thetaJ_hWordH] at this
+  rw [← CFSG.Sporadic.HNSchreier.thetaJ_hWord] at this
   exact this
 
 theorem c4G_comm

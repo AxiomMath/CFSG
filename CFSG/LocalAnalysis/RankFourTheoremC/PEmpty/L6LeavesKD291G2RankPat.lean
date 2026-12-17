@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291G2RankSer
 public import CFSG.LieType.Chevalley.NoncentralNormalSolvable
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291G2RankComm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -13,14 +14,6 @@ open scoped commutatorElement
 section Abstract
 
 variable {G : Type*} [Group G]
-
-theorem comm_mul_left (x y z : G) : ⁅x * y, z⁆ = x * ⁅y, z⁆ * x⁻¹ * ⁅x, z⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem comm_mul_right (x y z : G) : ⁅x, y * z⁆ = ⁅x, y⁆ * (y * ⁅x, z⁆ * y⁻¹) := by
-  simp only [commutatorElement_def]
-  group
 
 theorem comm_mul_mul_mem {U M : Subgroup G} (hM : ∀ u ∈ U, ∀ m ∈ M, u * m * u⁻¹ ∈ M)
     {x y g h : G} (hx : x ∈ U) (hy : y ∈ U) (hgy : ⁅g, y⁆ ∈ M) (hgh : ⁅g, h⁆ ∈ M)
@@ -139,7 +132,7 @@ theorem patA [Finite F] {f g : ModGL .G2 F} (hf : f ∈ heightSeries .G2 F 1) (h
   rw [hc, one_mul, inv_mem_iff] at key
   have k2 : ⁅Xa s₁, Xr t⁆ ∈ heightSeries .G2 F 3 := by
     have e1 : ⁅Xa s₁, Xr t * Xa s⁆ = ⁅Xa s₁, Xr t⁆ := by
-      rw [comm_mul_right, commutatorElement_eq_one_iff_commute.2 (Xa_comm s₁ s)]
+      rw [commutatorElement_mul_right', commutatorElement_eq_one_iff_commute.2 (Xa_comm s₁ s)]
       simp
     rwa [e1] at key
   obtain ⟨e₁, e₂, e₃, e₄, he₁, -, -, -, hrel⟩ := rel_ar (K := F)
@@ -175,7 +168,7 @@ theorem patC [Finite F] (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) {f e₅ e' : M
         (comm_hs_one (by norm_num) hn₄ hx)
     obtain ⟨e, he', hab⟩ := rel_ab (K := F)
     have e2 : ⁅Xr t * Xa s, Xb y⁆ = Xc (e * (s * y)) := by
-      rw [comm_mul_left, hab, commutatorElement_eq_one_iff_commute.2 (comm_rb t y), mul_one,
+      rw [commutatorElement_mul_left_eq_conj_mul, hab, commutatorElement_eq_one_iff_commute.2 (comm_rb t y), mul_one,
         (comm_rc t (e * (s * y))).eq]
       simp
     rw [e1, e2] at hc5
@@ -200,7 +193,7 @@ theorem patC [Finite F] (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) {f e₅ e' : M
         (comm_hs (by norm_num) hn₂ hx)
       rw [hc', one_mul, inv_mem_iff] at key
       have e1 : ⁅Xr t * Xa s, Xu w⁆ = ⁅Xr t, Xu w⁆ := by
-        rw [comm_mul_left, commutatorElement_eq_one_iff_commute.2 (comm_au s w)]
+        rw [commutatorElement_mul_left_eq_conj_mul, commutatorElement_eq_one_iff_commute.2 (comm_au s w)]
         simp
       rw [e1] at key
       obtain ⟨e₁, e₂, e₃, he₁, -, -, hrel⟩ := rel_ru_full (K := F)
@@ -230,7 +223,7 @@ theorem patC [Finite F] (h2 : (2 : F) ≠ 0) (h3 : (3 : F) ≠ 0) {f e₅ e' : M
         (comm_hs (by norm_num) hn₃ hx)
       rw [hc', one_mul, inv_mem_iff] at key
       have e1 : ⁅Xr t * Xa s, Xv x'⁆ = ⁅Xr t, Xv x'⁆ := by
-        rw [comm_mul_left, commutatorElement_eq_one_iff_commute.2 (comm_av s x')]
+        rw [commutatorElement_mul_left_eq_conj_mul, commutatorElement_eq_one_iff_commute.2 (comm_av s x')]
         simp
       rw [e1] at key
       obtain ⟨e, he', hrel⟩ := rel_rv_full (K := F)

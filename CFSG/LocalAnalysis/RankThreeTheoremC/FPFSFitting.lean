@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -77,11 +78,6 @@ theorem conjAut_pow_eq_one {G₀ : Type*} [Group G₀] (Γ : Subgroup G₀) (x :
   rw [coe_conjAut_pow, hxp]
   simp
 
-theorem aut_mem_of_characteristic {G : Type*} [Group G] (H : Subgroup G) [H.Characteristic]
-    (β : MulAut G) {s : G} (hs : s ∈ H) : β s ∈ H :=
-  (Subgroup.characteristic_iff_map_le.mp inferInstance β)
-    (Subgroup.mem_map_of_mem β.toMonoidHom hs)
-
 def fixedSubgroup {M : Type*} [Group M] (β : MulAut M) : Subgroup M where
   carrier := {g | β g = g}
   one_mem' := map_one β
@@ -113,9 +109,9 @@ theorem pCore_le_fixedSubgroup_conjAut {G₀ : Type*} [Group G₀] {Γ : Subgrou
       intro h
       constructor
       · rintro ⟨t, ht, rfl⟩
-        exact ⟨conjAut Γ x hx t, aut_mem_of_characteristic _ _ ht, rfl⟩
+        exact ⟨conjAut Γ x hx t, characteristic_map_mem _ _ ht, rfl⟩
       · rintro ⟨t, ht, hth⟩
-        refine ⟨(conjAut Γ x hx).symm t, aut_mem_of_characteristic _ _ ht, ?_⟩
+        refine ⟨(conjAut Γ x hx).symm t, characteristic_map_mem _ _ ht, ?_⟩
         show x⁻¹ * (t : G₀) * x = h
         rw [show (t : G₀) = x * h * x⁻¹ from hth]
         group

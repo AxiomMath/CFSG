@@ -5,6 +5,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch12Sec1H9
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
 
 public section
 
@@ -69,7 +71,7 @@ theorem vecAut_mul_apply (A B : GL (Fin n) (ZMod 2)) (x : Vec n) :
 theorem vecHom_injective : Function.Injective (vecHom (n := n)) := by
   intro A B h
   apply Units.ext
-  apply matrix_ext_mulVec
+  apply mat_ext_mulVec
   intro x
   have := congrArg (fun f : MulAut (Vec n) => (f (Multiplicative.ofAdd x)).toAdd) h
   simpa [vecHom, vecAut_apply] using this
@@ -86,7 +88,7 @@ theorem vecHom_surjective : Function.Surjective (vecHom (n := n)) := by
   intro f
   have key : ∀ g h : MulAut (Vec n), g * h = 1 →
       matOf (addOfAut g) * matOf (addOfAut h) = 1 := fun g h hgh =>
-    matrix_ext_mulVec fun x => by
+    mat_ext_mulVec fun x => by
       rw [← Matrix.mulVec_mulVec, matOf_mulVec, matOf_mulVec, Matrix.one_mulVec, addOfAut_apply,
         addOfAut_apply, ofAdd_toAdd, ← MulAut.mul_apply, hgh, MulAut.one_apply, toAdd_ofAdd]
   refine ⟨⟨matOf (addOfAut f), matOf (addOfAut f⁻¹), key _ _ (mul_inv_cancel f),
@@ -101,26 +103,6 @@ theorem vecEquiv_apply (A : GL (Fin n) (ZMod 2)) : vecEquiv A = vecAut A := rfl
 
 theorem vecAut_symm (f : MulAut (Vec n)) : vecAut (vecEquiv.symm f) = f :=
   vecEquiv.apply_symm_apply f
-
-theorem eq_one_of_forall_commute_mulAut {S : Type*} [Group S]
-    (hS : ∀ z : S, (∀ g, z * g = g * z) → z = 1) {β : MulAut S}
-    (h : ∀ α : MulAut S, β * α = α * β) : β = 1 := by
-  ext s
-  have key : ∀ y, β (s * y * s⁻¹) = s * β y * s⁻¹ := fun y => by
-    have := congrArg (fun f : MulAut S => f y) (h (MulAut.conj s))
-    simpa [MulAut.mul_apply, MulAut.conj_apply] using this
-  have hz : ∀ g, (s⁻¹ * β s) * g = g * (s⁻¹ * β s) := by
-    intro g
-    obtain ⟨y, rfl⟩ := β.surjective g
-    have h1 := key y
-    rw [map_mul, map_mul, map_inv] at h1
-    calc s⁻¹ * β s * β y = s⁻¹ * (β s * β y * (β s)⁻¹) * β s := by group
-      _ = s⁻¹ * (s * β y * s⁻¹) * β s := by rw [h1]
-      _ = β y * (s⁻¹ * β s) := by group
-  have h1 := hS _ hz
-  rw [MulAut.one_apply]
-  calc β s = s * (s⁻¹ * β s) := by group
-    _ = s := by rw [h1, mul_one]
 
 @[expose] def resAut {W : Type} [CommGroup W] (U : Subgroup W) : ↥(stabV U) →* MulAut ↥U where
   toFun l :=
@@ -235,7 +217,7 @@ theorem exists_graph (hyp : H9Hyp n M L T W₁ W₂) (hn : 3 ≤ n) (φ : ↥L �
           _ = m * (t * lc) := by group
     obtain ⟨ψ⟩ := hyp.aut
     have h1 : ψ ⟨t * lc, hxM⟩ = 1 :=
-      eq_one_of_forall_commute_mulAut (fun z hz => eq_one_of_forall_commute_SL hz) fun α' => by
+      eq_one_of_central_mulAut (fun z hz => eq_one_of_forall_commute_SL hz) fun α' => by
         obtain ⟨m, rfl⟩ := ψ.surjective α'
         rw [← map_mul, ← map_mul]
         congr 1

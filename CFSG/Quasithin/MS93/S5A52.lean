@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.MS93.S38EBase
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,23 +22,6 @@ namespace S5
 section GroupTheory
 
 variable {Γ : Type*} [Group Γ]
-
-private theorem le_normalizer_of_conj'' {S E : Subgroup Γ}
-    (h : ∀ g ∈ S, ∀ e ∈ E, g * e * g⁻¹ ∈ E) : S ≤ Subgroup.normalizer (E : Set Γ) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro e
-  refine ⟨h g hg e, fun he => ?_⟩
-  have := h g⁻¹ (S.inv_mem hg) _ he
-  simpa [mul_assoc] using this
-
-private theorem conj_mem_of_commutator_mem'' {K : Subgroup Γ} {x l : Γ} (hx : x ∈ K)
-    (hxl : ⁅x, l⁆ ∈ K) : l * x * l⁻¹ ∈ K := by
-  have e : l * x * l⁻¹ = ⁅x, l⁆⁻¹ * x := by
-    simp only [commutatorElement_def]
-    group
-  rw [e]
-  exact K.mul_mem (K.inv_mem hxl) hx
 
 end GroupTheory
 
@@ -187,16 +174,16 @@ theorem commutator_vv_qv_le_center_of (h : Hyp20 X) (hb : 2 < critDist X) {α β
   set H := ⁅V, Q⁆ ⊔ ZM X α with hHdef
   have hHV : H ≤ V := sup_le hVQV hZV
   have hHs : stab X α ≤ Subgroup.normalizer (H : Set X.Universal) :=
-    le_normalizer_sup (S38E.le_normalizer_commutator' hVs hQs) hZs
+    A1a.le_normalizer_sup (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hVs hQs) hZs
   rcases hdich with hHN | hVN
   ·
     set N₂ := ⁅Vβ, Q⁆ ⊔ ZM X α with hN₂def
     have hN₂H : N₂ ≤ H := sup_le_sup_right (Subgroup.commutator_mono hVβV le_rfl) _
     have hN₂n : stab X α ≤ Subgroup.normalizer (N₂ : Set X.Universal) := by
       rw [hN]
-      refine sup_le (le_normalizer_of_conj'' fun l hl x hx => conj_mem_of_commutator_mem'' hx
+      refine sup_le (le_normalizer_of_forall_conj fun l hl x hx => conj_mem_of_commutator_mem'' hx
         (Subgroup.mem_sup_right (hHN (Subgroup.commutator_mem_commutator (hN₂H hx) hl)))) ?_
-      exact le_normalizer_sup (S38E.le_normalizer_commutator' hTVβ (hTs.trans hQs))
+      exact A1a.le_normalizer_sup (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hTVβ (hTs.trans hQs))
         (hTs.trans hZs)
     let K : Subgroup X.Universal :=
       { carrier := {g | g ∈ V ∧ g ∈ Subgroup.normalizer (N₂ : Set X.Universal) ∧
@@ -221,7 +208,7 @@ theorem commutator_vv_qv_le_center_of (h : Hyp20 X) (hb : 2 < critDist X) {α β
           exact (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) _).mp
             (N₂.inv_mem (hg' a ha)) }
     have hKs : stab X α ≤ Subgroup.normalizer (K : Set X.Universal) := by
-      refine le_normalizer_of_conj'' fun g hg x hx => ?_
+      refine le_normalizer_of_forall_conj fun g hg x hx => ?_
       obtain ⟨hxV, hxN, hx'⟩ := hx
       refine ⟨(Subgroup.mem_normalizer_iff.mp (hVs hg) x).mp hxV,
         mul_mem (mul_mem (hN₂n hg) hxN) (inv_mem (hN₂n hg)), fun a ha => ?_⟩
@@ -242,11 +229,11 @@ theorem commutator_vv_qv_le_center_of (h : Hyp20 X) (hb : 2 < critDist X) {α β
     have hcs : stab X α ≤ Subgroup.normalizer
         ((V ⊓ Subgroup.centralizer ((⁅V, Q⁆ : Subgroup X.Universal) : Set X.Universal) :
           Subgroup X.Universal) : Set X.Universal) := by
-      refine le_normalizer_of_conj'' fun g hg x hx => ⟨(Subgroup.mem_normalizer_iff.mp
+      refine le_normalizer_of_forall_conj fun g hg x hx => ⟨(Subgroup.mem_normalizer_iff.mp
         (hVs hg) x).mp hx.1, ?_⟩
       refine Subgroup.mem_centralizer_iff.2 fun c hc => ?_
       have hc' : g⁻¹ * c * g⁻¹⁻¹ ∈ ⁅V, Q⁆ :=
-        (Subgroup.mem_normalizer_iff.mp (S38E.le_normalizer_commutator' hVs hQs
+        (Subgroup.mem_normalizer_iff.mp (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hVs hQs
           (inv_mem hg)) c).mp hc
       have h1 := Subgroup.mem_centralizer_iff.mp hx.2 _ hc'
       calc c * (g * x * g⁻¹) = g * ((g⁻¹ * c * g⁻¹⁻¹) * x) * g⁻¹ := by group
@@ -265,8 +252,8 @@ theorem commutator_vv_qv_le_center_of (h : Hyp20 X) (hb : 2 < critDist X) {α β
     have hKn : stab X α ≤ Subgroup.normalizer ((Vβ ⊔ H : Subgroup X.Universal) :
         Set X.Universal) := by
       rw [hN]
-      refine sup_le ?_ (le_normalizer_sup hTVβ (hTs.trans hHs))
-      exact le_normalizer_of_conj'' fun l hl x hx => conj_mem_of_commutator_mem'' hx
+      refine sup_le ?_ (A1a.le_normalizer_sup hTVβ (hTs.trans hHs))
+      exact le_normalizer_of_forall_conj fun l hl x hx => conj_mem_of_commutator_mem'' hx
         (Subgroup.mem_sup_right (hVN (Subgroup.commutator_mem_commutator
           (sup_le hVβV hHV hx) hl)))
     have hVK : V ≤ Vβ ⊔ H := S38E.vv_le_of_vi_le X hαβ hKn le_sup_left

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33K
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSmallA
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,14 +12,14 @@ open CFSG Subgroup Equiv
 
 theorem support_subset_compl_of_prime_cycle {n : ℕ} {ζ π : Perm (Fin n)} (hζ : ζ * ζ = 1)
     {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hπq : π ^ q = 1) (hπ1 : π ≠ 1)
-    (hπζ : π * ζ = ζ * π) (hcyc : π.IsCycle) : π.support ⊆ ζ.supportᶜ := by
+    (hπζ : π * ζ = ζ * π) (hcyc : π.IsCycle) : π.supportFinset ⊆ ζ.supportFinsetᶜ := by
   classical
   have : Fact q.Prime := ⟨hq⟩
   have ho : orderOf π = q := orderOf_eq_prime hπq hπ1
-  have hsupp : π.support.card = q := by rw [← hcyc.orderOf, ho]
-  have hζs : ∀ x, ζ x ∈ π.support ↔ x ∈ π.support := by
+  have hsupp : π.supportFinset.card = q := by rw [← hcyc.orderOf, ho]
+  have hζs : ∀ x, ζ x ∈ π.supportFinset ↔ x ∈ π.supportFinset := by
     intro x
-    rw [Perm.mem_support, Perm.mem_support]
+    rw [Perm.mem_supportFinset_iff, Perm.mem_supportFinset_iff]
     have h2 : π (ζ x) = ζ (π x) := by rw [← Perm.mul_apply, hπζ, Perm.mul_apply]
     rw [h2]
     constructor
@@ -26,21 +27,22 @@ theorem support_subset_compl_of_prime_cycle {n : ℕ} {ζ π : Perm (Fin n)} (h�
       exact hx (by rw [h])
     · intro hx h
       exact hx (ζ.injective h)
-  have hodd : Odd (Nat.card {x // x ∈ π.support}) := by
+  have hodd : Odd (Nat.card {x // x ∈ π.supportFinset}) := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.filter_mem_eq_inter,
       Finset.univ_inter, hsupp]
     exact hq.odd_of_ne_two hq2
-  set ζ' : Perm {x // x ∈ π.support} := ζ.subtypePerm hζs with hζ'def
+  set ζ' : Perm {x // x ∈ π.supportFinset} := ζ.subtypePerm hζs with hζ'def
   have hζ'2 : ∀ x, ζ' (ζ' x) = x := by
     intro x
     apply Subtype.ext
     change ζ (ζ x) = x
     rw [← Perm.mul_apply, hζ, Perm.one_apply]
-  obtain ⟨⟨x₀, hx₀⟩, hfx⟩ := exists_apply_eq_of_odd_card hodd ζ' hζ'2
+  obtain ⟨⟨x₀, hx₀⟩, hfx⟩ := exists_fixed_of_odd hodd ζ' hζ'2
   have hζx₀ : ζ x₀ = x₀ := congrArg Subtype.val hfx
   intro y hy
-  rw [Finset.mem_compl, Perm.mem_support, not_not]
-  obtain ⟨i, rfl⟩ := hcyc.exists_pow_eq (Perm.mem_support.mp hx₀) (Perm.mem_support.mp hy)
+  rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not]
+  obtain ⟨i, rfl⟩ :=
+    hcyc.exists_pow_eq (Perm.mem_supportFinset_iff.mp hx₀) (Perm.mem_supportFinset_iff.mp hy)
   have hc : Commute ζ (π ^ i) := Commute.pow_right (show Commute ζ π from hπζ.symm) i
   rw [← Perm.mul_apply, hc.eq, Perm.mul_apply, hζx₀]
 
@@ -48,8 +50,9 @@ theorem eq_one_of_odd_commute_five {φ π : Perm (Fin 5)} (hφA : φ ∈ alterna
     (hφ2 : φ * φ = 1) (hφ1 : φ ≠ 1) (hπ : Odd (orderOf π)) (hc : π * φ = φ * π) : π = 1 := by
   classical
   by_contra hπ1
-  have h4 := four_le_card_support_of_mem_alternatingGroup hφA hφ2 hφ1
-  have hfix : φ.supportᶜ.card ≤ 1 := by
+  have h4 : 4 ≤ φ.supportFinset.card :=
+    four_le_card_support_of_mem_alternatingGroup hφA hφ2 hφ1
+  have hfix : φ.supportFinsetᶜ.card ≤ 1 := by
     rw [Finset.card_compl, Fintype.card_fin]
     omega
   have ho1 : orderOf π ≠ 1 := fun h => hπ1 (orderOf_eq_one_iff.mp h)
@@ -69,11 +72,11 @@ theorem eq_one_of_odd_commute_five {φ π : Perm (Fin 5)} (hφA : φ ∈ alterna
     exact hq.one_lt.ne hπ'o
   have hπ'c : π' * φ = φ * π' := (Commute.pow_left (show Commute π φ from hc) _).eq
   obtain ⟨k, hk⟩ := Perm.cycleType_prime_order (σ := π') (by rw [hπ'o]; exact hq)
-  have hsupp : π'.support.card = q * (k + 1) := by
+  have hsupp : π'.supportFinset.card = q * (k + 1) := by
     rw [← Perm.sum_cycleType, hk, Multiset.sum_replicate, hπ'o, smul_eq_mul]
     ring
-  have hle : π'.support.card ≤ 5 := by
-    have := Finset.card_le_univ π'.support
+  have hle : π'.supportFinset.card ≤ 5 := by
+    have := Finset.card_le_univ π'.supportFinset
     rwa [Fintype.card_fin] at this
   have hq3 : 3 ≤ q := by
     have := hq.two_le
@@ -81,7 +84,7 @@ theorem eq_one_of_odd_commute_five {φ π : Perm (Fin 5)} (hφA : φ ∈ alterna
   have hk0 : k = 0 := by
     by_contra hk0
     have h1 : 2 ≤ k + 1 := by omega
-    have h2 : q * 2 ≤ π'.support.card := hsupp ▸ Nat.mul_le_mul_left q h1
+    have h2 : q * 2 ≤ π'.supportFinset.card := hsupp ▸ Nat.mul_le_mul_left q h1
     omega
   subst hk0
   simp only [zero_add, mul_one] at hsupp
@@ -244,7 +247,7 @@ theorem swap_type_in [Finite X] {Y T : Subgroup X} {x : X} (hxY : x ∈ Y) (hx :
     rw [← hconj, ← h, hM₀]
   have heq : (M₀ ⊔ conjugate M₀ x') ⊓ centralizer ({x'} : Set ↥Y) =
       ((M ⊔ Mx) ⊓ centralizer ({x} : Set X)).subgroupOf Y := by
-    rw [centralizer_mk_eq hxY, ← hsup]
+    rw [FooteLit.centralizer_mk_eq hxY, ← hsup]
     ext y
     simp only [mem_inf, mem_subgroupOf]
     constructor

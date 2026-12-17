@@ -8,6 +8,9 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Aux.Cube
 public import CFSG.HardMathSupport.Solomon.Coordinator.L2FldFixed
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.D4Aux.Model
 public import CFSG.RankThree.Chevalley.SteinbergCBTrialityQuadraticDescent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
 
 public section
 
@@ -49,11 +52,6 @@ theorem exists_not_mem_zpowers {P : Type} [Group P] [Finite P] {A : Subgroup (Mu
   rw [Nat.card_zpowers, h2, hcard] at h1
   omega
 
-theorem pow_three_apply {P : Type} [Group P] {η : MulAut P} (h : η ^ 3 = 1) :
-    ∀ x, η (η (η x)) = x := fun x => by
-  have h1 := congrArg (fun f : MulAut P => f x) h
-  simpa [pow_succ] using h1
-
 theorem map_eq_of_mem_stabAut {P : Type} [Group P] {J : Subgroup P} {η : MulAut P}
     (h : η ∈ stabAut J) : J.map η.toMonoidHom = J := by
   ext y
@@ -71,7 +69,7 @@ theorem false_of_inner_on_fieldBar {P : Type} [Group P] [Finite P] {X J : Subgro
     (hq : IsTypeL2 q (barOf 3 J)) (hq3 : ¬ 3 ∣ q) (hq8 : q ≠ 8) : False := by
   obtain ⟨w, hw, hwy⟩ := hw
   have hQ : CFSG.Open.IsQuasisimple (barOf 3 J) :=
-    isQuasisimple_barOf_of_glaPComponent Nat.prime_three hcomp
+    Timmesfeld.Coordinator.isQuasisimple_barOf Nat.prime_three hcomp
   have hα3 : inducedBarHom J ⟨η, hstab⟩ ^ 3 = 1 := by
     rw [← map_pow]
     have : (⟨η, hstab⟩ : ↥(stabAut J)) ^ 3 = 1 := Subtype.ext hη3
@@ -174,7 +172,7 @@ theorem normalizer_inner_conj {i : Fin Tag.D4.rank} {c : adjointGroup Tag.D4 K}
     group
   have hJ' : (rankOneRep Tag.D4 K i).range.map η'.toMonoidHom = (rankOneRep Tag.D4 K i).range := by
     rw [rankOneRep_range_eq, ← hJ0]
-    rw [hη', map_mulAut_mul, map_mulAut_mul, hηJ, ← map_mulAut_mul, ← map_mul, inv_mul_cancel,
+    rw [hη', map_mul_toMonoidHom, map_mul_toMonoidHom, hηJ, ← map_mul_toMonoidHom, ← map_mul, inv_mul_cancel,
       map_one, map_mulAut_one]
   obtain ⟨w, hw, hwy⟩ := RootSL2.normalizer_inner hΦ' hη'3 hJ'
   rw [rankOneRep_range_eq, ← hJ0] at hw hwy
@@ -185,7 +183,7 @@ theorem normalizer_inner_conj {i : Fin Tag.D4.rank} {c : adjointGroup Tag.D4 K}
   group
 
 theorem commutator_adjointD4_eq_top : commutator (adjointGroup Tag.D4 K) = ⊤ := by
-  obtain ⟨hs, a, b, hab⟩ := CFSG.HardMathSupport.Dickson.Sec6.I923.D4Aux.isSimple_adjointD4 K
+  obtain ⟨hs, a, b, hab⟩ := LocalAnalysis.GLTheoremB.MovingAround.Inputs141d.isSimpleGroup_adjointGroup_D4' K
   have := hs
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (adjointGroup Tag.D4 K)) with h | h
   · exfalso
@@ -233,7 +231,7 @@ theorem d4NoCfg_of_rootSL2 (hR : D4RootSL2) : D4NoCfg := by
   obtain ⟨⟨hstab, hfld⟩, hnt⟩ := cfg.field η hηA hηnot
   have hηJ : J.map η.toMonoidHom = J := map_eq_of_mem_stabAut hstab
   subst hJ
-  obtain ⟨w, hw, hwy⟩ := normalizer_inner_conj hΦ (pow_three_apply hη3) hηJ
+  obtain ⟨w, hw, hwy⟩ := normalizer_inner_conj hΦ (aut_cube_apply hη3) hηJ
   exact false_of_inner_on_fieldBar hstab hη3 hfld hnt ⟨w, hw, hwy⟩ cfg.comp cfg.typeL2
     cfg.not_dvd cfg.ne_eight
 

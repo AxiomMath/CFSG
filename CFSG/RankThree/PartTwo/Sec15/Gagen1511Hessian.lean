@@ -76,12 +76,12 @@ theorem isSolvable_centralizer_of_hessian {X : Type} [Group X] [Finite X] {p e :
     let eX : ↥(Subgroup.centralizer ({dM} : Set M)) ≃*
         ↥(Subgroup.centralizer ({Φ dM} : Set X)) :=
       ((Subgroup.centralizer ({dM} : Set M)).equivMapOfInjective Φ.toMonoidHom Φ.injective).trans
-        (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.map_centralizer_singleton Φ dM))
+        (MulEquiv.subgroupCongr (Wreathed.TwoCommutingComponentCover.centralizer_map_equiv Φ dM))
     exact Group.isSolvable_of_surjective (f := eX.toMonoidHom) eX.surjective
   obtain ⟨w, -, hwy⟩ := htr (Φ dM) hy0E hy01 y hyE hy1
   have hcenw : (Subgroup.centralizer ({Φ dM} : Set X)).map (MulAut.conj w).toMonoidHom =
       Subgroup.centralizer ({y} : Set X) := by
-    rw [CFSG.RankThree.PartTwo.map_centralizer_singleton (MulAut.conj w) (Φ dM),
+    rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv (MulAut.conj w) (Φ dM),
       MulAut.conj_apply, hwy]
   have : Group.IsSolvable ↥(Subgroup.centralizer ({Φ dM} : Set X)) := hsolX0
   let eY : ↥(Subgroup.centralizer ({Φ dM} : Set X)) ≃*

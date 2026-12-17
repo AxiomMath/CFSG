@@ -41,6 +41,7 @@ import CFSG.GH74.GLS.Stage1.Thm4.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.After
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Lemma12_7
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Statements129b
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -57,16 +58,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.S
 section Res
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem res_eq_of_le {x : G} {T : Subgroup G} (hT : IsSylowOf 2 T (centralizer ({x} : Set G)))
-    (hle : oPrimeResidualOf 2 (centralizer ({x} : Set G)) ⊔ pPrimeCoreOf 2 (centralizer ({x} : Set G)) ≤
-      pPrimeCoreOf 2 (centralizer ({x} : Set G)) ⊔ Jx x ⊔ T) :
-    oPrimeResidualOf 2 (centralizer ({x} : Set G)) ⊔ pPrimeCoreOf 2 (centralizer ({x} : Set G)) =
-      pPrimeCoreOf 2 (centralizer ({x} : Set G)) ⊔ Jx x ⊔ T := by
-  refine le_antisymm hle (sup_le (sup_le le_sup_right ?_) ?_)
-  · exact le_sup_of_le_left (le_oPrimeResidualOf_of_perfect (P34.Jx_le_centralizer x)
-      (pLayerOf_two_perfect_P27 _))
-  · exact le_sup_of_le_left (le_oPrimeResidualOf_of_isPGroup' hT.le hT.isPGroup)
 
 end Res
 
@@ -147,7 +138,7 @@ theorem secX_classical
       IsSection Y (↥(Jx xd) ⧸ pPrimeCore 2 ↥(Jx xd)) := fun hZ hO =>
     isSection_Jbar_of_residual hC.T_syl (fullF_of_datum hC hS hEx hZ hO).res hns h1
   rcases hWJ.2.1 with ⟨r, hrodd, hr3, hJL2⟩ | ⟨⟨eA⟩⟩
-  · have hJ := hkey (S45.center_eq_bot_of_isL2 hJL2) (outAbel_of_isL2 hJL2)
+  · have hJ := hkey (SP.Local.altCover_center_eq_bot_of_isL2 hJL2) (outAbel_of_isL2 hJL2)
     have hY := isL2_odd_of_section hrodd hJL2 hns hJ
     rcases hk with rfl | ⟨ε, rfl⟩
     · exact hY

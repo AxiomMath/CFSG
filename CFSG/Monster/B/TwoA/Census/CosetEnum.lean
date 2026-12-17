@@ -34,15 +34,15 @@ theorem cosetInv_eq_orderOf
 
 theorem ncard_cosetInv_one :
     (cosetInv 1).ncard = 69632 := by
-  rw [ncard_cosetInv (Or.inl rfl), countSq_one]
+  rw [ncard_cosetInv (Or.inl rfl), CertificateChecks.Batch3023.count_1]
 
 theorem ncard_cosetInv_two :
     (cosetInv 2).ncard = 8192 := by
-  rw [ncard_cosetInv (Or.inr (Or.inl rfl)), countSq_two]
+  rw [ncard_cosetInv (Or.inr (Or.inl rfl)), CertificateChecks.Batch3023.count_2]
 
 theorem ncard_cosetInv_six :
     (cosetInv 6).ncard = 0 := by
-  rw [ncard_cosetInv (Or.inr (Or.inr rfl)), countSq_six]
+  rw [ncard_cosetInv (Or.inr (Or.inr rfl)), CertificateChecks.Batch3023.count_6]
 
 theorem cosetInv_finite
     {i : ℕ} (hi : i = 1 ∨ i = 2 ∨ i = 6) : (cosetInv i).Finite := by
@@ -76,7 +76,7 @@ theorem classCheck_spec {k : ℕ} (hk : k < 137) :
       (classCert 1 (classEnc k)).pts.size = classSize k ∧
       (∀ j < (classCert 1 (classEnc k)).pts.size, classEnc k ≤ (classCert 1 (classEnc k)).pts[j]!) ∧
       Native.CosetEnum.sqTest (tT 1) (tD 1) (wP 1) (classEnc k) = true := by
-  have h := classCheck_eq_true
+  have h := CertificateChecks.Batch3023.classCheck_ok
   simp only [classCheck, List.all_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq,
     decide_eq_true_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h k hk
@@ -150,7 +150,7 @@ theorem disjoint_qmatClass_classRep
     (classCert 1 (classEnc k)).pts[j]!
 
 theorem card_invEnc : invEnc.card = 69632 := by
-  rw [invEnc, ← countSq_eq, countSq_one]
+  rw [invEnc, ← countSq_eq, CertificateChecks.Batch3023.count_1]
 
 theorem mem_classPts
     {k : ℕ} (hk : k < 137) {n : ℕ} (hn : n ∈ classPts k) :
@@ -229,7 +229,7 @@ theorem class2Check_spec :
     natCertOK (Native.CosetEnum.act (imgs 2)) 24 (fun n => decide (n < 2 ^ 25)) 734
         (classCert 2 734) = true ∧ (classCert 2 734).pts.size = 8192 ∧
       Native.CosetEnum.sqTest (tT 2) (tD 2) (wP 2) 734 = true := by
-  have h := class2Check_eq_true
+  have h := CertificateChecks.Batch3023.class2Check_ok
   simp only [class2Check, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -243,7 +243,7 @@ theorem cosetInv_two_eq :
 
 theorem mem_qmatClass_seventeen :
     cosetElt 1 196668 ∈ qmatClass (classRep 17) := by
-  have h := class17Check_eq_true
+  have h := CertificateChecks.Batch3023.class17Check_ok
   simp only [class17Check, List.any_eq_true, List.mem_range, beq_iff_eq] at h
   obtain ⟨j, hj, e⟩ := h
   rw [classRep, qmatClass_eq_of_natCertOK 1 (classCheck_spec (k := 17) (by norm_num)).1]
@@ -311,3 +311,42 @@ theorem visible_involution_coset_enumeration :
     exact mem_qmatClass_seventeen
 
 end CFSG.Monster.B.TwoA.Census
+
+end
+
+namespace CFSG.Monster.Existence
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open CFSG.Monster.Visible
+open CFSG.Monster.B.Rep4371
+open CFSG.Monster.B
+open CFSG.Monster.B.TwoA.Census
+
+public theorem eb_classRep_zero :
+    classRep 0 = cosetRep 1 := by
+  rw [classRep, cosetElt, classEnc_zero]
+  have h : qOfEnc 0 = 1 := by
+    rw [qOfEnc, show pauliDec 0 = (false, 0, 0) from rfl]
+    exact pauliQ_false_zero
+  rw [h, rhoGvis_one, mul_one]
+
+end CFSG.Monster.Existence
+
+namespace CFSG.Monster.B.CTIB
+open CFSG.Monster
+open CFSG.Monster.B
+open CFSG.Monster.Spin
+open CFSG.Monster.Griess
+open CFSG.Monster.Visible
+open CFSG.Monster.B.TwoA.Census
+open scoped IsMulCommutative
+
+public theorem ncard_qmatClass_cosetRep_one :
+    (qmatClass (cosetRep 1)).ncard = 256 := by
+  have h := ncard_qmatClass_classRep (k := 0) (by norm_num)
+  rw [Existence.eb_classRep_zero, classSize_eq 0 (by norm_num)] at h
+  exact h
+
+end CFSG.Monster.B.CTIB

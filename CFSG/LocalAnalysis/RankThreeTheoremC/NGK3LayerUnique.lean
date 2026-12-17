@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.NGK3LayerComp
 import CFSG.LocalAnalysis.RankThreeTheoremC.ZLayer3Comp
 import CFSG.LocalAnalysis.RankThreeTheoremC.ReducedLayer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -11,30 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {X : Type} [Group X] [Finite X] {P : Sylow 3 X} {z : X} {D : Subgroup X}
-
-omit [Finite X] in
-private lemma ngk3_isElemAbelian_zpowers {x : X} (hx : orderOf x = 3) :
-    IsElemAbelian 3 (zpowers x) ∧ Nat.card (zpowers x) = 3 ^ 1 := by
-  refine ⟨(CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 _).1 ?_, ?_⟩
-  · exact CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one (hx ▸ pow_orderOf_eq_one x)
-  · rw [Nat.card_zpowers, hx, pow_one]
-
-private lemma ngk3_isElemAbelian_sup_zpowers {E : Subgroup X} {f : X} {k : ℕ}
-    (hE : IsElemAbelian 3 E) (hcard : Nat.card E = 3 ^ k) (hf : f ^ 3 = 1)
-    (hfE : f ∉ E) (hcomm : ∀ e ∈ E, e * f = f * e) :
-    IsElemAbelian 3 (E ⊔ zpowers f) ∧
-      Nat.card (E ⊔ zpowers f : Subgroup X) = 3 ^ (k + 1) := by
-  refine ⟨?_, ?_⟩
-  · have : CFSG.IsElementaryAbelian 3 E :=
-      (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 E).2 hE
-    have : CFSG.IsElementaryAbelian 3 (zpowers f) :=
-      CFSG.IsElementaryAbelian.zpowers_of_pow_eq_one hf
-    refine (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 _).1
-      (CFSG.IsElementaryAbelian.sup_of_le_centralizer ?_)
-    rw [zpowers_le, mem_centralizer_iff]
-    exact hcomm
-  · rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three E hf hfE hcomm, hcard,
-      pow_succ]
 
 private lemma ngk3_mem_zpowers_of_central (h : NGKData X P z D)
     (hB : ∀ w ∈ layerCenter X, w ^ 3 = 1 → w ∈ zpowers z) {K : Subgroup X}
@@ -60,7 +37,7 @@ private lemma ngk3_extend (h : NGKData X P z D)
     (hcard : Nat.card E = 3 ^ k) (hEK : E ≤ centralizer (K : Set X)) :
     IsElemAbelian 3 (E ⊔ zpowers d) ∧ Nat.card (E ⊔ zpowers d : Subgroup X) = 3 ^ (k + 1) := by
   have hd1 : d ^ 3 = 1 := hd3 ▸ pow_orderOf_eq_one d
-  refine ngk3_isElemAbelian_sup_zpowers hE hcard hd1 (fun hdE => hdz ?_) fun e he => ?_
+  refine isElemAbelian_sup_zpowers_aux hE hcard hd1 (fun hdE => hdz ?_) fun e he => ?_
   · exact ngk3_mem_zpowers_of_central h hB hK hZ hdK hd1 fun k hk =>
       (mem_centralizer_iff.1 (hEK hdE) k hk).symm
   · exact (mem_centralizer_iff.1 (hEK he) d hdK).symm
@@ -74,7 +51,7 @@ theorem NGKData.three_components_false (h : NGKData X P z D)
   obtain ⟨d₂, hd₂, hd₂3, hd₂z⟩ := h.exists_inf_order_three hB h₂ (hnc K₂ h₂)
   obtain ⟨d₃, hd₃, hd₃3, hd₃z⟩ := h.exists_inf_order_three hB h₃ (hnc K₃ h₃)
   have hzP : z ∈ (P : Subgroup X) := h.plane.1 h.zD
-  obtain ⟨hE₁, hc₁⟩ := ngk3_isElemAbelian_zpowers h.ord
+  obtain ⟨hE₁, hc₁⟩ := isElemAbelian_zpowers_of_orderOf_aux h.ord
   obtain ⟨hE₂, hc₂⟩ := ngk3_extend h hB h₁ (hnc K₁ h₁) hd₁.2 hd₁3 hd₁z hE₁ hc₁
     (ngk3_zpowers_le_centralizer_z h K₁)
   obtain ⟨hE₃, hc₃⟩ := ngk3_extend h hB h₂ (hnc K₂ h₂) hd₂.2 hd₂3 hd₂z hE₂ hc₂

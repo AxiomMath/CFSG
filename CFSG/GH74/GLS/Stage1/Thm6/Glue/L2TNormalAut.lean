@@ -111,17 +111,6 @@ theorem comm_mem_center (hF : IVK.L2Field F) (h12a : IVK.IVK_1_2a_struct) (h12d 
   rw [hu]
   exact (hfa.mul_left hf'a.inv_left).eq
 
-theorem map_conj_congr {M : Type*} [Group M] {V : Subgroup M} {g g' : M}
-    (h : ∀ v ∈ V, g * v * g⁻¹ = g' * v * g'⁻¹) :
-    V.map (MulAut.conj g).toMonoidHom = V.map (MulAut.conj g').toMonoidHom := by
-  ext y
-  simp only [Subgroup.mem_map, MulAut.conj_apply, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    exact ⟨v, hv, (h v hv).symm⟩
-  · rintro ⟨v, hv, rfl⟩
-    exact ⟨v, hv, h v hv⟩
-
 omit [Kb.Normal] in
 theorem four_conj_field (hF : IVK.L2Field F) (h12a : IVK.IVK_1_2a_struct) (h12d : IVK.IVK_1_2d)
     (h13fa : IVK.IVK_1_3f_a) {r : MulAut ↥Kb} (hr : r ∈ N.R) {V : Subgroup (MulAut ↥Kb)}
@@ -174,7 +163,7 @@ theorem fuse_twisted (hF : IVK.L2Field F) (h12a : IVK.IVK_1_2a_struct) (h12d : I
   have ha₂ : c₁ * (d₀ * a₁)⁻¹ ∈ N.P := mul_inv_mem_NP hF hc₁ hda₁ hc₁P hda₁P
   refine ⟨c₁ * (d₀ * a₁)⁻¹, ha₂, ?_⟩
   rw [← hc₁V]
-  apply map_conj_congr
+  apply CGT.Foote81L6.TStruct.map_conj_eq_of_agree
   intro v hv
   have e1 : c₁ * (d₀ * a₁)⁻¹ * (d₀ * r) * v * (c₁ * (d₀ * a₁)⁻¹ * (d₀ * r))⁻¹ =
       (c₁ * (d₀ * a₁)⁻¹ * d₀) * (r * v * r⁻¹) * (c₁ * (d₀ * a₁)⁻¹ * d₀)⁻¹ := by group

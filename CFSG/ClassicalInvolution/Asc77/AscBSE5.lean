@@ -15,7 +15,6 @@ open CFSG.ClassicalInvolution.Models.OrthogonalPairs CFSG.ClassicalGroups.Orthog
   CFSG.ClassicalInvolution.Generic CFSG.LieType.Universal CFSG.LieType.Universal.Spin
   CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.RouteD.Exotic
   CFSG.ClassicalInvolution.RouteD.NonClassical
-open CFSG.ClassicalInvolution.Asc77 (fund_noncentral_modelUniv)
 
 set_option linter.unusedSectionVars false
 
@@ -32,7 +31,7 @@ theorem spinFund_plus_four (hp2 : p ≠ 2) {e : ℕ} (hq : 5 ≤ p ^ e)
   have hcorr := fundCorr_plus hp2 hq hn4
   have hperf : RouteD.Gaps.FundPerfect .POmegaPlus (modelUniv .POmegaPlus 4 p e Fact.out).D :=
     RouteD.Gaps.fundPerfect_modelUniv hp2 trivial hadm (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaPlus) (n := 4) trivial hadm
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaPlus) (n := 4) trivial hadm
     (by simp)
   have hsingle := ModelFacts.fundamentalSingleClass .POmegaPlus 4 p e Fact.out trivial hadm
     (by decide) (by decide)

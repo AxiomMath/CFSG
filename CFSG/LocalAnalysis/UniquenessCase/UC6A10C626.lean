@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6A10Aut
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C626Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6P6a
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -11,13 +15,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC6
 open Subgroup CFSG.Open CFSG.ABGLocalTools
 open CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Perm
 open CFSG.LocalAnalysis.UniquenessCase.UC6.A10Gen (O1 O2)
-
-theorem mem_normalizer_zpowers_of_commute_uc6 {G : Type*} [Group G] {x e₀ : G} (h : x * e₀ = e₀ * x) :
-    x ∈ normalizer ((zpowers e₀ : Subgroup G) : Set G) := by
-  apply Subgroup.centralizer_le_normalizer
-  rw [Subgroup.mem_centralizer_iff]
-  rintro y ⟨k, rfl⟩
-  exact ((Commute.zpow_left (show Commute e₀ x from h.symm) k)).eq
 
 theorem mem_gammaL_of_commute {G : Type} [Group G] [Finite G] {X P : Subgroup G} {p : ℕ} (hp : p.Prime)
     (hP : IsPGroup p P) {q : G} (hq : q ∈ P) (hq1 : q ≠ 1) {y : G} (hy : y ∈ X)
@@ -28,9 +25,9 @@ theorem mem_gammaL_of_commute {G : Type} [Group G] [Finite G] {X P : Subgroup G}
     have := mem_zpowers q
     rw [h, Subgroup.mem_bot] at this
     exact this)
-  have hrk := one_le_pRank_of_ne_bot hp hQp hQ1
+  have hrk := RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot hp hQp hQ1
   exact Subgroup.mem_iSup_of_mem (zpowers q) (Subgroup.mem_iSup_of_mem hQ
-    (Subgroup.mem_iSup_of_mem hrk ⟨hy, mem_normalizer_zpowers_of_commute_uc6 hc⟩))
+    (Subgroup.mem_iSup_of_mem hrk ⟨hy, normalizer_zpowers_of_commute hc⟩))
 
 namespace Mz614
 
@@ -40,8 +37,8 @@ theorem exists_E_comp (h620 : m.C620) {e : G} (he : e ∈ m.A ⊓ m.L) (he1 : e 
     ∃ e₀ ∈ m.E, e₀ ≠ 1 ∧ ∀ x ∈ m.L, x * e = e * x → x * e₀ = e₀ * x := by
   have heA : e ∈ m.Z ⊔ m.E := he.1
   obtain ⟨z, hz, e₀, he₀, rfl⟩ :=
-    exists_mul_of_mem_sup_of_commute (fun z hz e he => m.Z_comm_E hz he) heA
-  have hZL : m.Z ⊓ m.L = ⊥ := inf_eq_bot_of_not_le_of_card_prime m.hr m.card_Z h620.2
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun z hz e he => m.Z_comm_E hz he) heA
+  have hZL : m.Z ⊓ m.L = ⊥ := inf_eq_bot_of_natCard_eq_prime m.hr m.card_Z h620.2
   refine ⟨e₀, he₀, ?_, ?_⟩
   · rintro rfl
     apply he1

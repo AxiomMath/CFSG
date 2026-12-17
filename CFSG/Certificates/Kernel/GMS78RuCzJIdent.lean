@@ -19,25 +19,11 @@ variable {M : Array (Array Nat)} {inv : Array Nat} {c : ArrCert} {RW : Nat → N
 private theorem bang_eq_ix (t : Array Nat) (i : Nat) : t[i]! = ix t i := by
   rw [Array.getElem!_eq_getD]; rfl
 
-private theorem ix_tab' {n a : Nat} {f : Nat → Nat} (ha : a < n) : ix (tab n f) a = f a := by
-  simp [ix, tab, Array.getD, ha]
-
-private theorem getD_map' {α β : Type} (f : α → β) (l : List α) (d : α) (n : Nat) :
-    (l.map f).getD n (f d) = f (l.getD n d) := by
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_map]
-  cases l[n]? <;> rfl
-
 private theorem czMt_lt (RW : Nat → Nat) (a b : Nat) : czMt RW a b < 2048 := fget11_lt _ _
 
 private theorem mt_eq' (I : TabI M inv c RW PAR LAB INV) {a b : Nat} (ha : a < 2048)
     (hb : b < 2048) : mt M a b = czMt RW a b :=
   I.mt_eq a ha b hb
-
-private theorem map_evW_lt (I : TabI M inv c RW PAR LAB INV) (t : List Nat)
-    (ws : List (List Nat)) : ∀ x ∈ ws.map (evW M inv t), x < 2048 := by
-  intro x hx
-  obtain ⟨w, -, rfl⟩ := List.mem_map.1 hx
-  exact evW_lt I t w
 
 private theorem getD_map_evW (t : List Nat) (ws : List (List Nat)) (k : Nat) :
     (ws.map (evW M inv t)).getD k 0 = evW M inv t (ws.getD k []) :=
@@ -46,7 +32,7 @@ private theorem getD_map_evW (t : List Nat) (ws : List (List Nat)) (k : Nat) :
 private theorem fget_czEvs (I : TabI M inv c RW PAR LAB INV) {t : List Nat}
     (ht : ∀ x ∈ t, x < 2048) (ws : List (List Nat)) (i : Nat) :
     fget (czEvs RW INV (czPack t) ws) i 11 = (ws.map (evW M inv t)).getD i 0 := by
-  rw [czEvs_evW I ht, czPack_fget (map_evW_lt I t ws)]
+  rw [czEvs_evW I ht, czPack_fget (evs_lt I t ws)]
 
 private theorem range6_getD {f : Nat → Nat} {j : Nat} (hj : j < 6) :
     ((List.range 6).map f).getD j 0 = f j := by
@@ -86,7 +72,7 @@ private theorem fget_SL (I : TabI M inv c RW PAR LAB INV) {t : List Nat}
     (ht : ∀ x ∈ t, x < 2048) (sols : List (List (List Nat))) (k i : Nat) :
     fget (neGet 0 (sols.map (czEvs RW INV (czPack t))) k) i 11 =
       ((sols.map fun s => s.map (evW M inv t)).getD k []).getD i 0 := by
-  rw [neGet_SL I ht, solsG_getD, czPack_fget (map_evW_lt I t _)]
+  rw [neGet_SL I ht, solsG_getD, czPack_fget (evs_lt I t _)]
 
 private theorem foldl_congr' {f g : Nat → Nat} : ∀ (w : List Nat) (acc : Nat),
     (∀ l ∈ w, f l = g l) →
@@ -131,7 +117,7 @@ private theorem homVal_congr (I : TabI M inv c RW PAR LAB INV) {t t' : List Nat}
 private theorem ix_homTab_val {t : List Nat} {a : Nat} (ha : a < 2048) :
     ix (homTab 2048 M c t) a = homVal M c t 2048 a := by
   unfold homTab
-  exact ix_tab' ha
+  exact ix_tab ha
 
 private theorem c6_getD (t : List Nat) (c2J : List (List Nat)) :
     ∀ j < 6, ((List.range 6).map fun i => evW M inv t (c2J.getD i [])).getD j 0 =
@@ -144,7 +130,7 @@ private theorem ix_gam (I : TabI M inv c RW PAR LAB INV) {t : List Nat}
     ix (homTab 2048 M c ((List.range 6).map fun i => evW M inv t (c2J.getD i []))) a =
       fget (czHom RW PAR LAB (czEvs RW INV (czPack t) c2J)) a 11 := by
   rw [ix_homTab_val ha, homVal_congr I (c6_getD t c2J) 2048 a ha, ← ix_homTab_val ha,
-    czEvs_evW I ht, ix_homTab I (map_evW_lt I t c2J) ha]
+    czEvs_evW I ht, ix_homTab I (evs_lt I t c2J) ha]
 
 private theorem part_norm (I : TabI M inv c RW PAR LAB INV) {gi : List Nat}
     (hgi : ∀ x ∈ gi, x < 2048) {normX HT : List (List Nat)} {sols : List (List (List Nat))}
@@ -161,7 +147,7 @@ private theorem part_norm (I : TabI M inv c RW PAR LAB INV) {gi : List Nat}
           (evW M inv gi (normX.getD s [])) == A.getD i 0) = true := by
   simp only [List.all_eq_true, List.mem_range, beq_iff_eq]
   intro s hs i hi
-  have h' := Nat.eq_of_beq_eq_true (allN_iff'.1 (allN_iff'.1 h s hs) i hi)
+  have h' := Nat.eq_of_beq_eq_true (FixBoundK.Pair.fbkP_allN.1 (FixBoundK.Pair.fbkP_allN.1 h s hs) i hi)
   rw [hA, ← fget_czEvs I hgi, ← fget_SL I hgi, ← neGet_eq, evW_eq I hgi,
     I.inv_eq _ (czEv_lt _ _ _ _), mt_eq' I (fget11_lt _ _) (fget11_lt _ _),
     mt_eq' I (czMt_lt _ _ _) (czEv_lt _ _ _ _)]
@@ -171,7 +157,7 @@ private theorem part_gamma_rels (I : TabI M inv c RW PAR LAB INV) {gi : List Nat
     (hgi : ∀ x ∈ gi, x < 2048) {relsJ c2J : List (List Nat)} (hc : czCodesLt 12 relsJ = true)
     (h : czRels RW INV (czEvs RW INV (czPack gi) c2J) relsJ = true) :
     relsHold M inv relsJ ((List.range 6).map fun i => evW M inv gi (c2J.getD i [])) = true := by
-  rw [czEvs_evW I hgi, ← relsHold_eq I (map_evW_lt I gi c2J)] at h
+  rw [czEvs_evW I hgi, ← relsHold_eq I (evs_lt I gi c2J)] at h
   rw [relsHold_congr (codesLt_spec hc) (c6_getD gi c2J)]
   exact h
 
@@ -195,11 +181,11 @@ private theorem part_gamma_conj (I : TabI M inv c RW PAR LAB INV) {gi : List Nat
       = true := by
   simp only [List.all_eq_true, List.mem_range, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq]
   intro s hs
-  obtain ⟨h1, h2⟩ := andB_iff.1 (allN_iff'.1 h s hs)
+  obtain ⟨h1, h2⟩ := SortTree.andB_true_iff.1 (FixBoundK.Pair.fbkP_allN.1 h s hs)
   refine ⟨by rw [← neGet_eq]; exact Nat.blt_eq.mp h1, fun i hi => ?_⟩
-  have h' := Nat.eq_of_beq_eq_true (allN_iff'.1 h2 i hi)
+  have h' := Nat.eq_of_beq_eq_true (FixBoundK.Pair.fbkP_allN.1 h2 i hi)
   have hs' : ∀ x ∈ (sols.map fun s => s.map (evW M inv gi)).getD (s + 4) [], x < 2048 := by
-    rw [solsG_getD]; exact map_evW_lt I gi _
+    rw [solsG_getD]; exact evs_lt I gi _
   rw [← czPack_fget hgi, ← neGet_eq 0 cls s, ← fget_SL I hgi, ix_gam I hgi c2J (fget11_lt _ _),
     ix_gam I hgi c2J (fget11_lt _ _), ix_homTab I hs' (fget11_lt _ _), ← neGet_SL I hgi]
   exact h'
@@ -256,7 +242,7 @@ private theorem letter_eq (I : TabI M inv c RW PAR LAB INV) {gi : List Nat}
     have e2 : czLetterAt RW INV (czPack gi) KS KI l a = czMt RW (czMt RW
         (fget INV (czLet INV (czPack gi) l) 11) a) (czLet INV (czPack gi) l) := by
       unfold czLetterAt; rw [Nat.blt_eq.mpr h12]
-    rw [e1, e2, ix_tab' ha, ← letF_eq I hgi, I.inv_eq _ (letF_lt I hgi l),
+    rw [e1, e2, ix_tab ha, ← letF_eq I hgi, I.inv_eq _ (letF_lt I hgi l),
       mt_eq' I (fget11_lt _ _) ha, mt_eq' I (czMt_lt _ _ _) (letF_lt I hgi l)]
   · have hj : l / 2 - 6 < 4 := by omega
     have hb : Nat.blt l 12 = false := by
@@ -366,7 +352,7 @@ theorem czJ_relsHold (I : TabI M inv c RW PAR LAB INV) {LK : Nat → Nat} {gi : 
     relsHold M inv relsJ gi = true := by
   have hl : ∀ x ∈ gi, x < 2048 := hgi ▸ gi_lt
   rw [← hgi] at hId
-  simp only [kIdent, andB_iff] at hId
+  simp only [kIdent, SortTree.andB_true_iff] at hId
   rw [relsHold_eq I hl]
   exact hId.2.2.2.2.1
 
@@ -405,7 +391,7 @@ private theorem K_spec (I : TabI M inv c RW PAR LAB INV) {gi : List Nat}
   intro j hj a ha
   have key : ∀ ws : List (List Nat), ix (homTab 2048 M c (ws.map (evW M inv gi))) a =
       fget (czHom RW PAR LAB (czEvs RW INV (czPack gi) ws)) a 11 := fun ws => by
-    rw [czEvs_evW I hgi, ix_homTab I (map_evW_lt I gi ws) ha]
+    rw [czEvs_evW I hgi, ix_homTab I (evs_lt I gi ws) ha]
   match j, hj with
   | 0, _ => rw [getD4_0, neGet4_0]; exact key Wq
   | 1, _ => rw [getD4_1, neGet4_1]; exact key Wv
@@ -427,7 +413,7 @@ theorem czJ_ident (I : TabI M inv c RW PAR LAB INV) {LK : Nat → Nat} {gi : Lis
   have hA : (List.range 6).map (fun i => evW M inv gi (invCodes ((hCodes.getD i []).drop 3))) =
       HT.map (evW M inv gi) := by
     rw [hHT, List.map_map]; rfl
-  simp only [kIdent, andB_iff, slRec_eq] at hId
+  simp only [kIdent, SortTree.andB_true_iff, slRec_eq] at hId
   obtain ⟨hc12, hc20, -, -, -, h1, h2, h3, h4, h5, h6⟩ := hId
   have hK := K_spec (c := c) I hl Wq Wv Ww HT
   have hinj : ∀ j < 4, czInj (neGet 0 [czHom RW PAR LAB (czEvs RW INV (czPack gi) Wq),

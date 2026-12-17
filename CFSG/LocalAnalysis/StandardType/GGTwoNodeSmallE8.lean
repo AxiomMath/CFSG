@@ -2,21 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGMaxRankWeyl
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveZSInputs
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
 namespace CFSG.TwoNodeSmall
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem tne_coxeter_reindex_refl {ι : Type} (N : CoxeterMatrix ι) :
-    N.reindex (Equiv.refl ι) = N := by
-  apply CoxeterMatrix.ext
-  funext i j
-  simp only [CoxeterMatrix.reindex_apply, Equiv.refl_symm, Equiv.refl_apply]
-
-private theorem tne_ggIsWeylMatrix_E8 : CFSG.StandardType.GGIsWeylMatrix CoxeterMatrix.E₈ :=
-  Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl (Fin 8), (tne_coxeter_reindex_refl _).symm⟩)))
 
 private theorem tne_finite_E8 : Finite CoxeterMatrix.E₈.Group :=
   Finite.of_equiv _ CFSG.StandardType.ggE8Equiv.toEquiv.symm
@@ -42,7 +34,7 @@ private theorem tne_sigma_sub_range {p : ℕ} [Fact p.Prime] {V : Type} [AddComm
     LinearMap.range ((σ i : V →ₗ[ZMod p] V) - LinearMap.id) ≤
       Submodule.span (ZMod p) ({c i} : Set V) := by
   rintro x ⟨v, rfl⟩
-  rw [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, hσ i v]
+  rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, hσ i v]
   have h : v - β i v • c i - v = -(β i v) • c i := by module
   rw [h]
   exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton (c i)))
@@ -173,7 +165,7 @@ theorem linWeyl_E8_of_simple_system {p : ℕ} [Fact p.Prime] {V : Type} [AddComm
     have heq : f₁ (CoxeterMatrix.E₈.toCoxeterSystem.simple i) = f₁ 1 := by
       rw [hf₁i, map_one]
     exact hsimple_ne (hbij.1 heq)
-  refine ⟨Fin 8, CoxeterMatrix.E₈, tne_ggIsWeylMatrix_E8, f, ?_⟩
+  refine ⟨Fin 8, CoxeterMatrix.E₈, StandardType.ggQ2xE8_isWeyl, f, ?_⟩
   intro i
   have hmi : f (CoxeterMatrix.E₈.simple i) = ⟨σ i, hσR i⟩ := by
     apply Subtype.ext

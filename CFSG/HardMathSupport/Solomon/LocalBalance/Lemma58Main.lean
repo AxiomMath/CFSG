@@ -5,6 +5,10 @@ public import CFSG.Quasithin.H13.A7Nat1238QZ
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma24
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma43
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec5Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,44 +20,11 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem commutator_le_of_normalizes {A S B : Subgroup G} (hA : A ≤ S)
-    (hB : B ≤ Subgroup.normalizer (S : Set G)) : ⁅A, B⁆ ≤ S := by
-  refine Subgroup.commutator_le.2 fun x hx b hb => ?_
-  have h1 : b * x⁻¹ * b⁻¹ ∈ S :=
-    (Subgroup.mem_normalizer_iff.1 (hB hb) x⁻¹).1 (S.inv_mem (hA hx))
-  have h2 := S.mul_mem (hA hx) h1
-  rw [commutatorElement_def]
-  simpa [mul_assoc] using h2
-
-theorem even_card_of_le_of_pGroup_two {S H : Subgroup G} (hS : IsPGroup 2 S) (hne : S ≠ ⊥)
-    (hle : S ≤ H) : Even (Nat.card H) := by
-  obtain ⟨n, hn⟩ := hS.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    apply hne
-    rw [pow_zero] at hn
-    exact Subgroup.eq_bot_of_card_eq S hn
-  have h2 : 2 ∣ Nat.card S := by
-    rw [hn]; exact dvd_pow_self 2 hn0
-  exact even_iff_two_dvd.2 (h2.trans (Subgroup.card_dvd_of_le hle))
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_of_commute {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {z : G} (hz : z ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, z = a * b := by
-  have hcomm : ∀ (m : A) (n : B), Commute (A.subtype m) (B.subtype n) := fun m n => hc m m.2 n n.2
-  have hrange : (MonoidHom.noncommCoprod A.subtype B.subtype hcomm).range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range]; simp
-  rw [← hrange] at hz
-  obtain ⟨⟨m, n⟩, rfl⟩ := hz
-  exact ⟨m, m.2, n, n.2, rfl⟩
-
-omit [Finite G] in
 theorem commutator_sup_le_of_centralizes {S0 E E' : Subgroup G}
     (hc : ∀ a ∈ E, ∀ b ∈ E', a * b = b * a) (hS0E : ∀ x ∈ S0, ∀ e ∈ E, x * e = e * x) :
     ⁅S0, E ⊔ E'⁆ ≤ ⁅S0, E'⁆ := by
   refine Subgroup.commutator_le.2 fun x hx y hy => ?_
-  obtain ⟨e, he, e', he', rfl⟩ := exists_mul_of_mem_sup_of_commute hc hy
+  obtain ⟨e, he, e', he', rfl⟩ := exists_mul_of_mem_sup_of_comm hc hy
   have hxe : x * e = e * x := hS0E x hx e he
   have hee : e * e' = e' * e := hc e he e' he'
   have hce : Commute e x := hxe.symm
@@ -88,7 +59,7 @@ theorem lemma58_of_inputs (h57 : Lemma57) (hS : InputBZeroMaxS) : Lemma58 := by
   have hEB : E ≤ B := hE.1
   have hEel : IsElemAbelian 3 E := hE.2.1
   have hEcard : Nat.card E = 3 ^ 3 := hE.2.2
-  have hcommB : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => elemAbelian_comm hBel ha hb
+  have hcommB : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem hBel ha hb
   have hBC : B ≤ Subgroup.normalizer (C : Set G) := by
     intro b hb
     refine Subgroup.mem_normalizer_fintype fun x hx => ⟨?_, ?_⟩
@@ -107,7 +78,7 @@ theorem lemma58_of_inputs (h57 : Lemma57) (hS : InputBZeroMaxS) : Lemma58 := by
               have := hcommB e (hEB he) b⁻¹ (B.inv_mem hb)
               exact this
             _ = (b * x * b⁻¹) * e := by group
-  have hS0S : S0 ≤ S := commutator_le_of_normalizes inf_le_left hBS
+  have hS0S : S0 ≤ S := GH74.QTGen4.DSGen4.DSBUQ1.commutator_le_of_le inf_le_left hBS
   have hS02 : IsPGroup 2 S0 := hS2.to_le hS0S
   have hS0cE : S0 ≤ Subgroup.centralizer (E : Set G) := by
     refine Subgroup.commutator_le.2 fun x hx b hb => ?_
@@ -135,10 +106,10 @@ theorem lemma58_of_inputs (h57 : Lemma57) (hS : InputBZeroMaxS) : Lemma58 := by
         (by rw [hEcard]; exact pow_dvd_pow 3 (by norm_num))
       refine ⟨D, hDE.trans hEB', ⟨hDel, hDcard⟩,
         hS0Δ.trans (glaDelta_le_glaDelta_of_le hDE), E, hE1, ?_⟩
-      exact even_card_of_le_of_pGroup_two hS02 hS0ne (hS0Δ.trans le_sup_right)
+      exact even_card_of_isPGroup_le hS02 hS0ne (hS0Δ.trans le_sup_right)
     · set E' : Subgroup G := B ⊓ B' with hE'def
-      have hE'el : IsElemAbelian 3 E' := isElemAbelian_mono hBel inf_le_left
-      obtain ⟨k, hk⟩ := (GL83.isPGroup_of_isElemAbelian hE'el).exists_card_eq
+      have hE'el : IsElemAbelian 3 E' := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hBel inf_le_left
+      obtain ⟨k, hk⟩ := (IsElemAbelian.isPGroup hE'el).exists_card_eq
       have hk3 : 3 ≤ k := by
         have := pRank_eq_of_card hp hE'el hk
         omega
@@ -158,7 +129,7 @@ theorem lemma58_of_inputs (h57 : Lemma57) (hS : InputBZeroMaxS) : Lemma58 := by
         rw [hk, this]
       have hcomm : ∀ x ∈ E, ∀ y ∈ E', x * y = y * x := fun x hx y hy =>
         hcommB x (hEB hx) y hy.1
-      have hmul := CFSG.Quasithin.H13.A7.card_sup_mul_card_inf_of_commute hcomm
+      have hmul := card_sup_mul_inf_of_comm hcomm
       have hsupB : E ⊔ E' ≤ B := sup_le hEB inf_le_left
       have hEE' : ¬ E' ≤ E := by
         intro hle
@@ -194,7 +165,7 @@ theorem lemma58_of_inputs (h57 : Lemma57) (hS : InputBZeroMaxS) : Lemma58 := by
       have hDE : E ⊓ E' ≤ E := inf_le_left
       have hDE' : E ⊓ E' ≤ E' := inf_le_right
       refine ⟨E ⊓ E', hDE'.trans inf_le_right,
-        ⟨isElemAbelian_mono hEel hDE, hEE'card⟩,
+        ⟨LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hEel hDE, hEE'card⟩,
         hS0Δ.trans (glaDelta_le_glaDelta_of_le hDE), E', ⟨le_rfl, hE'el, hE'card⟩, ?_⟩
       have hS0E : ⁅S0, E⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.2 hS0cE
       have hS0E' : S0 = ⁅S0, E'⁆ := by
@@ -206,10 +177,10 @@ theorem lemma58_of_inputs (h57 : Lemma57) (hS : InputBZeroMaxS) : Lemma58 := by
               · exact Subgroup.commutator_mono le_rfl le_sup_right
       have hle : S0 ≤ alphaE 3 2 E' := by
         refine le_trans ?_ (le_sup_left : _ ≤ alphaE 3 2 E')
-        refine le_trans ?_ (le_iSup₂_of_le (E ⊓ E') ⟨hDE', isElemAbelian_mono hEel hDE, hEE'card⟩ le_rfl)
+        refine le_trans ?_ (le_iSup₂_of_le (E ⊓ E') ⟨hDE', LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hEel hDE, hEE'card⟩ le_rfl)
         rw [hS0E']
         exact Subgroup.commutator_mono (hS0Δ.trans (glaDelta_le_glaDelta_of_le hDE)) le_rfl
-      exact even_card_of_le_of_pGroup_two hS02 hS0ne hle
+      exact even_card_of_isPGroup_le hS02 hS0ne hle
   have hDne : D ≠ ⊥ := by
     intro h
     have h1 := hDpl.2
@@ -221,16 +192,16 @@ theorem lemma58_of_inputs (h57 : Lemma57) (hS : InputBZeroMaxS) : Lemma58 := by
     (hp.coprime_iff_not_dvd).1
       (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.coprime_card_GLADelta hp hDne)
   have hev : Even (Nat.card (GLADelta 3 D)) :=
-    even_card_of_le_of_pGroup_two hS02 hS0ne hS0D
+    even_card_of_isPGroup_le hS02 hS0ne hS0D
   obtain ⟨T, hT, -, hT2, hB'T⟩ := exists_twoGroup_normalized_of_coprime_even hp (by norm_num)
-    (GL83.isPGroup_of_isElemAbelian hB'el) hYN hcop hev
+    (IsElemAbelian.isPGroup hB'el) hYN hcop hev
   have hrk : CFSG.Open.pRank 3 B' ≤ GLATwoLocalRank 3 G :=
     pRank_le_glaTwoLocalRank_of_normalizes hp hT hT2 hB'T
-  obtain ⟨k, hk⟩ := (GL83.isPGroup_of_isElemAbelian hB'el).exists_card_eq
+  obtain ⟨k, hk⟩ := (IsElemAbelian.isPGroup hB'el).exists_card_eq
   have hk' : CFSG.Open.pRank 3 B' = k := pRank_eq_of_card hp hB'el hk
   have hk4 : k = 4 := by omega
   refine ⟨⟨⟨hB'el, ?_, T, hT, hT2, hB'T⟩, D, hDB', hDpl, ?_⟩, E', hE', hα⟩
   · rw [hk, hrank4, hk4]
-  · exact even_card_of_le_of_pGroup_two hS02 hS0ne hS0D
+  · exact even_card_of_isPGroup_le hS02 hS0ne hS0D
 
 end CFSG.HardMathSupport.Solomon.LocalBalance

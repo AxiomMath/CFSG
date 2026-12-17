@@ -14,26 +14,18 @@ namespace CFSG.GF2Type.SmithTypeE.DMod
 
 open CFSG.SmithD6 CFSG.KD.SmithD6 CFSG.KC.SmithD6T2
 
-theorem lineTreeCheck_holds :
-    (∀ g < 13, gensArr[g]! = lineOf (gensV.getD g (0, 0)).1 (gensV.getD g (0, 0)).2) ∧
-    ∀ a b : ℕ, a < 4096 → b < 4096 → a ≠ 0 → b ≠ 0 → a ≠ b → qf a = false → qf b = false →
-      bf a b = false →
-        Relation.ReflTransGen (fun x y : ℕ × ℕ => ∃ g < 13, d6Step g x.1 = y.1 ∧ d6Step g x.2 = y.2)
-          (a, b) (1, 2) :=
-  Certificates.certificate38701
-
 theorem d6GenPair_eq : ∀ g < 13, d6GenPair g = gensV.getD g (0, 0) := by
   decide +kernel
 
 theorem gensArr_lt {g : ℕ}
     (hg : g < 13) : gensArr[g]! < 365211 := by
-  rw [lineTreeCheck_holds.1 g hg]
+  rw [Certificates.certificate38701.1 g hg]
   exact (lineOf_gensV hg).1
 
 theorem siegelK_gensArr {g : ℕ}
     (hg : g < 13) :
     siegelK gensArr[g]! = siegelEquiv (dec12 (d6GenPair g).1) (dec12 (d6GenPair g).2) := by
-  rw [lineTreeCheck_holds.1 g hg, siegelK_lineOf_gensV hg, d6GenPair_eq g hg]
+  rw [Certificates.certificate38701.1 g hg, siegelK_lineOf_gensV hg, d6GenPair_eq g hg]
 
 @[expose] def PairOK (x : ℕ × ℕ) : Prop :=
   x.1 < 4096 ∧ x.2 < 4096 ∧ x.1 ≠ 0 ∧ x.2 ≠ 0 ∧ x.1 ≠ x.2 ∧ qf x.1 = false ∧ qf x.2 = false ∧
@@ -112,7 +104,7 @@ theorem lineTree_induct_from
       rwa [e1, e2] at this
   have hreach : ∀ k < 365211, Relation.ReflTransGen R (linePair k) (1, 2) := fun k hk => by
     obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := (lineOf_linePair hk).1
-    exact lineTreeCheck_holds.2 _ _ h1 h2 h3 h4 h5 h6 h7 h8
+    exact Certificates.certificate38701.2 _ _ h1 h2 h3 h4 h5 h6 h7 h8
   have hb : Q (lineOf 1 2) := by
     obtain ⟨hP0, e0⟩ := lineOf_linePair hk₀
     exact (hfwd _ _ (hreach k₀ hk₀) hP0 (by rw [e0]; exact h0)).2
@@ -127,13 +119,10 @@ theorem lineTree_induct
     ∀ v < 365211, Q v :=
   lineTree_induct_from Q (by norm_num) h0 hstep
 
-theorem size_tvCols (k : ℕ) : (tvCols k).size = 32 := by
-  simp [tvCols]
-
 @[expose] noncomputable def tvLin (k : ℕ) : V →ₗ[ZMod 2] V := colsLin (tvCols k)
 
 theorem tvLin_decode (k c : ℕ) : tvLin k (decode32 c) = decode32 (applyCols (tvCols k) c) :=
-  (decode32_applyCols (size_tvCols k) c).symm
+  (decode32_applyCols (CFSG.KD.SmithD6.tvCols_size k) c).symm
 
 theorem tvLin_single (k : ℕ) (m : Fin 32) :
     tvLin k (Pi.single m 1) = decode32 (tvCols k)[m.val]! :=

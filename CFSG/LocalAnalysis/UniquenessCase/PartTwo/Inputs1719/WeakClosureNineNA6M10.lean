@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNi
 public import CFSG.Quasithin.Recognition.RuTypeM10
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsC
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNA6Gen
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -34,7 +35,7 @@ theorem m10_le_autA6 : A6Models.m10 ≤ A6Models.autA6 := by
   rcases hg' with rfl | rfl | rfl | rfl
   · exact psl29_le_autA6 Out21.A6.tAdd_mem_psl29
   · exact psl29_le_autA6 Out21.A6.tSq_mem_psl29
-  · exact psl29_le_autA6 Out21.A6.tInv_mem_psl29
+  · exact psl29_le_autA6 A6Fusion.tInv_mem
   · exact Out21.A6.tMulFrob_mem_autA6
 
 theorem tMulFrob_code : code A6Models.tMulFrob = [0, 4, 8, 7, 2, 3, 5, 6, 1, 9] := by
@@ -79,7 +80,7 @@ theorem modelFacts : ModelFacts A6Models.m10 A6Models.psl29 T₀ where
   T₀_le := inf_le_right
   L₀_le := Out21.A6.psl29_le_m10
   sylow := isSylowIn_of_card_eq inf_le_right (by
-    rw [Out21.A6.card_Qm, Out21.A6.card_m10, Out21.A6.factorization_720]
+    rw [Out21.A6.card_Qm, Out21.A6.card_m10, factorization_720]
     norm_num)
   sup_eq := sup_eq_of_card Out21.A6.psl29_le_m10 inf_le_right card_psl29 Out21.A6.card_Qm
     Out21.A6.card_m10 (by norm_num)

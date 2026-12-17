@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.SporSch.ChainKClasses
 import CFSG.Certificates.Kernel.Spor.PinvSSound
 import CFSG.Sporadic.Recognition.LyonsAmalgamInv
 import CFSG.Sporadic.SmallOddCore.CentSpec
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -73,7 +74,7 @@ theorem oddWitnessOK_of_oddAt {mo : Nat} {W : Nat → Nat}
     have hyQ : elemP n w LR TR k c ∈ ((List.range N).map (elemP n w LR TR k)).reverse := by
       rw [List.mem_reverse, mem_elemP_iff hQ hn hbs]
       exact elemP_mem hQ hn hbs c
-    exact exists_mem_of_forall₂_left hA _ hyQ
+    exact forall₂_mem_right hA _ hyQ
   rw [oddWitnessOK, List.all_eq_true]
   intro X hX
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hX
@@ -184,7 +185,7 @@ theorem chainK_odd' {mo : Nat} {W : Nat → Nat}
     (h : oddK n w (mask w) (n * w) (pidn n w) LR TR k mo W 0 (ordK LR k) = true) :
     oddWitnessOK n mo (allTables (certificate hn gens words bv hbs)) = true := by
   refine oddWitnessOK_of_oddAt hQ hn hbs (mo := mo) (W := W) fun j hj => ?_
-  rw [oddK_eq, allBlk_eq, List.all_eq_true] at h
+  rw [oddK_eq, PK.allBlk_eq, List.all_eq_true] at h
   simpa using h j (List.mem_range.2 hj)
 
 theorem chainK_oddB' {mo L NB : Nat} {W : Nat → Nat} (hL : ordK LR k ≤ NB * L)

@@ -68,7 +68,7 @@ theorem charHom_toWeight_single_eq_zero {z : hV.minGroup k}
   rw [MinData.Valid.endo_mul, MinData.Valid.endo_mul, hu, MinData.Valid.endo_xm] at hc
   have h1 := congrArg (fun f : Module.End k (Fin D.d →₀ k) => f (Finsupp.single a 1) b) hc
   simp only [mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, one_smul, hab,
-    map_add, map_smul, diagOp_single, Finsupp.add_apply, Finsupp.smul_apply,
+    map_add, map_smul, diagOp_single, add_apply, smul_apply,
     Finsupp.single_eq_same, smul_eq_mul] at h1
   have hε0 : ε ≠ 0 := by rcases hε with rfl | rfl <;> simp
   have h2 : ((Additive.toMul (MinData.Valid.charHom k u (D.wt a)) : kˣ) : k) =
@@ -106,11 +106,6 @@ theorem diagOp_pow_nat {d : ℕ} (f : Fin d → k) (m : ℕ) : diagOp f ^ m = di
   induction m with
   | zero => rw [pow_zero, pow_zero, diagOp_one]
   | succ m ih => rw [pow_succ, pow_succ, ih, diagOp_mul]
-
-theorem endo_pow_nat (g : hV.minGroup k) (m : ℕ) : hV.endo k (g ^ m) = hV.endo k g ^ m := by
-  induction m with
-  | zero => exact MinData.Valid.endo_one hV k
-  | succ m ih => rw [pow_succ, MinData.Valid.endo_mul, ih, pow_succ]
 
 theorem pow_eq_one_of_central {N : ℕ}
     (hN : ∀ j : Fin τ.rank, ∃ n : Fin τ.rank → ℤ,

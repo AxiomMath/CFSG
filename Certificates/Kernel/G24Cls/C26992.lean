@@ -19,32 +19,16 @@ theorem gGen0 : gGen 1 0 = xBar := by simp [gGen]
 
 theorem gGen1 : gGen 1 1 = yBar := by simp [gGen]
 
-theorem ptX : PtRep (LC.S 0) xBar := by
-  have h : PtRep (LC.S 0) (gGen 1 0) := ptLC (by norm_num)
-  rwa [gGen0] at h
-
-theorem ptY : PtRep (LC.S 1) yBar := by
-  have h : PtRep (LC.S 1) (gGen 1 1) := ptLC (by norm_num)
-  rwa [gGen1] at h
-
 theorem ptXI : PtRep (LC.SI 0) xBar⁻¹ := by
   have h : PtRep (LC.SI 0) (gGen 1 0)⁻¹ := ptSI 0
   rwa [gGen0] at h
 
-theorem ptYI : PtRep (LC.SI 1) yBar⁻¹ := by
-  have h : PtRep (LC.SI 1) (gGen 1 1)⁻¹ := ptSI 1
-  rwa [gGen1] at h
-
 theorem ptL (c : ℕ) : PtRep (letC (LC.S 0) (LC.SI 0) (LC.S 1) (LC.SI 1) c) (letE xBar yBar c) :=
-  letC_pt ptX ptXI ptY ptYI c
+  letC_pt Out27204.ptX ptXI Out27204.ptY Out27204.ptYi c
 
 theorem ptLI (c : ℕ) :
     PtRep (letC (LC.SI 0) (LC.S 0) (LC.SI 1) (LC.S 1) c) (letE xBar yBar c)⁻¹ :=
-  letC_pt_inv ptX ptXI ptY ptYI c
-
-theorem hxD : xBar ∈ twoBD := Subgroup.subset_closure (Set.mem_insert _ _)
-
-theorem hyD : yBar ∈ twoBD := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
+  letC_pt_inv Out27204.ptX ptXI Out27204.ptY Out27204.ptYi c
 
 theorem d8_facts : ∃ u ∈ twoBD, ∃ v ∈ twoBD,
     u * u = 1 ∧ v * v = 1 ∧ (u * v) ^ 4 = 1 ∧ u * v ≠ v * u := by
@@ -53,8 +37,8 @@ theorem d8_facts : ∃ u ∈ twoBD, ∃ v ∈ twoBD,
   obtain ⟨⟨⟨⟨⟨-, -⟩, k2⟩, k3⟩, k4⟩, k5⟩ := k
   have one : ∀ w, fixB L26 w = true → wordL xBar yBar w = 1 := fun w h => by
     obtain ⟨h0, h1, h2⟩ := fixB_spec ptL h
-    exact twoBD_eq_one (wordL_mem hxD hyD w) h0 h1 h2
-  refine ⟨wordL xBar yBar u26, wordL_mem hxD hyD _, wordL xBar yBar v26, wordL_mem hxD hyD _,
+    exact twoBD_eq_one (wordL_mem CFSG.Sporadic.Co1Block.xBar_mem CFSG.Sporadic.Co1Block.yBar_mem w) h0 h1 h2
+  refine ⟨wordL xBar yBar u26, wordL_mem CFSG.Sporadic.Co1Block.xBar_mem CFSG.Sporadic.Co1Block.yBar_mem _, wordL xBar yBar v26, wordL_mem CFSG.Sporadic.Co1Block.xBar_mem CFSG.Sporadic.Co1Block.yBar_mem _,
     ?_, ?_, ?_, ?_⟩
   · rw [← wordL_append]
     exact one _ k2

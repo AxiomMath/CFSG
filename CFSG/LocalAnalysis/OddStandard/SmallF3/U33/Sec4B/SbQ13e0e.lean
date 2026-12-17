@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13e0e0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13e0b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13e0a
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -33,14 +34,6 @@ private theorem q13e_mem_zpowers_tau (h : Q13Om t L S x₁ x₂ lam rho tau om) 
 omit [Finite G] in
 private lemma q13e_commute_of_eq {a lam : G} (halam : a = lam * a * lam⁻¹) : Commute a lam :=
   (commute_iff_eq a lam).mpr (by nth_rewrite 1 [halam]; group)
-omit [Finite G] in
-private lemma q13e_rotate {x y z : G} (hxy : x * y = y * x) (hxz : x * z = z * x) :
-    x * y * z = y * z * x := by
-  calc x * y * z = (x * y) * z := rfl
-    _ = (y * x) * z := by rw [hxy]
-    _ = y * (x * z) := by rw [mul_assoc]
-    _ = y * (z * x) := by rw [hxz]
-    _ = (y * z) * x := by rw [mul_assoc]
 
 private theorem q13e_f_gam_zpow (h : Q13Om t L S x₁ x₂ lam rho tau om)
     (hC : Q13C t x₁ x₂ lam tau om) (k : ℤ) :
@@ -90,7 +83,7 @@ private theorem q13e_cocycle (h : Q13Om t L S x₁ x₂ lam rho tau om)
     _ = (lam * a * lam⁻¹)⁻¹ * ((t * om) ^ k)⁻¹ * ((t * om) ^ k)⁻¹ * a⁻¹ := by
           rw [hfa, hfg]
     _ = ((t * om) ^ k)⁻¹ * ((t * om) ^ k)⁻¹ * (lam * a * lam⁻¹)⁻¹ * a⁻¹ := by
-          rw [q13e_rotate hcomm hcomm]
+          rw [abc_eq_bc_mul_a hcomm hcomm]
     _ = (((t * om) ^ k)⁻¹ * ((t * om) ^ k)⁻¹) * ((lam * a * lam⁻¹)⁻¹ * a⁻¹) := by
           rw [mul_assoc]
     _ = ((t * om) ^ 2) ^ (-k) * (a * (lam * a * lam⁻¹))⁻¹ := by rw [hG2, hBa]

@@ -52,3 +52,14 @@ abbrev R2 (T L V : Subgroup G) : Subgroup G := pCoreOf 2 (P2 T L V)
 end S127
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.S127.L5
+open CFSG.Quasithin
+variable {G : Type} [Group G]
+
+public theorem XOf_le (L : Subgroup G) : XOf L ≤ L :=
+  (oTwoUpper_le _).trans (Subgroup.map_subtype_le _)
+
+end CFSG.Quasithin.H13.S127.L5

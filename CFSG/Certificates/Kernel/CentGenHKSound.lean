@@ -45,7 +45,7 @@ theorem closure_mul_left (x y : G) :
 theorem nielOK_cons (r : Nat) (prog : List Nat) :
     nielOK (r :: prog) = (Nat.beq (opC r) 0 && (Nat.blt (opK r) 2 &&
       (Nat.beq (opA r + opB r) 1 && nielOK prog))) := by
-  simp only [nielOK, bA]
+  simp only [nielOK, Orb.bAnd_eq]
   rfl
 
 theorem closure_niel : ∀ (prog : List ℕ) (R : ℕ → G), nielOK prog = true →
@@ -81,14 +81,14 @@ theorem hpK_spec {A B : Nat} {a b : Equiv.Perm (Fin n)} (hA : PRep n w A a) (hB 
       (∀ k < D.p, ⁅s₁ ^ D.ke, s₂ ^ D.kf⁆ ≠ (s₁ ^ D.ke) ^ k) ∧
       (∀ k < D.p, ⁅s₁ ^ D.ke, s₂ ^ D.kf⁆ ≠ (s₂ ^ D.kf) ^ k) := by
   unfold hpK at h
-  simp only [sB, bA, Bool.and_eq_true] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨hsz, hA0, hB0, hn, h⟩ := h
   have psA : PS n w A a := ⟨hA, Nat.eq_of_beq_eq_true hA0⟩
   have psB : PS n w B b := ⟨hB, Nat.eq_of_beq_eq_true hB0⟩
   obtain ⟨R, -, hR, hfin⟩ := runK_sim hsz 2 [] _ D.prog _ (initA a b)
     (by simp [initR, repR_eq]) (ps_init hsz psA psB) h
   unfold finHK at hfin
-  simp only [sB, bA, Bool.and_eq_true, Nat.sub_eq] at hfin
+  simp only [CFSG.KS.PF.strictB_eqP, Orb.bAnd_eq, Bool.and_eq_true, Nat.sub_eq] at hfin
   obtain ⟨hp, hx, hy, hzx, hzy, hnx, hny⟩ := hfin
   have hp' : 0 < D.p := by simpa [Nat.blt_eq] using hp
   set S1 := runA (initA a b) D.prog 0 with hS1

@@ -44,7 +44,6 @@ public import Certificates.Certificate117
 public import Certificates.Certificate119
 public import Certificates.Certificate120
 public import Certificates.Certificate121
-public import Certificates.Certificate2022
 public import Certificates.Certificate3951
 import CFSG.LocalAnalysis.StandardType.GGCompFieldLieModel
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenExc

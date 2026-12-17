@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KDiagSp4
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 

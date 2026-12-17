@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryOddCoverLargeRadical
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -159,7 +163,7 @@ theorem exists_levi_complement [Finite E] (hf : 2 ≤ f) (h2 : IsPGroup 2 θ.ker
   have hsurj : ∀ {B : Matrix (Fin r) (Fin r) K}, IsRad h 0 B → ∃ v ∈ Vt, IsV θ B v := by
     intro B hB
     have hσ2 : (σ : K) ^ 2 - 1 ≠ 0 :=
-      sub_ne_zero.mpr (UnitaryEvenCover.sq_ne_one_of_ne_one' hσ1)
+      sub_ne_zero.mpr (sq_ne_one_of_ne_one hσ1)
     set c := ((σ : K) ^ 2 - 1)⁻¹ with hc
     have hcF : h.bar c = c := by rw [hc, map_inv₀, map_sub, map_pow, hσ, map_one]
     have hB' : IsRad h 0 (c • B) := by
@@ -196,7 +200,7 @@ theorem exists_levi_complement [Finite E] (hf : 2 ≤ f) (h2 : IsPGroup 2 θ.ker
       _ = (c * g₀) * (g * y * g⁻¹) * (c * g₀)⁻¹ * (g * y * g⁻¹)⁻¹ := by rw [hgg₀]
       _ = c * (g₀ * (g * y * g⁻¹) * g₀⁻¹) * c⁻¹ * (g * y * g⁻¹)⁻¹ := by group
       _ = g₀ * (g * y * g⁻¹) * g₀⁻¹ * (g * y * g⁻¹)⁻¹ := by
-          rw [conj_eq_of_mem_center hc]
+          rw [center_conj_eq hc]
 
 section Commutator
 
@@ -212,7 +216,7 @@ theorem IsLeviComplement.conj_mul_inv_mem {A : GL (Fin r) K} {g : E}
   have e : g * (c * v) * g⁻¹ * (c * v)⁻¹ = g * v * g⁻¹ * v⁻¹ :=
     calc g * (c * v) * g⁻¹ * (c * v)⁻¹ = (g * c * g⁻¹) * (g * v * g⁻¹ * v⁻¹) * c⁻¹ := by group
       _ = c * (g * v * g⁻¹ * v⁻¹) * c⁻¹ := by rw [conj_central hcc]
-      _ = g * v * g⁻¹ * v⁻¹ := conj_eq_of_mem_center hcc _
+      _ = g * v * g⁻¹ * v⁻¹ := center_conj_eq hcc _
   rw [e]
   exact mul_mem (hVt.conj A g hg v hv) (inv_mem hv)
 
@@ -225,7 +229,7 @@ include hθ hC in
 theorem commutatorElement_mul_left_preN_even (hf : 2 ≤ f) (hr : 2 ≤ r) {m₁ m₂ m' : E}
     (hm₁ : m₁ ∈ preN θ) (hm₂ : m₂ ∈ preN θ) (hm' : m' ∈ preN θ) :
     ⁅m₁ * m₂, m'⁆ = ⁅m₁, m'⁆ * ⁅m₂, m'⁆ := by
-  rw [commutatorElement_mul_left', conj_preV_of_mem_preN_even hθ hC hf hr
+  rw [commutatorElement_mul_left_eq_conj_mul, conj_preV_of_mem_preN_even hθ hC hf hr
     (commutatorElement_mem_preV hm₂ hm') hm₁]
   exact mul_comm_of_mem_preV_even hθ hC (commutatorElement_mem_preV hm₂ hm')
     (commutatorElement_mem_preV hm₁ hm')
@@ -297,10 +301,10 @@ theorem commutatorElement_mem_of_ne_even (hf : 2 ≤ f) (hr : 2 ≤ r) {i j : Fi
     (ψ := fun s : K => (Pi.single i s : Fin r → K)) (fun s s' => by rw [Pi.single_add]) hg
     (ζ := (σ : K)) hσ1 ?_ ?_ hm
   · refine hm'.inv_mul_mem ((hm'.conj_hTorusGL (dval_hTorusGL_of_fixed hdF) hg).congr ?_)
-    rw [UnitaryEvenCover.mulSingle_val, ite_eq_right (Ne.symm hij), one_mul]
+    rw [mulSingle_val, ite_eq_right (Ne.symm hij), one_mul]
   · intro s m hm
     refine (hm.conj_hTorusGL (dval_hTorusGL_of_fixed hdF) hg).congr ?_
-    rw [UnitaryEvenCover.mulSingle_val, ite_eq_left rfl]
+    rw [mulSingle_val, ite_eq_left rfl]
 
 include hθ hC hVt in
 theorem commutatorElement_mem_of_eq_even (hf : 2 ≤ f) (hr : 2 ≤ r) {k : Fin r} {a b : K}

@@ -232,9 +232,9 @@ theorem lemma14_3_bar (h91 : IVK_9_1) (h : Sec13.M12Data S a b y x)
   have hKC' : IsKGroupNative ↥(Cz (f ⟨a, a_mem h⟩) (f ⟨b, b_mem h⟩)) :=
     SectionRank.IsKGroupCat.of_mulEquiv hKbar e
   have hO' : CFSG.oddCore ↥(Cz (f ⟨a, a_mem h⟩) (f ⟨b, b_mem h⟩)) = ⊥ := by
-    rw [oddCore_eq_pPrimeCore_two']
+    rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     have h1 := CFSG.pPrimeCore_map_iso 2 e
-    rw [pPrimeCore_quotient_eq_bot] at h1
+    rw [Uniqueness.pPrimeCore_quotient_pPrimeCore] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).1 h1
   have f_nu : ∀ p : NF, f ⟨nu a b y x p, nu_mem h p⟩ =
       nu (f ⟨a, a_mem h⟩) (f ⟨b, b_mem h⟩) (f ⟨y, y_mem h⟩) (f ⟨x, x_mem h⟩) p := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S5A55SpC
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -79,7 +80,7 @@ theorem exists_lam_surj [Fintype F] [DecidableEq F] (W : Finset (F × F)) (hW0 :
             · exfalso
               rw [hd, mul_zero, add_zero] at e1
               exact hw0 (Prod.ext e1 hd)
-            · refine eq_of_sq_eq ?_
+            · refine eq_of_sq_eq_sq ?_
               have : (ν ^ 2 - μ ^ 2) * w.2 = 0 := by linear_combination e1 - e2
               exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_right hd)
         _ = W.card - 1 := by rw [Finset.sum_const, smul_eq_mul, mul_one,
@@ -145,9 +146,9 @@ theorem exists_gv_of_le_Q₁ (hq : ∃ t : F, t ≠ 0 ∧ t ≠ 1) {Z : Subgroup
       simp only [ψ] at h1 h2
       have hkZ : (x : Sp4 F) * (y : Sp4 F)⁻¹ ∈ Z := mul_mem x.2 (inv_mem y.2)
       have hb : mat ((x : Sp4 F) * (y : Sp4 F)⁻¹) (.inl 0) (.inr 0) = 0 := by
-        rw [entry_mul_inv_of_mem_Q₁ (hZ x.2) (hZ y.2), h1, sub_self]
+        rw [S37L.entry_mul_inv_of_mem_Q₁ (hZ x.2) (hZ y.2), h1, sub_self]
       have hd : mat ((x : Sp4 F) * (y : Sp4 F)⁻¹) (.inl 1) (.inr 1) = 0 := by
-        rw [entry_mul_inv_of_mem_Q₁ (hZ x.2) (hZ y.2), h2, sub_self]
+        rw [S37L.entry_mul_inv_of_mem_Q₁ (hZ x.2) (hZ y.2), h2, sub_self]
       exact Subtype.ext (mul_inv_eq_one.1 (ha _ hkZ hb hd))
     have hc2 : Nat.card Z = Nat.card F ^ 2 := le_antisymm (by
       have := Nat.card_le_card_of_injective _ hinj

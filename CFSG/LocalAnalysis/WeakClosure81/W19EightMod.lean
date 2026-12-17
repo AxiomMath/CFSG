@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W19Hyp197
 public import CFSG.SignalizerFunctorTheorem.Quadratic.Defs
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -31,19 +32,13 @@ structure ModData (H E F : Subgroup G) where
 
 attribute [instance] ModData.addCommGroup ModData.module ModData.finite
 
-omit [Finite G] in
-theorem commutator_mem_of_le_normalizer {H E : Subgroup G} (hEn : H ≤ normalizer (E : Set G))
-    {h : G} (hh : h ∈ H) {e : G} (he : e ∈ E) : ⁅h, e⁆ ∈ E := by
-  rw [commutatorElement_def]
-  exact E.mul_mem ((Subgroup.mem_normalizer_iff.1 (hEn hh) e).1 he) (E.inv_mem he)
-
 namespace ModData
 
 variable {H E F : Subgroup G} (M : ModData H E F)
 
 omit [Finite G] in
 theorem nontrivial (hFE : F < E) : Nontrivial M.W := by
-  obtain ⟨e, he, heF⟩ := _root_.IsConcreteLE.exists_of_lt hFE
+  obtain ⟨e, he, heF⟩ := _root_.exists_mem_notMem_of_lt hFE
   exact ⟨⟨M.ι e, 0, fun h => heF ((M.ι_eq_zero e he).1 h)⟩⟩
 
 omit [Finite G] in
@@ -52,14 +47,14 @@ theorem ρ_sub_ι (hEn : H ≤ normalizer (E : Set G)) (h : ↥H) {e : G} (he : 
   have hmul : (h : G) * e * (h : G)⁻¹ = ⁅(h : G), e⁆ * e := by
     rw [commutatorElement_def]
     group
-  rw [M.ρ_ι h e he, hmul, M.ι_mul _ (commutator_mem_of_le_normalizer hEn h.2 he) e he]
+  rw [M.ρ_ι h e he, hmul, M.ι_mul _ (comm_left_mem hEn h.2 he) e he]
   abel
 
 omit [Finite G] in
 theorem ρ_ι_eq_iff (hEn : H ≤ normalizer (E : Set G)) (h : ↥H) {e : G} (he : e ∈ E) :
     M.ρ h (M.ι e) = M.ι e ↔ ⁅(h : G), e⁆ ∈ F := by
   rw [← sub_eq_zero, M.ρ_sub_ι hEn h he,
-    M.ι_eq_zero _ (commutator_mem_of_le_normalizer hEn h.2 he)]
+    M.ι_eq_zero _ (comm_left_mem hEn h.2 he)]
 
 @[expose] def img (S : Subgroup G) : Subgroup (LGL 2 M.W) :=
   (S.subgroupOf H).map M.ρ

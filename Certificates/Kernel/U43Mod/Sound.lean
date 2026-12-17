@@ -23,7 +23,7 @@ theorem bs_lt : ∀ p ∈ bs, p < 820 := by decide
 theorem eq_one_of_base {G : Equiv.Perm (Fin 820)} (hG : G ∈ P)
     (h : ∀ p (hp : p ∈ bs), G ⟨p, bs_lt p hp⟩ = ⟨p, bs_lt p hp⟩) : G = 1 := by
   have hv := validSchreier_of_chainOK chainArrays (by norm_num : 0 < 4)
-    CFSG.LieType.Multipliers.U43.chain_check
+    KernelU43B.chain_check
   refine RawSchreierDatum.eq_one_of_fixes_base Q hv.1 hG fun i => ?_
   have hm : Q.base.get i ∈ Q.base.toList := by simp [Vector.get, Vector.toList]
   have hb : Q.base.toList = CFSG.LieType.Multipliers.U43.chainBase :=
@@ -51,10 +51,10 @@ theorem letRep_GA {i : ℕ} (hi : i < 7) : LetRep 820 GA GAi CP i := by
   intro q hq
   refine ⟨?_, ?_⟩
   · change pg 10 (mask 10) (C.S i) q = _
-    rw [← unpack_get hq]
+    rw [← SporSch.unpack_getT hq]
     exact h.1 ⟨q, hq⟩
   · change pg 10 (mask 10) (C.SI i) q = _
-    rw [← unpack_get hq]
+    rw [← SporSch.unpack_getT hq]
     exact h.2 ⟨q, hq⟩
 
 theorem CP_zero : CP 0 = CFSG.LieType.Multipliers.U43.psi CFSG.LieType.Multipliers.U43.xElt := by
@@ -100,13 +100,13 @@ theorem rep_SP {j : ℕ} (hj : j < 3) : Rep 820 (unpack 820 10 (ST j)) (SP j) :=
 
 theorem GS_eq {j : ℕ} (hj : j < 3) (q : ℕ) (hq : q < 820) : GS j q = (SP j ⟨q, hq⟩ : ℕ) := by
   change pg 10 (mask 10) (ST j) q = _
-  rw [← unpack_get hq]
+  rw [← SporSch.unpack_getT hq]
   exact rep_SP hj ⟨q, hq⟩
 
 theorem SP_mem {j : ℕ} (hj : j < 3) : SP j ∈ P := by
   have hr : allN 820 (fun i => Nat.blt (pg 10 (mask 10) (ST j) i) 820) = true :=
     CFSG.KS.PackFld.allN_of_forall fun i hi => by
-      rw [← unpack_get hi]
+      rw [← SporSch.unpack_getT hi]
       exact Nat.blt_eq.mpr ((rep_SP hj).lt hi)
   have hs := siftK_sound binds perm C.hl rfl hr (kST_spec hj).2.1
   rw [← base_eq] at hs

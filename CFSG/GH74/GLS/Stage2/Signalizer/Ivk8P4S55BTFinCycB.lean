@@ -94,10 +94,10 @@ theorem eq_one_of_fix {g : Perm α} {B : Finset α} (hB : Bᶜ.card ≤ 1)
   exact hx (Finset.card_le_one.mp hB _ h2 _ h1)
 
 theorem isCycle_of_orderOf {σ : Perm α} {p : ℕ} (hp : p.Prime) (hσ : orderOf σ = p)
-    (h : σ.support.card < 2 * p) : σ.IsCycle ∧ σ.support.card = p := by
+    (h : σ.supportFinset.card < 2 * p) : σ.IsCycle ∧ σ.supportFinset.card = p := by
   obtain ⟨m, hm⟩ := cycleType_prime_order (σ := σ) (by rw [hσ]; exact hp)
   rw [hσ] at hm
-  have hs : σ.support.card = (m + 1) * p := by
+  have hs : σ.supportFinset.card = (m + 1) * p := by
     rw [← sum_cycleType, hm, Multiset.sum_replicate, smul_eq_mul]
   have hm0 : m = 0 := by
     by_contra hm0

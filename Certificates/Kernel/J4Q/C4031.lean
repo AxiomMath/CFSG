@@ -87,7 +87,7 @@ theorem pair_eq {i j : Nat} (hi : i < 4) (hj : j < 4) (n : Nat) :
   have b1 : wfR (hCommRows i n) = true := wf_bool w1
   have b2 : wfR (hCommRows j n) = true := wf_bool w2
   rw [b1, b2, Bool.true_and, Bool.true_and, nocomm, eqRows_eq (wf_mulRows w1 w2) (wf_mulRows w2 w1),
-    enc_mulRows hK w1 w2, enc_mulRows hK w2 w1, e1, e2, prK, strictB_eq, strictB_eq, neN_eq]
+    enc_mulRows hK w1 w2, enc_mulRows hK w2 w1, e1, e2, prK, CFSG.KC.J4NPV.vj_strictB_eq, CFSG.KC.J4NPV.vj_strictB_eq, neN_eq]
 
 theorem cube_eq (n : Nat) : eqRows (mulRows (yEl n) (mulRows (yEl n) (yEl n))) idRows =
     Nat.beq (mulJ c rm (heYK n) (mulJ c rm (heYK n) (heYK n))) one := by
@@ -119,8 +119,8 @@ theorem c4031 : (chkHE = true) := by
   · subst h0
     rfl
   have hne : (n == 0) = false := by simp [h0]
-  rw [nbeq_false h0, strictB_eq] at h
-  rw [orB_eq, Bool.false_or, andB_eq, orB_eq, orB_eq] at h
+  rw [KC.SlpM.chk_beq_false h0, KC.J4NPV.vj_strictB_eq] at h
+  rw [orB_eq'', Bool.false_or, andB_eq, orB_eq'', orB_eq''] at h
   rw [hne, Bool.false_or, cube_eq]
   simp only [hePairs, List.any_cons, List.any_nil, Bool.or_false]
   rw [pair_eq (by decide) (by decide) n, pair_eq (by decide) (by decide) n,

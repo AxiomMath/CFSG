@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2Gen
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFixedBasis
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
 public import CFSG.Quasithin.EmptyFaithful.Insp7NumP
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Adapters.StatedPSLTwoSeven
 
 public section
 
@@ -36,7 +38,7 @@ theorem numFactW_oddL2 : NumFactW Insp7.OddL2Fam := by
   have hez2 : e z * e z = 1 := by rw [← map_mul, hz2, map_one]
   obtain ⟨a, ha⟩ := Insp7.exists_two_pow_card_centralizer_psl2 hFM hKp hchar hp5 hez1 hez2
   have hcardL : Nat.card (Subgroup.centralizer ({z} : Set L)) = 2 ^ a := by
-    rw [← ha, ← Insp7.map_centralizer_singleton_mulEquiv e z]
+    rw [← ha, ← map_centralizer_singleton_eq e z]
     exact (Nat.card_congr (Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).toEquiv)
   have hcl : ∀ l : L, l * z = z * l → l ^ (2 ^ a) = 1 := by
     intro l hl
@@ -69,7 +71,7 @@ theorem numFactW_oddL2 : NumFactW Insp7.OddL2Fam := by
 theorem numFactW_psl32 : NumFactW (fun L _ => StatedClassicalModel L .PSL 3 2 1) :=
   numFactW_of_union (G' := Insp7.OddL2Fam) (H := Insp7.OddL2Fam)
     (fun _ _ h => Or.inl ⟨7, ⟨by norm_num, Or.inr ⟨3, by norm_num, by norm_num⟩⟩,
-      CFSG.QuasithinUnique.Id2519.psl2_seven_of_psl3_two h⟩) numFactW_oddL2 numFactW_oddL2
+      Open.StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two h⟩) numFactW_oddL2 numFactW_oddL2
 
 end InspW2
 

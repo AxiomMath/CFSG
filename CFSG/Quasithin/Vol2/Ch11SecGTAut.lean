@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecGTSL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,9 +16,6 @@ variable {X : Type} [Group X]
 theorem comm_of_mem_center {c : X} (hc : c ∈ Subgroup.center X) (g : X) : g * c = c * g :=
   Subgroup.mem_center_iff.mp hc g
 
-theorem conj_of_mem_center {c : X} (hc : c ∈ Subgroup.center X) (g : X) : g * c * g⁻¹ = c := by
-  rw [comm_of_mem_center hc g, mul_inv_cancel_right]
-
 @[expose] def centSec (F : Subgroup X) (hF : F.Normal) : Subgroup X where
   carrier := {y | ∀ f ∈ F, y * f * y⁻¹ * f⁻¹ ∈ Subgroup.center X}
   one_mem' := fun f _ => by simp
@@ -25,7 +23,7 @@ theorem conj_of_mem_center {c : X} (hc : c ∈ Subgroup.center X) (g : X) : g * 
     intro y₁ y₂ h₁ h₂ f hf
     have e : y₁ * y₂ * f * (y₁ * y₂)⁻¹ * f⁻¹ =
         (y₁ * (y₂ * f * y₂⁻¹ * f⁻¹) * y₁⁻¹) * (y₁ * f * y₁⁻¹ * f⁻¹) := by group
-    rw [e, conj_of_mem_center (h₂ f hf)]
+    rw [e, conj_of_central (h₂ f hf)]
     exact mul_mem (h₂ f hf) (h₁ f hf)
   inv_mem' := by
     intro y h f hf
@@ -39,7 +37,7 @@ theorem centSec_normal (F : Subgroup X) (hF : F.Normal) : (centSec F hF).Normal 
   have hf' : x⁻¹ * f * x ∈ F := by simpa using hF.conj_mem f hf x⁻¹
   have e : x * y * x⁻¹ * f * (x * y * x⁻¹)⁻¹ * f⁻¹ =
       x * (y * (x⁻¹ * f * x) * y⁻¹ * (x⁻¹ * f * x)⁻¹) * x⁻¹ := by group
-  rw [e, conj_of_mem_center (hy _ hf')]
+  rw [e, conj_of_central (hy _ hf')]
   exact hy _ hf'
 
 theorem pow_card_mem_centralizer [Finite X] {F : Subgroup X} {hF : F.Normal}
@@ -61,7 +59,7 @@ theorem pow_card_mem_centralizer [Finite X] {F : Subgroup X} {hF : F.Normal}
             rw [pow_succ']
             group
         _ = (y * c ^ n * y⁻¹) * (y * f * y⁻¹) := by rw [ih]; group
-        _ = c ^ n * (c * f) := by rw [conj_of_mem_center hcn, hyf]
+        _ = c ^ n * (c * f) := by rw [conj_of_central hcn, hyf]
         _ = c ^ (n + 1) * f := by rw [pow_succ, mul_assoc]
   have hcF : c ^ Nat.card F = 1 := by
     have h := congrArg Subtype.val (pow_card_eq_one' (G := F) (x := ⟨c, hZF hc⟩))
@@ -71,13 +69,6 @@ theorem pow_card_mem_centralizer [Finite X] {F : Subgroup X} {hF : F.Normal}
   calc f * y ^ Nat.card F = y ^ Nat.card F * f * (y ^ Nat.card F)⁻¹ * y ^ Nat.card F := by
         rw [h]
     _ = y ^ Nat.card F * f := by group
-
-theorem map_mem_center (α : MulAut X) {z : X} (hz : z ∈ Subgroup.center X) :
-    α z ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  obtain ⟨g', rfl⟩ := α.surjective g
-  rw [← map_mul, ← map_mul, comm_of_mem_center hz]
 
 theorem inv_mul_mem_centSec {F : Subgroup X} (hF : F.Normal) {α : MulAut X}
     (hαF : ∀ f ∈ F, α f * f⁻¹ ∈ Subgroup.center X) (x : X) : x⁻¹ * α x ∈ centSec F hF := by
@@ -90,7 +81,7 @@ theorem inv_mul_mem_centSec {F : Subgroup X} (hF : F.Normal) {α : MulAut X}
     have h2 : α (x * f * x⁻¹) = c * (α x * f * (α x)⁻¹) := by
       rw [map_mul, map_mul, map_inv, hcf]
       calc α x * (c * f) * (α x)⁻¹ = (α x * c * (α x)⁻¹) * (α x * f * (α x)⁻¹) := by group
-        _ = c * (α x * f * (α x)⁻¹) := by rw [conj_of_mem_center hc]
+        _ = c * (α x * f * (α x)⁻¹) := by rw [conj_of_central hc]
     rw [hcf'] at h2
     calc α x * f * (α x)⁻¹ = c⁻¹ * (c * (α x * f * (α x)⁻¹)) := by group
       _ = c⁻¹ * c' * (x * f * x⁻¹) := by rw [← h2]; group
@@ -98,7 +89,7 @@ theorem inv_mul_mem_centSec {F : Subgroup X} (hF : F.Normal) {α : MulAut X}
   have e : x⁻¹ * α x * f * (x⁻¹ * α x)⁻¹ * f⁻¹ = x⁻¹ * (c⁻¹ * c') * x⁻¹⁻¹ := by
     calc x⁻¹ * α x * f * (x⁻¹ * α x)⁻¹ * f⁻¹ = x⁻¹ * (α x * f * (α x)⁻¹) * x * f⁻¹ := by group
       _ = x⁻¹ * (c⁻¹ * c') * x⁻¹⁻¹ := by rw [h1]; group
-  rw [e, conj_of_mem_center hcc]
+  rw [e, conj_of_central hcc]
   exact hcc
 
 theorem exists_pow_apply {F : Subgroup X} {α : MulAut X}
@@ -112,7 +103,7 @@ theorem exists_pow_apply {F : Subgroup X} {α : MulAut X}
   | zero => exact ⟨1, one_mem _, by simp⟩
   | succ n ih =>
     obtain ⟨z, hz, hzn⟩ := ih
-    refine ⟨c ^ n * α z, mul_mem (pow_mem hc n) (map_mem_center α hz), ?_⟩
+    refine ⟨c ^ n * α z, mul_mem (pow_mem hc n) (aut_mem_center α hz), ?_⟩
     have hcomm : Commute c δ := comm_of_mem_center hc δ |>.symm
     have hcomm' : Commute (c ^ n) (δ ^ n) := hcomm.pow_pow n n
     rw [pow_succ', MulAut.mul_apply, hzn, map_mul, map_mul, map_pow, hxδ, hcδ, hcomm.mul_pow,

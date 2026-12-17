@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Prop13Basic
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitInputs
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 public import CFSG.LocalAnalysis.OddStandard.Children
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -138,13 +139,6 @@ section InCGLemmas
 
 variable {G : Type} [Group G] {n : ℕ} {L T : ℕ → Subgroup G} {s : ℕ → G}
 
-theorem center_eq_bot_of_isSimpleGroup (hG : IsSimpleGroup G)
-    (hna : ∃ a b : G, a * b ≠ b * a) : center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hna
-    exact absurd (mem_center_iff.mp (h ▸ mem_top a : a ∈ center G) b).symm hab
-
 theorem eq_top_of_isCompIn_top (hG : IsSimpleGroup G) {M : Subgroup G}
     (h : IsCompIn M ⊤) : M = ⊤ := by
   have hs : M.IsSubnormal := (HSStd.Prop13.isCompIn_top_iff.1 h).2
@@ -167,7 +161,7 @@ theorem InCG.T_eq_bot_last (hG : IsSimpleGroup G) (hna : ∃ a b : G, a * b ≠ 
   rw [eq_bot_iff]
   intro x hx
   have := h2 hx
-  rwa [center_eq_bot_of_isSimpleGroup hG hna] at this
+  rwa [center_eq_bot_of_simple' hG hna] at this
 
 theorem InCG.T_ne_bot (hG : IsSimpleGroup G) (_hna : ∃ a b : G, a * b ≠ b * a)
     (h : InCG G n L T s) {i : ℕ} (hi : i < n) : T i ≠ ⊥ := by

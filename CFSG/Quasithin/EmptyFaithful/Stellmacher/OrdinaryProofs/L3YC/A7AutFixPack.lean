@@ -8,8 +8,6 @@ namespace CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.L3YC.A7AutFixP
 
 open Equiv CFSG.Permutation.FinPack
 
-theorem h16 : 7 ≤ 16 := by norm_num
-
 theorem enc_one : enc (1 : Perm (Fin 7)) = 106181136 := by decide +kernel
 
 @[expose] noncomputable def iterK (c k x : ℕ) : ℕ :=
@@ -23,7 +21,7 @@ theorem iterK_enc (σ : Perm (Fin 7)) (x : Fin 7) (k : ℕ) :
     rw [pow_zero, Perm.one_apply]
   | succ k ih =>
     change rd (enc σ) (iterK (enc σ) k x) = _
-    rw [ih, rd_enc h16, pow_succ', Perm.mul_apply]
+    rw [ih, rd_enc H13.VolI.A7WordsK.hn7, pow_succ', Perm.mul_apply]
 
 @[expose] noncomputable def qOrb (c : ℕ) : Bool :=
   !(allLtK (fun i => Nat.beq (iterK c 7 i) i) 7 && !Nat.beq c 106181136) ||
@@ -43,7 +41,7 @@ theorem orbit_full_K : ∀ σ : Perm (Fin 7), σ ^ 7 = 1 → σ ≠ 1 →
     exact e
   have hn : Nat.beq (enc σ) 106181136 = false := by
     rw [← enc_one]
-    exact beq_enc_false h16 h1
+    exact beq_enc_false H13.VolI.A7WordsK.hn7 h1
   rw [qOrb.eq_1, hg, hn] at hw
   simp only [Bool.not_false, Bool.and_self, Bool.not_true, Bool.false_or] at hw
   have h2 := allLtK_iff.1 hw i i.2

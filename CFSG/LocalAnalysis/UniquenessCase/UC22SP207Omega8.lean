@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22SP207Coxeter
 import CFSG.LocalAnalysis.UniquenessCase.UC22SP207Datum
 import CFSG.LocalAnalysis.UniquenessCase.UC22SP207Transfer
 import CFSG.Milestones.ASVolI.I2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -20,7 +22,7 @@ theorem uc22sp207_hasCentralLongest_Omega8m {X : Type} [Group X] {n : ℕ} (h : 
   obtain ⟨⟨hp, hf, hn⟩, F, hFf, hFfin, hcard, b, c, hirr, ⟨e⟩⟩ :=
     CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
   have : Fact (Nat.Prime 2) := ⟨hp⟩
-  have : CharP F 2 := burnsideI2BN_charP_of_card hp hf hcard
+  have : CharP F 2 := ASVolI.burnsideTA11_charP_of_card hp hf hcard
   have : Finite (spinGroup (quadMinus 4 F b c)) :=
     finite_spinGroup_of_ker _ (coe_ker_spinMatrix_quadMinus hirr)
   have hct := minusDatum_isCTGroupDatum 4 hirr hn
@@ -45,7 +47,7 @@ theorem uc22sp207_hasCentralLongest_Omega8m {X : Type} [Group X] {n : ℕ} (h : 
         exact SpinMinusClosed.pow_eq_one_of_mem_iSup
           (fun i h hh => by
             have := SpinMinusClosed.pow_eq_one_of_mem_minusTorus hirr i hh
-            rwa [SpinMinusClosed.card_shortField] at this)
+            rwa [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField] at this)
           (fun i j h hh h' hh' => hext.torus_commute i j h hh h' hh') hx) hz
   exact hSpin.quotient_center.of_mulEquiv ((spinQuotientCenterEquivQuadMinus hn hirr).trans e.symm)
 

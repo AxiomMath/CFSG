@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerG
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerB
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerD
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Adapters.StatedSmallProjOrders
 
 public noncomputable section
 
@@ -16,32 +19,12 @@ section Transport
 
 variable {G G' : Type*} [Group G] [Group G']
 
-theorem normal_subgroupOf_map (φ : G ≃* G') {R E : Subgroup G} (hRE : R ≤ E)
-    (h : (R.subgroupOf E).Normal) :
-    ((R.map φ.toMonoidHom).subgroupOf (E.map φ.toMonoidHom)).Normal := by
-  let ψ : E ≃* E.map φ.toMonoidHom := E.equivMapOfInjective φ.toMonoidHom φ.injective
-  have key : (R.subgroupOf E).map ψ.toMonoidHom =
-      (R.map φ.toMonoidHom).subgroupOf (E.map φ.toMonoidHom) := by
-    ext ⟨x, hx⟩
-    rw [mem_subgroupOf, mem_map]
-    constructor
-    · rintro ⟨⟨c, hc⟩, hcR, hceq⟩
-      exact ⟨c, hcR, congrArg Subtype.val hceq⟩
-    · rintro ⟨m, hm, rfl⟩
-      exact ⟨⟨m, hRE hm⟩, hm, rfl⟩
-  rw [← key]
-  exact h.map _ ψ.surjective
-
-theorem card_map_equiv (φ : G ≃* G') (E : Subgroup G) :
-    Nat.card (E.map φ.toMonoidHom) = Nat.card E :=
-  (Nat.card_congr (E.equivMapOfInjective φ.toMonoidHom φ.injective).toEquiv).symm
-
 theorem relIndex_map_equiv [Finite G] (φ : G ≃* G') {R E : Subgroup G} (hRE : R ≤ E) :
     (R.map φ.toMonoidHom).relIndex (E.map φ.toMonoidHom) = R.relIndex E := by
   have h1 := Subgroup.relIndex_mul_card (H := R) (K := E)
   have h2 := Subgroup.relIndex_mul_card (H := R.map φ.toMonoidHom) (K := E.map φ.toMonoidHom)
   rw [inf_of_le_left hRE] at h1
-  rw [inf_of_le_left (map_mono hRE), card_map_equiv, card_map_equiv] at h2
+  rw [inf_of_le_left (map_mono hRE), card_map_mulEquiv, card_map_mulEquiv] at h2
   have hpos : 0 < Nat.card R := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_right hpos (h2.trans h1.symm)
 
@@ -67,12 +50,6 @@ end Transport
 
 variable {K : Type} [Field K]
 
-theorem isQuasisimple_Lsub [Finite K] (h4 : 4 ≤ Nat.card K) : CFSG.IsQuasisimple (Lsub K) := by
-  have hL : Lsub K = ((proj 2 K).comp (diagSL K)).range := by
-    rw [Lsub, MonoidHom.range_comp]
-  rw [hL]
-  exact isQuasisimple_range_comp h4 (diagSL K) (ker_proj_comp_diagSL (K := K))
-
 theorem isQuasisimple_JI [Finite K] {a : K} (ha : a ≠ 0) (h4 : 4 ≤ Nat.card K) :
     CFSG.IsQuasisimple (JI ha) := by
   have hJ : JI ha = ((proj 2 K).comp (gI ha)).range := by
@@ -82,13 +59,13 @@ theorem isQuasisimple_JI [Finite K] {a : K} (ha : a ≠ 0) (h4 : 4 ≤ Nat.card 
 
 theorem card_Lsub [Finite K] (hodd : Odd (Nat.card K)) :
     Nat.card (Lsub K) = Nat.card K * (Nat.card K ^ 2 - 1) / 2 := by
-  rw [Nat.card_congr (LtoStated K).toEquiv, card_statedProj_statedSL_two_odd hodd]
+  rw [Nat.card_congr (LtoStated K).toEquiv, Open.StatedAPI.card_statedProj_statedSL_two_of_odd hodd]
 
 theorem card_JI [Finite K] (hodd : Odd (Nat.card K)) {a : K} (ha : a ≠ 0) :
     Nat.card (JI ha) = Nat.card K * (Nat.card K ^ 2 - 1) / 2 := by
   rw [← Nat.card_congr (JIEquiv ha).toEquiv,
     Nat.card_congr (projectiveSpecialLinearGroupEquivStatedProj 2 K).toEquiv,
-    card_statedProj_statedSL_two_odd hodd]
+    Open.StatedAPI.card_statedProj_statedSL_two_of_odd hodd]
 
 theorem ordL2_lt_of_two_mul {q n : ℕ} (hq : 3 ≤ q) (h : n * 2 = q ^ 2 * ((q ^ 2) ^ 2 - 1)) :
     q * (q ^ 2 - 1) / 2 < n := by
@@ -161,7 +138,7 @@ theorem layer_P {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [Finit
         y * α = α * y ∧ (∀ t ∈ layerOf (fixOf α), y t = t) ∧
           (orderOf y = 4 ∨ (Odd (orderOf y) ∧ y ≠ 1)) := by
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   have h5K : 5 ≤ Nat.card K := by omega
   have hq3 : 3 ≤ p ^ f := by omega
@@ -180,9 +157,9 @@ theorem layer_P {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [Finit
     intro E₀ φ hφ hE hEc hEe
     obtain ⟨hE', hEc'⟩ := simple_data_map φ hE hEc
     rw [hφ] at hE' hEc'
-    have hEe' : Even (Nat.card E) := by rw [← hφ, card_map_equiv]; exact hEe
+    have hEe' : Even (Nat.card E) := by rw [← hφ, card_map_mulEquiv]; exact hEe
     rw [relIndex_eq_card_of_simple hE' hEc' hEe' hRE hRn hR₁R hR₁n hR₁o hR2, ← hφ,
-      card_map_equiv]
+      card_map_mulEquiv]
   have hconj_y : ∀ (β α₀ y₀ : MulAut (StatedProj (StatedSp 2 K))), β ∈ I →
       (∀ x, β (α x) = α₀ (β x)) → y₀ ∈ I ⊔ zpowers (conjAut 2 K B) → y₀ * α₀ = α₀ * y₀ →
       (∀ t ∈ E.map β.toMonoidHom, y₀ t = t) →
@@ -193,7 +170,7 @@ theorem layer_P {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [Finit
     have hα' : β⁻¹ * α₀ * β = α := by
       rw [mul_assoc, ← hαβ, ← mul_assoc, inv_mul_cancel, one_mul]
     refine ⟨β⁻¹ * y₀ * β, ?_, ?_, ?_, ?_⟩
-    · exact mul_mem (mul_mem (inv_mem (mem_sup_left hβ)) hy₀) (mem_sup_left hβ)
+    · exact mul_mem (mul_mem (inv_mem (Subgroup.mem_sup_left hβ)) hy₀) (Subgroup.mem_sup_left hβ)
     · calc β⁻¹ * y₀ * β * α = β⁻¹ * (y₀ * α₀) * β := by
             rw [← hα']
             group
@@ -262,7 +239,7 @@ theorem layer_P {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [Finit
         have hR'n := normal_subgroupOf_map φ hRE hRn
         rw [hEmap] at hR'n
         have hgt := relIndex_gt_of_u1 hodd h5K hR'X hR'n (map_mono hR₁R)
-          (normal_subgroupOf_map φ hR₁R hR₁n) (by rw [card_map_equiv]; exact hR₁o)
+          (normal_subgroupOf_map φ hR₁R hR₁n) (by rw [card_map_mulEquiv]; exact hR₁o)
           (by
             rintro _ ⟨r, hr, rfl⟩
             obtain ⟨k, hk⟩ := hR2 r hr
@@ -277,7 +254,7 @@ theorem layer_P {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [Finit
           ext x
           simp
         have hr := hsimple (Lsub K) φ.symm hEL (isSimpleGroup_Lsub h4)
-          (exists_mul_ne_of_isQuasisimple (isQuasisimple_Lsub h4))
+          (GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple (isQuasisimple_Lsub h4))
           (even_card_of_mem w0_mem_Lsub orderOf_w0)
         rw [card_Lsub hodd, hK] at hr
         refine ⟨hr, ?_⟩
@@ -322,7 +299,7 @@ theorem layer_P {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [Finit
           rw [hcard] at hm
           exact ⟨m, by omega⟩
         have hr := hsimple _ 1 (by rw [← hEN]; exact Subgroup.map_id _ |>.trans rfl) hNs
-          (exists_mul_ne_of_isQuasisimple hNq) hNe
+          (GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple hNq) hNe
         have := ordL2_lt_of_two_mul hq3 hNc
         omega
       ·
@@ -353,13 +330,13 @@ theorem layer_P {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [Finit
           simp
         have hJmem : proj 2 K (gI ha J₁SL) ∈ JI ha := ⟨_, ⟨J₁SL, rfl⟩, rfl⟩
         have hr := hsimple (JI ha) β.symm hEJ (isSimpleGroup_JI ha h4)
-          (exists_mul_ne_of_isQuasisimple (isQuasisimple_JI ha h4))
+          (GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple (isQuasisimple_JI ha h4))
           (even_card_of_mem hJmem (orderOf_proj_J₁SL (gI ha) (ker_proj_comp_gI ha)))
         rw [card_JI hodd ha, hK] at hr
         refine ⟨hr, ?_⟩
         obtain ⟨y₀, hy₀I, hy₀α, hy₀E, hy₀o, hy₀1⟩ := exists_y_alphaI ha h2 h5K hna hs
         obtain ⟨y, hyI, hyα, hyE, hyo⟩ := hconj_y β (alphaI ha) y₀ hβI hcomm
-          (mem_sup_left hy₀I) hy₀α (by rw [hEmap]; exact hy₀E)
+          (Subgroup.mem_sup_left hy₀I) hy₀α (by rw [hEmap]; exact hy₀E)
         refine ⟨y, hyI, hyα, hyE, Or.inr ⟨by rw [hyo]; exact hy₀o, fun h1 => hy₀1 ?_⟩⟩
         rw [h1, orderOf_one] at hyo
         exact orderOf_eq_one_iff.mp hyo.symm
@@ -408,7 +385,7 @@ theorem layer_P {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [Finit
       rw [hcard] at hm
       exact ⟨m, by omega⟩
     have hr := hsimple _ 1 (by rw [← hEN]; exact Subgroup.map_id _ |>.trans rfl) hNs
-      (exists_mul_ne_of_isQuasisimple hNq) hNe
+      (GH74.GLS.Th2.HY.exists_not_commute_of_isQuasisimple hNq) hNe
     have hlt := ordL2_lt_field hk3 hNc
     rw [hKk, hr] at hidx
     exact absurd hidx (not_le.mpr hlt)

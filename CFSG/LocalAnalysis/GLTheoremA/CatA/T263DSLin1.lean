@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DSGen
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnLinDict
 public import CFSG.Assembly.GL83StatedBridge
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
 
 public section
 
@@ -136,11 +137,6 @@ end Families
 
 section Inner
 
-private theorem t263_charP_two {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card, hK])
-
 theorem t263_exists_psl2_of_linRk1 {T : Type} [Group T] (h : catalogIs T t263GLinRk1) :
     ∃ (m : ℕ) (E : Type) (_ : Field E) (_ : Finite E), Nat.card E = 2 ^ m ∧
       Nonempty (T ≃* StatedProj (StatedSL 2 E)) := by
@@ -181,7 +177,7 @@ theorem t263_lin1_inner (hLD : Y10GInnLin.LinLabelDict) {p : ℕ} {Ω : Type} [G
   have hcanon := hLD (PQuot p S) lab 2 m E le_rfl hE hlab ⟨e⟩
   obtain ⟨m₀, hiff⟩ := t263_recipe_rank_one hcanon
   obtain ⟨K, instF, instFin, hK, hs, hna, θ, φ, hφ, hind⟩ := (hiff _).1 hraw
-  have : CharP K 2 := t263_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
   obtain ⟨A, -, hA⟩ := hφ
   obtain ⟨r, hr⟩ := t263_matConj_inner h2 A φ hA
@@ -202,7 +198,7 @@ theorem t263_psl2_no_odd_comm_invol {T : Type} [Group T] (hT : catalogIs T t263G
     (hp2 : p ≠ 2) (s t : T) (hs : s ^ p = 1) (hs1 : s ≠ 1) (ht : orderOf t = 2) (hts : t * s = s * t) : False := by
   classical
   obtain ⟨m, E, hEf, hEfin, hE, ⟨e⟩⟩ := t263_exists_psl2_of_linRk1 hT
-  have : CharP E 2 := t263_charP_two hE
+  have : CharP E 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hE
   let e' : T ≃* PSL(2, E) :=
     e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 E).symm
   have hto : orderOf (e' t) = 2 := by rw [MulEquiv.orderOf_eq]; exact ht

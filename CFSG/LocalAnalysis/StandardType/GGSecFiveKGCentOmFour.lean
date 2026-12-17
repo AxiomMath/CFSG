@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRootCentKGOTwoOmPlusStep
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergTrialityModel
 
 import CFSG.LocalAnalysis.StandardType.GGRootCentralizerOmegaSpin
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -125,7 +126,7 @@ theorem mod_three_eq_zero_of_conj_xr {K : Type} [Field K] [CharP K 2] {c : Sp8 K
     rw [hp.iterate_mod_apply k, hstd'] at hm
     have h0 : toStdD 4 (fromStd (lv i j s t)) i₀ = 0 := by
       rw [hstd]
-      exact CFSG.LieType.Steinberg.SpinFrame.single_add_single_apply_of_ne hi hj _ _
+      exact single_add_single_apply_of_ne hi hj _ _
     obtain ⟨h1, h2⟩ :=
       polar_eq_zero_of_conj_fix hij hi hj hstd hij' hstd' (hcA _ hδ 1) (hfix _ hδ h0 1)
     rcases lv_apply_eq_boolSign i' j' m s' t' u hij' hm with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩

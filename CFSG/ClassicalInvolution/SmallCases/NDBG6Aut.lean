@@ -15,10 +15,6 @@ section Model
 
 variable {K : Type} [Field K]
 
-theorem card_conjSub {X : Type} [Group X] (g : X) (H : Subgroup X) :
-    Nat.card ↥(conjSub g H) = Nat.card ↥H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem map_rootSubgroup_eq_conjSub [Finite K] (α : MulAut ↥(adjointGroup .G2 K))
     (g : ↥(adjointGroup .G2 K)) (σ : K ≃+* K)
     (hα : ∀ h : ↥(adjointGroup .G2 K), (α h : ModGL .G2 K) =

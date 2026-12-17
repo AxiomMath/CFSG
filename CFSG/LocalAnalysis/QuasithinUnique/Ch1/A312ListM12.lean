@@ -6,7 +6,6 @@ public import CFSG.Blueprint.NativeSporadic
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermLat
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListM12Inputs
 public import Certificates.Certificate4079
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
@@ -20,14 +19,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import CFSG.Sporadic.J4Base
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
-public import Certificates.Certificate8026Base
 
 public section
 
@@ -36,9 +32,6 @@ namespace CFSG.QuasithinUnique.Vol2Native.A312L
 namespace M12Lat
 
 open Equiv PermLat
-
-theorem cert_check : cert.check RN.enc = true :=
-  Certificates.certificate4079
 
 theorem mGens_closure :
     Subgroup.closure {g | g ∈ cert.mGens} = CFSG.Blueprint.NativeSporadic.M12 := by
@@ -49,7 +42,7 @@ theorem mGens_closure :
 
 theorem a312For_M12_closure (hq : CFSG.IsQuasisimple ↥(Subgroup.closure {g | g ∈ cert.mGens})) :
     A312For ↥(Subgroup.closure {g | g ∈ cert.mGens}) := by
-  have hck := cert_check
+  have hck := Certificates.certificate4079
   have hU := cert.isSylowTwoOf_top (rawIsEnc 12) hck (k := 6) (m := 1485) (by decide) (by decide)
     (by omega)
   refine A312For.of_solvable_overgroups hq _ hU fun Y hUY hYtop => ?_

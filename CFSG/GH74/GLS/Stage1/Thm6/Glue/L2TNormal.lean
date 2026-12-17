@@ -2,6 +2,13 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Glue.L2TNormalAut
 public import CFSG.GH74.GLS.Stage1.Thm6.Glue.L2Main
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Semigroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.IVK.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,12 +20,6 @@ open Subgroup CFSG CFSG.GH74.GLS.Stage1.Thm6 CFSG.GH74.GLS.Stage1.Thm6.Sec12
 variable {G : Type} [Group G] [Finite G] {x : G} {Kb : Subgroup (CentralizerBar x)} [Kb.Normal]
   {F : Type} [Field F] [Finite F] {e : ↥Kb ≃* IVK.L2 F} {N : IVK.L2Notation e} {T : Subgroup G}
 
-theorem zpow_cases_of_sq {M : Type*} [Group M] {u : M} (hu : u * u = 1) (k : ℤ) :
-    u ^ k = 1 ∨ u ^ k = u := by
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left; rw [zpow_mul, zpow_two, hu, one_zpow]
-  · right; rw [zpow_add, zpow_mul, zpow_two, hu, one_zpow, one_mul, zpow_one]
-
 theorem x_central (h : SitFacts x Kb e N T) (hx : x * x = 1) (hx1 : x ≠ 1)
     (hQ : Qg x Kb T = Subgroup.zpowers x) : ∀ t ∈ T, t * x = x * t := by
   intro t ht
@@ -26,7 +27,7 @@ theorem x_central (h : SitFacts x Kb e N T) (hx : x * x = 1) (hx1 : x ≠ 1)
   have h1 : t * x * t⁻¹ ∈ Qg x Kb T := (Qg_normal x Kb h.T_le_C).2 t ht x hxQ
   rw [hQ] at h1
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 h1
-  rcases zpow_cases_of_sq hx k with h0 | h0
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hx k with h0 | h0
   · exfalso
     apply hx1
     have h2 : t * x * t⁻¹ = 1 := by rw [← hk, h0]
@@ -77,10 +78,10 @@ theorem cent_decomp_center (h : SitFacts x Kb e N T) (h14j : IVK.IVK_1_4j) {t : 
   have hEc : ∀ b ∈ E, ∀ a ∈ N.P, b * a = a * b := by
     intro b hb a ha
     have : b ∈ Subgroup.centralizer (N.P : Set (MulAut ↥Kb)) := by
-      rw [hcentN]; exact mem_sup_right hb
+      rw [hcentN]; exact Subgroup.mem_sup_right hb
     exact ((Subgroup.mem_centralizer_iff.1 this) a ha).symm
   have hcomm : ∀ a ∈ Z, ∀ b ∈ E, a * b = b * a := fun a ha b hb => (hEc b hb a (hZP ha)).symm
-  obtain ⟨z₁, hz₁, e₁, he₁, hte⟩ := (mem_sup_iff_of_comm hcomm).1 hcN
+  obtain ⟨z₁, hz₁, e₁, he₁, hte⟩ := (mem_sup_iff_mul_of_commute hcomm).1 hcN
   refine ⟨z₁, hZP hz₁, ?_, e₁, hEF he₁, M, hModd, ?_, hcomm z₁ hz₁ e₁ he₁, hte⟩
   · obtain ⟨z₀, hz₀, rfl⟩ := hz₁
     intro a ha
@@ -202,7 +203,7 @@ theorem ip_T_normal_split (h : SitFacts x Kb e N T) (hx : x * x = 1) (hx1 : x �
       obtain ⟨k, hk⟩ := hG t ht
       have : t = s ^ k * ((s ^ k)⁻¹ * t) := by group
       rw [this]
-      exact mul_mem (mem_sup_right (Subgroup.mem_zpowers_iff.2 ⟨k, rfl⟩)) (mem_sup_left hk)
+      exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_zpowers_iff.2 ⟨k, rfl⟩)) (Subgroup.mem_sup_left hk)
   ·
     rintro w hwF hw4
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hwF
@@ -239,7 +240,7 @@ theorem ip_T_normal_split (h : SitFacts x Kb e N T) (hx : x * x = 1) (hx1 : x �
           g ∈ Subgroup.zpowers x ⊔ Subgroup.zpowers z := by
         intro g hg hgz
         rcases hgz with h1 | h1
-        · exact mem_sup_left (hQmem g hg h1)
+        · exact Subgroup.mem_sup_left (hQmem g hg h1)
         · have hzC : z ∈ Cx x := ((mem_Kg x Kb).1 hz.z_mem_P.2).1
           have hzT : z ∈ T := hz.z_mem_P.1
           have h2 : phig x Kb (z⁻¹ * g) = 1 := by
@@ -247,7 +248,7 @@ theorem ip_T_normal_split (h : SitFacts x Kb e N T) (hx : x * x = 1) (hx1 : x �
           have h3 := hQmem _ (T.mul_mem (T.inv_mem hzT) hg) h2
           have : g = z * (z⁻¹ * g) := by group
           rw [this]
-          exact mul_mem (mem_sup_right (Subgroup.mem_zpowers z)) (mem_sup_left h3)
+          exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_zpowers z)) (Subgroup.mem_sup_left h3)
       apply hxz _ hcT
       rw [hcphi]
       rcases card_P_cases h h12c with h4 | h8
@@ -337,7 +338,7 @@ theorem ip_T_normal_split (h : SitFacts x Kb e N T) (hx : x * x = 1) (hx1 : x �
       have h8' : phig x Kb (s ^ k * s ^ k) = 1 := by
         rw [phig_mul x Kb hskC hskC, hwphi]; exact he₁2
       have h9 := hQmem _ (T.mul_mem hwT hwT) h8'
-      have h10 := zpowers_sq_one hx _ h9
+      have h10 := zpowers_sq_eq_one hx _ h9
       calc (s ^ k) ^ 4 = (s ^ k * s ^ k) * (s ^ k * s ^ k) := by group
         _ = 1 := h10
     have hu₀T : t * (s ^ k)⁻¹ ∈ T := T.mul_mem htT (T.inv_mem hwT)
@@ -345,7 +346,7 @@ theorem ip_T_normal_split (h : SitFacts x Kb e N T) (hx : x * x = 1) (hx1 : x �
       rw [phig_mul x Kb htC (inv_mem hskC), phig_inv x Kb hskC, hwphi, hte]; group
     have hu₀ : t * (s ^ k)⁻¹ ∈ Subgroup.zpowers x ⊔ Subgroup.zpowers z := by
       rcases hz₁z with h1' | h1'
-      · exact mem_sup_left (hQmem _ hu₀T (by rw [hu₀phi, h1']))
+      · exact Subgroup.mem_sup_left (hQmem _ hu₀T (by rw [hu₀phi, h1']))
       · have hzT : z ∈ T := hz.z_mem_P.1
         have h2' : phig x Kb (z⁻¹ * (t * (s ^ k)⁻¹)) = 1 := by
           rw [phig_mul x Kb (inv_mem hzC) (mul_mem htC (inv_mem hskC)), phig_inv x Kb hzC, hu₀phi,
@@ -353,7 +354,7 @@ theorem ip_T_normal_split (h : SitFacts x Kb e N T) (hx : x * x = 1) (hx1 : x �
         have h3' := hQmem _ (T.mul_mem (T.inv_mem hzT) hu₀T) h2'
         have : t * (s ^ k)⁻¹ = z * (z⁻¹ * (t * (s ^ k)⁻¹)) := by group
         rw [this]
-        exact mul_mem (mem_sup_right (Subgroup.mem_zpowers z)) (mem_sup_left h3')
+        exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_zpowers z)) (Subgroup.mem_sup_left h3')
     exact ⟨t * (s ^ k)⁻¹, hu₀, s ^ k, hwF, hw4, by group⟩
 
 theorem ip_T_normal_twisted (h : SitFacts x Kb e N T) (hrk : Rank2Le (Cx x) 3) (hx : x * x = 1)
@@ -385,8 +386,8 @@ theorem ip_T_normal_twisted (h : SitFacts x Kb e N T) (hrk : Rank2Le (Cx x) 3) (
     exact hno n hn hnd
   have hVP : imgSub x Kb E hEC ≤ N.P := himg ▸ imgSub_mono hEC (Rd_le_C h) hERd
   have hV'P : imgSub x Kb E' hE'C ≤ N.P := himg ▸ imgSub_mono hE'C (Rd_le_C h) hE'Rd
-  have h4 := isFourSubgroup_of_isEA hEA hcardE
-  have h4' := isFourSubgroup_of_isEA hEA' hcardE'
+  have h4 := A7.isFourSubgroup_of_isEA hEA hcardE
+  have h4' := A7.isFourSubgroup_of_isEA hEA' hcardE'
   have hg : ∃ g ∈ T, (imgSub x Kb E hEC).map (MulAut.conj (phig x Kb g)).toMonoidHom =
       imgSub x Kb E' hE'C := by
     rcases fuse_twisted h.hF h12a h12d h13fa hd₀ hd₀P hr hVP hV'P h4 h4' with
@@ -515,7 +516,7 @@ theorem ip_T_normal_L2 (h : SitFacts x Kb e N T) (hrk : Rank2Le (Cx x) 3) (hx : 
         omega
       have hsmx : (n₀⁻¹ * b) ^ (2 ^ m) = x := by
         obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hsm
-        rcases zpow_cases_of_sq hx k with h0 | h0
+        rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hx k with h0 | h0
         · exact absurd (by rw [← hk, h0]) hsm1
         · rw [← hk, h0]
       exact ip_T_normal_split h hx hx1 hQ h12a h12c h12d h12f h14j hz hs₀T (by rw [hs₀τ]; exact hr)
@@ -523,13 +524,6 @@ theorem ip_T_normal_L2 (h : SitFacts x Kb e N T) (hrk : Rank2Le (Cx x) 3) (hx : 
   · left
     push Not at hcase
     exact ip_T_normal_twisted h hrk hx hx1 hQ h12a h12c h12d h13fa hbT hd₀ hr hdr.symm hcase
-
-theorem sq_eq_one_of_orderOf_two {M : Type*} [Group M] {u : M} (hu : orderOf u = 2) :
-    u * u = 1 ∧ u ≠ 1 := by
-  refine ⟨?_, fun h => ?_⟩
-  · rw [← pow_two]; exact orderOf_dvd_iff_pow_eq_one.1 (by rw [hu])
-  · rw [h, orderOf_one] at hu
-    omega
 
 theorem ipTNormalLeaf_of_ivk (hIVK : IVKL2Facts) (x : G) (Kb : Subgroup (CentralizerBar x)) :
     IPTNormalLeaf x Kb := by

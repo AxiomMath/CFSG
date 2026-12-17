@@ -34,12 +34,6 @@ theorem y7c_B_kgroup (c : Ctx7 G L) (hb : B7Std c) :
     CFSG.GH74.GLS.isKGroupNative_of_kProper hb.hH.hS.std.kProper (y7c_X_ne_top c hb)
   exact CFSG.SectionRank.IsKGroupCat.quotient hX ((M3 c.s).subgroupOf (y7cX c.s))
 
-theorem y7c_B_t_sq (c : Ctx7 G L) (hb : B7Std c) : y7cTC c hb ^ 2 = 1 := by
-  rw [y7cTC, ← map_pow,
-    show (⟨c.s.t, y7c_t_mem_X c hb⟩ : ↥(y7cX c.s)) ^ 2 = 1 from
-      Subtype.ext (by simpa using y7c_t_sq c.s),
-    map_one]
-
 theorem y7c_B_t_ne (c : Ctx7 G L) (hb : B7Std c) : y7cTC c hb ≠ 1 := by
   intro h
   have htM : c.s.t ∈ M3 c.s :=
@@ -54,13 +48,6 @@ theorem y7c_B_t_ne (c : Ctx7 G L) (hb : B7Std c) : y7cTC c hb ≠ 1 := by
     rw [← y54_H_inf_M3 c.toCtx5 hb.hH]
     exact Subgroup.mem_inf.mpr ⟨htH, htM⟩
   exact hb.hH.h31.2.2.1 1 (by simpa using y54_F_le_L c.s htF)
-
-theorem y7c_NLF_eq_JF {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
-    normIn L s.fr.F = JF s := by
-  have h := hH.hLF.fact18.2.2.2.2.2.2.1.1
-  rw [f3_zL_eq_bot hH, sup_bot_eq] at h
-  show normIn L s.fr.F = ⁅normIn L s.fr.F, normIn L s.fr.F⁆
-  exact h
 
 theorem y7c_F_le_JF {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     s.fr.F ≤ JF s := by

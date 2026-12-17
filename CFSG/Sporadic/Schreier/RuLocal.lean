@@ -2,6 +2,10 @@ module
 
 public import CFSG.Sporadic.Schreier.RuLocalSub
 public import CFSG.Sporadic.Schreier.RuBlocks
+import CFSG.Mathlib.Data.Set.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.SporSch.Ru.O2256P
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public noncomputable section
 
@@ -47,7 +51,7 @@ theorem ruNPi_val {g : ℕ} (hg : g < 2) (i : Fin 7) :
 theorem ruC_gen_block
     {g : ℕ} (hg : g < 2) (i : Fin 6) :
     [ruC0, ruC1].getD g 1 • ruCBlock i = ruCBlock (ruCPi g i) := by
-  have himg := (ruCBlock_pointList i.2).img (rep_pair_getD rep_ruC0 rep_ruC1 g hg)
+  have himg := (ruCBlock_pointList i.2).img (EvenSporadicStandard.Induction.TMemFi22Cert.rep_getD_two rep_ruC0 rep_ruC1 g hg)
   rw [ruCBlock, ← himg.2, ruBlocks_check.1 i i.2 g hg, ruCBlock, ruCPi_val hg]
 
 theorem ruN_gen_block
@@ -222,19 +226,15 @@ theorem ruK_le_ker :
     rw [ruNBlock, ← himg.2, ruBlocks_check.2.2.2.1 i i.2 j hj8]
   exact hgoal
 
-theorem card_subgroupOf_of_le {G : Type*} [Group G] {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 theorem ruCBlockHom_ker :
     ruCBlockHom.ker = ruJ.subgroupOf ruC := by
   symm
   apply Subgroup.eq_of_le_of_card_ge ruJ_le_ker
-  have h1 := card_ker_mul_card_range ruCBlockHom
+  have h1 := Subgroup.card_ker_mul_card_range ruCBlockHom
   rw [card_ruCBlockHom_range, card_ruC] at h1
   have h2 : Nat.card ruCBlockHom.ker = 2048 :=
     Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 120) (h1.trans (by norm_num))
-  rw [h2, card_subgroupOf_of_le ruJ_leC, card_ruJ]
+  rw [h2, natCard_subgroupOf ruJ_leC, card_ruJ]
 
 instance :
 
@@ -244,11 +244,11 @@ theorem ruNBlockHom_ker :
     ruNBlockHom.ker = ruK.subgroupOf ruN := by
   symm
   apply Subgroup.eq_of_le_of_card_ge ruK_le_ker
-  have h1 := card_ker_mul_card_range ruNBlockHom
+  have h1 := Subgroup.card_ker_mul_card_range ruNBlockHom
   rw [card_ruNBlockHom_range, card_ruN] at h1
   have h2 : Nat.card ruNBlockHom.ker = 2048 :=
     Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 168) (h1.trans (by norm_num))
-  rw [h2, card_subgroupOf_of_le ruK_leN, card_ruK]
+  rw [h2, natCard_subgroupOf ruK_leN, card_ruK]
 
 theorem ruJ_normal :
     (ruJ.subgroupOf ruC).Normal := by
@@ -267,14 +267,14 @@ instance :
 theorem factorization_ruP :
     (Nat.card ruP).factorization 2 = 14 := by
   rw [card_ruP, show (145926144000 : ℕ) = 2 ^ 14 * 8906625 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.factorization_pow_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬2 ∣ 8906625)]
 
 @[expose] def ruSylow :
     Sylow 2 ruP :=
   Sylow.ofCard (ruS.subgroupOf ruP) (by
-    rw [card_subgroupOf_of_le ruS_le, card_ruS, factorization_ruP]
+    rw [natCard_subgroupOf ruS_le, card_ruS, factorization_ruP]
     norm_num)
 
 theorem ruSylow_coe :
@@ -350,7 +350,7 @@ theorem AT_Ru_local_actions_and_normal_cores :
   have hCsizes : ((List.range 4).map fun k => (ptSet 4060 (ruCOrbit k)).ncard) =
       [1920, 2048, 80, 12] := by
     have e : ∀ k < 4, (ptSet 4060 (ruCOrbit k)).ncard = (ruCOrbit k).size := fun k hk =>
-      ncard_ptSet (ptPosOK_spec (ruOrbits_check.2.2.2.2.1 k hk)).1
+      ncard_ptSet (ptPosOK_spec (CertificateChecks.KernelSporSch.RuOr.facts.2.2.2.2.1 k hk)).1
     rw [show List.range 4 = [0, 1, 2, 3] from rfl]
     simp only [List.map_cons, List.map_nil, e 0 (by norm_num), e 1 (by norm_num),
       e 2 (by norm_num), e 3 (by norm_num)]
@@ -359,7 +359,7 @@ theorem AT_Ru_local_actions_and_normal_cores :
   have hNsizes : ((List.range 3).map fun k => (ptSet 4060 (ruNOrbit k)).ncard) =
       [3584, 448, 28] := by
     have e : ∀ k < 3, (ptSet 4060 (ruNOrbit k)).ncard = (ruNOrbit k).size := fun k hk =>
-      ncard_ptSet (ptPosOK_spec (ruOrbits_check.2.2.2.2.2.1 k hk)).1
+      ncard_ptSet (ptPosOK_spec (CertificateChecks.KernelSporSch.RuOr.facts.2.2.2.2.2.1 k hk)).1
     rw [show List.range 3 = [0, 1, 2] from rfl]
     simp only [List.map_cons, List.map_nil, e 0 (by norm_num), e 1 (by norm_num),
       e 2 (by norm_num)]
@@ -371,8 +371,8 @@ theorem AT_Ru_local_actions_and_normal_cores :
     ⟨ruChainJ_valid, hJ⟩, ⟨ruChainK_valid, hK⟩, ⟨ruChainR_valid, hR⟩,
     ⟨ruChainCQuotient80_valid, ruChainCQuotient80_original⟩, card_ruP, card_ruC, card_ruN,
     card_ruS, card_ruJ, card_ruK, card_ruR, ruP_eq_sup.symm,
-    fun x => ?_, hCsizes, fun x => ?_, hNsizes, ruOrbits_check.2.2.1, ruC_le_stabF,
-    ruResF_injective, ruOrbits_check.2.2.2.1, ruC_le_stabY, card_ruResY_range, ruResY_ker,
+    fun x => ?_, hCsizes, fun x => ?_, hNsizes, CertificateChecks.KernelSporSch.RuOr.facts.2.2.1, ruC_le_stabF,
+    ruResF_injective, CertificateChecks.KernelSporSch.RuOr.facts.2.2.2.1, ruC_le_stabY, card_ruResY_range, ruResY_ker,
     orderOf_ruZ, ruZ_central, ruCBlockHom_spec, card_ruCBlockHom_range, ruCBlockHom_ker,
     ruNBlockHom_spec, card_ruNBlockHom_range, ruNBlockHom_ker, ruJ_leC, ruK_leN, ruJ_normal,
     ruK_normal, le_inf ruS_leC ruS_leN, ⟨ruSylow, rfl⟩, ruJ_leS, ruK_leS, ruR_leS,

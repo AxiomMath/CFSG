@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSixCoords
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -187,7 +190,7 @@ theorem eq_one_of_mem_T_of_mem_B (hc : Sec3 A R T g) {z : G} (hzT : z ∈ T)
     exact hc.sylowT.le hzT)
 
 theorem mem_normalizer_T (x : ↥A) (hx : NormV6 (np.ψA x)) : (x : G) ∈ normalizer (T : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro t ht
   have htA := np.le_A ht
   have h1 : np.ψA (x * ⟨t, htA⟩ * x⁻¹) ∈ rootV 6 := by
@@ -197,7 +200,7 @@ theorem mem_normalizer_T (x : ↥A) (hx : NormV6 (np.ψA x)) : (x : G) ∈ norma
 
 theorem mem_normalizer_R (x : ↥(rightConjugate A g)) (hx : NormV6 (np.ψB x)) :
     (x : G) ∈ normalizer (R : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro r hr
   have hrB := np.le_B hr
   have h1 : np.ψB (x * ⟨r, hrB⟩ * x⁻¹) ∈ rootV 6 := by
@@ -534,11 +537,11 @@ theorem normalizer_le_inf :
     group
   have hoddN : Odd (Nat.card N) := by
     rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
-    have hKt := tightlyEmbedded_centralizer_of_standard hc.hyp.standard
+    have hKt := standardComponentIsStandard.tightlyEmbedded_centralizer hc.hyp.standard
     have h := hKt.2 g (by rw [normalizer_centralizer_eq hc.hyp.standard]; exact hc.not_mem)
     rwa [← centralizer_rightConjugate] at h
   have hle := np.le_of_odd_normal hc hNK hNn hoddN
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro m hm
   exact Subgroup.mem_inf.mpr ⟨(mem_normalizer_iff.mp hxK m).mp hm.1, hle ⟨m, hm, rfl⟩⟩
 

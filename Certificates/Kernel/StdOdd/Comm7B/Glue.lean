@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.StdOdd.Comm7B.Checks
 public import Certificates.Kernel.StdOdd.Comm7B.Sound
 public import CFSG.Monster.Existence.StdOdd.Cert.Cent7B
+import CFSG.Shared.LieType.Chevalley.C2E6NativeF4Building
 
 public section
 

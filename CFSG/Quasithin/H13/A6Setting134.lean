@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6Model
 public import CFSG.Quasithin.H13.StatementsFSU
 public import CFSG.Quasithin.Background.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -100,7 +101,7 @@ theorem conj_zV (g : ↥(Subgroup.normalizer (V : Set G))) :
     (g : G) * S.zV * (g : G)⁻¹ = S.zV :=
   (S.conj_eq_iff g ⟨S.zV, S.zV_mem_V⟩).2 (by
     rw [S.psi_zV]
-    exact Subtype.ext (by rw [G6.coreAct_coe]; exact permAct_allOnes _))
+    exact Subtype.ext (by rw [G6.coreAct_coe]; exact U3.GC137.permAct_allOnes_eq _))
 
 theorem mem_centralizer_L_iff (v : ↥V) :
     (v : G) ∈ Subgroup.centralizer (L : Set G) ↔ v = 1 ∨ v = ⟨S.zV, S.zV_mem_V⟩ := by
@@ -114,7 +115,7 @@ theorem mem_centralizer_L_iff (v : ↥V) :
         rw [Subgroup.mem_centralizer_iff.mp hv (g : G) hgL, mul_inv_cancel_right]
       have := congrArg Subtype.val ((S.conj_eq_iff g v).1 hc)
       rwa [G6.coreAct_coe] at this
-    obtain ⟨c1, c2, c3, c4⟩ := three_cycles_mem
+    obtain ⟨c1, c2, c3, c4⟩ := gens_mem
     rcases fixed_three_cycles _ (hfix _ c1) (hfix _ c2) (hfix _ c3) (hfix _ c4) with h | h
     · left
       apply S.frame.ψ.injective

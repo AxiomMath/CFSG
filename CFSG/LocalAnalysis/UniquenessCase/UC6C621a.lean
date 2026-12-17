@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S29
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -45,7 +47,7 @@ theorem exists_inverting_of_surjective {L M₀ : Type*} [Group L] [Finite L] [Gr
   have hcardL : Nat.card ψ.ker * Nat.card M₀ = Nat.card L :=
     Subgroup.card_ker_mul_card_of_surjective hψ
   have hv : (Nat.card L).factorization p = (Nat.card M₀).factorization p := by
-    rw [← hcardL, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    rw [← hcardL, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, zero_add]
   have hψEsyl : IsSylowOf p (E.map ψ) ⊤ := by
     apply isSylowOf_of_card le_top
@@ -104,7 +106,7 @@ theorem exists_inverting_of_surjective {L M₀ : Type*} [Group L] [Finite L] [Gr
     have : x * e * x⁻¹ = c⁻¹ * (x' * e * x'⁻¹) * c := by rw [hxdef]; group
     rw [this]
     exact h2
-  refine ⟨x, mem_normalizer_of_forward_uc6 hxE, ?_⟩
+  refine ⟨x, mem_normalizer_of_forall hxE, ?_⟩
   intro e he
   have hxx : x * x * e * (x * x)⁻¹ ∈ E := by
     have h1 := hxE e he

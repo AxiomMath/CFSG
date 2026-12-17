@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.Numerics
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -24,21 +25,9 @@ theorem two_le_dParam {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : 2 ≤ dParam p 
     exact hp.not_dvd_one ((ZMod.natCast_eq_zero_iff 1 p).mp h4)
   omega
 
-theorem odd_prime_cases {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    p = 3 ∨ p = 5 ∨ p = 7 ∨ 11 ≤ p := by
-  have hpge : 3 ≤ p := by
-    have h2 : 2 ≤ p := hp.two_le
-    omega
-  rcases lt_or_ge p 11 with hlt | hge
-  · have hp3 : p = 3 ∨ p = 5 ∨ p = 7 := by
-      interval_cases p <;> try omega
-      all_goals norm_num at hp
-    tauto
-  · exact Or.inr (Or.inr (Or.inr hge))
-
 theorem sixteen_le_pow_mul_dParam {p N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hN : 0 < N)
     (hN3 : p = 3 → 2 ≤ N) : 16 ≤ p ^ N * dParam p := by
-  rcases odd_prime_cases hp hp2 with h | h | h | h11
+  rcases prime_cases_B hp hp2 with h | h | h | h11
   · subst h
     have h2 : 2 ≤ N := hN3 rfl
     rw [dParam_eq_of_small.1]

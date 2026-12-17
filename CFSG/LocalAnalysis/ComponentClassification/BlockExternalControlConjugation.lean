@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BlockFactorContainment
 public import CFSG.LocalAnalysis.ComponentClassification.OrbitBlockConjugation
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,7 +21,7 @@ theorem fusion {G : Type*} [Group G] (component : Subgroup G) (actor member : G)
   refine ⟨(orderOf_injective (MulAut.conj actor).toMonoidHom (MulAut.conj actor).injective member).trans horder,
     UniversalOrbitBlock.conjugate factor actor, (OrbitBlockConjugation.block component factor actor).mpr hfactor, ?_⟩
   have hmap := Subgroup.mem_map_of_mem (MulAut.conj actor).toMonoidHom hcentralizes
-  rw [UniversalComponentBlock.subgroup_centralizer_map] at hmap
+  rw [map_centralizer_of_equiv] at hmap
   exact hmap
 
 theorem control {G : Type*} [Group G] (component : Subgroup G) (actor : G)

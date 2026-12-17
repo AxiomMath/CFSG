@@ -25,9 +25,6 @@ structure D8Rel (z g x : G) : Prop where
 
 namespace D8Rel
 
-theorem z_mem (z g : G) : z ∈ closure ({z, g} : Set G) :=
-  subset_closure (Set.mem_insert z _)
-
 theorem g_mem (z g : G) : g ∈ closure ({z, g} : Set G) :=
   subset_closure (Set.mem_insert_of_mem z (Set.mem_singleton g))
 

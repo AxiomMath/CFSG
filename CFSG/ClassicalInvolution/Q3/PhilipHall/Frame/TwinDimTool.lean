@@ -20,11 +20,6 @@ section Tool
 
 variable {X : Type} [Group X] [Finite X] {Λ : Set (Subgroup X)}
 
-theorem orth_ne_g2d4 {d : ℕ} {ε : Bool} {tag : CFSG.Assembly.LowTwoRank.StatedLieTag} {k : ℕ}
-    (h : IsOrthTag d ε tag k) : tag ≠ .G2 ∧ tag ≠ .trialityD4 := by
-  rcases h with ⟨-, rfl, -⟩ | ⟨-, -, rfl, -⟩ | ⟨-, -, rfl, -⟩ | ⟨-, -, rfl, -⟩ | ⟨-, -, -, rfl, -⟩ |
-    ⟨-, -, -, rfl, -⟩ <;> exact ⟨by decide, by decide⟩
-
 theorem exists_model (hΛ : Q3T7M.HM Λ) (hgen : omegaGen Λ = ⊤) (D : OmegaLieU 3 1 Λ)
     (hc : D.card = 1) (i : Fin D.card) {tag : CFSG.Assembly.LowTwoRank.StatedLieTag} {k : ℕ}
     (hcis : CompIs 3 1 (D.kind i) tag k) :
@@ -58,7 +53,7 @@ theorem dimOfTwinFrame (hΛ : Q3T7M.HM Λ) (hgen : omegaGen Λ = ⊤) (D : Omega
     (hdisc : ¬ DConnected Λ) {A A' B : Subgroup X} {z u₁ u₂ τ ε₀ : X}
     (h : TwinFrame Λ A A' B z u₁ u₂ τ ε₀) : d = 6 ∧ ε = false := by
   obtain ⟨e, ⟨M⟩⟩ := exists_model hΛ hgen D hc i hcis
-  have := Q3T8.Asc77.twinFrame_tag_of_model Q3T8.Asc77.twinSquareFact3_proved hΛ M hdisc h
+  have := Q3T8.Asc77.twinFrame_tag_of_model CFSG.ClassicalInvolution.Q3.Q3T7S23.twinSquareFact3_rows hΛ M hdisc h
   rcases this with ⟨-, -, h3⟩ | ⟨rfl, rfl, -⟩
   · norm_num at h3
   · rcases hort with ⟨-, h, -⟩ | ⟨-, -, h, -⟩ | ⟨h6, hε, -, -⟩ | ⟨-, -, h, -⟩ | ⟨-, -, -, h, -⟩ |

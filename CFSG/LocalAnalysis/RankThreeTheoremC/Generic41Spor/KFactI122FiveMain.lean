@@ -8,9 +8,11 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerLie
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerD4
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2FamSpor
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.P1ThreeSporOrders
-public import CFSG.Open.MonsterY443Finiteness
 public import CFSG.RankThree.PartOne.S11d.PlaneCases
 public import CFSG.RankThree.PartOne.TCB.Final
+import CFSG.Mathlib.GroupTheory.Sylow
+public import CFSG.Milestones.FAM_M_finiteness
+public import CFSG.Milestones.FAM_M_simplicity
 
 public section
 
@@ -20,19 +22,6 @@ open CFSG.Open CFSG.RankThree.PartOne
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 open CFSG.AGLEmbedding.TwoGenInner (PGoodOut pGoodOut_of_catalogGroup d4PGood)
 open CFSG.HardMathSupport.Solomon.Coordinator (sporOrd)
-
-theorem exists_conj_mem_sylow {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    (Q : Sylow p X) {S : Subgroup X} (hS : IsPGroup p S) :
-    ∃ g : X, ∀ s ∈ S, g * s * g⁻¹ ∈ (Q : Subgroup X) := by
-  obtain ⟨Q', hSQ'⟩ := hS.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X Q' Q
-  refine ⟨g, fun s hs => ?_⟩
-  have hgQ : ((g • Q' : Sylow p X) : Subgroup X) =
-      (Q' : Subgroup X).map (MulAut.conj g).toMonoidHom := by
-    rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
-    rfl
-  rw [← hg, hgQ]
-  exact ⟨s, hSQ' hs, rfl⟩
 
 theorem sporOrd_five_dvd (s : TauCeti.SporadicName) (h : 5 ^ 5 ∣ sporOrd s) :
     5 ^ 6 ∣ sporOrd s := by
@@ -71,7 +60,7 @@ theorem kFactI122Five_of_inputs (hR1 : Sylow5OmegaLie) (hR2 : FiveDiagSylow) :
   have hconj : ∀ S : Subgroup K, IsPGroup 5 S →
       ∃ g : X, ∀ s ∈ S, g * (s : X) * g⁻¹ ∈ (Q : Subgroup X) := by
     intro S hS
-    obtain ⟨g, hg⟩ := exists_conj_mem_sylow Q (hS.map K.subtype)
+    obtain ⟨g, hg⟩ := exists_conj_le Q (hS.map K.subtype)
     exact ⟨g, fun s hs => hg _ ⟨s, hs, rfl⟩⟩
   have hSle : ∀ S : Sylow 5 K, Nat.card (S : Subgroup K) ≤ 5 ^ 5 := by
     intro S
@@ -179,9 +168,9 @@ theorem kFactI122Five_of_inputs (hR1 : Sylow5OmegaLie) (hR2 : FiveDiagSylow) :
         simpa using congrArg (fun k : (S : Subgroup K) => ((k : K) : X)) this
       · have hcard : Nat.card K = sporOrd s :=
           (Nat.card_congr e.toEquiv).trans
-            (CFSG.AGLEmbedding.card_carrier_eq_sporOrd CFSG.Open.Thm.monster_y443_derived_card s)
+            (CFSG.AGLEmbedding.card_carrier_eq_sporOrd CFSG.Milestones.fam_m_finiteness s)
         exact hnd6 (hcard ▸ sporOrd_five_dvd s (hcard ▸ hd5))
-    · obtain ⟨q, hqQ, hqK⟩ := IsConcreteLE.not_le_iff_exists.1 hQK
+    · obtain ⟨q, hqQ, hqK⟩ := not_le_iff_exists_mem_notMem.1 hQK
       have hq5 : ∃ k : ℕ, q ^ (5 ^ k) = 1 := by
         obtain ⟨k, hk⟩ := Q.isPGroup ⟨q, hqQ⟩
         exact ⟨k, by simpa using congrArg Subtype.val hk⟩

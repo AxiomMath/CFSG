@@ -42,8 +42,4 @@ theorem toVecD_xorBits (vs : Array ℕ) (m : ℕ) :
       if m.testBit i then toVecD 22 vs[i]! else 0 := by
   rw [xorBits, foldl_xor_toVecD, toVecD_zero, zero_add]
 
-theorem co2Vec_eq_toVecD
-    {i : ℕ} (hi : i < 2300) : co2Vec i = toVecD 22 co2PackedVecs[i]! :=
-  co2Vec_eq hi
-
 end CFSG.Sporadic.Co2Schreier

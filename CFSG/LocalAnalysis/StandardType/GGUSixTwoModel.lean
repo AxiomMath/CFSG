@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGUSixTwoLayer
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallUnitDvd63Model
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUCoverOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -93,7 +94,7 @@ theorem exists_diagModel_frame_odd
         rw [MonoidHom.mem_ker, map_mul, map_inv, hφ, ← hs', mul_inv_cancel]
       have hx : x = (x * (φ s)⁻¹) * φ s := by group
       have hy : y = (y * (φ s')⁻¹) * φ s' := by group
-      rw [hx, hy, comm_mul_central hz hz']
+      rw [hx, hy, commutator_central_mul hz hz']
       exact ⟨⁅s, s'⁆, by rw [map_commutatorElement]⟩
     have htop : (⁅(⊤ : Subgroup Lb), (⊤ : Subgroup Lb)⁆ : Subgroup Lb) = ⊤ := hperf
     rw [htop] at hcomm

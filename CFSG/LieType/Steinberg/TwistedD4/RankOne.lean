@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.TwistedD4.Local
 public import CFSG.LieType.Steinberg.TwistedE6.RankOne
 public import CFSG.LieType.Chevalley.TwistPerfect
+import CFSG.Shared.LieType.Chevalley.TwistUnipotent
 
 public noncomputable section
 
@@ -46,7 +47,7 @@ theorem restrictHom_w
     ((restrictHom (rootOperatorFamily d4) hk ((ℛ).w t) : Matrix.SpecialLinearGroup (Fin 2) K) :
       Matrix (Fin 2) (Fin 2) K) = !![0, t; -t⁻¹, 0] := by
   rw [RankOneRels.w_def, map_mul, map_mul, restrictHom_x, restrictHom_y]
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower]
+  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
   ext p q
   fin_cases p <;> fin_cases q <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, mul_inv_cancel₀ ht, inv_mul_cancel₀ ht]
@@ -90,7 +91,7 @@ theorem eq_zero_of_conj_xPar
     restrictHom_lower hk] at e'
   have h00 := congrArg (fun s : Matrix.SpecialLinearGroup (Fin 2) K =>
     (s : Matrix (Fin 2) (Fin 2) K) 0 0) e'
-  simpa [Matrix.SpecialLinearGroup.coe_inv, coe_sl2Upper, coe_sl2Lower, Matrix.mul_apply,
+  simpa [Matrix.SpecialLinearGroup.coe_inv, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_apply,
     Fin.sum_univ_two, Matrix.adjugate_fin_two] using h00
 
 end Restrict
@@ -162,14 +163,14 @@ theorem restrictHom_mem_slFixed
     · have e : (⟨_, xPar_single_mem_rankOne' (nd 2) (Or.inl rfl) c⟩ : 𝕃 (nd 2)) =
           ⟨𝕩 (Pi.single (nd 2) 1) c, xPar_single_mem_rankOne (F := rootOperatorFamily d4) _ c⟩ :=
         Subtype.ext (by simp only [one_smul])
-      rw [e, restrictHom_upper cartan_two_zero, coe_sl2Upper]
+      rw [e, restrictHom_upper cartan_two_zero, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
       intro p q
       fin_cases p <;> fin_cases q <;> simp [hc]
     · have e : (⟨_, xPar_single_mem_rankOne' (nd 2) (Or.inr rfl) c⟩ : 𝕃 (nd 2)) =
           ⟨𝕩 (-Pi.single (nd 2) 1) c,
             xPar_neg_single_mem_rankOne (F := rootOperatorFamily d4) _ c⟩ :=
         Subtype.ext (by simp only [neg_one_smul])
-      rw [e, restrictHom_lower cartan_two_zero, coe_sl2Lower]
+      rw [e, restrictHom_lower cartan_two_zero, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
       intro p q
       fin_cases p <;> fin_cases q <;> simp [hc]
   have hle : rankOne (twistedRootGroup σ) (ng 0) ≤ Q.comap (twistedGroup σ).subtype := by
@@ -258,7 +259,7 @@ theorem bruhat_long
     refine eq_of_restrictHom_eq hg2 (mul_mem (hh2 _) (xPar_single_two_mem _)) ?_
     rw [← hM, restrictHom_mul_val (hh2 _) (xPar_single_two_mem _),
       Matrix.SpecialLinearGroup.coe_mul, restrictHom_torusElement cartan_two_zero,
-      restrictHom_upper cartan_two_zero, coe_sl2Upper]
+      restrictHom_upper cartan_two_zero, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
     exact TwistedE6.sl_eq_of_lower_eq_zero' M h0 h00
   · right
     have hγ : -(M : Matrix (Fin 2) (Fin 2) K) 1 0 ≠ 0 := neg_ne_zero.2 h0
@@ -278,8 +279,8 @@ theorem bruhat_long
       restrictHom_mul_val (xPar_single_two_mem _) hn2, Matrix.SpecialLinearGroup.coe_mul,
       Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
       restrictHom_torusElement cartan_two_zero, restrictHom_upper cartan_two_zero,
-      restrictHom_upper cartan_two_zero, restrictHom_weylElement cartan_two_zero, coe_sl2Upper,
-      coe_sl2Upper]
+      restrictHom_upper cartan_two_zero, restrictHom_weylElement cartan_two_zero, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe,
+      HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
     exact TwistedE6.sl_eq_of_lower_ne_zero' M h0
 
 theorem eq_one_of_mem_normalizer_long
@@ -328,7 +329,7 @@ theorem slLongE_upper
   have e : Matrix.SpecialLinearGroup.map (fixedField σ).subtype (sl2Upper c) = sl2Upper (c : K) :=
     Subtype.ext (by
       ext p q
-      fin_cases p <;> fin_cases q <;> simp [coe_sl2Upper])
+      fin_cases p <;> fin_cases q <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe])
   simp only [slLongE, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, e,
     restrictEquiv_symm_upper, Subgroup.coe_subtype, rankOneRels_x]
   exact (xPar_simple _ _).symm
@@ -339,7 +340,7 @@ theorem slLongE_lower
   have e : Matrix.SpecialLinearGroup.map (fixedField σ).subtype (sl2Lower c) = sl2Lower (c : K) :=
     Subtype.ext (by
       ext p q
-      fin_cases p <;> fin_cases q <;> simp [coe_sl2Lower])
+      fin_cases p <;> fin_cases q <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe])
   simp only [slLongE, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, e,
     restrictEquiv_symm_lower, Subgroup.coe_subtype, rankOneRels_y]
   exact (xPar_neg_simple _ _).symm

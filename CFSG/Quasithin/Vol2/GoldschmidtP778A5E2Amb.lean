@@ -38,7 +38,7 @@ theorem isE_one_top_of_card_le_two {H T A : Subgroup G} (ψ : ↥H →* Perm (Fi
     have : Group.IsNilpotent ↥φ.ker := hker2.isNilpotent
     infer_instance
   have hpc : CFSG.Open.pCore 2 ↥ψ.range = ⊥ := by
-    refine le_bot_iff.mp ((A3.le_solvableRadical inferInstance ?_).trans
+    refine le_bot_iff.mp ((Timmesfeld.Bridge.le_solvableRadical' inferInstance ?_).trans
       (solvableRadical_eq_bot f' hf' hA5').le)
     have : Group.IsNilpotent ↥(CFSG.Open.pCore 2 ↥ψ.range) :=
       (CFSG.LieType.BorelTits.pCore_isPGroup 2).isNilpotent

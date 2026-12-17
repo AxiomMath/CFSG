@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ResB16
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -13,22 +15,6 @@ open CFSG.Quasithin.F53Push
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
-
-theorem eq_of_card_two {K : Type*} [Group K] {B : Subgroup K} (hB : Nat.card B = 2) {x y : K}
-    (hx : x ∈ B) (hy : y ∈ B) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  by_contra hxy
-  classical
-  have hfin : Finite ↥B := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype ↥B := Fintype.ofFinite _
-  have h3 : ({1, ⟨x, hx⟩, ⟨y, hy⟩} : Finset ↥B).card = 3 := by
-    rw [Finset.card_eq_three]
-    refine ⟨1, ⟨x, hx⟩, ⟨y, hy⟩, ?_, ?_, ?_, rfl⟩
-    · exact fun e => hx1 (congrArg Subtype.val e).symm
-    · exact fun e => hy1 (congrArg Subtype.val e).symm
-    · exact fun e => hxy (congrArg Subtype.val e)
-  have := Finset.card_le_univ ({1, ⟨x, hx⟩, ⟨y, hy⟩} : Finset ↥B)
-  rw [h3, Fintype.card_eq_nat_card, hB] at this
-  omega
 
 theorem no_cyc3_comm_ab : ∀ c : Perm (Fin 5), c ^ 3 = 1 → c ≠ 1 →
     c * (swap 0 2 * swap 1 3) ≠ (swap 0 2 * swap 1 3) * c := by decide +kernel
@@ -82,7 +68,7 @@ theorem isThreeCyc (hA : F53Amalgam H M S) (h : ConfR δ μ U) (fr : OrthFrame �
   have hτc1 : fr.Ψ k * τ * (fr.Ψ k)⁻¹ ≠ 1 := fun e => hτ1 (by
     have : τ = (fr.Ψ k)⁻¹ * (fr.Ψ k * τ * (fr.Ψ k)⁻¹) * fr.Ψ k := by group
     rw [this, e]; group)
-  have hcomm : fr.Ψ k * τ * (fr.Ψ k)⁻¹ = τ := eq_of_card_two hcardR hτc hτ hτc1 hτ1
+  have hcomm : fr.Ψ k * τ * (fr.Ψ k)⁻¹ = τ := LieType.Multipliers.L34Upper.eq_of_card_two hcardR hτc hτ hτc1 hτ1
   have hcomm' : fr.Ψ k * τ = τ * fr.Ψ k := by
     rw [mul_inv_eq_iff_eq_mul] at hcomm; exact hcomm
   have hT : τ ∈ S5That := img_le_That fr hRP hτ

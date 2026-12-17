@@ -15,7 +15,7 @@ open CFSG.Sporadic.Bridge.J2 (seedGroup natU idL wfM mulL toM unitL lwordL uA uB
 
 namespace J2
 
-private theorem cert15953_0 :
+public theorem cert15953_0 :
     ∀ w ∈ lineRels 2 false, (w.map fun l => (emb l.1, l.2)) ∈ lineRels 5 true := by
   decide +kernel
 

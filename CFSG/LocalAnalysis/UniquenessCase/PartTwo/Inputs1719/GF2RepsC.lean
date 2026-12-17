@@ -122,3 +122,39 @@ variable {W : Type} [CommGroup W]
         (IsOmegaPlus ↥X 4 2 ∧ NatOmegaPlus X ⊤ ⊥ 4 2)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
+variable {W : Type} [CommGroup W] [Finite W] {Y : Subgroup (MulAut W)} {L : Subgroup (MulAut W)}
+
+omit [Finite W] in
+public theorem w183_classA_hnab_of_ctx (hctx : Is135Context Y L) :
+    ∃ a ∈ L, ∃ b ∈ L, a * b ≠ b * a := by
+  have hq : IsQuasisimple ↥L := hctx.2.2.2.2.1
+  obtain ⟨x, y, hxy⟩ := hq.2.2
+  obtain ⟨x', rfl⟩ := QuotientGroup.mk_surjective x
+  obtain ⟨y', rfl⟩ := QuotientGroup.mk_surjective y
+  refine ⟨x', x'.2, y', y'.2, fun h => hxy ?_⟩
+  have hL : (x' * y' : ↥L) = y' * x' := Subtype.ext h
+  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hL]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
+variable {W : Type} [CommGroup W] [Finite W] {Y : Subgroup (MulAut W)} {L : Subgroup (MulAut W)}
+
+omit [Finite W] in
+public theorem w183_classA_ne_bot_of_ctx (hctx : Is135Context Y L) : L ≠ ⊥ := by
+  intro hbot
+  obtain ⟨a, ha, b, hb, hab⟩ := w183_classA_hnab_of_ctx hctx
+  rw [hbot] at ha hb
+  rw [Subgroup.mem_bot.mp ha, Subgroup.mem_bot.mp hb] at hab
+  exact hab rfl
+
+end CFSG.LocalAnalysis.WeakClosure81

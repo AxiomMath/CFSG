@@ -16,7 +16,7 @@ theorem fixK_sound {n w T : Nat} {L : List Nat} (h : fixK n w T L = true) :
   rw [← beq_iff_eq.1 h]
   unfold fixedList
   refine List.filter_congr fun p hp => ?_
-  rw [unpack_get (List.mem_range.1 hp)]
+  rw [unpack_getT (List.mem_range.1 hp)]
   cases e : Nat.beq (pg w (mask w) T p) p
   · have : pg w (mask w) T p ≠ p := fun h' => by rw [h', Nat.beq_refl] at e; exact absurd e (by decide)
     simp [this]

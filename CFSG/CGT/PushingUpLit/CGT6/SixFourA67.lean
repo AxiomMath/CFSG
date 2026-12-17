@@ -4,6 +4,11 @@ public import CFSG.CGT.PushingUpLit.CGT6.SixFourA67Fix
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourA6End
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourAlt7
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourA6Z
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.CGT.PushingUpLit.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,22 +22,6 @@ open scoped commutatorElement Pointwise MatrixGroups
 section Transport
 
 variable {Q Γ : Type*} [Group Q] [Group Γ]
-
-theorem map_comap_eq_of_le (κ : Q →* Γ) {S : Subgroup Γ} (hS : S ≤ κ.range) :
-    (S.comap κ).map κ = S := by
-  rw [Subgroup.map_comap_eq, inf_of_le_right hS]
-
-theorem card_comap_of_le {κ : Q →* Γ} (hκ : Function.Injective κ) {S : Subgroup Γ}
-    (hS : S ≤ κ.range) : Nat.card (S.comap κ) = Nat.card S := by
-  rw [← Subgroup.card_map_of_injective hκ, map_comap_eq_of_le κ hS]
-
-theorem map_map_conj (κ : Q →* Γ) (S : Subgroup Q) (q : Q) :
-    (S.map (MulAut.conj q).toMonoidHom).map κ =
-      (S.map κ).map (MulAut.conj (κ q)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
 
 theorem range_mulEquiv {L : Type*} [Group L] (ρ : L →* Γ) (N : Subgroup L) [N.Normal]
     (hρker : ∀ y : L, ρ y = 1 ↔ y ∈ N) {M : Type*} [Group M] (φ : L ⧸ N ≃* M) :
@@ -78,7 +67,7 @@ theorem eight_sl_not_good {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h : Eig
     norm_num
   obtain ⟨φ, ψ, hψs, hψk, hψe⟩ := hnat
   have hOY : oTwoIn Y ≤ R := h.le_R_of_le_centralizerModCore
-    (ThreeFromEight.isPGroup_oTwoIn Y) (EightOneWindow.oTwoIn_le_centralizerModCore Y)
+    (SixThree.isPGroup_oTwoIn Y) (Glue.oTwoIn_le_centralizerModCore Y)
   let θK : ↥K →* MulAut ↥(omegaOneCenterIn R) := h.vAct.comp K.subtype
   let θ : Q →* MulAut ↥(omegaOneCenterIn R) := θK.comp κ
   have hθval : ∀ q : Q, θ q = h.vAct ((κ q : ↥K) : G ⧸ R) := fun q => rfl
@@ -109,7 +98,7 @@ theorem eight_sl_not_good {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h : Eig
     show autFixGrp (J.map θ) = autFixGrp ((jBar R T).map h.vAct)
     congr 1
     show (J.map (θK.comp κ)) = _
-    rw [← Subgroup.map_map, map_comap_eq_of_le κ hJκ]
+    rw [← Subgroup.map_map, map_comap_of_le κ hJκ]
     show Jb.map (h.vAct.comp K.subtype) = _
     rw [← Subgroup.map_map, hJbmap]
   have S : A6Setting θ J Y₀ := by
@@ -131,7 +120,7 @@ theorem eight_sl_not_good {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h : Eig
         Jquad := ?_
         y3 := ?_ }
     · exact (h.vAct_injective.comp K.subtype_injective).comp hκ
-    · rw [card_comap_of_le hκ hJκ, hJbcard]
+    · rw [card_comap_eq_of_le_range hκ hJκ, hJbcard]
     · intro a ha
       have haJ := (hmemJ a).mp ha
       have h2 := hWC.1.2 _ haJ
@@ -141,12 +130,12 @@ theorem eight_sl_not_good {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h : Eig
       apply hκ
       rw [map_mul, map_one]
       exact Subtype.ext h3
-    · rw [card_comap_of_le hκ hYκ, hYbcard]
+    · rw [card_comap_eq_of_le_range hκ hYκ, hYbcard]
     · obtain ⟨g, hg, hgen⟩ := hYgen
       obtain ⟨q, hq⟩ := hYκ hg
       refine ⟨q, Subgroup.mem_comap.mpr (hq ▸ hg), ?_⟩
       apply Subgroup.map_injective hκ
-      rw [Subgroup.map_sup, map_map_conj, map_comap_eq_of_le κ hJκ, map_comap_eq_of_le κ hYκ, hq]
+      rw [Subgroup.map_sup, Timmesfeld.RankOne.map_map_conj, map_comap_of_le κ hJκ, map_comap_of_le κ hYκ, hq]
       exact hgen
     · intro a ha ha1 g hg hgc
       have haJ : κ a ∈ Jb := ha
@@ -323,7 +312,7 @@ theorem eight_sl_not_alt67 {Y R : Subgroup G} {T : Sylow 2 G} [R.Normal] (h : Ei
     exact Nat.pow_right_injective (le_refl 2) h2n
   subst hn2'
   have hOY : oTwoIn Y ≤ R := h.le_R_of_le_centralizerModCore
-    (ThreeFromEight.isPGroup_oTwoIn Y) (EightOneWindow.oTwoIn_le_centralizerModCore Y)
+    (SixThree.isPGroup_oTwoIn Y) (Glue.oTwoIn_le_centralizerModCore Y)
   have hρker : ∀ y : ↥Y, ρ y = 1 ↔ y ∈ pCore 2 ↥Y := by
     intro y
     constructor

@@ -61,7 +61,7 @@ theorem reeF4_of_mulEquiv_reeGamma {X : Type} [Group X] (k : ℕ)
       2 ^ (2 * (ReeF4LieIndex.of k hv).toSuzukiReeIndex.halfExponent + 1) := by
     rw [hhalf]
     exact hK
-  obtain ⟨e₁⟩ := CFSG.TauCetiBridge.reeF4_candidate_equiv_of_card (ReeF4LieIndex.of k hv) hcard
+  obtain ⟨e₁⟩ := PartOne.KF132.nonempty_candidate_equiv_reeF4_of_card (ReeF4LieIndex.of k hv) hcard
   rw [hhalf] at e₁
   exact ⟨hv, ⟨(e'.trans (CFSG.TauCetiBridge.ReeF4.nativeModelEquiv k)).trans e₁.symm⟩⟩
 

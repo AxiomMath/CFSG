@@ -28,32 +28,15 @@ theorem isXClass_of_isLocal (hQ : quasithinIsQTKECat G) {T K : Subgroup G}
     eq_oTwoUpper_of_perfect (perfect_of_mem_cComp (cComp_of_isLocal hK)),
     charTwo_of_isLocal hQ hT hK⟩
 
-theorem isSylowTwoOf_sup_of_inf {R K : Subgroup G} (hR : IsPGroup 2 R)
-    (hRK : R ≤ Subgroup.normalizer (K : Set G)) (h : IsSylowTwoOf (R ⊓ K) K) :
-    IsSylowTwoOf R (K ⊔ R) := by
-  rw [A4.isSylowTwoOf_iff_maximal]
-  refine ⟨le_sup_right, hR, fun P hPH hP hRP => ?_⟩
-  intro t ht
-  have htH : t ∈ R ⊔ K := by rw [sup_comm]; exact hPH ht
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right R K hRK] at htH
-  obtain ⟨r, hr, k, hk, rfl⟩ := htH
-  have hkP : k ∈ P := by
-    have := P.mul_mem (P.inv_mem (hRP hr)) ht
-    simpa using this
-  have hmax := ((A4.isSylowTwoOf_iff_maximal).mp h).2.2 (P ⊓ K) inf_le_right (hP.to_inf_left)
-    (le_inf (inf_le_left.trans hRP) inf_le_right)
-  have hkR : k ∈ R := (hmax ⟨hkP, hk⟩).1
-  exact R.mul_mem hr hkR
-
 theorem isSylowTwoOf_sup_of_isLocal {T K R : Subgroup G} (hK : quasithinIsLocal T K) (hRT : R ≤ T)
     (hRK : R ≤ Subgroup.normalizer (K : Set G)) (hKR : T ⊓ K ≤ R) : IsSylowTwoOf R (K ⊔ R) := by
   have hTS : IsSylowTwoOf T (K ⊔ T) := ⟨le_sup_right, hK.1, hK.2.2.1⟩
   have h1 : IsSylowTwoOf (T ⊓ K) K :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp (cComp_of_isLocal hK)) hTS
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp (cComp_of_isLocal hK)) hTS
   have hRKeq : R ⊓ K = T ⊓ K :=
     le_antisymm (inf_le_inf_right K hRT) (le_inf hKR inf_le_right)
   rw [← hRKeq] at h1
-  exact isSylowTwoOf_sup_of_inf (hK.1.to_le hRT) hRK h1
+  exact A5.S2.isSylow_sup_of_inf (hK.1.to_le hRT) hRK h1
 
 theorem pCoreOf_sup_eq_centralizerSection {X T : Subgroup G} (h : A410Hyp X X T) :
     pCoreOf 2 (X ⊔ T) = centralizerSection T X (pCoreOf 2 X) := by
@@ -119,3 +102,38 @@ theorem lemma_1_2_9_two (hQ : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
     hmax K (lemma_1_2_9_one hQ hs hnab h37 h128 hT hL hK hLK).2 hLK⟩, hL⟩
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.A7
+open Subgroup
+open CFSG.Open
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isFaithfulLocal_of_le_of_normalizes (hQ : QuasithinUnique.quasithinIsQTKECat G)
+    {T L K : Subgroup G} (hT : quasithinIsSylowTwo T) (hL : quasithinIsFaithfulLocal T L)
+    (hK : quasithinIsLocal T K) (hLK : L ≤ K) (hTL : T ≤ normalizer (L : Set G)) :
+    quasithinIsFaithfulLocal T K := by
+  obtain ⟨-, hLX⟩ := isFaithfulLocal_iff_isXf.mp hL
+  set R := T ⊓ normalizer (K : Set G) with hR
+  have hRL : R ≤ normalizer (L : Set G) := inf_le_left.trans hTL
+  have hKR : T ⊓ K ≤ R := le_inf inf_le_left (inf_le_right.trans le_normalizer)
+  have hRsylK : QuasithinUnique.IsSylowTwoOf R (K ⊔ R) :=
+    isSylowTwoOf_sup_of_isLocal hK inf_le_left inf_le_right hKR
+  have hXK : IsXClass K := isXClass_of_isLocal hQ hT hK
+  have hO2K : pCoreOf 2 (K ⊔ R) ≤ R :=
+    QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf hRsylK
+  have hA : A410Hyp L K R :=
+    { xclass := hLX.1
+      yclass := hXK
+      xy := hLK
+      normalizes := inf_le_right
+      sylowT := hRsylK
+      o2le := le_inf hO2K (hO2K.trans hRL)
+      sylowNT := by
+        rw [inf_eq_left.mpr hRL]
+        exact A4.isSylowTwoOf_mono hRsylK (le_inf le_sup_right hRL) inf_le_left }
+  exact isFaithfulLocal_iff_isXf.mpr ⟨hK, a4_10_3 hA hLX⟩
+
+end CFSG.Quasithin.H13.A7

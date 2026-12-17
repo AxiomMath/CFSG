@@ -38,7 +38,7 @@ open CFSG.Quasithin.Vol2.Ch11.G2Q8 in
 theorem factFixPointG2_holds : FactFixPointG2 := by
   intro K _ _ n hn hK W _ _ hW H π hπ P hP U hU w hw
   have : CharP K 2 := charP_two_of_card (by omega) hK
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   have hU1 := eq_U1_of_isFlagWG hW hf hc0 hc1 hg (by rw [hK]; exact hU)

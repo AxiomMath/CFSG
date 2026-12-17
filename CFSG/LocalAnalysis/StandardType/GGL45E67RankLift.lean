@@ -23,10 +23,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.B1MoreElevenF
@@ -34,7 +32,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -49,6 +46,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -284,7 +283,7 @@ private lemma lift_commutator_fixed {K R : Type} [Group K] [Group R] (π : K →
     simp only [commutatorElement_def, map_mul, map_inv]
   have h2 : ψ (ahat i) = ahat i * ((ahat i)⁻¹ * ψ (ahat i)) := by group
   have h3 : ψ (bhat i) = bhat i * ((bhat i)⁻¹ * ψ (bhat i)) := by group
-  rw [hmap, h2, h3, CFSG.SectionRank.commutatorElement_mul_mem_center (ahat i) (bhat i) hz hw]
+  rw [hmap, h2, h3, comm_mul_central (ahat i) (bhat i) hz hw]
 
 private lemma closure_lift_psi_fixed {K : Type} [Group K] {ψ : MulAut K} {r : ℕ}
     {c : Fin r → K} (hcψ : ∀ i, ψ (c i) = c i) :
@@ -637,7 +636,7 @@ private lemma enlarged_elementary_abelian {K : Type} [Group K] [Finite K] {ψ : 
   have hZnorm : Subgroup.zpowers z ≤ Subgroup.normalizer (R₀ : Set K) :=
     (Subgroup.zpowers_le.mpr hzcenter).trans (Subgroup.center_le_normalizer (R₀ : Set K))
   have hZea : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers z) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [← orderOf_dvd_iff_pow_eq_one, hzord])
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← orderOf_dvd_iff_pow_eq_one, hzord])
   have hAea : CFSG.Open.IsElemAbelian 3 A := by
     refine CFSG.Open.IsElemAbelian.sup_of_commute hR0ea hZea ?_
     intro x _ y hy

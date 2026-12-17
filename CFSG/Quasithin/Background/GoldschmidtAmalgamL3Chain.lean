@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.F9Geometry
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Card
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -34,7 +37,7 @@ theorem commutator_conjSub_eq_bot (hL : L ≤ A)
     (hk : k ∈ L) : ⁅conjClosure V B, conjSub k (conjClosure V B)⁆ = ⊥ := by
   have hkA : k ∈ A := hL hk
   by_cases hkT : k ∈ A ⊓ B
-  · rw [F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure V B hkT.2)]
+  · rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure V B hkT.2)]
     exact commutator_self_eq_bot h.abelian
   · refine le_bot_iff.mp (Subgroup.commutator_le.mpr fun u hu w hw => ?_)
     rw [Subgroup.mem_bot]
@@ -48,7 +51,7 @@ theorem commutator_conjSub_eq_bot (hL : L ≤ A)
     have h2 := h.commutator_mem _ hy _ hu'
     have h2' : k * ((k⁻¹ * w * k) * (k⁻¹ * u * k) * (k⁻¹ * w * k)⁻¹ * (k⁻¹ * u * k)⁻¹) * k⁻¹ ∈
         Subgroup.zpowers (k * z * k⁻¹) := by
-      rw [← conjSub_zpowers]
+      rw [← F112Crit.conjSub_zpowers]
       exact mul_mem_conjSub h2
     have e : k * ((k⁻¹ * w * k) * (k⁻¹ * u * k) * (k⁻¹ * w * k)⁻¹ * (k⁻¹ * u * k)⁻¹) * k⁻¹ =
         w * u * w⁻¹ * u⁻¹ := by group
@@ -60,19 +63,19 @@ theorem commutator_conjSub_eq_bot (hL : L ≤ A)
     by_contra hne
     have hz1 : u * w * u⁻¹ * w⁻¹ = z := by
       obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp h1
-      rcases zpow_eq_one_or_self h.natural.z_sq m with e1 | e1
+      rcases zpow_sq_eq h.natural.z_sq m with e1 | e1
       · exact absurd (hm.symm.trans e1) hne
       · exact hm.symm.trans e1
     have hz2 : u * w * u⁻¹ * w⁻¹ = k * z * k⁻¹ := by
       obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp h3
       have hsq : (k * z * k⁻¹) ^ 2 = 1 := by
         rw [conj_pow, h.natural.z_sq]; group
-      rcases zpow_eq_one_or_self hsq m with e1 | e1
+      rcases zpow_sq_eq hsq m with e1 | e1
       · exact absurd (hm.symm.trans e1) hne
       · exact hm.symm.trans e1
     have hcomm : k * z * k⁻¹ = z := hz2.symm.trans hz1
     exact hkT (inf_normalizer_zpowers_le h.gold h.natural
-      ⟨hkA, mem_normalizer_zpowers_of_mul_comm (mul_eq_of_conj_eq hcomm)⟩)
+      ⟨hkA, normalizer_zpowers_of_commute (CFSG.commute_of_conj_eq hcomm)⟩)
 
 theorem isElemAbelian_of_le_pCoreOf_right (hL : L ≤ A)
     (hQ : conjClosure (conjClosure V B) L ≤ pCoreOf 2 B) :
@@ -88,10 +91,10 @@ theorem le_coreIn_of_isElemAbelian (hL : L ≤ A)
   have hwA : w ∈ pCoreOf 2 A := h.conjClosure_conjClosure_le_pCoreOf_left hL hw
   have hwB : w ∈ B := (h.gold.pCoreOf_left_le hwA).2
   have hcomm : ∀ u ∈ conjClosure V B, u * w = w * u := fun u hu =>
-    isElemAbelian_comm hab (le_conjClosure (conjClosure V B) L hu) hw
+    StandardType.a8nr_comm_of_mem hab (le_conjClosure (conjClosure V B) L hu) hw
   have hQ : w ∈ pCoreOf 2 B := by
     rw [h.pCoreOf_eq_centralizerMod]
-    refine ⟨hwB, mem_normalizer_zpowers_of_mul_comm (mul_eq_of_conj_eq (h.central w hwB)),
+    refine ⟨hwB, normalizer_zpowers_of_commute (CFSG.commute_of_conj_eq (h.central w hwB)),
       fun u hu => ?_⟩
     have : w * u * w⁻¹ * u⁻¹ = 1 := by
       rw [← hcomm u hu]; group

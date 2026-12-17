@@ -37,7 +37,7 @@ theorem false_of_autOn_sup (hF : Facts42) (hS : Facts42S3) (hF43 : Facts43) (h70
     intro k hk
     have h1 := SecA.conjV_mem_autOn hk (hKV hk)
     rw [h0, mem_bot] at h1
-    exact SecD.mem_centralizer_of_conjV_eq_one (hKV hk) h1
+    exact SecF.O3CX.mem_centralizer_of_conjV_eq_one (hKV hk) h1
   have hKY := autOn_eq_of_isSimple le_sup_left (sup_le le_normalizer hTK) hYs hne1
   let φ : ↥(kz L V₁ z) →* ↥(autOn (kz L V₁ z ⊔ T) (fsuV T I')) :=
     { toFun := fun k => ⟨SecA.conjV (fsuV T I') k (hKV k.2),
@@ -76,16 +76,16 @@ theorem false_of_autOn_sup (hF : Facts42) (hS : Facts42S3) (hF43 : Facts43) (h70
     rw [this, map_one]
   have hRT : ROf T L V₁ ≤ T := SecD.ROf_le_T h V₁
   have hRY : autOn (ROf T L V₁) (fsuV T I') ≤ autOn (kz L V₁ z ⊔ T) (fsuV T I') :=
-    SecA.autOn_mono (hRT.trans le_sup_right)
+    SBc17.autOn_mono_left (hRT.trans le_sup_right)
   have hP2 : IsPGroup 2 ((autOn (ROf T L V₁) (fsuV T I')).subgroupOf
       (autOn (kz L V₁ z ⊔ T) (fsuV T I'))) :=
-    (isPGroup_autOn_of (h.fsu.sylow.1.to_le hRT)).comap_of_injective _
+    (H13.autOn_isPGroup (h.fsu.sylow.1.to_le hRT)).comap_of_injective _
       (Subgroup.subtype_injective _)
   have hLR : LOf L V₁ ≤ Subgroup.normalizer (ROf T L V₁ : Set G) := fun w hw =>
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hw)
   have hxN : (x : MulAut ↥(fsuV T I')) ∈
       Subgroup.normalizer (autOn (ROf T L V₁) (fsuV T I') : Set (MulAut ↥(fsuV T I'))) :=
-    SecS.autOn_le_normalizer hLR (SecA.conjV_mem_autOn hyL (hKV (hLK hyL)))
+    L1296.autOn_le_normalizer hLR (SecA.conjV_mem_autOn hyL (hKV (hLK hyL)))
   have hxP : x ∈ Subgroup.normalizer (((autOn (ROf T L V₁) (fsuV T I')).subgroupOf
       (autOn (kz L V₁ z ⊔ T) (fsuV T I')) : Set _)) := by
     rw [mem_normalizer_iff]
@@ -100,7 +100,7 @@ theorem false_of_autOn_sup (hF : Facts42) (hS : Facts42S3) (hF43 : Facts43) (h70
         ↥(autOn (kz L V₁ z ⊔ T) (fsuV T I'))) ∈ (autOn (ROf T L V₁) (fsuV T I')).subgroupOf
           (autOn (kz L V₁ z ⊔ T) (fsuV T I')) := SecA.conjV_mem_autOn hr hrV
     rw [hPbot, mem_bot] at h1
-    exact SecD.mem_centralizer_of_conjV_eq_one hrV (congrArg Subtype.val h1)
+    exact SecF.O3CX.mem_centralizer_of_conjV_eq_one hrV (congrArg Subtype.val h1)
   apply hJ
   intro j hj
   have hjR : j ∈ ROf T L V₁ := (iSup₂_le fun A hA => hA.1 : thompsonJ (ROf T L V₁) ≤ _) hj

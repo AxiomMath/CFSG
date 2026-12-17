@@ -6,6 +6,7 @@ import CFSG.RankThree.GF2n.Stroth80.Sec1110TwoCenter
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.OuterCyclic
 import CFSG.RankThree.GF2n.Stroth80.Sec115Count
 import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -64,7 +65,7 @@ private theorem Ctx.mem_sup_centralizer_of_outerConjNormal_eq_one (hc : Ctx M Q 
       simp [MulAut.conjNormal_apply, MulAut.conj_apply]
     have hqk : centerQuotientHom ↥(Xbar M Q Z B)
         ((MulAut.conjNormal (H := Xbar M Q Z B)) (k : Mbar M Q)) = MulAut.conj q := by
-      rw [hk', centerQuotient_conj, hkq]
+      rw [hk', ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj, hkq]
     rw [hconj, map_mul, map_inv, hqk, hq]
     group
   have hβ : (MulAut.conjNormal (H := Xbar M Q Z B)) ((k : Mbar M Q)⁻¹ * l) = 1 := by
@@ -537,7 +538,7 @@ private theorem Ctx.exists_isPGroup_two_complement_of_xbarPreimageLB (hc : Ctx M
       Subgroup.mem_centralizer_iff.mp hnZX (g : Mbar M Q) g.1.2
   have hNnorm : N ≤ Subgroup.normalizer (P : Set ↥H) :=
     hNcenter.trans (Subgroup.center_le_normalizer (P : Set ↥H))
-  have hcard_sup := card_sup_mul_card_inf_of_le_normalizer hNnorm
+  have hcard_sup := GroupTheory.card_sup_mul_card_inf_of_normalizes hNnorm
   have hsup : P ⊔ N = ⊤ := by rw [sup_comm]; exact hcompl.sup_eq_top
   have hinf : P ⊓ N = ⊥ := by rw [inf_comm]; exact hcompl.inf_eq_bot
   have hHcard : Nat.card ↥H = Nat.card (↥H ⧸ N) * Nat.card ↥N :=

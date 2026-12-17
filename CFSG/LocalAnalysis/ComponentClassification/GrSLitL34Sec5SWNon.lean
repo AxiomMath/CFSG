@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SWFusModel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SWIsoReal
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -77,7 +78,7 @@ theorem WStd.exists_two_eights
     rw [h3] at h21
     exact Bool.noConfusion h21
   have hp₂B : p₂ ∉ zpowers p₁ := fun h =>
-    (GrS4.eq_one_or_eq_of_mem_zpowers hq₁ h).elim hq₂1 h21'
+    (eq_one_or_eq_of_mem_zpowers_of_mul_self hq₁ h).elim hq₂1 h21'
   obtain ⟨hB, hBc⟩ := GrS4.isElemTwo_sup_zpowers (isElemTwo_zpowers hq₁) hq₂ hp₂B
     (fun e he => by
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp he
@@ -99,10 +100,10 @@ theorem WStd.exists_two_eights
     sup_le (sup_le (zpowers_le.mpr hp₁) (zpowers_le.mpr hp₂)) (zpowers_le.mpr hp)
   refine ⟨_, _, hle hp₃, hle hp₄, ⟨hF₁, by rw [hF₁c, hBc, hcard2]⟩,
     ⟨hF₂, by rw [hF₂c, hBc, hcard2]⟩, fun heq => c34 ?_⟩
-  have h3 : p₃ ∈ zpowers p₁ ⊔ zpowers p₂ ⊔ zpowers p₃ := mem_sup_right (mem_zpowers p₃)
+  have h3 : p₃ ∈ zpowers p₁ ⊔ zpowers p₂ ⊔ zpowers p₃ := Subgroup.mem_sup_right (mem_zpowers p₃)
   have h4 : p₄ ∈ zpowers p₁ ⊔ zpowers p₂ ⊔ zpowers p₃ := by
     rw [heq]
-    exact mem_sup_right (mem_zpowers p₄)
+    exact Subgroup.mem_sup_right (mem_zpowers p₄)
   exact hF₁.1 p₃ h3 p₄ h4
 
 theorem exists_not_isolated_of_threeConnected {S₁ : Subgroup G} (h3 : IsThreeConnected S₁)

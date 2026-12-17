@@ -74,7 +74,7 @@ theorem entrywise_rootDiag (σ : K →+* K) (a : Fin τ.rank → Kˣ) :
   refine end_ext_single fun b => ?_
   rw [entrywise_single, rootDiag_single, rootDiag_single, ← map_rootChar]
   ext l
-  simp only [Finsupp.mapRange_apply, Finsupp.smul_apply, smul_eq_mul, map_mul,
+  simp only [Finsupp.mapRange_apply, smul_apply, smul_eq_mul, map_mul,
     Finsupp.single_apply]
   split_ifs <;> simp
 
@@ -123,16 +123,6 @@ theorem conj_rootDiagUnit_mem_adjointGroup
     (hg : g ∈ adjointGroup τ K) :
     rootDiagUnit τ a * g * (rootDiagUnit τ a)⁻¹ ∈ adjointGroup τ K :=
   ((Subgroup.mem_normalizer_iff.1 (root_diagonal_conjugation τ K a).2.2) g).1 hg
-
-theorem rootDiagUnit_mul (a b : Fin τ.rank → Kˣ) :
-    rootDiagUnit τ (a * b) = rootDiagUnit τ a * rootDiagUnit τ b :=
-  Units.ext (rootDiag_mul_rootDiag a b).symm
-
-theorem rootDiagUnit_one : rootDiagUnit τ (1 : Fin τ.rank → Kˣ) = 1 :=
-  Units.ext rootDiag_one
-
-theorem rootDiagUnit_inv (a : Fin τ.rank → Kˣ) : (rootDiagUnit τ a)⁻¹ = rootDiagUnit τ a⁻¹ :=
-  Units.ext rfl
 
 variable (τ K) in
 @[expose] def rootDiagAut
@@ -206,7 +196,7 @@ theorem chevalley_root_character_and_field_conjugation
     fun σ α c => entrywise_pinnedX σ.toRingHom α c,
     fun σ a => entrywise_rootDiag σ.toRingHom a, fun a => ⟨?_, ?_, ?_⟩, fun σ => ⟨?_, ?_, ?_⟩,
     ⟨rootDiagAutHom τ K, rootDiagAutHom_injective, fun a g => rfl⟩⟩
-  · exact map_conj_eq_of_mem_normalizer (root_diagonal_conjugation τ K a).2.2
+  · exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (root_diagonal_conjugation τ K a).2.2
   · exact map_rootSpan_of_forall fun α hα => map_conj_rootDiagUnit_rootSubgroup a hα.1
   · exact map_rootSpan_of_forall fun α hα => map_conj_rootDiagUnit_rootSubgroup a hα.1
   · rw [adjointGroup, MonoidHom.map_closure]
@@ -239,3 +229,287 @@ theorem chevalley_root_character_and_field_conjugation
   · exact map_rootSpan_of_forall fun α _ => map_entrywise_rootSubgroup σ α
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I1431
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped commutatorElement MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem excOth_rootDiagUnit_pow_eq_one {τ : Tag} {L : Type} [Field L] {p : ℕ}
+    {a : Fin τ.rank → Lˣ} (hap : ∀ i, a i ^ p = 1) : rootDiagUnit τ a ^ p = 1 := by
+  have key : ∀ n : ℕ, rootDiagUnit τ a ^ n = rootDiagUnit τ (a ^ n) := by
+    intro n
+    induction n with
+    | zero => rw [pow_zero, pow_zero, rootDiagUnit_one]
+    | succ n ih => rw [pow_succ, ih, ← rootDiagUnit_mul, ← pow_succ]
+  rw [key p, show a ^ p = 1 from funext fun i => by simpa using hap i, rootDiagUnit_one]
+
+end CFSG.HardMathSupport.Dickson.Sec6.I1431
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem ringChar_ne_of_pow_eq_one {p : ℕ} (hp : p.Prime) {τ : Tag} {L : Type} [Field L]
+    {a : Fin τ.rank → Lˣ} (hap : ∀ i, a i ^ p = 1) (h1 : rootDiagUnit τ a ≠ 1) :
+    ringChar L ≠ p := by
+  intro hc
+  have : CharP L p := ringChar.of_eq hc
+  have : Fact p.Prime := ⟨hp⟩
+  apply h1
+  have ha : a = 1 := by
+    funext j
+    have h : ((a j : L) - 1) ^ p = 0 := by
+      rw [sub_pow_char, one_pow, sub_eq_zero]
+      simpa using congrArg (fun u : Lˣ => (u : L)) (hap j)
+    have h' : (a j : L) - 1 = 0 := pow_eq_zero_iff hp.ne_zero |>.1 h
+    exact Units.ext (sub_eq_zero.1 h')
+  rw [ha]
+  exact rootDiagUnit_one
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp
+
+namespace CFSG.LocalAnalysis.EvenBN.TrialityD4.Model
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem units_map_pinnedX
+    (δ : K ≃+* K) (α : Fin TwistTag.D4.tag.rank → ℤ) (c : K) :
+    Units.map (entrywiseHom δ.toRingHom) (pinnedX TwistTag.D4.tag K α c) =
+      pinnedX TwistTag.D4.tag K α (δ c) :=
+  Units.ext (entrywise_pinnedX δ.toRingHom α c)
+
+end CFSG.LocalAnalysis.EvenBN.TrialityD4.Model
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Matrix MatrixGroups
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem bmN_coe_rootDiagAutHom (e : Fin Tag.E6.rank → Kˣ) (g : adjointGroup Tag.E6 K) :
+    ((rootDiagAutHom .E6 K e g : adjointGroup Tag.E6 K) : ModGL Tag.E6 K) =
+      rootDiagUnit Tag.E6 e * g * (rootDiagUnit Tag.E6 e)⁻¹ :=
+  rfl
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest4Griess
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups commutatorElement
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8TorusAux.diagHom_pow (a : Fin Tag.E8.rank → Kˣ) (n : ℕ) :
+    rootDiagUnit Tag.E8 a ^ n = rootDiagUnit Tag.E8 (a ^ n) := by
+  induction n with
+  | zero => simp [rootDiagUnit_one]
+  | succ n ih => rw [pow_succ, ih, ← rootDiagUnit_mul, pow_succ]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest4Griess
+
+namespace CFSG.LieType.SeitzGeneration.ExcHigh
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem rootDiagUnit_conj_rootElt (F : RootOperatorFamily τ) (a : Fin τ.rank → Kˣ)
+    {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (t : K) :
+    rootDiagUnit τ a * F.eltUnit K ⟨γ, hγ⟩ t * (rootDiagUnit τ a)⁻¹ =
+      F.eltUnit K ⟨γ, hγ⟩ (((rootChar a γ : Kˣ) : K) * t) := by
+  have hs := F.pinnedFamilySign_mul_self K γ
+  have e1 : ∀ s : K, F.eltUnit K ⟨γ, hγ⟩ s =
+      pinnedX τ K γ ((F.pinnedFamilySign γ : K) * s) := by
+    intro s
+    rw [F.pinnedX_eq_eltUnit K hγ, ← mul_assoc, hs, one_mul]
+  rw [e1, e1, rootDiagUnit_conj_pinnedX a hγ]
+  congr 1
+  ring
+
+end CFSG.LieType.SeitzGeneration.ExcHigh
+
+namespace CFSG.StandardType.E6ThreeModel
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public lemma _root_.CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twCompTor_rootDiagUnit_pow {L : Type} [Field L] (a : Fin Tag.E6.rank → Lˣ) (r : ℕ) :
+    (rootDiagUnit Tag.E6 a) ^ r = rootDiagUnit Tag.E6 (a ^ r) := by
+  induction r with
+  | zero => simp [rootDiagUnit_one]
+  | succ r ih => rw [pow_succ, ih, pow_succ, rootDiagUnit_mul]
+
+end CFSG.StandardType.E6ThreeModel
+
+namespace CFSG.StandardType.GGQ2Frame.ExcPlacement
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem excTable_rootDiagUnit_list_prod {τ : Tag} {L : Type} [Field L]
+    {ι : Type*} (l : List ι) (f : ι → Fin τ.rank → Lˣ) :
+    rootDiagUnit τ (l.map f).prod = (l.map fun i => rootDiagUnit τ (f i)).prod := by
+  induction l with
+  | nil => simp [rootDiagUnit_one]
+  | cons a l ih => simp [rootDiagUnit_mul, ih]
+
+end CFSG.StandardType.GGQ2Frame.ExcPlacement
+
+namespace CFSG.StandardType.NoOffE6Three
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {k : Type} [Field k]
+
+end CFSG.StandardType.NoOffE6Three
+
+namespace CFSG.StandardType.ExcSplitL
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+end CFSG.StandardType.ExcSplitL
+
+namespace CFSG.StandardType.NoOffE6Three
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {k : Type} [Field k]
+
+public theorem _root_.CFSG.LieType.SeitzGeneration.ExcHighThree.rootDiagUnit_comm' (a b : Fin τ.rank → kˣ) :
+    rootDiagUnit τ a * rootDiagUnit τ b = rootDiagUnit τ b * rootDiagUnit τ a := by
+  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
+
+end CFSG.StandardType.NoOffE6Three
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Blueprint.Chevalley
+variable {K : Type} [Field K]
+
+public theorem units_map_entrywiseHom_pinnedX_E6
+    (σ : K →+* K)
+    (α : Fin TwistTag.E6.tag.rank → ℤ) (c : K) :
+    Units.map (entrywiseHom σ) (pinnedX TwistTag.E6.tag K α c) =
+      pinnedX TwistTag.E6.tag K α (σ c) :=
+  Units.ext (CFSG.LieType.Chevalley.entrywise_pinnedX σ α c)
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.ClassicalInvolution.G2D4Models
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped MatrixGroups
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem rootChar_neg_inv (a : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
+    rootChar a (-v) = (rootChar a v)⁻¹ := by
+  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
+
+end CFSG.ClassicalInvolution.G2D4Models
+
+namespace CFSG.SeitzReduction.F4Pilot
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped commutatorElement
+variable {K : Type} [Field K] {τ : Tag}
+
+public theorem _root_.CFSG.ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg (b : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
+    rootChar b (-v) = (rootChar b v)⁻¹ := by
+  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
+
+end CFSG.SeitzReduction.F4Pilot
+
+namespace CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem _root_.CFSG.LieType.Chevalley.rootChar_eq_one_of_commute_rootDiagUnit_pinnedX
+    {τ : Tag} {L : Type} [Field L] (b : Fin τ.rank → Lˣ) {γ : Fin τ.rank → ℤ}
+    (hγ : IsRoot τ γ) (h : Commute (rootDiagUnit τ b) (pinnedX τ L γ 1)) : rootChar b γ = 1 := by
+  have h1 := rootDiagUnit_conj_pinnedX b hγ (1 : L)
+  rw [h.eq, mul_inv_cancel_right] at h1
+  have h2 := pinnedX_injective τ L γ h1
+  rw [mul_one] at h2
+  exact Units.ext h2.symm
+
+end CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+namespace CFSG.Quasithin.F134.LieD4
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem units_map_entrywiseHom_eq_pow {τ : Tag} {K : Type} [Field K] {δ : K →+* K} {m : ℕ}
+    (hδ : ∀ c, δ c = c ^ m) {g : ModGL τ K} (hg : g ∈ diagonalGroup) :
+    Units.map (entrywiseHom δ) g = g ^ m := by
+  refine Units.ext (CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.end_ext_single
+    fun b => ?_)
+  obtain ⟨c, hc⟩ := exists_apply_single_of_mem_diagonalGroup hg b
+  have hpow : ∀ k : ℕ, ((g ^ k : ModGL τ K) : Module.End K (RootModule τ K))
+      (Finsupp.single b 1) = ((c : K) ^ k) • Finsupp.single b 1 := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [pow_succ, Units.val_mul, mul_apply_eq_comp, hc, map_smul, ih, smul_smul, pow_succ,
+        mul_comm]
+  rw [hpow, Units.coe_map]
+  change entrywise δ (g : Module.End K (RootModule τ K)) (Finsupp.single b 1) = _
+  rw [entrywise_single, hc, Finsupp.smul_single, smul_eq_mul, mul_one, Finsupp.mapRange_single,
+    hδ, Finsupp.smul_single, smul_eq_mul, mul_one]
+
+end CFSG.Quasithin.F134.LieD4
+
+namespace CFSG.LocalAnalysis.GLTheoremA.S267.BadExc
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem map_entrywise_rootSpan (σ : K ≃+* K) (S : Set (Fin τ.rank → ℤ)) :
+    (rootSpan τ K S).map (Units.map (entrywiseHom σ.toRingHom)) = rootSpan τ K S :=
+  map_rootSpan_of_forall fun α _ => map_entrywise_rootSubgroup σ α
+
+end CFSG.LocalAnalysis.GLTheoremA.S267.BadExc
+
+namespace CFSG.RankThree.PartOne.KE
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem qplus_map_rootDiagUnit {τ : Tag} {L : Type} [Field L] (Fr : L →+* L)
+    (a : Fin τ.rank → Lˣ) :
+    Units.map (entrywiseHom Fr) (rootDiagUnit τ a) =
+      rootDiagUnit τ fun i => Units.map Fr.toMonoidHom (a i) :=
+  Units.ext (entrywise_rootDiag Fr a)
+
+end CFSG.RankThree.PartOne.KE

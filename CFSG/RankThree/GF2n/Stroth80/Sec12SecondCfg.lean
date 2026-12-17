@@ -32,7 +32,7 @@ theorem quotSat_bar_of {P : ∀ (X : Type) [Group X], Prop}
   have hker : ∀ s : ↥S, f s ∈ (bar M Q N).subgroupOf (bar M Q S) ↔ (s : G) ∈ N := by
     intro s
     rw [Subgroup.mem_subgroupOf]
-    exact mk_mem_bar_iff_sec4 hQN (Subgroup.inclusion hSM s)
+    exact mk_mem_bar_iff hQN (Subgroup.inclusion hSM s)
   have hK : ((bar M Q N).subgroupOf (bar M Q S)).Normal := by
     have : (bar M Q N).subgroupOf (bar M Q S) = (N.subgroupOf S).map f := by
       ext y
@@ -101,7 +101,7 @@ theorem StrothHyp.ne_cen [Finite X] {M₂ Q Z : Subgroup X} (H : StrothHyp M₂ 
     exact Subgroup.map_subtype_le _
   refine ⟨hZQ, fun g hg => ?_⟩
   rw [hQZ] at hg
-  exact Subgroup.eq_of_le_of_card_ge hg (by rw [card_conjSubgroup])
+  exact Subgroup.eq_of_le_of_card_ge hg (by rw [natCard_conjSubgroup])
 
 theorem mem_normalizer_cen_of_mem_normalizer [Finite X] (N : Subgroup X) {g : X}
     (hg : g ∈ Subgroup.normalizer (N : Set X)) :
@@ -157,7 +157,7 @@ theorem cen_bar_eq (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {Z0 : Subgro
     (hne : cen (bar (H0 M Z) Q (hc.CN t)) ≠ bar (H0 M Z) Q (hc.CN t)) :
     cen (bar (H0 M Z) Q (hc.CN t)) = bar (H0 M Z) Q Z0 := by
   have hQH : Q ≤ H0 M Z := hc.Q_le_H0'
-  have hQN : Q ≤ hc.CN t := sec8_Q_le_CN hc ht
+  have hQN : Q ≤ hc.CN t := endgO_Q_le_CN hc ht
   have hCNR : hc.CN t ≤ Rt M (LB M Q B) t := fun x hx => (Ctx.mem_CN.mp hx).1
   have hZ0H0 : Z0 ≤ H0 M Z := hZ0.le.trans (hc.Rt_le_H0 t)
   refine le_antisymm ?_ (bar_centre_le_cen hc hZ0 hZN)
@@ -173,13 +173,13 @@ theorem cen_bar_eq (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {Z0 : Subgro
       rw [hbarA]
       exact bar_centre_le_cen hc hZ0 hZN
         (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hu))
-    exact (mk_mem_bar_iff_sec4 hQA _).mp h1
+    exact (mk_mem_bar_iff hQA _).mp h1
   have hAN : A ≤ hc.CN t := by
     intro u hu
     have h1 : QuotientGroup.mk' (Q.subgroupOf (H0 M Z)) ⟨u, hAH hu⟩ ∈
         bar (H0 M Z) Q (hc.CN t) :=
       hCN' (hbarA ▸ Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hu))
-    exact (mk_mem_bar_iff_sec4 hQN _).mp h1
+    exact (mk_mem_bar_iff hQN _).mp h1
   have hRinv : ∀ r ∈ Rt M (LB M Q B) t, conjSubgroup r A = A := by
     intro r hr
     have hrH : r ∈ H0 M Z := hc.Rt_le_H0 t hr
@@ -188,8 +188,8 @@ theorem cen_bar_eq (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B) {Z0 : Subgro
     have h1 := mk_mem_normalizer_bar_of_normalizer (M := H0 M Z) hQN ⟨r, hrH⟩ hrN
     have h2 := mem_normalizer_cen_of_mem_normalizer _ h1
     rw [← hbarA] at h2
-    exact conjSubgroup_eq_self_iff.mpr
-      (mem_normalizer_of_mk_mem_normalizer_bar (M := H0 M Z) hQA hAH ⟨r, hrH⟩ h2)
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
+      (mem_normalizer_of_mk_mem_normalizer (M := H0 M Z) hQA hAH ⟨r, hrH⟩ h2)
   rcases hirr.2.2.2 A hZ0A hAN hRinv with h | h
   · rw [← hbarA, h]
   · exact absurd (by rw [← hbarA, h]) hne
@@ -222,15 +222,15 @@ theorem Ctx.false_of_secondCfg (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B)
   obtain ⟨⟨hN', H₂⟩, hN'', hall⟩ := hsub
   have := hN'
   have hQH : Q ≤ H0 M Z := hc.Q_le_H0'
-  have hQN : Q ≤ hc.CN t := sec8_Q_le_CN hc ht
+  have hQN : Q ≤ hc.CN t := endgO_Q_le_CN hc ht
   have hCNR : hc.CN t ≤ Rt M (LB M Q B) t := fun x hx => (Ctx.mem_CN.mp hx).1
   have hRH0 : Rt M (LB M Q B) t ≤ H0 M Z := hc.Rt_le_H0 t
   have hCNH0 : hc.CN t ≤ H0 M Z := hCNR.trans hRH0
   have hZ0H0 : Z0 ≤ H0 M Z := hZ0.le.trans hRH0
   have hQZ0 : Q ≤ Z0 := hc.Q_le_centre ht hZ0
   have hQpos : 0 < Nat.card Q := Nat.card_pos
-  have hbar := bar_card_mul_card_of_le (M := H0 M Z) hQN hCNH0
-  have hbarZ := bar_card_mul_card_of_le (M := H0 M Z) hQZ0 hZ0H0
+  have hbar := Tim37.card_bar_mul_card_of_le (M := H0 M Z) hQN hCNH0
+  have hbarZ := Tim37.card_bar_mul_card_of_le (M := H0 M Z) hQZ0 hZ0H0
   have hbarN : Nat.card (bar (H0 M Z) Q (hc.CN t)) = Nat.card Z ^ (2 * k + 1) := by
     rw [hN] at hbar
     exact Nat.eq_of_mul_eq_mul_right hQpos (by rw [hbar]; ring)
@@ -266,23 +266,23 @@ theorem Ctx.false_of_secondCfg (hc : Ctx M Q Z B) {t : G} (ht : t ∈ LB M Q B)
         apply hCA
         rw [hcen]
         exact Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hu)
-      exact (mk_mem_bar_iff_sec4 hQA' _).mp h1
+      exact (mk_mem_bar_iff hQA' _).mp h1
     have hA'N : A' ≤ hc.CN t := by
       intro u hu
       have h1 : QuotientGroup.mk' (Q.subgroupOf (H0 M Z)) ⟨u, hA'H hu⟩ ∈
           bar (H0 M Z) Q (hc.CN t) :=
         hAN (hbarA ▸ Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hu))
-      exact (mk_mem_bar_iff_sec4 hQN _).mp h1
+      exact (mk_mem_bar_iff hQN _).mp h1
     have hRinv' : ∀ r ∈ Rt M (LB M Q B) t, conjSubgroup r A' = A' := by
       intro r hr
       have hrH : r ∈ H0 M Z := hRH0 hr
       have h1 : QuotientGroup.mk' (Q.subgroupOf (H0 M Z)) ⟨r, hrH⟩ ∈
           bar (H0 M Z) Q (Rt M (LB M Q B) t) :=
         Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hr)
-      have h2 := conjSubgroup_eq_self_iff.mp (hRinv _ h1)
+      have h2 := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hRinv _ h1)
       rw [← hbarA] at h2
-      exact conjSubgroup_eq_self_iff.mpr
-        (mem_normalizer_of_mk_mem_normalizer_bar (M := H0 M Z) hQA' hA'H ⟨r, hrH⟩ h2)
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
+        (mem_normalizer_of_mk_mem_normalizer (M := H0 M Z) hQA' hA'H ⟨r, hrH⟩ h2)
     rcases hirr.2.2.2 A' hZ0A hA'N hRinv' with h | h
     · left
       rw [← hbarA, h, hcen]

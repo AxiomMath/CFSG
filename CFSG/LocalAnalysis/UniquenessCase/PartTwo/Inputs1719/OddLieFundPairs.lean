@@ -28,9 +28,9 @@ theorem exists_commuting_of_triple_bond {p e : ℕ} [Fact p.Prime] {t : StatedLi
     (hj : ModelFacts.IsLongNode t k j.val) :
     ∃ R ∈ ModelFund p t k e, ∃ S ∈ ModelFund p t k e, Commutes R S := by
   obtain ⟨_, _, _, hext⟩ :=
-    ModelFacts.hasBruhatDatum t k p e Fact.out (ih8_isFundTag_mf hfund) hadm
+    ModelFacts.hasBruhatDatum t k p e Fact.out (Asc77.isFundTag_modelFacts hfund) hadm
   have hjl :=
-    ModelFacts.isLongestRoot_single t k p e Fact.out (ih8_isFundTag_mf hfund) hadm j hj
+    ModelFacts.isLongestRoot_single t k p e Fact.out (Asc77.isFundTag_modelFacts hfund) hadm j hj
   have hA := (modelUniv t k p e Fact.out).D.isFiniteType
   set wi := (coxeterMatrix hA).toCoxeterSystem.simple i with hwi
   set wj := (coxeterMatrix hA).toCoxeterSystem.simple j with hwj
@@ -43,12 +43,12 @@ theorem exists_commuting_of_triple_bond {p e : ℕ} [Fact p.Prime] {t : StatedLi
   have h2 : weylAction hA wj (Pi.single j 1 + 3 • Pi.single i 1) =
       2 • Pi.single j 1 + 3 • Pi.single i 1 := by
     rw [hwj, weylAction_simple, reflection_apply_coroot, map_add, map_nsmul, coroot_single,
-      coroot_single, hAji, hA.apply_self]
+      coroot_single, hAji, hA.isGeneralizedCartan.diag]
     module
   rw [h1, h2] at hγ
   have hc0 : coroot (modelUniv t k p e Fact.out).D.cartan i
       (2 • Pi.single j 1 + 3 • Pi.single i 1) = 0 := by
-    rw [map_add, map_nsmul, map_nsmul, coroot_single, coroot_single, hAij, hA.apply_self]
+    rw [map_add, map_nsmul, map_nsmul, coroot_single, coroot_single, hAij, hA.isGeneralizedCartan.diag]
     norm_num
   have hδ : (Pi.single i 1 : Fin (modelUniv t k p e Fact.out).D.rank → ℤ) ∈
       (modelUniv t k p e Fact.out).D.roots :=

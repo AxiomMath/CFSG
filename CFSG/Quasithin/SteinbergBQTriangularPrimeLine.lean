@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public noncomputable section
 
@@ -477,9 +478,6 @@ theorem map_subgroupOf_mapIso (hH : Set.InjOn π H) {K : Subgroup G₁} (hKH : K
   · rintro ⟨x, hx, rfl⟩
     exact ⟨⟨x, hKH hx⟩, hx, Subtype.ext rfl⟩
 
-theorem card_map_of_injOn (hH : Set.InjOn π H) : Nat.card (H.map π) = Nat.card H :=
-  (Nat.card_congr (mapIso π hH).toEquiv).symm
-
 theorem pCore_map_of_injOn (hH : Set.InjOn π H) {K : Subgroup G₁} (hKH : K ≤ H) {p : ℕ}
     (hK : CFSG.pCore p H = K.subgroupOf H) :
     CFSG.pCore p (H.map π) = (K.map π).subgroupOf (H.map π) := by
@@ -487,14 +485,6 @@ theorem pCore_map_of_injOn (hH : Set.InjOn π H) {K : Subgroup G₁} (hKH : K �
   exact map_subgroupOf_mapIso π hH hKH
 
 end Transport
-
-theorem mem_map_center_subtype {H : Type*} [Group H] {N : Subgroup H} {z : H} :
-    z ∈ (Subgroup.center N).map N.subtype ↔ z ∈ N ∧ ∀ n ∈ N, n * z = z * n := by
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    exact ⟨c.2, fun n hn => congrArg Subtype.val (Subgroup.mem_center_iff.1 hc ⟨n, hn⟩)⟩
-  · rintro ⟨hz, h⟩
-    exact ⟨⟨z, hz⟩, Subgroup.mem_center_iff.2 fun n => Subtype.ext (h n n.2), rfl⟩
 
 theorem isElementaryAbelian_quotient {H : Type*} [Group H] (N : Subgroup H) [N.Normal] {p : ℕ}
     (hcomm : ∀ x y : H, (x * y)⁻¹ * (y * x) ∈ N) (hpow : ∀ x : H, x ^ p ∈ N) :
@@ -650,11 +640,11 @@ theorem triangular_three_space_characteristic_prime_line {k : Type*} [Field k] [
     infer_instance
   have hq : 0 < Nat.card k ^ 3 := pow_pos Nat.card_pos 3
   have hAbcard : Nat.card ((triA k).map π) = Nat.card k ^ 3 := by
-    rw [card_map_of_injOn π hinjA, card_triA]
+    rw [RankThree.PartTwo.Sec13.card_map_eq_of_injOn π hinjA, card_triA]
   have hYcard : Nat.card Y = Nat.card k ^ 3 * p := by
-    rw [hYeq, card_map_of_injOn π hinjAK, card_triAK, hcardμ]
+    rw [hYeq, RankThree.PartTwo.Sec13.card_map_eq_of_injOn π hinjAK, card_triAK, hcardμ]
   have hXbcard : Nat.card ((triX μ).map π) = Nat.card k ^ 3 * p ^ 2 := by
-    rw [card_map_of_injOn π hinj, card_triX, hcardμ]
+    rw [RankThree.PartTwo.Sec13.card_map_eq_of_injOn π hinj, card_triX, hcardμ]
   have hrel1 : ((triA k).map π).relIndex Y = p := by
     have h := Subgroup.relIndex_mul_card (H := (triA k).map π) (K := Y)
     rw [inf_of_le_left hAbY, hAbcard, hYcard] at h

@@ -16,17 +16,6 @@ open Subgroup
 
 variable {G : Type*} [Group G] {p : ℕ}
 
-theorem commutator_eq_closure_conj_comm (H K : Subgroup G) :
-    ⁅H, K⁆ = closure {g | ∃ x ∈ H, ∃ y ∈ K, x⁻¹ * y⁻¹ * x * y = g} := by
-  rw [Subgroup.commutator_def]
-  congr 1
-  ext g
-  constructor
-  · rintro ⟨x, hx, y, hy, rfl⟩
-    exact ⟨x⁻¹, H.inv_mem hx, y⁻¹, K.inv_mem hy, by group⟩
-  · rintro ⟨x, hx, y, hy, rfl⟩
-    exact ⟨x⁻¹, H.inv_mem hx, y⁻¹, K.inv_mem hy, by group⟩
-
 theorem commutator_normalizer_le (P : Subgroup G) : ⁅P, normalizer (P : Set G)⁆ ≤ P :=
   le_normalizer_iff_commutator_le_left.mp le_rfl
 

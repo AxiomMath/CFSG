@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6D10B
 public import CFSG.ClassicalInvolution.Q3.Q3T6DR10bTX
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -173,9 +175,9 @@ theorem Std20Three.r10b_four (d : Std20Three K K' J S R R' W V z t) (c3 : Concl2
     rw [← d.late_SX c3]
     exact ⟨hsS, hsX⟩
   obtain ⟨q, hq, w, hw, rfl⟩ :=
-    Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer d.late_V_le_N_RR' hsRV
+    Quasithin.SBd8.mem_sup_of_le_normalizer d.late_V_le_N_RR' hsRV
   obtain ⟨x, hx, x', hx', rfl⟩ :=
-    Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer d.late_R'_le_N_R hq
+    Quasithin.SBd8.mem_sup_of_le_normalizer d.late_R'_le_N_R hq
   obtain ⟨k, rfl⟩ := hvgen w hw
   exact order_four_abstract hz2 hz1 ht2 DR DR' (fun x hx y hy => d.late_R_R'_comm hx hy) hvR
     hvR' hvu hvu₂ hvt hut hh.hrt hrt₂ huW hu₂W hvW ⟨x, hx, x', hx', k, rfl⟩ hs2 hs4

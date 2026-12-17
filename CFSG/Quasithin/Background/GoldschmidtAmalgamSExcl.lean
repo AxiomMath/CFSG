@@ -52,10 +52,6 @@ theorem four_le_inf_card {T Q₁ Q₂ : Subgroup E} (h₁ : Q₁ ≤ T) (h₂ : 
     Nat.mul_le_mul (by omega) (by omega)
   omega
 
-omit [Finite E] in
-theorem amalgam_symm {A₁ A₂ : Subgroup E} (h : IsGoldschmidtAmalgam A₁ A₂) :
-    IsGoldschmidtAmalgam A₂ A₁ := ⟨h.toIsGoldschmidtTriple.symm, h.pCore_eq_bot⟩
-
 theorem not_U {A₁ A₂ : Subgroup E} (h : IsGoldschmidtAmalgam A₁ A₂)
     (hT : Nat.card ↥(A₁ ⊓ A₂) = 16) (v₁ : VtxQ A₁ (pCoreOf 2 A₁)) (v₂ : VtxQ A₂ (pCoreOf 2 A₂))
     {z : E} (hzQ : z ∈ pCoreOf 2 A₁) (hz1 : z ≠ 1) (hzz : z * z = 1)
@@ -99,7 +95,7 @@ theorem both_elementary {A₁ A₂ : Subgroup E} (h : IsGoldschmidtAmalgam A₁ 
     (c₁ : CharTwo A₁) (c₂ : CharTwo A₂) (hT : Nat.card ↥(A₁ ⊓ A₂) = 16) :
     (∀ q ∈ pCoreOf 2 A₁, q * q = 1) ∧ (∀ q ∈ pCoreOf 2 A₂, q * q = 1) := by
   have hT' : Nat.card ↥(A₂ ⊓ A₁) = 16 := by rw [inf_comm]; exact hT
-  have h' := amalgam_symm h
+  have h' := GoldAmN.amalgam_symm h
   have d₁ := dich_of_vertex h.toIsGoldschmidtTriple c₁ hT
   have d₂ := dich_of_vertex h'.toIsGoldschmidtTriple c₂ hT'
   have v₁ := vtxQ_of_vertex h.toIsGoldschmidtTriple c₁ hT

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFamOuterDHigh
 public import CFSG.LocalAnalysis.StandardType.GGFamLabelDefs
 public import CFSG.LocalAnalysis.StandardType.GGFamLabelKind
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -36,14 +37,14 @@ theorem langFamRatLabel_outerD_high
     exact hne (ringChar.eq L 2)
   obtain ⟨N, b, j, hN, hN2, hbN, hsel⟩ := exists_isolating_element hτ a hp hp2 hap i
   have hNL : (N : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hN (by rw [ringChar.eq L 2]; exact fun h => hN2 h.symm)
+    famComp_natCast_ne_zero_of_ringChar_ne hN (by rw [ringChar.eq L 2]; exact fun h => hN2 h.symm)
   have hker : ∀ γ ∈ kernelRoots (famCharHom a), S.ρ γ ∈ kernelRoots (famCharHom a) :=
     fun γ hγ => rho_mem_kernelRoots_famChar S a hT hγ
   have hrank : τ.rank < 2 * compRank (componentRoots (famCharHom a) i) := by
     have h8 := rank_le_eight τ
     have h5 := hD.1
     omega
-  have hstab := image_componentRoots_eq_of_rank_gt_half S hker i hrank
+  have hstab := famTwoDHigh_image_componentRoots_eq_of_rank_gt_half S hker i hrank
   have hρΨ : ∀ γ ∈ componentRoots (famCharHom a) i,
       S.ρ γ ∈ componentRoots (famCharHom a) i := fun γ hγ => by
     rw [← hstab]

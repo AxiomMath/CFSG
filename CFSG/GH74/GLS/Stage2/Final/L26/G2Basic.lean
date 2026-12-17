@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.L26.Pair
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23eRes
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -9,16 +15,12 @@ namespace CFSG.GH74.GLS.Stage2.Final.L26
 
 open Subgroup CFSG
 open CFSG.GH74.GLS.Stage2.Local (sl2_model_facts sl2_model_center_inv central_mem_of_card_inf
-  mem_center_of_commutators_central InducedPGL2 normal_commutator_top commutator_mul_right_of_commute)
+  mem_center_of_commutators_central InducedPGL2)
 open scoped commutatorElement
 
 section Outer
 
 variable {Y : Type} [Group Y]
-
-theorem exists_mul_of_mem_sup_centralizer {L : Subgroup Y} {x : Y}
-    (hx : x ∈ L ⊔ centralizer (L : Set Y)) : ∃ a ∈ L, ∃ c ∈ centralizer (L : Set Y), x = a * c :=
-  exists_mul_of_mem_sup_of_commute (fun a ha _ hc => Subgroup.mem_centralizer_iff.mp hc a ha) hx
 
 theorem not_mem_mul_centralizer_of_inducedPGL2 {L SB RB : Subgroup Y} {r : ℕ} (hodd : Odd r)
     (hL : HasSL2Model ↥L (fun q => q = r)) (hind : InducedPGL2 L SB r) {y : Y}
@@ -66,7 +68,7 @@ theorem not_mem_mul_centralizer_of_inducedPGL2 {L SB RB : Subgroup Y} {r : ℕ} 
   have hfs : Function.Surjective f := by
     intro q
     obtain ⟨m, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨a, ha, c, hc, hmac⟩ := exists_mul_of_mem_sup_centralizer (hM m.2)
+    obtain ⟨a, ha, c, hc, hmac⟩ := exists_mul_of_mem_sup_centralizer' (hM m.2)
     refine ⟨⟨a, ha⟩, ?_⟩
     show QuotientGroup.mk (Subgroup.inclusion (le_sup_left : L ≤ L ⊔ SB) ⟨a, ha⟩) = QuotientGroup.mk m
     rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
@@ -127,12 +129,6 @@ theorem le_commutator_of_isComponent {L : Subgroup Y} (hL : IsComponent L) {y : 
     exact hy fun a ha => Subgroup.mem_centralizer_iff.mp (hbot ha) y (Subgroup.mem_zpowers y)
 
 omit [Finite Y] in
-theorem le_normalizer_of_pairwise_commute {A B : Subgroup Y} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    B ≤ normalizer (A : Set Y) := fun b hb =>
-  (Subgroup.centralizer_le_normalizer (A : Set Y))
-    (Subgroup.mem_centralizer_iff.mpr fun a ha => h a ha b hb)
-
-omit [Finite Y] in
 theorem isComponent_of_sl2_pair {L₁ L₂ Lb : Subgroup Y} {q : ℕ} (hsup : L₁ ⊔ L₂ = Lb)
     (hcomm : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a) (hLb : Lb.Normal) (hodd : Odd q) (h4 : 4 ≤ q)
     (h : HasSL2Model ↥L₁ (fun r => r = q)) : IsComponent L₁ := by
@@ -140,7 +136,7 @@ theorem isComponent_of_sl2_pair {L₁ L₂ Lb : Subgroup Y} {q : ℕ} (hsup : L�
   have hLle : L₁ ≤ Lb := hsup ▸ le_sup_left
   have hN : (L₁.subgroupOf Lb).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hLle, ← hsup]
-    exact sup_le Subgroup.le_normalizer (le_normalizer_of_pairwise_commute hcomm)
+    exact sup_le Subgroup.le_normalizer (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm)
   exact ⟨hq, Subgroup.IsSubnormal.step L₁ Lb hLle (Subgroup.Normal.isSubnormal hLb) hN⟩
 
 theorem le_of_normal_twoGroup_of_two_comps {L₁ L₂ W : Subgroup Y} [hW : W.Normal]
@@ -148,7 +144,7 @@ theorem le_of_normal_twoGroup_of_two_comps {L₁ L₂ W : Subgroup Y} [hW : W.No
     (hZ₁ : ∀ a ∈ L₁, (∀ c ∈ L₁, c * a = a * c) → a ∈ L₂)
     (hW2 : ∀ w ∈ W, ∃ k : ℕ, w ^ (2 ^ k) = 1) (hWle : W ≤ L₁ ⊔ L₂) : W ≤ L₂ := by
   intro w hw
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm (hWle hw)
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hWle hw)
   have hD : (W.subgroupOf L₁).Normal := hW.subgroupOf L₁
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hq₁ hD with htop | hcen
   · exfalso
@@ -172,7 +168,7 @@ theorem le_of_normal_twoGroup_of_two_comps {L₁ L₂ W : Subgroup Y} [hW : W.No
       apply hcen
       refine Subgroup.mem_subgroupOf.mpr ?_
       have hg : (g : Y) * b = b * (g : Y) := hcomm g g.2 b hb
-      have e1 : ⁅(g : Y), a * b⁆ = ⁅(g : Y), a⁆ := commutator_mul_right_of_commute hg
+      have e1 : ⁅(g : Y), a * b⁆ = ⁅(g : Y), a⁆ := OddStandard.SmallF3.Omega.commutatorElement_mul_right_central hg
       have e2 : ((⁅g, (⟨a, ha⟩ : ↥L₁)⁆ : ↥L₁) : Y) = ⁅(g : Y), a⁆ := by
         simp [commutatorElement_def]
       rw [e2, ← e1]

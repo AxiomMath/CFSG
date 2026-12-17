@@ -59,7 +59,7 @@ theorem card_hatS (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G) (hS : St
     rw [eq_bot_iff]
     rintro x ⟨hxN, hxS⟩
     have hxpc : (x : LGL 2 Mo.W) ∈ pCoreOf 2 (hatK Mo V) :=
-      (CFSG.mem_openPCoreOf_iff x).2 hxN
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).2 hxN
     have hxV : (x : LGL 2 Mo.W) ∈ Mo.img V := hxS
     have hxbot : (x : LGL 2 Mo.W) ∈ (⊥ : Subgroup (LGL 2 Mo.W)) := by
       rw [← hVpCore_bot]
@@ -145,7 +145,7 @@ theorem sevenElevenAlt_hat (hTim : TimmesfeldTIRootInput) (hGen : SevenK.TwoConj
     have h1 : ψ k ∈ CFSG.pCore 2 ↥(hatK Mo V) ↔
         projG (Mo.img H) (k : VG (Mo.img H)) ∈ pCoreOf 2 (hatK Mo V) := by
       rw [← hψ_eq k]
-      exact (CFSG.mem_openPCoreOf_iff (ψ k)).symm
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (ψ k)).symm
     have h2 : projG (Mo.img H) (k : VG (Mo.img H)) ∈ pCoreOf 2 (hatK Mo V) ↔
         (k : VG (Mo.img H)) ∈ pCoreOf 2 K₁ := by
       rw [show hatK Mo V = kHatOf (hatGamma Mo V) from (kHatOf_hatGamma_eq Mo V hVH).symm]

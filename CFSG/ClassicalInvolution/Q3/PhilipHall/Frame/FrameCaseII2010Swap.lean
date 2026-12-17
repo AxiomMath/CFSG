@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII2010Late10
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -37,7 +41,7 @@ theorem Std20Frame.exists_conj_into_S (d : Std20Frame K K' J S R R' W V z t) {c 
     (hc : c ∈ Subgroup.centralizer ({z} : Set G)) (hc2 : IsPGroup 2 ↥(Subgroup.zpowers c)) :
     ∃ y ∈ Subgroup.centralizer ({z} : Set G), y * c * y⁻¹ ∈ (S : Subgroup G) := by
   obtain ⟨P', hP', hcP'⟩ := IsSylow2In.exists_ge hc2 (Subgroup.zpowers_le.mpr hc)
-  obtain ⟨y, hy, hyP⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hP' d.isSylow2In_S_centralizer
+  obtain ⟨y, hy, hyP⟩ := Thompson.exists_conj_of_isSylow2In hP' d.isSylow2In_S_centralizer
   refine ⟨y, hy, ?_⟩
   rw [← hyP]
   exact conj_mem_conjSub (hcP' (Subgroup.mem_zpowers c))
@@ -74,7 +78,7 @@ theorem Std20Frame.swap_fusion [FrameSimple G] (d : Std20Frame K K' J S R R' W V
   have hc₀4 : c₀ ^ 4 = 1 := by
     have h : c₀ = (MulAut.conj g⁻¹) (b ^ n) := by simp [hc₀]
     rw [h, ← map_pow, ← pow_mul, mul_comm, pow_mul, hb4', one_pow, map_one]
-  obtain ⟨y, hyC, hyS⟩ := d.exists_conj_into_S hg (T3CII.isPGroup_zpowers_of_pow_four hc₀4)
+  obtain ⟨y, hyC, hyS⟩ := d.exists_conj_into_S hg (burnsideA315y_isPGroup_zpowers hc₀4)
   set c : G := y * c₀ * y⁻¹ with hc
   have hcC : c ∈ Subgroup.centralizer ({z} : Set G) := by
     refine Subgroup.mul_mem _ (Subgroup.mul_mem _ hyC hg) (Subgroup.inv_mem _ hyC)
@@ -114,7 +118,7 @@ theorem Std20Frame.swap_fusion [FrameSimple G] (d : Std20Frame K K' J S R R' W V
         by_contra h
         apply hneq
         have hb' : ϕ ⟨b, hbC⟩ ^ n = ϕ ⟨b, hbC⟩ := z2_pow_odd _ _ hn
-        exact (z2_eq_of_ne_one h hϕb).trans hb'.symm
+        exact (eq_of_ne_one_multiplicative h hϕb).trans hb'.symm
       exact (hϕ ⟨c, hcC⟩).mp (hϕc.trans h0)
     · rw [hc, hc₀, hcconj]
 
@@ -269,9 +273,9 @@ theorem Std20Frame.r10b_four (d : Std20Frame K K' J S R R' W V z t)
     rw [← frame_SX d c8]
     exact ⟨hsS, hsX⟩
   obtain ⟨q, hq, w, hw, rfl⟩ :=
-    Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer d.late_V_le_N_RR' hsRV
+    Quasithin.SBd8.mem_sup_of_le_normalizer d.late_V_le_N_RR' hsRV
   obtain ⟨x, hx, x', hx', rfl⟩ :=
-    Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer d.late_R'_le_N_R hq
+    Quasithin.SBd8.mem_sup_of_le_normalizer d.late_R'_le_N_R hq
   obtain ⟨k, rfl⟩ := hvgen w hw
   exact order_four_abstract hz2 hz1 ht2 DR DR' (fun x hx y hy => d.late_R_R'_comm hx hy) hvR
     hvR' hvu hvu₂ hvt hut hh.hrt hrt₂ huW hu₂W hvW ⟨x, hx, x', hx', k, rfl⟩ hs2 hs4

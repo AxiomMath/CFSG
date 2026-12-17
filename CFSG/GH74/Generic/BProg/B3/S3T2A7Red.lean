@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S3T2A7Defs
 public import CFSG.GH74.Generic.BProg.B3.ObsPump
 public import CFSG.GH74.Generic.BProg.B3.S3BootDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -59,32 +61,10 @@ theorem secGH_barQ (hK : KGH G) {C : Subgroup G} (hC : C ≠ ⊤) : SecGH (barQ 
   exact Generic.ghList_of_surjection hK hH' f hf hs hn
 
 omit [Finite G] in
-theorem centralizer_ne_top (hG : IsSimpleGroup G) (hnab : ∃ u v : G, u * v ≠ v * u) {a : G}
-    (ha : a ≠ 1) : centralizer ({a} : Set G) ≠ ⊤ := by
-  intro htop
-  have hZ : a ∈ center G := Subgroup.mem_center_iff.mpr fun g =>
-    mem_centralizer_singleton_iff.mp (htop ▸ Subgroup.mem_top g)
-  rcases hG.eq_bot_or_eq_top_of_normal (center G) with h | h
-  · exact ha (Subgroup.mem_bot.mp (h ▸ hZ))
-  · obtain ⟨u, v, huv⟩ := hnab
-    exact huv (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top v) u)
-
-omit [Finite G] in
-theorem isElementaryAbelian_of_forall {X : Type*} [Group X] {U : Subgroup X}
-    (hab : ∀ u ∈ U, ∀ v ∈ U, u * v = v * u) (hsq : ∀ u ∈ U, u * u = 1) :
-    CFSG.IsElementaryAbelian 2 ↥U := by
-  have : IsMulCommutative ↥U := ⟨⟨fun a b => Subtype.ext (hab a a.2 b b.2)⟩⟩
-  refine { toIsMulCommutative := inferInstance, exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_of_forall_pow_eq_one fun a => ?_
-  apply Subtype.ext
-  rw [Subgroup.coe_pow, Subgroup.coe_one, sq]
-  exact hsq a a.2
-
-omit [Finite G] in
 theorem bar_isElementaryAbelian {a : G} {B : Subgroup G} (hBel : CFSG.IsElementaryAbelian 2 ↥B) :
     CFSG.IsElementaryAbelian 2 ↥(PumpCalc.bar a B) := by
   obtain ⟨hc, hsq⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hBel
-  refine isElementaryAbelian_of_forall ?_ ?_
+  refine IsElementaryAbelian.two_of_forall_mul_self ?_ ?_
   · rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
     rw [← map_mul, ← map_mul]
     congr 1
@@ -149,9 +129,9 @@ theorem gammaK_bar_le {a : G} {B M : Subgroup G} (hBel : CFSG.IsElementaryAbelia
   have hEB : E ≤ B := by
     rintro _ ⟨e, he, rfl⟩
     exact Subgroup.mem_subgroupOf.mp he.1
-  have hEel : CFSG.IsElementaryAbelian 2 ↥E := Th2Sig6.isElementaryAbelian_of_le hBel hEB
+  have hEel : CFSG.IsElementaryAbelian 2 ↥E := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hBel hEB
   have hQel : CFSG.IsElementaryAbelian 2 ↥Q :=
-    Th2Sig6.isElementaryAbelian_of_le (bar_isElementaryAbelian hBel) hQB
+    RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le (bar_isElementaryAbelian hBel) hQB
   have hinj : Function.Injective ((barMk ↥C).comp E'.subtype) := fun x y hxy =>
     Subtype.ext (Th2.Bal.piBar_injOn hsq x.2.1 y.2.1 hxy)
   have hr : ((barMk ↥C).comp E'.subtype).range = E'.map (barMk ↥C) := by
@@ -170,20 +150,6 @@ theorem gammaK_bar_le {a : G} {B M : Subgroup G} (hBel : CFSG.IsElementaryAbelia
     le_iSup₂_of_le E hEB (le_iSup_of_le (by rw [hrk]; exact hQr) le_rfl)
   exact hNE (Subgroup.le_normalizer_map C.subtype ⟨c, hc, rfl⟩)
 
-omit [Finite G] in
-theorem le_pPrimeCoreOf_of_odd {X : Type*} [Group X] {A Z : Subgroup X} (hAZ : A ≤ Z)
-    (hnorm : Z ≤ normalizer (A : Set X)) (hodd : Odd (Nat.card ↥A)) : A ≤ pPrimeCoreOf 2 Z := by
-  have hnormal : (A.subgroupOf Z).Normal := by
-    refine ⟨fun u hu h => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at hu ⊢
-    simpa using (Subgroup.mem_normalizer_iff.mp (hnorm h.2) u).mp hu
-  have hcop : Nat.Coprime 2 (Nat.card (A.subgroupOf Z)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAZ).toEquiv]
-    exact Nat.coprime_two_left.2 hodd
-  have hle : A.subgroupOf Z ≤ pPrimeCore 2 ↥Z := le_sSup ⟨hnormal, hcop⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hAZ]
-  exact Subgroup.map_mono hle
-
 theorem bar_mem_pPrimeCoreOf {a w : G} {M : Subgroup G} (hwM : w ∈ pPrimeCoreOf 2 M)
     (hwC : w ∈ centralizer ({a} : Set G)) :
     barMk ↥(centralizer ({a} : Set G)) ⟨w, hwC⟩ ∈ pPrimeCoreOf 2 (PumpCalc.bar a M) := by
@@ -192,7 +158,7 @@ theorem bar_mem_pPrimeCoreOf {a w : G} {M : Subgroup G} (hwM : w ∈ pPrimeCoreO
   have hodd : Odd (Nat.card ↥(W.map (barMk ↥C))) := by
     have h1 : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := by
       rw [pPrimeCoreOf, Subgroup.card_map_of_injective M.subtype_injective]
-      exact odd_card_pPrimeCore _
+      exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _
     have h2 : Nat.card ↥W = Nat.card ↥(W.map C.subtype) :=
       (Subgroup.card_map_of_injective C.subtype_injective).symm
     have h3 : W.map C.subtype ≤ pPrimeCoreOf 2 M := by
@@ -200,7 +166,7 @@ theorem bar_mem_pPrimeCoreOf {a w : G} {M : Subgroup G} (hwM : w ∈ pPrimeCoreO
       exact Subgroup.mem_subgroupOf.mp hu
     have h4 : Odd (Nat.card ↥W) := h2 ▸ h1.of_dvd_nat (Subgroup.card_dvd_of_le h3)
     exact h4.of_dvd_nat (Subgroup.card_map_dvd _ _)
-  refine le_pPrimeCoreOf_of_odd ?_ ?_ hodd ⟨⟨w, hwC⟩, Subgroup.mem_subgroupOf.mpr hwM, rfl⟩
+  refine Stage2.Signalizer.Odd87.subsec_le_pPrimeCoreOf_of_odd ?_ ?_ hodd ⟨⟨w, hwC⟩, Subgroup.mem_subgroupOf.mpr hwM, rfl⟩
   · exact Subgroup.map_mono fun u hu => Subgroup.mem_subgroupOf.mpr
       (Th2Sig6.pPrimeCoreOf_le (Subgroup.mem_subgroupOf.mp hu))
   · rintro _ ⟨m, hm, rfl⟩
@@ -217,12 +183,12 @@ theorem exists_X_not_cSec {A D J : Subgroup G} {a : G} (hAel : CFSG.IsElementary
     (h : Obs32 A a D J) :
     ∃ n ∈ AG D ⊓ centralizer ({a} : Set G), n ∉ centralizerSection J (pPrimeCoreOf 2 J) := by
   rcases h.unbal with ⟨-, hnle⟩ | ⟨-, c, hc, b, hbA, hcb⟩
-  · exact IsConcreteLE.not_le_iff_exists.mp hnle
+  · exact not_le_iff_exists_mem_notMem.mp hnle
   · refine ⟨⁅c, b⁆, ?_, hcb⟩
     have hbC : b ∈ centralizer ({a} : Set G) :=
       mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp h.y_cent b hbA)
     have hbN : b ∈ normalizer ((AG D ⊓ centralizer ({a} : Set G) : Subgroup G) : Set G) :=
-      mem_normalizer_inf (Th2Sig10.le_normalizer_AG hAel h.D_le.1 hbA)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Th2Sig10.le_normalizer_AG hAel h.D_le.1 hbA)
         (Subgroup.le_normalizer hbC)
     have h1 : b * c⁻¹ * b⁻¹ ∈ AG D ⊓ centralizer ({a} : Set G) :=
       (Subgroup.mem_normalizer_iff.mp hbN c⁻¹).mp (inv_mem hc)
@@ -245,9 +211,9 @@ theorem setting125_bar {x : G} {K A B M : Subgroup G} {a : G} (h : Boot15B G x K
     mem_centralizer_singleton_iff.mpr (hBc b hb a haB)
   have ha1 : a ≠ 1 := fun h1 => by simp [h1] at ha2
   exact
-    { core := CFSG.GH74.GLS.pPrimeCore_quotient_eq_bot _
+    { core := Uniqueness.pPrimeCore_quotient_pPrimeCore _
       sec4 := sectional_barQ h.hyp.gen4 _
-      secGH := secGH_barQ h.hyp.kgh (centralizer_ne_top h.hyp.simple h.hyp.nonab ha1)
+      secGH := secGH_barQ h.hyp.kgh (asm_centralizer_ne_top h.hyp.simple h.hyp.nonab ha1)
       comp := PumpCalc.isComponent_bar hJ
       B_el := bar_isElementaryAbelian hBel
       B_rank := pRank_bar hBel hBC h.B_rank

@@ -5,6 +5,11 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGFacts26
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26k
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -77,30 +82,6 @@ theorem false_of_e27 (hsq : CFSG.IsStronglyQuasithin Q) {E : Subgroup Q} (hE : I
   have h2 := (CFSG.SectionRank.isStronglyQuasithin_iff.mp hsq) 3 Nat.prime_three (by norm_num)
   omega
 
-omit [Finite Q] in
-theorem conjK_apply {K : Subgroup Q} {g : Q} (hg : g ∈ Subgroup.normalizer (K : Set Q)) (x : ↥K) :
-    ((K.normalizerMonoidHom ⟨g, hg⟩ x : ↥K) : Q) = g * x * g⁻¹ :=
-  K.normalizerMonoidHom_apply_apply_coe ⟨g, hg⟩ x
-
-omit [Finite Q] in
-theorem mem_center_of_conj_eq_one {X : Type} [Group X] {c : X} (h : MulAut.conj c = 1) :
-    c ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff]
-  intro x
-  have := congrArg (fun α : MulAut X => α x) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc x * c = c * x * c⁻¹ * c := by rw [this]
-    _ = c * x := by group
-
-theorem card_hat {X : Type} [Group X] [Finite X] (hX : IsHat X (alternatingGroup (Fin 7))) :
-    Nat.card X = 7560 := by
-  obtain ⟨e⟩ := hX.2.2
-  have hA7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-    rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-    norm_num [Nat.factorial]
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X),
-    Nat.card_congr e.toEquiv, hA7, hX.2.1]
-
 theorem pow_three_of_mem_center {X : Type} [Group X] [Finite X]
     (hX : IsHat X (alternatingGroup (Fin 7))) {z : X} (hz : z ∈ Subgroup.center X) : z ^ 3 = 1 := by
   have h := pow_card_eq_one' (G := ↥(Subgroup.center X)) (x := ⟨z, hz⟩)
@@ -110,7 +91,7 @@ theorem pow_three_of_mem_center {X : Type} [Group X] [Finite X]
 theorem exists_E9 (hD : FactHatA7Loc12626) {X : Type} [Group X] [Finite X]
     (hX : IsHat X (alternatingGroup (Fin 7))) :
     ∃ E : Subgroup X, IsElemAbelian 3 E ∧ Nat.card E = 9 ∧ Subgroup.center X ≤ E := by
-  have h2 : 2 ∣ Nat.card X := by rw [card_hat hX]; norm_num
+  have h2 : 2 ∣ Nat.card X := by rw [A6.A6Hat7.card_of_isHat_alt7 hX]; norm_num
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := exists_prime_orderOf_dvd_card' (G := X) 2 h2
   have hk2 : k ^ 2 = 1 := by rw [← hk]; exact pow_orderOf_eq_one k
@@ -141,11 +122,11 @@ theorem mem_of_pow_three (hsq : CFSG.IsStronglyQuasithin Q) (hD : FactHatA7Loc12
     intro x
     have h1 := congrArg (fun β : MulAut ↥K => ((β x : ↥K) : Q)) hk
     simp only [MulAut.conj_apply] at h1
-    rw [conjK_apply] at h1
+    rw [coe_normalizerMonoidHom_apply] at h1
     simpa using h1
   have hk3 : k ^ 3 = 1 := by
     apply d1
-    apply mem_center_of_conj_eq_one
+    apply ii4_mem_center_of_conj_eq_one
     rw [map_pow, hk, hα3]
   set c := (k : Q)⁻¹ * p with hc
   have hcK : ∀ x ∈ K, c * x = x * c := by
@@ -188,13 +169,6 @@ theorem L_le_K (hsq : CFSG.IsStronglyQuasithin Q) (hD : FactHatA7Loc12626)
   rintro x ⟨hxL, hxodd⟩
   exact mem_of_pow_three hsq hD hK (hc.L_norm hxL) (hc.L_three x hxL hxodd)
 
-omit [Finite Q] in
-theorem conj_eq_one_of_mem_center {X : Type} [Group X] {ζ : X} (hζ : ζ ∈ Subgroup.center X) :
-    MulAut.conj ζ = 1 := by
-  ext x
-  rw [MulAut.conj_apply, MulAut.one_apply, (Subgroup.mem_center_iff.mp hζ x).symm]
-  group
-
 theorem exists_inv (hsq : CFSG.IsStronglyQuasithin Q) (hD : FactHatA7Loc12626)
     (hc : Conf12626 K L P T v) (hK : IsHat ↥K (alternatingGroup (Fin 7))) :
     ∃ k₀ : ↥K, k₀ ^ 2 = 1 ∧ k₀ ≠ 1 ∧ ∀ x ∈ K, v * x * v⁻¹ = k₀ * x * (k₀ : Q)⁻¹ := by
@@ -206,7 +180,7 @@ theorem exists_inv (hsq : CFSG.IsStronglyQuasithin Q) (hD : FactHatA7Loc12626)
   have hfix : ∀ x ∈ P.subgroupOf K, α x = x := by
     intro x hx
     apply Subtype.ext
-    rw [hα, conjK_apply, hc.L_cent x (hc.P_le hx)]
+    rw [hα, coe_normalizerMonoidHom_apply, hc.L_cent x (hc.P_le hx)]
     group
   have hP9 : Nat.card (P.subgroupOf K) = 9 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPK).toEquiv, hc.P_card]
@@ -216,7 +190,7 @@ theorem exists_inv (hsq : CFSG.IsStronglyQuasithin Q) (hD : FactHatA7Loc12626)
     have : (⟨v, hc.v_norm⟩ : ↥(Subgroup.normalizer (K : Set Q))) ^ 2 = 1 :=
       Subtype.ext (by simpa using hc.v_sq)
     rw [this, map_one]
-  have hζ : k ^ 2 ∈ Subgroup.center ↥K := mem_center_of_conj_eq_one (by rw [map_pow, hk, hα2])
+  have hζ : k ^ 2 ∈ Subgroup.center ↥K := ii4_mem_center_of_conj_eq_one (by rw [map_pow, hk, hα2])
   have hζ3 : (k ^ 2) ^ 3 = 1 := pow_three_of_mem_center hK hζ
   have hkζ : Commute k (k ^ 2) := (Commute.refl k).pow_right 2
   have hconj : MulAut.conj (k * k ^ 2) = α := by
@@ -231,13 +205,13 @@ theorem exists_inv (hsq : CFSG.IsStronglyQuasithin Q) (hD : FactHatA7Loc12626)
     apply hx
     have h2 := congrArg (fun β : MulAut ↥K => ((β ⟨x, hxK⟩ : ↥K) : Q)) hconj
     simp only [MulAut.one_apply] at h2
-    rw [hα, conjK_apply] at h2
+    rw [hα, coe_normalizerMonoidHom_apply] at h2
     calc v * x = v * x * v⁻¹ * v := by group
       _ = x * v := by rw [← h2]
   · intro x hxK
     have h2 := congrArg (fun β : MulAut ↥K => ((β ⟨x, hxK⟩ : ↥K) : Q)) hconj
     simp only [MulAut.conj_apply] at h2
-    rw [hα, conjK_apply] at h2
+    rw [hα, coe_normalizerMonoidHom_apply] at h2
     rw [← h2]
     simp
 
@@ -327,22 +301,6 @@ theorem T_le_normalizer (hsq : CFSG.IsStronglyQuasithin Q) (hD : FactHatA7Loc126
 
 
 omit [Finite Q] in
-theorem eq_one_of_two_three {x : Q} {n : ℕ} (h2 : x ^ 2 ^ n = 1) (h3 : x ^ 3 = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one h2
-  have h1' : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have hc : Nat.Coprime (2 ^ n) 3 := Nat.Coprime.pow_left n (by norm_num)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hc) h1')
-
-omit [Finite Q] in
-theorem mem_normalizer_of_forall {S : Subgroup Q} {g : Q} (h1 : ∀ x ∈ S, g * x * g⁻¹ ∈ S)
-    (h2 : ∀ x ∈ S, g⁻¹ * x * g ∈ S) : g ∈ Subgroup.normalizer (S : Set Q) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h1 x, fun hx => ?_⟩
-  have := h2 _ hx
-  simpa [mul_assoc] using this
-
-omit [Finite Q] in
 theorem le_normalizer_inf (hTP : T ≤ Subgroup.normalizer (P : Set Q)) :
     P ⊔ T ≤ Subgroup.normalizer ((T ⊓ Subgroup.centralizer (P : Set Q) : Subgroup Q) : Set Q) := by
   have hconj : ∀ g ∈ T, ∀ y ∈ T ⊓ Subgroup.centralizer (P : Set Q),
@@ -357,8 +315,8 @@ theorem le_normalizer_inf (hTP : T ≤ Subgroup.normalizer (P : Set Q)) :
     calc p * (g * y * g⁻¹) = g * ((g⁻¹ * p * g⁻¹⁻¹) * y) * g⁻¹ := by group
       _ = g * (y * (g⁻¹ * p * g⁻¹⁻¹)) * g⁻¹ := by rw [h1]
       _ = g * y * g⁻¹ * p := by group
-  refine sup_le (fun p hp => mem_normalizer_of_forall (fun y hy => ?_) (fun y hy => ?_))
-    (fun g hg => mem_normalizer_of_forall (hconj g hg) (fun y hy => ?_))
+  refine sup_le (fun p hp => mem_normalizer_of_conj' (fun y hy => ?_) (fun y hy => ?_))
+    (fun g hg => mem_normalizer_of_conj' (hconj g hg) (fun y hy => ?_))
   · have h1 := Subgroup.mem_centralizer_iff.mp hy.2 p hp
     have : p * y * p⁻¹ = y := by rw [h1]; group
     rw [this]
@@ -401,7 +359,7 @@ theorem pCoreOf_eq (hc : Conf12626 K L P T v) (hLP : L = P)
       rw [e]
       exact (pCoreOf 2 (P ⊔ T)).mul_mem hx h3
     obtain ⟨n, hn⟩ := hO2 ⟨_, h2⟩
-    have h4 := eq_one_of_two_three (by simpa using congrArg Subtype.val hn) (hc.P_elem.2 _ h1)
+    have h4 := cube_two_pow_eq_one (by simpa using congrArg Subtype.val hn) (hc.P_elem.2 _ h1)
     calc p * x = (x * p * x⁻¹ * p⁻¹)⁻¹ * x * p := by group
       _ = x * p := by rw [h4, inv_one, one_mul]
   · exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_right)
@@ -439,7 +397,7 @@ theorem map_le_T (hc : Conf12626 K L P T v) (hTK : T ≤ Subgroup.normalizer (K 
       rw [conj_pow, h1]
       group
   have hTN : T ≤ Subgroup.normalizer ((A.map K.subtype : Subgroup Q) : Set Q) := fun t ht =>
-    mem_normalizer_of_forall (hconj t ht) (fun y hy => by
+    mem_normalizer_of_conj' (hconj t ht) (fun y hy => by
       simpa using hconj t⁻¹ (T.inv_mem ht) y hy)
   have h1 : IsPGroup 2 (T ⊔ A.map K.subtype : Subgroup Q) :=
     IsPGroup.to_sup_of_normal_right' hc.sylow.2.1 (hA2.map K.subtype) hTN
@@ -474,7 +432,7 @@ theorem conj_mem_inf (hD : FactHatA7Loc12626) (hc : Conf12626 K L P T v)
   have hfix : ∀ e ∈ P.subgroupOf K, α e = e := by
     intro e he
     apply Subtype.ext
-    rw [hα, conjK_apply, ← Subgroup.mem_centralizer_iff.mp hrC e he]
+    rw [hα, coe_normalizerMonoidHom_apply, ← Subgroup.mem_centralizer_iff.mp hrC e he]
     group
   have hE9 : Nat.card (P.subgroupOf K) = 9 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPK).toEquiv, hc.P_card]
@@ -487,7 +445,7 @@ theorem conj_mem_inf (hD : FactHatA7Loc12626) (hc : Conf12626 K L P T v)
       Subtype.ext (by simpa using hrn)
     rw [this, map_one]
   have hζ : κ ^ 2 ^ n ∈ Subgroup.center ↥K :=
-    mem_center_of_conj_eq_one (by rw [map_pow, hκ, hαn])
+    ii4_mem_center_of_conj_eq_one (by rw [map_pow, hκ, hαn])
   have hζ3 : (κ ^ 2 ^ n) ^ 3 = 1 := pow_three_of_mem_center hK hζ
   have hζm : (κ ^ 2 ^ n) ^ (2 * 2 ^ n) ∈ Subgroup.center ↥K := Subgroup.pow_mem _ hζ _
   set κ' := κ * (κ ^ 2 ^ n) ^ (2 * 2 ^ n) with hκ'
@@ -511,7 +469,7 @@ theorem conj_mem_inf (hD : FactHatA7Loc12626) (hc : Conf12626 K L P T v)
   have hkey : r * (x : Q)⁻¹ * r⁻¹ = κ' * (x : Q)⁻¹ * (κ' : Q)⁻¹ := by
     have h1 := congrArg (fun β : MulAut ↥K => ((β x⁻¹ : ↥K) : Q)) hκ'α
     simp only [MulAut.conj_apply] at h1
-    rw [hα, conjK_apply] at h1
+    rw [hα, coe_normalizerMonoidHom_apply] at h1
     simpa using h1.symm
   have hw : x * κ' * x⁻¹ * κ'⁻¹ ∈ A := by
     have h1 : x * κ' * x⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (hSA hx) κ').mp hκ'A
@@ -556,7 +514,7 @@ theorem exists_three_normalizer (hsq : CFSG.IsStronglyQuasithin Q) (hD : FactHat
     rw [Subgroup.card_map_of_injective K.subtype_injective, hS27], ?_⟩
   rw [pCoreOf_eq hc hLP hTP]
   rintro _ ⟨x, hx, rfl⟩
-  refine mem_normalizer_of_forall
+  refine mem_normalizer_of_conj'
     (fun r hr => conj_mem_inf hD hc hK hTK hPK hAC hAmax hSA hAT hx hr) (fun r hr => ?_)
   have := conj_mem_inf hD hc hK hTK hPK hAC hAmax hSA hAT (S.inv_mem hx) hr
   simpa using this
@@ -587,7 +545,7 @@ theorem map_pCoreOf_eq {H X : Subgroup G} (hXH : X ≤ H) :
     rintro _ ⟨y, hy, rfl⟩
     have hyN : (y : G) ∈ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
       hXN (Subgroup.mem_subgroupOf.mp hy)
-    refine S126C.mem_normalizer_of_forall ?_ ?_
+    refine mem_normalizer_of_conj' ?_ ?_
     · rintro _ ⟨a, ha, rfl⟩
       refine ⟨y * a * y⁻¹, Subgroup.mem_subgroupOf.mpr ?_, by simp⟩
       exact (Subgroup.mem_normalizer_iff.mp hyN a).mp (Subgroup.mem_subgroupOf.mp ha)
@@ -613,7 +571,7 @@ theorem map_pCoreOf_eq {H X : Subgroup G} (hXH : X ≤ H) :
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         (fun g hg => ((hmemY g).mp hg).2.2) (fun g hgX => ?_) ?_
       · have hgH := hXH hgX
-        refine S126C.mem_normalizer_of_forall (fun y hy => ?_) (fun y hy => ?_)
+        refine mem_normalizer_of_conj' (fun y hy => ?_) (fun y hy => ?_)
         · obtain ⟨hyH, hyB, hyX⟩ := (hmemY y).mp hy
           refine (hmemY _).mpr ⟨H.mul_mem (H.mul_mem hgH hyH) (H.inv_mem hgH), ?_,
             X.mul_mem (X.mul_mem hgX hyX) (X.inv_mem hgX)⟩
@@ -674,7 +632,7 @@ theorem exists_lift {H R : Subgroup G} (hRH : R ≤ H) (hQR : pCoreOf 2 H ≤ R)
     have h2 : π (a⁻¹ * (s * ⟨r, hrH⟩ * s⁻¹)) = 1 := by
       rw [map_mul, map_inv, hae, map_mul, map_mul, map_inv]
       group
-    rw [hπ, QuotientGroup.mk'_apply, mk_eq_one_iff] at h2
+    rw [hπ, QuotientGroup.mk'_apply, He16.mk_eq_one_iff_mem_pCoreOf'] at h2
     have h3 : (s : G) * r * (s : G)⁻¹ = (a : G) * ((a⁻¹ * (s * ⟨r, hrH⟩ * s⁻¹) : ↥H) : G) := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       group
@@ -684,7 +642,7 @@ theorem exists_lift {H R : Subgroup G} (hRH : R ≤ H) (hQR : pCoreOf 2 H ≤ R)
     intro sb hsb
     obtain ⟨s, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥H) sb
     refine ⟨s, Subgroup.mem_subgroupOf.mpr ?_, rfl⟩
-    refine S126C.mem_normalizer_of_forall (hconj s (hSN hsb)) (fun r hr => ?_)
+    refine mem_normalizer_of_conj' (hconj s (hSN hsb)) (fun r hr => ?_)
     have := hconj s⁻¹ (by rw [map_inv]; exact Subgroup.inv_mem _ (hSN hsb)) r hr
     simpa using this
   have hdvd : 3 ^ 3 ∣ Nat.card N₁ := by

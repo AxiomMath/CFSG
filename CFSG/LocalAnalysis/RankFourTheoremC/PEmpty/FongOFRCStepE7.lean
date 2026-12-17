@@ -7,6 +7,8 @@ import CFSG.RankThree.PartOne.KE.CTCasesE7CoxEighteen
 import CFSG.RankThree.PartOne.KE.CTCasesE7Sev
 import CFSG.RankThree.PartOne.KE.CTMain
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -16,34 +18,11 @@ open CFSG.Blueprint.Chevalley
 open CFSG.RankThree.Chevalley (exhaustionPhi exhaustionMinusFactors small_prime_geom_sum_guard)
 
 
-theorem E7_zmod5_phi7_ne : ∀ x : ZMod 5, x ^ 6 + x ^ 5 + x ^ 4 + x ^ 3 + x ^ 2 + x + 1 ≠ 0 := by
-  decide
-
-theorem E7_zmod7_phi5_ne : ∀ x : ZMod 7, x ^ 4 + x ^ 3 + x ^ 2 + x + 1 ≠ 0 := by
-  decide
-
-theorem E7_zmod5_phi8_ne : ∀ x : ZMod 5, x ^ 4 + 1 ≠ 0 := by
-  decide
-
 theorem E7_zmod7_phi8_ne : ∀ x : ZMod 7, x ^ 4 + 1 ≠ 0 := by
-  decide
-
-theorem E7_zmod7_phi10_ne : ∀ x : ZMod 7, x ^ 4 - x ^ 3 + x ^ 2 - x + 1 ≠ 0 := by
-  decide
-
-theorem E7_zmod5_phi12_ne : ∀ x : ZMod 5, x ^ 4 - x ^ 2 + 1 ≠ 0 := by
   decide
 
 theorem E7_zmod7_phi12_ne : ∀ x : ZMod 7, x ^ 4 - x ^ 2 + 1 ≠ 0 := by
   decide
-
-theorem E7_zmod5_phi14_ne : ∀ x : ZMod 5, x ^ 6 - x ^ 5 + x ^ 4 - x ^ 3 + x ^ 2 - x + 1 ≠ 0 := by
-  decide
-
-theorem E7_p_eq_five_or_seven {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hp7 : ¬ 7 < p) :
-    p = 5 ∨ p = 7 := by
-  have : p ≤ 7 := by omega
-  interval_cases p <;> first | omega | (exfalso; revert hp; norm_num)
 
 section
 
@@ -75,10 +54,10 @@ theorem untwCrossRankStep_E7 (g5 : CyclicSylowGap Tag.E7 5) (g8 : CyclicSylowGap
   have hcong := natCast_card_eq_of_pow (p := p) hK hk
   have hpk : ¬ p ∣ Nat.card k := by
     rw [hk]
-    exact OFRC.not_dvd_pow_of_ne hp hℓ hne
+    exact not_dvd_pow hp hℓ hne
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK]
-    exact OFRC.not_dvd_pow_of_ne hp hℓ hne
+    exact not_dvd_pow hp hℓ hne
   have hlow : ∀ e : ℕ, (e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 6) →
       (p : ℤ) ∣ (exhaustionPhi e).eval (Nat.card K : ℤ) →
       2 ≤ CFSG.Open.pRank p (⊤ : Subgroup (adjointGroup Tag.E7 k)) := by
@@ -122,7 +101,7 @@ theorem untwCrossRankStep_E7 (g5 : CyclicSylowGap Tag.E7 5) (g8 : CyclicSylowGap
           (ZMod.intCast_zmod_eq_zero_iff_dvd _ 7).2 hpm
         simp only [exhaustionPhi, Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X,
           Polynomial.eval_one, Int.cast_add, Int.cast_pow, Int.cast_one] at hz
-        exact E7_zmod7_phi5_ne _ hz
+        exact zmod7_phi5_ne _ hz
   · exact hlow 6 (by simp) hpm
   ·
     by_cases hp7 : 7 < p
@@ -138,7 +117,7 @@ theorem untwCrossRankStep_E7 (g5 : CyclicSylowGap Tag.E7 5) (g8 : CyclicSylowGap
           (ZMod.intCast_zmod_eq_zero_iff_dvd _ 5).2 hpm
         simp only [exhaustionPhi, Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X,
           Polynomial.eval_one, Int.cast_add, Int.cast_pow, Int.cast_one] at hz
-        exact E7_zmod5_phi7_ne _ hz
+        exact zmod5_phi7_ne _ hz
       ·
         have hsum_eq : ∑ j ∈ Finset.range 7, (1 * (Nat.card K : ℤ)) ^ j =
             (exhaustionPhi 7).eval (Nat.card K : ℤ) := by
@@ -165,7 +144,7 @@ theorem untwCrossRankStep_E7 (g5 : CyclicSylowGap Tag.E7 5) (g8 : CyclicSylowGap
           (ZMod.intCast_zmod_eq_zero_iff_dvd _ 5).2 hpm
         simp only [exhaustionPhi, Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X,
           Polynomial.eval_one, Int.cast_add, Int.cast_pow, Int.cast_one] at hz
-        exact E7_zmod5_phi8_ne _ hz
+        exact no_root5_phi8 _ hz
       ·
         exfalso
         have hz : (((exhaustionPhi 8).eval (Nat.card K : ℤ) : ℤ) : ZMod 7) = 0 :=
@@ -219,7 +198,7 @@ theorem untwCrossRankStep_E7 (g5 : CyclicSylowGap Tag.E7 5) (g8 : CyclicSylowGap
         simp only [exhaustionPhi, Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_pow,
           Polynomial.eval_X, Polynomial.eval_one, Int.cast_add, Int.cast_sub, Int.cast_pow,
           Int.cast_one] at hz
-        exact E7_zmod5_phi12_ne _ hz
+        exact no_root5_phi12 _ hz
       ·
         exfalso
         have hz : (((exhaustionPhi 12).eval (Nat.card K : ℤ) : ℤ) : ZMod 7) = 0 :=
@@ -243,7 +222,7 @@ theorem untwCrossRankStep_E7 (g5 : CyclicSylowGap Tag.E7 5) (g8 : CyclicSylowGap
         simp only [exhaustionPhi, Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_pow,
           Polynomial.eval_X, Polynomial.eval_one, Int.cast_add, Int.cast_sub, Int.cast_pow,
           Int.cast_one] at hz
-        exact E7_zmod5_phi14_ne _ hz
+        exact zmod5_phi14_ne _ hz
       ·
         have hsum_eq : ∑ j ∈ Finset.range 7, (-1 * (Nat.card K : ℤ)) ^ j =
             (exhaustionPhi 14).eval (Nat.card K : ℤ) := by

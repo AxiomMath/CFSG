@@ -34,6 +34,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction
 
 public section
 
@@ -49,11 +50,6 @@ theorem relIndex_inf_stabilizer (F : Subgroup G) (b : X) :
   congr 1
   ext x
   simp [MulAction.mem_stabilizer_iff]
-
-theorem orbit_subset_of_le {T F : Subgroup G} (h : T ≤ F) (b : X) :
-    orbit T b ⊆ orbit F b := by
-  rintro _ ⟨g, rfl⟩
-  exact ⟨⟨g, h g.2⟩, rfl⟩
 
 theorem le_relIndex_of_orbit [Finite X] {T F : Subgroup G} (hTF : T ≤ F) (b : X) {n : ℕ}
     (pts : Fin n → X) (hinj : Function.Injective pts) (hmem : ∀ i, pts i ∈ orbit T b) :

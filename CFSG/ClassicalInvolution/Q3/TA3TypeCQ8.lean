@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TMFSDatum
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +23,7 @@ theorem typeCNormalDatumQ8_proved :
   refine ⟨hsimp, hnab, ?_⟩
   have hz := hS.member
   set C : Subgroup Y := Subgroup.centralizer ({z} : Set Y) with hCdef
-  have hLC : L ≤ C := isSubnormal_le hz.subnormal
+  have hLC : L ≤ C := IsSubnormal.le hz.subnormal
   obtain ⟨hodd, -⟩ := odd_index_of_memberIndex_eq_three hS.sup hC
   set Q' : Subgroup Y := (Q : Subgroup L).map L.subtype with hQ'def
   have hQ'2 : IsPGroup 2 Q' := Q.isPGroup.map L.subtype
@@ -73,7 +75,7 @@ theorem typeCNormalDatumQ8_proved :
       rw [this]
       exact mul_mem (inv_mem hqK) ⟨r, hr, rfl⟩
     obtain ⟨k, hk⟩ := hKY2 ⟨o, hoK⟩
-    have ho1 : o = 1 := eq_one_of_odd_of_pow_two hOodd ho (by simpa using congrArg Subtype.val hk)
+    have ho1 : o = 1 := eq_one_of_mem_odd_of_pow hOodd ho (by simpa using congrArg Subtype.val hk)
     show ι r ∈ Q'
     rw [hqo, ho1, mul_one]
     exact hq

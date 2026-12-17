@@ -86,8 +86,8 @@ theorem exists_pair_of_charSum {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Uk Ul :
     have h1 := congrArg (fun w => polar Q w bk) hxy
     have h2 := congrArg (fun w => polar Q w ak) hxy
     simp only [polar_add_left, polar_smul_left, smul_eq_mul, polar_zero_left] at h1 h2
-    rw [hFk.pab, hkl hbk hal, OrdPNsOm.polar_self_charTwo, hkl hbk hbl] at h1
-    rw [OrdPNsOm.polar_self_charTwo, hkl hak hal, polar_comm Q bk ak, hFk.pab,
+    rw [hFk.pab, hkl hbk hal, ChoiceTwoOm.polar_self_eq_zero, hkl hbk hbl] at h1
+    rw [ChoiceTwoOm.polar_self_eq_zero, hkl hak hal, polar_comm Q bk ak, hFk.pab,
       hkl hak hbl] at h2
     constructor
     · simpa using h1
@@ -237,12 +237,12 @@ theorem exists_sqRel (s : Multiplicative (Fin 4 → ZMod p)) (k : Fin 4) :
       rw [← hspan] at hn
       obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.mp hn
       rw [polB_apply, polar_add_left, polar_smul_left, polar_smul_left,
-        OrdPNsOm.polar_self_charTwo, polar_comm Q (z u₀) u₀, h0, smul_zero, smul_zero, add_zero]
+        ChoiceTwoOm.polar_self_eq_zero, polar_comm Q (z u₀) u₀, h0, smul_zero, smul_zero, add_zero]
     rw [hu₀0, QuadraticMap.map_zero]
   have hα : α = 1 := by
     have h1 := hF.polar_apply s u₀ (z u₀)
     rw [← hz, ← hαβ, polar_add_right, polar_smul_right, polar_smul_right,
-      OrdPNsOm.polar_self_charTwo, smul_zero, add_zero, smul_eq_mul,
+      ChoiceTwoOm.polar_self_eq_zero, smul_zero, add_zero, smul_eq_mul,
       polar_comm Q (z u₀) u₀] at h1
     exact mul_right_cancel₀ hpol0 (h1.trans (one_mul _).symm)
   have h2 : z (z u₀) = u₀ + β • z u₀ := by rw [← hαβ, hα, one_smul]

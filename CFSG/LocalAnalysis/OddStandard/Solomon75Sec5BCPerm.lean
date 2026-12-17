@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5DefsModel
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -61,13 +62,6 @@ structure QuatPermDataM (n : ℕ) where
     ∃ hg : g ∈ centralizer ({τ} : Set (Perm (Fin n))),
       (∀ r ∈ R, g * r * g⁻¹ ∈ R) ∧ toPermHom τ ⟨g, hg⟩ = π
 
-private theorem apply_mem_support_iff_of_comm {n : ℕ} {τ g : Perm (Fin n)}
-    (hg : g * τ = τ * g) (x : Fin n) : g x ∈ τ.support ↔ x ∈ τ.support := by
-  have h : τ (g x) = g (τ x) := by
-    simpa using (congrArg (fun h : Perm (Fin n) => h x) hg).symm
-  simp only [Equiv.Perm.mem_support, h]
-  exact not_congr g.injective.eq_iff
-
 private theorem card_filter_fixed_modEq {α : Type*} [Fintype α] [DecidableEq α] {S : Finset α}
     {f : Perm α} {p k : ℕ} [Fact p.Prime] (hf : f ^ p ^ k = 1) (hS : ∀ x, f x ∈ S ↔ x ∈ S) :
     (S.filter fun x => f x = x).card ≡ S.card [MOD p] := by
@@ -77,13 +71,13 @@ private theorem card_filter_fixed_modEq {α : Type*} [Fintype α] [DecidableEq �
     ext x
     rw [hf'def, Equiv.Perm.subtypePerm_pow]
     simp [Equiv.Perm.subtypePerm_apply, hf]
-  have h1 := Equiv.Perm.card_compl_support_modEq hf'
+  have h1 := Equiv.Perm.card_compl_supportFinset_modEq hf'
   rw [Fintype.card_coe] at h1
-  have h2 : f'.supportᶜ.card = (S.filter fun x => f x = x).card := by
+  have h2 : f'.supportFinsetᶜ.card = (S.filter fun x => f x = x).card := by
     rw [← Finset.card_map (Function.Embedding.subtype _)]
     congr 1
     ext x
-    simp only [Finset.mem_map, Finset.mem_compl, Equiv.Perm.mem_support, not_not,
+    simp only [Finset.mem_map, Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not,
       Function.Embedding.coe_subtype, Finset.mem_filter]
     constructor
     · rintro ⟨⟨y, hy⟩, hfy, rfl⟩
@@ -95,12 +89,12 @@ private theorem card_filter_fixed_modEq {α : Type*} [Fintype α] [DecidableEq �
 theorem eight_dvd_card_support {n : ℕ} {τ : Perm (Fin n)} (_hτ : τ ≠ 1)
     {W : Subgroup (Perm (Fin n))} (hW8 : Nat.card W = 8)
     (hWτ : ∀ g ∈ W, g ≠ 1 → τ ∈ zpowers g) (hWc : ∀ g ∈ W, g * τ = τ * g) :
-    8 ∣ τ.support.card := by
+    8 ∣ τ.supportFinset.card := by
   classical
-  let X := {x : Fin n // x ∈ τ.support}
+  let X := {x : Fin n // x ∈ τ.supportFinset}
   let : MulAction W X :=
     { smul := fun g x =>
-        ⟨(g : Perm (Fin n)) x.1, (apply_mem_support_iff_of_comm (hWc g g.2) x.1).2 x.2⟩
+        ⟨(g : Perm (Fin n)) x.1, (mem_support_iff_of_comm (hWc g g.2) x.1).2 x.2⟩
       one_smul := fun x => Subtype.ext rfl
       mul_smul := fun g h x => Subtype.ext rfl }
   have hstab : ∀ x : X, MulAction.stabilizer W x = ⊥ := by
@@ -114,16 +108,16 @@ theorem eight_dvd_card_support {n : ℕ} {τ : Perm (Fin n)} (_hτ : τ ≠ 1)
     have h2 : ((g : Perm (Fin n)) ^ j) x.1 = x.1 :=
       Equiv.Perm.zpow_apply_eq_self_of_apply_eq_self hfix j
     rw [hj] at h2
-    exact (Equiv.Perm.mem_support.1 x.2) h2
+    exact (Equiv.Perm.mem_supportFinset_iff.1 x.2) h2
   have hcard := Nat.card_congr (MulAction.selfEquivOrbitsQuotientProd hstab)
   rw [Nat.card_prod, hW8] at hcard
-  have hX : Nat.card X = τ.support.card := by
+  have hX : Nat.card X = τ.supportFinset.card := by
     rw [Nat.card_eq_fintype_card, Fintype.card_coe]
   rw [← hX, hcard]
   exact dvd_mul_left 8 _
 
 theorem false_of_card_support_eq_eight {n : ℕ} {τ w c r : Perm (Fin n)} (hτ2 : τ * τ = 1)
-    (h8 : τ.support.card = 8) (hw3 : IsPGroup 3 ↥(zpowers w)) (hwτ : w * τ = τ * w)
+    (h8 : τ.supportFinset.card = 8) (hw3 : IsPGroup 3 ↥(zpowers w)) (hwτ : w * τ = τ * w)
     (hcτ : c * τ = τ * c) (hwc : w * c = c * w) (hcc : c * c = τ) (hrτ : r * τ = τ * r)
     (hwr : τ ∈ zpowers ⁅w, r⁆) : False := by
   classical
@@ -133,21 +127,21 @@ theorem false_of_card_support_eq_eight {n : ℕ} {τ w c r : Perm (Fin n)} (hτ2
   have hk' : w ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hττ : ∀ x, τ (τ x) = x := fun x => by
     simpa using congrArg (fun h : Perm (Fin n) => h x) hτ2
-  set F : Finset (Fin n) := τ.support.filter fun x => w x = x with hF
+  set F : Finset (Fin n) := τ.supportFinset.filter fun x => w x = x with hF
   have hF3 : F.card ≡ 8 [MOD 3] := by
-    have := card_filter_fixed_modEq (S := τ.support) hk' (apply_mem_support_iff_of_comm hwτ)
+    have := card_filter_fixed_modEq (S := τ.supportFinset) hk' (mem_support_iff_of_comm hwτ)
     rwa [h8] at this
   have hFτ : ∀ x, τ x ∈ F ↔ x ∈ F := by
     intro x
     have hwx : w (τ x) = τ (w x) := by
       simpa using congrArg (fun h : Perm (Fin n) => h x) hwτ
-    simp only [hF, Finset.mem_filter, Equiv.Perm.apply_mem_support, hwx]
+    simp only [hF, Finset.mem_filter, Equiv.Perm.apply_mem_supportFinset, hwx]
     exact and_congr_right fun _ => τ.injective.eq_iff
   have hF2 : (F.filter fun x => τ x = x).card ≡ F.card [MOD 2] :=
     card_filter_fixed_modEq (p := 2) (k := 1) (by rw [pow_one, sq]; exact hτ2) hFτ
   have hempty : F.filter (fun x => τ x = x) = ∅ := by
     refine Finset.filter_eq_empty_iff.2 fun x hx => ?_
-    exact Equiv.Perm.mem_support.1 (Finset.mem_filter.1 hx).1
+    exact Equiv.Perm.mem_supportFinset_iff.1 (Finset.mem_filter.1 hx).1
   rw [hempty, Finset.card_empty] at hF2
   have hFle : F.card ≤ 8 := h8 ▸ Finset.card_filter_le _ _
   have hcases : F.card = 2 ∨ F.card = 8 := by
@@ -156,14 +150,14 @@ theorem false_of_card_support_eq_eight {n : ℕ} {τ w c r : Perm (Fin n)} (hτ2
   rcases hcases with h2 | h8'
   · obtain ⟨a, b, hab, hFab⟩ := Finset.card_eq_two.1 h2
     have haF : a ∈ F := by rw [hFab]; simp
-    have hna : τ a ≠ a := Equiv.Perm.mem_support.1 (Finset.mem_filter.1 haF).1
+    have hna : τ a ≠ a := Equiv.Perm.mem_supportFinset_iff.1 (Finset.mem_filter.1 haF).1
     have hτa : τ a = b := by
       have h1 : τ a ∈ F := (hFτ a).2 haF
       rw [hFab] at h1
       simpa [hna] using h1
     have hca : c a ∈ F := by
       simp only [hF, Finset.mem_filter]
-      refine ⟨(apply_mem_support_iff_of_comm hcτ a).2 (Finset.mem_filter.1 haF).1, ?_⟩
+      refine ⟨(mem_support_iff_of_comm hcτ a).2 (Finset.mem_filter.1 haF).1, ?_⟩
       have hwa : w a = a := (Finset.mem_filter.1 haF).2
       have : w (c a) = c (w a) := by
         simpa using congrArg (fun h : Perm (Fin n) => h a) hwc
@@ -184,15 +178,15 @@ theorem false_of_card_support_eq_eight {n : ℕ} {τ w c r : Perm (Fin n)} (hτ2
         _ = τ (c a) := hcτa
         _ = τ (τ a) := by rw [hca_eq]
         _ = a := hττ a
-  · have hFS : F = τ.support :=
+  · have hFS : F = τ.supportFinset :=
       Finset.eq_of_subset_of_card_le (Finset.filter_subset _ _) (by rw [h8', h8])
-    have hwfix : ∀ x ∈ τ.support, w x = x := fun x hx => by
+    have hwfix : ∀ x ∈ τ.supportFinset, w x = x := fun x hx => by
       have : x ∈ F := hFS ▸ hx
       exact (Finset.mem_filter.1 this).2
     have hr' : r⁻¹ * τ = τ * r⁻¹ := (Commute.inv_left (show Commute r τ from hrτ))
-    have hcomm_fix : ∀ x ∈ τ.support, ⁅w, r⁆ x = x := by
+    have hcomm_fix : ∀ x ∈ τ.supportFinset, ⁅w, r⁆ x = x := by
       intro x hx
-      have h1 : r⁻¹ x ∈ τ.support := (apply_mem_support_iff_of_comm hr' x).2 hx
+      have h1 : r⁻¹ x ∈ τ.supportFinset := (mem_support_iff_of_comm hr' x).2 hx
       have h2 : w⁻¹ (r⁻¹ x) = r⁻¹ x := by
         rw [Equiv.Perm.inv_eq_iff_eq]
         exact (hwfix _ h1).symm
@@ -201,11 +195,11 @@ theorem false_of_card_support_eq_eight {n : ℕ} {τ w c r : Perm (Fin n)} (hτ2
       have h4 : r (r⁻¹ x) = x := Equiv.apply_symm_apply r x
       rw [h3, h2, h4, hwfix x hx]
     obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 hwr
-    obtain ⟨x, hx⟩ : ∃ x, x ∈ τ.support := Finset.card_pos.1 (by rw [h8]; norm_num)
+    obtain ⟨x, hx⟩ : ∃ x, x ∈ τ.supportFinset := Finset.card_pos.1 (by rw [h8]; norm_num)
     have h3 : (⁅w, r⁆ ^ j) x = x :=
       Equiv.Perm.zpow_apply_eq_self_of_apply_eq_self (hcomm_fix x hx) j
     rw [hj] at h3
-    exact (Equiv.Perm.mem_support.1 hx) h3
+    exact (Equiv.Perm.mem_supportFinset_iff.1 hx) h3
 
 private theorem eq_one_of_commute_alternatingGroup {α : Type*} [Fintype α] [DecidableEq α]
     (h4 : 4 ≤ Fintype.card α) {b : Perm α} (hb : ∀ π ∈ alternatingGroup α, π * b = b * π) :
@@ -241,7 +235,7 @@ section AltCycles
 variable {n : ℕ} {τ : Perm (Fin n)}
 
 private theorem two_mul_card_cycleFactorsFinset (hτ2 : τ * τ = 1) :
-    2 * τ.cycleFactorsFinset.card = τ.support.card := by
+    2 * τ.cycleFactorsFinset.card = τ.supportFinset.card := by
   have hpow : τ ^ 2 = 1 := by rw [sq]; exact hτ2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hrep := Equiv.Perm.cycleType_of_pow_prime_eq_one hpow
@@ -338,7 +332,7 @@ private theorem false_of_commute_cycles (hτ2 : τ * τ = 1) (hτ1 : τ ≠ 1) {
   have hcT : swap x (τ x) ∈ τ.cycleFactorsFinset := by
     rw [Equiv.Perm.mem_cycleFactorsFinset_iff]
     refine ⟨Equiv.Perm.isCycle_swap (Ne.symm hx), fun a ha => ?_⟩
-    rw [Equiv.Perm.support_swap (Ne.symm hx)] at ha
+    rw [Equiv.Perm.supportFinset_swap (Ne.symm hx)] at ha
     simp only [Finset.mem_insert, Finset.mem_singleton] at ha
     rcases ha with rfl | rfl
     · simp
@@ -351,9 +345,9 @@ private theorem false_of_commute_cycles (hτ2 : τ * τ = 1) (hτ1 : τ ≠ 1) {
     have h1 : swap x (τ x) (y x) = y x := Equiv.swap_apply_of_ne_of_ne hcon.1 hcon.2
     rw [h1, hyτ'] at hcomm
     have h2 : τ (y x) = y x := hcomm
-    have h3 : y x ∈ τ.support :=
-      (apply_mem_support_iff_of_comm hyτ x).2 (Equiv.Perm.mem_support.2 hx)
-    exact (Equiv.Perm.mem_support.1 h3) h2
+    have h3 : y x ∈ τ.supportFinset :=
+      (mem_support_iff_of_comm hyτ x).2 (Equiv.Perm.mem_supportFinset_iff.2 hx)
+    exact (Equiv.Perm.mem_supportFinset_iff.1 h3) h2
   have hyyx : y (y x) = τ x := by
     simpa using congrArg (fun h : Perm (Fin n) => h x) hyy
   apply hx
@@ -372,7 +366,7 @@ private theorem factorial_div_two_dvd_card_alternatingGroup {α : Type*} [Fintyp
   exact dvd_mul_left _ _
 
 private theorem alt_le_cycImage {R : Subgroup (Perm (Fin n))} (hτ2 : τ * τ = 1)
-    (h10 : 10 ≤ τ.support.card) (hRc : ∀ r ∈ R, r * τ = τ * r) {y : Perm (Fin n)} (hyR : y ∈ R)
+    (h10 : 10 ≤ τ.supportFinset.card) (hRc : ∀ r ∈ R, r * τ = τ * r) {y : Perm (Fin n)} (hyR : y ∈ R)
     (hyy : y * y = τ)
     (halt : ∀ π ∈ alternatingGroup τ.cycleFactorsFinset, ∃ g : Perm (Fin n),
       ∃ hg : g ∈ centralizer ({τ} : Set (Perm (Fin n))),
@@ -400,7 +394,7 @@ private theorem alt_le_cycImage {R : Subgroup (Perm (Fin n))} (hτ2 : τ * τ = 
 end AltCycles
 
 theorem false_of_alt_cycles {n : ℕ} {τ : Perm (Fin n)} (hτ2 : τ * τ = 1)
-    (h16 : 16 ≤ τ.support.card) {R : Subgroup (Perm (Fin n))} (hR16 : ¬ 16 ∣ Nat.card R)
+    (h16 : 16 ≤ τ.supportFinset.card) {R : Subgroup (Perm (Fin n))} (hR16 : ¬ 16 ∣ Nat.card R)
     (hRc : ∀ r ∈ R, r * τ = τ * r) {y : Perm (Fin n)} (hyR : y ∈ R) (hyy : y * y = τ)
     (halt : ∀ π ∈ alternatingGroup τ.cycleFactorsFinset, ∃ g : Perm (Fin n),
       ∃ hg : g ∈ centralizer ({τ} : Set (Perm (Fin n))),
@@ -427,7 +421,7 @@ theorem false_of_alt_cycles {n : ℕ} {τ : Perm (Fin n)} (hτ2 : τ * τ = 1)
   exact h4.trans (h1.trans h3)
 
 theorem false_of_alt_cycles_oddTwo {n : ℕ} {τ : Perm (Fin n)} (hτ2 : τ * τ = 1)
-    (h10 : 10 ≤ τ.support.card) {R O : Subgroup (Perm (Fin n))} (hOR : O ≤ R)
+    (h10 : 10 ≤ τ.supportFinset.card) {R O : Subgroup (Perm (Fin n))} (hOR : O ≤ R)
     (hOodd : Odd (Nat.card O)) (hOn : ∀ r ∈ R, ∀ o ∈ O, r * o * r⁻¹ ∈ O)
     (hR2 : ∀ r ∈ R, ∃ k : ℕ, r ^ (2 ^ k) ∈ O)
     (hRc : ∀ r ∈ R, r * τ = τ * r) {y : Perm (Fin n)} (hyR : y ∈ R) (hyy : y * y = τ)
@@ -495,10 +489,10 @@ theorem false_of_alt_cycles_oddTwo {n : ℕ} {τ : Perm (Fin n)} (hτ2 : τ * τ
 
 theorem QuatPermData.false {n : ℕ} (d : QuatPermData n) : False := by
   have h8 := eight_dvd_card_support d.τ_ne d.card_W d.W_zpowers d.W_comm
-  have hpos : 0 < d.τ.support.card := by
-    rw [Finset.card_pos, Finset.nonempty_iff_ne_empty, Ne, Equiv.Perm.support_eq_empty_iff]
+  have hpos : 0 < d.τ.supportFinset.card := by
+    rw [Finset.card_pos, ← Finset.ne_empty_iff_nonempty, Ne, Equiv.Perm.supportFinset_eq_empty_iff]
     exact d.τ_ne
-  by_cases h88 : d.τ.support.card = 8
+  by_cases h88 : d.τ.supportFinset.card = 8
   · obtain ⟨r, hr, hrz⟩ := d.w_nontriv
     exact false_of_card_support_eq_eight d.τ_sq h88 d.w_three d.w_comm d.c_comm d.w_comm_c
       d.c_sq (d.R_comm r hr) hrz
@@ -508,7 +502,7 @@ theorem QuatPermData.false {n : ℕ} (d : QuatPermData n) : False := by
 
 theorem QuatPermDataM.false {n : ℕ} (d : QuatPermDataM n) (hn : 13 ≤ n) : False := by
   have h8 := eight_dvd_card_support d.τ_ne d.card_W d.W_zpowers d.W_comm
-  have hadd := fixCount_add_support d.τ
+  have hadd := KC.Sol5Q.fix_add_supp d.τ
   have hfix := d.fix_le
   obtain ⟨k, hk⟩ := h8
   exact false_of_alt_cycles_oddTwo d.τ_sq (by omega) d.O_le d.O_odd d.O_normal d.R_two d.R_comm
@@ -523,7 +517,7 @@ theorem sign_eq_neg_one_of_transCount_three {n : ℕ} {σ : Perm (Fin n)} (hσ :
   have hk : σ.cycleType.card = 3 := by
     unfold transCount at h3
     omega
-  have hs : σ.support.card = 6 := by omega
+  have hs : σ.supportFinset.card = 6 := by omega
   rw [Equiv.Perm.sign_of_cycleType, Equiv.Perm.sum_cycleType, hk, hs]
   decide
 

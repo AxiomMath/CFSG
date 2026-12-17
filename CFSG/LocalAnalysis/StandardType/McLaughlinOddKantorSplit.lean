@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.McLaughlinOddKantorBasic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -190,7 +192,7 @@ theorem trIn_move {a : V} {φ : Module.Dual (ZMod p) V} (h : TrIn T a φ) (hφr 
     have hg : g (τ y - y - g y • u) = 0 := apply_eq_zero_of_mem_span_singleton hgr (hτx y)
     have hφ : φ (τ y - y - g y • u) = 0 := apply_eq_zero_of_mem_span_singleton hφr (hτx y)
     simp only [map_sub, map_smul, smul_eq_mul, hgu, mul_zero, sub_zero] at hg hφ
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]
     linear_combination -hφ + φ u * hg
   rwa [e] at hc

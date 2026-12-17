@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiAct
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -11,25 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec17.Proof17Res7
 open Matrix CFSG.RankThree.PartTwo.Sec4
 
 variable {K : Type} [Field K]
-
-theorem scalar_mul_comm (u : Kˣ) (g : GL (Fin 3) K) :
-    g * GeneralLinearGroup.scalar (Fin 3) u = GeneralLinearGroup.scalar (Fin 3) u * g :=
-  (GeneralLinearGroup.scalar_commute u g).symm
-
-theorem scalar_injective :
-    Function.Injective (GeneralLinearGroup.scalar (Fin 3) : Kˣ →* GL (Fin 3) K) := by
-  intro u v h
-  have := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) h
-  simp only [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq] at this
-  exact Units.ext this
-
-theorem eq_one_of_scalar_mul_eq {u : Kˣ} {g : GL (Fin 3) K}
-    (h : GeneralLinearGroup.scalar (Fin 3) u * g = g) : u = 1 := by
-  apply scalar_injective
-  rw [map_one]
-  calc GeneralLinearGroup.scalar (Fin 3) u = GeneralLinearGroup.scalar (Fin 3) u * g * g⁻¹ := by
-        group
-    _ = 1 := by rw [h, mul_inv_cancel]
 
 variable {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
 
@@ -50,13 +33,13 @@ theorem conj_scalar_mul (A g : GL (Fin 3) K) (u : Kˣ) :
       GeneralLinearGroup.scalar (Fin 3) u * (A * g * A⁻¹) := by
   calc A * (GeneralLinearGroup.scalar (Fin 3) u * g) * A⁻¹ =
       (A * GeneralLinearGroup.scalar (Fin 3) u) * g * A⁻¹ := by group
-    _ = (GeneralLinearGroup.scalar (Fin 3) u * A) * g * A⁻¹ := by rw [scalar_mul_comm]
+    _ = (GeneralLinearGroup.scalar (Fin 3) u * A) * g * A⁻¹ := by rw [glScalar_comm]
     _ = _ := by group
 
 theorem scalar_mul_conj (A g : GL (Fin 3) K) (u : Kˣ) :
     (GeneralLinearGroup.scalar (Fin 3) u * A) * g * (GeneralLinearGroup.scalar (Fin 3) u * A)⁻¹ =
       A * g * A⁻¹ := by
-  rw [_root_.mul_inv_rev, ← scalar_mul_comm u A]
+  rw [_root_.mul_inv_rev, ← glScalar_comm u A]
   calc A * GeneralLinearGroup.scalar (Fin 3) u * g *
         (A⁻¹ * (GeneralLinearGroup.scalar (Fin 3) u)⁻¹) =
       A * (GeneralLinearGroup.scalar (Fin 3) u * g) * A⁻¹ *
@@ -64,15 +47,15 @@ theorem scalar_mul_conj (A g : GL (Fin 3) K) (u : Kˣ) :
     _ = GeneralLinearGroup.scalar (Fin 3) u * (A * g * A⁻¹) *
         (GeneralLinearGroup.scalar (Fin 3) u)⁻¹ := by rw [conj_scalar_mul]
     _ = (A * g * A⁻¹) * GeneralLinearGroup.scalar (Fin 3) u *
-        (GeneralLinearGroup.scalar (Fin 3) u)⁻¹ := by rw [scalar_mul_comm]
+        (GeneralLinearGroup.scalar (Fin 3) u)⁻¹ := by rw [glScalar_comm]
     _ = A * g * A⁻¹ := by group
 
 theorem pow_three_of_conj {A g : GL (Fin 3) K} {u : Kˣ} (hg : g ^ 3 = 1)
     (h : A * g * A⁻¹ = GeneralLinearGroup.scalar (Fin 3) u * g) : u ^ 3 = 1 := by
-  apply scalar_injective
+  apply Sec4.scalar_injective_three
   rw [map_pow, map_one]
   have h1 : (A * g * A⁻¹) ^ 3 = 1 := by rw [conj_pow, hg]; group
-  have hc : Commute (GeneralLinearGroup.scalar (Fin 3) u) g := (scalar_mul_comm u g).symm
+  have hc : Commute (GeneralLinearGroup.scalar (Fin 3) u) g := (glScalar_comm u g).symm
   rw [h, hc.mul_pow, hg, mul_one] at h1
   exact h1
 
@@ -90,12 +73,12 @@ theorem false_of_conj_inv_hessian {A : GL (Fin 3) K} {u v : Kˣ}
       _ = (GeneralLinearGroup.scalar (Fin 3) (t ^ 2) * d)⁻¹ := by rw [hcd]
       _ = d⁻¹ * GeneralLinearGroup.scalar (Fin 3) (t ^ 2)⁻¹ := by
           rw [_root_.mul_inv_rev, map_inv]
-      _ = _ := scalar_mul_comm _ _
+      _ = _ := glScalar_comm _ _
   have key : A * (c * d⁻¹ * c⁻¹) * A⁻¹ =
       (A * c * A⁻¹) * (A * d⁻¹ * A⁻¹) * (A * c * A⁻¹)⁻¹ := by group
   rw [hcd', conj_scalar_mul, h1, h2, scalar_mul_conj, conj_scalar_mul, hcd, ← mul_assoc,
     ← mul_assoc, ← map_mul, ← map_mul] at key
-  have hs' := scalar_injective (mul_right_cancel key)
+  have hs' := Sec4.scalar_injective_three (mul_right_cancel key)
   have h4 : t ^ 2 * t ^ 2 = 1 := by
     have e : (t ^ 2)⁻¹ = t ^ 2 := by
       have := congrArg (· * u⁻¹) hs'
@@ -150,7 +133,7 @@ theorem exists_eq_of_conj_hessian {A : GL (Fin 3) K} {u v : Kˣ}
   have hτ0 := tau_ne_zero hτ
   set t := Units.mk0 τ hτ0 with ht
   have hd3 : d ^ 3 = 1 := diagTau_pow_three hτ
-  have hc3 : c ^ 3 = 1 := cycThree_pow_three
+  have hc3 : c ^ 3 = 1 := Sec13.RonanItem137PGL.cycThree_cube
   have hu3 : u ^ 3 = 1 := pow_three_of_conj hd3 h1
   have hv3 : v ^ 3 = 1 := pow_three_of_conj hc3 h2
   have hu3' : (u : K) ^ 3 = 1 := by
@@ -161,7 +144,7 @@ theorem exists_eq_of_conj_hessian {A : GL (Fin 3) K} {u v : Kˣ}
     rwa [Units.val_pow_eq_pow_val, Units.val_one] at this
   have hτ6 : τ ^ 6 = 1 := by rw [show τ ^ 6 = (τ ^ 3) ^ 2 by ring, hτ, one_pow]
   obtain ⟨k, hk⟩ : ∃ k : ℕ, t ^ (2 * k) * u = 1 := by
-    rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hu3' with h | h | h
+    rcases Sec4.cube_root_cases hτ hτ1 hu3' with h | h | h
     · exact ⟨0, Units.ext (by simp [h])⟩
     · refine ⟨1, Units.ext ?_⟩
       rw [Units.val_mul, Units.val_pow_eq_pow_val, ht, Units.val_mk0, h, Units.val_one]
@@ -240,7 +223,7 @@ theorem exists_eq_of_conj_hessian {A : GL (Fin 3) K} {u v : Kˣ}
       change M = _
       rw [Units.val_mul, GeneralLinearGroup.coe_scalar, hd, coe_diagTau_pow, Units.val_mk0]
       exact eq_scalar_mul_of_diag hoff h0 h1' h2'
-    rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hv3' with hv | hv | hv
+    rcases Sec4.cube_root_cases hτ hτ1 hv3' with hv | hv | hv
     · refine ⟨0, _, hMeq 0 (M 0 0) (by simp) (by rw [e10, hv]; simp) (by rw [e21, e10, hv]; simp)
         hM0⟩
     · refine ⟨1, _, hMeq 1 (τ ^ 2 * M 0 0) ?_ ?_ ?_ (mul_ne_zero (pow_ne_zero 2 hτ0) hM0)⟩
@@ -316,7 +299,7 @@ theorem commute_of_conj_diag_of_pow {τ : K} (hτ : τ ^ 3 = 1) {A : GL (Fin 3) 
     have h := hpow (2 ^ n)
     have e : GeneralLinearGroup.scalar (Fin 3) w * diagTau hτ *
         (GeneralLinearGroup.scalar (Fin 3) w)⁻¹ = diagTau hτ := by
-      rw [← scalar_mul_comm w (diagTau hτ), mul_inv_cancel_right]
+      rw [← glScalar_comm w (diagTau hτ), mul_inv_cancel_right]
     rw [h2, e] at h
     exact eq_one_of_scalar_mul_eq h.symm
   have h1' : u = 1 := by
@@ -334,10 +317,10 @@ theorem commute_of_conj_diag_of_pow {τ : K} (hτ : τ ^ 3 = 1) {A : GL (Fin 3) 
 omit [Field K] in
 theorem pow_eq_one_of_conj {K : Type} [Field K] (n : ℕ) {A g : GL (Fin 3) K} {u : Kˣ}
     (hg : g ^ n = 1) (h : A * g * A⁻¹ = GeneralLinearGroup.scalar (Fin 3) u * g) : u ^ n = 1 := by
-  apply scalar_injective
+  apply Sec4.scalar_injective_three
   rw [map_pow, map_one]
   have h1 : (A * g * A⁻¹) ^ n = 1 := by rw [conj_pow, hg]; group
-  have hc : Commute (GeneralLinearGroup.scalar (Fin 3) u) g := (scalar_mul_comm u g).symm
+  have hc : Commute (GeneralLinearGroup.scalar (Fin 3) u) g := (glScalar_comm u g).symm
   rw [h, hc.mul_pow, hg, mul_one] at h1
   exact h1
 
@@ -399,16 +382,6 @@ theorem eq_diagonal_of_offDiag {M : Matrix (Fin 3) (Fin 3) K}
     | rfl
     | simpa using hM _ _ (by decide)
 
-theorem comm_diagUnits_of_offDiag {A : GL (Fin 3) K}
-    (hA : ∀ i j : Fin 3, i ≠ j → (A : Matrix (Fin 3) (Fin 3) K) i j = 0) (a b c : Kˣ) :
-    A * diagUnits a b c = diagUnits a b c * A := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, coe_diagUnits, eq_diagonal_of_offDiag hA,
-    diagonal_mul_diagonal, diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
-
 @[expose] def IsTInv (t : GL (Fin 3) K) : Prop := t = tOne K ∨ t = tTwo K ∨ t = tThree K
 
 theorem isTInv_cyc_inv_conj {t : GL (Fin 3) K} (ht : IsTInv t) :
@@ -453,7 +426,7 @@ theorem isTInv_conj_of_conj_diag {A : GL (Fin 3) K} {u : Kˣ}
     rwa [Units.val_pow_eq_pow_val, Units.val_one] at this
   have hτ6 : τ ^ 6 = 1 := by rw [show τ ^ 6 = (τ ^ 3) ^ 2 by ring, hτ, one_pow]
   obtain ⟨k, hk⟩ : ∃ k : ℕ, τu ^ (2 * k) * u = 1 := by
-    rcases eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 hu3' with h | h | h
+    rcases Sec4.cube_root_cases hτ hτ1 hu3' with h | h | h
     · exact ⟨0, Units.ext (by simp [h])⟩
     · refine ⟨1, Units.ext ?_⟩
       rw [Units.val_mul, Units.val_pow_eq_pow_val, hτu, Units.val_mk0, h, Units.val_one]
@@ -496,7 +469,7 @@ theorem isTInv_conj_of_conj_diag {A : GL (Fin 3) K} {u : Kˣ}
   have ht' := isTInv_cyc_pow_conj ht k
   obtain ⟨a, b, e, hab⟩ := isTInv_diagUnits ht'
   have e' : A * t * A⁻¹ = ((c ^ k)⁻¹ * t * c ^ k) := by
-    have hcomm := comm_diagUnits_of_offDiag hoff a b e
+    have hcomm := Sec15.F153L3K.FusTor.mul_diagUnits_eq_diagUnits_mul hoff a b e
     rw [← hab] at hcomm
     calc A * t * A⁻¹ = D * ((c ^ k)⁻¹ * t * c ^ k) * D⁻¹ := by rw [hA]; group
       _ = ((c ^ k)⁻¹ * t * c ^ k) * D * D⁻¹ := by rw [hcomm]

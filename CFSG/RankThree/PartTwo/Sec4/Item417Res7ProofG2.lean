@@ -20,8 +20,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.SmithB42G2FNat
 public import CFSG.Quasithin.Background.SmithB42G2FOff
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.Vol2.Ch11G2Q8LineGen
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22
 public import CFSG.Quasithin.Vol2.Ch11SecBFacts22G
@@ -34,7 +32,10 @@ public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.S10.Defs
 public import CFSG.RankThree.PartTwo.Sec4.StatementsSporadic
 public import CFSG.Sporadic.Schreier.J4SProfileNode
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+public import Certificates.Certificate7014
+public import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 
@@ -45,22 +46,6 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open Res417Three Res417Five Res417Six
 
 namespace Res417Seven
-
-theorem primitive_cube_root_of_orderOf_three {K : Type} [Field K] {ζ : Kˣ} (hζ : orderOf ζ = 3) :
-    (ζ : K) ^ 2 + ζ + 1 = 0 ∧ (ζ : K) ≠ 1 := by
-  have hζ3 : (ζ : K) ^ 3 = 1 := by
-    have h := pow_orderOf_eq_one ζ
-    rw [hζ] at h
-    simpa using congrArg Units.val h
-  have hζ1 : (ζ : K) ≠ 1 := fun h => by
-    have h1 : ζ = 1 := Units.ext (by simpa using h)
-    rw [h1, orderOf_one] at hζ
-    exact absurd hζ (by norm_num)
-  refine ⟨?_, hζ1⟩
-  have h : ((ζ : K) - 1) * ((ζ : K) ^ 2 + ζ + 1) = 0 := by linear_combination hζ3
-  rcases mul_eq_zero.1 h with h | h
-  · exact absurd (sub_eq_zero.1 h) hζ1
-  · exact h
 
 section Certs
 
@@ -95,7 +80,7 @@ theorem exists_conj_mem_torusTorsion_three {K : Type} [Field K] [Finite K]
     rw [map_mul, map_mul]
     exact hconjc _ ((hmemE' X).mp hX) _ ((hmemE' Y).mp hY))
   obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq_of_dvd_card_sub_one Nat.prime_three h31
-  obtain ⟨hω, hω1⟩ := primitive_cube_root_of_orderOf_three hζ
+  obtain ⟨hω, hω1⟩ := cube_root_of_orderOf_eq_three hζ
   obtain ⟨Y, hY⟩ := exists_diagonalizing_of_commuting_cube_one (ζ : K) hω hω1 E' hE'3 hE'c
   refine ⟨φ Y * y, fun x hx => ?_⟩
   obtain ⟨X, hX⟩ : y * x * y⁻¹ ∈ φ.range := hy ⟨x, hx, rfl⟩
@@ -175,7 +160,7 @@ theorem nonempty_torusImage_torusTorsion_three_mulEquiv [Finite K] [CharP K 2]
     have hcen : canonicalRep (coxeterSystem .G2) K w ∈ adjointGroup .G2 K ⊓
         Subgroup.centralizer (torusTorsion K 3 : Set (ModGL .G2 K)) := by
       refine ⟨canonicalRep_mem_adjointGroup _ K w, Subgroup.mem_centralizer_iff.mpr fun x hx => ?_⟩
-      have hxC : x ∈ C := torusGroup_le_adjointGroup_G2 (torusTorsion_le_torusGroup 3 hx)
+      have hxC : x ∈ C := AGLEmbedding.KFactProofs.G2Q.torusGroup_le_adjoint (torusTorsion_le_torusGroup 3 hx)
       have h1 := congrArg (fun σ : MulAut T =>
         (((σ ⟨⟨x, hxC⟩, (hmemT _).mpr hx⟩ : T) : C) : ModGL .G2 K)) hw
       simp only [MulAut.one_apply] at h1
@@ -198,12 +183,12 @@ theorem nonempty_torusImage_torusTorsion_three_mulEquiv [Finite K] [CharP K 2]
       have hn' : (n : ModGL .G2 K) ∈ adjointGroup .G2 K ⊓
           Subgroup.normalizer (torusTorsion K 3 : Set (ModGL .G2 K)) := by
         refine ⟨n.2, Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => ?_, fun hx => ?_⟩⟩
-        · have hxC : x ∈ C := torusGroup_le_adjointGroup_G2 (torusTorsion_le_torusGroup 3 hx)
+        · have hxC : x ∈ C := AGLEmbedding.KFactProofs.G2Q.torusGroup_le_adjoint (torusTorsion_le_torusGroup 3 hx)
           have h1 := (Subgroup.mem_normalizer_iff.mp hn ⟨x, hxC⟩).mp ((hmemT _).mpr hx)
           rw [hmemT] at h1
           simpa using h1
         · have hyC : (n : ModGL .G2 K) * x * (n : ModGL .G2 K)⁻¹ ∈ C :=
-            torusGroup_le_adjointGroup_G2 (torusTorsion_le_torusGroup 3 hx)
+            AGLEmbedding.KFactProofs.G2Q.torusGroup_le_adjoint (torusTorsion_le_torusGroup 3 hx)
           have hxC : x ∈ C := by
             have : x = (n : ModGL .G2 K)⁻¹ * ((n : ModGL .G2 K) * x * (n : ModGL .G2 K)⁻¹) *
                 (n : ModGL .G2 K) := by group
@@ -281,7 +266,7 @@ theorem k417DatumG2Even_holds : K417DatumG2Even := by
   refine ⟨?_, ?_⟩
   · rw [card_eq_of_map_eq _ hmap, hTdef,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (torusTorsion_le_torusGroup 3 |>.trans
-        torusGroup_le_adjointGroup_G2)).toEquiv, natCard_torusTorsion h31]
+        AGLEmbedding.KFactProofs.G2Q.torusGroup_le_adjoint)).toEquiv, natCard_torusTorsion h31]
     norm_num
   · obtain ⟨ψ⟩ := nonempty_autIn_mulEquiv_of_map_eq _ hmap
     obtain ⟨ψ'⟩ := nonempty_torusImage_torusTorsion_three_mulEquiv h31

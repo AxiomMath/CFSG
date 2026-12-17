@@ -2,34 +2,14 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Quotient
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
 namespace CFSG.GroupTheory.CoprimeSection
 
 open scoped commutatorElement
-
-private theorem card_sup_mul_card_inf_of_le_normalizer {G : Type*} [Group G]
-    {A B : Subgroup G} (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have h1 : A.relIndex (B ⊔ A) * Nat.card A = Nat.card ↥(B ⊔ A) := by
-    have h := Subgroup.relIndex_mul_card (H := A) (K := B ⊔ A)
-    rwa [inf_eq_left.mpr le_sup_right] at h
-  have h2 : A.relIndex B * Nat.card ↥(A ⊓ B) = Nat.card B :=
-    Subgroup.relIndex_mul_card (H := A) (K := B)
-  have h3 : A.relIndex (B ⊔ A) = A.relIndex B := by
-    let : (A.subgroupOf B).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hB
-    let : (A.subgroupOf (B ⊔ A)).Normal :=
-      Subgroup.normal_subgroupOf_sup_of_le_normalizer hB
-    exact (Nat.card_congr
-      (QuotientGroup.quotientInfEquivProdNormalizerQuotient B A hB).toEquiv).symm
-  calc
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B)
-        = Nat.card ↥(B ⊔ A) * Nat.card ↥(A ⊓ B) := by rw [sup_comm]
-    _ = (A.relIndex (B ⊔ A) * Nat.card A) * Nat.card ↥(A ⊓ B) := by rw [h1]
-    _ = (A.relIndex B * Nat.card A) * Nat.card ↥(A ⊓ B) := by rw [h3]
-    _ = Nat.card A * (A.relIndex B * Nat.card ↥(A ⊓ B)) := by ac_rfl
-    _ = Nat.card A * Nat.card B := by rw [h2]
 
 private theorem fixedPointSubgroup_map_subtype_eq_inf_centralizer
     {G : Type*} [Group G] {D N : Subgroup G} [Subgroup.Normalizes D N] :
@@ -180,7 +160,7 @@ theorem card_centralizer_section
     constructor
     · rintro ⟨⟨_, hc⟩, hM⟩; exact ⟨hM, hc⟩
     · rintro ⟨hM, hc⟩; exact ⟨⟨hMN hM, hc⟩, hM⟩
-  have h := card_sup_mul_card_inf_of_le_normalizer (A := M) (B := C) hCnorm
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := M) (B := C) hCnorm
   have hsup : M ⊔ C = C ⊔ M := sup_comm ..
   have hinf : M ⊓ C = CM := by rw [inf_comm, hCMeq]
   rw [hsup, hinf] at h

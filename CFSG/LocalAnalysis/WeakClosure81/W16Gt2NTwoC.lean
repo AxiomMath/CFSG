@@ -233,7 +233,7 @@ theorem inf_normalizer_hatBarSub (hn : 2 ≤ E3.mQuot V (U ⊔ V₀)) (h1 : W16O
   have hjcent : (j : G) ∈ centralizer (conjClosure (U ⊔ V₀) H : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro i hi
-    exact B2F.isElemAbelian_comm (c.mem.isElemAbelian c.cex) hi
+    exact RankThreeTheoremC.parity_comm (c.mem.isElemAbelian c.cex) hi
       (le_conjClosure (U ⊔ V₀) H hjU)
   have hρ1 : Mo.ρ j = 1 := (Mo.ρ_eq_one_iff j).2 hjcent
   have hv1 : vhat = 1 := by

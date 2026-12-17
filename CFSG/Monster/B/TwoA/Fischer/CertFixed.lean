@@ -7,7 +7,6 @@ public import CFSG.Monster.B.TwoA.Fischer.CertGram
 public meta import CFSG.Monster.B.TwoA.Fischer.CertGram
 public meta import Certificates.Data.CFSGNative.MonsterB.BinaryRank
 public import CFSG.Monster.B.TwoA.Fischer.CertFixedInputs
-public import Certificates.Certificate3066
 public import CFSG.Monster.B.Fischer.HexadStabInputs
 public import CFSG.Monster.B.Fischer.HexadDiagInputs
 public import CFSG.Monster.B.Fischer.InducedEncodingInputs
@@ -19,7 +18,6 @@ public import CFSG.Monster.B.Fischer.InducedOrbitChecks
 public import CFSG.Monster.B.Fischer.InducedSet
 public import CFSG.Monster.B.Fischer.InducedCodeInputs
 public import CFSG.Monster.B.Fischer.InducedChecks
-public import Certificates.Certificate3066Base
 
 public section
 
@@ -32,36 +30,17 @@ open CFSG.Monster.B.Fischer CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sp
   CFSG.Sporadic.SmallF2.Native CFSG.Monster.B.Binary CFSG.Monster.B.Binary.Native
 open scoped Matrix
 
-theorem fShapeCheck_eq_true : fShapeCheck = true :=
-  Certificates.certificate3066.1
-
-theorem fColCheck_eq_true : fColCheck = true :=
-  Certificates.certificate3066.2.1
-
-theorem fFixCheck_eq_true : fFixCheck = true :=
-  Certificates.certificate3066.2.2.1
-
 theorem fRank_check :
     spanRankIs 78 (subOneRows (List.range 12)) 77 = true :=
-  Certificates.certificate3066.2.2.2.1
+  CertificateChecks.KernelMonB.Fischer3066.facts.2.2.2.1
 
 theorem fFree_check :
     freeIs 78 (subOneRows (List.range 12)) [0] = true :=
-  Certificates.certificate3066.2.2.2.2.1
-
-theorem cliqueRank_check :
-    spanRankIs 78 ((List.range 22).map labelCoord) 11 = true :=
-  Certificates.certificate3066.2.2.2.2.2.1
-
-theorem coordNeCheck_eq_true : coordNeCheck = true :=
-  Certificates.certificate3066.2.2.2.2.2.2.1
-
-theorem maskSum_eq : maskSum = 949 :=
-  Certificates.certificate3066.2.2.2.2.2.2.2
+  CertificateChecks.KernelMonB.Fischer3066.facts.2.2.2.2.1
 
 theorem fColArr_size_of {k : ℕ} (hk : k < 12) : (fColArr[k]!).size =
     78 := by
-  have h := fShapeCheck_eq_true
+  have h := CertificateChecks.KernelMonB.Fischer3066.kShape
   rw [fShapeCheck, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true] at h
   have hk' : k < fColArr.size := h.1 ▸ hk
   have := h.2 k hk'
@@ -70,17 +49,17 @@ theorem fColArr_size_of {k : ℕ} (hk : k < 12) : (fColArr[k]!).size =
 
 theorem fCol_eq {k i : ℕ} (hk : k < 12) (hi : i < 78) :
     fCol k i = labelCoord ((indCandidate k)[basisPt i]!) := by
-  have h := List.all_eq_true.1 (List.all_eq_true.1 fColCheck_eq_true k (List.mem_range.2 hk)) i
+  have h := List.all_eq_true.1 (List.all_eq_true.1 CertificateChecks.KernelMonB.Fischer3066.fColCheck_true k (List.mem_range.2 hk)) i
     (List.mem_range.2 hi)
   exact beq_iff_eq.1 h
 
 theorem fColArr_fix {k : ℕ} (hk : k < 12) : vecMulN 78 (fColArr[k]!)
     949 = 949 :=
-  beq_iff_eq.1 (List.all_eq_true.1 fFixCheck_eq_true k (List.mem_range.2 hk))
+  beq_iff_eq.1 (List.all_eq_true.1 CertificateChecks.KernelMonB.Fischer3066.kFix k (List.mem_range.2 hk))
 
 theorem labelCoord_ne {q : ℕ} (hq : q < 3510) : labelCoord q ≠ 949 ∧
     labelCoord q < 2 ^ 78 := by
-  have h := List.all_eq_true.1 coordNeCheck_eq_true q (List.mem_range.2 hq)
+  have h := List.all_eq_true.1 CertificateChecks.KernelMonB.Fischer3066.coordNeCheck_true q (List.mem_range.2 hq)
   rw [Bool.and_eq_true, bne_iff_ne, decide_eq_true_eq] at h
   exact h
 
@@ -150,11 +129,11 @@ theorem finrank_span_clique :
     Module.finrank (ZMod 2)
       (Submodule.span (ZMod 2) (Set.range fun c : Fin 22 => toVecD 78 (labelCoord c))) = 11 := by
   rw [span_clique_eq]
-  exact finrank_listSpan cliqueRank_check
+  exact finrank_listSpan CertificateChecks.KernelMonB.Fischer3066.kClique
 
 theorem maskSum_vec :
     ([0, 2, 4, 6, 8, 10, 12].map fun p => toVecD 78 (labelCoord p)).sum = toVecD 78 949 := by
-  rw [← maskSum_eq, maskSum]
+  rw [← CertificateChecks.KernelMonB.Fischer3066.kMask, maskSum]
   simp only [List.foldr_cons, List.foldr_nil, toVecD_xor, toVecD_zero, List.map_cons,
     List.map_nil, List.sum_cons, List.sum_nil]
 

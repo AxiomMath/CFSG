@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthPlusPair
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMain
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusEightF6Eigen
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusFourGlobal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,7 +36,7 @@ theorem omegaPlusFourOrthCatInput_holds :
           plusNode e 0 ≤ centralizer (plusNode e 2 : Set G) ∧
             plusNode e 0 ≤ centralizer (plusNode e 3 : Set G) := by
   intro hcat G _ _ L hset f K _ _ _ hKc hf e t ht hKt hR5 hrow0 F _ _ _ ι σ hσ hfix
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hq : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
   have hnn : ∀ k : Fin 4, ¬ (((modelToG e (pairPerp (K := K) k)).subgroupOf
       (centralizer (modelToG e (pairTorus (K := K) k) : Set G))).map
@@ -62,7 +63,7 @@ theorem false_of_omegaPlus_four_of_orthCat (hres : OmegaPlusFourResidualInput)
     (ht : orderOf t = 2) (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) :
     False := by
   have horth := omegaPlusFourOrthCatInput_holds
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hq : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
   have hR5 := exists_conj_eq_mul_longRoot_twoSided_four_of_inputs hres hset hKc hf e ht hKt
   have hnn := not_normal_neighbour_pairTorus_four_of_inputs plusFourLeviInput_holds
@@ -94,11 +95,6 @@ theorem omegaPlusFourInput_of_orthCat (hres : OmegaPlusFourResidualInput)
     (hswap : OmegaPlusFourSwapInput) : OmegaPlusFourInput := by
   intro G _ _ L hset f K _ _ _ hK hf e t ht hKt
   exact false_of_omegaPlus_four_of_orthCat hres hcat huniq hend hswap hset hK hf e ht hKt
-
-theorem omegaPlusFourInput_of_catalogue_four (hres : OmegaPlusFourResidualInput)
-    (hcat : SLmCatalogueClausesAt 4) (huniq : OmegaPlusFourUniqueInput)
-    (hend : OmegaPlusFourEndInput) (hswap : OmegaPlusFourSwapInput) : OmegaPlusFourInput :=
-  omegaPlusFourInput_of_orthCat hres hcat huniq hend hswap
 
 end Main
 

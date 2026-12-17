@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBRootLiftSL2
 public import CFSG.Quasithin.Vol2.Ch11G2Q8Borel
 public import CFSG.Quasithin.Vol2.KGNatSL2
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -24,11 +25,6 @@ theorem isSolvable_subgroupOf {G : Type*} [Group G] {Y : Subgroup G} (hY : Group
   refine Group.isSolvable_of_isSolvable_injective (f := φ) fun a b h => ?_
   have h1 : ((φ a : ↥Y) : G) = ((φ b : ↥Y) : G) := congrArg Subtype.val h
   exact Subtype.ext (Subtype.ext h1)
-
-theorem isSolvable_map {G G' : Type*} [Group G] [Group G'] (φ : G →* G') {H : Subgroup G}
-    (hH : Group.IsSolvable H) : Group.IsSolvable (H.map φ) := by
-  have := hH
-  exact Group.isSolvable_of_surjective (φ.subgroupMap_surjective H)
 
 section SL2
 
@@ -110,20 +106,13 @@ theorem mem_sup_torusG_of_levi1Mat {b : ↥(cayleyGroup F)} (hbS : b ∈ G2Q8.st
   exact Subgroup.mul_mem _ (le_sup_right (a := G2Q8.U0 F) (Subgroup.inv_mem _ ⟨s, rfl⟩))
     (le_sup_left (b := G2Q8.torusG F) (Subgroup.mul_mem _ hu hb₃))
 
-omit [CharP F 2] in
-theorem one_le_of_card [Finite F] {n : ℕ} (hK : Nat.card F = 2 ^ n) : 1 ≤ n := by
-  rcases Nat.eq_zero_or_pos n with rfl | h
-  · rw [pow_zero] at hK
-    exact absurd hK (Finite.one_lt_card (α := F)).ne'
-  · exact h
-
 theorem le_U0_of_le_normalizer [Finite F] {n : ℕ} (hK : Nat.card F = 2 ^ n)
     {X : Subgroup ↥(cayleyGroup F)} (hX : IsPGroup 2 X)
     (hXN : X ≤ Subgroup.normalizer (G2Q8.U0 F : Set ↥(cayleyGroup F))) : X ≤ G2Q8.U0 F := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsup := hX.to_sup_of_normal_right' G2Q8.isPGroup_U0 hXN
   have hmax := (IsPGroup.toSylow G2Q8.isPGroup_U0
-    (G2Q8.not_two_dvd_index_U0 hK (one_le_of_card hK))).maximal_isPGroup.eq_of_ge hsup
+    (G2Q8.not_two_dvd_index_U0 hK (one_le_of_card_field hK))).maximal_isPGroup.eq_of_ge hsup
       le_sup_right
   intro x hx
   have hmem : x ∈ X ⊔ G2Q8.U0 F := le_sup_left (b := G2Q8.U0 F) hx
@@ -139,10 +128,10 @@ theorem le_normalizer_of_le_stabQ_one [Finite F] (h4 : 4 ≤ Nat.card F) {n : �
     obtain ⟨c, hc⟩ := G2Q8.mem_stdF_one_iff.mp
       ((G2Q8.mem_stabQ.mp (hY1 (Y.inv_mem hy)) _).mp
         (G2Q8.mem_stdF_one_iff.mpr ⟨1, (one_smul _ _).symm⟩))
-    rw [G2Q8.mem_stabV0, G2Q8.g2Act_mul_apply, G2Q8.g2Act_mul_apply, hc, G2Q8.g2Act_smul,
+    rw [G2Q8.mem_stabV0, G2Q8.g2Act_mul_apply, G2Q8.g2Act_mul_apply, hc, JonesParshall.g2Act_smul,
       G2Q8.mem_stabV0.mp hxS, ← hc, G2Q8.g2Act_apply_inv]
   have hJs : Group.IsSolvable ((Y.subgroupOf (G2Q8.stabV0 F)).map G2Q8.levi1) :=
-    isSolvable_map _ (isSolvable_subgroupOf hY _)
+    H13.NQCat.T513P.isSolvable_map _ (isSolvable_subgroupOf hY _)
   have hLJ : ltri F ≤ (Y.subgroupOf (G2Q8.stabV0 F)).map G2Q8.levi1 := by
     intro x hx
     obtain ⟨t, rfl⟩ := mem_ltri_iff.mp hx

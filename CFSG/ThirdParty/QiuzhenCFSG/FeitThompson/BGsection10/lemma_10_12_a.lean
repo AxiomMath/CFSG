@@ -34,14 +34,14 @@ private theorem CFSG.section10_alpha_sigma_primes_disjoint_of_nonconj
     change IsPGroup p.val ((P : Subgroup M).map M.subtype)
     exact IsPGroup.map (p := p.val) (H := (P : Subgroup M)) P.isPGroup M.subtype
   have hPG_le_M : PG ≤ M := by
-    simpa [PG] using section10_ambient_sylow_le_base (G := G) P
+    simpa [PG] using CFSG.section12_ambient_sylow_le (G := G) P
   rcases section10_exists_conjBy_le_of_isPGroup_of_sigma
       (G := G) (M := H) (Y := PG) hpσH hPGp with
     ⟨a, hPG_le_Ha⟩
   have hHa : H.conjBy a ∈ section9MaximalSubgroups G :=
     section10_maximal_conjBy hH a
   have hPG_not_unique : PG ∉ section9UniqueSubgroups G :=
-    section10_not_unique_of_le_two_distinct_maximal
+    CFSG.section9_not_unique_of_le_two_distinct_maximal
       (G := G) hM hHa hPG_le_M hPG_le_Ha (hconj a)
   have hPrank : 3 ≤ groupRank (P : Subgroup M) := by
     have hprime : 3 ≤ primeRank p.val M := Nat.succ_le_of_lt hpα.2
@@ -51,7 +51,7 @@ private theorem CFSG.section10_alpha_sigma_primes_disjoint_of_nonconj
       (f := M.subtype) (P : Subgroup M) M.subtype_injective
   have hPGrank : 3 ≤ groupRank PG :=
     hPrank.trans
-      (section10_groupRank_le_of_equiv_pre
+      (CFSG.groupRank_le_of_equiv
         (R := PG) (S := (P : Subgroup M)) ePG.symm)
   have hPGproper : PG ≠ ⊤ := by
     intro htop

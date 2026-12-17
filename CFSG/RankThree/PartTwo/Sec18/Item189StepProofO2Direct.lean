@@ -12,6 +12,10 @@ import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCTI
 import CFSG.RankThree.PartTwo.Sec6.Item612Basic
 import CFSG.RankThree.PartTwo.Sec5.Items52
 import CFSG.RankThree.PartTwo.Late.Transitivity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GH74.GLS.Stage2.Bender.Thm1.Prop67
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -44,7 +48,7 @@ theorem card_pCoreOf_inf_centralizer_le_two189 (h1812 : Item181_2) (h184 : Item1
   obtain ⟨hcA, -⟩ := mem_and_commutator_mem_of_sec18H h
   have hAC : A ≤ C := Sec19.le_centralizer_of_mem hA.1.1 hcA
   have hCLc : C ≤ Subgroup.normalizer (Lc : Set G) :=
-    (SylowInner.centralizer_le_normalizer_zpowers c).trans
+    (Sec10.Sec10XSteps.centralizer_le_normalizer_zpowers c).trans
       (normalizer_zpowers_le_normalizer_lc h1842 h)
   have hLcC : Lc ≤ C := SylowFusion.lc_le_centralizer H c
   have hOLc : CFSG.Open.pCoreOf 2 Lc = ⊥ := by
@@ -67,14 +71,14 @@ theorem card_pCoreOf_inf_centralizer_le_two189 (h1812 : Item181_2) (h184 : Item1
     inf_le_right.trans ((Subgroup.centralizer_le hBLc).trans
       ((Subgroup.centralizer_le_normalizer _).trans hNB))
   have hCE : C ≤ Subgroup.normalizer (E : Set G) :=
-    Late.le_normalizer_inf Subgroup.le_normalizer
-      (hCLc.trans (Sec5.normalizer_le_normalizer_centralizer Lc))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+      (hCLc.trans (normalizer_le_centralizer_normalizer Lc))
   have hRE : CFSG.Open.pCoreOf 2 M ⊓ E = ⊥ := by
     apply le_bot_iff.mp
     rw [← hO2]
     have h1 : CFSG.Open.pCoreOf 2 M ⊓ E ≤ CFSG.Open.pCoreOf 2 E :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-        (Late.le_normalizer_inf (hEM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hEM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M))
           Subgroup.le_normalizer)
         ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le inf_le_left)
     exact h1.trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
@@ -97,7 +101,7 @@ theorem card_pCoreOf_inf_centralizer_le_two189 (h1812 : Item181_2) (h184 : Item1
   have hR2 : IsPGroup 2 R := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le inf_le_left
   have hRN : R ≤ Subgroup.normalizer (Lc : Set G) := inf_le_right.trans hCLc
   have hBR : B ≤ Subgroup.normalizer (R : Set G) :=
-    Late.le_normalizer_inf
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
       ((inf_le_left.trans hAM).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M))
       ((inf_le_left.trans hAC).trans Subgroup.le_normalizer)
   have key : ∀ x ∈ R, ∀ y ∈ R, x ≠ 1 → y ≠ 1 → x = y := by

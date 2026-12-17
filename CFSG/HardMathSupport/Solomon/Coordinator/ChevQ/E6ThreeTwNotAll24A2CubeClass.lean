@@ -31,7 +31,7 @@ theorem ncard_componentRoots_mem {L : Type} [Field L] {a : Fin Tag.E6.rank → L
       (componentRoots (rootCharHom a) i).ncard = 30 ∨
       (componentRoots (rootCharHom a) i).ncard = 40 ∨
       (componentRoots (rootCharHom a) i).ncard = 72 := by
-  obtain ⟨s, hs, h | h⟩ := Up34Exc.RD.size_of_check2 Up34Exc.RD.noG2_E6 73 Up34Exc.RD.okE6
+  obtain ⟨s, hs, h | h⟩ := Up34Exc.RD.size_of_check2 CFSG.LieType.Steinberg.Adjoint.noG2_E6 73 Up34Exc.RD.okE6
     Up34Exc.RD.rdCheck2_E6 a ha i
   · obtain ⟨h1, h2⟩ := h
     simp only [Up34Exc.RD.okE6, Bool.or_eq_true, beq_iff_eq] at hs

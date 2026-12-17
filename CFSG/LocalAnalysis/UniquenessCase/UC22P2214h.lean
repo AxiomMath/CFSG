@@ -9,6 +9,10 @@ import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki
 import CFSG.RankThree.PartTwo.KFacts.AutSzOrderThree
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214f
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -42,17 +46,6 @@ theorem uc22p2214_card_sup_of_permutes {B T : Subgroup G} (hperm : Permutes B T)
   · rintro ⟨g, hg⟩
     obtain ⟨b, hb, t, ht, rfl⟩ := uc22p2214_mem_sup_of_permutes hperm hg
     exact ⟨(⟨b, hb⟩, ⟨t, ht⟩), rfl⟩
-
-theorem uc22p2214_inf_eq_bot_of_odd {B T : Subgroup G} (hBodd : Odd (Nat.card B)) (hT : IsPGroup 2 T) :
-    B ⊓ T = ⊥ := by
-  obtain ⟨k, hk⟩ := (hT.to_le (inf_le_right : B ⊓ T ≤ T)).exists_card_eq
-  have hdvd : Nat.card ↥(B ⊓ T) ∣ Nat.card B := Subgroup.card_dvd_of_le inf_le_left
-  rw [hk] at hdvd
-  have hk0 : k = 0 := by
-    by_contra hne
-    exact (Nat.not_even_iff_odd.2 hBodd) (even_iff_two_dvd.2 ((dvd_pow_self 2 hne).trans hdvd))
-  rw [hk0, pow_zero] at hk
-  exact Subgroup.eq_bot_of_card_eq _ hk
 
 theorem uc22p2214_frattini {r : ℕ} [Fact r.Prime] {X E A : Subgroup G} (hEX : E ≤ X)
     (hEn : ∀ x ∈ X, ∀ e ∈ E, x * e * x⁻¹ ∈ E) (hAE : A ≤ E)
@@ -155,7 +148,7 @@ theorem uc22p2214_swap {M K B T A : Subgroup G} {r : ℕ} [Fact r.Prime] (hr2 : 
   have h2 : (Nat.card ↥S₀).factorization r ≤ (Nat.card ↥S).factorization r :=
     (Nat.factorization_le_iff_dvd hS₀0 Nat.card_pos.ne').2 (Subgroup.card_dvd_of_le inf_le_left) r
   have h3 : (Nat.card ↥S).factorization r = (Nat.card B).factorization r := by
-    rw [hcardS, Nat.factorization_mul hB0 hT0, Finsupp.add_apply, hTr, add_zero]
+    rw [hcardS, Nat.factorization_mul hB0 hT0, add_apply, hTr, add_zero]
   have hAS₀ : Nat.card A = r ^ (Nat.card ↥S₀).factorization r := by
     rw [hAcard]
     congr 1
@@ -210,7 +203,7 @@ theorem uc22p2214_conj_injective {Q : Type} [Group Q] {L : Subgroup Q} (hq : CFS
   have : IsSimpleGroup (↥L ⧸ center ↥L) := hq.2
   have hXq : CFSG.Open.IsQuasisimple (↥L ⧸ center ↥L) :=
     uc22br4_isQuasisimple_of_surjective hq (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-  have hZX : center (↥L ⧸ center ↥L) = ⊥ := uc22p21k_center_eq_bot hXq
+  have hZX : center (↥L ⧸ center ↥L) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hXq
   intro x y h
   have hc : y⁻¹ * x ∈ center (↥L ⧸ center ↥L) := by
     rw [Subgroup.mem_center_iff]
@@ -243,7 +236,7 @@ theorem uc22p2214_quotCenter_conj (M V K : Subgroup G) {g : G} (hg : g ∈ M) :
       (↥(mbarImage M V (K.map (MulAut.conj g).toMonoidHom)) ⧸
         center ↥(mbarImage M V (K.map (MulAut.conj g).toMonoidHom)))) := by
   have hKb' := uc22br4_mbarImage_map_conj M V K ⟨g, hg⟩
-  exact uc22p2214_quotCenter_congr (((mbarImage M V K).equivMapOfInjective _ (MulAut.conj _).injective).trans
+  exact nonempty_center_quot_mulEquiv (((mbarImage M V K).equivMapOfInjective _ (MulAut.conj _).injective).trans
     (MulEquiv.subgroupCongr hKb'.symm))
 
 theorem uc22p2214_case_data (D : Data G) (Ch : Choice2011 G) (h17 : S21_17 D Ch) (hn : SpU3NotList D)
@@ -259,7 +252,7 @@ theorem uc22p2214_case_data (D : Data G) (Ch : Choice2011 G) (h17 : S21_17 D Ch)
   have hnt : Nontrivial ↥(mbarImage D.M c.V K) := by
     rcases hcl with ⟨hsp, -⟩ | ⟨hsu, -⟩ | ⟨hL | hS, -⟩
     · exact (CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hsp).toNontrivial
-    · exact uc22p22a_qs_nontrivial hsu.1
+    · exact PartTwo.s16h_nontrivial_of_isQuasisimple hsu.1
     · exact (CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hL).toNontrivial
     · exact (CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hS).toNontrivial
   have hKV : ¬ K ≤ centralizer (c.V : Set G) := fun hle =>

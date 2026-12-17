@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.S75Gen4.Sound
 public import Certificates.Kernel.S75Gen4.Checks
 public import Certificates.Kernel.S75Gen4.Recs
+import CFSG.Init.Prelude
 
 public section
 
@@ -46,10 +47,6 @@ theorem tab11 : TabChecks 11 TAB11 MP INVP GI TREE where
   treeAll := ch6132_tree.2
   inv := ch6132_inv
 
-theorem by_chunk {P : Nat → Prop} (hc : ∀ i, i < 18 → ∀ k, 32 * i ≤ k → k < 32 * i + 32 → P k) :
-    ∀ k, k < 576 → P k :=
-  fun k hk => hc (k / 32) (by omega) k (by omega) (by omega)
-
 theorem chunk {α : Type} {B : Nat → List α → Prop} {k0 : Nat} {rs : List α} (hb : B k0 rs)
     (hl : rs.length = 32) : ∀ k, k0 ≤ k → k < k0 + 32 →
       ∃ (k1 : Nat) (rs' : List α), B k1 rs' ∧ k1 ≤ k ∧ k < k1 + rs'.length :=
@@ -57,7 +54,7 @@ theorem chunk {α : Type} {B : Nat → List α → Prop} {k0 : Nat} {rs : List �
 
 theorem recs_all : ∀ k, k < 576 → ∃ (k0 : ℕ) (rs : List (ℕ × List ℕ × List (ℕ × ℕ) × List (ℕ × ℕ))),
     recsB MP INVP SQP CATP k0 rs = true ∧ k0 ≤ k ∧ k < k0 + rs.length := by
-  apply by_chunk
+  apply CFSG.by_chunk
   intro i hi k h1 h2
   interval_cases i
   · exact chunk (B := fun k0 rs => recsB MP INVP SQP CATP k0 rs = true) ch6132_r0 (by decide +kernel) k h1 h2
@@ -81,7 +78,7 @@ theorem recs_all : ∀ k, k < 576 → ∃ (k0 : ℕ) (rs : List (ℕ × List ℕ
 
 theorem gens10 : ∀ k, k < 576 → ∃ r : List ℕ × List (ℕ × ℕ × ℕ) × ℕ,
     genRecB 10 TAB10 MP (lC CATP k) r = true := by
-  apply by_chunk
+  apply CFSG.by_chunk
   intro i hi k h1 h2
   interval_cases i
   · exact genRecsB_at q0 _ ch6132_q0 k h1 (by rw [(by decide +kernel : q0.length = 32)]; omega)

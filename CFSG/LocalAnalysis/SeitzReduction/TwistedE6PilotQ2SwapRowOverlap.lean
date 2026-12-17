@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2SwapRowOverlapModel
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2SwapRowInput
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6ClassListBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,42 +20,6 @@ local instance twistedE6PilotQ2SwapRowOverlapNeZero : NeZero TwistTag.E6.foldedT
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem centralizer_map_mulAut_ovl (α : MulAut G) (H : Subgroup G) :
-    centralizer ((H.map α.toMonoidHom : Subgroup G) : Set G) =
-      (centralizer (H : Set G)).map α.toMonoidHom := by
-  ext g
-  constructor
-  · intro hg
-    refine ⟨α.symm g, ?_, by simp⟩
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro h hh
-    have := mem_centralizer_iff.1 hg (α h) ⟨h, hh, rfl⟩
-    apply α.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact this
-  · rintro ⟨g, hg, rfl⟩
-    rw [mem_centralizer_iff]
-    rintro _ ⟨h, hh, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, mem_centralizer_iff.1 hg h hh]
-
-theorem exists_le_map_eq_of_le_map_ovl (α : MulAut G) {H Y : Subgroup G}
-    (hY : Y ≤ H.map α.toMonoidHom) : ∃ Y' : Subgroup G, Y' ≤ H ∧ Y'.map α.toMonoidHom = Y := by
-  refine ⟨Y.comap α.toMonoidHom, fun y hy => ?_, map_comap_eq_self_of_surjective α.surjective Y⟩
-  obtain ⟨h, hh, hhy⟩ := hY (show α y ∈ Y from hy)
-  rwa [← α.injective hhy]
-
-theorem map_conj_eq_self_of_mem_ovl {H : Subgroup G} {g : G} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    exact H.mul_mem (H.mul_mem hg hh) (H.inv_mem hg)
-  · intro hx
-    refine ⟨g⁻¹ * x * g, H.mul_mem (H.mul_mem (H.inv_mem hg) hx) hg, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 end Generic
 
@@ -163,7 +129,7 @@ theorem le_centralizer_rootRankOneGroup_of_perfect (hk : Nat.card k = 2 ^ 1)
     twistedE6RelWeyl_mem σ (ovlWord p)
   have hJ := rootRankOneGroup_eq_map_ovlWord (K := K) (algebraMap k K) p
   rw [hJ] at hYJ ⊢
-  obtain ⟨Y', hY'J, rfl⟩ := exists_le_map_eq_of_le_map_ovl α hYJ
+  obtain ⟨Y', hY'J, rfl⟩ := exists_le_map_eq_of_le_map α hYJ
   have hY'card : Nat.card Y' = 2 ^ 1 + 1 := by
     rw [Subgroup.card_map_of_injective α.injective] at hY
     rw [hY]
@@ -173,11 +139,11 @@ theorem le_centralizer_rootRankOneGroup_of_perfect (hk : Nat.card k = 2 ^ 1)
   obtain ⟨hcent, -, hY'D, -⟩ :=
     centralizer_nonsplit_twistedE6 (f := 1) le_rfl hk hK hσ hY'J hY'card hY'cyc
   have hPC : P ≤ (graphFixedRootGroup TwistTag.E6 K σ).map α.toMonoidHom := by
-    rw [hα, map_conj_eq_self_of_mem_ovl hnC]
+    rw [hα, map_conj_self_of_mem hnC]
     exact hPD.trans (su6Levi_le_graphFixedRootGroup σ)
-  obtain ⟨P', hP'C, rfl⟩ := exists_le_map_eq_of_le_map_ovl α hPC
+  obtain ⟨P', hP'C, rfl⟩ := exists_le_map_eq_of_le_map α hPC
   have hP'Y : P' ≤ centralizer (Y' : Set (ModGL TwistTag.E6.tag K)) := by
-    rw [centralizer_map_mulAut_ovl] at hPY
+    rw [centralizer_map_mulAut] at hPY
     exact (Subgroup.map_le_map_iff_of_injective α.injective).1 hPY
   have hP'perf : ⁅P', P'⁆ = P' := by
     apply Subgroup.map_injective (f := α.toMonoidHom) α.injective
@@ -195,7 +161,7 @@ theorem le_centralizer_rootRankOneGroup_of_perfect (hk : Nat.card k = 2 ^ 1)
     (le_perfectCore_of_perfect hP'sup hP'perf).trans
       (CFSG.Quasithin.perfectCore_le_of_sup_solvable le_sup_left hnorm rfl hsolv)
   have hDJ := (su6Levi_facts (f := 1) le_rfl hk hK hσ).1
-  rw [centralizer_map_mulAut_ovl]
+  rw [centralizer_map_mulAut]
   exact Subgroup.map_mono (hP'D.trans hDJ)
 
 end Upper
@@ -283,9 +249,9 @@ theorem perfect_le_ovlGroup [Finite K] [CharP K 2] (hK : Nat.card K = (2 ^ 1) ^ 
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
     rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
     · exact absurd rfl hxy
-    · exact mem_sup_left (subset_closure ⟨1, by simp only [map_one]⟩)
+    · exact Subgroup.mem_sup_left (subset_closure ⟨1, by simp only [map_one]⟩)
     · rw [matRoot_swap_ovl (ovlPt p) (Fin.rev (ovlPt p))]
-      exact mem_sup_right (subset_closure ⟨1, by simp only [map_one]⟩)
+      exact Subgroup.mem_sup_right (subset_closure ⟨1, by simp only [map_one]⟩)
     · exact absurd rfl hxy
   have hcomm : ∀ A ∈ Q, ∀ i ∈ ({ovlPt p, Fin.rev (ovlPt p)} : Finset (Fin 6)),
       ∀ j ∈ ({ovlPt p, Fin.rev (ovlPt p)} : Finset (Fin 6)), ∀ hij : i ≠ j,

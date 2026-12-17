@@ -71,7 +71,7 @@ theorem comm_mem_CN_of_adm (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp hc
   have ht : t ∈ LB M Q B := hs.toSec5.mem
   have hrM : r ∈ M := hc.Rt_le_M t hr
   have hyN : y ∈ Subgroup.normalizer (Rt M (LB M Q B) t : Set G) :=
-    conjSubgroup_eq_self_iff.mp (endg_F0_Rt hc hy.mem hy.comm_t)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Rt hc hy.mem hy.comm_t)
   have hrV : r ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
     hc.Rt_normalizes_Vt ht hr
   have hZn : ∀ m ∈ M, ∀ z ∈ Z, m * z * m⁻¹ ∈ Z := fun m hm z hz =>
@@ -190,7 +190,7 @@ theorem Sec7Adm.conj_Wt (hc : Ctx M Q Z B) {t y : G} (hy : Sec7Adm hc t y) :
     (∀ w ∈ Wt Q (Vt M (LB M Q B) B Z t), y * w * y⁻¹ ∈ Wt Q (Vt M (LB M Q B) B Z t)) ∧
     (∀ w ∈ Wt Q (Vt M (LB M Q B) B Z t), y⁻¹ * w * y ∈ Wt Q (Vt M (LB M Q B) B Z t)) := by
   have hyVn : y ∈ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
-    conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hy.mem hy.comm_t)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hy.mem hy.comm_t)
   have hyQn : y ∈ Subgroup.normalizer (Q : Set G) := hc.hyp.Q_normal.2 hy.mem
   refine ⟨fun w hw => conj_mem_Wt hyQn hyVn hw, fun w hw => ?_⟩
   have := conj_mem_Wt (Subgroup.inv_mem _ hyQn) (Subgroup.inv_mem _ hyVn) hw
@@ -243,7 +243,7 @@ theorem close71E_of_parts (h34 : Stroth34Statement) (h310chi : Stroth310ChiState
   obtain ⟨hy₂W, hy₂W'⟩ := h₂.conj_Wt hc
   refine hSch G M Q Z B hc n t hs Z0 hZ0 _ hwH
     (commutator_R_comm_of_comm hc hs hZ0 hwM hw3) ?_
-  exact commutator_comm_mem_Z hQn hS.conj sec39_Z_le_Vt hVW hWQ h₁.mem h₂.mem hy₁W hy₁W'
+  exact commutator_comm_mem_Z hQn hS.conj aux_Z_le_Vt hVW hWQ h₁.mem h₂.mem hy₁W hy₁W'
     hy₂W hy₂W' h₁.vanish h₂.vanish h₁.wv h₂.wv
 
 end CFSG.RankThree.GF2n.Stroth80

@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.ProjectiveNonsquareInvolutions
 public import CFSG.CharacterTheory.Semidihedral.OddFieldLift
 public import CFSG.CharacterTheory.Semidihedral.CenterAndOrders
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -209,7 +210,7 @@ theorem outer_factor [Finite F] (hF : CFSG.GorensteinWalter.IsOddPrimePower (Nat
     (hd : (d : Equiv.Perm (Omega F)) ∉ coordinateG F) :
     ∃ X : SL F, d = slProjective F X * jProjective F a := by
   have hj := (ProjectiveNonsquareInvolutions.jProjective_outer_involution F a ha).1
-  have hclasses := SemilinearOuterQuotient.eq_of_nonone_of_card_two
+  have hclasses := eq_of_ne_one_of_card_two
     (SemilinearOuterQuotient.squareClass_card_two F hF)
     (fun h => hd ((determinantClass_eq_one_iff F d).mp h))
     (fun h => hj ((determinantClass_eq_one_iff F (jProjective F a)).mp h))

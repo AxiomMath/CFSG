@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -38,19 +40,19 @@ theorem ReducedNongeneration.normal_of_rankOne (h : ReducedNongeneration p Y Rb 
   have hp := h.prime
   have : Fact p.Prime := ⟨hp⟩
   have hrK : 2 ≤ Open.pRank p ((Rb : Subgroup Y) ⊓ K) :=
-    two_le_pRank_of_isPGroup_not_isCyclic hp h.ne_two (Rb.isPGroup.to_le inf_le_left) hnc
+    LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp h.ne_two (Rb.isPGroup.to_le inf_le_left) hnc
   refine ⟨fun n hn g => ?_⟩
   have hL : IsComponentOf (K.map (MulAut.conj g).toMonoidHom) ⊤ :=
     (ComponentClassification.LocalComponents.equiv_iff (MulAut.conj g) K).mpr hK
   have hncL : ¬ IsCyclic ((Rb : Subgroup Y) ⊓ K.map (MulAut.conj g).toMonoidHom :
       Subgroup Y) := fun hc =>
     hnc (isCyclic_inf_of_isCyclic_inf_map Rb (MulAut.conj g)
-      (ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+      (IsSubnormal.mathlib hK.2.1
         Subgroup.IsSubnormal.top)
-      (ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+      (IsSubnormal.mathlib hL.2.1
         Subgroup.IsSubnormal.top) hc)
   have hrL : 2 ≤ Open.pRank p ((Rb : Subgroup Y) ⊓ K.map (MulAut.conj g).toMonoidHom) :=
-    two_le_pRank_of_isPGroup_not_isCyclic hp h.ne_two (Rb.isPGroup.to_le inf_le_left) hncL
+    LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp h.ne_two (Rb.isPGroup.to_le inf_le_left) hncL
   rw [← h.eq_of_two_le_pRank hL hK hrL hrK]
   exact ⟨n, hn, rfl⟩
 
@@ -85,7 +87,7 @@ theorem ReducedNongeneration.isCyclic_of_le_centralizer (h : ReducedNongeneratio
     let e := A.equivMapOfInjective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective
     hnc (isCyclic_of_surjective e.symm.toMonoidHom e.symm.surjective)
   have h2 : 2 ≤ Open.pRank p A' :=
-    two_le_pRank_of_isPGroup_not_isCyclic hp h.ne_two (hA.map _) hncA'
+    LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic hp h.ne_two (hA.map _) hncA'
   have h1 := h.pRank_inf_centralizer_le_one_of_not_le hK hKY₀
   have h3 := pRank_mono p hp hA'le
   omega
@@ -176,7 +178,7 @@ theorem le_sup_of_oneLieFacts {K : Subgroup Y} [K.Normal] (_hZ : Subgroup.center
   have hmem : W.map (MulAut.conjNormal (H := K)) ≤
       (T₁ : Subgroup K).map (MulAut.conj : K →* MulAut K) := by
     refine hF.pSubgroup_le _ (hW.map _) ?_ ?_
-    · refine le_normalizer_of_forall_mul_mul_inv_mem ?_
+    · refine le_normalizer_of_forall_conj ?_
       rintro _ ⟨w, hw, rfl⟩ _ ⟨t, ht, rfl⟩
       rw [key]
       have htY : (t : Y) ∈ (Rb : Subgroup Y) ⊓ K := hT₁ ▸ ⟨t, ht, rfl⟩

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -41,16 +45,11 @@ theorem eq_one_of_conj_eq_mul {g s w : G} (h : g⁻¹ * s * g = s * w) (hw : g�
   rw [Nat.Coprime.gcd_eq_one hcop, Nat.dvd_one, orderOf_eq_one_iff] at h1
   exact h1
 
-theorem conj_mem_of_mem_normalizer {N : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (N : Set G)) {c : G} (hc : c ∈ N) : g⁻¹ * c * g ∈ N := by
-  have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) c).mp hc
-  simpa using this
-
 theorem exists_mul_conj_eq [Finite G] {N : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (N : Set G)) (hfix : ∀ c ∈ N, g⁻¹ * c * g = c → c = 1)
     {s : G} (hs : s⁻¹ * (g⁻¹ * s * g) ∈ N) : ∃ c ∈ N, g⁻¹ * (s * c) * g = s * c := by
   let f : N → N := fun c =>
-    ⟨c * (g⁻¹ * c * g)⁻¹, N.mul_mem c.2 (N.inv_mem (conj_mem_of_mem_normalizer hg c.2))⟩
+    ⟨c * (g⁻¹ * c * g)⁻¹, N.mul_mem c.2 (N.inv_mem (Quasithin.Asc94.conj_mem_of_normalizer hg c.2))⟩
   have hf : Function.Injective f := by
     intro c d hcd
     have h1 : (c : G) * (g⁻¹ * c * g)⁻¹ = d * (g⁻¹ * d * g)⁻¹ := congrArg Subtype.val hcd
@@ -86,7 +85,7 @@ theorem conj_eq_of_forall_sq [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P)
       intro y hy hyk
       have hy2 : g⁻¹ * y ^ 2 * g = y ^ 2 :=
         ih _ (P.pow_mem hy 2) (by rw [← pow_mul, ← pow_succ']; exact hyk)
-      have hy'P : g⁻¹ * y * g ∈ P := conj_mem_of_mem_normalizer hg hy
+      have hy'P : g⁻¹ * y * g ∈ P := Quasithin.Asc94.conj_mem_of_normalizer hg hy
       have hwP : y⁻¹ * (g⁻¹ * y * g) ∈ P := P.mul_mem (P.inv_mem hy) hy'P
       have hcy := hcomm _ (P.inv_mem hy) _ hy'P
       have hw2 : (y⁻¹ * (g⁻¹ * y * g)) ^ 2 = 1 := by
@@ -119,43 +118,18 @@ theorem mem_of_forall_sq {A : Subgroup G} {Z : Set G} (hZ : ∀ z ∈ Z, z ^ 2 �
     have : z ^ 2 ∈ A := ih _ (hZ z hz) (by rw [← pow_mul, ← pow_succ']; exact hzk)
     exact h1 z hz (h2 z hz this)
 
-theorem zpow_eq_one_or_eq {y : G} (hy2 : y ^ 2 = 1) (k : ℤ) : y ^ k = 1 ∨ y ^ k = y := by
-  have hk : k = 2 * (k / 2) + k % 2 := (Int.mul_ediv_add_emod k 2).symm
-  have hy2' : y ^ (2 : ℤ) = 1 := by rw [zpow_ofNat]; exact hy2
-  rw [hk, zpow_add, zpow_mul, hy2', one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
-
-
-theorem mem_normalizer_of_forall_comm {A : Subgroup G} {y : G} (hyA : ∀ a ∈ A, a * y = y * a) :
-    y ∈ Subgroup.normalizer (A : Set G) := Subgroup.mem_normalizer_iff.mpr fun a => by
-  constructor
-  · intro ha
-    rw [show y * a * y⁻¹ = a by rw [← hyA a ha]; group]
-    exact ha
-  · intro ha
-    have h1 := hyA _ ha
-    have e : a = y * a * y⁻¹ := by
-      calc a = y⁻¹ * ((y * a * y⁻¹) * y) := by group
-        _ = y⁻¹ * (y * (y * a * y⁻¹)) := by rw [h1]
-        _ = y * a * y⁻¹ := by group
-    rw [e]
-    exact ha
 
 theorem mem_or_mul_mem_of_mem_sup {A : Subgroup G} {y : G} (hy2 : y ^ 2 = 1)
     (hyA : ∀ a ∈ A, a * y = y * a) {z : G} (hz : z ∈ A ⊔ Subgroup.zpowers y) :
     z ∈ A ∨ ∃ a ∈ A, z = a * y := by
   have hle : Subgroup.zpowers y ≤ Subgroup.normalizer (A : Set G) :=
-    Subgroup.zpowers_le.mpr (mem_normalizer_of_forall_comm hyA)
+    Subgroup.zpowers_le.mpr (mem_normalizer_of_commute_all hyA)
   have hz' : z ∈ (A : Set G) * (Subgroup.zpowers y : Set G) := by
     rw [← Subgroup.coe_mul_of_right_le_normalizer_left A _ hle]
     exact hz
   obtain ⟨a, ha, w, hw, rfl⟩ := Set.mem_mul.mp hz'
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  rcases zpow_eq_one_or_eq hy2 k with h | h
+  rcases zpow_sq_eq hy2 k with h | h
   · left
     rw [h, mul_one]
     exact ha

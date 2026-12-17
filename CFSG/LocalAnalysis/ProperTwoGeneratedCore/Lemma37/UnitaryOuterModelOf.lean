@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.UnitaryOuterModel
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.UnitaryOuterFixRoot
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.UnitaryKernelsRootCenter
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -80,7 +82,7 @@ theorem mul_inv_mem_of_isPGroup [Finite G] (hNA : N ≤ A) (hDA : D ≤ A)
   obtain ⟨k, hk⟩ := hZp.exists_card_eq
   have hZ2 : Nat.card Z ≤ 2 := by
     rw [hk]
-    exact two_pow_dvd_two_of_dvd_two_mul_odd hm (hk ▸ hQ ▸ Subgroup.card_subgroup_dvd_card Z)
+    exact le_two_of_two_pow_dvd hm (hk ▸ hQ ▸ Subgroup.card_subgroup_dvd_card Z)
   have hz₁ : π ⟨γ₁, h₁A⟩ ∈ Z := Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr h₁Y)
   have hz₂ : π ⟨γ₂, h₂A⟩ ∈ Z := Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr h₂Y)
   have hne : ∀ (γ : G) (hγ : γ ∈ A), γ ∉ N → π ⟨γ, hγ⟩ ≠ 1 := by
@@ -127,7 +129,7 @@ theorem card_omega :
   obtain ⟨⟨ε, -, hεU, -⟩, -⟩ :=
     even_unitary_root_center_automorphisms_of_mulEquiv J f hf hcard hfixed hJ e R _ rfl
   rw [← hεU, Subgroup.card_map_of_injective ε.injective,
-    Subgroup.card_map_of_injective (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ)]
+    Subgroup.card_map_of_injective (BenderSuzuki.Converse.hUPSU_injective J hJ)]
   exact card_ker_firstCoord J hfixed
 
 theorem fix_omega (γ : MulAut F) (hγR : (R : Subgroup F).map γ.toMonoidHom = R)
@@ -140,7 +142,7 @@ theorem fix_omega (γ : MulAut F) (hγR : (R : Subgroup F).map γ.toMonoidHom = 
   have hγγ₀ : MulAut.congr ε γ₀ = γ := MulEquiv.apply_symm_apply _ _
   have h1 : (unitaryCoverRoot J hJ).map γ₀.toMonoidHom = unitaryCoverRoot J hJ := by
     apply Subgroup.map_injective (f := ε.toMonoidHom) ε.injective
-    rw [← RootCenterAutomorphisms.map_congr, hγγ₀, hεR, hγR]
+    rw [← burnsideF411a_map_map_congr, hγγ₀, hεR, hγR]
   have h2 : γ₀ ^ 2 ∈ (unitaryCoverRoot J hJ).map MulAut.conj := by
     rw [← RootCenterAutomorphisms.congr_mem_map_conj ε, map_pow, hγγ₀, hεR]
     exact hγ2

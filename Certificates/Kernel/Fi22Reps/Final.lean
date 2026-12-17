@@ -11,6 +11,11 @@ public import CFSG.Certificates.Kernel.Fi22Reps.Sound
 public import CFSG.Sporadic.Fi22.Transpositions
 public import CFSG.Certificates.Kernel.Common.ForallTree
 import Mathlib
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -18,7 +23,7 @@ namespace CertificateChecks.KernelFi22Reps
 
 open CFSG.KC.Enum CFSG.KC.Fi22S0 CFSG.KC.Fi22Cls CFSG.KC.Fi22Reps CFSG.KD.Fi22Reps
   CertificateChecks.KernelFi22S0 CertificateChecks.KernelFi22Cls
-open CFSG.KD.Fi22S0 (sB_eq bRec_and blt_iff beq_iff RepE rep_reg pk5)
+open CFSG.KD.Fi22S0 (RepE rep_reg pk5)
 open CFSG.Sporadic.Fi22 (J a b conjPt D mem_D_iff conjPt_inj orb_size)
 open CFSG.Sporadic.Th (idx idx_lt idx_of_lt)
 open CFSG.HardMathSupport.Foote.E27 (tabElt)
@@ -50,10 +55,6 @@ open CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22Three (xRep xRep_def)
 
 #kc_forall_tree ch13621sepAll (fun q => ch13621sep q = true) 21
   CertificateChecks.KernelFi22Reps.ch13621sep
-
-theorem bcontra {c : Bool} (h1 : c = false) (h2 : c = true) : False := by
-  rw [h1] at h2
-  exact Bool.false_ne_true h2
 
 theorem regRep : ∀ k < 570, RepE (RF k) (regJ k) :=
   rep_reg (A := CFSG.Sporadic.Fi22.Native.orbEntry 0) (B := CFSG.Sporadic.Fi22.Native.orbEntry 1)
@@ -90,23 +91,23 @@ theorem parFacts {k : ℕ} (hk : k < 4) :
       (¬i + 1 < nLev k → ln (lv0 k + i) < nP k) := by
   have h := ch13621parAll k hk
   unfold ch13621par at h
-  simp only [bRec_and, Bool.and_eq_true, blt_iff, beq_iff] at h
+  simp only [CFSG.KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, CFSG.cent_blt, CFSG.nat_beq_iff] at h
   obtain ⟨-, h2, h3, h4, h5, h6, h7, h8⟩ := h
-  refine ⟨h2, h3, h4, fun m hm => (beq_iff _ _).1 (CFSG.KS.allN_spec h5 m hm), fun t ht => ?_, h7,
+  refine ⟨h2, h3, h4, fun m hm => (CFSG.nat_beq_iff _ _).1 (CFSG.KS.allN_spec h5 m hm), fun t ht => ?_, h7,
     fun i hi => ?_⟩
   · have h9 := CFSG.KS.allN_spec h6 t ht
-    simp only [sB_eq, Bool.and_eq_true, blt_iff, beq_iff] at h9
+    simp only [CFSG.KS.PackFld.strictB_eqP, Bool.and_eq_true, CFSG.cent_blt, CFSG.nat_beq_iff] at h9
     exact h9
   · have h9 := CFSG.KS.allN_spec h8 i hi
-    simp only [sB_eq, Bool.and_eq_true, beq_iff] at h9
+    simp only [CFSG.KS.PackFld.strictB_eqP, Bool.and_eq_true, CFSG.nat_beq_iff] at h9
     obtain ⟨h10, -, h11⟩ := h9
     refine ⟨h10, fun hi1 => ?_, fun hi1 => ?_⟩
-    · rcases bIf_cases h11 with ⟨-, h12⟩ | ⟨hc, -⟩
-      · exact (blt_iff _ _).1 h12
-      · exact (bcontra hc ((blt_iff _ _).2 hi1)).elim
-    · rcases bIf_cases h11 with ⟨hc, -⟩ | ⟨-, h12⟩
-      · exact absurd ((blt_iff _ _).1 hc) hi1
-      · exact (blt_iff _ _).1 h12
+    · rcases CFSG.bIf_cases h11 with ⟨-, h12⟩ | ⟨hc, -⟩
+      · exact (CFSG.cent_blt _ _).1 h12
+      · exact (CFSG.bcontra hc ((CFSG.cent_blt _ _).2 hi1)).elim
+    · rcases CFSG.bIf_cases h11 with ⟨hc, -⟩ | ⟨-, h12⟩
+      · exact absurd ((CFSG.cent_blt _ _).1 hc) hi1
+      · exact (CFSG.cent_blt _ _).1 h12
 
 theorem ln_lt_nP {k : ℕ} (hk : k < 4) : ∀ u < nLev k, ln (lv0 k + u) < nP k := by
   obtain ⟨-, -, -, -, -, -, hlevs⟩ := parFacts hk
@@ -145,7 +146,7 @@ theorem levRows {lv : ℕ} (hlv : lv < 7) :
     intro r hr
     have h := ch13621levAll (5 * lv + r) (by change 5 * lv + r < 35; omega)
     unfold ch13621lev at h
-    simp only [sB_eq] at h
+    simp only [CFSG.KS.PackFld.strictB_eqP] at h
     have e1 : Nat.div (5 * lv + r) (nat_lit 5) = lv := by
       change (5 * lv + r) / 5 = lv
       omega
@@ -189,13 +190,13 @@ theorem card_fixG_xRep {k : ℕ} (hk : k < 4) :
   · intro u hu m hm
     have h := ch13621levbAll (lv0 k + u) (hlv u hu)
     unfold ch13621levb at h
-    simp only [sB_eq] at h
+    simp only [CFSG.KS.PackFld.strictB_eqP] at h
     rw [hlk u hu] at h
     exact CFSG.KS.allN_spec h m hm
   · intro u hu p hp
     have h := ch13621scanAll (lv0 k + u) (hlv u hu)
     unfold ch13621scan at h
-    simp only [sB_eq] at h
+    simp only [CFSG.KS.PackFld.strictB_eqP] at h
     rw [hlk u hu] at h
     exact CFSG.KS.allN_spec h p hp
 
@@ -259,23 +260,23 @@ theorem card_centralizer_fix_le {k : ℕ} (hk : k ∈ [1, 2, 3]) :
 theorem sepBlocks : ∀ k ∈ [1, 2, 3], ∀ m < nF k, sepC LT wd (P k) (sw k) (nF k) m = true := by
   have hrow : ∀ k : ℕ, (∀ m < nF k, Nat.blt m (nF k) = true →
       sepC LT wd (P k) (sw k) (nF k) m = true) → ∀ m < nF k, sepC LT wd (P k) (sw k) (nF k) m = true :=
-    fun k h m hm => h m hm ((blt_iff _ _).2 hm)
+    fun k h m hm => h m hm ((CFSG.cent_blt _ _).2 hm)
   have hb : ∀ k : ℕ, ∀ c : ℕ, nF k = 9 * c → (∀ r < c, blkC 9 (fun m =>
       Bool.rec (motive := fun _ => Bool) false (sepC LT wd (P k) (sw k) (nF k) m) (Nat.blt m (nF k)))
       r = true) → ∀ m < nF k, sepC LT wd (P k) (sw k) (nF k) m = true := by
     intro k c hc h
     refine hrow k fun m hm hb => ?_
     have h1 := blk_all (b := 9) (m := c) (by norm_num) h m (by omega)
-    rcases bIf_cases h1 with ⟨-, h2⟩ | ⟨hc', -⟩
+    rcases CFSG.bIf_cases h1 with ⟨-, h2⟩ | ⟨hc', -⟩
     · exact h2
-    · exact (bcontra hc' hb).elim
+    · exact (CFSG.bcontra hc' hb).elim
   have hq : ∀ q < 21, blkC 9 (fun m => Bool.rec (motive := fun _ => Bool) false
       (sepC LT wd (P (sepK q)) (sw (sepK q)) (nF (sepK q)) m) (Nat.blt m (nF (sepK q))))
       (sepR q) = true := by
     intro q hq
     have h := ch13621sepAll q hq
     unfold ch13621sep at h
-    simp only [sB_eq] at h
+    simp only [CFSG.KS.PackFld.strictB_eqP] at h
     exact h
   have hk1 : ∀ r < 3, sepK r = 1 ∧ sepR r = r := by decide +kernel
   have hk2 : ∀ r < 4, sepK (r + 3) = 2 ∧ sepR (r + 3) = r := by decide +kernel

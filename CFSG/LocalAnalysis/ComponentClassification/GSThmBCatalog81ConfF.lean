@@ -53,7 +53,7 @@ theorem exists_q3Conf (c : Cat8.QConf K₀ (3 ^ 1))
   have hadm : Cat8.IsAdm K₀ c.a :=
     ⟨c.adm.sq, c.adm.out, by simpa [Cat8.ordL2] using c.adm.dvd⟩
   exact ⟨⟨c.a, c.Q, c.g, R, c.z, hadm, c.Q_le.trans inf_le_right, hQS, c.g_inn, c.g_norm,
-    c.g_not_mem, c.g_sq, c.tau_inn, le_sup_right.trans hR, hR (mem_sup_left (mem_zpowers c.g)),
+    c.g_not_mem, c.g_sq, c.tau_inn, le_sup_right.trans hR, hR (Subgroup.mem_sup_left (mem_zpowers c.g)),
     ⟨R, rfl⟩, c.z_mem, c.z_comm, c.z_sq, c.z_ne⟩, rfl, rfl, rfl, rfl⟩
 
 end Conf81

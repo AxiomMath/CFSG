@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBJEvenLinearTwoModule
 public import CFSG.LinearAlgebra.SL2MinimalFaithful
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Timmesfeld.Orders.Bang
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -13,21 +15,6 @@ open Matrix CFSG.Timmesfeld CFSG.Timmesfeld.RankOne CFSG.Timmesfeld.ARS.NaturalM
   CFSG.LocalAnalysis.ComponentInitial.EvenLinearTwoModule
 
 variable {K : Type*} [Field K]
-
-theorem center_specialLinearGroup_eq_bot [CharP K 2] :
-    Subgroup.center (SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Subgroup.mem_bot]
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have h1 : (r - 1) ^ 2 = 0 := by
-    have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-    linear_combination hr2 - (r - 1) * h2 + h2 * 0
-  have h3 : r = 1 := sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h1)
-  apply Subtype.ext
-  rw [← hrA, h3]
-  simp
 
 omit [Field K] in
 theorem exists_finset_card_four [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n) :
@@ -47,17 +34,12 @@ theorem isSimpleGroup_specialLinearGroup [CharP K 2] (h4 : ∃ s : Finset K, s.c
   obtain ⟨-, hsimple, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := K) (n := 2) le_rfl
     (Or.inr h4)
   exact ((QuotientGroup.quotientBot (G := SpecialLinearGroup (Fin 2) K)).symm.trans
-    (QuotientGroup.quotientMulEquivOfEq center_specialLinearGroup_eq_bot.symm)).isSimpleGroup
-
-theorem charP_two_of_card [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) : CharP K 2 := by
-  let := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hK])
+    (QuotientGroup.quotientMulEquivOfEq ShultStronglyClosedTI.linearCover_sl_center_eq_bot.symm)).isSimpleGroup
 
 theorem two_mul_le_of_ne_one [Finite K] {n d : ℕ} (hK : Nat.card K = 2 ^ n) (hn : 2 ≤ n)
     (hn3 : n ≠ 3) {V : Type*} [Group V] [Finite V] (hV : Nat.card V = 2 ^ d)
     (ρ : SpecialLinearGroup (Fin 2) K →* MulAut V) (hρ : ρ ≠ 1) : 2 * n ≤ d := by
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hK
   have hsimple := isSimpleGroup_specialLinearGroup (exists_finset_card_four hK hn)
   have hinj : Function.Injective ρ := by
     rcases hsimple.eq_bot_or_eq_top_of_normal ρ.ker with h | h

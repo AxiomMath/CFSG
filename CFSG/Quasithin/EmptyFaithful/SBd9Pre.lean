@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SBd9Borel
 public import CFSG.Quasithin.EmptyFaithful.R3c9Lie
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -394,37 +395,6 @@ theorem n_eq_two (h37 : A37ForSQTK) (h38 : A38ForSQTK) (c : CtxComp2 T Mc M V₁
 
 
 omit [Finite G] in
-theorem mem_sup_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have e : A ⊔ B = Subgroup.closure ((A : Set G) ∪ (B : Set G)) := by
-    rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
-  rw [e] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, x, hx, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul x y hx hy ihx ihy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := ihx
-    obtain ⟨a', ha', b', hb', rfl⟩ := ihy
-    refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-    have := h a' ha' b hb
-    calc a * b * (a' * b') = a * (b * a') * b' := by group
-      _ = a * (a' * b) * b' := by rw [← this]
-      _ = a * a' * (b * b') := by group
-  | inv x hx ih =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := ih
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have := h a ha b hb
-    calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-      _ = a⁻¹ * b⁻¹ := by
-        have h2 : a * b = b * a := this
-        calc b⁻¹ * a⁻¹ = (a * b)⁻¹ := by group
-          _ = (b * a)⁻¹ := by rw [h2]
-          _ = a⁻¹ * b⁻¹ := by group
-
-omit [Finite G] in
 theorem fixed_eq_one_of_gen' {Y V : Subgroup G} (hV4 : Nat.card V = 4)
     (hgen : Y ≤ Subgroup.closure {x : G | x ∈ Y ∧ ∃ k : ℕ, orderOf x = 3 ^ k})
     (hYN : Y ≤ Subgroup.normalizer (V : Set G)) (hact : ¬ ∀ y ∈ Y, ∀ v ∈ V, y * v = v * y) :
@@ -552,7 +522,7 @@ theorem prefix38 (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     obtain ⟨h1, h2⟩ := hboth
     apply hnot
     have hcv : y₁ * v₁ = v₁ * y₁ := by
-      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hVcom (hh.decomp.sup ▸ hv₁)
+      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hVcom (hh.decomp.sup ▸ hv₁)
       have e1 := h1 y₁ hy₁ a ha
       have e2 := h2 y₁ hy₁ b hb
       calc y₁ * (a * b) = (y₁ * a) * b := by group
@@ -582,7 +552,7 @@ theorem prefix38 (h113 : StageLemma14113) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       have hVZ : VZ T M ⊓ centerOf L = ⊥ := by
         rw [eq_bot_iff]
         rintro x ⟨hxV, hxZ⟩
-        obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hVcom (hh.decomp.sup ▸ hxV)
+        obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hVcom (hh.decomp.sup ▸ hxV)
         have hcomm : ∀ y ∈ oTwoUpper (Yp ⊓ L), y * (a * b) = (a * b) * y := fun y hy =>
           (Subgroup.mem_centralizer_iff.mp hxZ.2 y (hYLL hy))
         have hfix : ∀ y ∈ oTwoUpper (Yp ⊓ L), y * a * y⁻¹ = a ∧ y * b * y⁻¹ = b := by

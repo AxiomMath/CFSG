@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.Background.F7Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -33,7 +34,7 @@ theorem twoResidual_le_of_pow_mem {N X : Subgroup D} [N.Normal]
 theorem isSylowTwoOf_top {D₁ D₂ : Subgroup D} (hT : IsGoldschmidtTriple D₁ D₂) :
     IsSylowTwoOf (D₁ ⊓ D₂) (⊤ : Subgroup D) := by
   obtain ⟨T, hTe⟩ := hT.sylow
-  exact hTe ▸ isSylowTwoOf_top_of_sylow T
+  exact hTe ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow T
 
 theorem card_twoResidual_eq_three {D₁ D₂ N : Subgroup D} (hT : IsGoldschmidtTriple D₁ D₂)
     (hN3 : IsPGroup 3 ↥N) (hA : twoResidual D₂ ≤ N) : Nat.card ↥(twoResidual D₂) = 3 := by
@@ -57,7 +58,7 @@ theorem card_twoResidual_eq_three {D₁ D₂ N : Subgroup D} (hT : IsGoldschmidt
   have h2 : (twoResidual D₂).relIndex D₂ = (twoResidual D₂).relIndex (D₁ ⊓ D₂) := by
     calc (twoResidual D₂).relIndex D₂
         = (twoResidual D₂).relIndex ((D₁ ⊓ D₂) ⊔ twoResidual D₂) := by rw [hD₂]
-      _ = (twoResidual D₂).relIndex (D₁ ⊓ D₂) := B6.relIndex_sup_eq_of_le_normalizer hTn
+      _ = (twoResidual D₂).relIndex (D₁ ⊓ D₂) := relIndex_sup_of_le_normalizer_ctl hTn
   have h3 := Subgroup.relIndex_mul_card (H := twoResidual D₂) (K := D₁ ⊓ D₂)
   rw [hTA, Subgroup.card_bot, mul_one] at h3
   have h4 := F6.card_right hT
@@ -145,7 +146,7 @@ theorem exists_normal_of_normal_three {D₁ D₂ N : Subgroup D} [hN : N.Normal]
     have h2 : (⁅N, N⁆ : Subgroup D).relIndex P =
         (⁅N, N⁆ : Subgroup D).relIndex (twoResidual D₂) := by
       rw [hP]
-      exact B6.relIndex_sup_eq_of_le_normalizer (fun a _ => hCnorm a)
+      exact relIndex_sup_of_le_normalizer_ctl (fun a _ => hCnorm a)
     have h3 := Subgroup.relIndex_mul_card (H := (⁅N, N⁆ : Subgroup D)) (K := twoResidual D₂)
     have h4 : (⁅N, N⁆ : Subgroup D).relIndex (twoResidual D₂) ≤ 3 := by
       have : 0 < Nat.card ↥((⁅N, N⁆ : Subgroup D) ⊓ twoResidual D₂) := Nat.card_pos

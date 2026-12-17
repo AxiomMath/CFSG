@@ -44,7 +44,7 @@ theorem conjSubgroup_conjV_eq_of_le_sup (h : Hyp612Sym n M V g) {l : G} (hl : l 
   have hVlL := conjSubgroup_le_LOf_of_mem hVL hl
   have hUV : UOf M V g ≤ V := inf_le_left
   have hBVl : BOf M V g ≤ conjSubgroup V l := by
-    rw [hB]; exact conjSubgroup_mono hUV l
+    rw [hB]; exact nineThree_conj_mono hUV l
   have hBVg : BOf M V g ≤ conjSubgroup V g := inf_le_left
   have hVlK : conjSubgroup V l ≤ normalizer ((KOf M V g : Subgroup G) : Set G) :=
     hVlL.trans h.LOf_le_normalizer_KOf
@@ -87,7 +87,7 @@ theorem conjSubgroup_conjV_eq_of_le_sup (h : Hyp612Sym n M V g) {l : G} (hl : l 
       exact Subgroup.mem_inf.2 ⟨hUV hu, huVg⟩
     have hNB : NOf M V g ≤ BOf M V g := inf_le_right
     exact (conjSubgroup V l).mul_mem (hBVl hb₀) (hBVl (hNB huN))
-  exact Subgroup.eq_of_le_of_card_ge hsub (by rw [E3.card_conjSubgroup, E3.card_conjSubgroup])
+  exact Subgroup.eq_of_le_of_card_ge hsub (by rw [S153E.card_conjSubgroup153, S153E.card_conjSubgroup153])
 
 end Hyp612Sym
 
@@ -160,9 +160,9 @@ theorem BOf_eq_conjSubgroup_UOf (h : Hyp612H3 n M V g) {b l : G} (hb : b ∈ con
   have hKl : conjSubgroup (KOf M V g) l = KOf M V g :=
     conjSubgroup_eq_iff_mem_normalizer.2 (h.toHyp612Sym.LOf_le_normalizer_KOf hl)
   have hsup : conjSubgroup V l ⊔ KOf M V g ≤ conjSubgroup (V ⊔ KOf M V g) l := by
-    refine sup_le (conjSubgroup_mono le_sup_left l) ?_
+    refine sup_le (nineThree_conj_mono le_sup_left l) ?_
     have hK1 : KOf M V g ≤ V ⊔ KOf M V g := le_sup_right
-    have h5 := conjSubgroup_mono hK1 l
+    have h5 := nineThree_conj_mono hK1 l
     rwa [hKl] at h5
   have hb'V : ∀ v ∈ V, (l * b * l⁻¹) * v * (l * b * l⁻¹)⁻¹ ∈ V ⊔ KOf M V g := by
     intro v hv

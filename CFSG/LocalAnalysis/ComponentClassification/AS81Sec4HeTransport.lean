@@ -71,13 +71,6 @@ theorem commutator_inf_centralizer_eq (e : ↥H ≃* ↥heP) {S : Set G} (hSH : 
     rw [hC, subgroupOf_map_subtype, inf_eq_left.mpr inf_le_left]
   rw [← hmap, ← map_commutator, hC']
 
-theorem mem_conjClass_heA0_of_fixCard {s : Equiv.Perm (Fin 8330)} (hs : s ∈ heP)
-    (hs2 : orderOf s = 2) (hf : fixCard s = 346) : s ∈ conjClass heP (heGenPerm 0) := by
-  rcases involution_conj_cases hs hs2 with h | ⟨c, -, hc⟩
-  · exact h
-  · rw [hc, fixCard_conj, fixCard_heT1] at hf
-    exact absurd hf (by norm_num)
-
 theorem he_facts (e : ↥H ≃* ↥heP) {z : G} (hzH : z ∈ H)
     (hz : ((e ⟨z, hzH⟩ : heP) : Equiv.Perm (Fin 8330)) ∈ conjClass heP heT1P)
     {R : Subgroup G} (hRH : R ≤ H) (hR1 : R ≠ ⊥)

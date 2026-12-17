@@ -11,10 +11,7 @@ open Subgroup CFSG.EvenSporadicStandard.J4Std
 variable {G : Type} [Group G]
 
 theorem mem_conjSub_inv_iff {g x : G} {A : Subgroup G} : x ∈ conjSub g⁻¹ A ↔ g * x * g⁻¹ ∈ A := by
-  rw [mem_conjSub_iff, inv_inv]
-
-theorem conj_injective (g : G) {x x' : G} (h : g * x * g⁻¹ = g * x' * g⁻¹) : x = x' :=
-  mul_left_cancel (mul_right_cancel h)
+  rw [mem_conjSub, inv_inv]
 
 section Adjoin
 
@@ -82,21 +79,21 @@ theorem exists_conj_V (hR : RankData L U z) {g : G} (A : Subgroup G)
   have hB1 : ∀ b ∈ conjSub g⁻¹ A, b * b = 1 := by
     intro b hb
     have h := hsq _ (hmemB b hb)
-    apply conj_injective g
+    apply StandardType.GGFF.conj_inj g
     calc g * (b * b) * g⁻¹ = (g * b * g⁻¹) * (g * b * g⁻¹) := by group
       _ = 1 := h
       _ = g * 1 * g⁻¹ := by group
   have hBc : ∀ b ∈ conjSub g⁻¹ A, b * z = z * b := by
     intro b hb
     have h := hcent _ (hmemB b hb)
-    apply conj_injective g
+    apply StandardType.GGFF.conj_inj g
     calc g * (b * z) * g⁻¹ = (g * b * g⁻¹) * (g * z * g⁻¹) := by group
       _ = (g * z * g⁻¹) * (g * b * g⁻¹) := h
       _ = g * (z * b) * g⁻¹ := by group
   have hBcomm : ∀ b ∈ conjSub g⁻¹ A, ∀ b' ∈ conjSub g⁻¹ A, b * b' = b' * b := by
     intro b hb b' hb'
     have h := hcomm _ (hmemB b hb) _ (hmemB b' hb')
-    apply conj_injective g
+    apply StandardType.GGFF.conj_inj g
     calc g * (b * b') * g⁻¹ = (g * b * g⁻¹) * (g * b' * g⁻¹) := by group
       _ = (g * b' * g⁻¹) * (g * b * g⁻¹) := h
       _ = g * (b' * b) * g⁻¹ := by group
@@ -109,7 +106,7 @@ theorem exists_conj_V (hR : RankData L U z) {g : G} (A : Subgroup G)
   ext x
   have h1 : x ∈ A ↔ g⁻¹ * x * g ∈ conjSub g⁻¹ A := by
     rw [mem_conjSub_inv_iff, show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
-  rw [h1, hBl, mem_conjSub_iff, mem_conjSub_iff,
+  rw [h1, hBl, mem_conjSub, mem_conjSub,
     show (g * l)⁻¹ * x * (g * l) = l⁻¹ * (g⁻¹ * x * g) * l by group]
 
 theorem exists_conj_cenIn [Finite G] (hS : Setting L z) (hD : LocalData L U T0)
@@ -156,10 +153,10 @@ theorem exists_conj_cenIn [Finite G] (hS : Setting L z) (hD : LocalData L U T0)
   have hCle : cenIn Y y ≤ conjSub (g * l) U := by
     intro c hc
     have hcA : c ∈ adjoinInv (cenIn Y y) y hy2 hnC := le_adjoinInv hc
-    rw [hAeq, mem_conjSub_iff] at hcA
+    rw [hAeq, mem_conjSub] at hcA
     obtain ⟨u, hu, hcu⟩ := (mem_Vsub_iff hS hUL).1 hcA
     rcases hcu with hcu | hcu
-    · exact mem_conjSub_iff.2 (by rw [hcu]; exact hu)
+    · exact mem_conjSub.2 (by rw [hcu]; exact hu)
     · exfalso
       obtain ⟨n, hn, hnz⟩ := htrans u hu
       apply hW.noconj_Y (g * l * n) c (cenIn_le_left hc)

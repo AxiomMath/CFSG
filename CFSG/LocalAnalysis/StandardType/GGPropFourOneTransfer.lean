@@ -4,6 +4,9 @@ public import CFSG.RankThree.Transfer.FixedPoints
 public import CFSG.RankThree.Transfer.PGroup
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.Algebra.BigOperators.Intervals
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Quotient
 
 public section
 
@@ -15,25 +18,6 @@ variable {G : Type*} [Group G]
 
 @[expose] def GGWeaklyClosed (W R : Subgroup G) : Prop :=
   ∀ g : G, (∀ w ∈ W, g⁻¹ * w * g ∈ R) → ∀ w ∈ W, g⁻¹ * w * g ∈ W
-
-theorem mem_normalizer_of_forall_conj_mem [Finite G] {W : Subgroup G} {g : G}
-    (hg : ∀ w ∈ W, g⁻¹ * w * g ∈ W) : g ∈ Subgroup.normalizer (W : Set G) := by
-  let Q : Subgroup G := W.map (MulAut.conj g⁻¹).toMonoidHom
-  have hQW : Q ≤ W := by
-    rintro _ ⟨w, hw, rfl⟩
-    simpa [MulAut.conj_apply] using hg w hw
-  have hQeq : Q = W := Subgroup.eq_of_le_of_card_ge hQW
-    (Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective).ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [← hQeq] at hh
-    obtain ⟨w, hw, rfl⟩ := hh
-    simpa [MulAut.conj_apply, mul_assoc] using hw
-  · intro hh
-    have := hQW ⟨g * h * g⁻¹, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using this
 
 theorem GGWeaklyClosed.mem_normalizer [Finite G] {W R : Subgroup G} (hW : GGWeaklyClosed W R)
     {g : G} (hg : ∀ w ∈ W, g⁻¹ * w * g ∈ R) : g ∈ Subgroup.normalizer (W : Set G) :=

@@ -49,8 +49,8 @@ theorem sporStrong_of_noSig_model (hOut : SporadicOuterLeTwo) {s : TauCeti.Spora
   have hq : CFSG.Open.IsQuasisimple ↥K := hC.quasi
   have hperf : commutator ↥K = ⊤ := hq.1
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
-  have hnab := exists_noncomm_of_isQuasisimple hq
-  have hcen : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hnab := LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq
+  have hcen : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout : Nat.card (Outer (↥K ⧸ Subgroup.center ↥K)) ≤ 2 := hOut _ hq.2 hnab s ⟨e⟩
   have hR : AutRankLe2 p (↥K ⧸ Subgroup.center ↥K) :=
     autRankLe2_of_offPair hp hp2 hnot hOff (e.trans bC.symm) hcen hout

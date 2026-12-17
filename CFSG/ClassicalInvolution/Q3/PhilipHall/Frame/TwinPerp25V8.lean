@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25V0
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25V3
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -55,7 +56,7 @@ theorem f_conj {n y : G} (hn : n ∈ layerX Ω c) (hy : y ∈ layerX Ω c) :
 
 theorem inj_P {P : Subgroup G} (hPX : P ≤ layerX Ω c) (hP : IsPGroup 2 ↥P) {y : G} (hy : y ∈ P)
     (h : Kf.f y = 1) : y = 1 :=
-  eq_one_of_isPGroup_of_odd hP (odd_card_oddCoreIn _) hy ((Kf.ker y (hPX hy)).1 h)
+  eq_one_of_pgroup_of_odd hP (odd_card_oddCoreIn _) hy ((Kf.ker y (hPX hy)).1 h)
 
 theorem inj_P2 {P : Subgroup G} (hPX : P ≤ layerX Ω c) (hP : IsPGroup 2 ↥P) {y₁ y₂ : G} (h₁ : y₁ ∈ P)
     (h₂ : y₂ ∈ P) (h : Kf.f y₁ = Kf.f y₂) : y₁ = y₂ := by

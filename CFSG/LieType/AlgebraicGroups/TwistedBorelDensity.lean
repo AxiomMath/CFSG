@@ -43,7 +43,7 @@ theorem eq_zero_of_forall_twistedBorelPoints_eq_zero_of_range
   let : IsReduced A := TauCeti.isReduced_of_smooth k A
   let θ := τ.comp (HopfAlgebra.pointConjugationBialgEquiv b).toBialgHom
   let f := normalizedTwistedBorelCoordinateMap B θ
-  let p' := HopfAlgebra.rightTranslationAlgEquiv b p
+  let p' := HopfAlgebra.rightTranslationAlgAut b p
   have hs : Function.Surjective (Derivation.compCounit f
       (counit_comp_normalizedTwistedBorelCoordinateMap B θ)) :=
     compCounit_normalizedTwistedBorel_surjective B θ h
@@ -81,15 +81,15 @@ theorem eq_zero_of_forall_twistedBorelPoints_eq_zero_of_range
       (toConv_comp_normalizedTwistedBorelCoordinateMap B θ y)
     change y (f p') = (x * cM * (BialgHom.mapDomain θ x)⁻¹).ofConv p' at he
     have ht : p' = HopfAlgebra.rightTranslationAlgHom b p := by
-      change (HopfAlgebra.rightTranslationAlgEquiv b).toAlgHom p = _
-      rw [HopfAlgebra.rightTranslationAlgEquiv_toAlgHom]
+      change (HopfAlgebra.rightTranslationAlgAut b).toAlgHom p = _
+      rw [HopfAlgebra.rightTranslationAlgAut_toAlgHom]
     rw [ht, HopfAlgebra.ofConv_rightTranslationAlgHom, hθ] at he
     have hg : (x * cM * (b * BialgHom.mapDomain τ x * b⁻¹)⁻¹) * b =
         x * (cM * b) * (BialgHom.mapDomain τ x)⁻¹ := by group
     rw [hg] at he
     rw [ht]
     exact he.trans (hp x (cM * b) (mul_mem hc hb))
-  apply (HopfAlgebra.rightTranslationAlgEquiv b).injective
+  apply (HopfAlgebra.rightTranslationAlgAut b).injective
   simpa only [map_zero] using hp'
 
 end CFSG.LieType.AlgebraicGroups

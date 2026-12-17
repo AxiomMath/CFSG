@@ -22,10 +22,6 @@ variable {G : Type*} [Group G]
 @[expose] def freelyTrivial (L : ℕ) (inv : ℕ → ℕ) (w : List ℕ) : Bool :=
   (w.foldl (reduceStep L inv) []).isEmpty
 
-theorem evalWord_append (gen : ℕ → G) (u v : List ℕ) :
-    evalWord gen (u ++ v) = evalWord gen u * evalWord gen v := by
-  simp [evalWord, List.map_append, List.prod_append]
-
 theorem evalWord_of_foldl_reduceStep {gen : ℕ → G} {L : ℕ} {inv : ℕ → ℕ} (hε : gen L = 1)
     (hinv : ∀ c < L, gen (inv c) = (gen c)⁻¹) :
     ∀ (w : List ℕ) (st : List ℕ), (∀ c ∈ w, c ≤ L) →
@@ -135,7 +131,7 @@ variable {gen : ℕ → G} {L' : ℕ} {pl fx fc fy inv refs : ℕ → ℕ}
 noncomputable def factElt (gen : ℕ → G) (L' : ℕ) (pl fx fc fy : ℕ → ℕ) (f : ℕ) : G :=
   rep gen L' pl (fx f) * gen (fc f) * (rep gen L' pl (fy f))⁻¹
 
-private theorem walk_cons_eq (gen : ℕ → G) (L' : ℕ) (pl : ℕ → ℕ) (cur c y s : ℕ) (w : List ℕ) :
+public theorem walk_cons_eq (gen : ℕ → G) (L' : ℕ) (pl : ℕ → ℕ) (cur c y s : ℕ) (w : List ℕ) :
     rep gen L' pl cur * evalWord gen (c :: w) * (rep gen L' pl s)⁻¹ =
       (rep gen L' pl cur * gen c * (rep gen L' pl y)⁻¹) *
         (rep gen L' pl y * evalWord gen w * (rep gen L' pl s)⁻¹) := by
@@ -445,3 +441,10 @@ theorem index_le_of_facts {H : Subgroup G} {gen : ℕ → G} {L N F : ℕ}
   simpa [Nat.card_eq_fintype_card] using this
 
 end CFSG.Certificates.CosetEnumeration
+
+end
+
+namespace CFSG.LieType.Multipliers.O73
+open CFSG.Certificates.CosetEnumeration
+
+end CFSG.LieType.Multipliers.O73

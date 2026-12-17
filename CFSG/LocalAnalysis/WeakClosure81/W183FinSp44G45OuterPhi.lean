@@ -41,7 +41,7 @@ theorem exists_conj_phi_le_Psub (A : Subgroup (MulAut S4)) (hel : IsElemAbelian 
   have hkA : autConj k A ≤ Psub := hk
   have houtk : ¬ autConj k A ≤ innAutOf S4 :=
     fun h => hout (w183finSp44_le_inn_of_autConj_le A k h)
-  obtain ⟨σ, hσA, hσnotinn⟩ := IsConcreteLE.not_le_iff_exists.mp houtk
+  obtain ⟨σ, hσA, hσnotinn⟩ := not_le_iff_exists_mem_notMem.mp houtk
   have hσP : σ ∈ Psub := hkA hσA
   obtain ⟨x, hxPel, hxaut⟩ := (mem_Psub_iff σ).mp hσP
   have hxval : validB x = true := Pel_valid x hxPel

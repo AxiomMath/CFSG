@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11c.CentralWitness
 public import CFSG.RankThree.GroupTheory.SteinbergCELinearDefiningWitness
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -55,7 +56,7 @@ theorem exists_linear_rect_data {k : Type} [Field k] [Finite k] {p f n : ℕ} (h
       rw [show (j + j) ^ 2 = 4 * (j * j) by ring, Nat.mul_div_cancel_left _ (by norm_num)]
     rw [h1] at hh
     rw [hh, h2, show j + j - j = j by omega, show c - (j + j) = (n - (j + j)) / 2 by omega,
-      show n - c = n - (j + j) - (n - (j + j)) / 2 by omega, half_mul_sub_half]
+      show n - c = n - (j + j) - (n - (j + j)) / 2 by omega, half_mul_half]
   have hpv : ∀ v : R → k, p • v = 0 := fun v => funext fun α => by
     rw [Pi.smul_apply, Pi.zero_apply, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul]
   have hcard : Nat.card (rectUnipotent k hIJ hR) = p ^ (f * R.card) := by

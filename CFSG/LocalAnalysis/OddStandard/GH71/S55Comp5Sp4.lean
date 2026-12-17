@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Sp4A
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Sp4B
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Tr
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Arith
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -33,7 +34,7 @@ theorem comp5_fSp4d : Comp5 FSp4d := by
   refine comp5Concl_of_mulEquiv e (fun hy' hyr' _ => ?_) hy hyr hJ
   have hq : 1 ≤ r ^ f := Nat.one_le_pow _ _ hr.pos
   have hpq : ¬ p ∣ r ^ f := not_dvd_pow hp hr hrp
-  have h3 := three_le_pow (f := f) hr hr2 hf
+  have h3 := three_le_prime_pow (f := f) hr hr2 hf
   by_cases h1 : p ∣ (r ^ f) ^ 2 * ((r ^ f) ^ 2 + 1)
   · have h4 : p ∣ (r ^ f) ^ 2 + 1 :=
       (hp.dvd_mul.mp h1).resolve_left (fun h => hpq (hp.dvd_of_dvd_pow h))

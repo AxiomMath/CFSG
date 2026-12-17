@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -47,11 +49,6 @@ theorem GGSixCtxV2.d_comm (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) :
 theorem GGSixCtxV2.d_innerDiag (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ) :
     ∀ e ∈ D, GGPsiInnerDiag Δ ψ e := fun e he => h.2.2.2.2.2.2.1.2 e (h.d_le_bstar he)
 
-omit [Finite G] in
-theorem ggCentralizer_zpowers_eq (d : G) :
-    Subgroup.centralizer (Subgroup.zpowers d : Set G) = Subgroup.centralizer {d} := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem GGSixCtxV2.centre_odd
     (hlc : ∀ E : Subgroup G, E ≤ D →
       Odd (Nat.card (Subgroup.center
@@ -64,14 +61,14 @@ theorem GGSixCtxV2.centre_odd
       ∀ d ∈ D, d ≠ 1 → Odd (Nat.card (Subgroup.center ↥(ggKd p B x L D J d))) := by
   refine ⟨?_, fun d hd _ => ?_⟩
   · have hJ := h.j_isComponentOf_inf
-    exact odd_card_center_of_le_layer (le_largeEvenLayer hJ) (largeEvenLayer_le_normalizer hJ)
+    exact odd_card_center_of_le_layer (ggLe_layer hJ) (largeEvenLayer_le_normalizer hJ)
       (hlc D le_rfl)
   · have hdD : Subgroup.zpowers d ≤ D := Subgroup.zpowers_le.mpr hd
     have hlc' := hlc _ hdD
     have hlp' := hlp _ hdD
-    rw [ggCentralizer_zpowers_eq] at hlc' hlp'
+    rw [centralizer_zpowers'] at hlc' hlp'
     have hJE : J ≤ LargeEvenLayer (ggG0 p B x L D J ⊓ Subgroup.centralizer {d}) :=
-      hlp' J (h.le_ggG0_inf hd) (commutator_self_eq_of_commutator_eq_top h.j_comp.2.2.1)
+      hlp' J (h.le_ggG0_inf hd) (commutator_self_eq_of_perfect h.j_comp.2.2.1)
     exact odd_card_center_of_le_layer (ggKd_le_layer hJE) layer_le_normalizer_ggKd hlc'
 
 section CtxU

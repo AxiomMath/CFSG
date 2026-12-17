@@ -279,7 +279,7 @@ theorem sl2_two_group_cases {ζ : Kˣ} (hζ : ζ ^ 2 ≠ 1)
   by_contra hcon
   push Not at hcon
   obtain ⟨hnp, hnm⟩ := hcon
-  rw [IsConcreteLE.not_le_iff_exists] at hnp hnm
+  rw [not_le_iff_exists_mem_notMem] at hnp hnm
   obtain ⟨M₁, hM₁W, hM₁⟩ := hnp
   obtain ⟨M₂, hM₂W, hM₂⟩ := hnm
   have hM₁m : M₁ ∈ Uminus K := (hcase M₁ hM₁W).resolve_left hM₁

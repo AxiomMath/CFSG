@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.KFacts.K71OddChar
 public import CFSG.ClassicalInvolution.Orders.Symplectic
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -136,13 +138,6 @@ theorem A2_prod_id_lt {Q a n : ℕ} (hQ : 0 < Q) (han : a ≤ n) :
     ∏ j ∈ Finset.Icc a n, (Q ^ j - 1) < Q ^ (∑ j ∈ Finset.Icc a n, j) :=
   A2_prod_sub_lt (c := fun j => j) hQ han
 
-theorem A2_sum_two_mul_Icc (n : ℕ) : ∑ j ∈ Finset.Icc 1 n, 2 * j = n * (n + 1) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_Icc_succ_top (show 1 ≤ n + 1 by omega), ih]
-    ring
-
 theorem A2_su3_lt {Q : ℕ} (hQ : 1 ≤ Q) : (Q ^ 2 - 1) * (Q ^ 3 + 1) < Q ^ 5 := by
   obtain ⟨A, hA⟩ : ∃ A, A + 1 = Q ^ 2 :=
     ⟨Q ^ 2 - 1, Nat.sub_add_cancel (Nat.one_le_pow _ _ hQ)⟩
@@ -264,7 +259,7 @@ theorem A2_su3 {p f : ℕ} {K : Type} [Field K]
   have hQ : 0 < p ^ f := pow_pos h.prime.pos f
   have hn : Nat.card (CFSG.ClassicalGroups.UnitaryFlag.unitarySU p f K 3) * 1 =
       (p ^ f) ^ 3 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1)) := by
-    rw [mul_one, CFSG.RankThree.PartTwo.KFacts.card_unitarySU_three h, mul_assoc]
+    rw [mul_one, GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h, mul_assoc]
   have hP : ¬ p ∣ ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1) := fun hd =>
     (h.prime.dvd_mul.mp hd).elim
       (fun h1 => A2_not_dvd_pow_sub_one hQ hlQ two_ne_zero h1)
@@ -277,7 +272,7 @@ theorem A2_prod_two_mul_lt {Q n : ℕ} (hQ : 0 < Q) (hn : 1 ≤ n) :
     ∏ j ∈ Finset.Icc 1 n, (Q ^ (2 * j) - 1) < Q ^ (n * (n + 1)) := by
   have h : ∏ j ∈ Finset.Icc 1 n, (Q ^ (2 * j) - 1) < Q ^ (∑ j ∈ Finset.Icc 1 n, 2 * j) :=
     A2_prod_sub_lt (c := fun j => 2 * j) hQ hn
-  rw [A2_sum_two_mul_Icc] at h
+  rw [cof_sum_two_mul] at h
   exact h
 
 theorem A2_psp {p f : ℕ} {K : Type} [Field K] [Finite K] [hp : Fact p.Prime] [CharP K p]

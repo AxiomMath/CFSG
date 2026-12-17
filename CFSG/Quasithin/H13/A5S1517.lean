@@ -37,22 +37,6 @@ theorem fix4_of_normalizes_K4 : ∀ σ : Equiv.Perm (Fin 5), σ.sign = 1 →
   decide +kernel
 
 
-theorem eq_two_of_isL2Quot_card_sixty {f : ℕ} (hf : 1 ≤ f) {X : Type*} [Group X]
-    (h : IsL2Quot f X) (hX : Nat.card X = 60) : f = 2 := by
-  have hc := h.card hf
-  rw [hX] at hc
-  rcases Nat.lt_or_ge f 3 with h3 | h3
-  · interval_cases f <;> simp_all
-  · exfalso
-    have h8 : 8 ≤ 2 ^ f := by
-      calc 8 = 2 ^ 3 := by norm_num
-        _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) h3
-    have h64 : 64 ≤ 4 ^ f := by
-      calc 64 = 4 ^ 3 := by norm_num
-        _ ≤ 4 ^ f := Nat.pow_le_pow_right (by norm_num) h3
-    have : 8 * 63 ≤ 2 ^ f * (4 ^ f - 1) := Nat.mul_le_mul h8 (by omega)
-    omega
-
 namespace Setting
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} (S : Setting G T L V)
@@ -462,13 +446,13 @@ theorem amalgam_U42 (hF112 : F112LegacyPrintedError) :
       have h1 := hI.eq_one_of_card_eq_six (by omega) hcI
       omega
     · exfalso
-      have h1 := eq_two_of_isL2Quot_card_sixty (by omega) hL hcL
+      have h1 := F112L24G2.eq_two_of_isL2Quot_card_sixty (by omega) hL hcL
       omega
     · have h1 := hI.eq_one_of_card_eq_six hf hcI
       subst h1
       exact ham
     · exfalso
-      have h1 := eq_two_of_isL2Quot_card_sixty (by norm_num) hL hcL
+      have h1 := F112L24G2.eq_two_of_isL2Quot_card_sixty (by norm_num) hL hcL
       omega
     · exfalso
       have := hL.card le_rfl
@@ -585,13 +569,13 @@ theorem amalgam_U42_corrected (hF112 : F112Statement) :
       have h1 := hI.eq_one_of_card_eq_six (by omega) hcI
       omega
     · exfalso
-      have h1 := eq_two_of_isL2Quot_card_sixty (by omega) hL hcL
+      have h1 := F112L24G2.eq_two_of_isL2Quot_card_sixty (by omega) hL hcL
       omega
     · have h1 := hI.eq_one_of_card_eq_six hf hcI
       subst h1
       exact ham
     · exfalso
-      have h1 := eq_two_of_isL2Quot_card_sixty (by norm_num) hL hcL
+      have h1 := F112L24G2.eq_two_of_isL2Quot_card_sixty (by norm_num) hL hcL
       omega
     · exfalso
       have := hL.card le_rfl

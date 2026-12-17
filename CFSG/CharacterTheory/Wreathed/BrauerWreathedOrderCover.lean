@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.BrauerWreathedOrderLinear
 public import CFSG.CharacterTheory.Wreathed.BrauerWreathedOrderUnits
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -17,29 +20,6 @@ theorem det_nonsquareMatrix' {F : Type} [Field F] (b : Fˣ) :
   apply Units.ext
   rw [GeneralLinearGroup.val_det_apply, nonsquareMatrix_val, Matrix.det_fin_two_of]
   ring
-
-theorem det_scalar_two {F : Type} [Field F] (a : Fˣ) :
-    GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 2) a : GL (Fin 2) F) = a ^ 2 := by
-  apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply]
-  simp [GeneralLinearGroup.scalar, sq]
-
-theorem eq_one_of_odd_of_sq_eq_one {M : Type*} [Monoid M] {a : M} (ha : Odd (orderOf a))
-    (h : a ^ 2 = 1) : a = 1 := by
-  have hdvd := orderOf_dvd_of_pow_eq_one h
-  have h1 : orderOf a = 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-    · exact h
-    · rw [h] at ha
-      exact absurd ha (by decide)
-  exact orderOf_eq_one_iff.mp h1
-
-theorem ringChar_ne_two_of {F : Type} [Field F] (h2 : (2 : F) ≠ 0) : ringChar F ≠ 2 := by
-  intro h
-  apply h2
-  have := ringChar.Nat.cast_ringChar (R := F)
-  rw [h] at this
-  exact_mod_cast this
 
 variable {G : Type} [Group G] [Finite G] {n : ℕ} {S : Sylow 2 G} {e : S ≃* Wreath (2 ^ n)}
   {F : Type} [Field F] [Finite F] {Z : Subgroup (GL (Fin 2) F)} [Z.Normal]
@@ -118,7 +98,7 @@ theorem coverInclusion_minus (b : Fˣ) (hnb : ¬ IsSquare (-b)) :
       coverTau φ b ^ 2 ^ n := by
   let _ : Fintype F := Fintype.ofFinite F
   rw [Nat.card_eq_fintype_card] at hqd
-  obtain ⟨u, hu, hpow⟩ := exists_pow_two_pow_pred_eq_neg (ringChar_ne_two_of h2) hqd hd
+  obtain ⟨u, hu, hpow⟩ := exists_pow_two_pow_pred_eq_neg (LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts.ringChar_ne_two h2) hqd hd
     (by omega) hnb
   have hm : 2 ^ n = 2 * 2 ^ (n - 1) := by
     rw [← pow_succ']

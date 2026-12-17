@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.GenCore
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporComp
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Spor3Phi
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3LieQuasi
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,7 +25,7 @@ theorem le_of_forall_mem_mul_coprime {D N O P : Subgroup G} (hND : N ≤ D)
   have := hNn
   let θ : ↥P →* ↥D ⧸ N.subgroupOf D :=
     (QuotientGroup.mk' (N.subgroupOf D)).comp (Subgroup.inclusion hPD)
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups (isQuasisimple_native' hPq)
+  rcases CFSG.LocalCores.quasisimple_normal_subgroups (ClassicalInvolution.ModelFacts.native_isQuasisimple hPq)
     (inferInstance : θ.ker.Normal) with htop | hcen
   · intro x hx
     have : (⟨x, hx⟩ : ↥P) ∈ θ.ker := htop ▸ Subgroup.mem_top _
@@ -79,7 +81,7 @@ theorem normal_of_comm_components {C J : Subgroup G} (hJC : J ≤ C)
   set O := GLAPPrimeCoreOf 3 C with hO
   have hOC : O ≤ C := glaPPrimeCoreOf_le C
   have hcopO : Nat.Coprime 3 (Nat.card ↥O) := coprime_card_glaPPrimeCoreOf C
-  have hOn : ∀ c ∈ C, ∀ o ∈ O, c * o * c⁻¹ ∈ O := fun c hc o ho => conj_mem_glaPPrimeCoreOf hc ho
+  have hOn : ∀ c ∈ C, ∀ o ∈ O, c * o * c⁻¹ ∈ O := fun c hc o ho => LocalAnalysis.GLTheoremA.chev_conj_mem_glaPPrimeCoreOf hc ho
   set D := J ⊔ O with hDdef
   have hDC : D ≤ C := sup_le hJC hOC
   have hJD : J ≤ D := le_sup_left
@@ -96,15 +98,15 @@ theorem normal_of_comm_components {C J : Subgroup G} (hJC : J ≤ C)
     simpa [mul_assoc] using this
   have hcoreD : GLAPPrimeCoreOf 3 D = O := by
     refine le_antisymm (glaPPrimeCoreOf_le_of_isSubnormal hp hsnD) ?_
-    exact le_glaPPrimeCoreOf hOD (fun a ha n hn => conj_mem_glaPPrimeCoreOf (hDC ha) hn) hcopO
+    exact le_glaPPrimeCoreOf hOD (fun a ha n hn => LocalAnalysis.GLTheoremA.chev_conj_mem_glaPPrimeCoreOf (hDC ha) hn) hcopO
   have hOmem : ∀ u (hu : u ∈ O), (⟨u, hOD hu⟩ : ↥D) ∈ GLAPPrimeCore 3 ↥D := fun u hu => by
     have hu' : u ∈ GLAPPrimeCoreOf 3 D := hcoreD ▸ hu
-    exact (mem_glaPPrimeCoreOf_iff.1 hu').2
+    exact (LocalAnalysis.GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.1 hu').2
   have hJOz : ∀ (x : G) (hx : x ∈ J), x ∈ O → (⟨x, hx⟩ : ↥J) ∈ Subgroup.center ↥J := by
     have hN1 : ((J ⊓ O).subgroupOf J).Normal := ⟨fun n hn g => by
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       exact ⟨J.mul_mem (J.mul_mem g.2 hn.1) (J.inv_mem g.2), hOn (g : G) (hJC g.2) _ hn.2⟩⟩
-    rcases CFSG.LocalCores.quasisimple_normal_subgroups (isQuasisimple_native' hJq) hN1 with
+    rcases CFSG.LocalCores.quasisimple_normal_subgroups (ClassicalInvolution.ModelFacts.native_isQuasisimple hJq) hN1 with
       htop | hcen
     · exfalso
       have hJO : J ≤ O := by
@@ -120,7 +122,7 @@ theorem normal_of_comm_components {C J : Subgroup G} (hJC : J ≤ C)
   have hfsurj : Function.Surjective f := by
     intro z
     obtain ⟨d, rfl⟩ := QuotientGroup.mk_surjective z
-    obtain ⟨j, hj, u, hu, hdu⟩ := ia_exists_mul_of_mem_sup hJnorm d.2
+    obtain ⟨j, hj, u, hu, hdu⟩ := mem_sup_decomp hJnorm d.2
     refine ⟨⟨j, hj⟩, ?_⟩
     show (QuotientGroup.mk (⟨j, hJD hj⟩ : ↥D) : ↥D ⧸ GLAPPrimeCore 3 ↥D) = QuotientGroup.mk d
     have hd : d = ⟨j, hJD hj⟩ * ⟨u, hOD hu⟩ := Subtype.ext hdu
@@ -130,14 +132,14 @@ theorem normal_of_comm_components {C J : Subgroup G} (hJC : J ≤ C)
     intro x hx
     rw [MonoidHom.mem_ker] at hx
     have h1 : (⟨(x : G), hJD x.2⟩ : ↥D) ∈ GLAPPrimeCore 3 ↥D := (QuotientGroup.eq_one_iff _).1 hx
-    have h2 : (x : G) ∈ GLAPPrimeCoreOf 3 D := mem_glaPPrimeCoreOf_iff.2 ⟨hJD x.2, h1⟩
+    have h2 : (x : G) ∈ GLAPPrimeCoreOf 3 D := LocalAnalysis.GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.2 ⟨hJD x.2, h1⟩
     rw [hcoreD] at h2
     exact hJOz x x.2 h2
   have hQD : CFSG.Open.IsQuasisimple (↥D ⧸ GLAPPrimeCore 3 ↥D) :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2
-      (CFSG.LocalCores.isQuasisimple_of_surjective (isQuasisimple_native' hJq) f hfsurj hfker)
+      (CFSG.LocalCores.isQuasisimple_of_surjective (ClassicalInvolution.ModelFacts.native_isQuasisimple hJq) f hfsurj hfker)
   obtain ⟨I, hI, htop, -⟩ := exists_glaPComponent_of_isQuasisimple hQD
-  have hIC : GLAPComponent 3 C I := ia_comp_up hp hI hDC (isSubnormal_trans' hI.2.1 hsnD)
+  have hIC : GLAPComponent 3 C I := ia_comp_up hp hI hDC (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hI.2.1 hsnD)
   have hIO : ∀ g ∈ I, ∀ o ∈ O, o * g = g * o := hB I hIC
   have hDIO : ∀ d ∈ D, ∃ n ∈ I, ∃ u ∈ O, d = n * u := by
     intro d hd
@@ -146,7 +148,7 @@ theorem normal_of_comm_components {C J : Subgroup G} (hJC : J ≤ C)
     obtain ⟨i, hi, hie⟩ := Subgroup.mem_map.1 hmem
     have h1 : i⁻¹ * ⟨d, hd⟩ ∈ GLAPPrimeCore 3 ↥D := QuotientGroup.eq.1 hie
     have h2 : ((i⁻¹ * ⟨d, hd⟩ : ↥D) : G) ∈ GLAPPrimeCoreOf 3 D :=
-      mem_glaPPrimeCoreOf_iff.2 ⟨(i⁻¹ * ⟨d, hd⟩ : ↥D).2, h1⟩
+      LocalAnalysis.GLTheoremA.S11.basic_mem_glaPPrimeCoreOf.2 ⟨(i⁻¹ * ⟨d, hd⟩ : ↥D).2, h1⟩
     rw [hcoreD] at h2
     exact ⟨(i : G), hi, (i : G)⁻¹ * d, h2, by group⟩
   have hIn : ∀ d ∈ D, ∀ n ∈ I, d * n * d⁻¹ ∈ I := by
@@ -165,7 +167,7 @@ theorem normal_of_comm_components {C J : Subgroup G} (hJC : J ≤ C)
   have hJI : J ≤ I := le_of_forall_mem_mul_coprime hI.1 hINn hOD hcopO hDIO hJD hJq hJ3'
   have hJO : ∀ j ∈ J, ∀ o ∈ O, o * j = j * o := fun j hj o ho => hIO j (hJI hj) o ho
   have hJDJO : ∀ d ∈ D, ∃ n ∈ J, ∃ u ∈ O, d = n * u := fun d hd =>
-    ia_exists_mul_of_mem_sup hJnorm hd
+    mem_sup_decomp hJnorm hd
   have hJn : ∀ d ∈ D, ∀ x ∈ J, d * x * d⁻¹ ∈ J := by
     intro d hd x hx
     obtain ⟨j, hj, u, hu, rfl⟩ := hJDJO d hd
@@ -188,7 +190,7 @@ theorem normal_of_comm_components {C J : Subgroup G} (hJC : J ≤ C)
     rintro _ ⟨x, hx, rfl⟩
     exact hD.conj_mem ⟨x, hJC hx⟩ (show (⟨x, hJC hx⟩ : ↥C) ∈ D.subgroupOf C from hJD hx) g
   have hJ'q : CFSG.Open.IsQuasisimple ↥J' :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (J.equivMapOfInjective f₀ hf₀) hJq
   have hJ'3 : 3 ∣ Nat.card ↥J' := by
     rw [hJ', Subgroup.card_map_of_injective hf₀]; exact hJ3
@@ -228,7 +230,7 @@ theorem comm_components_of_b3S {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y}
   have hβ3 : β ^ 3 = 1 := by
     refine MulEquiv.ext fun q => ?_
     obtain ⟨k, rfl⟩ := hπ q
-    rw [← b3Lie_intertwine_pow π α₀ β hαβ, hα₀3]
+    rw [← intertwine_pow π α₀ β hαβ, hα₀3]
     rfl
   have hBβ := hB β hβ3
   set X : Subgroup ↥K := fixSubgroup α₀ with hX
@@ -281,7 +283,7 @@ theorem comm_components_of_b3S {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y}
     group
   have hcO : c ∈ GLAPPrimeCoreOf 3 X := by
     have h1 : g₁ * o₁⁻¹ * g₁⁻¹ ∈ GLAPPrimeCoreOf 3 X :=
-      conj_mem_glaPPrimeCoreOf hg₁X ((GLAPPrimeCoreOf 3 X).inv_mem ho₁)
+      LocalAnalysis.GLTheoremA.chev_conj_mem_glaPPrimeCoreOf hg₁X ((GLAPPrimeCoreOf 3 X).inv_mem ho₁)
     have h2 := (GLAPPrimeCoreOf 3 X).mul_mem ho₁ h1
     have e : o₁ * (g₁ * o₁⁻¹ * g₁⁻¹) = c := by rw [hcdef]; group
     rwa [e] at h2
@@ -304,10 +306,6 @@ theorem comm_components_of_b3S {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y}
       _ = g₁ * o₁ := by rw [this, one_mul]
   exact congrArg Subtype.val h1
 
-theorem lieIndexChar_eq_characteristic (d : TauCeti.LieTypeIndex) :
-    lieIndexChar d = d.characteristic := by
-  cases d <;> simp [lieIndexChar]
-
 theorem b3_chevTwo_of_semisimpleCent (hss : LieSemisimpleCent) {S : Type} [Group S] [Finite S]
     (hs : IsSimpleGroup S) (hnc : ∃ a b : S, a * b ≠ b * a) (hS : IsChevTwo S)
     (β : MulAut S) (hβ : β ^ 3 = 1) :
@@ -318,7 +316,7 @@ theorem b3_chevTwo_of_semisimpleCent (hss : LieSemisimpleCent) {S : Type} [Group
     exact commutator_glaPLayer_eq_bot_of_perfect_le_layer (perfectInLayer_one hnc)
   obtain ⟨idx, hidx, ⟨e⟩⟩ := hS
   have hchar : (3 : ℕ) ≠ idx.1.characteristic := by
-    rw [← lieIndexChar_eq_characteristic, lieIndexChar_eq_two_of_isCharTwoLieIndex hidx]
+    rw [← LieQ.lieIndexChar_eq_characteristic, lieIndexChar_eq_two_of_isCharTwoLieIndex hidx]
     norm_num
   exact commutator_glaPLayer_eq_bot_of_perfect_le_layer
     (hss S hs hnc idx ⟨e⟩ 3 Nat.prime_three (by norm_num) hchar β hβ hβ1)

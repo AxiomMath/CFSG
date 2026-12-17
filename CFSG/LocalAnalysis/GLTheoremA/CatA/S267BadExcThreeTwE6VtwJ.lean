@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcThreeTwE6VtwCard
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6ThreeModel
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -73,7 +74,7 @@ theorem vtwV_mem_zpowers_of_trivial :
     twE6LeviSA_le_twistedE6RootGroup hK hf
   have hJq : CFSG.Open.IsQuasisimple
       ↥((leviJ K ℓ f).subgroupOf (twistedE6RootGroup K (unitaryInvolution K ℓ f))) :=
-    CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.isQuasisimple_of_equiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hJC₀).symm (isQuasisimple_twE6LeviSA hζ hσζ hK).1
   set w : ↥(twistedE6RootGroup K (unitaryInvolution K ℓ f)) :=
     leviSU hK hf hζ hσζ P hP (diagThreeHom c hc h3 (diagGen4 (p := 3))) with hw

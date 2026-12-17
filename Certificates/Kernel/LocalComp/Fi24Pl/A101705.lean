@@ -21,7 +21,7 @@ open CFSG.RankThree.Native (enumOK_spec permsA rep_of_validA keyA validA)
 open CertificateChecks.KernelLC
 
 theorem pg_unpack {n p x : Nat} (hx : x < n) : pg 9 511 p x = (unpack n 9 p)[x]! := by
-  rw [CFSG.KS.Raw.Orb.unpack_get hx]
+  rw [SporSch.unpack_getT hx]
   rfl
 
 theorem rowsOf_get {a : Array Nat} (hs : a.size = 2520) {k x : Nat} (hk : k < 5) (hx : x < 504) :
@@ -59,7 +59,7 @@ theorem iota_all : ∀ i < 243, iotaK Fi24PlT.A.F Fi24PlD.IK i = true := by
   intro i hi
   have hc : i / 16 < 16 := by omega
   have h := allN_spec (Fi24PlK.iotaAll (i / 16) hc) (i % 16) (Nat.mod_lt _ (by decide))
-  rw [CFSG.KC.Fi24PlS.strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   have e : Nat.add (Nat.mul 16 (i / 16)) (i % 16) = i := by
     simp only [Nat.add_eq, Nat.mul_eq]
     omega

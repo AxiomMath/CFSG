@@ -1,11 +1,14 @@
 module
 
-public import Certificates.Certificate10501
 public import CFSG.Certificates.Kernel.SporLatDcSound
 public import CFSG.Certificates.Kernel.SporLatOmegaSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatO2
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.Sporadic.Schreier.PairJ3Order
+import CFSG.Init.Data.List.Basic
+import Certificates.Kernel.J3Dc.Final
+public import Certificates.Data.Kernel.J3Dc.Defs
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -113,18 +116,9 @@ theorem tabs_getD (els : Array ↥j3P) {l : ℕ} (hl : l < (tabs els).size) :
 section Checks
 
 
-theorem facts : CFSG.KC.SLDc.dcCheck C D = true ∧
-    (∀ l < 2, (j3StrongArrs[l]!).size = 6156 ∧
-      ∀ p < 6156, (j3StrongArrs[l]!).getD p 0 = L l p ∧ L l p < 6156) ∧
-    sgwOK = true ∧ (∀ i < 3, sgOK i = true) ∧ invOK = true ∧
-    D.sep = [0, 1, 3, 2] ∧ D.mw.length = 5 ∧ (List.range 5).all memOK = true ∧
-    (List.range 5).map (fun j => (Om j).lbl.size) = [1, 3, 3, 9, 15] ∧
-    sbOK = true ∧ Sb.lbl.size = 128 :=
-  Certificates.certificate10501
-
 theorem good_gen {l : ℕ} (hl : l < 2) {g : ↥j3P} (hg : (g : Equiv.Perm (Fin 6156)) = j3Gen l) :
     Good 6156 (tab 6156 g).toArray (L l) := by
-  obtain ⟨hsz, hval⟩ := facts.2.1 l hl
+  obtain ⟨hsz, hval⟩ := KD.J3Dc.facts.2.1 l hl
   refine ⟨tab_size g, fun p hp => ⟨?_, (hval p hp).2⟩⟩
   have e3 : (j3StrongArrs[l]!)[p]! = ((j3StrongPerm l) ⟨p, hp⟩ : ℕ) :=
     rep_j3StrongPerm (by omega) ⟨p, hp⟩
@@ -156,7 +150,7 @@ theorem good_wordElt {w : List ℕ} (hw : ∀ l ∈ w, l < 2) :
   · exact good_b
 
 theorem sgw_lt {i : ℕ} (hi : i < 3) : ∀ l ∈ CFSG.KD.J3Dc.J.sgw.getD i [], l < 2 := by
-  have h := facts.2.2.1
+  have h := KD.J3Dc.facts.2.2.1
   unfold sgwOK at h
   rw [Bool.and_eq_true] at h
   have hlen := Nat.eq_of_beq_eq_true h.1
@@ -168,14 +162,14 @@ theorem sgw_lt {i : ℕ} (hi : i < 3) : ∀ l ∈ CFSG.KD.J3Dc.J.sgw.getD i [], 
 
 theorem good_sg {i : ℕ} (hi : i < 3) : Good 6156 (tab 6156 (sg i)).toArray (L (Nat.add 2 i)) := by
   refine good_congr (good_wordElt (sgw_lt hi)) fun p hp => ?_
-  have h := facts.2.2.2.1 i hi
+  have h := KD.J3Dc.facts.2.2.2.1 i hi
   unfold sgOK at h
-  exact (beq_iff_eq.1 (all_range h p hp)).symm
+  exact (beq_iff_eq.1 (CFSG.all_range h p hp)).symm
 
 theorem good_sg_inv {i : ℕ} (hi : i < 3) :
     Good 6156 (tab 6156 (sg i)⁻¹).toArray (L (Nat.add 5 i)) := by
   have hg := good_sg hi
-  have hinv := facts.2.2.2.2.1
+  have hinv := KD.J3Dc.facts.2.2.2.2.1
   unfold invOK at hinv
   refine ⟨tab_size _, fun p hp => ?_⟩
   have hq := act_lt (sg i)⁻¹ hp
@@ -184,7 +178,7 @@ theorem good_sg_inv {i : ℕ} (hi : i < 3) :
   have e2 : act 6156 (sg i) (act 6156 (sg i)⁻¹ p) = L (Nat.add 2 i) (act 6156 (sg i)⁻¹ p) := by
     rw [← tab_getD]
     exact (hg.2 _ hq).1
-  have e3 := beq_iff_eq.1 (all_range (all_range hinv i hi) _ hq)
+  have e3 := beq_iff_eq.1 (CFSG.all_range (CFSG.all_range hinv i hi) _ hq)
   rw [← e2, e1] at e3
   rw [tab_getD, ← e3]
   refine ⟨rfl, ?_⟩
@@ -221,7 +215,7 @@ theorem hS : ∀ x ∈ sl, x ∈ Subgroup.closure {x | x ∈ sl.take C.ng} := by
 
 theorem hsep : ∀ g : ↥j3P, (∀ p ∈ D.sep, act 6156 g p = p) → g = 1 := by
   intro g hg
-  rw [facts.2.2.2.2.2.1] at hg
+  rw [KD.J3Dc.facts.2.2.2.2.2.1] at hg
   have hmem : (g : Equiv.Perm (Fin 6156)) ∈ j3Chain.originalSubgroup := by
     rw [← j3P_eq_original]
     exact g.2
@@ -233,7 +227,7 @@ theorem hsep : ∀ g : ↥j3P, (∀ p ∈ D.sep, act 6156 g p = p) → g = 1 := 
 
 theorem stab_B0_eq_one (g : ↥j3P) (hg : lab 6156 (tupLab ptLab) B0 g = B0) : g = 1 := by
   apply hsep g
-  rw [facts.2.2.2.2.2.1]
+  rw [KD.J3Dc.facts.2.2.2.2.2.1]
   have e : ∀ q < 6156, ptAct (tab 6156 g).toArray [q] = [act 6156 g q] := by
     intro q _
     rw [ptAct_tab]
@@ -266,7 +260,7 @@ theorem card_S : Nat.card S = 128 := by
     · exact good_sg (i := 2) (by norm_num)
   have hsz3 : (tabs els).size = 3 := by simp [tabs_size, els]
   have hO : OmegaSpec (tupLab ptLab).act (tabs els) B0 Sb :=
-    ot_spec hG (fun x hx => (B0_valid x hx).2) (by rw [hsz3]; exact facts.2.2.2.2.2.2.2.2.2.1)
+    ot_spec hG (fun x hx => (B0_valid x hx).2) (by rw [hsz3]; exact KD.J3Dc.facts.2.2.2.2.2.2.2.2.2.1)
   have hc := OmegaSpec.card_eq hlaw B0_valid els (tabs_size els).symm (tabs_get els) hO
     (H := S) rfl (fun g hg => by
       rw [stab_B0_eq_one g hg]
@@ -275,7 +269,7 @@ theorem card_S : Nat.card S = 128 := by
     rw [eq_bot_iff]
     intro g hg
     exact stab_B0_eq_one g hg
-  rw [hc, hbot, Subgroup.card_bot, facts.2.2.2.2.2.2.2.2.2.2]
+  rw [hc, hbot, Subgroup.card_bot, KD.J3Dc.facts.2.2.2.2.2.2.2.2.2.2]
 
 theorem n_card : Nat.card ↥j3P = C.N * 2 ^ C.k := by
   change Nat.card ↥j3P = 392445 * 2 ^ 7
@@ -290,8 +284,8 @@ theorem dc_facts :
     ∀ Z : Subgroup ↥j3P, S ≤ Z → ∃ j ≤ 5, Z = memberOrTop 5 Y j := by
   have h0 := dcCheck_sound (Γ := ↥j3P) (n := 6156) C rfl D ga gb gen sl rfl hL hS
     (by change Nat.card (Subgroup.closure {x | x ∈ [sg 0, sg 1, sg 2]}) = 2 ^ 7
-        exact card_S) n_card hsep delta_valid facts.1
-  have hlen : D.mw.length = 5 := facts.2.2.2.2.2.2.1
+        exact card_S) n_card hsep delta_valid KD.J3Dc.facts.1
+  have hlen : D.mw.length = 5 := KD.J3Dc.facts.2.2.2.2.2.2.1
   rw [hlen] at h0
   exact h0
 
@@ -365,7 +359,7 @@ theorem S_le_Y (j : ℕ) : S ≤ Y j :=
   Subgroup.closure_mono fun _x hx => List.mem_append_left _ hx
 
 theorem card_Y {j : ℕ} (hj : j < 5) : Nat.card (Y j) = (Om j).lbl.size * Nat.card S := by
-  have hm := List.all_eq_true.1 facts.2.2.2.2.2.2.2.1 j (List.mem_range.2 hj)
+  have hm := List.all_eq_true.1 KD.J3Dc.facts.2.2.2.2.2.2.2.1 j (List.mem_range.2 hj)
   unfold memOK at hm
   have hsz : (tabs (gensY j).toArray).size = Nat.add 3 (CFSG.KD.J3Dc.J.mw.getD j []).length := by
     simp [tabs_size, gensY, List.getD_eq_getElem?_getD]
@@ -383,7 +377,7 @@ theorem card_Y {j : ℕ} (hj : j < 5) : Nat.card (Y j) = (Om j).lbl.size * Nat.c
 theorem member_card {j : ℕ} (hj : j < 5) :
     Nat.card (Y j) = #[1, 3, 3, 9, 15][j]! * Nat.card S := by
   rw [card_Y hj]
-  have h := facts.2.2.2.2.2.2.2.2.1
+  have h := KD.J3Dc.facts.2.2.2.2.2.2.2.2.1
   change [(Om 0).lbl.size, (Om 1).lbl.size, (Om 2).lbl.size, (Om 3).lbl.size,
     (Om 4).lbl.size] = [1, 3, 3, 9, 15] at h
   simp only [List.cons.injEq, and_true] at h

@@ -114,7 +114,7 @@ theorem fixed_of_modelFix {K₀ Y S A Zc : Subgroup G}
       rwa [show ((S.subgroupOf K₀).subgroupOf ⊤).index = (S.subgroupOf K₀).index from
         Subgroup.relIndex_top_right _]
   have hαS := isSylowTwoOf_map_top α hα hSsyl
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top hαS hS₀
+  obtain ⟨g, hg⟩ := F431.U42.exists_conj_isSylowTwoOf_top hαS hS₀
   have hmemS₀ : ∀ s ∈ S₀, ∃ t : ↥K₀, (t : G) ∈ S ∧ s = g * α t * g⁻¹ := by
     intro s hs
     rw [← hg] at hs

@@ -22,16 +22,6 @@ theorem qd_herm_mulVec_left {n : ℕ} (σ : F ≃+* F) (A : Matrix (Fin n) (Fin 
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring
 
-theorem qd_conjTr_smul {n : ℕ} (σ : F ≃+* F) (c : F) (A : Matrix (Fin n) (Fin n) F) :
-    conjTr σ (c • A) = σ c • conjTr σ A := by
-  ext i j
-  simp [conjTr]
-
-theorem qd_conjTr_conjTr {n : ℕ} (σ : F ≃+* F) (hσ : ∀ c, σ (σ c) = c)
-    (A : Matrix (Fin n) (Fin n) F) : conjTr σ (conjTr σ A) = A := by
-  ext i j
-  simp [conjTr, hσ]
-
 theorem qd_conjTr_eq_self {n : ℕ} (σ : F ≃+* F) {M : Matrix (Fin n) (Fin n) F}
     (h1 : conjTr σ M * M = 1) (h2 : M * M = 1) : conjTr σ M = M := by
   calc conjTr σ M = conjTr σ M * (M * M) := by rw [h2, mul_one]
@@ -49,7 +39,7 @@ theorem mem_sesqPerp_iff {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ}
 
 theorem qdAdj_apply {n : ℕ} (σ : F ≃+* F) (φ : (Fin n → F) →ₗ[F] (Fin n → F)) (y : Fin n → F) :
     qdAdj σ φ y = conjTr σ (LinearMap.toMatrix' φ) *ᵥ y := by
-  rw [qdAdj, Matrix.toLin'_apply]
+  rw [qdAdj, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem qdAdj_add {n : ℕ} (σ : F ≃+* F) (φ ψ : (Fin n → F) →ₗ[F] (Fin n → F)) :
     qdAdj σ (φ + ψ) = qdAdj σ φ + qdAdj σ ψ := by
@@ -61,7 +51,7 @@ theorem qdAdj_smul {n : ℕ} (σ : F ≃+* F) (c : F) (φ : (Fin n → F) →ₗ
 
 theorem qdAdj_qdAdj {n : ℕ} (σ : F ≃+* F) (hσ : ∀ c, σ (σ c) = c)
     (φ : (Fin n → F) →ₗ[F] (Fin n → F)) : qdAdj σ (qdAdj σ φ) = φ := by
-  simp only [qdAdj, LinearMap.toMatrix'_toLin', qd_conjTr_conjTr σ hσ, Matrix.toLin'_toMatrix']
+  simp only [qdAdj, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, qd_conjTr_conjTr σ hσ, LinearMap.mulVecLin_toMatrix']
 
 theorem qdAdj_herm {n : ℕ} (σ : F ≃+* F) (φ : (Fin n → F) →ₗ[F] (Fin n → F)) (x y : Fin n → F) :
     herm σ (φ x) y = herm σ x (qdAdj σ φ y) := by
@@ -69,7 +59,7 @@ theorem qdAdj_herm {n : ℕ} (σ : F ≃+* F) (φ : (Fin n → F) →ₗ[F] (Fin
 
 theorem qdAdj_toLin {n : ℕ} (σ : F ≃+* F) (M : Matrix (Fin n) (Fin n) F) :
     qdAdj σ (Matrix.toLin' M) = Matrix.toLin' (conjTr σ M) := by
-  simp only [qdAdj, LinearMap.toMatrix'_toLin']
+  simp only [qdAdj, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
 
 @[expose] def qdEnd {n : ℕ} (C I : Submodule F (Fin n → F)) :
     Submodule F ((Fin n → F) →ₗ[F] (Fin n → F)) where
@@ -271,9 +261,9 @@ theorem su4_quadratic_card_le {F : Type} [Field F] [Finite F] [CharP F 2] (σ : 
       intro b hb
       rw [mem_qdEnd]
       refine ⟨fun x hx => ?_, fun x => ?_⟩
-      · rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, (hfix x).mp hx b hb,
+      · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, (hfix x).mp hx b hb,
           sub_self]
-      · rw [Matrix.toLin'_apply]
+      · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         exact qd_sub_mulVec_mem hb x
     let f : ↥B → {x : ↥(qdEnd C I) // s x = x} := fun b =>
       ⟨⟨Matrix.toLin' ((b.1 : Matrix (Fin 4) (Fin 4) F) - 1), hmem b.1 b.2⟩, by

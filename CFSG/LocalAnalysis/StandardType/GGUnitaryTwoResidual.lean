@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerSUCore
 public import CFSG.ClassicalInvolution.Phan.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bExistBasic
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bHypII
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -40,7 +41,7 @@ theorem ggSu_range_le_of_odd_index {G : Type} [Group G]
   have htwo : ggOTwoPrime (⊤ : Subgroup G) ≤ N := by
     rw [ggOTwoPrime, Subgroup.closure_le]
     rintro x ⟨_, k, hk⟩
-    exact CFSG.ComponentClassification.AS76b.mem_of_two_element_of_odd_index hN hk
+    exact mem_of_pow_two_pow_eq_one hN hk
   exact (ggSu_range_le_ggOTwoPrime hK hn θ le_top).trans htwo
 
 theorem ggSu_range_le_of_odd_relIndex {G : Type} [Group G]

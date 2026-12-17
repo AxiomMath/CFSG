@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S16Gen
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S17
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -33,25 +34,18 @@ theorem t_not_mem_Cv (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) :
   intro h
   exact star_t_ne h49 hd hz ((actFun_eq_one_iff d.s56V (t_mem_Hg h49 hd)).2 h)
 
-theorem E_eq_V_inf_Ct (h49 : d.Thm49Statement) (hd : d.Hyp) :
-    d.E = d.s56V ⊓ centralizer ({d.t} : Set G) := by
-  refine le_antisymm (fun e he => ⟨hd.s56_E_le_V h49 he,
-    mem_centralizer_singleton_iff.2 (hd.L_comm_t (d.liftSub_le _ he))⟩) (fun v hv => ?_)
-  rw [← CMt_inf_V h49 hd]
-  exact ⟨mem_inf.2 ⟨V_le_M hv.1, hv.2⟩, hv.1⟩
-
 theorem Hg_inf_centralizer_le_CMt (h49 : d.Thm49Statement) (hd : d.Hyp) :
     Hg d ⊓ centralizer ({d.t} : Set G) ≤ CMt d := by
   rintro h ⟨hH, hC⟩
   have hht : h * d.t = d.t * h := mem_centralizer_singleton_iff.1 hC
   have hE : h ∈ normalizer (d.E : Set G) := by
-    rw [E_eq_V_inf_Ct h49 hd]
-    exact mem_normalizer_inf hH (Subgroup.le_normalizer (mem_centralizer_singleton_iff.2 hht))
+    rw [P4.E_eq_V_inf_centralizer h49 hd]
+    exact mem_normalizer_inf_C hH (Subgroup.le_normalizer (mem_centralizer_singleton_iff.2 hht))
   have ht : h ∈ normalizer ((zpowers d.t : Subgroup G) : Set G) := by
     refine Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.2 fun g hg => ?_)
     obtain ⟨n, rfl⟩ := hg
     exact (Commute.zpow_left (show Commute d.t h from hht.symm) n).eq
-  exact ⟨mem_normalizer_sup hE ht, hC⟩
+  exact ⟨mem_normalizer_sup_of hE ht, hC⟩
 
 theorem t_mem_OrbSet (S : Subgroup G) : d.t ∈ OrbSet d S :=
   ⟨⟨1, one_mem _, by group⟩, 1, one_mem _, by group⟩

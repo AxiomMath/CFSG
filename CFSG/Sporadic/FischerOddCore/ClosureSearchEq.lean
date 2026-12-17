@@ -4,6 +4,10 @@ public import CFSG.Sporadic.FischerOddCore.ClosureSearchSpec
 public import Certificates.Data.Kernel.ClosBfs
 import CFSG.F3.ConjBFS
 import CFSG.Certificates.Kernel.SporSch.LyLoop
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -28,7 +32,7 @@ theorem cntC_succ (gs : ℕ) (fn fp fl : ℕ → ℕ) (h : ℕ) :
       cK gs fn fp fl h (cntC gs fn fp fl h) gs else 0 := by
   unfold cntC
   rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-  simp only [closRow, cK, nIf_eqP, foldUp_eqP, Nat.blt_eq, Nat.add_eq, Nat.mul_eq]
+  simp only [closRow, cK, nIf_eq, foldUp_eqP, Nat.blt_eq, Nat.add_eq, Nat.mul_eq]
 
 theorem cK_zero_of (gs : ℕ) (fn fp fl : ℕ → ℕ) (h c : ℕ) :
     ∀ k t, cK gs fn fp fl h c k = 0 → cK gs fn fp fl h c (k + t) = 0 := by
@@ -149,7 +153,7 @@ theorem closureSearch_eq_of {n bound : ℕ} {gens E : Array (Array ℕ)} {par ge
     calc i * gs + k < i * gs + gs := by omega
       _ = (i + 1) * gs := by rw [Nat.succ_mul]
       _ ≤ N * gs := Nat.mul_le_mul_right _ hi
-  simp only [closBfsOK, bAnd_eqP, Bool.and_eq_true, Nat.beq_eq] at hbfs
+  simp only [closBfsOK, KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at hbfs
   obtain ⟨hp0, hl0, hfold⟩ := hbfs
   have hCN : cntC gs fn fp fl N = N := by
     rw [foldUp_eqP] at hfold

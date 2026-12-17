@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.C31.J4NP.PartI
 public import CFSG.Milestones.ASVolI.C31.J4NP.HClDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,7 +27,7 @@ theorem burnsideJ4NP_CZ_max
     exact Subgroup.centralizer_le_normalizer _
   have hLCZ : L ≤ Subgroup.normalizer (CZ : Set J) := by
     rw [hL, ← burnsideJ4NP_normalizer_Z hR]
-    exact burnsideJ4NP_normalizer_le_normalizer_centralizer _
+    exact normalizer_le_centralizer_normalizer _
   set T := P0 ⊓ L with hT
   have hTL : T ≤ L := inf_le_right
   have hT2 : IsPGroup 2 ↥T := (CFSG.Quasithin.J4Loc.isPGroup_P0 hF).to_le inf_le_left

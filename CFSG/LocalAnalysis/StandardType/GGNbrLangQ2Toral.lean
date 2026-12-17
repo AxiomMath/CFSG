@@ -17,35 +17,6 @@ open CFSG CFSG.Assembly
     (G : Subgroup (GL (Fin a) D)), IsMulCommutative G ∧
     ∀ α ∈ M, ∃ g ∈ G, MulAut.congr ψ α = TableB.linConjAut (Fin a) D g
 
-private theorem l02qq2a_slKerEquiv_conjNormal {d : ℕ} {K : Type} [Field K]
-    (A : GL (Fin d) K) (h : LargeEvenSLGroup (Fin d) K) :
-    TypeA.slKerEquiv d K (MulAut.conjNormal A h) =
-      CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation d K A
-        (TypeA.slKerEquiv d K h) := by
-  apply Matrix.SpecialLinearGroup.toGL_injective
-  have hc : ∀ h : LargeEvenSLGroup (Fin d) K,
-      Matrix.SpecialLinearGroup.toGL (TypeA.slKerEquiv d K h) = (h : GL (Fin d) K) :=
-    fun h => Units.ext (TypeA.coe_slKerEquiv h)
-  rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation, hc, hc,
-    MulAut.conjNormal_apply]
-
-private theorem l02qq2a_recipe_linConjAut {d : ℕ} {K : Type} [Field K]
-    (A : GL (Fin d) K) (x : LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :
-    TypeA.recipeEquiv d K (TableB.linConjAut (Fin d) K A x) =
-      CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut d K A
-        (TypeA.recipeEquiv d K x) := by
-  obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [TableB.linConjAut_mk]
-  rw [show (TypeA.recipeEquiv d K) (↑(MulAut.conjNormal A h)) =
-      CFSG.LocalAnalysis.ComponentInitial.LinearFlag.proj d K
-        (TypeA.slKerEquiv d K (MulAut.conjNormal A h))
-    from TypeA.recipeEquiv_mk (MulAut.conjNormal A h)]
-  rw [show (TypeA.recipeEquiv d K) (↑h) =
-      CFSG.LocalAnalysis.ComponentInitial.LinearFlag.proj d K (TypeA.slKerEquiv d K h)
-    from TypeA.recipeEquiv_mk h]
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut_proj,
-    l02qq2a_slKerEquiv_conjNormal]
-
 theorem q2_commutative_of_linearLift {P : Type} [Group P] {M : Subgroup (MulAut P)} (h : Q2LinearLift M)
     {d : ℕ} {K : Type} [Field K] [Finite K] (hd : 3 ≤ d) {m : ℕ} (hm : 2 ≤ m) (hK : Nat.card K = 2 ^ m)
     (θ : P ≃* LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :
@@ -77,13 +48,13 @@ theorem q2_commutative_of_linearLift {P : Type} [Group P] {M : Subgroup (MulAut 
     have hsymmK : ρK.symm
           (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut d K A z) =
         TableB.linConjAut (Fin d) K A (ρK.symm z) := by
-      have h1 := l02qq2a_recipe_linConjAut (d := d) (K := K) A (ρK.symm z)
+      have h1 := kgLangS1ALinContAux_recipeEquiv_linConjAut (d := d) (K := K) A (ρK.symm z)
       rw [MulEquiv.apply_symm_apply] at h1
       rw [← h1, MulEquiv.symm_apply_apply]
     have hsymmD : ∀ w,
         CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut d D A' (ρD w) =
         ρD (TableB.linConjAut (Fin d) D A' w) :=
-      fun w => (l02qq2a_recipe_linConjAut (d := d) (K := D) A' w).symm
+      fun w => (kgLangS1ALinContAux_recipeEquiv_linConjAut (d := d) (K := D) A' w).symm
     show ρD (Ψ (ρK.symm
         (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut d K A z))) =
       CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut d D A' (ρD (Ψ (ρK.symm z)))

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E2TwoProofSporGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListM11
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListM22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,11 +20,6 @@ section PermLat
 
 variable {G : Type} [Group G] [Finite G] {R : Type} [Mul R] [One R] [DecidableEq R] [Hashable R]
   {enc : G → R}
-
-omit [Finite G] in
-theorem card_subgroupOf_of_le {L M : Subgroup G} (h : L ≤ M) :
-    Nat.card (L.subgroupOf M) = Nat.card L :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 theorem hasInvPair_of_permLat (h : IsEnc enc) (c : LatCert G) (hc : c.check enc = true)
     (hU : IsSylowTwoOf ((Subgroup.closure {g | g ∈ c.tGens}).subgroupOf
@@ -65,7 +61,7 @@ theorem hasInvPair_of_permLat (h : IsEnc enc) (c : LatCert G) (hc : c.check enc 
     intro i hi hli hu Y hY hYc
     obtain ⟨j, hj, hjM, hYj, hcj⟩ := hcases Y hY
     have hji : j = i := hu j hj (by
-      rw [← hcj, ← card_subgroupOf_of_le hjM, ← hYj, hYc, card_subgroupOf_of_le hli,
+      rw [← hcj, ← LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hjM, ← hYj, hYc, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hli,
         hcard i hi])
     subst hji
     exact hYj
@@ -74,7 +70,7 @@ theorem hasInvPair_of_permLat (h : IsEnc enc) (c : LatCert G) (hc : c.check enc 
         (Subgroup.closure {g | g ∈ (c.tGens :: c.lat)[i]}).subgroupOf M ≠ ⊤ := by
     intro i hi hli hs htop
     apply hs
-    rw [← hcard i hi, ← card_subgroupOf_of_le hli, htop, Subgroup.card_top, hM]
+    rw [← hcard i hi, ← LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hli, htop, Subgroup.card_top, hM]
   refine hasInvPair_of_unique hU (hUle hTa) (hUle hTb) (hne a ha hla hsa) (hne b hb hlb hsb)
     (huniq a ha hla hua) (huniq b hb hlb hub) ?_
   obtain ⟨j, hj, hjM, hYj, hcj⟩ := hcases _ ((hUle hTa).trans le_sup_left)
@@ -84,7 +80,7 @@ theorem hasInvPair_of_permLat (h : IsEnc enc) (c : LatCert G) (hc : c.check enc 
     rw [hYj, hjtop, Subgroup.subgroupOf_self]
   · exfalso
     have hdvd : c.sizes.getD a 0 ∣ c.sizes.getD j 0 := by
-      rw [← hcard a ha, ← card_subgroupOf_of_le hla, ← hcj, ← card_subgroupOf_of_le hjM, ← hYj]
+      rw [← hcard a ha, ← LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hla, ← hcj, ← LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hjM, ← hYj]
       exact Subgroup.card_dvd_of_le le_sup_left
     have hja := hmax j hj hdvd hs
     subst hja

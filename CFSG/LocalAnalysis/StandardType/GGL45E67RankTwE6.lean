@@ -15,7 +15,11 @@ public import CFSG.RankThree.PartOne.KLAY.SL2
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import CFSG.Sporadic.HeldB.Common
-public import Certificates.Certificate7233Base
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LieType.Chevalley.FoldedWeylData
 
 public section
 
@@ -291,7 +295,7 @@ private theorem map_S {K : Type} [Field K] (δ : K ≃+* K) :
     Matrix.SpecialLinearGroup.map δ.toRingHom (uSL 1 * vSL 1 * uSL 1 : SL2 K) =
       (uSL 1 * vSL 1 * uSL 1 : SL2 K) := by
   rw [map_mul, map_mul, CFSG.LieType.Chevalley.E6GraphLevi.map_uSL,
-    CFSG.LieType.Chevalley.E6GraphLevi.map_vSL]
+    HardMathSupport.Timmesfeld.CrossChar.sl2_map_vSL]
   simp
 
 private theorem map_HSL_eq {K : Type} [Field K] {δ : K ≃+* K} {ω : Kˣ}
@@ -318,47 +322,13 @@ private theorem exists_omega {K : Type} [Field K] [Finite K] {n : ℕ}
   obtain ⟨ω, hω⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 h3
   exact ⟨ω, hω⟩
 
-private theorem omega_ne_one {K : Type} [Field K] {ω : Kˣ} (hω : orderOf ω = 3) : ω ≠ 1 := by
-  intro h
-  rw [h, orderOf_one] at hω
-  omega
-
-private theorem omega_pow_three {K : Type} [Field K] {ω : Kˣ} (hω : orderOf ω = 3) :
-    ω ^ 3 = 1 := by
-  rw [← hω]
-  exact pow_orderOf_eq_one ω
-
-private theorem two_pow_mod_three_of_even {n : ℕ} (hn : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h4 : 4 ^ k % 3 = 1 := by
-    have h := Nat.ModEq.pow k (show (4 : ℕ) ≡ 1 [MOD 3] by decide)
-    simpa [Nat.ModEq] using h
-  have h2 : 2 ^ (k + k) = 4 ^ k := by
-    calc 2 ^ (k + k) = 2 ^ k * 2 ^ k := by rw [pow_add]
-      _ = 2 ^ (2 * k) := by rw [← pow_add]; ring_nf
-      _ = (2 ^ 2) ^ k := by rw [← pow_mul]
-      _ = 4 ^ k := by norm_num
-  rw [h2, h4]
-
-private theorem two_pow_mod_three_of_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h4 : 4 ^ k % 3 = 1 := by
-    have h := Nat.ModEq.pow k (show (4 : ℕ) ≡ 1 [MOD 3] by decide)
-    simpa [Nat.ModEq] using h
-  have h2 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    calc 2 ^ (2 * k + 1) = 2 ^ (2 * k) * 2 := by rw [pow_succ]
-      _ = (2 ^ 2) ^ k * 2 := by rw [← pow_mul]
-      _ = 4 ^ k * 2 := by norm_num
-      _ = 2 * 4 ^ k := by ring
-  rw [h2, Nat.mul_mod, h4]
-
 private theorem map_omega_of_even {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ}
     (hσ : ∀ c, σ c = c ^ 2 ^ n) {ω : Kˣ} (hω : orderOf ω = 3) (hn : Even n) :
     Units.map σ.toMonoidHom ω = ω := by
   apply Units.ext
   change σ (ω : K) = ((ω : K))
   rw [hσ, ← Units.val_pow_eq_pow_val, ← pow_mod_orderOf ω (2 ^ n), hω,
-    two_pow_mod_three_of_even hn, pow_one]
+    two_pow_mod_three_even hn, pow_one]
 
 private theorem map_omega_of_odd {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ}
     (hσ : ∀ c, σ c = c ^ 2 ^ n) {ω : Kˣ} (hω : orderOf ω = 3) (hn : Odd n) :
@@ -366,12 +336,12 @@ private theorem map_omega_of_odd {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ}
   apply Units.ext
   change σ (ω : K) = ((ω ^ 2 : Kˣ) : K)
   rw [hσ, ← Units.val_pow_eq_pow_val, ← pow_mod_orderOf ω (2 ^ n), hω,
-    two_pow_mod_three_of_odd hn]
+    two_pow_mod_three_odd hn]
 
 private theorem delta_omega {K : Type} [Field K] [Finite K] {ω : Kˣ} (hω : orderOf ω = 3)
     {δ : K ≃+* K} (hδ : δ ^ 3 = 1) : Units.map δ.toMonoidHom ω = ω := by
   classical
-  have hω3 : ω ^ 3 = 1 := omega_pow_three hω
+  have hω3 : ω ^ 3 = 1 := pow_three_of_orderOf_three hω
   have hδ3 : ∀ c : K, δ (δ (δ c)) = c := by
     intro c
     have h := congrArg (fun e : K ≃+* K => e c) hδ
@@ -487,7 +457,7 @@ private theorem twE6Q_stab
       ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)) : ModGL TwistTag.E6.tag K) =
       Units.map (entrywiseHom δ.toRingHom) (g' : ModGL TwistTag.E6.tag K) from
     coe_fieldActor (t := TwistTag.E6) σ δ g']
-  rw [← hc, CFSG.HardMathSupport.Malle.SeitzCube.entrywiseUnits_pinnedX]
+  rw [← hc, RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX]
   exact Subgroup.subset_closure ⟨δ c, rfl⟩
 
 private theorem ggL45E67Config_fieldActor_twE6_even
@@ -498,7 +468,7 @@ private theorem ggL45E67Config_fieldActor_twE6_even
   have : CharP K 2 := TwE6FieldCore.charP_two_of_card_sq hK
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   obtain ⟨ω, hω⟩ := exists_omega hK
-  have hω3 : ω ^ 3 = 1 := omega_pow_three hω
+  have hω3 : ω ^ 3 = 1 := pow_three_of_orderOf_three hω
   have hωne : ω ≠ 1 := omega_ne_one hω
   have hσω : Units.map σ.toMonoidHom ω = ω := map_omega_of_even hσ hω hne
   have hδω : Units.map δ.toMonoidHom ω = ω := delta_omega hω hδ
@@ -601,13 +571,13 @@ private theorem ggL45E67Config_fieldActor_twE6_even
     | zero =>
         rw [pow_zero, Subgroup.coe_one, pow_zero]
         change (1 : ModGL .E6 K) = rootSL2 .E6 K (F.root i) (HSL 1)
-        rw [CFSG.RankThree.PartOne.KLAY.HSL_one', map_one]
+        rw [LieType.Chevalley.HSL_one, map_one]
     | succ k ih =>
         rw [pow_succ, Subgroup.coe_mul, ih, hp_val i]
         change rootSL2 .E6 K (F.root i) (HSL (ω ^ k)) *
             rootSL2 .E6 K (F.root i) (HSL ω) =
           rootSL2 .E6 K (F.root i) (HSL (ω ^ (k + 1)))
-        rw [← map_mul, CFSG.RankThree.PartOne.KLAY.HSL_mul_HSL, pow_succ]
+        rw [← map_mul, RankThree.PartOne.HSL_mul_HSL', pow_succ]
   have htest : ∀ i (v : ZMod 3), p i ^ v.val * x i * (p i ^ v.val)⁻¹ = x i → v = 0 := by
     intro i v hv
     by_contra hne
@@ -619,7 +589,7 @@ private theorem ggL45E67Config_fieldActor_twE6_even
       simpa [hp_pow i v.val] using hcongr
     rw [CFSG.LieType.Chevalley.E6GraphInvolution.rootSL2_uSL_of_two (τ := .E6)
       (E := K) (CharP.cast_eq_zero K 2) (F.root i) 1] at hconj
-    have hroot := CFSG.LieType.Chevalley.rootTorusSL2_conj_pinnedX_of_isRoot
+    have hroot := HardMathSupport.Foote.Coordinator.TwistedFrame.ScalarTorusAux.torus_conj_pinnedX
       (F.isRoot i) (F.isRoot i) (ω ^ v.val) 1
     rw [hroot] at hconj
     rw [TableBExcTwo.iform_self_eq_two_of_isRoot F.symm_one (F.isRoot i)] at hconj
@@ -848,9 +818,6 @@ private theorem twE6Odd_T_conj_uSL_test {K : Type} [Field K] (h2 : (2 : K) = 0) 
     rwa [mul_inv_eq_iff_eq_mul] at h
   exact TableBF4Two.S0_pow_mul_uSL_ne h2 (ZMod.val_lt a) hk0 h'
 
-private theorem twE6Odd_orbitWord_zero :
-    TwistTag.E6.orbitWord (0 : Fin TwistTag.E6.foldedTag.rank) = [0, 5] := by decide
-
 private theorem twE6Odd_w_eq
     {K : Type} [Field K] :
     twistedE6RelWeyl K [0] =
@@ -865,7 +832,7 @@ private theorem twE6Odd_w_sq
   have hneg : (-1 : Kˣ) = 1 := by
     apply Units.ext
     rw [Units.val_neg, Units.val_one]
-    exact TableBF4Two.neg_one_eq_one_of_two h2
+    exact neg_one_eq_one_of_two h2
   have hmem0 : (0 : Fin TwistTag.E6.tag.rank) ∈
       TwistTag.E6.orbit (0 : Fin TwistTag.E6.foldedTag.rank) := by decide
   have hmem5 : (5 : Fin TwistTag.E6.tag.rank) ∈
@@ -1044,7 +1011,7 @@ private theorem twE6Odd_dvd_iform_neg :
     ∀ i : Fin 4, 3 ∣ iform e0 (-cascadeFrameRoot i) + 2 * iform e0' (-cascadeFrameRoot i) := by
   intro i
   have h := twE6Odd_dvd_iform i
-  rw [iform_neg_right', iform_neg_right']
+  rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd]
   have h' : -iform e0 (cascadeFrameRoot i) + 2 * -iform e0' (cascadeFrameRoot i) =
       -(iform e0 (cascadeFrameRoot i) + 2 * iform e0' (cascadeFrameRoot i)) := by ring
   rw [h']
@@ -1147,7 +1114,7 @@ private theorem ggL45E67Config_fieldActor_twE6_odd
   have : CharP K 2 := TwE6FieldCore.charP_two_of_card_sq hK
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   obtain ⟨ω, hω⟩ := exists_omega hK
-  have hω3 : ω ^ 3 = 1 := omega_pow_three hω
+  have hω3 : ω ^ 3 = 1 := pow_three_of_orderOf_three hω
   have hσω : Units.map σ.toRingHom.toMonoidHom ω = ω ^ 2 :=
     map_omega_of_odd hσ hω hno
   have hδω : Units.map δ.toRingHom.toMonoidHom ω = ω := delta_omega hω hδ
@@ -1267,7 +1234,7 @@ private theorem ggL45E67Config_fieldActor_twE6_odd
     rcases Fin.eq_castSucc_or_eq_last i with ⟨j, rfl⟩ | rfl
     · rw [hb_cast j]
       exact fieldActor_rootSL2_fixed (σ := σ) (δ := δ) F j.castSucc (vSL 1)
-        (by rw [CFSG.LieType.Chevalley.E6GraphLevi.map_vSL]; simp) (hvSLmem j.castSucc)
+        (by rw [HardMathSupport.Timmesfeld.CrossChar.sl2_map_vSL]; simp) (hvSLmem j.castSucc)
     · rw [hb_last]
       have hm : (fieldActor (t := TwistTag.E6) σ δ) (wC * hC) =
           (fieldActor (t := TwistTag.E6) σ δ) wC *

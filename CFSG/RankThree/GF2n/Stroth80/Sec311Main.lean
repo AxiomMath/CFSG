@@ -88,7 +88,7 @@ theorem Ctx.mem_normalizer_LB_of_normalizer_LN (h34 : Stroth34Statement) (hc : C
   refine Subgroup.mem_normalizer_fintype fun x hx => ?_
   have hxC : x ∈ CQt Q Z (LB M Q B) := by rw [h35]; exact hx
   have hxV : x ∈ Vt M (LB M Q B) B Z t :=
-    (sup_le (hc.B_le_Vt hs.mem) sec39_Z_le_Vt : B ⊔ Z ≤ Vt M (LB M Q B) B Z t) hx
+    (sup_le (hc.B_le_Vt hs.mem) aux_Z_le_Vt : B ⊔ Z ≤ Vt M (LB M Q B) B Z t) hx
   have hyV : r * x * r⁻¹ ∈ Vt M (LB M Q B) B Z t :=
     (Subgroup.mem_normalizer_iff.mp (hc.Rt_normalizes_Vt hs.mem hr) x).mp hxV
   have hyQ : r * x * r⁻¹ ∈ Q := (hc.conj_mem_Q_of_mem_M hrM).1 x hxC.1

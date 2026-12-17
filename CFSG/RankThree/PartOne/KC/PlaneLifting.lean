@@ -79,7 +79,7 @@ theorem exists_lift_elementaryAbelian {G H : Type*} [Group G] [Finite G] [Group 
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow p P'))
   have hScard : Nat.card S = p ^ 2 := by
     rw [Sylow.card_eq_multiplicity, hPc, Nat.factorization_mul (Nat.card_pos.ne')
-      (pow_ne_zero 2 hp.ne_zero), Finsupp.add_apply,
+      (pow_ne_zero 2 hp.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, Nat.Prime.factorization_pow hp]
     simp
   have hSinj : ∀ x ∈ S.map P'.subtype, ∀ y ∈ S.map P'.subtype, ρ x = ρ y → x = y := by

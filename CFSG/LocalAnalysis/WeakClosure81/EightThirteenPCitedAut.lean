@@ -4,6 +4,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.WeakClosure81.SevenDefs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -23,21 +24,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
     ∀ γ : MulAut M, γ * γ = 1 → γ * β = β * γ → (∀ x : M, β x = x → γ x = x) →
       γ = 1 ∨ γ = β
 
-private lemma wcci_congr_apply {M M' : Type*} [Group M] [Group M'] (e : M ≃* M')
-    (β : MulAut M) (y : M') :
-    (MulAut.congr e) β y = e (β (e.symm y)) := by
-  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply]
-
-private lemma wcci_congr_symm_apply {M M' : Type*} [Group M] [Group M'] (e : M ≃* M')
-    (β' : MulAut M') (y : M) :
-    (MulAut.congr e).symm β' y = e.symm (β' (e y)) := by
-  rw [MulAut.congr_symm_apply, MulEquiv.trans_apply, MulEquiv.trans_apply]
-
-private lemma wcci_congr_apply_mk {M M' : Type*} [Group M] [Group M'] (e : M ≃* M')
-    (β : MulAut M) (x : M) :
-    (MulAut.congr e) β (e x) = e (β x) := by
-  rw [wcci_congr_apply, MulEquiv.symm_apply_apply]
-
 private lemma wcci_congr_symm_mul_self {M M' : Type*} [Group M] [Group M'] (e : M ≃* M')
     (β' : MulAut M') (h : β' * β' = 1) :
     (MulAut.congr e).symm β' * (MulAut.congr e).symm β' = 1 := by
@@ -51,11 +37,11 @@ private lemma wcci_outer_iff {M M' : Type*} [Group M] [Group M'] (e : M ≃* M')
   constructor
   · rintro ⟨g, hg⟩
     refine ⟨e g, fun y => ?_⟩
-    rw [← hφ, wcci_congr_apply, hg (e.symm y)]
+    rw [← hφ, congr_apply', hg (e.symm y)]
     simp
   · rintro ⟨g, hg⟩
     refine ⟨e.symm g, fun x => ?_⟩
-    rw [← MulEquiv.symm_apply_apply (MulAut.congr e) β, hφ, wcci_congr_symm_apply,
+    rw [← MulEquiv.symm_apply_apply (MulAut.congr e) β, hφ, mfc_mulAut_congr_symm,
       hg (e x)]
     simp
 
@@ -69,7 +55,7 @@ theorem outerFixedNotElem_of_mulEquiv {M M' : Type} [Group M] [Group M'] (e : M 
     fun hh => hβ'outer ((wcci_outer_iff e β β' hφβ).1 hh)
   obtain ⟨x, hxβ, hx2⟩ := h β hβ2 hβouter
   refine ⟨e x, ?_, ?_⟩
-  · rw [← hφβ, wcci_congr_apply_mk, hxβ]
+  · rw [← hφβ, mulAut_congr_apply_apply, hxβ]
   · intro hxx
     exact hx2 (e.injective (by rw [map_mul, map_one, hxx]))
 
@@ -92,7 +78,7 @@ theorem outerFixedNoNormalTwo_of_mulEquiv {M M' : Type} [Group M] [Group M'] (e 
     intro y hy x hx
     obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.1 hx
     have hy' : β' (e y) = e y := by
-      rw [← hφβ, wcci_congr_apply_mk, hy]
+      rw [← hφβ, mulAut_congr_apply_apply, hy]
     refine Subgroup.mem_map.2 ⟨e y * x' * (e y)⁻¹, hE'norm (e y) hy' x' hx', ?_⟩
     simp
   have hEbot : E = ⊥ := h β hβ2 hβouter E hE2 hEfix hEnorm
@@ -117,9 +103,9 @@ theorem outerFixedRigid_of_mulEquiv {M M' : Type} [Group M] [Group M'] (e : M �
   have hγfix : ∀ x : M, β x = x → γ x = x := by
     intro x hx
     have hx' : β' (e x) = e x := by
-      rw [← hφβ, wcci_congr_apply_mk, hx]
+      rw [← hφβ, mulAut_congr_apply_apply, hx]
     have hγx : γ' (e x) = e x := hγ'fix (e x) hx'
-    exact e.injective (by rw [← wcci_congr_apply_mk, hφγ, hγx])
+    exact e.injective (by rw [← mulAut_congr_apply_apply, hφγ, hγx])
   rcases h β hβ2 hβouter γ hγ2 hγβ hγfix with h1 | h1
   · left
     rw [← hφγ, h1, map_one]

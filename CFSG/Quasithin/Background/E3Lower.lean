@@ -45,7 +45,7 @@ theorem e3_34_one (hV : IsElemAbelian 2 V) (hT : HypE322 T V)
     rwa [autI_normalizer_eq_top hV]
   have hc := e3_18_comm hV hT.normal le_rfl hV hi
   refine le_inf (wClos_le j T) ?_
-  exact le_centralizer_iff_comm.1 (commutator_eq_bot_iff_le_centralizer'.1 hc)
+  exact Subgroup.le_centralizer_iff.1 (Subgroup.commutator_eq_bot_iff_le_centralizer.1 hc)
 
 theorem e3_34_two (hV : IsElemAbelian 2 V) (hT : HypE322 T V) {M : Subgroup G}
     (hM : IsUniqueM

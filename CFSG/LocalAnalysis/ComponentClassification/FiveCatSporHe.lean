@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatSporBasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -14,7 +15,7 @@ theorem fiveSpor_He :
   obtain ⟨hσ, hPF, hP, hPne⟩ := h
   have hcardP : Nat.card (↥P ⧸ Open.fusionZStar ↥P) = 60 := by
     rw [Nat.card_congr eP.toEquiv]
-    exact Even.card_alt_five (MulEquiv.refl _)
+    exact Semidihedral.Principal.FiveKernel.card_eq_sixty (MulEquiv.refl _)
   rcases GrSLit.simpleFixedComponents_held GrSLit.HeldFix.isL34Type_of_isPComponent_centralizer_heA0
       GrSLit.HeldFix.not_isPComponent_centralizer_heT1P S
       inferInstance hna ⟨e⟩ σ hσ P hPF hP hPne with hL | hA

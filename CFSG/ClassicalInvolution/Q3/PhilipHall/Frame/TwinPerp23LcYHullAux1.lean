@@ -139,7 +139,7 @@ theorem liftPair_of_twins_hull (hΩ : HypOmegaGen Ω) (hc2' : IsPGroup 2 (Subgro
       (secAut_fix_secImg hΩ hc2' hJ'2 hxc hxJ')
   have hH : IsSubnormal (coreHull Ω c) ⊤ := by
     have := normal_coreHull hΩ hc2'
-    exact isSubnormal_of_normal_subgroupOf le_top inferInstance
+    exact Quasithin.A3.subnormal_of_normal le_top inferInstance
   obtain ⟨M₁, hM₁, hM₁a, hM₁b, hM₁c⟩ :=
     exists_sectionMember_of_lift3 hH (t := ⟨t, htC⟩) htH hsq' hL₁
   obtain ⟨M₂, hM₂, hM₂a, hM₂b, hM₂c⟩ :=

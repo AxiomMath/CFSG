@@ -12,12 +12,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Quasithin.SmithCurtis
 
 @[expose] def g2W0Word : List (Fin Tag.G2.rank) := ([0, 1, 0, 1, 0, 1] : List (Fin 2))
 
-theorem wordProd_smul_G2 (l : List (Fin Tag.G2.rank)) (v : Fin Tag.G2.rank → ℤ) :
-    (coxeterSystem .G2).wordProd l • v = l.foldr (reflect .G2) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 theorem g2W0_single : ∀ i : Fin Tag.G2.rank,
     g2W0Word.foldr (reflect .G2) (Pi.single i 1) = -Pi.single i 1 := by
   decide +kernel

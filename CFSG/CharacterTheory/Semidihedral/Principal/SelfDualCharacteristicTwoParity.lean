@@ -50,7 +50,7 @@ noncomputable def ofModule'AsModuleEquiv :
   LinearEquiv.ofBijective
     (groupAlgebraLinearMap (Representation.ofModule' (k := k) (G := G) X).asModuleEquiv.toLinearMap
       fun g x => by
-        rw [LinearEquiv.coe_coe, asModuleEquiv_map_smul, asAlgebraHom_of]
+        rw [LinearEquiv.coe_toLinearMap, asModuleEquiv_map_smul, asAlgebraHom_of]
         rfl)
     (Representation.ofModule' (k := k) (G := G) X).asModuleEquiv.bijective
 

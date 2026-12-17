@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupFacts
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -8,37 +11,12 @@ namespace CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2
 
 open CFSG.Open
 
-theorem eq_of_sq_eq_one_of_isCyclic {C : Type*} [Group C] [Finite C] [IsCyclic C]
-    {u w : C} (hu : u ^ 2 = 1) (hw : w ^ 2 = 1) (hu1 : u ≠ 1) (hw1 : w ≠ 1) : u = w := by
-  classical
-  let _ : Fintype C := Fintype.ofFinite C
-  by_contra huw
-  have hle := IsCyclic.card_pow_eq_one_le (α := C) (n := 2) two_pos
-  have hsub : ({1, u, w} : Finset C) ⊆ Finset.univ.filter (fun a : C => a ^ 2 = 1) := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl <;> simp [hu, hw]
-  have hcard : ({1, u, w} : Finset C).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair huw]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm hu1, Ne.symm hw1⟩
-  have := Finset.card_le_card hsub
-  omega
-
-theorem isPGroup_zpowers_of_pow {G : Type*} [Group G] {x : G} {a : ℕ} (hx : x ^ 2 ^ a = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  intro g
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨a, Subtype.ext ?_⟩
-  simp only [Subgroup.coe_pow, OneMemClass.coe_one, ← hk]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 theorem isPGroup_zpowers_sup {G : Type*} [Group G] {x y : G} {a b : ℕ} (hx : x ^ 2 ^ a = 1)
     (hy : y ^ 2 ^ b = 1) {m m' : ℤ} (hyx : y * x * y⁻¹ = x ^ m)
     (hyx' : y⁻¹ * x * y = x ^ m') :
     IsPGroup 2 (Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) := by
-  refine IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_pow hx)
-    (isPGroup_zpowers_of_pow hy) ?_
+  refine IsPGroup.to_sup_of_normal_left' (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hx)
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hy) ?_
   rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff]
   intro h
   constructor
@@ -104,23 +82,6 @@ theorem not_hasCyclicSylowTwo_of_commuting_involutions {G : Type*} [Group G] [Fi
     (fun h => hu1 (congrArg Subtype.val h)) (fun h => hw1 (congrArg Subtype.val h))
     (fun h => huw (congrArg Subtype.val h)) (Subtype.ext hc) P hP
 
-theorem zmod_eq_of_two_mul_eq_zero {n : ℕ} [NeZero n] {x y : ZMod n} (hx : 2 * x = 0)
-    (hy : 2 * y = 0) (hx0 : x ≠ 0) (hy0 : y ≠ 0) : x = y := by
-  classical
-  by_contra hxy
-  have hle := IsAddCyclic.card_nsmul_eq_zero_le (α := ZMod n) (n := 2) two_pos
-  have hsub : ({0, x, y} : Finset (ZMod n)) ⊆
-      Finset.univ.filter (fun a : ZMod n => 2 • a = 0) := by
-    intro z hz
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-    rcases hz with rfl | rfl | rfl <;> simp [hx, hy]
-  have hcard : ({0, x, y} : Finset (ZMod n)).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hxy]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm hx0, Ne.symm hy0⟩
-  have := Finset.card_le_card hsub
-  omega
-
 theorem zmod_eq_of_two_mul_eq_zero' {n : ℕ} {x y : ZMod n} (hx : 2 * x = 0)
     (hy : 2 * y = 0) (hx0 : x ≠ 0) (hy0 : y ≠ 0) : x = y := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -130,7 +91,7 @@ theorem zmod_eq_of_two_mul_eq_zero' {n : ℕ} {x y : ZMod n} (hx : 2 * x = 0)
     show (show ℤ from x) = 0
     omega
   · have : NeZero n := ⟨hn.ne'⟩
-    exact zmod_eq_of_two_mul_eq_zero hx hy hx0 hy0
+    exact plumb_zmod_half hx hy hx0 hy0
 
 theorem dihedral_half_turn {n : ℕ} (hn : Even n) (hn0 : n ≠ 0) :
     (DihedralGroup.r ((n / 2 : ℕ) : ZMod n)) ^ 2 = 1 ∧
@@ -315,7 +276,7 @@ theorem exists_commuting_involutions_of_dihedral {Y : Type*} [Group Y] [Finite Y
     {l : Y} (hl : l ^ 2 = 1) :
     ∃ u w : Y, u ^ 2 = 1 ∧ w ^ 2 = 1 ∧ u ≠ 1 ∧ w ≠ 1 ∧ u ≠ w ∧ u * w = w * u ∧
       u * l = l * u ∧ w * l = l * w := by
-  obtain ⟨Q, hlQ⟩ := (isPGroup_zpowers_of_pow (a := 1) (by simpa using hl)).exists_le_sylow
+  obtain ⟨Q, hlQ⟩ := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by simpa using hl)).exists_le_sylow
   let eQ : (Q : Subgroup Y) ≃* DihedralGroup N := (Sylow.equiv Q S).trans e
   have hlQ' : l ∈ (Q : Subgroup Y) := hlQ (Subgroup.mem_zpowers l)
   let l' : (Q : Subgroup Y) := ⟨l, hlQ'⟩

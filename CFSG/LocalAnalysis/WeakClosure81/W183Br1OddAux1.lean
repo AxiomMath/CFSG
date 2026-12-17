@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.WeakClosure81.W18T189FourBridge
 import CFSG.SignalizerFunctorTheorem.ElementaryAbelian
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.WeakClosure81.Thirteen
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -16,45 +17,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsL2 IsL3 IsU3 IsSp4 IsAlt Bar2 Cov
 open CFSG.Blueprint (LieModel)
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-
-private theorem w183odd_quasisimple_of_simple {X : Type} [Group X]
-    (hs : IsSimpleGroup X) (hnab : ∃ a b : X, a * b ≠ b * a) :
-    CFSG.Open.IsQuasisimple X := by
-  have hcenter : Subgroup.center X = ⊥ := w183_center_eq_bot_of_simple hs hnab
-  refine ⟨?_, ?_⟩
-  · rcases hs.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      have := (commutator_eq_bot_iff X).mp h
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab (mul_comm a b)
-    · exact h
-  · have e : X ⧸ Subgroup.center X ≃* X :=
-      (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
-    exact e.isSimpleGroup
-
-theorem w183odd_component_cover_of_simple {W : Type} [Group W] {Y L : Subgroup W}
-    (hLY : L ≤ Y) (hLn : (L.subgroupOf Y).Normal)
-    (hsimple : IsSimpleGroup ↥L) (hnab : ∃ a b : ↥L, a * b ≠ b * a) :
-    CFSG.Open.IsComponentOf (L.subgroupOf Y) ⊤ ∧ CoverOf ↥(L.subgroupOf Y) ↥L := by
-  have := hsimple
-  have hqL : CFSG.Open.IsQuasisimple ↥L := w183odd_quasisimple_of_simple hsimple hnab
-  have hqL' : CFSG.Open.IsQuasisimple ↥(L.subgroupOf Y) :=
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLY) hqL
-  have hsimpleL' : IsSimpleGroup ↥(L.subgroupOf Y) :=
-    (Subgroup.subgroupOfEquivOfLe hLY).isSimpleGroup
-  have hnabL' : ∃ a b : ↥(L.subgroupOf Y), a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := hnab
-    refine ⟨(Subgroup.subgroupOfEquivOfLe hLY).symm a,
-      (Subgroup.subgroupOfEquivOfLe hLY).symm b, ?_⟩
-    intro h
-    exact hab (by simpa using congrArg (Subgroup.subgroupOfEquivOfLe hLY) h)
-  have hcenterL' : Subgroup.center ↥(L.subgroupOf Y) = ⊥ :=
-    w183_center_eq_bot_of_simple hsimpleL' hnabL'
-  refine ⟨⟨le_top, ?_, hqL'⟩, hqL', ⟨?_⟩⟩
-  · exact CFSG.Open.IsSubnormal.step le_top (hLn.subgroupOf ⊤)
-      (CFSG.Open.IsSubnormal.refl ⊤)
-  · exact ((QuotientGroup.quotientMulEquivOfEq hcenterL').trans
-      QuotientGroup.quotientBot).trans (Subgroup.subgroupOfEquivOfLe hLY)
 
 theorem w183odd_index_eq_pow_mOf {A D : Subgroup (LGL 2 V)} (hel : IsElemAbelian 2 A)
     (_hDA : D ≤ A) : (D.subgroupOf A).index = 2 ^ mOf A D := by
@@ -88,7 +50,7 @@ theorem w183odd_exists_card_four_inf_eq_bot {A D : Subgroup (LGL 2 V)}
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ mOf A D := Nat.pow_le_pow_right (by norm_num) h2
   obtain ⟨B, hBF, hBcard⟩ :=
-    exists_subgroup_card_four (A := F) ((hel.mono hFA).isPGroup) hF4
+    exists_subgroup_card_four (B := F) ((hel.mono hFA).isPGroup) hF4
   have hFD : F ⊓ D = ⊥ := by rw [inf_comm]; exact hDF
   exact ⟨B, hBF.trans hFA, hBcard,
     le_bot_iff.mp ((inf_le_inf_right D hBF).trans (le_of_eq hFD))⟩

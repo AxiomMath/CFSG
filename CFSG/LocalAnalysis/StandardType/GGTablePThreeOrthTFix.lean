@@ -30,6 +30,7 @@ import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.KeyAbstract
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.OrtHShell
 import CFSG.HardMathSupport.Dickson.Sec6.I1431LieAux.Inner
 import CFSG.HardMathSupport.Dickson.Sec6.I1431LieAux.Split
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -122,7 +123,7 @@ theorem orthTFix_ggHasLabel_of_orthRealized {G₀ : Type} [Group G₀] {J₀ : S
     · exfalso
       obtain ⟨a, b, hab⟩ := hna
       exact hab (Subgroup.mem_center_iff.mp (h' ▸ Subgroup.mem_top b) a)
-  obtain ⟨e⟩ := CFSG.RankThree.PartOne.nonempty_centerQuotientEquiv_of_surjective hq.1 Θ₁ hΘs hΘk
+  obtain ⟨e⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hq.1 Θ₁ hΘs hΘk
   exact ⟨e.trans ((QuotientGroup.quotientMulEquivOfEq hZR).trans QuotientGroup.quotientBot)⟩
 
 private theorem orthTFix_quot_iso {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -172,7 +173,7 @@ private theorem orthTFix_orthRealized_six_plus {K : Type} [Field K] [Finite K] [
       ∀ u ∈ U, (Q.comp (fixedSpace x).subtype) u = 0)
     (hq : CFSG.IsQuasisimple ↥(supportedFixedDerived Q x)) :
     CFSG.LocalAnalysis.GLTheoremA.K155XOr.OrthRealized ⟨.A, 3, n⟩ (supportedFixedDerived Q x) := by
-  obtain ⟨κ⟩ := CFSG.LocalAnalysis.GLTheoremA.K155XOr.orth_klein_commutator_six
+  obtain ⟨κ⟩ := HardMathSupport.Dickson.Sec6.OrthBlocks.klein_commutator_orthogonal_six_all
     (Q.comp (fixedSpace x).subtype) hx.polarBilin_fixed_nondegenerate hdim hT
   refine CFSG.LocalAnalysis.GLTheoremA.K155XOr.orthRealized_of_inn ?_
   unfold CFSG.Assembly.LargeEvenRawDatum
@@ -195,7 +196,7 @@ private theorem orthTFix_orthRealized_six_minus {K : Type} [Field K] [Finite K] 
     CFSG.SeitzReduction.OmegaPilot.nonempty_orthDerived_mulEquiv_statedSU_of_six
       (f := n) hK hx.polarBilin_fixed_nondegenerate hdim hts
   have : CharP E 2 :=
-    CFSG.RankThree.PartOne.charP_two_of_card_eq_pow (K := E) (f := 2 * n) (by
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (F := E) (f := 2 * n) (by
       rw [hEcard, ← pow_mul, mul_comm n 2])
   have hn1 : 1 ≤ n := by
     by_contra hn
@@ -272,7 +273,7 @@ private theorem orthTFix_orthRealized_four_plus {K : Type} [Field K] [Finite K] 
       Group.isSolvable_of_isSolvable_injective
         (f := (supportedFixedDerivedEquiv hx).toMonoidHom.comp (Subgroup.inclusion hFle))
         ((supportedFixedDerivedEquiv hx).injective.comp (Subgroup.inclusion_injective hFle))
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.not_isSolvable_of_isQuasisimple
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable
       hFq hsolvF
   obtain ⟨ψ, e, -, he, hsup, hLq', hRq', hLn', hRn', -, -, -⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.orthogonal_split_four_derived hK2 hK3 R hR hdim hsplit
@@ -328,9 +329,9 @@ private theorem orthTFix_orthRealized_four_plus {K : Type} [Field K] [Finite K] 
     intro i
     fin_cases i
     · exact ⟨hLfC, CFSG.Open.IsSubnormal.step hLfC hLn' (CFSG.Open.IsSubnormal.refl _),
-        CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hLq'⟩
+        LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLq'⟩
     · exact ⟨hRfC, CFSG.Open.IsSubnormal.step hRfC hRn' (CFSG.Open.IsSubnormal.refl _),
-        CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hRq'⟩
+        LocalAnalysis.GLTheoremA.T263.DX.open_of_native hRq'⟩
   have hperf : ∀ P : Subgroup ↥(TauCeti.QuadraticMap.orthogonalGroup R),
       P ≤ commutator ↥(TauCeti.QuadraticMap.orthogonalGroup R) → commutator ↥P = ⊤ →
       P ≤ ⨆ i, ![Lf, Rf] i := by
@@ -341,7 +342,7 @@ private theorem orthTFix_orthRealized_four_plus {K : Type} [Field K] [Finite K] 
   have hLc : CFSG.Open.IsComponentOf L
       (commutator ↥(TauCeti.QuadraticMap.orthogonalGroup R)) :=
     ⟨hLle, CFSG.Open.IsSubnormal.step hLle hLn (CFSG.Open.IsSubnormal.refl _),
-      CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hLq⟩
+      LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLq⟩
   obtain ⟨i, hi⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.component_mem_named_factors _ hFc hperf hLc
   have key : ∀ Fac : Subgroup ↥(DeterminantIsometries K),
@@ -353,7 +354,7 @@ private theorem orthTFix_orthRealized_four_plus {K : Type} [Field K] [Finite K] 
     set eLFac : ↥L ≃* ↥Fac := (MulEquiv.subgroupCongr hLFac).trans
       (Fac.equivMapOfInjective e.symm.toMonoidHom e.symm.injective).symm with heLFac
     set eF : ↥F ≃* ↥(CFSG.Open.StatedSL 2 K) := eFL.trans (eLFac.trans
-      ((CFSG.LocalAnalysis.GLTheoremA.K155XOr.orth_nonempty_mulEquiv_determinantFactor
+      ((HardMathSupport.Dickson.Sec6.OrthBlocks.nonempty_mulEquiv_determinantFactor
           Fac hFac).some.symm.trans
         (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K))) with heF
     refine CFSG.LocalAnalysis.GLTheoremA.K155XOr.orthRealized_of_inn ?_
@@ -413,7 +414,7 @@ theorem orthT_fixedLabel {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} (
       Group.isSolvable_of_isSolvable_injective
         (f := (supportedFixedDerivedEquiv hx).toMonoidHom.comp (Subgroup.inclusion hFle))
         ((supportedFixedDerivedEquiv hx).injective.comp (Subgroup.inclusion_injective hFle))
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.not_isSolvable_of_isQuasisimple hFq hF
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hFq hF
   refine ⟨s, by omega, ?_⟩
   by_cases hsle : s ≤ 1
   · exfalso
@@ -446,7 +447,7 @@ theorem orthT_fixedLabel {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} (
       have hlab := orthTFix_ggHasLabel_of_orthRealized hFq hraw
       obtain ⟨e⟩ := orthTFix_quot_iso hQ hx hFle hL
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-        ⟨hs_eq, ⟨S, hS2, hS0⟩, hn2, ggHasLabel_of_mulEquiv e.symm hlab⟩))))
+        ⟨hs_eq, ⟨S, hS2, hS0⟩, hn2, ggTP_hasLabel_of_mulEquiv e.symm hlab⟩))))
     · have hns : ¬ (Module.finrank K (fixedSpace (x : V ≃ₗ[K] V)) = 4 ∧
           ∃ S : Submodule K (fixedSpace (x : V ≃ₗ[K] V)), Module.finrank K S = 2 ∧
             ∀ y ∈ S, R y = 0) := by
@@ -476,7 +477,7 @@ theorem orthT_fixedLabel {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} (
           QuotientGroup.congr (Subgroup.center ↥F)
             (Subgroup.center ↥(supportedFixedDerived Q (x : V ≃ₗ[K] V)))
             (MulEquiv.subgroupCongr hFeq) (Subgroup.map_center_eq _)
-        exact ggHasLabel_of_mulEquiv e1.symm (ggHasLabel_of_mulEquiv e2.symm h)
+        exact ggTP_hasLabel_of_mulEquiv e1.symm (ggTP_hasLabel_of_mulEquiv e2.symm h)
       by_cases hs4 : 4 ≤ s
       · by_cases hplus : CFSG.GroupTheory.WeirSylow.IsPlusType R
         · refine Or.inl ⟨hs4, hplus, ?_⟩
@@ -637,7 +638,7 @@ theorem orthT_fixedExists {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ} 
           rw [← hEq'] at hdisj
           rw [← hperf0]
           exact hdisj
-        exact ne_bot_of_isQuasisimple hJ0q hbot
+        exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hJ0q hbot
   · have hns : ¬ (Module.finrank K W = 4 ∧
         ∃ S : Submodule K W, Module.finrank K S = 2 ∧ ∀ s ∈ S, QW s = 0) := by
       rintro ⟨hd4, S, hS2, hS0⟩

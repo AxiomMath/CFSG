@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.PAIR22.Lift
 public import CFSG.LieType.Suzuki.SuzukiOuterCyclic
 public import CFSG.RankThree.PartOne.S13K.ThetaFixed
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -26,8 +27,8 @@ theorem suzuki_facts {X : Type} [Group X] {f : ℕ}
   obtain ⟨-, a, ha, Kf, _, _, rfl, hK, ⟨e⟩⟩ := hSz
   have hs := (CFSG.LieType.Ree.suzuki_simple ha hK).2.2
   have hp := (CFSG.LieType.Ree.suzuki_perfect ha hK).2
-  have hZ := KF132.center_eq_bot_of_simple_perfect hs hp
-  have hq := KF132.isQuasisimple_of_simple_perfect hs hp
+  have hZ := center_eq_bot_of_simple_perfect' hs hp
+  have hq := PartTwo.Sec14.Ronan148A.isQuasisimple_of_simple_perfect hs hp
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hq, ?_, hout⟩
   have hc := Subgroup.map_center_eq e
   exact (Subgroup.map_eq_bot_iff_of_injective _ e.injective).1 (hc.trans hZ)

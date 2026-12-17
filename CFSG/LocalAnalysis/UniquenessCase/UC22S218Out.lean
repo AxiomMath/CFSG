@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S218CenL
 import CFSG.LocalAnalysis.UniquenessCase.UC22S218GAbs
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

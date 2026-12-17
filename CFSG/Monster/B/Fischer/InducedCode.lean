@@ -12,16 +12,6 @@ namespace CFSG.Monster.B.Fischer
 
 open CFSG.Monster.Code CFSG.Monster.B.Classical.Mog22 CFSG.Monster.B.TwoA CFSG.Sporadic.Mathieu
 
-theorem isEchelon_K : IsEchelon 12 pivK rowK :=
-  Certificates.certificate16010.1
-
-theorem rowK_eq :
-    ∀ l < 12, rowK l = xorSel (coefK l).testBit genQ 12 :=
-  Certificates.certificate16010.2.1
-
-theorem red_genK : ∀ j < 12, red 12 pivK rowK (genQ j) = 0 :=
-  Certificates.certificate16010.2.2.1
-
 theorem genQ_mem_K₀ {j : ℕ} (hj : j < 12) : vecOf (genQ j) ∈ K₀ := by
   unfold genQ
   split_ifs with h1
@@ -39,13 +29,13 @@ theorem K₀_eq : K₀ = spanRows 12 rowK := by
       show vecOf (rowE l) ∈ spanRows 12 rowK
       have e : rowE l = genQ l := by simp [genQ, l.2]
       rw [e]
-      exact (vecOf_mem_span_iff isEchelon_K (genQ_lt l (by omega))).2 (red_genK l (by omega))
+      exact (vecOf_mem_span_iff CertificateChecks.Batch16010.isEchelon_K_0 (genQ_lt l (by omega))).2 (CertificateChecks.Batch16010.red_genK_2 l (by omega))
     · rw [Submodule.span_le, Set.singleton_subset_iff, SetLike.mem_coe, v₀_eq_vecOf]
-      exact (vecOf_mem_span_iff isEchelon_K (genQ_lt 11 (by omega))).2 (red_genK 11 (by omega))
+      exact (vecOf_mem_span_iff CertificateChecks.Batch16010.isEchelon_K_0 (genQ_lt 11 (by omega))).2 (CertificateChecks.Batch16010.red_genK_2 11 (by omega))
   · rw [spanRows, Submodule.span_le]
     rintro _ ⟨l, rfl⟩
     show vecOf (rowK l) ∈ K₀
-    rw [rowK_eq l l.2, vecOf_xorSel]
+    rw [CertificateChecks.Batch16010.rowK_eq_1 l l.2, vecOf_xorSel]
     refine Submodule.sum_mem _ fun j _ => ?_
     split_ifs
     · exact genQ_mem_K₀ j.2
@@ -54,7 +44,7 @@ theorem K₀_eq : K₀ = spanRows 12 rowK := by
 theorem vecOf_mem_K₀_iff
     {m : ℕ} (hm : m < 2 ^ 22) : vecOf m ∈ K₀ ↔ red 12 pivK rowK m = 0 := by
   rw [K₀_eq]
-  exact vecOf_mem_span_iff isEchelon_K hm
+  exact vecOf_mem_span_iff CertificateChecks.Batch16010.isEchelon_K_0 hm
 
 @[expose] noncomputable def wv (u : ℕ) : W₀ := K₀.mkQ (vecOf (spreadW u))
 
@@ -80,17 +70,13 @@ theorem wv_xor (a b : ℕ) : wv (a ^^^ b) = wv a + wv b := by
 theorem wv_zero : wv 0 = 0 := by
   rw [wv, show spreadW 0 = 0 from rfl, vecOf_zero, map_zero]
 
-theorem red_spreadW :
-    ∀ u < 1024, red 12 pivK rowK (spreadW u) = 0 → u = 0 :=
-  Certificates.certificate16010.2.2.2.1
-
 theorem wv_eq_zero_iff
     {u : ℕ} (hu : u < 1024) : wv u = 0 ↔ u = 0 := by
   constructor
   · intro h
     rw [wv, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero,
       vecOf_mem_K₀_iff (spreadW_lt u)] at h
-    exact red_spreadW u hu h
+    exact CertificateChecks.Batch16010.red_spreadW_3 u hu h
   · rintro rfl
     exact wv_zero
 
@@ -124,11 +110,6 @@ theorem wv_surj (w : W₀) : ∃ u < 1024, wv u = w := by
 
 theorem wEquiv_apply (u : Fin 1024) : wEquiv u = wv u := rfl
 
-theorem matW_check : ∀ g < 2, ∀ u < 1024,
-    red 12 pivK rowK (xorSel (spreadW u).testBit (fun t => 2 ^ genAB' g t) 22 ^^^
-      spreadW (linW g u)) = 0 :=
-  Certificates.certificate16010.2.2.2.2.1
-
 theorem genAB'_spec (g : ℕ) (hg : g < 2) : ∀ t : Fin 22,
     ((psiHom (genAB g : CFSG.Blueprint.NativeSporadic.M22) (coordAt t : Fin 24)) : ℕ) =
       genAB' g t + 2 := by
@@ -150,10 +131,7 @@ theorem rhoW_wv
     Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq, sub_eq_add_neg,
     ZModModule.neg_eq_self, ← vecOf_xor, vecOf_mem_K₀_iff (Nat.xor_lt_two_pow
       (gen_xor_lt (genAB'_lt g) _) (spreadW_lt _))]
-  exact matW_check g hg u hu
-
-theorem linW_lt : ∀ g < 2, ∀ u < 1024, linW g u < 1024 :=
-  Certificates.certificate16010.2.2.2.2.2.1
+  exact CertificateChecks.Batch16010.matW_check_4 g hg u hu
 
 @[expose] noncomputable def cosetWt (w : W₀) : ℕ :=
   sInf {n | ∃ v : V₀, K₀.mkQ v = w ∧ hammingNorm v = n}
@@ -231,13 +209,6 @@ theorem low_weight {v : V₀} (hv : hammingNorm v ≤ 2) :
     rw [hxy', Finset.sum_pair hxy, e_eq_vecOf, e_eq_vecOf, ← vecOf_xor]
     exact ⟨pos x, pos y, rfl⟩
 
-theorem seed_check :
-    red 12 pivK rowK 1 ≠ 0 ∧ red 12 pivK rowK 3 ≠ 0 ∧
-    (∀ x : Fin 22, red 12 pivK rowK (3 ^^^ 2 ^ (x : ℕ)) ≠ 0) ∧
-    red 12 pivK rowK 7 ≠ 0 ∧ (∀ x : Fin 22, red 12 pivK rowK (7 ^^^ 2 ^ (x : ℕ)) ≠ 0) ∧
-    ∀ x y : Fin 22, red 12 pivK rowK (7 ^^^ (2 ^ (x : ℕ) ^^^ 2 ^ (y : ℕ))) ≠ 0 :=
-  Certificates.certificate16010.2.2.2.2.2.2.1
-
 theorem two_pow_lt_22 (x : Fin 22) : 2 ^ (x : ℕ) < 2 ^ 22 :=
   Nat.pow_lt_pow_right (by norm_num) x.2
 
@@ -251,7 +222,7 @@ theorem mkQ_eq_iff_mem (v w : V₀) : K₀.mkQ v = K₀.mkQ w ↔ v + w ∈ K₀
 
 theorem cosetWt_seed :
     cosetWt (wv 0) = 0 ∧ cosetWt (wv 1) = 1 ∧ cosetWt (wv 3) = 2 ∧ cosetWt (wv 7) = 3 := by
-  obtain ⟨c1, c3, c3x, c7, c7x, c7xy⟩ := seed_check
+  obtain ⟨c1, c3, c3x, c7, c7x, c7xy⟩ := CertificateChecks.Batch16010.seed_check_6
   have hs1 : spreadW 1 = 1 := Certificates.certificate16010.2.2.2.2.2.2.2.1
   have hs3 : spreadW 3 = 3 := Certificates.certificate16010.2.2.2.2.2.2.2.2.1
   have hs7 : spreadW 7 = 7 := Certificates.certificate16010.2.2.2.2.2.2.2.2.2.1

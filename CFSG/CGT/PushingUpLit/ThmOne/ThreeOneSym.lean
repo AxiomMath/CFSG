@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.ThmOne.ThreeOneP
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -53,39 +54,16 @@ theorem normalizer_normalClosureIn_blockU_eq {X M : Subgroup G} (hM : IsMaximalT
     refine (Subgroup.closure_le _).2 ?_
     rintro _ ⟨m, hm, u, hu, rfl⟩
     exact (Subgroup.mem_normalizer_iff.mp (SixThree.le_normalizer_oTwoIn M hm) u).mp (hUQ hu)
-  refine normalizer_eq_of_isMaximalTwoLocal_le_normalizer hM ((isPGroup_oTwoIn M).to_le hWQ)
+  refine normalizer_eq_of_isMaximalTwoLocal_le_normalizer hM ((SixThree.isPGroup_oTwoIn M).to_le hWQ)
     (fun h => ?_) le_normalizer_normalClosureIn
   exact blockU_ne_bot_of_short hX (le_bot_iff.mp (h ▸ le_normalClosureIn))
-
-theorem exists_mem_normalizer_not_mem_of_lt_isPGroup_two {Q T : Subgroup G} (hT : IsPGroup 2 T)
-    (hQT : Q < T) : ∃ w ∈ T, w ∈ Subgroup.normalizer (Q : Set G) ∧ w ∉ Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := hT.isNilpotent
-  have hlt : Q.subgroupOf T < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    exact absurd (Subgroup.subgroupOf_eq_top.mp h) (not_le_of_gt hQT)
-  obtain ⟨w, hw, hwQ⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  refine ⟨w, w.2, ?_, fun h => hwQ (Subgroup.mem_subgroupOf.mpr h)⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    exact Subgroup.mem_subgroupOf.mp ((Subgroup.mem_normalizer_iff.mp hw ⟨g, hQT.le hg⟩).mp
-      (Subgroup.mem_subgroupOf.mpr hg))
-  · intro hg
-    have hgT : g ∈ T := by
-      rw [show g = (w : G)⁻¹ * ((w : G) * g * (w : G)⁻¹) * w by group]
-      exact mul_mem (mul_mem (inv_mem w.2) (hQT.le hg)) w.2
-    exact Subgroup.mem_subgroupOf.mp ((Subgroup.mem_normalizer_iff.mp hw ⟨g, hgT⟩).mpr
-      (Subgroup.mem_subgroupOf.mpr hg))
 
 theorem oTwoIn_le_of_oTwoIn_inf_eq {M H : Subgroup G} (hM : IsMaximalTwoLocal M)
     (hQH : oTwoIn M ≤ H) (h31 : oTwoIn (H ⊓ M) = oTwoIn M) : oTwoIn H ≤ oTwoIn M := by
   have hT : IsPGroup 2 (oTwoIn H ⊔ oTwoIn M : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_left' (isPGroup_oTwoIn H) (isPGroup_oTwoIn M)
+    IsPGroup.to_sup_of_normal_left' (SixThree.isPGroup_oTwoIn H) (SixThree.isPGroup_oTwoIn M)
       (hQH.trans (SixThree.le_normalizer_oTwoIn H))
-  have hTH : oTwoIn H ⊔ oTwoIn M ≤ H := sup_le (oTwoIn_le H) hQH
+  have hTH : oTwoIn H ⊔ oTwoIn M ≤ H := sup_le (SixThree.oTwoIn_le H) hQH
   have hTM : (oTwoIn H ⊔ oTwoIn M) ⊓ M ≤ oTwoIn M := by
     refine le_trans ?_ h31.le
     refine SixThree.le_oTwoIn_of_isPGroup (inf_le_inf_right M hTH) (hT.to_le inf_le_left) ?_
@@ -107,23 +85,23 @@ theorem eq_of_forall_conjugate_isSubnormal {X M H : Subgroup G} (hM : IsMaximalT
     (hCH : M ⊓ Subgroup.centralizer (blockU X : Set G) ≤ H)
     (hconj : ∀ m ∈ M, conjugate X m ≤ H ∧ ((conjugate X m).subgroupOf H).IsSubnormal) :
     H = M := by
-  have hXH : X ≤ H := by simpa [ThreeFromEight.conjugate_one] using (hconj 1 M.one_mem).1
-  have hQH : oTwoIn M ≤ H := (le_inf (oTwoIn_le M)
-    (le_centralizer_blockU_of_le_centralizerModCore hX.1 (isPGroup_oTwoIn M)
+  have hXH : X ≤ H := by simpa [OddStandard.SmallF3.Omega.sec5b517_conjugate_one] using (hconj 1 M.one_mem).1
+  have hQH : oTwoIn M ≤ H := (le_inf (SixThree.oTwoIn_le M)
+    (le_centralizer_blockU_of_le_centralizerModCore hX.1 (SixThree.isPGroup_oTwoIn M)
       (oTwoIn_le_centralizerModCore_of_isSubnormal hX.1.residual_eq hXM hsub))).trans hCH
   have hRQ := oTwoIn_le_of_oTwoIn_inf_eq hM hQH (oTwoIn_inf_eq hX hXM hsub hXH hCH)
   set Qb := ((oTwoIn M).subgroupOf H).map (QuotientGroup.mk' (pCore 2 H)) with hQb
   let Xb : G → Subgroup (H ⧸ pCore 2 H) := fun m =>
     ((conjugate X m).subgroupOf H).map (QuotientGroup.mk' (pCore 2 H))
   have h2 : pCore 2 (H ⧸ pCore 2 H) = ⊥ := pCore_quotient_by_pCore_eq_bot _ 2
-  have hQb2 : IsPGroup 2 Qb := ((isPGroup_oTwoIn M).comap_subtype).map _
+  have hQb2 : IsPGroup 2 Qb := ((SixThree.isPGroup_oTwoIn M).comap_subtype).map _
   have hXm : ∀ m : G, InClassX (conjugate X m) := fun m => inClassX_conjugate hX m
   have hXbs : ∀ m ∈ M, (Xb m).IsSubnormal := fun m hm =>
     (hconj m hm).2.map (QuotientGroup.mk'_surjective _)
   have hXbQ : ∀ m ∈ M, Xb m ≤ Subgroup.centralizer (Qb : Set _) := fun m hm =>
     map_mk_le_centralizer (hconj m hm).1 (hconj m hm).2
       (oTwoIn_le_centralizerModCore_of_isSubnormal (hXm m).1.residual_eq
-        (CFSG.GroupTheory.conjugate_le_of_mem hXM hm) (isSubnormal_conjugate hsub hm))
+        (ASVolI.burnsideJ4_conjugate_le hXM hm) (isSubnormal_conjugate hsub hm))
   have hW := normalizer_normalClosureIn_blockU_eq hM hX.1 hXM hsub
   have hkeyN : ∀ y : H, (∀ m ∈ M, QuotientGroup.mk' (pCore 2 H) y ∈
       Subgroup.centralizer (Xb m : Set _)) →

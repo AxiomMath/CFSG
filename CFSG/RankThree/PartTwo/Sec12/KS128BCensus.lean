@@ -13,6 +13,7 @@ import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 import CFSG.Sporadic.J2
 public import CFSG.RankThree.PartTwo.Sec12.Item128BarProofCases
 public import CFSG.RankThree.PartTwo.Sec12.Item128BarProofStatements
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -33,7 +34,7 @@ theorem card_center_eq_three {L : Subgroup G}
       Sec4.IsTripleCover (L ⧸ aschbacherSolvableCore 3 L) CFSG.Blueprint.NativeSporadic.M22) :
     Nat.card (Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)) = 3 := by
   rcases hty with hSL | hA6 | hA7 | hM22
-  · exact card_center_eq_three_of_isSLThreePi hSL
+  · exact Sec13.card_center_of_isSLThreePi hSL
   · exact hA6.1
   · exact hA7.1
   · exact hM22.1
@@ -152,9 +153,9 @@ theorem isTripleCover_of_hj (h415 : Sec4.Item4_15)
     (Proof128.centralizer_setup h.toPartTwoStanding hAF h27 hcA hc1).1
   obtain ⟨L₀, hL₀, hIL₀⟩ :=
     Sec14.exists_mem_thetaComponentsAt_le_residual h48 hG4c h.isE27 hbA hcA hb1 hK.1 hq
-  have hJp := Sec6.isPerfect_inSubgroup_perfectResidual
+  have hJp := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual
     (L ⊓ Subgroup.centralizer ({b} : Set G))
-  have hIp := Sec6.isPerfect_inSubgroup_perfectResidual
+  have hIp := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual
     (K ⊓ Subgroup.centralizer ({c} : Set G))
   have hJL : J ≤ L := (Subgroup.map_subtype_le _).trans inf_le_left
   have hJI : J ≤ I :=
@@ -169,7 +170,7 @@ theorem isTripleCover_of_hj (h415 : Sec4.Item4_15)
   have hLq := Sec6.isQuasisimple_of_mem_thetaComponentsAt h.mem_thetaComponentsAt
   have hLeq := Proof128.eq_residual_sup_theta hLq.1 (k := 1) (by simpa using hAe.2 b hbA) hbB
   obtain ⟨eJ⟩ := Sec13.nonempty_quotTheta_equiv_of_eq_sup hJL hLeq
-  exact Sec13.isTripleCover_of_mulEquiv
+  exact KFacts.KS14.isTripleCover_congr
     ((Sec14.quotThetaEquiv (MulEquiv.subgroupCongr hIJeq)).trans eJ) htc
 
 theorem false_of_m12
@@ -225,7 +226,7 @@ theorem false_of_m12
     change ψ q * ψ (QuotientGroup.mk' (aschbacherSolvableCore 3 K) ⟨c, hcK⟩) =
       ψ (QuotientGroup.mk' (aschbacherSolvableCore 3 K) ⟨c, hcK⟩) * ψ q
     rw [← map_mul, ← map_mul, h1]
-  have hJp := Sec6.isPerfect_inSubgroup_perfectResidual
+  have hJp := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual
     (L ⊓ Subgroup.centralizer ({b} : Set G))
   have hJsub : Group.IsPerfect (J.subgroupOf K) :=
     Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hJK).symm.toMonoidHom)
@@ -313,7 +314,7 @@ theorem hj_of_mem_lA422_of_mem
       intro σ hσ
       obtain ⟨g, hgN, hgK, rfl⟩ := Sec4.mem_autIn_iff.mp hσ
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       have hgb : g * b = b * g := Subgroup.mem_centralizer_singleton_iff.mp (hKb hgK)
       rw [hgb, mul_inv_cancel_right]
     have := Proof128.card_le_three_of_le_transvectionGroup hAe h27 hbA hcA hb1 hc1 hcb hle hfix

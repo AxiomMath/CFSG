@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S8FiveA
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -139,7 +140,7 @@ theorem commSpace_eq_Vt_of_mem_A1 (D : Std H C ht ht1 hVQ) {α : S.O} (hα : α 
     change _ = (l : S.Qt ≃ₗ[ZMod 2] S.Qt) (u : S.Qt)
     have hcomm : (α : S.Qt ≃ₗ[ZMod 2] S.Qt) ((l : S.Qt ≃ₗ[ZMod 2] S.Qt) q) =
         (l : S.Qt ≃ₗ[ZMod 2] S.Qt) ((α : S.Qt ≃ₗ[ZMod 2] S.Qt) q) := by
-      rw [← coe_mul_apply, ← coe_mul_apply, Lbar_comm S H.conj_mem hαL hl]
+      rw [← coe_mul_apply, ← coe_mul_apply, Setting.Lbar_comm S H.conj_mem hαL hl]
     have hq' : (α : S.Qt ≃ₗ[ZMod 2] S.Qt) q - q = (u : S.Qt) := hq
     rw [← hq', map_sub, hcomm]
   have hnot : ∃ u ∈ U, polar D.Q (aV ht) u = 1 := by
@@ -152,7 +153,7 @@ theorem commSpace_eq_Vt_of_mem_A1 (D : Std H C ht ht1 hVQ) {α : S.O} (hα : α 
     have huU : u ∈ U := sub_mem_commSpace _ q
     have h0 : beta H C ht ht1 hVQ (aV ht) u = 0 := by
       rw [← D.hpol, polarBilin_apply_apply]
-      rcases zmod2_eq_zero_or_eq_one (polar D.Q (aV ht) u) with h | h
+      rcases A2Mod.zmodTwo_eq_zero_or_one (polar D.Q (aV ht) u) with h | h
       · exact h
       · exact absurd h (hcon u huU)
     exact (beta_aV_eq_zero_iff H C ht ht1 hVQ u).mp h0

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.D15Chief
 public import CFSG.Quasithin.Vol2.Ch9Sec2Z
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -51,12 +53,12 @@ theorem le_pCoreOf_sup_of_normal {L T X : Subgroup G} (hT : IsPGroup 2 ↥T)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine le_pCoreOf_of_le_normalizer 2 hXLT hn ?_
   intro x
-  obtain ⟨l, hl, t, ht, hx⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTL).mp (hXLT x.2)
+  obtain ⟨l, hl, t, ht, hx⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTL).mp (hXLT x.2)
   obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
   have htk : t ^ 2 ^ k = 1 := by
     have := congrArg Subtype.val hk
     simpa using this
-  obtain ⟨l', hl', he⟩ := Lem3328.exists_pow_mul (hTL ht) hl (2 ^ k)
+  obtain ⟨l', hl', he⟩ := pow_mul_mem_coset (hTL ht) hl (2 ^ k)
   rw [htk, mul_one] at he
   have hxL : (x : G) ^ 2 ^ k ∈ L := by rw [hx, he]; exact hl'
   have hxX : (x : G) ^ 2 ^ k ∈ X := X.pow_mem x.2 _
@@ -104,7 +106,7 @@ theorem le_pCoreOf_fsuL0_of_normal
         obtain ⟨d, hd, hdx⟩ := hx'
         refine ⟨d, hd, ?_⟩
         rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-          ← subgroupOf_pCoreOf, Subgroup.mem_subgroupOf] at hdx
+          ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at hdx
         simpa using hdx
       rw [← hDeq]
       exact inf_le_left
@@ -112,8 +114,8 @@ theorem le_pCoreOf_fsuL0_of_normal
     intro y hy
     have h1 : t * y * t⁻¹ ∈ X ⊓ L :=
       ⟨(Subgroup.mem_normalizer_iff.mp (hT ht) y).mp hy.1,
-        Vol2.Ch10.SecA.mem_conjugate_iff.mp hy.2⟩
-    rw [pCoreOf_conjugate, Vol2.Ch10.SecA.mem_conjugate_iff]
+        ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy.2⟩
+    rw [pCoreOf_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     exact hXL h1
   intro x hx
   have hxL0 := hXL0 hx
@@ -183,7 +185,7 @@ theorem relIndex_mul_relIndex_le {U V X : Subgroup G} (hVU : V ≤ U)
   have e : V ⊓ Subgroup.centralizer (X : Set G) = (U ⊓ Subgroup.centralizer (X : Set G)) ⊓ V := by
     rw [inf_comm (U ⊓ _), ← inf_assoc, inf_eq_left.mpr hVU]
   rw [e, Subgroup.inf_relIndex_right]
-  exact Subgroup.relIndex_le_of_le_right hVU₁ (D15Proof.relIndex_ne_zero _ _)
+  exact Subgroup.relIndex_le_of_le_right hVU₁ (relIndex_ne_zero_of_finite' _ _)
 
 variable {n : ℕ}
 
@@ -209,7 +211,7 @@ theorem centralizerMod_le_Q (h37c : Vol2Native.A37ForSQTKCat)
     obtain ⟨u, hu, g, hg, hgu⟩ := hnot
     obtain ⟨t, ht, htn⟩ := S.exists_not_mem_normalizer
     have hLtC : CFSG.conjugate L t ≤ C := fun l hl => by
-      have h1 : t * l * t⁻¹ ∈ C := (hLC (Vol2.Ch10.SecA.mem_conjugate_iff.mp hl)).2
+      have h1 : t * l * t⁻¹ ∈ C := (hLC (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hl)).2
       have h2 := (Subgroup.mem_normalizer_iff.mp (hCn (Subgroup.mem_sup_right (T.inv_mem ht)))
         _).mp h1
       simpa [mul_assoc] using h2

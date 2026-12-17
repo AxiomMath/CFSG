@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGNatSL3Lev
 public import CFSG.RankThree.PartOne.S11d.PSLRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -227,7 +228,7 @@ theorem two_le_pRank {S K : Subgroup X} (hKS : K ≤ S) {F : Type} [Field F] [Fi
     rw [hc₂j, OneMemClass.coe_one] at hij'
     have h2 := orderOf_dvd_iff_zpow_eq_one.mpr hij'
     rwa [hxo] at h2
-  have h := CFSG.RankThree.PartOne.two_le_pRank_of_two_elements hp hcomm h₁ h₂ hi
+  have h := two_le_pRank_of_commute_independent hp hcomm h₁ h₂ hi
   rwa [CFSG.SectionRank.pRank_eq_open_pRank_top, pRank_top_subtype] at h
 
 theorem eq_three {S K : Subgroup X} (hKS : K ≤ S) {n : ℕ} {F : Type} [Field F] [Fintype F]

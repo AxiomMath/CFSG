@@ -37,11 +37,6 @@ theorem dig_packD (l : List Nat) (hl : ∀ d ∈ l, d < 4) (u : Nat) (hu : u < l
     dig (packD l) u = l[u] := by
   rw [dig_eq, packD_div l hl u hu]
 
-theorem f4mul_lt (x y : Nat) : f4mul x y < 4 := by
-  unfold f4mul
-  exact Nat.lt_of_lt_of_le (Nat.add_lt_add_of_lt_of_le (Nat.mod_lt _ (by norm_num))
-    (Nat.mul_le_mul_left 2 (Nat.le_of_lt_succ (Nat.mod_lt _ (by norm_num))))) (by norm_num)
-
 theorem qd_lt (p u : Nat) : qd p u < 4 := by
   unfold qd
   split_ifs
@@ -112,9 +107,6 @@ theorem laneQ_qS (p c : Nat) (hc : c < 4) {l : List Nat} (hl : ∀ u ∈ l, u < 
 
 theorem laneD_lt (p : Nat) (l : List Nat) : laneD p l < 4 :=
   foldl_xor_lt _ (qd_lt p) l (by omega)
-
-theorem tri_lt : ∀ s < 20, (tri[s]!).1 < 6 ∧ (tri[s]!).2.1 < 6 ∧ (tri[s]!).2.2 < 6 := by
-  decide
 
 theorem termsQ_lt {s t : Nat} (hs : s < 20) (ht : t < 20) : ∀ u ∈ termsQ s t, u < 37 := by
   obtain ⟨h0, h1, h2⟩ := tri_lt s hs

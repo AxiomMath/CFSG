@@ -88,20 +88,6 @@ theorem card_eq_ncard_of_z_not_mem (_h : Tim79a.ParrottHypA z) (hκ : IsSpinCoor
   rw [hker, Subgroup.card_bot, card_range_kappaRestrictHom hκ hB, one_mul] at h1
   exact h1.symm
 
-omit [Finite G] in
-private theorem mem_conjugate_iff' {S : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate S g ↔ g * x * g⁻¹ ∈ S := by
-  rw [CFSG.conjugate, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ ∈ S
-    rw [show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y by group]
-    exact hy
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by
-      show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x
-      group⟩
-
 section ElemAbelian
 
 variable (D : QuotientData (z := z) (J_subgroupOf_normal z))
@@ -212,7 +198,7 @@ theorem exists_conjugate_spinFixE_of_isElemAbelian (h : Tim79a.ParrottHypA z)
       exact mul_mem hbB hzB
   have hle : E' ≤ CFSG.conjugate (spinFixE hκ) (x : G) := by
     intro y hy
-    rw [mem_conjugate_iff', mem_spinFixE_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, mem_spinFixE_iff]
     refine ⟨mul_mem (mul_mem hxH (hE'H hy)) (inv_mem hxH), fun f hf => ?_⟩
     have hb := hconj_F f hf
     have hc : ((x : G)⁻¹ * f * (x : G)) * y = y * ((x : G)⁻¹ * f * (x : G)) :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.GL52.OrderThreeCover
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public noncomputable section
 
@@ -169,7 +171,7 @@ theorem gl4_P_isElementaryAbelian : IsElementaryAbelian 3 gl4P where
       exact syl3_R_cube _ x.2))
 
 theorem gl4_card_sylow (P : Sylow 3 G42) : Nat.card P = 9 := by
-  have := card_sylow_of_card_eq_pow_mul (p := 3) (k := 2) (m := 2 ^ 6 * 5 * 7)
+  have := sylow_card_of (p := 3) (n := 2) (m := 2 ^ 6 * 5 * 7)
     (by rw [card_G42]; ring) (by norm_num) P
   rw [this]
   norm_num
@@ -194,12 +196,12 @@ theorem gl4_syl3_structure (R : Sylow 3 G42) :
     Nat.card (Subgroup.normalizer ((R : Subgroup G42) : Set G42)) = 72 := by
   obtain ⟨Q, hQ⟩ := exists_sylow_eq_of_card_pow (p := 3) (k := 2) (H := gl4P)
     (by rw [gl4_card_P]; norm_num) (fun P => by rw [gl4_card_sylow P]; norm_num)
-  obtain ⟨c, hc⟩ := exists_eq_map_conj_sylow Q R
+  obtain ⟨c, hc⟩ := sylow_eq_map_conj Q R
   rw [hQ] at hc
   refine ⟨gl4_card_sylow R, ?_, ?_⟩
   · rw [hc]
     exact gl4_P_isElementaryAbelian.subgroup_map _
-  · rw [hc, normalizer_map_conj, Subgroup.card_map_of_injective (MulAut.conj c).injective,
+  · rw [hc, AGLEmbeddingD2.normalizer_map_conj, Subgroup.card_map_of_injective (MulAut.conj c).injective,
       gl4_card_normalizer_P]
 
 @[expose] def gl4S1M : M4 :=
@@ -251,7 +253,7 @@ theorem gl4_ord3_classify {x : G42} (hx : orderOf x = 3) : IsConj gl4A x ∨ IsC
   obtain ⟨R, hR⟩ := hp.exists_le_sylow
   obtain ⟨Q, hQ⟩ := exists_sylow_eq_of_card_pow (p := 3) (k := 2) (H := gl4P)
     (by rw [gl4_card_P]; norm_num) (fun P => by rw [gl4_card_sylow P]; norm_num)
-  obtain ⟨c, hc⟩ := exists_eq_map_conj_sylow Q R
+  obtain ⟨c, hc⟩ := sylow_eq_map_conj Q R
   rw [hQ] at hc
   have hxR : x ∈ (R : Subgroup G42) := hR (Subgroup.mem_zpowers x)
   rw [hc] at hxR

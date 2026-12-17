@@ -4,6 +4,7 @@ module
 public import CFSG.Monster.B.TwoA.Base.Par45ABase
 
 public import CFSG.Monster.B.TwoA.Base.Space34C
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public noncomputable section
 
@@ -209,7 +210,7 @@ theorem natCard_Z5 :
 
 theorem natCard_mulAut_E4 :
     Nat.card (MulAut E4) = 20160 := by
-  rw [Nat.card_congr (mulAutEquivGL natCard_E4).toEquiv, natCard_GL_four]
+  rw [Nat.card_congr (mulAutEquivGL natCard_E4).toEquiv, card_GL_four_two]
 
 theorem natCard_mulAut_E5 :
     Nat.card (MulAut E5) = 9999360 := by

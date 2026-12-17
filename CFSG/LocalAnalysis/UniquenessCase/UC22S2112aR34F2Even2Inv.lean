@@ -9,6 +9,7 @@ import CFSG.Quasithin.Vol2.Ch11SecJDick1
 import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
 import Mathlib.RingTheory.PiTensorProduct
 import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -26,7 +27,7 @@ private theorem uc22s2112r34_inv_sl2_conj_inv_of_commute
       (a : Matrix (Fin 2) (Fin 2) F) * (c : Matrix (Fin 2) (Fin 2) F) := by
     simpa [Matrix.SpecialLinearGroup.coe_mul] using
       congrArg (fun x : SL(2, F) => (x : Matrix (Fin 2) (Fin 2) F)) hca
-  obtain ⟨α, β, hc⟩ := CFSG.Quasithin.Vol2.Ch11.SecJ.exists_eq_of_commute ha hca'
+  obtain ⟨α, β, hc⟩ := exists_eq_of_commute ha hca'
   have hinv_eq : ∀ x : SL(2, F),
       ((x⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) =
         (x : Matrix (Fin 2) (Fin 2) F).trace • (1 : Matrix (Fin 2) (Fin 2) F) -

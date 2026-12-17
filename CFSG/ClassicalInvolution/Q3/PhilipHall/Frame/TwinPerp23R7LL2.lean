@@ -5,6 +5,7 @@ import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7N7
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPfMembers
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Cover
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_mul_center {A Q H : Type} [Group A] [Group Q] [Group H] [Finite A
   have hcard : Nat.card σ.range ≤ Nat.card (ψ.comp ρ).range := by
     rw [MonoidHom.range_eq_map, MonoidHom.range_eq_map, ← Subgroup.relIndex_ker,
       ← Subgroup.relIndex_ker]
-    exact Subgroup.relIndex_le_of_le_left hK (relIndex_ne_zero' _ _)
+    exact Subgroup.relIndex_le_of_le_left hK (Quasithin.Stroth.s1_relIndex_ne_zero _ _)
   have heq : (ψ.comp ρ).range = σ.range :=
     Subgroup.eq_of_le_of_card_ge
       ((by rintro _ ⟨x, rfl⟩; exact ⟨ρ x, rfl⟩ : (ψ.comp ρ).range ≤ ψ.range).trans hrange) hcard
@@ -89,7 +90,7 @@ theorem exists_secImage_mul_center {X Y : Subgroup G} (hXY : X ≤ Y)
     intro x hx
     rw [hρ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx
     have h1 : (x : G) ∈ oddCoreOf Y := ⟨_, hx, rfl⟩
-    have h2 : (x : G) ∈ oddCoreOf X := F7M.oddCoreOf_inf_le hXY ⟨h1, x.2⟩
+    have h2 : (x : G) ∈ oddCoreOf X := T3CII.oddCoreOf_inf_le hXY ⟨h1, x.2⟩
     obtain ⟨x', hx', hxx⟩ := h2
     have : x' = x := Subtype.ext hxx
     rw [hβ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← this]

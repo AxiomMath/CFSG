@@ -10,6 +10,9 @@ public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45FieldFixData
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangModel
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMpRestInner
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.FixedE6
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -112,7 +115,7 @@ theorem geomBody_e6_odd (hp : p.Prime) (hp2 : p ≠ 2) {n : ℕ} (hodd : Odd n) 
   refine geomBody_of_field (by simp) fun hS hna f hf hord => ?_
   obtain ⟨hpn, k, hkF, hkfin, hk, ⟨E⟩⟩ := e6_fixGroup_odd hn hK hodd hp hf hord
   have := hS
-  have hZ := center_eq_bot_of_simple_noncomm hna
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hI : ∀ φ ∈ LargeEvenChevIDImage Tag.E6.cartan K (LargeEvenChevH Tag.E6.cartan K false),
       φ ^ p = 1 → φ ∈ Set.range (MulAut.conj : LargeEvenCenterQuot
         (LargeEvenChevH Tag.E6.cartan K false) →* _) := by

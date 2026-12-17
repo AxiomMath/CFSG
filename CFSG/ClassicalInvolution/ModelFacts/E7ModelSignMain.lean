@@ -63,8 +63,8 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
 
 theorem eq_or_neg_of_iform_eq_two {α β : Fin (Tag.rank .E7) → ℤ} (hα : IsRoot .E7 α)
     (hβ : IsRoot .E7 β) (h : iform α β = 2 ∨ iform α β = -2) : β = α ∨ β = -α := by
-  have hαα := iform_self_isRoot_E7 hα
-  have hββ := iform_self_isRoot_E7 hβ
+  have hαα := HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hα
+  have hββ := HardMathSupport.Timmesfeld.CrossChar.iform_self_E7 hβ
   rcases h with h | h
   · left
     by_contra hne
@@ -77,12 +77,6 @@ theorem eq_or_neg_of_iform_eq_two {α β : Fin (Tag.rank .E7) → ℤ} (hα : Is
     have hpos := iform_self_pos hne'
     rw [iform_add_left, iform_add_right, iform_add_right, hαα, hββ, iform_comm β α, h] at hpos
     omega
-
-theorem linearBlockStandardPair_symm' {F : Type} [Field F] {X : Type} [Group X]
-    {W U V : Subgroup X} (h : LinearBlockStandardPair F W U V) :
-    LinearBlockStandardPair F W V U := by
-  obtain ⟨θ, c, h1, h2, h3⟩ := h
-  exact ⟨θ, c, h1, h2, h3.symm⟩
 
 
 section Main
@@ -187,7 +181,7 @@ theorem e7Sign_sc (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) :
     have hR31 : R₃ = R₁ := hback' _ _ (hX1.trans hx₀1.symm)
     rw [hR31]
     obtain ⟨W, hW⟩ := hlin12
-    exact ⟨W, linearBlockStandardPair_symm' hW⟩
+    exact ⟨W, LinearBlockStandardPair.symm hW⟩
   have hY_ne : stdRankOne D₇ γ ≠ stdRankOne D₇ thetaE7 := by
     intro h
     apply hne32
@@ -238,7 +232,7 @@ theorem e7Sign_sc (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) :
   obtain ⟨W, hW⟩ := linearPair_of_roots (GaloisField p f) hθ hγ hθγ
   have e2 : conjSub (x * x₀) R₂ = stdRankOne D₇ thetaE7 := by rw [conjSub_mul, hx₀2, hxL]
   have e3 : conjSub (x * x₀) R₃ = stdRankOne D₇ γ := by rw [conjSub_mul, ← hXdef, hxX]
-  have h4 := linearBlockStandardPair_map_conj hW (x * x₀)⁻¹
+  have h4 := StandardType.ggLinearBlockPair_map_conj hW (x * x₀)⁻¹
   change LinearBlockStandardPair (GaloisField p f) _ (conjSub _ _) (conjSub _ _) at h4
   rw [← e2, ← e3, conjSub_inv_conjSub, conjSub_inv_conjSub] at h4
   exact ⟨_, h4⟩

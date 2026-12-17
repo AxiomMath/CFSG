@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.C135.Cent
 public import CFSG.Milestones.ASVolI.C135.P1
 public import CFSG.Milestones.ASVolI.C135.Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -140,7 +141,7 @@ theorem burnsideC135_part5 (hMS : IsMSPair X R) (hL : L ∈ cComp X)
     burnsideC135_comm_mem_U h2 hx hy
   have hQS : pCoreOf 2 L ≤ S := by
     rw [← hP]
-    exact CFSG.Quasithin.pCoreOf_two_le_of_isSylowTwoOf hS
+    exact F53Push.pCoreOf_le_of_sylow hS
   have hLQ : L ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) := le_normalizer_pCoreOf 2 L
   have hXQ : X ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     hXL.trans (normalizer_le_normalizer_pCoreOf 2 L)
@@ -215,7 +216,7 @@ theorem burnsideC135_part5 (hMS : IsMSPair X R) (hL : L ∈ cComp X)
       ⟨w₂, hw₂⟩ hw₂U Z₀ fun y hy => ?_)
     have e : y * w₂ * y⁻¹ * w₂⁻¹ = y * z * y⁻¹ * (z : G)⁻¹ := by
       rw [← hzw]
-      have hyw₁ : y * w₁ = w₁ * y := burnsideC135_comm_of_sq hsq₁ hy hw₁
+      have hyw₁ : y * w₁ = w₁ * y := four_comm hsq₁ hy hw₁
       have hc : (y * w₂ * y⁻¹ * w₂⁻¹) * w₁ = w₁ * (y * w₂ * y⁻¹ * w₂⁻¹) :=
         burnsideC135_U_comm (hcomm y (hD.le_Q₁ hy) w₂ (hD.le_Q₂ hw₂)) (hD.le_Q₁ hw₁)
       calc y * w₂ * y⁻¹ * w₂⁻¹ = w₁ * (y * w₂ * y⁻¹ * w₂⁻¹) * w₁⁻¹ := by
@@ -229,7 +230,7 @@ theorem burnsideC135_part5 (hMS : IsMSPair X R) (hL : L ∈ cComp X)
     refine hcontra (burnsideC135_card_comm_image hD hcomm ⟨w₁, hw₁⟩ hw₁U Z₀ fun y hy => ?_)
     have e : y * w₁ * y⁻¹ * w₁⁻¹ = y * z * y⁻¹ * (z : G)⁻¹ := by
       rw [← hzw]
-      have hyw₂ : y * w₂ = w₂ * y := burnsideC135_comm_of_sq hsq₂ hy hw₂
+      have hyw₂ : y * w₂ = w₂ * y := four_comm hsq₂ hy hw₂
       calc y * w₁ * y⁻¹ * w₁⁻¹ = y * w₁ * (w₂ * y⁻¹ * w₂⁻¹) * w₁⁻¹ := by
             rw [show w₂ * y⁻¹ * w₂⁻¹ = y⁻¹ by
               rw [show w₂ * y⁻¹ = y⁻¹ * w₂ by

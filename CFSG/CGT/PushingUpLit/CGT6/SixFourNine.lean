@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourEightSLJ
 public import CFSG.CGT.PushingUpLit.CGT6.SixFiveJ
+import CFSG.Shared.CGT.PushingUpLit.Defs
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -108,14 +110,14 @@ theorem sq_mem_sup_of_comm_mod {R K K' : Subgroup G} [R.Normal] (hK2 : ∀ x ∈
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at this
     exact this
   have hX : CFSG.Open.IsElemAbelian 2 (K.map π) := by
-    refine isElemAbelian_of_forall' ?_ ?_
+    refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       exact hcomm x y (hK x hx y hy)
     · rintro _ ⟨x, hx, rfl⟩
       rw [← map_pow]
       exact (QuotientGroup.eq_one_iff _).mpr (hK2 x hx)
   have hY : CFSG.Open.IsElemAbelian 2 (K'.map π) := by
-    refine isElemAbelian_of_forall' ?_ ?_
+    refine LocalAnalysis.EvenBN.LinearThree.isElemAbelian_of_forall ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
       exact hcomm x y (hK' x hx y hy)
     · rintro _ ⟨x, hx, rfl⟩
@@ -138,13 +140,6 @@ theorem sq_mem_sup_of_comm_mod {R K K' : Subgroup G} [R.Normal] (hK2 : ∀ x ∈
   rw [← map_pow] at h2
   exact (QuotientGroup.eq_one_iff _).mp h2
 
-theorem mem_conjugate_iff' {H : Subgroup G} {g x : G} : x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
 theorem comm_of_conj_comm {a b g : G}
     (h : (g * a * g⁻¹) * (g * b * g⁻¹) = (g * b * g⁻¹) * (g * a * g⁻¹)) : a * b = b * a := by
   have e1 : (g * a * g⁻¹) * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
@@ -165,7 +160,7 @@ theorem conj_comm_of_comm {a b g : G} (h : a * b = b * a) :
 theorem QuadSub.conjugate {V R K : Subgroup G} [V.Normal] [R.Normal] (hK : QuadSub V R K) (g : G) :
     QuadSub V R (conjugate K g) := by
   refine ⟨fun x' hx' hxR => ?_, fun x' hx' v hv => ?_⟩
-  · have hx : g * x' * g⁻¹ ∈ K := mem_conjugate_iff'.mp hx'
+  · have hx : g * x' * g⁻¹ ∈ K := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx'
     have hxR' : g * x' * g⁻¹ ∉ R := fun h => hxR (by
       have := (inferInstance : R.Normal).conj_mem _ h g⁻¹
       simpa [mul_assoc] using this)
@@ -180,9 +175,9 @@ theorem QuadSub.conjugate {V R K : Subgroup G} [V.Normal] [R.Normal] (hK : QuadS
           exact conj_comm_of_comm hxv⟩
       rw [hK.1 _ hx hxR'] at hw1
       refine Subgroup.mem_inf.mpr ⟨hvV, Subgroup.mem_centralizer_iff.mpr fun k' hk' => ?_⟩
-      exact comm_of_conj_comm (Subgroup.mem_centralizer_iff.mp hw1.2 _ (mem_conjugate_iff'.mp hk'))
+      exact comm_of_conj_comm (Subgroup.mem_centralizer_iff.mp hw1.2 _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hk'))
     · exact inf_le_inf_left _ (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hx'))
-  · have hx : g * x' * g⁻¹ ∈ K := mem_conjugate_iff'.mp hx'
+  · have hx : g * x' * g⁻¹ ∈ K := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx'
     have hw : g * v * g⁻¹ ∈ V := (inferInstance : V.Normal).conj_mem v hv g
     have h1 := hK.2 _ hx _ hw
     have e : g * ⁅x', v⁆ * g⁻¹ = ⁅g * x' * g⁻¹, g * v * g⁻¹⁆ := by
@@ -190,7 +185,7 @@ theorem QuadSub.conjugate {V R K : Subgroup G} [V.Normal] [R.Normal] (hK : QuadS
       group
     rw [← e] at h1
     refine Subgroup.mem_centralizer_iff.mpr fun k' hk' => ?_
-    exact comm_of_conj_comm (Subgroup.mem_centralizer_iff.mp h1 _ (mem_conjugate_iff'.mp hk'))
+    exact comm_of_conj_comm (Subgroup.mem_centralizer_iff.mp h1 _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hk'))
 
 theorem isPGroup_sup_of_quadSub {V R K K' : Subgroup G} [V.Normal] [R.Normal]
     (hV : CFSG.Open.IsElemAbelian 2 V) (hR2 : IsPGroup 2 R)
@@ -280,7 +275,7 @@ theorem eight_sl_nine {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {n
     have h1 : π (a * r) = π a := by rw [map_mul, hπR r hrR, mul_one]
     have h2 : π (a' * r') = π a' := by rw [map_mul, hπR r' hrR', mul_one]
     have h3 : ⁅a, a'⁆ = 1 :=
-      commutatorElement_eq_one_iff_mul_comm.mpr (isElemAbelian_comm' hA.2.1 haA haA')
+      commutatorElement_eq_one_iff_mul_comm.mpr (LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 haA haA')
     have : π ⁅a * r, a' * r'⁆ = 1 := by
       rw [map_commutatorElement, h1, h2, ← map_commutatorElement, h3, map_one]
     exact (QuotientGroup.eq_one_iff _).mp this
@@ -311,11 +306,11 @@ theorem eight_sl_nine {Y R : Subgroup G} {T : Sylow 2 G} (h : EightCtx Y T R) {n
   · intro g hcomm
     have hJ2' : ∀ x ∈ conjugate J g, x ^ 2 ∈ R := fun x hx => by
       apply hRconj g
-      have := hJsq _ (mem_conjugate_iff'.mp hx)
+      have := hJsq _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx)
       simpa [mul_assoc, pow_two] using this
     have hJc' : ∀ x ∈ conjugate J g, ∀ y ∈ conjugate J g, ⁅x, y⁆ ∈ R := fun x hx y hy => by
       apply hRconj g
-      have := hJcomm _ (mem_conjugate_iff'.mp hx) _ (mem_conjugate_iff'.mp hy)
+      have := hJcomm _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx) _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy)
       have e : g * ⁅x, y⁆ * g⁻¹ = ⁅g * x * g⁻¹, g * y * g⁻¹⁆ := by
         simp only [commutatorElement_def]
         group

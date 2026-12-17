@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma21Rel
 public import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,24 +18,6 @@ theorem map_oddCoreIn (H : Subgroup G) :
   have h1 := pPrimeCore_map_iso 2 (H.equivMapOfInjective φ.toMonoidHom φ.injective)
   rw [oddCoreIn, oddCoreIn, ← h1, Subgroup.map_map, Subgroup.map_map]
   rfl
-
-theorem map_centralizer (S : Subgroup G) :
-    (centralizer (S : Set G)).map φ.toMonoidHom =
-      centralizer ((S.map φ.toMonoidHom : Subgroup G') : Set G') := by
-  ext x
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    rw [mem_centralizer_iff]
-    rintro _ ⟨s, hs, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, (mem_centralizer_iff.mp hg) s hs]
-  · intro hx
-    refine ⟨φ.symm x, ?_, by simp⟩
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro s hs
-    apply φ.injective
-    have h1 := (mem_centralizer_iff.mp hx) (φ s) ⟨s, hs, rfl⟩
-    simpa using h1
 
 theorem map_coreActionKernel (J : Subgroup G) :
     (coreActionKernel J).map φ.toMonoidHom = coreActionKernel (J.map φ.toMonoidHom) := by
@@ -113,12 +96,12 @@ theorem isSolomonMember_map {L : Subgroup G} (h : IsSolomonMember L) :
   · rw [← Subgroup.map_commutator, hL]
   · intro h1
     apply hT1
-    rw [← LocalCores.map_map_symm φ T, h1, Subgroup.map_bot]
+    rw [← LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv φ T, h1, Subgroup.map_bot]
   · rw [← map_coreActionKernel]
     exact map_mono hTK
   · have h1 := isTwoComponentIn_map φ hT
-    rwa [map_oddResidualIn _ φ.injective, Subgroup.map_sup, map_oddCoreIn, map_centralizer,
-      Subgroup.map_inf_eq _ _ _ φ.injective, map_centralizer] at h1
+    rwa [map_oddResidualIn _ φ.injective, Subgroup.map_sup, map_oddCoreIn, map_centralizer_subgroup,
+      Subgroup.map_inf_eq _ _ _ φ.injective, map_centralizer_subgroup] at h1
 
 theorem solomonLt_map {L K : Subgroup G} (h : SolomonLt L K) :
     SolomonLt (L.map φ.toMonoidHom) (K.map φ.toMonoidHom) := by
@@ -128,8 +111,8 @@ theorem solomonLt_map {L K : Subgroup G} (h : SolomonLt L K) :
   · rw [← map_coreActionKernel]
     exact map_mono hTK
   · have h1 := isTwoComponentIn_map φ hT
-    rwa [map_conjClosure, map_twoLayerIn, map_twoLayerIn, map_centralizer,
-      Subgroup.map_inf_eq _ _ _ φ.injective, map_centralizer] at h1
+    rwa [map_conjClosure, map_twoLayerIn, map_twoLayerIn, map_centralizer_subgroup,
+      Subgroup.map_inf_eq _ _ _ φ.injective, map_centralizer_subgroup] at h1
 
 theorem solomonLink_map {L K : Subgroup G} (h : SolomonLink L K) :
     SolomonLink (L.map φ.toMonoidHom) (K.map φ.toMonoidHom) := by
@@ -147,18 +130,18 @@ theorem isSolomonMaximal_map {L : Subgroup G} (h : IsSolomonMaximal L) :
     IsSolomonMaximal (L.map φ.toMonoidHom) := by
   refine ⟨isSolomonMember_map φ h.1, fun K' K₁' hK' hlt => ?_⟩
   have h1 := solomonEquiv_map φ.symm hK'
-  rw [LocalCores.map_map_symm] at h1
+  rw [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at h1
   have h2 := solomonLt_map φ.symm hlt
   have h3 := solomonEquiv_map φ (h.2 _ _ h1 h2)
   have hK : (K₁'.map φ.symm.toMonoidHom).map φ.toMonoidHom = K₁' := by
-    simpa using LocalCores.map_map_symm φ.symm K₁'
+    simpa using LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv φ.symm K₁'
   rwa [hK] at h3
 
 theorem isSolomonWide_map {L : Subgroup G} (h : IsSolomonWide L) :
     IsSolomonWide (L.map φ.toMonoidHom) := by
   refine ⟨isSolomonMember_map φ h.1, fun K' hK' => ?_⟩
   have h1 := solomonEquiv_map φ.symm hK'
-  rw [LocalCores.map_map_symm] at h1
+  rw [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at h1
   have h2 := h.2 _ h1
   rwa [pRank_map] at h2
 
@@ -178,11 +161,11 @@ theorem map_solomonKStarOf (H : Subgroup G) :
   · refine iSup₂_le fun K' hK' => ?_
     have h1 := isTwoComponentIn_map φ.symm hK'.1
     have h2 := map_mem_solomonKStar φ.symm hK'.2
-    rw [LocalCores.map_map_symm] at h1
+    rw [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at h1
     have h3 : K'.map φ.symm.toMonoidHom ≤ solomonKStarOf H := le_iSup₂_of_le _ ⟨h1, h2⟩ le_rfl
     have h4 := map_mono (f := φ.toMonoidHom) h3
     have hK : (K'.map φ.symm.toMonoidHom).map φ.toMonoidHom = K' := by
-      simpa using LocalCores.map_map_symm φ.symm K'
+      simpa using LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv φ.symm K'
     rwa [hK] at h4
 
 theorem conjugate_mem_solomonKStar {L : Subgroup G} (h : L ∈ solomonKStar G) (g : G) :

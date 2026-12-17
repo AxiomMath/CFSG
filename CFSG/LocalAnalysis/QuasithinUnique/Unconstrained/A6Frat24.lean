@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsModel4
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6Frat24Aux
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6Datum
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -138,7 +139,7 @@ theorem A6Datum.four_subgroup_data {t zK : G} (D : A6Datum N) (hK0 : N.K0 = N.K)
       ∀ x ∈ E, x = 1 ∨ x = zK ∨ x = e ∨ x = e * zK := by
   have hE4 : Nat.card E = 4 := hE.2
   have hE2 : ∀ x ∈ E, x * x = 1 := fun x hx => by simpa [sq] using hE.1.2 x hx
-  have hEc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy => isElemAbelian_mul_comm hE.1 hx hy
+  have hEc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy => IsElemAbelian.comm hE.1 hx hy
   have hKmem : ∀ x ∈ E, x ∈ N.K := fun x hx => (hEK hx).2
   have hΦP : ∀ x ∈ E, D.Φ x ∈ P0 := fun x hx => D.S_mem x (N.SK_le_S (hEK hx))
   have hΦpsl : ∀ x ∈ E, D.Φ x ∈ A6Models.psl29 := fun x hx => D.K_mem x (hKmem x hx)

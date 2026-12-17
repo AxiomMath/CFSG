@@ -20,10 +20,10 @@ theorem twoRankLe_five_hn : TwoRankLe 5 .HN 2 := by
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.HN.nonempty_mulEquiv
   let ψ : K ≃* CFSG.Blueprint.NativeSporadic.HN := e.trans b.symm
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  refine glaTwoLocalRank_le_of_card_le (by norm_num) fun R E hR hR2 hEN hE => ?_
+  refine twoLocalRank_le_of_elemAbelian_bound (by norm_num) fun R E hR hR2 hEN hE => ?_
   by_contra hlt
   push Not at hlt
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 (isPGroup_of_elemAbelian hE)
+  obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE)
   have h3 : 5 ^ 3 ≤ Nat.card E := by
     rw [hm] at hlt ⊢
     exact Nat.pow_le_pow_right (by norm_num)

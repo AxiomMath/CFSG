@@ -14,6 +14,8 @@ public import CFSG.Monster.B.CTIB.FourClasses
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LieType.Chevalley.C2E6NativeF4Building
 
 public section
 
@@ -33,7 +35,7 @@ theorem card_centralizer_le_of_cover13 {E T : Type*} [Group E] [Finite E] [Group
     (e : K ⧸ Z.subgroupOf K ≃* T)
     (hT : ∀ y : T, orderOf y = 13 → Nat.card (centralizer ({y} : Set T)) ≤ 13) {y : E}
     (hy : orderOf y = 13) : Nat.card (centralizer ({y} : Set E)) ≤ 52 := by
-  have hyK : y ∈ K := mem_of_odd_orderOf_of_index_eq_two hK (by rw [hy]; decide)
+  have hyK : y ∈ K := mem_of_odd_of_index_two hK (by rw [hy]; decide)
   let y₀ : K := ⟨y, hyK⟩
   have hy₀ : orderOf y₀ = 13 := by rw [← hy]; exact Subgroup.orderOf_mk _ _
   let π : K →* T := e.toMonoidHom.comp (QuotientGroup.mk' (Z.subgroupOf K))

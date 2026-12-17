@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.Harris.R1.D4L2BAsm
 public import CFSG.Quasithin.Background.Harris.R1.D4L2BSigma
 public import CFSG.Quasithin.Background.Harris.R1.D4SetL2B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin CFSG.Q
   CFSG.Quasithin.F112W CFSG.Quasithin.D4Hex CFSG.LargeExtraspecial.S63
 
 variable {G : Type} [Group G] [Finite G] {K1 L2 S Zs : Subgroup G}
-
-omit [Finite G] in
-theorem conj_mem_pCoreOf' {H : Subgroup G} {g : G} (hg : g ∈ H) {q : G}
-    (hq : q ∈ pCoreOf 2 H) : g * q * g⁻¹ ∈ pCoreOf 2 H := by
-  obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp hq
-  refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * k * (⟨g, hg⟩ : H)⁻¹, ?_, ?_⟩
-  · exact (CFSG.LieType.BorelTits.pCore_normal (r := 2) (G := H)).conj_mem k hk _
-  · simp
 
 theorem exists_l2B_iso
     (hF : D4NFacts) (hset : R1SettingLegacyBare K1 L2 S Zs) (hR : Hyp111R K1 L2 S) (hSK : S ≤ K1)
@@ -48,7 +41,7 @@ theorem exists_l2B_iso
     intro x hx q hq
     have h1 := pCoreOf_L2B hset hR hSK
     rw [← h1] at hq ⊢
-    exact conj_mem_pCoreOf' hx hq
+    exact H13.Ch4.NSB.conj_mem_pCoreOf_nsb324a hx hq
   have heS' : ∀ k ∈ K1, k ∈ S ↔ ebar e k ∈ d4U := fun k hk => by
     rw [ebar_of_mem e hk]; exact heS ⟨k, hk⟩
   have heV' : ∀ k ∈ K1, k ∈ conjClosure Zs L2 ↔ ebar e k ∈ d4V := fun k hk => by
@@ -291,7 +284,7 @@ theorem exists_l2B_iso
       (F112J2.bigB_le_centralizer_Z hset hR hmem) z hzZ
     apply conj_ne_of_cube hV4 hV2 hs'V' hs'3 hw'V hs'w' hzV hz1
     calc s' * z * s'⁻¹ = s' * (u * z * u⁻¹) * s'⁻¹ := by
-          rw [commute_of_sq hV2 huV hzV]; group
+          rw [comm_of_sq hV2 huV hzV]; group
       _ = (s' * u) * z * (s' * u)⁻¹ := by group
       _ = z := by rw [← hcent]; group
   let eB : ↥(bigB K1 L2 S) →* D :=

@@ -13,11 +13,6 @@ section Fix
 
 variable {Y : Type} [Group Y] [Finite Y] {L : Subgroup Y} {z : Y}
 
-theorem commute_of_ne_isComponent {A B : Subgroup Y} (hA : IsComponent A) (hB : IsComponent B)
-    (hne : A ≠ B) {a b : Y} (ha : a ∈ A) (hb : b ∈ B) : a * b = b * a :=
-  (Subgroup.mem_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-    ((distinct_components_commute hA hB).resolve_left hne) ha) b hb).symm
-
 omit [Finite Y] in
 theorem not_forall_commute_of_isComponent {A : Subgroup Y} (hA : IsComponentOf A ⊤) :
     ¬ ∀ x ∈ A, ∀ a ∈ A, a * x = x * a := by
@@ -78,11 +73,11 @@ theorem IsClassicalMember3.conjSub_mem_pair (h : IsClassicalMember3 L z) {A : Su
   have hb' : z * (k * x * k⁻¹) * z⁻¹ ∈ conjSub z (conjSub k A) := conj_mem_conjSub hb
   have hw : z * x * z⁻¹ ∈ conjSub z A := conj_mem_conjSub hx
   have h1 : a * (k * x * k⁻¹) = (k * x * k⁻¹) * a :=
-    commute_of_ne_isComponent hAc hBc (fun e => hB1 e.symm) ha hb
+    LocalAnalysis.GLTheoremA.commute_of_comp_ne hAc hBc (fun e => hB1 e.symm) ha hb
   have h2 : a * (z * (k * x * k⁻¹) * z⁻¹) = (z * (k * x * k⁻¹) * z⁻¹) * a :=
-    commute_of_ne_isComponent hAc hB'c (fun e => hB'A e.symm) ha hb'
+    LocalAnalysis.GLTheoremA.commute_of_comp_ne hAc hB'c (fun e => hB'A e.symm) ha hb'
   have h3 : a * (z * x * z⁻¹) = (z * x * z⁻¹) * a :=
-    commute_of_ne_isComponent hAc hA'c (fun e => hne e.symm) ha hw
+    LocalAnalysis.GLTheoremA.commute_of_comp_ne hAc hA'c (fun e => hne e.symm) ha hw
   have key : a * (x * (z * x * z⁻¹)) = (x * (z * x * z⁻¹)) * a := by
     rw [hdecomp, ← mul_assoc, h1, mul_assoc, h2, ← mul_assoc]
   apply mul_right_cancel (b := z * x * z⁻¹)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E56P5
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,7 +22,7 @@ omit [Finite G] in
 open scoped Classical in
 theorem comm153_conj (n u v : G) : comm153 (n * u * n⁻¹) (n * v * n⁻¹) = comm153 u v := by
   have h : (⁅n * u * n⁻¹, n * v * n⁻¹⁆ = 1) ↔ (⁅u, v⁆ = 1) := by
-    rw [← conj_commutator, conj_eq_one_iff]
+    rw [← conj_comm_eq, conj_eq_one_iff]
   unfold comm153
   exact if_congr h rfl rfl
 

@@ -6,6 +6,7 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.GH74.GLS.C3.Layer1.Back91Setup
 public import CFSG.GH74.GLS.C3.Layer1.BackAuxSA
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -34,12 +35,6 @@ theorem isD8_of_card_eight_alt7 {X : Subgroup (alternatingGroup (Fin 7))} (hX : 
   exact ⟨(Subgroup.equivMapOfInjective X (alternatingGroup (Fin 7)).subtype
     (alternatingGroup (Fin 7)).subtype_injective).trans ((MulEquiv.subgroupCongr heq).trans d)⟩
 
-theorem factorization_twentyFiveTwenty : (2520 : ℕ).factorization 2 = 3 := by
-  have h : (2520 : ℕ) = 2 ^ 3 * 315 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  simp
-
 theorem factorization_two_card_of_equiv_A7 {G : Type} [Group G] [Finite G] {K : Subgroup G}
     (e : kBar K ≃* alternatingGroup (Fin 7)) : (Nat.card ↥K).factorization 2 = 3 := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥K)
@@ -53,7 +48,7 @@ theorem factorization_two_card_of_equiv_A7 {G : Type} [Group G] [Finite G] {K : 
     rw [h1]
     show Nat.card (kBar K) * _ = _
     rw [h2]
-  rw [h3, Nat.factorization_mul (by norm_num) hne, Finsupp.add_apply,
-    factorization_twentyFiveTwenty, Setup91.factorization_two_of_odd hodd]
+  rw [h3, Nat.factorization_mul (by norm_num) hne, add_apply,
+    factorization_two_2520, factorization_two_of_odd hodd]
 
 end CFSG.GH74.GLS.C3.Layer1.Bk

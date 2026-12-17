@@ -139,7 +139,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate27012 : Certificates.TitsAschbacherParrott.reeCheck = true := by
-  exact CertificateChecks.Batch27012.tits_parrott_check_1
-
 end Certificates

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.A7Rho
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,12 +47,6 @@ theorem swap23_mem_stab016 : (swap 2 3 : Perm (Fin 7)) ∈ stab016 := q48_le_sta
 theorem cyc016_pow_moves_vecTwo : ∀ i : Fin 3, i ≠ 0 →
     permAct7 (cyc016 ^ (i : ℕ)) vecTwo ≠ vecTwo := by
   decide +kernel
-
-theorem s3_sign_of_cube : ∀ x : Perm (Fin 3), x ^ 3 = 1 → sign x = 1 := by
-  decide
-
-theorem s3_sign_swap01 : sign (swap 0 1 : Perm (Fin 3)) = -1 := by
-  decide
 
 section Main
 
@@ -126,15 +122,15 @@ theorem A7NatConfig.exists_rho (T : Sylow 2 G) {L V K D : Subgroup G}
     fun w => q48_le_stab016 (hWq w w.2)) with hlam3
   have hlam3_apply : ∀ (w : G) (hw : w ∈ W), lam3 ⟨w, hw⟩ =
       res3 ⟨h.lamN ⟨w, hWN hw⟩, q48_le_stab016 (hWq w hw)⟩ := fun _ _ => rfl
-  have hd₀W : d₀ ∈ W := mem_sup_left hd₀
+  have hd₀W : d₀ ∈ W := Subgroup.mem_sup_left hd₀
   have hkill : ∀ w (hw : w ∈ W), w ∈ K → lam3 ⟨w, hw⟩ = 1 := fun w hw hwK =>
     h.res3_eq_one_of_mem eK hWN hWK hWq hWLT hC2LT hd₀W (hDK hd₀) hi₀ hd₀l hwK hw
   obtain ⟨ρ₂, hρ₂W, hρ₂K⟩ := exists_rho2 hWK lam3 hkill
   set ρ₁ : Y →* Perm (Fin 5) := (kAct eK).comp (inclusion hYK) with hρ₁def
   have hρ₁_apply : ∀ (y : G) (hy : y ∈ Y), ρ₁ ⟨y, hy⟩ = kAct eK ⟨y, hYK hy⟩ := fun _ _ => rfl
-  have hd₀Y : d₀ ∈ Y := mem_sup_left hd₀W
-  have ht₀Y : t₀ ∈ Y := mem_sup_left (mem_sup_right ht₀T)
-  have ht₂Y : t₂ ∈ Y := mem_sup_left (mem_sup_right ht₂T)
+  have hd₀Y : d₀ ∈ Y := Subgroup.mem_sup_left hd₀W
+  have ht₀Y : t₀ ∈ Y := Subgroup.mem_sup_left (Subgroup.mem_sup_right ht₀T)
+  have ht₂Y : t₂ ∈ Y := Subgroup.mem_sup_left (Subgroup.mem_sup_right ht₂T)
   have hρ₂d₀ : ∀ k, ρ₂ ⟨d₀, hd₀Y⟩ k ≠ k := by
     intro k
     rw [hρ₂W d₀ hd₀W, hlam3_apply, res3_apply]
@@ -142,35 +138,35 @@ theorem A7NatConfig.exists_rho (T : Sylow 2 G) {L V K D : Subgroup G}
     rw [h.lamN_eq _ hd₀l]
     exact r3fun_cyc016_pow i₀ hi₀ k
   have hρ₂t₀ : ρ₂ ⟨t₀, ht₀Y⟩ = swap 0 1 := by
-    rw [hρ₂W t₀ (mem_sup_right ht₀T), hlam3_apply]
+    rw [hρ₂W t₀ (Subgroup.mem_sup_right ht₀T), hlam3_apply]
     ext k
     rw [res3_apply]
     simp only
     rw [h.lamN_eq _ ht₀]
     exact congrArg Fin.val (r3fun_swap01 k)
   have hρ₂t₂ : ρ₂ ⟨t₂, ht₂Y⟩ = 1 := by
-    rw [hρ₂W t₂ (mem_sup_right ht₂T), hlam3_apply]
+    rw [hρ₂W t₂ (Subgroup.mem_sup_right ht₂T), hlam3_apply]
     ext k
     rw [res3_apply]
     simp only
     rw [h.lamN_eq _ ht₂]
     exact congrArg Fin.val (r3fun_swap23 k)
-  have hρ₁d : ∀ d (hd : d ∈ D), ρ₁ ⟨d, mem_sup_left (mem_sup_left hd)⟩ = 1 := by
+  have hρ₁d : ∀ d (hd : d ∈ D), ρ₁ ⟨d, Subgroup.mem_sup_left (Subgroup.mem_sup_left hd)⟩ = 1 := by
     intro d hd
     obtain ⟨hdN, hd1⟩ := (mem_kerK eK).1 (hDK hd)
     exact hd1
-  have hρ₁k : ∀ k (hk : k ∈ K), ρ₁ ⟨k, mem_sup_right hk⟩ = kBar eK ⟨k, hk⟩ := fun k hk =>
+  have hρ₁k : ∀ k (hk : k ∈ K), ρ₁ ⟨k, Subgroup.mem_sup_right hk⟩ = kBar eK ⟨k, hk⟩ := fun k hk =>
     kAct_of_mem eK hk
-  have hρ₂k : ∀ k (hk : k ∈ K), ρ₂ ⟨k, mem_sup_right hk⟩ = 1 := hρ₂K
+  have hρ₂k : ∀ k (hk : k ∈ K), ρ₂ ⟨k, Subgroup.mem_sup_right hk⟩ = 1 := hρ₂K
   have hker2 : ∀ y (hy : y ∈ Y), ρ₁ ⟨y, hy⟩ = 1 → ρ₂ ⟨y, hy⟩ = 1 → ∃ n, y ^ 2 ^ n = 1 := by
     intro y hy h1 h2
     have hy' : y ∈ ((W ⊔ K : Subgroup G) : Set G) := hy
     rw [coe_mul_of_left_le_normalizer_right W K hWK] at hy'
     obtain ⟨s, hs, k, hk, rfl⟩ := hy'
-    have hsY : s ∈ Y := mem_sup_left hs
+    have hsY : s ∈ Y := Subgroup.mem_sup_left hs
     have h3 : ρ₂ ⟨s, hsY⟩ = 1 := by
       have := h2
-      rw [show (⟨s * k, hy⟩ : Y) = ⟨s, hsY⟩ * ⟨k, mem_sup_right hk⟩ from rfl, map_mul,
+      rw [show (⟨s * k, hy⟩ : Y) = ⟨s, hsY⟩ * ⟨k, Subgroup.mem_sup_right hk⟩ from rfl, map_mul,
         hρ₂k k hk, mul_one] at this
       exact this
     rw [hρ₂W s hs, hlam3_apply] at h3
@@ -192,8 +188,8 @@ theorem A7NatConfig.exists_rho (T : Sylow 2 G) {L V K D : Subgroup G}
     obtain ⟨k'', hk'', h6⟩ := exists_pow_eq_mul_pow (N := K) hk' hsN (4 * 2 ^ a)
     have h7 : (s * k) ^ (4 * 2 ^ a) = k'' := by
       rw [show s * k = s * k * s⁻¹ * s by group, h6, pow_mul, ha', mul_one]
-    have h8 : ρ₁ ⟨k'', mem_sup_right hk''⟩ = 1 := by
-      have : (⟨k'', mem_sup_right hk''⟩ : Y) = ⟨s * k, hy⟩ ^ (4 * 2 ^ a) :=
+    have h8 : ρ₁ ⟨k'', Subgroup.mem_sup_right hk''⟩ = 1 := by
+      have : (⟨k'', Subgroup.mem_sup_right hk''⟩ : Y) = ⟨s * k, hy⟩ ^ (4 * 2 ^ a) :=
         Subtype.ext (by rw [SubgroupClass.coe_pow]; exact h7.symm)
       rw [this, map_pow, h1, one_pow]
     rw [hρ₁k k'' hk''] at h8
@@ -274,7 +270,7 @@ theorem A7NatConfig.exists_rho (T : Sylow 2 G) {L V K D : Subgroup G}
       constructor
       intro n hn g
       rw [hN₁, mem_subgroupOf] at hn ⊢
-      exact conj_mem_centralizer_of_mem_normalizer (hYU (mem_sup_right g.2)) hn
+      exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hYU (Subgroup.mem_sup_right g.2)) hn
     have hsimple : IsSimpleGroup (alternatingGroup (Fin 5)) :=
       alternatingGroup.isSimpleGroup (by simp)
     have hmapn : (N₁.map (kHom eK)).Normal := hN₁n.map _ (kHom_surjective eK)
@@ -329,13 +325,13 @@ theorem A7NatConfig.exists_rho (T : Sylow 2 G) {L V K D : Subgroup G}
         rfl
     obtain ⟨k, hk⟩ := kHom_surjective eK ⟨σ' * (β ^ ε)⁻¹, mem_alternatingGroup.2 hε⟩
     have hkbar : kBar eK k = σ' * (β ^ ε)⁻¹ := congrArg Subtype.val hk
-    refine ⟨⟨k, mem_sup_right k.2⟩ * ⟨d₀, hd₀Y⟩ ^ (m : ℕ) * ⟨t₂, ht₂Y⟩ ^ ε *
+    refine ⟨⟨k, Subgroup.mem_sup_right k.2⟩ * ⟨d₀, hd₀Y⟩ ^ (m : ℕ) * ⟨t₂, ht₂Y⟩ ^ ε *
       ⟨t₀, ht₀Y⟩ ^ (δ : ℕ), ?_⟩
     rw [map_mul, map_mul, map_mul, map_pow, map_pow, map_pow, MonoidHom.prod_apply,
       MonoidHom.prod_apply, MonoidHom.prod_apply, MonoidHom.prod_apply]
     refine Prod.ext ?_ ?_
     · simp only [Prod.fst_mul, Prod.pow_fst]
-      rw [show (⟨(k : G), mem_sup_right k.2⟩ : Y) = ⟨(k : G), mem_sup_right k.2⟩ from rfl,
+      rw [show (⟨(k : G), Subgroup.mem_sup_right k.2⟩ : Y) = ⟨(k : G), Subgroup.mem_sup_right k.2⟩ from rfl,
         hρ₁k _ k.2, show (⟨(k : G), k.2⟩ : K) = k from rfl, hkbar,
         hρ₁d d₀ hd₀, one_pow, mul_one, ← hβ, ← hα₀, hσ']
       group
@@ -354,7 +350,7 @@ theorem A7NatConfig.exists_rho (T : Sylow 2 G) {L V K D : Subgroup G}
         refine kAct_eq_one_of_comm eK (hYK hy) fun k hk => hKCU _ ?_ ?_
         · exact mul_mem ((mem_normalizer_iff.1 (hYK hy) k).1 hk) (inv_mem hk)
         · have h2 : k * y⁻¹ * k⁻¹ ∈ centralizer (U : Set G) :=
-            conj_mem_centralizer_of_mem_normalizer (hYU (mem_sup_right hk)) (inv_mem hyC)
+            EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hYU (Subgroup.mem_sup_right hk)) (inv_mem hyC)
           have h3 := mul_mem hyC h2
           rwa [show y * (k * y⁻¹ * k⁻¹) = y * k * y⁻¹ * k⁻¹ by group] at h3
       refine ⟨h1, ?_⟩
@@ -370,7 +366,7 @@ theorem A7NatConfig.exists_rho (T : Sylow 2 G) {L V K D : Subgroup G}
           refine ⟨⁅y, d₀⁆, hcY, ?_, ?_, ?_⟩
           · rw [commutatorElement_def]
             have h2 : d₀ * y⁻¹ * d₀⁻¹ ∈ centralizer (U : Set G) :=
-              conj_mem_centralizer_of_mem_normalizer (hYU hd₀Y) (inv_mem hyC)
+              EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hYU hd₀Y) (inv_mem hyC)
             have h3 := mul_mem hyC h2
             rwa [show y * (d₀ * y⁻¹ * d₀⁻¹) = y * d₀ * y⁻¹ * d₀⁻¹ by group] at h3
           · rw [show (⟨⁅y, d₀⁆, hcY⟩ : Y) = ⁅(⟨y, hy⟩ : Y), ⟨d₀, hd₀Y⟩⁆ from rfl,
@@ -420,15 +416,15 @@ theorem A7NatConfig.exists_rho (T : Sylow 2 G) {L V K D : Subgroup G}
       rw [MonoidHom.prod_apply] at hyρ
       rw [← hyρ, mem_prod]
       refine ⟨?_, ?_⟩
-      · rw [show (⟨y, hy⟩ : Y) = ⟨y, mem_sup_right hyK⟩ from rfl, hρ₁k y hyK]
+      · rw [show (⟨y, hy⟩ : Y) = ⟨y, Subgroup.mem_sup_right hyK⟩ from rfl, hρ₁k y hyK]
         exact kBar_mem eK _
-      · rw [show (⟨y, hy⟩ : Y) = ⟨y, mem_sup_right hyK⟩ from rfl, hρ₂k y hyK]
+      · rw [show (⟨y, hy⟩ : Y) = ⟨y, Subgroup.mem_sup_right hyK⟩ from rfl, hρ₂k y hyK]
         exact one_mem _
     · intro hab
       have hα : α ∈ alternatingGroup (Fin 5) := (mem_prod.1 hab).1
       have hβ : β = 1 := by simpa using (mem_prod.1 hab).2
       obtain ⟨k, hk⟩ := kHom_surjective eK ⟨α, hα⟩
-      refine ⟨⟨k, mem_sup_right k.2⟩, mem_subgroupOf.2 k.2, ?_⟩
+      refine ⟨⟨k, Subgroup.mem_sup_right k.2⟩, mem_subgroupOf.2 k.2, ?_⟩
       rw [MonoidHom.prod_apply, hρ₁k _ k.2, hρ₂k _ k.2, hβ]
       exact Prod.ext (congrArg Subtype.val hk) rfl
   ·
@@ -439,18 +435,18 @@ theorem A7NatConfig.exists_rho (T : Sylow 2 G) {L V K D : Subgroup G}
       rw [MonoidHom.prod_apply] at hyρ
       rw [← hyρ, mem_prod]
       refine ⟨?_, ?_⟩
-      · rw [show (⟨y, hy⟩ : Y) = ⟨y, mem_sup_left (mem_sup_left hyD)⟩ from rfl, hρ₁d y hyD]
+      · rw [show (⟨y, hy⟩ : Y) = ⟨y, Subgroup.mem_sup_left (Subgroup.mem_sup_left hyD)⟩ from rfl, hρ₁d y hyD]
         exact one_mem _
-      · rw [show (⟨y, hy⟩ : Y) = ⟨y, mem_sup_left (mem_sup_left hyD)⟩ from rfl,
-          hρ₂W y (mem_sup_left hyD), hlam3_apply, mem_alternatingGroup]
+      · rw [show (⟨y, hy⟩ : Y) = ⟨y, Subgroup.mem_sup_left (Subgroup.mem_sup_left hyD)⟩ from rfl,
+          hρ₂W y (Subgroup.mem_sup_left hyD), hlam3_apply, mem_alternatingGroup]
         obtain ⟨σ, hσ, hyσ⟩ := hDc y hyD
         obtain ⟨n, hn⟩ := mem_zpowers_iff.1 hσ
-        apply s3_sign_of_cube
+        apply sign_eq_one_of_pow_three
         rw [← map_pow]
-        have h3 : (⟨h.lamN ⟨y, hWN (mem_sup_left hyD)⟩,
-            q48_le_stab016 (hWq y (mem_sup_left hyD))⟩ : stab016) ^ 3 = 1 := by
+        have h3 : (⟨h.lamN ⟨y, hWN (Subgroup.mem_sup_left hyD)⟩,
+            q48_le_stab016 (hWq y (Subgroup.mem_sup_left hyD))⟩ : stab016) ^ 3 = 1 := by
           apply Subtype.ext
-          show h.lamN ⟨y, hWN (mem_sup_left hyD)⟩ ^ 3 = 1
+          show h.lamN ⟨y, hWN (Subgroup.mem_sup_left hyD)⟩ ^ 3 = 1
           rw [h.lamN_eq _ hyσ, ← hn, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul,
             zpow_natCast, cyc016_pow_three, one_zpow]
         rw [h3, map_one]

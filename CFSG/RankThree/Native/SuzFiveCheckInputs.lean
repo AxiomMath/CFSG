@@ -2,14 +2,10 @@ module
 
 public import CFSG.RankThree.Native.SuzFiveDefs
 public import CFSG.RankThree.Native.ChainCentralizer
-public import CFSG.Sporadic.SuzOddCore.SmallChainCheck
-public import CFSG.Sporadic.SuzOddCore.InvGraphCheck
 public import CFSG.Monster.B.Mathieu.SylowCore
 public import CFSG.Sporadic.SuzOddCore.RestrictDefs
 public meta import CFSG.RankThree.Native.SuzFiveDefs
 public meta import CFSG.RankThree.Native.ChainCentralizer
-public meta import CFSG.Sporadic.SuzOddCore.SmallChainCheck
-public meta import CFSG.Sporadic.SuzOddCore.InvGraphCheck
 public meta import CFSG.Monster.B.Mathieu.SylowCore
 public meta import CFSG.Sporadic.SuzOddCore.RestrictDefs
 public meta import CFSG.Certificates.NativeSchreierCard
@@ -17,6 +13,10 @@ public import CFSG.Certificates.NativeSchreierCard
 public import Mathlib.GroupTheory.Schreier
 public meta import Mathlib.GroupTheory.Schreier
 public import Std.Data.HashMap
+public import CFSG.Sporadic.SuzOddCore.InvGraphCheckInputs
+public meta import CFSG.Sporadic.SuzOddCore.InvGraphCheckInputs
+public import CFSG.Sporadic.SuzOddCore.SmallChainCheckInputs
+public meta import CFSG.Sporadic.SuzOddCore.SmallChainCheckInputs
 
 public section
 
@@ -109,3 +109,13 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.Monster.B.Fischer
     (suzFiveStage t init steps steps.length).size == 1782
 
 end CFSG.RankThree.Native
+
+end
+
+namespace CertificateChecks.KernelSpor.S8147
+open CFSG.RankThree.Native
+set_option maxRecDepth 400000
+
+public theorem keys_lt : ∀ p ∈ suzFiveKeys, p < 1782 := by decide
+
+end CertificateChecks.KernelSpor.S8147

@@ -2,13 +2,13 @@ module
 
 public import CFSG.Quasithin.SteinbergCCSylowCoreResidual
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCConjugate
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.Quasithin.SteinbergCC
 
 open Subgroup
-open CFSG.LocalAnalysis.GorensteinLyons (mem_conjugate_iff_conj_mem)
 open scoped commutatorElement
 
 variable {G : Type*} [Group G] [Finite G]
@@ -29,7 +29,7 @@ theorem perfect_two_extension_conjugate_escape {H M Y : Subgroup G} (hYH : Y ≤
   have hAK : A ≤ K := by
     have h1 : CFSG.conjugate A 1 = A := by
       ext z
-      rw [mem_conjugate_iff_conj_mem, one_mul, inv_one, mul_one]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, one_mul, inv_one, mul_one]
     exact h1 ▸ hconjK 1 (one_mem Y)
   have hYK : ∀ y ∈ Y, ∀ k ∈ K, y * k * y⁻¹ ∈ K := by
     intro y₀ hy₀ k hk
@@ -39,9 +39,9 @@ theorem perfect_two_extension_conjugate_escape {H M Y : Subgroup G} (hYH : Y ≤
       rw [Subgroup.map_iSup]
       refine iSup_le fun hy => ?_
       rintro _ ⟨z, hz, rfl⟩
-      rw [SetLike.mem_coe, mem_conjugate_iff_conj_mem] at hz
+      rw [SetLike.mem_coe, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hz
       refine hconjK (y * y₀⁻¹) (mul_mem hy (inv_mem hy₀)) ?_
-      rw [mem_conjugate_iff_conj_mem]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       change y * y₀⁻¹ * (y₀ * z * y₀⁻¹) * (y * y₀⁻¹)⁻¹ ∈ A
       rw [show y * y₀⁻¹ * (y₀ * z * y₀⁻¹) * (y * y₀⁻¹)⁻¹ = y * z * y⁻¹ by group]
       exact hz
@@ -51,14 +51,14 @@ theorem perfect_two_extension_conjugate_escape {H M Y : Subgroup G} (hYH : Y ≤
     refine mem_inf.mpr ⟨?_, ?_⟩
     · rw [commutatorElement_def]
       refine mul_mem (hconjK y⁻¹ (inv_mem hy) ?_) (inv_mem (hAK ha))
-      rw [mem_conjugate_iff_conj_mem, show y⁻¹ * (y * a * y⁻¹) * y⁻¹⁻¹ = a by group]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, show y⁻¹ * (y * a * y⁻¹) * y⁻¹⁻¹ = a by group]
       exact ha
     · rw [commutatorElement_def, mul_assoc y a, mul_assoc y]
       exact mul_mem hy ((mem_normalizer_iff.mp (hHN (hAH ha)) _).mp (inv_mem hy))
   let π := QuotientGroup.mk' (CFSG.pCore 2 Y)
   have hLn : ((K ⊓ Y).subgroupOf Y).Normal :=
     (normal_subgroupOf_iff_le_normalizer inf_le_right).mpr
-      (le_normalizer_of_conj_mem fun y hy z hz => mem_inf.mpr
+      (le_normalizer_of_forall_conj fun y hy z hz => mem_inf.mpr
         ⟨hYK y hy z (mem_inf.mp hz).1, mul_mem (mul_mem hy (mem_inf.mp hz).2) (inv_mem hy)⟩)
   have hπn : (((K ⊓ Y).subgroupOf Y).map π).Normal :=
     Subgroup.Normal.map hLn _ (QuotientGroup.mk'_surjective _)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Small
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,32 +12,7 @@ theorem nat_eq_four (n : ℕ) (h1 : n % 3 = 1) (h2 : n ∣ 8) (hle : n ≤ 8) (h
     n = 4 := by
   interval_cases n <;> omega
 
-theorem card_subtype_ne {α : Type*} [Finite α] (a : α) :
-    Nat.card {x : α // x ≠ a} = Nat.card α - 1 := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  have h := Fintype.card_subtype_compl (fun x : α => x = a)
-  rw [Fintype.card_subtype_eq] at h
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  exact h
-
 variable {N : Type*} [Group N]
-
-theorem exists_two_nonid {F : Subgroup N} (hFcard : Nat.card F = 4) :
-    ∃ f ∈ F, ∃ b ∈ F, f ≠ 1 ∧ b ≠ 1 ∧ f ≠ b := by
-  classical
-  have hfin : Finite F := Nat.finite_of_card_ne_zero (by rw [hFcard]; norm_num)
-  have : Fintype F := Fintype.ofFinite F
-  have h4 : ((F : Set N).toFinset).card = 4 := by
-    rw [← hFcard, Nat.card_eq_fintype_card]
-    exact (Set.toFinset_card (F : Set N))
-  obtain ⟨f, hfF, hf1⟩ := Finset.exists_mem_ne (s := (F : Set N).toFinset) (by omega) 1
-  obtain ⟨b, hbF, hbs⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := ({1, f} : Finset N))
-    (t := (F : Set N).toFinset) (by
-      have := Finset.card_le_two (a := (1 : N)) (b := f)
-      omega)
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hbs
-  exact ⟨f, by simpa using hfF, b, by simpa using hbF, hf1, hbs.1, fun h => hbs.2 h.symm⟩
 
 theorem mem_klein_iff {F : Subgroup N} (hFcard : Nat.card F = 4) (hFexp : ∀ x ∈ F, x * x = 1)
     {f b : N} (hf : f ∈ F) (hb : b ∈ F) (hf1 : f ≠ 1) (hb1 : b ≠ 1) (hfb : f ≠ b) (x : N) :
@@ -162,7 +139,7 @@ theorem card_mulAut_le_six {F : Subgroup N} (hFcard : Nat.card F = 4) :
   classical
   have hfin : Finite F := Nat.finite_of_card_ne_zero (by rw [hFcard]; norm_num)
   have hQ : Nat.card {x : F // x ≠ 1} = 3 := by
-    rw [card_subtype_ne, hFcard]
+    rw [natCard_ne, hFcard]
   have hQfin : Finite {x : F // x ≠ 1} := inferInstance
   let g : MulAut F → Equiv.Perm {x : F // x ≠ 1} := fun ψ =>
     Equiv.Perm.subtypePerm (ψ.toEquiv : Equiv.Perm F) (fun x => by
@@ -222,7 +199,7 @@ theorem perm_four_of_klein [Finite N] (F : Subgroup N) [F.Normal] (hFcard : Nat.
     rw [Sylow.card_eq_multiplicity T, hN]
     have : (24 : ℕ).factorization 3 = 1 := by
       have h : (24 : ℕ) = 2 ^ 3 * 3 := by norm_num
-      rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Nat.Prime.factorization_self Nat.prime_three]
       simp
     rw [this]; norm_num

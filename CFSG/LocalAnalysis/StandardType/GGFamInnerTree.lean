@@ -7,7 +7,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacE
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDMain
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
-public import CFSG.ClassicalInvolution.Models.TwistedPairs
 public import CFSG.ClassicalInvolution.WeakCT.SU4SpinMinusBridge
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPReduction
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPTwoDChain

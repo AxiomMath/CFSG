@@ -127,7 +127,7 @@ theorem sylowGen_mem_subgroupOf
 theorem sq_eq_one_of_fixes_S
     (β : MulAut (lyC lySeed))
     (hβ : β ∈ pointwiseFixingAut ((lyS lySeed).subgroupOf (lyC lySeed))) : β ^ 2 = 1 := by
-  obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation (n := 11)
+  obtain ⟨σ, hσ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le (n := 11)
     (Or.inr (by norm_num)) (lyCoverEquiv.symm.trans ((quotAut β).trans lyCoverEquiv))
   have key : ∀ u : lyC lySeed, β u = u → imgC u = σ * imgC u * σ⁻¹ := by
     intro u hu

@@ -11,6 +11,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GH74.Uniqueness.Section174Frame
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.StronglyEmbedded.UniqueCosetBasic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,18 +35,14 @@ open CFSG.ClassicalInvolution.Asc77.T3
 theorem twin_mem_omegaNbr (hΩ : HypOmegaGen Ω) {K L : Subgroup G} (hK : K ∈ Ω)
     (hL : L ∈ Ω) (hLK : L ≠ K) {z : G} (hzK : IsUniqueInvolution K z)
     (hzL : IsUniqueInvolution L z) : L ∈ omegaNbr Ω K := by
-  obtain ⟨R, hR, hRL, -⟩ := exists_mem_RSet_ge hL (isPGroup_two_bot' (G := G)) bot_le
+  obtain ⟨R, hR, hRL, -⟩ := exists_mem_RSet_ge hL (isPGroup_two_bot (G := G)) bot_le
   exact ⟨hL, hLK, R, hR, hRL.1, hRL.1.trans (Sec6Gen.le_normalizer_of_twin hΩ hL hK hLK hzL hzK)⟩
-
-theorem isSylow2In_of_mem_RSet_of_le (hΩ : HypOmegaGen Ω)
-    {K R : Subgroup G} (hK : K ∈ Ω) (hR : R ∈ RSet Ω) (hRK : R ≤ K) : IsSylow2In R K :=
-  CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hR hRK
 
 theorem omegaNbr_symm (h62 : Sec6Gen.L6_2Gen) (hΩ : HypOmegaGen Ω) {K J : Subgroup G} (hK : K ∈ Ω)
     (hJ : J ∈ Ω)
     (h : J ∈ omegaNbr Ω K) : K ∈ omegaNbr Ω J := by
   obtain ⟨-, hJK, R, hR, hRJ, hRN⟩ := h
-  have hRs : IsSylow2In R J := isSylow2In_of_mem_RSet_of_le hΩ hJ hR hRJ
+  have hRs : IsSylow2In R J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ hR hRJ
   obtain ⟨zK, hzK⟩ := Sec6Gen.exists_uniqueInvolution hΩ hK
   obtain ⟨zJ, hzJ⟩ := Sec6Gen.exists_uniqueInvolution hΩ hJ
   have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hR
@@ -225,7 +222,7 @@ theorem piG_eq_of_le_sup (hΩ : HypOmegaGen Ω)
     rw [piG_of_mem_sup (Subgroup.mem_sup_left hx)]
     exact Subgroup.one_mem _
   have hXY : OCW W ≤ Y := fun x hx => by
-    refine hY x (OCW_le_normalizer W hx) ?_
+    refine hY x (Sec7.OCW_le_normalizer W hx) ?_
     rw [piG_of_mem_sup (Subgroup.mem_sup_right hx)]
     exact Subgroup.one_mem _
   have htY : t ∈ Y := (sup_le (sup_le hRY hWY) hXY) (hTR ht)
@@ -257,14 +254,14 @@ theorem conjSub_eq_of_conjSub_eq (hΩ : HypOmegaGen Ω) {J T : Subgroup G}
     (hJ : J ∈ Ω) (hT : T ∈ RSet Ω) (hTJ : T ≤ J) {s : G} (hs : conjSub s T = T) :
     conjSub s J = J :=
   Sec6Gen.eq_of_le_of_le hΩ (hΩ.conjInvariant s J hJ) hJ
-    (T3.isSylow2In_of_mem_RSet_of_le hΩ hJ hT hTJ).2.1
+    (Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ hT hTJ).2.1
     (by have := Sec6Gen.eight_le_of_mem_RSet hΩ hT; omega) (hs ▸ conjSub_mono hTJ) hTJ
 
 theorem mul_comm_of_mem_omegaNbr {K J : Subgroup G} {z t : G} (hΩ : HypOmegaGen Ω)
     (hz : IsUniqueInvolution K z) (hJ : J ∈ omegaNbr Ω K)
     (ht : IsUniqueInvolution J t) : z * t = t * z := by
   obtain ⟨hJΩ, -, T', hT', hT'J, hT'N⟩ := hJ
-  have hsyl := T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT' hT'J
+  have hsyl := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT' hT'J
   have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hT'
   have htT : t ∈ T' := T3.mem_of_isPGroup ht hT'J hsyl.2.1 (by omega)
   have hN : conjSub t K = K := mem_normalizer_iff_conjSub_eq.mp (hT'N htT)
@@ -289,7 +286,7 @@ theorem exists_orderFour_acting_by_sign (hΩ : HypOmegaGen Ω) {L : Subgroup G}
     (fun q hq => mem_normalizer_iff_conjSub_eq.mpr (hPN q hq))
   have h8 : 8 ≤ Nat.card R := Sec6Gen.eight_le_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hL hRL)
   have hbR : b ∈ R := T3.mem_of_isPGroup hb hRL.1 hRL.2.1 (by omega)
-  have hb' : IsUniqueInvolution R b := uniqueInvolution_restrict hb hRL.1 hbR
+  have hb' : IsUniqueInvolution R b := AscL62.isUniqueInvolution_of_le hb hRL.1 hbR
   have hRn : P ≤ Subgroup.normalizer (R : Set G) := fun q hq =>
     mem_normalizer_iff_conjSub_eq.mpr (hRfix q hq)
   have hPR : IsPGroup 2 ↥(P ⊔ R) := hP.to_sup_of_normal_right' hRL.2.1 hRn
@@ -341,3 +338,56 @@ end T8
 
 
 end CFSG.ClassicalInvolution.Q3.Q3CL
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3MT
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {W : Subgroup G}
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.Q3T6D.exists_zpowers_eq_inf_WGen (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω) {R : Subgroup G}
+    (hR : R ∈ DSet Ω W) : ∃ u : G, Subgroup.zpowers u = R ⊓ W := by
+  obtain ⟨K, hK, hRK⟩ := exists_isSylow2In_of_mem_RSet hR.1
+  have hcyc := (Q3CL.Thompson.inf_W_of_mem_D hΩ hW hR hK hRK).2.2.1
+  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥(R ⊓ W))
+  refine ⟨g, le_antisymm (Subgroup.zpowers_le.mpr g.2) fun x hx => ?_⟩
+  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨x, hx⟩)
+  exact ⟨k, congrArg Subtype.val hk⟩
+
+end CFSG.ClassicalInvolution.Q3.Q3MT
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinMu.Pf3
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Asc77
+open CFSG.ClassicalInvolution.Disconnected.AschTight
+open CFSG.ClassicalInvolution.Q3
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
+
+public theorem conjSub_rLayer (hΩ : HypOmegaGen Ω) {x g : G} (hg : g ∈ Subgroup.centralizer ({x} : Set G)) :
+    conjSub g (rLayer Ω x) = rLayer Ω x := by
+  have h : ∀ g : G, g ∈ Subgroup.centralizer ({x} : Set G) → conjSub g (rLayer Ω x) ≤ rLayer Ω x := by
+    intro g hg
+    unfold rLayer
+    show Subgroup.map (MulAut.conj g).toMonoidHom _ ≤ _
+    rw [Subgroup.map_iSup]
+    refine iSup_le fun R => ?_
+    rw [Subgroup.map_iSup]
+    refine iSup_le fun hR => ?_
+    rw [Subgroup.map_iSup]
+    refine iSup_le fun hRx => ?_
+    have hR' : conjSub g R ∈ RSet Ω := Q3CL.Thompson.conjSub_mem_RSet hΩ hR g
+    have hC : conjSub g R ≤ Subgroup.centralizer ({x} : Set G) := by
+      have h1 := conjSub_mono (n := g) hRx
+      rwa [conjSub_eq_self_of_mem hg] at h1
+    exact le_iSup₂_of_le (conjSub g R) hR' (le_iSup_of_le hC le_rfl)
+  refine le_antisymm (h g hg) ?_
+  have hg' : g⁻¹ ∈ Subgroup.centralizer ({x} : Set G) := Subgroup.inv_mem _ hg
+  have h2 := conjSub_mono (n := g) (h g⁻¹ hg')
+  rwa [conjSub_conjSub_inv] at h2
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinMu.Pf3

@@ -52,7 +52,7 @@ theorem rm_bound (B : Subgroup (Equiv.Perm (Fin 64))) (hB : B ≤ hallRM) (hne :
     hm ⟨e, he⟩
   have hclosed : closed8K m = true := by
     refine (allN_iff _ _).2 fun e he => (allN_iff _ _).2 fun f hf => impB_of fun hef => ?_
-    obtain ⟨hme, hmf⟩ := andB_eq_true hef
+    obtain ⟨hme, hmf⟩ := KS.Mat3.andB_true3 hef
     have hx : Nat.xor e f < 8 := Nat.xor_lt_two_pow (n := 3) he hf
     rw [hm' _ hx]
     have h := B.mul_mem ((hm' e he).1 hme) ((hm' f hf).1 hmf)
@@ -69,7 +69,7 @@ theorem rm_bound (B : Subgroup (Equiv.Perm (Fin 64))) (hB : B ≤ hallRM) (hne :
       rw [h1] at he
       have h8 : ∀ e : Fin 8, inM 1 e.val = true → e = 0 := by decide
       rw [Subgroup.mem_bot, h8 e he, rm_zero]
-  have hchk := impB_eq_true ((allN_iff _ _).1 ch840001le32 m (maskOf_lt p 8))
+  have hchk := PH.impB_true ((allN_iff _ _).1 ch840001le32 m (maskOf_lt p 8))
     (andB_of hclosed hm1)
   have hcardB : Nat.card B = cntK (inM m) 8 := by
     have himg : (B : Set (Equiv.Perm (Fin 64))) = hallRMPerm '' {e | inM m e.val = true} := by
@@ -95,7 +95,7 @@ theorem rm_bound (B : Subgroup (Equiv.Perm (Fin 64))) (hB : B ≤ hallRM) (hne :
       exact Nat.beq_refl _
     · intro hv b hb
       obtain ⟨e, rfl⟩ := (mem_rm_iff b).1 (hB hb)
-      have h := impB_eq_true ((allN_iff _ _).1 hv e.val e.2) ((hm e).2 hb)
+      have h := PH.impB_true ((allN_iff _ _).1 hv e.val e.2) ((hm e).2 hb)
       exact Fin.ext ((rm_val e v).trans (Nat.eq_of_beq_eq_true h))
   rw [hcardB, hcardF]
   exact Nat.le_of_ble_eq_true hchk

@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.S5Ext.Glue
 public import Certificates.Kernel.S5Ext.Checks
 public import CFSG.Certificates.Kernel.S5Ext.Bridge
+import CFSG.Init.Prelude
 
 set_option maxRecDepth 100000
 
@@ -123,24 +124,13 @@ theorem rows_all : ∀ g c, g < 128 → c < 128 → ∀ f : Nat → Nat, HasKey 
   · exact rows_sound ch271071_rows2 g c h.1 (by omega) hc
   · exact rows_sound ch271071_rows3 g c h (by omega) hc
 
-theorem isAutN_comp {f g : Nat → Nat} (hf : IsAutN f) (hg : IsAutN g) :
-    IsAutN (fun x => f (g x)) := by
-  refine ⟨fun x hx => hf.1 _ (hg.1 x hx), fun x y hx hy => ?_, fun x y hx hy h => ?_⟩
-  · change f (g (pm x y)) = pm (f (g x)) (f (g y))
-    rw [hg.2.1 x y hx hy, hf.2.1 _ _ (hg.1 x hx) (hg.1 y hy)]
-  · exact hg.2.2 x y hx hy (hf.2.2 _ _ (hg.1 x hx) (hg.1 y hy) h)
-
 theorem isAutN_id : IsAutN id :=
   ⟨fun _ _hx => _hx, fun _x _y _hx _hy => rfl, fun _ _ _ _ h => h⟩
 
-theorem lM_lt (MP g c : Nat) : lM MP g c < 128 := Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
-
-theorem lCI_lt (CIL t : Nat) : lCI CIL t < 128 := Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
-
 theorem lmul_tab' {g c : Nat} (hg : g < 128) (hc : c < 128) (x : Fin 32) :
     toF (lT (lE ELP (lM MP g c))) x = toF (lT (lE ELP g)) (toF (lT (lE ELP c)) x) := by
-  have hgc := el_all _ (lM_lt MP g c)
-  have hcomp := isAutN_comp (el_all g hg).1 (el_all c hc).1
+  have hgc := el_all _ (CFSG.KD.S5Ext.lM_lt MP g c)
+  have hcomp := CFSG.KD.S5Ext.isAutN_comp (el_all g hg).1 (el_all c hc).1
   have he := toF_eq_of_key hgc.1 hcomp hgc.2 (rows_all g c hg hc _ (el_all c hc).2)
   rw [he]
   apply Fin.ext
@@ -152,7 +142,7 @@ theorem invs_all : l20 KEYL LIDE = IDK ∧
 
 theorem lide_lt' : LIDE < 128 := by
   rw [← (invs_all.2 0 (by decide)).1]
-  exact lM_lt _ _ _
+  exact CFSG.KD.S5Ext.lM_lt _ _ _
 
 theorem idk_key : HasKey id IDK := by
   unfold HasKey IDK
@@ -192,12 +182,8 @@ def WitC (k : Nat) : Prop :=
     (∀ Q : Nat → Prop, (∀ α, tb (lC CATP k) α = true → ∀ t ∈ ts, Q (lT (lE ELP α) t)) →
       (∀ x y, Q x → Q y → Q (pm x y)) → ∀ i, i < 32 → tb (lC CATP k) (lCI CIL i) = true → Q i)
 
-theorem by_chunk {P : Nat → Prop} (hc : ∀ i, i < 18 → ∀ k, 32 * i ≤ k → k < 32 * i + 32 → P k) :
-    ∀ k, k < 576 → P k :=
-  fun k hk => hc (k / 32) (by omega) k (by omega) (by omega)
-
 theorem recs_all : ∀ k, k < 576 → RecC k := by
-  apply by_chunk
+  apply CFSG.by_chunk
   intro i hi k h1 h2
   have hs := ch271071_sq
   interval_cases i
@@ -221,7 +207,7 @@ theorem recs_all : ∀ k, k < 576 → RecC k := by
   · exact recs_sound hs ch271071_r17 k h1 (by rw [(by decide +kernel : r17.length = 32)]; omega)
 
 theorem wits_all : ∀ k, k < 576 → WitC k := by
-  apply by_chunk
+  apply CFSG.by_chunk
   intro i hi k h1 h2
   interval_cases i
   · exact wits_sound ch271071_w0 k h1 (by rw [(by decide +kernel : w0.length = 32)]; omega)
@@ -311,7 +297,7 @@ noncomputable def s5kFacts : S5KFacts where
   ltab_inj g g' hg hg' h := ltab_inj' hg hg' h
   M_eq := by norm_num
   lmul := lM MP
-  lmul_lt g c _ _ := lM_lt MP g c
+  lmul_lt g c _ _ := CFSG.KD.S5Ext.lM_lt MP g c
   lmul_tab g c hg hc x := lmul_tab' hg hc x
   lide := LIDE
   lide_lt := lide_lt'
@@ -323,9 +309,9 @@ noncomputable def s5kFacts : S5KFacts where
     apply toF_injective (el_all g hg).1
     rw [← lmul_tab' hg hgi.2, hgi.1, lide_tab']
   lci i := lCI CIL i.val
-  lci_lt i := lCI_lt CIL i.val
+  lci_lt i := CFSG.KD.S5Ext.lCI_lt CIL i.val
   lci_tab i x := by
-    have ha := (el_all _ (lCI_lt CIL i.val)).1
+    have ha := (el_all _ (CFSG.KD.S5Ext.lCI_lt CIL i.val)).1
     apply Fin.ext
     rw [extraMulFin_val, extraMulFin_val, toF_val ha]
     exact ci_sound ch271071_ci i.val x.val i.isLt x.isLt

@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Tim81.Sec2.SzCor23
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SzThreeGen
 public import CFSG.RankThree.GF2n.Tim81.Sec2.InvolutionModule
 public import CFSG.RepresentationTheory.PerfectWeightStabilizerModule
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -73,7 +75,7 @@ theorem isSzNatural_of_commSub_le_fixedSub
     exact Submodule.finrank_mono hcomm_le
   have htop : fixedSub ρ (⊤ : Subgroup ↥(suzukiGroup a K)) = ⊥ := by
     obtain ⟨-, hirr⟩ :=
-      (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp
+      (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp
         (Fact.out : ρ.IsIrreducible)
     rcases hirr (fixedSub ρ ⊤) (fun g v hv => by
       rw [mem_fixedSub.mp hv g (Subgroup.mem_top g)]
@@ -147,10 +149,10 @@ theorem isSzNatural_of_commSub_le_fixedSub
   have h4u3l : 4 * u < 3 * l := by omega
   have hWcard : Nat.card W = 2 ^ l := by
     rw [hl]
-    exact natCard_eq_two_pow_finrank W
+    exact H.SL3Rep.natCard_eq_two_pow W
   have hcommcard : Nat.card (commSub ρ A) = 2 ^ u := by
     rw [hu]
-    exact natCard_eq_two_pow_finrank (commSub ρ A)
+    exact H.SL3Rep.natCard_eq_two_pow (commSub ρ A)
   have hcomm_lt : Nat.card (commSub ρ A) ^ 4 < Nat.card W ^ 3 := by
     rw [hcommcard, hWcard, ← pow_mul, ← pow_mul]
     exact Nat.pow_lt_pow_right (by norm_num) (by omega)

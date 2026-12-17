@@ -31,10 +31,10 @@ private theorem ronOdd_parabolic_desc {E : Type} [Group E] {Gp : Subgroup E}
   constructor
   · rintro ⟨y, ⟨s, hs, rfl⟩, hy⟩
     refine ⟨s, Subtype.ext hy, ?_⟩
-    exact (burnsideF4d_Y1_mem_rawStabilizer (K := m₁.field) (index := Fin 4) _
+    exact (ChF.burnsideF4c_mem_rawStabilizer (K := m₁.field) (index := Fin 4) _
       (s : GL (Fin 4) m₁.field)).1 hs
   · rintro ⟨s, hsx, hstab⟩
-    refine ⟨m₁.transport s, ⟨s, (burnsideF4d_Y1_mem_rawStabilizer (K := m₁.field) (index := Fin 4) _
+    refine ⟨m₁.transport s, ⟨s, (ChF.burnsideF4c_mem_rawStabilizer (K := m₁.field) (index := Fin 4) _
       (s : GL (Fin 4) m₁.field)).2 hstab, rfl⟩, ?_⟩
     rw [← hsx]
     rfl
@@ -74,7 +74,7 @@ theorem ronOdd_exists_flag {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
   classical
   obtain ⟨m₁, hm1, hm2⟩ := burnsideF4g_marking (c := .U4) hyp
   have hK₁ : Nat.card m₁.field = 4 := by simpa using m₁.field_card
-  have h₁ := unitaryFieldData_of_card hK₁
+  have h₁ := StandardType.QTwo.qTwoNGB_ufd hK₁
   have hB₁ : ((m₁.basis : Matrix (Fin 4) (Fin 4) m₁.field).map h₁.bar)ᵀ *
       (m₁.basis : Matrix (Fin 4) (Fin 4) m₁.field) = antiDiag4 m₁.field := by
     rw [← bar_fun_eq h₁]
@@ -83,7 +83,7 @@ theorem ronOdd_exists_flag {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     rw [← hm1, Subgroup.subgroupOf_map_subtype, inf_comm]
   have hP2 : (m₁.parabolic true).map Gp.subtype = Gp ⊓ M₂ := by
     rw [← hm2, Subgroup.subgroupOf_map_subtype, inf_comm]
-  refine ⟨m₁.field, inferInstance, inferInstance, hK₁, h₁.bar, bar_eq_sq h₁,
+  refine ⟨m₁.field, inferInstance, inferInstance, hK₁, h₁.bar, LocalAnalysis.ComponentInitial.UnitaryFourCover.bar_apply_two h₁,
     (m₁.identification.symm : ↥Gp ≃* StatedProj (StatedSU 4 2 m₁.field)),
     wPoint (m₁.basis : Matrix (Fin 4) (Fin 4) m₁.field),
     wPlane (m₁.basis : Matrix (Fin 4) (Fin 4) m₁.field), finrank_wPoint _, finrank_wPlane _,

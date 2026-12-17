@@ -258,11 +258,6 @@ theorem coreLocal_antitone_threshold {lower upper : ℕ} (hthreshold : lower ≤
   exact ⟨localGroup, htwoLocal,
     (aschCore_antitone_threshold prime (sylowGroup : Subgroup G) hthreshold).trans hcore⟩
 
-omit [Finite G] in
-theorem elementary_isPGroup (prime : ℕ) (elementary : Subgroup G)
-    (helementary : IsElemAbelian prime elementary) : IsPGroup prime elementary :=
-  CFSG.Open.IsElemAbelian.isPGroup helementary
-
 theorem exists_sylow_rank_at_least_three (prime : ℕ) (hprime : prime.Prime)
     (hrank : 3 ≤ pRank prime (⊤ : Subgroup G)) :
     ∃ sylowGroup : Sylow prime G, 3 ≤ pRank prime (sylowGroup : Subgroup G) := by
@@ -292,20 +287,6 @@ theorem not_isPGroup_of_simple_nonabelian [IsSimpleGroup G]
   let : IsCyclic G := inferInstance
   obtain ⟨first, second, hnoncommute⟩ := hnonabelian
   exact hnoncommute (mul_comm first second)
-
-theorem twoLocal_ne_top [IsSimpleGroup G]
-    (hnonabelian : ∃ first second : G, first * second ≠ second * first)
-    (localGroup : Subgroup G) (hlocal : IsTwoLocal localGroup) : localGroup ≠ ⊤ := by
-  intro htop
-  obtain ⟨twoGroup, hnontrivial, htwoGroup, hnormalizer⟩ := hlocal
-  have hnormal : twoGroup.Normal := Subgroup.normalizer_eq_top_iff.mp (hnormalizer.symm.trans htop)
-  rcases CFSG.eq_bot_or_eq_top_of_normal twoGroup hnormal with hbot | htwoTop
-  · exact hnontrivial hbot
-  · rw [htwoTop] at htwoGroup
-    have hwholeGroup : IsPGroup 2 G := htwoGroup.of_injective
-      (Subgroup.topEquiv (G := G)).symm.toMonoidHom
-      (Subgroup.topEquiv (G := G)).symm.injective
-    exact not_isPGroup_of_simple_nonabelian hnonabelian 2 Nat.prime_two hwholeGroup
 
 theorem selected_coreLocal_has_maximal_overgroup (hrank : evenRank G = 3)
     (hcoreLocal : rankThreeAschCoreLocal G 2) (prime : ℕ)
@@ -443,3 +424,168 @@ theorem selected_coreLocal_all_sylows_have_maximal_overgroup (hrank : evenRank G
     by omega, by omega⟩
 
 end CFSG.RankThreeCoreUniqueness.Helpers
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot {q : ℕ} (hq : q.Prime) {Q : Subgroup G}
+    (hQ : IsPGroup q Q) (hne : Q ≠ ⊥) : 1 ≤ CFSG.Open.pRank q Q := by
+  have : Fact q.Prime := ⟨hq⟩
+  have hdvd : q ∣ Nat.card Q :=
+    hQ.card_eq_or_dvd.resolve_left fun h => hne (Subgroup.card_eq_one.mp h)
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' q hdvd
+  have hx' : orderOf (x : G) = q := (Subgroup.orderOf_coe x).trans hx
+  unfold CFSG.Open.pRank
+  refine le_csSup (pRank_set_bddAbove q hq.one_lt Q)
+    ⟨Subgroup.zpowers (x : G), Subgroup.zpowers_le.mpr x.2, ⟨inferInstance, fun y hy => ?_⟩, ?_⟩
+  · obtain ⟨i, rfl⟩ := hy
+    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hx', pow_orderOf_eq_one,
+      one_zpow]
+  · rw [Nat.card_zpowers, hx', pow_one]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.EvenSporadicStandard.Solomon78
+open Subgroup
+open CFSG.Open
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.S9.basic_isElemAbelian_map_conj {p : ℕ} {E : Subgroup G} (h : IsElemAbelian p E) (g : G) :
+    IsElemAbelian p (E.map (MulAut.conj g).toMonoidHom) := CFSG.Open.IsElemAbelian.map h _
+
+end CFSG.EvenSporadicStandard.Solomon78
+
+namespace CFSG.LocalAnalysis.RankThreeUC
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.covfacts_gamma_one_le_pRank {p : ℕ} [Fact p.Prime] {Q : Subgroup G}
+    (hQ : IsPGroup p Q) (hne : Q ≠ ⊥) : 1 ≤ CFSG.Open.pRank p Q := by
+  have hdvd : p ∣ Nat.card Q :=
+    hQ.card_eq_or_dvd.resolve_left fun h => hne (Subgroup.card_eq_one.mp h)
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
+  have hx' : orderOf (x : G) = p := (Subgroup.orderOf_coe x).trans hx
+  unfold CFSG.Open.pRank
+  refine le_csSup (pRank_set_bddAbove p (Fact.out : p.Prime).one_lt Q)
+    ⟨Subgroup.zpowers (x : G), Subgroup.zpowers_le.mpr x.2, ⟨inferInstance, fun y hy => ?_⟩, ?_⟩
+  · obtain ⟨i, rfl⟩ := hy
+    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hx', pow_orderOf_eq_one,
+      one_zpow]
+  · rw [Nat.card_zpowers, hx', pow_one]
+
+end CFSG.LocalAnalysis.RankThreeUC
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+variable {G : Type} [Group G] [Finite G]
+
+public theorem one_le_pRank_three_of_dvd_card (N : Subgroup G) (hdvd : 3 ∣ Nat.card N) :
+    1 ≤ CFSG.Open.pRank 3 N := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 hdvd
+  have hx' : orderOf (x : G) = 3 := (Subgroup.orderOf_coe x).trans hx
+  unfold CFSG.Open.pRank
+  refine le_csSup (pRank_set_bddAbove 3 Nat.prime_three.one_lt N)
+    ⟨Subgroup.zpowers (x : G), Subgroup.zpowers_le.mpr x.2, ⟨inferInstance, fun y hy => ?_⟩, ?_⟩
+  · obtain ⟨i, rfl⟩ := hy
+    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hx', pow_orderOf_eq_one,
+      one_zpow]
+  · rw [Nat.card_zpowers, hx', pow_one]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem s16c1_rankThreeLocalRank_lt_three (hrank : CFSG.Open.evenRank G = 3)
+    (h3 : 3 ∈ CFSG.Open.rankThreeSigmaA G) {q : ℕ} (hq : q.Prime) (hq3 : 3 < q) :
+    CFSG.Open.rankThreeLocalRank q G < 3 := by
+  classical
+  by_contra hlt
+  push Not at hlt
+  have hupper := CFSG.RankThreeCoreUniqueness.Helpers.rankThreeLocalRank_le_evenRank
+    (G := G) q hq (by omega)
+  have hupper3 := CFSG.RankThreeCoreUniqueness.Helpers.rankThreeLocalRank_le_evenRank
+    (G := G) 3 Nat.prime_three (by norm_num)
+  have hq_eq : CFSG.Open.rankThreeLocalRank q G = 3 := by omega
+  obtain ⟨H, -, hHrank⟩ :=
+    CFSG.RankThreeCoreUniqueness.Helpers.rankThreeLocalRank_attained (G := G) q (by omega)
+  have hqdvd : q ∣ Nat.card G :=
+    CFSG.RankThreeCoreUniqueness.Helpers.prime_dvd_card_of_pRank_pos q H (by omega)
+  have hS3 : ({p : ℕ | p.Prime ∧ 3 < p ∧ p ∣ Nat.card G ∧
+      CFSG.Open.rankThreeLocalRank p G = 3}).Nonempty :=
+    ⟨q, hq, hq3, hqdvd, hq_eq⟩
+  dsimp only [CFSG.Open.rankThreeSigmaA] at h3
+  split_ifs at h3
+  · exact absurd h3.2.2.2 (by omega)
+  · exact absurd h3.2.1 (by norm_num)
+  · exact absurd h3.2.1 (by norm_num)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.QuasithinUnique.Lin2
+open CFSG.Open
+variable {G : Type*} [Group G]
+
+end CFSG.QuasithinUnique.Lin2
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Open
+open Subgroup
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+public theorem le_pRank_of_elemAbelian_card {p : ℕ} [Fact p.Prime] {P E : Subgroup G} {k : ℕ}
+    (hEP : E ≤ P) (hE : IsElemAbelian p E) (hc : Nat.card E = p ^ k) :
+    k ≤ CFSG.Open.pRank p P := CFSG.SectionRank.le_pRank (Fact.out : p.Prime).one_lt hEP hE hc
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.ComponentClassification.LiteratureLocal
+open CFSG.Open
+universe u
+variable {G : Type u} [Group G]
+
+public theorem isElemAbelian_subgroupOf {A : Subgroup G} (P : Subgroup G) (hA : IsElemAbelian 2 A) :
+    IsElemAbelian 2 (A.subgroupOf P) := CFSG.Open.IsElemAbelian.subgroupOf hA P
+
+end CFSG.ComponentClassification.LiteratureLocal
+
+namespace CFSG.Quasithin.F112RR
+open CFSG.Open
+
+public theorem isElemAbelian_subgroupOf {G : Type*} [Group G] {E H : Subgroup G}
+    (hE : IsElemAbelian 2 E) : IsElemAbelian 2 (E.subgroupOf H) :=
+  CFSG.Open.IsElemAbelian.subgroupOf hE H
+
+end CFSG.Quasithin.F112RR
+
+namespace CFSG.LocalAnalysis.AGL81I.Section3
+
+public theorem _root_.CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64Free.one_le_pRank_zpowers {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
+    {x : X} (hxp : x ^ p = 1) (hx1 : x ≠ 1) : 1 ≤ CFSG.Open.pRank p (Subgroup.zpowers x) := by
+  have : Fact p.Prime := ⟨hp⟩
+  have hEA : CFSG.Open.IsElemAbelian p (Subgroup.zpowers x) := by
+    refine ⟨⟨⟨fun a b => ?_⟩⟩, fun a ha => ?_⟩
+    · obtain ⟨m, hm⟩ := a.2
+      obtain ⟨n, hn⟩ := b.2
+      exact Subtype.ext (by rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hm, ← hn, ← zpow_add,
+        ← zpow_add, add_comm])
+    · obtain ⟨n, rfl⟩ := ha
+      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hxp, one_zpow]
+  have hcard : Nat.card (Subgroup.zpowers x) = p ^ 1 := by
+    rw [Nat.card_zpowers, pow_one]
+    exact orderOf_eq_prime hxp hx1
+  exact CFSG.SectionRank.le_pRank hp.one_lt le_rfl hEA hcard
+
+end CFSG.LocalAnalysis.AGL81I.Section3

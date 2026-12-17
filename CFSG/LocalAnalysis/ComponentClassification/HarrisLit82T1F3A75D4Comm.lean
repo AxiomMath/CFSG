@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3A75Inner
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -26,8 +28,8 @@ theorem mem_sup_centralizer_of_commutator {L M : Subgroup Q} (hMN : M ≤ normal
     obtain ⟨hyM, hyLZ⟩ := mem_inf.mp hy
     refine mem_inf.mpr ⟨mul_mem (mul_mem hk hyM) (inv_mem hk), ?_⟩
     have hle : L ⊔ Z ≤ (L ⊔ Z).comap (MulAut.conj k).toMonoidHom :=
-      sup_le (fun l hl => mem_sup_left ((mem_normalizer_iff.mp (hMN hk) l).mp hl))
-        (fun c hc => mem_sup_right (F3A75.conj_mem_centralizer (hMN hk) hc))
+      sup_le (fun l hl => Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hMN hk) l).mp hl))
+        (fun c hc => Subgroup.mem_sup_right (HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (hMN hk) hc))
     exact hle hyLZ
   obtain ⟨a₀, g₀, -, hqa⟩ := F3L221.sl23_commutator (F3A75.e_mk_pow_four e hs hsn)
   obtain ⟨a, ha⟩ := QuotientGroup.mk_surjective (e.symm a₀)
@@ -44,13 +46,13 @@ theorem mem_sup_centralizer_of_commutator {L M : Subgroup Q} (hMN : M ≤ normal
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       group
     rw [h2]
-    refine mul_mem (mem_sup_left (mem_inf.mpr ⟨(a * g * a⁻¹ * g⁻¹).2, ?_⟩))
-      (mem_sup_right ⟨_, h1, rfl⟩)
+    refine mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨(a * g * a⁻¹ * g⁻¹).2, ?_⟩))
+      (Subgroup.mem_sup_right ⟨_, h1, rfl⟩)
     exact hc a a.2 g g.2
   have hOodd : Odd (Nat.card ↥((pPrimeCore 2 ↥M).map M.subtype)) := by
     rw [Subgroup.card_map_of_injective M.subtype_injective]
-    exact odd_card_pPrimeCore_two ↥M
-  exact (mem_inf.mp (F3L221.mem_of_mem_sup_of_odd (F3A75.map_pPrimeCore_le_normalizer hNn) hOodd
+    exact OddStandard.ThmC.O2.A8.oc_odd_card ↥M
+  exact (mem_inf.mp (k631a_mem_of_mem_sup_odd (F3A75.map_pPrimeCore_le_normalizer hNn) hOodd
     hmem hsn)).2
 
 end F3D4

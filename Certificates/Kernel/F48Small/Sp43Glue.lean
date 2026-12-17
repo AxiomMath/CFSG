@@ -4,6 +4,7 @@ public import Certificates.Kernel.F48Small.Sp43
 public import Certificates.Kernel.F48Small.Sp43e
 public import CFSG.Certificates.Kernel.F48Small.PackSound
 import CFSG.Certificates.Kernel.DcKParse
+import CFSG.Init.Data.String.Bootstrap
 
 public section
 
@@ -12,14 +13,14 @@ namespace CertificateChecks.KernelF48S
 open CFSG.ASVolI CFSG.KC.F48S CFSG.KC.LQT.L
 
 theorem sp43P1W_eq : burnsideF48s_sp43P1W = wordsSp43 Sp43P1.chars := by
-  rw [burnsideF48s_sp43P1W, burnsideF48s_sp43Words, Sp43P1.eq, CFSG.KC.DcK.space_eq,
+  rw [burnsideF48s_sp43P1W, burnsideF48s_sp43Words, Sp43P1.eq, CFSG.space_eq,
     CFSG.KC.Str.splitOn_ofList, wordsSp43, CFSG.KC.DcK.splitGo_nil, List.map_map]
   congr 1
   funext l
   simp [burnsideF48s_sp43Word]
 
 theorem sp43P2W_eq : burnsideF48s_sp43P2W = wordsSp43 Sp43P2.chars := by
-  rw [burnsideF48s_sp43P2W, burnsideF48s_sp43Words, Sp43P2.eq, CFSG.KC.DcK.space_eq,
+  rw [burnsideF48s_sp43P2W, burnsideF48s_sp43Words, Sp43P2.eq, CFSG.space_eq,
     CFSG.KC.Str.splitOn_ofList, wordsSp43, CFSG.KC.DcK.splitGo_nil, List.map_map]
   congr 1
   funext l
@@ -57,14 +58,14 @@ theorem sp43_checkCand : burnsideF48s_sp43CheckCand () = true := by
   exact candSp43_ok
 
 theorem sp43eP1W_eq : burnsideF48s_sp43eP1W = wordsSp43e Sp43eP1.chars := by
-  rw [burnsideF48s_sp43eP1W, burnsideF48s_sp43eWords, Sp43eP1.eq, CFSG.KC.DcK.space_eq,
+  rw [burnsideF48s_sp43eP1W, burnsideF48s_sp43eWords, Sp43eP1.eq, CFSG.space_eq,
     CFSG.KC.Str.splitOn_ofList, wordsSp43e, CFSG.KC.DcK.splitGo_nil, List.map_map]
   congr 1
   funext l
   simp [burnsideF48s_sp43eWord]
 
 theorem sp43eP2W_eq : burnsideF48s_sp43eP2W = wordsSp43e Sp43eP2.chars := by
-  rw [burnsideF48s_sp43eP2W, burnsideF48s_sp43eWords, Sp43eP2.eq, CFSG.KC.DcK.space_eq,
+  rw [burnsideF48s_sp43eP2W, burnsideF48s_sp43eWords, Sp43eP2.eq, CFSG.space_eq,
     CFSG.KC.Str.splitOn_ofList, wordsSp43e, CFSG.KC.DcK.splitGo_nil, List.map_map]
   congr 1
   funext l

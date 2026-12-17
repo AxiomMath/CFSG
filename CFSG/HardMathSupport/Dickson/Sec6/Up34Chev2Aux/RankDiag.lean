@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Rank
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,12 +38,12 @@ theorem Up34Pumpup.exists_elemAbelian_aut_gt_nine {S : Type} [Group S] [Finite S
   rw [hEb9] at hPcard
   have hinj : Function.Injective I.subtype := Subtype.val_injective
   set P' : Subgroup S := P.map I.subtype with hP'def
-  have hP' : CFSG.Assembly.IsElemAbelian 3 P' := isElemAbelian_map_up34 I.subtype hinj hP
+  have hP' : CFSG.Assembly.IsElemAbelian 3 P' := LocalAnalysis.UniquenessCase.UC22.uc22p20d_isElemAbelian_map I.subtype hinj hP
   have hP'card : Nat.card P' = 9 := by
     rw [hP'def, Subgroup.card_map_of_injective hinj]
     exact hPcard
   set P'' : Subgroup (MulAut S) := P'.map (MulAut.conj : S →* MulAut S) with hP''def
-  have hP'' : CFSG.Assembly.IsElemAbelian 3 P'' := isElemAbelian_map_up34 _ hcinj hP'
+  have hP'' : CFSG.Assembly.IsElemAbelian 3 P'' := LocalAnalysis.UniquenessCase.UC22.uc22p20d_isElemAbelian_map _ hcinj hP'
   have hP''card : Nat.card P'' = 9 := by
     rw [hP''def, Subgroup.card_map_of_injective hcinj]
     exact hP'card
@@ -76,7 +78,7 @@ theorem Up34Pumpup.exists_elemAbelian_aut_gt_nine {S : Type} [Group S] [Finite S
         rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hic j]
     obtain ⟨hsimp, hnab⟩ := isSimpleGroup_of_isLThreeFour hI34
     have := hsimp
-    rw [up34_center_eq_bot_of_simple hnab, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hcen
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hcen
     have hi3 : i ^ 3 = 1 := hP.2 i hi
     have hi1 : i ≠ 1 := by
       intro h1

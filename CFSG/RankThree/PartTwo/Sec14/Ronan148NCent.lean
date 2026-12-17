@@ -13,6 +13,14 @@ import CFSG.RankThree.PartTwo.Sec14.Item148ProofNHJ
 import CFSG.RankThree.PartTwo.Sec4.Item462AltProofModels
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148MInd
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -84,9 +92,9 @@ theorem img148_le_of_hyperplane148 {LB : Subgroup G → Subgroup G} (hA : Late.I
   have hAJbar : Abar ≤ Subgroup.normalizer (J' : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
     img148_le_normalizer hAJ
   have hAZ : ∀ y ∈ Abar, y ∈ Subgroup.normalizer (Z : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
-    fun y hy => mem_normalizer_centralizer148 (hAJbar hy)
+    fun y hy => mem_normalizer_centralizer_of_mem (hAJbar hy)
   have hJZ : J' ≤ Subgroup.normalizer (Z : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
-    fun j hj => mem_normalizer_centralizer148 (Subgroup.le_normalizer hj)
+    fun j hj => mem_normalizer_centralizer_of_mem (Subgroup.le_normalizer hj)
   have hJZN : J' ⊔ Z ≤ Subgroup.normalizer (Z : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) :=
     sup_le hJZ Subgroup.le_normalizer
   have hdec : ∀ x ∈ Qbar, ∃ u ∈ J', ∃ v ∈ Z, u * v = x := by
@@ -185,7 +193,7 @@ theorem img148_le_of_hyperplane148 {LB : Subgroup G → Subgroup G} (hA : Late.I
         rw [← hmeq]
         rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff] at hm
         exact hm
-      have hB3 : IsPGroup 3 B := isPGroup_three_of_pow148 fun b hb => hA3 b (hB.1 hb)
+      have hB3 : IsPGroup 3 B := isPGroup_three_of_pow_three fun b hb => hA3 b (hB.1 hb)
       have hlift : ∀ c ∈ C, ∃ (x : G) (hx : x ∈ Y ⊔ A), x ∈ J ∧
           x ∈ Subgroup.centralizer (B : Set G) ∧ QuotientGroup.mk' (ker148 A Y) ⟨x, hx⟩ = c :=
         fun c hc => exists_lift_centralizer148 hAY hJY hB.1 (hB.1.trans hAJ) hB3 hc.1 (hCB c hc)
@@ -212,7 +220,7 @@ theorem img148_le_of_hyperplane148 {LB : Subgroup G → Subgroup G} (hA : Late.I
         have h1 : QuotientGroup.mk' (ker148 A Y) ⟨w, hwM⟩ ∈
             img148 A Y (J ⊓ Subgroup.centralizer (B : Set G)) :=
           mem_img148_iff.mpr ⟨w, hwM, ⟨hwJ, hwB⟩, rfl⟩
-        exact mem_normalizer_inf148
+        exact mem_normalizer_inf_of_mem
           (img148_le_normalizer (inf_le_left.trans Subgroup.le_normalizer) h1)
           (img148_le_normalizer (inf_le_right.trans (le_normalizer_pPrimeCoreOf 3 _)) h1)
       set U := J' ⊓ (Qbar ⊔ Z) with hU
@@ -243,7 +251,7 @@ theorem img148_le_of_hyperplane148 {LB : Subgroup G → Subgroup G} (hA : Late.I
           exact J'.mul_mem (J'.mul_mem (J'.mul_mem hu.1 hc.1) (J'.inv_mem hu.1)) (J'.inv_mem hc.1)
         · obtain ⟨x, hx, z, hz, rfl⟩ := hUdec u hu
           have hzc : z * c = c * z := (Subgroup.mem_centralizer_iff.mp hz c hc.1).symm
-          rw [commutatorElement_mul_left_of_commute148 hzc]
+          rw [commutatorElement_mul_left_of_commute hzc]
           exact h3c x hx c hc
       have hQ3 : ¬ 3 ∣ Nat.card Q := (isPiSubgroup_piCompl_iff Nat.prime_three Q).mp hQ.1.1.2.1
       have hQbar3 : Nat.Coprime 3 (Nat.card Qbar) :=
@@ -289,11 +297,11 @@ theorem img148_le_of_hyperplane148 {LB : Subgroup G → Subgroup G} (hA : Late.I
           ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h1)
       have hUNn : U ≤ Subgroup.normalizer (N : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := hUC.trans hCN
       have hW3 : Nat.Coprime 3 (Nat.card ↥(N ⊔ U)) :=
-        Nat.Coprime.coprime_dvd_right (Main148.card_sup_dvd_of_le_normalizer148 N U hUNn)
+        Nat.Coprime.coprime_dvd_right (card_sup_dvd_mul_of_le_normalizer N U hUNn)
           (Nat.Coprime.mul_right hNbar3 hUcard)
       have hWC : N ⊔ U ≤ C := sup_le hNC hUC
       have hCW : C ≤ Subgroup.normalizer ((N ⊔ U : Subgroup _) : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
-        refine le_normalizer_of_forall148 fun c hc w hw => ?_
+        refine le_normalizer_of_forall_conj fun c hc w hw => ?_
         have hw' : w ∈ ((N ⊔ U : Subgroup _) : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := hw
         rw [Subgroup.coe_mul_of_right_le_normalizer_left N U hUNn] at hw'
         obtain ⟨n, hn, u, hu, rfl⟩ := hw'
@@ -336,7 +344,7 @@ theorem img148_le_of_hyperplane148 {LB : Subgroup G → Subgroup G} (hA : Late.I
         intro b hb
         have h1 : alpha148 A Y b (hB.1 hb) ∈ img148 A Y B :=
           mem_img148_iff.mpr ⟨b, _, hb, rfl⟩
-        exact mem_normalizer_inf148 (hBJ b hb)
+        exact mem_normalizer_inf_of_mem (hBJ b hb)
           (img148_le_normalizer (hBB.trans (le_normalizer_pPrimeCoreOf 3 _)) h1)
       have h3l : ∀ u ∈ U, ∀ (a : G) (ha : a ∈ A), ⁅u, alpha148 A Y a ha⁆ ∈ N := by
         intro u hu a ha
@@ -379,7 +387,7 @@ theorem img148_le_of_hyperplane148 {LB : Subgroup G → Subgroup G} (hA : Late.I
         have hvz := hcommZ v hv a ha
         have hsplit : u * ⁅v, alpha148 A Y a ha⁆ = ⁅v, alpha148 A Y a ha⁆ * u :=
           Subgroup.mem_centralizer_iff.mp hvz u hu
-        rw [commutatorElement_mul_split148 hsplit]
+        rw [commutatorElement_mul_left_of_comm hsplit]
         exact (N ⊔ Z).mul_mem (Subgroup.mem_sup_right hvz) (Subgroup.mem_sup_left (h3l u huU a ha))
       have h3n : U ≤ N := by
         intro u hu
@@ -402,7 +410,7 @@ theorem img148_le_of_hyperplane148 {LB : Subgroup G → Subgroup G} (hA : Late.I
         exact hn
       have hAP : A ≤ Subgroup.normalizer
           ((O ⊓ Ronan148M.centPre148 A Y J : Subgroup G) : Set G) := fun a ha =>
-        mem_normalizer_inf148 ((hAC.trans (le_normalizer_pPrimeCoreOf 3 _)) ha)
+        mem_normalizer_inf_of_mem ((hAC.trans (le_normalizer_pPrimeCoreOf 3 _)) ha)
           (Ronan148M.le_normalizer_centPre148 hAY hAJ ha)
       have hPQ : O ⊓ Ronan148M.centPre148 A Y J ∈ scriptQ A LB :=
         mem_scriptQ_of_le (pPrimeCoreOf_centralizer_mem_scriptQ hA hB) inf_le_left hAP
@@ -437,7 +445,7 @@ theorem img148_le_of_hyperplane148 {LB : Subgroup G → Subgroup G} (hA : Late.I
       have hsplit : u * ⁅QuotientGroup.mk' (ker148 A Y) ⟨o, hoM⟩, alpha148 A Y a ha⁆ =
           ⁅QuotientGroup.mk' (ker148 A Y) ⟨o, hoM⟩, alpha148 A Y a ha⁆ * u :=
         Subgroup.mem_centralizer_iff.mp hvz u hu
-      rw [commutatorElement_mul_split148 hsplit]
+      rw [commutatorElement_mul_left_of_comm hsplit]
       have huJ : ⁅u, alpha148 A Y a ha⁆ ∈ J' := by
         have hN' := hAJbar (alpha148_mem_img148 ha)
         rw [commutatorElement_def]
@@ -459,7 +467,7 @@ theorem img148_le_of_hyperplane148 {LB : Subgroup G → Subgroup G} (hA : Late.I
       obtain ⟨u, hu, v, hv, rfl⟩ := hdec x hx
       have hvc : v * alpha148 A Y a₀ ha₀ ^ k = alpha148 A Y a₀ ha₀ ^ k * v :=
         (Subgroup.mem_centralizer_iff.mp hv _ (J'.pow_mem ha₀J k)).symm
-      rw [commutatorElement_mul_left_of_commute148 hvc]
+      rw [commutatorElement_mul_left_of_commute hvc]
       have h1 : ⁅u, alpha148 A Y a₀ ha₀ ^ k⁆ ∈ J' := by
         rw [commutatorElement_def]
         exact J'.mul_mem (J'.mul_mem (J'.mul_mem hu (J'.pow_mem ha₀J k)) (J'.inv_mem hu))
@@ -557,7 +565,7 @@ theorem isoLThreePi_of_isZ3PGLThreeAt148 {Γ : Type} [Group Γ] [Finite Γ] {J E
       Subtype.ext (show ((φ (Subgroup.inclusion le_sup_left j)).2 : ProjGenLinGroup (Fin 3) K) =
         1 from congrArg Subtype.val hj)
     have h1 : (φ (Subgroup.inclusion le_sup_left j)).1 = 1 :=
-      Item148PtRes2.eq_one_of_isPerfect
+      Sec19.SimsC198.U48Comp.perfect_hom_eq_one
         ((MonoidHom.fst _ _).comp (φ.toMonoidHom.comp (Subgroup.inclusion le_sup_left))) j
     have h12 : φ (Subgroup.inclusion le_sup_left j) = 1 := Prod.ext h1 h2
     have h3 : Subgroup.inclusion (le_sup_left : J ≤ J ⊔ E) j = 1 :=
@@ -723,7 +731,7 @@ theorem step148PGLCent_of_ind
       exact hJpi
     have hKJ2 : IsEmpty (↥(img148 A Y K) ≃* CFSG.Blueprint.NativeSporadic.J2) :=
       ⟨fun χ => KFacts.KS14.ks17J2NotList.1 p f
-        (isoLThreePi_of_mulEquiv148 (p := p) (e := f) χ.symm hKpi)⟩
+        (isoLThreePi_of_mulEquiv148 (p := p) (n := f) χ.symm hKpi)⟩
     exact false_of_kType148_j2 hkt hKJ2 φ
       (Sec15.center_eq_bot_of_types hLe'.1 (h.chosen136.2 e heΩ Le' hLe').1)
   have hLB : ∀ B' : Subgroup G, IsHyperplane A B' → lB A B' = ⊥ :=

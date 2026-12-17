@@ -66,34 +66,6 @@ private theorem rootPair_zero (γ : Fin Tag.E6.rank → ℤ) :
     rootPair γ (0 : Fin Tag.E6.rank → ZMod 3) = 0 := by
   simp [rootPair]
 
-private theorem iform_E6_self_eq_two {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ) :
-    iform γ γ = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hγ
-  rw [hj]
-  simp [Tag.symmetrizer, Matrix.one_apply_eq]
-
-private theorem iform_E6_single_right (x : Fin Tag.E6.rank → ℤ) (i : Fin Tag.E6.rank) :
-    iform x (Pi.single i 1) = (Tag.E6.cartan.mulVec x) i := by
-  rw [iform_single_right]
-  simp only [Tag.symmetrizer, Matrix.one_apply_eq, one_mul]
-  simp [Matrix.mulVec, dotProduct]
-
-private theorem kgExpVec_eq_cast_iform (x : Fin Tag.E6.rank → ℤ) (i : Fin Tag.E6.rank) :
-    kgExpVec x i = ((iform x (Pi.single i 1) : ℤ) : ZMod 3) := by
-  simp only [kgExpVec]
-  rw [← iform_E6_single_right x i]
-
-private theorem corootPair_E6_single_eq_kgExpVec {γ : Fin Tag.E6.rank → ℤ}
-    (hγ : IsRoot Tag.E6 γ) (i : Fin Tag.E6.rank) :
-    ((corootPair γ (Pi.single i 1) : ℤ) : ZMod 3) = kgExpVec γ i := by
-  have hmul := corootPair_mul hγ (Pi.single i 1)
-  rw [iform_E6_self_eq_two hγ] at hmul
-  have hc : corootPair γ (Pi.single i 1) = iform γ (Pi.single i 1) := by
-    have h2 : corootPair γ (Pi.single i 1) * 2 = iform γ (Pi.single i 1) * 2 := by
-      rw [hmul]; ring
-    exact mul_right_cancel₀ (by norm_num : (2 : ℤ) ≠ 0) h2
-  rw [hc, kgExpVec_eq_cast_iform γ i]
-
 private theorem rootPair_sub (γ : Fin Tag.E6.rank → ℤ) (x y : Fin Tag.E6.rank → ZMod 3) :
     rootPair γ (x - y) = rootPair γ x - rootPair γ y := by
   simp only [rootPair, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
@@ -156,13 +128,13 @@ theorem rootRefl_neg (γ : Fin Tag.E6.rank → ℤ) (x : Fin Tag.E6.rank → ZMo
 theorem kgExpVec_ne_zero {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ) : kgExpVec γ ≠ 0 := by
   intro h0
   have hzero : rootPair γ (kgExpVec γ) = 0 := by rw [h0, rootPair_zero]
-  rw [rootPair_kgExpVec, iform_E6_self_eq_two hγ] at hzero
+  rw [rootPair_kgExpVec, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hγ] at hzero
   exact (by decide +kernel : ¬(((2 : ℤ) : ZMod 3) = 0)) hzero
 
 theorem rootRefl_rootRefl {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ)
     (x : Fin Tag.E6.rank → ZMod 3) : rootRefl γ (rootRefl γ x) = x := by
   have hp : rootPair γ (rootRefl γ x) = -rootPair γ x := by
-    rw [rootRefl, rootPair_sub, rootPair_smul, rootPair_kgExpVec, iform_E6_self_eq_two hγ]
+    rw [rootRefl, rootPair_sub, rootPair_smul, rootPair_kgExpVec, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hγ]
     ring
   calc rootRefl γ (rootRefl γ x)
       = rootRefl γ x - rootPair γ (rootRefl γ x) • kgExpVec γ := rfl
@@ -223,12 +195,6 @@ theorem iform_eq_zero_of_commute {α β : Fin Tag.E6.rank → ℤ} (hα : IsRoot
   · exact absurd h h2
   · exact absurd (hcomm x (mem_hypE6.mpr hx)) hxne
 
-private theorem kGL_adAct_smul (w : WeylGroup Tag.E6) (c : ZMod 3)
-    (x : Fin Tag.E6.rank → ZMod 3) : adAct Tag.E6 3 w (c • x) = c • adAct Tag.E6 3 w x := by
-  funext i
-  simp only [adAct, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun j _ => by ring
-
 private theorem kGL_rootPair_adAct (γ : Fin Tag.E6.rank → ℤ) (w : WeylGroup Tag.E6)
     (y : Fin Tag.E6.rank → ZMod 3) :
     rootPair γ (adAct Tag.E6 3 w y) = rootPair (w⁻¹ • γ) y := by
@@ -236,7 +202,7 @@ private theorem kGL_rootPair_adAct (γ : Fin Tag.E6.rank → ℤ) (w : WeylGroup
   simp only [Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [weyl_smul_eq_sum]
+  rw [LieType.Chevalley.smul_eq_sum_smul_single]
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Int.cast_sum, Int.cast_mul,
     Finset.sum_mul]
   exact Finset.sum_congr rfl fun i _ => by ring

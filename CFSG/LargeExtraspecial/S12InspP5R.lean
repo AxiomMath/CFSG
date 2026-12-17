@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S12InspP5Hyp
 public import CFSG.LargeExtraspecial.S12InspXR3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -156,7 +157,7 @@ theorem false_of_reflGroup_six {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
   have htE := mem_Ebar12_of_mem_Lbar ht htA
   obtain ⟨ψ, hψ⟩ := (fischerCentralQuotientModel_iff _).1 hmod
   obtain ⟨v, hv, hvd⟩ := mem_D3_iff.1 ((hψ ⟨t, subset_Xbar12 htE⟩).1 htE)
-  have h := (S12Tri.apply_mem_commutator_iff ψ).mpr hc
+  have h := (mem_commutator_congr ψ).mpr hc
   rw [← hvd] at h
   exact S12InspP5.reflBar_not_mem_commutator_of_even ⟨hsymm, hnd⟩ (by norm_num) (by decide) hv h
 

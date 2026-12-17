@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.DataConstructionBasic
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.NFacts
 public import CFSG.LocalAnalysis.ABGTheoremB.CorollaryV61
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,31 +17,9 @@ variable {G : Type} [Group G] {σ : Setting G}
 
 theorem x₃_def (σ : Setting G) : σ.x₃ = σ.x * σ.x₂ := rfl
 
-theorem conj_eq_iff_mul_eq {g y : G} : g * y * g⁻¹ = y ↔ g * y = y * g :=
-  mul_inv_eq_iff_eq_mul
-
 theorem inv_conj_of_conj {g y z : G} (h : g * y * g⁻¹ = z) : g⁻¹ * z * g⁻¹⁻¹ = y := by
   rw [← h]
   group
-
-theorem conj_mul_conj (g y z : G) : g * (y * z) * g⁻¹ = g * y * g⁻¹ * (g * z * g⁻¹) := by
-  group
-
-theorem x_mul_x [Finite G] (hσ : σ.IsValid) : σ.x * σ.x = 1 := by
-  rw [← sq, ← hσ.x_order, pow_orderOf_eq_one]
-
-theorem x₂_mul_x₂ [Finite G] (hσ : σ.IsValid) : σ.x₂ * σ.x₂ = 1 := by
-  rw [← sq, ← hσ.x₂_order, pow_orderOf_eq_one]
-
-theorem x_ne_one [Finite G] (hσ : σ.IsValid) : σ.x ≠ 1 := fun h => by
-  have := hσ.x_order
-  rw [h, orderOf_one] at this
-  exact absurd this (by norm_num)
-
-theorem x₂_ne_one [Finite G] (hσ : σ.IsValid) : σ.x₂ ≠ 1 := fun h => by
-  have := hσ.x₂_order
-  rw [h, orderOf_one] at this
-  exact absurd this (by norm_num)
 
 theorem x₂_mul_x [Finite G] (hσ : σ.IsValid) : σ.x₂ * σ.x = σ.x₃ := hσ.commute.symm
 
@@ -128,15 +108,10 @@ theorem mem_C_of_conj {g : G} (h1 : g * σ.x * g⁻¹ = σ.x) (h2 : g * σ.x₂ 
     g ∈ σ.C :=
   mem_C_iff.mpr ⟨conj_eq_iff_mul_eq.mp h1, conj_eq_iff_mul_eq.mp h2⟩
 
-theorem C_le_normalizer_T : σ.C ≤ Subgroup.normalizer (σ.T : Set G) :=
-  Subgroup.centralizer_le_normalizer _
-
 theorem normalizer_T_le_M : Subgroup.normalizer (σ.T : Set G) ≤ σ.M := by
   intro g hg
   rw [Setting.M, ← conjSub_eq_self_iff, Setting.C, conjSub_centralizer,
-    conjSub_eq_self_of_mem hg]
-
-theorem C_le_M : σ.C ≤ σ.M := Subgroup.le_normalizer
+    Omnibus.conjSub_eq_self hg]
 
 theorem D_le_normalizer_T : σ.D ≤ Subgroup.normalizer (σ.T : Set G) := inf_le_right
 
@@ -187,7 +162,7 @@ theorem exists_a [Finite G] (hσ : σ.IsValid) (hA : automizerIndex σ.T = 6) :
   have e2 : ∀ y : G, g ^ 2 * y * (g ^ 2)⁻¹ = g * (g * y * g⁻¹) * g⁻¹ := fun y => by
     rw [sq]; group
   have e3 : g * σ.x₃ * g⁻¹ = g * σ.x * g⁻¹ * (g * σ.x₂ * g⁻¹) := by
-    rw [x₃_def, conj_mul_conj]
+    rw [x₃_def, conj_mul_eq_mul_conj]
   have hinj : g * σ.x * g⁻¹ ≠ g * σ.x₂ * g⁻¹ := fun h =>
     hσ.x_ne_x₂ (mul_left_cancel (mul_right_cancel h))
   rcases conj_cases hσ hgN σ.x_mem_T (x_ne_one hσ) with h1 | h1 | h1 <;>
@@ -210,7 +185,7 @@ theorem xs_cycle [Finite G] (hσ : σ.IsValid) {a : G} (h1 : a * σ.x * a⁻¹ =
   · exact h1
   · exact h2
   · show a * σ.x₃ * a⁻¹ = σ.x
-    rw [x₃_def, conj_mul_conj, h1, h2, x₂_mul_x₃ hσ]
+    rw [x₃_def, conj_mul_eq_mul_conj, h1, h2, x₂_mul_x₃ hσ]
 
 theorem pow_conj_xs {a : G} (ha : ∀ i : Fin 3, a * σ.xs i * a⁻¹ = σ.xs (i + 1)) (i j : Fin 3) :
     a ^ (i : ℕ) * σ.xs j * (a ^ (i : ℕ))⁻¹ = σ.xs (j + i) := by
@@ -262,12 +237,7 @@ theorem F₀_eq (σ : Setting G) : σ.F₀ = (σ.S : Subgroup G) ⊓ σ.C := by
   rw [Setting.F₀, Setting.D, inf_assoc, inf_eq_right.mpr (Subgroup.centralizer_le_normalizer _)]
   rfl
 
-theorem F₀_le_C : σ.F₀ ≤ σ.C := inf_le_right
-
 theorem isPGroup_D : IsPGroup 2 σ.D := σ.S.isPGroup.to_le σ.D_le_S
-
-theorem isPGroup_T [Finite G] (hσ : σ.IsValid) : IsPGroup 2 σ.T :=
-  σ.S.isPGroup.to_le (σ.T_le_S hσ)
 
 theorem isSylowOf_S [Finite G] : IsSylowOf 2 (σ.S : Subgroup G) ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -292,7 +262,7 @@ theorem mem_T_of_mem_C [Finite G] (hF₀ : IsSylowOf 2 σ.F₀ σ.C) (hT : σ.TI
     rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ht2, one_zpow]
   obtain ⟨c, hc, hle⟩ := exists_le_conjSub_of_isSylowOf hF₀
     (Subgroup.zpowers_le.mpr ht) hzp
-  have htc : c⁻¹ * t * c ∈ σ.F₀ := mem_conjSub_iff.mp (hle (Subgroup.mem_zpowers t))
+  have htc : c⁻¹ * t * c ∈ σ.F₀ := Omnibus.mem_conjSub.mp (hle (Subgroup.mem_zpowers t))
   have htc2 : (c⁻¹ * t * c) ^ 2 = 1 := by
     rw [sq, show c⁻¹ * t * c * (c⁻¹ * t * c) = c⁻¹ * (t * t) * c by group, ← sq, ht2]
     group
@@ -308,7 +278,7 @@ theorem mem_T_of_mem_C [Finite G] (hF₀ : IsSylowOf 2 σ.F₀ σ.C) (hT : σ.TI
 theorem M_le_normalizer_T [Finite G] (hσ : σ.IsValid) (hF₀ : IsSylowOf 2 σ.F₀ σ.C)
     (hT : σ.TIFacts) : σ.M ≤ Subgroup.normalizer (σ.T : Set G) := by
   intro m hm
-  refine mem_normalizer_of_conj_mem fun t ht => mem_T_of_mem_C hF₀ hT ?_ ?_
+  refine od_mem_normalizer_of_conj_subset fun t ht => mem_T_of_mem_C hF₀ hT ?_ ?_
   · exact (Subgroup.mem_normalizer_iff.mp hm t).mp (σ.T_le_C hσ ht)
   · rw [conj_pow, sq_eq_one_of_mem_T hσ ht, mul_one, mul_inv_cancel]
 
@@ -320,7 +290,7 @@ theorem M_eq [Finite G] (hσ : σ.IsValid) (hF₀ : IsSylowOf 2 σ.F₀ σ.C) (h
   have hdK : d ∈ K := Subgroup.mem_sup_right (Subgroup.subset_closure (Set.mem_insert _ _))
   have haK : a ∈ K :=
     Subgroup.mem_sup_right (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl))
-  refine le_antisymm (fun m hm => ?_) (sup_le C_le_M ?_)
+  refine le_antisymm (fun m hm => ?_) (sup_le Conjugacy.C_le_M ?_)
   · have hmT := M_le_normalizer_T hσ hF₀ hT hm
     have key : ∀ m' ∈ Subgroup.normalizer (σ.T : Set G), m' * σ.x * m'⁻¹ = σ.x → m' ∈ K := by
       intro m' hm' hx
@@ -369,7 +339,7 @@ theorem T_le_L [Finite G] (hσ : σ.IsValid) : σ.T ≤ σ.L := (σ.T_le_S hσ).
 theorem N_le_normalizer_L [Finite G] (hσ : σ.IsValid) (hT : σ.TIFacts) :
     σ.N ≤ Subgroup.normalizer (σ.L : Set G) := by
   intro g hg
-  refine mem_normalizer_of_conj_mem fun l hl => ?_
+  refine od_mem_normalizer_of_conj_subset fun l hl => ?_
   have hc : g * l * g⁻¹ * l⁻¹ ∈ σ.L₀ := by
     have := Subgroup.commutator_mem_commutator hg (L_le_N hσ hl)
     rw [commutatorElement_def] at this
@@ -425,7 +395,7 @@ theorem pCoreIn_C_eq_bot [Finite G] (hT : σ.TIFacts) {r : ℕ} (hr : r.Prime)
     pCoreIn r σ.C = ⊥ := by
   set X := pCoreIn r σ.C
   have hXC : X ≤ σ.C := pCoreIn_le r σ.C
-  have hXL : X ⊓ σ.L = ⊥ := inf_L_eq_bot hr hti (isPGroup_pCoreIn r σ.C) hXC
+  have hXL : X ⊓ σ.L = ⊥ := inf_L_eq_bot hr hti (Conjugacy.isPGroup_pCoreIn r σ.C) hXC
   have hCJ : σ.C ≤ Subgroup.normalizer ((σ.C ⊓ J : Subgroup G) : Set G) :=
     (le_inf Subgroup.le_normalizer (σ.C_le_N.trans hJ.normal)).trans
       Subgroup.inf_normalizer_le_normalizer_inf
@@ -433,7 +403,7 @@ theorem pCoreIn_C_eq_bot [Finite G] (hT : σ.TIFacts) {r : ℕ} (hr : r.Prime)
     eq_bot_iff.mpr (hXL ▸ inf_le_inf_left X (inf_le_right.trans (J_le_L hJ)))
   have hcent : X ≤ Subgroup.centralizer ((σ.C ⊓ J : Subgroup G) : Set G) :=
     le_centralizer_of_inf_eq_bot (hXC.trans hCJ)
-      (inf_le_left.trans (le_normalizer_pCoreIn r σ.C)) hinf
+      (inf_le_left.trans (Conjugacy.le_normalizer_pCoreIn r σ.C)) hinf
   have hXL' : X ≤ σ.L := fun g hg => hT.centralizer_le J hJ g (hXC hg) (hcent hg)
   rw [← inf_eq_left.mpr hXL', hXL]
 

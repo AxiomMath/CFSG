@@ -26,7 +26,7 @@ theorem Cex16.mem_of_conj_le_sup (h1 : W16One G) (h5 : W16Five G) (hS : Std15 G)
     intro i hi v hv
     have hiC : i ∈ F11.CTilde M V₀ V :=
       (h.pCoreOf_le_cTilde h1 hS hF) (h.iSub16_le_pCoreOf hF hi)
-    exact (FourteenTwo.mem_cTilde_iff_comm.1 hiC).2.2 v hv
+    exact (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hiC).2.2 v hv
   have hCV : V ⊓ centralizer (iSub16 V H : Set G) = U ⊔ V₀ :=
     h.inf_centralizer_iSub16_eq h1 h5 hS hF hV
   have hUV0_ne : U ⊔ V₀ ≠ V := by
@@ -237,7 +237,7 @@ theorem IsMinFam16.mQuot_inf_centralizer_le (h1 : W16One G) (h5 : W16Five G) (hS
     have hvV : v ∈ Subgroup.centralizer (V : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
-      exact (B2F.isElemAbelian_comm h.hyp.h6.elemAbelian hv hw).symm
+      exact (RankThreeTheoremC.parity_comm h.hyp.h6.elemAbelian hv hw).symm
     have hav : a * v⁻¹ ∈ Subgroup.centralizer (iSub16 V H : Set G) :=
       IsMinFam16.mem_centralizer_of_comm_mem h1 hS h hH hV hQ
         (Subgroup.mul_mem _ haV (Subgroup.inv_mem _ hvV)) hcomm

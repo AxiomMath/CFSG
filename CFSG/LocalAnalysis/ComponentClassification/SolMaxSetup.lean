@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212Steps
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,20 +47,6 @@ theorem orderOf_mk_eq_two {A H : Subgroup G} {x : G} (hxH : x ∈ H) (hx2A : x ^
     rw [MonoidHom.map_zpowers] at h1
     exact zpowers_le.mpr hx2A h1
 
-theorem centralizer_mk_eq {H : Subgroup G} {x : G} (hxH : x ∈ H) :
-    centralizer ({(⟨x, hxH⟩ : ↥H)} : Set ↥H) = (centralizer ({x} : Set G) ⊓ H).subgroupOf H := by
-  ext w
-  rw [mem_centralizer_singleton_iff, mem_subgroupOf, mem_inf, mem_centralizer_singleton_iff]
-  exact ⟨fun h => ⟨congrArg Subtype.val h, w.2⟩, fun h => Subtype.ext h.1⟩
-
-theorem mem_normalizer_subgroupOf_of_mem {H M : Subgroup G} {t : G} (htH : t ∈ H)
-    (htN : t ∈ normalizer (M : Set G)) :
-    (⟨t, htH⟩ : ↥H) ∈ normalizer ((M.subgroupOf H : Subgroup ↥H) : Set ↥H) := by
-  rw [mem_normalizer_iff]
-  intro y
-  rw [mem_subgroupOf, mem_subgroupOf]
-  simpa using (mem_normalizer_iff.mp htN (y : G))
-
 variable [Finite G]
 
 theorem isPComponent_subgroupOf_of_normal {Y H M : Subgroup G} (hYH : Y ≤ H)
@@ -93,7 +82,7 @@ theorem map_facts_of_component (hxA : x ∈ normalizer (A : Set G)) (hx2A : x ^ 
   set f := QuotientGroup.mk' N with hf
   have hYH : Y ≤ H := le_sup_left
   have hHn : H ≤ normalizer (Y : Set G) :=
-    sup_le le_normalizer (zpowers_le.mpr (Sol76.le_normalizer_centralizer
+    sup_le le_normalizer (zpowers_le.mpr (le_normalizer_centralizer_of_le
       (zpowers_le.mpr hxA) (mem_zpowers x)))
   have hYn : (Y.subgroupOf H).Normal := (normal_subgroupOf_iff_le_normalizer hYH).mpr hHn
   have hNc : N ≤ center ↥H := zpowers_sq_le_center hxH (le_centralizer_sq hx2A)
@@ -114,13 +103,13 @@ theorem map_facts_of_component (hxA : x ∈ normalizer (A : Set G)) (hx2A : x ^ 
   · obtain ⟨e⟩ := GSThmB.TwoQuot.nonempty_fusionZStar_equiv_map f (hfc _) hMHq
     exact ⟨(Sol78.fusionZStarQuotCongr (subgroupOfEquivOfLe hMH)).symm.trans e⟩
   · intro t htH htN ht
-    have hMp : ⁅M, M⁆ = M := UnbalancedCorr.commutator_eq_of_isPComponent hM.1 hM.2
+    have hMp : ⁅M, M⁆ = M := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hM.1 hM.2
     have : Group.IsPerfect ↥(M.subgroupOf H) := by
       have : Group.IsPerfect ↥M := Subgroup.isPerfect_iff.mpr hMp
       exact Group.IsPerfect.ofSurjective (f := (subgroupOfEquivOfLe hMH).symm.toMonoidHom)
         (subgroupOfEquivOfLe hMH).symm.surjective
     have h1 := GSThmB.TwoQuot.mem_coreActionKernel_of_map f (hfc _)
-      (mem_normalizer_subgroupOf_of_mem htH htN) ht
+      (mem_normalizer_subgroupOf' htH htN) ht
     exact Sol78.mem_coreActionKernel_of_subgroupOf hMH h1
 
 section Generic
@@ -171,7 +160,7 @@ theorem map_facts_of_centralizer (hx₀ : IsPGroup 2 (zpowers x₀))
       exact pow_mem (mem_zpowers x₀) 2
     have hZ : center (↥T₀ ⧸ pPrimeCore 2 ↥T₀) = ⊥ := (Sol78.fusionZStar_eq_iff _).mp hex
     obtain ⟨e⟩ := GSThmB.TwoQuot.nonempty_pPrimeCore_equiv_map f (hfc _) hk2 hZ
-    rw [Sol78.fusionZStar_eq_iff, ← Sol78.map_center_eq_of_mulEquiv e, hZ, Subgroup.map_bot]
+    rw [Sol78.fusionZStar_eq_iff, ← center_map_mulEquiv e, hZ, Subgroup.map_bot]
 
 end Generic
 

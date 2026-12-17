@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight91Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K332K33Cover
 import CFSG.GroupTheory.QuasisimpleCenterRankOne
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -85,8 +86,8 @@ private theorem k891list896_pRank_ge_two {J : Type} [Group J] [Finite J]
       · ext; exact hx
     exact hEnotcyc (isCyclic_of_surjective πP hsurj)
   obtain ⟨F, hFP, hFel, hFcard⟩ :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.exists_E9_le_of_not_isCyclic (G := J)
-      (Y := P) hPp hPncyc
+    RankThreeTheoremC.SmallRankE3.p622_exists_elemAbelian_nine (C := J)
+      (R := P) hPp hPncyc
   exact CFSG.SectionRank.le_pRank (p := 3) (by norm_num) (hFP.trans le_top) hFel
     (by rw [hFcard]; norm_num)
 

@@ -446,7 +446,7 @@ theorem le_normalizer_of_isComponent_of_centralizer_le {V K : Subgroup X}
       have hVsolv : Group.IsSolvable ↥V :=
         Group.isSolvable_of_comm fun a b => Subtype.ext (hVcomm a a.2 b b.2)
       have hcommKV : ⁅K, V⁆ = ⊥ :=
-        CFSG.RankThree.PartTwo.Sec11.TheoremO.commutator_eq_bot_of_isComponent_le_normalizer
+        Quasithin.H13.NQBlock.commutator_eq_bot_of_component_le_normalizer
           hK hVsolv hK_NV
       have hVK : ⁅V, K⁆ = ⊥ := by
         rw [Subgroup.commutator_comm V K]
@@ -480,7 +480,7 @@ theorem exists_isComponent_inf_centralizer_eq_bot {V : Subgroup Y}
   have hKC : K ≤ Subgroup.centralizer ({v} : Set Y) := fun k hk =>
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hvC k hk)
   have : Group.IsNilpotent V := hVp.isNilpotent
-  exact hKV (CFSG.RankThree.PartTwo.Sec11.TheoremO.commutator_eq_bot_of_isComponent_le_normalizer
+  exact hKV (Quasithin.H13.NQBlock.commutator_eq_bot_of_component_le_normalizer
     hK inferInstance (hKC.trans (hC v hvV hv1)))
 
 end

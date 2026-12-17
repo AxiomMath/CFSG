@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113BCOrder
 public import CFSG.Quasithin.H13.A6S13825g
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem commutator_le_pCoreOf (pk : A7Pack T K Kh W e) (hT2 : IsPGroup 2 T) :
     ⁅W, Kh⁆ ≤ pCoreOf 2 Kh := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hUK : ⁅W, Kh⁆ ≤ Kh :=
-    (BCOrd.commutator_le_inf_of_le_normalizer (pk.le_T.trans pk.T_le)
+    (commutator_le_inf_of_le_normalizer (pk.le_T.trans pk.T_le)
       (le_sup_left.trans pk.red.2.1)).trans inf_le_right
   exact le_pCoreOf_of_le_normalizer 2 hUK pk.le_normalizer (hT2.to_le (pk.U_le.trans pk.le_T))
 

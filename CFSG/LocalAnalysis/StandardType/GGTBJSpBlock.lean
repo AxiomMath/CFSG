@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTorusGenSpComp
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenSpCompPair
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticTorus
 public import CFSG.LocalAnalysis.StandardType.GGTBJSpBlockAux
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -36,7 +37,7 @@ theorem ggTBJ_sp_blockData {K : Type} [Field K] [Finite K] [CharP K 2] (hK4 : 4 
   let F : Fintype K := Fintype.ofFinite K
   let b : GL (Fin m ⊕ Fin m) K := ((diagSp K m t : StatedSp m K) : GL _ K)
   have hb : b ∈ StatedSp m K := (diagSp K m t).2
-  have hodd : Odd (orderOf b) := ggTBJSpB_odd_orderOf_diagSp t
+  have hodd : Odd (orderOf b) := odd_orderOf_diagSp t
   obtain ⟨Pset, hPprim, -, -, hPcomm, hPsup, -⟩ :=
     @centralizer_block_decomp_Sp K _ F _ m b hb hodd
   let Gb : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K → Subgroup (StatedSp m K) :=
@@ -154,7 +155,7 @@ theorem ggTBJ_sp_blockData {K : Type} [Field K] [Finite K] [CharP K 2] (hK4 : 4 
         @blockGroup_iso_Sp_one K _ F _ m b hb hodd ε hε hbε
       obtain ⟨a0, ha0⟩ := hvne
       have hbasis : Matrix.toLin' ε (Pi.single a0 1) = Pi.single a0 1 := by
-        rw [hεv, Matrix.toLin'_apply, Matrix.diagonal_mulVec_single, ha0, one_mul]
+        rw [hεv, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.diagonal_mulVec_single, ha0, one_mul]
       have hrange : LinearMap.range (Matrix.toLin' ε) ≠ ⊥ := by
         intro hbot
         have h1 : Matrix.toLin' ε (Pi.single a0 1) = 0 := by
@@ -177,7 +178,7 @@ theorem ggTBJ_sp_blockData {K : Type} [Field K] [Finite K] [CharP K 2] (hK4 : 4 
       intro g hg _
       rwa [hJG]
     · obtain ⟨d, mm, E, hEfield, hEfin, hd, hEcard, hrank, hdeg, ⟨eiso⟩⟩ :=
-        @blockGroup_iso_Sp_linear K _ F _ m b hb hodd ε e1 (formAdj (RingHom.id K) Gr e1)
+        @ClassicalBlocks.ggJS1_linear_strong K _ F _ m b hb hodd ε e1 (formAdj (RingHom.id K) Gr e1)
           hε he1 hstar (fun h => hfixne h.symm) hεsum
       let : Field E := hEfield
       let : Fintype E := hEfin
@@ -232,7 +233,7 @@ theorem ggTBJ_sp_blockData {K : Type} [Field K] [Finite K] [CharP K 2] (hK4 : 4 
       intro hik
       apply hne1
       have h1 : lam = lam⁻¹ := hti.symm.trans ((congrArg t hik).trans htk)
-      exact ggTBJSpB_eq_one_of_mul_self (by
+      exact unit_sq_eq_one (by
         have hh := congrArg (fun z : Kˣ => lam * z) h1
         rwa [mul_inv_cancel] at hh)
     have hti' : (t i : K) = lam0 := (hlam_iff (t i)).mp hti
@@ -302,7 +303,7 @@ theorem ggTBJ_sp_blockData {K : Type} [Field K] [Finite K] [CharP K 2] (hK4 : 4 
             have hh := congrArg (fun z : K => lam0 * z) h
             rwa [mul_inv_cancel₀ hlam0ne] at hh
           have hsq : lam0 ^ 2 = 1 := by rw [pow_two]; exact h2
-          exact Units.ext (ggTBJSpB_eq_one_of_sq_eq_one hsq)
+          exact Units.ext (eq_one_of_sq_eq_one hsq)
         have hdv_lam : ∀ a, v a = 1 → diagSpEntry t a = lam0 → diagSpEntry x a = c := by
           intro a ha h
           rcases a with i | i

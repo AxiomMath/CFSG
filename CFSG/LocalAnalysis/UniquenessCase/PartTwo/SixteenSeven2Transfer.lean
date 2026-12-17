@@ -13,27 +13,6 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem s16c167_preTil_sup (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
-    (S₁ S₂ : Subgroup (Vtil V₀ V hV)) :
-    preTil V₀ V hV (S₁ ⊔ S₂) = preTil V₀ V hV S₁ ⊔ preTil V₀ V hV S₂ := by
-  unfold preTil
-  rw [← Subgroup.comap_sup_eq (mkTil V₀ V hV) S₁ S₂ (mkTil_surjective V₀ V hV),
-    Subgroup.map_sup]
-
-omit [Finite G] in
-private theorem s16c167_preTil_inf (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
-    (S T : Subgroup (Vtil V₀ V hV)) :
-    preTil V₀ V hV (S ⊓ T) = preTil V₀ V hV S ⊓ preTil V₀ V hV T := by
-  unfold preTil
-  rw [Subgroup.comap_inf, Subgroup.map_inf _ _ (valHom V hV) IntMod.val_injective]
-
-private theorem s16c167_rk_map_of_injective {A B : Type*} [Group A] [Group B]
-    (ι : A →* B) (hι : Function.Injective ι) (H : Subgroup A) :
-    rk ↥(H.map ι) = rk ↥H := by
-  unfold rk
-  rw [Subgroup.card_map_of_injective hι]
-
-omit [Finite G] in
 theorem s16c167_preTil_decomp {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) (h0 : V₀ = ⊥)
     {Δt : Set (Subgroup (Vtil V₀ V hV))} (hn : Δt.ncard = 2) (hi : sSupIndep Δt)
     (hs : sSup Δt = ⊤) :
@@ -60,7 +39,7 @@ theorem s16c167_preTil_decomp {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) (h0
     · exact preTil_le (⊥ : Subgroup G) V hV a
     · exact preTil_le (⊥ : Subgroup G) V hV b
   · have hsup : a ⊔ b = ⊤ := by rw [← sSup_pair]; exact hs
-    rw [sSup_pair, ← s16c167_preTil_sup, hsup, preTil_top]
+    rw [sSup_pair, ← TwelveSeventeen.preTil_sup, hsup, preTil_top]
 
 omit [Finite G] in
 theorem s16c167_rk_preTil {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) (h0 : V₀ = ⊥)
@@ -78,8 +57,8 @@ theorem s16c167_rk_preTil {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) (h0 : V
     Subgroup.comap_equiv_eq_map_symm' e S
   unfold preTil
   rw [hcomap]
-  rw [s16c167_rk_map_of_injective (valHom V hV) IntMod.val_injective]
-  rw [s16c167_rk_map_of_injective e.symm.toMonoidHom e.symm.injective]
+  rw [A38c5.rk_map_of_injective (valHom V hV) IntMod.val_injective]
+  rw [A38c5.rk_map_of_injective e.symm.toMonoidHom e.symm.injective]
 
 omit [Finite G] in
 theorem s16c167_conjSubgroup_preTil {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V) {m : G}

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecC9Out
 public import CFSG.Quasithin.Vol2.Ch10SecC8Main4c
 public import CFSG.Quasithin.Vol2.Ch10SecC9B
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Quasithin.Vol2.Ch10StatementsInputs
 
 public section
 
@@ -20,7 +23,7 @@ theorem claim_thompsonJ (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     (htn : t ∉ Subgroup.normalizer (L : Set G)) {v : G}
     (hv : v ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆) (hv1 : v ≠ 1)
     (hvM : ¬ Subgroup.centralizer ({v} : Set G) ≤ fsuM T L) : ∃ w, ClaimOut T L I t w := by
-  have hcv := fsuCVM_eq_bot_of_thompsonJ h3210n hyp hJ
+  have hcv := SecA.fsuCVM_eq_bot_of_thompsonJ h3210n hyp hJ
   have hvV1 : v ∉ fsuUL T L I := fun h => by
     have := inf_V2_le_fsuCVM hyp h1011 ht htn ⟨h, hv⟩
     rw [hcv, Subgroup.mem_bot] at this
@@ -33,7 +36,7 @@ theorem claim_thompsonJ (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     exact (Subgroup.mem_centralizer_iff.mp (hJ hx) _ (hV2V hwW)).symm
   have hN := normalizer_le_of_thompsonJ h3210e hyp hJ hyp.fsu.sylow.1.to_inf_left
     (le_inf (B6.thompsonJ_le T) hJw)
-  refine ⟨m * v * m⁻¹, hwW, hwV1, ?_, isSylowTwoOf_of_normalizer_le hSyl (inf_le_right.trans hN),
+  refine ⟨m * v * m⁻¹, hwW, hwV1, ?_, L1449.sylow_of_normalizer_le hSyl (inf_le_right.trans hN),
     hJw, fun h3 => absurd h3 hn3⟩
   rw [centralizer_conj_le_iff hm]
   exact hvM

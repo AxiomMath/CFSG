@@ -92,21 +92,6 @@ theorem filter_II_of_inCatalog
     exact absurd (Nat.eq_zero_of_zero_dvd hord) (by norm_num))
   exact filter_II (hbridge X hnonab hX) hnonab hord h1 h2
 
-theorem filterIIInCatalog_of_bridge
-    (hbridge : CFSG.Assembly.CatalogImp CFSG.Assembly.InCatalog CFSG.Blueprint.Catalog) :
-    ∀ {X : Type} [Group X] [IsSimpleGroup X], CFSG.Assembly.InCatalog X →
-      (∃ a b : X, a * b ≠ b * a) →
-      Nat.card X ∣ 2 ^ 31 * 3 ^ 8 * 5 ^ 2 * 7 ^ 2 * 11 * 17 * 31 → 1344 ∣ Nat.card X →
-      ¬ 2 ^ 11 ∣ Nat.card X →
-        (∃ n : ℕ, 8 ≤ n ∧ n ≤ 12 ∧ Nonempty (X ≃* alternatingGroup (Fin n))) ∨
-          CFSG.Open.StatedClassicalModel X .PSL 3 2 2 ∨
-          CFSG.Open.StatedClassicalModel X .PSL 5 2 1 ∨
-          CFSG.Open.StatedClassicalModel X .PSp 3 2 1 ∨
-          CFSG.Open.StatedClassicalModel X .PSU 4 3 1 ∨
-          Nonempty (X ≃* NativeSporadic.Carrier .J2) ∨
-          Nonempty (X ≃* NativeSporadic.Carrier .M22) :=
-  fun hX hnonab hord h1 h2 => filter_II_of_inCatalog hbridge hX hnonab hord h1 h2
-
 end FilterBinders
 
 end CFSG.GF2Type.Smith1979.Case2

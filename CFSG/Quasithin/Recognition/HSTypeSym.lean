@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.HSTypeConj
 public import CFSG.Quasithin.Recognition.HSTypeL12e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -79,7 +80,7 @@ theorem conj_mem_Q_iff [Finite G] (h : HSSetting z V) {x : G} :
 
 theorem mem_hsQ_conj_iff [Finite G] (h : HSSetting z V) (a b : G) :
     b * z * b⁻¹ ∈ hsQ (a * z * a⁻¹) ↔ a * z * a⁻¹ ∈ hsQ (b * z * b⁻¹) := by
-  rw [hsQ_conj, hsQ_conj, mem_map_conj_iff, mem_map_conj_iff]
+  rw [hsQ_conj, hsQ_conj, mem_map_conj_iff', mem_map_conj_iff']
   have e1 : a⁻¹ * (b * z * b⁻¹) * a = (a⁻¹ * b) * z * (a⁻¹ * b)⁻¹ := by group
   have e2 : b⁻¹ * (a * z * a⁻¹) * b = (a⁻¹ * b)⁻¹ * z * (a⁻¹ * b) := by group
   rw [e1, e2]

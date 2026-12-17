@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseIOneMoving
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -84,7 +86,7 @@ theorem ggL46_torus_of_cent (hraw : GGRawInnFieldInput) (hcen : GGRawFieldCentra
     (mem_powers_iff_mem_zpowers.mpr (hx'x ▸ Subgroup.mem_zpowers x'))
   have hxN : x ∈ Subgroup.normalizer (U₁ : Set G) := hcfg.le_normalizer_part hxU
   have hw' : (c * t) * x ^ j * (c * t)⁻¹ * (x ^ j)⁻¹ ∈ U₁ := by
-    have h := mul_pow_mul_inv_pow_mem hw₀ hxN j
+    have h := mul_pow_mul_inv_mem hw₀ hxN j
     rw [show (c * t) * x * (c * t)⁻¹ * x⁻¹ * x = (c * t) * x * (c * t)⁻¹ by group,
       conj_pow] at h
     exact h
@@ -140,7 +142,7 @@ theorem ggL46Struct_of_core (hS : GGFieldCaseSetup p B Bs x L D J X B₂ d y K U
   have hBsB₁ : Nat.card Bs ≤ Nat.card B₁ * p := by
     have hxN : x ∈ Subgroup.normalizer (B₁ : Set G) :=
       Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun b hb =>
-        mul_comm_of_isElemAbelian hBs hb.1 hxBs)
+        Open.IsElemAbelian.comm hBs hb.1 hxBs)
     have h := card_le_card_inf_mul_of_le_sup hxBs hxN
       (by rw [hL43.2, sup_comm]) hp.pos (by rw [hxp]; exact B₁.one_mem)
     rwa [inf_eq_right.mpr (inf_le_left : B₁ ≤ Bs)] at h

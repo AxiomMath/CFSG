@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Order
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8Sp4q
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,7 +15,7 @@ theorem cfSec8JOrder : CFSec8JOrder := by
   intro Y₀ _ _ p f hp hp2 hf hY
   rcases hY with h | ⟨rfl, rfl, ⟨e⟩⟩
   · exact card_of_lieModel_psl_sq hp2 h
-  · rw [Nat.card_congr e.toEquiv, card_alternatingGroup_six]
+  · rw [Nat.card_congr e.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     rfl
 
 theorem cfSec8Order : CFSec8Order := by

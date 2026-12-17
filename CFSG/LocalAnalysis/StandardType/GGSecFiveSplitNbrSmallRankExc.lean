@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrSmallRank
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
 import CFSG.LocalAnalysis.StandardType.GGTableB
@@ -15,6 +14,7 @@ import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRanksTwF4
 import CFSG.LocalAnalysis.StandardType.GGTwF4SUThreeRank
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsOrder
+public meta import Certificates.Certificate2264
 
 public section
 

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SolvableLinearCosetNormalizerTranslations
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SolvableLinearCosetNormalizerComplement
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.SolvableLinearCosetNormalizerSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -72,7 +74,7 @@ theorem solvable_linear_coset_normalizer_core
   have htH : t ∉ H := not_mem_of_mem_rightPairFlipFiber hbeta ht
   have hesc : ¬ M ≤ H := fun hle =>
     htH (hle (Subgroup.mem_centralizer_singleton_iff.mpr hut.eq.symm))
-  have hu2 : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu
+  have hu2 : u * u = 1 := mul_self_of_orderOf_eq_two hu
   obtain ⟨⟨hsimple, hnonab⟩, hnconj, ⟨f, hf, hqf⟩, U, hUset, hUel, hqU, hUz, hΔu, hUL, huL, hLn,
       hXU, hSL, hBle, hKu, hconjH, hprod⟩ :=
     solvable_linear_root_data hPK hOC h hbeta ht hrank huD hu huz hut hdeg
@@ -180,7 +182,7 @@ theorem solvable_linear_coset_normalizer_core
     ring
   have hAQ : A ≤ Subgroup.normalizer (Q : Set G) := fun a ha => hNQ ha.1
   have hNQA : N = Q ⊔ A := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hAQ
+    have h1 := Walter.W67.Sec52.card_sup_mul_card_inf hAQ
     rw [hQA, Nat.card_zpowers, hu, hQcard, hqU'] at h1
     have h3 : (2 : ℕ) ^ (2 * f) = q ^ 2 := by rw [hqf']; ring
     have h2 : Nat.card (A ⊔ Q : Subgroup G) = Nat.card N := by
@@ -228,7 +230,7 @@ theorem solvable_linear_coset_normalizer_core
       calc (y⁻¹ * m) * b * (y⁻¹ * m)⁻¹ = y⁻¹ * (m * b * m⁻¹) * y := by group
         _ = y⁻¹ * b' * y := by rw [hmb]
         _ = b' := by
-          rw [mul_comm_of_mul_self_eq_one hUsq (U.inv_mem hy) hb', mul_assoc, inv_mul_cancel,
+          rw [comm_of_sq hUsq (U.inv_mem hy) hb', mul_assoc, inv_mul_cancel,
             mul_one]
     rcases hxE with hxU | ⟨y, hyU, rfl⟩
     · refine ⟨x⁻¹ * m, ⟨L.mul_mem (L.inv_mem (hUL hxU)) hmL, ?_⟩, hconjb x hxU⟩

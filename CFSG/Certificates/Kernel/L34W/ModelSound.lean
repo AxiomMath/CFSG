@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.L34W.Model
 public import Certificates.Data.GrSLitL34FactsRealBCheck
 public import CFSG.Certificates.Kernel.Misc.HexFlatSound
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -13,8 +15,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw
 open CFSG.ComponentClassification.GrSLit.L34Facts.Real
 
 @[expose] def dec (x : ℕ) : MElt := (x / 16, ((x / 4 % 4 : ℕ) : ZMod 4), ((x % 4 : ℕ) : ZMod 4))
-
-theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
 
 theorem mk_eq (m a b : ℕ) : mk m a b = 16 * m + 4 * (a % 4) + b % 4 := rfl
 
@@ -85,7 +85,7 @@ theorem mulC_eq (x y : ℕ) : mulC T x y = mk (ent T (x / 16) (y / 16) / 48)
     (x / 4 % 4 + y / 4 % 4 + ent T (x / 16) (y / 16) % 48 / 12)
     (x % 4 + y % 4 + ent T (x / 16) (y / 16) % 12 / 3) := by
   unfold mulC
-  rw [strictN_eq']
+  rw [QMdlK.strictN_q]
   rfl
 
 theorem dec_mulC (hT : T1Of T) {x y : ℕ} (hx : x < 1024) (hy : y < 1024) :
@@ -103,7 +103,7 @@ theorem betaRepC_eq (i x : ℕ) : betaRepC A i x = mk (ent A i (x / 16) / 48)
     (ent A i (x / 16) % 12 / 3 + (x / 4 % 4 * (ent A i 64 % 12 / 3) +
       x % 4 * (ent A i 65 % 12 / 3))) := by
   unfold betaRepC
-  simp only [strictN_eq']
+  simp only [QMdlK.strictN_q]
   rfl
 
 theorem dec_betaRepC (hA : AlOf A) {i x : ℕ} (hi : i < 36) (hx : x < 1024) :
@@ -118,7 +118,7 @@ theorem dec_betaRepC (hA : AlOf A) {i x : ℕ} (hi : i < 36) (hx : x < 1024) :
 theorem firstC_succ (p : ℕ → Bool) (n : ℕ) : firstC p (n + 1) =
     if firstC p n < n then firstC p n else if p n = true then n else n + 1 := by
   change strictN (firstC p n) (fun r => nIf(Nat.blt r n, r, nIf(p n, n, Nat.succ n))) = _
-  rw [strictN_eq']
+  rw [QMdlK.strictN_q]
   by_cases h1 : firstC p n < n
   · rw [ite_eq_left h1, Nat.blt_eq.mpr h1]
   · have h2 : Nat.blt (firstC p n) n = false := by
@@ -143,16 +143,10 @@ theorem firstC_spec (p : ℕ → Bool) : ∀ n, firstC p n ≤ n ∧
       · simp [hp]
       · simp [hp]
 
-theorem find?_congr' {p q : ℕ → Bool} : ∀ {l : List ℕ}, (∀ a ∈ l, p a = q a) → l.find? p = l.find? q
-  | [], _ => rfl
-  | a :: l, h => by
-    rw [List.find?_cons, List.find?_cons, h a List.mem_cons_self,
-      find?_congr' (fun b hb => h b (List.mem_cons_of_mem a hb))]
-
 theorem invIdxC_eq (hT : T1Of T) {k : ℕ} (hk : k < 64) : invIdxC T k = invIdx k := by
   have e : (List.range 64).find? (fun k' => (t1Entry k k').1 == 0) =
       (List.range 64).find? (fun k' => Nat.beq (ent T k k' / 48) 0) := by
-    refine find?_congr' fun a ha => ?_
+    refine ivFind_congr fun a ha => ?_
     rw [hT k a hk (List.mem_range.1 ha), quad]
     cases h : Nat.beq (ent T k a / 48) 0
     · rw [beq_eq_false_iff_ne]
@@ -160,7 +154,7 @@ theorem invIdxC_eq (hT : T1Of T) {k : ℕ} (hk : k < 64) : invIdxC T k = invIdx 
     · rw [beq_iff_eq]
       exact Nat.eq_of_beq_eq_true h
   unfold invIdxC invIdx
-  rw [strictN_eq', e, (firstC_spec _ 64).2]
+  rw [QMdlK.strictN_q, e, (firstC_spec _ 64).2]
   change nIf(Nat.blt (firstC (fun k' => Nat.beq (ent T k k' / 48) 0) 64) 64, _, _) = _
   by_cases h : firstC (fun k' => Nat.beq (ent T k k' / 48) 0) 64 < 64
   · rw [ite_eq_left h, Nat.blt_eq.mpr h]
@@ -174,7 +168,7 @@ theorem invIdxC_eq (hT : T1Of T) {k : ℕ} (hk : k < 64) : invIdxC T k = invIdx 
 
 theorem invIdxC_lt (k : ℕ) : invIdxC T k < 64 := by
   unfold invIdxC
-  rw [strictN_eq']
+  rw [QMdlK.strictN_q]
   generalize firstC (fun k' => Nat.beq (Nat.div (ent T k k') 48) 0) 64 = r
   cases h : Nat.blt r 64
   · change 0 < 64
@@ -185,7 +179,7 @@ theorem invC_eq (x : ℕ) : invC T x = mk (invIdxC T (x / 16))
     (8 - ent T (x / 16) (invIdxC T (x / 16)) % 48 / 12 - x / 4 % 4)
     (8 - ent T (x / 16) (invIdxC T (x / 16)) % 12 / 3 - x % 4) := by
   unfold invC
-  simp only [strictN_eq']
+  simp only [QMdlK.strictN_q]
   rfl
 
 theorem cast_eight_sub {c a : ℕ} (hc : c < 4) (ha : a < 4) :
@@ -283,3 +277,11 @@ theorem mulM_sq_ctr (k : ℕ) (a b : ZMod 4) :
 end CFSG.KC.L34W
 
 end
+
+namespace CFSG.KC.L34W
+open CFSG.ComponentClassification.GrSLit.L34Facts.Real
+
+public theorem dec_zero : dec 0 = oneM := by
+  simp [dec, oneM]
+
+end CFSG.KC.L34W

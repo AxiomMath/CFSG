@@ -7,6 +7,7 @@ import CFSG.FeitThompson.Foundations.PrimeCoreLargestNormalPSubgroup
 import CFSG.FeitThompson.OddOrder.NontrivialPSubgroupProper
 import CFSG.FeitThompson.OddOrder.MaximalSubgroupsSelfNormalizing
 import CFSG.FeitThompson.Local.PowerCentralizerTiCriterion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson
 
@@ -40,18 +41,13 @@ theorem eq_of_natCard_eq_of_isCyclic {C : Type*} [Group C] [Finite C] [IsCyclic 
     {H K : Subgroup C} (h : Nat.card H = Nat.card K) : H = K :=
   SetLike.coe_injective (by rw [coe_eq_setOf_pow_eq_one H, coe_eq_setOf_pow_eq_one K, h])
 
-theorem natCard_subgroupOf_of_le' {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card (H.subgroupOf K) = Nat.card H := by
-  rw [← Subgroup.card_map_of_injective (f := K.subtype) K.subtype_injective
-    (K := H.subgroupOf K), Subgroup.map_subgroupOf_eq_of_le h]
-
 theorem eq_of_le_of_natCard_eq_of_isCyclic {A : Subgroup G} [Finite A] [IsCyclic A]
     {H₁ H₂ : Subgroup G} (h1 : H₁ ≤ A) (h2 : H₂ ≤ A) (h : Nat.card H₁ = Nat.card H₂) :
     H₁ = H₂ := by
   rw [← Subgroup.map_subgroupOf_eq_of_le h1, ← Subgroup.map_subgroupOf_eq_of_le h2]
   congr 1
   exact eq_of_natCard_eq_of_isCyclic
-    (by rw [natCard_subgroupOf_of_le' h1, natCard_subgroupOf_of_le' h2, h])
+    (by rw [natCard_subgroupOf h1, natCard_subgroupOf h2, h])
 
 theorem le_normalizer_of_le_of_isCyclic {A : Subgroup G} [Finite A] [IsCyclic A] {P : Subgroup G}
     (hPA : P ≤ A) {K : Subgroup G} (hK : K ≤ normalizer (A : Set G)) :

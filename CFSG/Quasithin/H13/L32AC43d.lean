@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.H13.L32AC43c
 public import CFSG.Quasithin.H13.L32AC36c
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 
@@ -30,14 +36,14 @@ theorem false_of_d310Two_u38 {W : Type} [CommGroup W] [Finite W] {T L : Subgroup
     ⟨K, _, _, hK, π, hπ⟩ | ⟨K, _, _, hK, π, hπ⟩ | ⟨α, π, hπ⟩
   ·
     have hn := one_le_of_card_field hK
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hX0 : Nat.card L = Nat.card ↥(StatedSL 3 K) :=
       (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
     have hX : Nat.card L = 2 ^ (n * 3) * ((2 ^ (n * 2) - 1) * (2 ^ (n * 3) - 1)) := by
       rw [hX0, card_statedSL_three1527d, hK, ← pow_mul, ← pow_mul]
     have h3 : n * 3 = 9 := by
-      rw [hX, padicValNat_two_pow_mul_odd ((odd_two_pow_sub_one_of_pos (by omega)).mul
-        (odd_two_pow_sub_one_of_pos (by omega)))] at hv
+      rw [hX, padicValNat_two_pow_mul_odd ((odd_two_pow_sub_one' (by omega)).mul
+        (odd_two_pow_sub_one' (by omega)))] at hv
       exact hv
     obtain rfl : n = 3 := by omega
     rw [hX] at hc
@@ -45,7 +51,7 @@ theorem false_of_d310Two_u38 {W : Type} [CommGroup W] [Finite W] {T L : Subgroup
     omega
   ·
     have hn := one_le_of_card_field hK
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hI : Finset.Icc 1 2 = {1, 2} := by decide
     have hX0 : Nat.card L = Nat.card ↥(StatedSp 2 K) :=
       (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
@@ -53,30 +59,30 @@ theorem false_of_d310Two_u38 {W : Type} [CommGroup W] [Finite W] {T L : Subgroup
       rw [hX0, CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, hK, hI,
         Finset.prod_pair (by norm_num), ← pow_mul, ← pow_mul, ← pow_mul]
       norm_num
-    rw [hX, padicValNat_two_pow_mul_odd ((odd_two_pow_sub_one_of_pos (by omega)).mul
-      (odd_two_pow_sub_one_of_pos (by omega)))] at hv
+    rw [hX, padicValNat_two_pow_mul_odd ((odd_two_pow_sub_one' (by omega)).mul
+      (odd_two_pow_sub_one' (by omega)))] at hv
     omega
   ·
     have h1 := Nat.card_le_card_of_surjective (α := ↥(alternatingGroup (Fin 6))) π hπ.1
-    rw [card_alternatingGroup1527d 6 (by norm_num)] at h1
+    rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
     norm_num [Nat.factorial] at h1
     omega
   ·
     have h1 := Nat.card_le_card_of_surjective (α := ↥(StatedSL 4 K)) π hπ.1
-    rw [card_statedSL1527d (d := 4) (by norm_num), hK] at h1
+    rw [Open.StatedAPI.card_statedSL_eq_prod (d := 4) (by norm_num), hK] at h1
     norm_num [Finset.prod_Icc_succ_top] at h1
     omega
   ·
-    have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hX : Nat.card L = Nat.card ↥(StatedSL 5 K) :=
       (Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv).symm
-    rw [hX, card_statedSL1527d (d := 5) (by norm_num), hK] at hc
+    rw [hX, Open.StatedAPI.card_statedSL_eq_prod (d := 5) (by norm_num), hK] at hc
     norm_num [Finset.prod_Icc_succ_top] at hc
     omega
   ·
     have h1 := Nat.card_le_card_of_surjective (α := ↥(alternatingGroup (Fin 7))) π hπ.1
     have h2 : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-      rw [card_alternatingGroup1527d 7 (by norm_num)]
+      rw [Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
       norm_num [Nat.factorial]
     omega
 
@@ -113,7 +119,7 @@ theorem nonempty_quotCenter_autK (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     Nonempty ((cStar K ⧸ Subgroup.center (cStar K)) ≃*
       (↥C.autK ⧸ Subgroup.center ↥C.autK)) := by
   refine quotCenter_mulEquiv_of_central_ker C.autKSurj C.autKSurj_surjective ?_ ?_
-  · rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple C.hq C.autKSurj.ker
+  · rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy C.hq C.autKSurj.ker
       with h | h
     · exact h
     · exfalso
@@ -128,7 +134,7 @@ theorem nonempty_quotCenter_autK (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
 
 theorem odd_card_center_autK (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     (h1334 : A6.Stmt13_3_4) : Odd (Nat.card (Subgroup.center ↥C.autK)) := by
-  refine odd_card_center_of_pCore_eq_bot ?_
+  refine SteinbergCD.odd_card_center_of_pCore_eq_bot ?_
   have h := C.pCoreOf_autK h1222 h1332 h1334
   rw [pCoreOf, Subgroup.map_eq_bot_iff_of_injective _ C.autK.subtype_injective] at h
   exact h

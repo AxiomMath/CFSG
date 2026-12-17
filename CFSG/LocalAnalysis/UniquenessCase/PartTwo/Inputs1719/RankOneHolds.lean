@@ -27,14 +27,6 @@ private theorem r1asm_pRank_top_eq_one {Y : Type} [Group Y] [Finite Y] {K : Subg
   rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
   omega
 
-private theorem r1asm_center_eq_bot {G : Type} [Group G] (hq : CFSG.Open.IsQuasisimple G)
-    (hs : IsSimpleGroup G) : center G = ⊥ := by
-  refine (hs.eq_bot_or_eq_top_of_normal (center G)).resolve_right fun h => ?_
-  have := hq.2
-  obtain ⟨x, hx⟩ := exists_ne (1 : G ⧸ center G)
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
-  exact hx ((QuotientGroup.eq_one_iff g).2 (h ▸ mem_top g))
-
 private theorem r1asm_isSimpleGroup_of_isSpor {G : Type} [Group G]
     (h : IsSpor G .J1) : IsSimpleGroup G := by
   obtain ⟨φ⟩ := h

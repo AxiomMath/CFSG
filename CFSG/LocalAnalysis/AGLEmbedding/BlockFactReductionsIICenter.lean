@@ -9,6 +9,7 @@ public import CFSG.GH74.Generic.GKFCover
 public import CFSG.Alternating.Multipliers.Main
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 import CFSG.Adapters.LinearCatalogStated
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -125,12 +126,6 @@ theorem isCyclic_of_le_center_of_alternating {A : Type} [Group A]
     exact isCyclic_of_subsingleton
   · exact isCyclic_of_prime_card (by simpa using hk)
 
-open TauCeti in
-theorem statedClassicalModel_of_typeA {K : Type} [Group K] {r : ℕ} {q : PrimePower}
-    (hv : (LieTypeIndex.A r q).Valid) (e : K ≃* ValidLieTypeIndex.Group ⟨.A r q, hv⟩) :
-    CFSG.Assembly.LowTwoRank.StatedClassicalModel K .PSL (r + 1) q.p q.exponent :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
-
 end Multiplier
 
 @[expose] def KFactCenterOddCyclic : Prop :=
@@ -155,7 +150,7 @@ theorem kFactCenterOddCyclic_of_griess
         (not_dvd_multiplierOrders_of_two _ _ _ hf hℓ hℓ2) hPZ hP
     cases d
     case A r q =>
-      have hc := statedClassicalModel_of_typeA hv (MulEquiv.refl _)
+      have hc := Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv (MulEquiv.refl _)
       have hm : CFSG.Models.LieModel _ _ _ _ _ := ⟨hc.1, Or.inl hc⟩
       rw [show q.p = 2 from hd] at hm
       exact key q.exponent_pos hm
@@ -204,7 +199,7 @@ theorem kFactCenterOddCyclic_of_griess
     · have hq' : q.p = 7 ∧ q.exponent = 1 := by
         rw [PrimePower.card_def] at hq7
         exact (by norm_num : Nat.Prime 7).pow_eq_iff.mp hq7
-      have hc := statedClassicalModel_of_typeA hv (MulEquiv.refl _)
+      have hc := Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv (MulEquiv.refl _)
       have hm : CFSG.Models.LieModel _ _ _ _ _ := ⟨hc.1, Or.inl hc⟩
       rw [hq'.1, hq'.2] at hm
       refine isCyclic_of_le_center_of_lieModel hGA e hm hℓ ?_ hPZ hP
@@ -220,7 +215,7 @@ theorem kFactCenterOddCyclic_of_griess
       simp [genericOrders, exceptionalOrders, hℓ.ne_one]
   · obtain ⟨e⟩ := hm
     exact isCyclic_of_le_center_of_alternating
-      (five_le_of_isPerfect_mulEquiv_alternatingGroup e) e hℓ hℓ2 hPZ hP
+      (five_le_of_perfect_mulEquiv_alternatingGroup e) e hℓ hℓ2 hPZ hP
 
 theorem kFactBlockCenterCyclic_of_oddCyclic (h93 : Asc81bNineThree)
     (h : KFactCenterOddCyclic) : KFactBlockCenterCyclic := by

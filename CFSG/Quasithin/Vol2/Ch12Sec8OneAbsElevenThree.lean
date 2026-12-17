@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsEleven
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsHat
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -195,8 +196,8 @@ theorem eleven_three (D : HatModelU (uA V V₁)) (ψ : G → G)
       have h3 : g⁻¹ * y * g ∈ rconj (centerOf (uA V V₁)) g ⊓ uA V V₁ := ⟨heZ, heU⟩
       rw [S.ten_one_symm hg] at h3
       have hV₁gV : rconj V₁ g ≤ V := S.l2Setting.V₁_le_rconj_V hg.mem
-      obtain ⟨c, hc, v, hv, hcv⟩ := exists_eq_mul_of_mem_sup_of_forall_commute
-        (A := centerOf (uA V V₁) ⊓ rconj (centerOf (uA V V₁)) g) (B := rconj V₁ g)
+      obtain ⟨c, hc, v, hv, hcv⟩ := exists_mul_of_mem_sup'
+        (H := centerOf (uA V V₁) ⊓ rconj (centerOf (uA V V₁)) g) (K := rconj V₁ g)
         (fun c hc v hv => (Subgroup.mem_centralizer_iff.mp hc.1.2 v
           (le_uA V V₁ (hV₁gV hv))).symm) h3
       have hcE : c ∈ wA V V₁ ⊓ rconj (wA V V₁) g :=

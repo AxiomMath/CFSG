@@ -2,6 +2,9 @@ module
 
 public import Mathlib.GroupTheory.Transfer
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -77,47 +80,6 @@ section Lift
 
 variable {M X : Type} [Group M] [Finite M] [Group X] [Finite X]
 
-omit [Finite X] in
-private theorem mem_closure_pair {a b : X} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) {d : X} (hd : d ∈ closure ({a, b} : Set X)) :
-    d = 1 ∨ d = a ∨ d = b ∨ d = a * b := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have key : ∀ x y : X, (x = 1 ∨ x = a ∨ x = b ∨ x = a * b) →
-      (y = 1 ∨ y = a ∨ y = b ∨ y = a * b) →
-        (x * y = 1 ∨ x * y = a ∨ x * y = b ∨ x * y = a * b) := by
-    have hba : b * a = a * b := hab.symm
-    have h1 : a * (a * b) = b := by rw [← mul_assoc, ha, one_mul]
-    have h2 : b * (a * b) = a := by rw [← mul_assoc, hba, mul_assoc, hb, mul_one]
-    have h3 : a * b * a = b := by rw [mul_assoc, hba, ← mul_assoc, ha, one_mul]
-    have h4 : a * b * b = a := by rw [mul_assoc, hb, mul_one]
-    have h5 : a * b * (a * b) = 1 := by rw [← mul_assoc, h3, hb]
-    rintro x y (rfl | rfl | rfl | rfl) (rfl | rfl | rfl | rfl) <;>
-      simp only [one_mul, mul_one, ha, hb, h1, h2, h3, h4, h5, hba, true_or, or_true]
-  induction hd using closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy => exact key x y hx hy
-  | inv x _ hx =>
-    rcases hx with rfl | rfl | rfl | rfl
-    · exact Or.inl inv_one
-    · exact Or.inr (Or.inl hai)
-    · exact Or.inr (Or.inr (Or.inl hbi))
-    · refine Or.inr (Or.inr (Or.inr ?_))
-      rw [mul_inv_rev, hai, hbi, hab]
-
-omit [Finite M] in
-private theorem eq_one_of_two_elem_of_odd {K : Subgroup M} (hK : Odd (Nat.card K)) {x : M}
-    (hxK : x ∈ K) {n : ℕ} (hx : x ^ 2 ^ n = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hx
-  have h2 : orderOf x ∣ Nat.card K := K.orderOf_dvd_natCard hxK
-  have hcop : Nat.Coprime (2 ^ n) (Nat.card K) :=
-    Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr hK)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
 omit [Finite M] [Finite X] in
 private theorem exists_pair_isPGroup {π : M →* X} {t : M} {vbar : X}
     (hcomm : π t * vbar = vbar * π t) (ht : orderOf t = 2) (hvbar : orderOf vbar = 2) :
@@ -127,7 +89,7 @@ private theorem exists_pair_isPGroup {π : M →* X} {t : M} {vbar : X}
   set D : Subgroup X := closure ({π t, vbar} : Set X)
   have hDsq : ∀ d ∈ D, d * d = 1 := by
     intro d hd
-    rcases mem_closure_pair hπt2 hv2 hcomm hd with rfl | rfl | rfl | rfl
+    rcases mem_closure_pair_of_comm hπt2 hv2 hcomm hd with rfl | rfl | rfl | rfl
     · exact mul_one 1
     · exact hπt2
     · exact hv2
@@ -176,7 +138,7 @@ theorem exists_involution_lift_centralizing
     have hxK : (((x : ↥H) : M)) ∈ π.ker := congrArg Subtype.val hx
     have hx' : (((x : ↥H) : M)) ^ 2 ^ n = 1 := by
       simpa using congrArg (fun y : ↥(T : Subgroup ↥H) => ((y : ↥H) : M)) hn
-    exact Subtype.ext (Subtype.ext (eq_one_of_two_elem_of_odd hodd hxK hx'))
+    exact Subtype.ext (Subtype.ext (eq_one_of_mem_odd_of_pow hodd hxK hx'))
   obtain ⟨w, hwT, hw⟩ := (hTD ▸ mem_top (⟨vbar, hvD⟩ : ↥D) :
     (⟨vbar, hvD⟩ : ↥D) ∈ (T : Subgroup ↥H).map ψ)
   refine ⟨((w : ↥H) : M), ?_, ?_, congrArg Subtype.val hw⟩

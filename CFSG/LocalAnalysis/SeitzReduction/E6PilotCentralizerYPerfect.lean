@@ -67,9 +67,9 @@ theorem pinnedX_mem_yRadical_sup_yLevi {γ : Fin Tag.E6.rank → ℤ} (hγ : IsR
     (⟨pinnedX .E6 K γ c, pinnedX_mem_adjointGroup γ c⟩ : adjointGroup .E6 K) ∈
       yRadical K ⊔ yLevi K := by
   rcases h with h | h
-  · exact mem_sup_right (mem_yLevi_iff.2 (rootSubgroup_le_yLeviGL ⟨hγ, h⟩
+  · exact Subgroup.mem_sup_right (mem_yLevi_iff.2 (rootSubgroup_le_yLeviGL ⟨hγ, h⟩
       (mem_rootSubgroup.2 ⟨c, rfl⟩)))
-  · exact mem_sup_left (mem_yRadical_iff.2 (pinnedX_mem_rootSpan (S := yRadicalRoots) ⟨hγ, h⟩ c))
+  · exact Subgroup.mem_sup_left (mem_yRadical_iff.2 (pinnedX_mem_rootSpan (S := yRadicalRoots) ⟨hγ, h⟩ c))
 
 theorem yRadical_le_commutator [CharP K 2] :
     yRadical K ≤ ⁅yRadical K ⊔ yLevi K, yRadical K ⊔ yLevi K⁆ := by

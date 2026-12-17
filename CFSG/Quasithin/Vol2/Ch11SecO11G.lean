@@ -82,7 +82,7 @@ theorem l24Unique_of_isHat {X : Type} [Group X] (hQ : IsHat Q X)
   refine l24Unique_of_quot_center (by rw [hZ]; decide) ?_
   have hS' := isSylowTwoOf_top_map_of_surjective hS (QuotientGroup.mk' (Subgroup.center Q))
     (QuotientGroup.mk'_surjective _)
-  exact l24Unique_of_equiv (isSylowTwoOf_map_equiv e hS') (hX _ (isSylowTwoOf_map_equiv e hS'))
+  exact l24Unique_of_equiv (H13.Sec1211He.isSylowTwoOf_top_map e hS') (hX _ (H13.Sec1211He.isSylowTwoOf_top_map e hS'))
     ⟨e⟩ hS'
 
 theorem l24Unique_hat7 (hQ : IsHat Q (alternatingGroup (Fin 7))) {S : Subgroup Q}

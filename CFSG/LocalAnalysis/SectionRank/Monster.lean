@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SectionRank.SignLines
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -15,17 +17,9 @@ section Dihedral
 
 variable {G : Type*} [Group G]
 
-theorem inv_eq_self_of_sq_eq_one {u : G} (hu : u ^ 2 = 1) : u⁻¹ = u :=
-  inv_eq_of_mul_eq_one_left (by rw [← sq, hu])
-
-theorem conj_mul_eq_inv {u v : G} (hu : u ^ 2 = 1) (hv : v ^ 2 = 1) :
-    u * (u * v) * u⁻¹ = (u * v)⁻¹ := by
-  rw [mul_inv_rev, inv_eq_self_of_sq_eq_one hu, inv_eq_self_of_sq_eq_one hv, ← mul_assoc,
-    ← sq, hu, one_mul]
-
 theorem commutatorElement_eq_sq {u v : G} (hu : u ^ 2 = 1) (hv : v ^ 2 = 1) :
     ⁅u, v⁆ = (u * v) ^ 2 := by
-  rw [commutatorElement_def, inv_eq_self_of_sq_eq_one hu, inv_eq_self_of_sq_eq_one hv, sq]
+  rw [commutatorElement_def, inv_self_of_sq hu, inv_self_of_sq hv, sq]
   group
 
 variable {p : ℕ} [hp : Fact p.Prime]
@@ -53,7 +47,7 @@ theorem independent_dihedral_odd_subgroups (hp2 : p ≠ 2) {r : ℕ} (u v : Fin 
   have hkey : ∀ i (n : ℕ), Commute (u i) (x i ^ n) → x i ^ n = 1 := by
     intro i n hc
     have h1 : u i * x i ^ n * (u i)⁻¹ = (x i ^ n)⁻¹ := by
-      rw [← MulAut.conj_apply, map_pow, MulAut.conj_apply, conj_mul_eq_inv (hu i) (hv i),
+      rw [← MulAut.conj_apply, map_pow, MulAut.conj_apply, conj_mul_eq_inv_of_sq (hu i) (hv i),
         inv_pow]
     rw [hc.eq, mul_inv_cancel_right] at h1
     have h2 : x i ^ (2 * n) = 1 := by
@@ -152,7 +146,7 @@ theorem eq_of_adj_of_collapsed (htri : Γ.CliqueFree 3) (s : V → G) (hs : ∀ 
     rw [h3, h2, one_mul] at this
     exact this.symm
   have := eq_inv_of_mul_eq_one_left h1
-  rw [inv_eq_self_of_sq_eq_one (hs c)] at this
+  rw [inv_self_of_sq (hs c)] at this
   exact this.symm
 
 theorem orderOf_mul_eq_three_of_adj (hconn : Γ.Connected) (htri : Γ.CliqueFree 3) (s : V → G)
@@ -166,7 +160,7 @@ theorem orderOf_mul_eq_three_of_adj (hconn : Γ.Connected) (htri : Γ.CliqueFree
     rw [orderOf_eq_one_iff] at h
     have heq : s u = s v := by
       have := eq_inv_of_mul_eq_one_left h
-      rwa [inv_eq_self_of_sq_eq_one (hs v)] at this
+      rwa [inv_self_of_sq (hs v)] at this
     let P : V → Prop := fun a => ∃ b, Γ.Adj a b ∧ s a = s b
     have hstep : ∀ a c, P a → Γ.Adj a c → P c ∧ s c = s a := by
       rintro a c ⟨b, hab, hb⟩ hac
@@ -294,12 +288,6 @@ theorem y443Gen_rel (i j : Fin 12) (hij : i.val < j.val) :
     (if y443Adjacent i j then 3 else 2)) (Or.inl (Or.inr ⟨i, j, hij, by congr⟩))
   rwa [QuotientGroup.mk_pow, QuotientGroup.mk_mul] at h
 
-theorem commute_of_sq_mul_eq_one {G : Type*} [Group G] {a b : G} (ha : a ^ 2 = 1)
-    (hb : b ^ 2 = 1) (h : (a * b) ^ 2 = 1) : Commute a b := by
-  have h1 : a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_left (by rw [← sq, h])).symm
-  rw [mul_inv_rev, inv_eq_self_of_sq_eq_one ha, inv_eq_self_of_sq_eq_one hb] at h1
-  exact h1
-
 theorem y443Gen_edge (i j : Fin 12) (h : y443Graph.Adj i j) :
     (y443Gen i * y443Gen j) ^ 3 = 1 := by
   classical
@@ -310,8 +298,8 @@ theorem y443Gen_edge (i j : Fin 12) (h : y443Graph.Adj i j) :
   · have := y443Gen_rel j i hgt
     simp only [show y443Adjacent j i from h.symm, ↓reduceIte] at this
     have hinv : y443Gen i * y443Gen j = (y443Gen j * y443Gen i)⁻¹ := by
-      rw [mul_inv_rev, inv_eq_self_of_sq_eq_one (y443Gen_sq i),
-        inv_eq_self_of_sq_eq_one (y443Gen_sq j)]
+      rw [mul_inv_rev, inv_self_of_sq (y443Gen_sq i),
+        inv_self_of_sq (y443Gen_sq j)]
     rw [hinv, inv_pow, this, inv_one]
 
 theorem y443Gen_commute (i j : Fin 12) (hij : i ≠ j) (h : ¬ y443Graph.Adj i j) :

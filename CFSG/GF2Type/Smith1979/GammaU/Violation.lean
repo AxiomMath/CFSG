@@ -3,6 +3,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.GammaU.ViolationDefs
 public import CFSG.GF2Type.Smith1979.GammaU.StepABase
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -204,7 +205,7 @@ theorem f4Indep_spec {x y : ℕ} (hx : x < 4096) (hy : y < 4096) (h : f4Indep x 
     exact hyx (vecOf_inj hy hx hab)
   · simp only [one_smul] at hab
     rw [← vecOf_xor] at hab
-    exact hyxt (vecOf_inj hy (xor_lt hx htx) hab)
+    exact hyxt (vecOf_inj hy (xor_lt_4096 hx htx) hab)
 
 theorem eq_of_add_eq_zero {x y : V12} (h : x + y = 0) : x = y := by
   have := congrArg (· + y) h
@@ -231,7 +232,7 @@ theorem f2Indep3_spec {x y w : ℕ} (hx : x < 4096) (hy : y < 4096) (hw : w < 40
   · exact (hwx (vecOf_inj hw hx (eq_of_add_eq_zero habc).symm)).elim
   · exact (hyx (vecOf_inj hy hx (eq_of_add_eq_zero habc).symm)).elim
   · rw [← vecOf_xor] at habc
-    exact (hwxy (vecOf_inj hw (xor_lt hx hy) (eq_of_add_eq_zero habc).symm)).elim
+    exact (hwxy (vecOf_inj hw (xor_lt_4096 hx hy) (eq_of_add_eq_zero habc).symm)).elim
 
 theorem d2uCheck_spec {W : List (Array ℕ × Array ℕ)} (hW : PairsOK W) {Lc H : List (Array ℕ)}
     (hLc : ∀ r ∈ Lc, okRows r = true) (h : d2uCheck (orbitTr W) Lc H = true) :

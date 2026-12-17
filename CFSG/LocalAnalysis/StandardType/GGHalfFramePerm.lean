@@ -17,9 +17,6 @@ private theorem card_eq_of_frame {n s r : ℕ}
   have h := Fintype.card_congr ε
   simpa [Fintype.card_sum, Fintype.card_prod] using h
 
-private theorem one_add_one_f2 : (1 : F2) + 1 = 0 := by
-  linear_combination gf2_two
-
 private noncomputable def stdFrameAux {n s r : ℕ}
     (ε : Fin (n + 1) ≃ (Fin 2 × Fin s) ⊕ Fin r) :
     (Fin 2 × Fin s) ⊕ Fin r ≃ Fin (n + 1) := by
@@ -101,7 +98,7 @@ private theorem pairIdx_succ_eq {n s r : ℕ}
   rw [Fin.val_succ, pairIdx_val, stdFrame_symm_inl_val]
   simp
 
-private theorem det_rhoM : rhoM.det = 1 := by
+public theorem det_rhoM : rhoM.det = 1 := by
   rw [rhoM, Matrix.det_fin_two_of]
   rw [zero_mul, one_mul, zero_sub, neg_eq_iff_add_eq_zero, one_add_one_f2]
 
@@ -156,7 +153,7 @@ private theorem nsMat_std_single_coe {n s r : ℕ}
       Equiv.symm_apply_eq, Equiv.apply_symm_apply]
     simp
 
-private theorem transvection_prod_coe {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
+public theorem transvection_prod_coe {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
     ((SpecialLinearGroup.transvection hij (1 : F2) *
         SpecialLinearGroup.transvection hij.symm 1 : SpecialLinearGroup (Fin N) F2) :
         Matrix (Fin N) (Fin N) F2) =
@@ -167,23 +164,6 @@ private theorem transvection_prod_coe {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
   rw [Matrix.single_mul_single_same, mul_one]
   abel
 
-private theorem transvection_self_mul' {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
-    SpecialLinearGroup.transvection hij (1 : F2) *
-      SpecialLinearGroup.transvection hij 1 = 1 := by
-  rw [← SpecialLinearGroup.transvection_add, one_add_one_f2]
-  exact SpecialLinearGroup.transvection_coeff_zero hij
-
-private theorem omegaBlock_eq_tv_mul (n : ℕ) (k : Fin n) :
-    omegaBlock n k =
-      SpecialLinearGroup.transvection
-          (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne (1 : F2) *
-        SpecialLinearGroup.transvection
-          ((show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne.symm) 1 := by
-  rw [omegaBlock, ← slPerm_swap_castSucc_succ gf2_two k,
-    slPerm_swap_eq_transvections gf2_two
-      (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne,
-    mul_assoc, transvection_self_mul', mul_one]
-
 private theorem nsSL_std_single {n s r : ℕ}
     (ε : Fin (n + 1) ≃ (Fin 2 × Fin s) ⊕ Fin r) (j : Fin s) :
     SLNS.nsSL (stdFrame ε) det_rhoM (Pi.single j 1) = omegaBlock n (pairIdx ε j) := by
@@ -191,7 +171,7 @@ private theorem nsSL_std_single {n s r : ℕ}
   change SLNS.nsMat (stdFrame ε) rhoM (Pi.single j 1) =
     ((omegaBlock n (pairIdx ε j) : SpecialLinearGroup (Fin (n + 1)) F2) :
       Matrix (Fin (n + 1)) (Fin (n + 1)) F2)
-  rw [nsMat_std_single_coe ε j, omegaBlock_eq_tv_mul, transvection_prod_coe,
+  rw [nsMat_std_single_coe ε j, omegaBlock_eq_xy, transvection_prod_coe,
       pairIdx_castSucc_eq ε j, pairIdx_succ_eq ε j]
 
 private theorem pairIdx_mem {n s r : ℕ}
@@ -199,7 +179,7 @@ private theorem pairIdx_mem {n s r : ℕ}
     omegaBlock n (pairIdx ε j) ∈ halfTorus n :=
   Subgroup.subset_closure ⟨pairIdx ε j, by rw [pairIdx_val]; omega, rfl⟩
 
-private theorem slPerm_inv_mul_mul_coe {N : ℕ} (π : Equiv.Perm (Fin N))
+public theorem slPerm_inv_mul_mul_coe {N : ℕ} (π : Equiv.Perm (Fin N))
     (M : Matrix (Fin N) (Fin N) F2) :
     (((slPerm gf2_two π)⁻¹ : SpecialLinearGroup (Fin N) F2) : Matrix (Fin N) (Fin N) F2) * M *
         (slPerm gf2_two π : Matrix (Fin N) (Fin N) F2) = M.submatrix π π := by

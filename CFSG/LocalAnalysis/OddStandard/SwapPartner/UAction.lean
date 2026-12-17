@@ -5,20 +5,13 @@ public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineL34SuzOuter
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 
 public section
 
 namespace CFSG.OddStandard.AltStdSec.SwapPartner
 
 open Subgroup
-
-theorem card_mulAut_alternatingGroup (n : ℕ) (hn : 5 ≤ n) (hn6 : n ≠ 6) :
-    Nat.card (MulAut (alternatingGroup (Fin n))) = n.factorial := by
-  have hbij := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj n hn hn6
-  have hcard : Nat.card (MulAut (alternatingGroup (Fin n))) = Nat.card (Equiv.Perm (Fin n)) :=
-    Nat.card_congr
-      (Equiv.ofBijective (MulAut.conjNormal (H := alternatingGroup (Fin n))) hbij).symm
-  rw [hcard, Nat.card_perm, Nat.card_fin]
 
 theorem padicValNat_two_factorial_eight : padicValNat 2 (Nat.factorial 8) = 7 := by
   have h : Nat.factorial 8 = 2 ^ 7 * 315 := by decide

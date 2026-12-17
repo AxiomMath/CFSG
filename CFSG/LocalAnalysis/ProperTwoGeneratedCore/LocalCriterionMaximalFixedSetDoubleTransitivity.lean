@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionMaximalFixedSetAction
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionMaximalPrimePairs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -55,7 +56,7 @@ theorem point_subgroup_transitive_of_base_pair_sylows [Finite G]
   obtain ⟨QH, hQHimage⟩ := ambient_sylow_restrict_to_point p H Q (hQ.trans inf_le_left)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq H QH PH
   have hconj : rightConjugate (Q : Subgroup G) (g : G)⁻¹ = (P : Subgroup G) := by
-    have hh := sylow_ambient_image_smul p H QH g
+    have hh := sylow_subtype_smul_image p H QH g
     rw [hg, hPHimage, hQHimage] at hh
     simpa only [rightConjugate, Subgroup.conjBy, inv_inv] using hh.symm
   have hbQ : b ∈ pointFixedSet H (Q : Subgroup G) :=

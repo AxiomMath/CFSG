@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Notation
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -15,22 +17,6 @@ abbrev GL33 : Type := GL (Fin 3) (ZMod 3)
 abbrev SL23 : Type := Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)
 
 section Finite
-
-theorem inv_mem_of_mul_mem {M : Type*} [Group M] [Finite M] {S : Set M} (h1 : (1 : M) ∈ S)
-    (hmul : ∀ x ∈ S, ∀ y ∈ S, x * y ∈ S) {x : M} (hx : x ∈ S) : x⁻¹ ∈ S := by
-  have hpow : ∀ n : ℕ, x ^ n ∈ S := by
-    intro n
-    induction n with
-    | zero => simpa using h1
-    | succ n ih =>
-      rw [pow_succ]
-      exact hmul _ ih _ hx
-  have hpos : 0 < orderOf x := orderOf_pos x
-  have h : x ^ (orderOf x - 1) = x⁻¹ := by
-    apply eq_inv_of_mul_eq_one_left
-    rw [← pow_succ, Nat.sub_add_cancel hpos, pow_orderOf_eq_one]
-  rw [← h]
-  exact hpow _
 
 end Finite
 
@@ -65,7 +51,7 @@ theorem isYStd_one : IsYStd (1 : Matrix (Fin 3) (Fin 3) (ZMod 3)) := by
     rw [Units.val_one]
     exact isYStd_one
   inv_mem' {M} hM := by
-    refine inv_mem_of_mul_mem (S := {M : GL33 | IsYStd (M : Matrix (Fin 3) (Fin 3) (ZMod 3))})
+    refine inv_mem_of_mul_closed (S := {M : GL33 | IsYStd (M : Matrix (Fin 3) (Fin 3) (ZMod 3))})
       ?_ ?_ hM
     · change IsYStd ((1 : GL33) : Matrix (Fin 3) (Fin 3) (ZMod 3))
       rw [Units.val_one]
@@ -77,11 +63,6 @@ theorem isYStd_one : IsYStd (1 : Matrix (Fin 3) (Fin 3) (ZMod 3)) := by
 
 theorem mem_yStd_iff {M : GL33} : M ∈ yStd ↔ IsYStd (M : Matrix (Fin 3) (Fin 3) (ZMod 3)) :=
   Iff.rfl
-
-theorem zmod_three_pow_three_pow (x : ZMod 3) (k : ℕ) : x ^ 3 ^ k = x := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, pow_mul, ih, ZMod.pow_card]
 
 theorem pow_row_two {M : Matrix (Fin 3) (Fin 3) (ZMod 3)} (h0 : M 2 0 = 0) (h1 : M 2 1 = 0)
     (n : ℕ) : (M ^ n) 2 0 = 0 ∧ (M ^ n) 2 1 = 0 ∧ (M ^ n) 2 2 = M 2 2 ^ n := by
@@ -99,12 +80,12 @@ theorem mem_yStd_of_pow {M : GL33} (h0 : (M : Matrix (Fin 3) (Fin 3) (ZMod 3)) 2
   have hk' : (M : Matrix (Fin 3) (Fin 3) (ZMod 3)) ^ 3 ^ k = 1 := by
     rw [← Units.val_pow_eq_pow_val, hk, Units.val_one]
   obtain ⟨-, -, h2⟩ := pow_row_two h0 h1 (3 ^ k)
-  rw [hk', zmod_three_pow_three_pow] at h2
+  rw [hk', zmod_three_pow_pow] at h2
   refine ⟨h0, h1, ?_, ?_⟩
   · rw [← h2]
     simp
   · have h := congrArg Matrix.det hk'
-    rwa [Matrix.det_pow, Matrix.det_one, zmod_three_pow_three_pow] at h
+    rwa [Matrix.det_pow, Matrix.det_one, zmod_three_pow_pow] at h
 
 end YStd
 

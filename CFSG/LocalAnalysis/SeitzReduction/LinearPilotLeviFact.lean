@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCoresTori
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCoresAbstract
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRootSL2Aut
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -31,14 +32,6 @@ theorem BlockDiagOn.mul {I : Finset (Fin n)} {x y : Matrix (Fin n) (Fin n) F}
   · rw [Matrix.mul_apply, Finset.sum_eq_single j (fun k _ hkj => by rw [hy k j hkj (Or.inr hj), mul_zero])
       (fun h => absurd (Finset.mem_univ j) h)]
 
-private theorem mul_apply_of_diag {d x : Matrix (Fin n) (Fin n) F} (hd : ∀ i j, i ≠ j → d i j = 0)
-    (i j : Fin n) : (d * x) i j = d i i * x i j ∧ (x * d) i j = x i j * d j j := by
-  refine ⟨?_, ?_⟩
-  · rw [Matrix.mul_apply, Finset.sum_eq_single i (fun k _ hki => by rw [hd i k (Ne.symm hki), zero_mul])
-      (fun h => absurd (Finset.mem_univ i) h)]
-  · rw [Matrix.mul_apply, Finset.sum_eq_single j (fun k _ hkj => by rw [hd k j hkj, mul_zero])
-      (fun h => absurd (Finset.mem_univ j) h)]
-
 theorem blockDiagOn_of_mem {N I : Finset (Fin n)} {D : Set (SpecialLinearGroup (Fin n) F)}
     (hdiag : ∀ d ∈ D, ∀ i j, i ≠ j → (d : Matrix (Fin n) (Fin n) F) i j = 0)
     (hsep : ∀ i ∈ N, ∀ j ∈ N, i ≠ j → (i ∉ I ∨ j ∉ I) →
@@ -52,7 +45,7 @@ theorem blockDiagOn_of_mem {N I : Finset (Fin n)} {D : Set (SpecialLinearGroup (
     have e := congrFun (congrFun (congrArg
       (fun A : SpecialLinearGroup (Fin n) F => (A : Matrix (Fin n) (Fin n) F)) hc) i) j
     simp only [Matrix.SpecialLinearGroup.coe_mul] at e
-    rw [(mul_apply_of_diag (hdiag d hd) i j).1, (mul_apply_of_diag (hdiag d hd) i j).2] at e
+    rw [(mul_apply_of_offDiag_eq_zero (hdiag d hd) i j).1, (mul_apply_of_offDiag_eq_zero (hdiag d hd) i j).2] at e
     have h0 : ((d : Matrix (Fin n) (Fin n) F) i i - (d : Matrix (Fin n) (Fin n) F) j j) *
         (x : Matrix (Fin n) (Fin n) F) i j = 0 := by linear_combination e
     exact (mul_eq_zero.mp h0).resolve_left (sub_ne_zero.mpr hne)
@@ -111,7 +104,7 @@ theorem perfectCore_inf_centralizer_eq_blockSpecialLinear [Finite F] {N I : Fins
     apply Subtype.ext
     simp only [Matrix.SpecialLinearGroup.coe_mul]
     ext i j
-    rw [(mul_apply_of_diag (hdiag d hd) i j).1, (mul_apply_of_diag (hdiag d hd) i j).2]
+    rw [(mul_apply_of_offDiag_eq_zero (hdiag d hd) i j).1, (mul_apply_of_offDiag_eq_zero (hdiag d hd) i j).2]
     by_cases hij : i ∈ I ∧ j ∈ I
     · rw [hconst d hd i hij.1 j hij.2, mul_comm]
     · rw [(mem_blockSpecialLinear.mp hx) i j (by tauto)]
@@ -128,8 +121,8 @@ theorem inv_apply_of_diag {g : SpecialLinearGroup (Fin n) F}
     rw [mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one, one_apply_ne hij]
   have h2 : ((g * g⁻¹ : SpecialLinearGroup (Fin n) F) : Matrix (Fin n) (Fin n) F) i i = 1 := by
     rw [mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one, one_apply_eq]
-  rw [Matrix.SpecialLinearGroup.coe_mul, (mul_apply_of_diag hg i j).1] at h1
-  rw [Matrix.SpecialLinearGroup.coe_mul, (mul_apply_of_diag hg i i).1] at h2
+  rw [Matrix.SpecialLinearGroup.coe_mul, (mul_apply_of_offDiag_eq_zero hg i j).1] at h1
+  rw [Matrix.SpecialLinearGroup.coe_mul, (mul_apply_of_offDiag_eq_zero hg i i).1] at h2
   exact (mul_eq_zero.mp h1).resolve_left (left_ne_zero_of_mul_eq_one h2)
 
 theorem conj_mem_blockSpecialLinear_of_diag {N : Finset (Fin n)}
@@ -140,13 +133,13 @@ theorem conj_mem_blockSpecialLinear_of_diag {N : Finset (Fin n)}
   rw [mem_blockSpecialLinear]
   intro i j hij
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    (mul_apply_of_diag (inv_apply_of_diag hg) i j).2, (mul_apply_of_diag hg i j).1,
+    (mul_apply_of_offDiag_eq_zero (inv_apply_of_diag hg) i j).2, (mul_apply_of_offDiag_eq_zero hg i j).1,
     (mem_blockSpecialLinear.mp hx) i j hij]
   by_cases h : i = j
   · subst h
     have h2 : ((g * g⁻¹ : SpecialLinearGroup (Fin n) F) : Matrix (Fin n) (Fin n) F) i i = 1 := by
       rw [mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one, one_apply_eq]
-    rw [Matrix.SpecialLinearGroup.coe_mul, (mul_apply_of_diag hg i i).1] at h2
+    rw [Matrix.SpecialLinearGroup.coe_mul, (mul_apply_of_offDiag_eq_zero hg i i).1] at h2
     rw [one_apply_eq, mul_one, h2]
   · rw [one_apply_ne h, mul_zero, zero_mul]
 

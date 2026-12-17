@@ -53,7 +53,7 @@ theorem exists_unitaryOddNeighbourParam_three {f : ℕ} [Finite K₀] [CharP K�
     (hφ x).trans (UnitaryPilot.barRingEquiv_apply h' x).symm
   subst hφb
   have hk2 : CharP h'.fixedField 2 :=
-    CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h'
+    Quasithin.H13.U4Par.charP_fixedField h'
   have hq : ¬(2 * 2 + 1 = 3 ∧ 2 ^ f = 2) := fun h3 => by omega
   refine ⟨K', inferInstance, h', hk2, C₀, hC, h1, fun β => ?_⟩
   have hμ : Function.Injective ((QuotientGroup.mk' (normOneScalars h'

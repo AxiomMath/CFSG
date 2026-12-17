@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE9FamBlkT
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE9FamBlkQ
 public import CFSG.Quasithin.EmptyFaithful.T1521SBlkAutAb
 public import CFSG.Quasithin.EmptyFaithful.T1521SBlkAutPerf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -57,7 +61,7 @@ theorem block_centralizes_of_torus [Finite G] {L P : Subgroup G} {n : ℕ} (hn :
     (Z := blockZ L) hLL hQL hLQ rfl hUc hU2 rfl hZU hirr hv hvQ hv2 hA
   have hLU : L ≤ Subgroup.normalizer (blockU L : Set G) :=
     Subgroup.normalizer_commutator_ge_right (blockQ L) L
-  have hvU : v ∈ Subgroup.normalizer (blockU L : Set G) := A4.mem_normalizer_commutator hvQ hv
+  have hvU : v ∈ Subgroup.normalizer (blockU L : Set G) := mem_normalizer_commutator' hvQ hv
   have hZmem : ∀ z, z ∈ blockZ L ↔ z ∈ blockU L ∧ ∀ l ∈ L, l * z = z * l := by
     intro z
     show z ∈ blockU L ⊓ Subgroup.centralizer (L : Set G) ↔ _
@@ -68,13 +72,13 @@ theorem block_centralizes_of_torus [Finite G] {L P : Subgroup G} {n : ℕ} (hn :
     rw [(hZmem z).1 hz |>.2 l hl]
     group
   have hLZ : L ≤ Subgroup.normalizer (blockZ L : Set G) :=
-    le_normalizer_of_forall_conj_mem1521 fun l hl z hz => by rw [hZcent z hz l hl]; exact hz
+    CFSG.le_normalizer_of_conj fun l hl z hz => by rw [hZcent z hz l hl]; exact hz
   have hUZ : blockU L ≤ Subgroup.normalizer (blockZ L : Set G) :=
-    le_normalizer_of_forall_conj_mem1521 fun u hu z hz => by
+    CFSG.le_normalizer_of_conj fun u hu z hz => by
       have : u * z * u⁻¹ = z := by rw [hUcomm u hu z ((hZmem z).1 hz).1]; group
       rw [this]; exact hz
   have hvZ : v ∈ Subgroup.normalizer (blockZ L : Set G) :=
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨hvU, mem_normalizer_centralizer1521 hv⟩
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨hvU, mem_normalizer_centralizer_of_mem_normalizer hv⟩
   have hδP : ∀ h ∈ P, ⁅h, v⁆ ∈ blockZ L := by
     intro h hh
     have h1 : ⁅h, v⁆ = 1 := by
@@ -125,7 +129,7 @@ theorem block_centerOf_of_torus [Finite G] {L P : Subgroup G} {n : ℕ} (hn : 3 
   have hxL : x ∈ L := hP.1 hx
   have hx1 : α ⟨x, hxL⟩ = 1 := hC ⟨x, hxL⟩ hx (Subtype.ext hxb)
   have hxQ : x ∈ blockQ L := by
-    rw [← AppC.mem_pCore_iff_mem_blockQ (L := L) ⟨x, hxL⟩, ← hαk]
+    rw [← ModA5.mem_pCore_iff_mem_blockQ' (L := L) ⟨x, hxL⟩, ← hαk]
     exact hx1
   have hxU : x ∈ blockU L := blockQ_le_blockU hn hLL hK α hαs hαk hxQ
   have hxZ : x ∈ blockZ L := mem_blockZ_of_commute α β hβk hβe ha hαb hxU hxb.symm
@@ -157,7 +161,7 @@ theorem nrmE9_BlockL2_big {X S L : Subgroup G} (hStd : Std1521 X S L) (hth : ⁅
   have hzB : (z : G) ∈ L ⊓ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) := ⟨z.2, hzN⟩
   have hH : Subgroup.zpowers (z : G) ≤ L ⊓ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.mpr hzB
-  refine ⟨Subgroup.zpowers (z : G), hH.trans le_conjJoin, hH.trans hBJ, ?_, ?_⟩
+  refine ⟨Subgroup.zpowers (z : G), hH.trans L246Double.le_conjJoin_self, hH.trans hBJ, ?_, ?_⟩
   · rw [Nat.card_zpowers, Subgroup.orderOf_coe]
     exact hzodd
   · intro H₀ _ hidx

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalAnisotropicPlaneRegu
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -35,25 +36,6 @@ end Conj
 section QuadSum
 
 variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem quad_sum_add {ι : Type} (t : Finset ι) (x : ι → V) (y : V)
-    (hxx : ∀ i ∈ t, ∀ j ∈ t, i ≠ j → polar Q (x i) (x j) = 0)
-    (hxy : ∀ i ∈ t, polar Q (x i) y = 0) :
-    Q (∑ i ∈ t, x i + y) = ∑ i ∈ t, Q (x i) + Q y := by
-  classical
-  induction t using Finset.induction_on with
-  | empty => simp
-  | insert a t ha ih =>
-    have h1 : polar Q (x a) (∑ i ∈ t, x i) = ∑ i ∈ t, polar Q (x a) (x i) := by
-      simpa only [polarBilin_apply_apply] using map_sum (polarBilin Q (x a)) x t
-    have h2 : polar Q (x a) (∑ i ∈ t, x i + y) = 0 := by
-      rw [polar_add_right, h1, hxy a (Finset.mem_insert_self a t), add_zero]
-      refine Finset.sum_eq_zero fun i hi => hxx a (Finset.mem_insert_self a t) i
-        (Finset.mem_insert_of_mem hi) fun h => ha (h ▸ hi)
-    rw [Finset.sum_insert ha, Finset.sum_insert ha, add_assoc, QuadraticMap.map_add (⇑Q), h2,
-      add_zero, ih (fun i hi j hj hij => hxx i (Finset.mem_insert_of_mem hi) j
-        (Finset.mem_insert_of_mem hj) hij) (fun i hi => hxy i (Finset.mem_insert_of_mem hi)),
-      add_assoc]
 
 end QuadSum
 
@@ -92,7 +74,7 @@ theorem quad_frame
     Q (Φ (d, w)) = ∑ i, Q (Φ (Pi.single i (d i), 0)) + Q (Φ (0, w)) := by
   classical
   rw [frame_eq_sum Φ d w]
-  refine quad_sum_add _ _ _ (fun i _ j _ hij => ?_) (fun i _ => ?_)
+  refine Q_sum_add _ _ _ (fun i _ j _ hij => ?_) (fun i _ => ?_)
   · rw [polar_frame_single hdec, Pi.single_eq_of_ne hij, map_zero]
   · rw [polar_frame_single hdec, Pi.zero_apply, map_zero]
 

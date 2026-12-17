@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.K1214.ActR
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -304,15 +305,15 @@ theorem props_sup {R Z : Subgroup G} {c : G}
   have hZR : ∀ z ∈ Z, ∀ r ∈ R, z * r = r * z := fun z hz r hr => (hRZ r hr z hz).symm
   refine ⟨?_, ?_, ?_⟩
   · intro a ha b hb
-    obtain ⟨z1, hz1, r1, hr1, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute hZR ha
-    obtain ⟨z2, hz2, r2, hr2, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute hZR hb
+    obtain ⟨z1, hz1, r1, hr1, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hZR ha
+    obtain ⟨z2, hz2, r2, hr2, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hZR hb
     have h12 : Commute z1 z2 := hZc z1 hz1 z2 hz2
     have h34 : Commute r1 r2 := hRc r1 hr1 r2 hr2
     have h14 : Commute z1 r2 := hZR z1 hz1 r2 hr2
     have h32 : Commute r1 z2 := hRZ r1 hr1 z2 hz2
     exact Commute.mul_left (Commute.mul_right h12 h14) (Commute.mul_right h32 h34)
   · intro q hq
-    obtain ⟨z, hz, r, hr, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute hZR hq
+    obtain ⟨z, hz, r, hr, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hZR hq
     have hdz : c * z * c⁻¹ * z⁻¹ ∈ Z := Z.mul_mem (hcZ z hz) (Z.inv_mem hz)
     have hdr : c * r * c⁻¹ * r⁻¹ ∈ R := R.mul_mem (hcR r hr) (R.inv_mem hr)
     have hsplit : c * (z * r) * c⁻¹ * (z * r)⁻¹ =
@@ -325,7 +326,7 @@ theorem props_sup {R Z : Subgroup G} {c : G}
         _ = (c * z * c⁻¹ * z⁻¹) * (c * r * c⁻¹ * r⁻¹) := by group
     rw [hsplit, Commute.mul_pow (hRZ _ hdr _ hdz).symm, hZ1 z hz, hR1 r hr, one_mul]
   · intro q hq hqp
-    obtain ⟨z, hz, r, hr, rfl⟩ := Torsion37.exists_mul_of_mem_sup_of_commute hZR hq
+    obtain ⟨z, hz, r, hr, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hZR hq
     have hcomm : Commute z r := hZR z hz r hr
     have h1 : z ^ p * r ^ p = 1 := by rw [← hcomm.mul_pow]; exact hqp
     have hrp : r ^ p ∈ R ⊓ Z := ⟨R.pow_mem hr p, by

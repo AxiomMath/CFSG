@@ -19,8 +19,8 @@ private theorem ggRootKer_weylLift_simple {K : Type*} [Group K] {D : UniversalRo
     ∃ b : kˣ,
       ν ((coxeterMatrix D.isFiniteType).toCoxeterSystem.simple i) = weylElement x i b := by
   obtain ⟨φ, hφ, hu, hl⟩ := hE.rankOne i
-  have hpar := (hE.param _ (single_mem_roots (D := D) i)).1
-  have hpar' := (hE.param _ (neg_single_mem_roots (D := D) i)).1
+  have hpar := (hE.param _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := D) i)).1
+  have hpar' := (hE.param _ (SeitzReduction.F4Pilot.neg_single_mem_roots (D := D) i)).1
   have hle : rankOne D.rootGroup i ≤ φ.range := by
     refine sup_le (fun z hz => ?_) (fun z hz => ?_)
     · obtain ⟨c, rfl⟩ := (hpar z).mp hz
@@ -32,11 +32,11 @@ private theorem ggRootKer_weylLift_simple {K : Type*} [Group K] {D : UniversalRo
   have hs2 : weylAction D.isFiniteType ((coxeterMatrix D.isFiniteType).toCoxeterSystem.simple i)
       (-Pi.single i 1) = Pi.single i 1 := by rw [map_neg, hs1, neg_neg]
   have c1 := hν.conj_mem ((coxeterMatrix D.isFiniteType).toCoxeterSystem.simple i) _
-    (single_mem_roots i) (x (Pi.single i 1) 1) ((hpar _).mpr ⟨1, rfl⟩)
+    (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i) (x (Pi.single i 1) 1) ((hpar _).mpr ⟨1, rfl⟩)
   rw [hs1] at c1
   obtain ⟨c', hc'⟩ := (hpar' _).mp c1
   have c2 := hν.conj_mem ((coxeterMatrix D.isFiniteType).toCoxeterSystem.simple i) _
-    (neg_single_mem_roots i) (x (-Pi.single i 1) 1) ((hpar' _).mpr ⟨1, rfl⟩)
+    (SeitzReduction.F4Pilot.neg_single_mem_roots i) (x (-Pi.single i 1) 1) ((hpar' _).mpr ⟨1, rfl⟩)
   rw [hs2] at c2
   obtain ⟨c'', hc''⟩ := (hpar _).mp c2
   have e1 : M * sl2Upper 1 = sl2Lower c' * M := by
@@ -50,12 +50,12 @@ private theorem ggRootKer_weylLift_simple {K : Type*} [Group K] {D : UniversalRo
   have h00 : (M : Matrix (Fin 2) (Fin 2) k) 0 0 = 0 := by
     have := congrArg (fun N : Matrix.SpecialLinearGroup (Fin 2) k =>
       (N : Matrix (Fin 2) (Fin 2) k) 0 1) e1
-    simpa [Matrix.SpecialLinearGroup.coe_mul, PsiDiag.coe_sl2Upper, PsiDiag.coe_sl2Lower,
+    simpa [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe,
       Matrix.mul_apply, Fin.sum_univ_two] using this
   have h11 : (M : Matrix (Fin 2) (Fin 2) k) 1 1 = 0 := by
     have := congrArg (fun N : Matrix.SpecialLinearGroup (Fin 2) k =>
       (N : Matrix (Fin 2) (Fin 2) k) 1 0) e2
-    simpa [Matrix.SpecialLinearGroup.coe_mul, PsiDiag.coe_sl2Upper, PsiDiag.coe_sl2Lower,
+    simpa [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe,
       Matrix.mul_apply, Fin.sum_univ_two] using this
   have hdet := M.prop
   rw [Matrix.det_fin_two, h00, h11, zero_mul, zero_sub] at hdet
@@ -73,7 +73,7 @@ private theorem ggRootKer_weylLift_simple {K : Type*} [Group K] {D : UniversalRo
     field_simp
     linear_combination -hdet
   fin_cases a <;> fin_cases b <;>
-    simp [Matrix.SpecialLinearGroup.coe_mul, PsiDiag.coe_sl2Upper, PsiDiag.coe_sl2Lower,
+    simp [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe,
       Matrix.mul_apply, Fin.sum_univ_two, h00, h11, h10, h01]
 
 theorem ggRootKer_weylLift_conj {K : Type*} [Group K] {D : UniversalRootDatum K} {k : Type*}

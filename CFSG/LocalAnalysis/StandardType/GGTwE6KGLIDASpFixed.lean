@@ -24,6 +24,10 @@ import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 
 public section
 
@@ -39,38 +43,6 @@ open CFSG.RankThree.PartOne.KCPrimary
 
 variable {r g : ℕ} {K : Type} [Field K]
 
-private theorem charP_two_kglSpF [Finite K] (hK : Nat.card K = 2 ^ g) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := g) (by rw [Fintype.card_eq_nat_card, hK])
-
-private theorem nontrivial_kglSpF {T : Type*} [Group T] (h : CFSG.Open.IsQuasisimple T) :
-    Nontrivial T := by
-  have := h.2
-  exact (QuotientGroup.mk'_surjective (Subgroup.center T)).nontrivial
-
-private theorem not_isSolvable_kglSpF {T : Type*} [Group T] (h : CFSG.Open.IsQuasisimple T) :
-    ¬ Group.IsSolvable T := by
-  have := nontrivial_kglSpF h
-  have : Group.IsPerfect T := Group.isPerfect_def.mpr h.1
-  exact Group.IsPerfect.not_isSolvable T
-
-private theorem spSupported_eq_bot_kglSpF {x : StatedSp r K}
-    (hsq : Squarefree (minpoly K (spEnd x))) {h : K[X]} (hh : h ∉ primaryFactors (spEnd x)) :
-    spSupported x {h} = ⊥ := by
-  rw [eq_bot_iff]
-  intro u hu
-  rw [Subgroup.mem_bot]
-  apply spLin_injective
-  apply Units.ext
-  rw [map_one]
-  change spEnd u = 1
-  refine ext_primaryComponent hsq (f := spEnd u) (g := 1) fun k hk v hv => ?_
-  rw [one_apply_eq_self]
-  refine (mem_spSupported.mp hu).2 k hk ?_ v hv
-  rw [Set.mem_singleton_iff]
-  rintro rfl
-  exact hh hk
-
 private theorem spSupported_one_kglSpF (hr : 1 ≤ r) :
     spSupported (1 : StatedSp r K) {X - 1} = ⊤ := by
   rw [eq_top_iff]
@@ -80,8 +52,8 @@ private theorem spSupported_one_kglSpF (hr : 1 ≤ r) :
   obtain ⟨hki, hkm, hkd⟩ := mem_primaryFactors.mp hk
   have h1 : spEnd (1 : StatedSp r K) = 1 := by simp [spEnd]
   rw [h1, minpoly.one] at hkd
-  exact eq_of_monic_of_associated hkm CFSG.RankThree.Classical.monic_X_sub_one
-    (hki.associated_of_dvd CFSG.RankThree.Classical.irreducible_X_sub_one hkd)
+  exact eq_of_monic_of_associated hkm monic_X_sub_one
+    (hki.associated_of_dvd irreducible_X_sub_one hkd)
 
 private theorem exists_orbitPart_kglSpF {ℓ f p n : ℕ} {x y : StatedSp r K}
     {a : StatedProj (StatedSp r K)} (blocks : SpPrimaryBlocks ℓ f p x a) (hy : Commute y x)
@@ -148,7 +120,7 @@ private theorem mem_commutator_kglSpF [Finite K] {G : Type*} [Group G] {A : Subg
       by_contra h
       exact hq (Or.inr (Or.inr ⟨hK2, by omega⟩))) with rfl | rfl
   · refine absurd ?_ hsol
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.isSolvable_of_card_two_three
+    exact HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_of_card_two_three
       (a := 1) (b := 1) one_ne_zero one_ne_zero (by rw [hcard, hK2]; norm_num [Finset.Icc_self])
   · have hd : Module.finrank K (Fin 2 ⊕ Fin 2 → K) = 4 := by
       rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
@@ -171,7 +143,7 @@ theorem ggInnerOn_sp_fixed {r g : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat
     GGInnerOn ((⁅spSupported x {X - 1}, spSupported x {X - 1}⁆).map (proj r K))
       (MulAut.conj (proj r K y)) := by
   classical
-  have := charP_two_kglSpF hK
+  have := charP_two_kglSpC hK
   have : NeZero r := ⟨by omega⟩
   obtain ⟨y₁, hy₁, hy₁3, hy₁c, s, ⟨e⟩⟩ : ∃ y₁ ∈ spSupported x {X - 1}, y₁ ^ 3 = 1 ∧
       (∀ j ∈ spSupported x {X - 1}, Commute (y₁⁻¹ * y) j) ∧
@@ -187,7 +159,7 @@ theorem ggInnerOn_sp_fixed {r g : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat
     have hsq := (altPrimaryData_spLin h3K hx3).squarefree
     have hh : (X - 1 : K[X]) ∈ CFSG.RankThree.PartOne.KCPrimary.primaryFactors (spEnd x) := by
       by_contra hX
-      apply (Subgroup.nontrivial_iff_ne_bot _).mp (nontrivial_kglSpF hT.2.2)
+      apply (Subgroup.nontrivial_iff_ne_bot _).mp (ComponentClassification.Quasisimple.nontrivial hT.2.2)
       rw [spSupported_eq_bot_kglSpF hsq hX, Subgroup.commutator_bot_left, Subgroup.map_bot]
     have hx1' : proj r K x ≠ 1 := fun h => hx1
       ((CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.proj_bijective_of_charTwo
@@ -212,7 +184,7 @@ theorem ggInnerOn_sp_fixed {r g : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat
         (fun v => spForm_isAlt (v : Fin r ⊕ Fin r → K)) blocks.fixed_nondegenerate
     exact ⟨y₁, hy₁, hy₁3, hy₁c, s, ⟨φ.trans e⟩⟩
   have hns : ¬ Group.IsSolvable ↥⁅spSupported x {X - 1}, spSupported x {X - 1}⁆ := fun _ =>
-    not_isSolvable_kglSpF hT.2.2
+    ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hT.2.2
       (Group.isSolvable_of_surjective ((proj r K).subgroupMap_surjective _))
   refine ⟨proj r K y₁, Subgroup.mem_map_of_mem _ (mem_commutator_kglSpF hK e hns hy₁ hy₁3), ?_⟩
   rintro _ ⟨j, hj, rfl⟩

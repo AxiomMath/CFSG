@@ -466,3 +466,23 @@ theorem small_Ree_outer_three_kernel_field_complement
     exact isCyclic_of_injective _ hinj
 
 end CFSG.LieType.Ree
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec8.ReeF4Conj2Proof
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped MatrixGroups Pointwise
+variable {L : Type} [Field L] [CharP L 2] [IsAlgClosed L]
+
+omit [CharP L 2] [IsAlgClosed L] in
+public theorem _root_.CFSG.RankThree.PartOne.SEITZQ1.q1_torusGroup_mul_comm {s t : ModGL ReeTag.F4.tag L} (hs : s ∈ torusGroup ReeTag.F4.tag L)
+    (ht : t ∈ torusGroup ReeTag.F4.tag L) : s * t = t * s := by
+  obtain ⟨c, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hs
+  obtain ⟨d, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
+  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
+
+end CFSG.RankThree.PartTwo.Sec8.ReeF4Conj2Proof

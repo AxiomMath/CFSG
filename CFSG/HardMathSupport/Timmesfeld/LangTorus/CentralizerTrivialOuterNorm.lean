@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigidTools
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterFieldCore
 public import CFSG.RankThree.Chevalley.SteinbergBIRootSL2Tools
 public import CFSG.RankThree.PartOne.KE.A1SL2
+import CFSG.Mathlib.Algebra.Field.ULift
 
 public section
 
@@ -122,9 +123,9 @@ theorem outer_exists_theta {M : Type*} [CommGroup M]
   have hQle : ∀ {δ : Fin τ.rank → ℤ}, δ ∈ componentRoots χ i →
       rootRankOneGroup τ L δ ≤ rootSpan τ L (componentRoots χ i) := by
     intro δ hδ
-    rw [rootRankOneGroup, range_rootSL2_of_isRoot (isRoot_of_mem_componentRoots hδ)]
-    exact sup_le (rootSubgroup_le_rootSpan hδ)
-      (rootSubgroup_le_rootSpan ((isRootComponent_componentRoots i).neg_mem _ hδ))
+    rw [rootRankOneGroup, ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_of_mem_componentRoots hδ)]
+    exact sup_le (Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hδ)
+      (Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem ((isRootComponent_componentRoots i).neg_mem _ hδ))
   have hfixK : ∀ c, σm.toRingHom c = c ↔ c ∈ Set.range (algebraMap (fixSubfield σm) L) := by
     intro c
     constructor
@@ -349,9 +350,9 @@ theorem outer_commute_of_orbit_of_field_or_fixed (hτ : τ ≠ .G2) {a : Fin τ.
   have hQle : ∀ {δ : Fin τ.rank → ℤ}, δ ∈ componentRoots (rootCharHom a) i →
       rootRankOneGroup τ L δ ≤ rootSpan τ L (componentRoots (rootCharHom a) i) := by
     intro δ hδ
-    rw [rootRankOneGroup, range_rootSL2_of_isRoot (isRoot_of_mem_componentRoots hδ)]
-    exact sup_le (rootSubgroup_le_rootSpan hδ)
-      (rootSubgroup_le_rootSpan ((isRootComponent_componentRoots i).neg_mem _ hδ))
+    rw [rootRankOneGroup, ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_of_mem_componentRoots hδ)]
+    exact sup_le (Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hδ)
+      (Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem ((isRootComponent_componentRoots i).neg_mem _ hδ))
   obtain ⟨r, e, hr, hchar, he, hq⟩ := exists_char_pow S
   have : Fact r.Prime := ⟨hr⟩
   have hsm : 0 < s * m := Nat.mul_pos hs0 hm

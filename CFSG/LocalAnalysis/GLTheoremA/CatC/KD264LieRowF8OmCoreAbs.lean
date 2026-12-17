@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1OmCFinal
+import CFSG.Shared.CharacterTheory.Semidihedral.CyclicPairFrattini
 
 public section
 
@@ -20,13 +21,6 @@ section Plane
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {Q : QuadraticForm (ZMod 2) V}
 
-theorem rot_mem_planeSpan {p : V × V} (h : MinusPair Q p.1 p.2) {x : V} (hx : x ∈ planeSpan p) :
-    rot Q p.1 p.2 x ∈ planeSpan p := by
-  have h1 : rot Q p.1 p.2 x - x ∈ planeSpan p := rot_sub_mem_span h x
-  have : rot Q p.1 p.2 x = (rot Q p.1 p.2 x - x) + x := by abel
-  rw [this]
-  exact Submodule.add_mem _ h1 hx
-
 theorem exists_rot_sub_eq_mem {p : V × V} (h : MinusPair Q p.1 p.2) {y : V}
     (hy : y ∈ planeSpan p) : ∃ x ∈ planeSpan p, rot Q p.1 p.2 x - x = y := by
   have ha : rot Q p.1 p.2 p.2 - p.2 = p.1 := by rw [rot_apply_right h]; abel
@@ -39,16 +33,6 @@ theorem exists_rot_sub_eq_mem {p : V × V} (h : MinusPair Q p.1 p.2) {y : V}
       (Submodule.smul_mem _ _ (Submodule.add_mem _ (left_mem_planeSpan p) (right_mem_planeSpan p)))
   · rw [map_add, map_smul, map_smul]
     linear_combination (norm := module) c • ha + d • hb
-
-theorem polar_planeSpan_of_pairPerp {p q : V × V} (h : PairPerp Q p q) {x : V}
-    (hx : x ∈ planeSpan p) : polar Q x q.1 = 0 ∧ polar Q x q.2 = 0 := by
-  obtain ⟨c, d, rfl⟩ := (mem_planeSpan_iff p x).1 hx
-  obtain ⟨h1, h2, h3, h4⟩ := h
-  refine ⟨?_, ?_⟩
-  · rw [polar_add_left, polar_smul_left, polar_smul_left, h1, h3]
-    simp
-  · rw [polar_add_left, polar_smul_left, polar_smul_left, h2, h4]
-    simp
 
 theorem pres_two {q₁ q₂ : V × V} (hl : IsFrame Q [q₁, q₂]) {g : V ≃ₗ[ZMod 2] V}
     (hg : g * (rot Q q₁.1 q₁.2 * rot Q q₂.1 q₂.2) = (rot Q q₁.1 q₁.2 * rot Q q₂.1 q₂.2) * g) :
@@ -79,7 +63,7 @@ theorem pres_two {q₁ q₂ : V × V} (hl : IsFrame Q [q₁, q₂]) {g : V ≃�
     obtain ⟨x₂, hx₂, hx₂u⟩ := exists_rot_sub_eq_mem h2 hu₂
     have hx₁perp := polar_planeSpan_of_pairPerp hq12 hx₁
     have hr₂ : rot Q q₂.1 q₂.2 x₁ = x₁ := rot_apply_of_perp h2 hx₁perp.1 hx₁perp.2
-    have hx₂'perp := polar_planeSpan_of_pairPerp hq21 (rot_mem_planeSpan h2 hx₂)
+    have hx₂'perp := polar_planeSpan_of_pairPerp hq21 (S172B.Cent.rot_apply_mem_planeSpan h2 hx₂)
     have hr₁ : rot Q q₁.1 q₁.2 (rot Q q₂.1 q₂.2 x₂) = rot Q q₂.1 q₂.2 x₂ :=
       rot_apply_of_perp h1 hx₂'perp.1 hx₂'perp.2
     refine ⟨x₁ + x₂, ?_⟩
@@ -170,7 +154,7 @@ theorem exists_component_single (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     intro x y
     apply e.symm.injective
     rw [map_mul, map_mul, h]
-  obtain ⟨hqs, hZ⟩ := isQuasisimple_of_simple_nonabelian hna
+  obtain ⟨hqs, hZ⟩ := KD4.isQuasisimple_of_simple_nonabelian hna
   have hperp : ∀ q ∈ lI, ∀ p ∈ lJ, PairPerp Q p q :=
     fun q hq p hp => (List.pairwise_append.1 hl.perp).2.2 p hp q hq
   refine ⟨⁅fixW Q (Wspan lI), fixW Q (Wspan lI)⁆, ?_, ?_, hqs, ?_⟩

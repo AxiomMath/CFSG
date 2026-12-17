@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LieType.Chevalley.EvenExceptionalActorCoverage
 public import CFSG.LieType.Steinberg.CentralExt.TwistedE6Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -58,7 +59,7 @@ private theorem l10sw2_transport
     exact MonoidHom.range_eq_top.2
       (CFSG.SeitzReduction.F4Pilot.twistedIsogenyC_surjective hf1 hK θ hσ)
   have hθ : ∀ c, θ (θ c) = c :=
-    CFSG.SeitzReduction.F4Pilot.involutive_of_natCard_eq hK hσ
+    involutive_of_natCard_eq hK hσ
   have hIT : TorusRegularAlpha3 θ := by
     have hunit : ∃ t : kˣ, (t : k) ≠ 1 := by
       have : Fintype kˣ := Fintype.ofFinite kˣ
@@ -169,12 +170,6 @@ private theorem l10sw2_inner_of_odd {G : Type*} [Group G] (y y' : MulAut G) (x :
       (orderOf_eq_one_iff.mp h1)
   obtain ⟨w, hw⟩ := hyin
   exact ⟨w, hw.symm⟩
-
-private theorem l10sw2_rootDiagUnit_pow {τ : Tag} {K : Type} [Field K] (l : Fin τ.rank → Kˣ)
-    (N : ℕ) : rootDiagUnit τ l ^ N = rootDiagUnit τ (l ^ N) := by
-  induction N with
-  | zero => rw [pow_zero, pow_zero, rootDiagUnit_one]
-  | succ N ih => rw [pow_succ, ih, ← rootDiagUnit_mul, pow_succ]
 
 theorem ggRootNormInner_adj_twistedE6_shortHighest
     {f : ℕ} {k : Type} [Field k] [Finite k] [CharP k 2] (hf : 2 ≤ f)
@@ -296,7 +291,7 @@ theorem ggRootNormInner_adj_twistedE6_shortHighest
   have hmN : m ^ Nat.card kˣ = 1 := by
     rw [hl]
     have hl1 : l ^ Nat.card kˣ = 1 := funext fun i => pow_card_eq_one'
-    have h := l10sw2_rootDiagUnit_pow (τ := Tag.E6) (K := k) l (Nat.card kˣ)
+    have h := LieType.Chevalley.rootDiagUnit_pow (τ := Tag.E6) (K := k) l (Nat.card kˣ)
     rw [hl1, rootDiagUnit_one] at h
     exact h
   have hpow : ∀ N : ℕ, ∀ z : graphFixedRootGroup TwistTag.E6 k σE.toRingHom,

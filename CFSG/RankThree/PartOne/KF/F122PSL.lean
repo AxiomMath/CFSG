@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KF.F122PSLFour
 public import CFSG.RankThree.PartOne.KC.LinearNonsplitSubfieldFixedGroup
 public import CFSG.RankThree.PartOne.KC.LinearPrimeSubfieldFixedGroup
 public import CFSG.RankThree.SteinbergR3ELinearFieldDescent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

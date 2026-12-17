@@ -194,7 +194,7 @@ theorem frobTwistGL_diagramMap_rootDiagUnit_of_sign
     {b : Fin t.tag.rank → kˣ} (hb : ∀ i, b i = 1 ∨ b i = -1) :
     frobTwistGL t.tag k p e (diagramMap t k) (rootDiagUnit t.tag b) =
       rootDiagUnit t.tag fun i => b (t.perm.symm i) := by
-  rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit_of_sign p e hb]
+  rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit p e hb]
   have h := congrArg (fun f : ModGL t.tag k →* ModGL t.tag k => f (rootDiagUnit t.tag b))
     (conj_diagramMap_eq_twistHom t k)
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h
@@ -238,7 +238,7 @@ theorem rational_inner_involution_finite_toral_twist_reduction
       (fun b hb => ?_) e7SignDiagramReps h7.permChar_eq h7.exists_rep
       h7.coe_kernelPosStabilizer
       (finite_fixedPointsIn_frobTwistGL p he le_rfl (map_one _) (one_pow 1)) hx hx2
-    rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit_of_sign p e hb, one_mul, inv_one,
+    rw [frobTwistGL_apply, entrywiseFrobGL_rootDiagUnit p e hb, one_mul, inv_one,
       mul_one]
     rfl
   · exact isFiniteToralTwistReduction_of_reps p hp he

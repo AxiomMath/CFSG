@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKHA5k
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3Sp4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -141,7 +142,7 @@ theorem not_isSL25_perfectCore_of_projSp4 [CharP K 2] {f : ℕ} (hf : Nat.card K
       (fun j : Fin 2 => (Q2 K j).map (proj 2 K)) := symplectic_two_residualOvergroupsAt hK
   obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
   have hU : IsSylowTwoOf (projUnipotent 2 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hinj : ∀ j : Fin 2, ∀ x ∈ CFSG.Quasithin.perfectCore (Q2 K j),
       ∀ y ∈ CFSG.Quasithin.perfectCore (Q2 K j), proj 2 K x = proj 2 K y → x = y :=
@@ -162,6 +163,6 @@ theorem not_isSL25_perfectCore_sp4 {G : Type} [Group G] [Finite G] (L P : Subgro
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
   exact not_isSL25_perfectCore_of_equiv e
     (not_isSL25_perfectCore_of_projSp4 hcard hf (isParabolic2_top_map_equiv e hpa)
-      (map_ne_top_of_equiv e hna))
+      (map_ne_top_equiv e hna))
 
 end CFSG.Quasithin.Vol2.Ch10.SecF.C10KH

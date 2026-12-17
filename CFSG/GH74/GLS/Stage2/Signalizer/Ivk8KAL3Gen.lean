@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAGen
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,33 +14,12 @@ section Gen
 
 variable {Y : Type} [Group Y]
 
-theorem ka_conj_injective_of_center_bot (h : center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro y hy
-  rw [MonoidHom.mem_ker] at hy
-  have hc : y ∈ center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have := congrArg (fun φ : MulAut Y => φ g) hy
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * y = (y * g * y⁻¹) * y := by rw [this]
-      _ = y * g := by group
-  rw [h] at hc
-  exact hc
-
 theorem ka_comm_mem_innSub (u : Y) (x : MulAut Y) :
     ⁅x, (MulAut.conj u : MulAut Y)⁆ ∈ innSub Y := by
   refine ⟨x u * u⁻¹, ?_⟩
-  have h := conj_apply_aut x u
+  have h := mul_conj_mul_inv x u
   show MulAut.conj (x u * u⁻¹) = x * MulAut.conj u * x⁻¹ * (MulAut.conj u)⁻¹
   rw [map_mul, map_inv, ← h]
-
-omit [Group Y] in
-theorem ka_congr_eq_mul_aut {Z : Type} [Group Z] (h f : MulAut Z) :
-    MulAut.congr h f = h * f * h⁻¹ := by
-  ext x
-  simp [MulAut.congr_apply]
 
 theorem ka_all_of_X0_bot [Finite Y] (hinj : Function.Injective (MulAut.conj : Y →* MulAut Y))
     {α : MulAut Y} (L : Subgroup Y) (hLC : L ≤ fixSub α)
@@ -59,7 +39,7 @@ theorem ka_all_of_X0_bot [Finite Y] (hinj : Function.Injective (MulAut.conj : Y 
     intro e he r hr
     have hx : r * (e r)⁻¹ ∈ kaInner P := by
       rw [mem_kaInner, map_mul, map_inv]
-      have h1 : e * MulAut.conj r * e⁻¹ = MulAut.conj (e r) := conj_apply_aut e r
+      have h1 : e * MulAut.conj r * e⁻¹ = MulAut.conj (e r) := mul_conj_mul_inv e r
       have h2 : MulAut.conj r * (MulAut.conj (e r))⁻¹ =
           (MulAut.conj r * e * (MulAut.conj r)⁻¹) * e⁻¹ := by
         rw [← h1]

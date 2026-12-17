@@ -52,7 +52,7 @@ theorem he_eps_data
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_mul, hfv, hyv, hnv]
     exact hnf
   have hfy3 : f ^ 3 = 1 := by rw [hf, conj_pow, hy3]; group
-  have hfs := not_mem_zpowers_of_ne hy3 hf1' hf2' hf3'
+  have hfs := Sporadic.Recognition.LyonsSims.notMem_zpowers hy3 hf1' hf2' hf3'
   obtain ⟨hE, hE9⟩ := e9_of_commute hy3 hy1 hfy3 hc' hfs
   obtain ⟨hn, hns⟩ := move_of_conj hfs hf.symm hnf'
   refine ⟨Subgroup.zpowers heY ⊔ Subgroup.zpowers f, ?_, hE, hE9,

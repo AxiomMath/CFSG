@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Glue.L2TNormal
 public import CFSG.GH74.GLS.Stage1.Thm6.Glue.L2Facts
 public import CFSG.GH74.GLS.Stage1.Thm6.Adapters
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.K1Proof
+import CFSG.Shared.GH74.GLS.Stage1.Thm6.Glue.Data
 
 public section
 

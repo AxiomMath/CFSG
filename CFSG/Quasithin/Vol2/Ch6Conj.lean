@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,43 +15,24 @@ section Transport
 
 variable {G G' : Type} [Group G] [Group G']
 
-theorem map_symm_map_mulEquiv (φ : G ≃* G') (H : Subgroup G) :
-    (H.map φ.toMonoidHom).map φ.symm.toMonoidHom = H := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
-    simpa using hz
-  · intro hx
-    exact ⟨φ x, ⟨x, hx, rfl⟩, by simp⟩
-
-theorem map_map_symm_mulEquiv (φ : G ≃* G') (H : Subgroup G') :
-    (H.map φ.symm.toMonoidHom).map φ.toMonoidHom = H := by
-  have := map_symm_map_mulEquiv φ.symm H
-  rwa [MulEquiv.symm_symm] at this
-
-theorem isSubnormal_map (φ : G ≃* G') {A B : Subgroup G} (h : IsSubnormal A B) :
-    IsSubnormal (A.map φ.toMonoidHom) (B.map φ.toMonoidHom) :=
-  h.map φ.toMonoidHom
-
 theorem quasithinIsCComponent_map (φ : G ≃* G') {L X : Subgroup G}
     (h : quasithinIsCComponent L X) :
     quasithinIsCComponent (L.map φ.toMonoidHom) (X.map φ.toMonoidHom) := by
   obtain ⟨h1, h2, h3, h4⟩ := h
-  refine ⟨?_, ?_, isSubnormal_map φ h3,
+  refine ⟨?_, ?_, LocalAnalysis.GLTheoremA.KD264LieA4.isSubnormal_map φ h3,
     fun K hK hK1 hKK hKs => ?_⟩
   · rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ φ.injective]
     exact h1
   · rw [← Subgroup.map_commutator, h2]
-  · have hs := isSubnormal_map φ.symm hKs
-    rw [map_symm_map_mulEquiv] at hs
+  · have hs := LocalAnalysis.GLTheoremA.KD264LieA4.isSubnormal_map φ.symm hKs
+    rw [map_symm_map_equiv] at hs
     refine h4 (K.map φ.symm.toMonoidHom) ?_ ?_ ?_ hs
     · have hle : K.map φ.symm.toMonoidHom ≤ L := by
         have := Subgroup.map_mono (f := φ.symm.toMonoidHom) hK.le
-        rwa [map_symm_map_mulEquiv] at this
+        rwa [map_symm_map_equiv] at this
       refine lt_of_le_of_ne hle fun heq => hK.ne ?_
       have := congrArg (Subgroup.map φ.toMonoidHom) heq
-      rwa [map_map_symm_mulEquiv] at this
+      rwa [LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm] at this
     · rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ φ.symm.injective]
       exact hK1
     · rw [← Subgroup.map_commutator, hKK]
@@ -74,12 +57,12 @@ theorem quasithinIsMaximalLocal_map [Finite G] [Finite G'] (φ : G ≃* G') {T L
     quasithinIsMaximalLocal (T.map φ.toMonoidHom) (L.map φ.toMonoidHom) := by
   refine ⟨quasithinIsLocal_map φ h.1, fun K hK hLK => ?_⟩
   have h1 := quasithinIsLocal_map φ.symm hK
-  rw [map_symm_map_mulEquiv] at h1
+  rw [map_symm_map_equiv] at h1
   have h2 : L ≤ K.map φ.symm.toMonoidHom := by
     have := Subgroup.map_mono (f := φ.symm.toMonoidHom) hLK
-    rwa [map_symm_map_mulEquiv] at this
+    rwa [map_symm_map_equiv] at this
   have h3 := h.2 _ h1 h2
-  rw [← h3, map_map_symm_mulEquiv]
+  rw [← h3, LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm]
 
 theorem inH_map (φ : G ≃* G') {X Y : Subgroup G} (h : InH X Y) :
     InH (X.map φ.toMonoidHom) (Y.map φ.toMonoidHom) := by
@@ -93,46 +76,32 @@ theorem isHStar_map (φ : G ≃* G') {T M H : Subgroup G} (h : IsHStar T M H) :
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨inH_map φ h1, fun hle => h2 ?_, fun Y hY hYH hYM => ?_⟩
   · have := Subgroup.map_mono (f := φ.symm.toMonoidHom) hle
-    rwa [map_symm_map_mulEquiv, map_symm_map_mulEquiv] at this
+    rwa [map_symm_map_equiv, map_symm_map_equiv] at this
   · have hY' : InH T (Y.map φ.symm.toMonoidHom) := by
       have := inH_map φ.symm hY
-      rwa [map_symm_map_mulEquiv] at this
+      rwa [map_symm_map_equiv] at this
     have hYH' : Y.map φ.symm.toMonoidHom ≤ H := by
       have := Subgroup.map_mono (f := φ.symm.toMonoidHom) hYH
-      rwa [map_symm_map_mulEquiv] at this
+      rwa [map_symm_map_equiv] at this
     have hYM' : ¬ Y.map φ.symm.toMonoidHom ≤ M := by
       intro hle
       apply hYM
       have := Subgroup.map_mono (f := φ.toMonoidHom) hle
-      rwa [map_map_symm_mulEquiv] at this
-    rw [← h3 _ hY' hYH' hYM', map_map_symm_mulEquiv]
+      rwa [LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm] at this
+    rw [← h3 _ hY' hYH' hYM', LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm]
 
 end Transport
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G} {n : ℕ}
-
-omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer_ch6 {X : Subgroup G} {m : G}
-    (hm : m ∈ Subgroup.normalizer (X : Set G)) :
-    X.map (MulAut.conj m).toMonoidHom = X := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hm y).mp hy
-  · intro hx
-    refine ⟨m⁻¹ * x * m, ?_, by group⟩
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hm) x).mp hx
-    simpa using this
 
 theorem Hyp611.conj_of_mem (h : Hyp611 G T M L V n) {m : G} (hmM : m ∈ M)
     (hmV : m ∈ Subgroup.normalizer (V : Set G)) :
     Hyp611 G (T.map (MulAut.conj m).toMonoidHom) M L V n := by
   set φ : G ≃* G := MulAut.conj m with hφ
   have hM : M.map φ.toMonoidHom = M :=
-    map_conj_eq_of_mem_normalizer_ch6 (Subgroup.le_normalizer hmM)
-  have hL : L.map φ.toMonoidHom = L := map_conj_eq_of_mem_normalizer_ch6 (h.normal hmM)
-  have hV : V.map φ.toMonoidHom = V := map_conj_eq_of_mem_normalizer_ch6 hmV
+    map_conj_eq_self (Subgroup.le_normalizer hmM)
+  have hL : L.map φ.toMonoidHom = L := map_conj_eq_self (h.normal hmM)
+  have hV : V.map φ.toMonoidHom = V := map_conj_eq_self hmV
   have hLT : (L ⊔ T).map φ.toMonoidHom = L ⊔ T.map φ.toMonoidHom := by
     rw [Subgroup.map_sup, hL]
   have hloc := quasithinIsLocal_map φ h.maximal.1
@@ -190,25 +159,25 @@ theorem Hyp611.conj_of_mem (h : Hyp611 G T M L V n) {m : G} (hmM : m ∈ M)
   ·
     intro H hH
     have hH' := isHStar_map φ.symm hH
-    rw [map_symm_map_mulEquiv] at hH'
+    rw [map_symm_map_equiv] at hH'
     have hMs : M.map φ.symm.toMonoidHom = M := by
       have := congrArg (Subgroup.map φ.symm.toMonoidHom) hM
-      rwa [map_symm_map_mulEquiv, eq_comm] at this
+      rwa [map_symm_map_equiv, eq_comm] at this
     rw [hMs] at hH'
     have h1 := h.nParam_eq_one _ hH'
     have h2 := E1.nParam_conj (m) (H.map φ.symm.toMonoidHom)
     rw [← h2] at h1
     have h3 : A1b.conjSub m (H.map φ.symm.toMonoidHom) = H := by
       unfold A1b.conjSub
-      rw [← hφ, map_map_symm_mulEquiv]
+      rw [← hφ, LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm]
     rwa [h3] at h1
   ·
     intro H hH K hK hLie
     have hH' := isHStar_map φ.symm hH
-    rw [map_symm_map_mulEquiv] at hH'
+    rw [map_symm_map_equiv] at hH'
     have hMs : M.map φ.symm.toMonoidHom = M := by
       have := congrArg (Subgroup.map φ.symm.toMonoidHom) hM
-      rwa [map_symm_map_mulEquiv, eq_comm] at this
+      rwa [map_symm_map_equiv, eq_comm] at this
     rw [hMs] at hH'
     exact h.noLie _ hH' _ (quasithinIsCComponent_map φ.symm hK) (hLie.map_mulEquiv φ.symm)
 

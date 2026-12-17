@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 public import CFSG.RankThree.PartTwo.Sec13.Item13Prod
 public import CFSG.RankThree.PartTwo.Sec16.Item164Proof
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -28,10 +29,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU)
 namespace Proof1623NoTwo
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem checkSU_20160 : ∀ q < 28, 2 ≤ q → q ^ 3 ∣ 20160 →
-    20160 * Nat.gcd 3 (q + 1) ≠ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) := by
-  decide +kernel
 
 omit [Finite G] in
 theorem congr_normalizerMonoidHom_eq_conj {L : Subgroup G} {U : Type*} [Group U] (φ : ↥L ≃* U)
@@ -156,7 +153,7 @@ theorem step1623NoTwo_of (h1612 : Step1612) (h138 : Item138N) (hK : KS1623SU3Aut
     rcases hiso with ⟨hq, -⟩ | ⟨-, ⟨χ⟩⟩
     · omega
     · exact (KFacts.KS14.isEmpty_mulEquiv_projSU_three_of_card hcard
-        (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) checkSU_20160) 2 n hn).false
+        (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) checkSU_a8) 2 n hn).false
           χ
 
 end CFSG.RankThree.PartTwo.Sec16

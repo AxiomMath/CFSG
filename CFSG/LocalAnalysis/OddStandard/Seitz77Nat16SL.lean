@@ -6,6 +6,7 @@ public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -27,11 +28,6 @@ variable {F : Type*} [Field F]
 @[expose] def wE [CharP F 2] : SL(2, F) :=
   ⟨!![0, 1; 1, 0], by simp [Matrix.det_fin_two, CharTwo.neg_eq]⟩
 
-theorem sl_eq {A B : SL(2, F)} (h : (A : Matrix (Fin 2) (Fin 2) F) = B) : A = B := Subtype.ext h
-
-theorem sl_coe_mul (A B : SL(2, F)) :
-    ((A * B : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = A * B := rfl
-
 theorem uE_zero : (uE 0 : SL(2, F)) = 1 := by
   apply sl_eq
   show (!![1, 0; 0, 1] : Matrix (Fin 2) (Fin 2) F) = 1
@@ -39,14 +35,14 @@ theorem uE_zero : (uE 0 : SL(2, F)) = 1 := by
 
 theorem uE_add (c c' : F) : uE (c + c') = uE c * uE c' := by
   apply sl_eq
-  rw [sl_coe_mul]
+  rw [coe_sl_mul]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [uE, Matrix.mul_apply, add_comm]
 
 theorem tE_mul_uE (a : F) (ha : a ≠ 0) (c : F) :
     tE a ha * uE c = uE (a * a * c) * tE a ha := by
   apply sl_eq
-  rw [sl_coe_mul, sl_coe_mul]
+  rw [coe_sl_mul, coe_sl_mul]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [tE, uE, Matrix.mul_apply]
   field_simp
@@ -54,7 +50,7 @@ theorem tE_mul_uE (a : F) (ha : a ≠ 0) (c : F) :
 theorem tE_mul (a b : F) (ha : a ≠ 0) (hb : b ≠ 0) :
     tE a ha * tE b hb = tE (a * b) (mul_ne_zero ha hb) := by
   apply sl_eq
-  rw [sl_coe_mul]
+  rw [coe_sl_mul]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [tE, Matrix.mul_apply, mul_comm]
 
@@ -76,26 +72,26 @@ theorem tE_pow (a : F) (ha : a ≠ 0) (n : ℕ) :
 
 theorem wE_mul_wE [CharP F 2] : (wE : SL(2, F)) * wE = 1 := by
   apply sl_eq
-  rw [sl_coe_mul]
+  rw [coe_sl_mul]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [wE, Matrix.mul_apply]
 
 theorem wE_mul_tE [CharP F 2] (a : F) (ha : a ≠ 0) :
     (wE : SL(2, F)) * tE a ha = tE a⁻¹ (inv_ne_zero ha) * wE := by
   apply sl_eq
-  rw [sl_coe_mul, sl_coe_mul]
+  rw [coe_sl_mul, coe_sl_mul]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [wE, tE, Matrix.mul_apply]
 
 theorem wE_mul_uE_mul_wE [CharP F 2] (c : F) : (wE : SL(2, F)) * uE c * wE = lE c := by
   apply sl_eq
-  rw [sl_coe_mul, sl_coe_mul]
+  rw [coe_sl_mul, coe_sl_mul]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [wE, uE, lE, Matrix.mul_apply]
 
 theorem uE_mul_lE_mul_uE [CharP F 2] : uE (1 : F) * lE 1 * uE 1 = wE := by
   apply sl_eq
-  rw [sl_coe_mul, sl_coe_mul]
+  rw [coe_sl_mul, coe_sl_mul]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [wE, uE, lE, Matrix.mul_apply] <;>
     exact CharTwo.add_self_eq_zero 1
@@ -112,15 +108,11 @@ theorem uE_injective : Function.Injective (uE : F → SL(2, F)) := by
   have := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 1) h
   simpa [uE] using this
 
-theorem det_entries (g : SL(2, F)) : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
-  have := g.2
-  rwa [Matrix.det_fin_two] at this
-
 theorem eq_uE_mul_lE_mul_uE (g : SL(2, F)) (hc : g 1 0 ≠ 0) :
     g = uE ((g 0 0 - 1) / g 1 0) * lE (g 1 0) * uE ((g 1 1 - 1) / g 1 0) := by
-  have hdet := det_entries g
+  have hdet := entries_det g
   apply sl_eq
-  rw [sl_coe_mul, sl_coe_mul]
+  rw [coe_sl_mul, coe_sl_mul]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [uE, lE, Matrix.mul_apply]
   · field_simp
@@ -145,7 +137,7 @@ theorem closure_uE_wE [CharP F 2] :
     rw [eq_uE_mul_lE_mul_uE g hc]
     exact S.mul_mem (S.mul_mem (hu _) (hl _)) (hu _)
   by_cases hc : g 1 0 = 0
-  · have hdet := det_entries g
+  · have hdet := entries_det g
     rw [hc, mul_zero, sub_zero] at hdet
     have hg11 : g 1 1 ≠ 0 := by
       intro h
@@ -153,7 +145,7 @@ theorem closure_uE_wE [CharP F 2] :
       exact zero_ne_one hdet
     have h1 : g * lE 1 ∈ S := by
       apply key
-      rw [sl_coe_mul]
+      rw [coe_sl_mul]
       simpa [lE, Matrix.mul_apply, hc] using hg11
     have : g = (g * lE 1) * (lE 1)⁻¹ := by group
     rw [this]

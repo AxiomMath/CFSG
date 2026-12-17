@@ -3,9 +3,7 @@ module
 public import CFSG.Sporadic.HNSchreier.SplitExt
 public import CFSG.Sporadic.HNSchreier.FALocal
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
 

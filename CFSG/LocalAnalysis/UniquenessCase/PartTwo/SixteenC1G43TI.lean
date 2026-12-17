@@ -95,7 +95,7 @@ theorem s16c1G43_singular_of_mem_inf {D : Data G} (h22 : R1622 D) (h41 : R16_41 
       change w.val = 1
       exact h1
     rw [hone, map_one]
-    exact s16c1G_quad_one hQ.1.1
+    exact quadF2_one hQ.1.1
   have h41' := (h41 ⊥ V L hV hS hc).2 Q hQ hQi
   have hCw : Subgroup.centralizer ({w.val} : Set G) ≤ D.M := by
     have h := (h41'.2 (mkTil ⊥ V hV w) hne).2 w rfl
@@ -111,7 +111,7 @@ theorem s16c1G43_card_inf_le {D : Data G} (h22 : R1622 D) (h41 : R16_41 D)
   obtain ⟨Q, hQ, hQi⟩ := (h41 ⊥ V L hV hS hc).1
   let W : Subgroup G := V ⊓ conjSubgroup V h
   let Wt : Subgroup (Vtil ⊥ V hV) := imgTil ⊥ V hV W
-  have hsq : ∀ x : Vtil ⊥ V hV, x ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hsq : ∀ x : Vtil ⊥ V hV, x ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hzero : ∀ q ∈ Wt, Q q = 0 := by
     intro q hq
     obtain ⟨x, hxW, rfl⟩ := (mem_imgTil ⊥ V hV W q).1 hq
@@ -142,7 +142,7 @@ theorem s16c1G43_lt_rStar {D : Data G} (h22 : R1622 D) (h41 : R16_41 D)
     unfold rStarMV
     refine le_iInf₂ fun U hU => ?_
     obtain ⟨hUV, hN⟩ := hU
-    obtain ⟨x, hxN, hxM⟩ := IsConcreteLE.not_le_iff_exists.1 hN
+    obtain ⟨x, hxN, hxM⟩ := not_le_iff_exists_mem_notMem.1 hN
     have hUle : U ≤ V ⊓ conjSubgroup V x := by
       refine le_inf hUV ?_
       intro u hu

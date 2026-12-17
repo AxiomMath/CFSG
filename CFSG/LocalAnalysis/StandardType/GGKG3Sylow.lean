@@ -5,7 +5,6 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusE6Three
 public import CFSG.RankThree.E6.RootLatticeTools
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwReduction
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwTorus
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuous
@@ -20,13 +19,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -41,10 +38,11 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -65,11 +63,6 @@ private theorem kg3_w3_sq_add_self_add_one :
           (toMat Tag.E6.rank e6ThreeMat) k j)
         + (toMat Tag.E6.rank e6ThreeMat) i j + (if i = j then 1 else 0) = 0 from by
     decide +kernel) i j
-
-private theorem kg3_rootChar_single {L : Type} [Field L]
-    (a : Fin Tag.E6.rank → Lˣ) (j : Fin Tag.E6.rank) :
-    rootChar a (Pi.single j 1) = a j := by
-  simpa using rootChar_nsmul_single a j 1
 
 private theorem kg3_torus_exponent_seven {L : Type} [Field L] [IsAlgClosed L]
     (S : LangSetup .E6 L 7) (hq : S.D.q = 2)
@@ -111,7 +104,7 @@ private theorem kg3_torus_exponent_seven {L : Type} [Field L] [IsAlgClosed L]
     have hsum : rootChar a (m₂ + m₁ + e) = rootChar a m₂ * rootChar a m₁ * rootChar a e := by
       rw [add_assoc, rootChar_add, rootChar_add, mul_assoc]
     have hzero : rootChar a (m₂ + m₁ + e) = 1 := by rw [hvec, rootChar_zero]
-    have hej : rootChar a e = a j := kg3_rootChar_single a j
+    have hej : rootChar a e = a j := E6ThreeModel.rootChar_single_E6 a j
     rw [hsum, hroot2, hroot1, hej] at hzero
     rw [show (a j ^ 2) ^ 2 * (a j ^ 2) * a j = a j ^ 7 by group] at hzero
     exact hzero
@@ -119,11 +112,6 @@ private theorem kg3_torus_exponent_seven {L : Type} [Field L] [IsAlgClosed L]
     _ = rootDiagUnit .E6 (a ^ 7) := rootDiagUnit_pow a 7
     _ = rootDiagUnit .E6 1 := by rw [ha7]
     _ = 1 := rootDiagUnit_one
-
-private theorem kg3_commutator_self_le_self {G : Type*} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
 
 theorem k3a_sylow
     {L : Type} [Field L] [IsAlgClosed L] (S : LangSetup .E6 L 7) (hq : S.D.q = 2)
@@ -148,7 +136,7 @@ theorem k3a_sylow
   have heq : S.E.subgroupOf S.Γ = (S₀ : Subgroup S.Γ) :=
     S₀.maximal_isPGroup.eq_of_ge hE7' hS0_le_E
   have hfin : Finite S.Γ := by
-    have hΓmodel : S.Γ ≤ S.D.model := kg3_commutator_self_le_self S.D.model
+    have hΓmodel : S.Γ ≤ S.D.model := Subgroup.commutator_le_self S.D.model
     have h := S.finite
     exact Finite.of_injective (Subgroup.inclusion hΓmodel) (Subgroup.inclusion_injective hΓmodel)
   have hcardE : Nat.card S.E = 7 ^ 3 := by

@@ -129,7 +129,7 @@ theorem orth_bridge3 {u : ℕ} (c : TCtx3 .POmegaOdd (u + 5) Ω K z) {β : Subgr
     (hc : ∀ a < u + 1, Commutes S ((Rz (a + 2)).map (spinAction (quadOdd (u + 5) 𝔽₃))))
     (fS : ∀ l ∈ S, g₀ * l = l * g₀) :
     ∀ a < u + 1, ∀ x ∈ negSpace s', ∀ y ∈ negSpace (i a), polar (quadOdd (u + 5) 𝔽₃) x y = 0 := by
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   by_cases hu : 1 ≤ u
   · exact orth_of_commutes_chain3 hodd (s := u + 1) (by omega) horth
       (L := fun a => (Rz (a + 2)).map (spinAction (quadOdd (u + 5) 𝔽₃))) hL nL hS hc

@@ -47,7 +47,7 @@ private theorem signedNbrDatum_card_fix_le [Finite G] {p n : ℕ} {B Bs : Subgro
       ?_
     · refine Subgroup.mem_inf.mpr ⟨(eta.symm f.1).2, ?_⟩
       exact hFC G p B Bs x L D J y K hres (eta.symm f.1)
-        ((forall_map_congr_fix_iff eta (ggAutomizer K Bs) (eta.symm f.1)).mp
+        ((fixed_map_congr_iff eta (ggAutomizer K Bs) (eta.symm f.1)).mp
           (by simpa using f.2))
     · intro f g hfg
       have hval : ((eta.symm f.1 : ↥Bs) : G) = ((eta.symm g.1 : ↥Bs) : G) :=
@@ -67,7 +67,7 @@ private theorem signedNbrDatum_not_fix [Finite G] {p n : ℕ} {B Bs : Subgroup G
   intro hfix
   have hxfix : (xb : G) ∈ Subgroup.centralizer (K : Set G) :=
     hFC G p B Bs x L D J y K hres xb
-      ((forall_map_congr_fix_iff eta (ggAutomizer K Bs) xb).mp (by simpa using hfix))
+      ((fixed_map_congr_iff eta (ggAutomizer K Bs) xb).mp (by simpa using hfix))
   have hxB : (xb : G) ∈ B := by
     rw [hxb]
     exact hR.1.1.1.2.2.2.2.2.2.1.2.1
@@ -176,7 +176,7 @@ theorem GGSecFiveRouteCfg.bProperFrame_of_nb [Finite G] {p n : ℕ} {B Bs : Subg
           hxb hyb
       mem_zpowers := fun y K hn b hbB hb => hR.mem_zpowers_of_fix_of_mem hFC (hNb y K hn) b hbB hb
       plane := fun y K y₀ K₀ hn hn₀ => (hNb y K hn).mem_closure_pair (hNb y₀ K₀ hn₀)
-      not_mem := fun y K hn => GGConfig.not_mem_zpowers_of_ggNbr hR.1.1 (hNb y K hn) }
+      not_mem := fun y K hn => ggQ2tnBig_nbr_not_mem_zpowers hR.1.1 (hNb y K hn) }
 
 theorem GGSecFiveRouteCfg.bProperFrame [Finite G] {p n : ℕ} {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {𝒦 : Finset (Subgroup G)} (hTBF : GGTBFixInput)

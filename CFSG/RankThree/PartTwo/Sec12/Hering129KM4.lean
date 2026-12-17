@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec12.Hering129KH1
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KM1
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KM3
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -85,11 +89,6 @@ section Frame
 
 variable {K : Type} [Field K]
 
-theorem km4_scalar_comm (u : Kˣ) (A : GL (Fin 3) K) :
-    Matrix.GeneralLinearGroup.scalar (Fin 3) u * A =
-      A * Matrix.GeneralLinearGroup.scalar (Fin 3) u :=
-  (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar u A).eq.symm
-
 theorem km4_mk_conj (g A : GL (Fin 3) K) :
     ProjGenLinGroup.mk (g * A * g⁻¹) =
       ProjGenLinGroup.mk g * ProjGenLinGroup.mk A * (ProjGenLinGroup.mk g)⁻¹ := by
@@ -126,14 +125,6 @@ theorem km4_comm_diagTau_cycThree {τ : K} (hτ : τ ^ 3 = 1) (hτ0 : τ ≠ 0) 
         (Sec4.diagTau hτ)⁻¹)⁻¹ := by rw [h1]
     _ = (Matrix.GeneralLinearGroup.scalar (Fin 3) (Units.mk0 τ hτ0 ^ 2))⁻¹ := by group
     _ = Matrix.GeneralLinearGroup.scalar (Fin 3) (Units.mk0 τ hτ0) := by rw [← map_inv, hu]
-
-theorem km4_diagUnits_comm {τ : K} (hτ : τ ^ 3 = 1) (a b c : Kˣ) :
-    Sec4.diagUnits a b c * Sec4.diagTau hτ = Sec4.diagTau hτ * Sec4.diagUnits a b c := by
-  have hτ0 : τ ≠ 0 := by
-    rintro rfl
-    simp at hτ
-  rw [Sec4.diagTau_eq_diagUnits hτ hτ0, Sec4.diagUnits_mul, Sec4.diagUnits_mul]
-  congr 1 <;> exact mul_comm _ _
 
 theorem km4_conj_cycThree (a b c : Kˣ) :
     Sec4.diagUnits a b c * Sec4.cycThree * (Sec4.diagUnits a b c)⁻¹ =
@@ -178,9 +169,9 @@ theorem km4_mk_shape {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {a b c e : K�
   have hτ0 : τ ≠ 0 := by
     rintro rfl
     simp at hτ
-  have hs := Sec4.one_add_tau_add_sq hτ hτ1
+  have hs := one_add_tau_add_sq hτ hτ1
   have he : (e : K) = τ ∨ (e : K) = τ ^ 2 := by
-    rcases Sec4.eq_one_or_eq_tau_or_eq_tau_sq hτ hτ1 he3 with h | h | h
+    rcases Sec4.cube_root_cases hτ hτ1 he3 with h | h | h
     · exact absurd (Units.ext h) he1
     · exact Or.inl h
     · exact Or.inr h
@@ -239,7 +230,7 @@ theorem pglHess_of_frame {K : Type} [Field K] {p f : ℕ} {π : Bool}
     rintro rfl
     simp at hτ
   have h3 := hK.three_ne_zero hq
-  have hs := Sec4.one_add_tau_add_sq hτ hτ1
+  have hs := one_add_tau_add_sq hτ hτ1
   have : Finite K := hK.finite
   have : Finite (ProjGenLinGroup (Fin 3) K) :=
     Finite.of_surjective (ProjGenLinGroup.mk : GL (Fin 3) K →* _) ProjGenLinGroup.mk_surjective
@@ -260,7 +251,7 @@ theorem pglHess_of_frame {K : Type} [Field K] {p f : ℕ} {π : Bool}
   have R2 : mF * mc * mF⁻¹ = md := Sec4.mk_fourier_cycThree hτ h3 hs
   have R5 : md * mc = mc * md := Sec4.mk_diagTau_cycThree hτ
   have hd3 : md ^ 3 = 1 := by rw [hmd, ← map_pow, Sec4.diagTau_pow_three hτ, map_one]
-  have hc3 : mc ^ 3 = 1 := by rw [hmc, ← map_pow, Sec4.cycThree_pow_three, map_one]
+  have hc3 : mc ^ 3 = 1 := by rw [hmc, ← map_pow, Sec13.RonanItem137PGL.cycThree_cube, map_one]
   have hx₁L : x₁ ∈ Lh := Subgroup.mem_map.mpr ⟨g * Sec4.diagTau hτ * g⁻¹,
     Sec4.conj_mem_slPi hπ hg (Sec4.diagTau_mem_slPi hπ hq' hτ), rfl⟩
   have hx₂L : x₂ ∈ Lh := Subgroup.mem_map.mpr ⟨g * Sec4.cycThree * g⁻¹,

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Foundations.Basic
 import CFSG.RankThree.PartTwo.Sec21.Item2119End6ProofQTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -43,18 +45,7 @@ theorem comm_H (hL : Loc2129 F H Q Y e d) : ∀ x ∈ H, ∀ y ∈ H, x * y = y 
 theorem pow_H (hL : Loc2129 F H Q Y e d) : ∀ x ∈ H, x ^ 3 = 1 :=
   fun x hx => hL.pow_F x (hL.le_H hx)
 
-theorem isPGroup_of_pow {X : Subgroup G} (hX : ∀ x ∈ X, x ^ 3 = 1) : IsPGroup 3 X :=
-  fun g => ⟨1, Subtype.ext (by simpa using hX _ g.2)⟩
-
-theorem isPGroup_zpowers {x : G} {n : ℕ} (hx : x ^ 3 ^ n = 1) :
-    IsPGroup 3 (Subgroup.zpowers x) := by
-  intro g
-  refine ⟨n, Subtype.ext ?_⟩
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  rw [Subgroup.coe_pow, ← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx,
-    one_zpow, Subgroup.coe_one]
-
-theorem isPGroup_F (hL : Loc2129 F H Q Y e d) : IsPGroup 3 F := isPGroup_of_pow hL.pow_F
+theorem isPGroup_F (hL : Loc2129 F H Q Y e d) : IsPGroup 3 F := isPGroup_three_of_pow_three hL.pow_F
 
 theorem le_F_Y (hL : Loc2129 F H Q Y e d) : F ≤ Y := hL.le_F_Q.trans hL.le_Q
 
@@ -167,7 +158,7 @@ theorem card_ker_le [Finite G] (hL : Loc2129 F H Q Y e d) {X : Subgroup G} (hX3 
 
 theorem card_le_243 [Finite G] (hL : Loc2129 F H Q Y e d) {X : Subgroup G} (hX3 : IsPGroup 3 X)
     (hXY : X ≤ Y) (hXH : X ≤ Subgroup.centralizer (H : Set G)) : Nat.card X ≤ 243 := by
-  have h1 := Item2119End6Proof.card_eq_card_ker_mul_card_range (hL.kapHom X hXY hXH)
+  have h1 := card_eq_ker_mul_range (hL.kapHom X hXY hXH)
   have h2 := hL.card_ker_le hX3 hXY hXH
   have h3 : Nat.card (hL.kapHom X hXY hXH).range ≤ 9 := by
     rw [← hL.card_H]

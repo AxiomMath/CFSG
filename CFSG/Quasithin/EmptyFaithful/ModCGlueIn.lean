@@ -4,6 +4,10 @@ public import CFSG.Quasithin.EmptyFaithful.ModCAbsIn
 public import CFSG.Quasithin.EmptyFaithful.ModCPhi
 public import CFSG.Quasithin.EmptyFaithful.ModBR4Syl
 public import CFSG.Quasithin.EmptyFaithful.S14610Perm
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Quasithin.EmptyFaithful.S1469Inputs
 
 public section
 
@@ -89,23 +93,6 @@ theorem xg_comm (S : Setting146 G T M) {z l u₀ t : G} (hzZ : z ∈ quasithinOm
     _ = l * ((l⁻¹ * x * l) * (l⁻¹ * (t * a * t⁻¹) * l)) * l⁻¹ := by rw [hc']
     _ = x * (t * a * t⁻¹) := by group
 
-omit [Finite G] in
-theorem mem_normalizer_of_conj_le_finite {X : Subgroup G} [Finite X] {g : G}
-    (h : ∀ x ∈ X, g * x * g⁻¹ ∈ X) : g ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let φ : X → X := fun y => ⟨g * y * g⁻¹, h y y.2⟩
-  have hφ : Function.Injective φ := by
-    intro a b hab
-    have : g * (a : G) * g⁻¹ = g * (b : G) * g⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (by simpa using this)
-  obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.mp hφ) ⟨g * x * g⁻¹, hx⟩
-  have : g * (y : G) * g⁻¹ = g * x * g⁻¹ := congrArg Subtype.val hy
-  have e : (y : G) = x := by simpa using this
-  rw [← e]
-  exact y.2
-
 theorem in_contradiction {H : Subgroup G} {u : G} {I I₂ K : Subgroup G}
     (c : Facts14610 T M H u I I₂) (hK : Concl14610List T M I I₂ K) (hsyl : IsSylowTwoOf (T ⊓ I) I)
     (hLT : yOfL22 T M ⊔ T = i1Of1469 T M I ⊔ pCoreOf 2 (yOfL22 T M ⊔ T))
@@ -117,7 +104,7 @@ theorem in_contradiction {H : Subgroup G} {u : G} {I I₂ K : Subgroup G}
       Subgroup.centralizer (VZ T M : Set G))) : False := by
   classical
   have S : Setting146 G T M := c.setting
-  have hVW : VZ T M ≤ blockU K := (ModB.wOf1469_eq_blockU_of_short hshort) ▸ hK.v_le_w
+  have hVW : VZ T M ≤ blockU K := (Gold14610.wOf1469_eq_blockU hshort) ▸ hK.v_le_w
   have hI₂I : I₂ ≤ I := c.gen ▸ le_sup_right
   have hcommW := isMulCommutative_blockU hshort
   have hKW : K ≤ Subgroup.normalizer (blockU K : Set G) := C1.le_normalizer_blockU K
@@ -318,7 +305,7 @@ theorem in_contradiction {H : Subgroup G} {u : G} {I I₂ K : Subgroup G}
         _ = z := hsz
     · exact absurd h hne
     · exact h
-  obtain ⟨q, hq, hqV⟩ := IsConcreteLE.not_le_iff_exists.mp hV3
+  obtain ⟨q, hq, hqV⟩ := not_le_iff_exists_mem_notMem.mp hV3
   have hqT : q ∈ T := S.pCoreOf_le_T c.hH hq.1
   have hqu : q ∈ tU T u := ⟨hqT, hq.2⟩
   have hqv : q * (y * z * y⁻¹) * q⁻¹ ≠ y * z * y⁻¹ := by
@@ -393,8 +380,8 @@ theorem in_contradiction {H : Subgroup G} {u : G} {I I₂ K : Subgroup G}
       rwa [e] at h'
     · exact h
   have hWT : blockU K ≤ T :=
-    (ModB.wOf1469_eq_blockU_of_short hshort) ▸ wOf1469_le_T hK.le hK.normal hsyl
-  have hWI : blockU K ≤ I := fun w hw => hK.le ((pCoreOf_le 2 K) (C1.blockU_le_blockQ hshort hw))
+    (Gold14610.wOf1469_eq_blockU hshort) ▸ wOf1469_le_T hK.le hK.normal hsyl
+  have hWI : blockU K ≤ I := fun w hw => hK.le ((pCoreOf_le 2 K) (H13.Ch4.G2Ru.blockU_le_blockQ hshort hw))
   have hTuI : tU T u ≤ I := by rw [← hTu]; exact inf_le_right
   have hTuT : tU T u ≤ T := by rw [← hTu]; exact inf_le_left
   have hWtU : blockU K ≤ tU T u := by rw [← hTu]; exact le_inf hWT hWI

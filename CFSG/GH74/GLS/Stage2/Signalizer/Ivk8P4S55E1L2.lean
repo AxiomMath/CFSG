@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1Types
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Par
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -192,7 +193,7 @@ theorem e1_l2 : E1Type FL2d := by
   obtain ⟨f, hf, h⟩ := hY
   obtain ⟨-, -, -, -, F, _, _, hcard, ⟨e⟩⟩ := AutL2Facts.lieModel_psl2_data h
   have : Fact r.Prime := ⟨hr⟩
-  have : CharP F r := charP_of_card_eq_pow hr hf hcard
+  have : CharP F r := ASVolI.burnsideTA11_charP_of_card hr hf hcard
   by_contra hne
   let ψ : Y ≃* ↥(coordinateG F) := e.trans (pslEquivCoordinateG F)
   obtain ⟨c, hcapp, -, -⟩ :=

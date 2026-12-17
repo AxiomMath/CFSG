@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.A5Z1367f
 public import CFSG.Quasithin.H13.A5Z1367a
 public import CFSG.Quasithin.H13.A5Z1367c
 public import CFSG.Quasithin.H13.A5Z1367e
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -96,7 +98,7 @@ theorem Tv_le_normalizer_goodComp
   refine S.Tv_le_normalizer_of_autOn h1222 h517 h37 hF hK hq ?_
   intro ts hts
   by_contra hN
-  obtain ⟨⟨t, htN⟩, ht', rfl⟩ := Setup.mem_autOn_iff.1 hts
+  obtain ⟨⟨t, htN⟩, ht', rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hts
   have ht : t ∈ S.Tv := ht'
   have htG : t ∈ Subgroup.centralizer ({S.v12} : Set G) := S.Tv_le_Gv ht
   set ts := conjAct S.Uv ⟨t, htN⟩ with hts'
@@ -143,7 +145,7 @@ theorem Tv_le_normalizer_goodComp
   have hTL : ∀ s ∈ autOn S.Tv S.Uv,
       s ∈ Subgroup.normalizer ((autOn S.Lv S.Uv : Subgroup (MulAut ↥S.Uv)) :
         Set (MulAut ↥S.Uv)) := fun s hs =>
-    B6.mem_normalizer_of_forall_mem (fun x hx => S.conj_mem_LvS hs hx) fun x hx => by
+    r5e_mem_normalizer_of_conj (fun x hx => S.conj_mem_LvS hs hx) fun x hx => by
       have := S.conj_mem_LvS (Subgroup.inv_mem _ hs) hx
       rwa [inv_inv] at this
   have hTJ : ∀ s ∈ autOn S.Tv S.Uv,
@@ -167,7 +169,7 @@ theorem Tv_le_normalizer_goodComp
       B ⊓ Subgroup.centralizer (N : Set (MulAut ↥S.Uv)) = ⊥ →
       ∀ x ∈ S.JGv, (∀ n ∈ N, n * x = x * n) → x ∈ A := by
     intro A B N hAB hcAB hNB hCB x hx hxN
-    obtain ⟨a, ha, b, hb, rfl⟩ := S153L.comp_exists_mul hcAB (hAB ▸ hx)
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcAB (hAB ▸ hx)
     have hb1 : b ∈ B ⊓ Subgroup.centralizer (N : Set (MulAut ↥S.Uv)) := by
       refine ⟨hb, Subgroup.mem_centralizer_iff.mpr fun n hn => ?_⟩
       have h1 := hxN n hn

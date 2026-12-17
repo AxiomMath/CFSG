@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FSeitzRest
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm46FS.G2EvenOuterTypeDet
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MITD4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I161a2
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -14,10 +19,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.Movin
 open CFSG.Yardstones.Md0ec50421ce4 (IsChevSimple PSimple)
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs256m (IsGF4Type)
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Seitz2313Cover (EvenScope)
-
-theorem isChevIndexTwo_of_characteristic {d : TauCeti.LieTypeIndex} (h : d.characteristic = 2) :
-    CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.IsChevIndexTwo d := by
-  cases d <;> simp_all [CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.IsChevIndexTwo]
 
 section SeitzCube
 
@@ -73,7 +74,7 @@ theorem not_iso_evenScope_of_gf4Rest {S : Type} [Group S] {d : TauCeti.ValidLieT
   | twistedD r q =>
     have hp : q.p = 2 := by simpa using hd2
     have hq4 : q.card = 4 := hd4
-    obtain ⟨-, he2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 2)
+    obtain ⟨-, he2⟩ := primePower_eq_of_card_pow (r := 2) (s := 2)
       Nat.prime_two (by norm_num) (hq4.trans (by norm_num))
     have h := CFSG.Models.lieModel_twistedD r q hv e
     rw [hp, he2] at h
@@ -85,7 +86,7 @@ theorem not_iso_evenScope_of_gf4Rest {S : Type} [Group S] {d : TauCeti.ValidLieT
   | G2 q =>
     have hp : q.p = 2 := by simpa using hd2
     have hq4 : q.card = 4 := hd4
-    obtain ⟨-, he2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 2)
+    obtain ⟨-, he2⟩ := primePower_eq_of_card_pow (r := 2) (s := 2)
       Nat.prime_two (by norm_num) (hq4.trans (by norm_num))
     have h3 : 3 ≤ 2 ^ q.exponent := by
       have h3 : 3 ≤ q.card := hr
@@ -117,7 +118,7 @@ theorem gen2313On_gf4_of_seitzCubeRest (h : CFSG.LocalAnalysis.GLTheoremA.Y10F.S
   intro S _ _ d hd he E hE hE9 hU
   obtain ⟨e⟩ := he
   have hS : CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.IsChevTwo S :=
-    Or.inl ⟨d, isChevIndexTwo_of_characteristic hd.1, ⟨e⟩⟩
+    Or.inl ⟨d, HardMathSupport.Meierfrankenfeld.AGL81.FF531.isChevIndexTwo_of_characteristic hd.1, ⟨e⟩⟩
   have hE0 : E ≠ ⊥ := by
     rintro rfl
     rw [Subgroup.card_bot] at hE9
@@ -141,9 +142,9 @@ theorem sporGF4_of_b3BNoGF4 (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.
   intro S _ _ hS hnc s hs α hα I hI
   by_cases hα1 : α = 1
   · subst hα1
-    rw [Claims1116b.fixSubgroup_one_eq_top] at hI
+    rw [GLTheoremA.kdc_fixSubgroup_one] at hI
     have := hS
-    obtain ⟨f⟩ := CFSG.LocalAnalysis.GLTheoremA.chevQ_pSimple_top_equiv Nat.prime_three hnc hI
+    obtain ⟨f⟩ := GLTheoremA.rtd_nonempty_pSimple_equiv_top Nat.prime_three hnc hI
     intro hG
     exact not_isGF4Type_of_sporadic hs.some (hG.of_mulEquiv f.symm)
   by_cases hsB : s = .B
@@ -204,7 +205,7 @@ theorem dvd_card_center_of_isComponent_of_pCentral {X : Type*} [Group X] [Finite
   have hy : orderOf (e : X) = p := by rw [Subgroup.orderOf_coe]; exact he
   let Sy : Sylow p X := Sylow.ofCard P hP
   obtain ⟨c, hc⟩ :=
-    CFSG.HardMathSupport.Dickson.I271.PCentralLayer.exists_conj_mem_sylow_of_orderOf Sy hy
+    exists_conj_mem_sylow_of_orderOf Sy hy
   have hcP : c * (e : X) * c⁻¹ ∈ P := hc
   have hcE : c * (e : X) * c⁻¹ ∈ E := hEn.conj_mem _ e.2 c
   have hco : orderOf (c * (e : X) * c⁻¹) = p := by
@@ -310,10 +311,6 @@ theorem dvd_card_center_of_isComponentOf_of_pCentral {G : Type*} [Group G] [Fini
   have h := dvd_card_center_of_isComponent_of_pCentral hp hzo' hzc hP' hZ'
     (CFSG.HardMathSupport.Dickson.I271.PCentralLayer.pPrimeCore_eq_bot_of_glaPPrimeCoreOf hO) hK
   rwa [Nat.card_congr (Subgroup.centerCongr (Subgroup.subgroupOfEquivOfLe hJC)).toEquiv] at h
-
-theorem card_center_map_mulEquiv {G H : Type*} [Group G] [Group H] (φ : G ≃* H) (J : Subgroup G) :
-    Nat.card (Subgroup.center ↥(J.map φ.toMonoidHom)) = Nat.card (Subgroup.center ↥J) :=
-  (Nat.card_congr (Subgroup.centerCongr (φ.subgroupMap J)).toEquiv).symm
 
 theorem seven_dvd_four_pow_cube_sub_one (m : ℕ) : 7 ∣ (4 ^ m) ^ 3 - 1 := by
   have h1 : (4 ^ m) ^ 3 = 64 ^ m := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
@@ -433,7 +430,7 @@ theorem b3BNoGF4_holds
     (fun g hg => Subgroup.mem_centralizer_singleton_iff.1 hg) hz3 hPC hPcard hPZ
     (CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeFi23.oPrimeCoreTrivialAt_B_three z hz3) hJz
   have h3 : 3 ∣ Nat.card (Subgroup.center ↥J) := by
-    rw [← card_center_map_mulEquiv (MulAut.conj c) J]
+    rw [← card_center_map (MulAut.conj c) J]
     exact h3z
   have hq := hJc.2.2
   have hnab := CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian ↥J hq
@@ -442,7 +439,7 @@ theorem b3BNoGF4_holds
     CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
     CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds hq' h3 hGJ
   have hC : ¬ 7 ∣ Nat.card (Subgroup.centralizer ({s} : Set CFSG.Blueprint.NativeSporadic.B)) := by
-    rw [CFSG.Monster.Existence.natCard_centralizer_eq_of_isConj hsc]
+    rw [natCard_centralizer_eq_of_isConj hsc]
     exact CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocal.bThreeB_seven_free
   refine hC ((h7.trans ?_).trans (Subgroup.card_dvd_of_le hJc.1))
   exact Dvd.intro _ (Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥J)).symm
@@ -465,7 +462,7 @@ theorem sporGF4Three_of_b3BNoGF4 (hB : B3BNoGF4) :
       ∀ I : Subgroup S, GLAPComponent 3 (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup α) I →
         ¬ IsGF4Type (PSimple 3 I) :=
   sporGF4_of_b3BNoGF4 CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds hB
 
 end Final

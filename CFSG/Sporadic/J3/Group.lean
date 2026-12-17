@@ -4,6 +4,8 @@ public import CFSG.Sporadic.J3.Facts
 public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.Certificates.SchreierStabilizerGenerators
 public import CFSG.Sporadic.J3.F2Spec
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -45,7 +47,7 @@ theorem coe_a : ((a D : J D) : GL (Fin 80) (ZMod 2)) = gA D := Subtype.coe_mk _ 
 theorem coe_b : ((b D : J D) : GL (Fin 80) (ZMod 2)) = gB D := Subtype.coe_mk _ _
 
 theorem closure_ab : Subgroup.closure ({a D, b D} : Set (J D)) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({gA D, gB D} : Set (GL (Fin 80) (ZMod 2)))
   convert h using 2
   ext x
@@ -137,11 +139,11 @@ theorem orbit_parts (h : orbitOK 80 D.n D.colsA D.colsB D.pts D.tA D.tB = true) 
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨h1, fun i hi => ?_, fun i hi => ?_⟩
-  · have := (allIn_eq_true.1 h2) i (Nat.zero_le _) hi
+  · have := (KS.PK.mth_allIn_iff.1 h2) i (Nat.zero_le _) hi
     simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at this
     obtain ⟨⟨⟨⟨h5, h6⟩, h7⟩, h8⟩, h9⟩ := this
     exact ⟨h5, h6, h7, h8, h9⟩
-  · have := (allIn_eq_true.1 h3) i (Nat.zero_le _) (by omega)
+  · have := (KS.PK.mth_allIn_iff.1 h3) i (Nat.zero_le _) (by omega)
     simpa using this
 
 theorem pts_lt_of_lt (h : orbitOK 80 D.n D.colsA D.colsB D.pts D.tA D.tB = true) {i j : ℕ}
@@ -183,37 +185,8 @@ end Orbit
 
 noncomputable abbrev ptSet : Set Vec := P D '' Set.Iio D.n
 
-theorem inv_smul_mem_of_finite {G Y : Type*} [Group G] [MulAction G Y] {g : G} {S : Set Y}
-    (hS : S.Finite) (h : ∀ y ∈ S, g • y ∈ S) : ∀ y ∈ S, g⁻¹ • y ∈ S := by
-  have hsub : (fun y => g • y) '' S ⊆ S := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  have himg : (fun y => g • y) '' S = S := by
-    apply Set.eq_of_subset_of_ncard_le hsub _ hS
-    rw [Set.ncard_image_of_injective _ (MulAction.injective g)]
-  intro y hy
-  rw [← himg] at hy
-  obtain ⟨z, hz, rfl⟩ := hy
-  simpa using hz
-
-theorem smul_mem_of_closure' {G Y : Type*} [Group G] [MulAction G Y] {x y : G}
-    (hgen : Subgroup.closure ({x, y} : Set G) = ⊤) {S : Set Y} (hS : S.Finite)
-    (hx : ∀ v ∈ S, x • v ∈ S) (hy : ∀ v ∈ S, y • v ∈ S) (g : G) : ∀ v ∈ S, g • v ∈ S := by
-  have hg : g ∈ Subgroup.closure ({x, y} : Set G) := by rw [hgen]; exact Subgroup.mem_top g
-  induction hg using Subgroup.closure_induction with
-  | mem z hz =>
-    rcases hz with rfl | rfl
-    · exact hx
-    · exact hy
-  | one => intro v hv; simpa using hv
-  | mul z w _ _ hz hw =>
-    intro v hv
-    rw [mul_smul]
-    exact hz _ (hw v hv)
-  | inv z _ hz => exact inv_smul_mem_of_finite hS hz
-
 theorem smul_mem_ptSet (hO : OrbitFacts D) (g : J D) : ∀ v ∈ ptSet D, g • v ∈ ptSet D := by
-  refine smul_mem_of_closure' (closure_ab D) ((Set.finite_Iio D.n).image _) ?_ ?_ g
+  refine Th.smul_mem_of_closure (closure_ab D) ((Set.finite_Iio D.n).image _) ?_ ?_ g
   · rintro _ ⟨i, hi, rfl⟩
     exact ⟨_, (a_smul_P hO i hi).1, (a_smul_P hO i hi).2.symm⟩
   · rintro _ ⟨i, hi, rfl⟩

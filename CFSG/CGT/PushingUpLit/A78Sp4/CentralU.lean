@@ -13,14 +13,14 @@ variable {G : Type} [Group G] {L L₂ V V₂ Z Z₂ J T S M M₂ : Subgroup G} {
 theorem Sp4Cross.conj_Z_mem (hc : Sp4Cross G L L₂ V V₂ Z Z₂ J T S e)
     {s : G} (hs : s ∈ S) {x : G} (hx : x ∈ Z) : s * x * s⁻¹ ∈ Z ∨ s * x * s⁻¹ ∈ Z₂ := by
   by_cases hsT : s ∈ T
-  · exact Or.inl ((hc.T_normZ s hsT).1 ▸ mul_mem_cj' s hx)
-  · exact Or.inr ((hc.swap_Z s hs hsT).1 ▸ mul_mem_cj' s hx)
+  · exact Or.inl ((hc.T_normZ s hsT).1 ▸ mul_mem_cj s hx)
+  · exact Or.inr ((hc.swap_Z s hs hsT).1 ▸ mul_mem_cj s hx)
 
 theorem Sp4Cross.conj_Z₂_mem (hc : Sp4Cross G L L₂ V V₂ Z Z₂ J T S e)
     {s : G} (hs : s ∈ S) {x : G} (hx : x ∈ Z₂) : s * x * s⁻¹ ∈ Z ∨ s * x * s⁻¹ ∈ Z₂ := by
   by_cases hsT : s ∈ T
-  · exact Or.inr ((hc.T_normZ s hsT).2 ▸ mul_mem_cj' s hx)
-  · exact Or.inl ((hc.swap_Z s hs hsT).2 ▸ mul_mem_cj' s hx)
+  · exact Or.inr ((hc.T_normZ s hsT).2 ▸ mul_mem_cj s hx)
+  · exact Or.inl ((hc.swap_Z s hs hsT).2 ▸ mul_mem_cj s hx)
 
 theorem Sp4Loc.uType_conj [Finite G] (h : Sp4Loc G L L₂ V V₂ Z Z₂ J T S M M₂ e) {s : G} (hs : s ∈ S)
     {u : G} (hu : UType V V₂ Z Z₂ u) : UType V V₂ Z Z₂ (s * u * s⁻¹) := by
@@ -30,9 +30,9 @@ theorem Sp4Loc.uType_conj [Finite G] (h : Sp4Loc G L L₂ V V₂ Z Z₂ J T S M 
   refine ⟨?_, fun hZ => ?_, fun hZ => ?_⟩
   · by_cases hsT : s ∈ T
     · obtain ⟨h1, h2⟩ := h.base.T_norm s hsT
-      exact ⟨h1 ▸ mul_mem_cj' s huVV.1, h2 ▸ mul_mem_cj' s huVV.2⟩
+      exact ⟨h1 ▸ mul_mem_cj s huVV.1, h2 ▸ mul_mem_cj s huVV.2⟩
     · obtain ⟨h1, h2⟩ := h.base.swap s hs hsT
-      exact ⟨h2 ▸ mul_mem_cj' s huVV.2, h1 ▸ mul_mem_cj' s huVV.1⟩
+      exact ⟨h2 ▸ mul_mem_cj s huVV.2, h1 ▸ mul_mem_cj s huVV.1⟩
   · rcases h.cross.conj_Z_mem hs' hZ with h1 | h1
     · rw [hback] at h1; exact huZ h1
     · rw [hback] at h1; exact huZ₂ h1

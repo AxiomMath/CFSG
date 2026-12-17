@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.HA7Row
 public import CFSG.Quasithin.Background.HL42Aut
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,11 +17,6 @@ namespace A7
 
 open CFSG.Open Matrix Equiv PairG
 open scoped Matrix
-
-theorem add_self_vec (x : Fin 4 → ZMod 2) : x + x = 0 := by
-  funext i
-  have : ∀ y : ZMod 2, y + y = 0 := by decide
-  exact this (x i)
 
 theorem exists_comm_of_card_fix_four (M : Matrix (Fin 4) (Fin 4) (ZMod 2)) (hM : M * M = 1)
     (h4 : (Finset.univ.filter fun v : Fin 4 → ZMod 2 => M *ᵥ v = v).card = 4)
@@ -35,11 +34,11 @@ theorem exists_comm_of_card_fix_four (M : Matrix (Fin 4) (Fin 4) (ZMod 2)) (hM :
     rw [AddMonoidHom.mem_ker, hφ]
     constructor
     · intro h
-      calc M *ᵥ w = M *ᵥ w + (w + w) := by rw [add_self_vec, add_zero]
+      calc M *ᵥ w = M *ᵥ w + (w + w) := by rw [A2_add_self, add_zero]
         _ = M *ᵥ w + w + w := (add_assoc _ _ _).symm
         _ = w := by rw [h, zero_add]
     · intro h
-      rw [h, add_self_vec]
+      rw [h, A2_add_self]
   have hcard : Nat.card φ.ker = 4 := by
     rw [Nat.card_congr (Equiv.subtypeEquivRight hker), Nat.card_eq_fintype_card,
       Fintype.card_subtype]
@@ -98,7 +97,7 @@ theorem exists_fix_add_comm {γ : GL (Fin 4) (ZMod 2)} {k : ℕ} (hγm : γ ^ (2
     simp only [Matrix.mulVec_mulVec, ← pow_succ']
     rw [Finset.sum_range_succ, hgm, Finset.sum_range_succ', pow_zero]
   refine ⟨_, ∑ i ∈ Finset.range k, g ^ (2 * i + 1) *ᵥ v, hfix, ?_⟩
-  rw [key k, add_assoc, add_self_vec, add_zero]
+  rw [key k, add_assoc, A2_add_self, add_zero]
 
 theorem eq_zero_of_dual_fix {γ d : GL (Fin 4) (ZMod 2)} {k : ℕ} (hγm : γ ^ (2 * k + 1) = 1)
     (hγ4 : (Finset.univ.filter fun v : Fin 4 → ZMod 2 =>
@@ -567,40 +566,6 @@ theorem card_le_sixteen_of_odd
     _ ≤ 4 * 4 := Nat.mul_le_mul (card_fix_natAut_le_of_odd α hγ1 (hγo ▸ hodd))
         (card_fix_natAut_le_of_odd α hθ1 (hθo ▸ hodd))
 
-omit α in
-theorem orderOf_ne_fifteen_perm (σ : Perm (Fin 7)) : orderOf σ ≠ 15 := by
-  intro h
-  have hsum := σ.sum_cycleType_le
-  rw [Fintype.card_fin] at hsum
-  have hmem : ∀ n ∈ σ.cycleType, n = 3 ∨ n = 5 := by
-    intro n hn
-    have h1 : n ∣ 15 := h ▸ σ.dvd_of_mem_cycleType hn
-    have h2 : n ≤ 7 := (Multiset.le_sum_of_mem hn).trans hsum
-    have h3 : 2 ≤ n := σ.two_le_of_mem_cycleType hn
-    interval_cases n <;> simp_all
-  have h3 : 3 ∈ σ.cycleType := by
-    by_contra h3
-    have h1 : σ.cycleType.lcm ∣ 5 := Multiset.lcm_dvd.mpr fun n hn => by
-      rcases hmem n hn with rfl | rfl
-      · exact absurd hn h3
-      · exact dvd_rfl
-    rw [σ.lcm_cycleType, h] at h1
-    norm_num at h1
-  have h5 : 5 ∈ σ.cycleType := by
-    by_contra h5
-    have h1 : σ.cycleType.lcm ∣ 3 := Multiset.lcm_dvd.mpr fun n hn => by
-      rcases hmem n hn with rfl | rfl
-      · exact dvd_rfl
-      · exact absurd hn h5
-    rw [σ.lcm_cycleType, h] at h1
-    norm_num at h1
-  obtain ⟨t, ht⟩ := Multiset.exists_cons_of_mem h3
-  rw [ht] at h5 hsum
-  have h5' : 5 ∈ t := (Multiset.mem_cons.mp h5).resolve_left (by norm_num)
-  obtain ⟨t', ht'⟩ := Multiset.exists_cons_of_mem h5'
-  rw [ht', Multiset.sum_cons, Multiset.sum_cons] at hsum
-  omega
-
 theorem orderOf_ne_fifteen
     {x : MulAut (PairMod (Fin 4) (ZMod 2))} (hx : x ∈ pairNormA7 α) :
     orderOf x ≠ 15 := by
@@ -610,7 +575,7 @@ theorem orderOf_ne_fifteen
     rw [← orderOf_injective _ (pairHom_injective α) γ, hγ, h15]
   obtain ⟨σ, rfl⟩ := (ψ α).surjective γ
   have hσ : orderOf σ = 15 := by rw [← MulEquiv.orderOf_eq (ψ α), hγo]
-  exact orderOf_ne_fifteen_perm (σ : Perm (Fin 7)) ((Subgroup.orderOf_coe σ).trans hσ)
+  exact CFSG.orderOf_ne_fifteen (σ : Perm (Fin 7)) ((Subgroup.orderOf_coe σ).trans hσ)
 
 theorem orderOf_ne_thirty_one
     {x : MulAut (PairMod (Fin 4) (ZMod 2))} (hx : x ∈ pairNormA7 α) :

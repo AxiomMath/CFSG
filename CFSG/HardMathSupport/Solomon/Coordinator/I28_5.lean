@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_5Section
 public import CFSG.HardMathSupport.Solomon.Coordinator.McLaughlinTypesDef
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -153,12 +156,6 @@ theorem i285_Decomp.map {G G' : Type} [Group G] [Group G'] (e : G ≃* G') {X : 
   · exact i285_isMcLaughlinGroup_of_mulEquiv
       ((W i).equivMapOfInjective e.toMonoidHom e.injective).symm (h8 i)
 
-theorem i285_map_map_symm {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (X : Subgroup G) :
-    (X.map e.toMonoidHom).map e.symm.toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  ext x
-  simp
-
 variable {V : Type} [CommGroup V] [Module (ZMod 2) (Additive V)]
 
 @[expose] def i285_Φ : MulAut V ≃* LinearMap.GeneralLinearGroup (ZMod 2) (Additive V) where
@@ -178,11 +175,11 @@ variable {V : Type} [CommGroup V] [Module (ZMod 2) (Additive V)]
           Additive V →ₗ[ZMod 2] Additive V) (Additive.ofMul v))
       left_inv := fun v => by
         simp only [ofMul_toMul]
-        rw [i285_inv_apply_apply]
+        rw [gl_inv_apply]
         rfl
       right_inv := fun v => by
         simp only [ofMul_toMul]
-        rw [i285_apply_inv_apply]
+        rw [gl_apply_inv_apply]
         rfl
       map_mul' := fun x y => by
         simp only [ofMul_mul, map_add, toMul_add] }
@@ -269,7 +266,7 @@ theorem input28_5_of_types (h : McLaughlinTypes) : UniquenessMaximal.Input28_5 :
     (i285_isF2Transvection_Φ hV hτ) (i285_hO2_Φ hX)
   refine ⟨r, fun i => (W' i).map i285_Φ.symm.toMonoidHom, ?_⟩
   have := hW'.map i285_Φ.symm
-  rw [i285_map_map_symm, MulEquiv.symm_apply_apply] at this
+  rw [map_symm_map_mulEquiv, MulEquiv.symm_apply_apply] at this
   exact this
 
 end CFSG.HardMathSupport.Solomon.Coordinator

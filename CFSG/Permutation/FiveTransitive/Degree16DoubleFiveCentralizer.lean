@@ -61,12 +61,12 @@ theorem double_five_centralizer_card_le_fifty
   have hfixed :
       Fintype.card (MulAction.fixedBy X ((u.1 : S) : P)) = 6 :=
     u.2.2
-  have hgsupport : g.support.card = 10 := by
+  have hgsupport : g.supportFinset.card = 10 := by
     have h :=
       Degree15.card_fixedBy_subgroup_perm P ((u.1 : S) : P)
     change
       Fintype.card (MulAction.fixedBy X ((u.1 : S) : P)) =
-        Fintype.card X - g.support.card at h
+        Fintype.card X - g.supportFinset.card at h
     rw [hfixed, hcard] at h
     omega
   have hsum := g.sum_cycleType
@@ -197,20 +197,20 @@ theorem double_five_centralizer_card_le_fifty
       change Commute (baseMap vC) c at hcomm
       exact hcomm
     have hvSupport :
-        vPerm.support ⊆ g.supportᶜ := by
+        vPerm.supportFinset ⊆ g.supportFinsetᶜ := by
       intro x hx
       rw [Finset.mem_compl]
       intro hxg
       obtain ⟨c, hc, hxc⟩ :=
-        Equiv.Perm.mem_support_iff_mem_support_of_mem_cycleFactorsFinset.mp
+        Equiv.Perm.mem_supportFinset_iff_mem_supportFinset_of_mem_cycleFactorsFinset.mp
           hxg
       have hcCycle : c.IsCycle :=
         (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).1
       have hcTypeLe :=
         Equiv.Perm.cycleType_le_of_mem_cycleFactorsFinset hc
       rw [hcCycle.cycleType, hcycleType] at hcTypeLe
-      have hcSupport : c.support.card = 5 := by
-        have hmem : c.support.card ∈ ({5, 5} : Multiset ℕ) :=
+      have hcSupport : c.supportFinset.card = 5 := by
+        have hmem : c.supportFinset.card ∈ ({5, 5} : Multiset ℕ) :=
           Multiset.mem_of_le hcTypeLe (by simp)
         simpa using hmem
       have hcOrder : orderOf c = 5 := by
@@ -223,16 +223,16 @@ theorem double_five_centralizer_card_le_fifty
         PermCentralizer.support_le_compl_of_isCycle_of_commute_of_coprime_order
           hcCycle (hvCommutes c hc) hcoprime hx
       exact (Finset.mem_compl.mp houtside) hxc
-    have hvSupportCard : vPerm.support.card ≤ 6 := by
+    have hvSupportCard : vPerm.supportFinset.card ≤ 6 := by
       calc
-        vPerm.support.card ≤ g.supportᶜ.card :=
+        vPerm.supportFinset.card ≤ g.supportFinsetᶜ.card :=
           Finset.card_le_card hvSupport
         _ = 6 := by
           rw [Finset.card_compl, hcard, hgsupport]
     have hAlt :=
       alternatingGroup_le_of_prime_order_support_le_seven
         X P hcard h5 (vC : P).prop hq hvPermOrder (by
-          change vPerm.support.card ≤ 7
+          change vPerm.supportFinset.card ≤ 7
           omega)
     exact hnotAlt hAlt
   have htwoNotDvd : ¬2 ∣ Nat.card cycleMap.ker :=

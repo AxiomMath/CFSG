@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem9
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -12,29 +16,6 @@ open scoped IsMulCommutative commutatorElement
 namespace Sec1219Geom
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem le_commutator_sup_centralizer {P X : Subgroup G}
-    (hXP : X ≤ Subgroup.normalizer (P : Set G)) (hsolv : Group.IsSolvable ↥P)
-    (hcop : Nat.Coprime (Nat.card X) (Nat.card P)) :
-    P ≤ ⁅P, X⁆ ⊔ (P ⊓ Subgroup.centralizer (X : Set G)) := by
-  have : Subgroup.Normalizes X P := ⟨hXP⟩
-  have hsup := CFSG.fixedPointSubgroup_sup_commutatorAction_eq_top_of_solvable_coprime
-    (A := ↥X) (G := ↥P) hsolv hcop
-  have hcommMap : (CFSG.commutatorAction (A := ↥X) (G := ↥P)).map P.subtype = ⁅P, X⁆ :=
-    CFSG.commutatorAction_subgroup_conj_map_eq_commutator P X hXP
-  have hfixEq : CFSG.fixedPointSubgroup ↥X ↥P =
-      (P ⊓ Subgroup.centralizer (X : Set G)).subgroupOf P := by
-    simpa [CFSG.subgroupCentralizerIn] using
-      CFSG.fixedPointSubgroup_subgroup_conj_eq_subgroupCentralizerIn P X hXP
-  intro x hx
-  have htop : (⟨x, hx⟩ : ↥P) ∈ CFSG.fixedPointSubgroup ↥X ↥P ⊔
-      CFSG.commutatorAction (A := ↥X) (G := ↥P) := by
-    rw [hsup]
-    exact Subgroup.mem_top _
-  have hmap := Subgroup.mem_map_of_mem P.subtype htop
-  rw [Subgroup.map_sup, hcommMap, hfixEq, Subgroup.map_subgroupOf_eq_of_le inf_le_left] at hmap
-  rw [sup_comm]
-  exact hmap
 
 theorem four_le_index {W X : Subgroup G} (hW2 : ∀ w ∈ W, w ^ 2 = 1)
     (hXW : ∀ x ∈ X, ∀ w ∈ W, x * w * x⁻¹ ∈ W)
@@ -56,7 +37,7 @@ theorem four_le_index {W X : Subgroup G} (hW2 : ∀ w ∈ W, w ^ 2 = 1)
   have hj1 : j ≠ 1 := by
     rintro rfl
     rw [pow_one] at hj
-    obtain ⟨w, hw, hwC⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+    obtain ⟨w, hw, hwC⟩ := not_le_iff_exists_mem_notMem.mp hne
     rw [Subgroup.mem_centralizer_iff] at hwC
     push Not at hwC
     obtain ⟨x, hx, hxw⟩ := hwC
@@ -144,7 +125,7 @@ theorem conj_mem_of_odd (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommutative ↥
         _ = 1 := by rw [h1]; group
     obtain ⟨h1, h2⟩ := Sec121Swap.swap_of_hyp121 hyp hxM hx1
     have hx2 : x ^ 2 ∈ Subgroup.normalizer (V₁ : Set G) :=
-      Sec121Swap.mem_normalizer_of_conj_mem fun a ha => by
+      mem_normalizer_of_forall_conj_mem fun a ha => by
         have h3 := h2 _ (h1 a ha)
         have e : x ^ 2 * a * (x ^ 2)⁻¹ = x * (x * a * x⁻¹) * x⁻¹ := by rw [pow_two]; group
         rw [e]
@@ -163,7 +144,7 @@ theorem exists_mem_of_conj_mem (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommutat
     ∃ l ∈ L, l⁻¹ * x ∈ Subgroup.centralizer (V : Set G) := by
   obtain ⟨hc₁, hnat₁⟩ := hyp.nat₁
   have hV₁V : V₁ ≤ V := hyp.sup ▸ le_sup_left
-  have hxN : x ∈ Subgroup.normalizer (V₁ : Set G) := Sec121Swap.mem_normalizer_of_conj_mem hx₁
+  have hxN : x ∈ Subgroup.normalizer (V₁ : Set G) := mem_normalizer_of_forall_conj_mem hx₁
   have hτ : conjAct V₁ ⟨x, hxN⟩ ∈ autOn L V₁ := by
     rw [G64.BinaryNaturalSL.eq_top hnat₁]
     exact Subgroup.mem_top _
@@ -173,7 +154,7 @@ theorem exists_mem_of_conj_mem (hyp : Hyp121 G T L V V₁ V₂ n) [IsMulCommutat
       (Subgroup.inv_mem _ (Subgroup.le_normalizer hl)) hxM) ?_⟩
   refine Sec1212.mem_centralizer_iff_conj.mpr fun a ha => ?_
   have h1 := congrArg (fun φ : MulAut ↥V₁ => ((φ ⟨a, ha⟩ : ↥V₁) : G)) hlτ
-  simp only [A4.actionOn_apply_coe, InternalSec.coe_conjAct_apply] at h1
+  simp only [A4.actionOn_apply_coe, Ch4.G2Ru.conjAct_apply_coe] at h1
   calc l⁻¹ * x * a * (l⁻¹ * x)⁻¹ = l⁻¹ * (x * a * x⁻¹) * l := by group
     _ = l⁻¹ * (l * a * l⁻¹) * l := by rw [h1]
     _ = a := by group
@@ -184,7 +165,7 @@ open Sec1219Geom in
 theorem lem1219Geom_holds : Lem1219Geom := by
   intro G _ _ T L V V₁ V₂ n β hyp hβ X hXM hXo hXV U hUV hXU hsing
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hVe := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have hcV : IsMulCommutative ↥V := hVe.1
   obtain ⟨hcard₁, hcard₂, hcardV⟩ := Sec1212.card_eq_of_hyp121 hyp
   have hV₁V : V₁ ≤ V := hyp.sup ▸ le_sup_left
@@ -288,24 +269,24 @@ theorem lem1219Geom_holds : Lem1219Geom := by
       exact Nat.Coprime.pow_right n (Nat.coprime_two_right.mpr hXo)
   have hsolv : ∀ {W : Subgroup G}, W ≤ V → Group.IsSolvable ↥W := fun hWV =>
     Group.isSolvable_of_comm fun a b => Subtype.ext (hVc a (hWV a.2) b (hWV b.2))
-  have hdec₂ := le_commutator_sup_centralizer
-    (fun x hx => Sec121Swap.mem_normalizer_of_conj_mem (hXV₂ x hx)) (hsolv hV₂V) (hcop hV₂V hcard₂)
-  have hdec₁ := le_commutator_sup_centralizer
-    (fun x hx => Sec121Swap.mem_normalizer_of_conj_mem (hXV₁ x hx)) (hsolv hV₁V) (hcop hV₁V hcard₁)
+  have hdec₂ := S126Cop.le_comm_sup_inf
+    (fun x hx => mem_normalizer_of_forall_conj_mem (hXV₂ x hx)) (hsolv hV₂V) (hcop hV₂V hcard₂)
+  have hdec₁ := S126Cop.le_comm_sup_inf
+    (fun x hx => mem_normalizer_of_forall_conj_mem (hXV₁ x hx)) (hsolv hV₁V) (hcop hV₁V hcard₁)
   have hcommV₂ : ∀ a ∈ ⁅V₂, X⁆, ∀ b ∈ C₂, a * b = b * a := fun a ha b hb =>
     hVc a (hV₂V (Subgroup.le_normalizer_iff_commutator_le_left.1
-      (fun x hx => Sec121Swap.mem_normalizer_of_conj_mem (hXV₂ x hx)) ha)) b (hV₂V hb.1)
+      (fun x hx => mem_normalizer_of_forall_conj_mem (hXV₂ x hx)) ha)) b (hV₂V hb.1)
   have hcommV₁ : ∀ a ∈ ⁅V₁, X⁆, ∀ b ∈ C₁, a * b = b * a := fun a ha b hb =>
     hVc a (hV₁V (Subgroup.le_normalizer_iff_commutator_le_left.1
-      (fun x hx => Sec121Swap.mem_normalizer_of_conj_mem (hXV₁ x hx)) ha)) b (hV₁V hb.1)
+      (fun x hx => mem_normalizer_of_forall_conj_mem (hXV₁ x hx)) ha)) b (hV₁V hb.1)
   have hnd₁' : ∀ a ∈ C₁, a ≠ 1 → ∃ c ∈ C₂, β a c = 1 := by
     intro a ha ha1
     by_contra hcon
     push Not at hcon
     obtain ⟨c, hc, hac⟩ := hnd₁ a ha.1 ha1
-    obtain ⟨w, hw, c₂, hc₂, rfl⟩ := Sec121Thm.exists_mul_of_mem_sup hcommV₂ (hdec₂ hc)
+    obtain ⟨w, hw, c₂, hc₂, rfl⟩ := exists_mul_of_mem_sup' hcommV₂ (hdec₂ hc)
     have hwV : w ∈ V₂ := Subgroup.le_normalizer_iff_commutator_le_left.1
-      (fun x hx => Sec121Swap.mem_normalizer_of_conj_mem (hXV₂ x hx)) hw
+      (fun x hx => mem_normalizer_of_forall_conj_mem (hXV₂ x hx)) hw
     rw [hβ₂ a ha.1 w hwV c₂ hc₂.1, hker₂ a ha w hw, zero_add] at hac
     exact hcon c₂ hc₂ hac
   have hnd₂' : ∀ c ∈ C₂, c ≠ 1 → ∃ a ∈ C₁, β a c = 1 := by
@@ -313,9 +294,9 @@ theorem lem1219Geom_holds : Lem1219Geom := by
     by_contra hcon
     push Not at hcon
     obtain ⟨a, ha, hac⟩ := hnd₂ c hc.1 hc1
-    obtain ⟨w, hw, a₁, ha₁, rfl⟩ := Sec121Thm.exists_mul_of_mem_sup hcommV₁ (hdec₁ ha)
+    obtain ⟨w, hw, a₁, ha₁, rfl⟩ := exists_mul_of_mem_sup' hcommV₁ (hdec₁ ha)
     have hwV : w ∈ V₁ := Subgroup.le_normalizer_iff_commutator_le_left.1
-      (fun x hx => Sec121Swap.mem_normalizer_of_conj_mem (hXV₁ x hx)) hw
+      (fun x hx => mem_normalizer_of_forall_conj_mem (hXV₁ x hx)) hw
     rw [hβ₁ w hwV a₁ ha₁.1 c hc.1, hker₁ c hc w hw, zero_add] at hac
     exact hcon a₁ ha₁ hac
   have hUdec : ∀ u ∈ U, ∃ a ∈ C₁, ∃ c ∈ C₂, u = a * c ∧ β a c = 0 := by
@@ -323,7 +304,7 @@ theorem lem1219Geom_holds : Lem1219Geom := by
     obtain ⟨a, ha, c, hc, rfl, hac⟩ := hsing u hu
     have huC : a * c ∈ Subgroup.centralizer (X : Set G) := Subgroup.le_centralizer_iff.mp hXU hu
     have key : ∀ x ∈ X, x * a * x⁻¹ = a ∧ x * c * x⁻¹ = c := fun x hx =>
-      Sec1212.decomp_unique hyp.inf (hXV₁ x hx a ha) (hXV₂ x hx c hc) ha hc
+      tcpr_unique hyp.inf (hXV₁ x hx a ha) (hXV₂ x hx c hc) ha hc
         (by rw [← hfix _ huC x hx]; group)
     have hcen : ∀ {y : G}, (∀ x ∈ X, x * y * x⁻¹ = y) → y ∈ Subgroup.centralizer (X : Set G) :=
       fun {y} h => Subgroup.mem_centralizer_iff.mpr fun x hx => by

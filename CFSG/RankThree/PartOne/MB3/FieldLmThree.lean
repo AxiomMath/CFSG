@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11c.SuFiveFixed
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -194,7 +195,7 @@ theorem exists_eigenvector_of_invariant {M : Matrix (Fin 3) (Fin 3) F}
       obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hz
       have hfx : f (w + c • u) = (M *ᵥ w - μ • w) + c • w₀ := by
         simp only [f, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply,
-          Matrix.toLin'_apply, Matrix.mulVec_add, Matrix.mulVec_smul, ← hMuy]
+          Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_add, Matrix.mulVec_smul, ← hMuy]
         module
       rw [hfx]
       exact W.add_mem (W.sub_mem (hinv w hw) (W.smul_mem μ hw)) (W.smul_mem c hw₀)
@@ -207,7 +208,7 @@ theorem exists_eigenvector_of_invariant {M : Matrix (Fin 3) (Fin 3) F}
     obtain ⟨x, hxk, hx0⟩ := (Submodule.ne_bot_iff _).mp hker
     refine ⟨x, hx0, μ, ?_⟩
     have : f x = 0 := hxk
-    simpa [f, sub_eq_zero, Matrix.toLin'_apply] using this
+    simpa [f, sub_eq_zero, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
 
 theorem eigenvalue_eq_one (hF : Nat.card F = 2 ^ 7) {g : GL (Fin 3) F} (hg7 : g ^ 7 = 1)
     {v : Fin 3 → F} (hv : v ≠ 0) {μ : F}

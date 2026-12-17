@@ -142,7 +142,7 @@ theorem exists_frame [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (hp2 : p �
     ∃ (K' : Type) (_ : Field K') (_ : Finite K') (_ : CharP K' p) (φ : K →+* K')
       (k : GL V₄ K') (s : K'), k ∈ StatedSp 2 K' ∧ s ≠ 0 ∧ frameMat φ k u = s • tStdMat := by
   obtain ⟨K', iF, iFin, iCh, φ, u', hu', s, hs, hu's⟩ := exists_isNCInv_smul_map hp2 hu hQ
-  have h2' : (2 : K') ≠ 0 := two_ne_zero_of_charP hp2
+  have h2' : (2 : K') ≠ 0 := PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨h, hhS, hh⟩ := exists_conj_eq_tStd h2' hu'
   refine ⟨K', iF, iFin, iCh, φ, h, s⁻¹, hhS, inv_ne_zero hs, ?_⟩
   have hu'm : u.map φ = s⁻¹ • (u' : Matrix V₄ V₄ K') := by

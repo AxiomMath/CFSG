@@ -33,7 +33,7 @@ theorem coset_fixed_of_small_index_pow {R : Type*} [Group R] [Finite R] {S : Sub
   have hf7 : f ^ 7 ^ a = 1 := by
     have : ∀ x : R ⧸ S, (f ^ 7 ^ a) x = x := by
       intro x
-      induction x using Quotient.inductionOn' with
+      induction x using Quotient.inductionOn with
       | h b =>
         have := hf (7 ^ a) b
         rw [hσ] at this

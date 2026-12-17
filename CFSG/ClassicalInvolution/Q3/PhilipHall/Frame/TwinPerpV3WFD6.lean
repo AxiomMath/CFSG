@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFStepC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -55,7 +58,7 @@ theorem e8_closure {Z : Type*} [Group Z] {p q r : Z} (hp : p * p = 1) (hq : q * 
       g = p * r ∨ g = q * r ∨ g = p * q * r := by
   intro g hg
   have hA : ∀ g ∈ Subgroup.closure ({p, q} : Set Z), g = 1 ∨ g = p ∨ g = q ∨ g = p * q :=
-    klein_closure hp hq hpq
+    RankThree.PartTwo.Sec21.Hering214.klein_closure hp hq hpq
   have hpA : p ∈ Subgroup.closure ({p, q} : Set Z) := Subgroup.subset_closure (by simp)
   have hqA : q ∈ Subgroup.closure ({p, q} : Set Z) := Subgroup.subset_closure (by simp)
   have hpi : p⁻¹ = p := inv_eq_of_mul_eq_one_right hp
@@ -181,7 +184,7 @@ theorem WFFrame.frameInv_canonical (h : WFIn n R S t K K' K₃ u₁ u₂ u₃ K�
     have hJl : J' (σ.symm l) = M l := by rw [← hπM, hl]
     rw [hJl] at hmem
     refine ⟨(Subgroup.mem_inf.mp hmem).1, (Subgroup.mem_inf.mp hmem).2, ?_⟩
-    exact T7A.sq_eq_of_orderOf_four (h.uniqInv (hfr.mem l)) (Subgroup.mem_inf.mp hmem).1
+    exact U4.mul_self_eq_of_orderOf_four (h.uniqInv (hfr.mem l)) (Subgroup.mem_inf.mp hmem).1
       (hb' (σ.symm l)).2
   · exact (prod4_perm b' hc σ.symm).symm
 
@@ -253,8 +256,8 @@ theorem WFFrame.r1 (hB : WFB0 n) (h : WFIn n R S t K K' K₃ u₁ u₂ u₃ K₄
     (Subgroup.mem_normalizer_iff.mp (hN₁ hy₀C) t).mp (Subgroup.subset_closure (by simp))
   have hf₂ : y₀ * t * y₀⁻¹ ∈ Subgroup.closure ({t, b₂ 0 * b₂ 1 * b₂ 2 * b₂ 3} : Set Y) :=
     (Subgroup.mem_normalizer_iff.mp (hN₂ hy₀C) t).mp (Subgroup.subset_closure (by simp))
-  have hk₁ := klein_closure ht hs₁2 hts₁ _ hf₁
-  have hk₂ := klein_closure ht hs₂2 hts₂ _ hf₂
+  have hk₁ := RankThree.PartTwo.Sec21.Hering214.klein_closure ht hs₁2 hts₁ _ hf₁
+  have hk₂ := RankThree.PartTwo.Sec21.Hering214.klein_closure ht hs₂2 hts₂ _ hf₂
   have hff : y₀ * t * y₀⁻¹ ≠ 1 ∧ y₀ * t * y₀⁻¹ ≠ t := ⟨hf1, hft⟩
   rcases hk₁ with e1 | e1 | e1 | e1
   · exact absurd e1 hff.1

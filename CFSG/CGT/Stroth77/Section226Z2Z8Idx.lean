@@ -24,10 +24,6 @@ theorem e_a : dB.e (Additive.ofMul dB.a) = gen τ.k 1 := by
 theorem e_b : dB.e (Additive.ofMul dB.b) = gen τ.k 2 := by
   simp [StrothWeakTypeData.b]
 
-theorem conj_pow_eq (g y : G) (n : ℕ) : (g⁻¹ * y * g) ^ n = g⁻¹ * y ^ n * g := by
-  have h := conj_pow (a := g⁻¹) (b := y) (i := n)
-  rwa [inv_inv] at h
-
 theorem conj_ofTorus_lin (hF : IdxFacts τ) {g : G} (hg : g ∈ Subgroup.normalizer (B : Set G))
     (hc : g⁻¹ * (dB.c : G) * g = dB.c) (v : Torus τ.k) :
     g⁻¹ * dB.ofTorus v * g = dB.ofTorus (lin τ (dB.e (Additive.ofMul (conjBy hg dB.a)))
@@ -89,16 +85,13 @@ theorem conj_inv_mul_eq_of_omegaTwo {g g' : G} (hg : g ∈ Subgroup.normalizer (
 
 end Sec226ZIdx
 
-private theorem torus_t100_one_four_nsmul :
+public theorem torus_t100_one_four_nsmul :
     ∀ y : Torus (StrothTypeIndex.t100 1).k, 4 • y = (0 : Torus (StrothTypeIndex.t100 1).k) := by
   decide +kernel
 
 namespace StrothFrame.IsD
 
-private theorem conj_eq_of_commute {x g : G} (h : g * x = x * g) : x⁻¹ * g * x = g := by
-  rw [mul_assoc, h, ← mul_assoc, inv_mul_cancel, one_mul]
-
-private theorem mem_centralizer_of_conj {B : Subgroup G} {x : G}
+public theorem mem_centralizer_of_conj {B : Subgroup G} {x : G}
     (hx : ∀ d ∈ B, x⁻¹ * d * x = d) : x ∈ Subgroup.centralizer (B : Set G) := by
   rw [Subgroup.mem_centralizer_iff]
   intro d hd
@@ -213,7 +206,7 @@ private theorem exists_coords (h : F.IsD D dD) {x : G}
   obtain ⟨⟨hxS, hxN⟩, hxC⟩ := hx
   obtain ⟨hc2, ha8, hb8⟩ := hF.order
   have hfix : ∀ z ∈ omegaIn 1 D, x⁻¹ * z * x = z := fun z hz =>
-    conj_eq_of_commute (Subgroup.mem_centralizer_iff.mp hxC z hz)
+    ComponentClassification.AS81.inv_mul_mul_eq_of_comm (Subgroup.mem_centralizer_iff.mp hxC z hz)
   have hcΩ : (dD.c : G) ∈ omegaIn 1 D := by
     refine mem_omegaIn_one_of_mul_self dD.c.2 ?_
     rw [dD.c_eq, ← StrothWeakTypeData.ofTorus_add, ← two_nsmul, hc2,
@@ -306,7 +299,7 @@ theorem inf_centralizer_le_omegaIn_of_t2m1 (h : F.IsD D dD) (hτ : τ = .t200 1 
   obtain ⟨v, rfl⟩ := exists_ofTorus_eq dD hdD
   have hfix : lin τ pa pb v = v := by
     apply dD.ofTorus_injective
-    rw [← hconj, conj_eq_of_commute (Subgroup.mem_centralizer_singleton_iff.mp hdx)]
+    rw [← hconj, ComponentClassification.AS81.inv_mul_mul_eq_of_comm (Subgroup.mem_centralizer_singleton_iff.mp hdx)]
   refine mem_omegaIn_one_of_mul_self hdD ?_
   rw [← StrothWeakTypeData.ofTorus_add, ← two_nsmul,
     (hF.cent pa pb h2a h2b v).resolve_right (not_not_intro hfix), StrothWeakTypeData.ofTorus_zero]

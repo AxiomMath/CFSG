@@ -82,7 +82,7 @@ section Certs434
 theorem seitz434_of_seitzFieldTwo (hT : SeitzThreeTrialityWideTwo)
     (hA : SeitzExcAnisotropicTrialityThreeTwo) (h27 : Seitz434RestTwentySeven) : Seitz434 :=
   seitz434_of_narrow_scopes
-    (seitzThreePartTwoChar2_of seitzThreeLThreePiFieldTwo_holds seitzThreeSec441NoninnerTwo_holds
+    (seitzThreePartTwoChar2_of seitzThreeLThreePiFieldTwo_holds CFSG.RankThree.PartTwo.Sec19.seitzThreeSec441NoninnerTwo_holds_of_certs
       hT hA CFSG.LieType.SeitzGeneration.seitzExcAnisotropicReeF4Three_holds)
     (seitzThreeLThreePi_of_field seitzThreeLThreePiField_holds) seitz199L3_holds
     (seitz199D4Two_of_leaves hT hA)
@@ -118,7 +118,7 @@ theorem item434SmallTwo_of_leaves (hT : SeitzThreeTrialityWideTwo)
             Item434U38.item434OtherU38TwentySeven_of_certificates)
         (item434SmallTwoOtherAtField_of
             (seitz434Other_of_seitzFieldTwo seitzThreeLThreePiFieldTwo_holds
-                seitzThreeSec441NoninnerTwo_holds hT hA
+                CFSG.RankThree.PartTwo.Sec19.seitzThreeSec441NoninnerTwo_holds_of_certs hT hA
                 CFSG.LieType.SeitzGeneration.seitzExcAnisotropicReeF4Three_holds h27)))
 
 end CertsItem

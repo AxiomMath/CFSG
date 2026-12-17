@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.HuntOuter
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.HuntAction
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -13,17 +14,6 @@ open scoped MatrixGroups
 
 variable {G : Type*} [Group G] [Finite G] {t : G} {L E : Subgroup G}
   {p : L →* Equiv.Perm (Fin 693)}
-
-theorem card_eq_card_ker_mul_card_map {A B : Type*} [Group A] [Group B] [Finite A] (ρ : A →* B)
-    {K : Subgroup A} (hK : ρ.ker ≤ K) : Nat.card K = Nat.card ρ.ker * Nat.card (K.map ρ) := by
-  set ψ := ρ.comp K.subtype
-  have hker : Nat.card ψ.ker = Nat.card ρ.ker := by
-    have h : ψ.ker.map K.subtype = ρ.ker := by
-      rw [← MonoidHom.comap_ker, map_comap_eq, range_subtype, inf_eq_right.2 hK]
-    rw [← h, card_map_of_injective K.subtype_injective]
-  rw [card_eq_card_quotient_mul_card_subgroup ψ.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv, hker, mul_comm,
-    MonoidHom.range_comp, range_subtype]
 
 section Main
 

@@ -18,6 +18,8 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Sporadic.SmallOddCore.ClassSimple
 public import Certificates.Kernel.Sporadic.OddCore.PEnumGlue
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Sporadic.SuzOddCore.CTICheckInputs
 
 public section
 
@@ -111,11 +113,6 @@ theorem idTab42 : idTab 42 = unpack 42 6 (pidn 42 6) :=
 theorem idTab54 : idTab 54 = unpack 54 6 (pidn 54 6) :=
   (idK_sound base.2.2.2.2.2).symm
 
-theorem comp42 {p q : Nat} (hp : canonK 42 6 (mask 6) (42 * 6) p = true)
-    (hq : canonK 42 6 (mask 6) (42 * 6) q = true) :
-    comp 42 (unpack 42 6 p) (unpack 42 6 q) = unpack 42 6 (pcomp 42 6 (mask 6) p q) :=
-  compA_unpack hp hq
-
 theorem fixList_eq {i : Nat} (hi : i < 4) {L : List Nat}
     (hL : ((List.range 1782).filter fun x => Nat.beq (pg 11 (mask 11) (SuzTP i) x) x) = L) :
     fixList i = L := by
@@ -124,7 +121,7 @@ theorem fixList_eq {i : Nat} (hi : i < 4) {L : List Nat}
   rw [(CertificateChecks.KernelSpor.OddCore.rep_facts hi).1]
   apply List.filter_congr
   intro x hx
-  rw [CFSG.KC.Misc.PairCount.unpack_get (List.mem_range.1 hx)]
+  rw [SporSch.unpack_getT (List.mem_range.1 hx)]
   cases h : Nat.beq (pg 11 (mask 11) (SuzTP i) x) x
   · have : pg 11 (mask 11) (SuzTP i) x ≠ x := fun e => by simp [e] at h
     simp [this]
@@ -158,60 +155,49 @@ theorem restrict_eq {m : Nat} {L : List Nat} {F G GI : Nat} (hm : L.length = m) 
     have ha : a < m := by simpa [restrictArr, hm] using h1
     simp only [restrictArr, List.getElem_toArray, List.getElem_map]
     rw [← getElem!_pos (unpack m 6 G) a (by simp [unpack, ha]),
-      CFSG.KC.Misc.PairCount.unpack_get ha]
+      SporSch.unpack_getT ha]
     have hb := Nat.eq_of_beq_eq_true (allN_spec hall a ha)
     have hs := canon_lt hc ha
     rw [nget_get L (by rw [hm]; exact ha), nget_get L (by rw [hm]; exact hs)] at hb
-    rw [CFSG.KC.Misc.PairCount.unpack_get (hlt _ (List.getElem_mem _)), hb,
+    rw [SporSch.unpack_getT (hlt _ (List.getElem_mem _)), hb,
       hnd.idxOf_getElem]
 
 theorem fix0_facts : fix0L.length = 42 ∧ fix0L.Nodup ∧ ∀ x ∈ fix0L, x < 1782 := by decide +kernel
 theorem fix1_facts : fix1L.length = 54 ∧ fix1L.Nodup ∧ ∀ x ∈ fix1L, x < 1782 := by decide +kernel
-
-theorem kgens0_size : (kGens 0).size = 22 := by
-  simp [kGens, CertificateChecks.KernelSpor.SuzInv.gensI0.1]
 
 theorem sig0 {j : Nat} (hj : j < 22) :
     sigK 42 fix0L (SuzInvT0.F (Nat.add 32 j)) (K0E.G j) (K0I j) = true :=
   allN_spec sig0_ok j hj
 
 theorem kgens0_get {j : Nat} (hj : j < 22) : (kGens 0)[j]! = unpack 42 6 (K0E.G j) := by
-  rw [getElem!_pos (kGens 0) j (by rw [kgens0_size]; exact hj)]
+  rw [getElem!_pos (kGens 0) j (by rw [SuzD.kGens_size]; exact hj)]
   simp only [kGens, Array.getElem_map]
   rw [← getElem!_pos (invInnerGenArrs 0) j (by simp [CertificateChecks.KernelSpor.SuzInv.gensI0.1]; omega),
     CertificateChecks.KernelSpor.SuzInv.gensI0.2 j hj, fix_eq0]
   exact restrict_eq fix0_facts.1 fix0_facts.2.1 fix0_facts.2.2 (sig0 hj)
 
 theorem kinvs0_get {j : Nat} (hj : j < 22) : (kInvs 0)[j]! = unpack 42 6 (K0I j) := by
-  rw [kInvs, getElem!_pos _ j (by simp [kgens0_size]; omega), Array.getElem_map,
-    ← getElem!_pos (kGens 0) j (by rw [kgens0_size]; exact hj), kgens0_get hj, fix_eq0,
+  rw [kInvs, getElem!_pos _ j (by simp [SuzD.kGens_size]; omega), Array.getElem_map,
+    ← getElem!_pos (kGens 0) j (by rw [SuzD.kGens_size]; exact hj), kgens0_get hj, fix_eq0,
     fix0_facts.1]
   exact (invEqK_sound (sig_facts (sig0 hj)).2.1).1
 
 theorem k_ok : GensOK 42 6 K0E.k K0E.G (kGens 0) :=
-  ⟨by rw [kgens0_size]; rfl, fun _ hj => ⟨kgens0_get hj, (sig_facts (sig0 hj)).1⟩⟩
+  ⟨by rw [SuzD.kGens_size]; rfl, fun _ hj => ⟨kgens0_get hj, (sig_facts (sig0 hj)).1⟩⟩
 
 theorem invsK0 : invsOK 42 (kGens 0) (kInvs 0) = true := by
   unfold invsOK
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨by simp [kInvs], ?_⟩
   unfold allBelow
-  rw [all_range_iff]
+  rw [CFSG.range_all_iff]
   intro k hk
-  have hk22 : k < 22 := by rwa [kgens0_size] at hk
+  have hk22 : k < 22 := by rwa [SuzD.kGens_size] at hk
   obtain ⟨hc, -, -, hci, hpi, -⟩ := sig_facts (sig0 hk22)
   simp only [Bool.and_eq_true, beq_iff_eq]
   rw [kinvs0_get hk22, kgens0_get hk22]
-  refine ⟨unpack_size _ _ _, ?_⟩
-  rw [comp42 hci hc, idTab42, Nat.eq_of_beq_eq_true hpi]
-
-theorem cover' {L N : Nat} {P : Nat → Prop} (hL : 0 < L)
-    (h : ∀ s < N, ∀ i, L * s ≤ i → i < L * s + L → P i) : ∀ i < L * N, P i := by
-  intro i hi
-  refine h (i / L) (Nat.div_lt_of_lt_mul hi) i (Nat.mul_div_le i L) ?_
-  have := Nat.lt_mul_div_succ i hL
-  rw [Nat.mul_add, Nat.mul_one] at this
-  exact this
+  refine ⟨SporSch.RuOrbKS.unpack_sizeR _ _ _, ?_⟩
+  rw [He2276.comp42 hci hc, idTab42, Nat.eq_of_beq_eq_true hpi]
 
 theorem part_of {f : Nat → Bool} {b k : Nat} (h : ∀ s < k, f (Nat.add b s) = true) {s : Nat}
     (h1 : b ≤ s) (h2 : s < b + k) : f s = true := by
@@ -266,8 +252,6 @@ theorem dg_facts {i : Nat} (hi : i < 5) :
       Nat.beq (pcomp 42 6 (mask 6) (DI i) (DE.G i)) (pidn 42 6) = true := by
   simpa only [bAnd_iff] using allN_spec dg_ok i hi
 
-theorem dGens_size' : dGens.size = 5 := by simp [dGens]
-
 theorem dgens_get {i : Nat} (hi : i < 5) : dGens[i]! = unpack 42 6 (DE.G i) := by
   rw [dGens, getElem!_pos _ i (by simp; omega), Array.getElem_ofFn,
     Nat.eq_of_beq_eq_true (dg_facts hi).1]
@@ -277,16 +261,16 @@ theorem dgens_get {i : Nat} (hi : i < 5) : dGens[i]! = unpack 42 6 (DE.G i) := b
   have c4 := (sig_facts (sig0 (j := i + 2) (by omega))).2.2.2.1
   unfold commTab
   rw [kgens0_get (by norm_num), kgens0_get (by omega), kinvs0_get (by norm_num),
-    kinvs0_get (by omega), comp42 c1 c2, comp42 (canonK_pcomp c1 c2) c3,
-    comp42 (canonK_pcomp (canonK_pcomp c1 c2) c3) c4]
+    kinvs0_get (by omega), He2276.comp42 c1 c2, He2276.comp42 (canonK_pcomp c1 c2) c3,
+    He2276.comp42 (canonK_pcomp (canonK_pcomp c1 c2) c3) c4]
 
 theorem dinvs_get {i : Nat} (hi : i < 5) : dInvs[i]! = unpack 42 6 (DI i) := by
   rw [dInvs, getElem!_pos _ i (by simp [dGens]; omega), Array.getElem_map,
-    ← getElem!_pos dGens i (by rw [dGens_size']; exact hi), dgens_get hi]
+    ← getElem!_pos dGens i (by rw [CFSG.Sporadic.SuzOddCore.dGens_size]; exact hi), dgens_get hi]
   exact (invEqK_sound (dg_facts hi).2.2.1).1
 
 theorem d_ok : GensOK 42 6 DE.k DE.G dGens :=
-  ⟨by rw [dGens_size']; rfl, fun _ hi => ⟨dgens_get hi, (dg_facts hi).2.1⟩⟩
+  ⟨by rw [CFSG.Sporadic.SuzOddCore.dGens_size]; rfl, fun _ hi => ⟨dgens_get hi, (dg_facts hi).2.1⟩⟩
 
 theorem d_enum : enumOf 42 dGens 20160 = penumRec 42 6 DE.cnt DE.T DE.PL ∧
     enumOK 42 dGens (penumRec 42 6 DE.cnt DE.T DE.PL) = true :=
@@ -300,21 +284,21 @@ theorem normal : normalOK 42 (penumRec 42 6 DE.cnt DE.T DE.PL).tabs (kGens 0) (k
   unfold allBelow
   rw [List.all_eq_true]
   intro j hj
-  have hj22 : j < 22 := by simpa [kgens0_size] using List.mem_range.1 hj
+  have hj22 : j < 22 := by simpa [SuzD.kGens_size] using List.mem_range.1 hj
   rw [List.all_eq_true]
   intro i hi
-  have hi5 : i < 5 := by simpa [dGens_size'] using List.mem_range.1 hi
+  have hi5 : i < 5 := by simpa [CFSG.Sporadic.SuzOddCore.dGens_size] using List.mem_range.1 hi
   have hn := allN_spec (allN_spec d_norm j hj22) i hi5
   obtain ⟨n1, n2⟩ := (bAnd_iff _ _).1 hn
-  rw [strictB_app'] at n1 n2
+  rw [CFSG.KC.C690.gcSB] at n1 n2
   obtain ⟨q1, e1⟩ := (bAnd_iff _ _).1 n1
   obtain ⟨q2, e2⟩ := (bAnd_iff _ _).1 n2
   obtain ⟨hc, -, -, hci, -, -⟩ := sig_facts (sig0 hj22)
   have hg := d_ok.2 i hi5
   rw [Bool.and_eq_true, kgens0_get hj22, kinvs0_get hj22, hg.1]
   unfold conjTab
-  rw [comp42 hc hg.2, comp42 (canonK_pcomp hc hg.2) hci, comp42 hci hg.2,
-    comp42 (canonK_pcomp hci hg.2) hc]
+  rw [He2276.comp42 hc hg.2, He2276.comp42 (canonK_pcomp hc hg.2) hci, He2276.comp42 hci hg.2,
+    He2276.comp42 (canonK_pcomp hci hg.2) hc]
   exact ⟨penum_found_sound (fun _ hx => dpt_all hx) (Eq.mp Nat.blt_eq q1)
       (Nat.eq_of_beq_eq_true e1),
     penum_found_sound (fun _ hx => dpt_all hx) (Eq.mp Nat.blt_eq q2) (Nat.eq_of_beq_eq_true e2)⟩
@@ -330,7 +314,7 @@ theorem orb_pt {l i : Nat} (hl : l < 10) (hi : i < OF.C l) :
   exact penumSl_spec (OP.all l hl) i (Nat.zero_le _) (by omega) hi
 
 theorem fg_ok : GensOK 42 6 OF.k OF.G dGens :=
-  ⟨by rw [dGens_size']; rfl, fun j hj => by
+  ⟨by rw [CFSG.Sporadic.SuzOddCore.dGens_size]; rfl, fun j hj => by
     have e := Nat.eq_of_beq_eq_true ((bAnd_iff _ _).1 (allN_spec fam_g j hj)).1
     rw [e]
     exact ⟨dgens_get hj, (dg_facts hj).2.1⟩⟩
@@ -346,14 +330,14 @@ theorem invsD : invsOK 42 dGens dInvs = true := by
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨by simp [dInvs], ?_⟩
   unfold allBelow
-  rw [all_range_iff]
+  rw [CFSG.range_all_iff]
   intro k hk
   have hk5 : k < 5 := by simpa [dGens] using hk
   obtain ⟨-, hc, -, -, hci, hpi⟩ := dg_facts hk5
   simp only [Bool.and_eq_true, beq_iff_eq]
   rw [dinvs_get hk5, dgens_get hk5]
-  refine ⟨unpack_size _ _ _, ?_⟩
-  rw [comp42 hci hc, idTab42, Nat.eq_of_beq_eq_true hpi]
+  refine ⟨SporSch.RuOrbKS.unpack_sizeR _ _ _, ?_⟩
+  rw [He2276.comp42 hci hc, idTab42, Nat.eq_of_beq_eq_true hpi]
 
 theorem cover_all {k : Nat} (hk : k < 20160) : coverK k = true := by
   rcases Nat.lt_or_ge k 10080 with h0 | h0
@@ -384,18 +368,10 @@ theorem orb_enum {l : Nat} (hl : l < 10) : classOrbits[l]! = orbRec l ∧
   exact penumK_conj_sound base.1 fg_ok fgi_ok (rep_eq hl) (orb_hd hl)
     (fun _ hi => orb_pt hl hi)
 
-theorem nget_getD' (L : List Nat) (i : Nat) : nget L i = L.getD i 0 := by
-  induction L generalizing i with
-  | nil => rfl
-  | cons x xs ih =>
-    cases i with
-    | zero => rfl
-    | succ i => exact ih i
-
 theorem orb_size {l : Nat} (hl : l < 10) : (orbRec l).tabs.size = classSizes.getD l 0 := by
   obtain ⟨-, hc⟩ := (bAnd_iff _ _).1 (allN_spec reps_ok l hl)
   simp only [orbRec, penumRec, Array.size_ofFn]
-  rw [Nat.eq_of_beq_eq_true hc, nget_getD']
+  rw [Nat.eq_of_beq_eq_true hc, PK.nget_eq]
 
 theorem orb_get {l q : Nat} (hl : l < 10) (hq : q < OF.C l) :
     (orbRec l).tabs[q]! = unpack 42 6 (offF OF.T (OF.TO l) q) ∧
@@ -432,7 +408,7 @@ theorem facts0 : ((fixList 0).length = 42 ∧ (kGens 0).size = 22 ∧
     ∧ (∀ k < (enumOf 42 dGens 20160).tabs.size, ∃ l < 10,
       found (indexOf classOrbits[l]!.tabs) classOrbits[l]!.tabs
         (enumOf 42 dGens 20160).tabs[k]! = true) := by
-  refine ⟨⟨by rw [fix_eq0]; exact fix0_facts.1, kgens0_size, invsK0, by simp [classOrbits], rfl⟩,
+  refine ⟨⟨by rw [fix_eq0]; exact fix0_facts.1, SuzD.kGens_size, invsK0, by simp [classOrbits], rfl⟩,
     ⟨by rw [k_enum.1]; exact k_enum.2, by rw [k_enum.1]; simp [penumRec]; rfl⟩,
     ⟨by rw [d_enum.1]; exact d_enum.2, by rw [d_enum.1]; simp [penumRec]; rfl,
       by rw [d_enum.1]; exact normal⟩, ⟨fun l hl => ?_, fun l hl l' hl' hne => ?_⟩, ?_⟩
@@ -444,7 +420,7 @@ theorem facts0 : ((fixList 0).length = 42 ∧ (kGens 0).size = 22 ∧
     rfl
   · rw [(orb_enum hl).1, rep_eq hl']
     unfold notInOK allBelow
-    rw [all_range_iff]
+    rw [CFSG.range_all_iff]
     intro q hq
     have hq' : q < OF.C l := by simpa [orbRec, penumRec] using hq
     obtain ⟨hg, hc⟩ := orb_get hl hq'
@@ -465,7 +441,7 @@ theorem facts0 : ((fixList 0).length = 42 ∧ (kGens 0).size = 22 ∧
     have hk' : k < DE.cnt := by simpa [penumRec] using hk
     have hc := cover_all (k := k) hk'
     unfold coverK at hc
-    simp only [strictB_app'] at hc
+    simp only [CFSG.KC.C690.gcSB] at hc
     obtain ⟨hl, hq, he⟩ := (by simpa only [bAnd_iff] using hc :
       Nat.blt (Nat.shiftRight (COV k) 16) 10 = true ∧
       Nat.blt (Nat.land (COV k) 65535) (OF.C (Nat.shiftRight (COV k) 16)) = true ∧

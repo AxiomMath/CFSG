@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S9RBType
 public import CFSG.LargeExtraspecial.S8Lin
 public import CFSG.LargeExtraspecial.S9RBTriA
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -26,7 +28,7 @@ theorem finrank_sup_span_pair {V : Submodule (ZMod 2) S.Qt} {x y : S.Qt} (hx : x
     intro v hv
     obtain ⟨hvV, hvx⟩ := Submodule.mem_inf.mp hv
     rw [Submodule.mem_bot]
-    rcases mem_span_cl_iff.mp hvx with h0 | h0
+    rcases mem_span_singleton_iff.mp hvx with h0 | h0
     · exact h0
     · exact absurd (h0 ▸ hvV) hx
   have h2 : (V ⊔ (ZMod 2) ∙ x) ⊓ (ZMod 2) ∙ y = ⊥ := by
@@ -34,17 +36,17 @@ theorem finrank_sup_span_pair {V : Submodule (ZMod 2) S.Qt} {x y : S.Qt} (hx : x
     intro v hv
     obtain ⟨hvV, hvy⟩ := Submodule.mem_inf.mp hv
     rw [Submodule.mem_bot]
-    rcases mem_span_cl_iff.mp hvy with h0 | h0
+    rcases mem_span_singleton_iff.mp hvy with h0 | h0
     · exact h0
     · exfalso
       rw [h0] at hvV
       obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.mp hvV
-      rcases mem_span_cl_iff.mp hb with hb0 | hb0
+      rcases mem_span_singleton_iff.mp hb with hb0 | hb0
       · rw [hb0, add_zero] at hab
         exact hy (hab ▸ ha)
       · apply hxy
         have e : x + y = a + (x + x) := by rw [← hab, hb0]; abel
-        rw [e, S8.add_self_zmod2, add_zero]
+        rw [e, f2_add_self, add_zero]
         exact ha
   have hx0 : x ≠ 0 := fun h => hx (h ▸ Submodule.zero_mem _)
   have hy0 : y ≠ 0 := fun h => hy (h ▸ Submodule.zero_mem _)
@@ -116,8 +118,8 @@ theorem tri_setup {τ₁ τ₂ : S.O} (h₁ : IsConjCent S t τ₁) (h₂ : IsCo
   have f₃ := h₃.finrank_commSpace H C ht ht1 hVQ
   rw [h4] at f₁ f₂ f₃
   have x₁ := h₁.fix_Vt H C ht ht1 hVQ htr hR
-  have l₂ := commSpace_le_Wt_of_fix (h₂.fix_Vt H C ht ht1 hVQ htr hR)
-  have l₃ := commSpace_le_Wt_of_fix (h₃.fix_Vt H C ht ht1 hVQ htr hR)
+  have l₂ := S8.commSpace_le_Wt_of_fix (h₂.fix_Vt H C ht ht1 hVQ htr hR)
+  have l₃ := S8.commSpace_le_Wt_of_fix (h₃.fix_Vt H C ht ht1 hVQ htr hR)
   have htW : ∀ w ∈ Wt S g t, (t : S.Qt ≃ₗ[ZMod 2] S.Qt) w = w := fun w hw => by
     rw [← hct.2, mem_fixSpace] at hw
     exact hw

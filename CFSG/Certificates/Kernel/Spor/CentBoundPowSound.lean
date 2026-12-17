@@ -29,7 +29,7 @@ theorem foldUp_count (b : Nat → Bool) (c : Nat) :
   | zero => simp
   | succ c ih =>
     rw [List.range_succ, List.foldl_append, ih, Finset.sum_range_succ]
-    simp only [List.foldl_cons, List.foldl_nil, Orb.nIf_eq]
+    simp only [List.foldl_cons, List.foldl_nil, KC.SlpM.chk_nIf]
     split_ifs <;> omega
 
 theorem ubPowK_sound {n w kS kO nb BP NS CH : Nat} {PS PSI LR TR TRI : Nat → Nat}
@@ -88,7 +88,7 @@ theorem ubPowK_sound {n w kS kO nb BP NS CH : Nat} {PS PSI LR TR TRI : Nat → N
   have hcnt : ∀ i, ubCntLK n w (mask w) (n * w) TRI (LR i) L RS (fun l => O l i) = (Pass i).card := by
     intro i
     unfold ubCntLK
-    rw [Orb.strictN_eq, Orb.strictN_eq]
+    rw [QMdlK.strictN_q, QMdlK.strictN_q]
     exact foldUp_count (fun k => allN L fun l => hasBit (O l i)
       (pg w (mask w) (TRI (Nat.add (roff n (n * w) (LR i)) k))
         (pg w (mask w) (RS l) (rpt w (mask w) (LR i) k)))) _

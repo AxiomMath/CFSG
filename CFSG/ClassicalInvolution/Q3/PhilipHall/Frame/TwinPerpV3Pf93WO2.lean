@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf46WO2
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf11Twin
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf8Class
 public import CFSG.ClassicalInvolution.SmallCases.A7T22Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -72,20 +74,6 @@ theorem inDistinctMembers_image_equiv (φ : G ≃* G) {Ω : Set (Subgroup G)}
     simpa [Subgroup.map_map] using this
 
 
-theorem map_map_symm_equiv (φ : G ≃* G) (U : Subgroup G) :
-    (U.map φ.symm.toMonoidHom).map φ.toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have : φ.toMonoidHom.comp φ.symm.toMonoidHom = MonoidHom.id G := by
-    ext x; simp
-  rw [this, Subgroup.map_id]
-
-theorem map_map_equiv_symm (φ : G ≃* G) (U : Subgroup G) :
-    (U.map φ.toMonoidHom).map φ.symm.toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have : φ.symm.toMonoidHom.comp φ.toMonoidHom = MonoidHom.id G := by
-    ext x; simp
-  rw [this, Subgroup.map_id]
-
 theorem map_mem_etaSet_equiv (φ : G ≃* G) {Ω : Set (Subgroup G)}
     (hφ : ∀ J ∈ Ω, J.map φ.toMonoidHom ∈ Ω) (hφ' : ∀ J ∈ Ω, J.map φ.symm.toMonoidHom ∈ Ω)
     {S : Subgroup G} {η : Set (Subgroup G)} (h : η ∈ etaSet Ω S) :
@@ -102,7 +90,7 @@ theorem map_mem_etaSet_equiv (φ : G ≃* G) {Ω : Set (Subgroup G)}
       rintro _ ⟨U, hU, rfl⟩
       refine ⟨map_mem_USet_equiv φ.symm hφ' (hη' hU).1, ?_⟩
       have := Subgroup.map_mono (f := φ.symm.toMonoidHom) (hη' hU).2
-      rwa [map_map_equiv_symm] at this
+      rwa [OddStandard.Solomon75.map_symm_map_mulEquiv] at this
     have hd'' : InDistinctMembers Ω η'' :=
       inDistinctMembers_image_equiv φ.symm (by simpa using hφ) hd
     have hle := h.2.2 η'' hsub hd''
@@ -111,10 +99,10 @@ theorem map_mem_etaSet_equiv (φ : G ≃* G) {Ω : Set (Subgroup G)}
       constructor
       · rintro ⟨_, ⟨V, hV, rfl⟩, rfl⟩
         show (V.map φ.symm.toMonoidHom).map φ.toMonoidHom ∈ η'
-        rw [map_map_symm_equiv]
+        rw [map_map_symm_self]
         exact hV
       · intro hU
-        exact ⟨_, ⟨U, hU, rfl⟩, map_map_symm_equiv φ U⟩
+        exact ⟨_, ⟨U, hU, rfl⟩, map_map_symm_self φ U⟩
     have h1 : η'.ncard = η''.ncard := by
       rw [← himg, Set.ncard_image_of_injective _ hinj]
     rw [Set.ncard_image_of_injective _ hinj, h1]
@@ -145,20 +133,14 @@ end Gen
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {c : G}
 
-theorem normal_coreHull (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.zpowers c)) :
-    (coreHull Ω c).Normal :=
-  ⟨fun x hx g => by
-    have := conj_mem_conjSub (n := g) hx
-    rwa [conjSub_coreHull hΩ hc2 g] at this⟩
-
 
 theorem map_conjNormal_subgroupOf (hΩ : HypOmegaGen Ω)
     (hc2 : IsPGroup 2 (Subgroup.zpowers c))
     (g : ↥(Subgroup.centralizer ({c} : Set G))) (L : Subgroup ↥(Subgroup.centralizer ({c} : Set G))) :
-    haveI := normal_coreHull hΩ hc2
+    haveI := TwinExitPf6.normal_coreHull hΩ hc2
     (L.subgroupOf (coreHull Ω c)).map (MulAut.conjNormal g : ↥(coreHull Ω c) ≃* ↥(coreHull Ω c)).toMonoidHom =
       (conjSub g L).subgroupOf (coreHull Ω c) := by
-  have := normal_coreHull hΩ hc2
+  have := TwinExitPf6.normal_coreHull hΩ hc2
   ext y
   constructor
   · rintro ⟨x, hx, rfl⟩
@@ -188,7 +170,7 @@ theorem exists_secAut (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.zpowers
           g * (x : ↥(Subgroup.centralizer ({c} : Set G))) * g⁻¹ →
         φ (QuotientGroup.mk x) = QuotientGroup.mk y) ∧
       ∀ J ∈ TwinDisc.secFam Ω c, J.map φ.toMonoidHom ∈ TwinDisc.secFam Ω c := by
-  have := normal_coreHull hΩ hc2
+  have := TwinExitPf6.normal_coreHull hΩ hc2
   have hN : (classicalInvolutionOddCore ↥(coreHull Ω c)).map
       ((MulAut.conjNormal g : ↥(coreHull Ω c) ≃* ↥(coreHull Ω c)) :
         ↥(coreHull Ω c) →* ↥(coreHull Ω c)) =
@@ -232,7 +214,7 @@ theorem sec_invariant_of_unique (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgro
     (QuotientGroup.mk y : ↥(coreHull Ω c) ⧸ classicalInvolutionOddCore ↥(coreHull Ω c)) ∈ V := by
   obtain ⟨φ, hφ1, hφ2⟩ := exists_secAut hΩ hc2 g
   obtain ⟨φ', hφ1', hφ2'⟩ := exists_secAut hΩ hc2 g⁻¹
-  have := normal_coreHull hΩ hc2
+  have := TwinExitPf6.normal_coreHull hΩ hc2
   have hsymm : φ.symm = φ' := by
     ext z
     obtain ⟨x₀, rfl⟩ := QuotientGroup.mk_surjective z
@@ -258,24 +240,13 @@ theorem sec_invariant_of_unique (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgro
 
 section Grp
 
-theorem isPGroup_zpowers_of_mul_self {T : Type*} [Group T] {x : T} (h : x * x = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  intro g
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  show (g : T) ^ 2 ^ 1 = 1
-  rw [← hm, pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  have : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact h
-  rw [show ((2 : ℕ) : ℤ) = 2 from rfl, this, one_zpow]
-
 theorem isPGroup_two_of_nilpotent_gen {T : Type*} [Group T] [Finite T] [Group.IsNilpotent T]
     (S : Set T) (hS : ∀ x ∈ S, x * x = 1) (hgen : Subgroup.closure S = ⊤) : IsPGroup 2 T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P⟩ : Nonempty (Sylow 2 T) := inferInstance
   have hP : ∀ x ∈ S, x ∈ (P : Subgroup T) := by
     intro x hx
-    have h2 : IsPGroup 2 (Subgroup.zpowers x) := isPGroup_zpowers_of_mul_self (hS x hx)
+    have h2 : IsPGroup 2 (Subgroup.zpowers x) := isPGroup_two_zpowers_of_mul_self (hS x hx)
     obtain ⟨Q, hQ⟩ := h2.exists_le_sylow
     have : Unique (Sylow 2 T) := Sylow.unique_of_normal P inferInstance
     have : Q = P := Subsingleton.elim _ _
@@ -308,10 +279,10 @@ end Grp
 theorem conjNormal_mem_oddCore (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.zpowers c))
     (g : ↥(Subgroup.centralizer ({c} : Set G))) {n : ↥(coreHull Ω c)}
     (hn : n ∈ classicalInvolutionOddCore ↥(coreHull Ω c)) :
-    haveI := normal_coreHull hΩ hc2
+    haveI := TwinExitPf6.normal_coreHull hΩ hc2
     (MulAut.conjNormal g : ↥(coreHull Ω c) ≃* ↥(coreHull Ω c)) n ∈
       classicalInvolutionOddCore ↥(coreHull Ω c) := by
-  have := normal_coreHull hΩ hc2
+  have := TwinExitPf6.normal_coreHull hΩ hc2
   have hN : (classicalInvolutionOddCore ↥(coreHull Ω c)).map
       ((MulAut.conjNormal g : ↥(coreHull Ω c) ≃* ↥(coreHull Ω c)) :
         ↥(coreHull Ω c) →* ↥(coreHull Ω c)) =
@@ -337,7 +308,7 @@ theorem inO2C_of_unique_W (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.zpo
     (hVex : ∃ V₀, WSet (TwinDisc.secFam Ω c) = {V₀}) :
     TwinPerpV3.InO2C t c := by
   obtain ⟨htC, htY, hinv⟩ := TwinDisc.isUniqueInvolution_secImg hΩ hc2 hJ ht
-  have := normal_coreHull hΩ hc2
+  have := TwinExitPf6.normal_coreHull hΩ hc2
   set C := Subgroup.centralizer ({c} : Set G) with hCdef
   set X := coreHull Ω c with hXdef
   set N₀ := classicalInvolutionOddCore ↥X with hN₀def

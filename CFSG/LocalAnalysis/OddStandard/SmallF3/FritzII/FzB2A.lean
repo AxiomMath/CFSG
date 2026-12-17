@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL316H2a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL316H2b
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL316E
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL35d
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.FritzII.FzY4Defs
 
 public section
 
@@ -13,10 +14,6 @@ open Subgroup CFSG.OddStandard.SmallF3.HarrisU33
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-private theorem fzbs_card_FzZ2xSigma4 : Nat.card FzZ2xSigma4 = 48 := by
-  rw [Nat.card_prod]
-  norm_num [Nat.card_eq_fintype_card, Fintype.card_perm, Nat.factorial, ZMod.card]
 
 private lemma fzbs_ctxW_isPGroup (h : Ctx0 t L S x₁ x₂ lam rho) :
     IsPGroup 2 (ctxW t x₁ x₂) := by
@@ -59,7 +56,7 @@ theorem fzbs_card_N2 (h : Ctx t L S x₁ x₂ lam rho tau) (hK : Nat.card (twoCo
     rw [S4A.pt_card_W h.toCtx0, hK]
     norm_num
   have hcard := Subgroup.card_ker_mul_card_of_surjective hF.surj
-  rw [hWker, fzbs_card_FzZ2xSigma4] at hcard
+  rw [hWker, card_FzZ2xSigma4] at hcard
   omega
 
 theorem fzbs_R_mem_iff (h : Ctx t L S x₁ x₂ lam rho tau) {f : ↥(fzN2 t x₁ x₂) →* FzZ2xSigma4}
@@ -132,13 +129,6 @@ theorem fzbs_card_T2 (h : Ctx t L S x₁ x₂ lam rho tau) (hK : Nat.card (twoCo
     exact (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 2)).mp hdvd
   rw [hk, le_antisymm hk_le hk_ge]
 
-omit [Finite G] in
-private lemma fzbs_f_eq_one_of_mem_W {f : ↥(fzN2 t x₁ x₂) →* FzZ2xSigma4}
-    (hF : FzF t x₁ x₂ f) {w : G} (hw : w ∈ fzN2 t x₁ x₂) (hwW : w ∈ ctxW t x₁ x₂) :
-    f ⟨w, hw⟩ = 1 := by
-  rw [← MonoidHom.mem_ker, hF.ker, Subgroup.mem_subgroupOf]
-  exact hwW
-
 private lemma fzbs_baseGrp_le_L (h : Ctx t L S x₁ x₂ lam rho tau) :
     baseGrp x₁ x₂ ≤ L := by
   have h1 : baseGrp x₁ x₂ ≤ wreathGrp x₁ x₂ lam := by
@@ -199,7 +189,7 @@ theorem fzbs_f_tau (h : Ctx t L S x₁ x₂ lam rho tau) {f : ↥(fzN2 t x₁ x�
       ext
       rfl
     rw [← map_pow, h2]
-    exact fzbs_f_eq_one_of_mem_W hF htau2N2 htau2W
+    exact fzl_f_eq_one_of_mem_W hF htau2N2 htau2W
   have hc1 : f ⟨tau, ht⟩ ≠ 1 := by
     intro h1
     have htauW : tau ∈ ctxW t x₁ x₂ := (fzl_W_mem_iff hF tau).2 ⟨ht, h1⟩

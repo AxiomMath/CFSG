@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHalfCentDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.AdjoinRoot
 
 public section
 
@@ -93,7 +95,7 @@ theorem comp_eq_zeroBlk_or_classBlk {n s r : ℕ}
     have hrange : (coordBlockSL F2 Jz).map φ = (φ.comp (blockSLOn F2 Jz)).range := by
       rw [MonoidHom.range_comp, range_blockSLOn]
     have hL₁ : J = (coordBlockSL F2 Jz).map φ := by
-      have hc' := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hcomp hZ
+      have hc' := Assembly.IsComponentOf.of_le_of_le hcomp hZ
         (Subgroup.map_mono hKZC)
       rw [hrange] at hc' ⊢
       exact eq_of_isComponentOf_range hQ _ hc'
@@ -105,7 +107,7 @@ theorem comp_eq_zeroBlk_or_classBlk {n s r : ℕ}
       obtain ⟨c, hc, hLc⟩ := hCex
       have : CharP (AdjoinRoot phi3) 2 :=
         charP_of_injective_algebraMap (algebraMap F2 (AdjoinRoot phi3)).injective 2
-      have : Finite (AdjoinRoot phi3) := finite_adjoinRoot
+      have : Finite (AdjoinRoot phi3) := AGLEmbedding.ToralCensus.finite_adjoinRoot
       have hmap : (KC c).map φ =
           (coordBlockSL (AdjoinRoot phi3) (classSet β c)).map (φ.comp (theta phi3 ε)) :=
         Subgroup.map_map _ _ _
@@ -118,7 +120,7 @@ theorem comp_eq_zeroBlk_or_classBlk {n s r : ℕ}
           ((φ.comp (theta phi3 ε)).comp (blockSLOn (AdjoinRoot phi3) (classSet β c))).range := by
         rw [MonoidHom.range_comp, range_blockSLOn]
       have hL₁ : J = (KC c).map φ := by
-        have hc' := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hcomp hLc
+        have hc' := Assembly.IsComponentOf.of_le_of_le hcomp hLc
           (hmap ▸ Subgroup.map_mono (hKCC c))
         rw [hmap, hrange]
         rw [hrange] at hc'
@@ -149,7 +151,7 @@ theorem comp_eq_zeroBlk_or_classBlk {n s r : ℕ}
             Matrix.SpecialLinearGroup.transvection hxy 1 * w := by
         intro w hw x y hxy hx hy
         have ht := SLRep.transvection_mem_coordBlockSL hx hy hxy (1 : F2)
-        exact commute_of_map_commute_of_mul_self hkerφ (LinSemisimple.transvection_one_mul_self hxy)
+        exact commute_of_map_commute_of_mul_self hkerφ (CFSG.transvection_one_mul_self hxy)
           (hcommN hZb _ hw _ (Subgroup.mem_map_of_mem φ ht))
       have hcw : ∀ w, φ w ∈ J → ∀ i j (hij : i ≠ j), β i = β j → β i ≠ 0 →
           ∀ c' : AdjoinRoot phi3,
@@ -162,7 +164,7 @@ theorem comp_eq_zeroBlk_or_classBlk {n s r : ℕ}
           ⟨_, hT, rfl⟩
         exact commute_of_map_commute_of_mul_self hkerφ (theta_transvection_mul_self ε hij c')
           (hcommN (hCb (β i) hβi) _ hw _ (Subgroup.mem_map_of_mem φ hθT))
-      refine LinSemisimple.false_of_isQuasisimple_of_commute hq fun x hx y hy => ?_
+      refine RootPlaneA.false_of_isQuasisimple_of_comm hq fun x hx y hy => ?_
       obtain ⟨u, hu, rfl⟩ := hcomp.1 hx
       obtain ⟨v, hv, rfl⟩ := hcomp.1 hy
       rw [← map_mul, ← map_mul, commute_of_comm_blocks hprim hal ((hmemC₀ u).mp hu)

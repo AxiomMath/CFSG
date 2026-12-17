@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10L1011K1
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -31,7 +33,7 @@ private lemma sec1011_alpha_wfour_nonzero (h : Sec1011A1 B t K φ) (α : ↥K) :
     have h2' : (α : MulAut A).symm ((α : MulAut A) (φ (sec1011_wfour 0))) =
         (α : MulAut A).symm 1 := congrArg (fun x => (α : MulAut A).symm x) h1
     simpa using h2'
-  exact h.core.ne_one hv0 (sec1011_wfour_ne_zero' 0) hz1
+  exact h.core.ne_one hv0 (sec1011_wfour_ne_zero 0) hz1
 
 omit [Finite A] in
 private lemma sec1011_orbit_nonzero_even (h : Sec1011A1 B t K φ) (α : ↥K)
@@ -47,12 +49,12 @@ private lemma sec1011_orbit_nonzero_even (h : Sec1011A1 B t K φ) (α : ↥K)
     intro σ hσ u hu
     obtain ⟨hu_even, hu0, hφu⟩ := hu
     obtain ⟨n, hnK, _, hn⟩ := h.core.N_act σ hσ
-    refine ⟨isEvenVec_permVec σ hu_even, ?_, ?_⟩
+    refine ⟨permVec_even σ hu_even, ?_, ?_⟩
     · intro h0
       have h1 : u = 0 := by
         calc u = permVec (σ.symm * σ) u := by
               rw [show σ.symm * σ = 1 by exact inv_mul_cancel σ, permVec_one]
-          _ = permVec σ.symm (permVec σ u) := permVec_mul σ.symm σ u
+          _ = permVec σ.symm (permVec σ u) := sec4F_permVec_mul σ.symm σ u
           _ = permVec σ.symm 0 := by rw [h0]
           _ = 0 := by ext x; simp [permVec]
       exact hu0 h1
@@ -65,7 +67,7 @@ private lemma sec1011_orbit_nonzero_even (h : Sec1011A1 B t K φ) (α : ↥K)
       change (n * (m : MulAut A)) (φ (sec1011_wfour 0)) = n (φ u)
       rw [MulAut.mul_apply, hmz']
   have hP0 : P (sec1011_wfour 0) :=
-    ⟨hv0, sec1011_wfour_ne_zero' 0,
+    ⟨hv0, sec1011_wfour_ne_zero 0,
       show φ (sec1011_wfour 0) ∈ _ from
         MulAction.mem_orbit (φ (sec1011_wfour 0)) (1 : ↥K)⟩
   have hPw : P w := by
@@ -248,7 +250,7 @@ theorem Sec1011A1.card_K_le (h : Sec1011A1 B t K φ) :
   have hrange : Nat.card ↥((sec1011_thetaHom h).range) ≤ 120 := by
     have h := Subgroup.card_le_card_group (H := (sec1011_thetaHom h).range)
       (G := Equiv.Perm (Fin 5))
-    rw [sec1011_card_perm_five] at h
+    rw [card_perm_five] at h
     exact h
   have hK := Subgroup.card_ker_mul_card_range (sec1011_thetaHom h)
   calc Nat.card ↥K = Nat.card ↥((sec1011_thetaHom h).ker) *

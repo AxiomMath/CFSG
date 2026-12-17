@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P4K7
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S15
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -23,7 +27,7 @@ theorem conj_mem_inf_centralizer_preIn (S : Subgroup Γ) {K' : Subgroup (MulAut 
     g * x * g⁻¹ ∈ S ⊓ centralizer ((preIn S K' : Subgroup Γ) : Set Γ) := by
   have h1 : g ∈ normalizer ((preIn S K' : Subgroup Γ) : Set Γ) :=
     (mem_normalizer_preIn_iff S hK' hg).2 hgK
-  have h2 := mem_normalizer_inf' hg (mem_normalizer_centralizer h1)
+  have h2 := mem_normalizer_inf_of_mem hg (mem_normalizer_centralizer_of_mem h1)
   exact (mem_normalizer_iff.1 h2 x).1 hx
 
 theorem conj_mem_centralizerMod {K W Y : Subgroup Γ} {g : Γ} (hgK : g ∈ normalizer (K : Set Γ))
@@ -119,7 +123,7 @@ theorem Kg_comm_z (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10
   have h2 : k * d.z * k⁻¹ ∈ d.s56V ⊓ centralizer ((U0g d : Subgroup G) : Set G) :=
     conj_mem_inf_centralizer_preIn d.s56V (U0s_le_Hs h49 hd hz h10) hkH hkK.1 hz'
   rw [h17.2.1] at h2
-  rcases eq_one_or_of_mem_zpowers hd.s56_z_sq h2 with h | h
+  rcases mem_zpowers_involution hd.s56_z_sq h2 with h | h
   · exfalso
     apply hd.s56_z_ne_one
     have h' : k * d.z * k⁻¹ = 1 := h
@@ -137,7 +141,7 @@ theorem zz0_conj (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 
   have hz₀z₀ : z₀ * z₀ = 1 := h10.sq_V hz.mem_V
   have hzz₀ : d.z * z₀ = z₀ * d.z := (hz.cen hd.s56_z_mem_E).symm
   have hmem : k * z₀ * k⁻¹ ∈ Zz d z₀ :=
-    Kg_normalizes_Zz h49 hd hz h10 h17 h18 k hk z₀ (mem_sup_right (mem_zpowers z₀))
+    Kg_normalizes_Zz h49 hd hz h10 h17 h18 k hk z₀ (Subgroup.mem_sup_right (mem_zpowers z₀))
   have hcz : k * d.z = d.z * k := Kg_comm_z h49 hd hz h10 h17 k hk
   rcases (CFSG.LocalAnalysis.EvenBN.Tits.N.mem_sup_zpowers_iff hzz hz₀z₀ hzz₀ _).1 hmem with
     h | h | h | h
@@ -211,7 +215,7 @@ theorem node19_conj4 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (
         rw [mul_inv_eq_iff_eq_mul] at h'
         exact h'.symm
       rcases hconj k hk with h | h
-      · exact mem_sup_left (hcomm0 k hk h)
+      · exact Subgroup.mem_sup_left (hcomm0 k hk h)
       · have htK := t_mem_Kg h49 hd hz h10 (d := d) (z₀ := z₀)
         have hkt : k * d.t ∈ Kg d := mul_mem hk htK
         have hkz : k * d.z * k⁻¹ = d.z := by
@@ -228,7 +232,7 @@ theorem node19_conj4 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (
         have hk0 := hcomm0 _ hkt e
         have : k = (k * d.t) * d.t⁻¹ := by group
         rw [this]
-        exact mul_mem (mem_sup_left hk0) (mem_sup_right (inv_mem (mem_zpowers d.t)))
+        exact mul_mem (Subgroup.mem_sup_left hk0) (Subgroup.mem_sup_right (inv_mem (mem_zpowers d.t)))
     · exact sup_le inf_le_left (zpowers_le.2 (t_mem_Kg h49 hd hz h10))
 
 end K8

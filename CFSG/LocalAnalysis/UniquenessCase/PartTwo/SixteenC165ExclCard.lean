@@ -17,7 +17,7 @@ open scoped MatrixGroups
 theorem card_isOmegaPlus_four {X : Type} [Group X] {a : ℕ} (ha : 2 ≤ a)
     (h : IsOmegaPlus X 4 a) : Nat.card X = (2 ^ a * (4 ^ a - 1)) ^ 2 := by
   obtain ⟨-, K, _, _, hcard, ⟨e⟩⟩ := h
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have h4 : 4 ≤ Nat.card K := by
     rw [hcard]
     calc 4 = 2 ^ 2 := by norm_num
@@ -34,16 +34,6 @@ theorem card_isOmegaPlus_four {X : Type} [Group X] {a : ℕ} (ha : 2 ≤ a)
     CFSG.Open.StatedAPI.card_statedSL_two, hcard, ← sq]
   congr 2
   rw [show (4 : ℕ) ^ a = (2 ^ a) ^ 2 by rw [← pow_mul, mul_comm, pow_mul]; norm_num]
-
-theorem card_isAlt_five {X : Type} [Group X] (h : UC22.IsAlt X 5) : Nat.card X = 60 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  have h2 : 2 * Nat.card (alternatingGroup (Fin 5)) = Nat.card (Equiv.Perm (Fin 5)) :=
-    two_mul_nat_card_alternatingGroup
-  rw [Nat.card_eq_fintype_card (α := Equiv.Perm (Fin 5)), Fintype.card_perm,
-    Fintype.card_fin] at h2
-  rw [show Nat.factorial 5 = 120 by decide] at h2
-  omega
 
 theorem card_isL3_one {X : Type} [Group X] (h : IsL3 X 1) : Nat.card X = 168 := by
   have hc := CFSG.SeitzReduction.LinearPilot.card_of_lieModel_PSL_two h

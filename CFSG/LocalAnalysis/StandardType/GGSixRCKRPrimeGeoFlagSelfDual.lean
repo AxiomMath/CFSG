@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeGeoFlag
 public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
 public import Mathlib.RingTheory.Trace.Basic
 public import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -14,12 +15,7 @@ open scoped Matrix
 private lemma rckRPgs_isIdempotentElem_toLin' {ι F : Type} [Fintype ι] [DecidableEq ι]
     [Field F] {e : Matrix ι ι F} (he : IsIdempotentElem e) :
     IsIdempotentElem (Matrix.toLin' e) := by
-  rw [IsIdempotentElem, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, he]
-
-private lemma rckRPgs_toLin'_apply_of_mem_range {ι F : Type} [Fintype ι] [DecidableEq ι]
-    [Field F] {e : Matrix ι ι F} (he : IsIdempotentElem e) {m : ι → F}
-    (hm : m ∈ LinearMap.range (Matrix.toLin' e)) : Matrix.toLin' e m = m :=
-  (LinearMap.IsIdempotentElem.mem_range_iff (rckRPgs_isIdempotentElem_toLin' he)).mp hm
+  rw [IsIdempotentElem, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, he]
 
 private theorem rckRPgs_trace_eq_zero_of_fixed
     {F K : Type} [Field F] [CharP F 2] [Field K] [Finite K] [Algebra F K]
@@ -33,7 +29,7 @@ private theorem rckRPgs_trace_eq_zero_of_fixed
     intro x
     have h := DFunLike.congr_fun hσ2 x
     simpa [pow_two] using h
-  let σ' : Gal(K/F) := AlgEquiv.ofRingEquiv (f := σ) hσF
+  let σ' : Gal(K/F) := AlgEquiv.ofCommutes (e := σ) hσF
   have hσ'coe : ∀ x : K, σ' x = σ x := fun x => rfl
   have hσ'2 : σ' ^ 2 = 1 := by
     ext x
@@ -101,7 +97,6 @@ theorem glGeoFlag_of_blockTransv {ι F K W : Type} [Fintype ι] [DecidableEq ι]
   have hP_eW : ∀ w : W, P (eW w : ι → F) = w := by
     intro w
     have hval : Matrix.toLin' e (eW w : ι → F) = (eW w : ι → F) := by
-      rw [Matrix.toLin'_apply]
       exact rckRPgs_toLin'_apply_of_mem_range he (eW w).2
     have h : (⟨Matrix.toLin' e (eW w : ι → F), LinearMap.mem_range_self _ _⟩ :
         LinearMap.range (Matrix.toLin' e)) = eW w := by
@@ -115,7 +110,9 @@ theorem glGeoFlag_of_blockTransv {ι F K W : Type} [Fintype ι] [DecidableEq ι]
     rw [hP_Φ]
   have hE : ∀ m : ι → F, (eW (P m) : ι → F) = e *ᵥ m := by
     intro m
-    simp [P]
+    change (eW (eW.symm ⟨Matrix.toLin' e m, LinearMap.mem_range_self _ _⟩) : ι → F) = e *ᵥ m
+    rw [LinearEquiv.apply_symm_apply]
+    rfl
   have hσσ : ∀ x : K, σ (σ x) = x := by
     intro x
     have h := DFunLike.congr_fun hσ2 x
@@ -158,8 +155,8 @@ theorem glGeoFlag_of_blockTransv {ι F K W : Type} [Fintype ι] [DecidableEq ι]
     apply hx1
     apply Units.ext
     show (x : Matrix ι ι F) = 1
-    apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_one]
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_one]
     apply LinearMap.ext
     intro m
     have hm : m = e *ᵥ m + (1 - e) *ᵥ m := by
@@ -169,8 +166,8 @@ theorem glGeoFlag_of_blockTransv {ι F K W : Type} [Fintype ι] [DecidableEq ι]
       simpa [hc0, hE m] using hc (P m)
     have hx2 : (x : Matrix ι ι F) *ᵥ ((1 - e) *ᵥ m) = (1 - e) *ᵥ m := by
       rw [Matrix.mulVec_mulVec, hfix x hx]
-    calc Matrix.toLin' (x : Matrix ι ι F) m
-        = (x : Matrix ι ι F) *ᵥ m := Matrix.toLin'_apply _ _
+    calc Matrix.mulVecLin (x : Matrix ι ι F) m
+        = (x : Matrix ι ι F) *ᵥ m := Matrix.mulVecLin_apply _ _
       _ = (x : Matrix ι ι F) *ᵥ (e *ᵥ m) +
             (x : Matrix ι ι F) *ᵥ ((1 - e) *ᵥ m) := by
             conv_lhs => rw [hm]
@@ -187,7 +184,7 @@ theorem glGeoFlag_of_blockTransv {ι F K W : Type} [Fintype ι] [DecidableEq ι]
       exact hv (hβn v (fun y => by rw [h0, LinearMap.zero_apply]))
     obtain ⟨w₁, hw₁⟩ := LinearMap.surjective hβv (c⁻¹ * a)
     refine ⟨(eW w₁ : ι → F), ?_⟩
-    rw [Matrix.toLin'_apply, hsub x hx c hc]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hsub x hx c hc]
     rw [hP_eW w₁]
     have hcoef : c * β v w₁ = a := by
       rw [hw₁]
@@ -209,7 +206,7 @@ theorem glGeoFlag_of_blockTransv {ι F K W : Type} [Fintype ι] [DecidableEq ι]
     have hrange : LinearMap.range (Matrix.toLin' ((x : Matrix ι ι F) - 1)) = W₀ := by
       refine le_antisymm ?_ ?_
       · rintro m ⟨n, rfl⟩
-        rw [Matrix.toLin'_apply, hsub x hx c hc n]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hsub x hx c hc n]
         exact Submodule.subset_span ⟨(c * β v (P n)) • v,
           Submodule.smul_mem (Submodule.span K {v}) _
             (Submodule.subset_span (Set.mem_singleton v)), rfl⟩
@@ -220,7 +217,7 @@ theorem glGeoFlag_of_blockTransv {ι F K W : Type} [Fintype ι] [DecidableEq ι]
     have hker : LinearMap.ker (Matrix.toLin' ((x : Matrix ι ι F) - 1)) = H₀ := by
       ext m
       rw [LinearMap.mem_ker, LinearMap.mem_ker]
-      rw [Matrix.toLin'_apply, hsub x hx c hc m]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hsub x hx c hc m]
       constructor
       · intro h
         have hav : (c * β v (P m)) • v = 0 := hΦ_inj (by simpa using h)
@@ -250,7 +247,7 @@ theorem glGeoFlag_of_blockTransv {ι F K W : Type} [Fintype ι] [DecidableEq ι]
     rw [hsubn]
     exact (eW ((c * β v (P m)) • v)).2
   have hefix : e *ᵥ n = n := by
-    rw [← Matrix.toLin'_apply]
+    rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply' e]
     exact rckRPgs_toLin'_apply_of_mem_range he hmem
   have hsplit : b m n = b (e *ᵥ m) n + b ((1 - e) *ᵥ m) n := by
     conv_lhs => rw [hm]

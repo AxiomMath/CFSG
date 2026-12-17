@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S10Conj
 public import CFSG.LargeExtraspecial.S10FourI
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -79,13 +80,13 @@ theorem eq_of_fix_iff (H : Hyp4 S g) (C : Cons311 S g) {σ τ : S.O} (hσ : σ �
   have haQ := H.conj_mem
   have ha0 : S.cl (g * S.z * g⁻¹) ≠ 0 := fun h => by
     rcases (S.cl_eq_zero_iff haQ).mp h with h1 | h1
-    · exact conj_z_ne_one S g h1
+    · exact Setting.s12_conj_z_ne_one S g h1
     · exact H.conj_ne h1
   have hagree : ∀ v ∈ S.clSub (S.QG ⊓ S.Qa g),
       (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) v = (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) v := by
     intro v hv
-    rcases mem_span_singleton_zmod2.mp (Lbar_apply_sub_mem_span' haQ hv hσ) with h1 | h1 <;>
-      rcases mem_span_singleton_zmod2.mp (Lbar_apply_sub_mem_span' haQ hv hτ) with h2 | h2
+    rcases mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span' haQ hv hσ) with h1 | h1 <;>
+      rcases mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span' haQ hv hτ) with h2 | h2
     · rw [sub_eq_zero.mp h1, sub_eq_zero.mp h2]
     · exact absurd ((hfix v hv).mp (sub_eq_zero.mp h1)) (by
         rw [← sub_eq_zero, h2]

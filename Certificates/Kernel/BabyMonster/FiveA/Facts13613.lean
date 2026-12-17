@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Certificates.Kernel.BabyMonster.FiveMFacts
-public import CFSG.Certificates.Kernel.BabyMonster.FiveM.All
 public import CFSG.Certificates.Kernel.BabyMonster.Max15.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.Max15.Check1
 public import CFSG.Certificates.Kernel.BabyMonster.Max15.Check2
@@ -28,14 +27,6 @@ local notation "G2" => stripMat CFSG.KC.BM.Max15.g2
 
 set_option maxRecDepth 100000
 
-theorem pow_shift {M : Type*} [Monoid M] (a b : M) : ∀ n : ℕ, (a * b) ^ n * a = a * (b * a) ^ n
-  | 0 => by simp
-  | n + 1 => by
-    have ih : ∀ c : M, (a * b) ^ n * (a * c) = a * ((b * a) ^ n * c) := fun c => by
-      rw [← mul_assoc, pow_shift a b n, mul_assoc]
-    simp only [pow_succ, mul_assoc]
-    exact ih (b * a)
-
 theorem rank_conj {g c ci : MatB} (h : c * ci = 1) : (c * g * ci - 1).rank = (g - 1).rank := by
   have e : c * g * ci - 1 = c * (g - 1) * ci := by
     rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, h]
@@ -50,36 +41,36 @@ theorem fact13613 : Fact13613 G1 G2 := by
   have es : stripMat s = G2 ^ 14 := CertificateChecks.KernelBM.FiveM.s_eq
   have ey : stripMat y = G2 ^ 15 := CertificateChecks.KernelBM.FiveM.y_eq
   have es2 : stripMat s2 = stripMat s ^ 2 := by
-    rw [← mul1 wf_s wf_s (by bm_strips4 CFSG.KC.BM.FiveM.cs2 69), sq]
+    rw [← E35.mulA wf_s wf_s (by bm_strips4 CFSG.KC.BM.FiveM.cs2 69), sq]
   have es4 : stripMat s4 = stripMat s ^ 4 := by
-    rw [← mul1 wf_s2 wf_s2 (by bm_strips4 CFSG.KC.BM.FiveM.cs4 69), es2, ← pow_add]
+    rw [← E35.mulA wf_s2 wf_s2 (by bm_strips4 CFSG.KC.BM.FiveM.cs4 69), es2, ← pow_add]
   have hs5 : (G2 ^ 14) ^ 5 = 1 := by
-    rw [← es, ← one1 wf_s4 wf_s (by bm_strips4 CFSG.KC.BM.FiveM.sfive 69), es4, ← pow_succ]
+    rw [← es, ← E35.oneA wf_s4 wf_s (by bm_strips4 CFSG.KC.BM.FiveM.sfive 69), es4, ← pow_succ]
   have ey1 : stripMat y1 = yOneW G1 G2 := CertificateChecks.KernelBM.FiveM.y1_eq
   have ew : stripMat w = yOneW G1 G2 * G2 ^ 15 := by
-    rw [← mul1 wf_y1 wf_y (by bm_strips4 CFSG.KC.BM.FiveM.cw 69), ey1, ey]
+    rw [← E35.mulA wf_y1 wf_y (by bm_strips4 CFSG.KC.BM.FiveM.cw 69), ey1, ey]
   have ea : stripMat a = aW G1 G2 := by
-    rw [← mul1 wf_w4 wf_w (by bm_strips4 CFSG.KC.BM.FiveM.ca 69),
-      ← mul1 wf_w2 wf_w2 (by bm_strips4 CFSG.KC.BM.FiveM.cw4 69),
-      ← mul1 wf_w wf_w (by bm_strips4 CFSG.KC.BM.FiveM.cw2 69), pow5, ew, aW]
+    rw [← E35.mulA wf_w4 wf_w (by bm_strips4 CFSG.KC.BM.FiveM.ca 69),
+      ← E35.mulA wf_w2 wf_w2 (by bm_strips4 CFSG.KC.BM.FiveM.cw4 69),
+      ← E35.mulA wf_w wf_w (by bm_strips4 CFSG.KC.BM.FiveM.cw2 69), pow5, ew, aW]
   have ev : stripMat v = G2 ^ 15 * yOneW G1 G2 := by
-    rw [← mul1 wf_y wf_y1 (by bm_strips4 CFSG.KC.BM.FiveM.cv 69), ey1, ey]
+    rw [← E35.mulA wf_y wf_y1 (by bm_strips4 CFSG.KC.BM.FiveM.cv 69), ey1, ey]
   have eb : stripMat b = bW G1 G2 := by
-    rw [← mul1 wf_v4 wf_v (by bm_strips4 CFSG.KC.BM.FiveM.cb 69),
-      ← mul1 wf_v2 wf_v2 (by bm_strips4 CFSG.KC.BM.FiveM.cv4 69),
-      ← mul1 wf_v wf_v (by bm_strips4 CFSG.KC.BM.FiveM.cv2 69), pow5, ev, bW]
+    rw [← E35.mulA wf_v4 wf_v (by bm_strips4 CFSG.KC.BM.FiveM.cb 69),
+      ← E35.mulA wf_v2 wf_v2 (by bm_strips4 CFSG.KC.BM.FiveM.cv4 69),
+      ← E35.mulA wf_v wf_v (by bm_strips4 CFSG.KC.BM.FiveM.cv2 69), pow5, ev, bW]
   have haa : aW G1 G2 * aW G1 G2 = 1 := by
     rw [← ea]
-    exact one1 wf_a wf_a (by bm_strips4 CFSG.KC.BM.FiveM.asq 69)
+    exact E35.oneA wf_a wf_a (by bm_strips4 CFSG.KC.BM.FiveM.asq 69)
   have hab : aW G1 G2 * bW G1 G2 = stripMat ab := by
     rw [← ea, ← eb]
-    exact mul1 wf_a wf_b (by bm_strips4 CFSG.KC.BM.FiveM.cab 69)
+    exact E35.mulA wf_a wf_b (by bm_strips4 CFSG.KC.BM.FiveM.cab 69)
   have hba : bW G1 G2 * aW G1 G2 = stripMat ab := by
     rw [← ea, ← eb]
-    exact mul1 wf_b wf_a (by bm_strips4 CFSG.KC.BM.FiveM.ba 69)
+    exact E35.mulA wf_b wf_a (by bm_strips4 CFSG.KC.BM.FiveM.ba 69)
   have has : aW G1 G2 * G2 ^ 14 = G2 ^ 14 * aW G1 G2 := by
-    rw [← ea, ← es, mul1 (C := aS) wf_a wf_s (by bm_strips4 CFSG.KC.BM.FiveM.cas 69),
-      mul1 (C := aS) wf_s wf_a (by bm_strips4 CFSG.KC.BM.FiveM.sa 69)]
+    rw [← ea, ← es, E35.mulA (C := aS) wf_a wf_s (by bm_strips4 CFSG.KC.BM.FiveM.cas 69),
+      E35.mulA (C := aS) wf_s wf_a (by bm_strips4 CFSG.KC.BM.FiveM.sa 69)]
   have hrs : (G2 ^ 14 - 1).rank = 3480 := by
     rw [← es]
     exact rank_sub_one_of_cert (by norm_num) wf_s wf_PrkS wf_RrkS
@@ -97,7 +88,7 @@ theorem fact13613 : Fact13613 G1 G2 := by
   have hyy' : G2 ^ 55 * G2 ^ 15 = 1 := by rw [← pow_add, h70]
   have hby : bW G1 G2 * G2 ^ 15 = G2 ^ 15 * aW G1 G2 := by
     rw [bW, aW]
-    exact pow_shift (G2 ^ 15) (yOneW G1 G2) 5
+    exact mul_pow_mul (G2 ^ 15) (yOneW G1 G2) 5
   have hb : bW G1 G2 = G2 ^ 15 * aW G1 G2 * G2 ^ 55 := by
     rw [← hby, mul_assoc, hyy, mul_one]
   have hbb : bW G1 G2 * bW G1 G2 = 1 := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKRSzf
 public import CFSG.Quasithin.Vol2.Ch10SecKRSze
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -93,7 +96,7 @@ theorem Conf.lift_trvE (c : Conf T L I t w J) (h1011 : Stmt10_1_1) (ρ : ↥J �
     ∃ l : ↥L, piL ρ c.le l = trvE a b hab ∧
       (l : G) ∈ Subgroup.centralizer (fsuUL T L I : Set G) := by
   refine Conf.exists_lift_of_rad c h1011 ρ hker (N := (piL ρ c.le).range ⊓ radE m) inf_le_left
-    (fun x hx => mem_normalizer_of_conj_mem fun n hn =>
+    (fun x hx => mem_normalizer_of_forall_conj_mem fun n hn =>
       ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hx hn.1) (Subgroup.inv_mem _ hx),
         conj_mem_radE hX hx hn.2⟩) (fun n => ⟨1, Subtype.ext ?_⟩) ⟨hmem, trvE_mem_radE hab ha hb⟩
   rw [pow_one, pow_two]
@@ -105,15 +108,10 @@ theorem Conf.lift_trvE14 (c : Conf T L I t w J) (h1011 : Stmt10_1_1) (ρ : ↥J 
     (hg : g ∈ rad14) (hmem : g ∈ (piL ρ c.le).range) :
     ∃ l : ↥L, piL ρ c.le l = g ∧ (l : G) ∈ Subgroup.centralizer (fsuUL T L I : Set G) := by
   refine Conf.exists_lift_of_rad c h1011 ρ hker (N := (piL ρ c.le).range ⊓ rad14) inf_le_left
-    (fun x hx => mem_normalizer_of_conj_mem fun n hn =>
+    (fun x hx => mem_normalizer_of_forall_conj_mem fun n hn =>
       ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hx hn.1) (Subgroup.inv_mem _ hx),
         conj_mem_rad14 h1 h4 hx hn.2⟩) (fun n => ⟨2, Subtype.ext ?_⟩) ⟨hmem, hg⟩
   exact pow_four_of_mem_rad14 n.2.2
-
-omit [Finite G] in
-theorem conj_eq_of_mem_centralizer {X : Subgroup G} {l v : G}
-    (hl : l ∈ Subgroup.centralizer (X : Set G)) (hv : v ∈ X) : l * v * l⁻¹ = v := by
-  rw [← Subgroup.mem_centralizer_iff.mp hl v hv, mul_inv_cancel_right]
 
 theorem Conf.false_of_multi_E2 (c : Conf T L I t w J) (h1011 : Stmt10_1_1) {k : ℕ}
     (C : MultiCoord J (VI T L I J w) k) (hV1W : fsuUL T L I ≤ VI T L I J w)
@@ -127,7 +125,7 @@ theorem Conf.false_of_multi_E2 (c : Conf T L I t w J) (h1011 : Stmt10_1_1) {k : 
     obtain ⟨l, hlρ, hlC⟩ := Conf.lift_trvE c h1011 C.ρ hker h2 hb0 (by norm_num) hb
       (by rw [hX]; exact trvE_mem_X2 b hb hb0)
     exact C.comp_eq_zero_nat (hV1W hv) (j := ⟨l, c.le l.2⟩)
-      (conj_eq_of_mem_centralizer hlC hv) hb0 hlρ hi
+      (conj_self_eq_of_centralizes hlC hv) hb0 hlρ hi
   refine Conf.false_of_multi_triv c C hV1W (fun i => C.dual i = false) hi₀
     fun v hv l hl i hi => ?_
   rw [show l * v * l⁻¹ = ((⟨l, c.le hl⟩ : ↥J) : G) * v * ((⟨l, c.le hl⟩ : ↥J) : G)⁻¹ from rfl,
@@ -146,14 +144,14 @@ theorem Conf.false_of_multi_flag (c : Conf T L I t w J) (h1011 : Stmt10_1_1) {k 
     obtain ⟨l, hlρ, hlC⟩ := Conf.lift_trvE14 c h1011 C.ρ hker h1 h4 (trvE_mem_rad14_left hb0)
       (by rw [hX]; exact trvE_mem_X14_left b hb0)
     exact C.comp_eq_zero_nat (hV1W hv) (j := ⟨l, c.le l.2⟩)
-      (conj_eq_of_mem_centralizer hlC hv) hb0 hlρ hi
+      (conj_self_eq_of_centralizes hlC hv) hb0 hlρ hi
   have hdual : ∀ v ∈ fsuUL T L I, ∀ i, C.dual i = true → ∀ a : Fin 5, a ≠ 4 →
       C.E v i a = 0 := by
     intro v hv i hi a ha
     obtain ⟨l, hlρ, hlC⟩ := Conf.lift_trvE14 c h1011 C.ρ hker h1 h4 (trvE_mem_rad14_right ha)
       (by rw [hX]; exact trvE_mem_X14_right a ha)
     exact C.comp_eq_zero_dual (hV1W hv) (j := ⟨l, c.le l.2⟩)
-      (conj_eq_of_mem_centralizer hlC hv) ha hlρ hi
+      (conj_self_eq_of_centralizes hlC hv) ha hlρ hi
   refine Conf.false_of_multi_triv c C hV1W (fun _ => True) (i₀ := i₀) trivial
     fun v hv l hl i _ => ?_
   have hlX : C.ρ ⟨l, c.le hl⟩ ∈ (piL C.ρ c.le).range := ⟨⟨l, hl⟩, rfl⟩
@@ -182,7 +180,7 @@ theorem Conf.false_of_multi_E3_dual (c : Conf T L I t w J) (h1011 : Stmt10_1_1) 
     obtain ⟨l, hlρ, hlC⟩ := Conf.lift_trvE c h1011 C.ρ hker h3 ha3 ha (by simp)
       (by rw [hX]; exact trvE_mem_X3 a ha ha3)
     exact C.comp_eq_zero_dual (hV1W hv) (j := ⟨l, c.le l.2⟩)
-      (conj_eq_of_mem_centralizer hlC hv) ha3 hlρ hi
+      (conj_self_eq_of_centralizes hlC hv) ha3 hlρ hi
   refine Conf.false_of_multi_triv c C hV1W (fun i => C.dual i = true) hi₀
     fun v hv l hl i hi => ?_
   have hlX : C.ρ ⟨l, c.le hl⟩ ∈ (piL C.ρ c.le).range := ⟨⟨l, hl⟩, rfl⟩

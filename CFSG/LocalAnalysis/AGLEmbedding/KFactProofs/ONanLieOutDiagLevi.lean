@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutDiagBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutDeduce
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -82,7 +85,7 @@ theorem exists_node_of_psl {Y : Type} [Group Y] [Finite Y] {L T J : Subgroup Y}
         apply hφ
         rw [map_mul, map_mul]
         exact Subgroup.mem_center_iff.1 hc (φ t)
-      rw [sl2_center_eq_bot, Subgroup.mem_bot] at hs'
+      rw [center_SL2_eq_bot', Subgroup.mem_bot] at hs'
       rw [hs']
       exact Subgroup.one_mem _
     exact ⟨(MonoidHom.ofInjective hinj).symm⟩
@@ -99,8 +102,8 @@ theorem exists_quasisimple_of_psl {Y : Type} [Group Y] [Finite Y] {L T J : Subgr
   obtain ⟨S, hSJ, ⟨eS⟩⟩ := exists_node_of_psl e hT hJL hNT hJ
   have hA : 60 ≤ Nat.card (alternatingGroup (Fin p)) := by
     rcases hp57 with rfl | rfl
-    · rw [nat_card_alt_five]
-    · rw [nat_card_alt_seven]; norm_num
+    · rw [card_alternatingGroup_fin_five]
+    · rw [card_alt7]; norm_num
   have hF4 : 4 ≤ Nat.card F := by
     by_contra hlt
     have h3 : Nat.card F ≤ 3 := by omega
@@ -112,12 +115,12 @@ theorem exists_quasisimple_of_psl {Y : Type} [Group Y] [Finite Y] {L T J : Subgr
       omega
     · omega
   have hperf : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) F) := sl2_isPerfect hF4
-  have hsimple : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) := sl2_isSimpleGroup hF4
+  have hsimple : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F) := Quasithin.H.Om4.sl2_isSimple hF4
   have hSperf : Group.IsPerfect ↥S :=
     Group.IsPerfect.ofSurjective (f := eS.symm.toMonoidHom) eS.symm.surjective
   have hSs : IsSimpleGroup ↥S := eS.isSimpleGroup
   have hcard : Nat.card S = Nat.card F * (Nat.card F ^ 2 - 1) := by
-    rw [Nat.card_congr eS.toEquiv, card_sl2]
+    rw [Nat.card_congr eS.toEquiv, card_specialLinearGroup_two]
   have hpS : p ∣ Nat.card S := by
     rw [hcard]
     refine Dvd.dvd.mul_left (hpq.trans ?_) _
@@ -127,7 +130,7 @@ theorem exists_quasisimple_of_psl {Y : Type} [Group Y] [Finite Y] {L T J : Subgr
     · exact NoAp.of_card_lt (by rw [hcard]; exact hq)
     · exact noAp_seven_of_card_eq (by rw [hcard, hq8]; norm_num)
   exact exists_quasisimple_of_node (fun z hz => center_le_of_normalizer_le hT hNT hz) hSJ
-    (commutator_eq_self_of_isPerfect S hSperf) hSs hpS hno
+    (comm_eq_self_of_isPerfect S hSperf) hSs hpS hno
 
 end SL
 
@@ -166,7 +169,7 @@ theorem exists_quasisimple_of_model_psl {Y : Type} [Group Y] [Finite Y] {L J : S
   rcases hp57 with rfl | rfl
   · left
     have := four_le_of_five_dvd hf hpf
-    rw [nat_card_alt_five]
+    rw [card_alternatingGroup_fin_five]
     calc 60 < 16 * (16 ^ 2 - 1) := by norm_num
       _ ≤ 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
         have h16 : 16 ≤ 2 ^ f := by
@@ -181,7 +184,7 @@ theorem exists_quasisimple_of_model_psl {Y : Type} [Group Y] [Finite Y] {L J : S
       subst this
       norm_num
     · left
-      rw [nat_card_alt_seven]
+      rw [card_alt7]
       calc 2520 < 16 * (16 ^ 2 - 1) := by norm_num
         _ ≤ 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
           have h16 : 16 ≤ 2 ^ f := by

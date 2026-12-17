@@ -4,6 +4,7 @@ public import CFSG.LieType.Steinberg.CentralExt.SUTwo
 public import CFSG.RankThree.PartTwo.Sec18.Components
 public import CFSG.RankThree.PartTwo.Sec21.Item22L2
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -17,20 +18,6 @@ open CFSG.LieType.Steinberg (fixedSubfield hypEquiv card_fixedSubfield)
 open scoped commutatorElement
 
 variable {F : Type} [Field F]
-
-theorem antidiag_four : (antidiag 4 : Matrix (Fin 4) (Fin 4) F) =
-    !![0, 0, 0, 1; 0, 0, 1, 0; 0, 1, 0, 0; 1, 0, 0, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [antidiag]
-
-theorem entry_eq_zero_of_commute {g : Matrix (Fin 4) (Fin 4) F} {d : Fin 4 → F}
-    (h : g * diagonal d = diagonal d * g) {i j : Fin 4} (hij : d i ≠ d j) : g i j = 0 := by
-  have e := congrFun (congrFun h i) j
-  rw [mul_diagonal, diagonal_mul] at e
-  have e' : (d j - d i) * g i j = 0 := by linear_combination e
-  rcases mul_eq_zero.mp e' with h0 | h0
-  · exact absurd (sub_eq_zero.mp h0).symm hij
-  · exact h0
 
 theorem commute_of_mem_centralizer {g t : GL (Fin 4) F}
     (hg : g ∈ Subgroup.centralizer (Subgroup.zpowers t : Set (GL (Fin 4) F))) :
@@ -71,7 +58,7 @@ theorem det_blkL (M : Matrix (Fin 2) (Fin 2) F) : (blkL M).det = M.det := by
   !![0, 0, 0, 1; 0, X 0 0, X 0 1, 0; 0, X 1 0, X 1 1, 0; 1, 0, 0, 0]
 
 theorem antidiag_four_eq_blkJ : (antidiag 4 : Matrix (Fin 4) (Fin 4) F) = blkJ (antidiag 2) := by
-  rw [antidiag_four, CFSG.LieType.Steinberg.antidiag_two]
+  rw [CGT.PushingUpLit.A78.antidiag_four, CFSG.LieType.Steinberg.antidiag_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [blkJ]
 
@@ -85,7 +72,7 @@ theorem blkJ_injective {X X' : Matrix (Fin 2) (Fin 2) F} (h : blkJ X = blkJ X') 
 
 theorem isometry_blkL (σ : F ≃+* F) (M : Matrix (Fin 2) (Fin 2) F) :
     conjTr σ (blkL M) * antidiag 4 * blkL M = blkJ (conjTr σ M * antidiag 2 * M) := by
-  rw [antidiag_four, CFSG.LieType.Steinberg.antidiag_two]
+  rw [CGT.PushingUpLit.A78.antidiag_four, CFSG.LieType.Steinberg.antidiag_two]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [blkL, blkJ, conjTr, Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_two]
@@ -144,11 +131,11 @@ theorem pattern_long {g : Matrix (Fin 4) (Fin 4) F} {α β γ : F} (hαβ : α �
     (hβγ : β ≠ γ) (h : g * diagonal ![α, β, β, γ] = diagonal ![α, β, β, γ] * g) :
     g 0 1 = 0 ∧ g 0 2 = 0 ∧ g 0 3 = 0 ∧ g 1 0 = 0 ∧ g 1 3 = 0 ∧ g 2 0 = 0 ∧ g 2 3 = 0 ∧
       g 3 0 = 0 ∧ g 3 1 = 0 ∧ g 3 2 = 0 :=
-  ⟨entry_eq_zero_of_commute h hαβ, entry_eq_zero_of_commute h hαβ,
-    entry_eq_zero_of_commute h hαγ, entry_eq_zero_of_commute h hαβ.symm,
-    entry_eq_zero_of_commute h hβγ, entry_eq_zero_of_commute h hαβ.symm,
-    entry_eq_zero_of_commute h hβγ, entry_eq_zero_of_commute h hαγ.symm,
-    entry_eq_zero_of_commute h hβγ.symm, entry_eq_zero_of_commute h hβγ.symm⟩
+  ⟨eq_zero_of_mul_diagonal_eq h hαβ, eq_zero_of_mul_diagonal_eq h hαβ,
+    eq_zero_of_mul_diagonal_eq h hαγ, eq_zero_of_mul_diagonal_eq h hαβ.symm,
+    eq_zero_of_mul_diagonal_eq h hβγ, eq_zero_of_mul_diagonal_eq h hαβ.symm,
+    eq_zero_of_mul_diagonal_eq h hβγ, eq_zero_of_mul_diagonal_eq h hαγ.symm,
+    eq_zero_of_mul_diagonal_eq h hβγ.symm, eq_zero_of_mul_diagonal_eq h hβγ.symm⟩
 
 theorem pattern_long_of_mem {t : GL (Fin 4) F} {α β γ : F}
     (ht : (t : Matrix (Fin 4) (Fin 4) F) = diagonal ![α, β, β, γ]) (hαβ : α ≠ β) (hαγ : α ≠ γ)
@@ -173,7 +160,7 @@ theorem mem_longSL_of {k : GL (Fin 4) F} (hk : k ∈ SU σ 4)
   set m := (k : Matrix (Fin 4) (Fin 4) F) with hm
   have h33 : m 3 3 = 1 := by
     have e := congrFun (congrFun hiso 0) 3
-    rw [antidiag_four] at e
+    rw [CGT.PushingUpLit.A78.antidiag_four] at e
     simpa [conjTr, Matrix.mul_apply, Fin.sum_univ_four, h01, h02, h03, h10, h13, h20, h23, h30,
       h31, h32, h00] using e
   set M : Matrix (Fin 2) (Fin 2) F := !![m 1 1, m 1 2; m 2 1, m 2 2] with hM
@@ -290,10 +277,10 @@ theorem pattern_short {g : Matrix (Fin 4) (Fin 4) F} {α β : F} (hαβ : α ≠
     (h : g * diagonal ![α, α, β, β] = diagonal ![α, α, β, β] * g) :
     g 0 2 = 0 ∧ g 0 3 = 0 ∧ g 1 2 = 0 ∧ g 1 3 = 0 ∧ g 2 0 = 0 ∧ g 2 1 = 0 ∧ g 3 0 = 0 ∧
       g 3 1 = 0 :=
-  ⟨entry_eq_zero_of_commute h hαβ, entry_eq_zero_of_commute h hαβ,
-    entry_eq_zero_of_commute h hαβ, entry_eq_zero_of_commute h hαβ,
-    entry_eq_zero_of_commute h hαβ.symm, entry_eq_zero_of_commute h hαβ.symm,
-    entry_eq_zero_of_commute h hαβ.symm, entry_eq_zero_of_commute h hαβ.symm⟩
+  ⟨eq_zero_of_mul_diagonal_eq h hαβ, eq_zero_of_mul_diagonal_eq h hαβ,
+    eq_zero_of_mul_diagonal_eq h hαβ, eq_zero_of_mul_diagonal_eq h hαβ,
+    eq_zero_of_mul_diagonal_eq h hαβ.symm, eq_zero_of_mul_diagonal_eq h hαβ.symm,
+    eq_zero_of_mul_diagonal_eq h hαβ.symm, eq_zero_of_mul_diagonal_eq h hαβ.symm⟩
 
 variable [CharP F 2]
 
@@ -311,7 +298,7 @@ theorem iotaS_mem_SU (hσ : ∀ c, σ (σ c) = c) (B : SpecialLinearGroup (Fin 2
     rw [← map_mul, ← map_mul, ← map_add, hdet', map_one]
   refine mem_SU.2 ⟨?_, ?_⟩
   · rw [coe_iotaS, det_blkS, B.2, map_one, one_mul]
-  · rw [coe_iotaS, antidiag_four]
+  · rw [coe_iotaS, CGT.PushingUpLit.A78.antidiag_four]
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [blkS, conjTr, Matrix.mul_apply, Fin.sum_univ_four, hσ] <;>
@@ -346,7 +333,7 @@ theorem mem_shortSL_of {k : GL (Fin 4) F} (hk : k ∈ SU σ 4)
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   have hs : σ (m 0 0) * σ (m 1 1) - σ (m 0 1) * σ (m 1 0) = 1 := by
     rw [← map_mul, ← map_mul, ← map_sub, hdet, map_one]
-  rw [antidiag_four] at hiso
+  rw [CGT.PushingUpLit.A78.antidiag_four] at hiso
   have e02 := congrFun (congrFun hiso 0) 2
   have e03 := congrFun (congrFun hiso 0) 3
   have e12 := congrFun (congrFun hiso 1) 2

@@ -25,9 +25,9 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentDisplayed
 public import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescentTags
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -131,7 +131,7 @@ theorem card_isometryGroup_two_ge (hE : Nat.card E = (3 ^ 2) ^ 2) (hW : finrank 
   obtain ⟨-, -, eSL, -⟩ := CatalogueBUnitaryTwo.exists_unitary_two_special_linear_isomorphism
     sigma h hsym hnd hsigma hne hW
   have hSU : Nat.card (specialIsometry h) = 720 := by
-    rw [Nat.card_congr eSL.toEquiv, CatFactsSp4.card_SL2, hfix]
+    rw [Nat.card_congr eSL.toEquiv, card_specialLinearGroup_two, hfix]
     norm_num
   have : Fintype E := Fintype.ofFinite E
   have hE81 : Fintype.card E = 81 := by

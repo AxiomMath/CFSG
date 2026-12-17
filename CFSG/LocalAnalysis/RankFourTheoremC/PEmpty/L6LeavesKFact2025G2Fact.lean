@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact2025G2Abs
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact2025G2Tor
 public import CFSG.RankThree.PartOne.S11c.G2Plane
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public section
 
@@ -38,27 +40,11 @@ theorem sixteen_dvd_ordG2 {q : ℕ} (hq : Odd q) : 16 ∣ ordG2 q := by
   rw [mul_assoc]
   exact this.mul_left _
 
-theorem three_dvd_mul_sq_sub_one {q : ℕ} (hq : 1 ≤ q) : 3 ∣ q * (q ^ 2 - 1) := by
-  obtain ⟨n, rfl⟩ : ∃ n, q = n + 1 := ⟨q - 1, by omega⟩
-  have h1 : (n + 1) ^ 2 - 1 = n * (n + 2) := by
-    rw [Nat.sub_eq_iff_eq_add (Nat.one_le_pow _ _ (by omega))]
-    ring
-  rw [h1]
-  have h3 : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
-  rcases h3 with h0 | h0 | h0
-  · exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero h0) _) _
-  · exact Dvd.dvd.mul_left (Dvd.dvd.mul_left (Nat.dvd_of_mod_eq_zero (by omega)) _) _
-  · exact Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero (by omega)) _
-
 end Arith
 
 section Center
 
 variable {K : Type} [Field K]
-
-theorem sq_eq_one_of_mem_center {A : SL2 K} (hA : A ∈ Subgroup.center (SL2 K)) : A * A = 1 := by
-  obtain ⟨u, hu, rfl⟩ := exists_eq_HSL_of_mem_center hA
-  rw [HSL_mul_HSL', hu, HSL_one']
 
 end Center
 
@@ -82,12 +68,6 @@ theorem finite_adjointGroup_G2 (hF : 2 ≤ Nat.card F) : Finite ↥(adjointGroup
     omega
   have h3 : 0 < Nat.card F ^ 6 := by positivity
   positivity
-
-theorem isElementaryAbelian_of_isElemAbelian {G : Type*} [Group G] {E : Subgroup G}
-    (hE : IsElemAbelian 2 E) : CFSG.IsElementaryAbelian 2 ↥E :=
-  { toIsMulCommutative := hE.1
-    exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun x =>
-      Subtype.ext (by simpa using hE.2 x x.2) }
 
 theorem sixteen_dvd_card_g2 (hodd : Odd (Nat.card F)) :
     16 ∣ Nat.card ↥(adjointGroup .G2 F) := by
@@ -150,7 +130,7 @@ theorem two_le_pRank_of_dvd_card_sl2 (hodd : Odd (Nat.card F)) {p : ℕ} (hp : p
       rw [MonoidHom.mem_ker, g2Mul_apply, map_zpow, hk', map_inv, mul_inv_cancel]
     obtain ⟨-, hinv⟩ := ker_g2Mul_central h _ hker
     have hA₁c : A₁ ∈ Subgroup.center (SL2 F) := by simpa using Subgroup.inv_mem _ hinv
-    have hsq := sq_eq_one_of_mem_center hA₁c
+    have hsq := LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.sq_eq_one_of_mem_center hA₁c
     have : orderOf A₁ ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hsq)
     rw [hA₁] at this
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp this)
@@ -161,11 +141,11 @@ theorem two_le_pRank_three_g2 (hodd : Odd (Nat.card F)) :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥(adjointGroup .G2 F)) := by
   refine two_le_pRank_of_dvd_card_sl2 hodd Nat.prime_three (by norm_num) ?_
   rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two]
-  exact three_dvd_mul_sq_sub_one Nat.card_pos
+  exact three_dvd_mul_sq_sub_one' Nat.card_pos
 
 theorem twoRankLeThree_g2 (hodd : Odd (Nat.card F)) : TwoRankLeThree ↥(adjointGroup .G2 F) := by
   intro E hE
-  have hEel : CFSG.IsElementaryAbelian 2 E := isElementaryAbelian_of_isElemAbelian hE
+  have hEel : CFSG.IsElementaryAbelian 2 E := LargeExtraspecial.S12Insp5.isElementaryAbelian_of_isElemAbelian hE
   let eR : E ≃* E.map (adjointGroup .G2 F).subtype :=
     E.equivMapOfInjective (adjointGroup .G2 F).subtype (adjointGroup .G2 F).subtype_injective
   have : Finite (E.map (adjointGroup .G2 F).subtype) := Finite.of_equiv E eR.toEquiv
@@ -179,7 +159,7 @@ theorem noCentralInvolution_g2 (hodd : Odd (Nat.card F)) {p : ℕ} (hp : p.Prime
     (hzp : orderOf z = p) : NoCentralInvolution z := by
   intro t ht2 hcomm
   have : Fact p.Prime := ⟨hp⟩
-  have hF2 := ringChar_ne_two_of_odd_card hodd
+  have hF2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   have ht1 : (t : ModGL .G2 F) ≠ 1 := by
     intro h1
     have : t = 1 := Subtype.ext h1
@@ -211,8 +191,8 @@ theorem noCentralInvolution_g2 (hodd : Odd (Nat.card F)) {p : ℕ} (hp : p.Prime
   have hpow : g2Mul h F (A ^ p, B ^ p) = 1 := by
     rw [← Prod.pow_mk, map_pow, hAB, hz₀p1]
   obtain ⟨hAc, hBc⟩ := ker_g2Mul_central h _ (MonoidHom.mem_ker.mpr hpow)
-  have hA2 := sq_eq_one_of_mem_center hAc
-  have hB2 := sq_eq_one_of_mem_center hBc
+  have hA2 := LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.sq_eq_one_of_mem_center hAc
+  have hB2 := LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.sq_eq_one_of_mem_center hBc
   have hA₂ : (A ^ (p + 1)) ^ p = 1 := by
     rw [← pow_mul, Nat.mul_comm (p + 1) p, pow_mul, show p + 1 = 2 * (m + 1) by omega, pow_mul,
       pow_two, hA2, one_pow]
@@ -240,8 +220,8 @@ theorem noCentralInvolution_g2 (hodd : Odd (Nat.card F)) {p : ℕ} (hp : p.Prime
 theorem selfCentralizingEight_g2 (hodd : Odd (Nat.card F)) :
     SelfCentralizingEight ↥(adjointGroup .G2 F) := by
   intro E hE h8 g hg
-  have hEel : CFSG.IsElementaryAbelian 2 E := isElementaryAbelian_of_isElemAbelian hE
-  have hF2 := ringChar_ne_two_of_odd_card hodd
+  have hEel : CFSG.IsElementaryAbelian 2 E := LargeExtraspecial.S12Insp5.isElementaryAbelian_of_isElemAbelian hE
+  have hF2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   let eR : E ≃* E.map (adjointGroup .G2 F).subtype :=
     E.equivMapOfInjective (adjointGroup .G2 F).subtype (adjointGroup .G2 F).subtype_injective
   have : Finite (E.map (adjointGroup .G2 F).subtype) := Finite.of_equiv E eR.toEquiv

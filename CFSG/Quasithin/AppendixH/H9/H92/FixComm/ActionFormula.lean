@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H9.H92.RadHom
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,9 +11,6 @@ open scoped Matrix
 namespace CFSG.ASVolI.ChH
 
 open CFSG.Quasithin CFSG.Open
-
-private theorem add_self_pi_zmod2 {n : ℕ} (a : Fin n → ZMod 2) : a + a = 0 :=
-  funext fun i => CharTwo.add_self_eq_zero (a i)
 
 theorem radMat_val_mul_self {n : ℕ} {D : Submodule (ZMod 2) (Fin n → ZMod 2)}
     {B : GL (Fin n) (ZMod 2)} (hB : B ∈ RadMat n D) :
@@ -60,10 +59,10 @@ theorem pairActN_mul_inv_pairVec_of_mem_radMat {n : ℕ} {D : Submodule (ZMod 2)
   · calc (a + ((B : Matrix (Fin n) (Fin n) (ZMod 2)) - 1) *ᵥ a) + a
         = (a + a) + ((B : Matrix (Fin n) (Fin n) (ZMod 2)) - 1) *ᵥ a := by abel
       _ = ((B : Matrix (Fin n) (Fin n) (ZMod 2)) - 1) *ᵥ a := by
-            rw [add_self_pi_zmod2, zero_add]
+            rw [inv_add_self_fin, zero_add]
   · calc (b + ((B : Matrix (Fin n) (Fin n) (ZMod 2)) - 1)ᵀ *ᵥ b) + b
         = (b + b) + ((B : Matrix (Fin n) (Fin n) (ZMod 2)) - 1)ᵀ *ᵥ b := by abel
       _ = ((B : Matrix (Fin n) (Fin n) (ZMod 2)) - 1)ᵀ *ᵥ b := by
-            rw [add_self_pi_zmod2, zero_add]
+            rw [inv_add_self_fin, zero_add]
 
 end CFSG.ASVolI.ChH

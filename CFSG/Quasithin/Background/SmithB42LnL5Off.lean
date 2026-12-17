@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42LnL5W5
 public import CFSG.Quasithin.Background.SmithB42LnL5Ident
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -42,7 +46,7 @@ theorem tvR_mul_self (w : Fin 5 → ZMod 2) (hw4 : w 4 = 0) :
     (1 + vecMulVec w (Pi.single 4 1)) * (1 + vecMulVec w (Pi.single 4 1)) = (1 : 𝕄) := by
   have hd : (Pi.single 4 1 : Fin 5 → ZMod 2) ⬝ᵥ w = 0 := by
     rw [dotProduct_comm, dotProduct_single, mul_one, hw4]
-  rw [tv_mul_tv, hd, zero_smul, add_zero, add_assoc, add_self_mat, add_zero]
+  rw [tv_mul_tv, hd, zero_smul, add_zero, add_assoc, mat5_add_self, add_zero]
 
 theorem card_R4 : Nat.card R4 = 16 := by
   refine le_antisymm card_R4_le ?_
@@ -85,8 +89,8 @@ theorem card_crdE_zero :
 
 theorem card_fixW_R4 : 64 ≤ Nat.card (FixW R4) := by
   classical
-  rw [← card_crdE_zero, ← card_subtype_eq]
-  refine card_subtype_mono fun x hx u hu => ?_
+  rw [← card_crdE_zero, ← natCard_subtype_eq]
+  refine OddStandard.SmallF3.Omega.sec12J_card_subtype_le fun x hx u hu => ?_
   rw [eq_of_mem_R4 hu]
   exact fix_R4_upMat _ _ _ _ hx
 
@@ -145,7 +149,7 @@ theorem card_mul_fixW_le' {Y : Subgroup G5} (hc : ∀ a ∈ Y, ∀ b ∈ Y, a * 
       (2 ^ 10 ≤ Nat.card Y * Nat.card (FixW Y) → Y ≠ ⊥ →
         ∃ h : G5, Y = R4.map (MulAut.conj h).toMonoidHom) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨h, hh⟩ := exists_conj_le_Ugrp (CFSG.QuasithinUnique.B42A57.isPGroup_two_of_sq Y h2)
+  obtain ⟨h, hh⟩ := exists_conj_le_Ugrp (isPGroup_two_of_forall_sq Y h2)
   set Y' : Subgroup G5 := Y.map (MulAut.conj h).toMonoidHom with hY'
   have hcard : Nat.card Y' = Nat.card Y :=
     Subgroup.card_map_of_injective (f := (MulAut.conj h).toMonoidHom) (MulAut.conj h).injective

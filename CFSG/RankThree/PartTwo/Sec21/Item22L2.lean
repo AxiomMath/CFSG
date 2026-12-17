@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -76,18 +77,6 @@ theorem orderOf_sl2OrderThree : orderOf (sl2OrderThree : SpecialLinearGroup (Fin
     fin_cases i <;> fin_cases j <;> simp <;> linear_combination h2
   · have := congrArg (fun g : SpecialLinearGroup (Fin 2) F => (g : Matrix (Fin 2) (Fin 2) F) 0 0) h
     simp [coe_sl2OrderThree] at this
-
-theorem eq_one_of_mem_center_sl2 {x : SpecialLinearGroup (Fin 2) F}
-    (hx : x ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F)) : x = 1 := by
-  obtain ⟨r, hr, hrx⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hx
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have hr1 : r = 1 := by
-    have hr2 : r ^ 2 = 1 := by simpa using hr
-    have h : (r - 1) ^ 2 = 0 := by linear_combination hr2 + (1 - r) * h2
-    exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h)
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  rw [← hrx, hr1, Matrix.SpecialLinearGroup.coe_one]
-  simp
 
 theorem exists_inv_conj_sl2 {x : SpecialLinearGroup (Fin 2) F} (hx : orderOf x = 3) :
     ∃ j : SpecialLinearGroup (Fin 2) F, j * j = 1 ∧ j * x = x⁻¹ * j := by

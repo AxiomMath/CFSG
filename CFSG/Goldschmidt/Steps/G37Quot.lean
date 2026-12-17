@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.Goldschmidt.Steps.G37CoreX
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -31,30 +32,6 @@ theorem isComponentOf_map' (f : G →* G') {K X : Subgroup G} (hK : IsComponentO
       CFSG.Walter.IsQuasisimple.exists_mul_ne_mul hK.2.2⟩
     have h3 := CFSG.LocalCores.isQuasisimple_map hq f hKf
     exact ⟨CFSG.LocalCores.isQuasisimple_nontrivial h3, Group.isPerfect_def.mp h3.1, h3.2.1⟩
-
-theorem nonempty_centerQuotientEquiv {P Q : Type*} [Group P] [Group Q] (hP : Group.IsPerfect P)
-    (f : P →* Q) (hf : Function.Surjective f) (hker : f.ker ≤ Subgroup.center P) :
-    Nonempty (P ⧸ Subgroup.center P ≃* Q ⧸ Subgroup.center Q) := by
-  have hc : Subgroup.center P = ((QuotientGroup.mk' (Subgroup.center Q)).comp f).ker := by
-    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk']
-    exact (CFSG.LocalCores.comap_center_eq_of_perfect hP f hf hker).symm
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hc).trans
-    (QuotientGroup.quotientKerEquivOfSurjective _ ((QuotientGroup.mk'_surjective _).comp hf))⟩
-
-theorem commutatorElement_mul_left_of_commute {x y z : G} (h : z * y = y * z) :
-    ⁅x * z, y⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev,
-    show x * z * y = x * y * z by rw [mul_assoc, h, ← mul_assoc]]
-  group
-
-theorem commutatorElement_mul_right_of_commute {x y z : G} (h : z * x = x * z) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ := by
-  have h' : z * x⁻¹ = x⁻¹ * z := by
-    rw [mul_inv_eq_iff_eq_mul, mul_assoc, h, ← mul_assoc, inv_mul_cancel, one_mul]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * (y * z) * x⁻¹ * (y * z)⁻¹ = x * y * (z * x⁻¹) * z⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * z) * z⁻¹ * y⁻¹ := by rw [h']
-    _ = x * y * x⁻¹ * y⁻¹ := by group
 
 end Images
 
@@ -102,17 +79,9 @@ theorem barOf_sup {B₁ B₂ : Subgroup G} (h₁ : B₁ ≤ H) (h₂ : B₂ ≤ 
   rw [barOf, Subgroup.subgroupOf_sup h₁ h₂, Subgroup.map_sup]
   rfl
 
-theorem subgroupOf_commutator {B₁ B₂ : Subgroup G} (h₁ : B₁ ≤ H) (h₂ : B₂ ≤ H) :
-    ⁅B₁, B₂⁆.subgroupOf H = ⁅B₁.subgroupOf H, B₂.subgroupOf H⁆ := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le h₁,
-    Subgroup.map_subgroupOf_eq_of_le h₂,
-    Subgroup.map_subgroupOf_eq_of_le ((Subgroup.commutator_mono h₁ h₂).trans
-      (commutator_self_le H))]
-
 theorem barOf_commutator {B₁ B₂ : Subgroup G} (h₁ : B₁ ≤ H) (h₂ : B₂ ≤ H) :
     barOf H ⁅B₁, B₂⁆ = ⁅barOf H B₁, barOf H B₂⁆ := by
-  rw [barOf, subgroupOf_commutator h₁ h₂, Subgroup.map_commutator]
+  rw [barOf, commutator_subgroupOf_insp h₁ h₂, Subgroup.map_commutator]
   rfl
 
 theorem barOf_zpowers {x : G} (hx : x ∈ H) :
@@ -145,7 +114,7 @@ theorem commutator_le_oddCoreOf_of_mk_mem_centralizer {L : Subgroup G} (hLH : L 
       Subgroup.centralizer (barOf H L : Set (H ⧸ goldschmidtOddCore H))) :
     ⁅Subgroup.zpowers x, L⁆ ≤ oddCoreOf H := by
   have hxH : Subgroup.zpowers x ≤ H := Subgroup.zpowers_le.mpr hx
-  rw [← barOf_eq_bot_iff ((Subgroup.commutator_mono hxH hLH).trans (commutator_self_le H)),
+  rw [← barOf_eq_bot_iff ((Subgroup.commutator_mono hxH hLH).trans (sd_commutator_self_le H)),
     barOf_commutator hxH hLH, barOf_zpowers hx]
   apply Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
   rw [Subgroup.zpowers_le]

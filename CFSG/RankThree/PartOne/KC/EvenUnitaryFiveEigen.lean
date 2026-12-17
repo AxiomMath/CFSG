@@ -97,7 +97,7 @@ theorem toLinU_pow_eq_smul {x : primeFormUnitary h (idGram K 5)} {c : Kˣ}
     Matrix (Fin 5) (Fin 5) K) = _
   rw [hc, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
   ext v i
-  simp [Matrix.toLin'_apply, Matrix.mulVec_diagonal]
+  simp [Matrix.toLin'_apply', Matrix.mulVec_diagonal]
 
 theorem aeval_toLinU_eq_zero {x : primeFormUnitary h (idGram K 5)} {c : Kˣ}
     (hc : ((x ^ 5 : primeFormUnitary h (idGram K 5)) : GL (Fin 5) K) =

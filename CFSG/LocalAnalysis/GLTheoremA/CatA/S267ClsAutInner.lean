@@ -282,7 +282,7 @@ theorem inf_centMod_eq_inf_centralizer (hSn : S.Normal) (hcore : GLAPPrimeCore p
   ext x
   refine ⟨fun ⟨hxB, hx⟩ => ⟨hxB, Subgroup.mem_centralizer_iff.2 fun s hs =>
     (comm_of_mem_centMod hSn hcore hx hs).symm⟩, fun ⟨hxB, hx⟩ => ⟨hxB, ?_⟩⟩
-  exact centMod_iff.1 (centMod_of_mem_centralizer hx)
+  exact centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hx)
 
 end CentMod
 

@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.U20K
 public import CFSG.Certificates.Kernel.MonsterB.GaussInvSound
 public import CFSG.Certificates.Kernel.Co1BMulSound
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -13,8 +15,6 @@ open CFSG.Monster.B.TwoA.Unitary
 
 theorem andB_true {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all [andB]
-
-theorem pw2_eq (w : Nat) : pw2 w = 2 ^ w := Nat.one_shiftLeft w
 
 theorem getL_eq (x : Nat) : ∀ (L : List Nat) (i : Nat), getL x L i = L[i]?.getD x
   | [], _ => rfl
@@ -36,14 +36,9 @@ theorem actGoR_eq (B : Array ℕ) (c : ℕ) : ∀ n, actGoR B c n =
     · simp
     · simp [Nat.xor_comm]
 
-theorem getD_getElem? (B : Array ℕ) (j : ℕ) : B[j]?.getD 0 = B[j]! := by
-  by_cases h : j < B.size
-  · simp [h]
-  · simp [h]
-
 theorem actR_eq (B : Array ℕ) (c : ℕ) : actR B c = CFSG.Sporadic.SmallF2.Native.vecMulN 20 B c := by
   rw [actR, actGoR_eq, CFSG.Sporadic.SmallF2.Native.vecMulN,
-    foldl_range_xor (fun j => B[j]!) (fun j => B[j]?.getD 0) c.testBit 20 fun j _ => getD_getElem? B j]
+    foldl_range_xor (fun j => B[j]!) (fun j => B[j]?.getD 0) c.testBit 20 fun j _ => getD_eq_get! B j]
 
 theorem rowsMul_eq {A : Array ℕ} (hA : A.size = 20) (B : Array ℕ) :
     rowsMul A B = CFSG.Sporadic.SmallF2.Native.mulRows 20 A B := by

@@ -80,17 +80,6 @@ theorem leviIsogeny_surjective (J : Finset (Fin (Tag.rank .E6))) :
   obtain ⟨x, hx, rfl⟩ := hy
   exact ⟨⟨x, hx⟩, rfl⟩
 
-theorem ker_e6Isogeny_eq_center :
-    (e6Isogeny K).ker = center (e6Data_valid.minGroup K) := by
-  refine le_antisymm (CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple
-    (CFSG.LieType.CurtisTits.isQuasisimple_e6 K) (e6Isogeny_ne_one K)) fun z hz => ?_
-  rw [MonoidHom.mem_ker]
-  have hzc : e6Isogeny K z ∈ center (adjointGroup .E6 K) := mem_center_iff.2 fun a => by
-    obtain ⟨g, rfl⟩ := e6Isogeny_surjective K a
-    rw [← map_mul, ← map_mul, (mem_center_iff.1 hz g)]
-  rw [center_adjointGroup_eq_bot, mem_bot] at hzc
-  exact hzc
-
 @[expose] noncomputable def centerQuotientIsogenyEquiv :
     e6Data_valid.minGroup K ⧸ center (e6Data_valid.minGroup K) ≃* adjointGroup .E6 K :=
   (QuotientGroup.quotientMulEquivOfEq ker_e6Isogeny_eq_center.symm).trans
@@ -146,7 +135,7 @@ theorem exists_levi_adjDatumE6_baseChangeGL (ι : k →+* K)
       ((y : adjointGroup .E6 K) : ModGL .E6 K) = baseChangeGL ι (x : ModGL .E6 k) := by
   rw [levi_adjDatumE6_eq, mem_subgroupOf] at hx
   have h := F4Pilot.map_rootSpan_baseChangeGL_le ι (amalgamRoots J) ⟨_, hx, rfl⟩
-  refine ⟨⟨⟨_, rootSpan_le_adjointGroup_E6 _ h⟩, ?_⟩, rfl⟩
+  refine ⟨⟨⟨_, RankThree.Lattice.e6RootSpan_le_adjointGroup _ h⟩, ?_⟩, rfl⟩
   rw [levi_adjDatumE6_eq, mem_subgroupOf]
   exact h
 
@@ -172,7 +161,7 @@ theorem exists_ne_one_mem_levi_adjDatumE6 (i : Fin (Tag.rank .E6)) :
       (isRoot_single .E6 i))
   refine ⟨u, ?_, fun h => hu1 (Subtype.ext h)⟩
   rw [CFSG.LieType.CurtisTits.levi_singleton]
-  exact mem_sup_left u.2
+  exact Subgroup.mem_sup_left u.2
 
 end Generators
 

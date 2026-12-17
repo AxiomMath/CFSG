@@ -55,7 +55,7 @@ theorem ggRootNoCentral_e6
       (isPGroup_two_range_of_charTwo (e6Data_valid.xHom (GaloisField 2 f) β)) ?_
     rw [CFSG.ClassicalInvolution.ModelFacts.map_e6Isogeny_rootGroup (k := GaloisField 2 f) hβ']
     exact hadj
-  have h := ggRootNoCentralAt_top_map_mulEquiv (MulAut.conj u) hX
+  have h := SpecialLinearNC.noCentral_top_map_mulEquiv (MulAut.conj u) hX
   rw [ggRootSub, Subgroup.map_id]
   exact h
 

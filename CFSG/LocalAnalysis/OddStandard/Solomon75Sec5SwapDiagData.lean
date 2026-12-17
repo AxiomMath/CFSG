@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapA
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Basic_3
 
 public section
 
@@ -29,22 +33,11 @@ section Aux
 
 variable {X : Type} [Group X]
 
-private theorem mem_oddCoreOf_iff_subtype {C : Subgroup X} (x : ↥C) :
-    (x : X) ∈ oddCoreOf C ↔ x ∈ pPrimeCore 2 ↥C :=
-  ⟨fun h => (mem_oddCoreOf_iff.1 h).2, fun h => mem_oddCoreOf_iff.2 ⟨x.2, h⟩⟩
-
 end Aux
 
 section Core
 
 variable {C : Type} [Group C] [Finite C]
-
-private theorem mul_self_eq_one_of_mem_center_of_card_two {K : Type} [Group K]
-    (hc : Nat.card (center K) = 2) {v : K} (hv : v ∈ center K) : v * v = 1 := by
-  have h1 : orderOf (⟨v, hv⟩ : center K) ∣ Nat.card (center K) := orderOf_dvd_natCard _
-  rw [hc] at h1
-  have h2 : (⟨v, hv⟩ : center K) ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.1 h1
-  simpa [pow_two] using congrArg Subtype.val h2
 
 private theorem diagLift_core {B : Subgroup C} (hB : IsPComponent 2 B) {t : C} (ht : t * t = 1)
     (hne : B.map (MulAut.conj t).toMonoidHom ≠ B) :
@@ -126,8 +119,8 @@ private theorem diagLift_core {B : Subgroup C} (hB : IsPComponent 2 B) {t : C} (
         have hvK' : (v : C ⧸ pPrimeCore 2 C) ∈ (B.map π).map (MulAut.conj g).toMonoidHom := by
           have e : (v : C ⧸ pPrimeCore 2 C) = (g * v * g⁻¹)⁻¹ := eq_inv_of_mul_eq_one_left h1
           rw [e]
-          exact inv_mem (conj_mem_map_conj v.2)
-        exact Subtype.ext (commute_of_ne hKc hK'c (fun h => hne' h.symm) k.2 hvK').eq
+          exact inv_mem (conj_mem_map v.2)
+        exact Subtype.ext (RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hKc hK'c (fun h => hne' h.symm) k.2 hvK').eq
       · intro hv
         obtain ⟨c, hc, hcv⟩ := Subgroup.mem_map.1 v.2
         have hcomm : ∀ b ∈ B, ⁅b, c⁆ ∈ pPrimeCore 2 C := by
@@ -228,7 +221,7 @@ theorem exists_diagLift {C M : Subgroup X} (hM : IsPCompIn 2 C M) {t : X} (htC :
     have := Subgroup.mem_centralizer_singleton_iff.1 (hΔ₀C hx)
     exact Subgroup.mem_centralizer_singleton_iff.2 (congrArg Subtype.val this)
   have hcenmap : (centralizer ({tc} : Set ↥C)).map C.subtype = C ⊓ centralizer ({t} : Set X) := by
-    rw [centralizer_singleton_subgroup htC, Subgroup.subgroupOf_map_subtype, inf_comm]
+    rw [StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf htC, Subgroup.subgroupOf_map_subtype, inf_comm]
   have hΔpc : IsPCompIn 2 (C ⊓ centralizer ({t} : Set X)) (Δ₀.map C.subtype) := by
     refine ⟨le_inf hΔC hΔt, ?_⟩
     have h1 := (isPComponent_subgroupOf_map_iff 2 C.subtype C.subtype_injective hΔ₀C).2 hΔ₀pc
@@ -245,8 +238,8 @@ theorem exists_diagLift {C M : Subgroup X} (hM : IsPCompIn 2 C M) {t : X} (htC :
     exact ⟨(b : X), hb, (hoC _).2 hbd⟩
   · intro n hcov hcen
     have hcov' : IsDoubleCoverOfAlt (↥(M.subgroupOf C) ⧸ pPrimeCore 2 ↥(M.subgroupOf C)) n := by
-      obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe hMC)
-      exact isDoubleCoverOfAlt_congr' f.symm hcov
+      obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe hMC)
+      exact TwoThin.isDoubleCoverOfAlt_of_mulEquiv f.symm hcov
     have hcen' : ∀ c ∈ M.subgroupOf C, (∀ b ∈ M.subgroupOf C, ⁅b, c⁆ ∈ pPrimeCore 2 ↥C) →
         tc * c * tc⁻¹ * c⁻¹ ∈ pPrimeCore 2 ↥C := by
       intro c hc hcomm
@@ -257,27 +250,17 @@ theorem exists_diagLift {C M : Subgroup X} (hM : IsPCompIn 2 C M) {t : X} (htC :
         exact M.mul_mem (M.mul_mem (M.mul_mem hm hc) (M.inv_mem hm)) (M.inv_mem hc)
       exact inf_oddCoreOf_le hMC ⟨h2, h1⟩
     obtain ⟨e⟩ := hq hcov' hcen'
-    obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv
+    obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr
       (Δ₀.equivMapOfInjective C.subtype C.subtype_injective)
     exact ⟨f.symm.trans e⟩
 
-omit [Finite X] in
-private theorem commutator_eq_self_of_isPCompIn {H K : Subgroup X} (h : IsPCompIn 2 H K) :
-    ⁅K, K⁆ = K := by
-  have hp : Group.IsPerfect (K.subgroupOf H) :=
-    CFSG.ComponentClassification.CatalogueBAlternating.pComponent_perfect h.2
-  have hp' : Group.IsPerfect K := by
-    have e := Subgroup.subgroupOfEquivOfLe h.1
-    exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  exact Subgroup.isPerfect_iff.mp hp'
-
-private theorem primeResidual_eq_top_of_isPCompIn {H K : Subgroup X} (h : IsPCompIn 2 H K) :
+public theorem primeResidual_eq_top_of_isPCompIn {H K : Subgroup X} (h : IsPCompIn 2 H K) :
     primeResidual 2 ↥K = ⊤ :=
   ((isTwoGenQuasi_subgroupOf_iff h.1).1 (isPComponent_two_iff.1 h.2).2).1
 
 variable {n : ℕ} {z : X} {Z : Subgroup X} {S : Sylow 2 ↥(normalizer (Z : Set X))} {s : X}
 
-private theorem cen_fixed_of_comp (h : Sec5Data X n z Z S) (hZs : Z ≤ centralizer ({s} : Set X))
+public theorem cen_fixed_of_comp (h : Sec5Data X n z Z S) (hZs : Z ≤ centralizer ({s} : Set X))
     (hsC : s ∈ centralizer ({z} : Set X)) {M : Subgroup X}
     (hM : Sec5Comp X n (centralizer ({z} : Set X)) M) :
     ∀ c ∈ M, (∀ m ∈ M, ⁅m, c⁆ ∈ oddCoreOf M) →
@@ -287,13 +270,13 @@ private theorem cen_fixed_of_comp (h : Sec5Data X n z Z S) (hZs : Z ≤ centrali
   obtain ⟨⟨u₀, hu₀⟩, hMn⟩ := id hM
   obtain ⟨u, huZ, hu⟩ := h.pair.exists_witness_mem hu₀ hMn
   have hcz : c ∈ zStar M := ⟨hcM, Subgroup.le_normalizer hcM,
-    mem_normalizer_pPrimeCoreOf_of_mem hcM, fun k hk => hc k hk⟩
+    Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hcM, fun k hk => hc k hk⟩
   have hc' : c ∈ pPrimeCoreOf 2 M ⊔ Subgroup.zpowers u := hu.zStar_le_sup_zpowers hMn hcz
   have hnorm : Subgroup.zpowers u ≤ normalizer (pPrimeCoreOf 2 M : Set X) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_pPrimeCoreOf_of_mem hu.2.1
+    exact Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hu.2.1
   obtain ⟨o, ho, w, hw, rfl⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing (pPrimeCoreOf 2 M) (Subgroup.zpowers u)
+    (mem_sup_of_normalizing (pPrimeCoreOf 2 M) (Subgroup.zpowers u)
       hnorm c).1 hc'
   have hwC : w ∈ centralizer ({s} : Set X) :=
     (Subgroup.zpowers_le.2 (hZs huZ)) hw
@@ -323,7 +306,7 @@ theorem exists_swapDiag (hF : Solomon75Frac53) (h : Sec5Data X n z Z S) (hs : Is
   have hsC : s ∈ centralizer ({z} : Set X) := Subgroup.mem_centralizer_singleton_iff.2 hzs.symm
   obtain ⟨Δ, hΔle, hΔpc, hcov, -, hq⟩ := exists_diagLift hMc.isPCompIn hsC hs.sq hMs
   have hcen := cen_fixed_of_comp h hZs hsC hMc
-  exact ⟨M, Δ, hMc, hzs, hMs, hΔle, hΔpc, commutator_eq_self_of_isPCompIn hΔpc,
+  exact ⟨M, Δ, hMc, hzs, hMs, hΔle, hΔpc, C3.Layer1.Bk.perfect_of_isPCompIn hΔpc,
     primeResidual_eq_top_of_isPCompIn hΔpc, hq hMc.2 hcen, hcov, hcen⟩
 
 private theorem five_le_of_isDoubleCoverOfAlt {K : Type} [Group K]
@@ -357,9 +340,9 @@ private theorem exists_double_transposition (hn : 4 ≤ n) :
       _ = swap a b * (swap a b * swap c d) * swap c d := by rw [hc]
       _ = (swap a b * swap a b) * (swap c d * swap c d) := by simp only [mul_assoc]
       _ = 1 := by rw [Equiv.swap_mul_self, Equiv.swap_mul_self, mul_one]
-  · have h := fixCount_add_support (swap a b * swap c d)
-    rw [hdisj.card_support_mul, Equiv.Perm.card_support_swap hab,
-      Equiv.Perm.card_support_swap hcd] at h
+  · have h := KC.Sol5Q.fix_add_supp (swap a b * swap c d)
+    rw [hdisj.card_supportFinset_mul, Equiv.Perm.card_supportFinset_swap hab,
+      Equiv.Perm.card_supportFinset_swap hcd] at h
     omega
 
 omit [Finite X] in
@@ -399,7 +382,7 @@ theorem mem_normalizer_of_map_normalizes_pCompIn {C M : Subgroup X} (hM : IsPCom
   have hB'c : IsPComponent 2 ((M.map (MulAut.conj y).toMonoidHom).subgroupOf C) := by
     have := LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2 (MulAut.conj yc) hM.2
     rwa [map_conj_subgroupOf hyC M] at this
-  apply mem_normalizer_of_map_conj_eq
+  apply Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq
   have himg : ((M.map (MulAut.conj y).toMonoidHom).subgroupOf C).map
         (QuotientGroup.mk' (pPrimeCore 2 ↥C)) =
       (M.subgroupOf C).map (QuotientGroup.mk' (pPrimeCore 2 ↥C)) := by
@@ -481,7 +464,7 @@ private theorem normalizes_of_diag_mod {C M : Subgroup X} (hM : IsPCompIn 2 C M)
       _ = π ⟨a, haC⟩ * π b * (π ⟨a, haC⟩)⁻¹ := by rw [← hc]; group
   have hnorm : y ∈ normalizer (M : Set X) := by
     refine mem_normalizer_of_map_normalizes_pCompIn hM hyC ?_
-    refine mem_normalizer_of_conj_le fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.1 hx
     have hbM : (b : X) ∈ M := hb
     refine ⟨⟨a, haC⟩ * b * ⟨a, haC⟩⁻¹, ?_, ?_⟩
@@ -552,7 +535,7 @@ theorem exists_type22_involution {M Δ : Subgroup X} (hD : SwapDiag X n z s M Δ
   have hΔn : Δ ≤ normalizer (oddCoreOf C : Set X) := hΔC.trans (le_normalizer_oddCoreOf C)
   have hy₀C : (m₀ : X) * (s * (m₀ : X) * s⁻¹) ∈ C := C.mul_mem haC huC
   obtain ⟨o, ho, d, hdΔ, hod⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing (oddCoreOf C) Δ hΔn
+    (mem_sup_of_normalizing (oddCoreOf C) Δ hΔn
       ((m₀ : X) * (s * (m₀ : X) * s⁻¹))).1 (by rwa [sup_comm] at hy₀)
   have hd' : d = o⁻¹ * ((m₀ : X) * (s * (m₀ : X) * s⁻¹)) := by rw [← hod]; group
   have hdd : d * d ∈ oddCoreOf C := by

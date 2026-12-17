@@ -6,6 +6,7 @@ public import CFSG.Sporadic.Schreier.J4SOddCore
 public import CFSG.Sporadic.FischerOddCore.AlmostSimple
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.Sporadic.FischerOddCore.Basic
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public noncomputable section
 
@@ -416,18 +417,6 @@ theorem oddCore_centralizer_eq_bot_of_pointwise {X : Type*} [Group X] [Finite X]
   rw [map_pow, map_one]
   exact congrArg Subtype.val hk
 
-theorem centralizer_generalizedFitting_eq_bot' {X : Type*} [Group X] [Finite X]
-    (hF : IsSimpleGroup (CFSG.generalizedFitting X))
-    (hnab : ∃ a b : CFSG.generalizedFitting X, a * b ≠ b * a) :
-    Subgroup.centralizer (CFSG.generalizedFitting X : Set X) = ⊥ := by
-  refine FischerOddCore.centralizer_generalizedFitting_eq_bot_of_center ?_
-  rcases hF.eq_bot_or_eq_top_of_normal (Subgroup.center (CFSG.generalizedFitting X)) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have hb : b ∈ Subgroup.center (CFSG.generalizedFitting X) := h ▸ Subgroup.mem_top b
-    exact hab ((Subgroup.mem_center_iff.1 hb a))
-
 theorem oddCore_centralizer_of_conj {X Q : Type*} [Group X] [Finite X] [Group Q]
     (hF : IsSimpleGroup (CFSG.generalizedFitting X))
     (hnab : ∃ a b : CFSG.generalizedFitting X, a * b ≠ b * a)
@@ -440,7 +429,7 @@ theorem oddCore_centralizer_of_conj {X Q : Type*} [Group X] [Finite X] [Group Q]
     (CFSG.LocalCores.generalized_fitting_characteristic (G := X)).2
   have hθ : (ψ.trans (MulAut.conj c)) t = s := by
     rw [MulEquiv.trans_apply, MulAut.conj_apply, hcs]
-  refine oddCore_centralizer_eq_bot_of_pointwise (centralizer_generalizedFitting_eq_bot' hF hnab)
+  refine oddCore_centralizer_eq_bot_of_pointwise (ComponentClassification.CatalogueU.centralizer_generalizedFitting_eq_bot_of_simple hF hnab)
     (ψ.trans (MulAut.conj c)) M hM t (fun m hm => by rw [hθ]; exact hMc m hm s hs) ?_
   rw [hθ]
   exact hQ

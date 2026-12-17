@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bAut
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bOdd
 public import CFSG.Quasithin.SteinbergBSLinearThreeRoot
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Tactic.NormNum.Result
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -22,7 +27,7 @@ variable (F) in
   mul_mem' := by
     rintro _ _ ⟨t, rfl⟩ ⟨s, rfl⟩
     exact ⟨t + s, by rw [uElt_mul]; congr 1 <;> ring⟩
-  one_mem' := ⟨0, uElt_zero_eq_one.symm⟩
+  one_mem' := ⟨0, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one.symm⟩
   inv_mem' := by
     rintro _ ⟨t, rfl⟩
     exact ⟨t, by rw [uElt_inv]; congr 1; ring⟩
@@ -33,7 +38,7 @@ variable (F) in
   mul_mem' := by
     rintro _ _ ⟨t, rfl⟩ ⟨s, rfl⟩
     exact ⟨t + s, by rw [uElt_mul]; congr 1 <;> ring⟩
-  one_mem' := ⟨0, uElt_zero_eq_one.symm⟩
+  one_mem' := ⟨0, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one.symm⟩
   inv_mem' := by
     rintro _ ⟨t, rfl⟩
     exact ⟨t, by rw [uElt_inv]; congr 1; ring⟩
@@ -87,7 +92,7 @@ theorem rootLong_inf_rootShort : rootLong F ⊓ rootShort F = ⊥ := by
   rw [eq_bot_iff]
   rintro _ ⟨⟨t, rfl⟩, ⟨s, hs⟩⟩
   obtain ⟨-, h1, h2, -⟩ := uElt_inj hs
-  rw [mem_bot, h2, uElt_zero_eq_one]
+  rw [mem_bot, h2, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
 
 theorem card_rootLong [Finite F] : Nat.card (rootLong F) = Nat.card F := by
   refine (Nat.card_congr (Equiv.ofBijective (fun t : F => (⟨uElt 0 0 t 0, t, rfl⟩ : rootLong F))
@@ -270,22 +275,6 @@ theorem minorAut_uElt (a b c d : F) :
       uElt d (c + a * b + a ^ 2 * d) (b ^ 2 + a * b * d + c * d) (a ^ 2) :=
   antiSp_ext (by rw [glMat_minorAut, glMat_uElt, minorMap_uMat, glMat_uElt])
 
-theorem minorAut_sq_pow_uElt (r : ℕ) (a b c d : F) :
-    ((minorAut F ^ 2) ^ r) (uElt a b c d) =
-      uElt (a ^ 2 ^ r) (b ^ 2 ^ r) (c ^ 2 ^ r) (d ^ 2 ^ r) :=
-  antiSp_ext (by rw [glMat_minorAut_sq_pow, glMat_uElt, uMat_map_pow, glMat_uElt])
-
-theorem minorAut_odd_pow_uElt (r : ℕ) (a b c d : F) :
-    (minorAut F ^ (2 * r + 1)) (uElt a b c d) =
-      uElt (d ^ 2 ^ r) (c ^ 2 ^ r + a ^ 2 ^ r * b ^ 2 ^ r + (a ^ 2 ^ r) ^ 2 * d ^ 2 ^ r)
-        ((b ^ 2 ^ r) ^ 2 + a ^ 2 ^ r * b ^ 2 ^ r * d ^ 2 ^ r + c ^ 2 ^ r * d ^ 2 ^ r)
-        ((a ^ 2 ^ r) ^ 2) := by
-  rw [pow_succ', pow_mul, MulAut.mul_apply, minorAut_sq_pow_uElt, minorAut_uElt]
-
-omit [CharP F 2] [Finite F] in
-theorem zero_pow_two_pow (r : ℕ) : (0 : F) ^ 2 ^ r = 0 :=
-  zero_pow (pow_ne_zero r two_ne_zero)
-
 end Minor
 
 section Actions
@@ -294,12 +283,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_normal)
 open CFSG.ABGLocalTools (IsSylowOf)
 
 variable {F : Type} [Field F] [CharP F 2] [Finite F]
-
-theorem minorAut_mem_antiUnipotent {x : antiSp F} (hx : x ∈ antiUnipotent F) :
-    minorAut F x ∈ antiUnipotent F := by
-  obtain ⟨a, b, c, d, rfl⟩ := hx
-  rw [minorAut_uElt]
-  exact uElt_mem_antiUnipotent _ _ _ _
 
 omit [CharP F 2] [Finite F] in
 theorem map_eq_of_map_le {G : Type*} [Group G] [Finite G] {X Y : Subgroup G} {e : MulAut G}
@@ -317,13 +300,13 @@ theorem map_minorAut_pow_antiUnipotent (j : ℕ) :
     rintro _ ⟨x, hx, rfl⟩
     show (minorAut F ^ (j + 1)) x ∈ _
     rw [pow_succ', MulAut.mul_apply]
-    exact minorAut_mem_antiUnipotent (ih ⟨x, hx, rfl⟩)
+    exact LocalAnalysis.SymplecticFourOuterSquare.minorAut_mem_antiUnipotent (ih ⟨x, hx, rfl⟩)
 
 theorem mem_normalizer_of_conj_mul_pow {h : antiSp F} {j : ℕ}
     (hU : (antiUnipotent F).map (MulAut.conj h * minorAut F ^ j).toMonoidHom = antiUnipotent F) :
     h ∈ normalizer ((antiUnipotent F : Subgroup (antiSp F)) : Set (antiSp F)) := by
-  apply mem_normalizer_of_map_conj_eq
-  rwa [CFSG.QuasithinUnique.Setup.Family.map_toMonoidHom_mul,
+  apply mem_normalizer_of_map_conj_eq'
+  rwa [map_mulAut_mul,
     map_minorAut_pow_antiUnipotent] at hU
 
 omit [Finite F] in
@@ -418,22 +401,22 @@ theorem swap_of_odd {h : antiSp F} {j : ℕ} (hj : Odd j)
     map_eq_of_map_le ?_ (by rw [hA1, hA2]), map_eq_of_map_le ?_ (by rw [hA1, hA2])⟩
   · rintro _ ⟨_, ⟨t, rfl⟩, rfl⟩
     show (MulAut.conj h * minorAut F ^ (2 * r + 1)) (uElt 0 0 t 0) ∈ rootShort F
-    rw [happly, minorAut_odd_pow_uElt]
+    rw [happly, LocalAnalysis.EvenBN.TwoF4.Sp4.eta_uElt]
     refine conj_mem_rootShort hh ⟨t ^ 2 ^ r, ?_⟩
     simp
   · rintro _ ⟨_, ⟨t, rfl⟩, rfl⟩
     show (MulAut.conj h * minorAut F ^ (2 * r + 1)) (uElt 0 t 0 0) ∈ rootLong F
-    rw [happly, minorAut_odd_pow_uElt]
+    rw [happly, LocalAnalysis.EvenBN.TwoF4.Sp4.eta_uElt]
     refine conj_mem_rootLong hh ⟨(t ^ 2 ^ r) ^ 2, ?_⟩
     simp
   · rintro _ ⟨_, ⟨b, c, d, rfl⟩, rfl⟩
     show (MulAut.conj h * minorAut F ^ (2 * r + 1)) (uElt 0 b c d) ∈ radA2 F
-    rw [happly, minorAut_odd_pow_uElt]
+    rw [happly, LocalAnalysis.EvenBN.TwoF4.Sp4.eta_uElt]
     refine conj_mem_radA2 hh ⟨d ^ 2 ^ r, c ^ 2 ^ r, (b ^ 2 ^ r) ^ 2 + c ^ 2 ^ r * d ^ 2 ^ r, ?_⟩
     simp
   · rintro _ ⟨_, ⟨a, b, c, rfl⟩, rfl⟩
     show (MulAut.conj h * minorAut F ^ (2 * r + 1)) (uElt a b c 0) ∈ radA1 F
-    rw [happly, minorAut_odd_pow_uElt]
+    rw [happly, LocalAnalysis.EvenBN.TwoF4.Sp4.eta_uElt]
     refine conj_mem_radA1 hh ⟨c ^ 2 ^ r + a ^ 2 ^ r * b ^ 2 ^ r, (b ^ 2 ^ r) ^ 2,
       (a ^ 2 ^ r) ^ 2, ?_⟩
     simp
@@ -466,7 +449,7 @@ theorem exists_eq_conj_of_trivial_mod_center_sp {f : ℕ} (hf : 1 ≤ f) (hF : N
     have hcoord : ∀ a d : F, a * M 1 1 = M 0 0 * a ^ 2 ^ r ∧ d * M 2 2 = M 1 1 * d ^ 2 ^ r := by
       intro a d
       have hx : (minorAut F ^ (2 * r)) (uElt a 0 0 d) = uElt (a ^ 2 ^ r) 0 0 (d ^ 2 ^ r) := by
-        rw [pow_mul, minorAut_sq_pow_uElt, zero_pow_two_pow]
+        rw [pow_mul, LocalAnalysis.SymplecticFourRankThompson.minorAut_sq_pow_uElt, zero_pow_two_pow]
       obtain ⟨a', b', c', d', he⟩ :=
         (mem_normalizer_iff.1 hg _).1 (uElt_mem_antiUnipotent (a ^ 2 ^ r) 0 0 (d ^ 2 ^ r))
       have he' : (MulAut.conj g * minorAut F ^ (2 * r)) (uElt a 0 0 d) = uElt a' b' c' d' := by
@@ -485,7 +468,7 @@ theorem exists_eq_conj_of_trivial_mod_center_sp {f : ℕ} (hf : 1 ≤ f) (hF : N
       exact mul_left_cancel₀ d0 h3
     obtain ⟨Fr, hFr, hord, -⟩ := exists_frobenius_data hf hF
     have hFr1 : Fr ^ r = 1 := RingEquiv.ext fun t => by
-      rw [frobenius_pow_apply hFr, hpow]
+      rw [excTw_pow_sq_apply hFr, hpow]
       rfl
     have hr0 : r = 0 := by
       have h1 := orderOf_dvd_of_pow_eq_one hFr1
@@ -517,7 +500,7 @@ theorem exists_eq_conj_of_trivial_mod_center_sp {f : ℕ} (hf : 1 ≤ f) (hF : N
     subst hr
     exfalso
     have hx : (minorAut F ^ (2 * r + 1)) (uElt 1 0 0 0) = uElt 0 0 0 1 := by
-      rw [minorAut_odd_pow_uElt]
+      rw [LocalAnalysis.EvenBN.TwoF4.Sp4.eta_uElt]
       simp
     obtain ⟨a', b', c', d', he⟩ :=
       (mem_normalizer_iff.1 hg _).1 (uElt_mem_antiUnipotent (0 : F) 0 0 1)
@@ -531,7 +514,7 @@ theorem exists_eq_conj_of_trivial_mod_center_sp {f : ℕ} (hf : 1 ≤ f) (hF : N
 theorem le_normalizer_inf_inner' {P : Type*} [Group P] {S X : Subgroup (MulAut P)}
     (hSX : S ≤ normalizer (X : Set (MulAut P))) :
     S ≤ normalizer ((X ⊓ inner P : Subgroup (MulAut P)) : Set (MulAut P)) :=
-  le_normalizer_of_forall_conj_mem fun s hs y hy =>
+  LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun s hs y hy =>
     mem_inf.2 ⟨(mem_normalizer_iff.1 (hSX hs) y).1 (mem_inf.1 hy).1,
       (inner_normal _).conj_mem y (mem_inf.1 hy).2 s⟩
 
@@ -602,7 +585,7 @@ theorem symplectic_standard_confinement {f : ℕ} (hf : 1 ≤ f) (hF : Nat.card 
     show MulAut.conj (e u * u⁻¹) ∈ E ⊓ inner (antiSp F)
     have hcomm : MulAut.conj (e u * u⁻¹) =
         e * (MulAut.conj u * e⁻¹ * (MulAut.conj u)⁻¹) := by
-      rw [map_mul, map_inv, ← aut_mul_conj_mul_inv]
+      rw [map_mul, map_inv, ← Fischer.mul_conj_mul_inv]
       group
     have huR : MulAut.conj u ∈ R := by
       have h3 : MulAut.conj u ∈ R ⊓ inner (antiSp F) := by

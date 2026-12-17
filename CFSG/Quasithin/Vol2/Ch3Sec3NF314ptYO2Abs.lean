@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3NF314ptYO2Psl
 public import CFSG.Quasithin.Vol2.Ch3Sec3NF314ptYO2Split
 public import CFSG.Quasithin.Vol2.Ch3Sec3L2qCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -37,7 +39,7 @@ theorem yo2_comm_of_two_sub {A A' Rb : Subgroup Q}
       have h5 : (r : Q) = a' * ((π₁ (Subgroup.inclusion hRb' r) : ↥A) : Q) := h2
       have h6 : (r : Q) = a * ((π₂ (Subgroup.inclusion hRb r) : ↥A') : Q) := h1
       rw [← h6, h5, h3]
-    obtain ⟨e1, -⟩ := BenC.eq_of_mul_eq hi (π₁ (Subgroup.inclusion hRb' r)).2 ha ha'
+    obtain ⟨e1, -⟩ := eq_of_mul_eq_mul hi (π₁ (Subgroup.inclusion hRb' r)).2 ha ha'
       (π₂ (Subgroup.inclusion hRb r)).2 h4
     have h6 : (r : Q) = a * ((π₂ (Subgroup.inclusion hRb r) : ↥A') : Q) := h1
     rw [← e1] at h6
@@ -85,33 +87,6 @@ theorem yo2_comm_of_two_sub {A A' Rb : Subgroup Q}
     _ = s * r := by
         rw [show r = ar * br from e1, show s = as * bs from e2]
 
-theorem yo2_small_unique {W : Subgroup Q} (hW : Nat.card W ≤ 2) {u v : Q} (hu : u ∈ W)
-    (hv : v ∈ W) (hu1 : u ≠ 1) (hv1 : v ≠ 1) : u = v := by
-  by_contra huv
-  have hsub : ({1, u, v} : Set Q) ⊆ (W : Set Q) := by
-    intro g hg
-    rcases hg with rfl | rfl | rfl
-    · exact W.one_mem
-    · exact hu
-    · exact hv
-  have h3 : ({1, u, v} : Set Q).ncard = 3 :=
-    Set.ncard_eq_three.mpr ⟨1, u, v, fun h => hu1 h.symm, fun h => hv1 h.symm, huv, rfl⟩
-  have h4 : ({1, u, v} : Set Q).ncard ≤ (W : Set Q).ncard :=
-    Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h5 : (W : Set Q).ncard = Nat.card W := (Nat.card_coe_set_eq (W : Set Q)).symm
-  omega
-
-theorem yo2_small_sq {W : Subgroup Q} (hW : Nat.card W ≤ 2) {u : Q} (hu : u ∈ W) :
-    u * u = 1 := by
-  have h1 : orderOf u ∣ Nat.card W := Subgroup.orderOf_dvd_natCard W hu
-  have h2 : 0 < Nat.card W := Nat.card_pos
-  have h3 : orderOf u ∣ 2 := by
-    interval_cases hc : Nat.card W
-    · exact h1.trans (by norm_num)
-    · exact h1
-  have := orderOf_dvd_iff_pow_eq_one.mp h3
-  simpa [pow_two] using this
-
 theorem yo2_comm_of_small {A A' Rb : Subgroup Q} (hc : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a)
     (hRA : Rb ≤ A ⊔ A') {x : Q} (hxA : x ∈ A) (hx3 : x ^ 3 = 1)
     (hxR : ∀ r ∈ Rb, x * r * x⁻¹ ∈ Rb) (hW : Nat.card ↥(Rb ⊓ A) ≤ 2) :
@@ -139,13 +114,13 @@ theorem yo2_comm_of_small {A A' Rb : Subgroup Q} (hc : ∀ a ∈ A, ∀ b ∈ A'
   have hw1 : w = 1 := by
     by_contra hw1
     have hxw : x * w * x⁻¹ = w := by
-      refine yo2_small_unique hW hxwW hwW ?_ hw1
+      refine eq_of_card_le_two hW hxwW hwW ?_ hw1
       intro h
       apply hw1
       have : w = x⁻¹ * (x * w * x⁻¹) * x := by group
       rw [this, h]
       group
-    have hww := yo2_small_sq hW hwW
+    have hww := sq_eq_one_of_natCard_le_two hW hwW
     have e1 : x * a * x⁻¹ = w * a := by rw [hw]; group
     have e2 : x * (x * a * x⁻¹) * x⁻¹ = a := by
       rw [e1]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.B433Alt.Sound
 public import Certificates.Data.Kernel.B433Alt.Lab
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -12,30 +14,12 @@ open CFSG.YGroups CFSG.KC.B4A CFSG.KC.Y333 CFSG.Certificates.CosetEnumeration
 @[expose] noncomputable def genSub (RW : ℕ → ℕ) (G nG : ℕ) : Subgroup (YGroup 4 3 2) :=
   Subgroup.closure (Set.range fun k : Fin nG => wVal (yGen 4 3 2) (RW (fld G (20 * k) (ones 20))))
 
-theorem labS_sN (v : ℕ) (k : ℕ → ℕ) : sN v k = k v := by cases v <;> rfl
-
-theorem labS_andB {a b : Bool} : B4A.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem labS_brec (a b : ℕ) (c : Bool) :
-    Bool.rec (motive := fun _ => ℕ) a b c = if c = true then b else a := by
-  cases c <;> rfl
-
-theorem labS_land_two_pow (a n : ℕ) : a &&& 2 ^ n = if a.testBit n then 2 ^ n else 0 := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  rw [Nat.testBit_and, Nat.testBit_two_pow]
-  by_cases hj : n = j
-  · subst hj
-    by_cases h : a.testBit n <;> simp [h, Nat.testBit_two_pow_self]
-  · by_cases h : a.testBit n <;> simp [h, hj, Nat.testBit_two_pow_of_ne hj]
-
 theorem labS_genW {RD RW : ℕ → ℕ} {j G nG k : ℕ}
     (h : 0 < genW RD RW (fun _ => 0) (fun _ => 0) j 0 G nG k) :
     k < nG ∧ isStab (dKind (RD (fld G (20 * k) (ones 20)))) = true ∧
       genW RD RW (fun _ => 0) (fun _ => 0) j 0 G nG k - 1 = RW (fld G (20 * k) (ones 20)) := by
   unfold genW at h ⊢
-  simp only [labS_sN] at h ⊢
+  simp only [B4A.sN_eq] at h ⊢
   cases h1 : Nat.blt k nG
   · simp only [h1] at h
     exact absurd h (lt_irrefl 0)
@@ -46,7 +30,7 @@ theorem labS_genW {RD RW : ℕ → ℕ} {j G nG k : ℕ}
         (Nat.beq (dN2 (RD (fld G (Nat.mul 20 k) (ones 20)))) j)
     · rw [h3] at h
       exact absurd h (lt_irrefl 0)
-    · rw [labS_andB] at h3
+    · rw [stL_andB_eq_true] at h3
       exact ⟨Nat.blt_eq.mp h1, h3.1, rfl⟩
 
 @[expose] def LabOrbInv (O : Set (Fin 31671)) (S : ℕ) : Prop :=
@@ -73,7 +57,7 @@ theorem labS_step {O : Set (Fin 31671)} {S o q : ℕ} (hS : LabOrbInv O S) (hS0 
     LabOrbInv O ((S ||| 2 ^ (o + 32)) + 1) := by
   rcases hS with h0 | ⟨V, hVO, hc, hbits⟩
   · omega
-  rw [labS_land_two_pow] at hq hno
+  rw [land_two_pow] at hq hno
   have hqb : S.testBit (q + 32) = true := by
     by_contra h
     simp [h] at hq
@@ -154,9 +138,9 @@ theorem labS_orbRun {ρ : YGroup 4 3 2 →* Equiv.Perm (Fin 31671)} {LP RD RW : 
   | succ n ih =>
     intro Rs S h
     rw [labS_orbRun_succ]
-    simp only [labS_sN, labS_brec]
+    simp only [B4A.sN_eq, nrec_eq]
     split_ifs with hc
-    · obtain ⟨h1, h2, h3, h4, h5, h6⟩ := by simpa only [labS_andB] using hc
+    · obtain ⟨h1, h2, h3, h4, h5, h6⟩ := by simpa only [stL_andB_eq_true] using hc
       have hS0 : 0 < S := Nat.blt_eq.mp h1
       have hgw := Nat.blt_eq.mp h2
       have ho : (Rs &&& 32767) < 31671 := Nat.blt_eq.mp h3

@@ -7,41 +7,15 @@ public import Mathlib.GroupTheory.IndexNormal
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.GH74.Uniqueness.SU.K.R4.Q64
 
 open Subgroup
-
-theorem eq_two_pow_mul_three_pow (n : ℕ) (hn : n ≠ 0)
-    (h : ∀ p : ℕ, p.Prime → p ∣ n → p = 2 ∨ p = 3) :
-    n = 2 ^ n.factorization 2 * 3 ^ n.factorization 3 := by
-  have h32 : (Nat.factorization 3) 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  have h23 : (Nat.factorization 2) 3 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  apply Nat.eq_of_factorization_eq hn (by positivity)
-  intro p
-  by_cases hp : p.Prime
-  · by_cases h2 : p = 2
-    · subst h2
-      simp [Nat.factorization_mul, Nat.factorization_pow, Nat.prime_two.factorization, h32]
-    · by_cases h3 : p = 3
-      · subst h3
-        simp [Nat.factorization_mul, Nat.factorization_pow, Nat.prime_three.factorization, h23]
-      · have hnd : ¬ p ∣ n := fun hd => by
-          rcases h p hp hd with rfl | rfl
-          · exact h2 rfl
-          · exact h3 rfl
-        have h0 : n.factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd hnd
-        rw [h0]
-        have h2' : (Nat.factorization 2) p = 0 :=
-          Nat.factorization_eq_zero_of_not_dvd
-            (fun hd => h2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hd))
-        have h3' : (Nat.factorization 3) p = 0 :=
-          Nat.factorization_eq_zero_of_not_dvd
-            (fun hd => h3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hd))
-        simp [Nat.factorization_mul, Nat.factorization_pow, h2', h3']
-  · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
 
 theorem card_eq_of_odd_bound {G : Type*} [Group G] [Finite G]
     (hodd : ∀ P : Subgroup G, ¬ 2 ∣ Nat.card P → Nat.card P ∣ 9)
@@ -65,7 +39,7 @@ theorem card_eq_of_odd_bound {G : Type*} [Group G] [Finite G]
       have : p ∣ 3 ^ 2 := by simpa using h9
       exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp (hp.dvd_of_dvd_pow this)
   have hn : Nat.card G ≠ 0 := Nat.card_pos.ne'
-  have h := eq_two_pow_mul_three_pow _ hn hprime
+  have h := s1611e3_eq_two_pow_mul_three_pow _ hn hprime
   rw [Sylow.card_eq_multiplicity T, Sylow.card_eq_multiplicity P]
   exact h
 
@@ -310,7 +284,7 @@ theorem card_sup_zpowers {G : Type*} [Group G] [Finite G] (P : Subgroup G) (x : 
       have hle : zpowers x ⊔ P = P :=
         (Subgroup.eq_of_le_of_card_ge (le_sup_right : P ≤ zpowers x ⊔ P)
           (by rw [hk, mul_one])).symm
-      exact hxn (hle ▸ mem_sup_left (mem_zpowers x))
+      exact hxn (hle ▸ Subgroup.mem_sup_left (mem_zpowers x))
     have hk0 : k ≠ 0 := by
       rintro rfl
       have : Nat.card ↥(zpowers x ⊔ P) = 0 := by rw [hk, mul_zero]
@@ -409,9 +383,9 @@ theorem exists_E_structure [Finite G] (A P₃ : Subgroup G) [A.Normal]
   set E : Subgroup G := zpowers x ⊔ P₃ with hE
   set E₀ : Subgroup G := zpowers x ⊔ zpowers y with hE₀
   set K : Subgroup G := centralizer (A : Set G) ⊓ E with hK
-  have hxE : x ∈ E := mem_sup_left (mem_zpowers x)
-  have hxE₀ : x ∈ E₀ := mem_sup_left (mem_zpowers x)
-  have hyE₀ : y ∈ E₀ := mem_sup_right (mem_zpowers y)
+  have hxE : x ∈ E := Subgroup.mem_sup_left (mem_zpowers x)
+  have hxE₀ : x ∈ E₀ := Subgroup.mem_sup_left (mem_zpowers x)
+  have hyE₀ : y ∈ E₀ := Subgroup.mem_sup_right (mem_zpowers y)
   have hE₀E : E₀ ≤ E := sup_le_sup_left (zpowers_le.mpr hyP) _
   have hEcard : Nat.card E = 2 * Nat.card P₃ := card_sup_zpowers P₃ x hx2 hxP hxn
   let : Fintype {a : ↥A // a ≠ 1} := Fintype.ofFinite _
@@ -487,7 +461,7 @@ theorem exists_E_structure [Finite G] (A P₃ : Subgroup G) [A.Normal]
         exact ⟨hker ▸ h4, E.mul_mem (E.inv_mem (hE₀E he₀)) he⟩
       have h3 : e = e₀ * (e₀⁻¹ * e) := by group
       rw [h3]
-      exact Subgroup.mul_mem _ (mem_sup_left he₀) (mem_sup_right h2)
+      exact Subgroup.mul_mem _ (Subgroup.mem_sup_left he₀) (Subgroup.mem_sup_right h2)
     · exact sup_le hE₀E inf_le_right
   have hE₀card : Nat.card E₀ = 6 := by
     rw [Nat.card_congr (Equiv.ofBijective ρ hbij), Nat.card_perm, card_nonidentity_four A hA]
@@ -603,7 +577,7 @@ theorem exists_E_structure [Finite G] (A P₃ : Subgroup G) [A.Normal]
           have hzS : zpowers c = zpowers y ⊔ zpowers c :=
             Subgroup.eq_of_le_of_card_ge (le_sup_right) (by rw [h3S, Nat.card_zpowers, hcord])
           have hyKm : y ∈ K := by
-            rw [hKz, hzS]; exact mem_sup_left (mem_zpowers y)
+            rw [hKz, hzS]; exact Subgroup.mem_sup_left (mem_zpowers y)
           obtain ⟨a, ha⟩ := hA1
           have := (mem_ker_actNI A y).mp (hker ▸ hyKm.1) a a.2
           exact hyA a a.2 (fun h => ha (Subtype.ext h)) this
@@ -656,7 +630,7 @@ theorem exists_E_structure [Finite G] (A P₃ : Subgroup G) [A.Normal]
   · right
     obtain ⟨e1⟩ := hE₀S3
     obtain ⟨e2⟩ := nonempty_mulEquiv_zmod_three K h3
-    obtain ⟨e3⟩ := nonempty_mulEquiv_prod_of_commute E₀ K hcomm hK₀
+    obtain ⟨e3⟩ := nonempty_mulEquiv_sup_prod E₀ K hcomm hK₀
     exact ⟨(MulEquiv.subgroupCongr hEK).trans (e3.trans (MulEquiv.prodCongr e1 e2))⟩
 
 theorem card_fixed_ge_four {G : Type*} [Group G] [Finite G] (U : Subgroup G)

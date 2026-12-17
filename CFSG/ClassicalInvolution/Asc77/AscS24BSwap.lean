@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscS24BMu
 public import CFSG.ClassicalInvolution.AschTight.Hall196Syl
 public import CFSG.ClassicalInvolution.Asc77.AscS24BNorm
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -52,24 +54,12 @@ theorem piM_surjective (W : Subgroup G) : Function.Surjective (piM Ω W) := by
   refine ⟨⟨m₁, hm₁⟩, Subtype.ext ?_⟩
   change Thompson.piG W m₁ = Thompson.piG W (m₁ * o)
   rw [Thompson.piG_mul (Thompson.MGrp_le_normalizer Ω W hm₁)
-    (Thompson.OCW_le_normalizer W ho), Thompson.piG_of_mem_sup (Subgroup.mem_sup_right ho),
+    (AschTight.Sec7.OCW_le_normalizer W ho), Thompson.piG_of_mem_sup (Subgroup.mem_sup_right ho),
     mul_one]
 
 open Equiv in
 theorem perm4_conj_swap : ∀ g : Perm (Fin 4), ∀ σ ∈ S4.swaps4, g * σ * g⁻¹ ∈ S4.swaps4 := by
   decide +kernel
-
-omit [Finite G] in
-theorem eq_one_of_pow_three {Q : Type*} [Group Q] {H : Subgroup Q} (hH : IsPGroup 2 H) {y : Q}
-    (hy : y ∈ H) (h3 : y ^ 3 = 1) : y = 1 := by
-  obtain ⟨k, hk⟩ := hH ⟨y, hy⟩
-  have hk' : y ^ (2 ^ k) = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h1 : orderOf y ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have h2 : orderOf y ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have hcop : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2)
 
 namespace Ctx8
 
@@ -158,7 +148,7 @@ theorem exists_swap : ∃ x ∈ (S : Subgroup G) ⊓ MGrp Ω W, conjSub x K = K'
       apply C.D.φ.injective
       rw [map_pow, map_mul, h3, map_one]
     apply h1
-    rw [← map_mul, eq_one_of_pow_three PB.isPGroup hy hy3, map_one]
+    rw [← map_mul, RankThree.S4Free.eq_one_of_pow_three PB.isPGroup hy hy3, map_one]
   obtain ⟨x, hxS, hx⟩ := (hmemPB h).mp hhP
   have hxN : (x : G) ∈ Subgroup.normalizer (W : Set G) := Thompson.MGrp_le_normalizer Ω W x.2
   refine ⟨x, ⟨hxS, x.2⟩, ?_⟩

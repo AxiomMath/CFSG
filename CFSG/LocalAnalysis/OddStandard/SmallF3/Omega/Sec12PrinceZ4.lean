@@ -20,29 +20,20 @@ private lemma pow_val_add {M : Type*} [Monoid M] {y : M} (hy : y ^ 4 = 1) (p q :
     y ^ (p + q).val = y ^ p.val * y ^ q.val := by
   rw [ZMod.val_add, pow_mod_four hy, pow_add]
 
-private lemma isEvenVec_zero : IsEvenVec (0 : Fin 5 → ZMod 2) := by
-  simp [IsEvenVec]
-
-private lemma isEvenVec_add {v w : Fin 5 → ZMod 2} (hv : IsEvenVec v) (hw : IsEvenVec w) :
-    IsEvenVec (v + w) := by
-  unfold IsEvenVec at *
-  simp_rw [Pi.add_apply]
-  rw [Finset.sum_add_distrib, hv, hw, add_zero]
-
 private lemma isEvenVec_nsmul (v : Fin 5 → ZMod 2) (n : ℕ) (hv : IsEvenVec v) :
     IsEvenVec (n • v) := by
   induction n with
-  | zero => simpa using isEvenVec_zero
-  | succ n ih => rw [succ_nsmul]; exact isEvenVec_add ih hv
+  | zero => simpa using kl_even_zero
+  | succ n ih => rw [succ_nsmul]; exact kl_even_add ih hv
 
 private lemma isEvenVec_sum {ι : Type*} (s : Finset ι) (u : ι → Fin 5 → ZMod 2)
     (h : ∀ i ∈ s, IsEvenVec (u i)) : IsEvenVec (Finset.sum s u) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using isEvenVec_zero
+  | empty => simpa using kl_even_zero
   | insert a s ha ih =>
       rw [Finset.sum_insert ha]
-      exact isEvenVec_add (h a (Finset.mem_insert_self a s))
+      exact kl_even_add (h a (Finset.mem_insert_self a s))
         (ih (fun i hi => h i (Finset.mem_insert_of_mem hi)))
 
 private def pw (i : Fin 4) : Fin 5 → ZMod 2 :=
@@ -89,7 +80,7 @@ theorem prince_z4_of_sq {G : Type} [Group G] [Finite G] (V : Subgroup G)
     (hadd₀ : ∀ v w, IsEvenVec v → IsEvenVec w → φ₀ (v + w) = φ₀ v * φ₀ w)
     (hinj₀ : ∀ v w, IsEvenVec v → IsEvenVec w → φ₀ v = φ₀ w → v = w)
     (hsq : ∀ v, IsEvenVec v → φ v * φ v = φ₀ v) : IsZ4Pow4 V := by
-  have h0even : IsEvenVec (0 : Fin 5 → ZMod 2) := isEvenVec_zero
+  have h0even : IsEvenVec (0 : Fin 5 → ZMod 2) := kl_even_zero
   have hφ₀0 : φ₀ 0 = 1 := by
     have h := hadd₀ 0 0 h0even h0even
     rw [add_zero] at h

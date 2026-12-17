@@ -214,36 +214,12 @@ theorem ne_top (h : NineSettingGen G M p Q H E k) : H ≠ ⊤ :=
 theorem relPPrimeCore_le (h : NineSettingGen G M p Q H E k) : relPPrimeCore p H ≤ M :=
   h.toCore.relPPrimeCore_le
 
-private theorem exists_conj_le_of_isSylowOf {p : ℕ} [Fact p.Prime] {P K U : Subgroup G}
-    (hP : CFSG.ABGLocalTools.IsSylowOf p P K) (hU : IsPGroup p U) (hUK : U ≤ K) :
-    ∃ x ∈ K, U.map (MulAut.conj x).toMonoidHom ≤ P := by
-  classical
-  obtain ⟨S, hSP⟩ := hP
-  obtain ⟨S', hS'⟩ := (hU.comap_subtype (K := K)).exists_le_sylow
-  obtain ⟨m, hm⟩ := MulAction.exists_smul_eq K S S'
-  refine ⟨((m⁻¹ : K) : G), (m⁻¹).2, ?_⟩
-  rintro _ ⟨t, ht, rfl⟩
-  have h1 : (⟨t, hUK ht⟩ : K) ∈ (S' : Subgroup K) := hS' (Subgroup.mem_subgroupOf.mpr ht)
-  rw [← hm, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at h1
-  obtain ⟨y, hy, hyt⟩ := h1
-  have hyt' : (m : G) * (y : G) * (m : G)⁻¹ = t := by
-    have := congrArg Subtype.val hyt
-    simpa [MulAut.smul_def, MulAut.conj_apply] using this
-  have hyP : (y : G) ∈ P := by
-    rw [← hSP]
-    exact ⟨y, hy, rfl⟩
-  have : (MulAut.conj ((m⁻¹ : K) : G)).toMonoidHom t = (y : G) := by
-    rw [← hyt']
-    simp [mul_assoc]
-  rw [this]
-  exact hyP
-
 theorem isSylowOf_of_isSylowOf_inf (h : NineSettingGen G M p Q H E k) (hp : p ∈ sigmaM G M)
     {P : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf p P (H ⊓ M)) :
     CFSG.ABGLocalTools.IsSylowOf p P H ∧ P ∈ QSet M p := by
   classical
   have : Fact p.Prime := ⟨h.prime⟩
-  obtain ⟨x, hx, hQx⟩ := exists_conj_le_of_isSylowOf hP (QSet.isPGroup_of_mem h.mem_Q)
+  obtain ⟨x, hx, hQx⟩ := RankThree.PartTwo.Sec15.Proof158Inner.exists_conj_le_of_isSylowOf hP (QSet.isPGroup_of_mem h.mem_Q)
     (le_inf h.Q_le_H h.Q_le_M)
   have hPQ : P ∈ QSet M p :=
     QSet.of_le (QSet.map_conj h.mem_Q hx.2) hQx (hP.le.trans inf_le_right) hP.isPGroup

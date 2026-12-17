@@ -22,8 +22,8 @@ theorem Ctx.eq_of_le_sup_Z (hc : Ctx M Q Z B) {N : Subgroup G} (hNQ : N ≤ Q)
   have hBZ : ¬ B ≤ Z := by
     intro hle
     obtain ⟨g, hg⟩ := hc.conj
-    exact hc.ne (Subgroup.eq_of_le_of_card_ge hle (by rw [hg, card_conjSubgroup]))
-  obtain ⟨a, haB, haZ⟩ := IsConcreteLE.not_le_iff_exists.mp hBZ
+    exact hc.ne (Subgroup.eq_of_le_of_card_ge hle (by rw [hg, natCard_conjSubgroup]))
+  obtain ⟨a, haB, haZ⟩ := not_le_iff_exists_mem_notMem.mp hBZ
   have haQ : a ∈ Q := hc.le haB
   obtain ⟨c, hcQ, hca⟩ : ∃ c ∈ Q, c * a ≠ a * c := by
     by_contra hcon

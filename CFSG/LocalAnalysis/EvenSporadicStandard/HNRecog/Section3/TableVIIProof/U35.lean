@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableVIIP
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.SuborbitFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.ShapeCongr
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCongr
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,7 +38,7 @@ theorem tableVII_shape_U35 (hS : SuborbitFacts) (h : IsF5Type a z) {c t : G}
     exact congrArg Subtype.val hc
   have hYc : IsNonsplitDoubleCoverOfS5
       ↥(Subgroup.centralizer ({t''} : Set ↥S)) := by
-    obtain ⟨e1⟩ := tableVII_centralizer_mulEquiv φ t''
+    obtain ⟨e1⟩ := centralizer_equiv φ t''
     obtain ⟨e2, -⟩ := tableVII_cent_equiv htc
     have hmid : IsNonsplitDoubleCoverOfS5
         ↥(Subgroup.centralizer ({φ t''} : Set ↥(Gxy a c))) := by

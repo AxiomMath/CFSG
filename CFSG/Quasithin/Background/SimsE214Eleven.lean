@@ -2,7 +2,6 @@ module
 
 public import CFSG.Quasithin.Background.SimsE2Defs
 public import CFSG.Quasithin.Background.E2Pair
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
@@ -17,15 +16,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -45,11 +40,12 @@ public import CFSG.Quasithin.H13.A5Top
 public import CFSG.Quasithin.Vol2.Ch6Defs
 public import CFSG.Quasithin.Vol2.Ch6Vocab
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -62,11 +58,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 namespace E214E
 
 variable {Γ : Type} [Group Γ]
-
-theorem conjSubgroup_eq_conjSub_inv (V : Subgroup Γ) (g : Γ) :
-    conjSubgroup V g = B6.conjSub g⁻¹ V := by
-  ext x
-  rw [mem_conjSubgroup_iff, B6.mem_conjSub, inv_inv]
 
 variable [Finite Γ]
 
@@ -117,7 +108,7 @@ theorem commutator_sup_inf_eq {X T M V : Subgroup Γ} {g : Γ} (hp : E2.Pair X T
         group
       rw [e]
       exact W.mul_mem h1 hw
-    exact fun v hv => B6.mem_normalizer_of_forall_mem (key v hv)
+    exact fun v hv => r5e_mem_normalizer_of_conj (key v hv)
       (fun w hw => by simpa using key v⁻¹ (V.inv_mem hv) w hw)
   have hEW : B6.conjSub g V ≤ Subgroup.normalizer (W : Set Γ) := by
     have key : ∀ u ∈ B6.conjSub g V, ∀ w ∈ W, u * w * u⁻¹ ∈ W := by
@@ -129,7 +120,7 @@ theorem commutator_sup_inf_eq {X T M V : Subgroup Γ} {g : Γ} (hp : E2.Pair X T
       have e : u * w * u⁻¹ = (u * w * u⁻¹ * w⁻¹) * w := by group
       rw [e]
       exact W.mul_mem h1 hw
-    exact fun e he => B6.mem_normalizer_of_forall_mem (key e he)
+    exact fun e he => r5e_mem_normalizer_of_conj (key e he)
       (fun w hw => by simpa using key e⁻¹ ((B6.conjSub g V).inv_mem he) w hw)
   have hXW : X ≤ Subgroup.normalizer (W : Set Γ) := by
     rw [hp.gen]
@@ -154,7 +145,7 @@ theorem commutator_sup_inf_eq {X T M V : Subgroup Γ} {g : Γ} (hp : E2.Pair X T
       have e : u * c * u⁻¹ = (c * u * c⁻¹ * u⁻¹)⁻¹ * c := by group
       rw [e]
       exact C.mul_mem (le_sup_right (a := ⁅V, P⁆) ((V ⊓ B6.conjSub g V).inv_mem h1)) hc
-    exact fun a ha => B6.mem_normalizer_of_forall_mem (key a ha)
+    exact fun a ha => r5e_mem_normalizer_of_conj (key a ha)
       (fun c hc => by simpa using key a⁻¹ ((B6.conjSub g V ⊓ pCoreOf 2 X).inv_mem ha) c hc)
   intro b hb
   have hbW : b ∈ ((W : Subgroup Γ) : Set Γ) := hBW hb

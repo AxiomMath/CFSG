@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522NeEq
 public import CFSG.Quasithin.Vol2.Ch11SecSXK3
 public import CFSG.Quasithin.Vol2.Ch11SecA11Transport
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalL2Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -24,7 +28,7 @@ theorem mem_normalizer_inf_of_mul {Q : Type} [Group Q] [Finite Q] {K S : Subgrou
     (ha : a ∈ K) (hc : ∀ y ∈ K, c * y = y * c)
     (hx : a * c ∈ Subgroup.normalizer (S : Set Q)) :
     a ∈ Subgroup.normalizer ((S ⊓ K : Subgroup Q) : Set Q) := by
-  refine mem_normalizer_of_conj_mem' fun s hs =>
+  refine mem_normalizer_of_forall_conj_mem fun s hs =>
     ⟨?_, K.mul_mem (K.mul_mem ha hs.2) (K.inv_mem ha)⟩
   have h1 := (Subgroup.mem_normalizer_iff.mp hx s).mp hs.1
   have e : a * c * s * (a * c)⁻¹ = a * s * a⁻¹ := by
@@ -105,7 +109,7 @@ theorem isCyclic_card_of_isHall_borelOf {T L₀ D : Subgroup G} {n : ℕ} (hn : 
       exact sup_eq_left.mpr hPS
     rw [hcomap] at hx1
     have hxN : (x : G) ∈ Subgroup.normalizer ((T ⊓ L₀ : Subgroup G) : Set G) :=
-      mem_normalizer_of_mem_normalizer_subgroupOf hTLL hx1
+      OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hTLL hx1
     have hxB : (x : G) ∈ D ⊔ (T ⊓ L₀) := by
       rw [sup_eq_of_isHall_isSylow hD
         (A4.isSylowTwoOf_mono hSyl (le_inf inf_le_right Subgroup.le_normalizer) inf_le_left)]
@@ -186,7 +190,7 @@ theorem inf_le_pCoreOf (tc : TwoComp T H K₁ K₂) (hK₁H : K₁ ≤ H) :
     ⟨⟨⟨x, hxH⟩, Subgroup.mem_subgroupOf.mpr hx.1, rfl⟩,
       ⟨⟨x, hxH⟩, Subgroup.mem_subgroupOf.mpr hx.2, rfl⟩⟩
   rw [tc.inf, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-  rw [Vol2.Ch11.SecS.pCoreOf_two_eq_map]
+  rw [C2A3Orbits.pCoreOf_eq_map_pCore]
   exact ⟨_, h1, rfl⟩
 
 theorem elemAbelian_nine (tc : TwoComp T H K₁ K₂) (hK₁ : K₁ ∈ cComp H)
@@ -226,7 +230,7 @@ theorem elemAbelian_nine (tc : TwoComp T H K₁ K₂) (hK₁ : K₁ ∈ cComp H)
   have hBodd : Odd (Nat.card ↥B) := hB.2.1
   have hBO : B ⊓ pCoreOf 2 H = ⊥ := by
     rw [inf_comm]
-    exact Vol2.Ch11.SecS.inf_eq_bot_of_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) hBodd
+    exact inf_eq_bot_of_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) hBodd
   have hHall : ∀ {Ki : Subgroup G}, Ki ≤ oTwoUpper H →
       oTwoUpper H ≤ Subgroup.normalizer (Ki : Set G) → borelOf Ki T ≤ Y →
       Lin2.IsHallTwoPrimeOf (B ⊓ Ki) (borelOf Ki T) := by
@@ -251,16 +255,16 @@ theorem elemAbelian_nine (tc : TwoComp T H K₁ K₂) (hK₁ : K₁ ∈ cComp H)
   have hL4₂ : LieModel (O2Q K₂) .PSL 2 2 2 := by
     obtain ⟨t, -, hK₂eq⟩ := tc.conj
     let e₀ : ↥K₁ ≃* ↥K₂ := Vol2.Ch11.SecA.mapEquivOfEq (MulAut.conj t) hK₂eq.symm
-    exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    exact LieModel.of_mulEquiv
       (QuotientGroup.congr (CFSG.pCore 2 ↥K₁) (CFSG.pCore 2 ↥K₂) e₀
         (Vol2.Ch11.SecA.pCore_map_mulEquiv' 2 e₀)) hL4
   have hc₁ : Nat.card ↥(B ⊓ K₁) = 3 :=
     (isCyclic_card_of_isHall_borelOf le_rfl hL4
-      (A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK₁) hTH) hHall₁).2.trans
+      (L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK₁) hTH) hHall₁).2.trans
       (by norm_num)
   have hc₂ : Nat.card ↥(B ⊓ K₂) = 3 :=
     (isCyclic_card_of_isHall_borelOf le_rfl hL4₂
-      (A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK₂) hTH) hHall₂).2.trans
+      (L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK₂) hTH) hHall₂).2.trans
       (by norm_num)
   have hBB : (B ⊓ K₂) ⊓ (B ⊓ K₁) = ⊥ := by
     rw [eq_bot_iff, ← hBO]
@@ -279,7 +283,7 @@ theorem elemAbelian_nine (tc : TwoComp T H K₁ K₂) (hK₁ : K₁ ∈ cComp H)
   have hcomm : ∀ x ∈ modO2Image H K₁, ∀ y ∈ modO2Image H K₂, x * y = y * x := tc.comm
   have hKb : modO2Image H (oTwoUpper H) = modO2Image H K₁ ⊔ modO2Image H K₂ := by
     rw [tc.sup]
-    exact modO2Image_sup hK₁H hK₂H
+    exact L32A.R727.modO2Image_sup hK₁H hK₂H
   have hset := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute _ _ hcomm).2
   have hK₁b : modO2Image H K₁ ≤ modO2Image H (oTwoUpper H) :=
     Subgroup.map_mono fun x hx => hK₁K hx

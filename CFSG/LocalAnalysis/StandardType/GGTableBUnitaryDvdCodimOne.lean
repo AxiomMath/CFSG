@@ -202,7 +202,7 @@ theorem exists_unitary_frame_or_noncomm (h : UnitaryFieldData 2 n K)
       group
     have hgU : g ∈ primeFormUnitary h (idGram K d) := by
       refine mem_primeFormUnitary_of_pow_eq_one (c := (s : K)) h hpq hd0 hM ?_ hgp
-      rw [hgeq, Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul]
+      rw [hgeq, Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat]
     have hx : g ∈ LargeEvenGUSet (Fin d) K (2 ^ n) := mem_guSet_of_mem_primeFormUnitary h hgU
     have hxAb : TableB.projConj (unitarySU 2 n K d) ⟨g, gu_subset_normalizer h hx⟩ ∈ Ab := by
       have hnormM : M ∈ Subgroup.normalizer (unitarySU 2 n K d : Set (GL (Fin d) K)) :=

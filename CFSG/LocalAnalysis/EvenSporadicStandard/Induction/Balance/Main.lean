@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Balance.ReduceHe
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Balance.RuAut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi23InputsHered
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RuInputsHered
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27ComponentLayer
 
 public section
 
@@ -33,7 +35,7 @@ theorem ruBalanceHered_of_full_aut (hC : CatalogNoRuFull) (hA : RuAutInner) :
   have : Group.IsPerfect ↥M := hM.1.1
   have hOut : ∀ φ : MulAut (↥M ⧸ center ↥M), ∃ y, φ = MulAut.conj y := by
     obtain ⟨e⟩ := hM.2.2
-    exact fun φ => mulAut_inner_of_mulEquiv e hA φ
+    exact fun φ => allInner_of_mulEquiv e hA φ
   exact le_antisymm (centralizer_le_sup_zpowers hMle hnorm hOut hD)
     (sup_le hMle (zpowers_le.2 hvC))
 
@@ -43,7 +45,7 @@ theorem fi23BalanceHered_of_full (hC : CatalogFi23HostFull) : Fi23BalanceHered :
   have hLC : L ≤ centralizer ({t} : Set H) := fun x hx =>
     mem_centralizer_singleton_iff.2 (mem_centralizer_iff.1 htL x hx)
   have hCt : centralizer ({t} : Set H) ≤ normalizer (L : Set H) :=
-    centralizer_le_normalizer_of_stdBare hstd.stdBare ht2 htL
+    centralizer_singleton_le_normalizer_of_stdBare hstd.stdBare ht2 htL
   have hLnorm : ∀ c ∈ centralizer ({t} : Set H), ∀ l ∈ L, c * l * c⁻¹ ∈ L :=
     fun c hc l hl => (mem_normalizer_iff.1 (hCt hc) l).1 hl
   have hcomp : IsCompIn L (centralizer ({t} : Set H)) :=

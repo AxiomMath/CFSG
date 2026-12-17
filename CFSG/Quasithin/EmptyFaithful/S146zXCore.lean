@@ -85,9 +85,9 @@ theorem le_normalizer_of_invariant {Mc L : Subgroup G} (hA3 : A3Orbits G) (hSQ :
   have hmem : conjByElt g L ∈ conjSubgroupsBy Mc L := ⟨g, hg, rfl⟩
   rw [horb] at hmem
   obtain ⟨t, ht, hgt⟩ := hmem
-  have h1 : conjByElt t L = L := A38.map_conj_eq_iff.mpr (hTL ht)
+  have h1 : conjByElt t L = L := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hTL ht)
   have h2 : conjByElt g L = L := by rw [hgt]; exact h1
-  exact A38.map_conj_eq_iff.mp h2
+  exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h2
 
 section FourListCerts
 

@@ -114,12 +114,6 @@ theorem commTab {x y xi yi : Tab} {a b : Equiv.Perm (Fin n)} (hx : TabRep x a)
 
 end TabRep
 
-theorem allBelow_eq_true {m : ℕ} {f : ℕ → Bool} : allBelow m f = true ↔ ∀ k < m, f k = true := by
-  simp [allBelow, List.all_eq_true, List.mem_range]
-
-theorem anyBelow_eq_true {m : ℕ} {f : ℕ → Bool} : anyBelow m f = true ↔ ∃ k < m, f k = true := by
-  simp [anyBelow, List.any_eq_true, List.mem_range]
-
 theorem countBelow_eq (m : ℕ) (f : ℕ → Bool) :
     countBelow m f = ((Finset.range m).filter fun k => f k = true).card := by
   simp [countBelow, Finset.card_def, Finset.filter_val, Finset.range_val, Multiset.range]
@@ -162,7 +156,7 @@ theorem nodup_of_posOf {idx : Std.HashMap Tab ℕ} {T : Array Tab}
 
 theorem invsOK_spec {n : ℕ} {T inv : Array Tab} (h : invsOK n T inv = true) {k : ℕ}
     (hk : k < T.size) {g : Equiv.Perm (Fin n)} (hg : TabRep T[k]! g) : TabRep inv[k]! g⁻¹ := by
-  simp only [invsOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at h
+  simp only [invsOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at h
   obtain ⟨-, h⟩ := h
   obtain ⟨h1, h2⟩ := h k hk
   exact hg.inv h1 h2
@@ -173,7 +167,7 @@ theorem treeOK_spec {step : ℕ → Tab → Tab} {k : ℕ} {root : Tab} {E : Enu
       (∀ i < E.tabs.size, ∀ j < k, step j E.tabs[i]! ∈ E.tabs.toList) ∧
       (∀ i < E.tabs.size, 0 < i → E.par[i]! < i ∧ E.lab[i]! < k ∧
         E.tabs[i]! = step E.lab[i]! E.tabs[E.par[i]!]!) := by
-  simp only [treeOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, allBelow_eq_true] at h
+  simp only [treeOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, KS.BfsReplay.allBelow_iff] at h
   obtain ⟨⟨hpos, h0⟩, hall⟩ := h
   refine ⟨hpos, h0, nodup_of_posOf fun i hi => (hall i hi).1.1,
     fun i hi j hj => mem_of_found ((hall i hi).1.2 j hj), fun i hi hi0 => ?_⟩
@@ -367,13 +361,13 @@ theorem eq_one_of_centralOK {T gs : Array Tab} (hH : Enumerates H T.toList)
     (h : centralOK n T gs = true) {g : Equiv.Perm (Fin n)} (hg : g ∈ H)
     (hcomm : ∀ i < gs.size, ∃ a, TabRep gs[i]! a ∧ g * a = a * g) : g = 1 := by
   obtain ⟨k, hk, hrep⟩ := hH.exists_pos hg
-  simp only [centralOK, allBelow_eq_true] at h
+  simp only [centralOK, KS.BfsReplay.allBelow_iff] at h
   have hk' := h k hk
   simp only [Bool.or_eq_true, Bool.not_eq_true'] at hk'
   rcases hk' with hk' | hk'
   · have hall : allBelow gs.size
         (fun i => Native.comp n T[k]! gs[i]! == Native.comp n gs[i]! T[k]!) = true := by
-      rw [allBelow_eq_true]
+      rw [KS.BfsReplay.allBelow_iff]
       intro i hi
       obtain ⟨a, ha, hga⟩ := hcomm i hi
       exact ((hrep.comp ha).beq_iff (ha.comp hrep)).2 hga
@@ -385,9 +379,9 @@ theorem exists_of_coverOK {T : Array Tab} {O : Array (Array Tab)} (hH : Enumerat
     (h : coverOK n T O = true) {g : Equiv.Perm (Fin n)} (hg : g ∈ H) (hg1 : g ≠ 1)
     (hg2 : g * g = 1) : ∃ i < O.size, ∃ t ∈ O[i]!.toList, TabRep t g := by
   obtain ⟨k, hk, hrep⟩ := hH.exists_pos hg
-  simp only [coverOK, allBelow_eq_true] at h
+  simp only [coverOK, KS.BfsReplay.allBelow_iff] at h
   have hk' := h k hk
-  simp only [Bool.or_eq_true, Bool.not_eq_true', anyBelow_eq_true] at hk'
+  simp only [Bool.or_eq_true, Bool.not_eq_true', KS.MaxD2.anyBelow_iff] at hk'
   rcases hk' with (hk' | hk') | ⟨i, hi, hf⟩
   · exact (hg1 ((hrep.beq_iff TabRep.idTab).1 hk')).elim
   · rw [← Bool.not_eq_true, (hrep.comp hrep).beq_iff TabRep.idTab] at hk'
@@ -398,7 +392,7 @@ theorem notInOK_spec {T : Array Tab} {x : Tab} {g : Equiv.Perm (Fin n)}
     (h : notInOK T x = true) (hx : TabRep x g) : ∀ t ∈ T.toList, ¬ TabRep t g := by
   intro t ht hrep
   obtain ⟨k, hk, rfl⟩ := exists_getElem!_of_mem ht
-  simp only [notInOK, allBelow_eq_true, Bool.not_eq_true'] at h
+  simp only [notInOK, KS.BfsReplay.allBelow_iff, Bool.not_eq_true'] at h
   have := h k hk
   rw [← Bool.not_eq_true, hrep.beq_iff hx] at this
   exact this rfl
@@ -413,7 +407,7 @@ theorem conj_mem_of_normalOK {T gens ginv gs : Array Tab} (hH : Enumerates H T.t
     (h : normalOK n T gens ginv gs = true) {j i : ℕ} (hj : j < gens.size) (hi : i < gs.size)
     {a s : Equiv.Perm (Fin n)} (ha : TabRep gens[j]! a) (hs : TabRep gs[i]! s) :
     a * s * a⁻¹ ∈ H ∧ a⁻¹ * s * a ∈ H := by
-  simp only [normalOK, Bool.and_eq_true, allBelow_eq_true] at h
+  simp only [normalOK, Bool.and_eq_true, KS.BfsReplay.allBelow_iff] at h
   obtain ⟨hinv, h⟩ := h
   have hai := invsOK_spec hinv hj ha
   obtain ⟨h1, h2⟩ := h j hj i hi
@@ -426,5 +420,70 @@ theorem conj_mem_of_normalOK {T gens ginv gs : Array Tab} (hH : Enumerates H T.t
     rwa [this.perm_eq hr]
 
 end Scans
+
+end CFSG.ComponentClassification.PSL3Four
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.L34Borel
+open CFSG.ComponentClassification.PSL3Four
+open CFSG.PSL3Four.Native
+
+public theorem found_of_mem_treeOK {step : ℕ → Tab → Tab} {k : ℕ} {root : Tab} {E : Enum}
+    (h : treeOK step k root E = true) {x : Tab} (hx : x ∈ E.tabs.toList) :
+    found (indexOf E.tabs) E.tabs x = true := by
+  obtain ⟨i, hi, rfl⟩ := exists_getElem!_of_mem hx
+  simp only [treeOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, KS.BfsReplay.allBelow_iff] at h
+  obtain ⟨⟨-, -⟩, hall⟩ := h
+  have := (hall i hi).1.1
+  simp only [found, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
+  rw [this]
+  exact ⟨hi, rfl⟩
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.L34Borel
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87.P85
+open CFSG.PSL3Four
+open CFSG.PSL3Four.Native
+open CFSG.ComponentClassification.PSL3Four
+
+public theorem tabRep_of_comp_idTab {n : ℕ} {t : Tab} {g : Equiv.Perm (Fin n)} (hs : t.size = n)
+    (h : TabRep (comp n t (idTab n)) g) : TabRep t g := by
+  refine ⟨hs, fun i => ?_⟩
+  have := h.2 i
+  rwa [TabRep.comp_getElem!, TabRep.idTab_getElem!] at this
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87.P85
+
+namespace CFSG.ComponentClassification.PSL3Four
+open CFSG.PSL3Four
+open CFSG.PSL3Four.Native
+
+public theorem conjClass_of_tabs {n : ℕ} {H : Subgroup (Equiv.Perm (Fin n))} {x : H} {O : List Tab}
+    (hs : ∀ t ∈ O, ∃ c ∈ H, TabRep t (c * (x : Equiv.Perm (Fin n)) * c⁻¹))
+    (hc : ∀ c ∈ H, ∃ t ∈ O, TabRep t (c * (x : Equiv.Perm (Fin n)) * c⁻¹)) (hn : O.Nodup) :
+    (∀ y : H, IsConj y x ↔ ∃ t ∈ O, TabRep t (y : Equiv.Perm (Fin n))) ∧
+      Nat.card (ConjClasses.mk x).carrier = O.length := by
+  have hy : ∀ y : H, IsConj y x ↔ ∃ t ∈ O, TabRep t (y : Equiv.Perm (Fin n)) := by
+    intro y
+    rw [isConj_comm, isConj_iff]
+    constructor
+    · rintro ⟨c, rfl⟩
+      simpa using hc c c.2
+    · rintro ⟨t, ht, hr⟩
+      obtain ⟨c, hcH, hcr⟩ := hs t ht
+      exact ⟨⟨c, hcH⟩, Subtype.ext (by simpa using (hcr.perm_eq hr))⟩
+  refine ⟨hy, ?_⟩
+  rw [← Nat.card_image_of_injective Subtype.coe_injective]
+  apply card_set_of_tabs _ _ hn
+  · intro t ht
+    obtain ⟨c, hcH, hcr⟩ := hs t ht
+    refine ⟨_, ⟨⟨_, H.mul_mem (H.mul_mem hcH x.2) (H.inv_mem hcH)⟩, ?_, rfl⟩, hcr⟩
+    rw [ConjClasses.mem_carrier_iff_mk_eq, ConjClasses.mk_eq_mk_iff_isConj, isConj_comm,
+      isConj_iff]
+    exact ⟨⟨c, hcH⟩, rfl⟩
+  · rintro _ ⟨y, hyc, rfl⟩
+    rw [ConjClasses.mem_carrier_iff_mk_eq, ConjClasses.mk_eq_mk_iff_isConj] at hyc
+    exact (hy y).1 hyc
 
 end CFSG.ComponentClassification.PSL3Four

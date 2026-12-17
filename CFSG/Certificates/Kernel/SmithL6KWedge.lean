@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Certificates.Kernel.SmithL6KMeet
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Data.Bool.Basic_3
+import CFSG.Shared.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -120,30 +124,6 @@ theorem wedge3_self23 (a b : Nat) : wedge3 a b b = 0 := by
 theorem wedge3_self13 (a b : Nat) : wedge3 a b a = 0 := by
   rw [← wedge3_swap23, wedge3_self12]
 
-theorem applyCols_xorL (cols : Array Nat) (a b : Nat) :
-    applyCols cols (a ^^^ b) = applyCols cols a ^^^ applyCols cols b := by
-  unfold applyCols
-  generalize List.range cols.size = L
-  suffices h : ∀ x y, L.foldl (fun acc m => if (a ^^^ b).testBit m then acc ^^^ cols[m]! else acc)
-      (x ^^^ y) = L.foldl (fun acc m => if a.testBit m then acc ^^^ cols[m]! else acc) x ^^^
-        L.foldl (fun acc m => if b.testBit m then acc ^^^ cols[m]! else acc) y by
-    simpa using h 0 0
-  induction L with
-  | nil => intro x y; rfl
-  | cons m L ih =>
-    intro x y
-    simp only [List.foldl_cons]
-    rw [← ih]
-    congr 1
-    rw [Nat.testBit_xor]
-    cases a.testBit m <;> cases b.testBit m <;>
-      simp only [Bool.true_xor, Bool.false_xor, Bool.not_true, Bool.not_false,
-        Bool.false_eq_true, ↓reduceIte] <;>
-      (apply Nat.eq_of_testBit_eq
-       intro i
-       simp only [Nat.testBit_xor]
-       cases x.testBit i <;> cases y.testBit i <;> cases (cols[m]!).testBit i <;> rfl)
-
 theorem applyCols_powL (cols : Array Nat) {m : Nat} (hm : m < cols.size) :
     applyCols cols (2 ^ m) = cols[m]! := by
   unfold applyCols
@@ -170,20 +150,6 @@ theorem applyCols_zeroL (cols : Array Nat) : applyCols cols 0 = 0 := by
   rw [Nat.xor_self] at h
   rw [h, Nat.xor_self]
 
-theorem split_top_bit {c n : Nat} (hc : c < 2 ^ (n + 1)) :
-    c = c % 2 ^ n ^^^ (if c.testBit n then 2 ^ n else 0) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_xor, Nat.testBit_mod_two_pow]
-  by_cases hi : i < n
-  · split_ifs <;> simp [hi, show n ≠ i by omega]
-  · by_cases hin : i = n
-    · subst hin
-      split_ifs with h <;> simp [h]
-    · have : c.testBit i = false := Nat.testBit_lt_two_pow (lt_of_lt_of_le hc
-        (Nat.pow_le_pow_right (by decide) (by omega)))
-      split_ifs <;> simp [hi, this, Ne.symm hin]
-
 theorem xorAdd_ext {F G : Nat → Nat} (hF : ∀ a b, F (a ^^^ b) = F a ^^^ F b)
     (hG : ∀ a b, G (a ^^^ b) = G a ^^^ G b) (n : Nat) (h : ∀ m < n, F (2 ^ m) = G (2 ^ m)) :
     ∀ c < 2 ^ n, F c = G c := by
@@ -202,7 +168,7 @@ theorem xorAdd_ext {F G : Nat → Nat} (hF : ∀ a b, F (a ^^^ b) = F a ^^^ F b)
     rw [this, hF0, hG0]
   | succ n ih =>
     intro c hc
-    rw [split_top_bit hc, hF, hG, ih (fun m hm => h m (by omega)) _ (Nat.mod_lt _ (Nat.two_pow_pos n))]
+    rw [decomp_bit hc, hF, hG, ih (fun m hm => h m (by omega)) _ (Nat.mod_lt _ (Nat.two_pow_pos n))]
     congr 1
     split_ifs
     · exact h n (by omega)
@@ -284,7 +250,7 @@ theorem tvApply_xor (k x y : Nat) : tvApply k (x ^^^ y) = tvApply k x ^^^ tvAppl
   generalize tvPair k = p
   obtain ⟨v, φ⟩ := p
   simp only
-  rw [form_xor_right]
+  rw [CFSG.SmithL6.Kernel.form_xor]
   cases form φ x <;> cases form φ y <;>
     simp only [Bool.true_xor, Bool.false_xor, Bool.not_true, Bool.not_false, Bool.false_eq_true,
       ↓reduceIte] <;>
@@ -316,7 +282,7 @@ theorem tvApply_lt {k x : Nat} (hk : k < 1953) (hx : x < 64) : tvApply k x < 64 
   obtain ⟨v, φ⟩ := p
   simp only
   split
-  · exact xor_lt64 hx hp.1
+  · exact Certificates.Kernel.RouteCK.xor_lt64 hx hp.1
   · exact hx
 
 theorem tvApply_tvApply {k : Nat} (hk : k < 1953) (x : Nat) : tvApply k (tvApply k x) = x := by
@@ -331,14 +297,8 @@ theorem tvApply_tvApply {k : Nat} (hk : k < 1953) (x : Nat) : tvApply k (tvApply
   cases hx : form φ x
   · simp [hx]
   · simp only [↓reduceIte]
-    rw [form_xor_right, hx, hφv]
+    rw [CFSG.SmithL6.Kernel.form_xor, hx, hφv]
     simp [Nat.xor_assoc]
-
-theorem pow_lt64 {r : Nat} (h : r < 6) : 2 ^ r < 64 :=
-  calc 2 ^ r < 2 ^ 6 := Nat.pow_lt_pow_right (by decide) h
-    _ = 64 := rfl
-
-theorem tri_lt6 : ∀ m < 20, (tri[m]!).1 < 6 ∧ (tri[m]!).2.1 < 6 ∧ (tri[m]!).2.2 < 6 := by decide
 
 theorem wedge3_tri : ∀ m < 20,
     wedge3 (2 ^ (tri[m]!).1) (2 ^ (tri[m]!).2.1) (2 ^ (tri[m]!).2.2) = 2 ^ m := by decide
@@ -355,9 +315,9 @@ theorem chkTvInv_holds : chkTvInv = true := by
   refine ⟨tvCols_size k, fun m hm => ⟨?_, ?_⟩⟩
   · rw [tvCols_get hm]
     exact wedge3_lt20 _ _ _
-  · obtain ⟨h0, h1, h2⟩ := tri_lt6 m hm
-    rw [tvCols_get hm, tvCols_wedge3 k (tvApply_lt hk (pow_lt64 h0)) (tvApply_lt hk (pow_lt64 h1))
-      (tvApply_lt hk (pow_lt64 h2)), tvApply_tvApply hk, tvApply_tvApply hk, tvApply_tvApply hk,
+  · obtain ⟨h0, h1, h2⟩ := SmithE.K.tri_lt m hm
+    rw [tvCols_get hm, tvCols_wedge3 k (tvApply_lt hk (KC.Misc.Oq.two_pow_lt h0)) (tvApply_lt hk (KC.Misc.Oq.two_pow_lt h1))
+      (tvApply_lt hk (KC.Misc.Oq.two_pow_lt h2)), tvApply_tvApply hk, tvApply_tvApply hk, tvApply_tvApply hk,
       wedge3_tri m hm]
 
 end CFSG.SmithL6.K

@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Char3Good
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.NotA6
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcTriThree
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcTriClassA
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Adapters.TauCetiExceptional.TwistedD4Push
 
 public section
 
@@ -20,7 +22,7 @@ set_option linter.unusedSectionVars false
 theorem isEmpty_alt6_adjointGroup_G2 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 ≤ f)
     {k : Type} [Field k] [Finite k] (hk : Nat.card k = ℓ ^ f) :
     IsEmpty (↥(adjointGroup Tag.G2 k) ≃* alternatingGroup (Fin 6)) := by
-  have h3f : 3 ≤ ℓ ^ f := ExcTriClassA.three_le_pow_of_odd_prime hℓ hℓ2 hf
+  have h3f : 3 ≤ ℓ ^ f := three_le_prime_pow hℓ hℓ2 hf
   have hZ : Subgroup.center (adjointGroup Tag.G2 k) = ⊥ := center_adjointGroup_eq_bot
   let eQ : ↥(adjointGroup Tag.G2 k) ≃* AdjointQuotient Tag.G2 k :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
@@ -42,7 +44,7 @@ theorem char3Good_fixSubgroup_fieldActor {f : ℕ} (hf : 1 ≤ f) {K : Type} [Fi
     (hK : Nat.card K = (3 ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (3 ^ f)) :
     Char3Good ↥(fixSubgroup (fieldActor (t := TwistTag.D4) σ σ)) := by
   classical
-  have := CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux.finite_graphFixedRootGroup_D4 σ
+  have := Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
   have hs := isSimpleGroup_fixSubgroup_fieldActor_D4 3 f Nat.prime_three (by norm_num) K hK σ hσ
   have hnab := nonabelian_fixSubgroup_fieldActor_D4 3 f Nat.prime_three (by norm_num) K hK σ hσ
   obtain ⟨hchev, -, -⟩ := ExcTriClassA.chevFacts_fixSubgroup_fieldActor_D4 Nat.prime_three
@@ -61,7 +63,7 @@ theorem char3Good_fixSubgroup_trialityD4 {f : ℕ} (hf : 1 ≤ f) {K : Type} [Fi
       (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :
     Char3Good ↥(fixSubgroup β) := by
   classical
-  have := CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4Aux.finite_graphFixedRootGroup_D4 σ
+  have := Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup σ
   exact three_of_classes_gen hf hK σ hσ (fun γ => Char3Good ↥(fixSubgroup γ))
     (fun ε γ h => Char3Good.of_conj_aut ε γ h) (fun γ h => Char3Good.of_inv γ h)
     (char3Good_fixSubgroup_fieldActor hf hK σ hσ)
@@ -76,7 +78,7 @@ theorem lieCompExport_char3_outer_trialityD4 :
           LieCompExport 3 β ∨ NoThreeComponents β := by
   intro S _ _ _ _ q hv hq3 ⟨e⟩ β hβ3 hout
   classical
-  obtain ⟨f, hf, K, _, _, σ, hK, hσ, ⟨e₁⟩⟩ := exc_exists_graphFixed_of_tauCeti q hv e hq3
+  obtain ⟨f, hf, K, _, _, σ, hK, hσ, ⟨e₁⟩⟩ := Dickson.DefCharOuter.TrialityChar3.exists_graphFixed_of_tauCeti q hv e hq3
   have : CharP K 3 := exc_charP_three_of_card K hK
   have : Finite (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :=
     Finite.of_equiv S e₁.toEquiv

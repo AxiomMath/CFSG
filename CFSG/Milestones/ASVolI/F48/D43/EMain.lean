@@ -6,6 +6,7 @@ public import CFSG.Milestones.ASVolI.F4Lie
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Reductions
 public import CFSG.Milestones.ASVolI.F48.Small.Rel
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -75,7 +76,7 @@ theorem burnsideF48dE_extCase (hM : burnsideF48d_ModelFacts) : burnsideF48d_ExtC
   have : Finite E := hyp.finite
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hext := burnsideF48s_isLieExtGroup_E ChF.nativeChartCompatibility hyp
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨θ, hBθ, hor, hXθ⟩ := burnsideF48dE_chart hM hyp hGp
   have hcardE : Nat.card E = 61682494700736 := by
     rw [← Nat.card_congr θ.toEquiv, burnsideF48dE_card_Xh hM]

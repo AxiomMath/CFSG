@@ -18,27 +18,6 @@ open CFSG.RankThree.PartTwo.Sec4.RonanK429Lie
 open CFSG.GH74.GLS.IVK (fixedField)
 open scoped commutatorElement
 
-private theorem mem_fixedSubgroup_gapL3 {S : Type} [Group S] (σ : MulAut S) (x : S) :
-    x ∈ fixedSubgroup σ ↔ σ x = x := Iff.rfl
-
-private theorem fixedSubgroup_conj_eq {S : Type} [Group S] (g τ : MulAut S) :
-    fixedSubgroup (g * τ * g⁻¹) = (fixedSubgroup τ).map (MulEquiv.toMonoidHom g) := by
-  ext y
-  rw [mem_fixedSubgroup_gapL3, Subgroup.mem_map]
-  constructor
-  · intro hy
-    rw [MulAut.mul_apply, MulAut.mul_apply] at hy
-    refine ⟨g⁻¹ y, ?_, ?_⟩
-    · rw [mem_fixedSubgroup_gapL3]
-      apply MulEquiv.injective g
-      rw [hy, MulAut.apply_inv_self _ g]
-    · exact MulAut.apply_inv_self _ g y
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_fixedSubgroup_gapL3] at hx
-    rw [MulAut.mul_apply, MulAut.mul_apply]
-    show g (τ (g⁻¹ (g x))) = g x
-    rw [MulAut.inv_apply_self _ g, hx]
-
 private theorem fixedFactsAt_conj {S : Type} [Group S] (g τ : MulAut S) (h : FixedFactsAt τ) :
     FixedFactsAt (g * τ * g⁻¹) := by
   let e : fixedSubgroup τ ≃* fixedSubgroup (g * τ * g⁻¹) :=

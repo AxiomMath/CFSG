@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cGen
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,18 +17,6 @@ namespace F6
 namespace GoldAmL3c
 
 variable {D : Type*} [Group D] {A B : Subgroup D} {z : D} {V : Subgroup D}
-
-theorem mem_normalizer_of_cube {W : Subgroup D} {y : D} (hy : y * y * y = 1)
-    (h : ∀ w ∈ W, y * w * y⁻¹ ∈ W) : y ∈ Subgroup.normalizer (W : Set D) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨h w, fun hw => ?_⟩
-  have h2 := h _ hw
-  have h3 := h _ h2
-  have e : y * (y * (y * w * y⁻¹) * y⁻¹) * y⁻¹ = w := by
-    calc y * (y * (y * w * y⁻¹) * y⁻¹) * y⁻¹ = (y * y * y) * w * (y * y * y)⁻¹ := by group
-      _ = w := by rw [hy]; group
-  rwa [e] at h3
 
 section U
 

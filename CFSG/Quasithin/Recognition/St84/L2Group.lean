@@ -4,6 +4,9 @@ public import CFSG.Walter.PSL2Facts.Even
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import CFSG.Assembly.Defs
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -41,7 +44,7 @@ theorem psl2_center_eq_bot {f : ℕ} :
   let eHom : PSL(2, GaloisField 2 f) →* SL(2, GaloisField 2 f) := e
   have hinj : Function.Injective eHom := e.injective
   have hmap : (Subgroup.center (PSL(2, GaloisField 2 f))).map eHom = ⊥ := by
-    rw [Subgroup.map_center_eq, CFSG.Walter.sl2_center_eq_bot_of_charTwo]
+    rw [Subgroup.map_center_eq, ShultStronglyClosedTI.linearCover_sl_center_eq_bot]
   exact (Subgroup.map_injective hinj) (by rw [hmap, Subgroup.map_bot])
 
 theorem psl2_ti (hf : 1 ≤ f) {U V : Sylow 2 (PSL(2, GaloisField 2 f))} (hUV : U ≠ V) :
@@ -245,7 +248,7 @@ theorem psl2_sylow_two_sup_eq_top (hf : 1 ≤ f)
     have hL6 : Nat.card L = 6 := by
       change Nat.card (PSL(2, GaloisField 2 f)) = 6
       rw [hf1]
-      have h := psl2_even_card (f := 1) (by omega)
+      have h := EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := 1) (by omega)
       norm_num at h ⊢
       exact h
     have hU2 : Nat.card (U : Subgroup L) = 2 := by
@@ -322,7 +325,7 @@ theorem psl2_borel_of_card (hf : 1 ≤ f)
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   have hLcard : Nat.card L = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
-    simpa [L] using psl2_even_card (f := f) (by omega)
+    simpa [L] using EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := f) (by omega)
   obtain ⟨K, hKcard, -, hKH⟩ :=
     Sylow.exists_subgroup_card_pow_prime_le_le (G := L) (p := 2) (n := f)
       Nat.prime_two (H := ⊥) (L := H)

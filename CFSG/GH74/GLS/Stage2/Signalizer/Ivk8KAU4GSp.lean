@@ -21,41 +21,24 @@ section GSp
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 
-theorem ka_u_ringChar_ne_two (hp2 : p ≠ 2) : ringChar h.fixedField ≠ 2 := by
-  have := h.charP
-  have h2K : (2 : K) ≠ 0 := by
-    intro e
-    have e' : ((2 : ℕ) : K) = 0 := by exact_mod_cast e
-    rw [CharP.cast_eq_zero_iff K p] at e'
-    have := Nat.le_of_dvd (by norm_num) e'
-    have := h.prime.two_le
-    exact hp2 (by omega)
-  have h2F : (2 : h.fixedField) ≠ 0 := fun e => h2K (by
-    have h1 : ((1 + 1 : h.fixedField) : K) = 1 + 1 := by rw [Subfield.coe_add, Subfield.coe_one]
-    rw [← one_add_one_eq_two] at e ⊢
-    rw [← h1, e, Subfield.coe_zero])
-  exact fun e => h2F (by
-    have := ringChar.spec h.fixedField 2
-    exact_mod_cast (this.2 (by rw [e])))
-
 theorem ka_u_gsp_quasisimple (hp2 : p ≠ 2) (hn : 4 ≤ n) {R : GL (Fin n) h.fixedField}
     (hRalt : (R : Matrix (Fin n) (Fin n) h.fixedField)ᵀ =
       -(R : Matrix (Fin n) (Fin n) h.fixedField)) :
     IsQuasisimple (CatalogueBGraphForm.isometryGroup n h.fixedField R) := by
   have := h.finite
-  have hF2 := ka_u_ringChar_ne_two h hp2
+  have hF2 := kaUGOrth_ringChar h hp2
   exact LocalCores.isQuasisimple_of_mulEquiv (CatalogueBLinearHigherB.isometryGroupEquiv R)
     (CatalogueBAlternatingIsometry.isometry_quasisimple_of_four_le _
       (CatalogueBLinearHigherB.matrixForm_isAlt hF2 R hRalt)
       (CatalogueBLinearHigherB.matrixForm_nondegenerate R)
       (by rwa [Module.finrank_fin_fun])
-      (CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two h.fixedField hF2))
+      (Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic h.fixedField hF2))
 
 theorem ka_u_gsp_le_iso1 (hp2 : p ≠ 2) (hn : 4 ≤ n) {R : GL (Fin n) h.fixedField}
     (hRalt : (R : Matrix (Fin n) (Fin n) h.fixedField)ᵀ =
       -(R : Matrix (Fin n) (Fin n) h.fixedField)) :
     CatalogueBGraphForm.isometryGroup n h.fixedField R ≤ iso1 h R := by
-  have hperf := CFSG.ComponentClassification.Burgoyne.PSL.commutator_eq_self_of_isQuasisimple
+  have hperf := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self
     (ka_u_gsp_quasisimple h hp2 hn hRalt)
   intro X hX
   refine Subgroup.mem_inf.2 ⟨hX, ?_⟩
@@ -84,7 +67,7 @@ theorem ka_u_gsp_rigid (hp2 : p ≠ 2) (hn : 4 ≤ n) {P Pi : Matrix (Fin n) (Fi
   have := h.finite
   have hn3 : 3 ≤ n := by omega
   have hq : ¬(n = 3 ∧ p ^ f = 2) := fun ⟨e, _⟩ => by omega
-  have hF2 := ka_u_ringChar_ne_two h hp2
+  have hF2 := kaUGOrth_ringChar h hp2
   set Ω := CatalogueBGraphForm.isometryGroup n h.fixedField R with hΩdef
   have hΩ1 : Ω ≤ iso1 h R := ka_u_gsp_le_iso1 h hp2 hn hRalt
   have hτm : τ ^ orderOf (uConjAut h (by omega) D * uFieldAut h (by omega) τ) = 1 :=
@@ -200,7 +183,7 @@ theorem ka_u_gsp_all [Finite K] (hp2 : p ≠ 2) (hn : 4 ≤ n)
   set Ω := CatalogueBGraphForm.isometryGroup n h.fixedField R with hΩdef
   have hI : IsQuasisimple Ω := ka_u_gsp_quasisimple h hp2 hn hRalt
   have hperf : ⁅Ω, Ω⁆ = Ω :=
-    CFSG.ComponentClassification.Burgoyne.PSL.commutator_eq_self_of_isQuasisimple hI
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hI
   have hΩ1 : Ω ≤ iso1 h R := ka_u_gsp_le_iso1 h hp2 hn hRalt
   have hΩ : ∀ (Y : GL (Fin n) h.fixedField) (μ : h.fixedField), μ ≠ 0 →
       (Y : Matrix (Fin n) (Fin n) h.fixedField)ᵀ * R * Y =
@@ -233,7 +216,7 @@ theorem ka_u_gsp_all [Finite K] (hp2 : p ≠ 2) (hn : 4 ≤ n)
     (m := 1) (fun _ => S) (fun _ => hSq) (fun _ => le_rfl) (le_iSup (fun _ : Fin 1 => S) 0)
     (fun _ x hx l hl => mul_mem (mul_mem hx hl) (inv_mem hx)) ?_
   intro ℓ hℓ hℓ2 e hpg hc hfixL
-  have hodd : Odd (orderOf e) := ka_odd_of_mem_pGroup hℓ hℓ2 hpg (Subgroup.mem_zpowers e)
+  have hodd : Odd (orderOf e) := odd_orderOf_of_isPGroup hℓ hℓ2 hpg (Subgroup.mem_zpowers e)
   obtain ⟨D, τ, rfl⟩ := exists_uConjAut_mul_uFieldAut h hn3 hq e
   exact ka_u_gsp_rigid h hp2 hn hPPi hPiP hs hRalt hR hodd
     (fun X hX => uSemilinear_eq_of_fix h (by omega) hSperf

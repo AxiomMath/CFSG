@@ -5,23 +5,13 @@ import CFSG.LocalAnalysis.StandardType.ZS.LemmaOneFiveNeg
 import CFSG.LocalAnalysis.StandardType.ZS.LemmaOneFiveConj
 import CFSG.LocalAnalysis.StandardType.ZS.LemmaOneFour
 import CFSG.LocalAnalysis.StandardType.ZS.Subquotient
+import CFSG.Shared.HardMathSupport.Kantor79.CommutatorSpace
 
 public section
 
 namespace CFSG.StandardType.ZS
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
-
-private theorem apply_eq_neg_of_mem_movedSpace {x : U ≃ₗ[ZMod p] U} (hx : x * x = 1) {v : U}
-    (hv : v ∈ HardMathSupport.Kantor79.movedSpace x) : x v = -v := by
-  obtain ⟨u, rfl⟩ := hv
-  change x (x u - u) = -(x u - u)
-  rw [map_sub]
-  have h1 : x (x u) = u := by
-    have := congrArg (fun e : U ≃ₗ[ZMod p] U => e u) hx
-    simpa [mul_apply_eq_comp] using this
-  rw [h1]
-  abel
 
 private theorem subquotEquiv_apply_mk (W VF : Submodule (ZMod p) U) (f : U ≃ₗ[ZMod p] U)
     (h₁ : W.map (f : U →ₗ[ZMod p] U) = W) (h₂ : VF.map (f : U →ₗ[ZMod p] U) = VF)
@@ -148,8 +138,8 @@ private theorem two_le_of_splitSupport_dLarge [Module.Finite (ZMod p) U]
     have hv : v ∈ HardMathSupport.Kantor79.commutatorSpace H ⊔ centralizerSpace H := by
       rw [hHs.1.sup_eq_top]; trivial
     obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hv
-    have hxa : x a = -a := apply_eq_neg_of_mem_movedSpace hxr.1 (by rw [heqx]; exact ha)
-    have hya : y a = -a := apply_eq_neg_of_mem_movedSpace hyr.1 (by rw [heqy]; exact ha)
+    have hxa : x a = -a := LemmaOneSixSetting.zsr8C_apply_eq_neg_of_mem_movedSpace hxr.1 (by rw [heqx]; exact ha)
+    have hya : y a = -a := LemmaOneSixSetting.zsr8C_apply_eq_neg_of_mem_movedSpace hyr.1 (by rw [heqy]; exact ha)
     have hxb : x b = b := (mem_centralizerSpace.mp hb) x hxH
     have hyb : y b = b := (mem_centralizerSpace.mp hb) y hyH
     simp only [map_add, hxa, hya, hxb, hyb]

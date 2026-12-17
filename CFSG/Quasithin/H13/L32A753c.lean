@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.SBc13J1Aux
 public import CFSG.Quasithin.Background.F918P5
 public import CFSG.Quasithin.EmptyFaithful.SBc11List
 public import CFSG.Quasithin.Background.SmithB45AltBase
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -18,22 +19,6 @@ variable {G : Type} [Group G] [Finite G] {T L V K : Subgroup G}
 
 attribute [local instance] commGroupOfFact
 
-omit [Finite G] in
-theorem tildeOf_commutator {V₁ U K : Subgroup G} (hU : U ≤ Subgroup.normalizer (V₁ : Set G))
-    (hK : K ≤ Subgroup.normalizer (V₁ : Set G)) :
-    tildeOf V₁ ⁅U, K⁆ = ⁅tildeOf V₁ U, tildeOf V₁ K⁆ := by
-  have hc : ⁅U, K⁆.subgroupOf (Subgroup.normalizer (V₁ : Set G)) =
-      ⁅U.subgroupOf (Subgroup.normalizer (V₁ : Set G)),
-        K.subgroupOf (Subgroup.normalizer (V₁ : Set G))⁆ := by
-    apply Subgroup.map_injective (Subgroup.normalizer (V₁ : Set G)).subtype_injective
-    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hU,
-      Subgroup.map_subgroupOf_eq_of_le hK,
-      Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le.2 fun u hu k hk =>
-        Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ (hU hu) (hK hk))
-          (Subgroup.inv_mem _ (hU hu))) (Subgroup.inv_mem _ (hK hk)))]
-  unfold tildeOf secImg
-  rw [hc, Subgroup.map_commutator]
-
 namespace Ctx753
 
 theorem fact_tilde (C : Ctx753 T L V K) :
@@ -41,7 +26,7 @@ theorem fact_tilde (C : Ctx753 T L V K) :
   factElem C.f918 (le_conjClosure V (hz T V))
 
 theorem psu_pCore (C : Ctx753 T L V K) : IsPSU 3 3 1 (↥K ⧸ CFSG.pCore 2 ↥K) :=
-  isPSU_congr (QuotientGroup.quotientMulEquivOfEq (SBc13.pCoreOf_subgroupOf_eq_pCore_J1 K)) C.psu
+  IsPSU.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq (KGC31.Hex.pCoreOf_subgroupOf' K)) C.psu
 
 theorem isSimple_pCore (C : Ctx753 T L V K) : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) :=
   (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity _ 3 3 1 C.psu_pCore).2
@@ -80,7 +65,7 @@ theorem b42TypeU33_autK (C : Ctx753 T L V K) :
   have hs : IsSimpleGroup ↥A := e.symm.isSimpleGroup
   have hcard : Nat.card ↥A = 6048 := by
     rw [← Nat.card_congr e.toEquiv]
-    exact SBc11.card_of_isPSU_three_three C.psu_pCore
+    exact Vol2.Ch11.SecA.card_of_isPSU_three C.psu_pCore
   have hZ : Subgroup.center ↥A = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥A) with hb | ht
     · exact hb
@@ -105,7 +90,7 @@ theorem b42TypeU33_autK (C : Ctx753 T L V K) :
   refine ⟨hZ, ?_⟩
   have e' : ↥A ⧸ Subgroup.center ↥A ≃* (↥K ⧸ CFSG.pCore 2 ↥K) :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e.symm
-  exact isPSU_congr e'.symm C.psu_pCore
+  exact IsPSU.of_mulEquiv e'.symm C.psu_pCore
 
 noncomputable abbrev actU (C : Ctx753 T L V K) :
     ↥(hz T V) →* MulAut ↥(tildeOf (fsuV1 T V) (conjClosure V (hz T V))) :=
@@ -196,7 +181,7 @@ theorem autH_inf_centralizer_le (C : Ctx753 T L V K) :
     obtain ⟨k, hk, t, ht, hkt⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hTK).1 hdKT
     obtain ⟨a, ha⟩ := C.isPGroup_T ⟨t, ht⟩
     have ht' : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨k', hk', hpow⟩ := A4.exists_pow_mul_eq hk (hTK ht) (2 ^ a)
+    obtain ⟨k', hk', hpow⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hk (hTK ht) (2 ^ a)
     have hdK : ((d ^ 2 ^ a : ↥(hz T V)) : G) ∈ K := by
       rw [Subgroup.coe_pow, hkt, hpow, ht', mul_one]
       exact hk'
@@ -241,7 +226,7 @@ theorem commV_autK (C : Ctx753 T L V K) :
     C.le_hz.trans C.f918.H_le_normalizer_V₁
   refine InternalSec.commV_autOn_eq_top
     (secImg_le_normalizer_secImg (C.le_hz.trans (le_normalizer_conjClosure V (hz T V)))) ?_
-  rw [← tildeOf_commutator hUN hKN, C.conjClosure_eq, ← C.comm_eq]
+  rw [← RonanF918.tildeOf_commutator' hUN hKN, C.conjClosure_eq, ← C.comm_eq]
 
 theorem exists_qset (C : Ctx753 T L V K) :
     ∃ A ∈ Qset (autIH (fsuV1 T V) V (hz T V) (hz T V)), True := by

@@ -5,7 +5,6 @@ public import CFSG.GH74.Filter.ElemAbelian
 public import CFSG.GH74.Filter.Statements
 public import Certificates.Data.CFSGNative.Filter.TitsElem
 public meta import Certificates.Data.CFSGNative.Filter.TitsElem
-public import Certificates.Certificate5022
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
 public import Certificates.Certificate45
@@ -43,13 +42,15 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import CFSG.GH74.Statements
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.SporadicWitnesses
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_4
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.Defs
+import Certificates.Kernel.LocalComp.Tits.Elem
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -100,10 +101,6 @@ theorem commute_fin_five {G : Type*} [Group G] (u : Fin 5 → G) (k01 : Commute 
       | assumption
       | exact Commute.symm (by assumption)
 
-theorem tits_elem_check :
-    elemOK [0] [2, 26] [5, 6, 5] [16, 2, 5] [24, 2, 18] = true :=
-  Certificates.certificate5022
-
 variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
 
 theorem Tits_commuting_involutions
@@ -112,7 +109,7 @@ theorem Tits_commuting_involutions
       (∀ i j, Commute (u i) (u j)) ∧
       ∀ a : Fin 5 → Fin 2, a ≠ 0 → (List.ofFn fun i => u i ^ (a i : ℕ)).prod ≠ 1 := by
   have : Fact (Nat.card K = 2) := ⟨hK⟩
-  have h := tits_elem_check
+  have h := CertificateChecks.KernelLC.Tits.elem
   unfold elemOK at h
   simp only [Bool.and_eq_true, List.all_append] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hT, ⟨⟨⟨⟨hw0, hw1⟩, hw2⟩, hw3⟩, hw4⟩⟩, hs0⟩, hs1⟩, hs2⟩, hs3⟩, hs4⟩,
@@ -151,7 +148,7 @@ theorem Tits_commuting_involutions
       u0 ^ (n % 2) * u1 ^ (n / 2 % 2) * u2 ^ (n / 4 % 2) * u3 ^ (n / 8 % 2) *
         u4 ^ (n / 16 % 2) ≠ 1 := by
     intro n hn1 hn2
-    have h1 := (allIn_eq_true.1 hall) (n - 1) (Nat.zero_le _) (by omega)
+    have h1 := (KS.PK.mth_allIn_iff.1 hall) (n - 1) (Nat.zero_le _) (by omega)
     rw [Nat.sub_add_cancel hn1, Bool.not_eq_true'] at h1
     exact neD (repD_mul (repD_mul (repD_mul (repD_mul (repD_pow r0 _) (repD_pow r1 _))
       (repD_pow r2 _)) (repD_pow r3 _)) (repD_pow r4 _)) repD_one h1

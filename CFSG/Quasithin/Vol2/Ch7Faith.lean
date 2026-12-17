@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecDGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,44 +19,6 @@ theorem commutatorElement_mul_of_mem_center {Q : Type*} [Group Q] {z w a b : Q}
     _ = a * w * b * a⁻¹ * (b⁻¹ * w⁻¹) := by rw [← hz (a * w * b * a⁻¹)]; group
     _ = w * (a * b * a⁻¹ * b⁻¹) * w⁻¹ := by rw [hw a]; group
     _ = a * b * a⁻¹ * b⁻¹ := by rw [← hw (a * b * a⁻¹ * b⁻¹)]; group
-
-theorem normal_le_center_or_eq_top_of_quasisimple {Q : Type*} [Group Q]
-    (hQ : CFSG.IsQuasisimple Q) (N : Subgroup Q) [N.Normal] :
-    N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  set π := QuotientGroup.mk' (Subgroup.center Q) with hπ
-  have hNn : (N.map π).Normal :=
-    Subgroup.Normal.map inferInstance π (QuotientGroup.mk'_surjective _)
-  have := hsimple
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map π) with h | h
-  · left
-    rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-    exact h
-  · right
-    have hNZ : ∀ q : Q, ∃ n ∈ N, n⁻¹ * q ∈ Subgroup.center Q := by
-      intro q
-      have : π q ∈ N.map π := h ▸ Subgroup.mem_top _
-      obtain ⟨n, hn, hnq⟩ := this
-      refine ⟨n, hn, ?_⟩
-      rw [← QuotientGroup.ker_mk' (Subgroup.center Q), MonoidHom.mem_ker, map_mul, map_inv,
-        ← hπ, hnq, inv_mul_cancel]
-    have htop : (⊤ : Subgroup Q) = ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ := by
-      rw [← _root_.commutator_def]
-      exact (@Group.IsPerfect.commutator_eq_top Q _ hperf).symm
-    rw [eq_top_iff, htop, Subgroup.commutator_le]
-    intro x _ y _
-    obtain ⟨n₁, hn₁, hz₁⟩ := hNZ x
-    obtain ⟨n₂, hn₂, hz₂⟩ := hNZ y
-    have hx : x = (n₁⁻¹ * x) * n₁ := by
-      have := (Subgroup.mem_center_iff.mp hz₁) n₁
-      calc x = n₁ * (n₁⁻¹ * x) := by group
-        _ = (n₁⁻¹ * x) * n₁ := this
-    have hy : y = (n₂⁻¹ * y) * n₂ := by
-      have := (Subgroup.mem_center_iff.mp hz₂) n₂
-      calc y = n₂ * (n₂⁻¹ * y) := by group
-        _ = (n₂⁻¹ * y) * n₂ := this
-    rw [hx, hy, commutatorElement_mul_of_mem_center hz₁ hz₂, commutatorElement_def]
-    exact N.mul_mem (N.mul_mem (N.mul_mem hn₁ hn₂) (N.inv_mem hn₁)) (N.inv_mem hn₂)
 
 variable {G : Type} [Group G]
 
@@ -121,13 +84,13 @@ theorem commutatorElement_mem_pCoreOf {L V : Subgroup G}
     ∀ x ∈ L ⊓ Subgroup.centralizer (V : Set G), ∀ m ∈ L, ⁅x, m⁆ ∈ pCoreOf 2 L := by
   set K := (L ⊓ Subgroup.centralizer (V : Set G)).subgroupOf L with hK
   have hKn : K.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-    (Vol2.Ch10.SecD.le_normalizer_inf_centralizer hLN)
+    (normalizer_inf_centralizer hLN)
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥L) with hπ
   have hKbar : (K.map π).Normal := Subgroup.Normal.map hKn π (QuotientGroup.mk'_surjective _)
   have hcore : ∀ y : L, y ∈ CFSG.pCore 2 ↥L → (y : G) ∈ pCoreOf 2 L := fun y hy => by
     refine ⟨y, ?_, rfl⟩
     exact hy
-  rcases normal_le_center_or_eq_top_of_quasisimple hq (K.map π) with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq (K.map π) with h | h
   · intro x hx m hm
     have hxK : (⟨x, hx.1⟩ : L) ∈ K := Subgroup.mem_subgroupOf.mpr hx
     have hc := h ⟨⟨x, hx.1⟩, hxK, rfl⟩

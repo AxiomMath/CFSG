@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.StandardType.GGLargeDepRestrictAux
 import CFSG.LocalAnalysis.StandardType.GGLargeDepNoSymPath
 import CFSG.LocalAnalysis.StandardType.GGLargeDepNoSymLin
 import CFSG.LocalAnalysis.StandardType.GGLargeDepNoSymRel
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.LocalAnalysis.StandardType.GGIndepFixLineStep2Defs
 
 public section
 
@@ -42,34 +45,6 @@ private lemma l04fD5C_refl_conj {p : ℕ} [Fact p.Prime] {W : Type} [AddCommGrou
   · rw [l04fD5C_move_conj, LinearEquiv.finrank_map_eq]
     exact hdim
 
-private lemma l04fD5C_isConj_map_iff {G H : Type*} [Group G] [Group H] (e : G ≃* H) (a b : G) :
-    IsConj (e a) (e b) ↔ IsConj a b := by
-  rw [isConj_iff, isConj_iff]
-  constructor
-  · rintro ⟨c, hc⟩
-    refine ⟨e.symm c, ?_⟩
-    apply e.injective
-    simpa only [map_mul, map_inv, MulEquiv.apply_symm_apply] using hc
-  · rintro ⟨c, hc⟩
-    exact ⟨e c, by simpa only [map_mul, map_inv] using congrArg e hc⟩
-
-private lemma l04fD5C_commute_coe {p n : ℕ} [Fact p.Prime] {W : Type} [AddCommGroup W]
-    [Module (ZMod p) W] {Q : Subgroup (W ≃ₗ[ZMod p] W)}
-    {e : Q ≃* Equiv.Perm (Fin n)} {x y : Q} (h : Commute (e x) (e y)) :
-    Commute ((x : Q) : W ≃ₗ[ZMod p] W) ((y : Q) : W ≃ₗ[ZMod p] W) := by
-  have h1 : x * y = y * x := e.injective (by
-    rw [map_mul, map_mul]
-    exact h)
-  show (x : W ≃ₗ[ZMod p] W) * (y : W ≃ₗ[ZMod p] W) =
-    (y : W ≃ₗ[ZMod p] W) * (x : W ≃ₗ[ZMod p] W)
-  rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, h1]
-
-private lemma l04fD5C_orderOf_e_coe {p n : ℕ} [Fact p.Prime] {W : Type} [AddCommGroup W]
-    [Module (ZMod p) W] {Q : Subgroup (W ≃ₗ[ZMod p] W)}
-    (e : Q ≃* Equiv.Perm (Fin n)) (x : Q) :
-    orderOf (e x) = orderOf ((x : Q) : W ≃ₗ[ZMod p] W) := by
-  rw [MulEquiv.orderOf_eq, Subgroup.orderOf_coe]
-
 theorem ggLargeDep_noSym_aug {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
     {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)} {T : Type} {s : T → (V ≃ₗ[ZMod p] V)} {x : V}
@@ -103,10 +78,10 @@ theorem ggLargeDep_noSym_aug {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup
     apply Subtype.ext
     show (((ggLinRestrictHom Tfix ⟨r i, hA (hrg i)⟩) w : ↥Tfix) : V) =
       ((w : V) - (α i (w : V)) • h i)
-    rw [l04fD2_restrict_apply, C.lin.refl_form i (w : V)]
+    rw [l6f2_restrict_apply, C.lin.refl_form i (w : V)]
   have hrefl : ∀ i, GGLinRefl ((q i : ↥((ggLargeRho r s hA).range)) : ↥Tfix ≃ₗ[ZMod p] ↥Tfix) := by
     intro i
-    have h := l04fD2_restrict_refl (p := p) hp2 Tfix ⟨r i, hA (hrg i)⟩ (hmem i)
+    have h := l6f3_restrict_refl (p := p) hp2 Tfix ⟨r i, hA (hrg i)⟩ (hmem i)
       (β := α i) (l04fD2_pair_diag C i) (C.lin.refl_form i)
     have hq_eq : ((q i : ↥((ggLargeRho r s hA).range)) : ↥Tfix ≃ₗ[ZMod p] ↥Tfix)
         = ggLinRestrictHom Tfix ⟨r i, hA (hrg i)⟩ := rfl
@@ -123,7 +98,7 @@ theorem ggLargeDep_noSym_aug {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup
     have h1 : τ i * τ j = e (q i * q j) := by
       change e (q i) * e (q j) = e (q i * q j)
       rw [map_mul]
-    rw [h1, l04fD5C_orderOf_e_coe, Subgroup.coe_mul]
+    rw [h1, ggNineDepRowSymSuccAux_orderOf_e_coe, Subgroup.coe_mul]
     exact hrel1 i j hij
   have hfar : ∀ i j : Fin (N - 1), (i : ℕ) + 2 ≤ (j : ℕ) →
       Commute (τ i) (τ j) ∧ τ i ≠ τ j := by
@@ -160,7 +135,7 @@ theorem ggLargeDep_noSym_aug {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup
     exact Equiv.Perm.isConj_swap hcd hab'
   let s0 : ↥((ggLargeRho r s hA).range) := e.symm t
   have hconj_Q : IsConj (q i0) s0 := by
-    apply (l04fD5C_isConj_map_iff e (q i0) s0).mp
+    apply (isConj_equiv_iff e (q i0) s0).mp
     rwa [MulEquiv.apply_symm_apply]
   obtain ⟨xx, hxx⟩ := isConj_iff.mp hconj_Q
   have hs_eq : ((s0 : ↥((ggLargeRho r s hA).range)) : ↥Tfix ≃ₗ[ZMod p] ↥Tfix)
@@ -179,7 +154,7 @@ theorem ggLargeDep_noSym_aug {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup
       = ((q i : ↥((ggLargeRho r s hA).range)) : ↥Tfix ≃ₗ[ZMod p] ↥Tfix)
         * ((s0 : ↥((ggLargeRho r s hA).range)) : ↥Tfix ≃ₗ[ZMod p] ↥Tfix) := by
     intro i hi
-    apply l04fD5C_commute_coe (e := e) (x := s0) (y := q i)
+    apply ggNineDepRowSymSuccAux_commute_coe (e := e) (x := s0) (y := q i)
     have h := (htc i hi).1
     rw [show t = e s0 from (MulEquiv.apply_symm_apply e t).symm,
         show τ i = e (q i) from rfl] at h
@@ -204,7 +179,7 @@ theorem ggLargeDep_noSym_aug {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup
       rw [show t = e s0 from (MulEquiv.apply_symm_apply e t).symm,
           show τ j = e (q j) from rfl, ← map_mul]
     rw [h1] at h
-    rw [l04fD5C_orderOf_e_coe, Subgroup.coe_mul] at h
+    rw [ggNineDepRowSymSuccAux_orderOf_e_coe, Subgroup.coe_mul] at h
     exact h
   have hlin : LinearIndependent (ZMod p) u :=
     ggLargeDep_noSym_aug_lin (p := p) (m := N - 1) hp2 (W := ↥Tfix) hpair'

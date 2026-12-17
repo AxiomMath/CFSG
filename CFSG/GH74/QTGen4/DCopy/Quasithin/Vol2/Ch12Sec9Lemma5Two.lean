@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma5Two
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneL1
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneLemma6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,7 +40,7 @@ theorem hypF918_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hTK := T_le_normalizer_F4 h1222 h37 h38 hcx hV₁ hLK hK
   have hq' : CFSG.IsQuasisimple (↥K₁ ⧸ (pCoreOf 2 K₁).subgroupOf K₁) := by
     have e : (pCoreOf 2 K₁).subgroupOf K₁ = CFSG.pCore 2 ↥K₁ := by
-      rw [pCoreOf, map_subtype_subgroupOf']
+      rw [pCoreOf, map_subtype_subgroupOf_eq]
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq e.symm) hq
   refine
     { toHypF98 := L1286.hypF98_of_abelian_F4 h1222 h37 h38 h39 hcx.hyp hV₁ hU hHz
@@ -62,7 +64,7 @@ theorem fourList_of_simple_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : 
     have hK' : Group.IsPerfect ↥K₁ := Subgroup.isPerfect_iff.mpr hK.2.1
     exact Group.IsPerfect.ofSurjective (G := ↥K₁) (f := QuotientGroup.mk' _)
       (QuotientGroup.mk'_surjective _)
-  have hF := hypF918_F4 h1222 h37 h38 h39 hcx hV₁ hU hLK hK hHz (isQuasisimple_of_simple hperf hS)
+  have hF := hypF918_F4 h1222 h37 h38 h39 hcx hV₁ hU hLK hK hHz (isQuasisimple_of_perfect_of_isSimpleGroup hperf hS)
   have hTK := T_le_normalizer_F4 h1222 h37 h38 hcx hV₁ hLK hK
   obtain ⟨I, hV₁I, hIU, W, hW, hirrU⟩ := exists_isIrrPlusTildeU hF
   have h4 := (F918_4' hF (sqtkGroup hcx hHz) (conjClosure_eq hTK) hV₁I hIU W hW hirrU hD310

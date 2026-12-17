@@ -15,6 +15,7 @@ public import CFSG.Sporadic.Schreier.J4SSylowData
 public meta import CFSG.Sporadic.Schreier.J4SSylowData
 public import CFSG.Sporadic.J4.Local
 public import CFSG.Sporadic.Schreier.J4SSylow
+import Certificates.Kernel.J4Count.KFacts
 
 public noncomputable section
 
@@ -31,7 +32,7 @@ open CFSG.Sporadic.J4 CFSG.Sporadic.GLQ CFSG.Sporadic.SmallF2.Native
 theorem vS_conj_nf
     (n : ℕ) {e : ℕ} (he : e < 1024) :
     vS * nfElt n e * vS⁻¹ = nfElt (n ^^^ 4 ^^^ app11 elementColumns[e]! 4) e := by
-  rw [vS, η_inv', nfElt, nfElt,
+  rw [vS, KC.J4FixC.η_inv_self, nfElt, nfElt,
     show η 4 * (η n * uElt e) * η 4 = η 4 * η n * (uElt e * η 4 * (uElt e)⁻¹) * uElt e by group,
     uElt_acts he, ← η_xor, ← η_xor, Nat.xor_comm 4 n]
 
@@ -44,7 +45,7 @@ theorem uElt_conj_kgen
     {i e : ℕ} (hi : i < 4) (he : e < 1024) :
     kgen i * uElt e * (kgen i)⁻¹ = uElt ((conjTab[i]!)[e]!) := by
   obtain ⟨hlt, hcols⟩ := conj_all i hi e he
-  refine eq_of_actsBy (K.mul_mem (K.mul_mem (kgen_mem_K i) (U_le_K (uElt_mem_U e)))
+  refine CertificateChecks.KernelJ4Count.eq_of_actsBy' (K.mul_mem (K.mul_mem (kgen_mem_K i) (U_le_K (uElt_mem_U e)))
     (K.inv_mem (kgen_mem_K i))) (U_le_K (uElt_mem_U _)) ?_ (uElt_acts hlt)
   rw [hcols]
   exact actsBy_mul (actsBy_mul (kgen_acts hi) (uElt_acts he)) (kgen_inv_acts hi)
@@ -85,7 +86,7 @@ theorem uElt_parent
   generalize (discoveryParents[e]!)[1]! = g at hg heq ⊢
   have h := actsBy_mul (uElt_acts (by omega : p < 1024)) (kgen_acts hg)
   rw [← heq] at h
-  exact eq_of_actsBy (U_le_K (uElt_mem_U e)) (K.mul_mem (U_le_K (uElt_mem_U p)) (kgen_mem_K g))
+  exact CertificateChecks.KernelJ4Count.eq_of_actsBy' (U_le_K (uElt_mem_U e)) (K.mul_mem (U_le_K (uElt_mem_U p)) (kgen_mem_K g))
     (uElt_acts he) h
 
 theorem rep_uPairK :
@@ -199,7 +200,7 @@ theorem CTU_J4_every_inner_involution_conjugate_into_local_binary_subgroup :
     (fun t ht => by
       have hP : IsPGroup 2 (Subgroup.zpowers t) :=
         IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht, pow_one])
-      obtain ⟨g, hg⟩ := exists_conj_mem_sylow S0Sylow hP
+      obtain ⟨g, hg⟩ := Schreier.Tits.exists_conj_mem_sylow S0Sylow hP
       rw [S0Sylow_coe] at hg
       exact ⟨g, hg⟩)
     (fun t ht ho => mem_forest ht ho)

@@ -9,31 +9,11 @@ namespace CFSG.KC.VOrbRec
 
 open CFSG.KC.M1F2 CFSG.KC.Co1F2 CFSG.KC.VOrbFull CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Th.Native
 
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem andB_eq (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by cases a <;> rfl
-
-private theorem orB_eq (a b : Bool) : CFSG.KLie.CT.orB a b = (a || b) := by cases a <;> rfl
-
-private theorem notB_eq (a : Bool) : CFSG.KLie.CT.notB a = !a := by cases a <;> rfl
-
-private theorem pw2_eq (w : Nat) : CFSG.KLie.CT.pw2 w = 2 ^ w := Nat.one_shiftLeft w
-
-private theorem bit_eq (X i : Nat) : CFSG.KLie.CT.bit X i = X.testBit i := by
-  have e : CFSG.KLie.CT.bit X i = Nat.beq ((X >>> i) % 2) 1 := by
-    change Nat.beq ((X >>> i) &&& 1) 1 = _
-    rw [Nat.and_one_is_mod]
-  have h2 : X.testBit i = decide ((X >>> i) % 2 = 1) := by
-    rw [← Nat.testBit_zero, Nat.testBit_shiftRight, Nat.add_zero]
-  rw [e, h2]
-  rcases Nat.mod_two_eq_zero_or_one (X >>> i) with h | h <;> rw [h] <;> rfl
-
 private theorem closedAt_true {d MA MB M p : Nat} (h : closedAt d MA MB M p = true) :
     M.testBit (vmF d MA p) = true ∧ M.testBit (vmF d MB p) = true := by
   have e : closedAt d MA MB M p =
-      (CFSG.KLie.CT.bit M (vmF d MA p) && CFSG.KLie.CT.bit M (vmF d MB p)) := andB_eq _ _
-  rw [e, bit_eq, bit_eq, Bool.and_eq_true] at h
+      (CFSG.KLie.CT.bit M (vmF d MA p) && CFSG.KLie.CT.bit M (vmF d MB p)) := CertificateChecks.KernelCo1B.andB_eq_and _ _
+  rw [e, F2W.bit_eq, F2W.bit_eq, Bool.and_eq_true] at h
   exact h
 
 private theorem recAt_cons_true {d MA MB M r acc : Nat} {R : List Nat}
@@ -51,8 +31,8 @@ private theorem recAt_cons_true {d MA MB M r acc : Nat} {R : List Nat}
                 (CFSG.KLie.CT.orB (Nat.beq (vmF d MA q) p) (Nat.beq (vmF d MB q) p))
                 (CFSG.KLie.CT.andB (closedAt d MA MB M p)
                   (recAt d MA MB M R (acc ||| CFSG.KLie.CT.pw2 p))))))) := rfl
-  rw [e, strictB_eq, strictB_eq] at h
-  simp only [andB_eq, orB_eq, notB_eq, bit_eq, pw2_eq, Nat.and_two_pow_sub_one_eq_mod,
+  rw [e, SurjK.Pf.strictB_m, SurjK.Pf.strictB_m] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, O8.PA.ctNotB_eq, F2W.bit_eq, U20.pw2_eq, Nat.and_two_pow_sub_one_eq_mod,
     Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', Nat.beq_eq] at h
   obtain ⟨-, hp, hq, hpq, hcl, hR⟩ := h
   exact ⟨hp, hq, hpq, closedAt_true hcl, hR⟩
@@ -122,7 +102,7 @@ theorem vorbRecK_sound {d MA MB v₀ n M : Nat} {R : List Nat} (h : vorbRecK d M
       (CFSG.KLie.CT.andB (closedAt d MA MB M v₀) (recAt d MA MB M R (CFSG.KLie.CT.pw2 v₀)))) =
       true := h
   rw [length_rec] at h'
-  simp only [andB_eq, pw2_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h'
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, U20.pw2_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h'
   obtain ⟨hv0, hn, hcl0, hrec⟩ := h'
   obtain ⟨hM, hnd, hnew, hclR, hT⟩ := recAt_spec R _ hrec
   have hcl0' := closedAt_true hcl0

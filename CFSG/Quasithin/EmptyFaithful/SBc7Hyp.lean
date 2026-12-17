@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBc7HypCore
 public import CFSG.Quasithin.EmptyFaithful.SBc4H31
 public import CFSG.Quasithin.EmptyFaithful.SBc6Ctx
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -93,16 +97,16 @@ theorem card_quot_of_outcome31 (c : Ctx15331 T Mc M V₁ V₂ Yp I L t) (h : Out
   rcases hcases with hA | hG | ⟨hP, -⟩
   · right; left
     obtain ⟨α, hα, hαk, -⟩ := hA.2
-    rw [SBd5.card_quot_of_surj_ker' hα hαk, SBd5.card_alt_eq' (by norm_num)]
+    rw [ModB.card_quot_of_surj_ker hα hαk, card_altGroup (by norm_num)]
     decide
   · right; right
     obtain ⟨-, hpsu, -⟩ := hG
-    exact S153H.card_psu_three_three hpsu
+    exact Vol2.Ch11.SecA.card_of_isPSU_three hpsu
   · left
     obtain ⟨ψ, hψs, hψk⟩ := SBc6.exists_cover_of_ctx c.toCtx15330
     have hker' : ψ.ker = CFSG.pCore 2 ↥L := by
       ext x
-      rw [MonoidHom.mem_ker, hψk, AppC.mem_pCore_iff_mem_blockQ]
+      rw [MonoidHom.mem_ker, hψk, ModA5.mem_pCore_iff_mem_blockQ']
       constructor
       · intro hx
         have : (x : G) ∈ L ⊓ Subgroup.centralizer (UI153 T I : Set G) := ⟨x.2, hx⟩
@@ -113,7 +117,7 @@ theorem card_quot_of_outcome31 (c : Ctx15331 T Mc M V₁ V₂ Yp I L t) (h : Out
           rw [hker]
           exact hx
         exact this.2
-    rw [SBd5.card_quot_of_surj_ker' hψs hker']
+    rw [ModB.card_quot_of_surj_ker hψs hker']
     exact S153H.card_psl_three_two hP
 
 theorem card_field_eq_two (c : Ctx15331 T Mc M V₁ V₂ Yp I L t) (h : Outcome31 T V₁ I L)
@@ -122,7 +126,7 @@ theorem card_field_eq_two (c : Ctx15331 T Mc M V₁ V₂ Yp I L t) (h : Outcome3
     Fintype.card F = 2 := by
   have hq : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) =
       Nat.card (Matrix.SpecialLinearGroup (Fin 3) F) := by
-    rw [SBd5.card_quot_of_surj_ker' hα.1 hα.2]
+    rw [ModB.card_quot_of_surj_ker hα.1 hα.2]
     exact Nat.card_congr (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 F).symm.toEquiv
   have hF : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hFc]
   have hle : Nat.card (Matrix.SpecialLinearGroup (Fin 3) F) ≤ 6048 := by
@@ -165,7 +169,7 @@ theorem input31Hyperplane_holds : Input31Hyperplane := by
     refine ⟨y, hyY, hyL, fun h1 => hyn ?_⟩
     have h2 : (⟨y, hyL⟩ : ↥L) ∈ α.ker := h1
     rw [hmod.2] at h2
-    exact (AppC.mem_pCore_iff_mem_blockQ _).1 h2
+    exact (ModA5.mem_pCore_iff_mem_blockQ' _).1 h2
   have hQY : c134Q I L ≤ Subgroup.normalizer (Yp : Set G) := by
     rw [← hQeq]
     exact (blockU_le_Sgp c.toCtx15330).trans (Sgp_le_normalizer_Yp c.toCtx15330)

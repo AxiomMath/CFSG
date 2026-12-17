@@ -16,6 +16,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 public import CFSG.LocalAnalysis.StandardType.GGQTwoNativeGen
 public import CFSG.LocalAnalysis.StandardType.GGNbrU63
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSLieEsu
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -47,25 +48,8 @@ private theorem qTwoNbrH_le_map_conj_inv {Q : Type} [Group Q] (a : Q) {S J A : S
   change a⁻¹ * (a * z * a⁻¹) * a⁻¹⁻¹ = z
   group
 
-private theorem qTwoNbrH_comm_mul_right {Q : Type} [Group Q] (a b d : Q) (h : d * b = b * d) :
-    ⁅a * d, b⁆ = ⁅a, b⁆ := by
-  have h' : d * b * d⁻¹ = b := by rw [h, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * d * b * (a * d)⁻¹ * b⁻¹ = a * (d * b * d⁻¹) * a⁻¹ * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h']
-
-private theorem qTwoNbrH_comm_mul_left {Q : Type} [Group Q] (a b d : Q) (h : d * a = a * d) :
-    ⁅a, b * d⁆ = ⁅a, b⁆ := by
-  have h0 : d * a * d⁻¹ = a := by rw [h, mul_inv_cancel_right]
-  have h' : d * a⁻¹ * d⁻¹ = a⁻¹ := by
-    calc d * a⁻¹ * d⁻¹ = (d * a * d⁻¹)⁻¹ := by group
-      _ = a⁻¹ := by rw [h0]
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * d) * a⁻¹ * (b * d)⁻¹ = a * b * (d * a⁻¹ * d⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h']
-
 omit [Finite G] in
-private theorem qTwoNbrH_K_le_joinSup {p : ℕ} {B Bs L D J : Subgroup G} {x : G} {y : G}
+public theorem qTwoNbrH_K_le_joinSup {p : ℕ} {B Bs L D J : Subgroup G} {x : G} {y : G}
     {K : Subgroup G} (hM : QTwoNbrModel p B Bs x L D J y K)
     (_hcomp : ggQTwoNbrCompProp hM) (hblock : ggQTwoNbrBlockProp hM)
     (htransport : ggQTwoNbrTransportProp hM) :
@@ -215,19 +199,11 @@ private theorem qTwoNbrH_K_le_joinSup {p : ℕ} {B Bs L D J : Subgroup G} {x : G
     have hd1c : d1 * (p2 * d2) = (p2 * d2) * d1 :=
       hM.hDelta_central d1 hd1 (p2 * d2) (K.mul_mem (hPK hp2) (hM.hDelta_le_K hd2))
     have hd2c : d2 * p1 = p1 * d2 := hM.hDelta_central d2 hd2 p1 (hPK hp1)
-    rw [qTwoNbrH_comm_mul_right p1 (p2 * d2) d1 hd1c, qTwoNbrH_comm_mul_left p1 p2 d2 hd2c,
+    rw [ed_comm_left p1 (p2 * d2) d1 hd1c, ed_comm_right p1 p2 d2 hd2c,
       commutatorElement_def]
     exact P.mul_mem (P.mul_mem (P.mul_mem hp1 hp2) (P.inv_mem hp1)) (P.inv_mem hp2)
   calc K = ⁅K, K⁆ := hperf
     _ ≤ P := hcomm_le
-
-omit [Finite G] in
-theorem qTwoNbr_gen {p : ℕ} {B Bs L D J : Subgroup G} {x : G} {y : G} {K : Subgroup G}
-    (hM : QTwoNbrModel p B Bs x L D J y K)
-    (hcomp : ggQTwoNbrCompProp hM) (hblock : ggQTwoNbrBlockProp hM)
-    (htransport : ggQTwoNbrTransportProp hM) :
-    K ≤ ggQTwoNbrJoinSup Bs J K :=
-  qTwoNbrH_K_le_joinSup hM hcomp hblock htransport
 
 end CFSG.StandardType.QTwo
 

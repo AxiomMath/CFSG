@@ -52,10 +52,10 @@ theorem centralizer_le_of_four_eleven
     (hsup : J ⊔ FooteLit.oddCoreIn M = M)
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 11)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 11)} (hρ : IsPermAction θ ρ)
-    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X))
     {w : X} (hwH : w ∈ normalizer (Sol78.signalizerCompletion E E : Set X)) (hw2 : w * w = 1)
-    (hw4 : (ρ ⟨w, hHN hwH⟩).support.card = 4) :
+    (hw4 : (ρ ⟨w, hHN hwH⟩).supportFinset.card = 4) :
     centralizer ({w} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -69,13 +69,13 @@ theorem centralizer_le_of_four_eleven
     calc c * c = h * (w * w) * h⁻¹ := by rw [hcdef]; group
       _ = 1 := by rw [hw2]; group
   have hct : c ∈ centralizer ({t} : Set X) := hS₀C hhS
-  have hc4 : (ρ ⟨c, hHN hcH⟩).support.card = 4 := by
+  have hc4 : (ρ ⟨c, hHN hcH⟩).supportFinset.card = 4 := by
     have h1 : (⟨c, hHN hcH⟩ : ↥(normalizer (M : Set X))) =
         ⟨h, hHN hhH⟩ * ⟨w, hHN hwH⟩ * (⟨h, hHN hhH⟩)⁻¹ := rfl
-    rw [h1, map_mul, map_mul, map_inv, Perm.card_support_conj, hw4]
+    rw [h1, map_mul, map_mul, map_inv, Perm.card_supportFinset_conj, hw4]
   have hcJ : c ∈ normalizer (J : Set X) := S.centralizer_le_normalizer hT13 hML hSch hct
   obtain ⟨ρJ, hρJ⟩ := exists_isPermAction (M := J) (by norm_num) (by norm_num) e
-  have hcJ4 : (ρJ ⟨c, hcJ⟩).support.card = 4 := by
+  have hcJ4 : (ρJ ⟨c, hcJ⟩).supportFinset.card = 4 := by
     rw [← card_support_rho_eq_rhoJ (by norm_num) hJM hsup hρ hρJ hcJ (hHN hcH)]
     exact hc4
   obtain ⟨L₀, F, -, -, -, hL₀C, -, hFL₀, hFJ, hF4, hFsq, ⟨DF, hDF, hFs⟩, -, -⟩ :=
@@ -108,7 +108,7 @@ theorem centralizer_le_of_four_eleven
     have hv1' : v ≠ 1 := fun h => hv1 (Subtype.ext h)
     have hvF := hTF hvT
     have hv2 : v * v = 1 := hFsq v hvF
-    have hv4 : (ρ ⟨v, le_normalizer (hJM (hFJ hvF))⟩).support.card = 4 := by
+    have hv4 : (ρ ⟨v, le_normalizer (hJM (hFJ hvF))⟩).supportFinset.card = 4 := by
       have h1 := card_support_rho_eq_of_sup (by norm_num) e hJM hsup hρ (hFJ hvF)
       rw [card_support_coreImage_of_four e (hFJ hvF) hv2 hv1' hDF
         (fun ω hω => hFs ⟨v, hFJ hvF⟩ hvF ω hω)] at h1

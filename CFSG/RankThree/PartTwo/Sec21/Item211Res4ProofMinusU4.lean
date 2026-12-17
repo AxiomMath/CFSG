@@ -8,6 +8,9 @@ import CFSG.ClassicalGroups.Unitary.Finite
 import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofExcInner
 import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofU42Char
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -75,8 +78,8 @@ theorem excMinus_U4_short {K : Type} [Field K] [Finite K] {p : ℕ} [Fact p.Prim
     have := Nat.le_of_dvd (by norm_num) this
     omega
   have hZ4 : ∀ s : Kˣ, GeneralLinearGroup.scalar (Fin 4) s ∈ SU₄ → s ^ 4 = 1 :=
-    fun s hs => pow_four_eq_one_of_det_scalar (mem_SUid.1 hs).1
-  have hinj := Item211Lie2Proof.conj_injective' hZ
+    fun s hs => pow_four_of_det_scalar (mem_SUid.1 hs).1
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨hφ, hker, hdec⟩ := data_U4_short hK hQ hα3 hα1 hQA
   obtain ⟨-, hcomm, -⟩ := bridge _ hZ hZ4 hA3 _ hφ hdec hDi hDe hfD
   have hTC : T ≤ (MulAut.conj : PSU₄ →* MulAut PSU₄).range ⊓
@@ -92,7 +95,7 @@ theorem excMinus_U4_short {K : Type} [Field K] [Finite K] {p : ℕ} [Fact p.Prim
     rintro (rfl | rfl)
     · exact Subgroup.one_mem _
     · exact Subgroup.mem_center_iff.mpr fun g => Subtype.ext (by simp)
-  obtain ⟨t₂, ht₂T, ht₂1, ht₂u⟩ := exists_ne_one_ne hT4 u
+  obtain ⟨t₂, ht₂T, ht₂1, ht₂u⟩ := exists_mem_ne_ne hT4 u
   obtain ⟨U, hUu⟩ := hTr hu
   obtain ⟨V, hVt⟩ := hTr ht₂T
   have hTcomm : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x := fun x hx y hy =>
@@ -391,8 +394,8 @@ theorem excMinusFor_U4 {K : Type} [Field K] [Finite K] {p : ℕ} [Fact p.Prime] 
     (hZ : Subgroup.center PSU₄ = ⊥) : Item211Lie2Proof.ExcMinusFor PSU₄ := by
   classical
   have hZ4 : ∀ s : Kˣ, GeneralLinearGroup.scalar (Fin 4) s ∈ SU₄ → s ^ 4 = 1 :=
-    fun s hs => pow_four_eq_one_of_det_scalar (mem_SUid.1 hs).1
-  have hinj := Item211Lie2Proof.conj_injective' hZ
+    fun s hs => pow_four_of_det_scalar (mem_SUid.1 hs).1
+  have hinj := conj_injective_of_center_bot hZ
   intro D T hDi hTi hDe _ hTe hT4 _ hTD u hu hu1 f hf
   obtain ⟨hfD, hfT⟩ := Subgroup.mem_inf.mp hf
   rw [Subgroup.mem_centralizer_iff]
@@ -435,7 +438,7 @@ theorem ks211ExcMinusU4_holds : KS211ExcMinusU4 := by
     ring
   have hproj : projSU 4 p 1 =
       projImage (SUid (unitaryInvolution (GaloisField p (2 * 1)) p 1) 4) := by
-    rw [SUid_eq_statedSU hK 4, CFSG.RankThree.PartTwo.Census.projImage_statedSU]
+    rw [SUid_eq_statedSU hK 4, PGLModel.projImage_statedSU]
   refine Item211Lie2Proof.excMinusFor_of_mulEquiv (MulEquiv.subgroupCongr hproj) ?_
   exact excMinusFor_U4 hp3 hp1 hK center_projImage_SUid_eq_bot
 

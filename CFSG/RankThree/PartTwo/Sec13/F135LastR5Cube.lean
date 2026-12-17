@@ -9,16 +9,6 @@ namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
-theorem r5b_isElementaryAbelian_of_isElemAbelian {p : ℕ} {K : Type*} [Group K] {E : Subgroup K}
-    (hE : CFSG.Open.IsElemAbelian p E) : CFSG.IsElementaryAbelian p E := by
-  unfold CFSG.Open.IsElemAbelian at hE
-  obtain ⟨hc, hexp⟩ := hE
-  exact
-    { toIsMulCommutative := hc
-      exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x => Subtype.ext (by
-        rw [Subgroup.coe_pow, Subgroup.coe_one]
-        exact hexp x x.2) }
-
 theorem r5b_isElemAbelian_of_isElementaryAbelian {p : ℕ} {K : Type*} [Group K] {E : Subgroup K}
     [CFSG.IsElementaryAbelian p E] : CFSG.Open.IsElemAbelian p E := by
   unfold CFSG.Open.IsElemAbelian

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisE16d
 public import CFSG.Goldschmidt.Final
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public noncomputable section
 
@@ -19,7 +21,7 @@ theorem normalizer_le (hB : CaseB D) {K : Subgroup X} (hK : gComp D.E K)
     (hEK : D.E ≤ K) {g : X} (hg : g ∈ normalizer (D.E : Set X)) {k : X} (hk : k ∈ K) :
     g * k * g⁻¹ ∈ K := by
   have hEKg : D.E ≤ K.map (MulAut.conj g).toMonoidHom := fun e he => by
-    rw [mem_conj_iff]
+    rw [mem_conj_map]
     have h := (mem_normalizer_iff.mp (inv_mem hg) e).mp he
     rw [inv_inv] at h
     exact hEK h
@@ -53,7 +55,7 @@ theorem psi_eq_one (hB : CaseB D) {K : Subgroup X} (hK : gComp D.E K) (hEK : D.E
       (zpowers_le.mpr (m ^ r).2)
   have hEq := ((hB.comp_facts hK).2 hEK).2 _ hR le_sup_left (sup_le hEK (zpowers_le.mpr hmK))
   have hmE : ((m ^ r : normalizer (D.E : Set X)) : X) ∈ D.E :=
-    hEq.le (mem_sup_right (mem_zpowers _))
+    hEq.le (Subgroup.mem_sup_right (mem_zpowers _))
   rw [← hpsi]
   exact (D.psi_eq_one_iff _).mpr (D.E_le_centralizer hmE)
 
@@ -95,7 +97,7 @@ theorem psi_comm (hB : CaseB D) {K : Subgroup X} (hK : gComp D.E K) (hEK : D.E �
       rw [hmA, one_mul, mul_one]
     · exfalso
       apply hAodd
-      rw [← card_map_of_injective (f := e.toMonoidHom) e.injective, h, card_top, card_A5]
+      rw [← card_map_of_injective (f := e.toMonoidHom) e.injective, h, card_top, card_alternatingGroup_fin_five]
       norm_num
   ·
     obtain ⟨e⟩ := he
@@ -108,7 +110,7 @@ theorem psi_comm (hB : CaseB D) {K : Subgroup X} (hK : gComp D.E K) (hEK : D.E �
       · exfalso
         apply hAodd
         have h1 := card_map_dvd (A.map e.toMonoidHom) (MonoidHom.snd _ _)
-        rw [card_map_of_injective (f := e.toMonoidHom) e.injective, h, card_top, card_A5] at h1
+        rw [card_map_of_injective (f := e.toMonoidHom) e.injective, h, card_top, card_alternatingGroup_fin_five] at h1
         exact dvd_trans (by norm_num) h1
     have h2 : (e (D.psi.rangeRestrict m)).2 = 1 := by
       have h := mem_map_of_mem (MonoidHom.snd _ _) (mem_map_of_mem e.toMonoidHom hmA)
@@ -135,7 +137,7 @@ theorem conj_mem_T_sup (hB : CaseB D) {K : Subgroup X} (hK : gComp D.E K) (hEK :
       group
     have hcen : n * t * n⁻¹ * t⁻¹ ∈ centralizer (D.E : Set X) := (D.psi_eq_one_iff _).mp hc'
     rw [show n * t * n⁻¹ = (n * t * n⁻¹ * t⁻¹) * t by group]
-    exact mul_mem (mem_sup_right hcen) (mem_sup_left ht)
+    exact mul_mem (Subgroup.mem_sup_right hcen) (Subgroup.mem_sup_left ht)
   · push Not at hn
     exact hn n hnN t ht
 

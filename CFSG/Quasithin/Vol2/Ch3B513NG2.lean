@@ -55,14 +55,14 @@ theorem c1g2_holds (hIdent : AsB42Ident) (h42 : AsB42) (hA21 : AsA21SQTKSection)
     have hL : B5.G2D.G2Orders G n := by
       right
       refine ⟨hn, ?_⟩
-      have hinj := FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hr
+      have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hr
       have hc : Nat.card ↥(quasithinG2 K) = Nat.card G :=
         Nat.card_congr (Equiv.ofBijective π ⟨hinj, hr.1⟩)
       rw [← hc, card_quasithinG2_1527d hK, hK]
-    obtain ⟨D, hD⟩ := exists_isFFStarMin hne hB53.2.1
+    obtain ⟨D, hD⟩ := B56.exists_isFFStarMin hne hB53.2.1
     obtain ⟨-, hDc, hfix, hfixc⟩ :=
       B5.G2D.offender_facts hIdent h42 hW hB51 hU (by omega) hcardS hL hD.1
-    refine hasGood_of_offender_le hW hD (commV_mono hD.1.1) ?_
+    refine hasGood_of_offender_le hW hD (GroupTheory.commV_mono_g7m hD.1.1) ?_
     rw [inf_comm, ← hfix, hfixc, hDc]
     calc Nat.card ↥(fixV G ⊓ commV G) * 2 ^ (3 * n) ≤ 2 ^ n * 2 ^ (3 * n) :=
           Nat.mul_le_mul_right _ hC

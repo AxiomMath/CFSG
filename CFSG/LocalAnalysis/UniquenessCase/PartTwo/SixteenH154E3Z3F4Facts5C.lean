@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Z3F4Facts5A
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Z3F4Facts5B
+import CFSG.Shared.LinearAlgebra.FixedPointFreeOrderThreeField
 
 @[expose] public section
 
@@ -144,7 +145,7 @@ theorem s16h_e3_z3f5_card_diagHom_range {f : (Module.End F V)ˣ}
   rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective hinj, Subgroup.card_top,
     Nat.card_prod]
   have hcard : Nat.card Fˣ = 3 := by
-    rw [Nat.card_units, s16h_e3_z3f5_card_omegaField]
+    rw [Nat.card_units, GorensteinLyons.OrderThreeHermitian.natCard_omegaField]
   rw [hcard]
 
 omit [FiniteDimensional F V] in

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeDefs
 import CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModelSelector
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -164,7 +165,7 @@ private theorem isElemAbelian_coordTorus_range (n m : ℕ) (hm : m ≤ n) :
       rw [Nat.card_zpowers, orderOf_tGL]] at h
     exact h
   have : IsElementaryAbelian 3 (coordTorus n m hm).range :=
-    isElementaryAbelian_range (coordTorus n m hm) hcomm hexp
+    Quasithin.H13.NQCat.isElementaryAbelian_range_of_comm (coordTorus n m hm) hcomm hexp
   exact isElemAbelian_of_isElementaryAbelian
 
 private theorem coordTorus_commute_lastGL (n m : ℕ) (hm : m < n)
@@ -210,7 +211,7 @@ private theorem twoLocal_coordTorus (n m : ℕ) (hm : m < n) :
   let hn : 1 ≤ n := by omega
   refine ⟨lastT2 n hn, lastT2_isPGroup n hn, lastT2_ne_bot n hn, ?_⟩
   rintro b ⟨x, rfl⟩
-  exact CFSG.ClassicalInvolution.GlaubermanAut.mem_normalizer_zpowers_of_commute
+  exact zElement_mem_normalizer_zpowers_of_commute
     (coordTorus_commute_lastGL n m hm x sGL)
 
 theorem exists_twoLocal_elementaryAbelian (n m : ℕ) (hm : m < n) :

@@ -249,8 +249,8 @@ theorem hnInvolutionTransport_of_native
     norm_num
   obtain ⟨w, hwβ⟩ := CFSG.RankThree.PartOne.exists_inner_of_pow_eq_one_of_not_dvd_card_outer
     Nat.prime_five hOut β (by rw [← hβ]; exact pow_orderOf_eq_one β)
-  have hcenT : Subgroup.center T = ⊥ := CFSG.RankThree.PartOne.center_eq_bot_of_simple hnab
-  have hinj := CFSG.RankThree.PartOne.conj_injective_of_center_eq_bot hcenT
+  have hcenT : Subgroup.center T = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
+  have hinj := LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hcenT
   have hw5 : orderOf w = 5 := by
     have h1 := orderOf_injective _ hinj w
     rw [hwβ] at h1

@@ -8,6 +8,7 @@ public import CFSG.Sporadic.He.Simple
 public import CFSG.Sporadic.Co3
 public import CFSG.Sporadic.ON
 public import CFSG.Sporadic.HN
+import CFSG.Shared.GH74.Generic.JMaxDefs
 
 public section
 
@@ -61,21 +62,10 @@ theorem hAltD_of_ofLieType (hK : OfLieType K) :
   have h67 := inG2Depth_eq_six_or_seven_of_ofLieType hK hKd
   exact fun hA => hA.2 (ofLieType_of_inG2Depth_six_or_seven h67 hK')
 
-theorem ofLieType_of_lieModel_simple (hs : IsSimpleGroup K) (hnab : ∃ a b : K, a * b ≠ b * a)
-    {t : StatedLieTag} {n p f : ℕ} (h : LieModel K t n p f) : OfLieType K := by
-  have hc : center K = ⊥ := by
-    obtain ⟨a, b, hab⟩ := hnab
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center K) with hb | ht
-    · exact hb
-    · exfalso
-      have ha : a ∈ center K := by rw [ht]; exact Subgroup.mem_top a
-      exact hab ((Subgroup.mem_center_iff.1 ha b).symm)
-  exact ⟨t, n, p, f, lieModel_of_mulEquiv (mulEquivOfCenterBot hc) h⟩
-
 theorem hAltD_of_lieModel (hs : IsSimpleGroup K) (hnab : ∃ a b : K, a * b ≠ b * a)
     {t : StatedLieTag} {n p f : ℕ} (h : LieModel K t n p f) :
     ∀ (K' : Type) [Group K'], InG2Depth (d2 K) K' → ¬ IsAltQuot K' :=
-  hAltD_of_ofLieType (ofLieType_of_lieModel_simple hs hnab h)
+  hAltD_of_ofLieType (BProg.B2.GHTrichotomy.ofLieType_of_lieModel hs hnab h)
 
 theorem hAltD_S1 (h : IsSL4Model K) :
     ∀ (K' : Type) [Group K'], InG2Depth (d2 K) K' → ¬ IsAltQuot K' :=
@@ -106,7 +96,7 @@ theorem not_isAltQuot_of_simple_card {K : Type} [Group K] (hs : IsSimpleGroup K)
     (hne : ∀ n : ℕ, 5 ≤ n → n.factorial / 2 ≠ N) : ¬ IsAltQuot K := by
   rintro ⟨⟨n, hn, ⟨e⟩⟩, -⟩
   have hc : center K = ⊥ := by
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_isQuasisimple_aux hq
+    obtain ⟨a, b, hab⟩ := C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hq
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center K) with hb | ht
     · exact hb
     · exfalso
@@ -119,15 +109,6 @@ theorem not_isAltQuot_of_simple_card {K : Type} [Group K] (hs : IsSimpleGroup K)
     have : Nontrivial (Fin n) := ⟨⟨0, by omega⟩, ⟨1, by omega⟩, by simp⟩
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
   exact hne n hn (by rw [← h2, h1, hN])
-
-theorem center_eq_bot_of_simple_quasisimple {K : Type} [Group K] (hs : IsSimpleGroup K)
-    (hq : IsQuasisimple K) : center K = ⊥ := by
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_isQuasisimple_aux hq
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center K) with hb | ht
-  · exact hb
-  · exfalso
-    have ha : a ∈ center K := by rw [ht]; exact Subgroup.mem_top _
-    exact hab ((Subgroup.mem_center_iff.1 ha b).symm)
 
 @[expose] def SporadicDepthFacts : Prop :=
   ∀ (K : Type) [Group K],
@@ -156,9 +137,9 @@ theorem sporadicDepthFacts :
   · rintro ⟨e⟩
     exact simple_card_of_mulEquiv e CFSG.Sporadic.McL.isSimpleGroup_McL CFSG.Sporadic.McL.card_McL
   · rintro ⟨e⟩
-    exact simple_card_of_mulEquiv e CFSG.Sporadic.Ly.isSimpleGroup_Ly CFSG.Sporadic.Ly.card_Ly
+    exact simple_card_of_mulEquiv e CFSG.Sporadic.Ly.isSimpleGroup_Ly CFSG.Sporadic.Ly.card_Ly'
   · rintro ⟨e⟩
-    exact simple_card_of_mulEquiv e CFSG.Sporadic.ON.isSimpleGroup_ON CFSG.Sporadic.ON.card_ON
+    exact simple_card_of_mulEquiv e CFSG.Sporadic.ON.isSimpleGroup_ON CFSG.Sporadic.ON.card_ON_eq
   · rintro ⟨e⟩
     exact simple_card_of_mulEquiv e CFSG.Sporadic.HN.isSimpleGroup_HN CFSG.Sporadic.HN.card_HN
 
@@ -173,7 +154,7 @@ theorem J1_not_alt_class (hF : SporadicDepthFacts) (hJ1 : NativeSporadic.IsSpora
   obtain ⟨hsK, hcK⟩ := (hF K).1 hJ1
   obtain ⟨hG, h⟩ := h
   have hqK : IsQuasisimple K := hG.1.1
-  have hKc : center K = ⊥ := center_eq_bot_of_simple_quasisimple hsK hqK
+  have hKc : center K = ⊥ := Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hsK hqK
   have hne := fun (n : ℕ) (hn : 5 ≤ n) => (factorial_half_ne_sporadic_order hn)
   have hcardAlt : ∀ n : ℕ, 5 ≤ n → Nonempty (K ≃* alternatingGroup (Fin n)) → False := by
     rintro n hn ⟨e⟩
@@ -288,10 +269,10 @@ theorem not_isL3Odd_of_elemAb_sylow {K : Type} [Group K] [Finite K]
   have hcyc : IsCyclic ↥(R : Subgroup K) := by
     rcases hmod with hm | hm
     · have := (CFSG.GH74.KGroups.L3Eps.l3eps_center_sylow (t := .PSL) (Or.inl rfl) hp2
-        (stated_of_lieModel_PSL hm) hS hmax).1
+        (BProg.B2.T4.T4OutCore.stated_PSL hm) hS hmax).1
       rwa [inf_eq_left.2 hle] at this
     · have := (CFSG.GH74.KGroups.L3Eps.l3eps_center_sylow (t := .PSU) (Or.inr rfl) hp2
-        (stated_of_lieModel_PSU hm) hS hmax).1
+        (BProg.B2.T4.T4OutCore.stated_PSU hm) hS hmax).1
       rwa [inf_eq_left.2 hle] at this
   obtain ⟨g, hg⟩ := hcyc.exists_ofOrder_eq_natCard
   rw [hcard] at hg
@@ -307,7 +288,7 @@ theorem hd0_S45 [Finite K] (hKB : S45.KBase K) (hg2 : InG2 K) (hK : S45.IsJ1OrRe
   · rcases hK with hJ1 | ⟨f, h⟩
     · exact d2_ne_zero_of_inG2Depth (i := 4)
         ⟨hg2, Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, hl, Or.inl hJ1⟩)))⟩
-    · exact absurd (ofLieType_of_lieModel_simple hKB.1 (exists_noncomm_of_isQuasisimple_aux hg2.1.1) h) hl
+    · exact absurd (BProg.B2.GHTrichotomy.ofLieType_of_lieModel hKB.1 (C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hg2.1.1) h) hl
 
 end DepthNeZero
 
@@ -316,6 +297,6 @@ theorem hAltD_S45 (hF : SporadicDepthFacts) {K : Type} [Group K] (hq : IsQuasisi
     ∀ (K' : Type) [Group K'], InG2Depth (d2 K) K' → ¬ IsAltQuot K' := by
   rcases hK with hJ1 | ⟨f, h⟩
   · exact hAltD_J1 hF hJ1
-  · exact hAltD_ree hs (exists_noncomm_of_isQuasisimple_aux hq) h
+  · exact hAltD_ree hs (C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hq) h
 
 end CFSG.GH74.Generic

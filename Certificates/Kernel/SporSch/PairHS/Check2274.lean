@@ -23,52 +23,9 @@ open CFSG.Sporadic.SmallOddCore
 
 section HS
 
-theorem srch_eqP {X Y : Nat → Nat} {x y : Equiv.Perm (Fin 3850)} (hX : RepF 3850 X x)
-    (hY : RepF 3850 Y y) (hx : x ∈ P3) (hy : y ∈ P3) (h01 : X 0 = 1) {V : Nat → Nat}
-    (hV : ∀ g < 5, ∀ r < 5, Nat.beq (PHSCn.srAt X Y (Nat.add (Nat.mul g 5) r))
-      (V (Nat.add (Nat.mul g 5) r)) = true) :
-    Nat.card {g : P3 // (g : Equiv.Perm (Fin 3850)) * x = y * g} = sumN 25 V := by
-  have h := Tab.srch4_proved (b0 := 0) (b1 := 1) (bs := [2, 3]) hsChainArrays
-    PairHS.chain_check.1 (by norm_num) tc hX hY hx hy h01
-  rw [← h, Nat.eq_of_beq_eq_true PHSCn.c0]
-  refine chunk_sum 25 154 _ V fun q hq => ?_
-  have := Nat.eq_of_beq_eq_true (hV (q / 5) (by omega) (q % 5) (Nat.mod_lt _ (by norm_num)))
-  rw [split] at this
-  exact this
-
-theorem cent_zP : Nat.card {g : P3 // (g : Equiv.Perm (Fin 3850)) * zE = zE * g} = 11 := by
-  rw [srch_eqP zRep zRep zMem zMem
-    (Nat.eq_of_beq_eq_true repsF.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1) PHSCn.srZ_all]
-  exact Nat.eq_of_beq_eq_true PHSCn.vZ
-
-theorem cent_ziP : Nat.card {g : P3 // (g : Equiv.Perm (Fin 3850)) * zE = ziE * g} = 0 := by
-  rw [srch_eqP zRep ziRep zMem ziMem
-    (Nat.eq_of_beq_eq_true repsF.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1) PHSCn.srZI_all]
-  exact Nat.eq_of_beq_eq_true PHSCn.vZI
-
-theorem not_conj_zP : ¬IsConj zK zK⁻¹ := by
-  intro h
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  have hc' : (c : Equiv.Perm (Fin 3850)) * zE = ziE * c := by
-    have : c * zK = zK⁻¹ * c := by rw [← hc, inv_mul_cancel_right]
-    have := congrArg Subtype.val this
-    rw [ziE_eq]
-    exact this
-  have hne : Nonempty {g : P3 // (g : Equiv.Perm (Fin 3850)) * zE = ziE * g} := ⟨⟨c, hc'⟩⟩
-  have := Nat.card_pos (α := {g : P3 // (g : Equiv.Perm (Fin 3850)) * zE = ziE * g})
-  rw [cent_ziP] at this
-  exact absurd this (lt_irrefl 0)
-
-theorem closedAP : ∀ i < EA.1.size, ∀ l < PairHS.gens.size, ∃ j < EA.1.size,
-    baseImgs PairHS.bs (nfWord (rawLevels 3850 hsStrongArrs PairHS.baseArr) EA.1[j]!) =
-      conjImgs PairHS.bs PairHS.gens[l]! PairHS.gensInv[l]!
-        (nfWord (rawLevels 3850 hsStrongArrs PairHS.baseArr) EA.1[i]!) :=
-  ClTP.closNFT_closedP (bs := PairHS.bs) (rep := PairHS.wA) PHSCheck.binds PHSCheck.perm PHSC.ho
-    (by decide) PHSCheck.tabs rfl PHSCheck.hg PHSCheck.repA_eq PHSCheck.okA
-
 theorem card_clAP : Nat.card {y : P3 // IsConj tAK y} = 5775 := by
   rw [card_class_of_closed hsChainArrays (chainCheckFacts PairHS.chain_check.1) hsChain_valid.1
-    hH hbs hs_gens hgen repWA tAMem okA closedAP (List.nodup_append.1 keys_nodup).1, sizeA]
+    hH CFSG.Sporadic.Schreier.hs_bs_lt hs_gens hgen repWA tAMem okA CertificateChecks.KernelSporSch.PHSCount.closedA (List.nodup_append.1 keys_nodup).1, sizeA]
 
 theorem keysA : EA.1.toList.map (fun nf => imgKey 3850 (baseImgs PairHS.bs
       (nfWord (rawLevels 3850 hsStrongArrs PairHS.baseArr) nf))) =
@@ -81,23 +38,23 @@ theorem keyL_keyElt {f : Nat → Nat} {g : Equiv.Perm (Fin 3850)} (hf : RepF 385
   rw [ClP.keyL_eq, keyElt]
   congr 1
   refine List.map_congr_left fun b hb => ?_
-  rw [dite_eq_left (hbs b hb)]
-  exact hf b (hbs b hb)
+  rw [dite_eq_left (CFSG.Sporadic.Schreier.hs_bs_lt b hb)]
+  exact hf b (CFSG.Sporadic.Schreier.hs_bs_lt b hb)
 
 theorem xA_conj {i : Nat} (hi : i < 5775) : IsConj tAK (mk (xA i) (xA_mem hi)) := by
   have hsz : EA.1.size = 5775 := sizeA
   have hi' : i < EA.1.size := hsz ▸ hi
   obtain ⟨hnf, c, hc, hce⟩ := closureOK_spec hsChainArrays (chainCheckFacts PairHS.chain_check.1)
-    hsChain_valid.1 hH hbs hs_gens repWA tAMem okA i hi'
+    hsChain_valid.1 hH CFSG.Sporadic.Schreier.hs_bs_lt hs_gens repWA tAMem okA i hi'
   have hmem := nfElt_mem hsChainArrays (chainCheckFacts PairHS.chain_check.1) hsChain_valid.1 hnf
   have hk : (EA.1.toList.map fun nf => imgKey 3850 (baseImgs PairHS.bs
       (nfWord (rawLevels 3850 hsStrongArrs PairHS.baseArr) nf)))[i]? = some (PHSCl.KA i) := by
     rw [keysA, List.getElem?_map, List.getElem?_range (cSzA ▸ hi), Option.map_some]
   rw [List.getElem?_map, Array.getElem?_toList, Array.getElem?_eq_getElem hi', Option.map_some,
-    ← getElem!_pos EA.1 i hi', imgKey_baseImgs hbs (repW_nfWord hsChainArrays
+    ← getElem!_pos EA.1 i hi', imgKey_baseImgs CFSG.Sporadic.Schreier.hs_bs_lt (repW_nfWord hsChainArrays
       (chainCheckFacts PairHS.chain_check.1) hnf), Option.some_inj] at hk
   have hx : xA i = nfElt 3850 hsStrongArrs PairHS.baseArr EA.1[i]! := by
-    refine keyElt_inj hH hbs (xA_mem hi) hmem ?_
+    refine keyElt_inj hH CFSG.Sporadic.Schreier.hs_bs_lt (xA_mem hi) hmem ?_
     rw [hk, key_recA hi, keyL_keyElt (E_rep (inv_recA hi).1)]
   refine isConj_iff.2 ⟨⟨c, hc⟩, Subtype.ext ?_⟩
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -153,7 +110,7 @@ theorem scanW_card (w : P3) {Z ZI : Nat → Nat} (hZ : RepF 3850 Z w)
       rw [split] at this
       exact this
   have hv : sumN 12 PHSW.VZ = 11 := by decide
-  rw [hv, sumN_finset] at hs
+  rw [hv, PJ2Facts.sumN_eq_sum] at hs
   have hs2 : ∑ i ∈ Finset.range (12 * 512), (if i < 5775 ∧
       orderOf (xA i * (w : Equiv.Perm (Fin 3850))) = 5 ∧
       orderOf ((w : Equiv.Perm (Fin 3850)) * xA i * (w : Equiv.Perm (Fin 3850))⁻¹ * xA i) = 5 ∧
@@ -224,10 +181,10 @@ theorem card_wordConds : Nat.card {y : P3 // HSWordConds tAK y} = 15360 := by
   have hdvd : ¬11 ^ 2 ∣ Nat.card P3 := by
     rw [card_P3]
     norm_num
-  have h := CFSG.KS.SylowCount.pair_total_eleven tAK Qc qc_conj hdvd zK_ord nuK_eq not_conj_zP
+  have h := CFSG.KS.SylowCount.pair_total_eleven tAK Qc qc_conj hdvd zK_ord nuK_eq CertificateChecks.KernelSporSch.PHSCount.not_conj_z
   simp only [card_filt, Fintype.card_eq_nat_card] at h
   have e1 : Nat.card {y : P3 // IsConj tAK y} = 5775 := card_clAP
-  have e2 : Nat.card {c : P3 // c * zK = zK * c} = 11 := cent_K zK cent_zP
+  have e2 : Nat.card {c : P3 // c * zK = zK * c} = 11 := cent_K zK CertificateChecks.KernelSporSch.PHSCount.cent_z
   have e3 : Nat.card {x : P3 // IsConj tAK x ∧ Qc x (x⁻¹ * zK)} = 11 :=
     scanW_card zK zRep ziRepZ PHSW.scZ_all
   have e4 : Nat.card {x : P3 // IsConj tAK x ∧ Qc x (x⁻¹ * zK⁻¹)} = 11 :=

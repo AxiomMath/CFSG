@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofHelpers
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CharThreeU33Tools
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -24,12 +25,12 @@ theorem exists_map_le_lineSub {e : ℕ} (he : e ≠ 0) {X : Type} [Group X] [Fin
       D.map (θ.trans (MulAut.conj g⁻¹)).toMonoidHom ≤ lineSub a₀ b₀ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite SL(3, GaloisField 3 e) := Finite.of_injective _ Subtype.val_injective
-  have hD' : CFSG.Assembly.IsElemAbelian 3 (D.map θ.toMonoidHom) := isElemAbelian_map' _ hD
+  have hD' : CFSG.Assembly.IsElemAbelian 3 (D.map θ.toMonoidHom) := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card
     (P₀ := heis (GaloisField 3 e))
     (by rw [card_heis, GaloisField.card 3 e he, factorization_card_SL_three he, ← pow_mul,
       mul_comm])
-    (Sec5.isPGroup_of_isElemAbelian hD')
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hD')
   have hle : (D.map θ.toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom ≤ heis (GaloisField 3 e) :=
     Item434AltPerm.map_conj_inv_le hg
   have hmap : D.map (θ.trans (MulAut.conj g⁻¹)).toMonoidHom =
@@ -37,7 +38,7 @@ theorem exists_map_le_lineSub {e : ℕ} (he : e ≠ 0) {X : Type} [Group X] [Fin
     rw [Subgroup.map_map]
     rfl
   obtain ⟨a₀, b₀, hab, hR⟩ := exists_le_lineSub hle
-    (comm_of_isElemAbelian (isElemAbelian_map' _ hD'))
+    (HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD'))
   exact ⟨g, a₀, b₀, hab, hmap ▸ hR⟩
 
 theorem census423_of_l33 {X : Type} [Group X] [Finite X] (hZ : Subgroup.center X = ⊥)
@@ -51,7 +52,7 @@ theorem census423_of_l33 {X : Type} [Group X] [Finite X] (hZ : Subgroup.center X
     refine Subgroup.eq_of_le_of_card_ge hle ?_
     rw [card_lineSub hab, hK3, Subgroup.card_map_of_injective e'.injective, hD9]
     norm_num
-  refine alphaVanishes_of_noSignalizer_mulEquiv hZ e' (comm_of_isElemAbelian hD.prop)
+  refine alphaVanishes_of_noSignalizer_mulEquiv hZ e' (HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B hD.prop)
     (ne_bot_of_card_nine hD9) fun Q hQ hN => ?_
   rw [heq] at hN
   exact eq_bot_of_le_normalizer_three hab hQ hN
@@ -72,7 +73,7 @@ theorem census423_of_l39 {X : Type} [Group X] [Finite X]
   obtain ⟨g, a₀, b₀, hab, hle⟩ := exists_map_le_lineSub two_ne_zero θ hD.prop
   set e' := θ.trans (MulAut.conj g⁻¹) with he'
   refine false_of_le_card_eighty_one hD hD9 (E := (lineSub a₀ b₀).map e'.symm.toMonoidHom)
-    (isElemAbelian_map' _ (isElemAbelian_lineSub a₀ b₀)) ?_ ?_
+    (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (isElemAbelian_lineSub a₀ b₀)) ?_ ?_
   · intro x hx
     exact ⟨e' x, hle ⟨x, hx, rfl⟩, e'.symm_apply_apply x⟩
   · rw [Subgroup.card_map_of_injective e'.symm.injective, card_lineSub hab, hK9]
@@ -87,12 +88,12 @@ theorem exists_map_le_lineU {e : ℕ} (he : e ≠ 0) {X : Type} [Group X] [Finit
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite (SU (unitaryInvolution (GaloisField 3 (2 * e)) 3 e) 3) :=
     Finite.of_injective _ Subtype.val_injective
-  have hD' : CFSG.Assembly.IsElemAbelian 3 (D.map θ.toMonoidHom) := isElemAbelian_map' _ hD
+  have hD' : CFSG.Assembly.IsElemAbelian 3 (D.map θ.toMonoidHom) := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card
     (P₀ := heisU (unitaryInvolution_involutive (card_galois_two_mul he)))
     (by rw [card_heisU (card_galois_two_mul he), factorization_card_SU_three he, ← pow_mul,
       mul_comm])
-    (Sec5.isPGroup_of_isElemAbelian hD')
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hD')
   have hle : (D.map θ.toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom ≤
       heisU (unitaryInvolution_involutive (card_galois_two_mul he)) :=
     Item434AltPerm.map_conj_inv_le hg
@@ -100,7 +101,7 @@ theorem exists_map_le_lineU {e : ℕ} (he : e ≠ 0) {X : Type} [Group X] [Finit
       (D.map θ.toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom := by
     rw [Subgroup.map_map]
     rfl
-  obtain ⟨a₀, ha₀, hR⟩ := exists_le_lineU hle (comm_of_isElemAbelian (isElemAbelian_map' _ hD'))
+  obtain ⟨a₀, ha₀, hR⟩ := exists_le_lineU hle (HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD'))
   exact ⟨g, a₀, ha₀, hmap ▸ hR⟩
 
 theorem census423_of_u33 {X : Type} [Group X] [Finite X] (hZ : Subgroup.center X = ⊥)
@@ -117,8 +118,8 @@ theorem census423_of_u33 {X : Type} [Group X] [Finite X] (hZ : Subgroup.center X
     rw [Subgroup.card_map_of_injective e'.injective, hD9]
     norm_num at h9
     exact h9
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot (center_eq_bot_of_mulEquiv hZ θ)
-  refine alphaVanishes_of_noSignalizer_mulEquiv hZ e' (comm_of_isElemAbelian hD.prop)
+  have hinj := conj_injective_of_center_bot (center_eq_bot_of_mulEquiv hZ θ)
+  refine alphaVanishes_of_noSignalizer_mulEquiv hZ e' (HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B hD.prop)
     (ne_bot_of_card_nine hD9) fun Q hQ hN => ?_
   rw [heq] at hN
   exact eq_bot_of_le_normalizer_unitary_three hF hinj ha₀ hQ hN
@@ -134,7 +135,7 @@ theorem census423_of_u39 {X : Type} [Group X] [Finite X] (e : X ≃* projSU 3 3 
   set e' := θ.trans (MulAut.conj g⁻¹) with he'
   refine false_of_le_card_eighty_one hD hD9
     (E := (lineU (unitaryInvolution_involutive hF) a₀).map e'.symm.toMonoidHom)
-    (isElemAbelian_map' _ (isElemAbelian_lineU a₀)) ?_ ?_
+    (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (isElemAbelian_lineU a₀)) ?_ ?_
   · intro x hx
     exact ⟨e' x, hle ⟨x, hx, rfl⟩, e'.symm_apply_apply x⟩
   · rw [Subgroup.card_map_of_injective e'.symm.injective]

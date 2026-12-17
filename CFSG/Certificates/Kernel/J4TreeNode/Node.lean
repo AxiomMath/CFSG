@@ -3,6 +3,11 @@ module
 public import CFSG.Certificates.Kernel.J4TreeNode.Sound
 public import CFSG.Milestones.ASVolI.C31.J4KWP0
 public import CFSG.Milestones.ASVolI.C31.J4NP.Forest
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -109,15 +114,6 @@ theorem forall₂_cc {T : Tabs} (hT : tabsOK T = true) :
   | ce :: l, h => .cons (pk_cc hT (h ce List.mem_cons_self))
       (forall₂_cc hT l fun c hc => h c (List.mem_cons_of_mem _ hc))
 
-theorem forall₂_exists {α β : Type*} {R : α → β → Prop} :
-    ∀ {xs : List α} {Xs : List β}, List.Forall₂ R xs Xs → ∀ x ∈ xs, ∃ X ∈ Xs, R x X
-  | [], [], .nil, _, h => by simp at h
-  | y :: xs, Y :: Xs, .cons hy hs, x, hx => by
-    rcases List.mem_cons.mp hx with rfl | hx
-    · exact ⟨Y, List.mem_cons_self, hy⟩
-    · obtain ⟨X, hX, hR⟩ := forall₂_exists hs x hx
-      exact ⟨X, List.mem_cons_of_mem _ hX, hR⟩
-
 theorem forall₂_getD {α β : Type*} {R : α → β → Prop} {a : α} {b : β} :
     ∀ {xs : List α} {Xs : List β}, List.Forall₂ R xs Xs → ∀ i < xs.length,
       R (xs.getD i a) (Xs.getD i b)
@@ -125,9 +121,6 @@ theorem forall₂_getD {α β : Type*} {R : α → β → Prop} {a : α} {b : β
   | _ :: _, _ :: _, .cons hy _, 0, _ => by simpa using hy
   | _ :: _, _ :: _, .cons _ hs, i + 1, h => by
     simpa using forall₂_getD hs i (by simpa using h)
-
-theorem forall₂_length {α β : Type*} {R : α → β → Prop} {xs : List α} {Xs : List β}
-    (h : List.Forall₂ R xs Xs) : xs.length = Xs.length := h.length_eq
 
 theorem zip_all_getD {α β : Type*} {f : α × β → Bool} {l₁ : List α} {l₂ : List β} {a : α} {b : β}
     (h : (l₁.zip l₂).all f = true) (hl : l₁.length = l₂.length) :
@@ -141,10 +134,6 @@ theorem zip_all_getD {α β : Type*} {f : α × β → Bool} {l₁ : List α} {l
   rw [← e]
   exact List.getElem_mem _
 
-theorem getD_mem {α : Type*} {l : List α} {i : ℕ} {d : α} (h : i < l.length) : l.getD i d ∈ l := by
-  rw [List.getD_eq_getElem _ _ h]
-  exact List.getElem_mem _
-
 theorem zip_all_mem {α β : Type*} {f : α × β → Bool} {l₁ : List α} {l₂ : List β} {a : α}
     (h : (l₁.zip l₂).all f = true) (hl : l₁.length = l₂.length) (ha : a ∈ l₁) :
     ∃ b ∈ l₂, f (a, b) = true := by
@@ -156,18 +145,9 @@ theorem zip_all_mem {α β : Type*} {f : α × β → Bool} {l₁ : List α} {l�
   rw [← e]
   exact List.getElem_mem _
 
-theorem forall₂_exists' {α β : Type*} {R : α → β → Prop} :
-    ∀ {xs : List α} {Xs : List β}, List.Forall₂ R xs Xs → ∀ X ∈ Xs, ∃ x ∈ xs, R x X
-  | [], [], .nil, _, h => by simp at h
-  | y :: xs, Y :: Xs, .cons hy hs, X, hX => by
-    rcases List.mem_cons.mp hX with rfl | hX
-    · exact ⟨y, List.mem_cons_self, hy⟩
-    · obtain ⟨x, hx, hR⟩ := forall₂_exists' hs X hX
-      exact ⟨x, List.mem_cons_of_mem _ hx, hR⟩
-
 theorem mem_Hj_of {xs : List J} {Xs : List ℕ} (h : List.Forall₂ PK xs Xs) : ∀ x ∈ xs, x ∈ Hj :=
   fun x hx => by
-    obtain ⟨X, -, hX⟩ := forall₂_exists h x hx
+    obtain ⟨X, -, hX⟩ := forall₂_mem_left h x hx
     exact hX.1
 
 theorem basis_props {xs : List J} {Xs : List ℕ} (h : List.Forall₂ PK xs Xs)
@@ -175,12 +155,12 @@ theorem basis_props {xs : List J} {Xs : List ℕ} (h : List.Forall₂ PK xs Xs)
     (∀ x ∈ xs, x * x = 1) ∧ ∀ x ∈ xs, ∀ y ∈ xs, x * y = y * x := by
   rw [List.all_eq_true] at hc
   refine ⟨fun x hx => ?_, fun x hx y hy => ?_⟩
-  · obtain ⟨X, hX, hxX⟩ := forall₂_exists h x hx
+  · obtain ⟨X, hX, hxX⟩ := forall₂_mem_left h x hx
     have := hc X hX
     rw [Bool.and_eq_true] at this
     exact (pk_sq hxX).mpr this.1
-  · obtain ⟨X, hX, hxX⟩ := forall₂_exists h x hx
-    obtain ⟨Y, hY, hyY⟩ := forall₂_exists h y hy
+  · obtain ⟨X, hX, hxX⟩ := forall₂_mem_left h x hx
+    obtain ⟨Y, hY, hyY⟩ := forall₂_mem_left h y hy
     have := hc X hX
     rw [Bool.and_eq_true, List.all_eq_true] at this
     exact (pk_comm hxX hyY).mpr (this.2 Y hY)
@@ -196,8 +176,8 @@ theorem comm_of_all {xs ys : List J} {Xs Ys : List ℕ} (hx : List.Forall₂ PK 
     (hy : List.Forall₂ PK ys Ys) (hc : Xs.all (fun s => Ys.all fun b => commK s b) = true) :
     ∀ x ∈ xs, ∀ y ∈ ys, x * y = y * x := by
   intro x hxm y hym
-  obtain ⟨X, hX, hxX⟩ := forall₂_exists hx x hxm
-  obtain ⟨Y, hY, hyY⟩ := forall₂_exists hy y hym
+  obtain ⟨X, hX, hxX⟩ := forall₂_mem_left hx x hxm
+  obtain ⟨Y, hY, hyY⟩ := forall₂_mem_left hy y hym
   rw [List.all_eq_true] at hc
   exact (pk_comm hxX hyY).mpr (List.all_eq_true.mp (hc X hX) Y hY)
 
@@ -210,7 +190,7 @@ theorem mem_normalizer_of {n : J} {bl : List J}
     rintro _ ⟨b, hb, rfl⟩
     exact h b hb
   have heq := Subgroup.eq_of_le_of_card_ge hle (by rw [burnsideJ4KW_card_map_conj])
-  exact burnsideJ4NP_map_conj_eq_iff.mp heq
+  exact map_conjHom_eq_iff_mem_normalizer.mp heq
 
 theorem cent_sup (A : Subgroup J) (y : J) :
     Hj ⊓ Subgroup.centralizer ((A ⊔ Subgroup.zpowers y : Subgroup J) : Set J) =
@@ -243,10 +223,10 @@ theorem orbit_bound {K : Subgroup J} {sl : List J} {S SI : List ℕ} (hS : List.
       obtain ⟨hp, hg, hdp, hc⟩ := (hent i hi).2 hir
       obtain ⟨p, hpK, hpp⟩ := ih _ hp (by omega)
       set g := (orb.getD i default).2.2.1
-      have hg' : g < sl.length := by rw [forall₂_length hS]; exact hg
+      have hg' : g < sl.length := by rw [List.Forall₂.length_eq hS]; exact hg
       have hs := forall₂_getD (a := 1) (b := 0) hS g hg'
       have hsi := forall₂_getD (a := 1) (b := 0) hSI g hg'
-      refine ⟨sl.getD g 1 * p, K.mul_mem (hsK _ (getD_mem hg')) hpK, ?_⟩
+      refine ⟨sl.getD g 1 * p, K.mul_mem (hsK _ (getD_mem_of_lt hg')) hpK, ?_⟩
       rw [hc]
       have e : sl.getD g 1 * p * y * (sl.getD g 1 * p)⁻¹ =
           sl.getD g 1 * (p * y * p⁻¹) * (sl.getD g 1)⁻¹ := by group
@@ -257,8 +237,8 @@ theorem orbit_bound {K : Subgroup J} {sl : List J} {S SI : List ℕ} (hS : List.
   have hinj : Set.InjOn z (Finset.range orb.length) := by
     intro i hi j hj hij
     simp only [Finset.coe_range, Set.mem_Iio] at hi hj
-    have hc := pk_canon (hq i hi) (hq j hj) (hcanon _ (getD_mem hi))
-      (hcanon _ (getD_mem hj)) hij
+    have hc := pk_canon (hq i hi) (hq j hj) (hcanon _ (getD_mem_of_lt hi))
+      (hcanon _ (getD_mem_of_lt hj)) hij
     by_contra hne
     rcases lt_or_gt_of_ne hne with hlt | hlt
     · have := List.pairwise_iff_getElem.mp hsort i j (by simpa using hi) (by simpa using hj) hlt
@@ -366,9 +346,9 @@ theorem kid_fact {T : Tabs} (hT : tabsOK T = true) (hq : Nat.beq (M QK QiK) oneK
     obtain ⟨hzsq, hzc⟩ : (∀ z ∈ zJ, z * z = 1) ∧ ∀ z ∈ zJ, ∀ t ∈ tJ ++ zJ, z * t = t * z := by
       rw [List.all_eq_true] at hZ
       refine ⟨fun z hz => ?_, fun z hz t ht => ?_⟩
-      · obtain ⟨X, hX, hzX⟩ := forall₂_exists hZ2 z hz
+      · obtain ⟨X, hX, hzX⟩ := forall₂_mem_left hZ2 z hz
         exact (pk_sq hzX).mpr (Bool.and_eq_true _ _ ▸ hZ X hX).1
-      · obtain ⟨X, hX, hzX⟩ := forall₂_exists hZ2 z hz
+      · obtain ⟨X, hX, hzX⟩ := forall₂_mem_left hZ2 z hz
         have := hZ X hX
         rw [Bool.and_eq_true] at this
         exact comm_of_all (.cons hzX .nil) hTZ2 (by simpa using this.2) z List.mem_cons_self t ht
@@ -391,7 +371,7 @@ theorem kid_fact {T : Tabs} (hT : tabsOK T = true) (hq : Nat.beq (M QK QiK) oneK
       have hzE : ∀ z ∈ zJ, z ∈ omegaZ Ky ⊓ Eg uJ 11 := by
         intro z hz
         refine Subgroup.mem_inf.mpr ⟨hzΩ z hz, ?_⟩
-        obtain ⟨X, hX, hzX⟩ := forall₂_exists hZ2 z hz
+        obtain ⟨X, hX, hzX⟩ := forall₂_mem_left hZ2 z hz
         rw [burnsideJ4NP_mem_Eg_iff hzX.1, ← burnsideJ4NP_encJ_of_mem hzX.1, inE_eq hzX.2]
         exact List.all_eq_true.mp hfin.1 X hX
       have h7 := card_ge_of_nw hzE hzinj
@@ -421,7 +401,7 @@ theorem kid_fact {T : Tabs} (hT : tabsOK T = true) (hq : Nat.beq (M QK QiK) oneK
       intro x hx
       obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hx
       have hjl : j < B.length + 1 := by
-        have := forall₂_length hBY
+        have := List.Forall₂.length_eq hBY
         simp only [List.length_append, List.length_singleton] at this hj
         omega
       have hm := List.all_eq_true.mp hmsk j (List.mem_range.mpr hjl)
@@ -469,17 +449,17 @@ theorem cover_forest {T : Tabs} (hT : tabsOK T = true) {B NA AI : List ℕ} {bJ 
   rw [List.all_eq_true] at hnorm
   have hNinv : ∀ l < NJ.length, PK (NJ.getD l 1)⁻¹ (D.nI.getD l 0) := by
     intro l hl
-    have h1 := hnorm l (List.mem_range.mpr (by rwa [← forall₂_length hN2]))
+    have h1 := hnorm l (List.mem_range.mpr (by rwa [← List.Forall₂.length_eq hN2]))
     rw [Bool.and_eq_true] at h1
     exact pk_inv (forall₂_getD hN2 l hl) h1.1
   have hnorml : ∀ l < NJ.length, NJ.getD l 1 ∈ Subgroup.normalizer (A : Set J) := by
     intro l hl
-    have h1 := hnorm l (List.mem_range.mpr (by rwa [← forall₂_length hN2]))
+    have h1 := hnorm l (List.mem_range.mpr (by rwa [← List.Forall₂.length_eq hN2]))
     rw [Bool.and_eq_true, List.all_eq_true] at h1
     rw [hAdef]
     refine mem_normalizer_of fun b hb => ?_
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hb
-    have hjB : j < B.length := by rwa [← forall₂_length hB2]
+    have hjB : j < B.length := by rwa [← List.Forall₂.length_eq hB2]
     have h2 := h1.2 j (List.mem_range.mpr hjB)
     have hbX := forall₂_getD (a := 1) (b := 0) hB2 j hj
     rw [List.getD_eq_getElem _ _ hj] at hbX
@@ -504,13 +484,13 @@ theorem cover_forest {T : Tabs} (hT : tabsOK T = true) {B NA AI : List ℕ} {bJ 
     · left
       have hkl' : (D.ents.getD i default).2.1 - 1 < D.kids.length := by simpa using hkl
       refine List.mem_map.mpr ⟨D.kids.getD ((D.ents.getD i default).2.1 - 1) default,
-        getD_mem hkl', ?_⟩
+        getD_mem_of_lt hkl', ?_⟩
       simp only [F]
       rw [← hku, List.getD_eq_getElem _ _ hkl, List.getElem_map, List.getD_eq_getElem _ _ hkl']
     · right
       have hlabN : (D.ents.getD i default).2.2.2.1 < NJ.length := by
-        rwa [forall₂_length hN2]
-      refine ⟨hpar, Subgroup.subset_closure (getD_mem hlabN), ?_⟩
+        rwa [List.Forall₂.length_eq hN2]
+      refine ⟨hpar, Subgroup.subset_closure (getD_mem_of_lt hlabN), ?_⟩
       have hl := pk_mul (pk_mul (forall₂_getD (a := 1) (b := 0) hN2 _ hlabN)
         (pk_prodMask hNA2 (D.ents.getD (D.ents.getD i default).2.2.1 default).1)) (hNinv _ hlabN)
       have hr := pk_mul (pk_prodMask hNA2 (D.ents.getD i default).1)
@@ -598,7 +578,7 @@ theorem node_core {T : Tabs} (hT : tabsOK T = true)
   have hall := eq_nw_of_card hsC hinj hcard'
   have hAIA : ∀ a ∈ AIJ, a ∈ A := by
     intro a ha
-    obtain ⟨X, hX, haX⟩ := forall₂_exists hAI2 a ha
+    obtain ⟨X, hX, haX⟩ := forall₂_mem_left hAI2 a ha
     obtain ⟨β, -, hβ⟩ := zip_all_mem hbeta (beq_iff_eq.mp hblen).symm hX
     rw [pk_beq haX (pk_prodMask hB2 β) hβ, hAdef]
     exact nwFrom_mem (fun b hb => Subgroup.subset_closure hb) (Subgroup.one_mem _) β
@@ -617,7 +597,7 @@ theorem node_core {T : Tabs} (hT : tabsOK T = true)
   have hAle : A ≤ Subgroup.closure {g | g ∈ AIJ} := by
     rw [hAdef, Subgroup.closure_le]
     intro b hb
-    obtain ⟨X, hX, hbX⟩ := forall₂_exists hB2 b hb
+    obtain ⟨X, hX, hbX⟩ := forall₂_mem_left hB2 b hb
     obtain ⟨γ, -, hγ⟩ := zip_all_mem hgamma (beq_iff_eq.mp hglen).symm hX
     rw [Bool.and_eq_true] at hγ
     rw [pk_beq hbX (pk_prodMask hAI2 γ) hγ.2]
@@ -632,7 +612,7 @@ theorem node_core {T : Tabs} (hT : tabsOK T = true)
       exact hAIsq x hx
   have hR : ∀ u, PK (nwFrom 1 NAJ u) (prodMask NA u) := fun u => pk_prodMask hNA2 u
   have hRC : ∀ u, nwFrom 1 NAJ u ∈ C := fun u => nwFrom_mem hNAC C.one_mem u
-  have hNAlen : NAJ.length = NA.length := forall₂_length hNA2
+  have hNAlen : NAJ.length = NA.length := List.Forall₂.length_eq hNA2
   unfold cosetsOK at hcos
   have hcosu := enumOK_spec hcos
   have hcos' : ∀ u < 2 ^ NAJ.length,
@@ -656,7 +636,7 @@ theorem node_core {T : Tabs} (hT : tabsOK T = true)
         ∃ s ∈ sJ, s * nwFrom 1 NAJ u ≠ nwFrom 1 NAJ u * s := by
     intro u hu hu0 hsq
     obtain ⟨hL, X, hX, hXc⟩ := cosetOK_spec (hcos' u hu) ((pk_sq (hR u)).mp hsq) hu0
-    obtain ⟨s, hs, hsX⟩ := forall₂_exists' hS2 X hX
+    obtain ⟨s, hs, hsX⟩ := forall₂_mem_right hS2 X hX
     exact ⟨hL, s, hs, fun he => by rw [(pk_comm hsX (hR u)).mp he] at hXc; exact Bool.noConfusion hXc⟩
   refine ⟨?_, D.kids.map fun kd => nwFrom 1 NAJ kd.u, ?_, ?_⟩
   ·
@@ -693,7 +673,7 @@ theorem node_core {T : Tabs} (hT : tabsOK T = true)
     obtain ⟨u, hu, v, hv, rfl⟩ := hdec x hx
     have hu0 : u ≠ 0 := fun h0 => hxA (by rw [h0, nwFrom_zero, one_mul]; exact haw v)
     obtain ⟨hL, -⟩ := hnc u hu hu0 (hsqR u v hsq)
-    have hvAI : v < 2 ^ AI.length := by rwa [← forall₂_length hAI2]
+    have hvAI : v < 2 ^ AI.length := by rwa [← List.Forall₂.length_eq hAI2]
     rcases coverBits_spec hL with ⟨e, he, heu⟩ | ⟨c, hc, hcu⟩
     ·
       exact cover_forest hT hB2 hNA2 hAI2 hAdef haw hnorm hents he heu
@@ -720,7 +700,7 @@ theorem node_sound {T : Tabs} (hT : tabsOK T = true)
   have hn : (D.sC.map burnsideJ4NP_treeElt).length = D.n := by
     simpa using (beq_iff_eq.mp hlenS)
   exact node_core hT hsx hq (forall₂_cc hT _ (List.all_eq_true.mp hcB)) hS2
-    (forall₂_inv hS2 hSI (by rw [← forall₂_length hS2, hn]; exact beq_iff_eq.mp hlenI)) rfl hn
+    (forall₂_inv hS2 hSI (by rw [← List.Forall₂.length_eq hS2, hn]; exact beq_iff_eq.mp hlenI)) rfl hn
     (beq_iff_eq.mp hord) (by simp [flagsOf, hn]) rfl rfl (filt_forall₂ false _ hS2)
     (filt_forall₂ true _ hS2) hBc hSB hlead hblen hbeta hglen hgamma hnorm hents hnonF hkids hcos
 

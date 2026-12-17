@@ -43,7 +43,7 @@ private theorem fh_not_three_dvd_card_fixed {F : Type} [Field F] [Finite F] {Y :
     obtain ⟨d, hd⟩ : ∃ d : ℕ, (d : ℤ) = Nat.card F - ε :=
       ⟨(Nat.card F - ε).toNat, Int.toNat_of_nonneg (by omega)⟩
     have hdih : IsDihedralOrder ↥(fixedSubgroup Y (MulAut.conj u)) d := by
-      rw [Proofs2.Lemma118.fixedSubgroup_conj u]
+      rw [Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer u]
       exact (ivk_1_3a F hF Y e ε hε1 hε d hd u hu2).2.1
     exact key d (Or.inl hd) hdih
   · obtain ⟨d, hd⟩ : ∃ d : ℕ, (d : ℤ) = Nat.card F + ε :=

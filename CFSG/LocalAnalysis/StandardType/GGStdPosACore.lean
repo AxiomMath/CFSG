@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGStdPosLocalDefs
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridgeTypeA
 import CFSG.LocalAnalysis.StandardType.GGSixBstarUniqueToralA
 import CFSG.LocalAnalysis.StandardType.GGLinearTorusCompBasic
+import CFSG.Shared.LocalAnalysis.StandardType.GGInnerDiagBridgeTypeA
 
 public section
 
@@ -34,7 +35,7 @@ private theorem toralA_of_card {m : ℕ} {F : Type} [Field F] [Finite F] {G : Ty
     intro x hx y hy
     rw [← map_mul]
     refine (hrep (x * y) (Bs.mul_mem hx hy) (Ab y * Ab x) fun u => ?_).symm
-    rw [RootPlaneA.conjSL_mul, ← hAb y hy, ← hAb x hx]
+    rw [LinFusion.conjSL_mul, ← hAb y hy, ← hAb x hx]
     group
   let θ : ↥Bs →* MulAut (projectiveSL (m + 1) F) :=
     MonoidHom.mk' (fun b => conjAut (m + 1) F (Ab b)) fun x y => by
@@ -127,7 +128,7 @@ theorem conjSL_isDiag_eq_torus {m : ℕ} {F : Type} [Field F] (hm : 2 ≤ m)
   change z ∈ SpecialLinear.rootGroup m F γ at hz
   rw [SpecialLinear.rootGroup_eq_idx m F hγ] at hz
   obtain ⟨t, rfl⟩ := (SpecialLinear.mem_rootSubgroup hij z).mp hz
-  rw [← RootPlaneA.slConjugation_eq_conjSL,
+  rw [← LinModel.slConjugation_eq_conjSL,
     HypSixTypeA.slConjugation_diag_transvection he0 hNe hij t,
     HypSixTypeA.sl_diag_conj_transvection (h := ⟨Matrix.diagonal e', hdet'⟩) he'0 rfl hij t]
   have hei : e' i = lam := by simp [e', Ne.symm hki]
@@ -182,7 +183,7 @@ theorem exists_stdPos_sl {m : ℕ} {F : Type} [Field F] [Finite F] {G : Type} [G
   have hb' : ∀ v, (b : G) * ψ v * b⁻¹ = ψ (InnerDiagA.conjSL A⁻¹ v) := by
     intro v
     have h1 := hA (InnerDiagA.conjSL A⁻¹ v)
-    rw [← RootPlaneA.conjSL_mul, mul_inv_cancel, RootPlaneA.conjSL_one] at h1
+    rw [← LinFusion.conjSL_mul, mul_inv_cancel, LinFusion.conjSL_one] at h1
     calc (b : G) * ψ v * b⁻¹ = b * (b⁻¹ * ψ (InnerDiagA.conjSL A⁻¹ v) * b) * b⁻¹ := by rw [h1]
       _ = ψ (InnerDiagA.conjSL A⁻¹ v) := by group
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]

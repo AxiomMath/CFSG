@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res5ProofL43Data
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagData
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res5ProofL43Cent
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

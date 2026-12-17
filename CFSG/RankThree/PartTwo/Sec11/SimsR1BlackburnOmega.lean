@@ -90,7 +90,7 @@ private theorem isCyclic_centralizer_of_isExtraspecial_omega [Fact (IsPGroup p P
   let ΩCmap : Subgroup P := ΩC.map C.subtype
   let ZSmap : Subgroup P := (Subgroup.center S).map S.subtype
   have hΩC_le_S : ΩCmap ≤ S := by
-    simpa [ΩCmap, ΩC, C, S] using CFSG.omega₁_map_subtype_le (G := P) (p := p) C
+    simpa [ΩCmap, ΩC, C, S] using omega₁_subgroup_map_le_global (G := P) (p := p) C
   have hΩC_le_C : ΩCmap ≤ C := by
     intro x hx
     rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩

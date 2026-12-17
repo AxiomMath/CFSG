@@ -15,9 +15,6 @@ open CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native CFSG.Sporadic.
 open CFSG.CGT.PushingUpLit.SolKNA.R4 CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmall
 
 
-theorem outTwoCyclic_mcl : Nobq.OutTwoCyclic NativeSporadic.McL :=
-  Nobq.OutTwoCyclic.of_card_le_two CFSG.Sporadic.Schreier.McL_outer_card_le_two.1
-
 theorem not_twinPair_mcl {F : Type} [Group F] (h : NativeSporadic.IsSporadic F .McL) :
     ¬ TwinPair F := by
   obtain ⟨e₀⟩ := h
@@ -49,7 +46,7 @@ theorem twinLeafR_mcl {r n : ℕ} (hr : 4 ≤ r) :
   have := hP.core.simple
   obtain ⟨e⟩ := hF
   have hcomm : SocleComm2 ↥(genFittingFStar Y) :=
-    socleComm2_of_outTwoCyclic (Nobq.OutTwoCyclic.of_mulEquiv e outTwoCyclic_mcl)
+    socleComm2_of_outTwoCyclic (Nobq.OutTwoCyclic.of_mulEquiv e CFSG.ClassicalInvolution.Nobq.outTwoCyclic_McL)
   exact not_twinPair_mcl ⟨e⟩ (exists_twinPair_of_perp hr hP hcomm)
 
 end CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf

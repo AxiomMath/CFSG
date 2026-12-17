@@ -16,6 +16,7 @@ import CFSG.Sporadic.Ly
 import CFSG.Sporadic.ON
 import all CFSG.Blueprint.NativeSporadic
 import all CFSG.LocalAnalysis.AGL81TheoremCD.Section12.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 
 public section
 
@@ -76,7 +77,7 @@ theorem isSimpleOfOrder_of_isSporadic_Ly {X : Type} [Group X]
   have hsimple : IsSimpleGroup X := MulEquiv.isSimpleGroup e
   have hcard : Nat.card X = 51765179004000000 := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.Sporadic.Ly.card_Ly
+    exact CFSG.Sporadic.Ly.card_Ly'
   refine ⟨hsimple, ?_, hcard⟩
   exact CFSG.EvenSporadicStandard.Induction.Hyp.not_isSolvable_of_simple_card hsimple
     (by rw [hcard]; norm_num)
@@ -89,7 +90,7 @@ theorem isSimpleOfOrder_of_isSporadic_ONan {X : Type} [Group X]
   have hsimple : IsSimpleGroup X := MulEquiv.isSimpleGroup e
   have hcard : Nat.card X = 460815505920 := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.Sporadic.ON.card_ON
+    exact CFSG.Sporadic.ON.card_ON_eq
   refine ⟨hsimple, ?_, hcard⟩
   exact CFSG.EvenSporadicStandard.Induction.Hyp.not_isSolvable_of_simple_card hsimple
     (by rw [hcard]; norm_num)
@@ -110,7 +111,7 @@ theorem isSimpleOfOrder_of_isSporadic_Fi24Prime {X : Type}
 
 theorem isSimpleOfOrder_of_statedClassicalModel_psu_three_five {X : Type} [Group X]
     (h : CFSG.Open.StatedClassicalModel X .PSU 3 5 1) : IsSimpleOfOrder 126000 X := by
-  have hsimple : IsSimpleGroup X := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel h
+  have hsimple : IsSimpleGroup X := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple h
   have hcard : Nat.card X = 126000 :=
     CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_five h
   refine ⟨hsimple, ?_, hcard⟩
@@ -144,15 +145,6 @@ theorem isSimpleOfOrder_of_isSporadic_He {X : Type} [Group X]
   exact CFSG.EvenSporadicStandard.Induction.Hyp.not_isSolvable_of_simple_card hsimple
     (by rw [hcard]; norm_num)
 
-private theorem card_psl3_seven : Nat.card (PSL(3, ZMod 7)) = 1876896 := by
-  have h := CFSG.HardMathSupport.Foote.Proving.natCard_PSL3_mul_gcd (ZMod 7)
-  rw [ZMod.card] at h
-  rw [show Nat.gcd 3 (7 - 1) = 3 by norm_num,
-    CFSG.GroupTheory.card_SL3_zmod (by norm_num : Nat.Prime 7)] at h
-  have hR : 7 ^ 3 * ((7 ^ 2 - 1) * (7 ^ 3 - 1)) = 1876896 * 3 := by norm_num
-  rw [hR] at h
-  exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 3) h
-
 theorem isSimpleOfOrder_of_isPSLType_three_three {X : Type} [Group X]
     (h : IsPSLType 3 (ZMod 3) X) : IsSimpleOfOrder 5616 X := by
   obtain ⟨e⟩ := h
@@ -176,7 +168,7 @@ theorem isSimpleOfOrder_of_isPSLType_three_seven {X : Type} [Group X]
   have hsimple : IsSimpleGroup X := MulEquiv.isSimpleGroup e
   have hcard : Nat.card X = 1876896 := by
     rw [Nat.card_congr e.toEquiv]
-    exact card_psl3_seven
+    exact RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.L37.card_psl_three_seven
   refine ⟨hsimple, ?_, hcard⟩
   exact CFSG.EvenSporadicStandard.Induction.Hyp.not_isSolvable_of_simple_card hsimple
     (by rw [hcard]; norm_num)
@@ -185,7 +177,7 @@ theorem simple_nonsolvable_three_dvd_of_isPSLType_two {X : Type} [Group X] {p : 
     [Fact p.Prime] (hp5 : 5 ≤ p) (h : IsPSLType 2 (ZMod p) X) :
     IsSimpleGroup X ∧ ¬ Group.IsSolvable X ∧ 3 ∣ Nat.card X := by
   have : IsSimpleGroup (PSL(2, ZMod p)) :=
-    CFSG.RankThree.PartTwo.Sec15.isSimpleGroup_PSL2 hp5
+    isSimpleGroup_psl hp5
   obtain ⟨e⟩ := h
   have hsimple : IsSimpleGroup X := MulEquiv.isSimpleGroup e
   have hnc : ∃ a b : X, a * b ≠ b * a := by

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Goldschmidt75.Sec43
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Goldschmidt.Steps.G75Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -55,7 +59,7 @@ theorem MinCE.coreSep (h : MinCE G T S₁ S₂) : CoreSep S₁ S₂ := by
       have hg : g ∈ L := by rw [htop]; exact mem_top g
       exact mem_centralizer_singleton_iff.mp hg
     rw [h.center_eq_bot, mem_bot] at htc
-    exact ne_one_of_orderOf_eq_two ht2 htc
+    exact OddStandard.Solomon75.sca_ne_one ht2 htc
   obtain ⟨P, Q₁, Q₂, hRQ₁, hRQ₂, hQ₁L, hQ₂L, hQ₁P, hQ₂P, hQ₁c, hQ₂c, hQc, hQd⟩ :=
     h.exists_hat (L := L) (R₁ := S₁ ⊓ L) (R₂ := S₂ ⊓ L) inf_le_left inf_le_left inf_le_right
       inf_le_right
@@ -64,7 +68,7 @@ theorem MinCE.coreSep (h : MinCE G T S₁ S₂) : CoreSep S₁ S₂ := by
     intro Q
     have hn : ((normalClosureIn L Q).subgroupOf L).Normal :=
       (normal_subgroupOf_iff_le_normalizer (map_subtype_le _)).mpr
-        (le_normalizer_normalClosureIn L Q)
+        (G75.le_normalizer_normalClosureIn L Q)
     exact hn.map _ (QuotientGroup.mk'_surjective _)
   have hcomm : ⁅barOf L (normalClosureIn L Q₁), barOf L (normalClosureIn L Q₂)⁆ = ⊥ := by
     have h₁ : normalClosureIn L Q₁ ≤ L := map_subtype_le _

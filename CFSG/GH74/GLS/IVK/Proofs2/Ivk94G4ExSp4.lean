@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk94G4ExL4
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -61,9 +63,6 @@ theorem fb_mul_anticomm {A B C D A' B' C' D' : Matrix (Fin 2) (Fin 2) F}
     fromBlocks A B C D * fromBlocks A' B' C' D' =
       -(fromBlocks A' B' C' D' * fromBlocks A B C D) := by
   rw [fromBlocks_multiply, fromBlocks_multiply, fromBlocks_neg, h₁, h₂, h₃, h₄]
-
-theorem sc_mul_sc (a b : F) : (a • 1 : Matrix (Fin 2) (Fin 2) F) * (b • 1) = (a * b) • 1 := by
-  rw [Matrix.smul_mul, Matrix.one_mul, smul_smul]
 
 theorem sp0_mul_sp0 : (sp0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) * sp0 = (-1 : F) • 1 :=
   fb_mul_self (by simp) (by simp) (by simp) (by simp)
@@ -208,22 +207,9 @@ theorem sp4_symp {α β : F} (h : α ^ 2 + β ^ 2 = -1) (i : Fin 4) :
 @[expose] def sp4GL (α β : F) (h : α ^ 2 + β ^ 2 = -1) (i : Fin 4) : GL (Fin 2 ⊕ Fin 2) F :=
   spUnitGL (sp4Mat α β i) (sp4Sq i) (sp4Sq_ne_zero i) (sp4_sq h i)
 
-theorem exists_sq_add_sq_eq_neg_one [Finite F] (hodd : Odd (Nat.card F)) :
-    ∃ α β : F, α ^ 2 + β ^ 2 = -1 := by
-  have : Fintype F := Fintype.ofFinite F
-  have hc : Fintype.card F % 2 = 1 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact Nat.odd_iff.1 hodd
-  obtain ⟨a, b, hab⟩ := FiniteField.exists_root_sum_quadratic (R := F)
-    (f := Polynomial.X ^ 2) (g := Polynomial.X ^ 2 + Polynomial.C 1)
-    (Polynomial.degree_X_pow 2) (Polynomial.degree_X_pow_add_C (by norm_num) 1) hc
-  refine ⟨a, b, ?_⟩
-  simp only [Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C] at hab
-  linear_combination hab
-
 theorem exists_E16_sp4 [Finite F] (hodd : Odd (Nat.card F)) :
     ∃ E : Subgroup (StatedProj (StatedSp 2 F)), (∀ x ∈ E, x ^ 2 = 1) ∧ Nat.card E = 16 := by
-  obtain ⟨α, β, h⟩ := exists_sq_add_sq_eq_neg_one hodd
+  obtain ⟨α, β, h⟩ := exists_sq_add_sq_neg_one' hodd
   have hne : (-1 : F) ≠ 1 := CFSG.GH74.GLS.neg_one_ne_one_of_odd_card F hodd
   refine exists_E16_statedProj (sp4GL α β h)
     (fun i => Subgroup.subset_closure (sp4_symp h i)) ?_ ?_ ?_
@@ -240,7 +226,7 @@ theorem k94_psp4 :
     K94Excl fun K _ => ∃ p f : ℕ, p.Prime ∧ p ≠ 2 ∧ 1 ≤ f ∧ LieModel K .PSp 2 p f := by
   refine k94Excl_of_E16 ?_
   rintro K _ _ ⟨p, f, hp, hp2, -, hL⟩
-  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := statedClassicalModel_of_lieModel (by norm_num) hL
+  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have hodd : Odd (Nat.card F) := by
     rw [hcard]
     exact (hp.odd_of_ne_two hp2).pow

@@ -12,6 +12,11 @@ public import CFSG.RankThree.PartTwo.Sec14.Item148StepPoint
 public import CFSG.RankThree.PartTwo.Sec15.Item1424ProofFive
 public import CFSG.RankThree.PartTwo.Sec15.Item1424ProofNotHJ
 public import CFSG.RankThree.PartTwo.Sec15.Item1514StepsRoute
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.RankThree.PartTwo.KFacts.KS14HJBasic
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914Tri
 
 public section
 
@@ -47,12 +52,12 @@ theorem delta_eq_of_item143Q {A L Y : Subgroup G} {c : G} {n : ℕ}
   · exfalso
     rw [hctx.omegaA_eq, Set.mem_singleton_iff] at hbΩ
     have hCb : Subgroup.centralizer ({b} : Set G) = Subgroup.centralizer ({c} : Set G) :=
-      centralizer_singleton_eq_of_zpowers_eq hbΩ
+      centralizer_eq_of_zpowers_eq hbΩ
     have hLb' : Lb ∈ thetaComponentsAt 3 c := by
       have := hLb.1
       rw [thetaComponentsAt_eq_thetaComponentsIn, hCb] at this
       exact this
-    have h3 : 3 ∣ Nat.card Lb := three_dvd_card_of_thetaQuot_j2 hJ
+    have h3 : 3 ∣ Nat.card Lb := Sec16.three_dvd_card_of_j2 hJ
     have hLbL : Lb = L :=
       (h.chosen136.2 c hD.zpowers_mem_omegaA L hD.mem_lA).2 Lb hLb' h3
     exact hHJ (hLbL ▸ hJ)
@@ -137,7 +142,7 @@ theorem rank3II_14_24Q {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
   have hfaith : ¬ P ≤ Subgroup.centralizer (E : Set G) := by
     intro hPE
     have hEC : E ≤ Subgroup.centralizer (P : Set G) := Subgroup.le_centralizer_iff.mp hPE
-    have h1 : E ≤ P := fun e he => inf_centralizer_le_pCoreOf_of_fitting hF ⟨hEY he, hEC he⟩
+    have h1 : E ≤ P := fun e he => Sec19.SolSeven.inf_centralizer_le_of_fitting hF ⟨hEY he, hEC he⟩
     have h2 : E ⊓ P = ⊥ := (Subgroup.disjoint_of_coprime_natCard (by
       rw [hEcard]
       exact Nat.Coprime.pow_left 2 (hcopP le_rfl))).eq_bot
@@ -183,9 +188,9 @@ theorem rank3II_14_24Q {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
     have hz : Subgroup.zpowers a = Subgroup.zpowers c := by
       refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hac) ?_
       rw [hD.card_zpowers, Nat.card_zpowers, orderOf_eq_prime ha3 ha1]
-    have hCa := centralizer_singleton_eq_of_zpowers_eq hz
+    have hCa := centralizer_eq_of_zpowers_eq hz
     have hCL : Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (L : Set G) :=
-      centralizer_le_normalizer_of_three_dvd h (Proof1423.three_dvd_card_of_sec14Std h)
+      centralizer_le_normalizer_of_three_dvd h (Sec16.Proof1613.three_dvd_card_L h)
     have hTL : T ≤ Subgroup.normalizer (L : Set G) := inf_le_right.trans (hCa ▸ hCL)
     have hUL : U ≤ L := (Subgroup.commutator_mono le_rfl hEL).trans
       (Subgroup.le_normalizer_iff_commutator_le_right.mp hTL)
@@ -211,7 +216,7 @@ theorem rank3II_14_24Q {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
     SignalizerFunctor.Helpers.coprime_normalized_commutator_idempotent p hp E T hEp hET
       (hcopP inf_le_left)
   have hU2 : IsPGroup 2 U := hP2.to_le hUP
-  have hEU : E ≤ Subgroup.normalizer (U : Set G) := Sec6.le_normalizer_commutator_right T E
+  have hEU : E ≤ Subgroup.normalizer (U : Set G) := Subgroup.normalizer_commutator_ge_right T E
   have hUX' : U ≤ X := commutator_le_delta_of_item143Q hctx h143 hHJ haA hac hEQ hEA hEa
     inf_le_right
   have hUN : U ≤ N := by
@@ -220,10 +225,10 @@ theorem rank3II_14_24Q {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
   have hUO : U ≤ CFSG.Open.pCoreOf 2 N := by
     by_cases hp5 : p = 5
     · subst hp5
-      have hA3 : IsPGroup 3 A := Sec5.isPGroup_of_isElemAbelian hAe
+      have hA3 : IsPGroup 3 A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAe
       have hAE : A ≤ Subgroup.normalizer (E : Set G) := by
         rw [hEA]
-        exact Sec6.le_normalizer_commutator_right E A
+        exact Subgroup.normalizer_commutator_ge_right E A
       have hAN : A ≤ Subgroup.normalizer (N : Set G) :=
         (le_inf hAX hAE).trans (normalizer_inf_le_normalizer_normalClosureSub X E)
       have hAc : A ≤ Subgroup.centralizer ({a} : Set G) := fun x hx =>
@@ -232,7 +237,7 @@ theorem rank3II_14_24Q {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
           ((Subgroup.centralizer ({a} : Set G) : Subgroup G) : Set G) :=
         hAc.trans Subgroup.le_normalizer
       have hAU : A ≤ Subgroup.normalizer (U : Set G) :=
-        le_normalizer_commutator_of_le
+        le_normalizer_commutator_of
           ((le_inf hAP hAa).trans Subgroup.inf_normalizer_le_normalizer_inf) hAE
       exact step1424Five G h.localRank_lt A N U E hNs hN3 hU2 hUN hEN hEe hEcard hEU hUE hA3 hAN
         hAU hAE hEA

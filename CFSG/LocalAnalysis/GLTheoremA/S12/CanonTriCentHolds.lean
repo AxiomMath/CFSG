@@ -11,6 +11,9 @@ import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofBCent
 import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5SU
 import CFSG.LocalAnalysis.GLTheoremA.S12.CanonL2Holds
 import CFSG.LocalAnalysis.GLTheoremA.S12.CanonTriAux
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LieType.Chevalley.NoncentralNormalSolvable
 
 public section
 
@@ -25,25 +28,6 @@ open scoped commutatorElement
 section Tools
 
 variable {X Y : Type} [Group X] [Group Y]
-
-theorem tcent_map_centralizer (ψ : X ≃* Y) (r : X) :
-    (Subgroup.centralizer ({r} : Set X)).map ψ.toMonoidHom =
-      Subgroup.centralizer ({ψ r} : Set Y) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact hx.map ψ
-  · intro hy
-    refine ⟨ψ.symm y, ?_, ψ.apply_symm_apply y⟩
-    apply ψ.injective
-    rw [map_mul, map_mul, ψ.apply_symm_apply, hy]
-
-theorem tcent_isComponentOf_map (ψ : X ≃* Y) {Q C : Subgroup X}
-    (h : CFSG.Assembly.IsComponentOf Q C) :
-    CFSG.Assembly.IsComponentOf (Q.map ψ.toMonoidHom) (C.map ψ.toMonoidHom) :=
-  ⟨Subgroup.map_mono h.1, h.2.1.map _,
-    CFSG.Assembly.IsQuasisimple.of_mulEquiv (Q.equivMapOfInjective _ ψ.injective).symm h.2.2⟩
 
 theorem tcent_component_eq {Q C R : Subgroup X} (hQ : CFSG.Assembly.IsComponentOf Q C)
     (hRC : R ≤ C) (hcomm : ∀ a ∈ C, ∀ b ∈ C, a * b * a⁻¹ * b⁻¹ ∈ R)
@@ -67,7 +51,7 @@ theorem tcent_component_eq {Q C R : Subgroup X} (hQ : CFSG.Assembly.IsComponentO
       (Subgroup.subgroupOfEquivOfLe hQR).symm.surjective
   rcases CFSG.ComponentClassification.Quasisimple.perfect_subnormal_eq_bot_or_eq_top hRo
       (Q.subgroupOf R) (CFSG.Open.IsSubnormal.of_mathlib hsub.subgroupOf) with h | h
-  · exact absurd ((Subgroup.subgroupOf_eq_bot.1 h).eq_bot_of_le hQR) (ggComponent_ne_bot hQ)
+  · exact absurd ((Subgroup.subgroupOf_eq_bot.1 h).eq_bot_of_le hQR) (StandardType.ne_bot_of_isComponentOf' hQ)
   · exact le_antisymm hQR (Subgroup.subgroupOf_eq_top.1 h)
 
 private theorem tcent_center_eq {H : Type} [Group H] (N : Subgroup H) [N.Normal]
@@ -91,41 +75,9 @@ private theorem tcent_center_eq {H : Type} [Group H] (N : Subgroup H) [N.Normal]
     obtain ⟨b', rfl⟩ := QuotientGroup.mk'_surjective N b
     rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hz' b')]
 
-theorem tcent_map_center (e : X ≃* Y) :
-    (Subgroup.center X).map e.toMonoidHom = Subgroup.center Y := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : x ∈ Subgroup.center X := hx
-    rw [Subgroup.mem_center_iff] at hx' ⊢
-    intro g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hx' g']
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    show e.symm y ∈ Subgroup.center X
-    rw [Subgroup.mem_center_iff] at hy ⊢
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply, hy (e g)]
-
-theorem tcent_centerQuot_congr (e : X ≃* Y) :
-    Nonempty (X ⧸ Subgroup.center X ≃* Y ⧸ Subgroup.center Y) :=
-  ⟨QuotientGroup.congr (Subgroup.center X) (Subgroup.center Y) e (tcent_map_center e)⟩
-
 private theorem tcent_quot_equiv {H : Type} [Group H] (e : X ≃* H) (N : Subgroup H) [N.Normal]
     (hZ : Subgroup.center H = N) : Nonempty (X ⧸ Subgroup.center X ≃* H ⧸ N) :=
-  ⟨QuotientGroup.congr (Subgroup.center X) N e ((tcent_map_center e).trans hZ)⟩
-
-private theorem tcent_scalars_le_center {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
-    (H : Subgroup (GL ι F)) : (LargeEvenScalars ι F).subgroupOf H ≤ Subgroup.center ↥H := by
-  intro h hh
-  rw [Subgroup.mem_subgroupOf, largeEvenScalars_def,
-    ← Matrix.GeneralLinearGroup.center_eq_range_scalar] at hh
-  rw [Subgroup.mem_center_iff]
-  intro g
-  exact Subtype.ext ((Subgroup.mem_center_iff.mp hh) g)
+  ⟨QuotientGroup.congr (Subgroup.center X) N e ((map_center_equiv e).trans hZ)⟩
 
 private theorem tcent_labelOf_of_quot {Γ : Type} [Group Γ] {K : Subgroup Γ} {lab : GLALabel}
     (hperf : commutator ↥K = ⊤) (hlab : LargeEvenInLambda2 lab)
@@ -137,35 +89,6 @@ private theorem tcent_labelOf_of_quot {Γ : Type} [Group Γ] {K : Subgroup Γ} {
   rintro R _ I F ⟨hs, hna, ⟨e⟩⟩
   exact ⟨hs, hna, e, rfl⟩
 
-theorem tcent_center_eq_bot_of_simple {R₀ : Type} [Group R₀] (hs : IsSimpleGroup R₀)
-    (hna : ∃ a b : R₀, a * b ≠ b * a) : Subgroup.center R₀ = ⊥ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center R₀) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center R₀ := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
-theorem tcent_center_bot_of_equiv (e : X ≃* Y) (hY : Subgroup.center Y = ⊥) :
-    Subgroup.center X = ⊥ := by
-  have h := tcent_map_center e.symm
-  rw [hY, Subgroup.map_bot] at h
-  exact h.symm
-
-private theorem tcent_commutator_eq_top_of_simple {R₀ : Type} [Group R₀] (hs : IsSimpleGroup R₀)
-    (hna : ∃ a b : R₀, a * b ≠ b * a) : commutator R₀ = ⊤ := by
-  have := hs
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator R₀) with hbot | htop
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have h1 : ⁅a, b⁆ ∈ commutator R₀ := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [hbot, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-    exact hab h1
-  · exact htop
-
 private theorem tcent_labelOf_of_equiv {Γ : Type} [Group Γ] {K : Subgroup Γ} {lab : GLALabel}
     (hlab : LargeEvenInLambda2 lab)
     (h : CFSG.Assembly.LargeEvenRawDatum lab fun R₀ _ _ _ =>
@@ -173,8 +96,8 @@ private theorem tcent_labelOf_of_equiv {Γ : Type} [Group Γ] {K : Subgroup Γ} 
     Subgroup.center ↥K = ⊥ ∧ LabelOf K lab := by
   obtain ⟨R₀, _, I, F, hs, hna, ⟨e⟩⟩ := CFSG.StandardType.Canonical.largeEvenRawDatum_exists h
   have hZ : Subgroup.center ↥K = ⊥ :=
-    tcent_center_bot_of_equiv e (tcent_center_eq_bot_of_simple hs hna)
-  have : Group.IsPerfect R₀ := ⟨tcent_commutator_eq_top_of_simple hs hna⟩
+    center_bot_of_mulEquiv e (center_eq_bot_of_simple' hs hna)
+  have : Group.IsPerfect R₀ := ⟨GH74.GLS.TwoThin.commutator_eq_top_of_simple hs hna⟩
   have hcomm : commutator ↥K = ⊤ :=
     (Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective).commutator_eq_top
   refine ⟨hZ, hcomm, lab, hlab, CFSG.StandardType.Canonical.largeEvenRawDatum_mono ?_ h⟩
@@ -233,8 +156,8 @@ private theorem tcent_inner_model {n : ℕ} (hn : Odd n) (hn3 : 3 ≤ n) {K₃ :
     have hψ' : ψ' r = c * (g * z * g⁻¹) * c⁻¹ := by
       rw [hψ'def, MulEquiv.trans_apply, MulAut.conj_apply, ← hzdef]
       group
-    have hQm := tcent_isComponentOf_map ψ' hQ
-    rw [tcent_map_centralizer, hψ'] at hQm
+    have hQm := ClassicalPosition.bmstm_isComponentOf_map ψ' hQ
+    rw [lmap_centralizer, hψ'] at hQm
     have hQR := tcent_component_eq hQm hRc hcomm hRq
     have : CharP K₃ 2 :=
       CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two
@@ -250,7 +173,7 @@ private theorem tcent_inner_model {n : ℕ} (hn : Odd n) (hn3 : 3 ≤ n) {K₃ :
     obtain ⟨hs, hnab⟩ := gffa2_unitary_simple_nonab (by omega : 2 ≤ n) hF
     have hZ : Subgroup.center ↥(LargeEvenSUGroup (Fin 3) F (2 ^ n)) =
         (LargeEvenScalars (Fin 3) F).subgroupOf (LargeEvenSUGroup (Fin 3) F (2 ^ n)) :=
-      tcent_center_eq _ (tcent_scalars_le_center _) hs hnab
+      tcent_center_eq _ (LayerCC.largeEvenScalars_subgroupOf_le_center _) hs hnab
     dsimp only [CFSG.Assembly.LargeEvenRawDatum]
     exact ⟨F, inferInstance, inferInstance, hF, hs, hnab, tcent_quot_equiv isoQ _ hZ⟩
   ·
@@ -273,8 +196,8 @@ private theorem tcent_inner_model {n : ℕ} (hn : Odd n) (hn3 : 3 ≤ n) {K₃ :
       ψ.trans (MulAut.conj g) with hψ'def
     have hψ' : ψ' r = g * z * g⁻¹ := by
       rw [hψ'def, MulEquiv.trans_apply, MulAut.conj_apply, ← hzdef]
-    have hQm := tcent_isComponentOf_map ψ' hQ
-    rw [tcent_map_centralizer, hψ'] at hQm
+    have hQm := ClassicalPosition.bmstm_isComponentOf_map ψ' hQ
+    rw [lmap_centralizer, hψ'] at hQm
     have hK4 : 4 ≤ Nat.card K₃ := by
       rw [hK]
       calc 4 ≤ 2 ^ n := by omega
@@ -325,7 +248,7 @@ theorem triD4Cent3_holds : TriD4Cent3 := by
       rw [MulAut.conj_apply, hσe j hj, hrdef, ← map_inv, ← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
-      rw [CFSG.StandardType.normalizerMonoidHom_coe]
+      rw [nmh_coe]
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       exact haact j hj
     have hfix : ggAutFixedSubgroup σ = Subgroup.centralizer ({r} : Set (GGTriD4R lab.n K₃)) := by
@@ -371,7 +294,7 @@ theorem triD4Cent3_holds : TriD4Cent3 := by
         ⟨show 1 ≤ 3 * lab.n by omega, by norm_num, fun _ => show 2 ≤ 3 * lab.n by omega⟩
       exact (tcent_labelOf_of_equiv hΛ hd).2
     · right
-      obtain ⟨eZ⟩ := tcent_centerQuot_congr eKQ
+      obtain ⟨eZ⟩ := psimple_equiv eKQ
       have hd : CFSG.Assembly.LargeEvenRawDatum ⟨.twA, 2, lab.n⟩ fun R₀ _ _ _ =>
           IsSimpleGroup R₀ ∧ (∃ a b : R₀, a * b ≠ b * a) ∧
             Nonempty (↥K ⧸ Subgroup.center ↥K ≃* R₀) :=
@@ -391,7 +314,7 @@ theorem triD4Cent3_holds : TriD4Cent3 := by
           e (e.symm r * ⟨j, hj⟩ * (e.symm r)⁻¹) := by
         rw [← h1, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
       have h3 := congrArg Subtype.val (e.injective h2)
-      rw [CFSG.StandardType.normalizerMonoidHom_coe] at h3
+      rw [nmh_coe] at h3
       simpa using h3
     have hn2 : 2 ≤ lab.n := by omega
     rcases ggTriD4_fixedShape hn1 K₃ hK₃ σ hσ3 hσout with

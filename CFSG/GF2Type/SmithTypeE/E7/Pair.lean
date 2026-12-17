@@ -4,6 +4,7 @@ public import CFSG.GF2Type.SmithTypeE.E7.E23aCard
 public import CFSG.GF2Type.SmithTypeE.E7.E23Four
 public import Certificates.Certificate38802
 public import CFSG.GF2Type.SmithTypeE.DMod.RhoTD6
+import Certificates.Kernel.SmithD6Adj.Glue
 
 public section
 
@@ -39,8 +40,8 @@ end Checks
 theorem inE_of_vec {k : Fin 365211} {i : ℕ} (hi : i < 75735) {v : V}
     (h : tvEquiv k.val v + v = wtV i) : InE k.val i := by
   refine ⟨code32 v, code32_lt v, ?_⟩
-  refine eq_of_decode32_eq (Nat.xor_lt_two_pow (applyCols_lt (size_tvCols k.val)
-    (fun c hc => tvCols_lt k.val hc) (code32 v)) (code32_lt v)) (wt_lt hi) ?_
+  refine eq_of_decode32_eq (Nat.xor_lt_two_pow (CertificateChecks.SmithD6Adj.d6a_applyCols_lt (CFSG.KD.SmithD6.tvCols_size k.val)
+    (fun c hc => CFSG.KD.SmithD6.tvCols_lt k.val hc) (code32 v)) (code32_lt v)) (wt_lt hi) ?_
   rw [decode32_xor, ← tvEquiv_decode k.2, decode32_code32, h, wtV]
 
 theorem vec_of_inE {k : Fin 365211} {i : ℕ} (h : InE k.val i) :
@@ -51,7 +52,7 @@ theorem vec_of_inE {k : Fin 365211} {i : ℕ} (h : InE k.val i) :
 
 theorem fix_of_vec {k : Fin 365211} {i : ℕ} (hi : i < 75735)
     (h : tvEquiv k.val (wtV i) = wtV i) : applyCols (tvCols k.val) (wt i) = wt i := by
-  refine eq_of_decode32_eq (applyCols_lt (size_tvCols k.val) (fun c hc => tvCols_lt k.val hc)
+  refine eq_of_decode32_eq (CertificateChecks.SmithD6Adj.d6a_applyCols_lt (CFSG.KD.SmithD6.tvCols_size k.val) (fun c hc => CFSG.KD.SmithD6.tvCols_lt k.val hc)
     (wt i)) (wt_lt hi) ?_
   rw [← tvEquiv_decode k.2]
   exact h

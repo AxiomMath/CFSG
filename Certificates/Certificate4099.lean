@@ -2,6 +2,9 @@ module
 
 public import Certificates.Kernel.LocalQT.Six4099
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115List
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fintype.Perm
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -71,16 +74,10 @@ theorem permKey_lt (σ : Perm (Fin 6)) : permKey σ < 46656 := by
   have := (σ 5).isLt
   omega
 
-theorem mem_perms6 (σ : Perm (Fin 6)) : σ ∈ permsOfList (List.finRange 6) :=
-  mem_permsOfList_of_mem fun x _ => List.mem_finRange x
-
 theorem flat_eq (σ : Perm (Fin 6)) : flat σ = σ := Equiv.ext fun i => tabOf_getD σ i
 
 theorem not_decide_units (u : ℤˣ) : (!decide (u = 1)) = decide (-1 * u = 1) := by
   rcases Int.units_eq_one_or u with rfl | rfl <;> decide
-
-theorem castSucc_ne_succ (k : Fin 5) : k.castSucc ≠ k.succ :=
-  (Fin.castSucc_lt_succ : k.castSucc < k.succ).ne
 
 theorem pl_fst (l : List (Fin 6)) : (pl l).map Prod.fst = permsOfList l := by
   induction l with
@@ -94,10 +91,8 @@ theorem conj_trivial (τ : Perm (Fin 6)) (h : ∀ a : Perm (Fin 6), sign a = 1 �
     τ = 1 := by
   have hc : ∀ a : Perm (Fin 6), sign a = 1 → τ * a = a * τ := fun a ha =>
     mul_inv_eq_iff_eq_mul.mp (h a ha)
-  exact central6 τ (hc _ (by decide)) (hc _ (by decide)) (hc _ (by decide)) (hc _ (by decide))
+  exact center_gens τ (hc _ (by decide)) (hc _ (by decide)) (hc _ (by decide)) (hc _ (by decide))
 
-
-theorem epsPerm_apply (σ : Perm (Fin 6)) (i : Fin 6) : epsPerm σ i = epsFun σ i := rfl
 
 theorem epsFast_eq (a : Perm (Fin 6)) : epsFast a = epsPerm a := by
   have h := foldl_set_getElem?_of_mem permKey (fun a => flat (epsPerm a)) permKey_injective a
@@ -191,7 +186,7 @@ private theorem sign_epsFast :
   rw [epsFast_eq, sign_epsPerm]
 
 private theorem support_epsPerm_threeCycle :
-    (epsPerm (swap 0 1 * swap 1 2)).support.card = 6 := by
+    (epsPerm (swap 0 1 * swap 1 2)).supportFinset.card = 6 := by
   rw [map_mul, epsPerm_swap (by decide), epsPerm_swap (by decide)]
   exact supp3
 
@@ -225,7 +220,7 @@ private theorem classification :
 
 private theorem involution_types_fast :
     ∀ σ : Perm (Fin 6), σ * σ = 1 → σ ≠ 1 →
-        Perm.sign σ = 1 ∨ σ.support.card = 2 ∨ (epsFast σ).support.card = 2 := by
+        Perm.sign σ = 1 ∨ σ.supportFinset.card = 2 ∨ (epsFast σ).supportFinset.card = 2 := by
   intro σ h1 h2
   rw [epsFast_eq]
   have := List.all_eq_true.mp invTypes _ (mem_L σ)
@@ -242,7 +237,7 @@ open Equiv Equiv.Perm CFSG.QuasithinUnique in
 theorem certificate4099 : (∀ σ : Perm (Fin 6), (∀ i, act σ (total i) = total i) → σ = 1)
     ∧ (∀ a : Perm (Fin 6), epsFast a = epsPerm a)
     ∧ (∀ σ : Perm (Fin 6), Perm.sign (epsFast σ) = Perm.sign σ)
-    ∧ ((epsPerm (swap 0 1 * swap 1 2)).support.card = 6)
+    ∧ ((epsPerm (swap 0 1 * swap 1 2)).supportFinset.card = 6)
     ∧ (∀ τ : Perm (Fin 6), τ * (swap 0 1 * swap 1 2) = (swap 0 1 * swap 1 2) * τ →
           τ * (swap 1 2 * swap 2 3) = (swap 1 2 * swap 2 3) * τ →
           τ * (swap 2 3 * swap 3 4) = (swap 2 3 * swap 3 4) * τ →
@@ -250,11 +245,11 @@ theorem certificate4099 : (∀ σ : Perm (Fin 6), (∀ i, act σ (total i) = tot
     ∧ (∀ (σ : Perm (Fin 6)) (b : Bool), DatumPremise σ b →
           b = false ∧ σ * σ = 1 ∧ σ ≠ 1)
     ∧ (∀ σ : Perm (Fin 6), σ * σ = 1 → σ ≠ 1 →
-          Perm.sign σ = 1 ∨ σ.support.card = 2 ∨ (epsFast σ).support.card = 2) :=
+          Perm.sign σ = 1 ∨ σ.supportFinset.card = 2 ∨ (epsFast σ).supportFinset.card = 2) :=
   ⟨CFSG.QuasithinUnique.Ch1.AltSix.stabilizer_trivial, CFSG.KD.LQT.Six4099.epsFast_eq,
     CFSG.QuasithinUnique.Ch1.AltSix.sign_epsFast,
     CFSG.QuasithinUnique.Ch1.AltSix.support_epsPerm_threeCycle,
-    CFSG.KD.LQT.Six4099.central6, CFSG.QuasithinUnique.Ch1.AltSix.classification,
+    CFSG.center_gens, CFSG.QuasithinUnique.Ch1.AltSix.classification,
     CFSG.QuasithinUnique.Ch1.AltSix.involution_types_fast⟩
 
 end Certificates

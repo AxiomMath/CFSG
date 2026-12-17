@@ -6,6 +6,12 @@ public import CFSG.Quasithin.EmptyFaithful.S146zPOne
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312A
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_6A312Small
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalJ1Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Quasithin.Vol2.Ch3Sec3Case4FixCore
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_12
+import CFSG.Shared.Walter.J1Props.Facts
 
 public section
 
@@ -71,16 +77,6 @@ theorem wreath_comm_mem {T₀ : Subgroup G} {t g : G}
   rw [e]
   exact T₀.mul_mem (T₀.inv_mem hc)
     ((Subgroup.mem_normalizer_iff.mp (Subgroup.mul_mem _ hg hu) _).mp hm)
-
-theorem mul_inv_mem_of_relIndex_two {T₀ T : Subgroup G}
-    (hidx : T₀.relIndex T = 2) {x t : G} (hx : x ∈ T) (ht : t ∈ T) (hx0 : x ∉ T₀)
-    (ht0 : t ∉ T₀) : x * t⁻¹ ∈ T₀ := by
-  have h2 : (T₀.subgroupOf T).index = 2 := hidx
-  have := (Subgroup.mul_mem_iff_of_index_two h2 (a := (⟨x, hx⟩ : ↥T))
-    (b := (⟨t, ht⟩ : ↥T)⁻¹)).mpr ⟨fun h' => absurd h' hx0, fun h' => absurd (by
-      have h3 : ((⟨t, ht⟩ : ↥T)⁻¹ : ↥T).1 ∈ T₀ := h'
-      simpa using T₀.inv_mem h3) ht0⟩
-  exact this
 
 theorem map_conj_eq_of_index_two [Finite G] {T₀ T : Subgroup G} {t d : G} (hT₀T : T₀ ≤ T)
     (hidx : T₀.relIndex T = 2) (htT : t ∈ T) (htT₀ : t ∉ T₀)
@@ -181,7 +177,7 @@ theorem stmt5_2_2_ne_c2_conj_of (hL2 : FactL2qOddAutNormalizes)
   have hK'C : K' = C := hhat.2.2 K' hK' hL₂K'
   rw [hK'C] at hcard
   have hidxC : ((Subgroup.normalizer (C : Set G)).subgroupOf X).index = 2 := by
-    rw [← L3312.ncard_conjSubgroupsBy_eq_index]
+    rw [← A5.ncard_conjSubgroupsBy_eq_index]
     exact hcard
   have hT₀C : T₀ ≤ Subgroup.normalizer (C : Set G) := by
     intro x hx
@@ -242,7 +238,7 @@ theorem stmt5_2_2_ne_c2_conj_of (hL2 : FactL2qOddAutNormalizes)
       · have hyX : y ∈ X := Subgroup.mem_sup_left hyN
         exact (Subgroup.mul_mem_iff_of_index_two hidxC (a := (⟨y, hyX⟩ : ↥X))
           (b := (⟨t, htX⟩ : ↥X))).mpr ⟨fun h' => absurd h' hyC, fun h' => absurd h' htC⟩
-      · rw [hyT, map_mul, map_mulAut_mul, hmapT t htT]
+      · rw [hyT, map_mul, CFSG.map_mul_aut, hmapT t htT]
   obtain ⟨r, w, hrw, hrodd, ⟨e, hwe⟩, hrz, hwz⟩ := exists_odd_two_decomp y'
   have hzle : Subgroup.zpowers y' ≤ NT ⊓ Subgroup.normalizer (C : Set G) :=
     Subgroup.zpowers_le.mpr ⟨hy'N, hy'C⟩
@@ -266,9 +262,9 @@ theorem stmt5_2_2_ne_c2_conj_of (hL2 : FactL2qOddAutNormalizes)
     rw [← h1]
     exact Subgroup.mem_sup_left (Subgroup.mem_zpowers w)
   have hrT : T₁ = T.map (MulAut.conj r).toMonoidHom := by
-    rw [hy'T, hrw, map_mul, map_mulAut_mul, hmapT w (hT₀T hwT₀)]
+    rw [hy'T, hrw, map_mul, CFSG.map_mul_aut, hmapT w (hT₀T hwT₀)]
   have hTCsyl : IsSylowTwoOf (T ⊓ C) C :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hCX) hTX
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hCX) hTX
   have hO₂TC : pCoreOf 2 C ≤ T ⊓ C := F7.isSylowTwoOf_pCoreOf_le hTCsyl
   have hTCT₀ : T ⊓ C ≤ T₀ := fun x hx => hTC ▸ ⟨hx.1, Subgroup.le_normalizer hx.2⟩
   have hO₂T₀ : pCoreOf 2 C ≤ T₀ := hO₂TC.trans hTCT₀
@@ -296,7 +292,7 @@ theorem stmt5_2_2_ne_c2_conj_of (hL2 : FactL2qOddAutNormalizes)
     · have hq2 : q ≠ 2 := by
         rintro rfl
         norm_num at hq5
-      have hdvd := Unc25G2.A312Sub.prime_dvd_card_psl_two hq hq2 hqL
+      have hdvd := Case4Fix.prime_dvd_card_of_isPSL_two hq hq2 hqL
       rw [h60] at hdvd
       have hq60 : q ≤ 60 := Nat.le_of_dvd (by norm_num) hdvd
       interval_cases q <;> revert hq5 hq8 hdvd <;> decide
@@ -341,7 +337,7 @@ theorem stmt5_2_2_ne_c2_conj_of (hL2 : FactL2qOddAutNormalizes)
     rw [CFSG.LieType.Steinberg.mem_normalizer_iff_map_conj, ← hgb]
     exact hαP
   have hgT₀ : (g : G) ∈ NT := by
-    refine mem_normalizer_of_conj_mem' fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have hxC : x ∈ Subgroup.normalizer (C : Set G) := hT₀C hx
     have hxTC : x ∈ Subgroup.normalizer ((T ⊓ C : Subgroup G) : Set G) :=
       Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer (hT₀T hx), hxC⟩
@@ -413,13 +409,13 @@ theorem stmt5_2_2_ne_c2_conj_of (hL2 : FactL2qOddAutNormalizes)
     map_conj_eq_of_index_two hT₀T hidx htT htT₀ hd (wreath_comm_mem (hTNT htT) ht2 hgT₀ hgu)
   have hdT' : T.map (MulAut.conj ((g : G) * (t * (g : G) * t⁻¹)))⁻¹.toMonoidHom = T := by
     conv_lhs => rw [← hdT]
-    exact map_mulAut_inv_map _ _
+    exact map_aut_map_inv _ _
   refine ⟨r * ((g : G) * (t * (g : G) * t⁻¹))⁻¹, ⟨Subgroup.mul_mem _ hrN (Subgroup.inv_mem _ hd),
     ?_⟩, ?_⟩
   · have e : r * ((g : G) * (t * (g : G) * t⁻¹))⁻¹ = (r * (g : G)⁻¹) * (t * (g : G) * t⁻¹)⁻¹ *
         ((t * (g : G) * t⁻¹) * (g : G) * (t * (g : G) * t⁻¹)⁻¹ * (g : G)⁻¹) := by group
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hc'L (Subgroup.inv_mem _ huL)) (hug.2)
-  · rw [hrT, map_mul, map_inv, map_mulAut_mul, hdT']
+  · rw [hrT, map_mul, map_inv, CFSG.map_mul_aut, hdT']
 
 end CFSG.Quasithin.H13

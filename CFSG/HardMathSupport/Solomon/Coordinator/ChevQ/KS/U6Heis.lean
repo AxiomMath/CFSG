@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U6CompsAux
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.U6RealEigen
 import CFSG.HardMathSupport.Dickson.Bal207.CompShape
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem exists_on_triple (h : UnitaryFieldData 2 3 K0) (A : primeFormUnitary h (
       LinearIndependent K0 ![b₁, b₂, b₃] ∧ U6Comps.xlin h A b₁ = d • b₁ ∧
       U6Comps.xlin h A b₂ = d • b₂ ∧ U6Comps.xlin h A b₃ = d • b₃ := by
   classical
-  obtain ⟨κ, hκ3, hκ1⟩ := u6r_exists_primitive_cube_root h
+  obtain ⟨κ, hκ3, hκ1⟩ := LocalAnalysis.GLTheoremA.T266U6.blk_exists_omega h
   have hζ : IsPrimitiveRoot κ 3 := by
     have := IsPrimitiveRoot.orderOf κ
     rwa [orderOf_eq_prime hκ3 hκ1] at this
@@ -71,7 +72,7 @@ theorem exists_on_triple (h : UnitaryFieldData 2 3 K0) (A : primeFormUnitary h (
     · have hμj : μ () j ≠ d := by
         intro hμ; exact hj (by simp [hS, hμ])
       have h2 := hrepr v j
-      rw [hv, map_smul, Finsupp.smul_apply, smul_eq_mul] at h2
+      rw [hv, map_smul, smul_apply, smul_eq_mul] at h2
       have h3 : b.repr v j = 0 := by
         have : (d - μ () j) * b.repr v j = 0 := by rw [sub_mul, h2, sub_self]
         exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 (Ne.symm hμj))
@@ -138,8 +139,8 @@ theorem torusUnitary_mem_specialBlock (h : UnitaryFieldData 2 3 K0)
     simp
   · have : ((toLinU h 6 T : LinearMap.GeneralLinearGroup K0 (Fin 6 → K0)) :
         Module.End K0 (Fin 6 → K0)) = Matrix.toLin' (torusMat h b₁ b₂ c) :=
-      LinearMap.ext fun v => by rw [hgapply, Matrix.toLin'_apply]
-    rw [this, LinearMap.det_toLin']
+      LinearMap.ext fun v => by rw [hgapply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+    rw [this, Matrix.toLin'_apply', Matrix.det_mulVecLin]
     exact det_torusMat h hb c.ne_zero
 
 theorem isPerfect_blockSU_map (h : UnitaryFieldData 2 3 K0) (A : primeFormUnitary h (idGram K0 6))
@@ -170,7 +171,7 @@ theorem torusUnitary_mem_blockSU_map (h : UnitaryFieldData 2 3 K0)
   have H := primaryData_toLin' h A.2 Nat.prime_three (by norm_num : 3 ≠ 2) (c := 1)
     (by rw [hA3, map_one])
   have hdd : h.bar d * d = 1 :=
-    CFSG.RankThree.PartOne.KCUnitaryPlane.bar_eq_inv_of_pow_eq_one h (by norm_num) hd3
+    GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h (by norm_num) hd3
   have hmem : (X - C d : K0[X]) ∈ primaryFactors ((toLinU h 6 A :
       LinearMap.GeneralLinearGroup K0 (Fin 6 → K0)) : Module.End K0 (Fin 6 → K0)) :=
     u6r_mem_primaryFactors A ((u6r_mem_primaryComponent_iff A d b).2 hx) hb.ne_zero_left
@@ -365,14 +366,6 @@ open Matrix
 
 variable {K0 : Type} [Field K0]
 
-theorem scalar_mulVec (c : K0ˣ) (v : Fin 6 → K0) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin 6) c : GL (Fin 6) K0) :
-      Matrix (Fin 6) (Fin 6) K0) *ᵥ v = (c : K0) • v := by
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
-  funext i
-  rw [Matrix.mulVec_diagonal]
-  rfl
-
 theorem mul_mulVec (a b : GL (Fin 6) K0) (v : Fin 6 → K0) :
     ((a * b : GL (Fin 6) K0) : Matrix (Fin 6) (Fin 6) K0) *ᵥ v =
       (a : Matrix (Fin 6) (Fin 6) K0) *ᵥ ((b : Matrix (Fin 6) (Fin 6) K0) *ᵥ v) := by
@@ -447,7 +440,7 @@ theorem three_dvd_of_heis_scalar {κ : K0ˣ} (hκ3 : κ ^ 3 = 1) (hκ1 : κ ≠ 
       simp
     have h3 : ((Matrix.GeneralLinearGroup.scalar (Fin 6) e * G : GL (Fin 6) K0) :
         Matrix (Fin 6) (Fin 6) K0) *ᵥ v = (e : K0) • (c • v) := by
-      rw [mul_mulVec, hG v hv, scalar_mulVec]
+      rw [mul_mulVec, hG v hv, scalar_mulVec_six]
     rw [hgG, h3] at h2
     have h4 : ((e : K0) - 1) • (c • v) = 0 := by rw [sub_smul, h2, one_smul, sub_self]
     have h5 := (smul_eq_zero.1 h4).resolve_right hcvne
@@ -514,7 +507,7 @@ theorem congr_actHom_fixes_image {K J : Subgroup X} (_hJK : J ≤ K) {w : X}
     Subgroup.mem_centralizer_iff.1 hwC (j : X) (Subgroup.mem_subgroupOf.1 hj)
   have e1 : K.normalizerMonoidHom ⟨w, hwN⟩ j = j := by
     apply Subtype.ext
-    rw [coe_normalizerMonoidHom]
+    rw [actN_mk_coe]
     calc w * (j : X) * w⁻¹ = (j : X) * w * w⁻¹ := by rw [← hjw]
       _ = (j : X) := by group
   show ε ((actHom K ⟨w, hwN⟩) (ε.symm (ε (QuotientGroup.mk j)))) = ε (QuotientGroup.mk j)

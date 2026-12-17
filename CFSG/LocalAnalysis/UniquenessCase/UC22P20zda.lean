@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20zc
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20zd
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -59,7 +60,7 @@ theorem uc22pw_two_ctx (hu38 : uc22p20oU38Witness) (D : Data G) {L K K₂ : Subg
     CFSG.Open.IsQuasisimple.of_mulEquiv e₁.symm hK.2.2
   have hZ : ∀ p : ℕ, p.Prime → p ∣ 2 ^ n - 1 → ¬ p ∣ Nat.card (Subgroup.center ↥(uc22pwuImg L K)) := by
     intro p hp hpd
-    rw [uc22pwu_card_center_eq e₁]
+    rw [GLTheoremA.Y10F.card_center_congr e₁]
     exact uc22pwu_hZ hu38 hK.2.2 (uc22p20p_odd_center_bar2 ↥K) hn hsh p hp hpd
   exact ⟨⟨hcomm, hsup, hτ₁, hτ₂, hperm, hUinv, hUsplit⟩, hUsyl, hq, uc22pwu_shape_equiv e₁ hsh, hZ⟩
 

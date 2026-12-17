@@ -209,7 +209,7 @@ theorem exists_torus_column_relation
       rw [← hF, ← hx]
       push_cast at h ⊢
       exact h
-  · obtain ⟨e5⟩ := LargePrimeTorus.nonempty_equiv_alternating_five_of_model hA5
+  · obtain ⟨e5⟩ := QuasithinUnique.Setup.Family.alternating_five_of_model_five hA5
     have hI := TenColumn.card_outerInvolutions_eq W hWodd hWcomm hKH hinvH hOK (d := 5)
       (Or.inr rfl) ⟨e5⟩ hdih
     refine ⟨ρ, δ, 5, Or.inr rfl, fun h => absurd h (by norm_num), fun _ h15 => hndvd ?_, hδ, hρo,

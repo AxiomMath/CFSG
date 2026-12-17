@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.T75M.StrongNormal
 public import CFSG.CGT.T75M.StageA3
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_3
 
 public section
 
@@ -14,10 +15,6 @@ open scoped commutatorElement
 section Quotient
 
 variable {K : Type} [Group K] [Finite K]
-
-theorem isElemAbelian_subgroupOf {G : Type*} [Group G] {p : ℕ} {E : Subgroup G} (K : Subgroup G)
-    (hE : IsElemAbelian p E) : IsElemAbelian p (E.subgroupOf K) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hE K
 
 theorem exists_mul_of_conj_of_strongly_closed
     (hAsc : AschbacherNoPolarInput) {N B : Subgroup K} [N.Normal] (hB : IsElemAbelian 2 B)
@@ -87,7 +84,7 @@ theorem exists_mul_of_conj_of_strongly_closed
     rw [hb1, map_one]
   obtain ⟨d, hd⟩ : ∃ d, Nat.card ↥N = 2 ^ d := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact (isPGroup_two_of_isElemAbelian hN).exists_card_eq
+    exact (Quasithin.G92.isPGroup_two_of_elem hN).exists_card_eq
   have hnorm := normal_of_strongly_closed hAsc ρ hstrong (by rw [hcardA]; exact h4) hρ hd
     (by rw [hcardA]; exact hlt)
   intro g x hx
@@ -112,7 +109,7 @@ variable {G : Type} [Group G] [Finite G] {T T₁ : Subgroup G} {a : ℕ}
 
 theorem eq_one_of_mem_normIn_of_comm (hS : Sec3 T T₁) {x : G} (hx : x ∈ normIn T₁ T)
     (hc : ∀ τ ∈ T, x * τ = τ * x) : x = 1 := by
-  obtain ⟨t, htT, htM⟩ := IsConcreteLE.not_le_iff_exists.1 hS.not_le_cfgM
+  obtain ⟨t, htT, htM⟩ := not_le_iff_exists_mem_notMem.1 hS.not_le_cfgM
   have hxL : x ∈ normIn T T₁ := by
     rw [← hS.cfg.cfgM_inf_centralizer htT htM]
     exact Subgroup.mem_inf.2 ⟨Cfg.normIn_le_cfgM_right T T₁ hx,
@@ -142,8 +139,8 @@ theorem conj_normIn_le_sup (hAsc : AschbacherNoPolarInput)
   have hLpos : 0 < Nat.card (normIn T T₁) := Nat.card_pos
   have key := exists_mul_of_conj_of_strongly_closed hAsc
     (N := T.subgroupOf K) (B := (normIn T₁ T).subgroupOf K)
-    (isElemAbelian_subgroupOf K (isElemAbelian_of_le' hcfg.wc₁.1 (normIn_le T₁ T)))
-    (isElemAbelian_subgroupOf K hcfg.wc.1)
+    (RankThree.PartTwo.Sec4.Item434SporE81.isElemAbelian_subgroupOf K (LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hcfg.wc₁.1 (normIn_le T₁ T)))
+    (RankThree.PartTwo.Sec4.Item434SporE81.isElemAbelian_subgroupOf K hcfg.wc.1)
     (fun x hxB hxN => by
       have h1 : (x : G) ∈ T ⊓ T₁ := Subgroup.mem_inf.2
         ⟨Subgroup.mem_subgroupOf.1 hxN, normIn_le _ _ (Subgroup.mem_subgroupOf.1 hxB)⟩

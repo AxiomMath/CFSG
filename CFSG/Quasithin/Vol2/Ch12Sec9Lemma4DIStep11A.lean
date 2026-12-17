@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep10
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep9B
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -12,17 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Blueprint CFSG.Quasithin.H13
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_GL_two {N : Type} [AddCommGroup N] [Module (ZMod 2) N] [Finite N]
-    (h : Module.finrank (ZMod 2) N = 2) : Nat.card (N ≃ₗ[ZMod 2] N) = 6 := by
-  classical
-  have : Module.Finite (ZMod 2) N := Module.Finite.of_finite
-  let b := Module.finBasisOfFinrankEq (ZMod 2) N h
-  let e : (N ≃ₗ[ZMod 2] N) ≃* GL (Fin 2) (ZMod 2) :=
-    (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) N).symm.trans
-      (Units.mapEquiv (LinearMap.toMatrixAlgEquiv b).toMulEquiv)
-  rw [Nat.card_congr e.toEquiv, Matrix.card_GL_field, ZMod.card]
-  decide
 
 @[expose] noncomputable def qEquiv {M : Type} [AddCommGroup M] [Module (ZMod 2) M]
     (P : Submodule (ZMod 2) M) (γ : M ≃ₗ[ZMod 2] M) (hγ : ∀ v, v ∈ P ↔ γ v ∈ P) :
@@ -177,7 +168,7 @@ theorem DIEnv.sigma_y0_ne_one (E : DIEnv T L V V₁ V₂ K₁ g D) (_h1222 : Stm
     have hk : (⟨D.ρ ⟨E.y₀, hyN⟩, L128A.HatU.rho_mem_img D hyK hyN⟩ : ↥(D.img K₁)) = 1 :=
       E.kap.injective (h.trans (map_one E.kap).symm)
     have hρ1 : D.ρ ⟨E.y₀, hyN⟩ = 1 := congrArg Subtype.val hk
-    exact order_three_not_mem_two_group (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K₁)
+    exact false_of_orderOf_three_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K₁)
       ((E.hker E.y₀ hyK hyN).1 hρ1) E.hy₀3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hord := orderOf_eq_prime hγ3 hγ1
@@ -222,7 +213,7 @@ theorem DIEnv.sigma_pow_three (E : DIEnv T L V V₁ V₂ K₁ g D) {h : G}
       Finite.of_surjective (Submodule.Quotient.mk : Additive ↥E.I → _)
         (Submodule.Quotient.mk_surjective _)
     have := orderOf_dvd_natCard (E.sigma ⟨h, hhK⟩)
-    rwa [card_GL_two hfr] at this
+    rwa [card_linEquiv_two hfr] at this
   obtain ⟨j, hj, hjeq⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hd1
   have hj1 : j ≤ 1 := by
     by_contra hc

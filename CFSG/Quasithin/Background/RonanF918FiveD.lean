@@ -380,18 +380,9 @@ variable {W : Type} [CommGroup W] [Finite W] {L Mp : Subgroup (MulAut W)} {F : T
 abbrev NLM (L Mp : Subgroup (MulAut W)) : Subgroup (MulAut W) :=
   Subgroup.normalizer (L : Set (MulAut W)) ⊓ Subgroup.normalizer (Mp : Set (MulAut W))
 
-omit [Finite W] in
-theorem apply_mem_commV {g : MulAut W} (hg : g ∈ Subgroup.normalizer (L : Set (MulAut W))) {u : W}
-    (hu : u ∈ commV L) : g u ∈ commV L := by
-  have h1 : conjAutSub g L = L := A38.map_conj_eq_iff.mpr hg
-  have h2 : commV (conjAutSub g L) = (commV L).map g.toMonoidHom := commV_map_conj_eq L g
-  rw [h1] at h2
-  have h3 : g u ∈ (commV L).map g.toMonoidHom := ⟨u, hu, rfl⟩
-  rwa [← h2] at h3
-
 @[expose] noncomputable def gU (g : ↥(NLM L Mp)) : ↥(commV L) →* ↥(commV L) :=
   (((g : ↥(NLM L Mp)) : MulAut W).toMonoidHom.comp (commV L).subtype).codRestrict (commV L)
-    (fun u => apply_mem_commV g.2.1 u.2)
+    (fun u => LRed4.commV_invariant_of_normalizer g.2.1 u.2)
 
 omit [Finite W] in
 theorem gU_coe (g : ↥(NLM L Mp)) (u : ↥(commV L)) :
@@ -447,7 +438,7 @@ theorem psi_comm_left (g : ↥(NLM L Mp)) (hg : ∀ l ∈ L, (g : MulAut W) * l 
   obtain ⟨u, hu⟩ := D.bq_surj (Multiplicative.ofAdd X)
   have hπL : ((D.pi γ : ↥L) : MulAut W) ∈ Subgroup.normalizer (L : Set (MulAut W)) :=
     Subgroup.le_normalizer (D.pi γ).2
-  have hpu : ((D.pi γ : ↥L) : MulAut W) (u : W) ∈ commV L := apply_mem_commV hπL u.2
+  have hpu : ((D.pi γ : ↥L) : MulAut W) (u : W) ∈ commV L := LRed4.commV_invariant_of_normalizer hπL u.2
   have h1 := D.bq_equiv γ u hpu
   rw [hu, toAdd_ofAdd] at h1
   rw [← h1, psi_apply, psi0_apply]
@@ -455,9 +446,9 @@ theorem psi_comm_left (g : ↥(NLM L Mp)) (hg : ∀ l ∈ L, (g : MulAut W) * l 
       ((D.pi γ : ↥L) : MulAut W) ((g : MulAut W) (u : W)) := by
     have := hg _ (D.pi γ).2
     exact congrArg (fun φ : MulAut W => φ (u : W)) this
-  have hgu : (g : MulAut W) (u : W) ∈ commV L := apply_mem_commV g.2.1 u.2
+  have hgu : (g : MulAut W) (u : W) ∈ commV L := LRed4.commV_invariant_of_normalizer g.2.1 u.2
   have hpgu : ((D.pi γ : ↥L) : MulAut W) ((g : MulAut W) (u : W)) ∈ commV L :=
-    apply_mem_commV hπL hgu
+    LRed4.commV_invariant_of_normalizer hπL hgu
   have h2 : gU g ⟨((D.pi γ : ↥L) : MulAut W) (u : W), hpu⟩ =
       ⟨((D.pi γ : ↥L) : MulAut W) ((g : MulAut W) (u : W)), hpgu⟩ := Subtype.ext hcomm
   rw [h2]
@@ -528,13 +519,13 @@ theorem psi_twist (g : ↥(NLM L Mp)) (δ : ↥(StatedSL 2 F)) :
   obtain ⟨u, hu⟩ := D.bq_surj (Multiplicative.ofAdd X)
   have hπL : ∀ γ' : ↥(StatedSL 2 F), ((D.pi γ' : ↥L) : MulAut W) ∈ Subgroup.normalizer (L : Set (MulAut W)) :=
     fun γ' => Subgroup.le_normalizer (D.pi γ').2
-  have hpu : ((D.pi γ : ↥L) : MulAut W) (u : W) ∈ commV L := apply_mem_commV (hπL γ) u.2
+  have hpu : ((D.pi γ : ↥L) : MulAut W) (u : W) ∈ commV L := LRed4.commV_invariant_of_normalizer (hπL γ) u.2
   have h1 := D.bq_equiv γ u hpu
   rw [hu, toAdd_ofAdd] at h1
   rw [← h1, psi_apply, psi0_apply]
-  have hgu : (g : MulAut W) (u : W) ∈ commV L := apply_mem_commV g.2.1 u.2
+  have hgu : (g : MulAut W) (u : W) ∈ commV L := LRed4.commV_invariant_of_normalizer g.2.1 u.2
   have hpgu : ((D.pi δ : ↥L) : MulAut W) ((g : MulAut W) (u : W)) ∈ commV L :=
-    apply_mem_commV (hπL δ) hgu
+    LRed4.commV_invariant_of_normalizer (hπL δ) hgu
   have hcomm : (g : MulAut W) (((D.pi γ : ↥L) : MulAut W) (u : W)) =
       ((D.pi δ : ↥L) : MulAut W) ((g : MulAut W) (u : W)) := by
     rw [hγ']

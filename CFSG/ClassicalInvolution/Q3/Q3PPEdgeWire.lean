@@ -58,8 +58,8 @@ theorem kind_cases_of_third_final [Finite ι] (hR : RouteD3Setup K z)
     · exact Or.inr (Or.inl ⟨t, n, hexc, hadm, hk⟩)
     · push Not at hexc
       obtain ⟨hG2, hD4⟩ := hexc
-      have hnA1 := Q3NS.not_psl_two_of_admissible hadm
-      have hsc := Q3NS.singleClass_of_eq_model hk hfund hadm hG2 hD4
+      have hnA1 := CFSG.Open.StatedAPI.not_psl_two_of_statedLieAdmissible_three_one hadm
+      have hsc := EX.singleClass_of_kind hk hfund hadm hG2 hD4
       have hfalse : (∀ R ∈ (D.kind i).fund, ∃ S ∈ (D.kind i).fund, Commutes R S) → False :=
         fun hcomm => h.false_of_commFund hR hN hXN h1 h2 D hi hsc hcomm
       rcases Q3NS.tag_cases3 hfund hadm hG2 hD4 hnA1 with hconn | hsmall

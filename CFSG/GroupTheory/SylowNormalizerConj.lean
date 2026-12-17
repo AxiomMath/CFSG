@@ -58,7 +58,7 @@ theorem exists_mem_normalizer_not_mem_centralizer_of_isConj {G : Type*} [Group G
     intro heq
     rw [heq] at hcardTP₂
     exact lt_irrefl _ hcardTP₂
-  obtain ⟨y, hy, hyT⟩ := _root_.IsConcreteLE.exists_of_lt (lt_inf_normalizer_of_isPGroup hP₂P hltTP₂)
+  obtain ⟨y, hy, hyT⟩ := _root_.exists_mem_notMem_of_lt (lt_inf_normalizer_of_isPGroup hP₂P hltTP₂)
   have hyP₂ : y ∈ P₂ := hy.1
   have hyNorm : y ∈ Subgroup.normalizer (T : Set G) := hy.2
   have hyCj : y ∈ Cj := hP₂le hyP₂

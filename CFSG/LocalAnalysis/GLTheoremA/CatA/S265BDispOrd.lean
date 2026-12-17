@@ -3,6 +3,8 @@ module
 public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInputs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -17,26 +19,10 @@ private theorem exp_cases {m N : ℕ} {Z : ℕ → Prop} (hP : Profile m N Z)
     (m = 13685760 ∧ N = 10) ∨ (m = 9196830720 ∧ N = 15) := by
   obtain ⟨r, hr, hmr⟩ := hP.two
   rcases hm with hm | hm
-  · exact Or.inl ⟨hm, eq_of_two_pow_mul_odd hr (by decide : Odd 13365)
+  · exact Or.inl ⟨hm, eq_of_pow_mul_odd hr (by decide : Odd 13365)
       ((hmr.symm.trans hm).trans (by norm_num : (13685760 : ℕ) = 2 ^ 10 * 13365))⟩
-  · exact Or.inr ⟨hm, eq_of_two_pow_mul_odd hr (by decide : Odd 280665)
+  · exact Or.inr ⟨hm, eq_of_pow_mul_odd hr (by decide : Odd 280665)
       ((hmr.symm.trans hm).trans (by norm_num : (9196830720 : ℕ) = 2 ^ 15 * 280665))⟩
-
-private theorem two_pow_card {q : TauCeti.PrimePower} (hp : q.p = 2) :
-    ∃ f, 1 ≤ f ∧ q.card = 2 ^ f :=
-  ⟨q.exponent, q.exponent_pos, by rw [TauCeti.PrimePower.card_def, hp]⟩
-
-private theorem ordTwistedA_eq (n Q : ℕ) (hQ : 1 ≤ Q) : ordTwistedA n Q = orderTwistedA n Q := by
-  unfold ordTwistedA orderTwistedA
-  congr 2
-  refine Finset.prod_congr rfl fun i _ => ?_
-  have h1 : 1 ≤ Q ^ i := Nat.one_le_pow _ _ hQ
-  have hc : ((Q ^ i : ℕ) : ℤ) = (Q : ℤ) ^ i := Nat.cast_pow Q i
-  rcases Nat.even_or_odd i with hi | hi
-  · rw [ite_eq_left hi, hi.neg_one_pow]
-    omega
-  · rw [ite_eq_right (Nat.not_even_iff_odd.2 hi), hi.neg_one_pow]
-    omega
 
 private theorem le_five {n f N : ℕ} (hf : 1 ≤ f) (hN : f * (n * (n + 1) / 2) = N)
     (h15 : N ≤ 15) : n ≤ 5 := by
@@ -158,12 +144,6 @@ theorem fieldSize_two_of_order_unTwo {e : TauCeti.LieTypeIndex} (he : e.Valid)
     rcases exp_cases (profile_ordTwistedF4 (by omega : 1 ≤ 2 * k + 1)) h with
       ⟨-, hN⟩ | ⟨-, hN⟩ <;> omega
   | tits => exact absurd h (by decide +kernel)
-
-private theorem eq_two_of_pow {a j : ℕ} (hj : 1 ≤ j) (h : a ^ j = 2) : a = 2 := by
-  have hd : a ∣ 2 := by rw [← h]; exact dvd_pow_self a (by omega)
-  rcases Nat.prime_two.eq_one_or_self_of_dvd a hd with rfl | rfl
-  · simp at h
-  · rfl
 
 private theorem card_alt_ne {T : Type} {n : ℕ} (ψ : T ≃ alternatingGroup (Fin n))
     (hT : Nat.card T = 13685760 ∨ Nat.card T = 9196830720) (h : n = 5 ∨ n = 6 ∨ n = 8) :

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5Cfg
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.OmegaRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKRank3Omega
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -14,99 +16,6 @@ open CFSG.LieType.Universal.Spin (quadMinus coe_quadMinus)
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W]
-
-private theorem s16h_nontrivial_of_isQuasisimple {X : Type} [Group X]
-    (h : CFSG.Open.IsQuasisimple X) : Nontrivial X := by
-  have : Nontrivial (X ⧸ Subgroup.center X) := h.2.toNontrivial
-  exact (QuotientGroup.mk'_surjective (Subgroup.center X)).nontrivial
-
-private theorem s16h_isSolvable_of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    [Group.IsSolvable H] : Group.IsSolvable G :=
-  Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
-
-private theorem s16h_not_isSolvable_of_isQuasisimple {Q : Type} [Group Q]
-    (hq : CFSG.Open.IsQuasisimple Q) : ¬ Group.IsSolvable Q := by
-  intro hs
-  have := hs
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hq.2.toNontrivial
-  have : Nontrivial Q := (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-  have h := Group.IsSolvable.commutator_lt_top_of_nontrivial Q
-  rw [hq.1] at h
-  exact lt_irrefl _ h
-
-private theorem s16h_charP_two_of_card_eq_two_pow {K : Type} [Field K] [Finite K] {a : ℕ}
-    (hK : Nat.card K = 2 ^ a) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (p := 2) (f := a)
-    (by rw [← Nat.card_eq_fintype_card]; exact hK)
-
-private theorem s16h_exists_ne_zero_ne_one {K : Type} [Field K] [Finite K] {a : ℕ}
-    (ha : 2 ≤ a) (hK : Nat.card K = 2 ^ a) : ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hlt : ({0, 1} : Finset K).card < (Finset.univ : Finset K).card := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hK]
-    have h2 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-    have h3 : 2 < 2 ^ a := by
-      calc 2 = 2 ^ 1 := by norm_num
-        _ < 2 ^ a := Nat.pow_lt_pow_right (by norm_num) (by omega)
-    omega
-  obtain ⟨c, -, hc⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := ({0, 1} : Finset K))
-    (t := Finset.univ) hlt
-  have hc' : c ≠ 0 ∧ c ≠ 1 := by simpa using hc
-  exact ⟨c, hc'.1, hc'.2⟩
-
-private theorem s16h_commutator_comm_of_card {L : Type*} [Group L] {O : Subgroup L} {p k : ℕ}
-    (hp : p.Prime) (hk : k = 1 ∨ k = 2) (hO : Nat.card O = 2 * p ^ k) :
-    ∀ a ∈ ⁅O, O⁆, ∀ b ∈ ⁅O, O⁆, a * b = b * a := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hpos : 0 < p ^ k := pow_pos hp.pos k
-  have : Finite O := Nat.finite_of_card_ne_zero (by rw [hO]; omega)
-  obtain ⟨P, hP⟩ := Sylow.exists_subgroup_card_pow_prime (G := O) p (n := k)
-    ⟨2, by rw [hO]; ring⟩
-  have hidx : P.index = 2 := by
-    have h := Subgroup.card_mul_index P
-    rw [hP, hO] at h
-    exact Nat.eq_of_mul_eq_mul_left hpos (by linarith)
-  have : P.Normal := Subgroup.normal_of_index_eq_two hidx
-  have hPcomm : ∀ x y : P, x * y = y * x := by
-    rcases hk with rfl | rfl
-    · have := isCyclic_of_prime_card (hP.trans (pow_one p))
-      exact fun x y => mul_comm' x y
-    · have := IsPGroup.isMulCommutative_of_card_eq_prime_sq hP
-      exact fun x y => mul_comm' x y
-  have hQcard : Nat.card (O ⧸ P) = 2 := by
-    rw [← Subgroup.index_eq_card]
-    exact hidx
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := isCyclic_of_prime_card hQcard
-  have hcomm : ∀ x y : O, ⁅x, y⁆ ∈ P := by
-    intro x y
-    have h : (QuotientGroup.mk' P) ⁅x, y⁆ = 1 := by
-      rw [map_commutatorElement]
-      exact commutatorElement_eq_one_iff_mul_comm.2 (mul_comm' _ _)
-    exact (QuotientGroup.eq_one_iff _).1 h
-  have hle : ⁅O, O⁆ ≤ P.map O.subtype := by
-    rw [Subgroup.commutator_le]
-    intro x hx y hy
-    exact ⟨⁅(⟨x, hx⟩ : O), ⟨y, hy⟩⁆, hcomm _ _, by simp [commutatorElement_def]⟩
-  intro a ha b hb
-  obtain ⟨a', ha', rfl⟩ := hle ha
-  obtain ⟨b', hb', rfl⟩ := hle hb
-  exact congrArg (fun z : P => O.subtype z.1) (hPcomm ⟨a', ha'⟩ ⟨b', hb'⟩)
-
-private theorem s16h_comm_statedOmega_of_card {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
-    [Field K] {Q : QuadraticForm K (ι → K)} {Q₀ : (ι → K) → K} (hQ : ⇑Q = Q₀) {p k : ℕ}
-    (hp : p.Prime) (hk : k = 1 ∨ k = 2)
-    (hO : Nat.card (TauCeti.QuadraticMap.orthogonalGroup Q) = 2 * p ^ k) :
-    ∀ x ∈ StatedOmega Q₀, ∀ y ∈ StatedOmega Q₀, x * y = y * x := by
-  intro x hx y hy
-  rw [statedOmega_eq_comap hQ, Subgroup.mem_comap] at hx hy
-  have h := s16h_commutator_comm_of_card hp hk hO _ hx _ hy
-  exact (toLinEquiv ι K).injective (by
-    rw [map_mul, map_mul]
-    exact h)
 
 private theorem s16h_comm_statedOmegaMinus_one {K : Type} [Field K] [Finite K] {a : ℕ}
     (ha : a ≤ 3) (hK : Nat.card K = 2 ^ a) {b c : K}
@@ -121,14 +30,14 @@ private theorem s16h_comm_statedOmegaMinus_one {K : Type} [Field K] [Finite K] {
     have : 1 < Nat.card K := Finite.one_lt_card_iff_nontrivial.2 inferInstance
     omega
   rcases (by omega : a = 1 ∨ a = 2 ∨ a = 3) with rfl | rfl | rfl
-  · refine s16h_comm_statedOmega_of_card (coe_quadMinus 1 K b c) Nat.prime_three (Or.inl rfl) ?_
+  · refine s16g_comm_statedOmega_of_card (coe_quadMinus 1 K b c) Nat.prime_three (Or.inl rfl) ?_
     have h := GroupTheory.WeirSylow.natCard_orthogonalGroup_quadMinus (K := K) hirr 0
     have h2 : (Nat.card ↥(TauCeti.QuadraticMap.orthogonalGroup (quadMinus 1 K b c)) : ℤ) =
         2 * 3 ^ 1 := by
       rw [h, hK]
       norm_num
     exact_mod_cast h2
-  · refine s16h_comm_statedOmega_of_card (coe_quadMinus 1 K b c) (by norm_num : Nat.Prime 5)
+  · refine s16g_comm_statedOmega_of_card (coe_quadMinus 1 K b c) (by norm_num : Nat.Prime 5)
       (Or.inl rfl) ?_
     have h := GroupTheory.WeirSylow.natCard_orthogonalGroup_quadMinus (K := K) hirr 0
     have h2 : (Nat.card ↥(TauCeti.QuadraticMap.orthogonalGroup (quadMinus 1 K b c)) : ℤ) =
@@ -136,7 +45,7 @@ private theorem s16h_comm_statedOmegaMinus_one {K : Type} [Field K] [Finite K] {
       rw [h, hK]
       norm_num
     exact_mod_cast h2
-  · refine s16h_comm_statedOmega_of_card (coe_quadMinus 1 K b c) Nat.prime_three (Or.inr rfl) ?_
+  · refine s16g_comm_statedOmega_of_card (coe_quadMinus 1 K b c) Nat.prime_three (Or.inr rfl) ?_
     have h := GroupTheory.WeirSylow.natCard_orthogonalGroup_quadMinus (K := K) hirr 0
     have h2 : (Nat.card ↥(TauCeti.QuadraticMap.orthogonalGroup (quadMinus 1 K b c)) : ℤ) =
         2 * 3 ^ 2 := by
@@ -170,7 +79,7 @@ theorem s16h_H5_isOmegaMinus_class [Finite W] {A L : Subgroup (MulAut W)} {t : M
   let := hF
   let := hFin
   have hq : CFSG.Open.IsQuasisimple ↥L := hc.comp.2.2
-  have hnsolv : ¬ Group.IsSolvable ↥L := s16h_not_isSolvable_of_isQuasisimple hq
+  have hnsolv : ¬ Group.IsSolvable ↥L := AGLEmbedding.LeviBlock.spFlag_not_isSolvable hq
   have ha1 : 1 ≤ a := by
     by_contra hlt
     have h0 : a = 0 := by omega
@@ -179,7 +88,7 @@ theorem s16h_H5_isOmegaMinus_class [Finite W] {A L : Subgroup (MulAut W)} {t : M
     have : 1 < Nat.card K := Finite.one_lt_card_iff_nontrivial.2 inferInstance
     omega
   have ha' : a = 1 ∨ a = 2 ∨ a = 3 := by omega
-  have hchar : CharP K 2 := s16h_charP_two_of_card_eq_two_pow hKcard
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hm2 : n / 2 = 2 := by
     rcases Nat.lt_or_ge (n / 2) 2 with hm | hm
     ·
@@ -187,7 +96,7 @@ theorem s16h_H5_isOmegaMinus_class [Finite W] {A L : Subgroup (MulAut W)} {t : M
       have hcomm := s16h_comm_statedOmegaMinus_of_le_one ha hKcard hpoly hm1
       have : Group.IsSolvable (StatedProj (StatedOmega (StatedQuadMinus (n / 2) K b c))) :=
         s16h_isSolvable_statedProj_of_comm hcomm
-      exact (hnsolv (s16h_isSolvable_of_mulEquiv e)).elim
+      exact (hnsolv (isSolvable_of_mulEquiv_lifted e)).elim
     · rcases Nat.lt_or_ge (n / 2) 3 with hm3 | hm3
       · omega
       ·

@@ -32,13 +32,6 @@ theorem nonempty_quotientCenter_heldSU_two_equiv_statedProj [Fact p.Prime] [Char
   obtain ⟨e⟩ := nonempty_heldSU_two_mulEquiv_statedSL (hτ := hτ) hQ hcard hτQ
   exact nonempty_quotientCenter_equiv_statedProj e
 
-theorem isComponentOf_subgroupOf_top_of {G : Type*} [Group G] {L K : Subgroup G}
-    (hL : IsComponentOf L K) : IsComponentOf (L.subgroupOf K) ⊤ := by
-  refine ⟨le_top, ?_, ?_⟩
-  · exact CFSG.Open.IsSubnormal.of_mathlib
-      ((CFSG.Open.IsSubnormal.iff_subgroupOf hL.1).mp hL.2.1)
-  · exact CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hL.1) hL.2.2
-
 end CFSG.LieType.SemisimpleCentralizers.Held
 
 end

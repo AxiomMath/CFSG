@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55FTGLink
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BrData
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8Final
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L2Card
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GH74.GLS.Stage2.Local.Prop28Basic
 
 public section
 
@@ -16,24 +19,12 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.GH74.GLS.Stage12
   CFSG.GH74.GLS.Stage2.Bender.Thm2 CFSG.GH74.GLS.IVK.Proofs2
 open scoped commutatorElement
 
-theorem card_alt_eleven : Nat.card (alternatingGroup (Fin 11)) = 19958400 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem card_alt_nine : Nat.card (alternatingGroup (Fin 9)) = 181440 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem card_alt_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem not_isL2_alt11 {Y : Type} [Group Y] (e : Y ≃* alternatingGroup (Fin 11)) :
     ¬ IVK.IsL2 Y (fun r => Odd r ∧ 5 ≤ r) := by
   rintro ⟨F, _, _, ⟨hr, -⟩, ⟨f⟩⟩
   have h1 : IVK.IsL2 Y (fun r => r = Nat.card F) := ⟨F, inferInstance, inferInstance, rfl, ⟨f⟩⟩
   have h2 := CFSG.GH74.GLS.Stage2.Local.P27.QId.card_isL2 hr h1
-  rw [Nat.card_congr e.toEquiv, card_alt_eleven] at h2
+  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_eleven] at h2
   set r := Nat.card F
   rcases Nat.lt_or_ge r 342 with h | h
   · have h3 : r * (r ^ 2 - 1) ≤ 341 * (341 ^ 2 - 1) :=
@@ -51,7 +42,7 @@ theorem not_isL2_alt11 {Y : Type} [Group Y] (e : Y ≃* alternatingGroup (Fin 11
 
 theorem kind_eq_ly_of_alt11 {k : Kind} {Y : Type} [Group Y] (e : Y ≃* alternatingGroup (Fin 11))
     (h : KindFactorAll k Y) : k = Kind.ly := by
-  have hY : Nat.card Y = 19958400 := by rw [Nat.card_congr e.toEquiv, card_alt_eleven]
+  have hY : Nat.card Y = 19958400 := by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_eleven]
   cases k with
   | g2 => exact (not_isL2_alt11 e h).elim
   | psp4 => exact (not_isL2_alt11 e h).elim
@@ -60,7 +51,7 @@ theorem kind_eq_ly_of_alt11 {k : Kind} {Y : Type} [Group Y] (e : Y ≃* alternat
     rcases h with h | h
     · exact (not_isL2_alt11 e h).elim
     · have := h.card_dvd
-      rw [hY, card_alt_seven] at this
+      rw [hY, card_alt7] at this
       exact absurd this (by norm_num)
   | mcl =>
     obtain ⟨n, hn8, hn9, hs⟩ := h
@@ -68,8 +59,8 @@ theorem kind_eq_ly_of_alt11 {k : Kind} {Y : Type} [Group Y] (e : Y ≃* alternat
     rw [hY] at h1
     have h2 : Nat.card (alternatingGroup (Fin n)) ∣ 181440 := by
       interval_cases n
-      · rw [card_alt_eight]; norm_num
-      · rw [card_alt_nine]
+      · rw [card_alt8]; norm_num
+      · rw [card_alt9]
     exact absurd (h1.trans h2) (by norm_num)
   | ly => rfl
 
@@ -138,36 +129,9 @@ theorem kindFactor_of_even_center_of_one {z : G} {k : Kind}
   obtain ⟨e⟩ := cenConj_nonempty c hc
   exact kindFactor_of_section_C hctx hns (IsSection.of_equiv e hst)
 
-theorem comp_eq_top_of_isQuasisimple {B : Type} [Group B] [Finite B] (hB : IsQuasisimple B)
-    {J : Subgroup B} (hJ : IsComponent J) : J = ⊤ := by
-  have htop : IsComponent (⊤ : Subgroup B) :=
-    ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hB,
-      Subgroup.IsSubnormal.top⟩
-  rcases CFSG.LocalCores.distinct_components_commute hJ htop with h | h
-  · exact h
-  · exfalso
-    have hle : J ≤ center B := by
-      intro j hj
-      have hc := Subgroup.commutator_eq_bot_iff_le_centralizer.mp h hj
-      rw [Subgroup.mem_center_iff]
-      intro b
-      exact Subgroup.mem_centralizer_iff.mp hc b (Subgroup.mem_top b)
-    obtain ⟨a, b, hab⟩ := not_comm_of_isQuasisimple hJ.1
-    apply hab
-    exact Subtype.ext (Subgroup.mem_center_iff.mp (hle a.2) (b : B)).symm
-
 theorem quotCenter_top_equiv (B : Type) [Group B] :
     Nonempty ((↥(⊤ : Subgroup B) ⧸ center ↥(⊤ : Subgroup B)) ≃* (B ⧸ center B)) :=
   ⟨QuotientGroup.congr _ _ Subgroup.topEquiv (Subgroup.map_center_eq _)⟩
-
-theorem isDoubleCoverOfAlt_of_equiv {B C : Type} [Group B] [Group C] (e : B ≃* C) {n : ℕ}
-    (h : IsDoubleCoverOfAlt B n) : IsDoubleCoverOfAlt C n := by
-  obtain ⟨hq, hc, ⟨φ⟩⟩ := h
-  refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq, ?_, ?_⟩
-  · have hmap : (center B).map (e : B →* C) = center C := Subgroup.map_center_eq e
-    rw [← hmap, Subgroup.card_map_of_injective e.injective]
-    exact hc
-  · exact ⟨(QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).symm.trans φ⟩
 
 omit [Finite G] in
 theorem l55_of_hbar {H : Subgroup G} {k : Kind} {p : ℕ}
@@ -181,7 +145,7 @@ theorem l55_of_hbar {H : Subgroup G} {k : Kind} {p : ℕ}
     exact (le_sSup htop : (⊤ : Subgroup (HBar H)) ≤ layer (HBar H)) (Subgroup.mem_top x)
   refine ⟨hl, ?_, hk, hp⟩
   rw [hl]
-  exact isDoubleCoverOfAlt_of_equiv Subgroup.topEquiv.symm h
+  exact IVK.Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv Subgroup.topEquiv.symm h
 
 theorem isQuasisimple_of_simple {B : Type} [Group B] [Finite B] (hs : IsSimpleGroup B)
     (hp : ¬ (Nat.card B).Prime) : IsQuasisimple B ∧ center B = ⊥ := by
@@ -269,12 +233,12 @@ theorem hbar_of_ly {z : G} {k : Kind} {S T Tstar : Subgroup G} {p : ℕ} {H P : 
   have h812 := ivk812CoreA_thm G z S hctx H hcfg.H_ne_top hSH P (maxSInv_of_cfg hcfg)
     (not_le_oddCore hcfg hJc)
   rcases h812 with h | h
-  · exact ⟨comp_eq_top_of_isQuasisimple h.1 hJ, Or.inl h⟩
+  · exact ⟨Prop28.isComponent_eq_top_of_isQuasisimple h.1 hJ, Or.inl h⟩
   · have hcard := card_of_isSporadic_Ly h
     obtain ⟨e⟩ := h
     have hs : IsSimpleGroup (HBar H) := (e.isSimpleGroup_congr).2 CFSG.Sporadic.Ly.isSimpleGroup_Ly
     obtain ⟨hq, hZ⟩ := isQuasisimple_of_simple hs (by rw [hcard]; norm_num)
-    refine ⟨comp_eq_top_of_isQuasisimple hq hJ, Or.inr ?_⟩
+    refine ⟨Prop28.isComponent_eq_top_of_isQuasisimple hq hJ, Or.inr ?_⟩
     rw [← hcard, Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
       QuotientGroup.quotientBot).toEquiv]
 
@@ -312,15 +276,15 @@ theorem endgame_alt (hInv : InvSec) {z : G} {k : Kind} {S T Tstar : Subgroup G} 
   · rcases hn with rfl | rfl
     · exfalso
       obtain ⟨-, -, ⟨eA⟩⟩ := h
-      rw [Nat.card_congr eA.toEquiv, card_alt_seven, card_alt_eleven] at hcn
+      rw [Nat.card_congr eA.toEquiv, card_alt7, card_alternatingGroup_eleven] at hcn
       exact absurd hcn (by norm_num)
     · exact l55_of_hbar h hk hp
   · exfalso
     rw [h] at hcn
     rcases hn with rfl | rfl
-    · rw [card_alt_seven] at hcn
+    · rw [card_alt7] at hcn
       exact absurd hcn (by norm_num)
-    · rw [card_alt_eleven] at hcn
+    · rw [card_alternatingGroup_eleven] at hcn
       exact absurd hcn (by norm_num)
 
 end FTG

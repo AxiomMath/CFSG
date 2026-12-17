@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Gen
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,12 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.A5.Kc3Gen
 open scoped Pointwise commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem factorization_eq_one {p n : ℕ} (hp : p.Prime) (hn : n ≠ 0) (h1 : p ∣ n)
-    (h2 : ¬ p ^ 2 ∣ n) : n.factorization p = 1 := by
-  have a := (hp.pow_dvd_iff_le_factorization hn).1 (by simpa using h1 : p ^ 1 ∣ n)
-  have b : ¬ 2 ≤ n.factorization p := fun h => h2 ((hp.pow_dvd_iff_le_factorization hn).2 h)
-  omega
 
 theorem exists_conj_of_card_prime [Finite G] {p : ℕ} [hp : Fact p.Prime]
     (hG : ¬ p ^ 2 ∣ Nat.card G) {P P' : Subgroup G} (hP : Nat.card P = p)
@@ -71,7 +67,7 @@ theorem mem_of_isSubnormal_of_orderOf_prime [Finite G] {p : ℕ} [hp : Fact p.Pr
   induction h with
   | refl A => exact hx
   | @step H M K hHM hHN hMK ih =>
-    have hMK' : M ≤ K := isSubnormal_le hMK
+    have hMK' : M ≤ K := IsSubnormal.le hMK
     have hdM : p ∣ Nat.card M := hdvd.trans (Subgroup.card_dvd_of_le hHM)
     have hM : ¬ p ^ 2 ∣ Nat.card M := fun h => hB (h.trans (Subgroup.card_dvd_of_le hMK'))
     exact mem_of_normal_of_orderOf_prime hHM hHN hdvd hM (ih hdM hB hx) hxo
@@ -80,7 +76,7 @@ theorem normalizes_of_isSubnormal [Finite G] {p : ℕ} [hp : Fact p.Prime] {L Y 
     (h : IsSubnormal L Y) (hdvd : p ∣ Nat.card L) (hY : ¬ p ^ 2 ∣ Nat.card Y)
     (hgen : ∀ N : Subgroup G, (∀ x ∈ L, orderOf x = p → x ∈ N) → L ≤ N) :
     Y ≤ Subgroup.normalizer (L : Set G) := by
-  have hLY : L ≤ Y := isSubnormal_le h
+  have hLY : L ≤ Y := IsSubnormal.le h
   have key : ∀ z ∈ Y, ∀ x ∈ L, z * x * z⁻¹ ∈ L := by
     intro z hz
     have h1 := hgen ((L.comap (MulAut.conj z).toMonoidHom)) (fun x hx hxo => by
@@ -232,7 +228,7 @@ theorem relIndex_centralizer_le [Finite G] {L Q V R : Subgroup G} {g : G}
   let F' : (↥R ⧸ C.subgroupOf R) → V := Quotient.lift F hF
   have hinj : Function.Injective F' := by
     intro u w
-    refine Quotient.inductionOn₂' u w ?_
+    refine Quotient.inductionOn₂ u w ?_
     intro a b hab
     have h1 : (a : G) * g * (a : G)⁻¹ * g⁻¹ = (b : G) * g * (b : G)⁻¹ * g⁻¹ :=
       congrArg Subtype.val hab

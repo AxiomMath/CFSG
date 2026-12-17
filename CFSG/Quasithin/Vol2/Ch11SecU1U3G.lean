@@ -87,7 +87,7 @@ theorem exists_levi_data_U3 (hp5 : 5 ≤ p) (hp4 : p % 4 = 1) (hF : Nat.card F =
     fun x hxL hx2 hxy hxne s hs c hc hxsc => ?_⟩
   ·
     rw [hYcomm]
-    exact CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer _ _ _
+    exact normalizes_commutator_pair _ _ _
       (centralizer_le_normalizer_inf hLn y) (centralizer_le_normalizer_inf hLn y)
   ·
     exact ⟨((leviSL hF).equivMapOfInjective f hfinj).symm.trans (leviSLEquiv hF).symm⟩

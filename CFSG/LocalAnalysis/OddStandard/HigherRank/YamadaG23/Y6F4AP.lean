@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,16 +12,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {X : Type*} [Group X]
-
-private lemma zpowers_eq_one_or_self_of_orderOf {G : Type*} [Group G] {t : G}
-    (ht : orderOf t = 2) : ∀ x ∈ zpowers t, x = 1 ∨ x = t := by
-  intro x hx
-  rw [Subgroup.mem_zpowers_iff] at hx
-  obtain ⟨k, rfl⟩ := hx
-  rw [← zpow_mod_orderOf t k, ht, Nat.cast_ofNat]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [h, zpow_zero]
-  · right; rw [h, zpow_one]
 
 theorem y6f4a_eq_zpowers_of_cent [Finite X] {Q : Subgroup X} (hQ : IsPGroup 2 Q) {τ : X}
     (hτQ : τ ∈ Q) (hτ : orderOf τ = 2) (hc : ∀ x ∈ Q, x * τ = τ * x → x ∈ zpowers τ) :

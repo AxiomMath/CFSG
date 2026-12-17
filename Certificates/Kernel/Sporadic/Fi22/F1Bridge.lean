@@ -59,7 +59,7 @@ theorem facts3040 : isInvA 3510 pinXiRaw (invCand 3510 pinXiRaw) = true ∧
   have hSI : ∀ h < 19, fi22StrongInvs[h]! = unpack 3510 12 (SIP h) := fun h hh => by
     rw [Fi22C3039.invs_eq, Orb.rawInvs_get (by rw [Fi22C3039.size19]; exact hh), Fi22X.strong_eq hh]
     exact invCand_PP (pp_of_permB hw (hSp h hh))
-  have hSIp : ∀ h < 19, permB 3510 12 (SIP h) = true := fun h hh => permB_pinvS hw (hSp h hh)
+  have hSIp : ∀ h < 19, permB 3510 12 (SIP h) = true := fun h hh => CFSG.KC.Wit3.permB_inv hw (hSp h hh)
   refine ⟨Fi22E2067.isInv_of xi_eq permX, fun k hk => ⟨letters k hk, ?_⟩, by decide +kernel,
     by decide +kernel⟩
   have hC := pp_of_permB hw (allN_spec permC k hk)

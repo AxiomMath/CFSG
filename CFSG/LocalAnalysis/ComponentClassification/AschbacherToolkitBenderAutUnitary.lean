@@ -45,7 +45,7 @@ theorem autControlAt_root (J : HermitianForm 3 K) (f : ℕ) (hf : 2 ≤ f)
     huppert_II_10_13 J (2 ^ f) (by omega) hKcard hfixed
   have hcenter := center_eq_bot J (2 ^ f) (by omega) hKcard hfixed hJ
   set U := hermitianUnipotentPSU J hJ with hUdef
-  have hU : Function.Injective U := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+  have hU : Function.Injective U := Converse.hUPSU_injective J hJ
   have hconjU : ∀ (k : Kˣ) (z : hermitianUnipotentCoord J),
       hermitianTorusPSU J hJ k * U z * (hermitianTorusPSU J hJ k)⁻¹ =
         U (hermitianTorusAction J k z) := unitaryCoverTorus_conj_root J hJ
@@ -327,9 +327,9 @@ theorem centPairAt_root (J : HermitianForm 3 K) (f : ℕ) (hf : 2 ≤ f)
   obtain ⟨w, rfl⟩ := ht
   rw [inv_inv, unitaryCoverTorus_conj_root] at hc₂
   rw [← map_mul, ← map_mul] at hc₁ hc₂
-  have e1 := (UnitaryCoord.mul_comm_iff J z w).mp (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ hc₁)
+  have e1 := (UnitaryCoord.mul_comm_iff J z w).mp (Converse.hUPSU_injective J hJ hc₁)
   have e2 := (UnitaryCoord.mul_comm_iff J (hermitianTorusAction J k z) w).mp
-    (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ hc₂)
+    (Converse.hUPSU_injective J hJ hc₂)
   rw [UnitaryCoordAut.torusAction_fst, map_mul] at e2
   apply (hmemZ w).mpr
   by_contra hw

@@ -1,8 +1,10 @@
 module
 
-public import Certificates.Certificate733012
 public import CFSG.Quasithin.Recognition.St84.G24Vertex1Frame
 public import CFSG.Quasithin.Recognition.St84.G24Vertex2Frame
+import Certificates.Kernel.G24Lin.Final
+public import Certificates.Data.G24LinEq
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -209,10 +211,6 @@ private theorem quadK_mulVec_inr {n d : ℕ} {sq : Fin n → Fin d → ZMod 2}
   simp [CFSG.Quasithin.St84.G24LE.quadK, CFSG.Quasithin.St84.G24LE.coeffVec,
     Matrix.mulVec, mul_comm]
 
-private theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 private def commA : Fin 2 → Matrix (Fin 4) (Fin 4) (ZMod 2) := ![aN, bN]
 
 private theorem commM_mulVec (X : Matrix (Fin 4) (Fin 4) (ZMod 2)) :
@@ -270,9 +268,6 @@ private theorem commK_mulVec (c : Fin 2 → ZMod 2) (i j : Fin 4) :
 private theorem omegaN_sq : CFSG.Quasithin.St84.G24LE.omegaN ^ 2 =
     (1 : Matrix (Fin 4) (Fin 4) (ZMod 2)) + CFSG.Quasithin.St84.G24LE.omegaN := by
   decide
-
-theorem lin_eq_check : CFSG.Quasithin.St84.G24LE.linEqCheck () = true :=
-  Certificates.certificate733012
 
 section
 
@@ -337,7 +332,7 @@ theorem quad1_proportional {sq : Fin 8 → Fin 2 → ZMod 2}
       (CFSG.Quasithin.St84.G24LE.quadK CFSG.Quasithin.St84.G24MF.sqV1
         CFSG.Quasithin.St84.G24MF.cmV1 om) P Y = true := by
     simpa [CFSG.Quasithin.St84.G24LE.quad1Check, P, Y, T] using
-      quad1Check_of_certificate lin_eq_check
+      quad1Check_of_certificate KD.G24Lin.linEqCheck_ok
   have hx : x = CFSG.Quasithin.St84.G24LE.quadK CFSG.Quasithin.St84.G24MF.sqV1
       CFSG.Quasithin.St84.G24MF.cmV1 om *ᵥ (P *ᵥ x) :=
     spanOK_spec hspan x hM
@@ -373,8 +368,8 @@ theorem quad1_proportional {sq : Fin 8 → Fin 2 → ZMod 2}
       CFSG.GroupTheory.quadMapOfCoeffs_smul,
       CFSG.GroupTheory.quadMapOfCoeffs_mulVec_coeffs]
     rw [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
-  rcases zmod_two_cases (c 0) with h0 | h0 <;>
-    rcases zmod_two_cases (c 1) with h1 | h1
+  rcases zmod2_cases (c 0) with h0 | h0 <;>
+    rcases zmod2_cases (c 1) with h1 | h1
   · exfalso
     have hc : c = 0 := by
       funext k
@@ -470,7 +465,7 @@ theorem quad2_proportional {sq : Fin 6 → Fin 4 → ZMod 2}
       (CFSG.Quasithin.St84.G24LE.quadK CFSG.Quasithin.St84.G24MF.sqV2
         CFSG.Quasithin.St84.G24MF.cmV2 CFSG.Quasithin.St84.G24LE.omegaN) P Y = true := by
     simpa [CFSG.Quasithin.St84.G24LE.quad2Check, P, Y, T] using
-      quad2Check_of_certificate lin_eq_check
+      quad2Check_of_certificate KD.G24Lin.linEqCheck_ok
   have hx : x = CFSG.Quasithin.St84.G24LE.quadK CFSG.Quasithin.St84.G24MF.sqV2
       CFSG.Quasithin.St84.G24MF.cmV2 CFSG.Quasithin.St84.G24LE.omegaN *ᵥ (P *ᵥ x) :=
     spanOK_spec hspan x hM
@@ -508,8 +503,8 @@ theorem quad2_proportional {sq : Fin 6 → Fin 4 → ZMod 2}
       CFSG.GroupTheory.quadMapOfCoeffs_smul,
       CFSG.GroupTheory.quadMapOfCoeffs_mulVec_coeffs]
     rw [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
-  rcases zmod_two_cases (c 0) with h0 | h0 <;>
-    rcases zmod_two_cases (c 1) with h1 | h1
+  rcases zmod2_cases (c 0) with h0 | h0 <;>
+    rcases zmod2_cases (c 1) with h1 | h1
   · exfalso
     have hc : c = 0 := by
       funext k
@@ -576,7 +571,7 @@ theorem eq_zero_or_one_or_omegaN {M : Matrix (Fin 4) (Fin 4) (ZMod 2)}
   have hspan : CFSG.Quasithin.St84.G24LE.spanOK CFSG.Quasithin.St84.G24LE.commM T
       CFSG.Quasithin.St84.G24LE.commK P Y = true := by
     simpa [CFSG.Quasithin.St84.G24LE.commCheck, P, Y, T] using
-      commCheck_of_certificate lin_eq_check
+      commCheck_of_certificate KD.G24Lin.linEqCheck_ok
   let c : Fin 2 → ZMod 2 := P *ᵥ v
   have hxc : v = CFSG.Quasithin.St84.G24LE.commK *ᵥ c :=
     spanOK_spec hspan v hM
@@ -585,8 +580,8 @@ theorem eq_zero_or_one_or_omegaN {M : Matrix (Fin 4) (Fin 4) (ZMod 2)}
     ext i j
     have h := congrFun hxc (i, j)
     simpa [v, commK_mulVec, Pi.add_apply, Pi.smul_apply, smul_eq_mul] using h
-  rcases zmod_two_cases (c 0) with h0 | h0 <;>
-    rcases zmod_two_cases (c 1) with h1 | h1
+  rcases zmod2_cases (c 0) with h0 | h0 <;>
+    rcases zmod2_cases (c 1) with h1 | h1
   · left
     rw [hMvec, h0, h1]
     simp
@@ -600,32 +595,6 @@ theorem eq_zero_or_one_or_omegaN {M : Matrix (Fin 4) (Fin 4) (ZMod 2)}
     rw [hMvec, h0, h1]
     simp only [one_smul]
     rw [← omegaN_sq]
-
-private theorem v2Block_mul (U1 : Matrix (Fin 2) (Fin 2) (ZMod 2))
-    (X1 : Matrix (Fin 2) (Fin 4) (ZMod 2)) (N1 : Matrix (Fin 4) (Fin 4) (ZMod 2))
-    (U2 : Matrix (Fin 2) (Fin 2) (ZMod 2)) (X2 : Matrix (Fin 2) (Fin 4) (ZMod 2))
-    (N2 : Matrix (Fin 4) (Fin 4) (ZMod 2)) :
-    v2Block U1 X1 N1 * v2Block U2 X2 N2 =
-      v2Block (U1 * U2) (U1 * X2 + X1 * N2) (N1 * N2) := by
-  ext i j
-  refine Fin.addCases (m := 2) (n := 4) (fun a => ?_) (fun c => ?_) i
-  · refine Fin.addCases (m := 2) (n := 4) (fun b => ?_) (fun d => ?_) j
-    · rw [v2Block_castAdd_castAdd, Matrix.mul_apply, Fin.sum_univ_add (a := 2) (b := 4),
-        Matrix.mul_apply]
-      simp only [v2Block_castAdd_castAdd, v2Block_castAdd_natAdd, v2Block_natAdd_castAdd,
-        mul_zero, Finset.sum_const_zero, add_zero]
-    · rw [v2Block_castAdd_natAdd, Matrix.mul_apply, Fin.sum_univ_add (a := 2) (b := 4),
-        Matrix.add_apply, Matrix.mul_apply, Matrix.mul_apply]
-      simp only [v2Block_castAdd_castAdd, v2Block_castAdd_natAdd, v2Block_natAdd_natAdd]
-  · refine Fin.addCases (m := 2) (n := 4) (fun b => ?_) (fun d => ?_) j
-    · rw [v2Block_natAdd_castAdd, Matrix.mul_apply, Fin.sum_univ_add (a := 2) (b := 4)]
-      simp only [v2Block_castAdd_castAdd, v2Block_natAdd_castAdd,
-        v2Block_natAdd_natAdd, mul_zero, zero_mul, Finset.sum_const_zero, add_zero]
-    · rw [v2Block_natAdd_natAdd, Matrix.mul_apply, Fin.sum_univ_add (a := 2) (b := 4),
-        Matrix.mul_apply]
-      simp only [v2Block_castAdd_natAdd, v2Block_natAdd_castAdd,
-        v2Block_natAdd_natAdd, zero_mul, Finset.sum_const_zero]
-      ring
 
 private theorem v2Block_mul_upper_apply
     (U1 : Matrix (Fin 2) (Fin 2) (ZMod 2)) (X1 : Matrix (Fin 2) (Fin 4) (ZMod 2))
@@ -757,7 +726,7 @@ private theorem ext2Map_smul (a : ZMod 2)
     (X : Fin 3 → Matrix (Fin 2) (Fin 4) (ZMod 2)) :
     CFSG.Quasithin.St84.G24LE.ext2Map (a • X) =
       a • CFSG.Quasithin.St84.G24LE.ext2Map X := by
-  rcases zmod_two_cases a with rfl | rfl <;> simp [CFSG.Quasithin.St84.G24LE.ext2Map]
+  rcases zmod2_cases a with rfl | rfl <;> simp [CFSG.Quasithin.St84.G24LE.ext2Map]
 
 private def matsOfVec (x : Fin 3 × Fin 2 × Fin 4 → ZMod 2) :
     Fin 3 → Matrix (Fin 2) (Fin 4) (ZMod 2) :=
@@ -984,7 +953,7 @@ theorem ext2_solutions {X : Fin 3 → Matrix (Fin 2) (Fin 4) (ZMod 2)}
   have hspan : CFSG.Quasithin.St84.G24LE.spanOK CFSG.Quasithin.St84.G24LE.ext2M T
       CFSG.Quasithin.St84.G24LE.ext2K P Y = true := by
     simpa [CFSG.Quasithin.St84.G24LE.ext2Check, P, Y, T] using
-      ext2Check_of_certificate lin_eq_check
+      ext2Check_of_certificate KD.G24Lin.linEqCheck_ok
   let c : ((Fin 2 × Fin 4) ⊕ Fin 2) → ZMod 2 := P *ᵥ v
   have hxc : v = CFSG.Quasithin.St84.G24LE.ext2K *ᵥ c :=
     spanOK_spec hspan v hM
@@ -993,8 +962,8 @@ theorem ext2_solutions {X : Fin 3 → Matrix (Fin 2) (Fin 4) (ZMod 2)}
   let L : Matrix (Fin 2) (Fin 2) (ZMod 2) :=
     c (Sum.inr 0) • (1 : Matrix (Fin 2) (Fin 2) (ZMod 2)) + c (Sum.inr 1) • om
   have hL : L = 0 ∨ L = 1 ∨ L = om ∨ L = om ^ 2 := by
-    rcases zmod_two_cases (c (Sum.inr 0)) with h0 | h0 <;>
-      rcases zmod_two_cases (c (Sum.inr 1)) with h1 | h1
+    rcases zmod2_cases (c (Sum.inr 0)) with h0 | h0 <;>
+      rcases zmod2_cases (c (Sum.inr 1)) with h1 | h1
     · left
       simp [L, h0, h1]
     · right; right; left

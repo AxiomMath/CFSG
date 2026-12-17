@@ -48,9 +48,9 @@ theorem card_mul_le_card_sStar [Finite G] (hL₁T : normIn T₁ T ⊓ T = ⊥) :
 
 theorem isPGroup_sStar [Finite G] (hS3 : Sec3 T T₁) : IsPGroup 2 (sStar T T₁) := by
   have hL₁N : normIn T₁ T ≤ Subgroup.normalizer (T : Set G) := fun w hw => (mem_normIn.1 hw).2
-  have hT2 : IsPGroup 2 T := isPGroup_two_of_isElemAbelian hS3.cfg.wc.1
+  have hT2 : IsPGroup 2 T := Quasithin.G92.isPGroup_two_of_elem hS3.cfg.wc.1
   have hL₁2 : IsPGroup 2 (normIn T₁ T) :=
-    (isPGroup_two_of_isElemAbelian hS3.cfg.wc₁.1).to_le (normIn_le T₁ T)
+    (Quasithin.G92.isPGroup_two_of_elem hS3.cfg.wc₁.1).to_le (normIn_le T₁ T)
   exact IsPGroup.to_sup_of_normal_left' hT2 hL₁2 hL₁N
 
 theorem exists_sylow_sStar [Finite G] (h1 : Sec4NoA) (h63 : Sec63) (hc : Sec6Ctx T T₁ 2 1)

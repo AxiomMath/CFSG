@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.SwapFrame
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.SwapGood
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

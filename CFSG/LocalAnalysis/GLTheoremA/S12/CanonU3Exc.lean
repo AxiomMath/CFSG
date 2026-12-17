@@ -11,16 +11,9 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1953
 public import Certificates.Certificate1954
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FDynTri
@@ -152,7 +145,7 @@ theorem false_of_G2der {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : M
   have hM := CFSG.LocalAnalysis.GLTheoremA.CanonSubcomp.markedModel_of_hasLabel
     h.hasLabel_of_innDiag
   have h6048 : Nat.card S = 6048 := by
-    have hc := CFSG.LocalAnalysis.GLTheoremA.card_of_G2der hM
+    have hc := TableCRes.tcDict_card_G2der hM
     rwa [Nat.card_congr
       (CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot h.center_eq_bot).toEquiv] at hc
   have hdvd := h.card_dvd
@@ -175,7 +168,7 @@ theorem false_of_twB2 {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : Mu
   have h3 : 3 ∣ Nat.card S := (three_dvd_ordTwistedA h.odd).trans h.card_dvd
   rw [hcard] at h3
   exact CFSG.LocalAnalysis.EvenBN.GMSK.TypeDet.not_three_dvd_ordSuzuki
-    (CFSG.two_pow_mod_three_of_odd hodd) h3
+    (T123C.two_pow_mod_three hodd) h3
 
 theorem false_of_twF4der {S : Type} [Group S] [Finite S] {labL : GLALabel} {β : MulAut S}
     {n : ℕ} {J : Subgroup S} (h : U3CoreHyp S labL β n J) (hF : labL.tag = .twF4der) :
@@ -266,7 +259,7 @@ theorem U3CoreHyp.twF4_setup {S : Type} [Group S] [Finite S] {labL : GLALabel}
     CFSG.LocalAnalysis.GLTheoremA.KD264Lie.innAutDerived_le_inner_excTw_of_mulEquiv eS.symm hinnΓ
   obtain ⟨s, hs⟩ := hinnS hβmem
   have hs3 : s ^ 3 = 1 := by
-    apply CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot h.center_eq_bot
+    apply conj_injective_of_center_bot h.center_eq_bot
     rw [map_pow, hs, h.pow_three, map_one]
   have hs1 : s ≠ 1 := by
     intro h1
@@ -312,7 +305,7 @@ theorem U3CoreHyp.twF4_setup {S : Type} [Group S] [Finite S] {labL : GLALabel}
     CFSG.Open.IsQuasisimple.of_mulEquiv eSU hqU'
   have hfix : fixSubgroup β = Subgroup.centralizer ({s} : Set S) := by
     rw [← hs]
-    exact CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj s
+    exact HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj s
   have hJeq : J = Subgroup.centralizer ({s} : Set S) := by
     refine CFSG.LocalAnalysis.GLTheoremA.S11.y10xF_eq_of_subnormal hqCS ?_ ?_ h.isComponentOf.2.2
     · have hle := h.isComponentOf.1

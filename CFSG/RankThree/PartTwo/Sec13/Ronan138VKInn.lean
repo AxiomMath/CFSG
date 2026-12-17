@@ -18,6 +18,11 @@ import CFSG.RankThree.PartTwo.Sec11.AutThree1129.L3
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofInner
 import CFSG.RankThree.PartTwo.Sec15.Item158CartanProofTorus
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -32,43 +37,9 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_one_of_mem_inSubgroup_theta {L : Subgroup G} {x : G}
-    (hx : x ∈ inSubgroup (aschbacherSolvableCore 3) L) {k : ℕ} (hk : x ^ (3 ^ k) = 1) :
-    x = 1 := by
-  obtain ⟨t, ht, rfl⟩ := hx
-  have h1 : orderOf (⟨t, ht⟩ : aschbacherSolvableCore 3 L) ∣ 3 ^ k := by
-    apply orderOf_dvd_of_pow_eq_one
-    apply Subtype.ext
-    apply Subtype.ext
-    simpa using hk
-  have h2 := orderOf_dvd_natCard (⟨t, ht⟩ : aschbacherSolvableCore 3 L)
-  have hcop : Nat.Coprime (3 ^ k) (Nat.card (aschbacherSolvableCore 3 L)) :=
-    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
-      (KFacts.not_three_dvd_card_aschbacherSolvableCore L))
-  have h3 := orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-  have : t = 1 := congrArg Subtype.val h3
-  simp [this]
-
-omit [Finite G] in
-theorem mem_normalizer_zpowers_of_commute {e g : G} (h : e * g = g * e) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers e : Set G) := by
-  refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr ?_)
-  intro x hx
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  exact (Commute.zpow_left (show Commute e g from h) k).eq
-
-omit [Finite G] in
-theorem exists_isSylowOf_ge {p : ℕ} [Fact p.Prime] {X D : Subgroup G} (hX : IsPGroup p X)
-    (hXD : X ≤ D) : ∃ P : Subgroup G, CFSG.ABGLocalTools.IsSylowOf p P D ∧ X ≤ P := by
-  have hX' : IsPGroup p (X.subgroupOf D) := hX.comap_subtype
-  obtain ⟨Q, hQ⟩ := hX'.exists_le_sylow
-  refine ⟨(Q : Subgroup D).map D.subtype, ⟨Q, rfl⟩, ?_⟩
-  intro x hx
-  exact ⟨⟨x, hXD hx⟩, hQ (show (⟨x, hXD hx⟩ : D) ∈ X.subgroupOf D from hx), rfl⟩
-
 theorem card_le_of_isSylowOf {p : ℕ} [Fact p.Prime] {Q S N : Subgroup G} (hQ : IsPGroup p Q)
     (hQN : Q ≤ N) (hS : CFSG.ABGLocalTools.IsSylowOf p S N) : Nat.card Q ≤ Nat.card S := by
-  obtain ⟨S', hS', hQS'⟩ := exists_isSylowOf_ge hQ hQN
+  obtain ⟨S', hS', hQS'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hQ hQN
   rw [hS.card_eq, ← hS'.card_eq]
   exact Subgroup.card_le_of_le hQS'
 
@@ -112,7 +83,7 @@ theorem card_le_27_of_hyp138 (hH : Hyp138 A c L E) (hPGL : Sec8.IsZ3PGLThreePi (
   have hLq := Sec6.isQuasisimple_of_mem_thetaComponentsAt h.mem_thetaComponentsAt
   obtain ⟨p, e, _, he, hiso⟩ := hL3
   have h9 := Sec13.not_modNine_of_isTypeCOn h hcE hE3 hEN hC hPGL he hiso
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi he hiso
   have hq2 : 2 < p ^ e := Item138Proof.two_lt_of_mulEquiv hLq hK hq φ
   have h9' : ¬ Sec4.ModNine π (p ^ e) := by
     cases π <;> simp only [Sec4.ModNine, _root_.Bool.cond_true, Bool.cond_false] <;> omega
@@ -142,7 +113,7 @@ theorem facts_F_of_hyp138 (hH : Hyp138 A c L E) (hF : IsF138N L E F)
     (Sec15.Proof158Cartan.actBar_eq_one_iff ⟨c, hcN⟩).mp
       (Sec15.Proof158Cartan.actBar_eq_one_of_commute hcN hLc')
   have hθL : ∀ x ∈ L, x ∈ Sec4.thetaQuotCentralizer L → x ^ 3 = 1 → x = 1 :=
-    fun x hxL hx hx3 => eq_one_of_mem_inSubgroup_theta (k := 1)
+    fun x hxL hx hx3 => Ronan138P5.eq_one_of_mem_inSubgroup_theta (k := 1)
       (Sec4.Item424Proof.mem_theta_of_mem_thetaQuotCentralizer hZ hxL hx) (by simpa using hx3)
   have hcL : c ∉ L := fun hcL => h.ne_one (hθL c hcL hcθ hc3)
   have hFLc : Subgroup.zpowers c ⊓ (F ⊓ L) = ⊥ := by
@@ -170,7 +141,7 @@ theorem facts_F_of_hyp138 (hH : Hyp138 A c L E) (hF : IsF138N L E F)
     have hle : Subgroup.zpowers c ⊔ (F ⊓ L) ≤ F :=
       sup_le (Subgroup.zpowers_le.mpr hcF) inf_le_left
     refine Subgroup.eq_of_le_of_card_ge hle ?_
-    have := Sec6.card_sup_mul_card_inf hcFL
+    have := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hcFL
     rw [hFLc, Subgroup.card_bot, mul_one, Nat.card_zpowers, hc, hFL9] at this
     rw [hF27, this]
   exact ⟨hcF, hFeq, hθL, hcθ, hcL⟩
@@ -199,7 +170,7 @@ theorem normalizer_zpowers_le_normalizer_L (hH : Hyp138 A c L E) (hF : IsF138N L
   have h3Lg : 3 ∣ Nat.card (L.map (MulAut.conj g).toMonoidHom) := by
     rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
     exact h3L
-  exact map_conj_eq_iff_mem_normalizer.mp
+  exact dcm_map_conj_eq_iff.mp
     (eq_of_mem_thetaComponentsAt_of_maximal hc hL hZ hFcL hF3
       (fun B hB hFB => (hFmax B hB hFB) ▸ le_rfl) hLg h3Lg)
 
@@ -238,7 +209,7 @@ theorem commute_and_mem_zpowers (hH : Hyp138 A c L E) (hF : IsF138N L E F)
         have hPm : f⁻¹ * (w * f * w⁻¹) ∈ X :=
           X.mul_mem (X.inv_mem (hFX hf.1)) (X.mul_mem (X.mul_mem hw.1 (hFX hf.1)) (X.inv_mem hw.1))
         obtain ⟨k, hk⟩ := hX3elt _ hPm
-        have h1 := eq_one_of_mem_inSubgroup_theta hθ hk
+        have h1 := Ronan138P5.eq_one_of_mem_inSubgroup_theta hθ hk
         have h2 : w * f * w⁻¹ = f := by
           calc w * f * w⁻¹ = f * (f⁻¹ * (w * f * w⁻¹)) := by group
             _ = f := by rw [h1, mul_one]
@@ -253,7 +224,7 @@ theorem commute_and_mem_zpowers (hH : Hyp138 A c L E) (hF : IsF138N L E F)
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       exact (Commute.zpow_right (show Commute a w from hcentF w hw a ha) k).eq
     have hFw := CFSG.Open.IsElemAbelian.sup_of_commute hF3
-      (CFSG.Open.isElemAbelian_zpowers hw3) hcomm
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hw3) hcomm
     have heq := hFmax _ hFw le_sup_left
     exact heq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers w)
   have hwm : w ∈ (Subgroup.zpowers c : Set G) * ((F ⊓ L : Subgroup G) : Set G) := by
@@ -308,7 +279,7 @@ theorem mem_zpowers_of_actsPGL {K T : Subgroup G} {c x₀ t : G} {π : Bool} {p 
     have := orderOf_dvd_of_pow_eq_one h1
     rw [ht₁o] at this
     norm_num at this
-  obtain ⟨n, hn⟩ := Ronan138S.exists_pow_eq_of_mem_zpowers (hTc _ (pow_mem ht₁T 3) hu3)
+  obtain ⟨n, hn⟩ := GH74.Uniqueness.SU.SU1.exists_pow_eq_of_mem_zpowers (hTc _ (pow_mem ht₁T 3) hu3)
   have hM₁ : Ronan138S.ActsPGL ψ t₁ (M ^ 3 ^ (j - 2)) := htM.pow hπ _
   have hn0 : n % 3 ≠ 0 := by
     intro h0
@@ -374,7 +345,7 @@ theorem not_modNine_of_cfg (h131 : Item131)
     Group.IsPerfect.ofSurjective (f := ψ.toMonoidHom) ψ.surjective
   have hCeN : ∀ g : G, g * e = e * g → g ∈ Subgroup.normalizer (K : Set G) := fun g hg =>
     normalizer_zpowers_le_normalizer_of_not_mem h131 sporadicModels131 hD heK
-      (mem_normalizer_zpowers_of_commute hg.symm)
+      (mem_normalizer_zpowers_of_mul_eq_mul hg.symm)
   have hCEset := sectionCentralizer_eq_inf hK.2.1
   rw [hK.2.2.1] at hCEset
   have hCE : E ⊓ Sec4.thetaQuotCentralizer K = Subgroup.zpowers e :=
@@ -395,11 +366,11 @@ theorem not_modNine_of_cfg (h131 : Item131)
     · exact Subgroup.mem_centralizer_singleton_iff.mpr (hEab a ha e heE)
     · exact Subgroup.mem_centralizer_singleton_iff.mpr (hFab a ha c hcF)
     · exact Subgroup.mem_centralizer_singleton_iff.mpr (hFab a ha e heF)
-  obtain ⟨P, hPS, hEFP⟩ := exists_isSylowOf_ge hEF3 hEFD
+  obtain ⟨P, hPS, hEFP⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hEF3 hEFD
   have hP3 := hPS.isPGroup
   have hPc : P ≤ Subgroup.centralizer ({c} : Set G) := hPS.le.trans inf_le_left
   have hPN : P ≤ Subgroup.normalizer (L : Set G) := fun g hg =>
-    hNL (mem_normalizer_zpowers_of_commute
+    hNL (mem_normalizer_zpowers_of_mul_eq_mul
       (Subgroup.mem_centralizer_singleton_iff.mp (hPc hg)).symm)
   have hEP : E ≤ P := le_sup_left.trans hEFP
   have hFP : F ≤ P := le_sup_right.trans hEFP
@@ -518,7 +489,7 @@ theorem not_modNine_of_cfg (h131 : Item131)
     · intro hv
       have := hconjT g⁻¹ (inv_mem hg.1) _ hv
       rwa [show g⁻¹ * (g * v * g⁻¹) * g⁻¹⁻¹ = v by group] at this
-  have hcard := Sec6.card_sup_mul_card_inf hPKT
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hPKT
   have hsup : (P ⊓ K) ⊔ (P ⊓ Sec4.thetaQuotCentralizer L) ≤ P := sup_le inf_le_left inf_le_left
   have hsupc := Subgroup.card_le_of_le hsup
   have hinf : (P ⊓ K) ⊓ (P ⊓ Sec4.thetaQuotCentralizer L) ≤ Subgroup.zpowers c :=

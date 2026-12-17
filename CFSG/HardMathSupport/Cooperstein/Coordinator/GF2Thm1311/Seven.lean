@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Fix
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,10 +26,6 @@ omit [Finite V] in
 theorem mem_ker_commMap {x : MulAut V} {v : V} : v ∈ (commMap x).ker ↔ x v = v := by
   rw [MonoidHom.mem_ker, commMap_apply, mul_inv_eq_one]
 
-
-theorem orderOf_two_zmod_seven : orderOf (2 : ZMod 7) = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  exact orderOf_eq_prime (by decide) (by decide)
 
 omit [Finite V] in
 theorem prod_shift (f : ℕ → V) (h : f 7 = f 0) :
@@ -78,7 +75,7 @@ theorem card_modEq_card_fixV {p : ℕ} [hp : Fact p.Prime] {g : MulAut V} (hg : 
       Nat.card (fixV (Subgroup.zpowers g)) := by
     apply Nat.card_congr
     exact Equiv.subtypeEquivRight fun w => by
-      rw [MulAction.mem_fixedPoints, mem_fixV_zpowers]
+      rw [MulAction.mem_fixedPoints, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
       constructor
       · intro h
         exact h ⟨g, Subgroup.mem_zpowers g⟩
@@ -160,7 +157,7 @@ theorem false_of_seven_pair (hV : ∀ v : V, v * v = 1) {a b : MulAut V} (ha : a
   set W := φ.range with hW
   have hker : φ.ker = fixV (Subgroup.zpowers x) := by
     ext v
-    rw [hφ, mem_ker_commMap, mem_fixV_zpowers]
+    rw [hφ, mem_ker_commMap, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
   have hWcard : Nat.card W = 8 := by
     rw [← Subgroup.index_ker, hker, hm, hm3]; norm_num
   have hWx : ∀ w ∈ W, x w ∈ W := by

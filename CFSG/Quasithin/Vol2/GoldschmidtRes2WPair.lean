@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtRes2WPsl2
 public import CFSG.Quasithin.Vol2.Ch3E215MF
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,12 +41,12 @@ theorem e215ConclW_of_pair {H T M V K : Subgroup G} (hS : Ch3E213M.Setting H T M
   have hcard : (kerIn (M ⊓ Ch3n.pairI V (g : G)⁻¹) (Ch3n.pairI V (g : G)⁻¹)).relIndex
       (Ch3n.pairI V (g : G)⁻¹) = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
     rw [hker, ← hIX, Ch3E213M.relIndex_pCoreOf_map_subtype,
-      Ch3E213M.SL2Pair.card_quotient_pCore_eq hψs hψk', Nat.card_congr eL.toEquiv,
+      Ch3E213M.P3.card_quotient_pCore_eq hψs hψk', Nat.card_congr eL.toEquiv,
       Ch3E213M.card_projectiveSL_two_pow hk']
   have h9 : m = 3 → ∃ c ∈ Ch3n.pairI V (g : G)⁻¹, orderOf c = 9 := fun hm3 => by
     subst hm3
     obtain ⟨c, hc9⟩ := Ch3E213M.exists_orderOf_nine_projectiveSL hk'
-    obtain ⟨x, hx, hx9⟩ := Ch3E213M.SL2Pair.exists_orderOf_nine_of_surjective hψs
+    obtain ⟨x, hx, hx9⟩ := exists_orderOf_nine_of_surjective hψs
       (c := eL.symm c) (by rw [MulEquiv.orderOf_eq, hc9])
     exact ⟨x, hIX ▸ hx, hx9⟩
   have hVM : V.subgroupOf H ≤ M.subgroupOf H :=

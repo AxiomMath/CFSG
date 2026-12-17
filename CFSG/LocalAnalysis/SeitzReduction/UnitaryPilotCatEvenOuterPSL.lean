@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatEvenOuter
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotCatEvenOuterPSUPSp
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotCatAlt
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -47,10 +49,10 @@ theorem pslOuterFixedEven_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X �
   rcases h with h | ⟨he, h⟩ | ⟨k, _, _, r, hk, hr, ⟨Φ⟩⟩ | h
   · refine Or.inl fun P hP => ?_
     obtain ⟨hadm, hm, he⟩ := h _ (hmap P hP)
-    exact ⟨hadm, LieType.CurtisTits.lieModel_of_mulEquiv (heq P).symm hm, he⟩
+    exact ⟨hadm, LieModel.of_mulEquiv (heq P).symm hm, he⟩
   · refine Or.inr (Or.inl ⟨he, fun P hP => ?_⟩)
     obtain ⟨hadm, hm⟩ := h _ (hmap P hP)
-    exact ⟨hadm, LieType.CurtisTits.lieModel_of_mulEquiv (heq P).symm hm⟩
+    exact ⟨hadm, LieModel.of_mulEquiv (heq P).symm hm⟩
   · exact Or.inr (Or.inr (Or.inl ⟨k, inferInstance, inferInstance, r, hk, hr, ⟨e.trans Φ⟩⟩))
   · exact Or.inr (Or.inr (Or.inr fun P hP => h _ (hmap P hP)))
 
@@ -64,7 +66,7 @@ theorem psl_outer_fixed_even {J : Type} [Group J] {n e : ℕ}
     (orderOf_injective (MulAut.congr eJ).toMonoidHom (MulAut.congr eJ).injective α).trans hα
   have hβ2 : MulAut.congr eJ α ^ 2 = 1 := hβ ▸ pow_orderOf_eq_one _
   have hβo : MulAut.congr eJ α ∉ inner (ProjectiveSpecialLinearGroup (Fin n) K) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   have key : ∀ γ : MulAut (ProjectiveSpecialLinearGroup (Fin n) K), MulAut.congr eJ α = γ →
       PSLOuterFixedEven (fixedSubgroup γ) n e → PSLOuterFixedEven (fixedSubgroup α) n e :=
@@ -106,7 +108,7 @@ theorem psl_outer_fixed_even {J : Type} [Group J] {n e : ℕ}
         rcases F4Pilot.psl_graph_cases hf hK hn3 A (hβ' ▸ hβ) with ⟨r, hr1, -, ⟨Φ⟩⟩ | hch
         · exact Or.inr (Or.inr (Or.inl ⟨K, inferInstance, inferInstance, r, hK, hr1, ⟨Φ⟩⟩))
         · exact Or.inr (Or.inr (Or.inr
-            (ComponentClassification.CatLeafProof.not_isPComponent_of_isCharacteristicP hch)))
+            (Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch)))
       · rw [CatalogueBLinearHigherB.congr_graphField] at hβ'
         exact key _ hβ' (Or.inr (Or.inl
           ⟨even_of_graphField_involution hn3 hf hK A σ hσ (hβ' ▸ hβ),
@@ -175,7 +177,7 @@ theorem no_sum_component_statedSp {m : ℕ} (hdet : SUmEvenTypeDetAt m) (hm : 4 
   let eD : D ≃* X := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
   have hDs : IsSimpleGroup D := eD.isSimpleGroup
   obtain ⟨htt, -, -⟩ := sumTypeDet_of_simple hdet hD.1 hDs hDm hadm
-    (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hmX)
+    (LieModel.of_mulEquiv eD.symm hmX)
   exact ht htt
 
 theorem false_of_spFixedOrNoPComponent_su {m : ℕ} (hdet : SUmEvenTypeDetAt m) (hm : 4 ≤ m)
@@ -183,16 +185,16 @@ theorem false_of_spFixedOrNoPComponent_su {m : ℕ} (hdet : SUmEvenTypeDetAt m) 
     (hD : IsComponent D) {f : ℕ} (hDm : LieModel (D ⧸ center D) .PSU m 2 f) : False := by
   rcases h with ⟨k, _, _, r, hk, hr, ⟨Φ⟩⟩ | h
   · exact no_sum_component_statedSp hdet hm hk hr Φ hD hDm
-  · exact h D (LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD)
+  · exact h D (GH74.E2.isPComponent_two_of_component hD)
 
 theorem catSUmEvenOuterFamilyAt_PSL {m : ℕ} (hm : 4 ≤ m) (hdet : SUmEvenTypeDetAt m) :
     CatSUmEvenOuterFamilyAt .PSL m := by
   intro S _ _ _ _ n e hadm hmS σ hσ hout f D hD hDm _
-  have hDp : IsPComponent 2 D := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hDp : IsPComponent 2 D := GH74.E2.isPComponent_two_of_component hD
   rcases psl_outer_fixed_even hadm hmS σ hσ hout with h | ⟨he, h⟩ | ⟨k, _, _, r, hk, hr, ⟨Φ⟩⟩ | h
   · obtain ⟨hadm', hmD, -⟩ := h D hDp
     obtain ⟨htt, -, -⟩ := sumTypeDet_of_simple hdet hD.1
-      (LinearPilot.isSimpleGroup_of_lieModel_PSL hmD) hDm hadm' hmD
+      (OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hmD) hDm hadm' hmD
     exact absurd htt (by decide)
   · obtain ⟨hadm', hmD⟩ := h D hDp
     obtain ⟨-, hnm, hef⟩ := sumTypeDet_of_simple hdet hD.1
@@ -218,7 +220,7 @@ theorem catSUmEvenOuterFamilyAt_PSp {m : ℕ} (hm : 4 ≤ m)
     let eD : D ≃* fixedSubgroup σ := (MulEquiv.subgroupCongr hDtop).trans Subgroup.topEquiv
     have hDs : IsSimpleGroup D := eD.isSimpleGroup
     obtain ⟨htt, -, -⟩ := sumTypeDet_of_simple hdet hD.1 hDs hDm hadmB
-      (LieType.CurtisTits.lieModel_of_mulEquiv eD.symm hLie)
+      (LieModel.of_mulEquiv eD.symm hLie)
     exact absurd htt (by decide)
 
 end CFSG.SeitzReduction.UnitaryPilot

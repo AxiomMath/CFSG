@@ -125,13 +125,9 @@ theorem conj_mem_A₁sub_of_comm_z {g : SU52} (hg : g * zSU = zSU * g) {a : SU52
       exact conj_mem_A₁sub_of_shape hg (by rw [hc]; exact isA₁Shape_x₄ c c')
   exact hle ha
 
-theorem X₂sub_le_A₁sub : X₂sub ≤ A₁sub := le_sup_left.trans le_sup_left
-
 theorem X₃sub_le_A₁sub : X₃sub ≤ A₁sub := le_sup_right.trans le_sup_left
 
 theorem X₄sub_le_A₁sub' : X₄sub ≤ A₁sub := le_sup_right
-
-theorem eq_one_of_pow_five : ∀ c : F4, c ^ 5 = 1 → c = 1 := by decide
 
 
 theorem eq_of_comm_A₁_gens {M : Matrix (Fin 5) (Fin 5) F4}
@@ -233,7 +229,7 @@ theorem mem_ZX₄sub_of_comm_A₁ {g : SU52} (h : ∀ a ∈ A₁sub, g * a = a *
   have hd : ∀ i : Fin 5, mat g i i = mat g 0 0 := fun i => by rw [hform i i]; simp
   have hdet := Matrix.det_of_isLowerTriangular (mat g) hlt
   rw [(mem_SU52.1 g.2).2, Fin.prod_univ_five, hd 1, hd 2, hd 3, hd 4] at hdet
-  have h1 : mat g 0 0 = 1 := eq_one_of_pow_five _ (by rw [hdet]; ring)
+  have h1 : mat g 0 0 = 1 := F4_eq_one_of_pow_five _ (by rw [hdet]; ring)
   refine mem_x₄Sub.2 ⟨0, mat g 4 0, rfl, ?_⟩
   ext i j
   rw [hform i j, h1]
@@ -377,7 +373,7 @@ theorem toLin_mem_GU3_iff (g : GL (Fin 3) F4) :
   rw [mem_sesqUnitaryGroup]
   change _ ↔ ((g : Matrix (Fin 3) (Fin 3) F4).map hF4.bar)ᵀ * J3 * g = J3
   rw [← gramForm_isometry_iff]
-  simp only [Matrix.GeneralLinearGroup.coe_toLin, ← Matrix.toLin'_apply', Matrix.toLin'_apply]
+  simp only [Matrix.GeneralLinearGroup.coe_toLin, Matrix.mulVecLin_apply]
 
 theorem card_GU3 : Nat.card GU3 = 648 := by
   have hJ : (J3.map hF4.bar)ᵀ = J3 := by

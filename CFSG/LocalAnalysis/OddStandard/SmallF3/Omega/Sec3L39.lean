@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3PocketLemmas
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Misc2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Lemma32
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +26,7 @@ theorem asc82Lemma39_of_36 (h36 : Asc82Lemma36) : Asc82Lemma39 := by
     rw [hw]
     exact ht_u.symm
   have hK2 : IsComponentIn K (centralizer ({t, u} : Set G)) := by
-    rw [centralizer_pair_eq_inf]
+    rw [l5_centralizer_pair]
     exact IsComponentIn.of_normal_inf_centralizer hS.component.le hnorm hK
   obtain ⟨I, hI, hle⟩ := hS.lBalance t u hS.involution hu ht_u K hK2
   have hI_F : InFStar I := hS.a2 t u hS.involution hu ht_u K I hK2 hI hle hKFS

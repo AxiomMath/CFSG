@@ -1,7 +1,9 @@
 module
 
-public import CFSG.Sporadic.Schreier.TitsQTCheck
 public import CFSG.Sporadic.Schreier.TitsCentral
+import Certificates.Kernel.SporSch.Tits.QT4155
+public meta import CFSG.Sporadic.Schreier.TitsCentralCheckInputs
+public import CFSG.Sporadic.Schreier.TitsQTCheckInputs
 
 public noncomputable section
 
@@ -27,11 +29,11 @@ theorem rep_conjD1 : Rep 1755 conjD1 (titsDGen 1) := by
   exact h
 
 theorem isInvA_conjD0 : isInvA 1755 conjD0 conjD0Inv = true :=
-  isInvA_of_allPermsOK (j := 0) titsChains_check.2.2.2.2.2.2.1
+  isInvA_of_allPermsOK (j := 0) Certificates.certificate2264.2.2.2.2.2.2.1
     (by rw [titsDerivedArrs_size]; norm_num)
 
 theorem isInvA_conjD1 : isInvA 1755 conjD1 conjD1Inv = true :=
-  isInvA_of_allPermsOK (j := 1) titsChains_check.2.2.2.2.2.2.1
+  isInvA_of_allPermsOK (j := 1) Certificates.certificate2264.2.2.2.2.2.2.1
     (by rw [titsDerivedArrs_size]; norm_num)
 
 theorem rep_conjD0Inv : Rep 1755 conjD0Inv (titsDGen 0)⁻¹ :=
@@ -79,7 +81,7 @@ theorem QT_unique_Tits_central_involution_noncommuting_Sylow_conjugates
   have hY : Rep 1755 conjYArr (h * titsZ * h⁻¹) := by
     rw [eY]
     exact rep_compA (rep_compA rep_conjD0Inv titsZ_rep) rep_conjD0
-  obtain ⟨hsx, hsy, h115, h117⟩ := titsQT_check
+  obtain ⟨hsx, hsy, h115, h117⟩ := CertificateChecks.KernelSporSch.TitsQT.facts
   have h1 := (rep_compA hX hY).apply (show 12 < 1755 by norm_num)
   have h2 := (rep_compA hY hX).apply (show 12 < 1755 by norm_num)
   rw [h115] at h1

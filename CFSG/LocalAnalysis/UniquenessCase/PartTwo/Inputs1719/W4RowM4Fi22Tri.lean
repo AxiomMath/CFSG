@@ -9,6 +9,7 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import CFSG.Sporadic.Presentation.Fi22ExactCover
 import all CFSG.Sporadic.Presentation.Fi22ExactCover
 public import CFSG.Assembly.ComponentTypeDefs
+import Certificates.Kernel.W4RowFi22W.Glue
 
 public section
 
@@ -28,7 +29,7 @@ private theorem m4_lift_W0 :
   rw [List.mem_map] at hr
   obtain ⟨w, hw, rfl⟩ := hr
   rw [lift_mk TauCeti.SporadicName.Fi22.presentation (img2 a b) w]
-  exact relators_eval _ (by
+  exact Certificates.certificate9205 _ (by
     rw [TauCeti.GroupPresentation.relatorLetters_def, List.mem_map]
     exact ⟨w, hw, rfl⟩)
 
@@ -208,11 +209,11 @@ theorem fi22_involutionWitness :
   let t : ↥fi22P := ⟨fi22ExtRep k, hkP⟩
   have hwit_t : InvolutionWitness t := by
     interval_cases k
-    · obtain ⟨c0, hc0P, hc0⟩ := fi22_ext_dihedral.1
+    · obtain ⟨c0, hc0P, hc0⟩ := CertificateChecks.KernelW4F22.w4f22_dihedral.1
       refine Or.inl ⟨⟨c0, hc0P⟩, ?_⟩
       rw [← Subgroup.orderOf_coe]
       simpa only [Subgroup.coe_mul, Subgroup.coe_inv, t] using hc0
-    · obtain ⟨c1, hc1P, hc1ord, g1, hg1P, hg1conj⟩ := fi22_ext_five
+    · obtain ⟨c1, hc1P, hc1ord, g1, hg1P, hg1conj⟩ := CertificateChecks.KernelW4F22.w4f22_five
       refine Or.inr (Or.inl ⟨⟨c1, hc1P⟩, ⟨g1, hg1P⟩, ?_, ?_⟩)
       · rw [← Subgroup.orderOf_coe]
         simpa only [Subgroup.coe_mul, Subgroup.coe_inv, t] using hc1ord

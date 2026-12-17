@@ -5,6 +5,7 @@ import CFSG.Holt.H78.DataSylow
 import CFSG.Holt.H78.Lemma27SE
 import CFSG.Holt.H78.OrbitalOdd
 public import CFSG.LocalAnalysis.ZStar
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -78,7 +79,7 @@ theorem mem_orbit_of_mem_fixSet_sylow {v : G} (hv : orderOf v = 2)
     (hω : ω ∈ fixSet Ω S) (hωa : ω ≠ a) : ω ∈ orbit (stabilizer G (a : Ω)) (b : Ω) := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := isPGroup_zpowers_of_orderOf_eq_two hv
+  have hv2 : IsPGroup 2 (Subgroup.zpowers v) := isPGroup_zpowers_of_orderOf_two hv
   have hline : ∀ c : fixSet Ω (Subgroup.zpowers v), c ∈ orbit (D.L i) a → c ≠ a →
       (c : Ω) ∈ orbit (stabilizer G (a : Ω)) (b : Ω) := by
     intro c hc hca
@@ -281,7 +282,7 @@ theorem mem_holtNabla_of_mem_holtDelta (hG : IsStarGroup G Ω)
   have hαβ₀ : α ≠ β₀ := fun h' => hβ₀α h'.symm
   have hvab : Subgroup.zpowers v ≤ stabilizer G α ⊓ stabilizer G β₀ :=
     le_inf (mem_fixSet_iff_le_stabilizer.mp hαF) (mem_fixSet_iff_le_stabilizer.mp hβ₀F)
-  obtain ⟨S, hvS, hS⟩ := exists_fusionIsSylowIn_ge (isPGroup_zpowers_of_orderOf_eq_two hv) hvab
+  obtain ⟨S, hvS, hS⟩ := exists_fusionIsSylowIn_ge (isPGroup_zpowers_of_orderOf_two hv) hvab
   have hSΔ : S ≤ stabilizer G (holtDelta G Ω α β₀) :=
     hS.1.trans ((stabilizer_inf_le_stabilizer_pair α β₀).trans (stabilizer_pair_le α β₀))
   obtain ⟨γ', hγ'Δ, hγ'S⟩ :=
@@ -301,7 +302,7 @@ theorem mem_holtNabla_of_mem_holtDelta (hG : IsStarGroup G Ω)
     have := hPO _ h'
     rwa [← mul_smul, mul_self_eq_one_of_mem_longInv hu.1, one_smul] at this
   obtain ⟨θ, hθ, hθu⟩ := exists_mem_fixSet_of_le_stabilizer
-    (isPGroup_zpowers_of_orderOf_eq_two hu.1.1) (odd_card_typeLOrbit hPodd hαF) hustab
+    (isPGroup_zpowers_of_orderOf_two hu.1.1) (odd_card_typeLOrbit hPodd hαF) hustab
   have hθγ' : θ = γ' :=
     (smul_eq_iff_of_mem_longInvAt ⟨hu.1, huγ'⟩ θ).mp (hθu u (Subgroup.mem_zpowers u))
   rw [hθγ'] at hθ
@@ -333,7 +334,7 @@ theorem mem_holtNabla_of_mem_holtDelta_of_mem
   have hβ₀Δ' : h⁻¹ • β ∈ holtDelta' G Ω γ₀ α := ⟨s, ⟨hs.1, hsγ₀⟩, hs.2⟩
   have hvab : Subgroup.zpowers v ≤ stabilizer G γ₀ ⊓ stabilizer G α :=
     le_inf (mem_fixSet_iff_le_stabilizer.mp hγ₀F) (mem_fixSet_iff_le_stabilizer.mp hαF)
-  obtain ⟨S, hvS, hS⟩ := exists_fusionIsSylowIn_ge (isPGroup_zpowers_of_orderOf_eq_two hv) hvab
+  obtain ⟨S, hvS, hS⟩ := exists_fusionIsSylowIn_ge (isPGroup_zpowers_of_orderOf_two hv) hvab
   obtain ⟨u, hu, huS⟩ := lemma_3_3_iii_centralizer hG hB hγ₀α hS
   have huC := Subgroup.centralizer_le hvS huS
   have huα : u • α ∈ typeLOrbit G Ω v P α := smul_mem_typeLOrbit hPn huC hγ₀
@@ -401,8 +402,8 @@ theorem one_lt_card_holtDelta_of_le [FaithfulSMul G Ω] (hG : IsStarGroup G Ω)
       one_smul]
   have hinv : ∀ u ∈ longInvAt G Ω γ, ∀ w ∈ longInvAt G Ω γ, u * w * (u * w) = 1 →
       u * w = 1 := fun u hu w hw h2 =>
-    congrArg Subtype.val (eq_one_of_mul_self_eq_one_of_odd_card hodd
-      (g := ⟨u * w, hfix u hu w hw⟩) (Subtype.ext h2))
+    congrArg Subtype.val (eq_one_of_mul_self_of_odd_card_group hodd
+      (x := ⟨u * w, hfix u hu w hw⟩) (Subtype.ext h2))
   obtain ⟨t, ht⟩ := hG.longInvAt_nonempty γ
   have ht1 : t ≠ 1 := fun h => by
     have h2 := ht.1.1
@@ -508,7 +509,7 @@ theorem lemma_3_5_ii_exists [FaithfulSMul G Ω]
       ((p • a : _) : Ω) = β) ∧ 1 < Nat.card (holtDelta G Ω α β) := by
   classical
   have := Fintype.ofFinite Ω
-  have hv2 := isPGroup_zpowers_of_orderOf_eq_two hv
+  have hv2 := isPGroup_zpowers_of_orderOf_two hv
   have hαF : α ∈ fixSet Ω (Subgroup.zpowers v) := by
     rw [fixSet_zpowers]
     exact hvα

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCatA314CentL35
 public import CFSG.Quasithin.Background.A3Structure314Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -98,11 +99,6 @@ theorem sl35_det (a : SpecialLinearGroup (Fin 3) (ZMod 5)) :
 theorem Kl_le_Pl : Kl ≤ Pl := fun _ h => ⟨h.1, h.2.1⟩
 
 theorem Kpl_le_Ppl : Kpl ≤ Ppl := fun _ h => ⟨h.1, h.2.1⟩
-
-theorem card_sl35 : Nat.card (SpecialLinearGroup (Fin 3) (ZMod 5)) = 372000 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_three, ZMod.card]
 
 @[expose] def klMk (p : ZMod 5 × ZMod 5 ×
     {q : ZMod 5 × ZMod 5 × ZMod 5 × ZMod 5 // q.1 * q.2.2.2 - q.2.1 * q.2.2.1 = 1}) :
@@ -324,7 +320,7 @@ theorem card_Ppl : Nat.card Ppl = 12000 := by
 theorem isCoatom_Pl : IsCoatom Pl := by
   apply Subgroup.isCoatom_of_index_prime
   have h := Pl.index_mul_card
-  rw [card_Pl, card_sl35] at h
+  rw [card_Pl, card_sl3_five] at h
   have h31 : Pl.index = 31 :=
     Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 12000) (h.trans (by norm_num))
   rw [h31]
@@ -333,7 +329,7 @@ theorem isCoatom_Pl : IsCoatom Pl := by
 theorem isCoatom_Ppl : IsCoatom Ppl := by
   apply Subgroup.isCoatom_of_index_prime
   have h := Ppl.index_mul_card
-  rw [card_Ppl, card_sl35] at h
+  rw [card_Ppl, card_sl3_five] at h
   have h31 : Ppl.index = 31 :=
     Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 12000) (h.trans (by norm_num))
   rw [h31]
@@ -399,7 +395,7 @@ theorem isSylowOf_U5 : IsSylowOf 5 U5 ⊤ := by
   have e : (U5.subgroupOf ⊤).index = U5.index := Subgroup.relIndex_top_right _
   rw [e]
   have h := U5.index_mul_card
-  rw [card_U5, card_sl35] at h
+  rw [card_U5, card_sl3_five] at h
   have h2 : U5.index = 2976 :=
     Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 125) (h.trans (by norm_num))
   rw [h2]

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch8Sec3InputZ
 public import CFSG.Quasithin.Vol2.Ch8Sec3Statements
 public import CFSG.Quasithin.Background.HL3WrShat
 public import CFSG.Quasithin.Background.E3Gen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -21,7 +23,7 @@ theorem autI_mem_aSet_of_le (hV : IsElemAbelian 2 V) {g : G} {A X : Subgroup G}
     (hA : ¬ A ≤ Subgroup.centralizer (V : Set G)) :
     autI hV A ∈ aSet k (autI hV X) := by
   have hVg : IsElemAbelian 2 (conjSubgroup V g) := isElemAbelian_conjSubgroup hV g
-  have hAel : IsElemAbelian 2 A := B2F.isElemAbelian_mono hAg hVg
+  have hAel : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAg hVg
   have hCA := e3_7 hV (le_inf hAg hAN) (by omega)
   refine ⟨autI_mono hV hAX, (autI_eq_bot_iff hV hAN).not.2 hA, isElemAbelian2_autI hV hAel hAN,
     ?_⟩
@@ -102,23 +104,6 @@ theorem eq_one_or_eq_eW00_of_mem_fixV {X : WMod} (hX : X ∈ fixV l3wrSylU) :
     apply Multiplicative.toAdd.injective
     rw [hY, hc]
     rfl
-
-omit [Finite G] in
-theorem mem_of_two_pow_mem {M : Type*} [Group M] {H : Subgroup M} {x : M} (h3 : orderOf x = 3)
-    {k : ℕ} (hk : x ^ 2 ^ k ∈ H) : x ∈ H := by
-  have hr : 2 ^ k % 3 = 1 ∨ 2 ^ k % 3 = 2 := by
-    have h : ¬ 3 ∣ 2 ^ k := fun h => absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h)
-      (by norm_num)
-    omega
-  rw [← pow_mod_orderOf, h3] at hk
-  rcases hr with h | h
-  · rwa [h, pow_one] at hk
-  · rw [h] at hk
-    have hx : x = (x ^ 2) ^ 2 := by
-      rw [← pow_mul, ← pow_mod_orderOf, h3]
-      norm_num
-    rw [hx]
-    exact H.pow_mem hk 2
 
 theorem exists_conj_l3wrSylU_le {S : Subgroup (MulAut WMod)} (hSle : S ≤ img)
     (hScard : Nat.card ↥S = 2 ^ 6) : ∃ g ∈ img, B3.cj g l3wrSylU ≤ S := by
@@ -205,7 +190,7 @@ theorem exists_model_eW00 {T L I : Subgroup G} (hyp : Hyp7_0_2 G T L I)
     rw [he] at h1
     exact h1.symm.trans card_img
   have hfac : (2 ^ 6 * 441 : ℕ).factorization 2 = 6 := by
-    rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hS : Nat.card ↥(autI hV (T ⊓ fsuL0 T L)) = 2 ^ 6 := by

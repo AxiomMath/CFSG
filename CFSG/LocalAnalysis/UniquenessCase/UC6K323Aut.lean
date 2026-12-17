@@ -4,13 +4,15 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K323Basic
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K322
 public import CFSG.LieType.SteinbergBRAutGL32
 public import CFSG.LargeExtraspecial.S12TriG2
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC6.K323A
 
 open Matrix Subgroup CFSG.RepresentationTheory
-open CFSG.LocalAnalysis.UniquenessCase.UCK (gl32_not_comm)
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -92,7 +94,7 @@ theorem false_of_gl32 (hp2 : p ≠ 2) {G H X : Subgroup (GL (Fin 3) (ZMod p))} (
     (hXz : ∀ y ∈ X, (y : Matrix (Fin 3) (Fin 3) (ZMod p)) *ᵥ z = z)
     (hXcard : Nat.card X = (p ^ 2 - 1) / 2) : False := by
   have hnc : ∃ a ∈ H, ∃ b ∈ H, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := gl32_not_comm
+    obtain ⟨a, b, hab⟩ := exists_mul_ne_mul_GL_three_two
     exact ⟨(e.symm a : GL (Fin 3) (ZMod p)), (e.symm a).2, (e.symm b : GL (Fin 3) (ZMod p)),
       (e.symm b).2, fun h => hab (by
         have h2 : e.symm (a * b) = e.symm (b * a) :=
@@ -144,10 +146,9 @@ end InnerTwelve
 
 section ThreeCover
 
-open CFSG.LocalAnalysis.UniquenessCase.UC6.K322Rows (map_center_k322)
 
 @[expose] def autQuot {H : Type*} [Group H] (φ : MulAut H) : MulAut (H ⧸ Subgroup.center H) :=
-  QuotientGroup.congr _ _ φ (map_center_k322 φ)
+  QuotientGroup.congr _ _ φ (center_map_mulEquiv φ)
 
 theorem autQuot_mk {H : Type*} [Group H] (φ : MulAut H) (h : H) :
     autQuot φ (h : H ⧸ Subgroup.center H) = ((φ h : H) : H ⧸ Subgroup.center H) := rfl
@@ -220,24 +221,6 @@ theorem orderOf_le_five_alt6 (σ : alternatingGroup (Fin 6)) : orderOf σ ≤ 5 
   · exact (orderOf_le_of_pow_eq_one (by norm_num) h).trans (by norm_num)
   · exact (orderOf_le_of_pow_eq_one (by norm_num) h).trans (by norm_num)
 
-theorem conj_injective_alt6 :
-    Function.Injective (MulAut.conj : alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center (alternatingGroup (Fin 6)) := by
-    rw [Subgroup.mem_center_iff]
-    intro h
-    have := congrArg (fun e : MulAut (alternatingGroup (Fin 6)) => e h) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc h * g = g * h * g⁻¹ * g := by rw [this]
-      _ = g * h := by group
-  rw [alternatingGroup.center_eq_bot (by simp)] at hc
-  exact hc
-
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 theorem false_of_threeCoverA6 (_hp2 : p ≠ 2)
     {G H X : Subgroup (GL (Fin 3) (ZMod p))} (hXG : X ≤ G)
     (hnorm : ∀ g ∈ G, ∀ h ∈ H, g * h * g⁻¹ ∈ H) (hirr : IsIrreducibleMatrixRep H.subtype)
@@ -248,7 +231,7 @@ theorem false_of_threeCoverA6 (_hp2 : p ≠ 2)
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have hq : CFSG.Open.IsQuasisimple ↥H := ⟨hperf.commutator_eq_top, e6.isSimpleGroup⟩
   have hnc : ∃ a ∈ H, ∃ b ∈ H, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := K322Rows.not_comm_of_isQuasisimple_k322 hq
+    obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hq
     exact ⟨a, a.2, b, b.2, fun h => hab (Subtype.ext h)⟩
   have hinj := quotHom_injective hXG hnorm hirr hnc hperf hz0 hXz
   let ρ : X →* MulAut (alternatingGroup (Fin 6)) :=
@@ -259,10 +242,10 @@ theorem false_of_threeCoverA6 (_hp2 : p ≠ 2)
   have hao : orderOf a = (p ^ 2 - 1) / 2 := by
     rw [ha, orderOf_injective ρ hρ, ← Subgroup.orderOf_coe]
     simpa [hXcard] using hgord
-  obtain ⟨σ, hσ⟩ := exists_pow_twelve_mem_inner conj_injective_alt6
-    (by rw [card_alt6]; exact CFSG.LargeExtraspecial.S12Tri.card_mulAut_alternatingGroup_six_le) a
+  obtain ⟨σ, hσ⟩ := exists_pow_twelve_mem_inner CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.inner_conjugation_injective
+    (by rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; exact CFSG.LargeExtraspecial.S12Tri.card_mulAut_alternatingGroup_six_le) a
   have hσo : orderOf σ = ((p ^ 2 - 1) / 2) / Nat.gcd ((p ^ 2 - 1) / 2) 12 := by
-    rw [← orderOf_injective _ conj_injective_alt6 σ, hσ, orderOf_pow' a (by norm_num), hao]
+    rw [← orderOf_injective _ CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.inner_conjugation_injective σ, hσ, orderOf_pow' a (by norm_num), hao]
   have h5 := orderOf_le_five_alt6 σ
   rw [hσo] at h5
   have hp : p.Prime := Fact.out

@@ -2,6 +2,7 @@
 module
 
 public import Certificates.Kernel.Parrott946.Glue17f
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 set_option maxRecDepth 400000
 set_option exponentiation.threshold 300
@@ -55,7 +56,7 @@ theorem list_facts {LP : List ℕ} {L gs : List P45}
     obtain ⟨Px, hPx, hx'⟩ := f2_mem_right hF hx
     obtain ⟨Py, hPy, hy'⟩ := f2_mem_right hF hy
     obtain ⟨z, hz, hz'⟩ := f2_mem_left hF (mulClosedK_spec hmc hPx hPy)
-    rw [prep_eq (prep_pc hx' hy') hz']
+    rw [Suz27216.suzPrep_eq (prep_pc hx' hy') hz']
     exact hz
   exact
     { nodup := nodup_of_f2 hF (distinctK_spec hd) hlt
@@ -76,11 +77,11 @@ theorem Q8list_eq : Q8list () = [1, alpha2, alpha2 * alpha2, alpha2 * alpha2 * a
 
 theorem q8_group : ListGroupFacts (Q8list ()) Q8gens := by
   have h := c17_q8
-  simp only [q8K, strictB_eq', Bool.and_eq_true] at h
+  simp only [q8K, CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at h
   have ha2 := prep_pc prep_a2 prep_a2
   have ha3 := prep_pc ha2 prep_a2
   rw [Q8list_eq]
-  refine list_facts (.cons prep_pid (.cons prep_a2 (.cons ha2 (.cons ha3 (.cons prep_b2
+  refine list_facts (.cons KernelA45.prep_pid (.cons prep_a2 (.cons ha2 (.cons ha3 (.cons prep_b2
     (.cons (prep_pc prep_b2 prep_a2) (.cons (prep_pc prep_b2 ha2) (.cons (prep_pc prep_b2 ha3)
     .nil)))))))) h.1 h.2 ?_ List.mem_cons_self ?_ ?_
   · intro P hP
@@ -134,7 +135,7 @@ theorem d8_f2 : List.Forall₂ (PRep 45 6)
   have r2 := prep_pc prep_r prep_r
   have r3 := prep_pc r2 prep_r
   rw [D8list_eq]
-  exact .cons prep_pid (.cons prep_r (.cons r2 (.cons r3 (.cons prep_t (.cons (prep_pc prep_t prep_r)
+  exact .cons KernelA45.prep_pid (.cons prep_r (.cons r2 (.cons r3 (.cons prep_t (.cons (prep_pc prep_t prep_r)
     (.cons (prep_pc prep_t r2) (.cons (prep_pc prep_t r3) .nil)))))))
 
 theorem d8_lt : ∀ P ∈ [pidn 45 6, pc (wE 0) (pc (wE 2) (wE 9)),
@@ -161,12 +162,12 @@ theorem d8_mem_of_any {L : List ℕ} {Q : ℕ} {x : P45} (hF : List.Forall₂ (P
   obtain ⟨j, hj, e⟩ := anyL_spec h
   obtain ⟨y, hy, hpy⟩ := entry_rec hF hj
   rw [Nat.eq_of_beq_eq_true e] at hpy
-  rw [prep_eq hx hpy]
+  rw [Suz27216.suzPrep_eq hx hpy]
   exact hy
 
 theorem d8_group : ListGroupFacts (D8list ()) D8gens := by
   have h := c17_d8
-  simp only [d8K, strictB_eq', Bool.and_eq_true] at h
+  simp only [d8K, CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨hmc, hd⟩, hu⟩, hvb⟩, -⟩ := h
   refine list_facts d8_f2 hmc hd d8_lt (by rw [D8list_eq]; exact List.mem_cons_self) ?_ ?_
   · intro g hg
@@ -193,7 +194,7 @@ theorem d8_group : ListGroupFacts (D8list ()) D8gens := by
 
 theorem d8_center : d8CenterCheck () = true := by
   have h := c17_d8
-  simp only [d8K, strictB_eq', Bool.and_eq_true] at h
+  simp only [d8K, CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at h
   obtain ⟨-, hc⟩ := h
   have hvb := prep_pc prep_v prep_beta
   unfold d8CenterCheck
@@ -212,10 +213,10 @@ theorem d8_center : d8CenterCheck () = true := by
     rw [e1, e2, e3] at hc'
     simp only [Bool.and_self, Bool.not_true, Bool.false_or, Bool.or_eq_true] at hc'
     rcases hc' with h | h
-    · exact Or.inl (Or.inr (decide_eq_true (eq_of_eqP h hPx prep_pid)))
+    · exact Or.inl (Or.inr (decide_eq_true (eq_of_eqP h hPx KernelA45.prep_pid)))
     · have e := Nat.eq_of_beq_eq_true h
       rw [e] at hPx
-      exact Or.inr (decide_eq_true (prep_eq hPx prep_ut))
+      exact Or.inr (decide_eq_true (Suz27216.suzPrep_eq hPx prep_ut))
   · refine Or.inl (Or.inl ?_)
     rw [Bool.not_eq_true', Bool.eq_false_iff]
     intro hall

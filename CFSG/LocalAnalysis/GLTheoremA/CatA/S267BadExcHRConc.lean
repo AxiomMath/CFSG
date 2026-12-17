@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcG2Rank
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointAutRank
 import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Basic
 public import CFSG.LieType.Chevalley.AdjointCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -55,7 +57,7 @@ theorem card_le_pow_add_two_of_hom {p r : ℕ} (hp : p.Prime) (hS : S.Normal) (h
   have hZ : Subgroup.center (PSimple p S) = ⊥ := by
     rw [← Subgroup.map_center_eq eX, hZX, Subgroup.map_bot]
   have hrk := pRank_mulAut_le_of_hom eX.symm Θ (f := p) hp hΘ
-    (CFSG.LocalAnalysis.RankFourTheoremC.conj_injective_of_center_eq_bot hZ)
+    (conj_injective_of_center_bot hZ)
     (card_le_of_mulEquiv eX.symm hX) (fun h => absurd (dvd_refl p) h)
   rw [ite_eq_left (dvd_refl p)] at hrk
   exact card_le_pow_succ_of_pRank_mulAut_le hp hS hperf hB hBC hrk

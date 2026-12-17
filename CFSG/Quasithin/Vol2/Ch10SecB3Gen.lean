@@ -81,7 +81,7 @@ theorem exists_L0CoordG
   have ht2 : t⁻¹ * t⁻¹ ∈ Subgroup.normalizer (L : Set G) := by
     have := Subgroup.inv_mem _ (SecA.mul_self_mem_normalizer h37 h38 hyp ht htn)
     simpa [mul_inv_rev] using this
-  have hLt_iff : ∀ {x : G}, x ∈ CFSG.conjugate L t ↔ t * x * t⁻¹ ∈ L := SecA.mem_conjugate_iff
+  have hLt_iff : ∀ {x : G}, x ∈ CFSG.conjugate L t ↔ t * x * t⁻¹ ∈ L := ASVolI.ChIJK.burnsideI2BN_mem_conjugate
   refine ⟨Ψ, autCoord ψ1 ht2, ψ1, ⟨fun p => ?_, fun y => ?_, hψ1, fun l hl0 hl => ?_,
     fun l hl0 hl => ?_, ?_, ?_⟩⟩
   ·

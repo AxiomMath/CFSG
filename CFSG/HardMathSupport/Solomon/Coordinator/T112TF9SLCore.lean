@@ -55,7 +55,7 @@ theorem exists_not_mem_linearAutGroup (hF : Nat.card F % 9 = 1)
       (A : GL (Fin 3) F) ∈ Subgroup.center (GL (Fin 3) F) := by
     intro A
     rw [mem_center_iff]
-    exact conjAut_eq_one_iff le_rfl _
+    exact GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le le_rfl _
   have hHρ : H ≤ ρ.range := by
     intro α hα
     obtain ⟨A, hA⟩ := mem_linearAutGroup_iff.1 (hcon α hα)

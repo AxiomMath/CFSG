@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153YT3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Single
 public import CFSG.Quasithin.EmptyFaithful.S153WJOff
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -25,7 +26,7 @@ theorem four_mul_card_le {a : G} (h : B6.conjSub a K₁ = K₀) {W : Subgroup G}
   set C := W ⊓ Subgroup.centralizer ({a} : Set G) with hC
   have hUe := c.isElemAbelian_blockU_sup
   have hcomm : ∀ x ∈ blockU K₁, ∀ y ∈ C, x * y = y * x := fun x hx y hy =>
-    B2F.isElemAbelian_comm hUe (Subgroup.mem_sup_right hx) (hW hy.1)
+    LocalAnalysis.RankThreeTheoremC.parity_comm hUe (Subgroup.mem_sup_right hx) (hW hy.1)
   have hinf : blockU K₁ ⊓ C = ⊥ := by
     refine (Subgroup.eq_bot_iff_forall _).2 fun x hx => ?_
     have hax : a * x = x * a := Subgroup.mem_centralizer_iff.1 hx.2.2 a (Set.mem_singleton a)
@@ -36,7 +37,7 @@ theorem four_mul_card_le {a : G} (h : B6.conjSub a K₁ = K₀) {W : Subgroup G}
     have : x ∈ blockU K₀ ⊓ blockU K₁ := ⟨hx₀, hx.1⟩
     rw [c.blockU_inf] at this
     exact this
-  have h1 := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have h1 := card_sup_mul_card_inf_of_comm hcomm
   rw [hinf, Subgroup.card_bot, mul_one, c.card_blockU₁] at h1
   have h2 : Nat.card ↥(blockU K₁ ⊔ C) ≤ Nat.card W :=
     Subgroup.card_le_of_le (sup_le hW₁ inf_le_left)
@@ -54,14 +55,14 @@ theorem card_le_two_mul_normalizer {A : Subgroup G} (hA : IsMaxElemAbelian S A) 
   have hconj₂ : B6.conjSub a K₁ = K₀ := by
     rw [← hconj₁, ← B6.conjSub_mul, ha2, B6.conjSub_one]
   have hcommA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-    B2F.isElemAbelian_comm hA.2.1 hx hy
+    LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hx hy
   refine card_le_two_mul_of_forall inf_le_left hcommA haA ha2 fun x hx => ?_
   by_cases hxN : x ∈ Subgroup.normalizer (K₀ : Set G)
   · exact Or.inl ⟨hx, hxN⟩
   · right
     refine ⟨A.mul_mem (A.inv_mem haA) hx, ?_⟩
     have hx' := c.conjSub_eq₁_of_not_mem (hA.1 hx) hxN
-    apply ModF.mem_normalizer_of_conjSub_eq
+    apply s151t_mem_normalizer_of_conjSub
     rw [B6.conjSub_mul, hx', haInv, hconj₂]
 
 theorem inf_centralizer_le {A : Subgroup G} (hA : IsMaxElemAbelian S A) {a : G} (haA : a ∈ A)
@@ -78,7 +79,7 @@ theorem inf_centralizer_le {A : Subgroup G} (hA : IsMaxElemAbelian S A) {a : G} 
     rw [← hconj₁, ← B6.conjSub_mul, ha2, B6.conjSub_one]
   intro x hx
   refine ⟨hx.1.1, ?_⟩
-  have hxa : Commute x a := B2F.isElemAbelian_comm hA.2.1 hx.1.1 haA
+  have hxa : Commute x a := LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hx.1.1 haA
   have hxU₀ : ∀ u ∈ blockU K₀, x * u = u * x := fun u hu =>
     (Subgroup.mem_centralizer_iff.1 hx.2 u hu).symm
   have hxU₁ : ∀ u ∈ blockU K₁, x * u = u * x := by
@@ -103,7 +104,7 @@ theorem inf_blockU_sup_le {A : Subgroup G} (hA : IsMaxElemAbelian S A) {a : G} (
       (blockU K₀ ⊔ blockU K₁) ⊓ Subgroup.centralizer ({a} : Set G) := fun x hx =>
   ⟨hx.2, Subgroup.mem_centralizer_iff.2 fun y hy => by
     rw [Set.mem_singleton_iff.1 hy]
-    exact B2F.isElemAbelian_comm hA.2.1 haA hx.1⟩
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 haA hx.1⟩
 
 theorem card_inf_blockU_le_two {A : Subgroup G} (hA : IsMaxElemAbelian S A) {a : G} (haA : a ∈ A)
     (hn : a ∉ Subgroup.normalizer (K₀ : Set G)) {b : G} (hbA : b ∈ A)
@@ -126,7 +127,7 @@ theorem card_inf_blockU_le_two {A : Subgroup G} (hA : IsMaxElemAbelian S A) {a :
     intro u hu
     refine ⟨?_, (inf_blockU_sup_le (K₀ := K₀) (K₁ := K₁) hA haA hu).2⟩
     obtain ⟨u₀, hu₀, u₁, hu₁, rfl⟩ := c.exists_mul_of_mem_blockU_sup hu.2
-    have hbu : b * (u₀ * u₁) = (u₀ * u₁) * b := B2F.isElemAbelian_comm hA.2.1 hbA hu.1
+    have hbu : b * (u₀ * u₁) = (u₀ * u₁) * b := LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hbA hu.1
     have hv₀ : b * u₀ * b⁻¹ ∈ blockU K₀ :=
       (Subgroup.mem_normalizer_iff.1 (C1.mem_normalizer_blockU hbN) u₀).1 hu₀
     have hv₁ : b * u₁ * b⁻¹ ∈ blockU K₁ :=
@@ -156,7 +157,7 @@ theorem card_inf_blockU_le_two {A : Subgroup G} (hA : IsMaxElemAbelian S A) {a :
       c.comm x (c.U₀_le (hzle hx)) y (c.U₁_le hy)
     have h1 : Nat.card ↥W * Nat.card ↥(Subgroup.zpowers z ⊓ blockU K₁) =
         Nat.card ↥(Subgroup.zpowers z) * Nat.card ↥(blockU K₁) :=
-      B2F.card_sup_mul_card_inf_of_commute hc
+      card_sup_mul_card_inf_of_comm hc
     have hz2 : z ^ 2 = 1 := c.a4₀.sq_U z hzU
     have hcz : Nat.card ↥(Subgroup.zpowers z) = 2 := by
       rw [Nat.card_zpowers, orderOf_eq_prime hz2 hz1]
@@ -180,7 +181,7 @@ theorem isMaxElemAbelian_le_normalizer {A : Subgroup G} (hA : IsMaxElemAbelian S
   have hconj₂ : B6.conjSub a K₁ = K₀ := by
     rw [← hconj₁, ← B6.conjSub_mul, ha2, B6.conjSub_one]
   have hcommA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-    B2F.isElemAbelian_comm hA.2.1 hx hy
+    LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hx hy
   have hi := card_mul_le_of_isMaxElemAbelian hA c.isElemAbelian_blockU_sup c.blockU_sup_le_S
   rw [c.card_blockU_sup] at hi
   have hp : 0 < Nat.card ↥(A ⊓ Subgroup.centralizer
@@ -202,7 +203,7 @@ theorem isMaxElemAbelian_le_normalizer {A : Subgroup G} (hA : IsMaxElemAbelian S
         ((blockU K₀ ⊔ blockU K₁ : Subgroup G) : Set G)) by omega) h6
     nlinarith
   ·
-    obtain ⟨b, hbA₀, hbC⟩ := IsConcreteLE.not_le_iff_exists.1 hcase
+    obtain ⟨b, hbA₀, hbC⟩ := not_le_iff_exists_mem_notMem.1 hcase
     have hbA : b ∈ A := hbA₀.1
     have hbN : b ∈ Subgroup.normalizer (K₀ : Set G) := hbA₀.2
     have hA₀S : A ⊓ Subgroup.normalizer (K₀ : Set G) ≤ S := inf_le_left.trans hA.1
@@ -246,7 +247,7 @@ theorem isMaxElemAbelian_le_normalizer {A : Subgroup G} (hA : IsMaxElemAbelian S
     nlinarith
 
 theorem thompsonJ_le_normalizer : thompsonJ S ≤ Subgroup.normalizer (K₀ : Set G) :=
-  GammaExtra.thompsonJ_le fun _ hA => c.isMaxElemAbelian_le_normalizer hA
+  Setup.Campbell.thompsonJ_le_of_forall fun _ hA => c.isMaxElemAbelian_le_normalizer hA
 
 end A3Pair
 

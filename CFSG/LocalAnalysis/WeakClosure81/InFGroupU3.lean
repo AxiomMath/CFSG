@@ -23,7 +23,7 @@ private lemma map_perfectCore_conj_centralizer (h : Setting C n) (s t : Q) :
     simpa using Subgroup.Normal.map_conj_eq C t
   rw [CFSG.Quasithin.map_perfectCore (MulAut.conj t).toMonoidHom,
     Subgroup.map_inf _ _ _ (MulAut.conj t).injective, hC,
-    CFSG.ClassicalInvolution.map_conj_centralizer_singleton t s]
+    map_conj_cen t s]
 
 private lemma le_genEi_of_card_gt
     (h : Setting C n)
@@ -186,7 +186,7 @@ private lemma inFOmega_of_card_gt
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : C.Normal := h.normal
   have hAC : ¬ A ≤ C := fun hle => (not_le_of_gt hcard) (h.card_le_of_le hle hAel)
-  obtain ⟨s, hsA, hsC⟩ := IsConcreteLE.not_le_iff_exists.mp hAC
+  obtain ⟨s, hsA, hsC⟩ := not_le_iff_exists_mem_notMem.mp hAC
   have hs2 : s ^ 2 = 1 := hAel.2 s hsA
   set J : Subgroup Q := perfectCore (C ⊓ centralizer ({s} : Set Q)) with hJdef
   set M : Subgroup Q := ⨆ t : ↥T, J.map (MulAut.conj (t : Q)).toMonoidHom with hMdef

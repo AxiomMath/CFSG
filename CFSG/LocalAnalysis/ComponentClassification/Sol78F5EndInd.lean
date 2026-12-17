@@ -22,7 +22,7 @@ theorem footeFamilyType_L : FooteFamilyType L := by
   obtain ⟨-, ⟨e⟩⟩ := H.sec5.memF
   rcases H.sec5.sec4.footeFamilyType with ⟨⟨e7⟩⟩ | ⟨p, f, hp, hp2, hf, h5, hL⟩
   · exact Or.inl ⟨e.trans e7⟩
-  · exact Or.inr ⟨p, f, hp, hp2, hf, h5, LieType.CurtisTits.lieModel_of_mulEquiv e.symm hL⟩
+  · exact Or.inr ⟨p, f, hp, hp2, hf, h5, Blueprint.LieModel.of_mulEquiv e.symm hL⟩
 
 end Hyp
 

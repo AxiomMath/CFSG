@@ -3,13 +3,13 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthBig
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthClifford
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthList
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
 namespace CFSG.ClassicalInvolution.ModelFacts
 
 open CliffordAlgebra QuadraticMap CFSG.LieType.Universal.Spin CFSG.ClassicalGroups.Orthogonal
-open CFSG.ClassicalInvolution.Models.OrthogonalPairs (neg_one_ne_one)
 
 variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm F V}
 
@@ -247,7 +247,7 @@ theorem even_finrank_inf_minusSp_of_spin_commute (hQ : (polarBilin Q).Nondegener
         (lC.length * lA.length + lC.length * lB.length)) = 1 := by
       rw [pow_add, ← hsc, ← pow_add, ← two_mul, pow_mul]
       simp
-    exact (neg_one_pow_eq_one_iff_even (neg_one_ne_one h2)).mp h1
+    exact (neg_one_pow_eq_one_iff_even (k328dr_neg_one_ne_one' h2)).mp h1
   rw [← hlAlen]
   exact even_of_parities (by simpa [List.length_append] using hl₁len)
     (by simpa [List.length_append] using hl₂len) hev

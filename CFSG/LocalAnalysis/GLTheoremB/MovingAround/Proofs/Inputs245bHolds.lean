@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.SchurRankH
 public import CFSG.LieType.SeitzGeneration.SeitzStatus
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.TripleCoverWideHolds
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaKFacts3Out
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -44,7 +45,7 @@ theorem input24_5_comp_of_compCover_proved (hComp : Input24_5_compCover) : Input
     (CFSG.AGLEmbedding.kFactJ3OuterRank_closed
       (CFSG.RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .J3))
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    ((Nat.card_congr b.toEquiv).symm.trans CFSG.Sporadic.ON.card_ON)
+    ((Nat.card_congr b.toEquiv).symm.trans CFSG.Sporadic.ON.card_ON_eq)
     hComp
 
 end Comp

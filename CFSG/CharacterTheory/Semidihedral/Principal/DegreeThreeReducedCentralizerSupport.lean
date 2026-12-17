@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.DegreeThreeModelFullCenter
 public import CFSG.CharacterTheory.Wreathed.FullCenterOddCore
 public import CFSG.CharacterTheory.Semidihedral.ActualSimpleLayerLocalPackage
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public noncomputable section
 
@@ -17,7 +18,7 @@ universe u v
 section Generic
 
 theorem oddCore_eq_N {G : Type u} [Group G] (t : G) : CFSG.oddCore (C t) = N t :=
-  CFSG.Wreathed.weakClosure_oddCore_eq_pPrimeCore (C t)
+  ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two (C t)
 
 theorem oddCore_le_NZ {G : Type u} [Group G] (t : G) : CFSG.oddCore (C t) ≤ NZ t :=
   (oddCore_eq_N t).le.trans le_sup_left
@@ -34,7 +35,7 @@ theorem orderOf_mk_tInC {G : Type u} [Group G] [Finite G] (t : G) (ht : orderOf 
     have hdvd : 2 ∣ Nat.card (CFSG.oddCore (C t)) := by
       rw [← htC, ← Subgroup.orderOf_mk (tInC t) hmem]
       exact orderOf_dvd_natCard _
-    exact (Nat.not_even_iff_odd.mpr (CFSG.Wreathed.weakClosure_oddCore_card (C t)))
+    exact (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore (C t)))
       (even_iff_two_dvd.mpr hdvd)
 
 theorem center_eq_map_NZ {G : Type u} [Group G] [Finite G] (t : G) (ht : orderOf t = 2)
@@ -69,7 +70,7 @@ theorem card_center_dvd_two {X : Type u} [Group X] [Finite X] (m : ℕ)
     Nat.card (Subgroup.center (X ⧸ CFSG.oddCore X)) ∣ 2 := by
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h2 := CFSG.Wreathed.center_isTwoGroup_of_oddCore_eq_bot (X ⧸ CFSG.oddCore X)
-    (CFSG.Wreathed.weakClosure_oddCore_quotient_eq_bot X)
+    (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot X)
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp h2
   rw [hn] at hm ⊢
   have hn1 : n ≤ 1 := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindUnitaryParam
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -200,7 +202,7 @@ theorem nonempty_unitaryOddNeighbourParam {m f : ℕ} (hset : SeitzSetting G L)
       ∀ β : StatedSp m h.fixedField ≃*
           matrixIsometryGroup (1 : Matrix (Fin (2 * m + 1)) (Fin (2 * m + 1)) h.fixedField),
         ∃ ι : K₀ ≃+* h.fixedField, Nonempty (UnitaryOddNeighbourParam h e t k hC hC₀ β ι) := by
-  have : Finite K₀ := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K₀ := finite_of_card_eq_two_pow hKc
   have : CharP K₀ 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hN : t ∈ normalizer (centralizerPerfectCore (modelToG e (rootTorusSp K₀ k)) : Set G) :=
     le_normalizer_neighbourCore e htC k
@@ -216,7 +218,7 @@ theorem nonempty_unitaryOddNeighbourParam {m f : ℕ} (hset : SeitzSetting G L)
     (hφ x).trans (UnitaryPilot.barRingEquiv_apply h' x).symm
   subst hφb
   have hk2 : CharP h'.fixedField 2 :=
-    CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h'
+    Quasithin.H13.U4Par.charP_fixedField h'
   have hq : ¬(2 * m + 1 = 3 ∧ 2 ^ f = 2) := fun h3 => by omega
   refine ⟨K', inferInstance, h', hk2, C₀, hC, h1, fun β => ?_⟩
   have hμ : Function.Injective ((QuotientGroup.mk' (normOneScalars h'

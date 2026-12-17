@@ -110,3 +110,24 @@ theorem card_QD32 : Nat.card QD32 = 32 := by
   omega
 
 end CFSG.RankThree.GroupTheory
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.E3S3T
+open QuaternionGroup
+open scoped commutatorElement
+
+public theorem q8_hom_ext {G : Type*} [Group G] {f₁ f₂ : QuaternionGroup 2 →* G}
+    (h1 : f₁ (a 1) = f₂ (a 1)) (h2 : f₁ (xa 0) = f₂ (xa 0)) : f₁ = f₂ := by
+  have ha : ∀ i : ZMod (2 * 2), f₁ (a i) = f₂ (a i) := by
+    intro i
+    rw [show (a i : QuaternionGroup 2) = (a 1) ^ i.val by rw [a_one_pow, ZMod.natCast_zmod_val],
+      map_pow, map_pow, h1]
+  refine MonoidHom.ext fun q => ?_
+  cases q with
+  | a i => exact ha i
+  | xa i =>
+    rw [show (xa i : QuaternionGroup 2) = xa 0 * a i by rw [xa_mul_a, zero_add], map_mul,
+      map_mul, h2, ha]
+
+end CFSG.ClassicalInvolution.Q3.TL4.E3S3T

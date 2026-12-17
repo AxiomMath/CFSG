@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapBootTriple
 public import CFSG.ClassicalInvolution.ModelFacts.FundNoncentralMain
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -96,8 +98,8 @@ theorem exists_conj_involution_of_inCommonComponent (hΩ : InClass p f Ω) (hp2 
       rcases hspecial with h' | h' <;> rw [h'] at h <;> exact absurd h (by decide)
     set zY : ↥Y := ⟨z, hMY hz.mem⟩ with hzY
     set zY' : ↥Y := ⟨z', hKY hz'.mem⟩ with hzY'
-    have hzz : zY * zY = 1 := Subtype.ext (sq_eq_one hz)
-    have hzz' : zY' * zY' = 1 := Subtype.ext (sq_eq_one hz')
+    have hzz : zY * zY = 1 := Subtype.ext (RouteD.mul_self_of_isClassicalMember hz)
+    have hzz' : zY' * zY' = 1 := Subtype.ext (RouteD.mul_self_of_isClassicalMember hz')
     have hO : Odd (Nat.card (classicalInvolutionOddCore ↥Y)) :=
       CFSG.ComponentClassification.OddCore.odd_card ↥Y
     have hne1 : ∀ {m : G} (hm : m ∈ Y), orderOf m = 2 →
@@ -149,7 +151,7 @@ theorem exists_conj_involution_of_inCommonComponent (hΩ : InClass p f Ω) (hp2 
       intro M₀ w₀ hM₀ hw₀ x hx
       obtain ⟨m', hm', rfl⟩ := hx
       have hcz : (m' : G) * w₀ = w₀ * (m' : G) :=
-        Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le hw₀.subnormal hm')
+        Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le hw₀.subnormal hm')
       rw [← map_mul, ← map_mul]
       exact congrArg _ (Subtype.ext hcz)
     obtain ⟨r, hrR, hr⟩ : QuotientGroup.mk' (classicalInvolutionOddCore ↥Y) zY ∈
@@ -177,10 +179,10 @@ theorem exists_conj_involution_of_inCommonComponent (hΩ : InClass p f Ω) (hp2 
     have hu : (wT : G) * z * (wT : G)⁻¹ * ((wT : G) * z * (wT : G)⁻¹) = 1 := by
       calc (wT : G) * z * (wT : G)⁻¹ * ((wT : G) * z * (wT : G)⁻¹)
           = (wT : G) * (z * z) * (wT : G)⁻¹ := by group
-        _ = 1 := by rw [sq_eq_one hz]; group
+        _ = 1 := by rw [RouteD.mul_self_of_isClassicalMember hz]; group
     have hU : ((wT : G) * z * (wT : G)⁻¹)⁻¹ * z' ∈ oddCoreIn Y := ⟨_, h6, rfl⟩
     refine ⟨(wT : G), wT.2, ?_⟩
-    have hz'inv : z'⁻¹ = z' := inv_eq_of_mul_eq_one_right (sq_eq_one hz')
+    have hz'inv : z'⁻¹ = z' := inv_eq_of_mul_eq_one_right (RouteD.mul_self_of_isClassicalMember hz')
     have := (oddCoreIn Y).inv_mem hU
     rwa [mul_inv_rev, inv_inv, hz'inv] at this
   ·
@@ -225,7 +227,7 @@ theorem involutionLink_of_inCommonComponent' (hΩ : InClass p f Ω) (hp2 : p ≠
   obtain ⟨w, hwY, hU⟩ := exists_conj_involution_of_inCommonComponent hΩ hp2 hq hInv D hMmem hK'mem
     hcc hz hK'z'
   have hK'' : IsClassicalMember p f (conjSub w M) (w * z * w⁻¹) := hz.conj w
-  obtain ⟨o, ho, hoz⟩ := exists_conj_of_mul_mem (sq_eq_one hK'') (sq_eq_one hK'z')
+  obtain ⟨o, ho, hoz⟩ := exists_conj_of_mul_mem (RouteD.mul_self_of_isClassicalMember hK'') (RouteD.mul_self_of_isClassicalMember hK'z')
     (odd_card_oddCoreIn _) hU
   have hoY : o ∈ centralizingLayer Ω {a} := oddCoreIn_le _ ho
   refine ⟨K', hK'S, z', hz'A, hK'z', w⁻¹ * o⁻¹, mul_mem (inv_mem hwY) (inv_mem hoY), ?_⟩

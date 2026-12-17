@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitQuotientChain
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,7 +17,7 @@ theorem isTwoComponentAt_map_mulEquiv {a : G} {L : Subgroup G} (h : IsTwoCompone
     IsTwoComponentAt (φ a) (L.map φ.toMonoidHom) := by
   obtain ⟨ha, hLa, hLpc⟩ := h
   refine ⟨by rw [MulEquiv.orderOf_eq]; exact ha, ?_, isPComponent_map_centralizer φ hLa hLpc⟩
-  rw [← map_centralizer_singleton_mulEquiv φ a]
+  rw [← lmap_centralizer φ a]
   exact map_mono hLa
 
 omit [Finite G] in
@@ -38,7 +39,7 @@ theorem mem_coreActionKernel_map_mulEquiv {L : Subgroup G} {b : G}
 theorem map_footeFixed_mulEquiv (L : Subgroup G) (b : G) :
     (footeFixed L b).map φ.toMonoidHom = footeFixed (L.map φ.toMonoidHom) (φ b) := by
   rw [footeFixed_eq_oddResidualIn, footeFixed_eq_oddResidualIn, map_oddResidualIn_hom,
-    Subgroup.map_sup, map_inf_eq _ _ _ φ.injective, map_centralizer_singleton_mulEquiv,
+    Subgroup.map_sup, map_inf_eq _ _ _ φ.injective, lmap_centralizer,
     map_oddCoreOfCentralizer_mulEquiv]
 
 theorem map_twoLayerOf_mulEquiv (b : G) :
@@ -47,7 +48,7 @@ theorem map_twoLayerOf_mulEquiv (b : G) :
     rw [(MonoidHom.ker_eq_bot_iff _).mpr φ.injective, card_bot]
     norm_num
   have h := GSThmB.OddQuot.map_layerIn φ.toMonoidHom hker (centralizer ({b} : Set G))
-  rw [map_centralizer_singleton_mulEquiv] at h
+  rw [lmap_centralizer] at h
   exact h
 
 theorem footePointedStep_map_mulEquiv {a b : G} {L K : Subgroup G}
@@ -58,7 +59,7 @@ theorem footePointedStep_map_mulEquiv {a b : G} {L K : Subgroup G}
     by rw [← map_mul, ← map_mul, hab], fun h => hne (φ.injective h),
     mem_coreActionKernel_map_mulEquiv φ hbL, ?_⟩
   rw [← map_footeFixed_mulEquiv, ← map_twoLayerOf_mulEquiv, ← map_conjClosure, hcl,
-    Subgroup.map_sup, UnbalancedLayer.map_conjugate]
+    Subgroup.map_sup, Quasithin.H13.NQRigid.map_conjugate_hom]
   rfl
 
 theorem footePointedReach_map_mulEquiv {a b : G} {L K : Subgroup G}

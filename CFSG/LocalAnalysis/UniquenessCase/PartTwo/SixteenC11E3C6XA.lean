@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3C6Prod
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3ParaZ
 import TauCeti.RepresentationTheory.CharacterTable.Solvable
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3Tools
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule
 
 public section
 
@@ -34,53 +35,10 @@ private theorem s1611e3_c6_centSub_map_conj {W : Type} [CommGroup W]
     show (g * y * g⁻¹) (g u) = g u
     simp only [MulAut.mul_apply, MulAut.inv_apply_self, mem_centSub.mp hy u hu]
 
-private theorem s1611e3_c6_eq_of_mul_eq_mul_of_inf_bot {W : Type} [CommGroup W]
-    {A B : Subgroup W} (h : A ⊓ B = ⊥) {u u' v v' : W} (hu : u ∈ A) (hu' : u' ∈ B)
-    (hv : v ∈ A) (hv' : v' ∈ B) (hmul : u * u' = v * v') : u = v ∧ u' = v' := by
-  have h1 : v⁻¹ * u = v' * u'⁻¹ := by
-    calc v⁻¹ * u = v⁻¹ * (u * u') * u'⁻¹ := by group
-      _ = v⁻¹ * (v * v') * u'⁻¹ := by rw [hmul]
-      _ = v' * u'⁻¹ := by group
-  have hmem : v⁻¹ * u ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem hv) hu, by rw [h1]; exact B.mul_mem hv' (B.inv_mem hu')⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  have huv : u = v := (inv_mul_eq_one.mp hmem).symm
-  subst huv
-  exact ⟨rfl, mul_left_cancel hmul⟩
-
 private theorem s1611e3_c6_exists_mul_of_mem_sup_of_commute {X : Type} [Group X]
     {A B : Subgroup X} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : X}
     (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = x :=
   CFSG.mem_sup_of_commute (fun a ha b hb => hcomm a ha b hb) |>.mp hx
-
-private theorem s1611e3_c6_fixV_ne_bot_of_isPGroup_two {W : Type} [CommGroup W] [Finite W]
-    [Nontrivial W] (hsq : ∀ w : W, w ^ 2 = 1) {P : Subgroup (MulAut W)}
-    (hP : IsPGroup 2 P) : fixV P ≠ ⊥ := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmod := hP.card_modEq_card_fixedPoints W
-  have hfix : Nat.card (MulAction.fixedPoints ↥P W) = Nat.card ↥(fixV P) := by
-    refine Nat.card_congr (Equiv.subtypeEquivRight fun v => ?_)
-    constructor
-    · intro h x hx
-      exact h ⟨x, hx⟩
-    · intro h x
-      exact h x x.2
-  rw [hfix] at hmod
-  have hW2 : IsPGroup 2 W := fun v => ⟨1, by rw [pow_one]; exact hsq v⟩
-  obtain ⟨n, hn⟩ := hW2.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hn
-    exact (Finite.one_lt_card_iff_nontrivial.mpr inferInstance).ne' hn
-  have heven : Nat.card W % 2 = 0 := by
-    rw [hn]
-    exact Nat.mod_eq_zero_of_dvd (dvd_pow_self 2 hn0)
-  intro hbot
-  rw [hbot, Subgroup.card_bot] at hmod
-  have := hmod.symm
-  unfold Nat.ModEq at this
-  omega
 
 private theorem s1611e3_c6_pow_three_eq_one_of_card_24 {X : Type} [Group X] [Finite X]
     (h24 : Nat.card X = 24) {x : X} (hx : ∃ n : ℕ, x ^ 3 ^ n = 1) : x ^ 3 = 1 := by
@@ -253,7 +211,7 @@ theorem s1611e3_case6_l3_routeF_data {D : Data G} (h : S1611e3Std D) {V₀ V L :
     le_stabTil hc.setting.hyp151.hyp125.pairFacts.le_normalizer
       hc.setting.hyp151.hyp125.pairFacts.le_normalizer₀
   have hTsyl : IsSylowIn 2 Tb Mb :=
-    s1611e3_barSub_sylow hMstab (CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM)
+    s16c1_barSub_sylow hMstab (CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM)
   have hTbMb : Tb ≤ Mb := hTsyl.le
   have hTb2 : IsPGroup 2 Tb := hTsyl.isPGroup
   have hxMb : x ∈ Mb := hTbMb hxT
@@ -281,7 +239,7 @@ theorem s1611e3_case6_l3_routeF_data {D : Data G} (h : S1611e3Std D) {V₀ V L :
     intro y _
     exact Subsingleton.elim y 1
   have hfixV : fixV Tb ≠ ⊥ :=
-    s1611e3_c6_fixV_ne_bot_of_isPGroup_two (s15_Infra_vtil_sq_eq_one V₀ V hV) hTb2
+    s1611e3_c6_fixV_ne_bot_of_isPGroup_two (s15_LP_vtil_sq_eq_one V₀ V hV) hTb2
   obtain ⟨v, hv1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hfixV
   have hvT : (v : Vtil V₀ V hV) ∈ fixV Tb := v.2
   have hvne : (v : Vtil V₀ V hV) ≠ 1 := fun hh => hv1 (Subtype.ext hh)
@@ -331,7 +289,7 @@ theorem s1611e3_case6_l3_routeF_data {D : Data G} (h : S1611e3Std D) {V₀ V L :
     have hh : x w' ∈ Wp.map x.toMonoidHom := Subgroup.mem_map_of_mem x.toMonoidHom hwWp
     rwa [hWpx] at hh
   have hxv : x (v : Vtil V₀ V hV) = (v : Vtil V₀ V hV) := mem_fixV.mp hvT x hxT
-  have huniqv := s1611e3_c6_eq_of_mul_eq_mul_of_inf_bot hinfW hxw'_mem hxw_mem hwWt hwWp
+  have huniqv := s1611e3_eq_of_mul_eq_mul_of_inf_bot hinfW hxw'_mem hxw_mem hwWt hwWp
     (by
       have hh : x w * x w' = w * w' := by
         have h2 := hxv
@@ -455,7 +413,7 @@ theorem s1611e3_case6_l3_routeF_data {D : Data G} (h : S1611e3Std D) {V₀ V L :
       have h := htv
       rw [← hwv, map_mul] at h
       exact h
-    exact (s1611e3_c6_eq_of_mul_eq_mul_of_inf_bot hinfW htw_mem htw'_mem hwWt hwWp hmul).1
+    exact (s1611e3_eq_of_mul_eq_mul_of_inf_bot hinfW htw_mem htw'_mem hwWt hwWp hmul).1
   have hT0T1 : ∀ t ∈ T0, T1.map (MulAut.conj t).toMonoidHom = T1 := by
     intro t ht
     have htTb : Tb.map (MulAut.conj t).toMonoidHom = Tb :=
@@ -694,14 +652,14 @@ theorem s1611e3_case6_l3_routeF_data {D : Data G} (h : S1611e3Std D) {V₀ V L :
         map_mul, hfixAW a (hPstarL haP) (b w') hbw'Wp] at h
       exact h
     obtain ⟨haw, hbw'⟩ :=
-      s1611e3_c6_eq_of_mul_eq_mul_of_inf_bot hinfW hawWt hbw'Wp hwWt hwWp hs_eq
+      s1611e3_eq_of_mul_eq_mul_of_inf_bot hinfW hawWt hbw'Wp hwWt hwWp hs_eq
     have haPmem : a ∈ P := by
       rw [hP]
       refine ⟨hPstarL haP, ?_⟩
       refine mem_centSub.mpr fun y hy => ?_
       have hle : Subgroup.zpowers w ≤ fixV (Subgroup.zpowers a) :=
-        Subgroup.zpowers_le.mpr ((mem_fixV_zpowers a w).mpr haw)
-      exact (mem_fixV_zpowers a y).mp (hle hy)
+        Subgroup.zpowers_le.mpr ((ASVolI.ChH.mem_fixV_zpowers a w).mpr haw)
+      exact (ASVolI.ChH.mem_fixV_zpowers a y).mp (hle hy)
     have haT1 : a ∈ T1 := by rw [← hPinfPstar]; exact ⟨haPmem, haP⟩
     have ha1 : a = 1 := by
       have h8 : orderOf (⟨a, haT1⟩ : ↥T1) ∣ 8 := by
@@ -724,8 +682,8 @@ theorem s1611e3_case6_l3_routeF_data {D : Data G} (h : S1611e3Std D) {V₀ V L :
       refine ⟨hPstarL ha'P, ?_⟩
       refine mem_centSub.mpr fun y hy => ?_
       have hle : Subgroup.zpowers w ≤ fixV (Subgroup.zpowers a') :=
-        Subgroup.zpowers_le.mpr ((mem_fixV_zpowers a' w).mpr ha'w)
-      exact (mem_fixV_zpowers a' y).mp (hle hy)
+        Subgroup.zpowers_le.mpr ((ASVolI.ChH.mem_fixV_zpowers a' w).mpr ha'w)
+      exact (ASVolI.ChH.mem_fixV_zpowers a' y).mp (hle hy)
     have ha'T1 : a' ∈ T1 := by rw [← hPinfPstar]; exact ⟨ha'Pmem, ha'P⟩
     have ha'3 : a' ^ 3 = 1 := by
       have hab_coe : (MulAut.conj x) a' = b := by simpa using ha'b

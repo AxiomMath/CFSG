@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S11c.Sec66Aut
 public import CFSG.RankThree.PartOne.S11c.Sec66TGroup
 public import CFSG.RankThree.PartOne.S11c.Sec66TRank
 public import CFSG.LieType.CurtisTits.Conclusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,7 +13,6 @@ namespace CFSG.RankThree.PartOne.Sec66T
 
 open Subgroup CFSG CFSG.Assembly CFSG.Blueprint CFSG.RankThree.PartOne
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
 
 variable {H : Type} [Group H]
@@ -139,8 +139,8 @@ theorem inducesFieldAut_of_fieldAutT {p : ℕ} (hp : p.Prime) {J : Subgroup H}
     (J ⊓ Subgroup.centralizer ({a} : Set H)) (fixSub (centerQuotientConj J ⟨a, ha⟩)) θ hsurj hker
   refine ⟨ha, hnot, by rw [hap]; exact Subgroup.one_mem _, t, n, f, hf, hmodelT, ?_⟩
   rcases hfix with h | ⟨ht, hn, hf1, h⟩
-  · exact Or.inl (lieModel_of_mulEquiv e.symm h)
-  · exact Or.inr ⟨ht, hn, hf1, lieModel_of_mulEquiv e.symm h⟩
+  · exact Or.inl (LieModel.of_mulEquiv e.symm h)
+  · exact Or.inr ⟨ht, hn, hf1, LieModel.of_mulEquiv e.symm h⟩
 
 omit [Finite H] in
 theorem centerQuotientConj_pow {J : Subgroup H} {a : H}
@@ -565,7 +565,7 @@ theorem planeNoInnerPart_of_planeT :
         rw [centerQuotientAction_mk, MulAut.one_apply]
         congr 1
         apply Subtype.ext
-        rw [coe_normalizerMonoidHom_apply]
+        rw [normalizerMonoidHom_val]
         have := hxC l l.2
         show (x : H) * l * (x : H)⁻¹ = l
         rw [← this]
@@ -632,3 +632,13 @@ theorem sec6Six_of_T (hS : SchreierFor InCatalog) (h1 : ∀ t, Sec66T_K1 t)
     (evenOuterPlaneNoInnerPart_of_tags fun t => evenOuterPlaneNoInnerPartTag_of_T t (h2 t))
 
 end CFSG.RankThree.PartOne.Sec66T
+
+end
+
+namespace CFSG.RankThree.PartOne.FOC
+open Subgroup
+open CFSG
+open CFSG.ComponentClassification.OuterAutomorphisms
+open CFSG.RankThree.PartOne.Sec66T (fixSub innerAut)
+
+end CFSG.RankThree.PartOne.FOC

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33C2LWit
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public section
 
@@ -64,7 +65,7 @@ theorem hasWit_fieldAut (h2 : (2 : K) = 0) (hn : 3 ≤ n) (σ : K ≃+* K) :
   have h3 : h ^ 3 = 1 := by
     ext i j
     rw [Matrix.SpecialLinearGroup.coe_pow, hH,
-      pow_three_of_rel (add_self_eq_zero_of_two h2) haa hbb haba hbab]
+      cube_eq_one (add_self_eq_zero_of_two h2) haa hbb haba hbab]
     rfl
   have hEh : E * (h : Matrix (Fin n) (Fin n) K) = E := by
     simp only [hH, mul_add, add_mul, mul_one, one_mul, ← mul_assoc, hEa, hEb, zero_mul,

@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Fi22F.PairWalks
 public import Certificates.Kernel.Fi22F.Words
 public import Certificates.Kernel.Fi22.Bray
+import CFSG.Certificates.Kernel.LceSP.Base
 
 public section
 
@@ -21,9 +22,9 @@ theorem pwOK_spec {blk : ℕ → ℕ} {nf : ℕ} {ps : List (Conj × Conj)} {Rs 
     have h' : andB (andB (andB (lt6 (pairWord p)) (Nat.blt (pairWord p).length 1024))
         (CFSG.KC.HOrb.walkTo blk nf (entW (pairWord p)) 0 (Rs.getD k₀ 0) 0))
         (pwOK blk nf ps Rs (Nat.succ k₀)) = true := h
-    obtain ⟨h1, h2⟩ := (andB_eq' _ _).1 h'
-    obtain ⟨h3, h4⟩ := (andB_eq' _ _).1 h1
-    obtain ⟨h5, h6⟩ := (andB_eq' _ _).1 h3
+    obtain ⟨h1, h2⟩ := (Co1D.andB_iff _ _).1 h'
+    obtain ⟨h3, h4⟩ := (Co1D.andB_iff _ _).1 h1
+    obtain ⟨h5, h6⟩ := (Co1D.andB_iff _ _).1 h3
     intro k hk
     cases k with
     | zero => exact ⟨h5, Nat.le_of_ble_eq_true h6, by simpa using h4⟩

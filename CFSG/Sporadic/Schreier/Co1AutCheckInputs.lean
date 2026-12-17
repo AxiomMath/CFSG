@@ -1,9 +1,7 @@
 module
 
-public import CFSG.Sporadic.Schreier.Co1StabCheck
 public import CFSG.Sporadic.Schreier.Co1ChainCheck
 public import CFSG.Sporadic.Schreier.Co1AutData
-public meta import CFSG.Sporadic.Schreier.Co1StabCheck
 public meta import CFSG.Sporadic.Schreier.Co1ChainCheck
 public meta import CFSG.Sporadic.Schreier.Co1AutData
 public meta import CFSG.Sporadic.Schreier.Co1StabData
@@ -15,6 +13,7 @@ public meta import Certificates.Data.CFSGNative.Co1.Data
 public meta import Certificates.Data.CFSGNative.HS.SmallF2
 public meta import Certificates.Data.CFSGNative.Th.Tables
 public meta import Certificates.Data.CFSGNative.Th.Orbit
+public import Certificates.Certificate2148
 
 public section
 

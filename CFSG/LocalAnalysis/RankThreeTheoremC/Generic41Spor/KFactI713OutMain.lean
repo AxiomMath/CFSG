@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerLie
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanTwoGenInnerD4
 public import CFSG.HardMathSupport.Lang.Coordinator.ONanOuterSylowCyc
 public import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicProof
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -38,7 +40,7 @@ theorem pGoodOut_three_of_cyclic {K : Type} [Group K] [Finite K] [IsSimpleGroup 
     exact CFSG.AGLEmbedding.not_dvd_card_outer_alternatingGroup n hn5 3 Nat.prime_three
       (by norm_num)
   · exact pGoodOut_three_of_lieModel hA hadm hmodel
-  · have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  · have hbr := TCB.nonempty_carrier_mulEquiv_group
     obtain ⟨e'⟩ := hbr s
     have hnd := CFSG.AGLEmbedding.not_dvd_card_outer_sporadic hbr s 3 Nat.prime_three
       (by norm_num)
@@ -50,7 +52,7 @@ theorem pGoodOut_ge_five_of_cyclic {K : Type} [Group K] [Finite K] [IsSimpleGrou
     (hnab : ∃ a b : K, a * b ≠ b * a) (hcat : IsCatalogGroup K) {p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (T : Sylow p K) (hT : IsCyclic (T : Subgroup K)) : PGoodOut p K := by
   have : Fact p.Prime := ⟨hp⟩
-  have hZ : Subgroup.center K = ⊥ := center_eq_bot_of_simple hnab
+  have hZ : Subgroup.center K = ⊥ := center_eq_bot_of_nonabelian hnab
   have hA : ∀ A : Subgroup K, CFSG.Open.IsElemAbelian p A → Nat.card A ≤ p := fun A hA =>
     CFSG.AGLEmbedding.card_le_of_isElemAbelian_of_isCyclic_sylow T hT hA
   have hrk : CFSG.pRank p K ≤ 1 := by

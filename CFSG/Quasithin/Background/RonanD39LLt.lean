@@ -9,12 +9,6 @@ public section
 
 namespace CFSG.Quasithin.RonanD39
 
-private theorem ne_bot_of_d3Std {W : Type} [CommGroup W] [Finite W]
-    {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W} (hD : D3Std M Mp T L V) : V ≠ ⊥ := by
-  rintro rfl
-  obtain ⟨-, -, hlt, -⟩ := mem_irrPlus_top_iff.1 hD.hyp.irr
-  exact not_lt_bot hlt
-
 private theorem caseII_concl (h36 : D36c) {W : Type} [CommGroup W] [Finite W]
     {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W} (hD : D3Std M Mp T L V)
     (hVc : V = commSub V L) (hlt : commSub V L < commSub (orbSup T V) L) {t : MulAut W}
@@ -27,7 +21,7 @@ private theorem caseII_concl (h36 : D36c) {W : Type} [CommGroup W] [Finite W]
   rcases h36 W M Mp T L V hD hVT t htT htn hMp with hc | hc
   · exact hc
   · refine absurd (hVc.trans (commSub_eq_bot_iff.2 fun v hv => mem_fixV.2 fun g hg => ?_))
-      (ne_bot_of_d3Std hD)
+      (d321p_V_ne_bot hD)
     exact hc.1 v hv g (by rwa [conjAutSub_inv_conjAutSub])
 
 private theorem three_dvd_card (h36 : D36c) (h37 : D37) {W : Type} [CommGroup W] [Finite W]

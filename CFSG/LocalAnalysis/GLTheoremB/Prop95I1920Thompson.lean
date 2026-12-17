@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1920Direct
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1920Cop
 public import CFSG.RankThree.PartOne.MB3.FixedPoint
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -16,23 +18,6 @@ open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (IsChevTwo)
 open scoped commutatorElement
 
 variable {X : Type} [Group X] [Finite X] {K : Subgroup X}
-
-omit [Finite X] in
-theorem mem_normalizer_of_map_conj_eq_self {t : X}
-    (h : K.map (MulAut.conj t).toMonoidHom = K) : t ∈ Subgroup.normalizer (K : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    have h1 : t * x * t⁻¹ ∈ K.map (MulAut.conj t).toMonoidHom := by rw [h]; exact hx
-    obtain ⟨y, hy, hyx⟩ := h1
-    have hyx' : t * y * t⁻¹ = t * x * t⁻¹ := hyx
-    have : y = x := mul_left_cancel (mul_right_cancel hyx')
-    rw [← this]
-    exact hy
 
 theorem exists_pow_central_of_not_mem_normalizer (hK : IsComponentOf K ⊤) {d t : X}
     (ht : t ∈ pCoreOf 2 (Subgroup.centralizer ({d} : Set X)))
@@ -51,9 +36,9 @@ theorem exists_pow_central_of_not_mem_normalizer (hK : IsComponentOf K ⊤) {d t
   have hne : K ≠ K.map (MulAut.conj t).toMonoidHom := by
     intro h
     exact htK (mem_normalizer_of_map_conj_eq_self h.symm)
-  have hKt := isComponentOf_conj hK t
+  have hKt := RankThreeUC.S15.isComponentOf_conj_aux hK t
   have hcomm : ∀ a ∈ K, ∀ b ∈ K, a * (t * b * t⁻¹) = (t * b * t⁻¹) * a := fun a ha b hb =>
-    comp_comm hK hKt hne ha ⟨b, hb, rfl⟩
+    RankFourTheoremC.PEmpty.P64Asm.component_commute hK hKt hne ha ⟨b, hb, rfl⟩
   refine ⟨e, fun k hk => ?_⟩
   set n := 2 ^ e with hn
   set σ := t * y * t⁻¹ with hσ

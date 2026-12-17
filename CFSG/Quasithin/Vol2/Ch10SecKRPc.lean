@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKRPb
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -28,12 +30,6 @@ theorem commute_of_isPGroup_two {G₀ : Type*} [Group G₀] {X P : Subgroup G₀
       exact (Subgroup.mem_center_iff.mp ha' (ψ ⟨x, hx⟩)).symm)
   exact congrArg Subtype.val h'
 
-theorem conj_mem_pCoreOf {B : Subgroup Q} {b c : Q} (hb : b ∈ B) (hc : c ∈ pCoreOf 2 B) :
-    b * c * b⁻¹ ∈ pCoreOf 2 B := by
-  obtain ⟨c', hc', rfl⟩ := hc
-  refine ⟨⟨b, hb⟩ * c' * ⟨b, hb⟩⁻¹, ?_, rfl⟩
-  exact CFSG.pCore_normal.conj_mem c' hc' ⟨b, hb⟩
-
 theorem false_of_nonquasi (hSL2 : A312SL2Fact) (h36 : Vol2Native.A36CoreForSQTKCat)
     (hQ : Vol2Native.SQTKHypCat Q) {S K B₁ B₂ : Subgroup Q} (hS : IsSylowTwoOf S ⊤)
     (hK : K ∈ cComp (⊤ : Subgroup Q)) (hB₁ : B₁ ∈ lFamily S) (hB₂ : B₂ ∈ lFamily S)
@@ -53,15 +49,15 @@ theorem false_of_nonquasi (hSL2 : A312SL2Fact) (h36 : Vol2Native.A36CoreForSQTKC
   set X₂ : Subgroup (↥K ⧸ CFSG.oddCore ↥K) := (B₂.subgroupOf K).map π with hX₂
   have hB₁c : B₁ ∈ cComp (B₁ ⊔ S) := hB₁
   have hB₂c : B₂ ∈ cComp (B₂ ⊔ S) := hB₂
-  have hB₁p := perfect_subgroupOf hB₁K (perfect_of_mem_cComp hB₁c)
-  have hB₂p := perfect_subgroupOf hB₂K (perfect_of_mem_cComp hB₂c)
+  have hB₁p := subgroupOf_perfect hB₁K (perfect_of_mem_cComp hB₁c)
+  have hB₂p := subgroupOf_perfect hB₂K (perfect_of_mem_cComp hB₂c)
   have hX₁p : ⁅X₁, X₁⁆ = X₁ := by rw [hX₁, ← Subgroup.map_commutator, hB₁p]
   have hX₂p : ⁅X₂, X₂⁆ = X₂ := by rw [hX₂, ← Subgroup.map_commutator, hB₂p]
   have hbot : ∀ {B : Subgroup Q}, B ≤ K → B ≠ ⊥ →
       ⁅B.subgroupOf K, B.subgroupOf K⁆ = B.subgroupOf K → (B.subgroupOf K).map π ≠ ⊥ := by
     intro B hBK hBne hBp hXb
     rw [Subgroup.map_eq_bot_iff, hπk] at hXb
-    exact hBne (eq_bot_of_subgroupOf_eq_bot hBK (eq_bot_of_perfect_of_le hXb hBp))
+    exact hBne (ComponentClassification.Asc76.Sec4.eq_bot_of_subgroupOf_eq_bot hBK (t158g_eq_bot_of_perfect_of_le_solvable hXb hBp))
   obtain ⟨p', hp', hp'5, ⟨ψ⟩⟩ : ∃ p' : ℕ, p'.Prime ∧ 5 ≤ p' ∧
       Nonempty (↥X₁ ≃* SpecialLinearGroup (Fin 2) (ZMod p')) := by
     rcases A312.nonquasi_of_lFamily hSL2 hS hK hB₁K hB₁ hA36 hnq with
@@ -89,13 +85,13 @@ theorem false_of_nonquasi (hSL2 : A312SL2Fact) (h36 : Vol2Native.A36CoreForSQTKC
   have : Fact p'.Prime := ⟨hp'⟩
   set P₁ : Subgroup (↥K ⧸ CFSG.oddCore ↥K) := ((pCoreOf 2 B₁).subgroupOf K).map π with hP₁
   have hP₁2 : IsPGroup 2 P₁ :=
-    ((isPGroup_pCoreOf B₁).comap_of_injective K.subtype K.subtype_injective).map π
+    ((H13.I1277.pcore_isPGroup B₁).comap_of_injective K.subtype K.subtype_injective).map π
   have hP₁X : P₁ ≤ X₁ := Subgroup.map_mono (Subgroup.comap_mono (Subgroup.map_subtype_le _))
   have hP₁n : ∀ x ∈ X₁, ∀ a ∈ P₁, x * a * x⁻¹ ∈ P₁ := by
     rintro x ⟨b, hb, rfl⟩ a ⟨c, hc', rfl⟩
     refine ⟨b * c * b⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
     exact Subgroup.mem_subgroupOf.mpr
-      (conj_mem_pCoreOf (Subgroup.mem_subgroupOf.mp hb) (Subgroup.mem_subgroupOf.mp hc'))
+      (H13.kzPCoreOfConj_kz3 (Subgroup.mem_subgroupOf.mp hb) (Subgroup.mem_subgroupOf.mp hc'))
   have hcent := commute_of_isPGroup_two hp'5 ψ hP₁X hP₁n hP₁2
   have hcomm : ⁅X₁, X₂⁆ ≤ P₁ := by
     rw [hX₁, hX₂, ← Subgroup.map_commutator]

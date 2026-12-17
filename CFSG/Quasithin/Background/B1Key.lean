@@ -94,12 +94,6 @@ theorem exists_hyperplane_trivial (K : Type*) [Group K] [Finite K] [CFSG.IsEleme
     show (a : Γ) * 1 * (a : Γ)⁻¹ = 1
     simp)
 
-theorem isElementaryAbelian_of_isElemAbelian2 {A : Subgroup (MulAut V)} (h : IsElemAbelian2 A) :
-    CFSG.IsElementaryAbelian 2 ↥A :=
-  { toIsMulCommutative := ⟨⟨fun x y => Subtype.ext (h.1 x x.2 y y.2)⟩⟩
-    exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
-      Subtype.ext (by simpa using h.2 x x.2) }
-
 theorem exists_hyperplane_trivial_sub {Γ : Type*} [Group Γ] [Finite Γ] {A F : Subgroup Γ}
     (hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hA2 : ∀ a ∈ A, a ^ 2 = 1)
     (hFA : ∀ a ∈ A, ∀ f ∈ F, a * f * a⁻¹ ∈ F) (hF : Odd (Nat.card F))
@@ -252,7 +246,7 @@ theorem key_mod [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X A Y B : Subgroup (MulA
     intro h
     obtain ⟨a, ha, y, hy, hne⟩ := hAY
     exact hne (hAY' a ha (fun w hw => (commSub_eq_bot_iff.1 h) hw a ha) y hy)
-  have hst : A ≤ stabSub (commSub (fixV B) Y) := le_stabSub_of_invariant hWA
+  have hst : A ≤ stabSub (commSub (fixV B) Y) := le_stabSub_of_forall hWA
   have hCA : A ⊓ centSub (commSub (fixV B) Y) = B := by
     refine le_antisymm ?_ ?_
     ·

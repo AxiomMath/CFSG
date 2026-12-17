@@ -38,9 +38,6 @@ theorem amalgam : amalgamCheck = true := by
   rw [h1, h2, h3, h4, beq_unpack, beq_unpack, hk.1, hk.2]
   decide
 
-open Certificates in
-theorem c21157 : CFSG.Sporadic.Co1Patterson.Native.amalgamCheck = true := amalgam
-
 end CertificateChecks.KernelCo1P
 
 end

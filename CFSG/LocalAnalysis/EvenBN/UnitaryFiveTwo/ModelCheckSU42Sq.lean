@@ -1,8 +1,12 @@
 module
 
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -13,13 +17,10 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G] {t : G} {K₀ : Subgroup G}
 
-theorem conj_mem_map {x : G} (hx : x ∈ K₀) : t * x * t⁻¹ ∈ K₀.map (MulAut.conj t).toMonoidHom :=
-  ⟨x, hx, rfl⟩
-
 theorem comm_of_commutator_eq_bot (hK : ⁅K₀, K₀.map (MulAut.conj t).toMonoidHom⁆ = ⊥) {x y : G}
     (hx : x ∈ K₀) (hy : y ∈ K₀) : x * (t * y * t⁻¹) = t * y * t⁻¹ * x := by
   have h : ⁅x, t * y * t⁻¹⁆ ∈ ⁅K₀, K₀.map (MulAut.conj t).toMonoidHom⁆ :=
-    commutator_mem_commutator hx (conj_mem_map hy)
+    commutator_mem_commutator hx (conj_mem_map_conj_t hy)
   rwa [hK, mem_bot, commutatorElement_eq_one_iff_mul_comm] at h
 
 variable (hK : ⁅K₀, K₀.map (MulAut.conj t).toMonoidHom⁆ = ⊥)

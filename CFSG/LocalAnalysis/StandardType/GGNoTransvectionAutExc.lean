@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLRound
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthLTwD
 public import CFSG.LocalAnalysis.StandardType.GGAssemblyElevenDefs
 public import CFSG.LieType.Chevalley.LangRootArithmeticDet
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -36,14 +40,14 @@ theorem ggNoTransvectionTorus_of_simFrame {τ : Tag} {K : Type} [Field K] [Finit
   obtain ⟨ζ, hζo⟩ := TableBSymp.exists_orderOf_eq_of_dvd (K := K) hpq
   set χ : adjointGroup τ K →* MulAut R :=
     (MulAut.conj : R →* MulAut R).comp e.symm.toMonoidHom with hχdef
-  have hχ : Function.Injective χ := (OrthRest.conj_injective hZ).comp e.symm.injective
+  have hχ : Function.Injective χ := (conj_inj_of_center_bot hZ).comp e.symm.injective
   have hχapp : ∀ x, χ x = MulAut.conj (e.symm x) := fun x => rfl
   have hEhR : Eh ≤ χ.range := by
     intro φ hφ
     obtain ⟨y, hy⟩ := hI φ (hEhI hφ) (hEhA.2 φ hφ)
     exact ⟨e y, by rw [hχapp, MulEquiv.symm_apply_apply, hy]⟩
   obtain ⟨c, hc⟩ := hT (Eh.comap χ) (ExcFrames.isElemAbelian_comap_frame χ hχ hEhA)
-    (by rw [ExcFrames.card_comap_of_le_range χ hχ hEhR]; exact hr)
+    (by rw [ktw_card_comap χ hχ hEhR]; exact hr)
   have hBs : ∀ b, b ∈ Eh ↔ ∃ v ∈ TableBExc.torusPow τ K p, b = χ (c⁻¹ * v * c) := by
     intro b
     constructor
@@ -68,14 +72,14 @@ theorem ggNoTransvectionTorus_of_simFrame {τ : Tag} {K : Type} [Field K] [Finit
     · rintro ⟨x, rfl⟩
       refine ⟨e ((a : MulAut R) (e.symm x)), ?_⟩
       simp only [hχapp, MulEquiv.symm_apply_apply]
-      exact (TableBOrth.mulAut_mul_conj_mul_inv _ _).symm
+      exact (Fischer.mul_conj_mul_inv _ _).symm
     · rintro ⟨x, hx⟩
       refine ⟨e ((a : MulAut R)⁻¹ (e.symm x)), ?_⟩
       have h1 : MulAut.conj (e.symm x) = (a : MulAut R) * h * (a : MulAut R)⁻¹ := by
         rw [← hχapp]
         exact hx
       simp only [hχapp, MulEquiv.symm_apply_apply]
-      rw [← TableBOrth.mulAut_mul_conj_mul_inv, h1]
+      rw [← Fischer.mul_conj_mul_inv, h1]
       group
   obtain ⟨w, m, hwm⟩ := hact (a : MulAut R) hNχ a.2
   have htv2 : GGIsTransvection p (Eh.normalizerMonoidHom (a ^ 2)) := by
@@ -210,11 +214,6 @@ theorem ggNoTransvectionTorus_F4 {K : Type} [Field K] [Finite K]
     (fun b _ => CFSG.RankThree.Chevalley.F4_rootDiagUnit_mem_torusGroup b)
     (ExcFrames.isUnit_det_symmetrizedCartan (Or.inl rfl) hp2) (fun E hE hc => hT E hE hc)
     (fun α => hnf_F4 hf hK p α)
-
-theorem det_symmetrizedCartan_E6 : Tag.E6.symmetrizedCartan.det = 3 := by
-  rw [Tag.symmetrizedCartan, Matrix.det_mul, det_cartan_E6]
-  change (1 : Matrix (Fin 6) (Fin 6) ℤ).det * 3 = 3
-  rw [Matrix.det_one, one_mul]
 
 theorem ggNoTransvectionTorus_E6 {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) (hpq : p ∣ Nat.card K - 1) :

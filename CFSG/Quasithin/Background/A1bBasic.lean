@@ -278,3 +278,389 @@ theorem le_twoReducedProduct {H V : Subgroup G} (hV : IsTwoReducedIn H V) :
   le_iSup₂_of_le V hV le_rfl
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem isSylowIn_sup_of_le_of_isSylowIn {T Y : Subgroup (MulAut W)} (hsyl : IsSylowIn 2 T Y)
+    {K : Subgroup (MulAut W)} (hKY : K ≤ Y) : IsSylowIn 2 T (K ⊔ T) := by
+  refine ⟨le_sup_right, hsyl.2.1, fun h => hsyl.2.2 ?_⟩
+  rw [← Subgroup.relIndex_mul_relIndex T (K ⊔ T) Y le_sup_right (sup_le hKY hsyl.1)]
+  exact Dvd.dvd.mul_right h _
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+
+public lemma c8k_pCore_le_sylow {Γ : Type} [Group Γ] {S : Subgroup Γ}
+    (hS : IsSylowIn 2 S ⊤) : CFSG.pCore 2 Γ ≤ S :=
+  IsSylowIn.le_of_normal hS le_top ((CFSG.pCore_normal (p := 2) (G := Γ)).subgroupOf ⊤)
+    (CFSG.pCore_isPGroup (p := 2) (G := Γ))
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.Quasithin.E2.E22N.E111L.KMI
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.CGT.PushingUpLit.BHS7.conjSub_inv_conjSub_self (g : G) (Z : Subgroup G) :
+    A1b.conjSub g⁻¹ (A1b.conjSub g Z) = Z := by
+  rw [← A1b.conjSub_mul, inv_mul_cancel, A1b.conjSub_one]
+
+end CFSG.Quasithin.E2.E22N.E111L.KMI
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecE3
+open CFSG.Quasithin
+open CFSG.Quasithin.A1b
+open scoped Pointwise
+variable {X : Type*} [Group X]
+
+public theorem _root_.CFSG.Quasithin.Vol2.Ch11.SecE3.Lie3.conjSub_top' (g : X) : A1b.conjSub g (⊤ : Subgroup X) = ⊤ :=
+  Subgroup.map_top_of_surjective _ (MulAut.conj g).surjective
+
+end CFSG.Quasithin.Vol2.Ch11.SecE3
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC6S846
+open Subgroup
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.LocalAnalysis.UniquenessCase.UC6S846
+
+namespace CFSG.Quasithin.RonanE114
+open CFSG.Open
+open CFSG.Quasithin
+
+public theorem quasithinIsSylowTwo_of_isSylowIn {G : Type} [Group G] {T : Subgroup G}
+    (h : IsSylowIn 2 T ⊤) : quasithinIsSylowTwo T :=
+  ⟨h.2.1, by
+    have h2 : ¬ 2 ∣ T.relIndex ⊤ := h.2.2
+    rwa [Subgroup.relIndex_top_right] at h2⟩
+
+end CFSG.Quasithin.RonanE114
+
+namespace CFSG.CGT.PushingUpLit.BHS
+open CFSG.Quasithin.A1b
+variable {Γ : Type} [Group Γ]
+
+public theorem _root_.CFSG.Quasithin.E2.E22N.plumb_conj_inf (g : Γ) (H K : Subgroup Γ) :
+    conjSub g (H ⊓ K) = conjSub g H ⊓ conjSub g K :=
+  Subgroup.map_inf _ _ _ (MulAut.conj g).injective
+
+end CFSG.CGT.PushingUpLit.BHS
+
+namespace CFSG.CGT.PushingUpLit.BHS
+open CFSG.Quasithin.A1b
+variable {Γ : Type} [Group Γ]
+
+public theorem _root_.CFSG.Quasithin.RonanE111.wr_conjSub_sup (g : Γ) (H K : Subgroup Γ) :
+    conjSub g (H ⊔ K) = conjSub g H ⊔ conjSub g K :=
+  Subgroup.map_sup _ _ _
+
+end CFSG.CGT.PushingUpLit.BHS
+
+namespace CFSG.Quasithin.E2.E22N
+open scoped Pointwise commutatorElement
+variable {Γ : Type} [Group Γ]
+
+public theorem plumb_conj_le {H S : Subgroup Γ} {g : Γ} (hg : g ∈ H) (hS : S ≤ H) :
+    A1b.conjSub g S ≤ H := by
+  intro x hx
+  have h1 := hS (A1b.mem_conjSub_iff.mp hx)
+  have h2 : g * (g⁻¹ * x * g) * g⁻¹ ∈ H := H.mul_mem (H.mul_mem hg h1) (H.inv_mem hg)
+  simpa [mul_assoc] using h2
+
+end CFSG.Quasithin.E2.E22N
+
+namespace CFSG.Quasithin.RonanE111
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem e2_sylow_subgroupOf_top {P S' : Subgroup G} (h : IsSylowIn 2 S' P) :
+    IsSylowIn 2 (S'.subgroupOf P) ⊤ := by
+  refine ⟨le_top, h.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe h.le).symm, ?_⟩
+  rw [Subgroup.relIndex_top_right]
+  exact h.not_dvd_relIndex
+
+end CFSG.Quasithin.RonanE111
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.W19Aux.exists_conj_of_isSylowIn' {p : ℕ} [Fact p.Prime] {S S' H : Subgroup G}
+    (hS : IsSylowIn p S H) (hS' : IsSylowIn p S' H) :
+    ∃ h ∈ H, ∀ x : G, x ∈ S' ↔ h⁻¹ * x * h ∈ S := by
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥H) hS.toSylow hS'.toSylow
+  have hg' : MulAut.conj g • (hS.toSylow : Subgroup H) = (hS'.toSylow : Subgroup H) := by
+    rw [← Sylow.coe_subgroup_smul (g := g), hg]
+  refine ⟨g, g.2, fun x => ?_⟩
+  constructor
+  · intro hx
+    have hxH : x ∈ H := hS'.le hx
+    have : (⟨x, hxH⟩ : H) ∈ (hS'.toSylow : Subgroup H) := hx
+    rw [← hg', Subgroup.mem_smul_pointwise_iff_exists] at this
+    obtain ⟨s, hs, hsx⟩ := this
+    have : (g : G)⁻¹ * x * g = (s : G) := by
+      have h2 : ((MulAut.conj g • s : H) : G) = x := congrArg Subtype.val hsx
+      simp only [MulAut.smul_def, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv] at h2
+      rw [← h2]; group
+    rw [this]
+    exact hs
+  · intro hx
+    have hxH : (g : G)⁻¹ * x * g ∈ H := hS.le hx
+    have hxH' : x ∈ H := by
+      have := H.mul_mem (H.mul_mem g.2 hxH) (H.inv_mem g.2)
+      simpa [mul_assoc] using this
+    have : (⟨x, hxH'⟩ : H) ∈ (hS'.toSylow : Subgroup H) := by
+      rw [← hg', Subgroup.mem_smul_pointwise_iff_exists]
+      refine ⟨⟨(g : G)⁻¹ * x * g, hxH⟩, hx, ?_⟩
+      apply Subtype.ext
+      simp only [MulAut.smul_def, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv]
+      group
+    exact this
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.Quasithin.E22S.UK1
+open CFSG.Quasithin
+open scoped MatrixGroups Matrix
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.ASVolI.AppH.isSylowIn_of_le_aux {T M H : Subgroup G} (hT : IsSylowIn 2 T H) (hTM : T ≤ M) (hMH : M ≤ H) :
+    IsSylowIn 2 T M := by
+  refine ⟨hTM, hT.isPGroup, fun hdvd => hT.not_dvd_relIndex ?_⟩
+  rw [← Subgroup.relIndex_mul_relIndex T M H hTM hMH]
+  exact Dvd.dvd.mul_right hdvd _
+
+end CFSG.Quasithin.E22S.UK1
+
+namespace CFSG.Quasithin.RonanE42.Gen
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.ASInputs.isSylowIn_of_le_top {T H : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTH : T ≤ H) : IsSylowIn 2 T H := by
+  have hdiv : T.relIndex H ∣ T.relIndex ⊤ :=
+    ⟨_, (Subgroup.relIndex_mul_relIndex T H ⊤ hTH le_top).symm⟩
+  exact ⟨hTH, hT.isPGroup, fun h => hT.not_dvd_relIndex (h.trans hdiv)⟩
+
+end CFSG.Quasithin.RonanE42.Gen
+
+namespace CFSG.Quasithin.E1
+open CFSG.Quasithin.A1b
+variable {G : Type*} [Group G]
+
+public theorem conjSub_inv_left_cancel (g : G) (X : Subgroup G) :
+    conjSub g⁻¹ (conjSub g X) = X := by
+  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
+
+end CFSG.Quasithin.E1
+
+namespace CFSG.Quasithin.E1
+open CFSG.Quasithin.A1b
+variable {G : Type*} [Group G]
+
+public theorem conjSub_inv_right_cancel (g : G) (X : Subgroup G) :
+    conjSub g (conjSub g⁻¹ X) = X := by
+  rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
+
+end CFSG.Quasithin.E1
+
+namespace CFSG.Quasithin.H13.L34Br
+open CFSG.Quasithin
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.wc819sa_isSylowIn_two_of_le {P Q H : Subgroup G} (hP : IsSylowIn 2 P H) (hPQ : P ≤ Q)
+    (hQH : Q ≤ H) (hQ : IsPGroup 2 Q) : IsSylowIn 2 Q H :=
+  ⟨hQH, hQ, fun h2 => hP.2.2 (h2.trans (Subgroup.relIndex_dvd_of_le_left H hPQ))⟩
+
+end CFSG.Quasithin.H13.L34Br
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isSylowIn_restrict {p : ℕ} {P A B : Subgroup G} (hP : IsSylowIn p P B)
+    (hPA : P ≤ A) (hAB : A ≤ B) : IsSylowIn p P A := by
+  refine ⟨hPA, hP.isPGroup, fun hdvd => hP.not_dvd_relIndex ?_⟩
+  rw [← Subgroup.relIndex_mul_relIndex P A B hPA hAB]
+  exact hdvd.mul_right _
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+
+public theorem exists_sylow_eq_of_isSylowIn_top {M : Type} [Group M] [Finite M] {S : Subgroup M}
+    (hS : IsSylowIn 2 S (⊤ : Subgroup M)) : ∃ P : Sylow 2 M, (P : Subgroup M) = S := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  refine ⟨hS.isPGroup.toSylow ?_, IsPGroup.toSylow_coe _ _⟩
+  have := hS.not_dvd_relIndex
+  rwa [Subgroup.relIndex_top_right] at this
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.Quasithin.A1b
+open CFSG.Quasithin.A1b
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Quasithin.Vol2.Ch11.SecE3.Lie3.conjSub_sup' (g : G) (H K : Subgroup G) :
+    conjSub g (H ⊔ K) = conjSub g H ⊔ conjSub g K := Subgroup.map_sup _ _ _
+
+end CFSG.Quasithin.A1b
+
+namespace CFSG.GroupTheory
+open CFSG.Quasithin
+open scoped Pointwise
+
+public theorem exists_mem_map_conj_eq_of_isSylowIn {G : Type*} [Group G] [Finite G]
+    {L T₁ T : Subgroup G} (h₁ : IsSylowIn 2 T₁ L) (h : IsSylowIn 2 T L) :
+    ∃ l ∈ L, T = T₁.map (MulAut.conj l).toMonoidHom := by
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥L) h₁.toSylow h.toSylow
+  refine ⟨g, g.2, ?_⟩
+  have e : ∀ {P : Subgroup G}, P ≤ L → (P.subgroupOf L).map L.subtype = P := fun hP => by
+    rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hP]
+  have hsm : ((g • h₁.toSylow : Sylow 2 ↥L) : Subgroup ↥L) =
+      (h₁.toSylow : Subgroup ↥L).map (MulAut.conj g).toMonoidHom := by
+    ext x
+    rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
+    rfl
+  rw [← e h.le, ← IsSylowIn.coe_toSylow h, ← hg, hsm, IsSylowIn.coe_toSylow, Subgroup.map_map,
+    ← e h₁.le, Subgroup.map_map]
+  congr 1
+  ext x
+  simp
+
+end CFSG.GroupTheory
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem le_of_isSylowIn_of_le {H S T : Subgroup G} (hS : IsSylowIn 2 S H) (hST : S ≤ T)
+    (hTH : T ≤ H) (hT : IsPGroup 2 T) : T ≤ S := by
+  have h1 : S.relIndex T * T.relIndex H = S.relIndex H :=
+    Subgroup.relIndex_mul_relIndex S T H hST hTH
+  have hodd : ¬ 2 ∣ S.relIndex T := fun hd =>
+    hS.not_dvd_relIndex (h1 ▸ Dvd.dvd.mul_right hd _)
+  obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).1 hT
+  have hdvd : S.relIndex T ∣ 2 ^ n := hn ▸ Subgroup.relIndex_dvd_card (H := S) (K := T)
+  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
+  have hk0 : k = 0 := by
+    by_contra hk0
+    exact hodd (hk ▸ dvd_pow_self 2 hk0)
+  exact Subgroup.relIndex_eq_one.1 (by rw [hk, hk0, pow_zero])
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.CGT.PushingUpLit.BHS.FourTwoTools
+open CFSG.Quasithin
+open CFSG.Quasithin.A1b
+variable {Γ : Type*} [Group Γ]
+
+public theorem mem_normalizer_of_conjSub_le {a : Γ} {H : Subgroup Γ} (h₁ : conjSub a H ≤ H)
+    (h₂ : conjSub a⁻¹ H ≤ H) : a ∈ Subgroup.normalizer (H : Set Γ) := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro x
+  refine ⟨fun hx => h₁ (mem_conjSub_of_mem hx), fun hx => ?_⟩
+  have := h₂ (mem_conjSub_of_mem (g := a⁻¹) hx)
+  simpa [mul_assoc] using this
+
+end CFSG.CGT.PushingUpLit.BHS.FourTwoTools
+
+namespace CFSG.CGT.PushingUpLit.BHS.FourOneTools
+open CFSG.Quasithin
+open CFSG.Quasithin.A1b
+open scoped Pointwise
+variable {Γ : Type*} [Group Γ]
+
+public theorem mem_normalizer_of_conjSub_eq {g : Γ} {H : Subgroup Γ} (h : conjSub g H = H) :
+    g ∈ Subgroup.normalizer (H : Set Γ) := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro x
+  constructor
+  · intro hx
+    have := mem_conjSub_of_mem (g := g) hx
+    rwa [h] at this
+  · intro hx
+    have h1 : g * x * g⁻¹ ∈ conjSub g H := by rw [h]; exact hx
+    rw [mem_conjSub_iff] at h1
+    simpa [mul_assoc] using h1
+
+end CFSG.CGT.PushingUpLit.BHS.FourOneTools
+
+namespace CFSG.CGT.PushingUpLit.BHS
+open CFSG.Quasithin
+open CFSG.Quasithin.A1b
+open scoped commutatorElement
+variable {Γ : Type*} [Group Γ]
+
+public theorem conjSub_eq_of_mem_normalizer {m : Γ} {S : Subgroup Γ}
+    (hm : m ∈ Subgroup.normalizer (S : Set Γ)) : conjSub m S = S := by
+  ext x
+  rw [mem_conjSub_iff]
+  have := (Subgroup.mem_normalizer_iff.mp hm (m⁻¹ * x * m))
+  simpa [mul_assoc] using this
+
+end CFSG.CGT.PushingUpLit.BHS
+
+namespace CFSG.Quasithin.H13.NQCore
+open Subgroup
+open CFSG.Quasithin
+variable {B : Type*} {G : Type*} [Group B] [Group G] {φ : B →* G}
+
+public theorem isSylowIn_map (hφ : Function.Injective φ) {p : ℕ} {P Q : Subgroup B}
+    (h : IsSylowIn p P Q) : IsSylowIn p (P.map φ) (Q.map φ) := by
+  refine ⟨map_mono h.1, h.2.1.of_equiv (P.equivMapOfInjective φ hφ), ?_⟩
+  rw [relIndex_map_map_of_injective P Q hφ]
+  exact h.2.2
+
+end CFSG.Quasithin.H13.NQCore
+
+namespace CFSG.CGT.PushingUpLit.BHS
+open CFSG.Quasithin.A1b
+variable {Γ : Type} [Group Γ]
+
+public theorem _root_.CFSG.CGT.PushingUpLit.BHS7.OMS.card_conjSub_eq (g : Γ) (H : Subgroup Γ) : Nat.card (conjSub g H) = Nat.card H :=
+  Subgroup.card_map_of_injective (MulAut.conj g).injective
+
+end CFSG.CGT.PushingUpLit.BHS
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecU1
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.A1b
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isElemAbelian_conjSub {A : Subgroup G} (hA : IsElemAbelian 2 A) (g : G) :
+    IsElemAbelian 2 (A1b.conjSub g A) := by
+  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
+  · obtain ⟨a, ha, hax⟩ := x.2
+    obtain ⟨b, hb, hby⟩ := y.2
+    have h := congrArg Subtype.val (hA.1.is_comm.comm (⟨a, ha⟩ : A) ⟨b, hb⟩)
+    simp only [Subgroup.coe_mul] at h ⊢
+    rw [← hax, ← hby, ← map_mul, h, map_mul]
+  · obtain ⟨a, ha, rfl⟩ := hx
+    rw [← map_pow, hA.2 a ha, map_one]
+
+end CFSG.Quasithin.Vol2.Ch11.SecU1

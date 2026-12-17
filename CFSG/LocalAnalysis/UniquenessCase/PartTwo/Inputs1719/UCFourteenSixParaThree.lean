@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.HeJ2Local17
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SU3NaturalModuleAltTwoHolds
 public import CFSG.LocalAnalysis.UniquenessCase.UCKPSyl3
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22c
+import CFSG.LocalAnalysis.RankThreeUC.TheoremDResidual
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -85,10 +87,10 @@ theorem uc2_14_6_paraThree
       hVU hMV hYV hmin hW.2.2
   have hU : IsElemAbelian 2 D.U := (uc22p22e_inCalV_U D).2.2.2
   have hMU : D.M ≤ normalizer (D.U : Set G) := (uc22p22e_inCalV_U D).2.2.1
-  have hZU : D.Z ≤ D.U := uc22p22e_omegaOneCenterIn_le_uCore D.M D.T
+  have hZU : D.Z ≤ D.U := RankThreeUC.omegaOneCenterIn_le_uCore D.M D.T
   have hZT : D.Z ≤ centralizer (D.T : Set G) := fun z hz =>
     Subgroup.mem_centralizer_iff.2 fun t ht =>
-      (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.1 hz).2.1 t ht
+      (CGT.PushingUp.mem_omegaOneCenterIn_iff.1 hz).2.1 t ht
   have hMS : D.M ≤ stabTil ⊥ D.U :=
     le_stabTil hMU (by rw [Subgroup.normalizer_eq_top]; exact le_top)
   have h2M : barSub ⊥ D.U hU (pCoreOf 2 D.M) = ⊥ := by

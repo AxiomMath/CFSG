@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec21.Item21Res11ProofGroup
 import CFSG.LocalAnalysis.QuasithinUnique.K1.Glue
 import CFSG.GH74.Constrained
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpCoreA
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 

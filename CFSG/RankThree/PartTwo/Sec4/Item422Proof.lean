@@ -12,6 +12,11 @@ import CFSG.GroupTheory.LocalCores.Fitting
 import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.RankThree.LocalRank.SolvablePrimeComplementCore
+import CFSG.Shared.RankThree.LocalRank.ThetaPlaneAlpha
+import CFSG.Shared.RankThree.PartTwo.Sec13.AlphaMonotone
 
 public section
 
@@ -37,16 +42,6 @@ theorem le_inSubgroup_theta_of_normal {S M : Subgroup Q} (hSM : S ≤ M)
     (S.subgroupOf M) hS hsol' h3'
   have hmap := Subgroup.map_mono (f := M.subtype) hle
   rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hSM] at hmap
-
-theorem inSubgroup_theta_solvable_coprime (N : Subgroup Q) :
-    Group.IsSolvable (inSubgroup (aschbacherSolvableCore 3) N) ∧
-      ¬ 3 ∣ Nat.card (inSubgroup (aschbacherSolvableCore 3) N) := by
-  obtain ⟨hsol, -, h3, -⟩ := solvable_prime_complement_core_characterization (H := N)
-    Nat.prime_three
-  let e := (aschbacherSolvableCore 3 N).equivMapOfInjective N.subtype N.subtype_injective
-  refine ⟨Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective, fun h => h3 ?_⟩
-  rw [Nat.card_congr e.toEquiv]
-  exact h
 
 theorem inSubgroup_theta_le_of_normal {N M : Subgroup Q} (hNM : N ≤ M)
     (hN : (N.subgroupOf M).Normal) :
@@ -241,7 +236,7 @@ theorem centralizer_generalizedFitting_le_pCore (hθ : aschbacherSolvableCore 3 
   have hCscomm : IsMulCommutative (Subgroup.centralizer (generalizedFitting X : Set X)) :=
     ⟨⟨fun x y => Subtype.ext (Subgroup.mem_centralizer_iff.mp x.2 y (hCsle y.2)).symm⟩⟩
   exact (CFSG.LocalCores.fitting_characteristic.2.2 _ hCsn inferInstance).trans
-    (fittingSubgroup_le_pCore_of_aschbacherSolvableCore_eq_bot Nat.prime_three hθ)
+    (PartOne.S8.fittingSubgroup_le_pCore_of_theta_eq_bot Nat.prime_three hθ)
 
 omit [Finite X] in
 theorem conj_comm_mem_centralizer {M : Subgroup X} {c s : X}
@@ -288,7 +283,7 @@ theorem mem_centralizer_of_coprime (hθ : aschbacherSolvableCore 3 X = ⊥) {W C
     have hz : Subgroup.zpowers d ≤ Subgroup.centralizer (generalizedFitting X : Set X) := by
       rw [Subgroup.le_centralizer_iff, generalizedFitting, sup_le_iff]
       constructor
-      · refine (fittingSubgroup_le_pCore_of_aschbacherSolvableCore_eq_bot Nat.prime_three
+      · refine (PartOne.S8.fittingSubgroup_le_pCore_of_theta_eq_bot Nat.prime_three
           hθ).trans ?_
         rw [← Subgroup.le_centralizer_iff, Subgroup.zpowers_le]
         exact hdO
@@ -397,7 +392,7 @@ theorem exists_inner_of_fixComm {K : Subgroup X}
       K.normalizerMonoidHom ⟨g, hg⟩ ⟨z, hzK⟩ = ⟨z, hzK⟩ := by
     intro g hg
     apply Subtype.ext
-    rw [normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     have := Subgroup.mem_center_iff.mp hzZ g
     rw [this]
     group
@@ -409,7 +404,7 @@ theorem exists_inner_of_fixComm {K : Subgroup X}
   refine ⟨k, k.2, fun w hw => ?_⟩
   have h := congrArg (fun φ : MulAut K => ((φ ⟨w, hw⟩ : K) : X)) (hk.trans hcomm)
   simp only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv] at h
-  rw [normalizerMonoidHom_apply_coe] at h
+  rw [StandardType.GGRootNorm.coe_normalizerMonoidHom] at h
   exact h.symm
 
 theorem exists_orderOf_eq_mem_centralizer {p : ℕ} [Fact p.Prime] {P K : Subgroup X}
@@ -463,30 +458,6 @@ theorem autIn_eq_range {U K : Subgroup X} (hU : U ≤ Subgroup.normalizer (K : S
     exact ⟨u, hU u.2, u.2, rfl⟩
 
 omit [Finite X] in
-theorem autIn_mono {U U' K : Subgroup X} (h : U ≤ U') : autIn U K ≤ autIn U' K := by
-  intro σ hσ
-  obtain ⟨g, hN, hg, rfl⟩ := mem_autIn_iff.mp hσ
-  exact mem_autIn_iff.mpr ⟨g, hN, h hg, rfl⟩
-
-omit [Finite X] in
-theorem card_autIn_mul_card_inf {U K : Subgroup X} (hU : U ≤ Subgroup.normalizer (K : Set X)) :
-    Nat.card (autIn U K) * Nat.card (U ⊓ Subgroup.centralizer (K : Set X) : Subgroup X) =
-      Nat.card U := by
-  set f := K.normalizerMonoidHom.comp (Subgroup.inclusion hU) with hf
-  have hker : f.ker = (Subgroup.centralizer (K : Set X)).subgroupOf U := by
-    ext u
-    rw [MonoidHom.mem_ker, hf, MonoidHom.comp_apply, ← MonoidHom.mem_ker,
-      Subgroup.normalizerMonoidHom_ker, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    rfl
-  have hcardker :
-      Nat.card f.ker = Nat.card (U ⊓ Subgroup.centralizer (K : Set X) : Subgroup X) := by
-    rw [hker, ← Subgroup.inf_subgroupOf_left]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-  rw [autIn_eq_range hU, ← hcardker,
-    ← Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
-  exact (Subgroup.card_eq_card_quotient_mul_card_subgroup _).symm
-
-omit [Finite X] in
 theorem isElemAbelian_autIn {U K : Subgroup X} (hU : CFSG.Assembly.IsElemAbelian 3 U) :
     CFSG.Assembly.IsElemAbelian 3 (autIn U K) := by
   refine ⟨⟨⟨fun σ τ => ?_⟩⟩, fun σ hσ => ?_⟩
@@ -512,7 +483,7 @@ theorem inf_centralizer_ne_bot_of_not_three_dvd (hSz : KFacts.KPSz)
     Bb ⊓ Subgroup.centralizer (K : Set X) ≠ ⊥ := by
   intro hbot
   have hcard : Nat.card (autIn Bb K) = 9 := by
-    have := card_autIn_mul_card_inf hBN
+    have := Sec21.Item2119End3Proof.card_autIn_mul_card_inf hBN
     rwa [hbot, Subgroup.card_bot, mul_one, hBcard] at this
   have hcat : CFSG.Assembly.InCatalog (K ⧸ Subgroup.center K) :=
     hKX K (Subgroup.center K) hK.1.2.1
@@ -549,29 +520,6 @@ theorem mem_component_of_three_dvd {Ab Bb K₁ K : Subgroup X} {cb : X}
     Subgroup.eq_of_le_of_card_ge hle (by rw [Nat.card_zpowers, Nat.card_zpowers, hu3, hcb3])
   have hcbu : cb ∈ Subgroup.zpowers u := heq ▸ Subgroup.mem_zpowers cb
   exact (Subgroup.zpowers_le.mpr huK) hcbu
-
-theorem mem_normalizer_centralizer {K : Subgroup X} {w : X}
-    (hw : w ∈ Subgroup.normalizer (K : Set X)) :
-    w ∈ Subgroup.normalizer (Subgroup.centralizer (K : Set X) : Set X) := by
-  refine Subgroup.mem_normalizer_fintype fun c hc => ?_
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hc ⊢
-  intro k hk
-  have hk' : w⁻¹ * k * w⁻¹⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hw) k).mp hk
-  have := hc _ hk'
-  calc k * (w * c * w⁻¹) = w * (w⁻¹ * k * w⁻¹⁻¹ * c) * w⁻¹ := by group
-    _ = w * (c * (w⁻¹ * k * w⁻¹⁻¹)) * w⁻¹ := by rw [this]
-    _ = w * c * w⁻¹ * k := by group
-
-omit [Finite X] in
-theorem commutator_subgroupOf {A B W : Subgroup X} (hA : A ≤ W) (hB : B ≤ W) :
-    ⁅A.subgroupOf W, B.subgroupOf W⁆ = (⁅A, B⁆ : Subgroup X).subgroupOf W := by
-  apply Subgroup.map_injective W.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-    Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hA, inf_eq_left.mpr hB, inf_eq_left.mpr]
-  rw [Subgroup.commutator_le]
-  intro g hg h hh
-  rw [commutatorElement_def]
-  exact W.mul_mem (W.mul_mem (W.mul_mem (hA hg) (hB hh)) (W.inv_mem (hA hg))) (W.inv_mem (hB hh))
 
 theorem subgroupOf_theta_le {W : Subgroup X} {b : X} (hbW : b ∈ W) :
     (inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({b} : Set X))).subgroupOf W ≤
@@ -610,26 +558,6 @@ theorem subgroupOf_theta_le {W : Subgroup X} {b : X} (hbW : b ∈ W) :
   refine ⟨_, hy', ?_⟩
   simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv] at hyx ⊢
   rw [hyx]
-
-theorem thetaAlpha_ne_bot_of_le' {M : Type*} [Group M] [Finite M] {B N Y : Subgroup M}
-    (hBN : B ≤ N) (hNY : N ≤ Y) (hN : (N.subgroupOf Y).Normal)
-    (h : thetaAlpha 3 (B.subgroupOf N) ≠ ⊥) : thetaAlpha 3 (B.subgroupOf Y) ≠ ⊥ := by
-  refine Sec13.thetaAlpha_ne_bot_of_subgroupOf hN (fun x hx => Subgroup.mem_subgroupOf.mpr
-    (hBN (Subgroup.mem_subgroupOf.mp hx))) ?_
-  let e : (N.subgroupOf Y) ≃* N := Subgroup.subgroupOfEquivOfLe hNY
-  have he : ((B.subgroupOf Y).subgroupOf (N.subgroupOf Y)).map e.toMonoidHom =
-      B.subgroupOf N := by
-    ext y
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      exact Subgroup.mem_subgroupOf.mpr (Subgroup.mem_subgroupOf.mp
-        (Subgroup.mem_subgroupOf.mp hz))
-    · intro hy
-      refine ⟨e.symm y, Subgroup.mem_subgroupOf.mpr (Subgroup.mem_subgroupOf.mpr ?_), by simp⟩
-      exact Subgroup.mem_subgroupOf.mp hy
-  intro hbot
-  apply h
-  rw [← he, ← thetaAlpha_map_equiv Nat.prime_three, hbot, Subgroup.map_bot]
 
 end Automizer
 
@@ -756,11 +684,11 @@ theorem thetaAlpha_autIn_ne_bot_of_fixComm
         T ≤ Subgroup.centralizer (K : Set X) := by
     intro K hK hne b hb hb1
     obtain ⟨h1, h2, -⟩ := Coprime.nonfaithful_plane_local_core_product_centralizes_component
-      Nat.prime_three hBbE hBcard' hb hb1 hK (commutator_le_normalizer_of_components hBN hK) hne
+      Nat.prime_three hBbE hBcard' hb hb1 hK (PartOne.S8.commutator_normalizes_component hBN hK) hne
     exact ⟨Subgroup.commutator_eq_bot_iff_le_centralizer.mp h1,
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp h2⟩
   have hVW : ∀ b : X, ⁅R b, Bb⁆ ≤ W := fun b x hx =>
-    hmemW x fun K hK => commutator_le_normalizer_of_components hBN hK hx
+    hmemW x fun K hK => PartOne.S8.commutator_normalizes_component hBN hK hx
   have hTW : T ≤ W := by
     intro x hx
     apply hmemW x
@@ -781,14 +709,14 @@ theorem thetaAlpha_autIn_ne_bot_of_fixComm
     refine Subgroup.mem_normalizer_fintype fun k hk => ?_
     rw [SetLike.mem_coe, hmemK₀] at hk ⊢
     intro K hK
-    exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer (hWN K hK.1 hw)) k).mp
+    exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of (hWN K hK.1 hw)) k).mp
       (hk K hK)
   have hWC₀ : W ≤ Subgroup.normalizer (C₀X : Set X) := by
     intro w hw
     refine Subgroup.mem_normalizer_fintype fun k hk => ?_
     obtain ⟨hkW, hkC, hkK₀⟩ := hk
     refine ⟨hWn.conj_mem k hkW w, ?_, ?_⟩
-    · exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer (hWN K₁ hK₁ hw)) k).mp
+    · exact (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of (hWN K₁ hK₁ hw)) k).mp
         hkC
     · exact (Subgroup.mem_normalizer_iff.mp (hWK₀ hw) k).mp hkK₀
   have hC₀𝒮 : ∀ K ∈ insert K₁ 𝒵, C₀X ≤ Subgroup.centralizer (K : Set X) := by
@@ -890,7 +818,7 @@ theorem thetaAlpha_autIn_ne_bot_of_fixComm
     · rintro ⟨b', hb', rfl⟩
       exact mem_autIn_iff.mpr ⟨b', hWK₁ b'.2, hBA (Subgroup.mem_subgroupOf.mp hb'), rfl⟩
   have hnormal : ((autIn W K₁).subgroupOf (autIn ⊤ K₁)).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer (autIn_mono le_top)]
+    rw [Subgroup.normal_subgroupOf_iff_le_normalizer (Sec13.autIn_mono le_top)]
     intro σ hσ
     obtain ⟨n, hnN, -, rfl⟩ := mem_autIn_iff.mp hσ
     refine Subgroup.mem_normalizer_fintype fun τ hτ => ?_
@@ -899,7 +827,7 @@ theorem thetaAlpha_autIn_ne_bot_of_fixComm
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hnN hwN) (Subgroup.inv_mem _ hnN)
     · rw [← map_inv, ← map_mul, ← map_mul]
       rfl
-  refine thetaAlpha_ne_bot_of_le' (autIn_mono hAW) (autIn_mono le_top) hnormal ?_
+  refine Sec13.thetaAlpha_ne_bot_of_le (Sec13.autIn_mono hAW) (Sec13.autIn_mono le_top) hnormal ?_
   change thetaAlpha 3 B₃ ≠ ⊥
   by_cases hTK : T ≤ Subgroup.centralizer (K₁ : Set X)
   ·
@@ -934,7 +862,7 @@ theorem thetaAlpha_autIn_ne_bot_of_fixComm
         Nat.prime_three Bb (R b) hBbp (hR3 b) (hRBb b hb)
     have hcomm' : ⁅(⁅R b, Bb⁆ : Subgroup X).subgroupOf W, Bb.subgroupOf W⁆ =
         (⁅R b, Bb⁆ : Subgroup X).subgroupOf W := by
-      rw [commutator_subgroupOf (hVW b) hBW, hidem]
+      rw [subgroupOf_commutator_eq (hVW b) hBW, hidem]
     have hJle : ((⁅R b, Bb⁆ : Subgroup X).subgroupOf W).map φ ≤ thetaJ 3 B₃ := by
       calc ((⁅R b, Bb⁆ : Subgroup X).subgroupOf W).map φ =
             ⁅((⁅R b, Bb⁆ : Subgroup X).subgroupOf W).map φ, (Bb.subgroupOf W).map φ⁆ := by
@@ -974,28 +902,6 @@ end Transfer
 section Lift
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem thetaAlpha_subgroupOf_map_ne_bot_iff' {M M' : Type*} [Group M] [Group M'] [Finite M]
-    (Ψ : M ≃* M') (X Y : Subgroup M) :
-    thetaAlpha 3 ((X.map Ψ.toMonoidHom).subgroupOf (Y.map Ψ.toMonoidHom)) ≠ ⊥ ↔
-      thetaAlpha 3 (X.subgroupOf Y) ≠ ⊥ := by
-  have : Finite M' := Finite.of_equiv M Ψ.toEquiv
-  let e := Y.equivMapOfInjective Ψ.toMonoidHom Ψ.injective
-  have he : (X.subgroupOf Y).map e.toMonoidHom =
-      (X.map Ψ.toMonoidHom).subgroupOf (Y.map Ψ.toMonoidHom) := by
-    ext z
-    rw [Subgroup.mem_subgroupOf]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact ⟨y, Subgroup.mem_subgroupOf.mp hy, rfl⟩
-    · intro hz
-      obtain ⟨y, rfl⟩ := e.surjective z
-      refine ⟨y, Subgroup.mem_subgroupOf.mpr ?_, rfl⟩
-      obtain ⟨x, hx, hxy⟩ := hz
-      have : x = y := Ψ.injective hxy
-      exact this ▸ hx
-  rw [← he, ← thetaAlpha_map_equiv Nat.prime_three, Ne, Ne,
-    Subgroup.map_eq_bot_iff_of_injective _ e.injective]
 
 theorem mem_map_of_maximal {A : Subgroup G}
     (hmax : Maximal (fun B : Subgroup G => CFSG.Assembly.IsElemAbelian 3 B) A)
@@ -1115,7 +1021,7 @@ theorem congr_thetaQuotMulAut_eq {L : Subgroup G}
   induction y using QuotientGroup.induction_on with
   | H l =>
     rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
-      thetaQuotMulAut_mk, hη, normalizerMonoidHom_apply_coe, normalizerMonoidHom_apply_coe, hη,
+      thetaQuotMulAut_mk, hη, StandardType.GGRootNorm.coe_normalizerMonoidHom, StandardType.GGRootNorm.coe_normalizerMonoidHom, hη,
       map_mul, map_mul, map_inv]
 
 theorem map_autThetaQuot_eq_autIn {L : Subgroup G} (hL : L ∈ thetaComponents 3 G)
@@ -1256,7 +1162,7 @@ theorem rank3II_4_22_of_fixComm (h45 : Item4_5)
     ext y
     induction y using QuotientGroup.induction_on with
     | H l =>
-      rw [ha x l (L.normalizerMonoidHom ⟨x, hxN⟩ l) (normalizerMonoidHom_apply_coe hxN l),
+      rw [ha x l (L.normalizerMonoidHom ⟨x, hxN⟩ l) (StandardType.GGRootNorm.coe_normalizerMonoidHom hxN l),
         thetaQuotMulAut_mk]
   have hAut : autThetaQuot A L = a.range := by
     ext σ
@@ -1324,7 +1230,7 @@ theorem rank3II_4_22_of_fixComm (h45 : Item4_5)
     hBcard9 hBZX hABZX (fun u hu huC => mem_map_of_maximal hmax _
       three_not_dvd_card_aschbacherSolvableCore hu huC) hAK
     (isComponent_map_of_mem_thetaComponents Nat.prime_three hL) hfaith hQ
-  rw [← thetaAlpha_subgroupOf_map_ne_bot_iff' (MulAut.congr η), map_autThetaQuot_eq_autIn hL η hη,
+  rw [← Sec13.thetaAlpha_subgroupOf_map_ne_bot_iff (MulAut.congr η), map_autThetaQuot_eq_autIn hL η hη,
     map_autThetaQuot_eq_autIn hL η hη, Subgroup.map_top_of_surjective _
       (QuotientGroup.mk'_surjective _)]
   exact hX

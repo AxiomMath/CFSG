@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD46Cl
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -111,19 +115,19 @@ theorem not_conj_k_tk {g : X} (hgC : g ∈ centralizer ({t} : Set X)) :
       (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr (k_comm_t S).symm)) hv
     have hv' : v = v * S.k ^ e * S.k ^ e := by
       rw [mul_assoc, ← pow_add, ← two_mul, pow_mul, k_sq S, one_pow, mul_one]
-    rcases eq_one_or_eq_of_mem_zpowers (t_sq' (A := A)) hve with h' | h' <;> rw [h'] at hv' <;>
+    rcases mem_zpowers_of_sq (L2K.t_sq (A := A)) hve with h' | h' <;> rw [h'] at hv' <;>
       rcases pow_lt_two_eq (g := S.k) he with h | h <;> rw [h] at hv'
     · left; rw [hv', one_mul]
     · right; right; left; rw [hv', one_mul]
     · right; left; rw [hv', mul_one]
     · right; right; right; exact hv'
-  have hkt : t * S.k ≠ S.k := fun h => t_ne_one' (A := A) (by
+  have hkt : t * S.k ≠ S.k := fun h => L2K.t_ne_one (A := A) (by
     calc t = t * S.k * S.k⁻¹ := by group
       _ = 1 := by rw [h, mul_inv_cancel])
   have hMk : ∀ h ∈ M, h * S.k * h⁻¹ = S.k ∨ h * S.k * h⁻¹ = t * S.k := by
     intro h hh
     obtain ⟨hhH, hhN⟩ := mem_inf.mp hh
-    have hv : h * S.k * h⁻¹ ∈ V := (mem_normalizer_iff.mp hhN _).mp (mem_sup_right (mem_zpowers _))
+    have hv : h * S.k * h⁻¹ ∈ V := (mem_normalizer_iff.mp hhN _).mp (Subgroup.mem_sup_right (mem_zpowers _))
     rcases hVmem _ hv with h1 | h1 | h1 | h1
     · exfalso
       apply (k_ne_t S)
@@ -144,7 +148,7 @@ theorem not_conj_k_tk {g : X} (hgC : g ∈ centralizer ({t} : Set X)) :
   have hNV : ∀ {h : X}, h ∈ H → (h * S.k * h⁻¹ = S.k ∨ h * S.k * h⁻¹ = t * S.k) →
       h ∈ normalizer (V : Set X) := by
     intro h hh hk
-    refine mem_normalizer_of_conj_mem fun v hv => ?_
+    refine mem_normalizer_of_forall fun v hv => ?_
     have hle : V.map (MulAut.conj h).toMonoidHom ≤ V := by
       rw [hV, Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -152,8 +156,8 @@ theorem not_conj_k_tk {g : X} (hgC : g ∈ centralizer ({t} : Set X)) :
       refine sup_le le_sup_left ?_
       rw [zpowers_le]
       rcases hk with h1 | h1 <;> rw [h1]
-      · exact mem_sup_right (mem_zpowers _)
-      · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+      · exact Subgroup.mem_sup_right (mem_zpowers _)
+      · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
     exact hle ⟨v, hv, rfl⟩
   have hCkM : Ck ≤ M := fun h hh => by
     obtain ⟨hhH, hhk⟩ := mem_inf.mp hh
@@ -198,7 +202,7 @@ theorem not_conj_k_tk {g : X} (hgC : g ∈ centralizer ({t} : Set X)) :
       intro h0
       rw [h0, zero_mul] at h1
       exact Nat.card_pos.ne' h1.symm
-    rw [← h1, Nat.factorization_mul hpos1 Nat.card_pos.ne', Finsupp.add_apply,
+    rw [← h1, Nat.factorization_mul hpos1 Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hodd, zero_add]
   obtain ⟨P⟩ : Nonempty (Sylow 2 M) := inferInstance
   set Pm : Subgroup X := (P : Subgroup M).map M.subtype with hPm
@@ -230,8 +234,8 @@ theorem not_conj_k_tk {g : X} (hgC : g ∈ centralizer ({t} : Set X)) :
   have hk'T : k' ∈ A.T := by
     set V' : Subgroup X := zpowers k' ⊔ zpowers t with hV'
     have hV'p : IsPGroup 2 V' := by
-      refine IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_sq hk'2)
-        (isPGroup_zpowers_of_sq (t_sq' (A := A))) ?_
+      refine IsPGroup.to_sup_of_normal_right' (GroupTheory.isPGroup_zpowers_of_sq_eq_one hk'2)
+        (GroupTheory.isPGroup_zpowers_of_sq_eq_one (L2K.t_sq (A := A))) ?_
       rw [zpowers_le]
       exact centralizer_le_normalizer _ (by
         rw [mem_centralizer_iff]
@@ -240,7 +244,7 @@ theorem not_conj_k_tk {g : X} (hgC : g ∈ centralizer ({t} : Set X)) :
         exact (Commute.zpow_left hk't.symm n).eq)
     have hTN : A.T ≤ normalizer (V' : Set X) := by
       intro h hh
-      refine mem_normalizer_of_conj_mem fun v hv => ?_
+      refine mem_normalizer_of_forall fun v hv => ?_
       have hle : V'.map (MulAut.conj h).toMonoidHom ≤ V' := by
         rw [hV', Subgroup.map_sup, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -248,15 +252,15 @@ theorem not_conj_k_tk {g : X} (hgC : g ∈ centralizer ({t} : Set X)) :
         refine sup_le ?_ le_sup_right
         rw [zpowers_le]
         rcases hTk' h hh with h1 | h1 <;> rw [h1]
-        · exact mem_sup_left (mem_zpowers _)
-        · exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (mem_zpowers _))
+        · exact Subgroup.mem_sup_left (mem_zpowers _)
+        · exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (mem_zpowers _))
       exact hle ⟨v, hv, rfl⟩
     have hp := IsPGroup.to_sup_of_normal_right' A.isPGroup_T hV'p hTN
     have hle : A.T ⊔ V' ≤ H := sup_le A.T_le_centralizer (sup_le (zpowers_le.mpr hk'C)
       (zpowers_le.mpr (t_mem_C)))
     have heq := eq_T_of_le hp le_sup_left hle
     rw [← heq]
-    exact mem_sup_right (mem_sup_left (mem_zpowers _))
+    exact Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _))
   have hcls : cls t k' = cls t S.k := cls_eq_of_mem ⟨c⁻¹, inv_mem hcH, by rw [hk', inv_inv]⟩
   obtain ⟨h, hh, hhk⟩ : ∃ h ∈ A.T, h * k' * h⁻¹ = t * k' := by
     by_contra hne

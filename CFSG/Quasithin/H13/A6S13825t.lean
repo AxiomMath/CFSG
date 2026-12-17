@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S13825m
 public import CFSG.Quasithin.EmptyFaithful.SzN2Lin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,19 +12,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
   CFSG.Quasithin.SBd8.Flag CFSG.QuasithinUnique
 
 variable {Y : Type} [Group Y] {n : ℕ}
-
-theorem exists_pow_mul_eq {K : Subgroup Y} {k t : Y} (hk : k ∈ K)
-    (ht : t ∈ Subgroup.normalizer (K : Set Y)) (N : ℕ) :
-    ∃ k' ∈ K, (k * t) ^ N = k' * t ^ N := by
-  induction N with
-  | zero => exact ⟨1, K.one_mem, by simp⟩
-  | succ N ih =>
-    obtain ⟨k', hk', h⟩ := ih
-    have htN : t ^ N ∈ Subgroup.normalizer (K : Set Y) := Subgroup.pow_mem _ ht N
-    refine ⟨k' * (t ^ N * k * (t ^ N)⁻¹), K.mul_mem hk'
-      ((Subgroup.mem_normalizer_iff.mp htN k).mp hk), ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
 
 theorem inf_centralizer_eq_bot [Finite Y] {H K T : Subgroup Y}
     (hKn : H ≤ Subgroup.normalizer (K : Set Y)) (hHKT : H ≤ K ⊔ T) (hTH : T ≤ H)
@@ -51,7 +39,7 @@ theorem inf_centralizer_eq_bot [Finite Y] {H K T : Subgroup Y}
       (CFSG.Quasithin.F1.mem_sup_iff_exists_mul_of_normalizes (hTH.trans hKn)).mp (hHKT hcH)
     obtain ⟨m, hm⟩ := hT ⟨t, ht⟩
     have htm : t ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
-    obtain ⟨k', hk', hpow⟩ := exists_pow_mul_eq hk (hKn (hTH ht)) (2 ^ m)
+    obtain ⟨k', hk', hpow⟩ := exists_pow_eq_mul hk (hKn (hTH ht)) (2 ^ m)
     rw [htm, mul_one, ← hc] at hpow
     have hC' : (c : Y) ^ 2 ^ m ∈ Subgroup.centralizer (K : Set Y) :=
       Subgroup.pow_mem _ hcC _

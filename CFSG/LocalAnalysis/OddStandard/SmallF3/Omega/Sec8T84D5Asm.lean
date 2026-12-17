@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84D5Mod
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84D5Model
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Struct
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -29,12 +30,6 @@ private theorem isPGroup2_inf_oddCoreIn_eq_bot {G : Type} [Group G] [Finite G] {
   have hcop : Nat.Coprime (orderOf x) (2 ^ m) :=
     (Nat.Coprime.pow_left m (Nat.coprime_two_left.mpr hodd)).symm
   exact orderOf_eq_one_iff.mp (hcop.eq_one_of_dvd hm)
-
-private theorem mem_normalizer_zpowers_of_commute {G : Type} [Group G] {a x : G}
-    (h : x * a = a * x) : x ∈ Subgroup.normalizer (Subgroup.zpowers a : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-  change Subgroup.zpowers (MulAut.conj x a) = Subgroup.zpowers a
-  rw [show MulAut.conj x a = a from by rw [MulAut.conj_apply, h]; group]
 
 theorem sec8t84d5_pt (F : Sec8T84Base) {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
     {z g : G} {B E : Subgroup G} (hE : Sec8E G t L S z g B E) :
@@ -162,10 +157,10 @@ theorem sec8t84d5_split_one (hMS : Sec8T84ModelSylow) {G : Type} [Group G] [Fini
     apply IsPGroup.of_card_dvd_pow (n := 1)
     simpa [Nat.card_zpowers] using hordvd
   have hPt_norm_zp : Pt ≤ Subgroup.normalizer (Subgroup.zpowers t : Set G) :=
-    fun p hp => mem_normalizer_zpowers_of_commute (hPtc p hp).symm
+    fun p hp => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hPtc p hp).symm
   have hR2 : IsPGroup 2 (Pt ⊔ Subgroup.zpowers t : Subgroup G) :=
     hPt2.to_sup_of_normal_right' hzp2 hPt_norm_zp
-  obtain ⟨T, hT, hRT⟩ := exists_isSylow2Of_ge hR2 hR_le_X
+  obtain ⟨T, hT, hRT⟩ := sec68_exists_sylow_ge hR2 hR_le_X
   have htT : t ∈ T := hRT (Subgroup.mem_sup_right (Subgroup.mem_zpowers t))
   have hPtT : Pt ≤ T := le_sup_left.trans hRT
   obtain ⟨_hSylH, _hcardT, _hTsup, hS1, _hS2, _hTinf, _hcomm, _hinf12, _hsw1, _hsw2,

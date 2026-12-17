@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.G2
 public import CFSG.Quasithin.Vol2.Ch11SecAViLevi
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts3
 public import CFSG.Quasithin.Vol2.Ch11SecDK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -65,13 +68,13 @@ theorem not_oTwoTwoPrime_le_pCoreOf [Finite G] {K : Subgroup G} (hK : Case11_1_2
       (Subgroup.subgroupOfEquivOfLe (oTwoTwoPrime_le K)).symm
   have hN2 : IsPGroup 2 N := (isPGroup_zpowers_negOneSL _).comap_of_ker_isPGroup φ hker2
   have hNle : N ≤ CFSG.pCore 2 ↥K :=
-    (CFSG.LieType.BorelTits.le_pCore 2 hNn hN2).trans_eq (SecA.open_pCore_eq 2 ↥K)
+    (CFSG.LieType.BorelTits.le_pCore 2 hNn hN2).trans_eq (Open.pCore_eq_pCore 2 ↥K)
   obtain ⟨k, hk⟩ := hφ (negOneSL (ZMod p))
   have hkN : k ∈ N := by
     rw [hN, Subgroup.mem_comap, hk]
     exact Subgroup.mem_zpowers _
   have hkQ := hNle hkN
-  rw [← pCoreOf_subgroupOf, Subgroup.mem_subgroupOf] at hkQ
+  rw [← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at hkQ
   have hk1 : φ k = 1 := by
     rw [← MonoidHom.mem_ker, hker, Subgroup.mem_subgroupOf]
     exact pCoreOf_le_oTwoTwoPrime K hkQ
@@ -90,32 +93,16 @@ theorem conjV_conj' (V : Subgroup G) {x y : G} (hx : x ∈ Subgroup.normalizer (
         hx) hy) := by
   rw [← SecA.conjV_inv, ← SecA.conjV_mul, ← SecA.conjV_mul]
 
-theorem mem_centralizer_of_conjV_eq_one {V : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (V : Set G)) (h1 : SecA.conjV V x hx = 1) :
-    x ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have h2 : x * v * x⁻¹ = v := by
-    have := congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : G)) h1
-    simpa [SecA.conjV_apply_coe] using this
-  calc v * x = x * v * x⁻¹ * x := by rw [h2]
-    _ = x * v := by group
-
 theorem isPGroup_of_autOn {S V : Subgroup G} (hSN : S ≤ Subgroup.normalizer (V : Set G))
     (h1 : IsPGroup 2 ↥(autOn S V)) (h2 : IsPGroup 2 ↥(S ⊓ Subgroup.centralizer (V : Set G))) :
-    IsPGroup 2 ↥S := isPGroup_two_of_forall fun x hx => by
+    IsPGroup 2 ↥S := RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun x hx => by
   obtain ⟨k, hk⟩ := h1 ⟨_, SecA.conjV_mem_autOn hx (hSN hx)⟩
   have hk' : SecA.conjV V (x ^ 2 ^ k) (Subgroup.pow_mem _ (hSN hx) _) = 1 := by
     rw [← conjV_pow]
     simpa using congrArg Subtype.val hk
-  obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one_of_mem h2
-    ⟨S.pow_mem hx _, mem_centralizer_of_conjV_eq_one _ hk'⟩
+  obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one h2
+    ⟨S.pow_mem hx _, SecF.O3CX.mem_centralizer_of_conjV_eq_one _ hk'⟩
   exact ⟨k + j, by rw [pow_add, pow_mul, hj]⟩
-
-theorem autOn_le_normalizer_autOn {S X V : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (S : Set G)) :
-    autOn X V ≤ Subgroup.normalizer (autOn S V : Set (MulAut ↥V)) :=
-  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hX
 
 theorem isSolvable_autOn {S V : Subgroup G} (hSN : S ≤ Subgroup.normalizer (V : Set G))
     (hS : Group.IsSolvable ↥S) : Group.IsSolvable ↥(autOn S V) := by
@@ -150,7 +137,7 @@ theorem isPGroup_of_solvPoint (hFact : FactSolvPointG2) (h1102 : Stmt11_0_2)
   have hS'N : autOn L (fsuV T I) ⊓ SecA.stabW (V₁.subgroupOf (fsuV T I)) ≤
       Subgroup.normalizer (autOn S (fsuV T I) : Set (MulAut ↥(fsuV T I))) := by
     rw [← SecA.autOn_inf_normalizer hV₁V]
-    exact autOn_le_normalizer_autOn hN
+    exact L1296.autOn_le_normalizer hN
   have hS'triv : ∀ s ∈ autOn S (fsuV T I), ∀ u ∈ V₁.subgroupOf (fsuV T I),
       s u * u⁻¹ ∈ (Subgroup.centralizer (L : Set G)).subgroupOf (fsuV T I) := by
     intro s hs u hu
@@ -197,7 +184,7 @@ theorem not_oTwoTwoPrime_le_M (hFact : FactSolvPointG2) (hMult : SL2pMultFact)
   have hPK : P ≤ K := oTwoTwoPrime_le K
   have hS2 : IsPGroup 2 ↥(L ⊓ P) := isPGroup_of_solvPoint hFact h1102 h hreal hV₁ inf_le_left
     (inf_le_right.trans (hPK.trans hKC))
-    (fun x hx => mem_normalizer_inf (Subgroup.le_normalizer hx.1) (hNP (hNK hx.2)))
+    (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx.1) (hNP (hNK hx.2)))
     (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective
       (inf_le_right : L ⊓ P ≤ P)))
   have hSQ : L ⊓ P ≤ Q := le_pCoreOf_of_le_oTwoTwoPrime hS2 inf_le_right

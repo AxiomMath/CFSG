@@ -4,6 +4,11 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Statements2
 public import CFSG.Quasithin.Background.A1bBasic
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremE
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,48 +20,6 @@ section GroupTheory
 
 variable {G : Type*} [Group G]
 
-private theorem mem_normalizer_inf_of_mem {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  rw [hA x, hB x]
-
-private theorem mem_normalizer_sup_of_mem {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-private theorem commutator_le_of_le_normalizer_right {A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) : ⁅A, B⁆ ≤ B := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact B.mul_mem ((Subgroup.mem_normalizer_iff.mp (h ha) b).mp hb) (B.inv_mem hb)
-
-private theorem commutator_le_of_le_normalizer_left {A B : Subgroup G}
-    (h : B ≤ Subgroup.normalizer (A : Set G)) : ⁅A, B⁆ ≤ A := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have hb' : b * a⁻¹ * b⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (h hb) a⁻¹).mp (A.inv_mem ha)
-  have e : a * b * a⁻¹ * b⁻¹ = a * (b * a⁻¹ * b⁻¹) := by group
-  rw [commutatorElement_def, e]
-  exact A.mul_mem ha hb'
-
-private theorem oTwoUpper_sup_eq_of_isPGroup {R Y : Subgroup G} (hR : IsPGroup 2 R)
-    (hRY : R ≤ Subgroup.normalizer (Y : Set G)) (hY : Y = oTwoUpper Y) :
-    oTwoUpper (Y ⊔ R) = Y := by
-  refine (eq_oTwoUpper_of_pow_mem le_sup_left (fun x hx => ?_) hY).symm
-  have hx' : x ∈ ((Y ⊔ R : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left Y R hRY] at hx'
-  obtain ⟨y, hy, t, ht, rfl⟩ := Set.mem_mul.mp hx'
-  obtain ⟨j, hj⟩ := hR ⟨t, ht⟩
-  have hj' : t ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  obtain ⟨y', hy', hpow⟩ := A4.exists_pow_mul_eq hy (hRY ht) (2 ^ j)
-  exact ⟨j, by rw [hpow, hj', mul_one]; exact hy'⟩
-
 private theorem le_normalizer_of_eq_oTwoUpper {M X X₁ Q : Subgroup G} (hXM : X ≤ M)
     (hMX : M ≤ Subgroup.normalizer (X : Set G)) (hX₁X : X₁ ≤ X)
     (hXX₁ : X ≤ Subgroup.normalizer (X₁ : Set G)) (hX₁ : X₁ = oTwoUpper X₁) (hQM : Q ≤ M)
@@ -64,7 +27,7 @@ private theorem le_normalizer_of_eq_oTwoUpper {M X X₁ Q : Subgroup G} (hXM : X
     Q ≤ Subgroup.normalizer (X₁ : Set G) := by
   have hR : IsPGroup 2 ↥(X ⊓ Q) := hQ.to_le inf_le_right
   have hW : oTwoUpper (X₁ ⊔ X ⊓ Q) = X₁ :=
-    oTwoUpper_sup_eq_of_isPGroup hR (inf_le_left.trans hXX₁) hX₁
+    oTwoUpper_sup_eq_of_isPGroup' hR (inf_le_left.trans hXX₁) hX₁
   have key : ∀ g ∈ Q, ∀ x ∈ X₁, g * x * g⁻¹ ∈ X₁ := by
     intro g hg x hx
     have hx' : x ∈ oTwoUpper X₁ := by rw [← hX₁]; exact hx
@@ -109,37 +72,13 @@ private theorem commutator_le_pCoreOf_of_le {V L Q : Subgroup G}
     ⁅V, L⁆ ≤ pCoreOf 2 L := by
   have h1 : ⁅V, L⁆ ≤ L ⊓ Q :=
     le_inf (commutator_le_of_le_normalizer_right hVL)
-      ((commutator_le_of_le_normalizer_left hLV).trans hVQ)
+      ((comm_le_of_le_normalizer hLV).trans hVQ)
   refine h1.trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
     (hQ.to_le inf_le_right))
   intro l hl
   exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hl) (hLQ hl)
 
-private theorem isElemAbelian_sup_of_commute {p : ℕ} {P C : Subgroup G} (hP : IsElemAbelian p P)
-    (hC : IsElemAbelian p C) (hPC : ∀ x ∈ P, ∀ y ∈ C, x * y = y * x) :
-    IsElemAbelian p (P ⊔ C) := CFSG.Open.IsElemAbelian.sup_of_commute hP hC hPC
-
-private theorem isPGroup_of_isElemAbelian {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
-private theorem isElemAbelian_of_card_eq_three {C : Subgroup G} (hC : Nat.card C = 3) :
-    IsElemAbelian 3 C := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : IsCyclic C := isCyclic_of_prime_card hC
-  refine ⟨inferInstance, fun x hx => ?_⟩
-  have h := pow_card_eq_one' (G := C) (x := ⟨x, hx⟩)
-  rw [hC] at h
-  exact congrArg Subtype.val h
-
 variable [Finite G]
-
-private theorem pCoreOf_le_pCoreOf_of_le_normalizer {L X : Subgroup G} (hLX : L ≤ X)
-    (hXL : X ≤ Subgroup.normalizer (L : Set G)) : pCoreOf 2 L ≤ pCoreOf 2 X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLX)
-    (hXL.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
-    (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
 
 theorem mul_comm_of_le_centralizer {S V : Subgroup G} (hVS : V ≤ S)
     (hVc : S ≤ Subgroup.centralizer (V : Set G)) (hcard : Nat.card S = 2 * Nat.card V) {a b : G}
@@ -287,10 +226,6 @@ private theorem e9Perm_le : e9Perm ≤ alternatingGroup (Fin 6) := fun _ ha =>
 private theorem d8Perm_le : d8Perm ≤ alternatingGroup (Fin 6) := fun _ ha =>
   Perm.mem_alternatingGroup.mpr (d8_sign _ ha)
 
-theorem card_eq : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
 theorem isSimpleGroup : IsSimpleGroup (alternatingGroup (Fin 6)) :=
   alternatingGroup.isSimpleGroup (by simp)
 
@@ -313,7 +248,7 @@ theorem exists_mul_ne_of_card_eq_eight' (S : Subgroup (alternatingGroup (Fin 6))
     change ¬ 2 ∣ U.relIndex ⊤
     rw [Subgroup.relIndex_top_right]
     have h := Subgroup.index_mul_card U
-    rw [hU, card_eq] at h
+    rw [hU, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h
     omega
   have hD : Nat.card (d8Perm.subgroupOf (alternatingGroup (Fin 6))) = 8 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe d8Perm_le).toEquiv]
@@ -371,7 +306,7 @@ variable {G : Type*} [Group G]
 
 theorem card_eq_of_mulEquiv {K : Subgroup G} (ψ : K ≃* alternatingGroup (Fin 6)) :
     Nat.card K = 360 :=
-  (Nat.card_congr ψ.toEquiv).trans card_eq
+  (Nat.card_congr ψ.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
 
 theorem isSimpleGroup_of_mulEquiv {K : Subgroup G} (ψ : K ≃* alternatingGroup (Fin 6)) :
     IsSimpleGroup K :=
@@ -464,7 +399,7 @@ theorem card_eq (hL : IsSixTwoFactor T M Y L) : Nat.card L = 3 * Nat.card (pCore
 
 theorem commutator_le_vZ (hL : IsSixTwoFactor T M Y L) (hYM : Y ≤ M) :
     ⁅VZ T M, L⁆ ≤ VZ T M :=
-  commutator_le_of_le_normalizer_left
+  comm_le_of_le_normalizer
     ((hL.le.trans hYM).trans (le_normalizer_conjClosure (quasithinOmegaOneCenter T) M))
 
 end IsSixTwoFactor
@@ -544,8 +479,8 @@ theorem four_le_card (hyp : MultipleCentralizerHypothesis G T) (h12 : Stmt15412 
 
 theorem pCoreOf_le_pCoreOf (h12 : Stmt15412 G T) (hM : InM T M) (hY : IsYFamily T Y)
     (hYM : Y ≤ M) (hL : IsSixTwoFactor T M Y L) : pCoreOf 2 L ≤ pCoreOf 2 M :=
-  (pCoreOf_le_pCoreOf_of_le_normalizer hL.le hL.le_normalizer).trans
-    (pCoreOf_le_pCoreOf_of_le_normalizer hYM ((h12 M hM).2 Y hY hYM).1)
+  (F7.pCoreOf_mono_of_le_normalizer hL.le hL.le_normalizer).trans
+    (F7.pCoreOf_mono_of_le_normalizer hYM ((h12 M hM).2 Y hY hYM).1)
 
 end IsSixTwoFactor
 
@@ -562,21 +497,21 @@ private theorem exists_isElemAbelian_of_le_normalizer {L P : Subgroup G} {a : �
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hHL : L ⊔ P ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer hPN
   obtain ⟨R, hR, hPR⟩ := exists_isSylowIn_ge 3 (le_sup_right : P ≤ L ⊔ P)
-    (isPGroup_of_isElemAbelian hP)
+    (IsElemAbelian.isPGroup hP)
   have hLn : (L.subgroupOf (L ⊔ P)).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hHL
   have hC := hR.inf_normal (le_sup_left : L ≤ L ⊔ P) hLn
   have hCcard : Nat.card (R ⊓ L : Subgroup G) = 3 := by
-    rw [hC.card_eq, hL, Nat.factorization_mul (by norm_num) (by positivity), Finsupp.add_apply,
-      Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_pow, Finsupp.smul_apply,
+    rw [hC.card_eq, hL, Nat.factorization_mul (by norm_num) (by positivity), add_apply,
+      Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_pow, smul_apply,
       Nat.Prime.factorization Nat.prime_two]
     simp
   have hRC : R ≤ Subgroup.normalizer ((R ⊓ L : Subgroup G) : Set G) := fun r hr =>
     mem_normalizer_inf_of_mem (Subgroup.le_normalizer hr) (hHL (hR.le hr))
   have hPC : ∀ x ∈ P, ∀ y ∈ R ⊓ L, x * y = y * x := fun x hx y hy =>
     mul_comm_of_card_eq_three hCcard (hRC (hPR hx)) (hP.2 x hx) hy
-  have hE := isElemAbelian_sup_of_commute hP (isElemAbelian_of_card_eq_three hCcard) hPC
+  have hE := IsElemAbelian.sup_of_commute hP (isElemAbelian_of_card_eq_three hCcard) hPC
   refine ⟨P ⊔ R ⊓ L, sup_le le_sup_right (inf_le_right.trans le_sup_left), hE, ?_⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hE)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (IsElemAbelian.isPGroup hE)
   refine ⟨k, hk, ?_⟩
   have hlt : P < P ⊔ R ⊓ L := by
     refine lt_of_le_of_ne le_sup_left fun heq => ?_
@@ -611,7 +546,7 @@ private theorem false_of_charTwo (hyp : MultipleCentralizerHypothesis G T) (h12 
     have hXeq : s.X = s.L₁ ⊔ L₁' := le_antisymm hX (sup_le hf₁.le hf₁'.le)
     have hL₂X : s.L₂ ≤ Subgroup.normalizer (s.X : Set G) := fun g hg => by
       rw [hXeq]
-      exact mem_normalizer_sup_of_mem (hL₂ hg) (hL₂' hg)
+      exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hL₂ hg) (hL₂' hg)
     have hNX := ((h12 s.M₁ s.inM₁).2 s.X s.famX s.le_X).2.1
     exact (h19 s).2.2.2.1 (hL₂X.trans hNX.ge)
   ·
@@ -660,3 +595,27 @@ theorem stmt15423_of {G : Type} [Group G] [Finite G] {T : Subgroup G}
 end Lemma15423
 
 end CFSG.Quasithin.EmptyFaithfulMultiple
+
+end
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.L15421
+open CFSG.Quasithin
+variable {G : Type} [Group G] {T : Subgroup G} (s : Setting15419 G T)
+
+public theorem factor_L₂ : IsSixTwoFactor T s.M₂ s.Y s.L₂ := by
+  rcases s.choice₂ with h | h <;> rw [h]
+  · exact s.dataY.factor_left
+  · exact s.dataY.factor_right
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.L15421
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.L15421
+open CFSG.Quasithin
+variable {G : Type} [Group G] {T : Subgroup G} (s : Setting15419 G T)
+
+public theorem factor_L₁ : IsSixTwoFactor T s.M₁ s.X s.L₁ := by
+  rcases s.choice₁ with h | h <;> rw [h]
+  · exact s.dataX.factor_left
+  · exact s.dataX.factor_right
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.L15421

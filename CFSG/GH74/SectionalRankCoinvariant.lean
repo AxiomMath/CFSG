@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Frattini
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -29,7 +30,7 @@ theorem exists_finset_closure_sup_eq {G : Type*} [Group G] [Finite G] {H A : Sub
     have hH'A : H ⊔ closure {g} ≤ A :=
       sup_le hHA ((closure_le _).2 (Set.singleton_subset_iff.2 hgA))
     have hlt : H < H ⊔ closure {g} :=
-      lt_of_le_of_ne le_sup_left fun h => hgH (h ▸ mem_sup_right (subset_closure rfl))
+      lt_of_le_of_ne le_sup_left fun h => hgH (h ▸ Subgroup.mem_sup_right (subset_closure rfl))
     have h2 : 2 * Nat.card H ≤ Nat.card ↥(H ⊔ closure {g}) := by
       obtain ⟨c, hc⟩ := card_dvd_of_le hlt.le
       have hlt' := card_lt_of_lt hlt
@@ -117,7 +118,7 @@ theorem exists_finset_closure_eq_top_of_coinvariant {P : Type*} [Group P] [Finit
     rw [e]
     exact commutator_mem_commutator (mem_top _) (mem_top _)
   refine ⟨s ∪ R, (Finset.card_union_le _ _).trans (by omega), ?_⟩
-  apply CFSG.lemma_1_7_a (p := 2)
+  apply frattini_nongenerating_of_isPGroup (p := 2)
   rw [eq_top_iff, ← hsA]
   have hcl : closure (s : Set P) ⊔ closure (R : Set P) ≤ closure ((s ∪ R : Finset P) : Set P) := by
     rw [Finset.coe_union, closure_union]

@@ -67,3 +67,10 @@ open CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1F2 CFSG.KLie.CT
 end CFSG.KC.Co1B
 
 end
+
+namespace CertificateChecks.KernelCo1P
+open CFSG.KC.Co1B
+
+public theorem eqK_refl (A : Nat) : eqK A A = true := Nat.beq_refl _
+
+end CertificateChecks.KernelCo1P

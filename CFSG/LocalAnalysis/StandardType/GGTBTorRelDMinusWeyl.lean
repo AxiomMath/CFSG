@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBTorRelDMinusDefs
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthogonalBasic
 public import CFSG.RankThree.PartOne.S11d.OrthDicksonOmega
 public import CFSG.RankThree.PartTwo.Sec21.Hering2125Mat
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -22,40 +23,40 @@ theorem torusGL_mem_omega (x : Fin m → Kˣ) :
   rw [torusGL_apply]
   refine blockInl_mem_omegaMinus b c ?_
   choose y hy using fun i : Fin m =>
-    CFSG.RankThree.PartTwo.Sec21.Hering2125.exists_sq_eq (x i)
+    exists_sq_eq_unit (x i)
   have hy' : y * y = x := by
     funext i
     exact hy i
   set w := TauCeti.permutationGL (k := K) (Equiv.sumComm (Fin m) (Fin m)) with hw
-  have hmem : ⁅TauCeti.diagGL (pairedUnits y), w⁆ ∈ LargeEvenOmega (LargeEvenQPlus K m) :=
+  have hmem : ⁅Matrix.GeneralLinearGroup.diagonal (pairedUnits y), w⁆ ∈ LargeEvenOmega (LargeEvenQPlus K m) :=
     Subgroup.commutator_mem_commutator (diagGL_pairedUnits_mem_orthPlus y) sumComm_mem_orthPlus
-  have hconj : w * TauCeti.diagGL (pairedUnits y) * w⁻¹ =
-      (TauCeti.diagGL (pairedUnits y))⁻¹ := permutationGL_sumComm_conj y
+  have hconj : w * Matrix.GeneralLinearGroup.diagonal (pairedUnits y) * w⁻¹ =
+      (Matrix.GeneralLinearGroup.diagonal (pairedUnits y))⁻¹ := permutationGL_sumComm_conj y
   have hpair : pairedUnits y * pairedUnits y = pairedUnits x := by
     rw [← pairedHom_apply, ← pairedHom_apply, ← map_mul, hy', pairedHom_apply]
-  have hsquare : TauCeti.diagGL (pairedUnits y) * TauCeti.diagGL (pairedUnits y) =
-      TauCeti.diagGL (pairedUnits x) := by
+  have hsquare : Matrix.GeneralLinearGroup.diagonal (pairedUnits y) * Matrix.GeneralLinearGroup.diagonal (pairedUnits y) =
+      Matrix.GeneralLinearGroup.diagonal (pairedUnits x) := by
     rw [← map_mul, hpair]
-  have hcomm : ⁅TauCeti.diagGL (pairedUnits y), w⁆ = TauCeti.diagGL (pairedUnits x) := by
+  have hcomm : ⁅Matrix.GeneralLinearGroup.diagonal (pairedUnits y), w⁆ = Matrix.GeneralLinearGroup.diagonal (pairedUnits x) := by
     rw [commutatorElement_def]
-    calc TauCeti.diagGL (pairedUnits y) * w * (TauCeti.diagGL (pairedUnits y))⁻¹ * w⁻¹
-        = TauCeti.diagGL (pairedUnits y) *
-            (w * TauCeti.diagGL (pairedUnits y) * w⁻¹)⁻¹ := by group
-      _ = TauCeti.diagGL (pairedUnits y) * TauCeti.diagGL (pairedUnits y) := by
+    calc Matrix.GeneralLinearGroup.diagonal (pairedUnits y) * w * (Matrix.GeneralLinearGroup.diagonal (pairedUnits y))⁻¹ * w⁻¹
+        = Matrix.GeneralLinearGroup.diagonal (pairedUnits y) *
+            (w * Matrix.GeneralLinearGroup.diagonal (pairedUnits y) * w⁻¹)⁻¹ := by group
+      _ = Matrix.GeneralLinearGroup.diagonal (pairedUnits y) * Matrix.GeneralLinearGroup.diagonal (pairedUnits y) := by
             rw [hconj, inv_inv]
-      _ = TauCeti.diagGL (pairedUnits x) := hsquare
+      _ = Matrix.GeneralLinearGroup.diagonal (pairedUnits x) := hsquare
   rwa [hcomm] at hmem
 
 omit [Finite K] [CharP K 2] in
 theorem torusGL_injective : Function.Injective (torusGL K m) := by
   intro x y hxy
-  have h1 : TauCeti.diagGL (pairedUnits x) = TauCeti.diagGL (pairedUnits y) := by
+  have h1 : Matrix.GeneralLinearGroup.diagonal (pairedUnits x) = Matrix.GeneralLinearGroup.diagonal (pairedUnits y) := by
     apply Units.ext
     ext i j
     have h := congrArg (fun g : GL (LargeEvenMinusIdx m) K =>
       (g : Matrix (LargeEvenMinusIdx m) (LargeEvenMinusIdx m) K) (Sum.inl i) (Sum.inl j)) hxy
     simpa [torusGL_apply, coe_blockInl, Matrix.diagonal_apply] using h
-  have h2 : pairedUnits x = pairedUnits y := TauCeti.diagGL_injective h1
+  have h2 : pairedUnits x = pairedUnits y := Matrix.GeneralLinearGroup.diagonal_injective h1
   funext i
   have := congrFun h2 (Sum.inl i)
   simpa [pairedUnits] using this
@@ -297,18 +298,18 @@ theorem swapGL_conj_torusGL (k : Fin m) (hk : k.val + 1 < m) (x : Fin m → Kˣ)
     intro g d
     rw [← map_inv, ← map_mul, ← map_mul]
   change blockInl (TauCeti.permutationGL (k := K) (Equiv.Perm.sumCongr σ σ)) *
-      blockInl (TauCeti.diagGL (pairedUnits x)) *
+      blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits x)) *
       (blockInl (TauCeti.permutationGL (k := K) (Equiv.Perm.sumCongr σ σ)))⁻¹ =
-    blockInl (TauCeti.diagGL (pairedUnits (x ∘ σ)))
+    blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits (x ∘ σ)))
   rw [hblock]
   congr 1
   rw [TauCeti.mul_diagGL_of_coe_eq_permMatrix
       (TauCeti.permutationGL (k := K) (Equiv.Perm.sumCongr σ σ))
       (Equiv.Perm.sumCongr σ σ)⁻¹ (TauCeti.permutationGL_coe _)]
-  rw [show TauCeti.diagGL (pairedUnits x ∘ ⇑(Equiv.Perm.sumCongr σ σ)⁻¹) *
+  rw [show Matrix.GeneralLinearGroup.diagonal (pairedUnits x ∘ ⇑(Equiv.Perm.sumCongr σ σ)⁻¹) *
         TauCeti.permutationGL (k := K) (Equiv.Perm.sumCongr σ σ) *
         (TauCeti.permutationGL (k := K) (Equiv.Perm.sumCongr σ σ))⁻¹ =
-      TauCeti.diagGL (pairedUnits x ∘ ⇑(Equiv.Perm.sumCongr σ σ)⁻¹) from by group]
+      Matrix.GeneralLinearGroup.diagonal (pairedUnits x ∘ ⇑(Equiv.Perm.sumCongr σ σ)⁻¹) from by group]
   congr 1
   rw [show (Equiv.Perm.sumCongr σ σ)⁻¹ = Equiv.Perm.sumCongr σ σ by
     rw [Equiv.Perm.sumCongr_inv, hσ]]
@@ -590,7 +591,7 @@ theorem signGL_conj_torusGL (k : Fin m) (x : Fin m → Kˣ) :
       torusGL K m x * planeReflGL (K := K) (m := m) b := by
     rw [torusGL_apply]
     exact planeReflGL_mul_blockInl (K := K) (m := m) (b := b)
-      (TauCeti.diagGL (pairedUnits x))
+      (Matrix.GeneralLinearGroup.diagonal (pairedUnits x))
   change (blockInl (TauCeti.permutationGL (k := K) (pairSwap k)) *
         planeReflGL (K := K) (m := m) b) * torusGL K m x *
       (blockInl (TauCeti.permutationGL (k := K) (pairSwap k)) *
@@ -612,21 +613,21 @@ theorem signGL_conj_torusGL (k : Fin m) (x : Fin m → Kˣ) :
               (planeReflGL (K := K) (m := m) b)⁻¹ = torusGL K m x from by
             rw [hcomm_sT, mul_assoc, mul_inv_cancel, mul_one]]
     _ = blockInl (TauCeti.permutationGL (k := K) (pairSwap k) *
-          TauCeti.diagGL (pairedUnits x) *
+          Matrix.GeneralLinearGroup.diagonal (pairedUnits x) *
           (TauCeti.permutationGL (k := K) (pairSwap k))⁻¹) := by
         change blockInl (TauCeti.permutationGL (k := K) (pairSwap k)) *
-          blockInl (TauCeti.diagGL (pairedUnits x)) *
+          blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits x)) *
           (blockInl (TauCeti.permutationGL (k := K) (pairSwap k)))⁻¹ = _
         exact hblock _ _
-    _ = blockInl (TauCeti.diagGL (pairedUnits (Function.update x k (x k)⁻¹))) := by
+    _ = blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits (Function.update x k (x k)⁻¹))) := by
         congr 1
         rw [TauCeti.mul_diagGL_of_coe_eq_permMatrix
           (TauCeti.permutationGL (k := K) (pairSwap k)) (pairSwap k)⁻¹
           (TauCeti.permutationGL_coe _)]
-        rw [show TauCeti.diagGL (pairedUnits x ∘ ⇑(pairSwap k)⁻¹) *
+        rw [show Matrix.GeneralLinearGroup.diagonal (pairedUnits x ∘ ⇑(pairSwap k)⁻¹) *
               TauCeti.permutationGL (k := K) (pairSwap k) *
               (TauCeti.permutationGL (k := K) (pairSwap k))⁻¹ =
-            TauCeti.diagGL (pairedUnits x ∘ ⇑(pairSwap k)⁻¹) from by group]
+            Matrix.GeneralLinearGroup.diagonal (pairedUnits x ∘ ⇑(pairSwap k)⁻¹) from by group]
         congr 1
         rw [pairSwap_inv, pairedUnits_comp_pairSwap]
     _ = torusGL K m (Function.update x k (x k)⁻¹) := by rw [torusGL_apply]

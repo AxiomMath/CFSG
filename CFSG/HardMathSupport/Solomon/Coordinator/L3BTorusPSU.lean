@@ -147,7 +147,7 @@ theorem toLin_mem_sesqUnitaryGroup_iff (h : UnitaryFieldData p f K) (g : GL (Fin
     Matrix.GeneralLinearGroup.toLin g ∈
         sesqUnitaryGroup (gramForm h (1 : Matrix (Fin 3) (Fin 3) K)) ↔ g ∈ unitaryIsom3 h := by
   rw [mem_sesqUnitaryGroup, Matrix.GeneralLinearGroup.coe_toLin, ← Matrix.toLin'_apply']
-  simp only [Matrix.toLin'_apply]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   rw [gramForm_isometry_iff, Matrix.mul_one, mem_unitaryIsom3]
 
 theorem card_unitaryIsom3_normOne (h : UnitaryFieldData p f K) :

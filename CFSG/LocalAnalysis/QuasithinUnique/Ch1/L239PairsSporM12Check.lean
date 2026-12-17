@@ -7,7 +7,6 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporM12Data
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporCert
 public meta import CFSG.Sporadic.Schreier.Enumeration
 public meta import CFSG.Sporadic.Schreier.M12Data
-public import Certificates.Certificate2193
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporM12CheckInputs
 public import Certificates.Certificate4093
 public meta import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -35,22 +34,16 @@ public meta import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
 public meta import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public meta import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public meta import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public meta import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
-public meta import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure318Red
 public meta import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public meta import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public meta import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
-public meta import CFSG.Quasithin.Background.A3Structure36BBase
 public meta import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
@@ -75,8 +68,6 @@ public import CFSG.Quasithin.Background.A3Structure37Comm
 public meta import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
 public meta import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
-public meta import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public meta import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
@@ -93,8 +84,6 @@ public import CFSG.Quasithin.Background.C2Basic
 public meta import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
 public meta import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
-public meta import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public meta import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
@@ -111,8 +100,6 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public meta import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Sporadic.J4.Simple
 public meta import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
-public meta import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M24
 public meta import CFSG.Sporadic.Mathieu.M24
 public meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
@@ -127,6 +114,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public meta import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import Certificates.Certificate43
 public meta import Certificates.Certificate43
+import Certificates.Kernel.Sporadic.M12Count
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -136,7 +126,7 @@ open CFSG.Sporadic.Schreier CFSG.Sporadic.Mathieu CFSG.Blueprint
 
 theorem mem_enum (g : Equiv.Perm (Fin 12)) :
     g ∈ enumeration m12Certificate ↔ g ∈ NativeSporadic.M12 := by
-  rw [mem_enumeration_iff m12Certificate m12Certificate_check g, m12Certificate_originalSubgroup]
+  rw [mem_enumeration_iff m12Certificate CertificateChecks.KernelSpor.M12Count.check g, m12Certificate_originalSubgroup]
 
 @[expose] def XlX : List X12 :=
   (enumeration m12Certificate).attach.map fun g => ⟨g.1, (mem_enum g.1).1 g.2⟩

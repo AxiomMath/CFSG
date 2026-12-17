@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartOne.CTP.SeitzOrthKernel
 public import CFSG.RankThree.PartOne.KC.OrthogonalSplitPrimeGeneration
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec19.Step1915Proof
 import CFSG.RankThree.PartTwo.Sec19.Step1910Proof
 import CFSG.RankThree.PartTwo.Sec19.Step198DProof
 import CFSG.RankThree.PartOne.S10.AmbientTheta
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 
 public section
 
@@ -65,10 +67,10 @@ theorem exists_mem_oTwoComponentsIn
   obtain ⟨F, hFL, hF, hF9⟩ := Step1918Proof.exists_elemAbelian_nine h1913 hctx
   have hHtop : H ≠ ⊤ := by
     have : IsSimpleGroup G := hst.isSimpleGroup
-    exact ne_top_of_pCoreOf_ne_bot hst.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hH)
+    exact QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple hst.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hH)
   have hH4 : SectionFourHyp H := hst.toTheoremFourHyp.sectionFourHyp hHtop
   obtain ⟨L', hL', hLL'⟩ := h48 H hH4 (E.subgroupOf H)
-    (Step198DProof.isElemAbelian_subgroupOf hE.1 H)
+    (Open.IsElemAbelian.subgroupOf hE.1 H)
     ⟨3, le_rfl, by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEH).toEquiv, hE.2]; norm_num⟩
     ⟨c, hcH⟩ (Subgroup.mem_subgroupOf.mpr hcE) (fun h => hc1 (congrArg Subtype.val h))
     (L.subgroupOf H) (Step198Proof.subgroupOf_mem_thetaComponentsAt hL hLH hcH)

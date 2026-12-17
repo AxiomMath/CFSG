@@ -36,7 +36,7 @@ private lemma classSumComplex_coeff [DecidableEq (ConjClasses G)] (c : ConjClass
       if ConjClasses.mk x = c then 1 else 0 := by
   rw [classSumComplex]
   simp only [MonoidAlgebra.coeff_sum, MonoidAlgebra.coeff_single]
-  rw [Finset.sum_apply']
+  rw [_root_.sum_apply]
   by_cases hx : ConjClasses.mk x = c
   · rw [ite_eq_left hx]
     have hxmem : x ∈ classSet (G := G) c := (mem_classSet_iff (G := G)).2 hx

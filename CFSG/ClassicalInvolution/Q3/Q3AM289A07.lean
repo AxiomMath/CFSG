@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3AM289A06
 public import CFSG.ClassicalInvolution.Q3.Q3T8B14E
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22Rows
 public import CFSG.ClassicalInvolution.Q3.Q3OTSmallLift
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -50,7 +51,7 @@ theorem hyp51At_vertex_s3 [IsSimpleGroup G] (hTW : Q3T7.TwinSqAlphaAll3)
   have hΦ : SecData3 (z * t) (exactFamily3 Ω (z * t)) :=
     secData3_exactFamily (Q3T7.inClass3_of_stand3 hs3) hc2 ⟨K, hKt⟩
   have hnab : ∃ a b : G, a * b ≠ b * a := by
-    obtain ⟨a, -, hac⟩ := IsConcreteLE.not_le_iff_exists.mp
+    obtain ⟨a, -, hac⟩ := not_le_iff_exists_mem_notMem.mp
       (isClassicalMember3_of_uniqueInvolution hΩu hK hs.hz).not_le_center
     rw [Subgroup.mem_center_iff] at hac
     push Not at hac
@@ -64,7 +65,7 @@ theorem hyp51At_vertex_s3 [IsSimpleGroup G] (hTW : Q3T7.TwinSqAlphaAll3)
       calc z = z * t * t := by rw [mul_assoc, hs.ht.sq, mul_one]
         _ = t := by rw [h, one_mul])
   have hnc : ¬ ({z * t} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one hnab hc1
+    not_subset_center_of_ne_one hnab hc1
   have hzC : z ∈ Subgroup.centralizer ({z * t} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     calc z * (z * t) = z * (t * z) := by rw [hzt]
@@ -113,7 +114,7 @@ theorem hyp51At_vertex_s3 [IsSimpleGroup G] (hTW : Q3T7.TwinSqAlphaAll3)
       layer_twin_s3 hs hw2 hwz hwt hne hR₀ hwR hJ₁ hJ₁w hJ₁star hJ₁nbr hdisc hwN
     have hSperf : Group.IsPerfect (modelUniv t' k' 3 1 Fact.out).K :=
       Group.isPerfect_def.2
-        (ModelFacts.modelClauseZero t' k' 3 1 Fact.out (ih8_isFundTag_mf M.isFundTag)
+        (ModelFacts.modelClauseZero t' k' 3 1 Fact.out (Asc77.isFundTag_modelFacts M.isFundTag)
           M.admissible).1.1
     have : Group.IsPerfect (modelUniv t' k' 3 1 Fact.out).K := hSperf
     let ψ : (modelUniv t' k' 3 1 Fact.out).K →* OddQuot (z * t) := θ.comp M.ψ
@@ -123,7 +124,7 @@ theorem hyp51At_vertex_s3 [IsSimpleGroup G] (hTW : Q3T7.TwinSqAlphaAll3)
       have h1 : θ (M.ψ x) = 1 := hx
       exact hθinj (h1.trans (map_one θ).symm)
     have hSq : CFSG.Open.IsQuasisimple (modelUniv t' k' 3 1 Fact.out).K :=
-      (ModelFacts.modelClauseZero t' k' 3 1 Fact.out (ih8_isFundTag_mf M.isFundTag)
+      (ModelFacts.modelClauseZero t' k' 3 1 Fact.out (Asc77.isFundTag_modelFacts M.isFundTag)
         M.admissible).1
 
     have hnc' : ¬ (D.hom j).range ≤ Subgroup.center (Q3T7.layerQuot3 Ω (z * t)) := by
@@ -141,7 +142,7 @@ theorem hyp51At_vertex_s3 [IsSimpleGroup G] (hTW : Q3T7.TwinSqAlphaAll3)
       rw [← hn1, ← hn1']
       exact e1
     have hN : (D.hom j).range = ⊤ :=
-      eq_top_of_normal_of_quasisimple hSq M.ψ M.surj (range_normal_of_lieSystem D j) hnc'
+      eq_top_of_normal_of_quasisimple hSq M.ψ M.surj (LieSystemData3.range_normal D j) hnc'
     have hψrange : ψ.range = θ.range := by
       have h1 : ψ.range = M.ψ.range.map θ := MonoidHom.range_comp θ M.ψ
       rw [h1, MonoidHom.range_eq_top.mpr M.surj, Subgroup.map_top]

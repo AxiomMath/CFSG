@@ -40,7 +40,7 @@ theorem odd_characteristic_degree_four_special_linear_plane_centralizes_two_subg
       rintro _ ⟨y, hy, rfl⟩
       have h : ((ψ y : (Module.End k (Fin n → k))ˣ) : Module.End k (Fin n → k)) =
           Matrix.toLin' (y : Matrix (Fin n) (Fin n) k) := rfl
-      rw [h, LinearMap.det_toLin']
+      rw [h, Matrix.toLin'_apply', Matrix.det_mulVecLin]
       exact hEdet y hy
     have hEQ' : E.map ψ ≤ Subgroup.normalizer ((Q.map ψ : Subgroup _) : Set _) :=
       (Subgroup.map_mono hEQ).trans (Subgroup.le_normalizer_map ψ)

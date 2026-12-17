@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.AbelianNormalProduct
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ReplacementData
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

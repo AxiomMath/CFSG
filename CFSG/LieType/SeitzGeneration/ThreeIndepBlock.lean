@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ThreeIndep
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -105,7 +106,7 @@ theorem exists_sl_orderOf_eq {e : ℕ} (he : 1 ≤ e) {p : ℕ} (hp : p.Prime)
     rw [← GeneralLinearGroup.val_det_apply, hdet, Units.val_one]⟩
   have htoGL : SpecialLinearGroup.toGL g' = g := Units.ext rfl
   refine ⟨g', ?_⟩
-  have h1 := orderOf_injective SpecialLinearGroup.toGL toGL_injective' g'
+  have h1 := orderOf_injective SpecialLinearGroup.toGL toGL_injective_SL g'
   rw [htoGL, hg] at h1
   exact h1.symm
 

@@ -2,22 +2,11 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBThreeA
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.TwoBLocalBound
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.HardMathSupport.Dickson.I271.TabMThreeABaby
-
-theorem card_centralizer_subtype {G : Type*} [Group G] {C : Subgroup G} (u : C) :
-    Nat.card (Subgroup.centralizer ({u} : Set C)) =
-      Nat.card (C ⊓ Subgroup.centralizer ({(u : G)} : Set G) : Subgroup G) := by
-  refine Nat.card_congr ?_
-  exact
-    { toFun := fun k => ⟨(k.1 : G), k.1.2, Subgroup.mem_centralizer_singleton_iff.mpr
-        (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp k.2))⟩
-      invFun := fun m => ⟨⟨m.1, m.2.1⟩, Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp m.2.2))⟩
-      left_inv := fun k => rfl
-      right_inv := fun m => rfl }
 
 end CFSG.HardMathSupport.Dickson.I271.TabMThreeABaby
 
@@ -79,7 +68,7 @@ theorem card_centralizer_inf_le_of_twoA_inv (I : GMSInterfaces d₀ G) (hG : GMS
   have h3 : Nat.card (Subgroup.centralizer ({k'} :
       Set ↥(Subgroup.centralizer ({t} : Set G)))) ≤ 2 * 387370509926400 :=
     hcard.trans (Nat.mul_le_mul hKinf hB)
-  rw [TabMThreeABaby.card_centralizer_subtype] at h3
+  rw [card_centralizer_singleton] at h3
   calc _ ≤ 2 * 387370509926400 := h3
     _ = 3 * 258247006617600 := by norm_num
 

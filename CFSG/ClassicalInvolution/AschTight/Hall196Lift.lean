@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec19Targets2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

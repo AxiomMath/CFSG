@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.StandardType.GGSixE6TwoSL3Nat
 import CFSG.LocalAnalysis.StandardType.GGSixE6TwoSL3Cover
 public import CFSG.Certificates.CosetTableShort
 public import CFSG.LieType.Multipliers.ProductKernel
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -22,7 +23,7 @@ private theorem irreducible_comp_surjective {X G : Type} [Group X] [Group G] {W 
     [AddCommGroup W] [Module (ZMod 2) W] (σ : Representation (ZMod 2) X W) (π : G →* X)
     (hπ : Function.Surjective π) (hirr : σ.IsIrreducible) :
     Representation.IsIrreducible (σ.comp π) := by
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff] at hirr ⊢
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff] at hirr ⊢
   exact ⟨hirr.1, fun U hU => hirr.2 U fun x v hv => by
     obtain ⟨g, rfl⟩ := hπ x
     exact hU g v hv⟩

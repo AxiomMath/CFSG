@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.U5E.Refl
 public import CFSG.RankThree.PartOne.K159.PerfNormalizerFive
 public import CFSG.RankThree.PartOne.S11c.Sec68
 import CFSG.RankThree.PartTwo.Sec21.Item229Orders
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -43,9 +45,9 @@ theorem card_center_lieGenerated_dvd_five
   have hquasi : CFSG.IsQuasisimple ↥(lieGenerated p E) := ⟨hperf, hsimple, hnab⟩
   have hmod : StatedClassicalModel
       (↥(lieGenerated p E) ⧸ Subgroup.center ↥(lieGenerated p E)) .PSU 5 2 f :=
-    statedClassicalModel_of_equiv e.symm
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm
       (CFSG.RankThree.PartTwo.Sec21.statedClassicalModel_projSU (by norm_num) hf)
-  have hdvd := card_center_dvd_of_model hGA hquasi hmod
+  have hdvd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hquasi hmod
   refine hdvd.trans ?_
   simp only [CFSG.Blueprint.Multiplier.genericOrders, CFSG.Blueprint.Multiplier.exceptionalOrders]
   simpa using Nat.gcd_dvd_left 5 (2 ^ f + 1)
@@ -58,20 +60,6 @@ theorem u5CenterOddFive_of_griess
   have h25 : 2 ∣ 5 := h2.trans this
   omega
 
-omit [Finite G] in
-theorem card_center_eq_card_inf (I : Subgroup G) :
-    Nat.card ↥(Subgroup.center ↥I) = Nat.card ↥(I ⊓ Subgroup.centralizer (I : Set G)) := by
-  have h : (Subgroup.center ↥I).map I.subtype = I ⊓ Subgroup.centralizer (I : Set G) := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      refine ⟨y.2, Subgroup.mem_centralizer_iff.2 fun g hg => ?_⟩
-      exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hy ⟨g, hg⟩)
-    · rintro ⟨hxI, hxc⟩
-      refine ⟨⟨x, hxI⟩, Subgroup.mem_center_iff.2 fun g => ?_, rfl⟩
-      exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hxc g g.2)
-  rw [← h, Subgroup.card_map_of_injective I.subtype_injective]
-
 theorem center_lieGenerated_eq_bot_five
     (hGA : CFSG.Open.GriessAllModelsStatement)
     (hEin : U5EInndiag) (h15 : Sec15Hyp G p A c L E) (hF : Sec12Facts G p A c L E)
@@ -79,7 +67,7 @@ theorem center_lieGenerated_eq_bot_five
     Subgroup.center ↥(lieGenerated p E) = ⊥ := by
   have hdvd := card_center_lieGenerated_dvd_five hGA hEin h15 hF hout
   have hnd := K159.not_dvd_inf_centralizer_five hEin h15 hF hout
-  rw [← card_center_eq_card_inf] at hnd
+  rw [← card_center_eq_inf] at hnd
   have hnd' : ¬ 5 ∣ Nat.card ↥(Subgroup.center ↥(lieGenerated p E)) := by
     rw [← hp5]
     exact hnd

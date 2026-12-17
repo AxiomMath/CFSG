@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153QPE3
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S153QPD6
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 
 public section
 
@@ -37,7 +38,7 @@ theorem false_of_c27_e_F4 (hC27 : ∀ (G : Type) [Group G] [CFSG.GH74.QTGen4.Fin
   obtain ⟨hJV, hD, hOC⟩ := SBc17.inner_facts_F4 (hC27 G) tail.hyp tail.comp
     (isQuasisimple_quot tail.comp hq) tail.charTwo tail.not_le hRN
   obtain ⟨F, hF, hFin, hcard, e, hkerE⟩ := exists_equiv_of_isSp4Block hJV hD hOC hsp
-  have hchar : CharP F 2 := SBc17.charP_two_of_card_eq_pow (n := 2) (by rw [hcard]; norm_num)
+  have hchar : CharP F 2 := SBc17.charP_two_of_card_eq_pow (f := 2) (by rw [hcard]; norm_num)
   have : Finite F := Finite.of_fintype F
   obtain ⟨y, hyY, hyN, hy5⟩ := exists_five_element_F4 (hC27 G) c tail hYL hq
   set Y := yOf152 T Mc M with hY
@@ -144,7 +145,7 @@ theorem false_of_c27_e_F4 (hC27 : ∀ (G : Type) [Group G] [CFSG.GH74.QTGen4.Fin
   have hnormN : ∀ p ∈ P, ∀ n ∈ N, p * n * p⁻¹ ∈ N := by
     rintro _ ⟨s, hs, rfl⟩ _ ⟨a, rfl⟩
     have hs' : (s : MulAut ↥V) ∈ autOn ((M ⊓ g0Of T Mc M K₁) ⊓ Lc) V := hs
-    obtain ⟨b, hbV, hb, hbs⟩ := SBc17.mem_autOn_iff.mp hs'
+    obtain ⟨b, hbV, hb, hbs⟩ := FLc.mem_autOn_iff.mp hs'
     have hbJ : b ∈ Lc := hb.2
     have hsπ : s = π₁ ⟨b, hbJ⟩ := Subtype.ext (by rw [SBc17.actHom_apply]; exact hbs.symm)
     refine ⟨⟨b * (a : G) * b⁻¹, hYN b hb a a.2⟩, ?_⟩
@@ -155,7 +156,7 @@ theorem false_of_c27_e_F4 (hC27 : ∀ (G : Type) [Group G] [CFSG.GH74.QTGen4.Fin
     rw [h1, map_mul, map_mul, map_inv, hsπ]
     rfl
   obtain ⟨-, S, hSyl, hSN⟩ := hP.1
-  have hU : IsSylowTwoOf (SymplecticFlag.unipotent 2 F) ⊤ := SzN2.isSylowTwoOf_unipotent
+  have hU : IsSylowTwoOf (SymplecticFlag.unipotent 2 F) ⊤ := LocalAnalysis.RankThreeUC.S15.unipotent_isSylowTwoOf_top
   obtain ⟨g, hg⟩ := exists_conj_isSylowTwoOf hU hSyl
   let E : Subgroup ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 F) :=
     (SymplecticTorusWeyl.torus 2 F).map (MulAut.conj g).toMonoidHom

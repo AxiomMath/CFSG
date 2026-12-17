@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Transvection.ModelRadical
 public import CFSG.Timmesfeld.Transvection.ModelPoints
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -105,7 +106,7 @@ theorem le_spRad_of_isPGroup [CharP F 2] (hB1 : NoTwoPowerStmt n F) {a : Fin n �
     exact pow_eq_zero_iff two_ne_zero |>.1 h1
   obtain ⟨l, hl⟩ := exists_eq_smul_of_spForm_imp hB
   refine ⟨l, ?_⟩
-  rw [← hl, ← add_assoc, vec_add_self, zero_add]
+  rw [← hl, ← add_assoc, add_self_vec, zero_add]
 
 theorem pCoreOf_le_spRad {n : ℕ} {F : Type} [Field F] [CharP F 2] [Finite F]
     (hB1 : NoTwoPowerStmt n F) {a : Fin n ⊕ Fin n → F} (ha : a ≠ 0)

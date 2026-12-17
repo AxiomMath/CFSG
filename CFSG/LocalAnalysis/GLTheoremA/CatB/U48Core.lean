@@ -15,7 +15,7 @@ open CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIVU48 (SU4 equivSU4 center_SU4 c
 theorem twoPart_two_pow_mul_odd (k m : ℕ) (hm : ¬ 2 ∣ m) (hm0 : m ≠ 0) :
     twoPart (2 ^ k * m) = 2 ^ k := by
   unfold twoPart
-  rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) hm0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 

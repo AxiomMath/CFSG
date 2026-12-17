@@ -36,7 +36,7 @@ theorem a7_false_of_ff (h11 : A7C25_11) (hno : A7NoFFz) {G : Type} [Group G] [Fi
     (haS : a ∈ (S : Subgroup G)) (ha2 : a * a = 1) (hFa : IsFAut R a) (hFa' : IsFAut R' a) :
     False := by
   by_cases hZ : z ∈ zStarOf (Subgroup.centralizer ({a} : Set G))
-  · exact Hat2A7M.Asc77.C25V.false_of_zStar_ff (mirror_c25_11 h11) hyp.toMirror haS ha2 hFa hFa'
+  · exact Hat2A7M.Asc77.C25V.false_of_zStar_ff (Eps.c25_11_mirror h11) hyp.toMirror haS ha2 hFa hFa'
       hZ
   · exact hno G Ω K K' W S R R' z t u₁ u₂ hyp a haS ha2 hFa hFa' hZ
 
@@ -55,7 +55,7 @@ theorem a7C25_16inv_of_noffz (h11 : A7C25_11) (hmix : A7Mix25) (hno : A7NoFFz) :
   intro G _ _ _ Ω K K' W S R R' z t u₁ u₂ hyp a haS ha2 hF'
   rcases mirror_mix25 hmix G Ω K K' W S R R' z t u₁ u₂ hyp.toMirror a haS ha2 hF' with
     hin | ⟨r, hrR, ha'2, hFa'⟩
-  · obtain ⟨e, heS, he2, hFe, hFe'⟩ := Hat2A7M.Asc77.C25V.exists_ff_of_inner (mirror_c25_11 h11)
+  · obtain ⟨e, heS, he2, hFe, hFe'⟩ := Hat2A7M.Asc77.C25V.exists_ff_of_inner (Eps.c25_11_mirror h11)
       hyp.toMirror haS ha2 hF' hin
     exact (a7_false_of_ff h11 hno hyp heS he2 hFe hFe').elim
   · obtain ⟨t₀, h₀⟩ := Hat2A7M.Asc77.T7T.exists_hyp25T hyp.toMirror

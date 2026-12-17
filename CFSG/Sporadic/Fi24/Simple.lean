@@ -32,15 +32,15 @@ theorem J_eq_closure :
 
 theorem card_J : Nat.card J = 1255205709190661721292800 := by
   rw [J_eq_closure]
-  exact core_facts.card
+  exact CertificateChecks.KernelFi24OrbL.core_facts_proved.card
 
 theorem actionFacts : ActionFacts where
   beta_inv := by
     unfold invOK
-    refine allIn_eq_true.2 fun i _ hi => ?_
+    refine KS.PK.mth_allIn_iff.2 fun i _ hi => ?_
     rw [beq_iff_eq]
-    exact core_facts.beta_inv i hi
-  slp_ok := core_facts.slp_ok
+    exact CertificateChecks.KernelFi24OrbL.core_facts_proved.beta_inv i hi
+  slp_ok := CertificateChecks.KernelFi24OrbL.core_facts_proved.slp_ok
   words_size := by decide
   word0 := by decide
   word1 := by decide
@@ -67,16 +67,16 @@ theorem rep_gen (z : ℤ) : Rep 306936 (CFSG.Sporadic.Fi24.Native.genTables orb 
 @[expose] noncomputable def gs (j : ℕ) : J := slpG genG CFSG.Sporadic.Fi24.Native.chainWords j
 
 theorem letters_size : letters.size = 2 * CFSG.Sporadic.Fi24.Native.chainWords.size := by
-  rw [core_facts.letters_size, actionFacts.words_size]
+  rw [CertificateChecks.KernelFi24OrbL.core_facts_proved.letters_size, actionFacts.words_size]
 
 theorem letters_invOK :
     ∀ j < letters.size / 2, invOK 306936 letters[2 * j]! letters[2 * j + 1]! = true := by
   intro j hj
-  rw [core_facts.letters_size] at hj
+  rw [CertificateChecks.KernelFi24OrbL.core_facts_proved.letters_size] at hj
   unfold invOK
-  refine allIn_eq_true.2 fun x _ hx => ?_
+  refine KS.PK.mth_allIn_iff.2 fun x _ hx => ?_
   rw [beq_iff_eq]
-  exact (core_facts.letters j (by omega) x hx).2
+  exact (CertificateChecks.KernelFi24OrbL.core_facts_proved.letters j (by omega) x hx).2
 
 theorem rep_letters :
     ∀ j < letters.size / 2, Rep 306936 letters[2 * j]! (gs j) := by
@@ -137,7 +137,7 @@ theorem chain_facts' :
   have horb : ∀ i (hi : i < CFSG.Sporadic.Fi24.Native.chainBase.size), Nat.card (MulAction.orbit (lvl i)
       (⟨CFSG.Sporadic.Fi24.Native.chainBase[i]!, chainBase_get_lt hi⟩ : Fin 306936)) = chainSizes[i]! := fun i hi =>
     orbit_of_chainOrbit (fun _ hl => levelLetters_lt hl) _
-      (core_facts.orbits i (by rw [chainBase_size] at hi; exact hi))
+      (CertificateChecks.KernelFi24OrbL.core_facts_proved.orbits i (by rw [chainBase_size] at hi; exact hi))
   refine ⟨horb, chain_of_orbits rep_pairG_all (fun i hi => chainBase_get_lt hi) _ horb lvl_zero ?_⟩
   rw [card_J, chainBase_size]
   decide
@@ -228,7 +228,7 @@ theorem card_orbOne : Nat.card orbOne = 275264 := by
   rwa [tree_size_of (l := 1) rfl] at this
 
 theorem card_orbTwo : Nat.card orbTwo = 31671 :=
-  orbit_of_chainOrbit (fun _ hl => levelLetters_lt hl) _ core_facts.sub_orbit
+  orbit_of_chainOrbit (fun _ hl => levelLetters_lt hl) _ CertificateChecks.KernelFi24OrbL.core_facts_proved.sub_orbit
 
 theorem inOrbOne_iff (p : Fin 306936) : InOrbOne p ↔ p ∈ orbOne := by
   have hrep : ∀ l ∈ lv1, Rep 306936 letters[l]! (pairG gs l) :=
@@ -242,7 +242,7 @@ theorem inOrbOne_iff (p : Fin 306936) : InOrbOne p ↔ p ∈ orbOne := by
     apply Fin.ext
     rw [← idx_of_lt _ p.isLt, ← e, he]
   · intro hp
-    obtain ⟨P, -, hyP, hPn, hcl, hw⟩ := core_facts.orbits 1 (by norm_num)
+    obtain ⟨P, -, hyP, hPn, hcl, hw⟩ := CertificateChecks.KernelFi24OrbL.core_facts_proved.orbits 1 (by norm_num)
     rw [chainBase_one] at hyP hw
     have hset := (orbit_of_set hrep (by norm_num) P hyP hPn hcl hw).1
     have hp' : p ∈ ({q | q.val ∈ P} : Set (Fin 306936)) := by
@@ -438,5 +438,66 @@ theorem isSimpleGroup_Fi24prime :
 theorem card_Fi24prime :
     Nat.card Blueprint.NativeSporadic.Fi24prime = 1255205709190661721292800 := by
   rw [Nat.card_congr fi24EquivJ.toEquiv, card_J]
+
+end CFSG.Sporadic.Fi24
+
+end
+
+namespace CFSG.KD.Fi24FiveK
+
+public theorem val_five : (Nat.card ↥CFSG.Sporadic.Fi24.J).factorization 5 = 2 := by
+  rw [CFSG.Sporadic.Fi24.card_J, Nat.factorization_def 1255205709190661721292800 (p := 5) (by norm_num)]
+  have hc : multiplicity 5 50208228367626468851712 = 0 :=
+    multiplicity_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 50208228367626468851712)
+  have e1 : (1255205709190661721292800 : ℕ) = 5 * (5 * 50208228367626468851712) := by norm_num
+  rw [e1, multiplicity_base_mul (by norm_num) (by norm_num),
+    multiplicity_base_mul (by norm_num) (by norm_num), hc]
+
+end CFSG.KD.Fi24FiveK
+
+namespace CFSG.HardMathSupport.Foote.E27.Fi24
+open CFSG.Blueprint
+
+public theorem finite_Fi24 : Finite NativeSporadic.Fi24prime :=
+  Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Fi24.card_Fi24prime]; norm_num)
+
+end CFSG.HardMathSupport.Foote.E27.Fi24
+
+namespace CFSG.EvenSporadicStandard.Induction.Fi
+open CFSG.Blueprint
+open CFSG.Blueprint.NativeSporadic
+open CFSG.Sporadic
+open CFSG.Sporadic.Fi24
+set_option linter.unusedSectionVars false
+
+public theorem fi24_card : Nat.card (Carrier .Fi24Prime) = 1255205709190661721292800 :=
+  CFSG.Sporadic.Fi24.card_Fi24prime
+
+end CFSG.EvenSporadicStandard.Induction.Fi
+
+namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Three
+
+public theorem letters_size_eq : CFSG.Sporadic.Fi24.letters.size = 26 := by
+  rw [CFSG.Sporadic.Fi24.letters_size, CFSG.Sporadic.Fi24.actionFacts.words_size]
+
+end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi24Three
+
+namespace CFSG.Sporadic.Fi24
+
+public theorem genG_two : genG 2 = b := by simp [genG]
+
+end CFSG.Sporadic.Fi24
+
+namespace CFSG.Sporadic.Fi24
+
+public theorem genG_one : genG 1 = a := by simp [genG]
+
+end CFSG.Sporadic.Fi24
+
+namespace CFSG.Sporadic.Fi24
+open Native
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.SporFi24.chainWords_size' :
+    chainWords.size = 13 := actionFacts.words_size
 
 end CFSG.Sporadic.Fi24

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abShape
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1POddQuad
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1POddBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,16 +12,6 @@ namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P
 
 open Subgroup CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab
 open scoped MatrixGroups
-
-theorem gomiOdd_mem_zpowers_of_sq {G : Type*} [Group G] {z g : G} (hz : z * z = 1)
-    (hg : g ∈ Subgroup.zpowers z) : g = 1 ∨ g = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz
-  obtain ⟨n, hn | hn⟩ := Int.even_or_odd' k
-  · left
-    rw [hn, zpow_mul, h2, one_zpow]
-  · right
-    rw [hn, zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
 
 @[expose] def gomiMulHom {Y : Type*} [Group Y] (I₁ I₂ : Subgroup Y)
     (hcomm : ∀ a ∈ I₁, ∀ b ∈ I₂, a * b = b * a) : ↥I₁ × ↥I₂ →* Y where
@@ -52,7 +44,7 @@ theorem gomiOdd_false_of_shape [Finite Y] (h₁ : (2 : F₁) ≠ 0) (h₂ : (2 :
       rw [hJ, S.gen]
       exact Subgroup.mem_top g
     obtain ⟨n, hn, h, hh, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hg
-    rcases gomiOdd_mem_zpowers_of_sq S.t_sq hh with rfl | rfl
+    rcases mem_zpowers_involution S.t_sq hh with rfl | rfl
     · exact Or.inl (by simpa using hn)
     · right
       rw [mul_assoc, S.t_sq, mul_one]
@@ -63,7 +55,7 @@ theorem gomiOdd_false_of_shape [Finite Y] (h₁ : (2 : F₁) ≠ 0) (h₂ : (2 :
     · refine gomiOdd_card_le_two_mul E A 1 ?_
       intro x hx
       exact Or.inl ⟨hx, hEJ hx⟩
-    · obtain ⟨y₀, hy₀E, hy₀J⟩ := IsConcreteLE.not_le_iff_exists.mp hEJ
+    · obtain ⟨y₀, hy₀E, hy₀J⟩ := not_le_iff_exists_mem_notMem.mp hEJ
       refine gomiOdd_card_le_two_mul E A y₀ ?_
       intro x hx
       by_cases hxJ : x ∈ J
@@ -114,7 +106,7 @@ theorem gomiOdd_false_of_shape [Finite Y] (h₁ : (2 : F₁) ≠ 0) (h₂ : (2 :
       rw [h3]
       exact S.I₂.inv_mem (S.I₂.mul_mem b.2 b.2)
     rw [S.inter] at hmem
-    rcases gomiOdd_mem_zpowers_of_sq S.z_sq hmem with h4 | h4
+    rcases mem_zpowers_involution S.z_sq hmem with h4 | h4
     · left
       have h5 : (b : Y) * b = 1 := by
         rw [h4, one_mul] at h2

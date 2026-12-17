@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQRigidR2bOdd
 public import CFSG.Quasithin.H13.NQRigidAsmModule
 public import CFSG.Quasithin.SteinbergBQReducibleTwoNormalizers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -222,7 +223,7 @@ theorem isFrattiniIrreducible_sylow_of_four {T L M : Subgroup G}
   set R := CFSG.solvableRadical L with hR
   have hLC := NQSetup.isCComponent_top_of_qtnq h
   have hLN : L ≤ normalizer (X : Set G) :=
-    le_normalizer.trans (NQSetup.normalizer_le_normalizer_of_characteristic hXL hXc)
+    le_normalizer.trans (normalizer_le_normalizer_of_characteristic hXL hXc)
   have hXA : IsPGroup p (X ⧸ CFSG.pCore 2 X) := isPGroup_of_exponent hexp
   have : Fact (IsPGroup p (X ⧸ CFSG.pCore 2 X)) := ⟨hXA⟩
   have : IsElementaryAbelian p ((X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X)) :=

@@ -23,16 +23,6 @@ theorem nonempty_sl_equiv_zmod_two {K : Type} [Field K] [Finite K] (hK : Nat.car
   · ext A i j
     simp
 
-theorem card_of_realizes_top {V : Type} [CommGroup V] {D : FFModel} {H : Subgroup (MulAut V)}
-    (h : D.Realizes H ⊤ ⊥) : Nat.card V = Nat.card (↥D.sec ⧸ D.ker.subgroupOf D.sec) := by
-  obtain ⟨-, -, -, -, -, -, -, -, β, hβs, hβk, -⟩ := h
-  have hinj : Function.Injective β := by
-    rw [injective_iff_map_eq_one]
-    intro u hu
-    have := (hβk u).1 hu
-    exact Subtype.ext (Subgroup.mem_bot.mp this)
-  rw [← Nat.card_congr (Equiv.ofBijective β ⟨hinj, hβs⟩), Subgroup.card_top]
-
 section Models
 
 variable {G : Type} [Group G] {L V₀ V VM : Subgroup G} [IsMulCommutative ↥VM]
@@ -45,23 +35,13 @@ theorem model_facts {D : FFModel} (hD : D.Faithful) (hV₀V : V₀ ≤ V) (hVVM 
     Nonempty (↥(autOn L V) ≃* D.Gam) ∧ D.Realizes (autOn L V₀) ⊤ ⊥ := by
   obtain ⟨π, hπ⟩ := h
   have e1 : ↥(autOn L VM) ≃* D.Gam :=
-    (MulEquiv.ofBijective π ⟨injective_of_faithful' hD hπ, hπ.1⟩).symm
+    (MulEquiv.ofBijective π ⟨FFModel.RealizesVia.injective_of_faithful_on hD hπ, hπ.1⟩).symm
   have hcent := inf_centralizer_le_of_faithful hD hLVM ⟨π, hπ⟩
   have heq : L ⊓ Subgroup.centralizer (V : Set G) = L ⊓ Subgroup.centralizer (VM : Set G) :=
     le_antisymm (le_inf inf_le_left ((inf_le_inf_left _ (Subgroup.centralizer_le hV₀V)).trans
       hcent)) (inf_le_inf_left _ (Subgroup.centralizer_le hVVM))
-  obtain ⟨e2⟩ := nonempty_autOn_equiv hLV hLVM heq
+  obtain ⟨e2⟩ := InternalSec.nonempty_autOn_equiv hLV hLVM heq
   exact ⟨⟨e2.trans e1⟩, realizes_restrict (hV₀V.trans hVVM) hLV₀ hLVM ⟨π, hπ⟩⟩
-
-theorem card_a7Four_sec
-    (α : ↥(alternatingGroup (Fin 8)) ≃* Matrix.GeneralLinearGroup (Fin 4) (ZMod 2)) :
-    Nat.card (↥(FFModel.a7Four α).sec ⧸
-      (FFModel.a7Four α).ker.subgroupOf (FFModel.a7Four α).sec) = 2 ^ 4 := by
-  show Nat.card (↥(⊤ : Subgroup (Multiplicative (Fin 4 → ZMod 2))) ⧸
-    (⊥ : Subgroup (Multiplicative (Fin 4 → ZMod 2))).subgroupOf ⊤) = 2 ^ 4
-  rw [Subgroup.bot_subgroupOf, Nat.card_congr (QuotientGroup.quotientBot).toEquiv,
-    Subgroup.card_top, Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod,
-    Nat.card_fin]
 
 theorem list_of_d310 (hV₀V : V₀ ≤ V) (hVVM : V ≤ VM)
     (hLV₀ : L ≤ Subgroup.normalizer (V₀ : Set G)) (hLV : L ≤ Subgroup.normalizer (V : Set G))

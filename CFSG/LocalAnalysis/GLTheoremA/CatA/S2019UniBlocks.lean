@@ -57,8 +57,8 @@ theorem exists_transvection_of_basis {m : ℕ} (b : Module.Basis (Fin m) E W) (h
   refine ⟨τ, N, hτ, hNN, fun c => ⟨b i1, fun hc => ?_⟩⟩
   rw [hτ, hN1] at hc
   have e1 := congrArg (fun w => b.repr w i0) hc
-  simp only [map_add, map_smul, Module.Basis.repr_self, Finsupp.add_apply, Finsupp.smul_apply,
-    Finsupp.single_apply, ite_eq_right h01.symm, smul_eq_mul, mul_zero, zero_add] at e1
+  simp only [map_add, map_smul, Module.Basis.repr_self, add_apply, _root_.smul_apply,
+    Finsupp.single_apply, ite_eq_right h01, smul_eq_mul, mul_zero, zero_add] at e1
   exact one_ne_zero e1
 
 end Transvection
@@ -306,8 +306,8 @@ theorem exists_quadratic_specialBlock_selfDual (H : UnitaryPrimaryData hK.bar B 
         ite_eq_right h01.symm, smul_eq_mul, mul_zero, add_zero]
     rw [hτapp, hH0, mul_one] at h1
     have e3 := congrArg (fun w => e.repr w i1) h1
-    simp only [hv₀, map_add, map_smul, Module.Basis.repr_self, Finsupp.add_apply,
-      Finsupp.smul_apply, Finsupp.single_apply, ite_eq_right h01, ↓reduceIte, smul_eq_mul, mul_zero,
+    simp only [hv₀, map_add, map_smul, Module.Basis.repr_self, add_apply,
+      _root_.smul_apply, Finsupp.single_apply, ite_eq_right h01.symm, ↓reduceIte, smul_eq_mul, mul_zero,
       mul_one, zero_add] at e3
     exact mul_ne_zero hlam0 hμ0 e3
 

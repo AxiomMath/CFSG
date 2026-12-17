@@ -8,6 +8,12 @@ public import CFSG.GH74.Generic.S45.LCoverEq
 public import CFSG.GH74.Generic.S45.LOddG
 public import CFSG.GH74.Generic.Front.SpAut
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerA
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Shared.Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 
 public section
 
@@ -18,48 +24,14 @@ open SymplecticHigher SymplecticFlag Subgroup
 open CFSG.ComponentClassification CFSG.ComponentClassification.CatFactsSp4
 open CFSG.GH74.Uniqueness.Bender
 
-theorem eight_dvd_sq_sub_one {n : ℕ} (hn : Odd n) : 8 ∣ n ^ 2 - 1 := by
-  have h := odd_sq_mod_eight hn
-  rw [pow_two]
-  generalize n * n = N at h
-  omega
-
-theorem sixteen_dvd_pow_four_sub_one {n : ℕ} (hn : Odd n) : 16 ∣ n ^ 4 - 1 := by
-  have h : n % 16 = 1 ∨ n % 16 = 3 ∨ n % 16 = 5 ∨ n % 16 = 7 ∨ n % 16 = 9 ∨ n % 16 = 11 ∨
-      n % 16 = 13 ∨ n % 16 = 15 := by
-    obtain ⟨k, hk⟩ := hn
-    omega
-  have h4 : n ^ 4 % 16 = 1 := by
-    rcases h with h | h | h | h | h | h | h | h <;> simp [Nat.pow_mod, h]
-  have hpos : 1 ≤ n ^ 4 := Nat.one_le_pow _ _ (by obtain ⟨k, hk⟩ := hn; omega)
-  omega
-
 theorem sixteen_dvd_two_mul_card_SL2 {n : ℕ} (hn : Odd n) : 16 ∣ 2 * (n * (n ^ 2 - 1)) := by
-  obtain ⟨m, hm⟩ := eight_dvd_sq_sub_one hn
+  obtain ⟨m, hm⟩ := Nat.eight_dvd_sq_sub_one_of_odd hn
   rw [hm]
   exact ⟨n * m, by ring⟩
 
-theorem sixteen_dvd_nonsquare_card {n : ℕ} (hn : Odd n) : 16 ∣ n ^ 2 * ((n ^ 2) ^ 2 - 1) := by
-  have h : (n ^ 2) ^ 2 = n ^ 4 := by ring
-  rw [h]
-  exact Dvd.dvd.mul_left (sixteen_dvd_pow_four_sub_one hn) _
-
 theorem sixteen_dvd_field_card {k : ℕ} (hk : Odd k) :
     16 ∣ k ^ 4 * ((k ^ 2 - 1) * (k ^ 4 - 1)) :=
-  Dvd.dvd.mul_left (Dvd.dvd.mul_left (sixteen_dvd_pow_four_sub_one hk) _) _
-
-theorem isSquare_mul_of_not_isSquare {F : Type} [Field F] [Finite F] {a b : F}
-    (ha : ¬ IsSquare a) (hb : ¬ IsSquare b) : IsSquare (a * b) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have ha0 : a ≠ 0 := fun h => ha ⟨0, by rw [h, mul_zero]⟩
-  have hb0 : b ≠ 0 := fun h => hb ⟨0, by rw [h, mul_zero]⟩
-  have h1 : quadraticChar F a = -1 := quadraticChar_neg_one_iff_not_isSquare.2 ha
-  have h2 : quadraticChar F b = -1 := quadraticChar_neg_one_iff_not_isSquare.2 hb
-  have hab : quadraticChar F (a * b) = 1 := by
-    rw [map_mul, h1, h2]
-    norm_num
-  exact (quadraticChar_one_iff_isSquare (mul_ne_zero ha0 hb0)).1 hab
+  Dvd.dvd.mul_left (Dvd.dvd.mul_left (sixteen_dvd_fourth_sub hk) _) _
 
 
 theorem psp4_fixed_data {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
@@ -75,7 +47,7 @@ theorem psp4_fixed_data {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
   have : Finite F := Nat.finite_of_card_ne_zero (by rw [hF]; exact pow_ne_zero _ hr.ne_zero)
   have hodd : Odd (Nat.card F) := odd_card_of_card_eq hr hr2 hF
   have hqodd : Odd (r ^ f) := hF ▸ hodd
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hchar : ringChar F ≠ 2 := by
     intro h
     apply h2
@@ -103,7 +75,7 @@ theorem psp4_fixed_data {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     ext x
     rw [mem_fixOf, mem_autFixed_iff]
   have hLbX : Lb ≤ fixOf ya := by rw [hfix]; exact hQ.le
-  have hLbq : CFSG.IsQuasisimple ↥Lb := isQuasisimple_of_simple_nonab hQ.simple hQ.nonab
+  have hLbq : CFSG.IsQuasisimple ↥Lb := OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hQ.simple hQ.nonab
   have hLbe : Even (Nat.card ↥Lb) := even_iff_two_dvd.2 ((by norm_num : 2 ∣ 4).trans hQ.four_dvd_card)
   have hLbc : CFSG.IsPComponent 2 (Lb.subgroupOf (fixOf ya)) :=
     isPComponent_two_of_quasisimple' hLbX hLbq (by rw [hfix]; exact hQ.sub) hLbe
@@ -118,7 +90,7 @@ theorem psp4_fixed_data {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
     obtain ⟨a, b, hab⟩ := hnab
     exact ⟨e₀ a, e₀ b, fun h => hab (e₀.injective (by simpa only [map_mul] using h))⟩
   have hPc : Subgroup.center (StatedProj (StatedSp 2 F)) = ⊥ :=
-    center_eq_bot_of_simple_nonab hsP hnabP
+    center_eq_bot_of_simple' hsP hnabP
   suffices key : ∃ (A : gsp 2 F) (c : StatedSp 2 F), α = conjAut 2 F A ∧ conjSp 2 F A c = c ∧
       orderOf (SymplecticFlag.proj 2 F c) = 4 by
     obtain ⟨A, c, hA, hc, hord⟩ := key
@@ -206,8 +178,8 @@ theorem psp4_fixed_data {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
           (Nat.card_congr (J.equivMapOfInjective _ φ.injective).toEquiv).symm
         have hc : Nat.card J = Nat.card F * (Nat.card F ^ 2 - 1) := by
           rcases hE with hE | hE
-          · rw [← hcardφ, hE, ← Nat.card_congr (E1Equiv h2).toEquiv, card_SL2]
-          · rw [← hcardφ, hE, ← Nat.card_congr (E2Equiv h2).toEquiv, card_SL2]
+          · rw [← hcardφ, hE, ← Nat.card_congr (E1Equiv h2).toEquiv, card_specialLinearGroup_two]
+          · rw [← hcardφ, hE, ← Nat.card_congr (E2Equiv h2).toEquiv, card_specialLinearGroup_two]
         apply hJ16
         rw [hc]
         exact sixteen_dvd_two_mul_card_SL2 hodd
@@ -228,7 +200,7 @@ theorem psp4_fixed_data {S : Type} [Group S] [Finite S] (hS : IsSimpleGroup S)
         rw [← hJeq, hcard] at h2c
         apply hJ16
         rw [mul_comm, h2c]
-        exact sixteen_dvd_nonsquare_card hqodd
+        exact sixteen_dvd hqodd
       ·
         have ha : (d : F) ≠ 0 := d.ne_zero
         have hA : Amᵀ * formJ 2 F * Am = (-(d : F)) • formJ 2 F := by

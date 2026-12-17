@@ -29,12 +29,6 @@ private theorem centralizerIn_le_left {G : Type u} [Group G] (H : Subgroup G) (g
   intro x hx
   exact (Subgroup.mem_inf.mp hx).1
 
-private theorem mem_elementCentralizer_commute {G : Type u} [Group G] {g c : G}
-    (hc : c ∈ elementCentralizer g) : g * c = c * g := by
-  unfold elementCentralizer at hc
-  rw [Subgroup.mem_centralizer_iff] at hc
-  exact hc g (by simp)
-
 private theorem conjugateCosetPiece_subset_Hg {G : Type u} [Group G]
     {H : Subgroup G} {g x : G}
     (hnorm : normalizesSet (H : Set G) g) (hxH : x ∈ H) :

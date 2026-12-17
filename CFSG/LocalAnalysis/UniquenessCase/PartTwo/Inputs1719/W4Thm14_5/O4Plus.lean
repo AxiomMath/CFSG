@@ -24,7 +24,7 @@ theorem isL2_of_isSubnormal_isNaturalO4Plus {W : Type} [CommGroup W] [Finite W]
   obtain ⟨K, _, _, hK, -, ⟨φ⟩⟩ :=
     PartTwo.exists_mulEquiv_sl2_of_isSubnormal_isNaturalO4Plus hq hLR hnat
   have hq' : CFSG.IsQuasisimple ↥L := CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hq
-  have := MinDegLow.nontrivial_of_isQuasisimple hq
+  have := CGT.Foote82.nontrivial_of_isQuasisimple_inh hq
   exact CFSG.Quasithin.H13.lieModel_psl_two_of_mulEquiv hq'.1 hK
     (φ.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K))
 
@@ -35,7 +35,7 @@ private theorem map_conj_eq_of_conjSet_eq {A : Type*} [Group A] {R Y : Subgroup 
   rw [hR1] at h
   exact h
 
-private theorem commV_eq_top_of_conjSet_eq {W : Type} [CommGroup W] {R Y : Subgroup (MulAut W)}
+public theorem commV_eq_top_of_conjSet_eq {W : Type} [CommGroup W] {R Y : Subgroup (MulAut W)}
     (hsum : IsDirSumOver (conjSet R Y) commV) (hR1 : conjSet R Y = {R}) : commV R = ⊤ := by
   rw [eq_top_iff, ← hsum.2]
   refine iSup_le fun X => ?_
@@ -164,7 +164,7 @@ theorem isOmegaPlus_natOmegaPlus_commutator {W : Type} [CommGroup W]
     rw [Subgroup.mem_bot] at hz ⊢
     rw [hz, map_one]
   have hinj : Function.Injective π' :=
-    CFSG.Quasithin.G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hreal
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hreal
   have hbot := CFSG.RankThree.PartOne.KFU.statedScalars_subgroupOf_statedOmega_quadPlus_eq_bot
     (K := K) (n := 2) (by norm_num)
   exact ⟨⟨⟨2, rfl⟩, K, inferInstance, inferInstance, hK,

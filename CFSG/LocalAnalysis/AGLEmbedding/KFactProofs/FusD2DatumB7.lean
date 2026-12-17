@@ -2,7 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.FusD2Datum
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.BRowsOf
-public import CFSG.Sporadic.Bridge.BFusSevenMain
+public import CFSG.Sporadic.Bridge.BFusSevenGen
 
 public section
 
@@ -18,6 +18,6 @@ theorem d2IndexDatum_B_seven
     (by
       rw [CFSG.AGLEmbedding.card_B_carrier]
       norm_num)
-    CFSG.Sporadic.Bridge.B.fusionGenerationOf_B_seven
+    CFSG.Sporadic.Bridge.B.fusionGenerationOf_B_seven_of_gen
 
 end CFSG.AGLEmbeddingD2

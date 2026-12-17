@@ -24,7 +24,7 @@ theorem cartanFPF_or_swap_g2 (f : ℕ) (hm : F431ModelFacts .G2 0 f) (D : Type) 
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  have := isSimpleGroup_adjointQuotient h3
+  have := GH74.GLS.Stage4.Hex.isSimpleGroup_g2Model h3
   have hU := isSylowTwoOf_modelU h3
   have hcen : Subgroup.center D = ⊥ := (hm D hD).2
   obtain ⟨e', -, hP | hP⟩ := exists_iso_of_yam (g2ModelSystem K h3) hU e A
@@ -41,7 +41,7 @@ theorem faithfulOnType_g2 (f : ℕ) (hm : F431ModelFacts .G2 0 f) (D : Type) [Gr
     (hD : LieModel D .G2 0 2 f) (A : LieAmalgamExt D) (s : Bool) :
     (A.setting (hm D hD).1 (polyNumber .G2) (three_le_polyNumber .G2)).FaithfulOnType s := by
   obtain ⟨-, K, hF, hFin, hcp, h3, -, ⟨e⟩⟩ := g2_quot_data hD
-  have := isSimpleGroup_adjointQuotient h3
+  have := GH74.GLS.Stage4.Hex.isSimpleGroup_g2Model h3
   have hU := isSylowTwoOf_modelU h3
   obtain ⟨b, e', hgen, XD⟩ := exists_xdatum (g2ModelSystem K h3) hU (hm D hD).1 (by norm_num) e A
   exact faithfulOnType_g2Model h3 hU (hm D hD).1 A b XD

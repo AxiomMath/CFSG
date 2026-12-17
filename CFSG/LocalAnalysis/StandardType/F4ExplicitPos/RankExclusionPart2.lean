@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTriD4NoneRank
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.Sp6Port419ReadyPart12
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.CyclicFinish
 public import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.RankExclusionPart1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 @[expose] public section
 
@@ -135,7 +136,7 @@ theorem rank_exclusion_of_models
         StatedSp 2 E ⧸ Subgroup.center (StatedSp 2 E) :=
       quotientCenterCongr e4.symm
     have hZ : Subgroup.center (StatedSp 2 E) = ⊥ :=
-      center_statedSp_eq_bot (n := 2) (E := E)
+      ClassicalPosition.fePSp_dualPair_statedSp_center_eq_bot (n := 2) (F := E)
     let qSp : StatedSp 2 E ⧸ Subgroup.center (StatedSp 2 E) ≃* StatedSp 2 E :=
       (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
     let j : H0 ⧸ Subgroup.center H0 →* StatedSp 2 Ω :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.M11Branch
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -34,14 +35,14 @@ theorem exists_conj_m11SdS {T : Subgroup ↥NativeSporadic.M11} (hT : Nat.card T
   have hS : IsPGroup 2 m11SdS := IsPGroup.of_card (n := 4) (by rw [card_m11SdS]; norm_num)
   have hidx : ¬ 2 ∣ m11SdS.index := by
     have h := Subgroup.card_mul_index m11SdS
-    rw [card_m11SdS, card_m11_kernel] at h
+    rw [card_m11SdS, CFSG.Sporadic.Mathieu.card_M11] at h
     have : m11SdS.index = 495 := by omega
     rw [this]
     norm_num
   have hT2 : IsPGroup 2 T := IsPGroup.of_card (n := 4) (by rw [hT]; norm_num)
   have hTidx : ¬ 2 ∣ T.index := by
     have h := Subgroup.card_mul_index T
-    rw [hT, card_m11_kernel] at h
+    rw [hT, CFSG.Sporadic.Mathieu.card_M11] at h
     have : T.index = 495 := by omega
     rw [this]
     norm_num
@@ -57,10 +58,6 @@ theorem exists_conj_m11SdS {T : Subgroup ↥NativeSporadic.M11} (hT : Nat.card T
 end SD16
 
 section SL23
-
-private theorem sl23_center_sq : ∀ g : SL(2, ZMod 3), (∀ y : SL(2, ZMod 3), y * g = g * y) →
-    g * g = 1 := by
-  decide +kernel
 
 end SL23
 

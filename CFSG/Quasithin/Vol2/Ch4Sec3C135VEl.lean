@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135V
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -50,7 +53,7 @@ theorem le_normalizer_W_of_ne [Finite G] [CharP F 2] (hTQ : ¬ pCoreOf 2 G₀ �
     refine ⟨q, _, h3, ?_⟩
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, coe_cnj]
     group
-  refine le_normalizer_of_conj_mem fun g hg w hw => ?_
+  refine W_le_normalizer_of fun g hg w hw => ?_
   obtain ⟨q, u, hu, rfl⟩ := hrep w hw
   have hgT : g * t₀ * g⁻¹ ∈ pCoreOf 2 G₀ :=
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 G₀ hg) t₀).mp ht₀
@@ -69,11 +72,11 @@ theorem le_normalizer_W_of_ne [Finite G] [CharP F 2] (hTQ : ¬ pCoreOf 2 G₀ �
 theorem le_normalizer_V_of_ne [Finite G] [CharP F 2] (hTQ : ¬ pCoreOf 2 G₀ ≤ c134Q G₀ L) :
     G₀ ≤ Subgroup.normalizer (C.V : Set G) := fun _ hg =>
   mem_normalizer_inf (le_normalizer_pCoreOf 2 G₀ hg)
-    (mem_normalizer_centralizer_of_mem (C.le_normalizer_W_of_ne hTQ hg))
+    (mem_normalizer_centralizer_of_mem_normalizer (C.le_normalizer_W_of_ne hTQ hg))
 
 theorem L_le_normalizer_V [Finite G] : L ≤ Subgroup.normalizer (C.V : Set G) := fun _ hg =>
   mem_normalizer_inf (le_normalizer_pCoreOf 2 G₀ (H.le hg))
-    (mem_normalizer_centralizer_of_mem (C.le_normalizer_W hg))
+    (mem_normalizer_centralizer_of_mem_normalizer (C.le_normalizer_W hg))
 
 theorem cm_mem_W [Finite G] [CharP F 2] {v : G} (hv : v ∈ C.V) (g : ↥L) :
     (cm hv.1 g : G) ∈ C.W := by

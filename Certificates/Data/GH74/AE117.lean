@@ -124,3 +124,41 @@ abbrev spanProp (n : ℕ) : Prop :=
 @[expose] def genCheck₇ (_ : Unit) : Bool := decide (genProp g₁₇ g₂₇ words₇)
 
 end Certificates.AE117
+
+end
+
+namespace CFSG.ClassicalInvolution.Sp62Rec.I1
+open CFSG.ClassicalInvolution.Q3
+open CFSG.ClassicalInvolution.Q3.AE
+open Certificates.AE117
+open scoped Pointwise
+variable {n : ℕ}
+
+public theorem embedVec_vec4 (ι : Fin 4 ↪ Fin n) (s : List (Fin 4)) :
+    embedVec ι (vec4 s) = indL (s.map ι) := by
+  classical
+  funext x
+  by_cases hx : x ∈ Set.range ι
+  · obtain ⟨i, rfl⟩ := hx
+    rw [embedVec_apply]
+    simp only [vec4, indL, List.mem_map, ι.injective.eq_iff, exists_eq_right]
+  · rw [embedVec_of_not_mem ι _ hx]
+    simp only [indL, List.mem_map]
+    split_ifs with h2
+    · obtain ⟨i, -, rfl⟩ := h2
+      exact absurd ⟨i, rfl⟩ hx
+    · rfl
+
+end CFSG.ClassicalInvolution.Sp62Rec.I1
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.Mdl117
+open CFSG.ClassicalInvolution.Q3.AE
+open CFSG.ClassicalInvolution.Q3.AE.Wr
+open Certificates.AE117
+variable {n : ℕ}
+
+public theorem embed_mk (ι : Fin 4 ↪ Fin n) (s : List (Fin 4)) (σ : Equiv.Perm (Fin 4)) :
+    embed ι ⟨vec4 s, σ⟩ = ⟨indL (s.map ι), embedPerm ι σ⟩ :=
+  Wr.ext (Sp62Rec.I1.embedVec_vec4 ι s) rfl
+
+end CFSG.ClassicalInvolution.Q3.TL4.Mdl117

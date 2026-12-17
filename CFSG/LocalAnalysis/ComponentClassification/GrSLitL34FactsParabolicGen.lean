@@ -56,7 +56,7 @@ theorem l34ParabolicGenerationFact :
   set H := (J ⊓ normalizer (T₁ : Set G)) ⊔ (J ⊓ normalizer (T₂ : Set G)) with hH
   have hHJ : H ≤ J := sup_le inf_le_left inf_le_left
   have hPH : P ≤ H := fun p hp =>
-    mem_sup_left ⟨hP.1 hp, le_normalizer_pullP hP hT T0_le_normalizer_U1 hp⟩
+    Subgroup.mem_sup_left ⟨hP.1 hp, le_normalizer_pullP hP hT T0_le_normalizer_U1 hp⟩
   have hlift : ∀ {U : Subgroup (Equiv.Perm (Fin 42))}, U ≤ T0 →
       J ⊓ normalizer (pullP J P hP.1 (U.comap q) : Set G) ≤ H →
       ∀ s ∈ S, s ∈ normalizer (U : Set (Equiv.Perm (Fin 42))) →

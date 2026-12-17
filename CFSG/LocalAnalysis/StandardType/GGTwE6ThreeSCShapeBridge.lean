@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarTwE6ThreeNine
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ToralInner
 public import CFSG.Quasithin.SteinbergCDCentralThreeA6Centralizer
 public import CFSG.Quasithin.H13.A7SharedCubicSylow
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -70,7 +71,7 @@ theorem ggTwE6ThreeSCShapeInput_of_rankFive (h : GGTwE6ThreeRankFiveInput) :
       by_contra htI
       exact hle ((twInndiagAut_le_sup_zpowers hf ht.2 htI).trans
         (sup_le hInnM (Subgroup.zpowers_le.mpr ht.1)))
-  have hKcard : Nat.card K = (2 ^ f) ^ 2 := card_galoisField_two_mul f hf
+  have hKcard : Nat.card K = (2 ^ f) ^ 2 := LieKnownR2.ExcPos.excU7Cover_card_field f hf
   have h3K : 3 ∣ Nat.card K - 1 := by
     rw [hKcard]
     have hfac : (2 ^ f) ^ 2 - 1 = (2 ^ f + 1) * (2 ^ f - 1) := by

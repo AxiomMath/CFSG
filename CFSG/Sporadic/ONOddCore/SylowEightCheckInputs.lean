@@ -1,8 +1,8 @@
 
 module
+public import CFSG.Sporadic.Schreier.ONCheckSmallAuxInputs
+public meta import CFSG.Sporadic.Schreier.ONCheckSmallAuxInputs
 
-public import CFSG.Sporadic.Schreier.ONCheckSmallAuxBase
-public meta import CFSG.Sporadic.Schreier.ONCheckSmallAuxBase
 
 public section
 

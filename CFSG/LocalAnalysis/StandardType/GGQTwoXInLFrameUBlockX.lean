@@ -222,7 +222,7 @@ theorem ggQTwoXInLU_blockX {N : ℕ} {K : Type} [Field K] [Finite K]
   obtain ⟨hp, hBs, hxBs, hLx, -⟩ := hcfg.tableB_facts
   have hx_ne_one : x ≠ 1 := hcfg.1.2.2.2.2.2.2.1.2.2.1
   have hLcomp : IsComponentOf L (ggG0 3 B x L D J ⊓ Subgroup.centralizer ({x} : Set G)) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le
+    IsComponentOf.of_le_of_le
       hcfg.1.2.2.2.2.2.2.1.2.2.2.1
       (le_inf (le_sup_left : L ≤ ggG0 3 B x L D J) hcfg.1.2.2.2.2.2.2.1.2.2.2.1.1) inf_le_right
   obtain ⟨I, hI4, hIconst, hLI⟩ := SUTorus.exists_blockSU_of_isComponentOf_two

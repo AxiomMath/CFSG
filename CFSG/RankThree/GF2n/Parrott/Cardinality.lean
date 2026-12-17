@@ -4,10 +4,10 @@ public import CFSG.RankThree.GF2n.Parrott.Basic
 public import CFSG.GF2Type.Aschbacher1977.SymplecticExclusions
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutU42Aut
 public import Mathlib.GroupTheory.Coset.Card
-public import Certificates.Certificate2012
 public import CFSG.LargeExtraspecial.Types
 public import CFSG.RankThree.GroupTheory.ClassTwoThree
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
+import CFSG.Shared.Adapters.ClassicalCatalogReverse
 
 public section
 
@@ -21,7 +21,7 @@ theorem card_mulAut_of_lieModel_psp_two_three
     {X : Type} [Group X] (h : CFSG.Blueprint.LieModel X .PSp 2 3 1) :
     Nat.card (MulAut X) = 51840 :=
   (CFSG.EvenSporadicStandard.M22Std.card_mulAut_of_lieModel_psu42
-    (CFSG.GF2Type.Aschbacher1977.lieModel_PSU_four_two_of_PSp_two_three h)).1
+    (EvenSporadicStandard.M24Std.KForm.Mod.lieModel_PSU_four_two_of_PSp_two_three h)).1
 
 omit [Finite G] in
 theorem card_quotient_J (h : Tim79a.ParrottHyp z) :

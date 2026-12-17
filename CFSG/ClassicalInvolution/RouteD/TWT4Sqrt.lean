@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TWT4Inv
 public import CFSG.ClassicalInvolution.Asc77.SU4Struct
 public import CFSG.ClassicalInvolution.Asc77.SU4Hyp
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -93,7 +96,7 @@ theorem sqrtBlock_unitary (σ : K ≃+* K) (M : Matrix (Fin 2) (Fin 2) K) (hM2 :
     (hMc : conjTr σ M = -M) {ε h s : K} (hε2 : ε * ε = -1) (hσε : σ ε = -ε) (hσh : σ h = h)
     (hσs : σ s = s) (hh : 2 * h = 1) (hs : s * s = 1) :
     conjTr σ ((h * (1 + s * ε)) • (1 + s • M)) * ((h * (1 + s * ε)) • (1 + s • M)) = 1 := by
-  rw [conjTr_smul', conjTr_add, conjTr_one, conjTr_smul', hMc, map_mul, map_add, map_one,
+  rw [ModelFacts.conjTr_smul_eq, conjTr_add, conjTr_one, ModelFacts.conjTr_smul_eq, hMc, map_mul, map_add, map_one,
     map_mul, hσh, hσs, hσε, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
   have h1 : (1 + s • -M) * (1 + s • M) = (2 : K) • (1 : Matrix (Fin 2) (Fin 2) K) := by
     have : (1 + s • -M) * (1 + s • M) = 1 - (s * s) • (M * M) := by
@@ -124,7 +127,7 @@ theorem exists_sqrt_block (hp : p ≠ 2) {A A' : Su K p f 2} (hA : suMat A * suM
       suMat c * BD (suMat A) 1 = BD (suMat A) 1 * suMat c ∧
       suMat c * BD 1 (suMat A') = BD 1 (suMat A') * suMat c := by
   set σ := unitaryInvolution K p f with hσ
-  have h2 : (2 : K) ≠ 0 := Models.two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   set h : K := (2 : K)⁻¹ with hhdef
   have hh : 2 * h = 1 := mul_inv_cancel₀ h2
   have hσh : σ h = h := by
@@ -199,7 +202,7 @@ theorem su4_twin_block_data (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2)
     simpa [mul_assoc] using this
   have hA₁ : blockEmb K p f 4 2 0 (by norm_num) A * blockEmb K p f 4 2 0 (by norm_num) A *
       (xU K p f)⁻¹ ∈ Subgroup.center (Su K p f 4) := by
-    refine CFSG.ClassicalInvolution.RouteD.SCRSL4.mem_center_of_conj (g := g) ?_
+    refine mem_center_of_conj (g := g) ?_
     have e : g * (blockEmb K p f 4 2 0 (by norm_num) A * blockEmb K p f 4 2 0 (by norm_num) A *
         (xU K p f)⁻¹) * g⁻¹ = a * a * x⁻¹ := by
       rw [← hae, hA, hxg']
@@ -208,7 +211,7 @@ theorem su4_twin_block_data (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2)
     exact hsq
   have hA₂ : blockEmb K p f 4 2 2 (by norm_num) A' * blockEmb K p f 4 2 2 (by norm_num) A' *
       (xU K p f)⁻¹ ∈ Subgroup.center (Su K p f 4) := by
-    refine CFSG.ClassicalInvolution.RouteD.SCRSL4.mem_center_of_conj (g := g) ?_
+    refine mem_center_of_conj (g := g) ?_
     have e : g * (blockEmb K p f 4 2 2 (by norm_num) A' * blockEmb K p f 4 2 2 (by norm_num) A' *
         (xU K p f)⁻¹) * g⁻¹ = a' * a' * x⁻¹ := by
       rw [← hae', hA', hxg']
@@ -362,7 +365,7 @@ theorem twinMF_sqrt_central (hp2 : p ≠ 2) {e : ℕ} (hq : 5 ≤ p ^ e) (hmod :
       omega⟩
   have : NeZero (2 * e) := ⟨by omega⟩
   have hK : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 :=
-    CFSG.ClassicalInvolution.ModelFacts.UnitaryAut.card_galoisField_two_mul_eq hq
+    card_K hq
   obtain ⟨φ, hφ⟩ := CFSG.ClassicalInvolution.RouteD.psu_model_equiv hp2 hadm
   have hRm := (hφ R).mp hd.mem
   have hR'm := (hφ R').mp hd.mem'
@@ -382,16 +385,16 @@ theorem twinMF_sqrt_central (hp2 : p ≠ 2) {e : ℕ} (hq : 5 ≤ p ^ e) (hmod :
   have hx'1m : φ x' ≠ 1 := fun h => hd.nx' (φ.injective (h.trans (map_one φ).symm))
   have hsamem : φ x * (φ x')⁻¹ ∈ Subgroup.center (Su (GaloisField p (2 * e)) p e 4) := by
     rw [← map_inv, ← map_mul]
-    exact CFSG.ClassicalInvolution.RouteD.SCRSu4.mem_center_map φ hd.same
+    exact mem_center_map φ hd.same
   have ham : φ a ∈ R.map φ.toMonoidHom := ⟨a, ha, rfl⟩
   have ha'm : φ a' ∈ R'.map φ.toMonoidHom := ⟨a', ha', rfl⟩
   have hsqm : φ a * φ a * (φ x)⁻¹ ∈ Subgroup.center (Su (GaloisField p (2 * e)) p e 4) := by
     rw [← map_inv, ← map_mul, ← map_mul]
-    exact CFSG.ClassicalInvolution.RouteD.SCRSu4.mem_center_map φ hsq
+    exact mem_center_map φ hsq
   have hsq'm : φ a' * φ a' * (φ x')⁻¹ ∈ Subgroup.center (Su (GaloisField p (2 * e)) p e 4) := by
     rw [← map_inv, ← map_mul, ← map_mul]
-    exact CFSG.ClassicalInvolution.RouteD.SCRSu4.mem_center_map φ hsq'
-  obtain ⟨ι, hι2, hσι⟩ := exists_iota hK hmod
+    exact mem_center_map φ hsq'
+  obtain ⟨ι, hι2, hσι⟩ := SU4Pattern.exists_sqrt_neg_one_three hK hmod
   have hc' : ∀ y ∈ S.map φ.toMonoidHom, y * (φ a * φ a') = (φ a * φ a') * y := by
     rintro _ ⟨s, hs, rfl⟩
     show φ s * (φ a * φ a') = (φ a * φ a') * φ s
@@ -400,7 +403,7 @@ theorem twinMF_sqrt_central (hp2 : p ≠ 2) {e : ℕ} (hq : 5 ≤ p ^ e) (hmod :
       Subgroup.center (Su (GaloisField p (2 * e)) p e 4) := by
     intro s hs
     have hs' : φ.symm s ∈ ψ.ker := hs
-    have := CFSG.ClassicalInvolution.RouteD.SCRSu4.mem_center_map φ (hker hs')
+    have := mem_center_map φ (hker hs')
     simpa using this
   obtain ⟨r', hr'L, c', hc'L, hr'2, hr'1, hr'c, hc'c, hc'a, hc'a'⟩ :=
     exists_sqrt_inv_of_fund_centralizing hK hp2 hq hRm hR'm hnem hxm hxcm hx1m hx'm hx'cm hx'1m
@@ -416,7 +419,7 @@ theorem twinMF_sqrt_central (hp2 : p ≠ 2) {e : ℕ} (hq : 5 ≤ p ^ e) (hmod :
     show ψ (φ.symm (φ r)) = 1
     rw [MulEquiv.symm_apply_apply]
     exact h
-  · have := CFSG.ClassicalInvolution.RouteD.SCRSu4.mem_center_map φ.symm hr'c
+  · have := mem_center_map φ.symm hr'c
     simpa [map_mul] using this
   · apply φ.injective
     rw [map_mul]

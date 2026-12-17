@@ -187,7 +187,7 @@ theorem uniq_E [Finite G] {E : Subgroup G} (hE : E ≤ H ⊔ T) (hEel : IsElemAb
   by_contra hne
   have hEP : ¬ E ≤ Hzero H f := fun h =>
     hne (Subgroup.eq_of_le_of_card_ge h (by rw [hEc, c.c2.P_card]))
-  obtain ⟨a₁, ha₁E, ha₁P⟩ := IsConcreteLE.not_le_iff_exists.1 hEP
+  obtain ⟨a₁, ha₁E, ha₁P⟩ := not_le_iff_exists_mem_notMem.1 hEP
   have hEc' : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb => (hEel a ha).2 b hb
   have hP := c.c2.c3
   have hB4 : Nat.card ↥(E ⊓ Hzero H f) ≤ 4 := by

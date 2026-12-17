@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Transvection.RelBuildSUData
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,10 +21,10 @@ theorem d7b_aux {y x u A B C L L' : G} (hA : x * ⁅y, u⁆ * x⁻¹ = A * ⁅y,
     (hyc : ⁅y, ⁅x, u⁆⁆ = C * L) (hAV : A * ⁅y, x⁆ = ⁅y, x⁆ * A)
     (hVV : ⁅y, x⁆ * ⁅y, u⁆ = L' * ⁅y, u⁆ * ⁅y, x⁆) (hBV : B * ⁅y, u⁆ = ⁅y, u⁆ * B)
     (hLB : L * B = B * L) : A * L' = C * B * L := by
-  have e₁ : ⁅y, x * u⁆ = ⁅y, x⁆ * (A * ⁅y, u⁆) := by rw [comm_mul_right, hA]
+  have e₁ : ⁅y, x * u⁆ = ⁅y, x⁆ * (A * ⁅y, u⁆) := by rw [commutatorElement_mul_right', hA]
   have e₂ : x * u = ⁅x, u⁆ * (u * x) := by simp only [commutatorElement_def]; group
   have e₃ : ⁅y, x * u⁆ = C * L * (⁅y, u⁆ * (B * ⁅y, x⁆)) := by
-    rw [e₂, comm_mul_right, hyc, comm_mul_right, hB]
+    rw [e₂, commutatorElement_mul_right', hyc, commutatorElement_mul_right', hB]
     congr 1
     calc ⁅x, u⁆ * (⁅y, u⁆ * (B * ⁅y, x⁆)) * ⁅x, u⁆⁻¹ =
           ⁅x, u⁆ * ⁅y, u⁆ * B * ⁅y, x⁆ * ⁅x, u⁆⁻¹ := by group
@@ -44,10 +45,6 @@ theorem mul_eq_of_mul_eq {X Y L L' : G} (h : X * L' = Y * L) (hY : Y * Y = 1)
   calc Y * X = Y * (X * L') * L' := by rw [mul_assoc, mul_assoc, hL, mul_one]
     _ = Y * Y * L * L' := by rw [h]; group
     _ = L * L' := by rw [hY, one_mul]
-
-theorem conj_eq_commutator_mul (x g : G) : x * g * x⁻¹ = ⁅x, g⁆ * g := by
-  simp only [commutatorElement_def]
-  group
 
 @[expose] noncomputable def lamTw (hσ : ∀ c, σ (σ c) = c) (e : Bool) {l : F} (hl : l ≠ 0) :
     F ≃+ F where
@@ -215,8 +212,8 @@ theorem d7b_identity [CharP F 2] (hσ : ∀ c, σ (σ c) = c) (hne : ∃ θ, σ 
     (B := D.ξ (.inl j) (.inl k) (D.μ k i j (σ (s * a)) b))
     (C := D.ξ (.inl k) (.inl j) (s * τ)) (L := D.ξL (.inl k) (σ s * s * τ))
     (L' := D.ξL (.inl k) (s * a * σ (s * b) + σ (s * a) * (s * b)))
-    (by rw [hyu, RelBuild.conj_eq_commutator_mul, hA])
-    (by rw [hyx, RelBuild.conj_eq_commutator_mul, hB])
+    (by rw [hyu, conj_eq_commutator_mul, hA])
+    (by rw [hyx, conj_eq_commutator_mul, hB])
     (by
       rw [hxu, hyu]
       exact commutatorElement_eq_one_iff_mul_comm.1 (D.commLS' ikI (by simp) (by simp) hτσ _))

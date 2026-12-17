@@ -90,14 +90,6 @@ theorem exists_gallery_of_isChamberModel (a b : F) :
 
 end Model
 
-theorem firstJ_eq : firstJ = {j : Fin 4 | j ≠ 0} := by
-  ext j
-  fin_cases j <;> simp [firstJ]
-
-theorem fourthJ_eq : FourthResidue.fourthJ = {j : Fin 4 | j ≠ 3} := by
-  ext j
-  fin_cases j <;> simp [FourthResidue.fourthJ]
-
 theorem isBuildingOn_of_eq_types {ι : Type*} {M : CoxeterMatrix ι} {W : Type*} [Group W]
     {cs : CoxeterSystem M W} {C : Type*} {δ : C → C → W} {J J' : Set ι} {R : Set C}
     (h : IsBuildingOn cs δ J R) (e : J = J') : IsBuildingOn cs δ J' R :=
@@ -113,7 +105,7 @@ abbrev unitChamber :
 theorem isBuildingOn_unitDist :
     IsBuildingOn nativeCoxeterSystem unitDist {j | j ≠ 0} Set.univ :=
   isBuildingOn_of_eq_types (isBuildingOn_modelChamber E6.StdF4.isChamberModel_modelU
-    isWeylDistanceBuilding_stdDistance rfl) firstJ_eq
+    isWeylDistanceBuilding_stdDistance rfl) firstJ_eq_setOf
 
 theorem unitDist_adj_iff
     (a b : PFlag UData) (j : Fin 4) :
@@ -128,7 +120,7 @@ theorem encard_unit_panel
       if (j : ℕ) < 2 then 3 else 5 := by
   rw [encard_panel_modelChamber E6.StdF4.isChamberModel_modelU
     isWeylDistanceBuilding_stdDistance rfl (fun _ _ _ => Iff.rfl) a
-    (by rw [firstJ_eq]; exact hj)]
+    (by rw [firstJ_eq_setOf]; exact hj)]
   exact encard_panel_stdDistance j _
 
 theorem exists_unit_gallery
@@ -137,7 +129,7 @@ theorem exists_unit_gallery
       (∀ j ∈ galleryType γ, j ∈ {j : Fin 4 | j ≠ 0}) ∧ galleryEnd a γ = b := by
   obtain ⟨γ, h1, h2, h3⟩ := exists_gallery_of_isChamberModel E6.StdF4.isChamberModel_modelU
     isWeylDistanceBuilding_stdDistance rfl (fun _ _ _ => Iff.rfl) a b
-  exact ⟨γ, h1, fun j hj => by simpa [firstJ_eq] using h2 j hj, h3⟩
+  exact ⟨γ, h1, fun j hj => by simpa [firstJ_eq_setOf] using h2 j hj, h3⟩
 
 abbrev orthChamber :
     PFlag OData → stdChamber := modelChamber E6.StdF4.isChamberModel_modelO
@@ -149,7 +141,7 @@ abbrev orthChamber :
 theorem isBuildingOn_orthDist :
     IsBuildingOn nativeCoxeterSystem orthDist {j | j ≠ 3} Set.univ :=
   isBuildingOn_of_eq_types (isBuildingOn_modelChamber E6.StdF4.isChamberModel_modelO
-    isWeylDistanceBuilding_stdDistance rfl) fourthJ_eq
+    isWeylDistanceBuilding_stdDistance rfl) fourthJ_eq_setOf
 
 theorem orthDist_adj_iff
     (a b : PFlag OData) (j : Fin 4) :
@@ -164,7 +156,7 @@ theorem encard_orth_panel
       if (j : ℕ) < 2 then 3 else 5 := by
   rw [encard_panel_modelChamber E6.StdF4.isChamberModel_modelO
     isWeylDistanceBuilding_stdDistance rfl (fun _ _ _ => Iff.rfl) a
-    (by rw [fourthJ_eq]; exact hj)]
+    (by rw [fourthJ_eq_setOf]; exact hj)]
   exact encard_panel_stdDistance j _
 
 theorem exists_orth_gallery
@@ -173,6 +165,6 @@ theorem exists_orth_gallery
       (∀ j ∈ galleryType γ, j ∈ {j : Fin 4 | j ≠ 3}) ∧ galleryEnd a γ = b := by
   obtain ⟨γ, h1, h2, h3⟩ := exists_gallery_of_isChamberModel E6.StdF4.isChamberModel_modelO
     isWeylDistanceBuilding_stdDistance rfl (fun _ _ _ => Iff.rfl) a b
-  exact ⟨γ, h1, fun j hj => by simpa [fourthJ_eq] using h2 j hj, h3⟩
+  exact ⟨γ, h1, fun j hj => by simpa [fourthJ_eq_setOf] using h2 j hj, h3⟩
 
 end CFSG.Monster.B.TwoA.Amalgam

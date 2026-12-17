@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AL3j
 public import CFSG.Quasithin.H13.L32AL3e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

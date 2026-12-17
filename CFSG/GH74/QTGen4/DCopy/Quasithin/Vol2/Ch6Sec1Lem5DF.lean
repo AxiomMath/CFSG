@@ -53,14 +53,14 @@ theorem false_of_s3_ch615_F4 (h432 : Stmt4_3_2_F4) (hDSB : DSBLoc_F4) (c : Cx615
       by_contra hne
       have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (L ⊔ P₁ ⊔ S) : Set G)) :=
         ⟨_, hne, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _, rfl⟩
-      obtain ⟨K, hK, hle⟩ := exists_maxTwoLocal_ge hloc
+      obtain ⟨K, hK, hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
       have hG0 : L ⊔ P₁ ⊔ S ≤ K :=
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _).trans hle
       have hKM : K = M := (h432 G T M L h.simple h.nonabelian h.qtke h.sylow h.maxTwoLocal h.T_le
         h.maximal h.faithful h.L_le h.normal ⟨n, h.two_le, h.lie⟩).1 K hK
           (le_sup_left.trans (le_sup_left.trans hG0))
       exact hP₁M (hKM ▸ (le_sup_right.trans (le_sup_left.trans hG0)))
-  have hqt : IsQuasithinSub (L ⊔ P₁ ⊔ S) := isQuasithinSub_of_qtke' h.qtke _
+  have hqt : IsQuasithinSub (L ⊔ P₁ ⊔ S) := isQuasithinSub_of_qtke h.qtke _
   have hnorm : (S.subgroupOf (S ⊔ borelOf L S)).Normal ∨
       (S.subgroupOf (S ⊔ borelOf P₁ S)).Normal := by
     right

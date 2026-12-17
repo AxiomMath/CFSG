@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127DegGamma
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127DegNorm
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellAlt3
 public import CFSG.Quasithin.Background.C116Two.FixModVec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -81,15 +83,15 @@ theorem exists_normFixed_lin2 {P T K : Subgroup G}
   classical
   have hK : IsShort2 K := hKP.1.1
   obtain ⟨F, _, _, D, hcard, hrange⟩ := modData_of_lin2 hlin
-  have : CharP F 2 := charP_two_of_card (by omega) hcard
+  have : CharP F 2 := charP_two_of_card_line (by omega) hcard
   have hq4 : 4 ≤ Fintype.card F := by
     rw [hcard]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   set J := thompsonJ T with hJdef
-  have hJT : J ≤ T := C1GN.thompsonJ_le T
+  have hJT : J ≤ T := Setup.Campbell.thompsonJ_le_self' T
   have hJN : J ≤ Subgroup.normalizer (K : Set G) := by
-    have h := A3.le_normalizer_commutator_left J K
+    have h := Subgroup.normalizer_commutator_ge_left J K
     rwa [Subgroup.commutator_comm, hKJ] at h
   have hUe : IsElemAbelian 2 (blockU K) := C5.isElemAbelian_two_iff.2 (C1.elemAb2_blockU hK)
   have hAle : ∀ A, IsMaxElemAbelian T A → A ≤ J := fun A hA => le_iSup₂_of_le A hA le_rfl
@@ -319,15 +321,6 @@ section
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem blockZ_eq_bot_of_alt3 {K : Subgroup G} (hK : IsShort2 K) (h3 : IsAltType K 3) :
-    blockZ K = ⊥ := by
-  obtain ⟨α, hα, hαk, -⟩ := h3
-  have hcard : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 3 := by
-    rw [← hαk, Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective α hα).toEquiv,
-      Nat.card_eq_fintype_card, card_alternatingGroup]
-    simp [Nat.factorial]
-  exact (Setup.Campbell.short_order_three_is_alternating_four hK hcard).2.2.1
-
 theorem exists_normFixed_of_blockZ_eq_bot {T K : Subgroup G} (hK : IsShort2 K)
     (hZ : blockZ K = ⊥) (hT2 : IsPGroup 2 T) :
     ∃ u ∈ blockU K, u ∉ blockZ K ∧
@@ -336,9 +329,9 @@ theorem exists_normFixed_of_blockZ_eq_bot {T K : Subgroup G} (hK : IsShort2 K)
   have hNN : T ⊓ Subgroup.normalizer (K : Set G) ≤ Subgroup.normalizer (K : Set G) := inf_le_right
   obtain ⟨u, hu, huZ, hfix⟩ := C116Two.exists_fixedCoset_ne (U := blockU K) (Z := blockZ K)
     (J := T ⊓ Subgroup.normalizer (K : Set G)) (C1.isPGroup_blockU hK) hK.2.2.2.2.1 hN2
-    (fun j hj _ hx => C116Two.conj_mem_of_mem_normalizer
+    (fun j hj _ hx => conj_mem_of_normalizer
       (C1.mem_normalizer_blockU (hNN hj)) hx)
-    (fun j hj _ hx => C116Two.conj_mem_of_mem_normalizer
+    (fun j hj _ hx => conj_mem_of_normalizer
       (C1.mem_normalizer_blockZ (hNN hj)) hx)
   refine ⟨u, hu, huZ, fun x hx => ?_⟩
   have h1 := hfix x hx

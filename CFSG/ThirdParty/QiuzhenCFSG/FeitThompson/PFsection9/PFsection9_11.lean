@@ -4,7 +4,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection3.PFsection3_9
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_3
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_7
-public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_8
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_9
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_10
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_3
@@ -15,6 +14,13 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_6
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_8
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_5_b
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_15
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Basic.Complex.Basic
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 namespace CFSG
 end CFSG
@@ -134,74 +140,6 @@ public theorem theorem_9_11_equal_degree_interface
   exact ⟨R, hsetup, h52a, h52b, h52c, h52d, h52e,
     theorem_9_9_equal_degree_H0Cprime M MF H0 C p (Nat.card W1) u SH0 SH0C SH0Cprime hdata⟩
 
-public theorem integerSpan_mono_sec9
-  {H : Type*} [Group H]
-  {S1 S2 : Finset (Section1.ClassFunction H)}
-  (hsub : S1 ⊆ S2)
-  {χ : Section1.ClassFunction H} :
-  Section5.integerSpan S1 χ → Section5.integerSpan S2 χ := by
-  classical
-  rintro ⟨v, rfl⟩
-  let w : Section1.CoeffVector S2 := fun y =>
-    if hy : (y : Section1.ClassFunction H) ∈ S1 then v ⟨y, hy⟩ else 0
-  refine ⟨w, ?_⟩
-  ext g
-  have hsum := Finset.sum_subset
-      (s₁ := S1) (s₂ := S2)
-      (f := fun y : Section1.ClassFunction H =>
-        (((if hy : y ∈ S1 then v ⟨y, hy⟩ else 0 : Int) : ℂ) * y g))
-      hsub
-      (by
-        intro y _hyS2 hyS1
-        simp [hyS1])
-  simpa +contextual [Section1.evalCoeff, w, smul_eq_mul, ← S1.sum_attach,
-    ← S2.sum_attach] using hsum
-
-public theorem hypothesis_5_2_b_subset_sec9
-  {L : Type u} [Group L] [Finite L]
-  {G : Type u} [Group G] [Finite G]
-  {S1 S : Finset (Section1.ClassFunction L)}
-  (hsub : S1 ⊆ S)
-  {T : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G}
-  (h52b : Section5.hypothesis_5_2_b_statement S T) :
-  Section5.hypothesis_5_2_b_statement S1 T := by
-  constructor
-  · intro φ ψ hφ hψ
-    exact h52b.1 φ ψ
-      ⟨integerSpan_mono_sec9 hsub hφ.1, hφ.2⟩
-      ⟨integerSpan_mono_sec9 hsub hψ.1, hψ.2⟩
-  · intro χ hχ
-    exact h52b.2 χ ⟨integerSpan_mono_sec9 hsub hχ.1, hχ.2⟩
-
-public theorem hypothesis_5_2_statement_subset_sec9
-  {L : Type u} [Group L] [Finite L]
-  {G : Type u} [Group G] [Finite G]
-  {S1 S : Finset (Section1.ClassFunction L)}
-  {T : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G}
-  (hsub : S1 ⊆ S)
-  (hne : S1.Nonempty)
-  (hclosed : ∀ χ : Section1.ClassFunction L,
-    χ ∈ S1 → Section1.conjugateCharacter χ ∈ S1) :
-  Section5.hypothesis_5_2_statement S T →
-    Section5.hypothesis_5_2_statement S1 T := by
-  intro h52
-  rcases h52 with ⟨hsetup, R, h52a, h52b, h52c, h52d, h52e⟩
-  let R1 : S1 → Finset (Section1.ClassFunction G) := fun X =>
-    R ⟨(X : Section1.ClassFunction L), hsub X.property⟩
-  refine ⟨?_, R1, ?_, ?_, ?_, ?_, ?_⟩
-  · exact ⟨hne, fun X => hsetup.2 ⟨(X : Section1.ClassFunction L), hsub X.property⟩⟩
-  · intro X
-    exact ⟨hclosed (X : Section1.ClassFunction L) X.property,
-      (h52a ⟨(X : Section1.ClassFunction L), hsub X.property⟩).2⟩
-  · exact hypothesis_5_2_b_subset_sec9 hsub h52b
-  · intro χ ψ hχ hψ hneχψ
-    exact h52c (hsub hχ) (hsub hψ) hneχψ
-  · intro X
-    exact h52d ⟨(X : Section1.ClassFunction L), hsub X.property⟩
-  · intro X Y hYX hYXbar
-    exact h52e ⟨(X : Section1.ClassFunction L), hsub X.property⟩
-      ⟨(Y : Section1.ClassFunction L), hsub Y.property⟩ hYX hYXbar
-
 
 public theorem hypothesis_5_2_statement_of_same_difference_transforms_sec9
   {L : Type u} [Group L] [Finite L]
@@ -238,7 +176,7 @@ public theorem coherentFamilyForT_of_equal_degree_subfamily_sec9
               Section1.degree (Y : Section1.ClassFunction M)) →
             coherentFamilyForT M S1 T := by
   intro hsub hne hclosed h52 hdeg
-  rcases hypothesis_5_2_statement_subset_sec9 hsub hne hclosed h52 with
+  rcases Section5.hypothesis_5_2_statement_subset hsub hne hclosed h52 with
     ⟨hsetup, R, h52a, h52b, h52c, h52d, h52e⟩
   refine coherentFamilyForT_of_section5_equal_degree M S1 T ?_
   exact ⟨R, hsetup, h52a, h52b, h52c, h52d, h52e, hdeg⟩
@@ -323,13 +261,6 @@ public theorem theorem_9_11_case_a_initial_degree_subfamily_coherent
     (degreeSubfamily_equal_degree_sec9 M SH0Cprime (Nat.card W1 * a))
   exact degreeSubfamily_closed_under_conjugate_sec9 M SH0Cprime T
     (Nat.card W1 * a) h52
-
-public theorem conjugateCharacter_involutive_sec9
-  {G : Type u} [Group G]
-  (χ : Section1.ClassFunction G) :
-  Section1.conjugateCharacter (Section1.conjugateCharacter χ) = χ := by
-  ext g
-  simp [Section1.conjugateCharacter]
 
 public def conjugationClosedSubfamily_sec9
   {G : Type u} [Group G]
@@ -426,24 +357,6 @@ public theorem degree_eq_nat_of_isCharacter_sec9
   rintro ⟨V, _hadd, _hmod, _hfd, ρ, rfl⟩
   exact ⟨Module.finrank ℂ V, Section1.degree_representation_character ρ⟩
 
-public theorem character_eq_zero_of_isCharacter_degree_zero_sec9
-  {G : Type u} [Group G] [Finite G]
-  {χ : Section1.ClassFunction G} :
-  Section1.IsCharacter χ →
-    Section1.degree χ = 0 →
-      χ = 0 := by
-  rintro ⟨V, _hadd, _hmod, _hfd, ρ, rfl⟩ hdegree
-  have hfinC : (Module.finrank ℂ V : ℂ) = 0 := by
-    simpa [Section1.degree_representation_character ρ] using hdegree
-  have hfin : Module.finrank ℂ V = 0 := by
-    exact_mod_cast hfinC
-  have hsub : Subsingleton V := Module.finrank_zero_iff.mp hfin
-  ext g
-  have hzero : (ρ g : V →ₗ[ℂ] V) = 0 := by
-    ext v
-    exact hsub.elim _ _
-  simp [Representation.character, hzero]
-
 public theorem degree_nat_of_hypothesis_5_2_mem_sec9
   {G : Type u} [Group G] [Finite G]
   (M : Subgroup G)
@@ -472,7 +385,7 @@ public theorem degree_nat_pos_of_hypothesis_5_2_mem_sec9
   by_contra hdpos
   have hd0 : d = 0 := Nat.eq_zero_of_not_pos hdpos
   have hχzero : χ = 0 :=
-    character_eq_zero_of_isCharacter_degree_zero_sec9
+    Section5.character_eq_zero_of_degree_zero_pf56
       (hsetup.2 ⟨χ, hχ⟩) (by simpa [hd0] using hd)
   have hconj_zero :
       Section1.conjugateCharacter (0 : Section1.ClassFunction M) = 0 := by
@@ -556,16 +469,6 @@ public theorem isCharacter_of_isIrreducibleCharacterOnGroup_sec9
   simpa [hχ] using
     (uliftRepresentation_sec9_character (G := G) (V := Fin n → ℂ) (ρ := ρ) g).symm
 
-public theorem cfNormSq_eq_one_of_isIrreducibleCharacterOnGroup_sec9
-  {G : Type u} [Group G] [Finite G]
-  {χ : Section1.ClassFunction G} :
-  Section1.IsIrreducibleCharacterOnGroup χ →
-    Section5.cfNormSq χ = 1 := by
-  intro hχ
-  unfold Section5.cfNormSq
-  rw [Section1.scalarProduct_irreducibleCharacter_self hχ]
-  simp
-
 public def pairExtensionStepData_sec9
   {G : Type u} [Group G] [Finite G]
   (S S1 : Finset (Section1.ClassFunction G)) : Prop :=
@@ -583,7 +486,7 @@ private theorem theorem_9_11_case_a_conjugate_not_mem_of_not_mem_closed_sec9
   intro hclosed χ hχnot hχbar
   exact hχnot (by
     have hback := hclosed (Section1.conjugateCharacter χ) hχbar
-    simpa [conjugateCharacter_involutive_sec9 χ] using hback)
+    simpa [Section6.theorem_6_6_conjugateCharacter_involutive χ] using hback)
 
 private theorem theorem_9_11_case_a_no_step_degreeData_of_outside_sec9
   {G : Type u} [Group G] [Finite G]
@@ -671,7 +574,7 @@ private theorem theorem_9_11_case_a_irreducible_subfamily_weighted_sum_lower_sec
       exact_mod_cast hcast
     have hcf :
         Section5.cfNormSq (χ : Section1.ClassFunction M) = 1 :=
-      cfNormSq_eq_one_of_isIrreducibleCharacterOnGroup_sec9
+      Section6.theorem_6_6_cfNormSq_irreducible
         (hIchar (χ : Section1.ClassFunction M) χ.property).1
     simp [term, emb, hdeg_eq, hcf]
   have himage_sum :
@@ -1356,14 +1259,6 @@ private theorem isIrreducibleCharacterOnGroup_comp_surjective_sec9
     · ext h
       simp [ρH, hχeq, Representation.character]
 
-private theorem isIrreducibleCharacterOnGroup_comp_mulEquiv_sec9
-    {H K : Type u} [Group H] [Finite H] [Group K] [Finite K]
-    (e : H ≃* K) {χ : Section1.ClassFunction K}
-    (hχirr : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsIrreducibleCharacterOnGroup (fun h : H => χ (e h)) :=
-  isIrreducibleCharacterOnGroup_comp_surjective_sec9 e.toMonoidHom
-    e.surjective hχirr
-
 private theorem degree_comp_mulEquiv_sec9
     {H K : Type u} [Group H] [Group K]
     (e : H ≃* K) (χ : Section1.ClassFunction K) :
@@ -1393,18 +1288,6 @@ private theorem subgroupInKernel'_map_of_comp_sec9
     have hx := hχker ⟨x, hxA⟩
     simpa [Section1.degree, hfx] using hx
 
-
-private theorem degree_conjugateOrbitConj_pf9113_sec9
-    {G : Type u} [Group G] (H : Subgroup G) [H.Normal]
-    (θ : Section1.ClassFunction H)
-    (i : Section1.conjugateOrbitIndex H θ) :
-    Section1.degree (Section1.conjugateOrbitConj H θ i) =
-      Section1.degree θ := by
-    refine Quotient.inductionOn i ?_
-    intro g
-    unfold Section1.conjugateOrbitConj Section1.conjugateOnNormal
-      Section1.degree
-    exact congrArg θ (Subtype.ext (by simp))
 
 private theorem isIrreducibleCharacterOnGroup_conjugateOrbitConj_pf9113_sec9
     {G : Type u} [Group G] [Finite G]
@@ -1461,95 +1344,6 @@ private theorem subgroupInKernel'_conjugateOnNormal_iff_pf9113_sec9
       rw [hdeg]
       simpa [Section1.conjugateOnNormal] using hker'
 
-private theorem subgroupInKernel'_conjugateOrbitConj_iff_pf9113_sec9
-    {G : Type u} [Group G]
-    (H A : Subgroup G) [H.Normal] [A.Normal] (hAH : A ≤ H)
-    (θ : Section1.ClassFunction H)
-    (i : Section1.conjugateOrbitIndex H θ) :
-    Section1.subgroupInKernel'
-        (Section1.conjugateOrbitConj H θ i) (A.subgroupOf H) ↔
-      Section1.subgroupInKernel' θ (A.subgroupOf H) := by
-    refine Quotient.inductionOn i ?_
-    intro x
-    exact subgroupInKernel'_conjugateOnNormal_iff_pf9113_sec9 H A hAH θ x
-
-private theorem inducedCF_conjugateOnNormal_pf9113_sec9
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) [Finite H] [hH : H.Normal]
-    (θ : Section1.ClassFunction H) (g : G) :
-    Section1.inducedCF H (Section1.conjugateOnNormal H θ g) =
-      Section1.inducedCF H θ := by
-    classical
-    let : Fintype G := Fintype.ofFinite G
-    funext y
-    let f : G → ℂ := fun z =>
-      if hz : z * y * z⁻¹ ∈ H then
-        θ ⟨z * y * z⁻¹, hz⟩
-      else
-        0
-    unfold Section1.inducedCF Section1.inducedClassFunction
-    have hsum :
-        ∑ x : G,
-            (if hx : x * y * x⁻¹ ∈ H then
-              Section1.conjugateOnNormal H θ g ⟨x * y * x⁻¹, hx⟩
-            else
-              0) =
-          ∑ x : G, f (g * x) := by
-      refine Finset.sum_congr rfl ?_
-      intro x _hx
-      have hmem :
-          x * y * x⁻¹ ∈ H ↔ g * x * y * (x⁻¹ * g⁻¹) ∈ H := by
-        constructor
-        · intro hxy
-          have hgxy : g * (x * y * x⁻¹) * g⁻¹ ∈ H := hH.conj_mem _ hxy g
-          simpa [mul_assoc] using hgxy
-        · intro hgxy
-          have hgxy' : g⁻¹ * (g * x * y * (x⁻¹ * g⁻¹)) * (g⁻¹)⁻¹ ∈ H :=
-            hH.conj_mem _ hgxy g⁻¹
-          simpa [mul_assoc] using hgxy'
-      by_cases hxH : x * y * x⁻¹ ∈ H
-      · have hgxH : g * x * y * (x⁻¹ * g⁻¹) ∈ H := hmem.mp hxH
-        have hxH' : x * (y * x⁻¹) ∈ H := by
-          simpa [mul_assoc] using hxH
-        have hgxH' : g * (x * (y * (x⁻¹ * g⁻¹))) ∈ H := by
-          simpa [mul_assoc] using hgxH
-        rw [show f (g * x) =
-          if h : g * (x * (y * (x⁻¹ * g⁻¹))) ∈ H then
-            θ ⟨g * (x * (y * (x⁻¹ * g⁻¹))), h⟩
-          else 0 by simp [f, mul_assoc]]
-        simp [Section1.conjugateOnNormal, hxH', hgxH', mul_assoc]
-      · have hgxH : ¬ g * x * y * (x⁻¹ * g⁻¹) ∈ H := by
-          exact fun h => hxH (hmem.mpr h)
-        have hxH' : ¬ x * (y * x⁻¹) ∈ H := by
-          simpa [mul_assoc] using hxH
-        have hgxH' : ¬ g * (x * (y * (x⁻¹ * g⁻¹))) ∈ H := by
-          simpa [mul_assoc] using hgxH
-        rw [show f (g * x) =
-          if h : g * (x * (y * (x⁻¹ * g⁻¹))) ∈ H then
-            θ ⟨g * (x * (y * (x⁻¹ * g⁻¹))), h⟩
-          else 0 by simp [f, mul_assoc]]
-        simp [hxH', hgxH', mul_assoc]
-    calc
-      (Nat.card H : ℂ)⁻¹ *
-          ∑ x : G,
-            (if hx : x * y * x⁻¹ ∈ H then
-              Section1.conjugateOnNormal H θ g ⟨x * y * x⁻¹, hx⟩
-            else
-              0)
-          =
-        (Nat.card H : ℂ)⁻¹ * ∑ x : G, f (g * x) := by
-            rw [hsum]
-      _ = (Nat.card H : ℂ)⁻¹ * ∑ z : G, f z := by
-            congr 1
-            simpa using (Equiv.sum_comp (Equiv.mulLeft g) f)
-      _ = (Nat.card H : ℂ)⁻¹ *
-          ∑ z : G,
-            (if hz : z * y * z⁻¹ ∈ H then
-              θ ⟨z * y * z⁻¹, hz⟩
-            else
-              0) := by
-            rfl
-
 private theorem inducedCF_conjugateOrbitConj_pf9113_sec9
     {G : Type u} [Group G] [Finite G]
     (H : Subgroup G) [Finite H] [H.Normal]
@@ -1559,78 +1353,7 @@ private theorem inducedCF_conjugateOrbitConj_pf9113_sec9
       Section1.inducedCF H θ := by
     refine Quotient.inductionOn i ?_
     intro x
-    exact inducedCF_conjugateOnNormal_pf9113_sec9 H θ x
-
-private theorem conjugateOrbitConj_injective_pf9113_sec9
-    {G : Type u} [Group G]
-    (H : Subgroup G) [H.Normal]
-    (θ : Section1.ClassFunction H) :
-    Function.Injective (Section1.conjugateOrbitConj H θ) := by
-    intro i j hij
-    revert j
-    refine Quotient.inductionOn i ?_
-    intro x j
-    refine Quotient.inductionOn j ?_
-    intro y hxy
-    exact Quotient.sound hxy
-
-private theorem conjugateOrbitConj_eq_self_of_inertia_top_pf9113_sec9
-    {G : Type u} [Group G] [Finite G]
-    (H : Subgroup G) [H.Normal]
-    (θ : Section1.ClassFunction H)
-    (hI : Section1.inertiaSubgroup H θ = ⊤)
-    (i : Section1.conjugateOrbitIndex H θ) :
-    Section1.conjugateOrbitConj H θ i = θ := by
-    refine Quotient.inductionOn i ?_
-    intro g
-    have hg : g ∈ Section1.inertiaSubgroup H θ := by
-      rw [hI]
-      trivial
-    change Section1.conjugateOnNormal H θ g = θ
-    simpa [Section1.inertiaSubgroup] using hg
-
-private theorem subgroupInKernel'_sup_of_irreducible_pf9113_sec9
-    {L : Type u} [Group L] [Finite L]
-    {θ : Section1.ClassFunction L} {A B : Subgroup L}
-    (hθirr : Section1.IsIrreducibleCharacterOnGroup θ)
-    (hA : Section1.subgroupInKernel' θ A)
-    (hB : Section1.subgroupInKernel' θ B) :
-    Section1.subgroupInKernel' θ (A ⊔ B) := by
-    rcases hθirr with ⟨n, ρ, _hρirr, hθeq⟩
-    subst θ
-    have hAker : Section1.subgroupInRepresentationKernel ρ A :=
-      (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel ρ A).mp
-        hA
-    have hBker : Section1.subgroupInRepresentationKernel ρ B :=
-      (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel ρ B).mp
-        hB
-    let K : Subgroup L :=
-      { carrier := {g | ρ g = 1}
-        one_mem' := by simp
-        mul_mem' := by
-          intro x y hx hy
-          change ρ (x * y) = 1
-          rw [map_mul, hx, hy, one_mul]
-        inv_mem' := by
-          intro x hx
-          change ρ x = 1 at hx
-          change ρ (x⁻¹) = 1
-          have hmul : ρ (x⁻¹) * ρ x = 1 := by
-            rw [← map_mul]
-            simp
-          rw [hx] at hmul
-          simpa using hmul }
-    have hAK : A ≤ K := by
-      intro x hx
-      exact hAker ⟨x, hx⟩
-    have hBK : B ≤ K := by
-      intro x hx
-      exact hBker ⟨x, hx⟩
-    apply
-      (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel ρ
-        (A ⊔ B)).mpr
-    intro x
-    exact sup_le hAK hBK x.property
+    exact Section1.inducedCF_conjugateOnNormal H θ x
 
 
 private theorem theorem_9_11_case_a_9113_degreeCoverData_source_sec9
@@ -1698,7 +1421,7 @@ private theorem theorem_9_11_case_a_9113_degreeCoverData_source_sec9
       exact theorem_9_8_HC_le_ambientDerived_of_case_a_sec9
         M MF U W1 W2 H0 C p (Nat.card W1) a hcase
     have hHC_le_M : MF ⊔ C ≤ M := by
-      exact hHC_le_D.trans (section12_ambientDerivedSubgroup_le (E := M))
+      exact hHC_le_D.trans (section15_ambientDerived_le (M := M))
     have hMFm_le_Dm : MFm ≤ Dm := by
       intro x hx
       change ((x : M) : G) ∈ ambientDerivedSubgroup M
@@ -1778,7 +1501,7 @@ private theorem theorem_9_11_case_a_9113_degreeCoverData_source_sec9
       intro hθkerB
       have hθkerHCD : Section1.subgroupInKernel' θ HCD := by
         rw [hHCD_eq_sup]
-        exact subgroupInKernel'_sup_of_irreducible_pf9113_sec9
+        exact subgroupInKernel'_sup_of_irreducible_sec9
           hθirr hθkerB hθkerH0CD
       have hθQker : Section1.subgroupInKernel' θQ Z0 := by
         change Section1.subgroupInKernel' θQ (HCD.map (QuotientGroup.mk' H0CD))
@@ -1857,31 +1580,6 @@ private theorem theorem_9_11_case_a_9113_quotientDegreeAFiberEquivData_of_card_s
       simpa using hcard
     exact Fintype.card_eq.mp hcard'
 
-private theorem card_eq_mul_card_of_fiber_card_pf9113_sec9
-    {α : Type u} {β : Type v} [Fintype α] [Fintype β] [DecidableEq β]
-    (f : α → β) (n : ℕ)
-    (hfiber : ∀ b : β, Fintype.card {a : α // f a = b} = n) :
-    Fintype.card α = n * Fintype.card β := by
-    classical
-    let e : α ≃ Σ b : β, {a : α // f a = b} :=
-      { toFun := fun a => ⟨f a, ⟨a, rfl⟩⟩
-        invFun := fun p => p.2.1
-        left_inv := by
-          intro a
-          rfl
-        right_inv := by
-          intro p
-          rcases p with ⟨b, a, ha⟩
-          dsimp at ha ⊢
-          subst ha
-          rfl }
-    calc
-      Fintype.card α = Fintype.card (Σ b : β, {a : α // f a = b}) :=
-        Fintype.card_congr e
-      _ = ∑ b : β, Fintype.card {a : α // f a = b} := Fintype.card_sigma
-      _ = ∑ _b : β, n := by simp [hfiber]
-      _ = n * Fintype.card β := by simp [Nat.mul_comm]
-
 private theorem conjugateOrbitIndex_card_eq_index_of_inertia_eq_self_pf9113_sec9
     {L : Type u} [Group L] [Finite L]
     (K : Subgroup L) [Finite K] [K.Normal]
@@ -1910,7 +1608,7 @@ private theorem conjugateOrbitIndex_card_eq_index_of_inertia_eq_self_pf9113_sec9
     have hcardL :
         Fintype.card L =
           Nat.card K * Fintype.card (Section1.conjugateOrbitIndex K θ) :=
-      card_eq_mul_card_of_fiber_card_pf9113_sec9
+      card_eq_mul_card_of_fiber_card_sec9
         (Section1.conjugateOrbitFiber K θ) (Nat.card K) hfiber
     have hindex : K.index * Nat.card K = Nat.card L := K.index_mul_card
     have hmul :
@@ -2223,7 +1921,7 @@ private theorem degreeAFiber_card_eq_mul_of_seqIndOrbitFiberData_pf9113_sec9
             conjugateOrbitIndex_card_eq_index_of_inertia_eq_self_pf9113_sec9
               K (base y) (hInertia y)
         _ = q := hKindex
-    exact card_eq_mul_card_of_fiber_card_pf9113_sec9 fiberBase q hfiber
+    exact card_eq_mul_card_of_fiber_card_sec9 fiberBase q hfiber
 
 private theorem degreeAFiber_card_eq_mul_of_seqIndOrbitFiberDataAtSubgroup_pf9113_sec9
     {L : Type u} [Group L] [Finite L]
@@ -2284,7 +1982,7 @@ private theorem inertiaSubgroup_eq_self_of_inducedCF_irreducible_pf9113_sec9
       Section1.isCharacter_isClassFunction ρ.character
         (Section1.isCharacter_of_isIrreducibleCharacterOnGroup hρchar)
     have hKleI : K ≤ Section1.inertiaSubgroup K ρ.character :=
-      Section1.proposition_1_7_inertia_contains_H K ρ.character hρclass
+      Section1.subgroup_le_inertia_of_isClassFunction K ρ.character hρclass
     have hIeqρ : Section1.inertiaSubgroup K ρ.character = K :=
       le_antisymm hIleK hKleI
     simpa [hXeq] using hIeqρ
@@ -3098,7 +2796,7 @@ private theorem theorem_9_11_case_a_9113_degreeAQuotientOrbitFiberDataOverInduct
       rcases (hXchar (X.1 : Section1.ClassFunction L)).mp X.1.property with
         ⟨hXirr, _hXnotker⟩
       dsimp [quotientThetaQ]
-      exact isIrreducibleCharacterOnGroup_comp_mulEquiv_sec9 e.symm hXirr
+      exact isIrreducible_pullback_mulEquiv_sec9 e.symm hXirr
     have hquotientThetaD_irreducible :
         ∀ X : {X : Xset // degX X = a},
           Section1.IsIrreducibleCharacterOnGroup (quotientThetaD X) := by
@@ -3122,7 +2820,7 @@ private theorem theorem_9_11_case_a_9113_degreeAQuotientOrbitFiberDataOverInduct
       rcases (hXchar (X.1 : Section1.ClassFunction L)).mp X.1.property with
         ⟨hXirr, _hXnotker⟩
       dsimp [quotientBase]
-      exact isIrreducibleCharacterOnGroup_comp_mulEquiv_sec9 eLK.symm hXirr
+      exact isIrreducible_pullback_mulEquiv_sec9 eLK.symm hXirr
     have hinducedInitial_mem :
         ∀ X : {X : Xset // degX X = a},
           inducedInitial X ∈ degreeSubfamily_sec9 M S (Nat.card W1 * a) := by
@@ -3136,7 +2834,7 @@ private theorem theorem_9_11_case_a_9113_degreeAQuotientOrbitFiberDataOverInduct
       let B : Subgroup Dm := MFm.subgroupOf Dm
       let HCD : Subgroup Dm := ((MF ⊔ C).subgroupOf M).subgroupOf Dm
       have hHC_le_M : MF ⊔ C ≤ M := by
-        exact hHC_le_D.trans (section12_ambientDerivedSubgroup_le (E := M))
+        exact hHC_le_D.trans (section15_ambientDerived_le (M := M))
       have hMF_le_M : MF ≤ M := le_sup_left.trans hHC_le_M
       have hH0C_le_M : H0 ⊔ C ≤ M := hH0C_le_HC.trans hHC_le_M
       have hMFm_le_Dm : MFm ≤ Dm := by
@@ -3176,7 +2874,7 @@ private theorem theorem_9_11_case_a_9113_degreeAQuotientOrbitFiberDataOverInduct
       have hθQirr :
           Section1.IsIrreducibleCharacterOnGroup (quotientThetaQ X) := by
         dsimp [quotientThetaQ]
-        exact isIrreducibleCharacterOnGroup_comp_mulEquiv_sec9 e.symm hXirr
+        exact isIrreducible_pullback_mulEquiv_sec9 e.symm hXirr
       have hθQnotker : ¬ Section1.subgroupInKernel' (quotientThetaQ X) Z0 := by
         intro hθQker
         have hXker :
@@ -3202,7 +2900,7 @@ private theorem theorem_9_11_case_a_9113_degreeAQuotientOrbitFiberDataOverInduct
         intro hθDkerB
         have hθDkerHCD : Section1.subgroupInKernel' (quotientThetaD X) HCD := by
           rw [hHCD_eq_sup]
-          exact subgroupInKernel'_sup_of_irreducible_pf9113_sec9
+          exact subgroupInKernel'_sup_of_irreducible_sec9
             hθDirr hθDkerB hθDkerH0CD
         have hθQker : Section1.subgroupInKernel' (quotientThetaQ X) Z0 := by
           change Section1.subgroupInKernel' (quotientThetaQ X)
@@ -3515,13 +3213,13 @@ private theorem theorem_9_11_case_a_9113_degreeAQuotientOrbitFiberDataOverInduct
           _ = Section1.inducedCF K0 (baseDatum.base y)
               (QuotientGroup.mk' H0CM m) := by
               rw [linkDatum.induced]
-      rcases induced_eq_imp_conjugateOrbitConj_pf99_sec9 K0 hsrcIrr
+      rcases induced_eq_imp_conjugateOrbitConj_for_xmu_sec9 K0 hsrcIrr
           (baseDatum.fixed.1 y) hIndEq with
         ⟨o, hsrcOrbit⟩
       have hsrcKer :
           Section1.subgroupInKernel' srcBase (ZK0amb.subgroupOf K0) := by
         rw [hsrcOrbit]
-        exact (subgroupInKernel'_conjugateOrbitConj_iff_pf9113_sec9
+        exact (Section13.theorem_13_5_subgroupInKernel_conjugateOrbitConj_iff
           K0 ZK0amb hZK0amb_le_K0 (baseDatum.base y) o).mpr hbaseKer
       exact hsrcNotKer hsrcKer
     have hquotientOrbit :
@@ -3546,7 +3244,7 @@ private theorem theorem_9_11_case_a_9113_degreeAQuotientOrbitFiberDataOverInduct
           _ = Section1.inducedCF K0 (baseDatum.base (fiberBase X))
               (QuotientGroup.mk' H0CM m) := by
                 rw [linkDatum.induced]
-      exact induced_eq_imp_conjugateOrbitConj_pf99_sec9 K0
+      exact induced_eq_imp_conjugateOrbitConj_for_xmu_sec9 K0
         (hquotientBase_irreducible X)
         (baseDatum.fixed.1 (fiberBase X)) hIndEq
     have hfiberOrbit :
@@ -3566,7 +3264,7 @@ private theorem theorem_9_11_case_a_9113_degreeAQuotientOrbitFiberDataOverInduct
         refine (hXchar (orbitCharL o)).mpr ?_
         constructor
         · dsimp [orbitCharL]
-          exact isIrreducibleCharacterOnGroup_comp_mulEquiv_sec9 eLK
+          exact isIrreducible_pullback_mulEquiv_sec9 eLK
             (isIrreducibleCharacterOnGroup_conjugateOrbitConj_pf9113_sec9
               K0 (baseDatum.fixed.1 y) o)
         · intro hkerL
@@ -3579,7 +3277,7 @@ private theorem theorem_9_11_case_a_9113_degreeAQuotientOrbitFiberDataOverInduct
           have hbaseKer :
               Section1.subgroupInKernel' (baseDatum.base y)
                 (ZK0amb.subgroupOf K0) :=
-            (subgroupInKernel'_conjugateOrbitConj_iff_pf9113_sec9
+            (Section13.theorem_13_5_subgroupInKernel_conjugateOrbitConj_iff
               K0 ZK0amb hZK0amb_le_K0 (baseDatum.base y) o).mp hkerK
           exact hbase_notKernel_ZK0 y hbaseKer
       let orbitToX :
@@ -3597,7 +3295,7 @@ private theorem theorem_9_11_case_a_9113_degreeAQuotientOrbitFiberDataOverInduct
                     exact degree_comp_mulEquiv_sec9 eLK
                       (Section1.conjugateOrbitConj K0 (baseDatum.base y) o)
               _ = Section1.degree (baseDatum.base y) :=
-                    degree_conjugateOrbitConj_pf9113_sec9 K0
+                    Section1.degree_conjugateOrbitConj K0
                       (baseDatum.base y) o
               _ = (a : ℂ) := hbase_degree y
           have hcast : (degX X0 : ℂ) = (a : ℂ) := by
@@ -3640,7 +3338,7 @@ private theorem theorem_9_11_case_a_9113_degreeAQuotientOrbitFiberDataOverInduct
       have horbitToFiber_inj : Function.Injective orbitToFiber := by
         intro o₁ o₂ h
         have hX : orbitToX o₁ = orbitToX o₂ := congrArg Subtype.val h
-        apply conjugateOrbitConj_injective_pf9113_sec9 K0 (baseDatum.base y)
+        apply Section7.theorem_7_8_b_conjugateOrbitConj_injective K0 (baseDatum.base y)
         calc
           Section1.conjugateOrbitConj K0 (baseDatum.base y) o₁ =
               quotientBase (orbitToX o₁) := (hquotientBase_orbitToX o₁).symm
@@ -4104,99 +3802,6 @@ private theorem theorem_9_11_case_a_9113_degreeAFiberEquiv_size_irr_subseq_seqIn
       (α := degreeSubfamily_sec9 M S (Nat.card W1 * a)) degX (Nat.card W1) a
       hcard
 
-/-- Checked count wrapper for the source-exact PF `(9.11.3)`
-`size_irr_subseq_seqInd` indexing boundary for the initial degree-`a` quotient
-fiber. -/
-private theorem theorem_9_11_case_a_9113_degreeAFiberCard_size_irr_subseq_seqInd_initial_indexing_count_source_exact_sec9
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    (M MF U W1 W2 H0 C Cprime : Subgroup G)
-    (S : Finset (Section1.ClassFunction M))
-    (p a u : ℕ)
-    (hcase : case_9_7_a_data M MF U W1 W2 H0 C p (Nat.card W1) a)
-    (hS_as_H0Cprime :
-      kernelInducedFamily M (ambientDerivedSubgroup M) MF (H0 ⊔ Cprime) S)
-    (SH0C : Finset (Section1.ClassFunction M))
-    (hSH0C :
-      kernelInducedFamily M (ambientDerivedSubgroup M) MF (H0 ⊔ C) SH0C)
-    (hinitial_subset_SH0C :
-      degreeSubfamily_sec9 M S (Nat.card W1 * a) ⊆ SH0C)
-    (hinitial_irreducible_degree :
-      ∀ χ ∈ degreeSubfamily_sec9 M S (Nat.card W1 * a),
-        Section1.IsIrreducibleCharacterOnGroup χ ∧
-          Section1.degree χ = (Nat.card W1 : ℂ) * (a : ℂ))
-    (hCprime_le_C : Cprime ≤ C)
-    (hbarUChar : quotientBarUCardinality U C u)
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    (hquotModel :
-      theorem_9_11_case_a_9113_concreteQuotientModelData_sec9
-        M MF U W1 W2 H0 C p a u hcase hbarUChar L Z)
-    {Xset : Finset (Section1.ClassFunction L)}
-    (hXchar : ∀ χ : Section1.ClassFunction L, χ ∈ Xset ↔
-      Section1.IsIrreducibleCharacterOnGroup χ ∧
-        ¬ Section1.subgroupInKernel' χ Z)
-    (degX : Xset → ℕ)
-    (hdegX : ∀ X : Xset,
-      Section1.degree (X : Section1.ClassFunction L) = (degX X : ℂ)) :
-    (Finset.univ.filter fun X : Xset => degX X = a).card =
-      Nat.card W1 * (degreeSubfamily_sec9 M S (Nat.card W1 * a)).card := by
-    classical
-    rcases
-        theorem_9_11_case_a_9113_degreeAFiberEquiv_size_irr_subseq_seqInd_initial_indexing_equiv_source_exact_sec9
-          M MF U W1 W2 H0 C Cprime S p a u hcase hS_as_H0Cprime
-          SH0C hSH0C hinitial_subset_SH0C hinitial_irreducible_degree
-          hCprime_le_C hbarUChar hquotModel
-          hXchar degX hdegX with
-      ⟨e⟩
-    rw [← Fintype.card_subtype (fun X : Xset => degX X = a)]
-    calc
-      Fintype.card {X : Xset // degX X = a} =
-          Fintype.card
-            (Fin (Nat.card W1) × degreeSubfamily_sec9 M S (Nat.card W1 * a)) :=
-        Fintype.card_congr e
-      _ = Nat.card W1 * (degreeSubfamily_sec9 M S (Nat.card W1 * a)).card := by
-        simp
-
-
-private theorem theorem_9_11_case_a_9113_degreeAFiberCard_size_irr_subseq_seqInd_initial_source_exact_sec9
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    (M MF U W1 W2 H0 C Cprime : Subgroup G)
-    (S : Finset (Section1.ClassFunction M))
-    (p a u : ℕ)
-    (hcase : case_9_7_a_data M MF U W1 W2 H0 C p (Nat.card W1) a)
-    (hS_as_H0Cprime :
-      kernelInducedFamily M (ambientDerivedSubgroup M) MF (H0 ⊔ Cprime) S)
-    (SH0C : Finset (Section1.ClassFunction M))
-    (hSH0C :
-      kernelInducedFamily M (ambientDerivedSubgroup M) MF (H0 ⊔ C) SH0C)
-    (hinitial_subset_SH0C :
-      degreeSubfamily_sec9 M S (Nat.card W1 * a) ⊆ SH0C)
-    (hinitial_irreducible_degree :
-      ∀ χ ∈ degreeSubfamily_sec9 M S (Nat.card W1 * a),
-        Section1.IsIrreducibleCharacterOnGroup χ ∧
-          Section1.degree χ = (Nat.card W1 : ℂ) * (a : ℂ))
-    (hCprime_le_C : Cprime ≤ C)
-    (hbarUChar : quotientBarUCardinality U C u)
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    (hquotModel :
-      theorem_9_11_case_a_9113_concreteQuotientModelData_sec9
-        M MF U W1 W2 H0 C p a u hcase hbarUChar L Z)
-    {Xset : Finset (Section1.ClassFunction L)}
-    (hXchar : ∀ χ : Section1.ClassFunction L, χ ∈ Xset ↔
-      Section1.IsIrreducibleCharacterOnGroup χ ∧
-        ¬ Section1.subgroupInKernel' χ Z)
-    (degX : Xset → ℕ)
-    (hdegX : ∀ X : Xset,
-      Section1.degree (X : Section1.ClassFunction L) = (degX X : ℂ)) :
-  Fintype.card {X : Xset // degX X = a} =
-      Nat.card W1 * Fintype.card (degreeSubfamily_sec9 M S (Nat.card W1 * a)) := by
-    simpa [Fintype.card_subtype] using
-      theorem_9_11_case_a_9113_degreeAFiberCard_size_irr_subseq_seqInd_initial_indexing_count_source_exact_sec9
-        M MF U W1 W2 H0 C Cprime S p a u hcase hS_as_H0Cprime
-        SH0C hSH0C hinitial_subset_SH0C hinitial_irreducible_degree
-        hCprime_le_C hbarUChar hquotModel
-        hXchar degX hdegX
 
 /-- Checked equivalence wrapper for the PF `(9.11.3)`
 `size_irr_subseq_seqInd` indexing boundary for the initial degree-`a` quotient
@@ -4237,7 +3842,7 @@ private theorem theorem_9_11_case_a_9113_degreeAFiberEquiv_size_irr_subseq_seqIn
       degX (Nat.card W1) a := by
     exact theorem_9_11_case_a_9113_quotientDegreeAFiberEquivData_of_card_sec9
       (α := degreeSubfamily_sec9 M S (Nat.card W1 * a)) degX (Nat.card W1) a
-      (theorem_9_11_case_a_9113_degreeAFiberCard_size_irr_subseq_seqInd_initial_source_exact_sec9
+      (theorem_9_11_case_a_9113_degreeAFiberCard_size_irr_subseq_seqInd_initial_count_source_leaf_sec9
         M MF U W1 W2 H0 C Cprime S p a u hcase hS_as_H0Cprime
         SH0C hSH0C hinitial_subset_SH0C hinitial_irreducible_degree
         hCprime_le_C hbarUChar hquotModel
@@ -4337,53 +3942,6 @@ private theorem theorem_9_11_case_a_9113_degreeAFiberEquiv_size_irr_subseq_seqIn
         SH0C hSH0C hS2_subset_SH0C hCprime_le_C hbarUChar hquotModel
         hS2_eq_initial hS2_irreducible_degree_initial hXchar degX hdegX)
 
-/-- Checked finite-cardinality wrapper around the source-exact PF `(9.11.3)`
-`size_irr_subseq_seqInd` indexing boundary for the degree-`a` quotient fiber. -/
-private theorem theorem_9_11_case_a_9113_degreeAFiberCard_size_irr_subseq_seqInd_source_core_sec9
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    (M MF U W1 W2 H0 C Cprime : Subgroup G)
-    (S S2 : Finset (Section1.ClassFunction M))
-    (p a u : ℕ)
-    (hcase : case_9_7_a_data M MF U W1 W2 H0 C p (Nat.card W1) a)
-    (hS_as_H0Cprime :
-      kernelInducedFamily M (ambientDerivedSubgroup M) MF (H0 ⊔ Cprime) S)
-    (SH0C : Finset (Section1.ClassFunction M))
-    (hSH0C :
-      kernelInducedFamily M (ambientDerivedSubgroup M) MF (H0 ⊔ C) SH0C)
-    (hS2_subset_SH0C : S2 ⊆ SH0C)
-    (hCprime_le_C : Cprime ≤ C)
-    (hbarUChar : quotientBarUCardinality U C u)
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    (hquotModel :
-      theorem_9_11_case_a_9113_concreteQuotientModelData_sec9
-        M MF U W1 W2 H0 C p a u hcase hbarUChar L Z)
-    (hS2_eq_initial : S2 = degreeSubfamily_sec9 M S (Nat.card W1 * a))
-    (hS2_irreducible_degree_initial :
-      ∀ χ ∈ S2,
-        Section1.IsIrreducibleCharacterOnGroup χ ∧
-          Section1.degree χ = (Nat.card W1 : ℂ) * (a : ℂ))
-    {Xset : Finset (Section1.ClassFunction L)}
-    (hXchar : ∀ χ : Section1.ClassFunction L, χ ∈ Xset ↔
-      Section1.IsIrreducibleCharacterOnGroup χ ∧
-        ¬ Section1.subgroupInKernel' χ Z)
-    (degX : Xset → ℕ)
-    (hdegX : ∀ X : Xset,
-      Section1.degree (X : Section1.ClassFunction L) = (degX X : ℂ)) :
-    Fintype.card {X : Xset // degX X = a} =
-      Nat.card W1 * Fintype.card S2 := by
-    rcases theorem_9_11_case_a_9113_degreeAFiberEquiv_size_irr_subseq_seqInd_source_exact_sec9
-        M MF U W1 W2 H0 C Cprime S S2 p a u hcase hS_as_H0Cprime
-        SH0C hSH0C hS2_subset_SH0C hCprime_le_C hbarUChar hquotModel
-        hS2_eq_initial hS2_irreducible_degree_initial hXchar degX hdegX with
-      ⟨e⟩
-    calc
-      Fintype.card {X : Xset // degX X = a} =
-          Fintype.card (Fin (Nat.card W1) × S2) :=
-        Fintype.card_congr e
-      _ = Nat.card W1 * Fintype.card S2 := by
-        simp
-
 /-- Checked wrapper preserving the previous PF `(9.11.3)` degree-`a` fiber
 cardinality interface.  The remaining source boundary is the adjacent
 `size_irr_subseq_seqInd` core, which no longer carries the later `SH0C`
@@ -4420,51 +3978,11 @@ private theorem theorem_9_11_case_a_9113_degreeAFiberCard_source_exact_sec9
       Section1.degree (X : Section1.ClassFunction L) = (degX X : ℂ)) :
     Fintype.card {X : Xset // degX X = a} =
       Nat.card W1 * Fintype.card S2 := by
-    exact theorem_9_11_case_a_9113_degreeAFiberCard_size_irr_subseq_seqInd_source_core_sec9
+    exact theorem_9_11_case_a_9113_degreeAFiberCard_size_irr_subseq_seqInd_source_exact_sec9
       M MF U W1 W2 H0 C Cprime S S2 p a u hcase hS_as_H0Cprime
       SH0C hSH0C hS2_subset_SH0C hCprime_le_C hbarUChar hquotModel
       hS2_eq_initial hS2_irreducible_degree_initial hXchar degX hdegX
 
-
-/-- Checked cardinality wrapper for the PF `(9.11.3)` degree-`a` fiber
-enumeration.  The remaining source debt is the adjacent
-`size_irr_subseq_seqInd` indexing core. -/
-private theorem theorem_9_11_case_a_9113_degreeAFiberCard_source_core_sec9
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    (M MF U W1 W2 H0 C Cprime : Subgroup G)
-    (S SH0C S2 : Finset (Section1.ClassFunction M))
-    (p a u : ℕ)
-    (hcase : case_9_7_a_data M MF U W1 W2 H0 C p (Nat.card W1) a)
-    (hS_as_H0Cprime :
-      kernelInducedFamily M (ambientDerivedSubgroup M) MF (H0 ⊔ Cprime) S)
-    (hCprime_le_C : Cprime ≤ C)
-    (hSH0C :
-      kernelInducedFamily M (ambientDerivedSubgroup M) MF (H0 ⊔ C) SH0C)
-    (hS2_subset_SH0C : S2 ⊆ SH0C)
-    (hbarUChar : quotientBarUCardinality U C u)
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    (hquotModel :
-      theorem_9_11_case_a_9113_concreteQuotientModelData_sec9
-        M MF U W1 W2 H0 C p a u hcase hbarUChar L Z)
-    (hS2_eq_initial : S2 = degreeSubfamily_sec9 M S (Nat.card W1 * a))
-    (hS2_irreducible_degree_initial :
-      ∀ χ ∈ S2,
-        Section1.IsIrreducibleCharacterOnGroup χ ∧
-          Section1.degree χ = (Nat.card W1 : ℂ) * (a : ℂ))
-    {Xset : Finset (Section1.ClassFunction L)}
-    (hXchar : ∀ χ : Section1.ClassFunction L, χ ∈ Xset ↔
-      Section1.IsIrreducibleCharacterOnGroup χ ∧
-        ¬ Section1.subgroupInKernel' χ Z)
-    (degX : Xset → ℕ)
-    (hdegX : ∀ X : Xset,
-      Section1.degree (X : Section1.ClassFunction L) = (degX X : ℂ)) :
-    Fintype.card {X : Xset // degX X = a} = Nat.card W1 * Fintype.card S2 := by
-    exact theorem_9_11_case_a_9113_degreeAFiberCard_source_exact_sec9
-      M MF U W1 W2 H0 C Cprime S SH0C S2 p a u hcase hS_as_H0Cprime
-      hCprime_le_C hSH0C hS2_subset_SH0C
-      hbarUChar hquotModel hS2_eq_initial hS2_irreducible_degree_initial
-      hXchar degX hdegX
 
 /-- Source core for the full PF `(9.11.3)` quotient enumeration:
 `size_irr_subseq_seqInd`, `nb_mu`, and `IndHCmu` identify the two degree
@@ -4519,7 +4037,7 @@ private theorem theorem_9_11_case_a_9113_degreeAFiberEquivData_source_core_sec9
       (let hS2_subset_SH0C : S2 ⊆ SH0C := by
           intro χ hχ
           exact (hSH0C_partition χ).mpr (Or.inl hχ)
-        theorem_9_11_case_a_9113_degreeAFiberCard_source_core_sec9
+        theorem_9_11_case_a_9113_degreeAFiberCard_source_exact_sec9
         M MF U W1 W2 H0 C Cprime S SH0C S2 p a u hcase hS_as_H0Cprime
         hCprime_le_C hSH0C hS2_subset_SH0C hbarUChar hquotModel
         hS2_eq_initial hS2_irreducible_degree_initial hXchar degX hdegX)
@@ -4775,7 +4293,7 @@ private theorem theorem_9_11_case_a_9113_degreeUSeqIndMuFiberDataOverInductionSu
       theorem_9_8_HC_le_ambientDerived_of_case_a_sec9
         M MF U W1 W2 H0 C p (Nat.card W1) a hcase
     have hHC_le_M_global : MF ⊔ C ≤ M :=
-      hHC_le_D_global.trans (section12_ambientDerivedSubgroup_le (E := M))
+      hHC_le_D_global.trans (section15_ambientDerived_le (M := M))
     have hMF_le_M_global : MF ≤ M := le_sup_left.trans hHC_le_M_global
     have hH0C_le_M_global : H0 ⊔ C ≤ M :=
       hH0C_le_HC_global.trans hHC_le_M_global
@@ -4860,7 +4378,7 @@ private theorem theorem_9_11_case_a_9113_degreeUSeqIndMuFiberDataOverInductionSu
       rcases (hXchar (X.1 : Section1.ClassFunction L)).mp X.1.property with
         ⟨hXirr, _hXnotker⟩
       dsimp [quotientThetaQ]
-      exact isIrreducibleCharacterOnGroup_comp_mulEquiv_sec9 e.symm hXirr
+      exact isIrreducible_pullback_mulEquiv_sec9 e.symm hXirr
     have hquotientThetaQ_notker :
         ∀ X : {X : Xset // degX X = u},
           ¬ Section1.subgroupInKernel' (quotientThetaQ X) Z0 := by
@@ -4895,7 +4413,7 @@ private theorem theorem_9_11_case_a_9113_degreeUSeqIndMuFiberDataOverInductionSu
       intro X hθDkerB
       have hθDkerHCD : Section1.subgroupInKernel' (quotientThetaD X) HCD := by
         rw [hHCD_eq_sup]
-        exact subgroupInKernel'_sup_of_irreducible_pf9113_sec9
+        exact subgroupInKernel'_sup_of_irreducible_sec9
           (hquotientThetaD_irreducible X) hθDkerB
           (hquotientThetaD_kernel_H0CD X)
       have hθQker : Section1.subgroupInKernel' (quotientThetaQ X) Z0 := by
@@ -4912,7 +4430,7 @@ private theorem theorem_9_11_case_a_9113_degreeUSeqIndMuFiberDataOverInductionSu
       rcases (hXchar (X.1 : Section1.ClassFunction L)).mp X.1.property with
         ⟨hXirr, _hXnotker⟩
       dsimp [quotientBase]
-      exact isIrreducibleCharacterOnGroup_comp_mulEquiv_sec9 eLK.symm hXirr
+      exact isIrreducible_pullback_mulEquiv_sec9 eLK.symm hXirr
     have hinducedInitial_mem_SH0C :
         ∀ X : {X : Xset // degX X = u}, inducedInitial X ∈ SH0C := by
       intro X
@@ -5206,13 +4724,13 @@ private theorem theorem_9_11_case_a_9113_degreeUSeqIndMuFiberDataOverInductionSu
           _ = Section1.inducedCF K0 (s4Datum.baseDatum.base y)
               (QuotientGroup.mk' H0CM m) := by
               rw [s4Datum.linkDatum.induced]
-      rcases induced_eq_imp_conjugateOrbitConj_pf99_sec9 K0 hsrcIrr
+      rcases induced_eq_imp_conjugateOrbitConj_for_xmu_sec9 K0 hsrcIrr
           (s4Datum.baseDatum.fixed.1 y) hIndEq with
         ⟨o, hsrcOrbit⟩
       have hsrcKer :
           Section1.subgroupInKernel' srcBase (ZK0amb.subgroupOf K0) := by
         rw [hsrcOrbit]
-        exact (subgroupInKernel'_conjugateOrbitConj_iff_pf9113_sec9
+        exact (Section13.theorem_13_5_subgroupInKernel_conjugateOrbitConj_iff
           K0 ZK0amb hZK0amb_le_K0 (s4Datum.baseDatum.base y) o).mpr hbaseKer
       exact hsrcNotKer hsrcKer
     have hquotientOrbitS4 :
@@ -5240,7 +4758,7 @@ private theorem theorem_9_11_case_a_9113_degreeUSeqIndMuFiberDataOverInductionSu
           _ = Section1.inducedCF K0 (s4Datum.baseDatum.base y)
               (QuotientGroup.mk' H0CM m) := by
                 rw [s4Datum.linkDatum.induced]
-      exact induced_eq_imp_conjugateOrbitConj_pf99_sec9 K0
+      exact induced_eq_imp_conjugateOrbitConj_for_xmu_sec9 K0
         (hquotientBase_irreducible X) (s4Datum.baseDatum.fixed.1 y) hIndEq
     have hs4_base_degree :
         ∀ y : S4source,
@@ -5320,7 +4838,7 @@ private theorem theorem_9_11_case_a_9113_degreeUSeqIndMuFiberDataOverInductionSu
         refine (hXchar (orbitCharL o)).mpr ?_
         constructor
         · dsimp [orbitCharL]
-          exact isIrreducibleCharacterOnGroup_comp_mulEquiv_sec9 eLK
+          exact isIrreducible_pullback_mulEquiv_sec9 eLK
             (isIrreducibleCharacterOnGroup_conjugateOrbitConj_pf9113_sec9
               K0 (s4Datum.baseDatum.fixed.1 y) o)
         · intro hkerL
@@ -5333,7 +4851,7 @@ private theorem theorem_9_11_case_a_9113_degreeUSeqIndMuFiberDataOverInductionSu
           have hbaseKer :
               Section1.subgroupInKernel' (s4Datum.baseDatum.base y)
                 (ZK0amb.subgroupOf K0) :=
-            (subgroupInKernel'_conjugateOrbitConj_iff_pf9113_sec9
+            (Section13.theorem_13_5_subgroupInKernel_conjugateOrbitConj_iff
               K0 ZK0amb hZK0amb_le_K0 (s4Datum.baseDatum.base y) o).mp hkerK
           exact hs4_base_notKernel_ZK0 y hbaseKer
       let orbitToX :
@@ -5351,7 +4869,7 @@ private theorem theorem_9_11_case_a_9113_degreeUSeqIndMuFiberDataOverInductionSu
                     exact degree_comp_mulEquiv_sec9 eLK
                       (Section1.conjugateOrbitConj K0 (s4Datum.baseDatum.base y) o)
               _ = Section1.degree (s4Datum.baseDatum.base y) :=
-                    degree_conjugateOrbitConj_pf9113_sec9 K0
+                    Section1.degree_conjugateOrbitConj K0
                       (s4Datum.baseDatum.base y) o
               _ = (u : ℂ) := hs4_base_degree y
           have hcast : (degX X0 : ℂ) = (u : ℂ) := by
@@ -5397,7 +4915,7 @@ private theorem theorem_9_11_case_a_9113_degreeUSeqIndMuFiberDataOverInductionSu
       have horbitToFiber_inj : Function.Injective orbitToFiber := by
         intro o₁ o₂ h
         have hX : orbitToX o₁ = orbitToX o₂ := congrArg Subtype.val h
-        apply conjugateOrbitConj_injective_pf9113_sec9 K0 (s4Datum.baseDatum.base y)
+        apply Section7.theorem_7_8_b_conjugateOrbitConj_injective K0 (s4Datum.baseDatum.base y)
         calc
           Section1.conjugateOrbitConj K0 (s4Datum.baseDatum.base y) o₁ =
               quotientBase (orbitToX o₁) := (hquotientBase_orbitToX o₁).symm
@@ -5509,7 +5027,7 @@ private theorem theorem_9_11_case_a_9113_degreeUSeqIndMuFiberDataOverInductionSu
       refine (hXchar (residualCharL i)).mpr ?_
       constructor
       · dsimp [residualCharL]
-        exact isIrreducibleCharacterOnGroup_comp_mulEquiv_sec9 eLK
+        exact isIrreducible_pullback_mulEquiv_sec9 eLK
           (hresidualBase_irreducible i)
       · intro hkerL
         exact hresidualBase_notKernel_ZK0 i
@@ -5580,12 +5098,12 @@ private theorem theorem_9_11_case_a_9113_degreeUSeqIndMuFiberDataOverInductionSu
           inducedInitial X = Section1.inducedCF Dm (θμ i) →
             quotientThetaD X = θμ i := by
       intro X i hInd
-      rcases induced_eq_imp_conjugateOrbitConj_pf99_sec9 Dm
+      rcases induced_eq_imp_conjugateOrbitConj_for_xmu_sec9 Dm
           (hquotientThetaD_irreducible X) (hμdata i).1 hInd with
         ⟨o, ho⟩
       have hself :
           Section1.conjugateOrbitConj Dm (θμ i) o = θμ i :=
-        conjugateOrbitConj_eq_self_of_inertia_top_pf9113_sec9
+        conjugateOrbitConj_eq_self_of_inertia_top_sec9
           Dm (θμ i) (hμdata i).2.2.2.1 o
       exact ho.trans hself
     have hfiberResidual :
@@ -5761,62 +5279,6 @@ private theorem theorem_9_11_case_a_9113_degreeUFiberCard_nb_mu_IndHCmu_source_c
       (L := A0) (ι := Xset) (β := S4source) (γ := Rsource)
       K0 degX u (Nat.card W1) hdata
 
-/-- Checked wrapper preserving the broader PF `(9.11.3)` interface around the
-smaller `nb_mu`/`IndHCmu` degree-`u` source boundary. -/
-private theorem theorem_9_11_case_a_9113_degreeUFiberCard_source_core_sec9
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    (M MF U W1 W2 H0 C Cprime : Subgroup G)
-    (S SH0 SH0C S2 S4source Rsource : Finset (Section1.ClassFunction M))
-    (p a u : ℕ)
-    (hcase : case_9_7_a_data M MF U W1 W2 H0 C p (Nat.card W1) a)
-    (hS_as_H0Cprime :
-      kernelInducedFamily M (ambientDerivedSubgroup M) MF (H0 ⊔ Cprime) S)
-    (hCprime_le_C : Cprime ≤ C)
-    (hSH0C :
-      kernelInducedFamily M (ambientDerivedSubgroup M) MF (H0 ⊔ C) SH0C)
-    (hbarUChar : quotientBarUCardinality U C u)
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    (hquotModel :
-      theorem_9_11_case_a_9113_concreteQuotientModelData_sec9
-        M MF U W1 W2 H0 C p a u hcase hbarUChar L Z)
-    (hS2_eq_initial : S2 = degreeSubfamily_sec9 M S (Nat.card W1 * a))
-    (hS2_irreducible_degree_initial :
-      ∀ χ ∈ S2,
-        Section1.IsIrreducibleCharacterOnGroup χ ∧
-          Section1.degree χ = (Nat.card W1 : ℂ) * (a : ℂ))
-    (hS4source_subset_SH0C : S4source ⊆ SH0C)
-    (hS4source_irreducible :
-      ∀ χ ∈ S4source, Section1.IsIrreducibleCharacterOnGroup χ)
-    (hS4source_degree_u :
-      ∀ χ ∈ S4source, Section1.degree χ = (Nat.card W1 : ℂ) * (u : ℂ))
-    (hRsource_card : Rsource.card = p - 1)
-    (hRsource_data :
-      reducibleCharacterSubfamilyData M SH0 Rsource (Nat.card W1 * u))
-    (hRsource_subset_SH0C : Rsource ⊆ SH0C)
-    (hSH0C_partition :
-      ∀ χ : Section1.ClassFunction M,
-        χ ∈ SH0C ↔ χ ∈ S2 ∨ χ ∈ S4source ∨ χ ∈ Rsource)
-    (hSH0C_card_partition_count :
-      SH0C.card = S2.card + S4source.card + (p - 1))
-    (hu_ne_a : u ≠ a)
-    {Xset : Finset (Section1.ClassFunction L)}
-    (hXchar : ∀ χ : Section1.ClassFunction L, χ ∈ Xset ↔
-      Section1.IsIrreducibleCharacterOnGroup χ ∧
-        ¬ Section1.subgroupInKernel' χ Z)
-    (degX : Xset → ℕ)
-    (hdegX : ∀ X : Xset,
-      Section1.degree (X : Section1.ClassFunction L) = (degX X : ℂ)) :
-    Fintype.card {X : Xset // degX X = u} =
-      Nat.card W1 * Fintype.card S4source + Fintype.card Rsource := by
-    exact theorem_9_11_case_a_9113_degreeUFiberCard_nb_mu_IndHCmu_source_core_sec9
-      M MF U W1 W2 H0 C Cprime S SH0 SH0C S2 S4source Rsource p a u
-      hcase hS_as_H0Cprime hCprime_le_C hSH0C hbarUChar hquotModel
-      hS2_eq_initial hS2_irreducible_degree_initial hS4source_subset_SH0C
-      hS4source_irreducible hS4source_degree_u hRsource_card hRsource_data
-      hRsource_subset_SH0C hSH0C_partition hSH0C_card_partition_count hu_ne_a
-      hXchar degX hdegX
-
 /-- Source core for the PF `(9.11.3)` `nb_mu`/`IndHCmu` enumeration of the
 degree-`u` quotient fiber by the non-reducible `S₄` orbits together with the
 reducible family `R`. -/
@@ -5868,7 +5330,7 @@ private theorem theorem_9_11_case_a_9113_degreeUFiberEquivData_source_core_sec9
       (β := S4source) (γ := Rsource) degX (Nat.card W1) u := by
     exact theorem_9_11_case_a_9113_quotientDegreeUFiberEquivData_of_card_sec9
       (β := S4source) (γ := Rsource) degX (Nat.card W1) u
-      (theorem_9_11_case_a_9113_degreeUFiberCard_source_core_sec9
+      (theorem_9_11_case_a_9113_degreeUFiberCard_nb_mu_IndHCmu_source_core_sec9
         M MF U W1 W2 H0 C Cprime S SH0 SH0C S2 S4source Rsource p a u hcase
         hS_as_H0Cprime hCprime_le_C hSH0C hbarUChar hquotModel hS2_eq_initial
         hS2_irreducible_degree_initial hS4source_subset_SH0C hS4source_irreducible
@@ -5950,195 +5412,6 @@ private theorem theorem_9_11_case_a_9113_degreeFiberEquivData_source_core_sec9
         hSH0C_partition
         hSH0C_card_partition_count hu_ne_a hXchar degX hdegX)
 
-/-- PF `(9.11.3)` source boundary for the `a`-degree fiber enumeration:
-the degree-`a` non-kernel quotient irreducibles are indexed by
-`Fin |W₁| × S₂`. -/
-private theorem theorem_9_11_case_a_9113_degreeAFiberEquivData_source_sec9
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    (M MF U W1 W2 H0 C Cprime : Subgroup G)
-    (S SH0 SH0C S2 S4source Rsource : Finset (Section1.ClassFunction M))
-    (p a u : ℕ)
-    (hcase : case_9_7_a_data M MF U W1 W2 H0 C p (Nat.card W1) a)
-    (hS_as_H0Cprime :
-      kernelInducedFamily M (ambientDerivedSubgroup M) MF (H0 ⊔ Cprime) S)
-    (hCprime_le_C : Cprime ≤ C)
-    (hSH0C :
-      kernelInducedFamily M (ambientDerivedSubgroup M) MF (H0 ⊔ C) SH0C)
-    (hbarUChar : quotientBarUCardinality U C u)
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    (hquotModel :
-      theorem_9_11_case_a_9113_concreteQuotientModelData_sec9
-        M MF U W1 W2 H0 C p a u hcase hbarUChar L Z)
-    (hS2_eq_initial : S2 = degreeSubfamily_sec9 M S (Nat.card W1 * a))
-    (hS2_irreducible_degree_initial :
-      ∀ χ ∈ S2,
-        Section1.IsIrreducibleCharacterOnGroup χ ∧
-          Section1.degree χ = (Nat.card W1 : ℂ) * (a : ℂ))
-    (hS4source_subset_SH0C : S4source ⊆ SH0C)
-    (hS4source_irreducible :
-      ∀ χ ∈ S4source, Section1.IsIrreducibleCharacterOnGroup χ)
-    (hS4source_degree_u :
-      ∀ χ ∈ S4source, Section1.degree χ = (Nat.card W1 : ℂ) * (u : ℂ))
-    (hRsource_card : Rsource.card = p - 1)
-    (hRsource_data :
-      reducibleCharacterSubfamilyData M SH0 Rsource (Nat.card W1 * u))
-    (hRsource_subset_SH0C : Rsource ⊆ SH0C)
-    (hSH0C_partition :
-      ∀ χ : Section1.ClassFunction M,
-        χ ∈ SH0C ↔ χ ∈ S2 ∨ χ ∈ S4source ∨ χ ∈ Rsource)
-    (hSH0C_card_partition_count :
-      SH0C.card = S2.card + S4source.card + (p - 1))
-    {Xset : Finset (Section1.ClassFunction L)}
-    (hXchar : ∀ χ : Section1.ClassFunction L, χ ∈ Xset ↔
-      Section1.IsIrreducibleCharacterOnGroup χ ∧
-        ¬ Section1.subgroupInKernel' χ Z)
-    (degX : Xset → ℕ)
-    (hdegX : ∀ X : Xset,
-      Section1.degree (X : Section1.ClassFunction L) = (degX X : ℂ)) :
-    theorem_9_11_case_a_9113_quotientDegreeAFiberEquivData_sec9
-      (α := S2) degX (Nat.card W1) a := by
-    exact theorem_9_11_case_a_9113_degreeAFiberEquivData_source_core_sec9
-      M MF U W1 W2 H0 C Cprime S SH0 SH0C S2 S4source Rsource
-      p a u hcase hS_as_H0Cprime hCprime_le_C hSH0C hbarUChar hquotModel
-      hS2_eq_initial hS2_irreducible_degree_initial
-      hS4source_subset_SH0C hS4source_irreducible hS4source_degree_u
-      hRsource_card hRsource_data hRsource_subset_SH0C
-      hSH0C_partition
-      hSH0C_card_partition_count hXchar degX hdegX
-
-/-- PF `(9.11.3)` source boundary for the `u`-degree fiber enumeration:
-the degree-`u` non-kernel quotient irreducibles are indexed by
-`(Fin |W₁| × S₄) ⊕ R`. -/
-private theorem theorem_9_11_case_a_9113_degreeUFiberEquivData_source_sec9
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    (M MF U W1 W2 H0 C Cprime : Subgroup G)
-    (S SH0 SH0C S2 S4source Rsource : Finset (Section1.ClassFunction M))
-    (p a u : ℕ)
-    (hcase : case_9_7_a_data M MF U W1 W2 H0 C p (Nat.card W1) a)
-    (hS_as_H0Cprime :
-      kernelInducedFamily M (ambientDerivedSubgroup M) MF (H0 ⊔ Cprime) S)
-    (hCprime_le_C : Cprime ≤ C)
-    (hSH0C :
-      kernelInducedFamily M (ambientDerivedSubgroup M) MF (H0 ⊔ C) SH0C)
-    (hbarUChar : quotientBarUCardinality U C u)
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    (hquotModel :
-      theorem_9_11_case_a_9113_concreteQuotientModelData_sec9
-        M MF U W1 W2 H0 C p a u hcase hbarUChar L Z)
-    (hS2_eq_initial : S2 = degreeSubfamily_sec9 M S (Nat.card W1 * a))
-    (hS2_irreducible_degree_initial :
-      ∀ χ ∈ S2,
-        Section1.IsIrreducibleCharacterOnGroup χ ∧
-          Section1.degree χ = (Nat.card W1 : ℂ) * (a : ℂ))
-    (hS4source_subset_SH0C : S4source ⊆ SH0C)
-    (hS4source_irreducible :
-      ∀ χ ∈ S4source, Section1.IsIrreducibleCharacterOnGroup χ)
-    (hS4source_degree_u :
-      ∀ χ ∈ S4source, Section1.degree χ = (Nat.card W1 : ℂ) * (u : ℂ))
-    (hRsource_card : Rsource.card = p - 1)
-    (hRsource_data :
-      reducibleCharacterSubfamilyData M SH0 Rsource (Nat.card W1 * u))
-    (hRsource_subset_SH0C : Rsource ⊆ SH0C)
-    (hSH0C_partition :
-      ∀ χ : Section1.ClassFunction M,
-        χ ∈ SH0C ↔ χ ∈ S2 ∨ χ ∈ S4source ∨ χ ∈ Rsource)
-    (hSH0C_card_partition_count :
-      SH0C.card = S2.card + S4source.card + (p - 1))
-    (hu_ne_a : u ≠ a)
-    {Xset : Finset (Section1.ClassFunction L)}
-    (hXchar : ∀ χ : Section1.ClassFunction L, χ ∈ Xset ↔
-      Section1.IsIrreducibleCharacterOnGroup χ ∧
-        ¬ Section1.subgroupInKernel' χ Z)
-    (degX : Xset → ℕ)
-    (hdegX : ∀ X : Xset,
-      Section1.degree (X : Section1.ClassFunction L) = (degX X : ℂ)) :
-    theorem_9_11_case_a_9113_quotientDegreeUFiberEquivData_sec9
-      (β := S4source) (γ := Rsource) degX (Nat.card W1) u := by
-    exact (theorem_9_11_case_a_9113_degreeFiberEquivData_source_core_sec9
-      M MF U W1 W2 H0 C Cprime S SH0 SH0C S2 S4source Rsource
-      p a u hcase hS_as_H0Cprime hCprime_le_C hSH0C hbarUChar hquotModel
-      hS2_eq_initial hS2_irreducible_degree_initial
-      hS4source_subset_SH0C hS4source_irreducible hS4source_degree_u
-      hRsource_card hRsource_data hRsource_subset_SH0C
-      hSH0C_partition
-      hSH0C_card_partition_count hu_ne_a hXchar degX hdegX).2.2
-
-
-private theorem theorem_9_11_case_a_9113_degreeFiberEquivData_source_sec9
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    (M MF U W1 W2 H0 C Cprime : Subgroup G)
-    (S SH0 SH0C S2 S4source Rsource : Finset (Section1.ClassFunction M))
-    (p a u : ℕ)
-    (hcase : case_9_7_a_data M MF U W1 W2 H0 C p (Nat.card W1) a)
-    (hS_as_H0Cprime :
-      kernelInducedFamily M (ambientDerivedSubgroup M) MF (H0 ⊔ Cprime) S)
-    (hCprime_le_C : Cprime ≤ C)
-    (hSH0C :
-      kernelInducedFamily M (ambientDerivedSubgroup M) MF (H0 ⊔ C) SH0C)
-    (hbarUChar : quotientBarUCardinality U C u)
-    {L : Type u} [Group L] [Finite L]
-    {Z : Subgroup L} [Z.Normal]
-    (hquotModel :
-      theorem_9_11_case_a_9113_concreteQuotientModelData_sec9
-        M MF U W1 W2 H0 C p a u hcase hbarUChar L Z)
-    (hS2_eq_initial : S2 = degreeSubfamily_sec9 M S (Nat.card W1 * a))
-    (hS2_irreducible_degree_initial :
-      ∀ χ ∈ S2,
-        Section1.IsIrreducibleCharacterOnGroup χ ∧
-          Section1.degree χ = (Nat.card W1 : ℂ) * (a : ℂ))
-    (hS4source_subset_SH0C : S4source ⊆ SH0C)
-    (hS4source_irreducible :
-      ∀ χ ∈ S4source, Section1.IsIrreducibleCharacterOnGroup χ)
-    (hS4source_degree_u :
-      ∀ χ ∈ S4source, Section1.degree χ = (Nat.card W1 : ℂ) * (u : ℂ))
-    (hRsource_card : Rsource.card = p - 1)
-    (hRsource_data :
-      reducibleCharacterSubfamilyData M SH0 Rsource (Nat.card W1 * u))
-    (hRsource_subset_SH0C : Rsource ⊆ SH0C)
-    (hSH0C_partition :
-      ∀ χ : Section1.ClassFunction M,
-        χ ∈ SH0C ↔ χ ∈ S2 ∨ χ ∈ S4source ∨ χ ∈ Rsource)
-    (hSH0C_card_partition_count :
-      SH0C.card = S2.card + S4source.card + (p - 1))
-    (hu_ne_a : u ≠ a)
-    {Xset : Finset (Section1.ClassFunction L)}
-    (hXchar : ∀ χ : Section1.ClassFunction L, χ ∈ Xset ↔
-      Section1.IsIrreducibleCharacterOnGroup χ ∧
-        ¬ Section1.subgroupInKernel' χ Z)
-    (degX : Xset → ℕ)
-    (hdegX : ∀ X : Xset,
-      Section1.degree (X : Section1.ClassFunction L) = (degX X : ℂ)) :
-    theorem_9_11_case_a_9113_quotientDegreeFiberEquivData_sec9
-      (α := S2) (β := S4source) (γ := Rsource)
-      degX (Nat.card W1) a u := by
-    exact theorem_9_11_case_a_9113_quotientDegreeFiberEquivData_of_parts_sec9
-      (α := S2) (β := S4source) (γ := Rsource) degX (Nat.card W1) a u
-      (theorem_9_11_case_a_9113_degreeCoverData_source_sec9
-        M MF U W1 W2 H0 C Cprime S SH0 SH0C S2 S4source Rsource
-        p a u hcase hS_as_H0Cprime hSH0C hbarUChar hquotModel
-        hS2_eq_initial hS2_irreducible_degree_initial
-        hS4source_subset_SH0C hS4source_irreducible hS4source_degree_u
-        hRsource_card hRsource_data hRsource_subset_SH0C
-        hSH0C_partition
-        hSH0C_card_partition_count hXchar degX hdegX)
-      (theorem_9_11_case_a_9113_degreeAFiberEquivData_source_sec9
-        M MF U W1 W2 H0 C Cprime S SH0 SH0C S2 S4source Rsource
-        p a u hcase hS_as_H0Cprime hCprime_le_C hSH0C hbarUChar hquotModel
-        hS2_eq_initial hS2_irreducible_degree_initial
-        hS4source_subset_SH0C hS4source_irreducible hS4source_degree_u
-        hRsource_card hRsource_data hRsource_subset_SH0C
-        hSH0C_partition
-        hSH0C_card_partition_count hXchar degX hdegX)
-      (theorem_9_11_case_a_9113_degreeUFiberEquivData_source_sec9
-        M MF U W1 W2 H0 C Cprime S SH0 SH0C S2 S4source Rsource
-        p a u hcase hS_as_H0Cprime hCprime_le_C hSH0C hbarUChar hquotModel
-        hS2_eq_initial hS2_irreducible_degree_initial
-        hS4source_subset_SH0C hS4source_irreducible hS4source_degree_u
-        hRsource_card hRsource_data hRsource_subset_SH0C
-        hSH0C_partition
-        hSH0C_card_partition_count hu_ne_a hXchar degX hdegX)
 
 private theorem theorem_9_11_case_a_9113_degree_count_of_square_sum_sec9
   (p q a u s : ℕ) :
@@ -6575,20 +5848,6 @@ private theorem card_filter_conj_mem_eq_card_normal_mul_quotient_filter_conj_mem
         (Nat.card N)
         (quotient_mk_fiber_card_eq_sec9 N)
         (fun x => conj_mem_subgroup_iff_quotient_conj_mem_map_sec9 hN_le_H x g)
-
-private theorem natCard_subgroup_eq_card_normal_mul_card_quotient_map_sec9
-    {G : Type*} [Group G] [Finite G]
-    (N H : Subgroup G) [N.Normal] (hN_le_H : N ≤ H) :
-    Nat.card H = Nat.card N * Nat.card (H.map (QuotientGroup.mk' N)) := by
-    have hNsub_card : Nat.card (N.subgroupOf H) = Nat.card N := by
-      exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hN_le_H).toEquiv
-    calc
-      Nat.card H = Nat.card (H ⧸ N.subgroupOf H) * Nat.card (N.subgroupOf H) := by
-        exact Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf H)
-      _ = Nat.card (H.map (QuotientGroup.mk' N)) * Nat.card N := by
-        rw [← natCard_map_mk'_eq H N, hNsub_card]
-      _ = Nat.card N * Nat.card (H.map (QuotientGroup.mk' N)) := by
-        rw [Nat.mul_comm]
 
 
 private theorem sum_normSq_eq_card_mul_sum_of_quotient_equiv_sec9
@@ -7253,10 +6512,10 @@ private theorem semidirect_conj_filter_card_div_eq_relIndex_mul_sum_indicator_se
             simp [Finset.card_univ, Nat.card_eq_fintype_card]
         _ = (Nat.card U : ℝ) *
             ∑ w : W1, if Q w then (1 : ℝ) else 0 := by
-            rw [natCard_subgroupOf_eq U K le_sup_left]
+            rw [rankThree_card_subgroupOf_eq U K le_sup_left]
     have hden :
         Nat.card (U1.subgroupOf K) = Nat.card U1 :=
-      natCard_subgroupOf_eq U1 K (hU1_le_U.trans le_sup_left)
+      rankThree_card_subgroupOf_eq U1 K (hU1_le_U.trans le_sup_left)
     have hrel_card :
         (Nat.card U : ℝ) =
           (U1.relIndex U : ℝ) * (Nat.card U1 : ℝ) := by
@@ -7735,61 +6994,6 @@ private theorem case_9_7_a_MF_complement_U_sup_W1_subgroupOf_M_sec9
     exact isComplement'_of_disjoint_sup_eq_top_of_normal
       (MF.subgroupOf M) ((U ⊔ W1 : Subgroup G).subgroupOf M) hdisjSub hsupTop
 
-private theorem quotient_mk_injective_on_complement_sec9
-    {R : Type*} [Group R] {K N : Subgroup R} [N.Normal]
-    (hcomp : K.IsComplement' N) {x y : K}
-    (hxy : (QuotientGroup.mk' N (x : R) : R ⧸ N) =
-      QuotientGroup.mk' N (y : R)) :
-    x = y := by
-    have hdiv : (x : R) * (y : R)⁻¹ ∈ N := by
-      rw [← QuotientGroup.eq_one_iff (N := N)]
-      simpa [map_mul, map_inv] using
-        congrArg (fun q => q * (QuotientGroup.mk' N (y : R))⁻¹) hxy
-    have hxyK : (x : R) * (y : R)⁻¹ ∈ K :=
-      K.mul_mem x.property (K.inv_mem y.property)
-    have htop : ((x : R) * (y : R)⁻¹ : R) = 1 :=
-      Subgroup.disjoint_def.mp hcomp.disjoint hxyK hdiv
-    exact Subtype.ext (mul_inv_eq_one.mp htop)
-
-private theorem quotient_equiv_complement_apply_sec9
-    {R : Type*} [Group R] {K N : Subgroup R} [N.Normal]
-    (hcomp : K.IsComplement' N) (x : K) :
-    hcomp.QuotientMulEquiv (QuotientGroup.mk' N (x : R)) = x := by
-    apply quotient_mk_injective_on_complement_sec9 hcomp
-    rw [Subgroup.IsComplement'.QuotientMulEquiv_apply]
-    exact Subgroup.IsComplement.quotientGroupMk_leftQuotientEquiv hcomp _
-
-private theorem exists_mul_eq_of_mem_sup_of_left_le_normalizer_quotient_sec9
-    {G : Type u} [Group G]
-    {H K : Subgroup G}
-    (hK_norm_H : K ≤ Subgroup.normalizer (H : Set G))
-    {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h : G, h ∈ H ∧ ∃ k : G, k ∈ K ∧ h * k = x := by
-    let L : Subgroup G := K ⊔ H
-    let : (H.subgroupOf L).Normal := by
-      simpa [L] using
-        (Subgroup.normal_subgroupOf_sup_of_le_normalizer
-          (H := K) (N := H) hK_norm_H)
-    let xL : L := ⟨x, by simpa [L, sup_comm] using hx⟩
-    have htop : H.subgroupOf L ⊔ K.subgroupOf L = ⊤ := by
-      calc
-        H.subgroupOf L ⊔ K.subgroupOf L = (H ⊔ K).subgroupOf L := by
-          symm
-          exact Subgroup.subgroupOf_sup
-            (A := H) (A' := K) (B := L)
-            (by simp [L, sup_comm])
-            (by simp [L, sup_comm])
-        _ = ⊤ := by simp [L, sup_comm]
-    have hxTop : xL ∈ H.subgroupOf L ⊔ K.subgroupOf L := by
-      simp [htop]
-    rcases (Subgroup.mem_sup_of_normal_left
-        (s := H.subgroupOf L) (t := K.subgroupOf L) (x := xL)).1 hxTop with
-      ⟨hL, hhHsub, kL, hkKsub, hmulL⟩
-    refine ⟨hL, ?_, kL, ?_, ?_⟩
-    · simpa [Subgroup.mem_subgroupOf] using hhHsub
-    · simpa [Subgroup.mem_subgroupOf] using hkKsub
-    · simpa using congrArg (fun z : L => (z : G)) hmulL
-
 private theorem quotient_sup_image_mem_iff_complement_mem_sec9
     {G : Type u} [Group G]
     {M MF K U1 : Subgroup G}
@@ -7816,8 +7020,8 @@ private theorem quotient_sup_image_mem_iff_complement_mem_sec9
       rcases hy with ⟨x, hxHU1, hxy⟩
       have hxG : ((x : M) : G) ∈ MF ⊔ U1 := by
         simpa [Subgroup.mem_subgroupOf] using hxHU1
-      rcases exists_mul_eq_of_mem_sup_of_left_le_normalizer_quotient_sec9
-          (H := MF) (K := U1) hU1_norm_MF hxG with
+      rcases linodd_mem_sup_decomp
+          (N := MF) (H := U1) hU1_norm_MF hxG with
         ⟨m, hmMF, u, huU1, hmu_eq_x⟩
       let mM : M := ⟨m, hMF_le_M hmMF⟩
       let uM : K.subgroupOf M :=
@@ -7849,7 +7053,7 @@ private theorem quotient_sup_image_mem_iff_complement_mem_sec9
         rw [← hxy, hq]
         simpa [e, e0] using
           congrArg (Subgroup.subgroupOfEquivOfLe hK_le_M)
-            (quotient_equiv_complement_apply_sec9 hcomp.symm uM)
+            (quotientMulEquiv_mk_apply_of_isComplement' hcomp.symm uM)
       rw [he_y]
       simpa [Subgroup.mem_subgroupOf, uM] using huU1
     · intro hy
@@ -7870,7 +7074,7 @@ private theorem quotient_sup_image_mem_iff_complement_mem_sec9
         calc
           e0 y = kM := he0_y
           _ = e0 (QuotientGroup.mk' (MF.subgroupOf M) (kM : M)) := by
-            exact (quotient_equiv_complement_apply_sec9 hcomp.symm kM).symm
+            exact (quotientMulEquiv_mk_apply_of_isComplement' hcomp.symm kM).symm
       have hkHU1 : (kM : M) ∈ (MF ⊔ U1).subgroupOf M := by
         change (((kM : M) : G) ∈ MF ⊔ U1)
         exact Subgroup.mem_sup_right hkU1
@@ -7959,7 +7163,7 @@ private theorem cfNormSq_induced_principal_quotient_equiv_sec9
             refine Finset.filter_congr ?_
             intro b _hb
             exact hpiff b
-      have hHcard := natCard_subgroup_eq_card_normal_mul_card_quotient_map_sec9
+      have hHcard := card_eq_mul_card_map_mk
         N H hN_le_H
       rw [hlift, hquot_filter, hHcard, hmap_card]
       rw [Nat.cast_mul, Nat.cast_mul]
@@ -8386,8 +7590,8 @@ private theorem nat_card_U_sup_W1_eq_mul_of_case_a_sec9
         (U.subgroupOf (U ⊔ W1)) (W1.subgroupOf (U ⊔ W1))
         hUWdisjSub hUWsupTop
     have hmul := hUWcompSub.card_mul_card
-    simpa [natCard_subgroupOf_eq U (U ⊔ W1) le_sup_left,
-      natCard_subgroupOf_eq W1 (U ⊔ W1) le_sup_right] using hmul.symm
+    simpa [rankThree_card_subgroupOf_eq U (U ⊔ W1) le_sup_left,
+      rankThree_card_subgroupOf_eq W1 (U ⊔ W1) le_sup_right] using hmul.symm
 
 private theorem theorem_9_11_case_a_9114_barUW1_principal_pre_reindex_norm_source_sec9
     {G : Type u} [Group G] [Finite G]
@@ -9255,39 +8459,6 @@ private theorem coherentFamilyForT_of_no_closed_maximal_obstruction_sec9
     exact not_lt_of_ge hle hlt
   exact hnoObstruction S2 hS0S2 hS2S hS2closed hS2coherent hS2ne hmaximal
 
-/--
-Source interface for the nonemptiness part of PF `(9.8.d)` used in PF
-`(9.11)`: there is a member of `S(H0C')` of degree `q * a`.
--/
-public theorem subgroupInKernel'_mono_numeric_sec9
-  {H : Type u} [Group H]
-  {A B : Subgroup H}
-  (hAB : A ≤ B)
-  {χ : Section1.ClassFunction H} :
-  Section1.subgroupInKernel' χ B →
-    Section1.subgroupInKernel' χ A := by
-  intro hB a
-  exact hB ⟨a.1, hAB a.2⟩
-
-public theorem kernelInducedFamily_subset_of_le_numeric_sec9
-  {G : Type u} [Group G] [Finite G]
-  (M N H Y1 Y2 : Subgroup G)
-  (S1 S2 : Finset (Section1.ClassFunction M)) :
-  Y1 ≤ Y2 →
-    kernelInducedFamily M N H Y1 S1 →
-      kernelInducedFamily M N H Y2 S2 →
-        S2 ⊆ S1 := by
-  intro hY hS1 hS2 χ hχ
-  rcases hS1 with ⟨_hY1N, _hHN1, hmem1⟩
-  rcases hS2 with ⟨_hY2N, _hHN2, hmem2⟩
-  rcases (hmem2 χ).mp hχ with ⟨θ, hθirr, hθne, hθker, hχeq⟩
-  rw [hmem1 χ]
-  refine ⟨θ, hθirr, hθne, ?_, hχeq⟩
-  refine subgroupInKernel'_mono_numeric_sec9 ?_ hθker
-  intro a ha
-  rw [Subgroup.mem_subgroupOf] at ha ⊢
-  exact hY ha
-
 public theorem kernelInducedFamily_index_dvd_degree_sec9
   {G : Type u} [Group G] [Finite G]
   (M N H Y : Subgroup G)
@@ -9647,7 +8818,7 @@ public theorem theorem_9_11_case_a_pair_extension_quotientCountData_of_character
       _hMFnotcyc, _hsecond, _hfitting, _hfittingDer, _hW2le, _hW2ne, _hW2cyc,
       _hcentralizer, _hhat, _hprimeCentralizer⟩
   have hXinSH0 : (X : Section1.ClassFunction M) ∈ SH0 :=
-    kernelInducedFamily_subset_of_le_numeric_sec9 M (ambientDerivedSubgroup M) MF
+    kernelInducedFamily_subset_of_le_sec9 M (ambientDerivedSubgroup M) MF
       H0 (H0 ⊔ Cprime) SH0 SH0Cprime le_sup_left hSH0 hSH0Cprime X.property
   rcases hchar with
     ⟨_hdiv, hUnderlyingDiv, _hbarU, _hSH0card, _hSH0Ccard, _hSH0Ucard⟩
@@ -9780,7 +8951,7 @@ private theorem theorem_9_11_case_a_pair_extension_of_witness_sec9
     · subst χ
       exact Or.inr (Or.inr rfl)
     · subst χ
-      exact Or.inr (Or.inl (conjugateCharacter_involutive_sec9 lam1))
+      exact Or.inr (Or.inl (Section6.theorem_6_6_conjugateCharacter_involutive lam1))
   exact ⟨Snew, hS2lt, hSnewSub, by simpa [Snew] using hnewCoherent,
     hSnewClosed⟩
 
@@ -9862,7 +9033,7 @@ private theorem theorem_9_11_case_a_final_maximality_contradiction_sec9
     · subst χ
       exact Or.inr (Or.inr rfl)
     · subst χ
-      exact Or.inr (Or.inl (conjugateCharacter_involutive_sec9 lam1))
+      exact Or.inr (Or.inl (Section6.theorem_6_6_conjugateCharacter_involutive lam1))
   exact hmaximal ⟨Snew, hS2lt, hSnewSub, (by simpa [Snew] using hnewCoherent),
     hSnewClosed⟩
 
@@ -10090,35 +9261,6 @@ private theorem quotient_action_fixed_of_quotientSubgroupCentralizedByElement_se
   rw [← hleft]
   exact hfix (QuotientGroup.mk' H0MF h) hy
 
-private theorem quotient_conj_inv_mem_of_conj_mem_finite_sec9
-  {G : Type u} [Group G] [Finite G]
-  {MF : Subgroup G} {g : G}
-  (hconjMF : ∀ h : MF, g⁻¹ * (h : G) * g ∈ MF) :
-  ∀ h : MF, g * (h : G) * g⁻¹ ∈ MF := by
-  classical
-  let : Fintype MF := Fintype.ofFinite MF
-  let f : MF → MF := fun h => ⟨g⁻¹ * (h : G) * g, hconjMF h⟩
-  have hf_inj : Function.Injective f := by
-    intro x y hxy
-    apply Subtype.ext
-    have hval := congrArg Subtype.val hxy
-    dsimp [f] at hval
-    calc
-      (x : G) = g * (g⁻¹ * (x : G) * g) * g⁻¹ := by group
-      _ = g * (g⁻¹ * (y : G) * g) * g⁻¹ := by rw [hval]
-      _ = (y : G) := by group
-  have hf_surj : Function.Surjective f :=
-    (Fintype.bijective_iff_injective_and_card f).2 ⟨hf_inj, rfl⟩ |>.2
-  intro h
-  rcases hf_surj h with ⟨k, hk⟩
-  have hkval := congrArg Subtype.val hk
-  dsimp [f] at hkval
-  have hk_eq : (k : G) = g * (h : G) * g⁻¹ := by
-    calc
-      (k : G) = g * (g⁻¹ * (k : G) * g) * g⁻¹ := by group
-      _ = g * (h : G) * g⁻¹ := by rw [hkval]
-  simp [← hk_eq, k.property]
-
 private theorem quotientSubgroupConjugateByElement_one_eq_sec9
   {G : Type u} [Group G] [Finite G]
   {MF H0 : Subgroup G}
@@ -10153,7 +9295,7 @@ private theorem quotientSubgroupCentralizedByElement_of_conjugate_source_sec9
   rcases hQR with ⟨hconjW, actionW, hactionW, hR⟩
   rcases hcent with ⟨hconjY, actionY, hactionY, hfixY⟩
   have hconjWinv : ∀ h : MF, w * (h : G) * w⁻¹ ∈ MF :=
-    quotient_conj_inv_mem_of_conj_mem_finite_sec9 hconjW
+    conj_inv_mem_of_conj_mem_finite_sec9 hconjW
   let actionX : MulAut (MF ⧸ H0.subgroupOf MF) :=
     actionW.symm.trans (actionY.trans actionW)
   have hconjX : ∀ h : MF, x⁻¹ * (h : G) * x ∈ MF := by
@@ -10216,7 +9358,7 @@ private theorem quotientSubgroupCentralizedByElement_conjugate_source_of_target_
   (hcent : quotientSubgroupCentralizedByElement MF H0 R x) :
   quotientSubgroupCentralizedByElement MF H0 Q (w * x * w⁻¹) := by
   have hRQ : quotientSubgroupConjugateByElement MF H0 R Q w⁻¹ :=
-    quotientSubgroupConjugateByElement_symm_sec9 hQR
+    theorem_9_7_quotientSubgroupConjugateByElement_symm_sec9 hQR
   have hsource :
       quotientSubgroupCentralizedByElement MF H0 R
         (w⁻¹ * (w * x * w⁻¹) * (w⁻¹)⁻¹) := by
@@ -10306,45 +9448,6 @@ private theorem mf_element_quotientSubgroupCentralizedByElement_sec9
     · intro x hx
       simp
 
-private theorem exists_mul_eq_of_mem_sup_of_left_le_normalizer_sec9
-    {G : Type u} [Group G]
-    {H K : Subgroup G}
-  (hK_norm_H : K ≤ Subgroup.normalizer (H : Set G))
-  {x : G} (hx : x ∈ H ⊔ K) :
-  ∃ h : G, h ∈ H ∧ ∃ k : G, k ∈ K ∧ h * k = x := by
-    let L : Subgroup G := K ⊔ H
-    let : (H.subgroupOf L).Normal := by
-      simpa [L] using
-        (Subgroup.normal_subgroupOf_sup_of_le_normalizer
-          (H := K) (N := H) hK_norm_H)
-    let xL : L := ⟨x, by simpa [L, sup_comm] using hx⟩
-    have htop : H.subgroupOf L ⊔ K.subgroupOf L = ⊤ := by
-      calc
-        H.subgroupOf L ⊔ K.subgroupOf L = (H ⊔ K).subgroupOf L := by
-          symm
-          exact Subgroup.subgroupOf_sup
-            (A := H) (A' := K) (B := L)
-            (by simp [L, sup_comm])
-            (by simp [L, sup_comm])
-        _ = ⊤ := by simp [L, sup_comm]
-    have hxTop : xL ∈ H.subgroupOf L ⊔ K.subgroupOf L := by
-      simp [htop]
-    rcases (Subgroup.mem_sup_of_normal_left
-        (s := H.subgroupOf L) (t := K.subgroupOf L) (x := xL)).1 hxTop with
-      ⟨hL, hhHsub, kL, hkKsub, hmulL⟩
-    refine ⟨hL, ?_, kL, ?_, ?_⟩
-    · simpa [Subgroup.mem_subgroupOf] using hhHsub
-    · simpa [Subgroup.mem_subgroupOf] using hkKsub
-    · simpa using congrArg (fun z : L => (z : G)) hmulL
-
-
-private theorem section2_mem_elementCentralizer_commute_sec9
-    {G : Type u} [Group G] {g c : G}
-    (hc : c ∈ Section2.elementCentralizer g) :
-    g * c = c * g := by
-    unfold Section2.elementCentralizer at hc
-    rw [Subgroup.mem_centralizer_iff] at hc
-    exact hc g (by simp)
 
 private theorem exists_centralizer_coset_conj_of_coprime_sec9
     {G : Type u} [Group G] [Finite G]
@@ -10425,7 +9528,7 @@ private theorem elementCentralizerIn_mul_right_ne_bot_of_coprime_sec9
     · have huElem : (u : G) ∈ Section2.elementCentralizer g :=
         (Subgroup.mem_inf.mp huCent).2
       have hgu : g * (u : G) = (u : G) * g :=
-        section2_mem_elementCentralizer_commute_sec9 huElem
+        Section2.mem_elementCentralizer_commute huElem
       have huCommUg : (u : G) * ((u : G) * g) = ((u : G) * g) * (u : G) := by
         calc
           (u : G) * ((u : G) * g) = (u : G) * (u : G) * g := by group
@@ -10502,7 +9605,7 @@ private theorem elementCentralizerIn_of_nontrivial_quotient_fixed_sec9
     have hquot_fixed_eq :
         fixedPointSubgroup A (MF ⧸ H0MF) =
           (fixedPointSubgroup A MF).map (QuotientGroup.mk' H0MF) :=
-      proposition_1_5_d (G := MF) (A := A) hsolvMF hcopA Set.univ
+      fixedPointSubgroup_quotient_eq_map_of_solvable_coprime_action (G := MF) (A := A) hsolvMF hcopA Set.univ
         H0MF hH0invA
     rcases Subgroup.ne_bot_iff_exists_ne_one.mp hQne with ⟨q, hq_ne⟩
     have hq_fixed : (q : MF ⧸ H0MF) ∈ fixedPointSubgroup A (MF ⧸ H0MF) := by
@@ -10565,8 +9668,8 @@ private theorem hypothesis_4_2_subgroupOf_M_of_hypothesis_9_2_sec9
       have hSecond_le_D :
           section16SecondDerivedSubgroup M ≤ ambientDerivedSubgroup M := by
         simpa [section16SecondDerivedSubgroup] using
-          (section12_ambientDerivedSubgroup_le (G := G)
-            (E := ambientDerivedSubgroup M))
+          (section15_ambientDerived_le (G := G)
+            (M := ambientDerivedSubgroup M))
       exact hSecond_le_D (hW2le hx).2
     have hW1infW2 : W1 ⊓ W2 = ⊥ := by
       apply le_antisymm
@@ -10813,10 +9916,10 @@ private theorem centralizer_union_subset_ASet_of_hypothesis_9_2_sec9
       simpa [section16MFSubgroup, section16NilpotentNormalHallIn,
         section15MFSubgroup, section15NilpotentNormalHallIn] using h92.mf
     have hchain :=
-      theorem_15_2_chain (G := G) (M := M) (MF := MF) h92.maximal hMF15
+      section15_theorem15_2_basic_chain (G := G) (M := M) (MF := MF) h92.maximal hMF15
     have hMF_le_sigma : MF ≤ section10Msigma M := hchain.2.1
     have hDleM : ambientDerivedSubgroup M ≤ M :=
-      section12_ambientDerivedSubgroup_le (G := G) (E := M)
+      section15_ambientDerived_le (G := G) (M := M)
     have hM_norm_MF : M ≤ Subgroup.normalizer (MF : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hMFleM).1 hMFnormalM
     have hU_norm_MF : U ≤ Subgroup.normalizer (MF : Set G) :=
@@ -10864,8 +9967,8 @@ private theorem centralizer_union_subset_ASet_of_hypothesis_9_2_sec9
       exact hhG_ne (by simpa using hhBot)
     have hxSup : ((x : M) : G) ∈ MF ⊔ U := by
       simpa [hcompDU.2.2.1] using hxD
-    rcases exists_mul_eq_of_mem_sup_of_left_le_normalizer_sec9
-        (H := MF) (K := U) hU_norm_MF hxSup with
+    rcases linodd_mem_sup_decomp
+        (N := MF) (H := U) hU_norm_MF hxSup with
       ⟨m, hmMF, u, huU, hmul⟩
     have huNormMF : u ∈ Subgroup.normalizer (MF : Set G) := hU_norm_MF huU
     have huInvNormMF : u⁻¹ ∈ Subgroup.normalizer (MF : Set G) :=
@@ -10895,7 +9998,7 @@ private theorem ASet_subset_ambientDerived_nonidentity_of_hypothesis_9_2_sec9
       simpa [section16MFSubgroup, section16NilpotentNormalHallIn,
         section15MFSubgroup, section15NilpotentNormalHallIn] using h92.mf
     have hSigma_le_D : section10Msigma M ≤ ambientDerivedSubgroup M :=
-      (theorem_15_2_chain (G := G) (M := M) (MF := MF)
+      (section15_theorem15_2_basic_chain (G := G) (M := M) (MF := MF)
         h92.maximal hMF15).2.2.1
     intro x hx
     have hxA : ((x : M) : G) ∈ section16ASet M U := by
@@ -11376,19 +10479,6 @@ private theorem theorem_9_11_case_a_degree_witness_of_linear_induced_from_inf_se
         M (MF ⊔ (U1 ⊓ U2)) q ((U1 ⊓ U2).relIndex U) χ hidx hχlin
   exact hdeg
 
-private theorem theorem_9_11_case_a_MF_normal_ambientDerived_subgroupOf_sec9
-    {G : Type u} [Group G] [Finite G]
-    (M MF U W1 W2 H0 C : Subgroup G)
-    (p q a : ℕ) :
-    case_9_7_a_data M MF U W1 W2 H0 C p q a →
-      ((MF.subgroupOf M).subgroupOf
-        ((ambientDerivedSubgroup M).subgroupOf M)).Normal := by
-    intro hcase
-    have h92 := case_9_7_a_hypothesis_9_2_sec9 hcase
-    rcases h92.mf.1 with ⟨_hMFleM, hMFnormalM, _hMFnil, _hMFhall⟩
-    exact Subgroup.Normal.subgroupOf hMFnormalM
-      ((ambientDerivedSubgroup M).subgroupOf M)
-
 private theorem theorem_9_11_case_a_MF_sup_inf_le_ambientDerived_sec9
     {G : Type u} [Group G] [Finite G]
     (M MF U W1 W2 H0 C U1 Ui : Subgroup G)
@@ -11410,62 +10500,6 @@ private theorem theorem_9_11_case_a_MF_sup_inf_le_ambientDerived_sec9
         _hFittingLeD, _hW2le', _hW2cyc', _hW2ne', _hCent, _hHatW⟩
     exact sup_le hMFleD ((inf_le_left : U1 ⊓ Ui ≤ U1).trans
       (hU1_le_U.trans hUleD))
-
-private theorem le_normalizer_sup_of_le_normalizer_pf9112_sec9
-    {G : Type u} [Group G] (A B N : Subgroup G)
-    (hNA : N ≤ Subgroup.normalizer (A : Set G))
-    (hNB : N ≤ Subgroup.normalizer (B : Set G)) :
-    N ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-    intro n hn
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    constructor
-    · intro hx
-      have hsup_closure :
-          A ⊔ B = Subgroup.closure ((A : Set G) ∪ (B : Set G)) := by
-        rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
-      have hxcl : x ∈ Subgroup.closure ((A : Set G) ∪ (B : Set G)) := by
-        simpa [hsup_closure] using hx
-      refine Subgroup.closure_induction (k := ((A : Set G) ∪ (B : Set G)))
-        (p := fun y _hy => n * y * n⁻¹ ∈ (A ⊔ B : Subgroup G)) ?_ ?_ ?_ ?_
-        hxcl
-      · intro y hy
-        rcases hy with hyA | hyB
-        · exact (le_sup_left : A ≤ A ⊔ B)
-            ((Subgroup.mem_normalizer_iff.mp (hNA hn) y).mp hyA)
-        · exact (le_sup_right : B ≤ A ⊔ B)
-            ((Subgroup.mem_normalizer_iff.mp (hNB hn) y).mp hyB)
-      · simp
-      · intro y z _hy _hz hyP hzP
-        simpa [mul_assoc] using (A ⊔ B).mul_mem hyP hzP
-      · intro y _hy hyP
-        simpa [mul_assoc] using (A ⊔ B).inv_mem hyP
-    · intro hx
-      have hninv : n⁻¹ ∈ N := N.inv_mem hn
-      have hforward_inv :
-          ∀ y : G, y ∈ A ⊔ B → n⁻¹ * y * (n⁻¹)⁻¹ ∈ (A ⊔ B : Subgroup G) := by
-        intro y hy
-        have hsup_closure :
-            A ⊔ B = Subgroup.closure ((A : Set G) ∪ (B : Set G)) := by
-          rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
-        have hycl : y ∈ Subgroup.closure ((A : Set G) ∪ (B : Set G)) := by
-          simpa [hsup_closure] using hy
-        refine Subgroup.closure_induction (k := ((A : Set G) ∪ (B : Set G)))
-          (p := fun z _hz => n⁻¹ * z * (n⁻¹)⁻¹ ∈ (A ⊔ B : Subgroup G))
-          ?_ ?_ ?_ ?_ hycl
-        · intro z hz
-          rcases hz with hzA | hzB
-          · exact (le_sup_left : A ≤ A ⊔ B)
-              ((Subgroup.mem_normalizer_iff.mp (hNA hninv) z).mp hzA)
-          · exact (le_sup_right : B ≤ A ⊔ B)
-              ((Subgroup.mem_normalizer_iff.mp (hNB hninv) z).mp hzB)
-        · simp
-        · intro z w _hz _hw hzP hwP
-          simpa [mul_assoc] using (A ⊔ B).mul_mem hzP hwP
-        · intro z _hz hzP
-          simpa [mul_assoc] using (A ⊔ B).inv_mem hzP
-      have := hforward_inv (n * x * n⁻¹) hx
-      simpa [mul_assoc] using this
 
 private theorem theorem_9_11_case_a_MF_sup_inf_normal_ambientDerived_subgroupOf_sec9
     {G : Type u} [Group G] [Finite G]
@@ -11496,7 +10530,7 @@ private theorem theorem_9_11_case_a_MF_sup_inf_normal_ambientDerived_subgroupOf_
         M MF U W1 W2 H0 C U1 Ui p q a hcase hU1_le_U hUi_le_U
     have hDleM : D ≤ M := by
       dsimp [D]
-      exact section12_ambientDerivedSubgroup_le (E := M)
+      exact section15_ambientDerived_le (M := M)
     have hM_norm_MF : M ≤ Subgroup.normalizer (MF : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hMFleM).1 hMFnormalM
     have hD_norm_MF : D ≤ Subgroup.normalizer (MF : Set G) :=
@@ -11509,10 +10543,10 @@ private theorem theorem_9_11_case_a_MF_sup_inf_normal_ambientDerived_subgroupOf_
       (Subgroup.normal_subgroupOf_iff_le_normalizer hUi_le_U).1 hUi_normal_U
     have hU_norm_I : U ≤ Subgroup.normalizer (I : Set G) := by
       dsimp [I]
-      exact Subgroup.le_normalizer_inf hU_norm_U1 hU_norm_Ui
+      exact section13_le_normalizer_inf hU_norm_U1 hU_norm_Ui
     have hU_norm_N : U ≤ Subgroup.normalizer (N : Set G) := by
       dsimp [N]
-      exact le_normalizer_sup_of_le_normalizer_pf9112_sec9
+      exact le_normalizer_sup_of_le_normalizer_sec9
         MF I U hU_norm_MF hU_norm_I
     have hMF_norm_N : MF ≤ Subgroup.normalizer (N : Set G) :=
       (le_sup_left : MF ≤ N).trans (Subgroup.le_normalizer (H := N))
@@ -11526,93 +10560,6 @@ private theorem theorem_9_11_case_a_MF_sup_inf_normal_ambientDerived_subgroupOf_
     change ((N.subgroupOf M).subgroupOf (D.subgroupOf M)).Normal
     exact normal_subgroupOf_subgroupOf_of_normal_subgroupOf_sec9 hDleM
 
-private theorem isIrreducible_subgroupOfClassFunction_pf9112_sec9
-    {G : Type u} [Group G] {H T : Subgroup G} [Finite H] [Finite T]
-    (hHT : H ≤ T)
-    {θ : Section1.ClassFunction H}
-    (hθirr : Section1.IsIrreducibleCharacterOnGroup θ) :
-    Section1.IsIrreducibleCharacterOnGroup
-      (Section1.subgroupOfClassFunction (T := T) θ) := by
-    classical
-    rcases hθirr with ⟨n, ρ, hρirr, hθeq⟩
-    let e : H.subgroupOf T ≃* H := Subgroup.subgroupOfEquivOfLe hHT
-    let ρH : Representation ℂ (H.subgroupOf T) (Fin n → ℂ) :=
-      ρ.comp e.toMonoidHom
-    refine ⟨n, ρH, ?_, ?_⟩
-    · exact (Section6.representation_isIrreducible_comp_surjective
-        ρ e.toMonoidHom e.surjective hρirr)
-    · ext h
-      simp [ρH, e, Section1.subgroupOfClassFunction, hθeq,
-        Representation.character, Subgroup.subgroupOfEquivOfLe]
-
-private theorem inducedCF_isIrreducible_of_inertia_eq_self_pf9112_sec9
-    {L : Type u} [Group L] [Finite L]
-    (K : Subgroup L) [K.Normal]
-    {X : Section1.ClassFunction K}
-    (hXirr : Section1.IsIrreducibleCharacterOnGroup X)
-    (hIeq : Section1.inertiaSubgroup K X = K) :
-    Section1.IsIrreducibleCharacterOnGroup (Section1.inducedCF K X) := by
-    rcases hXirr with ⟨n, ρ, hρirr, hXeq⟩
-    have hIeqρ :
-        Section1.inertiaSubgroup K ρ.character = K := by
-      simpa [hXeq] using hIeq
-    have hrel :
-        K.relIndex (Section1.inertiaSubgroup K ρ.character) = 1 := by
-      rw [hIeqρ]
-      simp [Subgroup.relIndex]
-    simpa [hXeq] using
-      Section1.proposition_1_5_b_irreducible_rep_orbit_relIndex_canonical
-        K ρ hρirr hrel
-
-private theorem subgroupInKernel'_inducedCF_of_subgroupInKernel'_pf9112_sec9
-    {L : Type u} [Group L] [Finite L]
-    (K A : Subgroup L) [K.Normal] [A.Normal] (hAK : A ≤ K)
-    {θ : Section1.ClassFunction K}
-    (hθirr : Section1.IsIrreducibleCharacterOnGroup θ)
-    (hθker : Section1.subgroupInKernel' θ (A.subgroupOf K)) :
-    Section1.subgroupInKernel' (Section1.inducedCF K θ) A := by
-    rcases hθirr with ⟨n, ρ, _hρirr, hθeq⟩
-    have hρker : Section1.subgroupInKernel' ρ.character (A.subgroupOf K) := by
-      simpa [hθeq] using hθker
-    have hindKer : Section1.subgroupInKernel' (Section1.inducedCF K ρ.character) A :=
-      (Section1.proposition_1_6_a K A hAK ρ).1 hρker
-    simpa [hθeq] using hindKer
-
-private theorem subgroupInKernel'_of_inducedCF_pf9112_sec9
-    {L : Type u} [Group L] [Finite L]
-    (K A : Subgroup L) [K.Normal] [A.Normal] (hAK : A ≤ K)
-    {θ : Section1.ClassFunction K}
-    (hθirr : Section1.IsIrreducibleCharacterOnGroup θ)
-    (hθker : Section1.subgroupInKernel' (Section1.inducedCF K θ) A) :
-    Section1.subgroupInKernel' θ (A.subgroupOf K) := by
-    rcases hθirr with ⟨n, ρ, _hρirr, hθeq⟩
-    have hindKer :
-        Section1.subgroupInKernel' (Section1.inducedCF K ρ.character) A := by
-      simpa [hθeq] using hθker
-    have hρker : Section1.subgroupInKernel' ρ.character (A.subgroupOf K) :=
-      (Section1.proposition_1_6_a K A hAK ρ).2 hindKer
-    simpa [hθeq] using hρker
-
-private theorem subgroupInKernel'_of_subgroupOfClassFunction_pf9112_sec9
-    {G : Type u} [Group G] {H T A : Subgroup G}
-    (hAT : A ≤ T) (_hAH : A ≤ H)
-    {θ : Section1.ClassFunction H}
-    (hθker : Section1.subgroupInKernel'
-      (Section1.subgroupOfClassFunction (T := T) θ)
-        ((A.subgroupOf T).subgroupOf (H.subgroupOf T))) :
-    Section1.subgroupInKernel' θ (A.subgroupOf H) := by
-    intro a
-    have haA : ((a : H) : G) ∈ A := by
-      exact (a : A.subgroupOf H).property
-    let aT : H.subgroupOf T := ⟨⟨((a : H) : G), hAT haA⟩, by
-      exact (a : H).property⟩
-    have haT : (aT : T) ∈ A.subgroupOf T := by
-      simpa [aT, Subgroup.mem_subgroupOf] using haA
-    let aHT : (A.subgroupOf T).subgroupOf (H.subgroupOf T) := ⟨aT, haT⟩
-    have ha := hθker aHT
-    simpa [aT, aHT, Section1.subgroupOfClassFunction,
-      Section1.degree_subgroupOfClassFunction] using ha
-
 private theorem not_subgroupInKernel'_subgroupOfClassFunction_pf9112_sec9
     {G : Type u} [Group G] {H T A : Subgroup G}
     (hAT : A ≤ T) (hAH : A ≤ H)
@@ -11623,7 +10570,7 @@ private theorem not_subgroupInKernel'_subgroupOfClassFunction_pf9112_sec9
         ((A.subgroupOf T).subgroupOf (H.subgroupOf T)) := by
     intro hker
     exact hθnotker
-      (subgroupInKernel'_of_subgroupOfClassFunction_pf9112_sec9
+      (subgroupInKernel'_of_subgroupOfClassFunction_sec9
         hAT hAH hker)
 
 private def theorem_9_11_case_a_9112_linearInductionData_sec9
@@ -11715,7 +10662,7 @@ private theorem theorem_9_11_case_a_9112_H0_invariant_U_sec9
         ⟨_hMFsource, _hW1cyc, _hW1ne, _hW1hall, _hcompMW1, hUleD,
           _hUnil, _hW1normU, _hcompDU, _hMFnotCyc, _hSecondLe, _hFittingEq,
           _hFittingLeD, _hW2le, _hW2cyc, _hW2ne, _hCent, _hHatW⟩
-      exact hUleD.trans section12_ambientDerivedSubgroup_le
+      exact hUleD.trans section15_ambientDerived_le
     rcases hcase with
       ⟨_h92case, _hH0MFcase, _hCcase, _hpprimeCase, _hqprimeCase,
         hpDataCase, _hrestCase⟩
@@ -12021,7 +10968,7 @@ private theorem theorem_9_11_case_a_9112_innerQuotientPointCoreThetaHCProductDat
     have hHC_le_M : HC ≤ M := by
       exact (theorem_9_8_HC_le_ambientDerived_of_case_a_sec9
         M MF U W1 W2 H0 C p (Nat.card W1) a hcase).trans
-        (section12_ambientDerivedSubgroup_le (E := M))
+        (section15_ambientDerived_le (M := M))
     intro hYnormalHCm
     let : (Y_M.subgroupOf HCm).Normal := by
       simpa [Y_M, HCm, H0C, HC] using hYnormalHCm
@@ -12177,26 +11124,6 @@ private theorem theorem_9_11_case_a_9112_innerQuotientPointCoreThetaHCProductDat
   live boundary below is the existential construction/inertia package instead.
   -/
 
-private theorem conjugateOnNormal_mul_left_of_mem_pf9112_sec9
-    {G : Type u} [Group G] {H : Subgroup G} [H.Normal]
-    (θ : Section1.ClassFunction H)
-    (hθ : Section1.IsClassFunction θ)
-    {k w : G} (hk : k ∈ H) :
-    Section1.conjugateOnNormal H θ (k * w) =
-      Section1.conjugateOnNormal H θ w := by
-    ext h
-    let y : H := ⟨w * (h : G) * w⁻¹,
-      (inferInstance : H.Normal).conj_mem h h.property w⟩
-    let z : H := ⟨(k * w) * (h : G) * (k * w)⁻¹,
-      (inferInstance : H.Normal).conj_mem h h.property (k * w)⟩
-    have hz : z = ⟨k, hk⟩ * y * (⟨k, hk⟩ : H)⁻¹ := by
-      apply Subtype.ext
-      simp [z, y, mul_assoc]
-    have hclass := hθ ⟨k, hk⟩ y
-    change θ z = θ y
-    rw [hz]
-    exact hclass
-
 
 private noncomputable def restrictClassFunctionLe_pf9112_sec9
     {G : Type u} [Group G] {H K : Subgroup G} (hHK : H ≤ K)
@@ -12260,7 +11187,7 @@ private theorem internalSemidirectLeftComponentTop_of_mul_pf9112_sec9
       internalSemidirectLeft_mul_rightComponentTop_pf9112_sec9 h
         ((h0 : L) * (k0 : L))
     exact
-      (internalSemidirectProduct_mul_unique_sec9 h
+      (Section2.internalSemidirectProduct_mul_unique h
         (internalSemidirectLeftComponentTop_pf9112_sec9 h
           ((h0 : L) * (k0 : L))).2
         h0.2
@@ -12314,7 +11241,7 @@ private noncomputable def internalSemidirectInvariantLeftCharacter_pf9112_sec9
             ⟨(lx : L) * Section2.conjBy (rx : L) (ly : L), hleft_mem⟩ := by
         apply Subtype.ext
         exact
-          (internalSemidirectProduct_mul_unique_sec9 h
+          (Section2.internalSemidirectProduct_mul_unique h
             (internalSemidirectLeftComponentTop_pf9112_sec9 h (x * y)).2
             hleft_mem
             (internalSemidirectRightComponentTop_pf9112_sec9 h (x * y)).2
@@ -12568,7 +11495,7 @@ private theorem
         _hW2cyc, _hcentralizer, _hhat, _hprimeCentralizer, _hW2der⟩
     rcases hcompD with ⟨_hMFleD', hUleD, _hD_eq, hMFUdisj⟩
     have hUleM : U ≤ M :=
-      hUleD.trans (section12_ambientDerivedSubgroup_le (E := M))
+      hUleD.trans (section15_ambientDerived_le (M := M))
     have hVleU : V ≤ U := by
       intro x hx
       exact hU1_le_U hx.1
@@ -13006,7 +11933,7 @@ private theorem
                     restrictClassFunctionLe_pf9112_sec9 hMFD_le_K ψD
                   let hMFDnormal : MFD.Normal := by
                     dsimp [MFD, Dm]
-                    exact theorem_9_8_MF_subgroupOf_ambientDerived_normal_sec9
+                    exact CFSG.Section9.theorem_9_11_case_a_MF_normal_ambientDerived_subgroupOf_sec9
                       M MF U W1 W2 H0 C p (Nat.card W1) a hcase
                   letI : MFD.Normal := hMFDnormal
                   let hquotElem : IsElementaryAbelian p (MF ⧸ H0.subgroupOf MF) := by
@@ -13102,7 +12029,7 @@ private theorem
       restrictClassFunctionLe_pf9112_sec9 hMFD_le_K ψD
     have hMFDnormal : MFD.Normal := by
       dsimp [MFD, Dm]
-      exact theorem_9_8_MF_subgroupOf_ambientDerived_normal_sec9
+      exact CFSG.Section9.theorem_9_11_case_a_MF_normal_ambientDerived_subgroupOf_sec9
         M MF U W1 W2 H0 C p (Nat.card W1) a hcase
     let : MFD.Normal := hMFDnormal
     have hquotElem : IsElementaryAbelian p (MF ⧸ H0.subgroupOf MF) := by
@@ -13317,7 +12244,7 @@ private theorem
     let : K.Normal := hKnormal
     have hMFDnormal : MFD.Normal := by
       dsimp [MFD, Dm]
-      exact theorem_9_8_MF_subgroupOf_ambientDerived_normal_sec9
+      exact CFSG.Section9.theorem_9_11_case_a_MF_normal_ambientDerived_subgroupOf_sec9
         M MF U W1 W2 H0 C p (Nat.card W1) a hcase
     let : MFD.Normal := hMFDnormal
     have hquotElem : IsElementaryAbelian p (MF ⧸ H0.subgroupOf MF) := by
@@ -13619,7 +12546,7 @@ private theorem
       Section1.subgroupOfClassFunction (T := Dm) ψ
     have hMFDnormal : MFD.Normal := by
       dsimp [MFD, Dm]
-      exact theorem_9_8_MF_subgroupOf_ambientDerived_normal_sec9
+      exact CFSG.Section9.theorem_9_11_case_a_MF_normal_ambientDerived_subgroupOf_sec9
         M MF U W1 W2 H0 C p (Nat.card W1) a hcase
     have hsemi :
         Section2.IsInternalSemidirectProduct (⊤ : Subgroup Dm) MFD UD := by
@@ -13660,7 +12587,7 @@ private theorem
     have herase :
         Section1.conjugateOnNormal K ψD (m0 * u0) =
           Section1.conjugateOnNormal K ψD u0 :=
-      conjugateOnNormal_mul_left_of_mem_pf9112_sec9 ψD hψDclass hmK
+      conjugateOnNormal_mul_left_of_mem_sec9 ψD hψDclass hmK
     let uD : UD := ⟨u0, hu0⟩
     have hu_fix :
         Section1.conjugateOnNormal K ψD (uD : Dm) = ψD := by
@@ -13798,7 +12725,7 @@ private theorem
       rw [hlhs]
       exact hψclass xN gN
     exact le_antisymm hUpper
-      (Section1.proposition_1_7_inertia_contains_H K ψD hψDclass)
+      (Section1.subgroup_le_inertia_of_isClassFunction K ψD hψDclass)
 
 
 /-- PF `(9.11.2)` checked wrapper from the source product-character
@@ -14014,7 +12941,7 @@ private theorem
     have hM_norm_MF : M ≤ Subgroup.normalizer (MF : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hMFleM).1 hMFnormalM
     have hU_norm_MF : U ≤ Subgroup.normalizer (MF : Set G) :=
-      hUleD.trans (section12_ambientDerivedSubgroup_le.trans hM_norm_MF)
+      hUleD.trans (section15_ambientDerived_le.trans hM_norm_MF)
     have hV_le_U : U1 ⊓ Ui ≤ U :=
       inf_le_left.trans hU1_le_U
     have hV_norm_MF : U1 ⊓ Ui ≤ Subgroup.normalizer (MF : Set G) :=
@@ -14040,121 +12967,6 @@ private theorem
       simpa [hU_inf_N] using huInf
     exact ⟨hU1_centralizes (((uD : Dm) : M) : G) huV.1,
       hUi_centralizes (((uD : Dm) : M) : G) huV.2⟩
-
-/-- PF `(9.11.2)` checked wrapper from the product-character centralizer
-calculation to the concrete stabilizer containment in `U1 ⊓ Ui`.  The only
-source step left here is the product-character extension/centralizer leaf
-above; converting centralization to subgroup membership uses the factor-kernel
-converse data threaded from PF `(9.7.a)`. -/
-private theorem
-    theorem_9_11_case_a_9112_productThetaExtensionStabilizerMemInf_source_leaf_sec9
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    (M MF U W1 W2 H0 C U1 Ui : Subgroup G)
-    (p a : ℕ)
-    [hnormalH0 : (H0.subgroupOf MF).Normal]
-    (H9112 : Fin (Nat.card W1) → Subgroup (MF ⧸ H0.subgroupOf MF))
-    (i : Fin (Nat.card W1)) (w : W1)
-    (hcase : case_9_7_a_data M MF U W1 W2 H0 C p (Nat.card W1) a)
-    (hHcard : ∀ j : Fin (Nat.card W1), Nat.card (H9112 j) = p)
-    (hHnorm :
-      ∀ j : Fin (Nat.card W1), quotientSubgroupNormalizedBy MF H0 U (H9112 j))
-    (hHindep : iSupIndep H9112)
-    (hHsup : iSup H9112 = ⊤)
-    (hfactor :
-      ∀ j : Fin (Nat.card W1),
-        quotientFactorActionCentralizerData MF H0 U C (H9112 j) a)
-    (hw_conj :
-      quotientSubgroupConjugateByElement MF H0
-        (H9112 ⟨0, (case_9_7_a_q_prime_sec9 hcase).pos⟩)
-        (H9112 i) (w : G))
-    (hw_ne_one : w ≠ 1)
-    (hU1_le_U : U1 ≤ U)
-    (hUi_le_U : Ui ≤ U)
-    (hC_le_U1 : C ≤ U1)
-    (hU1_centralizes :
-      ∀ x : G, x ∈ U1 →
-        quotientSubgroupCentralizedByElement MF H0
-          (H9112 ⟨0, (case_9_7_a_q_prime_sec9 hcase).pos⟩) x)
-    (hU1_mem_of_centralizes :
-      ∀ x : U,
-        quotientSubgroupCentralizedByElement MF H0
-          (H9112 ⟨0, (case_9_7_a_q_prime_sec9 hcase).pos⟩) (x : G) →
-          (x : G) ∈ U1)
-    (hC_le_Ui : C ≤ Ui)
-    (hUi_centralizes :
-      ∀ x : G, x ∈ Ui →
-        quotientSubgroupCentralizedByElement MF H0 (H9112 i) x)
-    (hUi_mem_of_centralizes :
-      ∀ x : U,
-        quotientSubgroupCentralizedByElement MF H0 (H9112 i) (x : G) →
-          (x : G) ∈ Ui)
-    (hUi_eq : Ui = U1.conjBy ((w : G)⁻¹)) :
-    let D : Subgroup G := ambientDerivedSubgroup M
-    let Dm : Subgroup M := D.subgroupOf M
-    let N : Subgroup G := MF ⊔ (U1 ⊓ Ui)
-    let Nm : Subgroup M := N.subgroupOf M
-    let K : Subgroup Dm := Nm.subgroupOf Dm
-    let HC : Subgroup G := MF ⊔ C
-    let HCm : Subgroup M := HC.subgroupOf M
-    let Y_M : Subgroup M := (H0 ⊔ C).subgroupOf M
-    ∀ hYnormalNm : (Y_M.subgroupOf Nm).Normal,
-      letI : (Y_M.subgroupOf Nm).Normal := hYnormalNm
-      ∀ hHC_le_Nm : HCm ≤ Nm,
-        ∀ hYnormalHCm : (Y_M.subgroupOf HCm).Normal,
-          letI : (Y_M.subgroupOf HCm).Normal := hYnormalHCm
-          ∀ thetaHC : (HCm ⧸ Y_M.subgroupOf HCm) →* ℂˣ,
-            theorem_9_11_case_a_9112_innerQuotientPointCoreThetaHCProductTransportData_sec9
-              M MF U W1 W2 H0 C p a H9112 i hHcard hHindep hHsup hcase
-              hYnormalHCm thetaHC →
-            (∃ m : (MF.subgroupOf M).subgroupOf HCm,
-              ((thetaHC (QuotientGroup.mk' (Y_M.subgroupOf HCm) (m : HCm)) :
-                  ℂˣ) : ℂ) ≠ 1) →
-            ∃ lam : (Nm ⧸ Y_M.subgroupOf Nm) →* ℂˣ,
-              (∀ x : HCm,
-                lam (QuotientGroup.mk' (Y_M.subgroupOf Nm)
-                  (Subgroup.inclusion hHC_le_Nm x)) =
-                thetaHC (QuotientGroup.mk' (Y_M.subgroupOf HCm) x)) ∧
-              ∀ hKnormal : K.Normal,
-                letI : K.Normal := hKnormal
-                let ψ : Section1.ClassFunction Nm :=
-                  Section1.quotientCharacterInflation Y_M Nm lam
-                let ψD : Section1.ClassFunction K :=
-                  Section1.subgroupOfClassFunction (T := Dm) ψ
-                ∀ uD : (U.subgroupOf M).subgroupOf Dm,
-                  Section1.conjugateOnNormal K ψD (uD : Dm) = ψD →
-                    (((uD : Dm) : M) : G) ∈ U1 ⊓ Ui := by
-    classical
-    dsimp only
-    intro hYnormalNm hHC_le_Nm hYnormalHCm thetaHC hproductHC hpointHC
-    rcases
-        theorem_9_11_case_a_9112_productThetaExtensionStabilizerCentralizes_source_leaf_sec9
-          M MF U W1 W2 H0 C U1 Ui p a H9112 i w
-          hcase hHcard hHnorm hHindep hHsup hfactor hw_conj
-          hw_ne_one hU1_le_U hUi_le_U hC_le_U1 hU1_centralizes
-          hU1_mem_of_centralizes hC_le_Ui hUi_centralizes
-          hUi_mem_of_centralizes hUi_eq hYnormalNm hHC_le_Nm hYnormalHCm
-          thetaHC hproductHC hpointHC with
-      ⟨lam, hrestrict, hstabilizerCentralizes⟩
-    refine ⟨lam, hrestrict, ?_⟩
-    intro hKnormal
-    let D : Subgroup G := ambientDerivedSubgroup M
-    let Dm : Subgroup M := D.subgroupOf M
-    intro uD hu_fix
-    have hcent :
-        quotientSubgroupCentralizedByElement MF H0
-            (H9112 ⟨0, (case_9_7_a_q_prime_sec9 hcase).pos⟩)
-            (((uD : Dm) : M) : G) ∧
-          quotientSubgroupCentralizedByElement MF H0 (H9112 i)
-            (((uD : Dm) : M) : G) :=
-      hstabilizerCentralizes hKnormal uD hu_fix
-    have huU : (((uD : Dm) : M) : G) ∈ U := by
-      have huSub : ((uD : Dm) : M) ∈ U.subgroupOf M :=
-        Subgroup.mem_subgroupOf.mp uD.property
-      simpa [Subgroup.mem_subgroupOf] using huSub
-    let uU : U := ⟨(((uD : Dm) : M) : G), huU⟩
-    exact
-      ⟨by simpa [uU] using hU1_mem_of_centralizes uU hcent.1,
-        by simpa [uU] using hUi_mem_of_centralizes uU hcent.2⟩
 
 /-- Checked PF `(9.11.2)` inertia glue: once the product-character source step
 has supplied an extension and the `U`-component stabilizer containment, the
@@ -14253,7 +13065,7 @@ private theorem
     have hupper : Section1.inertiaSubgroup K ψD ≤ K := by
       have hMFDnormal : MFD.Normal := by
         dsimp [MFD, Dm]
-        exact theorem_9_8_MF_subgroupOf_ambientDerived_normal_sec9
+        exact CFSG.Section9.theorem_9_11_case_a_MF_normal_ambientDerived_subgroupOf_sec9
           M MF U W1 W2 H0 C p (Nat.card W1) a hcase
       have hsemi :
           Section2.IsInternalSemidirectProduct (⊤ : Subgroup Dm) MFD UD := by
@@ -14294,7 +13106,7 @@ private theorem
       have herase :
           Section1.conjugateOnNormal K ψD (m0 * u0) =
             Section1.conjugateOnNormal K ψD u0 :=
-        conjugateOnNormal_mul_left_of_mem_pf9112_sec9 ψD hψDclass hmK
+        conjugateOnNormal_mul_left_of_mem_sec9 ψD hψDclass hmK
       let uD : UD := ⟨u0, hu0⟩
       have hu_fix :
           Section1.conjugateOnNormal K ψD (uD : Dm) = ψD := by
@@ -14324,104 +13136,8 @@ private theorem
       rw [hlhs]
       exact hψclass xN gN
     exact le_antisymm hupper
-      (Section1.proposition_1_7_inertia_contains_H K ψD hψDclass)
+      (Section1.subgroup_le_inertia_of_isClassFunction K ψD hψDclass)
 
-
-private theorem
-    theorem_9_11_case_a_9112_innerQuotientPointCoreProductThetaExtensionInertia_source_leaf_sec9
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    (M MF U W1 W2 H0 C U1 Ui : Subgroup G)
-    (p a : ℕ)
-    [hnormalH0 : (H0.subgroupOf MF).Normal]
-    (H9112 : Fin (Nat.card W1) → Subgroup (MF ⧸ H0.subgroupOf MF))
-    (i : Fin (Nat.card W1)) (w : W1)
-    (hcase : case_9_7_a_data M MF U W1 W2 H0 C p (Nat.card W1) a)
-    (hHcard : ∀ j : Fin (Nat.card W1), Nat.card (H9112 j) = p)
-    (hHnorm :
-      ∀ j : Fin (Nat.card W1), quotientSubgroupNormalizedBy MF H0 U (H9112 j))
-    (hHindep : iSupIndep H9112)
-    (hHsup : iSup H9112 = ⊤)
-    (hfactor :
-      ∀ j : Fin (Nat.card W1),
-        quotientFactorActionCentralizerData MF H0 U C (H9112 j) a)
-    (hw_conj :
-      quotientSubgroupConjugateByElement MF H0
-        (H9112 ⟨0, (case_9_7_a_q_prime_sec9 hcase).pos⟩)
-        (H9112 i) (w : G))
-    (hw_ne_one : w ≠ 1)
-    (hU1_le_U : U1 ≤ U)
-    (hUi_le_U : Ui ≤ U)
-    (hC_le_U1 : C ≤ U1)
-    (hU1_centralizes :
-      ∀ x : G, x ∈ U1 →
-        quotientSubgroupCentralizedByElement MF H0
-          (H9112 ⟨0, (case_9_7_a_q_prime_sec9 hcase).pos⟩) x)
-    (hU1_mem_of_centralizes :
-      ∀ x : U,
-        quotientSubgroupCentralizedByElement MF H0
-          (H9112 ⟨0, (case_9_7_a_q_prime_sec9 hcase).pos⟩) (x : G) →
-          (x : G) ∈ U1)
-    (hC_le_Ui : C ≤ Ui)
-    (hUi_centralizes :
-      ∀ x : G, x ∈ Ui →
-        quotientSubgroupCentralizedByElement MF H0 (H9112 i) x)
-    (hUi_mem_of_centralizes :
-      ∀ x : U,
-        quotientSubgroupCentralizedByElement MF H0 (H9112 i) (x : G) →
-          (x : G) ∈ Ui)
-    (hUi_eq : Ui = U1.conjBy ((w : G)⁻¹)) :
-    let D : Subgroup G := ambientDerivedSubgroup M
-    let Dm : Subgroup M := D.subgroupOf M
-    let N : Subgroup G := MF ⊔ (U1 ⊓ Ui)
-    let Nm : Subgroup M := N.subgroupOf M
-    let K : Subgroup Dm := Nm.subgroupOf Dm
-    let HC : Subgroup G := MF ⊔ C
-    let HCm : Subgroup M := HC.subgroupOf M
-    let Y_M : Subgroup M := (H0 ⊔ C).subgroupOf M
-    ∀ hYnormalNm : (Y_M.subgroupOf Nm).Normal,
-      letI : (Y_M.subgroupOf Nm).Normal := hYnormalNm
-      ∀ hHC_le_Nm : HCm ≤ Nm,
-        ∀ hYnormalHCm : (Y_M.subgroupOf HCm).Normal,
-          letI : (Y_M.subgroupOf HCm).Normal := hYnormalHCm
-          ∀ thetaHC : (HCm ⧸ Y_M.subgroupOf HCm) →* ℂˣ,
-            theorem_9_11_case_a_9112_innerQuotientPointCoreThetaHCProductTransportData_sec9
-              M MF U W1 W2 H0 C p a H9112 i hHcard hHindep hHsup hcase
-              hYnormalHCm thetaHC →
-            (∃ m : (MF.subgroupOf M).subgroupOf HCm,
-              ((thetaHC (QuotientGroup.mk' (Y_M.subgroupOf HCm) (m : HCm)) :
-                  ℂˣ) : ℂ) ≠ 1) →
-            ∃ lam : (Nm ⧸ Y_M.subgroupOf Nm) →* ℂˣ,
-              (∀ x : HCm,
-                lam (QuotientGroup.mk' (Y_M.subgroupOf Nm)
-                  (Subgroup.inclusion hHC_le_Nm x)) =
-                thetaHC (QuotientGroup.mk' (Y_M.subgroupOf HCm) x)) ∧
-              ∀ hKnormal : K.Normal,
-                letI : K.Normal := hKnormal
-                let ψ : Section1.ClassFunction Nm :=
-                  Section1.quotientCharacterInflation Y_M Nm lam
-                let ψD : Section1.ClassFunction K :=
-                  Section1.subgroupOfClassFunction (T := Dm) ψ
-                Section1.inertiaSubgroup K ψD = K := by
-    classical
-    dsimp only
-    intro hYnormalNm hHC_le_Nm hYnormalHCm thetaHC hproductHC hpointHC
-    rcases
-        theorem_9_11_case_a_9112_productThetaExtensionStabilizerMemInf_source_leaf_sec9
-          M MF U W1 W2 H0 C U1 Ui p a H9112 i w
-          hcase hHcard hHnorm hHindep hHsup hfactor hw_conj
-          hw_ne_one hU1_le_U hUi_le_U hC_le_U1 hU1_centralizes
-          hU1_mem_of_centralizes hC_le_Ui hUi_centralizes
-          hUi_mem_of_centralizes hUi_eq hYnormalNm hHC_le_Nm hYnormalHCm
-          thetaHC hproductHC hpointHC with
-      ⟨lam, hrestrict, hstabilizerMemInf⟩
-    refine ⟨lam, hrestrict, ?_⟩
-    exact
-      theorem_9_11_case_a_9112_productThetaExtensionInertiaForFixedLam_of_stabilizerMemInf_sec9
-        M MF U W1 W2 H0 C U1 Ui p a H9112 i w
-        hcase hHcard hHnorm hHindep hHsup hfactor hw_conj hw_ne_one
-        hU1_le_U hUi_le_U hC_le_U1 hU1_centralizes hC_le_Ui
-        hUi_centralizes hUi_eq hYnormalNm hHC_le_Nm hYnormalHCm thetaHC
-        lam hrestrict hstabilizerMemInf
 
 
 private theorem
@@ -14498,7 +13214,7 @@ private theorem
             let ψD : Section1.ClassFunction K :=
               Section1.subgroupOfClassFunction (T := Dm) ψ
             Section1.inertiaSubgroup K ψD = K :=
-      theorem_9_11_case_a_9112_innerQuotientPointCoreProductThetaExtensionInertia_source_leaf_sec9
+      theorem_9_11_case_a_9112_productThetaExtensionInertia_source_leaf_sec9
         M MF U W1 W2 H0 C U1 Ui p a H9112 i w
         hcase hHcard hHnorm hHindep hHsup hfactor hw_conj hw_ne_one
         hU1_le_U hUi_le_U hC_le_U1 hU1_centralizes
@@ -14657,10 +13373,10 @@ private theorem theorem_9_11_case_a_9112_cliffordData_source_sec9
       Section1.subgroupOfClassFunction (T := Dm) ψ
     have hψDirr : Section1.IsIrreducibleCharacterOnGroup ψD := by
       dsimp [ψD, K, Nm, Dm]
-      exact isIrreducible_subgroupOfClassFunction_pf9112_sec9 hNm_le_Dm hψirr
+      exact isIrreducible_subgroupOfClassFunction_sec9 hNm_le_Dm hψirr
     have hBnormal : B.Normal := by
       dsimp [B, Dm, D]
-      exact theorem_9_11_case_a_MF_normal_ambientDerived_subgroupOf_sec9
+      exact CFSG.Section9.theorem_9_11_case_a_MF_normal_ambientDerived_subgroupOf_sec9
         M MF U W1 W2 H0 C p (Nat.card W1) a hcase
     have hKnormal : K.Normal := by
       dsimp [K, Nm, N, Dm, D]
@@ -14716,16 +13432,16 @@ private theorem theorem_9_11_case_a_9112_cliffordData_source_sec9
       Section1.inducedCF K ψD
     have hθDirr : Section1.IsIrreducibleCharacterOnGroup θD := by
       dsimp [θD]
-      exact inducedCF_isIrreducible_of_inertia_eq_self_pf9112_sec9 K hψDirr hIeq
+      exact inducedCF_isIrreducible_of_inertia_eq_self_sec9 K hψDirr hIeq
     have hθDnotMF :
         ¬ Section1.subgroupInKernel' θD B := by
       intro hker
       exact hψDnotMF
-        (subgroupInKernel'_of_inducedCF_pf9112_sec9 K B hBK hψDirr hker)
+        (subgroupInKernel'_of_inducedCF_sec9 K B hBK hψDirr hker)
     have hθDkerHC :
         Section1.subgroupInKernel' θD Y := by
       dsimp [θD]
-      exact subgroupInKernel'_inducedCF_of_subgroupInKernel'_pf9112_sec9
+      exact subgroupInKernel'_inducedCF_of_subgroupInKernel'_sec9
         K Y hYK hψDirr hψDkerY
     have hθDkerCprime :
         Section1.subgroupInKernel' θD
@@ -14850,24 +13566,6 @@ private theorem finset_sdiff_nonempty_of_subset_ne_sec9
   have hxDiff : x ∈ S \ S1 := Finset.mem_sdiff.mpr ⟨hxS, hxS1⟩
   simp [hsdiff_empty] at hxDiff
 
-private theorem scalarProduct_self_of_signedIrreducible_sec9
-  {G : Type u} [Group G] [Finite G]
-  {χ : Section1.ClassFunction G}
-  (hχ : Section3.IsSignedIrreducibleCharacter χ) :
-  Section1.scalarProduct G χ χ = 1 := by
-  rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-  have hμself : Section1.scalarProduct G μ μ = 1 := by
-    rcases hμ with ⟨n, ρ, hρ, rfl⟩
-    simpa using Section1.scalarProduct_representation_char_self ρ hρ
-  rcases hε with rfl | rfl
-  · simp [hμself]
-  · calc
-      Section1.scalarProduct G ((-1 : ℂ) • μ) ((-1 : ℂ) • μ)
-          = (-1 : ℂ) * (star (-1 : ℂ)) * Section1.scalarProduct G μ μ := by
-              rw [Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right]
-              ring
-      _ = 1 := by simp [hμself]
-
 private theorem scalarProduct_eq_ite_of_signedOrthonormalFinset_sec9
   {G : Type u} [Group G] [Finite G]
   {R : Finset (Section1.ClassFunction G)} [DecidableEq R]
@@ -14878,47 +13576,8 @@ private theorem scalarProduct_eq_ite_of_signedOrthonormalFinset_sec9
   intro a b
   by_cases hab : a = b
   · subst hab
-    simpa using scalarProduct_self_of_signedIrreducible_sec9 (hR.1 _ a.2)
+    simpa using Section5.scalarProduct_self_of_signedIrreducible_pf54 (hR.1 _ a.2)
   · simpa [hab] using hR.2 a.2 b.2 (fun hEq => hab (Subtype.ext hEq))
-
-private theorem scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_sec9
-  {G : Type u} [Group G] [Finite G]
-  {ι : Type*} [Fintype ι] [DecidableEq ι]
-  (μ : ι → Section1.ClassFunction G)
-  (horth : ∀ i j, Section1.scalarProduct G (μ i) (μ j) = if i = j then 1 else 0)
-  (v w : Section1.CoeffVector ι) :
-  Section1.scalarProduct G (Section1.evalCoeff μ v) (Section1.evalCoeff μ w) =
-    (Section1.coeffDot v w : ℂ) := by
-  classical
-  have hleft :
-      (∑ j : ι, (v j : ℂ) • μ j) =
-        (fun g : G => ∑ j : ι, ((v j : ℂ) • μ j) g) := by
-    ext g
-    simp
-  have hright :
-      (∑ j : ι, (w j : ℂ) • μ j) =
-        (fun g : G => ∑ j : ι, ((w j : ℂ) • μ j) g) := by
-    ext g
-    simp
-  simp only [Section1.evalCoeff]
-  rw [hleft, hright]
-  rw [Section1.scalarProduct_fintype_sum_left]
-  simp_rw [Section1.scalarProduct_smul_left]
-  change ∑ i : ι, (v i : ℂ) *
-      Section1.scalarProduct G (μ i) (fun g : G => ∑ j : ι, ((w j : ℂ) • μ j) g) =
-    ((∑ i : ι, v i * w i : ℤ) : ℂ)
-  rw [show ((∑ i : ι, v i * w i : ℤ) : ℂ) =
-      ∑ i : ι, ((v i * w i : ℤ) : ℂ) by simp]
-  refine Finset.sum_congr rfl ?_
-  intro i _hi
-  rw [Section1.scalarProduct_fintype_sum_right]
-  simp_rw [Section1.scalarProduct_smul_right]
-  calc
-    (v i : ℂ) * (∑ x : ι, star (w x : ℂ) * Section1.scalarProduct G (μ i) (μ x)) =
-        (v i : ℂ) * (w i : ℂ) := by
-          simp [horth]
-    _ = (v i * w i : ℤ) := by
-          simp [Int.cast_mul]
 
 private theorem scalarProduct_sum_signedOrthonormal_self_sec9
   {G : Type u} [Group G] [Finite G]
@@ -14939,112 +13598,8 @@ private theorem scalarProduct_sum_signedOrthonormal_self_sec9
       rw [Section1.evalCoeff]
       simp [μ, oneVec, ← R.sum_attach]
     rw [← hone]
-    rw [scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_sec9 μ hμorth]
+    rw [Section5.scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_pf54 μ hμorth]
     simp [Section1.coeffDot, oneVec]
-
-private theorem scalarProduct_sum_signedOrthonormal_member_sec9
-    {G : Type u} [Group G] [Finite G]
-    {R : Finset (Section1.ClassFunction G)}
-    (hR : Section5.signedOrthonormalFinset R)
-    {φ : Section1.ClassFunction G}
-    (hφ : φ ∈ R) :
-    Section1.scalarProduct G (Finset.sum R fun ψ => ψ) φ = 1 := by
-    classical
-    let := Classical.decEq R
-    let μ : R → Section1.ClassFunction G := fun r => (r : Section1.ClassFunction G)
-    have hμorth :
-        ∀ a b : R,
-          Section1.scalarProduct G (μ a) (μ b) = if a = b then 1 else 0 :=
-      scalarProduct_eq_ite_of_signedOrthonormalFinset_sec9 hR
-    let oneVec : Section1.CoeffVector R := fun _ => 1
-    let r : R := ⟨φ, hφ⟩
-    have hone :
-        Section1.evalCoeff μ oneVec = Finset.sum R fun ψ => ψ := by
-      rw [Section1.evalCoeff]
-      simp [μ, oneVec, ← R.sum_attach]
-    have hμbasis :
-        Section1.evalCoeff μ (Section1.basisVector r) = μ r := by
-      ext g
-      rw [Section1.evalCoeff, Finset.sum_eq_single r]
-      · simp [Section1.basisVector]
-      · intro s _hs hsr
-        simp [Section1.basisVector, hsr]
-      · intro hFalse
-        exact (hFalse (Finset.mem_univ _)).elim
-    rw [← hone]
-    change Section1.scalarProduct G (Section1.evalCoeff μ oneVec) (μ r) = 1
-    rw [← hμbasis]
-    calc
-      Section1.scalarProduct G (Section1.evalCoeff μ oneVec)
-          (Section1.evalCoeff μ (Section1.basisVector r)) =
-        (Section1.coeffDot oneVec (Section1.basisVector r) : ℂ) := by
-          simpa using
-            scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_sec9
-              μ hμorth oneVec (Section1.basisVector r)
-      _ = 1 := by
-        simp [Section1.coeffDot, oneVec, Section1.basisVector]
-
-private theorem signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero_sec9
-    {G : Type u} [Group G] [Finite G]
-    {χ ψ : Section1.ClassFunction G}
-    (hχ : Section3.IsSignedIrreducibleCharacter χ)
-    (hψ : Section3.IsSignedIrreducibleCharacter ψ)
-    (hsp : Section1.scalarProduct G χ ψ ≠ 0) :
-    ψ = χ ∨ ψ = -χ := by
-    rcases hχ with ⟨ε, hε, μ, hμ, rfl⟩
-    rcases hψ with ⟨δ, hδ, ν, hν, rfl⟩
-    by_cases hμν : μ = ν
-    · subst hμν
-      rcases hε with rfl | rfl <;> rcases hδ with rfl | rfl
-      · left
-        simp
-      · right
-        simp
-      · right
-        simp
-      · left
-        simp
-    · have horth : Section1.scalarProduct G μ ν = 0 :=
-        Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne hμ hν hμν
-      exfalso
-      rcases hε with rfl | rfl <;> rcases hδ with rfl | rfl
-      · exact hsp (by simpa using horth)
-      · have hzero : Section1.scalarProduct G μ (-ν) = 0 := by
-          rw [show (-ν : Section1.ClassFunction G) = (-1 : ℂ) • ν by
-                ext g
-                simp,
-              Section1.scalarProduct_smul_right]
-          simp [horth]
-        exact hsp (by simpa using hzero)
-      · have hzero : Section1.scalarProduct G (-μ) ν = 0 := by
-          rw [show (-μ : Section1.ClassFunction G) = (-1 : ℂ) • μ by
-                ext g
-                simp,
-              Section1.scalarProduct_smul_left]
-          simp [horth]
-        exact hsp (by simpa using hzero)
-      · have hzero : Section1.scalarProduct G (-μ) (-ν) = 0 := by
-          rw [show (-μ : Section1.ClassFunction G) = (-1 : ℂ) • μ by
-                ext g
-                simp,
-              show (-ν : Section1.ClassFunction G) = (-1 : ℂ) • ν by
-                ext g
-                simp,
-              Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right]
-          simp [horth]
-        exact hsp (by simpa using hzero)
-
-private theorem one_le_normSq_intCast_of_ne_zero_sec9
-    (n : ℤ) (hn : n ≠ 0) :
-    (1 : ℝ) ≤ Complex.normSq (n : ℂ) := by
-    rw [Complex.normSq_intCast]
-    have hnabs : (1 : ℤ) ≤ |n| := Int.one_le_abs hn
-    have hnabs_real : (1 : ℝ) ≤ (|n| : ℝ) := by exact_mod_cast hnabs
-    have hsq : (1 : ℝ) ≤ (|n| : ℝ) ^ 2 := by
-      nlinarith [sq_nonneg ((|n| : ℝ) - 1)]
-    have habs_sq : ((|n| : ℝ) ^ 2) = (n : ℝ) ^ 2 := by
-      rw [sq_abs]
-    nlinarith
 
 private theorem coeff_normSq_sum_le_cfNormSq_of_orthonormal_sec9
     {G ι : Type*} [Group G] [Finite G] [Fintype ι] [DecidableEq ι]
@@ -15065,7 +13620,7 @@ private theorem coeff_normSq_sum_le_cfNormSq_of_orthonormal_sec9
     have hRχ : ∀ i : ι, Section1.scalarProduct G R (χ i) = 0 := by
       intro i
       dsimp [R]
-      rw [Section5.scalarProduct_sub_left, hPχ i]
+      rw [Section5.scalarProduct_sub_left_pf53, hPχ i]
       dsimp [w]
       simp
     have hRP : Section1.scalarProduct G R P = 0 := by
@@ -15140,7 +13695,7 @@ private theorem cfNormSq_lower_card_of_nonzero_virtual_coeffs_sec9
         ∀ r : R, (1 : ℝ) ≤
           Complex.normSq (Section1.scalarProduct G η (μ r)) := by
       intro r
-      rcases Section3.scalarProduct_isVirtualCharacter_eq_int
+      rcases Section2.scalarProduct_isVirtualCharacter_eq_int
           hηvirt
           (Section3.isVirtualCharacter_of_signedIrreducible_pf35
             (hR.1 (r : Section1.ClassFunction G) r.property)) with
@@ -15151,7 +13706,7 @@ private theorem cfNormSq_lower_card_of_nonzero_virtual_coeffs_sec9
           rw [hn, hn0]
           simp)
       rw [hn]
-      exact one_le_normSq_intCast_of_ne_zero_sec9 n hn_ne
+      exact section14_normSq_ge_one_of_intCast_ne_zero_for_oddScalarProduct n hn_ne
     have hcard_le_sum :
         (R.card : ℝ) ≤
           ∑ r : R, Complex.normSq (Section1.scalarProduct G η (μ r)) := by
@@ -15502,7 +14057,7 @@ private theorem theorem_9_11_case_a_9116_RGammaNonzeroToTau3Image_source_sec9
         Section1.scalarProduct G
           (τ3 lam1 - τ3 (Section1.conjugateCharacter lam1)) φ = 1 := by
       rw [hτ3sum]
-      exact scalarProduct_sum_signedOrthonormal_member_sec9 hRΓ hφRΓ
+      exact Section12.scalarProduct_sum_left_of_mem_signedOrthonormalFinset hRΓ hφRΓ
     have hnonzero_pair :
         Section1.scalarProduct G (τ3 lam1) φ ≠ 0 ∨
           Section1.scalarProduct G
@@ -15512,12 +14067,12 @@ private theorem theorem_9_11_case_a_9116_RGammaNonzeroToTau3Image_source_sec9
       have hzero :
           Section1.scalarProduct G
             (τ3 lam1 - τ3 (Section1.conjugateCharacter lam1)) φ = 0 := by
-        rw [Section5.scalarProduct_sub_left, hnone.1, hnone.2]
+        rw [Section5.scalarProduct_sub_left_pf53, hnone.1, hnone.2]
         simp
       rw [hsumφ] at hzero
       norm_num at hzero
     rcases hnonzero_pair with hlam_ne | hbar_ne
-    · rcases signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero_sec9
+    · rcases Section5.signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero_pf59
           hlam1Signed hφSigned hlam_ne with hφeq | hφeq
       · refine ⟨lam1, hlam1S3, ?_⟩
         simpa [hφeq] using hφ_ne
@@ -15533,7 +14088,7 @@ private theorem theorem_9_11_case_a_9116_RGammaNonzeroToTau3Image_source_sec9
             Section1.scalarProduct_smul_right, hzero]
           simp
         simpa [hφeq] using hneg_zero
-    · rcases signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero_sec9
+    · rcases Section5.signedIrreducible_eq_or_eq_neg_of_scalarProduct_ne_zero_pf59
           hbarSigned hφSigned hbar_ne with hφeq | hφeq
       · refine ⟨Section1.conjugateCharacter lam1, hbarS3, ?_⟩
         simpa [hφeq] using hφ_ne
@@ -15586,7 +14141,7 @@ private theorem theorem_9_11_case_a_9116_alpha_orthogonal_tau3OutsideFamily_sec9
           Section1.scalarProduct M (γ - ψ1) lam := by rw [hα_def]
       _ = Section1.scalarProduct M γ lam -
           Section1.scalarProduct M ψ1 lam := by
-            rw [Section5.scalarProduct_sub_left]
+            rw [Section5.scalarProduct_sub_left_pf53]
       _ = 0 := by
             rw [hγOrthS lam (hS3S hlamS3), hψlam]
             ring
@@ -15602,26 +14157,9 @@ private theorem theorem_9_11_case_a_9116_alpha_orthogonal_tau3OutsideFamily_sub_
     (hαOrthS3 : ∀ lam, lam ∈ S3source →
       Section1.scalarProduct M α lam = 0) :
     Section1.scalarProduct M α (lam0 - lam) = 0 := by
-    rw [Section5.scalarProduct_sub_right,
+    rw [Section5.scalarProduct_sub_right_pf53,
       hαOrthS3 lam0 hlam0S3, hαOrthS3 lam hlamS3]
     ring
-
-/-- Local class-function closure for finite integer combinations. -/
-private theorem isClassFunction_evalCoeff_sec9
-    {L : Type u} [Group L]
-    {ι : Type*} [Fintype ι]
-    (μ : ι → Section1.ClassFunction L)
-    (hμ : ∀ i, Section1.IsClassFunction (μ i))
-    (v : Section1.CoeffVector ι) :
-    Section1.IsClassFunction (Section1.evalCoeff μ v) := by
-    classical
-    unfold Section1.evalCoeff
-    intro x g
-    have hterm :
-        ∀ i, (v i : ℂ) * μ i (x * g * x⁻¹) = (v i : ℂ) * μ i g := by
-      intro i
-      rw [hμ i x g]
-    simpa using Finset.sum_congr rfl (fun i _ => hterm i)
 
 /-- If an integral combination is supported on `M#` and also on
 `{1} ∪ A`, then it is supported on `A`. -/
@@ -15672,7 +14210,7 @@ private theorem CFOn_of_integerSpanOn_of_withOne_support_sec9
       ⟨_hS4S3, hS3S, _hS3notS2, _hS3closed, _hS3degree⟩
     refine ⟨?_, ?_⟩
     · rcases hχspan with ⟨v, rfl⟩
-      refine isClassFunction_evalCoeff_sec9
+      refine Section6.theorem_6_8_isClassFunction_evalCoeff
         (fun X : S3source => (X : Section1.ClassFunction M)) ?_ v
       intro X
       exact Section1.isCharacter_isClassFunction
@@ -15913,7 +14451,7 @@ private theorem theorem_9_11_case_a_9116_tau3ImageCoefficientEquality_source_sec
     have hsub_zero :
         Section1.scalarProduct G (T α) (τ3 lam0 - τ3 lam) = 0 := by
       simpa [map_sub] using hdiff_zero
-    rw [Section5.scalarProduct_sub_right] at hsub_zero
+    rw [Section5.scalarProduct_sub_right_pf53] at hsub_zero
     exact sub_eq_zero.mp hsub_zero
 
 
@@ -16322,75 +14860,6 @@ private theorem theorem_9_11_case_a_9116_componentForcing_source_sec9
           h52 hS4source_subset_S hS4source_irreducible hτ3
       rw [hcard]
 
-private theorem scalarProduct_eq_zero_of_orthogonalToFinset_integerSpan_sec9
-  {G : Type u} [Group G] [Finite G]
-  {R : Finset (Section1.ClassFunction G)}
-  {φ ψ : Section1.ClassFunction G}
-  (hφ : Section5.orthogonalToFinset R φ)
-  (hψ : Section5.integerSpan R ψ) :
-  Section1.scalarProduct G φ ψ = 0 := by
-    classical
-    rcases hψ with ⟨v, rfl⟩
-    unfold Section1.evalCoeff
-    have hsum :
-        (∑ X : R, (v X : ℂ) • (X : Section1.ClassFunction G)) =
-          (fun g : G => ∑ X : R,
-            ((v X : ℂ) • (X : Section1.ClassFunction G)) g) := by
-      ext g
-      simp
-    rw [hsum, Section1.scalarProduct_fintype_sum_right]
-    refine Finset.sum_eq_zero ?_
-    intro X _hX
-    rw [Section1.scalarProduct_smul_right]
-    simp [hφ X.property]
-
-private theorem integerSpan_eq_zero_of_orthogonal_sec9
-  {G : Type u} [Group G] [Finite G]
-  {R : Finset (Section1.ClassFunction G)}
-  (hR : Section5.signedOrthonormalFinset R)
-  {φ : Section1.ClassFunction G}
-  (hφspan : Section5.integerSpan R φ)
-  (hφorth : Section5.orthogonalToFinset R φ) :
-  φ = 0 := by
-    classical
-    let := Classical.decEq R
-    rcases hφspan with ⟨v, rfl⟩
-    let μ : R → Section1.ClassFunction G := fun r => (r : Section1.ClassFunction G)
-    have hμorth :
-        ∀ a b : R,
-          Section1.scalarProduct G (μ a) (μ b) = if a = b then 1 else 0 :=
-      scalarProduct_eq_ite_of_signedOrthonormalFinset_sec9 hR
-    have hvzero : ∀ r : R, v r = 0 := by
-      intro r
-      have hμbasis :
-          Section1.evalCoeff μ (Section1.basisVector r) = μ r := by
-        ext g
-        rw [Section1.evalCoeff, Finset.sum_eq_single r]
-        · simp [Section1.basisVector]
-        · intro s _hs hsr
-          simp [Section1.basisVector, hsr]
-        · intro hrFalse
-          exact (hrFalse (Finset.mem_univ _)).elim
-      have hzero :
-          Section1.scalarProduct G (Section1.evalCoeff μ v) (μ r) = 0 :=
-        hφorth r.2
-      rw [← hμbasis] at hzero
-      have hcoeff :
-          Section1.scalarProduct G (Section1.evalCoeff μ v)
-              (Section1.evalCoeff μ (Section1.basisVector r)) =
-            (Section1.coeffDot v (Section1.basisVector r) : ℂ) := by
-        simpa using
-          scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_sec9
-            μ hμorth v (Section1.basisVector r)
-      rw [hcoeff, Section1.coeffDot, Finset.sum_eq_single r] at hzero
-      · simpa [Section1.basisVector] using hzero
-      · intro s _hs hsr
-        simp [Section1.basisVector, hsr]
-      · intro hrFalse
-        exact (hrFalse (Finset.mem_univ _)).elim
-    ext g
-    simp [Section1.evalCoeff, hvzero]
-
 private theorem int_eq_zero_or_one_of_two_mul_nat_mul_sq_sub_le_one_sec9
     (z : ℤ) (c : ℕ) (hc : 0 < c)
     (h : (2 : ℝ) * (c : ℝ) * ((z : ℝ) ^ 2 - (z : ℝ)) ≤ 1) :
@@ -16425,70 +14894,6 @@ private theorem int_eq_zero_or_one_of_two_mul_nat_mul_sq_sub_le_one_sec9
     rcases hcases with hz | hz1
     · exact Or.inl hz
     · exact Or.inr (by omega)
-
-private theorem orthogonal_projection_decomposition_sec9
-  {G : Type u} [Group G] [Finite G]
-  {R : Finset (Section1.ClassFunction G)}
-  (hR : Section5.signedOrthonormalFinset R)
-  {η : Section1.ClassFunction G}
-  (hηvirt : Theory.Character.IsVirtualCharacter η) :
-  ∃ Xbig Y : Section1.ClassFunction G,
-    Section5.integerSpan R Xbig ∧
-    Section5.orthogonalToFinset R Y ∧
-    η = Xbig - Y := by
-  classical
-  let := Classical.decEq R
-  let μ : R → Section1.ClassFunction G := fun a => (a : Section1.ClassFunction G)
-  have hμorth :
-      ∀ a b : R,
-        Section1.scalarProduct G (μ a) (μ b) = if a = b then 1 else 0 :=
-    scalarProduct_eq_ite_of_signedOrthonormalFinset_sec9 hR
-  let coeffs : Section1.CoeffVector R := fun r =>
-    Classical.choose <|
-      Section3.scalarProduct_isVirtualCharacter_eq_int
-        hηvirt
-        (Section3.isVirtualCharacter_of_signedIrreducible_pf35 (hR.1 _ r.2))
-  have hcoeffs :
-      ∀ r : R,
-        Section1.scalarProduct G η (μ r) = (coeffs r : ℂ) := by
-    intro r
-    exact Classical.choose_spec <|
-      Section3.scalarProduct_isVirtualCharacter_eq_int
-        hηvirt
-        (Section3.isVirtualCharacter_of_signedIrreducible_pf35 (hR.1 _ r.2))
-  let Xbig : Section1.ClassFunction G := Section1.evalCoeff μ coeffs
-  let Y : Section1.ClassFunction G := Xbig - η
-  refine ⟨Xbig, Y, ?_, ?_, ?_⟩
-  · exact ⟨coeffs, rfl⟩
-  · intro ψ hψ
-    let r : R := ⟨ψ, hψ⟩
-    have hXbigCoeff :
-        Section1.scalarProduct G Xbig (μ r) = (coeffs r : ℂ) := by
-      have hμbasis :
-          Section1.evalCoeff μ (Section1.basisVector r) = μ r := by
-        ext g
-        rw [Section1.evalCoeff, Finset.sum_eq_single r]
-        · simp [Section1.basisVector]
-        · intro s _hs hsr
-          simp [Section1.basisVector, hsr]
-        · intro hrFalse
-          exact (hrFalse (Finset.mem_univ _)).elim
-      rw [← hμbasis]
-      calc
-        Section1.scalarProduct G Xbig (Section1.evalCoeff μ (Section1.basisVector r)) =
-            (Section1.coeffDot coeffs (Section1.basisVector r) : ℂ) := by
-              dsimp [Xbig]
-              simpa using
-                scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_sec9
-                  μ hμorth coeffs (Section1.basisVector r)
-        _ = (coeffs r : ℂ) := by
-              simp [Section1.coeffDot, Section1.basisVector]
-    dsimp [Y]
-    rw [Section5.scalarProduct_sub_left]
-    simpa [μ] using sub_eq_zero.mpr (hXbigCoeff.trans (hcoeffs r).symm)
-  · dsimp [Y]
-    ext g
-    simp
 
 private def theorem_9_11_case_a_step_9_11_8_sourceData_sec9
   {G : Type u} [Group G] [Finite G]
@@ -17535,7 +15940,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
       exact_mod_cast hcast
     have hcf :
         Section5.cfNormSq (χ : Section1.ClassFunction M) = 1 :=
-      cfNormSq_eq_one_of_isIrreducibleCharacterOnGroup_sec9
+      Section6.theorem_6_6_cfNormSq_irreducible
         (hI_degree (χ : Section1.ClassFunction M) χ.property).1
     simp [termS2, embI, hdeg_eq, hcf]
   have hI_surj_card :
@@ -17881,7 +16286,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
         ⟨_hMFsource, _hW1cyc, _hW1ne, _hW1hall, _hcompMW1, hUleD,
           _hUnil, _hW1normU, _hcompDU, _hMFnotCyc, _hSecondLe, _hFittingEq,
           _hFittingLeD, _hW2le, _hW2cyc, _hW2ne, _hCent, _hHatW⟩
-      exact hUleD.trans section12_ambientDerivedSubgroup_le
+      exact hUleD.trans section15_ambientDerived_le
     rcases hcase with
       ⟨_h92case, _hH0MFcase, _hCcase, _hpprimeCase, _hqprimeCase,
         hpDataCase, _hrestCase⟩
@@ -18828,7 +17233,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
             theorem_9_11_case_a_9113_quotientDegreeFiberEquivData_sec9
               (α := S2) (β := S4source) (γ := Rsource)
               degX (Nat.card W1) a u := by
-          exact theorem_9_11_case_a_9113_degreeFiberEquivData_source_sec9
+          exact theorem_9_11_case_a_9113_degreeFiberEquivData_source_core_sec9
             M MF U W1 W2 H0 C Cprime S SH0 SH0C S2 S4source Rsource
             p a u hcase hS_as_H0Cprime h95.Cprime_le_C
             hSH0C hbarUChar hsource_9113_quotientModel
@@ -19371,7 +17776,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                         simp [Section1.scalarProduct]
                     | @insert φ E hφE ih =>
                         intro hE
-                        rw [Finset.sum_insert hφE, Section5.scalarProduct_add_right]
+                        rw [Finset.sum_insert hφE, Section3.sp_add_right]
                         have hφ0 : Section1.scalarProduct G Γproj_9117 φ = 0 :=
                           hΓorth_Rχ (hE (Finset.mem_insert_self φ E))
                         have hEsub : E ⊆ R52_9117 Xχ := by
@@ -19419,7 +17824,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                               (Section3.isVirtualCharacter_of_signedIrreducible_pf35
                                 (hRβ_9117.1 (X : Section1.ClassFunction G) X.2))
                           simpa [Finset.sum_insert hX] using
-                            Section3.isVirtualCharacter_add hXvirt ih
+                            Section2.isVirtualCharacter_add hXvirt ih
                     simpa [Section1.evalCoeff] using hsum Finset.univ
                   have hYeq :
                       Yproj_9117 =
@@ -19436,7 +17841,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                       Section5.orthogonalToFinset (S2.image τ1) Δ ∧
                         Yproj_9117 = B - Δ := by
                 exact
-                  orthogonal_projection_decomposition_sec9
+                  Section5.orthogonal_projection_decomposition_pf56
                     hsource_9117_tau1S2_orthonormal
                     hsource_9117_Yproj_virtual
               rcases hsource_9117_secondProjection with
@@ -19538,9 +17943,9 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                           (lam1_9116 - (u / a : ℂ) • ψ1_9117)
                           (χ - ψ1_9117) hβOn9117 hdiffOnS
                   _ = (u / a : ℂ) := by
-                        rw [Section5.scalarProduct_sub_left,
-                          Section5.scalarProduct_sub_right,
-                          Section5.scalarProduct_sub_right,
+                        rw [Section5.scalarProduct_sub_left_pf53,
+                          Section5.scalarProduct_sub_right_pf53,
+                          Section5.scalarProduct_sub_right_pf53,
                           Section1.scalarProduct_smul_left,
                           Section1.scalarProduct_smul_left,
                           hlamχ, hlamψ, hψχ, hψself]
@@ -19585,7 +17990,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                   _ = (Section1.coeffDot bCoeff_9117
                         (Section1.basisVector r) : ℂ) := by
                         exact
-                          scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_sec9
+                          Section5.scalarProduct_evalCoeff_eq_coeffDot_of_orthonormal_pf54
                             μB_9117 hμBorth bCoeff_9117
                             (Section1.basisVector r)
                   _ = (bCoeff_9117
@@ -19602,7 +18007,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                     Section1.scalarProduct G Yproj_9117 (τ1 χ) =
                       Section1.scalarProduct G Bproj_9117 (τ1 χ) := by
                 intro χ hχ
-                rw [hYprojection9117, Section5.scalarProduct_sub_left,
+                rw [hYprojection9117, Section5.scalarProduct_sub_left_pf53,
                   hsource_9117_Dproj_orth χ hχ]
                 ring
               have hsource_9117_beta_decomp_diff :
@@ -19616,9 +18021,9 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                           Section1.scalarProduct G Bproj_9117
                             (τ1 ψ1_9117)) := by
                 intro χ hχ
-                rw [hprojection9117, Section5.scalarProduct_sub_left,
-                  Section5.scalarProduct_sub_right,
-                  Section5.scalarProduct_sub_right,
+                rw [hprojection9117, Section5.scalarProduct_sub_left_pf53,
+                  Section5.scalarProduct_sub_right_pf53,
+                  Section5.scalarProduct_sub_right_pf53,
                   hsource_9117_Yproj_coeff χ hχ,
                   hsource_9117_Yproj_coeff ψ1_9117 hψ1_9117S2]
               have hsource_9117_Bproj_coeff_relation :
@@ -19663,7 +18068,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                     Section1.scalarProduct G Γproj_9117
                       (τ1 χ - τ1 ψ1_9117) = 0 := by
                 intro χ hχ
-                rw [Section5.scalarProduct_sub_right,
+                rw [Section5.scalarProduct_sub_right_pf53,
                   hsource_9117_GammaProj_orth χ hχ,
                   hsource_9117_GammaProj_orth ψ1_9117 hψ1_9117S2]
                 ring
@@ -19777,7 +18182,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                         rw [hprojection9117]
                   _ = Section1.scalarProduct G Γproj_9117 (τ1 χ) -
                         Section1.scalarProduct G Yproj_9117 (τ1 χ) := by
-                        rw [Section5.scalarProduct_sub_left]
+                        rw [Section5.scalarProduct_sub_left_pf53]
                   _ = 0 - Section1.scalarProduct G Bproj_9117 (τ1 χ) := by
                         rw [hsource_9117_GammaProj_orth χ hχ,
                           hsource_9117_Yproj_coeff χ hχ]
@@ -19869,7 +18274,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                     Section1.scalarProduct G Γint_9117 (τ1 χ) = 0 := by
                 intro χ hχ
                 dsimp [Γint_9117]
-                rw [Section5.scalarProduct_sub_left,
+                rw [Section5.scalarProduct_sub_left_pf53,
                   Section1.scalarProduct_add_left,
                   Section1.scalarProduct_smul_left,
                   Section1.scalarProduct_smul_left,
@@ -19938,9 +18343,9 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                         (lam1_9116 - (u / a : ℂ) • ψ1_9117)
                         (lam1_9116 - (u / a : ℂ) • ψ1_9117) =
                       (u / a : ℂ) ^ 2 + 1 := by
-                  rw [Section5.scalarProduct_sub_left,
-                    Section5.scalarProduct_sub_right,
-                    Section5.scalarProduct_sub_right,
+                  rw [Section5.scalarProduct_sub_left_pf53,
+                    Section5.scalarProduct_sub_right_pf53,
+                    Section5.scalarProduct_sub_right_pf53,
                     Section1.scalarProduct_smul_left,
                     Section1.scalarProduct_smul_left,
                     Section1.scalarProduct_smul_right,
@@ -20007,7 +18412,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                       ∀ χ : S2, Section1.scalarProduct G R (τS2_9117 χ) = 0 := by
                     intro χ
                     dsimp [R]
-                    rw [Section5.scalarProduct_sub_left, hPχ χ]
+                    rw [Section5.scalarProduct_sub_left_pf53, hPχ χ]
                     dsimp [w]
                     simp
                   have hRP : Section1.scalarProduct G R P = 0 := by
@@ -20294,7 +18699,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                         else
                           - (bZ_9117 : ℂ) := by
                     dsimp [Bshape_9117]
-                    rw [Section5.scalarProduct_sub_left,
+                    rw [Section5.scalarProduct_sub_left_pf53,
                       Section1.scalarProduct_smul_left,
                       Section1.scalarProduct_smul_left,
                       hsource_9117_sum_tau_scalar χ hχ,
@@ -20306,14 +18711,14 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                         intro hψχ
                         exact hχψ hψχ.symm
                       simp [hχψ, hψχ]
-                  rw [Section5.scalarProduct_sub_left,
+                  rw [Section5.scalarProduct_sub_left_pf53,
                     hsource_9117_Bproj_scalar_int χ hχ, hshape_scalar]
                   by_cases hχψ : χ = ψ1_9117
                   · simp [hχψ]
                   · simp [hχψ]
                 have hzero :
                     Bproj_9117 - Bshape_9117 = 0 :=
-                  integerSpan_eq_zero_of_orthogonal_sec9
+                  Section5.integerSpan_eq_zero_of_orthogonal_pf57
                     hsource_9117_tau1S2_orthonormal hdiff_span hdiff_orth
                 exact sub_eq_zero.mp hzero
               have hsum_tau_self :
@@ -20399,9 +18804,9 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                         (c9117 : ℂ) ^ 2 := by
                     dsimp [Bshape_9117]
                     rw [hbZ1]
-                    rw [Section5.scalarProduct_sub_left,
-                      Section5.scalarProduct_sub_right,
-                      Section5.scalarProduct_sub_right]
+                    rw [Section5.scalarProduct_sub_left_pf53,
+                      Section5.scalarProduct_sub_right_pf53,
+                      Section5.scalarProduct_sub_right_pf53]
                     simp [Section1.scalarProduct_smul_left,
                       Section1.scalarProduct_smul_right, hτψ_self,
                       hτψ_sum, hsum_τψ, hsum_tau_self,
@@ -20424,7 +18829,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                       Section5.cfNormSq Yproj_9117 := by
                 have hYΓ :
                     Section1.scalarProduct G Yproj_9117 Γproj_9117 = 0 :=
-                  scalarProduct_eq_zero_of_orthogonalToFinset_integerSpan_sec9
+                  Section12.scalarProduct_eq_zero_of_orthogonalToFinset_integerSpan
                     hYprojOrth9117 hΓprojSpan9117
                 have hΓY :
                     Section1.scalarProduct G Γproj_9117 Yproj_9117 = 0 := by
@@ -20441,7 +18846,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                   ⟨bCoeff_9117, hBprojEvalCoeff9117_raw⟩
                 have hDB :
                     Section1.scalarProduct G Dproj_9117 Bproj_9117 = 0 :=
-                  scalarProduct_eq_zero_of_orthogonalToFinset_integerSpan_sec9
+                  Section12.scalarProduct_eq_zero_of_orthogonalToFinset_integerSpan
                     hDprojOrth9117 hBprojSpan9117_again
                 have hBD :
                     Section1.scalarProduct G Bproj_9117 Dproj_9117 = 0 := by
@@ -20801,7 +19206,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                             section15NilpotentNormalHallIn] using
                             h95.hypothesis92.mf
                         have hMF_le_sigma9114 : MF ≤ section10Msigma M :=
-                          (theorem_15_2_chain (G := G)
+                          (section15_theorem15_2_basic_chain (G := G)
                             h95.hypothesis92.maximal hMF15_9114).2.1
                         have hU1_norm_MF9114 :
                             U1 ≤ Subgroup.normalizer (MF : Set G) :=
@@ -20896,8 +19301,8 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                             simpa [xG] using
                               (Subgroup.mem_subgroupOf.mp hxLocal)
                           rcases
-                              exists_mul_eq_of_mem_sup_of_left_le_normalizer_sec9
-                                (H := MF) (K := U1) hU1_norm_MF9114
+                              linodd_mem_sup_decomp
+                                (N := MF) (H := U1) hU1_norm_MF9114
                                 hxLmem with
                             ⟨m, hmMF, y, hyU1, hmy_eq_xG⟩
                           have hmy_ne : m * y ≠ 1 := by
@@ -21576,9 +19981,9 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                                 (by simpa [← hEq] using hψ1_9117S2)
                             exact h52c52_9118α (hS2S hψ1_9117S2)
                               hlamBarS9118 hψ_ne_bar
-                          rw [hα_def9118src, Section5.scalarProduct_sub_left,
-                            Section5.scalarProduct_sub_right,
-                            Section5.scalarProduct_sub_right,
+                          rw [hα_def9118src, Section5.scalarProduct_sub_left_pf53,
+                            Section5.scalarProduct_sub_right_pf53,
+                            Section5.scalarProduct_sub_right_pf53,
                             hsource_9118_gammaOrth.1, hγbar, hψlam,
                             hψbar]
                           ring
@@ -21825,7 +20230,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                                 hsource_9114_gammaNorm_count
                           have hψ1Norm9118src :
                               Section5.cfNormSq ψ1_9117 = 1 :=
-                            cfNormSq_eq_one_of_isIrreducibleCharacterOnGroup_sec9
+                            Section6.theorem_6_6_cfNormSq_irreducible
                               (hS2_irreducible_degree_initial ψ1_9117
                                 hψ1_9117S2).1
                           have hγψ9118src :
@@ -22017,7 +20422,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                 rcases hsource_9118_gammaSupportOrth with
                   ⟨RΓ, hΓspan, hαorthΓ⟩
                 exact
-                  scalarProduct_eq_zero_of_orthogonalToFinset_integerSpan_sec9
+                  Section12.scalarProduct_eq_zero_of_orthogonalToFinset_integerSpan
                     hαorthΓ hΓspan
               rcases hsource_9118_dadeDomain with
                 ⟨hαCFOn9118src, hβCFOn9118src, _hlamDiffCFOn9118src,
@@ -22089,9 +20494,9 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                     hψ1_9117S2).1 with
                   ⟨n, ρ, hρ, rfl⟩
                 simpa using Section1.scalarProduct_representation_char_self ρ hρ
-              rw [hα_def9118, Section5.scalarProduct_sub_left,
-                Section5.scalarProduct_sub_right,
-                Section5.scalarProduct_sub_right,
+              rw [hα_def9118, Section5.scalarProduct_sub_left_pf53,
+                Section5.scalarProduct_sub_right_pf53,
+                Section5.scalarProduct_sub_right_pf53,
                 Section1.scalarProduct_smul_right,
                 Section1.scalarProduct_smul_right,
                 hγlam, hγψ, hψlam, hψself]
@@ -22168,9 +20573,9 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                     hψ1_9117S2).1 with
                   ⟨n, ρ, hρ, rfl⟩
                 simpa using Section1.scalarProduct_representation_char_self ρ hρ
-              rw [hα_def9118, Section5.scalarProduct_sub_left,
-                Section5.scalarProduct_sub_right,
-                Section5.scalarProduct_sub_right,
+              rw [hα_def9118, Section5.scalarProduct_sub_left_pf53,
+                Section5.scalarProduct_sub_right_pf53,
+                Section5.scalarProduct_sub_right_pf53,
                 hγχ, hγψ, hψχ, hψself]
               ring
             have hTalphaDiff9118 :
@@ -22254,7 +20659,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
           have hτψ1_virt :
               Theory.Character.IsVirtualCharacter (τ1_9117 ψ1_9117) :=
             Section3.isVirtualCharacter_of_signedIrreducible_pf35 hτψ1_signed
-          rcases Section3.scalarProduct_isVirtualCharacter_eq_int
+          rcases Section2.scalarProduct_isVirtualCharacter_eq_int
               hTalphaVirt9118 hτψ1_virt with
             ⟨x0_9118, hx0_9118⟩
           let x_9118 : ℤ := 1 + x0_9118
@@ -22272,7 +20677,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
             · subst χ
               simp [hx0_9118]
             · have hdiff := hTalphaDiff9118 χ hχ hχψ
-              rw [Section5.scalarProduct_sub_right, hx0_9118] at hdiff
+              rw [Section5.scalarProduct_sub_right_pf53, hx0_9118] at hdiff
               have hχscalar :
                   Section1.scalarProduct G (T α_9118) (τ1_9117 χ) =
                     (1 : ℂ) + (x0_9118 : ℂ) := by
@@ -22285,7 +20690,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                   if χ = ψ1_9117 then (x0_9118 : ℂ) else (x_9118 : ℂ) := by
             intro χ hχ
             dsimp [Xshape_9118]
-            rw [Section5.scalarProduct_sub_left,
+            rw [Section5.scalarProduct_sub_left_pf53,
               Section1.scalarProduct_smul_left,
               hsource_9118_sum_tau_scalar χ hχ,
               hsource_9118_tau_scalar ψ1_9117 hψ1_9117S2 χ hχ]
@@ -22301,7 +20706,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                 Section1.scalarProduct G Δ_9118 (τ1_9117 χ) = 0 := by
             intro χ hχ
             dsimp [Δ_9118]
-            rw [Section5.scalarProduct_sub_left,
+            rw [Section5.scalarProduct_sub_left_pf53,
               hsource_9118_Talpha_scalar χ hχ,
               hsource_9118_Xshape_scalar χ hχ]
             by_cases hχψ : χ = ψ1_9117 <;> simp [hχψ]
@@ -22462,7 +20867,7 @@ private theorem theorem_9_11_case_a_step_9_11_8_sourceData_of_noPairStep_sec9
                 (b_9116 : ℂ) *
                   ((x_9116 : ℂ) * (S2.card : ℂ) - 1) := by
           rw [hTbetaDecomp9116]
-          rw [Section5.scalarProduct_add_right, Section5.scalarProduct_sub_right,
+          rw [Section3.sp_add_right, Section5.scalarProduct_sub_right_pf53,
             Section1.scalarProduct_smul_right, Section1.scalarProduct_smul_right,
             hsource_9116_alphaGammaOrth,
             hTalphaScalar9116 ψ1_9116 hψ1_9116S2, hTalpha_sum_scalar]

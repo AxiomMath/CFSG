@@ -13,36 +13,10 @@ open CFSG.Open CFSG.Quasithin.G11
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
 omit [Finite V] in
-theorem apply_mem_commSpace_of_normalizer {L : Subgroup (GLV V)} {x : GLV V}
-    (hx : x ∈ Subgroup.normalizer (L : Set (GLV V))) {w : V} (hw : w ∈ commSpace L ⊤) :
-    x w ∈ commSpace L ⊤ := by
-  have hle : commSpace L ⊤ ≤ (commSpace L ⊤).comap (x : V →ₗ[ZMod 2] V) := by
-    refine commSpace_le_iff.2 fun k hk u _ => ?_
-    show x (k u - u) ∈ commSpace L ⊤
-    have e : x (k u - u) = (x * k * x⁻¹) (x u) - x u := by
-      rw [map_sub, glv_mul_apply, glv_mul_apply, glv_inv_apply_apply]
-    rw [e]
-    exact sub_mem_commSpace ((Subgroup.mem_normalizer_iff.1 hx k).1 hk) Submodule.mem_top
-  exact hle hw
-
-omit [Finite V] in
-theorem apply_mem_fixedSpace_of_normalizer {L : Subgroup (GLV V)} {x : GLV V}
-    (hx : x ∈ Subgroup.normalizer (L : Set (GLV V))) {w : V} (hw : w ∈ fixedSpace L) :
-    x w ∈ fixedSpace L := by
-  intro k hk
-  have hk' : x⁻¹ * k * x ∈ L := by
-    have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hx) k).1 hk
-    simpa using this
-  have := hw _ hk'
-  rw [glv_mul_apply, glv_mul_apply] at this
-  have h2 := congrArg x this
-  rwa [glv_apply_inv_apply] at h2
-
-omit [Finite V] in
 theorem apply_mem_tildeVBot_of_normalizer {L : Subgroup (GLV V)} {x : GLV V}
     (hx : x ∈ Subgroup.normalizer (L : Set (GLV V))) {w : V} (hw : w ∈ tildeVBot L) :
     x w ∈ tildeVBot L :=
-  ⟨apply_mem_fixedSpace_of_normalizer hx hw.1, apply_mem_commSpace_of_normalizer hx hw.2⟩
+  ⟨OmegaMinusMat.apply_mem_fixedSpace hx hw.1, apply_mem_commSpace_of_normalizer hx hw.2⟩
 
 theorem finrank_commSpace_add_le {L : Subgroup (GLV V)} {c : GLV V} (hcL : c ∈ L)
     (hodd : Odd (orderOf c)) :
@@ -229,7 +203,7 @@ theorem mem_centralizer_of_tvComm_le {L : Subgroup (GLV V)} (hfaith : FaithfulTi
       rw [h1, h2, map_add, hc₂]
       abel
     rw [e1]
-    exact (fixedSpace L).add_mem hc₂F (apply_mem_fixedSpace_of_normalizer hxN hc₁F)
+    exact (fixedSpace L).add_mem hc₂F (OmegaMinusMat.apply_mem_fixedSpace hxN hc₁F)
   calc l * x = (x * l * x⁻¹ * l⁻¹)⁻¹ * (x * l) := by group
     _ = x * l := by rw [hk, inv_one, one_mul]
 

@@ -9,6 +9,10 @@ import CFSG.FeitThompson.Local.CentralSylowFixedFreeCycle
 import CFSG.FeitThompson.Local.InvariantRankTwoFactorsFixedFreeCycle
 import CFSG.FeitThompson.Local.FittingSupportExcludesNormalCore
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -21,19 +25,10 @@ open Subgroup
 
 variable {G : Type*} [Group G] [Finite G] {p q : ℕ} {M P A : Subgroup G}
 
-theorem prime_dvd_natCard_of_isPGroup_of_ne_bot {F : Subgroup G} (hp : p.Prime)
-    (hF : IsPGroup p ↥F) (hFbot : F ≠ ⊥) : p ∣ Nat.card ↥F := by
-  have := Fact.mk hp
-  obtain ⟨n, hn⟩ := hF.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hFbot (Subgroup.eq_bot_of_card_eq _ (by simpa using hn))
-  exact hn ▸ dvd_pow_self p hn0
-
 theorem normalizer_le_normalizer_pCoreIn (q : ℕ) (Y : Subgroup G) :
     normalizer (Y : Set G) ≤ normalizer ((pCoreIn q Y : Subgroup G) : Set G) := by
   rw [pCoreIn_eq]
-  exact normalizer_le_normalizer_map_subtype Y (pCore q ↥Y)
+  exact normalizer_le_normalizer_map_characteristic Y (pCore q ↥Y)
 
 theorem pCoreIn_eq_bot_iff (q : ℕ) (Y : Subgroup G) :
     pCoreIn q Y = ⊥ ↔ pCore q ↥Y = ⊥ := by
@@ -71,7 +66,7 @@ theorem prime_dvd_natCard : p ∣ Nat.card G :=
   h.prime_dvd_natCard_subgroup.trans M.card_subgroup_dvd_card
 
 theorem mixedFitting_le_normalizer : mixedFitting M ≤ normalizer (A : Set G) :=
-  h.mixedFitting_le_sylow.trans (le_normalizer_of_normal_subgroupOf h.le_sylow h.normal)
+  h.mixedFitting_le_sylow.trans (le_normalizer_of_subgroupOf_normal h.le_sylow h.normal)
 
 theorem not_dvd_natCard_fittingRaw (hq : q.Prime) (hqp : q ≠ p) :
     ¬ q ∣ Nat.card ↥(fittingRaw ↥M) := by

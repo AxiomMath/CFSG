@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartOne.S11c.OuterInner
 public import CFSG.RankThree.PartOne.S11c.HeisenbergSylow
 public import CFSG.RankThree.PartOne.SPOR.Outer
 public import CFSG.Sporadic.HNSchreier.Algebra
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -91,11 +94,6 @@ end HS
 
 section Plane
 
-theorem mulAut_mul_conj_mul_inv {G : Type*} [Group G] (φ : MulAut G) (g : G) :
-    φ * MulAut.conj g * φ⁻¹ = MulAut.conj (φ g) := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply]
-
 theorem inv_conj_mem_of_pow_five {G : Type*} [Group G] {N : Subgroup G} {y : G} (hy : y ^ 5 = 1)
     (h1 : ∀ n ∈ N, y * n * y⁻¹ ∈ N) : ∀ n ∈ N, y⁻¹ * n * y ∈ N := by
   intro n hn
@@ -128,8 +126,8 @@ theorem hs_pair_centralizes
       rw [show Nat.card (Carrier .HS) = 44352000 from CFSG.Sporadic.HS.card_HS]
       norm_num)
   have hcenter : Subgroup.center (Carrier .HS) = ⊥ :=
-    CFSG.RankThree.PartOne.center_eq_bot_of_simple hnab
-  have hinj := CFSG.RankThree.PartOne.conj_injective_of_center_eq_bot hcenter
+    HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
+  have hinj := LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hcenter
   have hOut : ¬ 5 ∣ Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer
       (Carrier .HS)) := by
     have h2 := CFSG.RankThree.PartOne.SPOR.card_outer_HS_le_two
@@ -147,9 +145,9 @@ theorem hs_pair_centralizes
     rw [fiveHom2_apply]
     simp [ZMod.val_one]⟩
   have haN : a ∈ Subgroup.normalizer (S : Set (MulAut (Carrier .HS))) :=
-    mem_normalizer_of_conj_mem hSa (inv_conj_mem_of_pow_five ha hSa)
+    mem_normalizer_of_both hSa (inv_conj_mem_of_pow_five ha hSa)
   have hbN : b ∈ Subgroup.normalizer (S : Set (MulAut (Carrier .HS))) :=
-    mem_normalizer_of_conj_mem hSb (inv_conj_mem_of_pow_five hb hSb)
+    mem_normalizer_of_both hSb (inv_conj_mem_of_pow_five hb hSb)
   have hEN : ∀ e ∈ E, ∀ s ∈ S, e * s * e⁻¹ ∈ S := by
     intro e he s hs
     obtain ⟨x, rfl⟩ := he
@@ -190,7 +188,7 @@ theorem hs_pair_centralizes
   have hnorm : ∀ e ∈ E, ∀ u ∈ U, e u ∈ U := by
     intro e he u hu
     have h1 := hEN e he _ hu
-    rw [mulAut_mul_conj_mul_inv] at h1
+    rw [Fischer.mul_conj_mul_inv] at h1
     exact h1
   have hplane : PlaneOn 5 E U := ⟨Nat.prime_five, by norm_num, hEel, hEcard, hU2, hnorm⟩
   have hcent : PlaneCentralizes E U :=
@@ -199,7 +197,7 @@ theorem hs_pair_centralizes
   set c : MulAut (Carrier .HS) := a * s * a⁻¹ * s⁻¹ with hc
   have hcS : c ∈ S := S.mul_mem (hSa s hs) (S.inv_mem hs)
   have hcx : c = MulAut.conj (g * s g⁻¹) := by
-    have h1 := mulAut_mul_conj_mul_inv s g⁻¹
+    have h1 := Fischer.mul_conj_mul_inv s g⁻¹
     rw [map_inv] at h1
     rw [map_mul, ← h1, hc, ← hg]
     group
@@ -209,7 +207,7 @@ theorem hs_pair_centralizes
     exact hcS
   have hax : a (g * s g⁻¹) = g * s g⁻¹ := hcent a haE _ hxU
   have hac : a * c * a⁻¹ = c := by
-    rw [hcx, mulAut_mul_conj_mul_inv, hax]
+    rw [hcx, Fischer.mul_conj_mul_inv, hax]
   have hacomm : a * c = c * a := mul_inv_eq_iff_eq_mul.1 hac
   have hcs : a * s * a⁻¹ = c * s := by rw [hc]; group
   have hit : ∀ k : ℕ, a ^ k * s * (a ^ k)⁻¹ = c ^ k * s := by

@@ -199,3 +199,74 @@ theorem eq_zero_of_cert {n p : ℕ} {R : Matrix (Fin p) (Fin n) (ZMod 2)}
   exact e.symm
 
 end CFSG.EvenSmallLie.UnitarySix.YamadaPar
+
+end
+
+namespace CFSG.KC.O8.WordPf
+open CFSG.EvenSmallLie.UnitarySix.YamadaPar
+
+public theorem xf_false (k : ℕ) : xorFold k (fun _ => false) = false := by
+  induction k with
+  | zero => rfl
+  | succ k ih => rw [xorFold_succ, ih]; rfl
+
+end CFSG.KC.O8.WordPf
+
+namespace CFSG.KC.O8
+open CFSG.EvenSmallLie.UnitarySix.YamadaPar
+
+public theorem xorFold_congr' {k : ℕ} {f g : ℕ → Bool} (h : ∀ l < k, f l = g l) :
+    xorFold k f = xorFold k g := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [xorFold_succ, xorFold_succ, ih (fun l hl => h l (by omega)), h k (by omega)]
+
+end CFSG.KC.O8
+
+namespace CFSG.EvenSmallLie.UnitarySix.YamadaPar
+
+public theorem bitsOf_lt (n : ℕ) (f : ℕ → Bool) : bitsOf n f < 2 ^ n := by
+  apply Nat.lt_pow_two_of_testBit
+  intro i hi
+  rw [testBit_bitsOf]
+  simp [Nat.not_lt.mpr hi]
+
+end CFSG.EvenSmallLie.UnitarySix.YamadaPar
+
+namespace CFSG.EvenSmallLie.UnitarySix.YamadaPar
+open Matrix
+
+public theorem toMat_transpose_mulVec (n m : ℕ) (A : Array ℕ) (e : Fin n → ZMod 2) :
+    (toMat n m A)ᵀ *ᵥ e = ∑ c : Fin n, e c • toVec m (A.getD c 0) := by
+  ext i
+  simp only [mulVec, dotProduct, transpose_apply, toMat_apply, Finset.sum_apply, Pi.smul_apply,
+    toVec, smul_eq_mul, mul_comm]
+
+end CFSG.EvenSmallLie.UnitarySix.YamadaPar
+
+namespace CFSG.EvenSmallLie.OmegaEight.Stage1
+open CFSG.EvenSmallLie.UnitarySix.YamadaPar
+
+public theorem _root_.CFSG.KC.O8.DickPf.dtoVec_xor (x y : ℕ) : toVec 6 (x ^^^ y) = toVec 6 x + toVec 6 y := by
+  ext i
+  simp [toVec, Nat.testBit_xor, bz_xor]
+
+end CFSG.EvenSmallLie.OmegaEight.Stage1
+
+namespace CFSG.EvenSmallLie.UnitarySix.YamadaN2
+open CFSG.EvenSmallLie.UnitarySix.YamadaPar
+
+public theorem _root_.CFSG.EvenSmallLie.OmegaEight.NSplit.toVec_xorN (n a b : ℕ) : toVec n (a ^^^ b) = toVec n a + toVec n b := by
+  ext i; simp [toVec, Nat.testBit_xor, bz_xor]
+
+end CFSG.EvenSmallLie.UnitarySix.YamadaN2
+
+namespace CFSG.EvenSmallLie.OmegaEight.NSplit
+open CFSG.EvenSmallLie.UnitarySix.YamadaPar
+
+public theorem bz_injective : Function.Injective bz := by
+  intro a b h
+  cases a <;> cases b <;> simp_all [bz]
+
+end CFSG.EvenSmallLie.OmegaEight.NSplit

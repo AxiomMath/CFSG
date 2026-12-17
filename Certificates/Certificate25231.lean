@@ -18,6 +18,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate25231 : CFSG.EvenSporadicStandard.TwoFi22.DS81.fcCertificate = true := CertificateChecks.Batch25231.fc_certificate_0
-
 end Certificates

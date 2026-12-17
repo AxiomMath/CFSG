@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.PrimePowMod
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,33 +28,6 @@ theorem rankOK_of_primePowOK {M : Type*} [Group M] [Finite M] {p : ℕ} {C : Sub
     · exact h0
   rw [hs]
   exact h q s hq hqp hs0 (hs ▸ Subgroup.card_dvd_of_le hV)
-
-theorem inf_centralizer_conj_eq {M : Type*} [Group M] (B : Subgroup M) {g : M} (hg : g ∈ B)
-    (y' : M) :
-    B ⊓ Subgroup.centralizer ({g * y' * g⁻¹} : Set M) =
-      (B ⊓ Subgroup.centralizer ({y'} : Set M)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  constructor
-  · rintro ⟨hxB, hxC⟩
-    refine ⟨g⁻¹ * x * g, ⟨?_, ?_⟩, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-    · exact B.mul_mem (B.mul_mem (B.inv_mem hg) hxB) hg
-    · have hxC' : x * (g * y' * g⁻¹) = (g * y' * g⁻¹) * x :=
-        Subgroup.mem_centralizer_singleton_iff.1 hxC
-      show g⁻¹ * x * g ∈ Subgroup.centralizer ({y'} : Set M)
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      calc g⁻¹ * x * g * y' = g⁻¹ * (x * (g * y' * g⁻¹)) * g := by group
-        _ = g⁻¹ * ((g * y' * g⁻¹) * x) * g := by rw [hxC']
-        _ = y' * (g⁻¹ * x * g) := by group
-  · rintro ⟨y, ⟨hyB, hyC⟩, rfl⟩
-    refine ⟨?_, ?_⟩
-    · simpa [MulAut.conj_apply] using B.mul_mem (B.mul_mem hg hyB) (B.inv_mem hg)
-    · have hyC' : y * y' = y' * y := Subgroup.mem_centralizer_singleton_iff.1 hyC
-      show (MulAut.conj g).toMonoidHom y ∈ Subgroup.centralizer ({g * y' * g⁻¹} : Set M)
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      calc g * y * g⁻¹ * (g * y' * g⁻¹) = g * (y * y') * g⁻¹ := by group
-        _ = g * (y' * y) * g⁻¹ := by rw [hyC']
-        _ = g * y' * g⁻¹ * (g * y * g⁻¹) := by group
 
 theorem rankOK_map_conj {M : Type*} [Group M] {p : ℕ} {C : Subgroup M} (h : RankOK p C) (g : M) :
     RankOK p (C.map (MulAut.conj g).toMonoidHom) := by

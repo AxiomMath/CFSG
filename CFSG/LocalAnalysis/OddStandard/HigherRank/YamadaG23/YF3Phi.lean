@@ -12,7 +12,7 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private lemma f3_conj_eq (s : Setting3 G L) (y : G) :
+public lemma f3_conj_eq (s : Setting3 G L) (y : G) :
     y * s.t * y⁻¹ = f3phi s y * s.t := by
   unfold f3phi
   group

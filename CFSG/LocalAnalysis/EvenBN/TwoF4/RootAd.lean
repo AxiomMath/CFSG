@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootAc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -206,7 +207,7 @@ theorem J_le_normalizer_imA : h.J ≤ normalizer (d.imA : Set G) := by
     rw [e]
     exact (mem_normalizer_iff.1 (d.J_le_normalizer_A1 hj) _).1 hα
   intro j hj
-  refine mem_normalizer_of_conj_mem (key hj) fun v hv => ?_
+  refine mem_normalizer_of_both (key hj) fun v hv => ?_
   have := key (inv_mem hj) v hv
   rwa [inv_inv] at this
 
@@ -232,7 +233,7 @@ theorem comm_pow_mem_A1 {x : G} (hx : x ∈ d.A) (k : ℕ) :
   | succ k ih =>
     have e : ⁅x ^ (k + 1), h.t⁆ * (⁅x, h.t⁆ ^ (k + 1))⁻¹ =
         (x * (⁅x ^ k, h.t⁆ * (⁅x, h.t⁆ ^ k)⁻¹) * x⁻¹) * ⁅x, ⁅x, h.t⁆ ^ k⁆ := by
-      rw [pow_succ' x k, commutatorElement_mul_left_eq, pow_succ]
+      rw [pow_succ' x k, commutatorElement_mul_left_eq_conj_mul, pow_succ]
       simp only [commutatorElement_def]
       group
     rw [e]
@@ -257,7 +258,7 @@ theorem mem_R_of_mem_A_of_comm {x : G} (hx : x ∈ d.A) (hxt : ⁅x, h.t⁆ = 1)
     (d.mem_RA1_of_comm_mem_A1 hx (by rw [hxt]; exact one_mem _))
   have hat : ⁅a, h.t⁆ = 1 := by
     have e : ⁅r * a, h.t⁆ = r * ⁅a, h.t⁆ * r⁻¹ := by
-      rw [commutatorElement_mul_left_eq,
+      rw [commutatorElement_mul_left_eq_conj_mul,
         commutatorElement_eq_one_iff_mul_comm.2 (h.mul_t_comm (h.R_le_L hr)), mul_one]
     rw [e] at hxt
     simpa using mul_inv_eq_one.1 hxt

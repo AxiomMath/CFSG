@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Counterexample
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,15 +27,6 @@ theorem mem_suppSubgroup {p : ι → Prop} {x : ∀ i, G i} :
 
 theorem suppOf_iff {N : Subgroup (∀ i, G i)} {i : ι} : suppOf N i ↔ ∃ y ∈ N, y i ≠ 1 :=
   Iff.rfl
-
-theorem eq_one_of_forall_commute {J : Type*} [Group J] [IsSimpleGroup J]
-    (hnc : ¬ IsMulCommutative J) {z : J} (hz : ∀ g : J, g * z = z * g) : z = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center J) with h | h
-  · have : z ∈ Subgroup.center J := Subgroup.mem_center_iff.mpr hz
-    rwa [h, Subgroup.mem_bot] at this
-  · refine absurd (IsMulCommutative.of_comm fun x y => ?_) hnc
-    have : y ∈ Subgroup.center J := h ▸ Subgroup.mem_top y
-    exact Subgroup.mem_center_iff.mp this x
 
 theorem mem_of_mulSingle_mem [Fintype ι] [DecidableEq ι] (N : Subgroup (∀ i, G i))
     (x : ∀ i, G i) (h : ∀ i, Pi.mulSingle i (x i) ∈ N) : x ∈ N := by
@@ -92,7 +84,7 @@ theorem mulSingle_mem_of_mem_suppOf [DecidableEq ι] [∀ i, IsSimpleGroup (G i)
     exact mul_mem hyN h2
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal L with h | h
   · exfalso
-    refine hyi (eq_one_of_forall_commute (hnc i) fun g => ?_)
+    refine hyi (LocalAnalysis.GLTheoremB.MovingAround.Lemma137.eq_one_of_centralizes_simple (hnc i) fun g => ?_)
     have : ⁅y i, g⁆ ∈ L := hcomm g
     rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
     exact this.symm

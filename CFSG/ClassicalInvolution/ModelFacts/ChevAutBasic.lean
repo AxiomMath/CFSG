@@ -4,17 +4,13 @@ public import CFSG.LieType.CentralExt.CoprimeLift
 public import CFSG.LieType.CurtisTits.Reduction
 public import CFSG.LieType.Steinberg.CentralExt.Unipotent
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.SLTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
 namespace CFSG.ClassicalInvolution.ModelFacts.ChevAut
 
 open CFSG.LieType.CentralExt CFSG.SectionRank.EvenCover CFSG.LieType.Steinberg
-
-theorem exists_factor {A B D : Type*} [Group A] [Group B] [Group D] (f : A →* B)
-    (hf : Function.Surjective f) (g : A →* D) (hg : f.ker ≤ g.ker) :
-    ∃ φ : B →* D, ∀ a, φ (f a) = g a :=
-  ⟨f.liftOfSurjective hf ⟨g, hg⟩, fun a => f.liftOfRightInverse_comp_apply _ _ ⟨g, hg⟩ a⟩
 
 @[expose] def HasCentralPSplit (p : ℕ) (K : Type) [Group K] : Prop :=
   ∀ (E : Type) [Group E] [Finite E] (π : E →* K), Function.Surjective π →
@@ -192,17 +188,6 @@ theorem not_dvd_card_of_forall_pow_card_sub_one {K : Type*} [Group K] {N : Subgr
     have h5 := Nat.dvd_sub h3 h2
     rwa [Nat.sub_sub_self (Nat.card_pos : 0 < Nat.card F)] at h5
   exact (Fact.out : p.Prime).one_lt.ne' (Nat.dvd_one.mp h4)
-
-theorem center_le_ker_of_surjective {K C : Type*} [Group K] [Group C] {π : K →* C}
-    (hπ : Function.Surjective π) (hZC : Subgroup.center C = ⊥) :
-    Subgroup.center K ≤ π.ker := fun z hz => by
-  have hc : π z ∈ Subgroup.center C := by
-    rw [Subgroup.mem_center_iff]
-    intro c
-    obtain ⟨y, rfl⟩ := hπ c
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz y]
-  rw [hZC, Subgroup.mem_bot] at hc
-  exact hc
 
 theorem pow_eq_one_of_mem_iSup {K : Type*} [Group K] {ι : Type*} {H : ι → Subgroup K}
     (hcomm : ∀ i j, ∀ h ∈ H i, ∀ h' ∈ H j, Commute h h') {m : ℕ}

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Case4CountGen
 public import CFSG.Quasithin.Background.C134Case4KappaM
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -73,9 +75,9 @@ theorem not_case4MinW (hR : Data G T L R α) {t₀ : G} (ht₀ : t₀ ∈ T)
     intro y hy hy7 hy1
     have hyP : y ∈ Subgroup.normalizer (P₁ : Set G) := hY₁P hy
     have hyQ : y ∈ Subgroup.normalizer (Q₁ : Set G) :=
-      C134Case4Kappa.mem_normalizer_commutator hyP (Subgroup.le_normalizer hy)
+      mem_normalizer_commutator_of_mem hyP (Subgroup.le_normalizer hy)
     have hPQ : P₁ ≤ Subgroup.normalizer (Q₁ : Set G) := fun p hp =>
-      C134Case4Kappa.mem_normalizer_commutator (Subgroup.le_normalizer hp)
+      mem_normalizer_commutator_of_mem (Subgroup.le_normalizer hp)
         ((hP₁le.trans (sup_le Subgroup.le_normalizer hR.RY1)) hp)
     have hfix : Fixes y Q₁ P₁ := by
       intro p hp
@@ -182,7 +184,7 @@ theorem not_case4MinW (hR : Data G T L R α) {t₀ : G} (ht₀ : t₀ ∈ T)
   have hAL : A ⊓ L ≤ pCoreOf 2 L := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right (fun l hl => ?_)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_inf_left
-    exact OperatorJH.mem_normalizer_inf_of (hLTA (Subgroup.mem_sup_left hl))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLTA (Subgroup.mem_sup_left hl))
       (Subgroup.le_normalizer hl)
   have hQO : Q₁ ⊓ pCoreOf 2 L = Q₁ :=
     inf_eq_left.mpr fun q hq => hAL ⟨hPA (hQP hq), hQL hq⟩

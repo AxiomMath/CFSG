@@ -79,7 +79,7 @@ theorem ggResTwoNodeSideDatum_of_LE3_seven {G : Type} [Group G] [Finite G] {Bs K
   let e' : {j : Λ // j ∉ ({b₁, b₂} : Finset Λ)} ≃ {j : Λ // j ≠ b₁ ∧ j ≠ b₂} :=
     Equiv.subtypeEquivRight (fun j => by simp [not_or])
   refine ⟨Λ, i1, i2, b₁, b₂, M, C, MJ.reindex e', V, i3, i4, ι, φ, h, α, hb, hWM, hC,
-    l05nBL_weyl_reindex hWMJ e', ?_, hlin, hrefl, hpair, ⟨f, hf⟩, hclos, ?_, ?_, ?_⟩
+    l05nTn_weyl_reindex hWMJ e', ?_, hlin, hrefl, hpair, ⟨f, hf⟩, hclos, ?_, ?_, ?_⟩
   · intro j j'
     rw [CoxeterMatrix.reindex_apply]
     exact hMJ _ _

@@ -97,21 +97,6 @@ theorem commutator_le_of_coe_eq_mul {G : Type*} [Group G] {B U H : Subgroup G}
   exact mul_mem (mul_mem (mul_mem hu₁ (hN t₁ ht₁ u₂ hu₂)) (hN t₂ ht₂ _ (inv_mem hu₁)))
     (inv_mem hu₂)
 
-theorem mem_normalizer_of_map_conj_eq {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have hyx' : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-    rw [mul_left_inj, mul_right_inj] at hyx'
-    rwa [← hyx']
-
 structure ThreeFreeBorelDatum (U B : Subgroup C) : Prop where
   le : U ≤ B
   commutator_le : ⁅B, B⁆ ≤ U

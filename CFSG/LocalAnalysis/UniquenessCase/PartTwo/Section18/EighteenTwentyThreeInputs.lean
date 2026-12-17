@@ -13,6 +13,7 @@ public import CFSG.Quasithin.Background.SmithB51G2DExcl
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC6Defs
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC6Comm
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC6U4Over
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,7 +50,7 @@ theorem mSub_eq_six_mul_of_natOmegaMinus {V₀ V : Subgroup G} {n : ℕ}
       Nat.card (FFModel.nat (StatedOmega (StatedQuadMinus 3 K b c))).Mod :=
     CFSG.Quasithin.B5.G2D.card_eq_mod hπ
   have hcard : Nat.card (Vtil ⊥ V hV) = 2 ^ (6 * n) := by
-    rw [h1, CFSG.Quasithin.B5.G2D.card_natMod_fin, hK2]
+    rw [h1, H13.card_mod_nat, hK2]
     norm_num [← pow_mul, Nat.mul_comm]
   have hVcard : Nat.card V = Nat.card (Vtil ⊥ V hV) := by
     rw [card_Vtil_eq ⊥ V hV bot_le]
@@ -624,7 +625,7 @@ theorem exists_parabolic_of_Q
   let mkL : ↥L →* Bar2 L := QuotientGroup.mk' (pCore 2 ↥L)
   let P₁ : Subgroup G := (Pbar.comap mkL).map L.subtype
   have hOQ : pCoreOf 2 L ≤ P₁ := by
-    rw [Assembly.pCoreOf_eq_map_pCore]
+    rw [openPCoreOf_eq_map_pCore]
     rintro - ⟨y, hy, rfl⟩
     refine Subgroup.mem_map.2 ⟨y, ?_, rfl⟩
     rw [Subgroup.mem_comap]
@@ -839,7 +840,7 @@ theorem bar2SingularPreimage_map {Ω : Type} [Group Ω] (L : Subgroup G) (Φ : B
 omit [Finite G] in
 theorem pCoreOf_le_bar2SingularPreimage {Ω : Type} [Group Ω] (L : Subgroup G) (Φ : Bar2 L ≃* Ω)
     (R : Subgroup Ω) : pCoreOf 2 L ≤ bar2SingularPreimage L Φ R := by
-  rw [Assembly.pCoreOf_eq_map_pCore]
+  rw [openPCoreOf_eq_map_pCore]
   rintro - ⟨y, hy, rfl⟩
   refine Subgroup.mem_map.mpr ⟨y, ?_, rfl⟩
   rw [Subgroup.mem_comap]
@@ -1188,7 +1189,7 @@ theorem data8105_18_23 {D : Data G} (hK : K_Omega6Minus_singularPointStabilizer)
   have hcent2 : (Subgroup.centralizer
       (((B.subgroupOf L).map mkL : Subgroup (Bar2 L)) : Set (Bar2 L))).map Φ.toMonoidHom =
       Subgroup.centralizer (Bbar : Set ↥(StatedOmega (StatedQuadMinus 3 F b c))) := by
-    rw [← CFSG.AGLEmbeddingD2.map_centralizer_equiv Φ ((B.subgroupOf L).map mkL)]
+    rw [← centralizer_map_mulEquiv_toMonoidHom Φ ((B.subgroupOf L).map mkL)]
     congr 1
     rw [Subgroup.map_map, hBbarMap]
   have hcentMap : (Subgroup.centralizer (B.subgroupOf L : Set ↥L)).map ΦL =
@@ -1335,8 +1336,8 @@ theorem data8105_18_23 {D : Data G} (hK : K_Omega6Minus_singularPointStabilizer)
   have hPK : P ≤ normalizer (K : Set G) := by
     have hchar : (CFSG.perfectResidual ↥C).Characteristic :=
       CFSG.perfectResidual_characteristic'
-    have h := CFSG.GH74.GLS.Stage2.Bender.Thm1.le_normalizer_of_characteristic
-      (L := C) (H := P) (hPC.trans Subgroup.le_normalizer) (CFSG.perfectResidual ↥C)
+    have h := le_normalizer_map_of_characteristic
+      (K := C) (L := P) (hPC.trans Subgroup.le_normalizer) (CFSG.perfectResidual ↥C)
     have hKdef : K = (CFSG.perfectResidual ↥C).map C.subtype := rfl
     rw [hKdef]
     exact h
@@ -1424,7 +1425,7 @@ theorem eighteen_twentythree_of_K (hKpar : K_Omega6Minus_singularPointStabilizer
     let := hFfin
     set Z : Subgroup G := lineTil V₀ V h.hyp125.isElemAbelian ψ w with hZdef
     have hZC : Z ≤ V ⊓ centralizer ((F12.Wi 2 D.T V : Subgroup G) : Set G) := hline
-    have hVT : V ≤ D.T := uc22p22p_le_T_of_inCalV D h.hyp125.inCalV
+    have hVT : V ≤ D.T := UC22.uc22p22na_le_T_of_inCalV D h.hyp125.inCalV
     have hZCi : Z ≤ F12.Ci 2 D.T V := by
       intro x hx
       exact ⟨hVT (hZC hx).1, (hZC hx).2⟩

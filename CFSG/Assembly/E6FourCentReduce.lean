@@ -8,7 +8,6 @@ import CFSG.RankThree.PartOne.KE6.EqpTorsion
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
@@ -19,7 +18,6 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop22
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.Input252
 public import CFSG.LieType.SteinbergBROddSylowCore
 public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate8117
@@ -31,6 +29,7 @@ import CFSG.RankThree.PartOne.KE6.Phi3Lattice
 import CFSG.RankThree.PartOne.KE6.Phi3Torus
 import CFSG.RankThree.PartOne.KE6.Phi6Arith
 import CFSG.RankThree.PartOne.KF4.KernelTools
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 
@@ -121,7 +120,7 @@ theorem e6FourCent_reduce {J : Type} [Group J] [Finite J] (hJ : E6FourMark J)
     rw [← pow_mul, mul_comm, pow_mul, hζu.pow_eq_one, one_pow]
   have his1 : ι s ≠ 1 := fun h => hs1 (hinj (by rw [h, map_one]))
   have h1' : rootDiagUnit Tag.E6 a' ≠ 1 := by rw [← his]; exact his1
-  have hTame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime
     S Nat.prime_five hp5L hsmall hT' hap h1'
   obtain ⟨i, _, hmap⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup S Nat.prime_five

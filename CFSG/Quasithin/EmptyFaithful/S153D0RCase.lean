@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153D0Alt
 public import CFSG.Quasithin.EmptyFaithful.S153D0Quot
 public import CFSG.Quasithin.EmptyFaithful.S153D0Star
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -20,7 +22,7 @@ theorem Sgp153_le_normalizer_K (h : Hyp153 G T Mc M) :
       ((Y153 Mc M ⊓ Subgroup.centralizer (V₁ : Set G) : Subgroup G) : Set G) := fun _ hg =>
   A4.mem_normalizer_of_conj_mem fun k hk =>
     ⟨(Subgroup.mem_normalizer_iff.mp (le_normalizer_Y153 Mc M (h.T_le hg.1)) k).mp hk.1,
-      conj_mem_centralizer hg.2 hk.2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hg.2 hk.2⟩
 
 theorem Sgp153_le_normalizer_Yplus (h : Hyp153 G T Mc M) :
     Sgp153 T V₁ ≤ Subgroup.normalizer

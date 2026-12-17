@@ -14,11 +14,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 variable {G : Type} [Group G] {p f : ℕ} [Fact p.Prime] [Finite G] {K : Subgroup G} {z : G}
   {Y' Q : Subgroup G}
 
-omit [Finite G] in
-theorem USet_mono {Ω Ω₁ : Set (Subgroup G)} (h : Ω ⊆ Ω₁) : USet Ω ⊆ USet Ω₁ := by
-  rintro U ⟨R, ⟨J, hJ, P, rfl⟩, hUR, hcyc, hidx⟩
-  exact ⟨_, ⟨J, h hJ, P, rfl⟩, hUR, hcyc, hidx⟩
-
 theorem eight_le_card_of_yPrimeData (ht : S19R.TightStd p f K z) (hY : YPrimeData K z Y' Q) :
     8 ≤ Nat.card Q := by
   obtain ⟨Q₀⟩ : Nonempty (Sylow 2 ↥K) := inferInstance

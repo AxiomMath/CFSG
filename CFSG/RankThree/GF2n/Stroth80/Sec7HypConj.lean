@@ -127,7 +127,7 @@ theorem sec7Hyp_conj_of_mem (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec7Hyp h
     exact ⟨k, hk, h.imp (fun h => (omegaPlusNat_conj_of_mem hc hm t k).mpr h)
       (fun h => (omegaMinusNat_conj_of_mem hc hm t k).mpr h)⟩
   large := by
-    rw [cn_conj_of_mem hc hm t, card_conjSubgroup]
+    rw [cn_conj_of_mem hc hm t, natCard_conjSubgroup]
     exact hs.large
 
 end CFSG.RankThree.GF2n.Stroth80

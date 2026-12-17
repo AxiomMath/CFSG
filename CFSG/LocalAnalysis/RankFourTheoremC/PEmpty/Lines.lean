@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Plane
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankFusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_mem_normalizer_conj_zpowers (hS : Situation G p P M) (hx : Point 
   obtain ⟨d, hdeq⟩ : ∃ d, d = h * x * h⁻¹ * x⁻¹ := ⟨_, rfl⟩
   have hd : d ∈ zpowers z := by rw [hdeq]; exact hcomm h hh
   have hd1 : d ≠ 1 := by rw [hdeq]; exact hne
-  have hdp : d ^ p = 1 := hB.isElemAbelian.2 d (mem_sup_right hd)
+  have hdp : d ^ p = 1 := hB.isElemAbelian.2 d (Subgroup.mem_sup_right hd)
   have hdz : zpowers d = zpowers z := by
     refine Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hd) ?_
     rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime hdp hd1,
@@ -63,7 +64,7 @@ theorem exists_mem_normalizer_conj_zpowers (hS : Situation G p P M) (hx : Point 
         _ = d ^ (k + 1) * x := by rw [pow_succ, mul_assoc]
   have hxn : zpowers x ≤ normalizer ((zpowers z : Subgroup G) : Set G) :=
     zpowers_le.mpr
-      (CFSG.LocalAnalysis.RankThreeTheoremC.le_normalizer_zpowers_of_le_centralizer
+      (le_normalizer_zpowers_of_le_centralizer
         hz.centralizes hx.mem)
   have hyB' : y ∈ ((zpowers x ⊔ zpowers z : Subgroup G) : Set G) := hyB
   rw [coe_mul_of_left_le_normalizer_right _ _ hxn] at hyB'
@@ -71,7 +72,7 @@ theorem exists_mem_normalizer_conj_zpowers (hS : Situation G p P M) (hx : Point 
   have ha1 : a ≠ 1 := by
     rintro rfl
     exact hyZ (by simpa using hc)
-  have hap : a ^ p = 1 := hB.isElemAbelian.2 a (mem_sup_left ha)
+  have hap : a ^ p = 1 := hB.isElemAbelian.2 a (Subgroup.mem_sup_left ha)
   have haz : zpowers a = zpowers x := by
     refine Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr ha) ?_
     rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime hap ha1, hx.order]
@@ -79,7 +80,7 @@ theorem exists_mem_normalizer_conj_zpowers (hS : Situation G p P M) (hx : Point 
     have hxa : x ∈ zpowers a := by rw [haz]; exact mem_zpowers x
     exact (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hxa)
   have hac : Commute a c := congrArg Subtype.val
-    (hB.isElemAbelian.1.is_comm.comm ⟨a, mem_sup_left ha⟩ ⟨c, mem_sup_right hc⟩)
+    (hB.isElemAbelian.1.is_comm.comm ⟨a, Subgroup.mem_sup_left ha⟩ ⟨c, Subgroup.mem_sup_right hc⟩)
   obtain ⟨k, hk⟩ : ∃ k : ℕ, d ^ k = c ^ u := by
     have hcu : c ^ u ∈ zpowers d := by rw [hdz]; exact pow_mem hc u
     exact (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hcu)
@@ -150,7 +151,7 @@ theorem normalizer_plane_le_normalizer_zpowers (hS : Situation G p P M) (hx : Po
       normalizer ((zpowers z : Subgroup G) : Set G) := by
   intro g hg
   have hz'B : g * z * g⁻¹ ∈ zpowers x ⊔ zpowers z :=
-    (mem_normalizer_iff.mp hg z).mp (mem_sup_right (mem_zpowers z))
+    (mem_normalizer_iff.mp hg z).mp (Subgroup.mem_sup_right (mem_zpowers z))
   have hz' := mem_zpowers_of_conj_mem_plane hS hx hz hz'B
   refine mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge ?_
     (card_map_of_injective (MulAut.conj g).injective).ge)

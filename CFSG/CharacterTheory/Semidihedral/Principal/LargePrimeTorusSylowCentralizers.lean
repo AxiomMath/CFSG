@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCentralizersSupport
 public import CFSG.CharacterTheory.Semidihedral.Principal.TrivialCoreTorusSubgroups
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -72,7 +73,7 @@ theorem trivial_core_large_prime_torus_sylow_centralizers_are_strictly_larger
           Nat.card H = 120 * Nat.card W) := by
       rcases hdich with ⟨h4, -, hH⟩ | ⟨h5, -, hH⟩
       · exact Or.inl ⟨h4, hH⟩
-      · exact Or.inr ⟨nonempty_equiv_alternating_five_of_model h5, hH⟩
+      · exact Or.inr ⟨QuasithinUnique.Setup.Family.alternating_five_of_model_five h5, hH⟩
     refine ⟨hWcyc, hWodd, hWcard, hm1, hOK, hA45.imp (fun h => h.1) (fun h => h.1),
       fun ℓ hℓ hℓ5 hℓm hcase P hPW hPcard => ?_⟩
     intro R
@@ -113,7 +114,7 @@ theorem trivial_core_large_prime_torus_sylow_centralizers_are_strictly_larger
             obtain ⟨e4⟩ := h4'
             obtain ⟨e5⟩ := h5
             have h1 := Nat.card_congr (e4.symm.trans e5).toEquiv
-            rw [CyclicAlternatingFive.nat_card_alternating, nat_card_alternatingGroup,
+            rw [card_alternatingGroup_fin_five, nat_card_alternatingGroup,
               Nat.card_eq_fintype_card, Fintype.card_fin] at h1
             norm_num at h1
         exact torus_sylow_centralizer_ne n hn S fS t ht hnonab hcentral hnc p f hp hpodd hf hq
@@ -214,7 +215,7 @@ theorem trivial_core_large_prime_torus_sylow_centralizers_are_strictly_larger
         hN hY 4 (Or.inl rfl) h4 (by rw [hH]; rfl) ℓ hℓ (by omega) (by omega) hℓW W le_rfl hWcard'
         rfl rfl
     · exact torus_sylow_centralizer_ne n hn S fS t ht hnonab hcentral hnc p f hp hpodd hf hq hmodel
-        hN hY 5 (Or.inr rfl) (nonempty_equiv_alternating_five_of_model h5) (by rw [hH]; rfl) ℓ hℓ
+        hN hY 5 (Or.inr rfl) (QuasithinUnique.Setup.Family.alternating_five_of_model_five h5) (by rw [hH]; rfl) ℓ hℓ
         (by omega) (fun _ => hℓ7) hℓW W le_rfl hWcard' rfl rfl
 
 end CFSG.Semidihedral.Principal

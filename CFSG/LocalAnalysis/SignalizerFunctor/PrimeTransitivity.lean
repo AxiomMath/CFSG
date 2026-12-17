@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.CompatibleGrowth
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,12 +12,6 @@ universe groupUniverse
 namespace CFSG.SignalizerFunctor.Helpers
 
 variable {GroupType : Type groupUniverse} [Group GroupType]
-
-theorem subgroup_card_strict_mono [Finite GroupType] {smaller larger : Subgroup GroupType}
-    (proper : smaller < larger) : Nat.card smaller < Nat.card larger := by
-  apply lt_of_not_ge
-  intro cardinality
-  exact proper.ne (Subgroup.eq_of_le_of_card_ge proper.le cardinality)
 
 theorem signalizer_prime_transitivity [Finite GroupType]
     (prime rank groupPrime : ℕ) (prime_prime : prime.Prime)

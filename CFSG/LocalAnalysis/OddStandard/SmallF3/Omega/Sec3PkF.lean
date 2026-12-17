@@ -14,7 +14,7 @@ theorem exists_isI4PlusIn_of_quotient {A : Type} [Group A] [Finite A]
     (h : ∃ q : A ⧸ oddCore A, IsI4PlusIn (⊤ : Subgroup (A ⧸ oddCore A)) q) :
     ∃ a : A, IsI4PlusIn (⊤ : Subgroup A) a := by
   obtain ⟨q, hq⟩ := h
-  obtain ⟨a, ha, rfl⟩ := exists_involution_lift_oddCore hq.1
+  obtain ⟨a, ha, rfl⟩ := ComponentClassification.GSThmB.exists_involution_lift_oddCore hq.1
   exact ⟨a, isI4PlusIn_top_of_quotient ha hq⟩
 
 theorem exists_quotient_isI4PlusIn_of_isFGroup (hS : Asc82SchurU43) {L : Type} [Group L]

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoB2Out
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoB2Natural
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoB2Linear
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoB2Count
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 

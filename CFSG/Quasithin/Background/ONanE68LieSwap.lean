@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.ONanE68LieRank1
 public import CFSG.Quasithin.Background.ONanE68LieSp4Alg
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,33 +24,21 @@ abbrev cg (g : G) : G →* G := (MulAut.conj g).toMonoidHom
 
 theorem conjugate_eq_comap (H : Subgroup G) (g : G) : CFSG.conjugate H g = H.comap (cg g) := by
   ext x
-  rw [BenderBranch.mem_conjugate_iff, Subgroup.mem_comap]
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, Subgroup.mem_comap]
   rfl
-
-theorem conjugate_normalizer (H : Subgroup G) (g : G) :
-    CFSG.conjugate (Subgroup.normalizer (H : Set G)) g =
-      Subgroup.normalizer ((CFSG.conjugate H g : Subgroup G) : Set G) := by
-  rw [conjugate_eq_comap, conjugate_eq_comap]
-  exact Subgroup.comap_normalizer_eq_of_le_range fun x _ =>
-    ⟨g⁻¹ * x * g, by show g * (g⁻¹ * x * g) * g⁻¹ = x; group⟩
 
 variable {T V : Subgroup G}
 
 theorem conjugate_pgOf {g : G} (hg : g ∈ T ⊓ Subgroup.centralizer (V : Set G))
     (Λ : Subgroup G) : CFSG.conjugate (pgOf T V Λ) g = pgOf T V (CFSG.conjugate Λ g) := by
   unfold pgOf
-  rw [BenderBranch.conjugate_inf, BenderBranch.conjugate_eq_iff_mem_normalizer.2
+  rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2
     (Subgroup.le_normalizer hg)]
 
 theorem conjugate_borOf {g : G} (hg : g ∈ T ⊓ Subgroup.centralizer (V : Set G))
     (Λ : Subgroup G) : CFSG.conjugate (borOf T V Λ) g = borOf T V (CFSG.conjugate Λ g) := by
   unfold borOf
-  rw [BenderBranch.conjugate_inf, conjugate_normalizer, conjugate_pgOf hg]
-
-theorem sup_conj_mem {A B C : Subgroup G} {g : G} (hA : ∀ a ∈ A, g * a * g⁻¹ ∈ C)
-    (hB : ∀ b ∈ B, g * b * g⁻¹ ∈ C) : ∀ x ∈ A ⊔ B, g * x * g⁻¹ ∈ C := by
-  have : A ⊔ B ≤ C.comap (cg g) := sup_le (fun a ha => hA a ha) (fun b hb => hB b hb)
-  exact fun x hx => this hx
+  rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, ComponentClassification.UnbalancedCorr.conjugate_normalizer, conjugate_pgOf hg]
 
 end Conj
 
@@ -119,9 +110,9 @@ theorem borel_le_M_or_small_swap (hInn : Ch1.EvenLieAutInner)
   have hP₂ : pgOf T V (CFSG.conjugate L q₀) = CFSG.conjugate (pgOf T V L) q₀ :=
     (conjugate_pgOf hq₀ L).symm
   have hmemB₂ : ∀ y, y ∈ borOf T V (CFSG.conjugate L q₀) ↔ q₀ * y * q₀⁻¹ ∈ borOf T V L :=
-    fun y => by rw [hB₂, BenderBranch.mem_conjugate_iff]
+    fun y => by rw [hB₂, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
   have hmemP₂ : ∀ y, y ∈ pgOf T V (CFSG.conjugate L q₀) ↔ q₀ * y * q₀⁻¹ ∈ pgOf T V L :=
-    fun y => by rw [hP₂, BenderBranch.mem_conjugate_iff]
+    fun y => by rw [hP₂, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
   have hP₁2 : IsPGroup 2 (pgOf T V L) := h.isPGroup_Q.to_le inf_le_left
   have hP₂2 : IsPGroup 2 (pgOf T V (CFSG.conjugate L q₀)) := h.isPGroup_Q.to_le inf_le_left
   have hcent₂ : ∀ y ∈ borOf T V (CFSG.conjugate L q₀),
@@ -160,13 +151,13 @@ theorem borel_le_M_or_small_swap (hInn : Ch1.EvenLieAutInner)
     intro q hq Λ hΛ
     rcases hΛ with rfl | rfl
     · exact hQ2 q hq
-    · rw [hL₂def, BenderBranch.conjugate_conjugate]
+    · rw [hL₂def, H13.A7.conjugate_conjugate_eq_conjugate_mul]
       exact hQ2 _ (Q.mul_mem hq₀ hq)
   have hQB : ∀ q ∈ Q, ∀ Λ : Subgroup G, (Λ = L ∨ Λ = L₂) → ∀ x ∈ borOf T V Λ, q * x * q⁻¹ ∈ K := by
     intro q hq Λ hΛ x hx
     have hq' : q⁻¹ ∈ Q := Q.inv_mem hq
     have hxc : q * x * q⁻¹ ∈ CFSG.conjugate (borOf T V Λ) q⁻¹ := by
-      rw [BenderBranch.mem_conjugate_iff, show q⁻¹ * (q * x * q⁻¹) * q⁻¹⁻¹ = x by group]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, show q⁻¹ * (q * x * q⁻¹) * q⁻¹⁻¹ = x by group]
       exact hx
     rw [conjugate_borOf hq'] at hxc
     rcases hconjQ q⁻¹ hq' Λ hΛ with h1 | h1
@@ -178,7 +169,7 @@ theorem borel_le_M_or_small_swap (hInn : Ch1.EvenLieAutInner)
     intro q hq Λ hΛ x hx
     have hq' : q⁻¹ ∈ Q := Q.inv_mem hq
     have hxc : q * x * q⁻¹ ∈ CFSG.conjugate (pgOf T V Λ) q⁻¹ := by
-      rw [BenderBranch.mem_conjugate_iff, show q⁻¹ * (q * x * q⁻¹) * q⁻¹⁻¹ = x by group]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, show q⁻¹ * (q * x * q⁻¹) * q⁻¹⁻¹ = x by group]
       exact hx
     rw [conjugate_pgOf hq'] at hxc
     rcases hconjQ q⁻¹ hq' Λ hΛ with h1 | h1
@@ -187,18 +178,18 @@ theorem borel_le_M_or_small_swap (hInn : Ch1.EvenLieAutInner)
     · rw [h1] at hxc
       exact Subgroup.mem_sup_right hxc
   have hQN : Q ≤ Subgroup.normalizer (K : Set G) := fun q hq =>
-    mem_normalizer_of_conj_le (sup_conj_mem (hQB q hq L (Or.inl rfl)) (hQB q hq L₂ (Or.inr rfl)))
+    mem_normalizer_of_forall_conj_mem (conj_mem_sup_of_conj_mem (hQB q hq L (Or.inl rfl)) (hQB q hq L₂ (Or.inr rfl)))
   have hQD : Q ≤ Subgroup.normalizer (D : Set G) := fun q hq =>
-    mem_normalizer_of_conj_le (sup_conj_mem (hQP q hq L (Or.inl rfl)) (hQP q hq L₂ (Or.inr rfl)))
+    mem_normalizer_of_forall_conj_mem (conj_mem_sup_of_conj_mem (hQP q hq L (Or.inl rfl)) (hQP q hq L₂ (Or.inr rfl)))
   have hB₁D : borOf T V L ≤ Subgroup.normalizer (D : Set G) := fun b hb =>
-    mem_normalizer_of_conj_le (sup_conj_mem
+    mem_normalizer_of_forall_conj_mem (conj_mem_sup_of_conj_mem
       (fun p hp => Subgroup.mem_sup_left
         ((Subgroup.mem_normalizer_iff.1 (borOf_le_normalizer hb) p).1 hp))
       (fun p hp => by
         rw [show b * p * b⁻¹ = p by rw [hcommLL b (borOf_le_left hb) p (pgOf_le_left hp)]; group]
         exact Subgroup.mem_sup_right hp))
   have hB₂D : borOf T V L₂ ≤ Subgroup.normalizer (D : Set G) := fun b hb =>
-    mem_normalizer_of_conj_le (sup_conj_mem
+    mem_normalizer_of_forall_conj_mem (conj_mem_sup_of_conj_mem
       (fun p hp => by
         rw [show b * p * b⁻¹ = p by rw [← hcommLL p (pgOf_le_left hp) b (borOf_le_left hb)]; group]
         exact Subgroup.mem_sup_left hp)
@@ -211,7 +202,7 @@ theorem borel_le_M_or_small_swap (hInn : Ch1.EvenLieAutInner)
   have hKchar : CharTwo K := by
     intro y hy
     obtain ⟨hyK, hyC⟩ := hy
-    obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := exists_mul_of_mem_sup_of_commute hcommB hyK
+    obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := exists_mul_of_mem_sup_of_comm hcommB hyK
     have hy₁c : ∀ p ∈ pgOf T V L, y₁ * p = p * y₁ := by
       intro p hp
       have h1 := Subgroup.mem_centralizer_iff.1 hyC p (hDpc (Subgroup.mem_sup_left hp))
@@ -251,7 +242,7 @@ theorem borel_le_M_or_small_swap (hInn : Ch1.EvenLieAutInner)
   have hcB' : c ∈ B' := by
     rw [hLeq]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers c)
-  obtain ⟨b₁, hb₁, b₂, hb₂, hcb⟩ := exists_mul_of_mem_sup_of_commute hcommB hcK
+  obtain ⟨b₁, hb₁, b₂, hb₂, hcb⟩ := exists_mul_of_mem_sup_of_comm hcommB hcK
   have hb12 : Commute b₁ b₂ := hcommB b₁ hb₁ b₂ hb₂
   have hc3' : c ^ 3 = 1 := hc3 ▸ pow_orderOf_eq_one c
   have hpow : b₁ ^ 3 * b₂ ^ 3 = 1 := by rw [← hb12.mul_pow 3, ← hcb]; exact hc3'

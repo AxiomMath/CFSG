@@ -514,7 +514,7 @@ theorem baumannC_of_natCoord {X P Z : Subgroup G} (h : PushHyp X P Z)
     intro htop
     exact hnn (Subgroup.normalizer_eq_top_iff.mp htop)
   have hRM : R ≤ M := Subgroup.le_normalizer
-  have hVe : IsElemAbelian 2 (Z.subgroupOf X) := isElemAbelian_subgroupOf h.elemAbelian
+  have hVe : IsElemAbelian 2 (Z.subgroupOf X) := RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf h.elemAbelian
   have hVn : (Z.subgroupOf X).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hZX).mpr h.normal
   obtain ⟨ρ, -, hset⟩ := exists_natQuotSetting_of_sl2' (H := ↥X) (F := F)

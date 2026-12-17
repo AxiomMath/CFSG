@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OrthQ8Defs
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -18,9 +19,6 @@ theorem polar_eq_zero_of_mul_self (h2 : (2 : K) ≠ 0) {J : V ≃ₗ[K] V}
   rw [h, polar_neg_right, polar_comm] at h1
   have h3 : (2 : K) * polar Q v (J v) = 0 := by linear_combination -h1
   exact (mul_eq_zero.mp h3).resolve_left h2
-
-private theorem two_ne_zero_of (h3 : (3 : K) = 0) : (2 : K) ≠ 0 := fun h2 =>
-  one_ne_zero (by linear_combination h3 - h2 : (1 : K) = 0)
 
 structure OrthoQuad (Q : QuadraticForm K V) (w₀ w₁ w₂ w₃ : V) : Prop where
   Q₀ : Q w₀ = 1
@@ -48,7 +46,7 @@ private theorem sl2IJ_coe (h3 : (3 : K) = 0) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [coe_sl2I, coe_sl2J, Matrix.mul_apply, Fin.sum_univ_two]
 
-private theorem sl2I_mul_sl2I :
+public theorem sl2I_mul_sl2I :
     ((sl2I : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) * ((sl2I : SL(2, K)) :
       Matrix (Fin 2) (Fin 2) K) = -1 := by
   ext i j
@@ -88,12 +86,12 @@ theorem Q_comb (h2 : (2 : K) ≠ 0) (c₀ c₁ c₂ c₃ : K) :
 
 @[expose] def frame (h3 : (3 : K) = 0) : Frame Q where
   P := ⟨comb4 w₀ w₁ w₂ w₃ (-1 : K) 0 1 1, comb4 w₀ w₁ w₂ w₃ (-1 : K) 0 (-1) (-1),
-    by rw [h.Q_comb (two_ne_zero_of h3)]; linear_combination h3,
-    by rw [h.Q_comb (two_ne_zero_of h3)]; linear_combination h3,
+    by rw [h.Q_comb (two_ne_zero_of_three h3)]; linear_combination h3,
+    by rw [h.Q_comb (two_ne_zero_of_three h3)]; linear_combination h3,
     by rw [h.polar_comb]; linear_combination -h3⟩
   P' := ⟨comb4 w₀ w₁ w₂ w₃ (0 : K) 1 (-1) 1, comb4 w₀ w₁ w₂ w₃ (0 : K) 1 1 (-1),
-    by rw [h.Q_comb (two_ne_zero_of h3)]; linear_combination h3,
-    by rw [h.Q_comb (two_ne_zero_of h3)]; linear_combination h3,
+    by rw [h.Q_comb (two_ne_zero_of_three h3)]; linear_combination h3,
+    by rw [h.Q_comb (two_ne_zero_of_three h3)]; linear_combination h3,
     by rw [h.polar_comb]; linear_combination -h3⟩
   orth :=
     ⟨show polar Q (comb4 w₀ w₁ w₂ w₃ (-1 : K) 0 1 1) (comb4 w₀ w₁ w₂ w₃ (0 : K) 1 (-1) 1) = 0 by
@@ -227,7 +225,7 @@ theorem XY_XY : (X * Y) ((X * Y) v₀) = -v₀ := by
   rw [h1, h.XX _ h.mem]
 
 theorem orthoQuad (h3 : (3 : K) = 0) : OrthoQuad Q v₀ (X v₀) (Y v₀) (X (Y v₀)) := by
-  have h2 := two_ne_zero_of h3
+  have h2 := two_ne_zero_of_three h3
   have p01 := polar_eq_zero_of_mul_self h2 h.memX (h.XX _ h.mem)
   have p02 := polar_eq_zero_of_mul_self h2 h.memY (h.YY _ h.mem)
   have p03 : polar Q v₀ (X (Y v₀)) = 0 := by

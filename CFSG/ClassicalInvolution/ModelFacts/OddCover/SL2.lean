@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.PSL2
 public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.PPrime
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -23,7 +24,7 @@ theorem sl2_noCover {K : Type} [Field K] {p f : ℕ} [Fact p.Prime] (hp2 : p ≠
     (QuotientGroup.mk' (Subgroup.center (SpecialLinearGroup (Fin 2) K))).comp π
   have hρsurj : Function.Surjective ρ := (QuotientGroup.mk'_surjective _).comp hπ
   have hρker : ρ.ker = Subgroup.center E := by
-    rw [← ComponentClassification.Quasisimple.center_comap_of_central_kernel π hπ hcen]
+    rw [← comap_center_eq_center π hπ hcen]
     ext x
     exact QuotientGroup.eq_one_iff _
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -91,7 +92,7 @@ theorem sl2_noCover {K : Type} [Field K] {p f : ℕ} [Fact p.Prime] (hp2 : p ≠
     exact Subtype.ext (eq_one_of_odd_orderOf hodd' hk')
   have hdvd : Nat.card π.ker ∣ Nat.card ψ.ker := Subgroup.card_dvd_of_injective emb hemb
   by_cases h9 : p ^ f = 9
-  · obtain ⟨hp3, -⟩ := eq_three_of_pow_eq_nine (Fact.out : p.Prime) h9
+  · obtain ⟨hp3, -⟩ := eq_of_pow_eq_nine (Fact.out : p.Prime) h9
     have hle : Nat.card ψ.ker ≤ 3 := (hcov.2 h9).2
     have hpos : 0 < Nat.card ψ.ker := Nat.card_pos
     have hle' : Nat.card π.ker ≤ 3 := (Nat.le_of_dvd hpos hdvd).trans hle

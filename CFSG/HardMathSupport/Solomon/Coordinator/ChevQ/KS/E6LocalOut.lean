@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6LocalAbs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6Field
 import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4Order
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AGap
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -65,7 +66,7 @@ theorem outer_sq_eq_one_of_coprime {S : Type} [Group S]
     rintro _ ⟨s, rfl⟩
     rw [MonoidHom.mem_ker]
     change Θ (MulAut.congr e (MulAut.conj s)) = 1
-    rw [congr_conj_apply e s]
+    rw [congr_conj_eq e s]
     have hmem : MulAut.conj (e s) ∈ twistedE6Inn K σ ⊔ twistedE6Diag K σ :=
       Subgroup.mem_sup_left ⟨e s, rfl⟩
     rw [← hker] at hmem
@@ -80,7 +81,7 @@ theorem outer_sq_eq_one_of_coprime {S : Type} [Group S]
     obtain ⟨c, hc⟩ := h1
     refine ⟨e.symm c, ?_⟩
     apply (MulAut.congr e).injective
-    rw [congr_conj_apply, MulEquiv.apply_symm_apply, map_pow]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply, map_pow]
     exact hc
   intro x hx
   obtain ⟨α, rfl⟩ := QuotientGroup.mk_surjective x

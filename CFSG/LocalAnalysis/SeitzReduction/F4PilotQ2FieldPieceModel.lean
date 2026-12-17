@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotAlignLevi
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviRootSL2
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,18 +24,11 @@ local instance f4PilotQ2FieldPieceModelNeZeroRank : NeZero Tag.F4.rank := ⟨by 
 
 section Checks
 
-theorem iform_self_check_q2p : ∀ γ ∈ rootFinset .F4, iform γ γ = 2 ∨ iform γ γ = 4 := by
-  decide +kernel
-
 theorem psiF4_iform_check :
     (∀ γ ∈ rootFinset .F4, iform γ γ = 2 → iform (psiF4 γ) (psiF4 γ) = 4) ∧
       ∀ γ ∈ rootFinset .F4, ∀ δ ∈ rootFinset .F4,
         iform γ δ = 0 → iform (psiF4 γ) (psiF4 δ) = 0 := by
   decide +kernel
-
-theorem iform_self_eq_two_or_four_q2p {γ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .F4 γ) :
-    iform γ γ = 2 ∨ iform γ γ = 4 :=
-  iform_self_check_q2p γ (mem_rootFinset.2 hγ)
 
 end Checks
 
@@ -53,7 +49,7 @@ theorem corootPair_eq_sum_q2p {γ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .F
     corootPair γ v = ∑ i, v i * corootPair γ (Pi.single i 1) := by
   have hpos := iform_self_pos_of_isRoot hγ
   refine Int.eq_of_mul_eq_mul_right hpos.ne' ?_
-  rw [corootPair_mul hγ, Finset.sum_mul, iform_eq_sum_mul_iform_single γ v, Finset.mul_sum]
+  rw [corootPair_mul hγ, Finset.sum_mul, HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right γ v, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [mul_assoc, corootPair_mul hγ]
   ring
@@ -81,29 +77,15 @@ section SL2
 
 variable {k : Type} [Field k] {K₂ : Type} [Field K₂]
 
-theorem eq_one_of_ne_zero_of_natCard_eq_two_q2p [Finite k] (hk : Nat.card k = 2) {x : k}
-    (hx : x ≠ 0) : x = 1 := by
-  have := Fintype.ofFinite k
-  have h := FiniteField.pow_card_sub_one_eq_one x hx
-  rwa [← Nat.card_eq_fintype_card, hk, show 2 - 1 = 1 from rfl, pow_one] at h
-
-theorem pow_three_eq_one_of_natCard_eq_four_q2p [Finite K₂] (hK₂ : Nat.card K₂ = 2 ^ 2)
-    (l : K₂ˣ) : l ^ 3 = 1 := by
-  have := Fintype.ofFinite K₂
-  refine Units.ext ?_
-  rw [Units.val_pow_eq_pow_val, Units.val_one]
-  have h := FiniteField.pow_card_sub_one_eq_one (l : K₂) l.ne_zero
-  rwa [← Nat.card_eq_fintype_card, hK₂] at h
-
 theorem exists_inv_mul_map_mul_eq_HSL_q2p [Finite k] [Finite K₂] [CharP K₂ 2]
     (hk : Nat.card k = 2) (hK₂ : Nat.card K₂ = 2 ^ 2) (ι : k →+* K₂) {A : SL2 k}
     (hA : orderOf A = 3) :
     ∃ P : SL2 K₂, ∃ l : K₂ˣ, 3 ≤ orderOf l ∧
       P⁻¹ * Matrix.SpecialLinearGroup.map ι A * P = HSL l := by
-  have : CharP k 2 := charP_two_of_natCard_eq_two_pow (f := 1) (by rw [hk]; rfl)
+  have : CharP k 2 := charTwo_of_natCard_eq_two_pow (f := 1) (by rw [hk]; rfl)
   have hc := apply_one_zero_ne_zero_of_orderOf_eq (A := A) (by rw [hA, hk])
   have htr : Matrix.trace (A : Matrix (Fin 2) (Fin 2) k) = 1 := by
-    refine eq_one_of_ne_zero_of_natCard_eq_two_q2p hk fun ht => ?_
+    refine eq_one_of_ne_zero_of_card_two hk fun ht => ?_
     have hA2 : A ^ 2 = 1 := by
       refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
       rw [sq_eq_trace_smul_sub_one, ht, zero_smul, zero_sub, Matrix.neg_apply,
@@ -112,7 +94,7 @@ theorem exists_inv_mul_map_mul_eq_HSL_q2p [Finite k] [Finite K₂] [CharP K₂ 2
     omega
   obtain ⟨l, hl⟩ := exists_three_le_orderOf (K := K₂) (by rw [hK₂]; norm_num)
   have hl3 : (l : K₂) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, pow_three_eq_one_of_natCard_eq_four_q2p hK₂ l, Units.val_one]
+    rw [← Units.val_pow_eq_pow_val, pow_three_eq_one_of_natCard_eq_four hK₂ l, Units.val_one]
   obtain ⟨hl1, hl2⟩ := ne_one_and_sq_ne_one_of_three_le_orderOf hl
   have hq : (l : K₂) ^ 2 - (1 : K₂) * l + 1 = 0 := by
     have h1 : ((l : K₂) - 1) * ((l : K₂) ^ 2 + l + 1) = 0 := by linear_combination hl3
@@ -147,7 +129,7 @@ theorem rootSL2_HSL_eq_q2pCoroot [CharP K 2] {γ : Fin (Tag.rank .F4) → ℤ} (
     CFSG.LieType.Chevalley.rootSL2 .F4 K γ (HSL c) = rootDiagUnit .F4 (q2pCoroot γ c) := by
   obtain ⟨-, -, -, -, -, -, hv, -⟩ := even_Chevalley_pinned_root_SL2_maps .F4 K hγ
   obtain ⟨hh, hr⟩ := hv c
-  refine Units.ext (rootModule_end_ext (fun j => ?_) fun δ hδ => ?_)
+  refine Units.ext (Blueprint.Chevalley.end_ext (fun j => ?_) fun δ hδ => ?_)
   · change (rootTorusSL2 .F4 K γ c : Module.End K (RootModule .F4 K)) (hVec .F4 K j) =
       rootDiag (q2pCoroot γ c) (hVec .F4 K j)
     rw [hh, rootDiag_hVec]
@@ -164,7 +146,7 @@ theorem exists_conj_baseChangeGL_eq_q2pCoroot [Finite k] [Finite K₂] [CharP K�
     (hxJ : x ∈ rootSubgroup .F4 k γ ⊔ rootSubgroup .F4 k (-γ)) (hx : orderOf x = 3) :
     ∃ n ∈ rootSubgroup .F4 K₂ γ ⊔ rootSubgroup .F4 K₂ (-γ), ∃ l : K₂ˣ, 3 ≤ orderOf l ∧
       n⁻¹ * baseChangeGL ι x * n = rootDiagUnit .F4 (q2pCoroot γ l) := by
-  have : CharP k 2 := charP_two_of_natCard_eq_two_pow (f := 1) (by rw [hk]; rfl)
+  have : CharP k 2 := charTwo_of_natCard_eq_two_pow (f := 1) (by rw [hk]; rfl)
   obtain ⟨hinj, hrange, -, -, -, -, -, hbase, -⟩ := even_Chevalley_pinned_root_SL2_maps .F4 k hγ
   obtain ⟨-, hrange₂, -⟩ := even_Chevalley_pinned_root_SL2_maps .F4 K₂ hγ
   rw [← hrange] at hxJ
@@ -183,8 +165,8 @@ variable {K : Type} [Field K]
 theorem commute_of_iform_eq_zero_q2p [Finite K] [CharP K 2] {γ δ : Fin (Tag.rank .F4) → ℤ}
     (hγ : IsRoot .F4 γ) (hδ : IsRoot .F4 δ) (h0 : iform γ δ = 0) {x y : ModGL .F4 K}
     (hx : x ∈ rootSubgroup .F4 K γ) (hy : y ∈ rootSubgroup .F4 K δ) : Commute x y := by
-  rcases iform_self_eq_two_or_four_q2p hδ with hδs | hδl
-  · rcases iform_self_eq_two_or_four_q2p hγ with hγs | hγl
+  rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hδ with hδs | hδl
+  · rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hγ with hγs | hγl
     · have : CharP K ReeTag.F4.prime := ‹CharP K 2›
       set X : adjointGroup .F4 K := ⟨x, rootSubgroup_le_adjointGroup γ hx⟩ with hXdef
       set Y : adjointGroup .F4 K := ⟨y, rootSubgroup_le_adjointGroup δ hy⟩ with hYdef
@@ -352,7 +334,7 @@ theorem perfectCore_rootSpan_orthRoots_inf_centralizer_eq {k K₂ : Type} [Field
       rootSpan .F4 K₂ (amalgamRoots {j}) := by
   have : Finite (ModGL .F4 K₂) := finite_modGL
   have hK₂4 : 4 ≤ Nat.card K₂ := by rw [hK₂]; norm_num
-  have hc3 : ∀ c : K₂ˣ, c ^ 3 = 1 := pow_three_eq_one_of_natCard_eq_four_q2p hK₂
+  have hc3 : ∀ c : K₂ˣ, c ^ 3 = 1 := pow_three_eq_one_of_natCard_eq_four hK₂
   set J₁ := rootSubgroup .F4 K₂ γ₁ ⊔ rootSubgroup .F4 K₂ (-γ₁) with hJ₁
   set J₂ := rootSubgroup .F4 K₂ γ₂ ⊔ rootSubgroup .F4 K₂ (-γ₂) with hJ₂
   have hWJ : (W₁ ⊔ W₂).map (baseChangeGL ι) ≤ J₁ ⊔ J₂ := by
@@ -385,9 +367,9 @@ theorem perfectCore_rootSpan_orthRoots_inf_centralizer_eq {k K₂ : Type} [Field
   have ho₁ : orderOf x₁ = 3 := by rw [← Nat.card_zpowers, ← hW₁eq, h3₁]
   have ho₂ : orderOf x₂ = 3 := by rw [← Nat.card_zpowers, ← hW₂eq, h3₂]
   have hPx₁ : ∀ g ∈ P, baseChangeGL ι x₁ * g = g * baseChangeGL ι x₁ := fun g hg =>
-    mem_centralizer_iff.1 (hPH hg).2 _ ⟨x₁, mem_sup_left hx₁W, rfl⟩
+    mem_centralizer_iff.1 (hPH hg).2 _ ⟨x₁, Subgroup.mem_sup_left hx₁W, rfl⟩
   have hPx₂ : ∀ g ∈ P, baseChangeGL ι x₂ * g = g * baseChangeGL ι x₂ := fun g hg =>
-    mem_centralizer_iff.1 (hPH hg).2 _ ⟨x₂, mem_sup_right hx₂W, rfl⟩
+    mem_centralizer_iff.1 (hPH hg).2 _ ⟨x₂, Subgroup.mem_sup_right hx₂W, rfl⟩
   obtain ⟨n₁, hn₁J, l₁, hl₁, hn₁⟩ :=
     exists_conj_baseChangeGL_eq_q2pCoroot hk hK₂ ι hγ₁ (hW₁ hx₁W) ho₁
   obtain ⟨n₂, hn₂J, l₂, hl₂, hn₂⟩ :=
@@ -477,7 +459,7 @@ theorem perfectCore_rootSpan_orthRoots_inf_centralizer_eq {k K₂ : Type} [Field
   intro g hg
   have hg' : n⁻¹ * g * n ∈ rootSpan .F4 K₂ (amalgamRoots {j}) :=
     hP'K ⟨g, hg, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]⟩
-  have hy := mem_centralizer_iff.1 (hKJ hg') n (mul_mem (mem_sup_left hn₁J) (mem_sup_right hn₂J))
+  have hy := mem_centralizer_iff.1 (hKJ hg') n (mul_mem (Subgroup.mem_sup_left hn₁J) (Subgroup.mem_sup_right hn₂J))
   have hgg : g = n⁻¹ * g * n := by
     calc g = n * (n⁻¹ * g * n) * n⁻¹ := by group
       _ = n⁻¹ * g * n * n * n⁻¹ := by rw [hy]

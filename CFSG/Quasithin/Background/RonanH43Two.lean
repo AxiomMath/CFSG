@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanH43Red
 public import CFSG.Quasithin.Background.RonanH43Sub
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -206,19 +208,11 @@ theorem wSet_eq_sup : wSet = v1R ⊔ cTarget := by
       have hx0 := mem_cTarget.mp hx
       exact mem_wSet.mpr hx0.2.2
 
-theorem q3_pi_add_self (x : Fin 3 → ZMod 2) : x + x = 0 := by
-  have h2 : ∀ t : ZMod 2, t + t = 0 := by decide
-  funext i
-  exact h2 (x i)
-
-theorem q3_add_cancel (a b : Fin 3 → ZMod 2) : a + b + a = b := by
-  rw [add_comm (a + b) a, ← add_assoc, q3_pi_add_self a, zero_add]
-
 theorem q3_trv0_mul_inv {φ : Fin 3 → ZMod 2} (h : φ 0 = 0) (v w : Fin 3 → ZMod 2)
     (hw : w 0 = 0) :
     trv0 φ h (mk v w) * (mk v w)⁻¹ = mk ((φ ⬝ᵥ v) • e0) 0 := by
-  rw [trv0_apply, hw, zero_smul, add_zero, mk_inv, mk_mul, q3_pi_add_self w,
-    q3_add_cancel v]
+  rw [trv0_apply, hw, zero_smul, add_zero, mk_inv, mk_mul, add_self_v w,
+    vec_cancel v]
 
 theorem q3_mk_smul_e0_mem (s : ZMod 2) : mk (s • e0) 0 ∈ Subgroup.zpowers (b1R 0) := by
   rcases (by decide : ∀ t : ZMod 2, t = 0 ∨ t = 1) s with rfl | rfl
@@ -261,11 +255,11 @@ theorem core2 {B : Subgroup (MulAut PV)} (hB4 : Nat.card B = 4)
   have h1 := fixV_eq_cTarget hB hB'
   have h2 := xi_eq_wSet hB hB'
   refine ⟨h1.trans closure_eq_cTarget.symm, ?_, ?_, ?_, ?_⟩
-  · exact rk_of_card (k := 3) ((congrArg (fun S : Subgroup PV => Nat.card ↥S) h1).trans
+  · exact LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow (k := 3) ((congrArg (fun S : Subgroup PV => Nat.card ↥S) h1).trans
       (by rw [card_cTarget]; norm_num))
   · rw [h2, h1]
     exact wSet_eq_sup
-  · exact rk_of_card (k := 5) ((congrArg (fun S : Subgroup PV => Nat.card ↥S) h2).trans
+  · exact LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow (k := 5) ((congrArg (fun S : Subgroup PV => Nat.card ↥S) h2).trans
       (by rw [card_wSet]; norm_num))
   · rw [h2]
     exact commOn_eq hB hB'

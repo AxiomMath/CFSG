@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassD4
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6TwoRoots
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalRoots
 
 public section
 
@@ -28,12 +31,6 @@ theorem isRoot_of_mem_twistedE6Cascade
     {γ : Fin TwistTag.E6.tag.rank → ℤ} (hγ : γ ∈ twistedE6Cascade) : IsRoot TwistTag.E6.tag γ := by
   have h : ∀ δ ∈ twistedE6Cascade, twistedE6TwoRootB δ = true := by decide
   exact isRoot_iff_twistedE6TwoRootB.2 (h γ hγ)
-
-theorem conj_list_prod_map {G ι : Type*} [Group G] (g : G) (L : List ι) (f : ι → G) :
-    g * (L.map f).prod * g⁻¹ = (L.map fun i => g * f i * g⁻¹).prod := by
-  have h := map_list_prod (MulAut.conj g) (L.map f)
-  simp only [MulAut.conj_apply, List.map_map] at h
-  exact h
 
 
 theorem twistedE6_weylElt_conj_pinnedX [CharP K 2] (i : Fin TwistTag.E6.tag.rank)
@@ -115,7 +112,7 @@ theorem frameTorusElt_mem_graphFixedRootGroup (σ : K →+* K)
   have hs : ∀ i : Fin TwistTag.E6.tag.rank, TwistTag.E6.tag.symmetrizer i i = 1 := by decide
   have hγi : ∀ i : Fin TwistTag.E6.tag.rank, γ (TwistTag.E6.perm i) = γ i := fun i => by
     have h := congrFun hγ (TwistTag.E6.perm i)
-    simp only [permLattice, Function.comp_apply, twistedE6_perm_symm_apply,
+    simp only [permLattice, Function.comp_apply, RankThree.PartOne.KE.e6_perm_symm_apply,
       twistedE6_perm_perm] at h
     exact h.symm
   have hc : ∀ i : Fin TwistTag.E6.tag.rank,
@@ -136,7 +133,7 @@ theorem frameTorusElt_mem_graphFixedRootGroup (σ : K →+* K)
 theorem exists_sq_eq_of_sigma_fixed [Finite K] [CharP K 2] (σ : K →+* K) {u : Kˣ}
     (hu : Units.map σ.toMonoidHom u = u) :
     ∃ a : Kˣ, a ^ 2 = u ∧ Units.map σ.toMonoidHom a = a := by
-  obtain ⟨a, ha⟩ := frameTorus_exists_sq_eq u
+  obtain ⟨a, ha⟩ := exists_sq_unit u
   refine ⟨a, ha, ?_⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine Units.ext (frobenius_inj K 2 ?_)
@@ -164,7 +161,7 @@ theorem exists_twistedE6_torus_conj_frame_prod [Finite K] [CharP K 2] (σ : K �
       fun δ h => hc δ (List.mem_cons_of_mem _ h)
     obtain ⟨hγr, hγρ⟩ := hF γ List.mem_cons_self
     obtain ⟨hc0, hcσ⟩ := hc γ List.mem_cons_self
-    have hγγ : iform γ γ = 2 := classD4_iform_self (Or.inr (Or.inl rfl)) hγr
+    have hγγ : iform γ γ = 2 := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl)) hγr
     obtain ⟨a, ha, haσ⟩ := exists_sq_eq_of_sigma_fixed σ (u := (Units.mk0 (c γ) hc0)⁻¹)
       (Units.ext (by simp [hcσ]))
     set A := frameTorusElt TwistTag.E6.tag K γ a with hA

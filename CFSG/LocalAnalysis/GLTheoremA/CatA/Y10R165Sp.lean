@@ -74,8 +74,8 @@ theorem i165On_famBC_of_engine (hengine : SpModel165At) : I165On i165FamBC := by
         omega
       refine CFSG.LocalAnalysis.GLTheoremA.i61_center_eq_bot_of_model hQo
         (CFSG.LocalAnalysis.GLTheoremA.i61_model_B hMo rfl) ?_ ?_
-      · simpa using CFSG.LocalAnalysis.GLTheoremA.i61_gen_PSp
-          (ℓ := labB.rank) (n := labB.n) hlam.1
+      · simpa using RankThree.GF2n.Tim79a.genericOrders_psp_two_pow_eq_one
+          (m := labB.rank) (f := labB.n) hlam.1
       · simpa [hBn, hn1] using exc_PSp_one (ℓ := labB.rank) hne3
     · refine CFSG.LocalAnalysis.GLTheoremA.rk2_center_eq_bot_of_large hKB (Or.inl rfl) ?_
       have := hlam.1

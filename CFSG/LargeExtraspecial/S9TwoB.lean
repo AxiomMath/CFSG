@@ -48,7 +48,7 @@ theorem four_lt_width_a6 (hA : S.Lbar g ⊓ Nbar S g t ≠ zpowers t) : 4 < S.wi
   have hto : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact htt) ht1
   have hle : zpowers t ≤ S.Lbar g ⊓ Nbar S g t := by
     rw [zpowers_le]
-    exact ⟨ht, self_mem_Nbar H ht⟩
+    exact ⟨ht, S5.mem_Nbar_self H ht⟩
   have hlt : Nat.card (zpowers t) < Nat.card (S.Lbar g ⊓ Nbar S g t : Subgroup S.O) :=
     Subgroup.card_lt_of_lt (lt_of_le_of_ne hle (Ne.symm hA))
   rw [Nat.card_zpowers, hto] at hlt

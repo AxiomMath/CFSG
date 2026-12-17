@@ -48,9 +48,9 @@ theorem lin28a_three (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z B)
   have hQYg : QB (conjSubgroup g⁻¹ Z) = conjSubgroup g⁻¹ Q := QB_conj_eq H g⁻¹
   have hLx : Lx M (conjSubgroup g⁻¹ Z) = conjSubgroup g⁻¹ (Kx Q X) := by
     unfold Lx Kx
-    rw [conjSubgroup_inf, hnormX, conjSubgroup_inv_conj, hQYg]
+    rw [conjSubgroup_inf, hnormX, Tim78.EndHelp.conj_inv_conj, hQYg]
   have hcardT : Nat.card ↥(Lx M (conjSubgroup g⁻¹ Z)) = Nat.card Z ^ (n + 1) := by
-    rw [hLx, card_conjSubgroup, hKx]
+    rw [hLx, Stroth80.natCard_conjSubgroup, hKx]
   have hsq : ∀ t ∈ Lx M (conjSubgroup g⁻¹ Z), t * t = 1 := fun t ht => by
     rw [← pow_two]; exact Lx_sq_eq_one hsY hQY ht
   refine step6 hF hN hΓ hc hS' S hn' le_rfl hsY hQY _ le_rfl ?_ ?_

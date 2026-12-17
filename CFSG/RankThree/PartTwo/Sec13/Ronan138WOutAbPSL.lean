@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGenera
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
 import CFSG.RankThree.PartTwo.Sec4.RonanK432RowL3OuterLin
 import CFSG.RankThree.PartTwo.Sec13.Ronan138WOutAbCube
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,13 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Lin
 open Matrix
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem ringAut_comm_of_finite (σ τ : K ≃+* K) : σ * τ = τ * σ := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨m, hℓ, hcard⟩ := FiniteField.card K (ringChar K)
-  have hK : Nat.card K = ringChar K ^ (m : ℕ) := by rw [Nat.card_eq_fintype_card, hcard]
-  obtain ⟨-, hcyc⟩ := card_ringAut_and_isCyclic hℓ K hK
-  exact IsMulCommutative.is_comm.comm σ τ
 
 theorem exists_conjAut_fieldAut_of_pow {α : MulAut (projectiveSL 3 K)} {k : ℕ}
     (hα : α ^ 3 ^ k = 1) :
@@ -84,14 +78,6 @@ theorem conjAut_mem_range_conj_of_cube {C : GL (Fin 3) K} {c : Kˣ}
       (CFSG.RankThree.PartTwo.Sec4.mk_eq_one_iff_mem_statedScalars.mpr ⟨c⁻¹, rfl⟩)
   rw [h1, mul_one]
 
-omit [Finite K] in
-theorem det_map (σ : K ≃+* K) (B : GL (Fin 3) K) :
-    GeneralLinearGroup.det (GeneralLinearGroup.map (σ : K →+* K) B) =
-      Units.map (σ : K →* K) (GeneralLinearGroup.det B) := by
-  apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply, Units.coe_map, GeneralLinearGroup.val_det_apply]
-  exact (RingHom.map_det (σ : K →+* K) _).symm
-
 theorem exists_cube_eq_map_mul_inv {σ : K ≃+* K} {k : ℕ} (hσ : σ ^ 3 ^ k = 1) (b : Kˣ) :
     ∃ c : Kˣ, c ^ 3 = Units.map (σ : K →* K) b * b⁻¹ := by
   refine exists_cube_eq_mul_inv_of_cyclic (Units.map (σ : K →* K)) (fun y hy => ?_) b
@@ -108,7 +94,7 @@ theorem comm_mem_range_conj_of_pow {α β : MulAut (projectiveSL 3 K)} {a b : �
   obtain ⟨B, τ, hτ, rfl⟩ := exists_conjAut_fieldAut_of_pow hβ
   have h1 := conjAut_mul_fieldAut_mul (n := 3) (K := K) A B σ τ
   have h2 := conjAut_mul_fieldAut_mul (n := 3) (K := K) B A τ σ
-  rw [ringAut_comm_of_finite τ σ] at h2
+  rw [LocalAnalysis.GLTheoremA.commute_ringEquiv τ σ] at h2
   have e1 : conjAut 3 K A * fieldAut 3 K σ * (conjAut 3 K B * fieldAut 3 K τ) *
       (conjAut 3 K A * fieldAut 3 K σ)⁻¹ * (conjAut 3 K B * fieldAut 3 K τ)⁻¹ =
       (conjAut 3 K A * fieldAut 3 K σ * (conjAut 3 K B * fieldAut 3 K τ)) *
@@ -121,7 +107,7 @@ theorem comm_mem_range_conj_of_pow {α β : MulAut (projectiveSL 3 K)} {a b : �
   obtain ⟨c₁, hc₁⟩ := exists_cube_eq_map_mul_inv hσ (GeneralLinearGroup.det B)
   obtain ⟨c₂, hc₂⟩ := exists_cube_eq_map_mul_inv hτ (GeneralLinearGroup.det A)
   refine conjAut_mem_range_conj_of_cube (c := c₁ * c₂⁻¹) ?_
-  rw [mul_pow, inv_pow, hc₁, hc₂, map_mul, map_inv, map_mul, map_mul, det_map, det_map]
+  rw [mul_pow, inv_pow, hc₁, hc₂, map_mul, map_inv, map_mul, map_mul, burnsideF411a_det_map, burnsideF411a_det_map]
   simp only [_root_.mul_inv_rev, inv_inv, mul_comm, mul_left_comm, mul_assoc]
 
 end CFSG.RankThree.PartTwo.Sec13.Ronan138W

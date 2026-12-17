@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143KC
 public import CFSG.Quasithin.EmptyFaithful.S143GD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,18 +28,6 @@ theorem mm_assoc (A B C : Mat4) : mm (mm A B) C = mm A (mm B C) := by
   show (⟨vm (vm A.r0 B) C, vm (vm A.r1 B) C, vm (vm A.r2 B) C, vm (vm A.r3 B) C⟩ : Mat4) =
     ⟨vm A.r0 (mm B C), vm A.r1 (mm B C), vm A.r2 (mm B C), vm A.r3 (mm B C)⟩
   rw [vm_vm, vm_vm, vm_vm, vm_vm]
-
-theorem centralizer_conj_mem {A : Subgroup G} {γ c : G}
-    (hγ : γ ∈ Subgroup.normalizer (A : Set G)) (hc : c ∈ Subgroup.centralizer (A : Set G)) :
-    γ * c * γ⁻¹ ∈ Subgroup.centralizer (A : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  have hγ' : γ⁻¹ ∈ Subgroup.normalizer (A : Set G) := (Subgroup.normalizer _).inv_mem hγ
-  have h1 : γ⁻¹ * a * γ⁻¹⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp hγ' a).mp ha
-  have h2 := Subgroup.mem_centralizer_iff.mp hc _ h1
-  calc a * (γ * c * γ⁻¹) = γ * ((γ⁻¹ * a * γ⁻¹⁻¹) * c) * γ⁻¹ := by group
-    _ = γ * (c * (γ⁻¹ * a * γ⁻¹⁻¹)) * γ⁻¹ := by rw [h2]
-    _ = γ * c * γ⁻¹ * a := by group
 
 variable {A : Subgroup G} {e0 e1 e2 e3 : G} (hB : IsBasis A e0 e1 e2 e3)
 
@@ -96,7 +86,7 @@ theorem Counter.exists_not_comm_of_fpf {w : G} (hw : w ∈ iTwo T M)
     omega
   have hRiTwo : rOf T M ≤ iTwo T M := pCoreOf_le 2 (iTwo T M)
   have hcomm : ∀ a ∈ c.Ac hrW hrV hr2, ∀ b ∈ c.Ac hrW hrV hr2, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_sq_eq_one (fun y hy => c.sq_Ac hrW hrV hr2 hy) ha hb
+    comm_of_sq (fun y hy => c.sq_Ac hrW hrV hr2 hy) ha hb
   have ha₀ : ρ₀⁻¹ * (w * ρ₀ * w⁻¹) ∈ c.Ac hrW hrV hr2 := by
     have h1 := c.Ac_conj_mem hrW hrV hr2 ((iTwo T M).inv_mem (hRiTwo hρ₀R)) (hall ρ₀ hρ₀R)
     have e : ρ₀⁻¹ * (w * ρ₀ * w⁻¹ * ρ₀⁻¹) * ρ₀⁻¹⁻¹ = ρ₀⁻¹ * (w * ρ₀ * w⁻¹) := by group
@@ -236,7 +226,7 @@ theorem Setup.exists_RHyp :
     rw [← hS.cmat_x, ← hB.cmat_mul hxN (hRN hρ'R), ← hB.cmat_mul (hRN hρ'R) hxN,
       hB.cmat_eq_iff_mem_centralizer (Subgroup.mul_mem _ hxN (hRN hρ'R))
         (Subgroup.mul_mem _ (hRN hρ'R) hxN)] at h
-    have h1 := centralizer_conj_mem (hRN hρ'R) h
+    have h1 := conj_mem_centralizer_of_mem_normalizer (hRN hρ'R) h
     have e : ρ' * ((x * ρ')⁻¹ * (ρ' * x)) * ρ'⁻¹ = x⁻¹ * ρ' * x⁻¹⁻¹ * ρ'⁻¹ := by group
     rw [e] at h1
     have hq : x⁻¹ * ρ' * x⁻¹⁻¹ * ρ'⁻¹ ∈ rOf T M := by

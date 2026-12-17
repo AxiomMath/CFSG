@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415PI
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -34,14 +35,14 @@ theorem component_eq_of_layer_eq_sup {G : Type*} [Group G] [Finite G] {A B : Sub
   have hin : ∀ C : Subgroup G, [IsSimpleGroup ↥C] → (∃ a b : ↥C, a * b ≠ b * a) → J ≤ C →
       J = C := by
     intro C _ hCn hJC
-    have hq := LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup hCn
+    have hq := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hCn
     have hsn := GorensteinWalter.isSubnormal_subgroupOf_of_subnormal_of_le hJC hJ.2
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hq hsn with h | h
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq hsn with h | h
     · refine le_antisymm hJC fun c hc => ?_
       have : (⟨c, hc⟩ : ↥C) ∈ J.subgroupOf C := by rw [h]; trivial
       exact this
     · exfalso
-      rw [LocalAnalysis.ComponentInitial.center_eq_bot_of_isSimpleGroup hCn] at h
+      rw [HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hCn] at h
       have hJbot : J = ⊥ := by
         rw [eq_bot_iff]
         intro x hx
@@ -171,7 +172,7 @@ theorem not_conj_beta {M : Subgroup (MBar z₁)} (hM : IsComponent M)
   intro hg
   have hCC : (centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X)).map
       (MulAut.conj g).toMonoidHom = centralizer ({z₁} : Set X) := by
-    rw [L415.map_conj_centralizer, hg]
+    rw [conjugation_centralizer_singleton_eq, hg]
   obtain ⟨e⟩ : Nonempty (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j) ≃* MBar z₁) :=
     ⟨UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
       (((centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X)).equivMapOfInjective _
@@ -179,7 +180,7 @@ theorem not_conj_beta {M : Subgroup (MBar z₁)} (hM : IsComponent M)
   have hJ : IsComponent (M.map e.symm.toMonoidHom) := LocalCores.isComponent_map_mulEquiv e.symm hM
   obtain ⟨hq, -⟩ | ⟨A, B, hsup, -, hcen, -, ⟨eA⟩, ⟨eB⟩, hlie, -, -⟩ := hD.h412.lemma46d
   · exact hD.hnq hq
-  obtain ⟨hs, hnab⟩ := L415.simple_nonabelian_of_lieModel hlie
+  obtain ⟨hs, hnab⟩ := GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two hlie
   have : IsSimpleGroup ↥A := eA.isSimpleGroup
   have : IsSimpleGroup ↥B := eB.isSimpleGroup
   have hAn : ∃ a b : ↥A, a * b ≠ b * a := by

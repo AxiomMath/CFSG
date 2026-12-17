@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Chev2Down
 public import CFSG.HardMathSupport.Solomon.Coordinator.I713
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171Trans2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171Facts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -37,7 +39,7 @@ theorem i171one_of_facts (G : Type) [Group G] [Finite G] (hShape : T171ShapeFact
     calc p ^ 2 * p ^ 2 = p ^ 4 := by ring
       _ ≤ Nat.card B := h4
   have hKpc : GLAPComponent p (L ⊓ Subgroup.centralizer (D : Set G)) K :=
-    S12.glaPComponent_of_quasisimple' hp hKcomp.2.1 hKq hdvd
+    S10.glaPComponent_of_quasisimple hp hKcomp.2.1 hKq hdvd
   obtain ⟨y, hyD, hyx⟩ := exists_y hp hcfg.ne_one hpre
   have hKy : GLAPComponent p (L ⊓ Subgroup.centralizer ({y} : Set G)) K := by
     rw [← L_cs_eq hp hcfg.ne_one hpre hyD hyx hLx]
@@ -69,7 +71,7 @@ theorem i171one_of_facts (G : Type) [Group G] [Finite G] (hShape : T171ShapeFact
   obtain ⟨T, hTN, hTC, hT2, hBT, hne⟩ := exists_T_of_sstarMax hp hp2 hS
   have hBx : B ≤ Subgroup.centralizer ({x} : Set G) := fun b hb => by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact isElemAbelian_commute hcfg.elem hb hcfg.mem
+    exact RankThreeUC.S15.tiPair_comm hcfg.elem hb hcfg.mem
   have hLX : L ≤ (L ⊔ B) ⊔ T := le_sup_left.trans le_sup_left
   have hBX : B ≤ (L ⊔ B) ⊔ T := le_sup_right.trans le_sup_left
   have hTX : T ≤ (L ⊔ B) ⊔ T := le_sup_right
@@ -128,9 +130,9 @@ theorem i171one_of_facts (G : Type) [Group G] [Finite G] (hShape : T171ShapeFact
     · exact le_centralizer_singleton_subgroupOf _ hTX hxX hTC
     · exact IsPGroup.of_injective hT2 (Subgroup.subgroupOfEquivOfLe hTX).toMonoidHom (MulEquiv.injective _)
     · exact le_normalizer_subgroupOf' _ hBX hTX hBT
-  have hle : (⁅T, B⁆ : Subgroup G) ≤ T := commutator_le_left_of_normalizes hBT
+  have hle : (⁅T, B⁆ : Subgroup G) ≤ T := commutator_le_left_of_le_normalizer hBT
   exact hrank (rank_of_two_group hcfg.elem hmax hne (IsPGroup.to_le hT2 hle) hcomm
-    (le_normalizer_commutator hBT Subgroup.le_normalizer))
+    (le_normalizer_commutator_of hBT Subgroup.le_normalizer))
 
 end One
 

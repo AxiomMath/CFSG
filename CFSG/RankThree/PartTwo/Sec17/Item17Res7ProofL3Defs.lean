@@ -6,6 +6,13 @@ import CFSG.RankThree.PartTwo.Sec13.Item138ProofOmega
 import CFSG.RankThree.PartTwo.Sec19.Item19ResProofAutCent
 import CFSG.RankThree.PartTwo.Sec19.Step1915WProofLie3K
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -38,44 +45,11 @@ variable {X : Type} [Group X]
 theorem center_eq_bot_of_iso {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e) (hp : 3 < p)
     (hiso : Sec4.IsoLThreePi X p e) : Subgroup.center X = ⊥ := by
   rcases hiso with ⟨hq, ⟨φ⟩⟩ | ⟨hq, ⟨φ⟩⟩
-  · exact Sec19.Item19ResProof.center_eq_bot_of_mulEquiv φ
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv φ
       (Sec13.isPerfect_center_projSL p e he hq).2
   · have hq2 : 2 < p ^ e := lt_of_lt_of_le (by omega : 2 < p) (Nat.le_self_pow (by omega) p)
-    exact Sec19.Item19ResProof.center_eq_bot_of_mulEquiv φ
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φ
       (Sec13.isPerfect_center_projSU p e he hq hq2).2
-
-theorem conj_injective_of_center {Y : Type*} [Group Y] (hZ : Subgroup.center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hc : g ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have hz : g * z * g⁻¹ = z := by
-      have := congrArg (fun φ : MulAut Y => φ z) hg
-      simpa only [MulAut.conj_apply, MulAut.one_apply] using this
-    calc z * g = g * z * g⁻¹ * g := by rw [hz]
-      _ = g * z := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
-theorem conj_apply_eq {Y : Type*} [Group Y] (σ : MulAut Y) (x : Y) :
-    MulAut.conj (σ x) = σ * MulAut.conj x * σ⁻¹ := by
-  ext y
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem range_conj_normal (Y : Type*) [Group Y] :
-    (MulAut.conj : Y →* MulAut Y).range.Normal := by
-  refine ⟨fun n hn σ => ?_⟩
-  obtain ⟨x, rfl⟩ := hn
-  exact ⟨σ x, conj_apply_eq σ x⟩
-
-theorem commute_of_card_nine {B : Subgroup X} (hB : Nat.card B = 9) {a b : X} (ha : a ∈ B)
-    (hb : b ∈ B) : a * b = b * a := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h := (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) (G := B)
-    (by rw [hB]; norm_num)).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩
-  exact congrArg Subtype.val h
 
 variable [Finite X]
 
@@ -86,7 +60,7 @@ theorem centralizer_eq_of_autCent (hA : KS17L3AutCent) {p : ℕ} [Fact p.Prime] 
   refine le_antisymm (fun g hg => ?_) (fun b hb => ?_)
   · obtain ⟨b, hb, hgb⟩ := hA X p hp hiso h91 h98 B hB (MulAut.conj g) fun x hx => by
       rw [MulAut.conj_apply, ← (Subgroup.mem_centralizer_iff.mp hg x hx), mul_inv_cancel_right]
-    rw [conj_injective_of_center hZ hgb]
+    rw [conj_injective_of_center_bot hZ hgb]
     exact hb
   · rw [Subgroup.mem_centralizer_iff]
     intro x hx
@@ -98,10 +72,10 @@ theorem le_range_of_autCent (hA : KS17L3AutCent) {p : ℕ} [Fact p.Prime] (hp : 
     (hQN : B.map (MulAut.conj : X →* MulAut X) ≤ Subgroup.normalizer (Q : Set (MulAut X))) :
     Q ≤ (MulAut.conj : X →* MulAut X).range := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := Sec19.Item19ResProof.finite_mulAut X
+  have := finite_mulAut_of_finite X
   have hZ := center_eq_bot_of_iso le_rfl hp hiso
   set I := (MulAut.conj : X →* MulAut X).range with hI
-  have hIn : I.Normal := range_conj_normal X
+  have hIn : I.Normal := normal_range_conj X
   set P := B.map (MulAut.conj : X →* MulAut X) with hP
   have hB3 : IsPGroup 3 B := IsPGroup.of_card (n := 2) (by rw [hB]; norm_num)
   have hP3 : IsPGroup 3 P := hB3.map _
@@ -128,7 +102,7 @@ theorem le_range_of_autCent (hA : KS17L3AutCent) {p : ℕ} [Fact p.Prime] (hp : 
   have hfix : ∀ b ∈ B, (q' : MulAut X) b = b := by
     intro b hb
     have hc := Subgroup.mem_centralizer_iff.mp hq'C (MulAut.conj b) ⟨b, hb, rfl⟩
-    apply conj_injective_of_center hZ
+    apply conj_injective_of_center_bot hZ
     rw [conj_apply_eq, ← hc, mul_inv_cancel_right]
   obtain ⟨b₀, -, hq'b⟩ := hA X p hp hiso h91 h98 B hB q' hfix
   have hq'I : (q' : MulAut X) ∈ I := ⟨b₀, hq'b.symm⟩

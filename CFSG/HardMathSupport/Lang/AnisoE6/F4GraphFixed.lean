@@ -42,10 +42,6 @@ theorem intertwinerCheckZ_y3 :
     intertwinerCheckZ true [⟨0, by decide⟩, ⟨5, by decide⟩] ⟨3, by decide⟩ = true := by
   decide +kernel
 
-theorem vecOf_eq_of_normalize_eq {τ : Tag} {R : Type*}
-    [CommRing R] {v w : List (ℕ × ℤ)} (h : normalize v = normalize w) : vecOf τ R v = vecOf τ R w := by
-  rw [← vecOf_normalize v, h, vecOf_normalize]
-
 section Coeff
 
 set_option linter.unusedSectionVars false
@@ -57,10 +53,10 @@ theorem coeffOp_comp_of_checkZ_single (K : Type) [CommRing K] {y : Bool}
     coeffOp Tag.E6 K y i n ∘ₗ f4ToE6Module K = f4ToE6Module K ∘ₗ coeffOp Tag.F4 K y j n := by
   simp only [intertwinerCheckZ, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   refine ext_posVec_F4 K fun p hp => ?_
-  have e := vecOf_eq_of_normalize_eq (τ := Tag.E6) (R := K) (h p hp n (by omega))
+  have e := RootOps.vecOf_eq_of_normalize_eq (τ := Tag.E6) (R := K) (h p hp n (by omega))
   simp only [orbitLhs, orbitRhs, hn, ↓reduceIte] at e
   rw [LinearMap.comp_apply, LinearMap.comp_apply, f4ToE6Module_posVec K hp,
-    (coeffOp_vecOf simpleRow_E6 e6_allValid K y i hn (validVec_f4ToE6Pos p)).1, e,
+    (coeffOp_vecOf simpleRow_E6 CertificateChecks.Batch52.e6_allValid K y i hn (validVec_f4ToE6Pos p)).1, e,
     f4ToE6Module_coeffOp K y j hn hp]
 
 theorem coeffOp_comp_of_checkZ_pair (K : Type) [CommRing K] {y : Bool}
@@ -71,7 +67,7 @@ theorem coeffOp_comp_of_checkZ_pair (K : Type) [CommRing K] {y : Bool}
       if n < 4 then f4ToE6Module K ∘ₗ coeffOp Tag.F4 K y j n else 0 := by
   simp only [intertwinerCheckZ, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   refine ext_posVec_F4 K fun p hp => ?_
-  have e := vecOf_eq_of_normalize_eq (τ := Tag.E6) (R := K) (h p hp n hn)
+  have e := RootOps.vecOf_eq_of_normalize_eq (τ := Tag.E6) (R := K) (h p hp n hn)
   simp only [orbitLhs, orbitRhs, vecOf_flatMap_range] at e
   rw [LinearMap.sum_apply]
   have hL : ∀ k ∈ Finset.range 4,
@@ -82,10 +78,10 @@ theorem coeffOp_comp_of_checkZ_pair (K : Type) [CommRing K] {y : Bool}
     intro k hk
     split_ifs with hc
     · have hk4 : k < 4 := Finset.mem_range.1 hk
-      obtain ⟨e1, hv1⟩ := coeffOp_vecOf simpleRow_E6 e6_allValid K y i' hc.2
+      obtain ⟨e1, hv1⟩ := coeffOp_vecOf simpleRow_E6 CertificateChecks.Batch52.e6_allValid K y i' hc.2
         (validVec_f4ToE6Pos p)
       rw [LinearMap.comp_apply, mul_apply_eq_comp, f4ToE6Module_posVec K hp, e1,
-        (coeffOp_vecOf simpleRow_E6 e6_allValid K y i hk4 hv1).1]
+        (coeffOp_vecOf simpleRow_E6 CertificateChecks.Batch52.e6_allValid K y i hk4 hv1).1]
     · simp
   rw [Finset.sum_congr rfl hL, e]
   split_ifs with hn4

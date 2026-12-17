@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS6OuterIndexProof
 import CFSG.RankThree.PartTwo.Sec6.Item612Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,25 +20,6 @@ theorem perfectResidual_normal (M : Type*) [Group M] : (perfectResidual M).Norma
   rw [Subgroup.mem_iInf] at hx ⊢
   exact fun n => (Subgroup.derivedSeries_normal M n).conj_mem x (hx n) g
 
-omit [Finite G] in
-theorem inSubgroup_perfectResidual_le' (M : Subgroup G) : inSubgroup perfectResidual M ≤ M := by
-  rintro _ ⟨y, -, rfl⟩
-  exact y.2
-
-theorem theta_inf_le_theta' {H K : Subgroup G} (hKH : K ≤ H) :
-    inSubgroup (aschbacherSolvableCore 3) H ⊓ K ≤ inSubgroup (aschbacherSolvableCore 3) K := by
-  obtain ⟨hs, h3⟩ := Sec6.theta_solvable_and_not_dvd H
-  set N := inSubgroup (aschbacherSolvableCore 3) H ⊓ K with hN
-  have hKN : K ≤ Subgroup.normalizer (N : Set G) := fun x hx =>
-    Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Sec6.le_normalizer_theta H (hKH hx), Subgroup.le_normalizer hx⟩
-  have hNsol : Group.IsSolvable N :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := Subgroup.inclusion (inf_le_left : N ≤ inSubgroup (aschbacherSolvableCore 3) H))
-      (Subgroup.inclusion_injective _)
-  have hN3 : ¬ 3 ∣ Nat.card N := fun h => h3 (h.trans (Subgroup.card_dvd_of_le inf_le_left))
-  exact Sec6.le_theta_of_normal inf_le_right hKN hNsol hN3
-
 noncomputable abbrev barAut (Y : Subgroup G) (x : G)
     (hx : x ∈ Subgroup.normalizer (Y : Set G)) : MulAut (Y ⧸ aschbacherSolvableCore 3 Y) :=
   Sec4.thetaQuotMulAut Y (Sec4.compAction Y ⟨x, hx⟩)
@@ -46,11 +29,6 @@ theorem barAut_mk {Y : Subgroup G} {x : G} (hx : x ∈ Subgroup.normalizer (Y : 
     barAut Y x hx (QuotientGroup.mk' (aschbacherSolvableCore 3 Y) ⟨y, hy⟩) =
       QuotientGroup.mk' (aschbacherSolvableCore 3 Y) ⟨x * y * x⁻¹, hxy⟩ :=
   rfl
-
-omit [Finite G] in
-theorem conj_mem_of_mem_normalizer {Y : Subgroup G} {x y : G}
-    (hx : x ∈ Subgroup.normalizer (Y : Set G)) (hy : y ∈ Y) : x * y * x⁻¹ ∈ Y :=
-  (Subgroup.mem_normalizer_iff.mp hx y).mp hy
 
 theorem barAut_commute {Y : Subgroup G} {x y : G} (hx : x ∈ Subgroup.normalizer (Y : Set G))
     (hy : y ∈ Subgroup.normalizer (Y : Set G)) (hxy : x * y = y * x) :
@@ -73,7 +51,7 @@ theorem barAut_mk_of_commute {Y : Subgroup G} {d y : G} (hd : d ∈ Subgroup.nor
     (hy : y ∈ Y) (hyd : y ∈ Subgroup.centralizer ({d} : Set G)) :
     barAut Y d hd (QuotientGroup.mk' (aschbacherSolvableCore 3 Y) ⟨y, hy⟩) =
       QuotientGroup.mk' (aschbacherSolvableCore 3 Y) ⟨y, hy⟩ := by
-  rw [barAut_mk hd hy (conj_mem_of_mem_normalizer hd hy)]
+  rw [barAut_mk hd hy (conj_mem_of_mem_normalizer' hd hy)]
   congr 1
   apply Subtype.ext
   change d * y * d⁻¹ = y
@@ -163,7 +141,7 @@ theorem commutator_mem_imageModTheta {Y : Subgroup G} {d t u₀ : G}
       QuotientGroup.mk' (aschbacherSolvableCore 3 Y) ⟨t * u₀ * t⁻¹ * u₀⁻¹, hwY⟩ ∈
         imageModTheta Y (inSubgroup perfectResidual (Y ⊓ Subgroup.centralizer ({d} : Set G))) := by
   set q := QuotientGroup.mk' (aschbacherSolvableCore 3 Y) with hq
-  have hc : t * u₀ * t⁻¹ ∈ Y := conj_mem_of_mem_normalizer htN hu₀Y
+  have hc : t * u₀ * t⁻¹ ∈ Y := conj_mem_of_mem_normalizer' htN hu₀Y
   have hwY : t * u₀ * t⁻¹ * u₀⁻¹ ∈ Y := mul_mem hc (inv_mem hu₀Y)
   refine ⟨hwY, ?_⟩
   set ū := q ⟨u₀, hu₀Y⟩ with hū
@@ -218,7 +196,7 @@ theorem false_of_outer {Y : Subgroup G} {d x : G}
       have : δ * (δ ^ k * ξ) = δ ^ k * ξ * δ := by
         rw [← mul_assoc, ← pow_succ', pow_succ, mul_assoc, mul_assoc, hcomm]
       rw [this, mul_inv_cancel_right]
-    rw [KFacts.mul_mulAutConj_mul_inv] at e
+    rw [Fischer.mul_conj_mul_inv] at e
     exact eq_of_conj_eq hZ e
   have hgC : g ∈ barCentralizer (Subgroup.zpowers d) Y :=
     (KFacts.mem_barCentralizer_zpowers_iff hdN g).mpr hgfix
@@ -251,18 +229,18 @@ theorem false_of_outer {Y : Subgroup G} {d x : G}
   induction v using QuotientGroup.induction_on with
   | H v =>
   obtain ⟨v, hvU⟩ := v
-  have hvM : v ∈ Y ⊓ Subgroup.centralizer ({d} : Set G) := inSubgroup_perfectResidual_le' _ hvU
+  have hvM : v ∈ Y ⊓ Subgroup.centralizer ({d} : Set G) := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _ hvU
   have hvY : v ∈ Y := hvM.1
-  have hxvU : x * v * x⁻¹ ∈ U := conj_mem_of_mem_normalizer hxNU hvU
+  have hxvU : x * v * x⁻¹ ∈ U := conj_mem_of_mem_normalizer' hxNU hvU
   have hugvU : ug * v * ug⁻¹ ∈ U := mul_mem (mul_mem hugU' hvU) (inv_mem hugU')
-  have hY1 : q ⟨x * v * x⁻¹, conj_mem_of_mem_normalizer hxN hvY⟩ =
+  have hY1 : q ⟨x * v * x⁻¹, conj_mem_of_mem_normalizer' hxN hvY⟩ =
       q ⟨ug * v * ug⁻¹, mul_mem (mul_mem ug.2 hvY) (inv_mem ug.2)⟩ := by
     rw [← barAut_mk hxN hvY, hξC _ (barAut_mk_of_commute hdN hvY hvM.2), ← hugq]
     rfl
   have hθY : (ug * v * ug⁻¹)⁻¹ * (x * v * x⁻¹) ∈ inSubgroup (aschbacherSolvableCore 3) Y :=
     ⟨_, QuotientGroup.eq.mp hY1.symm, rfl⟩
   have hθU : (ug * v * ug⁻¹)⁻¹ * (x * v * x⁻¹) ∈ inSubgroup (aschbacherSolvableCore 3) U :=
-    theta_inf_le_theta' ((inSubgroup_perfectResidual_le' _).trans inf_le_left)
+    Sec21.Item2130Res4Proof.inf_theta_le_theta ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left)
       (Subgroup.mem_inf.mpr ⟨hθY, U.mul_mem (U.inv_mem hugvU) hxvU⟩)
   obtain ⟨θ', hθ', hθ'v⟩ := hθU
   change QuotientGroup.mk' (aschbacherSolvableCore 3 U) ⟨ug, hugU'⟩ *
@@ -286,14 +264,14 @@ theorem not_isQuasisimple_of_residual_eq_bot {Y : Subgroup G} {d : G}
   intro hq
   have himg : imageModTheta Y U = ⊥ := by
     rw [hU, KFacts.imageModTheta_perfectResidual_centralizer_eq hdN ⟨1, by rwa [pow_one]⟩, hbot]
-  have hUY : U ≤ Y := (inSubgroup_perfectResidual_le' _).trans inf_le_left
+  have hUY : U ≤ Y := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hUθ : U ≤ inSubgroup (aschbacherSolvableCore 3) Y := by
     intro u hu
     have h : QuotientGroup.mk' (aschbacherSolvableCore 3 Y) ⟨u, hUY hu⟩ ∈ imageModTheta Y U :=
       ⟨⟨u, hUY hu⟩, Subgroup.mem_subgroupOf.mpr hu, rfl⟩
     rw [himg, Subgroup.mem_bot] at h
     exact ⟨_, (QuotientGroup.eq_one_iff _).mp h, rfl⟩
-  obtain ⟨hθs, -⟩ := Sec6.theta_solvable_and_not_dvd Y
+  obtain ⟨hθs, -⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime Y
   have hUs : Group.IsSolvable U := by
     have : Group.IsSolvable (inSubgroup (aschbacherSolvableCore 3) Y) := hθs
     exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hUθ)

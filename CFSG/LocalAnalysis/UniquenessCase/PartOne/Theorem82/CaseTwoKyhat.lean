@@ -57,8 +57,8 @@ theorem Yhat_le_normalizer_Kyhat : t.Yhat ≤ Subgroup.normalizer (t.Kyhat : Set
     intro m hm
     exact mem_normalizer_Ky_of_mem_M_of_mem_Xz t (Subgroup.mem_inf.mp hm).1
       (Subgroup.mem_inf.mp hm).2
-  have h := CFSG.GroupTheory.map_subgroupOf_le_normalizer
-    (M := t.Xz) (B := c.S.M ⊓ t.Xz) (X := t.Ky)
+  have h := Quasithin.J4L4.map_le_normalizer_map
+    (H := t.Xz) (P := c.S.M ⊓ t.Xz) (B := t.Ky)
     (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥t.Xz)) hnorm
   rw [Subgroup.inf_subgroupOf_right] at h
   simpa [Yhat, Kyhat] using h
@@ -76,8 +76,8 @@ theorem Yhat_le_normalizer_O2Kyhat :
     have hmKy := mem_normalizer_Ky_of_mem_M_of_mem_Xz t hmM hmX
     have hmN := hMN hmM
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hmKy, hmN⟩
-  have h := CFSG.GroupTheory.map_subgroupOf_le_normalizer
-    (M := t.Xz) (B := c.S.M ⊓ t.Xz) (X := t.Ky ⊓ t.d.N)
+  have h := Quasithin.J4L4.map_le_normalizer_map
+    (H := t.Xz) (P := c.S.M ⊓ t.Xz) (B := t.Ky ⊓ t.d.N)
     (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥t.Xz)) hnorm
   rw [Subgroup.inf_subgroupOf_right] at h
   simpa [Yhat, O2Kyhat] using h

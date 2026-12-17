@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A6S13821zz18
 public import CFSG.Quasithin.Background.HSL3PairM
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -180,26 +181,7 @@ theorem toAdd_pairHom_comm {g : GL (Fin 3) K} (hg2 : g * g = 1) {c φ : Fin 3 �
   rw [h1, h2, hgφ, hdual, one_add_vecMulVec_mulVec, one_add_vecMulVec_mulVec,
     add_sub_cancel_left, add_sub_cancel_left]
 
-theorem eq_one_or_eq_of_mem_zpowers {V : Type} [Group V] {a y : V} (ha : a ^ 2 = 1)
-    (hy : y ∈ Subgroup.zpowers a) : y = 1 ∨ y = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have e : a ^ k = a ^ (k % 2) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod k 2]
-    rw [_root_.zpow_add, _root_.zpow_mul, _root_.zpow_two, ← sq, ha, _root_.one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [e, h, zpow_zero]
-  · right
-    rw [e, h, zpow_one]
-
 variable [Finite K] [CharP K 2]
-
-omit [Finite K] in
-theorem sq_eq_one_pairMod (x : PairMod K) : x ^ 2 = 1 := by
-  have h : ∀ y : StdMod (Fin 3) K, y ^ 2 = 1 := fun y => by
-    apply Multiplicative.toAdd.injective
-    rw [toAdd_pow, toAdd_one, two_nsmul, CharTwo.add_self_eq_zero]
-  exact Prod.ext (h x.1) (h x.2)
 
 theorem sl34Quad_model (hK : Nat.card K = 4) {A : Subgroup (MulAut (PairMod K))}
     (hAN : A ≤ pairNorm K) (hA : IsElemAbelian2 A) {D : Subgroup (PairMod K)}
@@ -213,12 +195,12 @@ theorem sl34Quad_model (hK : Nat.card K = 4) {A : Subgroup (MulAut (PairMod K))}
   have hDW := D.card_mul_index
   rw [hW] at hDW
   have hA16 : Nat.card A ≤ 16 :=
-    (card_le_two_pow_pRank le_rfl (isElemAbelian2_iff.mp ⟨hAc, hA2⟩)).trans
+    (LocalAnalysis.EvenBN.TrialityD4.card_le_two_pow_pRank le_rfl (isElemAbelian2_iff.mp ⟨hAc, hA2⟩)).trans
       ((Nat.pow_le_pow_right (by norm_num) (pRank_le le_rfl hK' hAN)).trans (by norm_num))
   have hfix : ∀ a ∈ A, 4096 ≤ 2 * Nat.card (fixV (Subgroup.zpowers a)) * D.index := by
     intro a ha
     rw [← hW]
-    exact card_le_two_mul_card_fixV_mul_index sq_eq_one_pairMod a a₁ fun d hd => hDA d hd a ha
+    exact card_le_two_mul_card_fixV_mul_index SL3One.pairMod_sq_eq_one a a₁ fun d hd => hDA d hd a ha
   by_contra hA1
   have hASL : ∀ a ∈ A, a ∈ pairSL K := by
     intro a ha
@@ -262,8 +244,8 @@ theorem sl34Quad_model (hK : Nat.card K = 4) {A : Subgroup (MulAut (PairMod K))}
         have hinj : Function.Injective
             (fun x : ↥(fixV (Subgroup.zpowers a)) => ((x : PairMod K)).2) := by
           intro x y hxy
-          have hx := H.mem_fixV_zpowers_iff.mp x.2
-          have hy := H.mem_fixV_zpowers_iff.mp y.2
+          have hx := mem_fixV_zpowers_iff_apply.mp x.2
+          have hy := mem_fixV_zpowers_iff_apply.mp y.2
           set z : PairMod K := (x : PairMod K) * (y : PairMod K)⁻¹ with hzdef
           have hz : a z = z := by rw [hzdef, map_mul, map_inv, hx, hy]
           have hz1 : z ∈ V₁ K := by
@@ -312,7 +294,7 @@ theorem sl34Quad_model (hK : Nat.card K = 4) {A : Subgroup (MulAut (PairMod K))}
     exact hAc _ hg _ hh)
   have hE4 : Nat.card K < Nat.card E := by rw [hEcard, hK]; omega
   have hι : 4 < Nat.card E := by rw [hEcard]; omega
-  have ha₁ := sq_eq_one_pairMod a₁
+  have ha₁ := SL3One.pairMod_sq_eq_one a₁
   have hfin : ∀ (τ : D → (Fin 3 → K) × (Fin 3 → K)), Function.Injective τ →
       Nat.card D * Nat.card E < Nat.card K ^ 6 → False := by
     intro τ _ hlt
@@ -341,7 +323,7 @@ theorem sl34Quad_model (hK : Nat.card K = 4) {A : Subgroup (MulAut (PairMod K))}
     refine hfin τ hτ (card_mul_card_lt hK hc hφi (fun g => by rw [dotProduct_comm]; exact hφc g)
       hι hτ (Multiplicative.toAdd a₁.1, Multiplicative.toAdd a₁.2) fun d g => ?_)
     have hcomm := toAdd_pairHom_comm (hEsq g g.2) (hφ g) (d : PairMod K)
-    rcases eq_one_or_eq_of_mem_zpowers ha₁ (hDA d d.2 (pairHom g) g.2) with h | h
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_sq ha₁ (hDA d d.2 (pairHom g) g.2) with h | h
     · left
       rw [← hcomm, h]
       rfl
@@ -374,7 +356,7 @@ theorem sl34Quad_model (hK : Nat.card K = 4) {A : Subgroup (MulAut (PairMod K))}
       have h2 := congrArg Prod.snd hcomm
       simp only at h1 h2
       rw [h1, h2]
-    rcases eq_one_or_eq_of_mem_zpowers ha₁ (hDA d d.2 (pairHom g) g.2) with h | h
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_sq ha₁ (hDA d d.2 (pairHom g) g.2) with h | h
     · left
       rw [hswap, h]
       rfl

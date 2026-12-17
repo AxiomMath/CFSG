@@ -14,10 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-private theorem conjAct_coe' (V : Subgroup G) (g : Subgroup.normalizer (V : Set G)) (x : V) :
-    ((conjAct V g x : V) : G) = g * x * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply V g x
-
 theorem commutator_eq_map_commV {U A : Subgroup G} (hU : IsElemAbelian 2 U)
     (hA : A ≤ Subgroup.normalizer (U : Set G)) :
     ⁅U, A⁆ = (@commV ↥U (commGroupOfElemAbelian hU) (autOn A U)).map U.subtype := by
@@ -28,24 +24,24 @@ theorem commutator_eq_map_commV {U A : Subgroup G} (hU : IsElemAbelian 2 U)
     have haN := hA ha
     have hu' : a * u⁻¹ * a⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp haN u⁻¹).mp (U.inv_mem hu)
     let g : Subgroup.normalizer (U : Set G) := ⟨a, haN⟩
-    have hx : conjAct U g ∈ autOn A U := mem_autOn_iff_exists.mpr ⟨a, haN, ha, rfl⟩
+    have hx : conjAct U g ∈ autOn A U := FLc.mem_autOn_iff.mpr ⟨a, haN, ha, rfl⟩
     refine ⟨conjAct U g ⟨u⁻¹, U.inv_mem hu⟩ * (⟨u⁻¹, U.inv_mem hu⟩ : ↥U)⁻¹, ?_, ?_⟩
     · exact Subgroup.subset_closure ⟨conjAct U g, hx, ⟨u⁻¹, U.inv_mem hu⟩, rfl⟩
     · have hcomm : (a * u⁻¹ * a⁻¹) * u = u * (a * u⁻¹ * a⁻¹) := (setLike_mul_comm hu' hu : _)
       have h1 : (((conjAct U g ⟨u⁻¹, U.inv_mem hu⟩ * (⟨u⁻¹, U.inv_mem hu⟩ : ↥U)⁻¹ : ↥U)) : G) =
           a * u⁻¹ * a⁻¹ * u := by
         simp only [Subgroup.coe_mul, Subgroup.coe_inv, inv_inv]
-        rw [conjAct_coe']
+        rw [H13.M22F.conjAct_apply_m22f]
       show (((conjAct U g ⟨u⁻¹, U.inv_mem hu⟩ * (⟨u⁻¹, U.inv_mem hu⟩ : ↥U)⁻¹ : ↥U)) : G) = _
       rw [h1, hcomm]
       simp only [commutatorElement_def]
       group
   · rw [Subgroup.map_le_iff_le_comap, commV, Subgroup.closure_le]
     rintro _ ⟨x, hx, v, rfl⟩
-    obtain ⟨a, haN, haA, rfl⟩ := mem_autOn_iff_exists.mp hx
+    obtain ⟨a, haN, haA, rfl⟩ := FLc.mem_autOn_iff.mp hx
     have h1 : (((conjAct U ⟨a, haN⟩ v * v⁻¹ : ↥U)) : G) = ⁅(a : G), (v : G)⁆ := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      rw [conjAct_coe']
+      rw [H13.M22F.conjAct_apply_m22f]
       simp only [commutatorElement_def]
     show (((conjAct U ⟨a, haN⟩ v * v⁻¹ : ↥U)) : G) ∈ ⁅U, A⁆
     rw [h1, Subgroup.commutator_comm U A]
@@ -63,16 +59,16 @@ theorem map_fixV_autOn {U A : Subgroup G} (hU : IsElemAbelian 2 U)
   · rintro ⟨u, hu, rfl⟩
     refine ⟨u.2, fun a ha => ?_⟩
     have haN := hA ha
-    have hx : conjAct U ⟨a, haN⟩ ∈ autOn A U := mem_autOn_iff_exists.mpr ⟨a, haN, ha, rfl⟩
+    have hx : conjAct U ⟨a, haN⟩ ∈ autOn A U := FLc.mem_autOn_iff.mpr ⟨a, haN, ha, rfl⟩
     have h1 := congrArg (fun z : ↥U => (z : G)) (hu _ hx)
-    simp only [conjAct_coe'] at h1
+    simp only [H13.M22F.conjAct_apply_m22f] at h1
     calc a * (u : G) = a * u * a⁻¹ * a := by group
       _ = u * a := by rw [h1]
   · rintro ⟨hvU, hv⟩
     refine ⟨⟨v, hvU⟩, fun x hx => ?_, rfl⟩
-    obtain ⟨a, haN, haA, rfl⟩ := mem_autOn_iff_exists.mp hx
+    obtain ⟨a, haN, haA, rfl⟩ := FLc.mem_autOn_iff.mp hx
     apply Subtype.ext
-    rw [conjAct_coe']
+    rw [H13.M22F.conjAct_apply_m22f]
     have := hv a haA
     calc a * v * (a : G)⁻¹ = v * a * (a : G)⁻¹ := by rw [this]
       _ = v := by group
@@ -103,7 +99,7 @@ theorem star_lemma [Finite G] {M V B Mc : Subgroup G} (hV : IsElemAbelian 2 V)
     hy1 (eq_one_of_centralizes_commV hV2 hy3 hcomm₀ hfix h)
   push Not at hnot
   obtain ⟨w, hwW, hyw⟩ := hnot
-  obtain ⟨g₀, hg₀N, hg₀M, hg₀y⟩ := mem_autOn_iff_exists.mp hy
+  obtain ⟨g₀, hg₀N, hg₀M, hg₀y⟩ := FLc.mem_autOn_iff.mp hy
   let φ : ↥M →* MulAut ↥V := (conjAct V).comp (Subgroup.inclusion hMV)
   have hφ : φ ⟨g₀, hg₀M⟩ = y := hg₀y
   obtain ⟨g, a, hga, hgφ⟩ := exists_three_power_lift φ ⟨g₀, hg₀M⟩ (isOfFinOrder_of_finite _)
@@ -121,7 +117,7 @@ theorem star_lemma [Finite G] {M V B Mc : Subgroup G} (hV : IsElemAbelian 2 V)
     constructor
     · rintro ⟨w', hw', rfl⟩
       refine ⟨y w', apply_mem_commV_zpowers hcomm₀ hw', ?_⟩
-      have h2 := conjAct_coe' V ⟨(g : G), hgN⟩ w'
+      have h2 := H13.M22F.conjAct_apply_m22f V ⟨(g : G), hgN⟩ w'
       rw [hgy] at h2
       exact h2
     · rintro ⟨w', hw', hw'h⟩
@@ -129,7 +125,7 @@ theorem star_lemma [Finite G] {M V B Mc : Subgroup G} (hV : IsElemAbelian 2 V)
       have h1 : conjAct V ⟨(g : G)⁻¹, hginv⟩ = y⁻¹ := by
         rw [← hgy, ← map_inv]
         rfl
-      have h2 := conjAct_coe' V ⟨(g : G)⁻¹, hginv⟩ w'
+      have h2 := H13.M22F.conjAct_apply_m22f V ⟨(g : G)⁻¹, hginv⟩ w'
       rw [h1] at h2
       show ((y⁻¹ w' : ↥V) : G) = h
       rw [h2]
@@ -145,7 +141,7 @@ theorem star_lemma [Finite G] {M V B Mc : Subgroup G} (hV : IsElemAbelian 2 V)
   have hcomm₃ : (g : G) * (w' : G) = (w' : G) * (g : G) := hcomm₂
   have hyw' : y w' = w' := by
     apply Subtype.ext
-    rw [← hgy, conjAct_coe']
+    rw [← hgy, H13.M22F.conjAct_apply_m22f]
     calc (g : G) * w' * (g : G)⁻¹ = (w' * g) * (g : G)⁻¹ := by rw [hcomm₃]
       _ = w' := by group
   have hw'1 : w' ≠ 1 := fun h => hw₀1 (by rw [h]; rfl)

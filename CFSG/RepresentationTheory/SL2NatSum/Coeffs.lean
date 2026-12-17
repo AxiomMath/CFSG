@@ -2,6 +2,7 @@ module
 
 public import CFSG.RepresentationTheory.SL2NatSum.Interpolation
 public import CFSG.RepresentationTheory.SL2NatSum.ChooseTwo
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -193,7 +194,7 @@ theorem coeff_mul {n : ℕ} (hq : Fintype.card K = 2 ^ n) {P : K → R} {W : ℕ
   · have hodd : Odd ((i + k).choose i) := (odd_choose_add_iff i k).mpr hik
     have hcoef : ((i + k).choose i : K) = 1 := by
       rw [CharTwo.natCast_eq_ite, ite_eq_right (Nat.not_even_iff_odd.mpr hodd)]
-    have hsum : i + k = i ||| k := add_eq_or_of_and_eq_zero hik
+    have hsum : i + k = i ||| k := add_eq_or hik
     have hilt : i + k < Fintype.card K := by
       have hi2 : i < 2 ^ n := by rwa [hq] at hi
       have hk2 : k < 2 ^ n := by rwa [hq] at hk
@@ -324,7 +325,7 @@ theorem coeff_mul_eq_zero {n : ℕ} (hq : Fintype.card K = 2 ^ n) (W : ℕ → R
   have hi0' : 0 < i := Nat.pos_of_ne_zero hi0
   have hk0' : 0 < k := Nat.pos_of_ne_zero hk0
   by_cases hik : i &&& k = 0
-  · have hsum : i + k = i ||| k := add_eq_or_of_and_eq_zero hik
+  · have hsum : i + k = i ||| k := add_eq_or hik
     have hi2 : i < 2 ^ n := by rwa [hq] at hi
     have hk2 : k < 2 ^ n := by rwa [hq] at hk
     have hik_lt : i + k < Fintype.card K := by

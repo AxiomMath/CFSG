@@ -72,7 +72,7 @@ theorem traceZero_pComponent_quasisimple (hodd : Odd (Nat.card K))
   have hJ := CatalogueBAlternating.pComponent_map_equiv p e.symm L hL
   have hquasi := traceZero_product_pComponent_quasisimple hodd p J hJ
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv
+    (Open.IsQuasisimple.of_mulEquiv
       (L.equivMapOfInjective e.symm.toMonoidHom e.symm.injective)
       (CatalogueBAlternating.quasisimple_iff_native.mp hquasi))
 
@@ -103,7 +103,7 @@ theorem orthogonal_three_pComponent_quasisimple (hodd : Odd (Nat.card K))
   have hmap := CatalogueBAlternating.pComponent_map_equiv p e L hL
   have hquasi := traceZero_pComponent_quasisimple hodd p (L.map e.toMonoidHom) hmap
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv (L.equivMapOfInjective e.toMonoidHom e.injective)
+    (Open.IsQuasisimple.of_mulEquiv (L.equivMapOfInjective e.toMonoidHom e.injective)
       (CatalogueBAlternating.quasisimple_iff_native.mp hquasi))
 
 theorem orthogonal_three_solvable (hcard : Nat.card K = 3)

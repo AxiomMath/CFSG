@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Holt.H78.Sec4LineTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -131,7 +132,7 @@ theorem smul_eq_of_mem_normalizer (hS : Sec4Setting G Ω) (hΛ : IsCoordLine G �
       refine iSup_le fun hL => ?_
       rw [map_conj_lineKer, hv]
       exact le_iSup₂_of_le (v • L) (by simpa [hv] using smul_mem_linesThrough hL v) le_rfl
-    exact mem_normalizer_of_conj (fun z hz => hmap u hux ⟨z, hz, rfl⟩)
+    exact keyRR_mem_normalizer_of (fun z hz => hmap u hux ⟨z, hz, rfl⟩)
       (fun z hz => hmap u⁻¹ (by rw [inv_smul_eq_iff, hux]) ⟨z, hz, rfl⟩)
   by_contra hgx
   have hlt : stabilizer G x < Subgroup.normalizer (H : Set G) :=
@@ -272,7 +273,7 @@ theorem map_conj_lineKer_of_swap (hS : Sec4Setting G Ω) (hΛ : IsCoordLine G Λ
     have hle := map_conj_iSup_lineKer_le hmap
     have hdinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right hdd
     have hdx : d • x = x := smul_eq_of_mem_normalizer hS hΛ hL₁
-      (mem_normalizer_of_conj (fun z hz => hle ⟨z, hz, rfl⟩)
+      (keyRR_mem_normalizer_of (fun z hz => hle ⟨z, hz, rfl⟩)
         (fun z hz => by rw [hdinv]; exact hle ⟨z, hz, rfl⟩))
     have hdL₂ : d • L₂ = L₂ := (hΛ.jClosed_of_mem hL₂) x hL₂.2 d ⟨hd, hdx⟩
     have hδL₂ : δ ∈ L₂ := by
@@ -398,7 +399,7 @@ theorem eq_univ (hS : Sec4Setting G Ω) (hΛ : IsCoordLine G Λ) {α : Ω} (hα 
     have htL : t • L = L := (hΛ.jClosed_of_mem hL) y hL.2 t hy
     have ht'L : t⁻¹ • L = L := by rw [inv_smul_eq_iff, htL]
     rw [← hLΛ]
-    exact mem_normalizer_of_conj (fun z hz => by
+    exact keyRR_mem_normalizer_of (fun z hz => by
         have h := conj_mem_lineGroup hz t
         rwa [htL] at h)
       (fun z hz => by

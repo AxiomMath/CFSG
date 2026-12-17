@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk95Ord
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSourceChange
 public import CFSG.RankThree.SubgroupLists.SL2Perfect
 public import CFSG.GH74.GLS.Stage2.Final.ModelTransport
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,28 +34,6 @@ theorem exists_sl2_equiv_of_hasSL2Model {K : Type} [Group K] {q : ℕ}
   obtain ⟨F, _, _, hFq, ⟨e⟩⟩ := hK
   exact ⟨F, inferInstance, inferInstance, hFq,
     ⟨(specialLinearGroupEquivStatedSL 2 F).trans e.symm⟩⟩
-
-theorem card_of_hasSL2Model {K : Type} [Group K] {q : ℕ}
-    (hK : HasSL2Model K (fun r => r = q)) : Nat.card K = q * (q ^ 2 - 1) := by
-  obtain ⟨F, _, _, hFq, ⟨e⟩⟩ := exists_sl2_equiv_of_hasSL2Model hK
-  rw [← Nat.card_congr e.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two F, hFq]
-
-theorem commute_map_of_ne_pComponent {X : Type*} [Group X] [Finite X] {K L : Subgroup X}
-    (hK : IsPComponent 2 K) (hL : IsPComponent 2 L) (hne : K ≠ L) {k l : X} (hk : k ∈ K)
-    (hl : l ∈ L) :
-    QuotientGroup.mk' (pPrimeCore 2 X) k * QuotientGroup.mk' (pPrimeCore 2 X) l =
-      QuotientGroup.mk' (pPrimeCore 2 X) l * QuotientGroup.mk' (pPrimeCore 2 X) k := by
-  obtain ⟨-, -, hc, -⟩ :=
-    (CatalogueBPrimeJoin.distinct_p_components_core_commutation 2 Nat.prime_two K L hK hL).2 hne
-  obtain ⟨-, -, hs, -, -⟩ := id hK
-  have hcO : ⁅K, L⁆ ≤ pPrimeCore 2 X := by
-    refine hc.trans (inf_le_left.trans ?_)
-    rw [UnbalancedCorr.map_pPrimeCore_eq_inf_of_isSubnormal hs]
-    exact inf_le_right
-  have hmem : ⁅k, l⁆ ∈ pPrimeCore 2 X := hcO (commutator_mem_commutator hk hl)
-  have h1 : QuotientGroup.mk' (pPrimeCore 2 X) ⁅k, l⁆ = 1 := (QuotientGroup.eq_one_iff _).mpr hmem
-  rw [map_commutatorElement] at h1
-  exact commutatorElement_eq_one_iff_mul_comm.mp h1
 
 theorem card_mul_le_of_commute {Q : Type*} [Group Q] [Finite Q] (A₁ A₂ : Subgroup Q)
     (hc : ∀ a ∈ A₁, ∀ b ∈ A₂, a * b = b * a) (hi : Nat.card ↥(A₁ ⊓ A₂) ≤ 2) :
@@ -115,31 +95,6 @@ theorem isPComponent_subgroupOf_map_iff' {A B : Type*} [Group A] [Group B] [Fini
   · rintro ⟨x, hxL, rfl⟩
     exact ⟨⟨x, hLX hxL⟩, hxL, rfl⟩
 
-theorem map_centralizer_singleton_equiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B) (x : A) :
-    (centralizer ({x} : Set A)).map e.toMonoidHom = centralizer ({e x} : Set B) := by
-  ext y
-  obtain ⟨y, rfl⟩ := e.surjective y
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  simp only [MulEquiv.symm_apply_apply]
-  constructor
-  · intro h
-    exact h.map e.toMonoidHom
-  · intro h
-    exact Commute.of_map e.injective h
-
-theorem isCentralInvolution_of_equiv {G H : Type} [Group G] [Group H] [Finite G] [Finite H]
-    (e : G ≃* H) {x : G} (hx : IsCentralInvolution x) : IsCentralInvolution (e x) := by
-  obtain ⟨h2, S, hxS, hxc⟩ := hx
-  refine ⟨by rw [MulEquiv.orderOf_eq]; exact h2,
-    CFSG.GH74.GLS.Stage2.Final.ModelBlock.sylowMap e S, ?_, ?_⟩
-  · rw [CFSG.GH74.GLS.Stage2.Final.ModelBlock.coe_sylowMap]
-    exact ⟨x, hxS, rfl⟩
-  · intro s hs
-    rw [CFSG.GH74.GLS.Stage2.Final.ModelBlock.coe_sylowMap] at hs
-    obtain ⟨s', hs', rfl⟩ := hs
-    show e s' * e x = e x * e s'
-    rw [← map_mul, ← map_mul, hxc s' hs']
-
 namespace Ivk93Cfg
 
 variable {J : Type} [Group J] [Finite J] {x : J} {q : ℕ} {L₁ L₂ : Subgroup J}
@@ -170,13 +125,13 @@ theorem perfect₂ (h : Ivk93Cfg x q L₁ L₂) : Group.IsPerfect ↥L₂ := h.s
 
 theorem card₁ (h : Ivk93Cfg x q L₁ L₂) :
     Nat.card ↥L₁ = q * (q ^ 2 - 1) * Nat.card ↥(pPrimeCore 2 ↥L₁) := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥L₁), card_of_hasSL2Model h.sl₁]
+  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥L₁), Ivk93Adapt.card_eq_of_hasSL2Model h.sl₁]
 
 theorem card₂ (h : Ivk93Cfg x q L₁ L₂) :
     Nat.card ↥L₂ = q * (q ^ 2 - 1) * Nat.card ↥(pPrimeCore 2 ↥L₂) := h.symm.card₁
 
 theorem sl2_card_ge (h : Ivk93Cfg x q L₁ L₂) : 120 ≤ q * (q ^ 2 - 1) := by
-  have := sl2_card_mono h.five
+  have := mul_sq_sub_one_mono h.five
   norm_num at this
   omega
 
@@ -278,7 +233,7 @@ theorem commute_bar (h : Ivk93Cfg x q L₁ L₂) :
       ∀ b ∈ (L₂.subgroupOf (centralizer ({x} : Set J))).map
         (QuotientGroup.mk' (pPrimeCore 2 ↥(centralizer ({x} : Set J)))), a * b = b * a := by
   rintro _ ⟨k, hk, rfl⟩ _ ⟨l, hl, rfl⟩
-  refine commute_map_of_ne_pComponent h.comp₁.2 h.comp₂.2 ?_ hk hl
+  refine Sp4Rec.commute_map_of_ne h.comp₁.2 h.comp₂.2 ?_ hk hl
   intro heq
   apply h.ne
   have := Subgroup.subgroupOf_inj.mp heq
@@ -289,7 +244,7 @@ theorem card_bar₁ (h : Ivk93Cfg x q L₁ L₂) :
       (QuotientGroup.mk' (pPrimeCore 2 ↥(centralizer ({x} : Set J))))) = q * (q ^ 2 - 1) := by
   obtain ⟨e, -⟩ := UnbalancedCorr.exists_restriction_quotient_equiv_of_subnormal h.le₁
     h.comp₁.2.choose_spec.2.1
-  rw [← Nat.card_congr e.toEquiv, card_of_hasSL2Model h.sl₁]
+  rw [← Nat.card_congr e.toEquiv, Ivk93Adapt.card_eq_of_hasSL2Model h.sl₁]
 
 theorem pair_card (h : Ivk93Cfg x q L₁ L₂) :
     (q * (q ^ 2 - 1)) ^ 2 ≤ 2 * Nat.card ↥(centralizer ({x} : Set J)) := by
@@ -334,7 +289,7 @@ theorem false_of_pair_card (h : Ivk93Cfg x q L₁ L₂)
 
 theorem of_equiv {J' : Type} [Group J'] [Finite J'] (Φ : J ≃* J') (h : Ivk93Cfg x q L₁ L₂) :
     Ivk93Cfg (Φ x) q (L₁.map Φ.toMonoidHom) (L₂.map Φ.toMonoidHom) := by
-  have hc := map_centralizer_singleton_equiv' Φ x
+  have hc := map_centralizer_singleton_eq Φ x
   have hsl : ∀ {L : Subgroup J}, HasSL2Model (↥L ⧸ pPrimeCore 2 ↥L) (fun r => r = q) →
       HasSL2Model (↥(L.map Φ.toMonoidHom) ⧸ pPrimeCore 2 ↥(L.map Φ.toMonoidHom))
         (fun r => r = q) := by

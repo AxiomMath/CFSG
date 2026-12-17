@@ -6,6 +6,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327v
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1328Blk2
 public import CFSG.GH74.QTGen4.A5.Res1328Gen4
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L1332
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -59,7 +60,7 @@ theorem stmt13_2_7_of_caseS2A_c126_F4
     (h512 : Stmt5_1_2_F4) (h137 : EmptyFaithfulMultiple.Input137)
     (h126 : TheoremC126) (hA : CaseS2A_1327_F4) : Stmt13_2_7_F4 :=
   stmt13_2_7_of_caseS2A_ofNoN_F4 h331 h311 h432 h523 h1222 h5172 hE22
-    (res1328a_of_F4 (stmt13_3_2_two_of_F4 h1332) (stmt13_3_2_three_fsu_of_F4 h1332)
+    (res1328a_of_F4 (stmt13_3_2_two_of_F4 h1332) (U3.three_fsu_of_1332_F4 h1332)
       (stmt13_3_2_three_A5_of_F4 h1332) h331 h512 h5172 h126)
     hF618 hBig hL2 h1332 h512 h137 hA
 

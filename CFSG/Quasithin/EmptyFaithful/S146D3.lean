@@ -11,7 +11,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -24,7 +23,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -33,7 +31,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -52,8 +49,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146ThreeB
 public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -188,11 +185,11 @@ theorem le_normalizer_iSup_commutator {H U : Subgroup G} (hHU : H ≤ Subgroup.n
     refine iSup_le fun K => ?_
     rw [conjSub_iSup]
     refine iSup_le fun hK => ?_
-    have hU : conjSub g U = U := A38.map_conj_eq_iff.mpr (hHU hg)
+    have hU : conjSub g U = U := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hHU hg)
     rw [← conjSub_commutator, hU]
     exact le_iSup₂ (f := fun K (_ : K ∈ cComp H) => ⁅U, K⁆) (conjSub g K) (map_conj_mem_cComp hK hg)
   intro g hg
-  apply A38.map_conj_eq_iff.mp
+  apply LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp
   apply le_antisymm (key g hg)
   have h2 := key g⁻¹ (H.inv_mem hg)
   have h3 := conjSub_mono g h2
@@ -243,7 +240,7 @@ theorem conc14623_three_cover (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39Fo
   have hNH : Nz = mcOf T := S.normalizer_Z
   have hUN : uOfL22 T M ≤ Nz := S.conjClosure_le_normalizer_Z hHTM
   have hHU : mcOf T ≤ Subgroup.normalizer (uOfL22 T M : Set G) := le_normalizer_conjClosure _ _
-  have hZT : Zz ≤ T := (quasithinOmegaOneCenter_le_center T).trans inf_le_left
+  have hZT : Zz ≤ T := (SzF53B2.B2Base.zb_le_S T).trans inf_le_left
   have hUel : IsElemAbelian 2 (uOfL22 T M) := S.lemma_14_5_15_two hHTM
   have hTM : T ≤ M := S.hyp.m_max.1.2
   have hVN : M = Subgroup.normalizer (VZ T M : Set G) := S.hyp1281.normalizer_VZ.symm
@@ -258,7 +255,7 @@ theorem conc14623_three_cover (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39Fo
   have hv₀U : v₀ ∈ uOfL22 T M := hVU hv₀V
   have hv₀N : v₀ ∈ Nz := hUN hv₀U
   have hTZ : ∀ t ∈ T, ∀ z ∈ Zz, t * z * t⁻¹ = z := fun t ht z hz => by
-    have := Subgroup.mem_centralizer_iff.mp (le_centralizer_quasithinOmegaOneCenter T ht) z hz
+    have := Subgroup.mem_centralizer_iff.mp (H13.A5.T_le_centralizer_omegaOneCenter T ht) z hz
     calc t * z * t⁻¹ = (t * z) * t⁻¹ := rfl
       _ = (z * t) * t⁻¹ := by rw [← this]
       _ = z := by group
@@ -312,7 +309,7 @@ theorem conc14623_three_cover (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39Fo
     refine iSup₂_le fun K hK => ?_
     intro y hy
     have hyU : y ∈ uOfL22 T M :=
-      S145.commutator_le_of_le_normalizer ((le_of_mem_cComp hK).trans hHU) hy
+      commutator_le_left_of_le_normalizer ((le_of_mem_cComp hK).trans hHU) hy
     refine Subgroup.mem_map.mpr ⟨⟨y, hUN hyU⟩, ?_, rfl⟩
     exact le_iSup₂ (f := fun K' (_ : K' ∈ cComp (mcOf T)) => tildeOf Zz ⁅uOfL22 T M, K'⁆) K hK
       (secMk_mem_secImg (x := ⟨y, hUN hyU⟩) hy)
@@ -395,7 +392,7 @@ theorem conc14623_three_cover (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39Fo
           (Subgroup.mem_sup_left hc')) (Subgroup.mem_sup_right hcC)
     exact (secImg_le_iff.mpr fun x hx => secMk_mem_of_le_map _ hUle x hx)
   · refine sup_le (iSup₂_le fun K hK => secImg_mono ?_) (secImg_mono (centralizerMod_le_left _ _ _))
-    exact S145.commutator_le_of_le_normalizer ((le_of_mem_cComp hK).trans hHU)
+    exact commutator_le_left_of_le_normalizer ((le_of_mem_cComp hK).trans hHU)
 
 end Cover
 

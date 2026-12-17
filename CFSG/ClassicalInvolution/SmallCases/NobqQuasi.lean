@@ -3,6 +3,7 @@ module
 public import CFSG.Open.Defs
 public import CFSG.ClassicalInvolution.SmallCases.NobqCriteria
 public import CFSG.Sporadic.Schreier.MathieuOddCoreClasses
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -11,18 +12,6 @@ namespace CFSG.ClassicalInvolution.Nobq
 open CFSG.Sporadic.Schreier (centralizerIn mem_centralizerIn)
 
 variable {M : Type*} [Group M]
-
-theorem eq_one_or_eq_of_natCard_eq_two {Z : Type*} [Group Z] (hZ : Nat.card Z = 2) {a : Z}
-    (ha : a ≠ 1) (z : Z) : z = 1 ∨ z = a := by
-  by_contra hne
-  push Not at hne
-  have : Finite Z := Nat.finite_of_card_ne_zero (by rw [hZ]; norm_num)
-  have hinj : Function.Injective (![1, a, z] : Fin 3 → Z) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
-  have := Nat.card_le_card_of_injective _ hinj
-  rw [hZ, Nat.card_eq_fintype_card, Fintype.card_fin] at this
-  omega
 
 theorem not_uniqueInvNormal_of_ambient_quasisimple (H : Subgroup M) (r : M) (hr : r ∈ H)
     (K : Subgroup M) (hK : centralizerIn H r = K) (hq : CFSG.Open.IsQuasisimple ↥K)
@@ -81,7 +70,7 @@ theorem not_uniqueInvNormal_of_ambient_quasisimple (H : Subgroup M) (r : M) (hr 
       rw [hbot, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
       exact this
     have hsq : (⟨(s : M), hNK s hsN⟩ : K) ^ 2 = 1 := by
-      rcases eq_one_or_eq_of_natCard_eq_two hZ (a := ⟨⟨r, hrK⟩, hrc⟩) (fun h' => hr1' (by
+      rcases two_elems_of_card_two hZ (a := ⟨⟨r, hrK⟩, hrc⟩) (fun h' => hr1' (by
         simpa using congrArg Subtype.val h')) ⟨_, hsZ⟩ with h1 | h1
       · have := congrArg Subtype.val h1
         simp only [Subgroup.coe_one] at this
@@ -117,7 +106,7 @@ theorem not_uniqueInvNormal_of_ambient_quasisimple (H : Subgroup M) (r : M) (hr 
       rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hn'e
       have hz : n'⁻¹ * ⟨u, huK⟩ ∈ Subgroup.center ↥K := hn'e
       have htN' : (⟨r, hrK⟩ : K) ∈ N' := (hmemN' _).2 ⟨⟨r, hr⟩, h.mem, rfl⟩
-      rcases eq_one_or_eq_of_natCard_eq_two hZ (a := ⟨⟨r, hrK⟩, hrc⟩) (fun h' => hr1' (by
+      rcases two_elems_of_card_two hZ (a := ⟨⟨r, hrK⟩, hrc⟩) (fun h' => hr1' (by
         simpa using congrArg Subtype.val h')) ⟨_, hz⟩ with h1 | h1
       · have h2 : n'⁻¹ * ⟨u, huK⟩ = 1 := congrArg Subtype.val h1
         have : (⟨u, huK⟩ : K) = n' := by

@@ -30,8 +30,7 @@ theorem det_mul_self_eq_one_of_mem_commutingUnitary {p f n : ℕ} {K : Type} [Fi
   have hgy : Matrix.GeneralLinearGroup.toLin g = y := MulEquiv.apply_symm_apply _ _
   have hdet : LinearMap.det (y : (Fin n → K) →ₗ[K] (Fin n → K)) =
       (g : Matrix (Fin n) (Fin n) K).det := by
-    rw [← hgy, Matrix.GeneralLinearGroup.coe_toLin, ← Matrix.toLin'_apply',
-      LinearMap.det_toLin']
+    rw [← hgy, Matrix.GeneralLinearGroup.coe_toLin, Matrix.det_mulVecLin]
   have hU : g ∈ primeFormUnitary h (idGram K n) :=
     (toLin_mem_sesqUnitaryGroup_iff g).mp (hgy ▸ hy.1)
   rw [mem_primeFormUnitary] at hU
@@ -211,11 +210,11 @@ theorem lFiveSevenU47GraphInput_holds : LFiveSevenU47GraphInput := by
   obtain ⟨L, hL, hLm⟩ := hF.1
   let eF := MulEquiv.subgroupCongr (congrArg fixedSubgroup heq)
   have hL' := LocalCores.isComponent_map_mulEquiv eF hL
-  have hL'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+  have hL'm := lieModel_quotient_center_congr
     (L.equivMapOfInjective eF.toMonoidHom eF.injective) hLm
   obtain ⟨N, hN, ⟨eN⟩⟩ := RankOne.FiveList.exists_component_of_map_inf Z hZc ψ hinv φS hφS _ _ hmap
     hnormal hL'
-  have hNm : LieModel (N ⧸ center N) .PSL 3 2 1 := LieType.CurtisTits.lieModel_of_mulEquiv eN hL'm
+  have hNm : LieModel (N ⧸ center N) .PSL 3 2 1 := LieModel.of_mulEquiv eN hL'm
   obtain ⟨hμ1, ⟨b, hb⟩, ⟨t, ht⟩, hall⟩ := odd_unitary_conjugate_semilinear_involution_descent h
     hodd (by rw [Module.finrank_fin_fun]; omega) (idForm_isSymm h 4) (idForm_separatingLeft h 4)
     τ₀ hτ₀ hτ₀B c hμ
@@ -230,14 +229,14 @@ theorem lFiveSevenU47GraphInput_holds : LFiveSevenU47GraphInput := by
     have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
       have h1 := congrArg h.fixedField.subtype h0
       rw [map_ofNat, map_zero] at h1
-      exact two_ne_zero_of_odd h hp2 h1
+      exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2 h1
     have hQ : (CatalogueBOrthogonalDescent.originalQuadratic B').polarBilin.Nondegenerate := by
       rw [CatalogueBOrthogonalDescent.originalQuadratic_polarBilin B' hsym h2]
       exact hnd
     let Ψ := Φ.trans (MulEquiv.subgroupCongr
       (CatalogueBUnitaryB.isometryGroup_eq_orthogonalGroup B' hsym h2))
     have hN' := LocalCores.isComponent_map_mulEquiv Ψ hN
-    have hN'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+    have hN'm := lieModel_quotient_center_congr
       (N.equivMapOfInjective Ψ.toMonoidHom Ψ.injective) hNm
     by_cases hS : ∃ S : Submodule h.fixedField (conjFixed h ((b : K) • τ₀)),
         Module.finrank h.fixedField S = 2 ∧
@@ -292,7 +291,7 @@ theorem lFiveSevenU47GraphInput_holds : LFiveSevenU47GraphInput := by
     obtain ⟨eS⟩ := OutcomeLocal.nonempty_altIsometry_mulEquiv_statedSp B' halt hnd hdm
     let Ψ := Φ.trans eS
     have hN' := LocalCores.isComponent_map_mulEquiv Ψ hN
-    have hN'm := RankOne.FiveList.lieModel_centerQuotient_of_mulEquiv
+    have hN'm := lieModel_quotient_center_congr
       (N.equivMapOfInjective Ψ.toMonoidHom Ψ.injective) hNm
     obtain ⟨hadmS, hmodS⟩ :=
       RankOne.FiveList.lieModel_of_isComponent_statedSp h.prime hp2 le_rfl hkc (by omega) hN'

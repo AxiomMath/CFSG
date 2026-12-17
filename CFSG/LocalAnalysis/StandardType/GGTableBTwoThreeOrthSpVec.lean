@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2Torus
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.LieType.CurtisTits.SpecialLinear
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -49,10 +50,10 @@ theorem eq_one_of_form_eq_zero {g : StatedSp n K} (hg3 : g ^ 3 = 1)
     have hab : M *ᵥ (x + y) - (x + y) = a + b := by
       rw [ha, hb, mulVec_add]
       abel
-    rw [hab, mulVec_add, form_add_left, form_add_right, form_add_right, h x, h y] at hxy
+    rw [hab, mulVec_add, form_add_left, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, h x, h y] at hxy
     have hba : form b (M *ᵥ a) = form b a + form (M *ᵥ b) a := by
       rw [← form_mulVec g b (M *ᵥ a), ← hMdef, mulVec_mulVec_sub_self hM3 x, ← ha,
-        form_add_right, form_mulVec]
+        HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, form_mulVec]
     rw [hba, form_antisymm (M *ᵥ b) a] at hxy
     have hba0 : form b a = 0 := by linear_combination hxy
     rw [form_antisymm, hba0, neg_zero]
@@ -72,7 +73,7 @@ theorem eq_one_of_form_eq_zero {g : StatedSp n K} (hg3 : g ^ 3 = 1)
       rw [sub_eq_add_neg, form_add_left, ← neg_one_smul K x, form_smul_left, ← hMw,
         form_mulVec, hMw]
       ring
-    rw [hz, form_add_right, hw0, h1 x (M *ᵥ z), add_zero]
+    rw [hz, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right, hw0, h1 x (M *ᵥ z), add_zero]
   have h3 : ∀ x, M *ᵥ x - x = 0 := by
     intro x
     funext c
@@ -92,7 +93,7 @@ theorem exists_form_eq_one (hK : Nat.card K = 2) {g : StatedSp n K} (hg3 : g ^ 3
   by_contra hne
   push Not at hne
   exact hg1 (eq_one_of_form_eq_zero hg3 fun x =>
-    (eq_zero_or_eq_one_of_natCard_two hK _).resolve_right (hne x))
+    (eq_zero_or_eq_one_of_card hK _).resolve_right (hne x))
 
 end Polar
 
@@ -171,15 +172,15 @@ theorem finrank_range_conj (g h : StatedSp n K) :
     apply LinearMap.ext
     intro v
     simp only [hA, hB, hC, LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
-      Matrix.toLin'_apply, map_mul, ← mulVec_mulVec]
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply, map_mul, ← mulVec_mulVec]
     rw [mulVec_sub, mulVec_inv_mulVec]
   have hCtop : LinearMap.range C = ⊤ := by
     rw [LinearMap.range_eq_top]
     intro v
-    exact ⟨mat n K h⁻¹ *ᵥ v, by rw [hC, Matrix.toLin'_apply, mulVec_mulVec_inv]⟩
+    exact ⟨mat n K h⁻¹ *ᵥ v, by rw [hC, Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec_inv]⟩
   have hAinj : Function.Injective A := fun u v huv => by
     have := congrArg (fun w => mat n K h *ᵥ w) huv
-    simp only [hA, Matrix.toLin'_apply] at this
+    simp only [hA, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
     rwa [mulVec_mulVec_inv, mulVec_mulVec_inv] at this
   rw [hc, LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _ hCtop]
   exact (Submodule.equivMapOfInjective A hAinj _).finrank_eq.symm
@@ -236,15 +237,15 @@ theorem three_le_finrank_nsElt_mul (k : Fin n) {y : StatedSp n K} (hy : y ∈ co
     exact htk hr
   set f := Matrix.toLin' (mat n K (nsElt k * y)) - 1 with hf
   have hf1 : f (Pi.single (Sum.inl k) 1) = Pi.single (Sum.inr k) 1 - Pi.single (Sum.inl k) 1 := by
-    rw [hf, LinearMap.sub_apply, Matrix.toLin'_apply, map_mul, ← mulVec_mulVec,
+    rw [hf, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, map_mul, ← mulVec_mulVec,
       mulVec_single_of_mem_complSp hy (inl_mem_coords k), mat_nsElt_mulVec_inl,
       one_apply_eq_self]
   have hf2 : f (Pi.single (Sum.inr k) 1) = Pi.single (Sum.inl k) 1 := by
-    rw [hf, LinearMap.sub_apply, Matrix.toLin'_apply, map_mul, ← mulVec_mulVec,
+    rw [hf, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, map_mul, ← mulVec_mulVec,
       mulVec_single_of_mem_complSp hy (inr_mem_coords k), mat_nsElt_mulVec_inr,
       one_apply_eq_self, add_sub_cancel_right]
   have hf3 : f (Pi.single t 1) = z := by
-    rw [hf, LinearMap.sub_apply, Matrix.toLin'_apply, map_mul, ← mulVec_mulVec,
+    rw [hf, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, map_mul, ← mulVec_mulVec,
       one_apply_eq_self, mat_nsElt_mulVec_of_eq_zero k (hyt _ (inl_mem_coords k))
         (hyt _ (inr_mem_coords k))]
   refine card_le_finrank_range f
@@ -300,7 +301,7 @@ theorem five_le_finrank_nsElt_mul {m : ℕ} {y : StatedSp (m + 2) K} (hy0 : y �
   set f := Matrix.toLin' (mat (m + 2) K (nsElt 0 * nsElt 1 * y)) - 1 with hf
   have hfe : ∀ v, f v = mat (m + 2) K (nsElt 0) *ᵥ (mat (m + 2) K (nsElt 1) *ᵥ
       (mat (m + 2) K y *ᵥ v)) - v := fun v => by
-    rw [hf, LinearMap.sub_apply, Matrix.toLin'_apply, map_mul, map_mul, ← mulVec_mulVec,
+    rw [hf, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, map_mul, map_mul, ← mulVec_mulVec,
       ← mulVec_mulVec, one_apply_eq_self]
   have hf1 : f (Pi.single (Sum.inl 0) 1) =
       Pi.single (Sum.inr 0) 1 - Pi.single (Sum.inl 0) 1 := by
@@ -376,7 +377,7 @@ theorem finrank_range_nsElt_le (k : Fin n) :
         (isSupp_longBlock (K := K) k zThreeSL) v hr, sub_self]
     have hv : (Matrix.toLin' (mat n K (nsElt k)) - 1) v =
         w (Sum.inl k) • Pi.single (Sum.inl k) 1 + w (Sum.inr k) • Pi.single (Sum.inr k) 1 := by
-      rw [LinearMap.sub_apply, Matrix.toLin'_apply, one_apply_eq_self, ← hw]
+      rw [LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, one_apply_eq_self, ← hw]
       funext r
       by_cases h1 : r = Sum.inl k
       · subst h1
@@ -451,7 +452,7 @@ theorem exists_conj_eq_nsElt_zero_mul_one (hK : Nat.card K = 2) {m : ℕ}
   have hg1 : g ≠ 1 := by
     rintro rfl
     have h0 : Matrix.toLin' (mat (m + 2) K 1) - 1 = 0 := by
-      rw [map_one, Matrix.toLin'_one]
+      rw [map_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
       exact sub_self _
     rw [h0, LinearMap.range_zero, finrank_bot] at hr3
     omega

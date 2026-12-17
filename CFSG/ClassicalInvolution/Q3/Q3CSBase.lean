@@ -89,7 +89,7 @@ theorem involutionOddCore_inf_le_oddCoreIn (hMF : LieSystemOddCentralizer3) {H :
   obtain ⟨Γ, hΓ⟩ := hH
   have h1 := hMF ↥H Γ hΓ ⟨x', hx'H⟩ (by rw [Subgroup.orderOf_mk]; exact hx'2)
   have h2 := Subgroup.map_mono (f := H.subtype) h1
-  rw [map_oddCoreIn_subtype, map_centralizer_subtype hx'H] at h2
+  rw [map_oddCoreIn_subtype, RankThree.PartOne.KFU.map_centralizer_subtype hx'H] at h2
   have hO : oddCoreIn (H ⊓ Subgroup.centralizer ({x'} : Set G)) ≤ oddCoreIn H := h2
   set Y : Subgroup G := involutionOddCore x ⊓ H with hY
   have hCx : ∀ h ∈ H, x' * h = h * x' → h ∈ Subgroup.centralizer ({x} : Set G) := fun h hh he =>
@@ -123,34 +123,26 @@ section Balance
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem elem_comm {A : Subgroup G} (hA : IsElemAbelian 2 A) {x y : G} (hx : x ∈ A) (hy : y ∈ A) :
-    x * y = y * x := CFSG.Open.IsElemAbelian.comm hA hx hy
-
-omit [Finite G] in
-theorem elem_sq {A : Subgroup G} (hA : IsElemAbelian 2 A) {x : G} (hx : x ∈ A) : x * x = 1 :=
-  CFSG.Open.IsElemAbelian.mul_self_eq_one hA hx
-
-omit [Finite G] in
 theorem exists_involution_of_datum {A : Subgroup G} (hA : IsElemAbelian 2 A) {b : G} (hbA : b ∈ A)
     {H : Subgroup G} (hHb : H ≤ Subgroup.centralizer ({b} : Set G))
     (hAH : ∀ x ∈ A, x ∈ H ∨ x * b ∈ H) {x : G} (hxA : x ∈ A) (hx1 : x ≠ 1) (hxb : x ≠ b) :
     ∃ x' ∈ H, orderOf x' = 2 ∧ ∀ h ∈ H, (x * h = h * x ↔ x' * h = h * x') := by
   rcases hAH x hxA with h | h
-  · exact ⟨x, h, orderOf_eq_prime (by rw [pow_two]; exact elem_sq hA hxA) hx1,
+  · exact ⟨x, h, orderOf_eq_prime (by rw [pow_two]; exact PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hxA) hx1,
       fun _ _ => Iff.rfl⟩
   · refine ⟨x * b, h, ?_, ?_⟩
     · refine orderOf_eq_prime ?_ ?_
       · rw [pow_two]
-        have hba : b * x = x * b := elem_comm hA hbA hxA
+        have hba : b * x = x * b := DeltaClosure.comm_of_mem_elemAbelian hA hbA hxA
         calc x * b * (x * b) = x * (b * x) * b := by group
           _ = x * (x * b) * b := by rw [hba]
           _ = (x * x) * (b * b) := by group
-          _ = 1 := by rw [elem_sq hA hxA, elem_sq hA hbA, one_mul]
+          _ = 1 := by rw [PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hxA, PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hbA, one_mul]
       · intro h1
         apply hxb
         have : x = b⁻¹ := eq_inv_of_mul_eq_one_left h1
         rw [this]
-        exact inv_eq_of_mul_eq_one_right (elem_sq hA hbA)
+        exact inv_eq_of_mul_eq_one_right (PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hbA)
     · intro h' hh
       have hbh : h' * b = b * h' := Subgroup.mem_centralizer_singleton_iff.mp (hHb hh)
       constructor
@@ -182,7 +174,7 @@ theorem weakBalance_at_of_datum (hMF : LieSystemOddCentralizer3) {A : Subgroup G
   by_cases hab : a = b
   · rw [hab] at hr
     have hgC : g ∈ Subgroup.centralizer ({b} : Set G) :=
-      Subgroup.mem_centralizer_singleton_iff.mpr (elem_comm hA hg hbA)
+      Subgroup.mem_centralizer_singleton_iff.mpr (DeltaClosure.comm_of_mem_elemAbelian hA hg hbA)
     have : ⁅r, g⁆ = r * (g * r⁻¹ * g⁻¹) := by
       simp only [commutatorElement_def]
       group
@@ -202,7 +194,7 @@ theorem weakBalance_at_of_datum (hMF : LieSystemOddCentralizer3) {A : Subgroup G
     rw [hg₀]
     obtain ⟨a', ha'H, ha'2, hxx'⟩ := exists_involution_of_datum hA hbA hHb hAH ha ha1 hab
     have hg₀a : g₀ ∈ Subgroup.centralizer ({a} : Set G) :=
-      Subgroup.mem_centralizer_singleton_iff.mpr (elem_comm hA hg₀A ha)
+      Subgroup.mem_centralizer_singleton_iff.mpr (DeltaClosure.comm_of_mem_elemAbelian hA hg₀A ha)
     have hrg : ⁅r, g₀⁆ ∈ involutionOddCore a ⊓ H := by
       refine ⟨?_, ?_⟩
       · have : ⁅r, g₀⁆ = r * (g₀ * r⁻¹ * g₀⁻¹) := by

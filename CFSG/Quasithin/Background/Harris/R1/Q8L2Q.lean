@@ -16,7 +16,7 @@ theorem mem_normal_of_order_three {N : Type} [Group N] [Finite N] (hN : Nat.card
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have hf : (Nat.card N).factorization 3 = 1 := by
     rw [hN, show (86016 : ℕ) = 3 * 28672 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_self (by norm_num),
       Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ 28672 by norm_num)]
   have hc1 : Nat.card (Subgroup.zpowers s₁) = 3 ^ (Nat.card N).factorization 3 := by

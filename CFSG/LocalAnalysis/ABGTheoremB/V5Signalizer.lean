@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ABGTheoremB.V5Tools
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeAxB
 public import CFSG.LocalAnalysis.ABGTheoremB.Statements
 public import CFSG.LocalAnalysis.ABGTheoremB.V56Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,7 +29,7 @@ theorem sup_inf_C_le (hσ : σ.IsValid) (hJ : σ.IsV21Layer J) (hW : W ∈ σ.fa
   intro x hx
   obtain ⟨hxX, hxC⟩ := Subgroup.mem_inf.mp hx
   have hx' : x ∈ (U : Set G) * W := by
-    rw [← coe_sup_of_permutable hU.2]
+    rw [← coe_sup_eq_mul_of_mul_comm hU.2]
     exact hxX
   obtain ⟨u, hu, w, hw, rfl⟩ := hx'
   have huC : u ∈ σ.C := by
@@ -128,7 +131,7 @@ theorem propV51 {σ : Setting G} (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) {J
     (le_inf (hPU.trans Subgroup.le_normalizer) (hPN.trans σ.N_le_normalizer_ON)).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hWR : W ≤ Subgroup.normalizer (R : Set G) :=
-    le_normalizer_inf_of_permutable hU.2.symm (coprime_card_of_isPGroup hp hUp hWp).symm
+    le_normalizer_inf_of_permutable hU.2.symm (coprime_natCard_of_isPGroup_of_not_dvd hp hUp hWp).symm
       (hWN.trans σ.N_le_normalizer_ON) hWON
   obtain ⟨hK, hcon⟩ := h32 σ.p hp hHyp.dvd_ON hHyp.exceptional R hRsyl hDR
   set K := Subgroup.normalizer (R : Set G) with hKdef
@@ -155,13 +158,13 @@ theorem propV51 {σ : Setting G} (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) {J
     (le_inf (hPU₁.trans Subgroup.le_normalizer) (hPR.trans hKO)).trans
       Subgroup.inf_normalizer_le_normalizer_inf
   have hWF : W ≤ Subgroup.normalizer (F : Set G) :=
-    le_normalizer_inf_of_permutable hU₁.2.symm (coprime_card_of_isPGroup hp hU₁p hWp).symm
+    le_normalizer_inf_of_permutable hU₁.2.symm (coprime_natCard_of_isPGroup_of_not_dvd hp hU₁p hWp).symm
       (hWR.trans hKO) hWOK
   obtain ⟨d, hdP, hdR⟩ := h71 σ.p hHyp P R hP hDP hRsyl hDR hPR
   set Q := d.Q with hQ
   have hQP : Q ≤ P := hdP ▸ d.Q_le
   have hQchar : (Q.subgroupOf P).Characteristic := hdP ▸ d.Q_characteristic
-  have hNPQ := normalizer_le_normalizer_of_characteristic hQP hQchar
+  have hNPQ := normalizer_le_normalizer_of_characteristic_subgroupOf hQP hQchar
   have hPQ : P ≤ Subgroup.normalizer (Q : Set G) := Subgroup.le_normalizer.trans hNPQ
   have hDQ : σ.D ≤ Subgroup.normalizer (Q : Set G) := hDP.trans hNPQ
   have hWQ : W ≤ Subgroup.normalizer (Q : Set G) := hV33.normalizes_Q hHyp W hW d
@@ -193,11 +196,12 @@ theorem propV51 {σ : Setting G} (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) {J
   have hV₀V : V₀ ≤ V := sup_le_sup_right hQP M
   have hV₀p : IsPGroup σ.p V₀ := hVp.to_le hV₀V
   have hYV₀ : Y ≤ Subgroup.centralizer (V₀ : Set G) := by
-    apply le_centralizer_of_le_normalizer
+    apply TauCeti.le_centralizer_of_le_normalizer_of_inf_eq_bot
     · exact hYW.trans ((le_inf hWQ hWM).trans (normalizer_inf_normalizer_le_normalizer_sup Q M))
     · exact (hV₀V.trans le_sup_left).trans (le_normalizer_pPrimeCoreIn σ.p _)
     · rw [inf_comm]
-      exact inf_eq_bot_of_coprime (coprime_card_of_isPGroup hp hV₀p hYp)
+      exact disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard
+        (coprime_natCard_of_isPGroup_of_not_dvd hp hV₀p hYp))
   have hYQ : Y ≤ Subgroup.centralizer (Q : Set G) :=
     hYV₀.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr le_sup_left))
   have hYFQ : Y ≤ Subgroup.centralizer
@@ -206,7 +210,7 @@ theorem propV51 {σ : Setting G} (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) {J
     exact (inf_le_inf_left F (Subgroup.centralizer_le_normalizer _)).trans le_sup_right
   have hYF : Y ≤ Subgroup.centralizer (F : Set G) :=
     CFSG.RankThreeCoreUniqueness.Helpers.ambient_subgroup_axb_centralizer_le σ.p hp Q Y F
-      (hPp.to_le hQP) hFp (coprime_card_of_isPGroup hp hFp hYp) (hQP.trans hPF)
+      (hPp.to_le hQP) hFp (coprime_natCard_of_isPGroup_of_not_dvd hp hFp hYp) (hQP.trans hPF)
       (hYW.trans hWF) hYQ hYFQ
   have hYS : Y ≤ solvRadIn K :=
     (le_inf (hYW.trans hWR) hYF).trans

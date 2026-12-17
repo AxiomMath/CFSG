@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylE6TwoThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 

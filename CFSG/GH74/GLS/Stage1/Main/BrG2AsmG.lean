@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Main.BrG2AsmT
 public import CFSG.GH74.GLS.Stage1.Main.BrG2AbelQ
 public import CFSG.GH74.GLS.Stage1.Main.BrG2AutB
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 

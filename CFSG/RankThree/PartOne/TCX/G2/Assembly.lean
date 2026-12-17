@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.TCX.Transport
 public import CFSG.RankThree.PartOne.TCX.ParabolicConj
 public import CFSG.RankThree.PartOne.TCX.Interface
 public import CFSG.RankThree.PartOne.S11c.Sec66PSUFrame
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,8 +15,7 @@ namespace CFSG.RankThree.PartOne.TCX.G2
 
 open Subgroup CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.RankThree.PartOne CFSG.RankThree.PartOne.Sec66T CFSG.RankThree.PartOne.FieldFix
-open CFSG.RankThree.PartOne.KLC (map_centralizer_singleton_mulEquiv' pRank_congr_mulEquiv
-  StdForm)
+open CFSG.RankThree.PartOne.KLC (pRank_congr_mulEquiv StdForm)
 
 open CFSG.RankThree.PartOne.TCX
 
@@ -65,7 +65,7 @@ theorem threeCompT_G2 : ThreeCompT .G2 := by
     · exact (no_component_of_comm (centralizer_comm_of_map φ hab) hD).elim
     · have hlay' : SingleLayerData p (entrywiseAdjointAut Tag.G2 σ)
           ((Subgroup.centralizer ({x} : Set T)).map φ.toMonoidHom) := by
-        rw [map_centralizer_singleton_mulEquiv']
+        rw [lmap_centralizer]
         exact hlay
       obtain ⟨D₀, hD₀, hst, huniq, hfix, hclaims⟩ :=
         singleLayerData_of_mulEquiv (p := p) φ hφα' hlay'
@@ -81,12 +81,12 @@ theorem threeCompT_G2 : ThreeCompT .G2 := by
       have hSG : S.map φ.toMonoidHom ≠ ⊥ := fun hbot =>
         hS ((Subgroup.map_eq_bot_iff_of_injective S φ.injective).mp hbot)
       obtain ⟨z, hz, hzo⟩ := exists_centralizer_elt_orderOf_of_normalizes (r := 2)
-        (fun a => CFSG.RankThree.PartOne.KFU.rootDiagUnit_mem_adjointGroup_g2 a) hp (by omega)
+        (fun a => GH74.GLS.IVK.Proofs2.Ivk47ab.rootDiagUnit_mem_adjoint a) hp (by omega)
         hxGord hSG (hS2.map φ.toMonoidHom) (normalizer_map_of_mem φ hxS)
       exact hN (by rw [← hzo]; exact orderOf_dvd_of_pow_eq_one (hexp z hz))
     · have hlay' : SingleLayerData p (entrywiseAdjointAut Tag.G2 σ)
           ((Subgroup.centralizer ({x} : Set T)).map φ.toMonoidHom) := by
-        rw [map_centralizer_singleton_mulEquiv']
+        rw [lmap_centralizer]
         exact hlay
       obtain ⟨D₀, hD₀, hst, huniq, hfix, -⟩ := singleLayerData_of_mulEquiv (p := p) φ hφα' hlay'
       exact ⟨D₀, hD₀, hst, huniq, hfix⟩

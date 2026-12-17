@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Bg.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -20,7 +21,7 @@ theorem eq_of_normalizer_eq_pGroup {G : Type*} [Group G] [Finite G] {P Y : Subgr
     have : (⟨x, hx⟩ : ↥P) ∈ Y.subgroupOf P := by rw [h]; trivial
     exact this
   have hgrow := Group.normalizerCondition_of_isNilpotent (G := ↥P) (Y.subgroupOf P) hlt
-  obtain ⟨x, hx, hxn⟩ := IsConcreteLE.exists_of_lt hgrow
+  obtain ⟨x, hx, hxn⟩ := exists_mem_notMem_of_lt hgrow
   apply hxn
   have hxG : (x : G) ∈ normalizer (Y : Set G) := by
     rw [mem_normalizer_iff]
@@ -144,16 +145,6 @@ theorem core_growth {G : Type} [Group G] [Finite G] {Ĉ B H X : Subgroup G} (r :
       exact (Op r B).mul_mem hxY hy
     exact hEq ▸ le_sup_left
 
-theorem Fm_conj_mem {G : Type} [Group G] (H : Subgroup G) {c : G} (hc : c ∈ H) {b : G}
-    (hb : b ∈ Fm H) : c * b * c⁻¹ ∈ Fm H := by
-  obtain ⟨b', hb', rfl⟩ := hb
-  have := fittingSubgroup_normal.conj_mem b' hb' ⟨c, hc⟩
-  exact ⟨⟨c, hc⟩ * b' * ⟨c, hc⟩⁻¹, this, rfl⟩
-
-theorem Fm_isNilpotent {G : Type} [Group G] [Finite G] (H : Subgroup G) :
-    Group.IsNilpotent ↥(Fm H) :=
-  Group.nilpotent_of_mulEquiv (Subgroup.equivMapOfInjective _ H.subtype H.subtype_injective)
-
 theorem mem_Op_of_orderOf_prime {G : Type} [Group G] [Finite G] {F : Subgroup G}
     (hF : Group.IsNilpotent ↥F) {r : ℕ} [Fact r.Prime] {e : G} (he : e ∈ F) (hord : orderOf e = r) :
     e ∈ Op r F := by
@@ -175,48 +166,6 @@ theorem Op_le_pPrimeCoreOf {G : Type} [Group G] [Finite G] (F : Subgroup G) (p :
   rw [hn]
   exact Nat.Coprime.pow_right n ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2))
 
-theorem odd_orderOf_of_mem_pPrimeCoreOf {G : Type} [Group G] [Finite G] {F : Subgroup G} {e : G}
-    (he : e ∈ pPrimeCoreOf 2 F) : Odd (orderOf e) := by
-  obtain ⟨e', he', rfl⟩ := he
-  have hd : orderOf (⟨e', he'⟩ : ↥(pPrimeCore 2 ↥F)) ∣ Nat.card ↥(pPrimeCore 2 ↥F) :=
-    orderOf_dvd_natCard _
-  have hodd : Odd (Nat.card ↥(pPrimeCore 2 ↥F)) :=
-    Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := ↥F))
-  have h1 := Odd.of_dvd_nat hodd hd
-  rw [Subgroup.orderOf_mk] at h1
-  show Odd (orderOf (e' : G))
-  rwa [Subgroup.orderOf_coe]
-
-theorem inverted_of_fixed_point_free {G : Type} [Group G] [Finite G] {E : Subgroup G} {t : G}
-    (ht2 : t * t = 1) (hnorm : ∀ e ∈ E, t * e * t⁻¹ ∈ E)
-    (hfix : ∀ e ∈ E, t * e * t⁻¹ = e → e = 1) : ∀ e ∈ E, t * e * t⁻¹ = e⁻¹ := by
-  let φ : ↥E → ↥E := fun a =>
-    ⟨(a : G)⁻¹ * (t * a * t⁻¹), E.mul_mem (E.inv_mem a.2) (hnorm a a.2)⟩
-  have hinj : Function.Injective φ := by
-    rintro ⟨a, ha⟩ ⟨b, hb⟩ hab
-    have h : a⁻¹ * (t * a * t⁻¹) = b⁻¹ * (t * b * t⁻¹) := congrArg Subtype.val hab
-    have h1 : b * a⁻¹ = (t * b * t⁻¹) * (t * a * t⁻¹)⁻¹ := by
-      calc b * a⁻¹ = b * (a⁻¹ * (t * a * t⁻¹)) * (t * a * t⁻¹)⁻¹ := by group
-        _ = b * (b⁻¹ * (t * b * t⁻¹)) * (t * a * t⁻¹)⁻¹ := by rw [h]
-        _ = (t * b * t⁻¹) * (t * a * t⁻¹)⁻¹ := by group
-    have hc : t * (b * a⁻¹) * t⁻¹ = b * a⁻¹ := by
-      calc t * (b * a⁻¹) * t⁻¹ = (t * b * t⁻¹) * (t * a * t⁻¹)⁻¹ := by group
-        _ = b * a⁻¹ := h1.symm
-    have hmem : b * a⁻¹ ∈ E := E.mul_mem hb (E.inv_mem ha)
-    have := hfix _ hmem hc
-    exact Subtype.ext (mul_inv_eq_one.mp this).symm
-  have hsurj := Finite.injective_iff_surjective.mp hinj
-  intro e he
-  obtain ⟨a, ha⟩ := hsurj ⟨e, he⟩
-  have h : (a : G)⁻¹ * (t * a * t⁻¹) = e := congrArg Subtype.val ha
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-  rw [← h]
-  rw [hti]
-  calc t * ((a : G)⁻¹ * (t * a * t)) * t = t * (a : G)⁻¹ * t * a * (t * t) := by group
-    _ = (a⁻¹ * (t * a * t))⁻¹ := by
-      rw [ht2]
-      simp [mul_assoc, hti]
-
 theorem Fpi_odd_inverted {G : Type} [Group G] [Finite G] {H : Subgroup G} {t : G} (htH : t ∈ H)
     (ht2 : t * t = 1)
     (hfix : ∀ r : ℕ, r.Prime → r ≠ 2 → ∀ x ∈ Op r (Fm H), t * x * t⁻¹ = x → x = 1) :
@@ -232,7 +181,7 @@ theorem Fpi_odd_inverted {G : Type} [Group G] [Finite G] {H : Subgroup G} {t : G
       exact (le_iSup₂ (f := fun p (_ : p ∈ {r : ℕ | r.Prime ∧ r ≠ 2}) => Op p (Fm H)) p hp)
         (Op_conj_mem p (fun c hc b hb => Fm_conj_mem H hc hb) htH hx)
     exact this he
-  refine inverted_of_fixed_point_free ht2 hnorm ?_
+  refine inverts_of_fixedPointFree ht2 hnorm ?_
   intro e he hte
   by_contra hne
   have hord : orderOf e ≠ 1 := fun h => hne (orderOf_eq_one_iff.mp h)
@@ -243,15 +192,32 @@ theorem Fpi_odd_inverted {G : Type} [Group G] [Finite G] {H : Subgroup G} {t : G
   have he'E : e ^ (orderOf e / r) ∈ E := E.pow_mem he _
   have hr2 : r ≠ 2 := by
     intro hr2
-    have hodd := odd_orderOf_of_mem_pPrimeCoreOf (hEle he'E)
+    have hodd := LU.Local.odd_orderOf_pPrimeCoreOf (hEle he'E)
     rw [hord', hr2] at hodd
     exact absurd hodd (by decide)
   have he'Op : e ^ (orderOf e / r) ∈ Op r (Fm H) :=
-    mem_Op_of_orderOf_prime (Fm_isNilpotent H) (hEF he'E) hord'
+    mem_Op_of_orderOf_prime (Bender.Thm1.Fm_nilpotent H) (hEF he'E) hord'
   have hfix' : t * e ^ (orderOf e / r) * t⁻¹ = e ^ (orderOf e / r) := by
     rw [← conj_pow, hte]
   have h1 := hfix r hr hr2 _ he'Op hfix'
   rw [h1, orderOf_one] at hord'
   exact hr.one_lt.ne hord'
+
+end CFSG.GH74.GLS.Stage2.Final.Thm6.L20
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L20
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.Bg
+variable {G : Type} [Group G] {H : Subgroup G}
+
+public theorem _root_.CFSG.GH74.GLS.Stage2.Final.Thm4.L193.Op_le_Op_Fm' [Finite G] (H : Subgroup G) (p : ℕ) [Fact p.Prime] : Op p H ≤ Op p (Fm H) := by
+  have hWB : Op p H ≤ Fm H := Subgroup.map_mono (pCore_le_fitting _ p)
+  refine le_Op_of_normalized p hWB (fun b hb w hw => ?_) (isPGroup_Op p H)
+  have hbH : b ∈ H := (Subgroup.map_subtype_le _) hb
+  exact Op_conj_mem (C := H) p (fun c hc b hb => H.mul_mem (H.mul_mem hc hb) (H.inv_mem hc)) hbH hw
 
 end CFSG.GH74.GLS.Stage2.Final.Thm6.L20

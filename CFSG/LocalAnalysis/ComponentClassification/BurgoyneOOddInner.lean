@@ -17,10 +17,6 @@ open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL signMat
 
 variable {K : Type} [Field K] {d : ℕ}
 
-theorem socleAction_trans {X : Type} [Group X] {T T' : Type*} [Group T] [Group T']
-    (θ : GeneralizedFitting.subgroup X ≃* T) (Θ : T ≃* T') (x : X) :
-    socleAction (θ.trans Θ) x = MulAut.congr Θ (socleAction θ x) := rfl
-
 theorem propAConclusion_of_socle {X : Type} [Group X] [Finite X] {T : Type} [Group T]
     (hsimple : IsSimpleGroup (GeneralizedFitting.subgroup X))
     (hnab : ∃ a b : GeneralizedFitting.subgroup X, a * b ≠ b * a)

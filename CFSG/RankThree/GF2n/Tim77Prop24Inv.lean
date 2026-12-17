@@ -81,7 +81,7 @@ theorem isConj_of_involution (hCen : BenderCenterInput) (hU : UnitaryTwoGenerati
 theorem exists_conj_mem_A (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) {x : G}
     (hxX : x ∈ A ⊔ Ab) (hx : x * x = 1) (hxM : x ∉ M) : ∃ g ∈ A ⊔ Ab, g * x * g⁻¹ ∈ A := by
   have hN := S.normal_subgroupOf
-  obtain ⟨a₀, ha₀, ha₀L⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨a₀, ha₀, ha₀L⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
   have ha₀X : a₀ ∈ A ⊔ Ab := Subgroup.mem_sup_left ha₀
   have ha₀M : a₀ ∉ M := fun h => ha₀L (S.inf_M ▸ Subgroup.mem_inf.mpr ⟨ha₀, h⟩)
   have hsq : ∀ (z : G) (hz : z ∈ A ⊔ Ab), z * z = 1 →
@@ -132,8 +132,8 @@ theorem commutator_injective {a : G} (ha : a ∈ A) (haL : a ∉ L) :
   exact Subtype.ext h1.symm
 
 theorem card_Lb_eq : Nat.card Lb = Nat.card L := by
-  obtain ⟨a, ha, haL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
-  obtain ⟨b, hb, hbL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨a, ha, haL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨b, hb, hbL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   exact le_antisymm (Nat.card_le_card_of_injective _ (S.commutator_injective ha haL))
     (Nat.card_le_card_of_injective _ (S.symm.commutator_injective hb hbL))
 
@@ -240,7 +240,7 @@ theorem tim77_2_4_five (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInpu
           group
       _ = 1 := by rw [S.sq_A ha, mul_one, mul_inv_cancel]
   have hcN : (c : G) ∈ Subgroup.normalizer (A : Set G) := by
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     have ha1 : (c : G) * a * (c : G)⁻¹ ≠ 1 := fun h => haL (by
       rw [show a = (c : G)⁻¹ * ((c : G) * a * (c : G)⁻¹) * c by group, h]
       simp)

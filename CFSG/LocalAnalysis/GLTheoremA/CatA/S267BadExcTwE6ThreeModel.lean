@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6Three
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcHRConcB
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6Conc
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcTwE6ConcOuter
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -292,7 +294,7 @@ theorem modelBGen_twistedE6_three_spec (hK : Nat.card K = (ℓ ^ f) ^ 2) (hf : 1
   have hF := card_fixSubfield_of_orderOf hp hK hε
   have : Finite (fixSubfield ε) := Subtype.finite
   have h3F : 3 ∣ ℓ ^ d + 1 := by
-    refine dvd_add_one_of_dvd_pow_add_one hp ?_
+    refine dvd_succ_of_dvd_pow_succ hp ?_
     rw [show (ℓ ^ d) ^ 3 = ℓ ^ (3 * d) by ring]
     exact h3
   have hpF := three_dvd_sq_sub_one_of_dvd_add_one (Nat.one_le_pow _ _ (Fact.out : ℓ.Prime).pos) h3F

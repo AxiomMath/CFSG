@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1L3T150Defs
 public import CFSG.RankThree.PartTwo.Sec15.Liebeck155R1T150Tau
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,26 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Liebeck155R1L3T150
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.LocalRank
 open CFSG.RankThree.PartTwo.Sec15.Sylow155R3.Thm90
 open scoped commutatorElement
-
-theorem conj_injective_of_center_eq_bot {S : Type*} [Group S] (hZ : Subgroup.center S = ⊥) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  intro x y h
-  have hz : y⁻¹ * x ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h' := congrArg (fun φ : MulAut S => φ g) h
-    simp only [MulAut.conj_apply] at h'
-    calc g * (y⁻¹ * x) = y⁻¹ * (y * g * y⁻¹) * x := by group
-      _ = y⁻¹ * (x * g * x⁻¹) * x := by rw [h']
-      _ = y⁻¹ * x * g := by group
-  rw [hZ, Subgroup.mem_bot] at hz
-  exact (inv_mul_eq_one.mp hz).symm
-
-theorem mulAut_mul_conj_mul_inv {S : Type*} [Group S] (t : MulAut S) (a : S) :
-    t * MulAut.conj a * t⁻¹ = MulAut.conj (t a) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
 
 section Y
 
@@ -68,7 +51,7 @@ theorem comm_mem_theta_of_noTwo {Λ : Subgroup Y} (hΛ : Λ ∈ thetaComponents 
       have ha : a ∈ Subgroup.center (Liebeck155R1T150.Pump.ThetaCenterQuot Λ) :=
         h ▸ Subgroup.mem_top a
       exact (Subgroup.mem_center_iff.mp ha b).symm
-  have hconj := conj_injective_of_center_eq_bot hZS
+  have hconj := conj_injective_of_center_bot hZS
   set N := Subgroup.normalizer (Λ : Set Y) with hN
   have hΛN : Λ ≤ N := Subgroup.le_normalizer
   let ρ := Liebeck155R1T150.Pump.actOnS Λ
@@ -133,7 +116,7 @@ theorem comm_mem_theta_of_noTwo {Λ : Subgroup Y} (hΛ : Λ ∈ thetaComponents 
       T.mul_mem (hKT l hl' t ht) (T.inv_mem ht)
     have h2 : MulAut.conj (πS ⟨l, hlΛ⟩) * t * (MulAut.conj (πS ⟨l, hlΛ⟩))⁻¹ * t⁻¹ =
         MulAut.conj (πS ⟨l, hlΛ⟩ * t (πS ⟨l, hlΛ⟩)⁻¹) := by
-      rw [map_mul, ← mulAut_mul_conj_mul_inv, map_inv]
+      rw [map_mul, ← Fischer.mul_conj_mul_inv, map_inv]
       group
     rw [h2] at h1
     have h3 : πS ⟨l, hlΛ⟩ * t (πS ⟨l, hlΛ⟩)⁻¹ ∈ W := h1

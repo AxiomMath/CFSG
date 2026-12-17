@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S512NAm
 public import CFSG.Quasithin.MS93.S310MV
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -72,7 +73,7 @@ theorem nclStab_map_conj_of_mem {A B : Type} {C : Type} [Group A] [Group C] [Gro
     S5.nclStab X δ (K.map (MulAut.conj y).toMonoidHom) = S5.nclStab X δ K := by
   have h1 := S5B.nclStab_smul X y δ K
   rw [(mem_stab _).1 hy] at h1
-  rw [h1, map_conj_eq_of_mem_normalizer (S310.stab_le_normalizer_nclStab X δ K hy)]
+  rw [h1, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (S310.stab_le_normalizer_nclStab X δ K hy)]
 
 omit [Finite G] in
 theorem le_nclStab {A B : Type} {C : Type} [Group A] [Group C] [Group B]
@@ -146,7 +147,7 @@ theorem zm_inf_bSub_eq (hb : 2 < critDist (puAmalgam h.le)) {α δ μ : Vtx (puA
     {y : (puAmalgam h.le).Universal} (hy : y ∈ stab _ α) (hμ : μ = y • δ)
     (he : (S5.bSub h.le L α).relIndex (ZM _ μ) = (Qv _ δ).relIndex (ZM _ μ)) :
     ZM _ μ ⊓ S5.bSub h.le L α = ZM _ μ ⊓ Qv _ δ := by
-  have hμM : IsMVtx _ μ := by rw [hμ]; exact (isMVtx_smul _ y δ).2 hδ
+  have hμM : IsMVtx _ μ := by rw [hμ]; exact (PU.isMVtx_smul _ y δ).2 hδ
   have := finite_zm h hμM
   refine inf_eq_of_inf_le_of_relIndex_eq ?_ he
   rw [hμ]

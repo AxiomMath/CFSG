@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGTwE6OuterGenInvol
 import CFSG.LocalAnalysis.StandardType.GGTwE6OuterGenGraph
 import CFSG.LocalAnalysis.StandardType.GGTwE6OuterGenF4
 import CFSG.LocalAnalysis.StandardType.GGTwE6OuterGenCoord
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -46,7 +47,7 @@ theorem twE6OuterRankFour_of_coord
   have htfix : ∀ x (hx : x ∈ A), t ⟨x, hAC x hx⟩ = ⟨x, hAC x hx⟩ := fun x hx => by
     have he : twistedE6InndiagConj K σ ⟨x, hAI hx⟩ = MulAut.conj ⟨x, hAC x hx⟩ :=
       MulEquiv.ext fun _ => Subtype.ext rfl
-    exact TwE6OuterGen.apply_eq_self_of_commute_conj hZ (by rw [← he]; exact (hxt x hx).symm)
+    exact fix_of_commute_conj hZ (by rw [← he]; exact (hxt x hx).symm)
   obtain ⟨⟨c, hcI⟩, hcP⟩ := TwE6OuterGen.exists_inndiag_diagramMap_commute hf hK σ hσ ht2 htI
   have hYΓ : A.map (MulAut.conj c).toMonoidHom ≤
       twistedFixedGroup TwistTag.E6 K (RingHom.id K) := by
@@ -124,7 +125,7 @@ theorem twE6OuterRankFour_of_coord
     exact absurd hζ (by norm_num)
   · show _ = g0⁻¹ * _ * g0
     rw [hg0A _ (Subgroup.mem_map_of_mem _ hx₀A), hconjL, hx₀,
-      CFSG.LieType.Chevalley.baseChangeGL_rootDiagUnit]
+      SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     congr 1
     funext k
     simp only [corootTuple, map_zpow]

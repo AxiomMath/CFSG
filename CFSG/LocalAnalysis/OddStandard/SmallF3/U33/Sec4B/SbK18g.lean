@@ -16,25 +16,6 @@ open Subgroup
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
   {x₁ x₂ lam rho tau om : G} {𝒮 : Subgroup G}
 
-private theorem k18g_lam2 (hc : Ctx13 t L S x₁ x₂ lam rho tau om) : lam * lam = 1 := by
-  have h := (ctx13_lam_facts hc).1
-  simpa [pow_two] using h
-
-private theorem k18g_t2 (hc : Ctx13 t L S x₁ x₂ lam rho tau om) : t * t = 1 := by
-  have h := (ctx13_relations hc).1
-  simpa [pow_two] using h
-
-omit [Finite G] in
-private theorem k18g_exists_mul_of_abelian_sup {Q A B : Subgroup G}
-    (hQab : ∀ a ∈ Q, ∀ b ∈ Q, a * b = b * a) (hAQ : A ≤ Q) (hBQ : B ≤ Q)
-    {q : G} (hq : q ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, q = a * b := by
-  have hBnorm : ∀ b ∈ B, ∀ a ∈ A, b * a * b⁻¹ ∈ A := by
-    intro b hb a ha
-    have hcomm : b * a = a * b := (hQab a (hAQ ha) b (hBQ hb)).symm
-    rw [hcomm, mul_assoc, mul_inv_cancel, mul_one]
-    exact ha
-  exact (mem_sup_iff_of_normalizes (H := A) (K := B) hBnorm).mp hq
-
 private theorem k18g_inf_eq_bot_of_card_le {A B Q : Subgroup G}
     (hQab : ∀ a ∈ Q, ∀ b ∈ Q, a * b = b * a) (hAQ : A ≤ Q) (hBQ : B ≤ Q)
     (hQle : Q ≤ A ⊔ B) (hcardA : Nat.card A ≤ 8) (hcardB : Nat.card B ≤ 8)
@@ -75,7 +56,7 @@ theorem k18_u_x₂ (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
     (lam * t) * x₂ * (lam * t)⁻¹ = x₁ := by
   have hx₂t : x₂ * t = t * x₂ :=
     S4A.mem_invCent_iff.mp (S4A.L_le_invCent hc.hyp (S4A.generators_mem_L hc.toCtx0).2.1)
-  have hlam2 := k18g_lam2 hc
+  have hlam2 := lam_sq hc
   have hlamx₂ : lam * x₂ * lam⁻¹ = x₁ := by
     calc lam * x₂ * lam⁻¹ = lam * (lam * x₁ * lam⁻¹) * lam⁻¹ := by rw [hc.wreath.conj_x₁]
       _ = (lam * lam) * x₁ * (lam⁻¹ * lam⁻¹) := by simp only [mul_assoc]
@@ -94,8 +75,8 @@ theorem k18_u_mem_K (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
 
 theorem k18_u_sq (hc : Ctx13 t L S x₁ x₂ lam rho tau om) : (lam * t) * (lam * t) = 1 := by
   have hlt : lam * t = t * lam := (l17_lam_comm hc).1
-  have hlam2 := k18g_lam2 hc
-  have ht2 := k18g_t2 hc
+  have hlam2 := lam_sq hc
+  have ht2 := l17_t_sq hc
   calc (lam * t) * (lam * t) = lam * (t * lam) * t := by group
     _ = lam * (lam * t) * t := by rw [← hlt]
     _ = (lam * lam) * (t * t) := by group

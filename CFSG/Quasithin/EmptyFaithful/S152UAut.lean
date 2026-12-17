@@ -11,10 +11,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem conj_coe_apply (V : Subgroup G) (g : Subgroup.normalizer (V : Set G)) (v : V) :
-    ((conjAct V g v : V) : G) = g * v * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply V g v
-
 theorem conjAct_eq_iff {V : Subgroup G} {x y : G} (hx : x ∈ Subgroup.normalizer (V : Set G))
     (hy : y ∈ Subgroup.normalizer (V : Set G)) :
     conjAct V ⟨x, hx⟩ = conjAct V ⟨y, hy⟩ ↔ x⁻¹ * y ∈ Subgroup.centralizer (V : Set G) := by
@@ -32,7 +28,7 @@ theorem conjAct_eq_iff {V : Subgroup G} {x y : G} (hx : x ∈ Subgroup.normalize
 
 theorem mem_autOn_of_mem {X V : Subgroup G} {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G))
     (hxX : x ∈ X) : conjAct V ⟨x, hx⟩ ∈ autOn X V :=
-  mem_autOn_iff_exists.mpr ⟨x, hx, hxX, rfl⟩
+  FLc.mem_autOn_iff.mpr ⟨x, hx, hxX, rfl⟩
 
 theorem preOn_autOn_eq {M V N : Subgroup G} (hMV : M ≤ Subgroup.normalizer (V : Set G))
     (hNM : N ≤ M) (hC : M ⊓ Subgroup.centralizer (V : Set G) ≤ N) :
@@ -40,14 +36,14 @@ theorem preOn_autOn_eq {M V N : Subgroup G} (hMV : M ≤ Subgroup.normalizer (V 
   apply le_antisymm
   · intro x hx
     obtain ⟨hxM, hxN, hxa⟩ := mem_preOn.mp hx
-    obtain ⟨y, hyN, hyN', hy⟩ := mem_autOn_iff_exists.mp hxa
+    obtain ⟨y, hyN, hyN', hy⟩ := FLc.mem_autOn_iff.mp hxa
     have hc : y⁻¹ * x ∈ Subgroup.centralizer (V : Set G) := (conjAct_eq_iff hyN hxN).mp hy
     have hcM : y⁻¹ * x ∈ M := M.mul_mem (M.inv_mem (hNM hyN')) hxM
     have : x = y * (y⁻¹ * x) := by group
     rw [this]
     exact N.mul_mem hyN' (hC ⟨hcM, hc⟩)
   · intro x hx
-    exact mem_preOn.mpr ⟨hNM hx, hMV (hNM hx), mem_autOn_iff_exists.mpr ⟨x, hMV (hNM hx), hx, rfl⟩⟩
+    exact mem_preOn.mpr ⟨hNM hx, hMV (hNM hx), FLc.mem_autOn_iff.mpr ⟨x, hMV (hNM hx), hx, rfl⟩⟩
 
 theorem mem_of_conjAct_mem_autOn {M V N : Subgroup G} (hMV : M ≤ Subgroup.normalizer (V : Set G))
     (hNM : N ≤ M) (hC : M ⊓ Subgroup.centralizer (V : Set G) ≤ N) {x : G} (hxM : x ∈ M)
@@ -60,8 +56,8 @@ theorem relIndex_autOn [Finite G] {S T V : Subgroup G} (hST : S ≤ T)
     (autOn S V).relIndex (autOn T V) = S.relIndex T := by
   have hSV : S ≤ Subgroup.normalizer (V : Set G) := hST.trans hTV
   set C : Subgroup G := Subgroup.centralizer (V : Set G) with hCdef
-  have e1 : Nat.card (autOn T V) = (T ⊓ C).relIndex T := card_autOn_eq_relIndex hTV
-  have e2 : Nat.card (autOn S V) = (S ⊓ C).relIndex S := card_autOn_eq_relIndex hSV
+  have e1 : Nat.card (autOn T V) = (T ⊓ C).relIndex T := AutOn.card_autOn_eq_relIndex hTV
+  have e2 : Nat.card (autOn S V) = (S ⊓ C).relIndex S := AutOn.card_autOn_eq_relIndex hSV
   have hSC : S ⊓ C = T ⊓ C := le_antisymm (inf_le_inf_right C hST) (le_inf hC inf_le_right)
   rw [hSC] at e2
   have e3 := Subgroup.relIndex_mul_relIndex (T ⊓ C) S T hC hST
@@ -86,11 +82,11 @@ theorem coe_mem_commutator_of_mem_commV {P V : Subgroup G} (hV : IsElemAbelian 2
   induction hz using Subgroup.closure_induction with
   | mem w hw =>
     obtain ⟨x, hx, v, rfl⟩ := hw
-    obtain ⟨p, hpN, hpP, hpx⟩ := mem_autOn_iff_exists.mp (hB hx)
+    obtain ⟨p, hpN, hpP, hpx⟩ := FLc.mem_autOn_iff.mp (hB hx)
     have hpB : p ∈ preOn P V B := mem_preOn.mpr ⟨hpP, hpN, by rw [hpx]; exact hx⟩
     have hxv : ((x v : V) : G) = p * v * p⁻¹ := by
       rw [← hpx]
-      exact conj_coe_apply V ⟨p, hpN⟩ v
+      exact H13.M22F.conjAct_apply_m22f V ⟨p, hpN⟩ v
     have hcomm : ((x v * v⁻¹ : V) : G) = ⁅p, (v : G)⁆ := by
       rw [commutatorElement_def]
       show ((x v : V) : G) * (v : G)⁻¹ = p * v * p⁻¹ * (v : G)⁻¹

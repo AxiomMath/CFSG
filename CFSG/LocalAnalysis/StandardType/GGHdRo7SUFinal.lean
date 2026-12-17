@@ -35,17 +35,6 @@ open CFSG.StandardType.HdRo7C
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem su_labL_of_innerDiag {G : Type} [Group G] [Finite G] {p : ℕ}
-    {Bs L : Subgroup G}
-    (hM : GGInnerDiagOnLabel
-      (fun p lab => p = 3 ∧ lab.tag = .twA ∧ lab.n = 1 ∧ 6 ≤ lab.rank ∧
-        ¬ 3 ∣ lab.rank + 1) p Bs L) :
-    GGHdRo7SULabL p L := by
-  obtain ⟨lab, hlab, hhas, _, _, _, _, _, hS, _, _⟩ :=
-    largeEvenMarking_exists_hasLabel hM
-  obtain ⟨hp3, htag, hn, h6, hndvd⟩ := hS
-  exact ⟨lab, hlab, hhas, hp3, htag, hn, h6, hndvd⟩
-
 theorem su_lin_proved
     {p : ℕ} [Fact p.Prime] (hKG : GGReflClassLargeInput') :
     ∀ (m : ℕ) (V : Type) [AddCommGroup V] [Module (ZMod p) V]
@@ -56,7 +45,7 @@ theorem su_lin_proved
       (su_reduceU_of_leaves su_pInv_holds su_pCent_holds su_stabCard_holds)
       (su_reduceV_of_leaves su_pInv_holds su_pCent_holds su_stabCard_holds) su_classLarge_holds
       (Small.su_linSmall_of_concrete
-        (Small.smLin_of_leaves su_normalizer_holds Small.smRules_holds Small.smClassSet_holds
+        (Small.smLin_of_leaves su_normalizer_holds Small.smRules_holds CFSG.KD.SUSmall.leaf1597001
           Small.smModelsBD_holds Small.smModelsA_holds Small.smModelsE_holds Small.smConj_holds))
       hKG hD
 
@@ -67,7 +56,7 @@ theorem ggResSUCorank2Input_proved
     (su_reduceU_of_leaves su_pInv_holds su_pCent_holds su_stabCard_holds)
     (su_reduceV_of_leaves su_pInv_holds su_pCent_holds su_stabCard_holds) su_classLarge_holds
     (Small.su_linSmall_of_concrete
-      (Small.smLin_of_leaves su_normalizer_holds Small.smRules_holds Small.smClassSet_holds
+      (Small.smLin_of_leaves su_normalizer_holds Small.smRules_holds CFSG.KD.SUSmall.leaf1597001
         Small.smModelsBD_holds Small.smModelsA_holds Small.smModelsE_holds Small.smConj_holds))
     su_graph_holds noTV_holds xDatumGraph_holds (su_lmodel_of_coord su_lcoord_holds hRig)
     (su_kmodel_of_coord su_kcoord_holds hRig hLB) su_kstab_holds su_aj_holds

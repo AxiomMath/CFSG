@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSevenPSpBasic
 import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 import CFSG.RankThree.PartOne.KC.LinearCommutantSemi
 import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThreeSL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,17 +14,6 @@ namespace CFSG.LocalAnalysis.EvenBN.TrialityD4
 
 open Subgroup Matrix CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.ComponentClassification
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem mem_range_conj_of_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {α : MulAut X}
-    (h : MulAut.congr e α ∈ (MulAut.conj : Y →* MulAut Y).range) :
-    α ∈ (MulAut.conj : X →* MulAut X).range := by
-  obtain ⟨y, hy⟩ := h
-  refine ⟨e.symm y, MulEquiv.ext fun x => e.injective ?_⟩
-  have h1 := congrArg (fun β : MulAut Y => β (e x)) hy
-  simp only [MulAut.conj_apply, MulAut.congr_apply, MulEquiv.trans_apply,
-    MulEquiv.symm_apply_apply] at h1
-  simp only [MulAut.conj_apply, map_mul, map_inv, MulEquiv.apply_symm_apply]
-  exact h1
 
 theorem sixteen_dvd_card_fixed_psl_two_fortyNine
     {S : Type} [Group S] [Finite S] (hS : LieModel S .PSL 2 7 2)
@@ -251,7 +241,7 @@ theorem dvd_card_fixed_psl_three_seven {S : Type} [Group S] [Finite S]
     (hSm : LieModel S .PSL 3 7 1) {τ : MulAut S} (hτ : orderOf τ = 2)
     (hout : τ ∉ (MulAut.conj : S →* MulAut S).range) : 336 ∣ Nat.card (fixedSubgroup τ) := by
   have hadm : StatedLieAdmissible .PSL 3 7 1 :=
-    SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hSm
+    LieModel.admissible hSm
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hSm
   have hK7 : Nat.card K = 7 := by rw [hK, pow_one]
   have hτ2 : τ ^ 2 = 1 := hτ ▸ pow_orderOf_eq_one τ
@@ -408,7 +398,7 @@ theorem dvd_card_fixed_psu_three_graph {K : Type} [Field K] (h : UnitaryFieldDat
       have h2 : (2 : h.fixedField) ≠ 0 := fun h0 => by
         have h1 := congrArg h.fixedField.subtype h0
         rw [map_ofNat, map_zero] at h1
-        exact two_ne_zero_of_odd h hp2 h1
+        exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2 h1
       have hchar : ringChar h.fixedField ≠ 2 := by
         intro h0
         apply h2
@@ -464,7 +454,7 @@ theorem dvd_card_fixed_psu_three_seven
     (hF : SeitzReduction.LinearPilot.SevenL3Group (fixedSubgroup τ)) :
     336 ∣ Nat.card (fixedSubgroup τ) := by
   have hadm : StatedLieAdmissible .PSU 3 7 1 :=
-    SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hm
+    LieModel.admissible hm
   obtain ⟨K, _, h, ⟨ψ⟩⟩ := CatLeafProof.nonempty_mulEquiv_primeFormP_of_lieModel' hadm hm
   have hq : ¬(3 = 3 ∧ 7 ^ 1 = 2) := by norm_num
   have hC : IsPrimeFormGram (1 : GL (Fin 3) K) := isPrimeFormGram_one

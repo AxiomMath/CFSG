@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7EM00
 public import CFSG.ClassicalInvolution.Q3.Q3T7FUE1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -361,7 +362,7 @@ theorem _root_.CFSG.ClassicalInvolution.Hat2A7E.HM.restrict [Finite G] (hΩ : HM
     have hKJ : K ≠ J := fun h => hne (by rw [h])
     obtain ⟨h1, h2⟩ := hΩ.omega4 K hK J hJ hKJ
     have hcard : Nat.card ↥(K.subgroupOf Y ⊓ J.subgroupOf Y) = Nat.card ↥(K ⊓ J) := by
-      rw [inf_subgroupOf_eq]
+      rw [subgroupOf_inf_subgroupOf]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hKY)).toEquiv
     rw [hcard]
     refine ⟨h1, fun h => ?_⟩

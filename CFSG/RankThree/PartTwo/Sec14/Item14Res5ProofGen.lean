@@ -7,6 +7,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec4.Item424ProofInnerBar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -61,7 +65,7 @@ theorem sSup_eq_top_of_conj_mem {X Γ : Type*} [Group X] [Group Γ] (φ : X ≃*
     · rw [hYdef, Subgroup.card_map_of_injective φ.symm.injective,
         Subgroup.card_map_of_injective (MulAut.conj g).injective]
       exact hV3 i
-    · refine Item148PtRes2.le_normalizer_of_conj_mem' fun x hx y hy => ?_
+    · refine le_normalizer_of_forall_conj fun x hx y hy => ?_
       obtain ⟨p, hp, hgp⟩ := hgE x hx
       rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm] at hy ⊢
       obtain ⟨v, hv, hgv⟩ := hy
@@ -119,7 +123,7 @@ theorem iSup_V_eq_top : ⨆ i, V i = ⊤ := by
     rw [he]
     exact mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (mul_mem (hB 2) (hA 0)) (hB 1)) (hA 3))
       (hA 0)) (hB 1)) (hA 2)
-  rw [eq_top_iff, ← closure_pair_eq_top m22_eq m22a.2 m22b.2, Subgroup.closure_le]
+  rw [eq_top_iff, ← closure_pair_top m22_eq m22a.2 m22b.2, Subgroup.closure_le]
   rintro _ (rfl | rfl)
   · exact ha
   · exact hb
@@ -204,7 +208,7 @@ theorem step142LowerGenM22_of
   intro G _ _ A c L h ⟨φ⟩
   have hspor := Sec13.sporadicModels131
   obtain ⟨-, h9, hAc⟩ := point_facts_of_inner h131 hspor h.toSec13Data
-    (center_eq_bot_of_mulEquiv φ hspor.1.2)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv φ hspor.1.2)
     (not_isLThreePi_of_mulEquiv φ KFacts.KS14.not_isoLThreePi_M22)
   exact sSup_autThetaQuot_eq_top_of_inner h hAc
     (sSup_eq_top_of_mulEquiv_M22 φ (card_image_inf h h9))

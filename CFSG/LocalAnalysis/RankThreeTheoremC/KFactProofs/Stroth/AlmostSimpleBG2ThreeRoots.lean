@@ -40,7 +40,7 @@ theorem rootChar_g2a_eq_one_of_det_three {a : Fin Tag.G2.rank → Kˣ}
       have : (g2a : Fin Tag.G2.rank → ℤ) g2ir = 0 := by decide
       rw [this, hk₁, hk₂]
       ring
-  rw [hg, rootChar_add, rootChar_zsmul, rootChar_zsmul, hX, hY, one_zpow, one_zpow, mul_one]
+  rw [hg, rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hX, hY, one_zpow, one_zpow, mul_one]
 
 theorem g2_det_three_dvd : ∀ u ∈ g2RootPairs, ∀ v ∈ g2RootPairs,
     (u.1 * v.2 - u.2 * v.1 = 3 ∨ u.1 * v.2 - u.2 * v.1 = -3) →
@@ -75,7 +75,7 @@ theorem rootCharKernel_G2_cases_three {a : Fin Tag.G2.rank → Kˣ} (hap : a ^ 3
   · obtain ⟨α, hα⟩ := hne
     refine Or.inr ⟨α, hα.1, ?_⟩
     have hneg : -α ∈ rootCharKernel a :=
-      ⟨IsRoot.neg hα.1, by rw [rootChar_neg_eq_inv, hα.2, inv_one]⟩
+      ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hα.2, inv_one]⟩
     ext β
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
     constructor
@@ -116,7 +116,7 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2_three
       rw [hwg, mul_smul, mul_smul, inv_smul_smul, simple_smul, reflect_single_self, smul_neg]
     have h1 : (rootChar a (g • (Pi.single i 1 : Fin Tag.G2.rank → ℤ)))⁻¹ =
         rootChar a (g • (Pi.single i 1 : Fin Tag.G2.rank → ℤ)) := by
-      rw [← rootChar_neg_eq_inv, ← hwα, hw']
+      rw [← ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, ← hwα, hw']
     have h2 : rootChar a (g • (Pi.single i 1 : Fin Tag.G2.rank → ℤ)) ^ (2 : ℤ) = 1 := by
       rw [zpow_two]
       calc _ = (rootChar a (g • (Pi.single i 1 : Fin Tag.G2.rank → ℤ)))⁻¹ *
@@ -129,17 +129,17 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2_three
   rcases g2_weyl_cases w with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ |
     ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
   ·
-    have hw1 : w = 1 := weyl_G2_ext (by rw [h1, one_smul]) (by rw [h2, one_smul])
+    have hw1 : w = 1 := ComponentClassification.RankTwoExceptional.weyl_eq_of_smul (by rw [h1, one_smul]) (by rw [h2, one_smul])
     rw [hw1]
     exact one_mem _
   ·
-    refine hrefl 1 g2ia (weyl_G2_ext ?_ ?_)
+    refine hrefl 1 g2ia (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1, one_mul, inv_one, mul_one, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
     · rw [h2, one_mul, inv_one, mul_one, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
   ·
-    refine hrefl 1 g2ir (weyl_G2_ext ?_ ?_)
+    refine hrefl 1 g2ir (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1, one_mul, inv_one, mul_one, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
     · rw [h2, one_mul, inv_one, mul_one, simple_smul]
@@ -153,13 +153,13 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2_three
         by decide]
       norm_num)
   ·
-    refine hrefl (simple .G2 g2ia) g2ir (weyl_G2_ext ?_ ?_)
+    refine hrefl (simple .G2 g2ia) g2ir (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1, hinv, mul_smul, mul_smul, simple_smul, simple_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
     · rw [h2, hinv, mul_smul, mul_smul, simple_smul, simple_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
   ·
-    refine hrefl (simple .G2 g2ir) g2ia (weyl_G2_ext ?_ ?_)
+    refine hrefl (simple .G2 g2ir) g2ia (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1, hinv, mul_smul, mul_smul, simple_smul, simple_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
     · rw [h2, hinv, mul_smul, mul_smul, simple_smul, simple_smul, simple_smul]
@@ -167,7 +167,7 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2_three
   · exact hrot3 _ _ h1 h2 (Or.inl (by decide)) (by decide) (by decide)
   · exact hrot3 _ _ h1 h2 (Or.inl (by decide)) (by decide) (by decide)
   ·
-    refine hrefl (simple .G2 g2ia * simple .G2 g2ir) g2ia (weyl_G2_ext ?_ ?_)
+    refine hrefl (simple .G2 g2ia * simple .G2 g2ir) g2ia (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1]
       simp only [mul_inv_rev, hinv, mul_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
@@ -175,7 +175,7 @@ theorem rootCharStabilizer_le_kernelReflectionGroup_G2_three
       simp only [mul_inv_rev, hinv, mul_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)
   ·
-    refine hrefl (simple .G2 g2ir * simple .G2 g2ia) g2ir (weyl_G2_ext ?_ ?_)
+    refine hrefl (simple .G2 g2ir * simple .G2 g2ia) g2ir (ComponentClassification.RankTwoExceptional.weyl_eq_of_smul ?_ ?_)
     · rw [h1]
       simp only [mul_inv_rev, hinv, mul_smul, simple_smul]
       exact List.ofFn_injective (by decide +kernel)

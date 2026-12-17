@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Statements
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Struct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,7 +19,7 @@ theorem asc82Lemma43_of (h36 : Asc82Lemma36) (h37 : Asc82Lemma37) (h42 : Asc82Le
   have hz2 : orderOf z = 2 := hctx.pocket.1
   have hs2 : orderOf s = 2 := by
     show orderOf (g⁻¹ * z * g) = 2
-    rw [orderOf_conjugate_eq z g, hz2]
+    rw [GF2Type.CenterFour.orderOf_conj_eq' z g, hz2]
   have hsN : s ∈ normalizer (L : Set G) := sec4_mem_normalizer h36 hSLB s hgs
   have hL : IsOmega7Group L := sec4_isOmega7Group hctx.toSec4Setting
   have hE : CFSG.inSubgroup CFSG.layer (L ⊓ centralizer ({s} : Set G)) = ⊥ :=

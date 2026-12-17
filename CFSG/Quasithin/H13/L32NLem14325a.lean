@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -145,41 +146,5 @@ theorem centralizes_of_pow_five [Finite G] {W C : Subgroup G} (hW2 : ∀ w ∈ W
   calc s * w * s⁻¹ = s ^ (5 ^ k) * (((s ^ 2) ^ j)⁻¹ * w * (s ^ 2) ^ j) * (s ^ (5 ^ k))⁻¹ := by
         rw [hsk]; group
     _ = w := by rw [hw', hs5 w hw]
-
-omit [Group G] in
-theorem mem_of_normal_of_not_dvd_relIndex [Group G] {N M : Subgroup G}
-    (hN : (N.subgroupOf M).Normal) {p : ℕ} (hp : p.Prime) (hidx : ¬ p ∣ N.relIndex M) {x : G}
-    (hx : x ∈ M) {k : ℕ} (hk : x ^ (p ^ k) = 1) : x ∈ N := by
-  have := hN
-  let x' : M := ⟨x, hx⟩
-  let q : M ⧸ N.subgroupOf M := QuotientGroup.mk x'
-  have h1 : q ^ (p ^ k) = 1 := by
-    change QuotientGroup.mk (x' ^ (p ^ k)) = 1
-    have : x' ^ (p ^ k) = 1 := Subtype.ext (by simpa using hk)
-    rw [this]
-    rfl
-  have h2 : orderOf q ∣ N.relIndex M := orderOf_dvd_natCard q
-  have h3 : orderOf q ∣ p ^ k := orderOf_dvd_of_pow_eq_one h1
-  have hcop : Nat.Coprime (p ^ k) (N.relIndex M) :=
-    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd hp).2 hidx)
-  have h4 : orderOf q = 1 := Nat.eq_one_of_dvd_coprimes hcop h3 h2
-  have h5 : q = 1 := orderOf_eq_one_iff.mp h4
-  exact (QuotientGroup.eq_one_iff x').1 h5
-
-omit [Group G] in
-theorem le_of_isSubnormal [Group G] {H K : Subgroup G} (h : IsSubnormal H K) : H ≤ K :=
-  h.le
-
-theorem mem_of_subnormal_of_pow_eq_one {H K : Subgroup G} (h : IsSubnormal H K) {p : ℕ}
-    (hp : p.Prime) (hidx : ¬ p ∣ H.relIndex K) {x : G} (hxK : x ∈ K) {k : ℕ}
-    (hk : x ^ (p ^ k) = 1) : x ∈ H := by
-  induction h with
-  | refl => exact hxK
-  | @step H M K hHM hN hMK ih =>
-    have hMK' : M ≤ K := le_of_isSubnormal hMK
-    have hmul := Subgroup.relIndex_mul_relIndex H M K hHM hMK'
-    have hHM' : ¬ p ∣ H.relIndex M := fun hd => hidx (hmul ▸ Dvd.dvd.mul_right hd _)
-    have hMK'' : ¬ p ∣ M.relIndex K := fun hd => hidx (hmul ▸ Dvd.dvd.mul_left hd _)
-    exact mem_of_normal_of_not_dvd_relIndex hN hp hHM' (ih hMK'' hxK) hk
 
 end CFSG.Quasithin.H13.L14325

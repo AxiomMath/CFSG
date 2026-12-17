@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage4.T2NumGtMixSecDefs
 public import CFSG.GH74.GLS.Stage4.T2SL3C
 public import CFSG.GH74.GLS.Stage4.T2SL3O
 public import CFSG.GH74.GLS.Stage4.T2SL5
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -58,7 +60,7 @@ theorem ch6Mix_f5 :
     rintro f ⟨hfF, hfK⟩
     have hfz : f ∈ Subgroup.zpowers z :=
       t2C_cent_K hSet hRem hSctx f hfK (fun s hs => hFcentS f hfF s hs)
-    rcases t2C_zpowers_cases hzz hfz with h | h
+    rcases zpowers_cases hzz hfz with h | h
     · exact Subgroup.mem_bot.2 h
     · exfalso
       have hodd := hFodd' f hfF

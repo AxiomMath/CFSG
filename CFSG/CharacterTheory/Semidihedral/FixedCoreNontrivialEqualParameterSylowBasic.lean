@@ -2,6 +2,11 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialCore
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterGeneric
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -89,7 +94,7 @@ theorem exists_mul_mem_centralizer_of_card_sylow_two {C : Subgroup G} {t : G} (h
     apply Subtype.ext
     change t * t = 1
     rw [← pow_two, ← ht, pow_orderOf_eq_one]
-  rcases zpowers_cases_of_mul_self ht2 _ hmem' with h1 | h1
+  rcases zpowers_involution ht2 _ hmem' with h1 | h1
   · exfalso
     have h2 : t = 1 := by
       have := congrArg Subtype.val h1
@@ -105,66 +110,10 @@ theorem exists_mul_mem_centralizer_of_card_sylow_two {C : Subgroup G} {t : G} (h
     calc (c : G) * f * t = (c : G) * (f * t * f⁻¹) * (c : G)⁻¹ * ((c : G) * f) := by group
       _ = t * ((c : G) * f) := by rw [h2]
 
-theorem sup_mem_normalizer {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj g).toMonoidHom := by
-    apply sup_le
-    · intro a ha
-      rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hA a).mp ha)
-    · intro b hb
-      rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hB b).mp hb)
-  apply mem_normalizer_of_conj_mem
-  intro x hx
-  have := hle hx
-  rwa [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-
-omit [Finite G] in
-theorem conj_mem_centralizer {Q : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (Q : Set G))
-    {c : G} (hc : c ∈ Subgroup.centralizer (Q : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (Q : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro y hy
-  have hy' : g⁻¹ * y * g ∈ Q := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) y).mp hy
-    rwa [inv_inv] at this
-  have h1 := hc _ hy'
-  calc y * (g * c * g⁻¹) = g * ((g⁻¹ * y * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
-    _ = g * c * g⁻¹ * y := by group
-
 theorem mem_normalizer_centralizer_of_mem {Q : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (Q : Set G)) :
     g ∈ Subgroup.normalizer ((Subgroup.centralizer (Q : Set G) : Subgroup G) : Set G) :=
-  mem_normalizer_of_conj_mem fun _ hc => conj_mem_centralizer hg hc
-
-omit [Finite G] in
-theorem centralizer_conj_eq_map (g x : G) :
-    Subgroup.centralizer {g * x * g⁻¹} =
-      (Subgroup.centralizer {x}).map (MulAut.conj g).toMonoidHom := by
-  ext y
-  constructor
-  · intro hy
-    refine ⟨g⁻¹ * y * g, ?_, by simp [mul_assoc]⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [hy]
-      _ = x * (g⁻¹ * y * g) := by group
-  · rintro ⟨z, hz, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hz
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * z * g⁻¹ * (g * x * g⁻¹) = g * (z * x) * g⁻¹ := by group
-      _ = g * (x * z) * g⁻¹ := by rw [hz]
-      _ = g * x * g⁻¹ * (g * z * g⁻¹) := by group
-
-omit [Finite G] in
-theorem card_centralizer_conj (g x : G) :
-    Nat.card (Subgroup.centralizer {g * x * g⁻¹}) = Nat.card (Subgroup.centralizer {x}) := by
-  rw [centralizer_conj_eq_map, Subgroup.card_map_of_injective (MulAut.conj g).injective]
+  mem_normalizer_of_forall fun _ hc => centralizer_normalized hg hc
 
 theorem exists_mem_normalizer_not_mem {p n : ℕ} [hp : Fact p.Prime] {H : Subgroup G}
     (hH : Nat.card H = p ^ n) (hdvd : p ^ (n + 1) ∣ Nat.card G) :
@@ -212,7 +161,7 @@ theorem le_centralizer_of_inf_centralizer_eq_bot {U B : Subgroup G} {u : G}
     calc (b * b) * x = x * (x⁻¹ * (b * b)) * x := by group
       _ = x * ((b * b) * x⁻¹) * x := by rw [h6]
       _ = x * (b * b) := by group
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_sq_of_odd (hBodd b hb))
+  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_mul_self_of_odd (hBodd b hb))
   have h7 := h5.zpow_left k
   rw [hk] at h7
   rw [Subgroup.mem_centralizer_singleton_iff]
@@ -222,14 +171,14 @@ omit [Finite G] in
 theorem map_conj_le_centralizer {X : Subgroup G} {g x : G}
     (hX : X ≤ Subgroup.centralizer {x}) :
     X.map (MulAut.conj g).toMonoidHom ≤ Subgroup.centralizer {g * x * g⁻¹} := by
-  rw [centralizer_conj_eq_map]
+  rw [Assembly.Dichotomy.centralizer_conj_eq]
   exact Subgroup.map_mono hX
 
 theorem le_normalizer_map_conj {X W : Subgroup G} {g : G}
     (hgW : g ∈ Subgroup.normalizer (W : Set G)) (hWX : W ≤ Subgroup.normalizer (X : Set G)) :
     W ≤ Subgroup.normalizer ((X.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
   intro w hw
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   rintro _ ⟨z, hz, rfl⟩
   have hw' : g⁻¹ * w * g ∈ W := by
     have := (Subgroup.mem_normalizer_iff.mp (inv_mem hgW) w).mp hw

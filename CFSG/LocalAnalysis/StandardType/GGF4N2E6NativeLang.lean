@@ -18,6 +18,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Borel
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -65,7 +66,7 @@ theorem e6NativeC_pairwise_commute (M N : SL2 Ω) :
   refine List.Pairwise.imp_of_mem (fun {β γ} hβ hγ hne => ?_) e6NativeC_check.1
   have h0 := e6NativeC_check.2.2.1 β hβ γ hγ hne
   exact rootSL2_commute_of_orth (e6NativeC_isRoot hβ) (e6NativeC_isRoot hγ) h0
-    (e6_not_isRoot_add_of_orth (e6NativeC_isRoot hβ) (e6NativeC_isRoot hγ) h0)
+    (LangRat.not_isRoot_add_of_orthogonal_E6 (e6NativeC_isRoot hβ) (e6NativeC_isRoot hγ) h0)
     (e6_not_isRoot_sub_of_orth (e6NativeC_isRoot hβ) (e6NativeC_isRoot hγ) h0) M N
 
 @[expose] def nativeCas (M : SL2 Ω) : ModGL Tag.E6 Ω :=

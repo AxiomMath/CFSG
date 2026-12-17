@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixty
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Sp4G2TwoAutInnerHolds
 public import CFSG.Quasithin.Background.Sp4InfGeo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenTen
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -223,7 +227,7 @@ theorem sp4_rootLine_setup (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Sub
     norm_num at h8
     omega
   have hpn : p ∣ 2 ^ n + 1 :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_of_cong hcong
+    dvd_of_cong hcong
   have hZ : Subgroup.center (Bar2 X) = ⊥ :=
     Inputs1719.center_eq_bot_of_rootLineShape (Y := Bar2 X) (n := n) hq
       (Or.inr (Or.inl hSpBar2))
@@ -233,7 +237,7 @@ theorem sp4_rootLine_setup (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Sub
   have hrdata : ∃ r : ℕ, r.Prime ∧ 7 ≤ r ∧ r ∣ 2 ^ n - 1 ∧ X = Opp r D.M ∧
       2 ≤ CFSG.Open.pRank r D.M := by
     obtain ⟨r, hr, hrdvd⟩ := s13_exists_prime_dvd hn1
-    have hr7 : 7 ≤ r := s13_seven_le_of_dvd hodd hr hrdvd
+    have hr7 : 7 ≤ r := seven_le_of_prime_dvd_two_pow_sub_one hodd hr hrdvd
     have hr2 : r ≠ 2 := by omega
     have hXr : X = Opp r D.M := (hmore.2 r hr (by omega) hrdvd).1
     obtain ⟨E, hE, hEel, hEcard⟩ :=
@@ -294,7 +298,7 @@ theorem sp4Data_of_df (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgroup
           exact absurd hKcard (Finite.one_lt_card).ne'
         · exact h0
       exact absurd (lieModel_eq_of_isChar2LieShape hSp S17.isChar2LieShape_PSp
-        (isL2_of_isOmegaMinus_four hk hOm4)).1 (by decide)
+        (KOB.isL2_of_isOmegaMinus_four hk hOm4)).1 (by decide)
   · exact (h9 h4).elim
   · exact (h8 h5).elim
   · exact absurd (lieModel_eq_of_isChar2LieShape hSp S17.isChar2LieShape_PSp
@@ -333,7 +337,7 @@ theorem not_swapsParabolics_of_isSp4_df (D : Data G) {V₀ V : Subgroup G} {p : 
   have hSpX : IsSp4 ↥(barSub V₀ V hV X) n := by
     rw [hXdef]
     exact hSp
-  exact (hKns (Vtil V₀ V hV) (s15_Infra_vtil_sq_eq_one V₀ V hV)
+  exact (hKns (Vtil V₀ V hV) (s15_LP_vtil_sq_eq_one V₀ V hV)
       (barSub V₀ V hV X) (barSub V₀ V hV D.T) n hYnorm hSyl hSpX hSumIso)
     (swapsParabolics_barSub_of_hyp18 D h hSp hBar2 hswap)
 
@@ -439,7 +443,7 @@ theorem exists_mem_inf_mul_centOverO2 (D : Data G) {V₀ V : Subgroup G} {p : �
       rfl
     exact (UC6S846.rhoL_fix_iff X ⟨(s' : G)⁻¹ * t, hnorm⟩ ⟨l, hl⟩).1 hfix
   refine ⟨(s' : G), ⟨hsT, hsX⟩, ?_⟩
-  refine (mem_centOverO2_iff (X := D.M) (L := X)).2 ⟨?_, ?_⟩
+  refine (UC410.mem_centOverO2_iff_uc410 (X := D.M) (L := X)).2 ⟨?_, ?_⟩
   · exact D.M.mul_mem (D.M.inv_mem (hXM hsX)) (D.sylowM.le ht)
   · intro l hl
     exact hcomm l hl
@@ -475,7 +479,7 @@ theorem actTil_eq_mul_of_centOverO2 (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
   obtain ⟨s, hs, hc⟩ := exists_mem_inf_mul_centOverO2 D h hX hTL hns hodd hSp hZ t ht
   have hsT : s ∈ D.T := hs.1
   have hsX : s ∈ X := hs.2
-  have hcM : s⁻¹ * t ∈ D.M := (mem_centOverO2_iff (X := D.M) (L := X)).1 hc |>.1
+  have hcM : s⁻¹ * t ∈ D.M := (UC410.mem_centOverO2_iff_uc410 (X := D.M) (L := X)).1 hc |>.1
   refine ⟨s, hs, s⁻¹ * t, hc, by group, ?_⟩
   intro hss hcs
   constructor
@@ -489,7 +493,7 @@ theorem actTil_eq_mul_of_centOverO2 (D : Data G) {V₀ V : Subgroup G} {p : ℕ}
     have hgl : (g : G) ∈ X := hgX
     have hgls : (g : G) ∈ stabTil V₀ V := hXstab hgl
     have hcomm : (s⁻¹ * t) * (g : G) * (s⁻¹ * t)⁻¹ * (g : G)⁻¹ ∈ pCoreOf 2 X :=
-      (mem_centOverO2_iff (X := D.M) (L := X)).1 hc |>.2 (g : G) hgl
+      (UC410.mem_centOverO2_iff_uc410 (X := D.M) (L := X)).1 hc |>.2 (g : G) hgl
     have hcommS : (s⁻¹ * t) * (g : G) * (s⁻¹ * t)⁻¹ * (g : G)⁻¹ ∈ stabTil V₀ V :=
       (stabTil V₀ V).mul_mem
         ((stabTil V₀ V).mul_mem
@@ -576,7 +580,7 @@ theorem le_normalizer_preBarSub_of_centOverO2 (D : Data G) {V₀ V : Subgroup G}
   obtain ⟨s, hs, c, hc, ht_eq, hprops⟩ :=
     actTil_eq_mul_of_centOverO2 D h hX hTL hns hodd hSp hZ ht hts
   have hsX : s ∈ X := hs.2
-  have hcM : c ∈ D.M := (mem_centOverO2_iff (X := D.M) (L := X)).1 hc |>.1
+  have hcM : c ∈ D.M := (UC410.mem_centOverO2_iff_uc410 (X := D.M) (L := X)).1 hc |>.1
   have hcs : c ∈ stabTil V₀ V := hMstab hcM
   obtain ⟨-, hcen⟩ := hprops (hXstab hsX) hcs
   have hsN : s ∈ Subgroup.normalizer (X : Set G) := Subgroup.le_normalizer hsX

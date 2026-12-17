@@ -5,6 +5,8 @@ import CFSG.RankThree.PartOne.S10.EmbeddingTransport
 import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -55,7 +57,7 @@ theorem inf_inSubgroup_theta_le_inSubgroup_theta [Finite G] {p : ℕ} (hp : p.Pr
   have hWL : θL ⊔ T ≤ L := sup_le hθLL inf_le_left
   have hLW : L ≤ normalizer ((θL ⊔ T : Subgroup G) : Set G) := by
     refine hLX.le.trans (sup_le (fun m hm => ?_) (le_sup_left.trans Subgroup.le_normalizer))
-    exact mem_normalizer_sup (hLθL hm.1) (mem_normalizer_inf (Subgroup.le_normalizer hm.1)
+    exact mem_normalizer_sup' (hLθL hm.1) (mem_normalizer_inf_of_mem (Subgroup.le_normalizer hm.1)
       (hXθX hm.2))
   exact le_sup_right.trans (le_inSubgroup_theta_of_normal_solvable hp hWL hLW hWs hWp)
 
@@ -84,7 +86,7 @@ theorem residual_supplement_of_perfect_cover [Finite G] {p : ℕ} (hp : p.Prime)
     rw [mul_one, ← hUset] at h
     exact h
   have hKLd : K ≤ Ld := by
-    have h := EmbeddingTransport.le_inSubgroup_perfectResidual_of_isPerfect hKU
+    have h := U4F.le_inSubgroup_perfectResidual_of_perfect hKU
       (Subgroup.isPerfect_iff.mpr hK)
     rwa [hUres] at h
   refine ⟨hKLd, le_antisymm ?_ (sup_le hθLL hKLd)⟩

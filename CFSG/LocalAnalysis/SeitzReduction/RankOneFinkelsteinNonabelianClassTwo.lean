@@ -32,7 +32,7 @@ theorem abelian_omega_or_elem (hc : ∀ a b : U, a * b = b * a) :
   · exact Or.inl fun x hx => hEA ((hE x).mpr hx)
   ·
     right
-    obtain ⟨e₀, he₀E, he₀A⟩ := IsConcreteLE.not_le_iff_exists.mp hEA
+    obtain ⟨e₀, he₀E, he₀A⟩ := not_le_iff_exists_mem_notMem.mp hEA
     set psiH := psiHomOfComm hc t with hpsiH
     have hpsiE : ∀ e ∈ E, psi t e ∈ fixSubgroup t := by
       intro e he

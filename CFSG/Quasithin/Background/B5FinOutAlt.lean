@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.B5Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingOutsideSix
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -31,7 +33,7 @@ theorem outAbelian_of_isMulCommutative_outer {L : Type} [Group L]
 theorem outAbelian_of_card_outer_le_four {L : Type} [Group L] [Finite (Outer L)]
     (h : Nat.card (Outer L) ≤ 4) : OutAbelian L :=
   outAbelian_of_isMulCommutative_outer
-    (CFSG.ComponentClassification.CatalogueSchreierAlternating.commutative_of_card_le_four h)
+    (commutative_of_card_le_four h)
 
 theorem outAbelian_alternatingGroup {n : ℕ} (h5 : 5 ≤ n) (h8 : n ≤ 8) :
     OutAbelian ↥(alternatingGroup (Fin n)) := by
@@ -46,23 +48,9 @@ theorem outAbelian_alternatingGroup {n : ℕ} (h5 : 5 ≤ n) (h8 : n ≤ 8) :
     have : Finite (Outer ↥(alternatingGroup (Fin n))) := Nat.finite_of_card_ne_zero hne
     exact outAbelian_of_card_outer_le_four (Nat.le_of_dvd (by norm_num) hdvd |>.trans (by norm_num))
 
-theorem nonempty_commutator_equiv_alternating {Ω : Type*} [Group Ω] {M : Subgroup Ω} {n : ℕ}
-    (hn : 5 ≤ n) (e : ↥M ≃* Equiv.Perm (Fin n)) :
-    Nonempty (↥⁅M, M⁆ ≃* ↥(alternatingGroup (Fin n))) := by
-  have hA : commutator (Equiv.Perm (Fin n)) = alternatingGroup (Fin n) :=
-    alternatingGroup.commutator_perm_eq (by simpa using hn)
-  have hmap : (commutator ↥M).map e.toMonoidHom = alternatingGroup (Fin n) := by
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top,
-      MonoidHom.range_eq_top.2 e.surjective, ← commutator_def, hA]
-  have h1 : (commutator ↥M).map M.subtype = ⁅M, M⁆ := Subgroup.map_subtype_commutator M
-  exact ⟨((MulEquiv.subgroupCongr h1.symm).trans
-    (Subgroup.equivMapOfInjective _ M.subtype M.subtype_injective).symm).trans
-      ((Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans
-        (MulEquiv.subgroupCongr hmap))⟩
-
 theorem outAbelian_commutator_of_perm {Ω : Type} [Group Ω] {M : Subgroup Ω} {n : ℕ}
     (h5 : 5 ≤ n) (h8 : n ≤ 8) (e : ↥M ≃* Equiv.Perm (Fin n)) : OutAbelian ↥⁅M, M⁆ := by
-  obtain ⟨f⟩ := nonempty_commutator_equiv_alternating h5 e
+  obtain ⟨f⟩ := commutator_equiv_alternating h5 e
   exact outAbelian_of_mulEquiv f.symm (outAbelian_alternatingGroup h5 h8)
 
 theorem outAbelian_of_card_mulAut_le {G : Type} [Group G] [Finite G]

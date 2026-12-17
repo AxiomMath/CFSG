@@ -5,6 +5,7 @@ import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.GroupAction.Defs
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card_2
 
 open MulAction
 
@@ -18,7 +19,7 @@ set_option maxSynthPendingDepth 3
 variable {p a : ℕ} {P : Type*} [Group P] {X : Type*} [MulAction P X]
 
 theorem natCard_orbit_dvd_natCard (x : X) : Nat.card (orbit P x) ∣ Nat.card P :=
-  ⟨Nat.card (stabilizer P x), (natCard_orbit_mul_natCard_stabilizer x).symm⟩
+  ⟨Nat.card (stabilizer P x), (QuasithinUnique.Vol2Native.L239.card_orbit_mul_card_stabilizer x).symm⟩
 
 theorem exists_natCard_orbit_eq_pow (hp : p.Prime) (hP : Nat.card P = p ^ a) (x : X) :
     ∃ b ≤ a, Nat.card (orbit P x) = p ^ b :=

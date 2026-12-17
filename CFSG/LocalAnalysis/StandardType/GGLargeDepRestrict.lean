@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleFaithful
 import CFSG.LocalAnalysis.StandardType.GGRCAbsIrred
 import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleAdj
 import CFSG.LocalAnalysis.StandardType.GGDepARefl
+import CFSG.Mathlib.Logic.Relation
+import CFSG.Shared.LocalAnalysis.StandardType.GGIndepFixLineStep2Defs
 
 public section
 
@@ -15,36 +17,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma l04fD2_eqvGen_mem {α : Type*} {S : Set α} {R : α → α → Prop}
-    (hR : ∀ {x y : α}, R x y → x ∈ S ∧ y ∈ S) :
-    ∀ {x y : α}, Relation.EqvGen R x y → (x ∈ S ↔ y ∈ S) := by
-  intro x y h
-  exact Relation.EqvGen.rec (motive := fun a b _ => a ∈ S ↔ b ∈ S)
-    (fun a b hab => ⟨fun _ => (hR hab).2, fun _ => (hR hab).1⟩)
-    (fun a => Iff.rfl)
-    (fun a b hab ih => ih.symm)
-    (fun a b c hab hbc ihab ihbc => ihab.trans ihbc)
-    h
-
-private lemma l04fD2_eqvGen_subtype {α : Type*} {S : Set α} {R : α → α → Prop} {R' : S → S → Prop}
-    (hR : ∀ {x y : α}, R x y → x ∈ S ∧ y ∈ S)
-    (hstep : ∀ (a b : α) (ha : a ∈ S) (hb : b ∈ S), R a b → R' ⟨a, ha⟩ ⟨b, hb⟩)
-    {x y : α} (hx : x ∈ S) (hy : y ∈ S) (h : Relation.EqvGen R x y) :
-    Relation.EqvGen R' ⟨x, hx⟩ ⟨y, hy⟩ := by
-  exact Relation.EqvGen.rec (motive := fun a b _ =>
-      ∀ (ha : a ∈ S) (hb : b ∈ S), Relation.EqvGen R' ⟨a, ha⟩ ⟨b, hb⟩)
-    (fun a b hab ha hb => Relation.EqvGen.rel _ _ (hstep a b ha hb hab))
-    (fun a ha hb => by
-      have hsub : (⟨a, ha⟩ : S) = ⟨a, hb⟩ := Subtype.ext rfl
-      rw [hsub]
-      exact Relation.EqvGen.refl _)
-    (fun a b hab ih ha hb => (ih hb ha).symm)
-    (fun a b c hab hbc ihab ihbc ha hc => by
-      have hb : b ∈ S := (l04fD2_eqvGen_mem hR hab).mp ha
-      exact Relation.EqvGen.trans (⟨a, ha⟩ : S) (⟨b, hb⟩ : S) (⟨c, hc⟩ : S)
-        (ihab ha hb) (ihbc hb hc))
-    h hx hy
 
 private structure L04fD2Setup {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
@@ -121,12 +93,12 @@ private noncomputable def l04fD2_setup {p N : ℕ} [Fact p.Prime] {V : Type} [Ad
     apply Subtype.ext
     show ((g a w : ↥(ggFixLineT r s)) : V) = (w : V) - βU a w • cV a
     have h1 : ((g a w : ↥(ggFixLineT r s)) : V) = (a : V ≃ₗ[ZMod p] V) (w : V) := by
-      simp [g, ggLargeRho, l04fD2_restrict_apply, Subgroup.coe_inclusion]
+      simp [g, ggLargeRho, l6f2_restrict_apply, Subgroup.coe_inclusion]
     rw [h1, hformV a (w : V)]
     simp [βU, LinearMap.comp_apply]
   have hrefl : ∀ a : ↥S, GGLinRefl (g a) := by
     intro a
-    have h' := l04fD2_restrict_refl C.lin.p_ne_two (ggFixLineT r s)
+    have h' := l6f3_restrict_refl C.lin.p_ne_two (ggFixLineT r s)
       (Subgroup.inclusion hA ⟨a.1, hgenmem a⟩) (hcVmem a) (hβcV a) (hformV a)
     simpa [g, ggLargeRho, Subgroup.coe_inclusion] using h'
   have hQ : (ggLargeRho r s hA).range = Subgroup.closure (Set.range g) := by
@@ -183,7 +155,7 @@ private noncomputable def l04fD2_setup {p N : ℕ} [Fact p.Prime] {V : Type} [Ad
         (fun x y hx hy hxy => hpair_adj ⟨x, hx⟩ ⟨y, hy⟩ hxy.2.2)
         a.2 b.2 h0
     have : Std.Symm pairRel := ⟨fun a b h => ⟨h.2, h.1⟩⟩
-    rwa [Relation.EqvGen.eqvGen_eq_reflTransGen] at h'
+    rwa [Relation.eqvGen_eq_reflTransGen] at h'
   exact ⟨↥S, g, cU, βU, hQ, hrefl, hg, hβ, hspan, hker, hconn'⟩
 
 private lemma l04fD2_absIrred {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
@@ -235,7 +207,7 @@ private lemma l04fD2_hirr {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     change (((ggLargeRho r s hA a₀) w : ↥(ggFixLineT r s)) : V) ∈ W
     have h1 : (((ggLargeRho r s hA a₀) w : ↥(ggFixLineT r s)) : V) =
         (a₀ : V ≃ₗ[ZMod p] V) (w : V) := by
-      simp [ggLargeRho, l04fD2_restrict_apply, Subgroup.coe_inclusion]
+      simp [ggLargeRho, l6f2_restrict_apply, Subgroup.coe_inclusion]
     rw [h1]
     exact hWstab a₀ a₀.2 (w : V) hw
   rcases (l04fD2_absIrred C hconn hA).1 W' hinv with h | h
@@ -266,10 +238,10 @@ private lemma l04fD2_hend {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     ext u
     have hL : ((F ((ggLargeRho r s hA a₀) u) : ↥(ggFixLineT r s)) : V) =
         f ((a₀ : V ≃ₗ[ZMod p] V) (u : V)) := by
-      simp [F, ggLargeRho, l04fD2_restrict_apply, Subgroup.coe_inclusion]
+      simp [F, ggLargeRho, l6f2_restrict_apply, Subgroup.coe_inclusion]
     have hR : ((((ggLargeRho r s hA a₀) (F u) : ↥(ggFixLineT r s))) : V) =
         (a₀ : V ≃ₗ[ZMod p] V) (f (u : V)) := by
-      simp [F, ggLargeRho, l04fD2_restrict_apply, Subgroup.coe_inclusion]
+      simp [F, ggLargeRho, l6f2_restrict_apply, Subgroup.coe_inclusion]
     change ((F ((ggLargeRho r s hA a₀) u) : ↥(ggFixLineT r s)) : V) =
       (((ggLargeRho r s hA a₀) (F u) : ↥(ggFixLineT r s)) : V)
     rw [hL, hR, hfcomm a₀ a₀.2 (u : V) u.2]
@@ -316,7 +288,7 @@ theorem ggLargeDep_restrict {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup 
     have h2 : ((ggLargeRho r s hA a) ⟨u, huT⟩ : ↥(ggFixLineT r s)) = ⟨u, huT⟩ := by
       rw [h1]; rfl
     have h3 := congrArg Subtype.val h2
-    simpa [ggLargeRho, l04fD2_restrict_apply, Subgroup.coe_inclusion] using h3
+    simpa [ggLargeRho, l6f2_restrict_apply, Subgroup.coe_inclusion] using h3
   refine ⟨hA, (l04fD2_finrank_bounds C).1, (l04fD2_finrank_bounds C).2,
     hinj, l04fD2_absIrred C hconn hA, l04fD2_reflGen C hconn hA⟩
 

@@ -4,6 +4,7 @@ public import Certificates.Kernel.B433Alt.Exact
 public import Certificates.Kernel.B433Alt.Lab
 public import CFSG.Certificates.Kernel.B433Alt.LabSound
 public import CFSG.YGroups.DCE.B433Y333
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField_2
 
 set_option maxRecDepth 100000
 
@@ -70,8 +71,8 @@ theorem setupG_H : setupG.H = Hh hsw := rfl
 theorem stab_mem {j g : ℕ} (h : stabAt CFSG.KD.B4A.RD (nat_lit 5965) g j = true) :
     wVal (yGen 4 3 2) (CFSG.KD.B4A.RW g) ∈ CFSG.YGroups.DCE.B.stabSub setupG (Xn j) := by
   unfold stabAt at h
-  rw [sB_eq] at h
-  simp only [andB_iff] at h
+  rw [CFSG.KC.B4A.ar_sB] at h
+  simp only [CFSG.KC.B433Alt.stL_andB_eq_true] at h
   obtain ⟨hg, hs, hj⟩ := h
   rw [CFSG.YGroups.DCE.B.mem_stabSub]
   have := (Xn_facts g (Nat.blt_eq.mp hg)).2.1 hs
@@ -85,7 +86,7 @@ theorem stabsAt_spec {j G nG : ℕ} (h : stabsAt CFSG.KD.B4A.RD (nat_lit 5965) G
   | succ n ih =>
     change andB (stabsAt CFSG.KD.B4A.RD (nat_lit 5965) G n j)
       (stabAt CFSG.KD.B4A.RD (nat_lit 5965) (fld G (Nat.mul 20 n) (ones 20)) j) = true at h
-    rw [andB_iff] at h
+    rw [CFSG.KC.B433Alt.stL_andB_eq_true] at h
     intro k hk
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
     · exact ih h.1 k hk
@@ -122,7 +123,7 @@ theorem card_P333_ge (hG : 4154781481226426191177580544000000 ≤ Nat.card B433)
     intro i hi
     have h := lab_all i hi
     unfold CFSG.KD.B4AL.labChk labOK at h
-    simp only [andB_iff] at h
+    simp only [CFSG.KC.B433Alt.stL_andB_eq_true] at h
     obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
     exact ⟨h1, h2, Nat.blt_eq.mp h3, Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5, h6⟩
   have hidx : ∀ i < 8, nodeAt (idxOf (CFSG.KD.B4AL.LN.getD i 0)) = CFSG.KD.B4AL.LN.getD i 0 ∧

@@ -176,10 +176,6 @@ variable {A : Type*} [CommGroup A] {n : ℕ}
 
 @[expose] def altBaumProd (a : Fin n → A) (v : Fin n → ZMod 2) : A := ∏ x, a x ^ (v x).val
 
-private theorem pow_mod_two_of_mul_self {a : A} (h : a * a = 1) (m : ℕ) : a ^ (m % 2) = a ^ m := by
-  have h2 : a ^ 2 = 1 := by rw [pow_two]; exact h
-  conv_rhs => rw [← Nat.mod_add_div m 2, pow_add, pow_mul, h2, one_pow, mul_one]
-
 @[simp] theorem altBaumProd_zero (a : Fin n → A) : altBaumProd a 0 = 1 := by
   simp [altBaumProd]
 
@@ -188,7 +184,7 @@ theorem altBaumProd_add {a : Fin n → A} (ha : ∀ x, a x * a x = 1) (v w : Fin
   unfold altBaumProd
   rw [← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun x _ => ?_
-  rw [Pi.add_apply, ZMod.val_add, pow_mod_two_of_mul_self (ha x), pow_add]
+  rw [Pi.add_apply, ZMod.val_add, Quasithin.pow_mod_two_of_mul_self (ha x), pow_add]
 
 theorem map_altBaumProd {B : Type*} [CommGroup B] (f : A →* B) (a : Fin n → A) (v : Fin n → ZMod 2) :
     f (altBaumProd a v) = altBaumProd (fun x => f (a x)) v := by
@@ -218,7 +214,7 @@ theorem AltBaumSection.exists_coherent (hS : AltBaumSetup V K Φ) (hπ : AltBaum
   have hu₀' : Multiplicative.toAdd (π u₀) = altBaumY hn x₀ := by rw [hu₀]; rfl
   have hg : ∀ x : Fin n, ∃ k : ↥K, (Φ k : Perm (Fin n)) x₀ = x := fun x => by
     obtain ⟨σ, hσx⟩ :=
-      CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.exists_alt_apply_eq
+      exists_alt_apply_eq
         (by omega : 3 ≤ n) x₀ x
     obtain ⟨k, hk⟩ := hS.surj σ
     exact ⟨k, by rw [hk]; exact hσx⟩
@@ -385,7 +381,7 @@ theorem AltBaumSection.centralizes_of_commute (hS : AltBaumSetup V K Φ)
   have hξy : ∀ y : Fin n, ξ (ũ y) = ũ y := by
     intro y
     obtain ⟨σ, hσy⟩ :=
-      CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.exists_alt_apply_eq
+      exists_alt_apply_eq
         (by omega : 3 ≤ n) x₀ y
     obtain ⟨k, hk⟩ := hS.surj σ
     have hky : (Φ k : Perm (Fin n)) x₀ = y := by rw [hk]; exact hσy

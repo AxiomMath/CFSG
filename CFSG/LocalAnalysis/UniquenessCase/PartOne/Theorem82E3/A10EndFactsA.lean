@@ -57,23 +57,23 @@ private theorem le_M_of_sylow_five (F : A10Frame c) {H Q : Subgroup G}
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (hHQ hn)
   have hTnsyl : CFSG.ABGLocalTools.IsSylowOf 5
       (T.map (MulAut.conj n).toMonoidHom) Q := by
-    have h := CFSG.RankThree.PartTwo.Sec10.IsSylowOf.map_conj hTsyl n
+    have h := GH74.Generic.isSylowOf_map_conj_aux hTsyl n
     rw [hQmap] at h
     exact h
   obtain ⟨k, hkQ, hkT⟩ := hTsyl.exists_mem_conj hTnsyl
   have hEq : T.map (MulAut.conj n).toMonoidHom =
       T.map (MulAut.conj k).toMonoidHom := by
     ext x
-    rw [hkT x, CFSG.RankThree.PartTwo.Sec10.mem_map_conj_iff]
+    rw [hkT x, mem_map_conj_iff']
   have hmemN : k⁻¹ * n ∈ Subgroup.normalizer (T : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     calc T.map (MulAut.conj (k⁻¹ * n)).toMonoidHom
         = (T.map (MulAut.conj n).toMonoidHom).map (MulAut.conj k⁻¹).toMonoidHom :=
-          (CFSG.GroupTheory.map_conj_map_conj k⁻¹ n T).symm
+          (ct2_map_map k⁻¹ n T).symm
       _ = (T.map (MulAut.conj k).toMonoidHom).map (MulAut.conj k⁻¹).toMonoidHom := by
             rw [hEq]
       _ = T.map (MulAut.conj (k⁻¹ * k)).toMonoidHom :=
-            CFSG.GroupTheory.map_conj_map_conj k⁻¹ k T
+            ct2_map_map k⁻¹ k T
       _ = T := by rw [inv_mul_cancel]; ext x; simp
   have hkM : k ∈ D.M := hQM hkQ
   rw [show n = k * (k⁻¹ * n) by group]

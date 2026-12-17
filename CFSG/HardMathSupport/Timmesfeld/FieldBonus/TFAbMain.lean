@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.TFAbModels
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.TFAbMainLegs
 public import CFSG.HardMathSupport.Timmesfeld.FieldBonus.TFAbMainExc
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6Untw
+import CFSG.Models.Transport
 
 public section
 
@@ -20,8 +21,8 @@ theorem tfabClassification_of
   obtain ⟨t, n, p, f, hmod, hne⟩ := exists_lieModel_valid idx
   have hperf : Group.IsPerfect L := ⟨hq.1⟩
   have hmB : CFSG.Blueprint.LieModel (L ⧸ Subgroup.center L) t n p f :=
-    blueprintLieModel_of_models (models_lieModel_of_mulEquiv e.symm hmod)
-  have htab := center_dvd_table hGA (K := L) (isQuasisimple_of_open' hq) e hmod
+    blueprintLieModel_of_models (Models.LieModel.of_mulEquiv e.symm hmod)
+  have htab := center_dvd_table hGA (K := L) (Quasithin.B1Red.isQuasisimple_of_open hq) e hmod
   have hZd : 3 ∣ Nat.card (Subgroup.center L) := by rw [hZ]
   have h3t := hZd.trans htab
   rcases case_of_dvd_table Nat.prime_three (by norm_num) h3t with ⟨rfl, hg⟩ | ⟨rfl, hg⟩ |

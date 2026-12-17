@@ -38,7 +38,7 @@ theorem exists_uconj_transfer' (hn : 3 ≤ n) {X : Type} [Group X]
           MulAut (StatedProj (StatedSU n (p ^ f) K))).range := by
   obtain ⟨hinj', hInn'⟩ := conj_embedding hψ hInn (uConjAut h (by omega) H⁻¹)
   have hN : (MulAut.conj : StatedProj (StatedSU n (p ^ f) K) →*
-      MulAut (StatedProj (StatedSU n (p ^ f) K))).range.Normal := conj_range_normal
+      MulAut (StatedProj (StatedSU n (p ^ f) K))).range.Normal := CFSG.ComponentClassification.Burgoyne.PSL.conj_range_normal
   refine ⟨_, hinj', hInn', ?_, fun x => ?_⟩
   · change uConjAut h (by omega) H⁻¹ * ψ t * (uConjAut h (by omega) H⁻¹)⁻¹ = _
     rw [htA, ← map_inv, inv_inv, ← map_mul, ← map_mul]

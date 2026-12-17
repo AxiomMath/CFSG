@@ -29,7 +29,7 @@ theorem ninedep_model {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     exact ⟨8, nF, gens, x', b, by simp only [List.mem_append]; exact Or.inl (Or.inl hmem), e, hM⟩
   · by_cases hM : C.e ha 8 = 0
     · obtain ⟨nF, gens, x', b, hmem, e, hM'⟩ :=
-        ninedep_model_9m h α x u C hF.fix ha αa hha hx hM s hs o ho hH hA
+        pk5_main h α x u C hF.fix ha αa hha hx hM s hs o ho hH hA
       exact ⟨9, nF, gens, x', b, by simp only [List.mem_append]; exact Or.inr hmem, e, hM'⟩
     · obtain ⟨nF, gens, x', b, hmem, e, hM'⟩ :=
         ninedep_model_9 h α x u C ha αa hha hx hM s hs o ho hH hA

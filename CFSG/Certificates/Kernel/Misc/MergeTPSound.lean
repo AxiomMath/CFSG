@@ -235,12 +235,12 @@ theorem relP_step {n w kG : Nat} {GP : Nat → Nat} {s : Bool × List Nat} {p : 
       congr 1
       apply List.map_congr_left
       intro a _
-      rw [CFSG.KS.Raw.Orb.nIf_eq]
+      rw [SlpM.chk_nIf]
       simp
     · intro a ha
       rw [List.mem_map] at ha
       obtain ⟨c, hc, rfl⟩ := ha
-      rw [CFSG.KS.Raw.Orb.nIf_eq]
+      rw [SlpM.chk_nIf]
       split
       · exact hlt _
       · exact hb c hc
@@ -256,7 +256,7 @@ theorem relP_init {n b x : Nat} (hn : n ≤ 2 ^ 14) (hb : b < n) :
   refine ⟨rfl, fun _ => ⟨initP_eq b x n, by simp [initL], fun a ha => ?_⟩⟩
   simp only [initL, List.mem_map, List.mem_range] at ha
   obtain ⟨i, hi, rfl⟩ := ha
-  rw [CFSG.KS.Raw.Orb.nIf_eq]
+  rw [SlpM.chk_nIf]
   split <;> omega
 
 theorem mergeTK_of_mergeTP {n w kG b x : Nat} {GP : Nat → Nat} {L : List (Nat × Nat × Nat)}

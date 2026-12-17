@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT8YB2
 import CFSG.StronglyEmbedded.UniqueCosetFixedEng
 public import CFSG.ClassicalInvolution.Asc77.AscP1Lem75
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_conj_mem_mgrp (hs : Std8 p f Ω K J S R T W z t)
   have c := T8.ctxOf hP hW
   have hx2 : IsPGroup 2 (Subgroup.zpowers x) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hxo]; norm_num)
-  obtain ⟨y, hyH, hyS⟩ := T8.exists_conj_into_sylow S hSH hxH hx2
+  obtain ⟨y, hyH, hyS⟩ := exists_conj_into_sylow S hSH hxH hx2
   have hL' : conjSub y L ∈ Ω := hΩ.conjInvariant y L hL
   have hord : orderOf (y * x * y⁻¹) = 4 := by
     have := MulEquiv.orderOf_eq (MulAut.conj y) x
@@ -90,7 +91,7 @@ theorem mem_H274_of_conj_mem_sylow (hs : Std8 p f Ω K J S R T W z t) (hμ : MuI
   obtain ⟨hRΩ, hRK, hRS⟩ := hs.hR
   obtain ⟨hTΩ, hTJ, hTS⟩ := hs.hT
   have hJΩ : J ∈ Ω := hJ.1
-  have hJc : J ∈ dComp Ω K := T8.mem_dComp_of_mem_omegaNbr hJ
+  have hJc : J ∈ dComp Ω K := T7A.mem_dComp_of_mem_omegaNbr hJ
   have hntJ : ∀ J' ∈ twinSet Ω J, J' = J :=
     T8.noTwins_of_mem hΩ.conjInvariant htrans hs.noTwins hJΩ
   have hSH : (S : Subgroup G) ≤ T8.H274 Ω K z :=
@@ -190,7 +191,7 @@ theorem mem_H274_of_conj_mem_H274 (hs : Std8 p f Ω K J S R T W z t) (hμ : MuIs
     IsPGroup.of_card (n := 1) (by
       rw [Nat.card_zpowers, pow_one]
       exact orderOf_eq_prime (by rw [pow_two]; exact hb.sq) hb.ne_one)
-  obtain ⟨y, hyH, hyS⟩ := T8.exists_conj_into_sylow S hSH hg hb2
+  obtain ⟨y, hyH, hyS⟩ := exists_conj_into_sylow S hSH hg hb2
   have h1 : (g * y⁻¹)⁻¹ * z * (g * y⁻¹) ∈ (S : Subgroup G) := by
     have : (g * y⁻¹)⁻¹ * z * (g * y⁻¹) = y * (g⁻¹ * z * g) * y⁻¹ := by group
     rwa [this]

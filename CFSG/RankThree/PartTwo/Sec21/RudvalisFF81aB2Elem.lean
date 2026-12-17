@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.Transfer.WeaklyClosedPrime
 import CFSG.RankThree.PartOne.NF7J.EvenCount
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -11,36 +14,6 @@ open CFSG.CGT.Timmesfeld75 (conjSubgroup mem_conjSubgroup)
 open scoped Pointwise
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact h x
-  · intro hx
-    rw [← heq] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have := (MulAut.conj g).injective (hyx.trans rfl)
-      simpa using this
-    exact this ▸ hy
-
-omit [Finite G] in
-theorem exists_pow_eq_zpow {x : G} (hx : x ^ 3 = 1) (k : ℤ) : ∃ n : ℕ, n < 3 ∧ x ^ k = x ^ n := by
-  refine ⟨(k % 3).toNat, ?_, ?_⟩
-  · have h0 : 0 ≤ k % 3 := Int.emod_nonneg _ (by norm_num)
-    have h3 : k % 3 < 3 := Int.emod_lt_of_pos _ (by norm_num)
-    omega
-  · rw [zpow_eq_zpow_emod' k hx, ← zpow_natCast,
-      Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num))]
-    rfl
 
 section Coords
 
@@ -194,10 +167,6 @@ theorem pow_mul_cube (hb3 : b ^ 3 = 1) (hbW : ∀ y ∈ W, b * y = y * b) (hWB�
     _ = x ^ 3 := by rw [← pow_add, hd3, one_mul, pow_three, mul_assoc]
 
 end Cube
-
-theorem zpowers_le_normalizer {H : Subgroup G} {g : G} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) :
-    Subgroup.zpowers g ≤ Subgroup.normalizer (H : Set G) :=
-  (Subgroup.zpowers_le).2 (mem_normalizer_of_conj_mem h)
 
 theorem exists_of_mem_A {b : G} {B₂ : Subgroup G} (hb3 : b ^ 3 = 1)
     (hbn : ∀ x ∈ B₂, b * x * b⁻¹ ∈ B₂) {y : G} (hy : y ∈ Subgroup.zpowers b ⊔ B₂) :
@@ -423,13 +392,6 @@ namespace Setup
 variable {b b₁ b₂ b₃ c : G} {B₂ : Subgroup G} (h : Setup b b₁ b₂ b₃ c B₂)
 include h
 
-omit [Finite G] h in
-theorem mem₁ : b₁ ∈ Subgroup.closure ({b₁, b₂, b₃} : Set G) := Subgroup.subset_closure (by simp)
-omit [Finite G] h in
-theorem mem₂ : b₂ ∈ Subgroup.closure ({b₁, b₂, b₃} : Set G) := Subgroup.subset_closure (by simp)
-omit [Finite G] h in
-theorem mem₃ : b₃ ∈ Subgroup.closure ({b₁, b₂, b₃} : Set G) := Subgroup.subset_closure (by simp)
-
 omit [Finite G] in
 theorem b3 : b ^ 3 = 1 := h.B3 b b_mem_B
 
@@ -504,10 +466,10 @@ theorem card_cen_le {y : G} (hy : y ∈ Subgroup.zpowers b ⊔ B₂ ⊔ Subgroup
       _ = c ^ r * a * z := hz2
       _ = c ^ r * z * a := by rw [mul_assoc, haz, ← mul_assoc]
   refine (Subgroup.card_le_of_le hle).trans ?_
-  have h12 : b₁ * b₂ = b₂ * b₁ := h.B₁comm _ Setup.mem₁ _ Setup.mem₂
-  have h13 : b₁ * b₃ = b₃ * b₁ := h.B₁comm _ Setup.mem₁ _ Setup.mem₃
-  have h23 : b₂ * b₃ = b₃ * b₂ := h.B₁comm _ Setup.mem₂ _ Setup.mem₃
-  exact card_cen_cycle_le h12 h13 h23 (h.B₁3 _ Setup.mem₁) (h.B₁3 _ Setup.mem₂) (h.B₁3 _ Setup.mem₃)
+  have h12 : b₁ * b₂ = b₂ * b₁ := h.B₁comm _ mem_closure_cab201_c _ mem_closure_cab201_a
+  have h13 : b₁ * b₃ = b₃ * b₁ := h.B₁comm _ mem_closure_cab201_c _ mem_closure_cab201_b
+  have h23 : b₂ * b₃ = b₃ * b₂ := h.B₁comm _ mem_closure_cab201_a _ mem_closure_cab201_b
+  exact card_cen_cycle_le h12 h13 h23 (h.B₁3 _ mem_closure_cab201_c) (h.B₁3 _ mem_closure_cab201_a) (h.B₁3 _ mem_closure_cab201_b)
     h.B₁card h.c₁ h.c₂ h.c₃ hr12
 
 theorem relIndex_A_le :
@@ -612,9 +574,9 @@ theorem B_le_P : Subgroup.closure ({b, b₁, b₂, b₃} : Set G) ≤
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with rfl | rfl | rfl | rfl
   · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_zpowers _))
-  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (h.B₁B₂ Setup.mem₁))
-  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (h.B₁B₂ Setup.mem₂))
-  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (h.B₁B₂ Setup.mem₃))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (h.B₁B₂ mem_closure_cab201_c))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (h.B₁B₂ mem_closure_cab201_a))
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (h.B₁B₂ mem_closure_cab201_b))
 
 omit [Finite G] in
 theorem P_le_N : Subgroup.zpowers b ⊔ B₂ ⊔ Subgroup.zpowers c ≤
@@ -711,8 +673,8 @@ theorem exists_sylow (hΩ : ∀ x ∈ B₂, x ^ 3 = 1 → x ∈ Subgroup.closure
 omit [Finite G] in
 theorem b₁_ne_one : b₁ ≠ 1 := by
   intro h1
-  have hinj := coord_injective (h.B₁comm _ Setup.mem₁ _ Setup.mem₂) (h.B₁comm _ Setup.mem₁ _ Setup.mem₃)
-    (h.B₁comm _ Setup.mem₂ _ Setup.mem₃) (h.B₁3 _ Setup.mem₁) (h.B₁3 _ Setup.mem₂) (h.B₁3 _ Setup.mem₃) h.B₁card
+  have hinj := coord_injective (h.B₁comm _ mem_closure_cab201_c _ mem_closure_cab201_a) (h.B₁comm _ mem_closure_cab201_c _ mem_closure_cab201_b)
+    (h.B₁comm _ mem_closure_cab201_a _ mem_closure_cab201_b) (h.B₁3 _ mem_closure_cab201_c) (h.B₁3 _ mem_closure_cab201_a) (h.B₁3 _ mem_closure_cab201_b) h.B₁card
   have e : coord b₁ b₂ b₃ (1, 0, 0) = coord b₁ b₂ b₃ (0, 0, 0) := by
     simp [coord, h1]
   exact absurd (hinj e) (by decide)
@@ -731,7 +693,7 @@ theorem not_mem_commutator
   intro hb hmem
   obtain ⟨s, hs1, hs⟩ := hbN' hb hmem
   obtain ⟨x, hx, hxb⟩ := exists_cube_eq h.B₁B₂ h.B₂ab h.B₂3 h.B₁3 hΩ
-    (by rw [hB₂card, h.B₁card]; norm_num) Setup.mem₁
+    (by rw [hB₂card, h.B₁card]; norm_num) mem_closure_cab201_c
   have hfix : s * b₁ * s⁻¹ = b₁ := by
     rw [← hxb]
     exact conj_cube_eq h.B₁B₂ h.B₂ab h.B₁3 hs hx
@@ -742,7 +704,7 @@ theorem not_mem_commutator
   apply h.b₁_ne_one
   calc b₁ = b₁ * (b₁ * b₁) * (b₁ * b₁)⁻¹ := (mul_inv_cancel_right b₁ (b₁ * b₁)).symm
     _ = b₁ ^ 3 * (b₁ * b₁)⁻¹ := by rw [pow_three]
-    _ = 1 := by rw [h.B₁3 _ Setup.mem₁, hsq, inv_one, one_mul]
+    _ = 1 := by rw [h.B₁3 _ mem_closure_cab201_c, hsq, inv_one, one_mul]
 
 end Setup
 

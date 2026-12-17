@@ -16,16 +16,10 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived)
 
-private theorem exists_card_eq_two_pow {K : Type} [Field K] [Finite K] (hK2 : ringChar K = 2) :
-    ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = 2 ^ f := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨f, -, hcard⟩ := FiniteField.card K (ringChar K)
-  exact ⟨f, f.pos, by rw [Nat.card_eq_fintype_card, hcard, hK2]⟩
-
 theorem not_dvd_card_and_five_le_of_not_dvd_sq_sub_one {K : Type} [Field K] [Finite K] (hK2 : ringChar K = 2) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : ¬ p ∣ Nat.card K ^ 2 - 1) :
     ¬ p ∣ Nat.card K ∧ 5 ≤ p := by
-  obtain ⟨f, -, hcard⟩ := exists_card_eq_two_pow hK2
+  obtain ⟨f, -, hcard⟩ := RankThree.PartTwo.KFacts.exists_card_eq_two_pow hK2
   have h3 : 3 ∣ Nat.card K ^ 2 - 1 := by
     have h4 : (2 : ℕ) ^ f * 2 ^ f = 4 ^ f := by rw [← mul_pow]; norm_num
     rw [hcard, sq, h4]
@@ -104,16 +98,6 @@ private theorem label_of_exc {lab : GLALabel} {t : StatedLieTag} {f : ℕ}
     simp only [CFSG.StandardType.markTag, CFSG.StandardType.markDeg] at htag hdeg <;>
     (try split_ifs at htag hdeg) <;>
     simp_all [MI.DerivedLab]
-
-theorem conj_ne_one_of_center_eq_bot {G : Type} [Group G] (hZ : Subgroup.center G = ⊥)
-    {r : G} (hr1 : r ≠ 1) : MulAut.conj r ≠ 1 := by
-  intro h
-  refine hr1 (Subgroup.mem_bot.1 ?_)
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro g
-  have h1 := congrArg (fun f : MulAut G => f g) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  rwa [mul_inv_eq_iff_eq_mul, eq_comm] at h1
 
 theorem exists_chevModel_adjointGroup {τ : Tag}
     (hτ : τ = .G2 ∨ τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {K : Type} [Field K] [Finite K]
@@ -213,7 +197,7 @@ private theorem component_lieModel {τ : Tag}
     (hJ : IsComponentOf J (Subgroup.centralizer ({r} : Set ↥(adjointGroup τ K)))) :
     ∃ (t : StatedLieTag) (n m : ℕ), 2 ≤ m ∧
       LieModel (↥J ⧸ Subgroup.center ↥J) t n 2 m := by
-  obtain ⟨f, -, hK⟩ := exists_card_eq_two_pow hK2
+  obtain ⟨f, -, hK⟩ := RankThree.PartTwo.KFacts.exists_card_eq_two_pow hK2
   have hf : 2 ≤ f := by
     by_contra hlt
     have h1 : 2 ^ f ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -225,7 +209,7 @@ private theorem component_lieModel {τ : Tag}
   have hβ1 : MulAut.conj r ≠ 1 := conj_ne_one_of_center_eq_bot hZ hr1
   have hJcomp : IsComponentOf J (CFSG.LocalAnalysis.GLTheoremA.I142.centFix
       (Subgroup.zpowers (MulAut.conj r))) := by
-    rw [CFSG.LocalAnalysis.GLTheoremA.I142C.centFix_zpowers', hfix]
+    rw [I142.centFix_zpowers, hfix]
     exact hJ
   have hJchev : IsChevSimple 2 (↥J ⧸ Subgroup.center ↥J) :=
     CFSG.LocalAnalysis.GLTheoremA.I142M.Three.chevCompTypes_holds _ hs hnc hchev p hp hp2

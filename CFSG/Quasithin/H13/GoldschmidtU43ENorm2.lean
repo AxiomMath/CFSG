@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtU43ENorm1
 public import CFSG.Quasithin.H13.GoldschmidtU43EQGen
 public import CFSG.CharacterTheory.Semidihedral.Local.ProperSubgroupFormsSupport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -11,19 +14,6 @@ namespace CFSG.Quasithin.H13.U43
 open CFSG.Quasithin CFSG.Open CFSG.Quasithin.H13.A5.Orth CFSG.Quasithin.H13.A6
 
 variable {G : Type} [Group G]
-
-theorem u43_eq_one_of_odd_dvd_eight {n : ℕ} (hodd : Odd n) (hdvd : n ∣ 8) : n = 1 := by
-  have hmem : n ∈ Nat.divisors 8 := Nat.mem_divisors.mpr ⟨hdvd, by norm_num⟩
-  have hdiv : Nat.divisors 8 = {1, 2, 4, 8} := by decide
-  rw [hdiv] at hmem
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
-  rcases hmem with h | h | h | h
-  · exact h
-  all_goals (rw [h] at hodd; exact absurd hodd (by decide))
-
-theorem u43_center_dihedral_four : ∀ a : DihedralGroup 4, (∀ b : DihedralGroup 4, a * b = b * a) →
-    a = 1 ∨ a = DihedralGroup.r 2 := by
-  decide
 
 namespace JWSetup
 
@@ -34,7 +24,7 @@ theorem orderOf_v : orderOf S.v = 4 := by
   have hz2 : zK z * zK z = 1 := zK_mul_zK S.hyp
   have h4 : S.v ^ 2 ^ (1 + 1) = 1 := by
     rw [show (2 : ℕ) ^ (1 + 1) = 4 by norm_num]
-    calc S.v ^ 4 = (S.v * S.v) * (S.v * S.v) := u43_pow_four S.v
+    calc S.v ^ 4 = (S.v * S.v) * (S.v * S.v) := pow_four_eq_mul S.v
       _ = 1 := by rw [S.vv, hz2]
   have h2 : ¬ S.v ^ 2 ^ 1 = 1 := by
     rw [pow_one, pow_two, S.vv]
@@ -46,7 +36,7 @@ theorem u_not_mem_zpowers_v : S.u ∉ Subgroup.zpowers S.v := by
   intro hmem
   have hz2 : zK z * zK z = 1 := zK_mul_zK S.hyp
   have h4 : S.v ^ 4 = 1 := by
-    calc S.v ^ 4 = (S.v * S.v) * (S.v * S.v) := u43_pow_four S.v
+    calc S.v ^ 4 = (S.v * S.v) * (S.v * S.v) := pow_four_eq_mul S.v
       _ = 1 := by rw [S.vv, hz2]
   have hzi : (zK z)⁻¹ = zK z := inv_eq_of_mul_eq_one_right hz2
   rcases u43_mem_zpowers_of_pow_four h4 hmem with h | h | h | h
@@ -155,7 +145,7 @@ theorem center_Dg {d : G} (hd : d ∈ S.Dg) (hc : ∀ d' ∈ S.Dg, d * d' = d' *
     rw [this, map_mul]
     apply Subtype.ext
     rw [Subgroup.coe_mul, he1, S.v_sq]
-  rcases u43_center_dihedral_four a hca with h | h
+  rcases dihedral_four_center a hca with h | h
   · left
     have : e a = 1 := by rw [h, map_one]
     rw [ha] at this

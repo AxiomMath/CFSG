@@ -58,7 +58,7 @@ theorem card_lt_sq_pgl3_of_not_dvd [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 : p
     (fun g hg => hE.2 g hg)
   rw [Fintype.card_fin] at h
   rw [← hcard]
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (TableB.isPGroup_of_isElemAbelian hE)
+  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   rw [hk, ← pow_mul] at h
   rw [hk]
   have hkd : k * 2 ≤ 3 := (Nat.pow_le_pow_iff_right hp.one_lt).mp h
@@ -108,7 +108,7 @@ theorem largeEvenLabelAll_rowPlainTwo_a2Plus {p : ℕ} (hp : p.Prime) (hp2 : p �
     refine ⟨K, inferInstance, inferInstance, hK, hQ', fun g => ?_, ?_⟩
     · have := RecipeFieldLinear.conj_mem_recI (d := 2 + 1) (K := K) g
       rwa [← SetLike.mem_coe, RecipeFieldLinear.coe_recI] at this
-    · exact TypeA.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 3 K)
+    · exact TableBF4.ggTorusLift_of_mulEquiv (TypeA.recipeEquiv 3 K)
         (TypeA.ggTorusLift_zero (TypeA.two_dvd_card_projectiveSL (by norm_num)))
   exact (largeEvenLabelAll_and hrest hlt).mono fun _ _ _ _ ⟨⟨hi, hl⟩, hX⟩ =>
     ⟨hi, hl, fun _ _ => ggTorusNoLineTwo_of_card_lt_sq hX⟩

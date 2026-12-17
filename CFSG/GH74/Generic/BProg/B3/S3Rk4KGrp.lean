@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S3Rk4Basic
 public import CFSG.GH74.Generic.BProg.B3.S3Rk3Trans
 public import CFSG.GH74.Generic.BProg.B3.S3PumpFinal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalInvolution.LBalance.Main
 
 public section
 
@@ -32,7 +35,7 @@ theorem exists_I {x y y' : G} {K A T : Subgroup G} (h : Setup30 G x K A y) (hT :
   set Kb : Subgroup (CentralizerBar x) := S3.imgBar x K
   set ub : CentralizerBar x := piC x y' with hub
   have hub2 : ub * ub = 1 := by rw [hub, ← piC_mul x huC huC, hy'2, piC_one]
-  have hub1 : ub ≠ 1 := fun h' => hy'1 (eq_one_of_piC_eq_one (isPGroup_zpowers_of_involution hy'2)
+  have hub1 : ub ≠ 1 := fun h' => hy'1 (eq_one_of_piC_eq_one (isPGroup_zpowers_of_mul_self hy'2)
     (Subgroup.zpowers_le.2 huC) (Subgroup.mem_zpowers y') h')
   have hubord : orderOf ub = 2 := orderOf_eq_prime (by rw [sq]; exact hub2) hub1
   have hout0 : ¬ ∃ k ∈ Kb, ∃ c ∈ centralizer ((Kb : Subgroup (CentralizerBar x)) :
@@ -75,7 +78,7 @@ theorem exists_I {x y y' : G} {K A T : Subgroup G} (h : Setup30 G x K A y) (hT :
   have hIC : I ≤ centralizer ({x} : Set G) :=
     hLcomp.1.trans (B1.centralizer_closure_pair_le_left x y')
   have hIcomp : IsPCompIn 2 (centralizer ({x} : Set G) ⊓ centralizer ({y'} : Set G)) I := by
-    rw [← B1.centralizer_closure_pair]
+    rw [← centralizer_closure_pair_eq_inf]
     exact hLcomp
   have hIK : I ≤ K := by
     have h1 : I ≤ pLayerOf 2 (centralizer ({x} : Set G) ⊓ centralizer ({y'} : Set G)) :=
@@ -85,9 +88,9 @@ theorem exists_I {x y y' : G} {K A T : Subgroup G} (h : Setup30 G x K A y) (hT :
       rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     have h2 : pLayerOf 2 (centralizer ({x} : Set G) ⊓ centralizer ({y'} : Set G)) ≤
         pLayerOf 2 (centralizer ({x} : Set G)) := by
-      have := B2.SD.TwoA7Geo.pLayerOf_inf_centralizer_le_two
+      have := Stage2.Signalizer.L52Two.I1.pLayerOf_inf_centralizer_le
         (H := centralizer ({x} : Set G)) (U := Subgroup.zpowers y')
-        (Subgroup.zpowers_le.2 huC) (isPGroup_zpowers_of_involution hy'2)
+        (Subgroup.zpowers_le.2 huC) (isPGroup_zpowers_of_mul_self hy'2)
       rwa [hcz] at this
     exact h1.trans (h2.trans (prop304 h).1.le)
   have hφ : (B1.projRes hIC).range = Lb := (B1.range_projRes hIC).trans hLmap

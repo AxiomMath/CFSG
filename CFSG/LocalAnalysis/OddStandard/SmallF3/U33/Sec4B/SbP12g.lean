@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.WreathB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Cm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbT17Prod
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

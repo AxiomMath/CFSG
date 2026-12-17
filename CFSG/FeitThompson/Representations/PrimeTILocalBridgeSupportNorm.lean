@@ -49,6 +49,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
 
 public section
 
@@ -61,22 +63,6 @@ open Subgroup QuotientGroup
 open scoped Pointwise
 
 variable {L : Type*} [Group L]
-
-theorem card_map_mk'_of_disjoint {N S : Subgroup L} [N.Normal] (hd : Disjoint S N) :
-    Nat.card (S.map (mk' N)) = Nat.card S := by
-  set g : ↥S →* L ⧸ N := (mk' N).comp S.subtype with hg
-  have hker : g.ker = ⊥ := by
-    rw [eq_bot_iff]
-    intro x hx
-    have hxN : (x : L) ∈ N := by
-      simpa [hg, MonoidHom.mem_ker, QuotientGroup.eq_one_iff] using hx
-    exact Subgroup.mem_bot.2 (Subtype.ext (Subgroup.disjoint_def.1 hd x.2 hxN))
-  have hrange : g.range = S.map (mk' N) := by
-    ext y
-    exact ⟨by rintro ⟨x, rfl⟩; exact ⟨(x : L), x.2, rfl⟩,
-      by rintro ⟨x, hx, rfl⟩; exact ⟨⟨x, hx⟩, rfl⟩⟩
-  rw [← hrange]
-  exact (Nat.card_congr (MonoidHom.ofInjective ((MonoidHom.ker_eq_bot_iff g).1 hker)).toEquiv).symm
 
 theorem card_mul_card_map_mk' {N S : Subgroup L} [N.Normal] (hNS : N ≤ S) :
     Nat.card N * Nat.card (S.map (mk' N)) = Nat.card S := by
@@ -411,10 +397,10 @@ theorem inf_centralizer_map_eq_bot {c : L ⧸ H} (hcmem : c ∈ W₁.map (mk' H)
   simp [Subgroup.mem_bot.1 hvC]
 
 theorem card_map_U : Nat.card (U.map (mk' H)) = Nat.card U :=
-  card_map_mk'_of_disjoint hc.disjoint_H_U.symm
+  card_map_mk_of_disjoint hc.disjoint_H_U.symm
 
 theorem card_map_left : Nat.card (W₁.map (mk' H)) = Nat.card W₁ :=
-  card_map_mk'_of_disjoint hc.disjoint_H_W₁.symm
+  card_map_mk_of_disjoint hc.disjoint_H_W₁.symm
 
 theorem cfInner_bridgePermChar_self [Fintype L] :
     cfInner (bridgePermChar H W₁) (bridgePermChar H W₁)

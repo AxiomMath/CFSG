@@ -134,7 +134,7 @@ theorem uK_adK (e₀ : K ≃+* Fσ σ) (g : ↥(Pstab σ (Wa a))) (H : HermK σ 
   rw [hcomm, mul_assoc, mul_inv_cancel, mul_one]
 
 omit [CharP F 2] in
-private theorem levi_congr (M N : Matrix (Fin 3) (Fin 3) F) (h : M = N) (hM : M.det ≠ 0)
+public theorem levi_congr (M N : Matrix (Fin 3) (Fin 3) F) (h : M = N) (hM : M.det ≠ 0)
     (hMσ : σ M.det = M.det) (hN : N.det ≠ 0) (hNσ : σ N.det = N.det) :
     levi hσ hf M hM hMσ = levi hσ hf N hN hNσ := by
   subst h

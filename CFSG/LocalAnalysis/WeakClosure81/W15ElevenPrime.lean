@@ -15,13 +15,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem b15_prime_isSylowIn_of_le_of_le {p : ℕ} {P A B : Subgroup G}
-    (hP : IsSylowIn p P B) (hPA : P ≤ A) (hAB : A ≤ B) : IsSylowIn p P A := by
-  refine ⟨hPA, hP.isPGroup, fun hdvd => hP.not_dvd_relIndex ?_⟩
-  rw [← Subgroup.relIndex_mul_relIndex P A B hPA hAB]
-  exact hdvd.mul_right _
-
 private theorem b15_prime_exists_minimal {F : Subgroup G → Prop} {H₁ : Subgroup G} (hF : F H₁) :
     ∃ H₀ : Subgroup G, H₀ ≤ H₁ ∧ F H₀ ∧ ∀ H' : Subgroup G, H' ≤ H₀ → F H' → H' = H₀ := by
   obtain ⟨H₀, ⟨hH₀, hF₀⟩, hmin⟩ :=
@@ -49,7 +42,7 @@ theorem Cex15.false_of_inputs {M V₀ V U S : Subgroup G}
   obtain ⟨H₀, hH₀C, hF₀, hmin₀⟩ :=
     b15_prime_exists_minimal (F := Fam15 V₀ V U S) (h.centralizer_mem_fam hI hS)
   have hS₀ : IsSylowIn 2 S H₀ :=
-    b15_prime_isSylowIn_of_le_of_le h.isSylowIn_centralizer hF₀.S_le hH₀C
+    isSylowIn_restrict h.isSylowIn_centralizer hF₀.S_le hH₀C
   have hP₀ : Hyp1510 V₀ V U S H₀ S :=
     ⟨hF₀, hS₀, h.V₀_le_S, le_rfl, fun H' hle _ hF' => hmin₀ H' hle hF'⟩
   obtain ⟨Q₀, p, c⟩ := Cfg1511.exists_of_inputs hI hW h2b hS h hP₀
@@ -78,7 +71,7 @@ theorem Cex15.false_of_inputs {M V₀ V U S : Subgroup G}
       (⟨hP₁.le, hfam₁⟩ : P₁ ≤ H₀ ⊔ R ∧ Fam15 V₀ V U S (H₀ ⊔ R))
   have hSP₁ : S ≤ P₁ := hSR.trans hRP₁
   have hP₂ : Hyp1510 V₀ V U S H₂ P₁ :=
-    ⟨hF₂, b15_prime_isSylowIn_of_le_of_le hP₁ hP₁H₂ hH₂H₁, h.V₀_le_S.trans hSP₁, hSP₁,
+    ⟨hF₂, isSylowIn_restrict hP₁ hP₁H₂ hH₂H₁, h.V₀_le_S.trans hSP₁, hSP₁,
       fun H' hle hP hF' => hmin₂ H' hle ⟨hP, hF'⟩⟩
   obtain ⟨Q₁, p₁, c₁⟩ := Cfg1511.exists_of_inputs hI hW h2b hS h hP₂
   obtain ⟨X₁, v₁, hX₁⟩ := c₁.exists_xData

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.PassTwoConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -52,7 +55,7 @@ theorem member_commutes_oddCore_of_deltaCore_eq_bot [IsSimpleGroup G]
       (by rw [hliftmap]; exact hj)
   set P : Subgroup G := lift.map C.subtype with hP
   have hPC : P ≤ C := Subgroup.map_subtype_le lift
-  have hPsub : P.subgroupOf C = lift := subgroupOf_map_subtype_self C lift
+  have hPsub : P.subgroupOf C = lift := subgroupOf_subtype_map C lift
   have hL₀P : L₀ ≤ P := fun l hl =>
     ⟨⟨l, hL₀C hl⟩, hL₀le (Subgroup.mem_subgroupOf.mpr hl), rfl⟩
   have hx2 : x * x = 1 := by rw [← pow_two]; exact hA.2 x hxA
@@ -71,7 +74,7 @@ theorem member_commutes_oddCore_of_deltaCore_eq_bot [IsSimpleGroup G]
   have hAC : A ≤ C := fun e he => Subgroup.mem_centralizer_singleton_iff.mpr
     (congrArg Subtype.val (hA.1.is_comm.comm (⟨e, he⟩ : A) ⟨x, hxA⟩))
   have hsubL : IsSubnormal L₀ (C ⊓ Subgroup.centralizer (A : Set G)) := by
-    have h := isSubnormal_inf hz₀.subnormal (C ⊓ Subgroup.centralizer (A : Set G))
+    have h := IsSubnormal.inf hz₀.subnormal (C ⊓ Subgroup.centralizer (A : Set G))
     rwa [inf_eq_left.mpr (le_inf hL₀C hL₀A),
       inf_eq_right.mpr (inf_le_right.trans
         (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hz₀A)))] at h
@@ -84,12 +87,12 @@ theorem member_commutes_oddCore_of_deltaCore_eq_bot [IsSimpleGroup G]
           (hL₀A.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hf₀)))
           (congrArg Subtype.val (hA.1.is_comm.comm (⟨x, hxA⟩ : A) ⟨f₀, hf₀⟩)) M hM
   have hq' : CFSG.Open.IsQuasisimple ↥lift :=
-    Components.quasisimple_of_equiv (lift.equivMapOfInjective C.subtype C.subtype_injective) hPq
+    Open.IsQuasisimple.of_mulEquiv (lift.equivMapOfInjective C.subtype C.subtype_injective) hPq
   have hcomp : IsComponentOf lift ⊤ := ⟨le_top, hlift.1, hq'⟩
   have hsolv : Group.IsSolvable ↥(componentClassificationOddCore ↥C) :=
     CFSG.FeitThompson.isSolvable_of_odd_natCard _ (OddCore.odd_card _)
   have hOsub : IsSubnormal (componentClassificationOddCore ↥C) ⊤ :=
-    isSubnormal_of_normal_subgroupOf le_top inferInstance
+    Quasithin.A3.subnormal_of_normal le_top inferInstance
   have hcommlift := LocalComponents.commutes_with_solvable_subnormal lift _ hcomp hOsub
   intro d hd k hk
   have hdO : Subgroup.inclusion (centLayer_le_centralizer Ω x) d ∈

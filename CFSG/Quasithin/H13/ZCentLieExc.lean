@@ -25,12 +25,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -47,7 +45,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -57,14 +54,12 @@ public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Quasithin.Vol2.Ch7Sec77A23Stmts
 public import CFSG.Quasithin.Vol2.Ch7Sec77Inputs
-public import CFSG.Sporadic.J4Base
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
 
 public section
 
@@ -154,13 +149,6 @@ theorem center_mem_g2
   simp only [gX_zero, one_mul]
   exact ⟨c, rfl⟩
 
-omit [Finite K] [CharP K 2] in
-theorem torus_a_conj_c (t : Kˣ)
-    (y : K) : torusElt .G2 K g2ia t * pinnedX .G2 K g2c y * (torusElt .G2 K g2ia t)⁻¹ =
-      pinnedX .G2 K g2c ((t : K) * y) := by
-  rw [root_torus_conjugation g2ia isRoot_g2c, show (∑ j, Tag.G2.cartan g2ia j * g2c j) = 1 by
-    decide, zpow_one]
-
 theorem zCentAt_g2 :
     ZCentAt (g2Sylow K) := by
   intro u w k hu hcu hu1 hw hcw hk
@@ -182,7 +170,7 @@ theorem zCentAt_g2 :
   have hdC : d ∈ adjointGroup Tag.G2 K := hd ▸ torusElt_mem_adjointGroup _ _
   have hdX : ∀ y : K, d * pinnedX .G2 K g2c y * d⁻¹ = pinnedX .G2 K g2c (c₀ * y) := by
     intro y
-    rw [hd, torus_a_conj_c, Units.val_mk0]
+    rw [hd, ComponentClassification.UnbalancedCatalog.torus_a_c, Units.val_mk0]
   have hk' : d⁻¹ * (k : ModGL Tag.G2 K) * d ∈
       adjointGroup Tag.G2 K ⊓ Subgroup.centralizer {pinnedX .G2 K g2c 1} := by
     refine Subgroup.mem_inf.2 ⟨mul_mem (mul_mem (inv_mem hdC) k.2) hdC,

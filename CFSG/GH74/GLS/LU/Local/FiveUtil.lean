@@ -3,6 +3,8 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GH74.GLS.IVK.Lifted.QuatAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -12,49 +14,6 @@ open scoped commutatorElement
 namespace CFSG.GH74.GLS.LU.Local.Five
 
 variable {G : Type} [Group G]
-
-theorem mem_sup_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} :
-    x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  constructor
-  · intro hx
-    let S : Subgroup G :=
-      { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-        one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-        mul_mem' := by
-          rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-          refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-          have := h a' ha' b hb
-          calc a * a' * (b * b') = a * (a' * b) * b' := by group
-            _ = a * (b * a') * b' := by rw [this]
-            _ = a * b * (a' * b') := by group
-        inv_mem' := by
-          rintro _ ⟨a, ha, b, hb, rfl⟩
-          refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-          have := h a ha b hb
-          calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-            _ = (a * b)⁻¹ := by rw [← this] }
-    have hA : A ≤ S := fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩
-    have hB : B ≤ S := fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩
-    exact sup_le hA hB hx
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.mul_mem_sup ha hb
-
-theorem mem_sup_of_normalizes {E L : Subgroup G} (h : ∀ l ∈ L, ∀ e ∈ E, l * e * l⁻¹ ∈ E) {x : G}
-    (hx : x ∈ E ⊔ L) : ∃ e ∈ E, ∃ l ∈ L, x = e * l := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ e ∈ E, ∃ l ∈ L, x = e * l}
-      one_mem' := ⟨1, E.one_mem, 1, L.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨e, he, l, hl, rfl⟩ ⟨e', he', l', hl', rfl⟩
-        refine ⟨e * (l * e' * l⁻¹), E.mul_mem he (h l hl e' he'), l * l', L.mul_mem hl hl', ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨e, he, l, hl, rfl⟩
-        refine ⟨l⁻¹ * e⁻¹ * l⁻¹⁻¹, h l⁻¹ (L.inv_mem hl) e⁻¹ (E.inv_mem he), l⁻¹, L.inv_mem hl, ?_⟩
-        group }
-  have hE : E ≤ S := fun e he => ⟨e, he, 1, L.one_mem, by simp⟩
-  have hL : L ≤ S := fun l hl => ⟨1, E.one_mem, l, hl, by simp⟩
-  exact sup_le hE hL hx
 
 theorem commutator_mul_mul_of_commute {b b' l l' : G} (hbl : Commute b l) (hbb' : Commute b b')
     (hbl' : Commute b l') (hb'l : Commute b' l) (hb'l' : Commute b' l') :

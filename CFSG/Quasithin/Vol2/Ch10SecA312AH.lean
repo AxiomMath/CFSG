@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecA312AB
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL3
 public import CFSG.Quasithin.Vol2.Ch10SecA312AA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -49,13 +52,6 @@ theorem map_mem_lFamily_equiv (e : X ≃* Y) {T B : Subgroup X} (hB : B ∈ lFam
   rw [Subgroup.map_sup] at h1
   exact h1
 
-theorem map_ne_top_equiv (e : X ≃* Y) {B : Subgroup X} (hB : B ≠ ⊤) :
-    B.map e.toMonoidHom ≠ ⊤ := by
-  intro htop
-  apply hB
-  have h1 := congrArg (Subgroup.map e.symm.toMonoidHom) htop
-  rwa [Vol2Native.A312L.map_map_symm, Subgroup.map_top_of_surjective _ e.symm.surjective] at h1
-
 variable [Finite X]
 
 theorem ZCentFor.of_mulEquiv (e : X ≃* Y) (h : ZCentFor Y) : ZCentFor X :=
@@ -66,11 +62,11 @@ theorem ZCentFor.of_mulEquiv (e : X ≃* Y) (h : ZCentFor Y) : ZCentFor X :=
 theorem ZCentFor.of_sylow (T₀ : Subgroup X) (hT₀ : IsSylowTwoOf T₀ ⊤)
     (h : ∀ B ∈ lFamily T₀, B ≠ ⊤ → ∀ z : X, ZCentAt T₀ B z) : ZCentFor X := by
   intro T hT B hB hBtop z
-  obtain ⟨g, hg⟩ := Vol2Native.A312L.exists_conj_of_isSylowTwoOf hT₀ hT
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hT₀ hT
   let e : X ≃* X := (MulAut.conj g).symm
   have hT' : T.map e.toMonoidHom = T₀ := by
     rw [← hg]
-    exact Vol2Native.A312L.map_map_symm (MulAut.conj g) T₀
+    exact map_symm_map_equiv (MulAut.conj g) T₀
   refine zcentAt_of_map e ?_
   have hB' := map_mem_lFamily_equiv e hB
   rw [hT'] at hB' ⊢
@@ -103,8 +99,8 @@ theorem false_of_residual_bot {S : Type} [Group S] [Finite S] (hq : CFSG.IsQuasi
         (Subgroup.inclusion_injective _))
   obtain ⟨j, -, hd⟩ := hP.2.2.2.2.1 (B ⊔ U) le_sup_right hne hns
   apply hns
-  rw [isSolvable_iff_perfectCore_eq_bot, ← Vol2Native.A312L.dInf_eq_perfectCore, hd,
-    Vol2Native.A312L.dInf_eq_perfectCore]
+  rw [isSolvable_iff_perfectCore_eq_bot, ← A5.Kc3G2.dInf_eq_perfectCore', hd,
+    A5.Kc3G2.dInf_eq_perfectCore']
   exact hsolv j
 
 section Linear3
@@ -250,7 +246,7 @@ theorem zcentFor_of_isPSL3 {X : Type} [Group X] [Finite X] (hq : CFSG.IsQuasisim
   let e' : X ≃* projectiveSL 3 K := e.trans (statedSLEquivProjectiveSL 3 K)
   obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
   have hT₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   exact ZCentFor.of_mulEquiv e' (zcentFor_linear3 ⟨f, hcard⟩
     (CFSG.LocalCores.isQuasisimple_of_mulEquiv e' hq) (proj 3 K) (proj_surjective 3 K)
     (ker_proj 3 K).le hT₀)
@@ -265,7 +261,7 @@ theorem zcentFor_of_isSL3 {X : Type} [Group X] [Finite X] (hq : CFSG.IsQuasisimp
     φ.trans (specialLinearGroupEquivStatedSL 3 K).symm
   obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := K) 2 (n := 3) (by norm_num)
   have hT₀ : IsSylowTwoOf (unitriangular 3 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   refine ZCentFor.of_mulEquiv e' (zcentFor_linear3 ⟨f, hcard⟩
     (CFSG.LocalCores.isQuasisimple_of_mulEquiv e' hq) (MonoidHom.id _) Function.surjective_id
     (by rw [MonoidHom.ker_id]; exact bot_le) ?_)

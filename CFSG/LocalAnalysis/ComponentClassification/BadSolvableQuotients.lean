@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BadComponents
 public import CFSG.LocalAnalysis.ComponentClassification.BadComponentDetection
 public import CFSG.LocalAnalysis.ComponentClassification.SolvableKernelContainment
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -14,7 +15,7 @@ theorem component_le_kernel {G H : Type*} [Group G] [Group H]
     [Group.IsSolvable H] (homomorphism : G →* H) (component : Subgroup G)
     (hcomponent : TwoComponents.IsTwoComponent component) : component ≤ homomorphism.ker := by
   let : Group.IsPerfect component := ⟨TwoComponents.perfect hcomponent⟩
-  have htrivial := SolvableKernelContainment.hom_eq_one (homomorphism.domRestrict component)
+  have htrivial := hom_eq_one (homomorphism.domRestrict component)
   intro element hmem
   have hone := congrArg (fun restriction : component →* H => restriction (⟨element, hmem⟩ : component))
     htrivial
@@ -33,10 +34,10 @@ theorem bad_eq_kernel_image {G H : Type*} [Group G] [Finite G] [Group H]
     apply le_sSup
     refine ⟨TwoComponentTransport.of_overgroup hbad.1 hcontained, ?_⟩
     intro hquasisimple
-    exact hbad.2 (Components.quasisimple_of_equiv
+    exact hbad.2 (Open.IsQuasisimple.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hcontained).symm hquasisimple)
   · exact BadComponentDetection.subnormal_monotone homomorphism.ker
-      (Components.chain_of_mathlib_subnormal
+      (IsSubnormal.of_mathlib
         (Subgroup.IsSubnormal.step homomorphism.ker ⊤ le_top Subgroup.IsSubnormal.top inferInstance))
 
 theorem bad_sup_normal_two {G : Type*} [Group G] [Finite G]

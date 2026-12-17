@@ -13,6 +13,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatB.U4Tab5
 import CFSG.LocalAnalysis.GLTheoremA.CatB.I1431YCase2
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420SuzRowU43
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinDOdd
+import Certificates.Kernel.Bounds.Bridge
+import Certificates.Kernel.McL.Bridge
 
 public section
 
@@ -72,10 +74,10 @@ theorem distLy_holds : I301BDistinct .ly := by
   simp only [S8.Row.name, S8.Row.Iq, S8.sporIs] at hi hj
   subst hi hj
   refine false_of_lt_card e1 (N := 51765179004000000)
-    (finite_card_le_of_equiv e2 CFSG.Sporadic.Presentation.McL.finite_card_le) (by norm_num)
+    (finite_card_le_of_equiv e2 CertificateChecks.KernelMcL.mcl) (by norm_num)
     fun hf hle => ?_
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Ly.nonempty_mulEquiv_of_card_le hf hle
-  exact (CFSG.Sporadic.Ly.card_Ly.symm.trans (Nat.card_congr b.toEquiv)).le
+  exact (CFSG.Sporadic.Ly.card_Ly'.symm.trans (Nat.card_congr b.toEquiv)).le
 
 end Ly
 
@@ -89,7 +91,7 @@ theorem distCo2_holds : I301BDistinct .co2 := by
   subst hi
   have hc : Nat.card H = 25920 := by
     obtain ⟨j, hj, he⟩ := hI
-    exact CatB.card_of_catalogIs_u4two ⟨j, I1431Y.isU4two_of_isPSp43 hj, he⟩
+    exact CatB.U48.card_of_isU4two ⟨j, I1431Y.isU4two_of_isPSp43 hj, he⟩
   refine false_of_lt_card e1 (N := 42305421312000) (finite_card_le_of_card hc (by norm_num))
     (by norm_num) fun hf hle => ?_
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Co2.nonempty_mulEquiv_of_card_le hf hle
@@ -107,7 +109,7 @@ theorem distCo1_holds : I301BDistinct .co1 := by
   simp only [S8.Row.name, S8.Row.Iq, S8.sporIs] at hi hj
   subst hi hj
   refine false_of_lt_card e1 (N := 4157776806543360000)
-    (finite_card_le_of_equiv e2 CFSG.Sporadic.Presentation.Suz.finite_card_le) (by norm_num)
+    (finite_card_le_of_equiv e2 CertificateChecks.KernelBounds.suz) (by norm_num)
     fun hf hle => ?_
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Co1.nonempty_mulEquiv_of_card_le hf hle
   exact (CFSG.Sporadic.Co1.card_Co1.symm.trans (Nat.card_congr b.toEquiv)).le
@@ -170,7 +172,7 @@ theorem distTh_holds : I301BDistinct .th := by
   refine false_of_lt_card e1 (N := 90745943887872000) (finite_card_le_of_card hc (by norm_num))
     (by norm_num) fun hf hle => ?_
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Th.nonempty_mulEquiv_of_card_le hf hle
-  exact (CFSG.Sporadic.Bridge.Th.card_J.symm.trans
+  exact (Sporadic.Th.Max3.natCard_J.symm.trans
     ((Nat.card_congr CFSG.Sporadic.Th.thEquivJ.toEquiv).symm.trans
       (Nat.card_congr b.toEquiv))).le
 

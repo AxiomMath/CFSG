@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphisms
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -23,15 +25,6 @@ theorem perflc_solvable_mulAut {Q : Type*} [Group Q] (hQ : Nonempty (Q ≃* Quat
     norm_num
   have : Group.IsNilpotent Q := (IsPGroup.of_card hQcard).isNilpotent
   exact Group.isSolvable_of_ker_le_range (MulAut.conj : Q →* MulAut Q) ρ hker.le
-
-theorem perflc_hom_eq_one {A B : Type*} [Group A] [Group B] [Group.IsPerfect A]
-    [Group.IsSolvable B] (f : A →* B) (a : A) : f a = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have hs : Subsingleton f.range := by
-    by_contra h
-    rw [not_subsingleton_iff_nontrivial] at h
-    exact Group.IsPerfect.not_isSolvable f.range inferInstance
-  exact congrArg Subtype.val (hs.elim (⟨f a, a, rfl⟩ : f.range) 1)
 
 private abbrev cj {G : Type*} [Group G] (c : G) (H : Subgroup G) : Subgroup G :=
   H.map (MulAut.conj c).toMonoidHom
@@ -75,25 +68,10 @@ private theorem le_centralizer_of_fix {G : Type*} [Group G] {Q A : Subgroup G}
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr (hfix a ha)
   have := perflc_solvable_mulAut hQ
   intro a ha
-  have h1 := perflc_hom_eq_one (Q.normalizerMonoidHom.comp (Subgroup.inclusion hAN)) ⟨a, ha⟩
+  have h1 := eq_one_of_perfect_of_isSolvable (Q.normalizerMonoidHom.comp (Subgroup.inclusion hAN)) ⟨a, ha⟩
   have h2 : Subgroup.inclusion hAN ⟨a, ha⟩ ∈ Q.normalizerMonoidHom.ker := h1
   rw [Subgroup.normalizerMonoidHom_ker] at h2
   exact h2
-
-private theorem le_centralizer_sup {G : Type*} [Group G] {P P' A : Subgroup G}
-    (hP : A ≤ Subgroup.centralizer (P : Set G)) (hP' : A ≤ Subgroup.centralizer (P' : Set G)) :
-    A ≤ Subgroup.centralizer ((P ⊔ P' : Subgroup G) : Set G) := by
-  intro a ha
-  have h : ∀ Q : Subgroup G, A ≤ Subgroup.centralizer (Q : Set G) →
-      Q ≤ Subgroup.centralizer ({a} : Set G) := fun Q hQ x hx => by
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    exact ((Subgroup.mem_centralizer_iff.mp (hQ ha)) x hx).symm
-  rw [Subgroup.mem_centralizer_iff]
-  intro g hg
-  exact (Subgroup.mem_centralizer_iff.mp (sup_le (h P hP) (h P' hP') hg) a rfl).symm
 
 theorem perfect_centralizes_twins {G : Type*} [Group G] {P P' A : Subgroup G} {t : G}
     (hP : Nonempty (↥P ≃* QuaternionGroup 2)) (hP' : Nonempty (↥P' ≃* QuaternionGroup 2))
@@ -118,10 +96,10 @@ theorem perfect_centralizes_twins {G : Type*} [Group G] {P P' A : Subgroup G} {t
   have := hperf
   have hfix : ∀ a ∈ A, ∀ H ∈ ({P, P'} : Set (Subgroup G)), cj a H = H := fun a ha H hH =>
     congrArg (fun σ : Equiv.Perm ({P, P'} : Set (Subgroup G)) => (σ ⟨H, hH⟩ : Subgroup G))
-      (perflc_hom_eq_one (actHom A _ hS) ⟨a, ha⟩)
+      (eq_one_of_perfect_of_isSolvable (actHom A _ hS) ⟨a, ha⟩)
   have hAP := le_centralizer_of_fix hP (fun a ha => hfix a ha P (Set.mem_insert _ _)) hperf
   have hAP' := le_centralizer_of_fix hP'
     (fun a ha => hfix a ha P' (Set.mem_insert_of_mem _ rfl)) hperf
-  exact le_centralizer_sup hAP hAP'
+  exact le_centralizer_sup' hAP hAP'
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23.Lc

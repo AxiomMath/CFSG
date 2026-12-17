@@ -12,13 +12,6 @@ namespace CFSG.GH74.QTGen4.Ku
 
 open CFSG.Quasithin.HSType
 
-theorem kuSpV_add_self (v : SpV) : v + v = 0 := by
-  funext i
-  show v i + v i = 0
-  generalize v i = x
-  revert x
-  decide
-
 variable {G : Type} [Group G]
 
 abbrev kuDelta (E : Subgroup G) (x : G) : Subgroup G := E ⊓ Subgroup.centralizer ({x} : Set G)
@@ -39,7 +32,7 @@ omit [Finite G] in
 theorem E_mul_self : ∀ a ∈ E, a * a = 1 := by
   intro a ha
   obtain ⟨u, rfl⟩ := Ψ.surj a ha
-  rw [← Ψ.add, kuSpV_add_self, Ψ.Φ_zero]
+  rw [← Ψ.add, A6.add_self_sp, Ψ.Φ_zero]
 
 omit [Finite G] in
 theorem E_le_centralizer_z : E ≤ Subgroup.centralizer ({z} : Set G) := by

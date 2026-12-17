@@ -14,21 +14,6 @@ section Step2
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem pCoreOf_centralizer_ne_bot {u : G} (hu1 : u ≠ 1) (hu2 : u * u = 1) :
-    pCoreOf 2 (Subgroup.centralizer ({u} : Set G)) ≠ ⊥ := by
-  have hord : orderOf u = 2 := orderOf_eq_prime (by rw [← sq] at hu2; exact hu2) hu1
-  have hpg : IsPGroup 2 (Subgroup.zpowers u) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord]; norm_num)
-  have hle : Subgroup.zpowers u ≤ pCoreOf 2 (Subgroup.centralizer ({u} : Set G)) := by
-    refine le_pCoreOf_of_le_normalizer ?_ ?_ hpg
-    · rw [Subgroup.zpowers_le]
-      exact Subgroup.mem_centralizer_singleton_iff.mpr rfl
-    · rw [normalizer_zpowers_eq_centralizer hu2]
-  intro h
-  rw [h, le_bot_iff, Subgroup.zpowers_eq_bot] at hle
-  exact hu1 hle
-
 theorem step2 (hI32 : LemmaI32) (h3 : Prop121Three) (h5 : Prop121Five)
     (hsimple : IsSimpleGroup G) (hnonab : ∃ a b : G, a * b ≠ b * a) (hq : QTKECore G)
     {u v : G} (hu1 : u ≠ 1) (hu2 : u ^ 2 = 1) (hv1 : v ≠ 1) (hv2 : v ^ 2 = 1)
@@ -47,13 +32,13 @@ theorem step2 (hI32 : LemmaI32) (h3 : Prop121Three) (h5 : Prop121Five)
   set H : Subgroup G := Subgroup.centralizer ({u} : Set G) with hH
   have hu2' : u * u = 1 := by rwa [sq] at hu2
   have hv2' : v * v = 1 := by rwa [sq] at hv2
-  have hpc : pCoreOf 2 H ≠ ⊥ := pCoreOf_centralizer_ne_bot hu1 hu2'
+  have hpc : pCoreOf 2 H ≠ ⊥ := H13.L32A.pCoreOf_centralizer_ne_bot hu1 hu2'
   have hK : CFSG.SectionRank.IsKGroupCat ↥H := (hq.1 H hpc).2
   have hvH : v ∈ H := Subgroup.mem_centralizer_singleton_iff.mpr huv.symm
   have hX2 : IsTwoComponentIn X (H ⊓ Subgroup.centralizer ({v} : Set G)) :=
     isTwoComponentIn_of_isComponentIn hX hXe
   have hXY : X ≤ ⨆ g ∈ oddLayer H, CFSG.conjugate X g := by
-    refine le_trans (le_of_eq (BenderBranch.conjugate_one X).symm) ?_
+    refine le_trans (le_of_eq (ComponentClassification.LiteratureLocal.conjugate_one' X).symm) ?_
     exact le_iSup₂_of_le 1 (Subgroup.one_mem _) le_rfl
   refine ⟨hXY, ?_⟩
   rcases hI32 G H hK v hvH hv1 hv2 X hX2 with ⟨hY, hvY⟩ | ⟨J, hJ, hJne, hYJ, hiso⟩
@@ -79,7 +64,7 @@ theorem step2 (hI32 : LemmaI32) (h3 : Prop121Three) (h5 : Prop121Five)
     right
     have hJc : J ∈ cComp H := hJ.1
     have hnot : ¬ H ≤ Subgroup.normalizer (J : Set G) := fun hle =>
-      hJne ((BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (hle hvH)).symm)
+      hJne ((OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (hle hvH)).symm)
     rcases h3 G hsimple hnonab hq H hpc J hJc with hnorm | ⟨-, hlist⟩
     · exact absurd hnorm hnot
     · obtain ⟨hs, hnc, hevJ, -⟩ := hlist

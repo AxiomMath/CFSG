@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item49Tools
 public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedLinear
 public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedUnitary
 import CFSG.RankThree.PartTwo.Sec4.Item47Unitary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -20,10 +21,6 @@ open CFSG.Assembly.LowTwoRank (StatedProj StatedSp StatedSL specialLinearGroupEq
 section General
 
 variable {H : Type*} [Group H]
-
-theorem normal_of_commutator_mem {N : Subgroup H} (hN : ∀ a b : H, a * b * a⁻¹ * b⁻¹ ∈ N) :
-    N.Normal :=
-  ⟨fun n hn g => by simpa [mul_assoc] using N.mul_mem (hN g n) hn⟩
 
 theorem quotient_mul_comm_of_commutator_mem {N : Subgroup H} [N.Normal]
     (hN : ∀ a b : H, a * b * a⁻¹ * b⁻¹ ∈ N) (a b : H ⧸ N) : a * b = b * a := by
@@ -43,15 +40,11 @@ theorem odd_card_oThreePrime_of_commutator_mem [Finite H] (N : Subgroup H)
 theorem odd_card_of_dvd_three {N : Subgroup H} (hN : Nat.card N ∣ 3) : Odd (Nat.card N) :=
   Odd.of_dvd_nat (by decide) hN
 
-theorem finite_outer (X : Type*) [Group X] [Finite X] : Finite (Outer X) := by
-  have : Finite (MulAut X) := MulEquiv.finite_left
-  infer_instance
-
 theorem not_three_dvd_card_outer_of_forall_pow {X : Type*} [Group X] [Finite X] {m : ℕ}
     (hm : ¬ 3 ∣ m) (hpow : ∀ τ : MulAut X, τ ^ m ∈ inner X) :
     ¬ 3 ∣ Nat.card (Outer X) := by
   intro h3
-  have : Finite (Outer X) := finite_outer X
+  have : Finite (Outer X) := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer X
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Outer X) 3 h3
   obtain ⟨τ, rfl⟩ := QuotientGroup.mk_surjective x
@@ -60,26 +53,22 @@ theorem not_three_dvd_card_outer_of_forall_pow {X : Type*} [Group X] [Finite X] 
     exact hpow τ
   exact hm (hx ▸ orderOf_dvd_of_pow_eq_one h1)
 
-theorem not_three_dvd_card_outer_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : ¬ 3 ∣ Nat.card (Outer Y)) : ¬ 3 ∣ Nat.card (Outer X) := by
-  rwa [Nat.card_congr (equivalence e).toEquiv]
-
 theorem odd_card_oThreePrime_outer_of_not_dvd {X : Type*} [Group X] [Finite X]
     (h3 : ¬ 3 ∣ Nat.card (Outer X)) : Odd (Nat.card (oThreePrime (Outer X))) := by
-  have : Finite (Outer X) := finite_outer X
+  have : Finite (Outer X) := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer X
   exact odd_card_oThreePrime_of_not_dvd h3
 
 theorem odd_card_oThreePrime_outer_of_comm {X : Type*} [Group X] [Finite X]
     (hcomm : ∀ a b : Outer X, a * b = b * a) : Odd (Nat.card (oThreePrime (Outer X))) := by
-  have : Finite (Outer X) := finite_outer X
+  have : Finite (Outer X) := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer X
   exact odd_card_oThreePrime_of_comm hcomm
 
 theorem odd_card_oThreePrime_outer_of_mulEquiv {X Y : Type*} [Group X] [Group Y] [Finite X]
     (e : X ≃* Y) (hY : Odd (Nat.card (oThreePrime (Outer Y)))) :
     Odd (Nat.card (oThreePrime (Outer X))) := by
   have : Finite Y := Finite.of_equiv X e.toEquiv
-  have : Finite (Outer X) := finite_outer X
-  have : Finite (Outer Y) := finite_outer Y
+  have : Finite (Outer X) := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer X
+  have : Finite (Outer Y) := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer Y
   exact (odd_card_oThreePrime_outer_congr e).mpr hY
 
 theorem odd_card_oThreePrime_outer_of_center_mulEquiv {X S P : Type*} [Group X] [Group S]
@@ -87,7 +76,7 @@ theorem odd_card_oThreePrime_outer_of_center_mulEquiv {X S P : Type*} [Group X] 
     (hP : Odd (Nat.card (oThreePrime (Outer P)))) : Odd (Nat.card (oThreePrime (Outer X))) := by
   have eZ : X ⧸ Subgroup.center X ≃* S ⧸ Subgroup.center S :=
     QuotientGroup.congr _ _ e (center_map_equiv e)
-  have : Finite (Outer (X ⧸ Subgroup.center X)) := finite_outer _
+  have : Finite (Outer (X ⧸ Subgroup.center X)) := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer _
   exact odd_card_oThreePrime_outer_of_center X
     (odd_card_oThreePrime_outer_of_mulEquiv (eZ.trans eP) hP)
 
@@ -106,7 +95,7 @@ theorem odd_card_oThreePrime_outer_of_mulEquiv_psl2 {X : Type*} [Group X] [Finit
 
 theorem odd_card_oThreePrime_outer_projectiveSL_three (K : Type) [Field K] [Finite K] :
     Odd (Nat.card (oThreePrime (Outer (LinearFlag.projectiveSL 3 K)))) := by
-  have : Finite (Outer (LinearFlag.projectiveSL 3 K)) := finite_outer _
+  have : Finite (Outer (LinearFlag.projectiveSL 3 K)) := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer _
   obtain ⟨N, -, hcard, hcomm⟩ :=
     OuterDerived.exists_linear_outer_diagonal (K := K) (n := 3) le_rfl
   exact odd_card_oThreePrime_of_commutator_mem N
@@ -118,7 +107,7 @@ theorem odd_card_oThreePrime_outer_primeFormP_three {p f : ℕ} {K : Type} [Fiel
       ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K))))) := by
   have : Finite K := h.finite
   have : Finite (Outer (UnitaryHigher.primeFormP h
-      ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K))) := finite_outer _
+      ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K))) := LocalAnalysis.RankThreeTheoremC.Hyp111.finite_outer _
   obtain ⟨N, -, hcard, hcomm⟩ :=
     OuterDerived.exists_unitary_outer_diagonal h (n := 3) le_rfl (fun h2 => by omega)
   exact odd_card_oThreePrime_of_commutator_mem N

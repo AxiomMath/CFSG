@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S6Model
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.HSCoverMain
 public import CFSG.Sporadic.Recognition.CoverTransfer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.CoverModel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,12 +27,12 @@ theorem fixCard_coverXPerm : fixCard coverXPerm = 170 := by
 
 theorem fixCard_hsC : fixCard CFSG.QuasithinUnique.Id2519.UHS.hsC = 30 := by
   have h := (s6Fix_parts.2)
-  simp only [s6FixCoverOK, Bool.and_eq_true, beq_iff_eq] at h
+  simp -implicitDefEqProofs only [s6FixCoverOK, Bool.and_eq_true, beq_iff_eq] at h
   have hw : ∀ l ∈ s6CWord, l = 0 ∨ l = 1 := by decide
   have hr := rep_coverWord hw
   have hc : CFSG.Sporadic.Th.wordG coverGenPerm s6CWord =
       CFSG.QuasithinUnique.Id2519.UHS.hsC := by
-    simp [CFSG.Sporadic.Th.wordG, coverGenPerm, s6CWord, CFSG.QuasithinUnique.Id2519.UHS.hsC,
+    simp -implicitDefEqProofs [CFSG.Sporadic.Th.wordG, coverGenPerm, s6CWord, CFSG.QuasithinUnique.Id2519.UHS.hsC,
       pow_succ, mul_assoc]
   rw [← hc, ← fixTbl_eq hr]
   exact h.2
@@ -89,7 +90,7 @@ theorem sq_of_fixCard_170 {q : L →* ↥hsP}
     have := congrArg Subtype.val coverE8Datum_P.sq
     simpa using this
   have hx1 : coverXPerm ≠ 1 := fun h => coverE8Datum_P.ne_one (Subtype.ext h)
-  have hx2 : orderOf coverXPerm = 2 := orderOf_eq_two_of_sq (by rw [← sq]; exact hxsq) hx1
+  have hx2 : orderOf coverXPerm = 2 := orderOf_eq_two' (by rw [← sq]; exact hxsq) hx1
   obtain ⟨g₁, hg₁, h₁⟩ := exists_conj_hsT1_of_fixCard τ.2
     (by rw [Subgroup.orderOf_coe]; exact hτ) hf
   obtain ⟨g₂, hg₂, h₂⟩ := exists_conj_hsT1_of_fixCard coverXPerm_mem hx2 fixCard_coverXPerm
@@ -178,7 +179,7 @@ theorem s6_cover_data
   refine ⟨hsq hz hz170, w, hww, hφuniq, ?_⟩
   obtain ⟨x, hx⟩ := hq x'
   have hx'1 : x' ≠ 1 := fun h => ne_one_of_fixCard_lt hfx (by norm_num) (congrArg Subtype.val h)
-  have hx'ord : orderOf x' = 2 := orderOf_eq_two_of_sq hxx hx'1
+  have hx'ord : orderOf x' = 2 := orderOf_eq_two' hxx hx'1
   have hxx' : x * x = 1 := hsq hx'ord hfx x hx
   have hcomm : ∀ l : L, q l = z → x * l = l * x := by
     intro l hl
@@ -197,7 +198,7 @@ theorem s6_cover_data
             rwa [hz, sq] at h1
           rw [this, one_mul]
     have hxl : (x * l) * (x * l) = 1 :=
-      hsq (orderOf_eq_two_of_sq hxz2 hxz1) hfxz (x * l) hxzq
+      hsq (orderOf_eq_two' hxz2 hxz1) hfxz (x * l) hxzq
     have h1 : (x * l)⁻¹ = x * l := inv_eq_of_mul_eq_one_right hxl
     rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hll, inv_eq_of_mul_eq_one_right hxx'] at h1
     exact h1.symm
@@ -220,7 +221,7 @@ theorem s6_cover_data
       rwa [inv_eq_of_mul_eq_one_right hxx] at this
     calc (x' * w) * (x' * w) = (x' * w * x') * w := by group
       _ = 1 := by rw [h1]; group
-  exact sq_ne_of_fixCard_30 hq hker hZ (orderOf_eq_two_of_sq hxw2 hxw1) hfxw (x * l) hxwq
+  exact sq_ne_of_fixCard_30 hq hker hZ (orderOf_eq_two' hxw2 hxw1) hfxw (x * l) hxwq
 
 end Cover
 

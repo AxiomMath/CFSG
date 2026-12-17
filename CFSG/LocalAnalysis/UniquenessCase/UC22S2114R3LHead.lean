@@ -26,14 +26,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 import CFSG.ClassicalGroups.Orthogonal.DiagonalTorusRankOddMinus
 import CFSG.ClassicalGroups.SpecialLinear.InvariantForms
 import CFSG.ClassicalGroups.SpecialLinear.NaturalDualSum
-import CFSG.ClassicalInvolution.ModelFacts.OddCover
 import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 import CFSG.ClassicalInvolution.Models.LinearFrames
-import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-import CFSG.ClassicalInvolution.Models.Transfer
 import CFSG.ClassicalInvolution.Models.UnitaryFrames
-import CFSG.ClassicalInvolution.Models.UnitaryPairs
 import CFSG.GroupTheory.HuppertProduct.Quotient
 import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassical
 import CFSG.HardMathSupport.Dickson.Bal207.LocalBalRows
@@ -141,9 +137,11 @@ import CFSG.RankThree.PartTwo.Sec4.Census.WiringDoubleCover
 import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NormalFormStabilizer
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
 import Certificates.Certificate9530
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -159,7 +157,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem isStronglyPEmbedded_three_of_r82 {D : Data G} (h82 : F08.R82 D) :
     ∀ L ∈ calC D.M, 3 ≤ CFSG.Open.pRank 3 L → IsStronglyPEmbedded 3 D.M :=
-  fun L hL h3 => h82 L ⟨hL.1, hL.2.1, h3, Or.inl (PartTwo.s15_Three_qs_of_open hL.2.2)⟩
+  fun L hL h3 => h82 L ⟨hL.1, hL.2.1, h3, Or.inl (Quasithin.E2.isQuasisimple_of_open hL.2.2)⟩
 
 theorem uc22s2114r3l_sylow_abelian {M L : Subgroup G} (hL : L ∈ calC M) {f : ℕ}
     (hX : LieModel (BarInf L) .PSL 4 2 f ∨ LieModel (BarInf L) .PSp 3 2 f ∨
@@ -201,7 +199,7 @@ theorem s21_14R3L_of_residuals (hGA : GriessAllModelsStatement) {D : Data G}
       show CFSG.LocalAnalysis.RankThreeUC.kParam D.M = 1
       rw [CFSG.LocalAnalysis.RankThreeUC.kParam, ite_eq_left hSE]
     have hodd : Odd c.n := u4p_odd_n D Ch hH c hSE
-    have hBT := u4x_B0_le_normalizer c hodd
+    have hBT := Ctx21.B0_le_normalizer c hodd
     by_cases hall : ∀ r : ℕ, r.Prime → r ∣ 2 ^ c.n - 1 → r ∣ f
     · exact hF hH c L hL hX hpow f hf hall hk hodd (hn3 hH c) hBT hBL hfaith
     push Not at hall
@@ -226,7 +224,7 @@ theorem s21_14R3L_of_residuals (hGA : GriessAllModelsStatement) {D : Data G}
       have h := uc22s2114_eq_one_of_inducedBarInfAutHom_eq_one hL hBL hfaith b.2 h1
       rw [← Subgroup.orderOf_coe, h, orderOf_one] at hb
       exact hr.ne_one hb.symm
-    have h2f := uc22s2114r3l_dvd_of_borel hL (uc22p2214_isSylowOf_inf D.sylowM hL.1) hf
+    have h2f := uc22s2114r3l_dvd_of_borel hL (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1) hf
       (hBL b.2) (hBT b.2) hr hr2 hrf hbr hb1
     have hrq : r ∣ 2 ^ f - 1 :=
       (uc22s2114_dvd_two_pow_gcd_sub_one (d := f) (f := 2) hodd ⟨1, rfl⟩ hrn

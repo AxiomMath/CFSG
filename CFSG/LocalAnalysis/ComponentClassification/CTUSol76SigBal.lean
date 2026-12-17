@@ -84,24 +84,11 @@ theorem eq_kStarComponents_of_subset (hq : QuasisimpleTwoPartInput) (hKK : KStar
   (Set.eq_of_subset_of_ncard_le hsub
     (ncard_kStarComponents_le_of_cover hq hKK hN fun K hK => ⟨K, hsub hK, le_rfl⟩)).symm
 
-theorem mem_kStarComponents_normalizer_solomonKStarOf {K : Subgroup G}
-    (hK : K ∈ kStarComponents N) :
-    K ∈ kStarComponents (normalizer (solomonKStarOf N : Set G)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hKD : K ≤ solomonKStarOf N := le_iSup₂_of_le K hK le_rfl
-  have hKDc := isTwoComponentIn_of_le hK.1 hKD (solomonKStarOf_le N)
-  have hDn : ((solomonKStarOf N).subgroupOf
-      (normalizer ((solomonKStarOf N : Subgroup G) : Set G))).Normal :=
-    Subgroup.normal_in_normalizer
-  refine ⟨⟨hKD.trans le_normalizer, ?_⟩, hK.2⟩
-  exact (CatalogueBPrimeJoin.pComponent_subgroupOf_iff_of_subnormal hKD le_normalizer
-    hDn.isSubnormal).mpr hKDc.2
-
 theorem solomonKStarOf_normalizer_eq (hq : QuasisimpleTwoPartInput) (hKK : KStarKProper G)
     (hN : IsSolomonChoice N) :
     solomonKStarOf (normalizer (solomonKStarOf N : Set G)) = solomonKStarOf N := by
   have h := eq_kStarComponents_of_subset hq hKK hN
-    fun K hK => mem_kStarComponents_normalizer_solomonKStarOf hK
+    fun K hK => Sol76T13.mem_kStarComponents_normalizer hK
   rw [solomonKStarOf_eq_sSup, h, ← solomonKStarOf_eq_sSup]
 
 theorem ncard_kStarComponents_le_of_simple (hq : QuasisimpleTwoPartInput) (hG : SimpleAmbient G)

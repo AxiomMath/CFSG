@@ -82,7 +82,7 @@ private theorem odd_card_centralizer_of_two_quotient {Q : Type} [Group Q] [Finit
       P.isPGroup.map D.subtype
     have hPq_le : ((P : Subgroup ↥D).map D.subtype) ≤
         CFSG.Open.pCoreOf 2 (⊤ : Subgroup Q) := by
-      refine CFSG.ClassicalGroups.PCoreSection.le_pCoreOf le_top ?_ hPq_p
+      refine ASVolI.ChH.le_pCoreOf_of_isPGroup_normal le_top ?_ hPq_p
       intro x _ y hy
       exact hPq_norm.conj_mem y hy x
     rw [hO2] at hPq_le
@@ -158,8 +158,8 @@ theorem inFGroupU3Setting_imageBar2 {X : Type} [Group X] [Finite X] {K T H : Sub
       (hpCore.le.trans inf_le_right)
   have hquot : IsPGroup 2 (Q ⧸ C) := imageBar2_isPGroup_quotient hKH hKn hT hsup
   have hO2 : CFSG.Open.pCoreOf 2 (⊤ : Subgroup Q) = ⊥ := by
-    rw [CFSG.CGT.PushingUpLit.Glue.pCoreOf_top_eq]
-    exact CFSG.LocalAnalysis.WeakClosure81.pCore_two_bar2_eq_bot H
+    rw [ASVolI.burnsideB2d_pCoreOf_top]
+    exact s13_pCore_bar_eq_bot H
   have hDodd : Odd (Nat.card (Subgroup.centralizer (C : Set Q))) :=
     odd_card_centralizer_of_two_quotient hCnormal hquot hO2
   have hDleC : Subgroup.centralizer (C : Set Q) ≤ C :=

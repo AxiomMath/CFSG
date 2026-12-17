@@ -100,6 +100,15 @@ import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 import CFSG.RankThree.PartTwo.Sec14.Item145Bot
 import CFSG.RankThree.PartTwo.Sec8.Item86ResProofTwo
 import Certificates.Certificate5007
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Models.PGL
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Models.Transport
 
 public section
 
@@ -156,7 +165,7 @@ theorem normal_le_of_ne_top {X : Type} [Group X] [Group.IsPerfect X] {K : Subgro
         inv_one, one_mul]
     have : Group.IsSolvable K := hK
     have : Group.IsSolvable (X ⧸ N) := Group.isSolvable_of_surjective hsurj
-    exact Sec4.Census.eq_top_of_isSolvable_quotient this
+    exact eq_top_of_solvable_quotient this
 
 theorem three_le_pRank_of_triple2 {G : Type} [Group G] [Finite G] (h : Triple2 G) :
     3 ≤ CFSG.Open.pRank 2 (⊤ : Subgroup G) := by
@@ -166,14 +175,6 @@ theorem three_le_pRank_of_triple2 {G : Type} [Group G] [Finite G] (h : Triple2 G
     h5 h6 h7
   exact CFSG.SectionRank.le_pRank_of_injective (p := 2) (by norm_num) (by decide)
     Gap128OTwoHJ.e8_sq (k := 3) (by rw [Gap128OTwoHJ.card_e8]; norm_num) ι hι le_top
-
-theorem exists_notMem_of_card_lt {E : Type*} [Fintype E] [DecidableEq E] (s : Finset E)
-    (h : s.card < Fintype.card E) : ∃ x : E, x ∉ s := by
-  by_contra hcon
-  push Not at hcon
-  have : s = Finset.univ := Finset.eq_univ_of_forall hcon
-  rw [this, Finset.card_univ] at h
-  exact lt_irrefl _ h
 
 theorem triple2_of_three_le_pRank {G : Type} [Group G] [Finite G]
     (h : 3 ≤ CFSG.Open.pRank 2 (⊤ : Subgroup G)) : Triple2 G := by
@@ -188,12 +189,12 @@ theorem triple2_of_three_le_pRank {G : Type} [Group G] [Finite G]
   have hsq : ∀ x : E, x * x = 1 := fun x =>
     Subtype.ext (by simpa [sq] using hE.2 (x : G) x.2)
   have hcomm : ∀ x y : E, x * y = y * x := fun x y => hE.1.is_comm.comm x y
-  obtain ⟨a, ha⟩ := exists_notMem_of_card_lt ({1} : Finset E) (by
+  obtain ⟨a, ha⟩ := exists_ne_of_card_lt ({1} : Finset E) (by
     rw [Finset.card_singleton]; omega)
-  obtain ⟨b, hb⟩ := exists_notMem_of_card_lt ({1, a} : Finset E) (by
+  obtain ⟨b, hb⟩ := exists_ne_of_card_lt ({1, a} : Finset E) (by
     have := Finset.card_le_two (a := (1 : E)) (b := a)
     omega)
-  obtain ⟨c, hc⟩ := exists_notMem_of_card_lt ({1, a, b, a * b} : Finset E) (by
+  obtain ⟨c, hc⟩ := exists_ne_of_card_lt ({1, a, b, a * b} : Finset E) (by
     have := Finset.card_le_four (a := (1 : E)) (b := a) (c := b) (d := a * b)
     omega)
   simp only [Finset.mem_singleton, Finset.mem_insert, not_or] at ha hb hc
@@ -343,13 +344,8 @@ theorem false_of_sl2_quotient {p : ℕ} [hp : Fact p.Prime] (hp5 : 5 ≤ p) {Q :
   exact false_of_triple_quotient π hπ
     ((CFSG.ClassicalInvolution.mem_center_sl2_iff _).mpr (Or.inr rfl))
     (CFSG.ClassicalInvolution.sl2_neg_one_ne_one hodd) hneg2
-    (fun x hx => CFSG.RankThree.PartTwo.Sec21.Hering233i.sl2_eq_one_or_neg_one_of_mul_self h2 hx)
+    (fun x hx => sl2_eq_one_or_neg_one_of_mul_self h2 hx)
     hker (triple2_of_three_le_pRank hr)
-
-theorem odd_card_oddCore' (G : Type*) [Group G] [Finite G] : Odd (Nat.card (CFSG.oddCore G)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [(CFSG.oddCore_eq_piCore (G := G)).trans (CFSG.pPrimeCore_eq_piCore (G := G) 2).symm]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
 
 theorem le_center_of_isQuasisimple {P : Type} [Group P] [Group.IsPerfect P]
     (hq : IsQuasisimple P) {Z : Subgroup P} [Z.Normal] (_hZ : Group.IsSolvable Z)
@@ -533,7 +529,7 @@ theorem false_of_projSL_three_three (hperf : Group.IsPerfect X)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have := Sec4.Item462AltProof.isSimpleGroup_projSL_three (GaloisField 3 1)
   have hdvd := Sec4.card_projSL_dvd 3 (GaloisField 3 1)
-  rw [Sec6.BThreeCensus.card_SL_galoisField 3 3 1 one_ne_zero] at hdvd
+  rw [card_SL_galoisField 3 3 1 one_ne_zero] at hdvd
   have h5616 : (∏ i : Fin 3, ((3 ^ 1) ^ 3 - (3 ^ 1) ^ (i : ℕ))) / (3 ^ 1 - 1) = 5616 := by
     decide
   rw [h5616] at hdvd
@@ -544,14 +540,6 @@ theorem false_of_projSL_three_three (hperf : Group.IsPerfect X)
     Finite.one_lt_card
   exact false_of_card_le hperf hsimple hbig (M := N) (by rw [hcard]; exact h2)
     (by rw [hcard]; exact hle)
-
-theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 
 theorem theta_eq_pCore_two_of_good (hperf : Group.IsPerfect X) (h44 : Sec4.Item4_4)
@@ -587,16 +575,16 @@ theorem theta_eq_pCore_two_of_good (hperf : Group.IsPerfect X) (h44 : Sec4.Item4
     rcases h4 with h4a | h4
     · obtain ⟨e4⟩ := h4a
       exact false_of_projSL_three_three hperf hsimple hbig e4
-    · exact false_of_isExtOf hperf hsimple hbig h4 (by rw [card_alt_five]; norm_num)
-        (by rw [card_alt_five]; norm_num)
+    · exact false_of_isExtOf hperf hsimple hbig h4 (by rw [card_alternatingGroup_fin_five]; norm_num)
+        (by rw [card_alternatingGroup_fin_five]; norm_num)
   · obtain ⟨-, h5⟩ := h5
     exfalso
     have hOodd : ¬ 2 ∣ Nat.card (CFSG.oddCore X) := fun h =>
-      (Nat.not_even_iff_odd.mpr (odd_card_oddCore' X)) (even_iff_two_dvd.mpr h)
+      (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X)) (even_iff_two_dvd.mpr h)
     have hA5 : 2 ≤ Nat.card (alternatingGroup (Fin 5)) ∧
-        Nat.card (alternatingGroup (Fin 5)) ≤ 5616 := by rw [card_alt_five]; norm_num
+        Nat.card (alternatingGroup (Fin 5)) ≤ 5616 := by rw [card_alternatingGroup_fin_five]; norm_num
     have hA6 : 2 ≤ Nat.card (alternatingGroup (Fin 6)) ∧
-        Nat.card (alternatingGroup (Fin 6)) ≤ 5616 := by rw [card_alt_six]; norm_num
+        Nat.card (alternatingGroup (Fin 6)) ≤ 5616 := by rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num
     rcases h5 hθ3 with ⟨hr2, hq | hext⟩ | ⟨-, hext | hext | hext⟩
     ·
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -768,8 +756,8 @@ theorem five_thousand_lt_card_of_isG2D4 {X : Type} [Group X] {r : TauCeti.PrimeP
     rw [Hering129KOrders.ordG2_three] at this
     omega
   · rw [hc]
-    have := Hering129KOrders.le_ordTrialityD4 (Hering129KOrders.two_le_card r)
-    rw [Hering129KOrders.ordTrialityD4_two] at this
+    have := Hering129KOrders.le_ordTrialityD4 (card_ge_two r)
+    rw [LargeExtraspecial.A2Mod.Ord.ordTrialityD4_two] at this
     omega
 
 theorem untwistedModel_of_isoGTwo {X : Type} [Group X] {r : TauCeti.PrimePower}
@@ -828,7 +816,7 @@ theorem exceptionalOrders_g2 (p f : ℕ) :
 theorem exceptionalOrders_d4 (p f : ℕ) :
     CFSG.Blueprint.Multiplier.exceptionalOrders .trialityD4 0 p f = (1, 1) := by
   unfold CFSG.Blueprint.Multiplier.exceptionalOrders
-  split <;> simp_all
+  rfl
 
 theorem card_dvd_exceptional (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels)
     {Q : Type} [Group Q] {t : CFSG.Assembly.LowTwoRank.StatedLieTag}
@@ -934,7 +922,7 @@ theorem isQuasisimple_of_isG2D4 {Q : Type} [Group Q] {r : TauCeti.PrimePower} {�
     (QuotientGroup.quotientMulEquivOfEq (Hering129KModels.center_eq_bot_of_isG2D4 h)).trans
       QuotientGroup.quotientBot
   refine ⟨hperf, e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := Hering129KModels.exists_noncomm_of_perfect hperf
+  obtain ⟨a, b, hab⟩ := bad1517_aux_nonabelian_of_perfect hperf
   exact ⟨e.symm a, e.symm b, fun h' => hab (e.symm.injective (by rw [map_mul, map_mul, h']))⟩
 
 end Lie
@@ -1023,7 +1011,7 @@ theorem multGood_of_projSL_three_two
   intro P _ _ hP Z _ hZc ⟨f⟩ h3
   have hadm : StatedLieAdmissible .PSL 3 2 e :=
     ⟨Nat.prime_two, by omega, by norm_num, by simp, by simp⟩
-  have hm := KFacts.KS21Mult.lieModel_of_mulEquiv φ (KFacts.KS21Mult.lieModel_projSL hadm)
+  have hm := KFacts.KS21Mult.lieModel_of_mulEquiv φ (PGLModel.lieModel_projSL hadm)
   have hd := card_dvd_table hGA hm hP hZc f
   have hg : (genericOrders .PSL 3 2 e).1 ∣ 3 ∧ (genericOrders .PSL 3 2 e).2 = 1 :=
     ⟨Nat.gcd_dvd_left _ _, rfl⟩
@@ -1056,7 +1044,7 @@ theorem multGood_of_projSU_three_two
       intro h
       have := (Prod.mk.inj h).2
       omega⟩
-  have hm := KFacts.KS21Mult.lieModel_of_mulEquiv φ (KFacts.KS21Mult.lieModel_projSU hadm)
+  have hm := KFacts.KS21Mult.lieModel_of_mulEquiv φ (PGLModel.lieModel_projSU hadm)
   have hd := card_dvd_table hGA hm hP hZc f
   have hg : (genericOrders .PSU 3 2 e).1 ∣ 3 ∧ (genericOrders .PSU 3 2 e).2 = 1 :=
     ⟨Nat.gcd_dvd_left _ _, rfl⟩

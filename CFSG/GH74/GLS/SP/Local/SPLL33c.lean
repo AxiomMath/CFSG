@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.SP.Local.SPLL33b
 public import CFSG.GH74.GLS.SP.Local.SPLZStar
 public import CFSG.GH74.GLS.SP.Local.SPLL33a
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -18,8 +21,8 @@ variable {G : Type} [Group G] [Finite G] (D : SPLNot3 G)
 
 theorem X_comm (hs : SPLSetup D.toSPLNot0) (h3 : SPL3X D) : ∀ x ∈ D.X, ∀ y ∈ D.X, x * y = y * x := by
   intro x hx y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute (X₁_X₂_comm D hs h3) hx
-  obtain ⟨a', ha', b', hb', rfl⟩ := mem_sup_of_commute (X₁_X₂_comm D hs h3) hy
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (X₁_X₂_comm D hs h3) hx
+  obtain ⟨a', ha', b', hb', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (X₁_X₂_comm D hs h3) hy
   have e1 : a * a' = a' * a := h3.X₁_eab.1 a ha a' ha'
   have e2 : b * b' = b' * b := (isEAb_conjBy h3.X₁_eab D.t).1 b hb b' hb'
   have e3 : a' * b = b * a' := X₁_X₂_comm D hs h3 a' ha' b hb
@@ -117,7 +120,7 @@ theorem e_coprime (hs : SPLSetup D.toSPLNot0) : Nat.Coprime D.e D.p := by
 theorem N_odd_order (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) (h3 : SPL3X D) :
     ∀ n ∈ D.Y₀ ⊔ D.A, Odd (orderOf n) := by
   intro n hn
-  obtain ⟨y, hy, a, ha, rfl⟩ := mem_sup_of_commute (Y₀_A_comm D hs hc h3) hn
+  obtain ⟨y, hy, a, ha, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (Y₀_A_comm D hs hc h3) hn
   have hpodd : Odd D.p := hs.prime.odd_of_ne_two hs.p_ne_two
   have heodd := e_odd D hs
   have hye : y ^ (D.p * D.e) = 1 := by
@@ -144,21 +147,6 @@ theorem N_odd (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) (h3 : SPL3X 
   rw [hg'] at this
   exact (Nat.not_odd_iff_even.mpr even_two) this
 
-omit [Finite G] in
-theorem eq_one_of_odd_of_mem_two_group {S : Subgroup G} (hS : IsPGroup 2 ↥S) {s : G} (hsS : s ∈ S)
-    (hodd : Odd (orderOf s)) : s = 1 := by
-  obtain ⟨k, hk⟩ := hS ⟨s, hsS⟩
-  have hk' : s ^ (2 ^ k) = 1 := congrArg Subtype.val hk
-  have hdvd : orderOf s ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  have hi0 : i = 0 := by
-    by_contra hne
-    rw [hi] at hodd
-    have : Even (2 ^ i) := Nat.even_pow.mpr ⟨even_two, hne⟩
-    exact (Nat.not_odd_iff_even.mpr this) hodd
-  rw [hi0, pow_zero] at hi
-  exact orderOf_eq_one_iff.mp hi
-
 theorem T0_sylow_Q (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) (h3 : SPL3X D)
     (S : Subgroup G) (hSC : S ≤ D.C₀) (hS2 : IsPGroup 2 ↥S) (hTS : D.T₀ ≤ S)
     (hSt : ∀ s ∈ S, s * D.t = D.t * s) : S = D.T₀ := by
@@ -175,7 +163,7 @@ theorem T0_sylow_Q (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) (h3 : S
   have hnN : y * a ∈ D.Y₀ ⊔ D.A :=
     Subgroup.mul_mem _ (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right ha)
   have hn1 : y * a = 1 :=
-    eq_one_of_odd_of_mem_two_group hS2 hnS (N_odd_order D hs hc h3 _ hnN)
+    Quasithin.F53Push.eq_one_of_odd_of_mem hS2 hnS (N_odd_order D hs hc h3 _ hnN)
   have : s = s₀ := by
     have h2 : s * s₀⁻¹ = 1 := by rw [← hn]; exact hn1
     exact mul_inv_eq_one.mp h2
@@ -216,7 +204,7 @@ theorem exists_V₀ (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) (h3 : 
     exact hs.syl.t_nconj (hconj.trans htconj.symm)
   have hNt : ∀ n ∈ D.Y₀ ⊔ D.A, n * D.t = D.t * n := by
     intro n hn
-    obtain ⟨y, hy, a, ha, rfl⟩ := mem_sup_of_commute (Y₀_A_comm D hs hc h3) hn
+    obtain ⟨y, hy, a, ha, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (Y₀_A_comm D hs hc h3) hn
     have h1 : y * D.t = D.t * y := mem_centralizer_singleton_iff.mp (Y₀_le_Ct D hy)
     have h2 : a * D.t = D.t * a := mem_centralizer_singleton_iff.mp (A_le_Ct D hc ha)
     calc y * a * D.t = y * (a * D.t) := by group
@@ -227,7 +215,7 @@ theorem exists_V₀ (hs : SPLSetup D.toSPLNot0) (hc : SPL2Ct D.toSPLNot2) (h3 : 
   have hNnorm : ∀ q ∈ D.C₀, q * D.t = D.t * q → ∀ n ∈ D.Y₀ ⊔ D.A, q * n * q⁻¹ ∈ D.Y₀ ⊔ D.A := by
     intro q hqC hqt n hn
     have hqCt : q ∈ D.Ct := mem_centralizer_singleton_iff.mpr hqt
-    obtain ⟨y, hy, a, ha, rfl⟩ := mem_sup_of_commute (Y₀_A_comm D hs hc h3) hn
+    obtain ⟨y, hy, a, ha, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (Y₀_A_comm D hs hc h3) hn
     have hqy : q * y * q⁻¹ = y := by
       have := (mem_C₀ D).mp hqC y hy
       calc q * y * q⁻¹ = (y * q) * q⁻¹ := by rw [this]

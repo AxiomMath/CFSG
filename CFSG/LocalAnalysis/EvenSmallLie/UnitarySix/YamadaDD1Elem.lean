@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDInter
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDSettingC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -89,7 +93,7 @@ theorem cls_conj_congr [Finite G] [(d.V₁.subgroupOf d.AV).Normal] {k g g' : G}
 
 theorem cls_eq_iff_A₁ [Finite G] [(d.V₁.subgroupOf d.AV).Normal] {a b : G} (ha : a ∈ d.A₁)
     (hb : b ∈ d.A₁) : d.cls a = d.cls b ↔ a⁻¹ * b ∈ zpowers d.z := by
-  rw [cls_eq_iff (mem_sup_left ha) (mem_sup_left hb)]
+  rw [cls_eq_iff (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_left hb)]
   exact ⟨fun h1 => h.V₁_inf_H_le (mem_inf.mpr ⟨h1, h.L_le_H (h.A₁_le_L
     (mul_mem (inv_mem ha) hb))⟩), fun h1 => (zpowers_le.mpr h.z_mem_V₁) h1⟩
 
@@ -97,7 +101,7 @@ theorem exists_A₁_cls [Finite G] [(d.V₁.subgroupOf d.AV).Normal] {g : G} (hg
     ∃ a ∈ d.A₁, d.cls a = d.cls g := by
   obtain ⟨a, ha, v, hv, rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute
     (fun a ha w hw => (mem_centralizer_iff.mp (h.V₁_le_cent_A₁ hw) a ha)) hg
-  refine ⟨a, ha, (cls_eq_iff (mem_sup_left ha) hg).mpr ?_⟩
+  refine ⟨a, ha, (cls_eq_iff (Subgroup.mem_sup_left ha) hg).mpr ?_⟩
   rwa [inv_mul_cancel_left]
 
 theorem cls_theta_mul [Finite G] [(d.V₁.subgroupOf d.AV).Normal] {x y : G} (hx : x ∈ d.U₁)
@@ -207,7 +211,7 @@ theorem D₁_comm_mod [Finite G] (hY : HypC d) (hV : ∀ v ∈ d.V₁, v * v = 1
   have hAD := h.AV_le_D₁ hB hV
   have hF : ∀ a ∈ d.A₁, ∃ x ∈ d.D₁, d.cls (d.theta x) = d.cls a := fun a ha => by
     obtain ⟨x, hx, hax⟩ := h.exists_D₁_theta hB hV ha
-    exact ⟨x, hx, ((cls_eq_iff (mem_sup_left ha) (h.crossed_D₁ hB hV hx)).mpr hax).symm⟩
+    exact ⟨x, hx, ((cls_eq_iff (Subgroup.mem_sup_left ha) (h.crossed_D₁ hB hV hx)).mpr hax).symm⟩
   choose! F hFD hFθ using hF
   have hP : ∀ g ∈ d.AV, ∃ a ∈ d.A₁, d.cls a = d.cls g := fun g hg => h.exists_A₁_cls hg
   choose! P hPA hPc using hP
@@ -221,7 +225,7 @@ theorem D₁_comm_mod [Finite G] (hY : HypC d) (hV : ∀ v ∈ d.V₁, v * v = 1
     intro a a' ha ha'
     refine h.mem_AV_of_cls_theta hB hV (mul_mem (hFD _ ha) (hFD _ ha')) (hFD _ (mul_mem ha ha')) ?_
     rw [h.cls_theta_mul (h.D₁_le_U₁ hB hV (hFD _ ha)) (h.D₁_le_U₁ hB hV (hFD _ ha')), hFθ _ ha,
-      hFθ _ ha', hFθ _ (mul_mem ha ha'), cls_mul (mem_sup_left ha) (mem_sup_left ha')]
+      hFθ _ ha', hFθ _ (mul_mem ha ha'), cls_mul (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_left ha')]
   have hK : ∀ {k : G}, k ∈ d.K₁ → k ∈ d.XV := fun hk => h.K₁_le_XV hk
   have hKA : ∀ {k a : G}, k ∈ d.K₁ → a ∈ d.A₁ → k * a * k⁻¹ ∈ d.A₁ := fun hk ha =>
     (mem_normalizer_iff.mp (h.CHz_le (mem_inf.mpr ⟨h.K₁_cent_z hk, h.L_le_H (h.K₁_le_L hk)⟩))
@@ -234,10 +238,10 @@ theorem D₁_comm_mod [Finite G] (hY : HypC d) (hV : ∀ v ∈ d.V₁, v * v = 1
     refine h.mem_AV_of_cls_theta hB hV (hKD hk (hFD _ ha)) (hFD _ (hKA hk ha)) ?_
     rw [hFθ _ (hKA hk ha), Data.theta, show (k * F a * k⁻¹)⁻¹ * d.t * (k * F a * k⁻¹) * d.t =
       d.theta (k * F a * k⁻¹) from rfl, Data.theta, crossed_conj (h.comm_of_mem_L (h.K₁_le_L hk))]
-    exact h.cls_conj_congr (hK hk) (h.crossed_D₁ hB hV (hFD _ ha)) (mem_sup_left ha) (hFθ _ ha)
+    exact h.cls_conj_congr (hK hk) (h.crossed_D₁ hB hV (hFD _ ha)) (Subgroup.mem_sup_left ha) (hFθ _ ha)
   have hFz : F d.z ∈ d.AV := by
     have hθz : d.cls (d.theta (F d.z)) = 1 := by
-      rw [hFθ _ h.z_mem_A₁, cls_eq_one_iff (mem_sup_left h.z_mem_A₁)]
+      rw [hFθ _ h.z_mem_A₁, cls_eq_one_iff (Subgroup.mem_sup_left h.z_mem_A₁)]
       exact h.z_mem_V₁
     rw [← h.D₁_inf_C₀ hB hV]
     exact mem_inf.mpr ⟨hFD _ h.z_mem_A₁, h.mem_C₀_of_theta hB hV
@@ -249,13 +253,13 @@ theorem D₁_comm_mod [Finite G] (hY : HypC d) (hV : ∀ v ∈ d.V₁, v * v = 1
   have hzero := hY.hom_wedge_A₁ β (fun a ha b hb => hβA ha hb)
     (fun a ha a' ha' b hb => by
       rw [← h.cls_eq_iff_A₁ (mul_mem (hβA ha hb) (hβA ha' hb)) (hβA (mul_mem ha ha') hb),
-        cls_mul (mem_sup_left (hβA ha hb)) (mem_sup_left (hβA ha' hb)), hβc ha hb, hβc ha' hb,
+        cls_mul (Subgroup.mem_sup_left (hβA ha hb)) (Subgroup.mem_sup_left (hβA ha' hb)), hβc ha hb, hβc ha' hb,
         hβc (mul_mem ha ha') hb, ← h.cls_comm_mul_left hB hV (hFD _ ha) (hFD _ ha') (hFD _ hb)]
       exact (h.cls_comm_congr hB hV (mul_mem (hFD _ ha) (hFD _ ha')) (hFD _ (mul_mem ha ha'))
         (hFD _ hb) (hFmul ha ha') (by rw [inv_mul_cancel]; exact one_mem _)).symm)
     (fun a ha b hb b' hb' => by
       rw [← h.cls_eq_iff_A₁ (mul_mem (hβA ha hb) (hβA ha hb')) (hβA ha (mul_mem hb hb')),
-        cls_mul (mem_sup_left (hβA ha hb)) (mem_sup_left (hβA ha hb')), hβc ha hb, hβc ha hb',
+        cls_mul (Subgroup.mem_sup_left (hβA ha hb)) (Subgroup.mem_sup_left (hβA ha hb')), hβc ha hb, hβc ha hb',
         hβc ha (mul_mem hb hb'), ← h.cls_comm_mul_right hB hV (hFD _ ha) (hFD _ hb) (hFD _ hb')]
       exact (h.cls_comm_congr hB hV (hFD _ ha) (hFD _ ha) (mul_mem (hFD _ hb) (hFD _ hb'))
         (by rw [inv_mul_cancel]; exact one_mem _) (hFmul hb hb')).symm)
@@ -265,7 +269,7 @@ theorem D₁_comm_mod [Finite G] (hY : HypC d) (hV : ∀ v ∈ d.V₁, v * v = 1
       rw [hβc h.z_mem_A₁ hb]; exact h.cls_comm_AV_left hB hV hFz (hFD _ hb)))
     (fun k hk a ha b hb => by
       rw [← h.cls_eq_iff_A₁ (hKA hk (hβA ha hb)) (hβA (hKA hk ha) (hKA hk hb)),
-        h.cls_conj_congr (hK hk) (mem_sup_left (hβA ha hb)) (hγ ha hb) (hβc ha hb),
+        h.cls_conj_congr (hK hk) (Subgroup.mem_sup_left (hβA ha hb)) (hγ ha hb) (hβc ha hb),
         hβc (hKA hk ha) (hKA hk hb),
         show k * (F a * F b * (F a)⁻¹ * (F b)⁻¹) * k⁻¹ = (k * F a * k⁻¹) * (k * F b * k⁻¹) *
           (k * F a * k⁻¹)⁻¹ * (k * F b * k⁻¹)⁻¹ by group]
@@ -280,7 +284,7 @@ theorem D₁_comm_mod [Finite G] (hY : HypC d) (hV : ∀ v ∈ d.V₁, v * v = 1
   have e := h.cls_comm_congr hB hV hx (hFD _ (hPA _ hθx)) hy hxa hyb
   rw [← hβc (hPA _ hθx) (hPA _ hθy)] at e
   have hβ1 : d.cls (β (P (d.theta x)) (P (d.theta y))) = 1 := by
-    rw [cls_eq_one_iff (mem_sup_left (hβA (hPA _ hθx) (hPA _ hθy)))]
+    rw [cls_eq_one_iff (Subgroup.mem_sup_left (hβA (hPA _ hθx) (hPA _ hθy)))]
     exact (zpowers_le.mpr h.z_mem_V₁) (hzero _ (hPA _ hθx) _ (hPA _ hθy))
   rw [hβ1] at e
   exact (cls_eq_one_iff (h.comm_mem_AV hB hV hx hy)).mp e.symm
@@ -297,31 +301,31 @@ theorem eq_D₁_of_inv [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) {T : Subgro
         rintro a b ⟨ha, x, hx, hax⟩ ⟨hb, y, hy, hby⟩
         refine ⟨mul_mem ha hb, x * y, mul_mem hx hy, ?_⟩
         rw [h.cls_theta_mul (hU (hTD hx)) (hU (hTD hy)), hax, hby,
-          cls_mul (mem_sup_left ha) (mem_sup_left hb)]
+          cls_mul (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_left hb)]
       inv_mem' := by
         rintro a ⟨ha, x, hx, hax⟩
         refine ⟨inv_mem ha, x⁻¹, inv_mem hx, ?_⟩
-        rw [h.cls_theta_inv (hU (hTD hx)), hax, cls_inv (mem_sup_left ha)] }
+        rw [h.cls_theta_inv (hU (hTD hx)), hax, cls_inv (Subgroup.mem_sup_left ha)] }
   have hBA : B ≤ d.A₁ := fun _ hb => hb.1
   have hzB : zpowers d.z ≤ B := by
     rw [zpowers_le]
     refine ⟨h.z_mem_A₁, 1, one_mem _, ?_⟩
-    rw [h.theta_one, cls_one, eq_comm, cls_eq_one_iff (mem_sup_left h.z_mem_A₁)]
+    rw [h.theta_one, cls_one, eq_comm, cls_eq_one_iff (Subgroup.mem_sup_left h.z_mem_A₁)]
     exact h.z_mem_V₁
   have hKB : d.K₁ ≤ normalizer (B : Set G) := by
     intro k hk
     have hkX := h.K₁_le_XV hk
     have hkA : k ∈ normalizer (d.A₁ : Set G) :=
       h.CHz_le (mem_inf.mpr ⟨h.K₁_cent_z hk, h.L_le_H (h.K₁_le_L hk)⟩)
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro a ⟨ha, x, hx, hax⟩
     refine ⟨(mem_normalizer_iff.mp hkA a).mp ha, k * x * k⁻¹,
       (mem_normalizer_iff.mp (hKT hk) x).mp hx, ?_⟩
     rw [Data.theta, show (k * x * k⁻¹)⁻¹ * d.t * (k * x * k⁻¹) * d.t =
       d.theta (k * x * k⁻¹) from rfl, Data.theta, crossed_conj (h.comm_of_mem_L (h.K₁_le_L hk))]
-    exact h.cls_conj_congr hkX (h.crossed_D₁ hB hV (hTD hx)) (mem_sup_left ha) hax
+    exact h.cls_conj_congr hkX (h.crossed_D₁ hB hV (hTD hx)) (Subgroup.mem_sup_left ha) hax
   obtain ⟨b₀, hb₀, -, hb₀z⟩ := h.exists_b₀
-  obtain ⟨y, hy, hyt⟩ := h.exists_V₂_conj (mem_sup_left hb₀ : b₀ ∈ d.Z₂S)
+  obtain ⟨y, hy, hyt⟩ := h.exists_V₂_conj (Subgroup.mem_sup_left hb₀ : b₀ ∈ d.Z₂S)
   have hb₀B : b₀ ∈ B := ⟨h.X₈_le_A₁ hb₀, y, hVT hy, by rw [Data.theta, hyt]⟩
   have hBeq : B = d.A₁ := by
     rcases hB.A₁_irred B hzB hBA hKB with hb | hb
@@ -362,7 +366,7 @@ theorem D₁_sq_mod [Finite G] (hY : HypC d) (hV : ∀ v ∈ d.V₁, v * v = 1) 
     ⟨h.V₂_le_D₁ hB hV hy, by rw [h.D₄_sq hB hV (h.V₂_le_D₄ hy)]; exact one_mem _⟩
   have hKT : d.K₁ ≤ normalizer (T : Set G) := by
     intro k hk
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro y ⟨hy, hy2⟩
     refine ⟨(mem_normalizer_iff.mp (XV_le_normalizer_D₁ (h.K₁_le_XV hk)) y).mp hy, ?_⟩
     rw [show k * y * k⁻¹ * (k * y * k⁻¹) = k * (y * y) * k⁻¹ by group]
@@ -392,8 +396,8 @@ theorem center_D₁ [Finite G] (hV : ∀ v ∈ d.V₁, v * v = 1) :
     mem_centralizer_iff.mpr fun x hx => ?_)
   · obtain ⟨hcD, hcC⟩ := mem_inf.mp hc
     have htc : d.t * c * d.t ∈ d.D₁ ⊓ centralizer (d.D₁ : Set G) := by
-      have htN := mem_normalizer_inf (h.t_mem_normalizer_D₁)
-        (mem_normalizer_of_conj_mem (fun n hn => conj_mem_centralizer h.t_mem_normalizer_D₁ hn) :
+      have htN := mem_normalizer_inf_of_mem (h.t_mem_normalizer_D₁)
+        (mem_normalizer_of_forall (fun n hn => conj_mem_centralizer_of_mem_normalizer h.t_mem_normalizer_D₁ hn) :
           d.t ∈ normalizer (centralizer (d.D₁ : Set G) : Set G))
       have := (mem_normalizer_iff.mp htN c).mp hc
       rwa [h.t_inv] at this

@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.CoprimeHyperplaneCentralizer
 public import CFSG.GroupTheory.CoprimeCommutatorCard
 public import CFSG.GroupTheory.ElemAbelianRank
 public import CFSG.GroupTheory.SubgroupCardMul
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -23,7 +24,7 @@ private theorem two_pow_add_two_le_card_V
     (hZcard : Nat.card D.Z = 2 ^ n) :
     2 ^ (n + 2) ≤ Nat.card c.V := by
   classical
-  have hZleV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZleV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   have hNZ : Subgroup.normalizer (D.Z : Set G) = D.M := by
     rw [← (h4 h1930 c).1]
     exact D.normalizer_U_eq
@@ -41,7 +42,7 @@ private theorem two_pow_add_two_le_card_V
         exact le_iSup (fun n : ↥c.N =>
           D.Z.map (MulAut.conj (n : G)).toMonoidHom) ⟨x⁻¹, c.N.inv_mem hxN⟩
       have hZxcard : Nat.card (conjSubgroup D.Z x) = 2 ^ n := by
-        rw [CFSG.Quasithin.E3.card_conjSubgroup, hZcard]
+        rw [S153E.card_conjSubgroup153, hZcard]
       have hmeet : D.Z ⊓ conjSubgroup D.Z x ≠ ⊥ := by
         intro hbot
         have hcard := CFSG.card_mul_card_le_of_inf_eq_bot
@@ -88,7 +89,7 @@ private theorem exists_sigma_hyperplane_large_centralizer
   have hprank3 : 3 ≤ CFSG.Open.pRank p D.M := hrk p hpσ
   have hEel : IsElemAbelian 2 c.E := c.isElemAbelian_E h4 h39 h1930
   have hEisp : IsPGroup 2 c.E := hEel.isPGroup
-  have hVleE : c.V ≤ c.E := uc22p22v_le_conjClosure D.M c.V
+  have hVleE : c.V ≤ c.E := InS3.Campbell340.le_conjClosure_self D.M c.V
   obtain ⟨E0, hE0M, hE0el, hE0card⟩ :=
     CFSG.RankThreeCoreUniqueness.Helpers.pRank_attained p D.M (by omega)
   have hp3dvd : p ^ 3 ∣ Nat.card E0 := by
@@ -136,7 +137,7 @@ private theorem exists_sigma_hyperplane_large_centralizer
   have hYcardX' : Nat.card Y * p = Nat.card X := hYcardX
   by_cases hcent : X ≤ Subgroup.centralizer (c.E : Set G)
   · have hcardVE : Nat.card c.V ≤ Nat.card c.E := by
-      rw [← CFSG.natCard_subgroupOf_eq c.V c.E hVleE]
+      rw [← rankThree_card_subgroupOf_eq c.V c.E hVleE]
       exact Subgroup.card_le_card_group (H := c.V.subgroupOf c.E)
     have hWbig : 2 ^ (n + 2) ≤
         Nat.card ↥(c.E ⊓ Subgroup.centralizer (Y : Set G)) := by
@@ -216,7 +217,7 @@ private theorem exists_sigma_hyperplane_large_centralizer
         (by simpa [J] using hJfix)
       simpa [J] using h4
     have hZleW : D.Z ≤ W := by
-      refine le_inf ((uc22p22v_le_conjClosure c.N D.Z).trans hVleE) ?_
+      refine le_inf ((InS3.Campbell340.le_conjClosure_self c.N D.Z).trans hVleE) ?_
       intro z hz
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
@@ -226,7 +227,7 @@ private theorem exists_sigma_hyperplane_large_centralizer
     have hCge : 2 ^ n ≤ Nat.card ↥(W ⊓ Subgroup.centralizer (X : Set G)) := by
       calc 2 ^ n = Nat.card D.Z := hZcard.symm
         _ = Nat.card ↥(D.Z.subgroupOf (W ⊓ Subgroup.centralizer (X : Set G))) :=
-            (CFSG.natCard_subgroupOf_eq D.Z (W ⊓ Subgroup.centralizer (X : Set G))
+            (rankThree_card_subgroupOf_eq D.Z (W ⊓ Subgroup.centralizer (X : Set G))
               hZleCW).symm
         _ ≤ Nat.card ↥(W ⊓ Subgroup.centralizer (X : Set G)) :=
             Subgroup.card_le_card_group (H := D.Z.subgroupOf (W ⊓ Subgroup.centralizer (X : Set G)))

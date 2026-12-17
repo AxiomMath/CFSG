@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F918WB
 public import CFSG.Quasithin.Background.F918WE
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,22 +20,6 @@ open CFSG.Quasithin.D35ValChk Matrix
 
 theorem d35MulVecEquiv_apply (P Q : Matrix (Fin 6) (Fin 6) (ZMod 2)) (hQP : Q * P = 1) (hPQ : P * Q = 1)
     (v : Fin 6 → ZMod 2) : d35MulVecEquiv P Q hQP hPQ v = P *ᵥ v := rfl
-
-theorem d35_map_center_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (Subgroup.center G).map e.toMonoidHom = Subgroup.center H := by
-  ext h
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    have hg' := Subgroup.mem_center_iff.mp hg
-    refine Subgroup.mem_center_iff.mpr fun k => ?_
-    obtain ⟨k', rfl⟩ := e.surjective k
-    have := congrArg e (hg' k')
-    simpa using this
-  · intro hh
-    have hh' := Subgroup.mem_center_iff.mp hh
-    refine ⟨e.symm h, Subgroup.mem_center_iff.mpr fun k => ?_, by simp⟩
-    apply e.injective
-    simpa using hh' (e k)
 
 theorem offF2_of_offNat {K : Type} [Field K] [Finite K] {Γ : Subgroup (Matrix.GeneralLinearGroup (Fin 3) K)}
     (hK : Nat.card K = 4) (ρ : ↥Γ ≃* G0) (ψ : (Fin 3 → K) ≃+ (Fin 6 → ZMod 2))
@@ -88,7 +73,7 @@ theorem offF2_of_offNat {K : Type} [Field K] [Finite K] {Γ : Subgroup (Matrix.G
 theorem d35ValCore_of_facts (hF : D35Facts) : D35ValCore := by
   intro K _ _ Γ hv α E F hE hF' hα
   obtain ⟨ρ, ψ, hψ⟩ := valentiner_transfer hF hv
-  have hc : (Subgroup.center ↥Γ).map ρ.toMonoidHom = Subgroup.center G0 := d35_map_center_equiv ρ
+  have hc : (Subgroup.center ↥Γ).map ρ.toMonoidHom = Subgroup.center G0 := center_map_mulEquiv ρ
   let ρb : (↥Γ ⧸ Subgroup.center ↥Γ) ≃* (G0 ⧸ Subgroup.center G0) := QuotientGroup.congr _ _ ρ hc
   have hρb : ∀ γ : ↥Γ, ρb (QuotientGroup.mk γ) = QuotientGroup.mk (ρ γ) := fun γ => rfl
   let α' : (G0 ⧸ Subgroup.center G0) ≃* (G0 ⧸ Subgroup.center G0) := ρb.symm.trans (α.trans ρb)

@@ -2,43 +2,12 @@ module
 
 public import CFSG.Assembly.OrderReductions.FrattiniAutomorphisms
 import CFSG.LocalAnalysis.ComponentClassification.SolvableKernelContainment
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec16.Res6Act
-
-theorem fin_two_eq_one_or_eq_neg_one {K : Type*} [Field K] (h2 : (2 : K) ≠ 0)
-    {M : Matrix (Fin 2) (Fin 2) K} (hM : M * M = 1) (hdet : M.det = 1) : M = 1 ∨ M = -1 := by
-  have entry : ∀ i j, (M * M) i j = (1 : Matrix (Fin 2) (Fin 2) K) i j := fun i j => by rw [hM]
-  have e00 := entry 0 0
-  have e01 := entry 0 1
-  have e10 := entry 1 0
-  have e11 := entry 1 1
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-    Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide)] at e00 e01 e10 e11
-  rw [Matrix.det_fin_two] at hdet
-  have hs : M 0 0 + M 1 1 ≠ 0 := by
-    intro h
-    have h' : M 0 0 * (M 0 0 + M 1 1) = 2 := by linear_combination e00 + hdet
-    rw [h, mul_zero] at h'
-    exact h2 h'.symm
-  have hb : M 0 1 = 0 := by
-    have h' : M 0 1 * (M 0 0 + M 1 1) = 0 := by linear_combination e01
-    exact (mul_eq_zero.mp h').resolve_right hs
-  have hc : M 1 0 = 0 := by
-    have h' : M 1 0 * (M 0 0 + M 1 1) = 0 := by linear_combination e10
-    exact (mul_eq_zero.mp h').resolve_right hs
-  rw [hb, hc] at e00 hdet
-  have had : M 0 0 = M 1 1 := by linear_combination M 1 1 * e00 - M 0 0 * hdet
-  have ha : M 0 0 * M 0 0 = 1 := by linear_combination e00
-  rcases mul_self_eq_one_iff.mp ha with h1 | h1
-  · left
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [hb, hc, h1, ← had]
-  · right
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [hb, hc, h1, ← had]
 
 theorem fin_one_eq_one_or_eq_neg_one {K : Type*} [Field K] {M : Matrix (Fin 1) (Fin 1) K}
     (hM : M * M = 1) : M = 1 ∨ M = -1 := by
@@ -91,7 +60,7 @@ theorem det_eq_one_of_isPerfect {S : Type*} [Group S] [Group.IsPerfect S] {K V :
     [Field K] [AddCommGroup V] [Module K V] (f : S →* (Module.End K V)ˣ) (s : S) :
     LinearMap.det (f s : Module.End K V) = 1 := by
   let d : S →* Kˣ := (Units.map (LinearMap.det : Module.End K V →* K)).comp f
-  have h1 := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one d
+  have h1 := hom_eq_one d
   have h2 : d s = 1 := by rw [h1]; rfl
   have h3 := congrArg Units.val h2
   simpa [d] using h3

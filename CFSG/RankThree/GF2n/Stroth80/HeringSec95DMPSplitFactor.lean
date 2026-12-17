@@ -126,7 +126,7 @@ theorem s95s_move {Act : SL(2, K) × SL(2, K) →* (W ≃ₗ[K] W)} {X : Submodu
     rw [← Submodule.map_comp]
     congr 1
     ext w
-    simp only [LinearEquiv.coe_coe, LinearMap.coe_comp, Function.comp_apply]
+    simp only [LinearEquiv.coe_toLinearMap, LinearMap.coe_comp, Function.comp_apply]
     rw [← s95s_act_mul]
     simp
   have hfixX : X.map ((Act (uSL s, uSL s') : W ≃ₗ[K] W) : W →ₗ[K] W) = X := by

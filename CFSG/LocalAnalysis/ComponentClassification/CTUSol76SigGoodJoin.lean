@@ -3,7 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigDisc
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigFourConn
 public import CFSG.RankThree.OddKernel.OddLift
-public import CFSG.Open.MacWilliamsFourGenerator
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -21,42 +23,6 @@ section Conj
 
 variable {X : Type} [Group X]
 
-private theorem isKleinFour_map_inj {X' : Type} [Group X'] {f : X →* X'}
-    (hf : Function.Injective f) {V : Subgroup X} (hV : IsKleinFour V) :
-    IsKleinFour (V.map f) := by
-  refine FooteLit.isKleinFour_of_card_eq_four ?_ fun x hx => ?_
-  · rw [Subgroup.card_map_of_injective hf, hV.card_four]
-  · obtain ⟨v, hv, rfl⟩ := hx
-    rw [← map_pow, FooteLit.sq_eq_one_of_isKleinFour hV hv, map_one]
-
-private theorem isKleinFour_map_conj_join {B : Subgroup X} (hB : IsKleinFour B) (g : X) :
-    IsKleinFour (B.map (MulAut.conj g).toMonoidHom) :=
-  isKleinFour_map_inj (MulAut.conj g).injective hB
-
-private theorem map_conj_map_conj_join (E : Subgroup X) (g h : X) :
-    (E.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      E.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  group
-
-private theorem map_conj_one_join (E : Subgroup X) :
-    E.map (MulAut.conj (1 : X)).toMonoidHom = E := by
-  ext x
-  simp
-
-private theorem exists_map_conj_le_join [Finite X] {E : Subgroup X} (hE : IsPGroup 2 E)
-    (S : Sylow 2 X) : ∃ g : X, E.map (MulAut.conj g).toMonoidHom ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X P S
-  have h : ((g • P : Sylow 2 X) : Subgroup X) =
-      (P : Subgroup X).map (MulAut.conj g).toMonoidHom := rfl
-  exact ⟨g, by rw [← hg, h]; exact Subgroup.map_mono hP⟩
-
 end Conj
 
 section Joined
@@ -72,11 +38,11 @@ theorem involutionsFourJoined_of_sylow (hr : 2 ≤ CFSG.Open.pRank 2 (⊤ : Subg
   obtain ⟨a, ha⟩ := exists_map_conj_le_join (isPGroup_of_isKleinFour hE) S
   obtain ⟨b, hb⟩ := exists_map_conj_le_join (isPGroup_of_isKleinFour hF) S
   have h := reflTransGen_commFourAdj_map_conj
-    (hS _ _ (isKleinFour_map_conj_join hE a) ha (isKleinFour_map_conj_join hF b) hb) a⁻¹
-  rw [map_conj_map_conj_join E a⁻¹ a, inv_mul_cancel, map_conj_one_join E,
-    map_conj_map_conj_join F a⁻¹ b] at h
+    (hS _ _ (isKleinFour_map_conj_aux hE a) ha (isKleinFour_map_conj_aux hF b) hb) a⁻¹
+  rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul E a⁻¹ a, inv_mul_cancel, conj_map_one E,
+    LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul F a⁻¹ b] at h
   refine ⟨(a⁻¹ * b)⁻¹, F.map (MulAut.conj (a⁻¹ * b)).toMonoidHom,
-    isKleinFour_map_conj_join hF _, ?_, h⟩
+    isKleinFour_map_conj_aux hF _, ?_, h⟩
   rw [inv_inv]
   exact Subgroup.mem_map.mpr ⟨x, hxF, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]⟩
 
@@ -107,7 +73,7 @@ theorem fourGenerated_of_noNormalEight
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set T : Subgroup Q := (S : Subgroup Q) with hT
-  have hMW := CFSG.Open.Thm.macwilliams_four_generator ↥T S.isPGroup (fun E hEn hEab hE8 => by
+  have hMW := Milestones.cls_connectivity_macwilliams_four_generator ↥T S.isPGroup (fun E hEn hEab hE8 => by
     have hA := hS8 (E.map T.subtype) (fun s hs => ?_) (fun a ha => ?_)
     · rw [Subgroup.card_map_of_injective T.subtype_injective, hE8] at hA
       exact absurd hA (by norm_num)
@@ -142,8 +108,8 @@ theorem fourGenerated_of_noNormalEight
   refine ⟨(X.image T.subtype).image (MulAut.conj c⁻¹).toMonoidHom, ?_, ?_⟩
   · exact Finset.card_image_le.trans (Finset.card_image_le.trans hXc)
   · rw [Finset.coe_image, Finset.coe_image, ← MonoidHom.map_closure, ← MonoidHom.map_closure,
-      hXcl, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hc, map_conj_map_conj_join,
-      inv_mul_cancel, map_conj_one_join]
+      hXcl, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hc, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul,
+      inv_mul_cancel, conj_map_one]
 
 omit [Finite Q] in
 theorem reflTransGen_commFourAdj_of_center {Z : Subgroup Q} (hZ : IsKleinFour Z)
@@ -252,7 +218,7 @@ theorem isKleinFour_map_of_odd_ker (ψ : Y →* Q) (hker : Odd (Nat.card ψ.ker)
   refine FooteLit.isKleinFour_of_card_eq_four ?_ fun y hy => ?_
   · rw [he, Subgroup.card_map_of_injective hinj, Subgroup.card_top, hE.card_four]
   · obtain ⟨e, heE, rfl⟩ := hy
-    rw [← map_pow, FooteLit.sq_eq_one_of_isKleinFour hE heE, map_one]
+    rw [← map_pow, kleinFour_sq hE heE, map_one]
 
 theorem exists_lift_commFourAdj (ψ : Y →* Q) (hψ : Function.Surjective ψ)
     (hker : Odd (Nat.card ψ.ker)) {F : Subgroup Y} (hF : IsKleinFour F) {Cb : Subgroup Q}
@@ -276,7 +242,7 @@ theorem exists_lift_commFourAdj (ψ : Y →* Q) (hψ : Function.Surjective ψ)
       exact hy.2
     · have hcD : c ∈ P.map ψ := by
         rw [hPmap]
-        exact mem_sup_right hc
+        exact Subgroup.mem_sup_right hc
       obtain ⟨y, hyP, rfl⟩ := hcD
       exact ⟨y, ⟨hyP, hc⟩, rfl⟩
   have hC4 : IsKleinFour C := by
@@ -289,7 +255,7 @@ theorem exists_lift_commFourAdj (ψ : Y →* Q) (hψ : Function.Surjective ψ)
         hCb.card_four]
     · refine hinjP _ (pow_mem hy.1 2) 1 (one_mem P) ?_
       rw [map_pow, map_one]
-      exact FooteLit.sq_eq_one_of_isKleinFour hCb hy.2
+      exact kleinFour_sq hCb hy.2
   refine ⟨C, hC4, hCmap, hF, hC4, ?_⟩
   · intro f hf
     rw [mem_centralizer_iff]
@@ -321,8 +287,8 @@ theorem reflTransGen_commFourIn_of_subtype {X : Subgroup G} {A C : Subgroup ↥X
   induction h with
   | refl => exact Relation.ReflTransGen.refl
   | tail _ hbc ih =>
-    refine ih.tail ⟨isKleinFour_map_inj X.subtype_injective hbc.1,
-      isKleinFour_map_inj X.subtype_injective hbc.2.1, map_subtype_le _, map_subtype_le _, ?_⟩
+    refine ih.tail ⟨GSYard02.gsy02_isKleinFour_map X.subtype_injective hbc.1,
+      GSYard02.gsy02_isKleinFour_map X.subtype_injective hbc.2.1, map_subtype_le _, map_subtype_le _, ?_⟩
     rintro _ ⟨a, ha, rfl⟩
     rw [mem_centralizer_iff]
     rintro _ ⟨c, hc, rfl⟩
@@ -355,7 +321,7 @@ theorem exists_conj_mem_zpowers_of_mk_eq {x v : G} (hxK : x ∈ K) (hx2 : orderO
   have hyM : zpowers y ≤ zpowers v ⊔ oddCoreIn K := zpowers_le.mpr (by
     have e : y = v * (v⁻¹ * y) := by group
     rw [e]
-    exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right hvy'))
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right hvy'))
   have hy2' : IsPGroup 2 (zpowers y) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy2, pow_one])
   obtain ⟨m, hmM, hm⟩ := exists_conj_le_of_sup_odd le_sup_left hvO hOK rfl hyM hy2'
@@ -423,7 +389,7 @@ theorem false_of_disc_of_joined {K' V B H : Subgroup G} (hP : SigPair N K K' V B
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hK, hK', hne, -, -, hBQ, -, hB, -, -, E, hE, hEB, hEK⟩ := hP
-  have hB2 : IsPGroup 2 B := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 B hB
+  have hB2 : IsPGroup 2 B := RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 B hB
   obtain ⟨U, hU, hUY⟩ := exists_isKleinFour_inf_centralizer hK' hB2 hBQ
   have hUQ : U ≤ coreActionKernel K :=
     (hUY.trans inf_le_left).trans (le_coreActionKernel_of_ne hK hK' hne)
@@ -440,7 +406,7 @@ theorem false_of_disc_of_joined {K' V B H : Subgroup G} (hP : SigPair N K K' V B
   obtain ⟨gbar, Fbar, -, hmem, hchain⟩ := hJ _ (isKleinFour_map_of_odd_ker ψ hker hEY) _ hx2'
   obtain ⟨F, hF, hFmap, hEF⟩ := exists_lift_reflTransGen_commFourAdj ψ hψs hker hEY hchain
   set F' := F.map X.subtype with hF'
-  have hF'4 : IsKleinFour F' := isKleinFour_map_inj X.subtype_injective hF
+  have hF'4 : IsKleinFour F' := GSYard02.gsy02_isKleinFour_map X.subtype_injective hF
   have hF'X : F' ≤ X := map_subtype_le _
   have hEF' : Relation.ReflTransGen (CommFourIn X) E F' := by
     have h := reflTransGen_commFourIn_of_subtype hEF

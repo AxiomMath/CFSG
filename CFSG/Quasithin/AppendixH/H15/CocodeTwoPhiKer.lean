@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H15.CocodeTwoPhi
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,9 +18,6 @@ variable {d : ℕ} {a b : Fin 24} {O : Finset (Fin 24)} {Tr S : Finset (Finset (
   {β : ↥(⊤ : Subgroup V) →* ↥(mathModel false d a b Γ).sec ⧸
     (mathModel false d a b Γ).ker.subgroupOf (mathModel false d a b Γ).sec}
 
-private theorem zmod2_ne_zero_iff (z : ZMod 2) : z ≠ 0 ↔ z = 1 := by
-  revert z; decide
-
 private theorem zmod2_add_eq_zero_of_iff {u v : ZMod 2} (h : u ≠ 0 ↔ v ≠ 0) : u + v = 0 := by
   revert u v; decide
 
@@ -29,25 +29,6 @@ private theorem zmod2_add_self_add_one (u : ZMod 2) : u + (u + 1) = 1 := by
 
 private theorem zmod2_add_add_one_self (u : ZMod 2) : (u + 1) + u = 1 := by
   revert u; decide
-
-private theorem eY_mul_eY (X Y : Finset (Fin 24)) :
-    eY X * eY Y = eY (symmDiff X Y) := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp only [toAdd_mul, Pi.add_apply, toAdd_eY, Finset.mem_symmDiff]
-  by_cases hx : i ∈ X <;> by_cases hy : i ∈ Y <;> simp [hx, hy]; decide
-
-private theorem zpow_eq_one_or_self {G : Type*} [Group G] {p : G} (hp : p * p = 1) (k : ℤ) :
-    p ^ k = 1 ∨ p ^ k = p := by
-  have hsq : p ^ (2 : ℤ) = 1 := (zpow_two p).trans hp
-  obtain ⟨n, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    have h2 : p ^ (2 * n) = (p ^ (2 : ℤ)) ^ n := zpow_mul p 2 n
-    rw [h2, hsq, one_zpow]
-  · right
-    have h3 : p ^ (2 * n + 1) = p ^ (2 * n) * p := zpow_add_one p (2 * n)
-    have h2 : p ^ (2 * n) = (p ^ (2 : ℤ)) ^ n := zpow_mul p 2 n
-    rw [h3, h2, hsq, one_zpow, one_mul]
 
 private theorem golay_subset_octad {T : Finset (Fin 24)} (hO : IsOctad O)
     (hTO : T ⊆ O) (hT : eY T ∈ golayC) : T = ∅ ∨ T = O := by
@@ -84,16 +65,6 @@ private theorem eq_sdiff_of_symmDiff_eq {T : Finset (Fin 24)} (hTO : T ⊆ O)
     rcases hmem with ⟨hqT, -⟩ | ⟨hqS', -⟩
     · exact hqT
     · exact absurd hqS' hqS
-
-private theorem ker_eq_of_ne22 (hd : d ≠ 22) :
-    (mathModel false d a b Γ).ker = golayC := by
-  unfold mathModel FFModel.golaySec
-  exact ite_eq_right hd
-
-private theorem ker_eq_of_eq22 (hd : d = 22) :
-    (mathModel false d a b Γ).ker = golayC ⊔ Subgroup.zpowers (pairVec a b) := by
-  unfold mathModel FFModel.golaySec
-  exact ite_eq_left hd
 
 namespace PhiData
 
@@ -227,7 +198,7 @@ theorem ker_eq22 (hM : MCtx false d a b O Tr S B T₀ Γ ρ β) (hd : d = 22) :
     obtain ⟨c, hc, z, hz, hcz⟩ := (Subgroup.mem_sup).mp hker
     obtain ⟨k, hk⟩ := (Subgroup.mem_zpowers_iff).mp hz
     have hpq : pairVec a b * pairVec a b = 1 := sq24 (pairVec a b)
-    rcases zpow_eq_one_or_self hpq k with hk1 | hk1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hpq k with hk1 | hk1
     · have hgolay : eY (oSet P.o x) ∈ golayC := by
         have heq : eY (oSet P.o x) = c := by
           calc eY (oSet P.o x) = c * pairVec a b ^ k := by rw [← hcz, hk]
@@ -249,7 +220,7 @@ theorem ker_eq22 (hM : MCtx false d a b O Tr S B T₀ Γ ρ β) (hd : d = 22) :
             _ = c := mul_one c
         exact heq.symm ▸ hc
       have hgolay : eY (symmDiff (oSet P.o x) ({a, b} : Finset (Fin 24))) ∈ golayC := by
-        rw [← eY_mul_eY, ← pairVec_eq_eY_pair a b hab]
+        rw [← eY_mul_eq, ← pairVec_eq_eY_pair a b hab]
         exact hprod
       have hsub : symmDiff (oSet P.o x) ({a, b} : Finset (Fin 24)) ⊆ O := by
         intro q hq

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIFacts2
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIStep2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -222,12 +224,6 @@ section Singular
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem finrank_of_natCard {M : Type} [AddCommGroup M] [Module (ZMod 2) M] [Finite M] {n : ℕ}
-    (h : Nat.card M = 2 ^ n) : Module.finrank (ZMod 2) M = n := by
-  have h1 := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := M)
-  rw [Nat.card_zmod] at h1
-  exact Nat.pow_right_injective le_rfl (h1.symm.trans h)
-
 omit [Finite G] in
 theorem natCard_subOf {V W : Subgroup G} [IsMulCommutative ↥V] [Module (ZMod 2) (Additive ↥V)]
     (hWV : W ≤ V) : Nat.card (subOf (V := V) W) = Nat.card W := by
@@ -310,7 +306,7 @@ theorem totally_singular (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (F5 : FactF
     { toFun := fun x => q (D.π ((Additive.toMul x : ↥V) : G))
       map_zero' := by
         show q (D.π ((1 : ↥V) : G)) = 0
-        rw [Subgroup.coe_one, L128A.HatU.π_one D, hq0]
+        rw [Subgroup.coe_one, HatModelU.π_one D, hq0]
       map_add' := fun x y => by
         show q (D.π (((Additive.toMul x : ↥V) : G) * ((Additive.toMul y : ↥V) : G))) =
           q (D.π ((Additive.toMul x : ↥V) : G)) + q (D.π ((Additive.toMul y : ↥V) : G))
@@ -320,8 +316,8 @@ theorem totally_singular (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (F5 : FactF
     { toFun := fun x => q (D.π ((Additive.toMul x : ↥V) : G))
       map_add' := ψ.map_add
       map_smul' := fun c x => by
-        rcases zmod_two_cases c with rfl | rfl
-        · simp [hq0, L128A.HatU.π_one D]
+        rcases zmod2_cases c with rfl | rfl
+        · simp [hq0, HatModelU.π_one D]
         · simp }
   have hlam : ∀ x : Additive ↥V, lam x = q (D.π ((Additive.toMul x : ↥V) : G)) := fun x => rfl
   have hinv : ∀ (l : G) (hl : l ∈ Subgroup.normalizer (V : Set G)),
@@ -361,7 +357,7 @@ theorem totally_singular (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (F5 : FactF
     have : Module.Finite (ZMod 2) (Additive ↥V) := Module.Finite.of_finite
     have h4 : Module.finrank (ZMod 2) (Additive ↥V) = 4 := finrank_of_natCard hcard
     have h1 : lam x₀ = 1 := by
-      rcases zmod_two_cases (lam x₀) with h | h
+      rcases zmod2_cases (lam x₀) with h | h
       · exact absurd h hx₀
       · exact h
     have hrange : LinearMap.range lam = ⊤ := by
@@ -435,7 +431,7 @@ theorem step3_main (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (F5 : FactF5)
     congrArg Subtype.val (mul_comm (⟨a, ha⟩ : ↥V) ⟨b, hb⟩)
   have hπV : ∀ a ∈ V, ∀ b ∈ V, D.π (a * b) = D.π a + D.π b := fun a ha b hb =>
     D.π_mul a (hUV a ha) b (hUV b hb)
-  have hπ1 : D.π 1 = 0 := L128A.HatU.π_one D
+  have hπ1 : D.π 1 = 0 := HatModelU.π_one D
   have hπ0 : ∀ v ∈ V, D.π v = 0 ↔ v ∈ V₁ := by
     intro v hv
     constructor
@@ -455,7 +451,7 @@ theorem step3_main (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (F5 : FactF5)
         show D.π (((Additive.toMul x : ↥V) : G) * ((Additive.toMul y : ↥V) : G)) = _
         exact hπV _ (Additive.toMul x).2 _ (Additive.toMul y).2
       map_smul' := fun c x => by
-        rcases zmod_two_cases c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · simp [hπ1]
         · simp }
   set S := LinearMap.range φ with hSdef

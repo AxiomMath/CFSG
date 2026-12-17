@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.EngDesc3
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.SolStdInL
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -140,7 +144,7 @@ theorem known_of_maximal {Y : Type} [Group Y] [Finite Y] (thm22 : Sol78Thm22At Y
   have hPq : CFSG.IsQuasisimple ↥P := hmax.1.isQuasisimple
   have hstd : StdBare P :=
     stdBare_of_maximal thm22 hkp hFS hidx hmax (rc.rank _ hPq hR fun _ => hns)
-  exact rc.closure Y hUY N' hFS hidx hkp P (solStd_of_inL_of_stdBare hmax.1 hstd) hPq hR hns
+  exact rc.closure Y hUY N' hFS hidx hkp P (InL.solStd hmax.1 hstd) hPq hR hns
     hlow hev
 
 theorem klike_hlow (rc : ReachFacts IsK S Up Lo R) {P : Subgroup H} (hPq : CFSG.IsQuasisimple ↥P)

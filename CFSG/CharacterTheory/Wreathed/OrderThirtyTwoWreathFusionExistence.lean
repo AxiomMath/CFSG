@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusionClasses
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -34,7 +35,7 @@ theorem isAdaptedBase_swap_sq {σ υ g : G}
     rwa [conjAut_apply_coe] at h'
   conj_left := by
     have hA : g⁻¹ * wreathModelHom S e (Original.a (2 ^ 2)) * g = σ⁻¹ := by
-      rw [← h.mul_eq, conj_mul_eq, h.conj_left, h.conj_right, ← h.mul_eq, mul_inv_rev,
+      rw [← h.mul_eq, conj_mul_distrib, h.conj_left, h.conj_right, ← h.mul_eq, mul_inv_rev,
         mul_inv_cancel_left]
     calc (g ^ 2)⁻¹ * υ * g ^ 2 = g⁻¹ * (g⁻¹ * υ * g) * g := by
           simp only [pow_two, mul_inv_rev, mul_assoc]

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecA15R1b
 public import CFSG.Quasithin.Vol2.Ch11SecD551B
 public import CFSG.Quasithin.Vol2.Ch11SecE42SL2
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -54,16 +55,6 @@ theorem mem_normalizer_fsuV_of_TI (h1103 : Stmt11_0_3) (h : Hyp11 G T L I n) {z 
     rwa [Subgroup.mem_centralizer_singleton_iff.mp hxz, mul_inv_cancel_right]
   rw [hTI.2 x hxM hx] at hz
   exact hz1 (Subgroup.mem_bot.mp hz)
-
-theorem even_of_three_dvd {n : ℕ} (h3 : 3 ∣ 2 ^ n - 1) : Even n := by
-  rcases Nat.even_or_odd n with he | ⟨k, rfl⟩
-  · exact he
-  · exfalso
-    have e1 : (2 : ℕ) ^ (2 * k + 1) = 2 * 4 ^ k := by rw [pow_succ, pow_mul]; ring
-    have e2 : 4 ^ k % 3 = 1 := by rw [Nat.pow_mod]; norm_num
-    have e3 : 1 ≤ 4 ^ k := Nat.one_le_pow _ _ (by norm_num)
-    rw [e1] at h3
-    omega
 
 theorem mem_L_of_prime (h1102 : Stmt11_0_2) (h1104 : Stmt11_0_4) (h : Hyp11 G T L I n) {x : G}
     (hxM : x ∈ Subgroup.normalizer (L : Set G)) (hxV : x ∈ Subgroup.normalizer (fsuV T I : Set G))

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CReflSteps
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,19 +9,10 @@ namespace CFSG.StandardType.HdRo7C
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem hdRo7CSignRAux_two_smul {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (x : V) :
-    (2 : ZMod 3) • x = -x := by
-  have h : (2 : ZMod 3) = -1 := by decide
-  rw [h, neg_smul, one_smul]
-
 private theorem hdRo7CSignRAux_add_self {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (x : V) :
     x + x = -x := by
   rw [← two_smul (ZMod 3) x]
-  exact hdRo7CSignRAux_two_smul x
-
-private theorem hdRo7CSignRAux_neg_sub_self {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (x : V) :
-    -x - x = x := by
-  rw [sub_eq_add_neg, ← neg_add, hdRo7CSignRAux_add_self x, neg_neg]
+  exact two_smul_eq_neg x
 
 private theorem hdRo7CSignRAux_sub_two {V : Type} [AddCommGroup V] [Module (ZMod 3) V] (x : V) :
     x - (2 : ZMod 3) • x = -x := by
@@ -89,8 +81,8 @@ private theorem hdRo7CSignRAux_z_neg_axis_sub {n : ℕ} {V : Type} [AddCommGroup
     ring
   rw [hdRo7CSignRAux_z_formula, hc, neg_smul, one_smul]
   rw [show (-b 0 - g) - (-b 0) = -g by abel]
-  rw [hdRo7CSignRAux_two_smul (-g), neg_neg]
-  rw [show (-b 0 - g) - g = -b 0 + (-g - g) by abel, hdRo7CSignRAux_neg_sub_self g]
+  rw [two_smul_eq_neg (-g), neg_neg]
+  rw [show (-b 0 - g) - g = -b 0 + (-g - g) by abel, sec5c3q_neg_sub_self g]
 
 private theorem hdRo7CSignRAux_z_sp {n : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     (b : Module.Basis (Fin (n + 1)) (ZMod 3) V) : C2SP 3 b (hdRo7CSignRAux_z b) := by
@@ -192,7 +184,7 @@ theorem c2_reflSign_holds : C2ReflSignLeaf := by
         rw [ha_def]
         abel
       have hr0 : r (b 0) = -b 0 - a := by
-        rw [hNF.hform (b 0), hNF.hφ0, one_smul, hu_a, hdRo7CSignRAux_two_smul (b 0)]
+        rw [hNF.hform (b 0), hNF.hφ0, one_smul, hu_a, two_smul_eq_neg (b 0)]
         rw [show b 0 - (-b 0 + a) = (b 0 + b 0) - a by abel, hdRo7CSignRAux_add_self (b 0)]
       have hri : ∀ i, i ≠ 0 → r (b i) = b i := by
         intro i hi

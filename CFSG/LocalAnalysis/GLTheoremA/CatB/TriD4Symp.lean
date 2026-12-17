@@ -60,7 +60,7 @@ private theorem layer_componentsNoD4_statedSp {r : ℕ} (hr : 3 ≤ r) {K : Type
       by_contra h
       push Not at h
       exact Group.IsPerfect.not_isMulCommutative _ ⟨⟨fun u v => h u v⟩⟩
-    exact CFSG.mulAutConj_injective_of_center_eq_bot (b3Lie_center_eq_bot hnc)
+    exact conj_injective_of_center_bot (b3Lie_center_eq_bot hnc)
       (by rw [map_pow, ht, hβ3, map_one])
   obtain ⟨x, hx, hx3⟩ := LieSemisimple.exists_proj_eq_pow_eq_one_sp (r := r) (K := K)
     (by omega) Nat.prime_three (by norm_num) ht3
@@ -75,7 +75,7 @@ theorem triD4NoB_holds : TriD4NoB := by
     exact hc
   obtain ⟨r, hr, hne, hcard, ⟨eP⟩⟩ :=
     KD264Lie.exists_mulEquiv_statedProj_of_isSymplecticIdx (d := d) (by rw [hd]; exact Or.inr hp)
-  have : Finite ↥d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite ↥d.fixedField := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have hr3 : 3 ≤ r := by
     by_contra h
     exact hne ⟨by omega, hf⟩

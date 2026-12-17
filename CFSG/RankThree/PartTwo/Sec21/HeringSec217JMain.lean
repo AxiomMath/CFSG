@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartTwo.Sec21.HeringSec217JSp
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res4ProofNoField
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutAssembly
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutJStar
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -117,7 +118,7 @@ theorem sec217OutJ_of (h417 : Sec4.Item4_17) (h611 : Sec6.Item6_11_1) (h45 : Sec
     · obtain ⟨eJ⟩ := hJ3'
       have hs : IsSimpleGroup NativeSporadic.J3 := CFSG.Sporadic.J3.isSimpleGroup_J3
       have : IsSimpleGroup (lBar J) := @MulEquiv.isSimpleGroup _ _ _ _ hs eJ
-      exact hfinish (j217_center_eq_bot_of_perfect_simple hq.1) fun x hx =>
+      exact hfinish (ggRCS_center_eq_bot_of_isSimpleGroup_of_isPerfect hq.1) fun x hx =>
         j217_not_inducesOuterTheta_of_hInn (by simpa using hab.2 x hx) (j217_hInn_J3 hq.1 eJ)
     · exact Item2113Res3Proof.j217_false_of_cover ks217J3CoverPreimage_holds
         ks217J3CoverNoTransvection_holds hAe hmax hAJ hq hcov hA81 hdA hd1 hCA htA htJ htr'
@@ -129,14 +130,14 @@ theorem sec217OutJ_of (h417 : Sec4.Item4_17) (h611 : Sec6.Item6_11_1) (h45 : Sec
     have hn1 : 1 ≤ n := hno.pos
     have : IsSimpleGroup (projSU 4 2 n) := isSimpleGroup_projSU le_rfl hn1
     have : IsSimpleGroup (lBar J) := @MulEquiv.isSimpleGroup _ _ _ _ inferInstance eU
-    exact hfinish (j217_center_eq_bot_of_perfect_simple hq.1) fun x hx =>
+    exact hfinish (ggRCS_center_eq_bot_of_isSimpleGroup_of_isPerfect hq.1) fun x hx =>
       Item223PrintProof.not_inducesOuterTheta_of_mem_thetaComponentsAt hst.toTheoremFourHyp hd3
         hd1 hJd hn1 eU (hcomm x hx) (by simpa using hab.2 x hx)
   ·
     have : IsSimpleGroup (lBar J) :=
       CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp (lBar J) 3 2 1
         hSp6
-    exact hfinish (j217_center_eq_bot_of_perfect_simple hq.1) fun x hx =>
+    exact hfinish (ggRCS_center_eq_bot_of_isSimpleGroup_of_isPerfect hq.1) fun x hx =>
       j217_not_inducesOuterTheta_of_hInn (by simpa using hab.2 x hx)
         (fun σ hσ => kJ217OutSp62 hSp6 σ hσ)
 

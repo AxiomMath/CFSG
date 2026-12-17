@@ -7,6 +7,7 @@ public import CFSG.LieType.Chevalley.GraphFixedRootMonomialQuotient
 public import CFSG.LieType.Chevalley.FoldedWeylIdentification
 public import CFSG.LieType.Chevalley.CoordinateFieldBaseChange
 public import Mathlib.FieldTheory.Finite.Extension
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -44,7 +45,7 @@ theorem factorization_triD4_le {q : ℕ} (hq : 2 ≤ q) (h3 : q % 3 = 1) :
     have h9 : 3 ^ 2 ∣ R :=
       (Nat.prime_three.pow_dvd_iff_le_factorization hR0).mpr (by omega)
     omega
-  rw [e, Nat.factorization_mul hA hR0, Finsupp.add_apply]
+  rw [e, Nat.factorization_mul hA hR0, add_apply]
   omega
 
 section Weyl
@@ -96,22 +97,11 @@ theorem baseChangeGL_twistHom (t : TwistTag) {K K' : Type} [Field K] [Field K'] 
   rw [mul_assoc, mul_assoc]
   exact h1
 
-theorem baseChangeGL_mem_adjointGroup {τ : Tag} {K K' : Type} [Field K] [Field K']
-    (f : K →+* K') {g : ModGL τ K} (hg : g ∈ adjointGroup τ K) :
-    baseChangeGL f g ∈ adjointGroup τ K' := by
-  have h1 : baseChangeGL f g ∈ (adjointGroup τ K).map (baseChangeGL f) :=
-    Subgroup.mem_map_of_mem _ hg
-  rw [map_baseChangeGL_adjointGroup] at h1
-  refine (Subgroup.closure_le _).mpr ?_ h1
-  rintro _ ⟨i, c, rfl | rfl⟩
-  · exact xUnit_mem_adjointGroup i (f c)
-  · exact yUnit_mem_adjointGroup i (f c)
-
 theorem baseChangeGL_mem_twistedFixedGroup (t : TwistTag) {K K' : Type} [Field K] [Field K']
     (f : K →+* K') (σ : K →+* K) (σ' : K' →+* K') (hfσ : ∀ c, f (σ c) = σ' (f c))
     {g : ModGL t.tag K} (hg : g ∈ twistedFixedGroup t K σ) :
     baseChangeGL f g ∈ twistedFixedGroup t K' σ' := by
-  refine ⟨baseChangeGL_mem_adjointGroup f hg.1, ?_⟩
+  refine ⟨Quasithin.R3c18.baseChangeGL_mem_adj f hg.1, ?_⟩
   have h2 : twistHom t K σ g = g := hg.2
   show twistHom t K' σ' (baseChangeGL f g) = baseChangeGL f g
   rw [← baseChangeGL_twistHom t f σ σ' hfσ, h2]
@@ -135,10 +125,6 @@ theorem trialityNorm_fixedUnit_eq_one {K : Type} [Field K] {σ : K ≃+* K} (hσ
   simp only [map_pow, Units.val_pow_eq_pow_val, map_one, Units.val_one] at h
   rw [← h]
   ring
-
-theorem trialityMiddleTorus_one {K : Type} [Field K] (σ : K ≃+* K) :
-    trialityMiddleTorus K σ 1 = 1 := by
-  rw [trialityMiddleTorus, map_one, torusElt_one]
 
 theorem conj_trialityMiddleTorus_sq {K : Type} [Field K] {σ : K ≃+* K} (hσ : σ ^ 3 = 1)
     {b : (trialityFixedField K σ.toRingHom)ˣ} (hb : b ^ 3 = 1) :
@@ -164,7 +150,7 @@ theorem conj_trialityMiddleTorus_sq {K : Type} [Field K] {σ : K ≃+* K} (hσ :
       trialityOuterTorus K σ (trialityFixedUnit K σ b⁻¹)) * m⁻¹ =
       trialityMiddleTorus K σ b * trialityOuterTorus K σ (trialityFixedUnit K σ b⁻¹) := by
     rw [hconj, trialityMiddleRep_conj_middle, trialityMiddleRep_conj_outer hσ,
-      trialityNorm_fixedUnit_eq_one hσ hbinv, trialityMiddleTorus_one, mul_one, inv_inv]
+      trialityNorm_fixedUnit_eq_one hσ hbinv, LocalAnalysis.GLTheoremB.MovingAround.Input289c.trialityMiddleTorus_one, mul_one, inv_inv]
   have s4 : o * (trialityMiddleTorus K σ b *
       trialityOuterTorus K σ (trialityFixedUnit K σ b⁻¹)) * o⁻¹ =
       trialityMiddleTorus K σ b * trialityOuterTorus K σ (trialityFixedUnit K σ b) *
@@ -186,7 +172,7 @@ theorem sigma_pow_three_eq_one {n : ℕ} {K : Type} [Field K] [Fintype K]
     rw [Fintype.card_eq_nat_card, hK] at hpc
     rw [show 2 ^ n * (2 ^ n * 2 ^ n) = (2 ^ n) ^ 3 by ring]
     exact hpc
-  rw [ringEquiv_pow_three_apply, h3]
+  rw [iter_three, h3]
   rfl
 
 theorem card_lt_of_isElemAbelian_triD4_of_dvd {n : ℕ} (hn : 1 ≤ n) (h3 : 3 ∣ 2 ^ n - 1)
@@ -218,11 +204,11 @@ theorem card_lt_of_isElemAbelian_triD4_of_dvd {n : ℕ} (hn : 1 ≤ n) (h3 : 3 �
       graphFixedRootGroup TwistTag.D4 K σ.toRingHom := inf_le_right
   have hho1 : trialityOuterTorus K σ 1 = 1 := by
     have h1 := he 1 1
-    rw [trialityMiddleTorus_one, mul_one] at h1
+    rw [LocalAnalysis.GLTheoremB.MovingAround.Input289c.trialityMiddleTorus_one, mul_one] at h1
     rw [← h1]
     exact congrArg Subtype.val (map_one e)
   have hhoe : ∀ a : Kˣ, trialityOuterTorus K σ a = (e (a, 1) : ModGL TwistTag.D4.tag K) :=
-    fun a => by rw [he, trialityMiddleTorus_one, mul_one]
+    fun a => by rw [he, LocalAnalysis.GLTheoremB.MovingAround.Input289c.trialityMiddleTorus_one, mul_one]
   have ho : trialityOuterRep K ∈ graphFixedRootMonomial TwistTag.D4 K σ.toRingHom :=
     canonicalRep_mem_graphFixedRootMonomial TwistTag.D4 K σ.toRingHom
       (TwistTag.D4.orbitReflection_mem ⟨0, by decide⟩)
@@ -400,9 +386,9 @@ theorem card_lt_of_isElemAbelian_triD4 {n : ℕ} (hn : 1 ≤ n) (K : Type) [Fiel
       rwa [Fintype.card_eq_nat_card, hK3] at h1
     rw [show 4 * n = 3 * n + n by ring, pow_add, pow_mul, hpc]
   have hΓ := (even_triality_fixed_group_eq_root_group K (ringChar.eq K 2) σ
-    (fun c => by rw [← ringEquiv_pow_three_apply, hσ3]; rfl)).1
+    (fun c => by rw [← iter_three, hσ3]; rfl)).1
   have hΓ' := (even_triality_fixed_group_eq_root_group K' (ringChar.eq K' 2) σ'
-    (fun c => by rw [← ringEquiv_pow_three_apply, hσ'3]; rfl)).1
+    (fun c => by rw [← iter_three, hσ'3]; rfl)).1
   have hmap : ∀ g ∈ graphFixedRootGroup TwistTag.D4 K σ.toRingHom,
       baseChangeGL f g ∈ graphFixedRootGroup TwistTag.D4 K' σ'.toRingHom := by
     intro g hg

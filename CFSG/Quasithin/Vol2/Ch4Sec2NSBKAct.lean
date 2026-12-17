@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBKSD
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBKCtil
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBCrit
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -126,7 +128,7 @@ theorem exists_K_action_of_R (hIH : I ≤ H) (hHK : H ≤ Subgroup.normalizer (K
     have hzΩ : (z : G) ∈ omegaOneCenterOf (pCoreOf 2 (K ⊔ pCoreOf 2 I)) :=
       (commutator_le_left_of_le_normalizer hΩ) z.2
     exact Subgroup.mem_centralizer_iff.mp
-      (centerOf_le_centralizer _ (omegaOneCenterOf_le_centerOf _ hzΩ)) y hyO
+      (centerOf_le_centralizer _ (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hzΩ)) y hyO
   refine ⟨x₀, hyO, fun z z' hz' i => ?_⟩
   have hzz : (z' : G) = (x₀ : G) * (z : G) * (x₀ : G)⁻¹ := by
     calc (z' : G) = r * z * r⁻¹ := hz'

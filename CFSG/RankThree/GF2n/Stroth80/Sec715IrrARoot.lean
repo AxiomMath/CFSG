@@ -89,8 +89,8 @@ theorem exists_conj_delta_ne_zero (hCRW : Sec7CRWStatement) (hMp : Sec7CentreMpS
   refine ⟨hv₀, fun h0 => ?_⟩
   have hR := bar_mono' (fun y hy => (Ctx.mem_CN.mp hy).1) (bar_mono' hV' hv₀)
   have hZ := (delta_eq_zero_iff hCRW hMp hS hs hZ0 hR).mp h0
-  have hZ' : g * u * g⁻¹ ∈ Z0 := (mk_mem_bar_iff_sec4 hQZ0 (gm * um * gm⁻¹)).mp hZ
-  exact hne (conjSubgroup_eq_self_iff.mpr (hTI g hgM u huZ huQ hZ'))
+  have hZ' : g * u * g⁻¹ ∈ Z0 := (mk_mem_bar_iff hQZ0 (gm * um * gm⁻¹)).mp hZ
+  exact hne (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hTI g hgM u huZ huQ hZ'))
 
 theorem ConfigAData.card_zStar (h310chi : Stroth310ChiStatement) (h52a : Stroth52aStatement)
     (hCRW : Sec7CRWStatement) (hMp : Sec7CentreMpStatement) (hZcard : Sec7ZCardStatement)
@@ -117,8 +117,8 @@ theorem ConfigAData.card_zStar (h310chi : Stroth310ChiStatement) (h52a : Stroth5
   have hne₁ : conjSubgroup g⁻¹ Z0 ≠ Z0 := by
     intro h
     apply hne
-    have h1 : g⁻¹ ∈ Subgroup.normalizer (Z0 : Set G) := conjSubgroup_eq_self_iff.mp h
-    exact conjSubgroup_eq_self_iff.mpr (by simpa using (Subgroup.normalizer _).inv_mem h1)
+    have h1 : g⁻¹ ∈ Subgroup.normalizer (Z0 : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (by simpa using (Subgroup.normalizer _).inv_mem h1)
   obtain ⟨u, huZ, huQ, hv₁, hΔ1⟩ :=
     exists_conj_delta_ne_zero (hS := hS) hCRW hMp hZcard hs hZ0 hTI hgM' hV₁ hne₁
   set v₁ : Mbar M Q := (QuotientGroup.mk (⟨g⁻¹, hgM'⟩ : ↥M) : Mbar M Q) *
@@ -136,9 +136,9 @@ theorem ConfigAData.card_zStar (h310chi : Stroth310ChiStatement) (h52a : Stroth5
     intro h
     exact huQ (Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h))
   have hgg : ∀ e, (ρ gb).toAdd ((ρ gb⁻¹).toAdd e) = e := fun e => by
-    rw [← act_mul_apply, mul_inv_cancel]; exact act_one_apply _
+    rw [← toAdd_mul_apply, mul_inv_cancel]; exact act_one_apply _
   have hgg' : ∀ e, (ρ gb⁻¹).toAdd ((ρ gb).toAdd e) = e := fun e => by
-    rw [← act_mul_apply, inv_mul_cancel]; exact act_one_apply _
+    rw [← toAdd_mul_apply, inv_mul_cancel]; exact act_one_apply _
   have hrange : ∀ e, e ∈ LinearMap.range (dlin hS v₁ (mem_bar_H0_of_CN hv₁N)) ↔
       (ρ gb).toAdd e ∈ hc.VtSub hS.model t := by
     intro e
@@ -151,12 +151,12 @@ theorem ConfigAData.card_zStar (h310chi : Stroth310ChiStatement) (h52a : Stroth5
     mem_bar_conjSubgroup_iff hgM hQN hQM x]
   refine and_congr Iff.rfl ⟨fun h e he => ?_, fun h e he => ?_⟩
   · have he' := (hrange e).mp he
-    rw [act_mul_apply, act_mul_apply, h _ he', hgg']
+    rw [toAdd_mul_apply, toAdd_mul_apply, h _ he', hgg']
   · have he' : (ρ gb⁻¹).toAdd e ∈ LinearMap.range (dlin hS v₁ (mem_bar_H0_of_CN hv₁N)) := by
       rw [hrange, hgg]
       exact he
     have h1 := h _ he'
-    rw [act_mul_apply, act_mul_apply, hgg] at h1
+    rw [toAdd_mul_apply, toAdd_mul_apply, hgg] at h1
     exact (ρ gb⁻¹).toAdd.injective h1
 
 theorem comm_eq_one_of_mem_Lambda (hCommN : Sec7CommNStatement) {n' : ℕ} (hs : Sec7Hyp hc n' t)
@@ -186,8 +186,8 @@ theorem comm_eq_one_of_mem_Lambda (hCommN : Sec7CommNStatement) {n' : ℕ} (hs :
       QuotientGroup.mk ((⟨g, hgM⟩ : ↥M)⁻¹ * m' * ⟨g, hgM⟩) := rfl
   rw [e1] at hc1
   rw [e2] at hc2
-  have hgm : g⁻¹ * (m : G) * g ∈ hc.CN t := (mk_mem_bar_iff_sec4 hQN _).mp hc1
-  have hgm' : g⁻¹ * (m' : G) * g ∈ hc.CN t := (mk_mem_bar_iff_sec4 hQN _).mp hc2
+  have hgm : g⁻¹ * (m : G) * g ∈ hc.CN t := (mk_mem_bar_iff hQN _).mp hc1
+  have hgm' : g⁻¹ * (m' : G) * g ∈ hc.CN t := (mk_mem_bar_iff hQN _).mp hc2
   have hcZg : ⁅g⁻¹ * (m : G) * g, g⁻¹ * (m' : G) * g⁆ ∈ Z0 :=
     hCommN G M Q Z B hc n' t hs Z0 hZ0 (Subgroup.commutator_mem_commutator hgm hgm')
   have e3 : ⁅g⁻¹ * (m : G) * g, g⁻¹ * (m' : G) * g⁆ = g⁻¹ * ⁅(m : G), (m' : G)⁆ * g := by
@@ -202,7 +202,7 @@ theorem comm_eq_one_of_mem_Lambda (hCommN : Sec7CommNStatement) {n' : ℕ} (hs :
       have h2 := hQM g hgM _ h
       rwa [show g * (g⁻¹ * ⁅(m : G), (m' : G)⁆ * g) * g⁻¹ = ⁅(m : G), (m' : G)⁆ by group] at h2)
       (by rwa [show g * (g⁻¹ * ⁅(m : G), (m' : G)⁆ * g) * g⁻¹ = ⁅(m : G), (m' : G)⁆ by group])
-    exact conjSubgroup_eq_self_iff.mpr h1
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr h1
   rw [show ⁅(QuotientGroup.mk m : Mbar M Q), QuotientGroup.mk m'⁆ = QuotientGroup.mk ⁅m, m'⁆ from
     (map_commutatorElement (QuotientGroup.mk' (Q.subgroupOf M)) m m').symm]
   exact (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_subgroupOf.mpr hcQ)
@@ -416,7 +416,7 @@ theorem ConfigAData.isotropic_of_symNbr (h34 : Stroth34Statement)
     intro h
     exact huQ (Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff _).mp h))
   have hgg : ∀ e, (ρ gb).toAdd ((ρ gb⁻¹).toAdd e) = e := fun e => by
-    rw [← act_mul_apply, mul_inv_cancel]; exact act_one_apply _
+    rw [← toAdd_mul_apply, mul_inv_cancel]; exact act_one_apply _
   have hAP : ∀ X ∈ A, contr (ψ *ᵥ (a₀ • f)) X ∈ K ∙ y := by
     intro X hX
     obtain ⟨x, hx, rfl⟩ := (hA X).mp hX
@@ -430,7 +430,7 @@ theorem ConfigAData.isotropic_of_symNbr (h34 : Stroth34Statement)
       (mem_bar_conjSubgroup_iff hgM hQN hQM x).mp hxN'
     obtain ⟨hcV, -, -⟩ := dmap_CN_facts h310chi h52a hS hs hr hc1
     have h1 := hcV _ he'
-    rw [dmap, act_mul_apply, act_mul_apply, hgg, sub_eq_zero] at h1
+    rw [dmap, toAdd_mul_apply, toAdd_mul_apply, hgg, sub_eq_zero] at h1
     exact (ρ gb⁻¹).toAdd.injective h1
   have hTP : Tsp ≤ Submodule.comap (contr (ψ *ᵥ (a₀ • f))) (K ∙ y) :=
     Submodule.span_le.mpr fun X hX => hAP X hX

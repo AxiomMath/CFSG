@@ -92,9 +92,6 @@ private theorem irgOP_fieldAutP_rootGroup (hn : 3 ≤ n) (σ : K ≃+* K)
     simpa using fieldAutP_spinModelPlus_longRoot (K := K) hn σ hij s t
       (σ.symm (Multiplicative.toAdd c))
 
-private theorem irgOP_boolSign_eq (r : Bool) : boolSign r = 1 ∨ boolSign r = -1 := by
-  cases r <;> simp [boolSign]
-
 private theorem irgOP_flip_not (k : Fin n) (r : Bool) :
     irgOP_flip k (!r) = !(irgOP_flip k r) := by
   by_cases hk : k.val = 0 <;> simp [irgOP_flip, hk]
@@ -113,7 +110,7 @@ private theorem irgOP_reflField_rootGroup (hn : 3 ≤ n) (σ : K ≃+* K)
   set t' : Bool := irgOP_flip j t with ht'
   obtain ⟨γ', hγ'root, hγ'std⟩ :=
     exists_mem_rootsD_toStdD_eq (n := n) (i := i) (j := j) hij
-      (irgOP_boolSign_eq s') (irgOP_boolSign_eq t')
+      (Spin.boolSign_eq_one_or_eq_neg_one s') (Spin.boolSign_eq_one_or_eq_neg_one t')
   have hXγ : (plusDatum n K hn).rootGroup γ = ((plusFrame n K hn).longRoot hij s t).range :=
     plusRootGroup_eq (K := K) hn hij s t hstd
   have hY : (plusDatum n K hn).rootGroup γ' = ((plusFrame n K hn).longRoot hij s' t').range :=
@@ -224,39 +221,6 @@ private theorem irgOP_plusCompl_conj (hn : 3 ≤ n)
   · obtain ⟨γ', hγ', hpos, hneg⟩ := irgOP_reflField_rootGroup hn σ hij s t hstd
     exact ⟨γ', hγ', irgOP_conj_map_eq hpos, irgOP_conj_map_eq hneg⟩
 
-private theorem irgOP_map_conj_map_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (A : Subgroup G) (u : G) :
-    (A.map (MulAut.conj u).toMonoidHom).map e.toMonoidHom =
-      (A.map e.toMonoidHom).map (MulAut.conj (e u)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  have hfun : e.toMonoidHom.comp (MulAut.conj u).toMonoidHom =
-      (MulAut.conj (e u)).toMonoidHom.comp e.toMonoidHom := by
-    ext a
-    change e (u * a * u⁻¹) = e u * e a * (e u)⁻¹
-    rw [map_mul, map_mul, map_inv]
-  rw [hfun, ← Subgroup.map_map]
-
-private theorem irgOP_conj_map_conj {G : Type*} [Group G] (Y : Subgroup G) (v g : G) :
-    (Y.map (MulAut.conj v).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      Y.map (MulAut.conj (g * v)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext a
-  change g * (v * a * v⁻¹) * g⁻¹ = (g * v) * a * (g * v)⁻¹
-  group
-
-private theorem irgOP_map_map_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (f : MulAut G) (A : Subgroup G) :
-    (A.map f.toMonoidHom).map e.toMonoidHom =
-      (A.map e.toMonoidHom).map (MulAut.congr e f).toMonoidHom := by
-  rw [Subgroup.map_map]
-  have hfun : e.toMonoidHom.comp f.toMonoidHom =
-      (MulAut.congr e f).toMonoidHom.comp e.toMonoidHom := by
-    ext a
-    rw [MulAut.congr_apply]
-    simp
-  rw [hfun, ← Subgroup.map_map]
-
 theorem irgOP_spin_plus_rootPair (hn : 5 ≤ n) (hn3 : 3 ≤ n) :
     ∀ (θ : MulAut (spinGroup (quadPlus n K) ⧸ Subgroup.center (spinGroup (quadPlus n K))))
       (β' : Fin n → ℤ), β' ∈ (plusDatum n K hn3).roots →
@@ -312,26 +276,26 @@ theorem irgOP_spin_plus_rootPair (hn : 5 ≤ n) (hn3 : 3 ≤ n) :
         α.toMonoidHom =
       ((plusDatum n K hn3).rootGroup γ').map (MulAut.conj uNew).toMonoidHom := by
     apply Subgroup.map_injective (f := sm.toMonoidHom) sm.injective
-    rw [irgOP_map_map_congr (A := ((plusDatum n K hn3).rootGroup β').map
+    rw [irgOP_map_map_congr (H := ((plusDatum n K hn3).rootGroup β').map
       (MulAut.conj u').toMonoidHom) sm α]
-    rw [irgOP_map_conj_map_equiv (A := (plusDatum n K hn3).rootGroup β') sm u', ← hw]
+    rw [map_conj_map_equiv (S := (plusDatum n K hn3).rootGroup β') sm u', ← hw]
     rw [show (MulAut.congr sm) α = MulAut.conj g0 * cc from hβΓ]
     rw [show (MulAut.conj g0 * cc).toMonoidHom =
         (MulAut.conj g0).toMonoidHom.comp cc.toMonoidHom from rfl, ← Subgroup.map_map, hpos]
-    rw [irgOP_conj_map_conj]
-    rw [irgOP_map_conj_map_equiv (A := (plusDatum n K hn3).rootGroup γ') sm uNew, hsm_uNew]
+    rw [Subgroup.map_conj_map_conj]
+    rw [map_conj_map_equiv (S := (plusDatum n K hn3).rootGroup γ') sm uNew, hsm_uNew]
   have hYminus : (((plusDatum n K hn3).rootGroup (-β')).map (MulAut.conj u').toMonoidHom).map
         α.toMonoidHom =
       ((plusDatum n K hn3).rootGroup (-γ')).map (MulAut.conj uNew).toMonoidHom := by
     apply Subgroup.map_injective (f := sm.toMonoidHom) sm.injective
-    rw [irgOP_map_map_congr (A := ((plusDatum n K hn3).rootGroup (-β')).map
+    rw [irgOP_map_map_congr (H := ((plusDatum n K hn3).rootGroup (-β')).map
       (MulAut.conj u').toMonoidHom) sm α]
-    rw [irgOP_map_conj_map_equiv (A := (plusDatum n K hn3).rootGroup (-β')) sm u', ← hw]
+    rw [map_conj_map_equiv (S := (plusDatum n K hn3).rootGroup (-β')) sm u', ← hw]
     rw [show (MulAut.congr sm) α = MulAut.conj g0 * cc from hβΓ]
     rw [show (MulAut.conj g0 * cc).toMonoidHom =
         (MulAut.conj g0).toMonoidHom.comp cc.toMonoidHom from rfl, ← Subgroup.map_map, hneg]
-    rw [irgOP_conj_map_conj]
-    rw [irgOP_map_conj_map_equiv (A := (plusDatum n K hn3).rootGroup (-γ')) sm uNew, hsm_uNew]
+    rw [Subgroup.map_conj_map_conj]
+    rw [map_conj_map_equiv (S := (plusDatum n K hn3).rootGroup (-γ')) sm uNew, hsm_uNew]
   have hcomp_apply : ∀ x : spinGroup (quadPlus n K),
       qiso (θ (QuotientGroup.mk' (Subgroup.center (spinGroup (quadPlus n K))) x)) = α x := by
     intro x

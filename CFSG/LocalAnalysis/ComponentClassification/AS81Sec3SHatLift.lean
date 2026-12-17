@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3SHatAct
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Census
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -20,7 +22,7 @@ namespace Sec3Lift
 
 theorem epsF_epsInv {v : V₀} (hv : v ∈ N0) : epsF (epsInv v) = v := by
   funext i
-  apply F4_eq_of_val
+  apply Quasithin.H.L34Z.f4_eq_of_code
   rcases (show (v i).code.val = 0 ∨ (v i).code.val = 1 by have := hv i; omega) with h | h
   · simp only [epsF, epsInv, h, Nat.cast_zero, map_zero]
     rfl
@@ -267,7 +269,7 @@ theorem x_mem_nSHat : x ∈ nSHat Q₀ Q Zs := by
   have hxC : x ∈ centralizer (Zs : Set G) :=
     mem_centralizer_iff.mpr fun s hs => (H.x_comm_Zs hs).symm
   exact ⟨hxC, CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _
-    (Sec2.mem_normalizer_inf (H.N_le_normalizer_F H.x_mem_N) (le_normalizer hxC))⟩
+    (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (H.N_le_normalizer_F H.x_mem_N) (le_normalizer hxC))⟩
 
 theorem exists_B₀ {γ : H.xsub.Qt ≃ₗ[ZMod 2] H.xsub.Qt}
     (hγO : γ ∈ TauCeti.QuadraticMap.orthogonalGroup H.xsub.q) {k : ℕ} (hk : Odd k)
@@ -336,7 +338,7 @@ theorem hN_eq_ofArr (n : ↥(nSHat Q₀ Q Zs)) (hnN : (n : G) ∈ H.xsub.N) {M :
     (mem_normalizer_iff.mp (H.mem_normalizer_U hnN n.2.1) u).mp hu
   have hcl : H.xsub.cl ((n : G) * u * (n : G)⁻¹) = H.ρG ⟨n, hnN⟩ (H.xsub.cl u) :=
     (H.ρG_cl ⟨n, hnN⟩ hu.1).symm
-  rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, ← hθ, hT.hN_theta n (H.U_le_SHat hT.hQF hu),
+  rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, ← hθ, hT.hN_theta n (H.U_le_SHat hT.hQF hu),
     ofArr_apply, hT.theta_U hnU, hT.theta_U hu, hcl, hc, Sec3Lift.epsF_f2Map hM]
 
 theorem exists_lift_omega {γ : H.xsub.Qt ≃ₗ[ZMod 2] H.xsub.Qt}
@@ -440,7 +442,7 @@ theorem exists_mul_mem_centralizer {c : G} (hcB : c ∈ B₀) (hcN : c ∈ H.xsu
       refine ⟨heQ, mem_centralizer_iff.mpr fun j hjQ => ?_⟩
       have hm := H.commutator_mem_zpowers (H.Q_le hjQ) heQ₁
       rcases H.xsub.mem_zpowers_z_iff.mp hm with h3 | h3
-      · rw [comm_eq_one_iff] at h3
+      · rw [comm_eq_one_iff'] at h3
         exact h3
       · exact absurd h3 (hcon j hjQ)
     refine ⟨j, hjQ, hcen (j * c) (mul_mem (H.B₀_quot.1 hjQ) hcB) ?_⟩

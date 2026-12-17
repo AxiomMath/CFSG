@@ -55,7 +55,7 @@ theorem RestHyp.exists_sigma_structure (r : RestHyp T Mc M V₁ V₂ Yp I L t)
     rw [hker] at hz
     have hzV : (z : G) ∈ V₁ := by
       rw [hV₁]
-      exact SBd9.mem_centerOf_iff.mpr hz
+      exact C35Pf.mem_centerOf_iff.mpr hz
     exact Subtype.ext (r.V_sq _ (r.ctx.hyp.decomp.le₁ hzV))
   obtain ⟨F₀, hF₀3, hF₀9, hF₀fix, -⟩ := SBd18.exists_threeSubgroup ρ hsurj hZc hZ2 E hE9
     hCEgen (φ s) (Φ s) (fun x => hΦ s x) hEfix

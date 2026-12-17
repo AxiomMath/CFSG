@@ -28,7 +28,7 @@ theorem pGroupExtraspecialOmegaOne : PGroupExtraspecialOmegaOne G := by
   have hcY : c ∉ Y := fun h => hyc' (Y.mul_mem hy h)
   obtain ⟨E, hEY, hEe, hEc⟩ := exists_pRank hp1 Y
   have hF : IsElemAbelian p (E ⊔ zpowers c) :=
-    hEe.sup_of_commute (isElemAbelian_zpowers hcp) fun a ha b hb =>
+    hEe.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hcp) fun a ha b hb =>
       mem_centralizer_iff.mp (hCY (zpowers_le.mpr hc hb)) a (hEY ha)
   have hFR : E ⊔ zpowers c ≤ Y ⊔ C :=
     sup_le (hEY.trans le_sup_left) ((zpowers_le.mpr hc).trans le_sup_right)

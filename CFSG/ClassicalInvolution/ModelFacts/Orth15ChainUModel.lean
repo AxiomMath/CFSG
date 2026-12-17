@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Models.UnitaryFrames.Frame
 import CFSG.ClassicalInvolution.RouteD.TypeULocal
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutAmbient
 import CFSG.ClassicalInvolution.ModelFacts.CommutingFundamentalTransfer
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -188,7 +189,7 @@ theorem psu3_model_involution_fund {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {e :
     (∀ y ∈ ψ.range, v * y = y * v) ∨ (∀ y ∈ ψ.range, (v * ψ x) * y = y * (v * ψ x)) := by
   have hf : 1 ≤ e := hadm.2.1
   have : NeZero (2 * e) := ⟨by omega⟩
-  have hK : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 := card_galoisField_two_mul_eq hq
+  have hK : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 := card_K hq
   obtain ⟨φ, hφ⟩ : ∃ φ : (modelUniv .PSU 3 p e Fact.out).K ≃* Su (GaloisField p (2 * e)) p e 3,
       ∀ R : Subgroup (modelUniv .PSU 3 p e Fact.out).K,
         R ∈ fundamentalSubgroups .PSU (modelUniv .PSU 3 p e Fact.out).D ↔

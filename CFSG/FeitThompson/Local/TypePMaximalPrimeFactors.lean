@@ -12,6 +12,10 @@ import CFSG.FeitThompson.OddOrder.SigmaSylowTransporterFusion
 import CFSG.FeitThompson.Foundations.SylowNormalizerSelfNormalizing
 import CFSG.FeitThompson.Local.PConfigurationKappaFactors
 import CFSG.FeitThompson.Local.PairedPConfigurationsPrimeFactors
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -26,12 +30,12 @@ variable {G : Type*} [Group G]
 
 theorem map_conj_map_conj_inv_cancel (Y : Subgroup G) (c : G) :
     (Y.map (MulAut.conj c : G →* G)).map (MulAut.conj c⁻¹ : G →* G) = Y := by
-  rw [map_conj_map_conj, inv_mul_cancel, map_conj_eq_self (one_mem Y)]
+  rw [map_conj_map_conj, inv_mul_cancel, map_conj_eq_self_of_mem_k (one_mem Y)]
 
 theorem isConjugateSubgroup_of_conj_smul_eq {L S : Subgroup G} {g : G}
     (h : MulAut.conj g • L = S) : CFSG.FeitThompson.Prep05.IsConjugateSubgroup S L := by
   refine ⟨g⁻¹, ?_⟩
-  rw [coe_conj_smul_eq_map] at h
+  rw [conj_smul_eq_map_conj] at h
   rw [show (MulAut.conj g⁻¹).toMonoidHom = (MulAut.conj g⁻¹ : G →* G) from rfl, ← h,
     map_conj_map_conj_inv_cancel]
 
@@ -96,20 +100,20 @@ theorem IsTypePPair.map_conj (h : IsTypePPair S T W₁ W₂) (c : G) :
   · intro L hL hLI
     rcases h.conj_of_not_isTypeI L hL hLI with ⟨g, hg⟩ | ⟨g, hg⟩
     · refine Or.inl ⟨c * g, ?_⟩
-      rw [coe_conj_smul_eq_map] at hg ⊢
+      rw [conj_smul_eq_map_conj] at hg ⊢
       rw [← map_conj_map_conj, hg]
     · refine Or.inr ⟨c * g, ?_⟩
-      rw [coe_conj_smul_eq_map] at hg ⊢
+      rw [conj_smul_eq_map_conj] at hg ⊢
       rw [← map_conj_map_conj, hg]
 
 theorem IsTypePPair.exists_fst_eq (h : IsTypePPair S T W₁ W₂) (hM : IsCoatom M)
     (hMI : ¬ IsTypeI M) : ∃ N A B : Subgroup G, IsTypePPair M N A B := by
   rcases h.conj_of_not_isTypeI M hM hMI with ⟨g, hg⟩ | ⟨g, hg⟩
-  · rw [coe_conj_smul_eq_map] at hg
+  · rw [conj_smul_eq_map_conj] at hg
     have key := h.map_conj g⁻¹
     rw [← hg, map_conj_map_conj_inv_cancel] at key
     exact ⟨_, _, _, key⟩
-  · rw [coe_conj_smul_eq_map] at hg
+  · rw [conj_smul_eq_map_conj] at hg
     have key := h.symm.map_conj g⁻¹
     rw [← hg, map_conj_map_conj_inv_cancel] at key
     exact ⟨_, _, _, key⟩
@@ -123,7 +127,7 @@ theorem IsTypePPair.exists_isTypePPair_of_isWitnessedPConfiguration {N A B E : S
     eq_of_isWitnessedPConfiguration_of_map_conj hU₀.1 hc hc.sup_commutator_W₁
       hc.disjoint_commutator_W₁
   have h2 := hp.map_conj y⁻¹
-  rw [map_conj_eq_self (inv_mem hyM), hA, hB] at h2
+  rw [map_conj_eq_self_of_mem_k (inv_mem hyM), hA, hB] at h2
   exact ⟨_, h2⟩
 
 end CFSG.FeitThompson
@@ -152,7 +156,7 @@ theorem FNI_type_p_prime_factors
   have hG9 : CFSG.FeitThompson.Prep09.IsMinimalSimpleOddOrder G :=
     ⟨hG.odd_natCard, hG.isSimpleGroup, hG.not_isMulCommutative, hG.isSolvable_of_ne_top⟩
   have hκ := (FNI_p_configuration_kappa_factors h₃ h₄ G hG4 M U W₁ W₂ hM hc).1
-  have hMI : ¬ IsTypeI M := fun hI => Set.nonempty_iff_ne_empty.1 hκ (h₈ G hG9 M hM hI).1
+  have hMI : ¬ IsTypeI M := fun hI => Set.ne_empty_iff_nonempty.2 hκ (h₈ G hG9 M hM hI).1
   obtain ⟨S, T₀, V₁, V₂, hpair⟩ := (h₂ G hFBG).2.resolve_left fun hall => hMI (hall M hM)
   obtain ⟨N, A, B, hpM⟩ := hpair.exists_fst_eq hM hMI
   obtain ⟨T, hpair'⟩ := hpM.exists_isTypePPair_of_isWitnessedPConfiguration hc

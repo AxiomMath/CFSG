@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NQCoreHYSingle
 public import CFSG.Quasithin.H13.NQCoreAlt6Exclusion
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,7 +15,7 @@ open scoped commutatorElement
 theorem layer_eq_top_center_eq_bot_of_isSimpleGroup {S : Type*} [Group S] [IsSimpleGroup S]
     (hna : ∃ a b : S, a * b ≠ b * a) : CFSG.layer S = ⊤ ∧ center S = ⊥ :=
   ⟨CFSG.LocalCores.layer_eq_top_of_mulEquiv_pi (ι := Unit) (S := fun _ => S) (fun _ => hna)
-    (MulEquiv.piUnique fun _ : Unit => S).symm, center_eq_bot_of_isSimpleGroup hna⟩
+    (MulEquiv.piUnique fun _ : Unit => S).symm, GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna⟩
 
 theorem exists_mul_ne_of_not_isMulCommutative {Q : Type*} [Group Q] {S : Subgroup Q}
     (h : ¬ IsMulCommutative ↥S) : ∃ a b : ↥S, a * b ≠ b * a := by
@@ -234,7 +236,7 @@ theorem minimal_escaping_single_factor_models
   · obtain ⟨e6⟩ := h6
     exact (hA6.false (eA.symm.trans e6)).elim
   · exfalso
-    rw [center_eq_bot_of_isSimpleGroup hnaA, Subgroup.card_bot] at hc3
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnaA, Subgroup.card_bot] at hc3
     exact absurd hc3 (by norm_num)
   · exact Or.inr (Or.inr hU)
 

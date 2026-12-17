@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Foote82.T66.L24Group
 import CFSG.CGT.Foote82.T66.MC2Perm
 import CFSG.Quasithin.Background.G11Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -89,15 +91,11 @@ theorem mem_Rg {t : GLV V} {y : V} : y ∈ Rg t ↔ ∃ w, t w - w = y := by
 theorem sub_mem_Rg (t : GLV V) (w : V) : t w - w ∈ Rg t :=
   mem_Rg.2 ⟨w, rfl⟩
 
-theorem apply_apply_apply {t : GLV V} (ht : t ^ 3 = 1) (w : V) : t (t (t w)) = w := by
-  have := congrArg (fun f : GLV V => f w) ht
-  simpa [pow_succ, mul_assoc] using this
-
 theorem eq_of_mem_Rg {t : GLV V} (ht : t ^ 3 = 1) {y : V} (hy : y ∈ Rg t) :
     t (t y) - t y = y := by
   obtain ⟨w, rfl⟩ := mem_Rg.1 hy
-  rw [map_sub, map_sub, apply_apply_apply ht w]
-  simp only [sub_eq_add_V]
+  rw [map_sub, map_sub, Quasithin.SzN31.SmD6Heis.apply_cube ht w]
+  simp only [sub_V]
   calc w + t (t w) + (t (t w) + t w) = (t (t w) + t (t w)) + (t w + w) := by abel
     _ = t w + w := by rw [add_self_V, zero_add]
 
@@ -223,7 +221,7 @@ theorem eq_zero_of_mem_Rg_T3 {a b c : Fin N} (ha : a ∈ F) (hb : b ∈ F) (hc :
 private theorem ev_identity (a b d : Fin N) : ev b + ev d - (ev a + ev d) = ev a + ev b := by
   rw [sub_eq_add]
   calc ev b + ev d + (ev a + ev d) = ev a + ev b + (ev d + ev d) := by abel
-    _ = ev a + ev b := by rw [add_self, add_zero]
+    _ = ev a + ev b := by rw [inv_add_self_fin, add_zero]
 
 theorem HeartW.exists_mem_Rg (h : HeartW φ F θ) {a b c d : Fin N} (ha : a ∈ F) (hb : b ∈ F)
     (hc : c ∈ F) (hd : d ∈ F) (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)

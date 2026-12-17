@@ -62,7 +62,7 @@ theorem lies_in_invariant_factor {G : Type*} [Group G] [Finite G]
     TwoComponentJoins.exists_le_of_le_sSup localComponent hlocal (Set.range localOrbits)
       (by
         rintro candidate ⟨index, rfl⟩
-        exact Components.chain_of_mathlib_subnormal (hlocalNormal index).isSubnormal)
+        exact IsSubnormal.of_mathlib (hlocalNormal index).isSubnormal)
       (by rw [sSup_range, hlocalCover]; exact le_top)
   have hindexFixed : permutation index = index := by
     by_contra hne
@@ -82,7 +82,7 @@ theorem lies_in_invariant_factor {G : Type*} [Group G] [Finite G]
         at hdiagonal
       rw [himages] at hdiagonal
       exact hdiagonal
-    have hlocalQuasi : IsQuasisimple (localOrbits index) := Components.quasisimple_of_equiv
+    have hlocalQuasi : IsQuasisimple (localOrbits index) := Open.IsQuasisimple.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe (horbitLe index)) hquasi
     let restricted := localComponent.subgroupOf (localOrbits index)
     have hrestricted := TwoComponentTransport.of_overgroup hlocal hcontained
@@ -91,7 +91,7 @@ theorem lies_in_invariant_factor {G : Type*} [Group G] [Finite G]
       restricted.nontrivial_iff_ne_bot.mp (TwoComponents.nontrivial hrestricted)
     have hrestrictedQuasi := Quasisimple.perfect_subnormal_quasisimple hlocalQuasi
       restricted hrestricted.1 hnontrivial
-    exact hnotQuasisimple (Components.quasisimple_of_equiv
+    exact hnotQuasisimple (Open.IsQuasisimple.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hcontained).symm hrestrictedQuasi)
   refine ⟨index, hindexFixed, ?_⟩
   have hmap := Subgroup.map_mono (f := fixed.subtype) hcontained

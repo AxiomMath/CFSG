@@ -4,6 +4,11 @@ public import Certificates.Data.Kernel.SporSch.HNXDot
 public import CFSG.Certificates.Kernel.SporSch.HNXPtSound
 import all CFSG.Certificates.Kernel.Spor.OrdSound
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 set_option maxRecDepth 100000
 set_option exponentiation.threshold 2200
@@ -12,11 +17,6 @@ namespace CFSG.KS.SporSch.HNXP
 
 open CFSG.KC.Enum CFSG.KC.LL CFSG.KC.LL.HNX CFSG.KS.SporSch CFSG.KS.Ord CFSG.KS.PackFld
 open Finset Matrix
-
-theorem dot_fld_xor {w A B : Nat} {g h : Nat → Nat} (hA : Fld w A g) (hB : Fld w B h) :
-    Fld w (A ^^^ B) (fun i => g i ^^^ h i) := by
-  intro i k hk
-  rw [Nat.testBit_xor, hA i k hk, hB i k hk, Nat.testBit_xor]
 
 theorem dot_fld_shl {w X s : Nat} {g : Nat → Nat} (hX : Fld w X g) (hs : s < w)
     (hg : ∀ i, g i <<< s < 2 ^ w) : Fld w (X <<< s) (fun i => g i <<< s) := by
@@ -51,15 +51,6 @@ theorem dot_fld_shl {w X s : Nat} {g : Nat → Nat} (hX : Fld w X g) (hs : s < w
       simp [hi, h1]
     · simp [hi]
 
-theorem dot_le_or (a b : Nat) : b ≤ a ||| b := by
-  have h : (a ||| b) &&& b = b := by
-    apply Nat.eq_of_testBit_eq
-    intro i
-    rw [Nat.testBit_and, Nat.testBit_or]
-    cases a.testBit i <;> cases b.testBit i <;> rfl
-  calc b = (a ||| b) &&& b := h.symm
-    _ ≤ a ||| b := Nat.and_le_left
-
 theorem dot_rec_or (w : Nat) {f : Nat → Nat} (hf : ∀ r, f r < 2 ^ w) : ∀ n,
     Nat.rec (motive := fun _ => Nat) (nat_lit 0)
       (fun r acc => Nat.lor acc (Nat.shiftLeft (f r) (Nat.mul w r))) n = pk w n f
@@ -69,11 +60,6 @@ theorem dot_rec_or (w : Nat) {f : Nat → Nat} (hf : ∀ r, f r < 2 ^ w) : ∀ n
       (fun r acc => Nat.lor acc (Nat.shiftLeft (f r) (Nat.mul w r))) n ||| f n <<< (w * n) = _
     rw [dot_rec_or w hf n, pk_succ, Nat.or_comm, ← Nat.shiftLeft_add_eq_or_of_lt
       (pk_lt (fun t _ => hf t)), Nat.shiftLeft_eq, Nat.add_comm]
-
-theorem bit_mod (x t : Nat) : (x / 2 ^ t % 2).testBit 0 = x.testBit t := by
-  have h := Nat.testBit_div_two_pow (n := t) x 0
-  rw [Nat.zero_add] at h
-  rw [← h, Nat.testBit_zero, Nat.testBit_zero, Nat.mod_mod]
 
 theorem spread_P_le (e : Nat) : spread_P e 133 ≤ 1729 := by
   unfold spread_P
@@ -115,10 +101,19 @@ theorem consts_dot {MS REP ONES L1 MR : Nat} (h : dotConstsOK MS REP ONES L1 MR 
   obtain ⟨h2, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h3, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨-, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  refine ⟨(Nat.eq_of_beq_eq_true h1).trans (dot_rec_or 1729 (f := fun _ => 1)
-      (fun _ => Nat.one_lt_two_pow (by omega)) 64),
-    (Nat.eq_of_beq_eq_true h2).trans (dot_rec_or 13 (f := fun _ => 1)
-      (fun _ => Nat.one_lt_two_pow (by omega)) 133), Nat.eq_of_beq_eq_true h3, ?_⟩
+  have hf1 : ∀ r : Nat, (fun _ : Nat => (1 : Nat)) r < 2 ^ 1729 :=
+    fun _ => Nat.one_lt_two_pow (by omega)
+  have hf2 : ∀ r : Nat, (fun _ : Nat => (1 : Nat)) r < 2 ^ 13 :=
+    fun _ => Nat.one_lt_two_pow (by omega)
+  have e1 := dot_rec_or (nat_lit 1729) (f := fun _ => nat_lit 1) hf1 (nat_lit 64)
+  have e2 := dot_rec_or (nat_lit 13) (f := fun _ => nat_lit 1) hf2 (nat_lit 133)
+  have g1 := Nat.eq_of_beq_eq_true h1
+  have g2 := Nat.eq_of_beq_eq_true h2
+  have g3 := Nat.eq_of_beq_eq_true h3
+  refine ⟨?_, ?_, g3, ?_⟩
+  · rw [g1]
+    exact e1
+  · rw [g2]; exact e2
   exact mr_rec MS MR REP 8 h
 
 theorem spreadR_fld {MS REP ONES L1 MR : Nat} (hm : masksOK MS = true)
@@ -140,9 +135,9 @@ theorem spreadR_fld {MS REP ONES L1 MR : Nat} (hm : masksOK MS = true)
       · simp only [hr, ↓reduceIte]
     · intro k x ih hk
       have hx := ih (by omega)
-      rw [loopStrictN_eq]
+      rw [Ord.strictN_eqO]
       unfold sp1
-      rw [loopStrictN_eq]
+      rw [Ord.strictN_eqO]
       have hmk : fldW MR (Nat.mul 110656 k) 110656 =
           pk 1729 64 (fun _ => spread_V (spread_P (7 - k + 1)) (spread_g (7 - k)) 133) := by
         change fldW MR (110656 * k) 110656 = _
@@ -171,13 +166,13 @@ theorem spreadR_fld {MS REP ONES L1 MR : Nat} (hm : masksOK MS = true)
           have e := spread_step (7 - k) (rdig a r) (rdig_lt a r) 133
           refine Nat.lt_of_le_of_lt ?_ (spread_V_lt1729 (7 - k) _ (rdig_lt a r))
           rw [← e]
-          exact dot_le_or _ _
+          exact le_lor_right _ _
         · simp [hr]
       have h10 : 10 * 2 ^ (7 - k) < 1729 := by
         have : 2 ^ (7 - k) ≤ 2 ^ 7 := Nat.pow_le_pow_right (by omega) (by omega)
         omega
       have hsh := dot_fld_shl hA h10 hstep
-      refine fld_congr (fld_or (dot_fld_xor hx hA) hsh) fun r => ?_
+      refine fld_congr (fld_or (CertificateChecks.KernelJ4NP7850.fld_xor7850 hx hA) hsh) fun r => ?_
       by_cases hr : r < 64
       · simp only [hr, ↓reduceIte]
         exact spread_step (7 - k) (rdig a r) (rdig_lt a r) 133
@@ -239,7 +234,7 @@ theorem selBit_pk {S L1 : Nat} {d : Nat → Nat} (hS : Fld 13 S d)
   · rw [Nat.add_zero, Nat.add_comm, hS u t ht]
     by_cases hu : u < 8512
     · simp only [hu, ↓reduceIte]
-      rw [bit_mod]
+      rw [testBit_mod_two_zero]
       simp
     · simp [hu]
   · have h1 : (if u < 8512 then 1 else 0 : Nat).testBit k = false := by
@@ -406,7 +401,7 @@ theorem mulC_pk {CM3 M A G : Nat} (hc : constsOK CM3 M = true) {a : Nat → Nat}
     (fun t ht => Nat.lt_of_le_of_lt (hFb t ht) (by norm_num))
   unfold pk at hR hL hH
   beta_reduce at hR hL hH
-  have hrec := lanes_mulC_rec A G CM3 CFSG.KD.OrdHN.RM (nat_lit 133)
+  have hrec := HNLocal.RowPf.mulC_rec A G CM3 CFSG.KD.OrdHN.RM (nat_lit 133)
   unfold mulC
   rw [hrec, hRM, hU, hL, hH, hR]
   unfold pk
@@ -471,7 +466,7 @@ theorem dotLeaf_eq {T : Nat → Nat} {CM3 M MS REP ONES L1 MR G v : Nat} (hc : c
     exact fld_L1 hREP hONES
   have hE := sel3_pk hY hy hS (dgt_lt _) hL
   unfold dotLeaf
-  simp only [strictN_eq']
+  simp only [Ord.strictN_eqO]
   rw [hA, hE, cntRows_eq]
   refine congrArg Finset.card (Finset.filter_congr fun r hr => ?_)
   have hr' : r < c := Finset.mem_range.1 hr
@@ -514,7 +509,7 @@ theorem dotSum_eq (T : Nat → Nat) (CM3 M MR L1 ONES G v lo : Nat) : ∀ n,
   | n + 1 => by
     change CFSG.KC.Loop.strictN (dotSum T CM3 M MR L1 ONES G v lo n) (fun a => Nat.add a
       (dotLeaf T CM3 M MR L1 ONES G v (Nat.add lo n) (hnxC (Nat.add lo n)))) = _
-    rw [strictN_eq', dotSum_eq T CM3 M MR L1 ONES G v lo n, Finset.sum_range_succ]
+    rw [Ord.strictN_eqO, dotSum_eq T CM3 M MR L1 ONES G v lo n, Finset.sum_range_succ]
     rfl
 
 theorem card_dot_eq {T : Nat → Nat} {CM3 M MS REP ONES L1 MR G v : Nat}

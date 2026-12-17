@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NQRigidFitting3
 public import CFSG.Quasithin.H13.NQRigidBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -28,7 +30,7 @@ theorem isFrattiniIrreducible_inf_centralizer_of_ne_one
   have : Fact p.Prime := ⟨hp⟩
   have hLN : L ≤ normalizer (X : Set G) := by
     refine le_normalizer.trans ?_
-    exact NQSetup.normalizer_le_normalizer_of_characteristic hXL hXchar
+    exact normalizer_le_normalizer_of_characteristic hXL hXchar
   have hpow : ∀ w : X ⧸ CFSG.pCore 2 X, w ^ p = 1 := fun w => by
     rw [← hexp]
     exact Monoid.pow_exponent_eq_one w
@@ -99,11 +101,11 @@ theorem subgroupOf_transport {p : ℕ} {X A K : Subgroup G} (hXK : X ≤ K) (hAK
   set e := subgroupOfEquivOfLe hXK with he
   set eQ := coreQuotEquivSubgroupOf hXK with heQ
   refine ⟨NoPQuotient.of_surjective e.symm.toMonoidHom e.symm.surjective hX2,
-    by rw [Monoid.exponent_eq_of_mulEquiv eQ, hexp], by rw [pRank_congr hp1 eQ, hrk], ?_⟩
+    by rw [Monoid.exponent_eq_of_mulEquiv eQ, hexp], by rw [RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp1 eQ, hrk], ?_⟩
   set eW : ((X.subgroupOf K ⧸ CFSG.pCore 2 (X.subgroupOf K)) ⧸
       frattini (X.subgroupOf K ⧸ CFSG.pCore 2 (X.subgroupOf K))) ≃*
       ((X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X)) :=
-    QuotientGroup.congr _ _ eQ (map_frattini_mulEquiv eQ) with heW
+    QuotientGroup.congr _ _ eQ (CFSG.map_frattini_mulEquiv eQ) with heW
   intro Y hY
   have hN : ∀ (h : normalizer (X : Set G)) (hhA : (h : G) ∈ A),
       (⟨h, hAK hhA⟩ : K) ∈ normalizer ((X.subgroupOf K : Subgroup K) : Set K) := by

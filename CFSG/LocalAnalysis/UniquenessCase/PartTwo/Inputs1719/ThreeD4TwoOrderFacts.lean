@@ -38,7 +38,7 @@ theorem card_eq_of_is3D4_one
   have hK3 : Nat.card K = (2 ^ 1) ^ 3 := by
     simpa only [pow_one] using hK
   have hσ1 : ∀ c, σ.toRingHom c = c ^ (2 ^ 1) := fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, pow_one]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, pow_one]
     exact hσ c
   have hC : Nat.card (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) =
       ordTrialityD4 (2 ^ 1) :=

@@ -109,3 +109,55 @@ theorem mem_gammaU {g : V12 ≃ₗ[ZMod 2] V12} :
     g ∈ gammaU ↔ (∀ x, q0 (g x) = q0 x) ∧ NormTheta g := Iff.rfl
 
 end CFSG.GF2Type.Smith1979.GammaU
+
+end
+
+namespace CFSG.GF2Type.Smith1979.GammaU.StepA
+
+public theorem theta0_fix {v : V12} (h : theta0 v = v) : v = 0 := by
+  refine ext_lo_hi (fun j => ?_) (fun j => ?_)
+  · have h1 := congrFun h (lo j)
+    have h2 := congrFun h (hi j)
+    rw [theta0_lo] at h1
+    rw [theta0_hi, h1] at h2
+    simpa using h2
+  · have h1 := congrFun h (lo j)
+    rw [theta0_lo] at h1
+    have h2 := congrFun h (hi j)
+    rw [theta0_hi, h1] at h2
+    have hz : ∀ a : ZMod 2, a + a = a → a = 0 := by decide
+    rw [h1, hz _ h2]
+    rfl
+
+end CFSG.GF2Type.Smith1979.GammaU.StepA
+
+namespace CFSG.GF2Type.Smith1979.IdxFour
+open CFSG.GF2Type.Smith1979.GammaU
+
+public theorem f0_add_right' (x y z : V12) : f0 x (y + z) = f0 x y + f0 x z := by
+  unfold f0
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp only [Pi.add_apply]
+  ring
+
+end CFSG.GF2Type.Smith1979.IdxFour
+
+namespace CFSG.KC.GUO
+open CFSG.GF2Type.Smith1979.GammaU
+
+public theorem f0_zero_right (x : V12) : f0 x 0 = 0 := by simp [f0]
+
+end CFSG.KC.GUO
+
+namespace CFSG.GF2Type.Smith1979.GammaU.SigmaP
+
+public theorem q0_theta0 (x : V12) : q0 (theta0 x) = q0 x := by
+  simp only [q0, theta0_lo, theta0_hi]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  generalize x (lo j) = a
+  generalize x (hi j) = b
+  revert a b
+  decide
+
+end CFSG.GF2Type.Smith1979.GammaU.SigmaP

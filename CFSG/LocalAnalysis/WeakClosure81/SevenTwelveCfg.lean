@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSevenCMod
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKFactsThree
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -19,7 +20,7 @@ theorem card_barSub_eq_two_of_mem_omegaSet (h : Hyp711 V H E) {X : Type} [Group 
     (hU : U ∈ omegaSet V H E) : Nat.card (barSub (kSub V H E) φ U) = 2 := by
   obtain ⟨k, hk, rfl⟩ := h.transitive U hU
   have : Finite X := Finite.of_surjective φ hφ.surjective
-  rw [barSub_conjSubgroup (φ := φ) V ⟨k, hk⟩]
+  rw [DichCfg.w16q_barSub_conjSubgroup (φ := φ) V ⟨k, hk⟩]
   exact (card_conjSubgroup' (φ ⟨k, hk⟩) (barSub (kSub V H E) φ V)).trans hV2
 
 
@@ -55,7 +56,7 @@ theorem mul_mem_iSub_of_card_barSub_eq_two (h : Hyp711 V H E) {X : Type} [Group 
       hzuniq _ (fun h => hne1w (congrArg Subtype.val h))
     exact congrArg Subtype.val (h1.trans h2.symm)
   have huu : u * u = 1 :=
-    elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet h.elemAbelian hU) hu
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU) hu
   have hbaru2 : φ ⟨u, huK⟩ * φ ⟨u, huK⟩ = 1 := by
     rw [← map_mul]
     have h1 : (⟨u, huK⟩ : ↥K) * ⟨u, huK⟩ = 1 := Subtype.ext (by simpa using huu)
@@ -171,18 +172,18 @@ theorem sevenSevenCfg_of_barSub (h : Hyp711 V H E) {X : Type} [Group X]
     ?_, ?_⟩
   · exact (isPGroup_barSub_sup_conj_iff h hφ k₂).mp h12
   · intro hEq
-    exact hne (by rw [← barSub_conjSubgroup (φ := φ) V k₂, ← hEq])
+    exact hne (by rw [← DichCfg.w16q_barSub_conjSubgroup (φ := φ) V k₂, ← hEq])
   · exact mem_iSub_of_mem_normalizer_of_commutator_ne_bot h hφ hV2 h.mem hmem₃
-      (by rw [barSub_conjSubgroup (φ := φ) V k₃]; exact h13)
+      (by rw [DichCfg.w16q_barSub_conjSubgroup (φ := φ) V k₃]; exact h13)
   · exact mem_iSub_of_mem_normalizer_of_commutator_ne_bot h hφ hV2 hmem₂ hmem₃
-      (by rw [barSub_conjSubgroup (φ := φ) V k₂, barSub_conjSubgroup (φ := φ) V k₃]
+      (by rw [DichCfg.w16q_barSub_conjSubgroup (φ := φ) V k₂, DichCfg.w16q_barSub_conjSubgroup (φ := φ) V k₃]
           exact h23)
   · refine mem_iSub_of_mem_normalizer_of_commutator_ne_bot h hφ hV2 hmem₃ h.mem ?_
-    rw [Subgroup.commutator_comm, barSub_conjSubgroup (φ := φ) V k₃]
+    rw [Subgroup.commutator_comm, DichCfg.w16q_barSub_conjSubgroup (φ := φ) V k₃]
     exact h13
   · refine mem_iSub_of_mem_normalizer_of_commutator_ne_bot h hφ hV2 hmem₃ hmem₂ ?_
-    rw [Subgroup.commutator_comm, barSub_conjSubgroup (φ := φ) V k₂,
-      barSub_conjSubgroup (φ := φ) V k₃]
+    rw [Subgroup.commutator_comm, DichCfg.w16q_barSub_conjSubgroup (φ := φ) V k₂,
+      DichCfg.w16q_barSub_conjSubgroup (φ := φ) V k₃]
     exact h23
 
 end CFSG.LocalAnalysis.WeakClosure81

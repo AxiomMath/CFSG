@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KGD.G2Abstract
 public import CFSG.RankThree.Chevalley.G2CyclotomicTori
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

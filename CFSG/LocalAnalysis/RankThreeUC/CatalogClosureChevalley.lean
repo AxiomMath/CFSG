@@ -176,12 +176,12 @@ theorem exists_rankTwo_torus_closure [Finite K] (i j : Fin τ.rank)
     intro k l; simp [Pi.single_apply]
   have hvne : ∀ l : Fin τ.rank, rootVec τ K (Pi.single l 1) ≠ 0 := by
     intro l h
-    rw [rootVec_eq_single_of_isRoot (isRoot_single τ l)] at h
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ l)] at h
     exact one_ne_zero (Finsupp.single_eq_zero.1 h)
   have hcoef : ∀ (l : Fin τ.rank) (c : K), c • rootVec τ K (Pi.single l 1) =
       rootVec τ K (Pi.single l 1) → c = 1 := by
     intro l c h
-    rw [rootVec_eq_single_of_isRoot (isRoot_single τ l)] at h
+    rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single τ l)] at h
     have := DFunLike.congr_fun h (Sum.inr ⟨Pi.single l 1, isRoot_single τ l⟩)
     simpa using this
   have hinj : Function.Injective f := by

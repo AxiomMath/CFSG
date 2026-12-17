@@ -26,7 +26,7 @@ theorem fz410_exists_u {T : Subgroup G} (hT : IsPGroup 2 T) (hns : ¬ FzSylow T)
     rw [Subgroup.subgroupOf_eq_top] at h
     exact not_le_of_gt hlt h
   have hgrow := Group.normalizerCondition_of_isNilpotent (G := ↥(S : Subgroup G)) _ hlt'
-  obtain ⟨x, hxN, hxT⟩ := _root_.IsConcreteLE.exists_of_lt hgrow
+  obtain ⟨x, hxN, hxT⟩ := _root_.exists_mem_notMem_of_lt hgrow
   have hxN' : (x : G) ∈ normalizer (T : Set G) := by
     have := hxN
     rw [← Subgroup.subgroupOf_normalizer_eq hlt.le] at this

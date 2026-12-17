@@ -52,7 +52,7 @@ theorem ggTwE6SCFourLabelsKnown_of_ad (h : GGTwE6SCFourLabelsAd) : GGTwE6SCFourL
       ∀ c, Fr c = c ^ 2 ^ lab.n :=
     ⟨iterateFrobenius _ 2 lab.n, fun c => iterateFrobenius_def 2 lab.n c⟩
   obtain ⟨ε, hε⟩ := TwE6DD2.exists_recipeEquiv hn hK σ hσ
-  exact (largeEvenMarking_map_iff hker (commutator_eq_self_of_isComponentOf hcomp) _).2
+  exact (largeEvenMarking_map_iff hker (ggComponent_perfect hcomp) _).2
     (h lab.n hn K hK σ hσ Fr hFr ε hε h3 hs (Finite.of_surjective ψ hψ) _ φ₀ (J₁.map ψ)
       (ggTwE6SCFourSetting_descend hψ hker hL hset hφ₀)
       (not_e6AdToral_rgrpModel hn hK σ hσ Fr hFr ε hε h3 hψ hker hL hE.2 hcard hI hSC))

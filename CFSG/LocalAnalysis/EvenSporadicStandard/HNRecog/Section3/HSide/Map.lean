@@ -127,15 +127,6 @@ theorem derivedOf_map_of_injective {f : A →* G} (_hf : Function.Injective f) (
   simp only [derivedOf, Subgroup.map_subtype_commutator]
   rw [Subgroup.map_commutator]
 
-theorem pCoreOf_map_of_injective {f : A →* G} (hf : Function.Injective f) (K : Subgroup A) :
-    CFSG.Open.pCoreOf 2 (K.map f) = (CFSG.Open.pCoreOf 2 K).map f := by
-  let e : ↥K ≃* ↥(K.map f) := Subgroup.equivMapOfInjective K f hf
-  have hcomp : (K.map f).subtype.comp e.toMonoidHom = f.comp K.subtype := by
-    ext x
-    rfl
-  simp only [CFSG.Open.pCoreOf]
-  rw [← CFSG.pCore_map_iso 2 e, Subgroup.map_map, hcomp, ← Subgroup.map_map]
-
 theorem centerOf_map_of_injective {f : A →* G} (hf : Function.Injective f) (K : Subgroup A) :
     centerOf (K.map f) = (centerOf K).map f := by
   ext x
@@ -176,10 +167,6 @@ theorem conj_mem_derivedOf_of_mem_normalizer {L : Subgroup G} {c : G}
     rw [← hfix]
     exact Subgroup.mem_map.mpr ⟨t, ht, rfl⟩
   rwa [MulAut.conj_apply] at this
-
-theorem Gxy_comm (x y : G) : Gxy x y = Gxy y x := by
-  show Subgroup.centralizer ({x, y} : Set G) = Subgroup.centralizer ({y, x} : Set G)
-  rw [Set.pair_comm x y]
 
 theorem Gxy_eq_map_subtype {b : G} (y : ↥(Gx b)) :
     Gxy (y : G) b = (Gx y).map (Gx b).subtype := by

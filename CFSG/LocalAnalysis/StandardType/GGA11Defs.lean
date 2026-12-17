@@ -185,3 +185,121 @@ theorem T9mat_det (i : Fin 3) : (T9mat i).det = 1 := by
 end CFSG.StandardType.A11
 
 end
+
+namespace CFSG.StandardType.A11
+
+public theorem a11rc_val_lt_of_blk_ne (l : Fin 4) (a : Fin 12) (h : blk a ≠ l) :
+    (swapBlocks l a).val < 9 := by
+  revert h; fin_cases l <;> fin_cases a <;> decide
+
+end CFSG.StandardType.A11
+
+namespace CFSG.StandardType.A11
+
+public theorem a11rc_exists_block_two (a b : Fin 12) :
+    ∃ l : Fin 4, blk a ≠ l ∧ blk b ≠ l := by
+  revert a b; decide
+
+end CFSG.StandardType.A11
+
+namespace CFSG.StandardType.A11
+
+public theorem a11rc_exists_block_three (a b c : Fin 12) :
+    ∃ l : Fin 4, blk a ≠ l ∧ blk b ≠ l ∧ blk c ≠ l := by
+  revert a b c; decide
+
+end CFSG.StandardType.A11
+
+namespace CFSG.StandardType.A11
+
+public lemma blk_pos (k : Fin 4) (i : Fin 3) : blk (pos k i) = k := by
+  fin_cases k <;> fin_cases i <;> rfl
+
+end CFSG.StandardType.A11
+
+namespace CFSG.StandardType.A11
+
+public theorem a11rc_swapBlocks_three : swapBlocks 3 = 1 := by decide
+
+end CFSG.StandardType.A11
+
+namespace CFSG.StandardType.A11
+
+public theorem a11nf_swapBlocks_three (a : Fin 12) : swapBlocks 3 a = a := by
+  simp [swapBlocks]
+
+end CFSG.StandardType.A11
+
+namespace CFSG.StandardType.A11
+open CFSG
+open CFSG.StandardType
+open Matrix
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.SpecialLinear
+open CFSG.LieType.RootSystem
+
+public theorem a11ri_coe_permSL_simple (k : Fin 8) :
+    (((permSL 8) (Equiv.swap k.castSucc k.succ) : SL 9) : Matrix (Fin 9) (Fin 9) F2)
+      = signedPerm (Equiv.swap k.castSucc k.succ) (1 : Fin 9 → F2) := by
+  have hhom : typeAWeylHom 8 (Equiv.swap k.castSucc k.succ) =
+      (coxeterMatrix (isFiniteType_A 8)).toCoxeterSystem.simple k :=
+    typeARealizes_inj 8 (typeAWeylOf_spec 8 (Equiv.swap k.castSucc k.succ))
+      (typeARealizes_simple 8 k)
+  change (((slWeylLift 8 two_eq_zero) (typeAWeylHom 8 (Equiv.swap k.castSucc k.succ)) :
+    SL 9) : Matrix (Fin 9) (Fin 9) F2) = _
+  rw [hhom, slWeylLift_simple]
+  exact coe_weylRep_of_two 8 two_eq_zero k
+
+end CFSG.StandardType.A11
+
+namespace CFSG.StandardType.A11
+
+public theorem a11rc_blk_ne_three (a : Fin 12) (ha : a.val < 9) : blk a ≠ 3 := by
+  revert ha; fin_cases a <;> decide
+
+end CFSG.StandardType.A11
+
+namespace CFSG.StandardType.A11
+
+public theorem a11rc_swapBlocks_apply_self (l : Fin 4) (a : Fin 12) :
+    swapBlocks l (swapBlocks l a) = a := by
+  revert l a; decide
+
+end CFSG.StandardType.A11
+
+namespace CFSG.StandardType.A11
+
+public lemma a11cc_blk_swapBlocks (l : Fin 4) (a : Fin 12) :
+    blk (swapBlocks l a) = Equiv.swap l 3 (blk a) := by
+  fin_cases l <;> fin_cases a <;> decide
+
+end CFSG.StandardType.A11
+
+namespace CFSG.StandardType.A11
+
+public lemma a11ws_F2_card : Nat.card F2 = 2 := GaloisField.card 2 1 (by norm_num)
+
+end CFSG.StandardType.A11
+
+namespace CFSG.StandardType.A11
+
+public theorem F2_eq_zero_or_one (x : F2) : x = 0 ∨ x = 1 := by
+  have : Fintype F2 := Fintype.ofFinite F2
+  have hcard : Fintype.card F2 = 2 := by
+    rw [← Nat.card_eq_fintype_card, GaloisField.card 2 1 (by norm_num)]
+    norm_num
+  have hx2 : x ^ 2 = x := by
+    have := FiniteField.pow_card (K := F2) x
+    rwa [hcard] at this
+  have hzero : x * (x + 1) = 0 := by
+    rw [mul_add, mul_one, ← pow_two, hx2]
+    exact CharTwo.add_self_eq_zero x
+  rcases mul_eq_zero.mp hzero with h | h
+  · exact Or.inl h
+  · refine Or.inr ?_
+    calc x = x + (1 + 1) := by rw [CharTwo.add_self_eq_zero, add_zero]
+      _ = (x + 1) + 1 := by rw [add_assoc]
+      _ = 0 + 1 := by rw [h]
+      _ = 1 := by rw [zero_add]
+
+end CFSG.StandardType.A11

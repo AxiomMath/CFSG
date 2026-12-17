@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A770a
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,12 +12,6 @@ open CFSG.Quasithin.CosetGeom
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-omit [Finite G] in
-theorem mIdx_conjSub (w : G) (X Y : Subgroup G) :
-    mIdx (conjSub w X) (conjSub w Y) = mIdx X Y := by
-  unfold mIdx
-  rw [relIndex_conjSub]
 
 namespace Not1471
 
@@ -29,9 +24,9 @@ theorem relIndex_Dγ (h : Hyp147 G T L V) (hF : HypF98 T V L (fsuV1 T V) V (hz T
       pCoreOf 2 (hz T V)) = 2) :
     (F8.Dγ V (fsuV1 T V) (hz T V) (g : G)).relIndex (F8.Uγ V (hz T V) (g : G)) = 2 := by
   have hWN := N.uα_le_normalizer h hF
-  rw [A4.relIndex_sup_eq_of_le_normalizer' hWN, ← Subgroup.inf_relIndex_left] at h2
-  rw [hF.Dγ_eq_inf_pCoreOf N.setup, ← relIndex_conjSub (k : G), conjSub_inf,
-    conjSub_eq_self_iff.mpr (le_normalizer_pCoreOf 2 _ N.mem)]
+  rw [relIndex_sup_of_le_normalizer_ctl hWN, ← Subgroup.inf_relIndex_left] at h2
+  rw [hF.Dγ_eq_inf_pCoreOf N.setup, ← S152Fin.relIndex_conjSub (k : G), conjSub_inf,
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_pCoreOf 2 _ N.mem)]
   exact h2
 
 theorem comm_D_eq (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_63)
@@ -103,7 +98,7 @@ theorem exists_sym70 (h : Hyp147 G T L V) (hMod : StmtL32NModule)
   have hh₀H : (h₀ : G) ∈ hz T V := by
     have := mem_stab_of_smul_eq hh₀1
     rwa [hstabγ₁] at this
-  have hUp : IsPGroup 2 ↥(conjClosure V (hz T V)) := isPGroup_of_isElemAbelian hF.F911_3
+  have hUp : IsPGroup 2 ↥(conjClosure V (hz T V)) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hF.F911_3
   have hγ1 : mIdx (F8.Uγ V (hz T V) (g : G)) (F8.Dγ V (fsuV1 T V) (hz T V) (g : G)) = 1 := by
     unfold mIdx
     rw [N.relIndex_Dγ h hF h2]
@@ -116,19 +111,19 @@ theorem exists_sym70 (h : Hyp147 G T L V) (hMod : StmtL32NModule)
   have N' : Not1471 T L V (hz T V) δ δ' k₂ h₀ :=
     { setup := sk
       pos := by
-        rw [hUδ, hDγ, mIdx_conjSub, hH1]
+        rw [hUδ, hDγ, A6.mIdx_conjSub, hH1]
         norm_num
       le := le_of_eq (by
-        rw [hUδ, hDγ, hDH, mIdx_conjSub, hH1, hUγ'', mIdx_conjSub, hγ1])
+        rw [hUδ, hDγ, hDH, A6.mIdx_conjSub, hH1, hUγ'', A6.mIdx_conjSub, hγ1])
       mem := hh₀H
       geo := ⟨γ₂, hγ₂nb, hd, hh₀2⟩ }
   have hUH : ∀ w ∈ hz T V, conjSub w (fsuU T V) = fsuU T V := fun w hw => by
     rw [hUeq]
-    exact conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V _ hw)
+    exact ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V _ hw)
   have hHH : ∀ w ∈ hz T V, conjSub w (hz T V) = hz T V := fun w hw =>
-    conjSub_eq_self_iff.mpr (Subgroup.le_normalizer hw)
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (Subgroup.le_normalizer hw)
   have hV1H : ∀ w ∈ hz T V, conjSub w (fsuV1 T V) = fsuV1 T V := fun w hw =>
-    conjSub_eq_self_iff.mpr (hF.H_normalizes_V₁ hw)
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (hF.H_normalizes_V₁ hw)
   have hUδ' : conjSub (k₂ : G) (fsuU T V) = conjSub (y₀ : G) (fsuU T V) := by
     rw [hUeq]
     exact hUδ

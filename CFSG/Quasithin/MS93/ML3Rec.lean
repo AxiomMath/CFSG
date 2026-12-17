@@ -486,10 +486,6 @@ variable [CharP F 2] {V : Type*} [CommGroup V] (ρ : SL3 F →* MulAut V)
 
 namespace ML3
 
-omit [CharP F 2] in
-theorem rho_mul_apply (g h : SL3 F) (v : V) : ρ (g * h) v = ρ g (ρ h v) := by
-  rw [map_mul, MulAut.mul_apply]
-
 theorem rho_swap01_swap01 (v : V) : ρ swap01 (ρ swap01 v) = v := by
   rw [← rho_mul_apply, swap01_mul_self, map_one, MulAut.one_apply]
 

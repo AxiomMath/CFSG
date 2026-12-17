@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec4Loc2
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec4Gen
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Edge
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,11 +34,6 @@ theorem lamSet_not_trans {a b c : V} (hab : Γ.Adj a b) {L : Subgroup G}
     exact ⟨g, hg.1, MulAction.mem_stabilizer_iff.1 hg.2, hgu⟩
 
 end FanTree
-
-theorem fan41_nt (F : FanTree Γ G) {a b c : V} (hab : Γ.Adj a b) {L : Subgroup G}
-    (hL : L ∈ LamSet Γ G a b c) :
-    ¬ ∀ u w, Γ.Adj b u → Γ.Adj b w → ∃ g ∈ L ⊓ MulAction.stabilizer G b, g • u = w :=
-  F.lamSet_not_trans hab hL
 
 theorem fan41_1 (F : FanTree Γ G) {a b c : V} (hab : Γ.Adj a b) (hac : a ≠ c) {L : Subgroup G}
     (hL : L ∈ LamSet Γ G a b c) :
@@ -96,7 +92,7 @@ theorem fan41_noChar (F : FanTree Γ G) {a b c : V} (hab : Γ.Adj a b) (hac : a 
   have hnormR : ∀ n ∈ Subgroup.normalizer
       ((L ⊓ MulAction.stabilizer G a ⊓ MulAction.stabilizer G b : Subgroup G) : Set G),
       n ∈ Subgroup.normalizer (K : Set G) := fun n hn =>
-    mem_normalizer_of_characteristic hK hchar hn
+    ABGTheoremB.mem_normalizer_of_characteristic hK hchar hn
   have hR : L ⊓ MulAction.stabilizer G a ⊓ MulAction.stabilizer G b = L ⊓ nbrStab Γ G b :=
     fan41_1 F hab hac hL.1
   have hnormLK : ∀ g ∈ L ⊓ MulAction.stabilizer G b,

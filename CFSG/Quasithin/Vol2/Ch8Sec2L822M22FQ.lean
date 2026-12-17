@@ -69,7 +69,7 @@ theorem two_le_qMin_m22f
   have hlt' : ¬ 2 ≤ rk D := hlt
   have h1 : rk D = 1 := by omega
   have hcard : Nat.card D = 2 := by
-    rw [CFSG.Quasithin.B45Mat.card_eq_two_pow_rk hD2.isElemAbelian2, h1]
+    rw [B1.card_elemAbelian hD2.isElemAbelian2, h1]
     norm_num
   have hnt : Nontrivial D := (Finite.one_lt_card_iff_nontrivial).1 (by rw [hcard]; norm_num)
   obtain ⟨x, hx⟩ := exists_ne (1 : D)

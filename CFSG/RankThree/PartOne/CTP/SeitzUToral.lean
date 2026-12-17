@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.UnitaryDiag
 public import CFSG.ClassicalInvolution.Phan.Standard
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,16 +13,6 @@ open Matrix CFSG.ClassicalInvolution.Phan CFSG.LocalAnalysis.ComponentInitial
   CFSG.RankThree.PartOne.KCUnitaryModel CFSG.RankThree.PartOne.KFU
 
 section Generic
-
-theorem not_isCyclic_of_exponent_card {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    (hexp : ∀ x : G, x ^ p = 1) (hcard : Nat.card G = p ^ 2) : ¬ IsCyclic G := by
-  intro hc
-  obtain ⟨g, hg⟩ := hc.exists_generator
-  have h1 : orderOf g = Nat.card G := orderOf_eq_card_of_forall_mem_zpowers hg
-  have h2 : orderOf g ∣ p := orderOf_dvd_of_pow_eq_one (hexp g)
-  rw [h1, hcard] at h2
-  have h3 := Nat.le_of_dvd hp.pos h2
-  nlinarith [hp.two_le]
 
 theorem exists_ne_one_hom_eq {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (hexp : ∀ x : G, x ^ p = 1) (hcard : Nat.card G = p ^ 2) {F : Type*} [Field F]
@@ -47,7 +38,7 @@ theorem exists_ne_one_hom_eq {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.
       rw [map_mul, hxy, hy]
     by_contra hne
     exact hr _ (fun h => hne (mul_inv_eq_one.mp h)) h1
-  exact not_isCyclic_of_exponent_card hp hexp hcard (isCyclic_of_injective_ringHom r hinj)
+  exact not_isCyclic_of_exponent_sq hp hexp hcard (isCyclic_of_injective_ringHom r hinj)
 
 end Generic
 

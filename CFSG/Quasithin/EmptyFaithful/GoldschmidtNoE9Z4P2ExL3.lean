@@ -66,7 +66,7 @@ theorem e9_not_caseL3 (h35 : Lemma1435) (h36 : A36ForSQTK) (hlist : SQTKList3Dvd
     le_of_mem_cComp (conjSub_mem_cComp_of_mem hK₁ hsG)
   have hsup : imageOTwoQuot (mcOf T) (conjClosure (oTwoUpper H) (mcOf T)) =
       imageOTwoQuot (mcOf T) K₁ ⊔ imageOTwoQuot (mcOf T) (conjSub s K₁) := by
-    rw [hKz, q_image_sup hK₁G hK₂G]
+    rw [hKz, imageOTwoQuot_sup hK₁G hK₂G]
   rw [hsup] at hloc
   exact hloc.false_of_binCrit eL binCrit_sl3_prod
 

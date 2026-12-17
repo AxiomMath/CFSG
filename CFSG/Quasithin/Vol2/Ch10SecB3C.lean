@@ -101,7 +101,7 @@ theorem fix_of_comm (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQT
   have hel := SecA.isElemAbelian_fsuVM hyp
   have hcomm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hel.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hUV : fsuUL T L I ≤ V := fsuUL_le' T L I
+  have hUV : fsuUL T L I ≤ V := SecA.fsuUL_le_fsuVM T L I
   have htM := SecA.le_fsuM T L ht
   have htV : t ∈ Subgroup.normalizer (V : Set G) := SecA.le_normalizer_fsuVM T L I ht
   have htn' : t⁻¹ ∉ Subgroup.normalizer (L : Set G) := fun h =>
@@ -111,7 +111,7 @@ theorem fix_of_comm (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQT
   have htu : t * u * t⁻¹ ∈ U' := by
     have h := SecA.conjugate_commutator_fsuVM (I := I) ((fsuM T L).inv_mem htM)
     rw [hLt'] at h
-    rw [hU'def, ← h, SecA.mem_conjugate_iff]
+    rw [hU'def, ← h, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using hu
   have huV := hUV hu
   have htuV : t * u * t⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp htV u).mp huV
@@ -154,10 +154,10 @@ theorem fix_of_comm (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQT
       ((Subgroup.commutator_eq_bot_iff_le_centralizer.mp hZH) hvZ) g hgH
     rw [h, mul_inv_cancel_right]
   have hgU : g * u * g⁻¹ ∈ fsuUL T L I :=
-    (Subgroup.mem_normalizer_iff.mp (SecA.le_normalizer_commutator
+    (Subgroup.mem_normalizer_iff.mp (A5.le_normalizer_commutator
       (Subgroup.zpowers_le.mpr hgV) (Subgroup.zpowers_le.mpr hgL) (Subgroup.mem_zpowers g)) u).mp hu
   have hgU' : g * (t * u * t⁻¹) * g⁻¹ ∈ U' :=
-    (Subgroup.mem_normalizer_iff.mp (SecA.le_normalizer_commutator
+    (Subgroup.mem_normalizer_iff.mp (A5.le_normalizer_commutator
       (Subgroup.zpowers_le.mpr hgV) (Subgroup.zpowers_le.mpr hgLt) (Subgroup.mem_zpowers g)) _).mp
       htu
   obtain ⟨-, -, -, hinf⟩ := (h1011 G T L I hyp).2.2.1 t ht htn

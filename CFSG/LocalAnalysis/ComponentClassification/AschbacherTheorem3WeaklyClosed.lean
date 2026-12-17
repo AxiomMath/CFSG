@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentActi
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 public import CFSG.Milestones.LR_Glauberman_Z_star_central_Sylow_involution
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,18 +22,6 @@ open CFSG.RankTwoShapes
 open scoped Pointwise commutatorElement
 
 variable {X : Type} [Group X]
-
-theorem mem_normalizer_map_of_characteristic {G : Subgroup X} (A : Subgroup G)
-    [hA : A.Characteristic] {t : X} (ht : t ∈ Subgroup.normalizer (G : Set X)) :
-    t ∈ Subgroup.normalizer ((A.map G.subtype : Subgroup X) : Set X) := by
-  have hG := Subgroup.mem_normalizer_iff_map_conj_eq.mp ht
-  let φ : G ≃* G := ((MulAut.conj t).subgroupMap G).trans (MulEquiv.subgroupCongr hG)
-  have hAφ : A.map φ.toMonoidHom = A := Subgroup.characteristic_iff_map_eq.mp hA φ
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_map]
-  have hcomp : (MulAut.conj t : X →* X).comp G.subtype = G.subtype.comp φ.toMonoidHom := by
-    ext g
-    rfl
-  rw [hcomp, ← Subgroup.map_map, hAφ]
 
 theorem isSylowOf_sup_of_frame [Finite X] {G T P : Subgroup X} (hF : Frame G T)
     (hP : IsSylowOf 2 P G) (hTP : T ≤ Subgroup.normalizer (P : Set X)) :
@@ -141,7 +133,7 @@ theorem commutator_eq_bot_of_layer_commutator [Finite X] {G T S : Subgroup X}
     rw [Subgroup.le_centralizer_iff, hFSeq]
     exact sup_le (Subgroup.le_centralizer_iff.mp hTF) (Subgroup.le_centralizer_iff.mp hTE)
   have hGFS : G ≤ Subgroup.normalizer (FS : Set X) := fun g hg =>
-    mem_normalizer_map_of_characteristic (GeneralizedFitting.subgroup G)
+    mem_normalizer_map_subtype_of_characteristic (GeneralizedFitting.subgroup G)
       (Subgroup.le_normalizer hg)
   have hTG : ⁅T, G⁆ ≤ F := by
     rw [Subgroup.commutator_le]
@@ -155,7 +147,7 @@ theorem commutator_eq_bot_of_layer_commutator [Finite X] {G T S : Subgroup X}
       rw [commutatorElement_def]
       have h1 : t ∈ Subgroup.centralizer (FS : Set X) := hTFS ht
       have hgN : g ∈ Subgroup.normalizer (Subgroup.centralizer (FS : Set X) : Set X) :=
-        normalizer_le_normalizer_centralizer FS (hGFS hg)
+        normalizer_le_normalizer_CE FS (hGFS hg)
       have h2 : g * t⁻¹ * g⁻¹ ∈ Subgroup.centralizer (FS : Set X) :=
         (Subgroup.mem_normalizer_iff.mp hgN _).mp (Subgroup.inv_mem _ h1)
       simpa [mul_assoc] using Subgroup.mul_mem _ h1 h2
@@ -196,9 +188,9 @@ theorem hyp42_layer [Finite X] {G T S : Subgroup X} (h : Hyp42 G T S) :
   set E := (Layer.subgroup G).map G.subtype
   have hEG : E ≤ G := Subgroup.map_subtype_le _
   have hTE : T ≤ Subgroup.normalizer (E : Set X) := fun t ht =>
-    mem_normalizer_map_of_characteristic (Layer.subgroup G) (h.frame.le_normalizer ht)
+    mem_normalizer_map_subtype_of_characteristic (Layer.subgroup G) (h.frame.le_normalizer ht)
   have hGE : G ≤ Subgroup.normalizer (E : Set X) := fun g hg =>
-    mem_normalizer_map_of_characteristic (Layer.subgroup G) (Subgroup.le_normalizer hg)
+    mem_normalizer_map_subtype_of_characteristic (Layer.subgroup G) (Subgroup.le_normalizer hg)
   have hFE : Frame E T :=
     ⟨hTE, le_bot_iff.mp ((inf_le_inf_left T hEG).trans h.frame.inf_eq_bot.le), h.frame.isPGroup⟩
   have hSE : IsSylowOf 2 (S ⊓ E) E :=
@@ -218,14 +210,14 @@ theorem oddCore_layer_eq_bot [Finite X] {G : Subgroup X} (hO : CFSG.oddCore G = 
   set E := (Layer.subgroup G).map G.subtype
   have hEG : E ≤ G := Subgroup.map_subtype_le _
   have hGE : G ≤ Subgroup.normalizer (E : Set X) := fun g hg =>
-    mem_normalizer_map_of_characteristic (Layer.subgroup G) (Subgroup.le_normalizer hg)
+    mem_normalizer_map_subtype_of_characteristic (Layer.subgroup G) (Subgroup.le_normalizer hg)
   have : (CFSG.oddCore E).Characteristic := OddCore.characteristic E
   have hOG : (CFSG.oddCore E).map E.subtype ≤ G := (Subgroup.map_subtype_le _).trans hEG
   have hGO : G ≤ Subgroup.normalizer (((CFSG.oddCore E).map E.subtype : Subgroup X) : Set X) :=
-    fun g hg => mem_normalizer_map_of_characteristic (CFSG.oddCore E) (hGE hg)
+    fun g hg => mem_normalizer_map_subtype_of_characteristic (CFSG.oddCore E) (hGE hg)
   have hodd : Odd (Nat.card ((CFSG.oddCore E).map E.subtype)) := by
     rw [Subgroup.card_map_of_injective E.subtype_injective]
-    exact odd_card_oddCore E
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore E
   have hle := le_map_oddCore hOG hGO hodd
   rw [hO, Subgroup.map_bot, le_bot_iff] at hle
   exact (Subgroup.map_eq_bot_iff_of_injective _ E.subtype_injective).mp hle
@@ -307,7 +299,7 @@ theorem centralizes_of_layer_eq_top [Finite X] {G T S : Subgroup X} (h : Hyp42 G
         have hP2 : IsPGroup 2 ((Q ⊓ G).subgroupOf G) := hQ2.to_inf_left.comap_subtype
         have : Group.IsNilpotent ((Q ⊓ G).subgroupOf G) := hP2.isNilpotent
         have hcomm := Layer.commutes_with_solvable_subnormal ((Q ⊓ G).subgroupOf G)
-          (Components.chain_of_mathlib_subnormal hnorm.isSubnormal)
+          (Open.IsSubnormal.of_mathlib hnorm.isSubnormal)
         rw [hEG] at hcomm
         have hcommX : ⁅G, Q ⊓ G⁆ = ⊥ := by
           have hmap := congrArg (Subgroup.map G.subtype) hcomm
@@ -387,8 +379,8 @@ theorem centralizes_of_layer_eq_top [Finite X] {G T S : Subgroup X} (h : Hyp42 G
           exact Q.mul_mem h1 (Q.inv_mem hzQmem)
         have hO' : Odd (Nat.card ((CFSG.oddCore N).map N.subtype)) := by
           rw [Subgroup.card_map_of_injective N.subtype_injective]
-          exact odd_card_oddCore N
-        have hbot := two_subgroup_of_odd_eq_bot (Q ⊓ (CFSG.oddCore N).map N.subtype) _
+          exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore N
+        have hbot := two_in_odd_eq_bot (Q ⊓ (CFSG.oddCore N).map N.subtype) _
           hQ2.to_inf_left hO' inf_le_right
         have h1 : ⁅g⁻¹, z⁆ = 1 := by
           have hmem' : ⁅g⁻¹, z⁆ ∈ Q ⊓ (CFSG.oddCore N).map N.subtype := ⟨hmemQ, hmem⟩
@@ -437,7 +429,7 @@ theorem centralizes_of_layer_eq_top [Finite X] {G T S : Subgroup X} (h : Hyp42 G
     rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk]
     exact hz2
   obtain ⟨hcent, -⟩ :=
-    CFSG.Milestones.glauberman_zStar_central_sylow_involution RS ⟨z', hz'RS⟩ hzZ hzord hwc
+    Adapters.glauberman_zStar RS ⟨z', hz'RS⟩ hzZ hzord hwc
   have hsq : ∀ y ∈ K, y ^ 2 ∈ G := by
     intro y hy
     have hy' : y ∈ (G : Set X) * (Z : Set X) := by
@@ -462,7 +454,7 @@ theorem centralizes_of_layer_eq_top [Finite X] {G T S : Subgroup X} (h : Hyp42 G
       rintro _ ⟨y, hy, rfl⟩
       show (y : X) ∈ G
       have hodd : Odd (orderOf y) :=
-        (odd_card_oddCore K).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hy)
+        (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore K).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hy)
       obtain ⟨m, hm⟩ := hodd
       have hy2 := hsq (y : X) y.2
       have hyeq : (y : X) = ((y : X) ^ 2) ^ (m + 1) := by
@@ -472,11 +464,11 @@ theorem centralizes_of_layer_eq_top [Finite X] {G T S : Subgroup X} (h : Hyp42 G
       exact G.pow_mem hy2 _
     have hGO : G ≤ Subgroup.normalizer (((CFSG.oddCore K).map K.subtype : Subgroup X) :
         Set X) := fun g hg =>
-      mem_normalizer_map_of_characteristic (CFSG.oddCore K)
+      mem_normalizer_map_subtype_of_characteristic (CFSG.oddCore K)
         (Subgroup.le_normalizer (Subgroup.mem_sup_left hg))
     have hodd : Odd (Nat.card ((CFSG.oddCore K).map K.subtype)) := by
       rw [Subgroup.card_map_of_injective K.subtype_injective]
-      exact odd_card_oddCore K
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore K
     have hle := le_map_oddCore hOG hGO hodd
     rw [hO, Subgroup.map_bot, le_bot_iff] at hle
     exact (Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective).mp hle
@@ -512,7 +504,7 @@ theorem commutator_le_of_oddCore_ne_bot [Finite X] {G T S : Subgroup X} (h : Hyp
   have hNG : N ≤ G.subgroupOf L := Subgroup.map_subtype_le _
   have hNodd : Odd (Nat.card N) := by
     rw [hNdef, Subgroup.card_map_of_injective (G.subgroupOf L).subtype_injective]
-    exact odd_card_oddCore _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have hNne : N ≠ ⊥ := by
     intro hbot
     apply hO

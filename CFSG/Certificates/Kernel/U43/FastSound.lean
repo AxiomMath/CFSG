@@ -321,14 +321,6 @@ theorem div_f (R I : ℕ) : (3 * (R % 3) + I % 3) / 3 = R % 3 := by omega
 
 theorem mod_f (R I : ℕ) : (3 * (R % 3) + I % 3) % 3 = I % 3 := by omega
 
-theorem getD_mul4 (a b : List ℕ) {l : ℕ} (hl : l < 16) : (mul4 a b).getD l 0 =
-    addC (addC (addC (mulC (a.getD (4 * (l / 4)) 0) (b.getD (l % 4) 0))
-      (mulC (a.getD (4 * (l / 4) + 1) 0) (b.getD (4 + l % 4) 0)))
-      (mulC (a.getD (4 * (l / 4) + 2) 0) (b.getD (8 + l % 4) 0)))
-      (mulC (a.getD (4 * (l / 4) + 3) 0) (b.getD (12 + l % 4) 0)) := by
-  simp only [mul4, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hl,
-    Option.map_some, Option.getD_some, Array.getD_eq_getD_getElem?, List.getElem?_toArray]
-
 theorem lane_eq {m n : List ℕ} {l : ℕ} (hl : l < 32) :
     (if l < 16 then cv (XF m) (XF n) l + 2 * cv (XF m) (XF n) (32 + l) else cv (XF m) (XF n) l) % 3 =
       XF (mul4 m n) l := by

@@ -47,7 +47,7 @@ theorem normal_perm_five (N : Subgroup (Perm (Fin 5))) (hN : N.Normal) :
     · left
       rwa [inf_eq_left.mpr hle] at hMbot
     · exfalso
-      obtain ⟨σ, hσN, hσA⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+      obtain ⟨σ, hσN, hσA⟩ := not_le_iff_exists_mem_notMem.mp hle
       have hcomm : ∀ a ∈ alternatingGroup (Fin 5), σ * a = a * σ := by
         intro a ha
         have hk1 : σ * a * σ⁻¹ * a⁻¹ ∈ N := by
@@ -75,7 +75,7 @@ theorem normal_perm_five (N : Subgroup (Perm (Fin 5))) (hN : N.Normal) :
     · right; left
       exact le_antisymm hle hAN
     · right; right
-      obtain ⟨σ, hσN, hσA⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+      obtain ⟨σ, hσN, hσA⟩ := not_le_iff_exists_mem_notMem.mp hle
       have hσs : Perm.sign σ = -1 := by
         rcases Int.units_eq_one_or (Perm.sign σ) with e | e
         · exact absurd (Equiv.Perm.mem_alternatingGroup.mpr e) hσA

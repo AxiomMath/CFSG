@@ -53,7 +53,7 @@ theorem outerFixedOrderBoundAt_POmegaPlus : OuterFixedOrderBoundAt .POmegaPlus :
   set β := MulAut.congr θ α with hβdef
   have hβp : β ^ p = 1 := by rw [hβdef, ← map_pow, hαp, map_one]
   have hβout : β ∉ OuterAutomorphisms.inner (matrixProjectiveDerived Q) :=
-    fun hin => hαin ((congr_mem_inner_iff θ α).mp hin)
+    fun hin => hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   have hβ1 : β ≠ 1 := fun h1 => hβout (h1 ▸ (OuterAutomorphisms.inner _).one_mem)
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1
   rw [← card_fixedSubgroup_congr θ α]
@@ -121,7 +121,7 @@ theorem outerFixedOrderBoundAt_POmegaMinus : OuterFixedOrderBoundAt .POmegaMinus
   set β := MulAut.congr θ α with hβdef
   have hβp : β ^ p = 1 := by rw [hβdef, ← map_pow, hαp, map_one]
   have hβout : β ∉ OuterAutomorphisms.inner (matrixProjectiveDerived Q) :=
-    fun hin => hαin ((congr_mem_inner_iff θ α).mp hin)
+    fun hin => hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   have hβ1 : β ≠ 1 := fun h1 => hβout (h1 ▸ (OuterAutomorphisms.inner _).one_mem)
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1
   rw [← card_fixedSubgroup_congr θ α]

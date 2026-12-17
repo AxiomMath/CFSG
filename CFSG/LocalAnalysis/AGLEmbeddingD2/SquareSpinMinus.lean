@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SquareLinear
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusNodeRoots
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -991,7 +992,7 @@ theorem three_le_pRank_spinMinus {n : ℕ} {F : Type} [Field F] [Finite F] [Char
     have hq3 : 3 ∣ Nat.card F - 1 := by
       rw [hq]
       simpa using Nat.sub_dvd_pow_sub_pow 4 1 k
-    obtain ⟨ω, hω⟩ := SquareLinear.exists_orderOf_eq_three hq3
+    obtain ⟨ω, hω⟩ := exists_unit_orderOf_three hq3
     have hπ3 : Nat.Coprime 3 (Nat.card π'.ker) := by
       rw [hker', ker_comp_spinToStatedProj_eq_bot hn hirr e]
       simp

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1565H
 public import CFSG.Quasithin.Background.F918P5
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -77,7 +79,7 @@ theorem invSub_subM_commutator (hF : HypF918 T V L V₁ Vp H K) :
   rw [hsup]
   intro x w hw
   have hHC : H ≤ Subgroup.normalizer ((⁅conjClosure Vp H, conjClosure K T⁆ : Subgroup G) : Set G) :=
-    F9.le_normalizer_commutator_of_le hHU hF.K₀_normal
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hHU hF.K₀_normal
   have hHJ : H ≤ Subgroup.normalizer
       ((⁅conjClosure Vp H, conjClosure K T⁆ ⊔ V₁ : Subgroup G) : Set G) :=
     (le_inf hHC hF.H_le_normalizer_V₁).trans (Subgroup.inf_normalizer_le_normalizer_sup _ _)

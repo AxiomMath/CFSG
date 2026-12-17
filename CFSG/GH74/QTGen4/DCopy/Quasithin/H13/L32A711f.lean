@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.L32A711f
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A711e
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -48,7 +53,7 @@ theorem false_of_le_F4 (h : pCoreOf 2 H ≤ conjClosure V H) : False := by
   group
 
 theorem card_T_eq_F4 : (pCoreOf 2 H).relIndex T * Nat.card (pCoreOf 2 H) = Nat.card T :=
-  relIndex_card_mul (pCoreOf_le_of_le C.S.hyp C.TH_F4)
+  relIndex_mul_card_of_le (pCoreOf_le_of_le C.S.hyp C.TH_F4)
 
 theorem z_central_F4 {g : G} (hg : g ∈ H) : g * z = z * g := by
   have := C.V_comm_F4
@@ -72,7 +77,7 @@ theorem false_A3_F4 (hidx : ¬ T.relIndex H ∣ 9)
   have hE : Nat.card ↥(H ⊔ d1 T L H₂ V₂ ⊔ (L ⊔ T)) = 20160 := by
     have h1 := Nat.card_congr e.toEquiv
     have h2 := Nat.card_congr (L14413.slEquivGLn 4).toEquiv
-    rw [A5.card_GL4] at h2
+    rw [card_GL_four_two] at h2
     change Nat.card ↥(H ⊔ d1 T L H₂ V₂ ⊔ (L ⊔ T)) = _ at h1
     rw [h1, h2]
   have hTE : T ≤ H ⊔ d1 T L H₂ V₂ ⊔ (L ⊔ T) := C.TH_F4.trans (le_sup_left.trans le_sup_left)
@@ -124,7 +129,7 @@ theorem false_C3_F4 (hidx : ¬ T.relIndex H ∣ 9)
     exact Subgroup.card_le_of_le hVO
 
   have h5H : 5 ∣ Nat.card H := by
-    have := relIndex_card_mul (pCoreOf_le 2 H)
+    have := relIndex_mul_card_of_le (pCoreOf_le 2 H)
     rw [← this]
     exact Dvd.dvd.mul_right h5 _
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥H) 5 h5H
@@ -167,13 +172,13 @@ theorem false_C3_F4 (hidx : ¬ T.relIndex H ∣ 9)
       exact C.hz1 this
     omega
 
-  have hmod1 := card_modEq_card_inf_centralizer (p := 5) hx5 hxN
+  have hmod1 := CFSG.card_modEq_card_inf_centralizer (p := 5) hx5 hxN
   rw [← hPdef, hcardP] at hmod1
   have hO32 := eq_32_of_modEq (card_pCoreOf_pow H) hO8 hO64 hmod1
 
   have hxU : (x : G) ∈ Subgroup.normalizer (conjClosure V H : Set G) :=
     le_normalizer_conjClosure V H x.2
-  have hmod2 := card_modEq_card_inf_centralizer (p := 5) hx5 hxU
+  have hmod2 := CFSG.card_modEq_card_inf_centralizer (p := 5) hx5 hxU
   have hUC : Nat.card ↥(conjClosure V H ⊓ Subgroup.centralizer ({(x : G)} : Set G)) = 2 := by
     have hle : conjClosure V H ⊓ Subgroup.centralizer ({(x : G)} : Set G) ≤ P :=
       inf_le_inf_right _ C.UH_le_O2H_F4
@@ -230,7 +235,7 @@ theorem exists_ctx711_F4 {K : Type*} [Group K] [CFSG.GH74.QTGen4.Finite4 K] {P�
       T.relIndex H = P₀.index ∧ (pCoreOf 2 H).relIndex T = Nat.card P₀ := by
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
   have hL1H : l1 T L V ≤ H := le_sup_left.trans S.hz.1.1
-  have hsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   obtain ⟨A₁, A₂, hT₁, hT₂, h₁X, h₂X, h₁₂, h₂₁, -, -, i₁, i₂, n₁, n₂, hidx, hO, hcls⟩ :=
     hM.transport hiso hsyl
   have hMod := stmtL32NModule_of_inputs_F4 h1332 h1334
@@ -310,7 +315,7 @@ theorem lemma14_7_11_of_F4 (hThm : Thm14_5_3_F4) (h4 : Lemma14_7_4_two_three_F4)
     rw [index_QA6] at hidx
     rw [card_QA6_A6] at hO
     refine C.false_C3_F4 (by rw [hidx]; norm_num) (Or.inl hiso) hO.ge ?_
-    rw [U3.relIndex_pCoreOf_of_quot hiso, card_A6]
+    rw [U3.relIndex_pCoreOf_of_quot hiso, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
   · have := finite4_of_quasithinO2QuotientIso_F4 hiso
     obtain ⟨V₂, H₂, z, a, l, p, C, hidx, hO⟩ :=

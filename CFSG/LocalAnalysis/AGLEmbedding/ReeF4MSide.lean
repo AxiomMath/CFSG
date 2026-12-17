@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ReeF4MSideOdd
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -23,11 +24,11 @@ theorem stmtReeF4MSide_of (h84 : Asc81bEightFour) (hD2 : D1NoXBlock)
   have hXM : X ≤ M := h.surv.le_R.trans h.surv.ph3.le_M
   have hXp : IsPGroup 5 X := fun x => ⟨1, Subtype.ext (by simpa using h.elem.2 x x.2)⟩
   have hXbp : IsPGroup 5 (barM M X) := fun x =>
-    ⟨1, Subtype.ext (by simpa using (isElemAbelian_barM (M := M) h.elem).2 x x.2)⟩
+    ⟨1, Subtype.ext (by simpa using (isElemAbelian_barM_of_isElemAbelian (M := M) h.elem).2 x x.2)⟩
   have hle : barM M X ≤ CFSG.pCore 5 (↥M ⧸ CFSG.pCore 2 ↥M) := by
     refine le_pCore_of_le_centralizer_components hXbp (hC h hind hO) fun l hl => ?_
     by_cases hl2 : l = 2
-    · rw [hl2, pCore_quotient_pCore_eq_bot']
+    · rw [hl2, SteinbergBS.pCore_quotient_pCore_eq_bot]
       exact Subgroup.le_centralizer_iff.mp bot_le
     by_cases hl5 : l = 5
     · rw [hl5, hO]

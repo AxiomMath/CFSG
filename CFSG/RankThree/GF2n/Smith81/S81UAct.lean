@@ -91,23 +91,10 @@ theorem ActsOnQtAsU.mem_Q (H : StrothHyp M Q Z) {ψ : M₀.E ≃ₗ[K] V} {m : G
     simp only [commutatorElement_def]
   rw [e]
   refine (M₀.π_ker _ (Q.mul_mem hmy (Q.inv_mem hy))).mp ?_
-  rw [M₀.π_mul _ hmy _ (Q.inv_mem hy), quadModel_pi_inv M₀ hy, hπ]
+  rw [M₀.π_mul _ hmy _ (Q.inv_mem hy), Tim79.QuadModel.pi_inv M₀ hy, hπ]
   abel
 
 section Uniform
-
-omit [Finite G] in
-private theorem q_le_lgen (M Q B : Subgroup G) : Q ≤ Lgen M (LB M Q B) := by
-  calc Q ≤ LB M Q B := le_sup_left
-    _ = conjSubgroup 1 (LB M Q B) := (conjSubgroup_one _).symm
-    _ ≤ Lgen M (LB M Q B) :=
-        le_iSup₂ (f := fun m (_ : m ∈ M) => conjSubgroup m (LB M Q B)) 1 M.one_mem
-
-omit [Finite G] in
-private theorem lgen_le_M (hc : Ctx M Q Z B) : Lgen M (LB M Q B) ≤ M := by
-  refine iSup₂_le fun m hm => ?_
-  calc conjSubgroup m (LB M Q B) ≤ conjSubgroup m M := Subgroup.map_mono hc.LB_le_M
-    _ = M := hc.conj_M_eq hm
 
 variable {ψ : M₀.E ≃ₗ[K] V} {φ : Lgen M (LB M Q B) →* (V ≃ₗ[K] V)}
   {Γ : Subgroup (V ≃ₗ[K] V)} {p₀ : V} {U₀ : Subgroup (V ≃ₗ[K] V)}
@@ -124,7 +111,7 @@ theorem ActsOnQtAsU.mem_Lgen (hc : Ctx M Q Z B)
   have hH := hc.hyp
   rw [← d.range] at hT
   obtain ⟨s, hs⟩ := hT
-  have hsM : (s : G) ∈ M := lgen_le_M hc s.2
+  have hsM : (s : G) ∈ M := Ctx.Lgen_le_M hc s.2
   have h1 : ActsOnQtAsU ψ ((s⁻¹ : Lgen M (LB M Q B)) : G) (φ s⁻¹) := actsOnQtAsU_phi d s⁻¹
   rw [map_inv, Subgroup.coe_inv] at h1
   have h2 := ActsOnQtAsU.mul hH hm h1 h
@@ -145,7 +132,7 @@ theorem ActsOnQtAsU.normalizesGamma (hc : Ctx M Q Z B)
   let s' : Lgen M (LB M Q B) :=
     ⟨m * (s : G) * m⁻¹,
       (Subgroup.mem_normalizer_iff.mp (Lgen_normalizes M (LB M Q B) hm) (s : G)).mp s.2⟩
-  have hsM : (s : G) ∈ M := lgen_le_M hc s.2
+  have hsM : (s : G) ∈ M := Ctx.Lgen_le_M hc s.2
   have h1 : ActsOnQtAsU ψ (m * (s : G)) (T * φ s) :=
     ActsOnQtAsU.mul hH hsM h (actsOnQtAsU_phi d s)
   have h2 : ActsOnQtAsU ψ ((s' : G) * m) (φ s' * T) :=

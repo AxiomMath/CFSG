@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L34Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,29 +12,9 @@ open CFSG.Open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem l34abel_mem_zpowers_three {H : Type*} [Group H] {y c : H} (hy : y ^ 3 = 1)
-    (hc : c ∈ zpowers y) : c = 1 ∨ c = y ∨ c = y⁻¹ := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hc
-  have hy' : y ^ (3 : ℤ) = 1 := by exact_mod_cast hy
-  have hk : y ^ k = y ^ (k % 3) := by
-    obtain ⟨q, hq⟩ : ∃ q : ℤ, k = 3 * q + k % 3 := ⟨k / 3, by omega⟩
-    conv_lhs => rw [hq]
-    rw [zpow_add, zpow_mul, hy', one_zpow, one_mul]
-  rw [hk]
-  have h0 := Int.emod_nonneg k (by norm_num : (3 : ℤ) ≠ 0)
-  have h3 := Int.emod_lt_of_pos k (by norm_num : (0 : ℤ) < 3)
-  obtain h | h | h : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  · left
-    rw [h, zpow_zero]
-  · right; left
-    rw [h, zpow_one]
-  · right; right
-    rw [h, eq_inv_iff_mul_eq_one, ← hy']
-    group
-
 theorem l34abel_conj_eq {H : Type*} [Group H] {g y : H} {n : ℕ} (hg : g ^ 3 ^ n = 1)
     (hy : y ^ 3 = 1) (h : g * y * g⁻¹ ∈ zpowers y) : g * y * g⁻¹ = y := by
-  rcases l34abel_mem_zpowers_three hy h with h1 | h1 | h1
+  rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers hy h with h1 | h1 | h1
   · have hy1 : y = 1 := by
       have e : y = g⁻¹ * (g * y * g⁻¹) * g := by group
       rw [e, h1]

@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec19.Item194Proof
 import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockBasic
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -31,7 +34,7 @@ theorem ker_barMHom {X K : Subgroup G} (hKX : K ≤ X)
     (barMHom hKX).ker = CFSG.pCore 2 ↥K := by
   ext k
   rw [MonoidHom.mem_ker, barMHom, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-    QuotientGroup.eq_one_iff, Item194Proof.mem_pCore_iff, Item194Proof.mem_pCore_iff, ← h,
+    QuotientGroup.eq_one_iff, Quasithin.szN4_mem_pCore_iff, Quasithin.szN4_mem_pCore_iff, ← h,
     Subgroup.coe_inclusion]
   exact ⟨fun hk => ⟨k.2, hk⟩, fun hk => hk.2⟩
 
@@ -193,15 +196,6 @@ theorem shearHom_injective (m : ℕ) : Function.Injective (shearHom m) := by
   have : Multiplicative.toAdd v = 0 := funext hv'
   exact this
 
-theorem sign_eq_one_of_pow_three' {α : Type*} [DecidableEq α] [Fintype α] {σ : Equiv.Perm α}
-    (hσ : σ ^ 3 = 1) : Equiv.Perm.sign σ = 1 := by
-  have h := congrArg Equiv.Perm.sign hσ
-  rw [map_pow, map_one] at h
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h1 | h1
-  · exact h1
-  · rw [h1] at h
-    exact absurd h (by decide)
-
 theorem four_le_pRank_alternatingGroup {N : ℕ} (hN : 12 ≤ N) :
     4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥(alternatingGroup (Fin N))) := by
   set m := N - 12 with hm
@@ -226,7 +220,7 @@ theorem four_le_pRank_alternatingGroup {N : ℕ} (hN : 12 ≤ N) :
         ZMod.card, Fintype.card_fin]
     · rintro _ ⟨v, rfl⟩
       rw [Equiv.Perm.mem_alternatingGroup]
-      exact sign_eq_one_of_pow_three' (by rw [← map_pow, hpow, map_one])
+      exact sign_eq_one_of_pow_three_k (by rw [← map_pow, hpow, map_one])
   rwa [CFSG.SectionRank.pRank_eq_pRank_top_subgroup] at hle
 
 end Alternating
@@ -234,13 +228,6 @@ end Alternating
 section Setting
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem twoCore_le_of_asc81bHyp {X S : Subgroup G} (h : Asc81bHyp X S) :
-    CFSG.Open.pCoreOf 2 X ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact AGLEmbedding.le_of_two_radical h.twoRadical.1 h.twoRadical.2.2
-    (CFSG.LieType.BorelTits.pCoreOf_le 2 X) (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X)
-    (inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X))
 
 theorem isPGroup_of_asc81bHyp {X S : Subgroup G} (h : Asc81bHyp X S) : IsPGroup 2 S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -260,7 +247,7 @@ theorem barM_inf_ne {X S K : Subgroup G} (h : Asc81bHyp X S) (hK : IsWeakSBlock 
   simp only [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hy
   have h1 : y⁻¹ * ⟨k, hkX⟩ ∈ CFSG.pCore 2 ↥X := QuotientGroup.eq.mp hyk
   have h2 : ((y⁻¹ * ⟨k, hkX⟩ : ↥X) : G) ∈ S :=
-    twoCore_le_of_asc81bHyp h ((Item194Proof.mem_pCore_iff _).mp h1)
+    AGLEmbedding.BlockCyc.twoCore_le_of_hyp h ((Quasithin.szN4_mem_pCore_iff _).mp h1)
   have e : k = (y : G) * ((y⁻¹ * ⟨k, hkX⟩ : ↥X) : G) := by simp
   rw [e]
   exact Subgroup.mul_mem _ hy.1 (Subgroup.le_normalizer h2)
@@ -288,7 +275,7 @@ theorem isSylowTwoOf_inf_of_card {X K S : Subgroup G} (hK : IsTwoPrimeComponent 
     rw [QuotientGroup.ker_mk'] at hk
     have hk' : (k : G) ∈ K ⊓ CFSG.Open.pCoreOf 2 X := by
       rw [hinf]
-      exact (Item194Proof.mem_pCore_iff k).mp hk
+      exact (Quasithin.szN4_mem_pCore_iff k).mp hk
     rw [hH, Subgroup.mem_subgroupOf]
     exact ⟨hOS hk'.2, k.2⟩
   have h1 : (starIm K (S ⊓ K)).index = H.index :=
@@ -354,7 +341,7 @@ theorem concl_of_nineThreeSixNat {X S K : Subgroup G} (hK : IsWeakSBlock X S K)
     set Jb := barM X (Subgroup.normalizer (S : Set G) ⊓ K) with hJb
     have hc : ∀ a b : ↥(barM X (S ⊓ K)), a * b = b * a := fun a b => hSab.1.is_comm.comm a b
     have hpw : ∀ a : ↥(barM X (S ⊓ K)), a ^ 2 = 1 := fun a => Subtype.ext (hSab.2 a a.2)
-    obtain ⟨f⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hc hpw (n := 4)
+    obtain ⟨f⟩ := nonempty_mulEquiv_of_elementary hc hpw (n := 4)
       (by rw [hScard])
     refine ⟨CFSG.pCore 2 ↥Jb, inferInstance, ⟨?_⟩, ⟨ψ⟩⟩
     have hO : (CFSG.pCore 2 ↥Jb).map Jb.subtype = barM X (S ⊓ K) := by
@@ -399,9 +386,9 @@ theorem concl_of_nineThreeTwo (h85 : Asc81bEightFive) (hC : KS194ClassicalCensus
   have hmap : (starIm K (Subgroup.normalizer (S : Set G))).map e.toMonoidHom = J := by
     rw [he]
     exact map_starIm_barMEquiv hK.le hinf _
-  have hq : CFSG.IsQuasisimple ↥Kb := Item194Proof.isQuasisimple_of_open hK.component.2.2
+  have hq : CFSG.IsQuasisimple ↥Kb := Quasithin.C126.c126_isQuasisimple_of_open hK.component.2.2
   have hO2 : CFSG.pCore 2 ↥Kb = ⊥ := by
-    rw [← CFSG.pCore_map_iso 2 e, CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot',
+    rw [← CFSG.pCore_map_iso 2 e, Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot,
       Subgroup.map_bot]
   have hrank : ∀ p : ℕ, p.Prime → 3 < p → CFSG.Open.pRank p (⊤ : Subgroup ↥Kb) ≤ 2 := by
     intro p hp' hp3'
@@ -431,7 +418,7 @@ theorem concl_of_nineThreeTwo (h85 : Asc81bEightFive) (hC : KS194ClassicalCensus
       rw [hT'c]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hT.1).toEquiv
     have hsyl := isSylowTwoOf_inf_of_card hK.toIsTwoPrimeComponent
-      (twoCore_le_of_asc81bHyp hhyp) (isPGroup_of_asc81bHyp hhyp) hT (by rw [← h1, heq, h2])
+      (AGLEmbedding.BlockCyc.twoCore_le_of_hyp hhyp) (isPGroup_of_asc81bHyp hhyp) hT (by rw [← h1, heq, h2])
     exact hL K (Item194Proof.isScriptLBlock_of_inClassXBlock hK.le hK.subnormal
       (h85 G X S K hX hhyp hK.toIsTwoPrimeComponent hsyl))
   obtain ⟨hlist, hA10⟩ := hC ↥Kb hq hO2 hcl hrank hrank3 J T' hJne hNJ hcard

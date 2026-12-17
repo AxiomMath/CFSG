@@ -30,14 +30,6 @@ section Core
 
 variable {Ω : Type} [Group Ω] {S : Subgroup Ω}
 
-private theorem tr_coreOf_eq_bot (hcore : GLAPPrimeCore 3 ↥S = ⊥) : GLAPPrimeCoreOf 3 S = ⊥ := by
-  show (GLAPPrimeCore 3 ↥S).map S.subtype = ⊥
-  rw [hcore, Subgroup.map_bot]
-
-private theorem tr_pQuotHom_injective (hcore : GLAPPrimeCore 3 ↥S = ⊥) :
-    Function.Injective (pQuotHom 3 S) :=
-  (MonoidHom.ker_eq_bot_iff _).1 (by rw [ker_pQuotHom, hcore])
-
 private theorem tr_mem_ker {P : Type} [Group P] (Φ : PSimple 3 S ≃* P) {x : ↥S}
     (hx : x ∈ (Φ.toMonoidHom.comp (chevQuotHom 3 S)).ker) :
     pQuotHom 3 S x ∈ Subgroup.center (PQuot 3 S) := by
@@ -55,14 +47,14 @@ private theorem tr_ker_le_center (hcore : GLAPPrimeCore 3 ↥S = ⊥) {P : Type}
   have h2 := tr_mem_ker Φ hx
   rw [Subgroup.mem_center_iff] at h2 ⊢
   intro y
-  apply tr_pQuotHom_injective hcore
+  apply S265A.pQuotHom_injective hcore
   rw [map_mul, map_mul]
   exact h2 (pQuotHom 3 S y)
 
 private theorem tr_ker_isPGroup [Finite Ω] (hcore : GLAPPrimeCore 3 ↥S = ⊥) {P : Type} [Group P]
     (Φ : PSimple 3 S ≃* P) : IsPGroup 3 (Φ.toMonoidHom.comp (chevQuotHom 3 S)).ker :=
-  IsPGroup.to_le ((I2611.isPGroup_center_pQuot' Nat.prime_three S).comap_of_injective
-    (pQuotHom 3 S) (tr_pQuotHom_injective hcore)) (fun _ hx => tr_mem_ker Φ hx)
+  IsPGroup.to_le ((l227_isPGroup_center_pQuot Nat.prime_three S).comap_of_injective
+    (pQuotHom 3 S) (S265A.pQuotHom_injective hcore)) (fun _ hx => tr_mem_ker Φ hx)
 
 end Core
 
@@ -81,24 +73,6 @@ private theorem tr_eq_of_canonLabel {lab : GLALabel} {n : ℕ} (h : canonLabel l
   obtain ⟨t, k, m⟩ := lab
   cases t <;> simp only [canonLabel] at h <;> (try split_ifs at h) <;> simp_all
 
-private theorem tr_le_normalizer_of_commute {G : Type} [Group G] {H K : Subgroup G}
-    (h : ∀ k ∈ K, ∀ x ∈ H, x * k = k * x) : K ≤ Subgroup.normalizer (H : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h k hk x hx, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have h1 := h k hk _ hx
-    have h2 : x = k * x * k⁻¹ := by
-      have e : k * x * k⁻¹ * k = k * x := by group
-      rw [e] at h1
-      exact mul_left_cancel h1
-    rw [h2]
-    exact hx
-
 private theorem tr_le_fix {S P : Type} [Group S] [Group P] (π : S →* P)
     (hker : π.ker ≤ Subgroup.center S) (α : MulAut S) (β : MulAut P)
     (hαβ : ∀ k, π (α k) = β (π k)) {J : Subgroup S} (hJ : ⁅J, J⁆ = J)
@@ -108,31 +82,9 @@ private theorem tr_le_fix {S P : Type} [Group S] [Group P] (π : S →* P)
   exact CFSG.HardMathSupport.Solomon.Coordinator.comm_mem_fixSubgroup π hker α β hαβ
     (mem_fixSubgroup.2 (hJβ x hx)) (mem_fixSubgroup.2 (hJβ y hy))
 
-private theorem tr_isElemAbelian_range {Ω : Type} [Group Ω] {A : Subgroup Ω} {M : Type} [Group M]
-    (hA : IsElemAbelian 3 A) (f : ↥A →* M) : IsElemAbelian 3 f.range := by
-  refine ⟨⟨⟨fun x y => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨a, ha⟩ := x.2
-    obtain ⟨b, hb⟩ := y.2
-    apply Subtype.ext
-    show (x : M) * y = y * x
-    rw [← ha, ← hb, ← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext (isElemAbelian_commute hA a.2 b.2)
-  · obtain ⟨a, rfl⟩ := hx
-    rw [← map_pow]
-    have : a ^ 3 = 1 := Subtype.ext (hA.2 a a.2)
-    rw [this, map_one]
-
 section Transport
 
 variable {Ω : Type} [Group Ω] [Finite Ω] {S A : Subgroup Ω} {P : Type} [Group P]
-
-omit [Finite Ω] in
-private theorem tr_mem_normalizer (hSn : S.Normal) (g : Ω) :
-    g ∈ Subgroup.normalizer (S : Set Ω) := by
-  have := hSn
-  rw [Subgroup.normalizer_eq_top S]
-  exact Subgroup.mem_top g
 
 private theorem tr_card_range (hSn : S.Normal) (hcore : GLAPPrimeCore 3 ↥S = ⊥)
     (hSperf : commutator ↥S = ⊤) (hrank : 3 ^ GLATwoLocalRank 3 Ω ≤ Nat.card A)
@@ -147,7 +99,7 @@ private theorem tr_card_range (hSn : S.Normal) (hcore : GLAPPrimeCore 3 ↥S = �
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcent : ∀ a : ↥A, ψ a = 1 → ∀ s ∈ S, s * (a : Ω) = a * s := by
     intro a ha1 s hs
-    have hle := tr_le_fix π hker (S.normalizerMonoidHom ⟨(a : Ω), tr_mem_normalizer hSn a⟩) 1
+    have hle := tr_le_fix π hker (S.normalizerMonoidHom ⟨(a : Ω), CFSG.normalizer_of_normal hSn a⟩) 1
       (fun k => by
         rw [MulAut.one_apply, ← hψ a a.2 k _ rfl]
         show ψ a (π k) = π k
@@ -161,13 +113,13 @@ private theorem tr_card_range (hSn : S.Normal) (hcore : GLAPPrimeCore 3 ↥S = �
   have hCcent : ∀ c ∈ C, ∀ s ∈ S, s * c = c * s := by
     rintro _ ⟨a, ha, rfl⟩ s hs
     exact hcent a (MonoidHom.mem_ker.1 ha) s hs
-  have hCel : IsElemAbelian 3 C := isElemAbelian_mono hAel (Subgroup.map_subtype_le _)
+  have hCel : IsElemAbelian 3 C := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hAel (Subgroup.map_subtype_le _)
   obtain ⟨E, T₀, hES, hEel, hEcard, hT₀S, hT₀2, hT₀n, hEN⟩ := hE
   have hT₀ne : T₀ ≠ ⊥ := by
     rintro rfl
     exact hT₀n bot_le
   have hEC : IsElemAbelian 3 (E ⊔ C) :=
-    I2611.isElemAbelian_sup_of_commute hEel hCel (fun e he c hc => hCcent c hc e (hES he))
+    RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hEel hCel (fun e he c hc => hCcent c hc e (hES he))
   have hECN : E ⊔ C ≤ Subgroup.normalizer (T₀ : Set Ω) :=
     sup_le hEN (tr_le_normalizer_of_commute fun c hc x hx => hCcent c hc x (hT₀S hx))
   have hcardEC : Nat.card ↥(E ⊔ C) ≤ 3 ^ GLATwoLocalRank 3 Ω :=
@@ -179,7 +131,7 @@ private theorem tr_card_range (hSn : S.Normal) (hcore : GLAPPrimeCore 3 ↥S = �
     rintro x ⟨hxC, hxE⟩
     exact ⟨⟨x, hES hxE⟩, Subgroup.mem_center_iff.2 fun s => Subtype.ext (hCcent x hxC s s.2), rfl⟩
   have hzS : Nat.card (Subgroup.center ↥S) ≤ Nat.card (Subgroup.center (PQuot 3 S)) := by
-    rw [← Subgroup.card_map_of_injective (f := pQuotHom 3 S) (tr_pQuotHom_injective hcore)]
+    rw [← Subgroup.card_map_of_injective (f := pQuotHom 3 S) (S265A.pQuotHom_injective hcore)]
     exact Subgroup.card_le_of_le
       (Subgroup.map_center_le_center (f := pQuotHom 3 S) (pQuotHom_surjective 3 S))
   have hinf : Nat.card ↥(C ⊓ E) ≤ Nat.card (Subgroup.center (PQuot 3 S)) :=
@@ -281,7 +233,7 @@ private theorem tr_conclude {n : ℕ} [Finite P] (hSn : S.Normal) (hcore : GLAPP
   have hp3 : Nat.Prime 3 := Nat.prime_three
   have : Fact (Nat.Prime 3) := ⟨hp3⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hN := tr_mem_normalizer hSn
+  have hN := CFSG.normalizer_of_normal hSn
   have hψα : ∀ (g : Ω) (hg : g ∈ A) (k : ↥S),
       ψ ⟨g, hg⟩ (π k) = π (S.normalizerMonoidHom ⟨g, hN g⟩ k) :=
     fun g hg k => hψ g hg k _ rfl
@@ -321,7 +273,7 @@ private theorem tr_conclude {n : ℕ} [Finite P] (hSn : S.Normal) (hcore : GLAPP
   rw [fixSubgroup_normalizerMonoidHom (hN y)] at hJ₀
   have hJ : GLAPComponent 3 (S ⊓ Subgroup.centralizer ({y} : Set Ω)) (J₀.map S.subtype) := by
     have := (Y10F.glaPComponent_map_iff hp3 S.subtype_injective).2 hJ₀
-    rwa [Y10F.subgroupOf_map_subtype_of_le inf_le_left] at this
+    rwa [map_subgroupOf_subtype inf_le_left] at this
   have hJcat : catalogIs (PSimple 3 (J₀.map S.subtype)) (S10.isUrn n) := by
     obtain ⟨e₁⟩ := nonempty_pSimple_equiv_map hp3 S.subtype hJ₀ hJ
     obtain ⟨e₂⟩ := nonempty_pSimple_equiv_map hp3 π hJ₀ hJb

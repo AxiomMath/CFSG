@@ -1,8 +1,8 @@
 module
 
 public import CFSG.Sporadic.Co2Smith.GlCosetNorm
-public import CFSG.Sporadic.Co2Smith.CCensusCheck
 public import CFSG.Sporadic.Co2Smith.GlCosetOrbit
+public import Certificates.Certificate21100
 
 public section
 
@@ -118,7 +118,7 @@ theorem smithG1Input_of_U62
   intro G _ _ z hsimple hG φ hφ
   obtain ⟨ρ, hρ⟩ := h0 G z hsimple hG φ hφ
   obtain ⟨G₁, ψ, ha, hb⟩ := h G z hsimple hG φ hφ ρ hρ
-  let S : SmithMarkedData z := ⟨φ, ρ, G₁, ψ, φ_zC ccCensus_check hG φ, hρ, ha, hb⟩
+  let S : SmithMarkedData z := ⟨φ, ρ, G₁, ψ, φ_zC Certificates.certificate21100 hG φ, hρ, ha, hb⟩
   exact ⟨G₁, ψ, S.u, S.v, fun _ h3 => (S.compat_u h3).mem, S.u_not_mem_normalizer,
     fun _ h1 => (S.compat_v h1).mem, S.v_not_mem_normalizer, fun _ hx => S.smithX_mul_u hx,
     S.v_mem_closure, S.centralizer_le_closure⟩

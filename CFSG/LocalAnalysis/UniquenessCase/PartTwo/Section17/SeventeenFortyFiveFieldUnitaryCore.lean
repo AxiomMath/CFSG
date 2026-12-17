@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenForty
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSUOddProof
 import CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.UnitaryBlocks
 import CFSG.RankThree.PartOne.SLB4B.ModelU
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -231,7 +232,7 @@ theorem primeFormP_eq_top_of_subfield_le {p f f₀ n : ℕ}
             GL (Fin (4 + (m + 1))) K) :
           Matrix (Fin (4 + (m + 1))) (Fin (4 + (m + 1))) K)
           (Fin.castAdd (m + 1) 0) (Fin.natAdd 4 0) = 1
-        rw [coe_subfieldGL, Matrix.map_apply, coe_unitaryPermGL, permMatrix_apply',
+        rw [coe_subfieldGL, Matrix.map_apply, coe_unitaryPermGL, permMatrix_apply,
           ite_eq_left (permFive_apply m)]
         rfl
       rw [hsij]

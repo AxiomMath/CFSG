@@ -85,7 +85,7 @@ private theorem phi3_A2_frame (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     exact natCard_eqLocusField hℓ hf hK hσ
   obtain ⟨-, ⟨H, hH⟩, -, hqsΦ, -, -⟩ := sln_root_permuting_frobenius_fixed_split hℓ hf
     hkcard (le_refl 3) π Φ b (fun i j hij t => by rw [hΦt, hFr])
-  have hqsP := CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e.symm hqsΦ
+  have hqsP := LocalCores.isQuasisimple_of_mulEquiv e.symm hqsΦ
   have : Group.IsPerfect ↥(rootSpan Tag.E6 Ω (torusRootKernel x) ⊓ phi3FixedGroup Ω Fr) :=
     hqsP.1
   refine ⟨w, hQ₁, Subgroup.commutator_eq_self, H, fun Y => ?_⟩

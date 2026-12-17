@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.BlockLift
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -27,7 +28,7 @@ theorem pCoreOf_le_gnStab [Finite X] {T : Subgroup X} (hX : GNSetting X T)
     pCoreOf 2 (⊤ : Subgroup X) ≤ gnStab T N := by
   intro x hx
   rw [mem_gnStab]
-  refine ⟨CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow hx, ?_⟩
+  refine ⟨Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow hx, ?_⟩
   have h1 : QuotientGroup.mk' (gnC T) x = 1 :=
     (QuotientGroup.eq_one_iff x).mpr (CFSG.AGLEmbeddingD2.GN.pCoreOf_le_gnC hX hx)
   rw [h1]

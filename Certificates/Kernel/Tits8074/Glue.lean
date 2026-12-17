@@ -10,6 +10,7 @@ public import CFSG.Quasithin.Recognition.CertTitsPair
 public import CFSG.Certificates.SchreierChainOrder
 public import CFSG.Certificates.SchreierChainOrderStabilizers
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Core
 
 public section
 
@@ -119,7 +120,7 @@ theorem ws_facts : (∀ c ∈ aw, c < 24) ∧ (∀ u ∈ r2, ∀ c ∈ u, c < 24
     (∀ u ∈ r6, ∀ c ∈ u, c < 24) ∧ (∀ u ∈ hw, ∀ c ∈ u, c < 24) ∧ (∀ u ∈ tg, ∀ c ∈ u, c < 24) ∧
     (∀ u ∈ cw, ∀ c ∈ u, c < 24) ∧ zc < 24 ∧ sc < 24 := by
   have h := ws
-  simp only [band_true] at h
+  simp only [CFSG.band_true] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ := h
   exact ⟨lw_spec h1, lws_spec h2, lws_spec h3, lws_spec h4, lws_spec h5, lws_spec h6,
     lws_spec h7, lws_spec h8, lws_spec h9, Nat.le_of_ble_eq_true h10, Nat.le_of_ble_eq_true h11⟩

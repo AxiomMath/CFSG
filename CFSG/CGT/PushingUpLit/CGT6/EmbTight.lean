@@ -5,6 +5,8 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbThompson
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.FourFive
 public import CFSG.CGT.PushingUpLit.CGT6.Nine7Std
 public import CFSG.CGT.PushingUpLit.CGT6.Nine7Main
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -20,8 +22,8 @@ section Quasisimple
 
 theorem isQuasisimple_sl2_gf {k : ℕ} (hk : 2 ≤ k) : CFSG.Open.IsQuasisimple (SLq k) := by
   have hS : IsSimpleGroup (SLq k) := isSimpleGroup_sl2_gf hk
-  have hc : Subgroup.center (SLq k) = ⊥ := center_sl2_eq_bot (Fq k)
-  refine ⟨(isPerfect_sl2 hk).commutator_eq_top, ?_⟩
+  have hc : Subgroup.center (SLq k) = ⊥ := center_specialLinear_two_eq_bot (Fq k)
+  refine ⟨(BHS6.isPerfect_sl2_galoisField hk).commutator_eq_top, ?_⟩
   exact ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).isSimpleGroup
 
 variable {V : Type} [CommGroup V] [Finite V]
@@ -58,14 +60,14 @@ theorem isQuasisimple_of_classX4 (hV : ∀ v : V, v ^ 2 = 1) {Y : Subgroup (MulA
   rcases hY with hX | ⟨n, hn, hΩ⟩
   · exact isQuasisimple_of_inClassX hV hperf hX
   · obtain ⟨-, θ, -⟩ := hΩ
-    exact Components.quasisimple_of_equiv θ (isQuasisimple_sl2_gf (by omega))
+    exact Open.IsQuasisimple.of_mulEquiv θ (isQuasisimple_sl2_gf (by omega))
 
 theorem qs_subgroupOf (hV : ∀ v : V, v ^ 2 = 1) {G Y : Subgroup (MulAut V)} (hYG : Y ≤ G)
     (hperf : ⁅Y, Y⁆ = Y)
     (hY : InClassX ↥(yuHol Y) ∨
       ∃ n : ℕ, 2 ≤ n ∧ IsNatSectionBy (omegaMinusAct n) Y (commV Y) ⊥) :
     Nine7.QS (Y.subgroupOf G) :=
-  Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hYG)
+  Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hYG)
     (isQuasisimple_of_classX4 hV hperf hY)
 
 end Quasisimple
@@ -91,13 +93,13 @@ theorem star_subgroupOf {G Y : Subgroup (MulAut V)} (hYG : Y ≤ G)
     refine ⟨a.2, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
     have h1 : (⟨y, hYG hy⟩ : ↥G) ∈ Subgroup.centralizer ({a} : Set ↥G) :=
       hAa (Subgroup.mem_subgroupOf.mpr hy)
-    have h2 := congrArg Subtype.val (Nine7.mem_centralizer_single.mp h1)
+    have h2 := congrArg Subtype.val (sixK_mem_cent_iff.mp h1)
     exact h2.symm
   have hsub := hcent (a : MulAut V) hmem ha1 ha2
   have hC : (G ⊓ Subgroup.centralizer ({(a : MulAut V)} : Set (MulAut V))).subgroupOf G =
       Subgroup.centralizer ({a} : Set ↥G) := by
     ext x
-    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Nine7.mem_centralizer_single]
+    simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, sixK_mem_cent_iff]
     constructor
     · rintro ⟨-, h⟩
       exact Subtype.ext h
@@ -132,15 +134,6 @@ theorem even_card_centralizer_subgroupOf [Finite V] {G T Y : Subgroup (MulAut V)
       Set ↥G))) = 2 := by
     rw [← ht, ← Subgroup.orderOf_coe, ← Subgroup.orderOf_coe, ← Subgroup.orderOf_coe]
   exact even_iff_two_dvd.mpr (hord ▸ orderOf_dvd_natCard _)
-
-theorem lift4_self [Finite V] {G Y : Subgroup (MulAut V)} (hYG : Y ≤ G)
-    (hsub : (Y.subgroupOf G).IsSubnormal) (hcls : ClassX4 Y) : Lift4 G Y Y := by
-  unfold Lift4
-  refine ⟨le_rfl, hYG, hsub, ?_⟩
-  rcases hcls with hX | ⟨n, hn, hΩ⟩ | ⟨n, hn, hΩ⟩
-  · exact Or.inl ⟨hX, Or.inl rfl⟩
-  · exact Or.inr ⟨n, hn, Or.inr hΩ, Or.inl rfl⟩
-  · exact Or.inr ⟨n, hn, Or.inl hΩ, Or.inl rfl⟩
 
 end Transfer
 
@@ -190,7 +183,7 @@ theorem twin_of_outcome_two (hM4 : SchurMultL2Two) (hV : ∀ v : V, v ^ 2 = 1)
         intro s
         obtain ⟨u, rfl⟩ := θ.surjective s
         rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hw u]
-      rw [center_sl2_eq_bot (Fq (2 * n)), Subgroup.mem_bot] at hθ
+      rw [center_specialLinear_two_eq_bot (Fq (2 * n)), Subgroup.mem_bot] at hθ
       exact θ.injective (hθ.trans (map_one θ).symm)
   have hAY : (Y.subgroupOf G).map G.subtype = Y := Subgroup.map_subgroupOf_eq_of_le hYG
   have hconj : (CFSG.conjugate (Y.subgroupOf G) x).map G.subtype =

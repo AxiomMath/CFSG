@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.LocalBQuotient
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.LocalStatement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,14 +13,6 @@ namespace CFSG.ProperTwoGeneratedCore.TheoremC
 open CFSG.Open CFSG.ProperTwoGeneratedCore.Assembly CFSG.ShultStronglyClosedTI
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem eq_one_of_pow_two_pow_eq_one_of_odd {B : Subgroup X} (hB : Odd (Nat.card B)) {b : X}
-    (hb : b ∈ B) {n : ℕ} (hbn : b ^ 2 ^ n = 1) : b = 1 := by
-  have hcop : Nat.Coprime (2 ^ n) (Nat.card B) :=
-    Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr hB)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one hbn)
-    (Subgroup.orderOf_dvd_natCard B hb))
 
 omit [Finite X] in
 theorem exists_pow_two_pow_eq_one_of_mul_self_mem {W : Subgroup X} (hW : IsPGroup 2 W) {g : X}
@@ -38,7 +33,7 @@ theorem mem_of_mem_sup_of_pow_two_pow_eq_one {A B : Subgroup X} (hAn : A.Normal)
     obtain ⟨k, hk⟩ := hA ⟨y, hyA⟩
     have h := congrArg Subtype.val hk
     simp only [SubgroupClass.coe_pow, OneMemClass.coe_one] at h
-    exact eq_one_of_pow_two_pow_eq_one_of_odd hB hyB h
+    exact eq_one_of_mem_odd_of_pow hB hyB h
   obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hg
   have hab : Commute a b := Subgroup.commute_of_normal_of_disjoint A B hAn hBn hdis a b ha hb
   rw [hab.mul_pow] at hgn
@@ -46,7 +41,7 @@ theorem mem_of_mem_sup_of_pow_two_pow_eq_one {A B : Subgroup X} (hAn : A.Normal)
     rw [eq_inv_of_mul_eq_one_right hgn]
     exact A.inv_mem (A.pow_mem ha _)
   have hb1 : b ^ 2 ^ n = 1 := Subgroup.disjoint_def.mp hdis hbA (B.pow_mem hb _)
-  rw [eq_one_of_pow_two_pow_eq_one_of_odd hB hb hb1, mul_one]
+  rw [eq_one_of_mem_odd_of_pow hB hb hb1, mul_one]
   exact ha
 
 theorem disjoint_component_of_isPGroup {J W : Subgroup X} (hJ : CFSG.IsComponent J)
@@ -123,14 +118,14 @@ theorem quasiRankThree : QuasiRankThree := by
   set K := pPrimeCore 2 N
   have hKodd : Odd (Nat.card K) := Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2))
   obtain ⟨J, hJ, huJ⟩ := IH (N ⧸ K)
-    (card_quotient_subgroup_lt (normalizer_ne_top_of_not_le_twoCore hV hVO) K) _ _ _ hc'
+    (card_section_lt (normalizer_ne_top_of_not_le_twoCore hV hVO) K) _ _ _ hc'
   obtain ⟨hJs, hJn, hinv⟩ := hI (N ⧸ K) _ _ _ hc' J hJ huJ
   have hON : CFSG.Open.pCore 2 X ≤ N := hOV.trans Subgroup.le_normalizer
   have hOY : CFSG.Open.pCore 2 X ≤ Y := by
     obtain ⟨P, hPY, -, -, -⟩ := hc.sylow
     exact ((twoCore_isPGroup X).le_sylow_of_normal P).trans hPY
   have huO : u ∈ CFSG.Open.pCore 2 X := by
-    refine le_twoCore (Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hc.center)) ?_
+    refine Quasithin.Stellmacher.PU.L3YC.le_pCore_two' (Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hc.center)) ?_
       (Subgroup.mem_zpowers u)
     exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hc.order, pow_one])
   have hA : IsPGroup 2 ((CFSG.Open.pCore 2 X).subgroupOf N) :=
@@ -147,7 +142,7 @@ theorem quasiRankThree : QuasiRankThree := by
     refine sup_le ((Subgroup.closure_le _).mpr ?_) fun g hg => ?_
     · rintro g ⟨hgz, hgN⟩
       refine ⟨⟨g, hgN⟩, Subgroup.mem_comap.mpr ?_, rfl⟩
-      have hgord : orderOf (QuotientGroup.mk' K ⟨g, hgN⟩) = 2 := orderOf_mk_eq_two hKodd (by
+      have hgord : orderOf (QuotientGroup.mk' K ⟨g, hgN⟩) = 2 := ComponentClassification.UnbalancedLayer.orderOf_mk_eq_two hKodd (by
         rw [Subgroup.orderOf_mk]
         exact order_two_of_mem_pointClass hc.lever_order hgz)
       rcases hinv _ hgord with h | h

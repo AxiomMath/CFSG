@@ -108,7 +108,7 @@ theorem mem_centralizer_of_odd_of_hasDihedralSylowTwo (hD : HasDihedralSylowTwo 
   have hcR : m ∈ centralizer ((Q ⊔ zpowers t : Subgroup G) : Set G) := by
     by_cases hK : IsKleinFour (Q ⊔ zpowers t : Subgroup G)
     · refine mem_centralizer_of_odd_of_mem_normalizer hmR hodd
-        (Or.inr ⟨hK, t, mem_sup_right (mem_zpowers t), fun h => ?_, hmt'⟩)
+        (Or.inr ⟨hK, t, Subgroup.mem_sup_right (mem_zpowers t), fun h => ?_, hmt'⟩)
       rw [h, orderOf_one] at ht
       exact absurd ht (by norm_num)
     · exact mem_centralizer_of_odd_of_mem_normalizer hmR hodd

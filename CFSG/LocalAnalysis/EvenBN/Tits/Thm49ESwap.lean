@@ -1,14 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.Thm49ECtx
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.EvenBN.Tits.Thm49E
 
 open Subgroup CFSG.Sporadic.Schreier.Tits CFSG.LocalAnalysis.EvenBN.Tits.Model
-
-private theorem isLong_titsZ_aux : IsLong titsZ := ⟨1, one_mem _, by group⟩
 
 private theorem titsZ_ne_one_aux {zp y0 : Equiv.Perm (Fin 1755)} (hF6 : F6Facts zp y0) :
     titsZ ≠ 1 := by
@@ -22,10 +21,7 @@ private theorem zp_ne_one_aux {zp y0 : Equiv.Perm (Fin 1755)} (hF6 : F6Facts zp 
   intro h
   apply hF6.prod_not_long
   rw [h, mul_one]
-  exact isLong_titsZ_aux
-
-private theorem inA_mem_Am {a : Equiv.Perm (Fin 1755)} (ha : a ∈ titsA) : inA a ∈ Am :=
-  Subgroup.mem_prod.2 ⟨Subgroup.mem_top _, ha⟩
+  exact Model.isLong_titsZ
 
 private theorem inA_inj {a b : Equiv.Perm (Fin 1755)} (h : inA a = inA b) : a = b := by
   simpa [inA] using h
@@ -49,17 +45,10 @@ private theorem model_I4 (x a : Equiv.Perm (Fin 1755)) :
     inA x * (tauH * inA a) * (inA x)⁻¹ = tauH * inA (x * a * x⁻¹) := by
   simp [tauH, inA]
 
-private theorem conj_commute_aux {G : Type} [Group G] (g : G) {P Q : G} (h : Commute P Q) :
-    Commute (g⁻¹ * P * g) (g⁻¹ * Q * g) := by
-  show (g⁻¹ * P * g) * (g⁻¹ * Q * g) = (g⁻¹ * Q * g) * (g⁻¹ * P * g)
-  calc (g⁻¹ * P * g) * (g⁻¹ * Q * g) = g⁻¹ * (P * Q) * g := by group
-    _ = g⁻¹ * (Q * P) * g := by rw [h.eq]
-    _ = (g⁻¹ * Q * g) * (g⁻¹ * P * g) := by group
-
 private theorem conj_commute_t_aux {G : Type} [Group G] {g t R P : G} (hg : g * t * g⁻¹ = R)
     (h : Commute P R) : Commute (g⁻¹ * P * g) t := by
   have ht : g⁻¹ * R * g = t := by rw [← hg]; group
-  have := conj_commute_aux g h
+  have := commute_conj_inv_E8 g h
   rwa [ht] at this
 
 private theorem eq_of_conj_eq_aux {G : Type} [Group G] {g t R P : G} (hg : g * t * g⁻¹ = R)
@@ -91,7 +80,7 @@ theorem Ctx.exists_swap {G : Type} [Group G] (c : Ctx G) {zp y0 : Equiv.Perm (Fi
   have hPR : Commute c.t (c.t * z'₀) := (Commute.refl c.t).mul_right hz't.symm
   have hQR : Commute (c.t * z₀) (c.t * z'₀) := hPR.mul_left (hzt.mul_right hzz')
   have hQconj : ∃ k : G, k * c.t * k⁻¹ = c.t * z₀ := by
-    have := (c.I2 (tC * z₀)).2 (Or.inr ⟨titsZ, isLong_titsZ_aux, hΦQ⟩)
+    have := (c.I2 (tC * z₀)).2 (Or.inr ⟨titsZ, Model.isLong_titsZ, hΦQ⟩)
     simpa [htC] using this
   have hRconj : ∃ k : G, k * c.t * k⁻¹ = c.t * z'₀ := by
     have := (c.I2 (tC * z'₀)).2 (Or.inr ⟨zp, hF6.zp_long, hΦR⟩)
@@ -143,7 +132,7 @@ theorem Ctx.exists_swap {G : Type} [Group G] (c : Ctx G) {zp y0 : Equiv.Perm (Fi
     · exact h
   have hYW : Y' * W' = W' * Y' := by
     apply Subtype.ext
-    simpa [hY', hW'] using (conj_commute_aux g hPQ).eq
+    simpa [hY', hW'] using (commute_conj_inv_E8 g hPQ).eq
   have hab : a ≠ b := by
     rintro rfl
     have h1 : Y' = W' := c.inj (haΦ.trans hbΦ.symm)

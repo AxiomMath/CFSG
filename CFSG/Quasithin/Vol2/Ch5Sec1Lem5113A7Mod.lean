@@ -100,44 +100,6 @@ section Comm
 
 variable {G : Type} [Group G]
 
-theorem commutator_le_left_of_le_normalizer {A B : Subgroup G}
-    (hBA : B ≤ Subgroup.normalizer (A : Set G)) : ⁅A, B⁆ ≤ A := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  have h1 : b * a⁻¹ * b⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (hBA hb) _).mp (A.inv_mem ha)
-  have h2 : a * (b * a⁻¹ * b⁻¹) ∈ A := A.mul_mem ha h1
-  simpa [mul_assoc] using h2
-
-theorem conj_mem_commutator {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G))
-    {x : G} (hx : x ∈ ⁅A, B⁆) : g * x * g⁻¹ ∈ ⁅A, B⁆ := by
-  have hle : ⁅A, B⁆ ≤ ⁅A, B⁆.comap (MulAut.conj g).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [Subgroup.mem_comap]
-    have h1 : (MulAut.conj g).toMonoidHom ⁅a, b⁆ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, commutatorElement_def]
-      group
-    rw [h1]
-    exact Subgroup.commutator_mem_commutator ((Subgroup.mem_normalizer_iff.mp hA a).mp ha)
-      ((Subgroup.mem_normalizer_iff.mp hB b).mp hb)
-  have h2 := hle hx
-  rwa [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h2
-
-theorem le_normalizer_commutator {A B X : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨conj_mem_commutator (hA hg) (hB hg), fun hx => ?_⟩
-  have h1 := conj_mem_commutator (hA (X.inv_mem hg)) (hB (X.inv_mem hg)) hx
-  simpa [mul_assoc] using h1
-
-theorem isElemAbelian_of_le {p : ℕ} {A B : Subgroup G} (hAB : A ≤ B) (hB : IsElemAbelian p B) :
-    IsElemAbelian p A := CFSG.Open.IsElemAbelian.mono hB hAB
-
 @[expose] def conjAut {Y U : Subgroup G} (hYU : Y ≤ Subgroup.normalizer (U : Set G)) :
     ↥Y →* MulAut ↥U where
   toFun y :=
@@ -204,7 +166,7 @@ theorem rep_cases {Y U : Subgroup G} (e : O2Q Y ≃* alternatingGroup (Fin 7))
       apply Subtype.ext
       rw [coe_conjAut]
       have hyO : (y : G) ∈ pCoreOf 2 Y := by
-        rw [Vol2.Ch11.SecS.pCoreOf_two_eq_map]
+        rw [C2A3Orbits.pCoreOf_eq_map_pCore]
         exact ⟨y, hy, rfl⟩
       have h1 : (q : G) * y = y * q := Subgroup.mem_centralizer_iff.mp (hO hyO) q q.2
       rw [← h1, mul_inv_cancel_right]
@@ -334,7 +296,7 @@ theorem exists_four_addEquiv {Y U : Subgroup G} (e : O2Q Y ≃* alternatingGroup
   rcases rep_cases e hYU hU hO hirr hnt (by rw [hcard]; norm_num) with ⟨β, -⟩ | h
   · exfalso
     have h1 := Nat.card_congr β.toEquiv
-    rw [hcard, Explicit.card_coreMod (by norm_num)] at h1
+    rw [hcard, CGT.PushingUpLit.CGT6.nrec_card_coreMod (by norm_num)] at h1
     norm_num at h1
   · exact h
 

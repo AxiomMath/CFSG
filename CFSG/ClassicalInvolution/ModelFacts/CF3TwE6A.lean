@@ -4,6 +4,7 @@ public import CFSG.LieType.HighestRoot.ModelCenter
 public import CFSG.ClassicalInvolution.Asc77.AscR10E1
 public import CFSG.ClassicalInvolution.ModelFacts.CF3A
 public import CFSG.ClassicalInvolution.ModelFacts.CommutingFundamentalTwE6Cent
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -61,13 +62,13 @@ theorem twistedE6_rankOne_gen3_or_perfect (he : 1 ≤ e) (hq3 : p ^ e = 3)
     exact hr
   · left
     have h := CFSG.ClassicalInvolution.WeakCT.rankOne_twistedE6_two (frobQ p e) hθ
-    have hr := fundPerfect_range_le_commutator (CFSG.ClassicalInvolution.sl2_isPerfect h4K)
+    have hr := range_le_commutator (CFSG.ClassicalInvolution.sl2_isPerfect h4K)
       (CFSG.ClassicalInvolution.WeakCT.nodeHom2 (frobQ p e) hθ)
     rw [← h] at hr
     exact hr
   · left
     have h := CFSG.ClassicalInvolution.WeakCT.rankOne_twistedE6_three (frobQ p e) hθ
-    have hr := fundPerfect_range_le_commutator (CFSG.ClassicalInvolution.sl2_isPerfect h4K)
+    have hr := range_le_commutator (CFSG.ClassicalInvolution.sl2_isPerfect h4K)
       (CFSG.ClassicalInvolution.WeakCT.nodeHom3 (frobQ p e) hθ)
     rw [← h] at hr
     exact hr

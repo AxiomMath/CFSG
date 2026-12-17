@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma51
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,7 +18,7 @@ theorem cover_form_of_eq_sup {L E : Subgroup X} (hEL : E ≤ L) (h : L = pPrimeC
     ∀ c ∈ L, ∃ a ∈ E, ∃ o ∈ oddCoreOf L, c = a * o := by
   intro c hc
   have hc' : c ∈ pPrimeCoreOf 2 L ⊔ E := h.le hc
-  obtain ⟨o, ho, a, ha, hoa⟩ := (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing
+  obtain ⟨o, ho, a, ha, hoa⟩ := (mem_sup_of_normalizing
     (pPrimeCoreOf 2 L) E (fun x hx => le_normalizer_oddCoreOf L (hEL hx)) c).1 hc'
   refine ⟨a, ha, a⁻¹ * o * a, ?_, ?_⟩
   · have hn1 := Subgroup.mem_normalizer_iff.1 (le_normalizer_oddCoreOf L (hEL (inv_mem ha))) o
@@ -81,7 +82,7 @@ theorem normalizer_oTwoPrimeOf_inf {L : Subgroup X} {u s : X}
   have h1 := map_oTwoPrimeOf_le (L ⊓ centralizer ({u} : Set X)) φ.toMonoidHom
   have h2 := oTwoPrimeOf_map_le (L ⊓ centralizer ({u} : Set X)) φ.toMonoidHom φ.injective
   rw [hinf] at h1 h2
-  exact mem_normalizer_of_map_conj_eq (le_antisymm h1 h2)
+  exact Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (le_antisymm h1 h2)
 
 theorem mem_normalizer_of_covers_of_normalizes {u s : X} {Lu E : Subgroup X}
     (hus : s * u = u * s) (hLu : IsPCompIn 2 (centralizer ({u} : Set X)) Lu) (hEL : E ≤ Lu)
@@ -107,6 +108,6 @@ theorem mem_normalizer_of_covers_of_normalizes {u s : X} {Lu E : Subgroup X}
     · show s * (s⁻¹ * x * s) * s⁻¹ = x
       group
   have heq : Lu = Lu.map φ.toMonoidHom := eq_of_isPCompIn_of_le hLu ⟨hLuφle, hLuφ⟩ hEL hEφ hEq
-  exact mem_normalizer_of_map_conj_eq heq.symm
+  exact Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq heq.symm
 
 end CFSG.OddStandard.Solomon75

@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartOne.KC.SymplecticSubfieldExceptional
 public import CFSG.Timmesfeld.Transvection.ModelRankSp
 public import CFSG.ClassicalGroups.Symplectic.StandardForm
 public import CFSG.HardMathSupport.RichardWeiss.Proving.WCLocalBridge
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -34,7 +35,7 @@ theorem sp42CoverLiftStatement_holds :
     rfl
   have hcardG : Nat.card (StatedSp 2 (GaloisField 2 1)) = 720 := by
     rw [Nat.card_congr (spTwoTwoEquiv hF2).toEquiv,
-      CFSG.RankThree.PartOne.KCSpComm.card_sympFour]
+      Quasithin.H13.U43.card_sympFour]
   have hcardG' : Nat.card G' = 360 := by
     rw [Nat.card_congr (commutatorSpTwoEquiv hF2).toEquiv, nat_card_alternatingGroup,
       Nat.card_fin]
@@ -246,11 +247,11 @@ theorem sp42CoverLiftStatement_holds :
         simpa only [CFSG.Timmesfeld.Transvection.ModelRank.spTrans_mulVec, one_mul] using h
       exact add_left_cancel h'
     have hv1 : spForm v x = 1 := by
-      rcases CFSG.HardMathSupport.RichardWeiss.Proving.galoisField_two_one_eq_zero_or_one (spForm v x) with h | h
+      rcases gf2_eq_zero_or_one (spForm v x) with h | h
       · exact absurd h hx
       · exact h
     have hw01 : spForm w x = 0 ∨ spForm w x = 1 :=
-      CFSG.HardMathSupport.RichardWeiss.Proving.galoisField_two_one_eq_zero_or_one (spForm w x)
+      gf2_eq_zero_or_one (spForm w x)
     rw [hv1, one_smul] at hform
     rcases hw01 with hw0 | hw1
     · rw [hw0, zero_smul] at hform

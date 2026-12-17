@@ -382,7 +382,7 @@ theorem orthJ4 : OrthJ4 := by
   intro G _ _ A D hD _ hZ _ p ℓ hp
   cases D with
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨Z, -, h1, h2, h3, h4⟩ := orthJ4_of_model (quadPlus n K) (StatedQuadPlus n K)
       (coe_quadPlus n K) (nondegenerate_polarBilin_quadPlus n K)
       (exists_totallySingular_quadPlus (by omega) K)
@@ -391,7 +391,7 @@ theorem orthJ4 : OrthJ4 := by
     rw [hK] at h4
     exact h4
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨Z, -, h1, h2, h3, h4⟩ := orthJ4_of_model (quadMinus n K b c) (StatedQuadMinus n K b c)
       (coe_quadMinus n K b c) (nondegenerate_polarBilin_quadMinus_of_finite n K hbc)
       (exists_totallySingular_quadMinus hn K b c)

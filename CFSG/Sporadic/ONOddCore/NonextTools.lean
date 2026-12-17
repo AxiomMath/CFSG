@@ -1,9 +1,11 @@
 module
 
 public import CFSG.Sporadic.ONOddCore.NonextData
-public import CFSG.Sporadic.ONOddCore.NonextCheck
 public import CFSG.Sporadic.ONOddCore.LiftAut
 public import CFSG.Sporadic.Schreier.ONTwoCentralizer
+import Certificates.Kernel.Sporadic.OddCore.ON2119B
+import Certificates.Kernel.Sporadic.OddCore.ON2125
+public import CFSG.Sporadic.ONOddCore.NonextCheckInputs
 
 public noncomputable section
 
@@ -28,10 +30,6 @@ theorem prep_inv_pinvCand {x : Array ℕ} {X : Equiv.Perm (Fin N)} (hx : PRep N 
     (h : pisInv nPts x (pinvCand nPts x) = true) : PRep N (pinvCand nPts x) X⁻¹ :=
   prep_inv_of_pisInv hx h
 
-theorem getD_eq_getElem! {A : Array (Array ℕ)} {i : ℕ} (hi : i < A.size) (d : Array ℕ) :
-    A.getD i d = A[i]! := by
-  rw [Array.getD_eq_getD_getElem?, getElem!_pos A i hi, getElem?_pos A i hi, Option.getD_some]
-
 theorem prep_posArr_six {A B : Array (Array ℕ)} {GA GB : List (Equiv.Perm (Fin N))}
     (hA : A.size = 3) (hB : B.size = 3) (hGA : GA.length = 3) (hGB : GB.length = 3)
     (h1 : ∀ i < 3, PRep N A[i]! (GA.getD i 1)) (h2 : ∀ i < 3, PRep N B[i]! (GB.getD i 1))
@@ -41,7 +39,7 @@ theorem prep_posArr_six {A B : Array (Array ℕ)} {GA GB : List (Equiv.Perm (Fin
     rw [List.length_append, hGA, hGB]; exact (hw l hl).2⟩)
   rw [List.length_append, hGA, hGB] at hl2
   have hsz : (A ++ B).size = 6 := by rw [Array.size_append, hA, hB]
-  rw [getD_eq_getElem! (by rw [hsz]; omega)]
+  rw [CertificateChecks.KernelSporSch.LySvD.getD_of (by rw [hsz]; omega)]
   by_cases hl : l - 1 < 3
   · rw [getElem!_pos _ _ (by rw [hsz]; omega), Array.getElem_append_left (by rw [hA]; exact hl),
       ← getElem!_pos A _ (by rw [hA]; exact hl),
@@ -63,7 +61,7 @@ theorem nonext_facts :
       (∀ x ∈ nonextCert.excluded, exclOK (wordArrs Data.MWords) flatLifts nonextWords
         nonextCert.relationWord x = true) ∧
       ∀ y ∈ nonextCert.inner, innerOK (wordArrs Data.MWords) flatLifts y = true := by
-  have h := nonext_cert
+  have h := CertificateChecks.KernelSpor.ON2125.facts2125
   simp only [nonextOK, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, h3, h4, h5⟩
@@ -117,23 +115,19 @@ theorem evalPos_dcWord
   Subtype.ext (eq_of_peq (prep_posArr_h (aux_facts.2.2.2.2 i hi).2.1) (prep_dConj _)
     (aux_facts.2.2.2.2 i hi).2.2.2)
 
-theorem getElem!_map_arr {A : Array (Array ℕ)} {f : Array ℕ → Array ℕ} {i : ℕ}
-    (hi : i < A.size) : (A.map f)[i]! = f A[i]! := by
-  rw [getElem!_pos _ _ (by simpa using hi), Array.getElem_map, getElem!_pos A i hi]
-
 theorem prep_ambArrs
     {w : List ℕ} (hw : ∀ l ∈ w, 1 ≤ l ∧ l ≤ 6) :
     PRep N (posArr nPts (ambArrs (wordArrs Data.MWords)) w) (evalPos ambGens w) := by
   have hsplit : ambGens = [(mGen 0 : Equiv.Perm (Fin N)), mGen 1, mGen 2] ++
       [onc * mGen 0 * onc⁻¹, onc * mGen 1 * onc⁻¹, onc * mGen 2 * onc⁻¹] := rfl
   rw [hsplit, ambArrs]
-  refine prep_posArr_six hA_size (by rw [Array.size_map, hA_size]) rfl rfl (fun i hi => ?_)
+  refine prep_posArr_six CertificateChecks.KernelSpor.ON2119.mwords_size (by rw [Array.size_map, CertificateChecks.KernelSpor.ON2119.mwords_size]) rfl rfl (fun i hi => ?_)
     (fun i hi => ?_) hw
   · interval_cases i
     · exact prep_hA (i := 0) (by norm_num)
     · exact prep_hA (i := 1) (by norm_num)
     · exact prep_hA (i := 2) (by norm_num)
-  · rw [getElem!_map_arr (by rw [hA_size]; exact hi)]
+  · rw [CertificateChecks.KernelOm2.get_map (by rw [CertificateChecks.KernelSpor.ON2119.mwords_size]; exact hi)]
     interval_cases i
     · exact prep_cConj (prep_hA (i := 0) (by norm_num))
     · exact prep_cConj (prep_hA (i := 1) (by norm_num))
@@ -147,7 +141,7 @@ theorem flatLifts_mem
     {r : ℕ} (hr : r < 16) :
     ∃ k < 12, flatLifts.getD r default ∈ (recK k).lifts := by
   have hmem : flatLifts.getD r default ∈ flatLifts :=
-    getD_mem (by rw [flatLifts_length]; exact hr) _
+    AGLEmbedding.MaxD2.getD_mem_of_lt (by rw [flatLifts_length]; exact hr) _
   rw [flatLifts, List.mem_flatMap] at hmem
   obtain ⟨rec, hrec, he⟩ := hmem
   obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hrec
@@ -170,7 +164,7 @@ theorem prep_lift_word
     rw [List.length_map, liftImgs, List.length_map, hl]; exact (hw l hl').2⟩)
   rw [List.length_map, liftImgs, List.length_map, hl] at h2
   have hl3 : l - 1 < 3 := by omega
-  rw [getD_eq_getElem! (by simp [liftArrs, hl]; exact hl3), getD_map_subtype]
+  rw [CertificateChecks.KernelSporSch.LySvD.getD_of (by simp [liftArrs, hl]; exact hl3), getD_map_subtype]
   have e2 : (liftImgs e).getD (l - 1) 1 = liftImg e (l - 1) := by
     rw [liftImgs, List.getD_eq_getElem _ _ (by rw [List.length_map, hl]; exact hl3),
       List.getElem_map, liftImg, List.getD_eq_getElem _ _ (by rw [hl]; exact hl3)]

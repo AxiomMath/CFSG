@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrConnected
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrIsolatedFourEscape
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerRankOneTwoGroups
 public import CFSG.LocalAnalysis.LargeEvenClassification.IsolatedFourConsequences
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 

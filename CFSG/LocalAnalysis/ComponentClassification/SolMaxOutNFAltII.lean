@@ -23,7 +23,7 @@ theorem exists_alt_of_four_fix [Finite X] (hn : 11 ≤ n) {H : Subgroup X} (hMH 
     (hs2 : g⁻¹ * a * g * (g⁻¹ * a * g) = 1) {x : X} (hxM : x ∈ M)
     (hxo : x ∈ oddGen (centralizer ({g⁻¹ * a * g} : Set X))) (hx2 : x * x = 1)
     (hxf : FourForm (ρ ⟨g⁻¹ * a * g, hHN hs⟩) (ρ ⟨x, le_normalizer hxM⟩))
-    (hx'M : g * x * g⁻¹ ∉ M) (h10 : 10 ≤ (ρ ⟨g⁻¹ * a * g, hHN hs⟩).support.card) :
+    (hx'M : g * x * g⁻¹ ∉ M) (h10 : 10 ≤ (ρ ⟨g⁻¹ * a * g, hHN hs⟩).supportFinset.card) :
     ∃ (T : Subgroup X) (r : ℕ), 5 ≤ r ∧
       T ≤ centralizer ({a} : Set X) ⊓ (H ⊓ UnbalancedLayer.coreActionKernel M) ∧
       ∃ f : ↥T →* alternatingGroup (Fin r), Function.Surjective f := by
@@ -35,7 +35,7 @@ theorem exists_alt_of_four_fix [Finite X] (hn : 11 ≤ n) {H : Subgroup X} (hMH 
   have hσ2 : σ * σ = 1 := by
     rw [hσdef, ← map_mul, show (⟨s, hsN⟩ : ↥(normalizer (M : Set X))) * ⟨s, hsN⟩ = 1 from
       Subtype.ext hs2, map_one]
-  obtain ⟨i₀, hi₀, i₁, hi₁, h10', h1σ0, hδ⟩ : ∃ i ∈ σ.support, ∃ i' ∈ σ.support, i' ≠ i ∧
+  obtain ⟨i₀, hi₀, i₁, hi₁, h10', h1σ0, hδ⟩ : ∃ i ∈ σ.supportFinset, ∃ i' ∈ σ.supportFinset, i' ≠ i ∧
       i' ≠ σ i ∧ ρ ⟨x, le_normalizer hxM⟩ = swap i (σ i) * swap i' (σ i') := by
     rcases hxf with ⟨-, h⟩ | ⟨h6, -⟩
     · exact h
@@ -48,7 +48,7 @@ theorem exists_alt_of_four_fix [Finite X] (hn : 11 ≤ n) {H : Subgroup X} (hMH 
     intro z hz
     apply hNa
     apply Subgroup.centralizer_le_normalizer
-    rw [centralizer_zpowers_eq']
+    rw [centralizer_zpowers']
     exact hz
   obtain ⟨La, hLaM, hLaC, -, -, ⟨θLa, hθLa⟩, hLaN⟩ :=
     exists_layer_of_kernel hMH hMpc θ haH haK ha2 hCa

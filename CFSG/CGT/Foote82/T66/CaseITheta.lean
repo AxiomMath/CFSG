@@ -73,8 +73,8 @@ theorem Hyp.finrank_jL_le_two (h : Hyp G L z v H₁ m ψ) {a : alternatingGroup 
   refine finrank_commSpace_le_two hβ ψ.injective (pe_mem _) (h.L_le_H (h.jL_mem a)) ?_
   show (ψ ⟨jL ψ a, pe_mem _⟩).IsThreeCycle
   rw [psi_jL]
-  rw [← card_support_eq_three_iff, ← Equiv.Perm.sum_cycleType, cycleType_iota2,
-    Equiv.Perm.sum_cycleType, card_support_eq_three_iff]
+  rw [← card_supportFinset_eq_three_iff, ← Equiv.Perm.sum_cycleType, cycleType_iota2,
+    Equiv.Perm.sum_cycleType, card_supportFinset_eq_three_iff]
   exact ha
 
 theorem Hyp.four_le_finrank_jL (h : Hyp G L z v H₁ m ψ) {a : alternatingGroup (Fin (m + 6))}
@@ -85,8 +85,8 @@ theorem Hyp.four_le_finrank_jL (h : Hyp G L z v H₁ m ψ) {a : alternatingGroup
   have hσ3 : orderOf σ = 3 := by
     rw [hσ, orderOf_injective (iota2 (m + 6)) (iota2_injective _), h3]
   have hσn : ¬ σ.IsThreeCycle := by
-    rw [hσ, ← card_support_eq_three_iff, ← Equiv.Perm.sum_cycleType, cycleType_iota2,
-      Equiv.Perm.sum_cycleType, card_support_eq_three_iff]
+    rw [hσ, ← card_supportFinset_eq_three_iff, ← Equiv.Perm.sum_cycleType, cycleType_iota2,
+      Equiv.Perm.sum_cycleType, card_supportFinset_eq_three_iff]
     exact hn
   have hσ1 : σ ≠ 1 := by
     intro h1; rw [h1, orderOf_one] at hσ3; exact absurd hσ3 (by norm_num)
@@ -121,12 +121,6 @@ theorem Hyp.isThreeCycle_of_conj (h : Hyp G L z v H₁ m ψ) {x : GLV V}
   rw [← hab, finrank_conj] at h2
   omega
 
-theorem a6c012_isThreeCycle :
-    ((CFSG.ComponentClassification.RankTwoAlt.a6c012 : alternatingGroup (Fin 6)) :
-      Perm (Fin 6)).IsThreeCycle := by
-  rw [← card_support_eq_three_iff]
-  decide
-
 theorem Hyp.exists_thetaL (h : Hyp G L z v H₁ m ψ) :
     ∃ θ : ↥(NN G L) →* Perm (Fin (m + 6)),
       (∀ (x : ↥(NN G L)) a,
@@ -143,7 +137,7 @@ theorem Hyp.exists_thetaL (h : Hyp G L z v H₁ m ψ) :
     rcases Nat.eq_zero_or_pos m with hm | hm
     · subst hm
       exact CaseIAut.exists_perm_conj_of_six (jL ψ) jL_injective (hnorm x hx)
-        fun b hb => h.isThreeCycle_of_conj hx a6c012_isThreeCycle hb
+        fun b hb => h.isThreeCycle_of_conj hx CFSG.ComponentClassification.RankTwoAlt.isThreeCycle_a6c012 hb
     · exact CaseIAut.exists_perm_conj_of_ge_seven (Or.inr (by omega)) (jL ψ) jL_injective
         (hnorm x hx)
   obtain ⟨θ, hθ⟩ := CaseIAut.exists_theta (m := m + 6) (by omega) (jL ψ) jL_injective (NN G L)

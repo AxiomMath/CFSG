@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8S12Ord
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 

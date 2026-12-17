@@ -23,7 +23,7 @@ theorem isPGroup_sup_of_lt_F4
   have hQ2 : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   have hHQ : H ≤ Subgroup.normalizer (Q : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H
-  have hgQ : conjSub g⁻¹ Q = Q := A5.conjSub_self_of_mem (hHQ (H.inv_mem hg))
+  have hgQ : conjSub g⁻¹ Q = Q := zl_conjSub_eq (hHQ (H.inv_mem hg))
 
   by_cases hVQ : V ≤ Q
   · have hVgQ : conjSub g⁻¹ V ≤ Q := by
@@ -34,7 +34,7 @@ theorem isPGroup_sup_of_lt_F4
   have hV2 : IsElemAbelian 2 V := S.elemAbelian_V
   by_cases hx : V ⊓ conjSub g⁻¹ V ≤ Q
   ·
-    obtain ⟨x, hxVV, hxV1⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨x, hxVV, hxV1⟩ := exists_mem_notMem_of_lt hlt
     have hxV : x ∈ V := hxVV.1
     have hx3 : x ∈ S.V3 := by
       rw [hV3]
@@ -74,7 +74,7 @@ theorem isPGroup_sup_of_lt_F4
       rw [hVg']
       exact mul_mem_conjSub hxVV.2
     have hV1g' : fsuV1 T V ≤ conjSub g'⁻¹ V := by
-      rw [hVg', ← A5.conjSub_self_of_mem hlV1]
+      rw [hVg', ← zl_conjSub_eq hlV1]
       exact conjSub_mono _ (hlt.le.trans inf_le_right)
     have hV2le : S.V2 ≤ V ⊓ conjSub g'⁻¹ V := by
       intro w hw
@@ -104,11 +104,11 @@ theorem isPGroup_sup_of_lt_F4
       IsPGroup.to_sup_of_normal_left' S.isPGroup_V (F7.isPGroup_conjSub S.isPGroup_V) hN
 
     have e : V ⊔ conjSub g⁻¹ V = conjSub (l : G)⁻¹ (V ⊔ conjSub g'⁻¹ V) := by
-      rw [conjSub_sup, hVg', conjSub_conjSub_inv, A5.conjSub_self_of_mem (Subgroup.inv_mem _ l.2)]
+      rw [conjSub_sup, hVg', conjSub_conjSub_inv, zl_conjSub_eq (Subgroup.inv_mem _ l.2)]
     rw [e]
     exact F7.isPGroup_conjSub hP
   ·
-    obtain ⟨x, hxVV, hxQ⟩ := IsConcreteLE.not_le_iff_exists.1 hx
+    obtain ⟨x, hxVV, hxQ⟩ := not_le_iff_exists_mem_notMem.1 hx
     have hx2 : x * x = 1 := by
       have := hV2.2 x hxVV.1
       rwa [pow_two] at this

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.DSplitDefs
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.NormalSylowIntersection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,40 +29,6 @@ theorem exists_sylow_inf_of_le_normalizer [Finite G] {p : ℕ} [Fact p.Prime] {H
     rfl
   rw [hcomp, ← Subgroup.map_map, Subgroup.subgroupOf_map_subtype,
     Subgroup.map_inf _ _ _ H.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hEH, inf_comm]
-
-theorem map_le_normalizer_map (φ : G ≃* G) {H K : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (K : Set G)) :
-    H.map φ.toMonoidHom ≤ Subgroup.normalizer ((K.map φ.toMonoidHom : Subgroup G) : Set G) := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have hxK := Subgroup.mem_normalizer_iff.mp (h hx) (φ.symm y)
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv, hxK]
-  simp [mul_assoc]
-
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, (Subgroup.mem_normalizer_iff.mp hg _).mpr (by simpa [mul_assoc] using hx),
-      by simp [mul_assoc]⟩
-
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup G} {g : G}
-    (hg : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [← hg]
-    exact ⟨h, hh, rfl⟩
-  · intro hh
-    rw [← hg] at hh
-    obtain ⟨y, hy, hyh⟩ := hh
-    have : y = h := by simpa using hyh
-    rwa [← this]
 
 theorem exists_sylow_le_normalizer_of_dEdgeless [Finite G] {Ω : Set (Subgroup G)}
     (hΩ : ∀ L ∈ Ω, ∀ g : G, L.map (MulAut.conj g).toMonoidHom ∈ Ω)
@@ -95,7 +63,7 @@ theorem exists_sylow_le_normalizer_of_dEdgeless [Finite G] {Ω : Set (Subgroup G
       trivial
     exact hTN hx
   have : Group.IsNilpotent (S : Subgroup G) := S.isPGroup.isNilpotent
-  obtain ⟨s, hsN, hsT⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨s, hsN, hsT⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent _ hTlt)
   have hsT' : (s : G) ∈ Subgroup.normalizer (T : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
@@ -116,7 +84,7 @@ theorem exists_sylow_le_normalizer_of_dEdgeless [Finite G] {Ω : Set (Subgroup G
     exact hSNT ⟨s.2, h⟩)
   set J := L.map (MulAut.conj (s : G)).toMonoidHom with hJ
   have hJΩ : J ∈ Ω := hΩ L hL s
-  have hJL : J ≠ L := fun h => hsL (mem_normalizer_of_map_conj_eq h)
+  have hJL : J ≠ L := fun h => hsL (mem_normalizer_of_map_conj_eq_self h)
   obtain ⟨Q₀, hQ₀⟩ := exists_sylow_inf_of_le_normalizer Subgroup.le_normalizer le_rfl P₀
   let e : L ≃* J := L.equivMapOfInjective (MulAut.conj (s : G)).toMonoidHom
     (MulAut.conj (s : G)).injective
@@ -128,7 +96,7 @@ theorem exists_sylow_le_normalizer_of_dEdgeless [Finite G] {Ω : Set (Subgroup G
       ext x
       rfl
     rw [hcomp, ← Subgroup.map_map, hQ₀, Subgroup.map_inf _ _ _ (MulAut.conj (s : G)).injective,
-      map_conj_eq_of_mem_normalizer hsT']
+      map_conj_eq_self hsT']
   apply hDE L hL J hJΩ
   exact Or.inl ⟨hJΩ, hJL, J ⊓ T, ⟨J, hJΩ, Q₀.mapSurjective he, hQ.symm⟩, inf_le_left,
     inf_le_right.trans hTN⟩
@@ -175,14 +143,14 @@ theorem exists_map_eq_of_dEdgeless [Finite G] {Ω : Set (Subgroup G)}
       rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
       rfl
     rw [← hg, h1]
-    exact map_le_normalizer_map (MulAut.conj g) hS₀
+    exact burnsideJ3b_map_le_normalizer (MulAut.conj g) hS₀
   refine ⟨L, hL, ?_⟩
   by_contra hne'
   set L' := L.map φ.toMonoidHom with hL'def
   have hL' : L' ∈ Ω := hφΩ L hL
   have hSL' : (S : Subgroup G) ≤ Subgroup.normalizer (L' : Set G) := by
     rw [← hS]
-    exact map_le_normalizer_map φ hSL
+    exact burnsideJ3b_map_le_normalizer φ hSL
   obtain ⟨Q, hQ⟩ := exists_sylow_inf_of_le_normalizer Subgroup.le_normalizer le_rfl
     (S.subtype hSL')
   have hS' : ((S.subtype hSL' : Sylow 2 _) : Subgroup _).map

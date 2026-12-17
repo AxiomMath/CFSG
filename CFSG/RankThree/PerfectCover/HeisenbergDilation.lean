@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralSylowTransfer
 public import CFSG.LocalAnalysis.SectionRank.Framework.Semisimple
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -13,25 +16,6 @@ open scoped commutatorElement
 section Commutators
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_pow_pow_of_mem_center {a b : G} (h : ⁅a, b⁆ ∈ center G) (m n : ℕ) :
-    ⁅a ^ m, b ^ n⁆ = ⁅a, b⁆ ^ (m * n) := by
-  have h1 : ⁅a, b ^ n⁆ = ⁅a, b⁆ ^ n :=
-    (Commute.commutatorElement_pow_right (mem_center_iff.mp h b) n).symm
-  have h2 : ⁅a, b ^ n⁆ ∈ center G := h1 ▸ pow_mem h n
-  rw [← Commute.commutatorElement_pow_left (mem_center_iff.mp h2 a) m, h1, ← pow_mul,
-    mul_comm]
-
-theorem commutatorElement_mul_central_left {a b z : G} (hz : z ∈ center G) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  simpa using CFSG.SectionRank.commutatorElement_mul_mem_center a b hz (one_mem (center G))
-
-theorem commutatorElement_mul_commute_right {a b d : G} (h : Commute a d) :
-    ⁅a, b * d⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def, mul_inv_rev]
-  calc a * (b * d) * a⁻¹ * (d⁻¹ * b⁻¹) = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * d) * d⁻¹ * b⁻¹ := by rw [(h.inv_left).eq]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem mk_mem_center_of_mem_commutator {w : G} (hw : w ∈ commutator G) :
     (QuotientGroup.mk' ⁅commutator G, (⊤ : Subgroup G)⁆ w) ∈
@@ -73,7 +57,7 @@ theorem dilation_on_commutator {φ : G →* G} {k : ℕ}
     rw [map_commutatorElement] at hxy
     rw [map_commutatorElement φ, map_commutatorElement π, map_commutatorElement π x y, hφ' x,
       hφ' y,
-      CFSG.SectionRank.commutatorElement_mul_mem_center _ _ (hcen _ (hφ x)) (hcen _ (hφ y)),
+      comm_mul_central _ _ (hcen _ (hφ x)) (hcen _ (hφ y)),
       commutatorElement_pow_pow_of_mem_center hxy, sq]
   | one => simp
   | mul w w' hw hw' ih ih' =>
@@ -112,8 +96,8 @@ theorem dilation_on_third_term {φ : G →* G} {k : ℕ}
         rwa [h22, mem_bot] at this
       exact commutatorElement_eq_one_iff_mul_comm.mp h0
     have hwx : ⁅w, x⁆ ∈ center G := hcent (commutator_mem_commutator hw (mem_top x))
-    rw [map_commutatorElement, hφw, hφx, commutatorElement_mul_central_left hz,
-      commutatorElement_mul_commute_right hcomm, commutatorElement_pow_pow_of_mem_center hwx,
+    rw [map_commutatorElement, hφw, hφx, StandardType.TwoLocalAt.commutatorElement_mul_center_left hz,
+      commutatorElement_mul_of_commute hcomm, commutatorElement_pow_pow_of_mem_center hwx,
       ← pow_succ]
   | one => simp
   | mul c c' hc hc' ih ih' =>

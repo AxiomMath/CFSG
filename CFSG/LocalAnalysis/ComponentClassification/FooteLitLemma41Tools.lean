@@ -4,6 +4,12 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCoprime
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAOrbitFixedComponent
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,8 +25,8 @@ theorem commutator_commutator_eq_of_isKleinFour {V X : Subgroup G} (hV : IsKlein
   have hsqV : ∀ w ∈ V, w * w = 1 := fun w hw =>
     congrArg Subtype.val (@IsKleinFour.mul_self V _ hV ⟨w, hw⟩)
   apply le_antisymm
-  · exact commutator_le_self_of_le_normalizer
-      (le_normalizer_commutator_of_le_normalizers hVX le_normalizer)
+  · exact comm_le_of_le_normalizer
+      (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hVX le_normalizer)
   · rw [commutator_le]
     intro x hx v hv
     have h1 : ⁅x, v⁆ ∈ ⁅X, zpowers v⁆ := commutator_mem_commutator hx (mem_zpowers v)
@@ -33,10 +39,10 @@ theorem inf_centralizer_le_commutator_of_involution {Y : Subgroup G} {w : G} (hw
     ⁅Y, zpowers w⁆ ⊓ centralizer ({w} : Set G) ≤ ⁅⁅Y, zpowers w⁆, ⁅Y, zpowers w⁆⁆ := by
   set Z := ⁅Y, zpowers w⁆ with hZ
   have hwZ : w ∈ normalizer (Z : Set G) :=
-    le_normalizer_commutator_of_le_normalizers (zpowers_le.mpr hwY) le_normalizer
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator (zpowers_le.mpr hwY) le_normalizer
       (mem_zpowers w)
   have hZodd : Odd (Nat.card Z) :=
-    Odd.of_dvd_nat hY (card_dvd_of_le (commutator_le_self_of_le_normalizer (zpowers_le.mpr hwY)))
+    Odd.of_dvd_nat hY (card_dvd_of_le (comm_le_of_le_normalizer (zpowers_le.mpr hwY)))
   let φ : Z →* Z := ((MulAut.conj w).toMonoidHom.comp Z.subtype).codRestrict Z
     (fun z => (mem_normalizer_iff.mp hwZ z).mp z.2)
   let π : Z →* Group.Abelianization Z := Group.Abelianization.of
@@ -46,7 +52,7 @@ theorem inf_centralizer_le_commutator_of_involution {Y : Subgroup G} {w : G} (hw
       ⁅g₁, g₂⁆ = g})]
     rw [closure_le]
     rintro ⟨z, hz⟩ ⟨y, hy, u, hu, rfl⟩
-    rcases UnbalancedGS.OrbitFixedComponent.eq_one_or_eq_of_mem_zpowers hw hu with hu1 | huw
+    rcases mem_zpowers_involution hw hu with hu1 | huw
     · have h1 : (⟨⁅y, u⁆, hz⟩ : Z) = 1 := Subtype.ext (by
         show ⁅y, u⁆ = 1
         rw [hu1]
@@ -80,7 +86,7 @@ theorem inf_centralizer_le_commutator_of_involution {Y : Subgroup G} {w : G} (hw
       _ = π z' * (π z')⁻¹ := by rw [← h1]
       _ = 1 := mul_inv_cancel _
   have hodd : Odd (orderOf (π z')) := Odd.of_dvd_nat
-    (by rw [hz', Subgroup.orderOf_mk]; exact odd_orderOf_of_mem_of_odd hZodd hzZ)
+    (by rw [hz', Subgroup.orderOf_mk]; exact ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd hZodd hzZ)
     (orderOf_map_dvd π z')
   have h2 : π z' = 1 := by
     have h3 : orderOf (π z') ∣ 2 := orderOf_dvd_of_pow_eq_one hsq

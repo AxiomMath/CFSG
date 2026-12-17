@@ -5,6 +5,7 @@ public import CFSG.Assembly.OddCoreElimination.TwoGroups
 public import CFSG.GH74.Uniqueness.Section15HeringEnd3
 public import CFSG.GroupTheory.FrobeniusNormalComplement
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.Helpers
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -112,7 +113,7 @@ theorem EndHyp.three_dvd_card_of_normal_four [Finite G] (h : EndHyp G Ω p ω K 
   set C := centralizer ({u} : Set G) with hC
   have hTC : ((c • S : Sylow 2 G) : Subgroup G) ≤ C := by
     intro x hx
-    rw [mem_smul_sylow_iff] at hx
+    rw [Timmesfeld.Bridge.OddTransp.mem_conj_sylow_iff] at hx
     rw [hC, mem_centralizer_singleton_iff, ← hc]
     have := hzc _ hx
     calc x * (c * z * c⁻¹) = c * ((c⁻¹ * x * c) * z) * c⁻¹ := by group
@@ -304,7 +305,7 @@ theorem EndHyp.exists_two_central_involutions [Finite G] (h : EndHyp G Ω p ω K
     rw [htE, orderOf_one] at ht
     omega
   have hgE : g ∈ normalizer (E : Set G) :=
-    mem_normalizer_of_conj_mem (fun x hx => conj_mem_centralInvolutions hgN hx)
+    mem_normalizer_of_forall (fun x hx => conj_mem_centralInvolutions hgN hx)
   have hE1 : Nat.card E ≡ 1 [MOD r] := by
     by_contra hmod
     obtain ⟨e, heE, he1, hge⟩ := exists_ne_one_commute_of_normalizes E hgE hgr hmod
@@ -333,7 +334,7 @@ theorem EndHyp.exists_two_central_involutions [Finite G] (h : EndHyp G Ω p ω K
     have hEel : CFSG.Assembly.IsElemAbelian 2 E :=
       ⟨⟨⟨fun a b => Subtype.ext (a.2.2.1 b (hEQ b.2))⟩⟩, fun x hx => hx.2.2⟩
     have hrank : 3 ≤ CFSG.Assembly.pRank 2 (S' : Subgroup G) :=
-      le_trans hs3 (le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 2
+      le_trans hs3 (le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 2
         Nat.prime_two (S' : Subgroup G)) ⟨E, hES', hEel, hs⟩)
     obtain ⟨V, hVS', hS'V, hVel, hV4⟩ :=
       CFSG.Assembly.Dichotomy.exists_normal_four_of_three_le_pRank S'.isPGroup hrank

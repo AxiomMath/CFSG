@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81SZComponents
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -162,7 +163,7 @@ theorem centralizer_le_normalizer_of_noComponentMod (hGA : Asc76X.GoldschmidtThe
     rw [Subgroup.map_sup, subgroupOf_map_subtype, inf_eq_left.mpr hSC]
     rfl
   rw [← hmap]
-  exact AS76b.le_normalizer_map_subtype_of_normal C _
+  exact uc22s218_le_normalizer_map_subtype C _
 
 end Centralizer
 

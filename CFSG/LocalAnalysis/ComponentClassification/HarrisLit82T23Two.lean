@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T23Basic
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35LieHalf
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T23Defs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Models.Blueprint
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
 
 public noncomputable section
 
@@ -26,7 +33,7 @@ theorem false_of_lieModel_char (hGA : TBLit.GriessMultipliersAllModels) (h : Con
     rcases hm with hm | hm
     ·
       apply hne
-      have hm' := GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hm
+      have hm' := Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm
       have hcardM := GH74.Generic.card_hopfMultiplier_of_griess hGA hm'
       rw [← Nat.card_congr (RankThree.PerfectCover.hopfMultiplierEquivGriess _).toEquiv] at hcardM
       have hexc := L35.odd_exceptionalOrders_psl_two (f := k') h.ne_two
@@ -50,7 +57,7 @@ theorem false_of_lieModel_char (hGA : TBLit.GriessMultipliersAllModels) (h : Con
       have hzdvd : Nat.card ↥(center (↥K ⧸ pPrimeCore 2 ↥K)) ∣
           Nat.card (Open.griessHopfMultiplier (↥K ⧸ Open.fusionZStar ↥K)) := by
         rw [Nat.card_congr (LieType.Steinberg.CentralExt.griessHopfMultiplierCongr eZ).toEquiv]
-        exact Center47.card_center_dvd_card_griessHopfMultiplier h.quasisimple_quot
+        exact OddStandard.SmallF3.Omega.l34g_card_center_dvd_hopf h.quasisimple_quot
       have hle : (Nat.card ↥(center (↥K ⧸ pPrimeCore 2 ↥K))).factorization 2 ≤ 1 := by
         rw [← hfM]
         exact (Nat.factorization_le_iff_dvd hz0 hM0).mpr hzdvd 2
@@ -61,7 +68,7 @@ theorem false_of_lieModel_char (hGA : TBLit.GriessMultipliersAllModels) (h : Con
       congr 1
       omega
     ·
-      exact absurd (N36.admissible_of_lieModel' hm).2.2.1 (by norm_num)
+      exact absurd (Blueprint.LieModel.admissible hm).2.2.1 (by norm_num)
   · obtain ⟨rfl, -⟩ := h.four_of_partialCover hn2 hm
     rcases hm with hm | hm
     · exact h.false_of_psl4 hGA hm hne
@@ -90,9 +97,9 @@ theorem isMTypeSchur_of_mulEquiv {p : ℕ} {A B : Type} [Group A] [Group B] (e :
       Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
   rcases h with ⟨hq, ⟨τ, n, f, hm⟩, hev, hc⟩ | ⟨hp3, he⟩
   · refine .inl ⟨isTwoQuasisimple_of_mulEquiv e hq,
-      ⟨τ, n, f, GSThmB.OddQuot.lieModel_of_equiv eZ hm⟩, hcard ▸ hev, fun n' r hn hr hm' => ?_⟩
-    rw [hcard, hc n' r hn hr (hm'.imp (GSThmB.OddQuot.lieModel_of_equiv eZ.symm)
-      (GSThmB.OddQuot.lieModel_of_equiv eZ.symm)),
+      ⟨τ, n, f, Blueprint.LieModel.of_mulEquiv eZ hm⟩, hcard ▸ hev, fun n' r hn hr hm' => ?_⟩
+    rw [hcard, hc n' r hn hr (hm'.imp (Blueprint.LieModel.of_mulEquiv eZ.symm)
+      (Blueprint.LieModel.of_mulEquiv eZ.symm)),
       Nat.card_congr (LieType.Steinberg.CentralExt.griessHopfMultiplierCongr eZ).toEquiv]
   · obtain ⟨e'⟩ := he
     exact .inr ⟨hp3, ⟨(QuotientGroup.congr _ _ e (pPrimeCore_map_iso 2 e)).symm.trans e'⟩⟩
@@ -118,26 +125,6 @@ theorem mk_mem_center_ne_one {J : Subgroup G} {z : G} (hz : orderOf z = 2) (hzJ 
 theorem exists_center_ne_one {J : Subgroup G} {z : G} (hz : orderOf z = 2) (hzJ : z ∈ J)
     (hJ : J ≤ centralizer {z}) : ∃ c ∈ center (↥J ⧸ pPrimeCore 2 ↥J), c ≠ 1 :=
   ⟨_, (mk_mem_center_ne_one hz hzJ hJ).1, (mk_mem_center_ne_one hz hzJ hJ).2⟩
-
-omit [Finite G] in
-theorem eq_of_ne_one_of_card_two {H : Type*} [Group H] (hH : Nat.card H = 2) {a b : H}
-    (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  by_contra hab
-  have : Finite H := Nat.finite_of_card_ne_zero (by rw [hH]; norm_num)
-  classical
-  let := Fintype.ofFinite H
-  have h3 : ({1, a, b} : Finset H).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [ha.symm, hb.symm]), Finset.card_pair hab]
-  have hle := Finset.card_le_univ ({1, a, b} : Finset H)
-  rw [h3, Fintype.card_eq_nat_card, hH] at hle
-  omega
-
-omit [Finite G] in
-theorem map_subtype_map_conj {C : Subgroup G} (K₀ : Subgroup ↥C) (c : ↥C) :
-    (K₀.map (MulAut.conj c).toMonoidHom).map C.subtype =
-      (K₀.map C.subtype).map (MulAut.conj (c : G)).toMonoidHom := by
-  rw [map_map, map_map]
-  congr 1
 
 theorem isTwoComponentIn_subgroupOf {w v : G} (hvM : v ∈ centralizer {w}) {L : Subgroup G}
     (hL : IsTwoComponentIn L (centralizer {w} ⊓ centralizer {v})) :
@@ -169,23 +156,8 @@ theorem map_conj_eq_of_mem_twoComponent {H : Type} [Group H] [Finite H] {v : H}
   obtain ⟨hLC, hL2⟩ := L219.isTwoComponentIn_iff_twoComponents.mp hL₂
   have hvE : v ∈ TwoLayer.subgroup H :=
     (GH74.GLS.TwoThin.pumpupY_structure hv hLC hL2).1 hvL
-  exact L35.map_conj_eq_of_mem_normalizer
+  exact map_conj_eq_self
     (L219.twoLayer_le_normalizer ((L219.isTwoComponent_iff_twoComponents K₀).mp hK₀) hvE)
-
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {x y : G} (hx : x * x = 1) (hy : y ∈ zpowers x) :
-    y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two, hx]
-  have hk : x ^ k = x ^ (k % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 2]
-    rw [zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rw [hk]
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [h0, zpow_zero]
-  · right
-    rw [h1, zpow_one]
 
 theorem commutator_mem_pPrimeCore {M : Subgroup G} {K₀ K₂ : Subgroup ↥M}
     (hK₀ : IsTwoComponent K₀) (hK₂ : IsTwoComponent K₂) (hne : K₀ ≠ K₂) {z : ↥M} (hz : z ∈ K₂)
@@ -226,7 +198,7 @@ theorem false_of_not_isMTypeSchur (hGA : TBLit.GriessMultipliersAllModels)
     False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hz₂n : z₂ ∉ zpowers z₁ := fun h =>
-    (eq_one_or_eq_of_mem_zpowers (hW2 z₁ hz₁W) h).elim hz₂1 hne.symm
+    (eq_one_or_eq_of_mem_zpowers_of_mul_self (hW2 z₁ hz₁W) h).elim hz₂1 hne.symm
   obtain ⟨hz₁2, hz₂2, hz₂M, hCW⟩ := L35.centralizer_eq_inf hW2 hW4 hz₁W hz₁1 hz₂W hz₂n
   have hL₁' : IsTwoComponentIn L₁ (centralizer {z₁} ⊓ centralizer {z₂}) := hCW ▸ hL₁
   have hL₂' : IsTwoComponentIn L₂ (centralizer {z₁} ⊓ centralizer {z₂}) := hCW ▸ hL₂
@@ -272,7 +244,7 @@ theorem false_of_not_isMTypeSchur (hGA : TBLit.GriessMultipliersAllModels)
       hCW ▸ inf_le_inf_right _ hKc.1
     have hL₂C : L₂ ≤ K ⊓ centralizer {z₂} := le_inf hL₂K (hL₂'.1.trans inf_le_right)
     have hL₂KC : IsTwoComponentIn L₂ (K ⊓ centralizer {z₂}) :=
-      ⟨hL₂C, L219.isSubnormal_subgroupOf_of_le hle hL₂.2.1, hL₂.2.2⟩
+      ⟨hL₂C, subgroupOf_isSubnormal_of_le hle hL₂.2.1, hL₂.2.2⟩
     obtain ⟨hLeq, -⟩ := hID X hnonab hK hcat p hp hp2 z₁ z₂ hz₁2 (hW2 z₂ hz₂W) hz₂n hz₂M L₁ hL₁'
       hM₁ k hk h5 hsl hz₁L K hKK₀.symm hL₁K hKc hz₁K hKM hKv
     have hL₂L₁ : L₂ ≤ L₁ := by

@@ -12,17 +12,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Late
 variable {G : Type} [Group G] [Finite G] {A M H : Subgroup G} {c : G}
 
 omit [Finite G] in
-private theorem le_normalizer_inf_of_le {K U V : Subgroup G} (hU : K ≤ Subgroup.normalizer (U : Set G))
-    (hV : K ≤ Subgroup.normalizer (V : Set G)) :
-    K ≤ Subgroup.normalizer ((U ⊓ V : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp only [Subgroup.mem_inf]
-  exact and_congr (Subgroup.mem_normalizer_iff.mp (hU hg) h)
-    (Subgroup.mem_normalizer_iff.mp (hV hg) h)
-
-omit [Finite G] in
 private theorem le_normalizer_normalizer_of_le {K T : Subgroup G}
     (hK : K ≤ Subgroup.normalizer (T : Set G)) :
     K ≤ Subgroup.normalizer ((Subgroup.normalizer (T : Set G) : Subgroup G) : Set G) := by
@@ -91,20 +80,20 @@ theorem sup_eq_or_inf_le {X : Subgroup G} (hX : MinCex A M H c X)
   have hAS : A ⊔ S ≤ Subgroup.normalizer (V : Set G) := sup_le hAV hSV
   have hT : CFSG.ABGLocalTools.IsSylowOf 2 (S ⊓ V) V := hS.inf_of_le_normalizer hVX hXV
   have hASN : A ⊔ S ≤ Subgroup.normalizer ((S ⊓ V : Subgroup G) : Set G) :=
-    le_normalizer_inf_of_le (le_normalizer_pCoreOf hX.sec18H) hAS
+    Quasithin.St84.Setup.s46sp4q_le_normalizer_inf (le_normalizer_pCoreOf hX.sec18H) hAS
   have hASNN : A ⊔ S ≤ Subgroup.normalizer
       ((Subgroup.normalizer ((S ⊓ V : Subgroup G) : Set G) : Subgroup G) : Set G) :=
     le_normalizer_normalizer_of_le hASN
   have hV' : A ⊔ S ≤ Subgroup.normalizer
       ((X ⊓ Subgroup.normalizer ((S ⊓ V : Subgroup G) : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf_of_le hX.le_normalizer hASNN
+    Quasithin.St84.Setup.s46sp4q_le_normalizer_inf hX.le_normalizer hASNN
   have hUV : V ⊔ (X ⊓ Subgroup.normalizer ((S ⊓ V : Subgroup G) : Set G)) = X :=
     sup_inf_normalizer_eq_of_isSylowOf hVX hXV hT
   rcases hX.sup_eq_or_sup_eq hVX inf_le_left hAS hV' hUV with h | h
   · exact Or.inl h
   · refine Or.inr ?_
     have hSN : S ≤ Subgroup.normalizer ((S ⊓ V : Subgroup G) : Set G) :=
-      le_normalizer_inf_of_le Subgroup.le_normalizer hSV
+      Quasithin.St84.Setup.s46sp4q_le_normalizer_inf Subgroup.le_normalizer hSV
     have hSle : S ≤ X ⊓ Subgroup.normalizer ((S ⊓ V : Subgroup G) : Set G) :=
       le_inf hSX hSN
     have hXN : X ≤ Subgroup.normalizer ((S ⊓ V : Subgroup G) : Set G) :=

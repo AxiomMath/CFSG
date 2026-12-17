@@ -29,7 +29,7 @@ theorem subsingleton_pSimple_of_not_dvd {G : Type} [Group G] {p : ℕ} (hp : p.P
     exact hcop
   have htop : (⊤ : Subgroup ↥J) ≤ GLAPPrimeCore p ↥J := by
     rw [GLAPPrimeCore]
-    exact CFSG.GroupTheory.le_pPrimeCore_of_normal inferInstance hcop'
+    exact ComponentInitial.le_pPrimeCore inferInstance hcop'
   have hcore : GLAPPrimeCore p ↥J = ⊤ := top_unique htop
   have hsub : Subsingleton (PQuot p J) := by
     have h : PQuot p J = (↥J ⧸ (⊤ : Subgroup ↥J)) := by

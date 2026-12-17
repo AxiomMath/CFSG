@@ -64,7 +64,7 @@ theorem exists_mem_l1_not_O2 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2)
     ∃ x ∈ l1 T L V, x ∉ pCoreOf 2 (l1 T L V) := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have h3 := (Hyp147.set14 S.hyp h1222 h1332 h1334 hV2).Lp3
   rw [show L₁Of L (fsuV1 T V) = l1 T L V from oTwoRes_eq_oTwoUpper _] at h3
   by_contra h
@@ -93,7 +93,7 @@ theorem false_of_transvection (S : Setting147 G T L V H) (h1222 : Stmt12_2_2)
     (hVA : fsuV1 T V ⊓ Quasithin.conjSub k (fsuV1 T V) = ⊥) : False := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   obtain ⟨z, -, -, hz, hz1, -, -, -, -⟩ := S14.exists_basis
   have hxH : x ∈ H := Setting147.l1H' S hx

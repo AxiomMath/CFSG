@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5Sub
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -22,15 +24,15 @@ theorem isElemAbelian_of_theorem4 (h4 : Asc76Theorem4) {A K₀ : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hΦ
   set K := centralizer (A : Set G) with hKdef
-  have hK : TightlyEmbedded K := tightlyEmbedded_centralizer hA
+  have hK : TightlyEmbedded K := standardComponentIsStandard.tightlyEmbedded_centralizer hA
   have hR1 : R ≠ ⊥ := by
     intro h
-    obtain ⟨E, hER, -, hE4⟩ := Asc76X.exists_fourGroup_le hm
+    obtain ⟨E, hER, -, hE4⟩ := AS76b.exists_elemAbelian_four hm
     rw [h, le_bot_iff] at hER
     rw [hER, card_bot] at hE4
     norm_num at hE4
   have hK₀even : Even (Nat.card K₀) :=
-    (even_card_of_isPGroup hR.isPGroup hR1).two_dvd.trans (card_dvd_of_le hR.le) |>
+    (CGT.PushingUpLit.A4.L35.even_card_of_isPGroup hR.isPGroup hR1).two_dvd.trans (card_dvd_of_le hR.le) |>
       even_iff_two_dvd.mpr
   have hK₀N : normalizer (K₀ : Set G) ≤ normalizer (K : Set G) :=
     normalizer_le_normalizer_of_tightlyEmbedded hK hK₀K hK₀even
@@ -56,7 +58,7 @@ theorem isElemAbelian_of_theorem4 (h4 : Asc76Theorem4) {A K₀ : Subgroup G}
       exact le_normalizer
     have hAH : A ≤ normalizer (H : Set G) := hAK₀.trans (normalizer_le_normalizer_ncChain K₀ n)
     have hAR : A ≤ centralizer (R : Set G) := le_centralizer_iff.mp (hR.le.trans hK₀K)
-    have hAC := le_centralizer_of_isSzOrU3 (commutator_self_of_isQuasisimple hA.1) hsz hAH hsyl
+    have hAC := le_centralizer_of_isSzOrU3 (QuasithinUnique.L246C127.MAbs.comm_eq_self hA.1) hsz hAH hsyl
       hAR
     have hHK : H ≤ K := le_centralizer_iff.mp hAC
     intro h hh

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RYL3
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RYR0
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RYFive2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RYProd
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -110,7 +111,7 @@ theorem exists_R {s σ v ξ : G} (hS : S16Gen S s z t) (hD : S16LData G L z t β
         exact hD.σ_z.symm
     exact fun d hd => (mem_centralizer_singleton_iff.1 (hgen hd)).symm
   have hCmem : ∀ x ∈ C, ∃ a ∈ A, x = a ∨ x = a * σ := fun x hx =>
-    exists_mul_of_mem_sup_sigma' hσ2 hσA (hCle hx)
+    CFSG.exists_mul_of_mem_sup_zpowers hσ2 hσA (hCle hx)
   have hDC : ∀ d ∈ D', ∀ x ∈ C, d * x = x * d := by
     intro d hd x hx
     obtain ⟨a, ha, hxa | hxa⟩ := hCmem x hx
@@ -140,12 +141,12 @@ theorem exists_R {s σ v ξ : G} (hS : S16Gen S s z t) (hD : S16LData G L z t β
       apply hD.σ_notL
       have hσeq : σ = a⁻¹ * (a * σ) := by group
       rw [hσeq]
-      refine mul_mem (mem_sup_left (inv_mem ha.1)) ?_
+      refine mul_mem (Subgroup.mem_sup_left (inv_mem ha.1)) ?_
       rcases hcases with h | h | h | h
       · rw [h]; exact one_mem _
-      · rw [h]; exact mem_sup_right (mem_zpowers z)
-      · rw [h]; exact mem_sup_left hcfg.t_mem_A
-      · rw [h]; exact mul_mem (mem_sup_left hcfg.t_mem_A) (mem_sup_right (mem_zpowers z))
+      · rw [h]; exact Subgroup.mem_sup_right (mem_zpowers z)
+      · rw [h]; exact Subgroup.mem_sup_left hcfg.t_mem_A
+      · rw [h]; exact mul_mem (Subgroup.mem_sup_left hcfg.t_mem_A) (Subgroup.mem_sup_right (mem_zpowers z))
   have hDCle : D' ≤ centralizer (C : Set G) := fun d hd =>
     mem_centralizer_iff.2 fun x hx => (hDC d hd x hx).symm
   have hRcard : Nat.card ↥(D' ⊔ C) = 128 := by
@@ -163,8 +164,8 @@ theorem exists_R {s σ v ξ : G} (hS : S16Gen S s z t) (hD : S16LData G L z t β
   have hRξ : R ≤ centralizer ({ξ} : Set G) := by
     refine sup_le (fun d hd => ?_) hCξ
     exact mem_centralizer_singleton_iff.2 (hAD ξ hξA d hd)
-  have hξR : ξ ∈ R := mem_sup_right hξC
-  have htR : t ∈ R := mem_sup_left htD'
+  have hξR : ξ ∈ R := Subgroup.mem_sup_right hξC
+  have htR : t ∈ R := Subgroup.mem_sup_left htD'
   set F : Subgroup G := closure ({t, ξ} : Set G) with hF
   have htF : t ∈ F := subset_closure (by simp)
   have hξF : ξ ∈ F := subset_closure (by simp)

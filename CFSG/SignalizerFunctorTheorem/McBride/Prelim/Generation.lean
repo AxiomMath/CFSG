@@ -89,7 +89,7 @@ theorem iSup_centralizer_hyperplanes [Finite G] {p : ℕ} (hp : p.Prime) {A X : 
     ⨆ B ∈ Coprime.hyperplanes p A, X ⊓ Subgroup.centralizer (B : Set G) = X := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨r, hr⟩ :=
-    (CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A hA).exists_card_eq
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A hA).exists_card_eq
   have hr1 : r ≠ 0 := by
     rintro rfl
     rw [hr, pow_zero] at hpA
@@ -135,3 +135,21 @@ theorem iSup_centralizer_nonidentity [Finite G] {p : ℕ} (hp : p.Prime) {A X : 
     rw [← hSa, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 end CFSG.SignalizerFunctorTheorem.McBride
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210g
+open CFSG.Open
+variable {Γ : Type*} [Group Γ]
+
+public theorem exists_hyperplane_not_le [Finite Γ] {p : ℕ} (hp : p.Prime) {A Y T : Subgroup Γ}
+    (hA : IsElemAbelian p A) (hpA : p ≤ Nat.card A) (hAY : A ≤ Subgroup.normalizer (Y : Set Γ))
+    (hY : Nat.Coprime p (Nat.card Y)) (hYT : ¬ Y ≤ T) :
+    ∃ B ∈ Coprime.hyperplanes p A, ¬ (Y ⊓ Subgroup.centralizer (B : Set Γ) ≤ T) := by
+  by_contra hcon
+  push Not at hcon
+  apply hYT
+  rw [← iSup_centralizer_hyperplanes hp hA hpA hAY hY]
+  exact iSup₂_le hcon
+
+end CFSG.SignalizerFunctorTheorem.McBride.Near.Thm210g

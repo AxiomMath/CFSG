@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -72,15 +73,10 @@ theorem lieModel_two_mul_of_fixed (hC5 : L3TwoPowProperFixedCatalog)
       hc.2 (hC5 n hn hev S hs hna hc.1 σ hσ P hPF hP hPne hL)
   exact properFixedComponents_of_simple
     (fun _ _ _ _ e hc => ⟨SectionRank.catalog_of_mulEquiv e hc.1,
-      fun hL => hc.2 (LieType.CurtisTits.lieModel_of_mulEquiv e hL)⟩)
-    (fun _ _ _ _ e h hL => h (LieType.CurtisTits.lieModel_of_mulEquiv e hL))
+      fun hL => hc.2 (Blueprint.LieModel.of_mulEquiv e hL)⟩)
+    (fun _ _ _ _ e h hL => h (Blueprint.LieModel.of_mulEquiv e hL))
     h G a b M T ha hb hab hMb hMp hMa hTM hTp hlt
     ⟨catalog_fusionZStar_of_isPComponent hK hbtop hMb hMp, hne⟩ hT
-
-omit [Finite G] in
-theorem centralizer_ne_top_of_not_mem_center {b : G} (hbZ : b ∉ center G) :
-    centralizer ({b} : Set G) ≠ ⊤ := fun htop =>
-  hbZ (mem_center_iff.mpr fun g => mem_centralizer_singleton_iff.mp (htop ▸ mem_top g))
 
 theorem gsWeakMaximalComponent_of_suzONan (hS : SchreierFor Blueprint.Catalog)
     (hC4 : SuzONanNotProperFixedCatalog) (hG : L34BaseSetting G) {b : G} {M : Subgroup G}

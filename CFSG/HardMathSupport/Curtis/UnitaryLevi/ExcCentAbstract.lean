@@ -4,6 +4,7 @@ public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -61,27 +62,6 @@ end Lift
 section Count
 
 variable {G W : Type*} [Group G] [Group W]
-
-theorem card_eq_card_inf_ker_mul_card_map (ψ : G →* W) (C : Subgroup G) :
-    Nat.card C = Nat.card ↥(C ⊓ ψ.ker) * Nat.card ↥(C.map ψ) := by
-  set f : C →* W := ψ.comp C.subtype with hf
-  have h1 : Nat.card C = Nat.card (C ⧸ f.ker) * Nat.card f.ker :=
-    Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
-  have h2 : Nat.card (C ⧸ f.ker) = Nat.card f.range :=
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv
-  have h3 : f.range = C.map ψ := by
-    ext w
-    simp only [MonoidHom.mem_range, Subgroup.mem_map, hf, MonoidHom.comp_apply, Subgroup.coe_subtype]
-    constructor
-    · rintro ⟨c, rfl⟩; exact ⟨c, c.2, rfl⟩
-    · rintro ⟨c, hc, rfl⟩; exact ⟨⟨c, hc⟩, rfl⟩
-  have h4 : Nat.card f.ker = Nat.card ↥(C ⊓ ψ.ker) := by
-    refine Nat.card_congr
-      { toFun := fun c => ⟨c.1.1, c.1.2, MonoidHom.mem_ker.1 c.2⟩
-        invFun := fun d => ⟨⟨d.1, d.2.1⟩, MonoidHom.mem_ker.2 d.2.2⟩
-        left_inv := fun c => rfl
-        right_inv := fun d => rfl }
-  rw [h1, h2, h3, h4, mul_comm]
 
 theorem eightyOne_dvd_of_ker_range (ψ : G →* W) (C : Subgroup G)
     (hV : 9 ∣ Nat.card ↥(C ⊓ ψ.ker)) (hI : 9 ∣ Nat.card ↥(C.map ψ)) : 81 ∣ Nat.card C := by
@@ -149,17 +129,6 @@ theorem nine_dvd_closure_pair (x y : B) (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) (hy3 :
 end Nine
 
 section Conj
-
-theorem card_centralizer_conj {G : Type*} [Group G] (g s : G) :
-    Nat.card (Subgroup.centralizer ({g * s * g⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({s} : Set G)) := by
-  have e : ∀ a : G, a ∈ Subgroup.centralizer ({s} : Set G) ↔
-      (MulAut.conj g) a ∈ Subgroup.centralizer ({(MulAut.conj g) s} : Set G) := by
-    intro a
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-    exact (commute_map_iff (f := MulAut.conj g) (MulAut.conj g).injective).symm
-  have := Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj g).toEquiv e)
-  simpa [MulAut.conj_apply] using this.symm
 
 end Conj
 

@@ -51,7 +51,7 @@ public theorem firstCase_cyclic_a7_S_layer_data
   have hE_le_M : E ≤ M := (componentLayerOf_isNormalIn M).1
   have hE0_normal : E0.Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (H := M) (N := E)
-      (le_normalizer_of_isNormalIn (componentLayerOf_isNormalIn M))
+      (le_normalizer_of_isNormalIn_local (componentLayerOf_isNormalIn M))
   have : E0.Normal := hE0_normal
   have hEbar_normal : Ebar.Normal := QuotientGroup.map_normal (G := M) O0 E0
   have hEbar_ne : Ebar ≠ ⊥ := by
@@ -327,7 +327,7 @@ public theorem firstCase_cyclic_oddCore_le_B_of_a7_layer
     exact (pPrimeCore_normal (p := 2) (G := ↥M)).conj_mem
       o0 ho0 ⟨m, hm⟩
   have hE_norm_O : E ≤ Subgroup.normalizer (O : Set G) :=
-    (componentLayerOf_isNormalIn M).1.trans (le_normalizer_of_isNormalIn hOnorm)
+    (componentLayerOf_isNormalIn M).1.trans (le_normalizer_of_isNormalIn_local hOnorm)
   have hcomm : ⁅E, O⁆ = ⊥ :=
     componentLayerOf_centralizes_solvable_of_le_normalizer
       M O hOleM hOsolv hE_norm_O

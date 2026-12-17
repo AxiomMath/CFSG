@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34E4
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -141,7 +142,7 @@ theorem _root_.CFSG.ComponentClassification.HarrisLit.EndB.eq_of_comm_Dstar
       obtain ⟨b, rfl⟩ := e.surjective g
       rw [← map_mul, ← map_mul, ha b]
     rw [DihedralGroup.center_eq_closure_of_even_ne_two (even_iff_two_dvd.2 h2) hne] at hmem
-    exact EndB.eq_one_or_eq_of_mem_zpowers_sq hr2 hmem
+    exact mem_zpowers_of_sq hr2 hmem
   have hz1 : z ≠ 1 := by
     intro h
     have := hs.setup.z_order
@@ -179,7 +180,7 @@ theorem mem_T_layer (hFC : AutPSL2FieldCentralizerInput)
   have hTH : T ≤ centralizer ({t} : Set X) := hT1.le.trans inf_le_left
   have hDsM : Ds ≤ centralizer ({w ^ (orderOf w / 2) * t ^ i * z ^ j} : Set X) :=
     fun d hd => K_le_centralizer_beta i j (mem_inf.mp hd).2
-  have hDsT : Ds ≤ T := fun d hd => mem_sup_left (mem_sup_right (mem_inf.mp hd).1)
+  have hDsT : Ds ≤ T := fun d hd => Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_inf.mp hd).1)
   have hβ2 : (w ^ (orderOf w / 2) * t ^ i * z ^ j) ^ 2 = 1 :=
     hs.setup.sq_eq_one_of_mem_X (beta_mem_X i j)
   have hβT : w ^ (orderOf w / 2) * t ^ i * z ^ j ∈ T := hs.setup.X_le_T (beta_mem_X i j)
@@ -206,7 +207,7 @@ theorem mem_T_layer (hFC : AutPSL2FieldCentralizerInput)
     rw [hDs]
     omega
   have hβDs : w ^ (orderOf w / 2) * t ^ i * z ^ j ∉ Ds :=
-    fun h => hs.beta.not_mem (mem_sup_right (mem_inf.mp h).1)
+    fun h => hs.beta.not_mem (Subgroup.mem_sup_right (mem_inf.mp h).1)
   have hB16 := EndB.card_sup_zpowers (K := Ds) (u := w ^ (orderOf w / 2) * t ^ i * z ^ j)
     (fun k hk => by
       rw [(mem_centralizer_singleton_iff.mp (hDsM hk)).symm, mul_inv_cancel_right]
@@ -232,7 +233,7 @@ theorem mem_T_layer (hFC : AutPSL2FieldCentralizerInput)
     have h1 := card_le_twoPart h2 hbar
     rw [card_barOf hAM hA2, twoPart, hL.card_layer_inf_centralizer hZ,
       show (336 : ℕ) = 2 ^ 4 * 21 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
+      add_apply, Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)] at h1
     exact h1
   have heq : A = Ds ⊔ zpowers (w ^ (orderOf w / 2) * t ^ i * z ^ j) :=

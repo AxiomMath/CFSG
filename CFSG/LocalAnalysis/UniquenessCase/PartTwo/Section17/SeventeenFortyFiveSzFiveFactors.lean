@@ -99,7 +99,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecBL2ODone
 public import CFSG.Quasithin.Vol2.Ch11SecBL2UOver
 public import CFSG.Quasithin.Vol2.Ch11SecBL2UPSU
 public import CFSG.Quasithin.Vol2.Ch11SecBNPCaseS
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD555
 public import CFSG.Quasithin.Vol2.Ch11SecD556
 public import CFSG.Quasithin.Vol2.Ch11SecD556I
@@ -143,6 +142,8 @@ public import CFSG.Timmesfeld.Bridge.RootSetsGate
 public import CFSG.Timmesfeld.Bridge.RootSetsSyl
 public import CFSG.Timmesfeld.Exceptional.CaseTwo
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 

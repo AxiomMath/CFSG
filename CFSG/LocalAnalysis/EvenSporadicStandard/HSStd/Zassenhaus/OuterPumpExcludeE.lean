@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterPump
 public import CFSG.Sporadic.He.Simple
 public import CFSG.Sporadic.Ru
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -121,7 +122,7 @@ theorem card_psl_four {Y : Type} [Group Y] {f : ℕ} (hf : 1 ≤ f) (h : LieMode
   · have h1 := (CFSG.Timmesfeld.card_statedClassicalModel_two hc).1 rfl
     rw [h1, CFSG.Open.ordA]
     have hodd : Odd (2 ^ f - 1) := by
-      have := CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hf (n := 1) le_rfl
+      have := odd_pow_sub_one_two_pow hf (j := 1) le_rfl
       simpa using this
     have hg : Nat.gcd (3 + 1) (2 ^ f - 1) = 1 := by
       show Nat.gcd 4 (2 ^ f - 1) = 1
@@ -176,7 +177,7 @@ theorem false_of_lemmaE_largeAlt
     exact not_dvd_card_McL hHS
   · obtain ⟨e⟩ := h
     have hc : Nat.card G = 51765179004000000 :=
-      (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Ly.card_Ly
+      (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Ly.card_Ly'
     rw [hc] at hHS
     exact not_dvd_card_Ly hHS
 

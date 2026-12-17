@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.FourteenTwelve
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -40,7 +42,7 @@ theorem S14Choice.pPrimeCore_inf_kSub_le {M H E Q : Subgroup G}
     refine hmap.trans ?_
     rw [hI']
   have hMD : M ≤ Subgroup.normalizer (D : Set G) := by
-    simpa [D] using CFSG.ABGLocalTools.le_normalizer_map_subtype M
+    simpa [D] using le_normalizer_map_subtype' M
       (CFSG.pPrimeCore 3 ↥M)
   have hKMinfN : (K ⊓ M).subgroupOf K ≤
       Subgroup.normalizer ((D ⊓ K).subgroupOf K : Set ↥K) := by
@@ -193,7 +195,7 @@ theorem S14Choice.isSylowOf_two_sup_pPrimeCore {M H E Q R : Subgroup G}
     h.normalizer_R_le hA h2 hpre hK hU hL hKF h525 hX hR
   have hRM : R ≤ M := hRMmax.1
   have hMD : M ≤ Subgroup.normalizer (D : Set G) := by
-    simpa [D] using CFSG.ABGLocalTools.le_normalizer_map_subtype M
+    simpa [D] using le_normalizer_map_subtype' M
       (CFSG.pPrimeCore 3 ↥M)
   have hRD : R ≤ Subgroup.normalizer (D : Set G) := hRM.trans hMD
   have hOeq : pCoreOf 2 K = (CFSG.pPrimeCore 3 ↥K).map K.subtype := by
@@ -265,7 +267,7 @@ theorem comap_normalizer_map_le_sup_of_isSylowOf {X : Type*} [Group X] [Finite X
       hS' ⟨q, hq, rfl⟩
     have hmem' : k * ⟨x * q * x⁻¹, hQ'K ⟨q, hq, rfl⟩⟩ * k⁻¹ ∈
         ((k • S' : Sylow p K) : Subgroup K) := by
-      rw [CFSG.RankThreeCoreUniqueness.Helpers.sylow_conjugate_eq_map]
+      rw [sylow_smul_subgroup_eq]
       exact Subgroup.mem_map_of_mem _ hmem
     rw [hk, hSeq] at hmem'
     exact hmem'

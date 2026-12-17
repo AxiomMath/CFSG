@@ -13,6 +13,7 @@ import CFSG.Milestones.LC_GL_local_rank_bounds
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.KFacts.OutFixCentralThree46
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item422Proof
 
 public section
 
@@ -20,15 +21,6 @@ namespace CFSG.RankThree.PartTwo.Sec4
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open Item422Proof
-
-theorem Item41Narrow.sectionFourHyp_component (h1 : Item4_1LargePrime) {G : Type} [Group G]
-    [Finite G] (hS4 : SectionFourHyp G) {K : Subgroup (G ⧸ aschbacherSolvableCore 3 G)}
-    (hK : IsComponent K) : SectionFourHyp K := by
-  set e := comapQuotientEquiv (aschbacherSolvableCore 3 G) K
-  have hq := CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hK.1
-  exact Census.sectionFourHyp_of_mulEquiv e (Item41Narrow.sectionFourHyp_section h1 hS4 _ _
-    (fun h => three_not_dvd_card_aschbacherSolvableCore
-      (h.trans (Item41Narrow.card_subgroupOf_dvd _ _))) hq)
 
 section Main
 
@@ -87,7 +79,7 @@ theorem fixCommInner_of_item43_narrow41
     exact hU fU
   · obtain ⟨fM22⟩ := hM22
     have h2 : Nat.card (Outer Blueprint.NativeSporadic.M22) ≤ 2 :=
-      Sec4.card_outer_le_two_of_card_mulAut_le CFSG.Sporadic.Schreier.m22_center_eq_bot'
+      HardMathSupport.Dickson.Sec6.I923.card_outer_le_two_of_center_bot Quasithin.H13.J4.center_M22
         CFSG.Sporadic.Schreier.m22_mulAut_card
     exact fixCommInner_of_card_outer_le_four fM22 (h2.trans (by norm_num)) z
   · obtain ⟨fJ3⟩ := hJ3

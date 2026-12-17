@@ -15,18 +15,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : Setting3 G L}
   {e : Setting3.Ext s}
 
-private theorem y4_Sσ_eq_sup {Γ : Type} [Group Γ] (fr : Frame Γ) :
-    fr.Sσ = fr.S ⊔ Subgroup.closure {fr.σ} := by
-  have hset : ({fr.a₁, fr.b₁, fr.a₂, fr.b₂, fr.h₀, fr.σ} : Set Γ) =
-      ({fr.a₁, fr.b₁, fr.a₂, fr.b₂, fr.h₀} : Set Γ) ∪ {fr.σ} := by
-    ext x
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_union]
-    tauto
-  change Subgroup.closure ({fr.a₁, fr.b₁, fr.a₂, fr.b₂, fr.h₀, fr.σ} : Set Γ) =
-    fr.S ⊔ Subgroup.closure {fr.σ}
-  rw [hset, Subgroup.closure_union]
-  rfl
-
 theorem y4_T_le_St (hH : F33Hyp s e) (hRT : s.R = s.T) : s.T ≤ s.fr.S ⊔ zpowers s.t := by
   intro x hx
   obtain ⟨y, hyS, h | h⟩ := s3_R_cases s hH.hS hH.h31 x (by rw [hRT]; exact hx)
@@ -48,7 +36,7 @@ theorem y4_T_le_Sgt (hH : F33Hyp s e) (hRT : s.R ≠ s.T) {g : G} (hgT : g ∈ s
   rw [s3_jSub_T s hH.hS hH.hOut hRT] at hαT
   have hzp : jSub L (zpowers g) = Subgroup.closure {s.fr'.σ} := by
     rw [Subgroup.zpowers_eq_closure]
-    have h := jSub_closure_of_actsAs ({g} : Set G)
+    have h := jSub_closure_of_actsAs' ({g} : Set G)
       (fun y hy => by rw [Set.mem_singleton_iff] at hy; rw [hy]; exact hgN)
       (fun _ => s.fr'.σ)
       (fun y hy => by rw [Set.mem_singleton_iff] at hy; rw [hy]; exact hgσ)

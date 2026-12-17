@@ -5,6 +5,11 @@ public import CFSG.RankThree.PartOne.KF.U4Su3
 public import CFSG.RankThree.PartOne.KF.U4Group
 public import CFSG.Permutation.SymmetricCoxeter
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Open.PGLModelStated
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
+import CFSG.Shared.RankThree.PartOne.KF.U4Su3
 
 public section
 
@@ -16,7 +21,7 @@ open CFSG.RankThree.PartOne.KFU (torusVec torusSU diagU diagU_val symAct coe_sym
   symAut_apply movedSub permGL coe_permGL coe_permGL_inv permGL_conj_diagU permGL_mem_unitarySU
   coordPerm coe_coordPerm blk mem_blk_iff map_blk_coordPerm_of_eq card_torusVec_eq
   card_movedSub_swap movedSub_swap torusElt torusEltV coe_torusEltV torusElt_apply_left
-  torusElt_apply_right torusElt_apply_other exists_perm_pair coordEmbed_apply_of_not_mem_left)
+  torusElt_apply_right torusElt_apply_other coordEmbed_apply_of_not_mem_left)
 open CFSG.RankThree.PartOne.KCUnitaryCoord (coordEmbed)
 open CFSG.RankThree.PartOne.KCUnitaryModel (idGram)
 open CFSG.RankThree.PartTwo.Sec21.U4OddLines (blk2 blkSU2 blkGL2 coe_blkGL2 dvecD0 d0 coe_d0
@@ -150,15 +155,6 @@ theorem blkSU2_eq_blk : blkSU2 f K = blk hU (show (0 : Fin 4) ≠ 1 by decide) :
     rw [coe_blkGL2, blk2_eq_coordEmbed, hgX]
 
 omit hU in
-theorem permGL_conj_eq_coordPerm {n : ℕ} (σ : Equiv.Perm (Fin n)) (g : GL (Fin n) K) :
-    permGL σ * g * (permGL σ)⁻¹ = coordPerm K σ g := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, coe_permGL, coe_permGL_inv, coe_coordPerm,
-    Equiv.Perm.permMatrix, Equiv.Perm.permMatrix, PEquiv.toMatrix_toPEquiv_mul,
-    PEquiv.mul_toMatrix_toPEquiv]
-  rfl
-
-omit hU in
 theorem symAct_d0_mem_hplane {ω : Kˣ} (hω3 : ω ^ 3 = 1) {a b : Fin 4} {π : Equiv.Perm (Fin 4)}
     (hπ0 : π 0 = a) (hπ1 : π 1 = b) : symAct 3 K π (d0 hω3) ∈ hplane K a b := by
   have ha : π.symm a = 0 := by rw [Equiv.symm_apply_eq, hπ0]
@@ -228,7 +224,7 @@ theorem le_blk_of_perfect {ω : Kˣ} (hω : IsPrimitiveRoot ω 3) {a b : Fin 4} 
     exact hS₀B ⟨g, hg, rfl⟩
   rw [← map_blk_coordPerm_of_eq hU π (show (0 : Fin 4) ≠ 1 by decide) hπ0 hπ1 hab]
   refine ⟨P⁻¹ * g * P, hg₀, ?_⟩
-  rw [MulEquiv.coe_toMonoidHom, ← permGL_conj_eq_coordPerm, ← hP]
+  rw [MulEquiv.coe_toMonoidHom, ← PartOne.LSTD.permGL_conj_eq_coordPerm, ← hP]
   group
 
 theorem mem_movedSub_of_diagU_mem_blk {a b : Fin 4} (hab : a ≠ b) {d : torusVec 3 4 K}
@@ -430,17 +426,6 @@ open CFSG.RankThree.PartOne.KFU (torusSU)
 open CFSG.Assembly.RankThreeEven (projSU)
 open CFSG.Assembly.LowTwoRank (StatedProj StatedSU)
 
-theorem three_dvd_two_pow_add_one {k : ℕ} (hk : Odd k) : 3 ∣ 2 ^ k + 1 := by
-  obtain ⟨j, rfl⟩ := hk
-  have h : (2 : ℕ) ^ (2 * j + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, h]
-
-theorem unitaryFieldData_galoisField {k : ℕ} (hk : 1 ≤ k) :
-    UnitaryFieldData 2 k (GaloisField 2 (2 * k)) :=
-  ⟨Nat.prime_two, hk, GaloisField.card 2 (2 * k) (by omega)⟩
-
 theorem center_eq_bot_of_mulEquiv_projSU {Y : Type} [Group Y] {k : ℕ} (hk : 1 ≤ k)
     (e : Y ≃* projSU 4 2 k) {a b : Y} (hab : a * b ≠ b * a) : Subgroup.center Y = ⊥ := by
   have := isSimpleGroup_projSU (m := 4) (n := k) le_rfl hk
@@ -458,7 +443,7 @@ theorem exists_diag_model_le {Y : Type} [Group Y] [Finite Y] {k : ℕ} (hk : 1 �
   have hK : Nat.card (GaloisField 2 (2 * k)) = (2 ^ k) ^ 2 :=
     U4Lines.card_galoisField_two_mul k (by omega)
   let e₀ : projSU 4 2 k ≃* StatedProj (StatedSU 4 (2 ^ k) (GaloisField 2 (2 * k))) :=
-    (MulEquiv.subgroupCongr (Census.projImage_statedSU 4 2 k).symm).trans
+    (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 4 2 k).symm).trans
       (Census.statedProjEquivProjImage _).symm
   let e' : Y ⧸ Subgroup.center Y ≃* StatedProj (StatedSU 4 (2 ^ k) (GaloisField 2 (2 * k))) :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot.trans (e.trans e₀))
@@ -475,7 +460,7 @@ theorem exists_diag_model {Y : Type} [Group Y] [Finite Y] {k : ℕ} (hk : 1 ≤ 
   have hK : Nat.card (GaloisField 2 (2 * k)) = (2 ^ k) ^ 2 :=
     U4Lines.card_galoisField_two_mul k (by omega)
   let e₀ : projSU 4 2 k ≃* StatedProj (StatedSU 4 (2 ^ k) (GaloisField 2 (2 * k))) :=
-    (MulEquiv.subgroupCongr (Census.projImage_statedSU 4 2 k).symm).trans
+    (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 4 2 k).symm).trans
       (Census.statedProjEquivProjImage _).symm
   let e' : Y ⧸ Subgroup.center Y ≃* StatedProj (StatedSU 4 (2 ^ k) (GaloisField 2 (2 * k))) :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot.trans (e.trans e₀))

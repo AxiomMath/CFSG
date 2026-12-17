@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch10SecC9S3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -48,7 +50,7 @@ theorem mem_centralizer_of_mem_fsuL0
     exact (Subgroup.mem_normalizer_iff.mp
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hl) _).mp h2
   have hlO := mem_pCoreOf_of_commutator_mem hl hsimp
-    (nonabelian_of_isQuasisimple hyp.fsu.quasisimple) hlc
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hyp.fsu.quasisimple) hlc
   have hlV := pCoreOf_L_le_centralizer hyp h1011 hlO
   rw [Subgroup.mem_centralizer_iff]
   intro v hv

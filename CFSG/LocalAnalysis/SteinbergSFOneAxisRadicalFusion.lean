@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFRootAxisNormalizerTwoCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -16,21 +18,6 @@ section Model
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem rootU_le_center (i : Axis) : rootU K i ≤ antiUnipotentCenter K := by
-  cases i
-  · rintro _ ⟨b, rfl⟩
-    exact ⟨b, 0, rfl⟩
-  · rintro _ ⟨c, rfl⟩
-    exact ⟨0, c, rfl⟩
-
-theorem center_le_rootA (i : Axis) : antiUnipotentCenter K ≤ rootA K i := by
-  cases i
-  exacts [antiUnipotentCenter_le_radA1, antiUnipotentCenter_le_radA2]
-
-theorem rootA_mul_self (i : Axis) {a : antiSp K} (ha : a ∈ rootA K i) : a * a = 1 := by
-  cases i
-  exacts [mul_self_of_mem_radA1 ha, mul_self_of_mem_radA2 ha]
-
 theorem exists_conj_mem_antiUnipotentCenter [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     (hn : 2 ≤ n) (i : Axis) {a : antiSp K} (ha : a ∈ rootA K i) :
     ∃ y ∈ rootC K i, y * a * y⁻¹ ∈ antiUnipotentCenter K := by
@@ -43,7 +30,7 @@ theorem exists_conj_mem_antiUnipotentCenter [Finite K] {n : ℕ} (hK : Nat.card 
     · refine ⟨uElt 0 1 0 0, ⟨1, 0, rfl⟩, ?_⟩
       rintro ⟨c, hc⟩
       exact one_ne_zero (uElt_inj hc).2.1
-  have hz₀A := center_le_rootA i hz₀Z
+  have hz₀A := FullCenter.center_le_rootA i hz₀Z
   by_cases hv : vecOf K i a = 0
   · refine ⟨1, one_mem _, ?_⟩
     rw [one_mul, inv_one, mul_one]
@@ -85,20 +72,9 @@ theorem exists_conj_uElt (a b : K) :
     rw [h1, sElt_mul_aElt, mul_inv_cancel_right, hM]
     simp [aElt]
 
-theorem rootA_le_antiUnipotent (i : Axis) : rootA K i ≤ antiUnipotent K := by
-  cases i
-  exacts [radA1_le_antiUnipotent, radA2_le_antiUnipotent]
-
 theorem rootU_one_le_rootA_two : rootU K Axis.one ≤ rootA K Axis.two := by
   rintro _ ⟨b, rfl⟩
   exact ⟨0, b, 0, rfl⟩
-
-theorem rootU_inf_eq_bot : rootU K Axis.one ⊓ rootU K Axis.two = ⊥ := by
-  rw [eq_bot_iff]
-  rintro _ ⟨⟨b, rfl⟩, ⟨c, h⟩⟩
-  obtain ⟨-, hb, -, -⟩ := uElt_inj h
-  rw [hb, uElt_zero_eq_one]
-  exact one_mem _
 
 end Model
 
@@ -112,23 +88,11 @@ theorem mul_conj_eq {t g a h : G} (hgt : g * t = t * g) (hah : t * a = h⁻¹ * 
     _ = g * (t * a) * g⁻¹ := by rw [← hgt]; group
     _ = (h * g⁻¹)⁻¹ * t * (h * g⁻¹) := by rw [hah]; group
 
-theorem card_mul_left_set (U : Subgroup G) (t : G) :
-    Nat.card {x : G | ∃ u ∈ U, x = t * u} = Nat.card U := by
-  have e : {x : G | ∃ u ∈ U, x = t * u} = (t * ·) '' (U : Set G) := by
-    ext x
-    constructor
-    · rintro ⟨u, hu, rfl⟩
-      exact ⟨u, hu, rfl⟩
-    · rintro ⟨u, hu, rfl⟩
-      exact ⟨u, hu, rfl⟩
-  rw [e, Nat.card_image_of_injective (mul_right_injective t)]
-  rfl
-
 variable {L : Subgroup G} {X : Type*} [Group X]
 
 theorem symm_mem_normalizer_pull [Finite G] {φ : L ≃* X} {S : Subgroup X} {y : X}
     (hy : y ∈ normalizer (S : Set X)) : ((φ.symm y : L) : G) ∈ normalizer (pull φ S : Set G) := by
-  refine mem_normalizer_of_conj_le fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   obtain ⟨x', hx', rfl⟩ := exists_eq_symm_of_mem_pull hx
   rw [symm_conj_eq]
   exact symm_mem_pull.mpr ((mem_normalizer_iff.mp hy x').mp hx')
@@ -209,8 +173,8 @@ theorem fus_one [Finite G] [Finite K] (hH : Hyp L K n φ TG t) :
     have hmem : t * u ∈ {x | ∃ u ∈ pull φ (rootU K Axis.one), x = t * u} := ⟨u, hu, rfl⟩
     rw [← hH.axis] at hmem
     obtain ⟨m, -, hm⟩ := hmem
-    exact ⟨⟨m, hm⟩, mul_mem (mem_sup_left (mem_zpowers t))
-      (mem_sup_right (pull_mono φ rootU₁_le_radA1 hu))⟩
+    exact ⟨⟨m, hm⟩, mul_mem (Subgroup.mem_sup_left (mem_zpowers t))
+      (Subgroup.mem_sup_right (pull_mono φ rootU₁_le_radA1 hu))⟩
 
 theorem fus_two_subset [Finite G] [Finite K]
     (hH : Hyp L K n φ TG t) {x h : G} (hx : x = h⁻¹ * t * h)
@@ -287,7 +251,7 @@ theorem union_mem (hH : Hyp L K n φ TG t) {g u : G}
     calc g⁻¹ * (t * u) * g = (g⁻¹ * t) * u * g := by group
       _ = t * (g⁻¹ * u * g) := by rw [hg't]; group
   rw [e]
-  exact mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right
+  exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right
     ((mem_normalizer_iff''.mp hgN u).mp (pull_mono φ rootU_one_le_rootA_two hu)))
 
 theorem fus_two [Finite G] [Finite K] (hH : Hyp L K n φ TG t) :
@@ -317,7 +281,7 @@ theorem card_fus_one [Finite G] [Finite K]
     (hH : Hyp L K n φ TG t) :
     Nat.card {x : G | (∃ g : G, x = g⁻¹ * t * g) ∧ x ∈ zpowers t ⊔ pull φ (rootA K Axis.one)} =
       Nat.card K := by
-  rw [hH.fus_one, card_mul_left_set, card_U φ Axis.one]
+  rw [hH.fus_one, card_mul_set, card_U φ Axis.one]
 
 theorem card_pair_set (φ : L ≃* antiSp K) (t : G) :
     Nat.card {x : G | ∃ a b : K, x = t * ((φ.symm (uElt a b 0 0) : L) : G)} =
@@ -345,14 +309,14 @@ theorem card_fus_two [Finite G] [Finite K]
 theorem B_le_Q (hH : Hyp L K n φ TG t) (i : Axis) :
     zpowers t ⊔ pull φ (rootA K i) ≤ pull φ (antiUnipotent K) ⊔ TG := by
   rw [hH.T_eq]
-  exact sup_le le_sup_right ((pull_mono φ (rootA_le_antiUnipotent i)).trans le_sup_left)
+  exact sup_le le_sup_right ((pull_mono φ (FullCenter.rootA_le_antiUnipotent i)).trans le_sup_left)
 
 theorem mul_self_of_mem_B (hH : Hyp L K n φ TG t) (i : Axis) {b : G}
     (hb : b ∈ zpowers t ⊔ pull φ (rootA K i)) : b * b = 1 := by
   have hA : ∀ a ∈ pull φ (rootA K i), a * a = 1 := by
     intro a ha
     obtain ⟨a', ha', rfl⟩ := exists_eq_symm_of_mem_pull ha
-    rw [← coe_mul, ← map_mul, rootA_mul_self i ha', map_one, coe_one]
+    rw [← coe_mul, ← map_mul, FullCenter.rootA_mul_self i ha', map_one, coe_one]
   rcases (mem_zpowers_sup_iff hH.two.t_mul_t (TwoCoreSetup.comm_pull φ hH.two)).mp hb with h | h
   · exact hA b h
   · obtain ⟨a, ha, rfl⟩ : ∃ a ∈ pull φ (rootA K i), t * a = b := ⟨t * b, h, (hH.eq_mul_mul b).symm⟩
@@ -382,8 +346,8 @@ theorem mem_B_of_mul_self (hH : Hyp L K n φ TG t) {x : G}
       x ∈ zpowers t ⊔ pull φ (rootA K i) := by
     intro i hai
     rcases hpx with rfl | rfl
-    · exact mem_sup_right (symm_mem_pull.mpr hai)
-    · exact mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right (symm_mem_pull.mpr hai))
+    · exact Subgroup.mem_sup_right (symm_mem_pull.mpr hai)
+    · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right (symm_mem_pull.mpr hai))
   rcases (mul_self_eq_one_iff ha).mp haa with h | h
   · exact Or.inl (hmem Axis.one h)
   · exact Or.inr (hmem Axis.two h)
@@ -436,7 +400,7 @@ theorem not_B_one_le (hH : Hyp L K n φ TG t) :
     ¬ zpowers t ⊔ pull φ (rootA K Axis.one) ≤ zpowers t ⊔ pull φ (rootA K Axis.two) := by
   intro hle
   have h1 : ((φ.symm (uElt 0 0 0 1) : L) : G) ∈ (zpowers t ⊔ pull φ (rootA K Axis.two)) ⊓ L :=
-    ⟨hle (mem_sup_right (symm_mem_pull.mpr ⟨0, 0, 1, rfl⟩)), (φ.symm _).2⟩
+    ⟨hle (Subgroup.mem_sup_right (symm_mem_pull.mpr ⟨0, 0, 1, rfl⟩)), (φ.symm _).2⟩
   rw [zpowers_sup_inf_eq hH.two.t_mul_t (pull_le φ _) hH.two.t_not_mem
     (TwoCoreSetup.comm_pull φ hH.two)] at h1
   obtain ⟨a, b, c, h⟩ := symm_mem_pull.mp h1
@@ -452,11 +416,11 @@ theorem normalizer_Q_le [Finite G] [Finite K]
     intro g hg
     rcases hH.conj_B_le_or hg Axis.two with h | h
     · exact (hH.not_conj_B_two_le h).elim
-    · exact mem_normalizer_of_conj_le h
+    · exact mem_normalizer_of_forall h
   intro g hg
   refine ⟨?_, h2 g hg⟩
   rcases hH.conj_B_le_or hg Axis.one with h | h
-  · exact mem_normalizer_of_conj_le h
+  · exact mem_normalizer_of_forall h
   · exact (hH.not_B_one_le fun b hb => (mem_normalizer_iff.mp (h2 g hg) b).mpr (h b hb)).elim
 
 theorem normalizer_B_one_le [Finite G] [Finite K]
@@ -487,11 +451,11 @@ theorem normalizer_B_one_le [Finite G] [Finite K]
     exact mul_mem (inv_mem hu₀) hu₁
   have htV : g * t * g⁻¹ ∈ zpowers t ⊔ pull φ (rootU K Axis.one) := by
     rw [show g * t * g⁻¹ = g * (t * 1) * g⁻¹ by group, h0]
-    exact mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right hu₀)
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right hu₀)
   have hle : zpowers t ⊔ pull φ (rootU K Axis.one) ≤
       (zpowers t ⊔ pull φ (rootU K Axis.one)).comap (MulAut.conj g).toMonoidHom :=
-    sup_le (zpowers_le.mpr htV) fun u hu => mem_sup_right (hU u hu)
-  exact ⟨mem_normalizer_of_conj_le hU, mem_normalizer_of_conj_le fun x hx => hle hx⟩
+    sup_le (zpowers_le.mpr htV) fun u hu => Subgroup.mem_sup_right (hU u hu)
+  exact ⟨mem_normalizer_of_forall hU, mem_normalizer_of_forall fun x hx => hle hx⟩
 
 theorem normalizer_V_two_le [Finite G] [Finite K]
     (hH : Hyp L K n φ TG t) :
@@ -499,7 +463,7 @@ theorem normalizer_V_two_le [Finite G] [Finite K]
       centralizer ({t} : Set G) := by
   intro g hg
   have h1 : g⁻¹ * t * g ∈ zpowers t ⊔ pull φ (rootU K Axis.two) :=
-    (mem_normalizer_iff''.mp hg t).mp (mem_sup_left (mem_zpowers t))
+    (mem_normalizer_iff''.mp hg t).mp (Subgroup.mem_sup_left (mem_zpowers t))
   have h2 := hH.mul_mem_of_conj (pull_le φ _) rfl h1
   have h3 := hH.mem_U_of_conj (pull_mono φ (rootU_le_center Axis.two) h2)
     (hH.eq_mul_mul (g⁻¹ * t * g)).symm

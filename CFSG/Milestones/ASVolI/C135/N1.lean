@@ -3,6 +3,10 @@ module
 public import CFSG.Milestones.ASVolI.C135.Coc
 public import CFSG.Quasithin.Vol2.Ch4Sec3C136
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135H1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -35,7 +39,7 @@ theorem burnsideC135_centralizer_conj (hα : IsModO2Surj L α) (hLG : L ≤ G₀
   have hOLQ : ⁅pCoreOf 2 L, L⁆ ≤ Q := Subgroup.commutator_mono hOO le_rfl
   have hGQ : G₀ ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_c134Q hGL
   have hGV : G₀ ≤ Subgroup.normalizer (V : Set G) := fun g hg =>
-    mem_normalizer_inf (Subgroup.le_normalizer hg) (mem_normalizer_centralizer_of_mem (hGQ hg))
+    mem_normalizer_inf (Subgroup.le_normalizer hg) (mem_normalizer_centralizer_of_mem_normalizer (hGQ hg))
   have hQab : ∀ {x y : G}, x ∈ Q → y ∈ Q → x * y = y * x := fun hx hy =>
     mul_comm_of_isSumOfNaturalModulesVia hN hx hy
   have hVG : V ≤ G₀ := inf_le_left
@@ -43,12 +47,12 @@ theorem burnsideC135_centralizer_conj (hα : IsModO2Surj L α) (hLG : L ≤ G₀
     rintro x ⟨hxV, hxL⟩
     have h1 : (⟨x, hxL⟩ : ↥L) ∈ α.ker := map_eq_one_of_mem_centralizer hN hk hxV.2
     rw [hα.2] at h1
-    exact (mem_pCoreOf_iff' ⟨x, hxL⟩).mpr h1
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ⟨x, hxL⟩).mpr h1
   have hVLQ : ⁅V, L⁆ ≤ Q := by
     have h1 : ⁅V, L⁆ ≤ pCoreOf 2 L :=
       (le_inf (commutator_le_left_of_le_normalizer (hLG.trans hGV))
         (commutator_le_right_of_le_normalizer (hVG.trans hGL))).trans hVL
-    rw [commutator_eq_commutator_commutator_of_perfect' hperf (hVG.trans hGL)]
+    rw [CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.commutator_eq_commutator_commutator_k334 hperf (hVG.trans hGL)]
     exact (Subgroup.commutator_mono h1 le_rfl).trans hOLQ
   have hvK : ∀ v ∈ V, ∀ g ∈ L, v⁻¹ * (g * v * g⁻¹) ∈ Q := by
     intro v hv g hg
@@ -61,7 +65,7 @@ theorem burnsideC135_centralizer_conj (hα : IsModO2Surj L α) (hLG : L ≤ G₀
   have haO : (a : G) ∈ pCoreOf 2 L := by
     have h2 : a ∈ α.ker := ha
     rw [hα.2] at h2
-    exact (mem_pCoreOf_iff' a).mpr h2
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 a).mpr h2
   have haQ : ∀ q ∈ Q, q * (a : G) = a * q := fun q hq => by
     have h := conj_eq_of_isSumOfNaturalModulesVia hN ha hq
     calc q * (a : G) = (a : G) * q * (a : G)⁻¹ * a := by rw [h]
@@ -190,13 +194,6 @@ theorem burnsideC135_isElemAbelian_centralizer [Fintype F] [CharP F 2] (hα : Is
   rw [sq]
   exact h
 
-theorem burnsideC135_slNat_surj {K : Type*} [Group K] {α : K →* ↥(StatedSL 3 F)}
-    (hα : Function.Surjective α) : Function.Surjective (slNat α) := by
-  intro γ
-  obtain ⟨g, hg⟩ := hα (specialLinearGroupEquivStatedSL 3 F γ)
-  refine ⟨g, ?_⟩
-  simp only [slNat, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, hg, MulEquiv.symm_apply_apply]
-
 theorem burnsideC135_mem_of_commute_invol [Fintype F] (hF2 : Fintype.card F = 2)
     (hα : IsModO2Surj L α) (hLG : L ≤ G₀) (hGL : G₀ ≤ Subgroup.normalizer (L : Set G))
     (hperf : ⁅L, L⁆ = L) {k : ℕ} (hk : k ≠ 0)
@@ -284,9 +281,9 @@ theorem burnsideC135_eq_one_of_dact {Y : Matrix.SpecialLinearGroup (Fin 3) F}
   have hfix : ∀ x : Fin 3 → F, (Y : Matrix (Fin 3) (Fin 3) F).mulVec x = x := fun x =>
     congrFun (h fun _ => x) 0
   apply Subtype.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun x => ?_
-  rw [Matrix.toLin'_apply, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one, hfix x]
+  rw [Matrix.mulVecLin_apply, Matrix.SpecialLinearGroup.coe_one, Matrix.mulVecLin_one, hfix x]
   rfl
 
 theorem burnsideC135_card_le_one [Finite F] [CharP F 2] {Q : Subgroup G}
@@ -542,7 +539,7 @@ theorem burnsideC135_centralizer_eq_one [Fintype F] (hF2 : Fintype.card F = 2)
   have hbound := fun {B : Subgroup G} (hBG : B ≤ G₀) (hB : IsElemAbelian 2 B) =>
     burnsideC135_card_le_one hα hLG hGL hGQ hQV hVab hcoc β hβ hBG hB
   have hGV : G₀ ≤ Subgroup.normalizer (V : Set G) := fun g hg =>
-    mem_normalizer_inf (Subgroup.le_normalizer hg) (mem_normalizer_centralizer_of_mem (hGQ hg))
+    mem_normalizer_inf (Subgroup.le_normalizer hg) (mem_normalizer_centralizer_of_mem_normalizer (hGQ hg))
   have hVp : IsPGroup 2 V := fun x => ⟨1, Subtype.ext (by simpa using hVel.2 x x.2)⟩
   have hVO : V ≤ pCoreOf 2 G₀ := le_pCoreOf_of_le_normalizer 2 inf_le_left hGV hVp
   have hQcard : Nat.card Q = Nat.card F ^ 6 := by
@@ -553,12 +550,12 @@ theorem burnsideC135_centralizer_eq_one [Fintype F] (hF2 : Fintype.card F = 2)
     have h2 : Nat.card Q = 1 := by
       rw [le_bot_iff.mp h1, Subgroup.card_bot]
     rw [hQcard] at h2
-    have h3 := two_le_card_field (F := F)
+    have h3 := two_le_card_field (K := F)
     have h4 : 2 ^ 6 ≤ Nat.card F ^ 6 := Nat.pow_le_pow_left h3 6
     omega
   obtain ⟨A, hA, hAV⟩ := exists_isMaxElemAbelian_ne hMS hS hVO hGV hV1 hVel
     fun B hBG hB => (hbound hBG hB).1
-  have hVS : V ≤ S := hVO.trans (pCoreOf_two_le_of_isSylowTwoOf hS)
+  have hVS : V ≤ S := hVO.trans (F53Push.pCoreOf_le_of_sylow hS)
   have hAcard : Nat.card A = Nat.card V :=
     le_antisymm (hbound (hA.1.trans hS.1) hA.2.1).1 (hA.2.2 V hVS hVel)
   rcases (hbound (hA.1.trans hS.1) hA.2.1).2 hAcard with h | h
@@ -576,7 +573,7 @@ theorem burnsideC135_pCoreOf_eq_one [Fintype F] (hF2 : Fintype.card F = 2)
   · rw [← hV]
     have huL : u ∈ L := pCoreOf_le 2 L hu
     refine ⟨hLG huL, Subgroup.mem_centralizer_iff.mpr fun q hq => ?_⟩
-    have h1 : (⟨u, huL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := (mem_pCoreOf_iff' ⟨u, huL⟩).mp hu
+    have h1 : (⟨u, huL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ⟨u, huL⟩).mp hu
     rw [← hα.2] at h1
     have h2 : u * q * u⁻¹ = q := conj_eq_of_isSumOfNaturalModulesVia hN h1 hq
     calc q * u = u * q * u⁻¹ * u := by rw [h2]
@@ -634,13 +631,13 @@ theorem burnsideC135_c136_of_centralizer [Fintype F] [CharP F 2] {R₀ S : Subgr
     simpa using h3
   have hQO2 : Q ≤ pCoreOf 2 G₀ :=
     commutator_le_left_of_le_normalizer (hLG.trans (le_normalizer_pCoreOf 2 G₀))
-  have hQS : Q ≤ S := hQO2.trans (pCoreOf_two_le_of_isSylowTwoOf hS)
+  have hQS : Q ≤ S := hQO2.trans (F53Push.pCoreOf_le_of_sylow hS)
   have hQmax : IsMaxElemAbelian S Q :=
     ⟨hQS, hQel, fun B hBS hB => (hbound (hBS.trans hS.1) hB).1.trans hQcard.ge⟩
   have hQne : Q ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hQcard
-    have h2 := two_le_card_field (F := F)
+    have h2 := two_le_card_field (K := F)
     have h3 : 2 ^ 6 ≤ Nat.card F ^ 6 := Nat.pow_le_pow_left h2 6
     omega
   obtain ⟨A, hAmax, hAQ⟩ := exists_isMaxElemAbelian_ne hMS hS hQO2 hGQ hQne hQel

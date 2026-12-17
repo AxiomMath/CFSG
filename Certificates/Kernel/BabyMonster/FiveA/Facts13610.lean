@@ -11,6 +11,8 @@ public import CFSG.Certificates.Kernel.BabyMonster.FiveA.Wf
 public import Certificates.Kernel.BabyMonster.ChainN
 public import Certificates.Kernel.BabyMonster.FiveA.Basic
 public import Certificates.Kernel.BabyMonster.FiveA.RankLin
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -29,7 +31,7 @@ theorem a1_eq : stripMat a1 = MX * MH ^ 4 * MX ^ 4 := by
     (by bm_strips4 CFSG.KC.BM.FiveA.ca1 69), h_sq2, x_sq2]
 
 theorem p2_eq : stripMat p2 = MH ^ 2 * MH ^ 4 := by
-  rw [← mul1 Five.wf_f86_sq1 Five.wf_f86_sq2 (by bm_strips4 CFSG.KC.BM.FiveA.cp2 69), h_sq1,
+  rw [← E35.mulA Five.wf_f86_sq1 Five.wf_f86_sq2 (by bm_strips4 CFSG.KC.BM.FiveA.cp2 69), h_sq1,
     h_sq2]
 
 theorem a3_eq : stripMat a3 = MH ^ 7 * stripMat a1 * stripMat p2 * stripMat a1 * MH ^ 3 *
@@ -65,7 +67,7 @@ theorem uWord_eq : uWord MX MH = stripMat a3 := by
 
 theorem fact13610 : Fact13610 MX MH := by
   have huu : stripMat a3 * stripMat a3 = 1 :=
-    one1 wf_a3 wf_a3 (by bm_strips4 CFSG.KC.BM.FiveA.uu 69)
+    E35.oneA wf_a3 wf_a3 (by bm_strips4 CFSG.KC.BM.FiveA.uu 69)
   have hrT : (MH ^ 4 - 1).rank = 2048 := by
     rw [← h_sq2]
     exact rank_sub_one_of_cert (by norm_num) Five.wf_f86_sq2 wf_PrkT wf_RrkT
@@ -86,11 +88,11 @@ theorem fact13612 : Fact13612 MX MH := by
   have hq2 : qTwoW MX MH = stripMat Five.Q2 := by rw [qTwoW, hq1, q_two]
   have hq3 : qThreeW MX MH = stripMat Five.Q3 := by rw [qThreeW, hq1, q_three]
   have hb4 : stripMat Five.Q2 * stripMat Five.Q3 = stripMat b4 :=
-    mul1 Five.wf_Q2 Five.wf_Q3 (by bm_strips4 CFSG.KC.BM.FiveA.cb4 69)
+    E35.mulA Five.wf_Q2 Five.wf_Q3 (by bm_strips4 CFSG.KC.BM.FiveA.cb4 69)
   have hb5 : stripMat Five.f86_sq2 * stripMat b4 = stripMat b5 :=
-    mul1 Five.wf_f86_sq2 wf_b4 (by bm_strips4 CFSG.KC.BM.FiveA.cb5 69)
+    E35.mulA Five.wf_f86_sq2 wf_b4 (by bm_strips4 CFSG.KC.BM.FiveA.cb5 69)
   have hty : stripMat b4 * stripMat Five.f86_sq2 = stripMat b5 :=
-    mul1 wf_b4 Five.wf_f86_sq2 (by bm_strips4 CFSG.KC.BM.FiveA.tya 69)
+    E35.mulA wf_b4 Five.wf_f86_sq2 (by bm_strips4 CFSG.KC.BM.FiveA.tya 69)
   have hz : qOneW MX MH ^ 4 * qTwoW MX MH ^ 4 * qOneW MX MH * qTwoW MX MH =
       stripMat Five.Z := by
     have e := stripMat_mul_eq_of_allStrips2 (Ws := [Five.W_sq3, Five.Z]) (Ds := [Five.Q2])
@@ -107,7 +109,7 @@ theorem fact13612 : Fact13612 MX MH := by
     have h1p : q1U ^ 5 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val]; exact q5)
     have h2p : q2U ^ 5 = 1 := by
       change (hU⁻¹ * q1U * hU) ^ 5 = 1
-      rw [conj_pow', h1p]
+      rw [CFSG.Wreathed.BrauerWong.inv_conj_pow, h1p]
       group
     have i1 : q1U ^ 4 = q1U⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← pow_succ, h1p])
     have i2 : q2U ^ 4 = q2U⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← pow_succ, h2p])

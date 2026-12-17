@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecD553B
 public import CFSG.Quasithin.Background.G2
 public import CFSG.Quasithin.Background.E3Prop
 public import CFSG.Quasithin.Vol2.Ch11StatementsD
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -114,7 +115,7 @@ theorem stmt11_5_3_three (hTwo : TwoPointsFact) (hCard : CardVFact) (hRank : Ran
     have hWH : E3.wClos (fsuV T I) 0 T ≤ H := (E3.wClos_le _ _).trans hTH
     have hTN : T ≤ Subgroup.normalizer (E3.wClos (fsuV T I) 0 T : Set G) :=
       Subgroup.le_normalizer.trans (E3.normalizer_le_normalizer_wClos T)
-    have hQ := pCoreOf_two_le_of_isSylowTwoOf hsylH
+    have hQ := F53Push.pCoreOf_le_of_sylow hsylH
     have hInH' : InH T (H ⊓ Subgroup.normalizer (E3.wClos (fsuV T I) 0 T : Set G)) :=
       inH_of_le (le_inf hTH hTN) (hQ.trans (le_inf hTH hTN))
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) hH.1.2

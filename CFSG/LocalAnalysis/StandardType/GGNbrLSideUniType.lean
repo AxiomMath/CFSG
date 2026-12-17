@@ -31,7 +31,7 @@ theorem ggNbrLSideUni_typeSU {n a : ℕ} {E : Type} [Field E] [Finite E] {τ : E
   have hperfSU : Group.IsPerfect ↥(heldSU a E τ hτ) := hqSU.1
   have hcomm_eq : ⁅(heldGU a E τ hτ : Subgroup (GL (Fin a) E)), heldGU a E τ hτ⁆ =
       heldSU a E τ hτ :=
-    GGNbrLSideKit.commutator_heldGU_eq_heldSU_of_isPerfect (r := a) (E := E)
+    LocalAnalysis.GLTheoremA.K1419.commutator_heldGU_eq_of_perfect (r := a) (E := E)
       (τ := τ) (hτ := hτ) hperfSU
   have e1 : ↥(commutator (heldGU a E τ hτ)) ≃* ↥(heldSU a E τ hτ) :=
     ((Subgroup.equivMapOfInjective (commutator ↥(heldGU a E τ hτ)) (heldGU a E τ hτ).subtype

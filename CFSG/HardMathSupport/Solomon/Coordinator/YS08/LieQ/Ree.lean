@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.Derivation
 public import CFSG.LieType.ChevTwo.OppositeFixedExcReeStd
 public import CFSG.LieType.ChevTwo.OppositeFixedExcBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -90,7 +92,7 @@ theorem radRigidInner_reeGamma_of_oddLI (h : ∀ j, ReeLIOddAt K a j) :
       _ = g⁻¹ * (s * x) * g := by rw [hs']
       _ = g⁻¹ * s * g * (g⁻¹ * x * g) := by group
   have hyo : Nat.Coprime (orderOf (g⁻¹ * x * g)) 2 := by
-    have h1 : orderOf (g⁻¹ * x * g) = orderOf x := by simpa using orderOf_conj_eq g⁻¹ x
+    have h1 : orderOf (g⁻¹ * x * g) = orderOf x := by simpa using Monster.GMS.orderOf_conj_aux g⁻¹ x
     rwa [h1]
   have h1 : g⁻¹ * x * g = 1 := by
     cases j with

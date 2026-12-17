@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.OrthRootInvol
 public import CFSG.HardMathSupport.Kantor79.LongRoot
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -214,11 +215,6 @@ private theorem injective_of_isSimpleGroup [IsSimpleGroup X] (ρ : X →* (V ≃
     rw [MonoidHom.mem_ker.1 hg] at this
     simpa using this.symm
 
-omit [CharP K 2] [Finite K] [FiniteDimensional K V] in
-private theorem polar_comp_subtype (U : Submodule K V) (x y : U) :
-    polar (Qf.comp U.subtype) x y = polar Qf (x : V) (y : V) := by
-  simp [polar, QuadraticMap.comp_apply]
-
 theorem eq_bot_or_eq_top_of_pow_dvd_card [IsSimpleGroup X]
     (hnd : ∀ x : V, (∀ y, polar Qf x y = 0) → x = 0)
     (ρ : X →* (V ≃ₗ[K] V)) (hρQ : ∀ g v, Qf (ρ g v) = Qf v)
@@ -262,7 +258,7 @@ theorem eq_bot_or_eq_top_of_pow_dvd_card [IsSimpleGroup X]
         intro n hn
         rw [polarBilin_apply_apply, polar_comm]
         have := hx ⟨n, hn⟩
-        rwa [polar_comp_subtype] at this
+        rwa [polar_comp_subtype'] at this
       have hxR : (x : V) ∈ U ⊓ Up := ⟨x.2, hxUp⟩
       rw [hR] at hxR
       exact Subtype.ext ((Submodule.mem_bot K).1 hxR)

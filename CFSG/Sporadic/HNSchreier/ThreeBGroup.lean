@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.HNSchreier.ThreeBRels
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.Data.ZMod.QuotientGroup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -12,9 +14,6 @@ open ThreeBRels Subgroup
 
 variable {C : Type*} [Group C] {z : C}
 
-theorem pow_mod_of {x : C} {k : ℕ} (hx : x ^ k = 1) (n : ℕ) : x ^ n = x ^ (n % k) := by
-  conv_lhs => rw [← Nat.div_add_mod n k, pow_add, pow_mul, hx, one_pow, one_mul]
-
 theorem pow3_of {x : C} (h : x * x * x = 1) : x ^ 3 = 1 := by
   rw [pow_succ, pow_two, h]
 
@@ -23,12 +22,8 @@ section Central
 variable (hz : ∀ g : C, g * z = z * g)
 include hz
 
-theorem zpow_comm (k : ℕ) (g : C) : g * z ^ k = z ^ k * g := by
-  have hc : Commute g z := hz g
-  exact (hc.pow_right k).eq
-
 theorem zl (k : ℕ) (g h : C) : g * (z ^ k * h) = z ^ k * (g * h) := by
-  rw [← mul_assoc g (z ^ k) h, zpow_comm hz k g, mul_assoc]
+  rw [← mul_assoc g (z ^ k) h, central_pow hz k g, mul_assoc]
 
 omit hz in
 theorem zz (j k : ℕ) (h : C) : z ^ j * (z ^ k * h) = z ^ (j + k) * h := by
@@ -124,7 +119,7 @@ theorem v_nf {v : C} {m0 m1 m2 m3 : ℕ} (h0 : v * xs c 0 = z ^ m0 * (xs c 0 * v
     (h3 : v * xs c 3 = z ^ m3 * (xs c 3 * v)) (a b0 b1 b2 b3 : ℕ) :
     v * nf z c a b0 b1 b2 b3 =
       z ^ (m0 * b0 + (m1 * b1 + (m2 * b2 + m3 * b3))) * (nf z c a b0 b1 b2 b3 * v) := by
-  have ha : v * z ^ a = z ^ 0 * (z ^ a * v) := by rw [pow_zero, one_mul, zpow_comm hz]
+  have ha : v * z ^ a = z ^ 0 * (z ^ a * v) := by rw [pow_zero, one_mul, central_pow hz]
   have := cmul hz ha (cmul hz (v_pow hz h0 b0) (cmul hz (v_pow hz h1 b1)
     (cmul hz (v_pow hz h2 b2) (v_pow hz h3 b3))))
   rw [zero_add] at this
@@ -333,7 +328,7 @@ theorem c0_bad {j : ℕ} (hj : j % 3 ≠ 0) (k : ℕ) :
           c 0 ^ 3 * xs c 0 * (c 0 ^ 3)⁻¹ := by group
       rw [this, hc3]; group
     have ez : c 0 * (z ^ k * xs c 0) * (c 0)⁻¹ = z ^ k * (c 0 * xs c 0 * (c 0)⁻¹) := by
-      rw [← mul_assoc, zpow_comm hz k (c 0)]
+      rw [← mul_assoc, central_pow hz k (c 0)]
       group
     rw [e, ez, c0_x0 h] at e'
     exact nf_ne hz h 0 (k + 1) (by
@@ -346,15 +341,10 @@ section Quat
 variable {a b : C} (a4 : a * a * (a * a) = 1) (ane : a * a ≠ 1) (bsq : b * b = a * a)
   (aba : a * b * a = b)
 
-include a4 in
-theorem a_pow4 : a ^ 4 = 1 := by
-  rw [← a4]
-  simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-
 include a4 ane in
 theorem ord_a : orderOf a = 4 := by
   have := orderOf_eq_prime_pow (p := 2) (n := 1) (x := a) (by rw [pow_one, pow_two]; exact ane)
-    (by rw [← a_pow4 a4]; norm_num)
+    (by rw [← pow_four_eq_one_of_sq a4]; norm_num)
   rw [this]
   norm_num
 
@@ -364,7 +354,7 @@ theorem b_mul_pow : ∀ i : ℕ, b * a ^ i = a ^ (3 * i) * b
   | i + 1 => by
     have hba : b * a = a ^ 3 * b := by
       have e : a ^ 3 * (a * b * a) = a ^ 4 * (b * a) := by group
-      rw [aba, a_pow4 a4, one_mul] at e
+      rw [aba, pow_four_eq_one_of_sq a4, one_mul] at e
       exact e.symm
     rw [pow_succ, ← mul_assoc, b_mul_pow i, mul_assoc, hba, ← mul_assoc, ← pow_add]
     ring_nf
@@ -424,7 +414,7 @@ theorem card_H : Nat.card (closure ({a, b} : Set C)) = 8 := by
       · exact absurd e'.symm (pow_ne_pow_mul ane aba _ _)
       · rw [hpow i j (mul_right_cancel e')]
     · rintro ⟨g, hg⟩
-      have hmod : ∀ i : ℕ, a ^ i = a ^ (i % 4) := pow_mod_of (a_pow4 a4)
+      have hmod : ∀ i : ℕ, a ^ i = a ^ (i % 4) := pow_mod_of (pow_four_eq_one_of_sq a4)
       obtain ⟨i, rfl | rfl⟩ := mem_H a4 bsq aba hg
       · exact ⟨(⟨i % 4, Nat.mod_lt _ (by norm_num)⟩, false), Subtype.ext (hmod i).symm⟩
       · exact ⟨(⟨i % 4, Nat.mod_lt _ (by norm_num)⟩, true),
@@ -439,7 +429,7 @@ theorem invol_H {t : C} (ht : t ∈ closure ({a, b} : Set C)) (htt : t * t = 1) 
   · rw [← pow_add] at htt
     have hd := orderOf_dvd_of_pow_eq_one htt
     rw [ord_a a4 ane] at hd
-    rw [pow_mod_of (a_pow4 a4)] at ht1 ⊢
+    rw [pow_mod_of (pow_four_eq_one_of_sq a4)] at ht1 ⊢
     have hi : i % 4 = 0 ∨ i % 4 = 2 := by omega
     rcases hi with hi | hi <;> rw [hi] at ht1 ⊢
     · exact absurd (pow_zero a) ht1
@@ -449,7 +439,7 @@ theorem invol_H {t : C} (ht : t ∈ closure ({a, b} : Set C)) (htt : t * t = 1) 
     rw [← htt, ← mul_assoc, mul_assoc (a ^ i), b_mul_pow a4 aba i, ← mul_assoc, ← pow_add,
       mul_assoc, bsq]
     have e : i + 3 * i = 4 * i := by ring
-    rw [e, pow_mul, a_pow4 a4, one_pow, one_mul]
+    rw [e, pow_mul, pow_four_eq_one_of_sq a4, one_pow, one_mul]
 
 end Quat
 
@@ -707,7 +697,7 @@ theorem threeB_core [Finite C] (hC : Nat.card C = 29160) (hy : y = c 6 * c 0 * c
         exact hr
       obtain ⟨a, ha⟩ := center_R hz h hsR (hX _ hs)
       have e : g = k⁻¹ * (k * g * k⁻¹) * k := by group
-      rw [ha, mul_assoc, ← zpow_comm hz a k, ← mul_assoc, inv_mul_cancel, one_mul] at e
+      rw [ha, mul_assoc, ← central_pow hz a k, ← mul_assoc, inv_mul_cancel, one_mul] at e
       rw [e]
       exact pow_mem (z_mem h) a
     · exfalso

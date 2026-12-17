@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6B
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma6
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6L3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -127,11 +129,6 @@ theorem bv_eq_zero_iff (D : L3Data H ⊤ Z) (u : W) : bv D u = 0 ↔ u ∈ Z := 
 
 end Coord
 
-theorem conjAct_coe {G : Type*} [Group G] (V : Subgroup G)
-    (g : ↥(Subgroup.normalizer (V : Set G))) (u : ↥V) :
-    ((conjAct V g u : ↥V) : G) = g * u * (g : G)⁻¹ :=
-  CFSG.Quasithin.AutOn.coe_conjAct_apply V g u
-
 variable {G : Type} [Group G] [Finite G]
 
 namespace Ctx
@@ -156,7 +153,7 @@ theorem CV_le_Q : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (
     have := (isSimpleGroup_sl_zmod_two (m := 3) le_rfl).1
     exact e.isSimpleGroup
   have hO2 : pCoreOf 2 (autOn L V) = ⊥ :=
-    pCoreOf_eq_bot_of_simple c.simple (fun hp => by
+    He7.pCoreOf_two_eq_bot_of_simple c.simple (fun hp => by
       obtain ⟨n, hn⟩ := hp.exists_card_eq
       rw [c.card168] at hn
       have h8 : n < 8 :=
@@ -165,7 +162,7 @@ theorem CV_le_Q : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (
   have hker := InternalSec.isPGroup_ker_of_simple c.f.normalizes hs3 hO2 c.f.notCent
   have hp : IsPGroup 2 ↥((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G)) := by
     intro x
-    obtain ⟨k, hk⟩ := L1286.exists_two_pow_mem_of_mem_sup hyp.sylow.1 hyp.normalizes x.2.1
+    obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hyp.sylow.1 hyp.normalizes x.2.1
     have hk' : (x : G) ^ 2 ^ k ∈ L ⊓ Subgroup.centralizer (V : Set G) :=
       ⟨hk, Subgroup.pow_mem _ x.2.2 _⟩
     obtain ⟨m, hm⟩ := hker ⟨_, hk'⟩
@@ -200,7 +197,7 @@ noncomputable abbrev cv (D : L3Data (autOn L V) ⊤ (fixV (autOn L V))) : Vec :=
 
 theorem mem_fixV_iff {u : ↥V} :
     u ∈ fixV (autOn L V) ↔ (u : G) ∈ Subgroup.centralizer (L : Set G) := by
-  rw [fixV_autOn_eq c.f.normalizes, Subgroup.mem_subgroupOf]
+  rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf c.f.normalizes, Subgroup.mem_subgroupOf]
 
 theorem bv_eq_zero_iff' (D : L3Data (autOn L V) ⊤ (fixV (autOn L V))) (u : ↥V) :
     bv D u = 0 ↔ (u : G) ∈ Subgroup.zpowers z := by
@@ -258,7 +255,7 @@ theorem conj_mem_E (D : L3Data (autOn L V) ⊤ (fixV (autOn L V))) {x : G}
     (hxN : x ∈ Subgroup.normalizer (V : Set G)) {γ : Γ} (hγx : D.rho γ = conjAct V ⟨x, hxN⟩)
     (hγ : act γ (c.cv D) = c.cv D) {e : G} (he : e ∈ E) : x * e * x⁻¹ ∈ E := by
   have h1 := c.rho_mem_E D hγ (u := ⟨e, c.EV he⟩) he
-  rw [hγx, conjAct_coe] at h1
+  rw [hγx, AutOn.coe_conjAct_apply] at h1
   exact h1
 
 theorem mem_normalizer_E (D : L3Data (autOn L V) ⊤ (fixV (autOn L V))) {x : G}
@@ -282,7 +279,7 @@ theorem act_cv_of_normalizes (D : L3Data (autOn L V) ⊤ (fixV (autOn L V))) {x 
     {γ : Γ} (hγx : D.rho γ = conjAct V ⟨x, hxN⟩) : act γ (c.cv D) = c.cv D := by
   have h1 : x * v * x⁻¹ ∈ E := (Subgroup.mem_normalizer_iff.1 hxE v).1 c.vE
   have h2 : ((D.rho γ (⟨v, c.EV c.vE⟩ : ↥V) : ↥V) : G) ∈ E := by
-    rw [hγx, conjAct_coe]
+    rw [hγx, AutOn.coe_conjAct_apply]
     exact h1
   rw [c.mem_E_iff D, bv_rho] at h2
   rcases h2 with h | h
@@ -355,7 +352,7 @@ theorem mem_AS_of_fix (D : L3Data (autOn L V) ⊤ (fixV (autOn L V))) {γ : Γ}
   have hτv : D.rho τ (⟨v, c.EV c.vE⟩ : ↥V) ≠ ⟨v, c.EV c.vE⟩ := by
     intro h
     have h1 := congrArg Subtype.val h
-    rw [hτ, conjAct_coe] at h1
+    rw [hτ, AutOn.coe_conjAct_apply] at h1
     exact c.vz_ne_v (ht₀v.symm.trans h1)
   have hτodd : OddAt (c.cv D) τ := by
     by_contra hτo
@@ -411,20 +408,20 @@ theorem mem_AS_of_R1 (D : L3Data (autOn L V) ⊤ (fixV (autOn L V))) {r : G} (hr
     rw [← e8, h2]
   have hfix : D.rho γ (⟨v, c.EV c.vE⟩ : ↥V) = ⟨v, c.EV c.vE⟩ := by
     apply Subtype.ext
-    rw [hγ, conjAct_coe]
+    rw [hγ, AutOn.coe_conjAct_apply]
     have := Subgroup.mem_centralizer_iff.1 hr.2 v c.vE
     simp only
     rw [← this, mul_inv_cancel_right]
   exact c.mem_AS_of_fix D hγc h8 hfix
 
 theorem card_autOn_R1 : Nat.card (autOn c.R1 V) = 4 := by
-  rw [card_autOn_eq_relIndex c.R1_le_NV]
+  rw [AutOn.card_autOn_eq_relIndex c.R1_le_NV]
   have hR : c.R1 ⊓ Subgroup.centralizer (V : Set G) = T ⊓ Subgroup.centralizer (V : Set G) := by
     refine le_antisymm (inf_le_inf_right _ c.R1_le_T) (le_inf (inf_le_inf_left T ?_) inf_le_right)
     exact Subgroup.centralizer_le c.EV
   rw [hR]
   have h8 := c.card_autOn_T
-  rw [card_autOn_eq_relIndex c.f.T_le] at h8
+  rw [AutOn.card_autOn_eq_relIndex c.f.T_le] at h8
   have h2 := c.R1_facts.2
   have hle : T ⊓ Subgroup.centralizer (V : Set G) ≤ c.R1 :=
     inf_le_inf_left T (Subgroup.centralizer_le c.EV)
@@ -567,7 +564,7 @@ theorem Hp_lt : c.Hp < L ⊔ T := by
   exact hγ (c.act_cv_of_normalizes D hlN (hLE hlL) hl.symm)
 
 theorem Hp_odd : ¬ 2 ∣ c.Hp.relIndex (L ⊔ T) := by
-  have hT := isSylowTwoOf_of_quasithinIsSylowTwo c.sylow (le_sup_right : T ≤ L ⊔ T)
+  have hT := isSylowTwoOf_of_isSylowTwo c.sylow (le_sup_right : T ≤ L ⊔ T)
   intro h2
   apply hT.2.2
   have h1 := Subgroup.relIndex_mul_relIndex T c.Hp (L ⊔ T) c.T_le_Hp inf_le_left

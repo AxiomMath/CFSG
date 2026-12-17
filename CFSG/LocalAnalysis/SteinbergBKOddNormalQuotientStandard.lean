@@ -181,7 +181,7 @@ theorem simple_involution_centralizer_odd_normal_quotient_standardness [Finite F
     rw [hcomp, ← Subgroup.map_map, hS, MonoidHom.map_zpowers]
   have hJbq : CFSG.Assembly.IsQuasisimple (J.map θ) :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
-      (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup hJbnab)
+      (RankThreeTheoremC.zja_isQuasisimple_of_simple hJbnab)
   have hEb : ∃ Eb : Subgroup (F ⧸ R), Eb ≤ J.map θ ∧ CFSG.Assembly.IsElemAbelian 2 Eb ∧
       Nat.card Eb = 4 := by
     obtain ⟨E, hEJ, hEab, hE4⟩ := hE

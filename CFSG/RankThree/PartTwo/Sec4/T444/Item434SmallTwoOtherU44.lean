@@ -6,7 +6,6 @@ import CFSG.RankThree.PartTwo.Sec4.Item47Unitary
 import CFSG.RankThree.PartTwo.Sec21.Item229Orders
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 import CFSG.Models.PGLOrders
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherKit
 import CFSG.GroupTheory.BaerSuzuki
@@ -14,6 +13,12 @@ import CFSG.RankThree.PartTwo.Sec21.Item22Tools
 import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
 import CFSG.RankThree.PartTwo.Sec8.Statements
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -40,7 +45,7 @@ theorem not_three_dvd_card_outer_U44 : ¬ 3 ∣ Nat.card (Outer (projSU 4 2 2)) 
 
 theorem center_U44 : Subgroup.center (projSU 4 2 2) = ⊥ := by
   have : IsSimpleGroup (projSU 4 2 2) := Sec21.isSimpleGroup_projSU (by norm_num) (by norm_num)
-  exact Item434Spor.center_eq_bot_of_simple (by rw [card_U44]; norm_num)
+  exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [card_U44]; norm_num)
 
 variable {G : Type} [Group G] [Finite G] {A M Q : Subgroup G}
 

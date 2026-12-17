@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.G2Multiplier
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
 public import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -23,7 +25,7 @@ theorem ggNbrG2Off_cover_injective
     intro l₁ l₂
     obtain ⟨c, hc, a, ha, rfl⟩ := decomp l₁
     obtain ⟨d, hd, b, hb, rfl⟩ := decomp l₂
-    rw [CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hc hd,
+    rw [commutatorElement_mul_central' hc hd,
       commutatorElement_def]
     exact s.range.mul_mem (s.range.mul_mem (s.range.mul_mem ha hb) (s.range.inv_mem ha))
       (s.range.inv_mem hb)

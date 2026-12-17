@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.ConditionalGlobalDegreesRows
 public import CFSG.CharacterTheory.Wreathed.ConditionalCompleteBaseTheorem
 public import CFSG.CharacterTheory.Wreathed.ConditionalFiveFixedCharacters
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -196,7 +197,7 @@ theorem rowP {t : ℕ} (ht : t ∈ Finset.Ico 1 M) (e : Fin 2) (I : ZMod m × ZM
       by_contra hne
       exact h (by simp [unitVector, hne, T.P_ne_Q ht hr e (1 - er r)])
     obtain ⟨rfl, rfl⟩ := T.P_inj ht hr hP
-    simp [labelRep, ite_eq_right (fin_two_one_sub_ne (er t))]
+    simp [labelRep, ite_eq_right (one_sub_ne (er t))]
 
 theorem rowQ {t : ℕ} (ht : t ∈ Finset.Ico 1 M) (e : Fin 2) (I : ZMod m × ZMod m) :
     Cz I.1 I.2 (Q t e) =
@@ -225,7 +226,7 @@ theorem rowQ {t : ℕ} (ht : t ∈ Finset.Ico 1 M) (e : Fin 2) (I : ZMod m × ZM
       by_contra hne
       exact h (by simp [unitVector, hne, hQP r hr (1 - er r)])
     obtain ⟨rfl, rfl⟩ := T.Q_inj ht hr hQ'
-    simp [labelRep, ite_eq_right (fin_two_one_sub_ne (er t))]
+    simp [labelRep, ite_eq_right (one_sub_ne (er t))]
 
 theorem rowψ {I : ZMod m × ZMod m} (hI : I ∈ V) (I' : ZMod m × ZMod m) :
     Cz I'.1 I'.2 (ψ I) = if I' ∈ MulAction.orbit (dualGroup m) I then ρ₀ else 0 := by

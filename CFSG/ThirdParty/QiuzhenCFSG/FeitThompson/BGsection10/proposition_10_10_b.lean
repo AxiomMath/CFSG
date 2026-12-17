@@ -60,13 +60,13 @@ public theorem CFSG.proposition_10_10_b
       exact mul_comm (x : A) (y : A)
     have hgen_top : 2 ≤ generatorRank (⊤ : Subgroup A) := by
       have hgenA : 2 ≤ generatorRank A :=
-        section10_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq_pre
+        CFSG.section9_c92_generatorRank_at_least_two_of_elementaryAbelian_card_p_sq
           (p := p.val) (A := A) hA.1.1
       have hgen_eq : generatorRank (⊤ : Subgroup A) = generatorRank A := by
         rw [generatorRank_eq_group_rank, generatorRank_eq_group_rank]
         exact Group.rank_congr Subgroup.topEquiv
       simpa [hgen_eq] using hgenA
-    exact section10_groupRank_at_least_two_of_generatorRank_subgroup
+    exact CFSG.section9_c93_groupRank_at_least_two_of_generatorRank_subgroup
       (G := A) (q := p.val) p.property htop_le_center htop_p htop_comm hgen_top
   have htrans :
       ConjugationActionTransitiveOn (section7K A)
@@ -82,17 +82,17 @@ public theorem CFSG.proposition_10_10_b
     section8_isSubnormalIn_of_nilpotent (G := G) hAP₀
   have hP₀π : IsPiSubgroup (subgroupPrimeSet A) (P₀ : Subgroup G) := by
     have hsingle : IsPiSubgroup (G := G) ({p} : Set Nat.Primes) (P₀ : Subgroup G) :=
-      section8_isPiSubgroup_singleton_of_isPGroup P₀.isPGroup
+      CFSG.isPiSubgroup_singleton_of_isPGroup P₀.isPGroup
     simpa [hAπ] using hsingle
   have hres₀ :=
-    theorem_7_4 (G := G) (A := A) (P := (P₀ : Subgroup G))
+    CFSG.theorem_7_4_core (G := G) (A := A) (P := (P₀ : Subgroup G))
       hHyp hqA hP₀proper hAsubnormalP₀ hP₀π htrans
   have hbotFam :
       (⊥ : Subgroup G) ∈ section7HFamily (⊤ : Subgroup G) (P₀ : Subgroup G)
         ({q} : Set Nat.Primes) := by
     exact section8_bot_mem_section7HFamily_top (G := G) (P₀ : Subgroup G) ({q} : Set Nat.Primes)
   obtain ⟨Q₀, hQ₀star, _hbot_le_Q₀⟩ :=
-    section8_exists_mem_section7HStarFamily_of_mem_family (G := G) hbotFam
+    CFSG.exists_mem_section7HStarFamily_of_mem_family (G := G) hbotFam
   have hQ₀A : Q₀ ∈ section7HStarFamily (⊤ : Subgroup G) A ({q} : Set Nat.Primes) :=
     hres₀.2.2.1 hQ₀star
   obtain ⟨k, hkQ⟩ := htrans Q₀ hQ₀A Q hQ
@@ -100,7 +100,7 @@ public theorem CFSG.proposition_10_10_b
   have hPconj : (P : Subgroup G) = (P₀ : Subgroup G).conjBy (k : G) := by
     simpa [P] using section10_sylow_smul_coe_eq_conjBy (G := G) P₀ (k : G)
   have hkCent : (k : G) ∈ Subgroup.centralizer (A : Set G) :=
-    section10_section7K_le_centralizer (G := G) A k.property
+    CFSG.section7K_le_centralizer (G := G) A k.property
   have hAP : A ≤ (P : Subgroup G) := by
     intro a ha
     rw [hPconj]
@@ -128,10 +128,10 @@ public theorem CFSG.proposition_10_10_b
     section8_isSubnormalIn_of_nilpotent (G := G) hAP
   have hPπ : IsPiSubgroup (subgroupPrimeSet A) (P : Subgroup G) := by
     have hsingle : IsPiSubgroup (G := G) ({p} : Set Nat.Primes) (P : Subgroup G) :=
-      section8_isPiSubgroup_singleton_of_isPGroup P.isPGroup
+      CFSG.isPiSubgroup_singleton_of_isPGroup P.isPGroup
     simpa [hAπ] using hsingle
   have hres :=
-    theorem_7_4 (G := G) (A := A) (P := (P : Subgroup G))
+    CFSG.theorem_7_4_core (G := G) (A := A) (P := (P : Subgroup G))
       hHyp hqA hPproper hAsubnormalP hPπ htrans
   obtain ⟨V, hVcomp⟩ := section10_exists_complementInNormalizer (G := G) P
   have hPder :

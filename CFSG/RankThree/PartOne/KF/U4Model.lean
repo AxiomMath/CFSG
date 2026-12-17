@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartOne.KF.U4Blk
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -49,23 +53,9 @@ theorem nonempty_gramSU_two_mulEquiv_SL2 {ℓ f : ℕ} {K : Type} [Field K]
     (idForm_isSymm h 2) (idForm_separatingLeft h 2) hfr
   exact ⟨φ.symm.trans ψ⟩
 
-theorem center_SL2_eq_bot {F : Type} [Field F] [CharP F 2] :
-    Subgroup.center (SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2
-  have hr1 : r = 1 := by
-    have h0 : (r - 1) ^ 2 = 0 := by linear_combination hr - (r - 1) * h2
-    exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h0)
-  subst hr1
-  ext1
-  rw [Matrix.SpecialLinearGroup.coe_one, ← hrA, map_one]
-
 theorem nonempty_SL2_mulEquiv_statedProj {F : Type} [Field F] [CharP F 2] :
     Nonempty (SpecialLinearGroup (Fin 2) F ≃* StatedProj (StatedSL 2 F)) :=
-  ⟨((QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot).trans
+  ⟨((QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot').trans
     QuotientGroup.quotientBot).symm.trans (projectiveSpecialLinearGroupEquivStatedProj 2 F)⟩
 
 theorem su2_model {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) (hf : 2 ≤ f) :
@@ -78,7 +68,7 @@ theorem su2_model {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) (h
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   have hcard : Nat.card h.fixedField = 2 ^ f := h.card_fixedField
-  have : CharP h.fixedField 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hcard
+  have : CharP h.fixedField 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have h4 : ∃ s : Finset h.fixedField, s.card = 4 := by
     have := Fintype.ofFinite h.fixedField
     have hle : 4 ≤ (Finset.univ : Finset h.fixedField).card := by
@@ -89,7 +79,7 @@ theorem su2_model {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) (h
   obtain ⟨e⟩ := nonempty_SL2_mulEquiv_statedProj (F := h.fixedField)
   exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv φ.symm
       (CFSG.RankThree.Classical.isQuasisimple_SL2 h4),
-    by rw [← Subgroup.map_center_eq φ.symm, center_SL2_eq_bot, Subgroup.map_bot],
+    by rw [← Subgroup.map_center_eq φ.symm, center_SL2_eq_bot', Subgroup.map_bot],
     h.fixedField, inferInstance, inferInstance, hcard, ⟨φ.trans e⟩⟩
 
 theorem blk_model {f n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) (hf : 2 ≤ f)
@@ -116,14 +106,6 @@ section Orders
 
 open CFSG.Open CFSG.Timmesfeld.ClassicalOrders
 
-theorem ordA_one_two_pow {f : ℕ} (hf : 1 ≤ f) :
-    ordA 1 (2 ^ f) = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
-  have hg : Nat.gcd 2 (2 ^ f - 1) = 1 :=
-    Nat.coprime_two_left.mpr (by simpa using odd_two_pow_pow_sub_one hf (n := 1) le_rfl)
-  have h1 : Finset.Icc 2 (1 + 1) = {2} := by decide
-  simp only [ordA, h1, Finset.prod_singleton, hg, Nat.div_one, Nat.reduceAdd, Nat.reduceMul,
-    Nat.reduceDiv, pow_one]
-
 theorem ordTwistedA_two_mul_gcd (q : ℕ) :
     ordTwistedA 2 q * Nat.gcd 3 (q + 1) = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) := by
   have h2 : Finset.Icc 2 (2 + 1) = {2, 3} := by decide
@@ -141,23 +123,11 @@ theorem ordTwistedA_two_mul_gcd (q : ℕ) :
     simpa using Odd.nat_add_dvd_pow_add_pow q 1 (by decide : Odd 3)
   exact Dvd.dvd.mul_left (Dvd.dvd.mul_left ((Nat.gcd_dvd_right 3 (q + 1)).trans h3) _) _
 
-theorem eq_of_two_pow_mul_eq_of_odd {f g m n : ℕ} (hm : Odd m) (hn : Odd n)
-    (h : 2 ^ f * m = 2 ^ g * n) : f = g := by
-  have h1 : f ≤ g := by
-    have h' : 2 ^ f ∣ 2 ^ g * n := ⟨m, h.symm⟩
-    have := (Nat.Coprime.pow_left f (Nat.coprime_two_left.mpr hn)).dvd_of_dvd_mul_right h'
-    exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp this
-  have h2 : g ≤ f := by
-    have h' : 2 ^ g ∣ 2 ^ f * m := ⟨n, h⟩
-    have := (Nat.Coprime.pow_left g (Nat.coprime_two_left.mpr hm)).dvd_of_dvd_mul_right h'
-    exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp this
-  omega
-
 theorem ordA_one_ne_ordTwistedA_two {f f' : ℕ} (hf : 1 ≤ f) (hf' : 1 ≤ f') :
     CFSG.Open.ordA 1 (2 ^ f) ≠ CFSG.Open.ordTwistedA 2 (2 ^ f') := by
   intro heq
   have hB := ordTwistedA_two_mul_gcd (2 ^ f')
-  rw [← heq, ordA_one_two_pow hf] at hB
+  rw [← heq, Quasithin.Vol2.Ch11.SecB.ordA_one_two_pow_eq hf] at hB
   generalize hd : Nat.gcd 3 (2 ^ f' + 1) = d at hB
   have hdodd : Odd d := by
     rw [← Nat.coprime_two_left]
@@ -165,13 +135,13 @@ theorem ordA_one_ne_ordTwistedA_two {f f' : ℕ} (hf : 1 ≤ f) (hf' : 1 ≤ f')
   have hd1 : 1 ≤ d := by
     rcases hdodd with ⟨k, rfl⟩
     omega
-  have h1 : Odd ((2 ^ f) ^ 2 - 1) := odd_two_pow_pow_sub_one hf (by norm_num)
+  have h1 : Odd ((2 ^ f) ^ 2 - 1) := odd_pow_sub_one_two_pow hf (by norm_num)
   have h2 : Odd (((2 ^ f') ^ 2 - 1) * ((2 ^ f') ^ 3 + 1)) :=
-    (odd_two_pow_pow_sub_one hf' (by norm_num)).mul (odd_two_pow_pow_add_one hf' (by norm_num))
+    (odd_pow_sub_one_two_pow hf' (by norm_num)).mul (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hf' (by norm_num))
   have key : 2 ^ f * (((2 ^ f) ^ 2 - 1) * d) = 2 ^ (3 * f') * (((2 ^ f') ^ 2 - 1) *
       ((2 ^ f') ^ 3 + 1)) := by
     rw [pow_mul', ← mul_assoc, hB]
-  have hff : f = 3 * f' := eq_of_two_pow_mul_eq_of_odd (h1.mul hdodd) h2 key
+  have hff : f = 3 * f' := eq_of_pow_mul_odd (h1.mul hdodd) h2 key
   subst hff
   generalize ha : 2 ^ f' = a at hB
   have ha2 : 2 ≤ a := by

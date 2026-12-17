@@ -2,6 +2,9 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T61.Geom
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.T61.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -33,7 +36,7 @@ theorem apply_le_of_not_le
     have := (inf_centralizer_mem_signalizers hX (B := Subgroup.zpowers b)
       (Subgroup.zpowers_le.mpr hb) h.elemAbelian.1
       (fun _ hYX _ hP => hypB_mono hYX hP)).1
-    rwa [centralizer_zpowers_eq_singleton] at this
+    rwa [centralizer_zpowers_om] at this
   have hYθ : X ⊓ Subgroup.centralizer {b} ≤ θ b := hX.2.2.1 b hb hb1
   have hbal : θ b ⊓ Subgroup.centralizer {a} ≤ θ a := h.isFunctor.balance b hb hb1 a ha ha1
   have hθY : θ b ⊓ Subgroup.centralizer {a} ≤ X ⊓ Subgroup.centralizer {b} := fun u hu =>
@@ -78,10 +81,10 @@ theorem apply_le_of_kOf_le
   have hAY : A ≤ Subgroup.normalizer
       (((θ f ⊓ Subgroup.centralizer {a'}) ⊔ (kOf (thetaOf θ E) ⊓ θ f) : Subgroup G) : Set G) := by
     intro g hg
-    refine L69.mem_normalizer_sup (L514.mem_normalizer_inf ?_ ?_)
-      (L514.mem_normalizer_inf (hDE.normalizes hg) ?_)
+    refine mem_normalizer_sup' (mem_normalizer_inf_of_mem ?_ ?_)
+      (mem_normalizer_inf_of_mem (hDE.normalizes hg) ?_)
     · exact h.isFunctor.normalized f hf hf1 hg
-    · exact mem_normalizer_centralizer_singleton
+    · exact LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_singleton_of_mem_centralizer
         (Subgroup.mem_centralizer_singleton_iff.mpr (h.comm_of_mem_A hg ha'))
     · exact h.isFunctor.normalized f hf hf1 hg
   rcases hD.eq_or_eq_top hN ha' ha'f
@@ -150,7 +153,7 @@ theorem le_apply_of_apply_le
     have ha'E : a' ∉ E := not_mem_of_mem_complement hEB ha'B ha'1
     have hsupB := h.zpowers_sup_eq_of_mem_complement hBA hBcard hfB hf1 ha'B ha'f
     have hX₁ : θ f ⊓ Subgroup.centralizer {a'} ≤ X := by
-      rw [← centralizer_zpowers_eq_singleton,
+      rw [← centralizer_zpowers_om,
         h.isFunctor.inf_centralizer_eq_thetaOf (hBA hfB) hf1 (Subgroup.zpowers_le.mpr (hBA ha'B)),
         hsupB]
       exact (thetaOf_le_apply haB ha1).trans haX

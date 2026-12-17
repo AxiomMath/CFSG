@@ -1,24 +1,14 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.Ku.Hyp
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.GH74.QTGen4.Ku
 
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.H13
-
-theorem card_perm_fin5 : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
-theorem card_perm_fin3 : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
-theorem card_mulZMod2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-  rw [Nat.card_eq_fintype_card]
-  rfl
 
 variable {G : Type} [Group G]
 
@@ -28,7 +18,7 @@ theorem KuHyp.card_M {T M H P : Subgroup G} {z : G} [Finite G] (h : KuHyp G T M 
   have hVM : pCoreOf 2 M ≤ M := CFSG.LieType.BorelTits.pCoreOf_le 2 M
   have hq : Nat.card (↥M ⧸ φ.ker) = 120 := by
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφs).toEquiv,
-      card_perm_fin5]
+      card_perm_five]
   have hk : Nat.card φ.ker = 16 := by
     rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVM).toEquiv, h.vCard]
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker, hq, hk]
@@ -38,7 +28,7 @@ theorem KuHyp.card_H {T M H P : Subgroup G} {z : G} [Finite G] (h : KuHyp G T M 
   obtain ⟨φ, hφs, hker⟩ := h.hQuot
   have hq : Nat.card (↥H ⧸ φ.ker) = 12 := by
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφs).toEquiv,
-      Nat.card_prod, card_perm_fin3, card_mulZMod2]
+      Nat.card_prod, card_perm_three, card_multiplicative_zmod_two]
   have hP := h.pExtra.2.1
   have hk : Nat.card φ.ker = 32 := by
     rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe h.pH).toEquiv]
@@ -87,26 +77,6 @@ theorem KuHyp.card_T {T M H P : Subgroup G} {z : G} [Finite G] (h : KuHyp G T M 
   obtain rfl : n = 7 := by omega
   norm_num
 
-theorem inf_center_ne_bot_aux [Finite G] {X N : Subgroup G} (hX : IsPGroup 2 ↥X) (hNX : N ≤ X)
-    (hNn : X ≤ Subgroup.normalizer (N : Set G)) (hN : N ≠ ⊥) :
-    N ⊓ (X ⊓ Subgroup.centralizer (X : Set G)) ≠ ⊥ := by
-  have : Group.IsNilpotent X := hX.isNilpotent
-  have hnormal : (N.subgroupOf X).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hNn
-  have hne : N.subgroupOf X ≠ ⊥ := by
-    intro h
-    apply hN
-    rw [← Subgroup.map_subgroupOf_eq_of_le hNX, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ Subgroup.centralizer (X : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ N ⊓ (X ⊓ Subgroup.centralizer (X : Set G)) := ⟨hy.1, y.2, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
 theorem KuHyp.card_zpowers {T M H P : Subgroup G} {z : G} (h : KuHyp G T M H P z) :
     Nat.card (Subgroup.zpowers z) = 2 := by
   have hmap : (Subgroup.center ↥P).map P.subtype = P ⊓ Subgroup.centralizer (P : Set G) := by
@@ -134,7 +104,7 @@ theorem KuHyp.z_mem_pCoreOf {T M H P : Subgroup G} {z : G} [Finite G]
     have hc := h.vCard
     rw [h0, Subgroup.card_bot] at hc
     norm_num at hc
-  have hmeet := inf_center_ne_bot_aux h.sylow.1 hVT hTn hVne
+  have hmeet := inf_center_ne_bot' h.sylow.1 hVT hTn hVne
   obtain ⟨⟨x, hx⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hmeet
   have hx1' : x ≠ 1 := fun e => hx1 (Subtype.ext e)
   have hxz : x ∈ Subgroup.zpowers z :=

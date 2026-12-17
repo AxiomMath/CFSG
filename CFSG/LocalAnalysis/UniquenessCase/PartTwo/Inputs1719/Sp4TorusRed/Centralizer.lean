@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Sp4TorusRed.P
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Sp4TorusRed.LeviStab
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusRegular
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusInverters
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -64,18 +65,11 @@ theorem sp4_mulVec_single_of_commute_torusHom {s : Fin 2 → Kˣ} {x : StatedSp 
     exact sp4_entry_eq_zero_of_commute_torusHom h (huniq k hk)
 
 omit [Finite K] in
-theorem sp4_eq_one_of_eq_inv_charTwo {u : Kˣ} (h : u = u⁻¹) : u = 1 := by
-  rcases (Units.inv_eq_self_iff u).mp h.symm with h1 | h1
-  · exact h1
-  · rw [h1]
-    exact Units.ext (by rw [Units.val_neg, Units.val_one, CharTwo.neg_eq])
-
-omit [Finite K] in
 theorem sp4_diag_ne_inl_one {s : Fin 2 → Kˣ} (h0 : s 0 = 1) (h1 : s 1 ≠ 1)
     {k : Fin 2 ⊕ Fin 2} (hk : k ≠ Sum.inl 1) :
     torusDiagSp4 s k ≠ torusDiagSp4 s (Sum.inl 1) := by
   have h1K : (1 : K) ≠ (s 1 : K) := fun h => h1 (Units.ext h.symm)
-  have hinv : (s 1)⁻¹ ≠ s 1 := fun h => h1 (sp4_eq_one_of_eq_inv_charTwo h.symm)
+  have hinv : (s 1)⁻¹ ≠ s 1 := fun h => h1 (units_eq_one_of_inv_eq h.symm)
   have hinvK : (((s 1)⁻¹ : Kˣ) : K) ≠ (s 1 : K) := fun h => hinv (Units.ext h)
   rcases k with i | i <;> fin_cases i
   · simpa [torusDiagSp4, h0] using h1K
@@ -88,7 +82,7 @@ theorem sp4_diag_ne_inl_zero {s : Fin 2 → Kˣ} (h0 : s 0 ≠ 1) (h1 : s 1 = 1)
     {k : Fin 2 ⊕ Fin 2} (hk : k ≠ Sum.inl 0) :
     torusDiagSp4 s k ≠ torusDiagSp4 s (Sum.inl 0) := by
   have h0K : (1 : K) ≠ (s 0 : K) := fun h => h0 (Units.ext h.symm)
-  have hinv : (s 0)⁻¹ ≠ s 0 := fun h => h0 (sp4_eq_one_of_eq_inv_charTwo h.symm)
+  have hinv : (s 0)⁻¹ ≠ s 0 := fun h => h0 (units_eq_one_of_inv_eq h.symm)
   have hinvK : (((s 0)⁻¹ : Kˣ) : K) ≠ (s 0 : K) := fun h => hinv (Units.ext h)
   rcases k with i | i <;> fin_cases i
   · exact absurd rfl hk
@@ -180,7 +174,7 @@ theorem sp4_mem_normalizer_of_commute_of_eq (hK : 8 ≤ Nat.card K)
     rw [hsall]
     show torusHom (1 : Fin 2 → Kˣ) = 1
     exact map_one (torusHom (r := 2) (k := K))
-  have hne : s 0 ≠ (s 0)⁻¹ := fun h => hs1 (sp4_eq_one_of_eq_inv_charTwo h)
+  have hne : s 0 ≠ (s 0)⁻¹ := fun h => hs1 (units_eq_one_of_inv_eq h)
   have hneK : (s 0 : K) ≠ (((s 0)⁻¹ : Kˣ) : K) := fun h => hne (Units.ext h)
   have hneK' : (((s 0)⁻¹ : Kˣ) : K) ≠ (s 0 : K) := fun h => hneK h.symm
   have hdiag : ∀ i : Fin 2, s i = s 0 := by
@@ -199,35 +193,11 @@ theorem sp4_mem_normalizer_of_commute_of_eq (hK : 8 ≤ Nat.card K)
     exact hneK'
 
 omit [Finite K] [CharP K 2] in
-theorem sp4_torusHom_eq_lam (t : Fin 2 → Kˣ) :
-    torusHom t = lam 0 (sl2Diag (t 0)) * lam 1 (sl2Diag (t 1)) := by
-  rw [lam_sl2Diag, lam_sl2Diag, ← map_mul]
-  congr 1
-  funext i
-  fin_cases i <;> simp
-
-omit [Finite K] [CharP K 2] in
-theorem sp4_conj_lam_one_sl2W_torusHom (t : Fin 2 → Kˣ) :
-    lam (r := 2) 1 sl2W * torusHom t * (lam (r := 2) 1 sl2W)⁻¹ =
-      lam 0 (sl2Diag (t 0)) * lam 1 (sl2Diag (t 1)⁻¹) := by
-  set s : StatedSp 2 K := lam (r := 2) 1 sl2W with hs
-  have hc : s * lam 0 (sl2Diag (t 0)) = lam 0 (sl2Diag (t 0)) * s :=
-    (commute_lam_lam (by decide) _ _).eq
-  rw [sp4_torusHom_eq_lam, ← sl2W_conj_sl2Diag, map_mul, map_mul, map_inv, ← hs]
-  calc s * (lam 0 (sl2Diag (t 0)) * lam 1 (sl2Diag (t 1))) * s⁻¹
-      = (s * lam 0 (sl2Diag (t 0))) * lam 1 (sl2Diag (t 1)) * s⁻¹ := by
-        simp only [mul_assoc]
-    _ = (lam 0 (sl2Diag (t 0)) * s) * lam 1 (sl2Diag (t 1)) * s⁻¹ := by
-        rw [hc]
-    _ = lam 0 (sl2Diag (t 0)) * (s * lam 1 (sl2Diag (t 1)) * s⁻¹) := by
-        simp only [mul_assoc]
-
-omit [Finite K] [CharP K 2] in
 theorem sp4_conj_lam_one_sl2W_torusHom_of_eq_inv {s : Fin 2 → Kˣ}
     (h : s 0 = (s 1)⁻¹) :
     lam (r := 2) 1 sl2W * torusHom s * (lam (r := 2) 1 sl2W)⁻¹ =
       torusHom (fun _ : Fin 2 => s 0) := by
-  rw [sp4_conj_lam_one_sl2W_torusHom, ← h, sp4_torusHom_eq_lam]
+  rw [S19.tcsp_conj_lam_one_sl2W, ← h, Quasithin.Vol2.Ch11.SecS.SWeyl.torusHom_eq_lam]
 
 theorem sp4_mem_normalizer_of_commute_of_eq_inv (hK : 8 ≤ Nat.card K)
     {X : Subgroup (StatedSp 2 K)} (hT : torus 2 K ≤ X) (hX : IsRootFree X)

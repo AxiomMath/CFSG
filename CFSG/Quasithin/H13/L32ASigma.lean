@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.RuTypeSigma
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -228,7 +229,7 @@ theorem omega_cases {h : ↥H} {c : F4} (hc : ∀ w, D.act h (F4.ω • w) = c �
 
 theorem act_smul_of_omega {h : ↥H} (hc : ∀ w, D.act h (F4.ω • w) = F4.ω • D.act h w)
     (a : F4) (w : Fin 2 → F4) : D.act h (a • w) = a • D.act h w := by
-  rcases F4_cases a with rfl | rfl | rfl | rfl
+  rcases L14332.f4_cases a with rfl | rfl | rfl | rfl
   · rw [zero_smul, zero_smul, D.act_zero]
   · rw [one_smul, one_smul]
   · exact hc w
@@ -237,7 +238,7 @@ theorem act_smul_of_omega {h : ↥H} (hc : ∀ w, D.act h (F4.ω • w) = F4.ω 
 theorem act_smul_of_omega_sq {h : ↥H}
     (hc : ∀ w, D.act h (F4.ω • w) = (1 + F4.ω) • D.act h w)
     (a : F4) (w : Fin 2 → F4) : D.act h (a • w) = frobF4 a • D.act h w := by
-  rcases F4_cases a with rfl | rfl | rfl | rfl
+  rcases L14332.f4_cases a with rfl | rfl | rfl | rfl
   · rw [map_zero, zero_smul, zero_smul, D.act_zero]
   · rw [map_one, one_smul, one_smul]
   · rw [frob_omega]

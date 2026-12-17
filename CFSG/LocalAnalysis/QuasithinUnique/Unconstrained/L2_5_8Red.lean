@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.NormalForm
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Transport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG.Open CFSG.Quasithin
 section Reduction
 
 variable {X : Type} [Group X]
-
-theorem conj_inv_conj (h x : X) : MulAut.conj h⁻¹ (MulAut.conj h x) = x := by
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem conj_conj_inv (h x : X) : MulAut.conj h (MulAut.conj h⁻¹ x) = x := by
-  simp [MulAut.conj_apply, mul_assoc]
 
 variable [Finite X]
 
@@ -38,25 +33,17 @@ theorem mem_iff_of_map_le {P : Subgroup X} (φ : MulAut X) (h : ∀ p ∈ P, φ 
   have : y' = y := φ.injective hyy
   rwa [← this]
 
-theorem mem_normalizer_of_conj_le {F : Subgroup X} {w : X} (h : ∀ f ∈ F, w * f * w⁻¹ ∈ F) :
-    w ∈ Subgroup.normalizer (F : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro f
-  have := mem_iff_of_map_le (P := F) (MulAut.conj w) h f
-  rw [MulAut.conj_apply] at this
-  exact this.symm
-
 omit [Finite X] in
 theorem mem_conj_iff {P₀ P : Subgroup X} {h : X} (hh : P = P₀.map (MulAut.conj h).toMonoidHom)
     (z : X) : z ∈ P ↔ MulAut.conj h⁻¹ z ∈ P₀ := by
   rw [hh]
   constructor
   · rintro ⟨p, hp, rfl⟩
-    have : MulAut.conj h⁻¹ ((MulAut.conj h).toMonoidHom p) = p := conj_inv_conj h p
+    have : MulAut.conj h⁻¹ ((MulAut.conj h).toMonoidHom p) = p := bmstm_conj_inv_conj_apply h p
     rw [this]
     exact hp
   · intro hz
-    exact ⟨_, hz, conj_conj_inv h z⟩
+    exact ⟨_, hz, EvenSporadicStandard.HNRecog.HaradaModel.conj_conj_apply' h z⟩
 
 theorem fixPointwiseInner_of_sylow {P₀ : Subgroup X} (hP₀ : IsSylowTwoOf P₀ ⊤)
     (h₀ : ∀ α : MulAut X, (∀ y ∈ P₀, α y = y) → α ∈ innerAut X) : FixPointwiseInner X := by
@@ -92,10 +79,10 @@ theorem four_fixes_of_sylow {P₀ : Subgroup X} (hP₀ : IsSylowTwoOf P₀ ⊤)
   have key := h₀ _ hF'le hF' (MulAut.conj h⁻¹ * φ * MulAut.conj h) (by
     rintro _ ⟨f, hf, rfl⟩
     show MulAut.conj h⁻¹ (φ (MulAut.conj h (MulAut.conj h⁻¹ f))) = MulAut.conj h⁻¹ f
-    rw [conj_conj_inv, hφ f hf]) (MulAut.conj h⁻¹ y)
+    rw [EvenSporadicStandard.HNRecog.HaradaModel.conj_conj_apply', hφ f hf]) (MulAut.conj h⁻¹ y)
   have e : (MulAut.conj h⁻¹ * φ * MulAut.conj h) (MulAut.conj h⁻¹ y) = MulAut.conj h⁻¹ (φ y) := by
     show MulAut.conj h⁻¹ (φ (MulAut.conj h (MulAut.conj h⁻¹ y))) = _
-    rw [conj_conj_inv]
+    rw [EvenSporadicStandard.HNRecog.HaradaModel.conj_conj_apply']
   rw [e] at key
   rw [mem_conj_iff hh (φ y), mem_conj_iff hh y]
   exact key

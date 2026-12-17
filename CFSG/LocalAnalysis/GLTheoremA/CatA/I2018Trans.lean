@@ -21,40 +21,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem catalogIs_congr' {X Y : Type} [Group X] [Group Y] {Q : TauCeti.CFSGIndex → Prop} (e : X ≃* Y)
-    (h : catalogIs X Q) : catalogIs Y Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
-theorem fixSubgroup_one_eq_top {H : Type} [Group H] :
-    CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (1 : MulAut H) = ⊤ := by
-  ext h
-  simp [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup]
-
-theorem le_normalizer_of_commutator_eq {S : Type} [Group S] {A B : Subgroup S} (h : ⁅A, B⁆ = A) :
-    B ≤ Subgroup.normalizer (A : Set S) := by
-  have key : ∀ u ∈ B, ∀ h' ∈ A, u * h' * u⁻¹ ∈ A := by
-    intro u hu h' hh'
-    have hc : ⁅h', u⁆ ∈ A := by
-      rw [← h]
-      exact Subgroup.commutator_mem_commutator hh' hu
-    have e : u * h' * u⁻¹ = ⁅h', u⁆⁻¹ * h' := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact A.mul_mem (A.inv_mem hc) hh'
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h'
-  constructor
-  · intro hh'
-    exact key g hg h' hh'
-  · intro hh'
-    have hk := key g⁻¹ (B.inv_mem hg) _ hh'
-    have e2 : g⁻¹ * (g * h' * g⁻¹) * g⁻¹⁻¹ = h' := by group
-    rw [e2] at hk
-    exact hk
-
 omit [Finite G] in
 theorem chevTransfer_ne_bot {K J S₀ : Subgroup G} (hJK : J ≤ K) (hS₀K : S₀ ≤ K)
     (hJS : ⁅S₀, J⁆ = S₀) (hn : ¬ S₀ ≤ GLAPPrimeCoreOf 3 K) : chevTransfer 3 K S₀ ≠ ⊥ := by
@@ -107,14 +73,6 @@ theorem isPGroup_chevTransfer {K S₀ : Subgroup G} (hS₀2 : IsPGroup 2 S₀) (
   refine ⟨k, Subtype.ext ?_⟩
   simp only [Subgroup.coe_pow, Subgroup.coe_one]
   rw [← hug, ← map_pow, hu2, map_one]
-
-theorem twoPart_le_of_dvd {a b : ℕ} (hb : b ≠ 0) (h : a ∣ b) : twoPart a ≤ twoPart b := by
-  unfold twoPart
-  apply Nat.pow_le_pow_right (by norm_num)
-  have ha : a ≠ 0 := by
-    rintro rfl
-    exact hb (zero_dvd_iff.1 h)
-  exact Finsupp.le_def.1 ((Nat.factorization_le_iff_dvd ha hb).2 h) 2
 
 theorem twoPart_pSimple_le_card2 (K : Subgroup G) :
     twoPart (Nat.card (PSimple 3 K)) ≤ card2 3 K := by

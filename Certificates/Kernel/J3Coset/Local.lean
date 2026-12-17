@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.J3Coset.Core
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3SylowGroup
 import Certificates.Kernel.J3Coset.ChecksSmall
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -33,9 +35,6 @@ theorem pw_codes (w : List Bool) : ∀ c ∈ pw w, c < 8 := by
   cases b <;> decide
 
 theorem ne_of_nb {a b : ℕ} (h : (!(a == b)) = true) : a ≠ b := by
-  simpa using h
-
-theorem eq_of_b {a b : ℕ} (h : (a == b) = true) : a = b := by
   simpa using h
 
 section Local
@@ -160,7 +159,7 @@ theorem card_P (hJ : Nat.card J = 50232960) : Nat.card (PP g) = 243 := by
       rw [ev_smul hg (codesIn_lt hc (by decide) (by decide))]
       exact hv.trans hrq
   rw [← Nat.card_range_of_injective hinj, hrange, Nat.card_coe_set_eq,
-    ncard_val_mem q_facts.1 (Q_lt hg), List.length_map, q_facts.2.1]
+    CFSG.ncard_fin_mem q_facts.1 (Q_lt hg), List.length_map, q_facts.2.1]
 
 end Local
 
@@ -197,7 +196,7 @@ theorem idx_facts : (∀ i ∈ zc, i < 9) ∧ (∀ i ∈ zk, i < 9) := by
   simp only [idxChk, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1.1, h.1.1.2⟩
 
-theorem Zr_len : Zr.length = 9 := eq_of_b ld_facts.2.2.2.2.2.2.2.2.1
+theorem Zr_len : Zr.length = 9 := CFSG.beq_nat ld_facts.2.2.2.2.2.2.2.2.1
 
 theorem zr_lt (i : Fin 9) : i.val < Zr.length := by
   rw [Zr_len]
@@ -316,7 +315,7 @@ theorem localData (hJ : Nat.card J = 50232960) :
     intro x
     constructor
     · intro hx
-      obtain ⟨hxP, hxc⟩ := mem_centerOf.1 hx
+      obtain ⟨hxP, hxc⟩ := A1c.mem_centerOf_iff.1 hx
       obtain ⟨r, hr, rfl, hrq⟩ := elt_of_P hg hJ hxP
       obtain ⟨hc, hv, -⟩ := q_facts.2.2.2 r hr
       have hc8 := codesIn_lt hc (by decide) (by decide)
@@ -348,7 +347,7 @@ theorem localData (hJ : Nat.card J = 50232960) :
         exact (hxc (g 7) (Subgroup.subset_closure (by simp))).symm
     · rintro ⟨i, rfl⟩
       obtain ⟨hP, h6, h7, -, -⟩ := zz_facts hg hJ i
-      rw [mem_centerOf]
+      rw [A1c.mem_centerOf_iff]
       refine ⟨hP, fun y hy => ?_⟩
       have hle : PP g ≤ Subgroup.centralizer {zz g i} := by
         rw [PP, Subgroup.closure_le]
@@ -372,7 +371,7 @@ theorem localData (hJ : Nat.card J = 50232960) :
   Z_cube := fun i => (zz_facts hg hJ i).2.2.2.1
   Z_conj := by
     intro i
-    have hzc : zc.length = 9 := eq_of_b ld_facts.2.2.2.2.2.2.2.2.2.2.2.1
+    have hzc : zc.length = 9 := CFSG.beq_nat ld_facts.2.2.2.2.2.2.2.2.2.2.2.1
     have hiz : i.val < zc.length := by rw [hzc]; exact i.isLt
     have hj : zc[i.val] < 9 := idx_facts.1 _ (List.getElem_mem hiz)
     refine ⟨⟨zc[i.val], hj⟩, ?_⟩
@@ -419,7 +418,7 @@ theorem localData (hJ : Nat.card J = 50232960) :
         exact word_ne hg _ _ hcw (codes_app hc8 hc8) beta0_lt h3
   Z_cent := by
     intro k hk0 hk8
-    have hzk : zk.length = 7 := eq_of_b ld_facts.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    have hzk : zk.length = 7 := CFSG.beq_nat ld_facts.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     have hkz : k - 1 < zk.length := by rw [hzk]; omega
     have hj : zk[k - 1] < 9 := idx_facts.2 _ (List.getElem_mem hkz)
     refine ⟨⟨zk[k - 1], hj⟩, ?_⟩

@@ -11,7 +11,17 @@ public import CFSG.Sporadic.Schreier.RuIso
 public import CFSG.Quasithin.Recognition.RuTypeJ47k
 public import CFSG.Quasithin.Recognition.RuTypeJ11
 public import CFSG.Quasithin.Vol2.GoldschmidtF45RuCert
-public import CFSG.Quasithin.Vol2.TwoF4F48Cert
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -90,12 +100,6 @@ section Five
 variable {G : Type} [Group G]
 
 open CFSG.ASVolI.ChIJK CFSG.Sporadic.RuSchreier.J49 in
-theorem burnsideJ49B_card_zpowers_five {t : G} (h5 : t ^ 5 = 1) (h1 : t ≠ 1) :
-    Nat.card (Subgroup.zpowers t) = 5 := by
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  rw [Nat.card_zpowers, orderOf_eq_prime h5 h1]
-
-open CFSG.ASVolI.ChIJK CFSG.Sporadic.RuSchreier.J49 in
 theorem burnsideJ49B_inf_eq_bot {X Y : Subgroup G} (hX : Nat.card X = 5) (hY : Nat.card Y = 5)
     (hne : X ≠ Y) : X ⊓ Y = ⊥ := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
@@ -138,7 +142,7 @@ open CFSG.ASVolI.ChIJK CFSG.Sporadic.RuSchreier.J49 in
 theorem burnsideJ49B_mem_normalizer_zpowers {w x : G} [Finite G] (_hx5 : x ^ 5 = 1)
     (h : w * x * w⁻¹ = x ∨ w * x * w⁻¹ = x ^ 4) :
     w ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-  refine CFSG.ASVolI.RuChoice.mem_normalizer fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
   rw [← conj_zpow]
   rcases h with h | h
@@ -221,7 +225,7 @@ theorem burnsideJ49B_u_eq_lab (z u : G) : u = labG z u 1 := by simp [labG]
 open CFSG.ASVolI.ChIJK CFSG.Sporadic.RuSchreier.J49 in
 theorem burnsideJ49B_X_mem [Finite G] (hC : Cfg t z y u i1 i2 r s) {k : ℕ} (hk : k < 12) :
     Subgroup.zpowers (t k) ∈ EInv5Ru z u := by
-  refine ⟨burnsideJ49B_card_zpowers_five (hC.x_pow k hk) (hC.x_ne k hk), ?_⟩
+  refine ⟨card_zpowers_of_pow_eq (hC.x_pow k hk) (hC.x_ne k hk), ?_⟩
   refine sup_le (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_)
   · rw [burnsideJ49B_u_eq_lab z u]; exact burnsideJ49B_lab_normalizes hC hk 1
   · rw [burnsideJ49B_z_eq_lab z u]; exact burnsideJ49B_lab_normalizes hC hk 0
@@ -247,12 +251,6 @@ theorem burnsideJ49B_comm_zpowers {w x : G} (h : w * x = x * w) {y : G}
   exact (Commute.zpow_right (show Commute w x from h) n).eq
 
 open CFSG.ASVolI.ChIJK CFSG.Sporadic.RuSchreier.J49 in
-theorem burnsideJ49B_inv_zpowers {w x : G} (h : w * x * w⁻¹ = x⁻¹) {y : G}
-    (hy : y ∈ Subgroup.zpowers x) : w * y * w⁻¹ = y⁻¹ := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  rw [← conj_zpow, h, inv_zpow]
-
-open CFSG.ASVolI.ChIJK CFSG.Sporadic.RuSchreier.J49 in
 theorem burnsideJ49B_gen [Finite G] (hC : Cfg t z y u i1 i2 r s)
     (hLS : ∀ (c : G) (Bc : Subgroup G), IsConj z c → Nat.card Bc = 5 →
       Bc ≤ Subgroup.centralizer ({c} : Set G) → burnsideJ48_LS z c Bc)
@@ -263,7 +261,7 @@ theorem burnsideJ49B_gen [Finite G] (hC : Cfg t z y u i1 i2 r s)
       O5N (Subgroup.zpowers (t k)) ⊓ Subgroup.centralizer ({labG z u j} : Set G) =
         Subgroup.zpowers (t j) := by
   have hX : Nat.card (Subgroup.zpowers (t k)) = 5 :=
-    burnsideJ49B_card_zpowers_five (hC.x_pow k hk) (hC.x_ne k hk)
+    card_zpowers_of_pow_eq (hC.x_pow k hk) (hC.x_ne k hk)
   have hXc : Subgroup.zpowers (t k) ≤ Subgroup.centralizer ({labG z u k} : Set G) := by
     intro x hx
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -291,7 +289,7 @@ theorem burnsideJ49B_gen [Finite G] (hC : Cfg t z y u i1 i2 r s)
   have hEq : PFstar (Subgroup.zpowers (t k)) ⊓ Subgroup.centralizer ({labG z u j} : Set G) =
       Subgroup.zpowers (t j) := by
     refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-    rw [hcard, burnsideJ49B_card_zpowers_five (hC.x_pow j hj) (hC.x_ne j hj)]
+    rw [hcard, card_zpowers_of_pow_eq (hC.x_pow j hj) (hC.x_ne j hj)]
   refine ⟨hEq, ?_⟩
   have hO5N : O5N (Subgroup.zpowers (t k)) = PFstar (Subgroup.zpowers (t k)) := LSX.pcore
   rw [hO5N]
@@ -310,7 +308,7 @@ theorem burnsideJ49B_X_inj (hC : Cfg t z y u i1 i2 r s) {k j : ℕ} (hk : k < 12
       Subgroup.zpowers (t i) = Subgroup.zpowers (t j) → False := by
     intro i j hi hj hij he
     have hmem : t j ∈ Subgroup.zpowers (t i) := he ▸ Subgroup.mem_zpowers _
-    obtain ⟨n, hn⟩ := CFSG.Quasithin.RuType.exists_pow_of_mem_zpowers hmem
+    obtain ⟨n, hn⟩ := exists_pow_eq_of_mem_zpowers hmem
     have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
     have ho : orderOf (t i) = 5 := orderOf_eq_prime (hC.x_pow i hi) (hC.x_ne i hi)
     have hn' : t i ^ (n % 5) = t j := by
@@ -704,16 +702,6 @@ variable {G : Type} [Group G] [Finite G]
 
 open CFSG.ASVolI.ChIJK CFSG.Sporadic.RuSchreier.J49 in
 omit [Finite G] in
-theorem burnsideJ49B_comm_card_five {X : Subgroup G} (h : Nat.card X = 5) :
-    ∀ a ∈ X, ∀ b ∈ X, a * b = b * a := by
-  obtain ⟨x, -, -, -, hx⟩ := CFSG.Quasithin.RuType.exists_gen_of_card_five h
-  intro a ha b hb
-  obtain ⟨m, rfl⟩ := hx a ha
-  obtain ⟨n, rfl⟩ := hx b hb
-  exact ((Commute.refl x).pow_pow m n).eq
-
-open CFSG.ASVolI.ChIJK CFSG.Sporadic.RuSchreier.J49 in
-omit [Finite G] in
 theorem burnsideJ49B_card_125 {N P : Subgroup G} (hNP : N ≤ P) (hP : Nat.card P = 125)
     (h5 : 5 ∣ Nat.card N) (hnab : ∃ a ∈ N, ∃ b ∈ N, a * b ≠ b * a) : Nat.card N = 125 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
@@ -727,7 +715,7 @@ theorem burnsideJ49B_card_125 {N P : Subgroup G} (hNP : N ≤ P) (hP : Nat.card 
   · rw [hjN] at h5; norm_num at h5
   · exfalso
     have hN5 : Nat.card N = 5 := by rw [hjN]; norm_num
-    exact hab (burnsideJ49B_comm_card_five hN5 a ha b hb)
+    exact hab (burnsideJ48_comm_of_card_five hN5 a ha b hb)
   · exfalso
     have : IsPGroup 5 N := IsPGroup.of_card (n := 2) hjN
     have := IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 5) hjN
@@ -750,7 +738,7 @@ omit [Finite G] in
 theorem burnsideJ49B_LS_at {k : ℕ} (hk : k < 12) :
     burnsideJ48_LS z (labG z u k) (Subgroup.zpowers (t k)) := by
   refine hLS (labG z u k) _ (burnsideJ49B_isConj_lab hzu hzuz k)
-    (burnsideJ49B_card_zpowers_five (hC.x_pow k hk) (hC.x_ne k hk)) ?_
+    (card_zpowers_of_pow_eq (hC.x_pow k hk) (hC.x_ne k hk)) ?_
   intro x hx
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact (burnsideJ49B_comm_zpowers (hC.x_cent k hk) hx).symm
@@ -779,7 +767,7 @@ theorem burnsideJ49B_sq_P {m : ℕ} (hm : m < 12) :
       Subgroup.zpowers (t ((m + 11) % 12))) := by
     have := Subgroup.card_dvd_of_le (le_sup_left : Subgroup.zpowers (t ((m + 1) % 12)) ≤
       Subgroup.zpowers (t ((m + 1) % 12)) ⊔ Subgroup.zpowers (t ((m + 11) % 12)))
-    rwa [burnsideJ49B_card_zpowers_five (hC.x_pow _ hj1) (hC.x_ne _ hj1)] at this
+    rwa [card_zpowers_of_pow_eq (hC.x_pow _ hj1) (hC.x_ne _ hj1)] at this
   have hnab : ∃ a ∈ Subgroup.zpowers (t ((m + 1) % 12)) ⊔ Subgroup.zpowers (t ((m + 11) % 12)),
       ∃ b ∈ Subgroup.zpowers (t ((m + 1) % 12)) ⊔ Subgroup.zpowers (t ((m + 11) % 12)),
         a * b ≠ b * a := by
@@ -930,44 +918,6 @@ section EPart
 
 variable {G : Type} [Group G]
 
-open CFSG.ASVolI.ChIJK CFSG.Sporadic.RuSchreier.J49 in
-open scoped Pointwise in
-theorem burnsideJ49B_mem_sup_comm {S T : Subgroup G} (hST : ∀ a ∈ S, ∀ b ∈ T, a * b = b * a)
-    {g : G} (hg : g ∈ S ⊔ T) : ∃ s ∈ S, ∃ t ∈ T, s * t = g := by
-  have hle : S ≤ Subgroup.normalizer (T : Set G) := fun s hs => by
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    constructor
-    · intro hh
-      have : s * h * s⁻¹ = h := by rw [hST s hs h hh]; group
-      rw [this]; exact hh
-    · intro hh
-      have h1 : s⁻¹ * (s * h * s⁻¹) = (s * h * s⁻¹) * s⁻¹ := hST s⁻¹ (inv_mem hs) _ hh
-      have : h = s * h * s⁻¹ := by
-        calc h = s⁻¹ * (s * h * s⁻¹) * s := by group
-          _ = ((s * h * s⁻¹) * s⁻¹) * s := by rw [h1]
-          _ = s * h * s⁻¹ := by group
-      rw [this]; exact hh
-  have := Subgroup.coe_mul_of_left_le_normalizer_right S T hle
-  have hg' : g ∈ ((S : Set G) * (T : Set G)) := by
-    rw [← this]; exact hg
-  obtain ⟨s, hs, t, ht, e⟩ := Set.mem_mul.mp hg'
-  exact ⟨s, hs, t, ht, e⟩
-
-open CFSG.ASVolI.ChIJK CFSG.Sporadic.RuSchreier.J49 in
-theorem burnsideJ49B_zpowers_sq {x : G} (h : x * x = 1) {s : G} (hs : s ∈ Subgroup.zpowers x) :
-    s = 1 ∨ s = x := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul]
-    have : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact h
-    rw [this, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul, zpow_one]
-    have : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact h
-    rw [this, one_zpow, one_mul]
-
 variable {t : ℕ → G} {z y u i1 i2 r s : G} (hC : CFSG.Sporadic.RuSchreier.J49.Cfg t z y u i1 i2 r s)
 include hC
 
@@ -976,13 +926,13 @@ theorem burnsideJ49B_E_mem {x : G} :
     x ∈ Subgroup.zpowers u ⊔ Subgroup.zpowers z ↔ x = 1 ∨ x = z ∨ x = u ∨ x = u * z := by
   constructor
   · intro hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := burnsideJ49B_mem_sup_comm (S := Subgroup.zpowers u)
-      (T := Subgroup.zpowers z) (fun a ha b hb => by
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' (H := Subgroup.zpowers u)
+      (K := Subgroup.zpowers z) (fun a ha b hb => by
         obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
         exact (Commute.zpow_zpow (show Commute u z from hC.comm) m n).eq) hx
-    rcases burnsideJ49B_zpowers_sq hC.u_sq ha with rfl | rfl <;>
-      rcases burnsideJ49B_zpowers_sq hC.z_sq hb with rfl | rfl
+    rcases zpowers_cases hC.u_sq ha with rfl | rfl <;>
+      rcases zpowers_cases hC.z_sq hb with rfl | rfl
     · left; simp
     · right; left; simp
     · right; right; left; simp
@@ -1046,12 +996,12 @@ include hn
 open CFSG.ASVolI.ChIJK CFSG.Sporadic.RuSchreier.J49 in
 theorem burnsideJ49B_conj_X {Y : Subgroup G} (hY : Y ∈ EInv5Ru z u) :
     CFSG.conjugate Y n ∈ EInv5Ru z u := by
-  refine ⟨by rw [CFSG.ASVolI.RuChoice.fx_card_conjugate]; exact hY.1, ?_⟩
+  refine ⟨by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc]; exact hY.1, ?_⟩
   intro e he
   have he' : n * e * n⁻¹ ∈ Subgroup.normalizer (Y : Set G) := hY.2 (hn e he)
   rw [Subgroup.mem_normalizer_iff] at he' ⊢
   intro h
-  rw [CFSG.ASVolI.RuChoice.fx_mem_conjugate, CFSG.ASVolI.RuChoice.fx_mem_conjugate]
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
   have := he' (n * h * n⁻¹)
   have e1 : n * h * n⁻¹ ∈ Y ↔ (n * e * n⁻¹) * (n * h * n⁻¹) * (n * e * n⁻¹)⁻¹ ∈ Y := this
   have e2 : (n * e * n⁻¹) * (n * h * n⁻¹) * (n * e * n⁻¹)⁻¹ = n * (e * h * e⁻¹) * n⁻¹ := by group
@@ -1081,9 +1031,9 @@ theorem burnsideJ49B_reach_conj :
       have this : CFSG.conjugate a.1 n = CFSG.conjugate a'.1 n := Subtype.mk.inj e
       have h2 : CFSG.conjugate (CFSG.conjugate a.1 n) n⁻¹ =
           CFSG.conjugate (CFSG.conjugate a'.1 n) n⁻¹ := by rw [this]
-      rwa [CFSG.ASVolI.RuChoice.fx_conjugate_conjugate, CFSG.ASVolI.RuChoice.fx_conjugate_conjugate,
-        mul_inv_cancel, CFSG.ASVolI.RuChoice.fx_conjugate_one,
-        CFSG.ASVolI.RuChoice.fx_conjugate_one] at h2
+      rwa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
+        mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one',
+        ComponentClassification.LiteratureLocal.conjugate_one'] at h2
     · show ⁅CFSG.conjugate a.1 n, CFSG.conjugate a'.1 n⁆ = ⊥
       unfold CFSG.conjugate
       rw [← Subgroup.map_commutator]
@@ -1114,8 +1064,8 @@ theorem burnsideJ49B_inv_in_sup {a b ℓ : G} (ha5 : a ^ 5 = 1) (ha1 : a ≠ 1) 
     (hYle : Y ≤ Subgroup.zpowers a ⊔ Subgroup.zpowers b) :
     Y = Subgroup.zpowers a ∨ Y = Subgroup.zpowers b := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have hA5 : Nat.card (Subgroup.zpowers a) = 5 := burnsideJ49B_card_zpowers_five ha5 ha1
-  have hB5 : Nat.card (Subgroup.zpowers b) = 5 := burnsideJ49B_card_zpowers_five hb5 hb1
+  have hA5 : Nat.card (Subgroup.zpowers a) = 5 := card_zpowers_of_pow_eq ha5 ha1
+  have hB5 : Nat.card (Subgroup.zpowers b) = 5 := card_zpowers_of_pow_eq hb5 hb1
   have hoa : orderOf a = 5 := orderOf_eq_prime ha5 ha1
   have hob : orderOf b = 5 := orderOf_eq_prime hb5 hb1
   obtain ⟨y, hyY, hy5, hy1, -⟩ := CFSG.Quasithin.RuType.exists_gen_of_card_five hY5
@@ -1126,7 +1076,7 @@ theorem burnsideJ49B_inv_in_sup {a b ℓ : G} (ha5 : a ^ 5 = 1) (ha1 : a ≠ 1) 
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
     exact (Commute.zpow_zpow (show Commute a b from hab) m n).eq
-  obtain ⟨x1, hx1, x2, hx2, hyx⟩ := burnsideJ49B_mem_sup_comm hcomm (hYle hyY)
+  obtain ⟨x1, hx1, x2, hx2, hyx⟩ := exists_mul_of_mem_sup' hcomm (hYle hyY)
   obtain ⟨p, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx1
   obtain ⟨q, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx2
   have hconj : ℓ * y * ℓ⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.1 hℓY y).1 hyY
@@ -1219,13 +1169,13 @@ theorem burnsideJ49B_gen_pres {n : G}
   intro B hB
   rcases hgen with ⟨B1, hB1, hn1⟩ | ⟨B1, hB1, B2, hB2, hc, hn12⟩
   · refine burnsideJ49B_cgon_conj hnE hB1 ?_ hB
-    rw [CFSG.ASVolI.RuChoice.fx_conjugate_eq_self hn1]
+    rw [ComponentClassification.UnbalancedLayer.conjugate_eq_of_mem_normalizer hn1]
     exact hB1
   · by_cases heq : B1 = B2
     · subst heq
       refine burnsideJ49B_cgon_conj hnE hB1 ?_ hB
       have : n ∈ Subgroup.normalizer (B1 : Set G) := by simpa using hn12
-      rw [CFSG.ASVolI.RuChoice.fx_conjugate_eq_self this]
+      rw [ComponentClassification.UnbalancedLayer.conjugate_eq_of_mem_normalizer this]
       exact hB1
     · refine burnsideJ49B_cgon_conj hnE hB1 ?_ hB
       have hB1' := (Set.ext_iff.1 (burnsideJ49B_cgon_eq hC hLS hzu hzuz hnbr hB5) B1).1 hB1
@@ -1233,9 +1183,9 @@ theorem burnsideJ49B_gen_pres {n : G}
       have hY := burnsideJ49B_conj_X hnE (burnsideJ49B_cgon_X hB1)
       have hle : CFSG.conjugate (Subgroup.zpowers (t j)) n ≤
           Subgroup.zpowers (t j) ⊔ B2 := by
-        have := CFSG.ASVolI.RuChoice.fx_conjugate_eq_self hn12
+        have := ComponentClassification.UnbalancedLayer.conjugate_eq_of_mem_normalizer hn12
         rw [← this]
-        exact CFSG.ASVolI.RuChoice.fx_conjugate_mono n le_sup_left
+        exact ComponentClassification.LiteratureLocal.conjugate_mono' n le_sup_left
       have hℓE : ∀ k : ℕ, labG z u k ∈ Subgroup.zpowers u ⊔ Subgroup.zpowers z := by
         intro k
         rcases burnsideJ49B_lab_cases z u k with ⟨h, -, -⟩ | ⟨h, -, -⟩ | ⟨h, -, -⟩ <;> rw [h]
@@ -1300,7 +1250,7 @@ omit [Finite G] in
 theorem burnsideJ49B_zpowers_pow {x : G} (hx5 : x ^ 5 = 1) (hx1 : x ≠ 1) {m : ℕ} (hm : m < 4) :
     Subgroup.zpowers (x ^ (m + 1)) = Subgroup.zpowers x := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have hK : Nat.card (Subgroup.zpowers x) = 5 := burnsideJ49B_card_zpowers_five hx5 hx1
+  have hK : Nat.card (Subgroup.zpowers x) = 5 := card_zpowers_of_pow_eq hx5 hx1
   have hmem : x ^ (m + 1) ∈ Subgroup.zpowers x := pow_mem (Subgroup.mem_zpowers x) _
   have h5 : (x ^ (m + 1)) ^ 5 = 1 := by rw [← pow_mul, mul_comm, pow_mul, hx5, one_pow]
   have ho : orderOf x = 5 := orderOf_eq_prime hx5 hx1
@@ -1320,20 +1270,6 @@ theorem burnsideJ49B_conj_zpowers_of {x y g c : G} (hy5 : y ^ 5 = 1) (hy1 : y �
       _ = c := by group
   rw [this, hc]
   exact burnsideJ49B_zpowers_pow hy5 hy1 hm
-
-open CFSG.ASVolI.ChIJK CFSG.Sporadic.RuSchreier.J49 in
-omit [Finite G] in
-theorem burnsideJ49B_mem_normalizer_of_conj_eq {A : Subgroup G} {g : G}
-    (h : CFSG.conjugate A g = A) : g ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : y ∈ CFSG.conjugate A g := by rw [h]; exact hy
-    exact CFSG.ASVolI.RuChoice.fx_mem_conjugate.1 this
-  · intro hy
-    rw [← h]
-    exact CFSG.ASVolI.RuChoice.fx_mem_conjugate.2 hy
 
 variable {t : ℕ → G} {z y u i1 i2 r s : G} (hC : CFSG.Sporadic.RuSchreier.J49.Cfg t z y u i1 i2 r s)
 include hC
@@ -1394,13 +1330,13 @@ theorem burnsideJ49B_norm_I {g : G}
   have hle : CFSG.conjugate (Subgroup.closure ({i1, i2} : Set G)) g ≤
       Subgroup.closure ({i1, i2} : Set G) := by
     intro x hx
-    have hx' := CFSG.ASVolI.RuChoice.fx_mem_conjugate.1 hx
+    have hx' := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.1 hx
     have := key _ hx'
     simpa [mul_assoc] using this
   have heq : CFSG.conjugate (Subgroup.closure ({i1, i2} : Set G)) g =
       Subgroup.closure ({i1, i2} : Set G) :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [CFSG.ASVolI.RuChoice.fx_card_conjugate])
-  exact burnsideJ49B_mem_normalizer_of_conj_eq heq
+    Subgroup.eq_of_le_of_card_ge hle (by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc])
+  exact CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' heq
 
 open CFSG.ASVolI.ChIJK CFSG.Sporadic.RuSchreier.J49 in
 theorem burnsideJ49B_r_normI :
@@ -1458,12 +1394,12 @@ theorem burnsideJ49B_E1 :
     induction hw using Subgroup.closure_induction with
     | mem x hx => exact hgen x hx
     | one =>
-      refine ⟨fun B hB => ?_, fun B hB => ?_⟩ <;> simpa [CFSG.ASVolI.RuChoice.fx_conjugate_one] using hB
+      refine ⟨fun B hB => ?_, fun B hB => ?_⟩ <;> simpa [ComponentClassification.LiteratureLocal.conjugate_one'] using hB
     | mul a b _ _ ha hb =>
       refine ⟨fun B hB => ?_, fun B hB => ?_⟩
-      · rw [← CFSG.ASVolI.RuChoice.fx_conjugate_conjugate]
+      · rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
         exact hb.1 _ (ha.1 B hB)
-      · rw [mul_inv_rev, ← CFSG.ASVolI.RuChoice.fx_conjugate_conjugate]
+      · rw [mul_inv_rev, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
         exact ha.2 _ (hb.2 B hB)
     | inv a _ ha =>
       exact ⟨fun B hB => by simpa using ha.2 B hB, fun B hB => by simpa using ha.1 B hB⟩
@@ -1475,7 +1411,7 @@ theorem burnsideJ49B_r_mem_W :
   refine Subgroup.subset_closure (Or.inl ⟨Subgroup.zpowers (t 0),
     burnsideJ49B_X_cgon hC hLS hzu hzuz hnbr hB5 (by norm_num),
     burnsideJ49B_r_normI hC, ?_⟩)
-  refine burnsideJ49B_mem_normalizer_of_conj_eq ?_
+  refine CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' ?_
   have := burnsideJ49B_conj_r hC (k := 0) (by norm_num)
   simpa using this
 
@@ -1489,8 +1425,8 @@ theorem burnsideJ49B_s_mem_W :
   · rw [burnsideJ49B_comm_zpowers_iff]
     have := hC.x_adj 0 (by norm_num)
     simpa using this
-  · refine burnsideJ49B_mem_normalizer_of_conj_eq ?_
-    rw [CFSG.ASVolI.RuChoice.fx_conjugate_sup, burnsideJ49B_conj_s hC (k := 0) (by norm_num),
+  · refine CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' ?_
+    rw [SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate, burnsideJ49B_conj_s hC (k := 0) (by norm_num),
       burnsideJ49B_conj_s hC (k := 1) (by norm_num)]
     simp [sup_comm]
 
@@ -1506,7 +1442,7 @@ include hC in
 omit [Finite G] in
 theorem burnsideJ49B_rot_one {k : ℕ} (hk : k < 12) :
     CFSG.conjugate (Subgroup.zpowers (t k)) (r * s) = Subgroup.zpowers (t ((k + 1) % 12)) := by
-  rw [← CFSG.ASVolI.RuChoice.fx_conjugate_conjugate, burnsideJ49B_conj_r hC hk,
+  rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, burnsideJ49B_conj_r hC hk,
     burnsideJ49B_conj_s hC (Nat.mod_lt _ (by norm_num))]
   congr 2
   omega
@@ -1518,9 +1454,9 @@ theorem burnsideJ49B_rot_pow (c : ℕ) {k : ℕ} (hk : k < 12) :
     CFSG.conjugate (Subgroup.zpowers (t k)) ((r * s) ^ c) =
       Subgroup.zpowers (t ((k + c) % 12)) := by
   induction c with
-  | zero => simp [CFSG.ASVolI.RuChoice.fx_conjugate_one, Nat.mod_eq_of_lt hk]
+  | zero => simp [ComponentClassification.LiteratureLocal.conjugate_one', Nat.mod_eq_of_lt hk]
   | succ c ih =>
-    rw [pow_succ, ← CFSG.ASVolI.RuChoice.fx_conjugate_conjugate, ih,
+    rw [pow_succ, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ih,
       burnsideJ49B_rot_one hC (Nat.mod_lt _ (by norm_num))]
     congr 2
     omega
@@ -1531,7 +1467,7 @@ omit [Finite G] in
 theorem burnsideJ49B_refl_pow (c : ℕ) {k : ℕ} (hk : k < 12) :
     CFSG.conjugate (Subgroup.zpowers (t k)) (r * (r * s) ^ c) =
       Subgroup.zpowers (t ((12 - k + c) % 12)) := by
-  rw [← CFSG.ASVolI.RuChoice.fx_conjugate_conjugate, burnsideJ49B_conj_r hC hk,
+  rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, burnsideJ49B_conj_r hC hk,
     burnsideJ49B_rot_pow hC c (Nat.mod_lt _ (by norm_num))]
   congr 2
   omega
@@ -1696,7 +1632,7 @@ theorem burnsideJ49B_I_norm_X {x : G} (hx : x ∈ Subgroup.closure ({i1, i2} : S
     (hk : k < 12) : x ∈ Subgroup.normalizer (Subgroup.zpowers (t k) : Set G) := by
   obtain ⟨p, hp, q, hq, rfl⟩ := burnsideJ49B_I_mem hC hx
   obtain ⟨m, hm, e⟩ := hC.i_nx p hp q hq k hk
-  refine CFSG.ASVolI.RuChoice.mem_normalizer fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
   rw [← conj_zpow]
   have : i1 ^ p * i2 ^ q * t k * (i1 ^ p * i2 ^ q)⁻¹ = t k ^ (m + 1) := by
@@ -1735,8 +1671,8 @@ theorem burnsideJ49B_E2
       exact hle hw
     have hX0 := hfix _ (burnsideJ49B_X_cgon hC hLS hzu hzuz hnbr hB5 (k := 0) (by norm_num))
     have hX1 := hfix _ (burnsideJ49B_X_cgon hC hLS hzu hzuz hnbr hB5 (k := 1) (by norm_num))
-    have hN0 := burnsideJ49B_mem_normalizer_of_conj_eq hX0
-    have hN1 := burnsideJ49B_mem_normalizer_of_conj_eq hX1
+    have hN0 := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hX0
+    have hN1 := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hX1
     have hz := burnsideJ49B_fix_label hC hwI (k := 0) (by norm_num) hN0
     have hu := burnsideJ49B_fix_label hC hwI (k := 1) (by norm_num) hN1
     have e0 : labG z u 0 = z := by simp [labG]
@@ -1755,7 +1691,7 @@ theorem burnsideJ49B_E2
     · exact Subgroup.subset_closure (Or.inl ⟨B5, hB5mem, Subgroup.le_normalizer hw, hwN⟩)
     · intro B hB
       obtain ⟨k, hk, rfl⟩ := (Set.ext_iff.1 (burnsideJ49B_cgon_eq hC hLS hzu hzuz hnbr hB5) B).1 hB
-      exact CFSG.ASVolI.RuChoice.fx_conjugate_eq_self (burnsideJ49B_I_norm_X hC hw hk)
+      exact ComponentClassification.UnbalancedLayer.conjugate_eq_of_mem_normalizer (burnsideJ49B_I_norm_X hC hw hk)
 
 end Kernel2
 
@@ -1780,11 +1716,6 @@ open CFSG.ASVolI.ChIJK CFSG.Sporadic.RuSchreier.J49 in
 
 section Wreath
 
-theorem burnsideJ49B_Q_cases (q : Multiplicative (ZMod 2)) :
-    q = 1 ∨ q = Multiplicative.ofAdd (1 : ZMod 2) := by
-  revert q
-  decide
-
 theorem burnsideJ49B_W_center {x : WreathedTwoGroup 2}
     (hx : ∀ g : WreathedTwoGroup 2, g * x = x * g) :
     x.right = 1 ∧ ∀ q, x.left q = x.left 1 := by
@@ -1794,7 +1725,7 @@ theorem burnsideJ49B_W_center {x : WreathedTwoGroup 2}
   obtain ⟨hs1, -⟩ := hs
   obtain ⟨ha1, -⟩ := ha
   constructor
-  · rcases burnsideJ49B_Q_cases x.right with h | h
+  · rcases zmodTwo_cases x.right with h | h
     · exact h
     · exfalso
       have := congrFun ha1 1
@@ -1804,7 +1735,7 @@ theorem burnsideJ49B_W_center {x : WreathedTwoGroup 2}
   · intro q
     have h1 := congrFun hs1 q
     simp [RegularWreathProduct.mul_left] at h1
-    rcases burnsideJ49B_Q_cases q with h | h
+    rcases zmodTwo_cases q with h | h
     · rw [h]
     · rw [h]
       have h2 := congrFun hs1 1
@@ -1812,17 +1743,6 @@ theorem burnsideJ49B_W_center {x : WreathedTwoGroup 2}
       rw [h] at h1
       rw [inv_mul_cancel] at h1
       exact h1.symm
-
-theorem burnsideJ49B_W_card : Nat.card (WreathedTwoGroup 2) = 32 := by
-  have h := RegularWreathProduct.card (D := Multiplicative (ZMod (2 ^ 2)))
-    (Q := Multiplicative (ZMod 2))
-  have h1 : Nat.card (Multiplicative (ZMod (2 ^ 2))) = 4 := by
-    rw [Nat.card_congr (Multiplicative.toAdd (α := ZMod (2 ^ 2))), Nat.card_zmod]; norm_num
-  have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-    rw [Nat.card_congr (Multiplicative.toAdd (α := ZMod 2)), Nat.card_zmod]
-  change Nat.card (Multiplicative (ZMod (2 ^ 2)) ≀ᵣ Multiplicative (ZMod 2)) = 32
-  rw [h, h1, h2]
-  norm_num
 
 theorem burnsideJ49B_W_center_eq {x : WreathedTwoGroup 2}
     (hx : ∀ g : WreathedTwoGroup 2, g * x = x * g) :
@@ -1883,7 +1803,7 @@ theorem burnsideJ49B_W_abelian16 {I₁ I₂ : Subgroup (WreathedTwoGroup 2)}
     (h1 : ∀ a ∈ I₁, ∀ b ∈ I₁, a * b = b * a) (h2 : ∀ a ∈ I₂, ∀ b ∈ I₂, a * b = b * a)
     (c1 : Nat.card I₁ = 16) (c2 : Nat.card I₂ = 16) : I₁ = I₂ := by
   by_contra hne
-  have hW := burnsideJ49B_W_card
+  have hW := Quasithin.card_wreathed_two
   have hd : Nat.card (I₁ ⊔ I₂ : Subgroup (WreathedTwoGroup 2)) ∣ 32 := by
     have := Subgroup.card_subgroup_dvd_card (I₁ ⊔ I₂)
     rwa [hW] at this
@@ -1971,10 +1891,10 @@ theorem burnsideJ49B_syl_conj {p : ℕ} [hp : Fact p.Prime] {N R S : Subgroup A}
       rw [MulAut.smul_def, ← map_inv, MulAut.conj_apply]
       simp
     rw [e] at hy'
-    rw [CFSG.ASVolI.RuChoice.fx_mem_conjugate]
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     simpa using hy'
   exact Subgroup.eq_of_le_of_card_ge hle (by
-    rw [CFSG.ASVolI.RuChoice.fx_card_conjugate, hcard])
+    rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, hcard])
 
 end Sylow
 
@@ -2008,8 +1928,8 @@ theorem burnsideJ49B_abelian16_in {S : Subgroup A} (hS : Nonempty (↥S ≃* Wre
       exact Subtype.ext (h1 a ha b hb)
     · intro a ha b hb
       exact Subtype.ext (h2 a ha b hb)
-    · rw [CFSG.Quasithin.RuType.card_subgroupOf_of_le hI, c1]
-    · rw [CFSG.Quasithin.RuType.card_subgroupOf_of_le hI', c2]
+    · rw [GH74.GLS.TwoThin.card_subgroupOf_eq hI, c1]
+    · rw [GH74.GLS.TwoThin.card_subgroupOf_eq hI', c2]
   have := (Subgroup.subgroupOf_inj (H₁ := I) (H₂ := I') (K := S)).1 key
   rwa [inf_eq_left.2 hI, inf_eq_left.2 hI'] at this
 
@@ -2025,7 +1945,7 @@ include hR hRc hN
 omit [Finite A] hR hRc in
 theorem burnsideJ49B_relIndex_odd {S : Subgroup A} (hS : S ≤ N) (hSc : Nat.card S = 32) :
     ¬ 2 ∣ S.relIndex N := by
-  have h := CFSG.Quasithin.RuType.relIndex_mul_card_of_le hS
+  have h := relIndex_mul_natCard hS
   rw [hSc] at h
   intro hd
   apply hN
@@ -2095,11 +2015,11 @@ theorem burnsideJ49B_abelian16_conj {I₁ I₂ : Subgroup A} (h1 : I₁ ≤ N) (
   refine ⟨n, hnN, ?_⟩
   have hle : CFSG.conjugate I₁ n ≤ S₂ := by
     rw [hn]
-    exact CFSG.ASVolI.RuChoice.fx_conjugate_mono n hIS₁
+    exact ComponentClassification.LiteratureLocal.conjugate_mono' n hIS₁
   refine burnsideJ49B_abelian16_in (burnsideJ49B_S32_iso hR hRc hRW hN hS₂N hS₂c) hle hIS₂ ?_ a2
-    (by rw [CFSG.ASVolI.RuChoice.fx_card_conjugate, c1]) c2
+    (by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, c1]) c2
   intro a ha b hb
-  rw [CFSG.ASVolI.RuChoice.fx_mem_conjugate] at ha hb
+  rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at ha hb
   have := a1 _ ha _ hb
   have e : ∀ x : A, x = n⁻¹ * (n * x * n⁻¹) * n := fun x => by group
   rw [e a, e b]
@@ -2113,12 +2033,6 @@ end Syl32
 section KLemma
 
 variable {A : Type} [Group A] [Finite A]
-
-omit [Finite A] in
-theorem burnsideJ49B_eq_one_of_sq {x : A} (h5 : x ^ 5 = 1) (h2 : x * x = 1) : x = 1 := by
-  have h2' : x ^ 2 = 1 := by rw [pow_two]; exact h2
-  have := (pow_gcd_eq_one (a := x)).mpr ⟨h2', h5⟩
-  rwa [show Nat.gcd 2 5 = 1 by norm_num, pow_one] at this
 
 theorem burnsideJ49B_K {z u : A} {B5 I N R : Subgroup A} (hz2 : z * z = 1) (hu2 : u * u = 1)
     (hzu : u ≠ z) (hz1 : z ≠ 1) (hu1 : u ≠ 1) (huz : u * z = z * u)
@@ -2163,7 +2077,7 @@ theorem burnsideJ49B_K {z u : A} {B5 I N R : Subgroup A} (hz2 : z * z = 1) (hu2 
       exact orderOf_dvd_iff_pow_eq_one.1 hd
     exact burnsideJ49B_eq_one_of_sq hx5 h22
   have hCcard : Nat.card C ∣ 32 := by
-    have h := CFSG.Quasithin.RuType.card_sup_mul_inf_of_normalizes hCnorm
+    have h := card_sup_mul_card_inf_of_normalizes hCnorm
     rw [hCB, Subgroup.card_bot, mul_one, hB5] at h
     have hle : C ⊔ B5 ≤ N := sup_le hCN hB5N
     have hd := Subgroup.card_dvd_of_le hle
@@ -2184,7 +2098,7 @@ theorem burnsideJ49B_K {z u : A} {B5 I N R : Subgroup A} (hz2 : z * z = 1) (hu2 
     have hzN : z ∈ N := by
       rw [hNdef]
       refine ⟨?_, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩
-      refine CFSG.ASVolI.RuChoice.mem_normalizer fun x hx => ?_
+      refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
       have := Subgroup.mem_centralizer_singleton_iff.1 (hB5z hx)
       rw [show z * x * z⁻¹ = x by rw [← this]; group]
       exact hx
@@ -2300,7 +2214,7 @@ theorem burnsideJ49B_sl2_rot
     (hj : j < 12) :
     CFSG.Quasithin.IsSL2 5 ↥(Subgroup.zpowers (t j) ⊔ Subgroup.zpowers (t ((j + 3) % 12))) := by
   have h := burnsideJ49B_isSL2_conj _ ((r * s) ^ j) h0
-  rw [CFSG.ASVolI.RuChoice.fx_conjugate_sup, burnsideJ49B_rot_pow hC j (by norm_num : 0 < 12),
+  rw [SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate, burnsideJ49B_rot_pow hC j (by norm_num : 0 < 12),
     burnsideJ49B_rot_pow hC j (by norm_num : 3 < 12)] at h
   have e1 : (0 + j) % 12 = j := by omega
   have e2 : (3 + j) % 12 = (j + 3) % 12 := by omega
@@ -2429,8 +2343,8 @@ theorem burnsideJ49B_gel_mem (k : ℕ) : gel k ∈ ruP := by
   refine evalSigned_mem (H := ruP) (fun g hg => ?_) _
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with rfl | rfl
-  · exact ruA0_mem
-  · exact ruA1_mem
+  · exact EvenSporadicStandard.Induction.TMemRu.tmA0_mem
+  · exact EvenSporadicStandard.Induction.TMemRu.tmA1_mem
 
 open CFSG.Sporadic.RuSchreier CFSG.Sporadic.RuSchreier.J49 in
 @[expose] noncomputable def burnsideJ49B_gelP (k : ℕ) : ↥ruP := ⟨gel k, burnsideJ49B_gel_mem k⟩
@@ -2573,7 +2487,7 @@ theorem burnsideJ49B_CR_B (hK25 : ¬ 5 ^ 2 ∣ Nat.card (Subgroup.centralizer ({
   have hCg := burnsideJ49B_Cfg_conj g hC
   rw [hg] at hCg
   have hB1c : Nat.card (Subgroup.zpowers (g * t0 0 * g⁻¹)) = 5 :=
-    burnsideJ49B_card_zpowers_five (hCg.x_pow 0 (by norm_num)) (hCg.x_ne 0 (by norm_num))
+    card_zpowers_of_pow_eq (hCg.x_pow 0 (by norm_num)) (hCg.x_ne 0 (by norm_num))
   have hB1z : Subgroup.zpowers (g * t0 0 * g⁻¹) ≤ Subgroup.centralizer ({z} : Set G) := by
     intro x hx
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -2626,7 +2540,7 @@ theorem burnsideJ49B_CR_I
                                 _ = z := by group
   · have e : n⁻¹ * g * t0 0 * (n⁻¹ * g)⁻¹ = n⁻¹ * (g * t0 0 * g⁻¹) * (n⁻¹)⁻¹ := by group
     rw [e, burnsideJ49B_zpowers_conj, inv_inv, hB]
-    exact CFSG.ASVolI.RuChoice.fx_conjugate_eq_self hnB
+    exact ComponentClassification.UnbalancedLayer.conjugate_eq_of_mem_normalizer hnB
   · have e1 : n⁻¹ * g * i10 * (n⁻¹ * g)⁻¹ = n⁻¹ * (g * i10 * g⁻¹) * (n⁻¹)⁻¹ := by group
     have e2 : n⁻¹ * g * i20 * (n⁻¹ * g)⁻¹ = n⁻¹ * (g * i20 * g⁻¹) * (n⁻¹)⁻¹ := by group
     rw [e1, e2, burnsideJ49B_closure_conj, inv_inv]
@@ -2677,7 +2591,7 @@ theorem burnsideJ49B_CR_U
       have hrI := burnsideJ49B_r_normI hCg
       rw [hIg] at hrI
       rw [e1, e2, burnsideJ49B_closure_conj, inv_inv, hIg]
-      exact CFSG.ASVolI.RuChoice.fx_conjugate_eq_self hrI
+      exact ComponentClassification.UnbalancedLayer.conjugate_eq_of_mem_normalizer hrI
 
 end CR
 
@@ -2690,7 +2604,7 @@ theorem burnsideJ49B_sylow_card {K I : Subgroup A} (hK : Nat.card K = 80)
   obtain ⟨hIK, hIp, hidx⟩ := h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, hn⟩ := hIp.exists_card_eq
-  have hmul := CFSG.Quasithin.RuType.relIndex_mul_card_of_le hIK
+  have hmul := relIndex_mul_natCard hIK
   rw [hK, hn] at hmul
   have hidx' : ¬ 2 ∣ I.relIndex K := hidx
   generalize I.relIndex K = r at hmul hidx'
@@ -2715,7 +2629,7 @@ theorem burnsideJ49B_unique_sylow2 {b v : A} {K S1 S2 : Subgroup A} (hb5 : b ^ 5
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   set P := Subgroup.zpowers b with hP
-  have hPc : Nat.card P = 5 := burnsideJ49B_card_zpowers_five hb5 hb1
+  have hPc : Nat.card P = 5 := card_zpowers_of_pow_eq hb5 hb1
   have hPK : P ≤ K := Subgroup.zpowers_le.2 hbK
   have hS1P : S1 ⊓ P = ⊥ := by
     have h1 : Nat.card (S1 ⊓ P : Subgroup A) ∣ 16 := by
@@ -2729,7 +2643,7 @@ theorem burnsideJ49B_unique_sylow2 {b v : A} {K S1 S2 : Subgroup A} (hb5 : b ^ 5
     exact Subgroup.card_eq_one.1 this
   have hS1norm : S1 ≤ Subgroup.normalizer (P : Set A) := hS1.trans hKnorm
   have hKeq : S1 ⊔ P = K := by
-    have h := CFSG.Quasithin.RuType.card_sup_mul_inf_of_normalizes hS1norm
+    have h := card_sup_mul_card_inf_of_normalizes hS1norm
     rw [hS1P, Subgroup.card_bot, mul_one, hc1, hPc] at h
     refine Subgroup.eq_of_le_of_card_ge (sup_le hS1 hPK) ?_
     rw [hK, h]
@@ -2737,12 +2651,12 @@ theorem burnsideJ49B_unique_sylow2 {b v : A} {K S1 S2 : Subgroup A} (hb5 : b ^ 5
     (IsPGroup.of_card (n := 4) (by rw [hc1]; norm_num))
     (IsPGroup.of_card (n := 4) (by rw [hc2]; norm_num))
     (by
-      have h := CFSG.Quasithin.RuType.relIndex_mul_card_of_le hS1
+      have h := relIndex_mul_natCard hS1
       rw [hc1, hK] at h
       have : S1.relIndex K = 5 := by omega
       rw [this]; norm_num)
     (by
-      have h := CFSG.Quasithin.RuType.relIndex_mul_card_of_le hS2
+      have h := relIndex_mul_natCard hS2
       rw [hc2, hK] at h
       have : S2.relIndex K = 5 := by omega
       rw [this]; norm_num)
@@ -2751,11 +2665,11 @@ theorem burnsideJ49B_unique_sylow2 {b v : A} {K S1 S2 : Subgroup A} (hb5 : b ^ 5
   rw [Subgroup.coe_mul_of_left_le_normalizer_right S1 P hS1norm] at hn'
   obtain ⟨s, hs, p, hp, rfl⟩ := hn'
   have hS2eq : S2 = CFSG.conjugate S1 p := by
-    rw [hn, ← CFSG.ASVolI.RuChoice.fx_conjugate_conjugate,
-      CFSG.ASVolI.RuChoice.fx_conjugate_eq_self (Subgroup.le_normalizer hs)]
+    rw [hn, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
+      ComponentClassification.UnbalancedLayer.conjugate_eq_of_mem_normalizer (Subgroup.le_normalizer hs)]
   have hvp : p * v * p⁻¹ ∈ S1 := by
     have : v ∈ CFSG.conjugate S1 p := hS2eq ▸ hv2
-    exact CFSG.ASVolI.RuChoice.fx_mem_conjugate.1 this
+    exact ComponentClassification.SolAltLit.mem_conjugate_iff_conj.1 this
   have hinv : v * p * v⁻¹ = p⁻¹ := burnsideJ49B_inv_zpowers hvb hp
   have hvi : v⁻¹ = v := inv_eq_of_mul_eq_one_right hv
   have e1 : p * v * p⁻¹ = v * (p⁻¹ * p⁻¹) := by
@@ -2786,7 +2700,7 @@ theorem burnsideJ49B_unique_sylow2 {b v : A} {K S1 S2 : Subgroup A} (hb5 : b ^ 5
     have h2 : p ^ 2 = 1 := by rw [pow_two]; exact hpp
     have := (pow_gcd_eq_one (a := p)).mpr ⟨h2, hp5⟩
     rwa [show Nat.gcd 2 5 = 1 by norm_num, pow_one] at this
-  rw [hS2eq, hp1, CFSG.ASVolI.RuChoice.fx_conjugate_one]
+  rw [hS2eq, hp1, ComponentClassification.LiteratureLocal.conjugate_one']
 
 end Sylow2
 
@@ -2829,7 +2743,7 @@ theorem burnsideJ49B_normalize
   have hxF : x ∈ C.F1 := hB5F hxB
   have hxo : orderOf x = 5 := orderOf_eq_prime hx5 hx1
   obtain ⟨f, hfF, hfx⟩ := exists_conj_zpowers C.not_dvd_card_F1 C.b_mem hxF C.orderOf_b hxo
-  obtain ⟨m, hm⟩ := exists_pow_of_mem_zpowers hfx
+  obtain ⟨m, hm⟩ := exists_pow_eq_of_mem_zpowers hfx
   have hxm : f⁻¹ * x * f = C.b ^ m := by
     rw [← hm, conj_pow]
     group
@@ -2902,20 +2816,14 @@ theorem burnsideJ49B_normalize
     have h1 : CFSG.conjugate B5' f = Subgroup.zpowers C.b := by
       rw [← hB5eq, CFSG.ASVolI.RuChoice.fx_conjugate_zpowers, hxm, hzp]
     have hnb : n ∈ Subgroup.normalizer (Subgroup.zpowers C.b : Set G) := hnN.2
-    rw [show (n⁻¹ * f⁻¹)⁻¹ = f * n by group, ← CFSG.ASVolI.RuChoice.fx_conjugate_conjugate, h1]
-    exact CFSG.ASVolI.RuChoice.fx_conjugate_eq_self hnb
+    rw [show (n⁻¹ * f⁻¹)⁻¹ = f * n by group, ← H13.A7.conjugate_conjugate_eq_conjugate_mul, h1]
+    exact ComponentClassification.UnbalancedLayer.conjugate_eq_of_mem_normalizer hnb
 
 end Normalize
 
 section Conj
 
 variable {G : Type} [Group G]
-
-open CFSG.Quasithin CFSG.Quasithin.RuType in
-theorem burnsideJ49B_conjugate_inf (A B : Subgroup G) (g : G) :
-    CFSG.conjugate (A ⊓ B) g = CFSG.conjugate A g ⊓ CFSG.conjugate B g := by
-  unfold CFSG.conjugate
-  exact Subgroup.map_inf A B _ (MulAut.conj g⁻¹).injective
 
 end Conj
 
@@ -2938,11 +2846,11 @@ theorem burnsideJ49B_I_facts {G : Type} [Group G] [Finite G]
     rw [hRu.HRu_eq_ruH, ← hMT']
     exact M.toRuData.card_H
   have hzM : z = M.z := by
-    refine burnsideJ410_eq_z M ?_
+    refine burnsideJ1_eq_z M ?_
     rw [hMT', ← hRu.ZRu_eq_ruZ]
     exact hS.z_gen
   have hz2 : z * z = 1 := by rw [hzM]; exact M.z_mul_self
-  have hB5c : Nat.card B5 = 5 := burnsideJ410_card_five hH hS.setup.b5.1
+  have hB5c : Nat.card B5 = 5 := burnsideJ48_card_five hH hS.setup.b5.1
   obtain ⟨h, -, hu⟩ := hS.u_x4
   have hu2 : u * u = 1 := by
     rw [hu]
@@ -2978,7 +2886,7 @@ theorem burnsideJ49B_I_facts {G : Type} [Group G] [Finite G]
   have huC : u ∈ CFSG.conjugate M.F1 y := by rw [← hF1]; exact huF1
   have hB5C : B5 ≤ CFSG.conjugate M.F1 y := by rw [← hF1]; exact hB5F1
   have hu'F : y * u * y⁻¹ ∈ C.F1 := by
-    rw [hCF1]; exact CFSG.ASVolI.RuChoice.fx_mem_conjugate.mp huC
+    rw [hCF1]; exact ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp huC
   have hu'2 : (y * u * y⁻¹) * (y * u * y⁻¹) = 1 := by
     calc (y * u * y⁻¹) * (y * u * y⁻¹) = y * (u * u) * y⁻¹ := by group
       _ = 1 := by rw [hu2]; group
@@ -2986,17 +2894,17 @@ theorem burnsideJ49B_I_facts {G : Type} [Group G] [Finite G]
     rw [hCF1]
     intro x hx
     have h1 : y⁻¹ * x * y ∈ B5 := by
-      have := CFSG.ASVolI.RuChoice.fx_mem_conjugate.mp hx
+      have := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hx
       simpa using this
-    have h2 := CFSG.ASVolI.RuChoice.fx_mem_conjugate.mp (hB5C h1)
+    have h2 := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp (hB5C h1)
     have e : y * (y⁻¹ * x * y) * y⁻¹ = x := by group
     rwa [e] at h2
   have hB5'c : Nat.card (CFSG.conjugate B5 y⁻¹) = 5 := by
-    rw [CFSG.ASVolI.RuChoice.fx_card_conjugate]; exact hB5c
+    rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc]; exact hB5c
   have hinv' : ∀ x ∈ CFSG.conjugate B5 y⁻¹, (y * u * y⁻¹) * x * (y * u * y⁻¹)⁻¹ = x⁻¹ := by
     intro x hx
     have h1 : y⁻¹ * x * y ∈ B5 := by
-      have := CFSG.ASVolI.RuChoice.fx_mem_conjugate.mp hx
+      have := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hx
       simpa using this
     have h := hB5u _ h1
     calc (y * u * y⁻¹) * x * (y * u * y⁻¹)⁻¹ = y * (u * (y⁻¹ * x * y) * u⁻¹) * y⁻¹ := by group
@@ -3006,23 +2914,23 @@ theorem burnsideJ49B_I_facts {G : Type} [Group G] [Finite G]
   set G0 : G := h' * y with hG0
   have hB5G0 : CFSG.conjugate B5 G0⁻¹ = Subgroup.zpowers C.b := by
     have : CFSG.conjugate B5 G0⁻¹ = CFSG.conjugate (CFSG.conjugate B5 y⁻¹) h'⁻¹ := by
-      rw [CFSG.ASVolI.RuChoice.fx_conjugate_conjugate]
+      rw [H13.A7.conjugate_conjugate_eq_conjugate_mul]
       congr 1
       rw [hG0]
       group
     rw [this]
     exact hh'B
   have hF1G0 : CFSG.conjugate (F1Ru L V V2 T a B5) G0⁻¹ = C.F1 := by
-    rw [hF1, CFSG.ASVolI.RuChoice.fx_conjugate_conjugate]
+    rw [hF1, H13.A7.conjugate_conjugate_eq_conjugate_mul]
     have e1 : y * G0⁻¹ = h'⁻¹ := by rw [hG0]; group
     rw [e1, ← hCF1]
-    exact CFSG.ASVolI.RuChoice.fx_conjugate_eq_self (Subgroup.le_normalizer (inv_mem hh'F))
+    exact ComponentClassification.UnbalancedLayer.conjugate_eq_of_mem_normalizer (Subgroup.le_normalizer (inv_mem hh'F))
   have hKconj : CFSG.conjugate (F1Ru L V V2 T a B5 ⊓ Subgroup.normalizer (B5 : Set G)) G0⁻¹ =
       C.NF1 := by
-    rw [burnsideJ49B_conjugate_inf, hF1G0, ← CFSG.ASVolI.RuChoice.fx_normalizer_conjugate,
+    rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_inf, hF1G0, ← burnsideJ4_normalizer_conjugate,
       hB5G0]
   have hK80 : Nat.card ↥(F1Ru L V V2 T a B5 ⊓ Subgroup.normalizer (B5 : Set G)) = 80 := by
-    have := CFSG.ASVolI.RuChoice.fx_card_conjugate
+    have := LocalAnalysis.GorensteinLyons.card_conjugate_wc
       (F1Ru L V V2 T a B5 ⊓ Subgroup.normalizer (B5 : Set G)) G0⁻¹
     rw [hKconj, C.card_NF1] at this
     exact this.symm
@@ -3030,15 +2938,15 @@ theorem burnsideJ49B_I_facts {G : Type} [Group G] [Finite G]
   set I'' := CFSG.conjugate I G0⁻¹ with hI''
   have hI''le : I'' ≤ C.NF1 := by
     rw [← hKconj]
-    exact CFSG.ASVolI.RuChoice.fx_conjugate_mono G0⁻¹ hS.I_syl.1.1
+    exact ComponentClassification.LiteratureLocal.conjugate_mono' G0⁻¹ hS.I_syl.1.1
   have hI''c : Nat.card I'' = 16 := by
-    rw [hI'', CFSG.ASVolI.RuChoice.fx_card_conjugate]; exact hIc
+    rw [hI'', LocalAnalysis.GorensteinLyons.card_conjugate_wc]; exact hIc
   have hv : G0 * u * G0⁻¹ = C.u ∨ G0 * u * G0⁻¹ = C.u * M.z := by
     have : G0 * u * G0⁻¹ = h' * (y * u * y⁻¹) * h'⁻¹ := by rw [hG0]; group
     rw [this]
     exact hh'u
   have hvI'' : G0 * u * G0⁻¹ ∈ I'' := by
-    rw [hI'', CFSG.ASVolI.RuChoice.fx_mem_conjugate]
+    rw [hI'', ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     have : G0⁻¹ * (G0 * u * G0⁻¹) * (G0⁻¹)⁻¹ = u := by group
     rw [this]
     exact hS.I_syl.2
@@ -3071,7 +2979,7 @@ theorem burnsideJ49B_I_facts {G : Type} [Group G] [Finite G]
   · intro x hx
     refine ⟨(hS.I_syl.1.1 hx).2, ?_⟩
     have hf : x ∈ F1Ru L V V2 T a B5 := (hS.I_syl.1.1 hx).1
-    rw [hF1, CFSG.ASVolI.RuChoice.fx_mem_conjugate] at hf
+    rw [hF1, ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hf
     have h1 : (y * x * y⁻¹) * M.z = M.z * (y * x * y⁻¹) :=
       (M.Z_comm_H M.z_mem_Z (M.F1_le_H hf)).symm
     have hy' : y⁻¹ * M.z * y = M.z := by
@@ -3088,11 +2996,11 @@ theorem burnsideJ49B_I_facts {G : Type} [Group G] [Finite G]
     exact Subgroup.mem_centralizer_singleton_iff.2 hxz
   · intro a ha b hb
     have ha' : G0 * a * G0⁻¹ ∈ C.SF1 := by
-      rw [← hI''eq, hI'', CFSG.ASVolI.RuChoice.fx_mem_conjugate]
+      rw [← hI''eq, hI'', ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have : G0⁻¹ * (G0 * a * G0⁻¹) * (G0⁻¹)⁻¹ = a := by group
       rw [this]; exact ha
     have hb' : G0 * b * G0⁻¹ ∈ C.SF1 := by
-      rw [← hI''eq, hI'', CFSG.ASVolI.RuChoice.fx_mem_conjugate]
+      rw [← hI''eq, hI'', ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       have : G0⁻¹ * (G0 * b * G0⁻¹) * (G0⁻¹)⁻¹ = b := by group
       rw [this]; exact hb
     obtain ⟨p, -, hp⟩ := C.exists_iEl_eq ha'
@@ -3130,10 +3038,10 @@ theorem burnsideJ49B_N_facts {G : Type} [Group G] [Finite G]
   have hPNB : P ≤ NB := Subgroup.map_subtype_le _
   have hRNB : R ≤ NB := by rw [hNR]; exact le_sup_right
   have hnormP : ∀ n ∈ NB, n ∈ Subgroup.normalizer (P : Set G) := fun n hn =>
-    CFSG.ASVolI.RuChoice.mem_normalizer fun x hx => hLS.norm n hn x hx
+    mem_normalizer_of_forall_conj_mem fun x hx => hLS.norm n hn x hx
   have hRc : Nat.card R = 32 := by
     rw [Nat.card_congr ψ.toEquiv]
-    exact burnsideJ49B_W_card
+    exact Quasithin.card_wreathed_two
   have hRN : R ≤ N := fun r hr =>
     ⟨hRNB hr, Subgroup.mem_centralizer_singleton_iff.2 (hzc r hr)⟩
   refine ⟨R, hRN, hRc, ⟨ψ⟩, ?_⟩
@@ -3148,7 +3056,7 @@ theorem burnsideJ49B_N_facts {G : Type} [Group G] [Finite G]
     have : Nat.card (R ⊓ P : Subgroup G) = 1 := by simpa using h3
     exact Subgroup.card_eq_one.1 this
   have hNB4000 : Nat.card NB = 4000 := by
-    have h := CFSG.Quasithin.RuType.card_sup_mul_inf_of_normalizes (fun r hr => hnormP r (hRNB hr) : R ≤ Subgroup.normalizer (P : Set G))
+    have h := card_sup_mul_card_inf_of_normalizes (fun r hr => hnormP r (hRNB hr) : R ≤ Subgroup.normalizer (P : Set G))
     rw [hRP, Subgroup.card_bot, mul_one, hRc, hPc] at h
     have e : NB = R ⊔ P := hNR.trans (sup_comm _ _)
     rw [e, h]
@@ -3176,7 +3084,7 @@ theorem burnsideJ49B_N_facts {G : Type} [Group G] [Finite G]
   have hinf : Nat.card ↥(N ⊓ P) ∣ 5 := by
     have := Subgroup.card_dvd_of_le hNP
     rwa [hB5c] at this
-  have hprod := CFSG.Quasithin.RuType.card_sup_mul_inf_of_normalizes hNnorm
+  have hprod := card_sup_mul_card_inf_of_normalizes hNnorm
   rw [hPc] at hprod
   have h20000 : Nat.card N * 125 ∣ 160 * 125 := by
     rw [← hprod]
@@ -3276,7 +3184,7 @@ theorem as_J_4_9 : J_4_9 := by
     rw [hRu.HRu_eq_ruH, ← hMT]
     exact M.toRuData.card_H
   have hzM : z = M.z := by
-    refine burnsideJ410_eq_z M ?_
+    refine burnsideJ1_eq_z M ?_
     rw [hMT, ← hRu.ZRu_eq_ruZ]
     exact hS.z_gen
   have hCz : Nat.card ↥(Subgroup.centralizer ({z} : Set G)) = 2 ^ 11 * 120 := by
@@ -3297,7 +3205,7 @@ theorem as_J_4_9 : J_4_9 := by
   have hyz : (x3 : G) * z = z * (x3 : G) := Subgroup.mem_centralizer_singleton_iff.1 x3.2
   have hRuT : CFSG.Quasithin.RuType.IsTypeRu G := ⟨M.L, M.one, M.T, M.two⟩
   obtain ⟨ψ⟩ := CFSG.Quasithin.RuType.theorem_J11 CFSG.Quasithin.Fan86.hayashiFiveThree_proved'
-    CFSG.Quasithin.H13.F45Ru.f45TwoF4 CFSG.Quasithin.H13.TwoF4F48.f48TwoF4 G hRuT
+    CFSG.Quasithin.H13.F45Ru.f45TwoF4 CFSG.Quasithin.H13.TwoF4F48.f48TwoF4_of_check G hRuT
   let ζ : ↥ruP ≃* G := (ψ.trans ruEquivP).symm
   have hz : IsConj (ζ (burnsideJ49B_gelP 12)) z :=
     burnsideJ49B_isConj_P ζ hL.z_sq hL.z_ne hy3 hy1 hyz

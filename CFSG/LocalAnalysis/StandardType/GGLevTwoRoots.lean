@@ -339,3 +339,26 @@ open LevTwoType in
     LevTwoData T.rootFT p c Φ → TCRoot T.rootFT Φ
 
 end CFSG.StandardType.LevTwo
+
+end
+
+namespace CFSG.StandardType.LevTwo
+
+public theorem levTwoS2a_tcRoot_congr {ι : Type} [Fintype ι] [DecidableEq ι]
+    {R R' : Matrix ι ι ℤ} (hR : TauCeti.IsFiniteType R) (hR' : TauCeti.IsFiniteType R')
+    (he : R = R') (Φ : Set (ι → ℤ)) : TCRoot hR Φ ↔ TCRoot hR' Φ := by
+  subst he
+  rw [Subsingleton.elim hR hR']
+
+end CFSG.StandardType.LevTwo
+
+namespace CFSG.StandardType.LevTwo
+
+public theorem levTwoS2a_data_congr {ι : Type} [Fintype ι] [DecidableEq ι]
+    {R R' : Matrix ι ι ℤ} (hR : TauCeti.IsFiniteType R) (hR' : TauCeti.IsFiniteType R')
+    (he : R = R') (p : ℕ) (c : ι → ZMod p) (Φ : Set (ι → ℤ)) :
+    LevTwoData hR p c Φ ↔ LevTwoData hR' p c Φ := by
+  subst he
+  rw [Subsingleton.elim hR hR']
+
+end CFSG.StandardType.LevTwo

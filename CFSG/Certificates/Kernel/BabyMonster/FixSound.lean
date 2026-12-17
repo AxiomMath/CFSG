@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.BabyMonster.LatCheck
 public import CFSG.Certificates.Kernel.BabyMonster.StripLib
 public import CFSG.Certificates.Kernel.BSeed.Sound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -80,7 +83,7 @@ theorem allStripsX_spec {Q : List Nat} : ∀ {P R : List Nat}, AllStripsX Q P R 
   | _, _, .nil => rfl
   | _, _, .cons a c as cs hb h => by
     rw [allStripsX_spec h, List.map_cons, ← Nat.eq_of_beq_eq_true hb]
-    rfl
+    rw [mulS_eq]; rfl
 
 theorem ech_linIndep {n : Nat} {M : List Nat} (hM : M.length = 69) (act : Nat → Bool)
     (pass : Nat → Nat → Bool) (st0 : Nat)
@@ -117,7 +120,7 @@ theorem notB_beq {x : Nat} (h : notB (Nat.beq x 0) = true) : x ≠ 0 := by
 set_option exponentiation.threshold 300000 in
 theorem topRow_ne : topRow ≠ 0 := by
   unfold topRow
-  rw [nshl, Nat.one_shiftLeft]
+  rw [CFSG.KC.Benes.nshl, Nat.one_shiftLeft]
   exact (Nat.two_pow_pos _).ne'
 
 theorem projRows_eq (p f : Nat) : ∀ (R : List Nat) (i0 : Nat),
@@ -188,6 +191,7 @@ theorem stripMatn_mul_eq_one {Ws : List (List Nat)} {A : List Nat}
   rw [stripMatn_mul_of_allStrips hW hA h, stripMatn_eq]
   exact stripMatG_id (by norm_num) (idStripsG_eq 4371)
 
+set_option shiftLeft.threshold 300000 in
 theorem rowsMat_eq_stripMatn {R : List (List Nat)} {S : List Nat} (h : AllBlocksN R S 0)
     (hS : wfMatn 4371 S = true) : rowsMat 4371 (recOf R) = stripMatn S := by
   obtain ⟨hl, hb⟩ := allBlocksN_spec h
@@ -209,7 +213,7 @@ theorem xorStrips_sound {A B C D : List Nat}
   ext i j
   simp only [Matrix.add_apply, stripMatn_eq, stripMatG_apply]
   have e := Nat.eq_of_beq_eq_true (h (i.val / 64) (by omega))
-  rw [lget_eq, lget_eq, lget_eq, lget_eq, nxor, nxor] at e
+  rw [lget_eq, lget_eq, lget_eq, lget_eq, CFSG.KC.Benes.nxor, CFSG.KC.Benes.nxor] at e
   rw [← e, Nat.testBit_xor, Nat.testBit_xor, bz_xor, bz_xor, add_assoc]
 
 theorem stripMat_mul_add_one {Q P R : List Nat} (hQ : wfMat Q = true) (hP : wfMat P = true)
@@ -220,8 +224,8 @@ theorem stripMat_mul_add_one {Q P R : List Nat} (hQ : wfMat Q = true) (hP : wfMa
     allStripsX_spec h]
   ext i j
   have hi : i.val / 64 < P.length := by omega
-  rw [Matrix.add_apply, stripMatG_apply, stripMatG_apply, stripMatG_apply, getD_map_of_lt hi,
-    getD_map_of_lt hi, Nat.testBit_xor, bz_xor]
+  rw [Matrix.add_apply, stripMatG_apply, stripMatG_apply, stripMatG_apply, LQT.BC.Pf.getD_map_lt hi,
+    LQT.BC.Pf.getD_map_lt hi, Nat.testBit_xor, bz_xor]
 
 theorem vecMul_sound {Rb : List (List Nat)} (hn : lenLL Rb = 69)
     (hl : ∀ s < 69, lenL (lgetL Rb s) = rowsSn 4371 s) (v : Nat) :
@@ -289,7 +293,7 @@ theorem quotOK_sound {f : Nat} {C Q : List (List Nat)}
   have key : ∀ s m, s < 69 → m < (if 64 * s ≤ 1197 then (C.getD s []).eraseIdx (1197 - 64 * s)
       else C.getD s []).length → (qE Q s).getD m 0 = projRow 1197 f
         ((if 64 * s ≤ 1197 then (C.getD s []).eraseIdx (1197 - 64 * s) else C.getD s []).getD m 0) :=
-    fun s m hs hm => by rw [(hb s hs).2.2]; exact getD_map_of_lt hm
+    fun s m hs hm => by rw [(hb s hs).2.2]; exact LQT.BC.Pf.getD_map_lt hm
   rw [recOf_eq, recOf_eq]
   by_cases hk1 : k < 1215
   ·
@@ -406,10 +410,10 @@ theorem shapeOK_sound {M : List Nat} {k : Nat} (hM : wfMat M = true) (h : shapeO
     unfold shapeOK
     rw [foldRows_eq, fOuter_eq]
     congr 2
-    apply foldl_ext
+    apply foldl_congr_mem
     intro x _ st
     simp only [Nat.zero_add, bool_rec_eq]
-    rfl
+    rw [SM_eq]; rfl
   rw [key] at h
   have hne := notB_beq h
   refine ⟨ech_linIndep hl (fun i => Nat.blt i k) (fun _ r => Nat.beq r 0) _ hne (by norm_num)
@@ -432,9 +436,10 @@ theorem echFrom_sound {M : List Nat} {k : Nat} (hM : wfMat M = true) (h : echFro
     unfold echFrom
     rw [foldRows_eq, fOuter_eq]
     congr 2
-    apply foldl_ext
+    apply foldl_congr_mem
     intro x _ st
     simp only [Nat.zero_add, bool_rec_eq]
+    rw [SM_eq]
     cases Nat.ble k x <;> cases Nat.blt x 4370 <;> rfl
   rw [key] at h
   exact ech_linIndep hl (fun i => Nat.ble k i && Nat.blt i 4370) (fun _ _ => true) _ (notB_beq h) (by norm_num) (fun i => k ≤ i.val)
@@ -452,7 +457,7 @@ theorem shapeOKn_sound {M : List Nat} {k : Nat} (hM : wfMatn 4371 M = true)
     unfold shapeOKn
     rw [foldRowsn_eq, fOuter_eq]
     congr 2
-    apply foldl_ext
+    apply foldl_congr_mem
     intro x _ st
     simp only [Nat.zero_add, bool_rec_eq]
     rfl

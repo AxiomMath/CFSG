@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Glue79
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Transport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,7 +29,7 @@ theorem Oz_odd (z : G) : Odd (Nat.card ↥(Oz z)) := by
 namespace Cfg7
 
 theorem S_inf_Oz (hII : II4_4_4_center) (h : Cfg7 G z S K₁ K₂ t u q) : S ⊓ Oz z = ⊥ :=
-  M.inf_eq_bot_of_pgroup_odd (h.S_pgroup hII) (Oz_odd z)
+  RankThree.OddKernel.inf_eq_bot_of_odd (h.S_pgroup hII) (Oz_odd z)
 
 theorem cls_cases (hII : II4_4_4_center) (hg : IG_10_32_P) (h31c : IVK_3_1c_lifted)
     (h : Cfg7 G z S K₁ K₂ t u q) {w : G} (hc : Concl72abcf z S K₁ K₂ t q w)
@@ -40,11 +44,11 @@ theorem cls_cases (hII : II4_4_4_center) (hg : IG_10_32_P) (h31c : IVK_3_1c_lift
   have hw2 : w * w = 1 := by
     rcases hw12 with rfl | hw
     · exact mul_one 1
-    · exact mul_self_eq_one_of_orderOf_eq_two hw
+    · exact mul_self_of_orderOf_eq_two hw
   have hYS : Ysub t w ≤ S := sup_le (zpowers_le.2 htS) (zpowers_le.2 hwS)
   have hv' : v ∈ Ysub t w ⊔ Pz S z := by rw [sup_comm, ← hSeq]; exact hvS
   obtain ⟨y₀, hy₀, p', hp', hvy⟩ :=
-    A.mem_sup_of_le_normalizer (hYS.trans (h.S_le_normP hII)) hv'
+    mem_sup_of_normalizer (hYS.trans (h.S_le_normP hII)) hv'
   have hpP : y₀ * p' * y₀⁻¹ ∈ Pz S z := h.normP hII y₀ (hYS hy₀) p' hp'
   have hvp : v = (y₀ * p' * y₀⁻¹) * y₀ := by rw [hvy]; group
   have ig_t : ∀ p ∈ Pz S z, v = p * t →
@@ -74,7 +78,7 @@ theorem cls_cases (hII : II4_4_4_center) (hg : IG_10_32_P) (h31c : IVK_3_1c_lift
     · right; right; right
       refine ⟨hw1, ?_⟩
       rw [h1] at hpP hvp
-      have hwS1 : w ∈ S1 S K₁ := by rw [hS1eq]; exact mem_sup_right (mem_zpowers w)
+      have hwS1 : w ∈ S1 S K₁ := by rw [hS1eq]; exact Subgroup.mem_sup_right (mem_zpowers w)
       have htwS : t * w ∈ S := S.mul_mem htS hwS
       have htw2 : (t * w) * (t * w) = 1 := by
         calc t * w * (t * w) = t * (w * t) * w := by group

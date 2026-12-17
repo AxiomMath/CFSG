@@ -8,6 +8,8 @@ import CFSG.GroupTheory.StronglyClosedTI.Components
 import CFSG.GroupTheory.StronglyClosedTI.OuterBound
 import CFSG.LocalAnalysis.OddStandard.ThmCO2GorNormal
 import CFSG.Adapters.WholeGroupLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -34,22 +36,13 @@ private noncomputable def conjHom (Y : Subgroup G) : G →* MulAut (GoldQuot Y) 
   MonoidHom.mk' (conjQuot (normalClosure_normal (s := (Y : Set G))))
     (conjQuot_mul (normalClosure_normal (s := (Y : Set G))))
 
-omit [Finite G] in
-private theorem isMulCommutative_of_mul_self {Y : Subgroup G} (hY2 : ∀ y ∈ Y, y * y = 1) :
-    IsMulCommutative Y := by
-  refine ⟨⟨fun a b => ?_⟩⟩
-  have h1 : ∀ x : Y, x⁻¹ = x := fun x => inv_eq_of_mul_eq_one_right (Subtype.ext (hY2 x x.2))
-  have h2 : (a * b)⁻¹ = a * b := h1 (a * b)
-  rw [mul_inv_rev, h1, h1] at h2
-  exact h2.symm
-
 private theorem oddImage_normal_odd (Y : Subgroup G) :
     (oddImage Y).Normal ∧ Odd (Nat.card (oddImage Y)) := by
   constructor
   · have : (goldschmidtOddCore ↥(normalClosure (Y : Set G))).Characteristic := by
       rw [Subgroup.characteristic_iff_map_eq]
       intro φ
-      exact oddCore_map_mulEquiv' φ
+      exact ABGTheoremB.Setting.oddCore_map_mulEquiv_aux φ
     exact ConjAct.normal_of_characteristic_of_normal
   · rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
     exact CFSG.ComponentClassification.OddCore.odd_card _
@@ -86,7 +79,7 @@ private theorem oddCore_goldQuot (Y : Subgroup G) :
     ∀ K : Subgroup (GoldQuot Y), K.Normal → Odd (Nat.card K) → K = ⊥ := by
   intro K hK hKodd
   have h : CFSG.oddCore (GoldQuot Y) = ⊥ :=
-    oddCore_quotient_oddCore ↥(normalClosure (Y : Set G))
+    ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot ↥(normalClosure (Y : Set G))
   rw [eq_bot_iff, ← h]
   exact le_sSup ⟨hK, hKodd⟩
 
@@ -146,7 +139,7 @@ private theorem gold_facts (hGold : GoldschmidtTheoremA) (S : Sylow 2 G) {Y : Su
     CFSG.layer (GoldQuot Y) = ⊤ ∧
       (∃ T : Sylow 2 (GoldQuot Y), ∀ t ∈ (T : Subgroup (GoldQuot Y)), t * t = 1 → t ∈ goldImage Y) ∧
       ∀ K : Subgroup (GoldQuot Y), CFSG.IsComponent K → goldschmidtSimpleType (↥K ⧸ center ↥K) := by
-  obtain ⟨ha, hb, hc⟩ := hGold G S Y hYS (isMulCommutative_of_mul_self hY2) hsc
+  obtain ⟨ha, hb, hc⟩ := hGold G S Y hYS (isMulCommutative_of_sq hY2) hsc
   have hlayer : CFSG.layer (GoldQuot Y) = ⊤ := by
     have ha' : CFSG.pCore 2 (GoldQuot Y) ⊔ goldschmidtLayer (GoldQuot Y) = ⊤ := ha
     rwa [hP, bot_sup_eq, CFSG.Adapters.goldschmidtLayer_eq_foundations] at ha'
@@ -178,7 +171,7 @@ private theorem goldQuot_simple (hGold : GoldschmidtTheoremA) (hO2 : CFSG.pCore 
     (goldImage_TI hY2 hY4 hTI)
   obtain ⟨e⟩ := nonempty_mulEquiv_quotient_center_top hZ
   exact ⟨isSimpleGroup_of_isComponent_top hZ htop,
-    goldschmidtSimpleType_of_mulEquiv e (hK ⊤ htop)⟩
+    ComponentClassification.AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv e (hK ⊤ htop)⟩
 
 private theorem card_le_of_goldQuot (hGold : GoldschmidtTheoremA) (hO2 : CFSG.pCore 2 G = ⊥)
     (S : Sylow 2 G) {Y : Subgroup G} (hYS : Y ≤ (S : Subgroup G)) (hY2 : ∀ y ∈ Y, y * y = 1)

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NmD
 public import CFSG.Quasithin.EmptyFaithful.SBc5Three
 public import CFSG.Quasithin.EmptyFaithful.T1515eC
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_4
 
 public section
 
@@ -115,7 +116,7 @@ theorem pCoreOf_normalizer_ne_bot (hyp : Hyp121 G T L V V₁ V₂ n) :
   obtain ⟨hN, -, -⟩ := hyp.reduced
   have hMV : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (V : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hyp.le).mp hN
-  have hVe := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have hV2 : IsPGroup 2 ↥V := fun v => ⟨1, Subtype.ext (by simpa using hVe.2 v v.2)⟩
   have hle := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hyp.le hMV hV2
   intro hb
@@ -126,7 +127,7 @@ theorem a318Exclusion_of_hyp121 (h34 : L34NotL42Fact1515e) (hyp : Hyp121 G T L V
     A318Exclusion (↥L ⧸ CFSG.pCore 2 ↥L) := by
   obtain ⟨e⟩ := hyp.iso
   have hn3 : 3 ≤ n := by rcases hyp.rank with h | h <;> omega
-  have hP : IsPSL n 2 1 (↥L ⧸ CFSG.pCore 2 ↥L) := SBc5.isPSL_two_of_statedSL hn3
+  have hP : IsPSL n 2 1 (↥L ⧸ CFSG.pCore 2 ↥L) := R3c2.isPSL_two_of_statedSL hn3
     (e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL n (ZMod 2)))
   rcases hyp.rank with rfl | rfl
   · exact a318Exclusion_psl42 h34 hP

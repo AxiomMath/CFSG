@@ -29,7 +29,7 @@ theorem kf43_comp_isSimple (hrad : solvableRadical Q = ⊥) {L : Subgroup Q} (hL
     have h1 : (x : Q) ∈ Subgroup.centralizer ((layer Q : Subgroup Q) : Set Q) :=
       CFSG.LocalCores.center_component_le_centralizer_layer hL ⟨x, hxc, rfl⟩
     rw [← hFL] at h1
-    have h2 := CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup Q h1
+    have h2 := Quasithin.G8.centralizer_generalizedFitting_le_fitting Q h1
     rw [hF] at h2
     exact Subtype.ext (Subgroup.mem_bot.1 h2)
   have hbot : Subgroup.center L = ⊥ := by
@@ -43,12 +43,6 @@ theorem kf43_comp_isSimple (hrad : solvableRadical Q = ⊥) {L : Subgroup Q} (hL
   refine ⟨hs', ⟨e.symm a, e.symm b, fun h => hab ?_⟩, hz⟩
   have := congrArg e h
   simpa using this
-
-theorem kf43_comp_commute {L L' : Subgroup Q} (hL : IsComponent L) (hL' : IsComponent L') (hne : L ≠ L')
-    {x y : Q} (hx : x ∈ L) (hy : y ∈ L') : x * y = y * x :=
-  CFSG.LocalCores.componentIndex_commute (G := Q)
-    (show (⟨L, hL⟩ : CFSG.LocalCores.ComponentIndex Q) ≠ ⟨L', hL'⟩ from
-      fun h => hne (congrArg Subtype.val h)) x y hx hy
 
 theorem kf43_comp_exists_order_five (hSz : LemmaSz) (hrad : solvableRadical Q = ⊥)
     (hK : KCore.KGroupNonab InCatalog Q) (h3 : ¬ 3 ∣ Nat.card Q) {L : Subgroup Q}
@@ -94,11 +88,11 @@ theorem kf43_comp_independent (hrad : solvableRadical Q = ⊥) {L₂ L₃ L₄ :
   have ha' : a ^ i ∈ L₂ := pow_mem ha i
   have e1 : a ^ i = (b ^ j * c ^ k)⁻¹ := eq_inv_of_mul_eq_one_left (by rwa [← mul_assoc])
   have a1 : a ^ i = 1 := key h₂ ha' e1 fun y hy => by
-    rw [← mul_assoc, kf43_comp_commute h₂ h₃ h23 hy hb', mul_assoc, kf43_comp_commute h₂ h₄ h24 hy hc',
+    rw [← mul_assoc, LocalAnalysis.GLTheoremA.commute_of_comp_ne h₂ h₃ h23 hy hb', mul_assoc, LocalAnalysis.GLTheoremA.commute_of_comp_ne h₂ h₄ h24 hy hc',
       ← mul_assoc]
   rw [a1, one_mul] at hijk
   have e2 : b ^ j = (c ^ k)⁻¹ := eq_inv_of_mul_eq_one_left hijk
-  have b1 : b ^ j = 1 := key h₃ hb' e2 fun y hy => kf43_comp_commute h₃ h₄ h34 hy hc'
+  have b1 : b ^ j = 1 := key h₃ hb' e2 fun y hy => LocalAnalysis.GLTheoremA.commute_of_comp_ne h₃ h₄ h34 hy hc'
   rw [b1, one_mul] at hijk
   exact ⟨by have := orderOf_dvd_iff_pow_eq_one.2 a1; rwa [oa] at this,
     by rw [← ob]; exact orderOf_dvd_iff_pow_eq_one.2 b1,
@@ -125,12 +119,12 @@ theorem kf43_three_le_localRank_layer (hSz : LemmaSz) (hrad : solvableRadical Q 
   have oa' : orderOf a' = 5 := by rw [← Subgroup.orderOf_coe]; exact oa
   have ob' : orderOf b' = 5 := by rw [← Subgroup.orderOf_coe]; exact ob
   have oc' : orderOf c' = 5 := by rw [← Subgroup.orderOf_coe]; exact oc
-  have cab : a' * b' = b' * a' := Subtype.ext (kf43_comp_commute h₂ h₃ h23 ha hb)
-  have cac : a' * c' = c' * a' := Subtype.ext (kf43_comp_commute h₂ h₄ h24 ha hc)
-  have cbc : b' * c' = c' * b' := Subtype.ext (kf43_comp_commute h₃ h₄ h34 hb hc)
-  have csa : a' * s' = s' * a' := Subtype.ext (kf43_comp_commute h₂ h₁ h12.symm ha hs)
-  have csb : b' * s' = s' * b' := Subtype.ext (kf43_comp_commute h₃ h₁ h13.symm hb hs)
-  have csc : c' * s' = s' * c' := Subtype.ext (kf43_comp_commute h₄ h₁ h14.symm hc hs)
+  have cab : a' * b' = b' * a' := Subtype.ext (LocalAnalysis.GLTheoremA.commute_of_comp_ne h₂ h₃ h23 ha hb)
+  have cac : a' * c' = c' * a' := Subtype.ext (LocalAnalysis.GLTheoremA.commute_of_comp_ne h₂ h₄ h24 ha hc)
+  have cbc : b' * c' = c' * b' := Subtype.ext (LocalAnalysis.GLTheoremA.commute_of_comp_ne h₃ h₄ h34 hb hc)
+  have csa : a' * s' = s' * a' := Subtype.ext (LocalAnalysis.GLTheoremA.commute_of_comp_ne h₂ h₁ h12.symm ha hs)
+  have csb : b' * s' = s' * b' := Subtype.ext (LocalAnalysis.GLTheoremA.commute_of_comp_ne h₃ h₁ h13.symm hb hs)
+  have csc : c' * s' = s' * c' := Subtype.ext (LocalAnalysis.GLTheoremA.commute_of_comp_ne h₄ h₁ h14.symm hc hs)
   have ind' : ∀ i j k : ℕ, a' ^ i * b' ^ j * c' ^ k = 1 → 5 ∣ i ∧ 5 ∣ j ∧ 5 ∣ k := by
     intro i j k h
     exact ind i j k (congrArg Subtype.val h)

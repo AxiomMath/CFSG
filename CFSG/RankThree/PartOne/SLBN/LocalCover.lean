@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.SLBN.LocalCyclic
 public import CFSG.RankThree.PartOne.SLBN.SL2Cover
 public import CFSG.RankThree.PartOne.SRC.ProductCover
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -125,7 +126,7 @@ theorem isCyclic_ker_of_cover_sl2_sq (hK : Nat.card K = 9) [CharP K 3] {P : Type
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hQ : CFSG.IsQuasisimple (SL(2, K)) := sl2_quasisimple_nine hK
   have hXperf : Group.IsPerfect (SL(2, K) × SL(2, K)) :=
-    CFSG.RankThree.PartOne.SRC.isPerfect_prod hQ.1 hQ.1
+    s16c167_frame_isPerfect_prod hQ.1 hQ.1
   obtain ⟨W₀, -, hW₀min⟩ := Finite.exists_le_minimal
     (p := fun M : Subgroup P => M.map ρ = ⊤) (a := ⊤) (by rw [Subgroup.map_top_of_surjective ρ hρ])
   set ρ₀ : W₀ →* SL(2, K) × SL(2, K) := ρ.comp W₀.subtype with hρ₀

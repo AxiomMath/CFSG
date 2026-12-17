@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.Defs
 import CFSG.LocalAnalysis.GLTheoremB.I2810.BlocksAux
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -36,21 +38,11 @@ variable {X : Type} [Group X]
 theorem mem_kTriv {K A N : Subgroup X} {hN : ∀ k ∈ K, ∀ x ∈ N, k * x * k⁻¹ ∈ N} {k : X} :
     k ∈ kTriv K A N hN ↔ k ∈ K ∧ ∀ x ∈ A, ⁅k, x⁆ ∈ N := Iff.rfl
 
-theorem zpowers_involution_cases {a : X} (ha2 : a ^ 2 = 1) {b : X} (hb : b ∈ Subgroup.zpowers a) :
-    b = 1 ∨ b = a := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-  have h2 : a ^ (2 : ℤ) = 1 := by simpa using ha2
-  rcases Int.even_or_odd' n with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem K_le_of_comm {K D : Subgroup X} {a : X} (ha2 : a ^ 2 = 1)
     (hKc : ⁅K, Subgroup.zpowers a⁆ = K) (hD : ∀ k ∈ K, ⁅k, a⁆ ∈ D) : K ≤ D := by
   rw [← hKc]
   refine Subgroup.commutator_le.2 fun k hk b hb => ?_
-  rcases zpowers_involution_cases ha2 hb with rfl | rfl
+  rcases shapeThree_mem_zpowers ha2 hb with rfl | rfl
   · simp
   · exact hD k hk
 
@@ -202,8 +194,8 @@ theorem trans_sectionM_of_lattice_proof (h : Setup28 W K S) (hR : Red28 W K S) {
     have h3 : ⁅U₁, K⁆ ≤ U₂ := Subgroup.commutator_le.2 fun x hx k hk => hcon k hk x hx
     have h4 : ⁅⁅⁅V, K⁆, K⁆, K⁆ = ⊥ :=
       le_bot_iff.1 ((Subgroup.commutator_mono (h2.trans h3) le_rfl).trans h1.le)
-    have h5 := BlocksAux.comm_eq_bot_of_perfect h.hK.2.1 h4
-    have h6 := BlocksAux.comm_eq_bot_of_perfect h.hK.2.1 h5
+    have h5 := comm_eq_bot_of_perfect h.hK.2.1 h4
+    have h6 := comm_eq_bot_of_perfect h.hK.2.1 h5
     apply hR.v_nt
     rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
     exact h6

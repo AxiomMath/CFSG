@@ -3,6 +3,9 @@ module
 import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofA9
 import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofA9
 public import CFSG.RankThree.PartTwo.Sec21.Item22Res4ProofFamilies
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -115,12 +118,6 @@ theorem card_le_six_mul_card_normalizer {S : Type*} [Group S] [Finite S] {C M Q 
   rw [hidx, hstabcard] at hmul
   rw [← hmul, mul_comm]
   exact Nat.mul_le_mul_right _ horb
-
-theorem card_eq_card_ker_mul_card_map {Y S : Type*} [Group Y] [Group S] (f : Y →* S)
-    (H : Subgroup Y) : Nat.card H = Nat.card (f.ker.subgroupOf H) * Nat.card (H.map f) := by
-  have h := (f.domRestrict H).ker.card_mul_index
-  rw [Subgroup.index_ker, MonoidHom.domRestrict_range, MonoidHom.ker_domRestrict] at h
-  exact h.symm
 
 theorem card_comap_centralizer_le {Y S : Type*} [Group Y] [Group S] [Finite Y] (f : Y →* S)
     (hker : f.ker = Subgroup.center Y) (y : Y) :
@@ -303,7 +300,7 @@ theorem noL2Normal228_of_threeFive {Y S : Type} [Group Y] [Group S] [Finite Y] (
     rcases hU with heq | hU
     · exact heq
     · exfalso
-      exact hL62 (Item22Res4Proof.card_of_statedU34 hU ▸ hNdvd)
+      exact hL62 (Open.StatedAPI.card_of_statedClassicalModel_psu_three_four hU ▸ hNdvd)
   subst hNKb
   have hN60 : Nat.card Kb = 60 := by
     rw [Nat.card_congr eK.toEquiv, card_projSL_two 2 (by norm_num)]
@@ -314,7 +311,7 @@ theorem noL2Normal228_of_threeFive {Y S : Type} [Group Y] [Group S] [Finite Y] (
   have hZKb : ∀ z ∈ Kb, z ∈ Subgroup.center Y → z = 1 := by
     intro z hzK hzZ
     have hZK : Subgroup.center Kb = ⊥ :=
-      Item223CensusProof.center_eq_bot_of_isSimpleGroup (by rw [hN60]; norm_num)
+      EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [hN60]; norm_num)
     have : (⟨z, hzK⟩ : Kb) ∈ Subgroup.center Kb := by
       rw [Subgroup.mem_center_iff]
       intro w

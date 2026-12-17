@@ -17,11 +17,6 @@ section L828C
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
-omit [Finite G] in
-theorem rk_subgroupOf_828 {U V : Subgroup G} (hUV : U ≤ V) : rk ↥(U.subgroupOf V) = rk ↥U := by
-  unfold rk
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUV).toEquiv]
-
 theorem rows_hlu82_828 (hcard : Mathieu.StmtH13Card) [hc : IsMulCommutative ↥(fsuV T I)]
     (hL0 : fsuL0 T L = L) (_hV : IsElemAbelian 2 (fsuV T I)) {h : G} {k : ℕ}
     (hC5 : Concl825 T L I h k)
@@ -51,7 +46,7 @@ theorem rows_hlu82_828 (hcard : Mathieu.StmtH13Card) [hc : IsMulCommutative ↥(
         (ch82A (fsuV T I) h ⊓ Subgroup.centralizer (fsuV T I : Set G)) := by
     unfold rk
     rw [card_autOn_82 hAN hAp, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
-  have hrkU := rk_subgroupOf_828 hUV
+  have hrkU := LocalAnalysis.WeakClosure81.rk_subgroupOf_eq hUV
   have hidx : rkIdx ((ch82U (fsuV T I) h).subgroupOf (fsuV T I)) =
       mQuot (fsuV T I) (ch82U (fsuV T I) h) := rfl
   have hsum := mQuot_add_rk (A := fsuV T I) (B := ch82U (fsuV T I) h) hUV

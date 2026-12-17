@@ -14,21 +14,10 @@ namespace CFSG.Wreathed.OriginalSylowCentralizerCoverage
 
 universe u
 
-theorem quasisimple_nontrivial {H : Type u} [Group H] (hH : CFSG.IsQuasisimple H) :
-    Nontrivial H := by
-  obtain ⟨a, b, hab⟩ := hH.2.2
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center H) a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center H) b
-  have hneq : a * b ≠ b * a := by
-    intro h
-    apply hab
-    simp only [← map_mul, h]
-  exact ⟨⟨a * b, b * a, hneq⟩⟩
-
 theorem quasisimple_not_le_center {H : Type u} [Group H]
     (M : Subgroup H) (hM : CFSG.IsQuasisimple M) : ¬ M ≤ Subgroup.center H := by
   let : Group.IsPerfect M := hM.1
-  let : Nontrivial M := quasisimple_nontrivial hM
+  let : Nontrivial M := LocalCores.isQuasisimple_nontrivial hM
   intro hle
   have hcomm : IsMulCommutative M := isMulCommutative_iff.mpr (by
     intro a b
@@ -53,7 +42,7 @@ theorem coverage_iff_noncentral_centralizer
     obtain ⟨a, ha, rfl⟩ := Subgroup.mem_map.mp hm
     exact hle ha.1
   · intro hnoncentral
-    obtain ⟨v, hv, hvnoncentral⟩ := IsConcreteLE.not_le_iff_exists.mp hnoncentral
+    obtain ⟨v, hv, hvnoncentral⟩ := not_le_iff_exists_mem_notMem.mp hnoncentral
     exact noncentral_scalar_Sylow_action_gives_quasisimple_centralizer_coverage
       R M hM hcentralizer hell hdiv P v
       (Subgroup.centralizer_le_normalizer _ hv) hvnoncentral
@@ -101,7 +90,7 @@ theorem coverage_gives_not_solvable
     obtain ⟨a, ha, hea⟩ := Subgroup.mem_map.mp hm
     exact ⟨⟨a, ha⟩, Subtype.ext hea⟩
   let : Group.IsPerfect M := hM.1
-  let : Nontrivial M := quasisimple_nontrivial hM
+  let : Nontrivial M := LocalCores.isQuasisimple_nontrivial hM
   intro hsolv
   let : Group.IsSolvable C := hsolv
   let : Group.IsSolvable D := Group.isSolvable_of_isSolvable_injective
@@ -600,17 +589,6 @@ theorem originalSylowCentralizer_quaternion_iff
 
 
 omit [Finite G] in
-theorem original_Sylow_center_isCyclic
-    (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) :
-    IsCyclic (Subgroup.center S) := by
-  let : IsCyclic (Original.Z (2 ^ n)) := by
-    unfold Original.Z
-    infer_instance
-  rw [← modelSylowCenter_eq_center n hn S e, modelSylowCenter_eq_map]
-  exact isCyclic_of_surjective (e.symm.toMonoidHom.subgroupMap (Original.Z (2 ^ n)))
-    (e.symm.toMonoidHom.subgroupMap_surjective _)
-
-omit [Finite G] in
 @[expose] def originalSylowInvolution
     (n : ℕ) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) : S :=
   e.symm (Original.x (2 ^ n))
@@ -657,7 +635,7 @@ theorem original_failed_coverage_consequences
     apply (original_centralizer_inf_sylow_le_center_iff (n := n) hn (S := S) (e := e) (C := _)).mp
     rw [← original_center_product_inf_sylow n hn S e]
     exact inf_le_inf_right _ hle
-  let : IsCyclic (Subgroup.center S) := original_Sylow_center_isCyclic n hn S e
+  let : IsCyclic (Subgroup.center S) := OriginalNonstationaryWreathAction.original_sylow_center_isCyclic n hn S e
   exact ⟨hle, hsolv, originalSylowInvolution_centralizes n S e P, hZ,
     Subgroup.isCyclic_of_le hZ⟩
 

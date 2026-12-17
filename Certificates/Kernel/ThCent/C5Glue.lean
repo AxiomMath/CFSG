@@ -81,7 +81,7 @@ theorem letter_conj {t : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ} (
   obtain ⟨h1, h2, hi, hj, hk1, hi', hj', hk2⟩ := hb
   have h := List.all_eq_true.1 lett5_ok t ht
   unfold let5 at h
-  rw [strictF_eq] at h
+  rw [L.strictF_eq7] at h
   obtain ⟨e1, e2, e3⟩ := letterOK_sound hk hi hj hk1 hi' hj' hk2 h
   have hr := mat_R5 _ h1
   have hr' := mat_R5 _ h2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KS.Lines
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.AutModelPlane
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

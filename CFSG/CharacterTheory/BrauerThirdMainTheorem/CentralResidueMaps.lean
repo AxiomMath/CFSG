@@ -72,7 +72,7 @@ theorem centralLocalCoefficients_add (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
       centralLocalCoefficients m hm G left + centralLocalCoefficients m hm G right := by
   ext element
   simp only [centralLocalCoefficients, Subalgebra.coe_add, MonoidAlgebra.coeff_add,
-    Finsupp.add_apply, Subring.coe_add, Pi.add_apply]
+    add_apply, Subring.coe_add, Pi.add_apply]
 
 theorem centralLocalCoefficients_one (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
     (G : Type*) [Group G] :
@@ -82,7 +82,7 @@ theorem centralLocalCoefficients_one (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
   change ((MonoidAlgebra.single 1 (1 : localCoefficientSubring m hm)).coeff element : ℂ) =
     if element = 1 then 1 else 0
   rw [MonoidAlgebra.coeff_single, Finsupp.single_apply]
-  by_cases hequal : element = 1 <;> simp [hequal, Ne.symm]
+  by_cases hequal : element = 1 <;> simp [hequal]
 
 theorem centralLocalCoefficients_mul (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
     (G : Type*) [Group G] [Finite G]
@@ -116,7 +116,7 @@ theorem centralLocalCoefficients_algebraMap (m : Ideal BlocksAlgInt) (hm : m.IsM
   change ((MonoidAlgebra.single 1 scalar).coeff element : ℂ) =
     (scalar : ℂ) * (if element = 1 then 1 else 0)
   rw [MonoidAlgebra.coeff_single, Finsupp.single_apply]
-  by_cases hequal : element = 1 <;> simp [hequal, Ne.symm]
+  by_cases hequal : element = 1 <;> simp [hequal]
 
 @[expose] noncomputable def centralScalar (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
     (G : Type*) [Group G] [Finite G] (character : BlocksIrr G) :

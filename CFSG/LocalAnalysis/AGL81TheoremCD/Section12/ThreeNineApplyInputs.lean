@@ -35,6 +35,7 @@ import CFSG.LocalAnalysis.RankThreeUC.ModuleRanks
 import CFSG.LocalAnalysis.RankThreeUC.Notation
 import CFSG.LocalAnalysis.RankThreeUC.SourceSetting.AschbacherCommon
 import CFSG.LocalAnalysis.RankThreeUC.WeakModules
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -109,7 +110,7 @@ theorem not_dvd_card_primeComplementCore_of_twelveCtx (h : TwelveCtx G M p Q H) 
   intro hdvd
   apply hXM
   have hcard : Nat.card (primeComplementCore (G := ↥H) p) = Nat.card (relPPrimeCore p H) := by
-    rw [CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.NineEightFour.relPPrimeCore_eq_map
+    rw [RankThreeUC.AGL81C.relPPrimeCore_eq_map_self
       h.p_prime H, Subgroup.card_map_of_injective H.subtype_injective]
   rw [hcard] at hdvd
   exact hdvd.trans (Subgroup.card_dvd_of_le (le_inf (relPPrimeCore_le_xSub h.p_prime M H)
@@ -156,13 +157,6 @@ theorem isSylowOf_starImg_top_of_prime {d : ℕ} (hd : d.Prime) {D : Subgroup G}
     _ = (D.subgroupOf H).map π := by rw [hQ]
     _ = starImg p H D := rfl
 
-omit [Finite G] in
-private theorem starImg_map_subtype (p : ℕ) (A : Subgroup ↥H) :
-    starImg p H (A.map H.subtype) =
-      A.map (QuotientGroup.mk' (primeComplementCore (G := ↥H) p)) := by
-  simp only [starImg, Subgroup.subgroupOf,
-    Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-
 theorem starImg_normalizer_eq_of_not_dvd {d : ℕ} (hd : d.Prime)
     (hO : ¬ d ∣ Nat.card (primeComplementCore (G := ↥H) p)) {D : Subgroup G} (hDH : D ≤ H)
     (hD : IsPGroup d D) :
@@ -176,7 +170,7 @@ theorem starImg_normalizer_eq_of_not_dvd {d : ℕ} (hd : d.Prime)
   have hleft : (D.subgroupOf H).map π = starImg p H D := rfl
   rw [hleft] at h
   rw [← h]
-  rw [← starImg_map_subtype p
+  rw [← Section15.starImg_map_subtype p
     (Subgroup.normalizer ((D.subgroupOf H : Subgroup ↥H) : Set ↥H))]
   rw [← Subgroup.subgroupOf_normalizer_eq hDH]
   rw [← Subgroup.inf_subgroupOf_right]
@@ -209,7 +203,7 @@ theorem isKGroupCat_of_starGroup (hbridge : CFSG.RankThree.PartOne.TauCetiCatalo
   have hopen : CFSG.Open.IsKGroup ↥H :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper h.cstar.kProper h.H_ne_top
   have hcat : CFSG.IsKGroup ↥H :=
-    CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.isKGroup_catalog_of_open hopen
+    AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open hopen
   have hH : CFSG.SectionRank.IsKGroupCat ↥H :=
     CFSG.RankThree.PartOne.isKGroupCat_of_isKGroup hbridge hcat
   have hstar : CFSG.SectionRank.IsKGroupCat (StarGroup p H) :=
@@ -238,12 +232,12 @@ private theorem conj_data_of_mem_starImg {D : Subgroup G} (hDM : D ≤ H ⊓ M)
   have hmap1 : (C.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x).toMonoidHom =
       C.map (MulAut.conj (x ^ 2)).toMonoidHom := by
     rw [pow_two]
-    exact CFSG.Walter.Bender37.map_conj_map_conj x x C
+    exact a6vi_map_conj_mul x x C
   have hC1M : ¬ C.map (MulAut.conj x).toMonoidHom ≤ starImg p H M := by
     intro hle
     apply hCM
     calc C = (C.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x).symm.toMonoidHom :=
-          (CFSG.LocalCores.map_map_symm (MulAut.conj x) C).symm
+          (LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv (MulAut.conj x) C).symm
       _ ≤ (starImg p H M).map (MulAut.conj x).symm.toMonoidHom := Subgroup.map_mono hle
       _ = starImg p H M := hMinvmap
   have hC2Mraw : ¬ (C.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x).toMonoidHom ≤
@@ -253,7 +247,7 @@ private theorem conj_data_of_mem_starImg {D : Subgroup G} (hDM : D ≤ H ⊓ M)
     calc C.map (MulAut.conj x).toMonoidHom =
           ((C.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x).toMonoidHom).map
             (MulAut.conj x).symm.toMonoidHom :=
-          (CFSG.LocalCores.map_map_symm (MulAut.conj x)
+          (LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv (MulAut.conj x)
             (C.map (MulAut.conj x).toMonoidHom)).symm
       _ ≤ (starImg p H M).map (MulAut.conj x).symm.toMonoidHom := Subgroup.map_mono hle
       _ = starImg p H M := hMinvmap
@@ -300,7 +294,7 @@ private theorem conj_conj_ne_of_mem_starImg {x : StarGroup p H}
   have hmap1 : (C.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x).toMonoidHom =
       C.map (MulAut.conj (x ^ 2)).toMonoidHom := by
     rw [pow_two]
-    exact CFSG.Walter.Bender37.map_conj_map_conj x x C
+    exact a6vi_map_conj_mul x x C
   intro heq
   have hxC1 : x ∈ Subgroup.normalizer
       (C.map (MulAut.conj x).toMonoidHom : Set (StarGroup p H)) :=
@@ -354,7 +348,7 @@ theorem starImg_le_normalizer_of_isComponent (h : TwelveCtx G M p Q H) {d : ℕ}
   obtain ⟨E, hEQ, hE, hEc, hΓ⟩ := h.exists_E_sq
   have hS : NineSettingGen G M p Q H E 2 := nineSettingGen h hEQ hE hEc hΓ
   by_contra hnot
-  obtain ⟨x, hx, hxN⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨x, hx, hxN⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have h4 := four_le_pRank_of_moved_component h hd hd2 hD hDM hS hC hCM hx hxN
   have h3 := hS.pRank_star_le_three h.H_mem_H2Star.1 h.p_not_mem_sigma
   omega

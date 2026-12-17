@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.BrauerLinearThree.CentralizerStructure
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LinearAlgebra.DesarguesianPlanes.RootModules
 public import CFSG.LocalAnalysis.ZStar
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,25 +15,6 @@ open Matrix CFSG.DesarguesianPlanes
 section Elementary
 
 variable {G : Type} [Group G]
-
-theorem card_centralizer_conj (g x : G) :
-    Nat.card (Subgroup.centralizer ({g * x * g⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  have h : (Subgroup.centralizer ({x} : Set G)).map (conjHom g) =
-      Subgroup.centralizer ({g * x * g⁻¹} : Set G) := by
-    ext y
-    simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, conjHom_apply]
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      calc g * z * g⁻¹ * (g * x * g⁻¹) = g * (z * x) * g⁻¹ := by group
-        _ = g * (x * z) * g⁻¹ := by rw [hz]
-        _ = g * x * g⁻¹ * (g * z * g⁻¹) := by group
-    · intro hy
-      refine ⟨g⁻¹ * y * g, ?_, by group⟩
-      calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-        _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [hy]
-        _ = x * (g⁻¹ * y * g) := by group
-  rw [← h, card_map_conjHom]
 
 theorem mem_normalizer_of_map_eq {H : Subgroup G} {t : G} (h : H.map (conjHom t) = H) :
     t ∈ Subgroup.normalizer (H : Set G) := by
@@ -74,7 +56,7 @@ theorem coprime_ringChar_card_sub_one : Nat.Coprime (ringChar F) (Nat.card F - 1
   intro hdvd
   have hcard : ringChar F ∣ Nat.card F := by
     rw [Nat.card_eq_fintype_card]
-    exact ringChar.dvd (FiniteField.cast_card_eq_zero F)
+    exact ringChar.dvd (Nat.cast_card_eq_zero F)
   have hpos : 0 < Nat.card F := Nat.card_pos
   have : ringChar F ∣ Nat.card F - (Nat.card F - 1) := Nat.dvd_sub hcard hdvd
   rw [Nat.sub_sub_self hpos] at this
@@ -266,7 +248,7 @@ theorem normalizer_sylow_le_centralizer [Finite G] (S : Sylow 2 G)
     change y ∈ ((S.subtype hS : Sylow 2 C) : Subgroup C) ↔ _
     rw [Sylow.coe_subtype, Subgroup.mem_subgroupOf]
   have hJS' : J ∈ (S : Subgroup G) := (hmemS _).mp hJS
-  have hJJ : J * J = 1 := J_mul_self hJ
+  have hJJ : J * J = 1 := mul_self_of_orderOf_eq_two hJ
   intro n hn
   rw [Subgroup.mem_centralizer_singleton_iff]
   have hxS : n * J * n⁻¹ ∈ (S : Subgroup G) := (Subgroup.mem_normalizer_iff.mp hn J).mp hJS'
@@ -326,7 +308,7 @@ theorem exists_Y [Finite G] [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b
     ∃ Y : G, Y⁻¹ * J * Y = invJ₁ φ ∧ Y⁻¹ * invJ₁ φ * Y = invJ₂ φ := by
   classical
   let : Fintype G := Fintype.ofFinite G
-  have hJJ : J * J = 1 := J_mul_self hJ
+  have hJJ : J * J = 1 := mul_self_of_orderOf_eq_two hJ
   have hJ1 : J ≠ 1 := by
     intro h
     rw [h, orderOf_one] at hJ

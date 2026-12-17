@@ -14,16 +14,10 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem conjSubgroup_eq_of_mem_normalizer {V : Subgroup G} {m : G}
-    (hm : m ∈ Subgroup.normalizer (V : Set G)) : conjSubgroup V m = V := by
-  ext x
-  rw [mem_conjSubgroup_iff]
-  exact (Subgroup.mem_normalizer_iff.mp hm x).symm
-
 theorem conjSubgroup_le_of_mem {V M E : Subgroup G} (hMV : M ≤ Subgroup.normalizer (V : Set G))
     {m : G} (hm : m ∈ M) (hEV : E ≤ V) : conjSubgroup E m ≤ V :=
   calc conjSubgroup E m ≤ conjSubgroup V m := E3.conjSubgroup_mono_left m hEV
-    _ = V := conjSubgroup_eq_of_mem_normalizer (hMV hm)
+    _ = V := LocalAnalysis.WeakClosure81.nineThree_conjSubgroup_eq_self (hMV hm)
 
 theorem not_normalizer_conj_le {M E : Subgroup G} {m : G} (hm : m ∈ M)
     (h : ¬ Subgroup.normalizer (E : Set G) ≤ M) :
@@ -34,7 +28,7 @@ theorem not_normalizer_conj_le {M E : Subgroup G} {m : G} (hm : m ∈ M)
       Subgroup.normalizer (E : Set G) := by
     rw [E3.conjSubgroup_normalizer, E3.conjSubgroup_conj_inv]
   have h2 : conjSubgroup M m⁻¹ = M :=
-    conjSubgroup_eq_of_mem_normalizer (Subgroup.le_normalizer (M.inv_mem hm))
+    LocalAnalysis.WeakClosure81.nineThree_conjSubgroup_eq_self (Subgroup.le_normalizer (M.inv_mem hm))
   calc Subgroup.normalizer (E : Set G)
       = conjSubgroup (Subgroup.normalizer (conjSubgroup E m : Set G)) m⁻¹ := h1.symm
     _ ≤ conjSubgroup M m⁻¹ := E3.conjSubgroup_mono_left _ hle
@@ -52,7 +46,7 @@ theorem exists_conj_isSylowTwoOf [Finite G] {T M : Subgroup G} (E : Subgroup G)
   obtain ⟨h, hh, hPle⟩ := E3.exists_le_conj_of_isSylowIn hT' hPM hP.isPGroup
   refine ⟨h⁻¹, M.inv_mem hh, ?_⟩
   have hMc : conjSubgroup M h⁻¹ = M :=
-    conjSubgroup_eq_of_mem_normalizer (Subgroup.le_normalizer (M.inv_mem hh))
+    LocalAnalysis.WeakClosure81.nineThree_conjSubgroup_eq_self (Subgroup.le_normalizer (M.inv_mem hh))
   have hN' : conjSubgroup (M ⊓ Subgroup.normalizer (E : Set G)) h⁻¹ =
       M ⊓ Subgroup.normalizer (conjSubgroup E h⁻¹ : Set G) := by
     rw [E3.conjSubgroup_inf, hMc, E3.conjSubgroup_normalizer]
@@ -110,7 +104,7 @@ theorem exists_line_aux (c : Ctx153 G T Mc M V₁ V₂ t) (hr : Res15365Two T M)
     ∃ E : Subgroup G, E ≤ VZ T M ∧ Nat.card E = 4 ∧
       ¬ Subgroup.normalizer (E : Set G) ≤ M := by
   obtain ⟨U, hUV, hUC, hm⟩ := exists_of_rParam_eq_two hr
-  have hVp : IsPGroup 2 (VZ T M) := B2F.isPGroup_of_isElemAbelian c.hyp.elemAbelian
+  have hVp : IsPGroup 2 (VZ T M) := G92.isPGroup_two_of_elem c.hyp.elemAbelian
   have hcard : Nat.card (VZ T M) = 2 ^ (E3.mQuot (VZ T M) U) * Nat.card U :=
     E3.card_eq_two_pow_mul hVp hUV
   have h16 := c.hyp.card_VZ
@@ -142,7 +136,7 @@ theorem exists_lineData153 (c : Ctx153 G T Mc M V₁ V₂ t) (r46 : Res15346 T M
   obtain ⟨m, hm, hsyl⟩ := exists_conj_isSylowTwoOf E₀ c.hyp.isSylowTwoOf
   refine ⟨conjSubgroup E₀ m, lineData153_of r46 ?_ ?_ ?_ c.hyp.card_VZ hsyl⟩
   · exact conjSubgroup_le_of_mem c.hyp.le_normalizer hm hV
-  · rw [E3.card_conjSubgroup]; exact hc
+  · rw [S153E.card_conjSubgroup153]; exact hc
   · exact not_normalizer_conj_le hm hnot
 
 end Line

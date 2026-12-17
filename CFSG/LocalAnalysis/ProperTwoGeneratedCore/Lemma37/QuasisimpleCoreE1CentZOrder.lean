@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1CentZFrattini
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1FusionIndex
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -137,8 +139,8 @@ theorem eq_one_of_mem_e1EBar_of_mem_map_pPrimeCore {s : J ⧸ Subgroup.center J}
     (hO : s ∈ (CFSG.pPrimeCore 2 (Subgroup.centralizer
       {caseC3Word (Subgroup.center J) u m y x 40})).map
         (Subgroup.centralizer {caseC3Word (Subgroup.center J) u m y x 40}).subtype) : s = 1 :=
-  eq_one_of_mul_self_of_odd (d.caseC3BCD.mul_self_of_mem_e1EBar hs)
-    (odd_orderOf_of_mem_map_pPrimeCore hO)
+  eq_one_of_mul_self_of_odd_orderOf (d.caseC3BCD.mul_self_of_mem_e1EBar hs)
+    (ComponentClassification.SolMax.odd_orderOf_of_mem_oddCoreIn hO)
 
 theorem mem_centralizer_of_conj_mem_map_pPrimeCore {n : J ⧸ Subgroup.center J}
     (hn : n ∈ Subgroup.normalizer
@@ -217,7 +219,7 @@ theorem card_quotient_pPrimeCore_centralizer_forty
           Subgroup.normalizer (E : Set (J ⧸ Subgroup.center J)) = O := by
     ext c
     exact ⟨fun ⟨hcO, hcN⟩ => (hiff c (d.mem_centralizer_of_mem_map_pPrimeCore hcO hcN)).mpr
-      (odd_orderOf_of_mem_map_pPrimeCore hcO), fun hc =>
+      (ComponentClassification.SolMax.odd_orderOf_of_mem_oddCoreIn hcO), fun hc =>
         ⟨d.mem_map_pPrimeCore_of_mem_centralizer_e1EBar hdec (hOC hc) ((hiff c (hOC hc)).mp hc),
           Subgroup.centralizer_le_normalizer _ (hOC hc)⟩⟩
   have hEC : E ≤ C := fun s hs =>

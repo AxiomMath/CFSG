@@ -57,10 +57,8 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 
 public section
 
@@ -194,10 +192,10 @@ theorem ggNbrLangAxisOuterOn_s1ExcE (hsub : GGNbrSubcomponentInput)
       lab.tag = .E6 ∨ lab.tag = .twE6 ∨ lab.tag = .E7 :=
     ggRawPCyclicOn_E6.or (ggRawPCyclicOn_twE6.or hpcE7)
   refine NbrLangTypeA.ggMarkingAll_mono ?_
-    (ggRegKG_markingAll_and
-      (ggRegKG_markingAll_and
-        (ggRegKG_markingAll_and
-          (ggRegKG_markingAll_and (ggRegKG_markingAll_perfect_simple ↥K)
+    (ggL45_markingAll_and
+      (ggL45_markingAll_and
+        (ggL45_markingAll_and
+          (ggL45_markingAll_and (ggRegKG_markingAll_perfect_simple ↥K)
             (ggRegKG_markingAll_guard
               (S := fun _ lab => lab.tag = .E6 ∨ lab.tag = .twE6 ∨ lab.tag = .E7)
               (P := GGRawInnField p) (p := p)
@@ -260,14 +258,14 @@ theorem ggNbrLangAxisOuterOn_s1ExcE (hsub : GGNbrSubcomponentInput)
       constructor
       · rintro ⟨-, hk⟩
         apply Subtype.ext
-        rw [normalizerMonoidHom_coe]
+        rw [nmh_coe]
         have hkC : (k : G) * x = x * (k : G) := Subgroup.mem_centralizer_singleton_iff.mp hk
         calc x * (k : G) * x⁻¹ = (k : G) * x * x⁻¹ := by rw [← hkC]
           _ = (k : G) := by group
       · intro hk
         refine ⟨k.2, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
         have h2 := congrArg Subtype.val hk
-        rw [normalizerMonoidHom_coe] at h2
+        rw [nmh_coe] at h2
         calc (k : G) * x = (x * (k : G) * x⁻¹) * x := by rw [h2]
           _ = x * (k : G) := by group
     have h := ggIsComponentOf_subgroupOf hJc inf_le_left

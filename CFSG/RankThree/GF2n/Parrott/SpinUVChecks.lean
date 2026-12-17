@@ -112,8 +112,6 @@ private theorem trunc_eight (v : V) : trunc 8 v = v := by
   funext i
   simp [trunc, i.isLt]
 
-private theorem b_zero_right : ∀ v : V, b v 0 = 0 := by decide +kernel
-
 theorem spinMuv_no_psi : ¬ ∃ ψ : V → ZMod 2,
     (∀ v w, ψ (v + w) = ψ v + ψ w + b v ((spinMuv + 1) *ᵥ w)) ∧
     (∀ v, ψ (spinM5uv *ᵥ v) = ψ v) ∧ (∀ v, ψ (spinM3uv *ᵥ v) = ψ v) := by

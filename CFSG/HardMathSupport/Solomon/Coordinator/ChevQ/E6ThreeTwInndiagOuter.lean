@@ -13,7 +13,7 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Dickson.Sec6.I923 CFSG.Timmesfeld.ExceptionalOrders
-  CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.RankThree.PartOne.KD4T
+  CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.RankThree.PartOne.TCX.Tri
 
 set_option linter.unusedSectionVars false
@@ -53,7 +53,7 @@ theorem twExists_inndiag_notMem_root {K : Type} [Field K] [Finite K] (σ : K ≃
     Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨hH, hdΓ⟩, hd⟩
   rw [graphFixedRootTorus_eq_compatTorus σ.surjective] at hT
   obtain ⟨c, hc, hcd⟩ := (mem_compatTorus (t := TwistTag.E6) σ.toRingHom).1 hT
-  rw [torusCoordHom_eq_rootDiagUnit (τ := TwistTag.E6.tag) (K := K) c] at hcd
+  rw [Timmesfeld.Tables.T1b.torusCoordHom_eq_rootDiagUnit' (τ := TwistTag.E6.tag) (K := K) c] at hcd
   have hcb := CFSG.LieType.Chevalley.rootDiagUnit_injective hcd
   exact twKappa_twIm σ ⟨c, hc, hcb⟩
 

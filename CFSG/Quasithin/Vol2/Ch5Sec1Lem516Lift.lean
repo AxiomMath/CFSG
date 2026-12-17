@@ -68,9 +68,9 @@ theorem fact516Lift (n : ℕ) : Fact516Lift n := by
   have hfixC : ∀ (g : SL(2, F)) (w : ↥R), (w : G) ∈ Subgroup.centralizer (L : Set G) →
       A g w = w := by
     intro g w hw
-    obtain ⟨l, hlL, hla⟩ := mem_autOn_iff.mp (ψ.symm g).2
+    obtain ⟨l, hlL, hla⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (ψ.symm g).2
     apply Subtype.ext
-    rw [hA, ← hla, conjAct_apply_coe, Subgroup.mem_centralizer_iff.mp hw l hlL,
+    rw [hA, ← hla, Ch4.G2Ru.conjAct_apply_coe, Subgroup.mem_centralizer_iff.mp hw l hlL,
       mul_inv_cancel_right]
   have hC : ∀ w : ↥R, Y w = 1 → (w : G) ∈ Subgroup.centralizer (L : Set G) :=
     fun w hw => (hc.ker w).mp hw
@@ -147,7 +147,7 @@ theorem fact516Lift (n : ℕ) : Fact516Lift n := by
   intro s hs
   have hLR := hc.le_normalizer
   have hsS : ((autHom hLR ⟨s, hSL hs⟩ : ↥(autOn L R)) : MulAut ↥R) ∈ autOn S R :=
-    mem_autOn_iff.mpr ⟨⟨s, hLR (hSL hs)⟩, hs, rfl⟩
+    Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨s, hLR (hSL hs)⟩, hs, rfl⟩
   obtain ⟨b, hb⟩ := (hc.sylow _).mp hsS
   have hsb : autHom hLR ⟨s, hSL hs⟩ = ψ.symm (unipSL b) := by
     rw [← hb, MulEquiv.symm_apply_apply]

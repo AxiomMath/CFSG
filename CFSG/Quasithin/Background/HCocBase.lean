@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HZ82Base
 public import CFSG.Quasithin.Background.HModChk
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -78,16 +79,6 @@ theorem coc_of_map [Finite V] [Finite W] (e : V ≃* W) {H : Subgroup (MulAut V)
 end Deriv
 
 variable {n : ℕ}
-
-theorem toW_inv_self (n m : ℕ) : (toW n m)⁻¹ = toW n m := by
-  refine inv_eq_of_mul_eq_one_right ?_
-  have h := toW_xor n m m
-  rw [Nat.xor_self, toW_zero] at h
-  exact h.symm
-
-theorem eq_of_xor_eq_zero {a b : ℕ} (h : a ^^^ b = 0) : a = b :=
-  calc a = a ^^^ b ^^^ b := by rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-    _ = b := by rw [h, Nat.zero_xor]
 
 @[expose] def ActsBy (g : MulAut (Wn n)) (c : List ℕ) : Prop :=
   ∀ m, g (toW n m) = toW n (actM c m)
@@ -263,7 +254,7 @@ theorem eq_of_cert {G : ℕ → ℕ} (hG : XorLin G) {Bc Φc : List ℕ} {N : �
     xorLin_add_self ((actM_xor Bc).comp (actM_xor Φc))
   have h1 := actM_matOf hf N v hv
   rw [h, actM_matOf hG N v hv, h0] at h1
-  exact eq_of_xor_eq_zero h1.symm
+  exact Nat.eq_of_xor_eq_zero h1.symm
 
 @[expose] def packB (n : ℕ) (c₀ c₁ : List ℕ) (w : ℕ) : ℕ :=
   (actM c₀ w ^^^ w) ^^^ ((actM c₁ w ^^^ w) <<< n)
@@ -293,15 +284,6 @@ theorem mem_combos_of_mem : ∀ {l : List ℕ} {a : ℕ}, a ∈ l → a ∈ comb
     rcases List.mem_cons.1 h with rfl | h
     · exact Or.inr ⟨0, zero_mem_combos l, Nat.zero_xor _⟩
     · exact Or.inl (mem_combos_of_mem h)
-
-theorem eq_one_or_of_mem_zpowers {G : Type*} [Group G] {x y : G} (hy : y * y = 1)
-    (h : x ∈ Subgroup.zpowers y) : x = 1 ∨ x = y := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 h
-  have h2 : y ^ (2 : ℤ) = 1 := by rw [zpow_two, hy]
-  rw [← Int.mul_ediv_add_emod k 2, zpow_add, zpow_mul, h2, one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · exact Or.inl (by rw [h0, zpow_zero])
-  · exact Or.inr (by rw [h1, zpow_one])
 
 theorem eq_inner_std {H₀ R : Subgroup (MulAut (Wn n))} {δ : MulAut (Wn n) → Wn n}
     (hδ : ∀ g ∈ H₀, ∀ k ∈ H₀, δ (g * k) = δ g * g (δ k)) {p z : ℕ}
@@ -377,7 +359,7 @@ theorem eq_inner_std {H₀ R : Subgroup (MulAut (Wn n))} {δ : MulAut (Wn n) →
         rw [Nat.xor_self, toW_zero] at h2
         exact h2.symm
       show projZ p z (fox [c₀, c₁] (dOf n (a ^^^ (b <<< n))) c.2.1) = 0
-      rcases eq_one_or_of_mem_zpowers hy (hR ρ hρR) with h3 | h3
+      rcases eq_one_or_eq_of_mem_zpowers_sq hy (hR ρ hρR) with h3 | h3
       · rw [hfox, ← toW_zero n] at h3
         rw [toW_inj hflt (Nat.two_pow_pos n) h3, projZ_zero]
       · rw [hfox] at h3

@@ -293,3 +293,73 @@ theorem Witness.ambient {D : FFModel} (hs : D.sec = ⊤) (hk : D.ker = ⊥)
 end TopBot
 
 end CFSG.Quasithin.JonesParshall
+
+end
+
+namespace CFSG.ASVolI
+
+public theorem burnsideB4b_card_groupCohomology_one {G V : Type} [Group G] [AddCommGroup V]
+    [Module (ZMod 2) V] [Finite G] [Finite V] (ρ : Representation (ZMod 2) G V) :
+    Nat.card (groupCohomology (Rep.of ρ) 1) =
+      2 ^ Module.finrank (ZMod 2) (CFSG.Quasithin.JonesParshall.H1 ρ) := by
+  classical
+  set A := Rep.of ρ
+  have hZ : CFSG.Quasithin.JonesParshall.Z1 ρ = groupCohomology.cocycles₁ A := by
+    ext f
+    rw [groupCohomology.mem_cocycles₁_iff]
+    change (∀ g h, f (g * h) = f g + ρ g (f h)) ↔ _
+    constructor <;> intro h g k <;> rw [h g k, add_comm]
+  have hB : CFSG.Quasithin.JonesParshall.B1 ρ = groupCohomology.coboundaries₁ A := rfl
+  have hsurj : Function.Surjective (groupCohomology.H1π A) :=
+    (ModuleCat.epi_iff_surjective _).1 inferInstance
+  let φ := (groupCohomology.H1π A).hom
+  have hker : LinearMap.ker φ =
+      (groupCohomology.coboundaries₁ A).comap (groupCohomology.cocycles₁ A).subtype := by
+    ext x
+    rw [LinearMap.mem_ker, Submodule.mem_comap]
+    exact groupCohomology.H1π_eq_zero_iff x
+  let e1 : CFSG.Quasithin.JonesParshall.H1 ρ ≃ₗ[ZMod 2]
+      (↥(groupCohomology.cocycles₁ A) ⧸ LinearMap.ker φ) :=
+    Submodule.Quotient.equiv _ _ (LinearEquiv.ofEq _ _ hZ) (by
+      rw [hker]
+      ext x
+      simp only [Submodule.mem_map, Submodule.mem_comap, Submodule.coe_subtype]
+      constructor
+      · rintro ⟨y, hy, rfl⟩
+        rw [← hB]
+        exact hy
+      · intro hx
+        refine ⟨(LinearEquiv.ofEq _ _ hZ).symm x, ?_, (LinearEquiv.ofEq _ _ hZ).apply_symm_apply x⟩
+        rw [hB]
+        exact hx)
+  let e2 := φ.quotKerEquivOfSurjective hsurj
+  have hfin : Finite (CFSG.Quasithin.JonesParshall.H1 ρ) :=
+    Finite.of_surjective (Submodule.mkQ _) (Submodule.mkQ_surjective _)
+  let := Fintype.ofFinite (CFSG.Quasithin.JonesParshall.H1 ρ)
+  rw [← Nat.card_congr (e1.trans e2).toEquiv, Nat.card_eq_fintype_card,
+    Module.card_eq_pow_finrank (K := ZMod 2), ZMod.card]
+
+end CFSG.ASVolI
+
+namespace CFSG.Quasithin.MS93
+open CFSG.Quasithin
+open CFSG.Assembly.LowTwoRank
+open CFSG.Quasithin.JonesParshall
+open CFSG.Quasithin.Explicit
+open scoped Matrix
+variable {F : Type} [Field F] [CharP F 2]
+
+public theorem statedSp_eq_sp4' : StatedSp 2 F = sp4 F := by
+  have hneg : (-1 : Matrix (Fin 2) (Fin 2) F) = 1 := by
+    ext i j
+    rw [Matrix.neg_apply]
+    exact CharTwo.neg_eq _
+  have hJ : (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) =
+      spJ F := by
+    rw [hneg]
+    rfl
+  unfold StatedSp
+  rw [hJ]
+  exact Subgroup.closure_eq (sp4 F)
+
+end CFSG.Quasithin.MS93

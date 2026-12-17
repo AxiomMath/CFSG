@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.SymCtx
 public import CFSG.RankThree.PartOne.KF.R9Perm
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -88,7 +89,7 @@ theorem ofMatrixGroup (M : Subgroup (GL (Fin n) K)) (hTM : torusSU p n K ≤ M)
     refine ⟨g, hg, Subgroup.mem_top _, ?_⟩
     refine MulEquiv.ext fun t => ?_
     obtain ⟨d, rfl⟩ := tor.surjective t
-    rw [congr_apply_tor]
+    rw [congr_apply_mk]
     apply Subtype.ext
     apply Subtype.ext
     show (permGL σ : GL (Fin n) K) * diagU (d : Fin n → Kˣ) * (permGL σ : GL (Fin n) K)⁻¹ =
@@ -99,7 +100,7 @@ theorem ofMatrixGroup (M : Subgroup (GL (Fin n) K)) (hTM : torusSU p n K ≤ M)
     obtain ⟨τ, hτ⟩ := exists_normPerm hdist h1 h2
     refine ⟨τ, MulEquiv.ext fun t => ?_⟩
     obtain ⟨d, rfl⟩ := tor.surjective t
-    rw [congr_apply_tor]
+    rw [congr_apply_mk]
     apply Subtype.ext
     apply Subtype.ext
     show (m : GL (Fin n) K) * diagU (d : Fin n → Kˣ) * (m : GL (Fin n) K)⁻¹ =

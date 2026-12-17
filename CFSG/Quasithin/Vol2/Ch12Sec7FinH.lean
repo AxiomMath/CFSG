@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7FinG
 public import CFSG.Quasithin.Vol2.Ch12Sec7FinF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_12
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -100,20 +105,6 @@ theorem inf_centralizer_conj {D A : Subgroup X} (hDn : D.Normal) (k : X) :
       _ = k * (y * a) * k⁻¹ := by rw [h]
       _ = k * y * k⁻¹ * (k * a * k⁻¹) := by group
 
-omit [Finite X] in
-theorem map_conj_normal {D : Subgroup X} (hDn : D.Normal) (k : X) :
-    D.map (MulAut.conj k).toMonoidHom = D := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hDn.conj_mem y hy k
-  · intro hx
-    refine ⟨k⁻¹ * x * k, ?_, ?_⟩
-    · have := hDn.conj_mem x hx k⁻¹
-      simpa using this
-    · show k * (k⁻¹ * x * k) * k⁻¹ = x
-      group
-
 theorem not_relIndex_le_two
     (hpsl : IsPSL 2 2 2 ↥(oTwoUpper (⊤ : Subgroup (X ⧸ CFSG.pCore 2 X))))
     {D A : Subgroup X} (hDn : D.Normal) (hA : IsElemAbelian 2 A)
@@ -124,7 +115,7 @@ theorem not_relIndex_le_two
   intro hle
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hKn : (oTwoUpper (⊤ : Subgroup (X ⧸ CFSG.pCore 2 X))).Normal := oTwoUpper_top_normal
+  have hKn : (oTwoUpper (⊤ : Subgroup (X ⧸ CFSG.pCore 2 X))).Normal := L34Br.oTwoUpper_top_normal'
   have hs : IsSimpleGroup ↥(oTwoUpper (⊤ : Subgroup (X ⧸ CFSG.pCore 2 X))) :=
     isSimpleGroup_of_isPSL hpsl
   have hnc := nonabelian_of_isPSL hpsl
@@ -133,7 +124,7 @@ theorem not_relIndex_le_two
       ≤ 2 := by
     have h := Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj k).toMonoidHom)
       (D ⊓ Subgroup.centralizer (A : Set X)) D (MulAut.conj k).injective
-    rw [map_conj_normal hDn k] at h
+    rw [GroupTheory.ThreeTranspositions.map_conj_eq_of_normal hDn k] at h
     rw [inf_centralizer_conj hDn k, h]
     exact hle
   set D₀ := (D ⊓ Subgroup.centralizer (A : Set X)) ⊓
@@ -195,7 +186,7 @@ theorem not_relIndex_le_two
       refine ⟨g * v * g⁻¹, hI₅n g hg v hv, ?_⟩
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv]
       rw [hgκ, hvn]
-    have h60 := Vol2.Ch10.SecB.C11AmS.card_of_isPSL_two_two_two hpsl
+    have h60 := L34Br.card_of_isPSL_two hpsl
     obtain ⟨⟨z, hzK⟩, hz5⟩ := exists_prime_orderOf_dvd_card' 5 (by rw [h60]; norm_num)
     rw [Subgroup.orderOf_mk] at hz5
     obtain ⟨i, hi, hiz⟩ := hkK hzK

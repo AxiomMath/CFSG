@@ -28,15 +28,6 @@ theorem wordF_append (w₁ w₂ : List ℕ) (p : ℕ) :
   simp [wordF, List.foldr_append]
 
 omit [Finite Γ] in
-theorem act_inj {g : Γ} {p q : ℕ} (hp : p < n) (hq : q < n)
-    (h : act n g p = act n g q) : p = q := by
-  have e1 : (g • (⟨p, hp⟩ : Fin n)) = (g • (⟨q, hq⟩ : Fin n)) := by
-    apply Fin.ext
-    exact (act_eq g ⟨p, hp⟩).symm.trans (h.trans (act_eq g ⟨q, hq⟩))
-  have h2 := MulAction.injective g e1
-  simpa using h2
-
-omit [Finite Γ] in
 theorem lab_toFinset {x : List ℕ} (g : Γ) :
     (lab n ptLab x g).toFinset = x.toFinset.image (fun p => act n g p) := by
   have h1 : lab n ptLab x g = sortN (x.map fun p => act n g p) := ptAct_tab _ _

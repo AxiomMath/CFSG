@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL316P1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,27 +13,10 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private lemma fzl_mem_normalizer_of_conj {Q : Subgroup G} {x : G}
-    (hx : ∀ q ∈ Q, x * q * x⁻¹ ∈ Q) (hx3 : x ^ 3 = 1) :
-    x ∈ Subgroup.normalizer (Q : Set G) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro q
-  refine ⟨hx q, ?_⟩
-  intro hq
-  have h2 : x * (x * q * x⁻¹) * x⁻¹ ∈ Q := hx _ hq
-  have h3 : x * (x * (x * q * x⁻¹) * x⁻¹) * x⁻¹ ∈ Q := hx _ h2
-  have hx' : x * (x * (x * q * x⁻¹) * x⁻¹) * x⁻¹ = q := by
-    have h : x * (x * (x * q * x⁻¹) * x⁻¹) * x⁻¹ = x * x * x * q * (x * x * x)⁻¹ := by
-      group
-    rw [h, ← pow_three', hx3]
-    group
-  rwa [hx'] at h3
-
-omit [Finite G] in
 private lemma fzl_zpow_conj_mem {Q : Subgroup G} {x : G}
     (hx : ∀ q ∈ Q, x * q * x⁻¹ ∈ Q) (hx3 : x ^ 3 = 1) (k : ℤ) :
     ∀ q ∈ Q, x ^ k * q * (x ^ k)⁻¹ ∈ Q := by
-  have hmem : x ∈ Subgroup.normalizer (Q : Set G) := fzl_mem_normalizer_of_conj hx hx3
+  have hmem : x ∈ Subgroup.normalizer (Q : Set G) := fzl_rho_nrm hx hx3
   have hkmem : x ^ k ∈ Subgroup.normalizer (Q : Set G) :=
     (Subgroup.normalizer (Q : Set G)).zpow_mem hmem k
   intro q hq

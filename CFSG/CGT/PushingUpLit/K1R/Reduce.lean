@@ -4,25 +4,13 @@ public import CFSG.CGT.PushingUpLit.K1R.Defs
 public import CFSG.CGT.PushingUpLit.CGT6K1.Defs
 public import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
 import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.K1R
 
 open Subgroup CFSG.Blueprint
-
-theorem eqLocus_conj {D : Type*} [Group D] (t : D) :
-    (MulAut.conj t).toMonoidHom.eqLocus (MonoidHom.id D) = centralizer {t} := by
-  ext y
-  rw [mem_centralizer_singleton_iff]
-  change t * y * t⁻¹ = y ↔ y * t = t * y
-  constructor
-  · intro h
-    calc y * t = t * y * t⁻¹ * t := by rw [h]
-      _ = t * y := by group
-  · intro h
-    calc t * y * t⁻¹ = y * t * t⁻¹ := by rw [h]
-      _ = y := by group
 
 theorem two_le_pRank_of_commute {G : Type*} [Group G] [Finite G] {H : Subgroup G} {x y : G}
     (hx : x ∈ H) (hy : y ∈ H) (hxx : x * x = 1) (hyy : y * y = 1) (hxy : x * y = y * x)
@@ -146,7 +134,7 @@ theorem stdKernelTwo_of_selector (hsel : InnerKernelSelector fun D _ => Catalog 
       (hstd : CFSG.Assembly.ComponentType.IsStandardSubgroup A) htC ht2
   have hnab : ∃ a b : D, a * b ≠ b * a := by
     obtain ⟨a, -, b, -, hab⟩ :=
-      CFSG.ComponentClassification.AS76b.Lemma34.exists_not_commute hstd.1
+      LocalAnalysis.WeakClosure81.W183K3.quasi_exists_noncomm hstd.1
     exact ⟨a, b, hab⟩
   have hZD : center D = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center D) with h | h
@@ -175,14 +163,14 @@ theorem stdKernelTwo_of_selector (hsel : InnerKernelSelector fun D _ => Catalog 
   have hcat : Catalog D :=
     CFSG.SectionRank.catalog_of_isKGroupCat_of_surjective hKD ⊤ (⊤ : Subgroup D).subtype hsurj
   have hbound := hsel D hD hcat n hn K hK (MulAut.conj t) hα2 ⟨t, rfl⟩ A
-    (by rw [eqLocus_conj]; exact hAt) (by rw [eqLocus_conj]; exact hAn) ⟨φ⟩ hfour
+    (by rw [eqLocus_conj_eq_centralizer]; exact hAt) (by rw [eqLocus_conj_eq_centralizer]; exact hAn) ⟨φ⟩ hfour
   set Q : Subgroup D := (S : Subgroup (centralizer (A : Set D))).map
     (centralizer (A : Set D)).subtype with hQdef
   have hQle : Q ≤ (MulAut.conj t).toMonoidHom.eqLocus (MonoidHom.id D) ⊓
       centralizer (A : Set D) := by
     rintro _ ⟨s, hs, rfl⟩
     refine mem_inf.2 ⟨?_, s.2⟩
-    rw [eqLocus_conj, mem_centralizer_singleton_iff]
+    rw [eqLocus_conj_eq_centralizer, mem_centralizer_singleton_iff]
     have hzc := Subgroup.mem_center_iff.mp z.2 ⟨s, hs⟩
     have := congrArg (fun w : (S : Subgroup (centralizer (A : Set D))) =>
       ((w : (centralizer (A : Set D))) : D)) hzc

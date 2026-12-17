@@ -17,31 +17,6 @@ private def swapOmI : OmI → OmI
   | Sum.inl i => Sum.inr i
   | Sum.inr i => Sum.inl i
 
-private theorem vec_prod' (s : Finset OmI) (f : OmI → W) :
-    S.vec (∏ i ∈ s, f i) = ∑ i ∈ s, S.vec (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [S.vec_one]
-  | insert i s hi ih => rw [Finset.prod_insert hi, Finset.sum_insert hi, S.vec_mul, ih]
-
-private theorem ofVec_eq_prod' (v : OmI → S.K) :
-    S.ofVec v = ∏ i, S.smul (v i) (S.ofVec (Pi.single i 1)) := by
-  apply S.vec_injective
-  rw [S.vec_ofVec, vec_prod' S Finset.univ]
-  have hterm : ∀ i : OmI,
-      S.vec (S.smul (v i) (S.ofVec (Pi.single i 1))) = (v i) • Pi.single i 1 := by
-    intro i
-    rw [S.vec_smul, S.vec_ofVec]
-  rw [Finset.sum_congr rfl (fun i _ => hterm i)]
-  exact pi_eq_sum_univ' v
-
-include S in
-private theorem inv_eq_selfS (w : W) : w⁻¹ = w := by
-  apply inv_eq_of_mul_eq_one_right
-  apply S.vec_injective
-  rw [S.vec_mul, S.vec_one]
-  exact CharTwo.add_self_eq_zero (S.vec w)
-
 private theorem exists_pol_eq_of_add_smul (f : W → S.K)
     (hf_add : ∀ x y : W, f (x * y) = f x + f y)
     (hf_smul : ∀ (c : S.K) (x : W), f (S.smul c x) = c * f x) :
@@ -59,7 +34,7 @@ private theorem exists_pol_eq_of_add_smul (f : W → S.K)
     | insert i s hi ih =>
         rw [Finset.prod_insert hi, Finset.sum_insert hi, hf_add, ih, hf_smul]
   refine ⟨S.ofVec (fun i => f (S.ofVec (Pi.single (swapOmI i) 1))), fun y => ?_⟩
-  conv_lhs => rw [← S.ofVec_vec y, ofVec_eq_prod' S]
+  conv_lhs => rw [← S.ofVec_vec y, ofVec_eq_prod S]
   rw [hprod Finset.univ (S.vec y), S.pol_eq, S.vec_ofVec]
   simp only [Fintype.sum_sum_type, Fin.sum_univ_two, swapOmI]
   ring
@@ -67,7 +42,7 @@ private theorem exists_pol_eq_of_add_smul (f : W → S.K)
 private theorem eq_of_pol_eq {a b : W} (h : ∀ y : W, S.pol a y = S.pol b y) : a = b := by
   have h' : ∀ y : W, S.pol (a * b⁻¹) y = 0 := by
     intro y
-    rw [S.pol_mul_left, h y, inv_eq_selfS S b]
+    rw [S.pol_mul_left, h y, inv_eq_self' S b]
     exact CharTwo.add_self_eq_zero (S.pol b y)
   exact mul_inv_eq_one.mp (S.eq_one_of_pol_eq_zero h')
 

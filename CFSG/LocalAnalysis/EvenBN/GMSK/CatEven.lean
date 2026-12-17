@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2EvenOuter
 public import CFSG.LocalAnalysis.EvenBN.GMSK.Selector
 public import CFSG.LocalAnalysis.EvenBN.GMSK.SL2Facts
 import CFSG.CGT.PushingUpLit.CGT6K1.InnerEven
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,11 +14,6 @@ open Subgroup CFSG.Blueprint
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 namespace CatEven
-
-theorem lieModel_PSL_two_of_mulEquiv_SL_two {X : Type} [Group X] {n : ℕ} (hn : 2 ≤ n)
-    {K : Type} [Field K] [Fintype K] (hK : Fintype.card K = 2 ^ n)
-    (e : X ≃* Matrix.SpecialLinearGroup (Fin 2) K) : LieModel X .PSL 2 2 n :=
-  CFSG.CGT.PushingUpLit.CGT6K1.lieModel_PSL_two_of_mulEquiv_SL_two hn hK e
 
 end CatEven
 
@@ -38,7 +34,7 @@ theorem even_lie_type_fixed_root_selector {D : Type} [Group D] [Finite D]
       rw [hK]
       calc 4 = 2 ^ 2 := rfl
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn)
-  obtain ⟨a, b, hab⟩ := sl2_exists_mul_ne (K := K)
+  obtain ⟨a, b, hab⟩ := exists_mul_ne_SL_two (k := K)
   set D' : Subgroup (fixedSubgroup α) := S.subgroupOf (fixedSubgroup α) with hD'def
   let eD' : D' ≃* Matrix.SpecialLinearGroup (Fin 2) K := (subgroupOfEquivOfLe hSα).trans φ
   have hD's : IsSimpleGroup D' := eD'.isSimpleGroup
@@ -50,7 +46,7 @@ theorem even_lie_type_fixed_root_selector {D : Type} [Group D] [Finite D]
     ⟨(CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hD'nab).1, hSn.isSubnormal⟩
   have hZD' : center D' = ⊥ := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hD'nab).2
   have hLie : LieModel (D' ⧸ center D') .PSL 2 2 n :=
-    lieModel_PSL_two_of_mulEquiv_SL_two hn hK
+    CGT.PushingUpLit.CGT6K1.lieModel_PSL_two_of_mulEquiv_SL_two hn hK
       (((QuotientGroup.quotientMulEquivOfEq hZD').trans QuotientGroup.quotientBot).trans eD')
   have hmap : D'.map (fixedSubgroup α).subtype = S := by
     rw [hD'def, Subgroup.subgroupOf_map_subtype,

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2G2
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearTwoComponents
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2F7
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -26,7 +29,7 @@ theorem perfect_le_of_le_sup {K₂ K W : Subgroup G} (hK₂ : ⁅K₂, K₂⁆ =
   have hφ : Function.Surjective φ := by
     intro q
     obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk'_surjective (K.subgroupOf (K ⊔ W)) q
-    obtain ⟨k, hk, w, hw, rfl⟩ := (mem_sup_iff_of_le_normalizer hW).1 hx
+    obtain ⟨k, hk, w, hw, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hW).1 hx
     refine ⟨⟨w, hw⟩, ?_⟩
     change QuotientGroup.mk' (K.subgroupOf (K ⊔ W)) (Subgroup.inclusion hWU ⟨w, hw⟩) =
       QuotientGroup.mk' (K.subgroupOf (K ⊔ W)) ⟨k * w, hx⟩
@@ -50,27 +53,6 @@ theorem perfect_le_of_le_sup {K₂ K W : Subgroup G} (hK₂ : ⁅K₂, K₂⁆ =
   have h := this (show (⟨x, hle hx⟩ : ↥(K ⊔ W)) ∈ K₂.subgroupOf (K ⊔ W) from hx)
   exact h
 
-theorem isSylowTwoOf_sup_of_inf_aux {R K : Subgroup G} (hR : IsPGroup 2 R)
-    (hRK : R ≤ Subgroup.normalizer (K : Set G)) (h : IsSylowTwoOf (R ⊓ K) K) :
-    IsSylowTwoOf R (K ⊔ R) := by
-  rw [A4.isSylowTwoOf_iff_maximal]
-  refine ⟨le_sup_right, hR, fun P hPH hP hRP => ?_⟩
-  intro t ht
-  have htH : t ∈ R ⊔ K := by rw [sup_comm]; exact hPH ht
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right R K hRK] at htH
-  obtain ⟨r, hr, k, hk, rfl⟩ := htH
-  have hkP : k ∈ P := by
-    have := P.mul_mem (P.inv_mem (hRP hr)) ht
-    simpa using this
-  have hmax := ((A4.isSylowTwoOf_iff_maximal).mp h).2.2 (P ⊓ K) inf_le_right (hP.to_inf_left)
-    (le_inf (inf_le_left.trans hRP) inf_le_right)
-  have hkR : k ∈ R := (hmax ⟨hkP, hk⟩).1
-  exact R.mul_mem hr hkR
-
-omit [Finite G] in
-theorem X_le_normalizer_Y' (X : Subgroup G) : X ≤ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
-  CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 X
-
 namespace S2Ok
 
 variable {D₁ D₂ : Subgroup G} (O : S2Ok T M H S L D n t M₀ x₀ q W D₁ D₂)
@@ -87,7 +69,7 @@ theorem R1_inf_L₂ : AppE.R1 S L ⊓ conjR L t = thompsonJ S ⊓ conjR L t := b
 
 theorem isSylow_S₀_L₂S₀ : IsSylowTwoOf (AppE.R1 S L) (conjR L t ⊔ AppE.R1 S L) := by
   have hB := O.base
-  refine isSylowTwoOf_sup_of_inf_aux hB.R1_isPGroup hB.dbl.R1_le_normalizer_L₂ ?_
+  refine A5.S2.isSylow_sup_of_inf hB.R1_isPGroup hB.dbl.R1_le_normalizer_L₂ ?_
   rw [O.R1_inf_L₂]
   exact hB.isSylowTwoOf_R₂
 
@@ -115,9 +97,9 @@ theorem Y_inf_L₂_le_U₂ :
   have hB := O.base
   have hnorm : conjR L t ≤ Subgroup.normalizer
       ((pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L) ⊓ conjR L t : Subgroup G) : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ _ _
-      (le_sup_left.trans (X_le_normalizer_Y' _)) Subgroup.le_normalizer
-  have := le_pCoreOf_of_normalizes (inf_le_right : pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L) ⊓
+    SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
+      (le_sup_left.trans (AGLEmbeddingD2.le_normalizer_twoCore _)) Subgroup.le_normalizer
+  have := GroupTheory.le_pCoreOf_of_le_normalizer' (inf_le_right : pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L) ⊓
     conjR L t ≤ conjR L t) hnorm
     ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 (conjR L t ⊔ s2S₁ M₀ S L)).to_le
       inf_le_left)
@@ -129,8 +111,8 @@ theorem Y_inf_U₂ : pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L) ⊓ blockU (conjR
     C1.le_normalizer_blockU (conjR L t)
   have hW : conjR L t ≤ Subgroup.normalizer
       ((pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L) ⊓ blockU (conjR L t) : Subgroup G) : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf _ _ _
-      (le_sup_left.trans (X_le_normalizer_Y' _)) hnormU
+    SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
+      (le_sup_left.trans (AGLEmbeddingD2.le_normalizer_twoCore _)) hnormU
   have hZ := hB.blockZ₂_eq_bot O.hC
   rcases hB.hL₂.2.2.2.2.2 _ (hZ ▸ bot_le) inf_le_right hW with h | h
   · rw [h, hZ]
@@ -140,7 +122,7 @@ theorem Y_inf_U₂ : pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L) ⊓ blockU (conjR
     have hxX : x₀ ∈ conjR L t ⊔ s2S₁ M₀ S L := Subgroup.mem_sup_right O.x_mem_S₁
     have hxY : conjR (pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L)) x₀ =
         pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L) :=
-      conjR_eq_self_iff.2 (X_le_normalizer_Y' _ hxX)
+      conjR_eq_self_iff.2 (AGLEmbeddingD2.le_normalizer_twoCore _ hxX)
     have hU'Y : conjR (blockU (conjR L t)) x₀ ≤ pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L) := by
       have := conjR_mono hUY x₀
       rwa [hxY] at this
@@ -176,7 +158,7 @@ theorem Y_le_R1 (hT : M₀ = T) :
           exact mem_conjR.1 this
         have hrX : r ∈ conjR L t ⊔ s2S₁ M₀ S L := Subgroup.mem_sup_left hr.2
         have h3 : r * y⁻¹ * r⁻¹ ∈ pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L) :=
-          (Subgroup.mem_normalizer_iff.1 (X_le_normalizer_Y' _ hrX) y⁻¹).1
+          (Subgroup.mem_normalizer_iff.1 (AGLEmbeddingD2.le_normalizer_twoCore _ hrX) y⁻¹).1
             ((pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L)).inv_mem hy)
         have hc : y * r * y⁻¹ * r⁻¹ ∈ pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L) ⊓ conjR L t := by
           refine ⟨?_, (conjR L t).mul_mem hr'.2 ((conjR L t).inv_mem hr.2)⟩
@@ -196,7 +178,7 @@ theorem Y_le_R1 (hT : M₀ = T) :
         rw [this]
         exact hu
       have h' := O.conjR_U₂_of_nonswap hyM hyS h2
-      rw [← DoubleA3.blockU_conjR] at h'
+      rw [← YG.DoubleA3.blockU_conjR] at h'
       exact O.U₂_ne_U₂' (hU.trans h')
     · exfalso
       have : thompsonJ S ⊓ L = thompsonJ S ⊓ conjR L t := hyR₁.symm.trans h1
@@ -214,7 +196,7 @@ theorem L₂_le_centralizer_Y (hT : M₀ = T) :
     (Subgroup.mem_normalizer_iff.1 (hB.dbl.R1_le_normalizer_L₂ hyS₀) l).1 hl
   have hlX : l ∈ conjR L t ⊔ s2S₁ M₀ S L := Subgroup.mem_sup_left hl
   have h3 : l * y⁻¹ * l⁻¹ ∈ pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L) :=
-    (Subgroup.mem_normalizer_iff.1 (X_le_normalizer_Y' _ hlX) y⁻¹).1
+    (Subgroup.mem_normalizer_iff.1 (AGLEmbeddingD2.le_normalizer_twoCore _ hlX) y⁻¹).1
       ((pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L)).inv_mem hy)
   have hc : y * l * y⁻¹ * l⁻¹ ∈ pCoreOf 2 (conjR L t ⊔ s2S₁ M₀ S L) ⊓ conjR L t := by
     refine ⟨?_, (conjR L t).mul_mem hylN ((conjR L t).inv_mem hl)⟩

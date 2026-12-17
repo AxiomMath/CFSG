@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TypeARecognition
 public import CFSG.ClassicalInvolution.WeakCT.Exceptional
 public import CFSG.ClassicalInvolution.WeakCT.Spin
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -29,7 +30,7 @@ theorem chain_subgroupOf {ι : Type} (U : ι → Subgroup X) (i j : ι)
       ((U i).subgroupOf (⨆ k, U k)) ((U j).subgroupOf (⨆ k, U k)) := by
   obtain ⟨W, hW⟩ := hpair
   exact ⟨W.subgroupOf _, linearBlockStandardPair_subgroupOf
-    ((linearBlockStandardPair_le_sup hW).trans (sup_le (le_iSup U i) (le_iSup U j))) hW⟩
+    ((linearBlockStandardPair_le_sup' hW).trans (sup_le (le_iSup U i) (le_iSup U j))) hW⟩
 
 theorem chain_commutes_subgroupOf {ι : Type} (U : ι → Subgroup X) (i j : ι)
     (h : Commutes (U i) (U j)) :

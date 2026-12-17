@@ -98,12 +98,12 @@ theorem b51Hyp_sup (hP4 : AsB15Part4) (hA21 : AsA21SQTKSection) {B : Subgroup (M
     exact S.eq_bot_of_isPGroup_two hP2 (hPM.trans hMG) hcomm
   have hF := FFC.genFitting_eq_of_quot le_sup_left hn S.hLq h2 hO2
   have hZ : centerOf (L ⊔ B) ≤ L := by
-    have h := FFC.centerOf_le_genFitting (L ⊔ B)
+    have h := C124.centerOf_le_genFitting' (L ⊔ B)
     rwa [hF] at h
   have hB' : IsFFStarOffender (L ⊔ B) B := ⟨le_sup_right, hB.2⟩
   refine ⟨by rw [hF, sup_eq_left.2 hZ], S.hLq, FFC.sqtk_of_le hA21 S.hq S.hLG S.hLq,
     le_sup_left, hO2, ?_⟩
-  exact le_antisymm (sup_le (B1Red.K_le_ffJ le_sup_left hB' hLB) (B6.le_ffJ hB'))
+  exact le_antisymm (sup_le (B1Red.K_le_ffJ le_sup_left hB' hLB) (B19.le_ffJ hB'))
     (B6.ffJ_le _)
 
 theorem case1i (hP4 : AsB15Part4) (hA21 : AsA21SQTKSection) (hB51 : AsB51)

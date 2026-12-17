@@ -3,7 +3,6 @@ module
 public import CFSG.Certificates.Kernel.LocalQTSylSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M23CheckInputs
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
@@ -12,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
+public import CFSG.Foundations.Catalog
 
 set_option maxRecDepth 100000
 

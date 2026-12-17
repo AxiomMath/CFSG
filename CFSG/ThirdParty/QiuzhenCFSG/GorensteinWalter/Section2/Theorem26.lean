@@ -29,7 +29,7 @@ public theorem theorem_2_6
     (c : CentralizerSetup G) :
     CentralizerStructure c := by
   by_cases hO2 : twoCoreOf c.Hhat ≠ ⊥
-  · exact theorem_2_6_branch_one hmin c hO2
+  · exact theorem_2_6_branch_one_alternative hmin c hO2
   · have hO2bot : twoCoreOf c.Hhat = ⊥ := not_not.mp hO2
     have hE : componentLayerOf c.Hhat = ⊥ :=
       theorem_2_6_component_trivial hmin c hO2bot

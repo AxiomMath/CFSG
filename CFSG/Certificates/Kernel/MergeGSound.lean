@@ -4,6 +4,12 @@ public import Certificates.Data.Kernel.MergeG
 public import CFSG.Certificates.Kernel.SporSch.TitsPrimSound
 public import CFSG.Certificates.Kernel.MergeReplaySound
 public import Certificates.Data.CFSGNative.Schreier.Merge
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_12
 
 public section
 
@@ -35,9 +41,9 @@ theorem mergeSearchSteps_eq_of_searchK {n w m nw nG : Nat} {Gp : Nat → Nat} {b
       (List.range cnt).map fun j => (pg w m Lp (3 * j), pg w m Lp (3 * j + 1),
         pg w m Lp (3 * j + 2)) := by
   unfold searchK at h
-  simp only [band_eq, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq, Nat.ble_eq, strictB_eq] at h
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq, Nat.ble_eq, strictB_eq] at h
   obtain ⟨hm, hnw, hnm, h2m, hb, hx, hcnt, hf1, hf2⟩ := h
-  rw [mask_eq] at hm
+  rw [L34Syl.SB.mask_eq] at hm
   subst hm hnw
   have hw0 := Nat.two_pow_pos w
   have hn : n < 2 ^ w := by omega
@@ -78,34 +84,6 @@ end Search
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.SporSch
 open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 
-theorem strictB_eqM (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem bIfT_iff (c e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e true c = true ↔ c = true ∨ e = true := by
-  cases c <;> simp
-
-theorem nIf_beq (y x t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t (Nat.beq y x) = if y = x then t else e := by
-  by_cases h : y = x
-  · subst h
-    rw [Nat.beq_refl, ite_eq_left rfl]
-  · have hb : Nat.beq y x = false := by
-      cases h' : Nat.beq y x
-      · rfl
-      · exact absurd (Nat.eq_of_beq_eq_true h') h
-    rw [hb, ite_eq_right h]
-
-theorem nIf_blt (y x t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t (Nat.blt y x) = if y < x then t else e := by
-  by_cases h : y < x
-  · rw [Nat.blt_eq.mpr h, ite_eq_left h]
-  · have hb : Nat.blt y x = false := by
-      cases h' : Nat.blt y x
-      · rfl
-      · exact absurd (Nat.blt_eq.mp h') h
-    rw [hb, ite_eq_right h]
-
 theorem isRoot_iff {n TP k r : Nat} :
     isRoot n TP k r = true ↔ r < n ∧ k ≤ pgW 12 TP r := by
   unfold isRoot
@@ -134,15 +112,6 @@ theorem div_eqM {S s m : Nat} (hS : 0 < S) (h1 : S * s ≤ m) (h2 : m < S * s + 
     omega
   · exact (Nat.le_div_iff_mul_le hS).2 (by rw [Nat.mul_comm]; exact h1)
 
-theorem allLt_of {n : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) :
-    allLt n p = true := by
-  unfold allLt
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    simp only [Nat.all_succ, Bool.and_eq_true]
-    exact ⟨ih fun i hi => h i (by omega), h n (by omega)⟩
-
 theorem stepCG_facts {n w kG S TP PP s k i u v : Nat} {GS A : Nat → Nat}
     (h : stepCG n w kG GS S TP PP A s k i u v = true) :
     i < kG ∧ u < n ∧ v < n ∧
@@ -157,7 +126,7 @@ theorem stepCG_facts {n w kG S TP PP s k i u v : Nat} {GS A : Nat → Nat}
           pgW w PP (findK n w TP PP k (S + 1) (pgW w (A s) (pgW w (GS i) v))) =
             findK n w TP PP k (S + 1) (pgW w (A s) (pgW w (GS i) u)))) := by
   unfold stepCG at h
-  simp only [strictB_eqM] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
@@ -211,7 +180,7 @@ theorem mergeCKG_sound {n w kG b x Lc S NS TP PP : Nat} {GS RI RU RV A : Nat →
     intro s hs
     have h := allN_spec hseg s hs
     unfold segCG at h
-    simp only [strictB_eqM] at h
+    simp only [CFSG.KS.Raw.strictB_eq] at h
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
     refine ⟨fun k hk1 hk2 => ?_, fun y hy => Nat.eq_of_beq_eq_true (allN_spec h2 y hy)⟩
     have h3 := allN_spec h1 (k - S * s) (by
@@ -409,7 +378,7 @@ theorem mergeCKG_sound {n w kG b x Lc S NS TP PP : Nat} {GS RI RU RV A : Nat →
       have := Nat.mul_le_mul_left S (Nat.le_of_not_lt hc')
       omega
     have hG : ∀ y < n, (G[RI k]!)[y]! = pgW w (GS (RI k)) y := fun y hy => by
-      rw [hg.2 _ hi, unpackW_get hy, pgW_eq]
+      rw [hg.2 _ hi, CFSG.KS.SporSch.unpack_getT hy, pgW_eq]
     unfold mergeStep
     dsimp only
     refine ⟨?_, by simp [relabel, hsz], fun y hy => ?_⟩
@@ -516,11 +485,11 @@ theorem mergeCKG_sound {n w kG b x Lc S NS TP PP : Nat} {GS RI RU RV A : Nat →
       rw [e, Fid _ _ _ hroot]
   obtain ⟨hok, -, hlab⟩ := J Lc (Nat.le_refl _)
   unfold finalC at hfinal
-  rw [strictB_eqM] at hfinal
+  rw [CFSG.KS.Raw.strictB_eq] at hfinal
   obtain ⟨-, hall⟩ := (bAnd_iff _ _).1 hfinal
   unfold mergeOK
   simp only [Bool.and_eq_true, decide_eq_true_eq]
-  refine ⟨⟨⟨hb, hx⟩, hok⟩, allLt_of fun a ha => ?_⟩
+  refine ⟨⟨⟨hb, hx⟩, hok⟩, KeySearch.allLt_true fun a ha => ?_⟩
   rw [hlab a ha, hlab 0 (by omega), Afin a ha, Afin 0 (by omega),
     Nat.eq_of_beq_eq_true (allN_spec hall a ha)]
   exact beq_self_eq_true _

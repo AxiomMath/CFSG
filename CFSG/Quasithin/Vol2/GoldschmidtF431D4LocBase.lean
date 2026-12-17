@@ -1,7 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4Lines
-public import Certificates.Certificate4237
+import Certificates.Kernel.S63K.I21111
+import Certificates.Kernel.S63K.P4237
+public import Certificates.Data.D4HexLocCheck
 
 public section
 
@@ -54,20 +56,11 @@ theorem mem_centralizer_conj' {G : Type*} [Group G] {a c x : G} :
       _ = c * (a * (c⁻¹ * x * c)) * c⁻¹ := by rw [h]
       _ = (c * a * c⁻¹) * x := by group
 
-theorem card_centralizer_conj' {G : Type*} [Group G] (a c : G) :
-    Nat.card (Subgroup.centralizer ({c * a * c⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({a} : Set G)) :=
-  Nat.card_congr
-    { toFun := fun x => ⟨c⁻¹ * x * c, mem_centralizer_conj'.1 x.2⟩
-      invFun := fun y => ⟨c * y * c⁻¹, mem_centralizer_conj'.2 (by simp [mul_assoc])⟩
-      left_inv := fun x => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun y => Subtype.ext (by simp [mul_assoc]) }
-
 theorem loc_parts :
     locCz.ok d4Gens z0R 819 = true ∧ locStepWords.all locStepOK = true ∧
     locTCheck locET = true ∧ locVCheck locCz locEC locCzC = true ∧
     locFusion locCz locCu locET locEQ = true ∧ locQCheck locCz locET locEQ = true := by
-  have h := Certificates.certificate4237
+  have h := CertificateChecks.KernelS63.P4237.c4237
   simp only [locCheck, locCheckOn, Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1.1, h.1.1.1.1.2, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
@@ -79,12 +72,6 @@ theorem locCz_eq : locCz = cz := by
 section Words
 
 
-theorem d4GenG_sq {k : ℕ} (hk : k < 8) : d4GenG k * d4GenG k = 1 :=
-  (gens_hyp k (by rw [d4Gens_size']; exact hk)).2
-
-theorem d4Word_append (l₁ l₂ : List ℕ) : d4Word (l₁ ++ l₂) = d4Word l₁ * d4Word l₂ := by
-  simp [d4Word, List.map_append, List.prod_append]
-
 theorem d4Word_cons (k : ℕ) (w : List ℕ) : d4Word (k :: w) = d4GenG k * d4Word w := by
   simp [d4Word]
 
@@ -94,20 +81,16 @@ theorem d4Word_mul_reverse : ∀ w : List ℕ, (∀ k ∈ w, k < 8) →
   | k :: w, hw => by
     have ih := d4Word_mul_reverse w (fun k' hk' => hw k' (List.mem_cons_of_mem _ hk'))
     have hk : k < 8 := hw k List.mem_cons_self
-    rw [List.reverse_cons, d4Word_append, d4Word_cons]
+    rw [List.reverse_cons, LargeExtraspecial.A2Mod.d4Word_append, d4Word_cons]
     have e2 : d4Word [k] = d4GenG k := by simp [d4Word]
     rw [e2]
     calc d4GenG k * d4Word w * (d4Word w.reverse * d4GenG k)
         = d4GenG k * (d4Word w * d4Word w.reverse) * d4GenG k := by group
-      _ = 1 := by rw [ih, mul_one]; exact d4GenG_sq hk
-
-theorem d4Word_reverse_inv {w : List ℕ} (hw : ∀ k ∈ w, k < 8) :
-    (d4Word w)⁻¹ = d4Word w.reverse :=
-  inv_eq_of_mul_eq_one_right (d4Word_mul_reverse w hw)
+      _ = 1 := by rw [ih, mul_one]; exact CertificateChecks.KernelS63.I21111.gens_inv hk
 
 theorem repE_d4Word_reverse {w : List ℕ} (hw : ∀ k ∈ w, k < 8) :
     RepE d4E (wordR d4Gens w.reverse) (d4Word w)⁻¹ := by
-  rw [d4Word_reverse_inv hw]
+  rw [Background.Harris.R1.D4Vert.d4Word_reverse hw]
   exact repE_d4Word fun k hk => hw k (List.mem_reverse.1 hk)
 
 theorem step_spec {s : ℕ} (hs : s < locSteps.size) (hall : locStepWords.all locStepOK = true) :

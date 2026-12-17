@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallSp6BridgeFactors
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallSp6Smith
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -52,7 +53,7 @@ theorem finrank_fixSub_Us_le_of_factors
     simp
   have : Nontrivial C := Submodule.nontrivial_iff_ne_bot.mpr hC
   have hτ : τ.IsIrreducible := by
-    apply (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff τ).mpr
+    apply (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff τ).mpr
     refine ⟨inferInstance, fun T hT => ?_⟩
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     let T' := T.map C.subtype

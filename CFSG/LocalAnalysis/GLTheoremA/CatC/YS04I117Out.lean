@@ -11,16 +11,25 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3FGFourDe
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3OQOrth
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3Props
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitFrontier46
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLit39b
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalOddCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCriticalStandard
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.BarAut
 
 public noncomputable section
 
@@ -36,7 +45,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointReindexCovariance
 open CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.Spin
 open CFSG.HardMathSupport.Timmesfeld.DFour
 open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.ComponentClassification.PerfectAutomorphisms
-open CFSG.ComponentClassification.OuterAutomorphisms (centerQuotient_conj)
 open scoped commutatorElement
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 
@@ -221,33 +229,6 @@ section Final
 
 variable {G : Type} [Group G]
 
-theorem inducesInnerMod_of_inner' {p : ℕ} {J : Subgroup G} [Group.IsPerfect (PQuot p J)] {g : G}
-    (hg : g ∈ Subgroup.normalizer (J : Set G))
-    (h : centerQuotientHom (PQuot p J) (barAut p J ⟨g⁻¹, Subgroup.inv_mem _ hg⟩) ∈
-      Inn (PSimple p J)) : InducesInnerMod p J g := by
-  obtain ⟨m, hm⟩ := h
-  obtain ⟨u, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center (PQuot p J)) m
-  have hu : barAut p J ⟨g⁻¹, Subgroup.inv_mem _ hg⟩ = MulAut.conj u :=
-    (centerQuotientHom_injective (PQuot p J)) (hm.symm.trans (centerQuotient_conj u).symm)
-  obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective u
-  set γ : ↥(Subgroup.normalizer (J : Set G)) := ⟨g⁻¹, Subgroup.inv_mem _ hg⟩ with hγ
-  refine ⟨((w : ↥J) : G)⁻¹, J.inv_mem w.2, fun y hy => ?_⟩
-  have hs : ∀ y : ↥J, ((J.normalizerMonoidHom γ y : ↥J) : G) = g⁻¹ * y * g := fun y => by
-    change (g⁻¹ : G) * y * (g⁻¹)⁻¹ = _
-    rw [inv_inv]
-  have h1 : barAut p J γ (QuotientGroup.mk ⟨y, hy⟩) =
-      QuotientGroup.mk (w * ⟨y, hy⟩ * w⁻¹) := by
-    rw [hu, MulAut.conj_apply]
-    rfl
-  rw [barAut_mk] at h1
-  have h2 : (((w * ⟨y, hy⟩ * w⁻¹)⁻¹ * J.normalizerMonoidHom γ ⟨y, hy⟩ : ↥J) : G) ∈
-      GLAPPrimeCoreOf p J :=
-    Subgroup.mem_map_of_mem J.subtype (QuotientGroup.eq.1 h1.symm)
-  have h3 : (((w * ⟨y, hy⟩ * w⁻¹)⁻¹ * J.normalizerMonoidHom γ ⟨y, hy⟩ : ↥J) : G) =
-      (((w : G)⁻¹)⁻¹ * y * (w : G)⁻¹)⁻¹ * (g⁻¹ * y * g) := by
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, hs, inv_inv]
-  rwa [h3] at h2
-
 theorem i117D4UsedAt_of_noTriality [Finite G] (hN : NoTrialityOddAt G) : I117D4UsedAt G := by
   intro B x J S hB hx hJ hBJ hD hS hSC hSJ hBS hSB s hs
   have hq : CFSG.Open.IsQuasisimple (PQuot 3 J) :=
@@ -287,7 +268,7 @@ theorem i117D4UsedAt_of_noTriality [Finite G] (hN : NoTrialityOddAt G) : I117D4U
   have hsN : s⁻¹ ∈ N := N.inv_mem (hSN hs)
   have hsT : actHom 3 J ⟨s⁻¹, hsN⟩ ∈ T :=
     ⟨⟨s⁻¹, hsN⟩, Subgroup.mem_subgroupOf.2 (S.inv_mem hs), rfl⟩
-  exact inducesInnerMod_of_inner' (hSN hs) (hTI hsT)
+  exact inducesInnerMod_of_inner (hSN hs) (hTI hsT)
 
 end Final
 

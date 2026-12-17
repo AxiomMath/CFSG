@@ -45,62 +45,62 @@ private theorem card_image_mem_eq_sum {T X : Type*} [Fintype T] [Fintype X] [Dec
 
 theorem refined_sum_inequality
     {T X : Type*} [Fintype T] [Nonempty T] [Fintype X] [DecidableEq X]
-    (g : Perm X) (α : X) (hα : α ∈ g.support) (v : T → Perm X)
+    (g : Perm X) (α : X) (hα : α ∈ g.supportFinset) (v : T → Perm X)
     (hfix : ∀ t, v t α = α) (hmove : ∀ t, v t (g α) ≠ g α)
     (hmoved : ∀ γ, γ ≠ α → γ ≠ g α →
       Nat.card {t : T // v t γ ≠ γ} * (Fintype.card X - 2) =
-        Nat.card T * (g.support.card - 1))
+        Nat.card T * (g.supportFinset.card - 1))
     (hbeta : ∀ γ, γ ≠ α → γ ≠ g α →
       Nat.card {t : T // v t γ = g α} * (Fintype.card X - 2) = Nat.card T)
     (hpair : ∀ γ δ, γ ≠ α → γ ≠ g α → δ ≠ α → δ ≠ g α → γ ≠ δ →
       Nat.card {t : T // v t γ = δ} * (Fintype.card X - 2) * (Fintype.card X - 3) =
-        Nat.card T * (g.support.card - 2))
+        Nat.card T * (g.supportFinset.card - 2))
     (hfixed : ∀ γ δ, γ ≠ α → γ ≠ g α → δ ≠ α → δ ≠ g α → γ ≠ δ →
       Nat.card {t : T // v t γ = γ ∧ v t δ ≠ δ} *
           (Fintype.card X - 2) * (Fintype.card X - 3) =
-        Nat.card T * ((Fintype.card X - g.support.card - 1) * (g.support.card - 1)))
-    (hpoint : ∀ t, g.support.card ≤ (g.support ∩ (v t).support).card +
+        Nat.card T * ((Fintype.card X - g.supportFinset.card - 1) * (g.supportFinset.card - 1)))
+    (hpoint : ∀ t, g.supportFinset.card ≤ (g.supportFinset ∩ (v t).supportFinset).card +
       (RefinedCommutatorSupport.outsideEntry g (v t)).card +
       (RefinedCommutatorSupport.fixedMovedImage g (v t)).card) :
     let n := Fintype.card X
-    let m := g.support.card
+    let m := g.supportFinset.card
     m * (n - 2) * (n - 3) ≤
       2 * (n - 2) * (n - 3) + (m - 2) * (m - 1) * (n - 3) +
       (n - m) * (m - 2)^2 + (n - m) * (n - 3) +
       (m - 2) * (n - m - 1) * (m - 1) := by
   classical
   let n := Fintype.card X
-  let m := g.support.card
+  let m := g.supportFinset.card
   let q := Nat.card T
   let β := g α
-  let A := (g.support.erase α).erase β
-  let O := g.supportᶜ
-  have hαβ : α ≠ β := (Perm.mem_support.mp hα).symm
-  have hβ : β ∈ g.support := Perm.apply_mem_support.mpr hα
-  have hβerase : β ∈ g.support.erase α := Finset.mem_erase.mpr ⟨hαβ.symm, hβ⟩
+  let A := (g.supportFinset.erase α).erase β
+  let O := g.supportFinsetᶜ
+  have hαβ : α ≠ β := (Perm.mem_supportFinset_iff.mp hα).symm
+  have hβ : β ∈ g.supportFinset := Perm.apply_mem_supportFinset.mpr hα
+  have hβerase : β ∈ g.supportFinset.erase α := Finset.mem_erase.mpr ⟨hαβ.symm, hβ⟩
   have hA : A.card = m - 2 := by
     simp only [A, Finset.card_erase_of_mem hβerase, Finset.card_erase_of_mem hα, m]
     omega
   have hO : O.card = n - m := Finset.card_compl _
-  have hApart : ∀ γ ∈ A, γ ∈ g.support ∧ γ ≠ α ∧ γ ≠ β := by
+  have hApart : ∀ γ ∈ A, γ ∈ g.supportFinset ∧ γ ≠ α ∧ γ ≠ β := by
     intro γ hγ
     simp only [A, Finset.mem_erase] at hγ
     exact ⟨hγ.2.2, hγ.2.1, hγ.1⟩
-  have hOpart : ∀ γ ∈ O, γ ∉ g.support ∧ γ ≠ α ∧ γ ≠ β := by
+  have hOpart : ∀ γ ∈ O, γ ∉ g.supportFinset ∧ γ ≠ α ∧ γ ≠ β := by
     intro γ hγ
-    have hg : γ ∉ g.support := Finset.mem_compl.mp hγ
+    have hg : γ ∉ g.supportFinset := Finset.mem_compl.mp hγ
     exact ⟨hg, fun he => hg (he ▸ hα), fun he => hg (he ▸ hβ)⟩
-  have hpartition : g.support = insert α (insert β A) := by
+  have hpartition : g.supportFinset = insert α (insert β A) := by
     rw [Finset.insert_erase hβerase, Finset.insert_erase hα]
   have hαA : α ∉ A := by simp [A]
   have hβA : β ∉ A := by simp [A]
-  have hIfilter (t : T) : (g.support ∩ (v t).support).card =
+  have hIfilter (t : T) : (g.supportFinset ∩ (v t).supportFinset).card =
       1 + (A.filter (fun γ => v t γ ≠ γ)).card := by
-    have heq : g.support ∩ (v t).support =
+    have heq : g.supportFinset ∩ (v t).supportFinset =
         insert β (A.filter (fun γ => v t γ ≠ γ)) := by
       ext γ
       rw [hpartition]
-      simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_filter, Perm.mem_support]
+      simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_filter, Perm.mem_supportFinset_iff]
       constructor
       · rintro ⟨hγ | hγ | hγ, hm⟩
         · subst γ
@@ -112,7 +112,7 @@ theorem refined_sum_inequality
         · exact ⟨Or.inr (Or.inr hγ), hm⟩
     rw [heq, Finset.card_insert_of_notMem (fun h => hβA (Finset.mem_filter.mp h).1)]
     omega
-  have hIsum : (∑ t : T, (g.support ∩ (v t).support).card) * (n - 2) ≤
+  have hIsum : (∑ t : T, (g.supportFinset ∩ (v t).supportFinset).card) * (n - 2) ≤
       q * (n - 2) + (m - 2) * (q * (m - 1)) := by
     have hbound := sum_card_filter_mul_le A (fun t γ => v t γ ≠ γ) (n - 2)
       (q * (m - 1)) (fun γ hγ => (hmoved γ (hApart γ hγ).2.1 (hApart γ hγ).2.2).le)
@@ -125,7 +125,7 @@ theorem refined_sum_inequality
       ((n - 2) * (n - 3)) ≤
       (n - m) * (q * (n - 3) + (m - 2) * (q * (m - 2))) := by
     have hB (t : T) : RefinedCommutatorSupport.outsideEntry g (v t) =
-        O.filter (fun γ => v t γ ∈ g.support) := by
+        O.filter (fun γ => v t γ ∈ g.supportFinset) := by
       ext γ
       simp only [RefinedCommutatorSupport.mem_outsideEntry, Finset.mem_filter,
         O, Finset.mem_compl]
@@ -162,7 +162,7 @@ theorem refined_sum_inequality
         insert α (A.filter (fun γ => v t γ = γ ∧ v t (g γ) ≠ g γ)) := by
       ext γ
       rw [RefinedCommutatorSupport.mem_fixedMovedImage, hpartition]
-      simp only [Finset.mem_insert, Finset.mem_filter, Perm.mem_support]
+      simp only [Finset.mem_insert, Finset.mem_filter, Perm.mem_supportFinset_iff]
       constructor
       · rintro ⟨hγ | hγ | hγ, hf, hm⟩
         · exact Or.inl hγ
@@ -188,7 +188,7 @@ theorem refined_sum_inequality
           rw [hz, zero_mul]
           exact Nat.zero_le _
         · have hgb : g γ ≠ β := fun he => hp.2.1 (g.injective he)
-          have hγg : γ ≠ g γ := (Perm.mem_support.mp hp.1).symm
+          have hγg : γ ≠ g γ := (Perm.mem_supportFinset_iff.mp hp.1).symm
           exact (by simpa only [mul_assoc] using
             (hfixed γ (g γ) hp.2.1 hp.2.2 hga hgb hγg).le))
     simp only [hCcard, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,

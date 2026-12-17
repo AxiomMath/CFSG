@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFCoverSylow
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PCMap
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5OFactsF0Aux
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3PkBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,7 +27,7 @@ theorem asc82FactPockets6_of (hS : Asc82SchurU43) : Asc82FactPockets6 := by
   have : Finite (OGroup Q) := sec5c_finite_ogroup
   have : Finite ↥(omegaGroup hQ) := Subtype.finite
   have hO : OddCentralCover φ := hφ.oddCentralCover hL
-  have hzL : z ∈ L := sec5c_mem_of_isI4PlusIn hz
+  have hzL : z ∈ L := IsI4PlusIn.mem hz
   have hzz : z * z = 1 := by
     rw [← pow_two, ← hz.1]
     exact pow_orderOf_eq_one z
@@ -217,7 +218,7 @@ theorem asc82FactPockets6_of (hS : Asc82SchurU43) : Asc82FactPockets6 := by
     intro b' hb'
     obtain ⟨l, hl, hfl⟩ := mem_ffImg_iff.mp hb'
     rw [← hfl]
-    have hlK1 : (l : G) ∈ K1 := twoCoreIn_le_self K1 hl
+    have hlK1 : (l : G) ∈ K1 := twoCoreIn_le K1 hl
     obtain ⟨x, hxKt, hxl⟩ := Subgroup.mem_map.mp hlK1
     have hxl' : x = l := Subtype.ext hxl
     rw [← hxl']
@@ -226,15 +227,15 @@ theorem asc82FactPockets6_of (hS : Asc82SchurU43) : Asc82FactPockets6 := by
     intro b' hb'
     obtain ⟨l, hl, hfl⟩ := mem_ffImg_iff.mp hb'
     rw [← hfl]
-    have hlK2 : (l : G) ∈ K2 := twoCoreIn_le_self K2 hl
+    have hlK2 : (l : G) ∈ K2 := twoCoreIn_le K2 hl
     obtain ⟨x, hxKt, hxl⟩ := Subgroup.mem_map.mp hlK2
     have hxl' : x = l := Subtype.ext hxl
     rw [← hxl']
     exact hxKt
   have hK1L : twoCoreIn K1 ≤ L :=
-    (twoCoreIn_le_self K1).trans ((hK1.2.1).trans inf_le_left)
+    (twoCoreIn_le K1).trans ((hK1.2.1).trans inf_le_left)
   have hK2L : twoCoreIn K2 ≤ L :=
-    (twoCoreIn_le_self K2).trans ((hK2.2.1).trans inf_le_left)
+    (twoCoreIn_le K2).trans ((hK2.2.1).trans inf_le_left)
   have hcomm : ⁅twoCoreIn K1, twoCoreIn K2⁆ = ⊥ := by
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro q1 hq1
@@ -242,7 +243,7 @@ theorem asc82FactPockets6_of (hS : Asc82SchurU43) : Asc82FactPockets6 := by
     intro q2 hq2
     have hq1L : q1 ∈ L := hK1L hq1
     have hq1KbarL : φ ⟨q1, hq1L⟩ ∈ KbarL := by
-      have hq1K1 : q1 ∈ K1 := twoCoreIn_le_self K1 hq1
+      have hq1K1 : q1 ∈ K1 := twoCoreIn_le K1 hq1
       obtain ⟨x, hxKt, hxq⟩ := Subgroup.mem_map.mp hq1K1
       have hx : x = ⟨q1, hq1L⟩ := Subtype.ext hxq
       rw [← hx]
@@ -328,8 +329,8 @@ theorem asc82FactPockets6_of (hS : Asc82SchurU43) : Asc82FactPockets6 := by
     · intro x hx
       obtain ⟨hxJ, hxcent⟩ := sec5_mem_centerIn_iff.mp hx
       obtain ⟨a, ha, b, hb, hxab⟩ :=
-        (CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.Q8.mem_sup_iff_exists_mul_of_forall_comm
-          (R := twoCoreIn K1) (R' := twoCoreIn K2) hcommE).mp hxJ
+        (reduce_mem_sup_of_commute
+          (H := twoCoreIn K1) (K := twoCoreIn K2) hcommE).mp hxJ
       have ha_cent : a = 1 ∨ a = z := by
         refine CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.Q8.eq_one_or_eq_unique_involution_of_forall_comm
           (R := twoCoreIn K1) (z := z) hiso1 hzQ1I ha ?_
@@ -370,8 +371,8 @@ theorem asc82FactPockets6_of (hS : Asc82SchurU43) : Asc82FactPockets6 := by
       refine ⟨Subgroup.mem_sup_left hzQ1, ?_⟩
       intro y hy
       obtain ⟨a, ha, b, hb, rfl⟩ :=
-        (CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.Q8.mem_sup_iff_exists_mul_of_forall_comm
-          (R := twoCoreIn K1) (R' := twoCoreIn K2) hcommE).mp hy
+        (reduce_mem_sup_of_commute
+          (H := twoCoreIn K1) (K := twoCoreIn K2) hcommE).mp hy
       calc z * (a * b) = (z * a) * b := by group
         _ = (a * z) * b := by rw [hz1central a ha]
         _ = a * (z * b) := by group
@@ -393,7 +394,7 @@ theorem asc82FactPockets6_of (hS : Asc82SchurU43) : Asc82FactPockets6 := by
       rw [sec5_mem_centerIn_iff]
       exact ⟨hxJ, fun y hy => (sec5_mem_centerIn_iff.mp hxZ).2 y (hjoinL hy)⟩
     rw [hcenter] at hxc
-    rcases (CFSG.Timmesfeld.Bridge.mem_zpowers_iff_of_orderOf_eq_two hzord).mp hxc with
+    rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two hzord).mp hxc with
       h1 | hz'
     · exact h1
     · exact absurd (hz' ▸ hxZ) hznotcenter

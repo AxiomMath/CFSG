@@ -38,7 +38,7 @@ theorem pPrimeCoreOf_centralizer_eq_bot_G2 (hG2 : OddOutG2) {H : Type} [Group H]
     rw [Ivk413.pPrimeCoreOf_inf_eq_map K hz, hbotK, Subgroup.map_bot]
   have hYK : pPrimeCoreOf 2 (centralizer ({z} : Set H)) ⊓ K ≤
       pPrimeCoreOf 2 (centralizer ({z} : Set H) ⊓ K) := by
-    refine Ivk413.le_pPrimeCoreOf_of_normal_odd (inf_le_inf_right K (pPrimeCoreOf_le _)) ?_
+    refine SP.Local.fitK2_le_pPrimeCoreOf (inf_le_inf_right K (pPrimeCoreOf_le _)) ?_
       (Odd.of_dvd_nat (odd_card_pPrimeCoreOf _) (Subgroup.card_dvd_of_le inf_le_left))
     intro x hx n hn
     exact ⟨pPrimeCoreOf_conj (Subgroup.mem_inf.1 hx).1 hn.1,
@@ -102,7 +102,7 @@ theorem ivk_4_13_H_main
     exfalso
     obtain ⟨F, _, _, hcardF, ⟨e⟩⟩ := hPSp
     have hodd : Odd (Nat.card F) := by rw [hcardF]; exact hqodd
-    have h2 : (2 : F) ≠ 0 := L5U5.two_ne_zero_of_odd_card hodd
+    have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
     have h5 : 5 ≤ Nat.card F := by
       obtain ⟨k, hk⟩ := hodd
       omega
@@ -116,7 +116,7 @@ theorem ivk_4_13_H_main
     have hL' := hL
     rcases hL with ⟨-, F, _, _, hcardF, ⟨e⟩⟩ | ⟨h, -⟩
     · have hodd : Odd (Nat.card F) := by rw [hcardF]; exact hqodd
-      have h2 : (2 : F) ≠ 0 := L5U5.two_ne_zero_of_odd_card hodd
+      have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
       have h5 : 5 ≤ Nat.card F := by
         obtain ⟨k, hk⟩ := hodd
         omega

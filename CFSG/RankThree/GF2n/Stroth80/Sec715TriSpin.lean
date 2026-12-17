@@ -98,8 +98,6 @@ theorem castW_rootZ_apply {i j : Fin 4} (_hij : i ≠ j) (u v : Bool) (k : Fin 4
     cases v <;> simp
   by_cases hki : k = i <;> by_cases hkj : k = j <;> simp [hki, hkj, hu, hv]
 
-theorem bool_eq_not_of_ne : ∀ {a b : Bool}, a ≠ b → a = !b := by decide
-
 theorem bool_ne_self_not : ∀ {a : Bool}, a ≠ !a := by decide
 
 variable [Nontrivial (ZMod N)] {b₀ : ZMod N}
@@ -226,7 +224,7 @@ theorem hsWeight_add_hsWeight_of_agree (hb : 2 * b₀ = 1) {s t : SignVec} {k : 
     exact zSgn_mul_add_mul_self hb _
   · rw [ite_eq_right hik]
     have h1 : s i ≠ t i := fun h' => hik ((h i).1 h')
-    exact (zSgn_mul_add_mul_eq_zero_iff hb _ _).2 (bool_eq_not_of_ne h1)
+    exact (zSgn_mul_add_mul_eq_zero_iff hb _ _).2 (Bool.eq_not_of_ne h1)
 
 theorem agree_of_hsWeight_add (hb : 2 * b₀ = 1) {s t : SignVec} {k : Fin 4} {r : Bool}
     (h : hsWeight b₀ s + hsWeight b₀ t = Pi.single k (zSgn (ZMod N) r)) :
@@ -239,7 +237,7 @@ theorem agree_of_hsWeight_add (hb : 2 * b₀ = 1) {s t : SignVec} {k : Fin 4} {r
     rw [ite_eq_left rfl] at h1
     refine ⟨fun _ => rfl, fun _ => ?_⟩
     by_contra hne
-    have h0 := (zSgn_mul_add_mul_eq_zero_iff hb (s i) (t i)).2 (bool_eq_not_of_ne hne)
+    have h0 := (zSgn_mul_add_mul_eq_zero_iff hb (s i) (t i)).2 (Bool.eq_not_of_ne hne)
     rw [h0] at h1
     exact zSgn_ne_zero r h1.symm
   · rw [ite_eq_right hik] at h1

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SignalizerMinimal
 import CFSG.LocalAnalysis.RankThreeTheoremC.IsolatedCentral
 import CFSG.RankThree.GroupTheory.SteinbergBMRelativeMinimalFrattini
 import CFSG.RankThree.GroupTheory.SteinbergBMSimplePlaneFixedTwoCommutator
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -14,17 +15,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.RankThree.GroupTheory.S
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem le_normalizer_of_conj_mem {A U : Subgroup G}
-    (h : ∀ a ∈ A, ∀ x ∈ U, a * x * a⁻¹ ∈ U) : A ≤ normalizer (U : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h a ha x, fun hx => ?_⟩
-  have h2 := h a⁻¹ (A.inv_mem ha) _ hx
-  have e : a⁻¹ * (a * x * a⁻¹) * a⁻¹⁻¹ = x := by group
-  rwa [e] at h2
 
 theorem frattini_irreducibility_of_minimal {q : ℕ} (hq : q.Prime) {A K M : Subgroup G}
     (hqA : ¬ q ∣ Nat.card A) (hqK : IsPGroup q K) (hAK : A ≤ normalizer (K : Set G))
@@ -39,7 +29,7 @@ theorem frattini_irreducibility_of_minimal {q : ℕ} (hq : q.Prime) {A K M : Sub
   have hnorm : ∀ U : Subgroup K, (∀ a : A, ∀ x ∈ U, a • x ∈ U) →
       A ≤ normalizer ((U.map K.subtype : Subgroup G) : Set G) := by
     intro U hU
-    refine le_normalizer_of_conj_mem fun a ha g hg => ?_
+    refine le_normalizer_of_conj fun a ha g hg => ?_
     obtain ⟨u, hu, rfl⟩ := hg
     exact Subgroup.mem_map.mpr ⟨(⟨a, ha⟩ : A) • u, hU ⟨a, ha⟩ u hu, hsmul ⟨a, ha⟩ u⟩
   have hback : ∀ U : Subgroup G, A ≤ normalizer (U : Set G) →
@@ -149,7 +139,7 @@ theorem eq_one_of_acts_trivially_frattini_quotient {q : ℕ} (hq : q.Prime) {A K
   set C : Subgroup G := (ρ.ker).map A.subtype with hCdef
   have hCA : C ≤ A := map_subtype_le _
   have hAC : A ≤ normalizer (C : Set G) := by
-    refine le_normalizer_of_conj_mem fun g hg x hx => ?_
+    refine le_normalizer_of_conj fun g hg x hx => ?_
     obtain ⟨x', hx', rfl⟩ := hx
     refine ⟨⟨g, hg⟩ * x' * ⟨g, hg⟩⁻¹, ρ.normal_ker.conj_mem x' hx' ⟨g, hg⟩, ?_⟩
     simp
@@ -209,7 +199,7 @@ theorem eq_one_of_acts_trivially_frattini_quotient {q : ℕ} (hq : q.Prime) {A K
     rw [eq_top_iff]
     intro x _
     obtain ⟨d, hd, c, hc, rfl⟩ := hfac x
-    exact Subgroup.mul_mem _ (mem_sup_right (hcomm_eq ▸ hd)) (mem_sup_left hc)
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (hcomm_eq ▸ hd)) (Subgroup.mem_sup_left hc)
   have htriv := CFSG.actsTrivially_of_trivial_quotient_frattini_of_sup_eq_top (A := B) (R := K)
     (p := q) hsup hquot
   refine hzK fun k hk => ?_

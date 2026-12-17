@@ -4,6 +4,9 @@ public import CFSG.Quasithin.MS93.S45Br
 import CFSG.Quasithin.MS93.S4A39
 public import CFSG.Quasithin.MS93.S45Ext
 public import CFSG.Quasithin.MS93.S45T
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -137,7 +140,7 @@ theorem exists_adj_branch (hp : IsGoodPath _ p N) {y : ℕ} (hy : Even y) (h12 :
     obtain ⟨a, ha, rfl⟩ := mem_natImage.mp hg
     obtain ⟨b, hb, rfl⟩ := mem_natImage.mp hg'
     have hcomm := hZab.1
-    rw [isMulCommutative_subgroup_iff] at hcomm
+    rw [wsup_isMulCommutative_iff] at hcomm
     have : a * b = b * a := Subtype.ext (by
       simp only [Subgroup.coe_mul]; exact hcomm _ ha _ hb)
     rw [← map_mul, ← map_mul, this]
@@ -170,7 +173,7 @@ theorem exists_adj_branch (hp : IsGoodPath _ p N) {y : ℕ} (hy : Even y) (h12 :
       (by rw [c.usup_eq_uloc_inf_centralizer hψ hδ hm1]; exact inf_le_left)
       (by rw [c.usup_eq_uloc_inf_centralizer hψ hδ hp1]; exact inf_le_left)
       (c.mem_usup_iff hψ hδ hm1) (c.mem_usup_iff hψ hδ hp1)).mpr heq
-  have h1 := finrank_inf_eq_one hWm2 hWp2 hWne
+  have h1 := finrank_inf_of_ne hWm2 hWp2 hWne
   obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (by
     intro hb; rw [hb, finrank_bot] at h1; omega : Wm ⊓ Wp ≠ ⊥)
   have hwu : ∀ t : F, w ≠ t • u := by
@@ -207,7 +210,7 @@ theorem exists_adj_branch (hp : IsGoodPath _ p N) {y : ℕ} (hy : Even y) (h12 :
   have hmemH : ∀ z, z ∈ H ↔ ((toSL3 ψ g⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ z ∈ Wp := by
     intro z
     rw [hH, Submodule.mem_comap]
-    simp only [LinearEquiv.coe_coe, Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
+    simp only [LinearEquiv.coe_toLinearMap, Matrix.SpecialLinearGroup.toLin'_apply]
   have hgi : toSL3 ψ g⁻¹ = g'⁻¹ := by rw [map_inv, hg]
   have hHγ : ∀ v : ↥(Uloc h.le L (p y)), (v : (puAmalgam h.le).Universal) ∈ Usup _ (p y) γ ↔
       natVec hψ v ∈ H := fun v => by
@@ -259,14 +262,14 @@ theorem whv_le_qv (hp : IsGoodPath _ p N) {y : ℕ} (hy : Even y) (h4 : 4 ≤ y)
   have htp : t • p y = p y := (mem_stab _).mp ht
   have h2 : (puAmalgam c.hyp.le).treeGraph.dist (t • p (y - 2)) (p y) = 2 := by
     conv_lhs => rw [← htp]
-    rw [dist_smul, hd (y - 2) y (by omega) hyN]; omega
+    rw [PU.dist_smul, hd (y - 2) y (by omega) hyN]; omega
   have h3 : (puAmalgam c.hyp.le).treeGraph.dist (p y) (p (y - 3)) = 3 := by
     rw [tdist_comm, hd (y - 3) y (by omega) hyN]; omega
   have h1 := dist_triangle (puAmalgam c.hyp.le) (t • p (y - 2)) (p y) (p (y - 3))
   have hle : Vcirc c.hyp.le L (t • p (y - 2)) ⊔ ZM _ (t • p (y - 2)) ≤ Qv _ (p (y - 3)) := by
     refine sup_le ((c.vcirc_le_vv _).trans (vi_le_qv _ ?_)) ?_
     · rw [c.b8]; omega
-    · refine zm_le_qv_of_dist_lt _ ((isMVtx_smul _ _ _).mpr (hM (y - 2) (by omega)
+    · refine zm_le_qv_of_dist_lt _ ((PU.isMVtx_smul _ _ _).mpr (hM (y - 2) (by omega)
         (by obtain ⟨k, hk⟩ := hy; exact ⟨k - 1, by omega⟩))) ?_
       rw [c.b8]; omega
   rw [vcirc_smul c.hyp, zm_smul, ← Subgroup.map_sup] at hle

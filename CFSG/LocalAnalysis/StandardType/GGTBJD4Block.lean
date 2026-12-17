@@ -49,7 +49,7 @@ theorem ggTBJD4_block_mult {p : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2]
         spinAction (quadPlus 4 F) u v = (μ : F) • v := by
     intro v
     rw [mem_primaryComponent, map_sub, aeval_X, aeval_C, LinearMap.sub_apply,
-      Module.algebraMap_end_apply, sub_eq_zero, LinearEquiv.coe_coe]
+      Module.algebraMap_end_apply, sub_eq_zero, LinearEquiv.coe_toLinearMap]
   have hcard := jcoreOm_finrank_eigen hxa (μ : F) hW
   rw [@finrank_primaryComponent F _ (Fin 4 ⊕ Fin 4 → F) _ _
     (spinAction (quadPlus 4 F) u).toLinearMap (X - C (μ : F)) _ ⟨irreducible_X_sub_C _⟩,

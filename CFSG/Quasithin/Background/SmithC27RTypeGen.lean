@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Background.SmithC27Star
 public import CFSG.Quasithin.Background.SmithC27OTwoZ
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Quasithin.Background.B6Sections
 
 public section
 
@@ -14,66 +19,18 @@ section Center
 
 variable {P Q : Type*} [Group P] [Group Q]
 
-private theorem mem_center_of_commutator_mem_center' [Group.IsPerfect P] {y : P}
-    (h : ∀ g : P, ⁅y, g⁆ ∈ Subgroup.center P) : y ∈ Subgroup.center P := by
-  let φ : P →* ↥(Subgroup.center P) :=
-    { toFun := fun g => ⟨⁅y, g⁆, h g⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun a b => Subtype.ext (by
-        change ⁅y, a * b⁆ = ⁅y, a⁆ * ⁅y, b⁆
-        have hb := Subgroup.mem_center_iff.1 (h b) a
-        have e : ⁅y, a * b⁆ = ⁅y, a⁆ * (a * ⁅y, b⁆ * a⁻¹) := by
-          simp only [commutatorElement_def]
-          group
-        rw [e, hb, mul_inv_cancel_right]) }
-  have hker : commutator P ≤ φ.ker := Group.Abelianization.commutator_le_ker φ
-  rw [Group.IsPerfect.commutator_eq_top] at hker
-  refine Subgroup.mem_center_iff.2 fun g => ?_
-  have h1 : φ g = 1 := hker (Subgroup.mem_top g)
-  have h2 : ⁅y, g⁆ = 1 := congrArg Subtype.val h1
-  rw [commutatorElement_eq_one_iff_mul_comm] at h2
-  exact h2.symm
-
-theorem comap_center_eq_of_perfect [Group.IsPerfect P] (π : P →* Q)
-    (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center P) :
-    (Subgroup.center Q).comap π = Subgroup.center P := by
-  apply le_antisymm
-  · intro y hy
-    refine mem_center_of_commutator_mem_center' fun g => hker ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact (Subgroup.mem_center_iff.1 hy (π g)).symm
-  · intro y hy
-    rw [Subgroup.mem_comap, Subgroup.mem_center_iff]
-    intro q
-    obtain ⟨g, rfl⟩ := hπ q
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hy g]
-
 noncomputable def quotCenterEquivOfSurjective [Group.IsPerfect P] (π : P →* Q)
     (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center P) :
     P ⧸ Subgroup.center P ≃* Q ⧸ Subgroup.center Q :=
   (QuotientGroup.quotientMulEquivOfEq (by
       rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk',
-        comap_center_eq_of_perfect π hπ hker])).trans
+        comap_center_eq_center π hπ hker])).trans
     (QuotientGroup.quotientKerEquivOfSurjective ((QuotientGroup.mk' (Subgroup.center Q)).comp π)
       ((QuotientGroup.mk'_surjective _).comp hπ))
 
-theorem map_center_of_mulEquiv (e : P ≃* Q) :
-    (Subgroup.center P).map e.toMonoidHom = Subgroup.center Q := by
-  ext q
-  obtain ⟨p, rfl⟩ := e.surjective q
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_center_iff,
-    Subgroup.mem_center_iff]
-  constructor
-  · intro hp r
-    obtain ⟨s, rfl⟩ := e.surjective r
-    rw [← map_mul, ← map_mul, hp s]
-  · intro hp s
-    apply e.injective
-    rw [map_mul, map_mul, hp (e s)]
-
 noncomputable def quotCenterCongr (e : P ≃* Q) :
     P ⧸ Subgroup.center P ≃* Q ⧸ Subgroup.center Q :=
-  QuotientGroup.congr _ _ e (map_center_of_mulEquiv e)
+  QuotientGroup.congr _ _ e (center_map_mulEquiv e)
 
 end Center
 
@@ -106,7 +63,7 @@ theorem StarHyp.oTwoZIn_le_centralizer (hs : StarHyp R K V)
     oTwoZIn K ≤ Subgroup.centralizer (V : Set G) := by
   intro x hx
   have hKV := hs.K_le_normalizer_V
-  have hxK : x ∈ K := oTwoZIn_le K hx
+  have hxK : x ∈ K := oTwoZIn_le_self K hx
   set ρ := InternalSec.autOnHom hKV with hρ
   have hc : ρ ⟨x, hxK⟩ ∈ Subgroup.center ↥(autOn K V) := by
     rw [Subgroup.mem_center_iff]
@@ -122,22 +79,6 @@ theorem StarHyp.oTwoZIn_le_centralizer (hs : StarHyp R K V)
   rw [hZ, Subgroup.mem_bot] at hc
   exact (InternalSec.mem_ker_autOnHom hKV ⟨x, hxK⟩).1 hc
 
-omit [Finite G] in
-private theorem card_comap_of_surjective'' {A B : Type*} [Group A] [Group B] [Finite A]
-    {f : A →* B} (hf : Function.Surjective f) (S : Subgroup B) :
-    Nat.card (S.comap f) = Nat.card S * Nat.card f.ker := by
-  have hB : Finite B := Finite.of_surjective f hf
-  have h1 := (S.comap f).card_mul_index
-  have h2 := S.card_mul_index
-  rw [Subgroup.index_comap_of_surjective S hf] at h1
-  have h3 : Nat.card A = Nat.card B * Nat.card f.ker := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv]
-  have hpos : 0 < S.index := Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite)
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  rw [h1, h3, ← h2]
-  ring
-
 theorem card_oTwoZIn (K : Subgroup G) :
     Nat.card ↥(oTwoZIn K) =
       Nat.card ↥(pCoreOf 2 K) * Nat.card ↥(Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K)) := by
@@ -147,10 +88,10 @@ theorem card_oTwoZIn (K : Subgroup G) :
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_comap, QuotientGroup.mk'_apply]
     exact ⟨mk_mem_center_of_mem_oTwoZIn, mem_oTwoZIn_of_mk_mem_center⟩
   have h1 : Nat.card ↥((oTwoZIn K).subgroupOf K) = Nat.card ↥(oTwoZIn K) :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (oTwoZIn_le K)).toEquiv
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (oTwoZIn_le_self K)).toEquiv
   have h2 : Nat.card ↥(pCoreOf 2 K) = Nat.card ↥(CFSG.pCore 2 ↥K) := by
-    rw [C124.pCoreOf_eq_map_pCore, Subgroup.card_map_of_injective K.subtype_injective]
-  rw [← h1, he, card_comap_of_surjective'' (QuotientGroup.mk'_surjective _), QuotientGroup.ker_mk',
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore, Subgroup.card_map_of_injective K.subtype_injective]
+  rw [← h1, he, FeitThompson.natCard_comap_of_surjective (QuotientGroup.mk'_surjective _), QuotientGroup.ker_mk',
     h2, mul_comm]
 
 theorem StarHyp.card_autOn_mul_card_center (hs : StarHyp R K V)
@@ -158,12 +99,12 @@ theorem StarHyp.card_autOn_mul_card_center (hs : StarHyp R K V)
     Nat.card ↥(autOn K V) * Nat.card ↥(Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K)) =
       Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) := by
   have hKC : K ⊓ Subgroup.centralizer (V : Set G) = oTwoZIn K :=
-    le_antisymm hs.inf_centralizer_le (le_inf (oTwoZIn_le K) (hs.oTwoZIn_le_centralizer hZ))
-  have e1 := card_eq_card_autOn_mul hs.K_le_normalizer_V
+    le_antisymm hs.inf_centralizer_le (le_inf (oTwoZIn_le_self K) (hs.oTwoZIn_le_centralizer hZ))
+  have e1 := H13.L32A.S2.card_eq_card_autOn_mul hs.K_le_normalizer_V
   rw [hKC, card_oTwoZIn] at e1
   have e2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥K)
   have h2 : Nat.card ↥(pCoreOf 2 K) = Nat.card ↥(CFSG.pCore 2 ↥K) := by
-    rw [C124.pCoreOf_eq_map_pCore, Subgroup.card_map_of_injective K.subtype_injective]
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore, Subgroup.card_map_of_injective K.subtype_injective]
   have hpos : 0 < Nat.card ↥(CFSG.pCore 2 ↥K) := Nat.card_pos
   rw [h2] at e1
   apply Nat.eq_of_mul_eq_mul_right hpos

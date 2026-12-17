@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7DRS
 import CFSG.ClassicalInvolution.Asc77.AscIHSectMA
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -73,22 +76,6 @@ section Main
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
   {W : Subgroup G}
 
-omit [Finite G] in
-theorem mem_normalizer_sup' {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_conjSub_eq] at hA hB ⊢
-  unfold conjSub at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-omit [Finite G] in
-theorem mem_normalizer_inf' {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_conjSub_eq] at hA hB ⊢
-  unfold conjSub at hA hB ⊢
-  rw [Subgroup.map_inf_eq _ _ (MulAut.conj x).toMonoidHom (MulAut.conj x).injective, hA, hB]
-
 theorem not_rLayer_le_oddCore_sup_normalizer
     (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω) (hW : W ∈ WSet Ω)
     {K : Subgroup G} (hK : K ∈ Ω) {z : G} (hz : IsUniqueInvolution K z)
@@ -126,8 +113,8 @@ theorem not_rLayer_le_oddCore_sup_normalizer
     refine hle.trans (sup_le ?_ ?_)
     · exact (le_sup_right : A ≤ V).trans Subgroup.le_normalizer
     · intro x hx
-      refine mem_normalizer_sup' ?_ (hAN x hx.1)
-      exact mem_normalizer_inf' hx.2 (Subgroup.le_normalizer hx.1)
+      refine mem_normalizer_sup_of_mem ?_ (hAN x hx.1)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hx.2 (Subgroup.le_normalizer hx.1)
   obtain ⟨φ, hφs, hφk⟩ := hΩ.exists_chart hK
   have hcover : ∀ s : SL(2, GaloisField p f), ∃ (i : G) (hi : i ∈ K), i ∈ exactCore e K ∧
       φ ⟨i, hi⟩ = s := by

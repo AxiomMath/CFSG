@@ -20,11 +20,6 @@ section Surjections
 
 variable {A B C : Type*} [Group A] [Group B] [Group C]
 
-theorem ggExists_surjective_of_map_eq (f : A →* B) {S : Subgroup A} {T : Subgroup B}
-    (h : S.map f = T) : ∃ Φ : ↥S →* ↥T, Function.Surjective Φ := by
-  subst h
-  exact ⟨f.subgroupMap S, f.subgroupMap_surjective S⟩
-
 theorem ggExists_surjective_subgroupOf {X : Type*} [Group X] {W D : Subgroup X} (h : D ≤ W) :
     ∃ Φ : ↥D →* ↥(D.subgroupOf W), Function.Surjective Φ :=
   ⟨(Subgroup.subgroupOfEquivOfLe h).symm.toMonoidHom,

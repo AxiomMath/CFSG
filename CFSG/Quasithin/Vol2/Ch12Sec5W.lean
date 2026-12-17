@@ -52,12 +52,6 @@ theorem coordFix_transpose {S : Finset (Fin 10)} {M : Matrix (Fin 10) (Fin 10) (
     have := h k (Finset.mem_compl.2 hk) l (by rw [Finset.mem_compl, not_not]; exact hl)
     exact this
 
-theorem wedgeMat_transpose (g : Matrix (Fin 5) (Fin 5) (ZMod 2)) :
-    JonesParshall.wedgeMat gᵀ = (JonesParshall.wedgeMat g)ᵀ := by
-  ext k l
-  simp only [JonesParshall.wedgeMat, Matrix.of_apply, Matrix.transpose_apply]
-  ring
-
 theorem wedgeMat_mulVec_single_ne (g : SL5) (l : Fin 10) :
     JonesParshall.wedgeMat (g : Matrix (Fin 5) (Fin 5) (ZMod 2)) *ᵥ Pi.single l 1 ≠ 0 := by
   intro h

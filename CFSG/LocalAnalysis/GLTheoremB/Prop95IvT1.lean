@@ -37,7 +37,7 @@ theorem psiL_comp_toTl (h : IvSetting m p M D L) :
 theorem ker_psiL_le_center (h : IvSetting m p M D L) :
     ∀ x ∈ (psiL h).ker, x ∈ Subgroup.center ↥(tl M L) := by
   have hcomm : ⁅tl M L, tl M (GLAPPrimeCoreOf p M)⁆ = ⊥ :=
-    commutator_tl_L_glaPPrimeCore_eq_bot (prime_of_standing h.standing) h.hyp h.hL h.hn h.hnc h.hQ
+    commutator_tl_L_glaPPrimeCore_eq_bot (GLStanding.prime h.standing) h.hyp h.hL h.hn h.hnc h.hQ
   intro x hx
   have hx1 : projQ p M (pCore_two_le_glaPPrimeCore h.standing.beta.1 h.standing.beta.2.1 M)
       (x : Mt M) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.1 hx)
@@ -61,9 +61,9 @@ theorem ker_psiL_le_center (h : IvSetting m p M D L) :
 theorem ker_comp_center_eq (h : IvSetting m p M D L) :
     ((QuotientGroup.mk' (Subgroup.center ↥(barX p M L))).comp (psiL h)).ker =
       Subgroup.center ↥(tl M L) := by
-  have hp : p.Prime := prime_of_standing h.standing
+  have hp : p.Prime := GLStanding.prime h.standing
   have hperf : commutator ↥(tl M L) = ⊤ :=
-    (isComponentOf_tl hp (ne_two_of_standing h.standing) h.hyp h.hL h.hn h.hnc h.hQ).2.2.1
+    (isComponentOf_tl hp (GLStanding.ne_two h.standing) h.hyp h.hL h.hn h.hnc h.hQ).2.2.1
   ext x
   simp only [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
     QuotientGroup.eq_one_iff]

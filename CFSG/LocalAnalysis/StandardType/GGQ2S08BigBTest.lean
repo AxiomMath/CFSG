@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigIrr
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigBKernel
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08BigRestrict
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08DatumRefl
+import CFSG.Shared.LocalAnalysis.StandardType.GGQTwoTransport
 
 public section
 
@@ -16,38 +17,10 @@ open CFSG CFSG.Assembly Matrix TestLin
 
 variable {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
 
-private theorem ggQ2s08tbt_isRefl_linRefl {n : ℕ} {g : Vn n ≃ₗ[ZMod 3] Vn n}
-    (hg : IsRefl g) : GGLinRefl g := by
-  obtain ⟨c, a, hac, hgv⟩ := hg
-  let f : Module.Dual (ZMod 3) (Vn n) :=
-    { toFun := fun v => a ⬝ᵥ v
-      map_add' := fun v w => dotProduct_add a v w
-      map_smul' := fun s v => by
-        rw [dotProduct_smul, smul_eq_mul, RingHom.id_apply, smul_eq_mul] }
-  refine (ggDepA_linRefl_iff (p := 3) (by norm_num) g).mpr ⟨c, f, ?_, ?_⟩
-  · change a ⬝ᵥ c = 2
-    exact hac
-  · intro v
-    change g v = v - (a ⬝ᵥ v) • c
-    exact hgv v
-
-private theorem ggQ2s08tbt_linRefl_conj {V V' : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    [AddCommGroup V'] [Module (ZMod 3) V'] (κ : V ≃ₗ[ZMod 3] V')
-    {T : V ≃ₗ[ZMod 3] V} (h : GGLinRefl T) : GGLinRefl (ggLinConj κ T) := by
-  rw [ggDepA_linRefl_iff (p := 3) (by norm_num : (3 : ℕ) ≠ 2)] at h ⊢
-  obtain ⟨c, f, hcf, hT⟩ := h
-  refine ⟨κ c, f.comp κ.symm.toLinearMap, ?_, fun v => ?_⟩
-  · change f (κ.symm (κ c)) = 2
-    rw [LinearEquiv.symm_apply_apply]
-    exact hcf
-  · rw [ggLinConj_apply, hT (κ.symm v)]
-    change κ (κ.symm v - f (κ.symm v) • c) = v - f (κ.symm v) • κ c
-    simp only [map_sub, map_smul, LinearEquiv.apply_symm_apply]
-
 private theorem ggQ2s08tbt_simple_refl [Finite G] (M : GGQ2LDatum 3 Bs L x) {n : ℕ}
     (κ : M.V ≃ₗ[ZMod 3] Vn n) (i : M.Λ) :
     GGLinRefl (ggQ2CellLin M κ (M.simple i)) :=
-  ggQ2s08tbt_linRefl_conj κ (ggQ2s08d_simple_refl M i).2.1
+  ggQ2s08at_linRefl_conj κ (ggQ2s08d_simple_refl M i).2.1
 
 theorem ggQ2s08_bigB_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDatum 3 Bs L x)
     (hB : M.ShapeB) {lab : LargeEvenLabel} (hlab : GGQ2S08BigLabel lab)
@@ -111,8 +84,8 @@ theorem ggQ2s08_bigB_test (hKG : GGReflClassLargeThree) [Finite G] (M : GGQ2LDat
       rintro a (haW | ha)
       · exact hW_le haW
       · rcases ha with rfl | rfl
-        · exact Subgroup.subset_closure ⟨hrR, ggQ2s08tbt_isRefl_linRefl hrr⟩
-        · exact Subgroup.subset_closure ⟨htR, ggQ2s08tbt_isRefl_linRefl htr⟩
+        · exact Subgroup.subset_closure ⟨hrR, ggQ2s08bf3_isRefl_ggLinRefl hrr⟩
+        · exact Subgroup.subset_closure ⟨htR, ggQ2s08bf3_isRefl_ggLinRefl htr⟩
     · refine (Subgroup.closure_le (K := R)).mpr ?_
       intro a ha
       exact ha.1

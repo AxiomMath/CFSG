@@ -4,6 +4,9 @@ public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 import CFSG.RankThree.PartTwo.Sec16.Kcd166.KleinDim
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeLineSum
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -290,11 +293,6 @@ theorem finrank_ker_sub_one_le_add_finrank_inf_of_mul_cube [FiniteDimensional K 
 private theorem sq_apply {β : Module.End K V} (v : V) : (β ^ 2) v = β (β v) := by
   rw [pow_two, mul_apply_eq_comp]
 
-private theorem cube_apply {β : Module.End K V} (hβ : β ^ 3 = 1) (v : V) :
-    β (β (β v)) = v := by
-  have h := congrArg (fun f : Module.End K V => f v) hβ
-  simpa [pow_succ, pow_two, mul_apply_eq_comp] using h
-
 private theorem norm_apply {β : Module.End K V} (v : V) :
     (β ^ 2 + β + 1 : Module.End K V) v = β (β v) + β v + v := by
   rw [LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, sq_apply]
@@ -490,45 +488,40 @@ theorem finrank_ker_sub_one_conj {Γ : Type*} [Group Γ] {W : Type*} [AddCommGro
     exact LinearEquiv.finrank_map_eq e (LinearMap.ker (ρ a - 1))
   rw [← hmap, hfin]
 
-private theorem mem_alternating_two_swaps {a b c d : Fin 6} (hab : a ≠ b) (hcd : c ≠ d) :
-    Equiv.swap a b * Equiv.swap c d ∈ alternatingGroup (Fin 6) :=
-  Equiv.Perm.mul_mem_alternatingGroup_of_isSwap
-    (Equiv.Perm.swap_isSwap_iff.mpr hab) (Equiv.Perm.swap_isSwap_iff.mpr hcd)
-
 private theorem mem_alternating_four_swaps {a b c d e f g h : Fin 6} (hab : a ≠ b) (hcd : c ≠ d)
     (hef : e ≠ f) (hgh : g ≠ h) :
     Equiv.swap a b * Equiv.swap c d * Equiv.swap e f * Equiv.swap g h ∈
       alternatingGroup (Fin 6) := by
-  have h1 := mem_alternating_two_swaps (a := a) (b := b) (c := c) (d := d) hab hcd
-  have h2 := mem_alternating_two_swaps (a := e) (b := f) (c := g) (d := h) hef hgh
+  have h1 := Quasithin.H13.U3.swap_mul_swap_mem (a := a) (b := b) (c := c) (d := d) hab hcd
+  have h2 := Quasithin.H13.U3.swap_mul_swap_mem (a := e) (b := f) (c := g) (d := h) hef hgh
   have h := (alternatingGroup (Fin 6)).mul_mem h1 h2
   simpa [mul_assoc] using h
 
 private def t1 : alternatingGroup (Fin 6) :=
-  ⟨Equiv.swap 0 1 * Equiv.swap 2 3, mem_alternating_two_swaps (by decide) (by decide)⟩
+  ⟨Equiv.swap 0 1 * Equiv.swap 2 3, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide)⟩
 
 private def t3 : alternatingGroup (Fin 6) :=
-  ⟨Equiv.swap 0 3 * Equiv.swap 1 2, mem_alternating_two_swaps (by decide) (by decide)⟩
+  ⟨Equiv.swap 0 3 * Equiv.swap 1 2, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide)⟩
 
 private def u1 : alternatingGroup (Fin 6) :=
-  ⟨Equiv.swap 2 3 * Equiv.swap 4 5, mem_alternating_two_swaps (by decide) (by decide)⟩
+  ⟨Equiv.swap 2 3 * Equiv.swap 4 5, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide)⟩
 
 private def x3 : alternatingGroup (Fin 6) :=
-  ⟨Equiv.swap 0 1 * Equiv.swap 1 2, mem_alternating_two_swaps (by decide) (by decide)⟩
+  ⟨Equiv.swap 0 1 * Equiv.swap 1 2, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide)⟩
 
 private def y1 : alternatingGroup (Fin 6) :=
   ⟨(Equiv.swap 0 2 * Equiv.swap 2 4) * (Equiv.swap 1 3 * Equiv.swap 3 5), by
-    have h1 := mem_alternating_two_swaps (a := (0 : Fin 6)) (b := 2) (c := 2) (d := 4)
+    have h1 := Quasithin.H13.U3.swap_mul_swap_mem (a := (0 : Fin 6)) (b := 2) (c := 2) (d := 4)
       (by decide) (by decide)
-    have h2 := mem_alternating_two_swaps (a := (1 : Fin 6)) (b := 3) (c := 3) (d := 5)
+    have h2 := Quasithin.H13.U3.swap_mul_swap_mem (a := (1 : Fin 6)) (b := 3) (c := 3) (d := 5)
       (by decide) (by decide)
     exact (alternatingGroup (Fin 6)).mul_mem h1 h2⟩
 
 private def b9 : alternatingGroup (Fin 6) :=
-  ⟨Equiv.swap 3 4 * Equiv.swap 4 5, mem_alternating_two_swaps (by decide) (by decide)⟩
+  ⟨Equiv.swap 3 4 * Equiv.swap 4 5, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide)⟩
 
 private def s9 : alternatingGroup (Fin 6) :=
-  ⟨Equiv.swap 0 1 * Equiv.swap 3 4, mem_alternating_two_swaps (by decide) (by decide)⟩
+  ⟨Equiv.swap 0 1 * Equiv.swap 3 4, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide)⟩
 
 private def g1 : alternatingGroup (Fin 6) :=
   ⟨Equiv.swap 0 3 * Equiv.swap 3 1 * Equiv.swap 1 4 * Equiv.swap 2 5,
@@ -539,7 +532,7 @@ private def g2 : alternatingGroup (Fin 6) :=
     mem_alternating_four_swaps (by decide) (by decide) (by decide) (by decide)⟩
 
 private def g3 : alternatingGroup (Fin 6) :=
-  ⟨Equiv.swap 1 4 * Equiv.swap 4 3, mem_alternating_two_swaps (by decide) (by decide)⟩
+  ⟨Equiv.swap 1 4 * Equiv.swap 4 3, Quasithin.H13.U3.swap_mul_swap_mem (by decide) (by decide)⟩
 
 private theorem t1_sq : t1 * t1 = 1 := by decide
 
@@ -638,11 +631,11 @@ private theorem exists_conj_eq_t1 {u : alternatingGroup (Fin 6)} (hu2 : u * u = 
     simpa [t1] using h
   have hconj : IsConj (u : Equiv.Perm (Fin 6)) (t1 : Equiv.Perm (Fin 6)) := by
     rw [Equiv.Perm.isConj_iff_cycleType_eq, hcyc, hcyc1]
-  have hsupp : (u : Equiv.Perm (Fin 6)).support.card + 2 ≤ Fintype.card (Fin 6) := by
+  have hsupp : (u : Equiv.Perm (Fin 6)).supportFinset.card + 2 ≤ Fintype.card (Fin 6) := by
     have hsum : (u : Equiv.Perm (Fin 6)).cycleType.sum = 4 := by
       rw [hcyc]
       simp
-    have hcard : (u : Equiv.Perm (Fin 6)).support.card = 4 := by
+    have hcard : (u : Equiv.Perm (Fin 6)).supportFinset.card = 4 := by
       rw [← Equiv.Perm.sum_cycleType]
       exact hsum
     rw [hcard]

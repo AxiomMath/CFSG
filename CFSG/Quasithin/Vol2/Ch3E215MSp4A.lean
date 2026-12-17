@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42Sp4Ident
 public import CFSG.Quasithin.Background.SmithB42L2Sl2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -84,7 +86,7 @@ theorem exists_apply_eq_of_irr [Finite F] {f : ℕ} (hF : Nat.card F = 2 ^ f) (h
     rw [hWQ]
     exact Finite.one_lt_card)
   have : Fact (repOf π).IsIrreducible :=
-    ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff (repOf π)).mpr ⟨inferInstance, hirrW⟩⟩
+    ⟨(QuasithinUnique.Setup.SL2Modules.isIrreducible_iff (repOf π)).mpr ⟨inferInstance, hirrW⟩⟩
   have hntπ : ∃ γ, repOf π γ ≠ 1 := by
     by_contra hall
     push Not at hall

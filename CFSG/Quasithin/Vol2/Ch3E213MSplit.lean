@@ -15,7 +15,7 @@ theorem e213Member_of_packages (h22 : E2.E22StatementNoN) (h1 : PkgL2Paired) (h2
     (h8 : PkgOddL3) : Ch3n.E213Member := by
   intro G _ _ H T M V hyp hchar hns
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨v, hv⟩ := IsPGroup.iff_card.mp (B6.isPGroup_of_isElemAbelian hyp.elem)
+  obtain ⟨v, hv⟩ := IsPGroup.iff_card.mp (G92.isPGroup_two_of_elem hyp.elem)
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1
     (hv ▸ Subgroup.relIndex_dvd_card (V ⊓ pCoreOf 2 H) V)
   have hj0 : j ≠ 0 := by

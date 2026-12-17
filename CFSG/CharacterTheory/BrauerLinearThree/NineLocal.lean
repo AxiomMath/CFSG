@@ -4,6 +4,9 @@ public import CFSG.CharacterTheory.BrauerLinearThree.LayerOrder
 public import CFSG.CharacterTheory.BrauerLinearThree.RootAnalysisCore
 public import CFSG.CharacterTheory.Semidihedral.Principal.TwoLinearLocalBlocks
 public import CFSG.Dihedral.PerfectDihedralFourgroupAction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -38,7 +41,7 @@ theorem mem_fourV {x : G} : x ∈ fourV φ ↔ x = 1 ∨ x = J ∨ x = invJ₁ �
   constructor
   · intro hx
     have h := CFSG.Semidihedral.Principal.TwoLinearLocal.mem_closure_pair (J_commute_invJ₁ φ)
-      (J_mul_self hJ) (invJ₁_mul_self φ) hx
+      (mul_self_of_orderOf_eq_two hJ) (invJ₁_mul_self φ) hx
     rwa [← invJ₂_eq φ hZ hZodd h2 hJ] at h
   · rintro (rfl | rfl | rfl | rfl)
     · exact (fourV φ).one_mem
@@ -51,7 +54,7 @@ include hZ hZodd h2 hJ in
 theorem mul_self_of_mem_fourV {x : G} (hx : x ∈ fourV φ) : x * x = 1 := by
   rcases (mem_fourV φ hZ hZodd h2 hJ).mp hx with rfl | rfl | rfl | rfl
   · exact one_mul 1
-  · exact J_mul_self hJ
+  · exact mul_self_of_orderOf_eq_two hJ
   · exact invJ₁_mul_self φ
   · exact invJ₂_mul_self φ hZ hZodd h2 hJ
 
@@ -131,7 +134,7 @@ include h2 in
 theorem pow_half_eq_one_of_mem_oddTorus {x : G} (hx : x ∈ oddTorus φ) :
     x ^ ((Nat.card F - 1) / 2) = 1 := by
   obtain ⟨a, b, rfl⟩ := (mem_oddTorus φ).mp hx
-  have hodd := odd_card_F h2
+  have hodd := odd_card_of_two_ne_zero h2
   have hq : 2 * ((Nat.card F - 1) / 2) = Nat.card F - 1 := by
     obtain ⟨k, hk⟩ := hodd
     omega
@@ -179,7 +182,7 @@ include h2 in
 theorem exists_sign_mul_sq (hq : Nat.card F % 4 = 3) (a : Fˣ) :
     ∃ ε c : Fˣ, (ε = 1 ∨ ε = -1) ∧ a = ε * c ^ 2 := by
   set m := (Nat.card F - 1) / 2 with hm
-  have hodd := odd_card_F h2
+  have hodd := odd_card_of_two_ne_zero h2
   have hq2 : 2 * m = Nat.card F - 1 := by
     obtain ⟨k, hk⟩ := hodd
     omega
@@ -223,17 +226,6 @@ theorem exists_mul_of_mem_centralizer_fourV (hq : Nat.card F % 4 = 3) {x : G}
   · right; left
     rw [← neg_one_eq_diagGL]
     exact linearCentralizerHom_neg_one φ hZ hZodd h2 hJ
-
-omit [Finite F] in
-theorem centralizer_zpowers_eq (g : G) :
-    Subgroup.centralizer (Subgroup.zpowers g : Set G) = Subgroup.centralizer ({g} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-omit [Finite F] in
-theorem mem_centralizer_zpowers_iff {g x : G} :
-    x ∈ Subgroup.centralizer (Subgroup.zpowers g : Set G) ↔ g * x = x * g := by
-  rw [centralizer_zpowers_eq, Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
 
 omit [Finite F] in
 include hZ hZodd h2 hJ in

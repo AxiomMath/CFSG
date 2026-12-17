@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BFiveTwoB
 public import CFSG.Monster.B.Final.SeedUnit
 public import Certificates.Certificate13612
 public import Certificates.Certificate13613
+import Certificates.Kernel.BabyMonster.Five.Facts
 
 public section
 
@@ -39,7 +40,7 @@ theorem bFiveAK_parts : tFive * yAFive = yAFive * tFive ∧
   have hR := bMat_runG_of_regsOK hA hB hregs
   have vx : bMat xFive = CFSG.KC.BM.stripMat CFSG.KC.BM.Five.f85 := hR 0 (by norm_num)
   have vh : bMat hFive = CFSG.KC.BM.stripMat CFSG.KC.BM.Five.f86 := hR 1 (by norm_num)
-  obtain ⟨hx5, -, hh8, -, -, -, -, hq, -⟩ := five_facts
+  obtain ⟨hx5, -, hh8, -, -, -, -, hq, -⟩ := CertificateChecks.KernelBM.Five.fact3159
   have e7 : hFive⁻¹ = hFive ^ 7 := by
     rw [inv_eq_iff_mul_eq_one, ← pow_succ']
     exact hh8

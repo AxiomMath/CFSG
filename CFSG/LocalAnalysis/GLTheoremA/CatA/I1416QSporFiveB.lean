@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporFive
 public import CFSG.GH74.KGroups.A6
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -31,7 +35,7 @@ theorem qrow_Fi22_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.Fi22.card_Fi22
   have hpr : ¬ (Nat.card ↥fi22P).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥fi22P, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥fi22P _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥fi22P _ hfin hs hpr
   have b : ↥fi22P ≃* (TauCeti.CFSGIndex.sporadic .Fi22).Group := e.symm.trans (hbr .Fi22).some
   have hlines := lines_of_eq hlinesSet
   have hlineQ : ∀ i, Subgroup.zpowers (fi22FiveLine i) ≤ fi22FiveQ ∧
@@ -59,7 +63,7 @@ theorem qrow_Fi22_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
     exact qcompOK_of_normal_record Nat.prime_five le_rfl (hmem i) hCP hDC hDn hDs hDnab hDP
       hcentP (orderOf_fi22FiveLine i) (gLAPPrimeCoreOf_fi22FiveLine_eq_bot i)
       (by rw [hDcard]; norm_num) (qtypeOK_A5 (Or.inr rfl)
-        (@CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
+        (@QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
           hDfin hDs hDcard).some)
   exact @qrow_of_model .Fi22 5 ↥fi22P _ hfin hs hOut b hnc
     (@qcompOK_of_lines 3510 5 Nat.prime_five fi22P fi22FiveQ hQP
@@ -86,7 +90,7 @@ theorem qtypeOK_five_of_card_360
     | alternating n hn5 =>
       have hcn : Nat.card T = n.factorial / 2 :=
         (Nat.card_congr e.toEquiv).trans
-          (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt n (by omega))
+          (Quasithin.Vol2.Ch10.SecA.card_alt n (by omega))
       have hn6 : n = 6 := by
         rw [hc] at hcn
         rcases Nat.lt_or_ge n 7 with h | h
@@ -126,7 +130,7 @@ theorem qrow_Suz_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges)
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.Suz.card_Suz
   have hpr : ¬ (Nat.card ↥suzM).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥suzM, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥suzM _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥suzM _ hfin hs hpr
   have b : ↥suzM ≃* (TauCeti.CFSGIndex.sporadic .Suz).Group := e.symm.trans (hbr .Suz).some
   have hlines := lines_of_eq hlinesSet
   have hlineQ : ∀ i, Subgroup.zpowers (suzFiveLine i) ≤ suzFiveQ ∧

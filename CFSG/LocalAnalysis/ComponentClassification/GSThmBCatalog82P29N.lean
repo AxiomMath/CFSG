@@ -38,11 +38,11 @@ theorem mem_centralizer_altOn {g : Perm (Fin 10)} :
   · intro h
     exact fix_of_commute_altOn fun n hn => (h n hn).symm
   · intro h n hn
-    have hsub : g.support ⊆ n.supportᶜ := by
+    have hsub : g.supportFinset ⊆ n.supportFinsetᶜ := by
       intro x hx
       rw [Finset.mem_compl]
       intro hxn
-      exact (Equiv.Perm.mem_support.mp hx) (h x ((mem_altOn.mp hn).2 hxn))
+      exact (Equiv.Perm.mem_supportFinset_iff.mp hx) (h x ((mem_altOn.mp hn).2 hxn))
     exact (commute_of_support_subset_compl hsub).symm
 
 variable {R : Subgroup (Perm (Fin 10))}
@@ -153,7 +153,7 @@ theorem D_sup (hR : alternatingGroup (Fin 10) ≤ R) :
       congr 1
       exact Prod.ext (Prod.ext (by simp) (by simp)) rfl
     rw [h]
-    exact mul_mem (mem_sup_right (mem_D'.mpr ⟨x, rfl⟩)) (mem_sup_left (mem_D.mpr ⟨y, rfl⟩))
+    exact mul_mem (Subgroup.mem_sup_right (mem_D'.mpr ⟨x, rfl⟩)) (Subgroup.mem_sup_left (mem_D.mpr ⟨y, rfl⟩))
 
 theorem injective_embL : Function.Injective (phi.comp embL) := by
   rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -208,7 +208,7 @@ theorem outer {d : Perm (Fin 10)} (hd : d ∈ D')
       exact h1.symm
     · have hjy : j y = y := by
         by_contra hjy
-        exact hy ((mem_altOn.mp hj).2 (Perm.mem_support.mpr hjy))
+        exact hy ((mem_altOn.mp hj).2 (Perm.mem_supportFinset_iff.mpr hjy))
       have h8 : y ≠ 8 := fun h => hy (by rw [h]; decide)
       have h9 : y ≠ 9 := fun h => hy (by rw [h]; decide)
       rw [hjy, swap_apply_of_ne_of_ne h8 h9]

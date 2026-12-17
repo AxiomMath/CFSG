@@ -16,14 +16,6 @@ section Class
 
 variable {τ : Tag} {χ : Multiplicative (Fin τ.rank → ℤ) →* ℤˣ}
 
-theorem exc3_iform_neg_left (x y : Fin τ.rank → ℤ) : iform (-x) y = -iform x y := by
-  rw [← neg_one_smul ℤ x, iform_smul_left]
-  ring
-
-theorem exc3_iform_neg_right (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y := by
-  rw [← neg_one_smul ℤ y, iform_smul_right]
-  ring
-
 theorem exc3_class_of_isolated {β₀ : Fin τ.rank → ℤ} (hβ₀ : β₀ ∈ kernelRoots χ)
     (hiso : ∀ γ ∈ kernelRoots χ, iform β₀ γ ≠ 0 → γ = β₀ ∨ γ = -β₀) :
     ∀ γ ∈ componentRoots χ ⟦⟨β₀, hβ₀⟩⟧, γ = β₀ ∨ γ = -β₀ := by
@@ -32,13 +24,13 @@ theorem exc3_class_of_isolated {β₀ : Fin τ.rank → ℤ} (hβ₀ : β₀ ∈
     intro a b hb h
     rcases hb with rfl | rfl
     · rwa [iform_comm]
-    · rw [exc3_iform_neg_right, neg_ne_zero, iform_comm] at h
+    · rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, neg_ne_zero, iform_comm] at h
       exact h
   have hQ' : ∀ a b : Fin τ.rank → ℤ, (a = β₀ ∨ a = -β₀) → iform a b ≠ 0 → iform β₀ b ≠ 0 := by
     intro a b ha h
     rcases ha with rfl | rfl
     · exact h
-    · rwa [exc3_iform_neg_left, neg_ne_zero] at h
+    · rwa [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, neg_ne_zero] at h
   have hstep : ∀ a b : kernelRoots χ, iform (a : Fin τ.rank → ℤ) b ≠ 0 →
       (((a : Fin τ.rank → ℤ) = β₀ ∨ (a : Fin τ.rank → ℤ) = -β₀) ↔
         ((b : Fin τ.rank → ℤ) = β₀ ∨ (b : Fin τ.rank → ℤ) = -β₀)) := by
@@ -173,7 +165,7 @@ theorem exc3_two_orbit_data (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .
     constructor
     · rintro ⟨m, α, hα, β, hβ, hθ⟩
       have hβ' := hθpm m α (hcls₀ α hα) β hθ
-      exact exc3_class_eq_of_mem hβ (hmem₀ β hβ')
+      exact LieType.Chevalley.eq_of_mem_componentRoots hβ (hmem₀ β hβ')
     · rintro rfl
       exact D.self_mem_classOrbit _
   set J₀ : Set.range D.classOrbit := ⟨D.classOrbit i₀, i₀, rfl⟩ with hJ₀
@@ -202,7 +194,7 @@ theorem exc3_two_orbit_data (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .
     obtain ⟨⟨γ, hγ⟩, rfl⟩ := Quotient.exists_rep i
     by_cases h : γ = β₀ ∨ γ = -β₀
     · left
-      have hi : (⟦⟨γ, hγ⟩⟧ : KernelComponent D.χ) = i₀ := exc3_class_eq_of_mem ⟨hγ, rfl⟩ (hmem₀ γ h)
+      have hi : (⟦⟨γ, hγ⟩⟧ : KernelComponent D.χ) = i₀ := LieType.Chevalley.eq_of_mem_componentRoots ⟨hγ, rfl⟩ (hmem₀ γ h)
       exact Subtype.ext (by rw [hi])
     · right
       have h' := not_or.1 h

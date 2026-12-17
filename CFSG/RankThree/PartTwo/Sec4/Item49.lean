@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.StatementsComponents
 public import CFSG.RankThree.PartTwo.KFacts.K71Lift
 public import CFSG.RankThree.CentralLift.DefiningTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,7 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec4
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.KFacts
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-open CFSG.RankThree.CentralLift (mem_normalizer_of_conj_mem)
 open scoped commutatorElement
 
 @[expose] def oThreePrime (H : Type*) [Group H] : Subgroup H :=
@@ -37,7 +37,7 @@ theorem commutator_mem_normalizer {L : Subgroup G} (hL : L ∈ thetaComponents 3
   have hxL := hx L hL
   have hxK' : x⁻¹ ∈ Subgroup.normalizer
       ((L.map (MulAut.conj u⁻¹).toMonoidHom : Subgroup G) : Set G) := Subgroup.inv_mem _ hxK
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro l hl
   have hm : u⁻¹ * l * u ∈ L.map (MulAut.conj u⁻¹).toMonoidHom :=
     ⟨l, hl, by simp⟩

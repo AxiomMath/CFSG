@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.A38c16Defs
 public import CFSG.Quasithin.EmptyFaithful.A38c16Nat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -45,7 +49,7 @@ theorem mem_preOf {N : Subgroup W} {u : G} :
 theorem secOf_preOf (hsurj : Function.Surjective φ) (N : Subgroup W) :
     secOf Uc φ (preOf Uc φ N) = N := by
   unfold secOf preOf
-  rw [CFSG.Quasithin.map_subtype_subgroupOf', Subgroup.map_comap_eq_self_of_surjective hsurj]
+  rw [map_subtype_subgroupOf_eq, Subgroup.map_comap_eq_self_of_surjective hsurj]
 
 theorem secOf_le_iff {A : Subgroup G} (hA : A ≤ Uc) {N : Subgroup W} :
     secOf Uc φ A ≤ N ↔ A ≤ preOf Uc φ N := by
@@ -123,7 +127,7 @@ theorem isSimple8_secOf [Finite G] (hd : SecData Hc Uc Zc φ ρ) {K J : Subgroup
       obtain ⟨hu', hφ⟩ := mem_preOf.1 hu
       exact (mem_secOf_iff hd hZJ).1 (hNJ hφ)
     have hKN : K ≤ Subgroup.normalizer (preOf Uc φ N : Set G) := by
-      refine le_normalizer_of_forall_conj fun k hk u hu => ?_
+      refine CFSG.le_normalizer_of_conj fun k hk u hu => ?_
       obtain ⟨hu', hφ⟩ := mem_preOf.1 hu
       have hk' : k ∈ Hc := hKH hk
       refine mem_preOf.2 ⟨hd.norm k hk' u hu', ?_⟩

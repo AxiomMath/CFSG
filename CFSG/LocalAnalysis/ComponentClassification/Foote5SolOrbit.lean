@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolPiece
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Lemma212Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -99,7 +103,7 @@ theorem two_layer_orbit_of_sq_central {t : H} (ht2 : IsPGroup 2 (zpowers t))
   have hconj2 : ∀ k : ℕ, conjugate Mb (tb ^ (2 * k)) = Mb := by
     intro k
     ext x
-    rw [mem_conjugate_iff, pow_mul]
+    rw [SolAltLit.mem_conjugate_iff_conj, pow_mul]
     have h1 : (tb ^ 2) ^ k * x * ((tb ^ 2) ^ k)⁻¹ = x := by
       have hc : Commute ((tb ^ 2) ^ k) x := by
         refine Commute.pow_left ?_ k
@@ -111,7 +115,7 @@ theorem two_layer_orbit_of_sq_central {t : H} (ht2 : IsPGroup 2 (zpowers t))
     obtain ⟨k, hk | hk⟩ := Nat.even_or_odd' (i : ℕ)
     · rw [hk, hconj2 k]
       exact le_sup_left
-    · rw [hk, pow_succ, ← conjugate_conjugate, hconj2 k]
+    · rw [hk, pow_succ, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hconj2 k]
       exact le_sup_right
   obtain ⟨M, hM, hMb'⟩ : ∃ M : Subgroup H, IsPComponent 2 M ∧
       M.map (QuotientGroup.mk' (pPrimeCore 2 H)) = Mb :=
@@ -119,10 +123,10 @@ theorem two_layer_orbit_of_sq_central {t : H} (ht2 : IsPGroup 2 (zpowers t))
   have hMt := isPComponent_conjugate hM t
   have hKmap : (M ⊔ conjugate M t).map (QuotientGroup.mk' (pPrimeCore 2 H)) =
       Mb ⊔ conjugate Mb (QuotientGroup.mk' (pPrimeCore 2 H) t) := by
-    rw [Subgroup.map_sup, map_conjugate, hMb']
+    rw [Subgroup.map_sup, Quasithin.H13.NQRigid.map_conjugate_hom, hMb']
   have hRK : pPrimeCore 2 H ≤ normalizer ((M ⊔ conjugate M t : Subgroup H) : Set H) := by
     intro n hn
-    have h := mem_normalizer_sSup (S := {M, conjugate M t}) (g := n) (by
+    have h := mem_normalizer_sSup_of_forall (S := {M, conjugate M t}) (n := n) (by
       intro N hN
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hN
       rcases hN with hN | hN <;> rw [hN]
@@ -147,27 +151,6 @@ open CFSG Subgroup CFSG.ComponentClassification.FooteLit
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem map_subtype_conjugate {H : Subgroup G} (M : Subgroup ↥H) (s : ↥H) :
-    (conjugate M s).map H.subtype = conjugate (M.map H.subtype) (s : G) := by
-  ext x
-  rw [UnbalancedLayer.mem_conjugate_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [SetLike.mem_coe, UnbalancedLayer.mem_conjugate_iff] at hy
-    exact ⟨_, hy, by simp⟩
-  · rintro ⟨y, hy, hyx⟩
-    have hyx' : (y : G) = s * x * s⁻¹ := hyx
-    have hxH : x ∈ H := by
-      have h1 : x = (s : G)⁻¹ * y * s := by rw [hyx']; simp [mul_assoc]
-      rw [h1]
-      exact mul_mem (mul_mem (inv_mem s.2) y.2) s.2
-    refine ⟨⟨x, hxH⟩, ?_, rfl⟩
-    rw [SetLike.mem_coe, UnbalancedLayer.mem_conjugate_iff]
-    have : s * ⟨x, hxH⟩ * s⁻¹ = y := Subtype.ext (by simp [hyx'])
-    rw [this]
-    exact hy
-
 theorem exists_orbit_of_sq {X Y : Subgroup G} {s : G} (hsX : s ∈ normalizer (X : Set G))
     (hs2 : IsPGroup 2 (zpowers s)) (hs2c : ∀ x ∈ X, s ^ 2 * x = x * s ^ 2)
     (hY : IsTwoComponentIn Y (X ⊓ centralizer ({s} : Set G))) (hYL : Y ≤ twoLayerIn X) :
@@ -175,7 +158,7 @@ theorem exists_orbit_of_sq {X Y : Subgroup G} {s : G} (hsX : s ∈ normalizer (X
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set H₀ := X ⊔ zpowers s with hH₀
   have hXH₀ : X ≤ H₀ := le_sup_left
-  have hsH₀ : s ∈ H₀ := mem_sup_right (mem_zpowers s)
+  have hsH₀ : s ∈ H₀ := Subgroup.mem_sup_right (mem_zpowers s)
   have hH₀N : H₀ ≤ normalizer (X : Set G) := sup_le le_normalizer (zpowers_le.mpr hsX)
   have hXn : (X.subgroupOf H₀).Normal := (normal_subgroupOf_iff_le_normalizer hXH₀).mpr hH₀N
   set s₀ : ↥H₀ := ⟨s, hsH₀⟩ with hs₀
@@ -206,7 +189,7 @@ theorem exists_orbit_of_sq {X Y : Subgroup G} {s : G} (hsX : s ∈ normalizer (X
     refine Normal.isSubnormal ((normal_subgroupOf_iff_le_normalizer hNH).mpr ?_)
     intro h hh
     obtain ⟨hhs, hhH⟩ := mem_inf.mp hh
-    exact Sol76.mem_normalizer_inf (hH₀N hhH) (le_normalizer hhs)
+    exact mem_normalizer_inf_of_mem (hH₀N hhH) (le_normalizer hhs)
   have hT' : IsPComponent 2 (T.subgroupOf (centralizer ({s₀} : Set ↥H₀))) := by
     rw [UGSChain.centralizer_mk_eq_subgroupOf hsH₀,
       UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' inf_le_right 2 Nat.prime_two]
@@ -228,30 +211,8 @@ theorem exists_orbit_of_sq {X Y : Subgroup G} {s : G} (hsX : s ∈ normalizer (X
   refine ⟨M, ⟨hMX, CatalogueBPrimeJoin.pComponent_subgroupOf_of_le hMX hXH₀
     (by rw [hMsub]; exact hM')⟩, ?_⟩
   have h1 := map_mono (f := H₀.subtype) hTM'
-  rw [Subgroup.map_sup, map_subtype_conjugate, ← hM, hT, map_subgroupOf_eq_of_le hYH₀] at h1
+  rw [Subgroup.map_sup, CGT.PushingUpLit.CGT6.Nine7.map_subtype_conjugate, ← hM, hT, map_subgroupOf_eq_of_le hYH₀] at h1
   exact h1
-
-omit [Finite G] in
-theorem centralizer_sup_eq (A B : Subgroup G) :
-    centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      centralizer (A : Set G) ⊓ centralizer (B : Set G) := by
-  ext x
-  constructor
-  · intro hx
-    have hA : (A : Set G) ⊆ ((A ⊔ B : Subgroup G) : Set G) := fun a ha => mem_sup_left ha
-    have hB : (B : Set G) ⊆ ((A ⊔ B : Subgroup G) : Set G) := fun b hb => mem_sup_right hb
-    exact mem_inf.mpr ⟨centralizer_le hA hx, centralizer_le hB hx⟩
-  · intro hx
-    obtain ⟨hxA, hxB⟩ := mem_inf.mp hx
-    have hle : A ⊔ B ≤ centralizer ({x} : Set G) := by
-      refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-      · rw [mem_centralizer_singleton_iff]
-        exact ((mem_centralizer_iff.mp hxA) a ha)
-      · rw [mem_centralizer_singleton_iff]
-        exact ((mem_centralizer_iff.mp hxB) b hb)
-    rw [mem_centralizer_iff]
-    intro y hy
-    exact mem_centralizer_singleton_iff.mp (hle hy)
 
 theorem orbit_of_isPGroup {H R : Subgroup G} (hRH : R ≤ H) (hR2 : IsPGroup 2 R) :
     ∀ Y : Subgroup G, IsTwoComponentIn Y (H ⊓ centralizer (R : Set G)) → Y ≤ twoLayerIn H →
@@ -270,7 +231,7 @@ theorem orbit_of_isPGroup {H R : Subgroup G} (hRH : R ≤ H) (hR2 : IsPGroup 2 R
       rw [hy, one_mul, mul_one]
     rw [h1, inf_top_eq] at hY
     refine ⟨Y, hY, fun M hM hmv => ⟨1, one_mem _, ?_⟩⟩
-    rw [UnbalancedLayer.conjugate_one]
+    rw [LiteratureLocal.conjugate_one']
     by_contra hne
     exact hmv (le_coreActionKernel_of_ne hM hY hne)
   have hstep : ∀ (A : Subgroup G) (s : G), A ≤ R → s ∈ R → s ∈ normalizer (A : Set G) →
@@ -278,12 +239,12 @@ theorem orbit_of_isPGroup {H R : Subgroup G} (hRH : R ≤ H) (hR2 : IsPGroup 2 R
     intro A s hAR hsR hsN hs2 hC Y hY hYL
     set X := H ⊓ centralizer (A : Set G) with hX
     have hYX : IsTwoComponentIn Y (X ⊓ centralizer ({s} : Set G)) := by
-      rw [centralizer_sup_eq, centralizer_zpowers', ← inf_assoc] at hY
+      rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, centralizer_zpowers', ← inf_assoc] at hY
       exact hY
     have hsH : s ∈ H := hRH hsR
     have hsXN : s ∈ normalizer (X : Set G) :=
-      Sol76.mem_normalizer_inf (le_normalizer hsH)
-        (Sol76.le_normalizer_centralizer (zpowers_le.mpr hsN) (mem_zpowers s))
+      mem_normalizer_inf_of_mem (le_normalizer hsH)
+        (le_normalizer_centralizer_of_le (zpowers_le.mpr hsN) (mem_zpowers s))
     have hs2c : ∀ x ∈ X, s ^ 2 * x = x * s ^ 2 := fun x hx =>
       ((mem_centralizer_iff.mp (mem_inf.mp hx).2) _ hs2)
     have hs2' : IsPGroup 2 (zpowers s) := hR2.to_le (zpowers_le.mpr hsR)
@@ -304,8 +265,8 @@ theorem orbit_of_isPGroup {H R : Subgroup G} (hRH : R ≤ H) (hR2 : IsPGroup 2 R
         hmv (hYM₁.trans (sup_le h1 h2))
       set M' := conjugate M s⁻¹ with hM'def
       have hM'M : conjugate M' s = M := by
-        rw [hM'def, UnbalancedLayer.conjugate_conjugate, inv_mul_cancel,
-          UnbalancedLayer.conjugate_one]
+        rw [hM'def, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel,
+          LiteratureLocal.conjugate_one']
       have hM' : IsTwoComponentIn M' H := by
         have h3 := Sol76.isTwoComponentIn_map (MulAut.conj s) hM
         have h4 : H.map (MulAut.conj s).toMonoidHom = H :=
@@ -324,10 +285,10 @@ theorem orbit_of_isPGroup {H R : Subgroup G} (hRH : R ≤ H) (hR2 : IsPGroup 2 R
         rw [h5] at h4
         exact h4
       obtain ⟨g, hgA, hg⟩ := horb M' hM' hmv'
-      refine ⟨g * s, mul_mem (mem_sup_left hgA) (mem_sup_right (mem_zpowers s)), ?_⟩
-      rw [← UnbalancedLayer.conjugate_conjugate, ← hg, hM'M]
+      refine ⟨g * s, mul_mem (Subgroup.mem_sup_left hgA) (Subgroup.mem_sup_right (mem_zpowers s)), ?_⟩
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← hg, hM'M]
     · obtain ⟨g, hgA, hg⟩ := horb M hM h1
-      exact ⟨g, mem_sup_left hgA, hg⟩
+      exact ⟨g, Subgroup.mem_sup_left hgA, hg⟩
   have key : ∀ n : ℕ, ∀ A : Subgroup G, Nat.card R - Nat.card A = n → A ≤ R → C A → C R := by
     intro n
     induction n using Nat.strong_induction_on with
@@ -338,7 +299,7 @@ theorem orbit_of_isPGroup {H R : Subgroup G} (hRH : R ≤ H) (hR2 : IsPGroup 2 R
       obtain ⟨s, hsR, hsN, hsA, hs2⟩ := exists_sq_mem_of_ne hR2 hAR hAR'
       have hA'R : A ⊔ zpowers s ≤ R := sup_le hAR (zpowers_le.mpr hsR)
       have hAA' : A < A ⊔ zpowers s := lt_of_le_of_ne le_sup_left fun h =>
-        hsA (h ▸ mem_sup_right (mem_zpowers s))
+        hsA (h ▸ Subgroup.mem_sup_right (mem_zpowers s))
       have hcard : Nat.card A < Nat.card ↥(A ⊔ zpowers s) := Subgroup.card_lt_of_lt hAA'
       have hcardR : Nat.card ↥(A ⊔ zpowers s) ≤ Nat.card R := card_le_of_le hA'R
       exact ih _ (by omega) _ rfl hA'R (hstep A s hAR hsR hsN hs2 hCA)

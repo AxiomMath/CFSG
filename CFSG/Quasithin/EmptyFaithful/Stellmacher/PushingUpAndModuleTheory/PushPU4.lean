@@ -88,7 +88,7 @@ theorem pu4_orthogonal_detail (h : PushHyp X S Z) (hq : Nonempty (OTwoQuot X ≃
   have hQX : Q ≤ X := hQS.trans hSX
   have hBS : B ≤ S := inf_le_left
   have hBX : B ≤ X := hBS.trans hSX
-  have hJS : J ≤ S := thompsonJ_le_self S
+  have hJS : J ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hJX : J ≤ X := hJS.trans hSX
   have hX₁X : X₁ ≤ X := pu4X1_le
   have hL'X₁ : L' ≤ X₁ := pResidualOf_le_self X₁

@@ -22,7 +22,7 @@ theorem ThreeSix.isSubnormal_of_subgroupOf_le_centralizer {X R H : Subgroup G}
     (X.subgroupOf H).IsSubnormal := by
   obtain ⟨hR', hYR, hsub', -, hCC⟩ := ThreeSix.subgroupOf_hyps_of_sylow hX hR hXR hsub hNH hH
   have hVn : (omegaOneCenterIn (pCore 2 ↥H)).Normal := SixThree.normal_omegaOneCenterIn _
-  have hRC' := SixThree.isSylowOf_of_le hR' hRV hCC
+  have hRC' := CGT6.isSylowOf_mono hR' hRV hCC
   have hfr : Subgroup.normalizer ((R.subgroupOf H : Subgroup ↥H) : Set ↥H) ⊔
       Subgroup.centralizer ((omegaOneCenterIn (pCore 2 ↥H) : Subgroup ↥H) : Set ↥H) = ⊤ :=
     eq_top_iff.mpr fun g _ => SixThree.le_normalizer_sup_of_isSylowOf hRC'
@@ -53,7 +53,7 @@ theorem ThreeSix.isSubnormal_normalizer_sup_centralizer {X R H : Subgroup G}
           Subgroup ↥H) : Set ↥H))).IsSubnormal := by
   obtain ⟨hR', hYR, hsub', -, hCC⟩ := ThreeSix.subgroupOf_hyps_of_sylow hX hR hXR hsub hNH hH
   have hVn : (omegaOneCenterIn (pCore 2 ↥H)).Normal := SixThree.normal_omegaOneCenterIn _
-  have hRRC := SixThree.isSylowOf_of_le hR' le_sup_left (sup_le hR'.1 hCC)
+  have hRRC := CGT6.isSylowOf_mono hR' le_sup_left (sup_le hR'.1 hCC)
   have hN : Subgroup.normalizer ((R.subgroupOf H ⊔
       Subgroup.centralizer ((omegaOneCenterIn (pCore 2 ↥H) : Subgroup ↥H) : Set ↥H) :
         Subgroup ↥H) : Set ↥H) =

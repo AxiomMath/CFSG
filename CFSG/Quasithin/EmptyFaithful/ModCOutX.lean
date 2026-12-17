@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1469Inputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,7 +47,7 @@ theorem out_contradiction {T M H : Subgroup G} {u : G} {I I₂ : Subgroup G}
       have := hyT s hs
       simp only [commutatorElement_def]
       rw [this]; group
-    rw [← hqs, S146T.comm_mul_left, hs1]
+    rw [← hqs, commutatorElement_mul_left', hs1]
     have : q * (1 : G) * q⁻¹ = 1 := by group
     rw [this, one_mul]
     exact S.comm_mem_Z hH hy hq
@@ -75,7 +76,7 @@ theorem out_contradiction {T M H : Subgroup G} {u : G} {I I₂ : Subgroup G}
       · have heq : ⁅t₀, x⁆ = ⁅t₀, u⁆ := S.Z_eq_of_iff hcx hcu ⟨fun h => absurd h hcx1, fun h => absurd h hcu1⟩
         have hxc : x * ⁅t₀, u⁆ = ⁅t₀, u⁆ * x := S146T.comm_Z hxG hcu
         have h1 : ⁅t₀, x * u⁆ = 1 := by
-          rw [S146T.comm_mul_right]
+          rw [cmE_mul_right]
           have : x * ⁅t₀, u⁆ * x⁻¹ = ⁅t₀, u⁆ := by rw [hxc]; group
           rw [this, heq]
           exact hZ2 _ hcu

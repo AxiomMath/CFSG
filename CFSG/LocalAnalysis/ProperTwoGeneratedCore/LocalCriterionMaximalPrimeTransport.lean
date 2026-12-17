@@ -42,12 +42,6 @@ theorem local_point_datum_automorphism [Finite G]
     rw [← heq, htop, Subgroup.comap_top]
   exact local_involution_point_embedding_image f.toMonoidHom f.surjective hodd h hproper
 
-theorem local_point_datum_right_conjugate [Finite G]
-    {H : Subgroup G} {z : G} (h : InvolutionPointLocalEmbedding H z) (g : G) :
-    InvolutionPointLocalEmbedding (rightConjugate H g) (rightConjugateElem z g) := by
-  simpa only [rightConjugate, Subgroup.conjBy, rightConjugateElem,
-    MulAut.conj_apply, inv_inv] using local_point_datum_automorphism h (MulAut.conj g⁻¹)
-
 theorem point_class_conjugate_fixed_rightCoset [Finite G]
     {H : Subgroup G} {z : G} (h : InvolutionPointLocalEmbedding H z) (g : G) :
     pointRightCosetMul H (rightCosetMk H g) (rightConjugateElem z g) =
@@ -74,7 +68,7 @@ theorem local_point_datum_at_class_fixed_point [Finite G]
   have heq : omega = rightCosetMk H g :=
     (hu omega hfixed).trans (hu _ (point_class_conjugate_fixed_rightCoset h g)).symm
   rw [heq, rightCosetStabilizer_mk]
-  exact local_point_datum_right_conjugate h g
+  exact LocalCriterionTripleSylow.local_embedding_right_conjugate h g
 
 theorem conjugacyWithin_map_automorphism (A : Subgroup G) (s : G) (f : G ≃* G) :
     conjugacyWithin (A.map f.toMonoidHom) (f s) = f '' conjugacyWithin A s := by

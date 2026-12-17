@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.TMemBasic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_fixed_involution {Y S : Subgroup H} (hS : IsPGroup 2 ↥S) (hYS :
     have : (⟨x, hx⟩ : ↥S) ∈ Y' := by rw [h]; exact mem_top _
     exact this
   have hlt2 : Y' < normalizer (Y' : Set ↥S) := Group.normalizerCondition_of_isNilpotent Y' hlt
-  obtain ⟨s', hs'B, hs'Y⟩ := IsConcreteLE.exists_of_lt hlt2
+  obtain ⟨s', hs'B, hs'Y⟩ := exists_mem_notMem_of_lt hlt2
   set B : Subgroup ↥S := normalizer (Y' : Set ↥S) with hB
   have hBp : IsPGroup 2 ↥B := hS.to_subgroup B
   have hBnil : Group.IsNilpotent ↥B := hBp.isNilpotent
@@ -85,7 +86,7 @@ theorem eq_of_le_of_isPGroup {N L K : Subgroup H} (hLN : L ≤ N) (hodd : OddCN 
   have hE := sup_le hYL hsZ
   have hEp : IsPGroup 2 ↥(Y ⊔ zpowers s) := hS.to_le (sup_le hYS (zpowers_le.2 hsS))
   have := hYmax _ hE hEp le_sup_left
-  exact hsY (this ▸ mem_sup_right (mem_zpowers s))
+  exact hsY (this ▸ Subgroup.mem_sup_right (mem_zpowers s))
 
 theorem mem_smul_sylow {G : Type*} [Group G] {p : ℕ} (P : Sylow p G) (g x : G)
     (hx : x ∈ (g • P : Sylow p G)) : ∃ y ∈ P, g * y * g⁻¹ = x := by
@@ -144,7 +145,7 @@ theorem exists_conj_mem_of_involution {N L K : Subgroup H} (hLN : L ≤ N) (hodd
   obtain ⟨P, hP⟩ := exists_sylow_Z hLN hodd hC hMK hY2 hYne hYL hYmax
   let t'' : ↥Z := ⟨t', ht'Z⟩
   have ht''2 : orderOf t'' = 2 := by rw [Subgroup.orderOf_mk]; exact ht'2
-  obtain ⟨Q', hQ'⟩ := (isPGroup_zpowers_two ht''2).exists_le_sylow
+  obtain ⟨Q', hQ'⟩ := (isPGroup_zpowers_of_orderOf_two ht''2).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq ↥Z P Q'
   have ht''Q : t'' ∈ (g • P : Sylow 2 ↥Z) := by rw [hg]; exact hQ' (mem_zpowers t'')
   obtain ⟨y, hy, hgy⟩ := mem_smul_sylow P g t'' ht''Q
@@ -202,7 +203,7 @@ theorem exists_sylow_Y {L K : Subgroup H} {u : H} (hu2 : orderOf u = 2) (huL : u
   have huW : u ∈ W := ⟨huL, mem_centralizer_iff.2 fun k hk => hKu k hk⟩
   let u' : ↥W := ⟨u, huW⟩
   have hu'2 : orderOf u' = 2 := by rw [Subgroup.orderOf_mk]; exact hu2
-  obtain ⟨Q, hQ⟩ := (isPGroup_zpowers_two hu'2).exists_le_sylow
+  obtain ⟨Q, hQ⟩ := (isPGroup_zpowers_of_orderOf_two hu'2).exists_le_sylow
   refine ⟨(Q : Subgroup ↥W).map W.subtype, Q.isPGroup.map W.subtype, ?_, ?_, ?_⟩
   · intro h
     have hmem : u ∈ (Q : Subgroup ↥W).map W.subtype := ⟨u', hQ (mem_zpowers u'), rfl⟩

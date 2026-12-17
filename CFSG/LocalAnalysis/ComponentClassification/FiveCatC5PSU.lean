@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.FiveCatC5PSUFour
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinRow
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatDefs
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Lemma44
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -89,20 +90,6 @@ theorem a5Shape_psu {J : Type} [Group J] {n f : ℕ} (hadm : StatedLieAdmissible
 
 end C5PSU
 
-private theorem eq_one_of_mem_center_of_zStar {P : Type} [Group P] [Finite P]
-    (hZ : Open.fusionZStar P = pPrimeCore 2 P) {w : P} (hw : w ∈ center P) (hww : w * w = 1) :
-    w = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hwZ : w ∈ Open.fusionZStar P := by
-    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, Subgroup.mem_comap, Subgroup.mem_center_iff]
-    intro y'
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ y'
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hw y]
-  rw [hZ] at hwZ
-  have hcop := LocalAnalysis.ComponentInitial.coprime_orderOf_of_mem_pPrimeCore (p := 2) hwZ
-  have h2 : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hww)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop.symm h2)
-
 theorem fivePump_char5_PSU : FivePumpCharFiveClause .PSU := by
   intro S _ _ hs hna ⟨n, f, hm⟩ σ P hP hZ eP huniq
   have hadm : StatedLieAdmissible .PSU n 5 f := hm.admissible
@@ -127,7 +114,7 @@ theorem fivePump_char5_PSU : FivePumpCharFiveClause .PSU := by
       exact Subtype.ext (congrArg Subtype.val h1).symm
     have hzz' : (z : S) * (z : S) = 1 := congrArg Subtype.val hzz
     have hww : (⟨(z : S), hzP⟩ : ↥P) * ⟨(z : S), hzP⟩ = 1 := Subtype.ext hzz'
-    have h1 := eq_one_of_mem_center_of_zStar hZ hwc hww
+    have h1 := C5Exc.eq_one_of_mem_center_of_zStar hZ hwc hww
     have h2 : (z : S) = 1 := congrArg Subtype.val h1
     exact Subtype.ext h2
   have hu : ∀ L' : Subgroup ↥(fixedSubgroup σ), IsComponent L' → L' = P.subgroupOf
@@ -138,7 +125,7 @@ theorem fivePump_char5_PSU : FivePumpCharFiveClause .PSU := by
     have hP' : ProperFixedComponent σ (L'.map (fixedSubgroup σ).subtype) := by
       refine ⟨hP.1, map_subtype_le L', ?_, fun htop => hσ1 ?_⟩
       · rw [hLL]
-        exact CatLeafProof.isPComponent_two_of_isComponent hL'
+        exact GH74.E2.isPComponent_two_of_component hL'
       · have hF : fixedSubgroup σ = ⊤ := top_le_iff.mp (htop ▸ map_subtype_le L')
         ext x
         have hx : x ∈ fixedSubgroup σ := hF ▸ mem_top x

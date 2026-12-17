@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Background.C126NatDProd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -45,11 +49,7 @@ theorem card_biSup_eq_prod_of_commuting {I : Finset (Subgroup Γ)}
             exact (hA L (hJI' hL)).trans (le_iSup₂_of_le (f := fun (K : Subgroup Γ)
               (_ : K ∈ I) => ⨆ (_ : K ≠ L₀), K) L (hJI' hL) (le_iSup (fun _ : L ≠ L₀ => L) hne))
         _ = ⊥ := hind L₀ hL₀I
-    rw [card_sup_of_commuting hcm hdisj, ih hJI']
-
-theorem two_pow_factorization_prod {ι : Type*} (J : Finset ι) (f : ι → ℕ) (hf : ∀ i ∈ J, f i ≠ 0) :
-    2 ^ (∏ i ∈ J, f i).factorization 2 = ∏ i ∈ J, 2 ^ (f i).factorization 2 := by
-  rw [Nat.factorization_prod hf, Finsupp.finsetSum_apply, Finset.prod_pow_eq_pow_sum]
+    rw [card_sup_eq_mul hcm hdisj, ih hJI']
 
 theorem eq_biSup_inf_of_fam {I : Finset (Subgroup Γ)}
     (hcomm : ∀ L ∈ I, ∀ L' ∈ I, L ≠ L' → ∀ a ∈ L, ∀ b ∈ L', a * b = b * a)
@@ -62,7 +62,7 @@ theorem eq_biSup_inf_of_fam {I : Finset (Subgroup Γ)}
     by_cases h : L' = L
     · rw [h]
       exact Subgroup.le_normalizer
-    · exact le_normalizer_of_commuting (hcomm L hL L' hL' (Ne.symm h))
+    · exact LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (hcomm L hL L' hL' (Ne.symm h))
   have hSyl : ∀ L ∈ I, IsSylowTwoOf (S ⊓ L) L := fun L hL =>
     B6.isSylowTwoOf_inf_normal hS (le_iSup₂_of_le (f := fun (K : Subgroup Γ) (_ : K ∈ I) => K)
       L hL le_rfl) (hnorm L hL)
@@ -73,7 +73,7 @@ theorem eq_biSup_inf_of_fam {I : Finset (Subgroup Γ)}
   have h2 := card_biSup_eq_prod_of_commuting hcomm hind (fun L => L) (fun L _ => le_rfl) I le_rfl
   have h3 : twoPart (⨆ L ∈ I, L) = ∏ L ∈ I, twoPart L := by
     unfold twoPart
-    rw [h2, two_pow_factorization_prod I _ (fun L _ => Nat.card_pos.ne')]
+    rw [h2, ordProj_two_prod I _ (fun L _ => Nat.card_pos.ne')]
   rw [hS.card_eq, h3]
   beta_reduce at h1
   rw [h1, Finset.prod_congr rfl (fun L hL => (hSyl L hL).card_eq)]
@@ -92,7 +92,7 @@ theorem le_normalizer_of_factors {I : Finset (Subgroup Γ)}
     by_cases h : L' = L
     · rw [h]
       exact Subgroup.le_normalizer
-    · exact le_normalizer_of_commuting (hcomm L hL L' hL' (Ne.symm h))
+    · exact LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (hcomm L hL L' hL' (Ne.symm h))
   have hSyl : ∀ L ∈ I, IsSylowTwoOf (S ⊓ L) L := fun L hL =>
     B6.isSylowTwoOf_inf_normal hS (le_iSup₂_of_le (f := fun (K : Subgroup Γ) (_ : K ∈ I) => K)
       L hL le_rfl) (hnorm L hL)

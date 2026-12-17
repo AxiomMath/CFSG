@@ -77,7 +77,7 @@ theorem fiLoc_of_transposition {H : Type} [Group H] [Finite H] {K L : Subgroup H
       (center ↥(K ⊓ centralizer ({u} : Set H)))
     rw [hcard, hZ] at h1
     exact ⟨32280875827200, by omega⟩
-  have hO := oddCore_eq_bot_of_quasisimple hq hZ hev
+  have hO := Fi.oddCore_eq_bot_of_center_two hq hZ hev
   refine ⟨hKL huK, hu2, inf_le_left.trans hKL, fun k hk => mem_centralizer_singleton_iff.1 hk.2,
     hq, ?_⟩
   rw [hO, Nat.card_congr QuotientGroup.quotientBot.toEquiv, hcard]

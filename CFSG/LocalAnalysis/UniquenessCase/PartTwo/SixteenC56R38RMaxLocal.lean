@@ -5,6 +5,8 @@ import CFSG.GroupTheory.PGroup.ElemAbelianSq
 import CFSG.LocalAnalysis.WeakClosure81.SixFifteen
 import CFSG.RankThree.PartOne.CTP.StrongPGlue
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -70,12 +72,12 @@ theorem r38_centralizer_le_of_two_le_pRank (D : Data G) (h63 : UC6.R6_3 D)
   have hEM : E ≤ D.M := hEE'.trans hE'leM
   have hEC : E ≤ centralizer ({v} : Set G) := hEE'.trans hE'leC
   have hEH : E ≤ normalizer (zpowers v : Set G) :=
-    hEC.trans (CFSG.RankThree.PartOne.StrongP.centralizer_singleton_le_normalizer_zpowers v)
+    hEC.trans (ggSix_centralizer_le_normalizer_zpowers v)
   have hΓ : rankThreeGamma 1 3 E ≤ D.M :=
     rankThreeGamma_le_of_isStronglyPEmbedded hsp hEM
   have hU : calMOf E = {D.M} := h63 3 Nat.prime_three (by norm_num) E hEM hEabel hEcard hΓ
   obtain ⟨N, hNmax, hHN⟩ :=
-    CFSG.LocalAnalysis.WeakClosure81.exists_maxTwoLocal_ge
+    RankThreeUC.Section12.NonTI.exists_max_above
       (isTwoLocal_normalizer_zpowers v hv hv1)
   have hEN : E ≤ N := hEH.trans hHN
   have hNmem : N ∈ calMOf E := ⟨hNmax, hEN⟩
@@ -83,7 +85,7 @@ theorem r38_centralizer_le_of_two_le_pRank (D : Data G) (h63 : UC6.R6_3 D)
   have hN : N = D.M := Set.mem_singleton_iff.1 hNmem
   intro g hg
   have hgH : g ∈ normalizer (zpowers v : Set G) :=
-    CFSG.RankThree.PartOne.StrongP.centralizer_singleton_le_normalizer_zpowers v hg
+    ggSix_centralizer_le_normalizer_zpowers v hg
   have hgN : g ∈ N := hHN hgH
   rwa [hN] at hgN
 

@@ -55,6 +55,7 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -118,7 +119,7 @@ theorem exists_tq_ne (hnab : ∃ x y : G, x * y ≠ y * x) (hp2 : p ≠ 2) (hq :
           ⟨hM, mem_trivialOnQuot_iff_actsTrivOnQuot.mpr hMa⟩
         have e := htr g M hMtq z hMz
         rwa [← e] at hNc
-  refine singleton_not_subset_center hnab hz.isCentralInvolution.ne_one ?_
+  refine not_subset_center_of_ne_one hnab hz.isCentralInvolution.ne_one ?_
   intro x hx
   rw [Set.mem_singleton_iff] at hx
   rw [hx, SetLike.mem_coe, Subgroup.mem_center_iff]

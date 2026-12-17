@@ -37,12 +37,6 @@ theorem s15_Thirteen_lt_rParam (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 
   exact_mod_cast Nat.lt_of_lt_of_le hk (Nat.le_add_right _ _)
 
 omit [Finite G] in
-private theorem s15_ThirteenC_conjSubgroup_sup (A B : Subgroup G) (g : G) :
-    conjSubgroup (A ⊔ B) g = conjSubgroup A g ⊔ conjSubgroup B g := by
-  unfold conjSubgroup
-  exact Subgroup.map_sup _ _ _
-
-omit [Finite G] in
 private theorem s15_ThirteenC_commElt_mono {A B : Subgroup G} {t : G} (hAB : A ≤ B) :
     commElt A t ≤ commElt B t := by
   rw [commElt, Subgroup.closure_le]
@@ -124,7 +118,7 @@ theorem s15_Thirteen_beta (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
       (conjSubgroup (wSub V₀ V hV L) m ⊔ v1Sub D.M V₀ V hV L) = ⊥ := by
     intro m hm
     have h1 := s15_Tools_inf_conj_eq_bot D h hV hZV hPropB hm
-    have h2 := s15_ThirteenC_conjSubgroup_sup (wSub V₀ V hV L)
+    have h2 := WeakClosure81.nineThree_conj_sup (wSub V₀ V hV L)
       (v1Sub D.M V₀ V hV L) m
     rw [h2, s15_Infra_conjSubgroup_v1Sub h.hyp151.hyp125 hV hm] at h1
     exact h1
@@ -144,7 +138,7 @@ theorem s15_Thirteen_beta (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
         fSub15 D.M V₀ V hV L X := by
       have hh := hFfix
       unfold fSub15 at hh ⊢
-      rw [s15_ThirteenC_conjSubgroup_sup,
+      rw [WeakClosure81.nineThree_conj_sup,
         s15_Infra_conjSubgroup_v1Sub h.hyp151.hyp125 hV htM] at hh
       exact hh
     have hXeq : conjSubgroup X t = X :=
@@ -169,7 +163,7 @@ theorem s15_Thirteen_beta (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
     intro hXtX
     apply hmoveF
     have h1 : conjSubgroup (fSub15 D.M V₀ V hV L X) t = X ⊔ v1Sub D.M V₀ V hV L := by
-      have h2 := s15_ThirteenC_conjSubgroup_sup X (v1Sub D.M V₀ V hV L) t
+      have h2 := WeakClosure81.nineThree_conj_sup X (v1Sub D.M V₀ V hV L) t
       have h3 : fSub15 D.M V₀ V hV L X = X ⊔ v1Sub D.M V₀ V hV L := rfl
       rw [h3, h2, s15_Infra_conjSubgroup_v1Sub h.hyp151.hyp125 hV htM, hXtX]
     rw [h1]

@@ -107,7 +107,7 @@ theorem qlAt_qlOfL {Pl : List ℕ} (h : ∀ x ∈ Pl, x < 2 ^ 36) (hl : Pl.lengt
 
 theorem qlMem_iff {Q y : ℕ} : qlMem Q y = true ↔ ∃ i < qlCnt Q, qlAt Q i = y := by
   unfold qlMem
-  simp only [letB_eq, anyN_eq_true, Nat.beq_eq]
+  simp only [E6Std.letB_eq', anyN_eq_true, Nat.beq_eq]
 
 private theorem qlIdx_fold (c : ℕ) (P : ℕ → Bool) (n : ℕ) (h : ∃ i < n, P i = true) :
     (Nat.rec (motive := fun _ => ℕ) c
@@ -139,7 +139,7 @@ theorem qlIdx_spec {Q y : ℕ} (h : ∃ i < qlCnt Q, qlAt Q i = y) :
   have key := qlIdx_fold (qlCnt Q) (fun i => Nat.beq (qlAt Q i) y) (qlCnt Q)
     ⟨j, hj, by simp [hjy]⟩
   unfold qlIdx
-  simp only [letN_eq]
+  simp only [KS.PK.letN_val]
   exact ⟨key.1, by simpa using key.2⟩
 
 private theorem commFold_testBit (P : ℕ → Bool) (n b : ℕ) :
@@ -179,7 +179,7 @@ private theorem commFold_testBit (P : ℕ → Bool) (n b : ℕ) :
 theorem commMask_testBit (PQ x j : ℕ) : (commMask PQ x).testBit j = true ↔
     j < qlCnt PQ ∧ compK x (qlAt PQ j) = compK (qlAt PQ j) x := by
   unfold commMask
-  simp only [letN_eq]
+  simp only [KS.PK.letN_val]
   refine (commFold_testBit (fun i => Nat.beq (compK x (qlAt PQ i)) (compK (qlAt PQ i) x))
     (qlCnt PQ) j).trans ?_
   simp only [Nat.beq_eq]

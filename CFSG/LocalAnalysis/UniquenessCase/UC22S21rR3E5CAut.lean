@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rR3E5CQA
 import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.A2Heis.FieldFacts
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFiveFixed
 import CFSG.RankThree.PartTwo.Sec8.Item82OneProofCases
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -27,7 +28,7 @@ private theorem uc22r3e5c_mem_pCoreOf_of_conj {L : Subgroup G} {b y : G}
     L.mul_mem (L.mul_mem hyL x'.2) (L.inv_mem hyL)
   have ha : Subgroup.normalizerMonoidHom L ⟨b, hbL⟩ x' =
       ⟨b * (x' : G) * b⁻¹, hmemL⟩ :=
-    Subtype.ext (by rw [UC6S846.rhoL_mk_coe])
+    Subtype.ext (by rw [actN_mk_coe])
   have hb : (QuotientGroup.mk (⟨y, hyL⟩ : ↥L) : Bar2 L) *
       (QuotientGroup.mk x' : Bar2 L) *
       ((QuotientGroup.mk (⟨y, hyL⟩ : ↥L) : Bar2 L))⁻¹ =
@@ -47,7 +48,7 @@ private theorem uc22r3e5c_mem_pCoreOf_of_conj {L : Subgroup G} {b y : G}
       b * x * b⁻¹ * (y * x * y⁻¹)⁻¹ := by
     rw [Subgroup.coe_div, div_eq_mul_inv]
   rw [← hcoe]
-  exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := L) _).mpr hdiv
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := L) _).mpr hdiv
 
 theorem uc22r3e5c_rhoL_not_inner {D : Data G} {L : Subgroup G} (hL : L ∈ calC D.M)
     {b : G} (hbL : b ∈ normalizer (L : Set G))
@@ -85,7 +86,7 @@ private theorem uc22r3e5c_not_three_dvd_sq_add {m : ℕ} (hm : Odd m) :
     ¬ 3 ∣ (2 ^ m) ^ 2 + 2 ^ m + 1 := by
   by_contra h
   have hmod : 2 ^ m % 3 = 2 :=
-    CFSG.RankThree.PartTwo.Sec8.Item82OneProof.two_pow_mod_three_of_odd hm
+    two_pow_mod_three_odd hm
   have hsq : (2 ^ m) ^ 2 % 3 = 1 := by simp [Nat.pow_mod, hmod]
   have hN : ((2 ^ m) ^ 2 + 2 ^ m + 1) % 3 = 1 := by omega
   have h0 : ((2 ^ m) ^ 2 + 2 ^ m + 1) % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp h

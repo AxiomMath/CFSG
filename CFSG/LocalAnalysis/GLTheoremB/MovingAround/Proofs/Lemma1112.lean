@@ -16,12 +16,6 @@ namespace Lemma1112
 
 variable {G : Type} [Group G]
 
-theorem isElemAbelian_of_le {p : ℕ} {E H : Subgroup G} (hE : IsElemAbelian p E) (hHE : H ≤ E) :
-    IsElemAbelian p H := by
-  have hcomm : ∀ x y : G, x ∈ E → y ∈ E → x * y = y * x := fun x y hx hy =>
-    congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-  exact ⟨⟨⟨fun a b => Subtype.ext (hcomm a.1 b.1 (hHE a.2) (hHE b.2))⟩⟩, fun x hx => hE.2 x (hHE hx)⟩
-
 theorem card_eq_pow_pRank {p : ℕ} [Fact p.Prime] [Finite G] {E : Subgroup G}
     (hE : IsElemAbelian p E) : Nat.card E = p ^ CFSG.Open.pRank p E := by
   have hpg : IsPGroup p E := by
@@ -124,7 +118,7 @@ theorem lemma1112_of_inputs (h1111 : Lemma1111Statement) (h119 : Lemma119Stateme
   have hel : IsElemAbelian 3 A := hsc.2.1
   obtain ⟨hsyl, hrkC⟩ := hP1 h
   have hnot : ¬ A ≤ K := Lemma1112.not_le_K h hel hL
-  have hA0el : IsElemAbelian 3 (E ⊓ A) := Lemma1112.isElemAbelian_of_le hel inf_le_right
+  have hA0el : IsElemAbelian 3 (E ⊓ A) := l1110_isElemAbelian_of_le hel inf_le_right
   have hcardA : Nat.card A = 27 := by
     rw [Lemma1112.card_eq_pow_pRank hel, hA3]
     norm_num
@@ -160,11 +154,11 @@ theorem lemma1112_of_inputs (h1111 : Lemma1111Statement) (h119 : Lemma119Stateme
         exact heK (Subgroup.one_mem _)
       have hord : orderOf e = 3 := orderOf_eq_prime (hel.2 e heA) he1
       have hU : IsEkIn 3 1 A (Subgroup.zpowers e) :=
-        ⟨Subgroup.zpowers_le.2 heA, Lemma1112.isElemAbelian_of_le hel (Subgroup.zpowers_le.2 heA),
+        ⟨Subgroup.zpowers_le.2 heA, l1110_isElemAbelian_of_le hel (Subgroup.zpowers_le.2 heA),
           by rw [Nat.card_zpowers, hord, pow_one]⟩
       have hnU : ¬ Subgroup.zpowers e ≤ A ⊓ K := fun hz => heK (hz (Subgroup.mem_zpowers e))
       have hU0 : IsEkIn 3 1 (E ⊓ A) (Subgroup.zpowers e) :=
-        ⟨Subgroup.zpowers_le.2 he, Lemma1112.isElemAbelian_of_le hA0el (Subgroup.zpowers_le.2 he),
+        ⟨Subgroup.zpowers_le.2 he, l1110_isElemAbelian_of_le hA0el (Subgroup.zpowers_le.2 he),
           by rw [Nat.card_zpowers, hord, pow_one]⟩
       exact hP3 h _ hU0 (hP2 h hsc hrkC _ hU hnU)
     exact Subgroup.eq_of_le_of_card_ge hle (by rw [hcardA0]; exact hAK9)

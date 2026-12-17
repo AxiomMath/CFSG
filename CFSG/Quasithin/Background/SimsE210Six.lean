@@ -5,6 +5,11 @@ public import CFSG.Quasithin.Background.RonanE211Six
 public import CFSG.Quasithin.Vol2.E2NinePullback
 public import CFSG.Quasithin.Vol2.E2TenSevenPair
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -39,15 +44,6 @@ theorem comm_of_involutions_central {Q : Type*} [Group Q] {L V₀ T₀ : Subgrou
 section Generic
 
 variable {Q R : Type*} [Group Q] [Group R]
-
-theorem nonempty_equiv_map_of_inf_ker (f : Q →* R) (N : Subgroup Q) (h : N ⊓ f.ker = ⊥) :
-    Nonempty (↥N ≃* ↥(N.map f)) := by
-  refine ⟨MulEquiv.ofBijective (f.subgroupMap N) ⟨(injective_iff_map_eq_one _).2 fun x hx => ?_,
-    f.subgroupMap_surjective N⟩⟩
-  have hx1 : f (x : Q) = 1 := congrArg Subtype.val hx
-  have : (x : Q) ∈ N ⊓ f.ker := ⟨x.2, hx1⟩
-  rw [h, Subgroup.mem_bot] at this
-  exact Subtype.ext this
 
 theorem nonempty_equiv_of_compl (f : Q →* R) (hf : Function.Surjective f) (Y₀ : Subgroup Q)
     (hinf : Y₀ ⊓ f.ker = ⊥) (hsup : Y₀ ⊔ f.ker = ⊤) : Nonempty (↥Y₀ ≃* R) := by
@@ -371,7 +367,7 @@ theorem lam_inf_eq_bot (hKG : KGI22One) (hOdd : OddCoverExact P6) (J₀ : Subgro
     (hJT : J₀ ≤ T₀) (hVT : V₀ ≤ T₀) (hTV : T₀ ≤ Subgroup.normalizer (V₀ : Set Q))
     (hSyl : IsSylowTwoOf (T₀.map ρ) ⊤) {q : Q}
     (hgen : V₀ ⊔ V₀.map (MulAut.conj q).toMonoidHom = ⊤) : ⁅q1 ρ, q1 ρ⁆ ⊓ J₀ = ⊥ := by
-  obtain ⟨c, hc⟩ := exists_conj_of_isSylowTwoOf_top hSyl isSylowTwoOf_S06
+  obtain ⟨c, hc⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hSyl isSylowTwoOf_S06
   let ρ' : Q →* P6 := (MulAut.conj c).toMonoidHom.comp ρ
   have hρ's : Function.Surjective ρ' := (MulAut.conj c).surjective.comp hρs
   have hρ'k : ρ'.ker = J₀ := by
@@ -638,7 +634,7 @@ theorem eight_six (hKG : E2.KGI22One) (hOdd : Ch3E213M.OddCoverExact (Equiv.Perm
     have : T₀.map ρ = (T₀.map ρ').map e.toMonoidHom := by
       rw [Subgroup.map_map]
     rw [this, hmap']
-    exact isSylowTwoOf_map_mulEquiv e (isSylowTwoOf_star_of h.sylow)
+    exact AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e (isSylowTwoOf_star_of h.sylow)
   obtain ⟨hJexp, hcomm0, Y₀, hYinf, hYsup⟩ := six_structure hKG hOdd (E2.Pair.Jbar M V X g) hJc ρ
     hρs hρk (E2.Pair.Vbar M V X g) T₀ h.Vbar_sq hVJ le_sup_right hVT' hTV' hSyl
     h.top_eq_Vbar_sup_conj.symm
@@ -681,7 +677,7 @@ theorem eight_six (hKG : E2.KGI22One) (hOdd : Ch3E213M.OddCoverExact (Equiv.Perm
     exact Subgroup.mem_center_iff.1 (hJc hj) y
   obtain ⟨eY⟩ := nonempty_equiv_of_compl ρ' hρ's Y₀ (by rw [hρ'k]; exact hYinf)
     (by rw [hρ'k]; exact hYsup)
-  rw [F6.twoResidual_eq_oTwoUpper, hH]
+  rw [H13.twoResidual_eq_oTwoUpper_bridge, hH]
   refine ⟨le_antisymm h.pCoreOf_le_kerIn (h.le_pCoreOf_of_le_kerIn hJ2 le_rfl),
     ⟨Y₀, E2.Pair.Jbar M V X g, ⟨eY⟩, hE, hYinf, hYsup, hcent⟩,
     h.pCoreOf_pre_eq hsimp hperf, ?_⟩

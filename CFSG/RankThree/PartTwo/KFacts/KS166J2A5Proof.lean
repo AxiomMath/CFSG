@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS166J2A5Outer
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KS155.J2E4
 import CFSG.Quasithin.Background.GoldschmidtAmalgamNBasic
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Base
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,7 +23,7 @@ private theorem map_pCoreOf_centralizer_eq
     (hKz : K.map ψ.toMonoidHom ≤ centralizer ({zJ} : Set GJ)) :
     (CFSG.Open.pCoreOf 2 (centralizer (K : Set X))).map ψ.toMonoidHom = VJ := by
   rw [← CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv (r := 2) ψ (centralizer (K : Set X)),
-    CFSG.AGLEmbeddingD2.Wilson.Coordinator.KS155.map_centralizer_mulEquiv ψ K,
+    map_centralizer_of_equiv ψ K,
     pCoreOf_centralizer hKA hxK hKz]
 
 private theorem isSolvable_centralizer_eq
@@ -83,7 +84,7 @@ private theorem eq_bot_or_eq_pCoreOf_of_map
   intro U hU hU2 hEU
   have hU'C : U.map ψ.toMonoidHom ≤
       centralizer ((K.map ψ.toMonoidHom : Subgroup GJ) : Set GJ) := by
-    rw [← CFSG.AGLEmbeddingD2.Wilson.Coordinator.KS155.map_centralizer_mulEquiv ψ K]
+    rw [← map_centralizer_of_equiv ψ K]
     exact Subgroup.map_mono hU
   have hzU' : zJ ∈ normalizer (U.map ψ.toMonoidHom : Subgroup GJ) := by
     rw [← Subgroup.map_equiv_normalizer_eq U ψ]
@@ -142,7 +143,7 @@ theorem ks166J2A5 :
     KFacts.KS166J2A5 := by
   intro X _ _ hX K hKp hKA E hEK _ hE9
   obtain ⟨ψ, hzE, hxK, hKz, hKA'⟩ := exists_frame2 hX hKp hKA hEK hE9
-  have hCmap := CFSG.AGLEmbeddingD2.Wilson.Coordinator.KS155.map_centralizer_mulEquiv ψ K
+  have hCmap := map_centralizer_of_equiv ψ K
   have hEmap := map_pCoreOf_centralizer_eq ψ hKA' hxK hKz
   exact ⟨pCore_eq_bot hX hKp hKA hEK hE9,
     isSolvable_centralizer_eq ψ hKA' hxK hKz,

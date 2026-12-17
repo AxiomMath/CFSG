@@ -9,6 +9,7 @@ import CFSG.RankThree.GF2n.Tim78Critical
 import CFSG.RankThree.GF2n.Tim78Frattini
 import CFSG.RankThree.GF2n.Tim78Normal
 import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -21,22 +22,6 @@ open CFSG.EvenSporadicStandard.Finkelstein77 (Asc76Lemma25 WeaklyClosedInNormali
   not_inZStar_of_simple)
 
 variable {G : Type} [Group G] [Finite G] {K : Subgroup G}
-
-theorem hasDihedralSylowTwo_transfer {X Y : Type*} [Group X] [Group Y] [Finite X]
-    (e : X ≃* Y) (h : HasDihedralSylowTwo X) : HasDihedralSylowTwo Y := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, n, hn, ⟨eP⟩⟩ := h
-  have hsurj : Function.Surjective e.toMonoidHom := e.surjective
-  refine ⟨P.mapSurjective hsurj, n, hn, ⟨?_⟩⟩
-  exact ((P : Subgroup X).equivMapOfInjective e.toMonoidHom e.injective).symm.trans eP
-
-theorem hasSemidihedralSylowTwo_transfer {X Y : Type*} [Group X] [Group Y] [Finite X]
-    (e : X ≃* Y) (h : HasSemidihedralSylowTwo X) : HasSemidihedralSylowTwo Y := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, n, hn, ⟨eP⟩⟩ := h
-  have hsurj : Function.Surjective e.toMonoidHom := e.surjective
-  refine ⟨P.mapSurjective hsurj, n, hn, ⟨?_⟩⟩
-  exact ((P : Subgroup X).equivMapOfInjective e.toMonoidHom e.injective).symm.trans eP
 
 theorem sq_mem_pCore_of_commutator_centralizes {M : Subgroup G}
     (hF : generalizedFitting M = pCore 2 M) {x : G} (hxM : x ∈ M)
@@ -113,7 +98,7 @@ theorem sq_mem_pCore_of_commutator_centralizes {M : Subgroup G}
       commute_of_trivial_on_frattini hQ2 (hMQ hcM) hr hr2 hcr fun k s hs =>
         (T.zpow_mem hcT k).2 s hs
     have hcQ' : c ∈ Q := hCQ ⟨hcM, Subgroup.mem_centralizer_iff.mpr fun q hq => (hcQ q hq).symm⟩
-    have := eq_one_of_odd_of_isPGroup hQ2 hcQ' (by rw [hcr]; exact hr.odd_of_ne_two hr2)
+    have := Quasithin.F53Push.eq_one_of_odd_of_mem hQ2 hcQ' (by rw [hcr]; exact hr.odd_of_ne_two hr2)
     rw [this, orderOf_one] at hcr
     exact hr.one_lt.ne' hcr.symm
   have hT2 : IsPGroup 2 T := by
@@ -133,17 +118,6 @@ theorem sq_mem_pCore_of_commutator_centralizes {M : Subgroup G}
     exact hodd _ (T.pow_mem huT _) r hr hr2 (orderOf_pow_orderOf_div hpos hrd)
   exact le_inSubgroup_pCore hTM hMT hT2 hyT
 
-theorem frattini_ne_bot_of_exists_mul_self_ne_one {P : Subgroup G} (hP : IsPGroup 2 P) {x : G}
-    (hx : x ∈ P) (hxx : x * x ≠ 1) : frattini ↥P ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact (IsPGroup 2 ↥P) := ⟨hP⟩
-  intro h
-  have h1 := CFSG.pth_power_mem_frattini_of_isPGroup (R := ↥P) (p := 2) ⟨x, hx⟩
-  rw [h, Subgroup.mem_bot] at h1
-  apply hxx
-  have := congrArg Subtype.val h1
-  simpa [pow_two] using this
-
 theorem commute_of_conjSubgroup_le_of_isTI_cyclic {A : Subgroup G} (hcyc : IsCyclic ↥A)
     (hA2 : IsPGroup 2 A) (hTI : IsTI A) (h4 : 4 ≤ Nat.card ↥A) {S : Subgroup G}
     (hS : IsPGroup 2 S) {g h : G} (hg : conjSubgroup g A ≤ S) (hh : conjSubgroup h A ≤ S) :
@@ -156,7 +130,7 @@ theorem commute_of_conjSubgroup_le_of_isTI_cyclic {A : Subgroup G} (hcyc : IsCyc
       let e : ↥A ≃* ↥(conjSubgroup g A) :=
         A.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
       exact isCyclic_of_surjective e.toMonoidHom e.surjective
-    exact forall_mul_comm_of_isCyclic hcycg a ha b hb
+    exact comm_of_isCyclic_subgroup hcycg a ha b hb
   · let Δ : Set (Subgroup G) := {C | ∃ k : G, C = conjSubgroup k A ∧ C ≤ S}
     have hΔ := CFSG.ComponentClassification.Asc76X.lemma25 (S := S) (Δ := Δ) hS
       (fun C ⟨k, _, hC⟩ => hC)
@@ -175,7 +149,7 @@ theorem commute_of_conjSubgroup_le_of_isTI_cyclic {A : Subgroup G} (hcyc : IsCyc
           exact S.mul_mem (S.mul_mem (S.inv_mem hs) this) hs)
       (by
         rintro C ⟨k, rfl, -⟩ T ⟨k', rfl, -⟩
-        rw [card_conjSubgroup, card_conjSubgroup])
+        rw [Stroth80.natCard_conjSubgroup, Stroth80.natCard_conjSubgroup])
       (by
         rintro C ⟨k, rfl, hCS⟩
         have hC2 : IsPGroup 2 ↥(conjSubgroup k A) := hA2.map (MulAut.conj k).toMonoidHom
@@ -191,7 +165,7 @@ theorem commute_of_conjSubgroup_le_of_isTI_cyclic {A : Subgroup G} (hcyc : IsCyc
           omega
         have hmem : k * (r : G) * k⁻¹ ∈ conjSubgroup k A :=
           ⟨r, r.2, by simp [MulAut.conj_apply]⟩
-        refine frattini_ne_bot_of_exists_mul_self_ne_one hC2 hmem ?_
+        refine SolKNA.frattini_ne_bot_of_sq hC2 hmem ?_
         intro h1
         apply hrr
         have : (r : G) * r = k⁻¹ * ((k * r * k⁻¹) * (k * r * k⁻¹)) * k := by group
@@ -207,7 +181,7 @@ theorem commute_of_conjSubgroup_le_of_isTI_cyclic {A : Subgroup G} (hcyc : IsCyc
           apply hne
           have hle : A ≤ conjSubgroup (k⁻¹ * k') A := inf_eq_left.mp h1
           have heq' : A = conjSubgroup (k⁻¹ * k') A :=
-            Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+            Subgroup.eq_of_le_of_card_ge hle (by rw [Stroth80.natCard_conjSubgroup])
           calc conjSubgroup k A = conjSubgroup k (conjSubgroup (k⁻¹ * k') A) := by rw [← heq']
             _ = conjSubgroup k' A := by rw [← conjSubgroup_mul]; congr 1; group)
     have := hΔ _ ⟨g, rfl, hg⟩ _ ⟨h, rfl, hh⟩ heq
@@ -308,7 +282,7 @@ theorem STSetting.weaklyClosedInNormalizer_of_card_four (S : STSetting G K) (R :
   set A := sylowImg R with hAdef
   set M := Subgroup.normalizer (K : Set G) with hMdef
   have hA2 : IsPGroup 2 A := isPGroup_sylowImg R
-  have hcommA : IsCommSubgroup A := forall_mul_comm_of_isCyclic hcyc
+  have hcommA : IsCommSubgroup A := comm_of_isCyclic_subgroup hcyc
   have hNA : Subgroup.normalizer (A : Set G) = M := S.normalizer_sylowImg_eq R hcommA
   have hTI : IsTI A := S.isTI_sylowImg R hcommA
   have hF : generalizedFitting M = pCore 2 M :=
@@ -328,11 +302,11 @@ theorem STSetting.weaklyClosedInNormalizer_of_card_four (S : STSetting G K) (R :
   have hconjK₂ : ∀ m ∈ M, conjSubgroup m K₂ = K₂ := by
     intro m hm
     have hmA : m ∈ Subgroup.normalizer (A : Set G) := hNA ▸ hm
-    have hconjA : conjSubgroup m A = A := conjSubgroup_eq_self_iff.mpr hmA
+    have hconjA : conjSubgroup m A = A := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hmA
     have hle : conjSubgroup m K₂ ≤ A := hconjA ▸ Subgroup.map_mono hK₂
-    exact eq_of_card_eq_of_le_of_isCyclic hcyc hle hK₂ (by rw [card_conjSubgroup])
+    exact eq_of_card_eq_of_le_of_isCyclic hcyc hle hK₂ (by rw [Stroth80.natCard_conjSubgroup])
   have hMK₂ : M ≤ Subgroup.normalizer (K₂ : Set G) := fun m hm =>
-    conjSubgroup_eq_self_iff.mp (hconjK₂ m hm)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hconjK₂ m hm)
   have hNK₂ : Subgroup.normalizer (K₂ : Set G) = M := by
     refine le_antisymm ?_ hMK₂
     by_contra hnot
@@ -470,21 +444,21 @@ theorem STSetting.weaklyClosedInNormalizer_of_card_four (S : STSetting G K) (R :
       exact le_iSup (fun f : {f : G // conjSubgroup f K₂ ≤ M} => conjSubgroup (f : G) K₂)
         ⟨g⁻¹ * f, hmf⟩
     have hcardV : conjSubgroup g⁻¹ V = V :=
-      Subgroup.eq_of_le_of_card_ge hgV' (by rw [card_conjSubgroup])
+      Subgroup.eq_of_le_of_card_ge hgV' (by rw [Stroth80.natCard_conjSubgroup])
     have hgNV : g ∈ Subgroup.normalizer (V : Set G) := by
-      have := conjSubgroup_eq_self_iff.mp hcardV
+      have := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hcardV
       simpa using inv_mem this
     have hMV : M ≤ Subgroup.normalizer (V : Set G) := by
       intro m hm
-      refine conjSubgroup_eq_self_iff.mp ?_
-      exact Subgroup.eq_of_le_of_card_ge (hVM m hm) (by rw [card_conjSubgroup])
+      refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
+      exact Subgroup.eq_of_le_of_card_ge (hVM m hm) (by rw [Stroth80.natCard_conjSubgroup])
     have hlt : M < Subgroup.normalizer (V : Set G) :=
       lt_of_le_of_ne hMV (fun h' => hgM (by rw [h']; exact hgNV))
     have hVne : V ≠ ⊥ := fun h' => hK₂ne (eq_bot_iff.mpr (h' ▸ hK₂V))
     exact S.max.2 _ hlt ⟨V, hVne, hQ2.to_le hVQ, rfl⟩
   intro h hh
   have hh' : conjSubgroup h K₂ ≤ M := hNK₂ ▸ hh
-  exact conjSubgroup_eq_self_iff.mpr (hNK₂ ▸ hkey h hh')
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hNK₂ ▸ hkey h hh')
 
 theorem STSetting.dihedral_of_cyclic_ge_eight (hL25 : Asc76Lemma25) (S : STSetting G K)
     (R : Sylow 2 K) (hcyc : IsCyclic ↥(sylowImg R)) (h8 : 8 ≤ Nat.card ↥(sylowImg R)) :

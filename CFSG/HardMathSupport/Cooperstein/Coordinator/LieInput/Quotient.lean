@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.ParabLevi
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SquareGeneric
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabHub
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeCore
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 public import CFSG.LocalAnalysis.AGLEmbedding.Reduction
@@ -20,21 +19,22 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Background.SmithC27RDefs
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.Solvable
+public import CFSG.Foundations.Catalog
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -64,38 +64,6 @@ variable {K Y : Type} [Group K] [Group Y]
 end Defs
 
 section Helpers
-
-theorem isSolvable_sup_of_normalizes' {G : Type} [Group G] {R S : Subgroup G}
-    (hR : Group.IsSolvable ↥R) (hS : Group.IsSolvable ↥S)
-    (hSN : S ≤ Subgroup.normalizer (R : Set G)) : Group.IsSolvable ↥(R ⊔ S) := by
-  have hle : R ≤ R ⊔ S := le_sup_left
-  have hnorm : (R.subgroupOf (R ⊔ S)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr
-      (sup_le Subgroup.le_normalizer hSN)
-  have hRs : Group.IsSolvable ↥(R.subgroupOf (R ⊔ S)) :=
-    Group.isSolvable_of_isSolvable_injective (f := (Subgroup.subgroupOfEquivOfLe hle).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hle).injective
-  let φ : ↥S →* ↥(R ⊔ S) ⧸ R.subgroupOf (R ⊔ S) :=
-    (QuotientGroup.mk' (R.subgroupOf (R ⊔ S))).comp (Subgroup.inclusion le_sup_right)
-  have hφ : Function.Surjective φ := by
-    intro y
-    obtain ⟨v, rfl⟩ := QuotientGroup.mk'_surjective _ y
-    have hv : (v : G) ∈ (↑(S ⊔ R) : Set G) := by rw [sup_comm]; exact v.2
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right S R hSN] at hv
-    obtain ⟨s, hs, r, hr, hsr⟩ := hv
-    refine ⟨⟨s, hs⟩, ?_⟩
-    have hv' : v = Subgroup.inclusion le_sup_right ⟨s, hs⟩ *
-        (⟨r, Subgroup.mem_sup_left hr⟩ : ↥(R ⊔ S)) := Subtype.ext hsr.symm
-    show (QuotientGroup.mk' _) (Subgroup.inclusion le_sup_right ⟨s, hs⟩) = _
-    rw [hv', map_mul]
-    have : (QuotientGroup.mk' (R.subgroupOf (R ⊔ S))) (⟨r, Subgroup.mem_sup_left hr⟩ : ↥(R ⊔ S)) = 1 :=
-      (QuotientGroup.eq_one_iff _).mpr (by rw [Subgroup.mem_subgroupOf]; exact hr)
-    rw [this, mul_one]
-  have : Group.IsSolvable (↥(R ⊔ S) ⧸ R.subgroupOf (R ⊔ S)) :=
-    Group.isSolvable_of_surjective hφ
-  exact Group.isSolvable_of_ker_le_range (R.subgroupOf (R ⊔ S)).subtype
-    (QuotientGroup.mk' (R.subgroupOf (R ⊔ S)))
-    (by rw [QuotientGroup.ker_mk']; simp)
 
 theorem isSolvable_sup_of_normalizes {G : Type} [Group G] [Finite G] {R S : Subgroup G}
     (hR : IsPGroup 2 R) (hS : Group.IsSolvable ↥S)

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.HSL4Q13Mod
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
 public import CFSG.Quasithin.Background.B5NonB
 public import CFSG.Quasithin.Background.FFC4Ext
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -230,8 +231,8 @@ theorem false_of_excL45
       (hHKQ.trans (normalizer_le_normalizer_pCoreOf (r := 2) (K ⊔ Q))) (pCoreOf_isPGroup 2 _)
   obtain ⟨hUe, hred⟩ := C.isTwoReduced_U hF
   have hVU := C.V_le_U
-  have hUO := CFSG.Quasithin.le_pCoreOf_of_isTwoReducedIn hred
-  have hOU := CFSG.Quasithin.pCoreOf_le_centralizer_of_isTwoReducedIn hred
+  have hUO := A4.le_pCoreOf_of_isTwoReducedIn hred
+  have hOU := A4.pCoreOf_le_centralizer_of_isTwoReducedIn hred
   have hVQ : fsuV T I ≤ Q := le_inf (C.conf.V_le_tp.trans inf_le_left)
     (fun v hv => Subgroup.mem_centralizer_iff.2 fun w hw =>
       congrArg Subtype.val (S.comm.is_comm.comm ⟨w, hw⟩ ⟨v, hv⟩))
@@ -308,7 +309,7 @@ theorem false_of_excL45
   obtain ⟨hqKs, hZKs⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab
   have hSQ : SQTKGroup ↥H := sqtkGroup_of_pCoreOf_ne_bot S.hyp.fsu.qtke S.hyp.fsu.simple
     S.hyp.fsu.nonabelian C.conf.pCoreOf_ne_bot
-  have hSK : SQTKGroup ↥K := CFSG.Quasithin.B5.sqtk_of_le hSQ hKH
+  have hSK : SQTKGroup ↥K := InternalSec.sqtkGroup_mono hSQ hKH
   have hSKs : SQTKGroup ↥Ks :=
     CFSG.Quasithin.InternalSec.sqtkGroup_autOn hKV hSK ((pCoreOf_isPGroup 2 K).to_le hCK)
   have hAKQ : A ≤ autOn (K ⊔ Q) V' :=
@@ -338,11 +339,11 @@ theorem false_of_excL45
       set Cn := Subgroup.centralizer (Ks : Set (MulAut ↥V')) ⊓ autOn (K ⊔ Q) V' with hCn
       have hCn2 : IsPGroup 2 ↥Cn := by
         intro c
-        obtain ⟨g, hgKQ, hgc⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.1 c.2.2
+        obtain ⟨g, hgKQ, hgc⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 c.2.2
         obtain ⟨n, hn⟩ := h2 g hgKQ
         refine ⟨n, Subtype.ext ?_⟩
         have hKC : K ≤ Subgroup.normalizer (Subgroup.centralizer (V' : Set G) : Set G) :=
-          fun k hk => mem_normalizer_centralizer (hKV hk)
+          fun k hk => mem_normalizer_centralizer_of_mem_normalizer (hKV hk)
         rw [sup_comm] at hn
         rw [← SetLike.mem_coe,
           Subgroup.coe_mul_of_right_le_normalizer_left _ K hKC] at hn
@@ -362,7 +363,7 @@ theorem false_of_excL45
           rw [e1, map_mul, hz1, one_mul]
         have hmem : (c : MulAut ↥V') ^ 2 ^ n ∈ Ks := by
           rw [hcpow]
-          exact CFSG.QuasithinUnique.Setup.mem_autOn_iff.2 ⟨_, hk, rfl⟩
+          exact CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨_, hk, rfl⟩
         have hcen : (⟨_, hmem⟩ : ↥Ks) ∈ Subgroup.center ↥Ks := by
           refine Subgroup.mem_center_iff.2 fun b => Subtype.ext ?_
           have hcb := Subgroup.mem_centralizer_iff.1 (Subgroup.pow_mem _ c.2.1 (2 ^ n)) b b.2
@@ -407,7 +408,7 @@ theorem false_of_excL45
   have halt := alt15127_of_b51 h51 hI16 hA8 hV2' hB (Or.inl hPSL)
   have : Finite ↥Ks := Finite.of_equiv _ θc.symm.toEquiv
   have hcardKs : Nat.card ↥Ks = 20160 :=
-    (Nat.card_congr eK.toEquiv).trans card_statedSL_four_zmod1527d
+    (Nat.card_congr eK.toEquiv).trans StatedAPI.card_statedSL_four_zmod_two
   set F : Subgroup ↥V' := (S.vm e).subgroupOf V' with hFdef
   have hFcard : Nat.card ↥F = 16 :=
     (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVmV').toEquiv).trans S.card_vm
@@ -425,10 +426,10 @@ theorem false_of_excL45
       have htN : θ ^ j ∈ Subgroup.normalizer (V' : Set G) := hKV htK
       have hmem : (conjAct V' ⟨θ ^ j, htN⟩ ⟨w, hwV'⟩ * (⟨w, hwV'⟩ : ↥V')⁻¹)⁻¹ ∈ commV Ks :=
         Subgroup.inv_mem _ (Subgroup.subset_closure
-          ⟨_, CFSG.QuasithinUnique.Setup.mem_autOn_iff.2 ⟨_, htK, rfl⟩, _, rfl⟩)
+          ⟨_, CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨_, htK, rfl⟩, _, rfl⟩)
       refine ⟨_, hmem, ?_⟩
       rw [Subgroup.coe_subtype, Subgroup.coe_inv, Subgroup.coe_mul, Subgroup.coe_inv,
-        CFSG.QuasithinUnique.Setup.coe_conjAct_apply, commutatorElement_def]
+        F95gens_conjAct_apply, commutatorElement_def]
       group
     obtain ⟨z, hz, hzx⟩ := hle hx'
     have hzx' : z = x := Subtype.ext hzx
@@ -441,9 +442,9 @@ theorem false_of_excL45
     have h1 : (x : G) ∈ Subgroup.centralizer (K : Set G) := by
       refine Subgroup.mem_centralizer_iff.2 fun k hk => ?_
       have h2 := hxfix (conjAct V' ⟨k, hKV hk⟩)
-        (CFSG.QuasithinUnique.Setup.mem_autOn_iff.2 ⟨_, hk, rfl⟩)
+        (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨_, hk, rfl⟩)
       have h3 := congrArg Subtype.val h2
-      rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply] at h3
+      rw [F95gens_conjAct_apply] at h3
       calc k * (x : G) = k * x * k⁻¹ * k := by group
         _ = x * k := by rw [h3]
     exact Subtype.ext (hVmC _ (Subgroup.mem_subgroupOf.1 hxF) h1)
@@ -455,10 +456,10 @@ theorem false_of_excL45
       exact θc.symm_apply_apply a
     rw [hae]
     obtain ⟨g, hgL, hga⟩ :=
-      CFSG.QuasithinUnique.Setup.mem_autOn_iff.1 (Subgroup.mem_subgroupOf.1 ha)
+      CGT.PushingUpLit.BHS.mem_autOn_iff.1 (Subgroup.mem_subgroupOf.1 ha)
     rw [← hga]
     apply Subtype.ext
-    rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply]
+    rw [F95gens_conjAct_apply]
     have h1 := Subgroup.mem_centralizer_iff.1 hgL.2 (u : G) (vm_le (Subgroup.mem_subgroupOf.1 hu))
     rw [← h1]
     group
@@ -471,12 +472,12 @@ theorem false_of_excL45
         exact inf_le_inf_left _ (hZ.trans inf_le_left)
       exact (card_le_wedge θc hW hFcomm hFZ hFsc).trans (by norm_num)
     · exfalso
-      have hinj := CFSG.Quasithin.FFC.injective_of_faithful_sec
+      have hinj := FFModel.RealizesVia.injective_of_faithful_on
         (CFSG.Quasithin.FFC.extSq_faithful (by norm_num)) hπ
       have h1 := Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)
       rw [hcardKs] at h1
       have h2 : Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 5 (ZMod 2)) = 9999360 :=
-        card_statedSL_five_zmod1527d
+        StatedAPI.card_statedSL_five_zmod_two
       have h3 : Nat.card (FFModel.extSq (ZMod 2) 5).Gam = 9999360 := h2
       omega
     · rcases hn with rfl | rfl
@@ -497,7 +498,7 @@ theorem false_of_excL45
         have h1 := CFSG.Quasithin.card_eq_of_nat_realizes1527d h₁
         rw [hcardKs] at h1
         have h2 : Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 5 (ZMod 2)) = 9999360 :=
-          card_statedSL_five_zmod1527d
+          StatedAPI.card_statedSL_five_zmod_two
         omega
     · rcases hn with rfl | rfl
       · have hind' : ∀ j, Is j ⊓ ⨆ (j' : Fin k) (_ : j' ≠ j), Is j' = ⊥ := fun j => by
@@ -520,7 +521,7 @@ theorem false_of_excL45
         have h1 := CFSG.Quasithin.card_eq_of_nat_realizes1527d (hreal ⟨0, by omega⟩)
         rw [hcardKs] at h1
         have h2 : Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 5 (ZMod 2)) = 9999360 :=
-          card_statedSL_five_zmod1527d
+          StatedAPI.card_statedSL_five_zmod_two
         omega
   omega
 

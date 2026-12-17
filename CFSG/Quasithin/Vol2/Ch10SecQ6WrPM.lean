@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WrP
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -103,14 +104,6 @@ theorem eq_zero_of_const {u : Fin 5 → ZMod 2} (hu : IsO u) (hc : ∀ i i', u i
   funext i
   rw [hc i 0, hu]
   rfl
-
-theorem zmod_two_add_eq {x y z w : ZMod 2} (h : x + y = z + w) : x + z = y + w := by
-  revert x y z w
-  decide
-
-theorem zmod_two_eq_of_add {x y : ZMod 2} (h : x + y = 0) : x = y := by
-  revert x y
-  decide
 
 theorem zmod_two_add_self (x : ZMod 2) : x + x = 0 := by
   revert x

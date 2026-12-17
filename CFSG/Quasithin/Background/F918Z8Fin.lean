@@ -15,11 +15,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 
-theorem d321_qhat_congr {W : Type} [CommGroup W] [Finite W] {X : Subgroup (MulAut W)}
-    {V₁ V₂ : Subgroup W} (h : V₁ = V₂) : qhatOf (autSub X V₁) = qhatOf (autSub X V₂) := by
-  subst h
-  rfl
-
 theorem d321_norm_case (hL38 : D3L38) (hDeep : D310Deep)
     (hC : D321Core)
     {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
@@ -31,7 +26,7 @@ theorem d321_norm_case (hL38 : D3L38) (hDeep : D310Deep)
   have htriv := hc.1
   rcases hc.2.2.2 with h1 | ⟨-, ⟨s, hsT, hsL, hsV⟩, hs2, -⟩
   · have hqV : qhatOf (autSub (Mp ⊔ T) V) ≤ ((2 : ℚ) : WithTop ℚ) := by
-      rw [← d321_qhat_congr h1]
+      rw [← qhatOf_autSub_congr h1]
       exact hc.2.2.1
     exact ⟨(d321_struct hL38 hstd htT htL hMp htriv).1,
       (d321_struct hL38 hstd htT htL hMp htriv).2,
@@ -42,7 +37,7 @@ theorem d321_norm_case (hL38 : D3L38) (hDeep : D310Deep)
     have h2 := (hs2 s hsT hsL hsV).1
     have hstrict : V < commSub (orbSup T V) L := by
       rw [h2]
-      have hne : V.map s.toMonoidHom ≠ V := fun h => hsV (mem_stabSub_iff_map_eq.mpr h)
+      have hne : V.map s.toMonoidHom ≠ V := fun h => hsV (StabLat.mem_stabSub_iff_map.mpr h)
       refine lt_of_le_of_ne le_sup_left fun h => hne ?_
       have hle : V.map s.toMonoidHom ≤ V :=
         (le_sup_right : V.map s.toMonoidHom ≤ V ⊔ V.map s.toMonoidHom).trans h.ge

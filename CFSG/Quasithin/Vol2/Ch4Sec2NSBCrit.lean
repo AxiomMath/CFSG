@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.C48PfA
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBKer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -10,10 +14,6 @@ namespace CFSG.Quasithin.H13.Ch4.NSB
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Quasithin.H13
 open CFSG.Blueprint CFSG.Quasithin.A4 CFSG.Quasithin.H13.Ch4 CFSG.Quasithin.CosetGraph
 open scoped commutatorElement Pointwise
-
-private theorem rPlus_eq_pCoreOf' {G : Type} [Group G] [Finite G] {T M L Mm I H K : Subgroup G}
-    {m k : ℕ} (hd : NoSumBigData G T M L Mm I H K m k) : rPlus T M L = pCoreOf 2 (L ⊔ T) := by
-  rw [hd.1.pCoreOf_sup_eq_inf, hd.2.2.1.conjClosure_eq]
 
 private theorem mem_normalizer_centralizerSection_nsb {G : Type} [Group G] [Finite G]
     {M L : Subgroup G} {g : G} (hM : g ∈ M) (hL : g ∈ Subgroup.normalizer (L : Set G)) :
@@ -40,34 +40,15 @@ private theorem mem_normalizer_centralizerSection_nsb {G : Type} [Group G] [Fini
   have := key (M.inv_mem hM) (Subgroup.inv_mem _ hL) _ hx
   simpa [mul_assoc] using this
 
-private theorem mem_normalizer_centralizer_nsb {G : Type} [Group G] {V : Subgroup G} {g : G}
-    (hV : g ∈ Subgroup.normalizer (V : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := by
-  have key : ∀ {g : G}, g ∈ Subgroup.normalizer (V : Set G) →
-      ∀ c ∈ Subgroup.centralizer (V : Set G), g * c * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro v hv
-    have hv' : g⁻¹ * v * g ∈ V := (Subgroup.mem_normalizer_iff''.mp hg v).mp hv
-    have h1 := (Subgroup.mem_centralizer_iff.mp hc) _ hv'
-    calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * v * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * v := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨fun hc => key hV c hc, fun hc => ?_⟩
-  have := key (Subgroup.inv_mem _ hV) _ hc
-  simpa [mul_assoc] using this
-
 theorem amalgamData_of (h31 : Lemma31) (_h32 : Lemma32) (hK : KRInfGammaZero) : AmalgamData := by
   intro G _ _ T M L Mm I H K m k hch hIV
   have hd : NoSumBigData G T M L Mm I H K m k := hch.1
   have hcf : Conf4212 G T M L I H K := hd.2.2.1
   obtain ⟨hRlt, hRC⟩ := h31 G T M L Mm I H K m k hd
-  have hrP : rPlus T M L = pCoreOf 2 (L ⊔ T) := rPlus_eq_pCoreOf' hd
+  have hrP : rPlus T M L = pCoreOf 2 (L ⊔ T) := rPlus_eq_pCoreOf hd
   refine ⟨hK G T M L Mm I H K m k hch hIV, ?_, ?_, ?_⟩
   ·
-    obtain ⟨s, hsP, hsN, hsR⟩ := exists_mem_normalizer_not_mem (P := rPlus T M L)
+    obtain ⟨s, hsP, hsN, hsR⟩ := exists_mem_normalizer_not_mem_of_lt' (P := rPlus T M L)
       (hrP ▸ pCoreOf_isPGroup 2 (L ⊔ T)) hRlt
     have hmem : ∀ x ∈ rPlus T M L, x ∈ Subgroup.normalizer ((pCoreOf 2 I : Subgroup G) : Set G) →
         x ∈ gammaZero T M L I := fun x hx hxN => ⟨⟨hx.2, hxN⟩, hRC hx⟩
@@ -85,19 +66,13 @@ theorem amalgamData_of (h31 : Lemma31) (_h32 : Lemma32) (hK : KRInfGammaZero) : 
     have hiV : i ∈ Subgroup.normalizer ((vV T L : Subgroup G) : Set G) := hIV hi
     exact Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.inf_normalizer_le_normalizer_inf ⟨hiC, Subgroup.le_normalizer hiR⟩,
-        mem_normalizer_centralizer_nsb hiV⟩
+        mem_normalizer_centralizer_of_mem_normalizer hiV⟩
   ·
     have hΩ : K ≤ Subgroup.normalizer
         (omegaOneCenterOf (pCoreOf 2 (K ⊔ pCoreOf 2 I)) : Set G) :=
       (le_sup_left.trans (le_normalizer_pCoreOf 2 (K ⊔ pCoreOf 2 I))).trans
         (normalizer_le_normalizer_omegaOneCenterOf _)
-    exact (commutator_le_left_of_le_normalizer hΩ).trans (omegaOneCenterOf_le _)
-
-private theorem mem_normalizer_commutator_nsb {G : Type} [Group G] {X Y : Subgroup G} {g : G}
-    (hX : g ∈ Subgroup.normalizer (X : Set G)) (hY : g ∈ Subgroup.normalizer (Y : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅X, Y⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hX hY ⊢
-  rw [Subgroup.map_commutator, hX, hY]
+    exact (commutator_le_left_of_le_normalizer hΩ).trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
 
 theorem le_normalizer_uZero {G : Type} [Group G] [Finite G] {I H K : Subgroup G}
     (hIH : I ≤ H) (hHK : H ≤ Subgroup.normalizer (K : Set G)) :
@@ -110,7 +85,7 @@ theorem le_normalizer_uZero {G : Type} [Group G] [Finite G] {I H K : Subgroup G}
       (omegaOneCenterOf (pCoreOf 2 (K ⊔ pCoreOf 2 I)) : Set G) :=
     (le_normalizer_pCoreOf 2 _).trans (normalizer_le_normalizer_omegaOneCenterOf _)
   intro a ha
-  exact mem_normalizer_commutator_nsb (hAΩ ha) (hAK ha)
+  exact mem_normalizer_commutator_of_mem (hAΩ ha) (hAK ha)
 
 theorem uZero_le_kerA {G : Type} [Group G] [Finite G] {I K B : Subgroup G}
     (hUO : uZero I K ≤ pCoreOf 2 (K ⊔ pCoreOf 2 I)) (hOR : pCoreOf 2 (K ⊔ pCoreOf 2 I) ≤ pCoreOf 2 I)

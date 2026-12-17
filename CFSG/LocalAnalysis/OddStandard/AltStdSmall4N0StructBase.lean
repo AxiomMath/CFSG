@@ -162,15 +162,15 @@ theorem mem_B0_iff (x : G) :
     · refine ⟨i, Or.inr ?_⟩
       rw [hk, h, zpow_one, eps_comm_z hn c]
   · rintro ⟨i, rfl | rfl⟩
-    · exact mem_sup_left (eps_mem_E θ hn i)
-    · exact mul_mem (mem_sup_right (mem_zpowers z)) (mem_sup_left (eps_mem_E θ hn i))
+    · exact Subgroup.mem_sup_left (eps_mem_E θ hn i)
+    · exact mul_mem (Subgroup.mem_sup_right (mem_zpowers z)) (Subgroup.mem_sup_left (eps_mem_E θ hn i))
 
 omit [Finite G] c in
-theorem z_mem_B0 : z ∈ E θ hn ⊔ zpowers z := mem_sup_right (mem_zpowers z)
+theorem z_mem_B0 : z ∈ E θ hn ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
 
 omit [Finite G] c in
 theorem eps_mem_B0 (i : Fin 8) : eps θ hn i ∈ E θ hn ⊔ zpowers z :=
-  mem_sup_left (eps_mem_E θ hn i)
+  Subgroup.mem_sup_left (eps_mem_E θ hn i)
 
 theorem mem_N0_of_mem_L {l : G} (hl : l ∈ L) (h : ∀ i, ∃ j, l * eps θ hn i * l⁻¹ = eps θ hn j) :
     l ∈ N0 θ hn z := by

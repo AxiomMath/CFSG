@@ -28,11 +28,6 @@ structure WreathedBStarInputs (σ : Setting G) : Prop where
   ii49i : ∀ X : Subgroup G, X ≤ σ.N → IsPGroup σ.p X → σ.D ≤ Subgroup.normalizer (X : Set G) →
     ∀ y ∈ X, σ.x₂ * y * σ.x₂⁻¹ * y⁻¹ ∈ σ.ON
 
-theorem II61D_of (σ : Setting G) : ∀ H : Subgroup G, σ.D ≤ H → IsDGroupWrt (σ.T.subgroupOf H) →
-    ∀ r : ℕ, r.Prime → r ≠ 2 → CFSG.pCore r H ≠ ⊥ → CFSG.pPrimeCore r H ≤ CFSG.oddCore H →
-      IsPStable r H :=
-  fun _ _ hW r hr hr2 hOp _ => haveI : Fact r.Prime := ⟨hr⟩; isPStable_of_isDGroup hr2 hW.1 hOp
-
 theorem II61Q_of
     {σ : Setting G} (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) :
     ∀ r : ℕ, r.Prime → r ∣ Nat.card σ.ON → r ≠ σ.p → ∀ H ∈ σ.familyL r,
@@ -88,7 +83,7 @@ theorem wreathedSetting_theoremBStar_of_inputs
     (σ.cStructure_of hσ hN hT) (σ.lemmaV31_of hσ hII hN) (σ.lemmaV33_of hσ hII hN)
     (σ.propR1Input_of hσ hII hN
       (wreathedSetting_r1NFacts hnonab n hn S e hfour p f hp hpodd hf hq hlocal))
-    (σ.propR2Input_of hσ h91 (II61D_of σ)
+    (σ.propR2Input_of hσ h91 (Setting.isPStable_of_isDGroupWrt σ)
       (wreathedSetting_h_R23 hnonab n hn S e hfour p f hp hpodd hf hq hlocal))
     h32 h61 h62 h71 h81 h83 h91
   have hV61 := σ.corollaryV61 hσ hII (σ.notTotallyInvertedOrdinary_of_stages h₁ h₂)

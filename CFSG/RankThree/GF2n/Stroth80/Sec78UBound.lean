@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec79OmegaFixed
 public import CFSG.RankThree.GF2n.Stroth80.Sec78OmegaA2Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -36,17 +38,6 @@ theorem uBound_of_c2 (E : ElemMatrixIso Q X) (hQ : (polarBilin Q).Nondegenerate)
   obtain ⟨-, h2', h3'⟩ := stroth_2_1_ii_omega_fixed_of_hom E φ hφ hQ h2 hker hu' hu huu'' hL₂ hL₁
     hdec.symm h4 hy hn
   exact ⟨h2', h3'⟩
-
-theorem card_sup_le_mul {Y : Type*} [AddCommGroup Y] [Finite Y] (A B : AddSubgroup Y) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card ↥A * Nat.card ↥B := by
-  have hs : Function.Surjective (fun p : ↥A × ↥B =>
-      (⟨(p.1 : Y) + (p.2 : Y), AddSubgroup.mem_sup.mpr ⟨p.1, p.1.2, p.2, p.2.2, rfl⟩⟩ :
-        ↥(A ⊔ B))) := by
-    rintro ⟨x, hx⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := AddSubgroup.mem_sup.mp hx
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  have := Nat.card_le_card_of_surjective _ hs
-  rwa [Nat.card_prod] at this
 
 theorem uBound (E : ElemMatrixIso Q X)
     (hQ : (polarBilin Q).Nondegenerate) (h6 : 6 ≤ Fintype.card ι) {R : Type*} [Group R]
@@ -156,7 +147,7 @@ theorem uBound (E : ElemMatrixIso Q X)
         (MulAction.injective r')]
     have hcardsup : Nat.card ↥((comm Y y).range ⊔ (comm Y y').range) ≤
         Nat.card ↥(comm Y y).range ^ 2 :=
-      (card_sup_le_mul _ _).trans (by rw [pow_two]; exact Nat.mul_le_mul le_rfl hcard')
+      (a2_card_sup_le _ _).trans (by rw [pow_two]; exact Nat.mul_le_mul le_rfl hcard')
     have hC₁ : Nat.card ↥(fixedSub Y (L₁ : Set R)) ≤ Nat.card ↥(comm Y y).range ^ 2 := by
       rw [← hl1]
       exact (AddSubgroup.card_le_of_le hrange).trans hcardsup

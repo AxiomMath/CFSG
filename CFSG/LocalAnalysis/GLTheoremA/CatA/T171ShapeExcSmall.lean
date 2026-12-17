@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeCentCoprimeOut
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2Cl4E0
 public import CFSG.LargeExtraspecial.DW2AOut
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFExclusionsTwo
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -65,7 +66,7 @@ theorem isPGroup_outer_of_ambiguous_two {S : Type} [Group S]
       outer_card_dvd_two_of_equiv_outside_six (G := S) (n := 8) (by norm_num) e
     exact IsPGroup.of_card_dvd_pow (p := 2) (n := 1) hdvd
   · have hmodel : StatedClassicalModel S .PSL 2 q.p q.exponent :=
-      CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     have hq' : q.p ^ q.exponent = 7 := by
       rw [← TauCeti.PrimePower.card_def]
       exact hq7
@@ -111,7 +112,7 @@ theorem smallExit_of_D4At {P : TauCeti.LieTypeIndex → Prop} (hD4 : SmallExitD4
   have hpOdd : Odd p := hp.odd_of_ne_two hp2
   have hbp : b ^ p = 1 := hS.elem.2 b hS.b_mem
   have hpow : MI.indAut p J b hS.b_norm ^ p = 1 :=
-    CFSG.LocalAnalysis.GLTheoremA.K155X.l154_indAut_pow_eq_one hS.b_norm hbp
+    FP.indAut_pow_eq_one hS.b_norm hbp
   refine (MI.indAut_mem_inner_iff hp hS.pcomp hS.b_norm).1 ?_
   by_cases h360 : Nat.card (PSimple p J) = 360
   · obtain ⟨hsimple, hnab⟩ := chev_pSimple_simple_nonabelian hp hS.pcomp

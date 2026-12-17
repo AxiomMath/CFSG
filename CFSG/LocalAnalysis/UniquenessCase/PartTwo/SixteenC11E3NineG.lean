@@ -48,7 +48,7 @@ theorem s1611e3_nine_five_le_rkIdx {D : Data G} (h : S1611e3Std D) {V₀ V L : S
     (h3 : 3 ≤ rk ↥E) : 5 ≤ rkIdx (fixV E) := by
   classical
   obtain ⟨g, hg⟩ := s1611e3_nine_two D h.h1217 hV hc (s1611e3_nine_v1Sub h9) h9
-  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have h9' := h9
   obtain ⟨-, hL3, hs15, hsum, -⟩ := h9
   have h9rk : rk ↥(commSub ⊤ (lBar V₀ V hV L)) = 9 :=
@@ -64,7 +64,7 @@ theorem s1611e3_nine_five_le_rkIdx {D : Data G} (h : S1611e3Std D) {V₀ V L : S
       rcases hg.conj x (hE hxE) with hh | hh
       · exact hh
       · exact absurd hh fun hhh => hcase ⟨x, hxE, hhh⟩
-    have hL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16c167_isPSL_of_isL3 hL3
+    have hL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16n9b_isPSL_of_isL3 hL3
     obtain ⟨hind, hsup⟩ :=
       s16t_case9_directSum D h.h1217 hV hc.setting.hyp151 (s1611e3_nine_v1Sub h9') hc.ne_bot
     have hrk0 : rk ↥(wTil V₀ V hV L) = 9 :=

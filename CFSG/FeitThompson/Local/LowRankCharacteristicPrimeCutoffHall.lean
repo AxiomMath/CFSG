@@ -10,6 +10,9 @@ import CFSG.FeitThompson.Local.LowRankSmallestPrimeHallReduction
 import CFSG.FeitThompson.Local.FreeActionKernelGrowthProperInvariant
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson
 
@@ -146,7 +149,7 @@ theorem piCore_primesGE_eq_piCore_primesGT_sup_sylow (hp : p.Prime)
     · rw [Nat.primeFactors_prime_pow hpos.ne' hp, Finset.mem_singleton] at hr
       subst hr
       exact ⟨hp, le_rfl⟩
-  have hrel : Nat.card ↥K * K.relIndex L = Nat.card ↥L := natCard_mul_relIndex hKL
+  have hrel : Nat.card ↥K * K.relIndex L = Nat.card ↥L := ComponentClassification.AutL2Facts.card_mul_relIndex hKL
   have hrelne : K.relIndex L ≠ 0 := by
     intro h
     rw [h, mul_zero] at hrel
@@ -190,7 +193,7 @@ theorem piCore_primesGE_eq_piCore_primesGT_sup_sylow (hp : p.Prime)
       (Nat.Coprime.pow_right _ ((Nat.Prime.coprime_iff_not_dvd hp).2 hpK).symm) h1 h2
   have : K.Normal := Subgroup.normal_of_characteristic _
   have hsupcard : Nat.card ↥(K ⊔ (P : Subgroup E)) = Nat.card ↥K * p ^ a := by
-    have h := natCard_mul_mul_natCard_inf K (P : Subgroup E)
+    have h := card_setMul_mul_card_inf K (P : Subgroup E)
     rw [hinf, mul_one, hPcard] at h
     rw [← h]
     exact Nat.card_congr (Set.equivOfEq (Subgroup.normal_mul K (P : Subgroup E)))

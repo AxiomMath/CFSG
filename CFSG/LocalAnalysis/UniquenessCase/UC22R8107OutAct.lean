@@ -10,6 +10,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22OddPRank
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2251c
 import CFSG.LocalAnalysis.UniquenessCase.UC6Mod
 import CFSG.RankThree.PartTwo.KFacts.K72Omega
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.RankThree.PartOne.S11d.OutCentral
 
 public section
 
@@ -66,7 +69,7 @@ theorem exists_inverting {M L B : Subgroup G} {b₀ a : G} (hL : L ∈ calC M)
   have hcop : ¬ 3 ∣ Nat.card (pCoreOf 2 L) :=
     P2251c.not_dvd_card_of_isPGroup_two (UC6S846.isPGroup_pCoreOf L) Nat.prime_three (by norm_num)
   set ā : Bar2 L := QuotientGroup.mk (⟨a, haL⟩ : ↥L) with hā
-  have hā1 : ā ≠ 1 := fun h => P2251c.not_mem_of_orderOf_eq_three (UC6S846.isPGroup_pCoreOf L)
+  have hā1 : ā ≠ 1 := fun h => RankThree.PartTwo.Late.not_mem_of_isPGroup_two (UC6S846.isPGroup_pCoreOf L)
     ha3 (mem_map.2 ⟨⟨a, haL⟩, (QuotientGroup.eq_one_iff _).1 h, rfl⟩)
   have hā3 : ā ^ 3 = 1 := by
     rw [hā, ← QuotientGroup.mk_pow, show (⟨a, haL⟩ : ↥L) ^ 3 = 1 from Subtype.ext (by
@@ -75,7 +78,7 @@ theorem exists_inverting {M L B : Subgroup G} {b₀ a : G} (hL : L ∈ calC M)
     rw [pRank_bar2_eq_of_odd Nat.prime_three (by norm_num), hr]
   have hfix : UC6S846.rhoL L ⟨b₀, hb₀N⟩ ā = ā := by
     refine (UC6S846.rhoL_fix_iff L _ _).2 ?_
-    have h := mem_centralizer_iff.1 hac b₀ (mem_sup_left (mem_zpowers b₀))
+    have h := mem_centralizer_iff.1 hac b₀ (Subgroup.mem_sup_left (mem_zpowers b₀))
     change b₀ * a * b₀⁻¹ * a⁻¹ ∈ pCoreOf 2 L
     rw [h, mul_inv_cancel_right, mul_inv_cancel]
     exact one_mem _
@@ -99,20 +102,20 @@ theorem exists_inverting {M L B : Subgroup G} {b₀ a : G} (hL : L ∈ calC M)
   have hESt : zpowers b₀ ⊔ B ≤ ((MulAction.stabilizer (MulAut (Bar2 L))
       (QuotientGroup.mk y' : Bar2 L)).comap (UC6S846.rhoL L)).map
         (normalizer (L : Set G)).subtype :=
-    sup_le (zpowers_le.2 ⟨⟨b₀, hb₀N⟩, hy, rfl⟩) fun u hu => ⟨⟨u, hBL (mem_sup_right hu)⟩, by
+    sup_le (zpowers_le.2 ⟨⟨b₀, hb₀N⟩, hy, rfl⟩) fun u hu => ⟨⟨u, hBL (Subgroup.mem_sup_right hu)⟩, by
       change UC6S846.rhoL L _ (QuotientGroup.mk y') = _
       rw [hB u _ hu, MulAut.one_apply], rfl⟩
   have hq : ∀ u ∈ zpowers b₀ ⊔ B, (y' : G)⁻¹ * (u * y' * u⁻¹) ∈ pCoreOf 2 L := by
     intro u hu
     obtain ⟨⟨v, hvN⟩, hv, rfl⟩ := hESt hu
-    have h := (mem_normalizer_iff.1 (UC6S846.normalizer_le_normalizer_pCoreOf L
+    have h := (mem_normalizer_iff.1 (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L
       (le_normalizer (L.inv_mem y'.2))) _).1 ((UC6S846.rhoL_fix_iff L ⟨v, hvN⟩ y').1 hv)
     change (y' : G)⁻¹ * (v * y' * v⁻¹) ∈ pCoreOf 2 L
     rwa [show (y' : G)⁻¹ * (v * y' * v⁻¹ * (y' : G)⁻¹) * (y' : G)⁻¹⁻¹ =
       (y' : G)⁻¹ * (v * y' * v⁻¹) by group] at h
   obtain ⟨c, hcy, hcE⟩ := UC6.exists_fixed_in_coset_uc6 (zpowers b₀ ⊔ B) (pCoreOf 2 L) hBp hcop
     (fun x hx f hf => (mem_normalizer_iff.1
-      (UC6S846.normalizer_le_normalizer_pCoreOf L (hBL hx)) f).1 hf) (y' : G) hq
+      (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L (hBL hx)) f).1 hf) (y' : G) hq
   have hcL : c ∈ L := by
     simpa using L.mul_mem y'.2 (CFSG.LieType.BorelTits.pCoreOf_le 2 L hcy)
   have hcC : c ∈ centralizer ((zpowers b₀ ⊔ B : Subgroup G) : Set G) :=
@@ -130,7 +133,7 @@ theorem exists_inverting {M L B : Subgroup G} {b₀ a : G} (hL : L ∈ calC M)
       QuotientGroup.mk_mul, QuotientGroup.mk_inv, QuotientGroup.mk_zpow, hcbar, ← conj_zpow, ← hā,
       hyā, inv_zpow, inv_mul_cancel]
   obtain ⟨t, htC, ht⟩ := exists_inverting_of_mod (K := L) (fun x hx =>
-      UC6S846.normalizer_le_normalizer_pCoreOf L (le_normalizer hx)) inf_le_left hcop
+      RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L (le_normalizer hx)) inf_le_left hcop
     (zpowers_le.2 ⟨haL, hac⟩) (by rw [Nat.card_zpowers, ha3]) ⟨hcL, hcC⟩ hmod
   exact ⟨t, htC, ht a (mem_zpowers a)⟩
 

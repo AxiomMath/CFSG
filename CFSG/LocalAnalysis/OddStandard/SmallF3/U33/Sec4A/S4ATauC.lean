@@ -40,14 +40,6 @@ section Action
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G}
 
-theorem hyp_conj_mem_L (h : Hyp G t L) {g : G} (hg : g ∈ invCent t) {x : G} (hx : x ∈ L) :
-    g * x * g⁻¹ ∈ L := by
-  have hxH : x ∈ invCent t := L_le_invCent h hx
-  have hmem : (⟨g, hg⟩ : ↥(invCent t)) * (⟨x, hxH⟩ : ↥(invCent t)) *
-      (⟨g, hg⟩ : ↥(invCent t))⁻¹ ∈ L.subgroupOf (invCent t) :=
-    h.normal.conj_mem ⟨x, hxH⟩ (Subgroup.mem_subgroupOf.mpr hx) ⟨g, hg⟩
-  simpa using (Subgroup.mem_subgroupOf.mp hmem)
-
 @[expose] noncomputable def ctxConjAut (h : Hyp G t L) (g : ↥(invCent t)) : MulAut ↥L where
   toFun x := ⟨(g : G) * (x : G) * (g : G)⁻¹, hyp_conj_mem_L h g.2 x.2⟩
   invFun x := ⟨(g : G)⁻¹ * (x : G) * (g : G), by
@@ -185,10 +177,6 @@ theorem wreathGrp_le_S (h : Ctx0 t L S x₁ x₂ lam rho) : wreathGrp x₁ x₂ 
   rw [← h.inf_eq]
   exact inf_le_left
 
-theorem wreathGrp_le_L_ctx0 (h : Ctx0 t L S x₁ x₂ lam rho) : wreathGrp x₁ x₂ lam ≤ L := by
-  rw [← h.inf_eq]
-  exact inf_le_right
-
 @[expose] noncomputable def ctxConjHomS (h : Ctx0 t L S x₁ x₂ lam rho) : ↥S →* MulAut ↥L :=
   (ctxConjHom h.hyp).comp (Subgroup.inclusion h.le_invCent)
 
@@ -262,7 +250,7 @@ theorem S_eq_of_mem (h : Ctx0 t L S x₁ x₂ lam rho)
   have hτX : tau ∈ twoCore t ⊔ m12Grp x₁ x₂ lam tau :=
     Subgroup.mem_sup_right (Subgroup.subset_closure (by simp))
   have hAL : twoCore t ⊔ wreathGrp x₁ x₂ lam ≤ twoCore t ⊔ L :=
-    sup_le_sup_left (wreathGrp_le_L_ctx0 h) _
+    sup_le_sup_left (pt_wreath_le_L h) _
   have hmul := Subgroup.relIndex_mul_relIndex _ _ _ hAX hXS
   rw [hidx] at hmul
   have hne1 : (twoCore t ⊔ wreathGrp x₁ x₂ lam).relIndex

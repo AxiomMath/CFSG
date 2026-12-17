@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.SlpRelSound
 public import Certificates.Kernel.Fi22Core.Conj
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Fi22CoverDefs
 public import CFSG.Sporadic.Fi22.Class
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit
 
 theorem frcV_eq (x : V) (k : V → Bool) : frcV x k = k x := by
   unfold frcV
-  rw [strictB_eq, strictB_eq]
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB]
 
 theorem fi22_cfg_of_rels {G : Type*} [Group G] (r : ℕ → G)
     (hr : ∀ p ∈ fi22HeisRels, (p.1.map r).prod = (p.2.map r).prod) (hz : r fi22HeisZ ≠ 1) :
@@ -26,13 +27,13 @@ theorem fi22_cfg_of_rels {G : Type*} [Group G] (r : ℕ → G)
     List.prod_nil, mul_one] at hr
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
     h20, h21, h22, h23, h24, h25, h26, h27, h28, -⟩ := hr
-  refine ⟨_, _, _, heisCfg_three_three (pow_three_of_word h1) (pow_three_of_word h2)
-    (pow_three_of_word h3) (pow_three_of_word h7) h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19
+  refine ⟨_, _, _, heisCfg_three_three (CFSG.pow_three_of_word h1) (CFSG.pow_three_of_word h2)
+    (CFSG.pow_three_of_word h3) (CFSG.pow_three_of_word h7) h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19
     h20 h21 h22 h23 h24 h25 h26 h27 h28 hz, fun i => ?_⟩
   fin_cases i
-  · exact pow_three_of_word h4
-  · exact pow_three_of_word h5
-  · exact pow_three_of_word h6
+  · exact CFSG.pow_three_of_word h4
+  · exact CFSG.pow_three_of_word h5
+  · exact CFSG.pow_three_of_word h6
 
 theorem fi22_cover_of_rels {G : Type*} [Group G] (r : ℕ → G)
     (hr : ∀ p ∈ fi22CoverRels, (p.1.map r).prod = (p.2.map r).prod) (hz : r 41 ≠ 1) :
@@ -42,10 +43,10 @@ theorem fi22_cover_of_rels {G : Type*} [Group G] (r : ℕ → G)
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
     h20, h21, h22, h23, h24, h25, h26, h27, h28, dBp0, dBp1, dBp2, dBq0, dBq1, dBq2, dBz, dAp0,
     dAp1, dAp2, dAq0, dAq1, dAq2, dAz, np0, nq0, np1, nq1, nz, -⟩ := hr
-  exact ⟨heisCfg_three_three (pow_three_of_word h1) (pow_three_of_word h2)
-    (pow_three_of_word h3) (pow_three_of_word h7) h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19
+  exact ⟨heisCfg_three_three (CFSG.pow_three_of_word h1) (CFSG.pow_three_of_word h2)
+    (CFSG.pow_three_of_word h3) (CFSG.pow_three_of_word h7) h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19
     h20 h21 h22 h23 h24 h25 h26 h27 h28 hz,
-    pow_three_of_word h4, pow_three_of_word h5, pow_three_of_word h6,
+    CFSG.pow_three_of_word h4, CFSG.pow_three_of_word h5, CFSG.pow_three_of_word h6,
     dBp0, dBp1, dBp2, dBq0, dBq1, dBq2, dBz, dAp0, dAp1, dAp2, dAq0, dAq1, dAq2, dAz,
     np0, nq0, np1, nq1, nz⟩
 
@@ -70,7 +71,7 @@ theorem fi22SlpK_conj {ml : Nat → Nat → V → V → V} {sp₀ : Nat} {la lb 
     (h : (strictB sp₀ fun sp => frcV la fun a => frcV lb fun b => frcV li fun one =>
       slpRelK frcV (ml (nat_lit 77) sp) one eqF nz [a, b] prog ps ne) = true) :
     slpRelK frcV (ml (nat_lit 77) sp₀) li eqF nz [la, lb] prog ps ne = true := by
-  simp only [strictB_eq, frcV_eq] at h
+  simp only [CFSG.KC.C690.gcSB, frcV_eq] at h
   exact h
 
 section Model
@@ -124,10 +125,10 @@ theorem fi22_hinit {gA gB : G} (hA : toMat 77 (unlane 77 LA) = φ gA)
   match i with
   | 0 =>
     simp only [List.getD_cons_zero]
-    exact ⟨rowsWF_unlane cs.1.wf, hA⟩
+    exact ⟨CFSG.KS.F3152.rowsWF_unlane cs.1.wf, hA⟩
   | 1 =>
     simp only [List.getD_cons_succ, List.getD_cons_zero]
-    exact ⟨rowsWF_unlane cs.2.1.wf, hB⟩
+    exact ⟨CFSG.KS.F3152.rowsWF_unlane cs.2.1.wf, hB⟩
   | i + 2 =>
     simp only [List.getD_cons_succ, List.getD_nil]
     exact fi22Rep_one

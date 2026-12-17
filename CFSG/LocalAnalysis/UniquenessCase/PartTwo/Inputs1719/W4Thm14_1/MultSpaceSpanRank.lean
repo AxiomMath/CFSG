@@ -209,7 +209,7 @@ private theorem rk_sup_le [Finite W] {X Y : Subgroup W} :
   have h := rk_sup_add_rk_inf X Y
   omega
 
-private theorem rk_iSup_map_le_aux [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
+public theorem rk_iSup_map_le_aux [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {L : Subgroup (MulAut W)} (hfix : fixV L = ⊥) (hspan : (⨆ I ∈ irrSet L, I) = ⊤)
     {J : Subgroup W} (hJ : J ∈ irrSet L)
     (hhom : ∀ I ∈ irrSet L, CFSG.Quasithin.H.Pair.IsoMod L J I) {T : Subgroup (MulAut W)}
@@ -260,13 +260,5 @@ private theorem rk_iSup_map_le_aux [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
               conv_rhs => rw [hAdecomp]
               ring
   exact key (Nat.card A) A rfl hA
-
-theorem rk_iSup_map_le [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut W)}
-    (hfix : fixV L = ⊥) (hspan : (⨆ I ∈ irrSet L, I) = ⊤) {J : Subgroup W} (hJ : J ∈ irrSet L)
-    (hhom : ∀ I ∈ irrSet L, CFSG.Quasithin.H.Pair.IsoMod L J I) {T : Subgroup (MulAut W)}
-    (hTL : T ≤ L) (hT : ∀ I ∈ irrSet L, Nat.card ↥(I ⊓ fixV T) = 2) {A : Subgroup W}
-    (hA : A ≤ fixV T) :
-    rk ↥(⨆ g ∈ L, A.map (g : MulAut W).toMonoidHom) ≤ rk ↥J * rk ↥A :=
-  rk_iSup_map_le_aux hW hfix hspan hJ hhom hTL hT hA
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.MultSpace

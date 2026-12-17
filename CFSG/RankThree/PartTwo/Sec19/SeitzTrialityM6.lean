@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityMax
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTau
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityFix
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofACent
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -69,7 +70,7 @@ theorem centralizer_a_not_le_AB (P : D4Par n X σ) (hn : 2 ≤ n) {a : C0 σ} (h
       apply Subtype.ext
       simp only [map_mul, hy]
       exact hcent (e m : C0 σ) (e m).2
-    rw [CFSG.RankThree.PartOne.CTP.center_sl2_eq_bot, Subgroup.mem_bot] at hyc
+    rw [center_SL2_eq_bot', Subgroup.mem_bot] at hyc
     have : (⟨x, hx⟩ : ↥(Bsub σ)) = 1 := by rw [← hy, hyc, map_one]
     exact congrArg Subtype.val this
   · exact KS11Lie6Proof.d4ThreeACent_holds X (2 ^ n) σ P.card P.frob h3 a ha ha3 ha1

@@ -18,7 +18,7 @@ omit [Finite H] in
 private lemma map_subtype_le_pCoreOf_of_isPGroup {P : Subgroup H} (M : Subgroup ↥P)
     (hM : M.Normal) (hp : IsPGroup 2 (M.map P.subtype)) : M.map P.subtype ≤ pCoreOf 2 P :=
   CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (Subgroup.map_subtype_le M)
-    (@CFSG.ABGLocalTools.le_normalizer_map_subtype _ _ P M hM) hp
+    (@le_normalizer_map_subtype' _ _ P M hM) hp
 
 omit [Finite H] in
 private lemma pCoreOf_P2_eq_QA {L1 L2 S : Subgroup H} (hB : S3A5VertexId L1 L2 S) :
@@ -106,7 +106,7 @@ private theorem f112sa_normalCore_bigB_P2 {L1 L2 S : Subgroup H}
       exact Subgroup.mem_subgroupOf.mp (hCB hc)
     have hNPA : N ≤ f112P2 L1 L2 S := Subgroup.map_subtype_le C
     have hPN : f112P2 L1 L2 S ≤ Subgroup.normalizer (N : Set H) :=
-      @CFSG.ABGLocalTools.le_normalizer_map_subtype _ _ _ C (Subgroup.normalCore_normal _)
+      @le_normalizer_map_subtype' _ _ _ C (Subgroup.normalCore_normal _)
     have hNQA : N ≤ pCoreOf 2 (f112saP2' L1 L2 S) := by
       by_cases h3 : 3 ∣ Nat.card ↥N
       · exact f112sa_le_pCoreOf_P2'_of_three_dvd hF h1 h2 hNB hNPA hPN h3
@@ -212,8 +212,8 @@ theorem f112sa_perm5 {L1 L2 S : Subgroup H}
 private theorem f112sa_relIndex_L1_sup_S {L1 L2 S : Subgroup H}
     (hF : F112Hyp L1 L2 S) (h1 : VS3 L1) (h2 : VA5 L2) :
     (L1 ⊔ S).relIndex (f112P1 L1 L2 S) = 3 := by
-  have hprod := CFSG.Quasithin.EmptyFaithfulMultiple.L1547.card_sup_mul_card_inf
-    (H := S) (K := L1) hF.1.h1.normalizes
+  have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf
+    (A := S) (B := L1) hF.1.h1.normalizes
   rw [sup_comm] at hprod
   rw [CFSG.Quasithin.F6.GoldPair.card_eq_six_mul_pCoreOf h1, f112sa_card_S_inf_L1 hF h1] at hprod
   have hcardSL : Nat.card ↥(L1 ⊔ S) = 3 * Nat.card ↥S := by

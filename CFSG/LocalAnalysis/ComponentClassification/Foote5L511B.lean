@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L511A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -19,7 +23,7 @@ theorem mem_normalizer_of_card_eq_two_mul {S T : Subgroup G} (hST : S ≤ T)
     intro y hy x hx
     by_cases hyS : y ∈ S
     · exact mul_mem (mul_mem hyS hx) (inv_mem hyS)
-    · refine mul_mem_of_card_eq_two_mul hST hcard (mul_mem hy (hST hx)) (inv_mem hy) ?_ ?_
+    · refine mul_mem_of_index_two hST hcard (mul_mem hy (hST hx)) (inv_mem hy) ?_ ?_
       · intro h1
         exact hyS (by simpa using mul_mem h1 (inv_mem hx))
       · intro h1
@@ -45,7 +49,7 @@ theorem conj_t_mem_Q (hD : Foote5AutData 𝕊 Lin)
     calc s * t = s * t * s⁻¹ * s := by group
       _ = t * s := by rw [h1]))
   have hRs := h.inf_conjugate_R_eq_bot hna hsN hst
-  have hRsS : conjugate (S ⊓ L) s ≤ S := conjugate_le_of_mem_normalizer hsN inf_le_left
+  have hRsS : conjugate (S ⊓ L) s ≤ S := RankThree.PartTwo.Sec4.Sporadic.conjugate_le_of_mem_normalizer hsN inf_le_left
   have hle : ⁅conjugate (S ⊓ L) s, conjugate (S ⊓ L) s⁆ ≤ Q := by
     rw [commutator_le]
     intro x hx y hy
@@ -66,13 +70,13 @@ theorem exists_normal_e8_zt (hMW : MacWilliamsStatement) (hGH : GH74.GH74Stateme
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsN := mem_normalizer_of_card_eq_two_mul h.ST hT2 hsT
-  have hss : s * s ∈ S := mul_mem_of_card_eq_two_mul h.ST hT2 hsT hsT hsS hsS
+  have hss : s * s ∈ S := mul_mem_of_index_two h.ST hT2 hsT hsT hsS hsS
   have ht22 : t * t = 1 := by rw [← sq, ← h.t2, pow_orderOf_eq_one]
   set z' := s⁻¹ * t * s with hz'
   have hz'Q := h.conj_t_mem_Q ε hD hna hCt hT2 hsT hsS
   have hz'Z : ∀ g ∈ S, g * z' = z' * g := by
     intro g hg
-    have h1 := h.tZ _ (conj_mem_of_mem_normalizer (inv_mem hsN) hg)
+    have h1 := h.tZ _ (conj_inv_mem_of_mem_normalizer (inv_mem hsN) hg)
     rw [inv_inv] at h1
     calc g * z' = s⁻¹ * ((s * g * s⁻¹) * t) * s := by rw [hz']; group
       _ = s⁻¹ * (t * (s * g * s⁻¹)) * s := by rw [h1]
@@ -112,7 +116,7 @@ theorem exists_normal_e8_zt (hMW : MacWilliamsStatement) (hGH : GH74.GH74Stateme
     · rw [hz'Z g hgS, h.tZ g hgS, mul_inv_cancel_right, mul_inv_cancel_right]
       exact ⟨(mem_kleinFour_iff hz'2 ht22 hz't).mpr (Or.inr (Or.inl rfl)),
         (mem_kleinFour_iff hz'2 ht22 hz't).mpr (Or.inr (Or.inr (Or.inl rfl)))⟩
-    · have hσ : s⁻¹ * g ∈ S := mul_mem_of_card_eq_two_mul h.ST hT2 (inv_mem hsT) hg
+    · have hσ : s⁻¹ * g ∈ S := mul_mem_of_index_two h.ST hT2 (inv_mem hsT) hg
         (fun h1 => hsS (by simpa using inv_mem h1)) hgS
       have hg' : g = s * (s⁻¹ * g) := by group
       constructor
@@ -124,7 +128,7 @@ theorem exists_normal_e8_zt (hMW : MacWilliamsStatement) (hGH : GH74.GH74Stateme
           s * ((s⁻¹ * g) * t * (s⁻¹ * g)⁻¹) * s⁻¹ by group, h.tZ _ hσ, mul_inv_cancel_right,
           hst']
         exact (mem_kleinFour_iff hz'2 ht22 hz't).mpr (Or.inr (Or.inl rfl))
-  have hTV : T ≤ normalizer (V : Set G) := le_normalizer_of_conj_mem fun g hg v hv => by
+  have hTV : T ≤ normalizer (V : Set G) := le_normalizer_of_conj fun g hg v hv => by
     rcases (mem_kleinFour_iff hz'2 ht22 hz't).mp hv with rfl | rfl | rfl | rfl
     · rw [show g * (z' * t) * g⁻¹ = (g * z' * g⁻¹) * (g * t * g⁻¹) by group]
       exact mul_mem (hconjV g hg).1 (hconjV g hg).2
@@ -147,11 +151,11 @@ theorem exists_normal_e8_zt (hMW : MacWilliamsStatement) (hGH : GH74.GH74Stateme
         _ = t * e⁻¹ := by rw [h1])
     simpa using inv_mem h2)
   have hRe := h.inf_conjugate_R_eq_bot hna heN het
-  have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb => commute_of_sq_eq_one hEsq ha hb
+  have hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb => four_comm hEsq ha hb
   have hcE : ∀ r ∈ S ⊓ L, r * e * r⁻¹ * e⁻¹ ∈ E := fun r hr =>
     mul_mem ((mem_normalizer_iff.mp (hTE (h.ST (mem_inf.mp hr).1)) e).mp he) (inv_mem he)
   have hr' : ∀ r ∈ S ⊓ L, e * r⁻¹ * e⁻¹ ∈ conjugate (S ⊓ L) e⁻¹ := fun r hr => by
-    rw [mem_conjugate_iff, show e⁻¹ * (e * r⁻¹ * e⁻¹) * e⁻¹⁻¹ = r⁻¹ by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show e⁻¹ * (e * r⁻¹ * e⁻¹) * e⁻¹⁻¹ = r⁻¹ by group]
     exact inv_mem hr
   have hcomm : ∀ r ∈ S ⊓ L, ∀ b ∈ conjugate (S ⊓ L) e⁻¹, r * b = b * r := fun r hr b hb =>
     (h.commute_of_inf_conjugate_eq_bot heN hRe hr hb).symm
@@ -170,7 +174,7 @@ theorem exists_normal_e8_zt (hMW : MacWilliamsStatement) (hGH : GH74.GH74Stateme
         _ = r₂ * (r₁ * (e * r₂⁻¹ * e⁻¹)) * (e * r₁⁻¹ * e⁻¹) := by
             rw [hcomm r₁ hr₁ _ (hr' r₂ hr₂)]
         _ = (r₂ * r₁) * ((e * r₂⁻¹ * e⁻¹) * (e * r₁⁻¹ * e⁻¹)) := by group
-    exact (eq_of_mul_eq_mul_of_disjoint hRe (mul_mem hr₁ hr₂) (mul_mem hr₂ hr₁)
+    exact (eq_of_mul_eq_of_inf_eq_bot hRe (mul_mem hr₁ hr₂) (mul_mem hr₂ hr₁)
       (mul_mem (hr' r₁ hr₁) (hr' r₂ hr₂)) (mul_mem (hr' r₂ hr₂) (hr' r₁ hr₁)) h2).1
   obtain ⟨a, ha, b, hb, hab⟩ := hna
   exact hab (hRsq a ha b hb)

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census228Spor.CoverA6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census228Spor.M12
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census424Rest.J2
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -136,7 +138,7 @@ theorem threeFiveData228_of_equiv_J2
       sup_le ((Subgroup.zpowers_le).mpr hzP) ((Subgroup.zpowers_le).mpr hxmem)
     obtain ⟨-, ⟨eN⟩, -⟩ := h4 _ ⟨hAP, hA9⟩ x (Subgroup.mem_sup_right (Subgroup.mem_zpowers x)) hxZ
     have h5 : 5 ∣ Nat.card (normalizer ((Subgroup.zpowers x : Subgroup X) : Set X)) := by
-      have := orderOf_dvd_natCard (⟨k, centralizer_le_normalizer_zpowers x hkC⟩ :
+      have := orderOf_dvd_natCard (⟨k, ggSix_centralizer_le_normalizer_zpowers x hkC⟩ :
         normalizer ((Subgroup.zpowers x : Subgroup X) : Set X))
       rwa [Subgroup.orderOf_mk, hk] at this
     exact not_five_dvd_card_of_equiv eN h5

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.D15Three
 public import CFSG.Quasithin.Background.F9Section
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -60,7 +62,7 @@ theorem normal_two_eq_bot {H U L N : Subgroup G} (hUH : U ≤ H) (hstep : IsChie
       rw [hι, OneMemClass.coe_one]
       exact (secMk_eq_one_iff (A := A) (B := L)).mpr h
   set F := fixV Q with hFdef
-  obtain ⟨x₀, hx₀N, hx₀L⟩ := IsConcreteLE.exists_of_lt hstep.2.2.1
+  obtain ⟨x₀, hx₀N, hx₀L⟩ := exists_mem_notMem_of_lt hstep.2.2.1
   have hv₀ : ι ⟨x₀, hx₀N⟩ ≠ 1 := fun h => hx₀L ((hι1 _).mp h)
   have hv₀2 : ι ⟨x₀, hx₀N⟩ ^ 2 = 1 := Subtype.ext (hE.2 _ (ι ⟨x₀, hx₀N⟩).2)
   have h2E : 2 ∣ Nat.card E := by
@@ -98,7 +100,7 @@ theorem normal_two_eq_bot {H U L N : Subgroup G} (hUH : U ≤ H) (hstep : IsChie
         (secMk_mem_secImg (A := A) (B := L) (X := H) (x := ⟨g, hHA hg⟩) hg :), rfl⟩
     have hψι : ψ (ι n) = ι ⟨g * n * g⁻¹, hgn⟩ := by
       apply Subtype.ext
-      rw [hψdef, conjAct_apply_coe', hι, hι]
+      rw [hψdef, AutOn.coe_conjAct_apply, hι, hι]
       have e : (Subgroup.inclusion hNA ⟨g * n * g⁻¹, hgn⟩ : A) =
           ⟨g, hHA hg⟩ * Subgroup.inclusion hNA n * ⟨g, hHA hg⟩⁻¹ := Subtype.ext rfl
       rw [e, map_mul, map_mul, map_inv]
@@ -163,7 +165,7 @@ theorem d125_of_isSolvable {G₂ T U : Subgroup G} (hsolv : Group.IsSolvable G�
     have hCA : centralizerMod L A N = A := le_antisymm (centralizerMod_le_left _ _ _)
       fun b hb => ⟨hb, hG₂L (hAG₂ hb), hall b hb⟩
     rw [hCA, Subgroup.relIndex_self] at hlt
-    exact absurd hlt (not_lt.mpr (Nat.one_le_iff_ne_zero.mpr (relIndex_ne_zero _ _)))
+    exact absurd hlt (not_lt.mpr (Nat.one_le_iff_ne_zero.mpr (relIndex_ne_zero_of_finite' _ _)))
   exact B1.not_isStrongFFModule hsq (isSolvable_autOn_secImg hsolv hG₂L hG₂N)
     (normal_two_eq_bot hUG₂ hstep hE)
     (isStrongFFModule_autOn_secImg hE hNL hG₂L hG₂N hAG₂ hAe hnt hlt)

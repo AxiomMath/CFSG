@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Defs
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Cent
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.SecTwoQuotient
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -81,7 +82,7 @@ theorem centralizer_mk_le {t : Y} (ht : t * t = 1) :
     centralizer ({(QuotientGroup.mk t : Y ⧸ standardComponentOddCore Y)} : Set _) ≤
       (centralizer ({t} : Set Y)).map (QuotientGroup.mk' (standardComponentOddCore Y)) := by
   set K := standardComponentOddCore Y with hKdef
-  have hK : Odd (Nat.card K) := secTwo_odd_card_oddCore
+  have hK : Odd (Nat.card K) := ComponentClassification.GMS78.odd_card_standardComponentOddCore'
   intro y hy
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective y
   rw [mem_centralizer_singleton_iff] at hy

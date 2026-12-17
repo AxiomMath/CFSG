@@ -119,7 +119,7 @@ theorem R925Ctx.threeGen_k {Γ : Type} [Group Γ] [Finite Γ] {Y K M : Subgroup 
   rw [h.k_eq]
   exact h.y_cover.isThreeGen.normalClosure
 
-private theorem r925_kbar_pRank_aux {Γ : Type} [Group Γ] [Finite Γ] {Y K M : Subgroup Γ}
+public theorem r925_kbar_pRank_aux {Γ : Type} [Group Γ] [Finite Γ] {Y K M : Subgroup Γ}
     (h : R925Ctx Γ Y K M) : CFSG.Open.pRank 3 (K.map (toModO3p Γ)) = 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hJ : ∀ x ∈ CFSG.pPrimeCore 3 Γ, ¬ 3 ∣ orderOf x := r925_pPrimeCore_orderOf
@@ -315,10 +315,6 @@ theorem r925_kbar_nonabelian {Γ : Type} [Group Γ] [Finite Γ] {Y K M : Subgrou
     have := congrArg (fun z : ↥(K.map (toModO3p Γ)) => (z : ModO3p Γ)) hx1
     simpa using this
   exact hy1 (Subtype.ext hval)
-
-theorem r925_kbar_pRank {Γ : Type} [Group Γ] [Finite Γ] {Y K M : Subgroup Γ}
-    (h : R925Ctx Γ Y K M) : CFSG.Open.pRank 3 (K.map (toModO3p Γ)) = 1 :=
-  r925_kbar_pRank_aux h
 
 theorem r925_kbar_kgroup {Γ : Type} [Group Γ] [Finite Γ] {Y K M : Subgroup Γ}
     (h : R925Ctx Γ Y K M) : CFSG.Open.IsKGroup ↥(K.map (toModO3p Γ)) :=

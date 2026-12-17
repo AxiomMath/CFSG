@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.SeitzRest
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.L34OnlyThree
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34Three
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanFi22GuestThree
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 

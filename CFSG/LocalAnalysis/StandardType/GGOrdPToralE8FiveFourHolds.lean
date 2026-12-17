@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutInnerExcCore
-public import Certificates.Certificate13720
 public import Certificates.Certificate1952
 public import CFSG.LocalAnalysis.StandardType.GGOrdPToralE8Holds
 import CFSG.LocalAnalysis.StandardType.GGOrdPToralE8FiveWeyl
@@ -261,7 +260,7 @@ theorem ggOrdPToralMax_adjointE8_five
           rw [ht]; group
       _ = g₀ * d' * g₀⁻¹ := by rw [hu't]
   refine ⟨ι.range.map (MulAut.conj Y⁻¹).toMonoidHom,
-    OrdPInnerExc.isElemAbelian_map _ (NoOffE8Five.isElemAbelian_range_of_module ι), ?_, ?_⟩
+    ExcFrames.isElemAbelian_map_frame _ (NoOffE8Five.isElemAbelian_range_of_module ι), ?_, ?_⟩
   · refine ⟨ι (Multiplicative.ofAdd ⟨e, hv⟩), ⟨_, rfl⟩, ?_⟩
     change Y⁻¹ * ι (Multiplicative.ofAdd ⟨e, hv⟩) * Y⁻¹⁻¹ = u
     rw [← hYu]

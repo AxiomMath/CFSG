@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.RankOneAutFactsCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanRankOneCoreRee
 import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeOuter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -59,7 +61,7 @@ theorem commutator_stdB_le_stdU :
 theorem borelMetabelianAt_stdU (ha : 1 ≤ a) (hK : Nat.card K = 3 ^ (2 * a + 1)) :
     BorelMetabelianAt (ReeTag.G2.reeGamma K a) (ReeModel.stdU a K) := by
   obtain ⟨-, hNU, -, -⟩ := ReeModel.std_facts hK
-  have hinj := mulAutConj_injective_of_center_eq_bot (ReeTag.center_reeGamma_G2_eq_bot hK)
+  have hinj := conj_inj_of_center_bot (ReeTag.center_reeGamma_G2_eq_bot hK)
   have hcyc := (outer_reeGamma_cyclic ha hK).1
   refine borelMetabelianAt_of_outer hinj (fun α β => ?_)
     (by rw [hNU]; exact commutator_stdB_le_stdU)
@@ -85,7 +87,7 @@ theorem rankOneLieAutFacts_ree {L : Type} [Group L] [Finite L]
           (outer_reeGamma_cyclic ha hK).1)).toChain
   · intro U
     obtain ⟨⟨P, hP⟩, -, -, -⟩ := ReeModel.std_facts hK
-    obtain ⟨e', he'⟩ := ReeModel.exists_equiv_map_eq e U P
+    obtain ⟨e', he'⟩ := exists_equiv_map_eq e U P
     exact BorelMetabelianAt.of_equiv e' (he'.trans hP) (borelMetabelianAt_stdU ha hK)
 
 end CFSG.AGLEmbedding.RankOneAut

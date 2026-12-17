@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.LIT.A4.L34Cfg
 public import CFSG.Goldschmidt.Steps.LemmaXBasic
 public import CFSG.Timmesfeld.Closure.Bender
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -72,7 +74,7 @@ theorem SE.exists_sylow_le (hse : fusionStronglyEmbedded M) :
     exact this
   have : Group.IsNilpotent ↥(Q : Subgroup G) := IsPGroup.isNilpotent Q.isPGroup
   have hnc := Group.normalizerCondition_of_isNilpotent (G := ↥(Q : Subgroup G)) _ hA
-  obtain ⟨n', hn'N, hn'A⟩ := IsConcreteLE.exists_of_lt hnc
+  obtain ⟨n', hn'N, hn'A⟩ := exists_mem_notMem_of_lt hnc
   have hn' := Subgroup.mem_normalizer_iff.1 hn'N
   have hn'inv := Subgroup.mem_normalizer_iff.1 (Subgroup.normalizer _ |>.inv_mem hn'N)
   have hnP : (n' : G) ∉ P₁ := fun h => hn'A (Subgroup.mem_subgroupOf.2 h)
@@ -105,31 +107,6 @@ theorem SE.normalizer_le (hse : fusionStronglyEmbedded M) {Q : Sylow 2 G}
   rw [mem_conjSub_iff]
   have : x ∈ conjSub n (Q : Subgroup G) := by rw [hn']; exact hx
   exact hQM (mem_conjSub_iff.1 this)
-
-theorem even_card_of_isPGroup {R : Subgroup G} (hR2 : IsPGroup 2 R) (hR1 : R ≠ ⊥) :
-    Even (Nat.card R) := by
-  obtain ⟨m, hm⟩ := hR2.exists_card_eq
-  rw [hm]
-  have : m ≠ 0 := by
-    rintro rfl
-    apply hR1
-    rw [pow_zero] at hm
-    exact Subgroup.card_eq_one.1 hm
-  exact (Nat.even_pow' this).2 even_two
-
-omit [Finite G] in
-theorem eq_one_of_mem_pGroup_pow_three {Q : Subgroup G} (hQ : IsPGroup 2 Q) {x : G} (hx : x ∈ Q)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hQ ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h1 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have h2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right _ (by norm_num)
-  have h4 : orderOf x = 1 :=
-    Nat.Coprime.eq_one_of_dvd (Nat.Coprime.of_dvd_left h1 hcop |>.symm |>.symm) h2
-  exact orderOf_eq_one_iff.1 h4
 
 
 theorem no_stronglyEmbedded_Z3Z3 [IsSimpleGroup G] {R : Subgroup G}
@@ -194,7 +171,7 @@ theorem no_stronglyEmbedded_Z3Z3 [IsSimpleGroup G] {R : Subgroup G}
     exact (Commute.zpow_zpow (show Commute a b from hab) i j).eq
   have hcube : ∀ x ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b, x ^ 3 = 1 := by
     intro x hx
-    obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_of_commute hcomm).1 hx
+    obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_mul_of_commute hcomm).1 hx
     have hpq : Commute p q := hcomm p hp q hq
     have hp3 : p ^ 3 = 1 := by
       have := orderOf_dvd_of_mem_zpowers hp
@@ -215,7 +192,7 @@ theorem no_stronglyEmbedded_Z3Z3 [IsSimpleGroup G] {R : Subgroup G}
     have hx' : π (Subgroup.inclusion hTM x) = 1 := hx
     have hxQ : ((Subgroup.inclusion hTM x : ↥M) : G) ∈ (Q : Subgroup G) :=
       Subgroup.mem_subgroupOf.1 ((QuotientGroup.eq_one_iff _).1 hx')
-    exact Subtype.ext (eq_one_of_mem_pGroup_pow_three Q.isPGroup hxQ (hcube x x.2))
+    exact Subtype.ext (eq_one_of_pow_three Q.isPGroup hxQ (hcube x x.2))
   have : IsCyclic ↥(Subgroup.zpowers a ⊔ Subgroup.zpowers b) := isCyclic_of_injective f hfinj
   obtain ⟨t, ht⟩ := IsCyclic.exists_generator (α := ↥(Subgroup.zpowers a ⊔ Subgroup.zpowers b))
   have ht3 : t ^ 3 = 1 := Subtype.ext (by simpa using hcube t t.2)

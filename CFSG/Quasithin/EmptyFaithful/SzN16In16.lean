@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN16TwoRed
 public import CFSG.Quasithin.EmptyFaithful.S153D0JCase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -9,23 +12,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin.S153D
 open scoped commutatorElement
-
-private theorem mem_normalizer_sup_szn16 {G : Type} [Group G] {L R : Subgroup G} {g : G}
-    (hL : g ∈ Subgroup.normalizer (L : Set G)) (hR : g ∈ Subgroup.normalizer (R : Set G)) :
-    g ∈ Subgroup.normalizer ((L ⊔ R : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (L : Set G), g ∈ Subgroup.normalizer (R : Set G) →
-      ∀ u ∈ L ⊔ R, g * u * g⁻¹ ∈ L ⊔ R := by
-    intro g hgL hgR u hu
-    have hle : L ⊔ R ≤ (L ⊔ R).comap (MulAut.conj g).toMonoidHom := by
-      refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-      · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.1 hgL x).1 hx)
-      · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.1 hgR x).1 hx)
-    exact hle hu
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨key g hL hR h, fun hh => ?_⟩
-  have := key g⁻¹ (inv_mem hL) (inv_mem hR) _ hh
-  simpa [mul_assoc] using this
 
 theorem input15316One_of_a3 (h37 : A37ForSQTK) (h38 : A38ForSQTK) : Input15316One := by
   intro G _ _ T Mc M V₁ V₂ Yp I L t c hRL hO _hdesc
@@ -53,7 +39,7 @@ theorem input15316One_of_a3 (h37 : A37ForSQTK) (h38 : A38ForSQTK) : Input15316On
   have hYR : Yp ≤ Subgroup.normalizer (R : Set G) :=
     le_sup_left.trans (le_normalizer_pCoreOf 2 (Yp ⊔ Sgp153 T V₁))
   have hYH₁ : Yp ≤ Subgroup.normalizer (H₁ : Set G) := fun y hy =>
-    mem_normalizer_sup_szn16 (hYL hy) (hYR hy)
+    mem_normalizer_sup_of_mem (hYL hy) (hYR hy)
   have hYM : Yp ≤ M ⊓ I := hF.norm_eq ▸ le_inf hYI Subgroup.le_normalizer
   have hMV : M = Subgroup.normalizer (VZ T M : Set G) := hh.hyp.isHv_of_inM' hh.hyp.inM
   have hYW : Yp ≤ Subgroup.normalizer (W : Set G) := fun y hy =>
@@ -67,7 +53,7 @@ theorem input15316One_of_a3 (h37 : A37ForSQTK) (h38 : A38ForSQTK) : Input15316On
       ⟨hDN (Subgroup.mem_sup_left hg), Subgroup.le_normalizer hg⟩
   intro d hd
   obtain ⟨k, hk⟩ := hD d hd
-  obtain ⟨a, ha, b, hb, hab⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hYH₁).1 (hDH hd)
+  obtain ⟨a, ha, b, hb, hab⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hYH₁).1 (hDH hd)
   have hbN : b ∈ Subgroup.normalizer (H₁ : Set G) := hYH₁ hb
   have hPY : pCoreOf 2 Yp ≤ R :=
     le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 Yp).trans le_sup_left)
@@ -85,7 +71,7 @@ theorem input15316One_of_a3 (h37 : A37ForSQTK) (h38 : A38ForSQTK) : Input15316On
     have h2' : b * (b * a * b⁻¹) * b⁻¹ ∈ H₁ := (Subgroup.mem_normalizer_iff.1 hbN _).1 h1'
     exact H₁.mul_mem (H₁.mul_mem (H₁.mul_mem ha h1') h2') hb3
   have hd3C : d ^ 3 ∈ C := hD₁ ⟨D.pow_mem hd 3, hd3⟩
-  exact SzN16.mem_of_pow_mem_of_coprime
+  exact mem_of_pow_mem_of_coprime_GB1
     (Nat.Coprime.pow_right k (by norm_num : Nat.Coprime 3 2)) hd3C hk
 
 end CFSG.Quasithin

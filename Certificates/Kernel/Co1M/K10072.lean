@@ -51,9 +51,6 @@ open CFSG.KC.J4Q CFSG.KD.Co1M CFSG.KC.LQT.Syl CFSG.KC.Co1F2 CertificateChecks.Ke
 #j4q_all CFSG.KD.Co1M.Q72 CertificateChecks.KernelCo1M.cm72Q 33
 #j4q_all CFSG.KD.Co1M.R72 CertificateChecks.KernelCo1M.cm72R 32
 
-theorem cm72_andB {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> first | exact ⟨rfl, rfl⟩ | exact (Bool.false_ne_true h).elim
-
 theorem cm72_eqLK : ∀ {xs ys : List Nat}, eqLK xs ys = true → xs = ys
   | [], [], _ => rfl
   | [], _ :: _, h => (Bool.false_ne_true h).elim

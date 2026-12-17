@@ -17,7 +17,7 @@ open CFSG.Sporadic.Co1Schreier CFSG.Blueprint
 theorem factorization_thirteen_card_GA :
     (4157776806543360000 : ℕ).factorization 13 = 1 := by
   have h : (4157776806543360000 : ℕ) = 13 * 319828985118720000 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num),
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

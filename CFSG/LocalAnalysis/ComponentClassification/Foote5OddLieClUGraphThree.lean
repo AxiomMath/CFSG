@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClUGraphFpf
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpField
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLiePSLGrPerm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -139,7 +141,7 @@ theorem ClU.graphOrth_eq_one_three (hp3 : p ^ f = 3) (hn3 : 3 ≤ n) (hn4 : n �
       rw [ClU.slIso1_signIS]
     rw [e] at hc
     exact ClU.graph_three_fpf h hp3 hn3 hn4 hPPi hPiP hb hbP hs hw.1 hR hij
-      (ClSp.odd_orderOf_of_mem hYodd hx) (hYi x hx) hc
+      (ABGTheoremB.odd_orderOf_of_mem hYodd hx) (hYi x hx) hc
   have hYb : Y = ⊥ := eq_bot_of_four_group (hsq had) (hsq hbd)
     (fun x hx => by
       have := hnorm hab x hx

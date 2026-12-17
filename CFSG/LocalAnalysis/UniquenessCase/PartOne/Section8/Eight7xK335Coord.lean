@@ -9,8 +9,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 
 open scoped Pointwise
 
-private instance k335crd_factPrimeThree : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-
 
 @[expose] def K335Coord (X : Type) [Group X] (a : ℕ) : Prop :=
   ∃ (C : Type) (_ : CommGroup C) (_ : Finite C), Nat.card C = 3 ^ a ∧

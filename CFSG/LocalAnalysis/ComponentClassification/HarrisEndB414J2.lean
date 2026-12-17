@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBNorm4
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEnd414
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverKernelExternal
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBFusion4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -74,7 +76,7 @@ theorem pCore_ne_zpowers
   have h336 := Subgroup.card_dvd_of_le hTbC
   rw [hcent] at h336
   have hp2 : IsPGroup 2 ↥(layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) ⊓ barOf M T) :=
-    ((isPGroup_subgroupOf hTM hT1.isPGroup).map
+    ((sec63PT_isPGroup_subgroupOf hTM hT1.isPGroup).map
       (QuotientGroup.mk' (pPrimeCore 2 ↥M))).to_le inf_le_right
   obtain ⟨k, hk⟩ := hp2.exists_card_eq
   have h16 : Nat.card ↥(layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) ⊓ barOf M T) ≤ 16 := by
@@ -127,7 +129,7 @@ theorem card_layer_inf_centralizer_cover
   obtain ⟨-, hsupA, hinfA, -, hAcard, -⟩ :=
     CyclicKernel.j2_outer_involution_fixed_factor hLq ht hZ π hJ.surj (hJ.ker.trans hZ) hpN
       hs.orderOf_tBar hpC (hJ.theta (hs.setup.tBar i j)) (hJ.theta_apply _) rfl
-  rw [← hsupA, M12Cover.CyclicKernel.card_sup_of_commute (fun k hk n _ => ?_) hinfA,
+  rw [← hsupA, card_sup_of_comm (fun k hk n _ => ?_) hinfA,
     Nat.card_zpowers, hAcard]
   · change orderOf (betaBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) * 168 = 336
     rw [hβ2]
@@ -185,7 +187,7 @@ theorem false_of_center_two [IsSimpleGroup X]
   have hcent := card_layer_inf_centralizer_cover hJ hβE hZ
   have hQ := hJ.pCore_ne_zpowers hcent hβE
   obtain ⟨W, hW, hUW⟩ := hs.exists_W
-  have htW : t ∈ W := hUW (hs.beta.lt.le (mem_sup_left (mem_sup_left (mem_zpowers t))))
+  have htW : t ∈ W := hUW (hs.beta.lt.le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))))
   exact hJ.not_isSylowOf_W hnab hFC hKC hI hKF hcent hW htW
     (isSylowOf_top_of_normalizer_le hW (hJ.normalizer_W_le hKC hQ hW hUW))
 

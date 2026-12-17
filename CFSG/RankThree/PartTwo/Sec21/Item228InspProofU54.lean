@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec21.Item228InspProofRefl
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.RankThree.PartTwo.Census.Classical.Bridges
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -37,7 +39,7 @@ theorem innerData_of_U54 [Finite G] (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
   have : IsSimpleGroup (projSU 5 2 2) := isSimpleGroup_projSU (by norm_num) (by norm_num)
   have : IsSimpleGroup X := eX.isSimpleGroup
   have hperf : Group.IsPerfect X := isPerfect_of_mem_thetaComponentFamily hX.1
-  have hZ := Item223PrintProof.center_eq_bot_of_isSimpleGroup_of_isPerfect hperf
+  have hZ := center_eq_bot_of_simple_perfect hperf
   have hθ := inSubgroup_theta_eq_bot_of_mulEquiv hperf eX
   have hθ' : aschbacherSolvableCore 3 X = ⊥ :=
     (Subgroup.map_eq_bot_iff_of_injective _ X.subtype_injective).mp hθ
@@ -54,7 +56,7 @@ theorem statedClassicalModel_L24_of_mulEquiv {X : Type} [Group X]
     GaloisField.card 2 2 (by norm_num),
     ⟨e.trans ((CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage
       (StatedSL 2 (GaloisField 2 2))).trans (MulEquiv.subgroupCongr
-        (CFSG.RankThree.PartTwo.Census.projImage_statedSL 2 (GaloisField 2 2)))).symm⟩⟩
+        (PGLModel.projImage_statedSL 2 (GaloisField 2 2)))).symm⟩⟩
 
 theorem root_facts_sub [Finite G] (h222 : Item222) {A E U L : Subgroup G} {c : G}
     (hpair : Sec21Pair G A E U c L) (hK : KOfWellDefined A) {X Y : Subgroup G}
@@ -137,7 +139,7 @@ theorem root_facts_sub [Finite G] (h222 : Item222) {A E U L : Subgroup G} {c : G
         rw [(CFSG.Timmesfeld.card_statedClassicalModel_two hU').2.1 rfl]
         decide
       have hK0 := Item222Proof.kZero_eq_perfectResidual hAF haA hXa hφX hφ.1.1 hSimp
-        (Item222Proof.exists_not_commute_of_isSimpleGroup (by rw [hcard]; norm_num)
+        (exists_mul_ne_of_simple (by rw [hcard]; norm_num)
           (by rw [hcard]; norm_num)) (by rw [hcard]; norm_num)
       have hU0 : StatedClassicalModel (kZero A φ) .PSU 3 2 2 := by
         rw [hK0]

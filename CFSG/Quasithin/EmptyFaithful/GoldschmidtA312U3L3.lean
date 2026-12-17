@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Cen
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Ord
 public import CFSG.RankThree.SubgroupLists.FieldThreeFamilies
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -10,17 +12,6 @@ namespace CFSG.Quasithin.A312U3
 
 open Matrix CFSG.Assembly.LowTwoRank CFSG.RankThree.SubgroupLists CFSG.RepresentationTheory
 open scoped MatrixGroups
-
-theorem eq_three_of_pow_lt_four' {r f : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hf : 1 ≤ f)
-    (h : r ^ f < 4) : r = 3 ∧ f = 1 := by
-  have hr3 : 3 ≤ r := by have := hr.two_le; omega
-  have hrf : r ≤ r ^ f := Nat.le_self_pow (by omega) r
-  have hr' : r = 3 := by omega
-  subst hr'
-  refine ⟨rfl, ?_⟩
-  by_contra hf1
-  have : 3 ^ 2 ≤ 3 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
-  omega
 
 theorem eq_of_card_perfect_cases {n p : ℕ} (hn : 4 ≤ n) (hp : 1 ≤ p)
     (h : n * (n ^ 2 - 1) = 120 ∨ n * (n ^ 2 - 1) = 40 ∨ n * (n ^ 2 - 1) = p * (p ^ 2 - 1) ∨
@@ -101,7 +92,7 @@ theorem su3NoPSL3_holds : SU3NoPSL3 := by
     · rw [hqp2] at hpsl
       exact false_of_card_p_six (by omega) (Nat.gcd_dvd_left 3 _) hZ (by rw [hS]; exact hpsl)
         hHdvd
-  · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_lt_four' hr hr2 hf (by omega)
+  · obtain ⟨rfl, rfl⟩ := eq_three_of_pow_lt_four hr hr2 hf (by omega)
     exact false_of_psl33 hK3 hdet hZ3 (by exact_mod_cast CharP.cast_eq_zero K' 3) e'
 
 end CFSG.Quasithin.A312U3

@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
 import CFSG.RankThree.PartOne.S11d.FinalLemmas
 import CFSG.RankThree.PartTwo.Sec20.One
 import CFSG.Goldschmidt75.Sec45
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -250,7 +253,7 @@ theorem S14Choice.exists_char_normal_T {M H E Q : Subgroup G}
     nonempty_mulEquiv_quotient_pCore_two_of_a11 hq hA11
   have h2X : ∀ x ∈ X, ∃ k : ℕ, x ^ 2 ^ k ∈ K := by
     intro x hx
-    exact CFSG.Quasithin.E1.exists_pow_mem_of_mem_sup hT.isPGroup
+    exact RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hT.isPGroup
       (hTX.trans (hXH.trans (hK 3 E H h.hypCGen))) (by simpa [X] using hx)
   obtain ⟨C, hCne, hCT, hCchar, hKC⟩ :=
     h514 G X K T hcharX hTXsyl hKX hKnormalX (by rfl) hquot
@@ -430,21 +433,21 @@ theorem actPermSup_ker_eq {K R : Subgroup G} (e : threeStar K ≃* alternatingGr
     rw [isPGroup_iff_pow_pow_eq_one]
     intro x
     have hxX : ((x : ↥X) : G) ∈ K ⊔ R := (x : ↥X).2
-    obtain ⟨a, ha⟩ := CFSG.Quasithin.E1.exists_pow_mem_of_mem_sup hR2 hRK
-      (X := K) (N := R) (q := ((x : ↥X) : G)) hxX
+    obtain ⟨a, ha⟩ := RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hR2 hRK
+      (K := K) (T := R) (x := ((x : ↥X) : G)) hxX
     have hφpow : φ ((x : ↥X) ^ 2 ^ a) = 1 := by
       rw [map_pow, show φ (x : ↥X) = 1 from x.2, one_pow]
-    have hφ1 : φ (⟨((x : ↥X) : G) ^ 2 ^ a, mem_sup_left ha⟩ : ↥X) = 1 := by
-      rw [show (⟨((x : ↥X) : G) ^ 2 ^ a, mem_sup_left ha⟩ : ↥X) = (x : ↥X) ^ 2 ^ a
+    have hφ1 : φ (⟨((x : ↥X) : G) ^ 2 ^ a, Subgroup.mem_sup_left ha⟩ : ↥X) = 1 := by
+      rw [show (⟨((x : ↥X) : G) ^ 2 ^ a, Subgroup.mem_sup_left ha⟩ : ↥X) = (x : ↥X) ^ 2 ^ a
         from Subtype.ext rfl]
       exact hφpow
     have h1 : actPerm e ⟨((x : ↥X) : G) ^ 2 ^ a, Subgroup.le_normalizer ha⟩ = 1 := by
       have hincl : Subgroup.inclusion (sup_le Subgroup.le_normalizer hRK)
-          ⟨((x : ↥X) : G) ^ 2 ^ a, mem_sup_left ha⟩ =
+          ⟨((x : ↥X) : G) ^ 2 ^ a, Subgroup.mem_sup_left ha⟩ =
           ⟨((x : ↥X) : G) ^ 2 ^ a, Subgroup.le_normalizer ha⟩ := Subtype.ext rfl
       have h2 : actPerm e (Subgroup.inclusion (sup_le Subgroup.le_normalizer hRK)
-          ⟨((x : ↥X) : G) ^ 2 ^ a, mem_sup_left ha⟩) = 1 := by
-        show φ (⟨((x : ↥X) : G) ^ 2 ^ a, mem_sup_left ha⟩ : ↥X) = 1
+          ⟨((x : ↥X) : G) ^ 2 ^ a, Subgroup.mem_sup_left ha⟩) = 1 := by
+        show φ (⟨((x : ↥X) : G) ^ 2 ^ a, Subgroup.mem_sup_left ha⟩ : ↥X) = 1
         exact hφ1
       rwa [hincl] at h2
     have h2 : ((e (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥K)
@@ -462,16 +465,16 @@ theorem actPermSup_ker_eq {K R : Subgroup G} (e : threeStar K ≃* alternatingGr
       exact Subgroup.mem_map_of_mem K.subtype h4
     have hP2 : IsPGroup 2 ((pCoreOf 2 K).subgroupOf X) :=
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K).comap_subtype
-    have hxP : (⟨((x : ↥X) : G) ^ 2 ^ a, mem_sup_left ha⟩ : ↥X) ∈
+    have hxP : (⟨((x : ↥X) : G) ^ 2 ^ a, Subgroup.mem_sup_left ha⟩ : ↥X) ∈
         (pCoreOf 2 K).subgroupOf X :=
       Subgroup.mem_subgroupOf.mpr h6
     obtain ⟨b, hb⟩ := (isPGroup_iff_pow_pow_eq_one.mp hP2)
-      (⟨⟨((x : ↥X) : G) ^ 2 ^ a, mem_sup_left ha⟩, hxP⟩ :
+      (⟨⟨((x : ↥X) : G) ^ 2 ^ a, Subgroup.mem_sup_left ha⟩, hxP⟩ :
         ↥((pCoreOf 2 K).subgroupOf X))
-    have hb' : (⟨((x : ↥X) : G) ^ 2 ^ a, mem_sup_left ha⟩ : ↥X) ^ 2 ^ b = 1 :=
+    have hb' : (⟨((x : ↥X) : G) ^ 2 ^ a, Subgroup.mem_sup_left ha⟩ : ↥X) ^ 2 ^ b = 1 :=
       congrArg Subtype.val hb
     have hb2 : ((x : ↥X) ^ 2 ^ a) ^ 2 ^ b = 1 := by
-      rw [show (⟨((x : ↥X) : G) ^ 2 ^ a, mem_sup_left ha⟩ : ↥X) = (x : ↥X) ^ 2 ^ a
+      rw [show (⟨((x : ↥X) : G) ^ 2 ^ a, Subgroup.mem_sup_left ha⟩ : ↥X) = (x : ↥X) ^ 2 ^ a
         from Subtype.ext rfl] at hb'
       exact hb'
     refine ⟨a + b, ?_⟩
@@ -667,7 +670,7 @@ theorem map_actPermSup_normalizer_eq {K R : Subgroup G}
   have hzpow : Subgroup.normalizer (Subgroup.zpowers (Equiv.swap i j) :
       Set (Equiv.Perm (Fin 11))) =
       Subgroup.centralizer ({Equiv.swap i j} : Set (Equiv.Perm (Fin 11))) :=
-    CFSG.Goldschmidt75.normalizer_zpowers_eq hτord
+    normalizer_zpowers_eq hτord
   calc ((Subgroup.normalizer (R : Set G) ⊓ X).subgroupOf X).map φ
       = (Subgroup.normalizer (Rsub : Set ↥X)).map φ := by rw [hsubgroup]
     _ = Subgroup.normalizer (Rsub.map φ : Set (Equiv.Perm (Fin 11))) := hnormmap
@@ -802,7 +805,7 @@ theorem S14Choice.exists_char_normal_R {M H E Q R : Subgroup G}
       map_actPermSup_normalizer_eq e hRK hij hker hR1 hr hτ
     have h2X : ∀ x ∈ X, ∃ k : ℕ, x ^ 2 ^ k ∈ K := by
       intro x hx
-      exact CFSG.Quasithin.E1.exists_pow_mem_of_mem_sup hR.2.1 hRK (by simpa [X] using hx)
+      exact RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hR.2.1 hRK (by simpa [X] using hx)
     obtain ⟨T₀, hT₀ne, hT₀R, hT₀char, hXT₀⟩ :=
       h525 G X K T' R φ i j hcharX hT' hKnormalX hTwoComp hsup hφsurj hkerEq
         hO2Xle hRT' hij hnormalizer (h.noXBlock_of_le hK hX hKX hXH h2X)
@@ -849,7 +852,7 @@ theorem S14Choice.isSylowOf_two_top {M H E Q T : Subgroup G}
   obtain ⟨C, hCne, hCT, hCchar, hKC⟩ := h.exists_char_normal_T h2 hK hU hL hKF h514 hX hT
   have hC2 : IsPGroup 2 C := hT.isPGroup.to_le hCT
   have hNCT : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-    have h := CFSG.section9_normalizer_le_normalizer_map_subtype_of_characteristic T
+    have h := normalizer_le_normalizer_map_characteristic T
       (C.subgroupOf T)
     rwa [Subgroup.map_subgroupOf_eq_of_le hCT] at h
   have hNCH : Subgroup.normalizer (C : Set G) ≤ H :=
@@ -867,7 +870,7 @@ theorem S14Choice.normalizer_R_le {M H E Q R : Subgroup G}
   obtain ⟨C, hCne, hCR, hCchar, hKC⟩ := h.exists_char_normal_R h2 hK hU hL hKF h525 hX hR
   have hC2 : IsPGroup 2 C := hR.2.1.to_le hCR
   have hNRC : Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-    have h := CFSG.section9_normalizer_le_normalizer_map_subtype_of_characteristic R
+    have h := normalizer_le_normalizer_map_characteristic R
       (C.subgroupOf R)
     rwa [Subgroup.map_subgroupOf_eq_of_le hCR] at h
   have hNCH : Subgroup.normalizer (C : Set G) ≤ H :=

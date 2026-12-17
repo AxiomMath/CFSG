@@ -5,23 +5,16 @@ public import CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Good
 public import CFSG.RankThree.PartTwo.Sec10.KS1012GL34.TripleCover
 public import CFSG.Adapters.StatedSLPerfect
 public import Certificates.Certificate188003
-public import Certificates.Certificate188006
 public import CFSG.Fischer.F4
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import Certificates.Kernel.F4T7B.Final
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec10
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo CFSG.Fischer
-
-theorem ks_perfectResidual_le_ker {G A : Type*} [Group G] [CommGroup A] (φ : G →* A) :
-    perfectResidual G ≤ φ.ker := by
-  refine (iInf_le _ 1).trans ?_
-  rw [Subgroup.derivedSeries_one, commutator_def, Subgroup.commutator_le]
-  intro g₁ _ g₂ _
-  rw [MonoidHom.mem_ker, map_commutatorElement,
-    commutatorElement_eq_one_iff_commute.mpr (Commute.all _ _)]
 
 theorem ks_le_perfectResidual {G : Type*} [Group G] (K : Subgroup G) [Group.IsPerfect K] :
     K ≤ perfectResidual G := by
@@ -93,26 +86,6 @@ theorem ks_isSLThreePiAt_of_mulEquiv {X : Type} [Group X]
   unfold CFSG.RankThree.PartTwo.Sec4.IsSLThreePiAt
   exact ⟨CFSG.Fischer.F4, inferInstance, inferInstance,
     Or.inl ⟨Nat.card_eq_fintype_card.trans CFSG.Fischer.F4.card, by norm_num, ⟨e⟩⟩⟩
-
-theorem ks_normalizer_map {G N : Type*} [Group G] [Group N] (ρ : G →* N)
-    (_hρ : Function.Injective ρ) (K : Subgroup G) {g : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) :
-    ρ g ∈ Subgroup.normalizer ((K.map ρ : Subgroup N) : Set N) := by
-  rw [Subgroup.mem_normalizer_iff] at hg ⊢
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp hh
-    refine Subgroup.mem_map.mpr ⟨g * k * g⁻¹, (hg k).mp hk, ?_⟩
-    simp only [map_mul, map_inv]
-  · intro hh
-    obtain ⟨k, hk, hkeq⟩ := Subgroup.mem_map.mp hh
-    refine Subgroup.mem_map.mpr ⟨g⁻¹ * k * g, ?_, ?_⟩
-    · apply (hg (g⁻¹ * k * g)).mpr
-      rw [show g * (g⁻¹ * k * g) * g⁻¹ = k by group]
-      exact hk
-    · rw [map_mul, map_mul, map_inv, hkeq]
-      group
 
 theorem ks_mem_normalizer_subgroupOf {M : Type} [Group M] (Y T : Subgroup M) {x : M}
     (hxY : x ∈ Y) (hxT : x ∈ Subgroup.normalizer (T : Set M)) :
@@ -222,10 +195,10 @@ theorem ks1012GL34_holds : KS1012GL34 := by
   refine ks1012GL34_core Certificates.certificate188003.1
     Certificates.certificate188003.2 ?_ ?_
   · intro i
-    exact CFSG.RankThree.PartTwo.Sec10.KS1012GL34.isPerfect_P Certificates.certificate188006 i
+    exact CFSG.RankThree.PartTwo.Sec10.KS1012GL34.isPerfect_P KD.F4T7B.t7Check_eq i
   · intro i X _ e
     exact CFSG.RankThree.PartTwo.Sec10.KS1012GL34.isTripleCover_P
-      Certificates.certificate188006 i e
+      KD.F4T7B.t7Check_eq i e
 
 end CFSG.RankThree.PartTwo.Sec10
 

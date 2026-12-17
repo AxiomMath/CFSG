@@ -13,52 +13,6 @@ open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.LocalAnalysis.GLTheoremA.T263 CFSG.LocalAnalysis.GLTheoremA.T263.DX
 open scoped commutatorElement
 
-theorem sd_rawDatum_twD_two_iff (n : ℕ) (Q : CFSG.Assembly.LargeEvenRawCont) :
-    CFSG.Assembly.LargeEvenRawDatum ⟨.twD, 2, n⟩ Q ↔
-      CFSG.Assembly.LargeEvenRawDatum ⟨.A, 1, 2 * n⟩ Q := by
-  have h : (2 ^ n) ^ 2 = 2 ^ (2 * n) := by rw [← pow_mul, mul_comm]
-  simp only [CFSG.Assembly.LargeEvenRawDatum, CFSG.Assembly.LargeEvenRecipeLinear, h]
-  rfl
-
-theorem sd_inLambda2_A_two_mul (n : ℕ) (hn : 1 ≤ n) :
-    CFSG.Assembly.LargeEvenInLambda2 ⟨.A, 1, 2 * n⟩ := by
-  refine ⟨by simp only; omega, ?_⟩
-  simp only
-  exact ⟨le_rfl, fun _ => by omega⟩
-
-theorem sd_two_le_rank_of_twD {lab : CFSG.Assembly.LargeEvenLabel}
-    (hlam : CFSG.Assembly.LargeEvenInLambda2 lab) (htag : lab.tag = .twD) : 2 ≤ lab.rank := by
-  have := hlam.2
-  rw [htag] at this
-  exact this
-
-theorem sd_rawDatum_twD_two_one_iff (Q : CFSG.Assembly.LargeEvenRawCont) :
-    CFSG.Assembly.LargeEvenRawDatum ⟨.twD, 2, 1⟩ Q ↔ ∃ (K : Type) (_ : Field K) (_ : Finite K),
-      Nat.card K = 4 ∧ Q (CFSG.Assembly.LargeEvenProj (CFSG.Assembly.LargeEvenSLGroup (Fin 2) K))
-        (CFSG.Assembly.LargeEvenMatConjImage (CFSG.Assembly.LargeEvenProjMk _) Set.univ)
-        (CFSG.Assembly.LargeEvenMatFieldImage (CFSG.Assembly.LargeEvenProjMk _)) := Iff.rfl
-
-theorem sd_card_proj_sl_two_four {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
-    Nat.card (CFSG.Assembly.LargeEvenProj (CFSG.Assembly.LargeEvenSLGroup (Fin 2) K)) = 60 := by
-  have h := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (K := K) (n := 2)
-    (by norm_num)
-  rw [hK] at h
-  have hEq : CFSG.Assembly.LargeEvenSLGroup (Fin 2) K = CFSG.Open.StatedSL 2 K :=
-    (CFSG.Open.StatedAPI.statedSL_eq_ker_det 2 K).symm
-  rw [hEq]
-  refine h.trans ?_
-  decide
-
-theorem sd_card_centerQuot_of_label_twD {J : Type} [Group J]
-    {lab : CFSG.Assembly.LargeEvenLabel} (hlab : lab = ⟨.twD, 2, 1⟩)
-    (hraw : CFSG.Assembly.LargeEvenRawDatum lab fun R _ _ _ =>
-      IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧ ∃ _ : J ⧸ Subgroup.center J ≃* R, lab.n = 1) :
-    Nat.card (J ⧸ Subgroup.center J) = 60 := by
-  subst hlab
-  obtain ⟨K, _, _, hK, -, -, θ, -⟩ := (sd_rawDatum_twD_two_one_iff _).1 hraw
-  rw [Nat.card_congr θ.toEquiv]
-  exact sd_card_proj_sl_two_four hK
-
 section Marking
 
 variable {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ}
@@ -91,15 +45,15 @@ theorem sd_labS_dvd_of_labelOf (hSub : CFSG.LocalAnalysis.GLTheoremA.SubcompFiel
       obtain ⟨R, _, I, F, hs, hna, θ, hlabeq⟩ :=
         CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw
       subst hlabeq
-      refine ⟨hperf, ⟨.A, 1, 2 * n⟩, sd_inLambda2_A_two_mul n hlam.1, ?_⟩
-      refine (sd_rawDatum_twD_two_iff n _).1 ?_
+      refine ⟨hperf, ⟨.A, 1, 2 * n⟩, DX.inLambda2_A_two_mul n hlam.1, ?_⟩
+      refine (DX.rawDatum_twD_two_iff n _).1 ?_
       exact CFSG.StandardType.Canonical.largeEvenRawDatum_mono
         (fun R _ I F ⟨hs, hna, θ, _⟩ => ⟨hs, hna, θ, rfl⟩) hraw
     exact hSub Ω S J x labS ⟨.A, 1, 2 * n⟩ p hp hp2 hxp hN hxC hM hJ hlabA (fun h => by cases h)
   · left
     have h3 : lab.tag = .twD → 3 ≤ lab.rank := by
       intro htag
-      have h2 := sd_two_le_rank_of_twD hlam htag
+      have h2 := DX.two_le_rank_of_twD hlam htag
       have : lab.rank ≠ 2 := fun hr => htw ⟨htag, hr⟩
       omega
     exact hSub Ω S J x labS lab p hp hp2 hxp hN hxC hM hJ hlab h3
@@ -148,7 +102,7 @@ theorem sd_selComp_or_a5 (hSub : CFSG.LocalAnalysis.GLTheoremA.SubcompField) (hp
           (fun lab' R _ I F θ h => ?_) hMS)
         rw [h.1]
         exact hS1
-      · refine sd_card_centerQuot_of_label_twD ?_ hraw
+      · refine DX.card_centerQuot_of_label_twD ?_ hraw
         obtain ⟨t, r, n⟩ := lab
         simp only at htag hrank hn1
         subst htag hrank hn1

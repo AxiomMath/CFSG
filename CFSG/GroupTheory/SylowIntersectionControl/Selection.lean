@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.SylowIntersectionControl.Defs
 public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.SylowIntersectionControl.Basic
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,28 +35,13 @@ variable {G : Type*} [Group G] {p : ℕ} (f : PSubgroupSelection p G)
 @[expose] def singularMaxLocals : Set (Subgroup G) :=
   {M | Maximal (IsPLocal p) M ∧ ¬ f.IsRegular M}
 
-private theorem map_conj_map_conj_inv (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = H := by
-  rw [Subgroup.map_map]
-  have hcomp : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
-      MonoidHom.id G := by
-    ext x
-    simp only [MonoidHom.comp_apply, MonoidHom.id_apply, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply]
-    group
-  rw [hcomp, Subgroup.map_id]
-
-private theorem map_conj_inv_map_conj (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = H := by
-  simpa using map_conj_map_conj_inv H g⁻¹
-
 private theorem isSylowOf_map_conj_iff [Finite G] [Fact p.Prime] {P K : Subgroup G} (g : G) :
     IsSylowOf p (P.map (MulAut.conj g).toMonoidHom) (K.map (MulAut.conj g).toMonoidHom) ↔
       IsSylowOf p P K := by
   constructor
   · intro h
     have h' := isSylowOf_map_conj h g⁻¹
-    rwa [map_conj_map_conj_inv P g, map_conj_map_conj_inv K g] at h'
+    rwa [conj_conj_inv P g, conj_conj_inv K g] at h'
   · exact fun h => isSylowOf_map_conj h g
 
 private theorem sylowMembers_map_conj [Finite G] [Fact p.Prime] (𝓕 : Set (Subgroup G))
@@ -119,10 +106,10 @@ private theorem controlsSylowIntersections_map_conj [Finite G] [Fact p.Prime]
   intro S T hS hT hne hinf
   have hS' : IsSylowOf p (S.map (MulAut.conj g⁻¹).toMonoidHom) K := by
     have h0 := isSylowOf_map_conj hS g⁻¹
-    rwa [map_conj_map_conj_inv K g] at h0
+    rwa [conj_conj_inv K g] at h0
   have hT' : IsSylowOf p (T.map (MulAut.conj g⁻¹).toMonoidHom) K := by
     have h0 := isSylowOf_map_conj hT g⁻¹
-    rwa [map_conj_map_conj_inv K g] at h0
+    rwa [conj_conj_inv K g] at h0
   have hne' : S.map (MulAut.conj g⁻¹).toMonoidHom ≠
       T.map (MulAut.conj g⁻¹).toMonoidHom := by
     intro hEq
@@ -130,7 +117,7 @@ private theorem controlsSylowIntersections_map_conj [Finite G] [Fact p.Prime]
     have h1 : (S.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom =
         (T.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
       rw [hEq]
-    rwa [map_conj_inv_map_conj S g, map_conj_inv_map_conj T g] at h1
+    rwa [conj_inv_conj S g, conj_inv_conj T g] at h1
   have hinf' : S.map (MulAut.conj g⁻¹).toMonoidHom ⊓
       T.map (MulAut.conj g⁻¹).toMonoidHom ≠ ⊥ := by
     intro hbot
@@ -142,14 +129,14 @@ private theorem controlsSylowIntersections_map_conj [Finite G] [Fact p.Prime]
     rw [Subgroup.map_inf_eq (S.map (MulAut.conj g⁻¹).toMonoidHom)
         (T.map (MulAut.conj g⁻¹).toMonoidHom) (MulAut.conj g).toMonoidHom
         (MulAut.conj g).injective,
-      map_conj_inv_map_conj S g, map_conj_inv_map_conj T g, Subgroup.map_bot] at h1
+      conj_inv_conj S g, conj_inv_conj T g, Subgroup.map_bot] at h1
     exact h1
   have hconj := h _ _ hS' hT' hne' hinf'
   have hmap := conjVia_map_conj hconj g
   have hSback : (S.map (MulAut.conj g⁻¹).toMonoidHom).map
-      (MulAut.conj g).toMonoidHom = S := map_conj_inv_map_conj S g
+      (MulAut.conj g).toMonoidHom = S := conj_inv_conj S g
   have hTback : (T.map (MulAut.conj g⁻¹).toMonoidHom).map
-      (MulAut.conj g).toMonoidHom = T := map_conj_inv_map_conj T g
+      (MulAut.conj g).toMonoidHom = T := conj_inv_conj T g
   rw [hSback, hTback] at hmap
   exact hmap
 
@@ -161,7 +148,7 @@ private theorem family_map_conj [Finite G] [Fact p.Prime] (M : Subgroup G) (g : 
   · rintro ⟨P, hP, F, hF, rfl⟩
     have hP0 : IsSylowOf p (P.map (MulAut.conj g⁻¹).toMonoidHom) M := by
       have h0 := isSylowOf_map_conj hP g⁻¹
-      rwa [map_conj_map_conj_inv M g] at h0
+      rwa [conj_conj_inv M g] at h0
     have hF0 : F.map (MulAut.conj g⁻¹).toMonoidHom ∈
         f.sets (P.map (MulAut.conj g⁻¹).toMonoidHom) := by
       rw [f.sets_map_conj P hP.isPGroup g⁻¹]
@@ -171,7 +158,7 @@ private theorem family_map_conj [Finite G] [Fact p.Prime] (M : Subgroup G) (g : 
         F.map (MulAut.conj g⁻¹).toMonoidHom, hF0, rfl⟩, ?_⟩
     rw [Subgroup.map_inf_eq M (normalizer (F.map (MulAut.conj g⁻¹).toMonoidHom))
         (MulAut.conj g).toMonoidHom (MulAut.conj g).injective,
-      Subgroup.map_equiv_normalizer_eq, map_conj_inv_map_conj F g]
+      Subgroup.map_equiv_normalizer_eq, conj_inv_conj F g]
   · rintro ⟨Y, ⟨P, hP, F, hF, rfl⟩, rfl⟩
     refine ⟨P.map (MulAut.conj g).toMonoidHom, isSylowOf_map_conj hP g,
       F.map (MulAut.conj g).toMonoidHom, ?_, ?_⟩

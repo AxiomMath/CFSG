@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22r
+import CFSG.LocalAnalysis.UniquenessCase.UC22P21c
 
 public section
 
@@ -43,10 +44,10 @@ theorem uc22p22r_final2210_holds (D : Data G) (h63 : UC6.R6_3 D) : Final2210 D :
   set M₁ : Subgroup G := uniqueFourConj g D.M with hM₁
   set M₂ : Subgroup G := uniqueFourConj g⁻¹ D.M with hM₂
   have hAq : IsPGroup q ↥A := hP₁q.to_le hAP₁
-  have hD'q : IsPGroup q ↥D' := uc22p22r_isPGroup_conj hAq g
-  have hD'card : Nat.card ↥D' = q := (uc22p22r_card_conj A g).trans hAcard
-  have hP₂'q : IsPGroup q ↥P₂' := uc22p22r_isPGroup_conj hP₂q g
-  have hP₂'card : Nat.card ↥P₂' = Nat.card ↥P₂ := uc22p22r_card_conj P₂ g
+  have hD'q : IsPGroup q ↥D' := UC6.isPGroup_uniqueFourConj hAq g
+  have hD'card : Nat.card ↥D' = q := (UC6.card_uniqueFourConj A g).trans hAcard
+  have hP₂'q : IsPGroup q ↥P₂' := UC6.isPGroup_uniqueFourConj hP₂q g
+  have hP₂'card : Nat.card ↥P₂' = Nat.card ↥P₂ := UC6.card_uniqueFourConj P₂ g
   have hAM : A ≤ D.M := hAP₁.trans hP₁M
   have hNA : normalizer (A : Set G) ≤ D.M := uc22p22r_normalizer_le hq hAP₁ hAcard hΓ₁
   have hM₁max : rankThreeIsMaxTwoLocal M₁ := uc22p22r_maxTwoLocal_conj D.maxLocal g
@@ -70,10 +71,10 @@ theorem uc22p22r_final2210_holds (D : Data G) (h63 : UC6.R6_3 D) : Final2210 D :
     exact Nat.card_le_card_of_injective f hf
   have hAeq : A = P₁ ⊓ M₁ :=
     Subgroup.eq_of_le_of_card_ge (le_inf hAP₁ hAM₁) (hP₁M₁.trans hAcard.ge)
-  have hD'P₂' : D' ≤ P₂' := uc22p22r_conj_mono hAP₂ g
+  have hD'P₂' : D' ≤ P₂' := UC6.uniqueFourConj_mono hAP₂ g
   have hD'eq : D' = P₂' ⊓ D.M :=
     Subgroup.eq_of_le_of_card_ge (le_inf hD'P₂' hD'M) (hP₂'M.trans hD'card.ge)
-  have hD'M₁ : D' ≤ M₁ := uc22p22r_conj_mono hAM g
+  have hD'M₁ : D' ≤ M₁ := UC6.uniqueFourConj_mono hAM g
   have hAD' : A ⊓ D' = ⊥ := by
     have hdvd : Nat.card ↥(A ⊓ D') ∣ q := hAcard ▸ Subgroup.card_dvd_of_le inf_le_left
     rcases (Nat.dvd_prime hq).1 hdvd with h1 | h1
@@ -195,10 +196,10 @@ theorem uc22p22r_final2210_holds (D : Data G) (h63 : UC6.R6_3 D) : Final2210 D :
     exact (Subgroup.centralizer_le (hAE : A ≤ A ⊔ D')).trans
       ((Subgroup.centralizer_le_normalizer _).trans hNA)
   have hOC : pCoreOf 2 D.M ⊓ C ≤ pCoreOf 2 C := by
-    refine uc22p22f_le_pCoreOf inf_le_right
-      ((uc22p22f_isPGroup_pCoreOf D.M).to_le inf_le_left) ?_
+    refine uc22main1_le_pCoreOf inf_le_right
+      ((Quasithin.H13.I1277.pcore_isPGroup D.M).to_le inf_le_left) ?_
     intro k hk x hx
-    exact ⟨uc22p22f_conj_mem_pCoreOf_self (hCM hk) hx.1, C.mul_mem (C.mul_mem hk hx.2) (C.inv_mem hk)⟩
+    exact ⟨Quasithin.H13.kzPCoreOfConj_kz3 (hCM hk) hx.1, C.mul_mem (C.mul_mem hk hx.2) (C.inv_mem hk)⟩
   have hzS : z ∈ pCoreOf 2 C := hOC ⟨hzO, hzC⟩
   have hnormC : ∀ n ∈ normalizer ((A ⊔ D' : Subgroup G) : Set G), ∀ k ∈ C, n * k * n⁻¹ ∈ C := by
     intro n hn k hk
@@ -227,8 +228,8 @@ theorem uc22p22r_final2210_holds (D : Data G) (h63 : UC6.R6_3 D) : Final2210 D :
     rw [h] at this
     exact this
   have hloc : IsTwoLocal (normalizer ((pCoreOf 2 C : Subgroup G) : Set G)) :=
-    ⟨pCoreOf 2 C, hSne, uc22p22f_isPGroup_pCoreOf C, rfl⟩
-  obtain ⟨N, hNmax, hSN⟩ := uc22p22f_exists_maxTwoLocal_ge hloc
+    ⟨pCoreOf 2 C, hSne, Quasithin.H13.I1277.pcore_isPGroup C, rfl⟩
+  obtain ⟨N, hNmax, hSN⟩ := Section12.NonTI.exists_max_above hloc
   have hNM : N = D.M := by
     refine uc22p22f_two_le D h63 hq hq2 hP₁M hP₁q hP₁exp hΓ₁ hNmax ?_
     refine hR₁card.trans (Subgroup.card_le_of_le ?_)

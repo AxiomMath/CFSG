@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadicRank
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.Tables112Split
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Identify
+import CFSG.Shared.FeitThompson.OddOrderTheorem_10
 
 public section
 
@@ -43,7 +44,7 @@ theorem card_outer_centerQuotient_le_two (hOut : SporadicOuterLeTwo) {L : Type} 
     Nat.card (Outer (L ⧸ Subgroup.center L)) ≤ 2 := by
   obtain ⟨name, he⟩ := hF
   have : IsSimpleGroup (L ⧸ Subgroup.center L) := hq.2
-  exact hOut (L ⧸ Subgroup.center L) ‹_› (exists_noncomm_quotient_center_of_quasisimple hq) name he
+  exact hOut (L ⧸ Subgroup.center L) ‹_› (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) name he
 
 theorem card_center_dvd_twelve_of_spor (hSpM : Tables.Multiplier.SporadicMultipliers) {L : Type}
     [Group L] [Finite L] (hq : CFSG.Open.IsQuasisimple L) (hF : SporCentralQuotient L) :
@@ -71,14 +72,6 @@ theorem pRank_center_le_one_of_dvd_twelve {L : Type} [Group L] [Finite L] {p : �
   have hp3 := (eq_three_of_dvd_of_dvd_twelve h12 hp hp2 ((dvd_pow_self p two_ne_zero).trans h1)).1
   subst hp3
   exact absurd (h1.trans h12) (by norm_num)
-
-theorem pRank_eq_zero_of_not_dvd {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {H : Subgroup G} (hH : ¬ p ∣ Nat.card H) : CFSG.Open.pRank p H = 0 := by
-  obtain ⟨E, hEH, -, hcard⟩ := CFSG.SectionRank.exists_pRank hp.one_lt H
-  by_contra hk
-  apply hH
-  have h1 : p ∣ Nat.card E := by rw [hcard]; exact dvd_pow_self p hk
-  exact h1.trans (Subgroup.card_dvd_of_le hEH)
 
 theorem tables112On_spor_of (hOut : SporadicOuterLeTwo) (hCov : SporadicCoverRank)
     (hTwo : SporadicCoverRankTwo) (hSpM : Tables.Multiplier.SporadicMultipliers) :

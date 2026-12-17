@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.HNMult3Gens
 public import CFSG.Sporadic.Recognition.HNMult3Words
 public import CFSG.Sporadic.Recognition.CoverCubeTransfer
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -55,11 +56,6 @@ theorem hn3_facts'
 
 theorem hn3Ord_cases (i : Fin 3) (hi : hn3Ord i ≠ 0) : hn3Ord i = 2 := by
   fin_cases i <;> simp_all [hn3Ord]
-
-theorem factorization_58320 : (Nat.factorization 58320) 3 = 6 := by
-  rw [show 58320 = 3 ^ 6 * 80 by norm_num, Nat.factorization_mul (by positivity) (by positivity),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem ker_eq_bot_of_hn3
     (hfacts : (∀ r ∈ hn3Rels, FreeGroup.lift gN (FreeGroup.mk r) = 1) ∧

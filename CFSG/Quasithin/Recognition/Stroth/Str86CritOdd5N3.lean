@@ -8,6 +8,9 @@ import CFSG.Quasithin.Recognition.Stroth.Str86AbGraphF1
 import CFSG.Quasithin.Recognition.Stroth.Str86AbGraphEdge
 import CFSG.GroupTheory.SubgroupCardMul
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoModule
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Quasithin.Recognition.Stroth.Str86ZTwoOrth
 
 public section
 
@@ -19,16 +22,6 @@ open CFSG.Quasithin.CosetGeom (graph stab ballStab nbrs sphere vtype γ₀ γ₁
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem n3_bigB_le_normalizer_L2 {L1 L2 S : Subgroup G} (hF : F112Hyp L1 L2 S) :
-    bigB L1 L2 S ≤ Subgroup.normalizer (L2 : Set G) := by
-  have h := bigB_le_normalizer_of_hyp111 hF.1.symm
-  rwa [bigB_comm L1 L2 S] at h
-
-private theorem n3_P2_le_normalizer_u3H {L1 L2 S : Subgroup G} (hF : F112Hyp L1 L2 S) :
-    P2 L1 L2 S ≤ Subgroup.normalizer (u3H L1 L2 S : Set G) :=
-  D14.le_normalizer_sup (sup_le Subgroup.le_normalizer (n3_bigB_le_normalizer_L2 hF))
-    (le_normalizer_pCoreOf 2 (P2 L1 L2 S))
 
 omit [Finite G] in
 private theorem n3_conj_sup_mul {g t : G} {A W : Subgroup G}
@@ -59,7 +52,7 @@ theorem str86_z1_sup_conj_z1_eq {L1 L2 S : Subgroup G}
     rw [hq, GaloisField.card 2 m (by have hm := hI.hm; omega)] at h
     exact h
   have hZ2n : h ∈ Subgroup.normalizer (Z2 L1 L2 S : Set G) := hI.critHypN.normalizes hh
-  have hHn : h ∈ Subgroup.normalizer (u3H L1 L2 S : Set G) := n3_P2_le_normalizer_u3H hI.hF hh
+  have hHn : h ∈ Subgroup.normalizer (u3H L1 L2 S : Set G) := lemmaF_P2_le_normalizer_u3H hI.hF hh
   have hZ2 : conjSub h (Z2 L1 L2 S) = Z2 L1 L2 S := by
     rw [str86_conjSub_eq_smul, mulAut_conj_smul_eq_conjAct]
     exact Subgroup.conjAct_pointwise_smul_eq_self hZ2n

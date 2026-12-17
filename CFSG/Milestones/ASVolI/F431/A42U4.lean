@@ -4,6 +4,7 @@ public import CFSG.Milestones.ASVolI.F431.A42EngineU
 public import CFSG.Quasithin.Vol2.GoldschmidtF431UnDatumFour
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Conjugacy
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,7 +36,7 @@ theorem burnsideF4m_A42_center_conj {D C : Type} [Group D] [Group C] [Finite C]
     exact hcomm u hu
   have hu₀2 : ψ.symm w * ψ.symm w = 1 := by rw [← map_mul, hw2, map_one]
   have hu₀U : ψ.symm w ∈ U := by
-    have hK := burnsideF4ja_isPGroup_zpowers hu₀2
+    have hK := isPGroup_zpowers_of_mul_self hu₀2
     have hle : Subgroup.zpowers (ψ.symm w) ≤ Subgroup.normalizer (U : Set C) := by
       rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff]
       intro x
@@ -119,7 +120,7 @@ theorem burnsideF4m_A42_U4 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgro
       have e : (M₁.subgroupOf Gp).map Gp.subtype = Gp ⊓ M₁ := by
         rw [Subgroup.subgroupOf_map_subtype, inf_comm]
       rw [← e, burnsideF4d_oPPrime_map _ Gp.subtype_injective,
-        burnsideF4j_ctr_map _ Gp.subtype_injective]
+        burnsideF4jb_ctr_map _ Gp.subtype_injective]
     rw [hmap] at hxZ
     obtain ⟨w, hw, rfl⟩ := hxZ
     refine ⟨w, hw, fun h => hyp.z_inv.1 ?_⟩
@@ -212,8 +213,8 @@ theorem burnsideF4m_A42_U4 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgro
       have hGM : Gp ⊓ M₂ = (((Un.unSystem hF ζ).P₁).map ψ.toMonoidHom).map Gp.subtype := by
         rw [← h2', Subgroup.subgroupOf_map_subtype, inf_comm]
       show ((ψ t₀ : ↥Gp) : E) ∈ pCoreOf 2 (Gp ⊓ M₂)
-      rw [hGM, CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ Gp.subtype_injective,
-        CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ ψ.injective]
+      rw [hGM, burnsideB46_pCoreOf_map _ Gp.subtype_injective,
+        burnsideB46_pCoreOf_map _ ψ.injective]
       exact ⟨ψ t₀, ⟨t₀, htQ, rfl⟩, rfl⟩
     ·
       rcases D.cases (ψ t₀) hψt1 hψt2 with ⟨c, hc⟩ | ⟨c, hc⟩

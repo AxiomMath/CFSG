@@ -56,24 +56,4 @@ theorem card_ker_inf_commutator_dvd_hopfMultiplier {Γ T : Type} [Group Γ] [Fin
         right_inv := fun _ => rfl }
   rwa [hcard] at hdvd
 
-theorem isPerfect_of_isSimpleGroup_of_not_prime {B : Type} [Group B] [IsSimpleGroup B]
-    (hB : ¬ (Nat.card B).Prime) : Group.IsPerfect B := by
-  have hnab : ∃ a b : B, a * b ≠ b * a := by
-    by_contra hc
-    push Not at hc
-    let _ : CommGroup B := { (inferInstance : Group B) with mul_comm := hc }
-    exact hB (IsSimpleGroup.prime_card (α := B))
-  refine ⟨?_⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator B) with h1 | h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have h2 : a * b * a⁻¹ * b⁻¹ ∈ commutator B := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h1, Subgroup.mem_bot] at h2
-    calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-      _ = b * a := by rw [h2, one_mul]
-  · exact h1
-
 end CFSG.AGLEmbeddingD2

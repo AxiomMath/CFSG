@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L51E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -61,7 +62,7 @@ theorem conj_mem_Q_of_center (hGH : GH74.GH74Statement) (hKG : Foote5KnownGroups
   obtain ⟨n, hn, hny⟩ := Foote47.exists_mem_normalizer_of_isConj hST huZ hgZ
     (isConj_iff.mpr ⟨g⁻¹, by group⟩)
   rw [hny]
-  exact conj_mem_of_mem_normalizer (h.normalizer_le_normalizer_Q hGH hKG hB4 hAut hST hn) huQ
+  exact conj_inv_mem_of_mem_normalizer (h.normalizer_le_normalizer_Q hGH hKG hB4 hAut hST hn) huQ
 
 theorem conj_t_mem_R_of_center (hGH : GH74.GH74Statement) (hKG : Foote5KnownGroups)
     (hB4 : GoldschmidtCorB4) (hAut : Foote5AutStructure) (hST : IsSylowOf 2 S ⊤) {g : G}

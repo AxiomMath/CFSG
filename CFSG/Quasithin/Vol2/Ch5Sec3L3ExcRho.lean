@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec3L3ExcVz
 public import CFSG.Quasithin.Vol2.Ch5Sec3L3ExcOrth
 import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
 public import CFSG.Quasithin.Vol2.Ch5Sec3L3ExcDelta
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -56,7 +58,7 @@ theorem δ_conj_congr {g y y' : G} (hg : g ∈ N.Gz) (hy : y ∈ N.Q) (hy' : y' 
   rw [N.δ_eq_iff (conj_mem_Q hQN hg hy) (conj_mem_Q hQN hg hy')]
   have hc := (N.δ_eq_iff hy hy').mp h
   have e : (g * y * g⁻¹)⁻¹ * (g * y' * g⁻¹) = g * (y⁻¹ * y') * g⁻¹ := by group
-  rw [e, conj_mem_zpowers hgz hc]
+  rw [e, centZ_conj_fix hgz hc]
   exact hc
 
 omit hQN in
@@ -105,7 +107,7 @@ theorem rhoFun_q0 {g : G} (hg : g ∈ N.Gz) (v : Fin 4 → ZMod 2) :
     · exact Subgroup.one_mem _
   have e3 : g * y * g⁻¹ * (g * y * g⁻¹) = y * y := by
     have e : g * y * g⁻¹ * (g * y * g⁻¹) = g * (y * y) * g⁻¹ := by group
-    rw [e, conj_mem_zpowers hgz hyy]
+    rw [e, centZ_conj_fix hgz hyy]
   rw [e3, e2] at e1
   have hδ : N.δ y = v := N.δ_sec v
   rw [hδ] at e1
@@ -192,7 +194,7 @@ theorem comm_mem_of_ker {g : N.Gz} (hg : rho' hQN g = 1) {y : G} (hy : y ∈ N.Q
     Subgroup.mem_centralizer_singleton_iff.mp (hTz (N.Q_le hST hy))
   have e : (g : G) * y * (g : G)⁻¹ * y⁻¹ = y * (y⁻¹ * ((g : G) * y * (g : G)⁻¹)) * y⁻¹ := by
     group
-  rw [e, conj_mem_zpowers hyz h2]
+  rw [e, centZ_conj_fix hyz h2]
   exact h2
 
 theorem false_of_normalizes_Q [Finite G] (hST : S ≤ T)
@@ -278,10 +280,10 @@ theorem false_of_normalizes_Q [Finite G] (hST : S ≤ T)
           Subgroup.mem_centralizer_singleton_iff.mp hh
         obtain ⟨c, rfl⟩ := (N.mem_Z s).mp hs
         rcases N.Z_cases c with hc | ⟨w, hw, hcw⟩
-        · rw [conj_mem_zpowers hhz hc, (N.δ_eq_zero_iff (hZQ c)).mpr hc]
+        · rw [centZ_conj_fix hhz hc, (N.δ_eq_zero_iff (hZQ c)).mpr hc]
           exact Submodule.zero_mem _
         · have e : h * N.Φ (c, 0, 0) * h⁻¹ = (h * N.Φ (F4.ω, 0, 0) * h⁻¹) * w := by
-            have hw' := conj_mem_zpowers hhz hw
+            have hw' := centZ_conj_fix hhz hw
             rw [hcw]
             calc h * (N.Φ (F4.ω, 0, 0) * w) * h⁻¹ =
                 h * N.Φ (F4.ω, 0, 0) * h⁻¹ * (h * w * h⁻¹) := by group
@@ -366,7 +368,7 @@ theorem false_of_normalizes_Q [Finite G] (hST : S ≤ T)
     apply Subtype.ext
     apply Units.ext
     simp [g3Unit, g3_pow_three]
-  have hu := eq_one_of_two_pow_of_odd h1 (by decide) hu3
+  have hu := eq_one_of_two_of_odd h1 (by decide) hu3
   apply g3_ne_one
   have h2 := congrArg (fun u : orthQ0 => ((u : (Matrix (Fin 4) (Fin 4) (ZMod 2))ˣ) :
     Matrix (Fin 4) (Fin 4) (ZMod 2))) hu

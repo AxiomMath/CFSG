@@ -159,11 +159,11 @@ theorem fund_eq_top_of_psl_two {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {k e 
     (hR : R ∈ fundamentalSubgroups t (modelUniv t k p e Fact.out).D) : R = ⊤ := by
   subst ht hk
   obtain ⟨eR⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp
-    (ih8_isFundTag_mf (by trivial)) hadm (by decide) (by decide) hR
+    (isFundTag_modelFacts (by trivial)) hadm (by decide) (by decide) hR
   have hcard : Nat.card ↥R = Nat.card (modelUniv .PSL 2 p e Fact.out).K := by
     rw [Nat.card_congr eR.toEquiv]
     exact Nat.card_congr (Equiv.refl _)
-  have := ModelFacts.finite_modelUniv hp Fact.out (ih8_isFundTag_mf (by trivial)) hadm
+  have := ModelFacts.finite_modelUniv hp Fact.out (isFundTag_modelFacts (by trivial)) hadm
   exact Subgroup.eq_top_of_card_eq R hcard
 
 variable {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)} {z j a : X}
@@ -193,9 +193,9 @@ theorem QuotViol.false_of_classical (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΦ : Hyp
   have hpR : R ≤ ⁅R, R⁆ :=
     RouteD.Gaps.fundPerfect_modelUniv hp (D.isFundTag i) (D.admissible i) (by omega) R hR.1
   obtain ⟨eR⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp
-    (ih8_isFundTag_mf (D.isFundTag i)) (D.admissible i) hG2 hD4 hR.1
+    (isFundTag_modelFacts (D.isFundTag i)) (D.admissible i) hG2 hD4 hR.1
   obtain ⟨eS⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups hp
-    (ih8_isFundTag_mf (D.isFundTag i)) (D.admissible i) hG2 hD4 hS.1
+    (isFundTag_modelFacts (D.isFundTag i)) (D.admissible i) hG2 hD4 hS.1
   have hc₁ : D.hom i (sl2Inv eR) = z := by
     have hmem : D.hom i (sl2Inv eR) ∈ R.map (D.hom i) := Subgroup.mem_map_of_mem _ (sl2Inv_mem eR)
     have hsq : D.hom i (sl2Inv eR) * D.hom i (sl2Inv eR) = 1 := by
@@ -228,7 +228,7 @@ theorem QuotViol.false_of_classical (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΦ : Hyp
     (orderOf_sl2Inv hodd eR) (orderOf_sl2Inv hodd eS) hcomm.symm with hEq | hC | ⟨W, hW⟩ | ⟨W, hW⟩
   · exact h.ne (h.hz.eq (by rw [hEq]; exact h.hj))
   · exact h.false_of_commutes hC
-  · obtain ⟨hKW, hJW⟩ := LinearBlockStandardPair.le_group hW
+  · obtain ⟨hKW, hJW⟩ := RouteD.Gaps.le_group_of_standardPair hW
     have h4F : 4 ≤ Nat.card (GaloisField p (D.exp i)) := by
       rw [GaloisField.card p (D.exp i) (by omega)]
       omega

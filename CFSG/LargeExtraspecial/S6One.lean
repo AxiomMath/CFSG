@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.S6Swap
 public import CFSG.LargeExtraspecial.S4SevenCases
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -27,10 +31,10 @@ theorem exists_apply_eq_one_both (hnd : β.Nondegenerate) {u v : U} (hu : u ≠ 
   obtain ⟨w₂, hw₂⟩ : ∃ w, β v w ≠ 0 := by
     by_contra! h
     exact hv (hnd.1 v h)
-  have h1 := zmod2_eq_one_of_ne_zero hw₁
-  have h2 := zmod2_eq_one_of_ne_zero hw₂
-  rcases zmod2_eq_zero_or_eq_one (β v w₁) with h3 | h3
-  · rcases zmod2_eq_zero_or_eq_one (β u w₂) with h4 | h4
+  have h1 := zmod_two_eq_one hw₁
+  have h2 := zmod_two_eq_one hw₂
+  rcases A2Mod.zmodTwo_eq_zero_or_one (β v w₁) with h3 | h3
+  · rcases A2Mod.zmodTwo_eq_zero_or_one (β u w₂) with h4 | h4
     · exact ⟨w₁ + w₂, by rw [map_add, h1, h4, add_zero], by rw [map_add, h3, h2, zero_add]⟩
     · exact ⟨w₂, h4, h2⟩
   · exact ⟨w₁, h1, h3⟩
@@ -40,23 +44,23 @@ theorem spDer_transitive (hβ : β.IsAlt) (hnd : β.Nondegenerate) {u v : U} (hu
   by_cases huv : u = v
   · exact ⟨1, one_mem _, by rw [huv]; rfl⟩
   obtain ⟨w, huw, hvw⟩ := exists_apply_eq_one_both hnd hu hv
-  have hwv : β w v = 1 := by rw [isAlt_symm hβ, hvw]
+  have hwv : β w v = 1 := by rw [alt_comm hβ, hvw]
   have h1 : u + w ≠ 0 := by
     intro h0
-    have : w = u := by rw [← vec_neg u, ← sub_eq_zero, sub_neg_eq_add, add_comm, h0]
+    have : w = u := by rw [← neg_eq_self' u, ← sub_eq_zero, sub_neg_eq_add, add_comm, h0]
     rw [this, hβ.self_eq_zero] at huw
     exact zero_ne_one huw
   have h2 : w + v ≠ 0 := by
     intro h0
-    have : w = v := by rw [← vec_neg v, ← sub_eq_zero, sub_neg_eq_add, h0]
+    have : w = v := by rw [← neg_eq_self' v, ← sub_eq_zero, sub_neg_eq_add, h0]
     rw [this, hβ.self_eq_zero] at hvw
     exact zero_ne_one hvw
   have e1 : spTransvection β hβ (u + w) u = w := by
     rw [spTransvection_apply, map_add, hβ.self_eq_zero, huw, zero_add, one_smul, ← add_assoc,
-      vec_add_self, zero_add]
+      f2_add_self, zero_add]
   have e2 : spTransvection β hβ (w + v) w = v := by
     rw [spTransvection_apply, map_add, hβ.self_eq_zero, hwv, zero_add, one_smul, ← add_assoc,
-      vec_add_self, zero_add]
+      f2_add_self, zero_add]
   refine ⟨spTransvection β hβ (w + v) * spTransvection β hβ (u + w),
     spTransvection_mul_mem_spDer hβ h2 h1, ?_⟩
   rw [mul_apply_eq_comp, e1, e2]
@@ -147,11 +151,11 @@ theorem timmesfeld_6_1_one_W (hΩ : OmegaCase H C ht ht1 hVQ) :
   have hy'W : y' ∈ W S g t := by rw [W_eq_clPre]; exact ⟨hy'Q, hv.2⟩
   have hzW : S.z ∈ W S g t := by rw [W_eq_clPre]; exact S.z_mem_clPre _
   have hmem : y * y' ∈ (S.Qa g ⊓ W S g t) ⊔ (S.Qa ((h : G) * g) ⊓ W S g t) :=
-    mul_mem (mem_sup_left ⟨hy.2, hyW⟩) (mem_sup_right ⟨hy'.2, hy'W⟩)
+    mul_mem (Subgroup.mem_sup_left ⟨hy.2, hyW⟩) (Subgroup.mem_sup_right ⟨hy'.2, hy'W⟩)
   rw [← S.cl_mul hyQ hy'Q] at huv
   rcases (S.cl_eq_cl_iff (S.QG.mul_mem hyQ hy'Q) hxQ).mp huv with rfl | rfl
   · exact hmem
-  · exact mul_mem hmem (mem_sup_left ⟨S.z_mem_Qa H.conj_mem H.conj_ne, hzW⟩)
+  · exact mul_mem hmem (Subgroup.mem_sup_left ⟨S.z_mem_Qa H.conj_mem H.conj_ne, hzW⟩)
 
 theorem timmesfeld_6_1_one (hCE : CentralExtInput.{u}) (hNo : NoA2 S g)
     (hΩ : OmegaCase H C ht ht1 hVQ) {x : S.O} (hx : x ∈ Nbar S g t) {w : S.Qt}

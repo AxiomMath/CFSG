@@ -67,7 +67,7 @@ theorem kFactTwelveLeSmall_holds :
       rw [Subgroup.comap_subtype] at h
       exact h.symm
     refine normalizer_map_le_of_overgroup96 (P := P.subgroupOf Y)
-      (ParabCensus.odd_card_center_of_pCoreOf_eq_bot hO) h96 hTsyl ?_ ?_ ?_ ?_
+      (UniquenessCase.PartOne.Section8.odd_card_center_of_pCoreOf_two_eq_bot hO) h96 hTsyl ?_ ?_ ?_ ?_
     · intro x hx
       exact Subgroup.mem_subgroupOf.mpr (hTP (Subgroup.mem_subgroupOf.mp hx))
     · intro htop

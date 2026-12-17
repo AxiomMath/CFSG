@@ -115,11 +115,11 @@ theorem isSylowTwoIn_of_card_eq [Finite X] {P H : Subgroup X} (hPH : P ≤ H)
 theorem IsSylowTwoIn.inf_of_isSubnormal [Finite X] {P H A : Subgroup X}
     (h : IsSylowTwoIn P H) (hA : CFSG.Open.IsSubnormal A H) : IsSylowTwoIn (P ⊓ A) A := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hAH := CFSG.ClassicalInvolution.isSubnormal_le hA
+  have hAH := Open.IsSubnormal.le hA
   let Q : Sylow 2 H :=
     (h.isPGroup.of_equiv (subgroupOfEquivOfLe h.le).symm).toSylow h.not_dvd
   have hsubA : (A.subgroupOf H).IsSubnormal :=
-    CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain
+    Open.IsSubnormal.mathlib
       ((isSubnormal_subgroupOf_top_iff hAH).mpr hA) Subgroup.IsSubnormal.top
   obtain ⟨R, hR⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Q hsubA
   have hcard : Nat.card (P ⊓ A : Subgroup X) = Nat.card R := by

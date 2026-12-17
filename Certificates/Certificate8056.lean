@@ -10,15 +10,15 @@ namespace CertificateChecks.Batch8056
 
 open CFSG.Timmesfeld.Moufang.Deep
 
-private theorem tabA_inv_0 :
+public theorem tabA_inv_0 :
     (∀ x, ofTab tabAi (ofTab tabA x) = x) ∧ ∀ x, ofTab tabA (ofTab tabAi x) = x := by
   decide +kernel
 
-private theorem tabB_inv_1 :
+public theorem tabB_inv_1 :
     (∀ x, ofTab tabBi (ofTab tabB x) = x) ∧ ∀ x, ofTab tabB (ofTab tabBi x) = x := by
   decide +kernel
 
-private theorem tabQ_inv_2 :
+public theorem tabQ_inv_2 :
     (∀ x, ofTab tabQi (ofTab tabQ x) = x) ∧ ∀ x, ofTab tabQ (ofTab tabQi x) = x := by
   decide +kernel
 

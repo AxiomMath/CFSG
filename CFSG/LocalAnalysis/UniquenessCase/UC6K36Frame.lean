@@ -83,7 +83,7 @@ theorem exists_component : ∃ L : Subgroup G, CFSG.IsComponent L ∧ ⁅L, pCor
   have hQstar : Q ≤ centralizer ((CFSG.generalizedFitting G : Subgroup G) : Set G) :=
     Subgroup.le_centralizer_iff.2 hstar
   have hQF : Q ≤ CFSG.fittingSubgroup G :=
-    hQstar.trans (CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup G)
+    hQstar.trans (Quasithin.G8.centralizer_generalizedFitting_le_fitting G)
   have h2 : Q ≤ relPPrimeCore 2 (⊤ : Subgroup G) := by
     have := hQF.trans (fittingSubgroup_le_pCoreOf_sup_relPPrimeCore (G := G) Nat.prime_two)
     rwa [h.pCoreOf_top_eq_bot, bot_sup_eq] at this

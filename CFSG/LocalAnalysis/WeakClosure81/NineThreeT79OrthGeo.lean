@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public section
 
@@ -31,22 +32,6 @@ private lemma nine3_polar_preserve {F M : Type} [Field F] [AddCommGroup M] [Modu
     (hyv : polar Q y v = 0) :
     polar Q y (z + a • u + b • v) = polar Q y z := by
   simp only [polar_add_right, polar_smul_right, hyu, hyv, smul_zero, add_zero]
-
-private lemma nine3_card_two_eq_one {F : Type} [Field F] [Fintype F]
-    (h : Fintype.card F = 2) {x : F} (hx : x ≠ 0) : x = 1 := by
-  classical
-  have hcard2 : ({0, x} : Finset F).card = 2 :=
-    Finset.card_pair_eq_two_iff.mpr (Ne.symm hx)
-  have hEq : ({0, x} : Finset F) = Finset.univ :=
-    Finset.eq_of_subset_of_card_le (Finset.subset_univ _)
-      (by rw [Finset.card_univ, h, hcard2])
-  have h1 : (1 : F) ∈ ({0, x} : Finset F) := by
-    rw [hEq]
-    exact Finset.mem_univ 1
-  simp only [Finset.mem_insert, Finset.mem_singleton] at h1
-  rcases h1 with h10 | h1x
-  · exact absurd h10 one_ne_zero
-  · exact h1x.symm
 
 private lemma nine3_card_two_add_eq_zero {F : Type} [Field F] [Fintype F] [CharP F 2]
     (h : Fintype.card F = 2) {x y : F} (hx : x ≠ 0) (hy : y ≠ 0) : x + y = 0 := by

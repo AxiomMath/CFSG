@@ -34,7 +34,7 @@ theorem sq_eq_of_mem_quat {K A : Subgroup G} {z : G} (hz : IsUniqueInvolution K 
     rcases hz.unique x (hAK hx) h2 with h | h
     · exact hx1 h
     · exact hxz h
-  · exact Q3.PhilipHall.Frame.TwinPerp.sq_eq_of_orderOf_four hz (hAK hx) (by simpa using hm')
+  · exact Uniform.U4.mul_self_eq_of_orderOf_four hz (hAK hx) (by simpa using hm')
   · exfalso
     have hxo : orderOf x = 8 := by simpa using hm'
     have hle : Subgroup.zpowers x ≤ A := (Subgroup.zpowers_le).mpr hx

@@ -4,6 +4,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnitaryCasesBase
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsUnitaryFix
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -95,8 +98,8 @@ theorem cyclic_case
     le_antisymm (h.card_K_le_two_of_cyclic hcyc) ((one_lt_card_iff_ne_bot _).2 (h.K_ne_bot hne))
   obtain ⟨m, hm, hmq⟩ := h.exists_order_four hK2
   have hqm4 : orderOf (q m) = 4 :=
-    orderOf_eq_four (by rw [pow_four_eq, hmq, qc_mul_self]) (by rw [hmq]; exact qc_ne_one)
-  have hm4 : orderOf m = 4 := orderOf_eq_four (h.pow_four_of_fix hm) fun h' =>
+    orderOf_eq_four_of (by rw [pow_four_eq, hmq, qc_mul_self]) (by rw [hmq]; exact qc_ne_one)
+  have hm4 : orderOf m = 4 := orderOf_eq_four_of (h.pow_four_of_fix hm) fun h' =>
     qc_ne_one (by rw [← hmq, ← map_mul, h', map_one])
   have hzp : zpowers m ≤ fixT0 q β := (zpowers_le).2 hm
   have hsup : (fixT0 q β ⊓ q.ker) ⊔ zpowers m = fixT0 q β :=

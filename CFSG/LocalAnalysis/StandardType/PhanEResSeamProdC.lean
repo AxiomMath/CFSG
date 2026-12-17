@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEResSeamProdB
 import CFSG.ClassicalGroups.SpecialLinear.CyclicRootGroups
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -59,28 +60,6 @@ theorem hmbSP_leviM_eq (L₁ : SLPath M m₁) (L₂ : SLPath M 1)
   rw [hmbSP_I_eq L₁ L₂ hJ₁ hz₂ hIJ hI₁ hI₂]
   simp only [leviM, iSup_union, map_blockSL]
 
-private theorem hmbSP_mem_sup_of_commute {A B : Subgroup K}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : K} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  rw [Subgroup.sup_eq_closure A B] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hyA | hyB
-    · exact ⟨y, hyA, 1, B.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, y, hyB, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-  | mul y z hy hz ihy ihz =>
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := ihy
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := ihz
-    refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-    calc (a₁ * a₂) * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
-      _ = a₁ * (b₁ * a₂) * b₂ := by rw [hcomm a₂ ha₂ b₁ hb₁]
-      _ = (a₁ * b₁) * (a₂ * b₂) := by group
-  | inv y hy ihy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := ihy
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    rw [_root_.mul_inv_rev, ← hcomm a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)]
-
 theorem hmbSP_decomp (L₁ : SLPath M m₁) (L₂ : SLPath M 1)
     {d₁ d₂ : List ℕ} {I : Set (Fin D.rank)}
     (hlevi : leviM D I = (blockSL Fld m₁ d₁).map L₁.ε ⊔ (blockSL Fld 1 d₂).map L₂.ε)
@@ -89,7 +68,7 @@ theorem hmbSP_decomp (L₁ : SLPath M m₁) (L₂ : SLPath M 1)
     {l₀ : K} (hl₀ : l₀ ∈ leviM D I) :
     ∃ A₀₁ ∈ blockSL Fld m₁ d₁, ∃ A₀₂ ∈ blockSL Fld 1 d₂,
       l₀ = L₁.ε A₀₁ * L₂.ε A₀₂ := by
-  obtain ⟨y, hy, z, hz, hyz⟩ := hmbSP_mem_sup_of_commute hcomm (hlevi ▸ hl₀)
+  obtain ⟨y, hy, z, hz, hyz⟩ := exists_mul_of_mem_sup' hcomm (hlevi ▸ hl₀)
   obtain ⟨A₀₁, hA₀₁, hA₁⟩ := Subgroup.mem_map.mp hy
   obtain ⟨A₀₂, hA₀₂, hA₂⟩ := Subgroup.mem_map.mp hz
   refine ⟨A₀₁, hA₀₁, A₀₂, hA₀₂, ?_⟩
@@ -189,11 +168,11 @@ theorem hmbSP_coord_prod [CharP Fld 2] {m₁ : ℕ}
   have hgp₁ : ((g * t * L₁.ε A₁ : K) : K ⧸ borel D H) ∈
       residue (cs) (stdδ hct) J₁ ((g : K) : K ⧸ borel D H) := by
     rw [hmbSP_mk_mul_torus (D := D) (H := H) htB]
-    exact mk_mul_mem_residue_of_mem_leviM hct hext g htmem₁
+    exact hmbRP_mem_residue_of_mem_leviM hct hext g htmem₁
   have hgp₂ : ((g * t * L₂.ε A₂ : K) : K ⧸ borel D H) ∈
       residue (cs) (stdδ hct) ({z} : Set (Fin D.rank)) ((g : K) : K ⧸ borel D H) := by
     rw [hmbSP_mk_mul_torus (D := D) (H := H) htB]
-    exact mk_mul_mem_residue_of_mem_leviM hct hext g htmem₂
+    exact hmbRP_mem_residue_of_mem_leviM hct hext g htmem₂
   let p₁ : ↥(residue (cs) (stdδ hct) J₁ ((g : K) : K ⧸ borel D H)) :=
     ⟨((g * t * L₁.ε A₁ : K) : K ⧸ borel D H), hgp₁⟩
   let p₂ : ↥(residue (cs) (stdδ hct) ({z} : Set (Fin D.rank))
@@ -202,7 +181,7 @@ theorem hmbSP_coord_prod [CharP Fld 2] {m₁ : ℕ}
   have hyp : (c : K ⧸ borel D H) ∈
       residue (cs) (stdδ hct) ({z} : Set (Fin D.rank)) p₁ := by
     rw [hc]
-    exact mk_mul_mem_residue_of_mem_leviM hct hext (g * t * L₁.ε A₁) hmem₂
+    exact hmbRP_mem_residue_of_mem_leviM hct hext (g * t * L₁.ε A₁) hmem₂
   have hyq : (c : K ⧸ borel D H) ∈ residue (cs) (stdδ hct) J₁ p₂ := by
     rw [hc]
     have hcm := hmbSP_commute hext L₁ L₂ hJ₁ hz₂ hz hcomm A₁ A₂
@@ -211,7 +190,7 @@ theorem hmbSP_coord_prod [CharP Fld 2] {m₁ : ℕ}
       rw [show (g * t * L₁.ε A₁ * L₂.ε A₂ : K) = g * t * (L₁.ε A₁ * L₂.ε A₂) by group,
         show (g * t * L₂.ε A₂ * L₁.ε A₁ : K) = g * t * (L₂.ε A₂ * L₁.ε A₁) by group, hcm]
     rw [heq]
-    exact mk_mul_mem_residue_of_mem_leviM hct hext (g * t * L₂.ε A₂) hmem₁
+    exact hmbRP_mem_residue_of_mem_leviM hct hext (g * t * L₂.ε A₂) hmem₁
   have hpc : (prodChart (stdBuilding hct hext) hz hcomm
       ((g : K) : K ⧸ borel D H)).Φ
       ((ChamberIso.restrictCongr (buildingOver (cs) (stdδ hct) (insert z J₁)) hR).Φ c) =

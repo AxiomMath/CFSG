@@ -159,6 +159,7 @@ public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Yardstones.M67c2c3e09a6b.Definitions
 public import Certificates.Certificate14953
 public import Certificates.Certificate8166
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -178,14 +179,6 @@ theorem bmOut_card_aut_dvd {R : Type} [Group R] [Finite R] {m : ℕ}
     exact Subgroup.card_range_dvd _
   rw [hcard, Nat.mul_comm (Nat.card R) m]
   exact mul_dvd_mul h hinner
-
-theorem bmFact_le_of_dvd {a B : ℕ} (hB : B ≠ 0) (h : a ∣ B) (ℓ : ℕ) :
-    a.factorization ℓ ≤ B.factorization ℓ := by
-  have ha : a ≠ 0 := by
-    rintro rfl
-    obtain ⟨c, hc⟩ := h
-    exact hB (by simpa using hc)
-  exact (Nat.factorization_le_iff_dvd ha hB).2 h ℓ
 
 theorem ordBMBound_PSL_two {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) :
     OrdBMBound .PSL 2 p f (p ^ f * ((p ^ f) ^ 2 - 1) * f) := by

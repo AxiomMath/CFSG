@@ -19,6 +19,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section21.ProofsFiveStrong
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2114SolvOver
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dTitsModels
 import CFSG.Assembly.E6FourLabelArith
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -94,7 +95,7 @@ theorem s21_14R4FInner_of_rank_tables {G : Type} [Group G] [Finite G]
   rcases hcase with hodd | ⟨hpsl, hfo, _⟩
   · obtain ⟨t, m, hadm, hmodel, rfl⟩ := hlr
     obtain ⟨U, hU, hθU⟩ := uc22s2114_exists_map_eq
-      (uc22p2214_isSylowOf_inf D.sylowM hL.1) hbL (c.B0_le_normalizer hodd hbB)
+      (ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1) hbL (c.B0_le_normalizer hodd hbB)
     have hd := uc22s2114r4f_dvd_of_inner_borel hadm hmodel hl hU hr hr2 hb1 hθr hθU hin
     have hrd : r ∣ 2 ^ f - 1 :=
       (uc22s2114_dvd_two_pow_gcd_sub_one (d := f) (f := 2) hodd ⟨1, rfl⟩ hrn

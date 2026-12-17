@@ -35,7 +35,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -44,9 +43,6 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 
 public section
 
@@ -55,40 +51,6 @@ namespace CFSG.StandardType.TwE6OuterGen
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.SeitzReduction.TwistedE6Pilot
 
-theorem apply_eq_self_of_commute_conj {H : Type*} [Group H] (hZ : Subgroup.center H = ⊥)
-    {t : MulAut H} {c : H} (h : t * MulAut.conj c = MulAut.conj c * t) : t c = c :=
-  CFSG.LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ (by
-    rw [← CFSG.LieType.Chevalley.mulAut_mul_conj_mul_inv t c, h, mul_inv_cancel_right])
-
-
-private theorem etaAut_apply_eq_of_xiAut_apply_eq {f : ℕ} (hf : 1 ≤ f) {k K : Type} [Field k]
-    [Field K] [Algebra k K] [CharP K 2] (hk : Nat.card k = 2 ^ f)
-    (hK : Nat.card K = (2 ^ f) ^ 2) (σ : K →+* K) (hσ : ∀ c, σ c = c ^ 2 ^ f)
-    (x : ↥(graphFixedRootGroup TwistTag.E6 K σ))
-    (hx : xiAut σ (apply_apply_eq hK hσ) x = x) :
-    etaAut σ (apply_apply_eq hK hσ) x = x := by
-  obtain ⟨-, -, -, -, -, ⟨e₂, -, -, hsec⟩⟩ :=
-    even_E6_twisted_E6_second_graph_fixed_subgroup f hf k K hk hK σ hσ
-  obtain ⟨htJ, hJC', η₀, hη₀, -, -, -, hfixξ, -, -, -, -⟩ := hsec
-  obtain ⟨-, ⟨⟨η', hη', -, -, hfixJ, -⟩, -, -⟩⟩ :=
-    even_E6_twisted_E6_canonical_graph_fixed_subgroup f hf k K hk hK σ hσ
-  have hη₀e : η₀ = etaAut σ (apply_apply_eq hK hσ) :=
-    MulEquiv.ext fun g => Subtype.ext (by rw [hη₀, coe_etaAut])
-  have hη'e : η' = etaAut σ (apply_apply_eq hK hσ) :=
-    MulEquiv.ext fun g => Subtype.ext (by rw [hη', coe_etaAut])
-  have hξe : MulAut.conj (⟨_, hJC' htJ⟩ : ↥(graphFixedRootGroup TwistTag.E6 K σ)) * η₀ =
-      xiAut σ (apply_apply_eq hK hσ) := by
-    rw [hη₀e]
-    rfl
-  have hxfix : (MulAut.conj (⟨_, hJC' htJ⟩ : ↥(graphFixedRootGroup TwistTag.E6 K σ)) *
-      η₀) x = x := by
-    rw [hξe]
-    exact hx
-  have hxJ : (x : ModGL TwistTag.E6.tag K) ∈
-      (twistedFixedGroup TwistTag.E6 k (RingHom.id k)).map (baseChangeGL (algebraMap k K)) :=
-    ((hfixξ x).1 hxfix).1
-  have hfix' : η' x = x := (hfixJ x).2 hxJ
-  rwa [hη'e] at hfix'
 
 theorem exists_aut_etaAut_apply_eq {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [CharP K 2]
     (hK : Nat.card K = (2 ^ f) ^ 2) (σ : K →+* K) (hσ : ∀ c, σ c = c ^ 2 ^ f)

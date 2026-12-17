@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.MITD4
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Inputs103
 public import CFSG.LargeExtraspecial.S63CD4Iso
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434D42Outer
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -44,33 +45,6 @@ theorem sdata_of_lieModel {S : Type} [Group S]
     CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.card_outer_d42 hL'⟩
   rw [hG]
   norm_num [CFSG.Open.ordTrialityD4]
-
-theorem center_eq_bot_of_simple_card {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
-    (h2 : 2 ∣ Nat.card S) (hne : Nat.card S ≠ 2) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : S, a * b = b * a := fun a b => by
-      have hb : b ∈ Subgroup.center S := by
-        rw [h]
-        exact Subgroup.mem_top b
-      exact Subgroup.mem_center_iff.1 hb a
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
-    have hnorm : (Subgroup.zpowers x).Normal :=
-      ⟨fun n hn g => by
-        rw [hcomm g n, mul_inv_cancel_right]
-        exact hn⟩
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.zpowers x) with h1 | h1
-    · have hx1 : x = 1 := by
-        have hmem : x ∈ Subgroup.zpowers x := Subgroup.mem_zpowers x
-        rw [h1, Subgroup.mem_bot] at hmem
-        exact hmem
-      rw [hx1, orderOf_one] at hx
-      norm_num at hx
-    · have hc := Nat.card_zpowers x
-      rw [h1, Subgroup.card_top, hx] at hc
-      exact hne hc
 
 end Certs
 

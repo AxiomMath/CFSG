@@ -6,6 +6,7 @@ public import CFSG.Quasithin.H13.NQCatNGTQuasi
 public import CFSG.Quasithin.Background.A1aFStar
 public import CFSG.Quasithin.Background.FFC4Ext
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearNative
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,30 +19,6 @@ local notation "StSL" => CFSG.Assembly.LowTwoRank.StatedSL
 local notation "StSp" => CFSG.Assembly.LowTwoRank.StatedSp
 
 section Orders
-
-theorem one_le_of_card_field {K : Type} [Field K] [Finite K] {a : ℕ} (hK : Nat.card K = 2 ^ a) :
-    1 ≤ a := by
-  have h := Finite.one_lt_card (α := K)
-  rw [hK] at h
-  rcases Nat.eq_zero_or_pos a with rfl | ha
-  · norm_num at h
-  · exact ha
-
-theorem card_sl4_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card ↥(StSL 4 K) = 20160 := by
-  rw [← Nat.card_congr (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 4 K).toEquiv,
-    CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num), hK]
-  decide
-
-theorem card_sl5_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card ↥(StSL 5 K) = 9999360 := by
-  rw [← Nat.card_congr (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 5 K).toEquiv,
-    CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num), hK]
-  decide
-
-theorem card_sl3_two : Nat.card ↥(StSL 3 (ZMod 2)) = 168 := by
-  rw [card_sl3_form (a := 1) (by rw [Nat.card_zmod]; norm_num)]
-  norm_num [sl3Form]
 
 theorem ge_of_card {m n : ℕ} (hn : 2 ≤ n) (h : m = sl3Form n ∨ m = sp4Form n) : 60480 ≤ m := by
   rcases h with rfl | rfl
@@ -72,11 +49,6 @@ theorem finite_mulAut (V : Type) [CommGroup V] [Finite V] : Finite (MulAut V) :=
   Finite.of_injective (fun (h : MulAut V) (v : V) => h v) fun _ _ hab =>
     MulEquiv.ext (congrFun hab)
 
-theorem card_eq_of_realizesVia {L : Subgroup (MulAut V)} {U Z : Subgroup V} {D : FFModel}
-    (hD : D.Faithful) {π : D.Gam →* ↥L} (h : D.RealizesVia L U Z π) :
-    Nat.card L = Nat.card D.Gam :=
-  (Nat.card_congr (Equiv.ofBijective π ⟨FFC.injective_of_faithful_sec hD h, h.1⟩)).symm
-
 theorem isQuasisimple_of_equiv_stSL3 {Y : Type*} [Group Y] {K : Type} [Field K] [Finite K]
     (e : Y ≃* ↥(StSL 3 K)) : CFSG.IsQuasisimple Y :=
   CFSG.LocalCores.isQuasisimple_of_mulEquiv
@@ -90,22 +62,6 @@ theorem isQuasisimple_of_equiv_stSL2 {Y : Type*} [Group Y] {K : Type} [Field K] 
     ((CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K).trans e.symm)
     (CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple 2 K le_rfl
       (Or.inr (by omega)) (Or.inr (by omega)))
-
-open scoped Pointwise in
-theorem card_sup_le_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : Nat.card ↥(A ⊔ B) ≤ Nat.card A * Nat.card B := by
-  have hAB : A ≤ Subgroup.normalizer (B : Set G) := fun a ha =>
-    Subgroup.centralizer_le_normalizer (B : Set G)
-      (Subgroup.mem_centralizer_iff.2 fun b hb => (hc a ha b hb).symm)
-  have h := Subgroup.coe_mul_of_left_le_normalizer_right A B hAB
-  calc Nat.card ↥(A ⊔ B) = Nat.card ↑((A : Set G) * (B : Set G)) := by rw [← h]; rfl
-    _ ≤ Nat.card A * Nat.card B := Set.natCard_mul_le
-
-theorem iSup_fin_two_eq (I : Fin 2 → Subgroup V) : (⨆ i, I i) = I 0 ⊔ I 1 := by
-  refine le_antisymm (iSup_le fun i => ?_) (sup_le (le_iSup I 0) (le_iSup I 1))
-  fin_cases i
-  · exact le_sup_left
-  · exact le_sup_right
 
 theorem inf_eq_of_directSum {I : Fin 2 → Subgroup V} {C : Subgroup V} (hC : ∀ i, C ≤ I i)
     (hind : ∀ i, I i ⊓ (C ⊔ ⨆ (j : Fin 2) (_ : j ≠ i), I j) = C) : I 0 ⊓ I 1 = C := by
@@ -126,9 +82,9 @@ theorem excl_l45 (hn : 2 ≤ n) (hL : Nat.card L = sl3Form n ∨ Nat.card L = sp
     (hcard : Nat.card L = Nat.card ↥(StSL d K)) : False := by
   have h3 := ge_of_card hn hL
   rcases hd with rfl | rfl
-  · rw [card_sl4_two hK] at hcard
+  · rw [C124.card_statedSL_four_two hK] at hcard
     omega
-  · rw [card_sl5_two hK] at hcard
+  · rw [C124.card_statedSL_five_two hK] at hcard
     rcases hL with h | h
     · exact sl3Form_ne_l5 n (h.symm.trans hcard)
     · exact sp4Form_ne_l5 n (h.symm.trans hcard)
@@ -137,7 +93,7 @@ theorem excl_sl2 (hn : 2 ≤ n) (hL : Nat.card L = sl3Form n ∨ Nat.card L = sp
     (h : BinaryNaturalSL L U Z 2 a) : False := by
   obtain ⟨K, _, _, hK, π, hπ⟩ := h
   have hcard : Nat.card L = Nat.card ↥(StSL 2 K) :=
-    card_eq_of_realizesVia (FFModel.nat_faithful _) hπ
+    C124.card_eq_of_faithful (FFModel.nat_faithful _) hπ
   rw [card_sl2_form hK] at hcard
   have ha := one_le_of_card_field hK
   rcases hL with h | h
@@ -152,7 +108,7 @@ theorem excl_g2 (hn : 2 ≤ n) (hL : Nat.card L = sl3Form n ∨ Nat.card L = sp4
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two
       ha hK
   have hcard : Nat.card L = Nat.card ↥(CFSG.Open.quasithinG2 K) :=
-    card_eq_of_realizesVia (FFC.zornQ_faithful _ le_rfl) hπ
+    C124.card_eq_of_faithful (FFC.zornQ_faithful _ le_rfl) hπ
   rw [card_g2_form hK] at hcard
   rcases hL with h | h
   · exact sl3Form_ne_g2Form ha (by omega) (h.symm.trans hcard)
@@ -226,13 +182,13 @@ theorem excl_binSL (hn : 2 ≤ n) (hL : Nat.card L = sl3Form n ∨ Nat.card L = 
     (hd : d = 4 ∨ d = 5) (h : BinaryNaturalSL L U Z d 1) : False := by
   obtain ⟨K, _, _, hK, π, hπ⟩ := h
   exact excl_l45 hn hL (by rw [hK, pow_one]) hd
-    (card_eq_of_realizesVia (FFModel.nat_faithful _) hπ)
+    (C124.card_eq_of_faithful (FFModel.nat_faithful _) hπ)
 
 theorem excl_ext (hn : 2 ≤ n) (hL : Nat.card L = sl3Form n ∨ Nat.card L = sp4Form n) {d : ℕ}
     (hd : d = 4 ∨ d = 5) (h : SLExteriorTwo L U Z d) : False := by
   obtain ⟨π, hπ⟩ := h
   exact excl_l45 hn hL (Nat.card_zmod 2) hd
-    (card_eq_of_realizesVia (FFC.extSq_faithful (by rcases hd with rfl | rfl <;> norm_num)) hπ)
+    (C124.card_eq_of_faithful (FFC.extSq_faithful (by rcases hd with rfl | rfl <;> norm_num)) hπ)
 
 theorem excl_le_sl2 [Finite V] {X G : Subgroup (MulAut V)} (hXG : X ≤ G)
     (hXn : ∀ y ∈ G, ∀ x ∈ X, y * x * y⁻¹ ∈ X) (hXq : CFSG.IsQuasisimple ↥X) (hn : 2 ≤ n)
@@ -271,7 +227,7 @@ theorem data_sl3 (hn : 2 ≤ n) (hL : Nat.card L = sl3Form n ∨ Nat.card L = sp
       ∃ π : ↥(StSL 3 K) →* ↥L, NatTransfer L U Z (StSL 3 K) π := by
   obtain ⟨K, _, _, hK, π, hπ⟩ := h
   have hcard : Nat.card L = Nat.card ↥(StSL 3 K) :=
-    card_eq_of_realizesVia (FFModel.nat_faithful _) hπ
+    C124.card_eq_of_faithful (FFModel.nat_faithful _) hπ
   rw [card_sl3_form hK] at hcard
   exact ⟨K, inferInstance, inferInstance, a, hK, two_le_of_sl3 hn hL hcard, π,
     natTransfer_of_realizes hπ⟩
@@ -282,7 +238,7 @@ theorem data_sp4 (hn : 2 ≤ n) (hL : Nat.card L = sl3Form n ∨ Nat.card L = sp
       ∃ π : ↥(StSp 2 K) →* ↥L, NatTransfer L U Z (StSp 2 K) π := by
   obtain ⟨K, _, _, hK, π, hπ⟩ := h
   have hcard : Nat.card L = Nat.card ↥(StSp 2 K) :=
-    card_eq_of_realizesVia (FFModel.nat_faithful _) hπ
+    C124.card_eq_of_faithful (FFModel.nat_faithful _) hπ
   rw [card_sp4_form hK] at hcard
   exact ⟨K, inferInstance, inferInstance, a, hK, two_le_of_sp4 hn hL hcard, π,
     natTransfer_of_realizes hπ⟩
@@ -295,7 +251,7 @@ theorem data_sum (hn : 2 ≤ n) (hL : Nat.card L = sl3Form n ∨ Nat.card L = sp
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (f : ℕ), Nat.card K = 2 ^ f ∧ 2 ≤ f ∧
       ∃ π : ↥(StSL 3 K) →* ↥L, NatTransfer L U Z (StSL 3 K) π := by
   have hcard : Nat.card L = Nat.card ↥(StSL 3 K) :=
-    card_eq_of_realizesVia (FFModel.nat_faithful _) (hI 0)
+    C124.card_eq_of_faithful (FFModel.nat_faithful _) (hI 0)
   rw [card_sl3_form hK] at hcard
   exact ⟨K, inferInstance, inferInstance, a, hK, two_le_of_sl3 hn hL hcard, π,
     natTransfer_of_sum hI hU hind⟩
@@ -343,18 +299,18 @@ theorem sec_case1 (h : B56Case1 J) (hXJ : X ≤ J) (hXn : ∀ y ∈ J, ∀ x ∈
       (fun l hl x hx => hXn l (quasithinGenFitting_le J hl) x hx) hXq hq
   rw [← hXL] at hB
   obtain ⟨⟨-, hB⟩, -⟩ := hB
-  have hgU := map_commV_eq hgX
+  have hgU := MS93.S32.map_commV_eq hgX
   rcases hB with ⟨-, hpair, -⟩ | ⟨-, a, K, _, _, hK, I, π, hind, hsup, hI, -, -⟩ |
       ⟨d, -, hd, π, U₁, U₂, -, h₁, -⟩ | ⟨-, d, hd, k, hk, -, I, π, -, -, -, hI⟩
   · refine ⟨commV X, fixV X ⊓ commV X, hgU, ?_, sec_of_pair hn hcard hpair⟩
     rw [Subgroup.map_inf_eq _ _ _ g.injective, map_fixV_eq hgX, hgU]
   · refine ⟨commV X, ⊥, hgU, Subgroup.map_bot _, Or.inl ?_⟩
     have hd : Disjoint (I 0) (I 1) := hind.pairwiseDisjoint (by decide : (0 : Fin 2) ≠ 1)
-    exact data_sum hn hcard hK hI ((iSup_fin_two_eq I).symm.trans hsup) (disjoint_iff.1 hd)
+    exact data_sum hn hcard hK hI ((LocalAnalysis.UniquenessCase.PartTwo.s16c1610_iSup_two I).symm.trans hsup) (disjoint_iff.1 hd)
   · exact (excl_l45 hn hcard (Nat.card_zmod 2) hd
-      (card_eq_of_realizesVia (FFModel.nat_faithful _) h₁)).elim
+      (C124.card_eq_of_faithful (FFModel.nat_faithful _) h₁)).elim
   · exact (excl_l45 hn hcard (Nat.card_zmod 2) hd
-      (card_eq_of_realizesVia (FFModel.nat_faithful _) (hI ⟨0, by omega⟩))).elim
+      (C124.card_eq_of_faithful (FFModel.nat_faithful _) (hI ⟨0, by omega⟩))).elim
 
 theorem sec_case3 {G : Subgroup (MulAut V)} {W : Subgroup V} (hXG : X ≤ G) (hGJ : G ≤ J)
     (hXn : ∀ y ∈ J, ∀ x ∈ X, y * x * y⁻¹ ∈ X) (hXq : CFSG.IsQuasisimple ↥X) (hn : 2 ≤ n)
@@ -381,7 +337,7 @@ theorem sec_case3 {G : Subgroup (MulAut V)} {W : Subgroup V} (hXG : X ≤ G) (hG
   subst hXG'
   have hgC := map_fixV_eq hgJ
   have hgW : (commV X ⊔ fixV J).map g.toMonoidHom = commV X ⊔ fixV J := by
-    rw [Subgroup.map_sup, map_commV_eq hgX, hgC]
+    rw [Subgroup.map_sup, MS93.S32.map_commV_eq hgX, hgC]
   rcases hP with ⟨hW, ⟨a, h⟩ | h | ⟨a, h⟩⟩ | ⟨hW, m, K, _, _, hK, I, π, hC, hind, hsup, hI⟩ |
       ⟨⟨e⟩, -⟩
   · exact (excl_sl2 hn hcard h).elim
@@ -389,9 +345,9 @@ theorem sec_case3 {G : Subgroup (MulAut V)} {W : Subgroup V} (hXG : X ≤ G) (hG
   · subst hW
     exact ⟨_, _, hgW, hgC, Or.inl (data_sl3 hn hcard h)⟩
   · subst hW
-    rw [iSup_fin_two_eq I, ← sup_assoc, sup_eq_right.2 (hC 0)] at hsup
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1610_iSup_two I, ← sup_assoc, sup_eq_right.2 (hC 0)] at hsup
     exact ⟨_, _, hgW, hgC, Or.inl (data_sum hn hcard hK hI hsup (inf_eq_of_directSum hC hind))⟩
-  · have := (Nat.card_congr e.toEquiv).trans card_sl3_two
+  · have := (Nat.card_congr e.toEquiv).trans StatedAPI.card_statedSL_three_zmod_two
     omega
 
 end Cases
@@ -439,7 +395,7 @@ theorem sections_holds : ∀ (V : Type) [CommGroup V] [Finite V], (∀ v : V, v 
     have h₁ : Nat.card G₁ = 360 := by
       rw [Nat.card_congr e₁.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
       decide
-    have hN := card_sup_le_of_commute hc
+    have hN := RankThree.PartTwo.Sec20.natCard_sup_le hc
     rw [h₁, h₂] at hN
     have := Subgroup.card_le_of_le hXN
     omega
@@ -447,13 +403,13 @@ theorem sections_holds : ∀ (V : Type) [CommGroup V] [Finite V], (∀ v : V, v 
     have hG₂J : G₂ ≤ J := hJ ▸ le_sup_right
     rcases le_or_le_of_commute hJ hc hXJ hXn hXq with h | h
     · have := Subgroup.card_le_of_le h
-      rw [Nat.card_congr e₁.toEquiv, card_sl3_two] at this
+      rw [Nat.card_congr e₁.toEquiv, StatedAPI.card_statedSL_three_zmod_two] at this
       omega
     · rcases h₂ with ⟨⟨e₂⟩, -⟩ | ⟨a, K, _, _, hK, π, hπ⟩
       · have := Subgroup.card_le_of_le h
-        rw [Nat.card_congr e₂.toEquiv, card_sl3_two] at this
+        rw [Nat.card_congr e₂.toEquiv, StatedAPI.card_statedSL_three_zmod_two] at this
         omega
-      · have hinj := FFC.injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+      · have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
         exact (excl_le_sl2 h (fun y hy => hXn y (hG₂J hy)) hXq hn hcard hK
           (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm).elim
 

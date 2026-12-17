@@ -27,34 +27,6 @@ public theorem CFSG.isElementaryAbelian_of_card_eq_p_sq_of_forall_pow_eq_one
   }
   exact Monoid.exponent_dvd_iff_forall_pow_eq_one.2 hpow
 
-public theorem CFSG.exists_nontrivial_center_mem_normal_local
-    {G : Type*} [Group G] [Finite G] (N : Subgroup G) [N.Normal] [Nontrivial N]
-    {p : ℕ} [Fact p.Prime] [Fact (IsPGroup p G)] :
-    ∃ x : N, x ≠ 1 ∧ (x : G) ∈ Subgroup.center G := by
-  let hGconj : IsPGroup p (ConjAct G) :=
-    (Fact.out : IsPGroup p G).of_equiv ConjAct.toConjAct
-  have hN_p : IsPGroup p N := (Fact.out : IsPGroup p G).to_subgroup N
-  obtain ⟨n, hn_pos, hcardN⟩ := hN_p.nontrivial_iff_card.mp (by infer_instance : Nontrivial N)
-  have hdvd : p ∣ Nat.card N := by
-    rw [hcardN]
-    exact dvd_pow_self p (Nat.pos_iff_ne_zero.mp hn_pos)
-  have hone_fixed : ((1 : N) : N) ∈ MulAction.fixedPoints (ConjAct G) N := by
-    simp [MulAction.mem_fixedPoints]
-  obtain ⟨x, hxfix, hxne⟩ :=
-    hGconj.exists_fixed_point_of_prime_dvd_card_of_fixed_point (α := N) hdvd hone_fixed
-  refine ⟨x, (fun h => hxne h.symm), ?_⟩
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hxg : (ConjAct.toConjAct g) • x = x :=
-    (MulAction.mem_fixedPoints.mp hxfix) (ConjAct.toConjAct g)
-  have hxg' : (ConjAct.toConjAct g) • (x : G) = x := by
-    exact Subtype.ext_iff.mp hxg
-  have hconj : g * (x : G) * g⁻¹ = x := by
-    simpa [ConjAct.smul_def] using hxg'
-  have hmul : g * (x : G) = x * g := by
-    simpa [mul_assoc] using congrArg (fun t => t * g) hconj
-  simpa [eq_comm] using hmul
-
 public theorem CFSG.normal_subgroup_card_eq_prime_le_center
     {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] [Fact (IsPGroup p G)]
     (N : Subgroup G) [N.Normal] (hNcard : Nat.card N = p) :
@@ -62,7 +34,7 @@ public theorem CFSG.normal_subgroup_card_eq_prime_le_center
   let : Nontrivial N :=
     Finite.one_lt_card_iff_nontrivial.mp (hNcard ▸ (Fact.out : Nat.Prime p).one_lt)
   obtain ⟨x, hx_ne, hx_center⟩ :=
-    exists_nontrivial_center_mem_normal_local (N := N) (p := p)
+    CFSG.exists_nontrivial_center_mem_normal (N := N) (p := p)
   intro y hy
   have hy_zpow : (⟨y, hy⟩ : N) ∈ Subgroup.zpowers x :=
     mem_zpowers_of_prime_card (G := N) (p := p) (h := hNcard) (g := x) (g' := ⟨y, hy⟩) hx_ne
@@ -111,7 +83,7 @@ private theorem CFSG.lemma_4_5_a_preimage_case {R : Type*} [Group R] [Finite R] 
   have hZT_card : Nat.card ZT = p ^ 1 := by
     calc
       Nat.card ZT = Nat.card q.ker := by
-        exact natCard_subgroupOf_eq _ _ hker_le_T
+        exact CFSG.rankThree_card_subgroupOf_eq _ _ hker_le_T
       _ = Nat.card Z := by simp [q, QuotientGroup.ker_mk']
       _ = p ^ 1 := hZcard
   have hT_card : Nat.card T = p ^ 3 := by
@@ -267,144 +239,6 @@ private theorem CFSG.lemma_4_5_a_preimage_case {R : Type*} [Group R] [Finite R] 
   }
   exact Monoid.exponent_dvd_iff_forall_pow_eq_one.2 hKpow
 
-private theorem CFSG.lemma_4_5_a_cyclic_case {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact p.Prime]
-    [Fact (IsPGroup p R)] (Z : Subgroup R) [Z.Normal] (hZ_le_center : Z ≤ Subgroup.center R)
-    (hZcard : Nat.card Z = p ^ 1) (hQcyc : IsCyclic (R ⧸ Z)) (hncyc : ¬ IsCyclic R) :
-    ∃ S : Subgroup R, S.Normal ∧ Nat.card S = p ^ 2 ∧ IsElementaryAbelian p S := by
-  obtain ⟨q0, hq0⟩ := (isCyclic_iff_exists_zpowers_eq_top).1 hQcyc
-  obtain ⟨x, hxq0⟩ := Quotient.exists_rep q0
-  let q : R →* R ⧸ Z := QuotientGroup.mk' Z
-  let C : Subgroup R := Subgroup.zpowers x
-  have hxq0' : q x = q0 := by simpa [q] using hxq0
-  have hq0x : Subgroup.zpowers (q x) = ⊤ := by
-    rw [hxq0']
-    exact hq0
-  have hCmap_top : C.map q = ⊤ := by
-    calc
-      C.map q = Subgroup.zpowers (q x) := by
-        simp [C, q]
-      _ = ⊤ := hq0x
-  have hCZ_top : C ⊔ Z = ⊤ := by
-    apply (Subgroup.eq_top_iff' (H := C ⊔ Z)).2
-    intro r
-    have hqr : q r ∈ C.map q := by simp [hCmap_top]
-    rcases Subgroup.mem_map.mp hqr with ⟨c, hcC, hqc⟩
-    have hker : c⁻¹ * r ∈ Z := by
-      apply (QuotientGroup.eq_one_iff (N := Z) (x := c⁻¹ * r)).1
-      have : (q c)⁻¹ * q r = 1 := by
-        simpa using congrArg (fun t => t⁻¹ * q r) hqc
-      simpa [q, MonoidHom.map_mul] using this
-    exact (Subgroup.mem_sup_of_normal_right).2 ⟨c, hcC, c⁻¹ * r, hker, by simp⟩
-  have hZ_not_le_C : ¬ Z ≤ C := by
-    intro hZleC
-    have hC_top : C = ⊤ := by
-      simpa [sup_eq_left.mpr hZleC] using hCZ_top
-    exact hncyc <|
-      (isCyclic_iff_exists_zpowers_eq_top).2 ⟨x, by simpa [C] using hC_top⟩
-  let π : R ⧸ Z →* R ⧸ Subgroup.center R :=
-    QuotientGroup.map Z (Subgroup.center R) (MonoidHom.id R) hZ_le_center
-  have hπ_surj : Function.Surjective π := by
-    intro y
-    refine Quotient.inductionOn y ?_
-    intro r
-    exact ⟨QuotientGroup.mk' Z r, rfl⟩
-  have hQcenter_cyc : IsCyclic (R ⧸ Subgroup.center R) :=
-    isCyclic_of_surjective π hπ_surj
-  let : IsMulCommutative R := lemma_4_1 (G := R) hQcenter_cyc
-  let C' : Subgroup R := C
-  let : C'.Normal := Subgroup.normal_of_isMulCommutative C'
-  have hx_ne : x ≠ 1 := by
-    intro hx1
-    have hCbot : C' = ⊥ := by simp [C', C, hx1]
-    have hZ_top : Z = ⊤ := by
-      have hCbot' : C = ⊥ := by simpa [C'] using hCbot
-      simpa [hCbot'] using hCZ_top
-    have hR_card : Nat.card R = p := by simpa [hZ_top] using hZcard
-    exact hncyc (isCyclic_of_prime_card (α := R) hR_card)
-  have hC_nontriv : Nontrivial C' := by
-    have hxC : x ∈ C := Subgroup.mem_zpowers x
-    refine ⟨⟨1, ⟨⟨x, by simpa [C'] using hxC⟩, ?_⟩⟩⟩
-    intro hEq
-    exact hx_ne (Subtype.ext_iff.mp hEq).symm
-  have hCp : IsPGroup p C' := (Fact.out : IsPGroup p R).to_subgroup C'
-  obtain ⟨mC, hmC⟩ := IsPGroup.iff_card.mp hCp
-  have hmC_pos : 0 < mC := by
-    by_contra hmC0
-    have hmC_eq_zero : mC = 0 := Nat.eq_zero_of_not_pos hmC0
-    have hC_card_one : Nat.card C' = 1 := by simpa [hmC_eq_zero] using hmC
-    have hC_sub : Subsingleton C' := (Nat.card_eq_one_iff_unique.mp hC_card_one).1
-    exact (not_subsingleton_iff_nontrivial.mpr hC_nontriv) hC_sub
-  obtain ⟨U, hU_normal, hU_le_C, hUcard⟩ :=
-    exists_normal_subgroup_card_pow_of_normal (G := R) (p := p)
-      (N := C') inferInstance hmC 1 (Nat.succ_le_of_lt hmC_pos)
-  let : U.Normal := hU_normal
-  have hU_ne_Z : U ≠ Z := by
-    intro hUZ
-    exact hZ_not_le_C (hUZ ▸ hU_le_C)
-  let Ω : Subgroup R := U ⊔ Z
-  let : Ω.Normal := Subgroup.normal_of_isMulCommutative Ω
-  have hOmega_pow : ∀ y : Ω, y ^ p = 1 := by
-    intro y
-    rcases (Subgroup.mem_sup_of_normal_right).1 y.2 with ⟨u, huU, z, hzZ, huz⟩
-    have hu_pow : u ^ p = 1 := by
-      have : (⟨u, huU⟩ : U) ^ Nat.card U = 1 := by
-        simp
-      simpa [hUcard] using congrArg Subtype.val this
-    have hz_pow : z ^ p = 1 := by
-      have : (⟨z, hzZ⟩ : Z) ^ Nat.card Z = 1 := by
-        simp
-      simpa [hZcard] using congrArg Subtype.val this
-    apply Subtype.ext
-    change ((y : R) ^ p = 1)
-    calc
-      (y : R) ^ p = (u * z) ^ p := congrArg (· ^ p) huz.symm
-      _ = u ^ p * z ^ p := Commute.mul_pow (mul_comm' u z) p
-      _ = 1 := by rw [hu_pow, hz_pow, one_mul]
-  have hU_le_Ω : U ≤ Ω := le_sup_left
-  have hZ_le_Ω : Z ≤ Ω := le_sup_right
-  have hΩ_p : IsPGroup p Ω := (Fact.out : IsPGroup p R).to_subgroup Ω
-  obtain ⟨m, hmΩ⟩ := IsPGroup.iff_card.mp hΩ_p
-  have hΩ_card_ne_p : Nat.card Ω ≠ p := by
-    intro hΩp
-    have hU_eq_Ω : U = Ω :=
-      Subgroup.eq_of_le_of_card_ge hU_le_Ω (by simp [hUcard, hΩp])
-    have hZ_eq_Ω : Z = Ω :=
-      Subgroup.eq_of_le_of_card_ge hZ_le_Ω (by simp [hZcard, hΩp])
-    exact hU_ne_Z (hU_eq_Ω.trans hZ_eq_Ω.symm)
-  have hm_ge_two : 2 ≤ m := by
-    have hp_one_lt : 1 < p := (Fact.out : Nat.Prime p).one_lt
-    by_contra hm_lt
-    have hm_lt_two : m < 2 := lt_of_not_ge hm_lt
-    cases m with
-    | zero =>
-        have hΩ_card_one : Nat.card Ω = 1 := by simpa using hmΩ
-        have hp_le_one : p ≤ 1 := by
-          have := Subgroup.card_le_of_le hZ_le_Ω
-          simpa [hZcard, hΩ_card_one] using this
-        exact (not_le_of_gt hp_one_lt) hp_le_one
-    | succ m' =>
-        cases m' with
-        | zero =>
-            exact hΩ_card_ne_p (by simpa using hmΩ)
-        | succ m'' =>
-            exact False.elim (by omega)
-  obtain ⟨K, hK_normal, hK_le_Ω, hKcard⟩ :=
-    exists_normal_subgroup_card_pow_of_normal (G := R) (p := p) Ω inferInstance hmΩ 2 hm_ge_two
-  let : K.Normal := hK_normal
-  have hKpow : ∀ y : K, y ^ p = 1 := by
-    intro y
-    apply Subtype.ext
-    simpa using hOmega_pow ⟨(y : R), hK_le_Ω y.2⟩
-  have hKcyc : IsCyclic (K ⧸ Subgroup.center K) :=
-    IsPGroup.cyclic_center_quotient_of_card_eq_prime_sq (p := p) (G := K) hKcard
-  let : IsMulCommutative K := lemma_4_1 (G := K) hKcyc
-  refine ⟨K, hK_normal, hKcard, ?_⟩
-  refine {
-    toIsMulCommutative := inferInstance
-    exponent_dvd_p := ?_
-  }
-  exact Monoid.exponent_dvd_iff_forall_pow_eq_one.2 hKpow
-
 universe u
 
 public theorem CFSG.lemma_4_5_a {R : Type u} [Group R] [Finite R] {p : ℕ} [Fact p.Prime]
@@ -429,7 +263,7 @@ public theorem CFSG.lemma_4_5_a {R : Type u} [Group R] [Finite R] {p : ℕ} [Fac
         (N := Subgroup.center S) inferInstance hcenter_card 1 (Nat.succ_le_of_lt hk_pos)
     let : Z.Normal := hZ_normal
     by_cases hQcyc : IsCyclic (S ⧸ Z)
-    · exact lemma_4_5_a_cyclic_case (p := p) Z hZ_le_center hZcard hQcyc hSncyc
+    · exact CFSG.proposition_3_9_exists_elementaryAbelian_p2_cyclic_case (p := p) Z hZ_le_center hZcard hQcyc hSncyc
     · have hQ_card : Nat.card S = Nat.card (S ⧸ Z) * p := by
         calc
           Nat.card S = Nat.card (S ⧸ Z) * Nat.card Z := by

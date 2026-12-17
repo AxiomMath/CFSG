@@ -1,25 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5BSL23
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {G : Type} [Group G]
-
-private lemma sec5b_mul_comm_prod {K₃ K₄ : Subgroup G}
-    (hcomm : ∀ a ∈ K₃, ∀ b ∈ K₄, a * b = b * a)
-    {a a' : G} (_ha : a ∈ K₃) (ha' : a' ∈ K₃) {b b' : G} (hb : b ∈ K₄) (_hb' : b' ∈ K₄) :
-    (a * b) * (a' * b') = (a * a') * (b * b') := by
-  rw [mul_assoc a b (a' * b'), ← mul_assoc b a' b', (hcomm a' ha' b hb).symm,
-    mul_assoc a' b b', ← mul_assoc a a' (b * b')]
-
-private lemma sec5b_conj_eq_of_comm {a x : G} (h : a * x = x * a) : x⁻¹ * a * x = a := by
-  rw [mul_assoc, h, ← mul_assoc, inv_mul_cancel, one_mul]
-
-private lemma sec5b_conj_mul_eq {a m : G} (h : Commute a m) : a * m * a⁻¹ = m := by
-  rw [h.eq, mul_assoc, mul_inv_cancel, mul_one]
 
 private lemma sec5b_conj_mul_inv {a b c : G} (hbc : b * c = c * b) :
     c⁻¹ * (a * b) * c * (a * b)⁻¹ = c⁻¹ * a * c * a⁻¹ := by
@@ -88,31 +77,14 @@ private lemma sec5b_eq_of_comm_conj_of_iso {K : Subgroup G} (e : ↥K ≃* SL23)
     have hsub : (⟨a, ha⟩ : ↥K) = ⟨z, hz⟩ := e.injective h1
     exact congrArg Subtype.val hsub
 
-theorem sec5b_mem_sup_of_comm {K₃ K₄ : Subgroup G} (hcomm : ∀ a ∈ K₃, ∀ b ∈ K₄, a * b = b * a)
-    {x : G} (hx : x ∈ K₃ ⊔ K₄) : ∃ a ∈ K₃, ∃ b ∈ K₄, x = a * b := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ K₃, ∃ b ∈ K₄, x = a * b}
-      mul_mem' := by
-        rintro x y ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        exact ⟨a * a', K₃.mul_mem ha ha', b * b', K₄.mul_mem hb hb',
-          sec5b_mul_comm_prod hcomm ha ha' hb hb'⟩
-      one_mem' := ⟨1, K₃.one_mem, 1, K₄.one_mem, by rw [mul_one]⟩
-      inv_mem' := by
-        rintro x ⟨a, ha, b, hb, rfl⟩
-        exact ⟨a⁻¹, K₃.inv_mem ha, b⁻¹, K₄.inv_mem hb,
-          by rw [mul_inv_rev, (hcomm a⁻¹ (K₃.inv_mem ha) b⁻¹ (K₄.inv_mem hb)).symm]⟩ }
-  have h3 : K₃ ≤ P := fun a ha => ⟨a, ha, 1, K₄.one_mem, by rw [mul_one]⟩
-  have h4 : K₄ ≤ P := fun b hb => ⟨1, K₃.one_mem, b, hb, by rw [one_mul]⟩
-  exact (sup_le h3 h4) hx
-
 theorem sec5b_centProd_cent {K₃ K₄ : Subgroup G} (e₃ : ↥K₃ ≃* SL23) (e₄ : ↥K₄ ≃* SL23)
     (hcomm : ∀ a ∈ K₃, ∀ b ∈ K₄, a * b = b * a) {z : G} (hz3 : z ∈ K₃) (hz4 : z ∈ K₄)
     (hz2 : z * z = 1) (hz1 : z ≠ 1) {t : G} (ht : t ∈ K₃ ⊔ K₄) (ht2 : t * t = 1) (ht1 : t ≠ 1)
     (htz : t ≠ z) {y : G} (hy : y ∈ K₃ ⊔ K₄)
     (hyc : ∀ x ∈ K₃ ⊔ K₄, y * (x⁻¹ * t * x) = (x⁻¹ * t * x) * y) : y = 1 ∨ y = z := by
-  obtain ⟨a₀, ha₀, b₀, hb₀, ht_eq⟩ := sec5b_mem_sup_of_comm hcomm ht
+  obtain ⟨a₀, ha₀, b₀, hb₀, ht_eq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm ht
   subst ht_eq
-  obtain ⟨a, ha, b, hb, hy_eq⟩ := sec5b_mem_sup_of_comm hcomm hy
+  obtain ⟨a, ha, b, hb, hy_eq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hy
   have hww : a₀ * a₀ * (b₀ * b₀) = 1 := by
     rw [← sec5b_mul_comm_prod hcomm ha₀ ha₀ hb₀ hb₀]
     exact ht2

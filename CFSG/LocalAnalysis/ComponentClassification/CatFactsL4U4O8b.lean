@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Cor
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InputsOuter
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -62,7 +63,7 @@ theorem exists_lift (J' : Subgroup (G0 K b c)) (hJφ : J' ≤ OutInv.fixSub φ)
   set e := isoFix hQ0 φ A μ hsim hφ
   set L' := (J'.subgroupOf (OutInv.fixSub φ)).map e.toMonoidHom with hL'def
   have hL' : IsPComponent 2 L' := CatalogueBAlternating.pComponent_map_equiv 2 e _
-    (LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hJ)
+    (GH74.E2.isPComponent_two_of_component hJ)
   obtain ⟨M, hM, hML⟩ := chain_down (orthogonalDerived (Q8 K b c)) (scalarSigns (Q8 K b c))
     (similarityConjugation (Q8 K b c) A μ hsim) (orthogonalDerived_invariant (Q8 K b c) A μ hsim)
     (scalarSigns_invariant (Q8 K b c) A μ hsim) (scalarSigns_central (Q8 K b c)) L' hL'

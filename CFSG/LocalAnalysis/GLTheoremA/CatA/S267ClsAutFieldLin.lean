@@ -53,18 +53,6 @@ theorem not_dvd_card_slScalars [Finite K] {p : ℕ} (hp : p.Prime)
   rw [hz] at h1
   exact hdiag h1
 
-private theorem mem_semilinearAutGroup_of_pow_eq_one [Finite K] (hn : 3 ≤ n)
-    {γ : MulAut (projectiveSL n K)} {m : ℕ} (hm : Odd m) (hγ : γ ^ m = 1) :
-    γ ∈ semilinearAutGroup n K := by
-  obtain ⟨hgenTop, -⟩ := automorphism_generation (K := K) hn
-  obtain ⟨-, -, -, -, -, -, -, hidx, -, -⟩ := standard_outer_quotients (n := n) (K := K)
-  have : Finite (MulAut (projectiveSL n K)) := finite_mulAut_projectiveSL n
-  have hidx' : (semilinearAutGroup n K).index ≤ 2 := by
-    have h2 : (semilinearAutGroup n K).relIndex (standardAutGroup n K) ≤ 2 := hidx
-    rwa [hgenTop, Subgroup.relIndex_top_right] at h2
-  exact CFSG.RankThree.PartOne.OutStructure.mem_of_pow_mem_of_index_le_two _ hidx' hm
-    (by rw [hγ]; exact one_mem _)
-
 theorem statedSL_le_isomGL :
     StatedSL n K ≤ Cls.isomGL (0 : (Fin n → K) →ₗ[K] (Fin n → K) →ₗ[K] K) := by
   rw [Cls.isomGL_zero]

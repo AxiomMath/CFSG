@@ -287,7 +287,7 @@ theorem CentralTwoQuot.isShortGroup_of_quot (h : CentralTwoQuot Θ) (hres : oRes
     · exact Or.inr (by rwa [← Nat.card_congr h.toTwoQuot.quotPCore.symm.toEquiv])
   · rw [shortU_le_center_iff]
     exact fun u hu => ⟨shortU_le_pCore' L hu, hUc u hu⟩
-  · obtain ⟨y, hyU, hyC⟩ := IsConcreteLE.exists_of_lt h'.nonzero
+  · obtain ⟨y, hyU, hyC⟩ := exists_mem_notMem_of_lt h'.nonzero
     obtain ⟨u, hu, rfl⟩ := h.exists_mem_shortU hyU
     refine lt_of_le_of_ne shortC_le_shortU fun heq => hyC ?_
     have : u ∈ shortC L := heq ▸ hu

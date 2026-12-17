@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Walter.J1.Classify
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,16 +57,6 @@ theorem t_mem_centralizer_of_le_F {U : Subgroup G} (hUF : U ≤ h.F) :
   intro u hu
   exact h.commute_of_mem_F (hUF hu)
 
-omit [Finite G] in
-theorem eq_one_of_two_of_odd {X : Subgroup G} (hX : Odd (Nat.card X)) {x : G} (hx : x ∈ X)
-    {k : ℕ} (hk : x ^ 2 ^ k = 1) : x = 1 := by
-  have h1 : orderOf x ∣ Nat.card X := Subgroup.orderOf_dvd_natCard X hx
-  have h2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have hcop : Nat.Coprime (Nat.card X) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hX)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop)
-    h2)
-
 theorem eq_zpowers_t {U : Subgroup G} (hUF : U ≤ h.F) {p : ℕ} (hp : p = 3 ∨ p = 5)
     (hUp : Nat.card U = p) {R : Subgroup G} (hR : IsPGroup 2 R)
     (hRU : R ≤ Subgroup.centralizer (U : Set G)) (htR : Subgroup.zpowers h.t ≤ R) :
@@ -78,11 +71,11 @@ theorem eq_zpowers_t {U : Subgroup G} (hUF : U ≤ h.F) {p : ℕ} (hp : p = 3 �
   obtain ⟨k, hk⟩ := hR ⟨x, hx⟩
   have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   rcases h.mem_centralizer_of_mem_centralizer_t hUF hp hUp (hRU hx) hxt with hxU | hxU
-  · exact Or.inl (eq_one_of_two_of_odd hUodd hxU hk')
+  · exact Or.inl (eq_one_of_mem_odd_of_pow hUodd hxU hk')
   · right
     obtain ⟨j, hj⟩ := hR ⟨h.t * x, R.mul_mem (htR (Subgroup.mem_zpowers _)) hx⟩
     have hj' : (h.t * x) ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-    have := eq_one_of_two_of_odd hUodd hxU hj'
+    have := eq_one_of_mem_odd_of_pow hUodd hxU hj'
     have hx' : x = h.t⁻¹ := eq_inv_of_mul_eq_one_right this
     rw [hx', h.t_inv]
 
@@ -160,9 +153,9 @@ theorem oddPart_classify {U : Subgroup G} (hUF : U ≤ h.F) {p : ℕ} (hp : p = 
   have htC := h.t_mem_centralizer_of_le_F hUF
   have hτN : τ ∈ Subgroup.normalizer ((Subgroup.centralizer (U : Set G) : Subgroup G) :
       Set G) := by
-    refine mem_normalizer_of_conj_mem fun x hx => Subgroup.mem_centralizer_iff.mpr fun v hv => ?_
+    refine mem_normalizer_of_forall fun x hx => Subgroup.mem_centralizer_iff.mpr fun v hv => ?_
     have hv' : τ⁻¹ * v * τ ∈ U := by
-      have hτinv : τ⁻¹ = τ := inv_eq_of_mul_eq_one_right ((orderOf_eq_two_iff).mp hτ).1
+      have hτinv : τ⁻¹ = τ := inv_eq_of_mul_eq_one_right ((orderOf_two_iff).mp hτ).1
       have e : τ⁻¹ * v * τ = τ * v * τ⁻¹ := by rw [hτinv]
       rw [e, hτU v hv]
       exact U.inv_mem hv
@@ -173,7 +166,7 @@ theorem oddPart_classify {U : Subgroup G} (hUF : U ≤ h.F) {p : ℕ} (hp : p = 
   have hnormA : ∀ s ∈ Subgroup.normalizer ((Subgroup.centralizer (U : Set G) : Subgroup G) :
       Set G), s ∈ Subgroup.normalizer (A : Set G) := by
     intro s hs
-    refine mem_normalizer_of_conj_mem fun x hx => hAodd _
+    refine mem_normalizer_of_forall fun x hx => hAodd _
       ((Subgroup.mem_normalizer_iff.mp hs x).mp (hAK hx)) ?_
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
     exact Odd.of_dvd_nat hAoddc (Subgroup.orderOf_dvd_natCard A hx)

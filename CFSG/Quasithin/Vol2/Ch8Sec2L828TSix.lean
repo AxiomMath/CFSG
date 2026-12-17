@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828TNC
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828TStep3
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -125,7 +126,7 @@ theorem s828_no_dihedral3 (hLU : HLU82) (hcard : Mathieu.StmtH13Card)
     show (q : G) * y' = y' * q
     calc (q : G) * y' = y' * q * (y' : G)⁻¹ * y' := by rw [← hq'e]
       _ = y' * q := by group
-  have hAp : IsPGroup 2 ↥(ch82A V h) := B6.isPGroup_of_isElemAbelian c.hAe
+  have hAp : IsPGroup 2 ↥(ch82A V h) := G92.isPGroup_two_of_elem c.hAe
   have hX6 := (hlu82_82 hLU hcard hrow c.hL0 c.hV c.hLN c.hC5 c.hAN c.hAL hAp c.hAe).2.2.1 hr
   have hU2 : IsPGroup 2 ↥U := fun x => ⟨1, Subtype.ext (by
     rw [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
@@ -170,7 +171,7 @@ theorem s828_no_dihedral3 (hLU : HLU82) (hcard : Mathieu.StmtH13Card)
     intro e he
     obtain ⟨s, -, rfl⟩ := hmemE e he
     exact hcent _ s.2
-  have h3 := succ_le_pRank_of_commute_828 Nat.prime_three hE hEcard hbc hy3
+  have h3 := ComponentClassification.FooteLit.succ_le_open_pRank_of_commute Nat.prime_three hE hEcard hbc hy3
     (fun hyE => hyLU (hELU hyE)) (hELU.trans hLUU) hyU
   have hU1 : U ≠ ⊥ := by
     have h1 : ch82ZI V h ≠ ⊥ := c.hC.2.2.2.1

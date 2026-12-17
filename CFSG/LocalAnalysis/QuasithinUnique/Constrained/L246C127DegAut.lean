@@ -102,7 +102,7 @@ theorem fixes_line_of_linear_two_power {F : Type} [Field F] [Fintype F] [CharP F
   have hl0 : l ≠ 0 := by
     rintro rfl
     apply he0
-    apply addMap_injective_aut g
+    apply C116Two.lines_addMap_inj g
     rw [hl, zero_smul, addMap_zero_aut]
   have hq1 : l ^ (Fintype.card F - 1) = 1 := FiniteField.pow_card_sub_one_eq_one l hl0
   have hq2 : 1 < Fintype.card F := Fintype.one_lt_card
@@ -156,7 +156,7 @@ theorem exists_trace_ne_zero {F : Type} [Field F] [Fintype F] {ι : Type} [Finty
   obtain ⟨i0⟩ := ‹Nonempty ι›
   have hzero : addMap (g i0) e = 0 := funext (fun j => hfun j i0)
   apply hne
-  apply addMap_injective_aut (g i0)
+  apply C116Two.lines_addMap_inj (g i0)
   rw [hzero, addMap_zero_aut]
 
 theorem card_top_submodule {F : Type} [Field F] [Fintype F] :
@@ -275,7 +275,7 @@ theorem offender_classification {F : Type} [Field F] [Fintype F] [CharP F 2]
       have h2 : q ≤ 2 := by nlinarith
       omega
     · obtain ⟨hcard1, ℓ', hℓ'card, hℓ'⟩ :=
-        linear_part_card B₁ (isElemAbelian_of_le' hB₁B hB) hlin hB₁bot
+        linear_part_card B₁ (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le hB₁B hB) hlin hB₁bot
       have hφinv : ∀ x ∈ ℓ', addMap φ x ∈ ℓ' := by
         intro x hx
         rw [← hℓ'] at hx ⊢
@@ -339,7 +339,7 @@ theorem offender_classification {F : Type} [Field F] [Fintype F] [CharP F 2]
         have h2 : addMap (b.1⁻¹ * b'.1) v = v := by
           rw [addMap_mul, ← h1, addMap_inv_apply]
         have h3 : b.1⁻¹ * b'.1 = 1 :=
-          free_action_of_linear B₁ (isElemAbelian_of_le' hB₁B hB) hlin ℓ' hℓ'card hℓ' v hvℓ _
+          free_action_of_linear B₁ (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le hB₁B hB) hlin ℓ' hℓ'card hℓ' v hvℓ _
             (B₁.mul_mem (B₁.inv_mem b.2) b'.2) h2
         apply Subtype.ext
         have := inv_mul_eq_one.mp h3

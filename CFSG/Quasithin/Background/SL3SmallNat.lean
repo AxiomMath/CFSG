@@ -6,6 +6,11 @@ public import CFSG.Quasithin.Background.SL3SmallSect
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBasic
 public import CFSG.Quasithin.Background.JonesParshallSL3Perfect
 public import CFSG.Quasithin.Background.SmithB42SL3Label
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -28,10 +33,6 @@ theorem up3_mul_self : up3 (0 : F) 0 1 * up3 0 0 1 = 1 := by
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
 
-omit [Finite W] in
-theorem add_self_zmod_two (w : W) : w + w = 0 := by
-  rw [← two_smul (ZMod 2) w, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem two_mul_finrank_range_le {G : Type} [Group G] (ρ : Representation (ZMod 2) G W) {g : G}
     (hg : g * g = 1) :
     2 * Module.finrank (ZMod 2) (LinearMap.range (ρ g - 1)) ≤ Module.finrank (ZMod 2) W := by
@@ -43,7 +44,7 @@ theorem two_mul_finrank_range_le {G : Type} [Group G] (ρ : Representation (ZMod
     have e : (ρ g - 1) ((ρ g - 1) w) = (w + w) - (ρ g w + ρ g w) := by
       simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, h1]
       abel
-    rw [e, add_self_zmod_two, add_self_zmod_two, sub_zero]
+    rw [e, add_self_V, add_self_V, sub_zero]
   have hle : LinearMap.range (ρ g - 1) ≤ LinearMap.ker (ρ g - 1) := by
     rintro _ ⟨w, rfl⟩
     exact hsq w
@@ -95,10 +96,10 @@ theorem sectRep_mk (g : G) (w : ↥U') :
 theorem sectRep_isIrreducible (hUU' : U < U')
     (hmax : ∀ X : Submodule (ZMod 2) V, U ≤ X → X ≤ U' → (∀ g, ∀ v ∈ X, ρ g v ∈ X) →
       X = U ∨ X = U') : (sectRep ρ hinv hUinv).IsIrreducible := by
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
   set U₁ := U.comap U'.subtype with hU₁
   refine ⟨?_, fun X hX => ?_⟩
-  · obtain ⟨v, hvU', hvU⟩ := IsConcreteLE.exists_of_lt hUU'
+  · obtain ⟨v, hvU', hvU⟩ := exists_mem_notMem_of_lt hUU'
     refine ⟨⟨Submodule.Quotient.mk ⟨v, hvU'⟩, 0, ?_⟩⟩
     rw [Ne, Submodule.Quotient.mk_eq_zero]
     exact hvU
@@ -163,16 +164,6 @@ omit [CharP F 2] in
 theorem dk_coe {c : F} (hc : c ≠ 0) (k : Fin 3) :
     ((dk hc k : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) =
       diagonal (fun l => if l = k then (c * c)⁻¹ else c) := rfl
-
-theorem mul_self_ne_one {c : F} (hc1 : c ≠ 1) : c * c ≠ 1 := by
-  intro h
-  apply hc1
-  have h2 : (c + 1) * (c + 1) = 0 := by
-    have : (c + 1) * (c + 1) = c * c + 1 + (c + c) := by ring
-    rw [this, h, CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero, add_zero]
-  have h3 := mul_self_eq_zero.mp h2
-  rw [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at h3
-  exact h3
 
 theorem dk_mulVec_eq_self {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1) (k : Fin 3) {x : Fin 3 → F}
     (hx : ((dk hc0 k : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ x = x) : x = 0 := by
@@ -303,7 +294,7 @@ theorem exists_fixed_compl {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1)
     exact hfixC 2 _ (commute_of_diagonal (SpecialLinearGroup.diag2n_coe hij a ha)
       (dk_coe hc0 2)) v hv
   · intro i j hij a v hv
-    obtain ⟨k, hki, hkj⟩ := exists_third hij
+    obtain ⟨k, hki, hkj⟩ := ggSL9_exists_third hij
     rw [← hCeq k] at hv
     exact hfixC k _ (transvection_mul_dk hc0 hij hki hkj a) v hv
   · intro A B hA hB v hv

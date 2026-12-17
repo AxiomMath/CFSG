@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixStepOneOutdiagCases
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenA3BstarCentralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.CoprimeHall
 import CFSG.LocalAnalysis.StandardType.GGSixCtxKnownSupply
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -64,14 +65,14 @@ theorem GGSixCtxV2.ggSR_le_of_perD_ne (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ
   have hDS : D ≤ Subgroup.normalizer (S : Set G) := by
     intro d hd
     have hdR := hDR hd
-    have hdP : d ∈ Subgroup.normalizer (ggPR R : Set G) := mem_normalizer_pCoreOf hdR
+    have hdP : d ∈ Subgroup.normalizer (ggPR R : Set G) := ggMem_normalizer_pCoreOf hdR
     have hdN₀ : d ∈ Subgroup.normalizer
         ((ggG0 p B x L D J ⊓ Subgroup.normalizer (R : Set G) : Subgroup G) : Set G) :=
-      mem_normalizer_inf (h.d_le_ggM hd) (Subgroup.le_normalizer hdR)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (h.d_le_ggM hd) (Subgroup.le_normalizer hdR)
     have hdQ : d ∈ Subgroup.normalizer (ggQR p B x L D J R : Set G) :=
-      ggMem_normalizer_pCoreOf_two hdN₀
-    exact mem_normalizer_inf hdP (Subgroup.le_normalizer hdQ)
-  have hS2' : IsPGroup 2 S := (ggPCoreOf_two_isPGroup _).to_le inf_le_left
+      Quasithin.zb_normalizes_pCoreOf hdN₀
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hdP (Subgroup.le_normalizer hdQ)
+  have hS2' : IsPGroup 2 S := (Quasithin.H13.I1277.pcore_isPGroup _).to_le inf_le_left
   have hS2 : ¬ p ∣ Nat.card S := by
     obtain ⟨k, hk⟩ := hS2'.exists_card_eq
     rw [hk]
@@ -97,7 +98,7 @@ theorem GGSixCtxV2.ggSR_le_of_perD_ne (h : GGSixCtxV2 p B Bs x L D J Δ t n f ψ
     congrArg Subtype.val (h.d_elem.1.is_comm.comm (⟨a, ha⟩ : ↥D) ⟨d, hd⟩)
   have hDY : D ≤ Subgroup.normalizer (Y : Set G) := by
     intro a ha
-    refine mem_normalizer_inf (hDS ha) (Subgroup.le_normalizer ?_)
+    refine LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hDS ha) (Subgroup.le_normalizer ?_)
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hDcomm a ha
   let : MulDistribMulAction ↥D ↥Y := MulDistribMulAction.compHom ↥Y (Subgroup.inclusion hDY)
@@ -257,7 +258,7 @@ theorem GGSixCtxV2.centralizer_le_ggM_of_knownAt {ψ : (ggU t n f).K →* G}
   have hBBs : B ≤ Bs := hctx.bstar.1
   have hL : IsComponentOf L (Subgroup.centralizer ({x} : Set G)) := hctx.sstar.2.2.2.1
   have hLc : IsComponentOf L (ggG0 p B x L D J ⊓ Subgroup.centralizer {x}) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hL
+    IsComponentOf.of_le_of_le hL
       (le_inf le_sup_left hL.1) inf_le_right
   have hmkL : LargeEvenMarking ↥L (fun lab _ _ _ _ _ => LargeEvenSplit p lab) :=
     largeEvenMarking_mono (fun _ _ _ _ _ _ h => h.1) hctx.stdType.1

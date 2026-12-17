@@ -8,6 +8,8 @@ import CFSG.FeitThompson.Representations.TypeThreeFourInnerComplementCyclic
 import CFSG.FeitThompson.Representations.TypeVMaximalExclusion
 import CFSG.FeitThompson.Local.TypeIIIIVChiefData
 import CFSG.FeitThompson.OddOrder.PConfigComplementCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -104,7 +106,7 @@ theorem FNI_type_p_elementary_core_structure
     exact hcfg.coprime_natCard_H_sup
   have hfpf : IsFixedPointFreeOn U W₁ := by
     intro b hb hb1
-    rw [centralizerIn_eq, centralizer_coe_eq_centralizer_singleton (rfl : zpowers b = zpowers b)]
+    rw [centralizerIn_eq, centralizer_coe_eq_of_zpowers_eq (rfl : zpowers b = zpowers b)]
     refine le_antisymm (fun x hx => ?_) bot_le
     obtain ⟨hxU, hxc⟩ := Subgroup.mem_inf.1 hx
     have h1 : x ∈ (⁅M, M⁆ : Subgroup G) ⊓ centralizer ({b} : Set G) :=

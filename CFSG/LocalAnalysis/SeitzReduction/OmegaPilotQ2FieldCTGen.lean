@@ -228,7 +228,7 @@ theorem iSup_perfectCore_centralizer_plusAnisoTorus_eq_top {m f : ℕ} (hm : 4 �
       rw [mem_plusNodeSet] at hx
       rw [mem_lowPlanes] at hx'
       omega
-    · rw [map_conj_one_eq]
+    · rw [map_conj_one']
       exact (map_mono (map_plusAnisoTorus_le_suppBar hirr)).trans
         (map_fieldEmbed_suppBar_le ι _ _)
   · refine ⟨projHom _ ⟨plusSwapLin K m (by omega), plusSwapLin_mem_orthDerived (by omega)⟩,

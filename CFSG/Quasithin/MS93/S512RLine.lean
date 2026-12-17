@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S512TBad
 public import CFSG.Quasithin.MS93.S512NR2C
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -52,7 +54,7 @@ theorem map_le_qLine_of_two_M (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     obtain ⟨c⟩ := MSP.nonempty_natCoord hd.2.2.2
     have hlift := (sp4Lift_holds G M T L h k F _ _ a hd).2.2
     have hfix : MSP.fixSp ((E₁.subgroupOf M).map a) = MSP.fixSp ((E₂.subgroupOf M).map a) := by
-      rw [S5B.fixSp_eq_perp_commSp, S5B.fixSp_eq_perp_commSp, ← hp₁, ← hp₂, heq]
+      rw [S37.fixSp_eq_perp_commSp, S37.fixSp_eq_perp_commSp, ← hp₁, ← hp₂, heq]
     ext u
     constructor
     · rintro ⟨hu, huc⟩
@@ -127,18 +129,18 @@ theorem qv_le_vPre_qLine_of_two (h51 : S51) (h : PUHyp M T L) (hmin : PUMin M T 
         Set (puAmalgam h.le).Universal)).relIndex (S5.uSub h.le L (c • baseA _)) = 2 ^ k →
       (Subgroup.centralizer (E₀ : Set G)).relIndex (Uq M T L) = 2 ^ k := by
     intro E₀ hE₀M hr
-    rw [hU, PU.centralizer_map_mulEquiv,
+    rw [hU, centralizer_map_mulEquiv_toMonoidHom,
       Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj c).injective,
-      S5B.relIndex_centralizer_imM h.le (Uq_le h.L_le) hE₀M] at hr
+      relIndex_centralizer_imM_eq h.le (Uq_le h.L_le) hE₀M] at hr
     exact hr
   have hcomm : ∀ {E₀ : Subgroup G}, E₀ ≤ M →
       ⁅S5.uSub h.le L (c • baseA _), (imM h.le E₀).map (MulAut.conj c).toMonoidHom⁆ ≤
         Subgroup.centralizer (Qv _ (c • baseB (puAmalgam h.le)) : Set _) →
       ⁅Uq M T L, E₀⁆ ≤ Subgroup.centralizer (T : Set G) := by
     intro E₀ hE₀M hcE
-    have hcommM : ⁅Uq M T L, E₀⁆ ≤ M := commutator_le_of_le (Uq_le h.L_le) hE₀M
+    have hcommM : ⁅Uq M T L, E₀⁆ ≤ M := commutator_le_M (Uq_le h.L_le) hE₀M
     rw [hU, ← Subgroup.map_commutator, ← imM_commutator h.le (Uq_le h.L_le) hE₀M, hQε,
-      PU.centralizer_map_mulEquiv, map_conj_le_map_conj_iff,
+      centralizer_map_mulEquiv_toMonoidHom, map_conj_le_map_conj_iff,
       S512T.imM_le_centralizer_iff h.le hcommM h.le] at hcE
     exact hcE
   have hinf : ∀ {E₀ : Subgroup G}, E₀ ≤ M →
@@ -148,7 +150,7 @@ theorem qv_le_vPre_qLine_of_two (h51 : S51) (h : PUHyp M T L) (hmin : PUMin M T 
         (imM h.le (Uq M T L ⊓ Subgroup.centralizer (E₀ : Set G))).map
           (MulAut.conj c).toMonoidHom := by
     intro E₀ hE₀M
-    rw [hU, PU.centralizer_map_mulEquiv,
+    rw [hU, centralizer_map_mulEquiv_toMonoidHom,
       ← Subgroup.map_inf _ _ _ (MulAut.conj c).injective, imM_inf_centralizer h.le _ hE₀M]
   have hne₀ : Uq M T L ⊓ Subgroup.centralizer (E₁₀ : Set G) ≠
       Uq M T L ⊓ Subgroup.centralizer (E₂₀ : Set G) := by

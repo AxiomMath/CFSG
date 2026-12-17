@@ -2,6 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.TwoGroupCase.AmbientEscape
 public import CFSG.ClassicalInvolution.QuaternionStructure.OddCoreSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,7 +23,7 @@ theorem oddCoreImg_conjSubgroup [Finite G] (R : Subgroup G) (g : G) :
     oddCoreImg (conjSubgroup g R) = conjSubgroup g (oddCoreImg R) := by
   let φ : R ≃* conjSubgroup g R := (MulAut.conj g).subgroupMap R
   have hφ : (oddCore R).map φ.toMonoidHom = oddCore (conjSubgroup g R) :=
-    QuaternionStructure.oddCore_map_mulEquiv φ
+    ABGTheoremB.Setting.oddCore_map_mulEquiv_aux φ
   rw [oddCoreImg, ← hφ, Subgroup.map_map]
   show _ = (oddCoreImg R).map (MulAut.conj g).toMonoidHom
   rw [oddCoreImg, Subgroup.map_map]
@@ -52,7 +57,7 @@ theorem conj [Finite G] (d : OddByQuat R S t) (g : G) :
   two := by
     let φ : R ≃* conjSubgroup g R := (MulAut.conj g).subgroupMap R
     have hφ : (oddCore R).map φ.toMonoidHom = oddCore (conjSubgroup g R) :=
-      QuaternionStructure.oddCore_map_mulEquiv φ
+      ABGTheoremB.Setting.oddCore_map_mulEquiv_aux φ
     exact d.two.of_equiv (QuotientGroup.congr _ _ φ hφ)
 
 end OddByQuat
@@ -94,7 +99,7 @@ theorem fixed_normal [Finite G] (R : Subgroup G) (t' : G) :
     ((oddCoreImg R ⊓ Subgroup.centralizer ({t'} : Set G)).subgroupOf
       (R ⊓ Subgroup.centralizer ({t'} : Set G))).Normal := by
   refine (Subgroup.normal_subgroupOf_iff_le_normalizer (inf_le_inf_right _ (oddCoreImg_le R))).mpr
-    (le_normalizer_of_conj_mem fun a ha k hk => ?_)
+    (HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun a ha k hk => ?_)
   refine ⟨conj_mem_oddCoreImg (Subgroup.le_normalizer ha.1) hk.1, ?_⟩
   exact (Subgroup.centralizer _).mul_mem ((Subgroup.centralizer _).mul_mem ha.2 hk.2)
     ((Subgroup.centralizer _).inv_mem ha.2)
@@ -282,7 +287,7 @@ theorem normalizes_fixed [Finite G] {R T : Subgroup G} {t t' : G}
       T ≤ Subgroup.normalizer
         ((oddCoreImg R ⊓ Subgroup.centralizer ({t'} : Set G) : Subgroup G) : Set G) := by
   have hO : T ≤ Subgroup.normalizer ((oddCoreImg R : Subgroup G) : Set G) :=
-    le_normalizer_of_conj_mem fun y hy _ ho => conj_mem_oddCoreImg (hTR hy) ho
+    HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun y hy _ ho => conj_mem_oddCoreImg (hTR hy) ho
   refine ⟨hO, fun y hy => mem_normalizer_inf_centralizer (hTR hy) ?_,
     fun y hy => mem_normalizer_inf_centralizer (hO hy) (hTt' y hy)⟩
   calc y * (t * t') = (y * t) * t' := (mul_assoc _ _ _).symm
@@ -425,20 +430,6 @@ theorem escape_exchange (d : OddByQuat R S t)
   · rw [conjSubgroup_inf, conjSubgroup_centralizer, hoc, hxx _ hO]
 
 omit [Finite G] in
-theorem mem_zpowers_of_orderOf_eq_two {t y : G} (ht : orderOf t = 2) (hy : y ∈ Subgroup.zpowers t) :
-    y = 1 ∨ y = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have h := zpow_mod_orderOf t k
-  rw [ht] at h
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← h]
-    simp [h0]
-  · right
-    rw [← h]
-    simp [h1]
-
-omit [Finite G] in
 theorem conj_conj_S (hT : IsSylow2Of T (Subgroup.normalizer (S : Set G))) (e : Escape T U x) :
     conjSubgroup x (conjSubgroup x S) = S := by
   rw [conjSubgroup_conjSubgroup]
@@ -463,16 +454,16 @@ theorem V_card (d : OddByQuat R S t) (hT : IsSylow2Of T (Subgroup.normalizer (S 
     rw [eq_bot_iff]
     intro y hy
     rw [Subgroup.mem_bot]
-    rcases mem_zpowers_of_orderOf_eq_two d.t_ord hy.1 with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements d.t_ord hy.1 with h | h
     · exact h
     · exfalso
-      rcases mem_zpowers_of_orderOf_eq_two ht₁ hy.2 with h' | h'
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements ht₁ hy.2 with h' | h'
       · have ht1 : t = 1 := h.symm.trans h'
         have := d.t_ord
         rw [ht1, orderOf_one] at this
         exact absurd this (by norm_num)
       · exact d.t₁_ne hT e (h'.symm.trans h)
-  rw [natCard_eq_mul_of_inf_eq_bot le_sup_left le_sup_right hinf (fun m hm => by
+  rw [card_eq_mul_of_factor le_sup_left le_sup_right hinf (fun m hm => by
     have h1 : m ∈ ((Subgroup.zpowers t ⊔ Subgroup.zpowers (x * t * x⁻¹) : Subgroup G) : Set G) := hm
     rw [hmul] at h1
     obtain ⟨a, ha, b, hb, rfl⟩ := h1

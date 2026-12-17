@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsII
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoHexDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GaschutzTransfer
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -14,23 +15,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 section Perm
 
 open Equiv Equiv.Perm
-
-theorem perm_fin_six_pow_three_eq_one {g : Perm (Fin 6)} {k : ℕ} (hg : g ^ 3 ^ k = 1) :
-    g ^ 3 = 1 := by
-  rw [← orderOf_dvd_iff_pow_eq_one, ← lcm_cycleType, Multiset.lcm_dvd]
-  intro n hn
-  have h1 : n ∣ 3 ^ k := (dvd_of_mem_cycleType hn).trans (orderOf_dvd_of_pow_eq_one hg)
-  obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp h1
-  have h2 := two_le_of_mem_cycleType hn
-  have h6 : 3 ^ j ≤ 6 := (le_card_support_of_mem_cycleType hn).trans
-    ((Finset.card_le_univ _).trans (by simp))
-  rcases j with _ | _ | j
-  · norm_num at h2
-  · norm_num
-  · have : 9 ≤ 3 ^ (j + 2) := by
-      rw [pow_add]
-      exact le_mul_of_one_le_left (by norm_num) (Nat.one_le_pow _ _ (by norm_num))
-    omega
 
 theorem eq_three_of_mem_cycleType_of_pow_three {α : Type*} [Fintype α] [DecidableEq α]
     {g : Perm α} (hg : g ^ 3 = 1) {n : ℕ} (hn : n ∈ g.cycleType) : n = 3 := by
@@ -57,7 +41,7 @@ theorem exists_conj_eq_inv_alternatingGroup_six (g : alternatingGroup (Fin 6))
   obtain ⟨τ, hτ⟩ := isConj_iff.mp
     (isConj_iff_cycleType_eq.mpr (cycleType_inv (g : Perm (Fin 6))).symm)
   obtain ⟨c, hc, hcA⟩ :=
-    IsConcreteLE.not_le_iff_exists.mp (not_centralizer_le_alternatingGroup_six hσ)
+    not_le_iff_exists_mem_notMem.mp (not_centralizer_le_alternatingGroup_six hσ)
   have hcg : c * g = g * c := Subgroup.mem_centralizer_singleton_iff.mp hc
   by_cases hτA : τ ∈ alternatingGroup (Fin 6)
   · exact ⟨⟨τ, hτA⟩, Subtype.ext (by simpa using hτ)⟩
@@ -90,7 +74,7 @@ theorem kFactThreeASixExpThree_holds :
   have hg : (g : Equiv.Perm (Fin 6)) ^ 3 ^ k = 1 := by
     have : g ^ 3 ^ k = 1 := by rw [← map_pow, ← map_pow, hk, map_one, map_one]
     simpa using congrArg Subtype.val this
-  have hg3 : g ^ 3 = 1 := Subtype.ext (by simpa using perm_fin_six_pow_three_eq_one hg)
+  have hg3 : g ^ 3 = 1 := Subtype.ext (by simpa using pow_three_of_three_pow hg)
   have hl3Z : l ^ 3 ∈ Z := by
     have : QuotientGroup.mk' Z (l ^ 3) = 1 :=
       φ.injective (by rw [map_pow, map_pow, hg3, map_one])
@@ -176,8 +160,5 @@ theorem kFactBlockThreeASix_of_exp : KFactBlockThreeASix := by
     rw [IsPGroup.toSylow_coe]
     refine ⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩
     simpa using congrArg Subtype.val (hab.is_comm.comm ⟨a.1.1, a.2⟩ ⟨b.1.1, b.2⟩)
-
-theorem kFactBlockThreeASix_holds : KFactBlockThreeASix :=
-  kFactBlockThreeASix_of_exp
 
 end CFSG.AGLEmbedding

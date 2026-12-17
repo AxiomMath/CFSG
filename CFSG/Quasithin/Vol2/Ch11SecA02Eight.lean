@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecA02NatFix
 public import CFSG.Quasithin.Vol2.Ch11SecAVi
 public import CFSG.Quasithin.Vol2.Ch11SecA02Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,15 +15,6 @@ open CFSG.Assembly.LowTwoRank (StatedSL StatedSp specialLinearGroupEquivStatedSL
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem autOn_fixes_cV {L V : Subgroup G} :
-    ∀ x ∈ autOn L V, ∀ z ∈ (Subgroup.centralizer (L : Set G)).subgroupOf V, x z = z := by
-  intro x hx z hz
-  obtain ⟨l, hl, hlV, rfl⟩ := mem_autOn_iff.mp hx
-  apply Subtype.ext
-  rw [conjV_apply_coe]
-  have := Subgroup.mem_centralizer_iff.mp (Subgroup.mem_subgroupOf.mp hz) l hl
-  rw [this, mul_inv_cancel_right]
 
 @[expose] def NaturalCases (T L I : Subgroup G) (n : ℕ) [IsMulCommutative ↥(fsuV T I)] : Prop :=
   (∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 2 ^ n ∧
@@ -49,7 +42,7 @@ theorem conj_mem_autOn_of_T (h : Hyp11 G T L I n) :
   obtain ⟨a, haT, haV, rfl⟩ := mem_autOn_iff.mp ht
   obtain ⟨b, hbL, hbV, rfl⟩ := mem_autOn_iff.mp hx
   rw [← conjV_inv, ← conjV_mul, ← conjV_mul]
-  exact conjV_mem_autOn (mul_mul_inv_mem (h.normal haT) hbL) _
+  exact conjV_mem_autOn (conj_mem_of_mem_normalizer' (h.normal haT) hbL) _
 
 theorem autOn_T_mem_cV_iff (h : Hyp11 G T L I n) :
     ∀ t ∈ autOn T (fsuV T I), ∀ w : ↥(fsuV T I),
@@ -58,7 +51,7 @@ theorem autOn_T_mem_cV_iff (h : Hyp11 G T L I n) :
   intro t ht w
   obtain ⟨a, haT, haV, rfl⟩ := mem_autOn_iff.mp ht
   rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, conjV_apply_coe]
-  exact Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer (h.normal haT)) w
+  exact Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer (h.normal haT)) w
 
 omit [Finite G] in
 theorem cV_subgroupOf_eq_bot [IsMulCommutative ↥(fsuV T I)] {d : ℕ} (hd : 2 ≤ d) {K : Type}
@@ -69,7 +62,7 @@ theorem cV_subgroupOf_eq_bot [IsMulCommutative ↥(fsuV T I)] {d : ℕ} (hd : 2 
   rw [eq_bot_iff]
   intro w hw
   rw [Subgroup.mem_bot]
-  exact eq_one_of_fixed_of_realizesVia hd hπ fun x hx => autOn_fixes_cV x hx w hw
+  exact eq_one_of_fixed_of_realizesVia hd hπ fun x hx => SecB.K7.fix_of_autOn x hx w hw
 
 theorem false_of_autOn_sup_SL (hL34 : FactL34) (h : Hyp11 G T L I n) {X : Type} [Group X]
     {f : X →* ↥(autOn L (fsuV T I))} (hc : RecogCtx X _ n f) {d : ℕ} (hd : d = 4 ∨ d = 5)

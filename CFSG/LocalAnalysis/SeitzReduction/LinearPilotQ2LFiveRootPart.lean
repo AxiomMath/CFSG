@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveRootStep
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveRootModel
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveRootLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,21 +16,6 @@ open Subgroup Matrix CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.FieldFourCover
 open CFSG.Quasithin (perfectCore)
 open CFSG.SeitzReduction.F4Pilot (centralizerPerfectCore HasBLift)
-
-theorem eq_one_of_mul_self_of_odd_card_group {M : Type*} [Group M] [Finite M]
-    (hM : Odd (Nat.card M)) {x : M} (hx : x * x = 1) : x = 1 := by
-  have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hx)
-  have hodd : orderOf x ∣ Nat.card M := orderOf_dvd_natCard x
-  rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · rw [h] at hodd
-    exact absurd (Odd.of_dvd_nat hM hodd) (by decide)
-
-theorem mem_normalizer_sup_of_left_right {G : Type*} [Group G] {A B : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hB : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 theorem transvection_eq_pointRadElem {n : ℕ} {K : Type*} [Field K] {c j : Fin n} (hcj : c ≠ j)
     (b : K) : SpecialLinearGroup.transvection hcj b = pointRadElem c (Pi.single j b) := by
@@ -126,7 +115,7 @@ theorem card_wZero_of_wOne (hK : Nat.card K = 2) (e : L ≃* LinearFlag.projecti
     rw [hX₀z, modelToG, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     rfl
   have hCX : centralizer (modelToG e X₀ : Set G) = centralizer ({xG} : Set G) := by
-    rw [hXz, centralizer_zpowers_eq]
+    rw [hXz, centralizer_zpowers_om]
   have hxB : x ∈ blockSL (K := K) ({c}ᶜ : Finset (Fin 5)) :=
     blockSL_mono hcsub (by rw [← rootSL2_eq]; exact hX₀ hxX)
   have hxN : xG ∈ normalizer (W₁ : Set G) := hLW₁ (symm_mem_modelToG e hxB)
@@ -297,10 +286,10 @@ theorem lFiveFieldPartInput_holds :
     intro w hw
     have hc₁ : (⟨_, hv₁P⟩ : centralizerPerfectCore (modelToG e X₀)) * ⟨w, hW₀P hw⟩ =
         ⟨w, hW₀P hw⟩ * ⟨_, hv₁P⟩ :=
-      Subtype.ext (mul_comm_of_forall_mul_self_eq_one hW₀2 hv₁W₀ hw)
+      Subtype.ext (comm_of_sq hW₀2 hv₁W₀ hw)
     have hc₂ : (⟨_, hv₂P⟩ : centralizerPerfectCore (modelToG e X₀)) * ⟨w, hW₀P hw⟩ =
         ⟨w, hW₀P hw⟩ * ⟨_, hv₂P⟩ :=
-      Subtype.ext (mul_comm_of_forall_mul_self_eq_one hW₀2 hv₂W₀ hw)
+      Subtype.ext (comm_of_sq hW₀2 hv₂W₀ hw)
     refine mem_projRad_zero_of_commute hF4 ?_ ?_
     · rw [← hpv₁, ← map_mul, ← map_mul, hc₁]
     · rw [← hpv₂, ← map_mul, ← map_mul, hc₂]
@@ -379,10 +368,10 @@ theorem lFiveFieldPartInput_holds :
       Set G) := mem_normalizer_inf_of_mem htW₁ (le_normalizer htX)
   have hT₀NC : T₀ ≤ normalizer ((centralizer ((W₁ ⊓ centralizer (modelToG e X₀ : Set G) :
       Subgroup G) : Set G) : Subgroup G) : Set G) :=
-    fun y hy => mem_normalizer_centralizer_of_mem_normalizer (hT₀N hy)
+    fun y hy => mem_normalizer_centralizer_of_mem (hT₀N hy)
   refine ⟨centralizer ((W₁ ⊓ centralizer (modelToG e X₀ : Set G) : Subgroup G) : Set G) ⊔ T₀, T₀,
     le_sup_left, Subgroup.mem_sup_right huT₀,
-    mem_normalizer_sup_of_left_right (mem_normalizer_centralizer_of_mem_normalizer htW₀) htT₀, ?_,
+    mem_normalizer_sup' (mem_normalizer_centralizer_of_mem htW₀) htT₀, ?_,
     isPGroup_involutionsOver, le_sup_right, hT₀N, htT₀, ?_⟩
   ·
     intro htR

@@ -43,14 +43,14 @@ theorem sec7NOrder_of (h34 : Stroth34Statement) (h51 : Stroth51Statement)
   have hrM : r ∈ M := hc.Rt_le_M t hr.mem
   have hNeq : conjSubgroup r (hc.CN t) = hc.CN t :=
     conjSubgroup_CN_eq hc hrM
-      (CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hr.mem))
-      (CFSG.RankThree.GF2n.conjSubgroup_eq_self_iff.mpr
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hr.mem))
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
         (hc.Rt_normalizes_Vt hs.toSec5.mem hr.mem))
   have hA₂ : LB M Q (conjSubgroup r B) ⊓ hc.CN t = conjSubgroup r (LB M Q B ⊓ hc.CN t) := by
     rw [hc.LB_conj hrM, CFSG.RankThree.GF2n.conjSubgroup_inf, hNeq]
   have hcardA₂ : Nat.card ↥(LB M Q (conjSubgroup r B) ⊓ hc.CN t) =
       Nat.card ↥(LB M Q B ⊓ hc.CN t) := by
-    rw [hA₂, CFSG.RankThree.GF2n.card_conjSubgroup]
+    rw [hA₂, natCard_conjSubgroup]
   have hprod : Nat.card ↥(hc.CN t) * Nat.card ↥Z0 =
       Nat.card ↥(LB M Q B ⊓ hc.CN t) * Nat.card ↥(LB M Q (conjSubgroup r B) ⊓ hc.CN t) :=
     card_mul_card_isOppDecomp hopp

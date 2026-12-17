@@ -87,7 +87,7 @@ theorem false_of_two_components_pRank_three {T T₁ T₂ : Subgroup X} (hthree :
       exact h3 ((dvd_pow_self 3 hk0).trans hd)
     exact hle.trans bot_le
   have h1 : 1 ≤ CFSG.Open.pRank 3 I := by
-    refine one_le_pRank_of_dvd I Nat.prime_three ?_
+    refine UniquenessCase.PartTwo.s13_one_le_pRank_of_dvd I Nat.prime_three ?_
     rw [← hI.2] at h3Is
     exact h3Is.trans (Subgroup.card_dvd_of_surjective ((toStar T).subgroupMap_surjective I))
   omega

@@ -103,7 +103,7 @@ theorem exists_outer_hom_E
 theorem ordProj_two_six : ordProj[2] 6 = 2 := by
   have h : (6 : ℕ).factorization 2 = 1 := by
     rw [show (6 : ℕ) = 2 * 3 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two,
+      add_apply, Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by decide)]
   rw [h, pow_one]
 

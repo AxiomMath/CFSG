@@ -8,6 +8,8 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepH3UAlg
 import CFSG.LinearAlgebra.LinearGroups.UnitaryFourOrder
 import CFSG.LocalAnalysis.ComponentClassification.BurgoyneProjSlice
 import CFSG.RankThree.SubgroupLists.SymplecticTransvections
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -22,67 +24,13 @@ open CFSG.LinearGroups
 open CFSG.HardMathSupport.Curtis.UnitaryLevi
 open CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.StepH3U
 
-private lemma cube_root_pow_three' {K : Type} [Field K] {ω : K}
-    (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 := by
-  have h : (ω - 1) * (ω ^ 2 + ω + 1) = ω ^ 3 - 1 := by ring
-  rw [hω, mul_zero] at h
-  exact sub_eq_zero.mp h.symm
-
-private lemma three_ne_zero' {K : Type} [Field K] [CharP K 2] : (3 : K) ≠ 0 := by
-  have htwo : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have h : (3 : K) = (2 : K) + 1 := by norm_num
-  rw [h, htwo, zero_add]
-  exact one_ne_zero
-
-private lemma sq_add_self_add_one_eq_zero_of_cube_eq_one_of_ne_one {K : Type} [Field K] {μ : K}
-    (hμ : μ ^ 3 = 1) (hμ1 : μ ≠ 1) : μ ^ 2 + μ + 1 = 0 := by
-  have h : (μ - 1) * (μ ^ 2 + μ + 1) = 0 := by
-    calc (μ - 1) * (μ ^ 2 + μ + 1) = μ ^ 3 - 1 := by ring
-      _ = 0 := by rw [hμ]; ring
-  exact (mul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr hμ1)
-
-private lemma cube_roots_distinct' {K : Type} [Field K] [CharP K 2] {ω : K}
-    (hω : ω ^ 2 + ω + 1 = 0) :
-    (1 : K) ≠ ω ∧ (1 : K) ≠ ω ^ 2 ∧ ω ≠ ω ^ 2 := by
-  have h3 : (3 : K) ≠ 0 := three_ne_zero'
-  have hω0 : ω ≠ 0 := by
-    intro h0
-    rw [h0] at hω
-    norm_num at hω
-  have h1ω : (1 : K) ≠ ω := by
-    intro h
-    apply h3
-    have h' : (1 : K) ^ 2 + 1 + 1 = 0 := by simpa [← h] using hω
-    calc (3 : K) = (1 : K) ^ 2 + 1 + 1 := by norm_num
-      _ = 0 := h'
-  have h1ω2 : (1 : K) ≠ ω ^ 2 := by
-    intro h
-    have h1 : (1 : K) + ω + 1 = 0 := by simpa [← h] using hω
-    have h2 : ω = 0 := by
-      have htwo : (2 : K) = 0 := CharP.cast_eq_zero K 2
-      have h1' : (1 : K) + ω + 1 = ω + 2 := by ring
-      rw [h1'] at h1
-      rw [htwo, add_zero] at h1
-      exact h1
-    exact hω0 h2
-  have hωω2 : ω ≠ ω ^ 2 := by
-    intro h
-    have hfac : ω * (ω - 1) = 0 := by
-      have h2 : ω = ω * ω := by simpa [pow_two] using h
-      calc ω * (ω - 1) = ω * ω - ω := by ring
-        _ = 0 := by rw [← h2]; ring
-    rcases mul_eq_zero.mp hfac with h0 | h1
-    · exact hω0 h0
-    · exact h1ω (sub_eq_zero.mp h1).symm
-  exact ⟨h1ω, h1ω2, hωω2⟩
-
-private lemma stdHermForm_eq_sum_of_q {K : Type} [Field K] {p f n : ℕ}
+public lemma stdHermForm_eq_sum_of_q {K : Type} [Field K] {p f n : ℕ}
     (hE : UnitaryFieldData p f K) {q : ℕ} (hq : q = p ^ f) (x y : Fin n → K) :
     stdHermForm hE n x y = ∑ i, x i ^ q * y i := by
   rw [stdHermForm_apply]
   exact Finset.sum_congr rfl fun i _ => by rw [UnitaryFieldData.bar_apply, ← hq]
 
-private lemma stdHermForm_eq_zero_imp_zero {K : Type} [Field K] {p f n : ℕ}
+public lemma stdHermForm_eq_zero_imp_zero {K : Type} [Field K] {p f n : ℕ}
     (hE : UnitaryFieldData p f K) {x : Fin n → K}
     (h : ∀ y, stdHermForm hE n x y = 0) : x = 0 := by
   funext j
@@ -97,7 +45,7 @@ private lemma stdHermForm_eq_zero_imp_zero {K : Type} [Field K] {p f n : ℕ}
   rw [hsum] at hsingle
   exact (hE.bar_eq_zero_iff).mp hsingle
 
-private lemma eigenspace_separatingLeft {K : Type} [Field K] [Finite K] [CharP K 2]
+public lemma eigenspace_separatingLeft {K : Type} [Field K] [Finite K] [CharP K 2]
     {q n f : ℕ} (hK : Nat.card K = q ^ 2) (hq3 : 3 ∣ q + 1)
     (hE : UnitaryFieldData 2 f K) (hq : q = 2 ^ f)
     {d : GL (Fin n) K} (hd : IsHermIsometry q (d : Matrix (Fin n) (Fin n) K)) (hd3 : d ^ 3 = 1)
@@ -105,8 +53,8 @@ private lemma eigenspace_separatingLeft {K : Type} [Field K] [Finite K] [CharP K
     ((stdHermForm hE n).domRestrict₁₂ (cubeEigen d μ) (cubeEigen d μ)).SeparatingLeft := by
   classical
   obtain ⟨horth, hdimsum⟩ := uni_cube_eigen hK hq3 hd hd3
-  have hdist : (1 : K) ≠ ω ∧ (1 : K) ≠ ω ^ 2 ∧ ω ≠ ω ^ 2 := cube_roots_distinct' hω
-  have hω3 : ω ^ 3 = 1 := cube_root_pow_three' hω
+  have hdist : (1 : K) ≠ ω ∧ (1 : K) ≠ ω ^ 2 ∧ ω ≠ ω ^ 2 := cube_roots_distinct hω
+  have hω3 : ω ^ 3 = 1 := omega_cube hω
   have hω23 : (ω ^ 2) ^ 3 = 1 := by
     rw [show (ω ^ 2) ^ 3 = (ω ^ 3) ^ 2 by ring, hω3, one_pow]
   have hsup : ({1, ω, ω ^ 2} : Finset K).SupIndep (cubeEigen d) :=
@@ -176,10 +124,10 @@ theorem uni_cube_blocks_ne {K : Type} [Field K] [Finite K] [CharP K 2] {q n : �
     rw [UnitaryFieldData.bar_apply, ← hq]
   have homega : ∃ ω : K, ω ^ 2 + ω + 1 = 0 := by
     rcases eq_or_ne μ 1 with hμ1 | hμ1
-    · exact ⟨ν, sq_add_self_add_one_eq_zero_of_cube_eq_one_of_ne_one hν (by rw [← hμ1]; exact hne.symm)⟩
-    · exact ⟨μ, sq_add_self_add_one_eq_zero_of_cube_eq_one_of_ne_one hμ hμ1⟩
+    · exact ⟨ν, kds_quad hν (by rw [← hμ1]; exact hne.symm)⟩
+    · exact ⟨μ, kds_quad hμ hμ1⟩
   obtain ⟨ω, hω⟩ := homega
-  have hω3 : ω ^ 3 = 1 := cube_root_pow_three' hω
+  have hω3 : ω ^ 3 = 1 := omega_cube hω
   let Vμ := cubeEigen d μ
   let H : Vμ →ₛₗ[hE.bar] Vμ →ₗ[K] K := (stdHermForm hE n).domRestrict₁₂ Vμ Vμ
   have hHsymm : H.IsSymm := (stdHermForm_isSymm hE n).domRestrict Vμ

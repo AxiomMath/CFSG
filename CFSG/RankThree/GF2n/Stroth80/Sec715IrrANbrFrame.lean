@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec715ConjAssembly
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 

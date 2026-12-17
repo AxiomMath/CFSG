@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115
 public import CFSG.Quasithin.Background.C1PackC129Solv
 public import CFSG.Quasithin.EmptyFaithful.T1515Inputs
 public import CFSG.Quasithin.EmptyFaithful.T1515cB
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,34 +22,13 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace Two
 
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (V : Subgroup G) :
-    Subgroup.normalizer (V : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (V : Set G), ∀ x ∈ Subgroup.centralizer (V : Set G),
-      g * x * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro v hv
-    have hv' : g⁻¹ * v * g ∈ V := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) v).mp hv
-      simpa using this
-    have hc := Subgroup.mem_centralizer_iff.mp hx _ hv'
-    calc v * (g * x * g⁻¹) = g * ((g⁻¹ * v * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * v * g)) * g⁻¹ := by rw [hc]
-      _ = g * x * g⁻¹ * v := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨key g hg x, fun hx => by simpa [mul_assoc] using key g⁻¹ (inv_mem hg) _ hx⟩
-
 theorem oTwoUpper_centralizer_ne_bot {T Mc M : Subgroup G} (hq : quasithinQTFE14Cat G T Mc)
     (hM : IsMf T Mc M) :
     oTwoUpper (Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) ≠ ⊥ := by
   intro hbot
   set X := Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) with hX
   have hX2 : IsPGroup 2 X :=
-    isPGroup_two_of_odd_orderOf_eq_one1515c fun x hx ho =>
+    isPGroup_two_of_odd_eq_one fun x hx ho =>
       eq_one_of_odd_orderOf_of_oTwoUpper_eq_bot1515c hbot hx ho
   have hTX : T ≤ X := by
     rw [hX, Subgroup.le_centralizer_iff]
@@ -187,7 +172,7 @@ theorem lemma_15_1_19_two_e9 {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G}
     (A4.pCoreOf_le_of_subnormal 2 (IsBlock2.isSubnormal hXblock)).trans
       (IsSylowTwoOf.pCoreOf_le hSyl)
   have hMzNH : Mz ≤ Subgroup.normalizer ((K ⊔ Q : Subgroup G) : Set G) := fun y hy =>
-    mem_normalizer_sup1515c (hKN hy) (hMzNQ hy)
+    mem_normalizer_sup_of_mem (hKN hy) (hMzNQ hy)
   set VE := vE1516 T Mc M with hVE
   set C := Subgroup.centralizer (VE : Set G) with hCdef
   have hMcN : Mc ≤ Subgroup.normalizer (VE : Set G) := hMc.le
@@ -196,7 +181,7 @@ theorem lemma_15_1_19_two_e9 {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G}
   have hCMz : C ≤ Mz := le_inf hCG1 hCMc
   have hQC : Q ≤ C := hQ1.le.trans (pCoreOf_le 2 C)
   have hY0Mc : Mc ≤ Subgroup.normalizer (oTwoUpper C : Set G) :=
-    (hMcN.trans (Two.normalizer_le_normalizer_centralizer VE)).trans
+    (hMcN.trans (normalizer_le_normalizer_CE VE)).trans
       (normalizer_le_normalizer_oTwoUpper C)
   have hY0Mz : oTwoUpper C ≤ Mz := (oTwoUpper_le C).trans hCMz
   have hincl : ∀ x ∈ Lb i, ∀ h ∈ oTwoUpper C, x * h * x⁻¹ ∈ oTwoUpper C := by
@@ -215,7 +200,7 @@ theorem lemma_15_1_19_two_e9 {T Mc M Z₁ Z₂ V₁ V₂ : Subgroup G}
         simpa [mul_assoc] using this
       show x * y * x⁻¹ ∈ oTwoUpper C
       refine mem_oTwoUpper_of_odd hxyC ?_
-      rw [C2Eleven.orderOf_conj_eq]
+      rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
       exact hy.2
     intro h hh
     exact key hh

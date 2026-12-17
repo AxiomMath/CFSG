@@ -93,7 +93,7 @@ theorem mk_eq_one_a6 (w : List (Fin 4 × Bool))
     (ft := A6Data.ft) (fo := A6Data.fo) (refs := A6Data.refs) (pl := A6Data.pl)
     (ffi := A6Data.ffi) (live := A6Data.live) (rels := wordRels (lineRels 2 false))
     (lineRels 2 false) A6Data.words (fun w hw => ⟨w, hw, rfl⟩) (by decide +kernel)
-    A6Data.live_zero (by norm_num) A6Data.facts_all A6Data.cover_all w hwalk
+    A6Data.live_zero (by norm_num) A6Data.facts_all CFSG.Timmesfeld.Moufang.A6Data.cover_0 w hwalk
 
 end Exc
 

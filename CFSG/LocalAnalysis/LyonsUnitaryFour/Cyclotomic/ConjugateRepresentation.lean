@@ -5,6 +5,7 @@ public import CFSG.CharacterTheory.TwoRankLowerBound.CharacterBasis
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.SimpleCriteria
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_9
 import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
+import CFSG.Mathlib.Analysis.Complex.Cardinality
 
 public section
 
@@ -21,16 +22,16 @@ noncomputable def conjugateRepresentation (τ : ℂ ≃+* ℂ) (ρ : Representat
       (τ : ℂ →+* ℂ))
   map_one' := by
     rw [map_one, LinearMap.toMatrix_one, Matrix.map_one _ (map_zero _) (map_one _),
-      Matrix.toLin'_one]
+      Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' g h := by
-    rw [map_mul, LinearMap.toMatrix_mul, Matrix.map_mul, Matrix.toLin'_mul]
+    rw [map_mul, LinearMap.toMatrix_mul, Matrix.map_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
 
 theorem conjugateRepresentation_character (τ : ℂ ≃+* ℂ) (ρ : Representation ℂ G V) (g : G) :
     (conjugateRepresentation τ ρ).character g = τ (ρ.character g) := by
   change LinearMap.trace ℂ _ (Matrix.toLin' _) = τ (LinearMap.trace ℂ V (ρ g))
-  rw [Matrix.trace_toLin'_eq, LinearMap.trace_eq_matrix_trace ℂ (Module.finBasis ℂ V) (ρ g)]
+  rw [Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq, LinearMap.trace_eq_matrix_trace ℂ (Module.finBasis ℂ V) (ρ g)]
   simp only [Matrix.trace, Matrix.diag, Matrix.map_apply, map_sum]
   rfl
 
@@ -63,7 +64,7 @@ variable {G : Type*} [Group G] [Fintype G] (basis : FiniteIrreducibleCharacterBa
 theorem exists_label_character_pow (hk : (Nat.card G).Coprime k) (a : basis.index) :
     ∃ b : basis.index, ∀ g, (basis.representation b).character g =
       (basis.representation a).character (g ^ k) := by
-  obtain ⟨τ, hτroot⟩ := CFSG.Section1.complex_galois_aut_pow_on_roots_aux
+  obtain ⟨τ, hτroot⟩ := complex_galois_aut_pow_on_roots_pf59
     (n := Nat.card G) (e := k) Nat.card_pos.ne' hk.symm
   have hτ : ∀ g, τ.toRingEquiv ((basis.representation a).character g) =
       (basis.representation a).character (g ^ k) := fun g =>

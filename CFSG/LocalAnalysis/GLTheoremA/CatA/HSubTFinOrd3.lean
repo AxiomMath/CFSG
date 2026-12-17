@@ -1,18 +1,14 @@
 module
 
 public import CFSG.LieType.SemisimpleCentralizers.HeldUnitaryComponents
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.HSubT
 
 open CFSG.Open CFSG.Open.StatedAPI CFSG.LieType.SemisimpleCentralizers.Held Matrix
-
-theorem three_dvd_four_pow_sub_one (k : ℕ) : 3 ∣ 4 ^ k - 1 := by
-  have h : 4 ^ k % 3 = 1 := by rw [Nat.pow_mod]; norm_num
-  have hpos : 1 ≤ 4 ^ k := Nat.one_le_pow _ _ (by norm_num)
-  generalize 4 ^ k = N at h hpos ⊢
-  omega
 
 theorem exists_ord3_of_card_four_pow (E : Type) [Field E] [Finite E] {k : ℕ}
     (hk : Nat.card E = 4 ^ k) : ∃ ω : E, ω ^ 3 = 1 ∧ ω ≠ 1 := by
@@ -31,19 +27,9 @@ theorem exists_ord3_of_card_four_pow (E : Type) [Field E] [Finite E] {k : ℕ}
     rw [hx1, orderOf_one] at hx
     norm_num at hx
 
-theorem pow_eq_pow_mod_three {M : Type} [Monoid M] {ω : M} (hω : ω ^ 3 = 1) (n : ℕ) :
-    ω ^ n = ω ^ (n % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod n 3]
-  rw [pow_add, pow_mul, hω, one_pow, one_mul]
-
-theorem two_pow_mod_three_of_odd {d : ℕ} (hd : Odd d) : 2 ^ d % 3 = 2 := by
-  obtain ⟨m, rfl⟩ := hd
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem pow_two_pow_of_odd {M : Type} [Monoid M] {ω : M} (hω : ω ^ 3 = 1) {d : ℕ} (hd : Odd d) :
     ω ^ (2 ^ d) = ω ^ 2 := by
-  rw [pow_eq_pow_mod_three hω, two_pow_mod_three_of_odd hd]
+  rw [pow_eq_pow_mod_three hω, two_pow_mod_three_odd hd]
 
 theorem two_eq_zero_of_card_eq_two_pow (E : Type) [Field E] [Finite E] {k : ℕ}
     (hk : Nat.card E = 2 ^ k) : (2 : E) = 0 := by

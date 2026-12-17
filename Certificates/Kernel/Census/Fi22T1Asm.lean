@@ -51,7 +51,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicGenCensu
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicPairCensus
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.Monster.Code.Weights
 public import CFSG.Sporadic.SmallOddCore.CheckSpec

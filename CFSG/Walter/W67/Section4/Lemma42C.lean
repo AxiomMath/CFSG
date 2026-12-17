@@ -9,6 +9,13 @@ import CFSG.Walter.W67.W2Cor32A
 public import CFSG.Walter.JRFacts
 public import CFSG.Walter.ReeOrder.JT.Section2
 public import CFSG.Walter.W67.Interface
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,15 +60,6 @@ theorem le_centralizer_of_isKleinFour' {M : Type*} [Group M] [Finite M] {S N : S
   exact (Subgroup.mem_centralizer_singleton_iff.mp hmem)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_map_conj_iff {Y : Subgroup G} {c x : G} :
-    x ∈ Y.map (MulAut.conj c).toMonoidHom ↔ c⁻¹ * x * c ∈ Y := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro h
-    exact ⟨c⁻¹ * x * c, h, by simp [mul_assoc]⟩
 
 theorem factorization_two_of_le {V Y X : Subgroup G} (hVY : V ≤ Y) (hYX : Y ≤ X)
     (hV : Nat.card V = 4) (hX : (Nat.card X).factorization 2 = 2) :
@@ -112,7 +110,7 @@ theorem le_centralizer_of_le_H
     eq_bot_iff.mpr ((inf_le_inf_left _ inf_le_right).trans hJKE.le)
   rw [← hXdec, hinf, Subgroup.card_bot, mul_one, s.card_zpowers_J] at hc
   have hX₀2 : (Nat.card X₀).factorization 2 = 1 := by
-    rw [hc, Nat.factorization_mul two_ne_zero Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hc, Nat.factorization_mul two_ne_zero Nat.card_pos.ne', add_apply,
       Nat.Prime.factorization_self Nat.prime_two] at hX2
     omega
   have hT₂X₀ : T₂ ∈ X₀ := ⟨hT₂X, Subgroup.mem_sup_left hT₂.2⟩
@@ -129,7 +127,7 @@ theorem le_centralizer_of_le_H
     have h1 : n * t₀ * n⁻¹ ∈ Subgroup.zpowers t₀ :=
       (Subgroup.mem_normalizer_iff.mp hn t₀).mp (Subgroup.mem_zpowers t₀)
     have hcomm : Commute t₀ n := by
-      rcases eq_one_or_eq_of_mem_zpowers ht₀ h1 with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements ht₀ h1 with h | h
       · exfalso
         have : t₀ = 1 := by
           have := congrArg (fun z => n⁻¹ * z * n) h
@@ -164,7 +162,7 @@ theorem le_centralizer_of_le_H
     exact hDkodd
   have hDX₀ : D ≤ X₀ := Subgroup.map_subtype_le _
   have hoddD : ∀ x ∈ X₀, Odd (orderOf x) → x ∈ D := fun x hx hodd =>
-    ⟨⟨x, hx⟩, mem_of_index_two_of_odd hDkidx (by rw [Subgroup.orderOf_mk]; exact hodd), rfl⟩
+    ⟨⟨x, hx⟩, mem_of_odd_of_index_two hDkidx (by rw [Subgroup.orderOf_mk]; exact hodd), rfl⟩
   have hBK : B ≤ s.K := fun b hb => (s.fr.A_le T₂ (hBA hb)).1
   have hBD : B ≤ D := fun b hb => hoddD b ⟨hBX hb, Subgroup.mem_sup_left (hBK hb)⟩
     (odd_orderOf_of_mem_oddPart (hBA hb))
@@ -175,14 +173,14 @@ theorem le_centralizer_of_le_H
   obtain ⟨U₀, w, hU, -, -, hAU, hC⟩ := s.exists_torus hp hT₂ h2
   have hcycA := s.isCyclic_A hp hT₂ h2
   have hEA : s.fr.E ≤ Subgroup.normalizer (s.fr.A T₂ : Set G) := fun e he =>
-    JT.mem_normalizer_of_conj_mem fun x hx => s.fr.E_conj_mem_A he hx hT₂
+    CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => s.fr.E_conj_mem_A he hx hT₂
   have hAEodd : Odd (Nat.card (s.fr.A T₂ ⊔ s.fr.E : Subgroup G)) := by
-    have hc' := card_sup_mul_card_inf_of_le_normalizer hEA
+    have hc' := GroupTheory.card_sup_mul_card_inf_of_normalizes hEA
     exact Odd.of_dvd_nat ((s.fr.odd_card_A T₂).mul s.fr.odd_card_E) (Dvd.intro _ hc')
   have hTN : s.fr.T ≤ Subgroup.normalizer ((s.fr.A T₂ ⊔ s.fr.E : Subgroup G) : Set G) := by
     intro t ht
-    refine mem_normalizer_sup (JT.mem_normalizer_of_conj_mem fun x hx =>
-      s.fr.S_conj_mem_A (s.fr.T_le_S ht) hx hT₂) (JT.mem_normalizer_of_conj_mem fun e he => ?_)
+    refine mem_normalizer_sup_of_mem (CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx =>
+      s.fr.S_conj_mem_A (s.fr.T_le_S ht) hx hT₂) (CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun e he => ?_)
     rw [Subgroup.mem_centralizer_iff.mp (s.fr.E_le_CS he) t (s.fr.T_le_S ht),
       mul_inv_cancel_right]
     exact he
@@ -190,7 +188,7 @@ theorem le_centralizer_of_le_H
     intro d hd
     have hdKE : d ∈ s.K ⊔ s.fr.E := (hDX₀ hd).2
     have hdN : d ∈ Subgroup.normalizer (D₁ : Set G) :=
-      normalizer_inf_normalizer_le D s.K ⟨Subgroup.le_normalizer hd,
+      normalizer_inf_le_inf D s.K ⟨Subgroup.le_normalizer hd,
         s.H_le_normalizer (hKEH hdKE)⟩
     obtain ⟨k, hk, e, he, rfl⟩ := (mem_sup_iff_of_le_normalizer hEN).mp hdKE
     have heN : e ∈ Subgroup.normalizer (D₁ : Set G) :=

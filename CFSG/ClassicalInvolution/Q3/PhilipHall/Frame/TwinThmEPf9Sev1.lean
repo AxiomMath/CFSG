@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscSix63
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64A
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,15 +22,6 @@ namespace TwinThmE
 
 section Pre
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
-
-theorem mem_kPerp_of_twin_gen (hΩ : HypOmegaGen Ω) {K L : Subgroup G} (hK : K ∈ Ω) (hL : L ∈ Ω)
-    {z : G} (hzK : IsUniqueInvolution K z) (hzL : IsUniqueInvolution L z) : K ∈ KPerp Ω L := by
-  by_cases hKL : K = L
-  · exact Set.mem_insert_iff.mpr (Or.inl hKL)
-  · refine Set.mem_insert_iff.mpr (Or.inr ⟨hK, hKL, ?_⟩)
-    obtain ⟨R, hR, hRK, -⟩ := exists_mem_RSet_ge hK (isPGroup_two_bot (G := G)) bot_le
-    exact ⟨R, hR, hRK.1, fun x hx =>
-      Sec6Gen.le_normalizer_of_twin hΩ hK hL hKL hzK hzL (hRK.1 hx)⟩
 
 end Pre
 

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryDvdCodimTwoOuter
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,14 +18,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
   CFSG.RankThree.PartOne.KCUnitaryModel TableBUD TableBUE TableBUR TableBUDT
 
 section Comb
-
-theorem exists_perm_ne_zero {m : Type*} [Fintype m] [DecidableEq m] {R : Type*} [CommRing R]
-    {M : Matrix m m R} (h : M.det ≠ 0) : ∃ σ : Equiv.Perm m, ∀ i, M (σ i) i ≠ 0 := by
-  rw [Matrix.det_apply] at h
-  obtain ⟨σ, -, hσ⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
-  refine ⟨σ, fun i hi => hσ ?_⟩
-  have h0 : ∏ j, M (σ j) j = 0 := Finset.prod_eq_zero (Finset.mem_univ i) hi
-  rw [h0, smul_zero]
 
 theorem eq_of_pow_eq {K : Type*} [Field K] {ζ : K} (hζ3 : ζ ^ 3 = 1) (hζ1 : ζ ≠ 1) {a b : ℕ}
     (ha : a < 3) (hb : b < 3) (hab : ζ ^ a = ζ ^ b) : a = b := by
@@ -217,7 +214,7 @@ theorem exists_bar_conj_of_outer (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 ≤ d)
     obtain ⟨y', hy'⟩ := hord
     have hc : c = MulAut.conj (e.symm y') := by
       apply E.injective
-      rw [hE, congr_conj, MulEquiv.apply_symm_apply]
+      rw [hE, congr_mulAutConj, MulEquiv.apply_symm_apply]
       exact hy'.symm
     have hmem : c ∈ U ⊓ (MulAut.conj : LargeEvenProj (unitarySU 2 n K d) →* MulAut _).range :=
       ⟨hcU, ⟨e.symm y', hc.symm⟩⟩
@@ -328,7 +325,7 @@ theorem exists_bar_conj_of_outer (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 ≤ d)
   have hmap : (D : Matrix (Fin d) (Fin d) K).map φ = (D : Matrix (Fin d) (Fin d) K).map h.bar := by
     ext i j
     simp [hφbar]
-  rw [← hmap, h3, scalar_mul_eq_smul]
+  rw [← hmap, h3, scalar_mul_eq_smul_mat]
 
 end Outer
 
@@ -359,7 +356,7 @@ theorem exists_pair_of_inn (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 ≤ d)
     center_proj_eq_bot hK hd hdq
   have hker : φ.ker ≤ Subgroup.center ↥(unitarySU 2 n K d) := by
     intro x hx
-    have h1 : π (c x) = 1 := conj_injective_of_center hZ (by rw [map_one]; exact hx)
+    have h1 : π (c x) = 1 := CFSG.conj_injective_of_center_bot hZ (by rw [map_one]; exact hx)
     have h2 : c x ∈ suScalars n d K := by
       have h3 : c x ∈ π.ker := h1
       rwa [hπ, LargeEvenProjMk, QuotientGroup.ker_mk'] at h3
@@ -386,10 +383,10 @@ theorem exists_pair_of_inn (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 ≤ d)
     have hUa := (Subgroup.mem_normalizer_iff.mp ha) v
     constructor
     · rintro ⟨hvU, ⟨r, rfl⟩⟩
-      exact ⟨hUa.mp hvU, ⟨a r, (mul_conj_mul_inv_eq a r).symm⟩⟩
+      exact ⟨hUa.mp hvU, ⟨a r, (Fischer.mul_conj_mul_inv a r).symm⟩⟩
     · rintro ⟨hvU, ⟨r, hr⟩⟩
       refine ⟨hUa.mpr hvU, ⟨a⁻¹ r, ?_⟩⟩
-      have e := mul_conj_mul_inv_eq a⁻¹ r
+      have e := Fischer.mul_conj_mul_inv a⁻¹ r
       rw [hr, inv_inv] at e
       rw [← e]
       group
@@ -397,7 +394,7 @@ theorem exists_pair_of_inn (hK : Nat.card K = (2 ^ n) ^ 2) (hd : 3 ≤ d)
   refine ⟨s, t, hst, fun D hD τ hτn hτ => hpair _ (hSA D hD) τ ⟨hτn, fun x x' hxx' => ?_⟩⟩
   change TableB.projConj (unitarySU 2 n K d) ⟨D, hSN D hD⟩ * MulAut.conj (π (c x)) *
     (TableB.projConj (unitarySU 2 n K d) ⟨D, hSN D hD⟩)⁻¹ = MulAut.conj (π (c x'))
-  rw [mul_conj_mul_inv_eq, projConj_mk_coe]
+  rw [Fischer.mul_conj_mul_inv, projConj_mk_coe]
   congr 2
   apply Subtype.ext
   change D * ((c x : ↥(unitarySU 2 n K d)) : GL (Fin d) K) * D⁻¹ =
@@ -410,18 +407,6 @@ end Inner
 section Heis
 
 variable {K : Type} [Field K] [Finite K] {n : ℕ} (h : UnitaryFieldData 2 n K)
-
-omit [Finite K] in
-theorem commute_of_mem_closure {G : Type*} [Group G] {k : Set G}
-    (hk : ∀ a ∈ k, ∀ b ∈ k, a * b = b * a) {a b : G} (ha : a ∈ Subgroup.closure k)
-    (hb : b ∈ Subgroup.closure k) : a * b = b * a := by
-  have h1 : Subgroup.closure k ≤ Subgroup.centralizer k :=
-    (Subgroup.closure_le _).mpr fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      hk y hy x hx
-  have h2 : Subgroup.closure k ≤ Subgroup.centralizer (Subgroup.closure k : Set G) :=
-    (Subgroup.closure_le _).mpr fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      ((Subgroup.mem_centralizer_iff.mp (h1 hy)) x hx).symm
-  exact Subgroup.mem_centralizer_iff.mp (h2 hb) a ha
 
 omit [Finite K] in
 theorem norm_eq_one_of_diag {d : ℕ} (hpq : 3 ∣ 2 ^ n + 1) {τ : Fin d → Kˣ} {D : GL (Fin d) K}
@@ -470,7 +455,7 @@ theorem not_normalizes_twoSubgroup (hK : Nat.card K = (2 ^ n) ^ 2) (hpq : 3 ∣ 
   have hxyM : (x : Matrix (Fin 6) (Fin 6) K) * (y : Matrix (Fin 6) (Fin 6) K) =
       (ζ : K) • ((y : Matrix (Fin 6) (Fin 6) K) * (x : Matrix (Fin 6) (Fin 6) K)) := by
     have := congrArg (fun M : GL (Fin 6) K => (M : Matrix (Fin 6) (Fin 6) K)) hxy
-    simpa only [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul,
+    simpa only [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat,
       Matrix.smul_mul] using this
   by_cases hUI : U ⊓ (MulAut.conj : LargeEvenProj (unitarySU 2 n K 6) →* MulAut _).range = ⊥
   ·
@@ -514,10 +499,10 @@ theorem not_normalizes_twoSubgroup (hK : Nat.card K = (2 ^ n) ^ 2) (hpq : 3 ∣ 
         · exact Subtype.ext hz3
       | one => exact one_pow _
       | mul a b ha hb iha ihb =>
-        rw [Commute.mul_pow (commute_of_mem_closure hk ha hb) 3, iha, ihb, one_mul]
+        rw [Commute.mul_pow (closure_comm hk ha hb) 3, iha, ihb, one_mul]
       | inv a ha iha => rw [inv_pow, iha, inv_one]
     obtain ⟨P, hP⟩ := CFSG.RankThree.PartOne.KFU.exists_unitary_conj_diag h Nat.prime_three hpq
-      H₁ (fun a ha b hb => commute_of_mem_closure hk ha hb) hpow
+      H₁ (fun a ha b hb => closure_comm hk ha hb) hpow
     have hdiag : ∀ D ∈ ({x, z} : Set (GL (Fin 6) K)), ∃ τ : Fin 6 → Kˣ,
         (P : GL (Fin 6) K)⁻¹ * D * P = diagHom 6 τ := by
       rintro D hD
@@ -577,7 +562,7 @@ theorem not_normalizes_twoSubgroup (hK : Nat.card K = (2 ^ n) ^ 2) (hpq : 3 ∣ 
       have e2 := congrFun (congrFun (congrArg (fun M : GL (Fin 6) K =>
         (M : Matrix (Fin 6) (Fin 6) K)) hzy') i) j
       simp only [Units.val_mul, coe_diagHom, Matrix.diagonal_mul, Matrix.mul_diagonal,
-        Matrix.GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul, Matrix.smul_apply,
+        Matrix.GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat, Matrix.smul_apply,
         smul_eq_mul, ← hY] at e1 e2
       constructor
       · exact mul_right_cancel₀ hij (by rw [e1]; ring)

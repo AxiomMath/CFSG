@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.E7CentPieces
 public import CFSG.LocalAnalysis.StandardType.FS81.E7RecogO2
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2OverlapCent
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -41,62 +44,6 @@ private theorem subgroupOf_le_normalizer_subgroupOf {G S T : Subgroup (ModGL .E7
       ((Subgroup.mem_normalizer_iff.1 (h (Subgroup.mem_subgroupOf.1 hx)) y.val).2
         (Subgroup.mem_subgroupOf.1 hy))
 
-private theorem le_normalizer_inf {G : Type} [Group G] {A H K : Subgroup G}
-    (hH : A ≤ Subgroup.normalizer (H : Set G)) (hK : A ≤ Subgroup.normalizer (K : Set G)) :
-    A ≤ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact ⟨(Subgroup.mem_normalizer_iff.1 (hH ha) x).1 hx.1,
-      (Subgroup.mem_normalizer_iff.1 (hK ha) x).1 hx.2⟩
-  · intro hx
-    exact ⟨(Subgroup.mem_normalizer_iff.1 (hH ha) x).2 hx.1,
-      (Subgroup.mem_normalizer_iff.1 (hK ha) x).2 hx.2⟩
-
-private theorem exists_mul_of_le_normalizer {G : Type} [Group G] {A B : Subgroup G}
-    (h : B ≤ Subgroup.normalizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  have key : ∀ y ∈ Subgroup.closure ((A : Set G) ∪ B), ∃ a ∈ A, ∃ b ∈ B, a * b = y := by
-    intro y hy
-    refine Subgroup.closure_induction (p := fun y _ => ∃ a ∈ A, ∃ b ∈ B, a * b = y)
-      ?_ ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1)⟩ ?_ ?_ hy
-    · rintro y (hy | hy)
-      · exact ⟨y, hy, 1, B.one_mem, (mul_one y)⟩
-      · exact ⟨1, A.one_mem, y, hy, (one_mul y)⟩
-    · rintro y z - - ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-      have hb₁a₂ : b₁ * a₂ * b₁⁻¹ ∈ A :=
-        (Subgroup.mem_normalizer_iff.1 (h hb₁) a₂).1 ha₂
-      refine ⟨a₁ * (b₁ * a₂ * b₁⁻¹), A.mul_mem ha₁ hb₁a₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-      group
-    · rintro y - ⟨a, ha, b, hb, rfl⟩
-      have hba : b⁻¹ * a⁻¹ * b ∈ A := by
-        simpa using (Subgroup.mem_normalizer_iff.1 (h (B.inv_mem hb)) a⁻¹).1 (A.inv_mem ha)
-      exact ⟨b⁻¹ * a⁻¹ * b, hba, b⁻¹, B.inv_mem hb, by group⟩
-  rw [Subgroup.sup_eq_closure] at hx
-  exact key x hx
-
-private theorem eq_and_eq_of_mul_eq_mul_of_inf_eq_bot {G : Type} [Group G] {H K : Subgroup G}
-    (hbot : H ⊓ K = ⊥) {a₁ a₂ : G} (ha₁ : a₁ ∈ H) (ha₂ : a₂ ∈ H) {b₁ b₂ : G}
-    (hb₁ : b₁ ∈ K) (hb₂ : b₂ ∈ K) (heq : a₁ * b₁ = a₂ * b₂) : a₁ = a₂ ∧ b₁ = b₂ := by
-  have h1 : a₂⁻¹ * a₁ = b₂ * b₁⁻¹ := by
-    calc a₂⁻¹ * a₁ = a₂⁻¹ * (a₁ * b₁) * b₁⁻¹ := by group
-      _ = a₂⁻¹ * (a₂ * b₂) * b₁⁻¹ := by rw [heq]
-      _ = b₂ * b₁⁻¹ := by group
-  have hmem : a₂⁻¹ * a₁ ∈ H ⊓ K :=
-    ⟨H.mul_mem (H.inv_mem ha₂) ha₁, h1 ▸ K.mul_mem hb₂ (K.inv_mem hb₁)⟩
-  rw [hbot, Subgroup.mem_bot] at hmem
-  refine ⟨?_, ?_⟩
-  · calc a₁ = a₂ * (a₂⁻¹ * a₁) := by group
-      _ = a₂ := by rw [hmem]; group
-  · have h2 : b₂ * b₁⁻¹ = 1 := by rw [← h1]; exact hmem
-    have h3 : b₂ = b₁ := by
-      calc b₂ = (b₂ * b₁⁻¹) * b₁ := by group
-        _ = 1 * b₁ := by rw [h2]
-        _ = b₁ := by group
-    exact h3.symm
-
 private theorem e7A1_le_rootPerpLevi_d6 :
     e7A1 ≤ rootPerpLevi .E7 (ZMod 2) d6HighRoot := by
   have hα7 : e7Alpha7 ∈ rootPerp .E7 d6HighRoot :=
@@ -133,7 +80,7 @@ private theorem e7A1_le_normalizer_e7CentS (hSR : E7CentSRoots) :
       (rootSpan_rootPerp_le_normalizer_radicalRoots (K := ZMod 2)
         (Or.inr (Or.inl rfl)) isRoot_d6HighRoot))
   rw [hSR]
-  exact le_normalizer_inf hA1norm (e7A1_le_perpLevi.trans Subgroup.le_normalizer)
+  exact le_normalizer_inf' hA1norm (e7A1_le_perpLevi.trans Subgroup.le_normalizer)
 
 private theorem e7D4_le_perpLevi : e7D4 ≤ perpLevi .E7 (ZMod 2) := by
   have hD4sub : overlapRootsD4 .high .seven ⊆ perpRoots .E7 := by
@@ -169,7 +116,7 @@ private theorem e7D4_le_normalizer_e7CentS (hSR : E7CentSRoots) :
         (rootSpan_rootPerp_le_normalizer_radicalRoots (K := ZMod 2)
           (Or.inr (Or.inl rfl)) isRoot_d6HighRoot))
   rw [hSR]
-  refine le_normalizer_inf hD4norm fun x hx => ?_
+  refine le_normalizer_inf' hD4norm fun x hx => ?_
   exact Subgroup.le_normalizer (Subgroup.mem_subgroupOf.2
       (rootSpan_mono hD4sub (Subgroup.mem_subgroupOf.1 hx)))
 
@@ -414,9 +361,6 @@ private theorem exists_not_mem_e7CentModelN (hD : e7D4 ≤ perpLevi .E7 (ZMod 2)
   rw [hdouble] at h
   exact pinnedX_one_not_mem_zpowers_highRoot isRoot_e7WitDelta' e7WitDelta'_ne_highRoot h
 
-private theorem units_zmod_two_eq_one : ∀ u : (ZMod 2)ˣ, u = 1 := by
-  decide
-
 private theorem mem_rootSpan_overlapNodes_of_mem_rootPerpLevi {m : E7G}
     (hmM : m ∈ rootPerpLevi .E7 (ZMod 2) d6HighRoot)
     (hmJ : m ∈ Subgroup.centralizer (e7JTheta : Set E7G)) :
@@ -461,14 +405,14 @@ private theorem mul_decomp_centralizer {d q m : E7G} {Q M : Subgroup E7G}
       (Subgroup.mem_normalizer_iff.1 (hMn (hJM hj)) q).1 hq
     have hm' : j * m * j⁻¹ ∈ M :=
       M.mul_mem (M.mul_mem (hJM hj) hm) (M.inv_mem (hJM hj))
-    have := (eq_and_eq_of_mul_eq_mul_of_inf_eq_bot hbot hq' hq hm' hm (hprod j hj)).1
+    have := (s8FacX_prod_decomp_unique hbot hq' hq hm' hm (hprod j hj)).1
     calc j * q = (j * q * j⁻¹) * j := by group
       _ = q * j := by rw [this]
   · have hq' : j * q * j⁻¹ ∈ Q :=
       (Subgroup.mem_normalizer_iff.1 (hMn (hJM hj)) q).1 hq
     have hm' : j * m * j⁻¹ ∈ M :=
       M.mul_mem (M.mul_mem (hJM hj) hm) (M.inv_mem (hJM hj))
-    have := (eq_and_eq_of_mul_eq_mul_of_inf_eq_bot hbot hq' hq hm' hm (hprod j hj)).2
+    have := (s8FacX_prod_decomp_unique hbot hq' hq hm' hm (hprod j hj)).2
     calc j * m = (j * m * j⁻¹) * j := by group
       _ = m * j := by rw [this]
 
@@ -487,7 +431,7 @@ private theorem exists_e7CentS_mul_e7A1_mul_e7D4 (hSR : E7CentSRoots) (_hF : E7C
       rootPerpLevi .E7 (ZMod 2) d6HighRoot := by
     rw [hsup]
     exact hdC
-  obtain ⟨q, hqQ, m, hmM, hqm⟩ := exists_mul_of_le_normalizer hnorm hdSU
+  obtain ⟨q, hqQ, m, hmM, hqm⟩ := sixK_mem_sup_factor hnorm hdSU
   have hJM : e7JTheta ≤ rootPerpLevi .E7 (ZMod 2) d6HighRoot :=
     highRootSL2_subgroupOf_le_rootPerpLevi (Or.inr (Or.inl rfl))
       ((mem_perpRoots_iff_iform (Or.inr (Or.inl rfl))).2
@@ -513,7 +457,7 @@ private theorem exists_e7CentS_mul_e7A1_mul_e7D4 (hSR : E7CentSRoots) (_hF : E7C
     intro b hb a ha
     have hba : b * a * b⁻¹ = a := by rw [hJ.2.2.1 b hb a ha]; group
     rwa [hba]
-  obtain ⟨a, haA1, j, hjD4, haj⟩ := exists_mul_of_le_normalizer hD4normA1 hmSup
+  obtain ⟨a, haA1, j, hjD4, haj⟩ := sixK_mem_sup_factor hD4normA1 hmSup
   exact ⟨q, hqS, a, haA1, j, hjD4, by rw [haj, hqm]⟩
 
 end

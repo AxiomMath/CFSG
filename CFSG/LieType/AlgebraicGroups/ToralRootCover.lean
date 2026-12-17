@@ -126,3 +126,32 @@ theorem exceptional_toral_root_subgroup_regular_cover
     convert h using 1
 
 end CFSG.LieType.AlgebraicGroups
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open CFSG.LieType.AlgebraicGroups
+set_option linter.unusedSectionVars false
+set_option maxRecDepth 100000
+
+public theorem d4t2out_rootChar_smul {L : Type} [Field L] (a : Fin Tag.E6.rank → Lˣ)
+    (v : WeylGroup Tag.E6) (x : Fin Tag.E6.rank → ℤ) :
+    rootChar a (v • x) =
+      ∏ k, rootChar a (v • (Pi.single k 1 : Fin Tag.E6.rank → ℤ)) ^ x k := by
+  have hx : x = ∑ k, x k • (Pi.single k 1 : Fin Tag.E6.rank → ℤ) := by
+    ext j
+    simp [Finset.sum_apply, Pi.single_apply]
+  conv_lhs => rw [hx, Finset.smul_sum]
+  change rootCharHom a (Multiplicative.ofAdd
+    (∑ k, v • (x k • (Pi.single k 1 : Fin Tag.E6.rank → ℤ)))) = _
+  rw [ofAdd_sum, map_prod]
+  refine Finset.prod_congr rfl fun k _ => ?_
+  rw [smul_comm v (x k), ofAdd_zsmul, map_zpow]
+  rfl
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSNotAll24

@@ -9,30 +9,6 @@ namespace CFSG.RankThree.PartTwo.Sec11.Item1120V0Bar
 
 open CFSG.ABGLocalTools
 
-theorem exists_isSylowOf_ge {G : Type*} [Group G] {p : ℕ} {K P : Subgroup G}
-    (hPK : P ≤ K) (hP : IsPGroup p P) : ∃ T : Subgroup G, IsSylowOf p T K ∧ P ≤ T := by
-  obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow (hP.comap_subtype (K := K))
-  refine ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, fun x hx => ?_⟩
-  exact Subgroup.mem_map_of_mem K.subtype
-    (hQ (show (⟨x, hPK hx⟩ : K) ∈ P.comap K.subtype from hx))
-
-theorem exists_conj_mem_of_isPGroup {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {H R T : Subgroup G} (hR : IsSylowOf p R H) (hTH : T ≤ H) (hT : IsPGroup p T) :
-    ∃ h ∈ H, ∀ x ∈ T, h⁻¹ * x * h ∈ R := by
-  have : Finite (Sylow p G) :=
-    Finite.of_injective (fun P : Sylow p G => ((P : Subgroup G) : Set G))
-      fun P Q hPQ => Sylow.ext (SetLike.coe_injective hPQ)
-  obtain ⟨Q0, hQ0⟩ := hR
-  obtain ⟨S, hS⟩ := IsPGroup.exists_le_sylow (hT.comap_subtype (K := H))
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq H Q0 S
-  refine ⟨(g : G), g.2, fun x hx => ?_⟩
-  have hxS : (⟨x, hTH hx⟩ : H) ∈ (S : Subgroup H) :=
-    hS (show (⟨x, hTH hx⟩ : H) ∈ T.comap H.subtype from hx)
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hxS
-  rw [← hQ0]
-  exact Subgroup.mem_map.mpr
-    ⟨(MulAut.conj g)⁻¹ • (⟨x, hTH hx⟩ : H), hxS, by simp⟩
-
 theorem mem_sup_of_forall_comm {G : Type*} [Group G] {A S T : Subgroup G}
     (hcomm : ∀ u ∈ A, ∀ v ∈ A, u * v = v * u) (hS : S ≤ A) (hT : T ≤ A) {x : G}
     (hx : x ∈ S ⊔ T) : ∃ y ∈ S, ∃ z ∈ T, y * z = x := by
@@ -91,7 +67,7 @@ theorem isSylowOf_inf_centralizer_of_weakClosure
     Subgroup.mem_centralizer_singleton_iff.mpr (hAab y hy a haA)
   have hPK : R ⊓ Subgroup.centralizer ({a} : Set G) ≤ H ⊓ Subgroup.centralizer ({a} : Set G) :=
     inf_le_inf_right _ hR.le
-  obtain ⟨T, hT, hRCT⟩ := exists_isSylowOf_ge hPK hR.isPGroup.to_inf_left
+  obtain ⟨T, hT, hRCT⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hPK hR.isPGroup.to_inf_left
   have hTK : T ≤ H ⊓ Subgroup.centralizer ({a} : Set G) := hT.le
   have hTC : T ≤ Subgroup.centralizer ({a} : Set G) := hTK.trans inf_le_right
   have hAT : A ≤ T := fun y hy => hRCT ⟨hAR hy, hAC hy⟩

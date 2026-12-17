@@ -14,6 +14,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection2.EndFieldRep
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Burnside.NormalComplement
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Extraspecial
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.ConjugateRep
+import CFSG.Mathlib.LinearAlgebra.Matrix.Kronecker
 
 public section
 
@@ -25,16 +26,9 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K] [CharP K 2] {n : ℕ}
 
-omit [CharP K 2] in
-private lemma ggNSPosPF3C_mat2_sq_trace_sub_det (A : Matrix (Fin 2) (Fin 2) K) :
-    A * A = A.trace • A - A.det • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two] <;> ring
-
 private lemma ggNSPosPF3C_mat2_sq_trace_add_det (A : Matrix (Fin 2) (Fin 2) K) :
     A * A = A.trace • A + A.det • (1 : Matrix (Fin 2) (Fin 2) K) := by
-  have h := ggNSPosPF3C_mat2_sq_trace_sub_det A
+  have h := fin_two_mul_self A
   rwa [CharTwo.sub_eq_add] at h
 
 omit [CharP K 2] in
@@ -104,7 +98,7 @@ private lemma ggNSPosPF3C_mulVec_eq_zero_of_commute {p : ℕ} (hp : p.Prime)
     simpa only [hgL] using h
   set L : Submodule K (Fin n → K) := LinearMap.ker (Matrix.toLin' Z) with hL
   have hmemL : ∀ w, w ∈ L ↔ Z *ᵥ w = 0 := fun w => by
-    rw [hL, LinearMap.mem_ker, Matrix.toLin'_apply]
+    rw [hL, LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hle : ∀ i : Fin p, Module.End.eigenspace (Matrix.toLin' (X : Matrix (Fin n) (Fin n) K))
       ((z : K) ^ (i : ℤ)) ≤ L := by
     intro i
@@ -117,7 +111,7 @@ private lemma ggNSPosPF3C_mulVec_eq_zero_of_commute {p : ℕ} (hp : p.Prime)
       (CFSG.LinearAlgebra.pow_conj_eq_scalar hXY (p - i.val)) 1]
     rintro _ ⟨w, hw, rfl⟩
     rw [hmemL]
-    simp only [Matrix.toLin'_apply, Matrix.mulVec_mulVec]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
     have hcomm : Z * ((Y ^ (p - i.val) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
         ((Y ^ (p - i.val) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * Z := by
       rw [Units.val_pow_eq_pow_val]
@@ -179,12 +173,12 @@ theorem ggNSPosPF3C_quadratic_of_commutant {ω : K} (hω : IsPrimitiveRoot ω 3)
     intro v hv
     rw [hV1] at hv ⊢
     rw [Module.End.mem_eigenspace_iff] at hv ⊢
-    simp only [Matrix.toLin'_apply, one_smul] at hv ⊢
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, one_smul] at hv ⊢
     rw [Matrix.mulVec_mulVec, ← hNXm, ← Matrix.mulVec_mulVec, hv]
   set M : V1 →ₗ[K] V1 := (Matrix.toLin' Nm).restrict hinv with hM
   have hM_apply : ∀ v : V1, (M v : Fin n → K) = Nm *ᵥ (v : Fin n → K) := by
     intro v
-    rw [hM, LinearMap.coe_restrict_apply, Matrix.toLin'_apply]
+    rw [hM, LinearMap.coe_restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hM_apply_pow : ∀ (k : ℕ) (v : V1),
       ((M ^ k) v : Fin n → K) = (Nm ^ k) *ᵥ (v : Fin n → K) := by
     intro k
@@ -228,7 +222,7 @@ theorem ggNSPosPF3C_quadratic_of_commutant {ω : K} (hω : IsPrimitiveRoot ω 3)
       apply Matrix.toLin'.injective
       apply LinearMap.ext
       intro v
-      simpa only [Matrix.toLin'_apply, Matrix.zero_mulVec] using hZall v
+      simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.zero_mulVec] using hZall v
     refine ⟨a, ?_⟩
     rw [sub_eq_zero] at hZ
     simpa only [hNm] using hZ
@@ -281,7 +275,7 @@ theorem ggNSPosPF3C_quadratic_of_commutant {ω : K} (hω : IsPrimitiveRoot ω 3)
     apply Matrix.toLin'.injective
     apply LinearMap.ext
     intro v
-    simpa only [Matrix.toLin'_apply, Matrix.zero_mulVec] using hZall v
+    simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.zero_mulVec] using hZall v
   have hfinal : Nm * Nm = A.trace • Nm + A.trace ^ 2 • (1 : Matrix (Fin n) (Fin n) K) := by
     have h1 : (Nm * Nm + A.trace • Nm) + A.trace ^ 2 • (1 : Matrix (Fin n) (Fin n) K) = 0 := by
       rw [← hZdef]

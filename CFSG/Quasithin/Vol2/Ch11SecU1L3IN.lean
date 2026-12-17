@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.E22PL2PglC
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem eq_mul_of_mem_sup_zpowers (hww : w * w = 1) (hwinv : ∀ x ∈ U, w * x 
     rw [← Subgroup.coe_mul_of_right_le_normalizer_left U _ hnorm]
     exact hy
   obtain ⟨u, hu, v, hv, rfl⟩ := Set.mem_mul.mp hymul
-  rcases E22L2.e22pl2pgl_mem_zpowers_involution hww hv with h | h
+  rcases mem_zpowers_involution hww hv with h | h
   · exact absurd (by rw [h, mul_one]; exact hu) hyU
   · exact ⟨u, hu, by rw [h]⟩
 
@@ -103,7 +104,7 @@ theorem exists_odd_torus_of_outer_involution (hK : IsOddPrimePower (Nat.card K))
       Q ≤ Subgroup.normalizer (P : Set (PGL2 K)) ∧
       ¬ P ≤ Subgroup.centralizer ({x} : Set (PGL2 K)) := by
   classical
-  have := E22L2.e22pl2pgl_finite K
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite K
   have hqodd := odd_card_of_isOddPrimePower hK
   have h5 : 5 ≤ Nat.card K := by
     obtain ⟨k, hk⟩ := hqodd

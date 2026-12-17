@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZU49.Frame
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -51,9 +52,6 @@ theorem conjTr_shiftZ_mulVec (z : K) (v : Fin 5 → K) :
   ext i
   rw [Matrix.mulVec_diagonal]
   fin_cases i <;> simp
-
-theorem eq_of_mulVec_eq {M N : Matrix (Fin 5) (Fin 5) K} (h : ∀ v, M *ᵥ v = N *ᵥ v) : M = N :=
-  Matrix.ext_of_mulVec_single fun _ => h _
 
 theorem conjTr_shiftZ_mul (z : K) (hz : σ z * z = 1) :
     conjTr σ (shiftZ z) * shiftZ z = 1 := by

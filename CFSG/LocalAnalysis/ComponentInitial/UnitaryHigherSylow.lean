@@ -232,3 +232,19 @@ theorem unitary_Sylow_normalizers (h : UnitaryFieldData p f K) (hr : 1 ≤ r) (h
     rw [← hx i hi, ← hstd', smul_inv_smul]
 
 end CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+
+end
+
+namespace CFSG.Quasithin.H13.F431.Un
+open scoped Pointwise
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+variable {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K}
+
+public theorem normalizer_U_eq_borel_Y :
+    Subgroup.normalizer (hypProjUnitriangular h 2 1 : Set (hypPSU h 2 1)) = hypProjBorel h 2 1 :=
+  CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.normalizer_hypProjUnitriangular h
+    (by norm_num) (by norm_num)
+
+end CFSG.Quasithin.H13.F431.Un

@@ -61,22 +61,6 @@ theorem kc_innerEx_classical_five : ∀ (d : TauCeti.ValidLieTypeIndex) (p : ℕ
 
 end Reduction
 
-private theorem kcScope_isElemAbelian_comap_inj {G H : Type*} [Group G] [Group H] {p : ℕ}
-    (f : G →* H) (hf : Function.Injective f) {E : Subgroup H} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.comap f) := by
-  obtain ⟨⟨hc⟩, hx⟩ := hE
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx' => ?_⟩
-  · apply Subtype.ext
-    apply hf
-    have := hc.comm ⟨f (a : G), a.2⟩ ⟨f (b : G), b.2⟩
-    have h := congrArg Subtype.val this
-    change f ((a : G) * b) = f ((b : G) * a)
-    rw [map_mul, map_mul]
-    exact h
-  · apply hf
-    rw [map_pow, map_one]
-    exact hx _ hx'
-
 theorem kc_glbCore_eq_top_of_innerGen {K : Type} [Group K] [Finite K] (hs : IsSimpleGroup K)
     (hnab : ∃ a b : K, a * b ≠ b * a) {d : TauCeti.ValidLieTypeIndex} (e : K ≃* Cat d) {p : ℕ}
     (hp : p.Prime) (T : Sylow p K)
@@ -97,7 +81,7 @@ theorem kc_glbCore_eq_top_of_innerGen {K : Type} [Group K] [Finite K] (hs : IsSi
     rw [CFSG.LieType.SeitzGeneration.mulAut_congr_conj e, MulEquiv.apply_symm_apply]
   set E₁ : Subgroup K := E'.comap ψ with hE₁
   have hmap : E₁.map ψ = E' := Subgroup.map_comap_eq_self hrange
-  have hE₁el : IsElemAbelian p E₁ := kcScope_isElemAbelian_comap_inj ψ hψ hE'el
+  have hE₁el : IsElemAbelian p E₁ := StandardType.ExcFrames.isElemAbelian_comap_frame ψ hψ hE'el
   have hclos : Subgroup.closure {c : Cat d | ∃ ε ∈ E₁.map ψ, ε ≠ 1 ∧ ε c = c} = ⊤ := by
     rw [hmap]
     exact hE'gen

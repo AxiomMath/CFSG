@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Signalizer
 public import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicThree
 public import CFSG.LocalAnalysis.ComponentClassification.GoldschmidtTDGriess
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactWiring3Griess
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -25,7 +26,7 @@ theorem gl83GenericU3PlaneE3_of_open_noBM
     CFSG.RankThree.PartOne.sectionsForceEvenRankFour_Fi22
     CFSG.RankThree.PartOne.hasSection_fi23_fi22 CFSG.RankThree.PartOne.hasSection_fi24prime_fi23
   have hsec : SporSectionFacts3 :=
-    ⟨CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group,
+    ⟨RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group,
       CFSG.RankThree.PartOne.sectionsForceEvenRankFour_Fi22, h2324.1, h2324.2,
       CFSG.RankThree.PartOne.sectionsForceEvenRankFour_B,
       CFSG.RankThree.PartOne.simplePresentationM_sections_of_B_section

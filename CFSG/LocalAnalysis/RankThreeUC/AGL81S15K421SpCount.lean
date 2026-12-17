@@ -8,6 +8,8 @@ public import Mathlib.RingTheory.LocalRing.Basic
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -15,22 +17,14 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15
 
 namespace K421SpCountProof
 
-theorem spc_two_eq_zero {F : Type} [Field F] [CharP F 2] : (2 : F) = 0 := by
-  exact_mod_cast CharP.cast_eq_zero F 2
-
-theorem spc_sq_inj {F : Type} [Field F] [CharP F 2] {a b : F} (h : a ^ 2 = b ^ 2) : a = b := by
-  have h2 : (2 : F) = 0 := spc_two_eq_zero
-  have h0 : (a - b) ^ 2 = 0 := by linear_combination h + (b ^ 2 - a * b) * h2
-  exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h0)
-
 theorem spc_sq_exists {F : Type} [Field F] [Fintype F] [CharP F 2] (c : F) :
     ∃ b : F, b ^ 2 = c := by
-  have hinj : Function.Injective (fun x : F => x ^ 2) := fun a b h => spc_sq_inj h
+  have hinj : Function.Injective (fun x : F => x ^ 2) := fun a b h => eq_of_sq_eq_sq h
   exact Finite.surjective_of_injective hinj c
 
 theorem spc_root_dvd_three {F : Type} [Field F] [Fintype F] [CharP F 2] {γ : F}
     (hγ : γ ^ 2 + γ + 1 = 0) : 3 ∣ Nat.card F - 1 := by
-  have h2 : (2 : F) = 0 := spc_two_eq_zero
+  have h2 : (2 : F) = 0 := RankThree.GF2n.Smith81.seg_two
   have hγ0 : γ ≠ 0 := by
     intro h0
     rw [h0] at hγ
@@ -83,7 +77,7 @@ theorem spc_exists_root {F : Type} [Field F] [Fintype F] [CharP F 2] (h : 3 ∣ 
 
 theorem spc_root_partner {F : Type} [Field F] [CharP F 2] {γ δ : F}
     (hγ : γ ^ 2 + γ + 1 = 0) (hδ : δ ^ 2 + δ + 1 = 0) : δ = γ ∨ δ = γ + 1 := by
-  have h2 : (2 : F) = 0 := spc_two_eq_zero
+  have h2 : (2 : F) = 0 := RankThree.GF2n.Smith81.seg_two
   have h : (δ - γ) * (δ + γ + 1) = 0 := by linear_combination hδ - hγ
   rcases mul_eq_zero.1 h with h1 | h1
   · exact Or.inl (sub_eq_zero.1 h1)
@@ -91,7 +85,7 @@ theorem spc_root_partner {F : Type} [Field F] [CharP F 2] {γ δ : F}
 
 theorem spc_root_succ {F : Type} [Field F] [CharP F 2] {γ : F} (hγ : γ ^ 2 + γ + 1 = 0) :
     (γ + 1) ^ 2 + (γ + 1) + 1 = 0 := by
-  have h2 : (2 : F) = 0 := spc_two_eq_zero
+  have h2 : (2 : F) = 0 := RankThree.GF2n.Smith81.seg_two
   linear_combination hγ + (γ + 1) * h2
 
 theorem spc_card_roots_two {F : Type} [Field F] [CharP F 2] {γ : F} (hγ : γ ^ 2 + γ + 1 = 0) :
@@ -162,7 +156,7 @@ theorem card_norm_one {F : Type} [Field F] [Fintype F] [CharP F 2] :
       · have ha2 : a ^ 2 = 1 ^ 2 := by
           rw [hb0] at hp
           linear_combination hp
-        have ha : a = 1 := spc_sq_inj ha2
+        have ha : a = 1 := eq_of_sq_eq_sq ha2
         refine ⟨none, Subtype.ext (Prod.ext ?_ ?_)⟩
         · exact ha.symm
         · exact hb0.symm
@@ -178,7 +172,7 @@ theorem card_norm_one {F : Type} [Field F] [Fintype F] [CharP F 2] :
           exact zero_ne_one hb2
         have hbinv : b ^ 2 = (γ ^ 2 + γ + 1)⁻¹ := eq_inv_of_mul_eq_one_left hb2
         have hsb : s (γ ^ 2 + γ + 1)⁻¹ = b :=
-          spc_sq_inj ((hs (γ ^ 2 + γ + 1)⁻¹).trans hbinv.symm)
+          eq_of_sq_eq_sq ((hs (γ ^ 2 + γ + 1)⁻¹).trans hbinv.symm)
         refine ⟨some ⟨γ, hc⟩, Subtype.ext (Prod.ext ?_ ?_)⟩
         · show γ * s (γ ^ 2 + γ + 1)⁻¹ = a
           rw [hsb]

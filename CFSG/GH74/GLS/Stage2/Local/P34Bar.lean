@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.P34Embed
 public import CFSG.GH74.GLS.Stage2.Local.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,26 +18,11 @@ variable (H : Subgroup G)
 
 abbrev mkH : ↥H →* HBar H := QuotientGroup.mk' (pPrimeCore 2 ↥H)
 
-omit [Finite G] in
-theorem odd_orderOf_of_mem_pPrimeCore {X : Type} [Group X] [Finite X] {o : X}
-    (ho : o ∈ pPrimeCore 2 X) : Odd (orderOf o) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : orderOf o ∣ Nat.card ↥(pPrimeCore 2 X) := by
-    have := Subgroup.orderOf_dvd_natCard (pPrimeCore 2 X) ho
-    simpa using this
-  exact Odd.of_dvd_nat (Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := X))) h1
-
-theorem odd_card_pPrimeCore : Odd (Nat.card ↥(pPrimeCore 2 ↥H)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.odd_iff.2 (by
-    have := (Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := ↥H)))
-    exact Nat.odd_iff.1 this)
-
 theorem odd_orderOf_of_mem_core {o : ↥H} (ho : o ∈ pPrimeCore 2 ↥H) : Odd (orderOf o) := by
   have h1 : orderOf o ∣ Nat.card ↥(pPrimeCore 2 ↥H) := by
     have := Subgroup.orderOf_dvd_natCard (pPrimeCore 2 ↥H) ho
     simpa using this
-  exact Odd.of_dvd_nat (odd_card_pPrimeCore H) h1
+  exact Odd.of_dvd_nat (Uniqueness.SU.SU7.Bar.odd_pPrimeCore H) h1
 
 omit [Finite G] in
 theorem mkH_eq_one_iff {h : ↥H} : mkH H h = 1 ↔ h ∈ pPrimeCore 2 ↥H :=
@@ -142,7 +128,7 @@ theorem isConj_of_mk_isConj {t z : ↥H} (ht : orderOf t = 2) (hz : orderOf z = 
   obtain ⟨c, hc⟩ := isConj_iff.1 h
   obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 ↥H) c
   have hu : orderOf (g * t * g⁻¹) = 2 :=
-    (orderOf_eq_of_isConj' (isConj_iff.2 ⟨g, rfl⟩)).symm.trans ht
+    (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class (isConj_iff.2 ⟨g, rfl⟩)).symm.trans ht
   obtain ⟨p, hp, hpu⟩ := exists_mem_core_conj H hz hu (by rw [map_mul, map_mul, map_inv]; exact hc)
   refine isConj_iff.2 ⟨p * g, ?_⟩
   calc p * g * t * (p * g)⁻¹ = p * (g * t * g⁻¹) * p⁻¹ := by group
@@ -166,7 +152,7 @@ theorem centralizer_mk_eq (hz : orderOf z = 2) (hzH : z ∈ H) :
   · intro hy
     obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 ↥H) y
     have hu : orderOf (h * ⟨z, hzH⟩ * h⁻¹) = 2 :=
-      (orderOf_eq_of_isConj' (isConj_iff.2 ⟨h, rfl⟩)).symm.trans hzH'
+      (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class (isConj_iff.2 ⟨h, rfl⟩)).symm.trans hzH'
     have hmk : mkH H (h * ⟨z, hzH⟩ * h⁻¹) = mkH H ⟨z, hzH⟩ := by
       rw [map_mul, map_mul, map_inv, hy]
       group
@@ -222,7 +208,7 @@ theorem ker_cenMk_le : (cenMk H hCH).ker ≤ pPrimeCore 2 ↥(Cen z) := by
     intro a b hab
     have := congrArg (fun w : ↥(pPrimeCore 2 ↥H) => (w : ↥H)) hab
     exact Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val this))
-  exact Odd.of_dvd_nat (odd_card_pPrimeCore H) (Subgroup.card_dvd_of_injective _ hinj)
+  exact Odd.of_dvd_nat (Uniqueness.SU.SU7.Bar.odd_pPrimeCore H) (Subgroup.card_dvd_of_injective _ hinj)
 
 omit [Finite G] in
 theorem cenMk_mem (c : ↥(Cen z)) : cenMk H hCH c ∈ barIn H (Cen z) := by
@@ -259,7 +245,7 @@ theorem odd_orderOf_of_cenToBar_eq_one (y : ↥(barIn H (Cen z))) (hy : cenToBar
     rw [← cenToBar_cenMk H hCH c]
     exact hy
   have hcO : c ∈ pPrimeCore 2 ↥(Cen z) := (QuotientGroup.eq_one_iff c).1 h1
-  have hodd := odd_orderOf_of_mem_pPrimeCore hcO
+  have hodd := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' hcO
   have hdvd : orderOf (⟨cenMk H hCH c, hyC⟩ : ↥(barIn H (Cen z))) ∣ orderOf c := by
     have : orderOf (cenMk H hCH c) ∣ orderOf c := orderOf_map_dvd _ _
     rwa [← Subgroup.orderOf_coe] 
@@ -289,5 +275,30 @@ theorem barIn_sylow (hS : CFSG.ABGLocalTools.IsSylowOf 2 S ⊤) (hSH : S ≤ H) 
   exact ⟨hP.toSylow (fun hd => hidx (hd.trans (hdvd1.trans hdvd2))), IsPGroup.toSylow_coe _ _⟩
 
 end Syl
+
+end CFSG.GH74.GLS.Stage2.Local.P34
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Local.P34
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem barIn_zpowers (H : Subgroup G) {z : G} (hzH : z ∈ H) :
+    barIn H (zpowers z) = zpowers (mkH H ⟨z, hzH⟩) := by
+  have h1 : (zpowers z).subgroupOf H = zpowers (⟨z, hzH⟩ : ↥H) := by
+    ext y
+    rw [Subgroup.mem_subgroupOf, Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
+    constructor
+    · rintro ⟨n, hn⟩
+      exact ⟨n, Subtype.ext (by simpa using hn)⟩
+    · rintro ⟨n, hn⟩
+      exact ⟨n, by simpa using congrArg Subtype.val hn⟩
+  unfold barIn
+  rw [h1, MonoidHom.map_zpowers]
 
 end CFSG.GH74.GLS.Stage2.Local.P34

@@ -28,7 +28,7 @@ theorem isPGroup_theta_of_j2
   have hD := h.toSec13Data
   have hLc : L ≤ Subgroup.centralizer {c} := hD.le_centralizer
   have hLtop : L ≠ ⊤ := fun htop =>
-    Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hLc))
+    Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hLc))
   obtain ⟨e₂⟩ := Sec12.gap128OTwoHJ ↥L (h.toTheoremFourHyp.sectionFourHyp hLtop)
     (Sec6.isPerfect_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt) hJ
   obtain ⟨eθ⟩ := hJ
@@ -75,12 +75,12 @@ theorem theta_le_of_mem_scriptQPiStar
     (isPGroup_theta_of_j2 h hJ).map L.subtype
   have hθH : θ ≤ H :=
     (Sec6.theta_le L).trans
-      (hD.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c))
+      (hD.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c))
   have hUθ2 : IsPGroup 2 (U ⊔ θ : Subgroup G) := hU2.to_sup_of_normal_right' hθ2 hUθ
   have hinv : U ⊔ θ ∈ invariantPiSubgroups H A (piCompl 3) :=
     ⟨sup_le hUmem.1.2 hθH,
       isPiSubgroup_piCompl_three_of_piOf_two ((isPiSubgroup_piOf_iff Nat.prime_two _).mpr hUθ2),
-      le_normalizer_sup hAU hAθ⟩
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAU hAθ⟩
   have hmem : U ⊔ θ ∈ scriptQPi A (lB A) H (piOf 2) :=
     ⟨⟨(mem_scriptQ_of_hj_point h hJ hinv).1, hinv.1⟩,
       (isPiSubgroup_piOf_iff Nat.prime_two _).mpr hUθ2⟩

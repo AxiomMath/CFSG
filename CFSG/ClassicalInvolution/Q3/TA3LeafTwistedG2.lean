@@ -6,6 +6,9 @@ public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeWardKleidman
 public import CFSG.LocalAnalysis.QuasithinUnique.ComponentSplitting
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -19,7 +22,7 @@ open scoped MatrixGroups
 theorem outTwoCyclic_of_odd {F : Type*} [Group F] [Finite F] (h : Odd (Nat.card (Outer F))) :
     Nobq.OutTwoCyclic F := by
   intro P hP
-  have : Finite (MulAut F) := Nobq.finite_mulAut_of_finite F
+  have : Finite (MulAut F) := finite_mulAut_of_finite F
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := hP.exists_card_eq
   have hdvd : Nat.card P ∣ Nat.card (Outer F) := Subgroup.card_subgroup_dvd_card P
@@ -71,7 +74,7 @@ theorem noUniqueInvNormal_twistedG2 {X : Type} [Group X] {f : ℕ}
       intro c hc
       rw [← hsup] at hc
       obtain ⟨x, hx, l, hl, rfl⟩ :=
-        (CFSG.QuasithinUnique.ComponentSplitting.mem_sup_iff_of_commute hcomm).mp hc
+        (mem_sup_iff_of_comm hcomm).mp hc
       exact ⟨x, hx, l, hl, rfl⟩
     have hCL : ∀ c ∈ C, ∀ l ∈ L, c * l * c⁻¹ ∈ L := by
       intro c hc l hl
@@ -154,10 +157,10 @@ theorem smallSimpleLeaf_of_noDatum {P : ∀ (F : Type) [Group F], Prop}
     (h : ∀ (F : Type) [Group F], P F → Nobq.NoDatum F) : SmallSimpleLeaf P := by
   intro Y _ _ _ _ hnab _ hPF R S t hd _ _
   exfalso
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   obtain ⟨r, hr, ⟨eS⟩⟩ := hd.quat
   exact h _ hPF Y (genFittingFStar Y) ⟨MulEquiv.refl _⟩
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab) R S r hr ⟨eS⟩ t hd.mem hd.order hd.cent
+    (centralizer_genFittingFStar_eq_bot hnab) R S r hr ⟨eS⟩ t hd.mem hd.order hd.cent
     hd.normal
 
 theorem noDatum_smallTwistedG2 : ∀ (F : Type) [Group F], SmallTwistedG2 F → Nobq.NoDatum F := by

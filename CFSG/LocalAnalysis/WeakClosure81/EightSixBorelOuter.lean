@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.EightSixBorelOmega
 public import CFSG.LocalAnalysis.WeakClosure81.EightSixBorelTI
 public import CFSG.LocalAnalysis.WeakClosure81.EightSixBorelBasic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -29,22 +31,10 @@ private theorem borel86_outer_sq_eq_comm {M : Type*} [Group M] {x x' : M} (hx : 
   calc (x⁻¹ * x') * (x⁻¹ * x') = (x⁻¹ * x') * (x * (x⁻¹ * x')⁻¹ * x⁻¹) := by rw [key]
     _ = (x⁻¹ * x') * x * (x⁻¹ * x')⁻¹ * x⁻¹ := by group
 
-private theorem borel86_outer_exists_two_ne_one {M : Type*} [Group M] [Finite M]
-    (h : 2 < Nat.card M) :
-    ∃ x y : M, x ≠ 1 ∧ y ≠ 1 ∧ x ≠ y := by
-  have : Fintype M := Fintype.ofFinite M
-  rw [Nat.card_eq_fintype_card] at h
-  obtain ⟨x, y, z, hxy, hxz, hyz⟩ := Fintype.two_lt_card_iff.mp h
-  by_cases hx : x = 1
-  · exact ⟨y, z, fun hy => hxy (hx.trans hy.symm), fun hz => hxz (hx.trans hz.symm), hyz⟩
-  · by_cases hy : y = 1
-    · exact ⟨x, z, hx, fun hz => hyz (hy.trans hz.symm), hxz⟩
-    · exact ⟨x, y, hx, hy, hxy⟩
-
 omit [Finite G] in
 private theorem borel86_outer_sq_eq_one {W : Subgroup G} (hW : IsElemAbelian 2 W) {g : G} {x : G}
     (hx : x ∈ conjSubgroup W g) : x * x = 1 := by
-  have h : x ^ 2 = 1 := (isElemAbelian_conjSubgroup' hW g).2 x hx
+  have h : x ^ 2 = 1 := (Quasithin.conjSubgroup_isElemAbelian hW g).2 x hx
   simpa [pow_two] using h
 
 theorem rho_apply_eq_iff (hD : Borel86Data V H T S ψ ρ t₀) {a : G} (ha : a ∈ H)
@@ -197,11 +187,11 @@ theorem rho_mem_range_conj (hD : Borel86Data V H T S ψ ρ t₀) {g : G}
       change 2 < Nat.card (Subgroup.map (MulAut.conj g⁻¹).toMonoidHom V)
       rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective]
       exact hD.hyp.two_lt_card
-    obtain ⟨w₁, w₂, hw₁1, hw₂1, hw₁₂⟩ := borel86_outer_exists_two_ne_one hcard
+    obtain ⟨w₁, w₂, hw₁1, hw₂1, hw₁₂⟩ := claim_1_exists_two_distinct_nontrivial_of_card_gt_two hcard
     let i : ↥(conjSubgroup V g) → ↥H := fun w => ⟨(w : G), hUH w.2⟩
     have hi : ∀ w : ↥(conjSubgroup V g), (i w : G) = (w : G) := fun _ => rfl
     have : IsMulCommutative ↥(conjSubgroup V g) :=
-      (isElemAbelian_conjSubgroup' hD.hyp.elemAbelian g).1
+      (Quasithin.conjSubgroup_isElemAbelian hD.hyp.elemAbelian g).1
     have hfix : ∀ w : ↥(conjSubgroup V g), ρ (i w) t₀ = t₀ := fun w =>
       hD.rho_apply_eq_of_mem_normalizer (i w) (hD.hyp.T_le_normalizer (hUT w.2))
     have hsq : ∀ w : ↥(conjSubgroup V g), ρ (i w) * ρ (i w) = 1 := by

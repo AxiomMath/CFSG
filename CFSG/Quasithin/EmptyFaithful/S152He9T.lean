@@ -13,30 +13,9 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem inf_center_ne_bot' {T U : Subgroup G} (hT : IsPGroup 2 T) (hUT : U ≤ T)
-    (hUn : T ≤ Subgroup.normalizer (U : Set G)) (hU : U ≠ ⊥) :
-    U ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) ≠ ⊥ := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (U.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hU
-    rw [← Subgroup.map_subgroupOf_eq_of_le hUT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyU : (y : G) ∈ U := hy.1
-  have hyC : (y : G) ∈ Subgroup.centralizer (T : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ U ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) := ⟨hyU, y.2, hyC⟩
-  rw [h, Subgroup.mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
-
 theorem yOf152_eq_oTwoUpper (T Mc M : Subgroup G) : yOf152 T Mc M = oTwoUpper (yOf152 T Mc M) := by
   unfold yOf152
-  exact (oTwoUpper_idem_P _).symm
+  exact (S15221.oTwoUpper_idem_eq _).symm
 
 namespace YCtx
 
@@ -60,7 +39,7 @@ theorem pCoreY_ne_bot : pCoreOf 2 (yOf152 T Mc M) ≠ ⊥ := by
     push Not at hcon
     exact hyV (Subgroup.mem_centralizer_iff.2 fun v hv => (hcon v hv).symm)
   obtain ⟨v, hv, hvy⟩ := hv
-  have hV2 : IsPGroup 2 (V154 T Mc M) := B2F.isPGroup_of_isElemAbelian c.data.hV
+  have hV2 : IsPGroup 2 (V154 T Mc M) := G92.isPGroup_two_of_elem c.data.hV
   have hc : v * y * v⁻¹ * y⁻¹ ∈ V154 T Mc M ⊓ yOf152 T Mc M := by
     refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
     · have h1 : y * v⁻¹ * y⁻¹ ∈ V154 T Mc M :=

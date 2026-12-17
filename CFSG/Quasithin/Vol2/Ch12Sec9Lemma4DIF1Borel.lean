@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIBN
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -196,9 +198,6 @@ private theorem ub_exists_param (U : Matrix (Fin (3 + 1)) (Fin (3 + 1)) (ZMod 2)
   fin_cases i <;> fin_cases j <;>
     simp [h00, h11, h22, h33, h10, h20, h30, h21, h31, h32]
 
-private theorem ub_unit_eq_one : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by
-  decide
-
 theorem sl4B_eq_upperSub : sl4B = upperSub := by
   refine le_antisymm ?_ ?_
   · rw [sl4B_def]
@@ -219,7 +218,7 @@ theorem sl4B_eq_upperSub : sl4B = upperSub := by
       rw [hdet] at h
       exact h
     have hdiag : ∀ i : Fin (3 + 1), (g : Matrix (Fin (3 + 1)) (Fin (3 + 1)) (ZMod 2)) i i = 1 :=
-      fun i => ub_unit_eq_one _ (isUnit_of_dvd_one (hdvd i)).ne_zero
+      fun i => zmod2_eq_one _ (isUnit_of_dvd_one (hdvd i)).ne_zero
     obtain ⟨a, b, c, d, e, f, hU⟩ := ub_exists_param
       (g : Matrix (Fin (3 + 1)) (Fin (3 + 1)) (ZMod 2))
       (hdiag 0) (hdiag 1) (hdiag 2) (hdiag 3) (hg 1 0 (by decide)) (hg 2 0 (by decide))

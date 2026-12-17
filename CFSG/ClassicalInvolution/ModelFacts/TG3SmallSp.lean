@@ -35,8 +35,8 @@ theorem sp_twin_gen (hn : 2 ≤ n) {R₁ R₂ : Subgroup (StatedSp n 𝔽₃)} (
       ∀ r₁ ∈ R₁, ∀ r₂ ∈ R₂, r₁ * r₁ = sl2Inv e₁ → r₂ * r₂ = sl2Inv e₂ →
         Subgroup.centralizer ({sl2Inv e₁} : Set (StatedSp n 𝔽₃)) ⊔
           Subgroup.centralizer ({r₁ * r₂} : Set (StatedSp n 𝔽₃)) = ⊤ := by
-  have hodd := odd_natCard_galoisField_three
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have hsq₁ := sl2Inv_mul_self hodd e₁
   have hsq₂ := sl2Inv_mul_self hodd e₂
   have hζ2 : (sl2Inv e₂ * (sl2Inv e₁)⁻¹) * (sl2Inv e₂ * (sl2Inv e₁)⁻¹) = 1 :=
@@ -135,10 +135,10 @@ theorem isLongRootSp2_sl2Inv {n : ℕ} (hadm : StatedLieAdmissible .PSp n 3 1)
     {R : Subgroup (StatedSp n 𝔽₃)}
     (hR : R ∈ fundamentalSubgroups .PSp (modelUniv .PSp n 3 1 Fact.out).D)
     (e : R ≃* SL(2, 𝔽₃)) : IsLongRootSp2 R (sl2Inv e) := by
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   obtain ⟨i, hi⟩ := (fund_iff_isLongRootSp2 hadm h2 R).mp hR
   have hie : i = sl2Inv e :=
-    eq_sl2Inv_of_orderOf_eq_two odd_natCard_galoisField_three e
+    eq_sl2Inv_of_orderOf_eq_two Quasithin.Ch3E213M.OLB.odd_card_gf3 e
       ((hi.isClassicalSL2 h2).mem) ((hi.isClassicalSL2 h2).orderOf_eq_two)
   rw [← hie]
   exact hi

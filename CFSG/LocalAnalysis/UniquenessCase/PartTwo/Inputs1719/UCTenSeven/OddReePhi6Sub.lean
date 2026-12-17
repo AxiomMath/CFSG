@@ -6,6 +6,7 @@ import Mathlib.GroupTheory.IndexNormal
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddReeSevenTools
 import CFSG.Monster.B.GSide.HInnerFusion
 import CFSG.Walter.ReeOrder.JT.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -261,22 +262,6 @@ theorem card_centralizer_subgroupOf {X : Type} [Group X] {M K : Subgroup X} (hKM
   rw [e]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
 
-theorem card_centralizer_singleton_subgroup {X : Type} [Group X] (M : Subgroup X) (j : ↥M) :
-    Nat.card (centralizer ({j} : Set ↥M)) =
-      Nat.card ↥(centralizer ({(j : X)} : Set X) ⊓ M) := by
-  have e : centralizer ({j} : Set ↥M) =
-      (centralizer ({(j : X)} : Set X) ⊓ M).subgroupOf M := by
-    ext y
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro h
-      exact ⟨congrArg Subtype.val h, y.2⟩
-    · rintro ⟨h, -⟩
-      exact Subtype.ext h
-  rw [e]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv
-
 theorem tiCountHyp_subgroup {X : Type} [Group X] [Finite X] {T M : Subgroup X}
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T ⊤) (hT8 : Nat.card T = 8)
     (hTe : ∀ x ∈ T, x * x = 1) (hTM : T ≤ M) (hN : Nat.card (normalizer (T : Set X)) = 168)
@@ -321,7 +306,7 @@ theorem tiCountHyp_subgroup {X : Type} [Group X] [Finite X] {T M : Subgroup X}
     let P' : Sylow 2 ↥M := hP'P.toSylow hidxP
     have hP'coe : (P' : Subgroup ↥M) = P.subgroupOf M := IsPGroup.toSylow_coe hP'P hidxP
     have hcardj : Nat.card (centralizer ({j} : Set ↥M)) = 24 := by
-      rw [card_centralizer_singleton_subgroup, hCcard]
+      rw [card_centralizer_sub, hCcard]
     refine ⟨hcardj, P', ?_, ?_⟩
     · rw [hP'coe]
       exact Subgroup.mem_subgroupOf.mpr hjP

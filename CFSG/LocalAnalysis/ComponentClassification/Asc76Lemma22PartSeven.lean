@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Lemma22Weak
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Lemma22TwoGroups
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderLinear
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -36,7 +38,7 @@ theorem le_normalizer_of_bar {K X Y : Subgroup G} (hXY : X ≤ Y)
     (h : bar K Y ≤ normalizer (bar K X : Set (Bar K))) : Y ≤ normalizer (X : Set G) := by
   have hXN : X ≤ normalizer (K : Set G) := hXY.trans hYN
   have hYO : Y ⊓ oddCoreIn K = ⊥ :=
-    two_subgroup_of_odd_eq_bot _ (oddCoreIn K) hY2.to_inf_left (core_odd K) inf_le_right
+    two_in_odd_eq_bot _ (oddCoreIn K) hY2.to_inf_left (core_odd K) inf_le_right
   have hYX : Y ⊓ (X ⊔ oddCoreIn K) ≤ X := by
     rintro p ⟨hpY, hpX⟩
     have hON : X ≤ normalizer (oddCoreIn K : Set G) :=
@@ -221,10 +223,10 @@ theorem inf_normalizer_normal (h3 : AschbacherTheorem3.Theorem3Statement)
   have hSNT := isSylowOf_sup_inf_normalizer hK hJ hKJ hfac hT hT1 hR hTR
   have hSbar : bar K (R ⊔ T) ⊓ normalizer (bar K T : Set (Bar K)) =
       bar K ((R ⊔ T) ⊓ normalizer (T : Set G)) :=
-    (bar_inf_normalizer (sup_le hKN hTK) ((core_le K).trans le_sup_left) hT2 hTK hSsyl.le hS2
+    (bar_inf_normalizer (sup_le hKN hTK) ((AS76b.Lemma22Full.core_le K).trans le_sup_left) hT2 hTK hSsyl.le hS2
       hSNT).1
   have hRbar : bar K (R ⊔ T) ⊓ bar K K = bar K R := by
-    rw [← bar_inf_of_core_le (core_le K), sup_inf_eq hR.le hTR hTKb]
+    rw [← bar_inf_of_core_le (AS76b.Lemma22Full.core_le K), sup_inf_eq hR.le hTR hTKb]
   have hbarS : bar K (R ⊔ T) = bar K R ⊔ bar K T := bar_sup hRN hTK
   have hbarKT : bar K R ⊔ bar K T ≤ bar K K ⊔ bar K T := sup_le_sup_right (bar_mono K hR.le) _
   have hSKT : bar K (R ⊔ T) ≤ bar K K ⊔ bar K T := by
@@ -301,11 +303,11 @@ theorem inf_normalizer_normal (h3 : AschbacherTheorem3.Theorem3Statement)
       intro u hu v hv
       let u' : normalizer (K : Set G) := ⟨u, hRN hu⟩
       let v' : normalizer (K : Set G) := ⟨v, hRN hv⟩
-      have h1 := hSc _ (toBar_mem_bar K (h := u') (mem_sup_left hu)) _
-        (toBar_mem_bar K (h := v') (mem_sup_left hv))
+      have h1 := hSc _ (toBar_mem_bar K (h := u') (Subgroup.mem_sup_left hu)) _
+        (toBar_mem_bar K (h := v') (Subgroup.mem_sup_left hv))
       rw [← map_mul, ← map_mul] at h1
       have h2 := congrArg Subtype.val (toBar_injOn_of_isPGroup (u := u' * v') (v := v' * u') hS2
-        (mul_mem (mem_sup_left hu) (mem_sup_left hv)) (mul_mem (mem_sup_left hv) (mem_sup_left hu))
+        (mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_left hv)) (mul_mem (Subgroup.mem_sup_left hv) (Subgroup.mem_sup_left hu))
         h1)
       exact h2
     intro c
@@ -323,7 +325,7 @@ theorem inf_normalizer_normal (h3 : AschbacherTheorem3.Theorem3Statement)
     have hSN' := le_normalizer_of_bar (inf_le_left : (R ⊔ T) ⊓ normalizer (T : Set G) ≤ R ⊔ T)
       hSN hS2 (by rw [← hSbar, ← hW]; exact hSKT.trans hNW)
     intro r hr
-    have hr' := hSN' (mem_sup_left hr)
+    have hr' := hSN' (Subgroup.mem_sup_left hr)
     have h1 : R ⊓ normalizer (T : Set G) = (R ⊔ T) ⊓ normalizer (T : Set G) ⊓ R := by
       rw [inf_comm ((R ⊔ T) ⊓ normalizer (T : Set G)) R, ← inf_assoc,
         inf_eq_left.mpr (le_sup_left : R ≤ R ⊔ T)]

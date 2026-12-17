@@ -167,7 +167,7 @@ theorem WHyp.exists_mem_M_of_commute (h : WHyp G L A T z t W W₁ W₂) {n : G}
     exact hxE
   obtain ⟨c, hc, k, hk, hxck⟩ := hxE'
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-  have hzR : z ∈ R₀ A z := h.hyp.B_le_R₀ (mem_sup_right (mem_zpowers z))
+  have hzR : z ∈ R₀ A z := h.hyp.B_le_R₀ (Subgroup.mem_sup_right (mem_zpowers z))
   have hzM : z ∈ M A z := hzR.1
   refine ⟨z ^ (-j) * (x * n), mul_mem ((M A z).zpow_mem hzM (-j)) hxnM, ?_⟩
   intro w hw

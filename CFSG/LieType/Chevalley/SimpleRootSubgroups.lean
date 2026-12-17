@@ -63,10 +63,6 @@ theorem mem_simpleNegSubgroup
     g ∈ simpleNegSubgroup τ K i ↔ ∃ c : K, (g : ModGL τ K) = yUnit τ K i c :=
   Iff.rfl
 
-theorem sum_cartan_mul_pi_single (i j : Fin τ.rank) :
-    ∑ k, τ.cartan i k * (Pi.single j 1 : Fin τ.rank → ℤ) k = τ.cartan i j := by
-  simp [Pi.single_apply]
-
 theorem simple_torus_root_conjugation
     (τ : Tag) (R : Type*) [CommRing R] (i j : Fin τ.rank)
     (t : Rˣ) (c : R) :

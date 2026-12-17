@@ -8,6 +8,7 @@ public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,15 +18,10 @@ namespace C10
 
 open Subgroup
 
-private lemma zeta_cube {S : Type} [Group S] (ζ : MulAut S) (hζ3 : ζ ^ 3 = 1) (s : S) :
-    ζ (ζ (ζ s)) = s := by
-  have h := congrArg (fun f : MulAut S => f s) hζ3
-  simpa [pow_succ, MulAut.mul_apply] using h
-
 private lemma zeta_prod {S : Type} [CommGroup S] (ζ : MulAut S) (hζ3 : ζ ^ 3 = 1)
     (hfix : ∀ s : S, ζ s = s → s = 1) (s : S) : s * ζ s * ζ (ζ s) = 1 := by
   apply hfix
-  rw [map_mul, map_mul, zeta_cube ζ hζ3 s]
+  rw [map_mul, map_mul, fzl_apply_pow_three ζ hζ3 s]
   ac_rfl
 
 private lemma mem_sup_zpowers_iff {S : Type} [CommGroup S] (h2 : ∀ s : S, s * s = 1)
@@ -48,21 +44,6 @@ private lemma mem_sup_zpowers_iff {S : Type} [CommGroup S] (h2 : ∀ s : S, s * 
       have := mul_mem h1 h3
       rwa [mul_assoc, h2 x, mul_one] at this
 
-private lemma two_mul_card_le {S : Type} [Group S] [Finite S] {U V : Subgroup S} (hUV : U ≤ V)
-    (hne : U ≠ V) : 2 * Nat.card U ≤ Nat.card V := by
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hUV
-  have hpos : 0 < Nat.card U := Nat.card_pos
-  have hposV : 0 < Nat.card V := Nat.card_pos
-  have hk1 : k ≠ 1 := by
-    rintro rfl
-    exact hne (Subgroup.eq_of_le_of_card_ge hUV (le_of_eq (by rw [hk, mul_one])))
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    omega
-  have hk2 : 2 ≤ k := by omega
-  rw [hk, mul_comm]
-  exact Nat.mul_le_mul_left _ hk2
-
 private lemma zeta_step {S : Type} [CommGroup S] [Finite S] (h2 : ∀ s : S, s * s = 1)
     (ζ : MulAut S) (hζ3 : ζ ^ 3 = 1) (hfix : ∀ s : S, ζ s = s → s = 1)
     (T : Subgroup S) (hT : ∀ t ∈ T, ζ t ∈ T) (x : S) (hx : x ∉ T) :
@@ -70,7 +51,7 @@ private lemma zeta_step {S : Type} [CommGroup S] [Finite S] (h2 : ∀ s : S, s *
       (∀ U : Subgroup S, T ≤ U → x ∈ U → ζ x ∈ U → T' ≤ U) ∧ 4 * Nat.card T ≤ Nat.card T' := by
   have hp := zeta_prod ζ hζ3 hfix x
   have hzz : ζ (ζ x) = (x * ζ x)⁻¹ := eq_inv_of_mul_eq_one_right hp
-  have hx2 : ζ x ∉ T := fun h => hx (by simpa [zeta_cube ζ hζ3] using hT _ (hT _ h))
+  have hx2 : ζ x ∉ T := fun h => hx (by simpa [fzl_apply_pow_three ζ hζ3] using hT _ (hT _ h))
   have hx3 : ζ x * x ∉ T := by
     intro h
     apply hx

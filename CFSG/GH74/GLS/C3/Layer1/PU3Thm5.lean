@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.C3.Layer1.PU3Cfg
 public import CFSG.Milestones.CL_LIT_Aschbacher_component_type_theorem_5
 public import CFSG.GH74.GLS.C3.Layer1.Th2Struct
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.GH74.GLS.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -164,50 +167,11 @@ theorem sylow_ne_bot_of_good {M L P : Subgroup G} (h : Good M L) (hP : IsSylowOf
   have h2lt : 1 < 2 ^ (Nat.card ↥L).factorization 2 := Nat.one_lt_two_pow (by omega)
   omega
 
-omit [Finite G] in
-theorem oddCore_eq (X : Type*) [Group X] :
-    CFSG.Open.aschbacherThm5OddCore X = pPrimeCore 2 X := by
-  unfold CFSG.Open.aschbacherThm5OddCore CFSG.pPrimeCore
-  congr 1
-  ext K
-  exact and_congr_right fun _ => Nat.coprime_two_left.symm
-
-omit [Finite G] in
-theorem core_eq (D : Subgroup G) : CFSG.Open.aschbacherThm5Core D = pPrimeCoreOf 2 D := by
-  unfold CFSG.Open.aschbacherThm5Core pPrimeCoreOf
-  rw [oddCore_eq]
-
-omit [Finite G] in
-theorem mem_pPrimeCoreOf_iff {X : Subgroup G} (x : X) :
-    (x : G) ∈ pPrimeCoreOf 2 X ↔ x ∈ pPrimeCore 2 ↥X :=
-  Subgroup.mem_map_iff_mem X.subtype_injective
-
-omit [Finite G] in
-theorem le_pPrimeCoreOf_of_normalized {N X : Subgroup G} (hNX : N ≤ X)
-    (hnorm : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hodd : Odd (Nat.card ↥N)) :
-    N ≤ pPrimeCoreOf 2 X := by
-  have hnormal : (N.subgroupOf X).Normal := ⟨fun a ha h => by
-    rw [Subgroup.mem_subgroupOf] at ha ⊢
-    simpa using hnorm (h : G) h.2 (a : G) ha⟩
-  have hcop' : Nat.Coprime 2 (Nat.card ↥(N.subgroupOf X)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNX).toEquiv]
-    exact Nat.coprime_two_left.2 hodd
-  have hle : N.subgroupOf X ≤ pPrimeCore 2 ↥X := le_sSup ⟨hnormal, hcop'⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hNX]
-  exact Subgroup.map_mono hle
-
-theorem inf_core_le {L D : Subgroup G} (hLD : L ≤ D) :
-    L ⊓ pPrimeCoreOf 2 D ≤ pPrimeCoreOf 2 L := by
-  refine le_pPrimeCoreOf_of_normalized inf_le_left (fun x hx n hn => ?_)
-    ((TwoThin.card_pPrimeCoreOf_odd D).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right))
-  exact ⟨L.mul_mem (L.mul_mem hx hn.1) (L.inv_mem hx),
-    TwoThin.pPrimeCoreOf_normalized D (hLD hx) hn.2⟩
-
 theorem core_le_core {L D : Subgroup G} (hLD : L ≤ D)
     (hDL : D ≤ normalizer (pPrimeCoreOf 2 L : Set G)) :
     pPrimeCoreOf 2 L ≤ pPrimeCoreOf 2 D := by
-  refine le_pPrimeCoreOf_of_normalized ((TwoThin.pPrimeCoreOf_le L).trans hLD)
-    (fun x hx n hn => ?_) (TwoThin.card_pPrimeCoreOf_odd L)
+  refine Stage1.Thm3.Sec4.le_pPrimeCoreOf' ((Stage2.Bender.Thm2.L128.pPrimeCoreOf_le L).trans hLD)
+    (fun x hx n hn => ?_) (Stage2.Signalizer.L52Two.odd_card_O L)
   exact (Subgroup.mem_normalizer_iff.1 (hDL hx) n).1 hn
 
 @[expose] def bar (D L : Subgroup G) : Subgroup (D ⧸ CFSG.Open.aschbacherThm5OddCore D) :=
@@ -232,8 +196,8 @@ theorem nonempty_kBar_mulEquiv_bar {D L : Subgroup G} (hLD : L ≤ D)
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff, oddCore_eq]
     have e1 : Subgroup.inclusion hLD m ∈ pPrimeCore 2 ↥D ↔ (m : G) ∈ pPrimeCoreOf 2 D :=
-      (mem_pPrimeCoreOf_iff (Subgroup.inclusion hLD m)).symm
-    rw [e1, ← mem_pPrimeCoreOf_iff m]
+      (OddStandard.Solomon75.Sec5Two.mem_pPrimeCoreOf_iff' (Subgroup.inclusion hLD m)).symm
+    rw [e1, ← OddStandard.Solomon75.Sec5Two.mem_pPrimeCoreOf_iff' m]
     constructor
     · intro hm
       exact h2 (Subgroup.mem_inf.mpr ⟨m.2, hm⟩)
@@ -245,26 +209,6 @@ theorem nonempty_kBar_mulEquiv_bar {D L : Subgroup G} (hLD : L ≤ D)
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     ((QuotientGroup.quotientKerEquivRange φ).trans (MulEquiv.subgroupCongr hrange))⟩
 
-theorem isQuasisimple_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hX : ∃ a b : X, a * b ≠ b * a) : CFSG.Open.IsQuasisimple X := by
-  obtain ⟨a, b, hab⟩ := hX
-  have hZ : center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-    · exact h
-    · exact absurd (mem_center_iff.mp (by rw [h]; exact mem_top b) a) hab
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      apply hab
-      have h1 : ⁅a, b⁆ ∈ commutator X := by
-        rw [_root_.commutator_def]
-        exact commutator_mem_commutator (mem_top a) (mem_top b)
-      rw [h, mem_bot, commutatorElement_def] at h1
-      calc a * b = a * b * a⁻¹ * b⁻¹ * (b * a) := by group
-        _ = b * a := by rw [h1, one_mul]
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup
-
 omit [Finite G] in
 theorem bar_commute {D L L' : Subgroup G}
     (hc : ∀ a ∈ L, ∀ b ∈ L', a * b * a⁻¹ * b⁻¹ ∈ pPrimeCoreOf 2 D) :
@@ -273,7 +217,7 @@ theorem bar_commute {D L L' : Subgroup G}
   obtain ⟨a, ha, rfl⟩ := hx
   obtain ⟨b, hb, rfl⟩ := hy
   have h1 : (a * b * a⁻¹ * b⁻¹ : D) ∈ CFSG.Open.aschbacherThm5OddCore D := by
-    rw [oddCore_eq, ← mem_pPrimeCoreOf_iff]
+    rw [oddCore_eq, ← OddStandard.Solomon75.Sec5Two.mem_pPrimeCoreOf_iff']
     exact hc a ha b hb
   have h3 := (QuotientGroup.eq_one_iff _).mpr h1
   rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
@@ -303,7 +247,7 @@ theorem conj_cases (h : Cfg M L₁ L₂) {m : G} (hm : m ∈ M) :
     (cj m L₁ = L₁ ∧ cj m L₂ = L₂) ∨ (cj m L₁ = L₂ ∧ cj m L₂ = L₁) := by
   have hcomp : ∀ L, IsPCompIn 2 M L → cj m L = L₁ ∨ cj m L = L₂ := fun L hL => by
     have := Stage1.Thm2.Recip.isPCompIn_map_conj hL m
-    rw [C3.Layer1.Thm1.map_conj_eq_self_of_mem hm] at this
+    rw [ggRCS_map_conj_eq_of_mem hm] at this
     exact h.only _ this
   have hinj : ∀ A B : Subgroup G, cj m A = cj m B → A = B := fun A B hAB =>
     Subgroup.map_injective (MulAut.conj m).injective hAB
@@ -350,10 +294,10 @@ theorem sup_le_normalizer_core₂ (h : Cfg M L₁ L₂) :
   rwa [sup_comm] at this
 
 theorem core_sup_le_core (h : Cfg M L₁ L₂) : pPrimeCoreOf 2 (L₁ ⊔ L₂) ≤ pPrimeCoreOf 2 M :=
-  le_pPrimeCoreOf_of_normalized ((TwoThin.pPrimeCoreOf_le _).trans (sup_le_M h))
+  Stage1.Thm3.Sec4.le_pPrimeCoreOf' ((Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _).trans (sup_le_M h))
     (fun _ hx n hn => (Subgroup.mem_normalizer_iff.1
       (TwoThin.mem_normalizer_pPrimeCoreOf (le_normalizer_sup h hx)) n).1 hn)
-    (TwoThin.card_pPrimeCoreOf_odd _)
+    (Stage2.Signalizer.L52Two.odd_card_O _)
 
 theorem normalizer_sup_eq (hG : IsSimpleGroup G) (h : Cfg M L₁ L₂) :
     normalizer ((L₁ ⊔ L₂ : Subgroup G) : Set G) = M := by
@@ -380,7 +324,7 @@ variable {M D Li Lj : Subgroup G}
 theorem mem_M_of_centralizes (hDM : D ≤ M) (hLj : Lj ≤ D) (gj : Good M Lj) {s : G}
     (hs : ∀ a ∈ Lj ⊔ pPrimeCoreOf 2 D, s⁻¹ * a⁻¹ * s * a ∈ pPrimeCoreOf 2 D) : s ∈ M := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hOD : pPrimeCoreOf 2 D ≤ D := TwoThin.pPrimeCoreOf_le D
+  have hOD : pPrimeCoreOf 2 D ≤ D := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le D
   obtain ⟨P, hP⟩ := exists_isSylowOf 2 Lj
   have hNP : normalizer (P : Set G) ≤ M :=
     gj.normalizer_le P hP.le hP.isPGroup (sylow_ne_bot_of_good gj hP)
@@ -393,7 +337,7 @@ theorem mem_M_of_centralizes (hDM : D ≤ M) (hLj : Lj ≤ D) (gj : Good M Lj) {
       have := TwoThin.pPrimeCoreOf_normalized D (D.inv_mem (hLj hx)) hn
       simpa [mul_assoc] using this
   have hPA : IsSylowOf 2 P (Lj ⊔ pPrimeCoreOf 2 D) :=
-    isSylowOf_sup_of_le_normalizer hP hLjN (TwoThin.card_pPrimeCoreOf_odd D)
+    isSylowOf_sup_of_le_normalizer hP hLjN (Stage2.Signalizer.L52Two.odd_card_O D)
   have hAD : Lj ⊔ pPrimeCoreOf 2 D ≤ D := sup_le hLj hOD
   have hQA : cj s⁻¹ P ≤ Lj ⊔ pPrimeCoreOf 2 D := by
     intro x hx
@@ -463,13 +407,13 @@ theorem mem_of_centralizes (hDM : D ≤ M) (hLi : Li ≤ D) (hLj : Lj ≤ D)
       rw [cj_centralizer_singleton, show g * (g⁻¹ * t * g) * g⁻¹ = t by group]
     rw [← e]
     exact Subgroup.map_mono hCs
-  have hAD : Li ⊔ pPrimeCoreOf 2 D ≤ D := sup_le hLi (TwoThin.pPrimeCoreOf_le D)
+  have hAD : Li ⊔ pPrimeCoreOf 2 D ≤ D := sup_le hLi (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le D)
   have hcover : Covers ((Li ⊔ pPrimeCoreOf 2 D) ⊓ centralizer ({t} : Set G)) Li
       (pPrimeCoreOf 2 M) := fun a ha => by
     obtain ⟨x, hx, o, ho, e⟩ := exists_mul_mem_centralizer (A := Li ⊔ pPrimeCoreOf 2 D)
       (O := pPrimeCoreOf 2 D) le_sup_right
       (fun x hx o ho => TwoThin.pPrimeCoreOf_normalized D (hAD hx) ho)
-      (TwoThin.card_pPrimeCoreOf_odd D) hk hti (Subgroup.mem_sup_left ha)
+      (Stage2.Signalizer.L52Two.odd_card_O D) hk hti (Subgroup.mem_sup_left ha)
     exact ⟨x, hx, o, hOM ho, e⟩
   have hXg : (Li ⊔ pPrimeCoreOf 2 D) ⊓ centralizer ({t} : Set G) ≤ cj g⁻¹⁻¹ M := by
     rw [inv_inv]
@@ -518,7 +462,7 @@ theorem cfg_false
   have hOD : ∀ i, pPrimeCoreOf 2 (Mi i) ≤ pPrimeCoreOf 2 D := fun i =>
     core_le_core (hMiD i) (hnormO i)
   have hDO : ∀ i, Mi i ⊓ pPrimeCoreOf 2 D ≤ pPrimeCoreOf 2 (Mi i) := fun i =>
-    inf_core_le (hMiD i)
+    OddStandard.Solomon75.inf_pPrimeCoreOf_le_pPrimeCoreOf (hMiD i)
   let Abar : Fin 2 → Subgroup (D ⧸ CFSG.Open.aschbacherThm5OddCore D) := fun i => bar D (Mi i)
   have hpre : ∀ i, CFSG.Open.aschbacherThm5Preimage D (Abar i) = Mi i ⊔ pPrimeCoreOf 2 D :=
     fun i => preimage_bar (hMiD i)
@@ -531,7 +475,7 @@ theorem cfg_false
   have hss : ∀ i, CFSG.Open.aschbacherThm5IsSemisimple (Abar i) := fun i => by
     obtain ⟨hs, hn⟩ := hbar i
     have := hs
-    exact ⟨1, fun _ => Abar i, one_pos, fun _ => ⟨le_rfl, isQuasisimple_of_simple hn⟩,
+    exact ⟨1, fun _ => Abar i, one_pos, fun _ => ⟨le_rfl, HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hn⟩,
       fun l m hlm => absurd (Subsingleton.elim l m) hlm, iSup_const⟩
   have hcommLL : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b * a⁻¹ * b⁻¹ ∈ pPrimeCoreOf 2 D := fun a ha b hb => by
     have h1 := (comm_mem h ha hb).1

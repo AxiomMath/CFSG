@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213C9
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -18,37 +21,6 @@ namespace T4213
 section PCore
 
 variable {A C : Type*} [Group A] [Group C]
-
-theorem comap_pCore_eq_of_surjective {f : A →* C} (hf : Function.Surjective f)
-    (hker : IsPGroup 2 f.ker) : (CFSG.pCore 2 C).comap f = CFSG.pCore 2 A := by
-  have hPC : IsPGroup 2 (CFSG.pCore 2 C) := CFSG.pCore_isPGroup
-  have hPA : IsPGroup 2 (CFSG.pCore 2 A) := CFSG.pCore_isPGroup
-  refine le_antisymm ?_ ?_
-  · have hn : ((CFSG.pCore 2 C).comap f).Normal := CFSG.pCore_normal.comap f
-    have h2 : IsPGroup 2 ((CFSG.pCore 2 C).comap f) := by
-      intro x
-      obtain ⟨k, hk⟩ := hPC ⟨f x, x.2⟩
-      have hk' : f ((x : A) ^ 2 ^ k) = 1 := by
-        rw [map_pow]
-        exact congrArg Subtype.val hk
-      obtain ⟨m, hm⟩ := hker ⟨(x : A) ^ 2 ^ k, hk'⟩
-      refine ⟨k + m, Subtype.ext ?_⟩
-      have hm' : ((x : A) ^ 2 ^ k) ^ 2 ^ m = 1 := congrArg Subtype.val hm
-      rw [pow_add, pow_mul]
-      simpa using hm'
-    exact le_sSup ⟨hn, h2⟩
-  · rw [← Subgroup.map_le_iff_le_comap]
-    have hn : ((CFSG.pCore 2 A).map f).Normal := CFSG.pCore_normal.map f hf
-    exact le_sSup ⟨hn, hPA.map f⟩
-
-theorem pCore_quotient_eq_bot : CFSG.pCore 2 (A ⧸ CFSG.pCore 2 A) = ⊥ := by
-  have hf := QuotientGroup.mk'_surjective (CFSG.pCore 2 A)
-  have hker : IsPGroup 2 (QuotientGroup.mk' (CFSG.pCore 2 A)).ker := by
-    rw [QuotientGroup.ker_mk']
-    exact CFSG.pCore_isPGroup
-  have h1 := comap_pCore_eq_of_surjective hf hker
-  rw [← Subgroup.map_comap_eq_self_of_surjective hf (CFSG.pCore 2 (A ⧸ CFSG.pCore 2 A)), h1]
-  rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
 
 end PCore
 
@@ -68,7 +40,7 @@ theorem nonempty_modO2_equiv {L LH : Subgroup G} (hLHL : LH ≤ L)
   have hsurj : Function.Surjective f := by
     intro q
     obtain ⟨⟨l, hl⟩, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥L) q
-    obtain ⟨a, ha, o, ho, rfl⟩ := (mem_sup_of_le_normalizer hLHO).mp (hL hl)
+    obtain ⟨a, ha, o, ho, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hLHO).mp (hL hl)
     refine ⟨⟨a, ha⟩, ?_⟩
     rw [hf, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq]
@@ -87,7 +59,7 @@ theorem nonempty_modO2_equiv {L LH : Subgroup G} (hLHL : LH ≤ L)
     rw [hk]
     exact h2
   have hk : f.ker = CFSG.pCore 2 ↥LH := by
-    rw [← comap_pCore_eq_of_surjective hsurj hker, pCore_quotient_eq_bot, MonoidHom.comap_bot]
+    rw [← comap_pCore_eq_of_surjective hsurj hker, LocalAnalysis.UniquenessCase.UC22.uc22p22f_pCore_quotient, MonoidHom.comap_bot]
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hk.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective f hsurj)⟩
 
@@ -108,17 +80,6 @@ theorem isPSL_of_lieModel {n f : ℕ} (hn : 1 ≤ n) (h : LieModel X .PSL n 2 f)
   · exact h
   all_goals omega
 
-theorem isPSU_of_lieModel (h : LieModel X .PSU 3 3 1) : IsPSU 3 3 1 X := by
-  rcases h with ⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
-  · exact h
-  all_goals omega
-
-theorem card_of_lieModel_psl32 (h : LieModel X .PSL 3 2 1) : Nat.card X = 168 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two (h.statedClassicalModel (by decide))
-
-theorem card_of_lieModel_psl42 (h : LieModel X .PSL 4 2 1) : Nat.card X = 20160 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_four_two (h.statedClassicalModel (by decide))
-
 theorem card_of_lieModel_psu331 (h : LieModel X .PSU 3 3 1) : Nat.card X = 6048 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_three_three (h.statedClassicalModel (by decide))
 
@@ -126,7 +87,7 @@ theorem card_of_hatA6 (h : Group.IsPerfect X ∧ Nat.card (Subgroup.center X) = 
     Nonempty (X ⧸ Subgroup.center X ≃* alternatingGroup (Fin 6))) : Nat.card X = 1080 := by
   obtain ⟨-, h3, ⟨e⟩⟩ := h
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X), h3,
-    Nat.card_congr e.toEquiv, C489.card_alt6]
+    Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 end Transport
 
@@ -180,7 +141,7 @@ theorem type_of_case2
   have h := T4213.isPSL_of_mulEquiv e hpsl
   have hL : LieModel (ModO2 L) .PSL m 2 1 := Or.inl ⟨by decide, h⟩
   rcases hm with rfl | rfl
-  · exact Or.inl ⟨hL, T4213.card_of_lieModel_psl32 hL⟩
+  · exact Or.inl ⟨hL, LieModel.card_psl_three_two hL⟩
   · exact Or.inr ⟨hL, T4213.card_of_lieModel_psl42 hL⟩
 
 theorem equiv_alt_of_isAltBlockType {m : ℕ} (h : IsAltBlockType (perfectCore (L ⊓ H)) m) :

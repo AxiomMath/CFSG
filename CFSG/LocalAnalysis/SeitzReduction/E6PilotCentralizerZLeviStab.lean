@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotNonsplit
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerYStabBruhat
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerZLeviStabBruhat
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerZStab
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,21 +25,12 @@ local instance e6ZLeviStabNeZeroRank : NeZero Tag.E6.rank := ⟨by decide⟩
 
 section General
 
-theorem center_eq_bot_of_isSimpleGroup_of_not_comm {H : Type*} [Group H] (hH : IsSimpleGroup H)
-    (hc : ∃ a b : H, a * b ≠ b * a) : center H = ⊥ := by
-  rcases hH.eq_bot_or_eq_top_of_normal (center H) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hc
-    have ha : a ∈ center H := h ▸ mem_top a
-    exact hab ((mem_center_iff.1 ha) b).symm
-
 theorem not_isPGroup_of_isSimpleGroup_of_not_comm {H : Type*} [Group H] [Finite H] {p : ℕ}
     [Fact p.Prime] (hH : IsSimpleGroup H) (hc : ∃ a b : H, a * b ≠ b * a) : ¬ IsPGroup p H := by
   intro hp
   have : Nontrivial H := hH.toNontrivial
   have hnt := hp.center_nontrivial
-  exact (Subgroup.nontrivial_iff_ne_bot _).1 hnt (center_eq_bot_of_isSimpleGroup_of_not_comm hH hc)
+  exact (Subgroup.nontrivial_iff_ne_bot _).1 hnt (sd_center_eq_bot_of_simple hH hc)
 
 variable {G : Type*} [Group G]
 
@@ -108,22 +103,12 @@ theorem eq_bot_of_normal_isPGroup_sup [Finite G] {p : ℕ} [Fact p.Prime] {A B :
       rw [e] at h1
       have h1' : a₀ * a * b₀ = a * a₀ * b₀ := by rw [h1, mul_assoc]
       exact (mul_right_cancel h1').symm
-    rw [center_eq_bot_of_isSimpleGroup_of_not_comm hA hAc, mem_bot] at ha₀c
+    rw [sd_center_eq_bot_of_simple hA hAc, mem_bot] at ha₀c
     have ha₀1 : a₀ = 1 := congrArg Subtype.val ha₀c
     rw [ha₀1, one_mul] at hab
     rw [← hab] at hx ⊢
     exact hNB b₀ hx hb₀
   exact (map_eq_bot_iff_of_injective N (A ⊔ B).subtype_injective).1 hN'bot
-
-theorem commutator_sup_eq_of_perfect {A B : Subgroup G} (hA : ⁅A, A⁆ = A) (hB : ⁅B, B⁆ = B) :
-    ⁅A ⊔ B, A ⊔ B⁆ = A ⊔ B := by
-  refine le_antisymm (commutator_le.2 fun g₁ h₁ g₂ h₂ => ?_) (sup_le ?_ ?_)
-  · rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem h₁ h₂) (inv_mem h₁)) (inv_mem h₂)
-  · conv_lhs => rw [← hA]
-    exact commutator_mono le_sup_left le_sup_left
-  · conv_lhs => rw [← hB]
-    exact commutator_mono le_sup_right le_sup_right
 
 theorem eq_bot_of_normal_isPGroup_of_mulEquiv {X Y : Type*} [Group X] [Group Y] {p : ℕ}
     (e : X ≃* Y) (h : ∀ N : Subgroup Y, N.Normal → IsPGroup p N → N = ⊥) :
@@ -198,7 +183,7 @@ theorem center_zJ_eq_bot [CharP K 2] : center (zJ K) = ⊥ := by
     apply (zJEquiv K).injective
     rw [map_mul, map_mul]
     exact mem_center_iff.1 hx _
-  rw [eq_one_of_mem_center_SL2 hB, map_one]
+  rw [ComponentClassification.RankTwoExceptional.ReeSec8.SL2_eq_one_of_mem_center hB, map_one]
   exact one_mem _
 
 theorem zJ_inf_zS_eq_bot [CharP K 2] : zJ K ⊓ zS K = ⊥ := by
@@ -215,13 +200,13 @@ theorem zJ_inf_zS_eq_bot [CharP K 2] : zJ K ⊓ zS K = ⊥ := by
 @[expose] noncomputable def zJEquivPSL [CharP K 2] :
     Matrix.ProjectiveSpecialLinearGroup (Fin 2) K ≃* ↥(zJ K) :=
   ((QuotientGroup.quotientMulEquivOfEq (show center (SL2 K) = ⊥ from
-      eq_bot_iff.2 fun _ hB => (mem_bot).2 (eq_one_of_mem_center_SL2 hB))).trans
+      eq_bot_iff.2 fun _ hB => (mem_bot).2 (ComponentClassification.RankTwoExceptional.ReeSec8.SL2_eq_one_of_mem_center hB))).trans
     (QuotientGroup.quotientBot)).trans (zJEquiv K)
 
 theorem lieModel_zJ {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 2 ≤ f) :
     CFSG.Blueprint.LieModel (zJ K) .PSL 2 2 f := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have h4 : 4 ≤ 2 ^ f := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
@@ -232,7 +217,7 @@ theorem lieModel_zJ {f : ℕ} (hK : Nat.card K = 2 ^ f) (hf : 2 ≤ f) :
       CFSG.Blueprint.LieModel (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) .PSL 2 2 f :=
     Or.inl ⟨by decide,
       CFSG.LieType.Universal.SpecialLinear.statedClassicalModel_center_quotient 1 K hadm hK⟩
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (zJEquivPSL (K := K)) hmodel
+  exact Blueprint.LieModel.of_mulEquiv (zJEquivPSL (K := K)) hmodel
 
 theorem zJ_le_centralizer_zS : zJ K ≤ centralizer (zS K : Set (ModGL .E6 K)) :=
   le_centralizer_iff.1 zS_le_centralizer_zJ

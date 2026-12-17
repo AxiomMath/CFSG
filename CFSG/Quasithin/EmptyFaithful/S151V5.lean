@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.T1515eA
 public import CFSG.Quasithin.EmptyFaithful.S151ZT
 public import CFSG.Quasithin.EmptyFaithful.S151V0
 public import CFSG.Quasithin.EmptyFaithful.S151V3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -58,18 +60,6 @@ theorem case15122Two_of_ln3 (hK : KnownFacts15122Types) {T Mc M Z₁ L : Subgrou
     · exact (hK.l52 _ h1).nine_dvd_card
 
 omit [Finite G] in
-theorem oTwoUpper_oPrimeResidualOf_three (X : Subgroup G) :
-    oTwoUpper (oPrimeResidualOf 3 X) = oPrimeResidualOf 3 X := by
-  refine le_antisymm (oTwoUpper_le _) ?_
-  refine (Subgroup.closure_le (oTwoUpper (oPrimeResidualOf 3 X))).mpr ?_
-  intro x hx
-  obtain ⟨hxX, k, hk⟩ := hx
-  apply Subgroup.subset_closure
-  refine ⟨Subgroup.subset_closure ⟨hxX, k, hk⟩, ?_⟩
-  rw [hk]
-  exact Odd.pow (by decide)
-
-omit [Finite G] in
 theorem isMaxSubgroupIn_of_isMaxParabolic2 {L B P : Subgroup G}
     (hselfN : L ⊓ Subgroup.normalizer (B : Set G) ≤ B) (hB : IsSylowTwoOf B L) (hBP : B ≤ P)
     (hP : IsMaxParabolic2 L P) : IsMaxSubgroupIn L P := by
@@ -83,7 +73,7 @@ theorem pow_action_of_card_three {Y V : Subgroup G} (hYN : Y ≤ Subgroup.normal
     (h3 : Nat.card (autOn Y V) = 3) {c : G} (hcY : c ∈ Y) (hc : ∃ a ∈ V, c * a * c⁻¹ ≠ a) :
     ∀ y ∈ Y, ∃ i : ℕ, ∀ a ∈ V, y * a * y⁻¹ = c ^ i * a * (c ^ i)⁻¹ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hσ : conjAct V ⟨c, hYN hcY⟩ ∈ autOn Y V := mem_autOn_iff_exists.mpr ⟨c, hYN hcY, hcY, rfl⟩
+  have hσ : conjAct V ⟨c, hYN hcY⟩ ∈ autOn Y V := FLc.mem_autOn_iff.mpr ⟨c, hYN hcY, hcY, rfl⟩
   let σ : autOn Y V := ⟨conjAct V ⟨c, hYN hcY⟩, hσ⟩
   have hσ1 : σ ≠ 1 := by
     intro h
@@ -93,7 +83,7 @@ theorem pow_action_of_card_three {Y V : Subgroup G} (hYN : Y ≤ Subgroup.normal
     have h2 := congrArg (fun φ : MulAut V => ((φ ⟨a, ha⟩ : V) : G)) h1
     exact h2
   intro y hy
-  have hτ : conjAct V ⟨y, hYN hy⟩ ∈ autOn Y V := mem_autOn_iff_exists.mpr ⟨y, hYN hy, hy, rfl⟩
+  have hτ : conjAct V ⟨y, hYN hy⟩ ∈ autOn Y V := FLc.mem_autOn_iff.mpr ⟨y, hYN hy, hy, rfl⟩
   have hmem : (⟨conjAct V ⟨y, hYN hy⟩, hτ⟩ : autOn Y V) ∈ Submonoid.powers σ :=
     mem_powers_of_prime_card h3 hσ1
   obtain ⟨i, hi⟩ := hmem
@@ -147,10 +137,10 @@ theorem v2_data (hK : KnownFacts15122Types) {T Mc M Z₁ Z₂ V₁ V₂ L : Subg
     · exact hMLpar.2.1 (hPmax.2 _ hlt inf_le_right)
     · exact hne heq.symm
   have hY₀Y : Y₀ ≤ oPrimeResidualOf 3 (M ⊓ g1_1516 Z₁) :=
-    oPrimeResidualOf_mono1516 3 (inf_le_inf_left M hLG)
+    S152U.oPrimeResidualOf_mono_aux 3 (inf_le_inf_left M hLG)
   obtain ⟨hcomm, hindex⟩ := lemma_15_1_24_three hS h15 hc.small Y₀
     (oTwoUpper_oPrimeResidualOf_three _) hY₀Y hnot
-  have hV2ab : IsElemAbelian 2 V₂ := isElemAbelian_mono151 hS.v2_le (hS.V_isElemAbelian hq hMf)
+  have hV2ab : IsElemAbelian 2 V₂ := HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hS.v2_le (hS.V_isElemAbelian hq hMf)
   have hcommV : ∀ a ∈ V₂, ∀ b ∈ V₂, a * b = b * a := by
     intro a ha b hb
     have := hV2ab.1
@@ -163,7 +153,7 @@ theorem v2_data (hK : KnownFacts15122Types) {T Mc M Z₁ Z₂ V₁ V₂ L : Subg
   have hV2L : V₂ ≤ Subgroup.normalizer (L : Set G) :=
     le_sup_right.trans (hc.h19.seven L hc.hL.comp hc.hL.quasi hc.hL.not_le).1
   have hV2N : V₂ ≤ Subgroup.normalizer ((M ⊓ L : Subgroup G) : Set G) := fun v hv =>
-    zb_mem_normalizer_inf (Subgroup.le_normalizer (hTM (hV2T hv))) (hV2L hv)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hTM (hV2T hv))) (hV2L hv)
   have hV2NY : ∀ v ∈ V₂, v ∈ Subgroup.normalizer (Y₀ : Set G) := fun v hv =>
     zb_normalizes_oPrime (hV2N hv)
   have hV2Y₀ : V₂ ≤ Y₀ := by
@@ -191,7 +181,7 @@ theorem v2_data (hK : KnownFacts15122Types) {T Mc M Z₁ Z₂ V₁ V₂ L : Subg
     have := hall a ha
     calc a * c = (c * a * c⁻¹) * c := by rw [this]
       _ = c * a := by group
-  have h3 : Nat.card (autOn Y₀ V₂) = 3 := by rw [card_autOn_eq_relIndex hYN]; exact hindex
+  have h3 : Nat.card (autOn Y₀ V₂) = 3 := by rw [AutOn.card_autOn_eq_relIndex hYN]; exact hindex
   have hpow := pow_action_of_card_three hYN h3 hcY hc'
   exact ⟨hY₀L, hV2Y₀, hnorm, c, hcY, fpf_of_commutator_eq hcommV hnorm hcY hpow hcomm.ge⟩
 

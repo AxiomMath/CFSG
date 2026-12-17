@@ -22,6 +22,9 @@ public import CFSG.RankThree.PartOne.KC.UnitaryPlaneOrthogonal
 public import CFSG.RankThree.PartOne.KGD.D4QFrame
 public import CFSG.RankThree.PartOne.KGD.D4T36Frame
 public import CFSG.Sporadic.ThSchreier.AutCore
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,19 +34,13 @@ section Abstract
 
 variable {Y : Type} [Group Y]
 
-theorem mulAut_pow_apply_mem_of_stable {N : Subgroup Y} {δ : MulAut Y}
-    (hN : ∀ n ∈ N, δ n ∈ N) (j : ℕ) : ∀ n ∈ N, (δ ^ j) n ∈ N := by
-  induction j with
-  | zero => intro n hn; simpa using hn
-  | succ j ih => intro n hn; rw [pow_succ, MulAut.mul_apply]; exact ih _ (hN n hn)
-
 theorem conj_mul_pow_mul_conj_mul_pow (δ : MulAut Y) (g h : Y) (j k : ℕ) :
     (MulAut.conj g * δ ^ j) * (MulAut.conj h * δ ^ k) =
       MulAut.conj (g * (δ ^ j) h) * δ ^ (j + k) := by
   calc (MulAut.conj g * δ ^ j) * (MulAut.conj h * δ ^ k)
       = MulAut.conj g * (δ ^ j * MulAut.conj h) * δ ^ k := by simp only [mul_assoc]
     _ = MulAut.conj g * (MulAut.conj ((δ ^ j) h) * δ ^ j) * δ ^ k := by
-        rw [CFSG.LieType.Chevalley.mulAut_mul_conj]
+        rw [aut_mul_conj]
     _ = MulAut.conj (g * (δ ^ j) h) * δ ^ (j + k) := by
         rw [map_mul, pow_add]; simp only [mul_assoc]
 
@@ -62,7 +59,7 @@ theorem conj_mul_pow_mul_conj_mul_pow (δ : MulAut Y) (g h : Y) (j k : ℕ) :
       rw [← pow_add, show j + 2 * j = 3 * j by ring, pow_mul, hδ, one_pow]
     refine ⟨(δ ^ (2 * j)) g⁻¹, mulAut_pow_apply_mem_of_stable hN _ _ (inv_mem hg), 2 * j, ?_⟩
     rw [mul_inv_rev, ← map_inv, hinv]
-    exact CFSG.LieType.Chevalley.mulAut_mul_conj _ _
+    exact aut_mul_conj _ _
 
 @[expose] def innPowSubgroup (δ : MulAut Y) (hδ : δ ^ 3 = 1) : Subgroup (MulAut Y) :=
   conjPowSubgroup δ hδ ⊤ (fun _ _ => Subgroup.mem_top _)
@@ -144,17 +141,6 @@ section Cube
 
 variable {G : Type*} [Group G] {σ : G}
 
-theorem pow_eq_one_or_eq_or_eq_inv_of_pow_three_eq_one (hσ : σ ^ 3 = 1) (j : ℕ) :
-    σ ^ j = 1 ∨ σ ^ j = σ ∨ σ ^ j = σ⁻¹ := by
-  have hinv : σ⁻¹ = σ ^ 2 := inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact hσ)
-  have h : σ ^ j = σ ^ (j % 3) := by
-    conv_lhs => rw [← Nat.div_add_mod j 3, pow_add, pow_mul, hσ, one_pow, one_mul]
-  rw [h, hinv]
-  rcases (by omega : j % 3 = 0 ∨ j % 3 = 1 ∨ j % 3 = 2) with h0 | h0 | h0
-  · left; rw [h0, pow_zero]
-  · right; left; rw [h0, pow_one]
-  · right; right; rw [h0]
-
 theorem exists_pow_eq_of_eq_one_or_eq_or_eq_inv {δ : G} (hσ : σ ^ 3 = 1)
     (h : δ = 1 ∨ δ = σ ∨ δ = σ⁻¹) : ∃ j : ℕ, δ = σ ^ j := by
   have hinv : σ⁻¹ = σ ^ 2 := inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact hσ)
@@ -218,7 +204,7 @@ theorem d4_exists_conj_le_Bδ {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1
   obtain ⟨β, hβ⟩ := exists_conj_mem_conjPowSubgroup hδ3 hinn hidx hstab hVA hV
   refine ⟨β, fun x hx => ?_⟩
   obtain ⟨g, hg, j, hgj⟩ := hβ x hx
-  exact ⟨g, σ ^ j, hg, pow_eq_one_or_eq_or_eq_inv_of_pow_three_eq_one hσ3 j, by
+  exact ⟨g, σ ^ j, hg, pow_three_cases hσ3 j, by
     rw [hgj, hpow]⟩
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1

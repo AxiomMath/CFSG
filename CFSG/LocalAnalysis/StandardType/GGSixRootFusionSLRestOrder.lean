@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionLinear
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.WithConv
+import CFSG.Mathlib.Data.Multiset.Fintype
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_3
 
 public section
 
@@ -10,30 +14,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.Blueprint CFSG.Assembly.LowTwoRank Matrix
 
 namespace SLRest
-
-theorem pow_sub_pow_eq_mul {Q d i : ℕ} (h : i ≤ d) : Q ^ d - Q ^ i = Q ^ i * (Q ^ (d - i) - 1) := by
-  rw [Nat.mul_sub_one, ← pow_add, Nat.add_sub_cancel' h]
-
-theorem odd_prod_pow_sub_one {Q : ℕ} (hQ : Even Q) (hQ2 : 2 ≤ Q) (d : ℕ) :
-    Odd (∏ i : Fin d, (Q ^ (d - (i : ℕ)) - 1)) := by
-  refine Finset.prod_induction _ Odd (fun a b ha hb => ha.mul hb) odd_one fun i _ => ?_
-  have hi : d - (i : ℕ) ≠ 0 := by have := i.2; omega
-  have hev : Even (Q ^ (d - (i : ℕ))) := hQ.pow_of_ne_zero hi
-  have hpos : 1 ≤ Q ^ (d - (i : ℕ)) := Nat.one_le_pow _ _ (by omega)
-  exact Nat.Even.sub_odd hpos hev odd_one
-
-theorem sum_fin_val (d : ℕ) : ∑ i : Fin d, (i : ℕ) = d * (d - 1) / 2 := by
-  rw [Fin.sum_univ_eq_sum_range (fun i => i) d, ← Finset.sum_range_id_mul_two d,
-    Nat.mul_div_cancel _ two_pos]
-
-theorem card_GL_eq_pow_mul_odd {K : Type} [Field K] [Finite K] {Q : ℕ} (hK : Nat.card K = Q)
-    (hQ : Even Q) (hQ2 : 2 ≤ Q) (d : ℕ) :
-    ∃ u, Odd u ∧ Nat.card (GL (Fin d) K) = Q ^ (d * (d - 1) / 2) * u := by
-  have : Fintype K := Fintype.ofFinite K
-  refine ⟨_, odd_prod_pow_sub_one hQ hQ2 d, ?_⟩
-  rw [Matrix.card_GL_field, Fintype.card_eq_nat_card, hK, ← sum_fin_val,
-    ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
-  exact Finset.prod_congr rfl fun i _ => pow_sub_pow_eq_mul i.2.le
 
 theorem padicValNat_two_card_GL {K : Type} [Field K] [Finite K] {e : ℕ}
     (hK : Nat.card K = 2 ^ e) (he : 1 ≤ e) (d : ℕ) :
@@ -51,11 +31,6 @@ theorem padicValNat_two_card_GL {K : Type} [Field K] [Finite K] {e : ℕ}
 theorem card_GL_congr {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (e : ι ≃ κ) (K : Type) [Field K] : Nat.card (GL ι K) = Nat.card (GL κ K) :=
   Nat.card_congr (Units.mapEquiv (Matrix.reindexAlgEquiv K K e).toRingEquiv.toMulEquiv).toEquiv
-
-theorem card_statedProj_dvd {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (H : Subgroup (GL ι K)) : Nat.card (StatedProj H) ∣ Nat.card (GL ι K) :=
-  (Dvd.intro _ (Subgroup.card_eq_card_quotient_mul_card_subgroup _).symm).trans
-    (Subgroup.card_subgroup_dvd_card H)
 
 theorem padicValNat_two_card_SL {K : Type} [Field K] [Finite K] {e : ℕ}
     (hK : Nat.card K = 2 ^ e) (he : 1 ≤ e) (d : ℕ) [NeZero d] :
@@ -176,7 +151,7 @@ theorem not_ggSixSeventeenExcluded {G : Type} [Group G] {p f N : ℕ} {F : Type}
     rwa [ha, padicValNat_two_card_GL hK he d] at this
   rintro (⟨-, hU | hA | hO⟩ | ⟨-, hL2 | hO⟩ | ⟨-, -, hL2⟩ | ⟨ht, -⟩ | ⟨k, hk⟩)
   · rcases hU with ⟨-, -, K, _, _, hK, ⟨eY⟩⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-    · have := hbound eY (e := 2) (by rw [hK]; norm_num) (by norm_num) 4 (card_statedProj_dvd _)
+    · have := hbound eY (e := 2) (by rw [hK]; norm_num) (by norm_num) 4 (AGLEmbedding.ToralCensus.card_statedProj_dvd_card_gl _)
       norm_num at this
       omega
     all_goals exact absurd h0 (by norm_num)
@@ -192,26 +167,26 @@ theorem not_ggSixSeventeenExcluded {G : Type} [Group G] {p f N : ℕ} {F : Type}
     rw [ha, h360] at this
     omega
   · rcases hO with ⟨-, -, K, _, _, hK, ⟨eY⟩⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-    · have hdvd := card_statedProj_dvd (StatedOmega (StatedQuadPlus 4 K))
+    · have hdvd := AGLEmbedding.ToralCensus.card_statedProj_dvd_card_gl (StatedOmega (StatedQuadPlus 4 K))
       rw [card_GL_congr (finSumFinEquiv (m := 4) (n := 4)) K] at hdvd
       have := hbound eY (e := 1) (by rw [hK]) le_rfl (4 + 4) hdvd
       norm_num at this
       omega
     all_goals exact absurd h0 (by norm_num)
   · rcases hL2 with ⟨-, -, K, _, _, hK, ⟨eY⟩⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-    · have := hbound eY (e := 2) hK (by norm_num) 2 (card_statedProj_dvd _)
+    · have := hbound eY (e := 2) hK (by norm_num) 2 (AGLEmbedding.ToralCensus.card_statedProj_dvd_card_gl _)
       norm_num at this
       omega
     all_goals exact absurd h0 (by norm_num)
   · rcases hO with ⟨-, -, K, _, _, hK, ⟨eY⟩⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-    · have hdvd := card_statedProj_dvd (StatedOmega (StatedQuadPlus 4 K))
+    · have hdvd := AGLEmbedding.ToralCensus.card_statedProj_dvd_card_gl (StatedOmega (StatedQuadPlus 4 K))
       rw [card_GL_congr (finSumFinEquiv (m := 4) (n := 4)) K] at hdvd
       have := hbound eY (e := 1) (by rw [hK]) le_rfl (4 + 4) hdvd
       norm_num at this
       omega
     all_goals exact absurd h0 (by norm_num)
   · rcases hL2 with ⟨-, -, K, _, _, hK, ⟨eY⟩⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-    · have := hbound eY hK (by omega) 2 (card_statedProj_dvd _)
+    · have := hbound eY hK (by omega) 2 (AGLEmbedding.ToralCensus.card_statedProj_dvd_card_gl _)
       norm_num at this
       omega
     all_goals exact absurd h0 (by norm_num)

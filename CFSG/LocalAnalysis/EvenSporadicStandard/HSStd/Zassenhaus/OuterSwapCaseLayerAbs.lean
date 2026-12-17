@@ -71,9 +71,9 @@ theorem J_le_orbit_of_nc {t : Γ} (ht : t * t = 1) {J : Subgroup Γ} (hJs : IsSi
   have hNMc : N ≤ Subgroup.centralizer (M : Set Γ) := by
     refine sup_le ?_ ?_
     · rw [Subgroup.le_centralizer_iff]
-      exact sSup_le fun K' hK' => PartA.le_centralizer_of_ne hK'.1 hK hK'.2.1
+      exact sSup_le fun K' hK' => GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK'.1 hK hK'.2.1
     · rw [Subgroup.le_centralizer_iff]
-      exact sSup_le fun K' hK' => PartA.le_centralizer_of_ne hK'.1 hcK hK'.2.2
+      exact sSup_le fun K' hK' => GH74.GLS.IVK.Proofs2.Ivk94.le_centralizer_of_components' hK'.1 hcK hK'.2.2
   have hNM : ∀ n ∈ N, ∀ m ∈ M, n * m = m * n := fun n hn m hm =>
     (Subgroup.mem_centralizer_iff.1 (hNMc hn) m hm).symm
   have hNt : ∀ n ∈ N, t * n * t⁻¹ ∈ N := by

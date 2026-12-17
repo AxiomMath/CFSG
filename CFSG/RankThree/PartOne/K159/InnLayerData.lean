@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartOne.K159.InnLayer
 public import CFSG.RankThree.PartOne.K159.InnLayerComb
 public import CFSG.RankThree.PartOne.S15K.LayerData
 import CFSG.RankThree.PartOne.S10.PlaneTwoGroupLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -56,8 +60,8 @@ theorem mem_E_of_commute [Finite G] {p : ℕ} {A c : _} {L E : Subgroup G}
       exact hzp
   set F : Subgroup G := Subgroup.closure S with hF
   have hFcomm : ∀ x ∈ F, ∀ y ∈ F, x * y = y * x := fun x hx y hy =>
-    (commute_of_mem_closure' hScomm hx hy).eq
-  have hFpow : ∀ x ∈ F, x ^ p = 1 := fun x hx => pow_eq_one_of_mem_closure' hScomm hSpow hx
+    (commute_of_mem_closure_pairwise hScomm hx hy).eq
+  have hFpow : ∀ x ∈ F, x ^ p = 1 := fun x hx => CentralCover.pow_eq_one_of_mem_closure hScomm hSpow hx
   have hEF : E ≤ F := fun x hx => Subgroup.subset_closure (Or.inl hx)
   have hFA : F ≤ Subgroup.centralizer (A : Set G) := by
     have hle : F ≤ Subgroup.centralizer (E : Set G) := by
@@ -141,8 +145,8 @@ theorem kfInnLayerInner_of_data (hdata : KFInnLayerData) : KFInnLayerInner := by
           rw [Subgroup.commutator_def]
           refine (Subgroup.closure_le _).2 ?_
           rintro _ ⟨y₁, hy₁, y₂, hy₂, rfl⟩
-          obtain ⟨i₁, hi₁, d₁, hd₁, h₁⟩ := PlaneCommuting.exists_mul_of_mem_sup hIC (hYIC hy₁)
-          obtain ⟨i₂, hi₂, d₂, hd₂, h₂⟩ := PlaneCommuting.exists_mul_of_mem_sup hIC (hYIC hy₂)
+          obtain ⟨i₁, hi₁, d₁, hd₁, h₁⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hIC (hYIC hy₁)
+          obtain ⟨i₂, hi₂, d₂, hd₂, h₂⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hIC (hYIC hy₂)
           have hinH : ∀ y ∈ Y, ∀ i ∈ I, ∀ d ∈ C, y = i * d → i ∈ H := by
             intro y hy i hi d hd hyid
             refine ⟨hi, ?_⟩
@@ -194,7 +198,7 @@ theorem kfInnLayerInner_of_data (hdata : KFInnLayerData) : KFInnLayerInner := by
   have hzC : (z : G) ∈ Subgroup.centralizer (thetaLayer p e : Set G) := z.2.2
   have hzo' : orderOf (z : G) = p := by rw [Subgroup.orderOf_coe]; exact hzo
   have hY₀C : ∀ a ∈ Y₀, ∀ b ∈ C, a * b = b * a := fun a ha b hb => hIC a (hY₀I ha) b hb
-  obtain ⟨y, hy, d, hd, hzyd⟩ := PlaneCommuting.exists_mul_of_mem_sup hY₀C (hLeW hzL)
+  obtain ⟨y, hy, d, hd, hzyd⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hY₀C (hLeW hzL)
   have hyZ : y ∈ Y₀ ⊓ Subgroup.centralizer (Y₀ : Set G) := by
     refine ⟨hy, ?_⟩
     show y ∈ Subgroup.centralizer (Y₀ : Set G)

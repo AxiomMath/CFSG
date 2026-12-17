@@ -10,6 +10,9 @@ import CFSG.FeitThompson.Local.PuigCenterNontrivialCharacteristic
 import CFSG.FeitThompson.Local.CentralSylowFixedFreeCycle
 import CFSG.FeitThompson.Local.InvariantRankTwoFactorsFixedFreeCycle
 import CFSG.FeitThompson.Local.TrivialComplementaryCoreMaximalSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -23,19 +26,9 @@ open Subgroup
 variable {G : Type*} [Group G] [Finite G] {p : ℕ}
 
 omit [Finite G] in
-theorem subgroupOf_le_normalizer_subgroupOf {M P K : Subgroup G}
-    (h : P ≤ normalizer (K : Set G)) :
-    P.subgroupOf M ≤ normalizer ((K.subgroupOf M : Subgroup ↥M) : Set ↥M) := by
-  intro x hx
-  rw [mem_normalizer_iff]
-  intro y
-  have hxK := mem_normalizer_iff.1 (h (mem_subgroupOf.1 hx))
-  simpa [mem_subgroupOf] using hxK (y : G)
-
-omit [Finite G] in
 theorem le_normalizer_map_subtype_of_normal {M : Subgroup G} {N : Subgroup ↥M} (hN : N.Normal) :
     M ≤ normalizer ((N.map M.subtype : Subgroup G) : Set G) := by
-  refine le_normalizer_of_normal_subgroupOf (Subgroup.map_subtype_le N) ?_
+  refine le_normalizer_of_subgroupOf_normal (Subgroup.map_subtype_le N) ?_
   rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective M.subtype_injective]
   exact hN
 
@@ -51,7 +44,7 @@ theorem le_pComplCoreIn_of_control {M P B : Subgroup G} [Group.IsSolvable ↥M] 
   have hcardP : Nat.card ↥(P.subgroupOf M) = p ^ (Nat.card ↥M).factorization p := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hPM).toEquiv, hPcard]
   have h1 := le_pComplCore_of_coprime_of_le_normalizer (X := ↥M) hp (by rwa [hcardK])
-    hcardP (subgroupOf_le_normalizer_subgroupOf hPK)
+    hcardP (normalizer_subgroupOf_of_le hPK)
   have h2 := Subgroup.map_mono (f := M.subtype) h1
   rwa [subgroupOf_map_subtype, inf_eq_left.2 hKM, ← pComplCoreIn_eq] at h2
 
@@ -112,7 +105,7 @@ theorem normalizer_le_of_control_of_coprime [IsSimpleGroup G]
       have h := le_normalizer_map_subtype_of_normal hnormal
       rwa [map_map_puigCenter_subgroupOf hPM] at h
     rw [← normalizer_eq_of_isCoatom hM hKne hKM hMK, hKdef]
-    exact normalizer_le_normalizer_map_subtype P (puigCenter ↥P)
+    exact normalizer_le_normalizer_map_characteristic P (puigCenter ↥P)
   ·
     rw [← normalizer_eq_of_isCoatom hM hD (pComplCoreIn_le p M) (le_normalizer_pComplCoreIn p M)]
     exact normalizer_le_normalizer_pComplCoreIn hp hPM hPcard hBP hcontrol

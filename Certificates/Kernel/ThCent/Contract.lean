@@ -1,7 +1,6 @@
 
 module
 
-public import Certificates.Kernel.ThCent.ContractBase
 
 public import Certificates.Kernel.ThCent.Consumers
 

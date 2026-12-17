@@ -112,25 +112,6 @@ theorem exists_commutator_of_isPlaneDiagonal {X : Type*} [Group X] [Finite X] {p
   calc d = (d' : X)⁻¹ * (g * d' * g⁻¹) := h3.symm
     _ = d'⁻¹ * g * d' * g⁻¹ := by group
 
-theorem glaPLayer_top_eq_bot_of_subgroup {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
-    (H : Subgroup X) (h : GLAPLayer p H = ⊥) : GLAPLayer p (⊤ : Subgroup H) = ⊥ := by
-  have hle : GLAPLayer p (⊤ : Subgroup H) ≤ (GLAPLayer p H).comap H.subtype := by
-    unfold GLAPLayer
-    refine sSup_le fun J hJ => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    have hker : Nat.Coprime p (Nat.card ↥((⊤ : Subgroup H) ⊓ H.subtype.ker)) := by
-      have : (⊤ : Subgroup H) ⊓ H.subtype.ker = ⊥ := by simp
-      rw [this, Subgroup.card_bot]
-      exact Nat.coprime_one_right p
-    have h1 := CFSG.LocalAnalysis.GLTheoremB.glaPComponent_map hp H.subtype hker hJ
-    have htop : (⊤ : Subgroup H).map H.subtype = H :=
-      le_antisymm (by rintro _ ⟨y, -, rfl⟩; exact y.2)
-        fun y hy => ⟨⟨y, hy⟩, Subgroup.mem_top _, rfl⟩
-    rw [htop] at h1
-    exact le_sSup h1
-  rw [h, MonoidHom.comap_bot, Subgroup.ker_subtype] at hle
-  exact le_bot_iff.1 hle
-
 theorem glaPPrimeCoreOf_top_eq_bot_of_subgroup {X : Type} [Group X] {p : ℕ} (H : Subgroup X)
     (h : GLAPPrimeCoreOf p H = ⊥) : GLAPPrimeCoreOf p (⊤ : Subgroup H) = ⊥ := by
   have hcore : GLAPPrimeCore p H = ⊥ := by
@@ -229,7 +210,7 @@ theorem signalizer_eq_bot_of_constrained {X : Type} [Group X] [Finite X] {p : �
         exact Subgroup.mem_subgroupOf.2 (hle ⟨y, hy, rfl⟩)
       · exact hBE'
     have key := GL83.I_20_1_proved (centralizer ({d} : Set X)) p hp hp2
-      (glaPLayer_top_eq_bot_of_subgroup hp (centralizer ({d} : Set X)) hlay)
+      (GLTheoremB.MovingAround.Lemma1114.top_layer_eq_bot hp (centralizer ({d} : Set X)) hlay)
       (D.subgroupOf (centralizer ({d} : Set X))) hB hmax
     have hcoreH := glaPPrimeCoreOf_top_eq_bot_of_subgroup (centralizer ({d} : Set X)) hcore
     have hYcop : Nat.Coprime p (Nat.card ↥((T ⊓ centralizer ({d} : Set X)).subgroupOf
@@ -456,7 +437,7 @@ theorem three_le_pRank_centralizer_of_normal {P : Type*} [Group P] [Finite P] {p
       have h3 : j * p ≤ 1 * p := Nat.mul_le_mul_right p (by omega)
       omega
     have hH'el : IsElemAbelian p (E ⊓ C) := hE.mono inf_le_left
-    have hKel : IsElemAbelian p (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hxp
+    have hKel : IsElemAbelian p (Subgroup.zpowers x) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp
     have hcomm : ∀ a ∈ E ⊓ C, ∀ b ∈ Subgroup.zpowers x, a * b = b * a := by
       intro a ha b hb
       have hax : a * x = x * a := Subgroup.mem_centralizer_singleton_iff.1 ha.2

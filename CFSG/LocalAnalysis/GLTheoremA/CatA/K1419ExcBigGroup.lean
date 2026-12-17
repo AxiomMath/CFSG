@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcBigDefs
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcInner
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcTwistedBad
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcEmb
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -38,14 +39,6 @@ theorem k1419e_card_mul_dvd_of_le {G : Type} [Group G] {P : Subgroup G} [Finite 
   have hdvd := Up34Chev2.card_mul_dvd_card_centerQuotient (X.subgroupOf P) (Y.subgroupOf P)
     (Z.subgroupOf P) (hcomm hXY) (hcomm hXZ) (hcomm hYZ) (hcl hX cX) (hcl hY cY) (hcl hZ cZ)
   rwa [hcardA hX, hcardA hY, hcardA hZ] at hdvd
-
-theorem k1419e_three_dvd_sl2_card (m : ℕ) : 3 ∣ 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
-  refine Dvd.dvd.mul_left ?_ _
-  have h : (2 ^ m) ^ 2 = 4 ^ m := by
-    rw [← pow_mul, mul_comm, pow_mul]
-    norm_num
-  rw [h]
-  simpa using Nat.sub_dvd_pow_sub_pow 4 1 m
 
 section RankOne
 
@@ -85,8 +78,8 @@ theorem k1419e_dvd_27_aux {τ : Tag} {M : Type} [CommGroup M]
   have hΨ := isRootComponent_componentRoots (χ := χ) i
   have hle : ∀ β ∈ componentRoots χ i, (rootSL2 τ K β).range ≤ componentRootSpan K χ i := by
     intro β hβ
-    rw [range_rootSL2_of_isRoot (hΨ.isRoot β hβ)]
-    exact sup_le (rootSubgroup_le_rootSpan hβ) (rootSubgroup_le_rootSpan (hΨ.neg_mem β hβ))
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq (hΨ.isRoot β hβ)]
+    exact sup_le (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hβ) (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (hΨ.neg_mem β hβ))
   have hcomm : ∀ {β γ : Fin τ.rank → ℤ}, β ∈ componentRoots χ i → γ ∈ componentRoots χ i →
       k1419eStrongOrth τ β γ → ∀ a ∈ (rootSL2 τ K β).range, ∀ b ∈ (rootSL2 τ K γ).range,
         a * b = b * a :=
@@ -123,7 +116,7 @@ theorem k1419e_dvd_27_of_triple {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 ∨ τ =
   rw [← Nat.card_congr e.toEquiv]
   refine k1419e_dvd_27_aux i (K := fixSubfield D.σ) ?_ htr
   rw [D.hKcard]
-  exact k1419e_three_dvd_sl2_card _
+  exact three_dvd_card_mul _
 
 end Rational
 

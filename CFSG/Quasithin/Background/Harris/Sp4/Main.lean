@@ -58,7 +58,7 @@ theorem m_le_of_label {Γ A L : Subgroup (GLV V)} {m : ℕ} (hs : OneCompSetting
 
 theorem finrank_eq_of_addEquiv {F : Type} [Field F] {f : ℕ} (hF : Nat.card F = 2 ^ f)
     (θ : V ≃+ (Fin 4 → F)) : Module.finrank (ZMod 2) V = 4 * f := by
-  have h1 := CFSG.Quasithin.B42Sp4.natCard_eq_two_pow_finrank (U := V)
+  have h1 := HardMathSupport.U4FF.ClassFinal.natCard_eq_two_pow_finrank_base (X := V)
   have h2 : Nat.card V = 2 ^ (f * 4) := by
     rw [Nat.card_congr θ.toEquiv, Nat.card_fun, hF, ← pow_mul, Nat.card_eq_fintype_card,
       Fintype.card_fin]
@@ -82,7 +82,7 @@ theorem case9_holds {Γ A L : Subgroup (GLV V)} {m : ℕ} (hs : OneCompSetting �
   have hm := m_add_two_le hf (m_bounds hs hf φ)
   obtain ⟨d, S, hd1, hDcard, -, hfd, hdimD, hsingle⟩ := exists_label hKf (by omega) (piOf L φ) hnt
   have hdimV : Module.finrank (ZMod 2) V = d * 4 ^ S.card := by
-    rw [finrank_eq_mul_of_card hDcard, hdimD]
+    rw [L2.finrank_eq_mul_of_card hDcard, hdimD]
   have hs1 : S.card = 1 := s_eq_one hfd (hdimV ▸ hs.bound) hm
   have hdim4 : Module.finrank (EndRing (CFSG.Quasithin.B42Sp4.repOf (piOf L φ))) V = 4 := by
     rw [hdimD, hs1]; norm_num
@@ -98,7 +98,7 @@ theorem case9_holds {Γ A L : Subgroup (GLV V)} {m : ℕ} (hs : OneCompSetting �
     ?_, ?_⟩
   · have := hs.bound
     omega
-  · refine endIsField_of_natCard hs.L_irr ?_
+  · refine G2.endIsField_of_natCard hs.L_irr ?_
     rw [natCard_endCommutant_eq L φ, hDcard, hdf]
   · let ψ : V ≃ₗ[ZMod 2] (Fin 4 → GaloisField 2 f) :=
       LinearEquiv.mk (AddMonoidHom.toZModLinearMap 2 θ.toAddMonoidHom) θ.symm θ.left_inv

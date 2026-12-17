@@ -45,22 +45,6 @@ theorem jcore_inner_torus {U : Type} [Group U] (Δ : UniversalRootDatum U) {G : 
       IsComponentOf J (Subgroup.centralizer ({u} : Set (ggU t n f).K)) →
       ∃ γ ∈ (ggU t n f).D.roots, ggRootLevi (ggU t n f).D γ ≤ J
 
-private theorem jcore_range_inf_centralizer {L : Type} [Group L] {G : Type} [Group G]
-    {ψ : L →* G} (hinj : Function.Injective ψ) {x : G} {s : L}
-    (hs : (x, s) ∈ LayerFacts.ggConjPairs ψ) :
-    ψ.range ⊓ Subgroup.centralizer {x} = (Subgroup.centralizer {s}).map ψ := by
-  have key : ∀ z, ψ z * x = x * ψ z ↔ z * s = s * z := fun z => by
-    rw [eq_comm, ← mul_inv_eq_iff_eq_mul, ← LayerFacts.mem_ggConjPairs.mp hs z, hinj.eq_iff,
-      mul_inv_eq_iff_eq_mul, eq_comm]
-  ext g
-  simp only [Subgroup.mem_inf, MonoidHom.mem_range, Subgroup.mem_map,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨⟨z, rfl⟩, hz⟩
-    exact ⟨z, (key z).mp hz, rfl⟩
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨⟨z, rfl⟩, (key z).mpr hz⟩
-
 theorem ggJRootCoreAt_of_torus
     {t : StatedLieTag}
     (hZ : ∀ n f, StatedLieAdmissible t n 2 f → 3 ≤ bnRank t n →

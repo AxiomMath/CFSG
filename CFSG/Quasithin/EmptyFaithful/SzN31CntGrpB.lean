@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzN31CntGrpC
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Quasithin.Background.G9Stmts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,18 +18,9 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem le_normalizer_of_forall_conj_mem {Γ H : Subgroup G}
-    (h : ∀ γ ∈ Γ, ∀ x ∈ H, γ * x * γ⁻¹ ∈ H) : Γ ≤ Subgroup.normalizer (H : Set G) := by
-  intro γ hγ
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h γ hγ x hx, fun hx => ?_⟩
-  have := h γ⁻¹ (Γ.inv_mem hγ) _ hx
-  simpa [mul_assoc] using this
-
 theorem le_normalizer_fitting (Γ : Subgroup G) :
     Γ ≤ Subgroup.normalizer (((genFittingFitting ↥Γ).map Γ.subtype : Subgroup G) : Set G) := by
-  refine le_normalizer_of_forall_conj_mem fun γ hγ x hx => ?_
+  refine le_normalizer_of_forall_conj fun γ hγ x hx => ?_
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
   have hN : (genFittingFitting ↥Γ).Normal := CFSG.fittingSubgroup_normal
   exact Subgroup.mem_map.2 ⟨⟨γ, hγ⟩ * y * ⟨γ, hγ⟩⁻¹, hN.conj_mem y hy ⟨γ, hγ⟩, by simp⟩
@@ -128,7 +120,7 @@ instance finite_linearEquiv_zmod2 (V : Type) [AddCommGroup V] [Module (ZMod 2) V
 
 theorem le_normalizer_pCoreOf (p : ℕ) (Γ : Subgroup (GLV V)) :
     Γ ≤ Subgroup.normalizer (pCoreOf p Γ : Set (GLV V)) :=
-  le_normalizer_of_forall_conj_mem (pCoreOf_normal_conj p Γ)
+  le_normalizer_of_forall_conj (pCoreOf_normal_conj p Γ)
 
 theorem odd_card_pCoreOf [Finite V] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (Γ : Subgroup (GLV V)) :
     Odd (Nat.card ↥(pCoreOf p Γ)) := by

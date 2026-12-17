@@ -6,6 +6,11 @@ public import CFSG.RankThree.OddKernel.OddLift
 public import CFSG.RankThree.Coprime.InvolutionFixedRankBound
 public import CFSG.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 public import CFSG.Assembly.LowTwoRank
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,35 +20,6 @@ open Subgroup CFSG.SectionRank CFSG.SectionRank.Ccomm CFSG.Assembly.RankThreeEve
 open scoped commutatorElement
 
 universe u
-
-theorem isPerfect_of_isSimpleGroup' {S : Type*} [Group S] [IsSimpleGroup S]
-    (hnab : ∃ a b : S, a * b ≠ b * a) : Group.IsPerfect S := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have hc : ⁅a, b⁆ ∈ commutator S :=
-      Subgroup.commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-    exact hc
-  · exact h
-
-theorem even_card_of_isQuasisimple {K : Type*} [Group K] [Finite K] (hK : IsQuasisimple K) :
-    Even (Nat.card K) := by
-  obtain ⟨-, hs, hnab⟩ := hK
-  have heven := (CFSG.ComponentClassification.SimpleEvenOrder.nonabelian_simple_even hnab).1
-  obtain ⟨k, hk⟩ := Subgroup.card_quotient_dvd_card (center K)
-  rw [hk]
-  exact heven.mul_right k
-
-theorem isSimpleGroup_of_isQuasisimple {K : Type*} [Group K] (hK : IsQuasisimple K)
-    (hZ : center K = ⊥) : IsSimpleGroup K ∧ ∃ a b : K, a * b ≠ b * a := by
-  obtain ⟨-, hs, a, b, hab⟩ := hK
-  let e : K ⧸ center K ≃* K :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨e.symm.isSimpleGroup, e a, e b, fun h => hab (e.injective ?_)⟩
-  rw [map_mul, map_mul, h]
 
 theorem center_eq_bot_of_isComponent {S : Type*} [Group S] [Finite S] (hE : layer S = ⊤)
     (hZ : center S = ⊥) {K : Subgroup S} (hK : IsComponent K) : center K = ⊥ := by
@@ -84,44 +60,6 @@ theorem exists_four_group_of_isSimpleGroup {K : Type u} [Group K] [Finite K] [Is
     rw [← map_pow, hE.2 x (hE'E hx), map_one]
   · rw [Subgroup.card_map_of_injective f.injective, hE'4]
     norm_num
-
-theorem exists_elementary_sixteen {S : Type*} [Group S] {V₁ V₂ : Subgroup S}
-    (h₁c : ∀ x ∈ V₁, ∀ y ∈ V₁, x * y = y * x) (h₂c : ∀ x ∈ V₂, ∀ y ∈ V₂, x * y = y * x)
-    (h₁2 : ∀ x ∈ V₁, x ^ 2 = 1) (h₂2 : ∀ x ∈ V₂, x ^ 2 = 1) (h₁4 : Nat.card V₁ = 4)
-    (h₂4 : Nat.card V₂ = 4) (h12 : ∀ x ∈ V₁, ∀ y ∈ V₂, x * y = y * x) (hinf : V₁ ⊓ V₂ = ⊥) :
-    ∃ V : Subgroup S, (∀ x ∈ V, ∀ y ∈ V, x * y = y * x) ∧ (∀ x ∈ V, x ^ 2 = 1) ∧
-      Nat.card V = 16 := by
-  have hcomm : ∀ (a : V₁) (b : V₂), Commute (V₁.subtype a) (V₂.subtype b) :=
-    fun a b => h12 a a.2 b b.2
-  set f : V₁ × V₂ →* S := V₁.subtype.noncommCoprod V₂.subtype hcomm with hf
-  have hfapp : ∀ x : V₁ × V₂, f x = (x.1 : S) * (x.2 : S) := fun x => rfl
-  have hinj : Function.Injective f := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    rintro ⟨a, b⟩ hx
-    rw [MonoidHom.mem_ker, hfapp] at hx
-    have ha : (a : S) = (b : S)⁻¹ := eq_inv_of_mul_eq_one_left hx
-    have hab : (a : S) ∈ V₁ ⊓ V₂ := ⟨a.2, ha ▸ V₂.inv_mem b.2⟩
-    rw [hinf, mem_bot] at hab
-    have hb : (b : S) = 1 := by rw [hab] at ha; exact inv_eq_one.mp ha.symm
-    exact mem_bot.mpr (Prod.ext (Subtype.ext hab) (Subtype.ext hb))
-  have hfc : ∀ x y : V₁ × V₂, f x * f y = f y * f x := by
-    intro x y
-    rw [← map_mul, ← map_mul]
-    congr 1
-    exact Prod.ext (Subtype.ext (h₁c _ x.1.2 _ y.1.2)) (Subtype.ext (h₂c _ x.2.2 _ y.2.2))
-  refine ⟨f.range, ?_, ?_, ?_⟩
-  · rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
-    exact hfc x y
-  · rintro _ ⟨x, rfl⟩
-    rw [← map_pow]
-    have : x ^ 2 = 1 := Prod.ext (Subtype.ext (h₁2 _ x.1.2)) (Subtype.ext (h₂2 _ x.2.2))
-    rw [this, map_one]
-  · rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm, Nat.card_prod, h₁4, h₂4]
-
-theorem pRank_le_of_injective {p : ℕ} (hp : 1 < p) {G H : Type*} [Group G] [Group H]
-    [Finite G] [Finite H] (f : G →* H) (hf : Function.Injective f) : pRank p G ≤ pRank p H := by
-  rw [pRank_eq_open_pRank_top, pRank_eq_open_pRank_top]
-  exact pRank_top_le_of_injective hp f hf
 
 section Kernel
 
@@ -204,7 +142,7 @@ theorem le_of_odd_card_normal (hE : layer (Y ⧸ P) = ⊤) (hZ : center (Y ⧸ P
     rcases CFSG.LocalCores.component_normal_subgroup hC hNn with h | h
     · exfalso
       have hdvd := Subgroup.card_dvd_of_le h
-      exact (Nat.not_even_iff_odd.mpr (Odd.of_dvd_nat hNodd hdvd)) (even_card_of_isQuasisimple hC.1)
+      exact (Nat.not_even_iff_odd.mpr (Odd.of_dvd_nat hNodd hdvd)) (GH74.GLS.Prop27.even_card_of_quasisimple hC.1)
     · exact (Subgroup.commutator_eq_bot_iff_le_centralizer).1 h
   have hlayer : layer (Y ⧸ P) ≤ centralizer (N.map π : Set (Y ⧸ P)) :=
     sSup_le fun C hC => hcomm C hC
@@ -270,7 +208,7 @@ theorem false_of_elementary_sixteen (hp2 : p ≠ 2) (hP : IsPGroup p P)
       have h1 : (g.codRestrict _ hg x : Y) = (g.codRestrict _ hg y : Y) := by rw [hxy]
       change g x = g y at h1
       exact Subtype.ext (Subtype.ext (Subtype.ext h1))
-    exact (pRank_le_of_injective hp.out.one_lt _ hginj).trans (hfix a ha2)
+    exact (ComponentClassification.FooteLit.pRank_le_pRank_of_injective hp.out.one_lt _ hginj).trans (hfix a ha2)
   have hbound := (CFSG.RankThree.Coprime.class_two_involution_fixed_rank_bound
     (hp.out.odd_of_ne_two hp2) hDp (hexp ▸ dvd_rfl) hclass' 4 2 (by rw [hA16]; norm_num) hm).1
   omega
@@ -308,8 +246,8 @@ theorem eq_of_isComponent (hp2 : p ≠ 2) (hP : IsPGroup p P) (hE : layer (Y ⧸
     (CFSG.LocalCores.distinct_components_commute h₁ h₂).resolve_left hne
   have hZ₁ := center_eq_bot_of_isComponent hE hZ h₁
   have hZ₂ := center_eq_bot_of_isComponent hE hZ h₂
-  obtain ⟨hs₁, hnab₁⟩ := isSimpleGroup_of_isQuasisimple h₁.1 hZ₁
-  obtain ⟨hs₂, hnab₂⟩ := isSimpleGroup_of_isQuasisimple h₂.1 hZ₂
+  obtain ⟨hs₁, hnab₁⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre h₁.1 hZ₁
+  obtain ⟨hs₂, hnab₂⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre h₂.1 hZ₂
   obtain ⟨V₁, hV₁c, hV₁2, hV₁4⟩ := exists_four_group_of_isSimpleGroup hnab₁
   obtain ⟨V₂, hV₂c, hV₂2, hV₂4⟩ := exists_four_group_of_isSimpleGroup hnab₂
   have h12 : C₁ ≤ centralizer (C₂ : Set (Y ⧸ P)) :=
@@ -424,15 +362,11 @@ theorem exists_range_hom_quotient {Y H : Type*} [Group Y] [Group H] (α : Y →*
       rw [hy]
       exact P.mul_mem hx (hKP (MonoidHom.mem_ker.2 h1))
 
-theorem le_pCore {p : ℕ} {G : Type*} [Group G] {N : Subgroup G} (hN : N.Normal)
-    (hNp : IsPGroup p N) : N ≤ CFSG.pCore p G :=
-  le_sSup ⟨hN, hNp⟩
-
 theorem eq_pCore_of_simple_quotient {p : ℕ} {R S : Type*} [Group R] [Group S] [Finite S]
     [IsSimpleGroup S] (hnab : ∃ a b : S, a * b ≠ b * a) (φ : R →* S)
     (hφ : Function.Surjective φ) [Fact p.Prime] (hBp : IsPGroup p φ.ker) :
     φ.ker = CFSG.pCore p R := by
-  refine le_antisymm (le_pCore inferInstance hBp) ?_
+  refine le_antisymm (Assembly.Dichotomy.CentralizerContainment.le_pCore_assembly inferInstance hBp) ?_
   have hOn : (CFSG.pCore p R).Normal := CFSG.pCore_normal
   have hOp : IsPGroup p (CFSG.pCore p R) := CFSG.pCore_isPGroup
   have := hOn.map φ hφ
@@ -443,7 +377,7 @@ theorem eq_pCore_of_simple_quotient {p : ℕ} {R S : Type*} [Group R] [Group S] 
       have h := hOp.map φ
       rw [htop] at h
       exact h.of_equiv Subgroup.topEquiv
-    have : Group.IsPerfect S := isPerfect_of_isSimpleGroup' hnab
+    have : Group.IsPerfect S := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab
     obtain ⟨a, b, hab⟩ := hnab
     have : Nontrivial S := ⟨⟨a * b, b * a, hab⟩⟩
     exact Group.IsPerfect.not_isNilpotent S hSp.isNilpotent
@@ -510,7 +444,7 @@ theorem noncentral_odd_prime_kernel_simple_quotient {p : ℕ} [hp : Fact p.Prime
   have hSq : IsQuasisimple (Y ⧸ P) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv hC.1
   have hSsn : IsSimpleGroup (Y ⧸ P) ∧ ∃ a b : Y ⧸ P, a * b ≠ b * a :=
-    isSimpleGroup_of_isQuasisimple hSq hZ
+    LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre hSq hZ
   obtain ⟨hSs, hSnab⟩ := hSsn
   have hψex := exists_range_hom_quotient α hKP
   obtain ⟨ψ, hψs, hψker, hψapp⟩ := hψex

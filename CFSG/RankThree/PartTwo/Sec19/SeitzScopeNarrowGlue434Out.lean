@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SeitzScopeNarrowGlue434Rest
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSeitzCycTransport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -148,7 +149,7 @@ theorem oddPrimeFieldPlanesInner_holds : Sec19.OddPrimeFieldPlanesInner := by
       (not_three_dvd_card_outer_twistedA_three_prime hq3 hq1 hv) hE
   · change d = LieTypeIndex.B 2 q at hd
     subst hd
-    have := isElementaryAbelian_of_isElemAbelian hE
+    have := Open.IsElemAbelian.isElementaryAbelian hE
     intro φ hφ
     exact mem_range_conj_B2_prime hq3 hq1 hv hφ
   · change d = LieTypeIndex.G2 q at hd

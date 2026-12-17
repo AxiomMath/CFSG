@@ -39,23 +39,11 @@ theorem ggI1PairRank_of_pairs (hA24 : GGI1PairRankOn GGPairA24) (hBC : GGI1PairR
       GGPairI1 p labL labJ → GGHasLabel labL (L ⧸ Subgroup.center L) →
       GGHasLabel labJ (J ⧸ Subgroup.center J) → Bs ⊓ Subgroup.centralizer (J : Set G) ≤ D
 
-private theorem tpi1_isElemAbelian_range_of_comm {X Y : Type*} [Group X] [Group Y] {p : ℕ}
-    (hcomm : ∀ a b : X, a * b = b * a) (hexp : ∀ a : X, a ^ p = 1) (f : X →* Y) :
-    IsElemAbelian p f.range := by
-  refine ⟨⟨⟨fun u v => ?_⟩⟩, ?_⟩
-  · obtain ⟨_, ⟨a, rfl⟩⟩ := u
-    obtain ⟨_, ⟨b, rfl⟩⟩ := v
-    apply Subtype.ext
-    change f a * f b = f b * f a
-    rw [← map_mul, ← map_mul, hcomm a b]
-  · rintro _ ⟨a, rfl⟩
-    rw [← map_pow, hexp a, map_one]
-
-private theorem tpi1_isElemAbelian_ggAutsOf {G : Type*} [Group G] {X S : Subgroup G} {p : ℕ}
+public theorem tpi1_isElemAbelian_ggAutsOf {G : Type*} [Group G] {X S : Subgroup G} {p : ℕ}
     (h : S ≤ Subgroup.normalizer (X : Set G)) (hS : IsElemAbelian p S) :
     IsElemAbelian p (ggAutsOf X S h) := by
   rw [ggAutsOf]
-  exact tpi1_isElemAbelian_range_of_comm (fun a b => hS.1.is_comm.comm a b)
+  exact LocalAnalysis.UniquenessCase.PartTwo.s1614e3_isElemAbelian_range (fun a b => hS.1.is_comm.comm a b)
     (fun a => Subtype.ext (by simpa using hS.2 a a.2))
     (X.normalizerMonoidHom.comp (Subgroup.inclusion h))
 
@@ -119,7 +107,7 @@ theorem ggI1OfPairL_of_rank (h : GGI1PairRank) : GGI1OfPairL := by
     exact hpre.2.2.2.2.2.1
   have hcomp : IsComponentOf (J.subgroupOf L) (ggAutFixedSubgroup ybar) :=
     isComponentOf_subgroupOf_ggAutFixed hy₀N hJL hJc_y
-  have hC_elem : IsElemAbelian p C := TableB.isElemAbelian_mono hBsElem inf_le_left
+  have hC_elem : IsElemAbelian p C := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBsElem inf_le_left
   have hE_elem : IsElemAbelian p E := tpi1_isElemAbelian_ggAutsOf hCL hC_elem
   have hy₀E : ybar ∈ E := (mem_ggAutsOf hCL).2 ⟨y₀, hy₀C, rfl⟩
   have hybar_ne : ybar ≠ 1 := by
@@ -134,7 +122,7 @@ theorem ggI1OfPairL_of_rank (h : GGI1PairRank) : GGI1OfPairL := by
     obtain ⟨c, hcC, hce⟩ := (mem_ggAutsOf hCL).1 he
     rw [← hce]
     apply Subtype.ext
-    rw [normalizerMonoidHom_apply_coe]
+    rw [GGRootNorm.coe_normalizerMonoidHom]
     have hcJ : c ∈ Subgroup.centralizer (J : Set G) := hcC.2
     have hjJ : (j : G) ∈ J := Subgroup.mem_subgroupOf.mp hj
     have hcomm : c * (j : G) = (j : G) * c :=
@@ -160,9 +148,9 @@ theorem ggI1OfPairL_of_rank (h : GGI1PairRank) : GGI1OfPairL := by
     rw [Nat.card_zpowers, orderOf_eq_prime (hE_elem.2 ybar hy₀E) hybar_ne] at h1
     exact h1
   have hker_elem : IsElemAbelian p (C ⊓ Subgroup.centralizer (L : Set G)) :=
-    TableB.isElemAbelian_mono hC_elem inf_le_left
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hC_elem inf_le_left
   have hker_cyc : IsCyclic ↥(C ⊓ Subgroup.centralizer (L : Set G)) :=
-    hcyc _ inf_le_right (isPGroup_of_isElemAbelian hker_elem)
+    hcyc _ inf_le_right (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hker_elem)
   have hker_le : Nat.card ↥(C ⊓ Subgroup.centralizer (L : Set G)) ≤ p :=
     TableB.card_le_of_isCyclic hp.pos hker_cyc hker_elem.2
   have hcardC : Nat.card E * Nat.card ↥(C ⊓ Subgroup.centralizer (L : Set G)) = Nat.card C :=

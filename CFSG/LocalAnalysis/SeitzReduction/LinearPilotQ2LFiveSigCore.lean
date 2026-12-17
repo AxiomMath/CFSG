@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSigMat
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveOmeX
 public import CFSG.Quasithin.Background.A3ComponentsBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,10 +17,6 @@ open CFSG.LocalAnalysis.ComponentInitial (LinearFlag.unitriangular)
 section Matrices
 
 variable {F : Type*} [Field F]
-
-theorem sigSL_ext {n : ℕ} {R : Type*} [CommRing R] {A B : SpecialLinearGroup (Fin n) R}
-    (h : (A : Matrix (Fin n) (Fin n) R) = (B : Matrix (Fin n) (Fin n) R)) : A = B :=
-  Subtype.ext h
 
 theorem apply_last_castSucc_eq_zero_of_isColRadical {M R : Matrix (Fin 4) (Fin 4) F} (j : Fin 3)
     (hR : IsColRadical R) (h : R * M = M * colRadMat (Pi.single j 1)) :
@@ -311,7 +310,7 @@ theorem IsFieldModuleData.exists_untwist (h : IsFieldModuleData N W₁ S₀ p b)
           LinearFlag.unitriangular 4 F := by
     intro i j hij
     refine h.conj_mem_unitriangular_of_twist htS₀ hpt (leviEmbed_mem_unitriangular
-      (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.transvection_mem_unitriangular hij 1)) ?_
+      (QuasithinUnique.K1.transvection_mem_unitriangular hij 1)) ?_
     rw [map_leviEmbed, map_self_transvection_one]
   have hblock : ∀ (i j : Fin 3) (hij : i < j),
       ((c * leviEmbed F (Matrix.SpecialLinearGroup.transvection hij.ne (1 : F)) * c⁻¹ :
@@ -506,7 +505,7 @@ theorem IsFieldModuleData.perfectCore_le_leviPre (h : IsFieldModuleData N W₁ S
     have hpw : (p w : Matrix (Fin 4) (Fin 4) F) = colRadMat (Pi.single j 1) :=
       (h.isColRadical hF hW₂S₀ hS₀W₂ hZ hw).ext (isColRadical_colRadMat _)
         (by rw [hwv, colRadVec_colRadMat])
-    have hxw : x * w * x⁻¹ ∈ W₁ ⊔ W₂ := (mem_normalizer_iff.1 (hKW hx) w).1 (mem_sup_right hw)
+    have hxw : x * w * x⁻¹ ∈ W₁ ⊔ W₂ := (mem_normalizer_iff.1 (hKW hx) w).1 (Subgroup.mem_sup_right hw)
     have hxwN : x * w * x⁻¹ ∈ N := mul_mem (mul_mem hxN hwN) (inv_mem hxN)
     have hR := (h.mem_sup_iff hF hW₂S₀ hS₀W₂ hW₂c hZ hxwN).1 hxw
     refine apply_last_castSucc_eq_zero_of_isColRadical j hR ?_
@@ -574,15 +573,15 @@ theorem IsFieldModuleData.perfectCore_le_normalizer_of_twist (h : IsFieldModuleD
   have hR : (H.subgroupOf Y).map levY = ⊤ := by
     refine eq_top_of_conj_swap hAu hAAi (fun u hu => ?_) ?_ ?_
     · obtain ⟨s, hs, hsu⟩ := h.exists_mem_sZero (leviEmbed_mem_unitriangular hu)
-      refine ⟨⟨s, hS₀Y hs⟩, mem_subgroupOf.2 (mem_sup_left hs), sigSL_ext ?_⟩
+      refine ⟨⟨s, hS₀Y hs⟩, mem_subgroupOf.2 (Subgroup.mem_sup_left hs), sigSL_ext ?_⟩
       rw [hlevY]
       change (p s : Matrix (Fin 4) (Fin 4) F).submatrix Fin.castSucc Fin.castSucc = u
       rw [hsu, leviBlock_leviEmbed]
     · obtain ⟨x, hxF, hxb⟩ := hsw (swapMat01 F) (map_swapMat01 σ) det_swapMat01
-      exact ⟨levY ⟨x, hF₀Y hxF⟩, ⟨⟨x, hF₀Y hxF⟩, mem_subgroupOf.2 (mem_sup_right hxF), rfl⟩,
+      exact ⟨levY ⟨x, hF₀Y hxF⟩, ⟨⟨x, hF₀Y hxF⟩, mem_subgroupOf.2 (Subgroup.mem_sup_right hxF), rfl⟩,
         by rw [hlevY]; exact hxb⟩
     · obtain ⟨x, hxF, hxb⟩ := hsw (swapMat12 F) (map_swapMat12 σ) det_swapMat12
-      exact ⟨levY ⟨x, hF₀Y hxF⟩, ⟨⟨x, hF₀Y hxF⟩, mem_subgroupOf.2 (mem_sup_right hxF), rfl⟩,
+      exact ⟨levY ⟨x, hF₀Y hxF⟩, ⟨⟨x, hF₀Y hxF⟩, mem_subgroupOf.2 (Subgroup.mem_sup_right hxF), rfl⟩,
         by rw [hlevY]; exact hxb⟩
   have hYH : Y ≤ H := by
     intro y hy
@@ -600,7 +599,7 @@ theorem IsFieldModuleData.perfectCore_le_normalizer_of_twist (h : IsFieldModuleD
       exact h4
     have h5 : (((⟨y, hy⟩ * k⁻¹ : Y)) : G) ∈ W₁ ⊔ W₂ :=
       (h.mem_sup_iff hF hW₂S₀ hS₀W₂ hW₂c hZ (⟨y, hy⟩ * k⁻¹ : Y).2.1).2 h3
-    have h6 : (((⟨y, hy⟩ * k⁻¹ : Y)) : G) ∈ H := mem_sup_left ((sup_le hW₁S₀ hW₂S₀) h5)
+    have h6 : (((⟨y, hy⟩ * k⁻¹ : Y)) : G) ∈ H := Subgroup.mem_sup_left ((sup_le hW₁S₀ hW₂S₀) h5)
     have h7 : ((k : Y) : G) ∈ H := mem_subgroupOf.1 hkH
     have h8 : y = (((⟨y, hy⟩ * k⁻¹ : Y)) : G) * ((k : Y) : G) := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]

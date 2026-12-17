@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHalfGraphCent
 public import CFSG.LocalAnalysis.StandardType.GGHalfFiveConjFive
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -15,10 +17,6 @@ private lemma ggHalfGraphI1_f2_eq_one_of_ne_zero {z : F2} (hz : z ≠ 0) : z = 1
     simpa using this
   obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (0 : F2)).mp hcard
   exact (huniq z hz).trans (huniq 1 one_ne_zero).symm
-
-private lemma ggHalfGraphI1_transvection_irrel {N : ℕ} {i j : Fin N} (h h' : i ≠ j) (c : F2) :
-    SpecialLinearGroup.transvection h c = SpecialLinearGroup.transvection h' c :=
-  Subtype.ext rfl
 
 private lemma ggHalfGraphI1_update_eq_single (i : Fin 6) (x : F2) :
     Function.update (0 : Fin 6 → F2) i x = Pi.single (M := fun _ => F2) i x := by
@@ -49,34 +47,6 @@ private noncomputable abbrev ggHalfGraphI1_tvDn (k : Fin 5) : SpecialLinearGroup
   SpecialLinearGroup.transvection
     (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne' 1
 
-private lemma ggHalfGraphI1_slLower2Hom_transvection {m : ℕ} {i j : Fin (m + 1)}
-    (hij : i ≠ j) (c : F2) :
-    slLower2Hom m (SpecialLinearGroup.transvection hij c) =
-      SpecialLinearGroup.transvection
-        ((Fin.succ_injective _).ne ((Fin.succ_injective _).ne hij)) c := by
-  rw [slLower2Hom, MonoidHom.comp_apply, slLowerBlockHom_transvection,
-    slLowerBlockHom_transvection]
-
-private lemma ggHalfGraphI1_slUpper2Hom_transvection {m : ℕ} {i j : Fin (m + 1)}
-    (hij : i ≠ j) (c : F2) :
-    slUpper2Hom m (SpecialLinearGroup.transvection hij c) =
-      SpecialLinearGroup.transvection
-        ((Fin.castSucc_injective _).ne ((Fin.castSucc_injective _).ne hij)) c := by
-  rw [slUpper2Hom, MonoidHom.comp_apply, slUpperBlockHom_transvection,
-    slUpperBlockHom_transvection]
-
-private lemma ggHalfGraphI1_graphAut_transvection {N : ℕ} {a b : Fin N} (hab : a ≠ b) :
-    CFSG.ComponentClassification.CatalogueBGraphForm.slGraphAut N F2
-      (SpecialLinearGroup.transvection hab 1) =
-      SpecialLinearGroup.transvection hab.symm 1 := by
-  have hneg : (-1 : F2) = 1 := by
-    rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, gf2_two]
-  apply Subtype.ext
-  rw [CFSG.ComponentClassification.CatalogueBGraphForm.slGraphAut_matrix,
-    Matrix.SpecialLinearGroup.transvection_inv,
-    SpecialLinearGroup.transvection_coe, SpecialLinearGroup.transvection_coe,
-    Matrix.transpose_add, Matrix.transpose_one, Matrix.transpose_single, hneg]
-
 private lemma ggHalfGraphI1_graphAut_tvUp (k : Fin 5) :
     CFSG.ComponentClassification.CatalogueBGraphForm.slGraphAut 6 F2
       (ggHalfGraphI1_tvUp k) = ggHalfGraphI1_tvDn k :=
@@ -99,30 +69,11 @@ private lemma ggHalfGraphI1_weylRep_eq_transvections (n : ℕ) (k : Fin n) :
   exact slPerm_swap_eq_transvections gf2_two
     (show k.castSucc ≠ k.succ from (Fin.castSucc_lt_succ).ne)
 
-private lemma ggHalfGraphI1_weylRep_eq_slPerm (n : ℕ) (k : Fin n) :
-    weylRep n F2 k = slPerm gf2_two (Equiv.swap k.castSucc k.succ) :=
-  (slPerm_swap_castSucc_succ (F := F2) gf2_two k).symm
-
 private lemma ggHalfGraphI1_omegaBlock_eq_weyl_mul (n : ℕ) (k : Fin n) :
     omegaBlock n k = weylRep n F2 k *
       SpecialLinearGroup.transvection
         (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne 1 :=
   rfl
-
-private lemma ggHalfGraphI1_transvection_one_mul_self {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
-    SpecialLinearGroup.transvection hij (1 : F2) *
-      SpecialLinearGroup.transvection hij 1 = 1 := by
-  rw [← SpecialLinearGroup.transvection_add, show (1 : F2) + 1 = 0 from by
-    rw [one_add_one_eq_two, gf2_two]]
-  exact SpecialLinearGroup.transvection_coeff_zero hij
-
-private lemma ggHalfGraphI1_mul_self_mul_self {G : Type*} [Group G] {x y : G}
-    (hx : x * x = 1) : (x * y * x) * x = x * y := by
-  rw [mul_assoc (x * y) x x, hx, mul_one]
-
-private lemma ggHalfGraphI1_omegaBlock_mul_aux {G : Type*} [Group G] {x y : G}
-    (hx : x * x = 1) : x * (x * y) = y := by
-  rw [show x * (x * y) = (x * x) * y by group, hx, one_mul]
 
 private lemma ggHalfGraphI1_omegaBlock_eq_mul (n : ℕ) (k : Fin n) :
     omegaBlock n k =
@@ -131,7 +82,7 @@ private lemma ggHalfGraphI1_omegaBlock_eq_mul (n : ℕ) (k : Fin n) :
         SpecialLinearGroup.transvection
           (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne' 1 := by
   rw [ggHalfGraphI1_omegaBlock_eq_weyl_mul, ggHalfGraphI1_weylRep_eq_transvections]
-  exact ggHalfGraphI1_mul_self_mul_self (ggHalfGraphI1_transvection_one_mul_self _)
+  exact mul_inv_mul_mul_self (GGHalf.transvection_self_mul _)
 
 private lemma ggHalfGraphI1_transvection_mul_omegaBlock (n : ℕ) (k : Fin n) :
     SpecialLinearGroup.transvection
@@ -140,7 +91,7 @@ private lemma ggHalfGraphI1_transvection_mul_omegaBlock (n : ℕ) (k : Fin n) :
       SpecialLinearGroup.transvection
         (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne' 1 := by
   rw [ggHalfGraphI1_omegaBlock_eq_mul]
-  exact ggHalfGraphI1_omegaBlock_mul_aux (ggHalfGraphI1_transvection_one_mul_self _)
+  exact mul_mul_cancel_of_mul_self (GGHalf.transvection_self_mul _)
 
 private lemma ggHalfGraphI1_conj_single {c : SpecialLinearGroup (Fin 6) F2}
     {i j k l : Fin 6} (hij : i ≠ j) (hkl : k ≠ l)
@@ -312,8 +263,8 @@ theorem graph_I1 {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {
       simpa using hh.symm
     have hperm : slPerm gf2_two (sigmaPerm 3) * weylRep 5 F2 (2 : Fin 5) *
         (slPerm gf2_two (sigmaPerm 3))⁻¹ = weylRep 5 F2 (0 : Fin 5) := by
-      rw [ggHalfGraphI1_weylRep_eq_slPerm 5 (2 : Fin 5),
-          ggHalfGraphI1_weylRep_eq_slPerm 5 (0 : Fin 5),
+      rw [GGHalf.weylRep_eq_slPerm 5 (2 : Fin 5),
+          GGHalf.weylRep_eq_slPerm 5 (0 : Fin 5),
           ← map_inv, ← map_mul, ← map_mul, ggHalfGraphI1_sigmaPerm_conj_swap23]
     have hL : gElt φ₁ * φ₂ (weylRep 5 F2 (0 : Fin 5)) * (gElt φ₁)⁻¹ =
         φ₁ (weylRep 5 F2 (0 : Fin 5)) := by
@@ -345,8 +296,8 @@ theorem graph_I1 {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {
         ← hcomm, mul_assoc, mul_inv_cancel, mul_one]
     have hperm2 : slPerm gf2_two (tauPerm 3) * weylRep 5 F2 (0 : Fin 5) *
         (slPerm gf2_two (tauPerm 3))⁻¹ = weylRep 5 F2 (4 : Fin 5) := by
-      rw [ggHalfGraphI1_weylRep_eq_slPerm 5 (0 : Fin 5),
-          ggHalfGraphI1_weylRep_eq_slPerm 5 (4 : Fin 5),
+      rw [GGHalf.weylRep_eq_slPerm 5 (0 : Fin 5),
+          GGHalf.weylRep_eq_slPerm 5 (4 : Fin 5),
           ← map_inv, ← map_mul, ← map_mul, ggHalfGraphI1_tau_conj_swap01]
     have hR : hElt φ₂ * φ₁ (weylRep 5 F2 (2 : Fin 5)) * (hElt φ₂)⁻¹ =
         endT₂ φ₂ := by
@@ -372,20 +323,20 @@ theorem graph_I1 {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {
     have h' : α (ggHalfGraphI1_tvDn (4 : Fin 5)) =
         (ggHalfGraphI1_tvUp (2 : Fin 5))⁻¹ * omegaBlock 5 (2 : Fin 5) := by
       rw [← h]; group
-    rw [h', inv_eq_of_mul_eq_one_right (ggHalfGraphI1_transvection_one_mul_self _)]
+    rw [h', inv_eq_of_mul_eq_one_right (GGHalf.transvection_self_mul _)]
     exact ggHalfGraphI1_transvection_mul_omegaBlock 5 (2 : Fin 5)
   have hx23 : α (ggHalfGraphI1_tvUp (2 : Fin 5)) = ggHalfGraphI1_tvUp (4 : Fin 5) := by
     have hmem : SpecialLinearGroup.transvection
         (show (2 : Fin 4) ≠ 3 by decide) 1 ∈ slOn 4 {j : Fin 4 | 2 ≤ j.val} :=
       transvection_mem_slOn _ 1 (by decide) (by decide)
     have h := key (alpha_lower h _ hmem)
-    simpa [ggHalfGraphI1_slUpper2Hom_transvection, ggHalfGraphI1_slLower2Hom_transvection] using h
+    simpa [GGHalf.slUpper2Hom_transvection, GGHalf.slLower2Hom_transvection] using h
   have hx32 : α (ggHalfGraphI1_tvDn (2 : Fin 5)) = ggHalfGraphI1_tvDn (4 : Fin 5) := by
     have hmem : SpecialLinearGroup.transvection
         (show (3 : Fin 4) ≠ 2 by decide) 1 ∈ slOn 4 {j : Fin 4 | 2 ≤ j.val} :=
       transvection_mem_slOn _ 1 (by decide) (by decide)
     have h := key (alpha_lower h _ hmem)
-    simpa [ggHalfGraphI1_slUpper2Hom_transvection, ggHalfGraphI1_slLower2Hom_transvection] using h
+    simpa [GGHalf.slUpper2Hom_transvection, GGHalf.slLower2Hom_transvection] using h
   have hE10 : c * ggHalfGraphI1_tvDn (0 : Fin 5) * c⁻¹ = ggHalfGraphI1_tvUp (0 : Fin 5) := by
     have h := hx01
     rw [hαc', MulAut.mul_apply, MulAut.conj_apply, ggHalfGraphI1_graphAut_tvUp] at h
@@ -445,7 +396,7 @@ theorem graph_I1 {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {
       (π := ggHalfGraphI1_sigma) (ε := 1) (coe_slPerm gf2_two ggHalfGraphI1_sigma)
       (fun s => by simp) hab.symm 1]
     simp only [Pi.one_apply, one_mul]
-    exact ggHalfGraphI1_transvection_irrel _ _ 1
+    exact ggHalfInnerCommA_transvection_irrel _ _ 1
   rw [← hα (slE a b), hmain]
 
 end GGHalfCtx

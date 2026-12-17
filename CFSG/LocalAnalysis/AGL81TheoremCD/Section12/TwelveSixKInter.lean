@@ -24,12 +24,6 @@ private noncomputable abbrev kbarMap (M H : Subgroup G) :
   QuotientGroup.mk' (pCore 2 ↥(kSub 3 M H))
 
 omit [Finite G] in
-private theorem le_normalizer_kSub (hKH : ((kSub p M H).subgroupOf H).Normal) :
-    H ≤ Subgroup.normalizer (kSub p M H : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer
-    (CFSG.LocalAnalysis.AGL81TheoremCD.Section14.kSub_le p M H)).mp hKH
-
-omit [Finite G] in
 private theorem kbarConj_coe_eq_conj (hKH : ((kSub p M H).subgroupOf H).Normal)
     {y : ↥(kSub p M H)} (hyH : (y : G) ∈ H) :
     kbarConj hKH ⟨(y : G), hyH⟩ =

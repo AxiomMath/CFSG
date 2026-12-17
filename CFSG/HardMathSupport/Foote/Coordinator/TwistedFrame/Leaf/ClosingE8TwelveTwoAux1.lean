@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Step1
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.MElementAux2
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.EqTop
 public import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -17,50 +20,6 @@ set_option linter.unusedSectionVars false
 
 
 namespace E8Two
-
-theorem eq_zero_or_one_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
-    (s : K) : s = 0 ∨ s = 1 := by
-  classical
-  by_contra h
-  push Not at h
-  have := Fintype.ofFinite K
-  have hc : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have h1 : s ≠ 1 := h.2
-  have h0 : s ≠ 0 := h.1
-  have hcard : ({0, 1, s} : Finset K).card = 3 :=
-    Finset.card_eq_three.2 ⟨0, 1, s, zero_ne_one, h0.symm, h1.symm, rfl⟩
-  have := Finset.card_le_univ ({0, 1, s} : Finset K)
-  omega
-
-theorem charP_two_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    CharP K 2 := by
-  refine CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero ?_
-  rcases eq_zero_or_one_of_card_two hK (2 : K) with h | h
-  · exact h
-  · exfalso
-    have : (1 : K) + 1 = 1 := by rw [one_add_one_eq_two]; exact h
-    exact one_ne_zero (add_eq_right.1 this)
-
-theorem uSL_mul_vSL_pow_three {K : Type} [Field K] [CharP K 2] :
-    ((uSL (1 : K) * vSL 1 : SL2 K)) ^ 3 = 1 := by
-  have hg : (((uSL (1 : K) * vSL 1 : SL2 K)) : Matrix (Fin 2) (Fin 2) K) = !![0, 1; 1, 1] := by
-    rw [Matrix.SpecialLinearGroup.coe_mul]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two, one_add_one_eq_two, CharTwo.two_eq_zero]
-  refine Subtype.ext ?_
-  rw [pow_succ, pow_succ, pow_one, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_mul, hg]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, one_add_one_eq_two, CharTwo.two_eq_zero]
-
-theorem uSL_mul_vSL_ne_one {K : Type} [Field K] : ((uSL (1 : K) * vSL 1 : SL2 K)) ≠ 1 := by
-  intro h
-  have h' : (((uSL (1 : K) * vSL 1 : SL2 K)) : Matrix (Fin 2) (Fin 2) K) = 1 := by rw [h]; rfl
-  rw [Matrix.SpecialLinearGroup.coe_mul] at h'
-  have := congrFun (congrFun h' 0) 1
-  simp [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two] at this
 
 theorem pow_four_ne_one_of_Uθ_Uneg {τ : Tag} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) {a b : ModGL τ K} (ha : a ∈ Uθ τ K) (hb : b ∈ Heis.Uneg τ K)
@@ -96,9 +55,6 @@ theorem pow_four_ne_one_of_Uθ_Uneg {τ : Tag} {K : Type} [Field K] [Finite K]
 section Opp
 
 variable {τ : Tag} {K : Type} [Field K]
-
-theorem Uθ_comm_Qθ {u q : ModGL τ K} (hu : u ∈ Uθ τ K) (hq : q ∈ Qθ τ K) : u * q = q * u :=
-  CoordAux.Uθ_comm hu (parabolicRadical_le_posUnipotent (Jθ τ) hq)
 
 theorem exists_mem_CQθ_of_mem_VM {X₁ X₂ : Subgroup (ModGL τ K)} (hb : TwBasic X₁ X₂)
     {m : (Fin τ.rank → ℤ) → K} (hm : m ∈ VM (X₁ ⊔ X₂)) :
@@ -184,7 +140,7 @@ theorem exists_M_of_Uneg_conj_two {X₁ X₂ H : Subgroup (ModGL τ K)} [Finite 
     rw [hv, conjSub_mul]
   have hB'H : conjSub v (Heis.Uneg τ K) ≤ H := by
     rw [hB'eq]
-    exact conjSub_le_of_mem_of_le (inv_mem (hXH hsX)) hBH
+    exact EqTopAux.conjSub_le_of_mem_of_le' (inv_mem (hXH hsX)) hBH
   have hB'X : ¬ conjSub v (Heis.Uneg τ K) ≤ X₁ ⊔ X₂ := by
     intro hle
     apply hBX
@@ -192,7 +148,7 @@ theorem exists_M_of_Uneg_conj_two {X₁ X₂ H : Subgroup (ModGL τ K)} [Finite 
       rw [hB'eq]
       exact (conjSub_conjSub_inv s _).symm
     rw [e]
-    exact conjSub_le_of_mem_of_le hsX hle
+    exact EqTopAux.conjSub_le_of_mem_of_le' hsX hle
   obtain ⟨w, hwC, hwc⟩ := exists_mem_CQθ_of_mem_VM hb hm
   have hdiff : v * w⁻¹ ∈ Uθ τ K := mul_inv_mem_Uθ_of_coord_eq hvQ hwC.1 (hvc.trans hwc.symm)
   have hvR : ∀ r ∈ Rθ (X₁ ⊔ X₂), r * v = v * r := by
@@ -206,12 +162,12 @@ theorem exists_M_of_Uneg_conj_two {X₁ X₂ H : Subgroup (ModGL τ K)} [Finite 
       _ = (v * w⁻¹) * (w * r) := by rw [hwr]
       _ = v * r := by group
   obtain ⟨c₁, hc₁, a', ha', hnc'⟩ := hnc
-  have hc₁X : c₁ ∈ X₁ ⊔ X₂ := conjSub_le_of_mem_of_le (hX₁X hx₀) hUθX hc₁
+  have hc₁X : c₁ ∈ X₁ ⊔ X₂ := EqTopAux.conjSub_le_of_mem_of_le' (hX₁X hx₀) hUθX hc₁
   have hc₁R : c₁ ∈ Rθ (X₁ ⊔ X₂) := ⟨hc₁X, hx₀Q hc₁⟩
   have hvc₁ : c₁ * v = v * c₁ := hvR c₁ hc₁R
   have hx₀H : x₀ ∈ H := hXH (hX₁X hx₀)
   set B'' := conjSub x₀⁻¹ (conjSub v (Heis.Uneg τ K)) with hB''def
-  have hB''H : B'' ≤ H := conjSub_le_of_mem_of_le (inv_mem hx₀H) hB'H
+  have hB''H : B'' ≤ H := EqTopAux.conjSub_le_of_mem_of_le' (inv_mem hx₀H) hB'H
   have hB''X : ¬ B'' ≤ X₁ ⊔ X₂ := by
     intro hle
     apply hB'X
@@ -219,7 +175,7 @@ theorem exists_M_of_Uneg_conj_two {X₁ X₂ H : Subgroup (ModGL τ K)} [Finite 
       rw [hB''def]
       exact (conjSub_conjSub_inv x₀ _).symm
     rw [e]
-    exact conjSub_le_of_mem_of_le (hX₁X hx₀) hle
+    exact EqTopAux.conjSub_le_of_mem_of_le' (hX₁X hx₀) hle
   have hac : x₀⁻¹ * c₁ * x₀ ∈ Uθ τ K := mem_conjSub_iff.1 hc₁
   have hb'' : x₀⁻¹ * (v * a' * v⁻¹) * x₀ ∈ B'' := by
     rw [hB''def, mem_conjSub_iff, inv_inv, mem_conjSub_iff]
@@ -360,7 +316,7 @@ theorem core_commute_two {X₁ X₂ H : Subgroup (ModGL τ K)} [Finite K] (hb : 
   obtain ⟨p, hpP, β, hβ, hw, hnf⟩ := exists_normalForm τ K (hHG hgH)
   have hBH : conjSub p (rootSubgroup τ K β) ≤ H := by
     rw [← hnf]
-    exact conjSub_le_of_mem_of_le hgH hUθH
+    exact EqTopAux.conjSub_le_of_mem_of_le' hgH hUθH
   rw [hnf] at hgX ⊢
   have noM : ¬ ∃ m ∈ H, m ∈ Qθ τ K ∧ heisCoord τ K m ∉ VS (X₁ ⊔ X₂) := by
     rintro ⟨m, hm, hmQ, hmS⟩
@@ -414,7 +370,7 @@ theorem exists_M_element_two {X₁ X₂ H : Subgroup (ModGL τ K)} [Finite K] (h
         have e : conjSub g (Uθ τ K) = conjSub x (conjSub (x⁻¹ * g) (Uθ τ K)) := by
           rw [← conjSub_mul, mul_inv_cancel_left]
         rw [e]
-        exact conjSub_le_of_mem_of_le (hX₁X hx) hle
+        exact EqTopAux.conjSub_le_of_mem_of_le' (hX₁X hx) hle
       have ha : x⁻¹ * y * x ∈ Uθ τ K := mem_conjSub_iff.1 hy
       have hb' : x⁻¹ * b * x ∈ conjSub (x⁻¹ * g) (Uθ τ K) := by
         rw [mem_conjSub_iff]

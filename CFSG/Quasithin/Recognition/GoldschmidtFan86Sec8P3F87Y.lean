@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P3F87C
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P1D10Tr
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P3F87Alg
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8Stmt2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -54,16 +56,6 @@ theorem yy_sq (h7 : Fan7 F L) (h83d : Fan83d F L) (D : D10Set L α) {δ' : V} (h
   unfold fcomm
   rw [inv_eq_of_mul_eq_one_right hk, inv_eq_of_mul_eq_one_right hl]
   group
-
-theorem mem_zpowers_involution {z x : G} (hz : z * z = 1) (hx : x ∈ Subgroup.zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have hz2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz
-  rcases Int.even_or_odd' n with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, hz2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, hz2, one_zpow, one_mul, zpow_one]
 
 theorem fcomm_y_c (h7 : Fan7 F L) (h83 : Fan83 F L) (h84 : Fan84a F L) (D : D10Set L α)
     {δ' : V} (hY : D.IsYPair δ') {c : G} (hc : c ∈ D.calpha) (h4 : orderOf c = 4) (k : Fin 5) :

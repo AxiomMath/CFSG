@@ -8,6 +8,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem3_2
 import CFSG.Walter.Bender1970.S1.QdNotInvolved
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Lemma6_3
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection6.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -72,17 +76,17 @@ theorem normalizer_le_normalizer_zj_of_odd
     have := zj_map Y.subtype Y.subtype_injective (P.subgroupOf Y)
     rwa [Subgroup.map_subgroupOf_eq_of_le hsyl.1] at this
   intro g hg
-  apply mem_normalizer_of_map_le
+  apply mem_normalizer_of_map_conj_le
   rw [hZ]
   rintro _ ⟨x, hx, rfl⟩
-  exact CFSG.Walter.conj_mem_map_of_characteristic hg hx
+  exact conj_mem_map_of_characteristic' hg hx
 
 omit [Finite X] in
 theorem fusionIsSylowIn_sup_of_inf {p : ℕ} {P O : Subgroup X} (hPp : IsPGroup p P)
     (hPO : P ≤ Subgroup.normalizer (O : Set X)) (hc : fusionIsSylowIn p (P ⊓ O) O) :
     fusionIsSylowIn p P (P ⊔ O) := by
   refine ⟨le_sup_left, hPp, fun Q hQ hQp hPQ => le_antisymm (fun s hs => ?_) hPQ⟩
-  obtain ⟨q, hq, o, ho, rfl⟩ := exists_mul_of_mem_sup hPO (hQ hs)
+  obtain ⟨q, hq, o, ho, rfl⟩ := gmh_exists_mul_of_mem_sup hPO (hQ hs)
   have hoQ : o ∈ Q := by
     have := Q.mul_mem (Q.inv_mem (hPQ hq)) hs
     simpa using this
@@ -114,7 +118,7 @@ theorem zj_normal_of_core
   set O := goldschmidtOddCore X with hOdef
   set Z := ZJ P with hZdef
   set F := CFSG.pCore p X with hFdef
-  have hOodd : Odd (Nat.card O) := SStarTransport.odd_card_goldschmidtOddCore X
+  have hOodd : Odd (Nat.card O) := CGT.Timmesfeld75.odd_card_goldschmidtOddCore X
   have hOnot : ¬ 2 ∣ Nat.card O := fun h =>
     (Nat.not_even_iff_odd.mpr hOodd) (even_iff_two_dvd.mpr h)
   have hFn : F.Normal := CFSG.pCore_normal
@@ -256,7 +260,7 @@ theorem zj_normal_of_core
       intro z hz
       rw [Subgroup.mem_centralizer_iff]
       intro c hc
-      exact mul_comm_of_isMulCommutative hZab (hB'Z hc) hz.2
+      exact szb_comm_of_isMulComm hZab (hB'Z hc) hz.2
     have h1 : B ≤ Subgroup.centralizer ((⁅B, B⁆ : Subgroup X) : Set X) :=
       hBle _ inferInstance hZC
     exact Subgroup.le_centralizer_iff.mp h1
@@ -286,10 +290,10 @@ theorem zj_normal_of_core
           rw [Subgroup.mem_centralizer_iff]
           intro z hz
           exact Subgroup.mem_centralizer_iff.mp hc z hz.1
-        · exact le_normalizer_inf (fun o _ => by
+        · exact le_normalizer_inf_of_le (fun o _ => by
             rw [Subgroup.normalizer_eq_top_iff.mpr hBn]
             exact Subgroup.mem_top o) (le_sup_right.trans hZPO)
-        · exact le_normalizer_inf (fun q _ => by
+        · exact le_normalizer_inf_of_le (fun q _ => by
             rw [Subgroup.normalizer_eq_top_iff.mpr hBn]
             exact Subgroup.mem_top q) hPZ
       exact Subgroup.normalizer_eq_top_iff.mp (top_unique hZN)

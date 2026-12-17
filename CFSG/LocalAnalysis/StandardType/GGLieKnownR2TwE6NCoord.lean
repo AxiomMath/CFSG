@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6NV
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2TwE6Data
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortF4IsoLen
 public import CFSG.LieType.TitsSimplicity.LeviSteinberg
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,32 +14,6 @@ open CFSG.Open CFSG.StandardType CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.LieType.CurtisTits CFSG.LieType.Steinberg CFSG.LieType.Steinberg.TwistedE6
   CFSG.LieType.Steinberg.Exceptional CFSG.Blueprint.Chevalley
 open scoped commutatorElement
-
-private lemma teNC_list_prod_single {M : Type*} [Group M] {α : Type*} [DecidableEq α]
-    {L : List α} (hL : L.Nodup) {a : α} (ha : a ∈ L) (x : M) :
-    (L.map fun b => if b = a then x else 1).prod = x := by
-  induction L with
-  | nil => exact absurd ha (List.not_mem_nil)
-  | cons b L ih =>
-    rw [List.nodup_cons] at hL
-    obtain ⟨hbL, hL⟩ := hL
-    rw [List.map_cons, List.prod_cons]
-    by_cases hba : b = a
-    · rw [ite_eq_left hba]
-      have hzero : ∀ c ∈ L, (if c = a then x else 1) = 1 := by
-        intro c hc
-        rw [ite_eq_right]
-        intro h
-        exact hbL (by rw [hba, ← h]; exact hc)
-      rw [List.prod_eq_one (fun y hy => by
-        obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hy
-        exact hzero c hc), mul_one]
-    · rw [ite_eq_right hba]
-      have haL : a ∈ L := by
-        rcases List.mem_cons.1 ha with h | h
-        · exact absurd h.symm hba
-        · exact h
-      rw [ih hL haL, one_mul]
 
 private lemma teNC_commute_list_prod {M : Type*} [Monoid M] {α : Type*} {L : List α}
     {x : M} {f : α → M} (h : ∀ a ∈ L, Commute x (f a)) :
@@ -199,7 +174,7 @@ private lemma teNC_V_decomp
       · subst h; simpa using hx
       · simpa only [ite_eq_right h] using (one_mem (twistedRootGroup k θ γ') : (1 : fixedGroup k θ) ∈
           twistedRootGroup k θ γ')
-    · exact (teNC_list_prod_single teNC_AList_nodup γ.2 x).symm
+    · exact (list_prod_map_ite teNC_AList_nodup γ.2 x).symm
   · exact ⟨fun _ => 1, fun _ _ => one_mem _, by simp⟩
   · rintro x y ⟨f, hf, hfx⟩ ⟨g, hg, hgy⟩
     refine ⟨fun γ => f γ * g γ, fun γ hγ => mul_mem (hf γ hγ) (hg γ hγ), ?_⟩

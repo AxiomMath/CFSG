@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zMRk
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -65,7 +66,7 @@ theorem exists_lift_of_elemAbelian (N : Subgroup X) [N.Normal] (hN : ¬ p ∣ Na
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow p P))
   have hScard : Nat.card S = p ^ k := by
     rw [Sylow.card_eq_multiplicity, hPcard, Nat.factorization_mul (Nat.card_pos.ne')
-      (pow_ne_zero _ hp.out.ne_zero), Finsupp.add_apply,
+      (pow_ne_zero _ hp.out.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hN, Nat.Prime.factorization_pow hp.out,
       Finsupp.single_eq_same, zero_add]
   set ι : S →* X := P.subtype.comp (S : Subgroup P).subtype

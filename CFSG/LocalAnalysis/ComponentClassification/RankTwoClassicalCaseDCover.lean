@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalCoverSp
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSplitSp
+import CFSG.Shared.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
 
 public section
 
@@ -13,25 +14,6 @@ open CFSG.ComponentClassification.AS76b.Sec5
 open CFSG.ProperTwoGeneratedCore.LocalCriterionClassFreeAffineHull
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G}
-
-omit [Finite G] in
-theorem le_or_le_of_forall_mem_or {S Q₁ Q₂ : Subgroup G} (h : ∀ s ∈ S, s ∈ Q₁ ∨ s ∈ Q₂) :
-    S ≤ Q₁ ∨ S ≤ Q₂ := by
-  by_contra hne
-  push Not at hne
-  obtain ⟨h1, h2⟩ := hne
-  have hex : ∀ Q : Subgroup G, ¬ S ≤ Q → ∃ a ∈ S, a ∉ Q := by
-    intro Q hQ
-    by_contra hc
-    push Not at hc
-    exact hQ fun x hx => hc x hx
-  obtain ⟨a, haS, haQ⟩ := hex Q₁ h1
-  obtain ⟨b, hbS, hbQ⟩ := hex Q₂ h2
-  have ha2 : a ∈ Q₂ := (h a haS).resolve_left haQ
-  have hb1 : b ∈ Q₁ := (h b hbS).resolve_right hbQ
-  rcases h (a * b) (mul_mem haS hbS) with hab | hab
-  · exact haQ (by simpa using mul_mem hab (inv_mem hb1))
-  · exact hbQ (by simpa using mul_mem (inv_mem ha2) hab)
 
 namespace Sec3
 
@@ -231,7 +213,7 @@ theorem conj_le_sup_U (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lemma34) 
       _ = τ * u * (w * (u⁻¹ * (a⁻¹ * u * a))) := by rw [h3]; group
       _ = (a * s * a⁻¹) * (u⁻¹ * (a⁻¹ * u * a)) := by rw [he]; group
   rw [h4']
-  exact mul_mem (mem_sup_left hs) (mem_sup_right (mul_mem (inv_mem hu) hua))
+  exact mul_mem (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_right (mul_mem (inv_mem hu) hua))
 
 theorem conj_le_sup_W (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lemma34) {a : G}
     (ha : a ∈ zpowers y₁) : rightConjugate T a ≤ T ⊔ W := by
@@ -264,7 +246,7 @@ theorem conj_le_sup_W (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lemma34) 
       _ = (a⁻¹ * τ * a) * (a⁻¹ * u * a) * (a⁻¹ * w * a) := by rw [he]; group
       _ = (a * s * a⁻¹) * (w⁻¹ * (a⁻¹ * w * a)) := by rw [h1, h2, he]; group
   rw [h4']
-  exact mul_mem (mem_sup_left hs) (mem_sup_right (mul_mem (inv_mem hw) hwa))
+  exact mul_mem (Subgroup.mem_sup_left hs) (Subgroup.mem_sup_right (mul_mem (inv_mem hw) hwa))
 
 theorem T_inf_sup_U (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lemma34) :
     T ⊓ (R ⊔ U) = ⊥ :=

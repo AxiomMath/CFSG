@@ -7,12 +7,14 @@ public import CFSG.Quasithin.Vol2.Ch3Basic
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.Background.B5Statement
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -27,7 +29,7 @@ namespace Hyp611
 
 theorem isElemAbelian (h : Hyp611 G T M L V n) : IsElemAbelian 2 V := by
   have hE := h.module.2.1.isElementaryAbelian
-  rw [BlueprintB2.isElementaryAbelian_iff] at hE
+  rw [RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall] at hE
   refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
   · have := hE.1 ⟨a, h.module.1 a.2⟩ (by simp [Subgroup.mem_subgroupOf])
       ⟨b, h.module.1 b.2⟩ (by simp [Subgroup.mem_subgroupOf])
@@ -64,12 +66,12 @@ theorem ne_bot (h : Hyp611 G T M L V n) : V ≠ ⊥ := by
 theorem le_pCoreOf (h : Hyp611 G T M L V n) : V ≤ pCoreOf 2 (L ⊔ T) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 h.module.1 h.sup_le_normalizer
-    (F7.isPGroup_of_isElemAbelian h.isElemAbelian)
+    (G92.isPGroup_two_of_elem h.isElemAbelian)
 
 theorem le_T (h : Hyp611 G T M L V n) : V ≤ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp : IsPGroup 2 ↥(V ⊔ T) :=
-    IsPGroup.to_sup_of_normal_left' (F7.isPGroup_of_isElemAbelian h.isElemAbelian) h.sylow.1
+    IsPGroup.to_sup_of_normal_left' (G92.isPGroup_two_of_elem h.isElemAbelian) h.sylow.1
       h.T_le_normalizer
   let S : Sylow 2 G := h.sylow.1.toSylow h.sylow.2
   have hS : (S : Subgroup G) = T := rfl
@@ -202,40 +204,6 @@ theorem stmt6_1_7 (h432 : Stmt4_3_2) :
   fun _ _ _ _ _ _ _ _ h => ⟨⟨h.isTISetIn, fun _ hU hUV => h.normalizer_le hU hUV⟩,
     h.hypE61 h432⟩
 
-omit [Finite G] in
-theorem inf_omegaOneCenter_ne_bot [Finite G] {T V : Subgroup G} (hT : IsPGroup 2 T)
-    (hV : IsElemAbelian 2 V) (hVT : V ≤ T) (hN : T ≤ Subgroup.normalizer (V : Set G))
-    (hV1 : V ≠ ⊥) : V ⊓ quasithinOmegaOneCenter T ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent ↥T := hT.isNilpotent
-  have hnorm : (V.subgroupOf T).Normal := by
-    rw [Subgroup.normal_subgroupOf_iff_le_normalizer hVT]
-    exact hN
-  have hne : V.subgroupOf T ≠ ⊥ := by
-    intro h0
-    apply hV1
-    rw [eq_bot_iff]
-    intro v hv
-    have : (⟨v, hVT hv⟩ : ↥T) ∈ V.subgroupOf T := hv
-    rw [h0, Subgroup.mem_bot] at this
-    exact congrArg Subtype.val this
-  obtain ⟨x, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  intro h0
-  apply hx1
-  have hxV : ((x : ↥T) : G) ∈ V := (Subgroup.mem_inf.mp x.2).1
-  have hxZ : (x : ↥T) ∈ Subgroup.center ↥T := (Subgroup.mem_inf.mp x.2).2
-  have hmem : ((x : ↥T) : G) ∈ quasithinOmegaOneCenter T := by
-    refine Subgroup.subset_closure ⟨⟨(x : ↥T).2, ?_⟩, hV.2 _ hxV⟩
-    show ((x : ↥T) : G) ∈ Subgroup.centralizer (T : Set G)
-    rw [Subgroup.mem_centralizer_iff]
-    intro t ht
-    have := Subgroup.mem_center_iff.mp hxZ ⟨t, ht⟩
-    exact congrArg Subtype.val this
-  have : ((x : ↥T) : G) ∈ (⊥ : Subgroup G) := h0 ▸ ⟨hxV, hmem⟩
-  rw [Subgroup.mem_bot] at this
-  exact Subtype.ext (Subtype.ext this)
-
 theorem stmt6_1_8 (h432 : Stmt4_3_2) (h615 : Stmt6_1_5) :
     ∀ (G : Type) [Group G] [Finite G] (T M L V : Subgroup G) (n : ℕ), Hyp611Nat G T M L V n →
       (∀ U H : Subgroup G, U ≠ ⊥ → U ≤ V → H ≤ Subgroup.normalizer (U : Set G) →
@@ -245,7 +213,7 @@ theorem stmt6_1_8 (h432 : Stmt4_3_2) (h615 : Stmt6_1_5) :
   have hE := h.hypE61 h432
   have hNV := hE.normalizer_le
   refine ⟨fun U H hU hUV hHU => h.inf_eq_inf_normalizer hNV hU hUV hHU, fun H hH => ?_⟩
-  have hU := inf_omegaOneCenter_ne_bot h.sylow.1 h.toHyp611.isElemAbelian h.toHyp611.le_T
+  have hU := Vol2.Ch11.SecS.inf_omegaOneCenter_ne_bot' h.sylow.1 h.toHyp611.isElemAbelian h.toHyp611.le_T
     h.toHyp611.T_le_normalizer h.toHyp611.ne_bot
   refine h.inf_eq_inf_normalizer hNV hU inf_le_left ?_
   have hHZ := h615 G T M L V n h.toHyp611 H hH

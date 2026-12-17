@@ -73,7 +73,7 @@ theorem exists_mem_commV (n : L3.Vec) :
 theorem card_commV [Finite V] (hUW : commV G ≤ W₂) :
     Nat.card (commV G) = 8 * Nat.card ↥(commV G ⊓ W₁) := by
   let ψ : ↥(commV G) →* Multiplicative L3.Vec := D.β.comp (Subgroup.inclusion hUW)
-  have h := B1More.card_map_mul_card_inf_ker (⊤ : Subgroup ↥(commV G)) ψ
+  have h := S143.card_map_mul_card_inf_ker_of_hom (⊤ : Subgroup ↥(commV G)) ψ
   have h1 : (⊤ : Subgroup ↥(commV G)).map ψ = ⊤ := by
     rw [Subgroup.map_top, MonoidHom.range_eq_top]
     intro m

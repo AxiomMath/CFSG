@@ -6,6 +6,8 @@ import CFSG.Certificates.Kernel.Spor.TBfsSound
 import CFSG.Certificates.Kernel.Common.Loop
 import Init.Data.Range.Lemmas
 import CFSG.Certificates.Kernel.Spor.RawSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -13,15 +15,8 @@ namespace CFSG.KC.LocalComp.TitsSound
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.TBfs CFSG.SectionRank.Native.Tits CFSG.Sporadic.Th.Native CFSG.KC.LocalComp.Tits
 
-private theorem xor_swap4 (a b c d : Nat) : (a ^^^ b) ^^^ (c ^^^ d) = (a ^^^ c) ^^^ (b ^^^ d) := by
-  rw [Nat.xor_assoc, ← Nat.xor_assoc b c d, Nat.xor_comm b c, Nat.xor_assoc c b d,
-    ← Nat.xor_assoc]
-
 private theorem xor_left_comm' (a b c : Nat) : a ^^^ (b ^^^ c) = b ^^^ (a ^^^ c) := by
   rw [← Nat.xor_assoc, Nat.xor_comm a b, Nat.xor_assoc]
-
-private theorem xor_dup (x y a : Nat) : (x ^^^ a) ^^^ (y ^^^ a) = x ^^^ y := by
-  rw [xor_swap4, Nat.xor_self, Nat.xor_zero]
 
 private theorem xor_dup' (x a : Nat) : a ^^^ (a ^^^ x) = x := by
   rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
@@ -36,7 +31,7 @@ private theorem xorSel_xor (f : Nat → Nat) (m m' : Nat) :
   | k + 1 => by
     simp only [xorSel, Nat.testBit_xor, xorSel_xor f m m' k]
     cases m.testBit k <;> cases m'.testBit k <;>
-      simp [xor_dup', Nat.xor_assoc, Nat.xor_comm, xor_left_comm']
+      simp [Nat.xor_assoc, Nat.xor_comm, xor_left_comm']
 
 private theorem xorSel_two_pow (f : Nat → Nat) (t : Nat) :
     ∀ k, xorSel f (2 ^ t) k = if t < k then f t else 0
@@ -347,8 +342,8 @@ private theorem inner2 {vs pv pm : Array Nat} (I : PInv vs pv pm) {b : Nat} (hb 
           · subst h3
             have := h4 i
             rw [hc] at this
-            simp [h1] at this
-            simp [h1, this]
+            simp at this
+            simp [this]
           · simp [h1, show ¬ i < j + 1 by omega, show ¬ j = i by omega]
     · refine ⟨(s.fst, s.snd), by simp [body2in, hc], h2, fun i => ?_⟩
       rw [h4 i]
@@ -357,8 +352,8 @@ private theorem inner2 {vs pv pm : Array Nat} (I : PInv vs pv pm) {b : Nat} (hb 
       · by_cases h3 : i = j
         · subst h3
           have := h4 i
-          simp [h1] at this
-          simp [h1, show i < i + 1 by omega]
+          simp at this
+          simp [show i < i + 1 by omega]
           rw [← this]
           simpa using hc
         · simp [h1, show ¬ i < j + 1 by omega]
@@ -368,7 +363,7 @@ private theorem inner2 {vs pv pm : Array Nat} (I : PInv vs pv pm) {b : Nat} (hb 
     by_cases h1 : i < b
     · simp [h1, show ¬ b = i by omega]
     · by_cases h3 : i = b
-      · subst h3; simp [h1, testBit_top e1 e2]
+      · subst h3; simp [testBit_top e1 e2]
       · simp [h1, show ¬ b = i by omega, testBit_above e2 (show b < i by omega)]
 
 private theorem phase2_spec {vs pv pm : Array Nat} (hP : P2 vs pv pm 0) :
@@ -435,18 +430,6 @@ private theorem xorSel_congr (f g : Nat → Nat) (m : Nat) :
     rw [xorSel_congr f g m k (fun t ht => h t (by omega)), h k (by omega)]
 
 
-private theorem bitnat (m t : Nat) :
-    Nat.beq (Nat.land (Nat.shiftRight m t) 1) 1 = m.testBit t := by
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  show Nat.beq ((m >>> t) &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  have : m / 2 ^ t % 2 = 0 ∨ m / 2 ^ t % 2 = 1 := by omega
-  rcases this with h | h
-  · simp [h]; rfl
-  · simp [h]
-
-private theorem xor_eq (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
-
 private theorem foldr_xorSel (g : Nat → Nat) (m : Nat) :
     ∀ k a, (List.range k).foldr (fun t acc =>
       nIf(Nat.beq (Nat.land (Nat.shiftRight m t) 1) 1, Nat.xor acc (g t), acc)) a =
@@ -454,7 +437,7 @@ private theorem foldr_xorSel (g : Nat → Nat) (m : Nat) :
   | 0, a => by simp [xorSel]
   | k + 1, a => by
     rw [List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil, foldr_xorSel g m k]
-    simp only [xorSel, bitnat, xor_eq]
+    simp only [xorSel, beq_bit, CFSG.raw_xor]
     cases m.testBit k
     · simp
     · simp [Nat.xor_assoc, Nat.xor_comm]

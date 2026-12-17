@@ -1,8 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.SteinbergCCHSChecks
 public import CFSG.Sporadic.HS
 import all CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.HSCover18010.Glue
+public import Certificates.Certificate18010
 
 public section
 
@@ -32,8 +33,6 @@ theorem lift_lift_mk {m k : ℕ} {G : Type*} [Group G] (f : Fin m → G)
     · simp only [↓reduceIte]
       rw [show FreeGroup.mk [(i, true)] = FreeGroup.of i from rfl, FreeGroup.lift_apply_of]
 
-theorem baseFacts : BaseFacts hsData := CFSG.Sporadic.HS.hsFacts.toBaseFacts
-
 noncomputable def genAB : Fin 2 → J hsData := fun i => img2 (a hsData) (b hsData) i.val
 
 noncomputable def genXYT : Fin 3 → J hsData :=
@@ -45,11 +44,11 @@ theorem lift_genXYT (r : List (Fin 3 × Bool)) :
 
 theorem hsWords_eval
     : ∀ w ∈ hsWords, FreeGroup.lift genAB (FreeGroup.mk w) = 1 := by
-  have := faithful baseFacts
-  have hA := rep_a baseFacts
-  have hB := rep_b baseFacts
+  have := faithful Sporadic.Schreier.hsBase
+  have hA := rep_a Sporadic.Schreier.hsBase
+  have hB := rep_b Sporadic.Schreier.hsBase
   have h := wordProd_eq_one_of_relCheck (n_lt_two_pow CFSG.Sporadic.HS.hsFacts) hA
-    (Rep.inv_of_invOK hA baseFacts.invA) hB (Rep.inv_of_invOK hB baseFacts.invB) hs_check
+    (Rep.inv_of_invOK hA Sporadic.Schreier.hsBase.invA) hB (Rep.inv_of_invOK hB Sporadic.Schreier.hsBase.invB) CertificateChecks.KernelHS18010.hs_check
   intro w hw
   show FreeGroup.lift (fun i : Fin 2 => img2 (a hsData) (b hsData) i.val) (FreeGroup.mk w) = 1
   rw [lift_mk_eq_wordProd]
@@ -91,24 +90,20 @@ theorem closure_genXYT
   · exact ⟨_, abWords_eval.1⟩
   · exact ⟨_, abWords_eval.2⟩
 
-theorem card_presented_le
-    : Finite (PG 3 rels) ∧ Nat.card (PG 3 rels) ≤ 44352000 :=
-  presented_bound
-
-noncomputable def hsEquivJ : CFSG.Blueprint.NativeSporadic.HS ≃* J hsData := seedEquiv baseFacts
+noncomputable def hsEquivJ : CFSG.Blueprint.NativeSporadic.HS ≃* J hsData := seedEquiv Sporadic.Schreier.hsBase
 
 theorem card_J : Nat.card (J hsData) = 44352000 := by
   rw [← Nat.card_congr hsEquivJ.toEquiv, CFSG.Sporadic.HS.card_HS]
 
 theorem isPresentation_J
     : IsPresentation genXYT (wordSet rels) := by
-  have := card_presented_le.1
+  have := CertificateChecks.KernelHS18010.presented_bound.1
   refine IsPresentation.of_card_le ?_ closure_genXYT ?_
   · intro r hr
     obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hr
     exact rels_eval v hv
   · rw [card_J]
-    exact card_presented_le.2
+    exact CertificateChecks.KernelHS18010.presented_bound.2
 
 noncomputable def genHS : Fin 3 → CFSG.Blueprint.NativeSporadic.HS :=
   fun i => hsEquivJ.symm (genXYT i)

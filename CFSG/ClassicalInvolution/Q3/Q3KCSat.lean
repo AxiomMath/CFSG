@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3KCBoot
 public import CFSG.ClassicalInvolution.Balance.BootstrapUntouched
 import CFSG.ClassicalInvolution.Q3.Q3NHVertex
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -28,11 +30,6 @@ section Abstract
 
 variable {X : Type} [Group X] {ι : Type} {Φ : Set (Subgroup X)}
 
-theorem le_range_of_not_centralizes (D : LieSystemData3 ι X Φ) {k : ι} {M : Subgroup X}
-    (hM : M ∈ Φ) {m : X} (hm : m ∈ M) (hnc : ¬ ∀ q ∈ (D.hom k).range, m * q = q * m) :
-    M ≤ (D.hom k).range :=
-  CFSG.ClassicalInvolution.Q3.Q3NH.le_range_of_not_centralizes' D hM hm hnc
-
 end Abstract
 
 section Lift
@@ -48,11 +45,11 @@ theorem exists_lift_centralizer_group {Y : Subgroup G} (hA : IsElemAbelian 2 A) 
   set π := QuotientGroup.mk' (classicalInvolutionOddCore ↥Y) with hπ
   set E : Subgroup ↥Y := A.subgroupOf Y with hE
   have hE2 : ∀ x ∈ E, x * x = 1 := fun x hx =>
-    Subtype.ext (Q3C.elem_sq hA (Subgroup.mem_subgroupOf.mp hx))
+    Subtype.ext (PhilipHall.Frame.FrameAEmptyPf.elem_sq hA (Subgroup.mem_subgroupOf.mp hx))
   have hnorm : E ≤ Subgroup.normalizer ((⊤ : Subgroup ↥Y) : Set ↥Y) := fun x _ =>
     (Subgroup.mem_normalizer_iff).mpr fun h => by simp
   have key := map_inf_centralizer_eq π (Q3Y2.odd_card_ker_mk Y) E ⊤
-    (isPGroup_two_of_sq_eq_one hE2) hnorm
+    (isPGroup_two_of_sq hE2) hnorm
   have hqmem : q ∈ (⊤ : Subgroup ↥Y).map π ⊓ Subgroup.centralizer (E.map π : Set _) := by
     refine ⟨?_, Subgroup.mem_centralizer_iff.mpr ?_⟩
     · obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ q
@@ -143,7 +140,7 @@ theorem lieCovers3_of_saturated (hΩ : InClass3 Ω) {K₁ K₂ K₃ : Subgroup G
         modOddIn Y K' ≤ (D.hom i).range := by
     intro K z hKΩ hKa hz hzA hnc
     refine ⟨K, ⟨hKΩ, z, hzA, hz⟩, hKa, ?_⟩
-    exact le_range_of_not_centralizes D (hΦ ⟨hKΩ, hKa⟩) (m := π ⟨z, hAY hzA⟩)
+    exact Q3NH.le_range_of_not_centralizes' D (hΦ ⟨hKΩ, hKa⟩) (m := π ⟨z, hAY hzA⟩)
       ⟨⟨z, hAY hzA⟩, Subgroup.mem_subgroupOf.mpr hz.mem, rfl⟩ hnc
   by_cases hc₁ : ∀ q ∈ (D.hom i).range, π ⟨z₁, hAY hz₁A⟩ * q = q * π ⟨z₁, hAY hz₁A⟩
   swap
@@ -253,7 +250,7 @@ theorem invSaturated_of_twoRank_le_three {A : Subgroup G} (hA : IsElemAbelian 2 
   have hcomm : ∀ s ∈ (A : Set G) ∪ {w}, ∀ t ∈ (A : Set G) ∪ {w}, s * t = t * s := by
     intro s hs t ht
     rcases hs with hs | hs <;> rcases ht with ht | ht
-    · exact Q3C.elem_comm hA hs ht
+    · exact DeltaClosure.comm_of_mem_elemAbelian hA hs ht
     · rw [Set.mem_singleton_iff.mp ht]
       exact Subgroup.mem_centralizer_iff.mp hwC s hs
     · rw [Set.mem_singleton_iff.mp hs]
@@ -262,7 +259,7 @@ theorem invSaturated_of_twoRank_le_three {A : Subgroup G} (hA : IsElemAbelian 2 
   have hsq : ∀ s ∈ (A : Set G) ∪ {w}, s * s = 1 := by
     intro s hs
     rcases hs with hs | hs
-    · exact Q3C.elem_sq hA hs
+    · exact PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hs
     · rw [Set.mem_singleton_iff.mp hs]
       exact hw2
   set B : Subgroup G := Subgroup.closure ((A : Set G) ∪ {w}) with hB
@@ -270,7 +267,7 @@ theorem invSaturated_of_twoRank_le_three {A : Subgroup G} (hA : IsElemAbelian 2 
     hsq hcomm
   have hAB : A ≤ B := fun x hx => Subgroup.subset_closure (Or.inl hx)
   have hwB : w ∈ B := Subgroup.subset_closure (Or.inr rfl)
-  have hBp : IsPGroup 2 B := isPGroup_two_of_sq_eq_one fun x hx => by
+  have hBp : IsPGroup 2 B := isPGroup_two_of_sq fun x hx => by
     have := hBe.2 x hx
     rwa [pow_two] at this
   obtain ⟨n, hn⟩ := hBp.exists_card_eq

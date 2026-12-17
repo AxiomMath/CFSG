@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.G11BridgeRestrict
 public import CFSG.Quasithin.Background.G118CanonNineF2TensorBuild
 public import CFSG.Quasithin.Background.G118CanonNineF2TensorPts
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,19 +41,7 @@ theorem invariant_fixSub {c : GLV V} (hcH : ∀ h ∈ H, h * c = c * h) :
 
 omit [Finite V] in
 theorem add_eq_sub'' (a b : V) : a + b = a - b := by
-  rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (add_self_eq_zero'' b)]
-
-omit [Finite V] in
-theorem cube_apply {c : GLV V} (hc3 : c ^ 3 = 1) (v : V) : c (c (c v)) = v := by
-  have h := congrArg (fun g : GLV V => g v) hc3
-  simpa [pow_three, mul_apply_eq_comp] using h
-
-omit [Finite V] in
-theorem inv_apply_of_cube {c : GLV V} (hc3 : c ^ 3 = 1) (v : V) : c⁻¹ v = c (c v) := by
-  have h : c⁻¹ = c * c :=
-    inv_eq_of_mul_eq_one_right (by rw [← mul_assoc, ← pow_three']; exact hc3)
-  rw [h]
-  rfl
+  rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (add_self_V b)]
 
 omit [Finite V] in
 theorem conj_apply_s3 {c y : GLV V} (hc3 : c ^ 3 = 1) (hyc : y * c = c⁻¹ * y) (v : V) :
@@ -66,7 +56,7 @@ theorem fixed_eq_zero_s3 (D : E11Data H I) (hU : Module.finrank D.F D.U = 2)
     (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1) (hy2 : y * y = 1) (hyc : y * c = c⁻¹ * y) :
     ∀ v : V, c v = v → v = 0 := by
   have : Module.Finite (ZMod 2) V := Module.Finite.of_finite
-  have hc3' := cube_apply hc3
+  have hc3' := SzN31.SmD6Heis.apply_cube hc3
   have hy2' : ∀ v, y (y v) = v := fun v => by
     have h := congrArg (fun g : GLV V => g v) hy2
     simpa [mul_apply_eq_comp] using h
@@ -86,7 +76,7 @@ theorem fixed_eq_zero_s3 (D : E11Data H I) (hU : Module.finrank D.F D.U = 2)
     rw [eq_bot_iff]
     rintro x ⟨hxM, hxN⟩
     have h := (hmemN x).1 hxN
-    rw [(hmemM x).1 hxM, (hmemM x).1 hxM, add_self_eq_zero'', zero_add] at h
+    rw [(hmemM x).1 hxM, (hmemM x).1 hxM, add_self_V, zero_add] at h
     exact h
   have hMN' : M ⊔ N = ⊤ := by
     rw [eq_top_iff]
@@ -101,12 +91,12 @@ theorem fixed_eq_zero_s3 (D : E11Data H I) (hU : Module.finrank D.F D.U = 2)
       rw [e2, e1]
       have : c v + v + (v + c (c v)) + (c (c v) + c v) =
           (c v + c v) + (v + v) + (c (c v) + c (c v)) := by abel
-      rw [this, add_self_eq_zero'' (c v), add_self_eq_zero'' v, add_self_eq_zero'' (c (c v)),
+      rw [this, add_self_V (c v), add_self_V v, add_self_V (c (c v)),
         add_zero, add_zero]
     have h3 : (c (c v) + c v + v) + (c (c v) + c v) = v := by
       have : (c (c v) + c v + v) + (c (c v) + c v) =
           (c (c v) + c (c v)) + (c v + c v) + v := by abel
-      rw [this, add_self_eq_zero'' (c (c v)), add_self_eq_zero'' (c v), zero_add, zero_add]
+      rw [this, add_self_V (c (c v)), add_self_V (c v), zero_add, zero_add]
     exact Submodule.mem_sup.2 ⟨_, h1, _, h2, h3⟩
   have hMinv : Invariant H M := invariant_fixSub hcH
   have hNinv : Invariant H N := by

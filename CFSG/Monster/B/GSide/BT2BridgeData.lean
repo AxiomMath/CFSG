@@ -24,13 +24,9 @@ theorem codeGraph_adj_iff {a b : ℕ} :
   show codeAdj a b = true ↔ _
   simp only [codeAdj, Bool.and_eq_true, bne_iff_ne, ne_eq, beq_iff_eq, and_assoc]
 
-theorem walkSteps_bridge :
-    walkSteps CodeT bridgeWalk bridgeSteps = some .nil :=
-  Certificates.certificate3179
-
 theorem homotopicT_bridgeWalk :
     HomotopicT CodeT bridgeWalk .nil :=
-  homotopicT_of_walkSteps CodeT walkSteps_bridge
+  homotopicT_of_walkSteps CodeT Certificates.walkSteps_bridge
 
 theorem triRel_bridge :
     TriRel codeGraph CodeT 6144 6175 24606 2652785 := by

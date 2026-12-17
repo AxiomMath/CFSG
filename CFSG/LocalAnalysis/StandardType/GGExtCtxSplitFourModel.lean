@@ -28,8 +28,10 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 @[expose] noncomputable def ofMat (A B : Matrix (Fin 4) (Fin 4) (ZMod 5)) (h : A * B = 1)
     (h' : B * A = 1) : (Fin 4 → ZMod 5) ≃ₗ[ZMod 5] (Fin 4 → ZMod 5) :=
   LinearEquiv.ofLinearMap (Matrix.toLin' A) (Matrix.toLin' B)
-    (by rw [← Matrix.toLin'_mul, h, Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, h', Matrix.toLin'_one])
+    (by simp only [Matrix.toLin'_apply']
+        rw [← Matrix.mulVecLin_mul, h, Matrix.mulVecLin_one])
+    (by simp only [Matrix.toLin'_apply']
+        rw [← Matrix.mulVecLin_mul, h', Matrix.mulVecLin_one])
 
 @[expose] noncomputable def uOne : (Fin 4 → ZMod 5) ≃ₗ[ZMod 5] (Fin 4 → ZMod 5) :=
   ofMat !![1, 4, 3, 0; 0, 1, 0, 0; 0, 1, 1, 0; 0, 0, 0, 1]
@@ -130,7 +132,7 @@ private lemma ofMat_inv (A B : Matrix (Fin 4) (Fin 4) (ZMod 5)) (h : A * B = 1)
 
 private lemma ofMat_apply (A B : Matrix (Fin 4) (Fin 4) (ZMod 5)) (h : A * B = 1)
     (h' : B * A = 1) (v : Fin 4 → ZMod 5) : ofMat A B h h' v = Matrix.mulVec A v := by
-  simp [ofMat, Matrix.toLin'_apply]
+  simp [ofMat, Matrix.toLin'_apply']
 
 private lemma coe_pow_toLinearMap (e : (Fin 4 → ZMod 5) ≃ₗ[ZMod 5] (Fin 4 → ZMod 5))
     (n : ℕ) :
@@ -207,28 +209,28 @@ theorem uOne_pow_five : uOne ^ 5 = 1 := by
   unfold uOne
   apply LinearEquiv.toLinearMap_injective
   simp only [coe_pow_toLinearMap, LinearEquiv.coe_toLinearMap_one, ofMat_toLinearMap,
-    ← Matrix.toLin'_pow, ← Matrix.toLin'_one]
+    Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Matrix.mulVecLin_one]
   exact congrArg Matrix.toLin' (by decide)
 
 theorem uTwo_pow_five : uTwo ^ 5 = 1 := by
   unfold uTwo
   apply LinearEquiv.toLinearMap_injective
   simp only [coe_pow_toLinearMap, LinearEquiv.coe_toLinearMap_one, ofMat_toLinearMap,
-    ← Matrix.toLin'_pow, ← Matrix.toLin'_one]
+    Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Matrix.mulVecLin_one]
   exact congrArg Matrix.toLin' (by decide)
 
 theorem uOne_mul_uTwo : uOne * uTwo = uTwo * uOne := by
   unfold uOne uTwo
   apply LinearEquiv.toLinearMap_injective
   simp only [LinearEquiv.coe_toLinearMap_mul, ofMat_toLinearMap, Module.End.mul_eq_comp,
-    ← Matrix.toLin'_mul]
+    Matrix.toLin'_apply', ← Matrix.mulVecLin_mul]
   exact congrArg Matrix.toLin' (by decide)
 
 theorem dZero_pow_twelve : dZero ^ 12 = 1 := by
   unfold dZero
   apply LinearEquiv.toLinearMap_injective
   simp only [coe_pow_toLinearMap, LinearEquiv.coe_toLinearMap_one, ofMat_toLinearMap,
-    ← Matrix.toLin'_pow, ← Matrix.toLin'_one]
+    Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Matrix.mulVecLin_one]
   exact congrArg Matrix.toLin' (by decide)
 
 theorem dZero_conj_uOne : dZero * uOne * dZero⁻¹ = uOne ^ 4 * uTwo ^ 4 := by
@@ -236,7 +238,7 @@ theorem dZero_conj_uOne : dZero * uOne * dZero⁻¹ = uOne ^ 4 * uTwo ^ 4 := by
   rw [ofMat_inv]
   apply LinearEquiv.toLinearMap_injective
   simp only [LinearEquiv.coe_toLinearMap_mul, coe_pow_toLinearMap, ofMat_toLinearMap,
-    Module.End.mul_eq_comp, ← Matrix.toLin'_pow, ← Matrix.toLin'_mul]
+    Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Matrix.mulVecLin_mul]
   exact congrArg Matrix.toLin' (by decide)
 
 theorem dZero_conj_uTwo : dZero * uTwo * dZero⁻¹ = uOne ^ 3 * uTwo ^ 4 := by
@@ -244,7 +246,7 @@ theorem dZero_conj_uTwo : dZero * uTwo * dZero⁻¹ = uOne ^ 3 * uTwo ^ 4 := by
   rw [ofMat_inv]
   apply LinearEquiv.toLinearMap_injective
   simp only [LinearEquiv.coe_toLinearMap_mul, coe_pow_toLinearMap, ofMat_toLinearMap,
-    Module.End.mul_eq_comp, ← Matrix.toLin'_pow, ← Matrix.toLin'_mul]
+    Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Matrix.mulVecLin_mul]
   exact congrArg Matrix.toLin' (by decide)
 
 theorem uPow_injective {i j i' j' : ℕ} (hi : i < 5) (hj : j < 5) (hi' : i' < 5) (hj' : j' < 5)
@@ -300,7 +302,7 @@ local macro "reflect_ext" "[" xs:Lean.Parser.Tactic.simpLemma,* "]" : tactic => 
   refine (Pi.basisFun (ZMod 5) (Fin 4)).ext' fun i => ?_
   fin_cases i <;>
   simp only [Pi.basisFun_apply, mul_apply_eq_comp, uOne, uTwo, dZero, ofMat,
-    LinearEquiv.coe_ofLinearMap, Matrix.toLin'_apply, Qm_apply, $xs,*] <;>
+    LinearEquiv.coe_ofLinearMap, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Qm_apply, $xs,*] <;>
   decide +revert))
 
 private lemma uOne_eq_c1 :
@@ -474,8 +476,8 @@ private lemma cocycle_dZero_apply (v : Fin 4 → ZMod 5) :
     dZero v = ![3 * v 0, 2 * v 1, 3 * v 2 + v 3, 3 * v 2 + 3 * v 3] := by
   funext i
   fin_cases i <;>
-    simp [dZero, ofMat, LinearEquiv.coe_ofLinearMap, Matrix.toLin'_apply,
-      Matrix.mulVec_apply_eq_sum, Fin.sum_univ_four]
+    simp [dZero, ofMat, LinearEquiv.coe_ofLinearMap, Matrix.toLin'_apply', Matrix.mulVec_apply_eq_sum,
+      Fin.sum_univ_four]
 
 private lemma cocycle_sumU1 (v : Fin 4 → ZMod 5) :
     (∑ k ∈ Finset.range 4, (uOne ^ k) v) =

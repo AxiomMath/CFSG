@@ -48,7 +48,7 @@ theorem commutator_pCore_le_blockV_a7 (hclass : A7PerfectSylow)
         (Subgroup.center ↥(barM M L)).map (barM M L).subtype :=
       barM_inf_le_center_of_core_le hLs (le_sup_left.trans (le_normalizer_centralizer_blockV S L))
         (inf_le_right.trans hQC) (not_le_centralizer_blockV hA hL hSL)
-    exact (CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.barM_mono (le_inf hKL hKC)).trans hcen
+    exact (AGLEmbedding.barM_mono (le_inf hKL hKC)).trans hcen
   have hcomm : ⁅Q, K⁆ = ⁅V, K⁆ :=
     commutator_eq_of_short hKshort hKperf hKQ (fun k hk => hMQ (hKM hk)) hKcore hVQ
       (fun k hk => hMV (hKM hk)) hne

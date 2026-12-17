@@ -31,8 +31,8 @@ theorem perm_involution_data {n : ℕ} (σ : Perm (Fin n)) (hσ : σ * σ = 1) (
   refine ⟨k, hk, ?_, ?_, ?_⟩
   · have := Equiv.Perm.sum_cycleType σ
     rw [hct, Multiset.sum_replicate, smul_eq_mul] at this
-    have h2 : σ.support.card ≤ n := by
-      calc σ.support.card ≤ Finset.univ.card := Finset.card_le_univ _
+    have h2 : σ.supportFinset.card ≤ n := by
+      calc σ.supportFinset.card ≤ Finset.univ.card := Finset.card_le_univ _
         _ = n := by simp
     omega
   · rw [Equiv.Perm.sign_of_cycleType, hct]
@@ -44,14 +44,5 @@ theorem perm_involution_data {n : ℕ} (σ : Perm (Fin n)) (hσ : σ * σ = 1) (
       rw [Multiset.toFinset_replicate]
       simp [Nat.one_le_iff_ne_zero.1 hk]
     rw [htf, Finset.prod_singleton, Multiset.count_replicate_self]
-
-theorem isSolvable_of_card_dvd_two_pow_mul_three_pow {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (h : Nat.card G ∣ 2 ^ a * 3 ^ b) : Group.IsSolvable G := by
-  obtain ⟨y, z, hy, hz, hyz⟩ := Nat.dvd_mul.1 h
-  obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hy
-  obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hz
-  have : Fintype G := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, ← hyz])
 
 end CFSG.GH74.GLS.IVK.GHInv

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516Inner
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma56HW
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bTypesHW
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -17,8 +21,8 @@ variable {H : Type} [Group H] [Finite H] (h : Hyp52W H)
 
 theorem center_eq_bot_of_row516 (hrow : h.Row516) : center (OddBar h.J) = ⊥ := by
   obtain ⟨p, f, -, -, -, hJ, -⟩ := hrow
-  have := isSimpleGroup_of_lieModel_psl_two hJ
-  exact center_eq_bot_of_isSimpleGroup_of_isQuasisimple h.isQuasisimple_J
+  have := Blueprint.LieModel.isSimpleGroup_psl_two hJ
+  exact Quasithin.SmithD37.center_eq_bot_b h.isQuasisimple_J
 
 theorem mem_normalizer_J_of_comm (hZ : center (OddBar h.J) = ⊥) {z w : H} (hzJ : z ∈ h.J)
     (hz2 : orderOf z = 2) (hwa : w ∈ centralizer ({h.a} : Set H)) (hwz : w * z = z * w) :
@@ -29,12 +33,12 @@ theorem mem_normalizer_J_of_comm (hZ : center (OddBar h.J) = ⊥) {z w : H} (hzJ
     apply hwN
     have := congrArg (fun Y => conjugate Y w) he
     simp only [show ∀ Y : Subgroup H, conjugate (conjugate Y w⁻¹) w = Y from fun Y => by
-      rw [conjugate_conjugate, inv_mul_cancel, conjugate_one]] at this
-    exact mem_normalizer_of_conjugate_eq this.symm
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, LiteratureLocal.conjugate_one']] at this
+    exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq this.symm
   obtain ⟨h1, h2⟩ := isPComponent_conjugate_centralizer_singleton h.J_le h.isPComponent_J
     (inv_mem hwa)
   have hzL : z ∈ conjugate h.J w⁻¹ := by
-    rw [mem_conjugate_iff, inv_inv, mul_assoc, ← hwz, ← mul_assoc, inv_mul_cancel, one_mul]
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv, mul_assoc, ← hwz, ← mul_assoc, inv_mul_cancel, one_mul]
     exact hzJ
   obtain ⟨y, hy, rfl⟩ := inf_coreActionKernel_le_of_center_eq_bot hZ
     (mem_inf.mpr ⟨hzJ, h.le_coreActionKernel_of_ne h1 h2 hne hzL⟩)
@@ -151,7 +155,7 @@ theorem exists_core_subgroup {L J : Subgroup H} {a' c e' z : H} {p f : ℕ} {ℓ
       · rintro ⟨hw, hwodd⟩
         rw [← hCKmap] at hw
         obtain ⟨k, hk, rfl⟩ := hw
-        obtain ⟨n, hnodd, hne⟩ := exists_pow_odd_orderOf_map_eq π k hwodd
+        obtain ⟨n, hnodd, hne⟩ := exists_odd_pow_map_eq π k hwodd
         exact ⟨k ^ n, ⟨pow_mem hk n, hnodd⟩, hne⟩
     · set S' : Subgroup ↥L := ((coreActionKernel J).comap
         (MulAut.conj c⁻¹).toMonoidHom).comap L.subtype with hS'
@@ -275,11 +279,11 @@ theorem oddBarConj_eq_self_of_core {L J : Subgroup H} {CK Ñ : Subgroup ↥L}
       refine ⟨k₀ * t * k₀⁻¹, mem_inf.mpr ⟨?_, ?_⟩, ?_⟩
       · exact mul_mem (mul_mem hk₀ (mem_inf.mp ht).1) (inv_mem hk₀)
       · have htO : (t : H) ∈ OJ := (mem_inf.mp ht).2
-        rw [hOJ, mem_conjugate_iff] at htO
+        rw [hOJ, SolAltLit.mem_conjugate_iff_conj] at htO
         show ((k₀ * t * k₀⁻¹ : ↥L) : H) ∈ OJ
-        rw [hOJ, mem_conjugate_iff]
+        rw [hOJ, SolAltLit.mem_conjugate_iff_conj]
         have hk₀N : c⁻¹ * (k₀ : H) * c ∈ normalizer (J : Set H) := hτN k₀ (hÑC hk₀)
-        have hON := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic J
+        have hON := normalizer_le_normalizer_map_characteristic J
           (pPrimeCore 2 ↥J) hk₀N
         have := (mem_normalizer_iff.mp hON _).mp htO
         convert this using 1
@@ -313,12 +317,12 @@ theorem oddBarConj_eq_self_of_core {L J : Subgroup H} {CK Ñ : Subgroup ↥L}
   obtain ⟨k', hk'Ñ, hk'e⟩ := hÑe k hk
   have hd : k⁻¹ * k' ∈ Z₀ := by
     refine mem_inf.mpr ⟨mul_mem (inv_mem hk) hk'Ñ, ?_⟩
-    rw [mem_comap, subtype_apply, coe_mul, coe_inv, hk'e, hOJ, mem_conjugate_iff]
+    rw [mem_comap, subtype_apply, coe_mul, coe_inv, hk'e, hOJ, SolAltLit.mem_conjugate_iff_conj]
     have hwK := hÑJ k hk
     obtain ⟨-, hc⟩ := mem_coreActionKernel.mp hwK
     have h1 := hc e heJ
     have heN : e ∈ normalizer (((pPrimeCore 2 ↥J).map J.subtype : Subgroup H) : Set H) :=
-      UnbalancedGS.normalizer_le_normalizer_map_of_characteristic J (pPrimeCore 2 ↥J)
+      normalizer_le_normalizer_map_characteristic J (pPrimeCore 2 ↥J)
         (le_normalizer heJ)
     have h2 := (mem_normalizer_iff.mp heN _).mp h1
     convert h2 using 1

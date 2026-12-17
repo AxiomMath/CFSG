@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 public import CFSG.RankThree.PartTwo.Sec15.Item1514StepsRoute
 public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofON
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res12bProofDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -76,11 +77,11 @@ theorem step1523KReadY4_of_type
         rw [card_of_isTripleCover h6, card_alternatingGroup_six]
       have heq := Proof1515.pPrimeCore_three_eq_pCore_two_of_not_sq_dvd hY4.2.2.2 hne
         fun p hp hp6 => hc ▸ Proof1515.not_sq_dvd_small (Or.inr rfl) hp hp6
-      exact h156Y.2.1 (Proof1515.isTripleCover_congr (QuotientGroup.quotientMulEquivOfEq heq) h6)
+      exact h156Y.2.1 (KFacts.KS14.isTripleCover_congr (QuotientGroup.quotientMulEquivOfEq heq) h6)
     ·
       obtain ⟨φ⟩ := h5
       have hc : Nat.card (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y) = 60 := by
-        rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_five]
+        rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
       have heq := Proof1515.pPrimeCore_three_eq_pCore_two_of_not_sq_dvd hY4.2.2.2 hne
         fun p hp hp6 => hc ▸ Proof1515.not_sq_dvd_small (Or.inl rfl) hp hp6
       exact h156Y.1.false ((QuotientGroup.quotientMulEquivOfEq heq).symm.trans φ)
@@ -93,8 +94,8 @@ theorem step1523KReadY4_of_type
       · exfalso
         have heq := Proof1515.pPrimeCore_three_eq_pCore_two_of hY4.2.2.2 hne
           fun Z _ hZc hcop ⟨φ⟩ => ks1515ONMult _ Z hY4.2.2.2.1 hZc hcop
-            (Proof1515.isTripleCover_congr φ.symm hON)
-        exact h156Y.2.2 (Proof1515.isTripleCover_congr (QuotientGroup.quotientMulEquivOfEq heq)
+            (KFacts.KS14.isTripleCover_congr φ.symm hON)
+        exact h156Y.2.2 (KFacts.KS14.isTripleCover_congr (QuotientGroup.quotientMulEquivOfEq heq)
           hON)
       · exact ⟨Proof1515.pPrimeCore_eq_pCore_of_mem_scriptY4 hY4 hφ
           Proof1515.multFree_alternatingGroup_seven,
@@ -118,7 +119,7 @@ theorem step1523KReadY4_of_type
   ·
     exfalso
     have h1 := Proof1523Res3.card_lA_of_j2 h134 h48 h hJ hc' hL'
-    rw [Nat.card_congr φ7.toEquiv, card_alternatingGroup_seven] at h1
+    rw [Nat.card_congr φ7.toEquiv, card_alt7] at h1
     norm_num at h1
   ·
     exact (Proof1515.not_isLThreeEpsAt_of_card_j2

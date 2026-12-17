@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Setup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -58,7 +59,7 @@ theorem Setup.huu (hs : Setup G x y L J a Py P w) :
     _ = w * (w * (a⁻¹ * w * a)) * (a⁻¹ * w * a) := by rw [← hc]
     _ = (w * w) * ((a⁻¹ * w * a) * (a⁻¹ * w * a)) := by group
     _ = x * x := by rw [hs.hww, hs.hwa_sq]
-    _ = 1 := mul_self_eq_one_of_orderOf_eq_two hs.hFB.cfg.hx
+    _ = 1 := mul_self_of_orderOf_eq_two hs.hFB.cfg.hx
 
 theorem Setup.hu_ne (hs : Setup G x y L J a Py P w) (h44 : II4_44) : w * (a⁻¹ * w * a) ≠ 1 := by
   intro h1
@@ -77,7 +78,7 @@ theorem Setup.hu_ne (hs : Setup G x y L J a Py P w) (h44 : II4_44) : w * (a⁻¹
 
 theorem Setup.hu2 (hs : Setup G x y L J a Py P w) (h44 : II4_44) :
     orderOf (w * (a⁻¹ * w * a)) = 2 :=
-  orderOf_eq_two_of_mul_self_eq_one hs.huu (hs.hu_ne h44)
+  orderOf_eq_two' hs.huu (hs.hu_ne h44)
 
 theorem Setup.hu_cx (hs : Setup G x y L J a Py P w) :
     w * (a⁻¹ * w * a) ∈ centralizer ({x} : Set G) :=

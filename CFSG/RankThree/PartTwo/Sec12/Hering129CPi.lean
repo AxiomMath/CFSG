@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec12.Hering129LSL3
 import CFSG.RankThree.PartTwo.Sec12.Hering129KN2
 public import CFSG.RankThree.PartTwo.KFacts.K72SLPiElems
 public import CFSG.RankThree.PartTwo.Sec12.Item128StepsProofSLFacts
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -318,7 +319,7 @@ theorem false_of_diagE_case (hK : PiField π p f K) {τ : K} (hτ : τ ^ 3 = 1) 
       rw [GeneralLinearGroup.val_det_apply]
       exact ((mem_slPi_iff hπ).mp m.2).2)
   have hdets : GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 3) ξ) = ξ ^ 3 :=
-    Units.ext (by rw [GeneralLinearGroup.val_det_apply, det_scalar, Units.val_pow_eq_pow_val])
+    Units.ext (by rw [GeneralLinearGroup.val_det_apply, det_scalar_val, Units.val_pow_eq_pow_val])
   have heξ3 : e = ξ ^ 3 := by
     rw [← hdet, hyx, map_mul, hdetm, hdets, one_mul]
   have heξ : (e : K) = ξ := by

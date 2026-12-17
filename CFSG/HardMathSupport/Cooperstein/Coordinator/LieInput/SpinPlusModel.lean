@@ -38,7 +38,7 @@ theorem isClassicalTwoOrG2_of_statedPOmegaPlus {G : Type} [Group G] {k f : ℕ}
 theorem isChevComponent_spinPlus {k : ℕ} {F : Type} [Field F] [Finite F] [CharP F 2] (hk : 4 ≤ k) :
     CFSG.IsQuasisimple (spinGroup (quadPlus k F)) ∧
       IsClassicalTwoOrG2 (spinGroup (quadPlus k F) ⧸ Subgroup.center (spinGroup (quadPlus k F))) := by
-  obtain ⟨f, hf1, hfcard⟩ := CFSG.AGLEmbedding.ParabHub.exists_card_eq_two_pow F
+  obtain ⟨f, hf1, hfcard⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow F
   refine ⟨isQuasisimple_spinGroup_quadPlus (by omega), ?_⟩
   exact isClassicalTwoOrG2_of_statedPOmegaPlus
     (statedClassicalModel_spin_quadPlus ⟨Nat.prime_two, hf1, hk⟩ hfcard)
@@ -64,7 +64,7 @@ theorem ablock_decomp {Y : Type} [Group Y]
       A ≤ Subgroup.normalizer (C : Set (spinGroup (quadPlus n F))) ∧
       (C ≠ ⊥ → CFSG.IsQuasisimple ↥(C.map π) ∧
         IsClassicalTwoOrG2 (↥(C.map π) ⧸ Subgroup.center ↥(C.map π))) := by
-  obtain ⟨f, hf1, hfcard⟩ := CFSG.AGLEmbedding.ParabHub.exists_card_eq_two_pow F
+  obtain ⟨f, hf1, hfcard⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow F
   let e1 : Matrix.SpecialLinearGroup (Fin (Fintype.card ι)) F ≃*
       ↥(leviM (plusDatum n F hn) ch.nodes) :=
     (slReindexEquiv (Fintype.equivFin ι)).symm.trans (chEquiv hn ch)
@@ -105,15 +105,6 @@ open CFSG.ComponentClassification.CatLeafProof.KleinSix
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 
 omit [Finite F] in
-theorem spinMatrix_injective {n : ℕ} : Function.Injective (spinMatrix (quadPlus n F)) := by
-  intro x y h
-  have hk := ker_spinMatrix_quadPlus_eq_bot (n := n) (K := F) CharTwo.two_eq_zero
-  have : x⁻¹ * y ∈ (spinMatrix (quadPlus n F)).ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
-  rw [hk, Subgroup.mem_bot] at this
-  exact inv_mul_eq_one.mp this
-
-omit [Finite F] in
 theorem rhoGL_injective' : Function.Injective (rhoGL (K := F)) := by
   obtain ⟨hs, -⟩ := CFSG.RankThree.PartOne.K159.Klein.sl4_isSimpleGroup_and_perfect (K := F)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (rhoGL (K := F)).ker with h | h
@@ -145,7 +136,7 @@ theorem rhoGL_range_eq : (rhoGL (K := F)).range = CFSG.ClassicalGroups.Orthogona
 omit [Finite F] in
 theorem spinAction_injective : Function.Injective (spinAction (quadPlus 3 F)) := by
   intro x y h
-  apply spinMatrix_injective
+  apply LocalAnalysis.WeakClosure81.omPlusMonoSpinMatrix_injective
   rw [spinMatrix_eq_comp, MonoidHom.comp_apply, MonoidHom.comp_apply, h]
 
 @[expose] noncomputable def spinPlusThreeEquiv : spinGroup (quadPlus 3 F) ≃* Matrix.SpecialLinearGroup (Fin 4) F :=
@@ -159,8 +150,8 @@ theorem chev_spinPlus_three :
       IsClassicalTwoOrG2 (spinGroup (quadPlus 3 F) ⧸ Subgroup.center (spinGroup (quadPlus 3 F))) := by
   obtain ⟨h1, h2⟩ := isChevComponent_sl (F := F) (k := 4) (Or.inl (by norm_num))
   let e : Matrix.SpecialLinearGroup (Fin 4) F ≃* spinGroup (quadPlus 3 F) := (spinPlusThreeEquiv (F := F)).symm
-  exact ⟨isQuasisimple_of_mulEquiv e h1,
-    isClassicalTwoOrG2_of_mulEquiv (CFSG.Quasithin.SmithC27.quotCenterCongr e) h2⟩
+  exact ⟨LocalCores.isQuasisimple_of_mulEquiv e h1,
+    AGLEmbedding.isClassicalTwoOrG2_of_iso (CFSG.Quasithin.SmithC27.quotCenterCongr e) h2⟩
 
 end D3
 

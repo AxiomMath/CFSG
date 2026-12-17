@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzONAut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.CanLoc
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.AutBoundConj
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -78,7 +79,7 @@ theorem card_eq_two_pow_mul_odd (hodd : Odd (Nat.card ↥(center ↥L))) (hKL : 
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup π.ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective π hπ).toEquiv, hc] at h1
   rw [h1, show 2 ^ a * m * Nat.card ↥π.ker = 2 ^ a * (m * Nat.card ↥π.ker) by ring]
-  exact AutBound.factorization_two_of_odd (hm.mul hker)
+  exact factorization_two_pow_mul_odd (hm.mul hker)
 
 theorem canLoc_conj_elts [Finite H] {N₀ : Subgroup H} (hodd : Odd (Nat.card ↥(center ↥L)))
     (hKL : K ≤ L) (hcan : CanLoc K N₀) {G : Type} [Group G] [Finite G]

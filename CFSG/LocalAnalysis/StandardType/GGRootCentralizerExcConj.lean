@@ -42,9 +42,9 @@ theorem smul_single_of_adj {j k : Fin τ.rank} (h1 : τ.cartan k j = -1)
     (simple τ j * simple τ k) • (Pi.single j 1 : Fin τ.rank → ℤ) = Pi.single k 1 := by
   rw [mul_smul, simple_smul, simple_smul]
   have e1 : reflect τ k (Pi.single j 1) = Pi.single j 1 + Pi.single k 1 := by
-    rw [reflect, AutSt.sum_cartan_mul_single, h1, neg_one_smul, sub_neg_eq_add]
+    rw [reflect, LieType.Chevalley.sum_cartan_mul_pi_single, h1, neg_one_smul, sub_neg_eq_add]
   have hs : ∑ l, τ.cartan j l * (Pi.single j 1 + Pi.single k 1 : Fin τ.rank → ℤ) l = 1 := by
-    simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib, AutSt.sum_cartan_mul_single,
+    simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib, LieType.Chevalley.sum_cartan_mul_pi_single,
       Tag.cartan_self, h2]
     norm_num
   rw [e1, reflect, hs, one_smul, add_sub_cancel_left]

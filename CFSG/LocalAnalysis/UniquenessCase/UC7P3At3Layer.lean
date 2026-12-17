@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.ABGTheoremB.IV1
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionLift
 import CFSG.RankThree.PartOne.S12.Sec13Base
 import CFSG.RankThree.PartTwo.Sec21.FF79Lemma14Base
+import CFSG.Shared.LocalAnalysis.ComponentClassification.Helpers
 
 public section
 
@@ -54,7 +55,7 @@ theorem le_rankThreeLayer_opp_of_coprime (k : Sec7Core4 G) (h75 : Step75 k) {H :
       have hc : j⁻¹ * ⟨s, hSH hs⟩ ∈ K₀ := QuotientGroup.eq.mp hjs
       have hs' : s = (j : G) * ((j⁻¹ * ⟨s, hSH hs⟩ : ↥H) : G) := by simp
       rw [hs']
-      exact mul_mem (mem_sup_right (mem_subgroupOf.mp hjJ)) (mem_sup_left ⟨_, hc, rfl⟩)
+      exact mul_mem (Subgroup.mem_sup_right (mem_subgroupOf.mp hjJ)) (Subgroup.mem_sup_left ⟨_, hc, rfl⟩)
     · rw [CFSG.ABGTheoremB.relIndex_sup_eq_relIndex_of_le_normalizer (hJH.trans hHK)]
       refine Nat.Coprime.coprime_dvd_right (relIndex_dvd_card _ _) ?_
       rwa [card_map_of_injective H.subtype_injective]

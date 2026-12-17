@@ -13,48 +13,6 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTi
 
 variable {G : Type} [Group G] [Finite G] {N : Subgroup G} [N.Normal]
 
-theorem isUniqueInvolution_map_mk (hN : Odd (Nat.card ↥N)) {K : Subgroup G} {u : G}
-    (hu : IsUniqueInvolution K u) :
-    IsUniqueInvolution (K.map (QuotientGroup.mk' N)) (QuotientGroup.mk' N u) where
-  mem := ⟨u, hu.mem, rfl⟩
-  ne_one := by
-    intro h1
-    have huN : u ∈ N := (QuotientGroup.eq_one_iff u).mp h1
-    have hu2 : IsPGroup 2 (Subgroup.zpowers u) :=
-      IsPGroup.of_card (n := 1) (by
-        rw [Nat.card_zpowers, pow_one]
-        exact orderOf_eq_prime (by rw [pow_two]; exact hu.sq) hu.ne_one)
-    exact hu.ne_one (eq_one_of_isPGroup_of_mem_odd hN huN hu2)
-  sq := by rw [← map_mul, hu.sq, map_one]
-  unique := by
-    rintro _ ⟨y, hyK, rfl⟩ hy2
-    obtain ⟨a, b, hb, hab⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos y).ne'
-    set y₂ := y ^ b with hy₂
-    have hy₂2 : y₂ ^ 2 ^ a = 1 := by
-      rw [hy₂, ← pow_mul, mul_comm, ← hab, pow_orderOf_eq_one]
-    have himg : QuotientGroup.mk' N y₂ = QuotientGroup.mk' N y := by
-      obtain ⟨c, rfl⟩ := hb
-      have h2 : QuotientGroup.mk' N y ^ 2 = 1 := by rw [pow_two]; exact hy2
-      rw [hy₂, map_pow, pow_succ, pow_mul, h2, one_pow, one_mul]
-    have hsq : y₂ * y₂ = 1 := by
-      have hN2 : y₂ * y₂ ∈ N := by
-        have h1 : QuotientGroup.mk' N (y₂ * y₂) = 1 := by
-          rw [map_mul, himg]
-          exact hy2
-        exact (QuotientGroup.eq_one_iff _).mp h1
-      have hy₂p : IsPGroup 2 (Subgroup.zpowers y₂) := by
-        obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp
-          (orderOf_dvd_of_pow_eq_one hy₂2)
-        exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-      refine eq_one_of_isPGroup_of_mem_odd hN hN2 (hy₂p.to_le ?_)
-      exact Subgroup.zpowers_le.mpr
-        (Subgroup.mul_mem _ (Subgroup.mem_zpowers y₂) (Subgroup.mem_zpowers y₂))
-    rcases hu.unique y₂ (K.pow_mem hyK b) hsq with h | h
-    · left
-      rw [← himg, h, map_one]
-    · right
-      rw [← himg, h]
-
 omit [Finite G] in
 theorem closure_twoElements_map {K : Subgroup G}
     (hK : Subgroup.closure {x : G | x ∈ K ∧ IsPGroup 2 (Subgroup.zpowers x)} = K) :
@@ -99,7 +57,7 @@ theorem quat_map (hN : Odd (Nat.card ↥N)) {K : Subgroup G} {Q : Type*} [Group 
     Nonempty (↥P' ≃* Q) := by
   obtain ⟨P, hP, -⟩ := IsSylow2In.exists_ge (IsPGroup.of_bot : IsPGroup 2 (⊥ : Subgroup G))
     (bot_le : ⊥ ≤ K)
-  have hPN : P ⊓ N = ⊥ := OddQ.inf_eq_bot_of_two hP.2.1 hN
+  have hPN : P ⊓ N = ⊥ := ComponentClassification.AS81.inf_eq_bot_of_isPGroup hP.2.1 hN
   have hPm : IsSylow2In (P.map (QuotientGroup.mk' N)) (K.map (QuotientGroup.mk' N)) :=
     Hall196.isSylow2In_map_hom _ hP
   obtain ⟨c, -, hc⟩ := S1916.IsSylow2In.exists_conj hPm hP'

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L126A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L126B
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L126D
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L126F
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -21,7 +23,7 @@ theorem asc82Lemma126_of (hp : Asc82Pre11) (h120 : Asc82Lemma120) (h121 : Asc82L
   obtain ⟨hA1, -⟩ := hctx.alt1
   have hJ := sec126_A_eq_jElem hp h122 h123 hctx
   have hrank := sec126_rank_ct hctx.sylow hA5 hAS hJ
-  have ht2 : t * t = 1 := sec126_mul_self_of_orderOf hctx.involution
+  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two hctx.involution
   have ht1 : t ≠ 1 := by
     intro h1
     have := hctx.involution

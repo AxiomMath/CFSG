@@ -8,6 +8,10 @@ import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
 import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 import CFSG.RankThree.PartTwo.Sec8.Hering418ROuter
 import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -30,7 +34,7 @@ theorem false_of_bound {X : Type} [Group X] [Finite X] (hZ : Subgroup.center X =
   have : Finite (MulAut X) :=
     Finite.of_injective (fun f : MulAut X => (f : X → X)) (fun f g h => MulEquiv.ext (congrFun h))
   obtain ⟨R, hRP, hR, hR9, -⟩ := hP.exists_elemAbelian_nine
-  have hinj := Hering418.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   by_cases hin : ∃ g : X, MulAut.conj g = α
   · obtain ⟨g, hg⟩ := hin
     obtain ⟨hg3, hg1, hgP⟩ := inner_data hZ hα3 hα1 hg hPC
@@ -42,11 +46,11 @@ theorem false_of_bound {X : Type} [Group X] [Finite X] (hZ : Subgroup.center X =
     have hFN : (R ⊔ Subgroup.zpowers g).map (MulAut.conj : X →* MulAut X) ≤ N := by
       rintro _ ⟨y, -, rfl⟩
       exact hinn ⟨y, rfl⟩
-    have h := hN _ (Sec4.isElemAbelian_map _ hF) hFN
+    have h := hN _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hF) hFN
     rw [Subgroup.card_map_of_injective hinj, hFcard, hR9] at h
     omega
   · set R' : Subgroup (MulAut X) := R.map (MulAut.conj : X →* MulAut X) with hR'
-    have hR'ab : IsElemAbelian 3 R' := Sec4.isElemAbelian_map _ hR
+    have hR'ab : IsElemAbelian 3 R' := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hR
     have hαR' : α ∉ R' := by
       rintro ⟨r, -, hr⟩
       exact hin ⟨r, hr⟩
@@ -77,13 +81,13 @@ theorem exists_bound_L3 {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.Prim
   have hFcard : Nat.card F = p ^ e := GaloisField.card p e (by omega)
   have h3 : (3 : F) ≠ 0 := Sec4.three_ne_zero_of_card Fact.out (by omega) hFcard
   let e' : X ≃* projectiveSL 3 F := φ.trans (Sec4.projSLEquivProjectiveSL 3 F)
-  refine ⟨KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e'
-    (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := 3) (k := F)
+  refine ⟨GorensteinWalter.center_eq_bot_of_mulEquiv e'
+    (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 3) (K := F)
       (le_refl 3)), ?_⟩
   refine Hering418.exists_bound_of_hom (MulAut.congr e').toMonoidHom (MulAut.congr e').injective
     (linearAutGroup 3 F) ?_ ?_ ?_
   · intro x
-    rw [MulEquiv.coe_toMonoidHom, KFacts.congr_mulAutConj]
+    rw [MulEquiv.coe_toMonoidHom, congr_mulAutConj]
     exact KFacts.innAut_le_linearAutGroup 3 F ⟨e' x, rfl⟩
   · intro σ hσ
     exact Hering418.pow_three_mem_linearAutGroup Fact.out (by omega) hFcard (by omega)
@@ -106,12 +110,12 @@ theorem exists_bound_U3 {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.Prim
     Sec4.three_ne_zero_of_card Fact.out (by omega) (GaloisField.card p (2 * e) (by omega))
   have := hU.finite
   let e' : X ≃* unitaryPSU hU 3 := φ.trans (Sec4.projSUEquivUnitaryPSU p e hU)
-  refine ⟨KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e'
+  refine ⟨GorensteinWalter.center_eq_bot_of_mulEquiv e'
     (KFacts.center_unitaryPSU_three_eq_bot hU hq), ?_⟩
   refine Hering418.exists_bound_of_hom (MulAut.congr e').toMonoidHom (MulAut.congr e').injective
     (KFacts.psuConj hU).range ?_ ?_ ?_
   · intro x
-    rw [MulEquiv.coe_toMonoidHom, KFacts.congr_mulAutConj]
+    rw [MulEquiv.coe_toMonoidHom, congr_mulAutConj]
     exact (KFacts.stdPinnedPSU3 hU).inn_le ⟨e' x, rfl⟩
   · intro σ hσ
     exact Hering418.pow_three_mem_psuConj_range hq (by omega) (α := MulAut.congr e' σ)
@@ -145,7 +149,7 @@ theorem false_of_isoLThreePi_four {G : Type} [Group G] [Finite G]
   rcases hX with ⟨h1, ⟨φ⟩⟩ | ⟨-, ⟨φ⟩⟩
   · have hev : Even n := by
       by_contra hodd
-      have := CFSG.two_pow_mod_three_of_odd (Nat.not_even_iff_odd.mp hodd)
+      have := LocalAnalysis.GLTheoremA.T123C.two_pow_mod_three (Nat.not_even_iff_odd.mp hodd)
       omega
     have h := Item82Proof.kF82TwoLThreeKinds_holds G K x n hev hn ⟨φ⟩ hx3 hk
     rcases hxk with hf | hf

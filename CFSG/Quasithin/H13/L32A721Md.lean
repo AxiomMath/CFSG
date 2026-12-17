@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A721Mc
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -17,7 +18,7 @@ omit [Finite G] E in
 theorem mk_eq_one_iff_mK (g : ↥(mK T V)) :
     QuotientGroup.mk' (CFSG.pCore 2 ↥(mK T V)) g = 1 ↔ (g : G) ∈ pCoreOf 2 (mK T V) := by
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact C2Six.mem_pCore_two_iff
+  exact KGFFZ.mem_pCore_iff'
 
 theorem pPrimeCore_gamma_eq_bot (hF : HypF98 T V L (fsuV1 T V) V (hz T V))
     (hC137 : U3.C137Statement) (h56 : AsB56) (h1338 : A6.Stmt13_3_8) :
@@ -39,7 +40,7 @@ theorem pPrimeCore_gamma_eq_bot (hF : HypF98 T V L (fsuV1 T V) V (hz T V))
       exact ⟨g, hg, rfl⟩
   have hKN : mK T V ≤ Subgroup.normalizer (N : Set G) := by
     intro g hg
-    refine mem_normalizer_of_conj_mem_721 fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     obtain ⟨y, hy, rfl⟩ := hx
     change g * (y : G) * g⁻¹ ∈ N
     have e : g * (y : G) * g⁻¹ = ((⟨g, hg⟩ * y * (⟨g, hg⟩ : ↥(mK T V))⁻¹ : ↥(mK T V)) : G) := rfl
@@ -117,7 +118,7 @@ theorem pCoreOf_mK_eq (hF : HypF98 T V L (fsuV1 T V) V (hz T V))
       exact mul_mem hk ((Subgroup.mem_normalizer_iff.mp (le_normalizer_oTwoUpper _
         (pCoreOf_le 2 _ hq)) _).mp (inv_mem hk))
     have hO : (k : G) * q * (k : G)⁻¹ * q⁻¹ ∈ pCoreOf 2 (kz T V) := by
-      rw [pCoreOf_eq_inf_pCoreOf (oTwoUpper_le _) (le_normalizer_oTwoUpper _)]
+      rw [S152Y.pCoreOf_eq_inf_of_normalizer (oTwoUpper_le _) (le_normalizer_oTwoUpper _)]
       exact ⟨hK, hQ⟩
     have e2 : ((k * ⟨q, hqK⟩ * (⟨q, hqK⟩ * k)⁻¹ : ↥(mK T V)) : G) =
         (k : G) * q * (k : G)⁻¹ * q⁻¹ := by

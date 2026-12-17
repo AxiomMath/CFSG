@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S31Theta
 public import CFSG.RankThree.PartTwo.Sec21.FF84S31Tools
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -39,9 +40,6 @@ section Basic
 
 variable {G : Type} [Group G] [Finite G] {b : G} {L B : Subgroup G} {b₁ b₂ : G}
 
-omit [Finite G] in
-theorem Opp_le (p : ℕ) (H : Subgroup G) : Opp p H ≤ H := Subgroup.map_subtype_le _
-
 theorem orderOf_b₁ (h : FF84Sec3 b L B b₁ b₂) : orderOf b₁ = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨h13, -, -, hne1, -, -, -⟩ := mono_facts h.hyp.ord (mem_B_b₁ h) (mem_B_b₂ h) h.mono
@@ -50,7 +48,7 @@ theorem orderOf_b₁ (h : FF84Sec3 b L B b₁ b₂) : orderOf b₁ = 3 := by
 theorem X_le_CenS_B (h : FF84Sec3 b L B b₁ b₂) : Opp 3 (Cen b) ≤ CenS B := by
   intro x hx
   have hxL : x ∈ CenS L := (P_C_structure h).1 hx
-  have hxb : x ∈ Cen b := Opp_le 3 _ hx
+  have hxb : x ∈ Cen b := FF79.L14.Opp_le 3 _ hx
   have hB : B ≤ Cen x := by
     rw [h.mono.2.1]
     refine (Subgroup.closure_le _).2 ?_
@@ -70,7 +68,7 @@ theorem mem_C_decomp (h : FF84Sec3 b L B b₁ b₂) {a : G} (ha : a ∈ CenS L �
   have hsup := (P_C_structure h).2.1
   rw [← hsup, Subgroup.sup_eq_closure] at ha
   have hXc : ∀ z ∈ Opp 3 (Cen b), ∀ i : ℤ, Commute (b ^ i) z := fun z hz i =>
-    (Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.1 (Opp_le 3 _ hz)) i).symm
+    (Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.1 (FF79.L14.Opp_le 3 _ hz)) i).symm
   have hXb : ∀ z ∈ Opp 3 (Cen b), ∀ i : ℤ, z * b ^ i = b ^ i * z := fun z hz i =>
     (hXc z hz i).symm.eq
   induction ha using Subgroup.closure_induction with
@@ -98,7 +96,7 @@ theorem two_elt_C (h : FF84Sec3 b L B b₁ b₂) {a : G} (ha : a ∈ CenS L ⊓ 
     (hn : a ^ (2 ^ n) = 1) : a ∈ Opp 3 (Cen b) := by
   obtain ⟨i, z, hz, rfl⟩ := mem_C_decomp h ha
   have hcomm : Commute (b ^ i) z :=
-    (Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.1 (Opp_le 3 _ hz)) i).symm
+    (Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.1 (FF79.L14.Opp_le 3 _ hz)) i).symm
   rw [hcomm.mul_pow, ← zpow_natCast, ← zpow_mul] at hn
   have h1 : b ^ (i * (2 ^ n : ℕ)) ∈ Subgroup.zpowers b ⊓ Opp 3 (Cen b) := by
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_zpowers_iff.2 ⟨_, rfl⟩, ?_⟩
@@ -141,18 +139,6 @@ theorem no_normal_two (h : FF84Sec3 b L B b₁ b₂) {A : Subgroup G} (hA : IsPG
     exact Subgroup.mem_centralizer_iff.2 (fun m hm => (hcen _ h1 m hm))
   have := perfect_centralizes_of_comm_central L hL a hxL hz
   exact Subgroup.mem_centralizer_iff.2 (fun l hl => (this l hl).symm)
-
-omit [Finite G] in
-theorem pgroup_elt {p : ℕ} {A : Subgroup G} (hA : IsPGroup p A) {a : G} (ha : a ∈ A) :
-    ∃ k : ℕ, a ^ (p ^ k) = 1 := by
-  obtain ⟨k, hk⟩ := hA ⟨a, ha⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
-omit [Finite G] in
-theorem pgroup_orderOf {A : Subgroup G} (hA : IsPGroup 2 A) {a : G} (ha : a ∈ A) :
-    ∃ k : ℕ, orderOf a = 2 ^ k := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hA) ⟨a, ha⟩
-  exact ⟨k, by simpa [Subgroup.orderOf_mk] using hk⟩
 
 omit [Finite G] in
 theorem mem_Nor_of_comm {V : Subgroup G} {l : G} (hc : ∀ w ∈ V, l * w = w * l) : l ∈ Nor V := by
@@ -211,7 +197,7 @@ theorem Z_Vstar_basic (h : FF84Sec3 b L B b₁ b₂) (V : Subgroup G)
   have hVX : V ≤ Opp 3 (Cen b) := hV.1
   have hV2 : IsPGroup 2 V := hV.2.1
   have hLV := L_le_Nor_of_le_X h hVX
-  have hVb : V ≤ Cen b := hVX.trans (Opp_le 3 _)
+  have hVb : V ≤ Cen b := hVX.trans (FF79.L14.Opp_le 3 _)
   have hVstar : V ≤ Op 2 (Nor V) :=
     le_Op_of_normal 2 (Nor V) V Subgroup.le_normalizer hV2
       (fun n hn m hm => (Subgroup.mem_normalizer_iff.1 hn m).1 hm)
@@ -309,8 +295,8 @@ theorem key_le_CenS_B (h : FF84Sec3 b L B b₁ b₂) {θ : G → P8} (H : HasThe
     intro y hy
     obtain ⟨hyO, hyb⟩ := Subgroup.mem_inf.1 hy
     have hyN : y ∈ Nor L := h.hyp.hLN hyb
-    have hyV : y ∈ Nor V' := Op_le 2 _ hyO
-    have hyk : ∃ k : ℕ, orderOf y = 2 ^ k := pgroup_orderOf hY2 hy
+    have hyV : y ∈ Nor V' := FF79.m42_Op_le 2 _ hyO
+    have hyk : ∃ k : ℕ, orderOf y = 2 ^ k := orderOf_eq_two_pow_of_isPGroup hY2 hy
     have hθy : θ y = 1 ∨ θ y = τ₀ := by
       have hτc : θ y * τ₀ = τ₀ * θ y := by
         have h1 : y * v₀ * y⁻¹ ∈ V' := (Subgroup.mem_normalizer_iff.1 hyV v₀).1 hv₀
@@ -353,7 +339,7 @@ theorem key_le_CenS_B (h : FF84Sec3 b L B b₁ b₂) {θ : G → P8} (H : HasThe
       have hyy := mul_mem hy hy'
       have hlN : l ∈ Nor L := Subgroup.le_normalizer hl
       have hy'N : l * y * l⁻¹ ∈ Nor L := mul_mem (mul_mem hlN hyN) (inv_mem hlN)
-      obtain ⟨k2, hk2⟩ := pgroup_orderOf hY2 hyy
+      obtain ⟨k2, hk2⟩ := orderOf_eq_two_pow_of_isPGroup hY2 hyy
       have hθ : θ (y * (l * y * l⁻¹)) = θ y * (r * θ y * r⁻¹) := by
         rw [P.mul _ hyN _ hy'N, P.conj hlN hyN, hθl]
       have hdvd := P.orderOf_dvd (mul_mem hyN hy'N)

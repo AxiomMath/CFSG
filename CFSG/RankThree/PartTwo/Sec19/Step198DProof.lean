@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -87,7 +88,7 @@ theorem nine_le_card_inf [Finite X] (D : SLTwoData X π p f K) {A E : Subgroup X
     exact Subgroup.zpowers_le.mpr hcC h3
   set P := A ⊔ E with hP
   have h1 : Nat.card P * Nat.card (A ⊓ E : Subgroup X) = Nat.card A * Nat.card E :=
-    CFSG.RankThree.PartTwo.Sec6.card_sup_mul_card_inf hAE
+    Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hAE
   rw [hk, hA27, hE27] at h1
   have hPcard : Nat.card P = 243 := by omega
   have hlift : ∀ x ∈ P, ∃ y, Sec4.IsPGLAt D.e x y := fun x _ => exists_isPGLAt D x
@@ -158,15 +159,6 @@ theorem nine_le_card_inf [Finite X] (D : SLTwoData X π p f K) {A E : Subgroup X
 end SLTwo
 
 section Transfer
-
-theorem card_map_of_injOn {T Y : Type*} [Group T] [Group Y] (φ : T →* Y) {S : Subgroup T}
-    (h : Set.InjOn φ (S : Set T)) : Nat.card (S.map φ) = Nat.card S := by
-  change Nat.card ((S.map φ : Subgroup Y) : Set Y) = Nat.card (S : Set T)
-  rw [Subgroup.coe_map, Nat.card_image_of_injOn h]
-
-theorem isElemAbelian_subgroupOf {G : Type*} [Group G] {p : ℕ} {S : Subgroup G}
-    (hS : CFSG.Assembly.IsElemAbelian p S) (K : Subgroup G) :
-    CFSG.Assembly.IsElemAbelian p (S.subgroupOf K) := CFSG.Open.IsElemAbelian.subgroupOf hS K
 
 theorem subgroupOf_le_normalizer {G : Type*} [Group G] {S S' : Subgroup G}
     (h : S ≤ Subgroup.normalizer (S' : Set G)) (K : Subgroup G) :
@@ -297,15 +289,15 @@ theorem step198D_of (h197 : Step197) : Step198D := by
     hinjT x y (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hx))
       (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hy)) h
   have hAb27 : Nat.card (AT.map φ) = 27 := by
-    rw [card_map_of_injOn φ hinjA, ← hA27]
+    rw [Sec13.card_map_eq_of_injOn φ hinjA, ← hA27]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
   have hEb27 : Nat.card (ET.map φ) = 27 := by
-    rw [card_map_of_injOn φ hinjE, ← hE27]
+    rw [Sec13.card_map_eq_of_injOn φ hinjE, ← hE27]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hELA).toEquiv
   have hAbe : CFSG.Assembly.IsElemAbelian 3 (AT.map φ) :=
-    isElemAbelian_map (isElemAbelian_subgroupOf hD.isElemAbelian _) φ
+    Quasithin.H.ZTrans.isElemAbelian_map_hom (Open.IsElemAbelian.subgroupOf hD.isElemAbelian _) φ
   have hEbe : CFSG.Assembly.IsElemAbelian 3 (ET.map φ) :=
-    isElemAbelian_map (isElemAbelian_subgroupOf hctx.isE27.1 _) φ
+    Quasithin.H.ZTrans.isElemAbelian_map_hom (Open.IsElemAbelian.subgroupOf hctx.isE27.1 _) φ
   have hAbEb := map_le_normalizer_map φ (subgroupOf_le_normalizer hAE (L ⊔ A))
   have hEbAb := map_le_normalizer_map φ (subgroupOf_le_normalizer hEA (L ⊔ A))
   have hcent : ∀ x : (L ⊔ A : Subgroup G), (x : G) ∈ Sec4.thetaQuotCentralizer L →

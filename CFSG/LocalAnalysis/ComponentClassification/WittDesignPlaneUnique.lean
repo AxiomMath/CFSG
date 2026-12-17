@@ -7,7 +7,6 @@ public meta import CFSG.Monster.B.Classical.PlaneData
 public meta import CFSG.LocalAnalysis.ComponentClassification.WittDesignPlaneSquares
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignPlaneUniqueInputs
 public import Certificates.Certificate2038
-public import Certificates.Certificate2037
 
 public noncomputable section
 
@@ -22,15 +21,6 @@ open Equiv CFSG.Monster.B.Classical.Plane
 theorem encOpt_bijective : Function.Bijective encOpt := by
   rw [Fintype.bijective_iff_injective_and_card]
   exact ⟨by decide, by decide⟩
-
-theorem vlineImage_mem : ∀ j : Fin 5,
-    insert 0 (Finset.univ.image (enc j)) ∈ Finset.univ.image projLine :=
-  Certificates.certificate2038.1
-
-theorem tlineImage_mem : ∀ x y : Fin 4,
-    ({enc 0 x, enc 1 y, enc 2 (latinSq rA x y), enc 3 (latinSq rB x y),
-      enc 4 (latinSq rC x y)} : Finset (Fin 21)) ∈ Finset.univ.image projLine :=
-  Certificates.certificate2038.2
 
 theorem card_image_projLine : (Finset.univ.image projLine).card = 21 := by
   rw [Finset.card_image_of_injective _ projLine_injective, Finset.card_univ, Fintype.card_fin]
@@ -269,11 +259,11 @@ theorem steinerPlane_iso_projLine (h : IsSteinerPlane 𝓛) :
       ∀ x y : Fin 4, ({enc 0 x, enc 1 y, enc 2 (lsq h p₀ 2 x y), enc (τ 3) (lsq h p₀ 3 x y),
         enc (τ 4) (lsq h p₀ 4 x y)} : Finset (Fin 21)) ∈ Finset.univ.image projLine := by
     rcases lsq_cases h p₀ with ⟨e2, e3, e4⟩ | ⟨e2, e3, e4⟩
-    · exact ⟨1, rfl, rfl, rfl, fun x y => by rw [e2, e3, e4]; exact tlineImage_mem x y⟩
+    · exact ⟨1, rfl, rfl, rfl, fun x y => by rw [e2, e3, e4]; exact CertificateChecks.Batch2038.tlineImage_mem_1 x y⟩
     · refine ⟨swap 3 4, by decide, by decide, by decide, fun x y => ?_⟩
       rw [e2, e3, e4, swap_apply_left, swap_apply_right]
       rw [Finset.pair_comm]
-      exact tlineImage_mem x y
+      exact CertificateChecks.Batch2038.tlineImage_mem_1 x y
   set e := Equiv.ofBijective (coordPt h p₀) (coordPt_bijective h p₀)
   set f := Equiv.ofBijective (encWith τ) (encWith_bijective τ)
   refine ⟨e.symm.trans f, ?_⟩
@@ -291,7 +281,7 @@ theorem steinerPlane_iso_projLine (h : IsSteinerPlane 𝓛) :
     obtain ⟨M, hM, rfl⟩ := Finset.mem_image.1 hA
     rcases line_cases h p₀ hM with ⟨j, rfl⟩ | ⟨x, y, rfl⟩
     · rw [vline_eq_image, hmap, Finset.image_insert, Finset.image_image]
-      exact vlineImage_mem (τ j)
+      exact CertificateChecks.Batch2038.vlineImage_mem_0 (τ j)
     · rw [tline_eq_image, hmap]
       simp only [Finset.image_insert, Finset.image_singleton]
       change ({enc (τ 0) x, enc (τ 1) y, enc (τ 2) (lsq h p₀ 2 x y),

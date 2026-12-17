@@ -9,7 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLLine
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLLineE7
 public import CFSG.LocalAnalysis.StandardType.GGExcSplitRootGenModel
 public import CFSG.LocalAnalysis.StandardType.GGExcSplitRootGenRoot
-public import CFSG.GroupTheory.SelfCentralizingMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -147,7 +147,7 @@ theorem ggTorusRootGenAvoidKG_excPlus_of_lss92
     exact hr
   have hsc' : ∀ x : adjointGroup τ K,
       (∀ b ∈ E.map e.toMonoidHom, x * b = b * x) → x ^ p = 1 → x ∈ E.map e.toMonoidHom :=
-    CFSG.GroupTheory.selfCentralizing_map_mulEquiv e hsc
+    selfCent_map_mulEquiv e hsc
   have hcen : ∀ x ∈ Subgroup.centralizer
       ((E.map e.toMonoidHom : Subgroup (adjointGroup τ K)) : Set (adjointGroup τ K)),
       x ^ p = 1 → x ∈ E.map e.toMonoidHom :=

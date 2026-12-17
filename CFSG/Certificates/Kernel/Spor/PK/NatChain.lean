@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Spor.PK.NatBFS
 public import CFSG.Certificates.Kernel.Spor.PK.Congr
 public import CFSG.Certificates.Kernel.Spor.TabWords
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -20,9 +21,6 @@ open CFSG.Sporadic.Th.Native CFSG.Perm.Native CFSG.KS.TW
     IsPermN n (tabF letters l) ∧ ∀ x < n, tabF letters (invL l) x = finv n (tabF letters l) x
 
 variable {n : Nat} {letters : Array Table}
-
-private theorem getD_mem_of_lt {l : List Nat} {i : Nat} (h : i < l.length) : l.getD i 0 ∈ l := by
-  simp [List.getD_eq_getElem?_getD, h]
 
 private theorem ap_map_toArray {l : List Nat} (hl : ∀ x ∈ l, x < 2 ^ 32) (k : Nat) :
     ap (l.map UInt32.ofNat).toArray k = l.getD k 0 := by
@@ -44,13 +42,6 @@ private theorem ap_treeOf_pos_mem {s : BS} (hle : s.pts.length ≤ n) (hn : n < 
   simp only [Array.getElem_ofFn, hm, ite_true, UInt32.toNat_ofNat']
   have := List.idxOf_lt_length_iff.mpr hm
   exact Nat.mod_eq_of_lt (by omega)
-
-private theorem ap_treeOf_pos_nmem {s : BS} {p : Nat} (hp : p < n) (hm : p ∉ s.pts) :
-    ap (treeOf n s).pos p = 2 ^ 32 - 1 := by
-  unfold ap treeOf
-  rw [getElem!_pos _ p (by simpa using hp)]
-  simp only [Array.getElem_ofFn, hm, ite_false]
-  rfl
 
 private theorem ap_treeOf_pts_of {s : BS} (hn : n < 2 ^ 32) (hs : ∀ p ∈ s.pts, p < n) (k : Nat) :
     ap (treeOf n s).pts k = s.pts.getD k 0 :=
@@ -92,37 +83,6 @@ private theorem ap_treeOf_lab {F : Nat → Nat → Nat} {lv : List Nat} {r : Nat
     subst this
     rw [hs.lab0]
     omega
-
-private theorem idxOf_getD_of_nodup {l : List Nat} (hnd : l.Nodup) {k : Nat} (hk : k < l.length) :
-    l.idxOf (l.getD k 0) = k := by
-  have hmem : l.getD k 0 ∈ l := getD_mem_of_lt hk
-  have hlt := List.idxOf_lt_length_of_mem hmem
-  have h1 : l[l.idxOf (l.getD k 0)] = l.getD k 0 := List.getElem_idxOf hlt
-  have h2 : l[k] = l.getD k 0 := List.getElem_eq_getD 0
-  exact hnd.eq_of_getElem_eq hlt hk (h1.trans h2.symm)
-
-private theorem getD_idxOf_of_mem {l : List Nat} {q : Nat} (hq : q ∈ l) :
-    l.getD (l.idxOf q) 0 = q := by
-  have hlt := List.idxOf_lt_length_of_mem hq
-  rw [← List.getElem_eq_getD 0 (h := hlt)]
-  exact List.getElem_idxOf hlt
-
-private theorem treeOf_pts_size (s : BS) : (treeOf n s).pts.size = s.pts.length := by
-  simp [treeOf]
-
-private theorem getElem!_eq_toList_getD (base : Array Nat) (i : Nat) :
-    base[i]! = base.toList.getD i 0 := by
-  rw [← Array.getElem!_toList, List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-  rfl
-
-private theorem getElem!_map_range_of_lt {n : Nat} (g : Nat → Nat) {t : Nat} (ht : t < n) :
-    ((Array.range n).map g)[t]! = g t := by
-  rw [getElem!_pos _ t (by simpa using ht)]
-  simp
-
-private theorem getElem!_range_of_lt {n t : Nat} (ht : t < n) : (Array.range n)[t]! = t := by
-  rw [getElem!_pos _ t (by simpa using ht)]
-  simp
 
 private theorem tupleEq_map_range {n : Nat} (g : Nat → Nat) :
     tupleEq ((Array.range n).map g) (Array.range n) = (List.range n).all fun x => g x == x := by
@@ -170,9 +130,9 @@ theorem treeOK_treeOf {root : Nat} {lv : List Nat} {s : BS} (hn : n < 2 ^ 32)
   rw [Bool.and_eq_true, Bool.and_eq_true, allIn_iff, beq_iff_eq, treeOf_pts_size, decide_eq_true_eq]
   refine ⟨⟨hs.pos, by rw [hpts]; exact hs.root⟩, ?_⟩
   intro k hk
-  have hkmem : s.pts.getD k 0 ∈ s.pts := getD_mem_of_lt hk
+  have hkmem : s.pts.getD k 0 ∈ s.pts := bs_getD_mem hk
   have hkn : s.pts.getD k 0 < n := hs.lt _ hkmem
-  have hidx : s.pts.idxOf (s.pts.getD k 0) = k := idxOf_getD_of_nodup hs.nodup hk
+  have hidx : s.pts.idxOf (s.pts.getD k 0) = k := idxOf_getDL hs.nodup hk
   unfold CFSG.Perm.Native.treeAt
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, Bool.or_eq_true, List.all_toArray,
     List.all_eq_true, _root_.Array.contains_iff_mem, List.mem_toArray, treeOf_pts_size, hpts, hpar, hlab]
@@ -182,7 +142,7 @@ theorem treeOK_treeOf {root : Nat} {lv : List Nat} {s : BS} (hn : n < 2 ^ 32)
     have hq : ap letters[l]! (s.pts.getD k 0) ∈ s.pts := hcl _ hkmem l hl
     have hqn := hs.lt _ hq
     rw [ap_treeOf_pos_mem hs.le hn hqn hq]
-    exact ⟨List.idxOf_lt_length_of_mem hq, getD_idxOf_of_mem hq⟩
+    exact ⟨List.idxOf_lt_length_of_mem hq, getD_idxOfT hq⟩
   · by_cases hk0 : k = 0
     · exact Or.inl hk0
     · have hk0' : 0 < k := Nat.pos_of_ne_zero hk0
@@ -294,7 +254,7 @@ theorem sift_treeOf {L : List (List Nat × Nat × BS)} (hn : n < 2 ^ 32) (hL : N
       obtain ⟨⟨hrun, hperm⟩, hlv⟩ := hLl
       dsimp only at hrun hperm hlv ⊢
       have hbn : b < n := by
-        have := getD_mem_of_lt hrun.pos
+        have := bs_getD_mem hrun.pos
         rw [hrun.root] at this
         exact hrun.lt b this
       have himg : (Array.map g (Array.range n))[b]! = g b := getElem!_map_range_of_lt g hbn
@@ -314,7 +274,7 @@ theorem sift_treeOf {L : List (List Nat × Nat × BS)} (hn : n < 2 ^ 32) (hL : N
           decide_eq_true hkl, decide_eq_true hm, Bool.true_and, Bool.true_and]
         exact ih (l + 1) (fun x => finv n (BS.trans (tabF letters) s (s.pts.idxOf (g b))) (g x))
           (by omega) (fun x hx => finv_lt (by omega) _ _)
-      · have hk := ap_treeOf_pos_nmem (s := s) (hg b hbn) hm
+      · have hk := KC.Co2Eleven.Snd.treeOf_ap_pos_nmem (s := s) (hg b hbn) hm
         rw [hk, treeOf_pts_size]
         have : ¬ (2 ^ 32 - 1 < s.pts.length) := by
           have := hrun.le
@@ -348,7 +308,7 @@ theorem schreierAt_treeOf {L : List (List Nat × Nat × BS)} (hn : n < 2 ^ 32)
   have hlv' : ∀ l ∈ lv, l < 2 ^ 32 ∧ IsPermN n (tabF letters l) ∧
       ∀ x < n, tabF letters (invL l) x = finv n (tabF letters l) x :=
     fun l hl' => ⟨(hlv l hl').1, hperm l hl', (hlv l hl').2⟩
-  have hkmem : s.pts.getD k 0 ∈ s.pts := getD_mem_of_lt hk
+  have hkmem : s.pts.getD k 0 ∈ s.pts := bs_getD_mem hk
   have hpn : s.pts.getD k 0 < n := hrun.lt _ hkmem
   have hy : tabF letters l (s.pts.getD k 0) < n := (hperm l hl).1 _ hpn
   have hpk : ap (treeOf n s).pts k = s.pts.getD k 0 := ap_treeOf_pts hn hrun k
@@ -382,7 +342,7 @@ theorem schreierAt_treeOf {L : List (List Nat × Nat × BS)} (hn : n < 2 ^ 32)
       rfl
     rw [hky, walkInv_treeOf hn hrun hlv' hkl hq, hmap, sift_treeOf hn hL hqb hg' (i + 1),
       treeOf_pts_size, decide_eq_true hkl, decide_eq_true hm, Bool.true_and]
-  · have hky := ap_treeOf_pos_nmem (s := s) hy hm
+  · have hky := KC.Co2Eleven.Snd.treeOf_ap_pos_nmem (s := s) hy hm
     rw [hky, treeOf_pts_size]
     have : ¬ (2 ^ 32 - 1 < s.pts.length) := by
       have := hrun.le
@@ -399,7 +359,7 @@ theorem levelLetters_eq (letters : Array Table) (base : Array Nat) (i : Nat) :
     have e : CFSG.Perm.Native.levelLetters letters base (i + 1) =
         (CFSG.Perm.Native.levelLetters letters base i).filter
           fun l => ap letters[l]! base[i]! == base[i]! := rfl
-    rw [e, Array.toList_filter, ih, getElem!_eq_toList_getD]
+    rw [e, Array.toList_filter, ih, KC.LQT.BW.Pf.arr_getN]
     rfl
 
 theorem chainTrees_eq {base : Array Nat} (hn : n < 2 ^ 32) (hbase : ∀ b ∈ base.toList, b < n)
@@ -413,8 +373,8 @@ theorem chainTrees_eq {base : Array Nat} (hn : n < 2 ^ 32) (hbase : ∀ b ∈ ba
     rw [Array.getElem_ofFn]
     simp only [natLevels, List.getElem_toArray, List.getElem_map, List.getElem_range]
     have hi : i < base.size := by simpa using hi1
-    have hbi : base[i]! = base.toList.getD i 0 := getElem!_eq_toList_getD base i
-    have hlt : base.toList.getD i 0 < n := hbase _ (getD_mem_of_lt (by simpa using hi))
+    have hbi : base[i]! = base.toList.getD i 0 := KC.LQT.BW.Pf.arr_getN base i
+    have hlt : base.toList.getD i 0 < n := hbase _ (bs_getD_mem (by simpa using hi))
     have hlv := levelLetters_eq letters base i
     rw [treeBFS_eq hn (hbi ▸ hlt)
       (fun l hl x hx => hF l (lvAt_sub _ _ _ _ l (hlv ▸ hl)) x hx), hlv, hbi]
@@ -427,7 +387,7 @@ theorem natLevelsOK {base : Array Nat} (_hn : n < 2 ^ 32) (hL : LettersOK n lett
   rw [List.mem_map] at he
   obtain ⟨i, hi, rfl⟩ := he
   have hi' : i < base.toList.length := List.mem_range.1 hi
-  have hbi : base.toList.getD i 0 < n := hbase _ (getD_mem_of_lt hi')
+  have hbi : base.toList.getD i 0 < n := hbase _ (bs_getD_mem hi')
   obtain ⟨-, hsz32, hl⟩ := hL
   have hF : ∀ l ∈ lvAt (tabF letters) letters.size base.toList i, ∀ x < n,
       tabF letters l x < n := fun l hl' x hx =>
@@ -454,8 +414,8 @@ theorem chainOK_of {base : Array Nat} (hn : n < 2 ^ 32) (_hn0 : 0 < n) (hL : Let
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, allIn_iff, Array.all_eq_true',
     parAll_zero_chunks_iff]
   have hbase' : ∀ i < base.size, base[i]! < n := fun i hi => by
-    rw [getElem!_eq_toList_getD]
-    exact hbase _ (getD_mem_of_lt (by simpa using hi))
+    rw [KC.LQT.BW.Pf.arr_getN]
+    exact hbase _ (bs_getD_mem (by simpa using hi))
   have hLOK := natLevelsOK hn hL hbase
   refine ⟨⟨⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, trivial⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · exact hL.1
@@ -487,7 +447,7 @@ theorem chainOK_of {base : Array Nat} (hn : n < 2 ^ 32) (_hn0 : 0 < n) (hL : Let
     exact ⟨by rw [Array.size_range]; exact this, getElem!_range_of_lt this⟩
   · intro i hi
     have hi' : i < base.toList.length := by simpa using hi
-    have hbi : base[i]! = base.toList.getD i 0 := getElem!_eq_toList_getD base i
+    have hbi : base[i]! = base.toList.getD i 0 := KC.LQT.BW.Pf.arr_getN base i
     have hT : (List.map (fun e => treeOf n e.snd.snd)
         (natLevels n (tabF letters) letters.size base.toList)).toArray[i]! =
         treeOf n (BS.run (tabF letters) (lvAt (tabF letters) letters.size base.toList i) n
@@ -499,7 +459,7 @@ theorem chainOK_of {base : Array Nat} (hn : n < 2 ^ 32) (_hn0 : 0 < n) (hL : Let
         (lvAt (tabF letters) letters.size base.toList i).toArray := by
       rw [← hlv, Array.toArray_toList]
     rw [hT, hbi, hlvArr]
-    have hr : base.toList.getD i 0 < n := hbase _ (getD_mem_of_lt hi')
+    have hr : base.toList.getD i 0 < n := hbase _ (bs_getD_mem hi')
     have hF' : ∀ l ∈ lvAt (tabF letters) letters.size base.toList i, ∀ x < n,
         tabF letters l x < n := fun l hl x hx => hF l (lvAt_sub _ _ _ _ l hl) x hx
     exact treeOK_treeOf hn (run_ok hF' hr) (run_closed hF' hr) (fun l hl => by
@@ -513,7 +473,7 @@ theorem chainOK_of {base : Array Nat} (hn : n < 2 ^ 32) (_hn0 : 0 < n) (hL : Let
     have hqb : ∀ i (h : i < (natLevels n (tabF letters) letters.size base.toList).length),
         base[i]! = (natLevels n (tabF letters) letters.size base.toList)[i].2.1 := by
       intro i h
-      rw [getElem!_eq_toList_getD]
+      rw [KC.LQT.BW.Pf.arr_getN]
       simp [natLevels]
     have hT : (List.map (fun e => treeOf n e.snd.snd)
         (natLevels n (tabF letters) letters.size base.toList)).toArray[i]! =
@@ -559,10 +519,10 @@ theorem inTreeB_treeOf {s : BS} (hn : n < 2 ^ 32) (hs : ∀ p ∈ s.pts, p < n) 
     simpa using this
   unfold CFSG.Sporadic.Mathieu.Native.inTreeB
   by_cases hm : p ∈ s.pts
-  · rw [ap_treeOf_pos_mem hle hn hp hm, ap_treeOf_pts_of hn hs, getD_idxOf_of_mem hm,
+  · rw [ap_treeOf_pos_mem hle hn hp hm, ap_treeOf_pts_of hn hs, getD_idxOfT hm,
       treeOf_pts_size]
     simp [List.idxOf_lt_length_of_mem hm, hm]
-  · rw [ap_treeOf_pos_nmem hp hm, treeOf_pts_size]
+  · rw [KC.Co2Eleven.Snd.treeOf_ap_pos_nmem hp hm, treeOf_pts_size]
     have : ¬ (2 ^ 32 - 1 < s.pts.length) := by omega
     simp [this, hm]
 

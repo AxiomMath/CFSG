@@ -61,33 +61,6 @@ theorem top_le_of_fixJoin (π : K →* Q) (hker : π.ker ≤ Subgroup.center K)
     (Commute.symm (Subgroup.mem_center_iff.1 (hker hz₂) m₁))]
   exact M.mul_mem (M.mul_mem (M.mul_mem hm₁ hm₂) (M.inv_mem hm₁)) (M.inv_mem hm₂)
 
-theorem fixSubgroup_inv (β : MulAut Q) : fixSubgroup β⁻¹ = fixSubgroup β := by
-  ext y
-  rw [mem_fixSubgroup, mem_fixSubgroup]
-  constructor
-  · intro h
-    calc β y = β (β⁻¹ y) := by rw [h]
-      _ = y := MulAut.apply_inv_self _ β y
-  · intro h
-    calc β⁻¹ y = β⁻¹ (β y) := by rw [h]
-      _ = y := MulAut.inv_apply_self _ β y
-
-theorem fixSubgroup_conj (κ β : MulAut Q) :
-    fixSubgroup (κ * β * κ⁻¹) = (fixSubgroup β).map κ.toMonoidHom := by
-  ext y
-  rw [mem_fixSubgroup, Subgroup.mem_map]
-  constructor
-  · intro h
-    refine ⟨κ⁻¹ y, ?_, MulAut.apply_inv_self _ κ y⟩
-    rw [mem_fixSubgroup]
-    have h1 : κ (β (κ⁻¹ y)) = y := h
-    calc β (κ⁻¹ y) = κ⁻¹ (κ (β (κ⁻¹ y))) := (MulAut.inv_apply_self _ κ _).symm
-      _ = κ⁻¹ y := by rw [h1]
-  · rintro ⟨z, hz, rfl⟩
-    rw [mem_fixSubgroup] at hz
-    change κ (β (κ⁻¹ (κ z))) = κ z
-    rw [MulAut.inv_apply_self, hz]
-
 theorem fixJoin_conj (κ bf bx : MulAut Q) :
     fixJoin (κ * bf * κ⁻¹) (κ * bx * κ⁻¹) = (fixJoin bf bx).map κ.toMonoidHom := by
   simp only [fixJoin, Subgroup.map_iSup]
@@ -95,7 +68,7 @@ theorem fixJoin_conj (κ bf bx : MulAut Q) :
   have e : κ * bf * κ⁻¹ * (κ * bx * κ⁻¹) ^ i = κ * (bf * bx ^ i) * κ⁻¹ := by
     rw [conj_pow]
     group
-  rw [e, fixSubgroup_conj, Subgroup.map_commutator]
+  rw [e, LocalAnalysis.GLTheoremA.LevelLieG2E.fixSubgroup_conj_map, Subgroup.map_commutator]
 
 theorem fixJoin_inv_le (bf bx : MulAut Q) (hc : bf * bx = bx * bf) (h3 : bx ^ 3 = 1) :
     fixJoin bf⁻¹ bx ≤ fixJoin bf bx := by

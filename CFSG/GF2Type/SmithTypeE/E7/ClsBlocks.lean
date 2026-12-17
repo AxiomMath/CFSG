@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.SmithTypeE.E7.UwRankGeom
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.GF2Type.SmithTypeE.E7
 
 open CFSG.SmithD6 CFSG.GF2Type.SmithTypeE.DMod
 open scoped Matrix
-
-theorem zmod2_add_self_eq_zero : ∀ a : ZMod 2, a + a = 0 := by decide
-
-theorem V12_add_self_eq_zero (w : V12) : w + w = 0 :=
-  Prod.ext (funext fun _i => zmod2_add_self_eq_zero _) (funext fun _i => zmod2_add_self_eq_zero _)
 
 theorem q12_eq_dot (x : V12) : q12 x = x.1 ⬝ᵥ x.2 := rfl
 
@@ -34,7 +30,7 @@ theorem dotProduct_mulVec_self_of_isAlt {N : M6} (hN : IsAlt N) (x : Fin 6 → Z
     show x i * (N i j * x j) + x j * (N j i * x i) = 0
     rw [← hsym i j]
     have h : x j * (N i j * x i) = x i * (N i j * x j) := by ring
-    rw [h, zmod2_add_self_eq_zero]
+    rw [h, two_add_self]
   · obtain ⟨i, j⟩ := p
     simp only [Prod.swap_prod_mk, Prod.mk.injEq] at hsp
     obtain ⟨rfl, -⟩ := hsp
@@ -51,7 +47,7 @@ theorem kNlin_apply (N : M6) (v : V12) : kNlin N v = (v.1, v.2 + N *ᵥ v.1) := 
 
 theorem kNlin_kNlin (N : M6) (v : V12) : kNlin N (kNlin N v) = v := by
   obtain ⟨x, y⟩ := v
-  have h2 : ∀ w : Fin 6 → ZMod 2, w + w = 0 := fun w => funext fun i => zmod2_add_self_eq_zero _
+  have h2 : ∀ w : Fin 6 → ZMod 2, w + w = 0 := fun w => funext fun i => two_add_self _
   simp only [kNlin_apply, add_assoc, h2, add_zero]
 
 @[expose] noncomputable def kN (N : M6) : V12 ≃ₗ[ZMod 2] V12 :=
@@ -193,12 +189,12 @@ theorem isElementaryAbelian_UFix (Y : Submodule (ZMod 2) V12)
     have h1 : B12 (sig g v) y = B12 v y := by
       have h := B12_of_isometry (iso_sig g) v y
       rwa [mem_UFix.mp hg y hy] at h
-    rw [B12_add_left, h1, zmod2_add_self_eq_zero]
+    rw [B12_add_left, h1, two_add_self]
   have hkey : ∀ g ∈ UFix Y, ∀ h ∈ UFix Y, ∀ v : V12,
       sig g (sig h v) = sig g v + sig h v + v := by
     intro g hg h hh v
     have e : v + (sig h v + v) = sig h v := by
-      rw [add_comm (sig h v) v, ← add_assoc, V12_add_self_eq_zero, zero_add]
+      rw [add_comm (sig h v) v, ← add_assoc, DMod.add_self_V12, zero_add]
     have hgd : sig g (sig h v + v) = sig h v + v := mem_UFix.mp hg _ (hmove h hh v)
     calc sig g (sig h v) = sig g (v + (sig h v + v)) := by rw [e]
       _ = sig g v + sig g (sig h v + v) := by rw [map_add]
@@ -219,7 +215,7 @@ theorem isElementaryAbelian_UFix (Y : Submodule (ZMod 2) V12)
     apply sig_injective
     refine LinearEquiv.ext fun v => ?_
     rw [sig_mul, sig_one, mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, hkey g hg g hg v,
-      V12_add_self_eq_zero, zero_add]
+      DMod.add_self_V12, zero_add]
   refine
     { toIsMulCommutative := ⟨⟨fun a b => Subtype.ext (hmul_comm a a.2 b b.2)⟩⟩
       exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun g => ?_ }

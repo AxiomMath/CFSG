@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33C2LWit
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 
@@ -9,23 +11,6 @@ namespace CFSG.ComponentClassification.HarrisLit.L33.C2
 open CFSG Subgroup Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 variable {n : ℕ} {K : Type} [Field K]
-
-theorem exists_dotProduct_of_notMem {W : Submodule K (Fin n → K)} {v : Fin n → K}
-    (hv : v ∉ W) : ∃ χ : Fin n → K, χ ⬝ᵥ v = 1 ∧ ∀ w ∈ W, χ ⬝ᵥ w = 0 := by
-  obtain ⟨f, hf, hW⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hv inferInstance
-  have key : ∀ w : Fin n → K, f w = (fun j => f (Pi.single j 1)) ⬝ᵥ w := by
-    intro w
-    conv_lhs => rw [← Finset.univ_sum_single w]
-    rw [map_sum, dotProduct]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [show (Pi.single j (w j) : Fin n → K) = w j • Pi.single j 1 by
-      ext k; by_cases hk : k = j <;> simp [hk], map_smul, smul_eq_mul, mul_comm]
-  refine ⟨(f v)⁻¹ • fun j => f (Pi.single j 1), ?_, fun w hw => ?_⟩
-  · rw [smul_dotProduct, ← key, smul_eq_mul, inv_mul_cancel₀ hf]
-  · have h0 : f w = 0 := by
-      have : f w ∈ W.map f := Submodule.mem_map_of_mem hw
-      rwa [hW, Submodule.mem_bot] at this
-    rw [smul_dotProduct, ← key, h0, smul_zero]
 
 theorem vecMul_eq_zero_of {N : Matrix (Fin n) (Fin n) K} {χ : Fin n → K}
     (h : ∀ f, χ ⬝ᵥ (N *ᵥ f) = 0) : χ ᵥ* N = 0 := by
@@ -126,8 +111,8 @@ theorem hasWit_of_rank_two (h2 : (2 : K) = 0) {A : GL (Fin n) K} {μ : K}
   have hp12 : ∀ s t : K, s • (N *ᵥ f₁) + t • (N *ᵥ f₂) = 0 → s = 0 ∧ t = 0 := hpair
   have hp21 : ∀ s t : K, s • (N *ᵥ f₂) + t • (N *ᵥ f₁) = 0 → s = 0 ∧ t = 0 := fun s t h =>
     (hpair t s (by rw [add_comm]; exact h)).symm
-  obtain ⟨χ₁, h11, h1W⟩ := exists_dotProduct_of_notMem (hm hp12)
-  obtain ⟨χ₂, h22, h2W⟩ := exists_dotProduct_of_notMem (hm hp21)
+  obtain ⟨χ₁, h11, h1W⟩ := exists_vec_of_notMem (hm hp12)
+  obtain ⟨χ₂, h22, h2W⟩ := exists_vec_of_notMem (hm hp21)
   have h12 : χ₁ ⬝ᵥ (N *ᵥ f₂) = 0 := h1W _ (Submodule.subset_span (by simp))
   have h1f₁ : χ₁ ⬝ᵥ f₁ = 0 := h1W _ (Submodule.subset_span (by simp))
   have h1f₂ : χ₁ ⬝ᵥ f₂ = 0 := h1W _ (Submodule.subset_span (by simp))
@@ -143,7 +128,7 @@ theorem hasWit_of_rank_two (h2 : (2 : K) = 0) {A : GL (Fin n) K} {μ : K}
     simp only [mulVecLin_apply, mulVec_add, mulVec_smul, hNN, zero_add] at this
     have := hpair 1 (-c) (by rw [← this, one_smul, neg_smul, add_neg_cancel])
     exact one_ne_zero this.1
-  obtain ⟨ψ, hψ1, hψW⟩ := exists_dotProduct_of_notMem hf₁
+  obtain ⟨ψ, hψ1, hψW⟩ := exists_vec_of_notMem hf₁
   have hψN : ψ ᵥ* N = 0 := vecMul_eq_zero_of fun f =>
     hψW _ (Submodule.mem_sup_left (LinearMap.mem_range.mpr ⟨f, rfl⟩))
   set a := dbl N f₁ χ₂ with ha
@@ -160,7 +145,7 @@ theorem hasWit_of_rank_two (h2 : (2 : K) = 0) {A : GL (Fin n) K} {μ : K}
   have h3 : h ^ 3 = 1 := by
     ext i j
     rw [Matrix.SpecialLinearGroup.coe_pow, hH,
-      pow_three_of_rel (add_self_eq_zero_of_two h2) haa hbb haba hbab]
+      cube_eq_one (add_self_eq_zero_of_two h2) haa hbb haba hbab]
     rfl
   have hcomm : (h : Matrix (Fin n) (Fin n) K) * N = N * h := by
     rw [hH, mul_assoc, ← one_add_comm (dbl_comm hN f₂ χ₁), ← mul_assoc,

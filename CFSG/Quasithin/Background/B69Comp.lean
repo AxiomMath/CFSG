@@ -7,6 +7,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
 public import CFSG.Quasithin.Background.B1MoreElevenA
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -17,15 +19,11 @@ open scoped commutatorElement
 
 namespace B69
 
-theorem card_sl2 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) = 6 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 theorem card_eq_two_of_sylow {Ω : Type*} [Group Ω] {H A : Subgroup Ω}
     (hH : Nonempty (↥H ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)))
     (hA : CFSG.QuasithinUnique.IsSylowTwoOf A H) : Nat.card A = 2 := by
   obtain ⟨e⟩ := hH
-  have h6 : Nat.card H = 6 := by rw [Nat.card_congr e.toEquiv, card_sl2]
+  have h6 : Nat.card H = 6 := by rw [Nat.card_congr e.toEquiv, FFC.card_sl2_two]
   have : Finite ↥H := Finite.of_equiv _ e.symm.toEquiv
   have : Finite ↥A := Finite.of_injective (Subgroup.inclusion hA.1)
     (Subgroup.inclusion_injective hA.1)

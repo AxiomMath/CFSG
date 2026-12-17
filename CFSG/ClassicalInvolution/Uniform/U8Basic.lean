@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscR10E1
 public import CFSG.ClassicalInvolution.ModelFacts.CF3A
 public import CFSG.ClassicalInvolution.Uniform.U3Witness
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -41,7 +42,7 @@ theorem ih8Model_ker_pow_three (M : Ih8Model 3 1 Ω t k e) (hD4 : t ≠ .trialit
   subst he
   intro x hx hx3
   exact CFSG.ComponentClassification.RankTwoOddLie.modelCenterPPrime t k 3 1 Nat.prime_three
-    (by norm_num) (ih8_isFundTag_mf M.isFundTag) M.admissible x (M.ker_le_center hx) hx3
+    (by norm_num) (Asc77.isFundTag_modelFacts M.isFundTag) M.admissible x (M.ker_le_center hx) hx3
 
 end Model
 
@@ -143,7 +144,7 @@ end Eq
 
 section Std
 
-open CFSG.ClassicalInvolution.Asc77.T3CII (center_sl3_eq_bot center_su3_eq_bot)
+open CFSG.ClassicalInvolution.Asc77.T3CII (center_su3_eq_bot)
 open CFSG.ClassicalInvolution.Models (suMat det_suMat)
 
 theorem linearPair_eq_one_of_centralizes3 {F : Type} [Field F] [Finite F]

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.RankOneAutFactsCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanRankOneCoreLin
 public import CFSG.LocalAnalysis.ComponentInitial.ScalarSemilinearNormalizer
 import CFSG.LocalAnalysis.RankThreeTheoremC.OutCyclicThreeFamilies
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -72,7 +75,7 @@ theorem borelMetabelianAt_psl2 {p n : ℕ} [Fact p.Prime] (hF : Nat.card F = p ^
     (h2 : (2 : F) ≠ 0) : BorelMetabelianAt PSL(2, F) (unipotent F) := by
   have := Fintype.ofFinite F
   have hinj : Function.Injective (MulAut.conj : PSL(2, F) →* MulAut PSL(2, F)) :=
-    mulAutConj_injective_of_center_eq_bot (CFSG.GorensteinWalter.psl2_center_eq_bot F)
+    conj_inj_of_center_bot (CFSG.GorensteinWalter.psl2_center_eq_bot F)
   obtain ⟨Q, hQ⟩ := L2Borel.exists_sylow_unipotent (F := F) hF
   have hTI : KSylowTI p PSL(2, F) := kSylowTI_of_rankOneCoreData fun U =>
     RankOneCoreData.of_equiv_sylow (MulEquiv.refl _) U Q (hQ ▸ rankOneCoreData_psl2 h2)
@@ -138,7 +141,7 @@ theorem rankOneLieAutFacts_linTwo {K : Type} [Group K] [Finite K] {p n : ℕ} (h
           (GaloisField p n) hF hodd (hF ▸ h3))).toChain
   · intro U
     obtain ⟨Q, hQ⟩ := L2Borel.exists_sylow_unipotent (F := GaloisField p n) hF
-    obtain ⟨e', he'⟩ := KFactProofs.SmallGamma.exists_equiv_map_eq e U Q
+    obtain ⟨e', he'⟩ := exists_equiv_map_eq e U Q
     exact BorelMetabelianAt.of_equiv e' (he'.trans hQ) (borelMetabelianAt_psl2 hF h2)
 
 end CFSG.AGLEmbedding.RankOneAut

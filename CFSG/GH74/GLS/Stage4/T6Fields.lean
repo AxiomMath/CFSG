@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T6Sec
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -25,14 +27,6 @@ structure T6TSdata (N : T2N3 G) (p : ℕ) (y : G) (R : Subgroup G) : Prop where
   R_inv : ∀ r ∈ R, N.z * r * N.z⁻¹ * r ∈ N.X₂
   y_cent : ∀ r ∈ R, y * r = r * y
 
-omit [Finite G] in
-theorem t6_not_dvd_pow_sub_one {p m : ℕ} (hp : p.Prime) (hm : 1 ≤ m) : ¬ p ∣ p ^ m - 1 := by
-  intro hd
-  have h1 : p ∣ p ^ m := dvd_pow_self p (by omega)
-  have h2 : p ∣ p ^ m - (p ^ m - 1) := Nat.dvd_sub h1 hd
-  rw [Nat.sub_sub_self (Nat.one_le_pow _ _ hp.pos)] at h2
-  exact hp.one_lt.ne' (Nat.dvd_one.1 h2)
-
 theorem H_pPrime_of {N : T2N3 G} {u : G} {p : ℕ} (h : T6Ctx N u p) :
     ∀ x ∈ N.H, ¬ p ∣ orderOf x := by
   have hloc := h.sec5.loc
@@ -51,7 +45,7 @@ theorem H_pPrime_of {N : T2N3 G} {u : G} {p : ℕ} (h : T6Ctx N u p) :
   rw [Subgroup.mem_subgroupOf] at hsq
   have hcomm : ∀ a ∈ N.H ⊓ N.K₁, ∀ b ∈ N.H ⊓ N.K₂, a * b = b * a := fun a ha b hb =>
     hloc.K_comm a ha.2 b hb.2
-  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm hcomm _).1 hsq
+  obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_of_comm' hcomm _).1 hsq
   have hxx : x * x = a * b := hab
   have hoa : orderOf a ∣ N.q₁ - 1 := by
     rw [← hloc.card_H_K₁]
@@ -71,8 +65,8 @@ theorem H_pPrime_of {N : T2N3 G} {u : G} {p : ℕ} (h : T6Ctx N u p) :
   rcases (Nat.Prime.dvd_mul h.prime).1 hdvd with h2 | h2
   · exact h.p_ne_two ((Nat.prime_dvd_prime_iff_eq h.prime Nat.prime_two).1 h2)
   · rcases (Nat.Prime.dvd_mul h.prime).1 h2 with h3 | h3
-    · rw [hm] at h3; exact t6_not_dvd_pow_sub_one h.prime hm1 h3
-    · rw [hn] at h3; exact t6_not_dvd_pow_sub_one h.prime hn1 h3
+    · rw [hm] at h3; exact burnsideA315y_not_dvd_pow_sub_one h.prime hm1 h3
+    · rw [hn] at h3; exact burnsideA315y_not_dvd_pow_sub_one h.prime hn1 h3
 
 theorem X₁_le_K₁ {N : T2N3 G} {u : G} {p : ℕ} (h : T6Ctx N u p) : N.X₁ ≤ N.K₁ := by
   rw [h.sec5.loc.K₁_eq]; exact le_sup_left
@@ -124,7 +118,7 @@ theorem ch6S6_of_parts (h11b : IVK_11_1b_nat) {N : T2N3 G} {u : G} {p : ℕ} (h 
         show Nat.card ↥(R₂ N p ⊔ N.X₁) = p ^ (3 * m + 3 * n)
         rw [hPcard, hm, hn, ← pow_mul, ← pow_mul, ← pow_add]; ring_nf)
       P_card := hPcard
-      P_normH := fun x hx => t6_norm_sup (hHR x hx) (hHX₁ x hx)
+      P_normH := fun x hx => keyRR_fwd (hHR x hx) (hHX₁ x hx)
       X₂_central := by
         intro x hx
         refine t6_comm_sup (fun r hr => ?_) (fun w hw => ?_)
@@ -138,10 +132,10 @@ theorem ch6S6_of_parts (h11b : IVK_11_1b_nat) {N : T2N3 G} {u : G} {p : ℕ} (h 
       P₀_pGroup := hP₀p
       F_normB := fun f hf => by
         apply Subgroup.mem_normalizer_fintype
-        exact t6_norm_sup (hFH f hf) (t6_norm_sup (hFR f hf) (hFX₁ f hf))
+        exact keyRR_fwd (hFH f hf) (keyRR_fwd (hFR f hf) (hFX₁ f hf))
       P₀_normP := fun f hf => by
         apply Subgroup.mem_normalizer_fintype
-        exact t6_norm_sup (hFR f (hP₀F hf)) (hFX₁ f (hP₀F hf))
+        exact keyRR_fwd (hFR f (hP₀F hf)) (hFX₁ f (hP₀F hf))
       Sylow_PP₀ := hSyl }
 
 end CFSG.GH74.GLS.Stage4.Rest.T6

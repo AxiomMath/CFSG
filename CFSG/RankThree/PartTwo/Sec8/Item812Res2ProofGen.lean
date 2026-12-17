@@ -7,6 +7,11 @@ import CFSG.RankThree.PartTwo.KFacts.K71Sp48Index
 import CFSG.RankThree.PartTwo.Sec4.Census.WiringInputs
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -29,7 +34,7 @@ theorem not_nonempty_reeF4_of_projSp
   have hc1 : Nat.card M = Nat.card (CFSG.LieType.Ree.ReeTag.F4.reeGamma K k') :=
     Nat.card_congr (eR.trans e₁).toEquiv
   have hc2 : Nat.card M = 1056706560 := by
-    rw [Nat.card_congr hM.some.toEquiv, card_projSp_two_three]
+    rw [Nat.card_congr hM.some.toEquiv, PGLModel.card_projSp_two_eight]
   have hc3 := card_reeGamma_ge_pow hK
   have hq : 2 ^ 36 ≤ (2 ^ (2 * k' + 1)) ^ 12 := by
     rw [← pow_mul]
@@ -62,8 +67,8 @@ theorem sec8B_structure_of_projSp {G : Type} [Group G] [Finite G] (h3 : localRan
   set ρ : A →* MulAut P := (KFacts.inducedAutHom Lf e).comp (Subgroup.inclusion hAN) with hρ
   have hρapply : ∀ y : A, ρ y =
       MulAut.congr e (thetaQuotMulAut Lf (compAction Lf ⟨y, hAN y.2⟩)) := fun y => rfl
-  have hZ : Subgroup.center P = ⊥ := center_statedProj_eq_bot
-  have hconjinj := mulAutConj_injective hZ
+  have hZ : Subgroup.center P = ⊥ := Sec6.BThreeCensus.center_statedProj_sp4_eq_bot
+  have hconjinj := conj_injective_of_center_bot hZ
   have hAc : ∀ y y' : A, y * y' = y' * y := fun y y' => hAab.1.is_comm.comm y y'
   have hCf := inf_thetaQuotCentralizer_le_zpowers_of_projSp h3 hAab hA81 hfA hf1 hLf hX hxA
     hxout
@@ -174,7 +179,7 @@ theorem sec8B_structure_of_projSp {G : Type} [Group G] [Finite G] (h3 : localRan
     have h1 : ρ a * MulAut.conj y * (ρ a)⁻¹ = MulAut.conj y := by
       rw [← hd, hcomm]
       group
-    rw [KFacts.mul_mulAutConj_mul_inv] at h1
+    rw [Fischer.mul_conj_mul_inv] at h1
     exact hconjinj h1
   have hYbab : CFSG.Assembly.IsElemAbelian 3 Yb := by
     refine ⟨⟨⟨fun y y' => Subtype.ext (hconjinj ?_)⟩⟩, fun y hy => hconjinj ?_⟩
@@ -273,7 +278,7 @@ theorem sec8B_structure_of_projSp {G : Type} [Group G] [Finite G] (h3 : localRan
         rw [← hk]
         exact (Commute.zpow_right (show Commute (w : G) f from hwf) k).eq
     have hZL : Subgroup.center (Lf ⧸ aschbacherSolvableCore 3 Lf) = ⊥ :=
-      center_eq_bot_of_mulEquiv e hZ
+      GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
     rw [hZL, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hcen
     have h2 : z₀ ∈ S₀ ⊓ aschbacherSolvableCore 3 Lf := ⟨hz₀, hcen⟩
     rw [hdisj.eq_bot, Subgroup.mem_bot] at h2
@@ -285,16 +290,6 @@ theorem sec8B_structure_of_projSp {G : Type} [Group G] [Finite G] (h3 : localRan
   obtain ⟨hcard, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute _ _ hcommfS
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hfo', hS'card] at hcard
   exact (Subgroup.eq_of_le_of_card_ge (sup_le hfB hS'B) (by rw [hBcard, hcard])).symm
-
-theorem mem_normalizer_inf_centralizer {G : Type} [Group G] {L : Subgroup G} {d y : G}
-    (hd : d ∈ Subgroup.normalizer (L : Set G)) (hdy : d * y = y * d) :
-    d ∈ Subgroup.normalizer ((L ⊓ Subgroup.centralizer ({y} : Set G) : Subgroup G) : Set G) := by
-  have hdC : d ∈ Subgroup.normalizer
-      ((Subgroup.centralizer ({y} : Set G) : Subgroup G) : Set G) :=
-    Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hdy)
-  rw [Subgroup.mem_normalizer_iff] at hd hdC ⊢
-  intro z
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hd z, hdC z]
 
 end Item812Res2
 
@@ -368,7 +363,7 @@ theorem sec8B_eq_of_projSp {G : Type} [Group G] [Finite G] (h3 : localRank 3 G �
         projSp 2 (GaloisField 2 (3 * 1))) := by simpa using hX
     obtain ⟨-, ⟨ι⟩⟩ := KFacts.barCentralizer_mulEquiv_projSp one_ne_zero hg3 hgout hX'
     have hC720 : Nat.card (barCentralizer (Subgroup.zpowers g) Lf) = 720 := by
-      rw [Nat.card_congr ι.toEquiv, card_projSp_two_one]
+      rw [Nat.card_congr ι.toEquiv, PGLModel.card_projSp_two_two]
     have himg := KFacts.imageModTheta_perfectResidual_centralizer_eq (hAN hgA)
       ⟨1, by simpa using hg3⟩
     have hdvd : Nat.card (imageModTheta Lf
@@ -512,7 +507,7 @@ theorem sec8B_eq_of_projSp {G : Type} [Group G] [Finite G] (h3 : localRank 3 G �
       have hdN : (d₀ : G) ∈ Subgroup.normalizer
           (inSubgroup perfectResidual (Lf ⊓ Subgroup.centralizer {(y₀ : G)}) : Set G) :=
         mem_normalizer_inSubgroup_perfectResidual
-          (mem_normalizer_inf_centralizer (hAN hdA) (hAc _ hdA _ hyA))
+          (fiveCard_normalizer_inf (hAN hdA) (hAc _ hdA _ hyA))
       have hd3 : (d₀ : G) ^ 3 = 1 := hAab.2 _ hdA
       have hdK : (d₀ : G) ∈ inSubgroup perfectResidual (Lf ⊓ Subgroup.centralizer {(y₀ : G)}) :=
         mem_of_mul_mem_of_coprime hd3 hdN (Subgroup.mem_subgroupOf.mp hk₀)

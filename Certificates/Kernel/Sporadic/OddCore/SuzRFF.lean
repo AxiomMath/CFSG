@@ -6,6 +6,12 @@ import CFSG.Certificates.Kernel.HeFixKFix
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Monster.B.Co2.PermArr
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Init.Data.Nat.Lemmas
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -28,53 +34,14 @@ local notation "T1" => SuzInvT1.F 0
 
 theorem band {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := (bAnd_iff a b).1 h
 
-theorem bif_t {c t e : Bool} (hc : c = true) (h : bIf(c, t, e) = true) : t = true := by
-  subst hc
-  exact h
-
-theorem bif_f {c t e : Bool} (hc : c = false) (h : bIf(c, t, e) = true) : e = true := by
-  subst hc
-  exact h
-
-theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := CFSG.KS.Raw.Orb.strictB_eq y k
-
-theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem beqN (a b : Nat) : (a == b) = Nat.beq a b := by
-  by_cases h : a = b
-  · subst h
-    rw [Nat.beq_refl]
-    exact beq_self_eq_true a
-  · rw [Bool.eq_false_iff.2 (fun e => h (Nat.eq_of_beq_eq_true e))]
-    simpa using h
-
-theorem not_beq {a b : Nat} (h : Bool.not (Nat.beq a b) = true) : a ≠ b := by
-  intro e
-  rw [e, Nat.beq_refl] at h
-  exact absurd h (by decide)
-
-theorem cover' {L N : Nat} {Q : Nat → Prop} (hL : 0 < L)
-    (h : ∀ s < N, ∀ i, L * s ≤ i → i < L * s + L → Q i) : ∀ i < L * N, Q i := by
-  intro i hi
-  refine h (i / L) (Nat.div_lt_of_lt_mul hi) i (Nat.mul_div_le i L) ?_
-  have := Nat.lt_mul_div_succ i hL
-  rw [Nat.mul_add, Nat.mul_one] at this
-  exact this
-
 theorem pts {conj : Bool} {G GI T PL POS SRT SRI : Nat → Nat} {k cnt L N : Nat} (hL : 0 < L)
     (hc : cnt ≤ L * N)
     (h : ∀ s < N,
       penumSlK 1782 11 (mask 11) (1782 * 11) conj G GI k cnt T PL POS SRT SRI (L * s) L = true) :
     ∀ i < cnt, penumPtK 1782 11 (mask 11) (1782 * 11) conj G GI k cnt T PL POS SRT SRI i = true :=
-  fun i hi => cover' (Q := fun i => i < cnt →
+  fun i hi => CFSG.cover' (P := fun i => i < cnt →
       penumPtK 1782 11 (mask 11) (1782 * 11) conj G GI k cnt T PL POS SRT SRI i = true) hL
     (fun s hs i h1 h2 hc' => penumSl_spec (h s hs) i h1 h2 hc') i (by omega) hi
-
-theorem rec_tabs {n w cnt : Nat} {T PL : Nat → Nat} {i : Nat} (hi : i < cnt) :
-    (penumRec n w cnt T PL).tabs[i]! = unpack n w (T i) := by
-  rw [penumRec_eq]
-  exact ofFn_get (fun i => unpack n w (T i)) hi
 
 theorem pg_pc {X Y : Nat} (hX : cn X = true) (hY : cn Y = true) {p : Nat} (hp : p < 1782) :
     pgk (pc X Y) p = pgk X (pgk Y p) := by
@@ -83,7 +50,7 @@ theorem pg_pc {X Y : Nat} (hX : cn X = true) (hY : cn Y = true) {p : Nat} (hp : 
   have h2 : (unpack 1782 11 X)[(unpack 1782 11 Y)[p]!]! = pgk X (pgk Y p) := by
     rw [CFSG.KC.HeFixK.unpack_getElem! hp,
       CFSG.KC.HeFixK.unpack_getElem! (CFSG.KC.HeFixK.pg_lt_of_canonK hY hp)]
-  rw [← h1, ← e, CFSG.Monster.B.Co2.compA_get hp]
+  rw [← h1, ← e, OddCore.compA_get hp]
   exact h2
 
 theorem pg_id {p : Nat} (hp : p < 1782) : pgk Id p = p := by
@@ -97,7 +64,7 @@ theorem invsOK_of {gens ginv : Array Tab} {G GI : Nat → Nat} {k : Nat}
     invsOK 1782 gens ginv = true := by
   unfold invsOK
   rw [hs, hsi, beq_self_eq_true, Bool.true_and]
-  refine allBelow_of fun j hj => ?_
+  refine CFSG.KD.LQT.TA.allBelow_of fun j hj => ?_
   rw [sizeP (hgi j hj), beq_self_eq_true, Bool.true_and, beqP (pc' (hgi j hj) (hg j hj)) pId']
   exact allN_spec h j hj
 
@@ -115,20 +82,16 @@ theorem pLam {i : Nat} (hi : i < 4) : P (lambdaTab i) (lamK i) := by
 
 theorem pL4 : P (lambdaTab 3) L4 := pLam (i := 3) (by norm_num)
 
-theorem arr2_get0 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[0]! = a := rfl
-
-theorem arr2_get1 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[1]! = b := rfl
-
 theorem pO {j : Nat} (hj : j < 2) : P orbGens[j]! (SuzInvT1.F (Nat.add 20 (Nat.mul 2 j))) := by
   interval_cases j
-  · rw [orbGens, arr2_get0]
+  · rw [orbGens, CFSG.arr2_get0]
     exact pC (k := 2) (by norm_num)
-  · rw [orbGens, arr2_get1]
+  · rw [orbGens, CFSG.arr2_get1]
     exact pC (k := 4) (by norm_num)
 
 theorem pS {j : Nat} (hj : j < 4) : P s1Gens[j]! (sK j) := by
   have e : s1Gens[j]! = sylowGenTab (s1Idx.getD j 0) :=
-    ofFn_get (fun j => sylowGenTab (s1Idx.getD j 0)) hj
+    CFSG.KC.Co3Bfs.ofFn_get (fun j => sylowGenTab (s1Idx.getD j 0)) hj
   rw [e]
   interval_cases j
   · have e1 : sylowGenTab (s1Idx.getD 0 0) = qArr 0 := by simp [s1Idx, sylowGenTab]
@@ -170,7 +133,7 @@ theorem gO {R : Nat} {G GI : Nat → Nat} {i : Nat} (hb : bindO R G GI i = true)
     · exact p_eq (pO (j := 0) (by norm_num)) h2
     · exact p_eq (pO (j := 1) (by norm_num)) h3
   refine ⟨Nat.eq_of_beq_eq_true h1, hg, fun j hj => ?_⟩
-  have e : orbInvs[j]! = invTab 1782 orbGens[j]! := map_get _ (by rw [orbGens_size]; exact hj)
+  have e : orbInvs[j]! = invTab 1782 orbGens[j]! := CFSG.getElem!_map_g _ (by rw [orbGens_size]; exact hj)
   rw [e]
   interval_cases j
   · exact (p_invR (hg 0 (by norm_num)) h4 h6).1
@@ -187,7 +150,7 @@ theorem orbit_ok {R cnt cap : Nat} {G GI T PL POS SRT SRI : Nat → Nat} {i : Na
   have hx : lambdaTab i = unpack 1782 11 R := by
     rw [hR]
     exact (pLam hi).1
-  have h := penumK_conj_sound kSz ⟨orbGens_size, hg⟩ ⟨orbInvs_size, hgi⟩ hx hh hp
+  have h := penumK_conj_sound KernelLC.CF23Suz.szOK1782 ⟨orbGens_size, hg⟩ ⟨orbInvs_size, hgi⟩ hx hh hp
   refine ⟨h.1, ?_⟩
   unfold orbitOK
   rw [invsOK_of orbGens_size orbInvs_size hg hgi hinv, h.2]
@@ -248,7 +211,7 @@ theorem rec_size {n w cnt : Nat} {T PL : Nat → Nat} : (penumRec n w cnt T PL).
 
 theorem orbits_true : orbits2Check = true := by
   unfold orbits2Check lambdaOrbit2
-  refine allBelow_of fun i hi => ?_
+  refine CFSG.KD.LQT.TA.allBelow_of fun i hi => ?_
   interval_cases i
   · change (orbitOK 1782 orbGens orbInvs (lambdaTab 0)
       (orbitBFS 1782 orbGens orbInvs (lambdaTab 0) 1) &&
@@ -276,7 +239,7 @@ theorem gS : GensOK 1782 11 4 SuzRFS.G s1Gens :=
 
 theorem sE : enumBFS 1782 s1Gens 8192 = penumRec 1782 11 SuzRFS.cnt SuzRFS.T SuzRFS.PL ∧
     enumOK 1782 s1Gens (penumRec 1782 11 SuzRFS.cnt SuzRFS.T SuzRFS.PL) = true :=
-  penumK_left_sound kSz gS kHdS ptS
+  penumK_left_sound KernelLC.CF23Suz.szOK1782 gS kHdS ptS
 
 theorem canS {k : Nat} (hk : k < 8192) : cn (SuzRFS.T k) = true :=
   penumPt_canon (ptS k (by rw [kCnt.2.2.2.2]; exact hk))
@@ -289,7 +252,7 @@ theorem wEl {k : Nat} (hk : k < 8192) :
   rw [e] at h
   have h2 : strictB (SuzRFS.T k) (fun X =>
       bAnd(covK X (wg SuzRFWC k), comK X (wg SuzRFWV k))) = true := h
-  simp only [sB] at h2
+  simp only [CFSG.KS.PF.strictB_eqP] at h2
   exact band h2
 
 theorem cov_of {X c : Nat} (h : covK X c = true) :
@@ -297,15 +260,15 @@ theorem cov_of {X c : Nat} (h : covK X c = true) :
   unfold covK at h
   by_cases h0 : c = 0
   · have hb : Nat.beq c 0 = true := by rw [h0]; rfl
-    exact Or.inl (Nat.eq_of_beq_eq_true (bif_t hb h))
-  · have h' := bif_f (beq_false h0) h
+    exact Or.inl (Nat.eq_of_beq_eq_true (Raw.bIf_of_true hb h))
+  · have h' := CFSG.bif_f (CFSG.KC.SlpM.chk_beq_false h0) h
     by_cases h1 : c < 2048
-    · have h2 := bif_t (Nat.blt_eq.mpr h1) h'
-      simp only [sB] at h2
+    · have h2 := Raw.bIf_of_true (Nat.blt_eq.mpr h1) h'
+      simp only [CFSG.KS.PF.strictB_eqP] at h2
       obtain ⟨hp, hn⟩ := band h2
-      exact Or.inr (Or.inl ⟨_, Nat.blt_eq.mp hp, not_beq hn⟩)
-    · have h2 := bif_f (Bool.eq_false_iff.2 fun e => h1 (Nat.blt_eq.mp e)) h'
-      simp only [sB] at h2
+      exact Or.inr (Or.inl ⟨_, Nat.blt_eq.mp hp, CFSG.ne_of_not_beq hn⟩)
+    · have h2 := CFSG.bif_f (Bool.eq_false_iff.2 fun e => h1 (Nat.blt_eq.mp e)) h'
+      simp only [CFSG.KS.PF.strictB_eqP] at h2
       obtain ⟨hi, h3⟩ := band h2
       obtain ⟨hq, he⟩ := band h3
       exact Or.inr (Or.inr ⟨_, Nat.blt_eq.mp hi, _, Nat.blt_eq.mp hq, Nat.eq_of_beq_eq_true he⟩)
@@ -315,17 +278,17 @@ theorem com_of {X e : Nat} (hX : cn X = true) (h : comK X e = true) :
   unfold comK at h
   by_cases h0 : e = 0
   · have hb : Nat.beq e 0 = true := by rw [h0]; rfl
-    rw [bif_t hb h, hb]
-  · have h' := bif_f (beq_false h0) h
-    simp only [sB] at h'
+    rw [Raw.bIf_of_true hb h, hb]
+  · have h' := CFSG.bif_f (CFSG.KC.SlpM.chk_beq_false h0) h
+    simp only [CFSG.KS.PF.strictB_eqP] at h'
     obtain ⟨hp, hn⟩ := band h'
     have hp' := Nat.blt_eq.mp hp
-    rw [beq_false h0]
-    refine beq_false fun e' => not_beq hn ?_
+    rw [CFSG.KC.SlpM.chk_beq_false h0]
+    refine CFSG.KC.SlpM.chk_beq_false fun e' => CFSG.ne_of_not_beq hn ?_
     rw [← pg_pc hX pL4.2 hp', e', pg_pc pL4.2 hX hp']
 
 theorem lot_get {i : Nat} (hi : i < 4) : lambdaOrbitTabs2[i]! = (lambdaOrbit2 i).tabs :=
-  ofFn_get (fun i => (lambdaOrbit2 i).tabs) hi
+  CFSG.KC.Co3Bfs.ofFn_get (fun i => (lambdaOrbit2 i).tabs) hi
 
 theorem found_orb {i q X : Nat} (hi : i < 4) (hq : q < OC i) (hX : OT i q = X) :
     found (indexOf lambdaOrbitTabs2[i]!) lambdaOrbitTabs2[i]! (unpack 1782 11 X) = true := by
@@ -348,16 +311,16 @@ theorem cover_true :
     coverOK 1782 (penumRec 1782 11 SuzRFS.cnt SuzRFS.T SuzRFS.PL).tabs lambdaOrbitTabs2 = true := by
   unfold coverOK
   dsimp only
-  refine allBelow_of fun k hk => ?_
+  refine CFSG.KD.LQT.TA.allBelow_of fun k hk => ?_
   rw [rec_size, kCnt.2.2.2.2] at hk
-  rw [rec_tabs (by rw [kCnt.2.2.2.2]; exact hk)]
+  rw [SuzFb.rec_tabs (by rw [kCnt.2.2.2.2]; exact hk)]
   have hX := canS hk
   have hP : P (unpack 1782 11 (SuzRFS.T k)) (SuzRFS.T k) := ⟨rfl, hX⟩
   rcases cov_of (wEl hk).1 with h | ⟨p, hp, hne⟩ | ⟨i, hi, q, hq, he⟩
   · rw [beqP hP pId', h, Nat.beq_refl]
     rfl
   · have hsq : Nat.beq (pc (SuzRFS.T k) (SuzRFS.T k)) Id = false := by
-      refine beq_false fun e => hne ?_
+      refine CFSG.KC.SlpM.chk_beq_false fun e => hne ?_
       rw [← pg_pc hX hX hp, e]
       exact pg_id hp
     rw [beqP (pc' hP hP) pId', hsq]
@@ -367,7 +330,7 @@ theorem cover_true :
         lambdaOrbitTabs2[i]! (unpack 1782 11 (SuzRFS.T k))) = true := by
       unfold anyBelow
       refine List.any_eq_true.2 ⟨i, List.mem_range.2 (by simpa [lambdaOrbitTabs2] using hi), ?_⟩
-      rw [map_get _ (by simpa [lambdaOrbitTabs2] using hi)]
+      rw [CFSG.getElem!_map_g _ (by simpa [lambdaOrbitTabs2] using hi)]
       exact hf
     rw [ha]
     simp
@@ -419,7 +382,7 @@ theorem v0_get {j : Nat} (hj : j < 512) : P s1V0[j]! (VT j) := by
 
 theorem p4_P {a : Array Nat} {A : Nat} (ha : P a A) : P (pow4Tab a) (p4 A) := by
   unfold pow4Tab p4
-  rw [sN]
+  rw [CFSG.KS.PF.strictN_eqP]
   exact pc' (pc' ha ha) (pc' ha ha)
 
 theorem v0_true : v02Check = true := by
@@ -431,15 +394,15 @@ theorem v0_true : v02Check = true := by
     exact h
   have h1 : (allBelow 512 fun j => pow4Tab s1V0[j]! == idTab 1782 || pow4Tab s1V0[j]! == tTab) =
       true := by
-    refine allBelow_of fun j hj => ?_
+    refine CFSG.KD.LQT.TA.allBelow_of fun j hj => ?_
     have h : bIf(Nat.beq (p4 (VT j)) Id, true, Nat.beq (p4 (VT j)) T1) = true := by
       have h0 := hp j hj
       unfold p4OK at h0
-      simp only [sB] at h0
+      simp only [CFSG.KS.PF.strictB_eqP] at h0
       exact h0
     rw [beqP (p4_P (v0_get hj)) pId', beqP (p4_P (v0_get hj)) pt1]
     cases hz : Nat.beq (p4 (VT j)) Id
-    · rw [bif_f (c := Nat.beq (p4 (VT j)) Id) (t := true) (e := Nat.beq (p4 (VT j)) T1) hz h]
+    · rw [CFSG.bif_f (c := Nat.beq (p4 (VT j)) Id) (t := true) (e := Nat.beq (p4 (VT j)) T1) hz h]
       rfl
     · rfl
   have h2 : (anyBelow 512 fun j => pow4Tab s1V0[j]! == tTab) = true := by
@@ -478,11 +441,11 @@ theorem qP (v : Nat) (hv : v < 64) : P qProds[v]! (qProdK v) := by
 theorem sizes_true : sizesCheck = true := by
   unfold sizesCheck
   have h1 : (allBelow 10 fun k => (cTab k).size == 1782) = true :=
-    allBelow_of fun k hk => by rw [sizeP (pC hk)]; rfl
+    CFSG.KD.LQT.TA.allBelow_of fun k hk => by rw [sizeP (pC hk)]; rfl
   have h2 : (allBelow 4 fun i => (lambdaTab i).size == 1782) = true :=
-    allBelow_of fun i hi => by rw [sizeP (pLam hi)]; rfl
+    CFSG.KD.LQT.TA.allBelow_of fun i hi => by rw [sizeP (pLam hi)]; rfl
   have h3 : (allBelow 13 fun j => (sylowGenTab j).size == 1782) = true :=
-    allBelow_of fun j _ => by
+    CFSG.KD.LQT.TA.allBelow_of fun j _ => by
       obtain ⟨A, hA⟩ := pSyl j
       rw [sizeP hA]
       rfl
@@ -496,7 +459,7 @@ theorem pOW (w : List Nat) (hw : ∀ k ∈ w, k < 2) : P (orbWord w) (oWK w) :=
 
 theorem gen_true : genCheck = true := by
   unfold genCheck
-  refine allBelow_of fun k hk => ?_
+  refine CFSG.KD.LQT.TA.allBelow_of fun k hk => ?_
   have h := genKAll k hk
   unfold genK at h
   obtain ⟨h1, h2⟩ := band h
@@ -511,16 +474,16 @@ theorem reps_true : repsCheck = true := by
   unfold repsCheck
   have h1 : (allBelow 4 fun i => comp 1782 (lambdaTab i) (lambdaTab i) == idTab 1782 &&
       !(lambdaTab i == idTab 1782) && fixedCount (lambdaTab i) == lambdaFixed[i]!) = true := by
-    refine allBelow_of fun i hi => ?_
+    refine CFSG.KD.LQT.TA.allBelow_of fun i hi => ?_
     have h := allN_spec kReps i hi
-    simp only [sB] at h
+    simp only [CFSG.KS.PF.strictB_eqP] at h
     obtain ⟨ha, h'⟩ := band h
     obtain ⟨hb, hc⟩ := band h'
     have hf : lambdaFixed[i]! = fixN i := by interval_cases i <;> rfl
     have hfc : fixedCount (lambdaTab i) = OddCore.fixCntK 1782 11 (mask 11) (lamK i) := by
       rw [(pLam hi).1]
       exact OddCore.fixedCount_unpack
-    rw [beqP (pc' (pLam hi) (pLam hi)) pId', beqP (pLam hi) pId', hfc, hf, beqN, ha, hc]
+    rw [beqP (pc' (pLam hi) (pLam hi)) pId', beqP (pLam hi) pId', hfc, hf, CFSG.KC.NatBuckets.beqN, ha, hc]
     simp only [Bool.true_and, Bool.and_true]
     exact hb
   have q4 := qP 4 (by norm_num)

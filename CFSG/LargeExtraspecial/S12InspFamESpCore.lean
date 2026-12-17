@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S12InspFamESpLin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -41,7 +43,7 @@ theorem tr_mul_tr_mem {N : Subgroup (SpG b)}
   by_cases hA : tr halt a ∈ N
   · exact Subgroup.mul_mem _ hA (step2 ha ha0 hav hz hz0 hzv hA)
   have hZ : tr halt z ∉ N := fun h => hA (step2 hz hz0 hzv ha ha0 hav h)
-  rcases zmod_two_cases (b a z) with haz | haz
+  rcases zmod2_cases (b a z) with haz | haz
   · exact hcomm ha hz haz hA hZ
   · obtain ⟨y', hy'⟩ := exists_b_eq_one halt hnd hv
     obtain ⟨c, hc0, hcv, hca, hcz, hcy⟩ := exists_ne_zero_perp4 (b := b) h4 v a z y'
@@ -87,11 +89,11 @@ theorem forall_of_invariant {y : ι → ZMod 2} (hyv : b y v = 1)
   have hxz₀ : b x (pr b v y y'') = 1 := by rw [b_pr_right hxv hxy, b_symm halt, hy'']
   have hPz₀ := stepA _ hz₀v hz₀y hxz₀
   intro w hwv hwy
-  rcases zmod_two_cases (b x w) with h | h
+  rcases zmod2_cases (b x w) with h | h
   · have h1 := stepA (w + pr b v y y'') (by rw [add_left, hwv, hz₀v, add_zero])
       (by rw [add_left, hwy, hz₀y, add_zero]) (by rw [add_right, h, hxz₀, zero_add])
     have h2 := hadd _ _ h1 hPz₀
-    rwa [add_assoc, add_self_vec, add_zero] at h2
+    rwa [add_assoc, add_self_pi, add_zero] at h2
   · exact stepA w hwv hwy h
 
 include halt hnd h4 hv hT in
@@ -192,7 +194,7 @@ theorem rad_le {L : Subgroup (SpG b)} (hLr : L ≤ rad b v) (hTL : T ∈ L)
     rw [inv_mul_cancel, piv_one] at this
     exact eq_of_add_eq_zero_vec this.symm
   have hz : piv b v y (ℓ⁻¹ * k) = 0 := by
-    rw [piv_mul halt hyv (Subgroup.inv_mem _ (hLr hℓ)) hk, hinv, hkl, add_self_vec]
+    rw [piv_mul halt hyv (Subgroup.inv_mem _ (hLr hℓ)) hk, hinv, hkl, add_self_pi]
   rcases eq_one_or_eq_of_piv halt hyv hT
       (Subgroup.mul_mem _ (Subgroup.inv_mem _ (hLr hℓ)) hk) hz with h | h
   · have hk' : k = ℓ := by rw [← mul_inv_cancel_left ℓ k, h, mul_one]

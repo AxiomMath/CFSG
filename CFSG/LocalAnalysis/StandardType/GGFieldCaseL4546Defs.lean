@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45Moving
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL46J
 public import CFSG.LocalAnalysis.StandardType.GGLFourFourThreeMarking
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -177,7 +179,7 @@ theorem GGL45Config.conj_mem_V (h : GGL45Config p B Bs x L D J X B₂ d y K U U�
     (hu : u ∈ U) (hv : v ∈ U ⊓ Subgroup.centralizer (K : Set G)) :
     u * v * u⁻¹ ∈ U ⊓ Subgroup.centralizer (K : Set G) :=
   ⟨U.mul_mem (U.mul_mem hu hv.1) (U.inv_mem hu),
-    (Subgroup.mem_normalizer_iff.mp (ggNormalizer_le_normalizer_centralizer K
+    (Subgroup.mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer K
       (h.le_normalizer hu)) v).mp hv.2⟩
 
 theorem GGL45Config.conj_mem_part (h : GGL45Config p B Bs x L D J X B₂ d y K U U₁) {u a : G}
@@ -209,7 +211,7 @@ theorem GGL45Config.inf_part_le (h : GGL45Config p B Bs x L D J X B₂ d y K U U
       Subgroup.normalizer (Subgroup.zpowers x : Set G) := fun b hb =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun z hz => by
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-      exact (Commute.zpow_left (mul_comm_of_isElemAbelian h.isElemAbelian h.x_mem hb.1) k).eq)
+      exact (Commute.zpow_left (Open.IsElemAbelian.comm h.isElemAbelian h.x_mem hb.1) k).eq)
   have he' : e ∈ ((Bs ⊓ Subgroup.centralizer (X : Set G) ⊔ Subgroup.zpowers x : Subgroup G) :
       Set G) := by
     rw [← h.2.2.1.2]

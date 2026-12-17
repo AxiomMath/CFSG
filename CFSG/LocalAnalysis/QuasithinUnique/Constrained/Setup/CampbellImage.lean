@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellOffender
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellSeed
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -63,7 +64,7 @@ theorem natural_quotient_per_elementary (V : Subgroup R) [V.Normal]
   classical
   set ρp : R →* Equiv.Perm (Fin 2 → k) := (Gamma k).subtype.comp ρ with hρp
   obtain ⟨hAel, hAmax⟩ := mem_elemThompsonFamily_iff.mp hA
-  obtain ⟨hcommA, hsqA⟩ := isElementaryAbelian_iff.mp hAel
+  obtain ⟨hcommA, hsqA⟩ := RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hAel
   have hρpker : ρp.ker = ρ.ker := by
     ext r
     simp only [MonoidHom.mem_ker, hρp, MonoidHom.comp_apply]
@@ -326,7 +327,7 @@ theorem natural_quotient_internal_Thompson_Baumann_image (hR : IsPGroup 2 R)
     obtain ⟨v, hv, rfl⟩ := (hline w).mp hw
     have hvE : (v : R) ∈ elemThompsonCenterTorsion R 2 :=
       mem_elemThompsonCenterTorsion_iff_centralizer.mpr
-        ⟨hv, (isElementaryAbelian_iff.mp hV).2 (v : R) v.2⟩
+        ⟨hv, (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mp hV).2 (v : R) v.2⟩
     have hbv : (v : R) * b = b * (v : R) := Subgroup.mem_centralizer_iff.mp hb (v : R) hvE
     have hc : (v : R) = b * (v : R) * b⁻¹ := by rw [← hbv]; group
     exact (hφρ b v v hc).symm

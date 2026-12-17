@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89Basic
 import CFSG.GroupTheory.CoprimeCosetFixed
 import CFSG.LocalAnalysis.GL83PartI.I_24_3.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -32,21 +35,6 @@ private theorem k89o2_not_dvd_1080 {q : ℕ} (hq : q.Prime) (hq7 : 7 ≤ q) : ¬
   · have : q ≤ 5 := Nat.le_of_dvd (by norm_num) h5
     omega
 
-private theorem k89o2_card_Bar2_K {G : Type} [Group G] [Finite G] {D : Data G} {L P : Subgroup G}
-    {ω : G} (hFacts : AllFacts889 D) (hω : Set889 D L P ω) :
-    Nat.card (Bar2 (K889 L ω)) = 1080 := by
-  obtain ⟨-, hZ, hAlt⟩ := (hFacts L P ω hω).alt6
-  have hcard_quot :
-      Nat.card (Bar2 (K889 L ω) ⧸ Subgroup.center (Bar2 (K889 L ω))) = 360 := by
-    obtain ⟨e⟩ := hAlt
-    rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup]
-    norm_num
-  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
-    (Subgroup.center (Bar2 (K889 L ω)))
-  rw [hZ, hcard_quot] at h
-  norm_num at h
-  exact h
-
 private theorem k89o2_not_dvd_card_K {G : Type} [Group G] [Finite G] {D : Data G}
     {L P : Subgroup G} {ω : G} (hFacts : AllFacts889 D) (hω : Set889 D L P ω)
     {q : ℕ} (hq : q.Prime) (hq7 : 7 ≤ q) : ¬ q ∣ Nat.card (K889 L ω) := by
@@ -54,7 +42,7 @@ private theorem k89o2_not_dvd_card_K {G : Type} [Group G] [Finite G] {D : Data G
   have hcardK : Nat.card (K889 L ω) =
       Nat.card (Bar2 (K889 L ω)) * Nat.card (CFSG.pCore 2 ↥(K889 L ω)) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup _
-  rw [hcardK, k89o2_card_Bar2_K hFacts hω] at hqK
+  rw [hcardK, k89oc_card_Bar2_K hFacts hω] at hqK
   have hqm : q ∣ Nat.card (CFSG.pCore 2 ↥(K889 L ω)) := by
     rcases hq.dvd_mul.mp hqK with h | h
     · exact (k89o2_not_dvd_1080 hq hq7 h).elim
@@ -74,7 +62,7 @@ private theorem k89o2_pCoreOf_le_of_le_normal {G : Type} [Group G] [Finite G] {p
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup p I)
   rw [Subgroup.normal_subgroupOf_iff_le_normalizer hpc_le_N]
   exact hInorm.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (pCore p ↥I))
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map (pCore p ↥I))
 
 private theorem k89o2_centralizer_fitting_le {G : Type} [Group G] [Finite G] {I : Subgroup G}
     (hIsolv : Group.IsSolvable ↥I) :
@@ -92,20 +80,6 @@ private theorem k89o2_centralizer_fitting_le {G : Type} [Group G] [Finite G] {I 
     (G := ↥I) hIsolv hxcent'
   simpa using Subgroup.mem_map_of_mem I.subtype hmem
 
-private theorem k89o2_pCoreOf_eq_bot_of_not_dvd {G : Type} [Group G] [Finite G] {p : ℕ}
-    (hp : p.Prime) {I : Subgroup G} (h : ¬ p ∣ Nat.card ↥I) : pCoreOf p I = ⊥ := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hpg : IsPGroup p (pCoreOf p I) := CFSG.LieType.BorelTits.pCoreOf_isPGroup p I
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp hpg
-  have hdvd : p ^ n ∣ Nat.card ↥I := by
-    rw [← hn]
-    exact Subgroup.card_dvd_of_le (CFSG.LieType.BorelTits.pCoreOf_le p I)
-  have hn0 : n = 0 := by
-    by_contra hn0
-    have hpos : 0 < n := Nat.pos_of_ne_zero hn0
-    exact h ((dvd_pow_self p (Nat.pos_iff_ne_zero.mp hpos)).trans hdvd)
-  rw [Subgroup.eq_bot_iff_card, hn, hn0, pow_zero]
-
 private theorem k89o2_le_normalizer_fitting {G : Type} [Group G] [Finite G] {I : Subgroup G} :
     I ≤ Subgroup.normalizer ((fittingSubgroup ↥I).map I.subtype : Set G) := by
   have hle : (fittingSubgroup ↥I).map I.subtype ≤ I := Subgroup.map_subtype_le _
@@ -114,16 +88,6 @@ private theorem k89o2_le_normalizer_fitting {G : Type} [Group G] [Finite G] {I :
     rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective I.subtype_injective]
   rw [hsub]
   infer_instance
-
-private theorem k89o2_commutator_le_left_of_le_normalizer {G : Type} [Group G]
-    {I K : Subgroup G} (hK : K ≤ Subgroup.normalizer (I : Set G)) : ⁅I, K⁆ ≤ I := by
-  refine Subgroup.commutator_le.mpr fun i hi k hk => ?_
-  have hconj : k * i⁻¹ * k⁻¹ ∈ I :=
-    (Subgroup.mem_normalizer_iff.mp (hK hk) i⁻¹).1 (I.inv_mem hi)
-  have hcomm : ⁅i, k⁆ = i * (k * i⁻¹ * k⁻¹) := by
-    rw [commutatorElement_def]; group
-  rw [hcomm]
-  exact Subgroup.mul_mem _ hi hconj
 
 private theorem k89o2_pCoreOf_eq_bot_of_prime_le_five {G : Type} [Group G] [Finite G]
     {I : Subgroup G} (hO2 : pCoreOf 2 I = ⊥) (h3 : ¬ 3 ∣ Nat.card ↥I)
@@ -135,14 +99,6 @@ private theorem k89o2_pCoreOf_eq_bot_of_prime_le_five {G : Type} [Group G] [Fini
   · exact k89o2_pCoreOf_eq_bot_of_not_dvd Nat.prime_three h3
   · exact absurd hp (by norm_num)
   · exact k89o2_pCoreOf_eq_bot_of_not_dvd Nat.prime_five h5
-
-private theorem k89o2_eq_one_of_two_three {G : Type} [Group G] {x : G} {i j : ℕ}
-    (h2 : x ^ (2 ^ i) = 1) (h3 : x ^ (3 ^ j) = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ i := orderOf_dvd_of_pow_eq_one h2
-  have h1' : orderOf x ∣ 3 ^ j := orderOf_dvd_of_pow_eq_one h3
-  have hcop : Nat.Coprime (2 ^ i) (3 ^ j) := Nat.Coprime.pow _ _ (by norm_num)
-  exact orderOf_eq_one_iff.mp
-    (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h1')
 
 private theorem k89o2_exists_z {G : Type} [Group G] [Finite G] {D : Data G} {L P : Subgroup G}
     {ω : G} (hF : Facts889 D L P ω) (hP : IsPGroup 3 P) :
@@ -157,7 +113,7 @@ private theorem k89o2_exists_z {G : Type} [Group G] [Finite G] {D : Data G} {L P
     obtain ⟨j, hj⟩ := hZP ⟨(w : G), hw⟩
     have hw2 : w ∈ CFSG.pCore 2 ↥(K889 L ω) := (QuotientGroup.eq_one_iff w).mp hπ
     obtain ⟨i, hi⟩ := CFSG.pCore_isPGroup (p := 2) (G := ↥(K889 L ω)) ⟨w, hw2⟩
-    refine k89o2_eq_one_of_two_three (i := i) (j := j) ?_ ?_
+    refine Quasithin.Vol2.Ch10.SecC.KRS.eq_one_of_two_three (m := i) (n := j) ?_ ?_
     · simpa using congrArg Subtype.val hi
     · exact Subtype.ext (by simpa using congrArg Subtype.val hj)
   have hcen : ((ZOf (P ⊓ L)).subgroupOf (K889 L ω)).map π = Subgroup.center (Bar2 (K889 L ω)) :=
@@ -223,26 +179,10 @@ private theorem k89o2_exists_e {G : Type} [Group G] [Finite G] {D : Data G} {L P
     have hcardK : Nat.card (K889 L ω) =
         Nat.card (Bar2 (K889 L ω)) * Nat.card (CFSG.pCore 2 ↥(K889 L ω)) :=
       Subgroup.card_eq_card_quotient_mul_card_subgroup _
-    rw [hcardK, k89o2_card_Bar2_K hFacts hω]
+    rw [hcardK, k89oc_card_Bar2_K hFacts hω]
     exact Dvd.dvd.mul_right (by norm_num) _
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   exact exists_prime_orderOf_dvd_card' 5 h5
-
-private theorem k89o2_centralizer_le_normalizer_zpowers {G : Type} [Group G] (x : G) :
-    Subgroup.centralizer ({x} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-  intro g hg
-  have hg' : g ∈ Subgroup.centralizer (Subgroup.zpowers x : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨n, rfl⟩
-    have hc : Commute x g := Subgroup.mem_centralizer_iff.mp hg x rfl
-    exact (hc.zpow_left n).eq
-  exact Subgroup.centralizer_le_normalizer _ hg'
-
-private theorem k89o2_commutator_le_self {G : Type} [Group G] (H : Subgroup G) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx)) (H.inv_mem hy)
 
 private theorem k89o2_fixed_lift {G : Type} [Group G] [Finite G] {q : ℕ} [Fact q.Prime]
     {D : Subgroup G} (hDq : IsPGroup q D) {f : G} (hf : f ∈ Subgroup.normalizer (D : Set G))
@@ -261,7 +201,7 @@ private theorem k89o2_fixed_lift {G : Type} [Group G] [Finite G] {q : ℕ} [Fact
   have hcard : Nat.Coprime (orderOf f) (Nat.card (⁅D, D⁆ : Subgroup G)) := by
     obtain ⟨m, hm⟩ := hDq.exists_card_eq
     have hdvd : Nat.card (⁅D, D⁆ : Subgroup G) ∣ q ^ m := by
-      rw [← hm]; exact Subgroup.card_dvd_of_le (k89o2_commutator_le_self D)
+      rw [← hm]; exact Subgroup.card_dvd_of_le (sd_commutator_self_le D)
     exact (Nat.Coprime.pow_right m hcop).coprime_dvd_right hdvd
   exact CFSG.GroupTheory.exists_fixed_mem_coset_of_coprime ⁅D, D⁆ hN hfix hcard
 
@@ -271,7 +211,7 @@ private theorem k89o2_mem_of_fixed {G : Type} [Group G] [Finite G] {q : ℕ} [Fa
     {d : G} (hd : d ∈ D) (hfix : d⁻¹ * (f * d * f⁻¹) ∈ ⁅D, D⁆) : d ∈ ⁅D, D⁆ := by
   obtain ⟨n, hn, hfn⟩ := k89o2_fixed_lift hDq hf hcop hfix
   have hdn : d * n ∈ D ⊓ Subgroup.centralizer ({f} : Set G) := by
-    refine Subgroup.mem_inf.mpr ⟨D.mul_mem hd (k89o2_commutator_le_self D hn), ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨D.mul_mem hd (sd_commutator_self_le D hn), ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro h hh
     rw [Set.mem_singleton_iff] at hh
@@ -295,7 +235,7 @@ private theorem k89o2_rank_centralizer_le {G : Type} [Group G] [Finite G] {D : D
   have hUp : IsPGroup 2 (Subgroup.zpowers x) := IsPGroup.of_card (by rw [Nat.card_zpowers, hx])
   have hloc := r889_isTwoLocal_normalizer hU hUp
   have hle : H ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) :=
-    hH.trans (k89o2_centralizer_le_normalizer_zpowers x)
+    hH.trans (ggCentralizer_le_normalizer_zpowers x)
   have h1 : CFSG.Open.pRank q H ≤ CFSG.Open.pRank q (Subgroup.normalizer
       (Subgroup.zpowers x : Set G)) := CFSG.SectionRank.pRank_mono hq.one_lt hle
   have h2 := (hrank L P hS _ hloc).2 q hq hq7
@@ -313,7 +253,7 @@ private theorem k89o2_card_image_le {G : Type} [Group G] [Finite G] (hQRank : S8
   have hHindex : (⁅H, H⁆.subgroupOf H).index ≤ q ^ 2 := hQRank G q hq hq2 H hHexp hHclass hHrank
   let HS : Subgroup ↥D := H.subgroupOf D
   let f : ↥D →* (↥D ⧸ ⁅D, D⁆.subgroupOf D) := QuotientGroup.mk' _
-  have hJ_le_H : ⁅H, H⁆ ≤ H := k89o2_commutator_le_self H
+  have hJ_le_H : ⁅H, H⁆ ≤ H := sd_commutator_self_le H
   have hJ_le_DD : ⁅H, H⁆ ≤ ⁅D, D⁆ := Subgroup.commutator_mono hHD hHD
   have hker : (f.subgroupMap HS).ker = (HS ⊓ f.ker).subgroupOf HS := by
     ext x
@@ -370,13 +310,6 @@ private theorem k89o2_isA6Z3_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X
   · rw [← hcard]
     exact (Nat.card_congr (Subgroup.centerCongr e).toEquiv).symm
 
-private theorem k89o2_perfect_map {K H : Type} [Group K] [Group H] (φ : K →* H)
-    (hφ : Function.Surjective φ) (hperf : ⁅(⊤ : Subgroup K), (⊤ : Subgroup K)⁆ = ⊤) :
-    ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ = ⊤ := by
-  have h := Subgroup.map_commutator (⊤ : Subgroup K) ⊤ φ
-  rw [hperf, Subgroup.map_top_of_surjective φ hφ] at h
-  exact h.symm
-
 private theorem k89o2_isA6Z3_quot {K : Type} [Group K] [Finite K]
     (hA6 : IsA6Z3 (K ⧸ CFSG.pCore 2 K)) (R : Subgroup K) [R.Normal]
     (hnot2 : ¬ IsPGroup 2 (K ⧸ R)) {z : K} (hz3 : orderOf z = 3)
@@ -411,7 +344,7 @@ private theorem k89o2_isA6Z3_quot {K : Type} [Group K] [Finite K]
     Subgroup.map_center_le_center hψbsurj (Subgroup.mem_map_of_mem ψb hzc)
   refine ⟨?_, hcen⟩
   have hqs : CFSG.Open.IsQuasisimple (K ⧸ CFSG.pCore 2 K) := ⟨hA6.1.1.commutator_eq_top, hA6.1.2.1⟩
-  rcases GL83.I243.normal_le_center_or_eq_top hqs ψb.ker with hle | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hqs ψb.ker with hle | htop
   · have hcard3 : Nat.card (Subgroup.center (K ⧸ CFSG.pCore 2 K)) = 3 := hA6.2.1
     have hdvd : Nat.card ψb.ker ∣ 3 := hcard3 ▸ Subgroup.card_dvd_of_le hle
     rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
@@ -428,7 +361,7 @@ private theorem k89o2_isA6Z3_quot {K : Type} [Group K] [Finite K]
       have hn' : (π z) ^ (2 ^ n) = 1 := by simpa using congrArg Subtype.val hn
       have hz3' : z ^ 3 = 1 := by rw [← hz3]; exact pow_orderOf_eq_one z
       have h3' : (π z) ^ (3 ^ 1) = 1 := by rw [pow_one, ← map_pow, hz3', map_one]
-      exact hzR (k89o2_eq_one_of_two_three hn' h3')
+      exact hzR (Quasithin.Vol2.Ch10.SecC.KRS.eq_one_of_two_three hn' h3')
   · exfalso
     apply hnot2
     intro w
@@ -480,7 +413,7 @@ private theorem k89o2_apply_hMod (hMod : S889Module) {q : ℕ} (hq : q.Prime) (h
   have heR : (QuotientGroup.mk' R e : K ⧸ R) ≠ 1 := fun h =>
     hne1 e hefix ((hR e).mp ((QuotientGroup.eq_one_iff e).mp h))
   have hperf' : ⁅(⊤ : Subgroup (K ⧸ R)), (⊤ : Subgroup (K ⧸ R))⁆ = ⊤ :=
-    k89o2_perfect_map (QuotientGroup.mk' R) (QuotientGroup.mk'_surjective R) hperf
+    perfect_map_of_surjective (QuotientGroup.mk' R) (QuotientGroup.mk'_surjective R) hperf
   have hnot2 : ¬ IsPGroup 2 (K ⧸ R) := by
     intro hp
     have : Group.IsNilpotent (K ⧸ R) := hp.isNilpotent
@@ -580,14 +513,14 @@ theorem s889_o2_of_parts {G : Type} [Group G] [Finite G] (D : Data G) (hSg : Sig
     have h1 : ⁅⁅K889 L ω, (fittingSubgroup ↥I).map I.subtype⁆, I⁆ = ⊥ := by
       rw [hcommKF]; simp
     have hFamb_le : ⁅(fittingSubgroup ↥I).map I.subtype, I⁆ ≤ (fittingSubgroup ↥I).map I.subtype :=
-      k89o2_commutator_le_left_of_le_normalizer (k89o2_le_normalizer_fitting (I := I))
+      commutator_le_left_of_le_normalizer (k89o2_le_normalizer_fitting (I := I))
     have h2 : ⁅⁅(fittingSubgroup ↥I).map I.subtype, I⁆, K889 L ω⁆ = ⊥ :=
       le_bot_iff.mp ((Subgroup.commutator_mono_left hFamb_le).trans (le_of_eq hcommFK))
     have h3 : ⁅⁅I, K889 L ω⁆, (fittingSubgroup ↥I).map I.subtype⁆ = ⊥ :=
       Subgroup.commutator_commutator_eq_bot_of_rotate
         (H₁ := I) (H₂ := K889 L ω) (H₃ := (fittingSubgroup ↥I).map I.subtype) h1 h2
     have hIcomm_le : ⁅I, K889 L ω⁆ ≤ I :=
-      k89o2_commutator_le_left_of_le_normalizer (hKleN.trans hInorm)
+      commutator_le_left_of_le_normalizer (hKleN.trans hInorm)
     have hIK_le : ⁅I, K889 L ω⁆ ≤ (fittingSubgroup ↥I).map I.subtype :=
       (le_inf hIcomm_le
         (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h3)).trans
@@ -649,7 +582,7 @@ theorem s889_o2_of_parts {G : Type} [Group G] [Finite G] (D : Data G) (hSg : Sig
   have hqK : ¬ q ∣ Nat.card (K889 L ω) := k89o2_not_dvd_card_K hFacts hω hq hq7
   have hD0norm : K889 L ω ≤ Subgroup.normalizer (pCoreOf q I : Set G) :=
     (hKleN.trans hInorm).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (pCore q ↥I))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map (pCore q ↥I))
   have hD0K_ne : ⁅pCoreOf q I, K889 L ω⁆ ≠ ⊥ := by
     intro h
     rw [Subgroup.commutator_comm] at h
@@ -664,7 +597,7 @@ theorem s889_o2_of_parts {G : Type} [Group G] [Finite G] (D : Data G) (hSg : Sig
   obtain ⟨z, hz3, hZz, hzc⟩ := k89o2_exists_z hFacts' hω.sylow3.isPGroup
   obtain ⟨e, he5⟩ := k89o2_exists_e hFacts hω
   have hCzM : Subgroup.centralizer ({(z : G)} : Set G) ≤ M := by
-    refine (k89o2_centralizer_le_normalizer_zpowers (z : G)).trans ?_
+    refine (ggCentralizer_le_normalizer_zpowers (z : G)).trans ?_
     rw [← hZz]
     exact h887 L P hS
   have hCeM : Subgroup.centralizer ({(e : G)} : Set G) ≤ M :=
@@ -878,7 +811,7 @@ theorem s889_o2_of_parts {G : Type} [Group G] [Finite G] (D : Data G) (hSg : Sig
     rw [heq]
     exact (⁅D, D⁆).inv_mem hmem'
   have hK_norm_inf : K889 L ω ≤ Subgroup.normalizer ((D ⊓ M : Subgroup G) : Set G) := fun k hk =>
-    r889_mem_normalizer_inf (hKDnorm hk) (Subgroup.le_normalizer (H := M) (hKleM hk))
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKDnorm hk) (Subgroup.le_normalizer (H := M) (hKleM hk))
   have hHrank : CFSG.Open.pRank q (D ⊓ M) ≤ 2 := by
     have h1 : CFSG.Open.pRank q (D ⊓ M) ≤ CFSG.Open.pRank q M :=
       CFSG.SectionRank.pRank_mono (by omega) inf_le_right
@@ -983,7 +916,7 @@ theorem s889_o2_of_parts {G : Type} [Group G] [Finite G] (D : Data G) (hSg : Sig
         rw [hx]
         exact Nat.Coprime.pow_left a ((Nat.coprime_primes Nat.prime_two hq).mpr (Ne.symm hq2))
       obtain ⟨n, hn, hkn⟩ := k89o2_fixed_lift hDq (hKDnorm k.2) hcop (hfixed k d hv')
-      have hdn : (d : G) * n ∈ D := D.mul_mem d.2 (k89o2_commutator_le_self D hn)
+      have hdn : (d : G) * n ∈ D := D.mul_mem d.2 (sd_commutator_self_le D hn)
       have hdnC : (d : G) * n ∈ Subgroup.centralizer ({(k : G)} : Set G) := by
         rw [Subgroup.mem_centralizer_iff]
         intro h hh

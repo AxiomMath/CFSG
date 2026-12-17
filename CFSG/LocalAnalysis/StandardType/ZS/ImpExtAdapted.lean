@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.StandardType.ZS.ImpExtDeg
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialBasic
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialDMax
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialStab
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -42,10 +45,6 @@ variable [Module.Finite (ZMod p) U] {G H : Subgroup (U ≃ₗ[ZMod p] U)} {d : �
     (HardMathSupport.Kantor79.commutatorSpace H)}
   {j₀ j₁ : Fin (Module.finrank (ZMod p) U - 1)} {ζ : (ZMod p)ˣ}
 
-private lemma zsna_exists_perm_fin3 :
-    ∀ a b : Fin 3, a ≠ b → ∃ π : Equiv.Perm (Fin 3), π 0 = a ∧ π 1 = b := by
-  decide +kernel
-
 private lemma zsna_conj_swap_eq_01 {L : ℕ} (σ : Fin 3 ≃ Fin L) {a b : Fin L}
     (h0 : σ 0 = a) (h1 : σ 1 = b) (_hab : a ≠ b) :
     (σ.trans (Equiv.swap a b)).trans σ.symm = Equiv.swap (0 : Fin 3) 1 := by
@@ -71,26 +70,6 @@ private lemma zsna_conj_swap_eq_12 {L : ℕ} (σ : Fin 3 ≃ Fin L) {a b : Fin L
 private lemma zsna_castSucc_two : ((2 : Fin 3).castSucc : Fin 4) = 2 := by decide +kernel
 
 private lemma zsna_three_eq_last : (3 : Fin 4) = Fin.last 3 := by decide +kernel
-
-private lemma zsna_three_ne_zero : (3 : Fin 4) ≠ 0 := by decide +kernel
-
-private lemma zsna_three_ne_one : (3 : Fin 4) ≠ 1 := by decide +kernel
-
-private lemma zsna_three_ne_two : (3 : Fin 4) ≠ 2 := by decide +kernel
-
-private lemma zsna_zero_ne_two : (0 : Fin 4) ≠ 2 := by decide +kernel
-
-private lemma zsna_zero_ne_three : (0 : Fin 4) ≠ 3 := by decide +kernel
-
-private lemma zsna_one_ne_two : (1 : Fin 4) ≠ 2 := by decide +kernel
-
-private lemma zsna_one_ne_three : (1 : Fin 4) ≠ 3 := by decide +kernel
-
-private lemma zsna_two_ne_three : (2 : Fin 4) ≠ 3 := by decide +kernel
-
-private lemma zsna_two_ne_zero : (2 : Fin 4) ≠ 0 := by decide +kernel
-
-private lemma zsna_two_ne_one : (2 : Fin 4) ≠ 1 := by decide +kernel
 
 omit [Module.Finite (ZMod p) U] in
 private lemma zsna_exists_lift_action (_S : ImpExtStd G H d e j₀ j₁ ζ)
@@ -130,51 +109,10 @@ private lemma zsna_exists_sigma_castSucc (hne : j₀ ≠ j₁)
   have hab : a ≠ b := by
     intro h
     exact hne (φ.injective (by simpa [a, b] using h))
-  obtain ⟨π, hπ0, hπ1⟩ := zsna_exists_perm_fin3 a b hab
+  obtain ⟨π, hπ0, hπ1⟩ := exists_perm_of_ne a b hab
   refine ⟨π.trans φ.symm, ?_, ?_⟩
   · simp [a, hπ0]
   · simp [b, hπ1]
-
-private lemma zsna_exists_basis_of_sigma (S : ImpExtStd G H d e j₀ j₁ ζ)
-    (hn : Module.finrank (ZMod p) U = 4)
-    (σ : Fin 3 ≃ Fin (Module.finrank (ZMod p) U - 1)) :
-    ∃ f : Module.Basis (Fin 4) (ZMod p) U,
-      (∀ i : Fin 3, f i.castSucc = e (σ i)) ∧ f 3 ∈ centralizerSpace H := by
-  have hfin : Module.finrank (ZMod p) (centralizerSpace H) = 1 :=
-    ImpExtSetting.finrank_centralizerSpace S.toImpExtSetting
-  have hbot : centralizerSpace H ≠ ⊥ := by
-    intro h
-    rw [h, finrank_bot] at hfin
-    exact zero_ne_one hfin
-  obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hbot
-  let V := HardMathSupport.Kantor79.commutatorSpace H
-  have hvnot : v ∉ V := by
-    intro hvV
-    have hmem : v ∈ V ⊓ centralizerSpace H := ⟨hvV, hv⟩
-    rw [S.splitSupport.1.inf_eq_bot] at hmem
-    exact hv0 (by simpa using hmem)
-  have h1 : LinearIndependent (ZMod p) (fun i : Fin 3 => e (σ i)) :=
-    e.linearIndependent.comp σ σ.injective
-  have h2 : LinearIndependent (ZMod p) (fun i : Fin 3 => (e (σ i) : U)) := by
-    have hmap := h1.map' (Submodule.subtype V) (Submodule.ker_subtype V)
-    simpa [Function.comp_def] using hmap
-  have hspan : Submodule.span (ZMod p) (Set.range fun i : Fin 3 => (e (σ i) : U)) ≤ V := by
-    rw [Submodule.span_le]
-    rintro _ ⟨i, rfl⟩
-    exact (e (σ i)).2
-  have hvnotspan : v ∉ Submodule.span (ZMod p) (Set.range fun i : Fin 3 => (e (σ i) : U)) :=
-    fun hvs => hvnot (hspan hvs)
-  have hlin : LinearIndependent (ZMod p)
-      (Fin.snoc (fun i : Fin 3 => (e (σ i) : U)) v) :=
-    LinearIndependent.finSnoc h2 hvnotspan
-  let f : Module.Basis (Fin 4) (ZMod p) U :=
-    basisOfLinearIndependentOfCardEqFinrank hlin (by rw [Fintype.card_fin, hn])
-  have hfval : ⇑f = Fin.snoc (fun i : Fin 3 => (e (σ i) : U)) v :=
-    coe_basisOfLinearIndependentOfCardEqFinrank hlin _
-  refine ⟨f, fun i => ?_, ?_⟩
-  · rw [hfval, Fin.snoc_castSucc]
-  · rw [hfval, show (3 : Fin 4) = Fin.last 3 from zsna_three_eq_last, Fin.snoc_last]
-    exact hv
 
 theorem exists_basis_castSucc (S : ImpExtStd G H d e j₀ j₁ ζ)
     (hn : Module.finrank (ZMod p) U = 4) :
@@ -183,7 +121,7 @@ theorem exists_basis_castSucc (S : ImpExtStd G H d e j₀ j₁ ζ)
         f 3 ∈ centralizerSpace H := by
   have hL : Module.finrank (ZMod p) U - 1 = 3 := by omega
   obtain ⟨σ, hσ0, hσ1⟩ := zsna_exists_sigma_castSucc S.ne hL
-  obtain ⟨f, hf, hf3⟩ := zsna_exists_basis_of_sigma S hn σ
+  obtain ⟨f, hf, hf3⟩ := zs4d_exists_basis4 S hn σ
   exact ⟨f, σ, hσ0, hσ1, hf, hf3⟩
 
 omit [Module.Finite (ZMod p) U] in
@@ -210,8 +148,8 @@ theorem isMonomialIn_of_mem (S : ImpExtStd G H d e j₀ j₁ ζ) {f : Module.Bas
     have h1 : φ ⟨h, hh⟩ (e k) = (diagMap p e d * permMap p e τ) (e k) := by rw [hdτ]
     have h2 := congrArg (fun w : V => (w : U)) h1
     simpa [φ, restrictHom_apply, mul_apply_eq_comp,
-      diagMap_apply_basis,
-      permMap_apply_basis] using h2
+      wMon_diagMap_apply,
+      HdRo7C.hdRo7CGenAux_permMap_apply] using h2
   intro i
   induction i using Fin.lastCases with
   | last =>
@@ -301,7 +239,7 @@ private lemma zsna_exists_pij_a (S : ImpExtStd G H d e j₀ j₁ ζ)
   have hs1 : σ.symm j₁ = 1 := by rw [Equiv.symm_apply_eq, hσ₁]
   have hacta : ∀ i : Fin 3, permMap p e τa (e (σ i)) = (1 : ZMod p) • (e (σ (πa i)) : _) := by
     intro i
-    rw [permMap_apply_basis, one_smul]
+    rw [HdRo7C.hdRo7CGenAux_permMap_apply, one_smul]
     congr 1
     fin_cases i <;>
       simp [πa, τa, hs0, hs1, hσ₀, hσ₁, hσ2ne0, hσ2ne1,
@@ -342,7 +280,7 @@ private lemma zsna_exists_pij_b (S : ImpExtStd G H d e j₀ j₁ ζ)
   have hπb2 : πb 2 = 1 := by rw [hπb]; decide +kernel
   have hactb : ∀ i : Fin 3, permMap p e τb (e (σ i)) = (1 : ZMod p) • (e (σ (πb i)) : _) := by
     intro i
-    rw [permMap_apply_basis, one_smul]
+    rw [HdRo7C.hdRo7CGenAux_permMap_apply, one_smul]
     congr 1
     fin_cases i <;>
       simp [πb, τb, hs1, hσ₀, hσ₁, Ne.symm hσ2ne0, S.ne,
@@ -393,7 +331,7 @@ private lemma zsna_c_hact (S : ImpExtStd G H d e j₀ j₁ ζ)
   fin_cases i <;>
     simp only [πc, τc, uc, t, pairUnit, hσ₀, hσ₁, hσ2ne0, hσ2ne1,
       hπc0, hπc1, hπc2, huc0, huc1, huc2,
-      mul_apply_eq_comp, diagMap_apply_basis, permMap_apply_basis,
+      mul_apply_eq_comp, wMon_diagMap_apply, HdRo7C.hdRo7CGenAux_permMap_apply,
       Equiv.swap_apply_left, Equiv.swap_apply_right,
       Equiv.swap_apply_of_ne_of_ne hσ2ne0 hσ2ne1, Fin.reduceFinMk, Fin.zero_eta,
       Fin.mk_one, ↓reduceIte, Ne.symm S.ne, Units.val_one, one_smul]
@@ -406,13 +344,13 @@ private lemma zsna_c_matrix {f : Module.Basis (Fin 4) (ZMod p) U} {c : U ≃ₗ[
     LinearMap.toMatrix f f c.toLinearMap = pijMat 0 1 ((ζ : ZMod p)) := by
   ext r c'
   fin_cases r <;> fin_cases c' <;>
-    simp only [LinearMap.toMatrix_apply, LinearEquiv.coe_coe, hc0, hc1, hc2, hfixc,
-      pijMat, Module.Basis.repr_self, map_smul, Finsupp.smul_apply, Finsupp.single_apply,
+    simp only [LinearMap.toMatrix_apply, LinearEquiv.coe_toLinearMap, hc0, hc1, hc2, hfixc,
+      pijMat, Module.Basis.repr_self, map_smul, smul_apply, Finsupp.single_apply,
       smul_eq_mul, Units.val_inv_eq_inv_val, mul_one, Fin.reduceFinMk, Fin.zero_eta,
       Fin.mk_one, ↓reduceIte, zero_ne_one, one_ne_zero, and_true, and_false, ne_eq,
       not_false_eq_true, not_true_eq_false, mul_zero, zsna_two_ne_zero, zsna_two_ne_one,
       zsna_three_ne_zero, zsna_three_ne_one, zsna_zero_ne_two, zsna_zero_ne_three,
-      zsna_one_ne_two, zsna_one_ne_three, zsna_two_ne_three, zsna_three_ne_two]
+      zsna_one_ne_two, zsna_one_ne_three, fin4_two_ne_three, fin4_three_ne_two]
 
 omit [Module.Finite (ZMod p) U] in
 private lemma zsna_exists_pij_c (S : ImpExtStd G H d e j₀ j₁ ζ)
@@ -496,7 +434,7 @@ private lemma zsna_exists_diagSign (S : ImpExtStd G H d e j₀ j₁ ζ)
     rw [permMap_mul_diagMap_mul_inv]
   have hacts : ∀ i : Fin 3, xr (e (σ i)) = us i • (e (σ i) : V) := by
     intro i
-    rw [hxr_eq, diagMap_apply_basis]
+    rw [hxr_eq, wMon_diagMap_apply]
     fin_cases i <;>
       simp [us, τs, dsign, Function.comp_apply, hσ₀, hσ₁, hσ2ne0,
         Ne.symm S.ne, Ne.symm hσ2ne1, Equiv.swap_apply_left, Equiv.swap_apply_right,

@@ -6,6 +6,8 @@ import CFSG.Certificates.Kernel.Spor.PEnumSound
 import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.BfsPinSetSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -34,56 +36,56 @@ structure DerF (n w m : Nat) (T TI : Nat → Nat) (m' : Nat) (D : Nat → Nat) :
 theorem derF_of_derK {m m' IW W : Nat} {T TI D PW CW : Nat → Nat}
     (h : derK n w m T TI m' D PW CW IW W = true) : DerF n w m T TI m' D := by
   unfold derK at h
-  rw [CFSG.KC.BfsPin.strictB_app] at h
-  obtain ⟨hT, h⟩ := andB_iff.1 h
-  obtain ⟨h0, h⟩ := andB_iff.1 h
-  obtain ⟨hD, h⟩ := andB_iff.1 h
-  obtain ⟨hC, hW⟩ := andB_iff.1 h
-  obtain ⟨hpos, hone⟩ := andB_iff.1 h0
+  rw [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨hT, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨h0, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨hD, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨hC, hW⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨hpos, hone⟩ := SortTree.andB_true_iff.1 h0
   have hDb : ∀ a < m', ∀ b < m',
       (Nat.beq a b = true ∨ CFSG.KLie.CT.notB (Nat.beq (D a) (D b)) = true) ∧
         ∃ q < m', D q = pcomp n w (mask w) (D a) (D b) := by
     intro a ha b hb
-    have h3 := (andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hD a ha)).2
-    rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at h3
-    have h8 := CFSG.KS.Raw.Orb.allN_iff.1 (andB_iff.1 h3).2 b hb
-    rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at h8
-    obtain ⟨h9, h10⟩ := andB_iff.1 h8
-    obtain ⟨h11, h12⟩ := andB_iff.1 h10
-    exact ⟨orB_iff.1 h9, _, Nat.blt_eq.mp h11, Nat.eq_of_beq_eq_true h12⟩
-  refine ⟨fun a ha => (andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hT a ha)).1,
-    fun a ha => (andB_iff.1 (andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hT a ha)).2).1,
+    have h3 := (SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hD a ha)).2
+    rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h3
+    have h8 := CFSG.KS.Raw.Orb.allN_iff.1 (SortTree.andB_true_iff.1 h3).2 b hb
+    rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h8
+    obtain ⟨h9, h10⟩ := SortTree.andB_true_iff.1 h8
+    obtain ⟨h11, h12⟩ := SortTree.andB_true_iff.1 h10
+    exact ⟨Sporadic.Co1.Module.Odd.orB73.1 h9, _, Nat.blt_eq.mp h11, Nat.eq_of_beq_eq_true h12⟩
+  refine ⟨fun a ha => (SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hT a ha)).1,
+    fun a ha => (SortTree.andB_true_iff.1 (SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hT a ha)).2).1,
     fun a ha => Nat.eq_of_beq_eq_true
-      (andB_iff.1 (andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hT a ha)).2).2,
+      (SortTree.andB_true_iff.1 (SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hT a ha)).2).2,
     Nat.blt_eq.mp hpos, Nat.eq_of_beq_eq_true hone,
-    fun a ha => (andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hD a ha)).1, ?_, ?_,
+    fun a ha => (SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hD a ha)).1, ?_, ?_,
     fun a ha b hb => (hDb a ha b hb).2, ?_, ?_⟩
   · intro a ha
-    have h3 := (andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hD a ha)).2
-    rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at h3
-    have h4 := (andB_iff.1 h3).1
-    rw [CFSG.KC.BfsPin.strictB_app] at h4
-    obtain ⟨h6, h7⟩ := andB_iff.1 h4
+    have h3 := (SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hD a ha)).2
+    rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h3
+    have h4 := (SortTree.andB_true_iff.1 h3).1
+    rw [CFSG.KS.Raw.strictB_eq] at h4
+    obtain ⟨h6, h7⟩ := SortTree.andB_true_iff.1 h4
     exact ⟨_, Nat.blt_eq.mp h6, Nat.eq_of_beq_eq_true h7⟩
   · intro a ha b hb e
     rcases (hDb a ha b hb).1 with h1 | h1
     · exact Nat.eq_of_beq_eq_true h1
-    · exact absurd e (Nat.ne_of_beq_eq_false (notB_iff.1 h1))
+    · exact absurd e (Nat.ne_of_beq_eq_false (U45.notB45.1 h1))
   · intro a ha b hb
     have h1 := CFSG.KS.Raw.Orb.allN_iff.1 hC a ha
-    rw [CFSG.KC.BfsPin.strictB_app] at h1
+    rw [CFSG.KS.Raw.strictB_eq] at h1
     have h2 := CFSG.KS.Raw.Orb.allN_iff.1 h1 b hb
-    rw [CFSG.KC.BfsPin.strictB_app] at h2
-    obtain ⟨h3, h4⟩ := andB_iff.1 h2
+    rw [CFSG.KS.Raw.strictB_eq] at h2
+    obtain ⟨h3, h4⟩ := SortTree.andB_true_iff.1 h2
     exact ⟨_, Nat.blt_eq.mp h3, Nat.eq_of_beq_eq_true h4⟩
   · intro a ha
     have h1 := CFSG.KS.Raw.Orb.allN_iff.1 hW a ha
-    rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app,
-      CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at h1
-    obtain ⟨h2, h3⟩ := andB_iff.1 h1
-    obtain ⟨h4, h5⟩ := andB_iff.1 h2
-    obtain ⟨h6, h7⟩ := andB_iff.1 h5
-    obtain ⟨h8, h9⟩ := andB_iff.1 h7
+    rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq,
+      CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h1
+    obtain ⟨h2, h3⟩ := SortTree.andB_true_iff.1 h1
+    obtain ⟨h4, h5⟩ := SortTree.andB_true_iff.1 h2
+    obtain ⟨h6, h7⟩ := SortTree.andB_true_iff.1 h5
+    obtain ⟨h8, h9⟩ := SortTree.andB_true_iff.1 h7
     exact ⟨_, Nat.blt_eq.mp h4, _, Nat.blt_eq.mp h6, _, Nat.blt_eq.mp h8, _, Nat.blt_eq.mp h9,
       Nat.eq_of_beq_eq_true h3⟩
 
@@ -94,48 +96,48 @@ theorem derF_of_derQK {m m' iv IW W : Nat} {T TI Q D PW CW : Nat → Nat}
       T (fget (Q a) b 8) = pcomp n w (mask w) (T a) (T b))
     (h : derQK n w m T TI Q iv m' D PW CW IW W = true) : DerF n w m T TI m' D := by
   unfold derQK at h
-  rw [CFSG.KC.BfsPin.strictB_app] at h
-  obtain ⟨h0, h⟩ := andB_iff.1 h
-  obtain ⟨hD, h⟩ := andB_iff.1 h
-  obtain ⟨hC, hW⟩ := andB_iff.1 h
-  obtain ⟨hpos, hone⟩ := andB_iff.1 h0
+  rw [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨h0, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨hD, h⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨hC, hW⟩ := SortTree.andB_true_iff.1 h
+  obtain ⟨hpos, hone⟩ := SortTree.andB_true_iff.1 h0
   have hDb : ∀ a < m', ∀ b < m',
       (Nat.beq a b = true ∨ CFSG.KLie.CT.notB (Nat.beq (D a) (D b)) = true) ∧
         ∃ q < m', D q = pcomp n w (mask w) (D a) (D b) := by
     intro a ha b hb
-    have h3 := (andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hD a ha)).2
-    rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at h3
-    have h8 := CFSG.KS.Raw.Orb.allN_iff.1 (andB_iff.1 h3).2 b hb
-    rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at h8
-    obtain ⟨h9, h10⟩ := andB_iff.1 h8
-    obtain ⟨h11, h12⟩ := andB_iff.1 h10
-    exact ⟨orB_iff.1 h9, _, Nat.blt_eq.mp h11, Nat.eq_of_beq_eq_true h12⟩
+    have h3 := (SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hD a ha)).2
+    rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h3
+    have h8 := CFSG.KS.Raw.Orb.allN_iff.1 (SortTree.andB_true_iff.1 h3).2 b hb
+    rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h8
+    obtain ⟨h9, h10⟩ := SortTree.andB_true_iff.1 h8
+    obtain ⟨h11, h12⟩ := SortTree.andB_true_iff.1 h10
+    exact ⟨Sporadic.Co1.Module.Odd.orB73.1 h9, _, Nat.blt_eq.mp h11, Nat.eq_of_beq_eq_true h12⟩
   refine ⟨fun a ha => (hT a ha).1, fun a ha => (hT a ha).2.1, fun a ha => (hT a ha).2.2,
     Nat.blt_eq.mp hpos, Nat.eq_of_beq_eq_true hone,
-    fun a ha => (andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hD a ha)).1, ?_, ?_,
+    fun a ha => (SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hD a ha)).1, ?_, ?_,
     fun a ha b hb => (hDb a ha b hb).2, ?_, ?_⟩
   · intro a ha
-    have h3 := (andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hD a ha)).2
-    rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at h3
-    have h4 := (andB_iff.1 h3).1
-    rw [CFSG.KC.BfsPin.strictB_app] at h4
-    obtain ⟨h6, h7⟩ := andB_iff.1 h4
+    have h3 := (SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hD a ha)).2
+    rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h3
+    have h4 := (SortTree.andB_true_iff.1 h3).1
+    rw [CFSG.KS.Raw.strictB_eq] at h4
+    obtain ⟨h6, h7⟩ := SortTree.andB_true_iff.1 h4
     exact ⟨_, Nat.blt_eq.mp h6, Nat.eq_of_beq_eq_true h7⟩
   · intro a ha b hb e
     rcases (hDb a ha b hb).1 with h1 | h1
     · exact Nat.eq_of_beq_eq_true h1
-    · exact absurd e (Nat.ne_of_beq_eq_false (notB_iff.1 h1))
+    · exact absurd e (Nat.ne_of_beq_eq_false (U45.notB45.1 h1))
   · intro a ha b hb
     have h1 := CFSG.KS.Raw.Orb.allN_iff.1 hC a ha
-    rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at h1
-    obtain ⟨h2, h3⟩ := andB_iff.1 h1
-    obtain ⟨h4, h5⟩ := andB_iff.1 h2
+    rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h1
+    obtain ⟨h2, h3⟩ := SortTree.andB_true_iff.1 h1
+    obtain ⟨h4, h5⟩ := SortTree.andB_true_iff.1 h2
     have hia := Nat.blt_eq.mp h4
     have h6 := CFSG.KS.Raw.Orb.allN_iff.1 h3 b hb
-    rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at h6
-    obtain ⟨h7, h8⟩ := andB_iff.1 h6
-    obtain ⟨h9, h10⟩ := andB_iff.1 h7
-    obtain ⟨h11, h12⟩ := andB_iff.1 h8
+    rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h6
+    obtain ⟨h7, h8⟩ := SortTree.andB_true_iff.1 h6
+    obtain ⟨h9, h10⟩ := SortTree.andB_true_iff.1 h7
+    obtain ⟨h11, h12⟩ := SortTree.andB_true_iff.1 h8
     have hib := Nat.blt_eq.mp h10
     refine ⟨_, Nat.blt_eq.mp h9, ?_⟩
     have q1 := hQ a ha b hb
@@ -146,12 +148,12 @@ theorem derF_of_derQK {m m' iv IW W : Nat} {T TI Q D PW CW : Nat → Nat}
     rfl
   · intro a ha
     have h1 := CFSG.KS.Raw.Orb.allN_iff.1 hW a ha
-    rw [CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app,
-      CFSG.KC.BfsPin.strictB_app, CFSG.KC.BfsPin.strictB_app] at h1
-    obtain ⟨h2, h3⟩ := andB_iff.1 h1
-    obtain ⟨h4, h5⟩ := andB_iff.1 h2
-    obtain ⟨h6, h7⟩ := andB_iff.1 h5
-    obtain ⟨h8, h9⟩ := andB_iff.1 h7
+    rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq,
+      CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h1
+    obtain ⟨h2, h3⟩ := SortTree.andB_true_iff.1 h1
+    obtain ⟨h4, h5⟩ := SortTree.andB_true_iff.1 h2
+    obtain ⟨h6, h7⟩ := SortTree.andB_true_iff.1 h5
+    obtain ⟨h8, h9⟩ := SortTree.andB_true_iff.1 h7
     exact ⟨_, Nat.blt_eq.mp h4, _, Nat.blt_eq.mp h6, _, Nat.blt_eq.mp h8, _, Nat.blt_eq.mp h9,
       Nat.eq_of_beq_eq_true h3⟩
 
@@ -208,22 +210,22 @@ theorem derivedOK_of_derF {m m' : Nat} {TT TI D : Nat → Nat} {A DD : Array Tab
       (unpack n w (TI a)) (unpack n w (TI b)) = unpack n w (commK n w TT TI a b) := by
     intro a ha b hb
     unfold commTab CFSG.KC.L34K.commK
-    rw [comp_unpack' (F.canT a ha) (F.canT b hb),
-      comp_unpack' (CFSG.KC.BfsPin.canonK_pcomp (F.canT a ha) (F.canT b hb)) (F.canTI a ha),
-      comp_unpack' (CFSG.KC.BfsPin.canonK_pcomp (CFSG.KC.BfsPin.canonK_pcomp (F.canT a ha)
+    rw [KD.LQT.HO.comp_unp (F.canT a ha) (F.canT b hb),
+      KD.LQT.HO.comp_unp (CFSG.KC.BfsPin.canonK_pcomp (F.canT a ha) (F.canT b hb)) (F.canTI a ha),
+      KD.LQT.HO.comp_unp (CFSG.KC.BfsPin.canonK_pcomp (CFSG.KC.BfsPin.canonK_pcomp (F.canT a ha)
         (F.canT b hb)) (F.canTI a ha)) (F.canTI b hb)]
   have hAel : ∀ k < A.size, ∃ a < m, A[k]! = unpack n w (TT a) ∧
       (A.map (invTab n))[k]! = unpack n w (TI a) := by
     intro k hk
     obtain ⟨a, ha, e⟩ := mem_pts.1 ((hA _).1 (mem_iff_get.2 ⟨k, hk, rfl⟩))
     refine ⟨a, ha, e.symm, ?_⟩
-    rw [map_get _ hk, ← e, hTI a ha]
+    rw [map_get! _ hk, ← e, hTI a ha]
   have hAmem : ∀ a < m, ∃ k < A.size, A[k]! = unpack n w (TT a) ∧
       (A.map (invTab n))[k]! = unpack n w (TI a) := by
     intro a ha
     obtain ⟨k, hk, e⟩ := mem_iff_get.1 ((hA _).2 (mem_pts.2 ⟨a, ha, rfl⟩))
     refine ⟨k, hk, e, ?_⟩
-    rw [map_get _ hk, e, hTI a ha]
+    rw [map_get! _ hk, e, hTI a ha]
   have hcA : ∀ k < A.size, ∀ l < A.size, ∃ c < m',
       commTab n A[k]! A[l]! (A.map (invTab n))[k]! (A.map (invTab n))[l]! = unpack n w (D c) := by
     intro k hk l hl
@@ -235,7 +237,7 @@ theorem derivedOK_of_derF {m m' : Nat} {TT TI D : Nat → Nat} {A DD : Array Tab
       comp n (unpack n w (D p)) (unpack n w (D q)) = unpack n w (D r) := by
     intro p hp q hq
     obtain ⟨r, hr, e⟩ := F.mul p hp q hq
-    exact ⟨r, hr, by rw [comp_unpack' (F.canD p hp) (F.canD q hq), e]⟩
+    exact ⟨r, hr, by rw [KD.LQT.HO.comp_unp (F.canD p hp) (F.canD q hq), e]⟩
   have hset : ∀ x, x ∈ DD.toList ↔
       x ∈ (Array.ofFn (n := m') fun i => unpack n w (D i.val)).toList := by
     intro x
@@ -256,7 +258,7 @@ theorem derivedOK_of_derF {m m' : Nat} {TT TI D : Nat → Nat} {A DD : Array Tab
       obtain ⟨k₄, hk₄, e₄, f₄⟩ := hAmem a₄ h4
       have hc := hcomp k₁ hk₁ k₂ hk₂ k₃ hk₃ k₄ hk₄
       rw [e₁, f₁, e₂, f₂, e₃, f₃, e₄, f₄, hcT a₁ h1 a₂ h2, hcT a₃ h3 a₄ h4,
-        comp_unpack' (hcK a₁ h1 a₂ h2) (hcK a₃ h3 a₄ h4), ← e] at hc
+        KD.LQT.HO.comp_unp (hcK a₁ h1 a₂ h2) (hcK a₃ h3 a₄ h4), ← e] at hc
       exact hc
   have hndP : (Array.ofFn (n := m') fun i => unpack n w (D i.val)).toList.Nodup := by
     rw [Array.toList_ofFn]
@@ -290,7 +292,7 @@ theorem derivedOK_of_derF {m m' : Nat} {TT TI D : Nat → Nat} {A DD : Array Tab
     rw [(CFSG.KS.BfsReplay.indexOf_spec (inj_of_nodup hnd)).1 i hi]
     exact beq_self_eq_true _
   · apply hfound
-    rw [idTab_unpack' (canon_sz (F.canD 0 F.pos)), ← F.one]
+    rw [PEnum.idTab_unpack (canon_sz (F.canD 0 F.pos)), ← F.one]
     exact Dmem 0 F.pos
   · refine CFSG.KS.BfsReplay.allBelow_iff.2 fun i hi =>
       CFSG.KS.BfsReplay.allBelow_iff.2 fun j hj => ?_

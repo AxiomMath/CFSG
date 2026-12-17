@@ -4,6 +4,7 @@ module
 public import CFSG.Sporadic.Co1.Module.TwoBFrame
 public import CFSG.Certificates.Kernel.Co1M.TwoBKSound
 public import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
 
 public section
 
@@ -13,65 +14,45 @@ open Equiv CFSG.Blueprint CFSG.KC.Co1M CFSG.KC.Co1F2 CFSG.KC.M1F2 CFSG.KC.TreeK
   CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1.Module
   CFSG.Sporadic.Co1.Module.TwoBFrame
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem orN_congr {f g : Nat → Nat} : ∀ n, (∀ i < n, f i = g i) →
-    CFSG.KLie.CT.orN n f = CFSG.KLie.CT.orN n g
-  | 0, _ => rfl
-  | n + 1, h => by
-    change Nat.lor (f n) (CFSG.KLie.CT.orN n f) = Nat.lor (g n) (CFSG.KLie.CT.orN n g)
-    rw [h n (by omega), orN_congr n (fun i hi => h i (by omega))]
-
 @[expose] def Canon (M : Nat) : Prop := M = CFSG.KLie.CT.orN 24 fun i => rowF 24 M i <<< (24 * i)
 
 theorem canon_mulF (A B : Nat) : Canon (mulF 24 A B) := by
   unfold Canon
   rw [CFSG.KC.F2W.mulF_eq_orN]
-  exact orN_congr 24 fun i hi => by
+  exact KC.Co1F2.orN_congr 24 fun i hi => by
     rw [CFSG.KC.F2W.rowF_orN 24 (fun j _ => CFSG.KC.F2W.vmF_lt 24 B (rowF 24 A j)) hi]
-
-theorem pw2_eq (i : Nat) : CFSG.KLie.CT.pw2 i = 2 ^ i := Nat.one_shiftLeft i
 
 theorem rowF_idF {i : Nat} (hi : i < 24) : rowF 24 (idF 24) i = CFSG.KLie.CT.pw2 i :=
   CFSG.KC.F2W.rowF_orN 24 (f := CFSG.KLie.CT.pw2)
-    (fun j hj => by rw [pw2_eq]; exact Nat.pow_lt_pow_right (by norm_num) hj) hi
+    (fun j hj => by rw [KS.SporSch.PF2.pw2_eq]; exact Nat.pow_lt_pow_right (by norm_num) hj) hi
 
 theorem canon_idF : Canon (idF 24) := by
   unfold Canon
   change CFSG.KLie.CT.orN 24 (fun i => CFSG.KLie.CT.pw2 i <<< (24 * i)) =
     CFSG.KLie.CT.orN 24 (fun i => rowF 24 (idF 24) i <<< (24 * i))
-  exact orN_congr 24 fun i hi => by rw [rowF_idF hi]
-
-theorem unpackR_get (M : Nat) {i : Nat} (hi : i < 24) : (unpackR 24 M)[i]?.getD 0 = rowF 24 M i := by
-  rw [CFSG.KC.F2W.rowF_eq]
-  simp [unpackR, hi]
+  exact KC.Co1F2.orN_congr 24 fun i hi => by rw [rowF_idF hi]
 
 theorem eq_of_unpackR {A B : Nat} (hA : Canon A) (hB : Canon B) (h : unpackR 24 A = unpackR 24 B) :
     A = B := by
   rw [hA, hB]
-  exact orN_congr 24 fun i hi => by rw [← unpackR_get A hi, ← unpackR_get B hi, h]
+  exact KC.Co1F2.orN_congr 24 fun i hi => by rw [← CFSG.Sporadic.Co1.Module.Odd.unpackR_get73 A hi, ← CFSG.Sporadic.Co1.Module.Odd.unpackR_get73 B hi, h]
 
 theorem unpackR_idF : unpackR 24 (idF 24) = idRows 24 := by
   apply Array.ext (by simp [unpackR, idRows])
   intro i h1 h2
   have hi : i < 24 := by simpa [unpackR] using h1
-  have e := unpackR_get (idF 24) hi
+  have e := CFSG.Sporadic.Co1.Module.Odd.unpackR_get73 (idF 24) hi
   rw [rowF_idF hi] at e
   rw [Array.getElem?_eq_getElem h1, Option.getD_some] at e
   rw [e]
-  simp [idRows, pw2_eq, Nat.one_shiftLeft]
+  simp [idRows, KS.SporSch.PF2.pw2_eq, Nat.one_shiftLeft]
 
 @[expose] def PM (x : NativeSporadic.Co1) (M : Nat) : Prop := matHom x = rowsMatrix 24 (unpackR 24 M)
-
-theorem rM_mul (A B : Nat) : rowsMatrix 24 (unpackR 24 A) * rowsMatrix 24 (unpackR 24 B) =
-    rowsMatrix 24 (unpackR 24 (mulF 24 A B)) := by
-  rw [← rowsMatrix_mulRows, CFSG.KC.F2W.mulRows_unpackR]
 
 theorem pm_mul {x y : NativeSporadic.Co1} {A B : Nat} (hx : PM x A) (hy : PM y B) :
     PM (x * y) (mulF 24 A B) := by
   unfold PM at *
-  rw [map_mul, hx, hy, rM_mul]
+  rw [map_mul, hx, hy, CFSG.Sporadic.Co1.Module.Odd.rM73_mul]
 
 theorem pm_one : PM 1 (idF 24) := by
   unfold PM
@@ -79,7 +60,7 @@ theorem pm_one : PM 1 (idF 24) := by
 
 theorem powK_succ (M e : Nat) : powK 24 M (e + 1) = mulF 24 (powK 24 M e) M := by
   change CFSG.KC.Loop.strictN (powK 24 M e) (fun a => mulF 24 a M) = _
-  exact strictN_eq _ _
+  exact CFSG.KC.F2W.strictN_eq _ _
 
 theorem pm_pow {x : NativeSporadic.Co1} {M : Nat} (hx : PM x M) : ∀ e, PM (x ^ e) (powK 24 M e)
   | 0 => by
@@ -103,7 +84,7 @@ theorem pm_wGo (Ms : List Nat) (gens : ℕ → NativeSporadic.Co1) (n : ℕ)
     rw [List.map_nil, List.prod_nil, mul_one]
     exact h
   | l :: w, hw, x, acc, h => by
-    have e : wGo Ms (l :: w) acc = wGo Ms w (mulF 24 acc (getL 0 Ms l)) := strictN_eq _ _
+    have e : wGo Ms (l :: w) acc = wGo Ms w (mulF 24 acc (getL 0 Ms l)) := CFSG.KC.F2W.strictN_eq _ _
     rw [e, List.map_cons, List.prod_cons, ← mul_assoc]
     exact pm_wGo Ms gens n hg w (fun l' hl' => hw l' (List.mem_cons_of_mem _ hl')) _ _
       (pm_mul h (hg l (hw l (by simp))))
@@ -163,7 +144,7 @@ theorem testBit_of_permP {R : Nat} {ρ : Perm (Fin 24)} (hR : PermP R ρ) {b : N
         rw [Nat.div_add_mod b 5]
         simp [Nat.mod_lt b (by norm_num : 5 > 0)]
     _ = (CFSG.KC.Enum.pg 5 (CFSG.KS.mask 5) R (b / 5)).testBit (b % 5) :=
-        (CFSG.KS.PackFld.testBit_pgM 5 R _ _).symm
+        (KS.PF.testBit_pgM 5 R _ _).symm
     _ = _ := congrArg (fun z => Nat.testBit z (b % 5)) (hR ⟨b / 5, by omega⟩)
 
 theorem permP_eq {P Q : Nat} {ρ : Perm (Fin 24)} (hP : PermP P ρ) (hQ : PermP Q ρ)
@@ -179,7 +160,7 @@ theorem permP_eq {P Q : Nat} {ρ : Perm (Fin 24)} (hP : PermP P ρ) (hQ : PermP 
     rw [e P, e Q, hP', hQ']
 
 theorem pwGo_cons (Ps : List Nat) (l : Nat) (t : List Nat) (acc : Nat) :
-    pwGo Ps (l :: t) acc = pwGo Ps t (ppc acc (getL 0 Ps l)) := strictN_eq _ _
+    pwGo Ps (l :: t) acc = pwGo Ps t (ppc acc (getL 0 Ps l)) := CFSG.KC.F2W.strictN_eq _ _
 
 theorem permP_pwGo (Ps : List Nat) (gens : ℕ → Perm (Fin 24)) (n : ℕ)
     (hg : ∀ l < n, PermP (getL 0 Ps l) (gens l)) :
@@ -345,7 +326,7 @@ theorem tree_family_mat (C : Subgroup NativeSporadic.Co1) {Us : List Nat} {ng np
     (fun l hl y _ => by
       change rowsMatrix 24 (unpackR 24 (mulF 24 y (getL 0 Us l))) = rowsMatrix 24 (unpackR 24 y) *
         matHom (gen l)⁻¹⁻¹
-      rw [inv_inv, ← rM_mul, hpm l hl])
+      rw [inv_inv, ← CFSG.Sporadic.Co1.Module.Odd.rM73_mul, hpm l hl])
     (fun x y hx hy e => eq_of_unpackR hx hy
       (rowsMatrix_injective_of_valid (validRows_unpackR x) (validRows_unpackR y) e)) hnd hreach
   rw [hlen] at ht hd
@@ -415,7 +396,7 @@ theorem tree_family_pts (C : Subgroup (Perm (Fin 24))) {G : List Nat} {ng np : N
 theorem uniTri_of_check {U : Nat} (h : uniK U = true) : UniTri (rowsMatrix 24 (unpackR 24 U)) := by
   have hs := uni_spec h
   have hr : ∀ i : Fin 24, (unpackR 24 U)[i.val]?.getD 0 = CFSG.KLie.CT.fget U i 24 := fun i =>
-    unpackR_get U i.2
+    CFSG.Sporadic.Co1.Module.Odd.unpackR_get73 U i.2
   refine ⟨fun i j hji => ?_, fun i => ?_⟩
   · rw [rowsMatrix_apply, toVecD_apply, hr i, (hs i i.2).1 j hji]
     rfl
@@ -425,3 +406,32 @@ theorem uniTri_of_check {U : Nat} (h : uniK U = true) : UniTri (rowsMatrix 24 (u
 end CFSG.Sporadic.Co1.Module.TwoBK
 
 end
+
+namespace CFSG.Sporadic.Co1.Module.U6Odd
+open CFSG.Blueprint
+open CFSG.KC.Co1F2
+open CFSG.KC.M1F2
+open CFSG.Sporadic.SmallF2
+open CFSG.Sporadic.SmallF2.Native
+open CFSG.Sporadic.Co1.Module
+open CFSG.Sporadic.Co1.Module.TwoBK
+
+public theorem pm_inv_of {x : NativeSporadic.Co1} {A B : ℕ} (hx : PM x A) (h : mulF 24 A B = idF 24) :
+    PM x⁻¹ B := by
+  unfold PM at *
+  refine matHom_inv_eq ?_
+  rw [hx, CFSG.Sporadic.Co1.Module.Odd.rM73_mul, h, unpackR_idF, rowsMatrix_idRows]
+
+end CFSG.Sporadic.Co1.Module.U6Odd
+
+namespace CFSG.Sporadic.Co1.Module.U6Odd
+open CFSG.KC.Co1F2
+open CFSG.Sporadic.SmallF2
+open CFSG.Sporadic.Co1.Module
+open CFSG.Sporadic.Co1.Module.TwoBK
+
+public theorem enc_inj {x y : ℕ} (hx : Canon x) (hy : Canon y)
+    (e : rowsMatrix 24 (unpackR 24 x) = rowsMatrix 24 (unpackR 24 y)) : x = y :=
+  eq_of_unpackR hx hy (rowsMatrix_injective_of_valid (validRows_unpackR x) (validRows_unpackR y) e)
+
+end CFSG.Sporadic.Co1.Module.U6Odd

@@ -3,7 +3,9 @@ module
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 
 public section
 

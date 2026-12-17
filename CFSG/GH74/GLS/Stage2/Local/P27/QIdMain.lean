@@ -13,11 +13,6 @@ open scoped commutatorElement
 
 section Aux
 
-theorem isL2_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {P : ℕ → Prop}
-    (h : IsL2 X P) : IsL2 Y P := by
-  obtain ⟨F, _, _, hP, ⟨e'⟩⟩ := h
-  exact ⟨F, inferInstance, inferInstance, hP, ⟨e.symm.trans e'⟩⟩
-
 theorem isSimpleGroup_of_isL2 {X : Type} [Group X] {q : ℕ} (hq3 : 3 < q)
     (h : IsL2 X (fun r => r = q)) : IsSimpleGroup X := by
   obtain ⟨F, _, _, hP, ⟨e⟩⟩ := h

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KS21L44
 import CFSG.RankThree.PartTwo.KFacts.KS21SylowL44
 import CFSG.RankThree.PartTwo.KFacts.KS21AutThreeL44
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -145,34 +146,8 @@ theorem closure_hyperCent_D₀ : Subgroup.closure (hyperCent D₀) = ⊤ := by
   rintro _ ⟨t, rfl⟩
   exact Subgroup.subset_closure (transvection_mem_hyperCent t)
 
-theorem map_mem_hyperCent {X Y : Type*} [Group X] [Group Y] (ψ : X ≃* Y) {P : Subgroup X}
-    {x : X} (hx : x ∈ hyperCent P) : ψ x ∈ hyperCent (P.map ψ.toMonoidHom) := by
-  obtain ⟨R, hRP, hR3, hRx⟩ := hx
-  refine ⟨R.map ψ.toMonoidHom, Subgroup.map_mono hRP, ?_, ?_⟩
-  · rw [Subgroup.card_map_of_injective ψ.injective, Subgroup.card_map_of_injective ψ.injective,
-      hR3]
-  · rintro _ ⟨r, hr, rfl⟩
-    change ψ r * ψ x = ψ x * ψ r
-    rw [← map_mul, ← map_mul, hRx r hr]
-
-theorem closure_hyperCent_map_mulEquiv {X Y : Type*} [Group X] [Group Y] (ψ : X ≃* Y)
-    {P : Subgroup X} (hP : Subgroup.closure (hyperCent P) = ⊤) :
-    Subgroup.closure (hyperCent (P.map ψ.toMonoidHom)) = ⊤ := by
-  rw [eq_top_iff]
-  intro y _
-  have hy : ψ.symm y ∈ Subgroup.closure (hyperCent P) := by
-    rw [hP]
-    exact Subgroup.mem_top _
-  have h1 := Subgroup.mem_map_of_mem ψ.toMonoidHom hy
-  rw [MonoidHom.map_closure] at h1
-  have h2 : ψ.toMonoidHom (ψ.symm y) = y := ψ.apply_symm_apply y
-  rw [h2] at h1
-  refine Subgroup.closure_mono ?_ h1
-  rintro _ ⟨x, hx, rfl⟩
-  exact map_mem_hyperCent ψ hx
-
 theorem center_projSL : Subgroup.center (projSL 4 F4) = ⊥ :=
-  KFacts.KS21.center_eq_bot_of_mulEquiv KFacts.KS21.L44.equivSL.symm KFacts.KS21.L44.center_M
+  kdSporC_center_eq_bot_of_equiv KFacts.KS21.L44.equivSL.symm KFacts.KS21.L44.center_M
 
 theorem mem_range_conj_projSL (φ : MulAut (projSL 4 F4)) (hφ : φ ^ 3 = 1) :
     φ ∈ (MulAut.conj : projSL 4 F4 →* MulAut (projSL 4 F4)).range := by
@@ -195,7 +170,7 @@ theorem statedScalars_subgroupOf_eq_bot :
   rw [Subgroup.mem_subgroupOf] at hx
   obtain ⟨c, hc⟩ := hx
   have hdet : GeneralLinearGroup.det (x : GL (Fin 4) F4) = 1 :=
-    MonoidHom.mem_ker.mp ((CFSG.RankThree.PartTwo.Census.statedSL_eq_ker_det 4 F4).le x.2)
+    MonoidHom.mem_ker.mp ((Open.StatedAPI.statedSL_eq_ker_det 4 F4).le x.2)
   rw [← hc, GeneralLinearGroup.det_scalar, Fintype.card_fin] at hdet
   have hc1 : c = 1 := by
     rw [show c ^ 4 = c ^ 3 * c by rw [pow_succ], units_pow_three c, one_mul] at hdet
@@ -217,7 +192,7 @@ theorem center_layer_eq_bot (h : Ctx434Core G A M Q)
   obtain ⟨φ, -, -, hD⟩ := CFSG.SectionRank.EvenCover.even_linear_perfect_odd_cover_map
     (K := F4) (n := 4) (by norm_num) hodd
     (e.trans ((MulEquiv.subgroupCongr
-      (CFSG.RankThree.PartTwo.Census.projImage_statedSL 4 F4)).symm.trans
+      (PGLModel.projImage_statedSL 4 F4)).symm.trans
       (CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage (StatedSL 4 F4)).symm))
   rw [← hD, statedScalars_subgroupOf_eq_bot, Subgroup.map_bot]
 
@@ -234,7 +209,7 @@ theorem false_of_ctx (h : Ctx434Core G A M Q)
   · refine false_of_gen_of_inner h hZ e mem_range_conj_projSL center_projSL fun P hP hPc => ?_
     rw [h27] at hPc
     obtain ⟨g, rfl⟩ := exists_map_conj_of_maxEA KFacts.KS21.L44.maxEA_projSL hDe hD27 hP hPc
-    exact closure_hyperCent_map_conj (closure_hyperCent_map_mulEquiv ψ closure_hyperCent_D₀) g
+    exact closure_hyperCent_map_conj (closure_hyperCent_map ψ closure_hyperCent_D₀) g
 
 end Ctx
 

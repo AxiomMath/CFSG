@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.ExcG2
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityThreeRank
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -11,14 +13,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
   CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer congr_conj)
 open scoped commutatorElement
-
-theorem open_pRank_top_le_two_of_rankLE2 {S : Type} [Group S] [Finite S]
-    (h : CFSG.LieType.SeitzGeneration.RankLE2 3 S) :
-    CFSG.Open.pRank 3 (⊤ : Subgroup S) ≤ 2 := by
-  apply csSup_le'
-  rintro k ⟨E, -, hE, hk⟩
-  have h1 : 3 ^ k ≤ 3 ^ 2 := hk ▸ h E hE
-  exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h1
 
 theorem commutator_le_inner_of_ker {Γ A : Type*} [Group Γ] [Group A] [IsCyclic A]
     (Θ : MulAut Γ →* A) (hΘ : Θ.ker = (MulAut.conj : Γ →* MulAut Γ).range) :
@@ -46,9 +40,9 @@ theorem false_of_i1433SCfg_trialityD4 {S : Type} [Group S] [Finite S] (hs : IsSi
   obtain ⟨e0⟩ := he
   obtain ⟨K, _, _, σ, -, -, ⟨Θ, hΘ⟩, ⟨e1⟩⟩ :=
     CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_catEquiv_trialityD4 r hv
-  have := CFSG.RankThree.PartTwo.KFacts.isCyclic_ringEquiv_of_finite K
+  have := isCyclic_ringEquiv K
   have hin : ∀ α ∈ Q, ∃ g : S, α = MulAut.conj g := fun α hα =>
-    exists_conj_of_mem_commutator_of_le (e0.trans e1) (commutator_le_inner_of_ker Θ hΘ)
+    exists_conj_of_mem_commutator (e0.trans e1) (commutator_le_inner_of_ker Θ hΘ)
       (c.derived hα)
   have h3 := c.three_le_pRank_of_inner hZ hin (IsSL3EpsOver.exists_noncentral_order_three c.sl3)
   have hR : CFSG.LieType.SeitzGeneration.RankLE2 3 S :=

@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.LocalCompExcDerivSound
 public import Certificates.Kernel.LocalQT.He4148.Glue
 public import CFSG.Certificates.Kernel.SporSch.MathieuOCSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
 
 public section
 
@@ -13,13 +15,6 @@ open CFSG.KS.SporSch.CodesImg CFSG.KC.LocalComp.ExcDeriv CFSG.Monster.B.Mathieu
 open CFSG.Sporadic.Schreier CFSG.Certificates CFSG.Sporadic.Schreier.Native
 
 variable {n w : Nat}
-
-theorem and_of_bAnd {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> simp_all
-
-theorem img_one (n : Nat) :
-    imageList (1 : Equiv.Perm (Fin n)) = (CFSG.Monster.B.Co2.Native.idA n).toList := by
-  apply List.ext_getElem <;> simp [imageList, CFSG.Monster.B.Co2.Native.idA]
 
 theorem one_img (h : idK n w (mask w) = true) :
     imageList (1 : Equiv.Perm (Fin n)) = (unpack n w (pidn n w)).toList := by
@@ -37,26 +32,10 @@ theorem words_img {gs : List (Equiv.Perm (Fin n))} {k : Nat} (hl : gs.length = k
     ∀ i < ws.length, imageList ((ws.map (evalCodes gs)).getD i 1) =
       (unpack n w (Ps i)).toList := by
   intro i hi
-  obtain ⟨h1, h2⟩ := and_of_bAnd (allN_spec hk i hi)
+  obtain ⟨h1, h2⟩ := SporSch.CodesImg.bAnd_true (allN_spec hk i hi)
   rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map,
     ← List.getD_eq_getElem _ [] hi, evalCodes_img hsz hg hp hid (hl ▸ h1),
     Nat.eq_of_beq_eq_true h2]
-
-theorem ord_all {e c : Nat} (hsz : szOK n w = true) {reps : List (Equiv.Perm (Fin n))}
-    {Ps : Nat → Nat} (hr : reps.length = c)
-    (hi : ∀ i < c, imageList (reps.getD i 1) = (unpack n w (Ps i)).toList)
-    (hk : allN c (fun i => bAnd(canonK n w (mask w) (n * w) (Ps i),
-      ordIs n w (mask w) (pidn n w) (Ps i) (e - 1))) = true) (he : 0 < e) :
-    (reps.map toTable).all (ordTest n e) = true := by
-  rw [List.all_eq_true]
-  intro t ht
-  obtain ⟨r, hr', rfl⟩ := List.mem_map.1 ht
-  obtain ⟨i, hi', rfl⟩ := List.getElem_of_mem hr'
-  have hic : i < c := hr ▸ hi'
-  obtain ⟨h1, h2⟩ := and_of_bAnd (allN_spec hk i hic)
-  have himg := hi i hic
-  rw [List.getD_eq_getElem _ _ hi'] at himg
-  exact ordTest_of_ordIs hsz himg h1 he h2
 
 theorem comm_all {gs : List (Equiv.Perm (Fin n))} {k : Nat} (hl : gs.length = k)
     {S : Nat → Nat} {h : Equiv.Perm (Fin n)} {H : Nat} (hsz : szOK n w = true)
@@ -70,19 +49,9 @@ theorem comm_all {gs : List (Equiv.Perm (Fin n))} {k : Nat} (hl : gs.length = k)
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hg'
   have himg := hg j hj
   rw [List.getD_eq_getElem _ _ hj] at himg
-  have e2 := mulK_rep hsz hh himg
+  have e2 := SporSch.MOC.mulK_rep' hsz hh himg
   rw [← Nat.eq_of_beq_eq_true (allN_spec hk j (hl ▸ hj))] at e2
-  exact schreierPermEq_of_img (mulK_rep hsz himg hh) e2
-
-theorem all_zip_of {α β : Type} {l : List α} {m : List β} {f : α × β → Bool}
-    (h : ∀ i (hl : i < l.length) (hm : i < m.length), f (l[i], m[i]) = true) :
-    (l.zip m).all f = true := by
-  rw [List.all_eq_true]
-  intro p hp
-  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hp
-  have hi' : i < min l.length m.length := by simpa using hi
-  rw [List.getElem_zip]
-  exact h i (by omega) (by omega)
+  exact schreierPermEq_of_img (SporSch.MOC.mulK_rep' hsz himg hh) e2
 
 theorem derivs_all_o8 {A AI : Nat → Nat} {kA : Nat} (hsz : szOK n w = true)
     (hid : imageList (1 : Equiv.Perm (Fin n)) = (unpack n w (pidn n w)).toList)
@@ -100,7 +69,7 @@ theorem derivs_all_o8 {A AI : Nat → Nat} {kA : Nat} (hsz : szOK n w = true)
     (reps.zip ds).all (fun p => schreierPermEq p.1 x ||
       CFSG.ComponentClassification.RankTwoClassical.ExcO8.derivCheck al okW zs forbid [x, p.1]
         p.2) = true := by
-  refine all_zip_of fun i hr hd => ?_
+  refine CFSG.all_zip_of fun i hr hd => ?_
   have hc : i < c := hl ▸ hr
   have himg := hi i hc
   rw [List.getD_eq_getElem _ _ hr] at himg
@@ -124,7 +93,7 @@ theorem minK_spec {f c : Nat} : ∀ {Q : List (Nat × Nat)}, minK f c Q = true �
     Q.all (fun q => f != q.1 || decide (q.2 ≤ c)) = true
   | [], _ => rfl
   | (a, b) :: Q, h => by
-    obtain ⟨h1, h2⟩ := and_of_bAnd h
+    obtain ⟨h1, h2⟩ := SporSch.CodesImg.bAnd_true h
     rw [List.all_cons, minK_spec h2, Bool.and_true]
     change bIf(Nat.beq f a, Nat.ble b c, true) = true at h1
     cases e : Nat.beq f a
@@ -139,7 +108,7 @@ theorem permOrId_img {arr : Nat → Array Nat} {P PI : Nat → Nat} {c : Nat}
     (h2 : allN c (fun k => invEqK n w (mask w) (n * w) (PI k) (P k)) = true) :
     ∀ k < c, imageList (CFSG.Sporadic.HeldB.permOrId n (arr k)) = (unpack n w (P k)).toList :=
   fun k hk => CertificateChecks.KernelLQT.He4148.imageList_of_rep
-    (CertificateChecks.KernelLQT.He4148.unpack_size' _ _ _)
+    (SporSch.RuOrbKS.unpack_sizeR _ _ _)
     (CertificateChecks.KernelLQT.He4148.unpack_facts (ha k hk) (allN_spec h1 k hk)
       (allN_spec h2 k hk)).2.1
 

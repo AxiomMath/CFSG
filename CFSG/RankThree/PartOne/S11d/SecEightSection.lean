@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.PlaneAll
 public import CFSG.RankThree.PartOne.S11c.Sec68
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -29,7 +31,7 @@ theorem sec68_psl_section (he : evenRank G ≤ 3) (π₀ : ↥I →* ↥K) (hπ�
   have hp2 : p ≠ 2 := by omega
   have hmod0 := hmod
   obtain ⟨⟨hℓ, hf, hn2, -⟩, k, _, hkfin, hk, ⟨e⟩⟩ := hmod
-  have hp5 := five_le_of_prime' hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have hn5 : 5 ≤ n := le_trans hp5 (Nat.le_of_dvd (by omega) hpn)
   have := Fintype.ofFinite k
   have : Fact ℓ.Prime := ⟨hℓ⟩
@@ -73,7 +75,7 @@ theorem sec68_psu_section (he : evenRank G ≤ 3) (π₀ : ↥I →* ↥K) (hπ�
   have hp2 : p ≠ 2 := by omega
   have hmod0 := hmod
   obtain ⟨⟨hℓ, hf, hn3, -⟩, k, _, hkfin, hk, ⟨e⟩⟩ := hmod
-  have hp5 := five_le_of_prime' hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have hn5 : 5 ≤ n := le_trans hp5 (Nat.le_of_dvd (by omega) hpn)
   have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData ℓ f k :=
     ⟨hℓ, hf, by rw [hk, ← pow_mul, mul_comm]⟩
@@ -127,7 +129,7 @@ theorem sec6EightSection_of_tables
     exact hab (e.injective (by rw [map_mul, map_mul]; exact mul_comm _ _))
   · exact absurd hpZ (hAlt ↥φ.range m hm e p hp hp3)
   · obtain ⟨t, n, ℓ, f, hmod⟩ := hcl
-    have hdvd := card_center_dvd_of_model hGA hK hmod
+    have hdvd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hK hmod
     rcases prime_dvd_table hp hp3 (hpZ.trans hdvd) with ⟨rfl, hpn, hpq⟩ | ⟨rfl, hpn, hpq⟩
     · exact (sec68_psl_section he φ.rangeRestrict φ.rangeRestrict_surjective hp hp3 hloc hmod
         hpn hpq).elim

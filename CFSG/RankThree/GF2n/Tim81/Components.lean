@@ -5,6 +5,9 @@ public import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Quasithin.MS93.Sec2Gen
 public import CFSG.CGT.Timmesfeld75.WCBasic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -15,16 +18,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.RankThree.GF2n
 variable {G : Type} [Group G] [Finite G] {M V : Subgroup G}
 
 namespace Hyp
-
-omit [Finite G] in
-private theorem eq_one_of_mem_two_and_coprime {P N : Subgroup G} (hP : IsPGroup 2 P)
-    (hN : Nat.Coprime 2 (Nat.card N)) {x : G} (hxP : x ∈ P) (hxN : x ∈ N) : x = 1 := by
-  obtain ⟨j, hj⟩ := hP ⟨x, hxP⟩
-  have h1 : x ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
-  have h2 : orderOf x ∣ 2 ^ j := orderOf_dvd_of_pow_eq_one h1
-  have h3 : orderOf x ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hxN
-  exact orderOf_eq_one_iff.mp
-    (Nat.eq_one_of_dvd_coprimes (Nat.Coprime.pow_left j hN) h2 h3)
 
 omit [Finite G] in
 private theorem not_isCyclic_of_mul_self {P : Subgroup G} (hexp : ∀ a ∈ P, a * a = 1)
@@ -191,17 +184,12 @@ theorem components_commute_inf {K L : Subgroup G} (hF : fittingSubgroup G = ⊥)
   rw [center_component_eq_bot hF hK, Subgroup.mem_bot] at hxZ
   exact Subgroup.mem_bot.2 (congrArg Subtype.val hxZ)
 
-omit [Finite G] in
-theorem generalizedFitting_eq_layer_of_fittingSubgroup_eq_bot
-    (hF : fittingSubgroup G = ⊥) : generalizedFitting G = layer G := by
-  rw [generalizedFitting, hF, bot_sup_eq]
-
 theorem generalizedFitting_simple_of_unique (hF : fittingSubgroup G = ⊥) {K : Subgroup G}
     (hK : IsComponent K) (huniq : ∀ L : Subgroup G, IsComponent L → L = K) :
     IsSimpleGroup (generalizedFitting G) ∧
       ∃ a b : generalizedFitting G, a * b ≠ b * a := by
   have hlayer : generalizedFitting G = K := by
-    rw [generalizedFitting_eq_layer_of_fittingSubgroup_eq_bot hF]
+    rw [GH74.GLS.Stage2.Local.P34.generalizedFitting_eq_layer hF]
     refine le_antisymm (sSup_le fun L hL => (huniq L hL).le)
       (CFSG.LocalCores.component_le_layer hK)
   obtain ⟨hs, hnab⟩ := component_isSimple hF hK
@@ -320,68 +308,11 @@ theorem false_of_isComponent_le_of_fitting_eq_pCore {K M : Subgroup G}
   let : Group.IsSolvable K := @Group.IsNilpotent.to_isSolvable _ _ hK2.isNilpotent
   exact (Group.IsPerfect.not_isSolvable K) inferInstance
 
-private theorem mem_sup_iff_of_le_normalizer' {G : Type} [Group G] {K E : Subgroup G}
-    (hE : E ≤ Subgroup.normalizer (K : Set G)) {x : G} :
-    x ∈ K ⊔ E ↔ ∃ k ∈ K, ∃ e ∈ E, k * e = x := by
-  let M : Subgroup G :=
-    { carrier := {x | ∃ k ∈ K, ∃ e ∈ E, k * e = x}
-      one_mem' := ⟨1, K.one_mem, 1, E.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨k₁, hk₁, e₁, he₁, rfl⟩ ⟨k₂, hk₂, e₂, he₂, rfl⟩
-        refine ⟨k₁ * (e₁ * k₂ * e₁⁻¹), K.mul_mem hk₁
-          ((Subgroup.mem_normalizer_iff.mp (hE he₁) k₂).mp hk₂), e₁ * e₂,
-          E.mul_mem he₁ he₂, ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨k, hk, e, he, rfl⟩
-        refine ⟨e⁻¹ * k⁻¹ * e⁻¹⁻¹,
-          (Subgroup.mem_normalizer_iff.mp (hE (E.inv_mem he)) k⁻¹).mp (K.inv_mem hk),
-          e⁻¹, E.inv_mem he, ?_⟩
-        group }
-  constructor
-  · intro hx
-    have hle : K ⊔ E ≤ M :=
-      sup_le (fun k hk => ⟨k, hk, 1, E.one_mem, mul_one k⟩)
-        (fun e he => ⟨1, K.one_mem, e, he, one_mul e⟩)
-    exact hle hx
-  · rintro ⟨k, hk, e, he, rfl⟩
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right he)
-
 namespace Hyp
 
 open CFSG CFSG.CGT.Timmesfeld75
 
 variable {G : Type} [Group G] [Finite G] {M V : Subgroup G}
-
-omit [Finite G] in
-private theorem isMulCommutative_sup_of_le_centralizer {A B : Subgroup G}
-    (hA : IsMulCommutative A) (hB : IsMulCommutative B)
-    (hAB : A ≤ Subgroup.centralizer (B : Set G)) :
-    IsMulCommutative ((A ⊔ B : Subgroup G)) := by
-  have hAA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
-    congrArg Subtype.val (hA.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hBB : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
-    congrArg Subtype.val (hB.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hAB' : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
-    (Subgroup.mem_centralizer_iff.mp (hAB ha) b hb).symm
-  have hBN : B ≤ Subgroup.normalizer (A : Set G) := fun b hb =>
-    Subgroup.centralizer_le_normalizer _
-      (Subgroup.mem_centralizer_iff.mpr fun a ha => hAB' a ha b hb)
-  refine ⟨⟨fun x y => Subtype.ext ?_⟩⟩
-  obtain ⟨a₁, ha₁, b₁, hb₁, hx⟩ := (mem_sup_iff_of_le_normalizer' hBN).mp x.2
-  obtain ⟨a₂, ha₂, b₂, hb₂, hy⟩ := (mem_sup_iff_of_le_normalizer' hBN).mp y.2
-  simp only [Subgroup.coe_mul]
-  rw [← hx, ← hy]
-  have hb₁a₂ : b₁ * a₂ = a₂ * b₁ := (hAB' a₂ ha₂ b₁ hb₁).symm
-  have ha₁b₂ : a₁ * b₂ = b₂ * a₁ := hAB' a₁ ha₁ b₂ hb₂
-  calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-    _ = a₁ * (a₂ * b₁) * b₂ := by rw [hb₁a₂]
-    _ = (a₁ * a₂) * (b₁ * b₂) := by group
-    _ = (a₂ * a₁) * (b₁ * b₂) := by rw [hAA a₁ ha₁ a₂ ha₂]
-    _ = (a₂ * a₁) * (b₂ * b₁) := by rw [hBB b₁ hb₁ b₂ hb₂]
-    _ = a₂ * (a₁ * b₂) * b₁ := by group
-    _ = a₂ * (b₂ * a₁) * b₁ := by rw [ha₁b₂]
-    _ = a₂ * b₂ * (a₁ * b₁) := by group
 
 theorem inf_V_eq_bot_of_ne (h : Hyp M V)
     (hFG : fittingSubgroup G = ⊥) {X Y : Subgroup G}
@@ -490,7 +421,7 @@ private theorem le_normalizer_closure_orbit (h : Hyp M V) {X : Subgroup G} :
   let S : Set G := {x : G | ∃ Z : Subgroup G,
     (IsComponent Z ∧ ∃ m : M, Z = conjSubgroup (m : G) X) ∧ x ∈ Pc M V ⊓ Z}
   change M ≤ Subgroup.normalizer (Subgroup.closure S : Set G)
-  refine Quasithin.MS93.le_normalizer_of_map_conj_le fun m hm => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun m hm => ?_
   rw [MonoidHom.map_closure]
   refine (Subgroup.closure_le (K := Subgroup.closure S)).2 ?_
   rintro x ⟨y, hy, rfl⟩
@@ -508,7 +439,7 @@ private theorem le_normalizer_closure_orbit (h : Hyp M V) {X : Subgroup G} :
           Subgroup.mem_map_of_mem _ (Subgroup.mem_inf.mp hyZ).1
         have hPeq : conjSubgroup (m : G) (Pc M V) = Pc M V := by
           simpa [conjSubgroup] using
-            Quasithin.MS93.map_conj_eq_of_mem_normalizer (h.le_normalizer_Pc hm)
+            LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (h.le_normalizer_Pc hm)
         rwa [hPeq] at hxin
       · exact Subgroup.mem_map_of_mem (MulAut.conj m).toMonoidHom
           (Subgroup.mem_inf.mp hyZ).2
@@ -523,7 +454,7 @@ private theorem sup_isMulCommutative_normal_of_le_Pc (h : Hyp M V) {W : Subgroup
     rw [← h.centralizer_Pc]
     exact Subgroup.centralizer_le (show (W : Set G) ⊆ (Pc M V : Set G) from hWleP)
   have hVWab : IsMulCommutative ((V ⊔ W : Subgroup G)) :=
-    isMulCommutative_sup_of_le_centralizer h.maxAb.prop.2.2 hWab hVcentralW
+    isMulCommutative_sup h.maxAb.prop.2.2 hWab hVcentralW
   have hVWleM : V ⊔ W ≤ M := by
     refine sup_le h.le_M ?_
     exact hWleP.trans h.Pc_le_M
@@ -533,9 +464,9 @@ private theorem sup_isMulCommutative_normal_of_le_Pc (h : Hyp M V) {W : Subgroup
     change Subgroup.map (MulAut.conj m).toMonoidHom V ⊔
       Subgroup.map (MulAut.conj m).toMonoidHom W = V ⊔ W
     have hVmap : Subgroup.map (MulAut.conj m).toMonoidHom V = V :=
-      Quasithin.MS93.map_conj_eq_of_mem_normalizer (by simpa [h.normalizer_eq] using hm)
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (by simpa [h.normalizer_eq] using hm)
     have hWmap : Subgroup.map (MulAut.conj m).toMonoidHom W = W :=
-      Quasithin.MS93.map_conj_eq_of_mem_normalizer (hWnormal hm)
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hWnormal hm)
     rw [hVmap, hWmap]
   exact ⟨hVWleM, hVWnormal, hVWab⟩
 

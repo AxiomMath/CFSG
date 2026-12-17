@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.CentralPrelim
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -21,7 +22,7 @@ theorem mem_L1_of_piY_eq_one {P : Subgroup G} (hP : IsPGroup 2 P) (hL1P : L1 ≤
   have hO : (QuotientGroup.mk ⟨p, hpX⟩ : Xbar L1) ∈ fusionOddCore (Xbar L1) :=
     (QuotientGroup.eq_one_iff _).1 h1
   exact S.mem_L1_of_odd_image hP hL1P hp hpX
-    (Odd.of_dvd_nat (natCard_fusionOddCore_odd (Xbar L1)) (Subgroup.orderOf_dvd_natCard _ hO))
+    (Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore (Xbar L1)) (Subgroup.orderOf_dvd_natCard _ hO))
 
 theorem exists_sylow_piY (hcen : ∀ y : Ybar L1, y * piY L1 S.zX = piY L1 S.zX * y)
     {P : Subgroup G} (hP : IsSylowOf 2 P (normalizer (L1 : Set G)))

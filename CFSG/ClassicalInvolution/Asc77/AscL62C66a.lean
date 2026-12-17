@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscL62Cent2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,7 +22,7 @@ theorem orbit_commute {S A : Subgroup G} (hA : IsCyclic ↥A)
     have hy : s' * a' * s'⁻¹ ∈ conjSub s A := by
       rw [heq]
       exact conj_mem_conjSub ha'
-    exact cyclic_comm (isCyclic_conjSub s hA) hx hy
+    exact mul_comm_of_isCyclic (isCyclic_conjSub s hA) hx hy
   · exact horb _ ⟨s, hs, rfl⟩ _ ⟨s', hs', rfl⟩ heq _ (conj_mem_conjSub ha) _
       (conj_mem_conjSub ha')
 
@@ -73,23 +75,6 @@ theorem exists_generator_pow [Finite G] {A : Subgroup G} (hA : IsCyclic ↥A) (h
     omega
   refine ⟨(g : G), g.2, m, hm2, ?_, eq_zpowers_of_generator g hg⟩
   rw [Subgroup.orderOf_coe, orderOf_eq_card_of_forall_mem_zpowers hg, hm]
-
-theorem sq_eq_of_orderOf_four {K : Subgroup G} {z u : G} (hz : IsUniqueInvolution K z)
-    (hu : u ∈ K) (huo : orderOf u = 4) : u * u = z := by
-  have h4 : u ^ 4 = 1 := by rw [← huo]; exact pow_orderOf_eq_one u
-  have h1 : (u * u) * (u * u) = 1 := by
-    have : u ^ 4 = (u * u) * (u * u) := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    rw [← this]
-    exact h4
-  have h2 : u * u ≠ 1 := by
-    intro h
-    have h3 : u ^ 2 = 1 := by rw [pow_two]; exact h
-    have := orderOf_dvd_of_pow_eq_one h3
-    rw [huo] at this
-    omega
-  rcases hz.unique (u * u) (K.mul_mem hu hu) h1 with h3 | h3
-  · exact absurd h3 h2
-  · exact h3
 
 structure C66Data (Ω : Set (Subgroup G)) (S : Subgroup G) (Δ : Set (Subgroup G))
     (A B K J : Subgroup G) (z t : G) : Prop where
@@ -201,7 +186,7 @@ theorem caseI (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
       intro b hb
       have h1 := orbit_commute c.hBc c.hBorb S.one_mem hyS hb (B.inv_mem htB)
       simp only [one_mul, inv_one, mul_one] at h1
-      have htb : t * b = b * t := cyclic_comm c.hBc htB hb
+      have htb : t * b = b * t := mul_comm_of_isCyclic c.hBc htB hb
       have hcy' : cy = t * (y * t⁻¹ * y⁻¹) := by rw [hcy]; group
       rw [hcy']
       calc t * (y * t⁻¹ * y⁻¹) * b = t * ((y * t⁻¹ * y⁻¹) * b) := by group

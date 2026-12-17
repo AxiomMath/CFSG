@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterDataMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -29,7 +32,7 @@ theorem exists_mul_of_mem_sup (hc : U3C1OuterConf G L f t T R₂ D V k) {x : G}
       have e := mem_centralizer_iff.mp (hc.le_centralizer hr) y' hy'
       rw [show y'⁻¹ * r * y' = r by rw [mul_assoc, ← e, inv_mul_cancel_left]]
       exact hr
-  exact ncyc_exists_mul_of_mem_sup hT₁NV hx
+  exact gmh_exists_mul_of_mem_sup hT₁NV hx
 
 theorem commute_of_mem_sup (hc : U3C1OuterConf G L f t T R₂ D V k) {x u : G}
     (hx : x ∈ szT₁ L T ⊔ V) (hu : u ∈ V) : x * u = u * x := by
@@ -49,8 +52,8 @@ theorem mem_sup_of_pow_four_ne
   have hVc : ∀ y ∈ szT₁ L T, ∀ u ∈ V, y * u = u * y := fun y hy u hu =>
     mem_centralizer_iff.mp (hc.le_centralizer hu) y hy
   have htN : t ∈ normalizer ((szT₁ L T ⊔ V : Subgroup G) : Set G) :=
-    h.sup_le_normalizer_sup_szT₁ hS2 hVc hc.T_le (mem_sup_left htT)
-  rcases outerStep_mem_or_mul_mem ht2 htN hx with h1 | h1
+    h.sup_le_normalizer_sup_szT₁ hS2 hVc hc.T_le (Subgroup.mem_sup_left htT)
+  rcases mem_or_mul_mem_of_mem_sup ht2 htN hx with h1 | h1
   · exact h1
   · exfalso
     apply hx4
@@ -91,8 +94,8 @@ theorem normalizer_szR_le (hc : U3C1OuterConf G L f t T R₂ D V k)
     by_cases hx4 : x ^ 4 = 1
     · have hxb : (x * b) ^ 4 = b ^ 4 := by
         rw [(Commute.mul_pow (hc.commute_of_mem_sup hx hb) 4), hx4, one_mul]
-      have h1 := h4 (x * b) (mul_mem hx (mem_sup_right hb)) (by rw [hxb]; exact hb4)
-      have h2 := h4 b⁻¹ (mem_sup_right (inv_mem hb)) (by rw [inv_pow]; exact inv_ne_one.mpr hb4)
+      have h1 := h4 (x * b) (mul_mem hx (Subgroup.mem_sup_right hb)) (by rw [hxb]; exact hb4)
+      have h2 := h4 b⁻¹ (Subgroup.mem_sup_right (inv_mem hb)) (by rw [inv_pow]; exact inv_ne_one.mpr hb4)
       rw [show m * x * m⁻¹ = (m * (x * b) * m⁻¹) * (m * b⁻¹ * m⁻¹) by group]
       exact mul_mem h1 h2
     · exact h4 x hx hx4
@@ -104,7 +107,7 @@ theorem normalizer_szR_le (hc : U3C1OuterConf G L f t T R₂ D V k)
     intro z hz hzc
     obtain ⟨y, hy, u, hu, rfl⟩ := hc.exists_mul_of_mem_sup hz
     have hyA : y ∈ szA₁ (szT₁ L T) := mem_inf.mpr ⟨hy, mem_centralizer_iff.mpr fun y' hy' => by
-      have e := hzc y' (mem_sup_left hy')
+      have e := hzc y' (Subgroup.mem_sup_left hy')
       have e2 : u * y' = y' * u := (mem_centralizer_iff.mp (hc.le_centralizer hu) y' hy').symm
       have e3 : y * y' * u = y' * y * u := by
         calc y * y' * u = y * (y' * u) := by group
@@ -116,7 +119,7 @@ theorem normalizer_szR_le (hc : U3C1OuterConf G L f t T R₂ D V k)
     exact mul_mem (hc.le hyA) hu
   have keyV : ∀ m ∈ normalizer (szR (szT₁ L T) V t : Set G), ∀ u ∈ V, m * u * m⁻¹ ∈ V := by
     intro m hm u hu
-    refine hcenV _ (key1 m hm u (mem_sup_right hu)) fun w hw => ?_
+    refine hcenV _ (key1 m hm u (Subgroup.mem_sup_right hu)) fun w hw => ?_
     have hw' := key1 m⁻¹ (inv_mem hm) w hw
     rw [inv_inv] at hw'
     have e := hc.commute_of_mem_sup hw' hu
@@ -133,10 +136,10 @@ theorem normalizer_szR_le (hc : U3C1OuterConf G L f t T R₂ D V k)
     have hVc : ∀ y ∈ szT₁ L T, ∀ u ∈ V, y * u = u * y := fun y hy u hu =>
       mem_centralizer_iff.mp (hc.le_centralizer hu) y hy
     have htN : t ∈ normalizer ((szT₁ L T ⊔ V : Subgroup G) : Set G) :=
-      h.sup_le_normalizer_sup_szT₁ hS2 hVc hc.T_le (mem_sup_left htT)
+      h.sup_le_normalizer_sup_szT₁ hS2 hVc hc.T_le (Subgroup.mem_sup_left htT)
     have hxR : m * t * m⁻¹ ∈ szR (szT₁ L T) V t :=
       (mem_normalizer_iff.mp hm t).mp (mem_szR_right _ _ _)
-    rcases outerStep_mem_or_mul_mem ht2 htN hxR with h1 | h1
+    rcases mem_or_mul_mem_of_mem_sup ht2 htN hxR with h1 | h1
     · exfalso
       have htH : t ∈ szT₁ L T ⊔ V := by
         have := key1 m⁻¹ (inv_mem hm) _ h1
@@ -174,7 +177,7 @@ theorem normalizer_szR_le (hc : U3C1OuterConf G L f t T R₂ D V k)
   have keyT : ∀ m ∈ normalizer (szR (szT₁ L T) V t : Set G), ∀ y ∈ szT₁ L T,
       m * y * m⁻¹ ∈ szT₁ L T := by
     intro m hm y hy
-    have hz := key1 m hm y (mem_sup_left hy)
+    have hz := key1 m hm y (Subgroup.mem_sup_left hy)
     have hv := keyt m hm
     set v := m * t * m⁻¹ * t⁻¹ with hvdef
     have hmt : m * t * m⁻¹ = v * t := by rw [hvdef]; group
@@ -272,12 +275,12 @@ theorem conj_t_not_mem_u3C1U
   have hb4 : b ^ 4 ≠ 1 := by simpa using (hab 0).1
   have hv := (hc.normalizer_szR_le h hS2 hk hu.1).2.2.2
   set v := u * t * u⁻¹ * t⁻¹ with hvdef
-  have htA : t ∈ szA L T t := mem_sup_right (mem_zpowers t)
+  have htA : t ∈ szA L T t := Subgroup.mem_sup_right (mem_zpowers t)
   have hvA : v ∈ szA L T t := mul_mem huA (inv_mem htA)
   have htA₁ : t ∈ centralizer (szA₁ (szT₁ L T) : Set G) := centralizer_le (szA₁_le _) htC
   obtain ⟨a₁, ha₁, z, hz, haz⟩ := exists_mul_eq_of_mem_sup_zpowers htA₁ hvA
   have hvA₁ : v ∈ szA₁ (szT₁ L T) := by
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
     · rw [← haz, hz1, mul_one]; exact ha₁
     · exfalso
       rw [hz1] at haz

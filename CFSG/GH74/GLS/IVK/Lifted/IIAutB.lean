@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.IVK.Lifted.IIAut
 public import CFSG.GH74.GLS.IVK.Lifted.Companion
 public import CFSG.GH74.GLS.IVK.Lifted.TwoCoverRank
 public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -48,33 +50,11 @@ theorem det_smul_add_smul (A : Matrix (Fin 2) (Fin 2) F) (hsq : A * A = -1) (hde
     Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide), smul_eq_mul]
   linear_combination (x * y) * ht + y ^ 2 * hdet
 
-theorem exists_sq_add_sq_of_odd [Finite F] (hodd : Odd (Nat.card F)) (d : F) :
-    ∃ x y : F, x ^ 2 + y ^ 2 = d := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : Fintype.card F % 2 = 1 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact Nat.odd_iff.mp hodd
-  obtain ⟨a, b, h⟩ := FiniteField.exists_root_sum_quadratic (R := F)
-    (f := Polynomial.X ^ 2) (g := Polynomial.X ^ 2 - Polynomial.C d)
-    (by rw [Polynomial.degree_X_pow]; rfl) (Polynomial.degree_X_pow_sub_C (by norm_num) d) hcard
-  refine ⟨a, b, ?_⟩
-  simp only [Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_sub, Polynomial.eval_C] at h
-  linear_combination h
-
-theorem two_ne_zero_of_odd_card [Finite F] (hodd : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  intro h
-  apply CFSG.GH74.GLS.neg_one_ne_one_of_odd_card F hodd
-  have h11 : (1 : F) + 1 = 0 := by
-    rw [one_add_one_eq_two]
-    exact h
-  exact neg_eq_of_add_eq_zero_right h11
-
 theorem sl2_order_four_conj [Finite F] (hodd : Odd (Nat.card F))
     {a b : Matrix.SpecialLinearGroup (Fin 2) F} (ha : orderOf a = 4) (hb : orderOf b = 4) :
     IsConj a b := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hsq : ∀ s : Matrix.SpecialLinearGroup (Fin 2) F, orderOf s = 4 →
       (s : Matrix (Fin 2) (Fin 2) F) * s = -1 := by
     intro s hs
@@ -85,7 +65,7 @@ theorem sl2_order_four_conj [Finite F] (hodd : Odd (Nat.card F))
     have h1' : s ^ 2 ≠ 1 := fun h => by
       rw [h, orderOf_one] at ho
       omega
-    have := CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 (s ^ 2) h1 h1'
+    have := SL2_coe_eq_neg_one_of_sq h2 (s ^ 2) h1 h1'
     rwa [Matrix.SpecialLinearGroup.coe_pow, pow_two] at this
   have hnonsc : ∀ s : Matrix.SpecialLinearGroup (Fin 2) F, orderOf s = 4 →
       ∀ r : F, (s : Matrix (Fin 2) (Fin 2) F) ≠ r • (1 : Matrix (Fin 2) (Fin 2) F) := by

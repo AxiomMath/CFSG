@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.AS35YLSCen
 public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
+import CFSG.Mathlib.FieldTheory.Finite.Basic.MatOrders9
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 
@@ -11,23 +14,16 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.LargeExtraspecial
 
 open Subgroup Module CFSG.Blueprint CFSG.RankThree.OrthogonalInvolutions
-open CFSG.QuasithinUnique.Setup.Family (GL32 aut_GL32_cases glGraphAut_ne_conj center_GL32)
+open CFSG.QuasithinUnique.Setup.Family (GL32 aut_GL32_cases glGraphAut_ne_conj)
 
 namespace AS35YL
-
-theorem mat3_orders_YL : ∀ a b c d e f g h i : ZMod 2,
-    (!![a, b, c; d, e, f; g, h, i] : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 →
-    (!![a, b, c; d, e, f; g, h, i] : Matrix (Fin 3) (Fin 3) (ZMod 2)) ^ 4 = 1 ∨
-      (!![a, b, c; d, e, f; g, h, i] : Matrix (Fin 3) (Fin 3) (ZMod 2)) ^ 3 = 1 ∨
-      (!![a, b, c; d, e, f; g, h, i] : Matrix (Fin 3) (Fin 3) (ZMod 2)) ^ 7 = 1 := by
-  decide
 
 theorem GL32_orders_YL (g : GL32) : g ^ 4 = 1 ∨ g ^ 3 = 1 ∨ g ^ 7 = 1 := by
   have hdet : (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 := by
     have h1 : Matrix.GeneralLinearGroup.det g = 1 := Subsingleton.elim _ _
     have h2 := congrArg (fun u : (ZMod 2)ˣ => (u : ZMod 2)) h1
     simpa using h2
-  have h := mat3_orders_YL ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 0 0)
+  have h := mat_orders9 ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 0 0)
     ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 0 1) ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 0 2)
     ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 1 0) ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 1 1)
     ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 1 2) ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 2 0)
@@ -181,9 +177,9 @@ theorem asc512InspPSL3_of (h5127 : Asc512FiveTwelveSevenStmt) :
   have hαt := AS35YL.conjAut_YL_fix S.LbarAsc x hxL hxL' (l := ⟨S.ρ ⟨_, htM⟩, subset_closure htD⟩)
     hxt
   have hTT : (⟨S.ρ ⟨_, htM⟩, subset_closure htD⟩ : S.LbarAsc) * ⟨S.ρ ⟨_, htM⟩, subset_closure htD⟩
-      = 1 := Subtype.ext (Setting.mul_self_of_mem_DbarAsc_YL htD)
+      = 1 := Subtype.ext (Setting.asc_mul_self_of_mem htD)
   have hT1 : (⟨S.ρ ⟨_, htM⟩, subset_closure htD⟩ : S.LbarAsc) ≠ 1 := fun h1 =>
-    (Setting.isTypeA_of_mem_DbarAsc_YL hS htD).2.1 (by
+    (AS35V.isTypeA_of_mem_DbarAsc hS htD).2.1 (by
       have := congrArg (fun y : S.LbarAsc => ((y : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) h1
       simpa using this)
   have hα1 := AS35YL.aut_eq_one_of_GL32_YL E _ hαk hTT hT1 hαt

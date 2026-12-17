@@ -31,7 +31,7 @@ theorem conj_mem_oPrimeResidualOf {G : Type*} [Group G] {p : ℕ} {X : Subgroup 
 theorem mem_normalizer_oPrimeResidualOf {G : Type*} [Group G] {p : ℕ} {X : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (X : Set G)) :
     g ∈ Subgroup.normalizer (oPrimeResidualOf p X : Set G) :=
-  B6.mem_normalizer_of_forall_mem (fun _ hx => conj_mem_oPrimeResidualOf hg hx) fun x hx => by
+  r5e_mem_normalizer_of_conj (fun _ hx => conj_mem_oPrimeResidualOf hg hx) fun x hx => by
     simpa using conj_mem_oPrimeResidualOf ((Subgroup.normalizer (X : Set G)).inv_mem hg) hx
 
 theorem exists_orderOf_eq_two_pow_mul_three_pow {G : Type*} [Group G] {P : Subgroup G} {a : ℕ}

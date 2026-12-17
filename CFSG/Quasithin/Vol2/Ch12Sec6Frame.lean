@@ -17,12 +17,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.G6
 
 namespace S126
 
-theorem permAct_allOnes (σ : Equiv.Perm (Fin 8)) : permAct 8 σ (allOnes 8) = allOnes 8 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  rw [permAct_apply]
-  rfl
-
 abbrev D8 : Type := ↥(coreMod 8) ⧸ natKer 8
 
 @[expose] noncomputable def dAct (σ : Equiv.Perm (Fin 8)) : D8 →* D8 :=
@@ -33,7 +27,7 @@ abbrev D8 : Type := ↥(coreMod 8) ⧸ natKer 8
       (allOnes 8))
     show ((coreAct 8 σ x : coreMod 8) : PermMod 8) ∈ Subgroup.zpowers (allOnes 8)
     have hk' : (x : PermMod 8) = allOnes 8 ^ k := hk.symm
-    rw [coreAct_coe, hk', map_zpow, permAct_allOnes]
+    rw [coreAct_coe, hk', map_zpow, Lem26A8.permAct_allOnes]
     exact Subgroup.zpow_mem_zpowers _ k)
 
 @[expose] def wt (x : PermMod 8) : ℕ :=

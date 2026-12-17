@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Sections
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44JankoData
 public import CFSG.Sporadic.Bridge.J2Native
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -212,7 +213,7 @@ theorem isEmpty_mulEquiv_j2 {p : ℕ} [Fact p.Prime] {X Y : Type*} [Group X] [Fi
     have hmemB : ψ (u 3) ∈ closure ({ψ (u 2), ψ (u 3)} : Set Y) :=
       subset_closure (Set.mem_insert_of_mem _ rfl)
     have hN : ψ (u 4) ∈ normalizer (closure ({ψ (u 2), ψ (u 3)} : Set Y)) := by
-      apply mem_normalizer_of_forall_conj_mem
+      apply StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem
       apply conj_mem_closure_pair
       · rw [hha]
         exact mul_mem (pow_mem hmemA 4) (pow_mem hmemB 4)

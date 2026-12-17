@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec91CentreA
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec91CentreM
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -64,7 +65,7 @@ theorem centre95CardLower_holds91 (h34 : Stroth34Statement) (h311a : Stroth311aS
   have hZL : Z0 ≤ LB M Q B := by rw [heq]; exact inf_le_left
   have hZL' : Z0 ≤ LB M Q (conjSubgroup r B) := by rw [heq]; exact inf_le_right
   have hQnorm : ∀ ρ ∈ Rt M (LB M Q B) t, ∀ y ∈ Q, ρ * y * ρ⁻¹ ∈ Q := fun ρ hρ y hy =>
-    conj_mem_Q91 hc (hc.Rt_le_M t hρ) hy
+    HS93.norm_Q hc (hc.Rt_le_M t hρ) hy
   have hZnorm : ∀ ρ ∈ Rt M (LB M Q B) t, ∀ x ∈ Z0, ρ * x * ρ⁻¹ ∈ Z0 := fun ρ hρ x hx =>
     (Subgroup.mem_normalizer_iff.mp (hZ0.mem_normalizer hQnorm hρ) x).mp hx
   have hQZ0 : Q ≤ Z0 := hc.Q_le_centre ht hZ0
@@ -254,10 +255,10 @@ theorem centre95CardLower_holds91 (h34 : Stroth34Statement) (h311a : Stroth311aS
   have hNnorm : r ∈ Subgroup.normalizer ((hc.CN t : Subgroup G) : Set G) :=
     Subgroup.mem_normalizer_fintype fun x hx => hc.CN_conj_mem ht hrR hx
   have hYconj : LB M Q (conjSubgroup r B) ⊓ hc.CN t = conjSubgroup r (LB M Q B ⊓ hc.CN t) := by
-    rw [conjSubgroup_inf, ← hc.LB_conj hrM, conjSubgroup_eq_self_iff.mpr hNnorm]
+    rw [conjSubgroup_inf, ← hc.LB_conj hrM, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hNnorm]
   have hYcard : Nat.card ↥(LB M Q (conjSubgroup r B) ⊓ hc.CN t) =
       Nat.card ↥(LB M Q B ⊓ hc.CN t) := by
-    rw [hYconj]; exact card_conjSubgroup r _
+    rw [hYconj]; exact natCard_conjSubgroup r _
   have hZX : Z0 ≤ LB M Q B ⊓ hc.CN t := le_inf hZL hZN
   have hNY : (LB M Q (conjSubgroup r B) ⊓ hc.CN t) ≤
       Subgroup.normalizer ((LB M Q B ⊓ hc.CN t : Subgroup G) : Set G) := by
@@ -273,7 +274,7 @@ theorem centre95CardLower_holds91 (h34 : Stroth34Statement) (h311a : Stroth311aS
     rintro x ⟨⟨hx1, -⟩, ⟨hx3, -⟩⟩
     rw [heq]
     exact ⟨hx1, hx3⟩
-  have hcnt := card_sup_mul_card_inf_of_le_normalizer hNY
+  have hcnt := GroupTheory.card_sup_mul_card_inf_of_normalizes hNY
   rw [hXYsup, hXYinf, hYcard, hXcard] at hcnt
   have hj := Subgroup.relIndex_mul_card (H := Q) (K := Z0)
   rw [inf_of_le_left hQZ0] at hj

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporTh7
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SporAltSporRows
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I1416Small
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -19,7 +21,7 @@ theorem scompOK_three_of_card_dvd_2160
     [Finite Q] {k : Q} (hk3 : orderOf k = 3)
     (hk : Nat.card (Subgroup.centralizer ({k} : Set Q)) ∣ 2160) : SCompOK 3 k := by
   intro I hI
-  obtain ⟨hs, hnab⟩ := KDSpor.pSimple_simple_nonab Nat.prime_three hI
+  obtain ⟨hs, hnab⟩ := chev_pSimple_simple_nonabelian Nat.prime_three hI
   have := hs
   have h3 : 3 * Nat.card (PSimple 3 I) ∣ 2160 :=
     (prime_mul_card_pSimple_dvd_cent Nat.prime_three hk3 hI.1).trans hk
@@ -44,7 +46,7 @@ theorem srow_Ru_three
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.Ru.card_Ru
   have hpr : ¬ (Nat.card ↥ruP).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥ruP, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥ruP _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥ruP _ hfin hs hpr
   have b : ↥ruP ≃* (TauCeti.CFSGIndex.sporadic .Ru).Group := e.symm.trans (hbr .Ru).some
   obtain ⟨hC0eq, hC0card⟩ := ruThreeC0_spec
   have hcard0 : Nat.card (Subgroup.centralizer ({ruThreeX0} : Set ↥ruP)) = 2160 := by
@@ -60,7 +62,7 @@ theorem srow_Ru_three
     (CFSG.HardMathSupport.Solomon.Coordinator.centralizer_singleton_eq_of_zpowers hcz).symm
   refine SCompOK.of_centralizer_eq hcent.symm ?_
   refine scompOK_three_of_card_dvd_2160 hb hk' ?_
-  rw [CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.centralizer_conj c ruThreeX0,
+  rw [centralizer_conj_eq c ruThreeX0,
     Subgroup.card_map_of_injective (MulAut.conj c).injective, hcard0]
 
 end Ru

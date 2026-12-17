@@ -160,3 +160,55 @@ theorem ggQ2_x_mem_Bs {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ggQ2LD_card_lie {lab : LargeEvenLabel} {ι : Type} [Fintype ι]
+    {M : CoxeterMatrix ι} (h : GGQ2LabelWeyl lab M) (hlab : GGQ2TBLabel lab) :
+    Fintype.card ι = GGQ2LieRank lab := by
+  unfold GGQ2TBLabel at hlab
+  rcases hlab with hA | hBC | hD | htwD | hF4 | htwE6 | hE7 | hE8
+  · obtain ⟨htag, -⟩ := hA
+    simp only [GGQ2LabelWeyl, htag] at h
+    obtain ⟨e, -⟩ := h
+    rw [Fintype.card_congr e.symm, Fintype.card_fin]
+    simp [GGQ2LieRank, htag]
+  · obtain ⟨htag | htag, -⟩ := hBC
+    · simp only [GGQ2LabelWeyl, htag] at h
+      obtain ⟨e, -⟩ := h
+      rw [Fintype.card_congr e.symm, Fintype.card_fin]
+      simp [GGQ2LieRank, htag]
+    · simp only [GGQ2LabelWeyl, htag] at h
+      obtain ⟨e, -⟩ := h
+      rw [Fintype.card_congr e.symm, Fintype.card_fin]
+      simp [GGQ2LieRank, htag]
+  · obtain ⟨htag, -⟩ := hD
+    simp only [GGQ2LabelWeyl, htag] at h
+    obtain ⟨e, -⟩ := h
+    rw [Fintype.card_congr e.symm, Fintype.card_fin]
+    simp [GGQ2LieRank, htag]
+  · obtain ⟨htag, -⟩ := htwD
+    simp only [GGQ2LabelWeyl, htag] at h
+    obtain ⟨e, -⟩ := h
+    rw [Fintype.card_congr e.symm, Fintype.card_fin]
+    simp [GGQ2LieRank, htag]
+  · simp only [GGQ2LabelWeyl, hF4] at h
+    obtain ⟨e, -⟩ := h
+    rw [Fintype.card_congr e.symm, Fintype.card_fin]
+    simp [GGQ2LieRank, hF4]
+  · simp only [GGQ2LabelWeyl, htwE6] at h
+    obtain ⟨e, -⟩ := h
+    rw [Fintype.card_congr e.symm, Fintype.card_fin]
+    simp [GGQ2LieRank, htwE6]
+  · simp only [GGQ2LabelWeyl, hE7] at h
+    obtain ⟨e, -⟩ := h
+    rw [Fintype.card_congr e.symm, Fintype.card_fin]
+    simp [GGQ2LieRank, hE7]
+  · simp only [GGQ2LabelWeyl, hE8] at h
+    obtain ⟨e, -⟩ := h
+    rw [Fintype.card_congr e.symm, Fintype.card_fin]
+    simp [GGQ2LieRank, hE8]
+
+end CFSG.StandardType

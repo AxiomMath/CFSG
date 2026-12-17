@@ -15,8 +15,6 @@ open CFSG.QuasithinUnique.A6Facts.Core
 @[expose] def normsB (c : List Nat) (F : List (List Nat)) : Bool :=
   F.all fun f => F.any fun u => cmul c f == cmul u c
 
-theorem d_nodup : dLit.Nodup := by decide +kernel
-
 theorem d_length : dLit.length = 8 := by decide +kernel
 
 theorem d_dihedral_check : dLit.any (fun ρ => dLit.any fun σ =>

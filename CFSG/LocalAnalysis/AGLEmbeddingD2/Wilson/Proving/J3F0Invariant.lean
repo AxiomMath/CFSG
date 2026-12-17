@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3F0Mat
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,12 +11,9 @@ namespace CFSG.AGLEmbeddingD2.Wilson.Proving.J3F0
 open Matrix
 open CFSG.AGLEmbeddingD2.Wilson.NormalizerAction (matS)
 
-theorem key3 (x : ZMod 3) : x = 0 ∨ x = 1 ∨ x = 2 := by
-  revert x; decide
-
 theorem scale_to_one (S : AddSubgroup (Fin 4 → ZMod 3)) (v : Fin 4 → ZMod 3) (hv : v ∈ S)
     (i : Fin 4) (hi : v i ≠ 0) : ∃ y ∈ S, y i = 1 := by
-  rcases key3 (v i) with h | h | h
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (v i) with h | h | h
   · exact absurd h hi
   · exact ⟨v, hv, h⟩
   · refine ⟨(2 : ℕ) • v, S.nsmul_mem hv 2, ?_⟩
@@ -237,7 +236,7 @@ theorem hyperplane_of_nf1 (S : AddSubgroup (Fin 4 → ZMod 3))
   have hxe : x = ![0, 1, x 2, x 3] := by
     ext k; fin_cases k <;> simp [h0, h1]
   rw [hxe] at hx
-  rcases key3 (x 2) with hb | hb | hb <;> rcases key3 (x 3) with hc | hc | hc <;>
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (x 2) with hb | hb | hb <;> rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (x 3) with hc | hc | hc <;>
     rw [hb, hc] at hx <;>
     first
     | exact nf1_0_0 S hS hx | exact nf1_0_1 S hS hx | exact nf1_0_2 S hS hx
@@ -252,7 +251,7 @@ theorem hyperplane_of_nf0 (S : AddSubgroup (Fin 4 → ZMod 3))
   have hxe : x = ![0, 0, 1, x 3] := by
     ext k; fin_cases k <;> simp [h0, h1, h2]
   rw [hxe] at hx
-  rcases key3 (x 3) with hc | hc | hc <;> rw [hc] at hx
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (x 3) with hc | hc | hc <;> rw [hc] at hx
   · exact nf0_0 S hS hx
   · exact nf0_1 S hS hx
   · exact nf0_2 S hS hx
@@ -262,12 +261,12 @@ theorem hyperplane_of_u (S : AddSubgroup (Fin 4 → ZMod 3))
     (hn : u 1 ≠ 0 ∨ u 2 ≠ 0) :
     (![0, 1, 0, 0] : Fin 4 → ZMod 3) ∈ S ∧ (![0, 0, 1, 0] : Fin 4 → ZMod 3) ∈ S ∧
       (![0, 0, 0, 1] : Fin 4 → ZMod 3) ∈ S := by
-  rcases key3 (u 1) with h1 | h1 | h1
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (u 1) with h1 | h1 | h1
   · have h2 : u 2 ≠ 0 := by
       rcases hn with hn | hn
       · exact absurd h1 hn
       · exact hn
-    rcases key3 (u 2) with h2' | h2' | h2'
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases (u 2) with h2' | h2' | h2'
     · exact absurd h2' h2
     · exact hyperplane_of_nf0 S hS u hu h0 h1 h2'
     · have hy : (2 : ℕ) • u ∈ S := S.nsmul_mem hu 2

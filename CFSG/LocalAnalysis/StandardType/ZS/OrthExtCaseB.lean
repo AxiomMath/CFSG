@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtSeven
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthClassDim3Aux
 public import CFSG.Quasithin.SteinbergBSBinaryCubeBound
 public import CFSG.Foundations.FactPrime
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -245,7 +246,7 @@ private theorem b_polar_eq {Q : QuadraticForm (ZMod p) U} {a a' : U} {c d : ZMod
       2 * (c - d * m ^ 2) / (c + d * m ^ 2) := by
   rw [QuadraticMap.polarBilin_apply_apply, QuadraticMap.polar_smul_right,
     QuadraticMap.polar_add_right, QuadraticMap.polar_smul_right, QuadraticMap.polar_smul_right,
-    hB, smul_zero, add_zero, CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul, hQa]
+    hB, smul_zero, add_zero, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hQa]
   rw [smul_eq_mul, smul_eq_mul]
   field_simp [hden, hc]
 
@@ -407,7 +408,7 @@ private theorem exists_four_lt_orderOf_reflStab_aux (hp : p ≠ 2) [Module.Finit
   have he0 : e ≠ 0 := fun h => hQe (by rw [h]; exact QuadraticMap.map_zero Q)
   have hh_eq : h = CFSG.ClassicalGroups.Orthogonal.reflect Q e :=
     DimThree.eq_of_isRefl_isIsom_of_apply_eq_neg hp hQ hD.isRefl (ho.isIsom hD.mem)
-      (isRefl_reflect hp hQe) (isIsom_reflect Q e) he0 hee (reflect_apply_self hQe)
+      (isRefl_reflect hp hQe) (isIsom_reflect Q e) he0 hee (ComponentClassification.HarrisLit.Hin.reflect_self_eq hQe)
   have hker : LinearMap.ker ((h : U →ₗ[ZMod p] U) - 1) =
       LinearMap.ker (QuadraticMap.polarBilin Q e) := by
     rw [hh_eq]
@@ -487,7 +488,7 @@ private theorem false_of_p_ge_eleven (hp : p ≠ 2) [Module.Finite (ZMod p) U]
   have hle := hdm.1 (φ ⟨x, hxB⟩) hxmem (φ ⟨y, hyB⟩) hymem hxR hyR
   omega
 
-private theorem false_of_card_movedGroup_eq_336_aux (hp : p ≠ 2) [Module.Finite (ZMod p) U]
+public theorem false_of_card_movedGroup_eq_336_aux (hp : p ≠ 2) [Module.Finite (ZMod p) U]
     (hD : LemmaTwoSevenData p G H B h) (h4 : Module.finrank (ZMod p) U = 4) (hp7 : p ≠ 7)
     (hcard : Nat.card (movedGroup B) = 336) (hdm : DMax p (movedGroup B) 4) : False := by
   have hsplitB : SplitSupport B 3 := by
@@ -515,11 +516,6 @@ private theorem false_of_card_movedGroup_eq_336_aux (hp : p ≠ 2) [Module.Finit
       · exact absurd (Fact.out : Nat.Prime 9) (by norm_num)
       · exact absurd (Fact.out : Nat.Prime 10) (by norm_num)
     exact false_of_p_ge_eleven hp hD h4 h11 hsplitB hdm
-
-theorem false_of_card_movedGroup_eq_336 (hp : p ≠ 2) [Module.Finite (ZMod p) U]
-    (hD : LemmaTwoSevenData p G H B h) (h4 : Module.finrank (ZMod p) U = 4) (hp7 : p ≠ 7)
-    (hcard : Nat.card (movedGroup B) = 336) (hdm : DMax p (movedGroup B) 4) : False :=
-  false_of_card_movedGroup_eq_336_aux hp hD h4 hp7 hcard hdm
 
 end CFSG.StandardType.ZS
 

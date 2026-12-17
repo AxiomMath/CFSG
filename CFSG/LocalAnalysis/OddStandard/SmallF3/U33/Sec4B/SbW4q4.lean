@@ -119,7 +119,7 @@ theorem w4q_sq_const_conj
     (hlτ : l * tau = tau * l) (hl₀τ : l₀ * tau = tau * l₀)
     (hc₁ : l * t * l⁻¹ * t⁻¹ = m * (l₀ * t * l₀⁻¹ * t⁻¹) * m⁻¹) :
     ∃ w ∈ fourGrp x₁ x₂, l * l = l₀ * l₀ * w := by
-  have hl₁ : m * l₀ * m⁻¹ ∈ ctxO t tau x₁ x₂ := (p0_normal_O t tau x₁ x₂).2 m hm l₀ hl₀
+  have hl₁ : m * l₀ * m⁻¹ ∈ ctxO t tau x₁ x₂ := (L34.O_normal_M t tau x₁ x₂).2 m hm l₀ hl₀
   obtain ⟨u, hu, hmu⟩ := w4q_conj_t_V hc hm
   obtain ⟨u', hu', hmu'⟩ := w4q_conj_tau_V hc hm
   have hτ1 : l * tau * l⁻¹ * tau⁻¹ = 1 := by rw [hlτ]; group

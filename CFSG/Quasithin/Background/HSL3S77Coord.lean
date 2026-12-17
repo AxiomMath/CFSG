@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HSL3S77Bridge
 public import CFSG.Quasithin.Background.HSL3S77Fix
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -85,7 +86,7 @@ theorem exists_model_th0 {V : Type*} [CommGroup V] [Finite V] {H : Subgroup (Mul
       rw [MulEquiv.symm_apply_apply]⟩
   have hcardV : Nat.card V = 2 ^ 6 := by
     rw [Nat.card_congr e₀.toEquiv]
-    exact card_pairMod_two card_zmod_two
+    exact card_pairMod_two Sporadic.Co1Patterson.TwistNative.card_zmod_two
   have h12 : V₁'.map e₀.toMonoidHom = V₁ (ZMod 2) ∨ V₁'.map e₀.toMonoidHom = V₂ (ZMod 2) := by
     rcases isInv_eq hinv with h | h | h | h
     · exfalso

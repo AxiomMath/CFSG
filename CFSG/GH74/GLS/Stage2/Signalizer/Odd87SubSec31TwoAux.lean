@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -51,11 +54,6 @@ theorem comp_eq_of_le_solvable_or_quasisimple {K J J' : Subgroup X}
     exact Group.IsPerfect.not_isSolvable ↥J inferInstance
   · exact (comp_eq_of_le_quasisimple hq hJ hJK).trans (comp_eq_of_le_quasisimple hq hJ' hJ'K).symm
 
-theorem le_normalizer_of_commute {A B : Subgroup X} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    B ≤ normalizer (A : Set X) := fun b hb =>
-  (Subgroup.centralizer_le_normalizer (A : Set X))
-    (Subgroup.mem_centralizer_iff.mpr fun a ha => h a ha b hb)
-
 variable [Finite X]
 
 theorem comp_le_or_le_of_commute {K₁ K₂ J : Subgroup X} (hcomm : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a)
@@ -66,10 +64,10 @@ theorem comp_le_or_le_of_commute {K₁ K₂ J : Subgroup X} (hcomm : ∀ a ∈ K
   have hJM : IsComponent (J.subgroupOf (K₁ ⊔ K₂)) := CFSG.LocalCores.component_overgroup hJ hJK
   have hN₁ : (K₁.subgroupOf (K₁ ⊔ K₂)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left]
-    exact sup_le Subgroup.le_normalizer (le_normalizer_of_commute hcomm)
+    exact sup_le Subgroup.le_normalizer (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm)
   have hN₂ : (K₂.subgroupOf (K₁ ⊔ K₂)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right]
-    exact sup_le (le_normalizer_of_commute fun a ha b hb => (hcomm b hb a ha).symm)
+    exact sup_le (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => (hcomm b hb a ha).symm)
       Subgroup.le_normalizer
   have hc₁ : ⁅J, K₁⁆ = ⊥ := by
     rcases CFSG.LocalCores.component_normal_subgroup hJM hN₁ with h | h
@@ -166,12 +164,6 @@ theorem isSolvable_statedSL_of_card_three {F : Type} [Field F] [Finite F] (h : N
       Nat.primeFactors_prime_pow (by norm_num) Nat.prime_two, Nat.Prime.primeFactors Nat.prime_three]
     decide
   exact CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two this
-
-theorem four_le_card_of_odd {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F))
-    (h3 : Nat.card F ≠ 3) : 4 ≤ Nat.card F := by
-  have h1 : 1 < Nat.card F := Finite.one_lt_card
-  obtain ⟨m, hm⟩ := hodd
-  omega
 
 theorem solvable_or_quasisimple_of_hasSL2Model {K : Type} [Group K] (h : HasSL2Model K Odd) :
     Group.IsSolvable K ∨ IsQuasisimple K := by

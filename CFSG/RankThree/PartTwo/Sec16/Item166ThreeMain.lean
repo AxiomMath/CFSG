@@ -82,7 +82,7 @@ private theorem step6_final (h : Sec17Std G A c L Y₀) {Z₁ E : Subgroup G}
     (Subgroup.eq_of_le_of_card_ge (H := S) (K := S ⊔ T) le_sup_left hRcard).symm
   have hTle : T ≤ S := by rw [← hsup]; exact le_sup_right
   have hQleS : Q₀ ≤ S :=
-    CFSG.GH74.GLS.Balance.le_of_inf_normalizer_le hS2
+    res1340_le_of_inf_normalizer_le hS2
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y₀) hSNQ hTle
   have hQNE : Q₀ ≤ Subgroup.normalizer (E : Set G) :=
     hQleS.trans (hSle.trans (perpOf_le_normalizer Z₁ E))

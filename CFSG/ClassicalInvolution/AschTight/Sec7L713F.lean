@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec7L713B
 public import CFSG.ClassicalInvolution.AschTight.Sec7L713D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,8 +43,8 @@ theorem keyOn_strong (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω
   have hHO : J ⊓ Subgroup.normalizer (W : Set G) ≤
       Subgroup.normalizer (oddCoreOf (J ⊓ Subgroup.centralizer (W : Set G)) : Set G) :=
     fun h hh => mem_normalizer_oddCoreOf_of_mem_normalizer
-      (mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_inf.mp hh).1)
-        (normalizer_le_normalizer_centralizer W (Subgroup.mem_inf.mp hh).2))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (Subgroup.mem_inf.mp hh).1)
+        (normalizer_le_normalizer_CE W (Subgroup.mem_inf.mp hh).2))
   have hRH : IsSylow2In R (J ⊓ Subgroup.normalizer (W : Set G)) :=
     ⟨le_inf hRJ hR.2, hRsyl.2.1, fun V' hV'H hV'2 hRV' =>
       hRsyl.2.2 V' (hV'H.trans inf_le_left) hV'2 hRV'⟩
@@ -77,23 +79,6 @@ theorem conjSub_eq_of_bar (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) (h611 : EtaM
   exact eq_of_le_sup hp hΩ h611 habel h67 hW hgT hR' hle (hΩ.conjInvariant g L hL) hK'
     (conjSub_mono hTL) hR'K'
 
-theorem isSylow2In_inf_of_normal {V X Y : Subgroup G} (hV : IsSylow2In V X)
-    (hYX : Y ≤ X) (hn : X ≤ Subgroup.normalizer (Y : Set G)) : IsSylow2In (V ⊓ Y) Y := by
-  refine ⟨inf_le_right, hV.2.1.to_le inf_le_left, fun T hTY hT2 hle => ?_⟩
-  obtain ⟨x, hx, hTx⟩ := exists_conj_le_of_isSylow2In hV hT2 (hTY.trans hYX)
-  have hxY : conjSub x⁻¹ Y = Y :=
-    mem_normalizer_iff_conjSub_eq.mp ((Subgroup.normalizer (Y : Set G)).inv_mem (hn hx))
-  have hTV : conjSub x⁻¹ T ≤ V ⊓ Y := by
-    refine le_inf ?_ ?_
-    · rw [conjSub_le_iff, inv_inv]
-      exact hTx
-    · have := conjSub_mono (n := x⁻¹) hTY
-      rwa [hxY] at this
-  have hcard : Nat.card T ≤ Nat.card ↥(V ⊓ Y) := by
-    rw [← natCard_conjSub T x⁻¹]
-    exact Subgroup.card_le_of_le hTV
-  exact (Subgroup.eq_of_le_of_card_ge hle hcard).symm
-
 theorem exists_invariant_DSet (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     (habel : EtaAbelian Ω) (h611 : EtaMeets Ω) {W : Subgroup G} (hW : W ∈ WSet Ω)
     {T L : Subgroup G} (hT : T ∈ DSet Ω W) (hL : L ∈ Ω) (hTL : T ≤ L) {a : G}
@@ -102,7 +87,7 @@ theorem exists_invariant_DSet (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaM
     ∃ T' ∈ DSet Ω W, T' ≤ L ∧ IsSylow2In T' L ∧ conjSub a T' = T' ∧ T' ≤ T ⊔ OCW W := by
   set H := L ⊓ Subgroup.normalizer (W : Set G) with hH
   have haH : a ∈ Subgroup.normalizer (H : Set G) :=
-    mem_normalizer_inf haL (Subgroup.le_normalizer haW)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf haL (Subgroup.le_normalizer haW)
   have hXN : Subgroup.zpowers a ⊔ H ≤ Subgroup.normalizer (H : Set G) :=
     sup_le (Subgroup.zpowers_le.mpr haH) Subgroup.le_normalizer
   obtain ⟨P, hP, haP⟩ := IsSylow2In.exists_ge ha2 (le_sup_left : Subgroup.zpowers a ≤ _ ⊔ H)

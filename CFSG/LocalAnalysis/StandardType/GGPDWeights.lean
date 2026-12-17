@@ -14,6 +14,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item413AutGen
 public import CFSG.RankThree.PartTwo.Sec4.Item47
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec8.Statements
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,17 +23,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly
 open Matrix
-
-private theorem pdw_three_ne_zero {K : Type} [Field K] (hK : ringChar K ≠ 3) :
-    (3 : K) ≠ 0 := by
-  intro h
-  have hdvd : ringChar K ∣ 3 := (ringChar.spec K 3).mp h
-  have hp : Nat.Prime 3 := by norm_num
-  rcases hp.eq_one_or_self_of_dvd _ hdvd with h1 | h3
-  · have h10 : (1 : K) = 0 := by
-      simpa using (ringChar.spec K (1 : ℕ)).mpr (by rw [h1])
-    exact one_ne_zero h10
-  · exact hK h3
 
 private theorem pdw_ofAdd_nsmul {α : Type*} [AddCommMonoid α] (e : α) (m : ℕ) :
     Multiplicative.ofAdd (m • e) = Multiplicative.ofAdd e ^ m := by
@@ -42,19 +33,6 @@ private theorem pdw_ofAdd_nsmul {α : Type*} [AddCommMonoid α] (e : α) (m : �
     change Multiplicative.ofAdd (m • e) * Multiplicative.ofAdd e =
       Multiplicative.ofAdd e ^ (m + 1)
     rw [ih, pow_succ]
-
-private theorem pdw_char_add {K : Type} [Field K] {ζ : K} (hζ : IsPrimitiveRoot ζ 3)
-    (x y : ZMod 3) : ggPDChar ζ (x + y) = ggPDChar ζ x * ggPDChar ζ y := by
-  simp only [ggPDChar]
-  rw [ZMod.val_add]
-  rw [← pow_eq_pow_mod (x.val + y.val) hζ.pow_eq_one]
-  exact pow_add ζ x.val y.val
-
-private theorem pdw_domain_pow_three (v : Multiplicative (Fin 4 → ZMod 3)) : v ^ 3 = 1 := by
-  change (3 : ℕ) • (Multiplicative.toAdd v) = 0
-  ext i
-  rw [Pi.smul_apply, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-  rfl
 
 private theorem pdw_decomp (v : Multiplicative (Fin 4 → ZMod 3)) :
     v = ∏ k : Fin 4, (Multiplicative.ofAdd (Pi.single k (1 : ZMod 3))) ^
@@ -170,7 +148,7 @@ theorem ggPD_weights {K : Type} [Field K] [IsAlgClosed K] (hK : ringChar K ≠ 3
         (ρ v : Matrix (Fin d) (Fin d) K).mulVec (b j) =
           ggPDChar ζ (u j ⬝ᵥ Multiplicative.toAdd v) • b j := by
   classical
-  have h3 : (3 : K) ≠ 0 := pdw_three_ne_zero hK
+  have h3 : (3 : K) ≠ 0 := three_ne_zero_of_ringChar hK
   have hcomm : ∀ x ∈ ρ.range, ∀ y ∈ ρ.range, x * y = y * x := by
     rintro x ⟨v, rfl⟩ y ⟨w, rfl⟩
     rw [← map_mul, ← map_mul, mul_comm]

@@ -10,6 +10,10 @@ import all CFSG.Fischer.F4
 public import Certificates.Certificate3079Base
 public import CFSG.Certificates.Kernel.MonsterB.BfsReplayTSound
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Init.Core
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Monster.B.TwoA.Unitary.OrbitInputs
 
 public section
 
@@ -35,7 +39,7 @@ theorem treeShape : TreeShape := by
 
 theorem et_spec : ∀ i < 1408, ∀ k < 17, tabE 17 11 ET i k < 1408 ∧
     o14VecArr[tabE 17 11 ET i k]! = Native.actD 22 n6RowArr[k]! o14VecArr[i]! :=
-  edge_sound kSizes.2.1 kSizes.2.2.1 kTau kRow kEdge
+  edge_sound kSizes.2.1 kSizes.2.2.1 kTau Batch3041.kRow kEdge
 
 theorem tauEdge_lt {i k : ℕ} (hi : i < 1408) (hk : k < 17) : tauEdge i k < 1408 := by
   have := (natCertOK_edge tau_ok (by rw [tau_size]; exact hi) hk).1
@@ -106,45 +110,45 @@ theorem np_spec : n6PermsArr.size = 17 ∧ ∀ k < 17, ∀ i < 891, (n6PermsArr[
 
 theorem mem_orb {A : Array ℕ} {M : ℕ} (h : Nat.beq (bitsOf A.toList) M = true) (x : ℕ) :
     x ∈ A ↔ M.testBit x = true := by
-  rw [← beq_true_iff.1 h, testBit_bitsOf, Array.mem_toList_iff]
+  rw [← CFSG.beq_eq_true.1 h, testBit_bitsOf, Array.mem_toList_iff]
 
 theorem part_spec : Nat.land MO0 MO1 = 0 ∧ Nat.lor MO0 MO1 = maskN 693 ∧ Nat.land MP0 MP1 = 0 ∧
     Nat.lor MP0 MP1 = maskN 891 := by
-  obtain ⟨a, b⟩ := andB_eq_true.1 kPart
-  obtain ⟨b, c⟩ := andB_eq_true.1 b
-  obtain ⟨c, d⟩ := andB_eq_true.1 c
-  exact ⟨beq_true_iff.1 a, beq_true_iff.1 b, beq_true_iff.1 c, beq_true_iff.1 d⟩
+  obtain ⟨a, b⟩ := CFSG.KC.SortTree.andB_true_iff.1 kPart
+  obtain ⟨b, c⟩ := CFSG.KC.SortTree.andB_true_iff.1 b
+  obtain ⟨c, d⟩ := CFSG.KC.SortTree.andB_true_iff.1 c
+  exact ⟨CFSG.beq_eq_true.1 a, CFSG.beq_eq_true.1 b, CFSG.beq_eq_true.1 c, CFSG.beq_eq_true.1 d⟩
 
 theorem mo_split {x : ℕ} (hx : x < 693) : MO1.testBit x = !MO0.testBit x := by
   have h1 := congrArg (fun z : ℕ => z.testBit x) part_spec.1
   have h2 := congrArg (fun z : ℕ => z.testBit x) part_spec.2.1
-  simp only [testBit_nland, testBit_nlor, testBit_maskN, Nat.zero_testBit, decide_eq_true hx] at h1 h2
+  simp only [CFSG.tb_land, CFSG.tb_lor, testBit_maskN, Nat.zero_testBit, decide_eq_true hx] at h1 h2
   cases a : MO0.testBit x <;> cases b : MO1.testBit x <;> simp_all
 
 theorem mp_split {x : ℕ} (hx : x < 891) : MP1.testBit x = !MP0.testBit x := by
   have h1 := congrArg (fun z : ℕ => z.testBit x) part_spec.2.2.1
   have h2 := congrArg (fun z : ℕ => z.testBit x) part_spec.2.2.2
-  simp only [testBit_nland, testBit_nlor, testBit_maskN, Nat.zero_testBit, decide_eq_true hx] at h1 h2
+  simp only [CFSG.tb_land, CFSG.tb_lor, testBit_maskN, Nat.zero_testBit, decide_eq_true hx] at h1 h2
   cases a : MP0.testBit x <;> cases b : MP1.testBit x <;> simp_all
 
 theorem mo0_lt {x : ℕ} (h : MO0.testBit x = true) : x < 693 := by
   by_contra hc
   have h2 := congrArg (fun z : ℕ => z.testBit x) part_spec.2.1
-  simp only [testBit_nlor, testBit_maskN, decide_eq_false hc, h, Bool.true_or] at h2
+  simp only [CFSG.tb_lor, testBit_maskN, decide_eq_false hc, h, Bool.true_or] at h2
   exact absurd h2 (by decide)
 
 theorem mn0_spec (j : ℕ) : MN0.testBit j = (decide (j < 891) && MP0.testBit (fget ISO j 10)) := by
-  rw [← beq_true_iff.1 kMN0, testBit_maskB, bit_eq]
+  rw [← CFSG.beq_eq_true.1 kMN0, testBit_maskB, CFSG.KC.F2Mat.bit_eq_testBit]
 
 theorem singPart_get {x : ℕ} (hx : x < 693) :
     singPart[x]! = if o14PtOrb[0]!.contains x then 0 else 1 := by
   unfold singPart
-  rw [getElem!_map' _ (by simpa using hx), range_get hx]
+  rw [CFSG.map_get! _ (by simpa using hx), range_get hx]
 
 theorem natPart_get {x : ℕ} (hx : x < 891) :
     natPart[x]! = if o14PlOrb[0]!.contains (b6IsoArr[x]! % 891) then 0 else 1 := by
   unfold natPart
-  rw [getElem!_map' _ (by simpa using hx), range_get hx]
+  rw [CFSG.map_get! _ (by simpa using hx), range_get hx]
 
 theorem singPart_01 {x : ℕ} (hx : x < 693) : singPart[x]! = 0 ∨ singPart[x]! = 1 := by
   rw [singPart_get hx]
@@ -192,11 +196,11 @@ theorem xp_eq {c : ℕ} (hc : c < 12) : xp XP c = maskB 693 fun i => bit (fget S
   have h : allN 12 (fun c => Nat.beq (xp XP c) (maskB 693 fun i => bit (fget SGL i 12) c)) =
     true := kXP
   rw [allN_iff] at h
-  exact beq_true_iff.1 (h c hc)
+  exact CFSG.beq_eq_true.1 (h c hc)
 
 theorem planes_sing (i : ℕ) (hi : i < 693) : PlanesAt XP i (singVec ⟨i, hi⟩) := by
   intro t s hs
-  rw [xp_eq (by omega), testBit_maskB, decide_eq_true hi, Bool.true_and, bit_eq, ← sing_get hi]
+  rw [xp_eq (by omega), testBit_maskB, decide_eq_true hi, Bool.true_and, CFSG.KC.F2Mat.bit_eq_testBit, ← sing_get hi]
   change _ = fb (vec6 b6SingArr[i]! t) s
   rw [fb_vec6 _ _ hs, two_mul]
 
@@ -206,7 +210,7 @@ theorem bit_frb {k : ℕ} (hk : k < 17) : bit FRB k = decide (b6FrobArr[k]! = 1)
       Nat.beq (Nat.land (Nat.shiftRight FRB (Nat.mul k 1)) (maskN 1)) 1
     rw [show Nat.mul k 1 = k from Nat.mul_one k]
     rfl
-  rw [e, (frb_spec.2 k hk).2, Bool.eq_iff_iff, beq_true_iff, decide_eq_true_iff]
+  rw [e, (frb_spec.2 k hk).2, Bool.eq_iff_iff, CFSG.beq_eq_true, decide_eq_true_iff]
 
 theorem imV_eq (k : ℕ) (hk : k < 17) (v : V6) :
     imV (bit FRB k) (fun r => permTab 6 12 MATP r k) v = b6Map ⟨k, hk⟩ v := by
@@ -240,7 +244,7 @@ theorem edgeOK_spec {B NW Ed o n ng N : ℕ} (h : CFSG.KC.Orb14.edgeOK B NW Ed o
   intro l hl k hk
   rw [CFSG.KC.Orb14.edgeOK, allN_iff] at h
   have := (allN_iff _ _).1 (h l hl) k hk
-  exact beq_true_iff.1 this
+  exact CFSG.beq_eq_true.1 this
 
 theorem edge_pick {B NW N : ℕ} (h : ∀ o ∈ [0, 176, 352, 528, 704, 880, 1056, 1232],
     CFSG.KC.Orb14.edgeOK B NW ET o 176 17 N = true) {i k : ℕ} (hi : i < 1408) (hk : k < 17) :
@@ -301,7 +305,7 @@ theorem schS : schreierOK singGenArr singT singI singPart 693 = true := by
   exact schreierOK_of_sets pgS treeShape (fun x hx => singPart_01 hx)
     (fun i x => (fget SB i 693).testBit x = true)
     (fun x hx => by
-      rw [beq_true_iff.1 (andB_eq_true.1 kBase).1, singPart_zero hx])
+      rw [CFSG.beq_eq_true.1 (CFSG.KC.SortTree.andB_true_iff.1 kBase).1, singPart_zero hx])
     (fun i hi k hk => tauEdge_lt hi hk) (hedge_of netS hE) (fun i h0 hi => tauEdge_tree h0 hi)
 
 theorem schN : schreierOK n6PermsArr natT natI natPart 891 = true := by
@@ -309,7 +313,7 @@ theorem schN : schreierOK n6PermsArr natT natI natPart 891 = true := by
   exact schreierOK_of_sets pgN treeShape (fun x hx => natPart_01 hx)
     (fun i x => (fget SBN i 891).testBit x = true)
     (fun x hx => by
-      rw [beq_true_iff.1 (andB_eq_true.1 kBase).2, natPart_zero hx])
+      rw [CFSG.beq_eq_true.1 (CFSG.KC.SortTree.andB_true_iff.1 kBase).2, natPart_zero hx])
     (fun i hi k hk => tauEdge_lt hi hk) (hedge_of netN hE) (fun i h0 hi => tauEdge_tree h0 hi)
 
 theorem sel_ok : ∀ r < o14PtSel.size, o14PtSel[r]!.1 < 1408 ∧ o14PtSel[r]!.2 < 17 := by
@@ -321,7 +325,7 @@ theorem selN_ok : ∀ r < o14PlSel.size, o14PlSel[r]!.1 < 1408 ∧ o14PlSel[r]!.
   decide
 
 theorem testBit_pw2' {a x : ℕ} (h : (pw2 a).testBit x = true) : x = a := by
-  rw [testBit_pw2, decide_eq_true_iff] at h
+  rw [CFSG.KC.BfsPin.testBit_pw2, decide_eq_true_iff] at h
   exact h.symm
 
 theorem selAct_lt {gen : Array (Array ℕ)} {N : ℕ} (hg : PermGens gen N) {sel : Array (ℕ × ℕ)}
@@ -332,7 +336,7 @@ theorem selAct_lt {gen : Array (Array ℕ)} {N : ℕ} (hg : PermGens gen N) {sel
   have he := tauEdge_lt hi hk
   have hT := transArr_perm hg treeShape
   unfold selAct
-  rw [getElem!_map' invPermArr (by rw [transArr_size]; exact he)]
+  rw [CFSG.map_get! invPermArr (by rw [transArr_size]; exact he)]
   exact (invPermArr_spec (hT _ he) _ (hg.lt _ hk _ ((hT _ hi).lt x hx))).1
 
 theorem reachS (root L R : ℕ) (hR : R = pw2 root) (hroot : root < 693) :

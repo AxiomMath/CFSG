@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.SmallCases.DisconnectedSplit
 public import CFSG.GH74.Uniqueness.Section174Frame
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.StronglyEmbedded.UniqueCosetBasic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -21,31 +22,6 @@ namespace T8
 section FourGen
 
 variable {G : Type} [Group G]
-
-private theorem mul_self_of_commute_gen {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : x * y = y * x) : x * y * (x * y) = 1 := by
-  calc x * y * (x * y) = x * (y * x) * y := by group
-    _ = x * (x * y) * y := by rw [hxy]
-    _ = (x * x) * (y * y) := by group
-    _ = 1 := by rw [hx, hy]; group
-
-private theorem mul_ne_one_of_ne_gen {x y : G} (hx : x * x = 1) (hxy : x ≠ y) : x * y ≠ 1 := by
-  intro h
-  apply hxy
-  calc x = x * 1 := (mul_one x).symm
-    _ = x * (x * y) := by rw [h]
-    _ = y := by rw [← mul_assoc, hx, one_mul]
-
-private theorem commute_mul_conj_gen {d r : G} (hd : d * d = 1)
-    (hr : r * (d * r * d⁻¹) = (d * r * d⁻¹) * r) :
-    d * (r * (d * r * d⁻¹)) = (r * (d * r * d⁻¹)) * d := by
-  have hdi : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
-  rw [hdi] at hr ⊢
-  calc d * (r * (d * r * d)) = d * ((d * r * d) * r) := by rw [hr]
-    _ = (d * d) * r * (d * r) := by group
-    _ = r * (d * r) := by rw [hd, one_mul]
-    _ = r * (d * r * (d * d)) := by rw [hd, mul_one]
-    _ = (r * (d * r * d)) * d := by group
 
 variable [Finite G] {Ω : Set (Subgroup G)}
 
@@ -197,16 +173,16 @@ theorem exists_four_group_gen {K : Subgroup G} {S' : Sylow 2 G} {R : Subgroup G}
     hcent hX₂Ω hX₂S hz₂F
   have k2' : ∀ Y ∈ RSet Ω, Y ≤ (S' : Subgroup G) → ∀ y ∈ Y, z₂' * y = y * z₂' :=
     hcent hX₂'Ω hX₂'S hz₂'
-  have e1sq : z * z₁' * (z * z₁') = 1 := mul_self_of_commute_gen hzsq hz₁'sq c1
-  have e2sq : z₂ * z₂' * (z₂ * z₂') = 1 := mul_self_of_commute_gen hz₂sq hz₂'sq c6
-  have e1ne : z * z₁' ≠ 1 := mul_ne_one_of_ne_gen hzsq n1
-  have e2ne : z₂ * z₂' ≠ 1 := mul_ne_one_of_ne_gen hz₂sq n2
+  have e1sq : z * z₁' * (z * z₁') = 1 := mul_self_of_commute hzsq hz₁'sq c1
+  have e2sq : z₂ * z₂' * (z₂ * z₂') = 1 := mul_self_of_commute hz₂sq hz₂'sq c6
+  have e1ne : z * z₁' ≠ 1 := mul_ne_one_of_ne hzsq n1
+  have e2ne : z₂ * z₂' ≠ 1 := mul_ne_one_of_ne hz₂sq n2
   have hdc1 : d * (z * z₁') = (z * z₁') * d := by
     rw [hz₁'def]
-    exact commute_mul_conj_gen hdd (by rw [← hz₁'def]; exact c1)
+    exact commute_mul_conj hdd (by rw [← hz₁'def]; exact c1)
   have hdc2 : d * (z₂ * z₂') = (z₂ * z₂') * d := by
     rw [hz₂'def]
-    exact commute_mul_conj_gen hdd (by rw [← hz₂'def]; exact c6)
+    exact commute_mul_conj hdd (by rw [← hz₂'def]; exact c6)
   have e12 : (z * z₁') * (z₂ * z₂') = (z₂ * z₂') * (z * z₁') :=
     ((Commute.mul_right (show Commute z z₂ from c2) (show Commute z z₂' from c3)).mul_left
       (Commute.mul_right (show Commute z₁' z₂ from c4) (show Commute z₁' z₂' from c5)))
@@ -232,8 +208,8 @@ theorem exists_four_group_gen {K : Subgroup G} {S' : Sylow 2 G} {R : Subgroup G}
     have hAv : z * z₂ * (z * z₁') = z * z₁' * (z * z₂) :=
       ((Commute.mul_right (Commute.refl z) (show Commute z z₁' from c1)).mul_left
         (Commute.mul_right (show Commute z₂ z from c2.symm) (show Commute z₂ z₁' from c4.symm)))
-    refine ⟨z * z₂, z * z₁', S'.mul_mem hzS hz₂S, e1S, mul_ne_one_of_ne_gen hzsq n3, e1ne, ?_,
-      mul_self_of_commute_gen hzsq hz₂sq c2, e1sq, hAv, hdA, hdc1,
+    refine ⟨z * z₂, z * z₁', S'.mul_mem hzS hz₂S, e1S, mul_ne_one_of_ne hzsq n3, e1ne, ?_,
+      mul_self_of_commute hzsq hz₂sq c2, e1sq, hAv, hdA, hdc1,
       fun Y hY hYS y hy => hcentmul (k1 Y hY hYS y hy) (k2 Y hY hYS y hy), ke1⟩
     intro h
     exact n4 (mul_left_cancel h)

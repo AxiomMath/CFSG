@@ -8,17 +8,6 @@ namespace CFSG
 
 namespace FiveTransitive.CyclicTwoAutomorphismKernel
 
-theorem automorphism_two_group
-    {Q : Type*} [Group Q] [Finite Q] [IsCyclic Q] (hQ : IsPGroup 2 Q) :
-    IsPGroup 2 (MulAut Q) := by
-  let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hQ
-  apply IsPGroup.of_card (n := n - 1)
-  rw [IsCyclic.card_mulAut, hn]
-  cases n with
-  | zero => simp
-  | succ n => simp [Nat.totient_prime_pow_succ Nat.prime_two]
-
 theorem hom_eq_one_of_sylow_le_kernel
     {G H : Type*} [Group G] [Finite G] [Group H] {p : ℕ} [Fact p.Prime]
     (hH : IsPGroup p H) (f : G →* H) (S : Sylow p G)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Sporadic.Schreier.J4SNoCompGen
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.J4Count.HOrder
+import Certificates.Kernel.J4Count.KFacts
 
 public noncomputable section
 
@@ -10,10 +13,6 @@ namespace CFSG.Sporadic.J4Schreier.NoComp
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native CFSG.Sporadic.GLQ CFSG.Sporadic.SmallF2
 open CFSG.Sporadic.SmallF2.Native CFSG.SectionRank.Native MulAction
 
-theorem N_le_centralizer_of_mem {n : J} (hn : n ∈ N) :
-    N ≤ Subgroup.centralizer ({n} : Set J) := fun m hm =>
-  Subgroup.mem_centralizer_singleton_iff.2 (N_comm n hn m hm).symm
-
 theorem centralizer_N_inf_H :
     Subgroup.centralizer (N : Set J) ⊓ H = N :=
   QT_unique_J4_local_normal_module_irreducible.2.2.2.2.2.2.2.2.2
@@ -21,7 +20,7 @@ theorem centralizer_N_inf_H :
 theorem not_isComponent_centralizer_η14
     (B : Subgroup (Subgroup.centralizer ({η 14} : Set J))) :
     ¬ CFSG.IsComponent B := by
-  have hNX := N_le_centralizer_of_mem (η_mem_N 14)
+  have hNX := N_le_centralizer (η_mem_N 14)
   refine CFSG.LocalCores.not_isComponent_of_self_centralizing
     (R := N.subgroupOf (Subgroup.centralizer ({η 14} : Set J))) ⟨fun r hr x => ?_⟩ ?_ ?_ B
   · rw [Subgroup.mem_subgroupOf] at hr ⊢
@@ -69,7 +68,7 @@ theorem DSub_subset
     exact ⟨a ^^^ b, td_check.2.1 a ha b hb, (η_xor a b).symm⟩
   | inv x _ hx =>
     obtain ⟨a, ha, rfl⟩ := hx
-    exact ⟨a, ha, η_inv a⟩
+    exact ⟨a, ha, KC.J4FixC.η_inv_self a⟩
 
 theorem DSub_le_N :
     DSub ≤ N := fun m hm => by
@@ -121,7 +120,7 @@ theorem kd_word {l e : ℕ} (hl : l = 5 ∨ l = 6) (he : e ∈ dSets[l]!) :
 
 theorem mem_H_iff_smul_v
     {g : J} : g ∈ H ↔ g • v = v := by
-  rw [H_eq_Hj, ← stabilizer_v_eq_Hj, mem_stabilizer_iff]
+  rw [CertificateChecks.KernelJ4Count.H_eq_Hj', ← CertificateChecks.KernelJ4Count.stabilizer_v_eq_Hj', mem_stabilizer_iff]
 
 theorem dSets_small {l a : ℕ} (hl : l < 7) (ha : a ∈ dSets[l]!) : l = 5 ∨ l = 6 := by
   interval_cases l <;> simp_all [dSets]
@@ -212,34 +211,6 @@ theorem mem_chainSub {L : Subgroup G} {b : ℕ → G} {x : G} {m : ℕ} :
     · rintro ⟨h1, h2⟩
       exact ⟨⟨h1, fun i hi => h2 i (by omega)⟩, h2 m (by omega)⟩
 
-theorem card_mul_card_inf_le [Finite G] (L : Subgroup G) (b : G) (n : ℕ) (t : ℕ → G)
-    (ht : ∀ k < n, t k ∈ L)
-    (hd : ∀ k < n, ∀ k' < n, t k * b * (t k)⁻¹ = t k' * b * (t k')⁻¹ → k = k') :
-    n * Nat.card ↥(L ⊓ Subgroup.centralizer {b}) ≤ Nat.card ↥L := by
-  classical
-  have hs : ∀ s : ↥(L ⊓ Subgroup.centralizer {b}), (s : G) * b * (s : G)⁻¹ = b := by
-    intro s
-    have := Subgroup.mem_centralizer_iff.1 s.2.2 b (Set.mem_singleton b)
-    rw [mul_inv_eq_iff_eq_mul]
-    exact this.symm
-  let f : Fin n × ↥(L ⊓ Subgroup.centralizer {b}) → ↥L := fun p =>
-    ⟨t p.1 * p.2, L.mul_mem (ht _ p.1.2) p.2.2.1⟩
-  have hf : Function.Injective f := by
-    rintro ⟨k, s⟩ ⟨k', s'⟩ h
-    have h1 : t k * (s : G) = t k' * (s' : G) := congrArg Subtype.val h
-    have h2 : t k * b * (t k)⁻¹ = t k' * b * (t k')⁻¹ := by
-      calc t k * b * (t k)⁻¹ = t k * ((s : G) * b * (s : G)⁻¹) * (t k)⁻¹ := by rw [hs]
-        _ = (t k * (s : G)) * b * (t k * (s : G))⁻¹ := by group
-        _ = (t k' * (s' : G)) * b * (t k' * (s' : G))⁻¹ := by rw [h1]
-        _ = t k' * ((s' : G) * b * (s' : G)⁻¹) * (t k')⁻¹ := by group
-        _ = t k' * b * (t k')⁻¹ := by rw [hs]
-    have hk : k = k' := Fin.ext (hd k k.2 k' k'.2 h2)
-    subst hk
-    have : (s : G) = s' := mul_left_cancel h1
-    rw [Subtype.ext this]
-  have := Nat.card_le_card_of_injective f hf
-  simpa [Nat.card_prod] using this
-
 theorem prod_mul_card_chainSub_le [Finite G] (L : Subgroup G) (b : ℕ → G) (cnt : ℕ → ℕ)
     (t : ℕ → ℕ → G) (m : ℕ) (ht : ∀ j < m, ∀ k < cnt j, t j k ∈ chainSub L b j)
     (hd : ∀ j < m, ∀ k < cnt j, ∀ k' < cnt j,
@@ -249,7 +220,7 @@ theorem prod_mul_card_chainSub_le [Finite G] (L : Subgroup G) (b : ℕ → G) (c
   | zero => simp [chainSub]
   | succ m ih =>
     have ih' := ih (fun j hj => ht j (by omega)) (fun j hj => hd j (by omega))
-    have h1 := card_mul_card_inf_le (chainSub L b m) (b m) (cnt m) (t m) (ht m (by omega))
+    have h1 := orbit_stab_bound (chainSub L b m) (b m) (cnt m) (t m) (ht m (by omega))
       (hd m (by omega))
     rw [Finset.prod_range_succ]
     calc (∏ j ∈ Finset.range m, cnt j) * cnt m * Nat.card ↥(chainSub L b (m + 1))
@@ -352,7 +323,7 @@ theorem eq_one_of_mem_K_of_comm
     {k : J} (hk : k ∈ K) (hc : ∀ i < 7, baseElt i * k = k * baseElt i) :
     k = 1 := by
   have hb := prod_mul_card_chainSub_le K baseElt (fun j => chainCnt[j]!) trElt 7 chain_ht chain_hd
-  rw [chain_cnt_prod, card_K] at hb
+  rw [chain_cnt_prod, CertificateChecks.KernelJ4Count.card_K'] at hb
   have h1 : Nat.card (chainSub K baseElt 7) ≤ 1 := by omega
   have hmem : k ∈ chainSub K baseElt 7 := mem_chainSub.2 ⟨hk, hc⟩
   have hbot := Subgroup.eq_bot_of_card_le (chainSub K baseElt 7) h1
@@ -375,7 +346,7 @@ theorem not_isComponent_centralizer_η1
     (B : Subgroup (Subgroup.centralizer ({η 1} : Set J))) :
     ¬ CFSG.IsComponent B := by
   intro hB
-  have hNX := N_le_centralizer_of_mem (η_mem_N 1)
+  have hNX := N_le_centralizer (η_mem_N 1)
   set L : Subgroup (Subgroup.centralizer ({η 1} : Set J)) :=
     H.subgroupOf (Subgroup.centralizer ({η 1} : Set J)) with hL
   rcases CFSG.LocalCores.component_normal_subgroup hB (Subgroup.normalCore_normal L) with h | h
@@ -425,7 +396,7 @@ theorem not_isComponent_centralizer_η1
         have := hcomm 1 (by norm_num)
         rw [baseElt, show chainBase[1]! = 14 from rfl] at this
         exact this.symm
-      obtain ⟨n, hn, k, hk, hnk⟩ := exists_mul_of_mem_H (centralizer_η14_le_H h14)
+      obtain ⟨n, hn, k, hk, hnk⟩ := CertificateChecks.KernelJ4Count.exists_mul_of_mem_H' (centralizer_η14_le_H h14)
       have hk1 : k = 1 := by
         refine eq_one_of_mem_K_of_comm hk fun i hi => ?_
         have h1 := hcomm i hi
@@ -437,7 +408,7 @@ theorem not_isComponent_centralizer_η1
           _ = n * (k * baseElt i) := by rw [mul_assoc]
       rw [hnk, hk1, mul_one]
       exact hn
-    refine CFSG.LocalCores.not_isSolvable_of_isComponent hB
+    refine Quasithin.E3.component_not_isSolvable hB
       (Group.isSolvable_of_comm fun p q => Subtype.ext (Subtype.ext ?_))
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mul]
     exact N_comm _ (hBN p p.2) _ (hBN q q.2)

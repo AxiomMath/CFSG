@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2Leaves
 public import CFSG.GH74.GLS.C3.Layer1.Th2SigHalf
 public import CFSG.GH74.GLS.C3.Layer1.Split
 public import CFSG.GH74.GLS.C3.Layer1.BackBasic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -40,12 +44,6 @@ theorem exists_sylow_cap [Finite G] {N C : Subgroup G} (hNC : N ≤ C) {y : G} (
   rw [heq]
   exact hT0
 
-theorem exists_coatom_ge [Finite G] {N : Subgroup G} (h : N ≠ ⊤) :
-    ∃ M : Subgroup G, IsCoatom M ∧ N ≤ M := by
-  rcases eq_top_or_exists_le_coatom N with h' | ⟨M, hM, hNM⟩
-  · exact absurd h' h
-  · exact ⟨M, hM, hNM⟩
-
 theorem exists_th2Std [Finite G] {x y : G} {K : Subgroup G} (h : IsV2StarStar x y K) :
     ∃ T S : Subgroup G, Th2Std x y K T S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -62,50 +60,6 @@ theorem exists_th2Std [Finite G] {x y : G} {K : Subgroup G} (h : IsV2StarStar x 
     rw [Subgroup.relIndex_top_right]
     exact S0.not_dvd_index
   exact ⟨T, S0, ⟨h, ⟨hT, hTN⟩, hyT, hSsyl, hS0⟩⟩
-
-theorem exists_involution_mem [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) (hne : P ≠ ⊥) :
-    ∃ u ∈ P, orderOf u = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hP.exists_card_eq
-  have hn1 : n ≠ 0 := by
-    rintro rfl
-    apply hne
-    rw [pow_zero] at hn
-    exact Subgroup.card_eq_one.1 hn
-  have hdvd : 2 ∣ Nat.card P := by rw [hn]; exact dvd_pow_self 2 hn1
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
-  exact ⟨x, x.2, by rw [← hx]; exact Subgroup.orderOf_coe x⟩
-
-theorem exists_mem_normalizer_of_lt [Finite G] {T S : Subgroup G} (hS : IsPGroup 2 S)
-    (hTS : T < S) : ∃ a ∈ S, a ∈ normalizer (T : Set G) ∧ a ∉ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent ↥S := hS.isNilpotent
-  have hlt : T.subgroupOf S < ⊤ := by
-    refine lt_top_iff_ne_top.2 fun htop => ?_
-    apply hTS.not_ge
-    intro s hs
-    have : (⟨s, hs⟩ : ↥S) ∈ T.subgroupOf S := by rw [htop]; trivial
-    exact this
-  have h := Group.normalizerCondition_of_isNilpotent (G := ↥S) (T.subgroupOf S) hlt
-  obtain ⟨a, haN, haT⟩ := IsConcreteLE.exists_of_lt h
-  refine ⟨a, a.2, ?_, fun h' => haT ?_⟩
-  · rw [Subgroup.mem_normalizer_iff]
-    intro g
-    rw [Subgroup.mem_normalizer_iff] at haN
-    constructor
-    · intro hg
-      have := (haN ⟨g, hTS.le hg⟩).1 (by rw [Subgroup.mem_subgroupOf]; exact hg)
-      rw [Subgroup.mem_subgroupOf] at this
-      exact this
-    · intro hg
-      have hgS : g ∈ S := by
-        have : (a : G) * g * (a : G)⁻¹ ∈ S := hTS.le hg
-        have h2 := S.mul_mem (S.mul_mem (S.inv_mem a.2) this) a.2
-        simpa [mul_assoc] using h2
-      have := (haN ⟨g, hgS⟩).2 (by rw [Subgroup.mem_subgroupOf]; exact hg)
-      rw [Subgroup.mem_subgroupOf] at this
-      exact this
-  · rw [Subgroup.mem_subgroupOf]; exact h'
 
 theorem exists_minSubnormal [Finite G] {K M : Subgroup G} (hKM : K ≤ M) :
     ∃ L : Subgroup G, IsMinSubnormalIn K M L := by
@@ -131,30 +85,6 @@ theorem pPrimeCoreOf_le_of_subnormal [Finite G] {L M : Subgroup G} (h : IsSubnor
   have h1 := CFSG.Walter.map_pPrimeCore_le_of_isSubnormal h.2
   rw [TwoThin.pPrimeCoreOf_eq_map_subgroupOf h.1]
   exact Subgroup.map_mono h1
-
-theorem mem_normalizer_sup {A B : Subgroup G} {c : G} (hA : c ∈ normalizer (A : Set G))
-    (hB : c ∈ normalizer (B : Set G)) : c ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ {c : G}, c ∈ normalizer (A : Set G) → c ∈ normalizer (B : Set G) →
-      ∀ k ∈ A ⊔ B, c * k * c⁻¹ ∈ A ⊔ B := by
-    intro c hA hB k hk
-    rw [Subgroup.sup_eq_closure] at hk
-    induction hk using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with hx | hx
-      · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.1 hA x).1 hx)
-      · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.1 hB x).1 hx)
-    | one => simp
-    | mul x y _ _ hx hy =>
-      have : c * (x * y) * c⁻¹ = (c * x * c⁻¹) * (c * y * c⁻¹) := by group
-      rw [this]; exact Subgroup.mul_mem _ hx hy
-    | inv x _ hx =>
-      have : c * x⁻¹ * c⁻¹ = (c * x * c⁻¹)⁻¹ := by group
-      rw [this]; exact Subgroup.inv_mem _ hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨key hA hB h, fun hh => ?_⟩
-  have := key (Subgroup.inv_mem _ hA) (Subgroup.inv_mem _ hB) _ hh
-  simpa [mul_assoc] using this
 
 theorem comm_mem_sup {O A B : Subgroup G} {c : G} (hAO : A ≤ normalizer (O : Set G))
     (hBO : B ≤ normalizer (O : Set G))
@@ -246,7 +176,7 @@ theorem cmbar_eq_cmk [Finite G] {K L M : Subgroup G}
       exact L.mul_mem hl (hnorm c hcM l⁻¹ (L.inv_mem hl))
     exact inf_le_pPrimeCoreOf hLM ⟨h1, h2⟩
   · rintro ⟨hcM, hcN1, _, hcomm⟩
-    refine ⟨hcM, mem_normalizer_sup hcN1 (hNO c hcM), hNO c hcM, ?_⟩
+    refine ⟨hcM, mem_normalizer_sup_of_mem hcN1 (hNO c hcM), hNO c hcM, ?_⟩
     refine comm_mem_sup (O := pPrimeCoreOf 2 M) (A := L) (B := pPrimeCoreOf 2 M) ?_ ?_ ?_ ?_
     · exact fun l hl => hNO l (hLM hl)
     · exact fun o ho => Subgroup.le_normalizer ho
@@ -315,7 +245,7 @@ theorem sylow_TM [Finite G] {M L T Q : Subgroup G} {x : G}
   have hP0ne : P0 ≠ ⊥ := by
     intro h
     exact hne2 ((Subgroup.map_eq_bot_iff_of_injective _ W.subtype_injective).1 h)
-  obtain ⟨u, huP0, hu2⟩ := exists_involution_mem hP0p hP0ne
+  obtain ⟨u, huP0, hu2⟩ := CFSG.exists_orderOf_eq_two_of_isPGroup hP0p hP0ne
   obtain ⟨u', ⟨huH, huZ⟩, rfl⟩ := huP0
   have huQ : (u' : G) ∈ Q := huH
   have hucomm : ∀ w ∈ W, (u' : G) * w = w * (u' : G) := by
@@ -343,21 +273,6 @@ theorem normalizer_ne_top_of_simple (hs : IsSimpleGroup G) {H : Subgroup G} (h1 
   rcases hs.eq_bot_or_eq_top_of_normal H with h | h
   · exact h1 h
   · exact h2 h
-
-theorem centralizer_ne_top_of_simple (hs : IsSimpleGroup G) (hn : ∃ a b : G, a * b ≠ b * a) {x : G}
-    (hx : x ≠ 1) : centralizer ({x} : Set G) ≠ ⊤ := by
-  intro htop
-  have hz : x ∈ center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have : g ∈ centralizer ({x} : Set G) := by rw [htop]; trivial
-    exact mem_centralizer_singleton_iff.1 this
-  rcases hs.eq_bot_or_eq_top_of_normal (center G) with h | h
-  · rw [h, Subgroup.mem_bot] at hz
-    exact hx hz
-  · obtain ⟨a, b, hab⟩ := hn
-    have : a ∈ center G := by rw [h]; trivial
-    exact hab (Subgroup.mem_center_iff.1 this b).symm
 
 open CFSG.GH74.GLS.C3.Layer1 in
 theorem hyp9_of_choice [Finite G] (hG : C3Hyp G) {x y : G} {K T S M : Subgroup G}
@@ -421,7 +336,7 @@ theorem hyp9_of_choice [Finite G] (hG : C3Hyp G) {x y : G} {K T S M : Subgroup G
     · exact absurd h1.terminal hnt
     · by_contra hnS
       have hTS : T < S := lt_of_le_of_ne hstd.T_le_S fun h => hnS (h ▸ hstd.sylowS)
-      obtain ⟨a, haS, haN, haT⟩ := exists_mem_normalizer_of_lt hstd.sylowS.isPGroup hTS
+      obtain ⟨a, haS, haN, haT⟩ := exists_mem_normalizer_not_mem_of_lt_isPGroup_two hstd.sylowS.isPGroup hTS
       obtain ⟨hrk', hnorm⟩ := hts G hG x y K T S M ρ B h2 hQ4 hK hTS
       have hb := (h82 G hG x y K T S M ρ B h2).2.1
       have hN : normalizer ((ρ.Tstar x K T S : Subgroup G) : Set G) ≤
@@ -473,7 +388,7 @@ theorem exists_th2M2_of_positiveTheta
       rw [htop, Subgroup.card_top]
     rwa [hcard] at hodd
   obtain ⟨M, hM, hNM⟩ :=
-    Th2.exists_coatom_ge (Th2.normalizer_ne_top_of_simple hs hθ hθtop)
+    exists_coatom_ge (Th2.normalizer_ne_top_of_simple hs hθ hθtop)
   exact ⟨M, hstd, hnt, hρ, hB, hallE, hallBal, hθ, hrank, hM, hNM⟩
 
 theorem s_thm2_rank4_of_leaves (h628 : B_thm2_v2ss) (h73 : B_thm2_p73) (h72c : B_thm2_p72c)
@@ -499,9 +414,9 @@ theorem s_thm2_rank4_of_leaves (h628 : B_thm2_v2ss) (h73 : B_thm2_p73) (h72c : B
       exact absurd this (by norm_num)
     have hK2 : K ≠ ⊤ := by
       intro h
-      apply Th2.centralizer_ne_top_of_simple hsimple hnab hx1
+      apply asm_centralizer_ne_top hsimple hnab hx1
       exact eq_top_iff.2 (h ▸ hstd.v2ss.isV2Triple.1.1.2.1)
-    obtain ⟨M, hM, hNM⟩ := Th2.exists_coatom_ge (Th2.normalizer_ne_top_of_simple hsimple hK1 hK2)
+    obtain ⟨M, hM, hNM⟩ := exists_coatom_ge (Th2.normalizer_ne_top_of_simple hsimple hK1 hK2)
     obtain ⟨L, hA, hB⟩ := Th2.hyp9_of_choice hG h82 h83 h84 h85 h812 hPU3 hc5 hI_M hts
       (Or.inl ⟨hstd, hterm, hstand.1, hstand.2, hM, hNM⟩)
     exact ⟨x, K, L, M, T, T ⊓ CxK x K, hA, hB⟩

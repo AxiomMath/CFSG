@@ -104,20 +104,12 @@ section Model
 
 open CFSG.GH74.KGroups CFSG.GH74.KGroups.U33
 
-theorem pa_mem : pa ∈ QP.originalSubgroup := by
-  rw [QP_closure]
-  exact subset_closure (Set.mem_insert _ _)
-
-theorem pb_mem : pb ∈ QP.originalSubgroup := by
-  rw [QP_closure]
-  exact subset_closure (Set.mem_insert_of_mem _ rfl)
-
 theorem list_prod_mem_QP {l : List (Equiv.Perm (Fin 28))}
     (hl : ∀ x ∈ l, x = pa ∨ x = pb) : l.prod ∈ QP.originalSubgroup := by
   refine Subgroup.list_prod_mem _ fun x hx => ?_
   rcases hl x hx with rfl | rfl
-  · exact pa_mem
-  · exact pb_mem
+  · exact LocalAnalysis.UniquenessCase.PartOne.Section8.U33Inversion.u33_pa_mem
+  · exact LocalAnalysis.UniquenessCase.PartOne.Section8.U33Inversion.u33_pb_mem
 
 theorem u33d0_mem : u33d0 ∈ QP.originalSubgroup := by
   rw [u33d0_eq]
@@ -166,9 +158,6 @@ theorem exists_conj_u33d0
   rw [h1, h2, Bool.not_true, Bool.false_or, Bool.false_or] at h
   obtain ⟨c, hc, hcg⟩ := List.any_eq_true.mp h
   exact ⟨c, (mem_elemsT QP QP_ok c).mp hc, beq_iff_eq.mp hcg⟩
-
-theorem card_QP : Nat.card QP.originalSubgroup = 6048 := by
-  rw [card_group QP QP_ok, QP_valid.2]
 
 end Model
 

@@ -285,7 +285,7 @@ theorem w135c2_omMinus8_two_natural_or_four_le
       4 ≤ E3.mQuot ⊤ (fixV (Subgroup.zpowers t)) := by
   classical
   have hZ : Subgroup.center ↥L = ⊥ := w135c2_omMinus_center_eq_bot hctx hlie
-  have hL' : LieModel ↥L .POmegaMinus 4 2 1 := LieModel.of_quotient_center hZ hlie
+  have hL' : LieModel ↥L .POmegaMinus 4 2 1 := GH74.E2.lieModel_of_center_bot hZ hlie
   have hOmega : IsOmegaMinus ↥L 8 1 := w135c2_omMinus_isOmegaMinus_eight hL'
   have hirr : IsIrrOn L ⊤ ⊥ := hctx.2.2.2.2.2
   obtain ⟨-, K, instF, instFin, hF, b, c, hirrQ, ⟨φ₀⟩⟩ :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S111TOrd3
 public import CFSG.LargeExtraspecial.S111BDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -104,13 +105,13 @@ theorem fix_clSub_of_mem_F (W : Ord3 S k m)
     (f : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v := by
   have hkQ := P.memQ
   have hfa := fix_of_mem_normalizer P.hy.hyp4 hf.2
-  have hfw : f * S.ρ m = S.ρ m * f := hc f (mem_sup_right hf)
+  have hfw : f * S.ρ m = S.ρ m * f := hc f (Subgroup.mem_sup_right hf)
   have hfwa : (f : S.Qt ≃ₗ[ZMod 2] S.Qt) (((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)
       (S.cl (k * S.z * k⁻¹))) = ((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (k * S.z * k⁻¹)) := by
     rw [← coe_mul_apply, hfw, coe_mul_apply, hfa]
   have haA : S.cl (k * S.z * k⁻¹) ∈ S.clSub A := S.cl_mem_clSub P.mem hkQ
   have hwaA := W.apply_mem_clSub P.cfg P.mem P.ne haA
-  have ha0 : S.cl (k * S.z * k⁻¹) ≠ 0 := cl_conj_z_ne_zero S hkQ P.ne
+  have ha0 : S.cl (k * S.z * k⁻¹) ≠ 0 := Setting.cl_conj_z_ne_zero S hkQ P.ne
   have hwa0 : ((S.ρ m : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (k * S.z * k⁻¹)) ≠ 0 := fun h0 =>
     ha0 ((LinearEquiv.map_eq_zero_iff _).mp h0)
   have hne : S.cl (k * S.z * k⁻¹) ≠
@@ -126,7 +127,7 @@ theorem fix_clSub'_of_mem_F (W' : Ord3 S k' m)
     (hc : ∀ n ∈ Ebar S k k' ⊔ Ebar S k' k, n * S.ρ m = S.ρ m * n) {f : S.O}
     (hf : f ∈ Ebar S k' k) {v : S.Qt} (hv : v ∈ S.clSub (A.map (MulAut.conj h).toMonoidHom)) :
     (f : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v :=
-  W'.apply_eq_of_commute P.swap.cfg P.mem' P.ne' hf.1 (hc f (mem_sup_right hf)) hv
+  W'.apply_eq_of_commute P.swap.cfg P.mem' P.ne' hf.1 (hc f (Subgroup.mem_sup_right hf)) hv
 
 theorem apply_mem_Wt_of_mem_F (W : Ord3 S k m)
     (hc : ∀ n ∈ Ebar S k k' ⊔ Ebar S k' k, n * S.ρ m = S.ρ m * n) (h8 : Nat.card A = 8)
@@ -145,7 +146,7 @@ theorem sub_mem_clSub'_of_mem_F (W' : Ord3 S k' m)
     (hf : f ∈ Ebar S k' k) {v : S.Qt}
     (hv : v ∈ perp S (S.clSub (A.map (MulAut.conj h).toMonoidHom))) :
     (f : S.Qt ≃ₗ[ZMod 2] S.Qt) v - v ∈ S.clSub (A.map (MulAut.conj h).toMonoidHom) :=
-  W'.apply_sub_mem_clSub P.swap.cfg P.mem' P.ne' hf.1 (hc f (mem_sup_right hf))
+  W'.apply_sub_mem_clSub P.swap.cfg P.mem' P.ne' hf.1 (hc f (Subgroup.mem_sup_right hf))
     fun c hc' => by rw [polar_comm]; exact mem_perp_iff.mp hv c hc'
 
 end Pair111

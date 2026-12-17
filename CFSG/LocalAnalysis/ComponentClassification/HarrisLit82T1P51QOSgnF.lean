@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QOSgn
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QO2
+import CFSG.Mathlib.Data.Finset.Card
 
 public noncomputable section
 
@@ -44,14 +45,6 @@ theorem sq_eq_one_of_smul_one_isometry {n : ℕ} (hn : 0 < n) {w : Fin n → K}
 theorem det_smul_one_of_two {n : ℕ} (hn : n = 2) (ν : K) :
     (ν • (1 : Matrix (Fin n) (Fin n) K)).det = ν ^ 2 := by
   rw [det_smul, det_one, mul_one, Fintype.card_fin, hn]
-
-theorem card_insert_four_le {β : Type*} [DecidableEq β] (a b c e : β) :
-    ({a, b, c, e} : Finset β).card ≤ 4 := by
-  have h1 := Finset.card_insert_le a ({b, c, e} : Finset β)
-  have h2 := Finset.card_insert_le b ({c, e} : Finset β)
-  have h3 := Finset.card_insert_le c ({e} : Finset β)
-  rw [Finset.card_singleton] at h3
-  omega
 
 theorem exists_signMat_eq_blkScal {J I : Finset (Fin d)} (hI : I = J ∨ I = Jᶜ) :
     ∃ ε c : K, signMat K J = blkScal K Iᶜ (ε • 1) c := by
@@ -116,7 +109,7 @@ theorem famF_concl_sign_of_block (hK : ringChar K ≠ 2) (hK3 : Nat.card K ≠ 3
       ((ℓ g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = blkScal K Iᶜ Y c → ∃ ν : K, Y = ν • 1) →
         False := by
     intro hs
-    apply hcard4 T₀ (card_insert_four_le _ _ _ _)
+    apply hcard4 T₀ (ClassicalInvolution.Phan.PhanE.plh_card_insert_four _ _ _ _)
     intro g hg
     obtain ⟨Y, c, hD, hY, hc, -⟩ := hlift g hg
     obtain ⟨ν, rfl⟩ := hs g hg Y c hD
@@ -268,7 +261,7 @@ theorem famF_concl_sign_of_block (hK : ringChar K ≠ 2) (hK3 : Nat.card K ≠ 3
           exact hne1 hdet₀
         · exact hodd
       apply hcard4 {blkScal K Iᶜ 1 1, blkScal K Iᶜ (-1) 1, blkScal K Iᶜ Y₀ (-1),
-        blkScal K Iᶜ (-Y₀) (-1)} (card_insert_four_le _ _ _ _)
+        blkScal K Iᶜ (-Y₀) (-1)} (ClassicalInvolution.Phan.PhanE.plh_card_insert_four _ _ _ _)
       intro g hg
       obtain ⟨Y, c, hD, hY, hc, hdet⟩ := hlift g hg
       have hY2 := hsq g hg Y c hD hc
@@ -285,7 +278,7 @@ theorem famF_concl_sign_of_block (hK : ringChar K ≠ 2) (hK3 : Nat.card K ≠ 3
       · have hc1 : c = -1 := by rw [hd] at hdet; linear_combination -hdet
         rcases eq_or_eq_neg_of_commute hn2 h2 hwR hY₀ hY hd₀ hd hcY.symm with h | h <;>
           rw [h, hc1] <;> simp
-    · apply hcard4 T₀ (card_insert_four_le _ _ _ _)
+    · apply hcard4 T₀ (ClassicalInvolution.Phan.PhanE.plh_card_insert_four _ _ _ _)
       intro g hg
       obtain ⟨Y, c, hD, hY, hc, hdet⟩ := hlift g hg
       rw [hD]

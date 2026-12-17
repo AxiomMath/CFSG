@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecSFacts4
 public import CFSG.Quasithin.Vol2.Ch11SecSSym2
 public import CFSG.Quasithin.Vol2.Ch11SecSCartanT5
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2_3
 
 public section
 
@@ -42,26 +44,6 @@ theorem mem_normalizer_of_mk {J A : Subgroup G} (hAJ : A ≤ J) (hO : pCoreOf 2 
     rfl) _ ha
   simpa [mul_assoc] using h1
 
-theorem exists_card_eq_mul {J A : Subgroup G} (hAJ : A ≤ J) :
-    ∃ t : ℕ, Nat.card ↥A = Nat.card ↥(modO2Image J A) * 2 ^ t := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set φ := (QuotientGroup.mk' (CFSG.pCore 2 ↥J)).comp (A.subgroupOf J).subtype with hφ
-  have h1 : modO2Image J A = φ.range := by
-    unfold modO2Image
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hp : IsPGroup 2 ↥φ.ker := by
-    intro k
-    have hk : ((k : ↥(A.subgroupOf J)) : ↥J) ∈ CFSG.pCore 2 ↥J := by
-      have h2 : QuotientGroup.mk' (CFSG.pCore 2 ↥J) ((k : ↥(A.subgroupOf J)) : ↥J) = 1 := k.2
-      rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
-    obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥J)) ⟨_, hk⟩
-    exact ⟨n, Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val hn))⟩
-  obtain ⟨t, ht⟩ := IsPGroup.iff_card.mp hp
-  refine ⟨t, ?_⟩
-  rw [h1, ← ht, ← Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv,
-    ← Subgroup.card_eq_card_quotient_mul_card_subgroup]
-  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAJ).toEquiv).symm
-
 namespace StarHyp
 
 variable {T L I V₁ V₂ X K : Subgroup G} {P₁ P₂ : Subgroup (↥K ⧸ CFSG.pCore 2 ↥K)}
@@ -78,13 +60,13 @@ theorem isCartanX_J (hB : FactBorelShape) (hLevi : FactL34Levi) (hT : FactPGL34T
   have hSI : QuasithinUnique.IsSylowTwoOf (T ⊓ J) J :=
     A4.isSylowTwoOf_inf_normal (isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right)
       le_sup_left (sup_le Subgroup.le_normalizer hTJ)
-  have hOJ : pCoreOf 2 J ≤ T ⊓ J := pCoreOf_two_le_of_isSylowTwoOf hSI
+  have hOJ : pCoreOf 2 J ≤ T ⊓ J := F53Push.pCoreOf_le_of_sylow hSI
   have hXS : X ≤ Subgroup.normalizer ((T ⊓ J : Subgroup G) : Set G) := fun x hx =>
     mem_normalizer_of_mk inf_le_right hOJ (hXJ hx)
       (hNS ⟨hD.e₁ ⟨⟨x, hXJ hx⟩, hx, rfl⟩, hD.e₂ ⟨⟨x, hXJ hx⟩, hx, rfl⟩⟩)
   have hXT : X ≤ Subgroup.normalizer (TL T J : Set G) := by
     rw [tL_eq_sup hJ]
-    refine le_normalizer_sup' (fun x hx => ?_) hXS
+    refine Ch4.CentK.le_normalizer_sup_centKU5 (fun x hx => ?_) hXS
     exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (J ⊔ T)
       ((le_sup_left : J ≤ J ⊔ T) (hXJ hx))
   have hXo : Odd (Nat.card ↥X) := h.cartan.2.1

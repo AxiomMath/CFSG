@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCore
 public import CFSG.RankThree.PartTwo.Sec12.Hering129GHJ
 public import CFSG.RankThree.PartTwo.Sec12.Item125DiagSLE81
 public import CFSG.RankThree.PartTwo.Sec13.Item131bProofK
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -135,14 +138,14 @@ theorem end_L3_of_config (hDeg : Gap129HessL3Deg)
   have hcN : c ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
     Subgroup.le_normalizer (Subgroup.mem_zpowers c)
   have hxN : x ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    mem_normalizer_zpowers_of_commute (hAc x hxA c hcA)
+    LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hAc x hxA c hcA)
   have htN : t ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    Item125Diag.mem_normalizer_zpowers_of_conj_mem
+    mem_normalizer_zpowers_of_conj_mem
       (by rw [htc]; exact Subgroup.inv_mem _ (Subgroup.mem_zpowers c))
   have ha'N : a ^ i ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    mem_normalizer_zpowers_of_commute (hAc _ ha'A c hcA)
+    LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hAc _ ha'A c hcA)
   have hb'N : b ^ j ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    mem_normalizer_zpowers_of_commute (hAc _ hb'A c hcA)
+    LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hAc _ hb'A c hcA)
   have hloc := endLocalX_lBar hL hJc (Ne.symm hJL) hcL hcJ hAe hcA ha'A hb'A hc1 ha'L hb'J ha'c
     hb'c hq hqm hr hrm htL htJ hta' htb' htc ht2 (xN := ⟨x, hxN⟩) (tN := ⟨t, htN⟩)
     (cN := ⟨c, hcN⟩) hxij rfl rfl

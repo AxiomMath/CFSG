@@ -3,13 +3,13 @@ module
 public import Certificates.Data.Kernel.Ivk8NormP
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM23Data
 import CFSG.Certificates.Kernel.Common.Harness
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Mathieu.Simple
 public import CFSG.Sporadic.Schreier.M23Base
-public import CFSG.Sporadic.Schreier.M23CheckBase
 public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
 public import CFSG.Sporadic.Schreier.Outer
+public meta import CFSG.Sporadic.Schreier.M23Data
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 public section
 

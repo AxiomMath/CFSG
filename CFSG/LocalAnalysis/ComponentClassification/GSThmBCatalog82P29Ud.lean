@@ -186,7 +186,7 @@ theorem nonempty_modelU (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) (P : GL (Fin 4) K)
     rw [Matrix.smul_apply, Matrix.smul_apply, wpH_X1_apply, X1_wpH_apply, smul_eq_mul,
       smul_eq_mul] at e1
     have e2 : (2 : K) * ((d : K) * (l * w)) = 0 := by linear_combination e1
-    exact mul_ne_zero (two_ne_zero_of_odd h hp2) (mul_ne_zero d.ne_zero (mul_ne_zero hl0 hw0)) e2
+    exact mul_ne_zero (GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2) (mul_ne_zero d.ne_zero (mul_ne_zero hl0 hw0)) e2
   · rw [hz, ht_def]
     exact iota_eqU h P hP hzw hbz hbw hl hbl hY
   · rw [hz, ht_def]

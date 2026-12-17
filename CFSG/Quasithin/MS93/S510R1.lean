@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S510Ctr
 public import CFSG.Quasithin.MS93.S510Gp
 public import CFSG.Quasithin.MS93.S510PA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -18,8 +20,8 @@ namespace S510
 theorem le_normalizer_sup_of_commutator_le {Γ : Type*} [Group Γ] {Z Y X : Subgroup Γ}
     (hZX : Z ≤ Subgroup.normalizer (X : Set Γ)) (hZY : ⁅Z, Y⁆ ≤ Y ⊔ X) :
     Z ≤ Subgroup.normalizer ((Y ⊔ X : Subgroup Γ) : Set Γ) := by
-  refine le_normalizer_of_map_conj_le fun z hz => ?_
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hZX hz)]
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun z hz => ?_
+  rw [Subgroup.map_sup, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hZX hz)]
   refine sup_le ?_ le_sup_right
   rintro _ ⟨y, hy, rfl⟩
   have hc : z * y * z⁻¹ * y⁻¹ ∈ Y ⊔ X := hZY (by
@@ -32,23 +34,6 @@ theorem le_normalizer_sup_of_commutator_le {Γ : Type*} [Group Γ] {Z Y X : Subg
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
   {k : ℕ} {F : Type} [Field F] {a : ↥M →* ↥(StatedSp 2 F)}
-
-theorem xm_eq_uSub_sup_centralizer (h : PUHyp M T L) (hXU : Xq M = Uq M T L ⊔ Zq M L)
-    {γ : Vtx (puAmalgam h.le)} (hγ : IsMVtx _ γ) :
-    XM _ γ = S5.uSub h.le L γ ⊔ XM _ γ ⊓
-      Subgroup.centralizer (puTrans h.le L γ : Set (puAmalgam h.le).Universal) := by
-  have hn : ∀ {N : Subgroup G}, N ≤ M → M ≤ Subgroup.normalizer (N : Set G) →
-      (N.subgroupOf M).Normal := fun hN hNn =>
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hN).2 hNn
-  have hU := le_normalizer_Uq (T := T) h.le_normalizer
-  have hZ := le_normalizer_Zq h.le_normalizer
-  have hsup : puTrans h.le (Uq M T L ⊔ Zq M L) γ =
-      puTrans h.le (Uq M T L) γ ⊔ puTrans h.le (Zq M L) γ := by
-    obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hγ
-    rw [puTrans_smul_baseA (hn (sup_le (Uq_le h.L_le) Zq_le) (le_normalizer_sup hU hZ)),
-      puTrans_smul_baseA (hn (Uq_le h.L_le) hU), puTrans_smul_baseA (hn Zq_le hZ),
-      S5B.imM_sup_of_le h.le (Uq_le h.L_le) Zq_le, Subgroup.map_sup]
-  rw [← h.puTrans_Zq hγ, S5.uSub, ← h.puTrans_Uq hγ, ← hsup, ← hXU, h.xm_eq hγ]
 
 namespace IsChain
 
@@ -105,7 +90,7 @@ theorem not_le_normalizer_of_first (h32 : S32) (h54 : S54) (h59 : S5B.S59)
       Subgroup.normalizer (XM _ (P (2 * i)) : Set (puAmalgam h.le).Universal) :=
     (S5B.jOff_le_qv h.le L _ _ _).trans ((qv_le_stab_of_adj _ hadjγ).trans
       (stab_le_normalizer_xm _ _))
-  have hJ := le_normalizer_sup hJY hJX
+  have hJ := le_normalizer_sup' hJY hJX
   have hB : 2 ^ k < (S5.bSub h.le L (P (2 * i))).relIndex (S5.uSub h.le L (P (2 * i - 2))) := by
     have h1 := s59_gp h59 h hmin hb hd hcr
     have hg2 : geo _ (P (2 * i)) (P (2 * i + b)) 2 = P (2 * i + 2) :=
@@ -218,9 +203,9 @@ theorem s33_of_not_le_normalizer (h32 : S32) (hX2 : S33.S33X52) [Fintype F]
       Set (puAmalgam h.le).Universal) :=
     hAQ.trans ((qv_le_stab_of_adj _ hadjμ.symm).trans (stab_le_normalizer_uSub h _))
   have hAY : A ≤ Subgroup.normalizer (Y : Set (puAmalgam h.le).Universal) := by
-    refine le_normalizer_of_map_conj_le fun x hx => ?_
-    rw [Subgroup.map_inf _ _ _ (MulAut.conj x).injective, map_conj_eq_of_mem_normalizer (hAU hx),
-      map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer (hAZ hx))]
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun x hx => ?_
+    rw [Subgroup.map_inf _ _ _ (MulAut.conj x).injective, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hAU hx),
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer (hAZ hx))]
   have hAYle : ⁅A, Y⁆ ≤ Y := by
     rw [Subgroup.commutator_comm]
     exact commutator_le_left_of_le_normalizer hAY
@@ -283,7 +268,7 @@ theorem r1_facts (h32 : S32) (hX2 : S33.S33X52) (h54 : S54) (h59 : S5B.S59)
         S5.zHat _ (geo _ s t (2 * i)) (geo _ s t (2 * i + critDist (puAmalgam h.le))) := by
     rcases (hch.facts55 hi1 (by omega) (hcase i (by omega))).2.2 with h1 | ⟨-, -, h3⟩
     · exact h1
-    · exact absurd (xm_eq_uSub_sup_centralizer h hXU hγM) h3
+    · exact absurd (S5Q2.xm_eq_uSub_sup_centralizer h hXU hγM) h3
   obtain ⟨hidx, -, h4⟩ := hch.s33_of_not_le_normalizer h32 hX2 hd hb hi1 hiN
     (hch.not_le_normalizer_of_first h32 h54 h59 hmin hd hb hcase hi1 hiN hL)
   exact ⟨hL, hidx, h4⟩

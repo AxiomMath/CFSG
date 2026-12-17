@@ -24,7 +24,7 @@ theorem exists_fifth_root_of_invariant {K : Type} [Field K] {A : GL (Fin 5) K} {
   have hirr : Irreducible (X ^ 5 - C (c : K)) := irreducible_X_pow_sub_C_of_prime Nat.prime_five hb
   let E : Module.End K (Fin 5 → K) := Matrix.toLin' (A : Matrix (Fin 5) (Fin 5) K)
   have hEW : ∀ w ∈ W, E w ∈ W := fun w hw => by
-    rw [Matrix.toLin'_apply]
+    simp only [E, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact hinv w hw
   have hE5 : E ^ 5 = (c : K) • (1 : Module.End K (Fin 5 → K)) := by
     have h1 : E ^ 5 = Matrix.toLin' ((A : Matrix (Fin 5) (Fin 5) K) ^ 5) :=
@@ -32,7 +32,7 @@ theorem exists_fifth_root_of_invariant {K : Type} [Field K] {A : GL (Fin 5) K} {
     rw [h1, ← Units.val_pow_eq_pow_val, hA, Matrix.GeneralLinearGroup.coe_scalar,
       Matrix.scalar_apply]
     ext v i
-    simp [Matrix.toLin'_apply, Matrix.mulVec_diagonal]
+    simp [Matrix.toLin'_apply', Matrix.mulVec_diagonal]
   have hE'5 : (E.restrict hEW) ^ 5 = (c : K) • (1 : Module.End K W) := by
     apply LinearMap.ext
     intro w

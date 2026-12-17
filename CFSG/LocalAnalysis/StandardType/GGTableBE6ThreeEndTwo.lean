@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeLabel
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4EndNode
+import CFSG.RankThree.Lattice.SteinbergBIE6EvenRoots
 
 public section
 
@@ -28,19 +29,6 @@ theorem uvSL_mul_uSL {K : Type} [Field K] (h2 : (2 : K) = 0) :
 
 section Perp
 
-
-theorem iform_self_E6 {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot .E6 γ) : iform γ γ = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hγ
-  have hs : ∀ j : Fin Tag.E6.rank, Tag.symmetrizer .E6 j j = 1 := by decide
-  rw [hj, hs j, mul_one]
-
-theorem not_isRoot_add_of_iform_eq_zero {α β : Fin Tag.E6.rank → ℤ} (hα : IsRoot .E6 α)
-    (hβ : IsRoot .E6 β) (h0 : iform α β = 0) : ¬ IsRoot .E6 (α + β) := by
-  intro h
-  have h1 := iform_self_E6 h
-  rw [iform_add_left, iform_add_right, iform_add_right, iform_self_E6 hα, iform_self_E6 hβ,
-    h0, iform_comm, h0] at h1
-  norm_num at h1
 
 theorem bE6_mem_perpB0 {k : Fin 4} (hk : k ≠ 0) : bE6 k ∈ perpB0 :=
   ⟨isRoot_bE6 k, (iform_bE6 k 0 hk).1⟩
@@ -83,11 +71,11 @@ theorem commute_pinnedX_b0 {γ : Fin Tag.E6.rank → ℤ} (hγ : γ ∈ perpB0) 
   have h1 : iform (bE6 0) γ = 0 := by
     rw [iform_comm]
     exact hγ0
-  have h2 : iform (-bE6 0) γ = 0 := by rw [iform_neg_left, h1, neg_zero]
+  have h2 : iform (-bE6 0) γ = 0 := by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h1, neg_zero]
   exact ⟨pinnedX_commute_of_iform_eq_zero K (isRoot_bE6 0) hγr h1
-      (not_isRoot_add_of_iform_eq_zero (isRoot_bE6 0) hγr h1) c d,
+      (LangRat.not_isRoot_add_of_orthogonal_E6 (isRoot_bE6 0) hγr h1) c d,
     pinnedX_commute_of_iform_eq_zero K (isRoot_neg_bE6 0) hγr h2
-      (not_isRoot_add_of_iform_eq_zero (isRoot_neg_bE6 0) hγr h2) c d⟩
+      (LangRat.not_isRoot_add_of_orthogonal_E6 (isRoot_neg_bE6 0) hγr h2) c d⟩
 
 theorem rootSpan_perpB0_le_centralizer :
     rootSpan .E6 K perpB0 ≤ Subgroup.centralizer

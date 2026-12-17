@@ -9,6 +9,8 @@ public import CFSG.Quasithin.Background.F918Z4bL2
 public import CFSG.Quasithin.Background.F918Z4bSz
 public import CFSG.Quasithin.Background.F918Z4bJ1
 public import CFSG.Quasithin.Background.F918Z4bPrime
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -49,7 +51,7 @@ theorem caseI_concl
     rcases hd12 with rfl | rfl
     · exact (z37_dim_ne_one hZ β ρ σ hM).elim
     · exact z37Concl_of_sqModel_two hZ β ρ σ hM
-  obtain ⟨e, he1, hF⟩ := Z4e.exists_card_eq_two_pow (K := F)
+  obtain ⟨e, he1, hF⟩ := spFlag_card_eq_two_pow (K := F)
   have hrk : d * (d - 1) * e / 2 ≤ rkIdx (fixV (Subgroup.zpowers t)) :=
     rkIdx_fixV_swap_ge hF β ϑ Q R hQ hR hform ht2
   have key : ∀ m : ℕ, 1 ≤ m → AutRankLe ↥D m → d * (d - 1) * e ≤ 4 * m + 2 := by

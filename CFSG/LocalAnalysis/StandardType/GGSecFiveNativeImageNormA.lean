@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermReflSigma
 import CFSG.LocalAnalysis.StandardType.GGTBJTypeBFrameChange
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestPerm
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcWeylOuterTransport
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -15,20 +17,6 @@ namespace CFSG.StandardType
 open SpCoord Multiplicative
 
 open scoped BigOperators
-
-private theorem permAutHom_injective_aux {n p : ℕ} (hp : p.Prime) :
-    Function.Injective (TypeBDatum.permAutHom n p) := by
-  intro σ τ h
-  apply Equiv.ext
-  intro i
-  have h1 : (TypeBDatum.permAutHom n p σ) (Pi.mulSingle i (ofAdd (1 : ZMod p))) =
-      (TypeBDatum.permAutHom n p τ) (Pi.mulSingle i (ofAdd (1 : ZMod p))) := by
-    rw [h]
-  change permAut (p := p) σ (Pi.mulSingle i (ofAdd (1 : ZMod p))) =
-      permAut (p := p) τ (Pi.mulSingle i (ofAdd (1 : ZMod p))) at h1
-  rw [permAut_mulSingle, permAut_mulSingle] at h1
-  exact (mulSingle_ofAdd_eq_iff (p := p)
-    (fun h0 => coord_zero_ne_one hp h0.symm) h1).1
 
 private theorem aPermutationFull_eq_permAutHom_range {n p : ℕ} :
     aPermutationFull n p = (TypeBDatum.permAutHom n p).range := by
@@ -166,7 +154,7 @@ private theorem add_form_of_commute_swap {n p : ℕ} [NeZero p]
       Fin n → Multiplicative (ZMod p)) ^ (toAdd (f i)).val := by
     refine (Finset.univ_prod_mulSingle f).symm.trans ?_
     refine Finset.prod_congr rfl fun i _ => ?_
-    rw [← SpCoord.mulSingle_ofAdd_eq_pow i (toAdd (f i)), ofAdd_toAdd]
+    rw [← mulSingle_ofAdd_eq_pow i (toAdd (f i)), ofAdd_toAdd]
   calc toAdd (ψ f k)
       = toAdd (ψ (∏ i, (Pi.mulSingle i (ofAdd (1 : ZMod p)) :
           Fin n → Multiplicative (ZMod p)) ^ (toAdd (f i)).val) k) := by
@@ -208,7 +196,7 @@ theorem exists_smul_perm_of_normalizes_aPermutationFull {n p : ℕ} (hp : p.Prim
   have hn3 : 3 ≤ n := by omega
   have hP : aPermutationFull n p = (TypeBDatum.permAutHom n p).range :=
     aPermutationFull_eq_permAutHom_range
-  have hinj : Function.Injective (TypeBDatum.permAutHom n p) := permAutHom_injective_aux hp
+  have hinj : Function.Injective (TypeBDatum.permAutHom n p) := permAutHom_injective hp
   have hPeq : (aPermutationFull n p).map (MulAut.conj u).toMonoidHom =
       aPermutationFull n p := by
     have hle : (aPermutationFull n p).map (MulAut.conj u).toMonoidHom ≤
@@ -239,7 +227,7 @@ theorem exists_smul_perm_of_normalizes_aPermutationFull {n p : ℕ} (hp : p.Prim
         _ = 1 := by rw [h]; simp
     have hfix : Nat.card {f : Fin n → Multiplicative (ZMod p) // v f = f} * p =
         Nat.card (Fin n → Multiplicative (ZMod p)) := by
-      rw [hv, natCard_fix_conj_mulAut u (permAut (Equiv.swap a b))]
+      rw [hv, card_fixed_conj u (permAut (Equiv.swap a b))]
       exact card_fix_permAut_swap hp hp2 hab
     obtain ⟨c, d, hcd, hcd_eq⟩ :=
       eq_permAut_swap_of_mem_aPermutationFull hp hp2 hvP hv2 hfix

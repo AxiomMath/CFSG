@@ -128,7 +128,7 @@ theorem smul_eq_iff_of_mem_longInvAt_quotient (hΩ : Odd (Nat.card Ω)) (hK : st
   constructor
   · intro h
     obtain ⟨ω, hω, rfl⟩ := exists_mem_fixSet_blockCoset_eq hΩ hK
-      (isPGroup_zpowers_of_orderOf_eq_two ht.1.1) (c := c)
+      (isPGroup_zpowers_of_orderOf_two ht.1.1) (c := c)
       fun r hr => mem_stabilizer_iff.mp (Subgroup.zpowers_le.mpr (mem_stabilizer_iff.mpr h) hr)
     rw [fixSet_zpowers] at hω
     rw [(smul_eq_iff_of_mem_longInvAt ht ω).mp hω]

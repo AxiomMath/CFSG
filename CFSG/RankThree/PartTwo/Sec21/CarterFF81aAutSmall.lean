@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.GroupTheory.GLSmallCoprimeTrivial
 public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 @[expose] public section
 
@@ -20,7 +22,7 @@ theorem MulAut.eq_one_of_coprime_six_of_card_nine
   have hpow : ∀ a : W, a ^ 3 = 1 := fun a =>
     Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
       (IsElementaryAbelian.exponent_dvd_p 3 W) a
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary
     (p := 3) (n := 2) hcomm hpow hW.2
   let φ : MulAut W ≃* GL (Fin 2) (ZMod 3) := CFSG.SectionRank.Ccomm.elemAutEquivGL e
   have hcomp : φ.toMonoidHom.comp ρ = 1 :=
@@ -42,11 +44,11 @@ theorem MulAut.eq_one_of_odd_of_card_three
   have hpow : ∀ a : W, a ^ 3 = 1 := fun a =>
     Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
       (IsElementaryAbelian.exponent_dvd_p 3 W) a
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary
     (p := 3) (n := 1) hcomm hpow (by simpa using hW)
   have hcardAut : Nat.card (MulAut W) = 2 := by
     rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e,
-      CFSG.card_GL_fin_one_zmod_three]
+      LocalAnalysis.RankThreeUC.AGL81C.card_GL_three_one]
   have hdvd : Nat.card ρ.range ∣ 2 := by
     rw [← hcardAut]
     exact Subgroup.card_subgroup_dvd_card ρ.range

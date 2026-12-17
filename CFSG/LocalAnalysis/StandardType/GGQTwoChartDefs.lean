@@ -86,3 +86,48 @@ end Model
 end CFSG.StandardType.QTwo
 
 end
+
+namespace CFSG.StandardType.QTwo
+open CFSG.StandardType
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {Bs : Subgroup G} {L : Subgroup G} {𝒦 : Finset (Subgroup G)} {n : ℕ}
+
+omit [Finite G] in
+public theorem qTwoFour_mem_fixI_iff
+    (ρA : Equiv.Perm (Fin (n + 1)) ≃* ↥(ggAutomizerJoin L Bs 𝒦))
+    (I : Finset (Fin (n + 1))) (b : Bs) :
+    (b : G) ∈ qTwoFixI ρA I ↔
+      ∀ σ : Equiv.Perm (Fin (n + 1)), (∀ y, y ∉ I → σ y = y) →
+        ((ρA σ : ↥(ggAutomizerJoin L Bs 𝒦)) : MulAut Bs) b = b := by
+  classical
+  let act : Equiv.Perm (Fin (n + 1)) →* MulAut Bs :=
+    (ggAutomizerJoin L Bs 𝒦).subtype.comp ρA.toMonoidHom
+  constructor
+  · intro hb σ hσ
+    obtain ⟨b', hb', heq⟩ := Subgroup.mem_map.mp hb
+    have hbb : b' = b := Subtype.ext heq
+    subst b'
+    have hs : act σ ∈ qTwoSymI ρA I :=
+      Subgroup.mem_map.mpr ⟨σ, Subgroup.subset_closure hσ, rfl⟩
+    have h := (Subgroup.mem_iInf.mp hb') ⟨act σ, hs⟩
+    exact h
+  · intro hb
+    have hclosure : ∀ σ ∈ Subgroup.closure
+        {σ : Equiv.Perm (Fin (n + 1)) | ∀ y, y ∉ I → σ y = y}, act σ b = b := by
+      intro σ hσ
+      refine Subgroup.closure_induction (p := fun σ _ => act σ b = b)
+        (fun σ hσ => hb σ hσ) ?_ ?_ ?_ hσ
+      · simp
+      · intro σ τ _ _ hσ hτ
+        rw [map_mul, MulAut.mul_apply, hτ, hσ]
+      · intro σ _ hσ
+        apply (act σ).injective
+        rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply, hσ]
+    refine Subgroup.mem_map.mpr ⟨b, Subgroup.mem_iInf.mpr ?_, rfl⟩
+    intro s
+    obtain ⟨σ, hσ, heq⟩ := Subgroup.mem_map.mp s.2
+    change (s : MulAut Bs) b = b
+    rw [← heq]
+    exact hclosure σ hσ
+
+end CFSG.StandardType.QTwo

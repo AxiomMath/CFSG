@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2E7Pair
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2InterfaceE7
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2E7Rational
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -85,7 +87,7 @@ theorem linearBlockStandardPair_theta_deltaE7 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
         signDiagE7 (GaloisField p e) δ' := hnd
     rw [← h1]
     group
-  have hpair := linearBlockStandardPair_map_conj hW' ν
+  have hpair := StandardType.ggLinearBlockPair_map_conj hW' ν
   rw [conj_stdRankOne_theta_E7 hp2 hq hadm hνθ, hν_R] at hpair
   exact ⟨_, hpair⟩
 
@@ -130,8 +132,8 @@ theorem linearBlockStandardPair_of_split_E7 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e)
             signDiagE7 (GaloisField p e) thetaE7) *
           (↑(e7Isogeny (GaloisField p e) u) : ModGL .E7 (GaloisField p e))⁻¹ := by rw [hu]
       _ = _ := by group
-  have hfin := linearBlockStandardPair_map_conj hW₁ u⁻¹
-  rw [conj_stdRankOne_theta_E7 hp2 hq hadm huinv, ← hR₂u, a2_map_conj_inv_map_conj] at hfin
+  have hfin := StandardType.ggLinearBlockPair_map_conj hW₁ u⁻¹
+  rw [conj_stdRankOne_theta_E7 hp2 hq hadm huinv, ← hR₂u, map_conj_inv_map_conj_eq] at hfin
   exact ⟨_, hfin⟩
 
 end Split
@@ -208,7 +210,7 @@ theorem a2_normalized_E7 (hadm : StatedLieAdmissible .E7 0 p e) (hU : A2UnitaryE
         stdRankOne (e7AdjDatum (GaloisField p e)) thetaE7 := by
       rw [← map_stdRankOne_e7_root (p := p) (e := e) isRoot_thetaE7]
       exact Subgroup.mem_map_of_mem _ hr
-    obtain ⟨A, hAr⟩ := (mem_stdRankOne_e7_iff' isRoot_thetaE7 _).1 hmem
+    obtain ⟨A, hAr⟩ := (E7Model.mem_stdRankOne_adj_iff isRoot_thetaE7 _).1 hmem
     apply ker_e7Isogeny_le_center
     rw [MonoidHom.mem_ker]
     apply Subtype.ext
@@ -288,9 +290,9 @@ theorem a2BranchLeft_e7_aux (hadm : StatedLieAdmissible .E7 0 p e) (hU : A2Unita
   rcases a2_normalized_E7 hadm hU hp2 hq hR₂'l hr₁ hc₂'R hor₁ ho₂' hcomm' hn' with
     ⟨W, hW⟩ | ⟨W, hW⟩
   · left
-    have h := linearBlockStandardPair_map_conj hW g
+    have h := StandardType.ggLinearBlockPair_map_conj hW g
     have e2 : R₂'.map (MulAut.conj g).toMonoidHom = R₂ := by
-      have := a2_map_conj_inv_map_conj g⁻¹ R₂
+      have := map_conj_inv_map_conj_eq g⁻¹ R₂
       rwa [inv_inv] at this
     rw [e2, ← hR₁] at h
     exact ⟨_, h⟩
@@ -298,7 +300,7 @@ theorem a2BranchLeft_e7_aux (hadm : StatedLieAdmissible .E7 0 p e) (hU : A2Unita
     have h := CFSG.ClassicalInvolution.Models.unitaryBlockStandardPair_map hW
       (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
     have e2 : R₂'.map (MulAut.conj g).toMonoidHom = R₂ := by
-      have := a2_map_conj_inv_map_conj g⁻¹ R₂
+      have := map_conj_inv_map_conj_eq g⁻¹ R₂
       rwa [inv_inv] at this
     rw [e2, ← hR₁] at h
     exact ⟨_, h⟩

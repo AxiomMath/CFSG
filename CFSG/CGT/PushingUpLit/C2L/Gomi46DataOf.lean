@@ -14,8 +14,8 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem gomi46Facts_of_ambient (hA : GomiAmbient G) : Gomi46Facts G where
   l45_three := fun P D₁ D₂ Q₁ Q₂ hP hE hQ₁ hQ₂ => by
-    obtain ⟨P₁, hP₁, hQP₁⟩ := exists_isSylowOf_ge (le_top : Q₁ ≤ ⊤) hQ₁.1.isPGroup
-    obtain ⟨P₂, hP₂, hQP₂⟩ := exists_isSylowOf_ge (le_top : Q₂ ≤ ⊤) hQ₂.1.isPGroup
+    obtain ⟨P₁, hP₁, hQP₁⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (le_top : Q₁ ≤ ⊤) hQ₁.1.isPGroup
+    obtain ⟨P₂, hP₂, hQP₂⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (le_top : Q₂ ≤ ⊤) hQ₂.1.isPGroup
     exact Hyp42.lemma45_three hA ⟨hP, hE, hQ₁, hQ₂, hP₁, hQP₁, hP₂, hQP₂⟩
   l46_two := fun _ _ _ _ hP hE hQ₁ => GomiE'.two₁ hA hP hE hQ₁
   l46_four := fun _ _ _ _ hP hE hB hel =>

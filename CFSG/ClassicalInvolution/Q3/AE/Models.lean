@@ -65,3 +65,11 @@ variable {n : ℕ}
 @[expose] def e29Sets : Set (Finset (Fin 8)) := {α | α ∈ affinePlanes}
 
 end CFSG.ClassicalInvolution.Q3.AE
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+
+public theorem dewh_card_affinePlane : ∀ β ∈ AE.affinePlanes, β.card = 4 := by decide +kernel
+
+end CFSG.ClassicalInvolution.Q3.Sec13

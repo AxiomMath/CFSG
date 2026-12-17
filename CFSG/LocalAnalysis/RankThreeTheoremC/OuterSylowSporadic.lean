@@ -39,7 +39,7 @@ theorem not_dvd_card_outer_sporadic_M12
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     ¬ p ∣ Nat.card (Outer (TauCeti.CFSGIndex.sporadic .M12).Group) := by
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.M12.nonempty_mulEquiv
-  exact CFSG.LocalAnalysis.RankThreeTheoremC.not_dvd_card_outer_of_card_dvd_two b
+  exact AGLEmbedding.not_dvd_card_outer_of_mulEquiv b
     (by rw [CFSG.ComponentClassification.M12Cover.card_outer]) hp hp2
 
 theorem not_dvd_card_outer_sporadic_J3

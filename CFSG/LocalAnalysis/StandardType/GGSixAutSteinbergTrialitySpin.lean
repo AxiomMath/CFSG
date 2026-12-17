@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergTrialityRoots
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -27,13 +28,6 @@ theorem Φ8_roots : (Φ8 K).roots = rootsD4 := rfl
 
 theorem xr_add {γ : Fin 4 → ℤ} (c d : K) : xr γ (c + d) = xr γ c * xr γ d :=
   rootElt_add _ _ c d
-
-theorem intCast_eq_one_of_natAbs [CharP K 2] {z : ℤ} (hz : z.natAbs = 1) : (z : K) = 1 := by
-  rcases Int.natAbs_eq_iff.1 hz with rfl | rfl <;> simp [CharTwo.neg_eq]
-
-theorem intCast_commC [CharP K 2] (α β : Fin 4 → ℤ) (p : ℕ × ℕ) :
-    (SpinPlus.commC α β p : K) = 1 :=
-  intCast_eq_one_of_natAbs (SpinPlus.commC_natAbs α β p)
 
 theorem lift_chevOf {G : Type*} [Group G] (f : ChevGen (Φ8 K) K → G) {γ : Fin 4 → ℤ}
     (hγ : γ ∈ (Φ8 K).roots) (c : K) :
@@ -65,7 +59,7 @@ theorem tri_rels [CharP K 2] (O : CommOrder (Φ8 K)) :
       rw [(SpinPlus.commOrder_list_eq three_le_four O htα htβ htαβ).1 hr'] at hcomm
       simp only [List.map_singleton, List.prod_singleton, one_smul, pow_one] at hcomm ⊢
       rw [map_mul, map_commutatorElement, map_inv, lift_chevOf _ hα, lift_chevOf _ hβ,
-        lift_chevOf _ hr, triGen, triGen, triGen, hcomm, intCast_commC, intCast_commC,
+        lift_chevOf _ hr, triGen, triGen, triGen, hcomm, SeitzReduction.OmegaPilot.intCast_commC_eq_one, SeitzReduction.OmegaPilot.intCast_commC_eq_one,
         map_add, mul_inv_cancel]
     · have hr' : tri α + tri β ∉ (Φ8 K).roots := by
         rw [← map_add]

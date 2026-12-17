@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec11.RFactsK
 import CFSG.RankThree.PartTwo.Sec11.Item1116Proof
 public import CFSG.RankThree.PartTwo.Sec11.LaterSteps
 public import CFSG.RankThree.PartTwo.Sec11.Transitivity
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -140,7 +141,7 @@ theorem Sec11Data.normalizer_sec11P_le_normalizer_zpowers_d (h113 : Item113) (h1
       rwa [inv_inv] at h1
     have h1 : (Subgroup.zpowers d).map (MulAut.conj (n⁻¹ * q * n)).toMonoidHom =
         Subgroup.zpowers d := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hPd hq')
-    rw [hD, map_conj_map_conj, show q * n = n * (n⁻¹ * q * n) by group, ← map_conj_map_conj, h1]
+    rw [hD, Subgroup.map_conj_map_conj, show q * n = n * (n⁻¹ * q * n) by group, ← Subgroup.map_conj_map_conj, h1]
   have hDcd : D ≤ Subgroup.closure {c, d} := by
     rw [hD, MonoidHom.map_zpowers, Subgroup.zpowers_le]
     exact (Subgroup.mem_normalizer_iff.mp (hcdN hn) d).mp (Subgroup.subset_closure (by simp))
@@ -150,7 +151,7 @@ theorem Sec11Data.normalizer_sec11P_le_normalizer_zpowers_d (h113 : Item113) (h1
   obtain ⟨p, hp, hpD⟩ := htrans D hDcd hDcard hne
   have hcD : Subgroup.zpowers c = D := by
     have h1 : D.map (MulAut.conj p⁻¹).toMonoidHom = Subgroup.zpowers c := by
-      rw [hpD, map_conj_map_conj, inv_mul_cancel, map_one]
+      rw [hpD, Subgroup.map_conj_map_conj, inv_mul_cancel, map_one]
       ext z
       simp
     exact h1.symm.trans (hPD p⁻¹ (inv_mem hp))
@@ -187,7 +188,7 @@ theorem Sec11Data.mem_normalizer_closure_of_inverts (h45 : Sec4.Item4_5) (h113 :
     Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp))
       (Item1125Proof.mem_zpowers_pow_three hc3 hcs h9s)
   have hjH : j ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-    refine Sec10.mem_normalizer_zpowers_of_conj_mem ?_
+    refine mem_normalizer_zpowers ?_
     rw [hjinv c hcU]
     exact Subgroup.inv_mem _ (Subgroup.mem_zpowers c)
   have hjL := h.toSec11Std.normalizer_le_normalizer_L h45 hjH

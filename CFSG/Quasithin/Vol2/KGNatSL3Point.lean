@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGNatSL3Levi
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -21,12 +22,6 @@ theorem derivedSeriesOf_map (φ : G →* G') (X : Subgroup G) (n : ℕ) :
   induction n with
   | zero => rfl
   | succ n ih => rw [derivedSeriesOf_succ, derivedSeriesOf_succ, ih, Subgroup.map_commutator]
-
-theorem perfectCore_map (φ : G →* G') (hφ : Function.Injective φ) (X : Subgroup G) :
-    perfectCore (X.map φ) = (perfectCore X).map φ := by
-  unfold perfectCore
-  rw [Subgroup.map_iInf _ hφ]
-  exact iInf_congr fun n => derivedSeriesOf_map φ X n
 
 end Core
 
@@ -97,7 +92,7 @@ theorem mem_parJR12_iff (M : Matrix.SpecialLinearGroup (Fin 1 ⊕ Fin 2) K) :
 theorem mulVec_eq_of_fix_e0 {B : Matrix (Fin 3) (Fin 3) K} (hB : B *ᵥ ![1, 0, 0] = ![1, 0, 0])
     {v : Fin 3 → K} (hv : v ∈ flagSpace 3 K 1) : B *ᵥ v = v := by
   rw [← stdLine_eq_flagSpace] at hv
-  have hv' : v = v 0 • ![1, 0, 0] := vec3_eq (by simp) (by simp [hv.1]) (by simp [hv.2])
+  have hv' : v = v 0 • ![1, 0, 0] := vec3_ext (by simp) (by simp [hv.1]) (by simp [hv.2])
   rw [hv', Matrix.mulVec_smul, hB]
 
 section Point
@@ -131,7 +126,7 @@ theorem mem_perfectCore_HU1_iff [Finite K]
       ∃ B : Matrix.SpecialLinearGroup (Fin 3) K,
         (B : Matrix (Fin 3) (Fin 3) K) *ᵥ ![1, 0, 0] = ![1, 0, 0] ∧
           x = ((rho3 π (g * B * g⁻¹) : ↥H) : MulAut W) := by
-  rw [← map_parQ_psiPar hf g h12, perfectCore_map _ (psiPar_injective hf g h12),
+  rw [← map_parQ_psiPar hf g h12, H13.F431.perfectCore_map_of_injective _ (psiPar_injective hf g h12),
     perfectCore_parQ12 hSL]
   constructor
   · rintro ⟨M, hM, rfl⟩

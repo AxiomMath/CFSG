@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67U3Fix
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67U3Aut
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67CoreTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -37,7 +40,7 @@ theorem cf67_U3_char_std (hp : p ≠ 2) (hcen : Subgroup.center (hypPSU h 1 1) =
     apply hg₀1
     have : g₀ = 1 := Subtype.ext (Units.ext (by rw [hg₀M, hcon.1, hcon.2, uMat_zero_zero]; rfl))
     rw [hx, this, map_one]
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hconjx : MulAut.conj x ≠ 1 := fun h1 => hg₀1 (hinj (h1.trans (map_one _).symm))
   obtain ⟨-, -, -, -, ⟨SP, hSP⟩, -, -⟩ := unitary_order_and_Sylow h (r := 1) (ε := 1) le_rfl le_rfl
   have hP : IsPGroup p ↥(hypProjUnitriangular h 1 1) := by
@@ -47,7 +50,7 @@ theorem cf67_U3_char_std (hp : p ≠ 2) (hcen : Subgroup.center (hypPSU h 1 1) =
   have hzx : ∀ z ∈ Z, z x = x := by
     intro z hz
     have h1 := hVZ _ hvV z hz
-    have h2' := mulAut_conj_conj z x
+    have h2' := mul_conj_mul_inv z x
     apply hinj
     rw [← h2', ← h1, mul_inv_cancel_right]
   have hcomm : ∀ c ∈ Subgroup.centralizer ({x} : Set (hypPSU h 1 1)), x * c = c * x :=
@@ -116,7 +119,7 @@ theorem cf67_U3_char_Y (hp : p ≠ 2) (hcen : Subgroup.center (hypPSU h 1 1) = �
   have h2s := h2
   obtain ⟨-, -, hVe, hVc, -⟩ := h2
   obtain ⟨v, hvV, hv1, g, hgp, hvg⟩ := u3_exists_inner_of_elem h hp hVe hVc
-  have hinj := mulAut_conj_injective_of_center_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   set x : hypPSU h 1 1 := hypProj h 1 1 g with hx
   have hx1 : x ≠ 1 := fun h1 => hv1 (by rw [← hvg, h1, map_one])
   obtain ⟨-, -, -, -, ⟨SP, hSP⟩, -, -⟩ := unitary_order_and_Sylow h (r := 1) (ε := 1) le_rfl le_rfl
@@ -145,24 +148,13 @@ theorem cf67_U3_char_Y (hp : p ≠ 2) (hcen : Subgroup.center (hypPSU h 1 1) = �
   · rw [← hκx, ← hconj]
     exact ⟨MulAut.conj x, by rw [hvg]; exact hvV, rfl⟩
 
-omit [Field K] in
-theorem u3_center_eq_bot_of_simple {G : Type} [Group G] (hs : IsSimpleGroup G)
-    (hn : ∃ a b : G, a * b ≠ b * a) : Subgroup.center G = ⊥ := by
-  obtain ⟨a₀, b₀, hab₀⟩ := hn
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h1 | h1
-  · exact h1
-  · exfalso
-    apply hab₀
-    have ha : a₀ ∈ Subgroup.center G := h1 ▸ Subgroup.mem_top a₀
-    exact (Subgroup.mem_center_iff.mp ha b₀).symm
-
 theorem cf67_U3_char (hp : p ≠ 2) {G : Type} [Group G] (e : G ≃* hypPSU h 1 1)
     (hs : IsSimpleGroup G) (hn : ∃ a b : G, a * b ≠ b * a) {V Z : Subgroup (MulAut G)}
     (h2 : N2Cfg G p V Z) (h3 : N3Full G V Z) : False := by
   have hsY : IsSimpleGroup (hypPSU h 1 1) := MulEquiv.isSimpleGroup e.symm
   obtain ⟨a, b, hab⟩ := hn
   have hcenY : Subgroup.center (hypPSU h 1 1) = ⊥ :=
-    u3_center_eq_bot_of_simple hsY ⟨e a, e b, fun h1 => hab (e.injective (by simpa using h1))⟩
+    center_eq_bot_of_simple' hsY ⟨e a, e b, fun h1 => hab (e.injective (by simpa using h1))⟩
   exact cf67_U3_char_Y hp hcenY (h2.map_mulEquiv (MulAut.congr e)) (h3.map_mulEquiv e)
 
 end General

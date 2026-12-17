@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecAKA12
 public import CFSG.Quasithin.H13.NQCatParabolicSp4
 public import CFSG.Quasithin.Vol2.Ch11SecAFactsDelta
 public import CFSG.Quasithin.Vol2.Ch11SecAKA2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

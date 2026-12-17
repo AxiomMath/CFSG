@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBTorTransport
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcBasic
 public import CFSG.LieType.Steinberg.CentralExt.E8Even
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerF4Toral
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -86,7 +87,7 @@ theorem exists_e8_model_of_tableB {K : Type} [Field K] [Finite K] [CharP K 2]
     change j g ∈ B
     have h := Subgroup.mem_map_of_mem (MulAut.congr e).toMonoidHom hmem
     change MulAut.congr e (MulAut.conj (e.symm g)) ∈ B at h
-    simpa only [congr_conj, MulEquiv.apply_symm_apply] using h
+    simpa only [congr_conj', MulEquiv.apply_symm_apply] using h
   exact ⟨e, fun _ => rfl, E, hE, hcard, hESC, hEB.symm⟩
 
 theorem exists_e8_model_of_tbGroup {K : Type} [Field K] [Finite K] [CharP K 2]

@@ -31,11 +31,8 @@ theorem le_localRank_three_of_w4Check [Inhabited M] (D : W4Data)
 
 end OpsSpec
 
-theorem co3W3_check : W4Data.check (ops2 22) co3W3 = true :=
-  Certificates.certificate8086
-
 theorem three_le_localRank_nativeCo3 : 3 ≤ localRank 3 NativeSporadic.Co3 :=
-  OpsSpec.le_localRank_three_of_w4Check (spec2 22) co3W3 co3W3_check
+  OpsSpec.le_localRank_three_of_w4Check (spec2 22) co3W3 Certificates.certificate8086
 
 instance finiteSporadicCo3 : Finite (CFSGIndex.sporadic .Co3).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.Co3.nonempty_mulEquiv
@@ -49,11 +46,8 @@ theorem three_le_localRank_Co3 :
   have h3 := three_le_localRank_nativeCo3
   omega
 
-theorem co2W3_check : W4Data.check (ops2 22) co2W3 = true :=
-  Certificates.certificate8087
-
 theorem three_le_localRank_nativeCo2 : 3 ≤ localRank 3 NativeSporadic.Co2 :=
-  OpsSpec.le_localRank_three_of_w4Check (spec2 22) co2W3 co2W3_check
+  OpsSpec.le_localRank_three_of_w4Check (spec2 22) co2W3 Certificates.certificate8087
 
 instance finiteSporadicCo2 : Finite (CFSGIndex.sporadic .Co2).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.Co2.nonempty_mulEquiv
@@ -67,11 +61,8 @@ theorem three_le_localRank_Co2 :
   have h3 := three_le_localRank_nativeCo2
   omega
 
-theorem thW3_check : W4Data.check (ops2 248) thW3 = true :=
-  Certificates.certificate8088
-
 theorem three_le_localRank_nativeTh : 3 ≤ localRank 3 NativeSporadic.Th :=
-  OpsSpec.le_localRank_three_of_w4Check (spec2 248) thW3 thW3_check
+  OpsSpec.le_localRank_three_of_w4Check (spec2 248) thW3 Certificates.certificate8088
 
 instance finiteSporadicTh : Finite (CFSGIndex.sporadic .Th).Group := by
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.Th.nonempty_mulEquiv

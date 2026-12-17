@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -85,19 +86,6 @@ section Criteria
 
 variable {W : Type} [Group W]
 
-theorem mcltf_commutator_eq_self (L : Subgroup W) [IsSimpleGroup L]
-    (hna : ∃ a b : L, a * b ≠ b * a) : ⁅L, L⁆ = L := by
-  rw [← Subgroup.isPerfect_iff, Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator L) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have hc : ⁅a, b⁆ ∈ commutator L := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-    exact hab hc
-  · exact h
-
 theorem mcltf_facts_of_derived (L : Subgroup W) (k : ℕ) (hk : Subgroup.derivedSeries W k = L)
     (hs : IsSimpleGroup L) (hna : ∃ a b : L, a * b ≠ b * a)
     (hq : ∀ q : ℕ, q.Prime → q ≠ 2 → q ∣ Nat.card W → q ∣ Nat.card L) : mcltf_Facts W := by
@@ -134,16 +122,6 @@ theorem mcltf_facts_of_derived_index_two [Finite W] (L : Subgroup W) (k : ℕ)
   refine mcltf_facts_of_derived L k hk hs hna fun q hq hq2 hqd => ?_
   rw [← L.card_mul_index, hidx] at hqd
   exact (Nat.Coprime.dvd_mul_right ((Nat.coprime_primes hq Nat.prime_two).mpr hq2)).mp hqd
-
-theorem mcltf_exists_ne_of_perfect {G : Type*} [Group G] [Nontrivial G] (h : commutator G = ⊤) :
-    ∃ a b : G, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  have : IsMulCommutative G := ⟨⟨hc⟩⟩
-  obtain ⟨x, hx⟩ := exists_ne (1 : G)
-  have hmem : x ∈ commutator G := h ▸ Subgroup.mem_top x
-  rw [commutator_eq_bot G, Subgroup.mem_bot] at hmem
-  exact hx hmem
 
 theorem mcltf_facts_of_simple [IsSimpleGroup W] (hna : ∃ a b : W, a * b ≠ b * a) :
     mcltf_Facts W := by

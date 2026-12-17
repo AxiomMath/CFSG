@@ -34,11 +34,6 @@ theorem orderOf_tvec : orderOf FF81.Am4.tvec = 2 := by
     have e := congrArg (fun g => mat 4 (ZMod 2) g (Sum.inl 3) (Sum.inr 3)) h
     simp [mat_siegDiag_one, Matrix.add_apply] at e
 
-theorem Svec_le_Pvec : FF81.Am4.Svec ≤ FF81.Am4.Pvec := by
-  rw [show FF81.Am4.Pvec = centralizer ({siegDiag (ZMod 2) (3 : Fin 4) 1} : Set _) by
-    rw [FF81.Am4.Pvec, Cen, tvec_eq]]
-  exact complSp_le_centralizer_siegDiag
-
 theorem statedModel_Svec :
     CFSG.Assembly.LowTwoRank.StatedClassicalModel ↥FF81.Am4.Svec .PSp 3 2 1 :=
   CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv
@@ -295,7 +290,7 @@ theorem kf_sp6O7 : KF_Sp6O7 := by
   intro X _ _ L t₀ ht₀ hLC hL hTL hT hcomm
   obtain ⟨f', σ', τ', ht', hfL', hLf', hTL1', hτt', hσg', hσh', hσc', hconj'⟩ :=
     exists_coords (X := StatedSp 4 (ZMod 2)) (L := FF81.Am4.Svec) (t₀ := FF81.Am4.tvec)
-      orderOf_tvec Svec_le_Pvec statedModel_Svec setMul_Pvec
+      orderOf_tvec Am4.Svec_le_Pvec statedModel_Svec setMul_Pvec
       (by rw [Op_Pvec]; exact isElemAb_Q3) tvec_mem_commutator
   obtain ⟨f, σ, τ, ht, hfL, hLf, hTL1, hτt, hσg, hσh, hσc, hconj⟩ :=
     exists_coords ht₀ hLC hL hTL hT hcomm
@@ -319,7 +314,7 @@ theorem kf_sp6O7 : KF_Sp6O7 := by
     obtain ⟨u, hu, l, hl, rfl⟩ := hc'
     exact ⟨u, hu, l, hl, rfl⟩
   obtain ⟨Ψ, hΨl, hΨr⟩ := exists_equiv_model hTCX hLC hdecX f hfL hLf hTL1 σ τ hconj
-  obtain ⟨Ψ', hΨl', hΨr'⟩ := exists_equiv_model hTC8 Svec_le_Pvec hdec8 f' hfL' hLf' hTL1' σ τ'
+  obtain ⟨Ψ', hΨl', hΨr'⟩ := exists_equiv_model hTC8 Am4.Svec_le_Pvec hdec8 f' hfL' hLf' hTL1' σ τ'
     hconj'
   refine ⟨Ψ'.symm.trans Ψ, ?_, fun x => ?_⟩
   · have h1 : Ψ'.symm ⟨FF81.Am4.tvec, FF81.Am4.tvec_mem_Pvec⟩ =

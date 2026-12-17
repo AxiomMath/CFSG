@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.CommVBasics
 public import CFSG.Quasithin.Background.B1NaturalL2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -23,14 +24,10 @@ theorem card_SL2 : Nat.card SL2 = 6 := by
   rw [Nat.card_eq_fintype_card]
   decide
 
-theorem card_F2sq : Nat.card (Multiplicative (Fin 2 → ZMod 2)) = 4 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
 theorem card_of_actsAsNaturalL2 {L : Subgroup (MulAut W)} {U : Subgroup W}
     (hN : ActsAsNaturalL2 L U) : Nat.card L = 6 ∧ Nat.card U = 4 := by
   obtain ⟨e, φ, -⟩ := hN
-  exact ⟨(Nat.card_congr e.toEquiv).trans card_SL2, (Nat.card_congr φ.toEquiv).trans card_F2sq⟩
+  exact ⟨(Nat.card_congr e.toEquiv).trans card_SL2, (Nat.card_congr φ.toEquiv).trans card_vec2⟩
 
 theorem exists_model {L : Subgroup (MulAut W)} {U : Subgroup W} (hN : ActsAsNaturalL2 L U)
     (hst : ∀ l ∈ L, ∀ u ∈ U, l u ∈ U) :
@@ -246,16 +243,6 @@ theorem conj_inv (hN : ActsAsNaturalL2 L U) {s x : MulAut W} (hs : s ∈ L) (hs2
 
 end Natural
 
-theorem mem_stabSub_of_forall {U : Subgroup W} {g : MulAut W} (h1 : ∀ u ∈ U, g u ∈ U)
-    (h2 : ∀ u ∈ U, g⁻¹ u ∈ U) : g ∈ stabSub U := by
-  intro u
-  constructor
-  · intro hu
-    have := h2 _ hu
-    simpa using this
-  · intro hu
-    exact h1 u hu
-
 theorem exists_apply_eq_of_stab {L : Subgroup (MulAut W)} {U : Subgroup W}
     (hN : ActsAsNaturalL2 L U) (hst : ∀ l ∈ L, ∀ u ∈ U, l u ∈ U) {g : MulAut W}
     (hg : g ∈ stabSub U) : ∃ l ∈ L, ∀ u ∈ U, l u = g u := by
@@ -266,3 +253,29 @@ theorem exists_apply_eq_of_stab {L : Subgroup (MulAut W)} {U : Subgroup W}
 end S1417
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S1417
+
+public theorem SL2_center : ∀ s : SL2, (∀ t : SL2, s * t = t * s) → s = 1 := by decide
+
+end CFSG.Quasithin.S1417
+
+namespace CFSG.Quasithin.S1417
+open Matrix
+variable {W : Type*} [CommGroup W] {L : Subgroup (MulAut W)} {U : Subgroup W}
+
+public theorem eq_one_of_central (hN : ActsAsNaturalL2 L U) {l : MulAut W} (hl : l ∈ L)
+    (hc : ∀ l' ∈ L, l * l' = l' * l) : l = 1 := by
+  obtain ⟨e, -, -⟩ := hN
+  have h1 : e ⟨l, hl⟩ = 1 := by
+    refine SL2_center _ fun t => ?_
+    obtain ⟨l', hl'⟩ : ∃ l' : ↥L, e l' = t := ⟨e.symm t, by simp⟩
+    rw [← hl', ← map_mul, ← map_mul]
+    congr 1
+    exact Subtype.ext (hc l' l'.2)
+  have h2 : (⟨l, hl⟩ : L) = 1 := e.injective (by rw [h1, map_one])
+  exact congrArg Subtype.val h2
+
+end CFSG.Quasithin.S1417

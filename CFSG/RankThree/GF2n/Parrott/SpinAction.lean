@@ -314,3 +314,11 @@ end SpinExt
 end Presentation
 
 end CFSG.RankThree.GF2n.Parrott
+
+end
+
+namespace CFSG.RankThree.GF2n.Parrott
+
+public theorem b_zero_right : ∀ v : V, b v 0 = 0 := by decide +kernel
+
+end CFSG.RankThree.GF2n.Parrott

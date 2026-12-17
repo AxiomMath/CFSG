@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Models.TwistedPairs.Basic
 public import CFSG.ClassicalInvolution.WeakCT.TorusAgree
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -309,7 +310,7 @@ theorem liftSL_torusHom (s : (fixedField θ)ˣ) :
 
 theorem exists_unitaryNu_ne [Finite E] (hF : 4 ≤ Nat.card (fixedField θ)) :
     ∃ t, (unitaryModel θ hθ).nu t ≠ 1 := by
-  obtain ⟨r, hr⟩ := exists_unit_sq_ne_one (K := fixedField θ) hF
+  obtain ⟨r, hr⟩ := exists_unit_sq_ne_one_fin (K := fixedField θ) hF
   refine ⟨Units.map (fixedField θ).subtype.toMonoidHom r, fun h => hr ?_⟩
   have h1 : ((((Units.map (fixedField θ).subtype.toMonoidHom r : Eˣ) : E)) *
       θ ((Units.map (fixedField θ).subtype.toMonoidHom r : Eˣ) : E))⁻¹ = 1 :=
@@ -335,3 +336,16 @@ theorem exists_unitaryMu_ne [Finite E] (hF : 3 ≤ Nat.card (fixedField θ)) :
 end Group
 
 end CFSG.ClassicalInvolution.Models.TwistedPairs
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3E6T
+open CFSG.ClassicalInvolution.Models.TwistedPairs
+open scoped Matrix MatrixGroups
+set_option linter.unusedSectionVars false
+variable {E : Type} [Field E]
+
+public theorem unitaryJInv_mul : (unitaryJInv : Matrix (Fin 4) (Fin 4) E) * unitaryJ = 1 :=
+  mul_eq_one_comm.mp unitaryJ_mul
+
+end CFSG.ClassicalInvolution.Q3.Q3E6T

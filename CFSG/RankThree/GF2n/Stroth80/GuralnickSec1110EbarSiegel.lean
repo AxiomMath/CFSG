@@ -140,7 +140,7 @@ theorem Ctx.orderOf_mul_of_mem_Ebar [Finite G]
       Subgroup.mem_subgroupOf, ← map_mul, ← map_pow,
       hφker (((⟨(e : G), heH⟩ : ↥(H0 M Z)) * ⟨(e' : G), he'H⟩) ^ k), hcoe]
   rw [← he, ← he', hord]
-  rcases Smith81.orderOf_mul_isOrthA2 (polarBilin_toQuadraticForm_nondegenerate M₀) hTe hTe'
+  rcases Smith81.orderOf_mul_isOrthA2 (nondegenerate_polarBilin_of_model M₀) hTe hTe'
     with ⟨h4, -⟩ | hodd
   · exact Or.inl h4
   · exact Or.inr hodd

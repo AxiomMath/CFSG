@@ -7,6 +7,9 @@ public import CFSG.Certificates.Kernel.ONOutK3.WalkSound
 public import CFSG.Certificates.Kernel.ONOutK3.TreeSound
 public import CFSG.Certificates.Kernel.ONOutK3.FSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.TBfsSound
 
 public section
 
@@ -79,13 +82,13 @@ theorem mIm_eq : mIm = Array.ofFn (n := 161280) fun i => Tn ONK3N i.val := by
   rw [mTree_eq]
 
 theorem mPar_get {k : Nat} (hk : k < 161280) : mPar[k]! = parN k := by
-  rw [mPar_eq, ofFn_get3 hk]
+  rw [mPar_eq, CFSG.KS.TBfs.ofFn_get hk]
 
 theorem mLab_get {k : Nat} (hk : k < 161280) : mLab[k]! = labN k := by
-  rw [mLab_eq, ofFn_get3 hk]
+  rw [mLab_eq, CFSG.KS.TBfs.ofFn_get hk]
 
 theorem mIm_get {k : Nat} (hk : k < 161280) : mIm[k]! = Tn ONK3N k := by
-  rw [mIm_eq, ofFn_get3 hk]
+  rw [mIm_eq, CFSG.KS.TBfs.ofFn_get hk]
 
 theorem mIm_size : mIm.size = 161280 := by
   rw [mIm_eq, Array.size_ofFn]
@@ -153,7 +156,7 @@ theorem tTest_eq {k : Nat} (hk : k < 161280) : tTest k = decide (tVal ONK3N k = 
   rw [mSim_get k hk, pathEval_map hN (fun l hl x hx => (hArrs_get hl hx).1)
     (fun k hk => mPar_get hk) (fun k hk => mLab_get hk) k hk _ (sig_lt' hk), base3_eq]
   unfold tVal
-  rw [sN]
+  rw [CFSG.KS.QMdlK.strictN_q]
   generalize walk ONK3N (depF (nrec ONK3N k)) (wrdF (nrec ONK3N k)) (sigF (nrec ONK3N k)) = W at hwm ⊢
   by_cases e : W = 0
   · subst e
@@ -162,7 +165,7 @@ theorem tTest_eq {k : Nat} (hk : k < 161280) : tTest k = decide (tVal ONK3N k = 
       rw [beq_eq_false_iff_ne]
       intro h
       exact e ((Tn_inj hwm.1 (by decide)).1 h)
-    rw [h1, beqF e]
+    rw [h1, CFSG.nbeqF e]
     rfl
 
 theorem sumBlk_zero (b : Nat) (f : Nat → Nat) : sumBlk b f 0 = 0 := rfl
@@ -204,7 +207,7 @@ theorem filter_len (p : Nat → Bool) (n : Nat) :
 
 theorem tVal_le (k : Nat) : tVal ONK3N k = 0 ∨ tVal ONK3N k = 1 := by
   unfold tVal
-  rw [sN]
+  rw [CFSG.KS.QMdlK.strictN_q]
   generalize Nat.beq _ _ = c
   cases c
   · exact Or.inl rfl
@@ -225,7 +228,7 @@ theorem tList_len : tList.length ≤ 1344 := by
     refine sumBlk_congr fun l hl => ?_
     rw [Nat.zero_add, Nat.mul_comm]
     exact counts_of hN hl
-  have e3 : sumBlk 0 TC 315 = 1344 := beqT tcSum
+  have e3 : sumBlk 0 TC 315 = 1344 := Nat.eq_of_beq_eq_true tcSum
   rw [e1]
   exact Nat.le_of_eq (e2.trans e3)
 

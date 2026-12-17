@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.FFFusion
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B69Comp
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -64,7 +66,7 @@ theorem exists_family_of_ffConclusion [Finite G] {M T V : Subgroup G}
     intro L hL
     obtain ⟨e, -⟩ := hnat L hL
     rw [Nat.card_congr e.toEquiv]
-    exact B69.card_sl2
+    exact FFC.card_sl2_two
   refine ⟨hU, hMN, I, hne, hcard, hI, hSyl, fun g hg L hL => (hperm g hg L hL).1,
     ⟨hcomm, hinter, ?_, hnat⟩⟩
   rw [← hI]

@@ -29,7 +29,7 @@ theorem exists_b3CtChain_of_phanChain {G : Type} [Group G]
       (∃ W, WeakCT.LinearBlockStandardPair K W (V 0) (V 1)) ∧
       (∃ W, SymplecticBlockPair K W (V 1) (V 2)) ∧ ⨆ k, V k = ⊤ := by
   obtain ⟨π, hπ⟩ := exists_surj_b3Hom b3Checks.twist hcomm h01 h12 hgen hH3
-  have hfin : Finite PhanB3Group := (card_phanB3Group_le b3Checks).1
+  have hfin : Finite PhanB3Group := (B3Checks.card b3Checks).1
   have : Finite G := Finite.of_surjective _ hπ
   exact exists_b3CtChain b3Checks hnab π hπ hK
 

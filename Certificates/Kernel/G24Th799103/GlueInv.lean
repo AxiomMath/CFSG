@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.G24Th799103.GlueBase
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Prelude
 
 public section
 
@@ -60,15 +61,15 @@ noncomputable abbrev gH : Subgroup Pm :=
   gR ⊓ MulAction.stabilizer (Equiv.Perm (Fin 1365)) (ptsM 1365 DM) ⊓ MulAction.stabilizer (Equiv.Perm (Fin 1365)) (ptsM 1365 FM)
 
 theorem card_H_le : Nat.card gH ≤ 216 := by
-  obtain ⟨hp, hl⟩ := band ch799103_ip0
+  obtain ⟨hp, hl⟩ := CFSG.and_of ch799103_ip0
   obtain ⟨hx, h1⟩ := card_stab_le_of_pointOrbK (H := gR) pp_rG mem_rG hp
   rw [Nat.eq_of_beq_eq_true hl] at h1
   set x0 : Fin 1365 := ⟨X0, hx⟩
   set R0 := gR ⊓ MulAction.stabilizer (Equiv.Perm (Fin 1365)) x0
-  obtain ⟨-, hhg⟩ := band ch799103_ihg
+  obtain ⟨-, hhg⟩ := CFSG.and_of ch799103_ihg
   have hH : ∀ k < 3, PP 1365 11 (hG k) ∧ toPerm 1365 11 (hG k) ∈ R0 := fun k hk => by
-    obtain ⟨h12, h3⟩ := band (Orb.allN_iff.1 hhg k hk)
-    obtain ⟨hpb, hr⟩ := band h12
+    obtain ⟨h12, h3⟩ := CFSG.and_of (Orb.allN_iff.1 hhg k hk)
+    obtain ⟨hpb, hr⟩ := CFSG.and_of h12
     have pp := pp_of hpb
     refine ⟨pp, Subgroup.mem_inf.2 ⟨mem_R_of_inRK pp hr,
       MulAction.mem_stabilizer_iff.2 (Fin.ext ?_)⟩⟩
@@ -76,15 +77,15 @@ theorem card_H_le : Nat.card gH ≤ 216 := by
     exact Nat.eq_of_beq_eq_true h3
   have h2 := card_stab_le_of_setOrbK (H := R0) (fun k hk => (hH k hk).1) (fun k hk => (hH k hk).2)
     ch799103_isr
-  obtain ⟨hinl3, hsf⟩ := band ch799103_inl
-  obtain ⟨-, hsr⟩ := band hinl3
+  obtain ⟨hinl3, hsf⟩ := CFSG.and_of ch799103_inl
+  obtain ⟨-, hsr⟩ := CFSG.and_of hinl3
   rw [Nat.eq_of_beq_eq_true hsr] at h2
-  obtain ⟨-, hkg⟩ := band ch799103_ikg
+  obtain ⟨-, hkg⟩ := CFSG.and_of ch799103_ikg
   have hK : ∀ k < 3, PP 1365 11 (kG k) ∧
       toPerm 1365 11 (kG k) ∈ R0 ⊓ MulAction.stabilizer (Equiv.Perm (Fin 1365)) (ptsM 1365 DM) := fun k hk => by
-    obtain ⟨h123, h4⟩ := band (Orb.allN_iff.1 hkg k hk)
-    obtain ⟨h12, h3⟩ := band h123
-    obtain ⟨hpb, hr⟩ := band h12
+    obtain ⟨h123, h4⟩ := CFSG.and_of (Orb.allN_iff.1 hkg k hk)
+    obtain ⟨h12, h3⟩ := CFSG.and_of h123
+    obtain ⟨hpb, hr⟩ := CFSG.and_of h12
     have pp := pp_of hpb
     refine ⟨pp, Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨mem_R_of_inRK pp hr,
       MulAction.mem_stabilizer_iff.2 (Fin.ext ?_)⟩, MulAction.mem_stabilizer_iff.2 ?_⟩⟩
@@ -103,10 +104,10 @@ theorem card_H_le : Nat.card gH ≤ 216 := by
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨hgR, hgx⟩, hgD⟩, ?_⟩
     rw [MulAction.mem_stabilizer_iff] at hgD hgF ⊢
     rw [ptsM_EM, Set.smul_set_sdiff, hgD, hgF]
-  obtain ⟨hm5, hpop⟩ := band ch799103_imask
-  obtain ⟨hm4, -⟩ := band hm5
-  obtain ⟨hm3, -⟩ := band hm4
-  obtain ⟨-, hx0⟩ := band hm3
+  obtain ⟨hm5, hpop⟩ := CFSG.and_of ch799103_imask
+  obtain ⟨hm4, -⟩ := CFSG.and_of hm5
+  obtain ⟨hm3, -⟩ := CFSG.and_of hm4
+  obtain ⟨-, hx0⟩ := CFSG.and_of hm3
   have hS : (Finset.univ.filter fun i : Fin 1365 => Nat.testBit FM i = true).card = 6 := by
     rw [card_filter_testBit]
     exact Nat.eq_of_beq_eq_true hpop
@@ -127,10 +128,10 @@ theorem card_H_le : Nat.card gH ≤ 216 := by
   exact h4.trans (Nat.mul_le_mul_left 6 hf)
 
 theorem nG_mem : ∀ k < 3, PP 1365 11 (nG k) ∧ toPerm 1365 11 (nG k) ∈ gH := fun k hk => by
-  obtain ⟨-, hng⟩ := band ch799103_ing
-  obtain ⟨h123, h4⟩ := band (Orb.allN_iff.1 hng k hk)
-  obtain ⟨h12, h3⟩ := band h123
-  obtain ⟨hpb, hr⟩ := band h12
+  obtain ⟨-, hng⟩ := CFSG.and_of ch799103_ing
+  obtain ⟨h123, h4⟩ := CFSG.and_of (Orb.allN_iff.1 hng k hk)
+  obtain ⟨h12, h3⟩ := CFSG.and_of h123
+  obtain ⟨hpb, hr⟩ := CFSG.and_of h12
   have pp := pp_of hpb
   refine ⟨pp, Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨mem_R_of_inRK pp hr,
     MulAction.mem_stabilizer_iff.2 ?_⟩, MulAction.mem_stabilizer_iff.2 ?_⟩⟩
@@ -138,9 +139,9 @@ theorem nG_mem : ∀ k < 3, PP 1365 11 (nG k) ∧ toPerm 1365 11 (nG k) ∈ gH :
   · rw [← ptsM_imgM pp, Nat.eq_of_beq_eq_true h4]
 
 theorem mem_NL {h : Pm} (hh : h ∈ gH) : ∃ r ∈ NL, PP 1365 11 r.1 ∧ toPerm 1365 11 r.1 = h := by
-  obtain ⟨hinl3, -⟩ := band ch799103_inl
-  obtain ⟨hinl2, -⟩ := band hinl3
-  obtain ⟨hnl, hlen⟩ := band hinl2
+  obtain ⟨hinl3, -⟩ := CFSG.and_of ch799103_inl
+  obtain ⟨hinl2, -⟩ := CFSG.and_of hinl3
+  obtain ⟨hnl, hlen⟩ := CFSG.and_of hinl2
   have pp : ∀ k < 3, PP 1365 11 (nG k) := fun k hk => (nG_mem k hk).1
   have hle : Subgroup.closure (gens 1365 11 nG 3) ≤ gH := by
     rw [Subgroup.closure_le]
@@ -156,11 +157,11 @@ theorem invol_eq_tau {u : Pm} (huR : u ∈ gR) (hu2 : u ^ 2 = 1)
     (h2 : u * toPerm 1365 11 (TG.F 1) = toPerm 1365 11 (TG.F 1) * u) : u = 1 ∨ u = tau := by
   have p0 := pp_TG3 0 (by norm_num)
   have p1 := pp_TG3 1 (by norm_num)
-  obtain ⟨hm5, -⟩ := band ch799103_imask
-  obtain ⟨hm4, -⟩ := band hm5
-  obtain ⟨hm3, -⟩ := band hm4
-  obtain ⟨hm2, -⟩ := band hm3
-  obtain ⟨hfd, hff⟩ := band hm2
+  obtain ⟨hm5, -⟩ := CFSG.and_of ch799103_imask
+  obtain ⟨hm4, -⟩ := CFSG.and_of hm5
+  obtain ⟨hm3, -⟩ := CFSG.and_of hm4
+  obtain ⟨hm2, -⟩ := CFSG.and_of hm3
+  obtain ⟨hfd, hff⟩ := CFSG.and_of hm2
   have hDS := ptsM_fixMK (p0.mul (p1.mul p1)) hfd
   have hFS := ptsM_fix2MK p0 p1 hff
   have hc1 : Commute u (toPerm 1365 11 (TG.F 0)) := h1

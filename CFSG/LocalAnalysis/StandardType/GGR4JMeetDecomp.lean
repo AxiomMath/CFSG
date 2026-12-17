@@ -130,24 +130,6 @@ theorem ggR4J_inn_of_meet {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prim
     _ = ((e : G) * l * (e : G)⁻¹) * (d : G) * (d : G)⁻¹ := by rw [hcomm]
     _ = (e : G) * l * (e : G)⁻¹ := by group
 
-private theorem tbd_one_le_of_hasLabel_C {f : ℕ} {R : Type} [Group R]
-    (h : GGHasLabel ⟨.C, 3, f⟩ R) : 1 ≤ f := by
-  unfold GGHasLabel at h
-  rw [show CFSG.StandardType.LargeEvenRawDatum ⟨.C, 3, f⟩ =
-      LargeEvenRecipeSymplectic 3 (2 ^ f) false from rfl] at h
-  unfold LargeEvenRecipeSymplectic at h
-  obtain ⟨K, hK, hKfin, hKcard, -⟩ := h
-  have := hK
-  have := hKfin
-  have h2 : 2 ≤ Nat.card K := by
-    have h1 : 1 < Nat.card K := Finite.one_lt_card
-    omega
-  rw [hKcard] at h2
-  by_contra hf
-  have hf0 : f = 0 := by omega
-  rw [hf0] at h2
-  norm_num at h2
-
 theorem ggR4J_center_coprime (hZk : GGCentreTwoKnown) {G : Type} [Group G] [Finite G]
     {J : Subgroup G} (hJperf : commutator ↥J = ⊤) {f : ℕ}
     (hC3 : GGHasLabel ⟨.C, 3, f⟩ (↥J ⧸ Subgroup.center ↥J)) :

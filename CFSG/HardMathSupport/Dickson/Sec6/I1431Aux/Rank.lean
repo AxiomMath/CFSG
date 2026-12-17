@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Aux.Defs
 public import CFSG.HardMathSupport.Solomon.Coordinator.C25Borel
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 

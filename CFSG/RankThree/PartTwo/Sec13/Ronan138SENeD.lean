@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec13.Item13Theta
 import CFSG.RankThree.PartTwo.Sec14.Item143StepsProofBalTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -30,10 +32,10 @@ theorem mem_normalizer_of_mem_lA_of_not_mem {E K : Subgroup G} {e : G} (hK : K �
     exact h
   have hK'1 : K' ∈ thetaComponentsIn (Subgroup.centralizer ({e} : Set G)) := by
     have h := ((map_conj_mem_lA_iff (c := e) (L := K) hxE).mpr hK).1
-    rw [thetaComponentsAt_eq_thetaComponentsIn, centralizer_singleton_eq_of_zpowers_eq hzx] at h
+    rw [thetaComponentsAt_eq_thetaComponentsIn, centralizer_eq_of_zpowers_eq hzx] at h
     exact h
   have hK1 : K ∈ thetaComponentsIn (Subgroup.centralizer ({e} : Set G)) := hK.1
-  have hne : K' ≠ K := fun h => hxK (map_conj_eq_iff_mem_normalizer.mp h)
+  have hne : K' ≠ K := fun h => hxK (dcm_map_conj_eq_iff.mp h)
   have hK'C : K' ≤ Sec4.thetaQuotCentralizer K :=
     Sec14.BalTools.le_thetaQuotCentralizer_of_ne_in hK'1 hK1 hne
   have hCE := sectionCentralizer_eq_inf hK.2.1
@@ -51,7 +53,7 @@ theorem normalizer_of_mem_lA_d {A L E F : Subgroup G} {c x y t : G}
     (hfr : Frame138Base A L E F c x y t) {K : Subgroup G} (hK : K ∈ lA E ⁅x, y⁆)
     (hEK : ¬ E ⊓ K ≤ Subgroup.zpowers ⁅x, y⁆) :
     F ≤ Subgroup.normalizer (K : Set G) ∧ t ∈ Subgroup.normalizer (K : Set G) := by
-  obtain ⟨b, hbEK, hbd⟩ := IsConcreteLE.not_le_iff_exists.mp hEK
+  obtain ⟨b, hbEK, hbd⟩ := not_le_iff_exists_mem_notMem.mp hEK
   obtain ⟨hbE, hbK⟩ := Subgroup.mem_inf.mp hbEK
   refine ⟨fun f hf => mem_normalizer_of_mem_lA_of_not_mem hK hbE hbK hbd (hfr.hFN hf) ?_,
     mem_normalizer_of_mem_lA_of_not_mem hK hbE hbK hbd hfr.htE ?_⟩

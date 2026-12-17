@@ -5,7 +5,9 @@ import CFSG.Certificates.Kernel.Spor.Loops
 public import Aesop.BuiltinRules
 public import CFSG.Certificates.Kernel.Spor.ONKSound
 public import Mathlib.Algebra.Group.Nat.Defs
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.Attr.Core
 public import Mathlib.Tactic.Basic
 public import Mathlib.Tactic.Bound.Init
@@ -107,14 +109,6 @@ private theorem toMat_congr {d : Nat} {X Y : Array V} (h : ∀ i < d, X[i]! = Y[
   ext i j
   rw [toMat_apply, toMat_apply, h i i.isLt]
 
-private theorem comb_congr {d : Nat} {Y Y' : Array V} (h : ∀ j < d, Y[j]! = Y'[j]!) (r : V) :
-    comb d Y r = comb d Y' r := by
-  induction d with
-  | zero => simp only [CFSG.F3.Native.comb, Nat.fold_zero]
-  | succ d ih =>
-    simp only [CFSG.F3.Native.comb] at ih ⊢
-    rw [Nat.fold_succ, Nat.fold_succ, ih (fun j hj => h j (by omega)), h d (by omega)]
-
 private theorem ofV_inj {a b : V} (ha : VB 256 a) (hb : VB 256 b) (h : ofV a = ofV b) : a = b := by
   have key : ∀ t, a.p.testBit t = b.p.testBit t ∧ a.m.testBit t = b.m.testBit t := by
     intro t
@@ -164,14 +158,6 @@ private theorem vOf_e (j : Nat) (hj : j < 154) : vOf (vmk (2 ^ j) 0) = (idM 154)
   unfold idM
   rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn, Nat.one_shiftLeft]
 
-private theorem size_transpose (d : Nat) (X : Array V) : (transpose d X).size = d := by
-  simp [transpose]
-
-private theorem size_mul (d : Nat) (X Y : Array V) : (mul d X Y).size = X.size := by
-  simp [CFSG.F3.Native.mul]
-
-private theorem size_idM (d : Nat) : (idM d).size = d := by simp [idM]
-
 private theorem sq_of_cols {R : Array V} {C : Nat → Nat} {L : List Nat} (sR : R.size = 154)
     (wR : RowsWF R) (bR : ∀ j : Nat, VB 154 R[j]!)
     (hcol : ∀ j < 154, (transpose 154 R)[j]! = vOf (C j))
@@ -180,11 +166,11 @@ private theorem sq_of_cols {R : Array V} {C : Nat → Nat} {L : List Nat} (sR : 
   have wT := RowsWF.transpose 154 R
   have hrow : ∀ j < 154, (mul 154 (transpose 154 R) (transpose 154 R))[j]! = (idM 154)[j]! := by
     intro j hj
-    rw [mul_getElem! (X := transpose 154 R) (by rw [size_transpose]; exact hj), ← vOf_e j hj,
+    rw [mul_getElem! (X := transpose 154 R) (by rw [size_transpose']; exact hj), ← vOf_e j hj,
       ← h2 j hj, hmv, hcol j hj]
   have hT := toMat_congr hrow
-  rw [toMat_mul (size_transpose _ R) wT wT, toMat_transpose, toMat_idM] at hT
-  refine eqM_of_toMat (by rw [size_mul, sR]) (size_idM _) (RowsWF.mul _ _ wR wR) (RowsWF.idM _)
+  rw [toMat_mul (size_transpose' _ R) wT wT, toMat_transpose, toMat_idM] at hT
+  refine eqM_of_toMat (by rw [ONOut.mul_size', sR]) (F3.Native.idM_size' _) (RowsWF.mul _ _ wR wR) (RowsWF.idM _)
     (VB.rows_mul bR) (VB.rows_idM _) ?_
   rw [toMat_mul sR wR wR, toMat_idM, ← Matrix.transpose_transpose (toMat 154 R * toMat 154 R),
     Matrix.transpose_mul, hT, Matrix.transpose_one]
@@ -196,21 +182,21 @@ private theorem pow4_of_cols {R : Array V} {C : Nat → Nat} {L : List Nat}
     (h4 : ∀ j < 154, mv L (mv L (mv L (C j))) = vmk (2 ^ j) 0) :
     eqM 154 (powM 154 R 4) (idM 154) = true := by
   have wT := RowsWF.transpose 154 R
-  have sT := size_transpose 154 R
+  have sT := size_transpose' 154 R
   have hrow : ∀ j < 154, (mul 154 (mul 154 (mul 154 (transpose 154 R) (transpose 154 R))
       (transpose 154 R)) (transpose 154 R))[j]! = (idM 154)[j]! := by
     intro j hj
     rw [mul_getElem! (X := mul 154 (mul 154 (transpose 154 R) (transpose 154 R)) (transpose 154 R))
-        (by rw [size_mul, size_mul, sT]; exact hj),
-      mul_getElem! (X := mul 154 (transpose 154 R) (transpose 154 R)) (by rw [size_mul, sT]; exact hj),
+        (by rw [ONOut.mul_size', ONOut.mul_size', sT]; exact hj),
+      mul_getElem! (X := mul 154 (transpose 154 R) (transpose 154 R)) (by rw [ONOut.mul_size', sT]; exact hj),
       mul_getElem! (X := transpose 154 R) (by rw [sT]; exact hj), ← vOf_e j hj, ← h4 j hj, hmv, hmv,
       hmv, hcol j hj]
   have hT := toMat_congr hrow
-  rw [toMat_mul (by rw [size_mul, size_mul, sT]) (RowsWF.mul _ _ (RowsWF.mul _ _ wT wT) wT) wT,
-    toMat_mul (by rw [size_mul, sT]) (RowsWF.mul _ _ wT wT) wT,
+  rw [toMat_mul (by rw [ONOut.mul_size', ONOut.mul_size', sT]) (RowsWF.mul _ _ (RowsWF.mul _ _ wT wT) wT) wT,
+    toMat_mul (by rw [ONOut.mul_size', sT]) (RowsWF.mul _ _ wT wT) wT,
     toMat_mul sT wT wT, toMat_transpose, toMat_idM] at hT
   obtain ⟨p1, p2, p3, p4⟩ := toMat_powM (d := 154) wR bR 4
-  refine eqM_of_toMat p1 (size_idM _) p2 (RowsWF.idM _) p3 (VB.rows_idM _) ?_
+  refine eqM_of_toMat p1 (F3.Native.idM_size' _) p2 (RowsWF.idM _) p3 (VB.rows_idM _) ?_
   have e4 : (toMat 154 R)ᵀ ^ 4 =
       (toMat 154 R)ᵀ * (toMat 154 R)ᵀ * (toMat 154 R)ᵀ * (toMat 154 R)ᵀ := by
     rw [pow_succ, pow_succ, pow_succ, pow_one]
@@ -275,21 +261,6 @@ theorem index_sound {keys : Array W} {n : Nat} {K SO SOI : Nat → Nat}
     rw [hget a ha, hget b hb] at e
     exact sort_distinct hs a ha b hb (wOfK_inj (hc a ha) (hc b hb) e)
 
-private theorem parAll_true {n chunks : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) :
-    CFSG.Sporadic.Th.Native.parAll n chunks p = true := by
-  unfold CFSG.Sporadic.Th.Native.parAll
-  rw [List.all_eq_true]
-  intro x hx
-  obtain ⟨j, -, rfl⟩ := List.mem_map.1 hx
-  change CFSG.Sporadic.Th.Native.allStep j (chunks + 1) n p = true
-  unfold CFSG.Sporadic.Th.Native.allStep
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  intro ⟨k, hk⟩ _
-  have hc : 0 < chunks + 1 := Nat.succ_pos _
-  have h1 := (Nat.le_div_iff_mul_le hc).1 (Nat.succ_le_of_lt hk)
-  rw [Nat.succ_mul, Nat.mul_comm] at h1
-  exact h _ (by omega)
-
 theorem orbitOK_sound {cA cB : Array W} {root : W} {n SL NS : Nat}
     {K A B SO SOI NX : Nat → Nat} {LA LB : List Nat}
     (hcA : cA.size = 154 ∧ LA.length = 154 ∧ ∀ j < 154, cA[j]! = wOfK (LA.getD j 0))
@@ -326,7 +297,7 @@ theorem orbitOK_sound {cA cB : Array W} {root : W} {n SL NS : Nat}
     exact this
   unfold orbitOK
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨⟨⟨hks, has⟩, hbs⟩, parAll_true fun i hi => ?_⟩
+  refine ⟨⟨⟨hks, has⟩, hbs⟩, KC.VecK.parAll_of fun i hi => ?_⟩
   unfold orbitCheckAt
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
   rw [hget i hi, hap _ _ ha i hi, hap _ _ hb i hi, hget _ (hm i hi).2.1, hget _ (hm i hi).2.2.1,

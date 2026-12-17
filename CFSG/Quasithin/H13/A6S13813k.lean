@@ -19,7 +19,7 @@ theorem card_fix_mul_self_le {U : Subgroup V} {y b : MulAut V} (hyU : ∀ u ∈ 
       Nat.card U := by
   set K := U ⊓ fixV (Subgroup.zpowers b) with hK
   have hKmem : ∀ v, v ∈ K ↔ v ∈ U ∧ b v = v := fun v => by
-    rw [hK, Subgroup.mem_inf, mem_fixV_zpowers_iff]
+    rw [hK, Subgroup.mem_inf, mem_fixV_zpowers_iff_apply]
   set K' := K.map y.toMonoidHom with hK'
   have hcard : Nat.card K' = Nat.card K := Subgroup.card_map_of_injective y.injective
   have hbyu : ∀ v : V, b (y v) = y⁻¹ (b v) := by
@@ -65,13 +65,13 @@ theorem card_le_card_fix_mul {U B : Subgroup V} {b : MulAut V}
     ext v
     constructor
     · rintro ⟨u, hu, rfl⟩
-      refine ⟨u.2, mem_fixV_zpowers_iff.2 ?_⟩
+      refine ⟨u.2, mem_fixV_zpowers_iff_apply.2 ?_⟩
       have : b u * (u : V)⁻¹ = 1 := MonoidHom.mem_ker.1 hu
       exact mul_inv_eq_one.1 this
     · rintro ⟨hv, hb⟩
       refine ⟨⟨v, hv⟩, MonoidHom.mem_ker.2 ?_, rfl⟩
       show b v * v⁻¹ = 1
-      rw [mem_fixV_zpowers_iff.1 hb, mul_inv_cancel]
+      rw [mem_fixV_zpowers_iff_apply.1 hb, mul_inv_cancel]
   have hker : Nat.card f.ker = Nat.card ↥(U ⊓ fixV (Subgroup.zpowers b)) := by
     rw [← hmap, Subgroup.card_map_of_injective U.subtype_injective]
   have hrange : f.range ≤ B := by
@@ -193,7 +193,7 @@ theorem exists_fpf_gen (hV : ∀ v : V, v ^ 2 = 1) {X Y : Subgroup (MulAut V)}
   refine ⟨y, hyY, by rw [← hyo]; exact pow_orderOf_eq_one y, fun u hu hyu => ?_⟩
   have hfix : u ∈ fixV Y := by
     rw [← hyz]
-    exact mem_fixV_zpowers_iff.2 hyu
+    exact mem_fixV_zpowers_iff_apply.2 hyu
   have : u ∈ commV Y ⊓ fixV Y := ⟨hu, hfix⟩
   rw [(Xk_decomp hV hY).2] at this
   exact (Subgroup.mem_bot).1 this
@@ -266,7 +266,7 @@ theorem p5_structure (hV : ∀ v : V, v ^ 2 = 1) {X P : Subgroup (MulAut V)} (hP
       have hyG : y ∈ Gk X 2 := le_iSup₂ (f := fun Y (_ : Y ∈ Xk X 2) => Y) P₁ hP₁X hyP₁
       have h1 := hP₁inv y hyP₁
       rw [← hc y hyG, mul_inv_cancel_right] at h1
-      refine hy1 (eq_one_of_sq_of_pow_odd (p := 5) (by decide) (hexp y (hP₁P hyP₁)) ?_)
+      refine hy1 (pow_eq_one_of_odd_of_mul_self (p := 5) (by decide) (hexp y (hP₁P hyP₁)) ?_)
       nth_rewrite 2 [h1]
       exact mul_inv_cancel y
     · have hYP₁ : P₁ = Y := huniq P₁ hP₁X hP₁inv
@@ -388,7 +388,7 @@ theorem false_of_p5_module (hV : ∀ v : V, v ^ 2 = 1) {X P U Y : Subgroup (MulA
   obtain ⟨y₂, hy₂Z, hy₂5, hfix₂⟩ := exists_fpf_gen hV hZX
   have hU₂ := card_commV_of_Xk hV hZX
   have hy₂U : ∀ u ∈ commV Z, y₂ u ∈ commV Z := fun u hu =>
-    commV_smul_mem (fun p hp => Z.mul_mem (Z.mul_mem hy₂Z hp) (Z.inv_mem hy₂Z)) hu
+    commV_apply_mem_of_normalizes (fun p hp => Z.mul_mem (Z.mul_mem hy₂Z hp) (Z.inv_mem hy₂Z)) hu
   by_cases hB : ∀ u ∈ U, ∀ z ∈ Z, u * z * u⁻¹ = z
   ·
     have hUt : ∀ u ∈ U, u = 1 ∨ u = t := by
@@ -402,7 +402,7 @@ theorem false_of_p5_module (hV : ∀ v : V, v ^ 2 = 1) {X P U Y : Subgroup (MulA
         obtain ⟨y, hyP₁, hy1, -, -⟩ := exists_generator_of_prime_card hP1
         have h3 := hP₁inv y hyP₁
         rw [h y hyP₁] at h3
-        refine hy1 (eq_one_of_sq_of_pow_odd hodd (hexp y (hP₁P hyP₁)) ?_)
+        refine hy1 (pow_eq_one_of_odd_of_mul_self hodd (hexp y (hP₁P hyP₁)) ?_)
         nth_rewrite 2 [h3]
         exact mul_inv_cancel y
     have hU2 : Nat.card U ≤ 2 ^ 1 := by
@@ -489,12 +489,12 @@ theorem false_of_p5_module (hV : ∀ v : V, v ^ 2 = 1) {X P U Y : Subgroup (MulA
     obtain ⟨y₁, hy₁P₁, hy₁5, hfix₁⟩ := exists_fpf_gen hV hP₁X
     have hU₁ := card_commV_of_Xk hV hP₁X
     have hy₁U : ∀ u ∈ commV P₁, y₁ u ∈ commV P₁ := fun u hu =>
-      commV_smul_mem (fun p hp => P₁.mul_mem (P₁.mul_mem hy₁P₁ hp) (P₁.inv_mem hy₁P₁)) hu
+      commV_apply_mem_of_normalizes (fun p hp => P₁.mul_mem (P₁.mul_mem hy₁P₁ hp) (P₁.inv_mem hy₁P₁)) hu
     have htU₁ : ∀ u ∈ commV P₁, t u ∈ commV P₁ := fun u hu =>
-      commV_smul_mem (fun p hp => by rw [hP₁inv p hp]; exact P₁.inv_mem hp) hu
+      commV_apply_mem_of_normalizes (fun p hp => by rw [hP₁inv p hp]; exact P₁.inv_mem hp) hu
     exact false_of_two_inverts hU₁ hU₂ h12 hy₁U (hP₁inv y₁ hy₁P₁) hy₁5 hfix₁ htU₁ hZw hy₂U
-      (ht'inv y₂ hy₂Z) hy₂5 hfix₂ (fun u hu => commV_smul_mem (hnP₁ t' (hUY ht'U)) hu)
-      (fun u hu => commV_smul_mem (hnZ t' (hUY ht'U)) hu) hA (hDidx 2 hU4) (hDU t htU)
+      (ht'inv y₂ hy₂Z) hy₂5 hfix₂ (fun u hu => commV_apply_mem_of_normalizes (hnP₁ t' (hUY ht'U)) hu)
+      (fun u hu => commV_apply_mem_of_normalizes (hnZ t' (hUY ht'U)) hu) hA (hDidx 2 hU4) (hDU t htU)
       (hDU t' ht'U)
 
 end A6Four

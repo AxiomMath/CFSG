@@ -10,6 +10,8 @@ public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.GH74.Constrained
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitLocalBalanceTypes
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public section
 
@@ -83,7 +85,7 @@ theorem exists_component_suz_of_twoComponent (hcat : SuzONanNotProperFixedCatalo
     obtain ⟨e⟩ := GSThmB.OddQuot.nonempty_fusionZStar_equiv_of_surjective f hfs hfk
     obtain ⟨eΛ⟩ := hΛS
     exact ⟨e.symm.trans eΛ⟩
-  have hOL : pPrimeCore 2 ↥L = ⊥ := pPrimeCore_eq_bot_of_isSubnormal hOX hL.2
+  have hOL : pPrimeCore 2 ↥L = ⊥ := HarrisLit.pPrimeCore_eq_bot_of_isSubnormal hOX hL.2
   have hZL : Open.fusionZStar ↥L = center ↥L := by
     refine CatLeaf.fusionZStar_eq_center_of_quasisimple hL.1 ?_
     rw [hOL]
@@ -126,7 +128,7 @@ theorem exists_component_suz_of_twoComponent (hcat : SuzONanNotProperFixedCatalo
       have hfixC : fixedSubgroup c =
           (L ⊓ centralizer ({u} : Set (H ⧸ pPrimeCore 2 H))).subgroupOf L := by
         ext x
-        rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, mem_inf,
+        rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, mem_inf,
           mem_centralizer_singleton_iff]
         constructor
         · intro hx
@@ -203,7 +205,7 @@ theorem exists_component_suz_of_twoComponent (hcat : SuzONanNotProperFixedCatalo
       rintro _ ⟨x, rfl⟩
       exact hcj ▸ swapDiag_mem_sup hAB x
     have hT := Burgoyne.C.isPComponent_subgroupOf_of_le hTC inf_le_right hΛbp
-    obtain ⟨e⟩ := CatLeaf.swap_case_type hu2 L (CatLeafProof.isPComponent_two_of_isComponent hL)
+    obtain ⟨e⟩ := CatLeaf.swap_case_type hu2 L (GH74.E2.isPComponent_two_of_component hL)
       hne' Λb hTC hT
     have hLSq : IsSporadic (↥L ⧸ center ↥L) .Suz := by
       obtain ⟨eΛb⟩ := hΛbS

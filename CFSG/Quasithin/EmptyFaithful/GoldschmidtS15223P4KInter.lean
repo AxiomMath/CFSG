@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4KBase
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4GRank
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -39,13 +43,13 @@ theorem not_isIrredOnSection (c : P4Ctx T Mc M H B₀ I X) (hXI : I ≤ Subgroup
   have hKnorm : oTwoUpper H ≤ Subgroup.normalizer (oTwoUpper H : Set G) := Subgroup.le_normalizer
   have hSW : sOf152 T Mc M B₀ ≤
       Subgroup.normalizer (((oTwoUpper H ⊓ X) ⊔ pCoreOf 2 (oTwoUpper H) : Subgroup G) : Set G) :=
-    fun s hs => mem_normalizer_sup
-      (S15223.le_normalizer_inf_of_both (S_le_normalizer_K c) (S_le_normalizer_X c hXI) hs)
+    fun s hs => mem_normalizer_sup_of_mem
+      (le_normalizer_inf_of (S_le_normalizer_K c) (S_le_normalizer_X c hXI) hs)
       (S_le_normalizer_Q c hs)
   have hQK : pCoreOf 2 (oTwoUpper H) ≤ oTwoUpper H := pCoreOf_le 2 _
   rcases hirr ((oTwoUpper H ⊓ X) ⊔ pCoreOf 2 (oTwoUpper H)) le_sup_right
     (sup_le inf_le_left hQK) hSW with h | h
-  · exact B.false_of_orderOf_three_mem (pCoreOf_isPGroup 2 _) (h ▸ Subgroup.mem_sup_left heKX) heo
+  · exact false_of_orderOf_three_mem (pCoreOf_isPGroup 2 _) (h ▸ Subgroup.mem_sup_left heKX) heo
   · have hEX : E ≤ X := fun x hx => by
       have hx3 : x ^ 3 = 1 := hE.2 x hx
       have hodd : Odd (orderOf x) :=
@@ -53,16 +57,16 @@ theorem not_isIrredOnSection (c : P4Ctx T Mc M H B₀ I X) (hXI : I ≤ Subgroup
       have hxK : x ∈ (oTwoUpper H ⊓ X) ⊔ pCoreOf 2 (oTwoUpper H) := by
         rw [h]
         exact hEK hx
-      exact (mem_of_odd_of_mem_sup (pCoreOf_isPGroup 2 _)
-        (hQK.trans (S15223.le_normalizer_inf_of_both hKnorm hKX)) hxK hodd).2
+      exact (odd_mem_of_sup (pCoreOf_isPGroup 2 _)
+        (hQK.trans (le_normalizer_inf_of hKnorm hKX)) hxK hodd).2
     let ψ : ↥E →* ↥X ⧸ CFSG.pCore 2 ↥X :=
       (QuotientGroup.mk' (CFSG.pCore 2 ↥X)).comp (Subgroup.inclusion hEX)
     have hψ : Function.Injective ψ := by
       rw [injective_iff_map_eq_one]
       intro x hx
       have hx' : Subgroup.inclusion hEX x ∈ CFSG.pCore 2 ↥X := (QuotientGroup.eq_one_iff _).1 hx
-      have hxQ : (x : G) ∈ pCoreOf 2 X := B.mem_pCoreOf_of_mem_pCore hx'
-      exact Subtype.ext (_root_.CFSG.Quasithin.S15223P4.G.eq_one_of_isPGroup_two_of_pow_three
+      have hxQ : (x : G) ∈ pCoreOf 2 X := H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hx'
+      exact Subtype.ext (eq_one_of_pow_three
         (pCoreOf_isPGroup 2 X) hxQ (hE.2 x x.2))
     have hdvd := Subgroup.card_dvd_of_injective ψ hψ
     rw [hE9, card_quot_X hq] at hdvd

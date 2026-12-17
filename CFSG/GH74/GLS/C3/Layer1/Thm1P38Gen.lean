@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P38Group
 public import CFSG.GH74.GLS.C3.Layer1.EvenSE413
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -37,7 +42,7 @@ theorem le_closure_invol_of_dihedral {P : Subgroup G} {m : ℕ} (hd : IVK.IsDihe
 theorem twoPart_centralizer_eq_of_isConj {a b : G} (h : IsConj a b) :
     twoPartCard (centralizer ({a} : Set G)) = twoPartCard (centralizer ({b} : Set G)) := by
   unfold twoPartCard
-  rw [card_centralizer_eq_of_isConj' h]
+  rw [natCard_centralizer_eq_of_isConj h]
 
 theorem mul_self_eq_one_of_comm {p e : G} (hpe : e * p = p * e) (hee : e * e = 1)
     (h : p * e * (p * e) = 1) : p * p = 1 := by
@@ -117,19 +122,19 @@ theorem mem_P_of_isConj_z (hle : Nat.card ↥V ≤ Nat.card ↥T)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hu2 : orderOf u = 2 := by
     obtain ⟨c, hc⟩ := isConj_iff.1 hconj
-    rw [← hc, orderOf_conj_eq']
+    rw [← hc, Monster.GMS.orderOf_conj_aux]
     exact E.hz2'
   have huu : u * u = 1 := by
     have := pow_orderOf_eq_one u
     rwa [hu2, sq] at this
   rw [D.ha] at hu
-  obtain ⟨p, hp, e, he, rfl⟩ := Thm1P310.exists_mul_of_mem_sup
+  obtain ⟨p, hp, e, he, rfl⟩ := exists_mul_of_mem_sup_of_comm
     (fun u hu w hw => (E.hEP w hw u hu).symm) hu
   have hpe : e * p = p * e := E.hEP e he p hp
   have hpC : p ∈ centralizer ({x} : Set G) := E.hCx hp.1
   have hzC : z ∈ centralizer ({x} : Set G) := E.hCx E.hzP.1
   have hfpC : f * p = p * f := E.hfP p hp
-  rcases Thm1G33.klein_cases E.hf2 E.hx2 E.hfx he with h | h | h | h
+  rcases ComponentClassification.GrSLit.GrS5.mem_four_of_mem_sup E.hf2 E.hx2 E.hfx he with h | h | h | h
   · rw [h, mul_one]
     exact hp
   ·

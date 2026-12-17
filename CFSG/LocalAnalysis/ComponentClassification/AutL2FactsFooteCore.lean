@@ -3,9 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldCent
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsInvCommute
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSqClass
-public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHilbert90
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsStab
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSubfield
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public noncomputable section
 
@@ -47,7 +48,7 @@ theorem eqLocus_equiv_fieldCent {S : Type} [Group S] {F : Type} [Field F] [Finit
   set g := autEquiv e i
   have hg1 : g ≠ 1 := fun h => hr (by rw [h]; rfl)
   have hgo : orderOf g = 2 := orderOf_eq_prime (by rw [pow_two]; exact hg2) hg1
-  obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hodd g hgo hr
+  obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hodd g hgo hr
   set σ := g.right
   have hσσ' : σ * σ = 1 := by
     have := congrArg SemidirectProduct.right hg2
@@ -86,7 +87,7 @@ theorem footeAbelianCore :
   intro S _ _ p f hp hp2 hf hS i hi
   obtain ⟨-, -, -, -, F, _, _, hF, ⟨e⟩⟩ := lieModel_psl2_data hS
   have hodd := isOddPrimePower_of hp hp2 hf hF
-  have h2 := two_ne_zero_of_isOddPrimePower hodd
+  have h2 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set H := MonoidHom.eqLocus i.toMonoidHom (MonoidHom.id S)
   intro x y

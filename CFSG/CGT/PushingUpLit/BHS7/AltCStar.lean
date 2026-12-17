@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS7.AltAct
 public import CFSG.CGT.PushingUpLit.BHS7.OddCocycle
 public import CFSG.CGT.PushingUpLit.BHS7.AltPerm
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -111,11 +112,11 @@ theorem AltAct.exists_centralized_mul (A : AltAct G T E m) (hm : 1 ≤ m) (hG : 
   have hchar : CharTwo E := charTwo_of_isBTBlock hG hT hE
   have hWab : ∀ x ∈ pCoreOf 2 E, ∀ y ∈ pCoreOf 2 E, x * y = y * x := hE.elemAbelian.1
   have hBE : baum T ≤ Subgroup.normalizer (E : Set Γ) := baum_le_normalizer_of_isBTBlock hE
-  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hBW : baum T ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) :=
     hBE.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E)
   have hWT : pCoreOf 2 E ≤ T := pCoreOf_le_sylow hG hT hE hT
-  have hzc : z ∈ centerOf T := C1GN.omegaOneCenterOf_le_centerOf T hz
+  have hzc : z ∈ centerOf T := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hz
   have hzT : z ∈ T := (Subgroup.mem_inf.mp hzc).1
   have hzcomm : ∀ y ∈ T, y * z = z * y := fun y hy =>
     Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hzc).2 y hy
@@ -252,11 +253,11 @@ theorem AltAct.mem_centralizer_of_fixes (A : AltAct G T E m) (hm : 1 ≤ m) (hG 
   intro z hz
   obtain ⟨w, hwW, hwc⟩ := A.exists_centralized_mul hm hG hT hE hS hz
   have hBE : baum T ≤ Subgroup.normalizer (E : Set Γ) := baum_le_normalizer_of_isBTBlock hE
-  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := le_normalizer_pCoreOf_self E
+  have hEW : E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore E
   have hBW : baum T ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) :=
     hBE.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 E)
   have hHW : E ⊔ baum T ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) := sup_le hEW hBW
-  have hzc : z ∈ centerOf T := C1GN.omegaOneCenterOf_le_centerOf T hz
+  have hzc : z ∈ centerOf T := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hz
   have hzcomm : ∀ y ∈ T, y * z = z * y := fun y hy =>
     Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hzc).2 y hy
   have hwt : ∀ t : ↥(E ⊔ baum T), (t : Γ) ∈ T → (t : Γ) * w * (t : Γ)⁻¹ = w := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3AMBadNbhd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -45,17 +46,6 @@ abbrev layerImage (Ω : Set (Subgroup G)) (M : Subgroup G) (a : G) (N : Subgroup
   ∃ N ∈ omegaNbr Ω K, layerImage Ω K z N ≠ layerImage Ω K z J ∧
     ∃ u ∈ exactCore3 z N, orderOf u = 4 ∧ ⁅t, u⁆ ∈ oddCoreOf (nbrLayer Ω K z)
 
-theorem mem_normalizer_oddCoreOf_of_mem {Y : Subgroup G} {g : G} (hg : g ∈ Y) :
-    g ∈ Subgroup.normalizer (oddCoreOf Y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact conj_mem_oddCoreOf_of_mem_self hg hh
-  · intro hh
-    have := conj_mem_oddCoreOf_of_mem_self (Y.inv_mem hg) hh
-    simpa [mul_assoc] using this
-
 theorem map_mk_subgroupOf_conjSub_oddCore {Y C : Subgroup G} {p : G} (hp : p ∈ oddCoreOf Y)
     (hCY : C ≤ Y) :
     ((conjSub p C).subgroupOf Y).map (QuotientGroup.mk' (classicalInvolutionOddCore ↥Y)) =
@@ -64,7 +54,7 @@ theorem map_mk_subgroupOf_conjSub_oddCore {Y C : Subgroup G} {p : G} (hp : p ∈
   have key : ∀ c ∈ C, p * c * p⁻¹ * c⁻¹ ∈ oddCoreOf Y := by
     intro c hc
     have h1 : c * p⁻¹ * c⁻¹ ∈ oddCoreOf Y :=
-      conj_mem_oddCoreOf_of_mem_self (hCY hc) ((oddCoreOf Y).inv_mem hp)
+      conj_mem_oddCoreOf_of_mem_tri (hCY hc) ((oddCoreOf Y).inv_mem hp)
     have e : p * c * p⁻¹ * c⁻¹ = p * (c * p⁻¹ * c⁻¹) := by group
     rw [e]
     exact (oddCoreOf Y).mul_mem hp h1
@@ -171,7 +161,7 @@ theorem exists_s3Axis_of_pair [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J : S
   have hN' : conjSub p N ∈ omegaNbr Ω K := conjSub_mem_omegaNbr_of_conjSub_eq hΩ hpK hN
   have hcore : exactCore3 z (conjSub p N) = conjSub p (exactCore3 z N) := by
     have h1 := exactCore3_conjSub p z N
-    rwa [conj_eq_of_mem_centralizer_singleton hpC] at h1
+    rwa [t_conj_of_mem_C hpC] at h1
   have hu' : p * u * p⁻¹ ∈ exactCore3 z (conjSub p N) := by
     rw [hcore]
     exact Subgroup.mem_map.mpr ⟨u, hu, rfl⟩
@@ -212,7 +202,7 @@ theorem exists_s3Axis_of_pair [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J : S
       _ = ((p * u * p⁻¹) * (p * u * p⁻¹)) * t := by group
   have hind : s ∉ Subgroup.closure ({z, t} : Set G) := by
     intro hmem
-    rcases Thompson.eq_of_mem_closure_pair hz2 ht2 hzt hmem with h1 | h1 | h1 | h1
+    rcases fzfus_mem_four hz2 ht2 hzt hmem with h1 | h1 | h1 | h1
     · exact hne1 h1
     · have : IsUniqueInvolution (conjSub p N) z := by
         rw [← h1]
@@ -261,7 +251,7 @@ theorem exists_s3Axis_of_pair [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J : S
         ⟨conjSub p N, hN'.1, P, rfl⟩
       have hRsyl : IsSylow2In (Subgroup.map (conjSub p N).subtype (P : Subgroup ↥(conjSub p N)))
           (conjSub p N) :=
-        Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hN'.1 hR (Subgroup.map_subtype_le _)
+        AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hN'.1 hR (Subgroup.map_subtype_le _)
       have hu'R : p * u * p⁻¹ ∈
           Subgroup.map (conjSub p N).subtype (P : Subgroup ↥(conjSub p N)) :=
         ⟨⟨p * u * p⁻¹, hu'N'⟩, hP (Subgroup.mem_zpowers _), rfl⟩

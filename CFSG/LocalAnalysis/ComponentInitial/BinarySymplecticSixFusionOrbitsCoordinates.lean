@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixFirstFusion
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCentralizerObstruction
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public noncomputable section
 
@@ -258,7 +262,7 @@ theorem not_conj_of_rank_le_two (hb : b.IsAlt) (hnd : b.Nondegenerate)
   have hLH : L ≤ centralizer ({z} : Set G) := hsup ▸ le_sup_left
   have hzz : zpowers z ≤ centralizer (L : Set G) := zpowers_le.2 hzC
   have hHc : Nat.card (centralizer ({z} : Set G)) = Nat.card L * 2 := by
-    rw [← hsup, card_sup_eq_mul hzz hinf, Nat.card_zpowers, hz]
+    rw [← hsup, card_sup_of_commute hzz hinf, Nat.card_zpowers, hz]
   set H := centralizer ({z} : Set G) with hH
   have hidx : (L.subgroupOf H).index = 2 := by
     have h1 := (L.subgroupOf H).index_mul_card
@@ -304,16 +308,6 @@ theorem zpowers_le_centralizer_pullSub (P : Subgroup (bilinIsometryGroup b)) :
   mem_centralizer_iff.2 fun a ha =>
     mem_centralizer_iff.1 (zpowers_le.2 hzC ht) a (pullSub_le φ P ha)
 
-omit [Finite G] [FiniteDimensional (ZMod 2) V] in
-include hz in
-theorem eq_one_or_eq_of_mem_zpowers {s : G} (hs : s ∈ zpowers z) : s = 1 ∨ s = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hs
-  rw [← zpow_mod_orderOf, hz]
-  have h : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases h with h | h <;> rw [h]
-  · exact Or.inl (zpow_zero z)
-  · exact Or.inr (zpow_one z)
-
 include hzC hsup hinf hz he in
 theorem conj_mem_pieces (hb : b.IsAlt) (hnd : b.Nondegenerate) (hV : finrank (ZMod 2) V = 6)
     {x : G} (hxR : x ∈ pullSub φ (pointwiseStabilizer b (lagrangianOf e)) ⊔ zpowers z)
@@ -327,7 +321,7 @@ theorem conj_mem_pieces (hb : b.IsAlt) (hnd : b.Nondegenerate) (hV : finrank (ZM
   obtain ⟨B, rfl⟩ := (mem_pullSub_iff φ he).1 ha
   have hrk3 := rank_le_card_width (B.toAdd : Matrix (Fin 3) (Fin 3) (ZMod 2))
   rw [Fintype.card_fin] at hrk3
-  rcases eq_one_or_eq_of_mem_zpowers hz hs with h | h <;> rw [h] at hxz ⊢
+  rcases GH72.eq_one_or_eq_of_mem_zpowers hz hs with h | h <;> rw [h] at hxz ⊢
   ·
     rw [mul_one] at hxz ⊢
     refine Or.inr ((mem_tauSet_iff φ he).2 ⟨B, ?_, rfl⟩)

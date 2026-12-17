@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Red
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -37,8 +38,8 @@ theorem nf_eq_iff (h : CRel t u x) {a i j a' i' j' : ℕ} :
     apply mul_right_cancel (b := x ^ (4 * i'))
     rw [← pow_add, ← pow_add, add_comm i (4 * i'), hx1, hx2]
   · rintro ⟨ha, hx, hj⟩
-    rw [pow_mod_of_pow_eq_one h.t_sq a, pow_mod_of_pow_eq_one h.u_four j,
-      pow_mod_of_pow_eq_one h.t_sq a', pow_mod_of_pow_eq_one h.u_four j', ha, hj, hx]
+    rw [pow_mod_of h.t_sq a, pow_mod_of h.u_four j,
+      pow_mod_of h.t_sq a', pow_mod_of h.u_four j', ha, hj, hx]
 
 theorem card_eq_mul (h : CRel t u x) {N : Subgroup G} (hNC : N ≤ closure ({t, u, x} : Set G))
     (cond : ℕ → ℕ → Prop) [DecidablePred fun p : ℕ × ℕ => cond p.1 p.2]
@@ -63,8 +64,8 @@ theorem card_eq_mul (h : CRel t u x) {N : Subgroup G} (hNC : N ≤ closure ({t, 
         exact ⟨Nat.mod_lt _ hx0, ⟨Nat.mod_lt _ (by norm_num), Nat.mod_lt _ (by norm_num)⟩,
           (hper a j).mp hc⟩
       · simp only [F]
-        rw [← pow_mod_of_pow_eq_one h.t_sq a, pow_mod_orderOf x i, ←
-          pow_mod_of_pow_eq_one h.u_four j]
+        rw [← pow_mod_of h.t_sq a, pow_mod_orderOf x i, ←
+          pow_mod_of h.u_four j]
     · rintro ⟨q, hq, rfl⟩
       simp only [S, T, Finset.mem_coe, Finset.mem_range, Finset.mem_filter,
         Finset.mem_product] at hq
@@ -188,7 +189,7 @@ theorem four_one_core (h : CRel t u x) {N : Subgroup G}
         (Commute.pow_pow (show Commute t x from h.tx) a i).eq
       have hu : u ^ j = u ^ (j % 2) * (u ^ 2) ^ (j / 2) := by
         rw [← pow_mul, ← pow_add, Nat.mod_add_div]
-      rw [hc, pow_mod_of_pow_eq_one h.t_sq a]
+      rw [hc, pow_mod_of h.t_sq a]
       conv_lhs => rw [hu]
       simp only [mul_assoc]
     rw [e1, Subgroup.mul_mem_cancel_right N (pow_mem hzN _),
@@ -207,7 +208,7 @@ theorem four_one_core (h : CRel t u x) {N : Subgroup G}
     · intro g hg
       obtain ⟨a, i, j, rfl⟩ := h.mem_closure_iff.mp (hNC hg)
       have hta : t ^ a = 1 := by
-        rw [pow_mod_of_pow_eq_one h.t_sq a, (hmem a i j).mp hg, pow_zero]
+        rw [pow_mod_of h.t_sq a, (hmem a i j).mp hg, pow_zero]
       rw [hta, one_mul]
       exact mul_mem (pow_mem (subset_closure (by simp)) _) (pow_mem (subset_closure (by simp)) _)
     · rw [closure_le]
@@ -230,7 +231,7 @@ theorem four_one_core (h : CRel t u x) {N : Subgroup G}
         obtain ⟨a, i, j, rfl⟩ := h.mem_closure_iff.mp (hNC hg)
         have ha := (hmem a i j).mp hg
         have hta : t ^ a = t ^ j := by
-          rw [pow_mod_of_pow_eq_one h.t_sq a, pow_mod_of_pow_eq_one h.t_sq j, ha]
+          rw [pow_mod_of h.t_sq a, pow_mod_of h.t_sq j, ha]
         have hc : t ^ a * x ^ i = x ^ i * t ^ a :=
           (Commute.pow_pow (show Commute t x from h.tx) a i).eq
         have e : t ^ a * x ^ i * u ^ j = x ^ i * (t * u) ^ j := by
@@ -255,7 +256,7 @@ theorem four_one_core (h : CRel t u x) {N : Subgroup G}
       · intro g hg
         obtain ⟨a, i, j, rfl⟩ := h.mem_closure_iff.mp (hNC hg)
         obtain ⟨ha, hj⟩ := (hmem a i j).mp hg
-        have hta : t ^ a = 1 := by rw [pow_mod_of_pow_eq_one h.t_sq a, ha, pow_zero]
+        have hta : t ^ a = 1 := by rw [pow_mod_of h.t_sq a, ha, pow_zero]
         have huj : u ^ j = (u ^ 2) ^ (j / 2) := by
           rw [← pow_mul]
           congr 1

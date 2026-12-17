@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10Clt
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerB
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,13 +22,13 @@ theorem isSL2Comp_map {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0) (h4 :
     {G : Type*} [Group G] (ψ : StatedProj (StatedSp 2 K) ≃* G) {E : Subgroup (StatedProj
       (StatedSp 2 K))} (hE : E = E1 K ∨ E = E2 K) :
     IsSL2Comp K (ψ (u1 K)) (E.map ψ.toMonoidHom) := by
-  have hC := map_centralizer_singleton ψ (u1 K)
+  have hC := map_centralizer_singleton_eq ψ (u1 K)
   have hEC : E ≤ centralizer {u1 K} := by
     rcases hE with rfl | rfl
     exacts [E1_le_centralizer_u1 h2, E2_le_centralizer_u1 h2]
   have hEp : IsPComponent 2 (E.subgroupOf (centralizer {u1 K})) := by
     rcases hE with rfl | rfl
-    exacts [isPComponent_E1 h2 h4, isPComponent_E2 h2 h4]
+    exacts [CatFactsSp4.isPComponent_E1 h2 h4, CatFactsSp4.isPComponent_E2 h2 h4]
   have hu : u1 K ∈ E := by
     rcases hE with rfl | rfl
     exacts [u1_mem_E1, u1_mem_E2]
@@ -50,7 +51,7 @@ theorem tauZ_twoComponents {K₀ : Type} [Group K₀] [Finite K₀] {p f : ℕ} 
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (E₁ E₂ : Subgroup K₀), Nat.card K = p ^ f ∧
       E₁ ≠ E₂ ∧ IsSL2Comp K (tτ * tz) E₁ ∧ IsSL2Comp K (tτ * tz) E₂ := by
   obtain ⟨K, _, _, φ, hK, hφ⟩ := tauZ_equiv_u1 hp hp2 hf hK₀ c hc hτ hz
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card (odd_card_of_card_eq hp hp2 hK)
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (odd_card_of_card_eq hp hp2 hK)
   have h4 : 4 ≤ Nat.card K := by omega
   have ht : φ.symm (u1 K) = tτ * tz := by rw [← hφ, MulEquiv.symm_apply_apply]
   refine ⟨K, inferInstance, inferInstance, (E1 K).map φ.symm.toMonoidHom,

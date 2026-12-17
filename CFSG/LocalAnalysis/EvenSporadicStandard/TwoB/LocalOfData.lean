@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.KStructure
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.ExtraspecialSub
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,27 +17,9 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem eq_one_or_eq_of_mem_zpowers_two {w x : G} (hw : orderOf w = 2) (hx : x ∈ zpowers w) :
-    x = 1 ∨ x = w := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  rw [← zpow_mod_orderOf, hw]
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, hk, zpow_zero]
-  · right
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, hk, zpow_one]
-
-theorem isPGroup_zpowers_two {w : G} (hw : orderOf w = 2) : IsPGroup 2 (zpowers w) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hw, pow_one])
-
-theorem O2In_le (H : Subgroup G) : O2In H ≤ H := by
-  rintro _ ⟨x, -, rfl⟩
-  exact x.2
-
 theorem self_mem_O2In_centZ {z : G} (hz : orderOf z = 2) : z ∈ O2In (centZ z) :=
   le_O2In (V := zpowers z) (H := centZ z) (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl))
-    inferInstance (isPGroup_zpowers_two hz) (mem_zpowers z)
+    inferInstance (isPGroup_zpowers_of_two hz) (mem_zpowers z)
 
 theorem center_O2In_centZ [Finite G] {z : G} (hz : orderOf z = 2)
     (hext : IsExtraspecialPGroup 2 ↥(O2In (centZ z))) :
@@ -51,11 +36,6 @@ theorem center_O2In_centZ [Finite G] {z : G} (hz : orderOf z = 2)
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
   rw [Subgroup.card_map_of_injective (O2In (centZ z)).subtype_injective, hext.2.2.2,
     Nat.card_zpowers, hz]
-
-theorem factorization_two_pow_mul {a m : ℕ} (hm : ¬ 2 ∣ m) (hm0 : m ≠ 0) :
-    (2 ^ a * m).factorization 2 = a := by
-  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hm0]
-  simp [Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd hm]
 
 theorem pCore_eq_of_quotient_simple {K : Type} [Group K] [Finite K] {N' : Subgroup K}
     (hn : N'.Normal) (h2 : IsPGroup 2 N') {S : Type} [Group S] (hSs : IsSimpleGroup S)
@@ -268,7 +248,7 @@ theorem LocalDatum.localAt_localR0 (h : LocalDatum G t z) :
   · have hc1 : Nat.card ↥(centralizer ({(⟨z, hzX⟩ : ↥(centZ t))} : Set ↥(centZ t))) =
         Nat.card ↥(centZ t ⊓ centZ z) := Nat.card_congr (centralizerEquivInf' hzX).toEquiv
     rw [hc1, hKcard, h.two_part, show 2 ^ 24 * 42305421312000 = 2 ^ 42 * 161382375 by norm_num]
-    exact factorization_two_pow_mul (by norm_num) (by norm_num)
+    exact LocalAnalysis.UniquenessCase.PartTwo.s16c1_factorization_two_pow_mul (by norm_num) (by norm_num)
   · refine (Subgroup.mem_map_iff_mem (centZ t).subtype_injective).1 ?_
     rw [Subgroup.map_commutator, hO2map]
     exact Subgroup.commutator_mono hEN hEN hzEE
@@ -279,14 +259,14 @@ theorem LocalDatum.localAt_localR0 (h : LocalDatum G t z) :
       rw [mem_subgroupOf] at hx
       rw [mem_centralizer_singleton_iff]
       exact Subtype.ext (mem_centralizer_singleton_iff.1 (hQz (hEQ hx)))
-    · exact RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+    · exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
         (Subgroup.subgroupOfEquivOfLe hEX).symm hEext
     · exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEX).toEquiv).trans hEcard
     · apply Subgroup.map_injective (centZ t).subtype_injective
       rw [Subgroup.map_map, MonoidHom.map_zpowers]
       have hcomp : (centZ t).subtype.comp (E.subgroupOf (centZ t)).subtype =
           E.subtype.comp (Subgroup.subgroupOfEquivOfLe hEX).toMonoidHom := rfl
-      rw [hcomp, ← Subgroup.map_map, RankThree.PartOne.Torsion37.center_map_mulEquiv]
+      rw [hcomp, ← Subgroup.map_map, center_map_mulEquiv]
       exact hZEz
     · apply Subgroup.map_injective (centZ t).subtype_injective
       rw [hO2map, Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hEX, MonoidHom.map_zpowers]
@@ -302,8 +282,8 @@ theorem LocalDatum.localAt_localR0 (h : LocalDatum G t z) :
       rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hEX, hCmap]
       exact hNKle h.nonsplit
   · intro W hW1 hW2 hW3
-    have hW1' : zpowers (⟨z, hzX⟩ : ↥(centZ t)) ≤ W := fun x hx => hW1 (mem_sup_left hx)
-    have hW1'' : zpowers (⟨t, htX⟩ : ↥(centZ t)) ≤ W := fun x hx => hW1 (mem_sup_right hx)
+    have hW1' : zpowers (⟨z, hzX⟩ : ↥(centZ t)) ≤ W := fun x hx => hW1 (Subgroup.mem_sup_left hx)
+    have hW1'' : zpowers (⟨t, htX⟩ : ↥(centZ t)) ≤ W := fun x hx => hW1 (Subgroup.mem_sup_right hx)
     have ht' : t ∈ W.map (centZ t).subtype := ⟨⟨t, htX⟩, hW1'' (mem_zpowers _), rfl⟩
     have hz' : z ∈ W.map (centZ t).subtype := ⟨⟨z, hzX⟩, hW1' (mem_zpowers _), rfl⟩
     have hle : W.map (centZ t).subtype ≤ O2In (centZ z) ⊓ centZ t := by
@@ -325,13 +305,13 @@ theorem LocalDatum.localAt_localR0 (h : LocalDatum G t z) :
         exact one_mem _
       · have : w = ⟨t, htX⟩ := Subtype.ext h2
         rw [this]
-        exact mem_sup_right (mem_zpowers _)
+        exact Subgroup.mem_sup_right (mem_zpowers _)
       · have : w = ⟨z, hzX⟩ := Subtype.ext h2
         rw [this]
-        exact mem_sup_left (mem_zpowers _)
+        exact Subgroup.mem_sup_left (mem_zpowers _)
       · have : w = ⟨t, htX⟩ * ⟨z, hzX⟩ := Subtype.ext h2
         rw [this]
-        exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (mem_zpowers _))
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (mem_zpowers _))
     · right
       apply Subgroup.map_injective (centZ t).subtype_injective
       rw [h1, hO2map]

@@ -438,7 +438,7 @@ theorem localDeltaIn_eq_bot_projOrth3
     · exfalso
       obtain ⟨c, d, hcd⟩ := hnonab
       exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
-  have hinj := conj_injective_of_center_eq_bot_orth hcenter
+  have hinj := conj_injective_of_center_bot hcenter
   have hH' : (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)).range ≤ H := hH
   have hℓ : (ringChar K).Prime := CharP.char_is_prime K _
   have : CharP K (ringChar K) := ringChar.charP K

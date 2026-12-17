@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GH72.G3cFourteen
 public import CFSG.LocalAnalysis.GH72.GWForm
 import CFSG.LocalAnalysis.GH72.Sec4Iso
 public import CFSG.LocalAnalysis.GH72.G3cFusion
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -21,7 +24,7 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem mem_normalizer_O_of_mem_normalizer {H : Subgroup G} {g : G}
     (hg : g ∈ normalizer (H : Set G)) : g ∈ normalizer (O H : Set G) := by
-  rw [G4b.mem_normalizer_iff_map_conj_eq'] at hg ⊢
+  rw [mem_normalizer_iff_map] at hg ⊢
   rw [G4b.map_O, hg]
 
 theorem bar_C_structure {M P Q : Subgroup G} (hPM : P ≤ M) (hQH : Q ≤ O2 M)
@@ -86,8 +89,8 @@ theorem bar_C_structure {M P Q : Subgroup G} (hPM : P ≤ M) (hQH : Q ≤ O2 M)
     have heq : (P ⊔ Q) ⊓ O2 M = Q := by
       refine le_antisymm (fun g hg => ?_) (le_inf le_sup_right hQH)
       obtain ⟨hgPQ, hgH⟩ := mem_inf.1 hg
-      obtain ⟨x, hx, y, hy, rfl⟩ := (CFSG.CGT.Foote81L6.mem_sup_iff_of_le_normalizer
-        (CFSG.CGT.Foote81L6.le_normalizer_of_comm hcomm)).1 hgPQ
+      obtain ⟨x, hx, y, hy, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
+        (le_normalizer_of_elementwise_commute hcomm)).1 hgPQ
       have hxH : x ∈ O2 M := by
         have h := (O2 M).mul_mem hgH ((O2 M).inv_mem (hQH hy))
         rwa [mul_inv_cancel_right] at h
@@ -150,7 +153,7 @@ theorem bar_C_structure_right (hpf : HasProductFusion 𝔖.S₁ 𝔖.S₂) {z : 
     have hyH : y ∈ O2 (C z) := by
       have h := (O2 (C z)).mul_mem ((O2 (C z)).inv_mem (hS₁H hx)) hgH
       rwa [inv_mul_cancel_left] at h
-    exact mul_mem (mem_sup_left hx) (mem_sup_right (mem_inf.2 ⟨hy, hyH⟩))
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (mem_inf.2 ⟨hy, hyH⟩))
   have hsylH : ABGLocalTools.IsSylowOf 2 (𝔖.S₁ ⊔ (𝔖.S₂ ⊓ O2 (C z))) (O2 (C z)) := by
     rw [← hsplit]
     exact hsylC.inf_of_le_normalizer (twoResidualOf_le_self _) (le_normalizer_twoResidualOf _)
@@ -185,14 +188,14 @@ theorem gw_inputs {M Q : Subgroup G} (hQ : ABGLocalTools.IsSylowOf 2 Q (O2 M)) (
     rwa [bar_twoResidualOf] at h
   refine ⟨?_, index_ne_two_of_twoResidualOf (⊤ : Subgroup (Bar M)), ?_, hQsyl⟩
   ·
-    have hOH : O H = ⊥ := G4b.eq_bot_of_odd_of_le_normal (oddCore_quotient_oddCore_eq_bot M)
-      twoResidualOf_top_normal (G4b.O_le_self H) (le_normalizer_O H) (card_O_odd H)
+    have hOH : O H = ⊥ := G4b.eq_bot_of_odd_of_le_normal (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot M)
+      twoResidualOf_top_normal (G4b.O_le_self H) (G4c.le_normalizer_O H) (card_O_odd H)
     exact (map_eq_bot_iff_of_injective _ H.subtype_injective).1 hOH
   ·
     intro T
     obtain ⟨a, ha, ⟨eQ⟩⟩ := hQD
     have hT : ABGLocalTools.IsSylowOf 2 ((T : Subgroup H).map H.subtype) H := ⟨T, rfl⟩
-    obtain ⟨k, -, hk⟩ := G4b.exists_map_conj_eq_of_isSylowOf hT hQsyl
+    obtain ⟨k, -, hk⟩ := LocalAnalysis.UniquenessCase.PartTwo.ElevenNine.exists_conj_map_eq_of_isSylowOf hT hQsyl
     obtain ⟨eb⟩ := G4b.nonempty_mulEquiv_bar hQM hQ.isPGroup
     have e₁ : (T : Subgroup H) ≃* (T : Subgroup H).map H.subtype :=
       (T : Subgroup H).equivMapOfInjective H.subtype H.subtype_injective

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S42GtCop
 public import CFSG.Quasithin.EmptyFaithful.SzF53BasE
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S42B1Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,10 +20,6 @@ namespace F53.Stellmacher.S42Gt
 open CosetGeom F53 S42B1
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G} {α a₂ a₃ β : Geo H M}
-
-omit [Finite G] in
-theorem elem_comm {E : Subgroup G} (hE : IsElemAbelian 2 E) {x y : G} (hx : x ∈ E) (hy : y ∈ E) :
-    x * y = y * x := CFSG.Open.IsElemAbelian.comm hE hx hy
 
 namespace Sit
 
@@ -61,8 +60,8 @@ theorem exists_mem_C (hs : Sit H M S α a₂ a₃ β) (hb3 : 3 ≤ bMin H M) :
   have hCn : stab β ≤ Subgroup.normalizer
       ((stab β ⊓ Subgroup.centralizer ((Zv α ⊓ Zv a₂ : Subgroup G) : Set G) : Subgroup G) :
         Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer
-      (hs.R_normal.trans (normalizer_le_normalizer_centralizer _))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+      (hs.R_normal.trans (normalizer_le_centralizer_normalizer _))
   have hNC : Qv α ⊓ Qv β = (stab β ⊓ Subgroup.centralizer ((Zv α ⊓ Zv a₂ : Subgroup G) : Set G)) ⊓
       Qv β := by
     apply le_antisymm
@@ -73,7 +72,7 @@ theorem exists_mem_C (hs : Sit H M S α a₂ a₃ β) (hb3 : 3 ≤ bMin H M) :
       exact ⟨hcon x ⟨(hQS hx.2).1, hx.1.1⟩ hx.1.2, hx.2⟩
   have hNn : stab β ≤ Subgroup.normalizer ((Qv α ⊓ Qv β : Subgroup G) : Set G) := by
     rw [hNC]
-    exact le_normalizer_inf hCn (le_normalizer_pCoreOf 2 (stab β))
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hCn (le_normalizer_pCoreOf 2 (stab β))
   have hNμ : ∀ μ ∈ nbrs β, Qv α ⊓ Qv β ≤ Qv μ := by
     intro μ hμ
     obtain ⟨g, hg, hgα⟩ := stab_transitive_on_nbrs hs.n₁ hμ
@@ -81,7 +80,7 @@ theorem exists_mem_C (hs : Sit H M S α a₂ a₃ β) (hb3 : 3 ≤ bMin H M) :
     rw [hgα] at hQ
     rw [hQ]
     calc Qv α ⊓ Qv β = conjSub (g : G) (Qv α ⊓ Qv β) :=
-          (conjSub_eq_of_mem_normalizer (hNn hg)).symm
+          (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hNn hg)).symm
       _ ≤ conjSub (g : G) (Qv α) := conjSub_mono _ inf_le_left
   have hVE := isElemAbelian_Vn hA hb3 β
   have hZV : ∀ μ ∈ nbrs β, Zv μ ≤ Vn β := fun μ hμ =>
@@ -138,11 +137,11 @@ theorem exists_mem_C (hs : Sit H M S α a₂ a₃ β) (hb3 : 3 ≤ bMin H M) :
         calc h * (d' : G) = ((d' : G) * h * (d' : G)⁻¹) * d' := by rw [hall h (hZV _ hs.n₁ hh)]
           _ = d' * h := by group
     have hconj : conjSub (d' : G) (Zv α) = Zv α :=
-      conjSub_eq_of_mem_normalizer (Subgroup.centralizer_le_normalizer _ hdZ)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (Subgroup.centralizer_le_normalizer _ hdZ)
     have hdg : (d' : G) ∈ H ⊔ M := stab_le β hdst
     have hZs := Zv_smul (⟨d', hdg⟩ : ↥(H ⊔ M)) α
     rw [hconj] at hZs
-    have hmem : (⟨d', hdg⟩ : ↥(H ⊔ M)) • α ∈ nbrs β := smul_mem_nbrs_of_mem_stab hdst hs.n₁
+    have hmem : (⟨d', hdg⟩ : ↥(H ⊔ M)) • α ∈ nbrs β := smul_mem_nbrs hdst hs.n₁
     have hT2 : IsPGroup 2 ((stab β ⊓ stab α : Subgroup G)) :=
       (sylow_stab_inf_left hA hs.n₁).2.1
     have hne : (⟨d', hdg⟩ : ↥(H ⊔ M)) • α ≠ α := by
@@ -162,7 +161,7 @@ theorem exists_mem_C (hs : Sit H M S α a₂ a₃ β) (hb3 : 3 ≤ bMin H M) :
       rw [← hs.R_eq₁] at h1
       exact h1.trans inf_le_right
   have hE : ElemNorm (Vn β) (d' : G) :=
-    ⟨fun x hx y hy => elem_comm hVE hx hy, fun x hx => by rw [← pow_two]; exact hVE.2 x hx,
+    ⟨fun x hx y hy => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hVE hx hy, fun x hx => by rw [← pow_two]; exact hVE.2 x hx,
       fun x hx => hVn d' hdst x hx, hdcube⟩
   have hUne : dCom _ (d' : G) hE ≠ ⊥ := fun hb => by
     obtain ⟨v, hv, hne⟩ := hmove
@@ -182,10 +181,10 @@ theorem exists_mem_C (hs : Sit H M S α a₂ a₃ β) (hb3 : 3 ≤ bMin H M) :
       _ = q * x * q⁻¹ := by rw [hc]; group
   have hUn : Qv β ≤ Subgroup.normalizer ((dCom _ (d' : G) hE : Subgroup G) : Set G) := by
     intro q hq
-    exact F53B3.O1.mem_normalizer_of_conj (key q hq)
+    exact mem_normalizer_of_conj' (key q hq)
       (fun x hx => by simpa using key q⁻¹ (Subgroup.inv_mem _ hq) x hx)
   obtain ⟨⟨f, hf⟩, hf1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (F53B3.O1.inf_centralizer_ne_bot_of_normalized hQp hUQ hUn hUne)
+    (inf_centralizer_ne_bot_of_le hQp hUQ hUn hUne)
   obtain ⟨hfU, hfC⟩ := Subgroup.mem_inf.mp hf
   have hfV : f ∈ Vn β := dCom_le hE hfU
   have hfΩ : f ∈ quasithinOmegaOneCenter (Qv β) :=

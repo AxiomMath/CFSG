@@ -255,9 +255,9 @@ private noncomputable def coordMap (a b : Fin (rootPB g).dim) (t : K) :
     AdjoinRoot g →ₗ[K] AdjoinRoot g where
   toFun y := (t * (rootPB g).basis.repr y b) • (rootPB g).basis a
   map_add' y z := by
-    simp only [map_add, Finsupp.add_apply, mul_add, add_smul]
+    simp only [map_add, add_apply, mul_add, add_smul]
   map_smul' c y := by
-    simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, smul_smul, RingHom.id_apply]
+    simp only [map_smul, smul_apply, smul_eq_mul, smul_smul, RingHom.id_apply]
     rw [mul_left_comm]
 
 omit [Fintype K] [CharP K 2] in

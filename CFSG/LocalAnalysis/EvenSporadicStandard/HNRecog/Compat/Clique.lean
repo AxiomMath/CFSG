@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpFig20
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,8 +15,8 @@ variable {G G' : Type} [Group G] [Group G'] {a z : G} {a' z' : G'} {α : G → G
 private theorem cp_orderOf_six {b y x : G} (hb2 : orderOf b = 2) (hx2 : orderOf x = 2)
     (hcube : (b * y) ^ 3 = x) (hyb : y ≠ b * x) : orderOf (b * y) = 6 := by
   have hx1 : x ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hx2; omega
-  have hxx : x * x = 1 := cp_mul_self_eq_one_of_orderOf_eq_two hx2
-  have hbb : b * b = 1 := cp_mul_self_eq_one_of_orderOf_eq_two hb2
+  have hxx : x * x = 1 := mul_self_of_orderOf_eq_two hx2
+  have hbb : b * b = 1 := mul_self_of_orderOf_eq_two hb2
   have h6 : (b * y) ^ 6 = 1 := by
     rw [show 6 = 3 * 2 by norm_num, pow_mul, hcube, pow_two, hxx]
   have hmem : orderOf (b * y) ∈ Nat.divisors 6 :=
@@ -44,7 +45,7 @@ theorem cp_clique_3A_6A (hC : Cover4A) (hW : Wit20) (hG : Gen2A) (h : F5Std a z)
     (h' : F5Std a' z') (hα : IsIsoOn (Gx a) (Gx a') α) (hθ : IsTheta a F θ) {x y b : G}
     (hx : x ∈ orb3A a a ∪ orb6A a a) (hb : b ∈ orb2A a a ∩ orb2A a x) (hy : y ∈ orb2A a x) :
     IsClique3 a' (θ x) (θ y) (θ (x * y)) := by
-  have hc : a' ≠ 1 := cp_ne_one_of_orderOf_eq_two h'.typ.orderOf_a
+  have hc : a' ≠ 1 := fendel_ne_one h'.typ.orderOf_a
   have hxA : IsConj a x := by
     rcases hx with h3 | h6
     exacts [h3.1, h6.1]
@@ -55,7 +56,7 @@ theorem cp_clique_3A_6A (hC : Cover4A) (hW : Wit20) (hG : Gen2A) (h : F5Std a z)
   have hxb' : x ∈ orb2A a b := ⟨hxA, hxbA⟩
   have hb2 : orderOf b = 2 := h.orderOf_eq_two (Or.inl hbA)
   have hx2 : orderOf x = 2 := h.orderOf_eq_two (Or.inl hxA)
-  have hxx : x * x = 1 := cp_mul_self_eq_one_of_orderOf_eq_two hx2
+  have hxx : x * x = 1 := mul_self_of_orderOf_eq_two hx2
   have hbline : IsClique3 a' (θ b) (θ x) (θ (b * x)) :=
     IsLine.isClique3 hc
       (theta_line_one h h' hα hθ (Or.inl (Or.inl (Or.inl (Or.inl hb.1)))) hxb')
@@ -95,7 +96,7 @@ theorem theta_clique_of_not_five_E (hC : Cover4A) (hW : Wit20) (hG : Gen2A) (h :
     (hx : x ∈ orb2A a a ∪ orb2B a z a ∪ orb3A a a ∪ orb4A a z a ∪ orb4B a a ∪ orb5A a a ∪
       orb6A a a)
     (hy : y ∈ orb2A a x) : IsClique3 a' (θ x) (θ y) (θ (x * y)) := by
-  have hc : a' ≠ 1 := cp_ne_one_of_orderOf_eq_two h'.typ.orderOf_a
+  have hc : a' ≠ 1 := fendel_ne_one h'.typ.orderOf_a
   simp only [Set.mem_union] at hx
   rcases hx with (((((h2A | h2B) | h3A) | h4A) | h4B) | h5A) | h6A
   · exact IsLine.isClique3 hc

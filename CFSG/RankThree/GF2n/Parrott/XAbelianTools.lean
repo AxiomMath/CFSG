@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Parrott.Section4CentreSylow
 public import CFSG.RankThree.GF2n.Parrott.Section4Lemma42Sylow
 public import CFSG.GroupTheory.ConjOrderThree
 public import CFSG.GroupTheory.IsSylowOfMapOfKerPrimeNotDvd
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -153,13 +154,6 @@ end Conj
 
 section Inversion
 
-omit [Finite G] in
-private theorem commute_of_sq_eq_one {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : (a * b) * (a * b) = 1) : a * b = b * a := by
-  have h1 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right hab
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb] at h1
-  exact h1.symm
-
 theorem mul_conj_inv_eq_inv_of_fixed (h : Tim79a.ParrottHyp z)
     (hZ : centerIn (J z) = centerIn (H z)) {x : G} (hxH : x ∈ H z) (hxx : x * x = 1)
     (hV : fixDimV h ⟨x, hxH⟩ = 4) {j : G} (hj : j ∈ J z)
@@ -229,7 +223,7 @@ theorem commute_of_commute_of_fixDimV_eq_four (h : Tim79a.ParrottHyp z)
     (hZ : centerIn (J z) = centerIn (H z)) {x : G} (hxH : x ∈ H z) (hxx : x * x = 1)
     (hV : fixDimV h ⟨x, hxH⟩ = 4) {a b : G} (ha : a ∈ J z) (hb : b ∈ J z) (hax : a * x = x * a)
     (hbx : b * x = x * b) : a * b = b * a := by
-  refine commute_of_sq_eq_one (mul_self_eq_one_of_commute h hZ hxH hxx hV ha hax)
+  refine comm_of_mul_self_eq_one (mul_self_eq_one_of_commute h hZ hxH hxx hV ha hax)
     (mul_self_eq_one_of_commute h hZ hxH hxx hV hb hbx)
     (mul_self_eq_one_of_commute h hZ hxH hxx hV ((J z).mul_mem ha hb) ?_)
   calc a * b * x = a * (x * b) := by rw [mul_assoc, hbx]

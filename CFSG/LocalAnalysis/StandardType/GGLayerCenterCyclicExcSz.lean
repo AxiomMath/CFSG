@@ -49,7 +49,7 @@ theorem largeEvenLabelAll_layerCenterCyclic_twB2 {p : ℕ}
   refine ggLayerCenterCyclic_of_subset_inn_of_not_dvd hp subset_rfl fun hdvd => ?_
   apply TableBExc.not_dvd_card_suzuki hp hp2 hpn
   refine hdvd.trans ((Subgroup.card_quotient_dvd_card _).trans ?_)
-  rw [largeEvenSzGroup_eq _ K, CFSG.LieType.Ree.suzuki_order hK, hna]
+  rw [Assembly.largeEvenSzGroup_eq_suzukiGroup _ K, CFSG.LieType.Ree.suzuki_order hK, hna]
 
 end CFSG.StandardType
 

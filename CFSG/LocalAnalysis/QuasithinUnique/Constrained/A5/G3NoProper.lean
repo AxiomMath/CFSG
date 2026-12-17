@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3SL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3Core
 public import CFSG.Quasithin.Background.A3Structure312Embed
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Dickson
 
 public section
 
@@ -14,10 +17,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.DoubleA3
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_pCore_iff_mem_pCoreOf {K : Subgroup G} (x : ↥K) :
-    x ∈ CFSG.pCore 2 ↥K ↔ (x : G) ∈ pCoreOf 2 K := (CFSG.mem_openPCoreOf_iff x).symm
 
 omit [Finite G] in
 theorem sup_eq_of_range_top {K L : Subgroup G} (hLK : L ≤ K) {A : Type*} [Group A]
@@ -33,7 +32,7 @@ theorem sup_eq_of_range_top {K L : Subgroup G} (hLK : L ≤ K) {A : Type*} [Grou
     have : α (Subgroup.inclusion hLK l) = α ⟨k, hk⟩ := hl
     rw [this, mul_inv_cancel]
   rw [hker] at hq
-  have hq' := (mem_pCore_iff_mem_pCoreOf _).mp hq
+  have hq' := (Quasithin.szN4_mem_pCore_iff _).mp hq
   have hk' : k = ((⟨k, hk⟩ * (Subgroup.inclusion hLK l)⁻¹ : ↥K) : G) * (l : G) := by
     simp
   rw [sup_comm, hk']
@@ -160,7 +159,7 @@ theorem exists_iso_alt5 {K L : Subgroup G} (hLK : L ≤ K) {F : Type} [Field F] 
       intro y hy
       rw [MonoidHom.ker_rangeRestrict] at hy
       exact ⟨⟨y, hy⟩, rfl⟩
-    exact not_solvable_alt5 (Group.isSolvable_of_surjective hρ)
+    exact not_isSolvable_alternatingGroup_five (Group.isSolvable_of_surjective hρ)
   have hkerEq : φ.ker = ρ.ker := (le_antisymm hle hcore).trans hρk.symm
   exact ⟨((QuotientGroup.quotientKerEquivRange φ).symm.trans
       (QuotientGroup.quotientMulEquivOfEq hkerEq)).trans
@@ -205,11 +204,6 @@ theorem no_lin2_large {K L P : Subgroup G} (hLK : L ≤ K) {F : Type} [Field F] 
     hP.2.2 (h.trans (Subgroup.index_map_dvd (P.subgroupOf K) hαs))
   exact sl2_index_normalizer hn hFn θ hV2 hVodd (index_image_normalizer hLK hPK α hidx)
 
-theorem relIndex_ne_zero' (H K : Subgroup G) : H.relIndex K ≠ 0 := fun h => by
-  have := Subgroup.relIndex_dvd_card H K
-  rw [h, zero_dvd_iff] at this
-  exact Nat.card_pos.ne' this
-
 theorem index_inf_normalizer {S₁ S₀ P L : Subgroup G} (hPS : P ≤ S₁) (hS₀S : S₀.relIndex S₁ = 2)
     (hS₀N : S₀ ≤ Subgroup.normalizer (L : Set G)) :
     (P ⊓ Subgroup.normalizer (L : Set G)).relIndex P ∣ 2 := by
@@ -217,10 +211,10 @@ theorem index_inf_normalizer {S₁ S₀ P L : Subgroup G} (hPS : P ≤ S₁) (hS
     rw [Subgroup.inf_relIndex_right]
     have := Subgroup.relIndex_le_of_le_right (H := S₀) hPS (by rw [hS₀S]; norm_num)
     omega
-  have h0 : (S₀ ⊓ P).relIndex P ≠ 0 := relIndex_ne_zero' _ _
+  have h0 : (S₀ ⊓ P).relIndex P ≠ 0 := Stroth.s1_relIndex_ne_zero _ _
   have h2 : (P ⊓ Subgroup.normalizer (L : Set G)).relIndex P ≤ (S₀ ⊓ P).relIndex P :=
     Subgroup.relIndex_le_of_le_left (fun x hx => ⟨hx.2, hS₀N hx.1⟩) h0
-  have h3 : (P ⊓ Subgroup.normalizer (L : Set G)).relIndex P ≠ 0 := relIndex_ne_zero' _ _
+  have h3 : (P ⊓ Subgroup.normalizer (L : Set G)).relIndex P ≠ 0 := Stroth.s1_relIndex_ne_zero _ _
   have h4 := h2.trans h1
   obtain h | h : (P ⊓ Subgroup.normalizer (L : Set G)).relIndex P = 1 ∨
       (P ⊓ Subgroup.normalizer (L : Set G)).relIndex P = 2 := by omega
@@ -232,7 +226,7 @@ theorem noProperA5Block : NoProperA5Block := by
   intro G _ _ X S₁ S₀ K L hX hS₁ hS₀ hidx hK hKb hLs hLa hLK hS₀N hLoc
   have hperf : ⁅K, K⁆ = K := perfect_of_mem_cComp hK
   have hP : IsSylowTwoOf (S₁ ⊓ K) K :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK) hS₁
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) hS₁
   have hPK : S₁ ⊓ K ≤ K := inf_le_right
   have hQP : pCoreOf 2 K ≤ S₁ ⊓ K := pCoreOf_two_le_of_sylowIn hP.1 hP.2.1 hP.2.2
   have hPidx := index_inf_normalizer (inf_le_left : S₁ ⊓ K ≤ S₁) hidx hS₀N
@@ -245,7 +239,7 @@ theorem noProperA5Block : NoProperA5Block := by
     · have h2 : n = 2 := by omega
       subst h2
       have hA : Nat.card SL(2, F) = 60 := by
-        rw [card_SL2, hcard]
+        rw [Lin2.card_specialLinear_two, hcard]
         norm_num
       exact eq_of_range_top hperf hLK hPK hQP α hαk
         (range_top_of_alt5 hLK α hker2 hA hLa) hPidx

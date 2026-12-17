@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.Bruhat
 public import Mathlib.GroupTheory.Nilpotent
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -32,12 +33,6 @@ set_option hygiene false in
 local notation "cs" => (coxeterMatrix D.isFiniteType).toCoxeterSystem
 set_option hygiene false in
 local notation "ρ" => weylAction D.isFiniteType
-
-theorem iSup_le_centralizer_iSup (hext : SteinbergExtras D n H) :
-    ⨆ i, H i ≤ Subgroup.centralizer ((⨆ i, H i : Subgroup K) : Set K) := by
-  refine iSup_le fun i => ?_
-  rw [Subgroup.le_centralizer_iff]
-  exact iSup_le fun j h' hh' h hh => (hext.torus_commute i j h hh h' hh').eq
 
 variable (hct : IsCTGroupDatum cs ρ D.roots D.rootGroup n H) (hext : SteinbergExtras D n H)
 
@@ -183,7 +178,7 @@ theorem le_normalizer_heightUnipotent {k : ℤ}
     (h : ∀ δ ∈ D.roots, 0 < ht δ → ∀ x ∈ D.rootGroup δ, ∀ y ∈ heightUnipotent D k,
       ⁅x, y⁆ ∈ heightUnipotent D (k + 1)) :
     posUnipotent D ≤ Subgroup.normalizer (heightUnipotent D k : Set K) :=
-  iSup₂_le fun δ hδ => le_normalizer_of_map_conj_le fun x hx => map_conj_le_iff.2 fun y hy => by
+  iSup₂_le fun δ hδ => le_normalizer_of_forall_map_conj_le fun x hx => map_conj_le_iff.2 fun y hy => by
     have e : x * y * x⁻¹ = ⁅x, y⁆ * y := by
       rw [commutatorElement_def]
       group

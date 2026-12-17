@@ -21,7 +21,7 @@ theorem ZDSetup.lemma128
   refine ⟨hΩu, ?_⟩
   have hz2 : orderOf c.z = 2 := S.invariant.1 c.z c.hz
   have huz : ¬ IsConj u c.z := fun hc =>
-    Sec128.not_mem_Z S c.htM huD (S.invariant.isConj_mem c.hz hc)
+    ZDSetup.sec126_not_mem_of_mem_dGrp S c.htM huD (S.invariant.isConj_mem c.hz hc)
   have hthom := card_eq_of_thompsonPairCount_support hu2 hz2 huz
     (fun w hw hwu hwz => Sec128.thompsonPairCount_eq_zero S h h127 huD hu2 hw hwu hwz)
   have hau : thompsonPairCount u c.z u =

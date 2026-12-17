@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoXInLFrameFTorus2
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -71,7 +73,7 @@ lemma frame_six_le_n {n : ℕ} {M : Type} [Field M] [Finite M]
   have hgen : ∀ u : Mˣ, u ∈ Subgroup.zpowers cunit := by
     have htop : Subgroup.zpowers cunit = ⊤ :=
       Subgroup.eq_top_of_card_eq _
-        (by rw [Nat.card_zpowers, horder, frame_card_units hM])
+        (by rw [Nat.card_zpowers, horder, card_units_three hM])
     intro u
     rw [htop]
     exact Subgroup.mem_top u

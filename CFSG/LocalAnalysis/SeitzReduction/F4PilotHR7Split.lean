@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotToralCentralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SeitzReduction.F4PilotLeviSp6
 
 public section
 
@@ -32,11 +35,6 @@ theorem torusLineR_subgroupOf_le_centralizer_self :
   apply Subtype.ext
   rw [coe_mul, coe_mul, ← ha, ← hb, ← map_mul, ← map_mul, mul_comm]
 
-
-private theorem C3Set_eq_c3LeviRoots : C3Set = c3LeviRoots := by
-  ext γ
-  rw [mem_C3Set_iff, mem_c3LeviRoots]
-  rfl
 
 private theorem rootSpan_C3Set_subgroupOf_eq :
     (rootSpan .F4 K C3Set).subgroupOf (adjointGroup .F4 K) = C3Levi K := by
@@ -117,8 +115,8 @@ theorem neighbour_standard_rootSL2R [Finite G] (hL : standardComponentIsStandard
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := finite_of_natCard_eq_two_pow hKc
-  have := charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := by
     rw [hKc]
     calc 4 = 2 ^ 2 := by norm_num
@@ -151,8 +149,8 @@ theorem neighbour_standard_of_rDiag_mem [Finite G] (hL : standardComponentIsStan
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := finite_of_natCard_eq_two_pow hKc
-  have := charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hf := one_le_of_natCard_eq_two_pow hKc
   refine neighbour_standard hL htC ht hK hKc e htX torusLineR_subgroupOf_le_centralizer ?_
     (centralizer_le_torusLineR_sup hc ?_) hDe hD
@@ -186,8 +184,8 @@ theorem neighbour_standard_of_le_torusLineR [Finite G] (hL : standardComponentIs
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := finite_of_natCard_eq_two_pow hKc
-  have := charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   refine neighbour_standard_of_centralizer_eq_sup hL htC ht hK hKc e
     (centralizer_eq_torusLineR_sup_of_le hc hAT hcA) torusLineR_subgroupOf_le_centralizer
     torusLineR_subgroupOf_le_centralizer_self ?_ hX htX hDe
@@ -215,7 +213,7 @@ theorem neighbour_standard_torusLineR [Finite G] (hL : standardComponentIsStanda
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := finite_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := by
     rw [hKc]
     calc 4 = 2 ^ 2 := by norm_num

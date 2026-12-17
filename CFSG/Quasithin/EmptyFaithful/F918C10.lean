@@ -49,7 +49,7 @@ theorem card_D6 : Nat.card (↥(FFModel.altDn 6).sec ⧸
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup
     ((Subgroup.zpowers (G6.allOnes 6) ⊓ G6.coreMod 6).subgroupOf (G6.coreMod 6))
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv, Explicit.card_dnZ (by norm_num),
-    Explicit.card_coreMod (by norm_num)] at h
+    CGT.PushingUpLit.CGT6.nrec_card_coreMod (by norm_num)] at h
   have h6 : (if Even 6 then 2 else 1) = 2 := by decide
   rw [h6] at h
   show Nat.card (↥(G6.coreMod 6) ⧸
@@ -129,7 +129,7 @@ theorem isNaturalLike_of_naturalType (h : HypF918 T V L V₁ Vp H K) (hV₁I : V
     refine eq_of_secImg_eq (A := Subgroup.normalizer (V₁ : Set G)) (B := V₁) le_sup_right hV₁I
       (sup_le (hcI.trans hIN) Subgroup.le_normalizer) hIN ?_
     show tildeOf V₁ (⁅I, K⁆ ⊔ V₁) = tildeOf V₁ I
-    rw [tildeOf_sup' (hcI.trans hIN) Subgroup.le_normalizer, tildeOf_eq_bot_of_le le_rfl,
+    rw [tildeOf_sup_eq (hcI.trans hIN) Subgroup.le_normalizer, tildeOf_eq_bot_of_le le_rfl,
       sup_bot_eq, h1]
   obtain ⟨eK⟩ : Nonempty (↥L' ≃* KBar K) := ⟨e.symm.trans (kbarEquiv K).symm⟩
   rcases hL with ⟨⟨eL⟩⟩ | ⟨⟨eA⟩⟩

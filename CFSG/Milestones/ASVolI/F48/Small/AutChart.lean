@@ -8,6 +8,8 @@ public import Certificates.Certificate7544
 public import Certificates.Certificate7545
 public import CFSG.Milestones.ASVolI.F48.Small.AutBase
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP1Lat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -15,8 +17,7 @@ namespace CFSG.ASVolI
 
 open CFSG.Quasithin CFSG.Quasithin.H13.F431.U42Aut U42F431
 open CFSG.Quasithin.H13.F431.U42 (Y P45 L0S image_lineSet lineSet_eq_of_sameSet
-  sameSet_of_lineSet_eq Xs_eq x45_mem y45_mem P1 P2 nonempty_mulEquiv_Y lieModel_Y
-  isSimpleGroup_of_lieModel_PSU_four_two repL_wordP wordP)
+  sameSet_of_lineSet_eq Xs_eq x45_mem y45_mem P1 P2 nonempty_mulEquiv_Y lieModel_Y repL_wordP wordP)
 open CFSG.ComponentClassification.CatFactsSmall.PSp43 (QA45 QP45 f45)
 
 theorem burnsideF48s_autc_fix0_of {l : List ℕ} {σ : P45} (h : RepL l σ) (h0 : l.getD 0 0 = 0) :
@@ -80,24 +81,6 @@ theorem burnsideF48s_autc_le_normalizer_inf (H : Subgroup Ah) :
       simpa [mul_assoc] using this
     · have := H.mul_mem (H.mul_mem (H.inv_mem hh) hx2) hh
       simpa [mul_assoc] using this
-
-theorem burnsideF48s_autc_mem_normalizer_closure {G : Type*} [Group G] {S : Set G} {t : G}
-    (ht : t * t = 1) (hS : ∀ s ∈ S, t * s * t⁻¹ ∈ Subgroup.closure S) :
-    t ∈ Subgroup.normalizer ((Subgroup.closure S : Subgroup G) : Set G) := by
-  have hmap : (Subgroup.closure S).map (MulAut.conj t).toMonoidHom ≤ Subgroup.closure S := by
-    rw [MonoidHom.map_closure, Subgroup.closure_le]
-    rintro _ ⟨s, hs, rfl⟩
-    exact hS s hs
-  have key : ∀ x ∈ Subgroup.closure S, t * x * t⁻¹ ∈ Subgroup.closure S := fun x hx =>
-    hmap (Subgroup.mem_map.2 ⟨x, hx, by simp [MulAut.conj_apply]⟩)
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key x, fun hx => ?_⟩
-  have h2 := key _ hx
-  rw [htinv, show t * (t * x * t) * t = (t * t) * x * (t * t) by group, ht, one_mul,
-    mul_one] at h2
-  exact h2
 
 section U42
 
@@ -214,7 +197,7 @@ theorem burnsideF48s_autc_u42_inf :
 
 theorem burnsideF48s_autc_u42_normalizer_P1 :
     Subgroup.normalizer ((P1.map incl : Subgroup Ah) : Set Ah) = burnsideF48s_u42eP1 := by
-  have : IsSimpleGroup Y := isSimpleGroup_of_lieModel_PSU_four_two lieModel_Y
+  have : IsSimpleGroup Y := EvenSmallLie.UnitarySix.YamadaEnd.isSimpleGroup_of_lieModel_PSU_four lieModel_Y
   have hmap : P1.map incl = Yh ⊓ P1h := by
     rw [← comap_P1h, Subgroup.map_comap_eq, ← Yh_eq_range]
   rw [burnsideF48s_autc_u42_P1_eq]
@@ -228,7 +211,7 @@ theorem burnsideF48s_autc_u42_normalizer_P1 :
 
 theorem burnsideF48s_autc_u42_normalizer_P2 :
     Subgroup.normalizer ((P2.map incl : Subgroup Ah) : Set Ah) = burnsideF48s_u42eP2 := by
-  have : IsSimpleGroup Y := isSimpleGroup_of_lieModel_PSU_four_two lieModel_Y
+  have : IsSimpleGroup Y := EvenSmallLie.UnitarySix.YamadaEnd.isSimpleGroup_of_lieModel_PSU_four lieModel_Y
   have hmap : P2.map incl = Yh ⊓ P2h := by
     rw [← comap_P2h, Subgroup.map_comap_eq, ← Yh_eq_range]
   rw [burnsideF48s_autc_u42_P2_eq]
@@ -255,7 +238,7 @@ theorem burnsideF48s_autc_u42_chart {E : Type} [Group E] {Gp M₁ M₂ : Subgrou
   have : Finite E := hyp.finite
   have : Gp.Normal := hyp.normal
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨ε₀⟩ := nonempty_mulEquiv_Y (burnsideF48_lieModel_U4 hyp.model)
   exact burnsideF48s_autc_chart_of burnsideF48s_u42_isLieParabolics
     burnsideF48s_autc_u42_normalizer_P1 burnsideF48s_autc_u42_normalizer_P2
@@ -406,7 +389,7 @@ theorem burnsideF48s_autc_sp43_normalizer_P1
       burnsideF48s_sp43P2) :
     Subgroup.normalizer ((burnsideF48s_sp43P1.map incl : Subgroup Ah) : Set Ah) =
       burnsideF48s_sp43eP1 := by
-  have : IsSimpleGroup Y := isSimpleGroup_of_lieModel_PSU_four_two lieModel_Y
+  have : IsSimpleGroup Y := EvenSmallLie.UnitarySix.YamadaEnd.isSimpleGroup_of_lieModel_PSU_four lieModel_Y
   obtain ⟨ha, hb, hp, -⟩ := burnsideF48s_autc_sp43_G_eq
   obtain ⟨c0, c1, c2, -⟩ := burnsideF48s_autc_sp43_conj_eq
   have hmap : burnsideF48s_sp43P1.map incl =
@@ -416,7 +399,7 @@ theorem burnsideF48s_autc_sp43_normalizer_P1
   have hf : burnsideF48s_sp43eG 4 ∈ Subgroup.normalizer ((burnsideF48s_sp43P1.map incl :
       Subgroup Ah) : Set Ah) := by
     rw [hmap]
-    refine burnsideF48s_autc_mem_normalizer_closure burnsideF48s_autc_sp43_f_sq ?_
+    refine mem_normalizer_closure_of_involution burnsideF48s_autc_sp43_f_sq ?_
     rintro s (rfl | rfl | rfl)
     · rw [c0]
       exact Subgroup.inv_mem _ (Subgroup.subset_closure (by simp))
@@ -443,7 +426,7 @@ theorem burnsideF48s_autc_sp43_normalizer_P2
       burnsideF48s_sp43P2) :
     Subgroup.normalizer ((burnsideF48s_sp43P2.map incl : Subgroup Ah) : Set Ah) =
       burnsideF48s_sp43eP2 := by
-  have : IsSimpleGroup Y := isSimpleGroup_of_lieModel_PSU_four_two lieModel_Y
+  have : IsSimpleGroup Y := EvenSmallLie.UnitarySix.YamadaEnd.isSimpleGroup_of_lieModel_PSU_four lieModel_Y
   obtain ⟨ha, hb, -, hq⟩ := burnsideF48s_autc_sp43_G_eq
   obtain ⟨c0, c1, -, c3⟩ := burnsideF48s_autc_sp43_conj_eq
   have hmap : burnsideF48s_sp43P2.map incl =
@@ -453,7 +436,7 @@ theorem burnsideF48s_autc_sp43_normalizer_P2
   have hf : burnsideF48s_sp43eG 4 ∈ Subgroup.normalizer ((burnsideF48s_sp43P2.map incl :
       Subgroup Ah) : Set Ah) := by
     rw [hmap]
-    refine burnsideF48s_autc_mem_normalizer_closure burnsideF48s_autc_sp43_f_sq ?_
+    refine mem_normalizer_closure_of_involution burnsideF48s_autc_sp43_f_sq ?_
     rintro s (rfl | rfl | rfl)
     · rw [c0]
       exact Subgroup.inv_mem _ (Subgroup.subset_closure (by simp))
@@ -508,7 +491,7 @@ theorem burnsideF48s_autc_sp43_chart
   have : Finite E := hyp.finite
   have : Gp.Normal := hyp.normal
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hP := burnsideF48_parabolics_of_compat ChF.nativeChartCompatibility hyp
+  have hP := burnsideF4j_parabolics ChF.nativeChartCompatibility hyp
   obtain ⟨e⟩ := burnsideF48s_autc_sp43_equiv hyp.model
   exact burnsideF48s_autc_chart_of hYP (burnsideF48s_autc_sp43_normalizer_P1 hYP)
     (burnsideF48s_autc_sp43_normalizer_P2 hYP) burnsideF48s_autc_sp43_inf e

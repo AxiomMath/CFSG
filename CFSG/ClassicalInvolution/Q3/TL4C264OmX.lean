@@ -212,7 +212,7 @@ theorem exists_c264Two_ii (h : TypeRFam 3 Ω) {K : Subgroup G} (hKx : XMem Ω x 
     QuotientGroup.congr _ _ eh (CFSG.ComponentClassification.OddCore.equiv_invariant eh)
   have hL33 : LieModel (↥Xh ⧸ classicalInvolutionOddCore ↥Xh) .PSL 3 3 1 := by
     rcases h263 with h3 | hab
-    · exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv ehb h3
+    · exact LieModel.of_mulEquiv ehb h3
     · exact (C264Om.false_of_abelian3 ψ hψ (abelian3_of_mulEquiv ehb hab) hnab).elim
   have htop : φ.range = ⊤ := C264Om.range_eq_top_of_card_le φ ψ hψ
     (by rw [card_of_lieModel_psl_three_three_one hL33, hFc])

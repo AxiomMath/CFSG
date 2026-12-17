@@ -4,6 +4,7 @@ public import Mathlib.Tactic.Group
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,13 +13,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open scoped IsMulCommutative
 
 variable {G : Type*} [Group G]
-
-private lemma w16g_zpow_eq_one_of_dvd {M : Type*} [Group M] {a : M} (ha : a ^ 3 = 1)
-    {m : ℤ} (hm : (3 : ℤ) ∣ m) : a ^ m = 1 := by
-  obtain ⟨q, rfl⟩ := hm
-  rw [zpow_mul]
-  have h3 : a ^ (3 : ℤ) = 1 := by simpa using ha
-  rw [h3, one_zpow]
 
 private lemma w16g_defect_cent_eq {M : Type*} [CommGroup M] (c : M →* M) {x0 h y : M} {k : ℤ}
     (hk : h * x0 ^ k = y) :
@@ -107,7 +101,7 @@ theorem w16g_inv_or_cent_of_relIndex_three {X H : Subgroup G} {s : G}
   obtain ⟨h0, hh0, k₀, hk0⟩ := hdecomp y0
   have hk0not : ¬ (3 : ℤ) ∣ k₀ := by
     intro hdvd
-    have hx0k : x0 ^ k₀ = 1 := w16g_zpow_eq_one_of_dvd hx0pow hdvd
+    have hx0k : x0 ^ k₀ = 1 := zpow_eq_one_of_three_dvd hx0pow hdvd
     have hy0eq : y0 = h0 := by rw [← hk0, hx0k, mul_one]
     have hy0H : s * x₀ * s⁻¹ ∈ H := by
       have hval : y0.1 = h0.1 := congrArg Subtype.val hy0eq
@@ -128,7 +122,7 @@ theorem w16g_inv_or_cent_of_relIndex_three {X H : Subgroup G} {s : G}
         rw [hk1]
         exact Int.emod_eq_of_lt (by decide) (by decide)
       exact Int.modEq_iff_dvd.mp hmod
-    have hx0pow1 : x0 ^ (k₀ - 1) = 1 := w16g_zpow_eq_one_of_dvd hx0pow hdvd1
+    have hx0pow1 : x0 ^ (k₀ - 1) = 1 := zpow_eq_one_of_three_dvd hx0pow hdvd1
     have hcx0inv : cX x0 * x0⁻¹ = h0 := by
       rw [hcx0, ← hk0, mul_assoc, ← zpow_sub_one, hx0pow1, mul_one]
     refine Or.inr ?_
@@ -155,7 +149,7 @@ theorem w16g_inv_or_cent_of_relIndex_three {X H : Subgroup G} {s : G}
       have h2 : k₀ - 2 + 3 = k₀ + 1 := by omega
       rw [← h2]
       exact dvd_add h (dvd_refl 3)
-    have hx0pow2 : x0 ^ (k₀ + 1) = 1 := w16g_zpow_eq_one_of_dvd hx0pow hdvd2
+    have hx0pow2 : x0 ^ (k₀ + 1) = 1 := zpow_eq_one_of_three_dvd hx0pow hdvd2
     have hcx0mul : cX x0 * x0 = h0 := by
       rw [hcx0, ← hk0, mul_assoc, ← zpow_add_one, hx0pow2, mul_one]
     refine Or.inl ?_

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.Background.B1Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 set_option linter.unusedSectionVars false
 
@@ -42,7 +43,7 @@ variable [Finite W]
 theorem card_mul_le (U : Subgroup W) (B : Subgroup (MulAut W)) :
     Nat.card U * Nat.card (fixV B) ≤ Nat.card W * Nat.card ↥(U ⊓ fixV B) := by
   have hc : ∀ a ∈ U, ∀ b ∈ fixV B, a * b = b * a := fun a _ b _ => mul_comm a b
-  have h := B2F.card_sup_mul_card_inf_of_commute (G := W) hc
+  have h := card_sup_mul_card_inf_of_comm (C := W) hc
   have h2 : Nat.card ↥(U ⊔ fixV B) ≤ Nat.card W := Subgroup.card_le_card_group _
   calc Nat.card U * Nat.card (fixV B) = Nat.card ↥(U ⊔ fixV B) * Nat.card ↥(U ⊓ fixV B) := h.symm
     _ ≤ Nat.card W * Nat.card ↥(U ⊓ fixV B) := Nat.mul_le_mul_right _ h2

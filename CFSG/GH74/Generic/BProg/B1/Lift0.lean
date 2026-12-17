@@ -51,17 +51,6 @@ section Small
 
 variable {G : Type*} [Group G]
 
-theorem centralizer_closure_pair (x y : G) :
-    centralizer ((Subgroup.closure ({x, y} : Set G) : Subgroup G) : Set G) =
-      centralizer ({x} : Set G) ⊓ centralizer ({y} : Set G) := by
-  rw [Subgroup.centralizer_closure]
-  ext g
-  simp [Subgroup.mem_centralizer_iff]
-
-theorem isPGroup_two_zpowers_of_orderOf {g : G} (hg : orderOf g = 2) :
-    IsPGroup 2 ↥(zpowers g) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hg]; rfl)
-
 theorem oPrimeResidualOf_le_oPrimeResidualOf_self (P : Subgroup G) :
     oPrimeResidualOf 2 P ≤ oPrimeResidualOf 2 (oPrimeResidualOf 2 P) := by
   refine Balance.oPrimeResidualOf_le_of_two_elements fun v hv h2 => ?_
@@ -96,7 +85,7 @@ theorem lBalance_top_of_isSubnormal {Q : Type*} [Group Q] [Finite Q] {A : Subgro
   | top => intro L hL; exact hL
   | step A B hAB hB hN ih =>
     intro L hL
-    exact ih L (lBalance_of_relative_normal p hAB (LBalance.subnormal_le hL.1) hL)
+    exact ih L (lBalance_of_relative_normal p hAB (IsSubnormal.le hL.1) hL)
 
 theorem isPCompIn_of_isSubnormal {Y M L : Subgroup G} (hYM : Y ≤ M)
     (hsub : (Y.subgroupOf M).IsSubnormal) (hL : IsPCompIn p Y L) : IsPCompIn p M L := by
@@ -116,7 +105,7 @@ theorem pLayerOf_eq_lBalancePLayer (H : Subgroup G) : pLayerOf p H = lBalancePLa
   unfold pLayerOf lBalancePLayer
   congr 1
   ext L
-  exact (isPCompIn_iff_lBalance p).trans ⟨fun h => h.2, fun h => ⟨LBalance.subnormal_le h.1, h⟩⟩
+  exact (isPCompIn_iff_lBalance p).trans ⟨fun h => h.2, fun h => ⟨IsSubnormal.le h.1, h⟩⟩
 
 omit [Finite G] [Fact p.Prime] in
 theorem pLayerOf_le (H : Subgroup G) : pLayerOf p H ≤ H :=
@@ -139,18 +128,6 @@ end PComp
 section Subnormal
 
 variable {G : Type*} [Group G]
-
-theorem isSubnormal_subgroupOf_trans {A B C : Subgroup G} (hAB : A ≤ B) (hBC : B ≤ C)
-    (h1 : (A.subgroupOf B).IsSubnormal) (h2 : (B.subgroupOf C).IsSubnormal) :
-    (A.subgroupOf C).IsSubnormal := by
-  let e : ↥(B.subgroupOf C) ≃* ↥B := Subgroup.subgroupOfEquivOfLe hBC
-  have hle : A.subgroupOf C ≤ B.subgroupOf C := fun a ha => hAB ha
-  refine Subgroup.IsSubnormal.trans hle ?_ h2
-  have : (A.subgroupOf C).subgroupOf (B.subgroupOf C) = (A.subgroupOf B).comap e.toMonoidHom := by
-    ext z
-    rfl
-  rw [this]
-  exact h1.comap _
 
 theorem isSubnormal_subgroupOf_inf {A B S : Subgroup G} (h : (A.subgroupOf B).IsSubnormal) :
     ((A ⊓ S).subgroupOf (B ⊓ S)).IsSubnormal := by

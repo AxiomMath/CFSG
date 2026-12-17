@@ -31,7 +31,7 @@ theorem false_of_quaternion_sylow_of_simple {L : Type*} [Group L] [Finite L]
     have h : orderOf t = orderOf u := (Subgroup.orderOf_mk (u : L) u.2).symm
     rw [hu] at h
     exact h
-  have hmem := CFSG.Milestones.brauer_suzuki n hn T e t ht_mem ht_ord
+  have hmem := BrauerSuzuki.brauer_suzuki n hn T e t ht_mem ht_ord
   have hodd : CFSG.oddCore L = ⊥ := by
     refine eq_bot_iff.mpr (sSup_le fun N ⟨hN, hNodd⟩ => ?_)
     have := hN

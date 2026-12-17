@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch7Stmt326Lt
 public import CFSG.Quasithin.Vol2.Ch7Lem734Mod
 public import CFSG.Quasithin.Vol2.Ch7Prop711Facts
 public import CFSG.Quasithin.Vol2.Ch7Prop711Pair
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -14,25 +15,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Assembly.LowTwoRank
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-theorem mem_normalizer_of_conj_mem {A : Subgroup G} {c : G} (h : ∀ v ∈ A, c * v * c⁻¹ ∈ A) :
-    c ∈ Subgroup.normalizer (A : Set G) := by
-  have hle : A.map (MulAut.conj c).toMonoidHom ≤ A := by
-    rintro _ ⟨v, hv, rfl⟩
-    exact h v hv
-  have hcard : Nat.card ↥(A.map (MulAut.conj c).toMonoidHom) = Nat.card A :=
-    Subgroup.card_map_of_injective (MulAut.conj c).injective
-  have heq : A.map (MulAut.conj c).toMonoidHom = A := Subgroup.eq_of_le_of_card_ge hle hcard.ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  have : x = y := by
-    have h1 : c * y * c⁻¹ = c * x * c⁻¹ := hyx
-    exact (mul_left_cancel (mul_right_cancel h1)).symm
-  rw [this]
-  exact hy
 
 theorem false_of_lnPair (hyp : Hyp7_0_2 G T L I) (hL0 : fsuL0 T L = L)
     [IsMulCommutative ↥(fsuV T I)] (hV : IsElemAbelian 2 (fsuV T I))
@@ -60,7 +42,7 @@ theorem false_of_lnPair (hyp : Hyp7_0_2 G T L I) (hL0 : fsuL0 T L = L)
     exact Subgroup.mem_bot.mpr (Subtype.ext this)
   have hUW' : I.subgroupOf (fsuV T I) ⊔ (CFSG.conjugate I t).subgroupOf (fsuV T I) = ⊤ := by
     rw [← Subgroup.subgroupOf_sup hIV hItV, ← hsum, Subgroup.subgroupOf_self]
-  have hFF := factLnPairFF_holds ↥(fsuV T I) (Prop711.mul_self_eq_one_of_isElemAbelian hV)
+  have hFF := factLnPairFF_holds ↥(fsuV T I) (LocalAnalysis.UniquenessCase.PartTwo.Small.s1667_kgl2_mul_self_eq_one hV)
     (autOn L (fsuV T I)) _ _ n hn hUW hUW' hU hW
   apply hyp.notFF inferInstance
   apply concl701FF_of_isFFModule
@@ -92,7 +74,7 @@ theorem rows_of_eq
   have hperf := isPerfect_autOn hLV hperfL
   have hnt : autOn L (fsuV T I) ≠ ⊥ := by
     have hlt := hyp.fsu.irrPlus.2.2.2.2.1
-    obtain ⟨i, hi, hiC⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨i, hi, hiC⟩ := exists_mem_notMem_of_lt hlt
     rw [← hL0c] at hiC
     have hiC' : i ∉ Subgroup.centralizer (L : Set G) := fun h => hiC ⟨hi, h⟩
     rw [Subgroup.mem_centralizer_iff] at hiC'
@@ -148,7 +130,7 @@ theorem rows_of_eq
     have hJN : fsuL0 T L ≤ Subgroup.normalizer (J : Set G) := by
       rw [hL0']
       intro l hl
-      refine mem_normalizer_of_conj_mem fun v hv => ?_
+      refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
       obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hv
       have h1 := hU (A4.actionOn (fsuV T I) L hLV ⟨l, hl⟩)
         ((A4.mem_autOn_iff hLV).mpr ⟨⟨l, hl⟩, rfl⟩) u hu

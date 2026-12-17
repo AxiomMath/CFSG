@@ -1,8 +1,8 @@
 
 module
 
-public import Certificates.Certificate12635
 public import Certificates.Certificate12637
+import Certificates.Kernel.Co2Chain.He12635
 
 @[expose] public section
 
@@ -25,7 +25,7 @@ theorem heThree_bigA :
         agreeOK 35 (heThreeCA j) heThreeDeltaA (heThreeSigmaA.getD j #[]) = true) ∧
     (incListOK 8330 35 heThreeDeltaA = true ∧ fixesOK 35 heThreeBA heThreeDeltaA = true ∧
       eqA 8330 (heThreeCA 0) heThreeBA = true)) :=
-  Certificates.certificate12635.1
+  CertificateChecks.KernelCo2Chain.He12635.facts.1
 
 theorem heThree_bigB :
     ((lettersOK 2 (heThreeWordsB.getD 0 []) = true ∧ permChk 8330 heThreeBB = true ∧
@@ -39,7 +39,7 @@ theorem heThree_bigB :
         agreeOK 8 (heThreeCB j) heThreeDeltaB (heThreeSigmaB.getD j #[]) = true) ∧
     (incListOK 8330 8 heThreeDeltaB = true ∧ fixesOK 8 heThreeBB heThreeDeltaB = true ∧
       eqA 8330 (heThreeCB 0) heThreeBB = true)) :=
-  Certificates.certificate12635.2
+  CertificateChecks.KernelCo2Chain.He12635.facts.2
 
 theorem heThree_smallA :
     heThreeXA.check = true ∧ heThreeXA.orderCertificate = 2520 ∧

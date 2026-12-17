@@ -3,6 +3,9 @@ module
 public import CFSG.CharacterTheory.Semidihedral.AllPrimeTIFacts.Frontier
 public import CFSG.CharacterTheory.Semidihedral.AllPrimeDataInputs
 public import CFSG.CharacterTheory.Semidihedral.AllPrimeNbarFacts
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -15,16 +18,6 @@ open CFSG.Semidihedral.EscapingLocalEigensubgroups
 open CFSG.ABGTheoremB CFSG.Semidihedral.MatrixTorus CFSG.Semidihedral.AllPrime.QDTI
 open CFSG.Wreathed.OriginalAllPrime.TIFacts CFSG.QuasiDihedralFusion
 open scoped Pointwise
-
-theorem qdti_seven_le {p f : ℕ} (hpodd : Odd p) (hq : 5 < p ^ f) : 7 ≤ p ^ f := by
-  obtain ⟨k, hk⟩ := hpodd.pow (n := f)
-  omega
-
-theorem qdti_charP {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prime)
-    (hcard : Nat.card F = p ^ f) : CharP F p := by
-  have : Fact p.Prime := ⟨hp⟩
-  let : Fintype F := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card]; exact hcard)
 
 variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
 
@@ -216,7 +209,7 @@ theorem frontier_TI_layer_signalizer
     QDTI.frontier_package hGnonab n hn S fS t ht hnonab hcentral hnc p f hp hpodd hf hq hmodel
   have hodd : Odd (Nat.card F) := by rw [hcard]; exact hpodd.pow
   have hq7 : 7 ≤ Nat.card F := by rw [hcard]; exact qdti_seven_le hpodd hq
-  have := qdti_charP hp hcard
+  have := LocalAnalysis.UniquenessCase.PartOne.Theorem82.ModelUnpack.charP_of_card_eq_pow hp hcard
   intro J hJ r hr hr2 X hX hXne
   have hne : (X.subgroupOf (frontierSetting S fS t p f).N).map
       (frontierModelMap S fS t p f Psi) ≠ ⊥ := fun h =>

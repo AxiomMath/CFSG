@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.GroupTheory.SolvableHallNodes
 public import CFSG.Quasithin.SteinbergCCResidualGeneration
 public import CFSG.Quasithin.SteinbergCDCommutingSupportsLinePair
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,18 +12,9 @@ namespace CFSG.Quasithin.SteinbergCD
 
 open Subgroup CFSG.ABGLocalTools
 open scoped commutatorElement Pointwise
-open CFSG.LocalAnalysis.GorensteinLyons (mem_conjugate_iff_conj_mem
-  mem_normalizer_iff_conjugate_eq conjugate_conjugate)
+open CFSG.LocalAnalysis.GorensteinLyons (mem_normalizer_iff_conjugate_eq)
 
 variable {H : Type*} [Group H]
-
-theorem conjugate_inf (A B : Subgroup H) (g : H) :
-    conjugate (A ⊓ B) g = conjugate A g ⊓ conjugate B g :=
-  Subgroup.map_inf_eq A B _ (MulAut.conj g⁻¹).injective
-
-theorem conjugate_commutator (A B : Subgroup H) (g : H) :
-    conjugate ⁅A, B⁆ g = ⁅conjugate A g, conjugate B g⁆ :=
-  Subgroup.map_commutator A B _
 
 theorem mem_normalizer_inSubgroup_pCore {X : Subgroup H} (r : ℕ) {g : H}
     (hg : g ∈ normalizer (X : Set H)) : g ∈ normalizer (inSubgroup (pCore r) X : Set H) := by
@@ -107,10 +99,10 @@ theorem commuting_swapped_factors_produce_full_core_supports [Finite H] {r p : �
   have hPPc : ∀ g ∈ P, conjugate P g = P := fun g hg =>
     mem_normalizer_iff_conjugate_eq.mp (le_normalizer hg)
   have hPA₁ : P ≤ normalizer (A₁ : Set H) := fun g hg => by
-    rw [mem_normalizer_iff_conjugate_eq, hA₁def, conjugate_commutator, hP₁def, conjugate_inf,
+    rw [mem_normalizer_iff_conjugate_eq, hA₁def, SteinbergBN.conjugate_commutator', hP₁def, LocalAnalysis.GorensteinLyons.conjugate_inf_wc,
       hXQc g (hPX hg), hPPc g hg, hXK₁ g (hPX hg)]
   have hPA₂ : P ≤ normalizer (A₂ : Set H) := fun g hg => by
-    rw [mem_normalizer_iff_conjugate_eq, hA₂def, conjugate_commutator, hP₂def, conjugate_inf,
+    rw [mem_normalizer_iff_conjugate_eq, hA₂def, SteinbergBN.conjugate_commutator', hP₂def, LocalAnalysis.GorensteinLyons.conjugate_inf_wc,
       hXQc g (hPX hg), hPPc g hg, hXK₂ g (hPX hg)]
   have hcommQ : ∀ (K : Subgroup H), X ≤ normalizer (K : Set H) → ⁅Q, P ⊓ K⁆ ≤ Q ⊓ K := by
     intro K hXKn
@@ -185,7 +177,7 @@ theorem commuting_swapped_factors_produce_full_core_supports [Finite H] {r p : �
       exact mul_mem (Subgroup.mem_inf.mp (hA₁le hu)).1 (Subgroup.mem_inf.mp (hA₂le hv)).1
   have hPhX : conjugate P h ≤ X := by
     intro y hy
-    rw [mem_conjugate_iff_conj_mem] at hy
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy
     have h1 := (mem_normalizer_iff.mp (inv_mem hhX) _).mp (hPX hy)
     simpa [mul_assoc] using h1
   have hcardc : ∀ (K : Subgroup H) (g : H), Nat.card (conjugate K g) = Nat.card K :=
@@ -198,7 +190,7 @@ theorem commuting_swapped_factors_produce_full_core_supports [Finite H] {r p : �
   set x : H := ((g⁻¹ : X) : H) with hxdef
   have hxX : x ∈ X := (g⁻¹).2
   have hconjP : conjugate P (h * x) = P := by
-    rw [← conjugate_conjugate]
+    rw [← H13.A7.conjugate_conjugate_eq_conjugate_mul]
     symm
     refine Subgroup.eq_of_le_of_card_ge ?_ (by rw [hcardc, hcardc])
     intro y hy
@@ -206,22 +198,22 @@ theorem commuting_swapped_factors_produce_full_core_supports [Finite H] {r p : �
     obtain ⟨s, hsS, rfl⟩ := hy
     rw [← hg, ← CFSG.SolvableHall.map_conj_eq_coe_smul] at hsS
     obtain ⟨s', hs', rfl⟩ := hsS
-    rw [mem_conjugate_iff_conj_mem]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     have hs'' : ((s' : X) : H) ∈ conjugate P h := hS' ▸ ⟨s', hs', rfl⟩
     convert hs'' using 1
     simp only [hxdef, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, Subgroup.coe_subtype,
       Subgroup.coe_mul, Subgroup.coe_inv]
     group
   have hhx : h * x ∈ normalizer (P : Set H) := mem_normalizer_iff_conjugate_eq.mpr hconjP
-  have hK₁hx : conjugate K₁ (h * x) = K₂ := by rw [← conjugate_conjugate, hh₁, hXK₂ x hxX]
-  have hK₂hx : conjugate K₂ (h * x) = K₁ := by rw [← conjugate_conjugate, hh₂, hXK₁ x hxX]
-  have hQhx : conjugate Q (h * x) = Q := by rw [← conjugate_conjugate, hhQ, hXQc x hxX]
-  have hP₁hx : conjugate P₁ (h * x) = P₂ := by rw [hP₁def, conjugate_inf, hconjP, hK₁hx]
-  have hP₂hx : conjugate P₂ (h * x) = P₁ := by rw [hP₂def, conjugate_inf, hconjP, hK₂hx]
+  have hK₁hx : conjugate K₁ (h * x) = K₂ := by rw [← H13.A7.conjugate_conjugate_eq_conjugate_mul, hh₁, hXK₂ x hxX]
+  have hK₂hx : conjugate K₂ (h * x) = K₁ := by rw [← H13.A7.conjugate_conjugate_eq_conjugate_mul, hh₂, hXK₁ x hxX]
+  have hQhx : conjugate Q (h * x) = Q := by rw [← H13.A7.conjugate_conjugate_eq_conjugate_mul, hhQ, hXQc x hxX]
+  have hP₁hx : conjugate P₁ (h * x) = P₂ := by rw [hP₁def, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hconjP, hK₁hx]
+  have hP₂hx : conjugate P₂ (h * x) = P₁ := by rw [hP₂def, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hconjP, hK₂hx]
   have hA₁hx : conjugate A₁ (h * x) = A₂ := by
-    rw [hA₁def, conjugate_commutator, hQhx, hP₁hx]
+    rw [hA₁def, SteinbergBN.conjugate_commutator', hQhx, hP₁hx]
   have hA₂hx : conjugate A₂ (h * x) = A₁ := by
-    rw [hA₂def, conjugate_commutator, hQhx, hP₂hx]
+    rw [hA₂def, SteinbergBN.conjugate_commutator', hQhx, hP₂hx]
   have hA₁ne : A₁ ≠ ⊥ := by
     intro hA
     apply hQ1

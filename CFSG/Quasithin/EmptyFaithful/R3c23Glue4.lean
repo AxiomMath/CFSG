@@ -6,6 +6,11 @@ public import CFSG.Quasithin.EmptyFaithful.R3c23Fin
 public import CFSG.Quasithin.EmptyFaithful.R3c23Glue1
 public import CFSG.Quasithin.EmptyFaithful.R3c23Glue2
 public import CFSG.Quasithin.EmptyFaithful.S153MTwoK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,15 +22,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_conj_map_conj (L : Subgroup G) (x t : G) :
-    (L.map (MulAut.conj t).toMonoidHom).map (MulAut.conj x).toMonoidHom =
-      L.map (MulAut.conj (x * t)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [MulAut.conj_apply, mul_assoc]
 
 theorem fixedVector_of_pairOutput (hPO : PairOutputOfAction) (h38 : A38ForSQTK) :
     ∀ (G : Type) [Group G] [Finite G], FixedVectorStatement (G := G) := by
@@ -39,7 +35,7 @@ theorem fixedVector_of_pairOutput (hPO : PairOutputOfAction) (h38 : A38ForSQTK) 
   have hTH : T ≤ H := hT.1
   have hVT : V ≤ T :=
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVH hHN
-      (B2F.isPGroup_of_isElemAbelian hVe)).trans (pCoreOf_le_of_isSylowTwoOf hT)
+      (G92.isPGroup_two_of_elem hVe)).trans (pCoreOf_le_of_isSylowTwoOf hT)
   have hTNV : T ≤ Subgroup.normalizer (V : Set G) := hTH.trans hHN
   have hV2 : ∀ v : IntMod V hVe, v ^ 2 = 1 := fun v => IntMod.sq_eq_one v
   have h38H : A38Part3 (↥H ⧸ CFSG.pCore 2 ↥H) :=
@@ -50,7 +46,7 @@ theorem fixedVector_of_pairOutput (hPO : PairOutputOfAction) (h38 : A38ForSQTK) 
   have hJn : ∀ x ∈ H, (L ⊔ L.map (MulAut.conj t).toMonoidHom).map (MulAut.conj x).toMonoidHom ≤
       L ⊔ L.map (MulAut.conj t).toMonoidHom := by
     intro x hx
-    rw [Subgroup.map_sup, map_conj_map_conj]
+    rw [Subgroup.map_sup, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul]
     have h1 : L.map (MulAut.conj x).toMonoidHom ≤ L ⊔ L.map (MulAut.conj t).toMonoidHom := by
       rcases hdich x hx with h | h
       · rw [h]; exact le_sup_left
@@ -82,16 +78,16 @@ theorem fixedVector_of_pairOutput (hPO : PairOutputOfAction) (h38 : A38ForSQTK) 
       (L ⊔ L.map (MulAut.conj t).toMonoidHom).subgroupOf H := by
     rw [hmapt, ← Subgroup.subgroupOf_sup hLX hLtX]
   have hO2V : pCoreOf 2 H ≤ Subgroup.centralizer (V : Set G) :=
-    pCoreOf_le_centralizer_of_isTwoReducedIn hVred
+    H13.U3.pCoreOf_le_centralizer_of_reduced hVred
   have hSQ' : SQTKGroup ↥H := C1GN.isSQTKTC_iff_sqtkGroup.1 hSQ
   have hqK : CFSG.IsQuasisimple (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) := by
     have h1 : CFSG.pCore 2 ↥L = (pCoreOf 2 L).subgroupOf L :=
-      (A3.pCore_eq_openCore 2 ↥L).trans (map_subtype_subgroupOf' (CFSG.Open.pCore 2 L)).symm
+      (Open.pCore_eq_pCore 2 ↥L).trans (map_subtype_subgroupOf_eq (CFSG.Open.pCore 2 L)).symm
     exact S153M.isQuasisimple_subgroupOf hLX
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq h1) hq)
   have hKn : (K₁ ⊔ K₁.map (MulAut.conj t').toMonoidHom).Normal := by
     rw [hsup]
-    exact S153M.normal_subgroupOf_of_le hJH hHNJ
+    exact normal_subgroupOf_of_le hJH hHNJ
   have hcomm' : ⁅K₁, K₁.map (MulAut.conj t').toMonoidHom⁆ ≤ CFSG.pCore 2 ↥H := by
     rw [hmapt]
     refine Subgroup.commutator_le.mpr fun a ha b hb => ?_
@@ -101,7 +97,7 @@ theorem fixedVector_of_pairOutput (hPO : PairOutputOfAction) (h38 : A38ForSQTK) 
   have hQ : CFSG.pCore 2 ↥H ≤ ρ.ker := by
     intro x hx
     rw [MonoidHom.mem_ker, hρ, actV_eq_one_iff]
-    exact hO2V (mem_pCoreOf_of_mem_pCore hx)
+    exact hO2V (H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hx)
   have hT2 : IsPGroup 2 ↥T := hT.2.1
   have hTJ : T ≤ Subgroup.normalizer
       ((L ⊔ L.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) :=
@@ -122,14 +118,14 @@ theorem fixedVector_of_pairOutput (hPO : PairOutputOfAction) (h38 : A38ForSQTK) 
       exact Subgroup.mem_normalizer_iff.mp hy (h : G)
     intro x
     rcases hdich x x.2 with h | h
-    · exact Or.inl (key x (A38.map_conj_eq_iff.mp h))
+    · exact Or.inl (key x (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h))
     · right
       apply key
       have h3 : L.map (MulAut.conj ((t : G)⁻¹ * (x : G))).toMonoidHom = L := by
-        rw [← map_conj_map_conj L t⁻¹ x, h, map_conj_map_conj, inv_mul_cancel]
+        rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul L t⁻¹ x, h, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel]
         ext y
         simp
-      exact A38.map_conj_eq_iff.mp h3
+      exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h3
   have hLn' : Lin2Cover ↥(K₁.map ρ) := by
     rw [hρ, hK₁, map_actV hVe hHN hLX]
     obtain ⟨n, hn1, hLn⟩ := hn
@@ -162,10 +158,10 @@ theorem fixedVector_of_pairOutput (hPO : PairOutputOfAction) (h38 : A38ForSQTK) 
     exact h2.to_le (autI_mono hVe (GammaExtra.thompsonJ_le_self T))
   have hAQ : ∀ A ∈ offenderImages hVe T, A ≤ autI hVe (thompsonJ T) := by
     rintro A ⟨A₀, hA₀, rfl⟩
-    exact autI_mono hVe (GammaExtra.le_thompsonJ hA₀.1)
+    exact autI_mono hVe (B6.le_thompsonJ hA₀.1)
   have hQG : autI hVe (thompsonJ T) ≤ G₁ ⊔ G₂ := by
     rw [autI_thompsonJ hVe hTNV]
-    exact (iSup_le fun A => iSup_le fun hAP => iSup_le fun _ => B6.le_ffJ (hA A hAP)).trans hX
+    exact (iSup_le fun A => iSup_le fun hAP => iSup_le fun _ => B19.le_ffJ (hA A hAP)).trans hX
   obtain ⟨w, hwW, hwL, hwL2, hwA⟩ := exists_fixed_vector hV2 P N₁ N₂ hX hL₂ hne hfree
     (offenderImages hVe T) hA hQ2 hAQ hQG
   have hQfix : ∀ q ∈ autI hVe (thompsonJ T), q w = w := by
@@ -199,7 +195,7 @@ theorem fixedVector_of_pairOutput (hPO : PairOutputOfAction) (h38 : A38ForSQTK) 
     have hxH : x ∈ H := hTH hxT
     have hLx : x * l * x⁻¹ ∈ L.map (MulAut.conj t).toMonoidHom := by
       rcases hdich x hxH with h | h
-      · exact absurd (A38.map_conj_eq_iff.mp h) hxN
+      · exact absurd (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h) hxN
       · rw [← h]
         exact ⟨l, hl, by simp [MulAut.conj_apply]⟩
     have hgH : x * l * x⁻¹ ∈ H := hLtX hLx

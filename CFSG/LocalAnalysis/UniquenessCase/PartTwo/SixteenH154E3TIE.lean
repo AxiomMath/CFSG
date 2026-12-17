@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154LemmaMa
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22uh
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -80,12 +81,12 @@ theorem s16h_e3_sup_pRank_two (D : Data G) {V L : Subgroup G} (h : Setting16 D �
         exact hge
     have hbar : barSub ⊥ V hV H = A ⊔ B := by
       rw [hH, hA, hB, lBar]
-      exact s16h_ra1b_barSub_sup ⊥ V hV hLst hLxst
+      exact s16h_uelem_barSub_sup ⊥ V hV hLst hLxst
     have hE_range : E ≤ φ.range := by
       rw [hrange, hbar]
       exact hEAB
     have hEnc : ¬ IsCyclic ↥E :=
-      s16h_not_isCyclic_of_isElemAbelian_sq hq hEab (by rw [hEcard])
+      s16c7_not_isCyclic_of_elemAbelian hq hEab (by rw [hEcard])
     obtain ⟨S, hSq, hSnc⟩ :=
       s16h_exists_noncyclic_of_le_range φ hq hE_range hEab.isPGroup hEnc
     have hSncmap : ¬ IsCyclic ↥(S.map H.subtype) := fun hc =>

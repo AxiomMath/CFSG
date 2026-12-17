@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionCore
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -156,14 +157,6 @@ theorem bruhatExtras : BruhatExtras (rootDatum m F) (torus m F) := by
     · exact (hup a b h).trans (Matrix.one_apply_ne h.ne').symm
   exact Subtype.ext key
 
-theorem eq_one_of_mul_self_eq_one {K : Type*} [Field K] [CharP K 2] {x : K} (h : x * x = 1) :
-    x = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h3 : (x + 1) * (x + 1) = 0 := by linear_combination h + (x + 1) * h2
-  have h4 : x + 1 = 0 := mul_self_eq_zero.mp h3
-  rw [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at h4
-  exact h4
-
 theorem isPGroup_rootGroup [CharP F 2] {γ : Fin (rootDatum m F).rank → ℤ}
     (hγ : γ ∈ (rootDatum m F).roots) : IsPGroup 2 ((rootDatum m F).rootGroup γ) := by
   change IsPGroup 2 (rootGroup m F γ)
@@ -192,7 +185,7 @@ theorem coprime_two_card_torus [Finite F] [CharP F 2] :
   · have h1 := congrFun (congrFun hsq a) a
     rw [Matrix.mul_apply, Finset.sum_eq_single a (fun l _ hl => by
       rw [hdiag hl.symm, zero_mul]) (by simp), Matrix.one_apply_eq] at h1
-    exact (eq_one_of_mul_self_eq_one h1).trans (Matrix.one_apply_eq a).symm
+    exact (eq_one_of_mul_self_charTwo h1).trans (Matrix.one_apply_eq a).symm
   · exact (hdiag hab).trans (Matrix.one_apply_ne hab).symm
 
 theorem ggSimpleConj (i j : Fin (rootDatum m F).rank) : GGSimpleConj (rootDatum m F) i j := by

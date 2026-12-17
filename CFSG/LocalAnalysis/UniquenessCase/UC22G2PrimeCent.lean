@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofTwist
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofLongCent
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -49,7 +50,7 @@ private theorem uc22g2_factorization_prime_sl2 [Finite K] {r : ℕ} (hr : r.Prim
     have hle := Nat.le_of_dvd (by norm_num : 0 < 2) h2'
     have hr2le : 2 ≤ r := hr.two_le
     omega
-  simp only [Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hn0,
+  simp only [add_apply, Nat.factorization_eq_zero_of_not_dvd hn0,
     Nat.factorization_eq_zero_of_not_dvd hn2, zero_add, add_zero]
 
 theorem uc22g2_exists_conj_HSL_of_prime [Finite K] {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
@@ -72,7 +73,7 @@ theorem uc22g2_exists_conj_HSL_of_prime [Finite K] {r : ℕ} (hr : r.Prime) (hr2
     refine ⟨k, Subtype.ext ?_⟩
     simp only [Subgroup.coe_pow, Subgroup.coe_one]
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
-  obtain ⟨y, hy⟩ := exists_conj_le_sylow' Q _ hE
+  obtain ⟨y, hy⟩ := exists_conj_le_sylow_of_isPGroup Q _ hE
   have hmem : y * A * y⁻¹ ∈ D := by
     have h1' : y * A * y⁻¹ ∈ (Subgroup.zpowers A).map (MulAut.conj y).toMonoidHom :=
       ⟨A, Subgroup.mem_zpowers A, rfl⟩
@@ -147,7 +148,7 @@ theorem uc22g2_long_prime_comm_split [Finite K] {r : ℕ} (hr : r.Prime) (hr5 : 
         torusGroup .G2 K ⊔ (rootSubgroup .G2 K g2δ ⊔ rootSubgroup .G2 K (-g2δ)) := by
     intro x hx
     rw [← toralCentralizer_torusA_of_five_le (ζ := t) h5t, ← mem_centralizer_iff_toral hmz]
-    exact conj_mem_centralizer hx
+    exact ClassicalInvolution.Sp62Rec.conj_mem_centralizer_singleton hx
   have hmS : ∀ s ∈ g2ShortSL2 K, m * s = s * m := fun s hs =>
     (g2Short_commute_g2Long hs hmM).symm
   intro x hx w hw
@@ -207,7 +208,7 @@ theorem uc22g2_short_prime_comm_split [Finite K] {r : ℕ} (hr : r.Prime) (hr5 :
     intro x hx
     rw [← toralCentralizer_shortNine (le_trans (by norm_num) h5t),
       ← mem_centralizer_iff_toral hmy]
-    exact conj_mem_centralizer hx
+    exact ClassicalInvolution.Sp62Rec.conj_mem_centralizer_singleton hx
   have hmM : ∀ s ∈ g2LongSL2 K, m * s = s * m := fun s hs => g2Short_commute_g2Long hmS hs
   intro x hx w hw
   have h := commutator_mem_of_mem_sup torus_comm

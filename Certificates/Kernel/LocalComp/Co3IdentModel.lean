@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentModelInputs
 import CFSG.Monster.B.Co2.PermArr
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -92,7 +93,7 @@ theorem conjTab : conjTabOK 276 mGenArrs (mGenArrs.map (invCand 276)) cBFS.2.1 c
       unfold stepC at hs
       obtain ⟨h1, hs⟩ := (bAnd_iff _ _).1 hs
       obtain ⟨h2, hs⟩ := (bAnd_iff _ _).1 hs
-      rw [CFSG.KC.Fendel.strictB_eq] at hs
+      rw [PackFld.strictB_eqP] at hs
       obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 hs
       have hp : CR.P j < j := Nat.le_of_ble_eq_true h1
       have hl : CR.L j < 7 := Nat.le_of_ble_eq_true h2
@@ -102,7 +103,7 @@ theorem conjTab : conjTabOK 276 mGenArrs (mGenArrs.map (invCand 276)) cBFS.2.1 c
 
 theorem cKeys : keysOK [0, 1, 2, 3] cBFS.1 630 = true := by
   refine keysOK_of_inj fun a b ha hb e => ?_
-  rw [cList_get a ha, cList_get b hb, keyOf_unpack4, keyOf_unpack4] at e
+  rw [cList_get a ha, cList_get b hb, CFSG.KC.Co3Bfs.key4_unpack, CFSG.KC.Co3Bfs.key4_unpack] at e
   exact inj_of_sort (fun m hm => (cAll_spec m hm).2.2.2.1) a b (by rw [cc]; exact ha)
     (by rw [cc]; exact hb) e
 

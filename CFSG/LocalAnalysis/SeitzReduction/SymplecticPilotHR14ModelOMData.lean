@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14OPNonembed
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusCoverHR8Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotRootCentralizerPerfect
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -128,19 +131,6 @@ section Data
 open OmegaPilot (perpSub extendLin IsHypCoord isHypCoord_coordinateQuadMinus regular_minusPerp
   minusPerpIsometry orthDerivedCongr orthDerivedProjEquiv)
 
-theorem lagCenter_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : center B = ⊥) : center A = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [mem_bot]
-  have hc : e z ∈ center B := by
-    rw [mem_center_iff]
-    intro w
-    obtain ⟨w', rfl⟩ := e.surjective w
-    rw [← map_mul, ← map_mul, (mem_center_iff.1 hz) w']
-  rw [h, mem_bot, MulEquiv.map_eq_one_iff] at hc
-  exact hc
-
 theorem extendLin_injective {K : Type*} [Field K] {ι : Type*} [DecidableEq ι] {a b : ι}
     (hab : a ≠ b) : Function.Injective (extendLin (K := K) hab) := by
   intro g g' h
@@ -197,7 +187,7 @@ theorem omegaMinusNonembeddingDataInput_of_pair (hpair : OmegaMinusUnitaryPairIn
     OmegaMinusNonembeddingDataInput := by
   intro Y _ N g hN hNe hg hY
   obtain ⟨⟨-, -, hN4⟩, K, _, _, hK, b, c, hirr, ⟨eE⟩⟩ :=
-    CFSG.ComponentClassification.EvenOrthSelector.statedModel_of_lieModel (by decide) hY
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hY
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hK
   have hN1 : 1 ≤ N := by omega
   obtain ⟨hnd, hT⟩ :=
@@ -228,7 +218,7 @@ theorem omegaMinusNonembeddingDataInput_of_pair (hpair : OmegaMinusUnitaryPairIn
   let eX : orthDerived R ≃* X' :=
     (orthDerived R).equivMapOfInjective (extendLin hH.ne) (extendLin_injective hH.ne)
   have hXsimple : IsSimpleGroup X' := eX.symm.isSimpleGroup
-  have hXcenter : center X' = ⊥ := lagCenter_eq_bot_of_mulEquiv eX.symm hXZ
+  have hXcenter : center X' = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv eX.symm hXZ
   have hXΩ : X' ≤ orthDerived (coordinateQuadMinus N K hN1 b c) := by
     rintro _ ⟨h', hh', rfl⟩
     exact hH.extendLin_mem_orthDerived hh'

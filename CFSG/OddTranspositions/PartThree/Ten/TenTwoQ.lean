@@ -14,6 +14,8 @@ import CFSG.OddTranspositions.TheoremTwo.AalphaNonempty
 public import CFSG.OddTranspositions.HalphaQuotient
 import CFSG.Timmesfeld.Bridge.Asc72ZQuot
 import CFSG.GroupTheory.PCore.SolvableRadical
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,13 +28,6 @@ open scoped Pointwise commutatorElement
 namespace TenTwoQ
 
 variable {G : Type} [Group G] [Finite G] {D : Set G}
-
-omit [Finite G] in
-theorem mem_blockClass_trans {α β γ : Set G} (hβ : β ∈ blockClass α) (hγ : γ ∈ blockClass β) :
-    γ ∈ blockClass α := by
-  obtain ⟨g, rfl⟩ := mem_blockClass_iff'.mp hβ
-  obtain ⟨k, rfl⟩ := mem_blockClass_iff'.mp hγ
-  exact ⟨k * g, (mul_smul k g α).symm⟩
 
 omit [Finite G] in
 theorem DalphaStar_conj_image (hN : IsNormalSet D) {α : Set G} (g : G) :
@@ -193,7 +188,7 @@ theorem exists_central_generator {hC : HypothesisC D} {f n : ℕ} (hT : TenHyp h
     have hnorm : (Subgroup.zpowers m).Normal :=
       Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hm)
     have hdd : m ^ 2 ^ 1 = 1 := by simpa [pow_two] using hmm
-    have hp : IsPGroup 2 (Subgroup.zpowers m) := CentralQuot.isPGroup_zpowers_of_pow hdd
+    have hp : IsPGroup 2 (Subgroup.zpowers m) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hdd
     have hle : Subgroup.zpowers m ≤ Q := le_sSup ⟨hnorm, hp⟩
     have hmQ : m ∈ Q := hle (Subgroup.mem_zpowers m)
     have h1 : (⟨m, hmQ⟩ : Q) ≠ 1 := fun h => hm1 (congrArg Subtype.val h)

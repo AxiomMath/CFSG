@@ -220,7 +220,7 @@ theorem l34CentralFourFact :
       have hy' : y = c * (c⁻¹ * y) := by group
       have hcC : c ∈ omegaOne (zTwo P) := by rw [hC]; exact hc
       rw [hy']
-      exact mul_mem (mem_sup_left hcC) (mem_sup_right hz)
+      exact mul_mem (Subgroup.mem_sup_left hcC) (Subgroup.mem_sup_right hz)
     · intro h
       have hle : omegaOne (zTwo P) ⊔ (P ⊓ zStarIn J) ≤ pullP J P hP.1 (Z0.comap q) := by
         refine sup_le ?_ fun z hz => ?_

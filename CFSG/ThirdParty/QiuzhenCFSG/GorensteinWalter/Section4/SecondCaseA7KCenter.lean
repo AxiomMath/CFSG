@@ -55,7 +55,7 @@ public theorem secondCase_a7_K_eq_center_U
     dsimp [Z]
     exact map_characteristic_isNormalIn_of_isNormalIn
       (K := Subgroup.center c.U) (hKchar := Subgroup.centerCharacteristic)
-      (centralizerSetup_U_isNormalIn_H c)
+      (U_isNormalIn_H c)
   have hsZ : ∀ x : G, x ∈ Z → (od.s : G) * x * (od.s : G)⁻¹ ∈ Z := by
     intro x hx
     exact hZnormalH.2 (od.s : G) od.s_mem_H x hx

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDOrthFixed
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDOrthCenter
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDOrthGen
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodOrthogonal
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -96,14 +97,14 @@ theorem sdo_ambient [CharP K 2] (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     rcases i with r | k
     · rcases hsp r with h | h
       · exact Or.inl h
-      · refine Or.inr ⟨le_inf (specialBlock_le_isometryCentralizer _) h.2.1, ?_, open_of_native_dx h.1⟩
+      · refine Or.inr ⟨le_inf (specialBlock_le_isometryCentralizer _) h.2.1, ?_, DX.open_of_native h.1⟩
         have hle : specialBlock Q x r.1 ≤ C := le_inf (specialBlock_le_isometryCentralizer _) h.2.1
         have hnorm : ((specialBlock Q x r.1).subgroupOf C).Normal := by
           rw [Subgroup.normal_subgroupOf_iff hle]
           intro g k hg hk
           exact conj_mem_specialBlock (Subgroup.mem_inf.1 hk).1 hg
         exact CFSG.Open.IsSubnormal.step hle hnorm (CFSG.Open.IsSubnormal.refl C)
-    · refine Or.inr ⟨(hJC (Sum.inr k)), ?_, open_of_native_dx (hF k).1⟩
+    · refine Or.inr ⟨(hJC (Sum.inr k)), ?_, DX.open_of_native (hF k).1⟩
       refine CFSG.Open.IsSubnormal.step ((hF k).2.1) (hF k).2.2.1 (CFSG.Open.IsSubnormal.step hSFD_C ?_ (CFSG.Open.IsSubnormal.refl C))
       rw [Subgroup.normal_subgroupOf_iff hSFD_C]
       intro g k' hg hk'

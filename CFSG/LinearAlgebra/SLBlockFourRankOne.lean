@@ -101,7 +101,7 @@ theorem exists_card_eq_sixtyFour_commute_of_finrank_range_eq_one (hF : ∀ a : F
   let rV : (ι → F) →ₗ[F] (ι → F) := Matrix.toLin' (r₀ : Matrix ι ι F)
   let NV : (ι → F) →ₗ[F] (ι → F) := Matrix.toLin' ((r₀ : Matrix ι ι F) - 1)
   have hNV_eq : NV = rV - 1 := by
-    simp only [NV, rV, map_sub, Matrix.toLin'_one]
+    simp only [NV, rV, map_sub, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have hNV2 : NV * NV = 0 := by
     have hNV : NV = Matrix.toLin' ((r₀ : Matrix ι ι F) - 1) := rfl
@@ -118,7 +118,7 @@ theorem exists_card_eq_sixtyFour_commute_of_finrank_range_eq_one (hF : ∀ a : F
       simp [hNV_eq]
     rw [h1]
     have h2 : rV (e : ι → F) = (e : ι → F) := by
-      rw [show rV = Matrix.toLin' (r₀ : Matrix ι ι F) from rfl, Matrix.toLin'_apply]
+      rw [show rV = Matrix.toLin' (r₀ : Matrix ι ι F) from rfl, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact hrE e he
     rw [h2, sub_self]
   have hcodisj : Codisjoint W (LinearMap.ker NV) := by
@@ -126,10 +126,10 @@ theorem exists_card_eq_sixtyFour_commute_of_finrank_range_eq_one (hF : ∀ a : F
     calc ⊤ = W ⊔ E := hWE.sup_eq_top.symm
       _ ≤ W ⊔ LinearMap.ker NV := sup_le_sup_left hEker W
   let rW : W →ₗ[F] W := LinearMap.codRestrict W (rV.domRestrict W) (fun w => by
-    simpa [rV, Matrix.toLin'_apply] using hrW (w : ι → F) w.2)
+    simpa [rV, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hrW (w : ι → F) w.2)
   let NW : W →ₗ[F] W := LinearMap.codRestrict W (NV.domRestrict W) (fun w => by
     have hrv : rV (w : ι → F) ∈ W := by
-      simpa [rV, Matrix.toLin'_apply] using hrW (w : ι → F) w.2
+      simpa [rV, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hrW (w : ι → F) w.2
     have hnv : NV (w : ι → F) = rV (w : ι → F) - (w : ι → F) := by
       simp [hNV_eq]
     change NV (w : ι → F) ∈ W
@@ -389,7 +389,7 @@ theorem exists_card_eq_sixtyFour_commute_of_finrank_range_eq_one (hF : ∀ a : F
       Matrix.toLin' ((Φ A : Matrix ι ι F)) = ext ((eW A : SpecialLinearGroup F W) :
         W ≃ₗ[F] W) := by
     intro A
-    rw [← Matrix.SpecialLinearGroup.toLin'_to_linearMap (Φ A)]
+    rw [Matrix.toLin'_apply', ← Matrix.SpecialLinearGroup.toLin'_to_linearMap (Φ A)]
     have h1 : Matrix.SpecialLinearGroup.toLin' (Φ A) = φ A := by
       change ((eStd (Φ A) : SpecialLinearGroup F (ι → F)) :
         (ι → F) ≃ₗ[F] (ι → F)) = (φ A : (ι → F) ≃ₗ[F] (ι → F))
@@ -487,7 +487,7 @@ theorem exists_card_eq_sixtyFour_commute_of_finrank_range_eq_one (hF : ∀ a : F
     have hrE' : ∀ e : E, rV (e : ι → F) = (e : ι → F) := by
       intro e
       change Matrix.toLin' (r₀ : Matrix ι ι F) (e : ι → F) = (e : ι → F)
-      rw [Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact hrE e e.2
     exact orthExtend_comm_of_comm (K := F) (V := ι → F) (U := W) (W := E)
       hWE a rV rW LinearMap.id bW hmat hrW_coe hrE' haW haE
@@ -496,16 +496,16 @@ theorem exists_card_eq_sixtyFour_commute_of_finrank_range_eq_one (hF : ∀ a : F
     obtain ⟨A, hA, rfl⟩ := Subgroup.mem_map.mp ht
     constructor
     · intro w hw
-      rw [← Matrix.toLin'_apply, htW A ⟨w, hw⟩]
+      rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply', htW A ⟨w, hw⟩]
       exact (((eW A : SpecialLinearGroup F W) : W ≃ₗ[F] W) ⟨w, hw⟩).2
     · intro e he
-      rw [← Matrix.toLin'_apply, htE A ⟨e, he⟩]
+      rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply', htE A ⟨e, he⟩]
   · intro t ht
     obtain ⟨A, hA, rfl⟩ := Subgroup.mem_map.mp ht
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
     apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul]
     simpa [Module.End.mul_eq_comp, rV] using hcommV A hA
 
 end CFSG.LinearAlgebra

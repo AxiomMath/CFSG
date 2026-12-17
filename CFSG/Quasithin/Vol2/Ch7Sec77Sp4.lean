@@ -51,7 +51,7 @@ theorem false_of_sp4Block (hSp4 : Sp4PlaneFixFact) (hF : CharTwo H) {K : Subgrou
   set X := T ⊓ Subgroup.centralizer (Vp : Set G) ⊓ K with hXdef
   have hXK : X ≤ K := inf_le_right
   have hXS : IsSylowTwoOf X K :=
-    CFSG.Quasithin.A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK) C.conf.sylH
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) C.conf.sylH
   obtain ⟨R, hRX, hR2, hRQ⟩ := C.exists_index_two_Q (inf_le_left : X ≤ _)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hFc : Nat.card F = 4 := by rw [Nat.card_eq_fintype_card, hF4]

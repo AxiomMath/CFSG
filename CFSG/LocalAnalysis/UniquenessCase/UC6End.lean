@@ -27,9 +27,9 @@ theorem Z_ne_bot : m.Z ≠ ⊥ := by
   have : m.r = 1 := by rw [← m.card_Z, h]; exact Subgroup.card_bot
   exact m.hr.ne_one this
 
-theorem V_ne_bot : m.V ≠ ⊥ := pCoreOf_ne_bot_of_isTwoLocal m.S.maxLocal.1
+theorem V_ne_bot : m.V ≠ ⊥ := PreuniquenessRankFour.Helpers.twoLocal_pCoreOf_ne_bot m.S.maxLocal.1
 
-theorem M_le_normalizer_V : m.M ≤ normalizer (m.V : Set G) := le_normalizer_pCoreOf 2 m.M
+theorem M_le_normalizer_V : m.M ≤ normalizer (m.V : Set G) := LieType.BorelTits.le_normalizer_pCoreOf 2 m.M
 
 theorem false_of_claims (h67 : R6_7 (dataOfSetup4 m.hS m.hU m.S)) (h619 : m.C619) (h620 : m.C620)
     (h624 : m.C624) (h629 : m.C629) (h632 : m.C632) (h635 : m.C635) (h636 : m.C636) : False := by

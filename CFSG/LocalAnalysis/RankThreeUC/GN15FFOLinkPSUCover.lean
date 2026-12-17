@@ -52,7 +52,7 @@ theorem conj_field_mem (h : UnitaryFieldData p f K) {n : ℕ} {A : GL (Fin n) K}
     (hA : A ∈ primeFormUnitary h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) (ψ : K ≃+* K)
     {x : GL (Fin n) K} (hx : x ∈ StatedSU n (p ^ f) K) :
     A * glAut ψ x * A⁻¹ ∈ StatedSU n (p ^ f) K :=
-  mem_statedSU_of_mem_gramSU h (conj_mem_gramSU h _ hA
+  RankFourTheoremC.PEmpty.I292CaseA.mem_stated_of_mem_gramSU_one h (conj_mem_gramSU h _ hA
     (glAut_mem_gramSU h isPrimeFormGram_one ψ (mem_gramSU_one_of_mem h hx)))
 
 theorem conjField_mul {n : ℕ} (A : GL (Fin n) K) (ψ : K ≃+* K) (x y : GL (Fin n) K) :

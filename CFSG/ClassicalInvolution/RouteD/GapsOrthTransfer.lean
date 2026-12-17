@@ -70,7 +70,7 @@ variable {F : Type} [Field F] {KY X : Type} [Group KY] [Group X]
 theorem commutator_top_specialLinear_three :
     ⁅(⊤ : Subgroup SL(3, F)), (⊤ : Subgroup SL(3, F))⁆ = (⊤ : Subgroup SL(3, F)) := by
   have h : Group.IsPerfect SL(3, F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F) (n := 3) le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le (K := F) (n := 3) le_rfl
   have h1 := h.commutator_eq_top
   rwa [commutator_def] at h1
 
@@ -128,9 +128,9 @@ theorem exists_lin_of_map {p : ℕ} [Fact p.Prime] [Finite F] [CharP F p] (h4 : 
   have hψα : ψ.comp α = θ := MonoidHom.ext hαψ
   obtain ⟨hp₁, hp₂⟩ := map_blocks_perfect h4 α
   have hR₁' : (B12 F).map α = R₁ :=
-    ModelFacts.eq_of_map_eq_of_isPerfect ψ hker hp₁ hR₁ (by rw [Subgroup.map_map, hψα, hU])
+    StandardType.TableCRes.tcPerfect_eq_of_map_eq ψ hker hp₁ hR₁ (by rw [Subgroup.map_map, hψα, hU])
   have hR₂' : (B23 F).map α = R₂ :=
-    ModelFacts.eq_of_map_eq_of_isPerfect ψ hker hp₂ hR₂ (by rw [Subgroup.map_map, hψα, hV])
+    StandardType.TableCRes.tcPerfect_eq_of_map_eq ψ hker hp₂ hR₂ (by rw [Subgroup.map_map, hψα, hV])
   have hid : (MulAut.conj (1 : SL(3, F))⁻¹).toMonoidHom = MonoidHom.id _ := by
     ext; simp
   refine ⟨α.range, α, 1, rfl, fun s hs => hθ ?_, Or.inl ⟨?_, ?_⟩⟩
@@ -159,7 +159,7 @@ namespace CentralQuot
 
 theorem map_inj (h : CentralQuot π 𝓕 𝓕' Z') {R R' : Subgroup KY} (hR : R ∈ 𝓕) (hR' : R' ∈ 𝓕)
     (e : R.map π = R'.map π) : R = R' :=
-  ModelFacts.eq_of_map_eq_of_isPerfect π h.ker_le (h.perf R hR) (h.perf R' hR') e
+  StandardType.TableCRes.tcPerfect_eq_of_map_eq π h.ker_le (h.perf R hR) (h.perf R' hR') e
 
 theorem commutes_iff (h : CentralQuot π 𝓕 𝓕' Z') {R R' : Subgroup KY} (hR : R ∈ 𝓕) :
     Commutes (R.map π) (R'.map π) ↔ Commutes R R' :=

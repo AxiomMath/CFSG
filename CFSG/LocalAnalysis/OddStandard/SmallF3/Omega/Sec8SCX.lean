@@ -2,18 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8SCE
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10K0Aux
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-private theorem sec8scx_conj_mem_centralizer {G : Type} [Group G] {E : Subgroup G} {n c : G}
-    (hn : n ∈ normalizer (E : Set G)) (hc : c ∈ centralizer (E : Set G)) :
-    n * c * n⁻¹ ∈ centralizer (E : Set G) :=
-  (Subgroup.normal_subgroupOf_iff (Subgroup.centralizer_le_normalizer (E : Set G))).mp
-    (Subgroup.normal_subgroupOf_centralizer_normalizer (E : Set G)) c n hc hn
 
 theorem asc82FinkCX_of (hSyl : Asc82FinkSylow) : Asc82FinkCX := by
   intro G _ _ t L S z g B E hE x hxX hxt
@@ -63,7 +58,7 @@ theorem asc82FinkCX_of (hSyl : Asc82FinkSylow) : Asc82FinkCX := by
   have hc₂C : c₂ ∈ C := by
     rw [hc₂def, ht''def]
     have hxinvX : x⁻¹ ∈ X := X.inv_mem hxX
-    have h1 := sec8scx_conj_mem_centralizer hxinvX hxt
+    have h1 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxinvX hxt
     have heq : (x⁻¹ * (x * t * x⁻¹ * t⁻¹) * (x⁻¹)⁻¹)⁻¹ = (x⁻¹ * t * x) * t⁻¹ := by
       group
     rw [← heq]
@@ -85,7 +80,7 @@ theorem asc82FinkCX_of (hSyl : Asc82FinkSylow) : Asc82FinkCX := by
   have hc₂sup : c₂ ∈ E ⊔ O := by
     rw [← hCeq]
     exact hc₂C
-  obtain ⟨e₂, he₂E, o₂, ho₂O, hc₂eq⟩ := exists_mul_of_mem_sup_of_commute hcommEO hc₂sup
+  obtain ⟨e₂, he₂E, o₂, ho₂O, hc₂eq⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcommEO hc₂sup
   have hte : t * e₂ * t⁻¹ ∈ E := hE.t_norm e₂ he₂E
   have hto : t * o₂ * t⁻¹ ∈ O := by
     show t * o₂ * t⁻¹ ∈ oddCoreIn (normalizer (E : Set G))

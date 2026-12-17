@@ -7,6 +7,9 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143Card
 public import CFSG.HardMathSupport.Solomon.Proving.SU3CentreScalars
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU5Inner
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LieType.Universal.Unitary.Model
 
 public section
 
@@ -51,22 +54,9 @@ theorem three_pow_five_dvd {n : ℕ} (h3 : 3 ∣ 2 ^ (3 * n) + 1) :
   rw [hcube, show 3 ^ 5 = 9 * (9 * 3) by norm_num]
   exact Nat.mul_dvd_mul hA (Nat.mul_dvd_mul hB hC)
 
-theorem map_center_eq {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    (Subgroup.center X).map e.toMonoidHom = Subgroup.center Y := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_center_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨x, hx, rfl⟩ z
-    have := hx (e.symm z)
-    rw [← e.apply_symm_apply z, ← map_mul, ← map_mul, this]
-  · intro hy
-    refine ⟨e.symm y, fun z => ?_, e.apply_symm_apply y⟩
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply, hy]
-
 theorem Type418Arith.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (h : Type418Arith Y) : Type418Arith X := by
-  have hc := map_center_eq e
+  have hc := center_map_mulEquiv e
   have hq : Nat.card (X ⧸ Subgroup.center X) = Nat.card (Y ⧸ Subgroup.center Y) :=
     Nat.card_congr (QuotientGroup.congr _ _ e hc).toEquiv
   obtain ⟨h7, h9, h81⟩ := h
@@ -74,13 +64,9 @@ theorem Type418Arith.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y
   rw [← hc, Subgroup.map_eq_bot_iff_of_injective _ e.injective] at hY
   exact hY
 
-theorem card_quot_center_of_eq_bot {X : Type*} [Group X] (h : Subgroup.center X = ⊥) :
-    Nat.card (X ⧸ Subgroup.center X) = Nat.card X := by
-  rw [← Subgroup.index_eq_card, h, Subgroup.index_bot]
-
 theorem type418Arith_of_center_eq_bot {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥)
     (h : 63 ∣ Nat.card X) : Type418Arith X := by
-  rw [Type418Arith, card_quot_center_of_eq_bot hZ]
+  rw [Type418Arith, card_quot_center_of_bot hZ]
   exact ⟨(by norm_num : 7 ∣ 63).trans h, (by norm_num : 3 ^ 2 ∣ 63).trans h,
     fun h' => absurd hZ h'⟩
 
@@ -149,7 +135,7 @@ theorem exists_scalar_of_mem_center_su3 {K : Type} [Field K] [Finite K] {n : ℕ
     (hz : z ∈ Subgroup.center (CFSG.Open.StatedSU 3 (2 ^ (3 * n)) K)) :
     ∃ u : Kˣ, Matrix.GeneralLinearGroup.scalar (Fin 3) u = (z : GL (Fin 3) K) ∧ u ^ 3 = 1 ∧
       (u : K) ^ (2 ^ (3 * n)) * u = 1 := by
-  rw [CFSG.HardMathSupport.Solomon.Proving.center_statedSU_three_eq_scalars hK,
+  rw [ASVolI.burnsideTA12_center_statedSU_eq hK,
     Subgroup.mem_subgroupOf] at hz
   obtain ⟨u, hu⟩ := hz
   have hUD : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 (3 * n) K :=
@@ -207,7 +193,7 @@ theorem type418Arith_su3 {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 1 ≤ n
     Type418Arith (CFSG.Open.StatedSU 3 (2 ^ (3 * n)) K) := by
   set S := CFSG.Open.StatedSU 3 (2 ^ (3 * n)) K
   set Z := Subgroup.center S
-  have hcard := CFSG.HardMathSupport.Solomon.Coordinator.card_statedSU_three_of' hK
+  have hcard := SectionRank.OddCover.card_statedSU_three_of_card_eq_sq hK
   obtain ⟨hZ3, hZq⟩ := center_su3_facts hn hK
   have hsplit : Nat.card Z * Nat.card (S ⧸ Z) = Nat.card S := by
     rw [← Subgroup.index_eq_card, Subgroup.card_mul_index]

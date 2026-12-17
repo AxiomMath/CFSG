@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Certificate21111
+import Certificates.Kernel.S63K.IBind
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -8,45 +10,36 @@ namespace CFSG.LargeExtraspecial.S63
 
 open Subgroup CFSG.Quasithin
 
-theorem d4Gens_size : d4Gens.size = 8 := rfl
-
-theorem d4ClassFacts :
-    (∀ k < 8, d4GenG k * d4GenG k = 1) ∧ Nat.card d4U = 4096 ∧
-      Nat.card (centralizer ({d4z} : Set trialityGroup8)) * 819 ≤ Nat.card trialityGroup8 ∧
-      Nat.card (centralizer ({d4t} : Set trialityGroup8)) * 68796 ≤ Nat.card trialityGroup8 ∧
-      ∀ u ∈ d4U, u * u = 1 → u ≠ 1 → ∃ c, u = c * d4z * c⁻¹ ∨ u = c * d4t * c⁻¹ :=
-  Certificates.certificate21111
-
 theorem d4Gens_hyp :
     ∀ k < d4Gens.size, RepE d4E d4Gens[k]! (d4GenG k) ∧ d4GenG k * d4GenG k = 1 :=
-  fun _ hk => ⟨repE_d4Gens (d4Gens_size ▸ hk), d4ClassFacts.1 _ (d4Gens_size ▸ hk)⟩
+  fun _ hk => ⟨repE_d4Gens (CertificateChecks.KernelS63.ID.gens_size ▸ hk), Certificates.certificate21111.1 _ (CertificateChecks.KernelS63.ID.gens_size ▸ hk)⟩
 
-theorem card_d4U : Nat.card d4U = 4096 := d4ClassFacts.2.1
+theorem card_d4U : Nat.card d4U = 4096 := Certificates.certificate21111.2.1
 
 theorem card_centralizer_d4z_le : Nat.card (centralizer ({d4z} : Set trialityGroup8)) ≤ 258048 := by
-  have := d4ClassFacts.2.2.1
-  rw [card_trialityGroup8] at this
+  have := Certificates.certificate21111.2.2.1
+  rw [CertificateChecks.KernelD4.card8078] at this
   generalize Nat.card (centralizer ({d4z} : Set trialityGroup8)) = c at this ⊢
   omega
 
 theorem card_centralizer_d4t_le : Nat.card (centralizer ({d4t} : Set trialityGroup8)) ≤ 3072 := by
-  have := d4ClassFacts.2.2.2.1
-  rw [card_trialityGroup8] at this
+  have := Certificates.certificate21111.2.2.2.1
+  rw [CertificateChecks.KernelD4.card8078] at this
   generalize Nat.card (centralizer ({d4t} : Set trialityGroup8)) = c at this ⊢
   omega
 
 theorem conj_of_mem_d4U {u : trialityGroup8} (hu : u ∈ d4U) (huu : u * u = 1) (hu1 : u ≠ 1) :
     ∃ c, u = c * d4z * c⁻¹ ∨ u = c * d4t * c⁻¹ :=
-  d4ClassFacts.2.2.2.2 u hu huu hu1
+  Certificates.certificate21111.2.2.2.2 u hu huu hu1
 
 theorem exists_conj_of_orderOf_eq_two {s : trialityGroup8} (hs : orderOf s = 2) :
     ∃ c, s = c * d4z * c⁻¹ ∨ s = c * d4t * c⁻¹ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite trialityGroup8 := Nat.finite_of_card_ne_zero (by rw [card_trialityGroup8]; norm_num)
+  have : Finite trialityGroup8 := Nat.finite_of_card_ne_zero (by rw [CertificateChecks.KernelD4.card8078]; norm_num)
   have hU2 : IsPGroup 2 d4U := IsPGroup.of_card (n := 12) (by rw [card_d4U]; norm_num)
   have hindex : ¬ 2 ∣ d4U.index := by
     have h1 := d4U.card_mul_index
-    rw [card_d4U, card_trialityGroup8] at h1
+    rw [card_d4U, CertificateChecks.KernelD4.card8078] at h1
     have h2 : d4U.index = 51597 := by omega
     rw [h2]
     decide

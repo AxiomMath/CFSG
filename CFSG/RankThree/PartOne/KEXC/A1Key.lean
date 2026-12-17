@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartOne.KLR.A1Twist
 public import CFSG.RankThree.PartOne.KEXC.BTSL2
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,27 +17,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.RankThree.Classical (conjSL conjSL_one conjSL_mul)
 
-
-theorem eq_one_of_commute_uSL_vSL {L : Type*} [Field L] [CharP L 2] {Y : SL2 L}
-    (hu : uSL 1 * Y = Y * uSL 1) (hv : vSL 1 * Y = Y * vSL 1) : Y = 1 := by
-  have hum := congrArg (fun g : SL2 L => (g : Matrix (Fin 2) (Fin 2) L)) hu
-  have hvm := congrArg (fun g : SL2 L => (g : Matrix (Fin 2) (Fin 2) L)) hv
-  simp only [Matrix.SpecialLinearGroup.coe_mul] at hum hvm
-  rw [coe_uSL] at hum
-  rw [coe_vSL] at hvm
-  have hscal := CFSG.RankThree.QuadraticSL2.eq_scalar_of_commute (Y : Matrix (Fin 2) (Fin 2) L)
-    hum.symm hvm.symm
-  have hdet : (Y : Matrix (Fin 2) (Fin 2) L).det = 1 := Y.2
-  have h1 : (Y : Matrix (Fin 2) (Fin 2) L) 0 0 = 1 := by
-    rw [hscal] at hdet
-    simp [Matrix.scalar_apply] at hdet
-    rcases hdet with h | h
-    · exact h
-    · rw [h]
-      exact CharTwo.neg_eq 1
-  refine Subtype.ext ?_
-  rw [hscal, h1]
-  simp
 
 theorem mem_fixed_swap_iff {G : Type*} [Group G] {A B : Subgroup G}
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hdisj : A ⊓ B = ⊥) (φ : G → G)
@@ -49,7 +32,7 @@ theorem mem_fixed_swap_iff {G : Type*} [Group G] {A B : Subgroup G}
   rw [hP g]
   constructor
   · rintro ⟨hgAB, hgφ⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hAB hgAB
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB hgAB
     have h1 : φ (a * b) = φ a * φ b := hmul _ (hAle ha) _ (hBle hb)
     have hφa : φ a ∈ B := hφA _ ha
     have hφb : φ b ∈ A := hφB _ hb
@@ -57,7 +40,7 @@ theorem mem_fixed_swap_iff {G : Type*} [Group G] {A B : Subgroup G}
     have h2 : a * b = φ b * φ a := by
       rw [← hgφ]
       exact (hAB _ hφb _ hφa).symm
-    obtain ⟨hab, hbφ⟩ := mul_inj_of_disjoint hdisj ha hφb hb hφa h2
+    obtain ⟨hab, hbφ⟩ := eq_of_mul_eq_mul hdisj ha hφb hb hφa h2
     have hxX : a ∈ X := (hX a).2 ⟨ha, by rw [← hbφ, hab]⟩
     exact ⟨a, hxX, by rw [hbφ]⟩
   · rintro ⟨x, hxX, rfl⟩
@@ -176,9 +159,9 @@ theorem a1_exists_struct (h : A1Pair i j) (hK : Nat.card K = 2 ^ (2 * a + 1))
       exact hcomm B₀
     have hu := hZ (uSL 1)
     have hv := hZ (vSL 1)
-    rw [KLR.map_uSL, map_one] at hu
-    rw [KLR.map_vSL, map_one] at hv
-    have hZ1 := eq_one_of_commute_uSL_vSL hu.symm hv.symm
+    rw [HardMathSupport.Solomon.Coordinator.LieComp.CompsPTwoDDatum.map_uSL', map_one] at hu
+    rw [HardMathSupport.Solomon.Coordinator.LieComp.CompsPTwoDDatum.map_vSL', map_one] at hv
+    have hZ1 := StandardType.GGFinModel.G5.g5_eq_one_of_commute_uSL_vSL hu.symm hv.symm
     have hY1 : Y₀ = 1 := by
       have := congrArg (conjSL P₀) hZ1
       rwa [← conjSL_mul, mul_inv_cancel, conjSL_one, map_one] at this
@@ -198,16 +181,6 @@ theorem twistMap_eq_one {n g : ModGL ReeTag.F4.tag L} {F : MulAut (adjointGroup 
   have h2 : F ⟨g, hg⟩ = 1 := Subtype.ext h1
   have h3 : (⟨g, hg⟩ : adjointGroup ReeTag.F4.tag L) = 1 := (map_eq_one_iff F F.injective).1 h2
   exact congrArg Subtype.val h3
-
-theorem conj_prod_of_comm {G : Type*} [Group G] {a b x y : G} (hbx : b * x = x * b)
-    (hay : a * (b * y * b⁻¹) = (b * y * b⁻¹) * a) :
-    (a * b) * (x * y) * (a * b)⁻¹ = (a * x * a⁻¹) * (b * y * b⁻¹) := by
-  calc (a * b) * (x * y) * (a * b)⁻¹ = a * (b * x) * (y * b⁻¹ * a⁻¹) := by group
-    _ = a * (x * b) * (y * b⁻¹ * a⁻¹) := by rw [hbx]
-    _ = a * x * (b * y * b⁻¹) * a⁻¹ := by group
-    _ = a * x * a⁻¹ * (a * (b * y * b⁻¹) * a⁻¹) := by group
-    _ = a * x * a⁻¹ * ((b * y * b⁻¹) * a * a⁻¹) := by rw [hay]
-    _ = (a * x * a⁻¹) * (b * y * b⁻¹) := by group
 
 theorem a1_centralizer_trivial (h : A1Pair i j) (hK : Nat.card K = 2 ^ (2 * a + 1))
     {n' : ModGL ReeTag.F4.tag L} (hn' : n' ∈ adjointGroup ReeTag.F4.tag L)
@@ -234,7 +207,7 @@ theorem a1_centralizer_trivial (h : A1Pair i j) (hK : Nat.card K = 2 ^ (2 * a + 
   have hφA := twistMap_mem_rankOne D hperm hα hβ (fun γ hγ => h.tau_long hstab hγ)
   have hφB := twistMap_mem_rankOne D hperm hβ hα (fun γ hγ => h.tau_short hstab hγ)
   rw [hspan] at hy
-  obtain ⟨yA, hyA, yB, hyB, rfl⟩ := exists_mul_of_mem_sup_of_commute hAB hy
+  obtain ⟨yA, hyA, yB, hyB, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAB hy
   have hABle : rootRankOneGroup ReeTag.F4.tag L (Pi.single i 1) ⊔
       rootRankOneGroup ReeTag.F4.tag L (Pi.single j 1) ≤ adjointGroup ReeTag.F4.tag L := by
     rw [← hspan]
@@ -264,7 +237,7 @@ theorem a1_centralizer_trivial (h : A1Pair i j) (hK : Nat.card K = 2 ^ (2 * a + 
     have hY1 : yB * twistMap D.F n' (f B₀) * yB⁻¹ ∈
         rootRankOneGroup ReeTag.F4.tag L (Pi.single j 1) :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hyB hφx) (inv_mem hyB)
-    obtain ⟨h1, h2⟩ := mul_inj_of_disjoint hdisj hX1 hxA hY1 hφx e1
+    obtain ⟨h1, h2⟩ := eq_of_mul_eq_mul hdisj hX1 hxA hY1 hφx e1
     exact ⟨by rw [mul_inv_eq_iff_eq_mul] at h1; exact h1,
       by rw [mul_inv_eq_iff_eq_mul] at h2; exact h2⟩
   have hyA1 : yA = 1 := hCtriv yA hyA fun B₀ => (key B₀).1
@@ -283,38 +256,6 @@ theorem a1_centralizer_trivial (h : A1Pair i j) (hK : Nat.card K = 2 ^ (2 * a + 
   rw [hyA1, hyB1, one_mul]
 
 
-theorem HSL_mul_HSL {M : Type*} [Field M] (s t : Mˣ) : (HSL s : SL2 M) * HSL t = HSL (s * t) := by
-  refine Subtype.ext ?_
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [HSL, Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
-
-theorem HSL_one_eq {M : Type*} [Field M] : (HSL (1 : Mˣ) : SL2 M) = 1 := by
-  refine Subtype.ext ?_
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [HSL]
-
-theorem HSL_pow_eq {M : Type*} [Field M] (t : Mˣ) (n : ℕ) : (HSL t : SL2 M) ^ n = HSL (t ^ n) := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, HSL_one_eq]
-  | succ n ih => rw [pow_succ, ih, HSL_mul_HSL, pow_succ]
-
-theorem HSL_conj_uSL' {M : Type*} [Field M] (a : Mˣ) (c : M) :
-    (HSL a : SL2 M) * uSL c * (HSL a)⁻¹ = uSL ((a : M) ^ 2 * c) := by
-  rw [mul_inv_eq_iff_eq_mul]
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [HSL, uSL, Matrix.mul_apply, Fin.sum_univ_two]
-  field_simp
-
-theorem HSL_conj_vSL' {M : Type*} [Field M] (a : Mˣ) (c : M) :
-    (HSL a : SL2 M) * vSL c * (HSL a)⁻¹ = vSL (((a⁻¹ : Mˣ) : M) ^ 2 * c) := by
-  rw [mul_inv_eq_iff_eq_mul]
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [HSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
-  field_simp
-
 omit [IsAlgClosed L] in
 theorem rootDiagUnit_conj_rankOne (b : Fin ReeTag.F4.tag.rank → Lˣ) (k : Fin ReeTag.F4.tag.rank)
     (t : Lˣ) (ht : t ^ 2 = b k) (B₀ : SL2 L) :
@@ -332,7 +273,7 @@ theorem rootDiagUnit_conj_rankOne (b : Fin ReeTag.F4.tag.rank → Lˣ) (k : Fin 
     show rootDiagUnit ReeTag.F4.tag b * rootSL2 ReeTag.F4.tag L (Pi.single k 1) (uSL s) *
         (rootDiagUnit ReeTag.F4.tag b)⁻¹ =
       rootSL2 ReeTag.F4.tag L (Pi.single k 1) (HSL t * uSL s * (HSL t)⁻¹)
-    rw [rootSL2_uSL_charTwo, HSL_conj_uSL', rootSL2_uSL_charTwo,
+    rw [rootSL2_uSL_charTwo, StandardType.GGFinModel.G5.g5_HSL_conj_uSL, rootSL2_uSL_charTwo,
       rootDiagUnit_conj_pinnedX b hk, CTTorus.rootChar_single, ← ht]
     simp [sq]
   have hv : ∀ s, f₁ (vSL s) = f₂ (vSL s) := by
@@ -340,7 +281,7 @@ theorem rootDiagUnit_conj_rankOne (b : Fin ReeTag.F4.tag.rank → Lˣ) (k : Fin 
     show rootDiagUnit ReeTag.F4.tag b * rootSL2 ReeTag.F4.tag L (Pi.single k 1) (vSL s) *
         (rootDiagUnit ReeTag.F4.tag b)⁻¹ =
       rootSL2 ReeTag.F4.tag L (Pi.single k 1) (HSL t * vSL s * (HSL t)⁻¹)
-    rw [rootSL2_vSL_charTwo hk, HSL_conj_vSL', rootSL2_vSL_charTwo hk,
+    rw [rootSL2_vSL_charTwo hk, LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.LeviAux.HSL_mul_vSL_mul_inv, rootSL2_vSL_charTwo hk,
       rootDiagUnit_conj_pinnedX b (IsRoot.neg hk)]
     have h1 : rootChar b (-(Pi.single k 1 : Fin ReeTag.F4.tag.rank → ℤ)) = (b k)⁻¹ := by
       rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul, CTTorus.rootChar_single]
@@ -510,7 +451,7 @@ theorem a1_key (h : A1Pair i j) (hK : Nat.card K = 2 ^ (2 * a + 1))
     rw [injective_iff_map_eq_one]
     intro B₀ hB₀
     rw [hΘ] at hB₀
-    have := (mul_inj_of_disjoint hdisj (hfA B₀) (Subgroup.one_mem _) (hφA _ (hfA B₀))
+    have := (eq_of_mul_eq_mul hdisj (hfA B₀) (Subgroup.one_mem _) (hφA _ (hfA B₀))
       (Subgroup.one_mem _) (by rw [hB₀, mul_one])).1
     exact hfinj (by rw [this, map_one])
   have hΘP : ∀ g, g ∈ rootSpan ReeTag.F4.tag L (parabolicRoots ReeTag.F4.tag
@@ -544,10 +485,10 @@ theorem a1_key (h : A1Pair i j) (hK : Nat.card K = 2 ^ (2 * a + 1))
     have hcAB : Commute δA δB := hAB _ hδAA _ hδBB
     have h1 : δA ^ p = 1 := by
       show (ρA (HSL (b i ^ (m + 1)))) ^ p = 1
-      rw [← map_pow, HSL_pow_eq, hpw _ (hbp i), HSL_one_eq, map_one]
+      rw [← map_pow, HSL_pow_eq, hpw _ (hbp i), Automorphisms.HSL_one_eq_one, map_one]
     have h2 : δB ^ p = 1 := by
       show (ρB (HSL (b j ^ (m + 1)))) ^ p = 1
-      rw [← map_pow, HSL_pow_eq, hpw _ (hbp j), HSL_one_eq, map_one]
+      rw [← map_pow, HSL_pow_eq, hpw _ (hbp j), Automorphisms.HSL_one_eq_one, map_one]
     show (δA * δB) ^ p = 1
     rw [hcAB.mul_pow, h1, h2, one_mul]
   have hΘB₁ : Θ B₁ = δ := hB₁.symm

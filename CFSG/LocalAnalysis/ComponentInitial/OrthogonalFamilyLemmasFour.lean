@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.CharTwo
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasTwo
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem orthogonal_char_two_anisotropic_plane_generation [CharP K 2] (hdim : fin
   · obtain ⟨v, hv⟩ : ∃ v, v = g x - x := ⟨_, rfl⟩
     have hv0 : v ≠ 0 := by rw [hv]; exact sub_ne_zero.2 hgx
     have hQv : Q v ≠ 0 := fun h => hv0 (han _ h)
-    have hgxgx : polar Q (g x) (g x) = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+    have hgxgx : polar Q (g x) (g x) = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
     have hQv' : Q v = -polar Q (g x) x := by
       have : Q v = 2 * Q x - polar Q (g x) x := by
         rw [hv, sub_eq_add_neg, QuadraticMap.map_add Q, QuadraticMap.map_neg, polar_neg_right,
@@ -105,7 +106,7 @@ theorem orthogonal_char_two_derived_elementary [CharP K 2] [FiniteDimensional K 
     · exact absurd ((Submodule.finrank_eq_zero.1 h0) ▸ hx : x ∈ (⊥ : Submodule K V))
         (by rw [Submodule.mem_bot]; exact hx0)
     · exact eq_smul_of_polar_eq_zero_of_finrank_two h2' (polarNondegOn_tailSpace hP hQ le_rfl)
-        hx hx0 (by rw [polar_self_eq_two_mul, h2, zero_mul]) hy hxy
+        hx hx0 (by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]) hy hxy
   exact commutator_orthogonalGroup_eq_of_two_eq_zero hP hQ h2 hA hA' hr
 
 end CFSG.LocalAnalysis.ComponentInitial

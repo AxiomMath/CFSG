@@ -9,17 +9,10 @@ namespace CFSG.Certificates.Kernel.Q7Bits.Rec
 
 open CFSG.Certificates.Kernel.Q7Bits CFSG.ClassicalInvolution.PhanB3.S.Std.Q7
 
-theorem force_eq {β : Sort _} (y : Nat) (k : Nat → β) : forceN y k = k y := by
-  unfold forceN
-  cases h : Nat.beq y 0
-  · rfl
-  · rw [Nat.eq_of_beq_eq_true h]
-    rfl
-
 @[expose] def ladd (x y : P3) : P3 := laddK x y id
 
 theorem laddK_eq {β : Sort _} (x y : P3) (k : P3 → β) : laddK x y k = k (ladd x y) := by
-  simp only [ladd, laddK, force_eq, id]
+  simp only [ladd, laddK, Lanes.force_eq, id]
 
 @[expose] def sumA : P3 → List P3 → P3
   | a, [] => a
@@ -44,7 +37,7 @@ theorem sumK_eq {β : Sort _} (l : List P3) (k : P3 → β) : sumK l k = k (sumP
 
 theorem orO_eq {β : Sort _} (a : Option Nat) (b : Bool) (q : Nat) (k : Option Nat → β) :
     orO a b q k = k (orP a b q) := by
-  cases a <;> cases b <;> simp only [orO, orP, Bool.cond_true, Bool.cond_false, force_eq]
+  cases a <;> cases b <;> simp only [orO, orP, Bool.cond_true, Bool.cond_false, Lanes.force_eq]
 
 @[expose] def selP (t : Nat → Nat) (j q0 q1 q2 q3 q4 q5 q6 q7 : Nat) : Nat :=
   (orP (orP (orP (orP (orP (orP (orP (orP none ((t 0).testBit j) q0) ((t 1).testBit j) q1)
@@ -59,7 +52,7 @@ theorem selK_eq {β : Sort _} (t : Nat → Nat) (j q0 q1 q2 q3 q4 q5 q6 q7 : Nat
 
 theorem lmapK_eq {β : Sort _} (m : Nat) (x : P3) (t : Nat → Nat) (k : P3 → β) :
     lmapK m x t k = k (lmap m x t) := by
-  simp only [lmap, lmapK, force_eq, selK_eq, id]
+  simp only [lmap, lmapK, Lanes.force_eq, selK_eq, id]
 
 @[expose] def tblA (m : Nat) (x : P3) : List Nat → List P3
   | [] => []
@@ -106,7 +99,7 @@ theorem linAK_eq {β : Sort _} (r i : Option P3) (l : List (Tb × Nat)) (k : P6 
   | nil => rfl
   | cons ta l ih =>
     obtain ⟨t, a⟩ := ta
-    simp only [linAK, force_eq, addO_eq, ih, linA]
+    simp only [linAK, Lanes.force_eq, addO_eq, ih, linA]
 
 theorem linK_eq {β : Sort _} (l : List (Tb × Nat)) (k : P6 → β) :
     linK l k = k (linA none none l) :=
@@ -124,7 +117,7 @@ theorem linCAK_eq {β : Sort _} (r i : Option P3) (l : List (Tb × Nat)) (k : P6
   | nil => rfl
   | cons ta l ih =>
     obtain ⟨t, a⟩ := ta
-    simp only [linCAK, force_eq, addO_eq, ih, linCA]
+    simp only [linCAK, Lanes.force_eq, addO_eq, ih, linCA]
 
 theorem linCK_eq {β : Sort _} (l : List (Tb × Nat)) (k : P6 → β) :
     linCK l k = k (linCA none none l) :=
@@ -158,7 +151,7 @@ theorem herUUK_eq {β : Sort _} (m : Nat) (u0 u1 u2 u4 u5 u6 : P6) (k : P3 → �
 
 theorem vtxMK_eq {β : Sort _} (m : Nat) (T : Tabs) (u0 : P6) (h : P3) (c : N7)
     (k : Nat → β) : vtxMK m T u0 h c k = k (vtxM m T u0 h c) := by
-  simp only [vtxMK, nsqK_eq, sumK_eq, linCK_eq, force_eq, addO_eq, vtxM]
+  simp only [vtxMK, nsqK_eq, sumK_eq, linCK_eq, Lanes.force_eq, addO_eq, vtxM]
 
 @[expose] def adjM (m : Nat) (T : Tabs) (v : N7) : Nat :=
   Nat.land (Nat.xor (lzero m (sumP ((addP none T.th (herN v v % 7)).toList ++
@@ -167,18 +160,13 @@ theorem vtxMK_eq {β : Sort _} (m : Nat) (T : Tabs) (u0 : P6) (h : P3) (c : N7)
 
 theorem adjMK_eq {β : Sort _} (m : Nat) (T : Tabs) (v : N7) (k : Nat → β) :
     adjMK m T v k = k (adjM m T v) := by
-  simp only [adjMK, linK_eq, force_eq, nsqK_eq, addO_eq, sumK_eq, adjM]
-
-theorem laneVecK_eq {β : Sort _} (c : N7) (L : Nat) (k : N7 → β) :
-    laneVecK c L k = k (laneVec c L) := by
-  simp only [laneVecK, forceV7, force_eq]
-  rfl
+  simp only [adjMK, linK_eq, Lanes.force_eq, nsqK_eq, addO_eq, sumK_eq, adjM]
 
 theorem stepL_cons (m : Nat) (T : Tabs) (V S : Nat) (c : N7) (L : Nat) (Ls : List Nat)
     (a : Nat) : stepL m T V S c (L :: Ls) a = bif S.testBit (L + 64) && decide (L < NL) then
       stepL m T V S c Ls (Nat.xor (Nat.lor a (Nat.land V (adjM m T (laneVec c L)))) (mix L))
     else none := by
-  simp only [stepL, laneVecK_eq, adjMK_eq, force_eq]
+  simp only [stepL, laneVecK_eq, adjMK_eq, Lanes.force_eq]
 
 @[expose] def tabS (f : Nat → Nat) (i : Nat) (acc : P6) : P6 :=
   ⟨⟨Nat.xor (Nat.lor acc.re.b0 (bif (f i % 7).testBit 0 then 2 ^ (i + 64) else 0)) (mix (6 * i)),
@@ -201,10 +189,7 @@ theorem tabK_eq {β : Sort _} (f : Nat → Nat) (i n : Nat) (acc : P6) (k : P6 �
     tabK f i n acc k = k (tab f i n acc) := by
   induction n generalizing i acc with
   | zero => rfl
-  | succ n ih => simp only [tabK, force_eq, ih, tab, tabS]
-
-theorem forceP6_eq {β : Sort _} (x : P6) (k : P6 → β) : forceP6 x k = k x := by
-  simp only [forceP6, force_eq]
+  | succ n ih => simp only [tabK, Lanes.force_eq, ih, tab, tabS]
 
 @[expose] def Tid : P6 := tab (fun k => k) 0 49 z6
 
@@ -250,7 +235,7 @@ theorem rowCore_eq (c : N7) (rootL : Nat) (lvls : List (List Nat)) :
       | none => false
       | some S => Nat.land (vOf c) (Nat.xor S MM) >>> 64 == 0) := by
   unfold rowCore
-  simp only [force_eq, withU_eq, tbPK_eq, linK_eq, herUUK_eq, tblK_eq, vtxMK_eq]
+  simp only [Lanes.force_eq, withU_eq, tbPK_eq, linK_eq, herUUK_eq, tblK_eq, vtxMK_eq]
   rfl
 
 @[expose] def eqP3 (x y : P3) : Bool :=
@@ -343,7 +328,7 @@ theorem stepL_drop0 {m : Nat} {T : Tabs} {V S : Nat} {c : N7} {Ls : List Nat} {a
 theorem runLv_cons {m : Nat} {T : Tabs} {V : Nat} {c : N7} {S S' : Nat} {Ls : List Nat}
     {rest : List (List Nat)} (h : stepL m T V S c Ls S = some S') :
     runLv m T V c S (Ls :: rest) = runLv m T V c S' rest := by
-  simp only [runLv, h, force_eq]
+  simp only [runLv, h, Lanes.force_eq]
 
 theorem runLv3_of {m : Nat} {T : Tabs} {V : Nat} {c : N7} {lvls : List (List Nat)}
     {S0 S1 S2 S3 : Nat} (hl : Nat.beq lvls.length 3 = true)
@@ -366,10 +351,6 @@ theorem rowCore_of {c : N7} {rootL : Nat} {lvls : List (List Nat)} {T : Tabs} {V
     (hf : (Nat.land V (Nat.xor S MM) >>> 64 == 0) = true) : rowCore c rootL lvls = true := by
   rw [rowCore_eq, eq_of_eqTabs hT, Nat.eq_of_beq_eq_true hV, hr, Nat.eq_of_beq_eq_true h0, hrun]
   exact hf
-
-theorem forceV7_eq {β : Sort _} (v : N7) (k : N7 → β) : forceV7 v k = k v := by
-  obtain ⟨a, b, c, d, e, f, g⟩ := v
-  simp only [forceV7, force_eq]
 
 theorem rowCheck_of {row : Array Nat} {rootL : Nat} {lvls : List (List Nat)}
     (hb : (((rowN row).x0 < 49 && (rowN row).x1 < 49 && (rowN row).x2 < 49 && (rowN row).x3 < 49 &&

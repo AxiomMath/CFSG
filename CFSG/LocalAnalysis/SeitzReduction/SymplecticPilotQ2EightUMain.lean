@@ -19,32 +19,10 @@ section Perm
 
 variable {K : Type} [Field K] {N : ℕ}
 
-theorem permSp_mul_eightU (π ρ : Equiv.Perm (Fin N)) :
-    permSp K (π * ρ) = permSp K π * permSp K ρ := by
-  apply mat_injective
-  rw [map_mul, mat_permSp, mat_permSp, mat_permSp]
-  ext a b
-  rw [spIncl_apply, Matrix.mul_apply, Finset.sum_eq_single (Sum.map ρ ρ b)]
-  · rw [spIncl_apply, spIncl_apply, ite_eq_left rfl, mul_one]
-    rcases b with j | j <;> rfl
-  · intro c _ hc
-    rw [spIncl_apply (σ := (ρ : Fin N → Fin N)) c b, ite_eq_right hc, mul_zero]
-  · simp
-
-theorem permSp_one_eightU : permSp K (1 : Equiv.Perm (Fin N)) = 1 := by
-  apply mat_injective
-  rw [mat_permSp, map_one]
-  ext a b
-  rw [spIncl_apply, Matrix.one_apply]
-  rcases b with j | j <;> rfl
-
-theorem permSp_inv_eightU (π : Equiv.Perm (Fin N)) : permSp K π⁻¹ = (permSp K π)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← permSp_mul_eightU, inv_mul_cancel, permSp_one_eightU]
-
 theorem permSp_conj_swap (π : Equiv.Perm (Fin N)) (a b : Fin N) :
     permSp K π * permSp K (Equiv.swap a b) * (permSp K π)⁻¹ =
       permSp K (Equiv.swap (π a) (π b)) := by
-  rw [Equiv.swap_apply_apply, permSp_mul_eightU, permSp_mul_eightU, permSp_inv_eightU]
+  rw [Equiv.swap_apply_apply, permSp_mul, permSp_mul, permSp_inv]
 
 theorem exists_perm_eq_zero_one_eightU {k l : Fin 4} (hkl : k ≠ l) :
     ∃ π : Equiv.Perm (Fin 4), π 0 = k ∧ π 1 = l := by

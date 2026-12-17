@@ -12,9 +12,6 @@ namespace CFSG.KC.U6
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KS
 open CFSG.KC.Enum (pcomp pg)
 
-private theorem strictN_u6 (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem cntVecA_eq (R8 R0 RY : Nat) (L8 L0 LY : List Nat) {ap : Nat → Nat} {x : Nat}
     (h : ∀ i, ap i = ap5 x i) : cntVecA R8 R0 RY L8 L0 LY ap x = cntVec R8 R0 RY L8 L0 LY x := by
   have e : ap = fun i => ap5 x i := funext h
@@ -33,7 +30,7 @@ theorem fld5 (x j : Nat) :
 
 theorem pc22_eq (p q : Nat) : pc22 p q = pcomp (nat_lit 22) (nat_lit 5) (mask 5) p q := by
   unfold pc22
-  rw [strictN_u6, strictN_u6]
+  rw [Ord.strictN_eqO, Ord.strictN_eqO]
   rfl
 
 theorem ap5_big {X i : Nat} (hX : X < 2 ^ (5 * 22)) (hi : ¬ i < 22) : ap5 X i = 0 := by
@@ -86,7 +83,7 @@ theorem ap3_eq (y d t i : Nat) : ap3 y d t i = ap5 (pc22 (pc22 y d) t) i := by
 theorem chunkL_eq (R8 R0 RY : Nat) (L8 L0 LY : List Nat) (TR : Nat → Nat) (o a : Nat) :
     chunkL R8 R0 RY L8 L0 LY TR o a = chunkK R8 R0 RY L8 L0 LY TR o a := by
   unfold chunkL chunkK
-  simp only [strictN_u6]
+  simp only [Ord.strictN_eqO]
   refine congrArg (sumN (nat_lit 21)) (funext fun b => ?_)
   refine congrArg (sumN (nat_lit 20)) (funext fun c => ?_)
   refine congrArg (sumN (nat_lit 16)) (funext fun d => ?_)

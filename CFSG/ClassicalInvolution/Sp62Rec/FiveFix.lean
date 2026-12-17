@@ -64,7 +64,7 @@ theorem card_modEq_card_inf_centralizer {p : ℕ} [Fact p.Prime] {B : Subgroup G
     refine Equiv.ext fun b => Subtype.ext ?_
     rw [hσpow p b, hgp]
     simp
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ
   have hfix_of_cent : ∀ (z : G) (hzB : z ∈ B), z ∈ Subgroup.centralizer ({g} : Set G) →
       σ ⟨z, hzB⟩ = ⟨z, hzB⟩ := by
     intro z hzB hzC
@@ -75,12 +75,12 @@ theorem card_modEq_card_inf_centralizer {p : ℕ} [Fact p.Prime] {B : Subgroup G
     intro x hx
     have h1 : g * (x : G) * g⁻¹ = (x : G) := congrArg Subtype.val hx
     exact Subgroup.mem_centralizer_singleton_iff.mpr (mul_inv_eq_iff_eq_mul.mp h1).symm
-  have hmemc : ∀ x : B, σ x = x → x ∈ σ.supportᶜ := fun x hx =>
-    Finset.mem_compl.mpr fun h => Equiv.Perm.mem_support.mp h hx
-  have hmemc' : ∀ x : B, x ∈ σ.supportᶜ → σ x = x := fun x hx => by
+  have hmemc : ∀ x : B, σ x = x → x ∈ σ.supportFinsetᶜ := fun x hx =>
+    Finset.mem_compl.mpr fun h => Equiv.Perm.mem_supportFinset_iff.mp h hx
+  have hmemc' : ∀ x : B, x ∈ σ.supportFinsetᶜ → σ x = x := fun x hx => by
     by_contra hne
-    exact (Finset.mem_compl.mp hx) (Equiv.Perm.mem_support.mpr hne)
-  have hcard : Nat.card ↥(B ⊓ Subgroup.centralizer ({g} : Set G)) = σ.supportᶜ.card := by
+    exact (Finset.mem_compl.mp hx) (Equiv.Perm.mem_supportFinset_iff.mpr hne)
+  have hcard : Nat.card ↥(B ⊓ Subgroup.centralizer ({g} : Set G)) = σ.supportFinsetᶜ.card := by
     rw [← Nat.card_eq_finsetCard]
     exact Nat.card_congr
       { toFun := fun z => ⟨⟨(z : G), (Subgroup.mem_inf.mp z.2).1⟩,

@@ -11,12 +11,6 @@ open CFSG.Blueprint.Chevalley
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem xUnit_mem_posUnipotent
-    (i : Fin τ.rank) (c : K) : xUnit τ K i c ∈ posUnipotent τ K := by
-  rw [← pinnedX_single]
-  exact Subgroup.mem_iSup_of_mem (Pi.single i 1) (Subgroup.mem_iSup_of_mem
-    ⟨isRoot_single τ i, by rw [height_single]; exact one_pos⟩ (Subgroup.subset_closure ⟨c, rfl⟩))
-
 theorem yUnit_mem_negUnipotent
     (i : Fin τ.rank) (c : K) : yUnit τ K i c ∈ negUnipotent τ K := by
   rw [← pinnedX_neg_single]
@@ -97,7 +91,7 @@ theorem borel_core_center
         refine (Subgroup.closure_le _).2 ?_
         rintro _ ⟨i, c, hgen | hgen⟩
         · have h := commute_of_mem_normalCore hx hHU hNU (g := ⟨xUnit τ K i c,
-            xUnit_mem_adjointGroup i c⟩) (xUnit_mem_posUnipotent i c)
+            xUnit_mem_adjointGroup i c⟩) (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i c)
           rw [show _ = xUnit τ K i c from Units.ext hgen]
           intro y hy
           rw [Set.mem_singleton_iff] at hy

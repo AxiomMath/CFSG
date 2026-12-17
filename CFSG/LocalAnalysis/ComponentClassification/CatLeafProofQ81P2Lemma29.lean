@@ -72,7 +72,7 @@ theorem isPGroup_fixSub_quotient {σ : MulAut X} (hσ : σ * σ = 1)
   set Z := Open.fusionZStar X with hZ
   set O := pPrimeCore 2 X with hOdef
   have hOZ : O ≤ Z := by
-    rw [hOdef, hZ, ← UnbalancingLocal.fusionOddCore_eq_pPrimeCore]
+    rw [hOdef, hZ, ← EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
     exact FooteLit.fusionOddCore_le_fusionZStar
   have hOodd : Odd (Nat.card O) := Nat.coprime_two_left.mp pPrimeCore_coprime_card
   have hπ : ∀ c : ↥(fixSub σ), ((c : X) : X ⧸ Z) ∈ fixSub β := fun c => by
@@ -101,7 +101,7 @@ theorem isPGroup_fixSub_quotient {σ : MulAut X} (hσ : σ * σ = 1)
         rw [← map_mul, ← map_mul, hq, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
           QuotientGroup.eq]
         exact (FooteLit.mem_fusionZStar_iff_forall w).mp hwZ g'
-      obtain ⟨k, hk⟩ := isPGroup_center_of_pPrimeCore_eq_bot
+      obtain ⟨k, hk⟩ := Sol78.center_isPGroup_two
         (pPrimeCore_quotient_pPrimeCore_eq_bot 2 (G := X)) ⟨q w, hcen⟩
       have hk' : q w ^ 2 ^ k = 1 := by
         have := congrArg Subtype.val hk

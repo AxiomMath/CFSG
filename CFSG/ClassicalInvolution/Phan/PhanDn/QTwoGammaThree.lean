@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Phan.PhanDn.QTwoGammaThreeCheck
 public import CFSG.ClassicalInvolution.Phan.PhanDn.FlagGeom
 public import CFSG.ClassicalInvolution.Phan.PhanDn.Solid
 import CFSG.ClassicalInvolution.Phan.PhanDn.QTwoHermitian
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -113,12 +114,6 @@ variable {K : Type} [Field K]
 
 variable [CharP K 2] {w : K}
 
-omit [CharP K 2] in
-private theorem gam3_w_ne_zero (hw : w * w = w + 1) : w ≠ 0 := by
-  rintro rfl
-  rw [mul_zero, zero_add] at hw
-  exact one_ne_zero hw.symm
-
 private theorem gam3_w_ne_one (hw : w * w = w + 1) : w ≠ 1 := by
   rintro rfl
   rw [mul_one, CharTwo.add_self_eq_zero] at hw
@@ -129,7 +124,7 @@ private theorem gam3_w_add_one_ne_zero (hw : w * w = w + 1) : w + 1 ≠ 0 := by
   exact gam3_w_ne_one hw (CharTwo.add_eq_zero.mp h)
 
 omit [CharP K 2] in
-private theorem gam3_w_add_one_ne_one (hw : w * w = w + 1) : w + 1 ≠ 1 := by
+public theorem gam3_w_add_one_ne_one (hw : w * w = w + 1) : w + 1 ≠ 1 := by
   intro h
   refine gam3_w_ne_zero hw (add_right_cancel (a := w) (b := 1) (c := 0) ?_)
   rw [h, zero_add]

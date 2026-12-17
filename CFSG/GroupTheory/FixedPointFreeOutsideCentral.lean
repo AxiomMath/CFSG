@@ -33,7 +33,7 @@ theorem subsingleton_of_fixed_eq_one_outside_zpowers {p : ℕ} [Fact p.Prime] {P
       intro htop
       rw [htop, Subgroup.card_top] at hzlt
       exact lt_irrefl _ hzlt
-    obtain ⟨e, -, he⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hne_top)
+    obtain ⟨e, -, he⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hne_top)
     set E : Subgroup P := Subgroup.closure ({e, z} : Set P) with hE
     have heE : e ∈ E := Subgroup.subset_closure (by simp)
     have hzE : z ∈ E := Subgroup.subset_closure (by simp)

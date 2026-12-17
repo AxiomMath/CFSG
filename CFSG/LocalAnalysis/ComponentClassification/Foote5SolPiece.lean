@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolMirror
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolType
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -12,43 +16,10 @@ open CFSG Subgroup CFSG.ComponentClassification.FooteLit
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem centralizer_zpowers' (t : G) :
-    centralizer ((zpowers t : Subgroup G) : Set G) = centralizer ({t} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_orderOf {t : G} (ht : orderOf t = 2) : IsPGroup 2 (zpowers t) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht, pow_one])
-
-omit [Finite G] in
-theorem centralizer_zpowers_sup (u t : G) :
-    centralizer (((zpowers u ⊔ zpowers t : Subgroup G)) : Set G) =
-      centralizer ({u} : Set G) ⊓ centralizer ({t} : Set G) := by
-  ext x
-  constructor
-  · intro hx
-    refine mem_inf.mpr ⟨?_, ?_⟩
-    · rw [← centralizer_zpowers']
-      exact centralizer_le (le_sup_left : zpowers u ≤ zpowers u ⊔ zpowers t) hx
-    · rw [← centralizer_zpowers']
-      exact centralizer_le (le_sup_right : zpowers t ≤ zpowers u ⊔ zpowers t) hx
-  · intro hx
-    obtain ⟨hxu, hxt⟩ := mem_inf.mp hx
-    have hle : zpowers u ⊔ zpowers t ≤ centralizer ({x} : Set G) := by
-      refine sup_le (zpowers_le.mpr ?_) (zpowers_le.mpr ?_)
-      · rw [mem_centralizer_singleton_iff]
-        exact (mem_centralizer_singleton_iff.mp hxu).symm
-      · rw [mem_centralizer_singleton_iff]
-        exact (mem_centralizer_singleton_iff.mp hxt).symm
-    rw [mem_centralizer_iff]
-    intro y hy
-    exact mem_centralizer_singleton_iff.mp (hle hy)
-
 theorem twoLayerIn_le_normalizer {X M : Subgroup G} (hM : IsTwoComponentIn M X) :
     twoLayerIn X ≤ normalizer (M : Set G) := by
   rintro _ ⟨y, hy, rfl⟩
-  exact mem_normalizer_of_subgroupOf hM.1 (GrSLit.pLayer_le_normalizer_of_isPComponent hM.2 hy)
+  exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hM.1 (FooteLit.pLayer_le_normalizer_of_isPComponent hM.2 hy)
 
 theorem le_coreActionKernel_of_le_sup {X V V' P T : Subgroup G} (hV : IsTwoComponentIn V X)
     (hV' : IsTwoComponentIn V' X) (hPVV : P ≤ V ⊔ V') (hTX : T ≤ X)
@@ -154,7 +125,7 @@ theorem reach_of_piece {J V P M : Subgroup G} {w c : G} (hw : orderOf w = 2) (hc
       (UnbalancedGS.gsFixedLayer_le_inf V c).trans (inf_le_inf_right _ hV.1)
     have hF : IsTwoComponentIn F (centralizer ({w} : Set G) ⊓ centralizer ({c} : Set G)) :=
       ⟨hFle, hFp⟩
-    have hc2 : IsPGroup 2 (zpowers c) := isPGroup_zpowers_of_orderOf hc
+    have hc2 : IsPGroup 2 (zpowers c) := isPGroup_zpowers_of_two hc
     obtain ⟨-, hFeq, -, -⟩ := cover_facts hVq inf_le_left
       (inf_centralizer_sup_oddCoreIn_eq hc2 (zpowers_le.mpr hcV))
     have hPres : CatalogueBPrimeJoin.primeResidual 2 ↥P = ⊤ :=

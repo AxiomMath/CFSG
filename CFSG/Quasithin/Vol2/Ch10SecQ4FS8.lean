@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ4FS6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -9,24 +10,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecF.C10P4F
 open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_normalizer_map {X : Subgroup G} {r : G}
-    (hr : r ∈ Subgroup.normalizer (X : Set G)) (y : G) :
-    y * r * y⁻¹ ∈ Subgroup.normalizer ((X.map (MulAut.conj y).toMonoidHom : Subgroup G) :
-      Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  have hmem : ∀ w : G, w ∈ X.map (MulAut.conj y).toMonoidHom ↔ y⁻¹ * w * y ∈ X := by
-    intro w
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      simpa [MulAut.conj_apply, mul_assoc] using hx
-    · intro hw
-      exact ⟨y⁻¹ * w * y, hw, by simp [MulAut.conj_apply, mul_assoc]⟩
-  rw [hmem, hmem]
-  have e : y⁻¹ * (y * r * y⁻¹ * z * (y * r * y⁻¹)⁻¹) * y = r * (y⁻¹ * z * y) * r⁻¹ := by group
-  rw [e]
-  exact Subgroup.mem_normalizer_iff.mp hr _
 
 theorem map_conj_map_conj (K : Subgroup G) (y s : G) :
     (K.map (MulAut.conj (y⁻¹ * s)).toMonoidHom).map (MulAut.conj y).toMonoidHom =

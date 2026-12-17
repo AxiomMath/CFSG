@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L20d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -27,28 +28,10 @@ theorem conjAct_eq_of_actsAs (F : Frame126 T L V)
   MulEquiv.ext fun v => beta_inj F hZ ((h v _ rfl).trans (h' v _ rfl).symm)
 
 omit [Finite G] [IsMulCommutative ↥V] in
-theorem mem_normalizer_of_centralizes {U : Subgroup G} {l : G}
-    (h : ∀ u ∈ U, l * u * l⁻¹ = u) : l ∈ Subgroup.normalizer (U : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  constructor
-  · intro hn
-    rw [h n hn]
-    exact hn
-  · intro hn
-    have h1 := h _ hn
-    have h2 : l * n * l⁻¹ = n := by
-      calc l * n * l⁻¹ = l⁻¹ * (l * (l * n * l⁻¹) * l⁻¹) * l := by group
-        _ = l⁻¹ * (l * n * l⁻¹) * l := by rw [h1]
-        _ = n := by group
-    rw [← h2]
-    exact hn
-
-omit [Finite G] [IsMulCommutative ↥V] in
 theorem maps_U {U : Subgroup G} {x : MulAut ↥V}
     (hx : x ∈ autOn (L ⊓ Subgroup.normalizer (U : Set G)) V) {v : ↥V} (hv : (v : G) ∈ U) :
     ((x v : ↥V) : G) ∈ U := by
-  obtain ⟨l, hl, ⟨-, hlU⟩, rfl⟩ := mem_autOn_iff_exists.mp hx
+  obtain ⟨l, hl, ⟨-, hlU⟩, rfl⟩ := FLc.mem_autOn_iff.mp hx
   exact (Subgroup.mem_normalizer_iff.1 hlU v).1 hv
 
 theorem rho0_conj' : ∀ k : Fin 8, rho0⁻¹ * xt k * rho0 = xt (rho0⁻¹ k) := by
@@ -96,7 +79,7 @@ theorem autOn_le :
       autOn (L ⊓ Subgroup.normalizer ((V ⊓ conjSubgroup V g : Subgroup G) : Set G)) V := by
   have hZ := bot_of_hyp4 h331 h1222 h1262 F hH hfus hg
   intro a ha
-  obtain ⟨y, hyN, hy, rfl⟩ := mem_autOn_iff_exists.mp ha
+  obtain ⟨y, hyN, hy, rfl⟩ := FLc.mem_autOn_iff.mp ha
   have hyL := hg.le_M h331 h1222 F hH hy
   have hσ := actsAs_perm8 F hH hyL hyN
   set σ := perm8 F hH hyL hyN with hσdef
@@ -106,11 +89,11 @@ theorem autOn_le :
     have h1 : τ⁻¹ * σ * τ ∈ alternatingGroup (Fin 8) := B0_le_A8 ((hτ σ).1 hσB)
     have h2 := (inferInstance : (alternatingGroup (Fin 8)).Normal).conj_mem _ h1 τ
     rwa [show τ * (τ⁻¹ * σ * τ) * τ⁻¹ = σ by group] at h2
-  obtain ⟨l, hl, hlL, hla⟩ := mem_autOn_iff_exists.mp (F.π ⟨σ, hσA⟩).2
+  obtain ⟨l, hl, hlL, hla⟩ := FLc.mem_autOn_iff.mp (F.π ⟨σ, hσA⟩).2
   have hlσ : ActsAs F l σ := actsAs_of_pi F hl ⟨σ, hσA⟩ hla
   have heq : conjAct V ⟨l, hl⟩ = conjAct V ⟨y, hyN⟩ := conjAct_eq_of_actsAs F hZ hl hyN hlσ hσ
   rw [← heq]
-  refine mem_autOn_iff_exists.mpr ⟨l, hl, ⟨hlL, mem_normalizer_of_centralizes fun u hu => ?_⟩, rfl⟩
+  refine FLc.mem_autOn_iff.mpr ⟨l, hl, ⟨hlL, sec38v_mem_normalizer_of_centralizes fun u hu => ?_⟩, rfl⟩
   have h1 := congrArg (fun a : MulAut ↥V => ((a ⟨u, hu.1⟩ : ↥V) : G)) heq
   change l * u * l⁻¹ = y * u * y⁻¹ at h1
   rw [h1, conj_comm hy hu.2]
@@ -122,7 +105,7 @@ theorem mem_autOn_of_fix {x : MulAut ↥V}
     (hfix : ∀ v : ↥V, (v : G) ∈ V ⊓ conjSubgroup V g → x v = v) :
     x ∈ autOn (conjSubgroup V g) V := by
   have hZ := bot_of_hyp4 h331 h1222 h1262 F hH hfus hg
-  obtain ⟨l, hl, ⟨hlL, -⟩, rfl⟩ := mem_autOn_iff_exists.mp hx
+  obtain ⟨l, hl, ⟨hlL, -⟩, rfl⟩ := FLc.mem_autOn_iff.mp hx
   have hlLN : l ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer hlL
   have hσ := actsAs_perm8 F hH hlLN hl
   set σ := perm8 F hH hlLN hl with hσdef
@@ -140,12 +123,12 @@ theorem mem_autOn_of_fix {x : MulAut ↥V}
   obtain ⟨y, hy, hyσ⟩ := (mem_permGrp h331 h1222 F hH hg).1 ((hτ σ).2 hσ0)
   have hyN := hg.le_normalizer hy
   rw [conjAct_eq_of_actsAs F hZ hl hyN hσ hyσ]
-  exact mem_autOn_iff_exists.mpr ⟨y, hyN, hy, rfl⟩
+  exact FLc.mem_autOn_iff.mpr ⟨y, hyN, hy, rfl⟩
 
 omit [Finite G] in
 theorem autOn_fix {a : MulAut ↥V} (ha : a ∈ autOn (conjSubgroup V g) V) (v : ↥V)
     (hv : (v : G) ∈ V ⊓ conjSubgroup V g) : a v = v := by
-  obtain ⟨y, hyN, hy, rfl⟩ := mem_autOn_iff_exists.mp ha
+  obtain ⟨y, hyN, hy, rfl⟩ := FLc.mem_autOn_iff.mp ha
   apply Subtype.ext
   change y * v * y⁻¹ = v
   rw [conj_comm hy hv.2]
@@ -178,7 +161,7 @@ theorem autOn_eq :
   have hA2 : IsPGroup 2 A := by
     have hV : Nat.card V = 64 := by rw [card_V F, hZ, Subgroup.card_bot]
     have h1 : IsPGroup 2 (conjSubgroup V g) :=
-      IsPGroup.of_card (n := 6) (by rw [E3.card_conjSubgroup, hV]; norm_num)
+      IsPGroup.of_card (n := 6) (by rw [S153E.card_conjSubgroup153, hV]; norm_num)
     have h2 : IsPGroup 2 ((conjSubgroup V g).subgroupOf (Subgroup.normalizer (V : Set G))) :=
       h1.of_equiv (Subgroup.subgroupOfEquivOfLe hg.le_normalizer).symm
     exact h2.map (conjAct V)
@@ -220,7 +203,7 @@ theorem autOn_eq :
   set ρ := τ * rho0 * τ⁻¹ with hρ
   have hρA : ρ ∈ alternatingGroup (Fin 8) :=
     (inferInstance : (alternatingGroup (Fin 8)).Normal).conj_mem _ rho0_mem_A8 τ
-  obtain ⟨l, hl, hlL, hla⟩ := mem_autOn_iff_exists.mp (F.π ⟨ρ, hρA⟩).2
+  obtain ⟨l, hl, hlL, hla⟩ := FLc.mem_autOn_iff.mp (F.π ⟨ρ, hρA⟩).2
   have hlρ : ActsAs F l ρ := actsAs_of_pi F hl ⟨ρ, hρA⟩ hla
   have hρU : ∀ y : D8, y ∈ fixD (permGrp h331 h1222 F hH hg) ↔
       dAct ρ y ∈ fixD (permGrp h331 h1222 F hH hg) := by
@@ -245,7 +228,7 @@ theorem autOn_eq :
         have h3 := conj_mem (Subgroup.inv_mem _ hl) ⟨_, h.1⟩
         rwa [show l⁻¹ * (l * n * l⁻¹) * l⁻¹⁻¹ = n by group] at h3
   set xρ : MulAut ↥V := conjAct V ⟨l, hl⟩ with hxρ
-  have hxρX : xρ ∈ X := mem_autOn_iff_exists.mpr ⟨l, hl, ⟨hlL, hlU⟩, rfl⟩
+  have hxρX : xρ ∈ X := FLc.mem_autOn_iff.mpr ⟨l, hl, ⟨hlL, hlU⟩, rfl⟩
   have htrans : ∀ u : ↥V, (u : G) ∈ U → u ≠ 1 → ∃ n : ℕ, (xρ ^ n) w₀ = u := by
     intro u hu h1
     have hz := (mem_fixD_iff hτ).1 ((mem_U_iff h331 h1222 h1262 F hH hfus hg w₀).1 hw₀U)

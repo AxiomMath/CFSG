@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.SurjK
 public import Certificates.Data.CFSGNative.Bridge.SurjD
 public import CFSG.Certificates.Kernel.SporSch.LyTxtLemmas
 public import CFSG.Certificates.Kernel.Spor.DecLinesRead
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.Data.String.Defs
 
 public section
 
@@ -22,7 +24,7 @@ theorem parseWords_ofList (cs : List Char) : parseWords (String.ofList cs) = (wo
   rw [splitOn_nl, List.splitOnPPrepend_nil_right, List.filter_map, List.map_map]
   have e1 : ((fun l : String => !l.isEmpty) ∘ String.ofList) = fun l : List Char => !l.isEmpty := by
     funext l
-    simp only [Function.comp_apply, CFSG.KS.DecLines.ofList_isEmpty]
+    simp only [Function.comp_apply, ofList_isEmpty]
   have e2 : parseLine ∘ String.ofList = lw := by
     funext l
     simp only [Function.comp_apply, parseLine, lw]
@@ -101,19 +103,6 @@ theorem tok_tv {o : List Char} {sg v : Nat} (h : Tok o 2 sg v) : tv o = some (to
   · rw [tv_neg hd hne]
     rfl
 
-theorem digV_lt {c : Nat} (h : digV c < 10) : 48 ≤ c ∧ c ≤ 57 ∧ digV c = c - 48 := by
-  unfold digV at h ⊢
-  cases hb : CFSG.KLie.CT.andB (Nat.ble 48 c) (Nat.ble c 57)
-  · rw [hb] at h
-    exact absurd h (Nat.lt_irrefl 10)
-  · have hb' : Nat.ble 48 c = true ∧ Nat.ble c 57 = true := by
-      revert hb
-      cases Nat.ble 48 c <;> cases Nat.ble c 57 <;> decide
-    exact ⟨Nat.le_of_ble_eq_true hb'.1, Nat.le_of_ble_eq_true hb'.2, rfl⟩
-
-theorem isDigit_of_le {ch : Char} (h1 : 48 ≤ ch.toNat) (h2 : ch.toNat ≤ 57) : ch.isDigit = true :=
-  isDigit_of (by rw [Bool.and_eq_true, Nat.ble_eq, Nat.ble_eq]; exact ⟨h1, h2⟩)
-
 theorem ne_of_digit {ch : Char} (h1 : 48 ≤ ch.toNat) (h2 : ch.toNat ≤ 57) :
     ch ≠ '\n' ∧ ch ≠ ' ' := by
   constructor <;> rintro rfl <;> simp at h1
@@ -127,9 +116,6 @@ theorem nilB_true {α : Type} {L : List α} (h : nilB L = true) : L = [] := by
   cases L with
   | nil => rfl
   | cons _ _ => exact absurd h Bool.false_ne_true
-
-theorem strictB_m (y : Nat) (k : Nat → Bool) : CFSG.KC.M1F2.strictB y k = k y := by
-  cases y <;> rfl
 
 theorem wordsRun_cons (ch : Char) (cs : List Char) (L : List (List Int)) (W : List Int)
     (st sg v ln : Nat) : wordsRun (ch :: cs) L W st sg v ln =
@@ -197,7 +183,7 @@ theorem run_sound : ∀ (cs o : List Char) (L : List (List Int)) (W : List Int) 
     have hlnz : o ≠ [] → ln ≠ 0 := fun ho h0 => ho (hln h0)
     by_cases hd : Nat.blt (digV ch.toNat) 10 = true
     · simp only [hd] at h
-      obtain ⟨h48, h57, hdv⟩ := digV_lt (Nat.blt_eq.mp hd)
+      obtain ⟨h48, h57, hdv⟩ := K3.ProgP.digV_spec (Nat.blt_eq.mp hd)
       have hch := ne_of_digit h48 h57
       have hdig := isDigit_of_le h48 h57
       have hone : Tok [ch] 2 0 (digV ch.toNat) := Or.inr (Or.inr ⟨rfl, [ch], by simp,

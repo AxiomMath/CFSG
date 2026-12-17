@@ -23,26 +23,6 @@ private lemma pCoreOf_le_self {Y : Type*} [Group Y] (H : Subgroup Y) (q : ℕ) :
   rintro _ ⟨x, -, rfl⟩
   exact x.2
 
-private lemma isQuasisimple_of_open {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    CFSG.IsQuasisimple Q := by
-  obtain ⟨hcomm, hsimple⟩ := h
-  refine ⟨Group.isPerfect_def.mpr hcomm, hsimple, ?_⟩
-  by_contra hab
-  push Not at hab
-  have hle : commutator Q ≤ Subgroup.center Q := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change (QuotientGroup.mk' (Subgroup.center Q)) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_def,
-      hab ((QuotientGroup.mk' (Subgroup.center Q)) x), mul_inv_cancel_right, mul_inv_cancel]
-  rw [hcomm] at hle
-  have := hsimple
-  obtain ⟨a, b, hne⟩ := exists_pair_ne (Q ⧸ Subgroup.center Q)
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hne (QuotientGroup.eq.mpr (hle (Subgroup.mem_top _)))
-
 private lemma noInnerInduced_mono {Y : Type*} [Group Y] {W W' A : Subgroup Y} (hWW : W' ≤ W)
     (h : NoInnerInduced W A) : NoInnerInduced W' A := by
   unfold NoInnerInduced at *
@@ -56,21 +36,21 @@ theorem chev_hyp28One (h : IvSetting m p M D L) (h1 : Input19_20_2)
     (hAlt : ¬ ∃ n : ℕ, 5 ≤ n ∧
       Nonempty ((↥(tl M L) ⧸ Subgroup.center ↥(tl M L)) ≃* alternatingGroup (Fin n))) :
     Hyp28One (CFSG.pCore 2 ↥M) (L.subgroupOf M) ((gammaD D).subgroupOf M) := by
-  have hp : p.Prime := prime_of_standing h.standing
-  have hp2 : p ≠ 2 := ne_two_of_standing h.standing
+  have hp : p.Prime := GLStanding.prime h.standing
+  have hp2 : p ≠ 2 := GLStanding.ne_two h.standing
   have hcomp : IsComponentOf (tl M L) ⊤ :=
     isComponentOf_tl hp hp2 h.hyp h.hL h.hn h.hnc h.hQ
   have hNI : NoInnerInduced (sigmaFam (tl M D) (Hfam M D)) (tl M L) :=
     (h1 (Mt M) p hp hp2 (tl M L) hcomp hch (tl M D) (Hfam M D) (hfam_family h)).2.2
   have hle : tl M (gammaD D) ≤ sigmaFam (tl M D) (Hfam M D) :=
     (tl_gammaD_le_pCore h).trans (pCoreOf_le_self _ 2)
-  refine ⟨⟨isQuasisimple_of_open hcomp.2.2, hch⟩, fun hA => hAlt hA.2, noInnerInduced_mono hle hNI⟩
+  refine ⟨⟨Quasithin.B1Red.isQuasisimple_of_open hcomp.2.2, hch⟩, fun hA => hAlt hA.2, noInnerInduced_mono hle hNI⟩
 
 theorem chev_fpf (h : IvSetting m p M D L) (h2 : Input19_20_3)
     (hch : IsChevTwo (↥(tl M L) ⧸ Subgroup.center ↥(tl M L))) (n : ℕ) (ε : Bool) (hn : 1 ≤ n)
     (hΩ : IsOmegaTwo ε (n + 1) ↥(tl M L)) : HasFixedPointFreeOrder ε n p := by
-  have hp : p.Prime := prime_of_standing h.standing
-  have hp2 : p ≠ 2 := ne_two_of_standing h.standing
+  have hp : p.Prime := GLStanding.prime h.standing
+  have hp2 : p ≠ 2 := GLStanding.ne_two h.standing
   have hcomp : IsComponentOf (tl M L) ⊤ :=
     isComponentOf_tl hp hp2 h.hyp h.hL h.hn h.hnc h.hQ
   have hnc : ¬ sigmaFam (tl M D) (Hfam M D) ≤ Subgroup.centralizer (↑(tl M L) : Set (Mt M)) := by

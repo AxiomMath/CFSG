@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Generic.Induction
 import CFSG.ClassicalInvolution.Balance.TheoremQNormalizer
 import CFSG.ClassicalInvolution.Generic.InductionLocal
 import CFSG.ClassicalInvolution.Generic.StepOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,25 +18,9 @@ section Members
 
 variable {p f : ℕ} [Fact p.Prime] {Y : Type} [Group Y]
 
-theorem sq_eq_one {L : Subgroup Y} {z : Y} (h : IsClassicalMember p f L z) : z * z = 1 := by
-  rw [← pow_two]
-  exact orderOf_dvd_iff_pow_eq_one.mp (by rw [h.orderOf_eq_two])
-
 theorem comm_of_mem {L : Subgroup Y} {z : Y} (h : IsClassicalMember p f L z) {k : Y}
     (hk : k ∈ L) : z * k = k * z :=
-  (Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h.subnormal hk)).symm
-
-theorem le_centralizer {L : Subgroup Y} {z : Y} (h : IsClassicalMember p f L z) :
-    L ≤ Subgroup.centralizer ({z} : Set Y) := isSubnormal_le h.subnormal
-
-theorem eq_one_of_mem_of_odd_of_sq {X : Type*} [Group X] {N : Subgroup X} (hN : Odd (Nat.card N))
-    {x : X} (hx : x ∈ N) (hsq : x * x = 1) : x = 1 := by
-  have h1 : orderOf x ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hx
-  have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hsq)
-  have h3 : orderOf x ∣ Nat.gcd 2 (Nat.card N) := Nat.dvd_gcd h2 h1
-  have h4 : Nat.gcd 2 (Nat.card N) = 1 := (Nat.coprime_two_left.mpr hN).gcd_eq_one
-  rw [h4] at h3
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3)
+  (Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h.subnormal hk)).symm
 
 theorem involution_unique [Finite Y] (hodd : Odd (Nat.card (GaloisField p f))) {L : Subgroup Y}
     {z z' : Y} (h : IsClassicalMember p f L z) (h' : IsClassicalMember p f L z') : z = z' := by
@@ -59,8 +44,8 @@ theorem involution_unique [Finite Y] (hodd : Odd (Nat.card (GaloisField p f))) {
   have hmk : QuotientGroup.mk' (classicalInvolutionOddCore L) zL =
       QuotientGroup.mk' (classicalInvolutionOddCore L) zL' := e.injective (e1.trans e2.symm)
   have hmem : zL⁻¹ * zL' ∈ classicalInvolutionOddCore L := QuotientGroup.eq.mp hmk
-  have hz1 : zL * zL = 1 := Subtype.ext (sq_eq_one h)
-  have hz2 : zL' * zL' = 1 := Subtype.ext (sq_eq_one h')
+  have hz1 : zL * zL = 1 := Subtype.ext (RouteD.mul_self_of_isClassicalMember h)
+  have hz2 : zL' * zL' = 1 := Subtype.ext (RouteD.mul_self_of_isClassicalMember h')
   have hcomm : zL * zL' = zL' * zL := Subtype.ext (comm_of_mem h h'.mem)
   have hinv : zL⁻¹ = zL := inv_eq_of_mul_eq_one_right hz1
   rw [hinv] at hmem
@@ -71,9 +56,9 @@ theorem involution_unique [Finite Y] (hodd : Odd (Nat.card (GaloisField p f))) {
       _ = 1 := by rw [hz1, hz2, one_mul]
   have hodd' : Odd (Nat.card (classicalInvolutionOddCore L)) :=
     CFSG.ComponentClassification.OddCore.odd_card L
-  have h3 : zL * zL' = 1 := eq_one_of_mem_of_odd_of_sq hodd' hmem hsq
+  have h3 : zL * zL' = 1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hodd' hmem hsq
   have h4 : z * z' = 1 := congrArg Subtype.val h3
-  calc z = z * (z' * z') := by rw [sq_eq_one h', mul_one]
+  calc z = z * (z' * z') := by rw [RouteD.mul_self_of_isClassicalMember h', mul_one]
     _ = (z * z') * z' := (mul_assoc _ _ _).symm
     _ = z' := by rw [h4, one_mul]
 
@@ -201,7 +186,7 @@ theorem mul_mem_oddCoreIn_of_modOddIn_eq [Finite G] (hodd : Odd (Nat.card (Galoi
   have h3 := involution_unique hodd h1 h2
   have h4 := QuotientGroup.eq.mp h3
   refine ⟨_, h4, ?_⟩
-  have hz : z⁻¹ = z := inv_eq_of_mul_eq_one_right (sq_eq_one hK)
+  have hz : z⁻¹ = z := inv_eq_of_mul_eq_one_right (RouteD.mul_self_of_isClassicalMember hK)
   simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, hz]
 
 end ModOdd

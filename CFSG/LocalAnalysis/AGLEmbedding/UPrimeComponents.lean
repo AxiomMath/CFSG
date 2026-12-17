@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockInputs
 public import CFSG.LocalAnalysis.AGLEmbedding.PhaseThreeConfig
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -85,7 +89,7 @@ theorem uPrime_component_of_normalizer_le {X : Type} [Group X] [Finite X] (hp : 
           w ∈ Subgroup.centralizer (L : Set X) := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal R
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hL.2.1
+    (IsSubnormal.mathlib hL.2.1
       Subgroup.IsSubnormal.top)
   have hΓX₀ := glbCore_map_le_of_normalizer_le hp hT hN
   refine uPrime_component_of_kFact X₀ L T hp hL hLX₀ hk (fun htop => hLX₀ fun x hx => ?_) hΓX₀
@@ -120,14 +124,6 @@ theorem uPrimeHyp_of_forall_ne_le {X : Type} [Group X] [Finite X] (hp : p.Prime)
     exact ⟨hN, hk⟩
   · exact absurd (hK L hL hLK) hLX₀
 
-theorem eq_of_le_of_card_eq_of_isCyclic {X : Type*} [Group X] [Finite X] {C A B : Subgroup X}
-    (hC : IsCyclic C) (hA : A ≤ C) (hB : B ≤ C) (hcard : Nat.card A = Nat.card B) : A = B := by
-  have : IsCyclic C := hC
-  have h : A.subgroupOf C = B.subgroupOf C := IsCyclic.subgroup_eq_iff_card_eq.mpr (by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA).toEquiv,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB).toEquiv, hcard])
-  rw [← Subgroup.map_subgroupOf_eq_of_le hA, ← Subgroup.map_subgroupOf_eq_of_le hB, h]
-
 theorem normalizer_le_normalizer_of_isCyclic {X : Type*} [Group X] [Finite X] (hp : p.Prime)
     {C U U₀ : Subgroup X} (hC : IsCyclic C) (hCp : IsPGroup p C) (hU₀C : U₀ ≤ C)
     (hU₀ : Nat.card U₀ = p) (hUC : U ≤ C) (hU : U ≠ ⊥) :
@@ -137,14 +133,14 @@ theorem normalizer_le_normalizer_of_isCyclic {X : Type*} [Group X] [Finite X] (h
     (fun h1 => hU (Subgroup.card_eq_one.mp h1))
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
   have hV : Subgroup.zpowers (x : X) = U₀ :=
-    eq_of_le_of_card_eq_of_isCyclic hC ((Subgroup.zpowers_le.mpr x.2).trans hUC) hU₀C
+    eq_of_le_of_isCyclic hC ((Subgroup.zpowers_le.mpr x.2).trans hUC) hU₀C
       (by rw [Nat.card_zpowers, Subgroup.orderOf_coe, hx, hU₀])
   have hU₀U : U₀ ≤ U := hV ▸ Subgroup.zpowers_le.mpr x.2
   intro g hg
   have hgU : U.map (MulAut.conj g).toMonoidHom ≤ U := by
     rintro _ ⟨u, hu, rfl⟩
     exact (Subgroup.mem_normalizer_iff.mp hg u).mp hu
-  refine mem_normalizer_of_conj_map_le (le_of_eq (eq_of_le_of_card_eq_of_isCyclic hC
+  refine CFSG.mem_normalizer_of_map_conj_le (le_of_eq (eq_of_le_of_isCyclic hC
     ((Subgroup.map_mono hU₀U).trans (hgU.trans hUC)) hU₀C ?_))
   rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
@@ -166,7 +162,7 @@ theorem ReducedNongeneration.uPrimeHyp_of_rankOne {X : Type} [Group X] [Finite X
     (hzR : z ∈ (R : Subgroup X)) (hzK : z ∉ K) (hzp : orderOf z = p)
     (hzc : z ∈ Subgroup.centralizer (K : Set X)) (hk : KFactUPrime p ↥K) : UPrimeHyp p X₀ :=
   uPrimeHyp_of_forall_ne_le h.prime R
-    (fun _ hL hLK => h.le_of_ne_component hL hK hLK (two_le_pRank_of_isPGroup_not_isCyclic
+    (fun _ hL hLK => h.le_of_ne_component hL hK hLK (LocalAnalysis.RankFourTheoremC.PEmpty.Fact2314.two_le_pRank_of_not_isCyclic
       h.prime h.ne_two (R.isPGroup.to_le inf_le_left) hnc))
     (h.rankOne_principle hK hnc hzR hzK hzp hzc).1 hk
 

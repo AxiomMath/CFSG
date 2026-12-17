@@ -4,6 +4,8 @@ public import CFSG.Quasithin.MS93.S6Bridge
 public import CFSG.Quasithin.EmptyFaithful.S143A6Nat
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.AppendixH.H15.Vocab
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,13 +17,13 @@ open CFSG.Quasithin.H (StdMod)
 
 @[expose] def n6Even (a : S143.N6) : ↥(evenWeight 6) :=
   ⟨Multiplicative.toAdd (a : Multiplicative (Fin 6 → ZMod 2)),
-    S6B.mem_of_sum_eq_zero (S143.mem_n6Sub_iff.1 a.2).1⟩
+    H13.A6.mem_ev_of_sum_zero (S143.mem_n6Sub_iff.1 a.2).1⟩
 
 private def n6Ones : ↥(evenWeight 6) :=
-  ⟨fun _ => 1, S6B.mem_of_sum_eq_zero (by decide)⟩
+  ⟨fun _ => 1, H13.A6.mem_ev_of_sum_zero (by decide)⟩
 
 private theorem n6Ones_sum : ∑ i, (n6Ones : Fin 6 → ZMod 2) i = 0 :=
-  S6B.sum_eq_zero_of_mem n6Ones.2
+  H13.A6.sum_zero_of_mem_ev n6Ones.2
 
 private theorem n6Ones_apply (i : Fin 6) : (n6Ones : Fin 6 → ZMod 2) i = 1 := rfl
 
@@ -34,11 +36,6 @@ private theorem n6Even_one : n6Even (1 : S143.N6) = 0 := by
   apply Subtype.ext
   show Multiplicative.toAdd (1 : Multiplicative (Fin 6 → ZMod 2)) = 0
   simp
-
-private theorem zmod_two_eq_one_of_ne_zero {c : ZMod 2} (h : c ≠ 0) : c = 1 := by
-  revert h
-  revert c
-  decide
 
 private theorem n6Even_act_class (σ : Equiv.Perm (Fin 6)) (a : S143.N6) :
     (QuotientAddGroup.mk (n6Even (S143.n6Act σ a)) : AltHeart 6) =
@@ -100,20 +97,20 @@ theorem n6Heart_bijective : Function.Bijective n6Heart := by
   · obtain ⟨x, hx⟩ := QuotientAddGroup.mk_surjective (Multiplicative.toAdd y)
     by_cases hx5 : (x : Fin 6 → ZMod 2) 5 = 0
     · let w : S143.N6 := ⟨Multiplicative.ofAdd x,
-        S143.mem_n6Sub_iff.2 ⟨by rw [toAdd_ofAdd]; exact S6B.sum_eq_zero_of_mem x.2,
+        S143.mem_n6Sub_iff.2 ⟨by rw [toAdd_ofAdd]; exact H13.A6.sum_zero_of_mem_ev x.2,
           by rw [toAdd_ofAdd]; exact hx5⟩⟩
       refine ⟨w, ?_⟩
       have hwe : n6Even w = x := Subtype.ext (by simp [n6Even, w])
       rw [show n6Heart w = Multiplicative.ofAdd (QuotientAddGroup.mk (n6Even w)) from rfl,
         hwe, hx, ofAdd_toAdd]
-    · have hx5' : (x : Fin 6 → ZMod 2) 5 = 1 := zmod_two_eq_one_of_ne_zero hx5
+    · have hx5' : (x : Fin 6 → ZMod 2) 5 = 1 := zmod_two_eq_one hx5
       have ha5 : ((x + n6Ones : ↥(evenWeight 6)) : Fin 6 → ZMod 2) 5 = 0 := by
         show (x : Fin 6 → ZMod 2) 5 + (n6Ones : Fin 6 → ZMod 2) 5 = 0
         rw [n6Ones_apply, hx5']
         decide
       have haeven : ∑ i, ((x + n6Ones : ↥(evenWeight 6)) : Fin 6 → ZMod 2) i = 0 := by
         simp only [AddSubgroup.coe_add, Pi.add_apply]
-        rw [Finset.sum_add_distrib, S6B.sum_eq_zero_of_mem x.2, n6Ones_sum, add_zero]
+        rw [Finset.sum_add_distrib, H13.A6.sum_zero_of_mem_ev x.2, n6Ones_sum, add_zero]
       let w : S143.N6 := ⟨Multiplicative.ofAdd (x + n6Ones),
         S143.mem_n6Sub_iff.2 ⟨by rw [toAdd_ofAdd]; exact haeven,
           by rw [toAdd_ofAdd]; exact ha5⟩⟩

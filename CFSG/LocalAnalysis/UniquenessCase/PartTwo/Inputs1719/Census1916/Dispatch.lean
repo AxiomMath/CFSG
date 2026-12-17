@@ -11,6 +11,8 @@ import CFSG.RankThree.PartTwo.Sec19.Census194.Basic
 import CFSG.RankThree.PartTwo.Sec19.Census194.RankOne
 import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194Core
 import CFSG.RankThree.PartTwo.Sec19.Census194.Transport
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -30,7 +32,7 @@ theorem not_rankOne_quotient_center {Y : Type} [Group Y] [Finite Y] (h2 : CFSG.p
     (∀ f : ℕ, ¬ StatedClassicalModel (Y ⧸ Subgroup.center Y) .PSL 2 2 f) ∧
     (∀ f : ℕ, ¬ StatedClassicalModel (Y ⧸ Subgroup.center Y) .PSU 3 2 f) ∧
     IsEmpty (Y ⧸ Subgroup.center Y ≃* alternatingGroup (Fin 5)) := by
-  have hodd : Odd (Nat.card (Subgroup.center Y)) := odd_card_center_of_pCore_eq_bot h2
+  have hodd : Odd (Nat.card (Subgroup.center Y)) := GroupTheory.odd_card_center_of_pCore h2
   have hJne : J ≠ Subgroup.normalizer ((T : Subgroup Y) : Set Y) := by
     intro hJN
     apply hcard
@@ -56,7 +58,7 @@ private theorem list19_16_5_of_isLieOf_A {Y : Type} [Group Y] [Finite Y]
     (hq : q.p = 2) (e : (Y ⧸ Subgroup.center Y) ≃*
       (TauCeti.CFSGIndex.lie ⟨.A r q, hv⟩).Group) :
     List19_16_5 (Y ⧸ Subgroup.center Y) := by
-  have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+  have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
   rw [hq] at hm
   have hn2 : 2 ≤ r + 1 := hm.1.2.2.1
   obtain ⟨n, hn⟩ : ∃ n, n = r + 1 := ⟨_, rfl⟩
@@ -195,7 +197,7 @@ theorem list19_16_5_of_isSmallTwoOrG2 {X : Type} [Group X]
         (LieModel.classical_iff (t := .PSL) (n := 4) (p := 2) (f := 1) (by decide)).2 hm
       exact Or.inl (Or.inl ⟨1, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hmL))))⟩)
   · rcases hd with ⟨q, hqcard, rfl⟩ | ⟨q, hqcard, rfl⟩
-    · have hm0 := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    · have hm0 := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       obtain ⟨hp7, hf1⟩ := pe_of_card_prime (by norm_num : Nat.Prime 7) q hqcard
       have hm : StatedClassicalModel X .PSL 2 7 1 := by
         rw [hp7, hf1] at hm0

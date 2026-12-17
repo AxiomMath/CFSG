@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,11 +17,6 @@ open CFSG CFSG.RankThree.LocalRank
 
 namespace KCUnitaryDefining
 
-theorem mulAutCongr_conj {T T' : Type*} [Group T] [Group T'] (e : T ≃* T') (x : T) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 end KCUnitaryDefining
 
 theorem NormalPrimeComplementsTrivial.map_mulEquiv {p : ℕ} {T T' : Type*} [Group T] [Group T']
@@ -35,7 +31,7 @@ theorem NormalPrimeComplementsTrivial.map_mulEquiv {p : ℕ} {T T' : Type*} [Gro
   have hBinn : (MulAut.conj : T →* MulAut T).range ≤ B := by
     rintro _ ⟨x, rfl⟩
     refine (hmemB _).mpr (hB' ⟨e x, ?_⟩)
-    exact (KCUnitaryDefining.mulAutCongr_conj e x).symm
+    exact (congr_conj_eq e x).symm
   have hmemC : ∀ s : MulAut T, s ∈ B ⊓ Subgroup.centralizer ({a} : Set (MulAut T)) ↔
       φ s ∈ B' ⊓ Subgroup.centralizer ({φ a} : Set (MulAut T')) := by
     intro s

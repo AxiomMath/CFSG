@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516Tools
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma515
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma514
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog516
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -50,7 +54,7 @@ theorem false_of_row516_outer (hB1 : ConjFixStatement) (hB6 : SylowKernelStateme
     rw [hy1, mul_one] at hgy
     have hmem : g⁻¹ * h.a * g ∈ h.J ⊔ zpowers h.a := by
       rw [hgy]
-      exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hzJ)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hzJ)
     have hnot : g⁻¹ * h.a * g ∉ zpowers h.a := by
       rw [hgy]
       intro hm
@@ -63,13 +67,13 @@ theorem false_of_row516_outer (hB1 : ConjFixStatement) (hB6 : SylowKernelStateme
       exact absurd hz2 (by norm_num)
     have hPP := h.toHyp52.inf_conjugate_P_eq_bot hB1 hB6 hCF23 hCF24 hCFc cfSmallInv hmem hnot
     have hbg : b ∈ conjugate h.P g := by
-      rw [mem_conjugate_iff, hgb, mul_inv_cancel_right]
+      rw [SolAltLit.mem_conjugate_iff_conj, hgb, mul_inv_cancel_right]
       exact hbP
     have := hPP ▸ mem_inf.mpr ⟨hbP, hbg⟩
     have hb1 : b = 1 := mem_bot.mp this
     rw [hb1, orderOf_one] at hb
     exact absurd hb (by norm_num)
-  have hyb : y = b := eq_of_mem_zpowers_of_orderOf_eq_two hb (hBb ▸ hyB) hy1
+  have hyb : y = b := eq_of_mem_zpowers_of_ne_one hb (hBb ▸ hyB) hy1
   rw [hyb] at hgy hyZ
   set π := QuotientGroup.mk' (pPrimeCore 2 ↥h.K) with hπ
   obtain ⟨bK, hbKZ, hbKe⟩ := mem_map.mp hyZ
@@ -77,7 +81,7 @@ theorem false_of_row516_outer (hB1 : ConjFixStatement) (hB6 : SylowKernelStateme
   have hbKc : π bK ∈ center (OddBar h.K) := by
     have h1 : bK ∈ (center (↥h.K ⧸ Open.fusionOddCore ↥h.K)).comap
         (QuotientGroup.mk' (Open.fusionOddCore ↥h.K)) := hbKZ
-    rw [comap_center_congr (fusionOddCore_eq_pPrimeCore ↥h.K)] at h1
+    rw [comap_center_congr (EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore ↥h.K)] at h1
     exact h1
   have hbK1 : π bK ≠ 1 := by
     intro he
@@ -212,7 +216,7 @@ theorem false_of_row516_outer (hB1 : ConjFixStatement) (hB6 : SylowKernelStateme
         apply Subgroup.closure_mono
         rintro w ⟨hwfix, hwodd⟩
         obtain ⟨k, hk, hke⟩ := hfixlift w hwfix
-        obtain ⟨n, hnodd, hne⟩ := exists_pow_odd_orderOf_map_eq π k (by rw [hke]; exact hwodd)
+        obtain ⟨n, hnodd, hne⟩ := exists_odd_pow_map_eq π k (by rw [hke]; exact hwodd)
         exact ⟨k ^ n, ⟨pow_mem hk n, hnodd⟩, hne.trans hke⟩
       · set S' : Subgroup ↥h.K := ((coreActionKernel h.J).comap
           (MulAut.conj c⁻¹).toMonoidHom).comap h.K.subtype with hS'
@@ -407,7 +411,7 @@ theorem false_of_row516_outer (hB1 : ConjFixStatement) (hB6 : SylowKernelStateme
       have : (⟨a', ha'N⟩ : ↥(normalizer (h.K : Set H))) = ⟨(k : H), ha'k ▸ ha'N⟩ :=
         Subtype.ext ha'k
       rw [this]
-      exact oddBarConj_eq_conj k _
+      exact CatFactsSmall.oddBarConj_of_mem k _
     obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := E₀) 2 (by rw [hE₀card]; norm_num)
     set F : Subgroup H := E₀ ⊔ zpowers h.a with hF
     have hFC : F ≤ centralizer ({h.a} : Set H) := sup_le hE₀C (zpowers_le.mpr haC)
@@ -432,9 +436,9 @@ theorem false_of_row516_outer (hB1 : ConjFixStatement) (hB6 : SylowKernelStateme
       obtain ⟨hxE, hxa⟩ := mem_inf.mp hx
       rw [mem_bot]
       by_contra hx1
-      exact haE₀ (eq_of_mem_zpowers_of_orderOf_eq_two h.orderOf_a hxa hx1 ▸ hxE)
+      exact haE₀ (eq_of_mem_zpowers_of_ne_one h.orderOf_a hxa hx1 ▸ hxE)
     have hF8 : 8 ≤ Nat.card F := by
-      have := card_mul_le_card_sup hinf
+      have := card_mul_card_le_card_sup hinf
       rw [hE₀card, Nat.card_zpowers, h.orderOf_a] at this
       omega
     have hF2 : IsPGroup 2 F := by
@@ -442,9 +446,9 @@ theorem false_of_row516_outer (hB1 : ConjFixStatement) (hB6 : SylowKernelStateme
       have ha2' : IsPGroup 2 (zpowers h.a) :=
         IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h.orderOf_a]; norm_num)
       exact hE₀2.to_sup_of_normal_right' ha2' fun x hx =>
-        mem_normalizer_zpowers_of_comm (mem_centralizer_singleton_iff.mp (hE₀C hx))
+        Quasithin.F6.mem_normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.mp (hE₀C hx))
     have heq := h.eq_of_involutions hB1 hB6 hB7 hCF23 hCF24 hCFc hST hT hFC hFK hF2 hFc hF8
-      (mem_sup_left u.2) (mem_sup_right (mem_zpowers h.a))
+      (Subgroup.mem_sup_left u.2) (Subgroup.mem_sup_right (mem_zpowers h.a))
       (by rw [Subgroup.orderOf_coe]; exact hu) h.orderOf_a
     exact haE₀ (heq ▸ u.2)
 
@@ -465,8 +469,8 @@ theorem mem_of_row516 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
     (hCFi H h (Or.inr (Or.inr ⟨⟨p, f, hp, hp2, hf, hJ, hKa, hK⟩, hout⟩)))
   obtain ⟨H', _, _, h', ⟨eT⟩, ⟨eK⟩, -, -, hJ', hKa', hout', -⟩ := hsec
   have hT' : Nat.card (↥h'.T ⧸ h'.B.subgroupOf h'.T) = 2 := (Nat.card_congr eT.toEquiv).trans hT
-  have hJs : IsSimpleGroup (OddBar h.J) := isSimpleGroup_of_lieModel_psl_two hJ
-  obtain ⟨eJ⟩ := hJ' (center_eq_bot_of_isSimpleGroup_of_isQuasisimple h.isQuasisimple_J)
+  have hJs : IsSimpleGroup (OddBar h.J) := Blueprint.LieModel.isSimpleGroup_psl_two hJ
+  obtain ⟨eJ⟩ := hJ' (Quasithin.SmithD37.center_eq_bot_b h.isQuasisimple_J)
   have hJ'' : Blueprint.LieModel (OddBar h'.J) .PSL 2 p (2 * f) :=
     lieModel_of_mulEquiv_ne_zero eJ.symm (by norm_num) hJ
   have hK'' : Blueprint.LieModel (ZStarBar h'.K) .PSL 4 p f ∨

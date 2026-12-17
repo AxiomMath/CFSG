@@ -12,6 +12,8 @@ import CFSG.RankThree.PartTwo.Sec17.Item171StepsProofTools
 public import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.RankThree.PartTwo.Sec14.Item1411HJ
 import CFSG.RankThree.PartTwo.Sec15.Liebeck143At
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.RankThree.PartTwo.Sec4.Sporadic.Item415
 
 public section
 
@@ -21,17 +23,6 @@ open CFSG.RankThree.PartTwo.Sec13 CFSG.RankThree.PartTwo.Sec14 CFSG.RankThree.Pa
   CFSG.RankThree.LocalRank CFSG.GH74.GLS
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem isZCentral_of_isThreeCentralIn
-    {L : Subgroup G}
-    (hJ : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2))
-    {d : G} (hd1 : d ≠ 1) (hd : IsThreeCentralIn L d) : IsZCentral L d := by
-  have h415 : Sec4.Item4_15 := Sec4.Sporadic.rank3II_4_15
-  obtain ⟨hdL, S, hS1, hS2⟩ := hd
-  obtain ⟨-, -, hθ3, -⟩ :=
-    solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
-  obtain ⟨hSy, hZ⟩ := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ hdL hd1 S hS1 hS2
-  exact ⟨_, hSy, hZ⟩
 
 theorem zpowers_eq_of_point
     (h134 : Item134)
@@ -122,7 +113,7 @@ theorem exists_xd
     · exact Ronan148W.noNormal3_of_isTripleCover_ON hON
     · have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
       exact Ronan148W.noNormal3_of_isTripleCover
-        (by rw [Ronan148W.card_alternatingGroup_six]; norm_num) h6
+        (by rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num) h6
     · exact Ronan148W.noNormal3_of_isCentralProductA6Covers hcp
   exact ⟨𝒳, h𝒳, hne𝒳, hYX, Liebeck156.deltaZero_le_of_inv143Q h.mem_d hAd hΔ hinv,
     Liebeck156.inf_pPrimeCoreOf_eq_theta h𝒳 hno,

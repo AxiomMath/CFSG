@@ -32,7 +32,7 @@ theorem exists_piSubgroup_three_le_pRank_in_borel_orth
   have : Fact Q.p.Prime := ⟨Q.prime_p⟩
   let d : TauCeti.ValidLieTypeIndex := ⟨TauCeti.LieTypeIndex.D m Q, hv⟩
   let F := ↥(TauCeti.ValidLieTypeIndex.fixedField d)
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have : Fintype F := Fintype.ofFinite F
   let D := (TauCeti.CFSGIndex.lie d).Group
   let E := StatedProj (StatedOmega (StatedQuadPlus m F))
@@ -112,7 +112,7 @@ theorem exists_piSubgroup_three_le_pRank_in_borel_orth
       (plusProjectiveUnipotent m F) ⊤ := by
     obtain ⟨P, hP⟩ := plusProjectiveUnipotent_isSylow m F 2 (by omega)
     rw [← hP]
-    exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    exact Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have hUsylE : CFSG.QuasithinUnique.IsSylowTwoOf
       (U.map eL.toMonoidHom) ⊤ := by
     have h := CFSG.QuasithinUnique.IsSylowTwoOf.map_mulEquiv eL hUmax

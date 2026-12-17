@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Nilpotent
 public import CFSG.Adapters.GeneralizedFitting
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -15,17 +16,6 @@ section Generic
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
-omit [Finite Γ] in
-theorem s15_Three_top_of_fstar {B : Subgroup Γ} (hF : Fstar B = B) :
-    CFSG.fittingSubgroup ↥B ⊔ CFSG.layer ↥B = ⊤ := by
-  have hmap : (genFittingFStar ↥B).map B.subtype = B := hF
-  have htop : genFittingFStar ↥B = ⊤ := by
-    apply Subgroup.map_injective (f := B.subtype) B.subtype_injective
-    rw [hmap, Subgroup.map_top, Subgroup.range_subtype]
-  rw [CFSG.Adapters.genFittingFStar_eq_foundations ↥B,
-    CFSG.generalizedFitting.eq_sup] at htop
-  exact htop
-
 theorem s15_Three_fitting_odd {B : Subgroup Γ}
     (hO : ∀ P : Subgroup ↥B, P.Normal → IsPGroup 2 ↥P → P = ⊥) :
     Odd (Nat.card ↥(CFSG.fittingSubgroup ↥B)) := by
@@ -37,7 +27,7 @@ theorem s15_Three_fitting_odd {B : Subgroup Γ}
   have hpCore_bot : CFSG.pCore 2 ↥F = ⊥ :=
     (Subgroup.map_eq_bot_iff_of_injective (CFSG.pCore 2 ↥F) F.subtype_injective).mp hQbot
   have htop : CFSG.pPrimeCore 2 ↥F = ⊤ := by
-    have h := CFSG.nilpotent_top_le_pCore_sup_pPrimeCore (Q := ↥F) (p := 2)
+    have h := GorensteinWalter.top_le_pCore_sup_pPrimeCore (Q := ↥F) (p := 2)
       (hQnil := inferInstance)
     rw [hpCore_bot, bot_sup_eq] at h
     exact top_le_iff.mp h

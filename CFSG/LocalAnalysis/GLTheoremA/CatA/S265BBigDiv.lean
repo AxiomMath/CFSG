@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BBig
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BBigGood
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BRes
 public import CFSG.HardMathSupport.Solomon.Coordinator.FixSubgroupInf
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -40,7 +41,7 @@ theorem xun_exists_good_zpowers {N : ℕ} (hN5 : 5 ≤ N) (hN9 : N ≤ 9)
   have hg' : xunConj N (by omega) (c⁻¹ * g * c) ∈ A := by
     have heq : xunConj N (by omega) (c⁻¹ * g * c) =
         MulAut.congr γ.symm (xunConj N (by omega) g) := by
-      rw [mulAut_congr_eq_conj, map_mul, map_mul, map_inv, hγ]
+      rw [congr_self_eq, map_mul, map_mul, map_inv, hγ]
       rfl
     rw [heq]
     exact hg

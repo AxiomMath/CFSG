@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL3Gen
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL3Aut
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KACover
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3GField
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -170,26 +173,6 @@ theorem kaGf_fix_of_trace (τ : F ≃+* F) (hτ : Odd (orderOf τ)) {ω : F} (h�
     apply hω2
     field_simp at h5
     linear_combination -h5
-
-theorem kaGf_exists_omega {q : ℕ} (hF : Nat.card F = q ^ 2) (hq : 2 ≤ q) :
-    ∃ ω : F, orderOf ω = q + 1 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Fˣ)
-  have hcard : Nat.card Fˣ = q ^ 2 - 1 := by
-    rw [Nat.card_units, hF]
-  have hdvd : q - 1 ∣ orderOf g := by
-    rw [hg, hcard]
-    refine ⟨q + 1, ?_⟩
-    obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
-    simp only [Nat.add_sub_cancel]
-    ring_nf
-    omega
-  refine ⟨((g ^ (q - 1) : Fˣ) : F), ?_⟩
-  rw [orderOf_units, orderOf_pow_of_dvd (by omega) hdvd, hg, hcard]
-  rw [Nat.div_eq_of_eq_mul_right (by omega : 0 < q - 1)]
-  obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
-  simp only [Nat.add_sub_cancel]
-  ring_nf
-  omega
 
 theorem kaGf_eq_one_of_fixed {q : ℕ} (hF : Nat.card F = q ^ 2) (hq : 2 ≤ q) {ω : F}
     (hω : orderOf ω = q + 1) (τ : F ≃+* F) (hfix : τ ω = ω) : τ = 1 := by
@@ -372,7 +355,7 @@ theorem kaL3_gfield_pure (hF : Nat.card F = (p ^ e) ^ 2) (hp2 : p ≠ 2) (σ : F
     rw [hω] at h2
     have := Nat.le_of_dvd (by norm_num) h2
     omega
-  refine ka_all_of_cover (ka_conj_injective_of_center_bot center_projectiveSL_three_eq_bot)
+  refine ka_all_of_cover (conj_inj_of_center_bot center_projectiveSL_three_eq_bot)
     (proj 3 F) (proj_surjective 3 F) hker (kaGfθ σ)
     (fun g => kaGfθ_proj σ g) (kaFix (kaGfθ σ)) le_rfl
     (Subgroup.isPerfect_iff.mp hLq.1) (fun g hg => hg) hLq ?_
@@ -414,7 +397,7 @@ theorem kaL3_gfield {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     rw [hσpow x, show f / 2 = e by omega]
   have hK0 := kaL3_gfield_pure hF hp2 σ hσe
   have h := KAAll.of_mulEquiv (conjAut 3 F H : projectiveSL 3 F ≃* projectiveSL 3 F) hK0
-  rw [ka_congr_eq_mul_aut] at h
+  rw [congr_self_eq] at h
   rw [hH]
   exact h
 

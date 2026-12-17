@@ -682,7 +682,7 @@ theorem phi_rho_sq_sub_two_torsion (Z : StrothDatum X)
         -ε 1 * (2 : ℤ) ^ Z.τ.m - ε 2 * (2 : ℤ) ^ Z.τ.m] := by
     funext i
     fin_cases i <;>
-      simp [v, hk1, hk2, type100_rhoM_mulVec] <;>
+      simp [v, hk1, hk2, rhoM_mulVec] <;>
       ring
   rw [hvec]
   apply Torus.ofInt_eq_ofInt_iff.mpr
@@ -943,17 +943,17 @@ theorem rho_commutator_a_pow (Z : StrothDatum X)
     intro i
     fin_cases i
     · simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.cons_val_two, Matrix.tail_cons, type100_rhoM_mulVec, hk1]
+        Matrix.cons_val_two, Matrix.tail_cons, rhoM_mulVec, hk1]
       rw [Int.modEq_zero_iff_dvd]
       refine ⟨-2, ?_⟩
       rw [show Z.τ.k 0 = Z.τ.m from rfl]
       ring
     · simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.cons_val_two, Matrix.tail_cons, type100_rhoM_mulVec, hk1]
+        Matrix.cons_val_two, Matrix.tail_cons, rhoM_mulVec, hk1]
       rw [Int.modEq_zero_iff_dvd]
       exact ⟨-1, by ring⟩
     · simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.cons_val_two, Matrix.tail_cons, type100_rhoM_mulVec, hk1]
+        Matrix.cons_val_two, Matrix.tail_cons, rhoM_mulVec, hk1]
   have hEqD : (conjBy hρinv ya * ya⁻¹ : Z.D) = bb :=
     Additive.ofMul.injective (Z.dataD.e.injective heq)
   rw [← hval, hEqD]
@@ -1016,15 +1016,15 @@ theorem rho_commutator_ab_pow (Z : StrothDatum X)
     intro i
     fin_cases i
     · simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.cons_val_two, Matrix.tail_cons, type100_rhoM_mulVec, hk1, hk2]
+        Matrix.cons_val_two, Matrix.tail_cons, rhoM_mulVec, hk1, hk2]
       rw [Int.modEq_zero_iff_dvd]
       refine ⟨-2, ?_⟩
       rw [show Z.τ.k 0 = Z.τ.m from rfl]
       ring
     · simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.cons_val_two, Matrix.tail_cons, type100_rhoM_mulVec, hk1, hk2]
+        Matrix.cons_val_two, Matrix.tail_cons, rhoM_mulVec, hk1, hk2]
     · simp [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-        Matrix.cons_val_two, Matrix.tail_cons, type100_rhoM_mulVec, hk1, hk2]
+        Matrix.cons_val_two, Matrix.tail_cons, rhoM_mulVec, hk1, hk2]
       rw [Int.modEq_zero_iff_dvd]
       exact ⟨-1, by ring⟩
   have hEqD : (conjBy hρinv y2 * y2⁻¹ : Z.D) = aa :=

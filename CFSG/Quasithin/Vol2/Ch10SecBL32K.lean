@@ -76,3 +76,14 @@ theorem graph_swap_a : ∀ A : Γ, (∀ u ∈ uList, IsU (A * (u⁻¹).transpose
   unfold uList IsPa IsPb IsU ent; decide +kernel
 
 end CFSG.Quasithin.Vol2.Ch10.SecB.L32
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecC.L3F
+open CFSG.Quasithin.Vol2.Ch10.SecB.L32
+
+public theorem _root_.CFSG.Quasithin.Vol2.Ch10.SecB.L32.card_Ka' : Nat.card ↥Ka = 12 := by
+  rw [Nat.card_eq_fintype_card, ← SecB.L32.card_Ka]
+  exact Fintype.card_subtype (· ∈ Ka)
+
+end CFSG.Quasithin.Vol2.Ch10.SecC.L3F

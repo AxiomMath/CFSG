@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRCommon
 public import CFSG.Sporadic.FischerOddCore.FischerOuterFi22
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.HarrisLitKGField
 
 public section
 

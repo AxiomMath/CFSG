@@ -34,6 +34,8 @@ public import CFSG.RankThree.GF2n.Tim79Mod
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -57,21 +59,6 @@ theorem toGL_mulVec_basis (b : Module.Basis ι K V) (f : V ≃ₗ[K] V) (w : V) 
     Fintype.linearCombination_apply]
   rfl
 
-theorem matrix_eq_of_mulVec_eq (A B : Matrix ι ι K) (h : ∀ x : ι → K, A *ᵥ x = B *ᵥ x) :
-    A = B := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using this
-
-omit [DecidableEq ι] in
-theorem vecMulVec_mulVec_basis (u v x : ι → K) :
-    Matrix.vecMulVec u v *ᵥ x = (v ⬝ᵥ x) • u := by
-  ext i
-  simp only [Matrix.mulVec, dotProduct, Matrix.vecMulVec_apply, Pi.smul_apply, smul_eq_mul,
-    Finset.sum_mul]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  ring
-
 omit [DecidableEq ι] in
 theorem dotProduct_eq_form (b : Module.Basis ι K V) (φ : V →ₗ[K] K) (x : ι → K) :
     (fun i => φ (b i)) ⬝ᵥ x = φ (b.equivFun.symm x) := by
@@ -82,7 +69,7 @@ theorem dotProduct_eq_form (b : Module.Basis ι K V) (φ : V →ₗ[K] K) (x : �
 theorem toGL_eq_one_add_of_transv (b : Module.Basis ι K V) (φ : V →ₗ[K] K) (e : V)
     (g : V ≃ₗ[K] V) (hg : ∀ w, g w = w + φ w • e) :
     (b.toGL g : Matrix ι ι K) = 1 + Matrix.vecMulVec (b.equivFun e) (fun i => φ (b i)) := by
-  apply matrix_eq_of_mulVec_eq
+  apply matrix_eq_of_mulVec_eq'
   intro x
   obtain ⟨w, rfl⟩ : ∃ w, x = b.equivFun w :=
     ⟨b.equivFun.symm x, (b.equivFun.apply_symm_apply x).symm⟩

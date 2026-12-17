@@ -114,15 +114,15 @@ theorem isConj_of_swap (S : Setting G)
   by_contra hna
   have hxi := SME.inv_eq_of_isConj S hx
   have hwi := SME.inv_eq_of_isConj S hw
-  have hxx := SmithQ.mul_self_eq_one_of_isConj S hx
-  have hww := SmithQ.mul_self_eq_one_of_isConj S hw
+  have hxx := Setting.mul_self_of_isConj S hx
+  have hww := Setting.mul_self_of_isConj S hw
   obtain ⟨gx, hgx⟩ := isConj_iff.mp hx
   obtain ⟨-, hOddx, -⟩ := hall gx
   have hTxz : (S.conjBy gx).z = x := hgx
   have hxQx : x ∈ (S.conjBy gx).QG := hTxz ▸ (S.conjBy gx).z_mem_QG
   have haQx : a ∉ (S.conjBy gx).QG := by
     intro haQ
-    have hd : gx⁻¹ * a * gx ∈ S.QG := (SME.mem_Qa_iff S gx a).mp haQ
+    have hd : gx⁻¹ * a * gx ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S gx a).mp haQ
     have hne : a ≠ gx * S.z * gx⁻¹ := by
       rw [hgx]
       exact fun h => hna (h ▸ hx)
@@ -152,9 +152,9 @@ theorem isConj_of_swap (S : Setting G)
     {c : G | IsConj (S.conjBy gx).z c ∧ c ∈ (S.conjBy gx).QG ⊓ (S.conjBy gx).Qa w}
     (fun c => w * c * w) hinv
     (fun c ⟨hc, hcQ, hcw⟩ => by
-      have h1 : w⁻¹ * c * w ∈ (S.conjBy gx).QG := (SME.mem_Qa_iff _ w c).mp hcw
+      have h1 : w⁻¹ * c * w ∈ (S.conjBy gx).QG := (Quasithin.H13.AS91.mem_Qa_iff_conj _ w c).mp hcw
       rw [hwi] at h1
-      refine ⟨hconj c hc, h1, (SME.mem_Qa_iff _ w _).mpr ?_⟩
+      refine ⟨hconj c hc, h1, (Quasithin.H13.AS91.mem_Qa_iff_conj _ w _).mpr ?_⟩
       rw [hwi, hinv]
       exact hcQ)
     (hOddx w hk1 hk2)
@@ -167,19 +167,19 @@ theorem isConj_of_swap (S : Setting G)
   have hvx : v ≠ x := by
     intro h
     apply hxaQx
-    have h1 : w⁻¹ * v * w ∈ (S.conjBy gx).QG := (SME.mem_Qa_iff _ w v).mp hvw
+    have h1 : w⁻¹ * v * w ∈ (S.conjBy gx).QG := (Quasithin.H13.AS91.mem_Qa_iff_conj _ w v).mp hvw
     rwa [hwi, h, hwxw] at h1
   have hvxa : v ≠ x * a := fun h => hxaQx (by rw [← h]; exact hvQ)
   have hxQv : x ∈ (S.conjBy gv).QG := by
     have hQ : gx⁻¹ * (gv * S.z * gv⁻¹) * gx ∈ S.QG := by
       rw [hgv]
-      exact (SME.mem_Qa_iff S gx v).mp hvQ
+      exact (Quasithin.H13.AS91.mem_Qa_iff_conj S gx v).mp hvQ
     have hne : gv * S.z * gv⁻¹ ≠ gx * S.z * gx⁻¹ := by
       rw [hgv, hgx]
       exact hvx
     have h := SME.mem_Qa_symm S hQ hne
     rw [hgx] at h
-    exact (SME.mem_Qa_iff S gv x).mpr h
+    exact (Quasithin.H13.AS91.mem_Qa_iff_conj S gv x).mpr h
   have hxaQv : x * a ∈ (S.conjBy gv).QG := by
     have hQ : (w * gx)⁻¹ * (gv * S.z * gv⁻¹) * (w * gx) ∈ S.QG := by
       rw [hgv, mul_inv_rev, hwi]
@@ -187,7 +187,7 @@ theorem isConj_of_swap (S : Setting G)
         calc gx⁻¹ * w * v * (w * gx) = gx⁻¹ * (w * v * w) * gx := by simp only [mul_assoc]
           _ = gx⁻¹ * v * gx := by rw [hvfix]
       rw [e]
-      exact (SME.mem_Qa_iff S gx v).mp hvQ
+      exact (Quasithin.H13.AS91.mem_Qa_iff_conj S gx v).mp hvQ
     have hwgx : (w * gx) * S.z * (w * gx)⁻¹ = x * a := by
       calc (w * gx) * S.z * (w * gx)⁻¹ = w * (gx * S.z * gx⁻¹) * w⁻¹ := by group
         _ = x * a := by rw [hgx, hwi, hwxw]
@@ -196,7 +196,7 @@ theorem isConj_of_swap (S : Setting G)
       exact hvxa
     have h := SME.mem_Qa_symm S hQ hne
     rw [hwgx] at h
-    exact (SME.mem_Qa_iff S gv (x * a)).mpr h
+    exact (Quasithin.H13.AS91.mem_Qa_iff_conj S gv (x * a)).mpr h
   have haQv : a ∈ (S.conjBy gv).QG := by
     have := (S.conjBy gv).QG.mul_mem ((S.conjBy gv).QG.inv_mem hxQv) hxaQv
     rwa [inv_mul_cancel_left] at this
@@ -229,7 +229,7 @@ theorem isConj_of_swap (S : Setting G)
           apply ha1
           rw [h, hce]
           exact (S.conjBy gv).z_mul_z
-        have hd : gv⁻¹ * c * gv ∈ S.QG := (SME.mem_Qa_iff S gv c).mp hcQ
+        have hd : gv⁻¹ * c * gv ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S gv c).mp hcQ
         have hconj := SME.isConj_mul_of_mem_Qa S hd hc1 hcv
         exact hna (hcS.trans (by rw [h]; exact hconj))
 
@@ -237,8 +237,8 @@ theorem fourOne_of [IsSimpleGroup G] (S : Setting G)
     (hall : ∀ g : G, OE34a (S.conjBy g) ∧ OOdd (S.conjBy g) ∧ OF3 (S.conjBy g)) :
     FourOne S := by
   intro x y hx hy h4
-  have hxx := SmithQ.mul_self_eq_one_of_isConj S hx
-  have hyy := SmithQ.mul_self_eq_one_of_isConj S hy
+  have hxx := Setting.mul_self_of_isConj S hx
+  have hyy := Setting.mul_self_of_isConj S hy
   obtain ⟨m, hm⟩ := h4
   obtain ⟨r, hr⟩ : ∃ r, r = x * y := ⟨_, rfl⟩
   rw [← hr] at hm ⊢

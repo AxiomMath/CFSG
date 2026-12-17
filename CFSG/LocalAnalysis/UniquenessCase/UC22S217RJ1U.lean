@@ -19,6 +19,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1b
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.JankoOne
 import CFSG.Quasithin.EmptyFaithful.S146D1
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -77,7 +80,7 @@ theorem uc22s217rj_mem_uniqueSet (D : Data G) (hSg : UC6S846.SigmaStd D) (h8107 
   have hA₂A₀ : A₂ ≤ A₀ := hA₂A₁.trans hA₁A₀
   have hZ : center (Bar2 L) = ⊥ := by
     have := (kJ1_holds _ hJ1).2.1
-    exact uc22p21k_center_eq_bot hL.2.2
+    exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   have hW : ∀ X ∈ calC D.M, IsJ1 (Bar2 X) →
       CFSG.Open.pRank 7 (barImage D.M X) ≤ 1 ∧ 7 ∣ Nat.card (barImage D.M X) := by
     intro X hX hJX
@@ -91,7 +94,7 @@ theorem uc22s217rj_mem_uniqueSet (D : Data G) (hSg : UC6S846.SigmaStd D) (h8107 
     have h1 : 7 ^ CFSG.Open.pRank 7 (barImage D.M X) ∣ 175560 := by
       rw [← hEc, ← hc]
       exact Subgroup.card_dvd_of_le hEX
-    exact uc22s217v_not_sq_dvd (by norm_num) (by norm_num) ((pow_dvd_pow 7 (by omega)).trans h1)
+    exact not_sq_dvd_J1 (by norm_num) (by norm_num) ((pow_dvd_pow 7 (by omega)).trans h1)
   have hN : ∀ x : ↥D.M, Odd (orderOf x) → uc22p21cPi D.M x ∈
       normalizer (barImage D.M L : Set (Bar2 D.M)) ⊓
         normalizer (barImage D.M K : Set (Bar2 D.M)) := by
@@ -105,7 +108,7 @@ theorem uc22s217rj_mem_uniqueSet (D : Data G) (hSg : UC6S846.SigmaStd D) (h8107 
     (hA₂A₀.trans hA₀M) (hA₀p.to_le hA₂A₀) fun a ha =>
       ⟨uc22s217v_mem_centralizer_barImage hL _ (hA₁L a (hA₂A₁ ha)),
         uc22s217v_mem_centralizer_barImage hKC _ (hA₂K a ha)⟩
-  obtain ⟨R, hR, hER⟩ := UC6.exists_isSylowOf_ge hEM hEel.isPGroup
+  obtain ⟨R, hR, hER⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hEM hEel.isPGroup
   have hEZR := hEZ R hR.le hR.isPGroup hER
   have hΩ : ∀ x ∈ R, x ^ 7 = 1 → x ∈ E := by
     intro x hxR hx7
@@ -120,17 +123,17 @@ theorem uc22s217rj_mem_uniqueSet (D : Data G) (hSg : UC6S846.SigmaStd D) (h8107 
       · have heq : E ⊓ zpowers x = zpowers x :=
           Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h1, Nat.card_zpowers, hxo])
         exact absurd (mem_inf.1 (heq.symm ▸ mem_zpowers x : x ∈ E ⊓ zpowers x)).1 hxE
-    have hsum := CFSG.Quasithin.pRank_add_le_pRank_sup (by norm_num : Nat.Prime 7)
+    have hsum := Quasithin.Vol2.Ch10.SecB.pRank_add_le_pRank_sup' (by norm_num : Nat.Prime 7)
       (A := E) (B := zpowers x)
       (fun a ha b hb => (mem_centralizer_iff.1 (hEZR ha) b (zpowers_le.2 hxR hb)).symm) hdisj
-    have hE2 : 2 ≤ CFSG.Open.pRank 7 E := UC6S846.le_pRank' (by norm_num) le_rfl hEel hEcard
+    have hE2 : 2 ≤ CFSG.Open.pRank 7 E := GLTheoremA.S11.y10xE_le_pRank (by norm_num) le_rfl hEel hEcard
     have hx1 : 1 ≤ CFSG.Open.pRank 7 (zpowers x) :=
-      UC6S846.le_pRank' (by norm_num) le_rfl (CFSG.Open.isElemAbelian_zpowers hx7)
+      GLTheoremA.S11.y10xE_le_pRank (by norm_num) le_rfl (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx7)
         (by rw [Nat.card_zpowers, hxo, pow_one])
     have hle := CFSG.SectionRank.pRank_mono (by norm_num : 1 < 7)
       (sup_le hEM (zpowers_le.2 (hR.le hxR)))
     omega
-  obtain ⟨m, hmM, hm⟩ := UC6.exists_conj_le_of_isSylowOf hR (hAL.trans hL.1.le)
+  obtain ⟨m, hmM, hm⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hR (hAL.trans hL.1.le)
     (IsPGroup.of_card (n := 1) (by rw [hA, pow_one]))
   have hAmE : A.map (MulAut.conj m⁻¹).toMonoidHom ≤ E := by
     rintro _ ⟨a, ha, rfl⟩
@@ -160,9 +163,9 @@ theorem uc22s217rj_mem_uniqueSet (D : Data G) (hSg : UC6S846.SigmaStd D) (h8107 
     exact (show p ∣ Nat.card A₂ by rw [hj]; exact dvd_pow_self p (by omega)).trans
       (Subgroup.card_dvd_of_le hA₂E)
   have hU := u81_mem_uniqueSet_of_dvd (UC6S846.sp_of_mem_sig hSg hns hp) hR hER hEel hΩ hAmE
-    ((UC6S898.normalizer_map_conj_le m⁻¹ hNA).trans
-      (P22x.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer (D.M.inv_mem hmM))).le) hdvd
-  have h := PartTwo.conj_mem_uniqueSet hU hmM
+    ((normalizer_map_conj_le m⁻¹ hNA).trans
+      (map_conj_eq_self (Subgroup.le_normalizer (D.M.inv_mem hmM))).le) hdvd
+  have h := uc22s13a_conj_mem_uniqueSet hU hmM
   rw [uc22p22d_map_conj_map_conj, mul_inv_cancel] at h
   have hA1 : A.map (MulAut.conj (1 : G)).toMonoidHom = A := by ext x; simp
   rwa [hA1] at h

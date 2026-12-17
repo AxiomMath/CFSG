@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHR4Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_conj_eq_mul_of_isLangSurjective {t g : G} (ht2 : t * t = 1)
       _ = 1 := by rw [ht2, mul_one, inv_mul_cancel]
   have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs2
   have hyL : g⁻¹ * l * g ∈ L := by
-    have h := mem_conjugate_iff.1 hlg
+    have h := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hlg
     rwa [inv_inv] at h
   set y : L := ⟨g⁻¹ * l * g, hyL⟩ with hydef
   have htl : t * l = l * t := (mem_centralizer_iff.1 htC l hlL).symm
@@ -96,7 +97,7 @@ theorem mul_self_eq_one_of_twisted {X : Type*} [Group X] {α : MulAut X} (hα : 
     {m y : X} (hmy : (α m)⁻¹ * m = y) (hy : α y = y) : y * y = 1 := by
   have hyinv : α y = y⁻¹ := by
     rw [← hmy]
-    exact inv_apply_mul_eq_of_sq_eq_one hα m
+    exact apply_inv_apply_mul hα m
   calc y * y = y⁻¹ * y := by rw [← hyinv, hy]
     _ = 1 := inv_mul_cancel y
 

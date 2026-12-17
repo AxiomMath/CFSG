@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartTwo.Sec11.LStarL3Facts
 public import CFSG.RankThree.PartTwo.KFacts.K72OutL2
 public import CFSG.RankThree.PartTwo.KFacts.K72OutL3
 public import CFSG.RankThree.PartTwo.Sec8.Transfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -57,7 +61,7 @@ theorem le_normalizer_of_eq_closure {A R : Subgroup G}
     (hΩ : A = Subgroup.closure {y | y ∈ R ∧ y ^ 3 = 1}) :
     R ≤ Subgroup.normalizer (A : Set G) := by
   intro r hr
-  apply mem_normalizer_of_forall_conj_mem
+  apply uc611_fus_mem_normalizer_of_conj_le
   intro u hu
   rw [hΩ] at hu ⊢
   have hle : Subgroup.closure {y | y ∈ R ∧ y ^ 3 = 1} ≤
@@ -94,7 +98,7 @@ theorem false_of_fusion_trivial (h45 : Sec4.Item4_5) {A : Subgroup G} {c : G} {L
   have hco : orderOf c = 3 := orderOf_eq_prime hc3 hc1
   have hR3 : IsPGroup 3 R := hRG.isPGroup
   have hRC : R ≤ Subgroup.centralizer ({c} : Set G) :=
-    le_centralizer_of_le_normalizer_zpowers hco hR3 h.isSylowOf.le
+    Sec12.le_centralizer_of_isPGroup hco hR3 h.isSylowOf.le
   have hRL : R ≤ Subgroup.normalizer (L : Set G) :=
     le_normalizer_of_isPGroup_of_le_centralizer h45 hG hc3 hc1 hR3 hRC L h.mem_thetaComponentsAt
   set ρ := (Sec4.thetaQuotMulAut L).comp (Sec4.compAction L) with hρ
@@ -122,11 +126,11 @@ theorem false_of_fusion_trivial (h45 : Sec4.Item4_5) {A : Subgroup G} {c : G} {L
       refine mem_innerPreimage_iff.mpr ⟨hcN, ⟨1, ?_⟩⟩
       have h1 : Sec4.compAction L ⟨c, hcN⟩ = 1 := by
         ext x
-        rw [Sec4.compAction, Sec4.normalizerMonoidHom_apply_coe, MulAut.one_apply,
+        rw [Sec4.compAction, StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply,
           ← (Subgroup.mem_centralizer_iff.mp hcCL x x.2), mul_inv_cancel_right]
       rw [h1, map_one, map_one]
     · refine mem_innerPreimage_iff.mpr ⟨Subgroup.le_normalizer hdLL, ?_⟩
-      rw [thetaQuotMulAut_compAction_of_mem L hdLL]
+      rw [AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj L hdLL]
       exact ⟨_, rfl⟩
   have hRcard : Nat.card R = 3 ^ (Nat.card G).factorization 3 := by
     rw [hRG.card_eq, Subgroup.card_top]
@@ -148,7 +152,7 @@ theorem false_of_fusion_trivial (h45 : Sec4.Item4_5) {A : Subgroup G} {c : G} {L
     rw [h1]
     obtain ⟨ℓ, hℓ⟩ := hinn
     refine ⟨ρ ⟨x, hxN⟩ ℓ, ?_⟩
-    rw [← KFacts.mul_mulAutConj_mul_inv, hℓ]
+    rw [← Fischer.mul_conj_mul_inv, hℓ]
     rfl
   ·
     intro x hx y hy
@@ -307,7 +311,7 @@ theorem item116_of (h97 : Sec9.Item97) (h98 : Sec9.Item98) (h45 : Sec4.Item4_5)
       by_contra hcon
       push Not at hcon
       rcases eq_bot_or_eq_of_isIrreducibleOn hirr (Subgroup.zpowers_le.mpr hdB)
-          (fun w hw _ => Sec10.mem_normalizer_zpowers_of_conj_mem (hcon w hw)) with h1 | h1
+          (fun w hw _ => mem_normalizer_zpowers (hcon w hw)) with h1 | h1
       · exact hd1 (by rw [← Subgroup.mem_bot, ← h1]; exact Subgroup.mem_zpowers d)
       · have h3 : Nat.card (Subgroup.zpowers d) = 3 := by rw [Nat.card_zpowers, hdo]
         rw [h1, hB9] at h3
@@ -317,3 +321,20 @@ theorem item116_of (h97 : Sec9.Item97) (h98 : Sec9.Item98) (h45 : Sec4.Item4_5)
       (hWB hw₀W) hl₀c hl₀d (hLA l₀ hl₀L hl₀W) ⟨x₀, hx₀A, hx₀⟩ hl₁c hl₁d (hLA l₁ hl₁L hl₁W) hw₀d hH
 
 end CFSG.RankThree.PartTwo.Sec11
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec11.Item116Fusion
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G} {a : G} {R : Subgroup G} {Y : Subgroup G}
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec11.Sec11Std.a_not_mem_innerPreimage (h : Sec11Std G A c L a R Y) : a ∉ innerPreimage L := by
+  intro ha
+  obtain ⟨haN, hinn⟩ := mem_innerPreimage_iff.mp ha
+  obtain ⟨haN', hout⟩ := h.toHyp81.inducesOuterTheta
+  exact hout hinn
+
+end CFSG.RankThree.PartTwo.Sec11.Item116Fusion

@@ -34,7 +34,7 @@ theorem nonempty_mulEquiv_closure_he_of_relators
       rw [MonoidHom.mem_ker] at h0
       have hx0 : φ (presGen P 0) = x := by
         rw [presHom_presGen P _ hrel (i := 0)
-          (by rw [hP, CFSG.Sporadic.Bridge.He.generatorCount_eq]; norm_num)]
+          (by rw [hP, TauCeti.Sporadic.hePresentation_generatorCount]; norm_num)]
         simp [img2]
       rw [hx0] at h0
       exact hxne h0
@@ -63,11 +63,11 @@ theorem nonempty_mulEquiv_closure_he_of_relators
     rintro _ (rfl | rfl)
     · refine ⟨presGen P 0, ?_⟩
       rw [presHom_presGen P _ hrel (i := 0)
-        (by rw [hP, CFSG.Sporadic.Bridge.He.generatorCount_eq]; norm_num)]
+        (by rw [hP, TauCeti.Sporadic.hePresentation_generatorCount]; norm_num)]
       simp [img2]
     · refine ⟨presGen P 1, ?_⟩
       rw [presHom_presGen P _ hrel (i := 1)
-        (by rw [hP, CFSG.Sporadic.Bridge.He.generatorCount_eq]; norm_num)]
+        (by rw [hP, TauCeti.Sporadic.hePresentation_generatorCount]; norm_num)]
       simp [img2]
   have heq : Subgroup.closure ({x, y} : Set G) = φ.range := le_antisymm hHle hrange
   exact ⟨(MulEquiv.subgroupCongr heq).trans (MonoidHom.ofInjective hinj).symm⟩

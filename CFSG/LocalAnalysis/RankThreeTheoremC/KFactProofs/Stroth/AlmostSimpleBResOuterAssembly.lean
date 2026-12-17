@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResAFamily
 public import CFSG.CharacterTheory.Semidihedral.AllPrimeSL2Sections
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -18,29 +19,12 @@ section Transfer
 
 variable {X : Type} [Group X] [Finite X] {L : Subgroup X} [L.Normal]
 
-omit [Finite X] in
-theorem conjNormal_not_mem_inner (hC : Subgroup.centralizer (L : Set X) = ⊥) {d : X}
-    (hdL : d ∉ L) : (MulAut.conjNormal d : MulAut ↥L) ∉ inner ↥L := by
-  rintro ⟨y, hy⟩
-  have hψ : Function.Injective (MulAut.conjNormal : X →* MulAut ↥L) :=
-    CFSG.LieType.SeitzGeneration.conjNormal_injective hC
-  apply hdL
-  have h1 : (MulAut.conjNormal (y : X) : MulAut ↥L) = MulAut.conj y := by
-    ext z
-    simp [MulAut.conjNormal_val, MulAut.conj_apply]
-  have h2 : (MulAut.conjNormal d : MulAut ↥L) = MulAut.conjNormal (y : X) := by
-    rw [h1]
-    exact hy.symm
-  have := hψ h2
-  rw [this]
-  exact y.2
-
 theorem outerPElement_false_of_fixesPair {p : ℕ} (hp : p.Prime)
     (hC : Subgroup.centralizer (L : Set X) = ⊥)
     (hE : ∀ E : Subgroup X, IsElemAbelian p E → Nat.card E ≤ p ^ 2) {d : X} (hdL : d ∉ L)
     (hdp : d ^ p = 1) (h : FixesIndepPair p (MulAut.conjNormal d : MulAut ↥L)) : False := by
   have hψ : Function.Injective (MulAut.conjNormal : X →* MulAut ↥L) :=
-    CFSG.LieType.SeitzGeneration.conjNormal_injective hC
+    EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC
   have hconj : Function.Injective (MulAut.conj : ↥L →* MulAut ↥L) :=
     conj_injective_of_centralizer_eq_bot hC (MulEquiv.refl _)
   have hL : ∀ y : ↥L, ∃ l ∈ L, (MulAut.conjNormal : X →* MulAut ↥L) l = MulAut.conj y := by
@@ -49,28 +33,17 @@ theorem outerPElement_false_of_fixesPair {p : ℕ} (hp : p.Prime)
     ext z
     simp [MulAut.conjNormal_val, MulAut.conj_apply]
   exact false_of_outer_fixesPair hp hconj (hE : RankLE2 p X)
-    (MulAut.conjNormal : X →* MulAut ↥L) hψ L hL hdp (conjNormal_not_mem_inner hC hdL) h
+    (MulAut.conjNormal : X →* MulAut ↥L) hψ L hL hdp (UniquenessCase.PartTwo.Inputs1719.UCTenSeven.conjNormal_not_mem_inner hC hdL) h
 
 omit [Finite X] in
 theorem false_of_inner_of_pow {p : ℕ} (hC : Subgroup.centralizer (L : Set X) = ⊥) {d : X}
     (hdL : d ∉ L) (hdp : d ^ p = 1)
     (hin : ∀ α : MulAut ↥L, α ^ p = 1 → α ∈ inner ↥L) : False :=
-  conjNormal_not_mem_inner hC hdL (hin _ (by rw [← map_pow, hdp, map_one]))
+  UniquenessCase.PartTwo.Inputs1719.UCTenSeven.conjNormal_not_mem_inner hC hdL (hin _ (by rw [← map_pow, hdp, map_one]))
 
 end Transfer
 
 section Inner
-
-theorem mem_inner_of_pow_eq_one_of_not_dvd_card_outer {G : Type*} [Group G] {p : ℕ}
-    (hp : p.Prime) (h : ¬ p ∣ Nat.card (Outer G)) {α : MulAut G} (hαp : α ^ p = 1) :
-    α ∈ inner G := by
-  have hcop : Nat.Coprime p (Nat.card (Outer G)) := (Nat.Prime.coprime_iff_not_dvd hp).2 h
-  have h1 : (QuotientGroup.mk α : Outer G) ^ p = 1 := by
-    rw [← QuotientGroup.mk_pow, hαp, QuotientGroup.mk_one]
-  have h2 := orderOf_dvd_of_pow_eq_one h1
-  have h3 : orderOf (QuotientGroup.mk α : Outer G) ∣ Nat.card (Outer G) := orderOf_dvd_natCard _
-  have h4 := Nat.eq_one_of_dvd_coprimes hcop h2 h3
-  exact (QuotientGroup.eq_one_iff α).1 (orderOf_eq_one_iff.1 h4)
 
 end Inner
 
@@ -135,9 +108,9 @@ theorem inner_of_pow_catTwistedA_two_three {p : ℕ} (hp : p.Prime) (hp2 : p ≠
     rw [h2]
     intro hd
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 hd)
-  have hin := mem_inner_of_pow_eq_one_of_not_dvd_card_outer hp hnd
-    (α := MulAut.congr eL α) (by rw [← map_pow, hαp, map_one])
-  exact (congr_mem_inner_iff eL α).1 hin
+  have hin := AGLEmbedding.mem_inner_of_pow_eq_one_of_not_dvd hp hnd
+    (f := MulAut.congr eL α) (by rw [← map_pow, hαp, map_one])
+  exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv eL α).1 hin
 
 end ThirdDisjunct
 
@@ -149,7 +122,7 @@ theorem chevTwoOuterPElementIsLThree_of_fixesPair
   by_cases h3 : p = 3 ∧ IsLThreeTwo ↥L
   · exact h3
   · exfalso
-    have hα := conjNormal_not_mem_inner hCL hdL
+    have hα := UniquenessCase.PartTwo.Inputs1719.UCTenSeven.conjNormal_not_mem_inner hCL hdL
     have hαp : (MulAut.conjNormal d : MulAut ↥L) ^ p = 1 := by rw [← map_pow, hdp, map_one]
     have key : FixesIndepPair p (MulAut.conjNormal d : MulAut ↥L) → False := fun h =>
       outerPElement_false_of_fixesPair hp hCL hE2 hdL hdp h

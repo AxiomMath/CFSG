@@ -36,46 +36,6 @@ element of `Y` inverted by `z` fixes a unique right coset of `Y`. -/
   ∀ y : H, y ∈ Y → y ≠ 1 → z * y * z⁻¹ = y⁻¹ →
     ∃! omega : conjugateCosetSpace Y, y • omega = omega
 
-private theorem mem_normalizer_zpowers_of_inverts
-    {G : Type*} [Group G] {z y : G}
-    (hz : IsInvolution z) (hinv : z * y * z⁻¹ = y⁻¹) :
-    z ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  have hsemi : SemiconjBy z y y⁻¹ := by
-    rw [SemiconjBy]
-    calc
-      z * y = (z * y * z⁻¹) * z := by simp [mul_assoc]
-      _ = y⁻¹ * z := by rw [hinv]
-  have hforward : ∀ x : G, x ∈ Subgroup.zpowers y →
-      z * x * z⁻¹ ∈ Subgroup.zpowers y := by
-    intro x hx
-    rcases Subgroup.mem_zpowers_iff.mp hx with ⟨n, rfl⟩
-    rw [Subgroup.mem_zpowers_iff]
-    refine ⟨-n, ?_⟩
-    have hpow := hsemi.zpow_right n
-    rw [SemiconjBy] at hpow
-    calc
-      y ^ (-n) = (y⁻¹) ^ n := by simp
-      _ = z * y ^ n * z⁻¹ := by
-        symm
-        calc
-          z * y ^ n * z⁻¹ = (y⁻¹ ^ n * z) * z⁻¹ := by rw [hpow]
-          _ = y⁻¹ ^ n := by simp
-  intro x
-  constructor
-  · exact hforward x
-  · intro hx
-    have h2 := hforward (z * x * z⁻¹) hx
-    have hzz : z * z = 1 := by
-      simpa [pow_two] using hz.sq_eq_one
-    have heq : z * (z * x * z⁻¹) * z⁻¹ = x := by
-      rw [hz.inv_eq_self]
-      calc
-        z * (z * x * z) * z = (z * z) * x * (z * z) := by group
-        _ = x := by rw [hzz]; simp
-    rw [heq] at h2
-    exact h2
-
 private theorem not_zpowers_le_centralizer_of_odd_order_of_inverts
     {G : Type*} [Group G] [Finite G]
     {z y : G} (hyne : y ≠ 1) (hinv : z * y * z⁻¹ = y⁻¹)
@@ -114,7 +74,7 @@ private theorem existsUnique_fixed_coset_of_odd_order_of_theorem4b
     dsimp [W]
     exact Subgroup.zpowers_le.mpr hyM
   have hzNorm : z ∈ Subgroup.normalizer (W : Set G) := by
-    simpa [W] using mem_normalizer_zpowers_of_inverts hz hinv
+    simpa [W] using theorem4b_mem_normalizer_zpowers_of_inverts hz hinv
   have hnot : ¬ W ≤ Subgroup.centralizer ({z} : Set G) := by
     simpa [W] using
       not_zpowers_le_centralizer_of_odd_order_of_inverts hyne hinv hodd
@@ -155,7 +115,7 @@ private theorem existsUnique_fixed_coset_of_even_order
   let alpha : conjugateCosetSpace M := QuotientGroup.mk 1
   have hyalpha : y • alpha = alpha := by
     apply MulAction.mem_stabilizer_iff.mp
-    rw [baseCoset_stabilizer M]
+    rw [MulAction.stabilizer_quotient M]
     exact hyM
   refine ⟨alpha, hyalpha, ?_⟩
   intro eta heta
@@ -167,7 +127,7 @@ private theorem existsUnique_fixed_coset_of_even_order
     MulAction.mem_stabilizer_iff.mp hwStab
   have hwalpha : (w : G) • alpha = alpha := by
     apply MulAction.mem_stabilizer_iff.mp
-    rw [baseCoset_stabilizer M]
+    rw [MulAction.stabilizer_quotient M]
     exact (Subgroup.zpowers_le.mpr hyM) w.property
   exact (hunique eta hweta).trans (hunique alpha hwalpha).symm
 
@@ -231,7 +191,7 @@ private theorem existsUnique_fixed_coset_comap_of_ambient
   let alpha : conjugateCosetSpace (M.comap H.subtype) := QuotientGroup.mk 1
   have hyalpha : y • alpha = alpha := by
     apply MulAction.mem_stabilizer_iff.mp
-    rw [baseCoset_stabilizer]
+    rw [MulAction.stabilizer_quotient]
     exact hyM
   refine ⟨alpha, hyalpha, ?_⟩
   intro eta heta
@@ -311,10 +271,10 @@ private theorem lemma312_fixedPointCondition_centralizes_normal_le
     let alpha : conjugateCosetSpace Y := QuotientGroup.mk 1
     have hcalpha : c • alpha = alpha := by
       apply MulAction.mem_stabilizer_iff.mp
-      rw [baseCoset_stabilizer]
+      rw [MulAction.stabilizer_quotient]
       exact hcY
     have hYlt : Y < ⊤ := lt_top_iff_ne_top.mpr hYproper
-    obtain ⟨g, _hgTop, hgY⟩ := _root_.IsConcreteLE.exists_of_lt hYlt
+    obtain ⟨g, _hgTop, hgY⟩ := _root_.exists_mem_notMem_of_lt hYlt
     let beta : conjugateCosetSpace Y := QuotientGroup.mk g
     have hcbeta : c • beta = beta := by
       rw [fixed_coset_iff_mem_rightConjugate]
@@ -356,7 +316,7 @@ private theorem lemma312_normal_le_stronglyEmbedded_card_odd
   have hnData := orderOf_eq_prime_iff.mp hnOrderH
   have hnInv : IsInvolution (n : H) := ⟨hnData.2, hnData.1⟩
   have hYlt : Y < ⊤ := lt_top_iff_ne_top.mpr hY.ne_top
-  obtain ⟨g, _hgTop, hgY⟩ := _root_.IsConcreteLE.exists_of_lt hYlt
+  obtain ⟨g, _hgTop, hgY⟩ := _root_.exists_mem_notMem_of_lt hYlt
   have hconjN : g * (n : H) * g⁻¹ ∈ N :=
     hNnormal.conj_mem (n : H) n.property g
   have hnRight : (n : H) ∈ rightConjugate Y g := by
@@ -364,27 +324,6 @@ private theorem lemma312_normal_le_stronglyEmbedded_card_odd
       (g := g) (hNY hconjN)
     simpa [rightConjugateElem, mul_assoc] using hmem
   exact hY.2.2 hgY (hNY n.property) hnRight hnInv
-
-/-- An ambient involution remains an involution after quotienting by a normal
-odd-order subgroup. -/
-private theorem lemma312_quotient_involution_of_odd_kernel
-    {H : Type u} [Group H] [Finite H]
-    (N : Subgroup H) [N.Normal] (hNodd : Odd (Nat.card N))
-    {z : H} (hz : IsInvolution z) :
-    IsInvolution (QuotientGroup.mk' N z) := by
-  constructor
-  · intro hzq
-    have hzN : z ∈ N :=
-      (QuotientGroup.eq_one_iff (N := N) z).mp hzq
-    let zN : N := ⟨z, hzN⟩
-    have hzNI : IsInvolution zN := IsInvolution.subtype hz hzN
-    have horder : orderOf zN = 2 :=
-      orderOf_eq_prime hzNI.sq_eq_one hzNI.ne_one
-    have hdvd : 2 ∣ Nat.card N := by
-      rw [← horder]
-      exact orderOf_dvd_natCard zN
-    exact hNodd.not_two_dvd_nat hdvd
-  · simpa using congrArg (QuotientGroup.mk' N) hz.sq_eq_one
 
 private noncomputable def lemma312QuotientCosetMap
     {H : Type*} [Group H] (Y N : Subgroup H) [N.Normal] :
@@ -483,69 +422,6 @@ private theorem lemma312_inverts_of_mul_isInvolution
     mul_eq_one_iff_eq_inv.mp hprod
   simpa [hz.inv_eq_self] using htmp
 
-private theorem lemma312_exists_involution_lift_of_odd_kernel
-    {H : Type*} [Group H] [Finite H]
-    (N : Subgroup H) [N.Normal] (hNodd : Odd (Nat.card N))
-    {xq : H ⧸ N} (hxq : IsInvolution xq) :
-    ∃ x : H, IsInvolution x ∧ QuotientGroup.mk' N x = xq := by
-  let q : H →* H ⧸ N := QuotientGroup.mk' N
-  let W : Subgroup (H ⧸ N) := Subgroup.zpowers xq
-  let P : Subgroup H := W.comap q
-  obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective N xq
-  have hxP : x ∈ P := by
-    change q x ∈ W
-    rw [hx]
-    exact Subgroup.mem_zpowers xq
-  let xP : P := ⟨x, hxP⟩
-  have hxqOrder : orderOf xq = 2 :=
-    orderOf_eq_prime hxq.sq_eq_one hxq.ne_one
-  have htwoOrderX : 2 ∣ orderOf x := by
-    rw [← hxqOrder, ← hx]
-    exact orderOf_map_dvd q x
-  have htwoCardP : 2 ∣ Nat.card P := by
-    apply htwoOrderX.trans
-    change orderOf (xP : H) ∣ Nat.card P
-    rw [Subgroup.orderOf_coe]
-    exact orderOf_dvd_natCard xP
-  obtain ⟨t, htOrder⟩ :=
-    exists_prime_orderOf_dvd_card' (G := P) 2 htwoCardP
-  have htOrderH : orderOf (t : H) = 2 := by
-    rw [Subgroup.orderOf_coe]
-    exact htOrder
-  have htData := orderOf_eq_prime_iff.mp htOrderH
-  have htInv : IsInvolution (t : H) := ⟨htData.2, htData.1⟩
-  have hqtNe : q (t : H) ≠ 1 := by
-    intro hqt
-    have htN : (t : H) ∈ N :=
-      (QuotientGroup.eq_one_iff (N := N) (t : H)).mp hqt
-    let tN : N := ⟨(t : H), htN⟩
-    have htNI : IsInvolution tN := IsInvolution.subtype htInv htN
-    have htNOrder : orderOf tN = 2 :=
-      orderOf_eq_prime htNI.sq_eq_one htNI.ne_one
-    have hdvd : 2 ∣ Nat.card N := by
-      rw [← htNOrder]
-      exact orderOf_dvd_natCard tN
-    exact hNodd.not_two_dvd_nat hdvd
-  have hqtW : q (t : H) ∈ W := t.property
-  have hxqW : xq ∈ W := Subgroup.mem_zpowers xq
-  have hcardW : Nat.card W = 2 := by
-    simpa [W, Nat.card_zpowers] using hxqOrder
-  have huniqueW :
-      ∀ a b : W, a ≠ 1 → b ≠ 1 → a = b := by
-    obtain ⟨w, hwne, hwuniq⟩ :=
-      (Nat.card_eq_two_iff' (1 : W)).mp hcardW
-    intro a b ha hb
-    exact (hwuniq a ha).trans (hwuniq b hb).symm
-  have hqtEq : q (t : H) = xq := by
-    have hsub : (⟨q (t : H), hqtW⟩ : W) = ⟨xq, hxqW⟩ := by
-      apply huniqueW
-      · intro h
-        exact hqtNe (congrArg Subtype.val h)
-      · intro h
-        exact hxq.ne_one (congrArg Subtype.val h)
-    exact congrArg Subtype.val hsub
-  exact ⟨(t : H), htInv, hqtEq⟩
-
 private theorem lemma312_fixedPointCondition_quotient_of_odd_kernel
     {H : Type*} [Group H] [Finite H]
     (Y N : Subgroup H) [N.Normal] (hNY : N ≤ Y)
@@ -592,7 +468,7 @@ private theorem lemma312_fixedPointCondition_quotient_of_odd_kernel
       Y N hNY z (hfixed z hzY hz.ne_one hz_inverted)
   · have haInv : IsInvolution a := ⟨haOne, haSq⟩
     obtain ⟨t, ht, hqt⟩ :=
-      lemma312_exists_involution_lift_of_odd_kernel N hNodd haInv
+      exists_involution_lift_of_odd_kernel N hNodd haInv
     have htaYq : q t ∈ Y.map q := by
       rw [hqt]
       exact (Y.map q).mul_mem
@@ -729,15 +605,6 @@ public theorem IsStronglyEmbedded.normal_le_card_odd
     [N.Normal] (hNY : N ≤ Y) :
     Odd (Nat.card N) :=
   lemma312_normal_le_stronglyEmbedded_card_odd hY inferInstance hNY
-
-/-- An involution remains an involution after quotienting by a normal
-odd-order subgroup. -/
-public theorem IsInvolution.quotient_mk_of_odd_kernel
-    {H : Type u} [Group H] [Finite H]
-    (N : Subgroup H) [N.Normal] (hNodd : Odd (Nat.card N))
-    {z : H} (hz : IsInvolution z) :
-    IsInvolution (QuotientGroup.mk' N z) :=
-  lemma312_quotient_involution_of_odd_kernel N hNodd hz
 
 /-- A homomorphism carries a conjugate subgroup to the conjugate of its
 image. -/
@@ -935,50 +802,6 @@ private theorem lemma312_involution_eq_of_quotient_eq_of_odd_kernel
   have h := congrArg (fun t : H => t * z) hd_one
   simpa [mul_assoc] using h
 
-/-- An involution acting fixed-point freely on an abelian normal subgroup
-acts on that subgroup by inversion. -/
-private theorem lemma312_conjugates_eq_inv_of_fixedPoint_free_involution
-    {H : Type u} [Group H] (N : Subgroup H) [N.Normal]
-    (hNcomm : IsMulCommutative N) {y : H} (hy : IsInvolution y)
-    (hfixedFree : N ⊓ Subgroup.centralizer ({y} : Set H) = ⊥) :
-    ∀ n : H, n ∈ N → y * n * y⁻¹ = n⁻¹ := by
-  intro n hn
-  let d : H := n * (y * n * y⁻¹)
-  have hynN : y * n * y⁻¹ ∈ N := by
-    exact (inferInstance : N.Normal).conj_mem n hn y
-  have hdN : d ∈ N := by
-    exact N.mul_mem hn hynN
-  have hcommN : ∀ a b : H, a ∈ N → b ∈ N → a * b = b * a := by
-    intro a b ha hb
-    let : IsMulCommutative N := hNcomm
-    exact congrArg Subtype.val (mul_comm (⟨a, ha⟩ : N) ⟨b, hb⟩)
-  have hd_fix : y * d * y⁻¹ = d := by
-    dsimp [d]
-    have hy2 : y * y = 1 := by
-      simpa [pow_two] using hy.sq_eq_one
-    have hnn : n * (y * n * y⁻¹) = (y * n * y⁻¹) * n :=
-      hcommN n (y * n * y⁻¹) hn hynN
-    calc
-      y * (n * (y * n * y⁻¹)) * y⁻¹ =
-          y * ((y * n * y⁻¹) * n) * y⁻¹ := by rw [hnn]
-      _ = n * (y * n * y⁻¹) := by
-        rw [hy.inv_eq_self]
-        calc
-          y * (y * n * y * n) * y = (y * y) * n * (y * n * y) := by group
-          _ = n * (y * n * y) := by rw [hy2]; simp
-  have hdC : d ∈ Subgroup.centralizer ({y} : Set H) := by
-    apply Subgroup.mem_centralizer_singleton_iff.mpr
-    rw [commute_iff_eq]
-    have hmul := congrArg (fun t : H => t * y) hd_fix
-    simpa [mul_assoc] using hmul.symm
-  have hd_bot : d ∈ (N ⊓ Subgroup.centralizer ({y} : Set H)) := ⟨hdN, hdC⟩
-  have hd_one : d = 1 := by
-    rw [hfixedFree] at hd_bot
-    exact hd_bot
-  dsimp [d] at hd_one
-  have hn_eq : n = (y * n * y⁻¹)⁻¹ := mul_eq_one_iff_eq_inv.mp hd_one
-  simpa using (congrArg Inv.inv hn_eq).symm
-
 /-- The faithful maximal branch of Lemma 3.12.  The hypothesis says exactly
 that the coset action has no nontrivial normal kernel inside `Y`. -/
 private theorem lemma312_unique_involution_of_maximal_faithful
@@ -1110,10 +933,10 @@ private theorem lemma312_unique_involution_of_maximal_faithful
       exact this
     · exact bot_le
   have hyInv : ∀ n : H, n ∈ N → y * n * y⁻¹ = n⁻¹ :=
-    lemma312_conjugates_eq_inv_of_fixedPoint_free_involution
+    lemma311_conjugates_eq_inv_of_fixedPoint_free_involution
       N hNcomm hy hyFixedFree
   have hzInv : ∀ n : H, n ∈ N → z * n * z⁻¹ = n⁻¹ :=
-    lemma312_conjugates_eq_inv_of_fixedPoint_free_involution
+    lemma311_conjugates_eq_inv_of_fixedPoint_free_involution
       N hNcomm hz hzFixedFree
   have hyzC : y * z ∈ C := by
     constructor

@@ -129,7 +129,7 @@ public theorem firstCaseCosetLayer_card
       refine ⟨?_, hX3, hd.2.2.1, hd.2.2.2⟩
       rw [hd.1, d.hK, hX3]
     have hvanish : ∀ n : ℕ, 5 ≤ n → cosetInvolution_b c.Hhat n = 0 :=
-      firstCase_klein_high_fiber_vanish_of_n_eq_four
+      firstCase_klein_high_fiber_vanish_of_restrictionSeven
         hmin c hfirst hklein h7strong
     have htotal : Nat.card {x : G // IsInvolution x} = 105 := by
       rw [d.h2_total, d.hK, hb1, hb2, hb3, hb4]
@@ -219,18 +219,6 @@ public def quotient_subgroup_stabilizer_equiv_inter_conjugate
     refine ⟨⟨h, hfix⟩, ?_⟩
     apply Subtype.ext
     rfl
-
-public theorem firstCase_hhat_card_72
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) (d : FirstCaseCountData c) :
-    Nat.card c.Hhat = 72 := by
-  have hidx : c.Hhat.index = 35 :=
-    (firstCase_index_card_of_countData c d).1
-  have hG : Nat.card G = 2520 := by
-    simpa using (firstCase_index_card_of_countData c d).2
-  have hm := c.Hhat.index_mul_card
-  rw [hidx, hG] at hm
-  omega
 
 /-- The full orbit of the base conjugate `U` is the whole conjugacy class. -/
 private def orbitBaseEquiv {G : Type u} [Group G] [Finite G]
@@ -378,7 +366,7 @@ private theorem firstCaseCosetLayer_four_orbit_card_private
   have horbit' : Nat.card (MulAction.orbit c.Hhat (q.1)) *
       Nat.card (MulAction.stabilizer c.Hhat (q.1)) = Nat.card c.Hhat := by
     simpa [Nat.card_eq_fintype_card] using horbit
-  rw [hstabcard, firstCase_hhat_card_72 c d] at horbit'
+  rw [hstabcard, hhat_card c d] at horbit'
   omega
 
 /-- Public form of the fibre-four orbit statement: a non-base coset with

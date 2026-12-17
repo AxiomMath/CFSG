@@ -37,16 +37,16 @@ private theorem degree_ne_eight
   obtain ⟨q,hq⟩ := exists_ne (1:Q)
   have hqG:q.val≠1 := fun h => hq (Subtype.ext h)
   let f := toPermHom G X q.val
-  have hsupp:(f.support:Set X)=(fixedPoints Q X)ᶜ := by
+  have hsupp:(f.supportFinset:Set X)=(fixedPoints Q X)ᶜ := by
     ext x
-    simp only [Finset.mem_coe,Equiv.Perm.mem_support,Set.mem_compl_iff]
+    simp only [Finset.mem_coe,Equiv.Perm.mem_supportFinset_iff,Set.mem_compl_iff]
     constructor
     · intro hx hfix
       exact hx (mem_fixedPoints.mp hfix q)
     · exact hsemi q.val q.property hqG x
-  have hsc:f.support.card=2 := by
+  have hsc:f.supportFinset.card=2 := by
     rw [←Set.ncard_coe_finset,hsupp,Set.ncard_compl,←Nat.card_coe_set_eq,hfix,hcard]
-  obtain ⟨u,v,huv,hf⟩ := Equiv.Perm.card_support_eq_two.mp hsc
+  obtain ⟨u,v,huv,hf⟩ := Equiv.Perm.card_supportFinset_eq_two.mp hsc
   exact EvenLocalNoSwap.no_swap (by omega) hlocal q.val u v huv hf
 
 theorem ten_le_degree

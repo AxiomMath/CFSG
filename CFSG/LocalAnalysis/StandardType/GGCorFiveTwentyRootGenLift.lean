@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrReflGenOver
 public import CFSG.LocalAnalysis.StandardType.GGNbrReflectionLift
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestTypeA
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalanceBasic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

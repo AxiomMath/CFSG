@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec19.Step1919Narrow
 public import CFSG.RankThree.PartTwo.Sec19.Step1919NarrowRank
 import CFSG.RankThree.PartTwo.Sec19.Step199Proof
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -68,25 +71,6 @@ theorem conj_mem_cenMod {M K : Subgroup G} {w x : G} (hw : w ∈ M) (hx : x ∈ 
   rw [e]
   exact h1
 
-omit [Finite G] in
-theorem le_normalizer_of_le {E X Y : Subgroup G} (hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a)
-    (hXE : X ≤ E) (hYE : Y ≤ E) : X ≤ Subgroup.normalizer (Y : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [hEc g (hXE hg) h (hYE hh), mul_inv_cancel_right]
-    exact hh
-  · intro hh
-    have hw := hYE hh
-    have e : h = g * h * g⁻¹ := by
-      calc h = g⁻¹ * (g * h * g⁻¹) * g := by group
-        _ = (g * h * g⁻¹) * g⁻¹ * g := by rw [hEc g⁻¹ (E.inv_mem (hXE hg)) _ hw]
-        _ = g * h * g⁻¹ := by group
-    rw [e]
-    exact hh
-
 theorem card_le_of_chain {E : Subgroup G} (hEc : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a)
     (hEe : ∀ e ∈ E, e ^ 3 = 1) {x₁ x₂ x₃ x₄ : G} (h₁ : x₁ ∈ E) (h₂ : x₂ ∈ E) (h₃ : x₃ ∈ E)
     (h₄ : x₄ ∈ E) (hn₁ : x₁ ≠ 1) (hn₂ : x₂ ∉ Subgroup.zpowers x₁)
@@ -105,11 +89,11 @@ theorem card_le_of_chain {E : Subgroup G} (hEc : ∀ a ∈ E, ∀ b ∈ E, a * b
   have h1 : Nat.card (Subgroup.zpowers x₁) = 3 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (hEe _ h₁) hn₁
-  have h2 := Step1919NarrowRank.card_sup_zpowers_of_orderOf _ (ho h₂ hn₂) hn₂
+  have h2 := Sec20.Res7.card_sup_zpowers _ (ho h₂ hn₂) hn₂
     (fun z hz => hEc z (hV₁E hz) x₂ h₂)
-  have h3 := Step1919NarrowRank.card_sup_zpowers_of_orderOf _ (ho h₃ hn₃) hn₃
+  have h3 := Sec20.Res7.card_sup_zpowers _ (ho h₃ hn₃) hn₃
     (fun z hz => hEc z (hV₂E hz) x₃ h₃)
-  have h4 := Step1919NarrowRank.card_sup_zpowers_of_orderOf _ (ho h₄ hn₄) hn₄
+  have h4 := Sec20.Res7.card_sup_zpowers _ (ho h₄ hn₄) hn₄
     (fun z hz => hEc z (hV₃E hz) x₄ h₄)
   have h5 := Subgroup.card_le_of_le hV₄E
   rw [h4, h3, h2, h1] at h5
@@ -142,8 +126,8 @@ theorem map_conj_ne_of_pow {K : Subgroup G} {w : G} (hw : ∃ k : ℕ, w ^ 3 ^ k
   · exact hwK (mem_normalizer_of_sq_mem hw (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h.symm))
   · apply h1
     have h3 := congrArg (Subgroup.map (MulAut.conj w⁻¹).toMonoidHom) h
-    rw [Step199Proof.map_conj_map_conj, Step199Proof.map_conj_map_conj, inv_mul_cancel,
-      Step199Proof.map_conj_one, show w⁻¹ * (w * w) = w by group] at h3
+    rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel,
+      conj_map_one, show w⁻¹ * (w * w) = w by group] at h3
     exact h3
 
 theorem conj_eq_of_mem_zpowers {u x : G} (hu : ∃ k : ℕ, u ^ 3 ^ k = 1) (hx3 : x ^ 3 = 1)
@@ -195,9 +179,9 @@ theorem card_eq_of_chain3 {E : Subgroup G} (hEc : ∀ a ∈ E, ∀ b ∈ E, a * 
   have h1 : Nat.card (Subgroup.zpowers x₁) = 3 := by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (hEe _ h₁) hn₁
-  have h2 := Step1919NarrowRank.card_sup_zpowers_of_orderOf _ (ho h₂ hn₂) hn₂
+  have h2 := Sec20.Res7.card_sup_zpowers _ (ho h₂ hn₂) hn₂
     (fun z hz => hEc z (hV₁E hz) x₂ h₂)
-  have h3 := Step1919NarrowRank.card_sup_zpowers_of_orderOf _ (ho h₃ hn₃) hn₃
+  have h3 := Sec20.Res7.card_sup_zpowers _ (ho h₃ hn₃) hn₃
     (fun z hz => hEc z (hV₂E hz) x₃ h₃)
   rw [h3, h2, h1]
 
@@ -290,13 +274,13 @@ theorem false_of_not_mem_normalizer {M E F K K' K'' : Subgroup G}
   have hx''V : x'' ∉ Subgroup.zpowers x' :=
     not_mem_of_le_cenMod (Subgroup.zpowers_le.mpr (mem_cenMod_of_ne hK' hK'' h23 hx'K)) hx''n
   have hV9 : Nat.card V = 9 := by
-    rw [hVdef, Step1919NarrowRank.card_sup_zpowers_of_orderOf _
+    rw [hVdef, Sec20.Res7.card_sup_zpowers _
       (orderOf_eq_prime (hEe _ hx''E) (fun h => hx''V (h ▸ Subgroup.one_mem _))) hx''V
       (fun z hz => hEc z ((Subgroup.zpowers_le.mpr hx'E) hz) x'' hx''E), Nat.card_zpowers,
       orderOf_eq_prime (hEe _ hx'E) hx'1]
   have hFV : F ⊓ V ≠ ⊥ := by
     intro h
-    have h1 := Sec6.card_sup_mul_card_inf (le_normalizer_of_le hEc hFE hVE)
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (le_normalizer_of_le_comm hEc hFE hVE)
     rw [h, Subgroup.card_bot, mul_one, hF9, hV9] at h1
     have h2 : Nat.card (F ⊔ V : Subgroup G) ≤ 27 := hE27 ▸ Subgroup.card_le_of_le (sup_le hFE hVE)
     omega

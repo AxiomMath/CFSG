@@ -1,6 +1,20 @@
 module
 
 public import CFSG.Milestones.ASVolI.C5Maximal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
+import CFSG.Shared.Quasithin.Background.A1cTransfer
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -14,7 +28,7 @@ open scoped commutatorElement
 
 theorem burnsideC56_b_mem_self {G : Type} [Group G] (TH K₁ : Subgroup G) :
     K₁ ∈ conjSubgroupsBy TH K₁ :=
-  ⟨1, TH.one_mem, (burnsideC5h_c54_conjByElt_one K₁).symm⟩
+  ⟨1, TH.one_mem, (C2Eleven.conjByElt_one K₁).symm⟩
 
 theorem burnsideC56_b_mem_conj {G : Type} [Group G] {TH K₁ : Subgroup G} {t : G} (ht : t ∈ TH) :
     conjByElt t K₁ ∈ conjSubgroupsBy TH K₁ := ⟨t, ht, rfl⟩
@@ -33,9 +47,9 @@ include h
 
 theorem conj_cases {a : G} (ha : a ∈ TH) : conjByElt a K₁ = K₁ ∨ conjByElt a K₁ = conjByElt t K₁ := by
   rcases h.set.config.card_le 1 TH.one_mem t h.ht a ha with h1 | h1 | h1
-  · rw [burnsideC5h_c54_conjByElt_one] at h1
+  · rw [C2Eleven.conjByElt_one] at h1
     exact absurd h1.symm h.hne
-  · rw [burnsideC5h_c54_conjByElt_one] at h1
+  · rw [C2Eleven.conjByElt_one] at h1
     exact Or.inl h1.symm
   · exact Or.inr h1.symm
 
@@ -45,8 +59,8 @@ theorem mem_cases {L : Subgroup G} (hL : L ∈ conjSubgroupsBy TH K₁) : L = K�
 
 theorem K₂_le_centralizer : conjByElt t K₁ ≤ Subgroup.centralizer (K₁ : Set G) := by
   have := h.set.config.commute t h.ht 1 TH.one_mem (by
-    rw [burnsideC5h_c54_conjByElt_one]; exact h.hne)
-  rwa [burnsideC5h_c54_conjByElt_one] at this
+    rw [C2Eleven.conjByElt_one]; exact h.hne)
+  rwa [C2Eleven.conjByElt_one] at this
 
 theorem K₁_le_centralizer : K₁ ≤ Subgroup.centralizer (conjByElt t K₁ : Set G) := by
   intro a ha
@@ -64,7 +78,7 @@ theorem oTwoUpper_eq : oTwoUpper H = K₁ ⊔ conjByElt t K₁ := by
     · rw [h1]; exact le_sup_left
     · rw [h1]; exact le_sup_right
   · have := le_iSup₂ (f := fun (a : G) (_ : a ∈ TH) => conjByElt a K₁) 1 TH.one_mem
-    rwa [burnsideC5h_c54_conjByElt_one] at this
+    rwa [C2Eleven.conjByElt_one] at this
   · exact le_iSup₂ (f := fun (a : G) (_ : a ∈ TH) => conjByElt a K₁) t h.ht
 
 theorem iSup_eq : (⨆ Ki ∈ conjSubgroupsBy TH K₁, blockU Ki : Subgroup G) =
@@ -91,7 +105,7 @@ theorem mem_normalizer₂ {a : G} (ha : a ∈ TH) (haN : a ∈ Subgroup.normaliz
     rw [C116Two.conjByElt_mul, ← mul_assoc, inv_mul_cancel, one_mul] at h3
     rw [h3]
     have h4 : conjByElt a⁻¹ (conjByElt a K₁) = conjByElt a⁻¹ K₁ := by rw [h2]
-    rw [C116Two.conjByElt_inv_conjByElt] at h4
+    rw [C24Pf.conjByElt_inv_conjByElt] at h4
     exact h4.symm
   · exact h1
 
@@ -115,7 +129,7 @@ theorem conj₂_eq_of_not_mem {a : G} (ha : a ∈ TH) (haN : a ∉ Subgroup.norm
     rw [← h2] at h3
     have h4 : conjByElt a⁻¹ (conjByElt a (conjByElt a K₁)) = conjByElt a⁻¹ (conjByElt a K₁) := by
       rw [h3]
-    rw [C116Two.conjByElt_inv_conjByElt, C116Two.conjByElt_inv_conjByElt] at h4
+    rw [C24Pf.conjByElt_inv_conjByElt, C24Pf.conjByElt_inv_conjByElt] at h4
     exact h4
 
 theorem config₂ : BlockConfig H TH R (conjByElt t K₁) := by
@@ -151,25 +165,11 @@ theorem burnsideC56_b_conjByElt_eq_bot {G : Type} [Group G] (g : G) {A : Subgrou
   constructor
   · intro hA
     have := congrArg (conjByElt g⁻¹) hA
-    rw [C116Two.conjByElt_inv_conjByElt] at this
+    rw [C24Pf.conjByElt_inv_conjByElt] at this
     rw [this]
     exact Subgroup.map_bot _
   · rintro rfl
     exact Subgroup.map_bot _
-
-theorem burnsideC56_b_centralizer_sup {G : Type} [Group G] (A B : Subgroup G) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer (B : Set G) := by
-  refine le_antisymm (le_inf (Subgroup.centralizer_le (SetLike.coe_mono le_sup_left))
-    (Subgroup.centralizer_le (SetLike.coe_mono le_sup_right))) ?_
-  rintro c ⟨hA, hB⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro g hg
-  have hle : A ⊔ B ≤ Subgroup.centralizer ({c} : Set G) := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hA a ha)
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hB b hb)
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hle hg)
 
 theorem burnsideC56_b_c54 (h116 : C_1_16) {G : Type} [Group G] [Finite G]
     {H M₀ TH R K₁ : Subgroup G} (hset : SetC53 H M₀ TH R K₁) {Ki : Subgroup G}
@@ -215,7 +215,7 @@ theorem burnsideC56_b_pCore_inf_le {G : Type} [Group G] [Finite G] {H M₀ TH R 
     sup_le (oTwoUpper_le H) (hset.hyp1.R_le.trans hset.hyp1.sylow.1)
   refine C1.le_pCoreOf_of_normalized inf_le_right (fun g hg => ?_)
     ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H).to_le inf_le_left)
-  exact C5.mem_normalizer_inf
+  exact mem_normalizer_inf_of_mem
     (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H (hKRH hg))
     (Subgroup.le_normalizer hg)
 
@@ -255,21 +255,13 @@ theorem burnsideC56_b_U_le_pCoreK {G : Type} [Group G] [Finite G] {H M₀ TH R K
   rw [commutatorElement_def, mul_assoc, mul_assoc, ← mul_assoc k]
   exact mul_mem hp h1
 
-theorem burnsideC56_b_pCoreK_le {G : Type} [Group G] [Finite G] (H : Subgroup G) :
-    pCoreOf 2 (oTwoUpper H) ≤ pCoreOf 2 H := by
-  refine C1.le_pCoreOf_of_normalized
-    ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _).trans (oTwoUpper_le H)) ?_
-    (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _)
-  exact (le_normalizer_oTwoUpper H).trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (oTwoUpper H))
-
 theorem burnsideC56_b_x_not_mem_TH {G : Type} [Group G] [Finite G] {H M₀ TH R K₁ : Subgroup G}
     (hset : SetC53 H M₀ TH R K₁) {x : G} (hx : GoodX H M₀ K₁ x) : x ∉ TH := by
   intro hxT
   have hUO : blockU K₁ ≤ pCoreOf 2 H :=
     (le_iSup₂ (f := fun (L : Subgroup G) (_ : L ∈ conjSubgroupsBy TH K₁) => blockU L) K₁
       (burnsideC56_b_mem_self TH K₁)).trans
-      ((burnsideC56_b_U_le_pCoreK hset).trans (burnsideC56_b_pCoreK_le H))
+      ((burnsideC56_b_U_le_pCoreK hset).trans (FixR.pCoreOf_oTwoUpper_le H))
   have hxN : x ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H
       (Subgroup.le_normalizer (hset.hyp1.sylow.1 hxT))
@@ -279,13 +271,8 @@ theorem burnsideC56_b_x_not_mem_TH {G : Type} [Group G] [Finite G] {H M₀ TH R 
 
 theorem burnsideC56_b_H_eq {G : Type} [Group G] [Finite G] {H M₀ TH R K₁ : Subgroup G}
     (hset : SetC53 H M₀ TH R K₁) : TH ⊔ oTwoUpper H = H := by
-  rw [← CFSG.Quasithin.F6.twoResidual_eq_oTwoUpper]
+  rw [← H13.twoResidual_eq_oTwoUpper_bridge]
   exact sup_twoResidual_eq hset.hyp1.sylow
-
-theorem burnsideC56_b_sq_mem {G : Type} [Group G] {M₀ TH : Subgroup G}
-    (hidx : TH.relIndex M₀ = 2) {x : G} (hx : x ∈ M₀) : x * x ∈ TH := by
-  have := Subgroup.mul_self_mem_of_index_two (H := TH.subgroupOf M₀) hidx ⟨x, hx⟩
-  exact Subgroup.mem_subgroupOf.mp this
 
 theorem burnsideC56_b_noCommon {G : Type} [Group G] [Finite G] {H M₀ TH R K₁ : Subgroup G}
     (hset : SetC53 H M₀ TH R K₁) (hidx : TH.relIndex M₀ = 2) {x : G} (hx : GoodX H M₀ K₁ x)
@@ -300,11 +287,6 @@ theorem burnsideC56_b_noCommon {G : Type} [Group G] [Finite G] {H M₀ TH R K₁
     exact sup_le hTHX hKX
   by_contra hne
   exact hset.hyp2 X hXR hne (sup_le hM₀X hHX)
-
-theorem burnsideC56_b_x_norm_TH {G : Type} [Group G] {M₀ TH : Subgroup G} (hTH : TH ≤ M₀)
-    (hidx : TH.relIndex M₀ = 2) {x : G} (hx : x ∈ M₀) :
-    x ∈ Subgroup.normalizer (TH : Set G) :=
-  burnsideC5x_TH_conj_mem hTH hidx hx
 
 namespace burnsideC56_Two
 
@@ -408,7 +390,7 @@ theorem burnsideC56_s_decomp (hset : SetC53 H M₀ TH R K) (h1 : burnsideC5x_P1 
   obtain ⟨v, hv, q, hq, rfl⟩ := hs'
   have hq' : q ∈ blockU K ⊔ (baum R ⊓ Subgroup.centralizer (K : Set G)) := by
     rw [← h1.1]; exact hq
-  obtain ⟨u, hu, d, hd, rfl⟩ := C5.mem_sup_of_commute
+  obtain ⟨u, hu, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun u hu d hd => burnsideC56_s_D_comm_U hset hu hd) hq'
   exact ⟨v, hv, u, hu, d, hd, by group⟩
 
@@ -446,7 +428,7 @@ theorem burnsideC56_s_E_le_Z (hset : SetC53 H M₀ TH R K) (h1 : burnsideC5x_P1 
 theorem burnsideC56_s_D_le_C_sup (hset : SetC53 H M₀ TH R K) (h1 : burnsideC5x_P1 R K y) :
     baum R ⊓ Subgroup.centralizer (K : Set G) ≤
       Subgroup.centralizer ((blockU K ⊔ conjSubgroup (blockU K) y : Subgroup G) : Set G) := by
-  rw [burnsideC56_b_centralizer_sup]
+  rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
   refine le_inf (fun d hd => ?_) (burnsideC56_s_D_le_C h1)
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
@@ -460,10 +442,10 @@ theorem burnsideC56_s_CS (h116 : C_1_16) (hset : SetC53 H M₀ TH R K) (h1 : bur
   have hUS : blockU K ≤ baum R := hUQ.trans (hQ ▸ inf_le_left)
   apply le_antisymm
   · rintro c ⟨hcS, hcC⟩
-    rw [burnsideC56_b_centralizer_sup] at hcC
+    rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf] at hcC
     have hcQ : c ∈ blockU K ⊔ (baum R ⊓ Subgroup.centralizer (K : Set G)) := by
       rw [← h1.1, hQ]; exact ⟨hcS, hcC.1⟩
-    obtain ⟨u, hu, d, hd, rfl⟩ := C5.mem_sup_of_commute
+    obtain ⟨u, hu, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun u hu d hd => burnsideC56_s_D_comm_U hset hu hd) hcQ
     have huC : u ∈ Subgroup.centralizer ((conjSubgroup (blockU K) y : Subgroup G) : Set G) := by
       have : u = (u * d) * d⁻¹ := by group
@@ -476,7 +458,7 @@ theorem burnsideC56_s_CS (h116 : C_1_16) (hset : SetC53 H M₀ TH R K) (h1 : bur
     · exact hUS (burnsideC56_s_E_eq_inf h2 ▸ he : e ∈ blockU K ⊓ _).1
     · have he' : e ∈ blockU K ⊓ Subgroup.centralizer
           ((conjSubgroup (blockU K) y : Subgroup G) : Set G) := burnsideC56_s_E_eq_C h2 ▸ he
-      rw [burnsideC56_b_centralizer_sup]
+      rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
       refine Subgroup.mem_inf.mpr ⟨?_, he'.2⟩
       rw [Subgroup.mem_centralizer_iff]
       intro u hu
@@ -500,7 +482,7 @@ include h
 theorem D_eq : baum R ⊓ Subgroup.centralizer (oTwoUpper H : Set G) =
     (baum R ⊓ Subgroup.centralizer (K₁ : Set G)) ⊓
       (baum R ⊓ Subgroup.centralizer (conjByElt t K₁ : Set G)) := by
-  rw [h.oTwoUpper_eq, burnsideC56_b_centralizer_sup]
+  rw [h.oTwoUpper_eq, LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
   ext g
   simp only [Subgroup.mem_inf]
   tauto
@@ -526,9 +508,9 @@ theorem TH_norm_U : TH ≤ Subgroup.normalizer
 
 theorem TH_norm_D : TH ≤ Subgroup.normalizer
     ((baum R ⊓ Subgroup.centralizer (oTwoUpper H : Set G) : Subgroup G) : Set G) := fun _a ha =>
-  C5.mem_normalizer_inf
+  mem_normalizer_inf_of_mem
     (normalizer_le_normalizer_baum R (h.set.hyp1.R_norm (h.set.hyp1.TH_le ha)))
-    (C5.mem_normalizer_centralizer (le_normalizer_oTwoUpper H (h.set.hyp1.sylow.1 ha)))
+    (mem_normalizer_centralizer_of_mem (le_normalizer_oTwoUpper H (h.set.hyp1.sylow.1 ha)))
 
 theorem D_le_CU : baum R ⊓ Subgroup.centralizer (oTwoUpper H : Set G) ≤
     Subgroup.centralizer ((blockU K₁ ⊔ blockU (conjByElt t K₁) : Subgroup G) : Set G) := by
@@ -582,7 +564,7 @@ theorem comm_V₁_V₂ {v w : G} (hv : v ∈ conjSubgroup (blockU K₁) y)
 
 theorem le_C₁ : blockU (conjByElt t K₁) ⊔ conjSubgroup (blockU (conjByElt t K₁)) y ≤
     Subgroup.centralizer ((blockU K₁ ⊔ conjSubgroup (blockU K₁) y : Subgroup G) : Set G) := by
-  rw [burnsideC56_b_centralizer_sup]
+  rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
   refine sup_le (le_inf (fun u hu => ?_) (fun u hu => ?_)) (le_inf (fun v hv => ?_) (fun v hv => ?_))
   · rw [Subgroup.mem_centralizer_iff]; intro a ha; exact p.two.U_comm ha hu
   · rw [Subgroup.mem_centralizer_iff]; intro a ha; exact p.comm_V₁_U₂ ha hu
@@ -619,7 +601,7 @@ theorem decomp {s : G} (hs : s ∈ baum R) :
     rw [this]
     exact mul_mem (inv_mem hvu) (burnsideC56_s_D_le_C_sup hset₁ p.p1₁ hd₁)
   rw [burnsideC56_s_CS p.h116 hset₁ p.p1₁ p.p2₁] at hd₂C
-  obtain ⟨e₁, he₁, d, hd, hd₂eq⟩ := C5.mem_sup_of_commute
+  obtain ⟨e₁, he₁, d, hd, hd₂eq⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun e he d hd => burnsideC56_s_D_comm_U hset₁ (p.E₁_le_U₁ he) hd) hd₂C
   have hdD : d ∈ baum R ⊓ Subgroup.centralizer (oTwoUpper H : Set G) := by
     rw [p.two.mem_D]
@@ -655,7 +637,7 @@ theorem D_le_CV : baum R ⊓ Subgroup.centralizer (oTwoUpper H : Set G) ≤
       conjSubgroup (blockU (conjByElt t K₁)) y : Subgroup G) : Set G) := by
   intro d hd
   rw [p.two.mem_D] at hd
-  rw [burnsideC56_b_centralizer_sup]
+  rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
   exact ⟨burnsideC56_s_D_le_C p.p1₁ hd.1, burnsideC56_s_D_le_C p.p1₂ hd.2⟩
 
 theorem CSU : baum R ⊓ Subgroup.centralizer
@@ -670,10 +652,10 @@ theorem CSU : baum R ⊓ Subgroup.centralizer
   apply le_antisymm
   · intro c hc
     obtain ⟨hcS, hcC⟩ := Subgroup.mem_inf.mp hc
-    rw [burnsideC56_b_centralizer_sup] at hcC
+    rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf] at hcC
     have hc1 : c ∈ blockU K₁ ⊔ (baum R ⊓ Subgroup.centralizer (K₁ : Set G)) := by
       rw [← p.p1₁.1, hQ₁]; exact ⟨hcS, hcC.1⟩
-    obtain ⟨u₁, hu₁, d₁, hd₁, rfl⟩ := C5.mem_sup_of_commute
+    obtain ⟨u₁, hu₁, d₁, hd₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun u hu d hd => burnsideC56_s_D_comm_U hset₁ hu hd) hc1
     have hd₁C : d₁ ∈ Subgroup.centralizer (blockU (conjByElt t K₁) : Set G) := by
       have : d₁ = u₁⁻¹ * (u₁ * d₁) := by group
@@ -685,7 +667,7 @@ theorem CSU : baum R ⊓ Subgroup.centralizer
     have hc2 : d₁ ∈ blockU (conjByElt t K₁) ⊔
         (baum R ⊓ Subgroup.centralizer (conjByElt t K₁ : Set G)) := by
       rw [← p.p1₂.1, hQ₂]; exact ⟨hd₁.1, hd₁C⟩
-    obtain ⟨u₂, hu₂, d₂, hd₂, rfl⟩ := C5.mem_sup_of_commute
+    obtain ⟨u₂, hu₂, d₂, hd₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun u hu d hd => burnsideC56_s_D_comm_U hset₂ hu hd) hc2
     have hdD : d₂ ∈ baum R ⊓ Subgroup.centralizer (oTwoUpper H : Set G) := by
       rw [p.two.mem_D]
@@ -724,7 +706,7 @@ theorem CS : baum R ⊓ Subgroup.centralizer (((blockU K₁ ⊔ blockU (conjByEl
       c ∈ Subgroup.centralizer ((blockU (conjByElt t K₁) ⊔
         conjSubgroup (blockU (conjByElt t K₁)) y : Subgroup G) : Set G) := by
     intro c
-    simp only [burnsideC56_b_centralizer_sup, Subgroup.mem_inf]
+    simp only [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, Subgroup.mem_inf]
     tauto
   apply le_antisymm
   · intro c hc
@@ -733,7 +715,7 @@ theorem CS : baum R ⊓ Subgroup.centralizer (((blockU K₁ ⊔ blockU (conjByEl
     have hc1 : c ∈ baum R ⊓ Subgroup.centralizer
         ((blockU K₁ ⊔ conjSubgroup (blockU K₁) y : Subgroup G) : Set G) := ⟨hcS, hcC.1⟩
     rw [burnsideC56_s_CS p.h116 hset₁ p.p1₁ p.p2₁] at hc1
-    obtain ⟨e₁, he₁, d₁, hd₁, rfl⟩ := C5.mem_sup_of_commute
+    obtain ⟨e₁, he₁, d₁, hd₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun e he d hd => burnsideC56_s_D_comm_U hset₁ (p.E₁_le_U₁ he) hd) hc1
     have hd₁C : d₁ ∈ baum R ⊓ Subgroup.centralizer ((blockU (conjByElt t K₁) ⊔
         conjSubgroup (blockU (conjByElt t K₁)) y : Subgroup G) : Set G) := by
@@ -742,7 +724,7 @@ theorem CS : baum R ⊓ Subgroup.centralizer (((blockU K₁ ⊔ blockU (conjByEl
       rw [this]
       exact mul_mem (inv_mem (p.le_C₂ (Subgroup.mem_sup_left (p.E₁_le_U₁ he₁)))) hcC.2
     rw [burnsideC56_s_CS p.h116 hset₂ p.p1₂ p.p2₂] at hd₁C
-    obtain ⟨e₂, he₂, d₂, hd₂, rfl⟩ := C5.mem_sup_of_commute
+    obtain ⟨e₂, he₂, d₂, hd₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun e he d hd => burnsideC56_s_D_comm_U hset₂ (p.E₂_le_U₂ he) hd) hd₁C
     have hdD : d₂ ∈ baum R ⊓ Subgroup.centralizer (oTwoUpper H : Set G) := by
       rw [p.two.mem_D]
@@ -767,7 +749,7 @@ theorem CS : baum R ⊓ Subgroup.centralizer (((blockU K₁ ⊔ blockU (conjByEl
     · exact burnsideC56_b_U_le_S p.h116 hset₁ (burnsideC56_b_mem_conj p.two.ht) (p.E₂_le_U₂ he)
     · exact Subgroup.centralizer_le (SetLike.coe_mono hSall)
         (burnsideC56_s_E_le_Z hset₂ p.p1₂ p.p2₂ he)
-    · rw [burnsideC56_b_centralizer_sup]
+    · rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
       exact ⟨p.two.D_le_CU hd, p.D_le_CV hd⟩
 
 end burnsideC56_PairY
@@ -813,10 +795,10 @@ theorem pairX' : burnsideC56_PairY H M₀ TH R K₁ t x⁻¹ := by
   obtain ⟨b1, b2, b3, -⟩ := h.h14 _ x⁻¹ h.two.set₂ h.good₂'
   exact ⟨h.two, h.h116, h.good₁', h.good₂', a1, a2, a3, b1, b2, b3⟩
 
-theorem sq_mem : x * x ∈ TH := burnsideC56_b_sq_mem h.hidx h.hx.1
+theorem sq_mem : x * x ∈ TH := mul_self_mem_S h.hidx h.hx.1
 
 theorem x_norm_TH : x ∈ Subgroup.normalizer (TH : Set G) :=
-  burnsideC56_b_x_norm_TH h.two.set.hyp1.TH_le h.hidx h.hx.1
+  burnsideC5x_TH_conj_mem h.two.set.hyp1.TH_le h.hidx h.hx.1
 
 theorem conj_conj_U :
     conjSubgroup (conjSubgroup (blockU K₁ ⊔ blockU (conjByElt t K₁)) x) x =
@@ -887,7 +869,7 @@ theorem frattini_ED {D' : Subgroup G} (hD'S : D' ≤ baum R) :
     (Subgroup.mem_centralizer_iff.mp (h.E_le_Z hw) d (hD'S hd)).symm
   refine AppCS2.frattiniOf_eq_of_mul (h.S_two.to_le (sup_le hES hD'S)) le_sup_right
     h.E_elem.1 h.E_elem.2 hWD fun e he => ?_
-  obtain ⟨w, hw, d, hd, rfl⟩ := C5.mem_sup_of_commute hWD he
+  obtain ⟨w, hw, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hWD he
   exact ⟨w, hw, d, hd, rfl⟩
 
 theorem frattini_conj :
@@ -936,7 +918,7 @@ theorem D_inf_conj : (baum R ⊓ Subgroup.centralizer (oTwoUpper H : Set G)) ⊓
   have hTHDx : TH ≤ Subgroup.normalizer ((conjSubgroup D x : Subgroup G) : Set G) :=
     C5.le_normalizer_conj h.x_norm_TH hTHD
   refine h.noCommon (inf_le_left.trans (inf_le_left.trans (C1GN.baum_le R)))
-    (fun a ha => C5.mem_normalizer_inf (hTHD ha) (hTHDx ha)) (burnsideC56_S7.K_norm_of_le_D inf_le_left) ?_
+    (fun a ha => mem_normalizer_inf_of_mem (hTHD ha) (hTHDx ha)) (burnsideC56_S7.K_norm_of_le_D inf_le_left) ?_
   rw [← conjSubgroup_eq_iff_mem_normalizer]
   show conjSubgroup (D ⊓ conjSubgroup D x) x = D ⊓ conjSubgroup D x
   rw [C5.conjSubgroup_inf, conjSubgroup_conjSubgroup, C5.conjSubgroup_eq_self (hTHD h.sq_mem),
@@ -948,7 +930,7 @@ theorem V₁_inf_C : conjSubgroup (blockU K₁) x ⊓ Subgroup.centralizer (bloc
   have e2 : conjSubgroup ⁅blockU K₁, baum R⁆ x = ⁅blockU K₁, baum R⁆ := h.pairX.p3₁
   rw [← e2]
   conv_rhs => rw [e1]
-  rw [C5.conjSubgroup_inf, C5.conjSubgroup_centralizer, C5.conjSubgroup_inv_conjSubgroup]
+  rw [C5.conjSubgroup_inf, C5.conjSubgroup_centralizer, E3.conjSubgroup_inv_conj]
 
 theorem V₂_inf_C : conjSubgroup (blockU (conjByElt t K₁)) x ⊓
     Subgroup.centralizer (blockU (conjByElt t K₁) : Set G) = ⁅blockU (conjByElt t K₁), baum R⁆ := by
@@ -957,7 +939,7 @@ theorem V₂_inf_C : conjSubgroup (blockU (conjByElt t K₁)) x ⊓
       ⁅blockU (conjByElt t K₁), baum R⁆ := h.pairX.p3₂
   rw [← e2]
   conv_rhs => rw [e1]
-  rw [C5.conjSubgroup_inf, C5.conjSubgroup_centralizer, C5.conjSubgroup_inv_conjSubgroup]
+  rw [C5.conjSubgroup_inf, C5.conjSubgroup_centralizer, E3.conjSubgroup_inv_conj]
 
 theorem U_inf : blockU K₁ ⊓ blockU (conjByElt t K₁) = ⊥ := by
   set U₁ := blockU K₁ with hU₁
@@ -976,8 +958,8 @@ theorem U_inf : blockU K₁ ⊓ blockU (conjByElt t K₁) = ⊥ := by
         C2Eleven.mem_normalizer_iff_conjByElt.mp (h.two.mem_normalizer₂ ha haN)]
     · rw [h.two.conj_eq_of_not_mem ha haN, h.two.conj₂_eq_of_not_mem ha haN, inf_comm]
   · rw [h.two.oTwoUpper_eq]
-    refine sup_le (fun k hk => C5.mem_normalizer_inf
-      (C1.mem_normalizer_blockU (Subgroup.le_normalizer hk)) ?_) (fun k hk => C5.mem_normalizer_inf
+    refine sup_le (fun k hk => mem_normalizer_inf_of_mem
+      (C1.mem_normalizer_blockU (Subgroup.le_normalizer hk)) ?_) (fun k hk => mem_normalizer_inf_of_mem
       ?_ (C1.mem_normalizer_blockU (Subgroup.le_normalizer hk)))
     · exact Subgroup.centralizer_le_normalizer _
         (Subgroup.centralizer_le (SetLike.coe_mono hU₂K) (h.two.K₁_le_centralizer hk))
@@ -1121,7 +1103,7 @@ theorem A₀_conj : conjSubgroup ((baum R ⊓ Subgroup.centralizer (oTwoUpper H 
 theorem TH_norm_A₀ : TH ≤ Subgroup.normalizer
     (((baum R ⊓ Subgroup.centralizer (oTwoUpper H : Set G)) ⊔
       (blockU K₁ ⊔ blockU (conjByElt t K₁)) : Subgroup G) : Set G) := fun _a ha =>
-  C1.mem_normalizer_sup (h.two.TH_norm_D ha) (h.two.TH_norm_U ha)
+  mem_normalizer_sup' (h.two.TH_norm_D ha) (h.two.TH_norm_U ha)
 
 theorem TH_norm_B₀ : TH ≤ Subgroup.normalizer
     (((baum R ⊓ Subgroup.centralizer (oTwoUpper H : Set G)) ⊔
@@ -1135,7 +1117,7 @@ theorem Q_inf : pCoreOf 2 (K₁ ⊔ baum R) ⊓ pCoreOf 2 (conjByElt t K₁ ⊔ 
       (blockU K₁ ⊔ blockU (conjByElt t K₁)) := by
   rw [h.A₀_eq, (burnsideC56_b_c54 h.h116 h.two.set (burnsideC56_b_mem_self TH K₁)).2.2,
     (burnsideC56_b_c54 h.h116 h.two.set₂ (burnsideC56_b_mem_self TH (conjByElt t K₁))).2.2,
-    burnsideC56_b_centralizer_sup]
+    LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
   ext g
   simp only [Subgroup.mem_inf]
   tauto
@@ -1145,8 +1127,8 @@ theorem S_norm_A₀ : baum R ≤ Subgroup.normalizer
       (blockU K₁ ⊔ blockU (conjByElt t K₁)) : Subgroup G) : Set G) := by
   rw [h.A₀_eq]
   intro s hs
-  exact C5.mem_normalizer_inf (Subgroup.le_normalizer hs) (C5.mem_normalizer_centralizer
-    (C1.mem_normalizer_sup (burnsideC56_s_S_norm_U h.h116 h.two.set hs)
+  exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hs) (mem_normalizer_centralizer_of_mem
+    (mem_normalizer_sup' (burnsideC56_s_S_norm_U h.h116 h.two.set hs)
       (burnsideC56_s_S_norm_U h.h116 h.two.set₂ hs)))
 
 theorem U_uniq {u₁ u₁' u₂ u₂' : G} (h1 : u₁ ∈ blockU K₁) (h1' : u₁' ∈ blockU K₁)
@@ -1176,7 +1158,7 @@ theorem CA₀ {A : Subgroup G} (hAS : A ≤ baum R) :
   apply le_antisymm
   · intro c hc
     obtain ⟨hc1, hc2⟩ := Subgroup.mem_inf.mp hc
-    obtain ⟨d, hd, u, hu, rfl⟩ := C5.mem_sup_of_commute (fun d hd u hu => h.D_comm_U hd hu) hc1
+    obtain ⟨d, hd, u, hu, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun d hd u hu => h.D_comm_U hd hu) hc1
     have huC : u ∈ Subgroup.centralizer (A : Set G) := by
       have : u = d⁻¹ * (d * u) := by group
       rw [this]
@@ -1191,7 +1173,7 @@ theorem CU {A : Subgroup G} (hAS : A ≤ baum R) :
   apply le_antisymm
   · intro c hc
     obtain ⟨hc1, hc2⟩ := Subgroup.mem_inf.mp hc
-    obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := C5.mem_sup_of_commute
+    obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha b hb => h.two.U_comm ha hb) hc1
     have key : ∀ a ∈ A, a * u₁ * a⁻¹ = u₁ ∧ a * u₂ * a⁻¹ = u₂ := by
       intro a ha
@@ -1220,13 +1202,6 @@ theorem CU {A : Subgroup G} (hAS : A ≤ baum R) :
     exact mul_mem (Subgroup.mem_sup_left ⟨hu₁, hc1'⟩) (Subgroup.mem_sup_right ⟨hu₂, hc2'⟩)
   · exact sup_le (inf_le_inf_right _ le_sup_left) (inf_le_inf_right _ le_sup_right)
 
-omit [Finite G] h in
-theorem card_sup_of_inf {X Y : Subgroup G} (hc : ∀ a ∈ X, ∀ b ∈ Y, a * b = b * a)
-    (hXY : X ⊓ Y = ⊥) : Nat.card ↥(X ⊔ Y) = Nat.card X * Nat.card Y := by
-  have := B2F.card_sup_mul_card_inf_of_commute hc
-  rw [hXY, Subgroup.card_bot, mul_one] at this
-  exact this
-
 theorem card_A₀ {A : Subgroup G} (hAS : A ≤ baum R) :
     Nat.card ↥((baum R ⊓ Subgroup.centralizer (oTwoUpper H : Set G)) ⊔
       (blockU K₁ ⊔ blockU (conjByElt t K₁))) =
@@ -1241,13 +1216,13 @@ theorem card_A₀ {A : Subgroup G} (hAS : A ≤ baum R) :
   set C := Subgroup.centralizer (A : Set G) with hC
   have hDA : D ≤ C := h.D_le_Z.trans (Subgroup.centralizer_le (SetLike.coe_mono hAS))
   have hU : Nat.card ↥(U₁ ⊔ U₂) = Nat.card U₁ * Nat.card U₂ :=
-    burnsideC56_S7.card_sup_of_inf (fun a ha b hb => h.two.U_comm ha hb) h.U_inf
+    card_sup_eq_mul (fun a ha b hb => h.two.U_comm ha hb) h.U_inf
   have hCU : Nat.card ↥((U₁ ⊓ C) ⊔ (U₂ ⊓ C)) = Nat.card ↥(U₁ ⊓ C) * Nat.card ↥(U₂ ⊓ C) :=
-    burnsideC56_S7.card_sup_of_inf (fun a ha b hb => h.two.U_comm ha.1 hb.1)
+    card_sup_eq_mul (fun a ha b hb => h.two.U_comm ha.1 hb.1)
       (le_bot_iff.mp (h.U_inf ▸ inf_le_inf inf_le_left inf_le_left))
-  have h1 := B2F.card_sup_mul_card_inf_of_commute (A := D) (B := U₁ ⊔ U₂)
+  have h1 := card_sup_mul_card_inf_of_comm (A := D) (B := U₁ ⊔ U₂)
     (fun d hd u hu => h.D_comm_U hd hu)
-  have h2 := B2F.card_sup_mul_card_inf_of_commute (A := D) (B := (U₁ ⊔ U₂) ⊓ C)
+  have h2 := card_sup_mul_card_inf_of_comm (A := D) (B := (U₁ ⊔ U₂) ⊓ C)
     (fun d hd u hu => h.D_comm_U hd hu.1)
   have hinf : D ⊓ ((U₁ ⊔ U₂) ⊓ C) = D ⊓ (U₁ ⊔ U₂) := by
     apply le_antisymm (inf_le_inf_left _ inf_le_left)
@@ -1375,11 +1350,7 @@ theorem le_Q_iff {A : Subgroup G} (hTH : TH ≤ Subgroup.normalizer (A : Set G))
   · intro hle
     have := Subgroup.map_mono (f := (MulAut.conj t⁻¹).toMonoidHom) hle
     change conjByElt t⁻¹ A ≤ conjByElt t⁻¹ (conjByElt t (pCoreOf 2 (K₁ ⊔ baum R))) at this
-    rwa [hAt', C116Two.conjByElt_inv_conjByElt] at this
-
-omit [Finite G] h in
-theorem le_S_of_max {A : Subgroup G} (hA : IsMaxElemAbelian R A) : A ≤ baum R :=
-  (le_iSup₂_of_le A hA le_rfl : A ≤ thompsonJ R).trans (C5.thompsonJ_le_baum' R)
+    rwa [hAt', C24Pf.conjByElt_inv_conjByElt] at this
 
 theorem A₀_max
     (hpb : ∀ K : Subgroup G, SetC53 H M₀ TH R K → ∀ A : Subgroup G, A ≤ baum R →
@@ -1389,8 +1360,8 @@ theorem A₀_max
       (blockU K₁ ⊔ blockU (conjByElt t K₁))) := by
   refine ⟨h.A₀_le_S.trans (C1GN.baum_le R), C5.isElemAbelian_two_iff.mpr h.A₀_elem,
     fun B hBR hBe => ?_⟩
-  obtain ⟨A, hA⟩ := GammaExtra.exists_isMaxElemAbelian R
-  have hAS := burnsideC56_S7.le_S_of_max hA
+  obtain ⟨A, hA⟩ := Quasithin.exists_isMaxElemAbelian R
+  have hAS := CGT.PushingUpLit.SYMB.le_baum_of_member hA
   have h1 : Nat.card B ≤ Nat.card A := hA.2.2 B hBR hBe
   exact h1.trans (h.offender hAS (C5.isElemAbelian_two_iff.mp hA.2.1)
     (hpb K₁ h.two.set A hAS) (hpb _ h.two.set₂ A hAS)).1
@@ -1427,7 +1398,7 @@ theorem core
   set Q₁ := pCoreOf 2 (K₁ ⊔ baum R) with hQ₁
   set Q₂ := pCoreOf 2 (conjByElt t K₁ ⊔ baum R) with hQ₂
   have hA₀max := h.A₀_max hpb
-  have hAS := burnsideC56_S7.le_S_of_max hA
+  have hAS := CGT.PushingUpLit.SYMB.le_baum_of_member hA
   have hAe : C5.ElemAb2 A := C5.isElemAbelian_two_iff.mp hA.2.1
   have hcard : Nat.card A = Nat.card A₀ :=
     le_antisymm (hA₀max.2.2 A hA.1 hA.2.1) (hA.2.2 A₀ hA₀max.1 hA₀max.2.1)
@@ -1459,10 +1430,10 @@ theorem core
     have hAQ₂ : A ≤ Subgroup.normalizer (Q₂ : Set G) := hAS.trans
       (le_sup_right.trans (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 _))
     have ha₁ : (A ⊓ Q₁).relIndex A = Q₁.relIndex (baum R) := by
-      rw [C5.relIndex_inf_eq_of_le_normalizer hAQ₁, hs₁]
+      rw [relIndex_inf_eq_of_le_normalizer hAQ₁, hs₁]
     have ha₂ : (A ⊓ Q₂).relIndex A = Q₂.relIndex (baum R) := by
-      rw [C5.relIndex_inf_eq_of_le_normalizer hAQ₂, hs₂]
-    have hm : (A ⊓ A₀).relIndex A = A₀.relIndex (A ⊔ A₀) := C5.relIndex_inf_eq_of_le_normalizer hAN
+      rw [relIndex_inf_eq_of_le_normalizer hAQ₂, hs₂]
+    have hm : (A ⊓ A₀).relIndex A = A₀.relIndex (A ⊔ A₀) := relIndex_inf_eq_of_le_normalizer hAN
     have hsup : A ⊔ A₀ = baum R := by
       have hle1 : A₀.relIndex (baum R) ≤ Q₁.relIndex (baum R) * Q₂.relIndex (baum R) := by
         rw [hA₀Q]; exact Subgroup.relIndex_inf_le
@@ -1479,7 +1450,7 @@ theorem core
     · intro c hc
       obtain ⟨hcA₀, hcC⟩ := Subgroup.mem_inf.mp hc
       have hcS : c ∈ Subgroup.centralizer (baum R : Set G) := by
-        rw [← hsup, burnsideC56_b_centralizer_sup]
+        rw [← hsup, LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
         refine Subgroup.mem_inf.mpr ⟨hcC, ?_⟩
         rw [Subgroup.mem_centralizer_iff]
         intro a ha
@@ -1536,10 +1507,10 @@ theorem no_diagonal {A : Subgroup G} (hAS : A ≤ baum R) (hAe : C5.ElemAb2 A)
       a = g * (d * (u₁ * u₂)) := by
     intro g hg
     have hg' : g ∈ A ⊔ A₀ := by rw [hsup]; exact hg
-    obtain ⟨a, ha, w, hw, hgaw⟩ := C5.mem_sup_of_le_normalizer hAN hg'
-    obtain ⟨d, hd, u, hu, hwu⟩ := C5.mem_sup_of_commute (fun d hd u hu => h.D_comm_U hd hu)
+    obtain ⟨a, ha, w, hw, hgaw⟩ := mem_sup_of_normalizer hAN hg'
+    obtain ⟨d, hd, u, hu, hwu⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun d hd u hu => h.D_comm_U hd hu)
       (inv_mem hw)
-    obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := C5.mem_sup_of_commute
+    obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha b hb => h.two.U_comm ha hb) hu
     exact ⟨a, ha, d, hd, u₁, hu₁, u₂, hu₂, by rw [← hwu, hgaw]; group⟩
   obtain ⟨a, ha, d, hd, u₁, hu₁, u₂, hu₂, haeq⟩ := hdec b hbS
@@ -1562,7 +1533,7 @@ theorem no_diagonal {A : Subgroup G} (hAS : A ≤ baum R) (hAe : C5.ElemAb2 A)
       have := hAe.2 a ha
       rw [e1, c1.mul_pow, c2.mul_pow, hU₂e.2 u₂ hu₂, h.D_elem.2 d hd, one_mul, mul_one] at this
       exact this
-    have hc := burnsideC5x_A5Cfg.Mate.comm_of_sq hsq hb2 (hU₁e.2 u₁ hu₁)
+    have hc := AppC.comm_of_sq hsq hb2 (hU₁e.2 u₁ hu₁)
     rw [← hbC]
     refine ⟨hu₁, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
     rw [Set.mem_singleton_iff.mp hy]
@@ -1581,7 +1552,7 @@ theorem no_diagonal {A : Subgroup G} (hAS : A ≤ baum R) (hAe : C5.ElemAb2 A)
       have := hAe.2 a₂ ha₂
       rw [e1, c1.mul_pow, c2.mul_pow, hU₁e.2 v₁ hv₁, h.D_elem.2 d₂ hd₂, one_mul, mul_one] at this
       exact this
-    have hc := burnsideC5x_A5Cfg.Mate.comm_of_sq hsq hb₂2 (hU₂e.2 v₂ hv₂)
+    have hc := AppC.comm_of_sq hsq hb₂2 (hU₂e.2 v₂ hv₂)
     rw [← hb₂C]
     refine ⟨hv₂, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
     rw [Set.mem_singleton_iff.mp hy]
@@ -1714,7 +1685,7 @@ theorem invariant_members
         C5.le_normalizer_conj (inv_mem h.x_norm_TH) hTH
       rcases h.core hpb hpbeq hA'max hTH' with h2 | ⟨-, hinf'⟩
       · have := congrArg (fun X => conjSubgroup X x) h2
-        simp only [C5.conjSubgroup_inv_conjSubgroup] at this
+        simp only [E3.conjSubgroup_inv_conj] at this
         rw [this, h.A₀_conj]
       · exfalso
         have hinfB : A ⊓ ((baum R ⊓ Subgroup.centralizer (oTwoUpper H : Set G)) ⊔
@@ -1725,13 +1696,13 @@ theorem invariant_members
               (oTwoUpper H : Set G)) ⊔ (blockU K₁ ⊔ blockU (conjByElt t K₁)))) x =
               conjSubgroup ((⁅blockU K₁, baum R⁆ ⊔ ⁅blockU (conjByElt t K₁), baum R⁆) ⊔
                 (baum R ⊓ Subgroup.centralizer (oTwoUpper H : Set G))) x := by rw [hinf']
-          rw [C5.conjSubgroup_inf, C5.conjSubgroup_inv_conjSubgroup, h.A₀_conj,
+          rw [C5.conjSubgroup_inf, E3.conjSubgroup_inv_conj, h.A₀_conj,
             C5.conjSubgroup_sup (⁅blockU K₁, baum R⁆ ⊔ ⁅blockU (conjByElt t K₁), baum R⁆),
             h.conj_E, h.ED_conj] at e0
           exact e0
         obtain ⟨b, hb, hbC⟩ := hb6 K₁ x h.two.set h.hx
         obtain ⟨b₂, hb₂, hb₂C⟩ := hb6 _ x h.two.set₂ h.good₂
-        exact h.no_diagonal (burnsideC56_S7.le_S_of_max hA') (C5.isElemAbelian_two_iff.mp hA'.2.1) hsup hinfB
+        exact h.no_diagonal (CGT.PushingUpLit.SYMB.le_baum_of_member hA') (C5.isElemAbelian_two_iff.mp hA'.2.1) hsup hinfB
           hb hbC hb₂ hb₂C
   · rintro (rfl | rfl)
     · exact ⟨h.A₀_max hpb, h.TH_norm_A₀⟩
@@ -1766,15 +1737,15 @@ theorem S_eq_sup : baum R = ((baum R ⊓ Subgroup.centralizer (oTwoUpper H : Set
 theorem S_norm_V : baum R ≤ Subgroup.normalizer
     ((conjSubgroup (blockU K₁) x ⊔ conjSubgroup (blockU (conjByElt t K₁)) x : Subgroup G) :
       Set G) := fun _s hs =>
-  C1.mem_normalizer_sup (burnsideC56_s_S_norm_Uy h.h116 h.two.set h.hx.1 hs)
+  mem_normalizer_sup' (burnsideC56_s_S_norm_Uy h.h116 h.two.set h.hx.1 hs)
     (burnsideC56_s_S_norm_Uy h.h116 h.two.set₂ h.hx.1 hs)
 
 theorem S_norm_D : baum R ≤ Subgroup.normalizer
     ((baum R ⊓ Subgroup.centralizer (oTwoUpper H : Set G) : Subgroup G) : Set G) := by
   intro s hs
-  refine C5.mem_normalizer_inf (Subgroup.le_normalizer hs) (C5.mem_normalizer_centralizer ?_)
+  refine mem_normalizer_inf_of_mem (Subgroup.le_normalizer hs) (mem_normalizer_centralizer_of_mem ?_)
   rw [h.two.oTwoUpper_eq]
-  exact C1.mem_normalizer_sup
+  exact mem_normalizer_sup'
     ((burnsideC56_b_c54 h.h116 h.two.set (burnsideC56_b_mem_self TH K₁)).1 hs)
     ((burnsideC56_b_c54 h.h116 h.two.set (burnsideC56_b_mem_conj h.two.ht)).1 hs)
 
@@ -1895,7 +1866,7 @@ theorem D₁_inf_CU₂ {d : G} (hd : d ∈ baum R ⊓ Subgroup.centralizer (K₁
   have hdQ : d ∈ blockU (conjByElt t K₁) ⊔
       (baum R ⊓ Subgroup.centralizer (conjByElt t K₁ : Set G)) := by
     rw [← h.pairX.p1₂.1, hQ₂]; exact ⟨hd.1, hdC⟩
-  obtain ⟨u, hu, e, he, rfl⟩ := C5.mem_sup_of_commute
+  obtain ⟨u, hu, e, he, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun u hu e he => burnsideC56_s_D_comm_U h.two.set₂ hu he) hdQ
   refine ⟨u, hu, e, ?_, rfl⟩
   rw [h.two.mem_D]
@@ -1932,7 +1903,7 @@ theorem QK_le : pCoreOf 2 (K₁ ⊔ baum R) ⊓ K₁ ≤
   intro q hq
   obtain ⟨hqQ, hqK⟩ := Subgroup.mem_inf.mp hq
   rw [h.pairX.p1₁.1] at hqQ
-  obtain ⟨u, hu, d, hd, rfl⟩ := C5.mem_sup_of_commute
+  obtain ⟨u, hu, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun u hu d hd => burnsideC56_s_D_comm_U h.two.set hu hd) hqQ
   have hdK : d ∈ K₁ := by
     have : d = u⁻¹ * (u * d) := by group
@@ -1956,7 +1927,7 @@ theorem V_le_KZ (hn : ∃ n : ℕ, 1 < n ∧ IsLin2Type K₁ n) :
   obtain ⟨k, hk, q, hq, rfl⟩ := hv'
   have hq' : q ∈ blockU K₁ ⊔ (baum R ⊓ Subgroup.centralizer (K₁ : Set G)) := by
     rw [← h.pairX.p1₁.1]; exact hq
-  obtain ⟨u, hu, d, hd, rfl⟩ := C5.mem_sup_of_commute
+  obtain ⟨u, hu, d, hd, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun u hu d hd => burnsideC56_s_D_comm_U h.two.set hu hd) hq'
   have hku : k * u ∈ K₁ :=
     mul_mem (Subgroup.mem_inf.mp hk).2 (burnsideC56_b_U_le_K h.two.set (burnsideC56_b_mem_self TH K₁) hu)
@@ -2024,7 +1995,7 @@ theorem burnsideC56_core_P_le {G : Type} [Group G] {R S P U V D : Subgroup G} {y
     rw [e]
     exact CFSG.Quasithin.mem_conjSubgroup_iff.mp (key _ hb')
   obtain ⟨b₂, hb₂, p₂, hp₂, hr⟩ :=
-    C5.mem_sup_of_le_normalizer (hSR.trans hRP) (hSC _ hrR hS2)
+    mem_sup_of_normalizer (hSR.trans hRP) (hSC _ hrR hS2)
   have hb₃ : y⁻¹ * b₂ * y ∈ S := by
     have := (Subgroup.mem_normalizer_iff.mp (inv_mem hyS) b₂).mp hb₂
     simpa using this
@@ -2120,7 +2091,7 @@ theorem burnsideC56_S7.sc {G : Type} [Group G] [Finite G] {H M₀ TH R K₁ : Su
     have h1 := hcomm b hb
     rw [← h.core_P_eq_CRU, commutatorElement_def] at h1
     have h2 := h1.2
-    rwa [burnsideC56_b_centralizer_sup] at h2
+    rwa [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf] at h2
   have hrN : r ∈ Subgroup.normalizer (K₁ : Set G) := by
     by_contra hrN
     have hrN' : r⁻¹ ∉ Subgroup.normalizer (K₁ : Set G) := fun h' => hrN (inv_inv r ▸ inv_mem h')
@@ -2194,7 +2165,7 @@ theorem burnsideC56_S7.sc {G : Type} [Group G] [Finite G] {H M₀ TH R K₁ : Su
     inv_mem (Subgroup.mem_centralizer_iff.mpr fun u hu => (h.pairX.comm_V₁_U₂ hv₁ hu).symm)
   have hcomm₁₂ : v₁ * v₂ = v₂ * v₁ := h.pairX.comm_V₁_V₂ hv₁ hv₂
   have hP : (v₁ * v₂)⁻¹ * r ∈ pCoreOf 2 (oTwoUpper H ⊔ R) := by
-    rw [← h.core_P_eq_CRU, burnsideC56_b_centralizer_sup]
+    rw [← h.core_P_eq_CRU, LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
     have hR' : (v₁ * v₂)⁻¹ * r ∈ R := mul_mem (inv_mem (mul_mem (hSR hv₁S) (hSR hv₂S))) hr
     have hC₁ : (v₁ * v₂)⁻¹ * r ∈ Subgroup.centralizer (blockU K₁ : Set G) := by
       have e : (v₁ * v₂)⁻¹ * r = v₂⁻¹ * (v₁⁻¹ * r) := by group
@@ -2275,7 +2246,7 @@ theorem burnsideC56_S7.P_eq {G : Type} [Group G] [Finite G] {H M₀ TH R K₁ : 
   have hxsq := burnsideC56_core_sqSub_conj hUe.2 hUP hPU h1 h2
   have hTHP : TH ≤ Subgroup.normalizer (pCoreOf 2 (oTwoUpper H ⊔ R) : Set G) := fun a ha =>
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (oTwoUpper H ⊔ R)
-      (C1.mem_normalizer_sup (le_normalizer_oTwoUpper H (hyp1.sylow.1 ha))
+      (mem_normalizer_sup' (le_normalizer_oTwoUpper H (hyp1.sylow.1 ha))
         (hyp1.R_norm (hyp1.TH_le ha)))
   have hsq : C5.sqSub (pCoreOf 2 (oTwoUpper H ⊔ R)) = ⊥ := by
     refine h.noCommon (C5.sqSub_le_self.trans hPR) (fun a ha => ?_) (fun k hk => ?_)
@@ -2284,7 +2255,7 @@ theorem burnsideC56_S7.P_eq {G : Type} [Group G] [Finite G] {H M₀ TH R K₁ : 
         (C5.conjSubgroup_sqSub_of_mem_normalizer (hTHP ha))
     · exact CFSG.Quasithin.conjSubgroup_eq_iff_mem_normalizer.mp
         (C5.conjSubgroup_sqSub_of_mem_normalizer (hNP (Subgroup.mem_sup_left hk)))
-  have hPab := C5.comm_of_sq_eq_one (C5.sqSub_eq_bot_iff.mp hsq)
+  have hPab := HardMathSupport.Cooperstein.Coordinator.FFExc.comm_of_exp_two (C5.sqSub_eq_bot_iff.mp hsq)
   have hA₀P : (baum R ⊓ Subgroup.centralizer (oTwoUpper H : Set G)) ⊔
       (blockU K₁ ⊔ blockU (conjByElt t K₁)) ≤ pCoreOf 2 (oTwoUpper H ⊔ R) := sup_le hDP hUP
   have hOmega : omegaOneCenterOf (thompsonJ R) ≤
@@ -2345,7 +2316,7 @@ theorem burnsideC56_S7.U_eq_pCore {G : Type} [Group G] [Finite G] {H M₀ TH R K
   have hpK : p ∈ oTwoUpper H := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hp
   have hpP := hle hp
   rw [hP] at hpP
-  obtain ⟨d, hd, u, hu, rfl⟩ := C5.mem_sup_of_commute
+  obtain ⟨d, hd, u, hu, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun d hd u hu => (Subgroup.mem_centralizer_iff.mp (h.two.D_le_CU hd) u hu).symm) hpP
   have hdK : d ∈ oTwoUpper H := by
     have e : d = (d * u) * u⁻¹ := by group
@@ -2353,10 +2324,10 @@ theorem burnsideC56_S7.U_eq_pCore {G : Type} [Group G] [Finite G] {H M₀ TH R K
     exact mul_mem hpK (inv_mem (h.core_U_le_K hu))
   have hdC : d ∈ Subgroup.centralizer (oTwoUpper H : Set G) := (Subgroup.mem_inf.mp hd).2
   rw [h.two.oTwoUpper_eq] at hdK hdC
-  rw [burnsideC56_b_centralizer_sup] at hdC
+  rw [LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf] at hdC
   obtain ⟨hdC₁, hdC₂⟩ := Subgroup.mem_inf.mp hdC
   obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ :=
-    C5.mem_sup_of_commute (fun a ha b hb => h.two.comm ha hb) hdK
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha b hb => h.two.comm ha hb) hdK
   have hk₁C : k₁ ∈ Subgroup.centralizer (K₁ : Set G) := by
     have e : k₁ = (k₁ * k₂) * k₂⁻¹ := by group
     rw [e]
@@ -2414,7 +2385,7 @@ theorem burnsideC56_sylow_step {G : Type} [Group G] [Finite G] {M₀ TH T₁ M�
     apply hT₀idx
     rw [← Subgroup.relIndex_mul_relIndex T₀ N₁ M₁ h hN₁M₁, hidxN]
     exact Dvd.intro_left _ rfl
-  obtain ⟨x₀, hx₀T₀, hx₀N₁⟩ := IsConcreteLE.not_le_iff_exists.mp hT₀N₁
+  obtain ⟨x₀, hx₀T₀, hx₀N₁⟩ := not_le_iff_exists_mem_notMem.mp hT₀N₁
   have hidx₀ : N₁.relIndex T₀ = 2 := by
     have hle : N₁.relIndex T₀ ≤ N₁.relIndex M₁ :=
       Subgroup.relIndex_le_of_le_right hT₀M₁ (by rw [hidxN]; exact two_ne_zero)
@@ -2441,13 +2412,13 @@ theorem burnsideC56_T1_le_normalizer {G : Type} [Group G] [Finite G] {H M₀ TH 
     (htU : t ∈ Subgroup.normalizer (blockU K₁ : Set G)) :
     t ∈ Subgroup.normalizer (K₁ : Set G) := by
   have hshort : IsShort2 K₁ := hset.config.chi0.1.1
-  have hUK : blockU K₁ ≤ K₁ := (C1.blockU_le_blockQ hshort).trans (C1.blockQ_le K₁)
+  have hUK : blockU K₁ ≤ K₁ := (H13.Ch4.G2Ru.blockU_le_blockQ hshort).trans (Setup.Campbell.blockQ_le_self K₁)
   rw [C2Eleven.mem_normalizer_iff_conjByElt]
   by_contra hne
   have hne' : conjByElt t K₁ ≠ conjByElt 1 K₁ := by
-    rwa [burnsideC5h_c54_conjByElt_one]
+    rwa [C2Eleven.conjByElt_one]
   have hc := hset.config.commute t ht 1 TH.one_mem hne'
-  rw [burnsideC5h_c54_conjByElt_one] at hc
+  rw [C2Eleven.conjByElt_one] at hc
   have hUt : blockU K₁ ≤ conjByElt t K₁ := by
     intro u hu
     rw [mem_conjByElt]
@@ -2471,8 +2442,8 @@ theorem burnsideC56_relIndex_normalizer_K {G : Type} [Group G] [Finite G]
     rw [hconj, hconj, inv_inv]
     rcases hset.config.card_le m⁻¹ (inv_mem hm) t₀ ht₀ 1 TH.one_mem with h | h | h
     · exact Or.inr h
-    · exact Or.inl (h.trans (burnsideC5h_c54_conjByElt_one K₁))
-    · exact absurd (h.trans (burnsideC5h_c54_conjByElt_one K₁)) hne
+    · exact Or.inl (h.trans (C2Eleven.conjByElt_one K₁))
+    · exact absurd (h.trans (C2Eleven.conjByElt_one K₁)) hne
 
 theorem burnsideC56_mem_N1 {G : Type} [Group G] [Finite G] {H M₀ TH R K₁ : Subgroup G}
     (hset : SetC53 H M₀ TH R K₁) {t : G} (ht : t ∈ TH)
@@ -2483,9 +2454,9 @@ theorem burnsideC56_mem_N1 {G : Type} [Group G] [Finite G] {H M₀ TH R K₁ : S
   have htB : t ∈ Subgroup.normalizer (baum R : Set G) :=
     normalizer_le_normalizer_baum R (hset.hyp1.R_norm (hset.hyp1.TH_le ht))
   exact ⟨CFSG.QuasithinUnique.DoubleA3.mem_normalizer_frattiniOf
-      (C5.mem_normalizer_inf htB (C5.mem_normalizer_centralizer htK)),
+      (mem_normalizer_inf_of_mem htB (mem_normalizer_centralizer_of_mem htK)),
     CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (K₁ ⊔ baum R)
-      (C1.mem_normalizer_sup htK htB)⟩
+      (mem_normalizer_sup' htK htB)⟩
 
 theorem burnsideC56_comm_mem {G : Type} [Group G] {S U V Q D Y : Subgroup G}
     (hS : (S : Set G) = (V : Set G) * (Q : Set G)) (hQ : Q = U ⊔ D)
@@ -2497,7 +2468,7 @@ theorem burnsideC56_comm_mem {G : Type} [Group G] {S U V Q D Y : Subgroup G}
   rw [hS] at hs'
   obtain ⟨v, hv, q, hq, rfl⟩ := Set.mem_mul.mp hs'
   rw [hQ] at hq
-  obtain ⟨u, hu, d', hd', rfl⟩ := C5.mem_sup_of_commute hUD hq
+  obtain ⟨u, hu, d', hd', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hUD hq
   have hdv : Commute d v := (hDV d hd v hv).symm
   have hdu : Commute d u := (hUD u hu d hd).symm
   have hw : d * (v * u) = v * u * d := (hdv.mul_right hdu).eq
@@ -2577,7 +2548,7 @@ theorem burnsideC56_not_le_pCore {G : Type} [Group G] [Finite G] {H R K U V W : 
   apply hne
   have hX : pCoreOf 2 H ⊓ (K ⊔ R) ≤ pCoreOf 2 (K ⊔ R) :=
     C1.le_pCoreOf_of_normalized inf_le_right
-      (fun g hg => C5.mem_normalizer_inf
+      (fun g hg => mem_normalizer_inf_of_mem
         (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H (hKRH hg))
         (Subgroup.le_normalizer hg))
       ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H).to_le inf_le_left)
@@ -2610,7 +2581,7 @@ theorem burnsideC56_six_core {G : Type} [Group G] [Finite G]
         Set G) ∧ x' ^ 2 ∈ TH ⊓ Subgroup.normalizer (blockU K₁ : Set G) := by
   have hyp1 := hset.hyp1
   have hshort : IsShort2 K₁ := hset.config.chi0.1.1
-  have hUK : blockU K₁ ≤ K₁ := (C1.blockU_le_blockQ hshort).trans (C1.blockQ_le K₁)
+  have hUK : blockU K₁ ≤ K₁ := (H13.Ch4.G2Ru.blockU_le_blockQ hshort).trans (Setup.Campbell.blockQ_le_self K₁)
   have hR2 : IsPGroup 2 R := hyp1.sylow.2.1.to_le hyp1.R_le
   have hSR : baum R ≤ R := C1GN.baum_le R
   have hQS : pCoreOf 2 (K₁ ⊔ baum R) ≤ baum R := hQeq ▸ inf_le_left
@@ -2623,7 +2594,7 @@ theorem burnsideC56_six_core {G : Type} [Group G] [Finite G]
   have hSY : baum R ≤ Subgroup.normalizer (CFSG.QuasithinUnique.DoubleA3.frattiniOf
       (baum R ⊓ Subgroup.centralizer (K₁ : Set G)) : Set G) := fun s hs =>
     CFSG.QuasithinUnique.DoubleA3.mem_normalizer_frattiniOf
-      (C5.mem_normalizer_inf (Subgroup.le_normalizer hs) (C5.mem_normalizer_centralizer (hSN hs)))
+      (mem_normalizer_inf_of_mem (Subgroup.le_normalizer hs) (mem_normalizer_centralizer_of_mem (hSN hs)))
   have hYD : CFSG.QuasithinUnique.DoubleA3.frattiniOf (baum R ⊓ Subgroup.centralizer (K₁ : Set G)) ≤
       baum R ⊓ Subgroup.centralizer (K₁ : Set G) := Subgroup.map_subtype_le _
   have hxY : x ∈ Subgroup.normalizer (CFSG.QuasithinUnique.DoubleA3.frattiniOf
@@ -2677,7 +2648,7 @@ theorem burnsideC56_six_core {G : Type} [Group G] [Finite G]
   have ha : ⁅blockU K₁, rconj x₀ (blockU K₁)⁆ ≠ ⊥ :=
     burnsideC56_comm_ne_bot hx₀S hUS hQeq h1.1 hDx₀ hx₀Q
   have hK₁mem : K₁ ∈ conjSubgroupsBy TH K₁ :=
-    ⟨1, TH.one_mem, (burnsideC5h_c54_conjByElt_one K₁).symm⟩
+    ⟨1, TH.one_mem, (C2Eleven.conjByElt_one K₁).symm⟩
   have hVR : rconj x₀ (blockU K₁) ≤ R := by
     have h := C5.conjSubgroup_mono hUS x₀
     rw [C5.conjSubgroup_eq_self hx₀S] at h
@@ -2697,23 +2668,19 @@ section BurnsideC56A5
 
 open CFSG.QuasithinUnique.A5.Delta5
 
-theorem burnsideC56_relIndex_ne_zero {G : Type} [Group G] [Finite G] (H K : Subgroup G) :
-    H.relIndex K ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite (H := H.subgroupOf K)
-
 theorem burnsideC56_a5_cfg_of (h116 : C_1_16) {G : Type} [Group G] [Finite G]
     {H M₀ TH R K₁ R' : Subgroup G} (hset : SetC53 H M₀ TH R K₁) (h5 : IsAltType K₁ 5)
     (hJ : thompsonJ R ≤ R') (hB : baum R ≤ R')
     (hR' : R' ≤ R ⊓ Subgroup.normalizer (K₁ : Set G)) (hsyl : IsSylowTwoOf R' (K₁ ⊔ R')) :
     Nonempty (burnsideC5x_A5Cfg R' K₁) := by
   have hK₁mem : K₁ ∈ conjSubgroupsBy TH K₁ :=
-    ⟨1, TH.one_mem, (burnsideC5h_c54_conjByElt_one K₁).symm⟩
+    ⟨1, TH.one_mem, (C2Eleven.conjByElt_one K₁).symm⟩
   have hyp1 := hset.hyp1
   have hshort : IsShort2 K₁ := hset.config.chi0.1.1
   have hR2 : IsPGroup 2 R := hyp1.sylow.2.1.to_le hyp1.R_le
   have hR'R : R' ≤ R := hR'.trans inf_le_left
   have hRN : R' ≤ Subgroup.normalizer (K₁ : Set G) := hR'.trans inf_le_right
-  have hJeq : thompsonJ R' = thompsonJ R := burnsideC5h_p2_thompsonJ_eq hJ hR'R
+  have hJeq : thompsonJ R' = thompsonJ R := H13.VolI.thompsonJ_eq_of_le hJ hR'R
   have hbeq : baum R' = baum R := burnsideC5h_p2_baum_eq hJ hR'R hB
   have hsetting : burnsideC5h_p3_Setting K₁ R' :=
     ⟨hshort, h5, hRN, hsyl, by rw [hJeq]; exact hset.config.comm_J⟩
@@ -2728,7 +2695,7 @@ theorem burnsideC56_a5_cfg_inf (h116 : C_1_16) {G : Type} [Group G] [Finite G]
     {H M₀ TH R K₁ : Subgroup G} (hset : SetC53 H M₀ TH R K₁) (h5 : IsAltType K₁ 5) :
     Nonempty (burnsideC5x_A5Cfg (R ⊓ Subgroup.normalizer (K₁ : Set G)) K₁) := by
   have hK₁mem : K₁ ∈ conjSubgroupsBy TH K₁ :=
-    ⟨1, TH.one_mem, (burnsideC5h_c54_conjByElt_one K₁).symm⟩
+    ⟨1, TH.one_mem, (C2Eleven.conjByElt_one K₁).symm⟩
   have hB : baum R ≤ R ⊓ Subgroup.normalizer (K₁ : Set G) :=
     le_inf (C1GN.baum_le R) (burnsideC5h_c54_one h116 hset K₁ hK₁mem)
   exact burnsideC56_a5_cfg_of h116 hset h5 ((C5.thompsonJ_le_baum' R).trans hB) hB le_rfl
@@ -2738,7 +2705,7 @@ theorem burnsideC56_baum_inf (h116 : C_1_16) {G : Type} [Group G] [Finite G]
     {H M₀ TH R K₁ : Subgroup G} (hset : SetC53 H M₀ TH R K₁) :
     baum (R ⊓ Subgroup.normalizer (K₁ : Set G)) = baum R := by
   have hK₁mem : K₁ ∈ conjSubgroupsBy TH K₁ :=
-    ⟨1, TH.one_mem, (burnsideC5h_c54_conjByElt_one K₁).symm⟩
+    ⟨1, TH.one_mem, (C2Eleven.conjByElt_one K₁).symm⟩
   exact (burnsideC5x_data h116 hset hK₁mem).2.2.2.1
 
 theorem burnsideC56_relIndex_conj {G : Type} [Group G] {R : Subgroup G} {y : G}
@@ -2751,7 +2718,7 @@ theorem burnsideC56_relIndex_conj {G : Type} [Group G] {R : Subgroup G} {y : G}
       (baum R ⊓ Subgroup.centralizer (baum R : Set G)) := by
   set Z := baum R ⊓ Subgroup.centralizer (baum R : Set G) with hZ
   have hyZ : y⁻¹ ∈ Subgroup.normalizer (Z : Set G) :=
-    inv_mem (C5.mem_normalizer_inf hy (C5.mem_normalizer_centralizer hy))
+    inv_mem (mem_normalizer_inf_of_mem hy (mem_normalizer_centralizer_of_mem hy))
   have h1 : conjSubgroup Z y⁻¹ = Z := C5.conjSubgroup_eq_self hyZ
   have h2 : conjSubgroup (Z ⊓ Subgroup.centralizer ({g} : Set G)) y⁻¹ =
       Z ⊓ Subgroup.centralizer ({y * g * y⁻¹} : Set G) := by
@@ -2769,7 +2736,7 @@ theorem burnsideC56_relIndex_conj {G : Type} [Group G] {R : Subgroup G} {y : G}
       calc y⁻¹ * b * y * g = y⁻¹ * (b * (y * g * y⁻¹)) * y := by group
         _ = y⁻¹ * (y * g * y⁻¹ * b) * y := by rw [h]
         _ = g * (y⁻¹ * b * y) := by group
-  have h3 := C5.relIndex_conjSubgroup (Z ⊓ Subgroup.centralizer ({g} : Set G)) Z y⁻¹
+  have h3 := E3.relIndex_conjSubgroup (Z ⊓ Subgroup.centralizer ({g} : Set G)) Z y⁻¹
   rw [h1, h2] at h3
   exact h3
 
@@ -2846,9 +2813,9 @@ theorem burnsideC56_relIndex_le_two {G : Type} [Group G] [Finite G] {R K : Subgr
   have h1 : (Z ⊓ Subgroup.centralizer ({r} : Set G)).relIndex Z ≤ (E' ⊔ D).relIndex Z := by
     rw [← Subgroup.inf_relIndex_right (E' ⊔ D) Z]
     exact Subgroup.relIndex_le_of_le_left (fun g hg => ⟨hg.2, hX'r hg.1⟩)
-      (burnsideC56_relIndex_ne_zero _ _)
+      (Stroth.s1_relIndex_ne_zero _ _)
   have h2 : (E' ⊔ D).relIndex Z ≤ (E' ⊔ D).relIndex (E ⊔ D) :=
-    Subgroup.relIndex_le_of_le_right (burnsideC56_Z_le C) (burnsideC56_relIndex_ne_zero _ _)
+    Subgroup.relIndex_le_of_le_right (burnsideC56_Z_le C) (Stroth.s1_relIndex_ne_zero _ _)
   have hcomm : ∀ e ∈ E, ∀ d ∈ D, e * d = d * e := fun e he d hd => C.U_comm_D he.1 hd
   have hcomm' : ∀ e ∈ E', ∀ d ∈ D, e * d = d * e := fun e he d hd => C.U_comm_D he.1.1 hd
   have hinf : E ⊓ D = ⊥ := by
@@ -2859,8 +2826,8 @@ theorem burnsideC56_relIndex_le_two {G : Type} [Group G] [Finite G] {R K : Subgr
     refine eq_bot_iff.2 fun g hg => ?_
     have : g ∈ E ⊓ D := ⟨hg.1.1, hg.2⟩
     rwa [hinf] at this
-  have hc1 := B2F.card_sup_mul_card_inf_of_commute hcomm
-  have hc2 := B2F.card_sup_mul_card_inf_of_commute hcomm'
+  have hc1 := card_sup_mul_card_inf_of_comm hcomm
+  have hc2 := card_sup_mul_card_inf_of_comm hcomm'
   rw [hinf, Subgroup.card_bot, mul_one] at hc1
   rw [hinf', Subgroup.card_bot, mul_one] at hc2
   have h3 := C5.card_eq_card_mul_relIndex (sup_le_sup_right hE'E D)
@@ -2884,8 +2851,8 @@ theorem burnsideC56_mem_normalizer {G : Type} [Group G] [Finite G]
   have hne : conjByElt r K₁ ≠ K₁ := fun h => hrN (C2Eleven.mem_normalizer_iff_conjByElt.2 h)
   have hrT : r ∈ TH := hset.hyp1.R_le hrR
   have hK₂ : conjByElt r K₁ ≤ Subgroup.centralizer (K₁ : Set G) := by
-    have := hset.config.commute r hrT 1 TH.one_mem (by rwa [burnsideC5h_c54_conjByElt_one])
-    rwa [burnsideC5h_c54_conjByElt_one] at this
+    have := hset.config.commute r hrT 1 TH.one_mem (by rwa [C2Eleven.conjByElt_one])
+    rwa [C2Eleven.conjByElt_one] at this
   set Z := baum R ⊓ Subgroup.centralizer (baum R : Set G) with hZ
   set E := blockU K₁ ⊓ Subgroup.centralizer (baum R : Set G) with hE
   have hEcard : Nat.card E = 4 := by
@@ -2896,7 +2863,7 @@ theorem burnsideC56_mem_normalizer {G : Type} [Group G] [Finite G]
   have hEZ : E ≤ Z := fun e he => Subgroup.mem_inf.2 ⟨hUB he.1, he.2⟩
   set F := Z ⊓ Subgroup.centralizer ({r} : Set G) with hF
   have hidx : F.relIndex E ≤ 2 :=
-    (Subgroup.relIndex_le_of_le_right hEZ (burnsideC56_relIndex_ne_zero _ _)).trans hr
+    (Subgroup.relIndex_le_of_le_right hEZ (Stroth.s1_relIndex_ne_zero _ _)).trans hr
   have hcard := C5.card_eq_card_mul_relIndex (inf_le_right : F ⊓ E ≤ E)
   rw [Subgroup.inf_relIndex_right, hEcard] at hcard
   have hne' : F ⊓ E ≠ ⊥ := by
@@ -3016,7 +2983,7 @@ theorem burnsideC56_a5_Rpp_sylow (h116 : C_1_16) {G : Type} [Group G] [Finite G]
     · exact Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hg).2, hge hg⟩
   have hsyl : IsSylowTwoOf (R ⊓ K₁) K₁ := by
     have := burnsideC5h_p1_isSylow_inf hset TH.one_mem
-    rwa [burnsideC5h_c54_conjByElt_one] at this
+    rwa [C2Eleven.conjByElt_one] at this
   refine burnsideC5h_p1_isSylow_sup (hR2.to_le (hle.trans inf_le_left)) (hle.trans inf_le_right) ?_
   rw [hinf]
   exact hsyl
@@ -3047,7 +3014,7 @@ theorem burnsideC56_gamma_cfg {G : Type} [Group G] [Finite G] {R K : Subgroup G}
     conjSubgroup (pCoreOf 2 (K ⊔ baum R)) y = pCoreOf 2 (K ⊔ baum R) ∨
       conjSubgroup (pCoreOf 2 (K ⊔ baum R)) y = conjSubgroup (pCoreOf 2 (K ⊔ baum R)) x := by
   have hD2 : IsPGroup 2 ↥(baum R ⊓ Subgroup.centralizer (K : Set G)) :=
-    (C.R2.to_le CFSG.ASVolI.burnsideC5x_A5Cfg.hBR).to_le inf_le_left
+    (C.R2.to_le A5.baum_le_S).to_le inf_le_left
   have hYQ := burnsideC5x_YCls_of_UD C.Q_UD (fun q hq u hu => C.Q_comm_U hq hu)
     (C1.blockU_sq C.short) (fun u hu d hd => C.U_comm_D hu hd) hD2
   exact m.gamma_Y (Subgroup.map_subtype_le _) hYQ hy hyY
@@ -3077,7 +3044,7 @@ theorem burnsideC56_even_cfg {G : Type} [Group G] [Finite G] {R K : Subgroup G}
         conjSubgroup (conjSubgroup (pCoreOf 2 (K ⊔ baum R)) x) x⁻¹ :=
       congrArg (fun A => conjSubgroup A x⁻¹) h
     rw [CFSG.Quasithin.conjSubgroup_conjSubgroup, mul_inv_cancel_right,
-      C5.conjSubgroup_conjSubgroup_inv] at h2
+      E3.conjSubgroup_conj_inv] at h2
     exact h2
 
 theorem burnsideC56_a5_1to5 (h116 : C_1_16) {G : Type} [Group G] [Finite G]
@@ -3123,25 +3090,25 @@ open CFSG.QuasithinUnique.A5.Delta5
 
 theorem burnsideC56_blk_rank1_le {G : Type} [Group G] [Finite G] {B Q U W : Subgroup G} {q : ℕ}
     (hrk : C5.Rank1 B Q U W q) {A : Subgroup G} (hA : A ≤ B) : (A ⊓ Q).relIndex A ≤ q := by
-  rw [C5.relIndex_inf_eq_of_le_normalizer (hA.trans hrk.B_le_normQ), ← hrk.idx_Q]
+  rw [relIndex_inf_eq_of_le_normalizer (hA.trans hrk.B_le_normQ), ← hrk.idx_Q]
   exact C5.relIndex_le_of_le le_sup_right (sup_le hA hrk.Q_le_B)
 
 theorem burnsideC56_blk_rank1_ge {G : Type} [Group G] [Finite G] {B Q U W : Subgroup G} {q : ℕ}
     (hrk : C5.Rank1 B Q U W q) {A : Subgroup G} (hA : A ≤ B) (hAQ : ¬ A ≤ Q) :
     q ≤ (U ⊓ Subgroup.centralizer (A : Set G)).relIndex U := by
-  obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+  obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
   have hle : U ⊓ Subgroup.centralizer (A : Set G) ≤ W := fun u hu =>
     (hrk.cent_y a (hA haA) haQ u (Subgroup.mem_inf.1 hu).1).2
       (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.1 hu).2 a haA).symm
   rw [← hrk.idx_W]
-  exact Subgroup.relIndex_le_of_le_left hle (burnsideC56_relIndex_ne_zero _ _)
+  exact Subgroup.relIndex_le_of_le_left hle (Stroth.s1_relIndex_ne_zero _ _)
 
 theorem burnsideC56_blk_rank1_pb {G : Type} [Group G] [Finite G] {B Q U W : Subgroup G} {q : ℕ}
     (hrk : C5.Rank1 B Q U W q) {A : Subgroup G} (hA : A ≤ B) :
     (A ⊓ Q).relIndex A ≤ (U ⊓ Subgroup.centralizer (A : Set G)).relIndex U := by
   by_cases hAQ : A ≤ Q
   · rw [inf_eq_left.mpr hAQ, Subgroup.relIndex_self]
-    exact Nat.one_le_iff_ne_zero.2 (burnsideC56_relIndex_ne_zero _ _)
+    exact Nat.one_le_iff_ne_zero.2 (Stroth.s1_relIndex_ne_zero _ _)
   · exact (burnsideC56_blk_rank1_le hrk hA).trans (burnsideC56_blk_rank1_ge hrk hA hAQ)
 
 theorem burnsideC56_blk_rank1_pb_eq {G : Type} [Group G] [Finite G] {B Q U W : Subgroup G}
@@ -3154,7 +3121,7 @@ theorem burnsideC56_blk_rank1_pb_eq {G : Type} [Group G] [Finite G] {B Q U W : S
     have h1 := burnsideC56_blk_rank1_le hrk hA
     have h2 := burnsideC56_blk_rank1_ge hrk hA hAQ
     have h3 : (A ⊓ Q).relIndex A = q := le_antisymm h1 (by rw [heq]; exact h2)
-    rw [C5.relIndex_inf_eq_of_le_normalizer (hA.trans hrk.B_le_normQ)] at h3
+    rw [relIndex_inf_eq_of_le_normalizer (hA.trans hrk.B_le_normQ)] at h3
     refine C5.eq_of_relIndex_eq le_sup_right (sup_le hA hrk.Q_le_B) ?_ ?_
     · rw [h3, hrk.idx_Q]
     · rw [hrk.idx_Q]; exact hrk.q_ne_zero
@@ -3177,11 +3144,11 @@ theorem burnsideC56_blk_lin2A3_b6 (h116 : C_1_16) {G : Type} [Group G] [Finite G
     ∃ b ∈ conjSubgroup (blockU K₁) x,
       blockU K₁ ⊓ Subgroup.centralizer ({b} : Set G) = ⁅blockU K₁, baum R⁆ := by
   have hK₁mem : K₁ ∈ conjSubgroupsBy TH K₁ :=
-    ⟨1, TH.one_mem, (burnsideC5h_c54_conjByElt_one K₁).symm⟩
+    ⟨1, TH.one_mem, (C2Eleven.conjByElt_one K₁).symm⟩
   obtain ⟨q, W, -, hrk, -, -⟩ := burnsideC5x_rank1 h116 hset hK₁mem hL
   obtain ⟨-, hxB⟩ := burnsideC5x_x_normalizer hset hx.1
   obtain ⟨hx1, -⟩ := burnsideC5x_not_le_Q hrk.Q_eq hx.2.2
-  obtain ⟨b, hbV, hbQ⟩ := IsConcreteLE.not_le_iff_exists.mp hx1
+  obtain ⟨b, hbV, hbQ⟩ := not_le_iff_exists_mem_notMem.mp hx1
   exact ⟨b, hbV, burnsideC56_blk_rank1_b6 hrk (hrk.conj_le_B hxB hbV) hbQ⟩
 
 theorem burnsideC56_blk_lin2A3_sc (h116 : C_1_16) {G : Type} [Group G] [Finite G]
@@ -3191,7 +3158,7 @@ theorem burnsideC56_blk_lin2A3_sc (h116 : C_1_16) {G : Type} [Group G] [Finite G
     (hrb : ∀ b ∈ baum R, r * b * r⁻¹ * b⁻¹ ∈ Subgroup.centralizer (blockU K₁ : Set G)) :
     ∃ s ∈ baum R, s⁻¹ * r ∈ Subgroup.centralizer (blockU K₁ : Set G) := by
   have hK₁mem : K₁ ∈ conjSubgroupsBy TH K₁ :=
-    ⟨1, TH.one_mem, (burnsideC5h_c54_conjByElt_one K₁).symm⟩
+    ⟨1, TH.one_mem, (C2Eleven.conjByElt_one K₁).symm⟩
   obtain ⟨hmin, hblk, hth, hbeq, hS1⟩ := burnsideC5x_data h116 hset hK₁mem
   have hnat : NaturalConcl (R ⊓ Subgroup.normalizer (K₁ : Set G))
       (K₁ ⊔ (R ⊓ Subgroup.normalizer (K₁ : Set G))) K₁ := by
@@ -3215,16 +3182,12 @@ theorem burnsideC56_blk_lin2A3_sc (h116 : C_1_16) {G : Type} [Group G] [Finite G
   have hBP : baum R ≤ Subgroup.normalizer (pCoreOf 2 (K₁ ⊔ R₁) : Set G) := fun b hb =>
     (le_sup_right.trans
       (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 _)) (hBR₁ hb)
-  obtain ⟨s, hs, p, hp, hrsp⟩ := C5.mem_sup_of_le_normalizer hBP hmem
+  obtain ⟨s, hs, p, hp, hrsp⟩ := mem_sup_of_normalizer hBP hmem
   refine ⟨s, hs, ?_⟩
   have e : s⁻¹ * r = p := by rw [hrsp]; group
   rw [e]
   rw [← hP] at hp
   exact (Subgroup.mem_inf.1 hp).2
-
-theorem burnsideC56_blk_zA_fix : ∀ w : Fin 5 → ZMod 2, pact AppC.zA w = w →
-    ∀ σ ∈ Eset, pact σ w = w := by
-  decide +kernel
 
 theorem burnsideC56_blk_a5_idx {G : Type} [Group G] [Finite G] {R K : Subgroup G}
     (C : burnsideC5x_A5Cfg R K) {A : Subgroup G} (hA : A ≤ baum R) :
@@ -3356,7 +3319,7 @@ theorem burnsideC56_blk_a5_b6 {G : Type} [Group G] [Finite G] {R K : Subgroup G}
     have hfix := (C.P.comm_iff (C.hBN hbB) huU).1 hub'
     rw [hbz] at hfix
     have hfixE : ∀ σ ∈ Eset, pact σ (C.P.bf u).1 = (C.P.bf u).1 :=
-      burnsideC56_blk_zA_fix _ (congrArg Subtype.val hfix)
+      CFSG.QuasithinUnique.AppD.fixz_all _ (congrArg Subtype.val hfix)
     refine Subgroup.mem_inf.2 ⟨huU, Subgroup.mem_centralizer_iff.2 fun s hs => ?_⟩
     have hsE : C.P.pf s ∈ Eset :=
       (mem_Estd _).1 (C.im_le le_rfl ((C.P.mem_im_pf C.hBN).2 ⟨s, hs, rfl⟩))
@@ -3373,13 +3336,13 @@ theorem burnsideC56_blk_a5_sc {G : Type} [Group G] [Finite G] {R K : Subgroup G}
     ∃ s ∈ baum R, s⁻¹ * r ∈ Subgroup.centralizer (blockU K : Set G) := by
   have hmem := C.SC (P := R ⊓ Subgroup.centralizer (blockU K : Set G)) rfl r hr (fun b hb => by
     rw [commutatorElement_def]
-    exact Subgroup.mem_inf.2 ⟨R.mul_mem (R.mul_mem (R.mul_mem hr (CFSG.ASVolI.burnsideC5x_A5Cfg.hBR hb)) (R.inv_mem hr))
-      (R.inv_mem (CFSG.ASVolI.burnsideC5x_A5Cfg.hBR hb)), hrb b hb⟩)
+    exact Subgroup.mem_inf.2 ⟨R.mul_mem (R.mul_mem (R.mul_mem hr (A5.baum_le_S hb)) (R.inv_mem hr))
+      (R.inv_mem (A5.baum_le_S hb)), hrb b hb⟩)
   have hBP : baum R ≤ Subgroup.normalizer
       ((R ⊓ Subgroup.centralizer (blockU K : Set G) : Subgroup G) : Set G) := fun b hb =>
-    C5.mem_normalizer_inf (Subgroup.le_normalizer (CFSG.ASVolI.burnsideC5x_A5Cfg.hBR hb))
-      (C5.mem_normalizer_centralizer (C.hBU hb))
-  obtain ⟨s, hs, p, hp, hrsp⟩ := C5.mem_sup_of_le_normalizer hBP hmem
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer (A5.baum_le_S hb))
+      (mem_normalizer_centralizer_of_mem (C.hBU hb))
+  obtain ⟨s, hs, p, hp, hrsp⟩ := mem_sup_of_normalizer hBP hmem
   refine ⟨s, hs, ?_⟩
   have e : s⁻¹ * r = p := by rw [hrsp]; group
   rw [e]
@@ -3393,7 +3356,7 @@ theorem burnsideC56_blk_a5_pCore_cfg {G : Type} [Group G] [Finite G] {R K : Subg
       d ∈ Subgroup.centralizer (W : Set G) → d * d = 1) :
     pCoreOf 2 K ≤ blockU K := by
   have hshort := C.short
-  have hUK : blockU K ≤ K := (C1.blockU_le_blockQ hshort).trans (C1.blockQ_le K)
+  have hUK : blockU K ≤ K := (H13.Ch4.G2Ru.blockU_le_blockQ hshort).trans (Setup.Campbell.blockQ_le_self K)
   have hVN : conjSubgroup (blockU K) x ≤ Subgroup.normalizer (K : Set G) :=
     (C.conj_le_B m.hxR).trans C.hBN
   have hzE : AppC.zA ∈ Eset := by decide +kernel
@@ -3403,7 +3366,7 @@ theorem burnsideC56_blk_a5_pCore_cfg {G : Type} [Group G] [Finite G] {R K : Subg
   have ht₀B : t₀ ∈ baum R := C.conj_le_B m.hxR ht₀V
   have ht₀N : t₀ ∈ Subgroup.normalizer (K : Set G) := C.hBN ht₀B
   have ht₀2 : t₀ * t₀ = 1 := by
-    have := (CFSG.ASVolI.burnsideC5x_A5Cfg.Good.V_sq C) ht₀V
+    have := (burnsideC5x_A5Cfg.Mate.V_sq C) ht₀V
     rwa [pow_two] at this
   obtain ⟨ℓ₀, hℓ₀⟩ := C.P.hα ⟨AppC.zA, Equiv.Perm.mem_alternatingGroup.2 AppC.zA_sign⟩
   have hℓ₀N : (ℓ₀ : G) ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer ℓ₀.2
@@ -3421,17 +3384,17 @@ theorem burnsideC56_blk_a5_pCore_cfg {G : Type} [Group G] [Finite G] {R K : Subg
     calc ((ℓ₀ : G)⁻¹ * t₀) * u = (((ℓ₀ : G)⁻¹ * t₀) * u * ((ℓ₀ : G)⁻¹ * t₀)⁻¹) *
           ((ℓ₀ : G)⁻¹ * t₀) := by group
       _ = u * ((ℓ₀ : G)⁻¹ * t₀) := by rw [h2]
-  have hB2 : IsPGroup 2 (baum R) := C.R2.to_le CFSG.ASVolI.burnsideC5x_A5Cfg.hBR
+  have hB2 : IsPGroup 2 (baum R) := C.R2.to_le A5.baum_le_S
   have hXN : K ⊔ baum R ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer C.hBN
   have hXeq : (K ⊔ baum R) ⊓ Subgroup.centralizer (blockU K : Set G) = pCoreOf 2 (K ⊔ baum R) :=
     C1.inf_centralizer_blockU_eq C.short le_sup_left hXN
-      (fun g hg => C1.exists_pow_mem_of_mem_sup hB2 C.hBN hg)
+      (fun g hg => exists_pow_mem hB2 C.hBN hg)
   have hyX : (ℓ₀ : G)⁻¹ * t₀ ∈ (K ⊔ baum R) ⊓ Subgroup.centralizer (blockU K : Set G) :=
     ⟨(K ⊔ baum R).mul_mem ((K ⊔ baum R).inv_mem (Subgroup.mem_sup_left ℓ₀.2))
       (Subgroup.mem_sup_right ht₀B),
       Subgroup.mem_centralizer_iff.2 fun u hu => (hyC u hu).symm⟩
   rw [hXeq, C.Q_UD] at hyX
-  obtain ⟨u, hu, d, hd, hud⟩ := C5.mem_sup_of_commute (fun u hu d hd => C.U_comm_D hu hd) hyX
+  obtain ⟨u, hu, d, hd, hud⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun u hu d hd => C.U_comm_D hu hd) hyX
   have huK : u ∈ K := hUK hu
   have hdW : d ∈ Subgroup.centralizer (W : Set G) := by
     have e : d = (u⁻¹ * (ℓ₀ : G)⁻¹) * t₀ := by
@@ -3457,7 +3420,7 @@ theorem burnsideC56_blk_a5_pCore_cfg {G : Type} [Group G] [Finite G] {R K : Subg
       _ = 1 := ht₀2
   have hmem : ∀ q ∈ C.P.α.ker, (q : G) ∈ blockQ K := fun q hq => by
     rw [C.P.hαk] at hq
-    exact (AppC.mem_pCore_iff_mem_blockQ q).1 hq
+    exact (ModA5.mem_pCore_iff_mem_blockQ' q).1 hq
   have hN : ((blockU K).subgroupOf K).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hUK).mpr (C1.le_normalizer_blockU K)
   have hqQ : ∀ q ∈ C.P.α.ker, (q : G) ∈ pCoreOf 2 (K ⊔ baum R) := fun q hq => by
@@ -3493,8 +3456,8 @@ theorem burnsideC56_blk_a5_pCore_cfg {G : Type} [Group G] [Finite G] {R K : Subg
       rw [MonoidHom.mem_ker]
       have hu' : u ∈ C.P.α.ker := by
         rw [C.P.hαk]
-        exact (AppC.mem_pCore_iff_mem_blockQ u).2
-          (C1.blockU_le_blockQ C.short (Subgroup.mem_subgroupOf.1 hu))
+        exact (ModA5.mem_pCore_iff_mem_blockQ' u).2
+          (H13.Ch4.G2Ru.blockU_le_blockQ C.short (Subgroup.mem_subgroupOf.1 hu))
       exact hu')
     (fun q hq => by
       apply Subtype.ext
@@ -3504,14 +3467,14 @@ theorem burnsideC56_blk_a5_pCore_cfg {G : Type} [Group G] [Finite G] {R K : Subg
     (by
       have hu' : (⟨u, huK⟩ : ↥K) ∈ C.P.α.ker := by
         rw [C.P.hαk]
-        exact (AppC.mem_pCore_iff_mem_blockQ _).2
-          (C1.blockU_le_blockQ C.short hu)
+        exact (ModA5.mem_pCore_iff_mem_blockQ' _).2
+          (H13.Ch4.G2Ru.blockU_le_blockQ C.short hu)
       rw [map_mul, MonoidHom.mem_ker.1 hu', mul_one, hℓ₀])
   intro q hq
-  have hqK : q ∈ K := C1.blockQ_le K hq
+  have hqK : q ∈ K := Setup.Campbell.blockQ_le_self K hq
   have hk : (⟨q, hqK⟩ : ↥K) ∈ C.P.α.ker := by
     rw [C.P.hαk]
-    exact (AppC.mem_pCore_iff_mem_blockQ _).2 hq
+    exact (ModA5.mem_pCore_iff_mem_blockQ' _).2 hq
   exact Subgroup.mem_subgroupOf.1 (key hk)
 
 theorem burnsideC56_blk_pb (h116 : C_1_16) {G : Type} [Group G] [Finite G]
@@ -3520,7 +3483,7 @@ theorem burnsideC56_blk_pb (h116 : C_1_16) {G : Type} [Group G] [Finite G]
     (A ⊓ pCoreOf 2 (K₁ ⊔ baum R)).relIndex A ≤
       (blockU K₁ ⊓ Subgroup.centralizer (A : Set G)).relIndex (blockU K₁) := by
   have hK₁mem : K₁ ∈ conjSubgroupsBy TH K₁ :=
-    ⟨1, TH.one_mem, (burnsideC5h_c54_conjByElt_one K₁).symm⟩
+    ⟨1, TH.one_mem, (C2Eleven.conjByElt_one K₁).symm⟩
   rcases (burnsideC5h_c54_isChi0Block hset hK₁mem).2 with hL | h3 | h5
   · obtain ⟨q, W, -, hrk, -, -⟩ := burnsideC5x_rank1 h116 hset hK₁mem (Or.inl hL)
     exact burnsideC56_blk_rank1_pb hrk hA
@@ -3538,7 +3501,7 @@ theorem burnsideC56_blk_pb_eq (h116 : C_1_16) {G : Type} [Group G] [Finite G]
       (blockU K₁ ⊓ Subgroup.centralizer (A : Set G)).relIndex (blockU K₁)) :
     A ≤ pCoreOf 2 (K₁ ⊔ baum R) ∨ A ⊔ pCoreOf 2 (K₁ ⊔ baum R) = baum R := by
   have hK₁mem : K₁ ∈ conjSubgroupsBy TH K₁ :=
-    ⟨1, TH.one_mem, (burnsideC5h_c54_conjByElt_one K₁).symm⟩
+    ⟨1, TH.one_mem, (C2Eleven.conjByElt_one K₁).symm⟩
   rcases (burnsideC5h_c54_isChi0Block hset hK₁mem).2 with hL | h3 | h5
   · obtain ⟨q, W, -, hrk, -, -⟩ := burnsideC5x_rank1 h116 hset hK₁mem (Or.inl hL)
     exact burnsideC56_blk_rank1_pb_eq hrk hA heq
@@ -3548,7 +3511,7 @@ theorem burnsideC56_blk_pb_eq (h116 : C_1_16) {G : Type} [Group G] [Finite G]
     have hbeq := burnsideC56_baum_inf h116 hset (K₁ := K₁)
     have hsyl : IsSylowTwoOf ((R ⊓ Subgroup.normalizer (K₁ : Set G)) ⊓ K₁) K₁ := by
       have := burnsideC5h_p1_isSylow_inf hset TH.one_mem
-      rw [burnsideC5h_c54_conjByElt_one] at this
+      rw [C2Eleven.conjByElt_one] at this
       rwa [inf_assoc, inf_eq_right.mpr
         (Subgroup.le_normalizer : K₁ ≤ Subgroup.normalizer (K₁ : Set G))]
     obtain ⟨r, hrRK, hrE⟩ := C.exists_r hsyl
@@ -3563,7 +3526,7 @@ theorem burnsideC56_blk_b6 (h116 : C_1_16) {G : Type} [Group G] [Finite G]
     ∃ b ∈ conjSubgroup (blockU K₁) x,
       blockU K₁ ⊓ Subgroup.centralizer ({b} : Set G) = ⁅blockU K₁, baum R⁆ := by
   have hK₁mem : K₁ ∈ conjSubgroupsBy TH K₁ :=
-    ⟨1, TH.one_mem, (burnsideC5h_c54_conjByElt_one K₁).symm⟩
+    ⟨1, TH.one_mem, (C2Eleven.conjByElt_one K₁).symm⟩
   rcases (burnsideC5h_c54_isChi0Block hset hK₁mem).2 with hL | h3 | h5
   · exact burnsideC56_blk_lin2A3_b6 h116 hset hx (Or.inl hL)
   · exact burnsideC56_blk_lin2A3_b6 h116 hset hx (Or.inr h3)
@@ -3580,7 +3543,7 @@ theorem burnsideC56_blk_sc (h116 : C_1_16) {G : Type} [Group G] [Finite G]
     (hrb : ∀ b ∈ baum R, r * b * r⁻¹ * b⁻¹ ∈ Subgroup.centralizer (blockU K₁ : Set G)) :
     ∃ s ∈ baum R, s⁻¹ * r ∈ Subgroup.centralizer (blockU K₁ : Set G) := by
   have hK₁mem : K₁ ∈ conjSubgroupsBy TH K₁ :=
-    ⟨1, TH.one_mem, (burnsideC5h_c54_conjByElt_one K₁).symm⟩
+    ⟨1, TH.one_mem, (C2Eleven.conjByElt_one K₁).symm⟩
   rcases (burnsideC5h_c54_isChi0Block hset hK₁mem).2 with hL | h3 | h5
   · exact burnsideC56_blk_lin2A3_sc h116 hset (Or.inl hL) hr hrb
   · exact burnsideC56_blk_lin2A3_sc h116 hset (Or.inr h3) hr hrb
@@ -3612,14 +3575,14 @@ theorem burnsideC56_blk_lin2_pCore (h116 : C_1_16) {G : Type} [Group G] [Finite 
     (hQZ : pCoreOf 2 (K₁ ⊔ baum R) ⊓ K₁ ≤ blockU K₁ ⊔ Z) :
     pCoreOf 2 K₁ ≤ blockU K₁ := by
   have hK₁mem : K₁ ∈ conjSubgroupsBy TH K₁ :=
-    ⟨1, TH.one_mem, (burnsideC5h_c54_conjByElt_one K₁).symm⟩
+    ⟨1, TH.one_mem, (C2Eleven.conjByElt_one K₁).symm⟩
   obtain ⟨q, W, -, hrk, -, -⟩ := burnsideC5x_rank1 h116 hset hK₁mem (Or.inl hn)
   have hP1 := burnsideC5h_p1_minParabolic hset (burnsideC5h_c54_one h116 hset)
   obtain ⟨hsylK, -, -, -, -⟩ := burnsideC5h_p2_lin2A3 h116 hset hP1 K₁ hK₁mem (Or.inl hn)
   obtain ⟨-, hxB⟩ := burnsideC5x_x_normalizer hset hx.1
   obtain ⟨-, ⟨hP2a, -, -, -, -⟩, -⟩ := burnsideC5x_lin2A3_123 h116 hset hx (Or.inl hn)
   have hshort : IsShort2 K₁ := hset.config.chi0.1.1
-  have hUK : blockU K₁ ≤ K₁ := (C1.blockU_le_blockQ hshort).trans (C1.blockQ_le K₁)
+  have hUK : blockU K₁ ≤ K₁ := (H13.Ch4.G2Ru.blockU_le_blockQ hshort).trans (Setup.Campbell.blockQ_le_self K₁)
   have hR2 : IsPGroup 2 R := hset.hyp1.sylow.2.1.to_le hset.hyp1.R_le
   have hB2 : IsPGroup 2 (baum R) := hR2.to_le (C1GN.baum_le R)
   set S := baum R with hS
@@ -3639,7 +3602,7 @@ theorem burnsideC56_blk_lin2_pCore (h116 : C_1_16) {G : Type} [Group G] [Finite 
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun z hz =>
       (Subgroup.mem_centralizer_iff.mp (hZK hz) k hk).symm)
   have hKV : K₁ ≤ Subgroup.normalizer (V : Set G) := fun k hk =>
-    C1.mem_normalizer_sup (C1.le_normalizer_blockU K₁ hk) (hKZ hk)
+    mem_normalizer_sup' (C1.le_normalizer_blockU K₁ hk) (hKZ hk)
   set M := K₁ ⊔ V with hM
   have hMN : M ≤ Subgroup.normalizer (V : Set G) := sup_le hKV Subgroup.le_normalizer
   have hVM : V ≤ M := le_sup_right
@@ -3662,7 +3625,7 @@ theorem burnsideC56_blk_lin2_pCore (h116 : C_1_16) {G : Type} [Group G] [Finite 
     have h4 : (V ⊓ K₁).relIndex A = V.relIndex A := by
       rw [← hVA]; exact Subgroup.inf_relIndex_right V A
     rw [h3, h4] at h2
-    have hpos : 0 < V.relIndex T := Nat.pos_of_ne_zero (burnsideC56_relIndex_ne_zero _ _)
+    have hpos : 0 < V.relIndex T := Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _)
     have hTMA : T.relIndex M = A.relIndex K₁ := by
       have h5 : V.relIndex T * T.relIndex M = V.relIndex T * A.relIndex K₁ := by
         calc V.relIndex T * T.relIndex M = V.relIndex M := h1
@@ -3688,7 +3651,7 @@ theorem burnsideC56_blk_lin2_pCore (h116 : C_1_16) {G : Type} [Group G] [Finite 
   have hC₀T : C₀ ≤ T := by
     intro c hc
     have hcVx := hC₀V hc
-    obtain ⟨k, hk, z, hz, rfl⟩ := C5.mem_sup_of_commute
+    obtain ⟨k, hk, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun k hk z hz => Subgroup.mem_centralizer_iff.mp (hZK hz) k hk) (hVZ hcVx)
     have hkS : k ∈ S := by
       have e : k = (k * z) * z⁻¹ := by group
@@ -3720,7 +3683,7 @@ theorem burnsideC56_blk_lin2_pCore (h116 : C_1_16) {G : Type} [Group G] [Finite 
     rw [hP2a] at htS
     obtain ⟨v₀, hv₀, q₀, hq₀, rfl⟩ := htS
     have hv₀' : v₀ ∈ (Vx ⊓ Q) ⊔ C₀ := by rw [hsup]; exact hv₀
-    obtain ⟨w, hw, c, hc, hwc⟩ := C5.mem_sup_of_commute (A := Vx ⊓ Q) (B := C₀)
+    obtain ⟨w, hw, c, hc, hwc⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := Vx ⊓ Q) (R := C₀)
       (fun a ha b hb => hVxc a (Subgroup.mem_inf.1 ha).1 b (hC₀V hb)) hv₀'
     have hcq : c * q₀ * c⁻¹ ∈ Q :=
       (Subgroup.mem_normalizer_iff.mp (hrk.B_le_normQ (hVxS (hC₀V hc))) q₀).mp hq₀
@@ -3732,7 +3695,7 @@ theorem burnsideC56_blk_lin2_pCore (h116 : C_1_16) {G : Type} [Group G] [Finite 
     refine ⟨w * (c * q₀ * c⁻¹), hMQ (Subgroup.mem_inf.2 ⟨hTM hwqT, hwq⟩), c, hc, ?_⟩
     calc w * (c * q₀ * c⁻¹) * c = w * c * q₀ := by group
       _ = v₀ * q₀ := by rw [← hwc]
-  obtain ⟨H₀, hH₀M, hH₀V, hVH⟩ := burnsideC5x_gaschutz_split hVM hVT hTM
+  obtain ⟨H₀, hH₀M, hH₀V, hVH⟩ := GH74.QTGen4.U42.gaschutzSplitU hVM hVT hTM
     (fun h hh v hv => (Subgroup.mem_normalizer_iff.mp (hMN hh) v).mp hv)
     (hB2.to_le hVS) hVe.1 (hB2.to_le hTS) hidx hC₀T hVC₀ hdec
   have hH₀N : H₀ ≤ Subgroup.normalizer (V : Set G) := hH₀M.trans hMN
@@ -3757,7 +3720,7 @@ theorem burnsideC56_blk_lin2_pCore (h116 : C_1_16) {G : Type} [Group G] [Finite 
   have hKl : ∀ k ∈ K₁, ∃ l ∈ L₀, ∃ z ∈ Z, k = l * z := by
     intro k hk
     obtain ⟨h, hh, v, hv, rfl⟩ := hMprod k (Subgroup.mem_sup_left hk)
-    obtain ⟨u, hu, z, hz, rfl⟩ := C5.mem_sup_of_commute hUZ hv
+    obtain ⟨u, hu, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hUZ hv
     exact ⟨h * u, L₀.mul_mem (Subgroup.mem_sup_right hh) (Subgroup.mem_sup_left hu), z, hz,
       by group⟩
   have hconjL : ∀ g ∈ K₁, ∀ y ∈ L₀, g * y * g⁻¹ ∈ L₀ := by

@@ -164,13 +164,10 @@ private theorem coe_hU (b : Multiplicative K) :
 private def hS : ℤˣ →* SpecialLinearGroup (Fin 2) K :=
   sl2Diag.comp (Units.map (Int.castRingHom K).toMonoidHom)
 
-private theorem intUnits_inv_eq_self (ε : ℤˣ) : ε⁻¹ = ε := by
-  rcases Int.units_eq_one_or ε with h | h <;> simp [h]
-
 private theorem coe_hS (ε : ℤˣ) :
     ((hS ε : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
       !![(((ε : ℤ) : K)), 0; 0, (((ε : ℤ) : K))] := by
-  rw [hS, MonoidHom.comp_apply, coe_sl2Diag, ← map_inv, intUnits_inv_eq_self]
+  rw [hS, MonoidHom.comp_apply, coe_sl2Diag, ← map_inv, Int.units_inv_eq_self]
   simp
 
 private theorem commute_hU_hS (b : Multiplicative K) (ε : ℤˣ) : Commute (hU b) (hS ε) := by
@@ -511,7 +508,7 @@ variable {K : Type} [Field K] [Finite K]
 
 local notation "SL2" => Matrix.SpecialLinearGroup (Fin 2)
 
-private theorem psp_aux (h3 : ringChar K ≠ 3)
+public theorem psp_aux (h3 : ringChar K ≠ 3)
     (hC : CentHyp (StatedProj (StatedSp 2 K))) : Nat.card K = 2 ∨ Nat.card K = 4 := by
   let a : Fin 2 ⊕ Fin 2 := Sum.inl 0
   let b : Fin 2 ⊕ Fin 2 := Sum.inr 0
@@ -762,9 +759,5 @@ private theorem psp_aux (h3 : ringChar K ≠ 3)
     exact card_eq_two_or_four_of_bounds h3 h3q (Or.inr h6q)
 
 end PSP
-
-theorem card_eq_two_or_four_of_psp_four {K : Type} [Field K] [Finite K] (h3 : ringChar K ≠ 3)
-    (hC : CentHyp (StatedProj (StatedSp 2 K))) : Nat.card K = 2 ∨ Nat.card K = 4 :=
-  psp_aux h3 hC
 
 end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.ONan.Cat3

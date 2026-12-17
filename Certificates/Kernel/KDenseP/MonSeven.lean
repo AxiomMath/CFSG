@@ -3,7 +3,6 @@ module
 public import Certificates.Kernel.KDenseP.AgreeB
 public import Certificates.Kernel.KDenseP.Axis.Base
 public import CFSG.Certificates.Kernel.KDense.Data.Checks
-public import CFSG.Certificates.Kernel.KDenseP.MonSeven.MonoAll
 public import CFSG.Certificates.Kernel.KDenseP.MonSeven.R13695pc
 public import CFSG.Certificates.Kernel.KDenseP.MonSeven.R13695aut
 public import CFSG.Certificates.Kernel.KDenseP.MonSeven.R13695rat
@@ -120,13 +119,6 @@ macro "kd_m7% " pre:ident w?:(num)? eqs:term:max : term => do
         (by quickRfl))
       (by quickRfl) (by quickRfl))
 
-theorem wordLin_powL (k : ℕ) (w : List Native.Gen) : wordLin (powL k w) = wordLin w ^ k := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [powL, List.replicate_succ', List.flatten_append, wordLin_append, ← powL, ih]
-    simp [pow_succ']
-
 theorem Wrho_append (a b : List ℕ) : Wrho (a ++ b) = Wrho b ++ Wrho a := by
   simp only [Wrho, List.map_append, List.reverse_append, List.flatten_append]
 
@@ -167,7 +159,7 @@ theorem wordLin_bal {w w' : List Native.Gen} (h7 : wordLin w ^ 7 = 1) (hi : word
     wordLin (if e ≤ 3 then powL e w else powL (7 - e) w') = wordLin (powL e w) := by
   split
   · rfl
-  · rw [wordLin_powL, wordLin_powL]
+  · rw [CFSG.YGroups.Y443.wordLin_powL, CFSG.YGroups.Y443.wordLin_powL]
     rw [wordLin_append] at hi
     rw [eq_inv_of_mul_eq_one_left hi, inv_pow]
     symm
@@ -178,7 +170,7 @@ theorem wordLin_pieceW {iw : ℕ → List Native.Gen} (h7 : ∀ k < 6, wordLin w
     (hi : ∀ k < 6, wordLin (wq[k]! ++ iw k) = 1) : ∀ k < 6, ∀ e ≤ 7,
       wordLin (pieceW iw k e) = wordLin wq[k]! ^ e := fun k hk e he => by
   unfold pieceW
-  rw [wordLin_bal (h7 k hk) (hi k hk) he, wordLin_powL]
+  rw [wordLin_bal (h7 k hk) (hi k hk) he, CFSG.YGroups.Y443.wordLin_powL]
 
 theorem wordLin_pieceR {iw : ℕ → List Native.Gen} (hp : ∀ p ∈ powPrs iw, wordLin p.1 = wordLin p.2)
     (h7 : ∀ k < 6, wordLin wq[k]! ^ 7 = 1) (hi : ∀ k < 6, wordLin (wq[k]! ++ iw k) = 1) :
@@ -196,7 +188,7 @@ theorem wordLin_WrhoBOf {pw : ℕ → ℕ → List Native.Gen}
   unfold WrhoBOf
   exact wordLin_flatMap_congr _ fun k hk => by
     have hk' : k < 6 := List.mem_range.1 (List.mem_reverse.1 hk)
-    rw [wordLin_powL]
+    rw [CFSG.YGroups.Y443.wordLin_powL]
     exact hw k hk' _ (hv k hk')
 
 theorem cw7_le : ∀ x < 36, ∀ k < 6, (cw7[x]!)[k]! ≤ 7 := by decide +kernel
@@ -486,7 +478,7 @@ theorem wordLin_piece (v : Array ℕ) (k e : ℕ) (h : v[k]! = e) :
     wordLin (if v[k]! ≤ 3 then powL v[k]! wq[k]! else powL (7 - v[k]!) (MonSeven.invW k)) =
       if e ≤ 3 then wordLin wq[k]! ^ e else wordLin (MonSeven.invW k) ^ (7 - e) := by
   subst h
-  split <;> rw [wordLin_powL]
+  split <;> rw [CFSG.YGroups.Y443.wordLin_powL]
 
 theorem pc_conj (hb : OpEqs e13695pc) {i j : ℕ} (hi : i < 6) (hj : j < 6) (hij : i < j)
     (hd : j < 5 ∨ i = 2 ∨ i = 3) :
@@ -522,7 +514,7 @@ theorem pc_gens (hb : OpEqs e13695pc) :
     exact eq_inv_of_mul_eq_one_left e
   have h7d : ∀ k ∈ [0, 1, 5], wordLin wq[k]! ^ 7 = 1 := fun k hk => by
     have e := (hb _ (m1 k hk)).2.2
-    rw [wordLin_powL] at e
+    rw [CFSG.YGroups.Y443.wordLin_powL] at e
     exact e
   have h4 : ∀ k < 2, wordLin wq[k]! ^ 7 = 1 := fun k hk => h7d k (by interval_cases k <;> simp)
   have h5 : wordLin wq[5]! ^ 7 = 1 := h7d 5 (by simp)
@@ -668,7 +660,7 @@ theorem pc_pair (hb : OpEqs e13695pc) (hv : ∀ k < 6, ∀ g ∈ wq[k]!, g.valid
     · simp only [powL, List.mem_flatten, List.mem_replicate] at hg
       obtain ⟨l, ⟨-, rfl⟩, hg⟩ := hg
       exact hv k hk6 g hg
-    · rw [wordLin_powL, h7 k hk6]
+    · rw [CFSG.YGroups.Y443.wordLin_powL, h7 k hk6]
       rfl
   · simp only [List.mem_flatMap, List.mem_filterMap, List.mem_range] at hp
     obtain ⟨i, hi6, j, hj6, he⟩ := hp

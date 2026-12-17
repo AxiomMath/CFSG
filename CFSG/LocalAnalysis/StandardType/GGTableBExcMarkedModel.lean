@@ -25,16 +25,6 @@ private theorem ExcMarkedModel.of_eq {K : Type} [Field K] {τ : Tag}
     (h : ExcMarkedModel K τ S p) : ExcMarkedModel K τ S' p :=
   hS ▸ h
 
-private theorem theta_entrywise_of_nf
-    {τ : Tag} {K : Type} [Field K]
-    (Θ : MulAut (adjointGroup τ K) →* (K ≃+* K))
-    (hΘ : ∀ (α : MulAut (adjointGroup τ K)) (g : adjointGroup τ K) (σ : K ≃+* K),
-      (∀ h : adjointGroup τ K, (α h : ModGL τ K) = (g : ModGL τ K) *
-        Units.map (entrywiseHom σ.toRingHom) (h : ModGL τ K) * (g : ModGL τ K)⁻¹) →
-      Θ α = σ)
-    (σ : K ≃+* K) : Θ (entrywiseAdjointAut τ σ) = σ :=
-  hΘ _ 1 σ fun h => by rw [coe_entrywiseAdjointAut]; simp
-
 private theorem f4_entrywise_eq_finiteExceptionalAut_pow_two_mul
     {K : Type} [Field K] [Finite K] [CharP K CFSG.LieType.Ree.ReeTag.F4.prime]
     (Fr : K ≃+* K) (hFr : ∀ x : K, Fr x = x ^ 2) (j : ℕ) :
@@ -42,7 +32,7 @@ private theorem f4_entrywise_eq_finiteExceptionalAut_pow_two_mul
       MulAut.conj (1 : adjointGroup CFSG.LieType.Ree.ReeTag.F4.tag K) *
         CFSG.LieType.Ree.ReeTag.F4.finiteExceptionalAut K ^ (2 * j) := by
   have hσc : ∀ c : K, (Fr ^ j) c = c ^ CFSG.LieType.Ree.ReeTag.F4.prime ^ j :=
-    fun c => RecipeFieldExcInn.pow_apply_of_sq' hFr j c
+    fun c => excTw_pow_sq_apply hFr j c
   have h1 : entrywiseAdjointAut CFSG.LieType.Ree.ReeTag.F4.tag (Fr ^ j) =
       exactNormalAut CFSG.LieType.Ree.ReeTag.F4.tag K 1 (Fr ^ j) 0 := by
     refine MulEquiv.ext fun h => Subtype.ext ?_
@@ -135,7 +125,7 @@ theorem exists_marked_chev_E78
   obtain ⟨σ₀, hσ₀ord, hσ₀gen⟩ := exists_pPart_generator_of_isCyclic (G := K ≃+* K) hp
   have hent : ∀ σ : K ≃+* K, Θ (entrywiseAdjointAut τ σ) = 1 → σ = 1 := by
     intro σ hσ
-    have hΘσ : Θ (entrywiseAdjointAut τ σ) = σ := theta_entrywise_of_nf Θ hΘ σ
+    have hΘσ : Θ (entrywiseAdjointAut τ σ) = σ := RecipeExcLang.hom_entrywiseAdjointAut_eq Θ hΘ σ
     rw [← hΘσ]
     exact hσ
   have hker' : ∀ α : MulAut (adjointGroup τ K), Θ α = 1 →
@@ -148,7 +138,7 @@ theorem exists_marked_chev_E78
     rw [inndiagConj_of_mem]
     exact hg.symm
   exact exists_marked_chev_of_quotient Θ σ₀ hσ₀ord hσ₀gen
-    ⟨σ₀, theta_entrywise_of_nf Θ hΘ σ₀⟩ hent hker'
+    ⟨σ₀, RecipeExcLang.hom_entrywiseAdjointAut_eq Θ hΘ σ₀⟩ hent hker'
 
 theorem exists_marked_chev_F4
     {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2 ^ f) {p : ℕ}

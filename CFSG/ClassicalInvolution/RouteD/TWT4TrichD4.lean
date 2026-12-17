@@ -51,6 +51,7 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -88,7 +89,7 @@ theorem d4FundData (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hadm : StatedLieAdmissibl
     Gaps.fundPerfect_modelUniv hp2 (t := .POmegaPlus) (n := 4) (e := f) trivial hadm (by omega)
   have hnc : ∀ R ∈ GFund .POmegaPlus (plusDatum 4 (GaloisField p f) hn3),
       ∀ r ∈ R, r ∈ Subgroup.center (spinGroup (quadPlus 4 (GaloisField p f))) → r = 1 :=
-    fund_noncentral_modelUniv (p := p) (e := f) (t := .POmegaPlus) (n := 4) trivial hadm (by simp)
+    S28.fund_noncentral_center (p := p) (f := f) (t := .POmegaPlus) (n := 4) trivial hadm (by simp)
   have hcorr := (Exotic.fundCorr_plus hp2 hq (le_refl 4)).1
   refine ⟨hperf S hS, hcorr S hS, ?_⟩
   exact injOn_of_ker_le_center (ker_spinAction_le_center _) fun r hr hcen =>
@@ -152,7 +153,7 @@ theorem sqTrichotomyOn_plus4_aux (hfl : D4FixLift p f) (hp2 : p ≠ 2) (hq : 5 �
     have := congrArg (fun S : Subgroup (spinGroup (quadPlus 4 (GaloisField p f))) =>
       S.map σ.symm.toMonoidHom) h
     simpa [Subgroup.map_map] using this
-  have hres := spin_sq_trichotomy_ord (θ := θ') (X := X) hodd (five_le_card_galoisField hq)
+  have hres := spin_sq_trichotomy_ord (θ := θ') (X := X) hodd (five_le_card_gf hq)
     (nondegenerate_polarBilin_quadPlus 4 _) (range_spinAction_quadPlus hn3)
     (centerScalar_quadPlus hn3) hdim hθ's hθ'k hlift hRp hR'p hRc hR'c hRi hR'i hne'
     (Subgroup.mem_map_of_mem _ hx) (by rw [← map_mul, hx2, map_one]) (fun h => hx1

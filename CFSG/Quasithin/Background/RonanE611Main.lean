@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.RonanE611Comp
 public import CFSG.Quasithin.Background.RonanE611BlockCase
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -26,7 +27,7 @@ theorem component_case (h68 : E68Stmt) (hBK : E68BorelKernel) (h : HypE61 T M V)
   obtain ⟨L, hL⟩ : ∃ L : Subgroup G, IsComponentIn L H := by
     by_contra hno
     push Not at hno
-    exact hH (DoubleA3.charTwo_of_no_component hno hO)
+    exact hH (H13.Sec1216Gen.charTwo_of_no_component hno hO)
   obtain ⟨hLM, hcases⟩ := h68 G T M V U L hV h hU hL
   have hLH : L ≤ H := hL.1
   have hCL := cv_eq h hU hmax hL hLM

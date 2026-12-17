@@ -159,62 +159,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg.Minuscule CFSG.TauCetiBridg
   CFSG.RankThree.PartTwo.Census.Exceptional CFSG.RankThree.CentralCover CFSG.Assembly.RankThreeEven TauCeti
 open CFSG.LieType.Steinberg.TwistedE6
 
-private theorem nm_conj_hm_self
-    {k : Type*} [Field k]
-    (a : Fin (Tag.rank .E6)) (t : kˣ) :
-    e6Data_valid.nm k a * e6Data_valid.hm k a t * (e6Data_valid.nm k a)⁻¹ =
-      e6Data_valid.hm k a t⁻¹ := by
-  rw [e6Data_valid.nm_conj_hm, Tag.cartan_self, ← e6Data_valid.hm_mul]
-  congr 1
-  group
-
-private theorem nm_conj_hm_orth
-    {k : Type*} [Field k]
-    {a b : Fin (Tag.rank .E6)} (hba : Tag.cartan .E6 b a = 0) (t : kˣ) :
-    e6Data_valid.nm k a * e6Data_valid.hm k b t * (e6Data_valid.nm k a)⁻¹ =
-      e6Data_valid.hm k b t := by
-  rw [e6Data_valid.nm_conj_hm, hba, neg_zero, zpow_zero, e6Data_valid.hm_one, mul_one]
-
-private theorem nHatE_three_conj_pair
-    {k : Type*} [Field k] (t s : kˣ) :
-    nHatE k (nf 3) * (e6Data_valid.hm k (nd 0) t * e6Data_valid.hm k (nd 5) s) *
-        (nHatE k (nf 3))⁻¹ =
-      (e6Data_valid.hm k (nd 0) t * e6Data_valid.hm k (nd 5) s)⁻¹ := by
-  have c05 : Tag.cartan .E6 (nd 0) (nd 5) = 0 := by decide
-  have c50 : Tag.cartan .E6 (nd 5) (nd 0) = 0 := by decide
-  have e5 : e6Data_valid.nm k (nd 5) * (e6Data_valid.hm k (nd 0) t * e6Data_valid.hm k (nd 5) s) *
-      (e6Data_valid.nm k (nd 5))⁻¹ = e6Data_valid.hm k (nd 0) t * e6Data_valid.hm k (nd 5) s⁻¹ := by
-    rw [show ∀ a b c : e6Data_valid.minGroup k, a * (b * c) * a⁻¹ = (a * b * a⁻¹) * (a * c * a⁻¹)
-      from fun a b c => by group, nm_conj_hm_orth c05, nm_conj_hm_self]
-  have e0 : e6Data_valid.nm k (nd 0) *
-      (e6Data_valid.hm k (nd 0) t * e6Data_valid.hm k (nd 5) s⁻¹) *
-      (e6Data_valid.nm k (nd 0))⁻¹ =
-        e6Data_valid.hm k (nd 0) t⁻¹ * e6Data_valid.hm k (nd 5) s⁻¹ := by
-    rw [show ∀ a b c : e6Data_valid.minGroup k, a * (b * c) * a⁻¹ = (a * b * a⁻¹) * (a * c * a⁻¹)
-      from fun a b c => by group, nm_conj_hm_self, nm_conj_hm_orth c50]
-  rw [nHatE_three]
-  calc e6Data_valid.nm k (nd 0) * e6Data_valid.nm k (nd 5) *
-        (e6Data_valid.hm k (nd 0) t * e6Data_valid.hm k (nd 5) s) *
-        (e6Data_valid.nm k (nd 0) * e6Data_valid.nm k (nd 5))⁻¹
-      = e6Data_valid.nm k (nd 0) * (e6Data_valid.nm k (nd 5) *
-          (e6Data_valid.hm k (nd 0) t * e6Data_valid.hm k (nd 5) s) *
-          (e6Data_valid.nm k (nd 5))⁻¹) * (e6Data_valid.nm k (nd 0))⁻¹ := by group
-    _ = e6Data_valid.hm k (nd 0) t⁻¹ * e6Data_valid.hm k (nd 5) s⁻¹ := by rw [e5, e0]
-    _ = (e6Data_valid.hm k (nd 0) t * e6Data_valid.hm k (nd 5) s)⁻¹ := by
-      have hinv : ∀ (a : Fin (Tag.rank .E6)) (u : kˣ),
-          e6Data_valid.hm k a u⁻¹ = (e6Data_valid.hm k a u)⁻¹ := fun a u =>
-        map_inv (e6Data_valid.hHom k a) u
-      rw [mul_inv_rev, hinv, hinv]
-      exact (hm_commute (k := k) (nd 0) (nd 5) t s).inv_inv.eq
-
-private theorem nHat_three_conj_te6Torus
-    {k : Type*} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) (t : kˣ) :
-    nHat θ (nf 3) * te6Torus θ hθ t * (nHat θ (nf 3))⁻¹ = (te6Torus θ hθ t)⁻¹ := by
-  apply Subtype.ext
-  change nHatE k (nf 3) * hPairE θ (nd 0) (nd 5) t * (nHatE k (nf 3))⁻¹ =
-    (hPairE θ (nd 0) (nd 5) t)⁻¹
-  exact nHatE_three_conj_pair t (Units.map (θ : k →* k) t)
-
 section Generic
 
 variable {k : Type*} [Field k] (θ : k →+* k) {F : Type*} [Field F] (j : F →+* k)
@@ -241,7 +185,7 @@ private theorem inversions_te6
   have hτ3 : s ^ 3 = 1 := by rw [hs, ← map_pow, te6Torus_pow, ht3, te6Torus_one, map_one]
   have hτ1 : s ≠ 1 := fun h => te6Torus_not_mem_center θ hθ ht2 (hΘ _ h)
   have hgτ : Θ (nHat θ (nf 3)) * s * (Θ (nHat θ (nf 3)))⁻¹ = s⁻¹ := by
-    rw [hs, ← map_inv, ← map_mul, ← map_mul, nHat_three_conj_te6Torus, map_inv]
+    rw [hs, ← map_inv, ← map_mul, ← map_mul, HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.ExcRank.nHat_three_conj_te6Torus, map_inv]
   exact exists_inversions_of_commuting_SL2_torus hF (m := 4) φ hinj hcomm hτ3 hτ1
     (fun i A => (hsφ i A).eq) hgτ
 
@@ -291,7 +235,7 @@ theorem te6_inversions'
       (∀ i, orderOf (h i) = 3) ∧ (∀ i, w i * h i * (w i)⁻¹ = (h i)⁻¹) ∧
       ∀ i j, i ≠ j → i ≠ Fin.last 4 → w i * h j * (w i)⁻¹ = h j := by
   set d : ValidLieTypeIndex := ⟨.twistedE6 q, hv⟩ with hd
-  have := finite_fixedField d
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have : Fintype d.fixedField := Fintype.ofFinite _
   have hchar : d.characteristic = q.p := LieTypeIndex.characteristic_twistedE6 q
   have h3 : q.p ^ q.exponent % 3 = 2 := by

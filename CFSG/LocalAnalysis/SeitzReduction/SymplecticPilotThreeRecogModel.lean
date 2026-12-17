@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23FiveTauGrp
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelTorus
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -193,35 +196,13 @@ theorem commute_of_mem_blockSpecialLinear_of_diagonal {n : ℕ} {I : Finset (Fin
       rw [one_apply_eq, mul_one, one_mul]
     · rw [one_apply_ne h, zero_mul, mul_zero]
 
-omit [CharP F 2] in
-theorem exists_units_ne_one_of_four_le [Finite F] (hF : 4 ≤ Nat.card F) : ∃ κ : Fˣ, κ ≠ 1 := by
-  by_contra h
-  push Not at h
-  have hsub : Subsingleton Fˣ := ⟨fun x y => (h x).trans (h y).symm⟩
-  have h1 : Nat.card Fˣ = 1 := Nat.card_unique
-  rw [Nat.card_units] at h1
-  omega
-
-theorem coe_units_ne_inv_of_ne_one {κ : Fˣ} (hκ : κ ≠ 1) : (κ : F) ≠ ((κ⁻¹ : Fˣ) : F) := by
-  intro h
-  apply hκ
-  have h2 : (κ : F) * κ = 1 := by
-    calc (κ : F) * κ = κ * ((κ⁻¹ : Fˣ) : F) := by rw [← h]
-      _ = 1 := by rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  have h3 : ((κ : F) - 1) * ((κ : F) - 1) = 0 := by
-    have h4 : ((κ : F) - 1) * ((κ : F) - 1) = (κ : F) * κ - 2 * κ + 1 := by ring
-    rw [h4, h2, CharTwo.two_eq_zero, zero_mul, sub_zero]
-    exact CharTwo.add_self_eq_zero 1
-  have h5 : (κ : F) - 1 = 0 := mul_self_eq_zero.1 h3
-  exact Units.ext (sub_eq_zero.1 h5)
-
 theorem perfectCore_centralizer_stdTorusSL [Finite F] (hF : 4 ≤ Nat.card F) (a : Fin 2) :
     perfectCore (centralizer (stdTorusSL F a : Set (SpecialLinearGroup (Fin (2 * 2)) F))) =
       blockSpecialLinear (offPlaneSL a) := by
   obtain ⟨κ₀, hκ₀⟩ := exists_units_ne_one_of_four_le hF
   have h1 : (κ₀ : F) ≠ 1 := fun h => hκ₀ (Units.ext h)
   have h2 : ((κ₀⁻¹ : Fˣ) : F) ≠ 1 := fun h => hκ₀ (inv_eq_one.1 (Units.ext h))
-  have h3 := coe_units_ne_inv_of_ne_one hκ₀
+  have h3 := units_ne_inv_of_ne_one hκ₀
   have h := LinearPilot.perfectCore_inf_centralizer_eq_blockSpecialLinear
     (N := Finset.univ) (I := offPlaneSL a) (Finset.subset_univ _)
     (stdTorusSL F a : Set (SpecialLinearGroup (Fin (2 * 2)) F)) ?_ ?_ ?_
@@ -240,20 +221,6 @@ theorem perfectCore_centralizer_stdTorusSL [Finite F] (hF : 4 ≤ Nat.card F) (a
     fin_cases a <;> fin_cases i <;> fin_cases j <;>
       simp_all [offPlaneSL, eq_comm]
 
-
-omit [CharP F 2] in
-theorem commutator_sup_eq_self_of_perfect {H : Type*} [Group H] {A B : Subgroup H}
-    (hA : ⁅A, A⁆ = A) (hB : ⁅B, B⁆ = B) : ⁅A ⊔ B, A ⊔ B⁆ = A ⊔ B := by
-  apply le_antisymm
-  · rw [Subgroup.commutator_le]
-    intro x hx y hy
-    exact (A ⊔ B).mul_mem ((A ⊔ B).mul_mem ((A ⊔ B).mul_mem hx hy) ((A ⊔ B).inv_mem hx))
-      ((A ⊔ B).inv_mem hy)
-  · refine sup_le ?_ ?_
-    · calc A = ⁅A, A⁆ := hA.symm
-        _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_left le_sup_left
-    · calc B = ⁅B, B⁆ := hB.symm
-        _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_right le_sup_right
 
 omit [CharP F 2] in
 theorem natCard_blockSpecialLinear_of_card_two {n : ℕ} {I : Finset (Fin n)} (hI : I.card = 2) :
@@ -299,7 +266,7 @@ theorem sup_twBlock_le_perfectCore_centralizer_twTorusSL [Finite F] (hF : 4 ≤ 
     (a : Fin 2) :
     blockSpecialLinear (K := F) (twBlockSL a) ⊔ blockSpecialLinear (K := F) (twBlockSL a)ᶜ ≤
       perfectCore (centralizer (twTorusSL F a : Set (SpecialLinearGroup (Fin (2 * 2)) F))) := by
-  have hperf := commutator_sup_eq_self_of_perfect
+  have hperf := commutator_sup_eq_of_perfect
     (LinearPilot.commutator_blockSpecialLinear_eq_of_two_le (F := F) (card_twBlockSL a).ge hF)
     (LinearPilot.commutator_blockSpecialLinear_eq_of_two_le (F := F) (card_compl_twBlockSL a).ge
       hF)

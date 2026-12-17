@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofF4FrameC3
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofF4B4
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -15,11 +16,6 @@ open CFSG.ClassicalInvolution.Generic (Commutes)
 open scoped MatrixGroups
 
 theorem f4_cartan_03 : Tag.cartan .F4 (f4Node 0) (f4Node 3) = 0 := by decide
-
-theorem f4_sl3_witness_10 :
-    ¬ (3 : ℤ) ∣ Tag.cartan .F4 (f4Node 1) (f4Node 2) +
-      2 * Tag.cartan .F4 (f4Node 0) (f4Node 2) := by
-  decide
 
 theorem commute_weylElement_three_two
     {K : Type} [Field K] {y : adjointGroup .F4 K}
@@ -127,7 +123,7 @@ theorem exists_psi_B4_F4_frame
       rcases fin4_up_single i j hij hne with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       ·
         obtain ⟨emb, -, -, hv⟩ := exists_sl3Levi hE rfl (i := f4Node 1) (j := f4Node 0)
-          (k := f4Node 2) f4Node_zero_ne_one.symm f4_cartan_10 f4_cartan_01 f4_sl3_witness_10
+          (k := f4Node 2) ClassicalInvolution.Q3.Q3V.f4Node_zero_ne_one.symm ClassicalInvolution.Q3.Q3V.f4_cartan_10 ClassicalInvolution.Q3.Q3V.f4_cartan_01 f4_sl3_witness_10
         obtain ⟨h0, h1⟩ := sl3_comp_blk hv (hρFv (f4Node 1)) (hρFv (f4Node 0))
         refine ⟨(MulAut.conj n).toMonoidHom.comp emb, ?_, ?_⟩
         · rw [MonoidHom.comp_assoc, h0]
@@ -142,7 +138,7 @@ theorem exists_psi_B4_F4_frame
           rfl
       ·
         obtain ⟨emb, -, -, hv⟩ := exists_sl3Levi hE rfl (i := f4Node 0) (j := f4Node 1)
-          (k := f4Node 2) f4Node_zero_ne_one f4_cartan_01 f4_cartan_10 f4_sl3_witness_01
+          (k := f4Node 2) ClassicalInvolution.Q3.Q3V.f4Node_zero_ne_one ClassicalInvolution.Q3.Q3V.f4_cartan_01 ClassicalInvolution.Q3.Q3V.f4_cartan_10 ClassicalInvolution.Q3.Q3V.f4_sl3_witness_01
         exact ⟨emb, sl3_comp_blk hv (hρFv (f4Node 0)) (hρFv (f4Node 1))⟩)
     (by
       obtain ⟨φ, e, -, he1, he2, he3, he4, hφ⟩ :=

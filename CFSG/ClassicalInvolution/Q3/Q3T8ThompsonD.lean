@@ -28,7 +28,7 @@ theorem exists_conj_mem_DSet_gen (hΩ : HypOmegaMod Ω)
     (hW : W ∈ WSet Ω) (S : Sylow 2 G) :
     ∃ g : G, ∀ R ∈ RSet Ω, R ≤ (S : Subgroup G) → conjSub g R ∈ DSet Ω W := by
   obtain ⟨S', hWS'⟩ := exists_sylow_ge_of_mem_WSet hW
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S S'
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S S'
   refine ⟨g, fun R hR hRS => ?_⟩
   refine Q3CL.Thompson.mem_DSet_of_le_sylow hΩ hW hWS' (RSet.conj hΩ.conjInvariant hR g) ?_
   rw [← hg]
@@ -84,7 +84,7 @@ theorem exists_member_of_D_same_gen (hΩ : HypOmegaMod Ω)
   obtain ⟨c, hc, p', hp', rfl⟩ := hxZ'
   have hV : V = conjSub c (R ⊔ W) := by
     rw [← hxV, conjSub_mul, conjSub_eq_self_of_mem hp']
-  have hcN : c ∈ Subgroup.normalizer (W : Set G) := OCW_le_normalizer W hc
+  have hcN : c ∈ Subgroup.normalizer (W : Set G) := Disconnected.AschTight.Sec7.OCW_le_normalizer W hc
   have hT' : conjSub c⁻¹ T ∈ DSet Ω W := Q3CL.Thompson.conjSub_mem_D hΩ hT (Subgroup.inv_mem _ hcN)
   have hT'P : conjSub c⁻¹ T ≤ R ⊔ W := by
     have h1 : conjSub c⁻¹ T ≤ conjSub c⁻¹ (conjSub c (R ⊔ W)) := conjSub_mono (hV ▸ hTV)

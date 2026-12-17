@@ -6,7 +6,6 @@ public meta import CFSG.Certificates.Kernel.Common.Tab
 public meta import Certificates.Kernel.LocalComp.BfsGen
 public meta import Lean
 public meta import CFSG.Certificates.Kernel.Common.AddThm
-public import CFSG.Certificates.Kernel.BfsPinSound
 
 open Lean Elab Command
 

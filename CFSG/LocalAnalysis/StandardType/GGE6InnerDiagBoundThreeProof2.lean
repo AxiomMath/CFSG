@@ -14,7 +14,7 @@ theorem le_sup_zpowers_of_card_le {G : Type*} [Group G] [Finite G] {Eb Eh : Subg
   have := Fact.mk Nat.prime_three
   set H := Eb ⊔ Subgroup.zpowers φ with hH
   have hHEh : H ≤ Eh := sup_le hle ((Subgroup.zpowers_le).2 hφ)
-  have hH3 : IsPGroup 3 H := (TableB.isPGroup_of_isElemAbelian hEh).to_le hHEh
+  have hH3 : IsPGroup 3 H := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEh).to_le hHEh
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hH3
   have hr := Subgroup.relIndex_mul_card Eb H
   rw [inf_of_le_left le_sup_left] at hr

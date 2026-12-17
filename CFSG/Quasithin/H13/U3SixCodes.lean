@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -82,12 +83,6 @@ theorem bit2_testBit_foldr (v i : ℕ) (m : List ℕ) (l : List ℕ) :
     · rw [ite_eq_right h, ih, Bool.eq_false_iff.mpr h]
       simp [bit2]
 
-theorem list_sum_map_range {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) :
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [List.sum_range_succ, Finset.sum_range_succ, ih]
-
 theorem vapp_zero (m : List ℕ) : vapp m 0 = 0 := by
   unfold vapp
   induction (List.range 6) with
@@ -97,7 +92,7 @@ theorem vapp_zero (m : List ℕ) : vapp m 0 = 0 := by
 theorem colMat_mulVec_vecOf (m : List ℕ) (v : ℕ) : colMat m *ᵥ vecOf v = vecOf (vapp m v) := by
   ext i
   change ∑ j, colMat m i j * vecOf v j = bit2 ((vapp m v).testBit i)
-  rw [vapp, bit2_testBit_foldr, list_sum_map_range,
+  rw [vapp, bit2_testBit_foldr, sum_map_range,
     ← Fin.sum_univ_eq_sum_range (fun j => bit2 ((m.getD j 0).testBit i) * bit2 (v.testBit j)) 6]
   rfl
 
@@ -108,7 +103,7 @@ theorem colMat_mul6 (m n : List ℕ) : colMat (mul6 m n) = colMat m * colMat n :
     rwa [vapp_zero] at h
   rw [Matrix.mul_apply]
   change bit2 (((mul6 m n).getD j 0).testBit i) = _
-  rw [hcol, vapp, bit2_testBit_foldr, list_sum_map_range,
+  rw [hcol, vapp, bit2_testBit_foldr, sum_map_range,
     ← Fin.sum_univ_eq_sum_range
       (fun k => bit2 ((m.getD k 0).testBit i) * bit2 ((n.getD j 0).testBit k)) 6]
   rfl

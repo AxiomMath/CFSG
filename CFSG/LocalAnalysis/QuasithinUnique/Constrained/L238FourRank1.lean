@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamilies
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Quasithin.Background.C1GNBlockLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,7 +31,7 @@ theorem exists_twoElement_not_mem_blockQ {L : Subgroup G}
       (l : G) ∈ L ∧ (l : G) ∉ blockQ L ∧ ∃ k : ℕ, (l : G) ^ 2 ^ k = 1 := by
     intro Y _ α hαk y hy1 hyy l hl
     refine ⟨l.2, fun hQ => hy1 ?_, ?_⟩
-    · have : l ∈ α.ker := by rw [hαk]; exact (C56.mem_blockQ_iff l).mp hQ
+    · have : l ∈ α.ker := by rw [hαk]; exact (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff l).mp hQ
       rw [← hl]
       exact this
     · have hmem : l * l ∈ α.ker := by
@@ -88,7 +89,7 @@ theorem mem_blockQ_of_twoElement_alt3 {L : Subgroup G} (h3 : IsAltType L 3) {x :
   have hy1 : α y = 1 := orderOf_eq_one_iff.mp h1
   have : y ∈ α.ker := hy1
   rw [hαk] at this
-  exact (C56.mem_blockQ_iff y).mpr this
+  exact (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff y).mpr this
 
 omit [Finite G] in
 theorem exists_sl2_model {L : Subgroup G}
@@ -126,7 +127,7 @@ theorem dickson_block {L S₁ A : Subgroup G} (hS₁ : IsSylowTwoOf S₁ L) (hSA
   have hker : α.ker ≤ S₁' := by
     intro l hl
     rw [hαk] at hl
-    have : (l : G) ∈ blockQ L := (C56.mem_blockQ_iff l).mpr hl
+    have : (l : G) ∈ blockQ L := (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff l).mpr hl
     exact hS₁.pCoreOf_le this
   have hS₁'A' : S₁' ≤ A' := fun l hl => hSA hl
   have hS₁'2 : IsPGroup 2 S₁' := by
@@ -201,7 +202,7 @@ theorem eq_of_le_isChi0Block
   have hS₁Lh : S₁ ≤ Lh := inf_le_right
   have hA : L ⊔ S₁ ≤ Lh := sup_le hLLh hS₁Lh
   have hLQ : blockQ Lh ⊓ L ≤ blockQ L := by
-    refine le_pCoreOf_of_normalizes inf_le_right ?_ ((C1.blockQ_isPGroup Lh).to_le inf_le_left)
+    refine GroupTheory.le_pCoreOf_of_le_normalizer' inf_le_right ?_ ((C1.blockQ_isPGroup Lh).to_le inf_le_left)
     intro l hl
     exact Subgroup.inf_normalizer_le_normalizer_inf
       ⟨C1.le_normalizer_blockQ Lh (hLLh hl), Subgroup.le_normalizer hl⟩
@@ -221,7 +222,7 @@ theorem eq_of_le_isChi0Block
         have hgA : (g : G) ∈ L ⊔ S₁ := by
           rw [hAeq]
           exact g.2
-        exact C1.exists_pow_mem_of_mem_sup hS₁.isPGroup hnorm hgA
+        exact exists_pow_mem hS₁.isPGroup hnorm hgA
       have h2 : IsPGroup 2 (↥Lh ⧸ L.subgroupOf Lh) := fun q =>
         QuotientGroup.induction_on q fun g => by
           obtain ⟨j, hj⟩ := hpow g
@@ -246,7 +247,7 @@ theorem eq_of_le_isChi0Block
         have := hzy (Subgroup.mem_zpowers x)
         rwa [hyS] at this
       have hxQ' : x ∈ blockQ L := by
-        refine le_pCoreOf_of_normalizes (inf_le_left : L ⊓ S₁ ≤ L) ?_
+        refine GroupTheory.le_pCoreOf_of_le_normalizer' (inf_le_left : L ⊓ S₁ ≤ L) ?_
           (hS₁.isPGroup.to_le (inf_le_right : L ⊓ S₁ ≤ S₁)) ⟨hxL, hxS⟩
         intro l hl
         exact Subgroup.inf_normalizer_le_normalizer_inf

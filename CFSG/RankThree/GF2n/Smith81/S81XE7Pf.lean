@@ -21,7 +21,7 @@ private theorem pf_xE_add (γ : Fin (Tag.rank .E7) → ℤ) (c d : K) :
     xE γ (c + d) = xE γ c * xE γ d :=
   e7Data_valid.xm_add K γ c d
 
-private theorem pf_prodX_cons (γ : Fin (Tag.rank .E7) → ℤ) (L : List (Fin (Tag.rank .E7) → ℤ))
+public theorem pf_prodX_cons (γ : Fin (Tag.rank .E7) → ℤ) (L : List (Fin (Tag.rank .E7) → ℤ))
     (c : (Fin (Tag.rank .E7) → ℤ) → K) :
     prodX (γ :: L) c = xE γ (c γ) * prodX L c := by
   simp only [prodX, List.map_cons, List.prod_cons]

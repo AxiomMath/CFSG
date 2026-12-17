@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Generic.BProg.B3.S3FusionCtx
 public import CFSG.GH74.Generic.BProg.B3.S3FusionPerf
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.NumberTheory.Height.NumberField_3
 
 public section
 
@@ -264,7 +267,7 @@ include h
 theorem yb_facts : piC x y ∈ S3.imgBar x K ∧ piC x y * piC x y = 1 ∧ piC x y ≠ 1 := by
   refine ⟨mem_imgBar.2 ⟨⟨y, h.hyC⟩, h.hyK, (piC_of_mem x h.hyC).symm⟩, ?_, fun e => ?_⟩
   · rw [← piC_mul x h.hyC h.hyC, h.hy2, piC_one]
-  · have hTp : IsPGroup 2 ↥(Subgroup.zpowers y) := isPGroup_zpowers_of_involution h.hy2
+  · have hTp : IsPGroup 2 ↥(Subgroup.zpowers y) := isPGroup_zpowers_of_mul_self h.hy2
     exact h.hy1 (eq_one_of_piC_eq_one hTp (Subgroup.zpowers_le.mpr h.hyC)
       (Subgroup.mem_zpowers y) e)
 
@@ -344,7 +347,7 @@ theorem false_of_cyclic (hxTh : x ∈ Th x y)
   have hxΛ : xbar x ∈ Λ :=
     mem_imgBar.2 ⟨⟨x, hxC⟩, hxTh, (piC_of_mem x hxC).symm.trans (piC_x x)⟩
   have hperfΛ : Group.IsPerfect ↥Λ := Subgroup.isPerfect_iff.2 hΛperf
-  have hle : ⁅Cb, Cb⁆ ≤ Cb := commutator_le_self' Cb
+  have hle : ⁅Cb, Cb⁆ ≤ Cb := Subgroup.commutator_le_self Cb
   have hAB : ∀ a ∈ Kb, ∀ b ∈ Cb, a * b = b * a := fun a ha b hb => mem_centralizer_iff.mp hb a ha
   let W : Subgroup (CentralizerBar x) :=
     { carrier := {g | ∃ k ∈ Kb, ∃ c ∈ ⁅Cb, Cb⁆, g = k * c}
@@ -375,8 +378,8 @@ theorem false_of_cyclic (hxTh : x ∈ Th x y)
           have := hAB m₂ hm₂ _ hc₂
           calc l₂ = (l₂ * m₂⁻¹) * m₂ := by group
             _ = m₂ * (l₂ * m₂⁻¹) := this.symm
-        rw [e₁, e₂, commutatorElement_mul_mul_of_commute hAB hm₁ hm₂ hc₁ hc₂]
-        exact ⟨⁅m₁, m₂⁆, commutator_le_self' Kb (Subgroup.commutator_mem_commutator hm₁ hm₂),
+        rw [e₁, e₂, ClassicalInvolution.Balance.Bootstrap.commutatorElement_mul_mul_of_commute hAB hm₁ hm₂ hc₁ hc₂]
+        exact ⟨⁅m₁, m₂⁆, Subgroup.commutator_le_self Kb (Subgroup.commutator_mem_commutator hm₁ hm₂),
           ⁅l₁ * m₁⁻¹, l₂ * m₂⁻¹⁆, Subgroup.commutator_mem_commutator hc₁ hc₂, rfl⟩
   obtain ⟨k, hk, c, hc, hkc⟩ := hΛW hxΛ
   have hcCb : c ∈ Cb := hle hc

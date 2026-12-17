@@ -2,7 +2,7 @@ module
 
 public import CFSG.Monster.B.GSide.TwoDNative
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicBTwoDFixLayers
-public import Certificates.Certificate15082
+import Certificates.Kernel.TwoDFix.C15082
 
 public noncomputable section
 
@@ -19,21 +19,15 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.B CFSG.Monster.B.Short CFSG.Mon
 section Checks
 
 
-theorem rows_check : rowsCheck = true := Certificates.certificate15082.1
+theorem rows_check : rowsCheck = true := CertificateChecks.KernelTwoDFix.c15082.1
 
-theorem q_check : qCheck = true := Certificates.certificate15082.2.1
+theorem q_check : qCheck = true := CertificateChecks.KernelTwoDFix.c15082.2.1
 
-theorem alpha_check : alphaCheck = true := Certificates.certificate15082.2.2.1
+theorem alpha_check : alphaCheck = true := CertificateChecks.KernelTwoDFix.c15082.2.2.1
 
-theorem pauli_check : pauliCheck = true := Certificates.certificate15082.2.2.2.1
+theorem pauli_check : pauliCheck = true := CertificateChecks.KernelTwoDFix.c15082.2.2.2.1
 
-theorem comm_check : commCheck = true := Certificates.certificate15082.2.2.2.2.1
-
-theorem u7_check : u7Check = true := Certificates.certificate15082.2.2.2.2.2.1
-
-theorem beta_check : betaCheck = true := Certificates.certificate15082.2.2.2.2.2.2.1
-
-theorem s_check : sCheck = true := Certificates.certificate15082.2.2.2.2.2.2.2
+theorem beta_check : betaCheck = true := CertificateChecks.KernelTwoDFix.c15082.2.2.2.2.2.2.1
 
 end Checks
 
@@ -241,8 +235,8 @@ theorem fixedPointFree :
     have h := (Subgroup.mem_centralizer_iff.1 hy) ⟨a, A8_le_Shat ha⟩
       (A8S_le_T9S (mem_A8S.2 ha))
     exact congrArg Subtype.val h
-  have h := mem_T9S.1 (hcomm sS (sS_mem_centralizer s_check) (odd_orderOf_sS s_check))
-  exact mem_T9S.2 (mem_T9_of_comm rows_check q_check alpha_check pauli_check comm_check u7_check
+  have h := mem_T9S.1 (hcomm sS (sS_mem_centralizer CertificateChecks.KernelTwoDFix.s_ok) (odd_orderOf_sS CertificateChecks.KernelTwoDFix.s_ok))
+  exact mem_T9S.2 (mem_T9_of_comm rows_check q_check alpha_check pauli_check CertificateChecks.KernelTwoDFix.comm_ok CertificateChecks.KernelTwoDFix.u7_ok
     beta_check hyL h)
 
 end CFSG.ComponentClassification.RankTwoSporadic.B.TwoDFix

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Janko
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -64,7 +65,7 @@ theorem forall_apply_eq_of_finrank_le_four [Group.IsPerfect L]
       · exact h
     have hNn : ρU.ker.Normal := MonoidHom.normal_ker _
     have htop : ρU.ker = ⊤ := by
-      apply Sec4.Census.eq_top_of_isSolvable_quotient
+      apply eq_top_of_solvable_quotient
       have hsurj : Function.Surjective ((QuotientGroup.mk' ρU.ker).comp π.ker.subtype) := by
         intro x
         obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective _ x

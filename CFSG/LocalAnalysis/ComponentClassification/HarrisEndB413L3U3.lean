@@ -27,7 +27,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndGroups
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverExternalOuter
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverKernelAction
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModels
-public import CFSG.Walter.J1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+public import CFSG.Walter.J1.Local
 
 public noncomputable section
 
@@ -116,14 +118,14 @@ theorem false_of_L3U3 [IsSimpleGroup X]
     hYsub hYsl hzY
   obtain ⟨K, hKc, hJeq, hKβ, hq, -, hL, hsl7⟩ := hs.setup.lemma35_L3U3 hnab hK hcat hSch hFC hKC
     hI h219 h35 hC8 i j hJ hM hzJ hs.one_le_half hs5 hJsl
-  have hKK : ⁅K, K⁆ = K := Lemma47.commutator_self_eq_of_isPerfect hKc.2.2.1
-  obtain ⟨eZ⟩ := FooteLit.nonempty_fusionZStar_quotient_equiv ↥K
-  have hL' : IsL34Type (↥K ⧸ Open.fusionZStar ↥K) := GSThmB.OddQuot.lieModel_of_equiv eZ.symm hL
-  have hβN := Lemma47.mem_normalizer_of_map_conj_eq hKβ
+  have hKK : ⁅K, K⁆ = K := RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hKc.2.2.1
+  obtain ⟨eZ⟩ := CatLeaf.nonempty_fusionZStar_equiv_center ↥K
+  have hL' : IsL34Type (↥K ⧸ Open.fusionZStar ↥K) := Blueprint.LieModel.of_mulEquiv eZ.symm hL
+  have hβN := mem_normalizer_of_map_conj_eq' hKβ
   have hβ2 : w ^ (orderOf w / 2) * t ^ i * z ^ j * (w ^ (orderOf w / 2) * t ^ i * z ^ j) = 1 := by
     rw [← sq]
     exact hs.setup.sq_eq_one_of_mem_X (beta_mem_X i j)
-  have hJperf : ⁅J, J⁆ = J := Lemma47.commutator_self_eq_of_isPerfect hJ.2.2.1
+  have hJperf : ⁅J, J⁆ = J := RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hJ.2.2.1
   have hJq : Nat.card (↥J ⧸ pPrimeCore 2 ↥J) = 336 := by
     obtain ⟨F, _, _, hF, ⟨e⟩⟩ := hsl7
     rw [Nat.card_congr e.toEquiv, Matrix.card_SL_field, Fin.prod_univ_two, hF]

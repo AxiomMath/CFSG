@@ -21,10 +21,10 @@ noncomputable abbrev eMat : Matrix (Fin 24) (Fin 24) (ZMod 2) := rowsMatrix 24 e
 noncomputable abbrev eInvMat : Matrix (Fin 24) (Fin 24) (ZMod 2) := rowsMatrix 24 eInvRows
 
 theorem eMat_mul_eInvMat : eMat * eInvMat = 1 := by
-  rw [← rowsMatrix_mulRows, mulRows_e_eInv, rowsMatrix_idRows]
+  rw [← rowsMatrix_mulRows, CertificateChecks.Batch8955.mulRows_e_eInv_0, rowsMatrix_idRows]
 
 theorem eInvMat_mul_eMat : eInvMat * eMat = 1 := by
-  rw [← rowsMatrix_mulRows, mulRows_eInv_e, rowsMatrix_idRows]
+  rw [← rowsMatrix_mulRows, CertificateChecks.Batch8955.mulRows_eInv_e_0, rowsMatrix_idRows]
 
 noncomputable def vecMulE :
     (Fin 24 → ZMod 2) ≃ₗ[ZMod 2] (Fin 24 → ZMod 2) :=
@@ -44,14 +44,6 @@ theorem theta_toVecD
   rw [← toVecD_vecMulN]
   rfl
 
-theorem toVecD_shiftLeft (i : Fin 24) : toVecD 24 (1 <<< (i : ℕ)) = Pi.single i 1 := by
-  funext j
-  rw [toVecD_apply, Nat.one_shiftLeft, Nat.testBit_two_pow, Pi.single_apply]
-  by_cases h : j = i
-  · subst h; simp
-  · have h' : (i : ℕ) ≠ j := fun e => h (Fin.ext e.symm)
-    simp [h, h']
-
 attribute [irreducible] theta
 
 @[expose] noncomputable def u1 : GLV := wordGL xWord
@@ -60,36 +52,37 @@ attribute [irreducible] theta
 
 theorem u1_smul_dec
     (v : ℕ) : u1 • dec v = dec (actWord frameMatrices xWord v) :=
-  wordGL_smul_dec xWord xWord_lt v
+  wordGL_smul_dec xWord CertificateChecks.Batch8955.xWord_lt_0 v
 
 theorem u2_smul_dec
     (v : ℕ) : u2 • dec v = dec (actWord frameMatrices yWord v) :=
-  wordGL_smul_dec yWord yWord_lt v
+  wordGL_smul_dec yWord CertificateChecks.Batch8955.yWord_lt_0 v
 
-theorem u1_mem_Kvis : u1 ∈ Kvis := wordGL_mem_Kvis xWord xWord_lt
+theorem u1_mem_Kvis : u1 ∈ Kvis := wordGL_mem_Kvis xWord CertificateChecks.Batch8955.xWord_lt_0
 
-theorem u2_mem_Kvis : u2 ∈ Kvis := wordGL_mem_Kvis yWord yWord_lt
+theorem u2_mem_Kvis : u2 ∈ Kvis := wordGL_mem_Kvis yWord CertificateChecks.Batch8955.yWord_lt_0
 
 attribute [irreducible] u1 u2
 
-irreducible_def aMat : Matrix (Fin 24) (Fin 24) (ZMod 2) :=
+@[irreducible] def aMat : Matrix (Fin 24) (Fin 24) (ZMod 2) :=
   rowsMatrix 24 CFSG.Sporadic.Co1.Native.co1Data.rowsA
 
-irreducible_def bMat : Matrix (Fin 24) (Fin 24) (ZMod 2) :=
+alias aMat_def := aMat.eq_def
+
+@[irreducible] def bMat : Matrix (Fin 24) (Fin 24) (ZMod 2) :=
   rowsMatrix 24 CFSG.Sporadic.Co1.Native.co1Data.rowsB
 
-theorem smul_eq_apply (g : GLV) (v : L2) : g • v = (g : L2 →ₗ[ZMod 2] L2) v := by
-  rw [Units.smul_def, Module.End.smul_def]
+alias bMat_def := bMat.eq_def
 
 theorem theta_aMat_single (i : Fin 24) :
     theta (aMat *ᵥ Pi.single i 1) = u1 • theta (Pi.single i 1) := by
-  rw [aMat_def, ← toVecD_shiftLeft, rowsMatrix_mulVec, transposeRows_rowsA, theta_toVecD,
-    theta_toVecD, u1_smul_dec, xCheck i i.isLt]
+  rw [aMat_def, ← HardMathSupport.Dickson.I271.TabCo1.toVecD_shiftLeft24, rowsMatrix_mulVec, CertificateChecks.Batch8955.transposeRows_rowsA_0, theta_toVecD,
+    theta_toVecD, u1_smul_dec, CertificateChecks.Batch8955.xCheck_0 i i.isLt]
 
 theorem theta_bMat_single (i : Fin 24) :
     theta (bMat *ᵥ Pi.single i 1) = u2 • theta (Pi.single i 1) := by
-  rw [bMat_def, ← toVecD_shiftLeft, rowsMatrix_mulVec, transposeRows_rowsB, theta_toVecD,
-    theta_toVecD, u2_smul_dec, yCheck i i.isLt]
+  rw [bMat_def, ← HardMathSupport.Dickson.I271.TabCo1.toVecD_shiftLeft24, rowsMatrix_mulVec, CertificateChecks.Batch8955.transposeRows_rowsB_0, theta_toVecD,
+    theta_toVecD, u2_smul_dec, CertificateChecks.Batch8955.yCheck_0 i i.isLt]
 
 theorem theta_aMat_mulVec
     (u : Fin 24 → ZMod 2) : theta (aMat *ᵥ u) = u1 • theta u := by
@@ -97,10 +90,10 @@ theorem theta_aMat_mulVec
       (u1 : L2 →ₗ[ZMod 2] L2) ∘ₗ theta.toLinearMap := by
     refine LinearMap.pi_ext' fun i => LinearMap.ext_ring ?_
     have h := theta_aMat_single i
-    rw [smul_eq_apply] at h
+    rw [B.Co2.glv_smul] at h
     simpa only [LinearMap.comp_apply, LinearMap.coe_single, Matrix.mulVecLin_apply,
-      LinearEquiv.coe_coe] using h
-  rw [smul_eq_apply]
+      LinearEquiv.coe_toLinearMap] using h
+  rw [B.Co2.glv_smul]
   exact LinearMap.congr_fun key u
 
 theorem theta_bMat_mulVec
@@ -109,17 +102,17 @@ theorem theta_bMat_mulVec
       (u2 : L2 →ₗ[ZMod 2] L2) ∘ₗ theta.toLinearMap := by
     refine LinearMap.pi_ext' fun i => LinearMap.ext_ring ?_
     have h := theta_bMat_single i
-    rw [smul_eq_apply] at h
+    rw [B.Co2.glv_smul] at h
     simpa only [LinearMap.comp_apply, LinearMap.coe_single, Matrix.mulVecLin_apply,
-      LinearEquiv.coe_coe] using h
-  rw [smul_eq_apply]
+      LinearEquiv.coe_toLinearMap] using h
+  rw [B.Co2.glv_smul]
   exact LinearMap.congr_fun key u
 
 theorem aMat_mul_self : aMat * aMat = 1 := by
-  rw [aMat_def, ← rowsMatrix_mulRows, rowsA_sq, rowsMatrix_idRows]
+  rw [aMat_def, ← rowsMatrix_mulRows, CertificateChecks.Batch8955.rowsA_sq_0, rowsMatrix_idRows]
 
 theorem bMat_pow_three : bMat * (bMat * bMat) = 1 := by
-  rw [bMat_def, ← rowsMatrix_mulRows, ← rowsMatrix_mulRows, rowsB_cube, rowsMatrix_idRows]
+  rw [bMat_def, ← rowsMatrix_mulRows, ← rowsMatrix_mulRows, CertificateChecks.Batch8955.rowsB_cube_0, rowsMatrix_idRows]
 
 @[expose] noncomputable def gA24 : GL (Fin 24) (ZMod 2) :=
   ⟨aMat, aMat, aMat_mul_self, aMat_mul_self⟩
@@ -178,13 +171,13 @@ theorem conjHom_gA24 : conjHom gA24 = u1 := by
   refine Units.ext (LinearMap.ext fun v => ?_)
   rw [conjHom_apply]
   change theta (aMat *ᵥ theta.symm v) = _
-  rw [theta_aMat_mulVec, LinearEquiv.apply_symm_apply, smul_eq_apply]
+  rw [theta_aMat_mulVec, LinearEquiv.apply_symm_apply, B.Co2.glv_smul]
 
 theorem conjHom_gB24 : conjHom gB24 = u2 := by
   refine Units.ext (LinearMap.ext fun v => ?_)
   rw [conjHom_apply]
   change theta (bMat *ᵥ theta.symm v) = _
-  rw [theta_bMat_mulVec, LinearEquiv.apply_symm_apply, smul_eq_apply]
+  rw [theta_bMat_mulVec, LinearEquiv.apply_symm_apply, B.Co2.glv_smul]
 
 theorem map_J24_eq_closure :
     J24.map conjHom = Subgroup.closure {u1, u2} := by

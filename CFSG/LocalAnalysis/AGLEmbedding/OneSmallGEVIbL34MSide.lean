@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeFusion
 public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtToralIb
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbAltCover
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Norm
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

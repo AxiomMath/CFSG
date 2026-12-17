@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParPIdx
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Cocycle
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -125,14 +130,6 @@ theorem not_two_dvd_card_of_le_center {K : Subgroup SL3} (hK : K ≤ center SL3)
   rw [hg] at this
   omega
 
-theorem card_sup_mul_card_inf {Γ : Type*} [Group Γ] [Finite Γ] (X Y : Subgroup Γ) [Y.Normal] :
-    Nat.card (X ⊔ Y : Subgroup Γ) * Nat.card (X ⊓ Y : Subgroup Γ) = Nat.card X * Nat.card Y := by
-  have h1 := Subgroup.relIndex_mul_card Y (X ⊔ Y)
-  have h2 := Subgroup.relIndex_mul_card Y X
-  rw [Subgroup.relIndex_sup_right, inf_eq_left.mpr (le_sup_right : Y ≤ X ⊔ Y)] at h1
-  rw [← h1, ← h2, inf_comm]
-  ring
-
 theorem two_pow_mul_of_dvd {a k m e : ℕ} (h : a * k = 2 ^ e * m) (hk : ¬ 2 ∣ k) (hm : ¬ 2 ∣ m) :
     ∃ a', a = 2 ^ e * a' ∧ ¬ 2 ∣ a' := by
   have hcop : Nat.Coprime (2 ^ e) k :=
@@ -163,11 +160,11 @@ theorem Y14Hyp.card_nTwo [Finite G] (h : Y14Hyp t D₁ V₁ D₂ A₂ K₂ θ₂
   have hτinj : Function.Injective τ := fun x y hxy => by
     rw [← hττ x, ← hττ y, hxy]
   have hXτ : Nat.card (X.map τ) = Nat.card X := Subgroup.card_map_of_injective hτinj
-  have hc := comm_of_commutator_eq_bot h2
+  have hc := nb_comm_of_commutator_eq_bot h2
   have hYn : (X.map τ).Normal := by
     constructor
     intro y hy g
-    obtain ⟨a', ha', b', hb', rfl⟩ := mem_sup_of_commute hc (h1 ▸ Subgroup.mem_top g)
+    obtain ⟨a', ha', b', hb', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (h1 ▸ Subgroup.mem_top g)
     have e : a' * b' * y * (a' * b')⁻¹ = b' * y * b'⁻¹ := by
       have h1' := hc a' ha' (b' * y * b'⁻¹) (mul_mem (mul_mem hb' hy) (inv_mem hb'))
       calc a' * b' * y * (a' * b')⁻¹ = a' * (b' * y * b'⁻¹) * a'⁻¹ := by group
@@ -175,7 +172,7 @@ theorem Y14Hyp.card_nTwo [Finite G] (h : Y14Hyp t D₁ V₁ D₂ A₂ K₂ θ₂
         _ = b' * y * b'⁻¹ := by group
     rw [e]
     exact mul_mem (mul_mem hb' hy) (inv_mem hb')
-  have hΓ := card_sup_mul_card_inf X (X.map τ)
+  have hΓ := card_sup_mul_card_inf1422 X (X.map τ)
   rw [h1, Subgroup.card_top, hXτ, ha] at hΓ
   have hodd : ¬ 2 ∣ Nat.card (X ⊓ X.map τ : Subgroup _) := fun h2' =>
     absurd (h2'.trans h3) (by norm_num)
@@ -183,14 +180,14 @@ theorem Y14Hyp.card_nTwo [Finite G] (h : Y14Hyp t D₁ V₁ D₂ A₂ K₂ θ₂
     (by rw [hΓ]; ring) hodd (fun h' => ha2 ((Nat.Prime.dvd_mul Nat.prime_two).mp h' |>.elim id id))
   refine ⟨m, ?_, hm2⟩
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (D₂.subgroupOf (nTwo D₂ K₂ D₁)),
-    card_subgroupOf_of_le D₂_le_nTwo, h.card_D₂, hm]
+    GH74.GLS.TwoThin.card_subgroupOf_eq D₂_le_nTwo, h.card_D₂, hm]
   ring
 
 theorem Y14Hyp.isSylowOf [Finite G] (h : Y14Hyp t D₁ V₁ D₂ A₂ K₂ θ₂ ιG) {P : Subgroup G}
     (hPN : P ≤ nTwo D₂ K₂ D₁) (hP : Nat.card P = 2 ^ 30) : IsSylowOf 2 P (nTwo D₂ K₂ D₁) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨m, hm, hm2⟩ := h.card_nTwo
-  exact isSylowOf_of_card hPN (by rw [hP, hm, factorization_two_mul hm2])
+  exact isSylowOf_of_card hPN (by rw [hP, hm, factorization_two_pow_mul_of_not_dvd hm2])
 
 end Card
 

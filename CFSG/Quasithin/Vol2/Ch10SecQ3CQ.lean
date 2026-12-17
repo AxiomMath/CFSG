@@ -3,6 +3,8 @@ module
 public import CFSG.GroupTheory.SolvableHallNodes
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -63,15 +65,6 @@ theorem le_normalizer_of_hall [Finite G] {B R D : Subgroup G} (hBR : B ≤ R) {k
   rw [← hSR]
   exact Subgroup.inf_normalizer_le_normalizer_inf
     ⟨Subgroup.le_normalizer (Subgroup.mem_sup_right hd), hDR hd⟩
-
-theorem inf_eq_bot_of_odd [Finite G] {P B : Subgroup G} (hP : IsPGroup 2 P)
-    (hB : Odd (Nat.card B)) : P ⊓ B = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp hP
-  have h1 : Nat.card ↥(P ⊓ B) ∣ 2 ^ j := hj ▸ Subgroup.card_dvd_of_le inf_le_left
-  have h2 : Odd (Nat.card ↥(P ⊓ B)) := hB.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
-  exact Subgroup.eq_bot_of_card_eq _
-    (Nat.Coprime.eq_one_of_dvd ((Nat.coprime_two_right.mpr h2).pow_right j) h1)
 
 theorem exists_complement_of_odd [Finite G] {P Y : Subgroup G} (hPY : P ≤ Y)
     (hYP : Y ≤ Subgroup.normalizer (P : Set G)) (hP : IsPGroup 2 P)
@@ -200,7 +193,7 @@ theorem exists_hall_le_normalizer [Finite G] {B₀ P B : Subgroup G} (hPB₀ : P
   have hPEC : P ⊓ (E ⊓ C) = ⊥ :=
     le_bot_iff.mp (hPE' ▸ (inf_le_inf_left P inf_le_left : P ⊓ (E ⊓ C) ≤ P ⊓ E))
   obtain ⟨n, hn, hn'⟩ := exists_conj_of_complement hP hB hBP (inf_le_left.trans hEP)
-    (inf_eq_bot_of_odd hP hB) hPEC hsup
+    (inf_eq_bot_of_two hP hB) hPEC hsup
   obtain ⟨j, hj⟩ := IsPGroup.iff_card.mp hP
   refine ⟨E ⊓ B₀, ⟨inf_le_right, hEodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left), j,
     ?_⟩, n, hn, ?_⟩

@@ -12,12 +12,6 @@ open Subgroup CFSG.OddStandard.SmallF3.HarrisU33
 
 variable {G : Type} [Group G]
 
-theorem fz59d_q8Hom_a_one {p q : G} (h : IsQ8Pair p q) :
-    q8Hom h (QuaternionGroup.a 1) = p := by
-  have h1 : (1 : ZMod 4).val = 1 := rfl
-  change zmod4Pow p 1 = p
-  rw [zmod4Pow, h1, pow_one]
-
 theorem fz59d_q8Hom_xa_zero {p q : G} (h : IsQ8Pair p q) :
     q8Hom h (QuaternionGroup.xa 0) = q := by
   have h0 : (0 : ZMod 4).val = 0 := rfl
@@ -75,7 +69,7 @@ theorem fz59dPi_apply {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) (x y z : Fz5
 theorem fz59dPi_gen {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) (i : Fin 3) (k : Fin 2) :
     fz59dPi hb (fz59Gen i k) = b i k := by
   fin_cases i <;> fin_cases k <;>
-    simp [fz59Gen, fz59dPi_apply, fz59d_q8Hom_a_one, fz59d_q8Hom_xa_zero]
+    simp [fz59Gen, fz59dPi_apply, ClassicalInvolution.Q3.TA3.q8Hom_a_one, fz59d_q8Hom_xa_zero]
 
 private theorem fz59d_zz {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) (i : Fin 3) :
     b i 0 ^ 2 * b i 0 ^ 2 = 1 :=
@@ -199,7 +193,7 @@ theorem fz59_Z_central {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) :
   · exact fz59d_zi_central hb 1 r hr
   · exact fz59d_zi_central hb 2 r hr
 
-private theorem fz59d_zi_mem {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) (i : Fin 3) :
+public theorem fz59d_zi_mem {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) (i : Fin 3) :
     b i 0 ^ 2 ∈ fz59Z b := by
   rw [fz59_mem_Z hb]
   fin_cases i
@@ -405,7 +399,7 @@ theorem fz59_cent_rho {t s lam rho : G} {b : Fin 3 → Fin 2 → G} (h : Fz59Gri
   obtain ⟨q', hq', hq'a⟩ := fz59d_diag_cases a
   rw [(fz59dPi_eq_iff hb (a, a, a) q').mpr hq'a]
   have ht : fz59dPi hb (QuaternionGroup.a 1, QuaternionGroup.a 1, QuaternionGroup.a 1) = t := by
-    rw [fz59dPi_apply, fz59d_q8Hom_a_one, fz59d_q8Hom_a_one, fz59d_q8Hom_a_one, ← mul_assoc]
+    rw [fz59dPi_apply, ClassicalInvolution.Q3.TA3.q8Hom_a_one, ClassicalInvolution.Q3.TA3.q8Hom_a_one, ClassicalInvolution.Q3.TA3.q8Hom_a_one, ← mul_assoc]
     exact h.t_eq.symm
   have hs : fz59dPi hb (QuaternionGroup.xa 0, QuaternionGroup.xa 0, QuaternionGroup.xa 0) = s := by
     rw [fz59dPi_apply, fz59d_q8Hom_xa_zero, fz59d_q8Hom_xa_zero, fz59d_q8Hom_xa_zero, ← mul_assoc]
@@ -419,3 +413,30 @@ theorem fz59_cent_rho {t s lam rho : G} {b : Fin 3 → Fin 2 → G} (h : Fz59Gri
 
 end CFSG.OddStandard.SmallF3.FritzII
 
+end
+
+namespace CFSG.OddStandard.SmallF3.FritzII
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem fz59u_cell_mem (b : Fin 3 → Fin 2 → G) (c : Fz59Cell) : fz59CellElt b c ∈ fz59R b := by
+  obtain ⟨i, k⟩ := c
+  fin_cases k
+  · exact fz59d_b_mem_R b i 0
+  · exact fz59d_b_mem_R b i 1
+  · exact mul_mem (fz59d_b_mem_R b i 0) (fz59d_b_mem_R b i 1)
+
+end CFSG.OddStandard.SmallF3.FritzII
+
+namespace CFSG.OddStandard.SmallF3.FritzII
+open Subgroup
+open CFSG.ComponentClassification.AschbacherTheorem5.DeltaLocal
+variable {G : Type} [Group G]
+
+public theorem fz59u_Z_sq {b : Fin 3 → Fin 2 → G} (hb : Fz59Rows b) {z : G} (hz : z ∈ fz59Z b) :
+    z ^ 2 = 1 := by
+  rcases (fz59_mem_Z hb z).1 hz with rfl | rfl | rfl | rfl
+  · exact one_pow 2
+  all_goals rw [sq]; exact (hb.quat _).sq_mul_sq
+
+end CFSG.OddStandard.SmallF3.FritzII

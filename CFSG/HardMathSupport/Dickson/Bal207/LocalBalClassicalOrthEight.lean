@@ -6,6 +6,8 @@ import CFSG.GF2Type.Smith1979.CaseIIRderFix
 import CFSG.HardMathSupport.Lang.Proving.OrthogonalFieldDescentOdd
 import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Neg
 import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClOmegaPlus
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -62,7 +64,7 @@ theorem three_dvd_natCard_projOrthDerived (hK : Nat.card K = 8)
     (hdim : finrank K V = 2 * (m + 1)) (hm : 1 ≤ m ∨ ¬ IsPlusType Q) :
     3 ∣ Nat.card (ProjOrthDerived Q) := by
   classical
-  have := Bal207.OrthEight.charP_two hK
+  have := CFSG.charP_two_of_card_eight hK
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K) (by omega)
   have : Finite V := Module.finite_of_finite K
   have : Finite (V ≃ₗ[K] V) := Finite.of_injective (fun e : V ≃ₗ[K] V => (e : V → V))
@@ -98,7 +100,7 @@ theorem isLocallyBalancedAbs_three_one_matrix_eight (hK : Nat.card K = 8) {d : �
         y ≠ 1 → y ^ 3 = 1 → y * x = x * y → FieldCoreAt 3 x) :
     IsLocallyBalancedAbs 3 1 (matrixProjectiveDerived Q) := by
   classical
-  have := Bal207.OrthEight.charP_two hK
+  have := CFSG.charP_two_of_card_eight hK
   have hinj := KCOrthogonalD4.conj_injective_matrixProjectiveDerived Q hd hQ hT
   set φ := coordBridge Q hd with hφ
   have : Finite (ProjOrthDerived Q) := Finite.of_surjective

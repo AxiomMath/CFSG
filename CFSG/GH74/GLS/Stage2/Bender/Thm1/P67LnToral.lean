@@ -38,7 +38,7 @@ theorem exists_noncomm_projectiveSL (hn : 3 ≤ n) :
     scalars_eq_center, Matrix.SpecialLinearGroup.mem_center_iff] at h1
   obtain ⟨r, -, hr⟩ := h1
   have h2 := congrArg (fun M : Matrix (Fin n) (Fin n) K => M ⟨0, by omega⟩ ⟨2, by omega⟩) hr
-  simp [CFSG.LinearGroups.coe_transvection, Matrix.scalar_apply] at h2
+  simp [Matrix.scalar_apply] at h2
 
 end Prelim
 

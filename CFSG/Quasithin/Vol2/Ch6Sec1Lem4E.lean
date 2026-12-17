@@ -43,9 +43,9 @@ theorem res614EndGame_of (h331 : Stmt3_3_1) (h512 : Stmt5_1_2) (h513 : Stmt5_1_3
   have hsG : IsSimpleGroup G := h.simple
   have hnab := h.nonabelian
   have hK := h.qtke
-  have hM₁ne : pCoreOf 2 M₁ ≠ ⊥ := pCoreOf_ne_bot_of_isTwoLocal hM₁.1
+  have hM₁ne : pCoreOf 2 M₁ ≠ ⊥ := NQCore.pCoreOf_ne_bot_of_isTwoLocal hM₁.1
   have hZT : quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G) :=
-    quasithinOmegaOneCenter_le_inf T
+    SzF53B2.B2Base.zb_le_S T
   have hTC : T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
     Subgroup.le_centralizer_iff.mpr (hZT.trans inf_le_right)
   have hTM₁ : T ≤ M₁ := hTC.trans hCM₁
@@ -64,7 +64,7 @@ theorem res614EndGame_of (h331 : Stmt3_3_1) (h512 : Stmt5_1_2) (h513 : Stmt5_1_3
     hXK₀.trans (conjClosure_le_sup_ch614 hK hsG hnab h37 hM₁ne hK₁ hTM₁)
   have hK₁M₁ : K₁ ≤ M₁ := le_of_mem_cComp hK₁
   have hTK₁syl : IsSylowTwoOf (T ⊓ K₁) K₁ :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK₁) hsylM₁
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK₁) hsylM₁
   have hT₁K : (T ⊓ Subgroup.normalizer (K₁ : Set G)) ⊓ K₁ = T ⊓ K₁ := by
     rw [inf_assoc, inf_eq_right.mpr Subgroup.le_normalizer]
   have hXT₁ : X ⊓ (T ⊓ Subgroup.normalizer (K₁ : Set G)) = X ⊓ T := by

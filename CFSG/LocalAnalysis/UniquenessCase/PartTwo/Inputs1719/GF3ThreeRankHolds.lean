@@ -49,7 +49,7 @@ theorem k_GF3_three_rank_qs_holds : K_GF3_three_rank_qs := by
           (CFSG.ClassicalInvolution.Generic.modelUniv t 3 3 1 Nat.prime_three).K := ⟨hUq.1⟩
       rw [← CFSG.ComponentClassification.Quasisimple.center_map_of_central_kernel ψ hψs hψk, hZU,
         Subgroup.map_bot]
-    have hXm := CFSG.Blueprint.LieModel.of_quotient_center hZ hX
+    have hXm := GH74.E2.lieModel_of_center_bot hZ hX
     rcases ht with rfl | rfl
     · exact Or.inl hXm
     · exact Or.inr hXm

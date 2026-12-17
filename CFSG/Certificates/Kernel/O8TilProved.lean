@@ -2,6 +2,15 @@ module
 
 public import CFSG.Certificates.Kernel.O8TilDefs
 public import CFSG.Certificates.Kernel.O8T0Proved
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_21
 
 public section
 
@@ -12,7 +21,7 @@ open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.F4M CFSG.KC.O8 CFSG.KC.O8.OrthPf CFSG.KC.
   CFSG.EvenSmallLie.OmegaEight CFSG.EvenSmallLie.OmegaEight.Stage1 CFSG.EvenSmallLie.OmegaEight.Chain
 
 theorem fget2_eq (x j : ℕ) : fget x j 2 = x / 4 ^ j % 4 := by
-  rw [fget_eq, Nat.shiftRight_eq_div_pow, show 2 ^ (j * 2) = 4 ^ j by rw [Nat.pow_mul'],
+  rw [U6.Snd.fget_eq, Nat.shiftRight_eq_div_pow, show 2 ^ (j * 2) = 4 ^ j by rw [Nat.pow_mul'],
     show (2 : ℕ) ^ 2 = 4 by norm_num]
 
 theorem dig4_getD (n : ℕ) {k : ℕ} (hk : k < 6) : (dig4 n).getD k 0 = fget n k 2 := by
@@ -31,8 +40,6 @@ theorem orN_lt {w : ℕ} {g : ℕ → ℕ} (hg : ∀ i, g i < 2 ^ w) :
 
 theorem land3_lt (x : ℕ) : Nat.land x 3 < 2 ^ 2 := Nat.lt_of_le_of_lt Nat.and_le_right (by norm_num)
 
-theorem land3_eq (x : ℕ) : Nat.land x 3 = x % 4 := Nat.and_two_pow_sub_one_eq_mod x 2
-
 theorem mv4K_lt (A n : ℕ) : mv4K A n < 4096 := by
   have h := orN_lt (w := 2) (g := fun i => Nat.land (sumN 6 fun k => Nat.mul (ent4 A i k) (fget n k 2)) 3)
     (fun i => land3_lt _) 6
@@ -43,11 +50,8 @@ theorem fget_mv4K (A n : ℕ) {i : ℕ} (hi : i < 6) :
     fget (mv4K A n) i 2 = (∑ k ∈ Finset.range 6, ent4 A i k * fget n k 2) % 4 := by
   change fget (orN 6 fun i => Nat.shiftLeft (Nat.land (sumN 6 fun k => Nat.mul (ent4 A i k)
     (fget n k 2)) 3) (Nat.mul 2 i)) i 2 = _
-  rw [fget_orN (fun i _ => land3_lt _) hi, land3_eq, sumN_eq]
+  rw [fget_orN (fun i _ => land3_lt _) hi, land_three, GmsPath.sumN_eq]
   rfl
-
-theorem dig4_ext {a b : Array ℕ} (ha : a.size = 6) (hb : b.size = 6)
-    (h : ∀ k < 6, a.getD k 0 = b.getD k 0) : a = b := arr6_ext ha hb h
 
 theorem dig4_size (n : ℕ) : (dig4 n).size = 6 := by
   unfold dig4
@@ -99,14 +103,9 @@ theorem mv4_beq {A n m : ℕ} (_hn : n < 4096) (hm : m < 4096) :
     (mv4 (dec4M A) (dig4 n) == dig4 m) = Nat.beq (mv4K A n) m := by
   rw [← dig4_mv4K, beq_dig4 (mv4K_lt _ _) hm]
 
-theorem nbeq_eq (a b : ℕ) : Nat.beq a b = (a == b) := by
-  cases h : Nat.beq a b
-  · exact (beq_eq_false_iff_ne.2 (fun e => by rw [e, Nat.beq_refl] at h; exact absurd h (by decide))).symm
-  · rw [Nat.eq_of_beq_eq_true h, beq_self_eq_true]
-
 theorem dot4K_eq (f v : ℕ) : dot4K f v = dot4 (dig4 f) (dig4 v) := by
   change Nat.land (sumN 6 fun k => Nat.mul (fget f k 2) (fget v k 2)) 3 = _
-  rw [land3_eq, sumN_eq]
+  rw [land_three, GmsPath.sumN_eq]
   unfold dot4
   rw [Fin.sum_univ_eq_sum_range (fun k => (dig4 f).getD k 0 * (dig4 v).getD k 0) 6]
   congr 1
@@ -123,7 +122,7 @@ theorem annK_eq (ZA : List ℕ) (A n : ℕ) :
   | nil => rfl
   | cons f ZA ih =>
     change andB (Nat.beq (dot4K f (mv4K A n)) 0) _ = _
-    rw [andB_eq, ih, List.map_cons, List.all_cons, dot4K_eq, dig4_mv4K, nbeq_eq]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, ih, List.map_cons, List.all_cons, dot4K_eq, dig4_mv4K, CFSG.nbeq_eq]
 
 theorem dec4M_sub4K (A B : ℕ) : dec4M (sub4K A B) = sub4 (dec4M A) (dec4M B) := by
   unfold sub4
@@ -132,7 +131,7 @@ theorem dec4M_sub4K (A B : ℕ) : dec4M (sub4K A B) = sub4 (dec4M A) (dec4M B) :
   intro i j
   change ent4 (strictN A fun A => strictN B fun B =>
     mk fun i j => Nat.add (ent4 A i j) (Nat.mul 3 (ent4 B i j))) i j = _
-  rw [strictN_eq, strictN_eq, ent4_mk _ i.2 j.2, m4Get_dec4M A i.2 j.2, m4Get_dec4M B i.2 j.2]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, ent4_mk _ i.2 j.2, m4Get_dec4M A i.2 j.2, m4Get_dec4M B i.2 j.2]
   rfl
 
 theorem red2K_lt (A : ℕ) : red2K A < 2 ^ 36 := by
@@ -142,7 +141,7 @@ theorem red2K_lt (A : ℕ) : red2K A < 2 ^ 36 := by
   exact h
 
 theorem red2_dec4M (A : ℕ) : red2 (dec4M A) = decR (red2K A) := by
-  apply arr6_ext (by unfold red2; exact Array.size_ofFn) (decR_size _)
+  apply dig4_ext (by unfold red2; exact Array.size_ofFn) (decR_size _)
   intro i hi
   unfold red2
   rw [getD_ofFn6 _ _ hi, decR_getD _ hi]
@@ -154,21 +153,21 @@ theorem red2_dec4M (A : ℕ) : red2 (dec4M A) = decR (red2K A) := by
   rw [testBit_bitsOf]
   by_cases hj : j < 6
   · rw [decide_eq_true hj, Bool.true_and, testBit_orN6 (fun k _ => bitN_lt2 _ _) hj, m4Get_dec4M A hi hj,
-      bitN_eq, toNat_testBit0]
+      AS81.bitN_toNat, toNat_testBit0]
     rcases Nat.mod_two_eq_zero_or_one (ent4 A i j) with h | h <;> rw [h] <;> rfl
-  · rw [decide_eq_false hj, Bool.false_and, testBit_lt64 (orN6_lt (fun k _ => bitN_lt2 _ _)) (by omega)]
+  · rw [decide_eq_false hj, Bool.false_and, BM.B64.testBit_lt64 (orN6_lt (fun k _ => bitN_lt2 _ _)) (by omega)]
 
 theorem reflBK_eq {q : ℕ → Bool} {Q : ℕ} (hq : QBind q Q) {v x : ℕ} (hv : v < 64) (hx : x < 64) :
     reflBK Q v x = reflBG q v x := by
   change Nat.xor x (nIf(Nat.beq (bfK Q x v) (nat_lit 1), v, nat_lit 0)) = _
   have hxv : x ^^^ v < 64 := Nat.xor_lt_two_pow (n := 6) hx hv
-  rw [bfK_eq, beq_toNat_one, ← hq _ hxv, ← hq _ hx, ← hq _ hv, nIf_eq]
+  rw [bfK_eq, beq_toNat_one, ← hq _ hxv, ← hq _ hx, ← hq _ hv, CFSG.nIf_eq]
   unfold reflBG bfG
   rfl
 
 theorem reflRowsK_eq {q : ℕ → Bool} {Q : ℕ} (hq : QBind q Q) {v : ℕ} (hv : v < 64) :
     decR (reflRowsK Q v) = reflRowsG q v := by
-  apply arr6_ext (decR_size _) (by unfold reflRowsG; exact Array.size_ofFn)
+  apply dig4_ext (decR_size _) (by unfold reflRowsG; exact Array.size_ofFn)
   intro i hi
   unfold reflRowsG
   rw [getD_ofFn6 _ _ hi, decR_getD _ hi]
@@ -183,9 +182,9 @@ theorem reflRowsK_eq {q : ℕ → Bool} {Q : ℕ} (hq : QBind q Q) {v : ℕ} (hv
       have : 2 ^ j ≤ 2 ^ 5 := Nat.pow_le_pow_right (by norm_num) (by omega)
       omega
     rw [decide_eq_true hj, Bool.true_and, testBit_orN6 (fun k _ => bitN_lt2 _ _) hj, pw2_eq,
-      reflBK_eq hq hv h2, bitN_eq]
+      reflBK_eq hq hv h2, AS81.bitN_toNat]
     cases (reflBG q v (2 ^ j)).testBit i <;> rfl
-  · rw [decide_eq_false hj, Bool.false_and, testBit_lt64 (orN6_lt (fun k _ => bitN_lt2 _ _)) (by omega)]
+  · rw [decide_eq_false hj, Bool.false_and, BM.B64.testBit_lt64 (orN6_lt (fun k _ => bitN_lt2 _ _)) (by omega)]
 
 theorem ptilK_eq {GP CP : ℕ} {G C : ℕ → Array ℕ} (hG : ∀ s < 6, G s = decR (mat GP s))
     (hC : ∀ s < 6, C s = decR (mat CP s)) {s : ℕ} (hs : s < 6) :
@@ -225,19 +224,12 @@ theorem sumBelow_sumN (m : ℕ) (f : ℕ → ℕ) : ∀ hi,
       ring
     simp only [e, Nat.add_eq]
 
-theorem sumN_congr {n : ℕ} {f g : ℕ → ℕ} (h : ∀ i < n, f i = g i) : sumN n f = sumN n g := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change Nat.add (f n) (sumN n f) = Nat.add (g n) (sumN n g)
-    rw [h n (by omega), ih (fun i hi => h i (by omega))]
-
 theorem sum4096 (p : ℕ → Bool) :
     sumBelow 4096 64 (fun n => nIf(p n, nat_lit 1, nat_lit 0)) = ((List.range 4096).filter p).length := by
   rw [sumBelow_sumN, ← sumN_ind]
-  apply sumN_congr
+  apply CertificateChecks.KernelLC.Step44Check.sumN_congrV
   intro i hi
-  rw [nIf_eq, ite_eq_left (by rw [Nat.blt_eq]; omega)]
+  rw [CFSG.nIf_eq, ite_eq_left (by rw [Nat.blt_eq]; omega)]
 
 theorem mtAt_lt (MT i j : ℕ) : mtAt MT i j < 128 := fget_lt _ _ 7
 
@@ -246,7 +238,7 @@ theorem close_of {TL MT : ℕ} (hc : ∀ c < 16, closeOK TL MT c = true) {i j : 
   have h1 := allN_iff.1 (hc (i / 8) (by omega)) (i % 8) (Nat.mod_lt _ (by norm_num))
   beta_reduce at h1
   rw [show Nat.add (Nat.mul 8 (i / 8)) (i % 8) = i by change 8 * (i / 8) + i % 8 = i; omega,
-    strictN_eq] at h1
+    KS.Ord.strictN_eqO] at h1
   exact Nat.eq_of_beq_eq_true (allN_iff.1 (nIf_one h1) j hj)
 
 theorem red2Tab_get (TL : ℕ) {_i : ℕ} (hi : _i < 128) : fget (red2Tab TL) _i 36 = red2K (tilAt TL _i) :=
@@ -263,7 +255,7 @@ structure TabFacts (G C U X : ℕ) (UW : List (List ℕ)) (TL MT XI UI : ℕ) : 
 theorem tabFacts {G C U X : ℕ} {UW : List (List ℕ)} {TL MT XI UI : ℕ}
     (h : tabOK G C U X UW TL MT XI UI = true) : TabFacts G C U X UW TL MT XI UI := by
   unfold tabOK at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   obtain ⟨h0, ⟨hxi, hx⟩, hg, hd⟩ := h
   rw [Nat.blt_eq] at hxi
   refine ⟨Nat.eq_of_beq_eq_true h0, hxi, Nat.eq_of_beq_eq_true hx, fun k hk => ?_, ?_⟩
@@ -273,9 +265,9 @@ theorem tabFacts {G C U X : ℕ} {UW : List (List ℕ)} {TL MT XI UI : ℕ}
     obtain ⟨a, b, c, d⟩ := h1
     exact ⟨a, Nat.eq_of_beq_eq_true b, c, Nat.eq_of_beq_eq_true d⟩
   · intro i hi j hj
-    rw [strictN_eq] at hd
+    rw [KS.Ord.strictN_eqO] at hd
     have h1 := allN_iff.1 (allN_iff.1 (nIf_one hd) i hi) j hj
-    rw [notB_eq, Bool.not_eq_true', red2Tab_get TL hi, red2Tab_get TL (by omega)] at h1
+    rw [PA.ctNotB_eq, Bool.not_eq_true', red2Tab_get TL hi, red2Tab_get TL (by omega)] at h1
     intro e
     rw [e, Nat.beq_refl] at h1
     exact absurd h1 (by decide)
@@ -306,7 +298,7 @@ theorem idx_lt {T : Array (Array ℕ)} {M : Array (Array ℕ)} {i : ℕ} (hi : i
 
 theorem fix4_eq (A : ℕ) : fix4c (dec4M A) = fix4K A := by
   unfold fix4K
-  rw [strictN_eq, sum4096]
+  rw [KS.Ord.strictN_eqO, sum4096]
   unfold fix4c
   exact congrArg List.length (List.filter_congr fun n hn =>
     mv4_beq (List.mem_range.1 hn) (List.mem_range.1 hn))
@@ -315,7 +307,7 @@ theorem fix2_eq (R : ℕ) : fix2c (decR R) = fix2K R := by
   unfold fix2K
   rw [sumN_ind]
   unfold fix2c
-  exact congrArg List.length (List.filter_congr fun x _ => by rw [bvecK_eq, nbeq_eq])
+  exact congrArg List.length (List.filter_congr fun x _ => by rw [bvecK_eq, CFSG.nbeq_eq])
 
 end CFSG.KC.O8.TilPf
 
@@ -344,7 +336,7 @@ theorem til_sound_proved {q : ℕ → Bool} {n0 : ℕ} {G C U : ℕ → Array �
   refine ⟨⟨?_, ?_⟩, ?_⟩
   ·
     unfold xOK at hx
-    rw [strictN_eq, nIf_eq] at hx
+    rw [KS.Ord.strictN_eqO, CFSG.nIf_eq] at hx
     have hx' : (andB (Nat.beq (mul4K XP XP) ONE) (andB (Nat.beq (red2K XP) (reflRowsK Q n0))
         (allN 6 fun s => (fun w => andB (lettersOK w)
           (andB (Nat.beq (mul4K (mul4K XP (ptilK GP CP s)) XP) (prod4K GP CP w))
@@ -353,7 +345,7 @@ theorem til_sound_proved {q : ℕ → Bool} {n0 : ℕ} {G C U : ℕ → Array �
       by_contra hne
       rw [ite_eq_right hne] at hx
       exact absurd hx (by decide)
-    simp only [andB_eq, Bool.and_eq_true] at hx'
+    simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hx'
     obtain ⟨h1, h2, h3⟩ := hx'
     unfold xCheckG
     simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq]
@@ -401,17 +393,17 @@ theorem til_sound_proved {q : ℕ → Bool} {n0 : ℕ} {G C U : ℕ → Array �
         (notB (Nat.beq (red2K (tilAt TL i)) ID6)) := by
       unfold isInvol4
       rw [hmul i hi1 i hi1, hTi _ (mtAt_lt _ _ _), hTi i hi1, red2_dec4M, red2_dec4M, ← decR_ID6,
-        decR_beq (red2K_lt _) (by decide), decR_beq (red2K_lt _) (by decide), andB_eq, notB_eq]
+        decR_beq (red2K_lt _) (by decide), decR_beq (red2K_lt _) (by decide), CertificateChecks.KernelCo1B.andB_eq_and, PA.ctNotB_eq]
     dsimp only
     rw [hinv]
-    rw [orB_eq, notB_eq, Bool.or_eq_true, Bool.not_eq_true'] at h1
+    rw [HeAutK.oB_eq, PA.ctNotB_eq, Bool.or_eq_true, Bool.not_eq_true'] at h1
     rw [Bool.or_eq_true, Bool.not_eq_true']
     rcases h1 with h1 | h1
     · exact Or.inl h1
     · right
-      rw [strictN_eq] at h1
+      rw [KS.Ord.strictN_eqO] at h1
       have h2 := nIf_one h1
-      rw [andB_eq, orB_eq, orB_eq, Bool.and_eq_true, Bool.or_eq_true, Bool.or_eq_true, Nat.blt_eq,
+      rw [CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, HeAutK.oB_eq, Bool.and_eq_true, Bool.or_eq_true, Bool.or_eq_true, Nat.blt_eq,
         Nat.blt_eq, Nat.blt_eq] at h2
       obtain ⟨h3, h4⟩ := h2
       have hcent : centcG T (tilGetG T i) = centK MT i := by
@@ -420,7 +412,7 @@ theorem til_sound_proved {q : ℕ → Bool} {n0 : ℕ} {G C U : ℕ → Array �
         unfold centcG
         refine congrArg List.length (List.filter_congr fun j hj => ?_)
         have hj' := List.mem_range.1 hj
-        rw [hmul i hi1 j hj', hmul j hj' i hi1, nbeq_eq]
+        rw [hmul i hi1 j hj', hmul j hj' i hi1, CFSG.nbeq_eq]
         by_cases e : mtAt MT i j = mtAt MT j i
         · rw [e, beq_self_eq_true, beq_self_eq_true]
         · rw [beq_eq_false_iff_ne.2 e, beq_eq_false_iff_ne.2 (fun h' => e
@@ -448,21 +440,11 @@ theorem TilPf.wMask_of {SW : List ℕ} {n : ℕ} (h : (wMask SW).testBit n = tru
   | nil => exact absurd h (by simp [wMask])
   | cons x SW ih =>
     change (pw2 (Nat.land x 4095) ||| wMask SW).testBit n = true at h
-    rw [Nat.testBit_or, Bool.or_eq_true, testBit_pw2, decide_eq_true_eq] at h
+    rw [Nat.testBit_or, Bool.or_eq_true, BfsPin.testBit_pw2, decide_eq_true_eq] at h
     rcases h with h | h
     · exact ⟨x, by simp, h⟩
     · obtain ⟨y, hy, e⟩ := ih h
       exact ⟨y, by simp [hy], e⟩
-
-theorem TilPf.listRec_all (f : ℕ → Bool) : ∀ SW : List ℕ,
-    List.rec (motive := fun _ => Bool) true (fun x _ ih => f x && ih) SW = true → ∀ x ∈ SW, f x = true
-  | [], _, x, hx => absurd hx (by simp)
-  | y :: SW, h, x, hx => by
-    change (f y && List.rec (motive := fun _ => Bool) true (fun x _ ih => f x && ih) SW) = true at h
-    rw [Bool.and_eq_true] at h
-    rcases List.mem_cons.1 hx with rfl | hx
-    · exact h.1
-    · exact TilPf.listRec_all f SW h.2 x hx
 
 theorem TilPf.sumN_add2 (n : ℕ) (f g : ℕ → ℕ) :
     sumN n (fun j => Nat.add (f j) (g j)) = sumN n f + sumN n g := by
@@ -492,10 +474,10 @@ theorem z_sound_proved {G C : ℕ → Array ℕ} {X : Array ℕ} {UW : List (Lis
     fun i hi j hj => by
       rw [hTi i hi, hTi j hj, hTi _ (mtAt_lt _ _ _), close_of hc hi hj, dec4M_mul4K]
   unfold zOK at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   obtain ⟨htree, ⟨hz, hr⟩, hzc, hrr, hrest⟩ := h
   rw [Nat.blt_eq] at hz hr
-  rw [strictN_eq, strictN_eq, strictN_eq, strictN_eq, strictN_eq, nIf_eq] at hrest
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, CFSG.nIf_eq] at hrest
   have key : ∀ b : Bool, Nat.beq 1 (if b = true then 1 else 0) = true → b = true := by
     intro b hb
     cases b
@@ -524,7 +506,7 @@ theorem z_sound_proved {G C : ℕ → Array ℕ} {X : Array ℕ} {UW : List (Lis
     have hgen : tilGenG G C X UW (fget TR (i + 1) 10 / 128) =
         dec4M (tilGenK GP CP XP UW (fget TR (i + 1) 10 / 128)) := by
       unfold tilGenK tilGenG
-      rw [nIf_eq]
+      rw [CFSG.nIf_eq]
       by_cases hg : fget TR (i + 1) 10 / 128 < 6
       · rw [ite_eq_left hg, ite_eq_left (by rw [Nat.blt_eq]; exact hg), wordOf_eq,
           prod4K_eq hG hC _ (letters_of (hfa.gens _ hg).1)]
@@ -549,17 +531,17 @@ theorem z_sound_proved {G C : ℕ → Array ℕ} {X : Array ℕ} {UW : List (Lis
     intro w hw'
     rw [hw, List.mem_map] at hw'
     obtain ⟨x, hx, rfl⟩ := hw'
-    have h2 := TilPf.listRec_all _ SW hwit x hx
+    have h2 := recL_all _ SW hwit x hx
     beta_reduce at h2
     have e1 : Nat.land x 4095 = x % 4096 := Nat.and_two_pow_sub_one_eq_mod _ 12
     have e2 : Nat.land (Nat.shiftRight x 12) 4095 = x / 4096 % 4096 := by
       change (x >>> 12) &&& (2 ^ 12 - 1) = _
       rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
     have e3 : Nat.beq (Nat.shiftRight x 24) 1 = (x / 16777216 == 1) := by
-      rw [nbeq_eq]
+      rw [CFSG.nbeq_eq]
       change (x >>> 24 == 1) = _
       rw [Nat.shiftRight_eq_div_pow]
-    rw [e1, e2, e3, nIf_eq] at h2
+    rw [e1, e2, e3, CFSG.nIf_eq] at h2
     dsimp only
     rw [hTr]
     by_cases hb : (x / 16777216 == 1) = true
@@ -573,12 +555,12 @@ theorem z_sound_proved {G C : ℕ → Array ℕ} {X : Array ℕ} {UW : List (Lis
     intro n hn
     have h1 := hf (n / 256) (by omega)
     unfold zFinOK at h1
-    rw [strictN_eq] at h1
+    rw [KS.Ord.strictN_eqO] at h1
     have h2 := allN_iff.1 (nIf_one h1) (n % 256) (Nat.mod_lt _ (by norm_num))
     beta_reduce at h2
     rw [show Nat.add (Nat.mul 256 (n / 256)) (n % 256) = n by change 256 * (n / 256) + n % 256 = n; omega]
       at h2
-    rw [orB_eq, orB_eq, notB_eq, Bool.or_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at h2
+    rw [HeAutK.oB_eq, HeAutK.oB_eq, PA.ctNotB_eq, Bool.or_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at h2
     rcases h2 with h2 | h2 | h2
     · left
       left
@@ -586,7 +568,7 @@ theorem z_sound_proved {G C : ℕ → Array ℕ} {X : Array ℕ} {UW : List (Lis
       exact h2
     · left
       right
-      rw [bit_eq, Nat.eq_of_beq_eq_true hwm |>.symm] at h2
+      rw [F2Mat.bit_eq_testBit, Nat.eq_of_beq_eq_true hwm |>.symm] at h2
       obtain ⟨x, hx, e⟩ := TilPf.wMask_of h2
       refine ⟨(x % 4096, x / 4096 % 4096, x / 16777216 == 1), by rw [hw]; exact List.mem_map_of_mem hx, ?_⟩
       dsimp only
@@ -601,7 +583,7 @@ theorem z_sound_proved {G C : ℕ → Array ℕ} {X : Array ℕ} {UW : List (Lis
       have e : ∀ (b : ℕ → Bool), sumN 128 (fun j => nIf(b j, nat_lit 1, nat_lit 0)) =
           ((List.range 128).filter b).length := fun b => sumN_ind 128 b
       rw [← e, ← e]
-      refine congrArg₂ (· + ·) (sumN_congr fun j hj => ?_) (sumN_congr fun j hj => ?_)
+      refine congrArg₂ (· + ·) (CertificateChecks.KernelLC.Step44Check.sumN_congrV fun j hj => ?_) (CertificateChecks.KernelLC.Step44Check.sumN_congrV fun j hj => ?_)
       · rw [annK_eq, dec4M_sub4K, dec4M_ONE, ← hTi j hj, ha]
       · rw [annK_eq, dec4M_add4K, dec4M_ONE, ← hTi j hj, ha]
 

@@ -52,7 +52,7 @@ theorem minimal_best_offenders_normalize_components (hQ : QuadBestOffendersNorma
   have hp : IsPGroup 2 ↥A := CFSG.IsElementaryAbelian.isPGroup 2 A
   have hρ : Nat.card V ≤ weight ρ ⊤ := by
     have := weight_comp_subtype (MonoidHom.id (V ≃ₗ[k] V)) A ⊤
-    rw [map_subtype_top] at this
+    rw [LieType.Chevalley.RootWeightDatum.top_map_subtype_eq] at this
     rw [this]
     exact hoff
   obtain ⟨B, hBbot, hw, -, -, hquad, -⟩ := abelian_prime_offender_quadratic_replacement ρ hab hp hρ
@@ -70,13 +70,13 @@ theorem minimal_best_offenders_normalize_components (hQ : QuadBestOffendersNorma
       intro heq
       apply hne
       have : B.map A.subtype = (⊤ : Subgroup ↥A).map A.subtype := by
-        rw [map_subtype_top]
+        rw [LieType.Chevalley.RootWeightDatum.top_map_subtype_eq]
         exact heq
       exact Subgroup.map_injective A.subtype_injective this
     have h3 := hstrict _ h1 h2
     have e1 := weight_comp_subtype (MonoidHom.id (V ≃ₗ[k] V)) A B
     have e2 := weight_comp_subtype (MonoidHom.id (V ≃ₗ[k] V)) A ⊤
-    rw [map_subtype_top] at e2
+    rw [LieType.Chevalley.RootWeightDatum.top_map_subtype_eq] at e2
     have hw' : weight ρ ⊤ ≤ weight ρ B := hw
     have : weight (MonoidHom.id (V ≃ₗ[k] V)) A ≤ weight (MonoidHom.id (V ≃ₗ[k] V)) (B.map A.subtype) := by
       rw [← e1, ← e2]

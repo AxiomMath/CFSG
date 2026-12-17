@@ -33,6 +33,7 @@ public import CFSG.Quasithin.H13.QRCBenderPairModel
 public import CFSG.Quasithin.SteinbergCCPrimeWitness
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BC
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BD
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -59,13 +60,13 @@ theorem levi5_of_simple_index_two {Z : Type} [Group Z] [Finite Z] {K : Subgroup 
     omega
   have hKn : K.Normal := Subgroup.normal_of_index_eq_two hidx
   have huK : u ∉ K := fun huK =>
-    hu1 (congrArg Subtype.val (P7.eq_one_of_commutes hnab (x := (⟨u, huK⟩ : ↥K))
+    hu1 (congrArg Subtype.val (GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple hnab (x := (⟨u, huK⟩ : ↥K))
       fun n => Subtype.ext (hu n.1).symm))
   have hu2 : u ^ 2 = 1 := by
     have h1 : u ^ K.index ∈ K := Subgroup.pow_index_mem K u
     rw [hidx] at h1
     have h2 : (⟨u ^ 2, h1⟩ : ↥K) = 1 :=
-      P7.eq_one_of_commutes hnab (x := (⟨u ^ 2, h1⟩ : ↥K)) fun n =>
+      GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple hnab (x := (⟨u ^ 2, h1⟩ : ↥K)) fun n =>
         Subtype.ext ((Commute.pow_left (show Commute u n.1 from hu n.1) 2).eq.symm)
     exact congrArg Subtype.val h2
   have hou : orderOf u = 2 := orderOf_eq_prime hu2 hu1
@@ -129,7 +130,7 @@ theorem j1_cent_data (u : ↥J) (hou : orderOf u = 2) :
     have e1 : Nat.card (Subgroup.centralizer ({t} : Set CFSG.Blueprint.NativeSporadic.J1)) =
         Nat.card ((Subgroup.centralizer ({t} : Set CFSG.Blueprint.NativeSporadic.J1)).map
           φ.toMonoidHom) := (Subgroup.card_map_of_injective φ.injective).symm
-    rw [map_centralizer_equiv φ t] at e1
+    rw [lmap_centralizer φ t] at e1
     have e2 : Nat.card (Subgroup.centralizer ({φ t} : Set ↥CFSG.Sporadic.Schreier.j1P)) =
         Nat.card ((Subgroup.centralizer ({φ t} : Set ↥CFSG.Sporadic.Schreier.j1P)).map
           CFSG.Sporadic.Schreier.j1P.subtype) :=
@@ -137,7 +138,7 @@ theorem j1_cent_data (u : ↥J) (hou : orderOf u = 2) :
     rw [map_centralizer_subtype] at e2
     rw [e1, e2, ← h120]
   have hCu : Nat.card (Subgroup.centralizer ({u} : Set ↥J)) = 120 := by
-    have e1 := map_centralizer_equiv nativeEquiv t
+    have e1 := lmap_centralizer nativeEquiv t
     have hut' : nativeEquiv t = u := by rw [ht, MulEquiv.apply_symm_apply]
     rw [hut'] at e1
     rw [← e1, Subgroup.card_map_of_injective nativeEquiv.injective, hCt]
@@ -151,7 +152,7 @@ theorem j1_cent_data (u : ↥J) (hou : orderOf u = 2) :
     ((K.equivMapOfInjective _ (Subgroup.subtype_injective _)).trans
       ((K.map _).equivMapOfInjective nativeEquiv.toMonoidHom nativeEquiv.injective)).symm
   refine ⟨KJ, ?_, eK.isSimpleGroup, by rw [Nat.card_congr eK.toEquiv, hK60]⟩
-  have h1 := map_centralizer_equiv nativeEquiv t
+  have h1 := lmap_centralizer nativeEquiv t
   rw [ht, MulEquiv.apply_symm_apply] at h1
   rw [← h1, ← ht]
   exact Subgroup.map_mono (Subgroup.map_subtype_le K)

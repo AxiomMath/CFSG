@@ -11,6 +11,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.SignalizerFunctorTheorem.Quadratic.Defs
 import CFSG.Adapters.StatedClassicalSmallOrders
 import CFSG.Quasithin.Background.P3Sp44Comm
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -23,34 +25,6 @@ open CFSG.Blueprint (LieModel)
 open scoped IsMulCommutative commutatorElement
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
-
-theorem w183_finite_lgl : Finite (LGL 2 V) :=
-  Finite.of_injective (fun _e : LGL 2 V => fun v : V => _e v)
-    (fun _e _f h => LinearEquiv.ext (congrFun h))
-
-theorem w183_center_eq_bot_of_simple {X : Type} [Group X] (hs : IsSimpleGroup X)
-    (hnab : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center X := by rw [h]; trivial
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
-private theorem w183_open_isQuasisimple_of_simple {X : Type} [Group X]
-    (hs : IsSimpleGroup X) (hnab : ∃ a b : X, a * b ≠ b * a) :
-    CFSG.Open.IsQuasisimple X := by
-  have hcenter : Subgroup.center X = ⊥ := w183_center_eq_bot_of_simple hs hnab
-  refine ⟨?_, ?_⟩
-  · rcases hs.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      have := (commutator_eq_bot_iff X).mp h
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab (mul_comm a b)
-    · exact h
-  · have e : X ⧸ Subgroup.center X ≃* X :=
-      (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
-    exact e.isSimpleGroup
 
 theorem w183_exists_mul_ne_of_isL3_two {X : Type} [Group X] (h : IsL3 X 2) :
     ∃ a b : X, a * b ≠ b * a := by
@@ -109,7 +83,7 @@ theorem w183_coverOf_and_component_of_isL3 {W : Type} [Group W] {Y L : Subgroup 
   have hsimple : IsSimpleGroup ↥L :=
     CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hshape
   have hnab : ∃ a b : ↥L, a * b ≠ b * a := w183_exists_mul_ne_of_isL3_two hshape
-  have hqL : CFSG.Open.IsQuasisimple ↥L := w183_open_isQuasisimple_of_simple hsimple hnab
+  have hqL : CFSG.Open.IsQuasisimple ↥L := GLTheoremA.K144I.openQuasisimple_of_simple hsimple hnab
   have hqL' : CFSG.Open.IsQuasisimple ↥(L.subgroupOf Y) :=
     CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLY) hqL
   have hsimpleL' : IsSimpleGroup ↥(L.subgroupOf Y) :=
@@ -121,7 +95,7 @@ theorem w183_coverOf_and_component_of_isL3 {W : Type} [Group W] {Y L : Subgroup 
     intro h
     exact hab (by simpa using congrArg (Subgroup.subgroupOfEquivOfLe hLY) h)
   have hcenterL' : Subgroup.center ↥(L.subgroupOf Y) = ⊥ :=
-    w183_center_eq_bot_of_simple hsimpleL' hnabL'
+    center_eq_bot_of_simple' hsimpleL' hnabL'
   refine ⟨⟨le_top, ?_, hqL'⟩, hqL', ⟨?_⟩⟩
   · exact CFSG.Open.IsSubnormal.step le_top (hLn.subgroupOf ⊤)
       (CFSG.Open.IsSubnormal.refl ⊤)
@@ -131,3 +105,34 @@ theorem w183_coverOf_and_component_of_isL3 {W : Type} [Group W] {Y L : Subgroup 
 end CFSG.LocalAnalysis.WeakClosure81
 
 end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Open
+open Subgroup
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsL2 IsL3 IsU3 IsSp4 IsAlt Bar2 CoverOf)
+
+public theorem w183_component_cover_of_simple {W : Type} [Group W] {Y L : Subgroup W}
+    (hLY : L ≤ Y) (hLn : (L.subgroupOf Y).Normal)
+    (hsimple : IsSimpleGroup ↥L) (hnab : ∃ a b : ↥L, a * b ≠ b * a) :
+    CFSG.Open.IsComponentOf (L.subgroupOf Y) ⊤ ∧ CoverOf ↥(L.subgroupOf Y) ↥L := by
+  have := hsimple
+  have hqL : CFSG.Open.IsQuasisimple ↥L := GLTheoremA.K144I.openQuasisimple_of_simple hsimple hnab
+  have hqL' : CFSG.Open.IsQuasisimple ↥(L.subgroupOf Y) :=
+    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLY) hqL
+  have hsimpleL' : IsSimpleGroup ↥(L.subgroupOf Y) :=
+    (Subgroup.subgroupOfEquivOfLe hLY).isSimpleGroup
+  have hnabL' : ∃ a b : ↥(L.subgroupOf Y), a * b ≠ b * a := by
+    obtain ⟨a, b, hab⟩ := hnab
+    refine ⟨(Subgroup.subgroupOfEquivOfLe hLY).symm a,
+      (Subgroup.subgroupOfEquivOfLe hLY).symm b, ?_⟩
+    intro h
+    exact hab (by simpa using congrArg (Subgroup.subgroupOfEquivOfLe hLY) h)
+  have hcenterL' : Subgroup.center ↥(L.subgroupOf Y) = ⊥ :=
+    center_eq_bot_of_simple' hsimpleL' hnabL'
+  refine ⟨⟨le_top, ?_, hqL'⟩, hqL', ⟨?_⟩⟩
+  · exact CFSG.Open.IsSubnormal.step le_top (hLn.subgroupOf ⊤)
+      (CFSG.Open.IsSubnormal.refl ⊤)
+  · exact ((QuotientGroup.quotientMulEquivOfEq hcenterL').trans
+      QuotientGroup.quotientBot).trans (Subgroup.subgroupOfEquivOfLe hLY)
+
+end CFSG.LocalAnalysis.WeakClosure81

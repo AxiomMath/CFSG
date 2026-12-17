@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantHall
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -78,7 +79,7 @@ theorem invariantHallIntersection_fixed_normalizes {actor : Type u} {acted : Typ
       hall.property.2 conjugator⁻¹ hfixedInv
     have hmap := Subgroup.map_mono (f := (MulAut.conj conjugator).toMonoidHom)
       (invariantHallIntersection_le primes _ hconjugate.1 hconjugate.2)
-    rw [← subgroup_map_conj_mul, mul_inv_cancel, subgroup_map_conj_one] at hmap
+    rw [← subgroup_map_conj_mul, mul_inv_cancel, map_conj_one'] at hmap
     exact hmap
   apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
   apply le_antisymm (hle conjugator hfixed)
@@ -87,7 +88,7 @@ theorem invariantHallIntersection_fixed_normalizes {actor : Type u} {acted : Typ
     rw [smul_inv', hfixed]
   have hmap := Subgroup.map_mono (f := (MulAut.conj conjugator).toMonoidHom)
     (hle conjugator⁻¹ hfixedInv)
-  rw [← subgroup_map_conj_mul, mul_inv_cancel, subgroup_map_conj_one] at hmap
+  rw [← subgroup_map_conj_mul, mul_inv_cancel, map_conj_one'] at hmap
   exact hmap
 
 theorem invariantHallIntersection_primeSetOrder {actor : Type u} {acted : Type v}

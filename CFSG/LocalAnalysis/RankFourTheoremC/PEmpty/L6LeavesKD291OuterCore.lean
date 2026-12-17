@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294ODCore
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryField
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
@@ -31,7 +32,7 @@ theorem three_le_pRank_of_lift {p : ℕ} [Fact p.Prime] {Y : Type} [Group Y] [Fi
 
 theorem fixed_of_pow_eq_one {K : Type} [Field K] {p : ℕ} (hp : p.Prime)
     {σ : K ≃+* K} (hσ : σ ^ p = 1) {u : Kˣ} (hu : u ^ p = 1) : σ (u : K) = u :=
-  CFSG.StandardType.TableBUF.ringEquiv_apply_eq_of_pow_eq_one hp hσ
+  ringEquiv_fixes_rootsOfUnity hp hσ
     (by rw [← Units.val_pow_eq_pow_val, hu, Units.val_one])
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291Out

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.AppendixH.H9.H93.ExplicitDefs
 public import CFSG.Quasithin.AppendixH.H9.H93.H93Defs
 public import CFSG.Quasithin.AppendixH.H9.ModelBasic
 import CFSG.Quasithin.AppendixH.H9.H93.A2Basic.A2Transvection
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,11 +30,6 @@ theorem A2g_le_Mg : A2g ≤ Mg 4 := by
   · exact Lg_le_Mg (pairActN_mem_Lg _)
   · exact swapN_mem_Mg
 
-private theorem multiplicative_sq_eq_one (x : Multiplicative (Fin 4 → ZMod 2)) : x ^ 2 = 1 := by
-  rw [pow_two]
-  exact Multiplicative.toAdd.injective
-    ((toAdd_mul x x).trans ((A2eps_add_self x.toAdd).trans toAdd_one.symm))
-
 theorem A2g_isElemAbelian2 : IsElemAbelian2 A2g := by
   rw [← a2Hom_range]
   refine ⟨?_, ?_⟩
@@ -42,7 +38,7 @@ theorem A2g_isElemAbelian2 : IsElemAbelian2 A2g := by
       ((congrArg a2Hom (mul_comm x y)).trans (map_mul a2Hom y x))
   · rintro _ ⟨x, rfl⟩
     exact (map_pow a2Hom x 2).symm.trans
-      ((congrArg a2Hom (multiplicative_sq_eq_one x)).trans (map_one a2Hom))
+      ((congrArg a2Hom (sq_rho x)).trans (map_one a2Hom))
 
 theorem A2g_card : Nat.card A2g = 16 := by
   rw [← a2Hom_range]

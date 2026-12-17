@@ -92,7 +92,7 @@ theorem blockU₂_eq : conjR (blockU L) t = pCoreOf 2 H ⊓ (thompsonJ S ⊓ con
   apply le_antisymm
   · refine le_inf (by rw [← O.pCore_inf_L₂]; exact inf_le_left)
       (le_inf ?_ (conjR_mono (blockU_le L) t))
-    rw [← DoubleA3.blockU_conjR]
+    rw [← YG.DoubleA3.blockU_conjR]
     exact hB.U₂_le_R
   · rintro x ⟨hxQ, hxR, hxL⟩
     rw [← O.pCore_inf_L₂]

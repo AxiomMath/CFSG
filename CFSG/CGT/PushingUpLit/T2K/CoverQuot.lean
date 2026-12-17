@@ -56,7 +56,7 @@ theorem cover_facts (h : NatBlock L n) :
   have hp : IsPGroup 2 η.ker := by
     intro g
     obtain ⟨l, hlO, hl⟩ := hker g.1 g.2
-    obtain ⟨k, hk⟩ := isPGroup_oTwoIn L ⟨(l : G), hlO⟩
+    obtain ⟨k, hk⟩ := SixThree.isPGroup_oTwoIn L ⟨(l : G), hlO⟩
     refine ⟨k, Subtype.ext ?_⟩
     have hk' : ((l : G)) ^ 2 ^ k = 1 := congrArg Subtype.val hk
     have hk'' : l ^ 2 ^ k = 1 := Subtype.ext hk'
@@ -67,14 +67,14 @@ theorem cover_facts (h : NatBlock L n) :
   have hbot : η.ker = ⊥ → oTwoIn L = blockU L := by
     intro hb
     refine le_antisymm (fun o ho => ?_) (blockU_le_oTwoIn L)
-    have hz : η (QuotientGroup.mk ⟨o, oTwoIn_le L ho⟩) = 1 := by
+    have hz : η (QuotientGroup.mk ⟨o, SixThree.oTwoIn_le L ho⟩) = 1 := by
       rw [hη]
       exact (D.φ_ker _).2 ho
-    have hz' : QuotientGroup.mk (⟨o, oTwoIn_le L ho⟩ : ↥L) ∈ η.ker := hz
+    have hz' : QuotientGroup.mk (⟨o, SixThree.oTwoIn_le L ho⟩ : ↥L) ∈ η.ker := hz
     rw [hb, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hz'
     exact (Subgroup.mem_subgroupOf.1 hz')
   refine ⟨fun o ho => ?_, fun r hr hrO hr2 => ?_, fun hn3 => ?_⟩
-  · have hz : η (QuotientGroup.mk ⟨o, oTwoIn_le L ho⟩) = 1 := by
+  · have hz : η (QuotientGroup.mk ⟨o, SixThree.oTwoIn_le L ho⟩) = 1 := by
       rw [hη]
       exact (D.φ_ker _).2 ho
     have hsq := cover_ker_sq_eq_one hq hsurj hcentral hp _ hz

@@ -127,3 +127,26 @@ theorem transpose_eq_or_eq_neg_of_sq_conjAut_dualAut [Finite K] (hn : 3 ≤ n) (
 end LinearFlag
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B2.GenLocL3NFAux
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open Matrix
+variable {K : Type} [Field K] [Finite K]
+
+public theorem transpose_eq_of_sq (h2 : (2 : K) ≠ 0) (A : GL (Fin 3) K)
+    (hα : (LinearFlag.conjAut 3 K A * LinearFlag.dualAut 3 K) ^ 2 = 1) : (A : Matrix (Fin 3) (Fin 3) K)ᵀ = A := by
+  rcases transpose_eq_or_eq_neg_of_sq_conjAut_dualAut (by norm_num) A hα with h | h
+  · exact h
+  · exfalso
+    have h3 := congrArg Matrix.det h
+    rw [det_transpose, det_neg, Fintype.card_fin] at h3
+    have hd : (A : Matrix (Fin 3) (Fin 3) K).det ≠ 0 := (Matrix.isUnits_det_units A).ne_zero
+    apply hd
+    have : (2 : K) * (A : Matrix (Fin 3) (Fin 3) K).det = 0 := by linear_combination h3
+    exact (mul_eq_zero.mp this).resolve_left h2
+
+end CFSG.GH74.Generic.BProg.B2.GenLocL3NFAux

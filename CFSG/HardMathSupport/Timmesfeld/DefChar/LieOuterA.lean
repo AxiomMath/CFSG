@@ -20,6 +20,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification
 
 public section
 
@@ -31,25 +34,6 @@ open CFSG.LocalAnalysis.ComponentInitial LinearFlag
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (index_powRange_dvd_gcd)
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
 open CFSG.ComponentClassification.UnbalancedCatalog.EvenLinearSL (mem_semilinearAutGroup_of_odd)
-
-theorem card_le_mul_card_ker {H C : Type*} [Group H] [Group C] [Finite H] [IsCyclic C]
-    {p : ℕ} (hp : p.Prime) (hexp : ∀ h : H, h ^ p = 1) (α : H →* C) :
-    Nat.card H ≤ p * Nat.card α.ker := by
-  have hexpα : Monoid.exponent α.range ∣ p := by
-    refine Monoid.exponent_dvd_of_forall_pow_eq_one fun y => ?_
-    obtain ⟨x, rfl⟩ := α.rangeRestrict_surjective y
-    rw [← map_pow, hexp x, map_one]
-  rw [IsCyclic.exponent_eq_card] at hexpα
-  have hsplit : Nat.card H = Nat.card α.range * Nat.card α.ker := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup α.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivRange α).toEquiv]
-  rw [hsplit]
-  exact Nat.mul_le_mul_right _ (Nat.le_of_dvd hp.pos hexpα)
-
-theorem mem_range_toPGL_of_pow_eq_one' {K : Type*} [Field K] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (g : PGL2 K) (hg : g ^ p = 1) :
-    g ∈ (ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := K)).range :=
-  CFSG.GorensteinWalter.pgl2_mem_psl2Range_of_pow_odd (hp.odd_of_ne_two hp2) hg
 
 theorem exists_inner_of_elemAbelian_psl2_all {K : Type} [Field K] [Finite K] {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (D : Subgroup (MulAut (PSL2 K)))
@@ -84,7 +68,7 @@ theorem exists_inner_of_elemAbelian_psl2_all {K : Type} [Field K] [Finite K] {p 
       rw [hexp d d.2, map_one]
     rw [map_pow, ← hg, ← map_pow] at h1
     exact SemidirectProduct.inl_injective (by rw [map_one]; exact h1)
-  obtain ⟨y, hy⟩ := mem_range_toPGL_of_pow_eq_one' hp hp2 g hgp
+  obtain ⟨y, hy⟩ := CrossChar.mem_range_toPGL_of_pow_eq_one' hp hp2 g hgp
   refine ⟨d, ⟨d.2, y, ?_⟩, fun h => hd1' (Subtype.ext h)⟩
   rw [hdg, ← hy, pglAction_toPGL]
 

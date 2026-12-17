@@ -8,7 +8,6 @@ public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Wreathed.SmallerRecognitionOriginalFieldQuaternionConjugation
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.SL2Facts
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
@@ -32,7 +31,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.B1More13A
@@ -41,7 +39,6 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -89,10 +86,11 @@ public import CFSG.Sporadic.Schreier.J4SSylow
 public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.M22
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.Walter.J1
 public import CFSG.Walter.JRFacts
-public import CFSG.Walter.PSL2Facts
-public import Certificates.Certificate8026Base
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+public import CFSG.Walter.PSL2Facts.FieldAut
 
 public section
 
@@ -112,18 +110,6 @@ local notation "spMat " g =>
 @[expose] def centres (H : Subgroup (StatedSp 2 K)) : Set (Fin 2 ⊕ Fin 2 → K) :=
   {v | ∀ c : K, K7.trv v c ∈ H}
 
-theorem bil_single_inl (x : Fin 2 ⊕ Fin 2 → K) (i : Fin 2) :
-    Matrix.toBilin' (CFSG.Quasithin.Vol2.KGNat.spJ K) x (Pi.single (Sum.inl i) 1) =
-      - x (Sum.inr i) := by
-  rw [CFSG.Quasithin.Vol2.KGNat.toBilin'_spJ_apply]
-  simp [Pi.single_apply]
-
-theorem bil_single_inr (x : Fin 2 ⊕ Fin 2 → K) (i : Fin 2) :
-    Matrix.toBilin' (CFSG.Quasithin.Vol2.KGNat.spJ K) x (Pi.single (Sum.inr i) 1) =
-      x (Sum.inl i) := by
-  rw [CFSG.Quasithin.Vol2.KGNat.toBilin'_spJ_apply]
-  simp [Pi.single_apply]
-
 theorem bil_single_inl_left (w : Fin 2 ⊕ Fin 2 → K) (i : Fin 2) :
     Matrix.toBilin' (CFSG.Quasithin.Vol2.KGNat.spJ K) (Pi.single (Sum.inl i) 1) w =
       w (Sum.inr i) := by
@@ -140,7 +126,7 @@ theorem trv_single_inl (i : Fin 2) (s : K) :
     K7.trv (Pi.single (Sum.inl i) (1 : K)) s =
       pairRootElt (Sum.inl_ne_inr : (Sum.inl i : Fin 2 ⊕ Fin 2) ≠ Sum.inr i) (-s) := by
   refine K7.sp_ext fun x => ?_
-  rw [K7.trv_mulVec, bil_single_inl,
+  rw [K7.trv_mulVec, Quasithin.Vol2.KGNat.spB_single_inl,
     CFSG.LieType.Universal.Symplectic.SpExtras.mat_apply, coe_pairRootElt,
     pairRootMat_inl_inr_self, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec,
     Matrix.single_mulVec_eq, smul_smul, one_mul]
@@ -150,7 +136,7 @@ theorem trv_single_inr (i : Fin 2) (s : K) :
     K7.trv (Pi.single (Sum.inr i) (1 : K)) s =
       pairRootElt (Sum.inr_ne_inl : (Sum.inr i : Fin 2 ⊕ Fin 2) ≠ Sum.inl i) s := by
   refine K7.sp_ext fun x => ?_
-  rw [K7.trv_mulVec, bil_single_inr,
+  rw [K7.trv_mulVec, Quasithin.Vol2.KGNat.spB_single_inr,
     CFSG.LieType.Universal.Symplectic.SpExtras.mat_apply, coe_pairRootElt,
     pairRootMat_inr_inl_self, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.smul_mulVec,
     Matrix.single_mulVec_eq, smul_smul, one_mul]
@@ -268,7 +254,7 @@ theorem bil_plane (i : Fin 2) (c d c' d' : K) :
         (c • Pi.single (Sum.inl i) 1 + d • Pi.single (Sum.inr i) 1)
         (c' • Pi.single (Sum.inl i) 1 + d' • Pi.single (Sum.inr i) 1) =
       c * d' - d * c' := by
-  simp only [K7.bil_add_right, K7.bil_smul_right, bil_single_inl, bil_single_inr,
+  simp only [K7.bil_add_right, K7.bil_smul_right, Quasithin.Vol2.KGNat.spB_single_inl, Quasithin.Vol2.KGNat.spB_single_inr,
     Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply, mul_neg]
   simp only [Sum.inr_ne_inl, Sum.inl_ne_inr, ite_false, ite_true]
   ring
@@ -277,7 +263,7 @@ theorem bil_single_left (x : Fin 2 ⊕ Fin 2 → K) (i : Fin 2) (c d : K) :
     Matrix.toBilin' (CFSG.Quasithin.Vol2.KGNat.spJ K) x
         (c • Pi.single (Sum.inl i) 1 + d • Pi.single (Sum.inr i) 1) =
       c * -x (Sum.inr i) + d * x (Sum.inl i) := by
-  rw [K7.bil_add_right, K7.bil_smul_right, K7.bil_smul_right, bil_single_inl, bil_single_inr]
+  rw [K7.bil_add_right, K7.bil_smul_right, K7.bil_smul_right, Quasithin.Vol2.KGNat.spB_single_inl, Quasithin.Vol2.KGNat.spB_single_inr]
 
 theorem exists_sp4_unit_ne_one [Finite K] [CharP K 2] (hK : 8 ≤ Nat.card K) :
     ∃ a : Kˣ, (a : K) ≠ 1 ∧ (a : K) ^ 2 ≠ 1 := by
@@ -578,7 +564,7 @@ theorem proj_mem_centres (hK : 8 ≤ Nat.card K) {H : Subgroup (StatedSp 2 K)}
     have hy : y ∈ centres H := smul_mem_centres hf _
     have hBe : Matrix.toBilin' (CFSG.Quasithin.Vol2.KGNat.spJ K) v
         (Pi.single (Sum.inl i) 1) ≠ 0 := by
-      rw [bil_single_inl]
+      rw [Quasithin.Vol2.KGNat.spB_single_inl]
       exact neg_ne_zero.mpr h2
     have hv' : v - v (Sum.inl i) • Pi.single (Sum.inl i) 1 ∈ centres H := by
       have h := add_smul_mem_centres hv he hBe 1 (-(v (Sum.inl i)))

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotOuterFusionBasic
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotHR4
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotClasses
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -192,9 +194,9 @@ theorem twistedFusionIn_etaAut {f : ℕ} (hf : 1 ≤ f) {k K : Type} [Field k] [
     [Algebra k K] (hk : Nat.card k = 2 ^ f) (hK : Nat.card K = (2 ^ f) ^ 2) (σ : K →+* K)
     (hσ : ∀ c, σ c = c ^ 2 ^ f) :
     TwistedFusionIn (etaAut σ (apply_apply_eq hK hσ)) (classTU (apply_apply_eq hK hσ)) := by
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   have : Finite K := finite_of_card hK
-  have : CharP k 2 := F4Pilot.charP_two_of_natCard_eq_two_pow hk
+  have : CharP k 2 := charTwo_of_natCard_eq_two_pow hk
   have : CharP k ReeTag.F4.prime := ‹CharP k 2›
   have h2k : (2 : k) = 0 := CharP.cast_eq_zero k 2
   set hσσ := apply_apply_eq hK hσ with hσσdef

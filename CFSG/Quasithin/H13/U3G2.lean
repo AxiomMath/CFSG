@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.U3G2Pair
 public import CFSG.Quasithin.H13.U3X10
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -70,11 +73,6 @@ theorem sqSub_cjSub (g : G) (D : Subgroup G) : C5.sqSub (cjSub g D) = cjSub g (C
     have := cjSub_mono (g := g) h
     rwa [cjSub_cjSub_inv] at this
 
-theorem relIndex_ne_zero' [Finite G] (H K : Subgroup G) : H.relIndex K ≠ 0 := fun h => by
-  have := relIndex_mul_card H K
-  rw [h, zero_mul] at this
-  exact Nat.card_pos.ne this
-
 theorem relIndex_eq_of_card_eq [Finite G] {H₁ H₂ K : Subgroup G} (h₁ : H₁ ≤ K) (h₂ : H₂ ≤ K)
     (hc : Nat.card H₁ = Nat.card H₂) : H₁.relIndex K = H₂.relIndex K := by
   have e₁ := relIndex_mul_card H₁ K
@@ -83,19 +81,11 @@ theorem relIndex_eq_of_card_eq [Finite G] {H₁ H₂ K : Subgroup G} (h₁ : H�
   rw [inf_eq_left.2 h₂] at e₂
   exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (e₁.trans e₂.symm)
 
-theorem relIndex_inf_le_of_le [Finite G] {Q B C : Subgroup G} (hQB : Q ≤ B) :
-    (Q ⊓ C).relIndex Q ≤ (B ⊓ C).relIndex B := by
-  have e : (B ⊓ C) ⊓ Q = Q ⊓ C := by
-    rw [inf_comm, ← inf_assoc, inf_eq_left.2 hQB]
-  calc (Q ⊓ C).relIndex Q = ((B ⊓ C) ⊓ Q).relIndex Q := by rw [e]
-    _ = (B ⊓ C).relIndex Q := inf_relIndex_right _ _
-    _ ≤ (B ⊓ C).relIndex B := relIndex_le_of_le_right hQB (relIndex_ne_zero' _ _)
-
 theorem normalizer_le_of_two [Finite G] {T N Q Q' : Subgroup G} (hT : ¬ 2 ∣ T.index) (hTN : T ≤ N)
     (hTQ : T ≤ normalizer (Q : Set G)) (h : ∀ g ∈ N, cjSub g Q = Q ∨ cjSub g Q = Q') :
     N ≤ normalizer (Q : Set G) := by
   by_contra hne
-  obtain ⟨g, hgN, hgQ⟩ := IsConcreteLE.not_le_iff_exists.1 hne
+  obtain ⟨g, hgN, hgQ⟩ := not_le_iff_exists_mem_notMem.1 hne
   have hgQ' : ¬ cjSub g Q = Q := fun h' => hgQ (B2F.mem_normalizer_iff_cjSub_eq.2 h')
   have hgx : cjSub g Q = Q' := (h g hgN).resolve_left hgQ'
   have hQQ' : Q' ≠ Q := fun h' => hgQ' (hgx.trans h')
@@ -151,7 +141,7 @@ theorem B_le_normalizer_Q
       normalizer ((baum (pCoreOf 2 (L₁Of L S.V₁ ⊔ T)) ⊓ centralizer (V : Set G) :
         Subgroup G) : Set G) := by
   rintro g ⟨hgK, hgB⟩
-  have hgC := mem_normalizer_centralizer_V (hK hgK)
+  have hgC := mem_normalizer_centralizer_of_mem_normalizer (hK hgK)
   rw [mem_normalizer_iff]
   intro y
   rw [mem_inf, mem_inf, mem_normalizer_iff.1 hgB y, mem_normalizer_iff.1 hgC y]
@@ -186,7 +176,7 @@ theorem exists_D
   set X := cjSub x V with hXdef
   obtain ⟨hVQ, hLTQ, -⟩ := S.Q_facts hL hVL
   obtain ⟨l, hl, hlN, hlspec⟩ := S.exists_lift oppGL_mem
-  have hlQ : l ∈ normalizer (Q : Set G) := hLTQ (mem_sup_left hl)
+  have hlQ : l ∈ normalizer (Q : Set G) := hLTQ (Subgroup.mem_sup_left hl)
   set D := (Q ⊓ centralizer (X : Set G)) ⊓ (Q ⊓ centralizer (cjSub l X : Set G)) with hD
   refine ⟨D, inf_le_left.trans inf_le_left, inf_le_left.trans inf_le_right, ?_, ?_⟩
   · rw [disjoint_def]
@@ -211,7 +201,7 @@ theorem exists_D
     rw [S.V₃_eq_pullSub] at hv3 hw3
     obtain ⟨hvV', hvP⟩ := mem_pullSub.1 hv3
     obtain ⟨hwV', hwP⟩ := mem_pullSub.1 hw3
-    have h1 := phi_conj' hlN hlspec hwV'
+    have h1 := phi_conj hlN hlspec hwV'
     have hlw : l * w * l⁻¹ = v := by rw [hw]; group
     rw [show (⟨l * w * l⁻¹, (mem_normalizer_iff.1 hlN w).1 hwV'⟩ : V) = ⟨v, hvV'⟩ from
       Subtype.ext hlw] at h1
@@ -227,7 +217,7 @@ theorem exists_D
     group
   · have hQB : Q ≤ B := inf_le_left
     have h1 : (Q ⊓ centralizer (X : Set G)).relIndex Q ≤ 8 := by
-      refine (relIndex_inf_le_of_le hQB).trans ?_
+      refine (relIndex_inf_le_U4qExt hQB).trans ?_
       rw [relIndex_eq_of_card_eq inf_le_left inf_le_left
         (by rw [inf_centralizer_cjSub hx, card_cjSub] : Nat.card ↥(B ⊓ centralizer (X : Set G)) =
           Nat.card ↥(B ⊓ centralizer (V : Set G)))]
@@ -258,9 +248,9 @@ theorem sup_eq
   obtain ⟨hVQ, -, -⟩ := S.Q_facts hL hVL
   have hXab := isElemAbelian_cjSub (g := x) (isElemAbelian_of_isElementaryAbelian' V)
   have hDN : D ≤ normalizer (V : Set G) :=
-    C5.le_normalizer_of_commute fun d hd v hv => (mem_centralizer_iff.1 (hDQ hd).2 v hv).symm
+    shift_le_normalizer_of_comm fun d hd v hv => (mem_centralizer_iff.1 (hDQ hd).2 v hv).symm
   have hDNX : D ≤ normalizer (cjSub x V : Set G) :=
-    C5.le_normalizer_of_commute fun d hd v hv => (mem_centralizer_iff.1 (hDX hd) v hv).symm
+    shift_le_normalizer_of_comm fun d hd v hv => (mem_centralizer_iff.1 (hDX hd) v hv).symm
   have h1 := CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer V D hDN hVD
   rw [S.hV64] at h1
   refine ⟨Subgroup.eq_of_le_of_card_ge (sup_le hVQ hDQ) (by rw [h1]; exact hc), ?_⟩
@@ -310,14 +300,14 @@ theorem isElemAbelian_Q
     have hLTsq : L ⊔ T ≤ normalizer (C5.sqSub Q : Set G) := fun g hg =>
       B2F.mem_normalizer_iff_cjSub_eq.2 (by
         rw [← sqSub_cjSub, B2F.mem_normalizer_iff_cjSub_eq.1 (hLTQ hg)])
-    have hle := normalizer_le_of_isUniqueM S.uniqueM
+    have hle := S15223.normalizer_le_of_normal S.uniqueM
       (S.hH.sylow.1.to_le (C5.sqSub_le_self.trans (inf_le_left.trans S.B_le_T))) hne hLTsq
     have hxV' := S.normalizer_L_le hL hVL (hle hxN)
     apply hxV
     rw [B2F.mem_normalizer_iff_cjSub_eq.1 hxV']
     exact B2F.le_centralizer_self (isElemAbelian_of_isElementaryAbelian' V)
   have hq2 := C5.sqSub_eq_bot_iff.1 hsq
-  exact ⟨IsMulCommutative.of_comm fun a b => Subtype.ext (C5.comm_of_sq_eq_one hq2 a a.2 b b.2),
+  exact ⟨IsMulCommutative.of_comm fun a b => Subtype.ext (HardMathSupport.Cooperstein.Coordinator.FFExc.comm_of_exp_two hq2 a a.2 b b.2),
     hq2⟩
 
 theorem isMaxElemAbelian_Q
@@ -406,7 +396,7 @@ theorem mem_A_B
     refine ⟨hqQ, ?_⟩
     have hqQ' : q ∈ ((V ⊔ D : Subgroup G) : Set G) := by rw [h1]; exact hqQ
     rw [coe_mul_of_left_le_normalizer_right V D
-      (C5.le_normalizer_of_commute fun v hv d hd => mem_centralizer_iff.1 (hDQ hd).2 v hv)]
+      (shift_le_normalizer_of_comm fun v hv d hd => mem_centralizer_iff.1 (hDQ hd).2 v hv)]
       at hqQ'
     obtain ⟨v, hv, d, hd, rfl⟩ := hqQ'
     have hdu : u * d = d * u := mem_centralizer_iff.1 (hDX hd) u huX
@@ -438,7 +428,7 @@ theorem mem_A_B
           _ = v * (d * w) := by rw [hwd]
           _ = v * d * w := by group
       · have hvd' : v * d' = d' * v := mem_centralizer_iff.1 (hDQ hd').2 v hv
-        have hdd' : d * d' = d' * d := B2F.isElemAbelian_comm hQ (hDQ hd) (hDQ hd')
+        have hdd' : d * d' = d' * d := LocalAnalysis.RankThreeTheoremC.parity_comm hQ (hDQ hd) (hDQ hd')
         calc d' * (v * d) = d' * v * d := by group
           _ = v * d' * d := by rw [← hvd']
           _ = v * (d' * d) := by group

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSylMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -12,20 +14,10 @@ section TypeFree
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_of_conj_into_self {H : Subgroup G} [Finite H] {g : G}
-    (hg : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact hg x hx
-  have hcard : Nat.card (H.map (MulAut.conj g).toMonoidHom) = Nat.card H :=
-    Subgroup.card_map_of_injective (MulAut.conj g).injective
-  exact Subgroup.eq_of_le_of_card_ge hle hcard.ge
-
 theorem mem_normalizer_of_le_closure_involutions {H : Subgroup G} [Finite H] {g : G}
     (hgen : H ≤ closure {x : G | x ∈ H ∧ x * x = 1})
     (hg : ∀ y ∈ H, y * y = 1 → g * y * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  refine mem_normalizer_of_conj_into_self fun x hx => ?_
+  refine mem_normalizer_of_conj_le_finite fun x hx => ?_
   have h1 : (closure {x : G | x ∈ H ∧ x * x = 1}).map (MulAut.conj g).toMonoidHom ≤ H := by
     rw [MonoidHom.map_closure, closure_le]
     rintro _ ⟨y, ⟨hyH, hyy⟩, rfl⟩
@@ -37,7 +29,7 @@ theorem mem_or_exists_conj_of_mul_self_eq_one {S₀ : Subgroup G} {t : G} (ht2 :
     (hThom : ∀ x ∈ S₀, x * t * (x * t) = 1 → ∃ z ∈ S₀, x * t = z * t * z⁻¹)
     {y : G} (hy : y ∈ S₀ ⊔ zpowers t) (hyy : y * y = 1) :
     y ∈ S₀ ∨ ∃ z ∈ S₀, y = z * t * z⁻¹ := by
-  rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers ht2 htS₀ hy with h | h
+  rcases diag_mem_sup_zpowers ht2 htS₀ hy with h | h
   · exact Or.inl h
   · have h1 : y * t * t = y := by rw [mul_assoc, ht2, mul_one]
     obtain ⟨z, hzS, hz⟩ := hThom _ h (by rw [h1]; exact hyy)
@@ -82,7 +74,7 @@ theorem mem_normalizer_of_mem_normalizer_sup_zpowers
   have ht2 : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
   have hconj := not_conj_mem_seitzTilde hset hK e ht hKt c hW₁c hW₁2 hW₁t htN hLN hfield
   refine mem_normalizer_of_le_closure_involutions hgen fun y hyS hyy => ?_
-  have hy1 : g * y * g⁻¹ ∈ S₀ ⊔ zpowers t := (mem_normalizer_iff.1 hg y).1 (mem_sup_left hyS)
+  have hy1 : g * y * g⁻¹ ∈ S₀ ⊔ zpowers t := (mem_normalizer_iff.1 hg y).1 (Subgroup.mem_sup_left hyS)
   have hy2 : g * y * g⁻¹ * (g * y * g⁻¹) = 1 := by
     calc g * y * g⁻¹ * (g * y * g⁻¹) = g * (y * y) * g⁻¹ := by group
       _ = 1 := by rw [hyy]; group

@@ -6,6 +6,11 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CTrans
 import CFSG.LocalAnalysis.GLTheoremA.PartI.I2611
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.CGT.T75P.SylowSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -43,34 +48,13 @@ theorem exists_pow_lt_of_pow_eq_one {p : ℕ} (hp : 0 < p) {g y : G} (hg : g ^ p
   conv_rhs => rw [e]
   rw [zpow_add, zpow_mul, zpow_natCast, hg, one_zpow, one_mul]
 
-theorem mem_centralizer_sup_of_comm {y : G} {H K : Subgroup G} (hH : ∀ h ∈ H, h * y = y * h)
-    (hK : ∀ k ∈ K, k * y = y * k) : y ∈ Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have hle : H ⊔ K ≤ Subgroup.centralizer ({y} : Set G) :=
-    sup_le (fun h hh => Subgroup.mem_centralizer_singleton_iff.2 (hH h hh))
-      (fun k hk => Subgroup.mem_centralizer_singleton_iff.2 (hK k hk))
-  exact Subgroup.mem_centralizer_iff.2 fun g hg =>
-    Subgroup.mem_centralizer_singleton_iff.1 (hle hg)
-
-theorem mem_normalizer_of_forall_comm {g : G} {K : Subgroup G} (hg : ∀ k ∈ K, g * k = k * g) :
-    g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [hg y hy, mul_inv_cancel_right]
-    exact hy
-  · intro hy
-    have e : g * (g * y * g⁻¹) = g * y := by rw [hg _ hy]; group
-    rw [mul_left_cancel e] at hy
-    exact hy
-
 theorem inf_centralizer_sup_of_comm {H K L : Subgroup G} (hHL : ∀ h ∈ H, ∀ l ∈ L, h * l = l * h) :
     L ⊓ Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) =
       L ⊓ Subgroup.centralizer (K : Set G) := by
   apply le_antisymm
   · exact inf_le_inf_left _ (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 le_sup_right))
   · rintro y ⟨hyL, hyK⟩
-    exact ⟨hyL, mem_centralizer_sup_of_comm (fun h hh => hHL h hh y hyL)
+    exact ⟨hyL, modelB_mem_centralizer_sup (fun h hh => hHL h hh y hyL)
       (fun k hk => Subgroup.mem_centralizer_iff.1 hyK k hk)⟩
 
 theorem map_centralizer_of_injective {X : Type*} [Group X] (φ : X →* G) (hφ : Function.Injective φ)
@@ -88,20 +72,6 @@ theorem map_centralizer_of_injective {X : Type*} [Group X] (φ : X →* G) (hφ 
     rw [map_mul, map_mul]
     exact (Subgroup.mem_centralizer_iff.1 hy) (φ a) ⟨a, ha, rfl⟩
 
-theorem isPGroup_two_zpowers_of_sq {t : G} (ht2 : t ^ 2 = 1) :
-    IsPGroup 2 (Subgroup.zpowers t) := by
-  intro x
-  refine ⟨1, Subtype.ext ?_⟩
-  have hdvd : orderOf (x : G) ∣ 2 :=
-    (orderOf_dvd_of_mem_zpowers x.2).trans (orderOf_dvd_of_pow_eq_one ht2)
-  rw [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  exact orderOf_dvd_iff_pow_eq_one.1 hdvd
-
-theorem zpowers_ne_bot_of_ne_one {t : G} (ht : t ≠ 1) : Subgroup.zpowers t ≠ ⊥ := fun h => ht (by
-  have := Subgroup.mem_zpowers t
-  rw [h, Subgroup.mem_bot] at this
-  exact this)
-
 end Helpers
 
 section Transport
@@ -115,7 +85,7 @@ theorem comm_of_mem_centMod (hSn : S.Normal) (hcore : GLAPPrimeCore p ↥S = ⊥
   have hmem : ⁅s, b⁆ ∈ S := by
     rw [commutatorElement_def, mul_assoc, mul_assoc]
     exact S.mul_mem hs (by rw [← mul_assoc]; exact hSn.conj_mem _ (S.inv_mem hs) b)
-  have h2 := (S267.mem_glaPPrimeCoreOf_iff' (p := p) (S := S) ⟨_, hmem⟩).1 h1
+  have h2 := (HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff (p := p) (H := S) ⟨_, hmem⟩).1 h1
   rw [hcore, Subgroup.mem_bot] at h2
   have h3 : ⁅s, b⁆ = 1 := congrArg Subtype.val h2
   exact ((commutatorElement_eq_one_iff_mul_comm).1 h3).symm
@@ -177,7 +147,7 @@ theorem concA_of_modelAGen {n : ℕ} (hp : p.Prime) (hn : 3 ≤ n) (hSn : S.Norm
       Subgroup.map_inf_eq _ _ φ hφ, map_centralizer_of_injective φ hφ, ← inf_assoc,
       inf_eq_left.2 (show Jφ ≤ φ.range from hφS ▸ hJS)]
   have hB'N : B' ≤ Subgroup.normalizer (Jφ : Set Ω) := by
-    refine sup_le (fun b hb => mem_normalizer_of_forall_comm fun k hk => hB₀S b hb k (hJS hk)) ?_
+    refine sup_le (fun b hb => modelB_mem_normalizer_of_comm fun k hk => hB₀S b hb k (hJS hk)) ?_
     rintro _ ⟨a, ha, rfl⟩
     exact Subgroup.le_normalizer_map φ ⟨a, hAN ha, rfl⟩
   have hDcent : D ≤ Subgroup.centralizer (Jφ : Set Ω) := by
@@ -192,8 +162,8 @@ theorem concA_of_modelAGen {n : ℕ} (hp : p.Prime) (hn : 3 ≤ n) (hSn : S.Norm
     constructor
     · intro hc
       obtain ⟨b₀, hb₀, _, ⟨a, ha, rfl⟩, rfl⟩ :=
-        CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute (hcomm A) hb
-      have hb₀c : b₀ ∈ centModSubgroup p Jφ := centMod_iff.1 (centMod_of_mem_centralizer
+        mem_sup_of_comm (hcomm A) hb
+      have hb₀c : b₀ ∈ centModSubgroup p Jφ := centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer
         (Subgroup.mem_centralizer_iff.2 fun j hj => (hB₀S b₀ hb₀ j (hJS hj)).symm))
       have hac : CentMod p Jφ (φ a) := by
         have e : φ a = b₀⁻¹ * (b₀ * φ a) := by group
@@ -205,7 +175,7 @@ theorem concA_of_modelAGen {n : ℕ} (hp : p.Prime) (hn : 3 ≤ n) (hSn : S.Norm
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hb₀)
         (Subgroup.mem_sup_right ⟨a, hax, rfl⟩)
     · intro hbD
-      exact centMod_of_mem_centralizer (hDcent hbD)
+      exact Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (hDcent hbD)
   have hEl : GLAPLayer p (Jφ ⊓ Subgroup.centralizer (E : Set Ω)) ≠ ⊥ := by
     rw [hJE]
     exact CFSG.LocalAnalysis.GLTheoremA.I2611.glaPLayer_map_ne_bot hp φ hφ hlay
@@ -213,7 +183,7 @@ theorem concA_of_modelAGen {n : ℕ} (hp : p.Prime) (hn : 3 ≤ n) (hSn : S.Norm
     apply le_antisymm
     · rintro b ⟨hb, hbC⟩
       obtain ⟨b₀, hb₀, _, ⟨a, ha, rfl⟩, rfl⟩ :=
-        CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute (hcomm A) hb
+        mem_sup_of_comm (hcomm A) hb
       have haC : φ a ∈ centModSubgroup p S := by
         have e : φ a = b₀⁻¹ * (b₀ * φ a) := by group
         rw [e]
@@ -230,7 +200,7 @@ theorem concA_of_modelAGen {n : ℕ} (hp : p.Prime) (hn : 3 ≤ n) (hSn : S.Norm
   have htφ2 : φ t ^ 2 = 1 := by rw [← map_pow, ht2, map_one]
   have hB'T : B' ≤ Subgroup.normalizer ((Subgroup.zpowers (φ t) : Subgroup Ω) : Set Ω) := by
     intro b hb
-    refine mem_normalizer_of_forall_comm fun k hk => ?_
+    refine modelB_mem_normalizer_of_comm fun k hk => ?_
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
     exact (Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.1 (hB'cent hb)) m).eq
   have h4 : p ^ 2 * p ^ 2 ≤ p ^ (n + 1) := by
@@ -241,7 +211,7 @@ theorem concA_of_modelAGen {n : ℕ} (hp : p.Prime) (hn : 3 ≤ n) (hSn : S.Norm
       hB'N, hcentD⟩,
     fun _ => ⟨E, hEB', hB'el.mono hEB', hEc, hDE, hEl⟩⟩,
     Or.inr ⟨by rw [hB'c]; exact hBn, Subgroup.zpowers (φ t), zpowers_ne_bot_of_ne_one htφ1,
-      isPGroup_two_zpowers_of_sq htφ2, hB'T⟩,
+      GroupTheory.isPGroup_zpowers_of_sq_eq_one htφ2, hB'T⟩,
     by rw [hB'C, hBC], φ t, htφ1, htφ2, fun d hd => ?_, fun j hj => ?_⟩
   · exact Subgroup.mem_centralizer_singleton_iff.1 (hB'cent (hDB' hd))
   · obtain ⟨j', hj', rfl⟩ := hj

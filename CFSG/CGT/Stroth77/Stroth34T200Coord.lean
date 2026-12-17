@@ -21,14 +21,6 @@ theorem tM_mulVec (x : Fin 3 → ℤ) :
   funext i
   fin_cases i <;> simp [uvA, tM, ρM] <;> ring
 
-theorem uM_mulVec (x : Fin 3 → ℤ) : uM *ᵥ x = ![x 0, x 2, x 1] := by
-  funext i
-  fin_cases i <;> simp [uM, uMat]
-
-theorem ρM_mulVec (x : Fin 3 → ℤ) : ρM *ᵥ x = ![x 0 - x 2, -x 2, x 1 - x 2] := by
-  funext i
-  fin_cases i <;> simp [ρM] <;> ring
-
 end Type200
 
 namespace Stroth34T200
@@ -55,7 +47,7 @@ theorem t200_φu (x : Fin 3 → ℤ) :
     (StrothTypeIndex.t200 m).action.φu (Torus.ofInt _ x) = Torus.ofInt _ ![x 0, x 2, x 1] := by
   have h := matAct_ofInt (k := (StrothTypeIndex.t200 m).k) Type200.uM
     (StrothTypeIndex.t200 m).action.compat_u x
-  rw [Type200.uM_mulVec] at h
+  rw [type200_uM_mulVec] at h
   exact h
 
 theorem t200_φρ (x : Fin 3 → ℤ) :
@@ -63,7 +55,7 @@ theorem t200_φρ (x : Fin 3 → ℤ) :
       Torus.ofInt _ ![x 0 - x 2, -x 2, x 1 - x 2] := by
   have h := matAct_ofInt (k := (StrothTypeIndex.t200 m).k) Type200.ρM
     (StrothTypeIndex.t200 m).action.compat_ρ x
-  rw [Type200.ρM_mulVec] at h
+  rw [type200_rhoM_mulVec] at h
   exact h
 
 theorem t200_k (i : Fin 3) : (StrothTypeIndex.t200 m).k i = ![m, m + 2, m + 2] i := rfl

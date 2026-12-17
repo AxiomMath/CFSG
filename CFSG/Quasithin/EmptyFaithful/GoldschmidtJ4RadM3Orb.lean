@@ -2,7 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocConj
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4RadGL
-public import Certificates.Certificate4178
+public import Certificates.Kernel.J4Loc.StabAsm
 
 public section
 
@@ -83,26 +83,16 @@ theorem conjSub_maskSub (hM : MatFacts) {h : J} {W W' : List ℕ}
     rw [e, ← e']
     group
 
-theorem V0L_lt : ∀ c ∈ V0L, c < 2048 := by
-  intro c hc
-  simp only [V0L, List.mem_cons, List.not_mem_nil, or_false] at hc
-  rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
-
 theorem V0_maskList (hM : MatFacts) : MaskList V0 V0L := by
   intro c
   constructor
   · intro hc
-    exact ⟨V0L_lt c hc, eta_mem_V0 hM hc⟩
+    exact ⟨J4L4.V0L_lt c hc, eta_mem_V0 hM hc⟩
   · rintro ⟨hc, h⟩
     obtain ⟨c', hc', e⟩ := (mem_V0_iff hM).1 h
-    have := eta_inj' hM hc (V0L_lt c' hc') e
+    have := eta_inj' hM hc (J4L4.V0L_lt c' hc') e
     rw [this]
     exact hc'
-
-theorem V0_le_Eg' (hM : MatFacts) {x : J} (hx : x ∈ V0) :
-    x ∈ Eg uJ 11 := by
-  obtain ⟨c, -, rfl⟩ := (mem_V0_iff hM).1 hx
-  exact eta_mem_Eg 11 le_rfl c
 
 theorem card_V0 (hM : MatFacts) : Nat.card ↥V0 = 8 := by
   have := MaskList.card hM (fun x hx => V0_le_Eg' hM hx) (V0_maskList hM) (by decide)
@@ -267,7 +257,7 @@ theorem conjAut_NV_surjective
     apply hpq
     have hσ : σ (el p hp) = σ (el q hq) := Subtype.ext (by rw [ea, eb, hab])
     have := congrArg Subtype.val (σ.injective hσ)
-    exact eta_inj' hM (V0L_lt p hp) (V0L_lt q hq) this
+    exact eta_inj' hM (J4L4.V0L_lt p hp) (J4L4.V0L_lt q hq) this
   have m0 : (0 : ℕ) ∈ V0L := by decide
   have m1 : (422 : ℕ) ∈ V0L := by decide
   have m2 : (553 : ℕ) ∈ V0L := by decide
@@ -285,9 +275,9 @@ theorem conjAut_NV_surjective
       Subtype.ext (by
         have h911 : (422 : ℕ) ^^^ 553 = 911 := by decide
         change eta uJ 11 911 = eta uJ 11 422 * eta uJ 11 553
-        rw [eta_mul_eta hM, h911])
-    rw [this, map_mul, Subgroup.coe_mul, ea, eb, eta_mul_eta hM]
-  obtain ⟨w, hw, w1, w2, w3⟩ := Certificates.certificate4178 a (mem_V0F_iff.2 ha)
+        rw [J4Seven.eta_mul_eta' hM, h911])
+    rw [this, map_mul, Subgroup.coe_mul, ea, eb, J4Seven.eta_mul_eta' hM]
+  obtain ⟨w, hw, w1, w2, w3⟩ := CertificateChecks.KernelJ4Loc.k4178_basis a (mem_V0F_iff.2 ha)
     b (mem_V0F_iff.2 hb) c (mem_V0F_iff.2 hc)
     (hne 422 m1 0 m0 (by decide) a 0 ea e0) (hne 553 m2 0 m0 (by decide) b 0 eb e0)
     (hne 553 m2 422 m1 (by decide) b a eb ea) (hne 1131 m3 0 m0 (by decide) c 0 ec e0)
@@ -354,7 +344,7 @@ theorem card_CV
     Nat.card ↥CV = 786432 := by
   have hM := hF.mat
   have h := card_mul_relIndex Hj CV CV_le_Hj
-  rw [(idx_eq hM).2.2, card_Hj hF] at h
+  rw [(idx_eq hM).2.2, J4Facts.cardHj hF] at h
   generalize Nat.card ↥CV = c at h ⊢
   omega
 

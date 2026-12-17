@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c6Fam
 public import CFSG.RankThree.PartOne.S12K.Rigidity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 

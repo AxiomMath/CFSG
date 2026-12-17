@@ -30,13 +30,6 @@ theorem d4OuterSwap_mul_self : d4OuterSwap * d4OuterSwap = 1 := by
   have h : (Equiv.swap 1 3 : Equiv.Perm (Fin 4)) * Equiv.swap 1 3 = 1 := by decide
   exact h
 
-theorem cartan_mul_perm {τ : Tag} {π π' : Equiv.Perm (Fin τ.rank)}
-    (hπ : ∀ i j, τ.cartan (π i) (π j) = τ.cartan i j)
-    (hπ' : ∀ i j, τ.cartan (π' i) (π' j) = τ.cartan i j) :
-    ∀ i j, τ.cartan ((π * π') i) ((π * π') j) = τ.cartan i j := fun i j => by
-  simp only [Equiv.Perm.mul_apply]
-  rw [hπ, hπ']
-
 theorem conj_conj_eq_of_mul_mul_eq {G : Type*} [Group G] (a b g : G) (h : a * b * a = b) :
     a * (b * (a * g * a⁻¹) * b⁻¹) * a⁻¹ = b * g * b⁻¹ := by
   have hinv : a⁻¹ * b⁻¹ * a⁻¹ = b⁻¹ := by

@@ -2,6 +2,9 @@ module
 
 public import Mathlib
 public import CFSG.Fischer.Classification.Symplectic.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.MeasureTheory.Constructions.SubmoduleQuotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -54,7 +57,7 @@ theorem exists_mem_b_eq_one {v : V} (hv : v ≠ 0) : ∃ p ∈ C.D, C.b p v = 1 
   apply hv
   have hlin : C.b v = 0 := LinearMap.ext_on C.span_eq fun p hp => by
     rw [LinearMap.zero_apply, C.comm]
-    exact zmod_two_eq_zero_of_ne_one (h p hp)
+    exact eq_zero_of_ne_one (h p hp)
   exact C.nondeg v fun w => by rw [hlin, LinearMap.zero_apply]
 
 theorem nonempty_of_ne_zero {v : V} (hv : v ≠ 0) : C.D.Nonempty := by
@@ -321,7 +324,7 @@ theorem not_mixed (hnone : ∀ x ∈ C.D, ∀ y ∈ C.D, x ≠ y → C.b x y = 0
     (hbxy : C.b x y = 0) (hzx : C.b z x = 0) (hzy : C.b z y = 0) (hzx' : z ≠ x) (hzy' : z ≠ y)
     (hT : x + y + z ∈ C.D) (hz'x : C.b z' x = 0) (hz'y : C.b z' y = 0) (hz'x' : z' ≠ x)
     (hN : x + y + z' ∉ C.D) : False := by
-  have hs0 : x + y ≠ 0 := fun h => hxy (zmod_two_eq_of_add_eq_zero h)
+  have hs0 : x + y ≠ 0 := fun h => hxy (eq_of_add_eq_zero_V h)
   have hsD : x + y ∉ C.D := hnone x hx y hy hxy hbxy
   have hperp : ∀ c, C.b c x = 0 → C.b c y = 0 → C.b c (x + y) = 0 := fun c h1 h2 => by
     rw [C.b_add_right, h1, h2, add_zero]
@@ -387,7 +390,7 @@ theorem not_mixed (hnone : ∀ x ∈ C.D, ∀ y ∈ C.D, x ≠ y → C.b x y = 0
         · rw [C.b_add_right, C.comm p, C.b_eq_zero_of_dec hx hp hxs hps hsx hsp, C.comm p,
             C.b_eq_zero_of_dec hc hp hcs hps hsc hsp, add_zero]
       rcases hxc with h | h
-      · exact hcx' (zmod_two_eq_of_add_eq_zero h).symm
+      · exact hcx' (eq_of_add_eq_zero_V h).symm
       · exact hcy' (by simpa using congrArg (x + ·) h)
   have hwx : C.b (x + y + z) x = 0 := by
     rw [C.b_add_left, C.b_add_left, C.self_eq_zero, C.comm y x, hbxy, hzx, add_zero, add_zero]

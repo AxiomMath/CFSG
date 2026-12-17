@@ -13,6 +13,7 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Four
 public import CFSG.LieType.SeitzGeneration.ExcTwistedClasses
 import CFSG.HardMathSupport.Foote.Coordinator.AnisoCube.E6Three
 import CFSG.HardMathSupport.Foote.Coordinator.AnisoCube.OrderSix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -44,7 +45,7 @@ theorem sylowTorus_cat_F4_of_eqTwo (q : PrimePower) (hv : (LieTypeIndex.F4 q).Va
   refine SylowTorus.of_mulEquiv ?_ e.symm
   rcases degCount_F4_eq_two hcnt with h3 | h4 | h6
   · exact sylowTorus_F4_three K hp hp3 (dvd_sq_add_add_one_of_orderOf_eq_three hp h3).1
-  · exact sylowTorus_F4_four K hp hp3 (dvd_sq_add_one_of_orderOf_eq_four hp h4)
+  · exact sylowTorus_F4_four K hp hp3 (dvd_sq_add_one_of_orderOf hp h4)
   · exact sylowTorus_F4_six K hp hp3 (dvd_sq_sub_add_one_of_orderOf_eq_six hp h6).1
 
 theorem sylowTorus_cat_E6_of_eqTwo (q : PrimePower) (hv : (LieTypeIndex.E6 q).Valid)
@@ -55,7 +56,7 @@ theorem sylowTorus_cat_E6_of_eqTwo (q : PrimePower) (hv : (LieTypeIndex.E6 q).Va
     exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e6 q hv
   rw [← hK] at hcnt
   refine SylowTorus.of_mulEquiv ?_ e.symm
-  rcases degCount_E6_eq_two hcnt with h4 | h6
+  rcases LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCount_E6_eq_two hcnt with h4 | h6
   · exact sylowTorus_E6_four K hp h4
   · exact sylowTorus_E6_six K hp h6
 
@@ -66,7 +67,7 @@ theorem sylowTorus_cat_E7_of_eqTwo (q : PrimePower) (hv : (LieTypeIndex.E7 q).Va
   obtain ⟨K, _, _, hK, -, ⟨e⟩⟩ :=
     exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e7 q hv
   rw [← hK] at hcnt
-  exact (sylowTorus_E7_four K hp (degCount_E7_eq_two hcnt)).of_mulEquiv e.symm
+  exact (sylowTorus_E7_four K hp (LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCount_E7_eq_two hcnt)).of_mulEquiv e.symm
 
 theorem sylowTorus_cat_E8_of_eqTwo (q : PrimePower) (hv : (LieTypeIndex.E8 q).Valid)
     {p : ℕ} (hp : p.Prime)
@@ -76,7 +77,7 @@ theorem sylowTorus_cat_E8_of_eqTwo (q : PrimePower) (hv : (LieTypeIndex.E8 q).Va
     exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.e8 q hv
   rw [← hK] at hcnt
   refine SylowTorus.of_mulEquiv ?_ e.symm
-  rcases degCount_E8_eq_two hcnt with h5 | h8 | h10 | h12
+  rcases LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCount_E8_eq_two hcnt with h5 | h8 | h10 | h12
   · exact sylowTorus_E8_five K hp h5
   · exact sylowTorus_E8_eight K hp h8
   · exact sylowTorus_E8_ten K hp h10
@@ -91,7 +92,7 @@ theorem sylowTorus_cat_twistedE6_of_eqTwo (q : PrimePower)
   obtain ⟨n, hn⟩ : ∃ n, orderOf (((q.p ^ q.exponent : ℕ)) : ZMod p) = n := ⟨_, rfl⟩
   rw [hn] at hcnt
   refine SylowTorus.of_mulEquiv ?_ e.symm
-  rcases degCountTw_eq_two hcnt with rfl | rfl
+  rcases LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.degCountTw_eq_two' hcnt with rfl | rfl
   · exact sylowTorus_twistedE6_three q.prime_p q.exponent_pos K hK σ hσ hp hn
   · exact sylowTorus_twistedE6_four q.prime_p q.exponent_pos K hK σ hσ hp hn
 

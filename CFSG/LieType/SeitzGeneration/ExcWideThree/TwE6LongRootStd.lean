@@ -19,14 +19,6 @@ section Std
 
 @[expose] def w0 : WeylGroup TwistTag.E6.tag := (w0word.map TwistTag.E6.orbitReflection).prod
 
-theorem prod_orbitReflection_smul (l : List (Fin TwistTag.E6.foldedTag.rank))
-    (v : Fin TwistTag.E6.tag.rank → ℤ) :
-    (l.map TwistTag.E6.orbitReflection).prod • v =
-      l.foldr (fun a w => (TwistTag.E6.orbitWord a).foldr (reflect TwistTag.E6.tag) w) v := by
-  induction l with
-  | nil => simp
-  | cons a l ih => simp [List.prod_cons, mul_smul, ih, TwistTag.E6.orbitReflection_smul]
-
 theorem w0_smul_alpha2 :
     w0 • (Pi.single 1 1 : Fin TwistTag.E6.tag.rank → ℤ) = e6HighestRoot := by
   rw [w0, prod_orbitReflection_smul]
@@ -97,7 +89,7 @@ omit [Finite K] in
 theorem rootSpan_image_w0_alpha2 :
     rootSpan TwistTag.E6.tag K ((fun α => w0 • α) '' {(Pi.single 1 1 : Fin TwistTag.E6.tag.rank → ℤ)}) =
       rootSubgroup TwistTag.E6.tag K e6HighestRoot := by
-  rw [Set.image_singleton, w0_smul_alpha2, rootSpan_singleton]
+  rw [Set.image_singleton, w0_smul_alpha2, Quasithin.SmithCurtis.Chev.rootSpan_singleton]
 
 theorem mem_X0_iff (x : twistedE6RootGroup K σ) :
     x ∈ twE6RootSubgroup K σ e6HighestRoot ↔
@@ -115,12 +107,12 @@ theorem mem_X0_iff (x : twistedE6RootGroup K σ) :
   have hspan : rootSpan TwistTag.E6.tag K
       ((fun i => (Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ)) '' ↑(TwistTag.E6.orbit a2)) =
       rootSubgroup TwistTag.E6.tag K (Pi.single 1 1) := by
-    rw [image_single_orbit_a2, rootSpan_singleton]
+    rw [image_single_orbit_a2, Quasithin.SmithCurtis.Chev.rootSpan_singleton]
   constructor
   · intro hx
     have hx' : (x : ModGL TwistTag.E6.tag K) ∈ rootSubgroup TwistTag.E6.tag K e6HighestRoot := hx
     obtain ⟨h1, h2⟩ := Subgroup.mem_inf.1 (key.1 (Subgroup.mem_inf.2 ⟨hx', hxΓ⟩))
-    rw [rootSpan_singleton] at h1
+    rw [Quasithin.SmithCurtis.Chev.rootSpan_singleton] at h1
     rw [← hspan] at h1
     obtain ⟨c, hc⟩ := exists_orbitX_eq (σ := σ.toRingHom) h1
       ((mem_twistedFixedGroup_iff_twistHom _ _ _).1 h2).2
@@ -130,7 +122,7 @@ theorem mem_X0_iff (x : twistedE6RootGroup K σ) :
     group
   · rintro ⟨c, hc⟩
     have hu := orbitX_mem TwistTag.E6 σ.toRingHom a2 c
-    rw [hspan, ← rootSpan_singleton] at hu
+    rw [hspan, ← Quasithin.SmithCurtis.Chev.rootSpan_singleton] at hu
     have hx' : (canonicalRep (coxeterSystem TwistTag.E6.tag) K w0)⁻¹ * (x : ModGL TwistTag.E6.tag K) *
         canonicalRep (coxeterSystem TwistTag.E6.tag) K w0 ∈
         rootSpan TwistTag.E6.tag K {(Pi.single 1 1 : Fin TwistTag.E6.tag.rank → ℤ)} ⊓
@@ -151,7 +143,7 @@ theorem rootSpan_image_w0_neg_alpha2 :
     rootSpan TwistTag.E6.tag K
         ((fun α => w0 • α) '' {(-Pi.single 1 1 : Fin TwistTag.E6.tag.rank → ℤ)}) =
       rootSubgroup TwistTag.E6.tag K (-e6HighestRoot) := by
-  rw [Set.image_singleton, smul_neg, w0_smul_alpha2, rootSpan_singleton]
+  rw [Set.image_singleton, smul_neg, w0_smul_alpha2, Quasithin.SmithCurtis.Chev.rootSpan_singleton]
 
 theorem mem_X0m_iff (x : twistedE6RootGroup K σ) :
     x ∈ twE6RootSubgroup K σ (-e6HighestRoot) ↔
@@ -169,12 +161,12 @@ theorem mem_X0m_iff (x : twistedE6RootGroup K σ) :
   have hspan : rootSpan TwistTag.E6.tag K
       ((fun i => -(Pi.single i 1 : Fin TwistTag.E6.tag.rank → ℤ)) '' ↑(TwistTag.E6.orbit a2)) =
       rootSubgroup TwistTag.E6.tag K (-Pi.single 1 1) := by
-    rw [image_neg_single_orbit_a2, rootSpan_singleton]
+    rw [image_neg_single_orbit_a2, Quasithin.SmithCurtis.Chev.rootSpan_singleton]
   constructor
   · intro hx
     have hx' : (x : ModGL TwistTag.E6.tag K) ∈ rootSubgroup TwistTag.E6.tag K (-e6HighestRoot) := hx
     obtain ⟨h1, h2⟩ := Subgroup.mem_inf.1 (key.1 (Subgroup.mem_inf.2 ⟨hx', hxΓ⟩))
-    rw [rootSpan_singleton, ← hspan] at h1
+    rw [Quasithin.SmithCurtis.Chev.rootSpan_singleton, ← hspan] at h1
     obtain ⟨c, hc⟩ := (orbitYEquiv TwistTag.E6 σ.toRingHom a2).surjective
       ⟨_, Subgroup.mem_inf.2 ⟨h1, h2⟩⟩
     refine ⟨c.toAdd, ?_⟩
@@ -191,7 +183,7 @@ theorem mem_X0m_iff (x : twistedE6RootGroup K σ) :
     obtain ⟨hu1, hu2⟩ := Subgroup.mem_inf.1
       (orbitYEquiv TwistTag.E6 σ.toRingHom a2 (Multiplicative.ofAdd c)).2
     rw [hyc] at hu1 hu2
-    rw [hspan, ← rootSpan_singleton] at hu1
+    rw [hspan, ← Quasithin.SmithCurtis.Chev.rootSpan_singleton] at hu1
     have hx' : (canonicalRep (coxeterSystem TwistTag.E6.tag) K w0)⁻¹ * (x : ModGL TwistTag.E6.tag K) *
         canonicalRep (coxeterSystem TwistTag.E6.tag) K w0 ∈
         rootSpan TwistTag.E6.tag K {(-Pi.single 1 1 : Fin TwistTag.E6.tag.rank → ℤ)} ⊓
@@ -303,3 +295,21 @@ end Fixed
 end Std
 
 end CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot
+
+end
+
+namespace CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.LeviAux
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+variable {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
+
+omit [Finite K] in
+public theorem nG_mul_xG_mul_inv (a : Fin TwistTag.E6.foldedTag.rank)
+    (c : orbitField TwistTag.E6 K σ.toRingHom a) :
+    nG σ a * xG σ a (-c) * (nG σ a)⁻¹ = yG σ a c := by
+  apply Subtype.ext
+  exact canonicalRep_orbitReflection_conj_orbitX TwistTag.E6 σ.toRingHom a c
+
+end CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRoot.LeviAux

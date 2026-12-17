@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer2.L5B8
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -45,7 +47,7 @@ theorem conj_mod_R
       have := S_norm_R hc h.a_mem.1 hh
       have e : a * (a⁻¹ * t * a) * a⁻¹ = t := by group
       rwa [e] at this
-    exact inv_mul_mem_of_relIndex_two hRT ht hw htR hwR
+    exact inv_mul_mem_of_relIndex_eq_two hRT ht hw htR hwR
 
 theorem wt_mem_R
     (hc : Case47 h c) {t : G} (ht : t ∈ T) : (a⁻¹ * t * a) * t ∈ c.lift Rm := by
@@ -85,10 +87,7 @@ theorem Z_cases
   · right; right
     refine c.rco_T_inj hs (L4.v_mem_T h) ?_
     rw [e, Coord5.rco_v hc]
-    exact (PQ_comm e1 e1_mem_Pm f1 f1_mem_Qm')
-
-omit [Finite G] in
-theorem isConj_conj (g y : G) : IsConj y (g * y * g⁻¹) := isConj_iff.2 ⟨g, rfl⟩
+    exact (PQ_comm e1 e1_mem_Pm f1 CFSG.GH74.GLS.C3.Layer2.L5.f1_mem_Qm)
 
 open CFSG.GH74.GLS.Stage1.Thm6.Sec13 in
 theorem caseII_false
@@ -116,12 +115,12 @@ theorem caseII_false
     refine ⟨a, h.a_mem.1, fun t ht => ?_⟩
     by_cases htT : t ∈ T
     · exact ⟨0, by simpa using htT⟩
-    · exact ⟨1, by simpa using inv_mul_mem_of_relIndex_two hidx h.a_mem.1 ht h.a_mem.2.2.1 htT⟩
+    · exact ⟨1, by simpa using inv_mul_mem_of_relIndex_eq_two hidx h.a_mem.1 ht h.a_mem.2.2.1 htT⟩
   have hext : ∀ y ∈ S, (∃ g : G, g⁻¹ * u₀ * g = y) → IsExtremal S y → y ∈ T ∨ u₀⁻¹ * y ∈ T := by
     intro y hyS _ _
     by_cases hyT : y ∈ T
     · exact Or.inl hyT
-    · exact Or.inr (inv_mul_mem_of_relIndex_two hidx hu₀S hyS hu₀T hyT)
+    · exact Or.inr (inv_mul_mem_of_relIndex_eq_two hidx hu₀S hyS hu₀T hyT)
   obtain ⟨g₁, hg₁T, hg₁ext⟩ := transfer_conj ig_15_15 hsimple hnab hS' hTS hnorm h.T_lt_S.ne hcyc
     hu₀S hu₀T hu₀min hext
   have ht₀T : g₁⁻¹ * u₀ * g₁ ∈ T := hg₁T
@@ -175,11 +174,11 @@ theorem caseII_false
   have hVgv : g * L4.vElt x a * g⁻¹ = L4.vElt x a := by
     rcases Z_cases hc hVgT hVgZ hVg1 with e | e | e
     · exfalso
-      have h1 : IsConj (L4.vElt x a) (g * L4.vElt x a * g⁻¹) := isConj_conj g _
+      have h1 : IsConj (L4.vElt x a) (g * L4.vElt x a * g⁻¹) := isConj_self_conj g _
       rw [e] at h1
       exact x_not_conj_v hc h1.symm
     · exfalso
-      have h1 : IsConj (L4.vElt x a) (g * L4.vElt x a * g⁻¹) := isConj_conj g _
+      have h1 : IsConj (L4.vElt x a) (g * L4.vElt x a * g⁻¹) := isConj_self_conj g _
       rw [e] at h1
       exact x_not_conj_v hc (h1.trans (x'_conj_x x a)).symm
     · exact e
@@ -217,7 +216,7 @@ theorem caseII_false
       _ = 1 := by rw [L4.x_mul_self h]; group
   have hX1nm : ¬ Mixm (c.rco (g' * x * g'⁻¹)) := by
     intro hm
-    have h1 : IsConj x (g' * x * g'⁻¹) := isConj_conj g' x
+    have h1 : IsConj x (g' * x * g'⁻¹) := isConj_self_conj g' x
     exact x_not_conj_v hc (h1.trans (isConj_v_of_Mixm hc hX1T hm))
   have hVsq : (g' * L4.vElt x a * g'⁻¹) * (g' * L4.vElt x a * g'⁻¹) = 1 := by
     calc (g' * L4.vElt x a * g'⁻¹) * (g' * L4.vElt x a * g'⁻¹)
@@ -231,12 +230,12 @@ theorem caseII_false
   have hVR : g' * L4.vElt x a * g'⁻¹ ∈ c.lift Rm := by
     by_contra hnot
     have h1 := hJ _ hVT hnot hVsq
-    have h2 : IsConj (L4.vElt x a) (g' * L4.vElt x a * g'⁻¹) := isConj_conj g' _
+    have h2 : IsConj (L4.vElt x a) (g' * L4.vElt x a * g'⁻¹) := isConj_self_conj g' _
     exact x_not_conj_v hc (h1.symm.trans h2.symm)
   have hVm : Mixm (c.rco (g' * L4.vElt x a * g'⁻¹)) := by
     by_contra hnm
     have h1 := isConj_x_of_R_nonmixed hc hVR hV1 hnm
-    have h2 : IsConj (L4.vElt x a) (g' * L4.vElt x a * g'⁻¹) := isConj_conj g' _
+    have h2 : IsConj (L4.vElt x a) (g' * L4.vElt x a * g'⁻¹) := isConj_self_conj g' _
     exact x_not_conj_v hc (h1.symm.trans h2.symm)
   have hsq1 : c.rco (g' * u₀ * g'⁻¹) * c.rco (g' * u₀ * g'⁻¹) = f1 := by
     rw [← c.rco_T_mul ht1T ht1T]

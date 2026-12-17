@@ -156,8 +156,6 @@ theorem dd_norm_T {τ : Perm (Fin 5)} (hτ : τ ∈ S5T) : dd⁻¹ * τ * dd ∈
   rw [mem_S5T_iff] at hτ ⊢
   exact dd_norm_T_aux τ hτ
 
-private theorem S5TF_le : ∀ τ ∈ S5TF, τ ∈ S5SylF := by decide +kernel
-
 theorem S5T_le_S5Syl {τ : Perm (Fin 5)} (hτ : τ ∈ S5T) : τ ∈ S5Syl := by
   rw [mem_S5T_iff] at hτ
   rw [mem_S5Syl_iff]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017LyFive
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Table
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,20 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H1017
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem exists_involution_of_two_group {Q : Subgroup X} (hQ : IsPGroup 2 Q) (hne : Q ≠ ⊥) :
-    ∃ t ∈ Q, orderOf t = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial Q := (Subgroup.nontrivial_iff_ne_bot Q).2 hne
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hQ
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hn
-    exact hne (Subgroup.card_eq_one.1 hn)
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := Q) 2 (by
-    rw [hn]
-    exact dvd_pow_self 2 hn0)
-  exact ⟨g, g.2, by rw [← hg, Subgroup.orderOf_coe]⟩
 
 theorem glaTwoLocalRank_le_of_cent {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hm : ∀ j, 0 < j → j < m → ¬ 2 ^ j ≡ 1 [MOD p])
@@ -34,10 +21,10 @@ theorem glaTwoLocalRank_le_of_cent {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     GLATwoLocalRank p X ≤ k := by
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine glaTwoLocalRank_le_of_card_le hp fun R E₀ hR hR2 hEN hE₀ => ?_
+  refine twoLocalRank_le_of_elemAbelian_bound hp fun R E₀ hR hR2 hEN hE₀ => ?_
   by_contra hlt
   push Not at hlt
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (isPGroup_of_elemAbelian hE₀)
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE₀)
   have hkn : k + 1 ≤ n := by
     by_contra h
     push Not at h
@@ -83,7 +70,7 @@ theorem glaTwoLocalRank_le_of_cent {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     exact hBx b hb
   have hRFne : RF ≠ ⊥ := fun h => hx1 ((Subgroup.mem_bot).1 (h ▸ hxF))
   have hcommE : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun a ha b hb =>
-    comm_of_isElemAbelian' hE ha hb
+    IsElemAbelian.comm hE ha hb
   have hEnorm : E ≤ Subgroup.normalizer (RF : Set X) := by
     intro e he
     rw [Subgroup.mem_normalizer_iff]
@@ -97,7 +84,7 @@ theorem glaTwoLocalRank_le_of_cent {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     refine ⟨fun hr => key e he r hr, fun hr => ?_⟩
     have := key e⁻¹ (E.inv_mem he) _ hr
     simpa [mul_assoc] using this
-  obtain ⟨t, htRF, ht2⟩ := exists_involution_of_two_group hRF2 hRFne
+  obtain ⟨t, htRF, ht2⟩ := exists_orderOf_eq_two_of_isPGroup hRF2 hRFne
   have hFt : F ≤ Subgroup.centralizer ({t} : Set X) := fun f hf =>
     Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 htRF.2 f hf)
   have hbF := hb t ht2 F hFt hFab hFk
@@ -115,7 +102,7 @@ theorem glaTwoLocalRank_le_of_cent {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       exact absurd (Subgroup.card_eq_one.1 hj) hRFne
     · exact h
   let _ := Subgroup.conjMulDistribMulActionOfLeNormalizer E RF hEnorm
-  have hEp : IsPGroup p E := isPGroup_of_elemAbelian hE
+  have hEp : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE
   have hmod := hEp.card_modEq_card_fixedPoints RF
   rw [hj] at hmod
   have hfix : ∃ r : RF, r ≠ 1 ∧ r ∈ MulAction.fixedPoints E RF := by
@@ -137,7 +124,7 @@ theorem glaTwoLocalRank_le_of_cent {p k m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     calc e * (r : X) = e * (r : X) * e⁻¹ * e := by group
       _ = r * e := by rw [h]
   have hQne : Q ≠ ⊥ := fun h => hr1 (Subtype.ext ((Subgroup.mem_bot).1 (h ▸ hrQ)))
-  obtain ⟨s, hsQ, hs2⟩ := exists_involution_of_two_group (hRF2.to_le inf_le_left) hQne
+  obtain ⟨s, hsQ, hs2⟩ := exists_orderOf_eq_two_of_isPGroup (hRF2.to_le inf_le_left) hQne
   have hEs : E ≤ Subgroup.centralizer ({s} : Set X) := fun e he =>
     Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 hsQ.2 e he)
   exact ha s hs2 (hEcard ▸ Subgroup.card_dvd_of_le hEs)

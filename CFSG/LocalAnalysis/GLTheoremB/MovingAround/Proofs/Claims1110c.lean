@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110b
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -11,7 +13,7 @@ open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110
 open CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110b
 open CFSG.HardMathSupport.Solomon.Coordinator (IsEkIn)
 open CFSG.HardMathSupport.Solomon.LocalBalance (barOf barAut Fi22Facts IsFiTwentyTwo)
-open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns (conj_mem_gLAPPrimeCoreOf gLAPPrimeCoreOf_le)
+open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns (conj_mem_gLAPPrimeCoreOf)
 
 section IeStar
 
@@ -152,11 +154,11 @@ theorem exists_conj_B_le {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgroup 
   have hBM : B ≤ M := le_of_isPreUniquenessTwoLocal hS.standing hS.bOne hS.pre
   have hBel : IsElemAbelian 5 B := hS.bOne.1.1
   obtain ⟨y, hyM, T, hTp, hTM, hRT, hBT⟩ :=
-    exists_conj_le_pGroup' hR.1 hR.2.1 hBM (isPGroup_of_elemAb hBel)
+    exists_conj_le_pGroup' hR.1 hR.2.1 hBM (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel)
   have hTR : T = R := hR.2.2 T hTM hTp hRT
   rw [hTR] at hBT
   exact ⟨GLBConj y B, hBT, (lemma101_i_holds hS hyM (lemma101_ii_holds hS) h.pair.1.2.1).1,
-    isElemAbelian_conj y hBel, by rw [card_conj, hS.standing.card_eq hS.bOne]⟩
+    isElemAbelian_conj y hBel, by rw [Lemma1112b.card_glbConj, hS.standing.card_eq hS.bOne]⟩
 
 theorem normalizer_plane_le {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgroup G}
     (h119 : Lemma119Statement) (h : Cex117 G m 5 B M E A a K) {B₁ V : Subgroup G}
@@ -167,7 +169,7 @@ theorem normalizer_plane_le {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgro
   have hS := h.toCex117Base.toSec11.toSec10Fails
   obtain ⟨hrk, -, -, -⟩ := h119 h
   have hm4 : 4 ≤ m := hS.standing.four_le
-  have hlines := card_le_mul_inf_centralizer (isPGroup_of_elemAb hB₁el) hVp.2 hB₁V
+  have hlines := card_le_mul_inf_centralizer (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB₁el) hVp.2 hB₁V
   set Cb := B₁ ⊓ Subgroup.centralizer (V : Set G) with hCb
   have hCb3 : 5 ^ 3 ≤ Nat.card ↥Cb := by
     rw [hB₁c] at hlines
@@ -179,8 +181,8 @@ theorem normalizer_plane_le {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgro
     omega
   have hCbel : IsElemAbelian 5 Cb := l1110_isElemAbelian_of_le hB₁el inf_le_left
   have hVCb : V ≤ Subgroup.centralizer (Cb : Set G) := Subgroup.le_centralizer_iff.1 inf_le_right
-  have hVCel : IsElemAbelian 5 (V ⊔ Cb) := isElemAbelian_sup_of_commute hVp.1 hCbel hVCb
-  obtain ⟨A₁, hA₁sc, hA₁⟩ := exists_isSCp_top_above' hVCel
+  have hVCel : IsElemAbelian 5 (V ⊔ Cb) := AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hVp.1 hCbel hVCb
+  obtain ⟨A₁, hA₁sc, hA₁⟩ := exists_isSCp_top_above hVCel
   obtain ⟨U₃, hU₃, hU₃Cb⟩ := exists_isEkIn_le (X := ⊤) le_top hCbel hCb3
   have hU₃A₁ : U₃ ≤ A₁ := hU₃Cb.trans (le_sup_right.trans hA₁)
   have hU₃B₁ : U₃ ≤ B₁ := hU₃Cb.trans inf_le_left
@@ -198,7 +200,7 @@ theorem normalizer_plane_le {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgro
     have h1 : CFSG.Open.pRank 5 V = 2 := Nat.pow_right_injective (by norm_num : 2 ≤ 5)
       ((l1110_card_eq_pow_pRank hVp.1).symm.trans hVp.2)
     omega
-  exact (l1110_normalizer_le_glbCore (le_sup_left.trans hA₁) hVrk).trans hA₁D.2.clause_d
+  exact (l114_normalizer_le_glbCore (le_sup_left.trans hA₁) hVrk).trans hA₁D.2.clause_d
 
 theorem ieStarOf_le_M_of_not_isCyclic (h119 : Lemma119Statement) (h111 : Prop111Statement)
     {m : ℕ} {B M E A : Subgroup G} {a : G} {K : Subgroup G} (h : Cex117 G m 5 B M E A a K)
@@ -214,10 +216,10 @@ theorem ieStarOf_le_M_of_not_isCyclic (h119 : Lemma119Statement) (h111 : Prop111
       (l1110_omegaOne_centerOf_le hsc.2 (le_sup_right.trans hEAR))
   have heA : e ∈ A := (Subgroup.mem_inf.1 (hZle heZ)).2
   have hRC : R ≤ Cg e := fun r hr => Subgroup.mem_centralizer_singleton_iff.2
-    (comm_of_mem_centerOf (omegaOne_le' 5 _ heZ) hr)
+    (comm_of_mem_centerOf (Claims1316.omegaOne_le 5 _ heZ) hr)
   have hOM : GLAPPrimeCoreOf 5 (Cg e) ≤ M := h111 h.toCex117Base.toSec11 heA he1
   have hOcop := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.card_gLAPPrimeCoreOf_coprime 5 (Cg e)
-  have hCeO := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.le_normalizer_gLAPPrimeCoreOf 5 (Cg e)
+  have hCeO := le_normalizer_glaPPrimeCoreOf 5 (Cg e)
   obtain ⟨V, hVC, hV, hVn⟩ :=
     exists_normal_plane_le hR.2.1 (cRIeStar_le R K e) (cRIeStar_normal hRC) hnc
   obtain ⟨B₁, hB₁R, hB₁D, hB₁el, hB₁c⟩ := exists_conj_B_le h hR
@@ -255,10 +257,10 @@ theorem exists_orderOf_five_mem_ke (hI1421 : Input14_21) (hF : Fi22Facts) (h119 
   set π : ↥K →* ↥K ⧸ O' := QuotientGroup.mk' O' with hπ
   have hkN : k ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer hkK
   have hbe : barAut 5 K ⟨e, heN⟩ = MulAut.conj (π ⟨k, hkK⟩) := by
-    obtain ⟨-, hcN, hc1⟩ := mem_centBar_iff'.1 hkc
+    obtain ⟨-, hcN, hc1⟩ := Lemma113f.mem_centBar_iff.1 hkc
     have hsplit : (⟨e, heN⟩ : ↥(Subgroup.normalizer (K : Set G))) = ⟨k, hkN⟩ * ⟨k⁻¹ * e, hcN⟩ :=
       Subtype.ext (by simp)
-    rw [hsplit, map_mul, hc1, mul_one, barAut_of_mem hkK]
+    rw [hsplit, map_mul, hc1, mul_one, GLTheoremA.i91_barAut_of_mem hkK]
     rfl
   set kb : ↥K ⧸ O' := π ⟨k, hkK⟩ with hkb
   have he5 : e ^ 5 = 1 := hsc.2.2.1.2 e (Subgroup.mem_inf.1 heA).2
@@ -281,13 +283,13 @@ theorem exists_orderOf_five_mem_ke (hI1421 : Input14_21) (hF : Fi22Facts) (h119 
   have hkb1 : kb ≠ 1 := by
     intro h1
     apply he1
-    refine hfaith e heA (mem_centBar_iff'.2 ⟨trivial, heN, ?_⟩)
+    refine hfaith e heA (Lemma113f.mem_centBar_iff.2 ⟨trivial, heN, ?_⟩)
     rw [hbe, h1, map_one]
   have hkbo : orderOf kb = 5 := orderOf_eq_prime hkb5 hkb1
   obtain ⟨ψ⟩ := hI1421 (barOf 5 K) hfi kb hkbo
   have hLc : Nat.card ↥(GLAPLayer 5 (Subgroup.centralizer ({kb} : Set (↥K ⧸ O')))) = 60 := by
     rw [Nat.card_congr ψ.toEquiv]
-    exact CFSG.GH74.GLS.LU.Local.Five.nat_card_alternatingGroup_five
+    exact card_alternatingGroup_fin_five
   obtain ⟨ℓ, hℓ⟩ := exists_prime_orderOf_dvd_card'
     (G := ↥(GLAPLayer 5 (Subgroup.centralizer ({kb} : Set (↥K ⧸ O'))))) 5 (by rw [hLc]; norm_num)
   set C' : Subgroup ↥K := (Cg e).subgroupOf K with hC'
@@ -327,7 +329,7 @@ theorem exists_orderOf_five_mem_ke (hI1421 : Input14_21) (hF : Fi22Facts) (h119 
         (Subgroup.zpowers_le).2
           (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.mem_normalizer_gLAPPrimeCoreOf 5 heN)
       have hzX : (y : G) ∈ Subgroup.normalizer (O : Set G) :=
-        CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.le_normalizer_gLAPPrimeCoreOf 5 K y.2
+        le_normalizer_glaPPrimeCoreOf 5 K y.2
       have hep : IsPGroup 5 ↥(Subgroup.zpowers e) :=
         IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_of_pow he5 he1, pow_one])
       have hz : ∀ v ∈ Subgroup.zpowers e, v * (y : G) * v⁻¹ * (y : G)⁻¹ ∈ O := by
@@ -348,7 +350,7 @@ theorem exists_orderOf_five_mem_ke (hI1421 : Input14_21) (hF : Fi22Facts) (h119 
         exact (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.mem_gLAPPrimeCoreOf_iff 5 K _).2
           ⟨(u * y⁻¹).2, h4⟩
       obtain ⟨c, hc, o, ho, hyco⟩ := exists_fixed_mul hep hVX le_rfl hOcop hzX hz
-      have hoK : o ∈ K := gLAPPrimeCoreOf_le 5 K ho
+      have hoK : o ∈ K := ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le 5 K ho
       have hcK : c ∈ K := by
         have : c = (y : G) * o⁻¹ := by rw [hyco]; group
         rw [this]
@@ -362,11 +364,11 @@ theorem exists_orderOf_five_mem_ke (hI1421 : Input14_21) (hF : Fi22Facts) (h119 
     refine Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right) ?_
     rw [hπ, QuotientGroup.ker_mk']
     exact CFSG.HardMathSupport.Solomon.LocalBalance.coprime_card_gLAPPrimeCore_aux 5 ↥K
-  have h1 := CFSG.HardMathSupport.Solomon.Coordinator.i227m_glaPLayer_map hp π hker1
+  have h1 := HardMathSupport.Solomon.Coordinator.i145s_layer_map hp π hker1
   have hker2 : Nat.Coprime 5 (Nat.card ↥(C' ⊓ (K.subtype).ker)) := by
     rw [Subgroup.ker_subtype, inf_bot_eq, Subgroup.card_bot]
     exact Nat.coprime_one_right 5
-  have h2 := CFSG.HardMathSupport.Solomon.Coordinator.i227m_glaPLayer_map hp K.subtype hker2
+  have h2 := HardMathSupport.Solomon.Coordinator.i145s_layer_map hp K.subtype hker2
   have hCK : C'.map K.subtype = K ⊓ Cg e := by
     rw [hC', Subgroup.subgroupOf_map_subtype, inf_comm]
   rw [hCK] at h2
@@ -437,7 +439,7 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem le_cg_of_mem_omegaOne {R : Subgroup G} {e : G} (heZ : e ∈ omegaOne 5 (centerOf R)) :
     R ≤ Cg e := fun _r hr => Subgroup.mem_centralizer_singleton_iff.2
-  (comm_of_mem_centerOf (omegaOne_le' 5 _ heZ) hr)
+  (comm_of_mem_centerOf (Claims1316.omegaOne_le 5 _ heZ) hr)
 
 end Reductions
 

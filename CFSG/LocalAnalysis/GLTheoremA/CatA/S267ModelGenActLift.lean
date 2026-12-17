@@ -6,6 +6,10 @@ import CFSG.GH74.Uniqueness.SU.SU7Gen3
 import CFSG.Walter.W67.W1Basic
 import CFSG.CGT.T75P.SylowSplit
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -45,9 +49,9 @@ theorem concA_of_actData_lift (hp : p.Prime) (hp2 : p ≠ 2) (hS : S.Normal) (hp
     rw [hB', Subgroup.map_sup, hZΓ, CFSG.CGT.T75P.card_sup_of_commute hcommV hbout]
   have hM' : Nat.card (M.map Γ) * p = Nat.card M := by
     rw [← hMker]
-    exact CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker Γ M
+    exact EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker Γ M
   have hZc : Nat.card Z = Nat.card (Subgroup.zpowers (Γ b)) := by
-    have h := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker Γ Z
+    have h := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker Γ Z
     rw [hbker, Subgroup.card_bot, mul_one, hZΓ] at h
     exact h.symm
   have hB'up : Nat.card B' ≤ Nat.card M * Nat.card (Subgroup.zpowers (Γ b)) := by
@@ -57,7 +61,7 @@ theorem concA_of_actData_lift (hp : p.Prime) (hp2 : p ≠ 2) (hS : S.Normal) (hp
     exact Nat.le_mul_of_pos_right _ Nat.card_pos
   have hpos : 0 < Nat.card (M.map Γ) * Nat.card (Subgroup.zpowers (Γ b)) :=
     Nat.mul_pos Nat.card_pos Nat.card_pos
-  have hB'map := CFSG.GH74.Uniqueness.SU.SU7.Gen.card_map_mul_card_inf_ker Γ B'
+  have hB'map := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker Γ B'
   rw [hcardV] at hB'map
   have hB'ker : Nat.card ↥(B' ⊓ Γ.ker) = p := by
     have hle : Nat.card ↥(B' ⊓ Γ.ker) ≤ p := by
@@ -80,14 +84,14 @@ theorem concA_of_actData_lift (hp : p.Prime) (hp2 : p ≠ 2) (hS : S.Normal) (hp
       ((Subgroup.zpowers_le).2 (Subgroup.mem_centralizer_singleton_iff.2 htb))
   have hB'T : B' ≤ Subgroup.normalizer (Subgroup.zpowers t : Set Ω) := by
     intro g hg
-    refine mem_normalizer_of_forall_comm fun k hk => ?_
+    refine modelB_mem_normalizer_of_comm fun k hk => ?_
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
     exact Commute.zpow_right (Subgroup.mem_centralizer_singleton_iff.1 (hle hg)) n
   obtain ⟨B'', D, J, hB'', hD, hor, hBC, t', ht'1, ht'2, ht'D, ht'J⟩ := hconc
   refine ⟨B'', D, J, hB'', hD, Or.inr ?_, hBC, t', ht'1, ht'2, ht'D, ht'J⟩
   rcases hor with rfl | ⟨hle', T', hT', hT'2, hN⟩
   · exact ⟨hBle.trans hB'c, Subgroup.zpowers t, zpowers_ne_bot_of_ne_one ht1,
-      isPGroup_two_zpowers_of_sq ht2, hB'T⟩
+      GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2, hB'T⟩
   · exact ⟨(hBle.trans hB'c).trans hle', T', hT', hT'2, hN⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen

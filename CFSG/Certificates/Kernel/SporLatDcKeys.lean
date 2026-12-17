@@ -174,7 +174,7 @@ theorem key_eq_of_Sx_eq {r r' : Rep} (hr : repOK P.C P.D r) (hr' : repOK P.C P.D
   have hnd' := rep_lab_nodup P hr'
   have hmem' : r'.lab ∈ P.Sx r.lab := by
     rw [hSx]
-    exact (mem_Sx (P := P)).mpr ⟨1, P.S.one_mem, (lab_one hlaw hvalid').symm⟩
+    exact (mem_Sx (P := P)).mpr ⟨1, P.S.one_mem, (lab_one QuasithinUnique.Ch1.SporLat.ptLab_lawful hvalid').symm⟩
   have hcnt_eq : ∀ k, cntO P.D r.lab k = cntO P.D r'.lab k := by
     intro k
     rw [cntO_mem_Sx P hvalid hnd hmem' k]

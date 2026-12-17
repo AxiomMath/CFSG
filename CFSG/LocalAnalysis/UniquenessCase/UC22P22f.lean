@@ -23,6 +23,12 @@ import CFSG.LocalAnalysis.RankThreeCoreUniqueness.Helpers
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 import CFSG.LocalAnalysis.RankThreeTheoremC.Basic
 import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -181,32 +187,6 @@ theorem uc22p22fRho_eq_one_iff {M V : Subgroup G} (hV : M ≤ normalizer (V : Se
   rw [uc22p22fRho_mk]
   exact uc22br_gt_mk_eq_one_iff hV x
 
-theorem uc22p22f_pCore_quotient {L : Type*} [Group L] :
-    CFSG.pCore 2 (L ⧸ CFSG.pCore 2 L) = ⊥ := by
-  set N : Subgroup L := CFSG.pCore 2 L with hN
-  set K : Subgroup L := (CFSG.pCore 2 (L ⧸ N)).comap (QuotientGroup.mk' N) with hK
-  have hKp : IsPGroup 2 K := by
-    rintro ⟨k, hk⟩
-    obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (G := L ⧸ N) (p := 2)) ⟨_, hk⟩
-    have h1 : k ^ 2 ^ a ∈ N := by
-      have := congrArg Subtype.val ha
-      simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
-      rwa [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-    obtain ⟨b, hb⟩ := (CFSG.pCore_isPGroup (G := L) (p := 2)) ⟨_, h1⟩
-    refine ⟨a + b, Subtype.ext ?_⟩
-    have := congrArg Subtype.val hb
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
-    rw [pow_add, pow_mul]
-    exact this
-  have : K.Normal := Subgroup.Normal.comap inferInstance _
-  have hKN : K ≤ N := le_sSup ⟨inferInstance, hKp⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N x
-  have hy : y ∈ N := hKN hx
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hy
-
 theorem uc22p22f_exists_lift {p : ℕ} [hp : Fact p.Prime] {X S : Type*} [Group X] [Finite X]
     [Group S] (π : X →* S) (hπ : Function.Surjective π) (hker : p.Coprime (Nat.card π.ker))
     (Q : Subgroup S) (hQ : IsPGroup p Q) :
@@ -337,28 +317,6 @@ theorem uc22p22f_normalizer_barPreimage (M : Subgroup G) (Y : Subgroup (Bar2 M))
   rw [e, map_mul, map_mul, map_inv]
   exact Normal.conj_mem _ hnY _
 
-theorem uc22p22f_exists_conj_sylow {p : ℕ} [Fact p.Prime] {K P P' : Subgroup G}
-    (hP : CFSG.ABGLocalTools.IsSylowOf p P K) (hP' : CFSG.ABGLocalTools.IsSylowOf p P' K) :
-    ∃ k ∈ K, P' = P.map (MulAut.conj k).toMonoidHom := by
-  obtain ⟨Q, rfl⟩ := hP
-  obtain ⟨Q', rfl⟩ := hP'
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥K) Q Q'
-  refine ⟨g, g.2, ?_⟩
-  rw [← hg]
-  ext x
-  simp only [Sylow.coe_subgroup_smul, Subgroup.mem_map,
-    Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨g⁻¹ * y * g, ?_, ?_⟩
-    · refine ⟨g⁻¹ * y * g, ?_, rfl⟩
-      simpa [MulAut.smul_def, MulAut.conj_apply] using hy
-    · simp [MulAut.conj_apply, mul_assoc]
-  · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
-    refine ⟨g * z * g⁻¹, ?_, ?_⟩
-    · simpa [MulAut.smul_def, MulAut.conj_apply, mul_assoc] using hz
-    · simp [MulAut.conj_apply]
-
 theorem uc22p22f_sylow_in_Y {M P : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hPM : P ≤ M) (hPp : IsPGroup p ↥P) :
     CFSG.ABGLocalTools.IsSylowOf p P (barPreimage M (barImage M P)) ∧
@@ -404,13 +362,6 @@ section Permutes
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem uc22p22f_pCoreOf_le_T (D : Data G) : pCoreOf 2 D.M ≤ D.T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS⟩ := D.sylowM.exists_sylow_eq_subgroupOf
-  have h := CFSG.fitting_pCore_le_sylow S
-  rw [hS] at h
-  exact Subgroup.map_le_iff_le_comap.2 h
-
 omit [Finite G] in
 theorem uc22p22f_conj_decomp {M R : Subgroup G} (hRM : R ≤ M) (hR : (barImage M R).Normal)
     {m r : G} (hm : m ∈ M) (hr : r ∈ R) :
@@ -440,7 +391,7 @@ theorem uc22p22f_conj_decomp {M R : Subgroup G} (hRM : R ≤ M) (hR : (barImage 
 
 theorem uc22p22f_permutes (D : Data G) {R : Subgroup G} (hRM : R ≤ D.M)
     (hR : (barImage D.M R).Normal) : Permutes R D.T := by
-  have hO : ∀ o ∈ pCoreOf 2 D.M, o ∈ D.T := fun o ho => uc22p22f_pCoreOf_le_T D ho
+  have hO : ∀ o ∈ pCoreOf 2 D.M, o ∈ D.T := fun o ho => uc22p22c_pCoreOf_le_T D ho
   have hTM : D.T ≤ D.M := D.sylowM.le
   unfold Permutes
   ext z
@@ -576,7 +527,7 @@ theorem uc22p22f_cent_U (D : Data G) (Ch : Choice2011 G) (h11 : S22_11 D Ch) (hV
   have hMU : D.M ≤ normalizer (D.U : Set G) := le_normalizer_uCore D.M D.T
   have hP₂U : P₂ ≤ normalizer (D.U : Set G) := hP₂M.trans hMU
   set X : Subgroup G := ⁅D.U, P₂⁆ with hX
-  have hXU : X ≤ D.U := CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hP₂U
+  have hXU : X ≤ D.U := comm_le_of_le_normalizer hP₂U
   have hXinv : ∀ m ∈ D.M, X.map (MulAut.conj m).toMonoidHom ≤ X := by
     intro m hm
     have hUm : D.U.map (MulAut.conj m).toMonoidHom = D.U := by
@@ -735,7 +686,7 @@ theorem s22_12_of_last (D : Data G) (Ch : Choice2011 G) (h10 : S22_10 D Ch) (h11
   have hcyc := uc22p22f_fitting_cyclic D Ch h10 h11 hV h1930 c
   obtain ⟨h1, h2, h3a, h3b, h3c⟩ := h2123 h1930 c.toCtx22.toCtx21 p hpσ P hP hcyc
   refine ⟨⟨h1, h2, h3a, h3b, h3c⟩, ?_⟩
-  have hPM : P ≤ D.M := hP.le.trans (uc22p21c_barPreimage_le _ _)
+  have hPM : P ≤ D.M := hP.le.trans (PartTwo.s13_barPreimage_le _ _)
   have hPp : IsPGroup p ↥P := hP.isPGroup
   have hbn : (barImage D.M P).Normal := h3b
   have hbc : IsCyclic ↥(barImage D.M P) := by
@@ -747,7 +698,7 @@ theorem s22_12_of_last (D : Data G) (Ch : Choice2011 G) (h10 : S22_10 D Ch) (h11
       (MonoidHom.subgroupMap_surjective _ _)
   obtain ⟨hPY, n, hYcard⟩ := uc22p22f_sylow_in_Y hpp hp2 hPM hPp
   set Y := barPreimage D.M (barImage D.M P) with hY
-  have hYM : Y ≤ D.M := uc22p21c_barPreimage_le _ _
+  have hYM : Y ≤ D.M := PartTwo.s13_barPreimage_le _ _
   have hMY : D.M ≤ normalizer (Y : Set G) := uc22p22f_normalizer_barPreimage D.M _
   have hBM : c.B ≤ D.M := c.hle.trans c.hBM
   have hBY : c.B ≤ normalizer (Y : Set G) := hBM.trans hMY
@@ -765,7 +716,7 @@ theorem s22_12_of_last (D : Data G) (Ch : Choice2011 G) (h10 : S22_10 D Ch) (h11
     have := c.hB.2.1
     infer_instance
   obtain ⟨P₁, hP₁Y, hBP₁⟩ := CFSG.GH74.Uniqueness.exists_sylow_normalized_of_coprime hBY hcopY p
-  obtain ⟨g, hgY, hP₁eq⟩ := uc22p22f_exists_conj_sylow hPY hP₁Y
+  obtain ⟨g, hgY, hP₁eq⟩ := S15.normalizer_inf_le_of_sylow_aux2 hPY hP₁Y
   refine ⟨g, hYM hgY, ?_⟩
   rw [← hP₁eq]
   have hP₁p : IsPGroup p ↥P₁ := hP₁Y.isPGroup
@@ -781,9 +732,9 @@ theorem s22_12_of_last (D : Data G) (Ch : Choice2011 G) (h10 : S22_10 D Ch) (h11
     rw [hP₁eq, Subgroup.card_map_of_injective (MulAut.conj g).injective]
     exact hcopP
   set P₂ : Subgroup G := ⁅P₁, c.B⁆ with hP₂
-  have hP₂P₁ : P₂ ≤ P₁ := CFSG.QuasithinUnique.Setup.Layer.commutator_le_left hBP₁
+  have hP₂P₁ : P₂ ≤ P₁ := comm_le_of_le_normalizer hBP₁
   have hBP₂ : c.B ≤ normalizer (P₂ : Set G) :=
-    CFSG.QuasithinUnique.Setup.Layer.le_normalizer_commutator hBP₁
+    AGLEmbedding.le_normalizer_commutator_of_le_normalizer hBP₁
   have hP₂B : ⁅P₂, c.B⁆ = P₂ :=
     CFSG.QuasithinUnique.Setup.Layer.commutator_commutator_eq P₁ c.B hBP₁ hP₁comm hcopP₁
   have hP₂p : IsPGroup p ↥P₂ := hP₁p.to_le hP₂P₁
@@ -818,38 +769,11 @@ section Card
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem uc22p22f_exists_maxTwoLocal_ge {H : Subgroup G} (hH : IsTwoLocal H) :
-    ∃ N : Subgroup G, rankThreeIsMaxTwoLocal N ∧ H ≤ N := by
-  classical
-  set S : Set (Subgroup G) := {M | IsTwoLocal M ∧ H ≤ M} with hS
-  obtain ⟨M, ⟨hM, hHM⟩, hmax⟩ :=
-    Set.exists_max_image S (fun M => Nat.card M) (Set.toFinite S) ⟨H, hH, le_rfl⟩
-  refine ⟨M, ⟨hM, fun K hK hMK => ?_⟩, hHM⟩
-  have hKS : K ∈ S := ⟨hK, hHM.trans hMK⟩
-  exact (Subgroup.eq_of_le_of_card_ge hMK (hmax K hKS)).symm
-
-theorem uc22p22f_exists_fixed {V T : Subgroup G} (hV : IsPGroup 2 V) (hVne : V ≠ ⊥)
-    (hT : IsPGroup 2 T) (hTV : T ≤ normalizer (V : Set G)) :
-    ∃ v ∈ V, v ≠ 1 ∧ ∀ t ∈ T, t * v * t⁻¹ = v := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial V := (Subgroup.nontrivial_iff_ne_bot V).2 hVne
-  let φ : ↥T →* MulAut ↥V := V.normalizerMonoidHom.comp (Subgroup.inclusion hTV)
-  let : MulAction ↥T ↥V := MulAction.compHom ↥V φ
-  have hdvd : 2 ∣ Nat.card V := by
-    obtain ⟨n, hn0, hn⟩ := hV.nontrivial_iff_card.1 inferInstance
-    rw [hn]
-    exact dvd_pow_self 2 hn0.ne'
-  have h1 : (1 : ↥V) ∈ MulAction.fixedPoints ↥T ↥V := fun t => map_one (φ t)
-  obtain ⟨b, hb, hb1⟩ := hT.exists_fixed_point_of_prime_dvd_card_of_fixed_point ↥V hdvd h1
-  refine ⟨b, b.2, fun h => hb1 (Subtype.ext h.symm), fun t ht => ?_⟩
-  have := hb ⟨t, ht⟩
-  exact congrArg Subtype.val this
-
 theorem uc22p22f_exists_z {D : Data G} {Ch : Choice2011 G} (c : Ctx22b D Ch) :
     ∃ z ∈ c.V, z ≠ 1 ∧ z ∈ D.Z ∧ z ^ 2 = 1 := by
   have hU : D.U ≤ pCoreOf 2 D.M ⊓ centralizer (pCoreOf 2 D.M : Set G) ∧ IsElemAbelian 2 D.U :=
     uCore_le_and_isElemAbelian D.standing.charTwo D.maxLocal.1 D.sylowM
-  have hVT : c.V ≤ D.T := (c.hVU.trans (hU.1.trans inf_le_left)).trans (uc22p22f_pCoreOf_le_T D)
+  have hVT : c.V ≤ D.T := (c.hVU.trans (hU.1.trans inf_le_left)).trans (uc22p22c_pCoreOf_le_T D)
   have hVel : IsElemAbelian 2 c.V :=
     ⟨⟨⟨fun a b => by
       have h := hU.2.1.is_comm.comm (⟨a, c.hVU a.2⟩ : D.U) ⟨b, c.hVU b.2⟩
@@ -857,9 +781,9 @@ theorem uc22p22f_exists_z {D : Data G} {Ch : Choice2011 G} (c : Ctx22b D Ch) :
       exact Subtype.ext h2⟩⟩, fun x hx => hU.2.2 x (c.hVU hx)⟩
   have hVp : IsPGroup 2 c.V := hVel.isPGroup
   have hTM : D.T ≤ normalizer (c.V : Set G) := D.sylowM.le.trans c.hVM
-  obtain ⟨v, hvV, hv1, hvT⟩ := uc22p22f_exists_fixed hVp c.hVne D.sylowM.isPGroup hTM
+  obtain ⟨v, hvV, hv1, hvT⟩ := exists_ne_one_forall_conj_eq hVp c.hVne D.sylowM.isPGroup hTM
   refine ⟨v, hvV, hv1, ?_, hVel.2 v hvV⟩
-  refine CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.2
+  refine CGT.PushingUp.mem_omegaOneCenterIn_iff.2
     ⟨hVT hvV, fun k hk => ?_, hVel.2 v hvV⟩
   have := hvT k hk
   calc k * v = (k * v * k⁻¹) * k := by group
@@ -946,7 +870,7 @@ theorem uc22p22f_card_cent_le (D : Data G) (Ch : Choice2011 G) (h63 : UC6.R6_3 D
     rw [Subgroup.mem_centralizer_iff]
     rintro h rfl
     exact Subgroup.mem_centralizer_iff.1 heC h hzV
-  obtain ⟨N, hN, hHN⟩ := uc22p22f_exists_maxTwoLocal_ge hH2
+  obtain ⟨N, hN, hHN⟩ := Section12.NonTI.exists_max_above hH2
   have hU' : calMOf E = {D.M} := hU
   have hNmem : N ∈ calMOf E := ⟨hN, hEH.trans hHN⟩
   rw [hU'] at hNmem
@@ -1023,19 +947,6 @@ theorem uc22p22f_card_ge_sq {q : ℕ} (hq : q.Prime) {R B : Subgroup G} (hR : Is
   have h2 : B = R := Subgroup.eq_of_le_of_card_ge hBR (hB ▸ h1)
   exact hxB (h2 ▸ hxR)
 
-theorem uc22p22f_normalizer_grows {q : ℕ} [Fact q.Prime] {W E : Subgroup G}
-    (hW : IsPGroup q ↥W) (hEW : E ≤ W) (hne : ¬ W ≤ E) :
-    ∃ x ∈ W, x ∈ normalizer (E : Set G) ∧ x ∉ E := by
-  have : Group.IsNilpotent ↥W := hW.isNilpotent
-  have hnc := Group.normalizerCondition_of_isNilpotent (G := ↥W)
-  have hlt : E.subgroupOf W < ⊤ := by
-    rw [lt_top_iff_ne_top, Ne, Subgroup.subgroupOf_eq_top]
-    exact hne
-  have h := hnc _ hlt
-  rw [← Subgroup.subgroupOf_normalizer_eq hEW] at h
-  obtain ⟨x, hx1, hx2⟩ := _root_.IsConcreteLE.exists_of_lt h
-  exact ⟨x.1, x.2, Subgroup.mem_subgroupOf.1 hx1, fun hx => hx2 (Subgroup.mem_subgroupOf.2 hx)⟩
-
 theorem uc22p22f_exists_normalizer_inf {q : ℕ} [Fact q.Prime] {P X E : Subgroup G}
     (hP : IsPGroup q ↥P) (hX : IsPGroup q ↥X) (hXP : X ≤ normalizer (P : Set G))
     (hXE : X ≤ E) (hEW : E ≤ X ⊔ P) (hPE : ¬ P ≤ E) :
@@ -1059,26 +970,6 @@ theorem uc22p22f_exists_normalizer_inf {q : ℕ} [Fact q.Prime] {P X E : Subgrou
     exact hxE (E.mul_mem (hXE hy) hpE)
 
 omit [Finite G] in
-theorem uc22p22f_isPGroup_pCoreOf (K : Subgroup G) : IsPGroup 2 ↥(pCoreOf 2 K) :=
-  (CFSG.pCore_isPGroup (p := 2) (G := ↥K)).map K.subtype
-
-omit [Finite G] in
-theorem uc22p22f_le_pCoreOf {K P : Subgroup G} (hPK : P ≤ K) (hP : IsPGroup 2 ↥P)
-    (hn : ∀ k ∈ K, ∀ x ∈ P, k * x * k⁻¹ ∈ P) : P ≤ pCoreOf 2 K := by
-  have hN : (P.subgroupOf K).Normal := ⟨fun x hx k => hn (k : G) k.2 x hx⟩
-  have hQ : IsPGroup 2 ↥(P.subgroupOf K) := hP.comap_subtype
-  have hle : P.subgroupOf K ≤ CFSG.pCore 2 ↥K := le_sSup ⟨hN, hQ⟩
-  intro x hx
-  exact ⟨⟨x, hPK hx⟩, hle hx, rfl⟩
-
-omit [Finite G] in
-theorem uc22p22f_conj_mem_pCoreOf_self {K : Subgroup G} {k x : G} (hk : k ∈ K)
-    (hx : x ∈ pCoreOf 2 K) : k * x * k⁻¹ ∈ pCoreOf 2 K := by
-  obtain ⟨y, hy, rfl⟩ := hx
-  exact ⟨⟨k, hk⟩ * y * ⟨k, hk⟩⁻¹,
-    (CFSG.pCore_normal (p := 2) (G := ↥K)).conj_mem y hy ⟨k, hk⟩, rfl⟩
-
-omit [Finite G] in
 theorem uc22p22f_mem_normalizer_pCoreOf {K : Subgroup G} {n : G}
     (hn : ∀ k ∈ K, n * k * n⁻¹ ∈ K) (hn' : ∀ k ∈ K, n⁻¹ * k * n ∈ K) :
     n ∈ normalizer ((pCoreOf 2 K : Subgroup G) : Set G) := by
@@ -1089,16 +980,16 @@ theorem uc22p22f_mem_normalizer_pCoreOf {K : Subgroup G} {n : G}
       rintro _ ⟨y, hy, rfl⟩
       exact hm y (Subgroup.map_subtype_le _ hy)
     have hP2 : IsPGroup 2 ↥((pCoreOf 2 K).map (MulAut.conj m).toMonoidHom) :=
-      (uc22p22f_isPGroup_pCoreOf K).map _
+      (Quasithin.H13.I1277.pcore_isPGroup K).map _
     have hPn : ∀ k ∈ K, ∀ y ∈ (pCoreOf 2 K).map (MulAut.conj m).toMonoidHom,
         k * y * k⁻¹ ∈ (pCoreOf 2 K).map (MulAut.conj m).toMonoidHom := by
       rintro k hk _ ⟨y, hy, rfl⟩
       have hk' : m⁻¹ * k * m ∈ K := hm' k hk
       refine ⟨(m⁻¹ * k * m) * y * (m⁻¹ * k * m)⁻¹,
-        uc22p22f_conj_mem_pCoreOf_self hk' hy, ?_⟩
+        Quasithin.H13.kzPCoreOfConj_kz3 hk' hy, ?_⟩
       simp only [MulAut.conj_apply, MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass]
       group
-    exact uc22p22f_le_pCoreOf hPK hP2 hPn ⟨x, hx, rfl⟩
+    exact uc22main1_le_pCoreOf hPK hP2 hPn ⟨x, hx, rfl⟩
   rw [Subgroup.mem_normalizer_iff]
   intro x
   constructor
@@ -1342,10 +1233,10 @@ theorem uc22p22f_final_aux (D : Data G) (h63 : UC6.R6_3 D) {q : ℕ} (hq : q.Pri
     exact (Subgroup.centralizer_le (hAE : A ≤ A ⊔ D')).trans
       ((Subgroup.centralizer_le_normalizer _).trans hNA)
   have hOC : pCoreOf 2 D.M ⊓ C ≤ pCoreOf 2 C := by
-    refine uc22p22f_le_pCoreOf inf_le_right
-      ((uc22p22f_isPGroup_pCoreOf D.M).to_le inf_le_left) ?_
+    refine uc22main1_le_pCoreOf inf_le_right
+      ((Quasithin.H13.I1277.pcore_isPGroup D.M).to_le inf_le_left) ?_
     intro k hk x hx
-    exact ⟨uc22p22f_conj_mem_pCoreOf_self (hCM hk) hx.1, C.mul_mem (C.mul_mem hk hx.2) (C.inv_mem hk)⟩
+    exact ⟨Quasithin.H13.kzPCoreOfConj_kz3 (hCM hk) hx.1, C.mul_mem (C.mul_mem hk hx.2) (C.inv_mem hk)⟩
   have hzS : z ∈ pCoreOf 2 C := hOC ⟨hzO, hzC⟩
   have hnormC : ∀ n ∈ normalizer ((A ⊔ D' : Subgroup G) : Set G), ∀ k ∈ C, n * k * n⁻¹ ∈ C := by
     intro n hn k hk
@@ -1374,8 +1265,8 @@ theorem uc22p22f_final_aux (D : Data G) (h63 : UC6.R6_3 D) {q : ℕ} (hq : q.Pri
     rw [h] at this
     exact this
   have hloc : IsTwoLocal (normalizer ((pCoreOf 2 C : Subgroup G) : Set G)) :=
-    ⟨pCoreOf 2 C, hSne, uc22p22f_isPGroup_pCoreOf C, rfl⟩
-  obtain ⟨N, hNmax, hSN⟩ := uc22p22f_exists_maxTwoLocal_ge hloc
+    ⟨pCoreOf 2 C, hSne, Quasithin.H13.I1277.pcore_isPGroup C, rfl⟩
+  obtain ⟨N, hNmax, hSN⟩ := Section12.NonTI.exists_max_above hloc
   have hNM : N = D.M := by
     refine uc22p22f_two_le D h63 hq hq2 hPM hPq hPexp hΓ hNmax ?_
     refine hRcard.trans (Subgroup.card_le_of_le ?_)
@@ -1432,7 +1323,7 @@ theorem uc22p22f_permutes_cent (D : Data G) (Ch : Choice2011 G) (hV : S22_V D Ch
   have := hPn
   obtain ⟨K, hKdef⟩ : ∃ K : Subgroup G,
       K = barPreimage D.M (barImage D.M P) ⊓ centralizer (c.V : Set G) := ⟨_, rfl⟩
-  have hYM : barPreimage D.M (barImage D.M P) ≤ D.M := uc22p21c_barPreimage_le _ _
+  have hYM : barPreimage D.M (barImage D.M P) ≤ D.M := PartTwo.s13_barPreimage_le _ _
   have hKM : K ≤ D.M := hKdef ▸ inf_le_left.trans hYM
   have hMY : D.M ≤ normalizer ((barPreimage D.M (barImage D.M P) : Subgroup G) : Set G) :=
     uc22p22f_normalizer_barPreimage D.M _
@@ -1571,7 +1462,7 @@ theorem gam2210_of (D : Data G) (Ch : Choice2011 G) (h77 : F07.R77Eq D)
     obtain ⟨hPSyl, n, hYcard⟩ := uc22p22f_sylow_in_Y hq hq2 hPM hPq
     have hbn : (barImage D.M P).Normal := hPY
     set Y := barPreimage D.M (barImage D.M P) with hY
-    have hYM : Y ≤ D.M := uc22p21c_barPreimage_le _ _
+    have hYM : Y ≤ D.M := PartTwo.s13_barPreimage_le _ _
     have hMY : D.M ≤ normalizer (Y : Set G) := uc22p22f_normalizer_barPreimage D.M _
     have hEY : E ≤ normalizer (Y : Set G) := hEM.trans hMY
     obtain ⟨m, hm⟩ := hPq.exists_card_eq
@@ -1584,7 +1475,7 @@ theorem gam2210_of (D : Data G) (Ch : Choice2011 G) (h77 : F07.R77Eq D)
     have : Group.IsSolvable ↥E := inferInstance
     obtain ⟨P', hP'Syl, hEP'⟩ :=
       CFSG.GH74.Uniqueness.exists_sylow_normalized_of_coprime hEY hcop q
-    obtain ⟨y, hyY, hP'eq⟩ := uc22p22f_exists_conj_sylow hPSyl hP'Syl
+    obtain ⟨y, hyY, hP'eq⟩ := S15.normalizer_inf_le_of_sylow_aux2 hPSyl hP'Syl
     have hinj : Function.Injective (MulAut.conj y).toMonoidHom := (MulAut.conj y).injective
     have hP'M : P' ≤ D.M := hP'Syl.le.trans hYM
     have hP'q : IsPGroup q ↥P' := hP'Syl.isPGroup

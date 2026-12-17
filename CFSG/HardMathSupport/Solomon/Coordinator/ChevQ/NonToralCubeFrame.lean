@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest3
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.NonToralCoreDefs
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.KillsRootGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public noncomputable section
 
@@ -235,7 +238,7 @@ theorem nonempty_cubeFrame (hK3 : ¬ 3 ∣ Nat.card K)
     apply hK3
     rw [hcard, h]
     exact dvd_pow_self 3 (by omega)
-  have halg := isAlgebraic_zmod_algebraicClosure_of_finite K (ringChar K)
+  have halg := OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K (ringChar K)
   have hexpE : ∀ x ∈ E₀, x ^ 3 = 1 := hE₀.2
   have hcommE : ∀ x ∈ E₀, ∀ y ∈ E₀, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hE₀.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -266,7 +269,7 @@ theorem nonempty_cubeFrame (hK3 : ¬ 3 ∣ Nat.card K)
     calc t = D.g0⁻¹ * (D.g0 * t * D.g0⁻¹) * D.g0 := by group
       _ = _ := by rw [hte']
   have : Finite E₀ := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
-  obtain ⟨x₀, hx₀P, y₀, hy₀P, hP⟩ := SeitzExcOpenRest3.exists_two_gen_of_card_sq' hp3 P hPc
+  obtain ⟨x₀, hx₀P, y₀, hy₀P, hP⟩ := exists_two_gen_of_card_sq hp3 P hPc
     (fun x hx => hexpE x (hPE hx))
   obtain ⟨a, ha, haF⟩ := hdiag x₀ hx₀P
   obtain ⟨b, hb, hbF⟩ := hdiag y₀ hy₀P
@@ -305,7 +308,7 @@ theorem nonempty_cubeFrame (hK3 : ¬ 3 ∣ Nat.card K)
       rootDiagUnit τ a' = C₀ * φ x * C₀⁻¹ → ∀ i, a' i ^ 3 = 1 := by
     intro x hx a' ha'
     have h : rootDiagUnit τ (a' ^ 3) = rootDiagUnit τ 1 := by
-      rw [rootDiagUnit_pow', rootDiagUnit_one, ha']
+      rw [StandardType.SmallExcC12.rootDiagUnit_pow_eq, rootDiagUnit_one, ha']
       exact conj_pow_eq_one' C₀ (by rw [← map_pow, hexpE x hx, map_one])
     intro i
     have := congrFun (CFSG.LieType.Chevalley.rootDiagUnit_injective h) i

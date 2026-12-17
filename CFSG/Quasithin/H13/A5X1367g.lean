@@ -10,18 +10,9 @@ namespace CFSG.Quasithin.H13.A5
 
 open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Assembly.LowTwoRank
 
-theorem card_statedSL_two_eq {K : Type} [Field K] [Finite K] :
-    Nat.card ↥(StatedSL 2 K) = Nat.card K * (Nat.card K ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two K
-
-theorem card_statedSL_three_eq {K : Type} [Field K] [Finite K] :
-    Nat.card ↥(StatedSL 3 K) =
-      Nat.card K ^ 3 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1)) :=
-  CFSG.Open.StatedAPI.card_statedSL_three K
-
 theorem card_statedSL_three_ne_six {K : Type} [Field K] [Finite K] :
     Nat.card ↥(StatedSL 3 K) ≠ 6 := by
-  rw [card_statedSL_three_eq]
+  rw [card_statedSL_three1527d]
   have hq : 2 ≤ Nat.card K := Finite.one_lt_card
   have h1 : 2 ^ 3 ≤ Nat.card K ^ 3 := Nat.pow_le_pow_left hq 3
   have h2 : 2 ^ 2 ≤ Nat.card K ^ 2 := Nat.pow_le_pow_left hq 2
@@ -34,7 +25,7 @@ theorem card_statedSL_three_ne_six {K : Type} [Field K] [Finite K] :
 
 theorem card_eq_two_of_statedSL_two {K : Type} [Field K] [Finite K]
     (h : Nat.card ↥(StatedSL 2 K) = 6) : Nat.card K = 2 := by
-  rw [card_statedSL_two_eq] at h
+  rw [GH74.GLS.Stage4.Rest.ng_card_statedSL] at h
   have hq : 2 ≤ Nat.card K := Finite.one_lt_card
   rcases Nat.lt_or_ge (Nat.card K) 3 with h2 | h3
   · omega
@@ -88,24 +79,24 @@ theorem piece_of_card_six {Gi : Subgroup (MulAut V)} {Wi C : Subgroup V}
   rcases hp with ⟨hW, ⟨n, K, _, _, hK, π, hπ⟩ | ⟨π, hπ⟩ | ⟨m, K, _, _, hK, π, hπ⟩⟩ |
       ⟨hW, m, K, _, _, hK, I, π, -, -, -, hR⟩ | ⟨⟨e⟩, -⟩
   · refine ⟨hW, ?_⟩
-    have hi := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+    have hi := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hK2 := card_eq_two_of_statedSL_two (hord π hi hπ.1)
     rw [card_of_realizesVia_nat_two hπ, hK2]
     norm_num
   · exfalso
-    have hi := realizesVia_injective_of_faithful (InternalSec.symDn_faithful (by norm_num)) hπ
+    have hi := FFModel.RealizesVia.injective_of_faithful_on (InternalSec.symDn_faithful (by norm_num)) hπ
     have h := hord π hi hπ.1
     simp only [FFModel.symDn, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin] at h
     norm_num [Nat.factorial] at h
   · exfalso
-    have hi := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+    have hi := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     exact card_statedSL_three_ne_six (hord π hi hπ.1)
   · exfalso
-    have hi := realizesVia_injective_of_faithful (FFModel.nat_faithful _) (hR 0)
+    have hi := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hR 0)
     exact card_statedSL_three_ne_six (hord π hi (hR 0).1)
   · exfalso
     have h1 := Nat.card_congr e.toEquiv
-    rw [h6, card_statedSL_three_eq, Nat.card_zmod] at h1
+    rw [h6, card_statedSL_three1527d, Nat.card_zmod] at h1
     norm_num at h1
 
 end Piece

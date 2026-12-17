@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4CF23Wit
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TCClass
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerC
 public import CFSG.GroupTheory.OrderBelowSixtySolvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -52,7 +53,7 @@ theorem sp4_linear {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [Fi
     (hZX : Odd (Nat.card (center X))) :
     IsSimpleGroup X ∧ Nat.card X * 2 = (p ^ f) ^ 2 * (((p ^ f) ^ 2) ^ 2 - 1) := by
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 := CatFactsSp4.two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hXφ : ∀ x ∈ X, α x = x := fun x hx => hXα hx
   obtain ⟨d, hd⟩ := hd
   have hα' : α = conjAut 2 K A := by rw [hα, map_one, mul_one]
@@ -189,7 +190,7 @@ theorem sp4_linear {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) [Fi
           rw [← Nat.card_congr (JIEquiv ha).toEquiv]
           have h1 := Nat.le_of_dvd Nat.card_pos
             (Subgroup.card_quotient_dvd_card (center (Matrix.SpecialLinearGroup (Fin 2) K)))
-          rw [card_SL2, hK3] at h1
+          rw [card_specialLinearGroup_two, hK3] at h1
           exact h1
         have hcard : Nat.card ↥(X.map ((MulAut.conj (proj 2 K g))⁻¹).toMonoidHom) < 60 := by
           have h1 := Subgroup.card_le_of_le hle

@@ -32,7 +32,7 @@ theorem autI_X_eq {k : Mod} (N : KModel k (autI h.hVe L)) :
   · rintro _ ⟨σ, -, rfl⟩
     by_cases hσ : σ ∈ alternatingGroup (Fin 6)
     · exact hLX (hρA σ hσ)
-    · obtain ⟨y, hyT, hyL⟩ := IsConcreteLE.not_le_iff_exists.1 hnin
+    · obtain ⟨y, hyT, hyL⟩ := not_le_iff_exists_mem_notMem.1 hnin
       obtain ⟨τ, hτ⟩ := hrange y (autI_mono h.hVe h.hT.1 hyT)
       have hτA : τ ∉ alternatingGroup (Fin 6) := fun hτA => hyL (hτ ▸ hρA τ hτA)
       have hσA : σ * τ⁻¹ ∈ alternatingGroup (Fin 6) := by

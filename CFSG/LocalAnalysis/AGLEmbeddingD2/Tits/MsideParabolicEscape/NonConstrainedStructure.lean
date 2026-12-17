@@ -12,7 +12,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallResidues
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwoTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
@@ -184,5 +183,18 @@ theorem nonConstrainedInput_of_structure (hL : D2L34BetaLayerExists)
   exact ⟨P₁, L, hlay.1, hlay.2.2.1, hP₁L, hP₁c, hperm,
     hC d G P M A H R Rbar K hc hstr hAll hKmax hcon L hlay,
     simpleNonabelianModulo_of_isRankTwoLayer hlay⟩
+
+end CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape
+
+end
+
+namespace CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape
+
+public theorem isRankTwoLayerType_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
+    (h : IsRankTwoLayerType Y) : IsRankTwoLayerType Y' := by
+  rcases h with ⟨⟨e'⟩⟩ | ⟨hadm, K, hK, hKf, hc, ⟨e'⟩⟩ | ⟨hadm, K, hK, hKf, hc, ⟨e'⟩⟩
+  · exact Or.inl ⟨e.symm.trans e'⟩
+  · exact Or.inr (Or.inl ⟨hadm, K, hK, hKf, hc, ⟨e.symm.trans e'⟩⟩)
+  · exact Or.inr (Or.inr ⟨hadm, K, hK, hKf, hc, ⟨e.symm.trans e'⟩⟩)
 
 end CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape

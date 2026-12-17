@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagLift
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E6HeisenbergAux.PairAuxSc
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E6HeisenbergAux.PairAuxConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -47,7 +48,7 @@ theorem pair_normal_form {K : Type} [Field K] [Finite K] (h3 : ¬ 3 ∣ Nat.card
   obtain ⟨A, hAdef⟩ : ∃ A : Subgroup (ModGL Tag.E6 (AlgebraicClosure K)),
       A = (Subgroup.closure ({d₁, d₂} : Set (ModGL Tag.E6 K))).map
         (baseChangeGL (algebraMap K (AlgebraicClosure K))) := ⟨_, rfl⟩
-  have hcommD := PairAux.closure_pair_commute hcomm
+  have hcommD := closure_pair_comm hcomm
   have hexpD := PairAux.closure_pair_pow_eq_one hcomm hd₁3 hd₂3
   have hA : A ≤ adjointGroup Tag.E6 (AlgebraicClosure K) := by
     rw [hAdef, Subgroup.map_le_iff_le_comap, Subgroup.closure_le]

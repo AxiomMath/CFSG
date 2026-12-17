@@ -25,7 +25,7 @@ theorem fa8fin_refl_cent (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) 
     (hprod : toProj Q t₁ = toProj Q (t₀ * s)) : ∀ g ∈ R, t₀ * g = g * t₀ := by
   have hs4 : invDim s = 4 := hW
   have hts : t₀ * s = s * t₀ := by
-    rcases toProj_eq_or_eq_piOrth hcomm with h | h
+    rcases fg_toProj_eq_or hcomm with h | h
     · exact h
     · exfalso
       have hconj : t₀ * s * t₀⁻¹ = piOrth Q * s := by
@@ -38,7 +38,7 @@ theorem fa8fin_refl_cent (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) 
       _ = (t₀ * t₀) * (s * s) := by group
       _ = 1 := by rw [h0, hs, one_mul]
   have hdt : invDim (t₀ * s) = 1 ∨ invDim (t₀ * s) = 5 := by
-    rcases toProj_eq_or_eq_piOrth hprod with h | h
+    rcases fg_toProj_eq_or hprod with h | h
     · left
       rw [← h]
       exact h11

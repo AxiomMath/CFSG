@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapBD
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapBC
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -52,7 +53,7 @@ theorem false_of_diagonal (hs : Setting t J n e E D M) (hn : 11 ≤ n)
     ((GSLit.fixedLayer_le_inf _ (zpowers r)).trans inf_le_left).trans
       ((GSLit.fixedLayer_le_inf M (zpowers e₀)).trans inf_le_left)
   obtain ⟨ρ, hρ⟩ := exists_isPermAction (M := N) (by omega) (by omega) θN
-  have hArperf : ⁅Ar, Ar⁆ = Ar := UnbalancedCorr.commutator_eq_of_isPComponent hArle hArpc
+  have hArperf : ⁅Ar, Ar⁆ = Ar := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hArle hArpc
   obtain ⟨-, hArres, hArq⟩ :=
     (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 Ar _ hArle).mp hArpc
   have hArnt := LocalCores.isQuasisimple_nontrivial hArq
@@ -60,9 +61,9 @@ theorem false_of_diagonal (hs : Setting t J n e E D M) (hn : 11 ≤ n)
     (r := m) (by omega) hρ hArN
   obtain ⟨τ, hτk, ψ, hψ⟩ := exists_image_equiv (M := N) (Je := Ar) (k := m) (by omega) le_rfl
     (by omega) θN hρ hArN hArres hArperf (Fintype.card_fin m) χr hne (Or.inl rfl)
-  have hτ1 : τ.support = ∅ := by
-    have hsm : τ.support.card ≤ m := by
-      have h1 := Finset.card_le_univ τ.support
+  have hτ1 : τ.supportFinset = ∅ := by
+    have hsm : τ.supportFinset.card ≤ m := by
+      have h1 := Finset.card_le_univ τ.supportFinset
       rwa [Fintype.card_fin] at h1
     rw [← Finset.card_eq_zero]
     omega
@@ -110,7 +111,7 @@ theorem false_of_diagonal (hs : Setting t J n e E D M) (hn : 11 ≤ n)
   obtain ⟨q₀, hq₀⟩ := θN.surjective σ₀
   obtain ⟨y₀, rfl⟩ := QuotientGroup.mk_surjective q₀
   have hρy₀ : ρ ⟨y₀, le_normalizer y₀.2⟩ = σ₀ := by rw [hρ.apply_of_mem (by omega) y₀, hq₀]
-  have hy₀Y : (y₀ : X) ∈ Y := mem_sup_left y₀.2
+  have hy₀Y : (y₀ : X) ∈ Y := Subgroup.mem_sup_left y₀.2
   have hc : a * y₀ * a⁻¹ * (y₀ : X)⁻¹ ∈ (pPrimeCore 2 ↥N).map N.subtype := by
     have hcN : a * y₀ * a⁻¹ * (y₀ : X)⁻¹ ∈ N :=
       mul_mem ((mem_normalizer_iff.mp (hArN ha) y₀).mp y₀.2) (inv_mem y₀.2)
@@ -154,7 +155,7 @@ theorem false_of_diagonal (hs : Setting t J n e E D M) (hn : 11 ≤ n)
     rcases hk with h | h <;> rw [h]
     · simp
     · exact hfy
-  obtain ⟨v, hv, hvf⟩ := exists_fixed_in_coset (isPGroup_zpowers_of_mul_self hf2) hOYodd
+  obtain ⟨v, hv, hvf⟩ := exists_fixed_in_coset (isPGroup_two_zpowers_of_mul_self hf2) hOYodd
     (zpowers_le.mpr (le_normalizer_pPrimeCore hfNY))
     (le_normalizer_pPrimeCore (le_normalizer hy₀Y)) hx
   have hyvC : (y₀ : X) * v ∈ centralizer ({f} : Set X) := by
@@ -204,7 +205,7 @@ theorem false_of_diagonal (hs : Setting t J n e E D M) (hn : 11 ≤ n)
   have hMq : IsQuasisimple (↥M ⧸ pPrimeCore 2 ↥M) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 M (Hn E) hs.le).mp hs.pc).2.2
   have hCr : centralizer ((zpowers r : Subgroup X) : Set X) = centralizer ({r} : Set X) :=
-    centralizer_zpowers_eq' r
+    centralizer_zpowers' r
   have hMrpc := GSLit.fixedLayer_isPComponent hs.le hs.pc.choose_spec.2.1 (zpowers_le.mpr hrH)
     (zpowers_le.mpr hrK) hR2 hMq
   rw [hCr] at hMrpc

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU5L34
 public import CFSG.GH74.Uniqueness.SU.SU5J2Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -57,7 +59,7 @@ variable {S T : Subgroup G} {x : G}
 
 theorem card_S (h : J2Emb S T x) : Nat.card S = 128 := by
   obtain ⟨f, hf, rfl, -, -⟩ := h
-  rw [card_range_of_injective hf, card_J2Syl]
+  rw [card_range_eq_of_injective hf, card_J2Syl]
 
 theorem card_T (h : J2Emb S T x) : Nat.card T = 64 := by
   obtain ⟨f, hf, -, rfl, -⟩ := h

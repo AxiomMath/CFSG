@@ -30,7 +30,7 @@ private theorem le_rk_of_eps {W : Type} [CommGroup W] [Finite W] {Y L E : Subgro
     have hor : orbLen p e = (p ^ e - 1) / (2 * (p - 1)) := by simp [orbLen, he]
     rw [mul_comm (p ^ e - 1) c, Nat.mul_div_assoc c hdvd, ← hor]
     exact hodd
-  · have hdvd := sub_one_dvd_pow_sub_one p e
+  · have hdvd := Nat.sub_one_dvd_pow_sub_one p e
     rw [one_mul, mul_comm (p ^ e - 1) c, Nat.mul_div_assoc c hdvd]
     rw [not_and_or, not_not] at hε
     rcases hε with hsq | ⟨A, hAY, hLA, hA⟩

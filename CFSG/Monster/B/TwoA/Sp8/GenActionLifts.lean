@@ -11,7 +11,6 @@ public meta import CFSG.Monster.B.TwoA.Sp8.GenActionData
 public meta import CFSG.Monster.B.TwoA.Co2Inv.Data
 public meta import CFSG.Monster.B.TwoA.Sp8.Lifts
 public import CFSG.Monster.B.TwoA.Sp8.GenActionLiftsInputs
-public import Certificates.Certificate3072
 public import Certificates.Data.CFSGNative.MonsterB.Short
 public import Certificates.Data.CFSGNative.Mathieu.M24
 public import CFSG.Certificates.Kernel.AxisPlane.Orbit
@@ -22,6 +21,7 @@ public import CFSG.Monster.B.TwoA.Base.WCls
 public import CFSG.Monster.B.TwoA.Census.PermBFS
 public import CFSG.Monster.B.TwoA.Co2Inv.Data
 public import CFSG.Monster.B.TwoA.Co2Inv.RowsInputs
+public import Certificates.Certificate3072Base
 
 public noncomputable section
 
@@ -95,20 +95,16 @@ theorem conjQ_h1Lift (k : Fin 44) (y : Model.Pauli) :
     refine (congrArg _ (conjQ_xi_toQ y)).trans ((conjQ_sign_toQ 1 _).trans ?_)
     exact congrArg pauliQ (h1ConjN_xi (by omega) y).symm
 
-theorem h1ConjN_rStar :
-    ∀ k < 44, h1ConjN k (false, 0, 191) = (false, 0, 191) :=
-  Certificates.certificate3072
-
 theorem conjQ_h1Lift_rStar
     (k : Fin 44) : conjQ (h1Lift k) rStar =
     rStar := by
-  rw [B.rStar_eq, conjQ_h1Lift, h1ConjN_rStar k k.2]
+  rw [B.rStar_eq, conjQ_h1Lift, CertificateChecks.Batch3072.h1Conj_fix_0 k k.2]
 
 theorem h1Lift_mem_Jstar (k : Fin 44)
     : thetaEquiv (h1Lift k) ∈ Jstar
     := by
   refine ⟨thetaEquiv_mem_Gvis _, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-  have h := Short.thetaEquiv_conj_rhoEquiv (h1Lift k) rStar
+  have h := Visible.thetaEquiv_conj_rhoEquiv (h1Lift k) rStar
   rw [conjQ_h1Lift_rStar, mul_inv_eq_iff_eq_mul] at h
   exact h
 

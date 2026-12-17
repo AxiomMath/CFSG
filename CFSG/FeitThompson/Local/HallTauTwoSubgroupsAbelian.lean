@@ -22,6 +22,7 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements_2
 
 namespace CFSG.FeitThompson.Proofs
 

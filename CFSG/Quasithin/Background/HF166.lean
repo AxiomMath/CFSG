@@ -12,8 +12,6 @@ open CFSG.Monster.Code
 
 variable {V : Type*} [CommGroup V] {L M : Subgroup (MulAut V)}
 
-theorem zmod2_eq_of_add_eq_zero : ∀ {a b : ZMod 2}, a + b = 0 → b = a := by decide
-
 theorem zmod2_eq_add_one_of_add_eq_one : ∀ {a b : ZMod 2}, a + b = 1 → a = b + 1 := by decide
 
 theorem permWord_eq_of_mask {σ : Equiv.Perm (Fin 24)} (hσ : σ ∈ AutPerm) {c Pm : ℕ}
@@ -53,7 +51,7 @@ theorem permWord_eq_of_mask {σ : Equiv.Perm (Fin 24)} (hσ : σ ∈ AutPerm) {c
     intro h0
     apply hne
     funext i
-    exact zmod2_eq_of_add_eq_zero (congrFun h0 i)
+    exact ASVolI.ChH.ncc_z2_eq (congrFun h0 i)
   have := eight_le_wt (C.add_mem hx hy) hne0
   omega
 
@@ -74,8 +72,6 @@ theorem hammingNorm_add_Ω (x : Fin 24 → ZMod 2) : hammingNorm (x + Ω) + hamm
   rw [hxΩ, hΩ] at h
   omega
 
-theorem permWord_Ω (σ : Equiv.Perm (Fin 24)) : permWord σ Ω = Ω := rfl
-
 theorem permWord_add (σ : Equiv.Perm (Fin 24)) (x y : Fin 24 → ZMod 2) :
     permWord σ (x + y) = permWord σ x + permWord σ y := rfl
 
@@ -93,7 +89,7 @@ theorem liftC_κC_cases {x : Fin 24 → ZMod 2} (hx : x ∈ C) :
   rcases (κC_eq_zero_iff hd).1 hk with h | h
   · left
     funext i
-    exact (zmod2_eq_of_add_eq_zero (congrFun h i)).symm
+    exact (ASVolI.ChH.ncc_z2_eq (congrFun h i)).symm
   · right
     funext i
     have := congrFun h i
@@ -104,7 +100,7 @@ theorem κC_permWord_liftC (σ : Equiv.Perm (Fin 24)) {x : Fin 24 → ZMod 2} (h
     κC (permWord σ (liftC (κC x))) = κC (permWord σ x) := by
   rcases liftC_κC_cases hx with h | h
   · rw [h]
-  · rw [h, permWord_add, permWord_Ω, map_add, κC_Ω, add_zero]
+  · rw [h, permWord_add, Monster.Visible.permWord_Ω, map_add, κC_Ω, add_zero]
 
 theorem permWord_eq_of_rhoC11 {σ : ↥AutPerm} {x : Fin 24 → ZMod 2} (hx : x ∈ C)
     (hw : hammingNorm x = 8)
@@ -120,7 +116,7 @@ theorem permWord_eq_of_rhoC11 {σ : ↥AutPerm} {x : Fin 24 → ZMod 2} (hx : x 
     exact CharTwo.add_self_eq_zero _
   rcases (κC_eq_zero_iff hd).1 hk with h | h
   · funext i
-    exact (zmod2_eq_of_add_eq_zero (congrFun h i)).symm
+    exact (ASVolI.ChH.ncc_z2_eq (congrFun h i)).symm
   · exfalso
     have hyw : hammingNorm (permWord σ x) = 8 := (hammingNorm_comp_perm x _).trans hw
     have heq : permWord σ x = x + Ω := by

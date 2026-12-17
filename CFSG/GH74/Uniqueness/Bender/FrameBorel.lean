@@ -10,7 +10,6 @@ public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.theorem_4_18_b
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
@@ -29,10 +28,6 @@ namespace IsotropicLine
 section Form
 
 variable (hU : UnitaryFieldData p f E)
-
-theorem herm_eq_gramForm (x y : Fin 3 → E) :
-    herm hU x y = gramForm hU (1 : Matrix (Fin 3) (Fin 3) E) x y := by
-  simp only [herm, gramForm_apply, one_mulVec, dotProduct]
 
 theorem herm_add_right (x y z : Fin 3 → E) : herm hU x (y + z) = herm hU x y + herm hU x z := by
   simp only [herm, Pi.add_apply, mul_add, Finset.sum_add_distrib]

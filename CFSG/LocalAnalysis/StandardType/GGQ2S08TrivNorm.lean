@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2S08TwoPart
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CrossComm
 public import CFSG.LocalAnalysis.StandardType.GGQTwoReflCut
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -54,46 +55,25 @@ private theorem ggQ2s08t1c_cent_mem_commutator {G : Type} [Group G] {p : ℕ}
   refine ⟨hgN, fun x hx => ?_⟩
   exact (Subgroup.commutator_le.mp hg) x hx g (Subgroup.mem_zpowers g)
 
-private theorem ggQ2s08t1c_conj_commutator_gen {G : Type} [Group G] [Finite G] {p : ℕ}
-    {X : Subgroup G} {g d : G}
-    (h : ⁅X, Subgroup.zpowers d⁆ ≤ LargeEvenPPrimeCoreOf p X) :
-    ⁅X.map (MulAut.conj g).toMonoidHom, Subgroup.zpowers (g * d * g⁻¹)⁆ ≤
-      LargeEvenPPrimeCoreOf p (X.map (MulAut.conj g).toMonoidHom) := by
-  have hmap : (⁅X, Subgroup.zpowers d⁆).map (MulAut.conj g).toMonoidHom =
-      ⁅X.map (MulAut.conj g).toMonoidHom, Subgroup.zpowers (g * d * g⁻¹)⁆ := by
-    rw [Subgroup.map_commutator, MonoidHom.map_zpowers]
-    simp
-  rw [← hmap]
-  calc (⁅X, Subgroup.zpowers d⁆).map (MulAut.conj g).toMonoidHom
-      ≤ (LargeEvenPPrimeCoreOf p X).map (MulAut.conj g).toMonoidHom := Subgroup.map_mono h
-    _ = LargeEvenPPrimeCoreOf p (X.map (MulAut.conj g).toMonoidHom) :=
-        (largeEvenPPrimeCoreOf_map_conj p X g).symm
-
-private theorem ggQ2s08t1c_map_conj_map_conj_inv {G : Type} [Group G] (X : Subgroup G) (g : G) :
-    (X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = X := by
-  rw [map_conj_map_conj, inv_mul_cancel,
-    show (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G from by ext x; simp]
-  exact Subgroup.map_id X
-
 private theorem ggQ2s08t1c_map_conj_inv_mul_conj {G : Type} [Group G] (X : Subgroup G) (g z : G) :
     X.map (MulAut.conj (g⁻¹ * z * g)).toMonoidHom =
       ((X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj z).toMonoidHom).map
         (MulAut.conj g⁻¹).toMonoidHom := by
-  rw [map_conj_map_conj X g z, map_conj_map_conj X (z * g) g⁻¹]
+  rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj X g z, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj X (z * g) g⁻¹]
   exact congrArg (fun w : G => X.map (MulAut.conj w).toMonoidHom) (mul_assoc g⁻¹ z g)
 
 private theorem ggQ2s08t1c_cent_conj_iff {G : Type} [Group G] [Finite G] {p : ℕ}
     {X : Subgroup G} {g : G} (hgX : g ∈ Subgroup.normalizer (X : Set G)) (z : G) :
     z ∈ ggQ2s08t1c_cent p X ↔ g * z * g⁻¹ ∈ ggQ2s08t1c_cent p X := by
   have hgXmap : X.map (MulAut.conj g).toMonoidHom = X :=
-    mem_normalizer_iff_map_conj.mp hgX
+    sz32b_mem_normalizer_iff_map.mp hgX
   have hgXinv : X.map (MulAut.conj g⁻¹).toMonoidHom = X :=
-    mem_normalizer_iff_map_conj.mp (Subgroup.inv_mem _ hgX)
+    sz32b_mem_normalizer_iff_map.mp (Subgroup.inv_mem _ hgX)
   constructor
   · intro hz
     refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hgX hz.1) (Subgroup.inv_mem _ hgX), ?_⟩
     intro w hw
-    have h := ggQ2s08t1c_conj_commutator_gen (g := g) (d := z)
+    have h := ggQ2x_conj_commutator_gen (g := g) (d := z)
       (ggQ2s08t1c_cent_commutator hz)
     rw [hgXmap] at h
     exact (Subgroup.commutator_le.mp h) w hw (g * z * g⁻¹) (Subgroup.mem_zpowers _)
@@ -103,7 +83,7 @@ private theorem ggQ2s08t1c_cent_conj_iff {G : Type} [Group G] [Finite G] {p : �
     have hz_eq : g⁻¹ * (g * z * g⁻¹) * g = z := by group
     rw [hz_eq] at hmem
     refine ⟨hmem, fun w hw => ?_⟩
-    have h := ggQ2s08t1c_conj_commutator_gen (X := X) (g := g⁻¹) (d := g * z * g⁻¹)
+    have h := ggQ2x_conj_commutator_gen (X := X) (g := g⁻¹) (d := g * z * g⁻¹)
       (ggQ2s08t1c_cent_commutator hz)
     rw [hgXinv] at h
     have hzpow : g⁻¹ * (g * z * g⁻¹) * g⁻¹⁻¹ = z := by group
@@ -182,7 +162,7 @@ theorem ggQ2s08_triv_normalizes (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput
       exact h
     have hXne : X' ≠ X := by
       intro h
-      exact hgX (mem_normalizer_iff_map_conj.mpr h)
+      exact hgX (sz32b_mem_normalizer_iff_map.mpr h)
     have hBsN' : Bs ≤ Subgroup.normalizer (X' : Set G) := by
       intro b hb
       rw [Subgroup.mem_normalizer_iff]
@@ -242,15 +222,15 @@ theorem ggQ2s08_triv_normalizes (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput
         simpa only [inv_inv] using h
       have hzC : g⁻¹ * z' * g ∈ ggQ2s08t1c_cent p X := by
         refine ⟨?_, ?_⟩
-        · rw [mem_normalizer_iff_map_conj]
+        · rw [sz32b_mem_normalizer_iff_map]
           rw [ggQ2s08t1c_map_conj_inv_mul_conj X g z']
           have hz'map : (X.map (MulAut.conj g).toMonoidHom).map
               (MulAut.conj z').toMonoidHom = X.map (MulAut.conj g).toMonoidHom :=
-            mem_normalizer_iff_map_conj.mp hz'C.1
+            sz32b_mem_normalizer_iff_map.mp hz'C.1
           rw [hz'map]
           exact ggQ2s08t1c_map_conj_map_conj_inv X g
         · intro w hw
-          have h := ggQ2s08t1c_conj_commutator_gen (X := X') (g := g⁻¹) (d := z')
+          have h := ggQ2x_conj_commutator_gen (X := X') (g := g⁻¹) (d := z')
             (ggQ2s08t1c_cent_commutator hz'C)
           dsimp only [X'] at h
           rw [ggQ2s08t1c_map_conj_map_conj_inv X g] at h

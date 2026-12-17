@@ -131,7 +131,7 @@ theorem rootReflection_mem_famStabilizerSubgroup {F : Set (Fin τ.rank → Kˣ)}
     rootReflection α ∈ famStabilizerSubgroup F := by
   show ∀ a ∈ F, ∀ v, rootChar a (rootReflection α • v) = rootChar a v
   intro a ha v
-  rw [rootReflection_smul hα.1, sub_eq_add_neg, ← neg_smul, rootChar_add, rootChar_zsmul,
+  rw [rootReflection_smul hα.1, sub_eq_add_neg, ← neg_smul, rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
     hα.2 a ha, one_zpow, mul_one]
 
 theorem famReflectionGroup_le_famStabilizerSubgroup (F : Set (Fin τ.rank → Kˣ)) :

@@ -21,20 +21,6 @@ open CFSG.StandardType.TableBExc.E6Three
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.T173
 
-private theorem uSL_mul_uSL {K : Type} [Field K] (a b : K) :
-    uSL a * uSL b = uSL (a + b) := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_uSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two,
-      add_comm]
-
-private theorem uSL_zero {K : Type} [Field K] : uSL (0 : K) = 1 := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [coe_uSL]
-
-private theorem uSL_one_ne_one_of_field {K : Type} [Field K] : uSL (1 : K) ≠ 1 := by
-  intro h
-  have h01 := congrArg (fun g : SL2 K => (g : Matrix (Fin 2) (Fin 2) K) 0 1) h
-  simp [coe_uSL] at h01
-
 theorem isElemAbelian_unipotent {K : Type} [Field K] [CharP K 2] :
     IsElemAbelian 2 (Subgroup.closure (Set.range (uSL : K → SL2 K))) := by
   have hcomm : IsMulCommutative (Subgroup.closure (Set.range (uSL : K → SL2 K))) :=
@@ -42,38 +28,20 @@ theorem isElemAbelian_unipotent {K : Type} [Field K] [CharP K 2] :
       obtain ⟨a, rfl⟩ := hx
       obtain ⟨b, rfl⟩ := hy
       show uSL a * uSL b = uSL b * uSL a
-      rw [uSL_mul_uSL, uSL_mul_uSL]
+      rw [ClassicalInvolution.G2D4Models.uSL_mul_uSL_tt, ClassicalInvolution.G2D4Models.uSL_mul_uSL_tt]
       exact congrArg uSL (add_comm a b))
   refine ⟨hcomm, ?_⟩
   intro x hx
   induction hx using Subgroup.closure_induction with
   | mem y hy =>
       obtain ⟨c, rfl⟩ := hy
-      rw [pow_two, uSL_mul_uSL, CharTwo.add_self_eq_zero, uSL_zero]
+      rw [pow_two, ClassicalInvolution.G2D4Models.uSL_mul_uSL_tt, CharTwo.add_self_eq_zero, ClassicalInvolution.G2D4Models.uSL_zero_tt]
   | one => exact one_pow 2
   | mul y z hy hz ihy ihz =>
       have hc : Commute y z :=
         congrArg Subtype.val (hcomm.is_comm.comm ⟨y, hy⟩ ⟨z, hz⟩)
       rw [hc.mul_pow, ihy, ihz, one_mul]
   | inv y hy ihy => rw [inv_pow, ihy, inv_one]
-
-private theorem HSL_mul_HSL {K : Type} [Field K] (a b : Kˣ) :
-    HSL a * HSL b = HSL (a * b) := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_HSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two,
-      mul_comm]
-
-private theorem HSL_one {K : Type} [Field K] : HSL (1 : Kˣ) = 1 := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [coe_HSL]
-
-private theorem HSL_pow {K : Type} [Field K] (t : Kˣ) (n : ℕ) : HSL t ^ n = HSL (t ^ n) := by
-  induction n with
-  | zero => simp [HSL_one]
-  | succ n ih => rw [pow_succ, ih, HSL_mul_HSL, pow_succ]
-
-private theorem HSL_pow_three {K : Type} [Field K] {ζ : Kˣ} (hζ : ζ ^ 3 = 1) :
-    HSL ζ ^ 3 = 1 := by
-  rw [HSL_pow, hζ, HSL_one]
 
 private theorem pow_three_eq_one_of_card_dvd_three {H : Type} [Group H] [Finite H]
     (h : Nat.card H ∣ 3) (z : H) : z ^ 3 = 1 := by
@@ -242,7 +210,7 @@ private theorem isElemAbelian_torusLift
   | mem y hy =>
       obtain ⟨i, rfl⟩ := hy
       rw [show ψ i (HSL ζ) ^ 3 = ψ i ((HSL ζ) ^ 3) from (map_pow (ψ i) _ 3).symm,
-        HSL_pow_three hζ3, map_one]
+        HardMathSupport.Timmesfeld.Tables.Census.HSL_pow_three hζ3, map_one]
   | one => exact one_pow 3
   | mul y z hy hz ihy ihz =>
       have hc : Commute y z :=
@@ -260,7 +228,7 @@ theorem isElemAbelian_torusLift_sup_center
       simpleRootSL2 Tag.E6 F i g) :
     IsElemAbelian 3
       (Subgroup.closure (Set.range fun i => ψ i (HSL ζ)) ⊔ Subgroup.center ↥S) := by
-  refine isElemAbelian_sup_of_commute (isElemAbelian_torusLift hq hζ hψ) ?_ ?_
+  refine RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup (isElemAbelian_torusLift hq hζ hψ) ?_ ?_
   · refine ⟨⟨⟨fun a b => ?_⟩⟩, fun z hz => ?_⟩
     · apply Subtype.ext
       exact (Subgroup.mem_center_iff.1 a.2 (b : ↥S)).symm
@@ -471,7 +439,7 @@ theorem unipotent_lift_ne_bot [CharP F 2]
     intro h
     have h1 : simpleRootSL2 Tag.E6 F 0 (uSL (1 : F)) = simpleRootSL2 Tag.E6 F 0 1 := by
       rw [h, map_one]
-    exact uSL_one_ne_one_of_field (K := F)
+    exact TableBF4Two.uSL_one_ne_one (K := F)
       (CFSG.RankThree.Chevalley.simpleRootSL2_injective_of_charTwo
         (τ := Tag.E6) (K := F) 0 h1)
   have hne : ((S.subtype.comp (ψ 0)) (uSL (1 : F))) ≠ 1 := by

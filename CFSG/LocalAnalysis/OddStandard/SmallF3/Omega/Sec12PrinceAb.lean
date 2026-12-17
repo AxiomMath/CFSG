@@ -13,24 +13,8 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-private lemma pi_zmod_two_add_self {n : ℕ} (v : Fin n → ZMod 2) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
-
-private lemma isEvenVec_add {n : ℕ} {v w : Fin n → ZMod 2} (hv : IsEvenVec v)
-    (hw : IsEvenVec w) : IsEvenVec (v + w) := by
-  unfold IsEvenVec at *
-  simp only [Pi.add_apply]
-  rw [Finset.sum_add_distrib, hv, hw, add_zero]
-
 private lemma isEvenVec_zero {n : ℕ} : IsEvenVec (0 : Fin n → ZMod 2) := by
   simp [IsEvenVec]
-
-private lemma permVec_even {n : ℕ} (σ : Equiv.Perm (Fin n)) {v : Fin n → ZMod 2}
-    (hv : IsEvenVec v) : IsEvenVec (permVec σ v) := by
-  show ∑ i, v (σ.symm i) = 0
-  rw [Equiv.sum_comp σ.symm v]
-  exact hv
 
 private lemma phiZero_zero_eq_one {n : ℕ} (φ₀ : (Fin n → ZMod 2) → G)
     (hadd : ∀ v w, IsEvenVec v → IsEvenVec w → φ₀ (v + w) = φ₀ v * φ₀ w) :
@@ -47,38 +31,6 @@ private lemma sq_mul_central {x b : G} (hb1 : b * b = 1) (hcomm : x * b = b * x)
     _ = x * (x * b) * b := by rw [← hcomm]
     _ = x * x * (b * b) := by group
     _ = x * x := by rw [hb1, mul_one]
-
-private lemma commutatorElement_mul_left_central {x b z : G} (hbz : b * z = z * b) :
-    ⁅x * b, z⁆ = ⁅x, z⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul x b z]
-  have h1 : ⁅b, z⁆ = 1 := by
-    rw [commutatorElement_def, hbz]
-    group
-  rw [h1]
-  group
-
-private lemma commutatorElement_mul_right_central {x y b : G} (hbx : x * b = b * x) :
-    ⁅x, y * b⁆ = ⁅x, y⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj x y b]
-  have h1 : ⁅x, b⁆ = 1 := by
-    rw [commutatorElement_def, hbx]
-    group
-  rw [h1]
-  group
-
-private lemma commutatorElement_mul_central {a b c : G}
-    (h : a * ⁅b, c⁆ = ⁅b, c⁆ * a) :
-    ⁅a * b, c⁆ = ⁅b, c⁆ * ⁅a, c⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul a b c, h]
-  group
-
-private lemma commutatorElement_mul_central_right {a b c : G}
-    (h : b * ⁅a, c⁆ = ⁅a, c⁆ * b) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj a b c]
-  have e : ⁅a, b⁆ * b * ⁅a, c⁆ * b⁻¹ = ⁅a, b⁆ * (b * ⁅a, c⁆) * b⁻¹ := by group
-  rw [e, h]
-  group
 
 namespace PrinceData
 
@@ -111,7 +63,7 @@ theorem abelian [Finite G] (hP : PrinceData B V H φ φ₀) {x y : G} (hx : x �
   have hadd₁ : ∀ v v' w, IsEvenVec v → IsEvenVec v' → IsEvenVec w →
       k (v + v') w = k v w + k v' w := by
     intro v v' w hv hv' hw
-    have hvv' : IsEvenVec (v + v') := isEvenVec_add hv hv'
+    have hvv' : IsEvenVec (v + v') := sec1011_isEvenVec_add hv hv'
     have hbB : (φ v * φ v')⁻¹ * φ (v + v') ∈ B := hφadd v v' hv hv'
     have hbz : ((φ v * φ v')⁻¹ * φ (v + v')) * φ w =
         φ w * ((φ v * φ v')⁻¹ * φ (v + v')) :=
@@ -123,11 +75,11 @@ theorem abelian [Finite G] (hP : PrinceData B V H φ φ₀) {x y : G} (hx : x �
       rw [hφsum]
       exact commutatorElement_mul_left_central hbz
     have hstep2 : ⁅φ v * φ v', φ w⁆ = ⁅φ v', φ w⁆ * ⁅φ v, φ w⁆ :=
-      commutatorElement_mul_central (B_central hP hpB (hφmemV v hv))
+      tim77_commutator_mul_left (B_central hP hpB (hφmemV v hv))
     have hcommute : ⁅φ v', φ w⁆ * ⁅φ v, φ w⁆ = ⁅φ v, φ w⁆ * ⁅φ v', φ w⁆ :=
       B_central hP (comm_mem hP (hφmemV v hv) (hφmemV w hw)) (hBleV hpB)
     refine hφ₀inj (k (v + v') w) (k v w + k v' w) (hk_even (v + v') w hvv' hw)
-      (isEvenVec_add (hk_even v w hv hw) (hk_even v' w hv' hw)) ?_
+      (sec1011_isEvenVec_add (hk_even v w hv hw) (hk_even v' w hv' hw)) ?_
     rw [hk_eq (v + v') w hvv' hw,
       hφ₀add (k v w) (k v' w) (hk_even v w hv hw) (hk_even v' w hv' hw),
       hk_eq v w hv hw, hk_eq v' w hv' hw]
@@ -135,7 +87,7 @@ theorem abelian [Finite G] (hP : PrinceData B V H φ φ₀) {x y : G} (hx : x �
   have hadd₂ : ∀ v w w', IsEvenVec v → IsEvenVec w → IsEvenVec w' →
       k v (w + w') = k v w + k v w' := by
     intro v w w' hv hw hw'
-    have hww' : IsEvenVec (w + w') := isEvenVec_add hw hw'
+    have hww' : IsEvenVec (w + w') := sec1011_isEvenVec_add hw hw'
     have hbB : (φ w * φ w')⁻¹ * φ (w + w') ∈ B := hφadd w w' hw hw'
     have hbx : φ v * ((φ w * φ w')⁻¹ * φ (w + w')) =
         ((φ w * φ w')⁻¹ * φ (w + w')) * φ v :=
@@ -147,9 +99,9 @@ theorem abelian [Finite G] (hP : PrinceData B V H φ φ₀) {x y : G} (hx : x �
       rw [hφsum]
       exact commutatorElement_mul_right_central hbx
     have hstep2 : ⁅φ v, φ w * φ w'⁆ = ⁅φ v, φ w⁆ * ⁅φ v, φ w'⁆ :=
-      commutatorElement_mul_central_right (B_central hP hpB (hφmemV w hw))
+      tim77_commutator_mul_right (B_central hP hpB (hφmemV w hw))
     refine hφ₀inj (k v (w + w')) (k v w + k v w') (hk_even v (w + w') hv hww')
-      (isEvenVec_add (hk_even v w hv hw) (hk_even v w' hv hw')) ?_
+      (sec1011_isEvenVec_add (hk_even v w hv hw) (hk_even v w' hv hw')) ?_
     rw [hk_eq v (w + w') hv hww',
       hφ₀add (k v w) (k v w') (hk_even v w hv hw) (hk_even v w' hv hw'),
       hk_eq v w hv hw, hk_eq v w' hv hw']
@@ -248,7 +200,7 @@ theorem sq_dichotomy [Finite G] (hP : PrinceData B V H φ φ₀) :
   have hs_eq : ∀ v, IsEvenVec v → φ₀ (s v) = φ v * φ v := fun v hv => (hs v hv).2
   have hsadd : ∀ v w, IsEvenVec v → IsEvenVec w → s (v + w) = s v + s w := by
     intro v w hv hw
-    have hvw : IsEvenVec (v + w) := isEvenVec_add hv hw
+    have hvw : IsEvenVec (v + w) := sec1011_isEvenVec_add hv hw
     have hbB : (φ v * φ w)⁻¹ * φ (v + w) ∈ B := hφadd v w hv hw
     have hAb : (φ v * φ w) * ((φ v * φ w)⁻¹ * φ (v + w)) =
         ((φ v * φ w)⁻¹ * φ (v + w)) * (φ v * φ w) :=
@@ -262,7 +214,7 @@ theorem sq_dichotomy [Finite G] (hP : PrinceData B V H φ φ₀) :
               rw [hcommV _ _ (hφmemV w hw) (hφmemV v hv)]
         _ = (φ v * φ v) * (φ w * φ w) := by group
     refine hφ₀inj (s (v + w)) (s v + s w) (hs_even (v + w) hvw)
-      (isEvenVec_add (hs_even v hv) (hs_even w hw)) ?_
+      (sec1011_isEvenVec_add (hs_even v hv) (hs_even w hw)) ?_
     rw [hs_eq (v + w) hvw, hφ₀add (s v) (s w) (hs_even v hv) (hs_even w hw),
       hs_eq v hv, hs_eq w hw]
     exact hsq

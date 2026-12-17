@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A318PC6
 public import CFSG.Quasithin.Background.A318PC8
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -56,7 +58,7 @@ theorem exists_lift_mem_sup (hK : PiField π p f K) (hq : ModThree π (p ^ f)) {
   have hxk : x ^ k ∈ S ⊔ Subgroup.zpowers x :=
     pow_mem (Subgroup.mem_sup_right (Subgroup.mem_zpowers x)) k
   have hlift : IsPGLAt e (((e.symm ⟨l, hl⟩ : ↥S) : X) * x ^ k) (l * y ^ k) :=
-    isPGLAt_mul e (isPGLAt_symm hπ ⟨l, hl⟩) (isPGLAt_pow hxy k)
+    isPGLAt_mul e (isPGLAt_symm hπ ⟨l, hl⟩) (RankThree.PartTwo.Sec4.isPGLAt_pow hxy k)
   exact ⟨_, mul_mem hlS hxk, isPGLAt_mul_scalar hlift hzs hzH⟩
 
 theorem false_of_cube_one_diagE (hX : CFSG.Open.pRank 3 (⊤ : Subgroup X) ≤ 2)
@@ -135,7 +137,7 @@ theorem exists_diagE_element [Finite X] (hX : CFSG.Open.pRank 3 (⊤ : Subgroup 
     rw [one_mul] at h2
     exact false_of_cube_one_diagE hX hK hq e hu3 hu1 hcj h2
   have hj3C : j ^ 3 ∈ Subgroup.centralizer (S : Set X) := by
-    have h1' := isPGLAt_pow hj 3
+    have h1' := RankThree.PartTwo.Sec4.isPGLAt_pow hj 3
     rw [diagE_pow_three hu3] at h1'
     exact mem_centralizer_of_isPGLAt_scalar h1' (one_mem _)
   have hj3A : j ^ 3 ∈ S ⊔ Subgroup.zpowers x := pow_mem hjA 3

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.I21Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
 public import CFSG.CharacterTheory.Semidihedral.NormalForm
 public import CFSG.LocalAnalysis.EvenBN.Tits.Prelim.SecTwoTwoGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -43,45 +44,6 @@ theorem mem_or_mul_mem_of_closure_insert {H : Subgroup G} {s : G} (hs : s * s �
     · exact Or.inl (inv_mem ha)
     · refine Or.inr ⟨(s⁻¹ * h⁻¹ * s) * (s * s)⁻¹, mul_mem (hn' _ (inv_mem hh)) (inv_mem hs), ?_⟩
       group
-
-theorem conj_mem_of_forall_mem {S : Set G} {K : Subgroup G} (s : G)
-    (hS : ∀ g ∈ S, s * g * s⁻¹ ∈ K) {h : G} (hh : h ∈ closure S) : s * h * s⁻¹ ∈ K := by
-  induction hh using Subgroup.closure_induction with
-  | mem y hy => exact hS y hy
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have : s * (a * b) * s⁻¹ = (s * a * s⁻¹) * (s * b * s⁻¹) := by group
-    rw [this]
-    exact mul_mem ha hb
-  | inv a _ ha =>
-    have : s * a⁻¹ * s⁻¹ = (s * a * s⁻¹)⁻¹ := by group
-    rw [this]
-    exact inv_mem ha
-
-theorem exists_zpow_mul_zpow_of_mem_closure {x y : G} (hxy : x * y = y * x) {g : G}
-    (hg : g ∈ closure ({x, y} : Set G)) : ∃ i j : ℤ, g = x ^ i * y ^ j := by
-  have hc : Commute x y := hxy
-  induction hg using Subgroup.closure_induction with
-  | mem a ha =>
-    rcases ha with rfl | ha
-    · exact ⟨1, 0, by simp⟩
-    · rw [Set.mem_singleton_iff] at ha
-      subst ha
-      exact ⟨0, 1, by simp⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul a b _ _ ha hb =>
-    obtain ⟨i, j, rfl⟩ := ha
-    obtain ⟨k, l, rfl⟩ := hb
-    refine ⟨i + k, j + l, ?_⟩
-    have h1 : y ^ j * x ^ k = x ^ k * y ^ j := (hc.symm.zpow_zpow j k).eq
-    calc x ^ i * y ^ j * (x ^ k * y ^ l) = x ^ i * (y ^ j * x ^ k) * y ^ l := by group
-      _ = x ^ i * (x ^ k * y ^ j) * y ^ l := by rw [h1]
-      _ = x ^ (i + k) * y ^ (j + l) := by rw [zpow_add, zpow_add]; group
-  | inv a _ ha =>
-    obtain ⟨i, j, rfl⟩ := ha
-    refine ⟨-i, -j, ?_⟩
-    rw [mul_inv_rev, ← zpow_neg, ← zpow_neg]
-    exact (hc.symm.zpow_zpow (-j) (-i)).eq
 
 theorem exists_normal_form_dihedral {t x : G} (ht2 : t * t = 1) (htx : t * x * t⁻¹ = x⁻¹)
     {g : G} (hg : g ∈ closure ({t, x} : Set G)) : ∃ i : ℤ, g = x ^ i ∨ g = t * x ^ i := by
@@ -134,9 +96,9 @@ theorem exists_normal_form_triple {t x u₀ : G} (ht2 : t * t = 1) (htx : t * x 
       · simp [Set.mem_singleton_iff.mp hy]
   rcases mem_or_mul_mem_of_closure_insert (by rw [ht2]; exact one_mem _) hn (hsub hg) with
     h | ⟨h, hh, rfl⟩
-  · obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure hxu.symm h
+  · obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hxu.symm h
     exact ⟨i, j, Or.inl rfl⟩
-  · obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure hxu.symm hh
+  · obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hxu.symm hh
     exact ⟨i, j, Or.inr rfl⟩
 
 theorem two_mul_card_le {A B : Subgroup G} [Finite G] (hAB : A ≤ B) {a : G} (haB : a ∈ B)
@@ -588,7 +550,7 @@ theorem sixty_four_le_card [Finite G] (hsh : TwoGroupShape P t z n x u₀ T) (hn
     rw [hsh.inf_eq, ← hsh.sq_u] at h
     exact not_mem_zpowers_sq hsh.ord_u h
   have h2 := two_mul_card_le hDT (u_mem_T hsh) huD
-  obtain ⟨a, haP, haT⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hsh.T_le hTP)
+  obtain ⟨a, haP, haT⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hsh.T_le hTP)
   have h3 := two_mul_card_le hsh.T_le haP haT
   omega
 
@@ -838,9 +800,9 @@ theorem order_eight_cases [Finite H] (h8 : Nat.card H = 8) {w : H} (hw4 : orderO
         apply le_antisymm
         · intro c _
           rcases hcos b hbW c with hc | ⟨i, rfl⟩
-          · exact mem_sup_left hc
-          · exact mul_mem (mem_sup_right (mem_zpowers b))
-              (mem_sup_left (zpow_mem (mem_zpowers w) i))
+          · exact Subgroup.mem_sup_left hc
+          · exact mul_mem (Subgroup.mem_sup_right (mem_zpowers b))
+              (Subgroup.mem_sup_left (zpow_mem (mem_zpowers w) i))
         · exact le_top
       have := CFSG.GorensteinWalter.dihedral_of_generators_of_not_mem w b hgen hb2 (hinv b hbW)
         hbW

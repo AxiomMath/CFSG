@@ -5,6 +5,9 @@ public import CFSG.CGT.PushingUpLit.ThmOne.ThreeTenOff
 public import CFSG.CGT.PushingUpLit.ThmOne.ThreeSixMain
 public import CFSG.CGT.PushingUpLit.ThmOne.ThreeOneOmegaNorm
 public import CFSG.CGT.PushingUpLit.ThmOne.OmegaNormMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,10 +51,10 @@ theorem ThreeTen.exists_omegaFourOutcomeSharp_normalizer (hA : AschbacherEmbeddi
     rwa [ThreeSix.map_omegaOneCenterIn_pCore, Subgroup.map_subgroupOf_eq_of_le hXH] at h
   · rintro g ⟨hgH, hgN⟩
     have h1 : (⟨g, hgH⟩ : ↥H) ∈ Subgroup.normalizer ((X.subgroupOf H : Subgroup ↥H) : Set ↥H) := by
-      rw [← ThreeSix.map_mem_normalizer_map_iff H.subtype_injective,
+      rw [← map_mem_normalizer_map_iff H.subtype_injective,
         Subgroup.map_subgroupOf_eq_of_le hXH]
       exact hgN
-    exact coe_mem_normalizer_map (hNN h1)
+    exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (hNN h1)
 
 theorem ThreeTen.not_le_centralizer_of_isSubnormal {X M R D W V : Subgroup G}
     (hX : oResidualTwo ↥X = ⊤) (hsub : (X.subgroupOf M).IsSubnormal) (hXD : X ≤ D)
@@ -68,7 +71,7 @@ theorem ThreeTen.not_le_centralizer_of_isSubnormal {X M R D W V : Subgroup G}
     have h1 : v * h⁻¹ * v⁻¹ ∈ D := (Subgroup.mem_normalizer_iff.mp (hRD hvR) _).mp (D.inv_mem hh)
     simpa [mul_assoc] using D.mul_mem hh h1
   have hcC : h * v * h⁻¹ * v⁻¹ ∈ Subgroup.centralizer (W : Set G) :=
-    mul_mem (ThreeTen.mem_centralizer_conj_of_normalizes (hDW hh) (hVC hv)) (inv_mem (hVC hv))
+    mul_mem (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hDW hh) (hVC hv)) (inv_mem (hVC hv))
   have hv'R : h * v * h⁻¹ ∈ R := by
     simpa using R.mul_mem (hDCR ⟨hcD, hcC⟩) hvR
   have hc : x * (h * v * h⁻¹) * x⁻¹ * (h * v * h⁻¹)⁻¹ ∈ blockU X := by
@@ -101,11 +104,11 @@ theorem ThreeTen.false_of_omegaFourOutcomeSharp {X M R D V : Subgroup G} (hX : I
     hXD hX hVX hR.2.1 hRD hRV hRC
   obtain ⟨hres, -, -, -, -, -, -, hWC, hDCV, hnsD, -⟩ := hΩ
   have hWV : ⁅D, V⁆ ≤ V := commutator_le_of_le_normalizer hDV
-  have hWe : IsElemAbelian 2 ⁅D, V⁆ := OmegaNorm.isElemAbelian_of_le_omega hV hWV
+  have hWe : IsElemAbelian 2 ⁅D, V⁆ := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hV hWV
   have hDW : D ≤ Subgroup.normalizer ((⁅D, V⁆ : Subgroup G) : Set G) := fun d hd =>
-    OmegaNorm.mem_normalizer_commutator_omega (Subgroup.le_normalizer hd) (hDV hd)
+    mem_normalizer_commutator (Subgroup.le_normalizer hd) (hDV hd)
   have hRW' : R ≤ Subgroup.normalizer ((⁅D, V⁆ : Subgroup G) : Set G) := fun r hr =>
-    OmegaNorm.mem_normalizer_commutator_omega (hRD hr) (hRV hr)
+    mem_normalizer_commutator (hRD hr) (hRV hr)
   have hWD : ⁅D, ⁅D, V⁆⁆ = ⁅D, V⁆ := by
     have h := SixThree.commutator_commutator_eq (SubTwo.noTwoQuotient_of_oResidualTwo hres) hV2
       hDV
@@ -150,13 +153,13 @@ theorem false_of_threeSix (hA : AschbacherEmbeddingAmbK') {X M R H : Subgroup G}
   have hHV := ThreeSix.le_normalizer_omegaOneCenterIn H
   have hRH : R ≤ H := Subgroup.le_normalizer.trans hNH
   have hRD : R ≤ Subgroup.normalizer (D : Set G) := fun r hr =>
-    hND ⟨hRH hr, (hR'.1.trans (Glue.centralizerModCore_le_normalizer X)) hr⟩
+    hND ⟨hRH hr, (hR'.1.trans (EightOneWindow.centralizerModCore_le_normalizer X)) hr⟩
   have hDC : D ⊓ Subgroup.centralizer (omegaOneCenterIn (oTwoIn H) : Set G) ≤ R := by
     refine (ThreeTen.le_of_isSylowOf_of_normalizes_two hSyl hD2 (inf_le_inf_right _ hDH)
       fun r hr => ?_).trans inf_le_left
     refine Subgroup.inf_normalizer_le_normalizer_inf ⟨hRD (Subgroup.mem_inf.mp hr).1, ?_⟩
     exact Subgroup.mem_normalizer_fintype fun c hc =>
-      ThreeTen.mem_centralizer_conj_of_normalizes (hHV (hRH (Subgroup.mem_inf.mp hr).1)) hc
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hHV (hRH (Subgroup.mem_inf.mp hr).1)) hc
   exact ThreeTen.false_of_omegaFourOutcomeSharp hX.1 hMc hXM hsub h31 hR
     ((SectionRank.isElementaryAbelian_iff_isElemAbelian 2 _).mp
       (isElementaryAbelian_omegaOneCenterIn _))

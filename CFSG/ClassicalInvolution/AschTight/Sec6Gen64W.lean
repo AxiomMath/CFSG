@@ -33,7 +33,7 @@ theorem conj_rstar_j {Rstar : Subgroup G} (hRs : IsSylow2In Rstar (conjSub (r * 
       _ = 1 := by rw [d.c.hj.sq]; group
   have hrsz : rs * z * rs⁻¹ = z := by
     rw [(Subgroup.mem_centralizer_singleton_iff.mp
-      (le_centralizer_of_isUniqueInvolution d.isUniqueInvolution_J' (hRs.1 hrs)))]
+      (Q3.PhilipHall.Frame.le_centralizer_of_unique d.isUniqueInvolution_J' (hRs.1 hrs)))]
     group
   rcases d.c.sq_eq_one_of_mem_UV hmem hsq with h | h | h | h
   · exfalso
@@ -76,7 +76,7 @@ theorem rrstar_conj {Rstar : Subgroup G} (hRs : IsSylow2In Rstar (conjSub (r * t
     (r * rs) * z * (r * rs)⁻¹ = z ∧ (r * rs) * j * (r * rs)⁻¹ = j := by
   have hrsz : rs * z * rs⁻¹ = z := by
     rw [(Subgroup.mem_centralizer_singleton_iff.mp
-      (le_centralizer_of_isUniqueInvolution d.isUniqueInvolution_J' (hRs.1 hrs)))]
+      (Q3.PhilipHall.Frame.le_centralizer_of_unique d.isUniqueInvolution_J' (hRs.1 hrs)))]
     group
   refine ⟨?_, ?_⟩
   · calc (r * rs) * z * (r * rs)⁻¹ = r * (rs * z * rs⁻¹) * r⁻¹ := by group

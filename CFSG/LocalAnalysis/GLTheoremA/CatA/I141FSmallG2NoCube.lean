@@ -24,7 +24,7 @@ theorem i141f_g2_noCube {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Type} [Gro
       have hq : q.p = 2 := hi
       have : Finite (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.G2 q, hv⟩).Group :=
         Finite.of_equiv S e.toEquiv
-      have hEm : IsElemAbelian p (E.map e.toMonoidHom) := isElemAbelian_map e.toMonoidHom hE
+      have hEm : IsElemAbelian p (E.map e.toMonoidHom) := S9.l94t_isElemAbelian_map e.toMonoidHom hE
       have hcard : Nat.card (E.map e.toMonoidHom) = Nat.card E :=
         Subgroup.card_map_of_injective e.injective
       obtain ⟨E₀, -, hE₀, hc₀⟩ := i141f_exists_cube hp hEm (by rw [hcard]; exact h3)

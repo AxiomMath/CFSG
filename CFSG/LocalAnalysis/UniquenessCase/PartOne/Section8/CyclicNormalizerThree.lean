@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.TwoExtraspecialThree
 public import CFSG.LocalAnalysis.UniquenessCase.UC6R3
 public import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -56,7 +57,7 @@ theorem normalizer_le_of_le_sup_of_card_three (D : Data G) (h69 : UC6.R6_9 D)
     refine (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr y.2) ?_).symm
     rw [Nat.card_zpowers, hyord, hY3]
   obtain ⟨r, hr, r', hr', hrr'⟩ :=
-    CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_commute hT.comm (hYQ y.2)
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hT.comm (hYQ y.2)
   obtain ⟨E, hrE, hER, hEel, hE9⟩ :=
     exists_elemAbelian_nine_of_isExtraspecial_of_pow_three hT.extra hT.exp hr
   have hEC : E ≤ Subgroup.centralizer (Y : Set G) := by
@@ -99,7 +100,7 @@ theorem normalizer_le_of_le_sup_of_card_three (D : Data G) (h69 : UC6.R6_9 D)
   have hYrank : 1 ≤ CFSG.Open.pRank 3 Y :=
     CFSG.SectionRank.le_pRank (p := 3) (k := 1) (by norm_num) le_rfl hYel
       (by rw [hY3]; norm_num)
-  exact hN ((CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+  exact hN ((GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
     (hYZ.trans inf_le_left) hYrank).trans hΓR)
 
 theorem mem_of_map_conj_le {M P Z Q : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P M)
@@ -150,7 +151,7 @@ theorem rankThreeGamma_le_of_inf_le {M P R R' : Subgroup G}
     {E : Subgroup G} (hZE : R ⊓ R' ≤ E) (hEQ : E ≤ R ⊔ R') (hEel : CFSG.Open.IsElemAbelian 3 E)
     (hE9 : Nat.card E = 9) : CFSG.Open.rankThreeGamma 1 3 E ≤ M := by
   classical
-  refine CFSG.HardMathSupport.Solomon.Proving.GLBCore_le_of_forall (p := 3) (k := 1) ?_
+  refine UniqueFourCatalog.glbCore_le_of (p := 3) (k := 1) ?_
   intro F hFE hF
   have hFne : F ≠ ⊥ := by
     intro hbot

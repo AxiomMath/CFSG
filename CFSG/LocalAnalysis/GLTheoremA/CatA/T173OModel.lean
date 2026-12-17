@@ -21,7 +21,6 @@ public import CFSG.Quasithin.EmptyFaithful.S146zYFacts
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
 public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Inputs
-public import Certificates.Certificate8026Base
 
 public section
 
@@ -108,7 +107,7 @@ private theorem exists_adjointGroup_of_exceptional_lieModel
         QuotientGroup.quotientBot
     exact ⟨F, hF, hFin, hcard, ⟨e.trans χ⟩⟩
 
-private theorem exists_mulEquiv_adjointGroup_of_markedModel_exceptional
+public theorem exists_mulEquiv_adjointGroup_of_markedModel_exceptional
     {R : Type} [Group R] [Finite R] {lab : GLALabel} (hM : MarkedModel lab R)
     (htag : lab.tag = .F4 ∨ lab.tag = .E6 ∨ lab.tag = .E7 ∨ lab.tag = .E8) :
     ∃ (τ : Tag) (F : Type) (_ : Field F) (_ : Finite F),
@@ -145,15 +144,6 @@ private theorem exists_mulEquiv_adjointGroup_of_markedModel_exceptional
       exists_adjointGroup_of_exceptional_lieModel hLM (t := .E8) (τ := .E8)
         (by decide) (Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩)))
     exact ⟨.E8, F, hF, hFin, Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩)), hcard, ⟨e⟩⟩
-
-theorem exists_mulEquiv_adjointGroup_of_markedModel_exc
-    {R : Type} [Group R] [Finite R] {lab : GLALabel} (hM : MarkedModel lab R)
-    (htag : lab.tag = .F4 ∨ lab.tag = .E6 ∨ lab.tag = .E7 ∨ lab.tag = .E8) :
-    ∃ (τ : Tag) (F : Type) (_ : Field F) (_ : Finite F),
-      (lab.tag = .F4 ∧ τ = .F4 ∨ lab.tag = .E6 ∧ τ = .E6 ∨
-        lab.tag = .E7 ∧ τ = .E7 ∨ lab.tag = .E8 ∧ τ = .E8) ∧
-      Nat.card F = 2 ^ lab.n ∧ Nonempty (R ≃* ↥(adjointGroup τ F)) :=
-  exists_mulEquiv_adjointGroup_of_markedModel_exceptional hM htag
 
 theorem exists_mulEquiv_statedSp_of_markedModel
     {R : Type} [Group R] [Finite R] {r n : ℕ}
@@ -262,7 +252,7 @@ private theorem not_dvd_card_center_e8 {K : Type} [Group K] [Finite K] {n p : �
     (a := 1) (b := 1) (c := 1) (d := 1) hM' rfl rfl
   exact not_dvd_card_center_of_dvd_one hp (by simpa using hdvd)
 
-private theorem not_dvd_card_center_of_markedModel_exceptional
+public theorem not_dvd_card_center_of_markedModel_exceptional
     {K : Type} [Group K] [Finite K] {lab : GLALabel} {p : ℕ}
     (hQ : CFSG.Open.IsQuasisimple K) (hM : MarkedModel lab (K ⧸ Subgroup.center K))
     (htag : lab.tag = .F4 ∨ lab.tag = .E6 ∨ lab.tag = .E7 ∨ lab.tag = .E8)
@@ -282,14 +272,6 @@ private theorem not_dvd_card_center_of_markedModel_exceptional
   · subst ht
     exact not_dvd_card_center_e8 hQ
       (by simpa [MarkedModel, markTag, markRank, markChar, markDeg] using hM) hp
-
-theorem not_dvd_card_center_of_markedModel_exc
-    {K : Type} [Group K] [Finite K] {lab : GLALabel} {p : ℕ}
-    (hQ : CFSG.Open.IsQuasisimple K) (hM : MarkedModel lab (K ⧸ Subgroup.center K))
-    (htag : lab.tag = .F4 ∨ lab.tag = .E6 ∨ lab.tag = .E7 ∨ lab.tag = .E8)
-    (hp : p.Prime) (hp2 : p ≠ 2) (hE6 : lab.tag = .E6 → p ≠ 3 ∨ lab.n = 1) :
-    ¬ p ∣ Nat.card (Subgroup.center K) :=
-  not_dvd_card_center_of_markedModel_exceptional hQ hM htag hp hp2 hE6
 
 private theorem not_dvd_card_center_psp {K : Type} [Group K] [Finite K] {r n p : ℕ}
     (hQ : CFSG.Open.IsQuasisimple K)
@@ -318,7 +300,7 @@ private theorem not_dvd_card_center_psp {K : Type} [Group K] [Finite K] {r n p :
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1
       (h1.trans (Nat.gcd_dvd_left 2 (2 ^ n - 1))))
 
-private theorem not_dvd_card_center_of_markedModel_symplectic
+public theorem not_dvd_card_center_of_markedModel_symplectic
     {K : Type} [Group K] [Finite K] {lab : GLALabel} {p : ℕ}
     (hQ : CFSG.Open.IsQuasisimple K) (hM : MarkedModel lab (K ⧸ Subgroup.center K))
     (htag : lab.tag = .B ∨ lab.tag = .C) (hp : p.Prime) (hp2 : p ≠ 2) :
@@ -334,19 +316,12 @@ private theorem not_dvd_card_center_of_markedModel_symplectic
       simpa [MarkedModel, markTag, markRank, markChar, markDeg] using hM
   exact not_dvd_card_center_psp hQ hM' hp hp2
 
-theorem not_dvd_card_center_of_markedModel_sp
-    {K : Type} [Group K] [Finite K] {lab : GLALabel} {p : ℕ}
-    (hQ : CFSG.Open.IsQuasisimple K) (hM : MarkedModel lab (K ⧸ Subgroup.center K))
-    (htag : lab.tag = .B ∨ lab.tag = .C) (hp : p.Prime) (hp2 : p ≠ 2) :
-    ¬ p ∣ Nat.card (Subgroup.center K) :=
-  not_dvd_card_center_of_markedModel_symplectic hQ hM htag hp hp2
-
 end
 
 section
 
 
-private theorem mem_sup_centralizer_of_innerDiag_marking
+public theorem mem_sup_centralizer_of_innerDiag_marking
     {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgroup Ω} {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hB : IsElemAbelian p B)
     {lab : GLALabel} (hlab : GLAInLambda2 lab) (hpd : ¬ p ∣ rk2DiagIndex lab)
@@ -384,16 +359,6 @@ private theorem mem_sup_centralizer_of_innerDiag_marking
     Subgroup.zpowers_le.mpr (Subgroup.subset_closure (Or.inl hφI))
   obtain ⟨r, hr⟩ := hInn (Subgroup.zpowers φ) hle hEp (Subgroup.mem_zpowers φ)
   exact mem_sup_centralizer_of_largeEvenInduces_conj θ hperf (hN hb) (by rwa [hr])
-
-theorem mem_sup_centralizer_of_innerDiag_of_not_dvd_diagIndex
-    {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgroup Ω} {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) (hB : IsElemAbelian p B)
-    {lab : GLALabel} (hlab : GLAInLambda2 lab) (hpd : ¬ p ∣ rk2DiagIndex lab)
-    (hmark : GLAMarking S (fun lab' _ _ I _ θ => lab' = lab ∧
-      B ≤ Subgroup.normalizer (S : Set Ω) ∧
-      ∀ b ∈ B, ∃ φ ∈ I, GLAInduces θ (fun l l' => (l' : Ω) = b⁻¹ * l * b) φ)) :
-    ∀ b ∈ B, b ∈ S ⊔ Subgroup.centralizer (S : Set Ω) :=
-  mem_sup_centralizer_of_innerDiag_marking hp hp2 hB hlab hpd hmark
 
 private theorem not_dvd_rk2DiagIndex_of_exceptional_tag
     {p : ℕ} (hp : p.Prime) {t : CFSG.Assembly.LargeEvenLieTag} {r n : ℕ}

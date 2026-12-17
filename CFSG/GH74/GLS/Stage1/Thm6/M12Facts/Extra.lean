@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.M12Facts.Sub
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -53,11 +54,8 @@ theorem card_pR : Nat.card {p : NF // pR p} = 32 := by
 section
 variable {G : Type*} [Group G] {S : Subgroup G} {a b y x : G} (h : M12Data S a b y x)
 
-theorem inv_eq_pow3 {g : G} (hg : g ^ 4 = 1) : g⁻¹ = g ^ 3 := by
-  rw [eq_comm, ← mul_eq_one_iff_eq_inv, ← pow_succ]; exact hg
-
 theorem R1_eq : Subgroup.closure ({a⁻¹ * b, a * b * y} : Set G) = nfSub h pR1 closed_pR1 := by
-  have hg1 : a⁻¹ * b = nu a b y x (3, 1, 0, 0) := by simp [nu, inv_eq_pow3 h.ha]
+  have hg1 : a⁻¹ * b = nu a b y x (3, 1, 0, 0) := by simp [nu, inv_eq_pow_three h.ha]
   have hg2 : a * b * y = nu a b y x (1, 1, 1, 0) := by simp [nu]
   apply le_antisymm
   · rw [Subgroup.closure_le]

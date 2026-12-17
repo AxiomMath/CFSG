@@ -15,17 +15,6 @@ open Module QuadraticMap CFSG.RankThree.Classical2 CFSG.GroupTheory.WeirSylow
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {V : Type} [AddCommGroup V] [Module F V]
   [FiniteDimensional F V] {Q : QuadraticForm F V} {p : ℕ}
 
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-theorem eq_zero_of_map_eq_zero_of_mem_plane {m : ℕ} {U : Fin m → Submodule F V} (hU : IsPlaneSystem Q U)
-    (k : Fin m) {x : V} (hx : x ∈ U k) (hQx : Q x = 0) : x = 0 := by
-  by_contra hx0
-  refine hU.not_isPlusType k ⟨Submodule.span F {(⟨x, hx⟩ : U k)}, ?_, ?_⟩
-  · rw [finrank_span_singleton (fun h => hx0 (congrArg Subtype.val h)), hU.finrank_eq k]
-  · intro y hy
-    obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hy
-    show Q (c • x) = 0
-    rw [QuadraticMap.map_smul, hQx, smul_zero]
-
 omit [Finite F] [CharP F 2] in
 theorem iSup_eq_top_of_finrank {m : ℕ} {U : Fin m → Submodule F V} (hU : IsPlaneSystem Q U)
     (hdim : Module.finrank F V = 2 * m) : ⨆ k, U k = ⊤ := by
@@ -200,20 +189,6 @@ private theorem eq_bot_of_separated_aux3 {m : ℕ} {U : Fin m → Submodule F V}
     have hv0 : v = 0 := ih hmap' hfree' hv hvfix
     simp [hu0, hv0]
 
-omit [CharP F 2] in
-private theorem eq_bot_of_separated_aux4 {m : ℕ} {U : Fin m → Submodule F V} {ρ : Fin m → ↥(orthDerived Q)}
-    {T : Subgroup ↥(orthDerived Q)} (hF : IsPlaneFrame Q p U ρ T) {g : ↥(orthDerived Q)}
-    (hg : g ∈ T) (k : Fin m) : ∀ x ∈ U k, (g : V ≃ₗ[F] V) x ∈ U k := by
-  intro x hx
-  obtain ⟨n, hn⟩ := hF.exists_pow_apply_eq hg k
-  have hpow : ∀ m : ℕ, (((ρ k : V ≃ₗ[F] V) ^ m) x) ∈ U k := by
-    intro m
-    induction m with
-    | zero => simpa using hx
-    | succ m ih => rw [pow_succ', mul_apply_eq_comp]; exact hF.maps_to k _ ih
-  rw [hn x hx]
-  exact hpow n
-
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem eq_bot_of_separated_aux5 {m : ℕ} {U : Fin m → Submodule F V}
     (hF : IsPlaneSystem Q U) {W : Submodule F V} (hTS : ∀ x ∈ W, Q x = 0)
@@ -221,7 +196,7 @@ private theorem eq_bot_of_separated_aux5 {m : ℕ} {U : Fin m → Submodule F V}
   intro hs
   by_cases hs0 : s = ∅
   · exact hs (by simp [hs0])
-  · obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.2 hs0
+  · obtain ⟨a, ha⟩ := Finset.ne_empty_iff_nonempty.1 hs0
     have hsa : s = {a} := by
       refine Finset.Subset.antisymm ?_ (Finset.singleton_subset_iff.2 ha)
       intro b hb
@@ -252,9 +227,9 @@ private theorem eq_bot_of_separated_aux6 {m : ℕ} {U : Fin m → Submodule F V}
     (fun x hx => eq_bot_of_separated_aux1 (U := U) (g := (g : V ≃ₗ[F] V)) (s := S₂)
       (fun k hk => hfix2 k hk) hx)
     (fun y hy => eq_bot_of_separated_aux2 (U := U) (g := (g : V ≃ₗ[F] V)) (s := S₁)
-      (fun k _ => eq_bot_of_separated_aux4 hF (hGT hgG) k) hy)
+      (fun k _ => StandardType.mapsTo_of_mem_frame hF (hGT hgG) k) hy)
     (fun y hy hyfix => eq_bot_of_separated_aux3 (U := U) (g := (g : V ≃ₗ[F] V)) (s := S₁)
-      hF.toIsPlaneSystem (fun k _ => eq_bot_of_separated_aux4 hF (hGT hgG) k)
+      hF.toIsPlaneSystem (fun k _ => StandardType.mapsTo_of_mem_frame hF (hGT hgG) k)
       (fun k hk => hfree1 k hk) hy hyfix)
     (hinv g hgG)
   have hne : (W ⊓ (⨆ k ∈ S₂, U k)) ⊔ (W ⊓ (⨆ k ∈ S₁, U k)) ≠ ⊥ := by

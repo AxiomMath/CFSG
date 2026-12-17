@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.AschTight.S19NIdx
 public import CFSG.ClassicalInvolution.AschTight.S19LTrace
 public import CFSG.ClassicalInvolution.AschTight.S19LU
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Trace
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -46,11 +50,6 @@ theorem trace_eq_zero_of_mul_self_eq_neg_one (N : SL(2, F))
       linear_combination h11 + hdet
     exact (mul_eq_zero.mp this).resolve_right hne
   exact hne (by rw [ha, hd, add_zero])
-
-theorem trace_map_ringEquiv (σ : F ≃+* F) (A : Matrix (Fin 2) (Fin 2) F) :
-    Matrix.trace (A.map σ) = σ (Matrix.trace A) := by
-  rw [Matrix.trace_fin_two, Matrix.trace_fin_two, map_add]
-  rfl
 
 theorem false_of_trace_cube_eq (h2 : (2 : F) ≠ 0) (M : SL(2, F))
     (h4 : (M : Matrix (Fin 2) (Fin 2) F) * (M : Matrix (Fin 2) (Fin 2) F) *
@@ -107,7 +106,7 @@ theorem slProj_eq_neg_one {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
     exact hI.ne_one hmem
   have hz2 : S1911.slProj K e ⟨z, hI.mem⟩ ^ 2 = 1 := by
     rw [← map_pow, sq, show (⟨z, hI.mem⟩ : K) * ⟨z, hI.mem⟩ = 1 from Subtype.ext hI.sq, map_one]
-  exact CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 _ hz2 hz1
+  exact SL2_coe_eq_neg_one_of_sq h2 _ hz2 hz1
 
 theorem false_of_conj_eq_z_mul [IsSimpleGroup G] (hd : Sec19Data p f K z S W) {y : G}
     (hyN : y ∈ Subgroup.normalizer (K : Set G)) (hyH : y ∈ sec19X K z ⊔ centralizerModOdd ⊤ K)
@@ -199,7 +198,7 @@ theorem mem_of_zpow [IsSimpleGroup G] (hd : Sec19Data p f K z S W) (hq : p ^ f =
     (hyε : ∀ x ∈ Subgroup.zpowers c₀, y * x * y⁻¹ = x ^ ε) :
     y ∈ sec19X K z ⊔ centralizerModOdd ⊤ K := by
   by_contra hyH
-  obtain ⟨rfl, rfl⟩ := eq_three_two Fact.out hq
+  obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_nine Fact.out hq
   have hI := isUniqueInvolution_of_tight hd.tight.toTightBranch
   obtain ⟨⟨e⟩, hFcard, hF, h3⟩ := Hall196.exists_data_of_tightBranchD hd.tight
   let n : Subgroup.normalizer (K : Set G) := ⟨y, hyN⟩
@@ -233,13 +232,13 @@ theorem mem_of_zpow [IsSimpleGroup G] (hd : Sec19Data p f K z S W) (hq : p ^ f =
   have htr := congrArg
     (fun A : SL(2, GaloisField 3 2) =>
       Matrix.trace (A : Matrix (Fin 2) (Fin 2) (GaloisField 3 2))) hbM
-  simp only [coe_semilinHom, Matrix.trace_units_conj, trace_map_ringEquiv] at htr
+  simp only [coe_semilinHom, Matrix.trace_units_conj, trace_map_two] at htr
   have hinv : Matrix.trace ((M ^ ε : SL(2, GaloisField 3 2)) :
       Matrix (Fin 2) (Fin 2) (GaloisField 3 2)) =
         Matrix.trace (M : Matrix (Fin 2) (Fin 2) (GaloisField 3 2)) := by
     rcases hε with rfl | rfl
     · rw [zpow_one]
-    · rw [zpow_neg_one, S19L.trace_inv_sl2]
+    · rw [zpow_neg_one, trace_inv_sl2]
   rw [hinv, hfrob] at htr
   have h4 : (M : Matrix (Fin 2) (Fin 2) (GaloisField 3 2)) *
       (M : Matrix (Fin 2) (Fin 2) (GaloisField 3 2)) *
@@ -256,10 +255,6 @@ theorem mem_of_zpow [IsSimpleGroup G] (hd : Sec19Data p f K z S W) (hq : p ^ f =
       Matrix.SpecialLinearGroup.coe_mul]
   exact false_of_trace_cube_eq h2 M h4 htr
 
-omit [Finite G] in
-theorem conj_inv_zpow (c x : G) (k : ℤ) : (c⁻¹ * x * c) ^ k = c⁻¹ * x ^ k * c := by
-  simpa using (conj_zpow (a := c⁻¹) (b := x) (i := k))
-
 theorem mem_of_zpow_conj [IsSimpleGroup G] (hd : Sec19Data p f K z S W) (hq : p ^ f = 9)
     {c y : G} (hyN : y ∈ Subgroup.normalizer ((conjSub c K : Subgroup G) : Set G)) {c₀ : G}
     (hc₀K : c₀ ∈ conjSub c K) {N : ℕ} (hN : orderOf c₀ = 2 ^ N) (h8 : 8 ≤ orderOf c₀) {ε : ℤ}
@@ -274,10 +269,10 @@ theorem mem_of_zpow_conj [IsSimpleGroup G] (hd : Sec19Data p f K z S W) (hq : p 
   · intro x hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     have h1 := hyε (c₀ ^ k) (Subgroup.zpow_mem_zpowers c₀ k)
-    rw [conj_inv_zpow c c₀ k]
+    rw [ComponentClassification.Sol78.F514.conj_inv_zpow c c₀ k]
     calc c⁻¹ * y * c * (c⁻¹ * c₀ ^ k * c) * (c⁻¹ * y * c)⁻¹ =
         c⁻¹ * (y * c₀ ^ k * y⁻¹) * c := by group
       _ = c⁻¹ * (c₀ ^ k) ^ ε * c := by rw [h1]
-      _ = (c⁻¹ * c₀ ^ k * c) ^ ε := (conj_inv_zpow c _ ε).symm
+      _ = (c⁻¹ * c₀ ^ k * c) ^ ε := (ComponentClassification.Sol78.F514.conj_inv_zpow c _ ε).symm
 
 end CFSG.ClassicalInvolution.Disconnected.AschTight.S19N

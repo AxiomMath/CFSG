@@ -16,6 +16,7 @@ public import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import Certificates.Data.CFSGNative.MonsterB.Co2Matrix
 public import CFSG.Monster.B.TwoA.Unitary.Bridge
 public import CFSG.Monster.B.TwoA.Unitary.ActionInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public noncomputable section
 
@@ -49,7 +50,7 @@ theorem c012Hyp : MonoHyp C012 P2 where
     refine ⟨permWord_mem_of_mem_AutPerm p.2 ha.1, ?_, ?_⟩
     · have h := ceqHyp.preserves p (P2_le_Ppair hp) a (mem_Ceq.2 ⟨ha.1, ha.2.1⟩)
       exact (mem_Ceq.1 h).2
-    · rw [permWord_apply', permWord_apply']
+    · rw [CFSG.Monster.Visible.permWord_apply', CFSG.Monster.Visible.permWord_apply']
       have hp' := P2.inv_mem hp
       have h2 : ((p⁻¹ : AutPerm) : Equiv.Perm (Fin 24)) 2 = 2 := (mem_P2.1 hp').2
       rw [← coe_inv_autPerm, h2]
@@ -69,8 +70,6 @@ theorem mk_eq_sigmaW_iff
   change (x : L2) - sigmaCls ∈ vLineL v0 ↔ _
   rw [mem_vLineL, sub_eq_zero, sub_eq_iff_eq_add, add_comm, sigmaCls_add_v0]
 
-theorem zmod_add_eq_zero_iff : ∀ s t : ZMod 2, s + t = 0 ↔ s = t := by decide
-
 theorem monomial_fix_sigma_iff
     {a : C} {p : AutPerm}
     (hk : (QuotientGroup.mk (gO a * PO p) : OLq) ∈ Kstab v0) :
@@ -84,7 +83,7 @@ theorem monomial_fix_sigma_iff
   rw [kOp_mk, modTwoEnd_gO_mul_PO_pairCls a p (by decide),
     pairCls_eq_iff ((p : Equiv.Perm (Fin 24)).injective.ne (by decide)) (by decide),
     pairCls_eq_iff ((p : Equiv.Perm (Fin 24)).injective.ne (by decide)) (by decide), zero_add,
-    zmod_add_eq_zero_iff]
+    mixedParity_zero_iff]
   rcases (mem_Ppair_iff p).1 hp with ⟨h0, -⟩ | ⟨h0, -⟩ <;> rw [h0] <;>
     constructor <;> intro h
   · rcases h with ⟨⟨-, h2⟩ | ⟨h2, -⟩, ha⟩ | ⟨⟨h2, -⟩ | ⟨h2, -⟩, -⟩
@@ -218,8 +217,6 @@ theorem natCard_UsigW :
   change Nat.card (C012 ⧸ ΩIn C012) * Nat.card P2 = 20643840
   rw [natCard_C012_quot, natCard_P2]
   norm_num
-
-theorem permGens_perm : ∀ k < permGens.size, PermArr permGens[k]! = true := by decide +kernel
 
 theorem permGens_size : permGens.size = 6 := rfl
 
@@ -358,7 +355,7 @@ theorem mk_gO_mem_H6 {a : C} (ha : (a : Fin 24 → ZMod 2) ∈ C012) :
     | smul c x _ hx =>
       obtain ⟨hx', hx''⟩ := hx
       refine ⟨C.smul_mem c hx', ?_⟩
-      rcases zmod2_cases' c with rfl | rfl
+      rcases CFSG.zmod2_cases c with rfl | rfl
       · have e : (⟨(0 : ZMod 2) • x, C.smul_mem 0 hx'⟩ : C) = 0 := Subtype.ext (zero_smul _ x)
         rw [e, gO_zero, QuotientGroup.mk_one]
         exact one_mem _

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarE6ThreeIndex
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeBstar
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagMpStdE6Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -50,7 +52,7 @@ theorem recipeID_iff_hatAut (φ : MulAut (RecipeGroup .E6 K)) :
   have hJnormal : J.Normal := hJker.symm ▸ inferInstance
   obtain ⟨T, hTx, hTy⟩ := InnerDiagE6.exists_largeEvenChevEquiv (τ := .E6) (K := K)
   have hZ : Subgroup.center ↥(LargeEvenChevGroup (Tag.cartan .E6) K) = ⊥ :=
-    InnerDiagE6.center_eq_bot_of_mulEquiv T
+    center_eq_bot_congr T
       (CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .E6) (K := K))
   let e₀ : RecipeGroup .E6 K ≃* adjointGroup .E6 K :=
     (centerQuotEquivOfBot hZ).trans T.symm
@@ -76,11 +78,11 @@ theorem recipeID_iff_hatAut (φ : MulAut (RecipeGroup .E6 K)) :
     ext x
     constructor
     · rintro ⟨y, ⟨r, rfl⟩, rfl⟩
-      exact ⟨e₀ r, (mulAut_congr_conj e₀ r).symm⟩
+      exact ⟨e₀ r, (congr_conj_eq e₀ r).symm⟩
     · rintro ⟨c, rfl⟩
       exact ⟨MulAut.conj (e₀.symm c), ⟨e₀.symm c, rfl⟩, by
         change MulAut.congr e₀ (MulAut.conj (e₀.symm c)) = MulAut.conj c
-        rw [mulAut_congr_conj, MulEquiv.apply_symm_apply]⟩
+        rw [congr_conj_eq, MulEquiv.apply_symm_apply]⟩
   have hDiag : (MulAut.congr e₀).toMonoidHom '' LargeEvenChevDiagImage Tag.E6.cartan K
       (LargeEvenChevH Tag.E6.cartan K false) = ↑(rootDiagAutHom .E6 K).range := by
     ext x

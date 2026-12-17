@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec4.Item413Setup
 public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -65,7 +67,7 @@ theorem card_quotient_center_dvd {K : Subgroup X} (hK : K ≤ Subgroup.center X)
 theorem false_of_mulEquiv_projSU_three_two (hq : CFSG.IsQuasisimple X)
     (e : X ≃* projSU 3 2 1) : False := by
   have := Sec13.isSolvable_projSU_two
-  exact false_of_isQuasisimple_of_isSolvable hq
+  exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq
     (Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective)
 
 theorem false_of_mulEquiv_statedSU_three_two (hq : CFSG.IsQuasisimple X) {K : Type} [Field K]
@@ -79,7 +81,7 @@ theorem false_of_mulEquiv_statedSU_three_two (hq : CFSG.IsQuasisimple X) {K : Ty
     CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := 3)
       (b := 3) Nat.prime_two Nat.prime_three (by norm_num)
       (by rw [← Nat.card_eq_fintype_card, hcard]; norm_num)
-  exact false_of_isQuasisimple_of_isSolvable hq
+  exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq
     (Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective)
 
 end Transport
@@ -296,7 +298,7 @@ theorem isSpecial413_of_le_inner (hin : Inputs413)
     by_cases hsM : s = .McL
     · subst hsM
       have hZ : Subgroup.center X = ⊥ :=
-        center_eq_bot_of_mulEquiv e₁ (hZspor .McL (by simp [sporadicCovers46]))
+        GorensteinWalter.center_eq_bot_of_mulEquiv e₁ (hZspor .McL (by simp [sporadicCovers46]))
       exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hZ, Or.inr (Or.inl ⟨e₁⟩)⟩)))
     · exact (false_of_rankInnerModel e₁ hB hBi hk hk4 (hin.rankSporadic s hs hsM)).elim
   ·

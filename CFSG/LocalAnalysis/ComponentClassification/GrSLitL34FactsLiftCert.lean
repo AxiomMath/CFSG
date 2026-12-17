@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsInvCentModel
-public import Certificates.Certificate22212
+import Certificates.Kernel.L34Cov.Lift22212
+public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsLiftCertInputs
 
 public section
 
@@ -15,7 +16,7 @@ structure LiftParts : Prop where
   norm : liftNormOK = true
 
 theorem liftParts : LiftParts :=
-  ⟨Certificates.certificate22212.1, Certificates.certificate22212.2⟩
+  ⟨CertificateChecks.KernelL34Cov.facts22212.1, CertificateChecks.KernelL34Cov.facts22212.2⟩
 
 theorem cv_spec_lift
     {s : List (Fin 2 × Bool) × ℕ × ℕ × ℕ} (hs : s ∈ liftSpecs) :
@@ -47,7 +48,7 @@ theorem sigma_liftW0 : sigma (cv liftW0) = wordPerm (tg 4) := by
 theorem conj_r_mem_T0 :
     (∀ t ∈ T0, r₂ * t * r₂⁻¹ ∈ T0) ∧ ∀ t ∈ T0, r₃ * t * r₃⁻¹ ∈ T0 := by
   have h := liftParts.norm
-  simp only [liftNormOK, Bool.and_eq_true, allBelow_eq_true] at h
+  simp only [liftNormOK, Bool.and_eq_true, KS.BfsReplay.allBelow_iff] at h
   have hr₂ : TabRep r₂T r₂⁻¹ := by rw [inv_eq_of_mul_eq_one_right r₂_mul_self]; exact tabRep_r₂
   have hr₃ : TabRep r₃T r₃⁻¹ := by rw [inv_eq_of_mul_eq_one_right r₃_mul_self]; exact tabRep_r₃
   refine ⟨fun t ht => ?_, fun t ht => ?_⟩

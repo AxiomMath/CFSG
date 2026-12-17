@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.S111BA5Tv
 public import CFSG.LargeExtraspecial.S97RXLam
 public import CFSG.LargeExtraspecial.S9SevenB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -38,7 +39,7 @@ theorem map_eq_of_max (hmax : ∀ h' k' (m' : S.M), BadPair S g A h' k' m' →
   exfalso
   set O := O2Sub (S9.X97 S k m) with hO
   have hmem' : ((y : G) * k) * S.z * ((y : G) * k)⁻¹ ∈ A.map (MulAut.conj (y : G)).toMonoidHom :=
-    mem_map_conj_iff.mpr (by
+    mem_map_conj_iff'.mpr (by
       rw [show (y : G)⁻¹ * ((y : G) * k * S.z * ((y : G) * k)⁻¹) * y = k * S.z * k⁻¹ by group]
       exact P.mem)
   have P₁ : Pair111 S g A (y : G) k ((y : G) * k) :=
@@ -110,7 +111,7 @@ theorem false_of_forall_map_clSub
   have hb : S.cl (((m : G) * k) * S.z * ((m : G) * k)⁻¹) ∈ S9.Ut S k (S9.X97 S k m) := by
     rw [← S9.Ut_mul_eq P.hy.hyp4 m le_sup_left le_sup_right]
     exact S9.cl_mem_Ut _
-  exact cl_conj_z_ne_zero S P.memQ' P.ne'
+  exact Setting.cl_conj_z_ne_zero S P.memQ' P.ne'
     (P.eq_zero_of_mem_clSub (hU hb) (S.cl_mem_clSub P.mem' P.memQ'))
 
 theorem false_of_meet (hmax : ∀ h' k' (m' : S.M), BadPair S g A h' k' m' →

@@ -12,21 +12,6 @@ namespace CFSG.StandardType.TablePThreeKG
 open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.AlgebraicGroups CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem rawDatum_elim_const' {lab : LargeEvenLabel} {Q : Prop}
-    (h : LargeEvenRawDatum lab (fun _ _ _ _ => Q)) : Q := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t
-  all_goals dsimp only [LargeEvenRawDatum, LargeEvenRecipeLinear, LargeEvenRecipeUnitary,
-    LargeEvenRecipeSymplectic, LargeEvenRecipeOmegaPlus, LargeEvenRecipeOmegaMinus,
-    LargeEvenRecipeChevalley, LargeEvenRecipeTwisted, LargeEvenRecipeSuzuki,
-    LargeEvenRecipeG2Derived, LargeEvenRecipeTwF4Inherited] at h
-  all_goals try split_ifs at h
-  all_goals first
-    | (obtain ⟨K, i1, i2, hK, b, c, hbc, hq⟩ := h
-       exact hq)
-    | (obtain ⟨K, i1, i2, hK, hq⟩ := h
-       exact hq)
-
 private theorem e6CompLabel_rank_ne_one_of_tag_A {q : ℕ} {lab : LargeEvenLabel}
     (h : E6CompLabel q lab) (ht : lab.tag = .A) : lab.rank ≠ 1 := by
   rintro hr
@@ -92,7 +77,7 @@ theorem kg5f_E6eps
   have hconcl : (lab0.tag = .E6 ∨ lab0.tag = .twE6) ∧
       ∃ lab' : LargeEvenLabel, LargeEvenInLambda2 lab' ∧
         GGHasLabel lab' (J ⧸ Subgroup.center J) ∧ E6CompLabel (2 ^ lab0.n) lab' :=
-    rawDatum_elim_const'
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono
         (Q' := fun _ _ _ _ => (lab0.tag = .E6 ∨ lab0.tag = .twE6) ∧
           ∃ lab' : LargeEvenLabel, LargeEvenInLambda2 lab' ∧
@@ -105,7 +90,7 @@ theorem kg5f_E6eps
     rintro R _ I F ⟨-, -, θ, -⟩
     exact ⟨θ⟩
   have hAprop : labA.tag = .A ∧ labA.rank = 1 :=
-    rawDatum_elim_const'
+    GGDichotomy.rawDatum_elim_const
       (largeEvenRawDatum_mono (fun R _ I F h => h.2.2.elim fun _ hh => hh) hrawA)
   have hrigid : GGLabelRigidInput := ggLabelRigidInput_holds
   have hIso : GGLabelIso labA lab' :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5InvolutionMoved
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OddCore
 
 public section
 

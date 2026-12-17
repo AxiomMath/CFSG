@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.PreambleHSU
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CentralizerSetupFittingNormal
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseComponentData
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG
 end CFSG
@@ -46,7 +47,7 @@ public theorem secondCase_sylow_intersection_not_le_component_of_fitting_central
   have hSleNFU : (c.S : Subgroup G) ≤
       Subgroup.normalizer (c.FU : Set G) :=
     (centralizerSetup_S_le_H c).trans
-      (le_normalizer_of_isNormalIn (centralizerSetup_FU_isNormalIn_H c))
+      (le_normalizer_of_isNormalIn_local (centralizerSetup_FU_isNormalIn_H c))
   have hinner : (c.S : Subgroup G) ⊓
       Subgroup.normalizer
         ((((c.S : Subgroup G) ⊓ d.E) : Subgroup G) : Set G) ≤ w.M := by
@@ -54,7 +55,7 @@ public theorem secondCase_sylow_intersection_not_le_component_of_fitting_central
     have hxNC : x ∈ Subgroup.normalizer
         (Subgroup.centralizer
           ((((c.S : Subgroup G) ⊓ d.E) : Subgroup G) : Set G) : Set G) :=
-      normalizer_le_normalizer_centralizer_subgroup
+      normalizer_le_centralizer_normalizer
         (((c.S : Subgroup G) ⊓ d.E) : Subgroup G) hx.2
     have hxNF : x ∈ Subgroup.normalizer
         ((c.FU ⊓ Subgroup.centralizer

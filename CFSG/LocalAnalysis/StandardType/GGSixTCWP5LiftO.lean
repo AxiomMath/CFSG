@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4UFrameO
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4Lift
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -36,7 +37,7 @@ theorem GGTCUFrameO.range_langHom : fr.langHom.range = fr.Θ.range := by
     obtain ⟨g, hg⟩ := QuotientGroup.mk_surjective q
     exact ⟨g, by simpa [GGTCUFrameO.langHom] using congrArg fr.Θ (by simpa using hg)⟩
 
-private theorem w5L_commutator_mem_center_of_lang_commute
+public theorem w5L_commutator_mem_center_of_lang_commute
     (hBN : B ≤ Subgroup.normalizer (G₀ : Set X))
     {D₁ : Subgroup X} (hD : D₁ ≤ B) {K : Subgroup X} (hKG : K ≤ G₀)
     (hcomm : fr.JimgO K ≤
@@ -161,7 +162,7 @@ theorem GGTCUFrameO.exists_component_lift (hBN : B ≤ Subgroup.normalizer (G₀
   refine ⟨K, hKG, ⟨le_inf hKG hKd, ?_, ?_⟩, hJL⟩
   · have h := CFSG.Open.IsSubnormal.map G₀.subtype hsub
     rwa [hmapC₂] at h
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       (Subgroup.equivMapOfInjective K₀ G₀.subtype Subtype.val_injective).symm hq
 
 @[expose] noncomputable def GGTCUFrameO.restrictJ {K : Subgroup X} (hKG : K ≤ G₀) :
@@ -294,7 +295,7 @@ theorem GGTCUFrameO.zpowers_le_normalizer (hBN : B ≤ Subgroup.normalizer (G₀
       rw [map_mul, map_inv]
       have hq' : fr.langHom k₀ = fr.langHom (φ k') := hq
       rw [hq', inv_mul_cancel]
-    have hPK := perfect_le_of_le_sup_center hP hle
+    have hPK := ggTBJsudB_le_of_le_sup_center hP hle
     have hk₁ : φ (⟨k, hKG hk⟩ : ↥G₀) ∈ K₀ :=
       hPK ⟨⟨k, hKG hk⟩, Subgroup.mem_subgroupOf.2 hk, rfl⟩
     have hkX : ((φ (⟨k, hKG hk⟩ : ↥G₀)) : X) ∈ K := Subgroup.mem_subgroupOf.1 hk₁

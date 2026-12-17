@@ -19,13 +19,9 @@ variable {Γ : Type} [Group Γ]
 theorem cStarIn_le (G T : Subgroup Γ) : cStarIn G T ≤ G :=
   sup_le inf_le_left (cgsIn_le G (baum T))
 
-theorem cgsIn_mono {H H' S : Subgroup Γ} (h : H ≤ H') : cgsIn H S ≤ cgsIn H' S :=
-  iSup_mono fun _ => iSup_mono fun _ => iSup_mono fun _ => iSup_mono fun _ =>
-    inf_le_inf_right _ h
-
 theorem cStarIn_mono {G G' : Subgroup Γ} (T : Subgroup Γ) (h : G ≤ G') :
     cStarIn G T ≤ cStarIn G' T :=
-  sup_le_sup (inf_le_inf_right _ h) (cgsIn_mono h)
+  sup_le_sup (inf_le_inf_right _ h) (AGLEmbedding.AscEightFour.cgsIn_mono h)
 
 theorem centralizer_le_cStarIn (G T : Subgroup Γ) :
     G ⊓ Subgroup.centralizer (omegaOneCenterOf T : Set Γ) ≤ cStarIn G T := le_sup_left
@@ -64,9 +60,9 @@ theorem isElemAbelian_sup_of_le_centralizer {A V : Subgroup Γ} (hA : IsElemAbel
     IsElemAbelian 2 (A ⊔ V) := by
   have hn : A ≤ Subgroup.normalizer (V : Set Γ) := hAV.trans (Subgroup.centralizer_le_normalizer _)
   have hAc : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a := fun a ha a' ha' =>
-    GammaExtra.isMulCommutative_iff_forall.mp hA.1 a ha a' ha'
+    wsup_isMulCommutative_iff.mp hA.1 a ha a' ha'
   have hVc : ∀ v ∈ V, ∀ v' ∈ V, v * v' = v' * v := fun v hv v' hv' =>
-    GammaExtra.isMulCommutative_iff_forall.mp hV.1 v hv v' hv'
+    wsup_isMulCommutative_iff.mp hV.1 v hv v' hv'
   have hAVc : ∀ a ∈ A, ∀ v ∈ V, a * v = v * a := fun a ha v hv =>
     (Subgroup.mem_centralizer_iff.mp (hAV ha) v hv).symm
   have hdec : ∀ x ∈ A ⊔ V, ∃ a ∈ A, ∃ v ∈ V, a * v = x := by
@@ -75,7 +71,7 @@ theorem isElemAbelian_sup_of_le_centralizer {A V : Subgroup Γ} (hA : IsElemAbel
     rw [Subgroup.coe_mul_of_left_le_normalizer_right A V hn] at hx'
     exact hx'
   have hcomm : IsMulCommutative ↥(A ⊔ V) := by
-    refine GammaExtra.isMulCommutative_iff_forall.mpr fun x hx y hy => ?_
+    refine wsup_isMulCommutative_iff.mpr fun x hx y hy => ?_
     obtain ⟨a, ha, v, hv, rfl⟩ := hdec x hx
     obtain ⟨a', ha', v', hv', rfl⟩ := hdec y hy
     calc a * v * (a' * v') = a * (v * a') * v' := by group

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchSPrime
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -21,13 +23,13 @@ theorem index_two_ext [Finite G] {T₁ M : Subgroup G} {t y : G} (hMT : M ≤ T�
     M ⊔ zpowers y ≤ T₁ ⊔ zpowers y ∧ (M ⊔ zpowers y).relIndex (T₁ ⊔ zpowers y) = 2 ∧
       (∀ h ∈ T₁ ⊔ zpowers y, ∀ x ∈ M ⊔ zpowers y, h * x * h⁻¹ ∈ M ⊔ zpowers y) ∧
       t ∉ M ⊔ zpowers y := by
-  have hyNM : y ∈ normalizer (M : Set G) := mem_normalizer_of_maps hyM
+  have hyNM : y ∈ normalizer (M : Set G) := mem_normalizer_of_forall hyM
   have hy2T : y * y ∈ T₁ := hMT hy2
   have hMT₂ : M ⊔ zpowers y ≤ T₁ ⊔ zpowers y := sup_le_sup_right hMT _
   have memM₂ : ∀ g, g ∈ M ⊔ zpowers y ↔ g ∈ M ∨ g * y⁻¹ ∈ M := fun g =>
-    mem_sup_zpowers_iff hyNM hy2
+    mem_sup_zpowers_of_sq_mem hyNM hy2
   have memT₂ : ∀ g, g ∈ T₁ ⊔ zpowers y ↔ g ∈ T₁ ∨ g * y⁻¹ ∈ T₁ := fun g =>
-    mem_sup_zpowers_iff hyN hy2T
+    mem_sup_zpowers_of_sq_mem hyN hy2T
   have hyinv : y⁻¹ ∉ T₁ := fun h => hyT (by simpa using T₁.inv_mem h)
   have htM₂ : t ∉ M ⊔ zpowers y := by
     rw [memM₂]
@@ -40,13 +42,13 @@ theorem index_two_ext [Finite G] {T₁ M : Subgroup G} {t y : G} (hMT : M ≤ T�
     have := (mem_normalizer_iff.1 (inv_mem hyNM) _).1 h
     simpa [mul_assoc] using this
   have hytyT : y * t * y⁻¹ ∈ T₁ := (mem_normalizer_iff.1 hyN t).1 htT
-  have htT₂ : t ∈ T₁ ⊔ zpowers y := mem_sup_left htT
+  have htT₂ : t ∈ T₁ ⊔ zpowers y := Subgroup.mem_sup_left htT
   have hdvd : (M ⊔ zpowers y).relIndex (T₁ ⊔ zpowers y) ∣ 2 := by
     refine relIndex_dvd_two_iff.2 ⟨t, htT₂, fun b hb => ?_⟩
     rcases (memT₂ b).1 hb with hbT | hbT
     · rcases Classical.em (b ∈ M) with h | h
-      · exact Or.inr (mem_sup_left h)
-      · exact Or.inl (mem_sup_left (by
+      · exact Or.inr (Subgroup.mem_sup_left h)
+      · exact Or.inl (Subgroup.mem_sup_left (by
           rw [mul_mem_of_relIndex_two hM hbT htT]
           exact iff_of_false h htM))
     · rcases Classical.em (b * y⁻¹ ∈ M) with h | h

@@ -17,9 +17,6 @@ namespace S143
 
 namespace InspW2
 
-theorem mem_pCore_iff {G : Type} [Group G] {H : Subgroup G} (a : ↥H) :
-    a ∈ CFSG.pCore 2 ↥H ↔ (a : G) ∈ pCoreOf 2 H := (CFSG.mem_openPCoreOf_iff a).symm
-
 section Edata
 
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G} {g : G} {A : Subgroup G} {t d x : G}
@@ -57,7 +54,7 @@ theorem exists_E_data (h : Ctx T M g A t d x) (hf : Wp1 T d x) :
   have hker : E0' ⊓ (gwMk d x).ker = ⊥ := by
     rw [eq_bot_iff]
     rintro e ⟨he, hek⟩
-    have heP : (e : G) ∈ pCoreOf 2 (Gw d x) := (mem_pCore_iff e).mp (by
+    have heP : (e : G) ∈ pCoreOf 2 (Gw d x) := (szN4_mem_pCore_iff e).mp (by
       rwa [QuotientGroup.ker_mk'] at hek)
     have : (e : G) ∈ E0 ⊓ pCoreOf 2 (Gw d x) := ⟨Subgroup.mem_subgroupOf.mp he, heP⟩
     rw [E0_inf_P h hf, Subgroup.mem_bot] at this
@@ -92,7 +89,7 @@ theorem exists_E_data (h : Ctx T M g A t d x) (hf : Wp1 T d x) :
     have h2 := (QuotientGroup.eq (s := CFSG.pCore 2 ↥(Gw d x))).mp h1
     have hu : (xG * e * xG⁻¹)⁻¹ * e ∈ E0' := E0'.mul_mem (E0'.inv_mem (hconj e he)) he
     have hP : (((xG * e * xG⁻¹)⁻¹ * e : ↥(Gw d x)) : G) ∈ pCoreOf 2 (Gw d x) :=
-      (mem_pCore_iff _).mp h2
+      (szN4_mem_pCore_iff _).mp h2
     have h3 : (((xG * e * xG⁻¹)⁻¹ * e : ↥(Gw d x)) : G) ∈ E0 ⊓ pCoreOf 2 (Gw d x) :=
       ⟨Subgroup.mem_subgroupOf.mp hu, hP⟩
     rw [E0_inf_P h hf, Subgroup.mem_bot] at h3

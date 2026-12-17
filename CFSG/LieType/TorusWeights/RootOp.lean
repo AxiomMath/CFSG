@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.TorusWeights.Basic
 public import CFSG.RepresentationTheory.SL2NatSum.ChooseTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

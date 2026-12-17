@@ -52,6 +52,7 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import CFSG.ClassicalInvolution.RouteD.ExoticD4FourLift
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -188,9 +189,9 @@ theorem ca_of_cliques_comm (hnab : ∃ x y : G, x * y ≠ y * x)
   have hJM : J ∈ outerSet Ω M := by
     refine ⟨⟨hJ, Or.inr (hJc M hM)⟩, fun h => ?_⟩
     obtain ⟨L, hL, hLM, hnc⟩ := exists_noncommuting_outer S hloc hN hM
-    have hLJ : L ∈ cnbhd Ω J := ⟨hL.1.1, Or.inr (commutes_symm (hJc L hL))⟩
+    have hLJ : L ∈ cnbhd Ω J := ⟨hL.1.1, Or.inr (Commutes.symm (hJc L hL))⟩
     rw [h] at hLJ
-    exact hnc (commutes_symm (hLJ.2.resolve_left hLM))
+    exact hnc (Commutes.symm (hLJ.2.resolve_left hLM))
   obtain ⟨w, hw, hP1, D, i₁, hcard, ht, hr, hrest⟩ := exists_D4At S hloc hMΩ
   have hout := outerSet_eq_compMembers S.odd hf S.five hΩ hex hw hMΩ hP1
     (single_class_of_mem hMΩ) D ht hr hrest
@@ -208,7 +209,7 @@ theorem ca_of_cliques_comm (hnab : ∃ x y : G, x * y ≠ y * x)
   obtain ⟨RJ, hRJ⟩ := exists_corr_left hΩ hex D hJc'
   have hne' : RJ ≠ RN := fun h => hJN (corr_unique_right hΩ hP1 hRJ (h ▸ hRN))
   have hnc' : ¬ Commutes RN RJ := fun h =>
-    hnotcomm (commutes_symm ((corr_commutes hΩ hP1 hperf hRN hRJ).mpr h))
+    hnotcomm (Commutes.symm ((corr_commutes hΩ hP1 hperf hRN hRJ).mpr h))
   obtain ⟨cN, hcNR, hcNz, hcN1, hcNimg⟩ := exists_central_corr hperf hRN hzN
   obtain ⟨cJ, hcJR, hcJz, hcJ1, hcJimg⟩ := exists_central_corr hperf hRJ hzJ
   have hcomm : cN * cJ * cN⁻¹ * cJ⁻¹ ∈
@@ -242,13 +243,13 @@ theorem ca_of_cliques_comm (hnab : ∃ x y : G, x * y ≠ y * x)
     rcases s.2.2 with h | h | h | h
     · have hTN : T s = N := corr_unique_right hΩ hP1 (hT s) (h ▸ hRN)
       rw [hTN]
-      exact commutes_symm (hL.1.2.resolve_left (hLne N rfl))
+      exact Commutes.symm (hL.1.2.resolve_left (hLne N rfl))
     · have hc : Commutes (T s) N := (corr_commutes hΩ hP1 hperf (hT s) hRN).mpr h
       have htw := commutes_outer_eq_twin S hloc hN hM (hTout s) hc
       have hLmem : L ∈ cnbhd Ω (T s) := by
         rw [htw]
         exact hL.1
-      exact commutes_symm (hLmem.2.resolve_left (hLne (T s) htw))
+      exact Commutes.symm (hLmem.2.resolve_left (hLne (T s) htw))
     · have hTJ : T s = J := corr_unique_right hΩ hP1 (hT s) (h ▸ hRJ)
       rw [hTJ]
       exact hJc L hL
@@ -257,15 +258,15 @@ theorem ca_of_cliques_comm (hnab : ∃ x y : G, x * y ≠ y * x)
       have htw := commutes_outer_eq_twin S hloc hJ hMJ (hTout s) hc
       have hLmem : L ∈ cnbhd Ω (T s) := by
         rw [htw]
-        exact ⟨hL.1.1, Or.inr (commutes_symm (hJc L hL))⟩
-      refine commutes_symm (hLmem.2.resolve_left fun hLT => ?_)
+        exact ⟨hL.1.1, Or.inr (Commutes.symm (hJc L hL))⟩
+      refine Commutes.symm (hLmem.2.resolve_left fun hLT => ?_)
       have hNmem : N ∈ cnbhd Ω (T s) := by
         rw [← hLT]
         exact mem_cnbhd_symm hN hL.1
       rw [htw] at hNmem
       rcases hNmem.2 with hNJ | hNJ
       · exact hJN hNJ.symm
-      · exact hnotcomm (commutes_symm hNJ)
+      · exact hnotcomm (Commutes.symm hNJ)
   set Θ := outerGen Ω N with hΘ
   have hTle : ∀ s : ↥𝒮, T s ≤ Subgroup.centralizer (Θ : Set G) := by
     intro s g hg
@@ -298,7 +299,7 @@ theorem ca_of_cliques_comm (hnab : ∃ x y : G, x * y ≠ y * x)
         Subgroup.mem_centralizer_singleton_iff.mpr
           ((hL.1.2.resolve_left (fun h' => hL.2 (by rw [h']))) y hy zN hzN.mem)
       exact Subgroup.mem_centralizer_singleton_iff.mp (hΘg (htop' ▸ Subgroup.mem_top h))
-    rw [center_eq_bot_of_simple hnab, Subgroup.mem_bot] at hzc
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hzc
     have h2 := hzN.orderOf_eq_two
     rw [hzc, orderOf_one] at h2
     omega

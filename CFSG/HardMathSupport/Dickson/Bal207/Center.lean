@@ -108,37 +108,37 @@ theorem bal207RankCenter_of_griess (hGA : GriessAllModelsStatement) : Bal207Rank
       exact centerAux_not_three_dvd_gcd (Or.inr rfl)
     | trialityD4 q =>
       obtain ⟨rfl, hp2, -⟩ := hd
-      have hL := lieModel_lie (t := .trialityD4) ⟨q.prime_p, q.exponent_pos, rfl⟩
+      have hL := RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .trialityD4) ⟨q.prime_p, q.exponent_pos, rfl⟩
         ⟨.trialityD4 q, hv⟩ ⟨rfl, rfl⟩
       rw [hp2] at hL
       exact ⟨_, _, _, hL, Or.inl rfl, by simp [genericOrders]⟩
     | G2 q =>
       obtain ⟨rfl, hp2, hf⟩ := hd
       have h3q : 3 ≤ q.p ^ q.exponent := by rw [hp2, hf]; norm_num
-      have hL := lieModel_lie (t := .G2) ⟨q.prime_p, q.exponent_pos, rfl, h3q⟩ ⟨.G2 q, hv⟩
+      have hL := RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .G2) ⟨q.prime_p, q.exponent_pos, rfl, h3q⟩ ⟨.G2 q, hv⟩
         ⟨rfl, rfl⟩
       rw [hp2] at hL
       exact ⟨_, _, _, hL, Or.inl rfl, by simp [genericOrders]⟩
     | F4 q =>
       obtain ⟨rfl, hp2, -⟩ := hd
-      have hL := lieModel_lie (t := .F4) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.F4 q, hv⟩
+      have hL := RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .F4) ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.F4 q, hv⟩
         ⟨rfl, rfl⟩
       rw [hp2] at hL
       exact ⟨_, _, _, hL, Or.inl rfl, by simp [genericOrders]⟩
     | tits =>
-      have hL := lieModel_lie (t := .Tits) (p := 2) (f := 1)
+      have hL := RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .Tits) (p := 2) (f := 1)
         ⟨Nat.prime_two, le_rfl, rfl, rfl, rfl⟩ ⟨.tits, hv⟩ ⟨rfl, rfl⟩
       refine ⟨_, _, _, hL, hd, ?_⟩
       simp only [genericOrders]
       exact hp.not_dvd_one
     | suzuki m =>
       obtain ⟨rfl, rfl⟩ := hd
-      have hL := lieModel_lie (t := .twistedB2) (p := 2) (f := 2 * 2 + 1)
+      have hL := RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedB2) (p := 2) (f := 2 * 2 + 1)
         ⟨Nat.prime_two, by omega, rfl, rfl, ⟨2, rfl⟩, by omega⟩ ⟨.suzuki 2, hv⟩ ⟨rfl, rfl⟩
       exact ⟨_, _, _, hL, Or.inr rfl, by simp [genericOrders]⟩
     | reeF4 m =>
       obtain ⟨rfl, rfl⟩ := hd
-      have hL := lieModel_lie (t := .twistedF4) (p := 2) (f := 2 * 2 + 1)
+      have hL := RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedF4) (p := 2) (f := 2 * 2 + 1)
         ⟨Nat.prime_two, by omega, rfl, rfl, ⟨2, rfl⟩, by omega⟩ ⟨.reeF4 2, hv⟩ ⟨rfl, rfl⟩
       exact ⟨_, _, _, hL, Or.inr rfl, by simp [genericOrders]⟩
     | A r q => exact absurd hd (by simp [Bal207Index])

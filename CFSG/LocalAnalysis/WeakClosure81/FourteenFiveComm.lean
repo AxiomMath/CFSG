@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.FourteenFiveFact
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenFiveDual
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenFiveComp
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenFiveSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -83,7 +85,7 @@ theorem mem_V₀_of_forall_commutator_mem (h15 : Hyp15 M V₀ V) (h : Hyp65 n M 
     intro y hy w hw
     have hyN : y ∈ Subgroup.normalizer (V : Set G) := by rw [h.normalizer_eq]; exact hy
     have hyC : y ∈ Subgroup.normalizer (F11.CTilde M V₀ V : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer (cTilde_le_M M V₀ V)).1
+      (Subgroup.normal_subgroupOf_iff_le_normalizer (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V)).1
         (cTilde_subgroupOf_normal h.elemAbelian h.normalizer_eq.symm.le h.normalizer₀.symm.le) hy
     have hyD : y ∈ Subgroup.normalizer (D : Set G) := hD hy
     refine ⟨(Subgroup.mem_normalizer_iff.1 hyN w).1 hw.1, fun x hxC => ?_⟩
@@ -142,7 +144,7 @@ theorem exists_cTilde_mul_mem_normalizer_N (h15 : Hyp15 M V₀ V) (h : Hyp65 n M
           (Subgroup.mem_sup_right (Subgroup.mem_zpowers v₂)),
         (Subgroup.mem_normalizer_iff.1 hk₀ v₂).1 hv₂⟩
     rw [sup_zpowers_inf_eq h.elemAbelian h.le hE_le_V h.V₀_inf_N hv₂] at hmem
-    rcases (mem_zpowers_iff_of_mul_self_eq_one hv₂sq).1 hmem with h1 | h1
+    rcases (mem_zpowers_sq hv₂sq).1 hmem with h1 | h1
     · exfalso
       have hz : v₂ = 1 := by
         calc v₂ = k⁻¹ * (k * v₂ * k⁻¹) * k := by group
@@ -173,7 +175,7 @@ theorem exists_cTilde_mul_mem_normalizer_N (h15 : Hyp15 M V₀ V) (h : Hyp65 n M
       exact he₁
   by_cases hleE : NOf M V g ≤ conjSubgroup (NOf M V g) k⁻¹
   · have hcard : Nat.card (conjSubgroup (NOf M V g) k⁻¹) = Nat.card (NOf M V g) :=
-      CFSG.Quasithin.E3.card_conjSubgroup _ _
+      S153E.card_conjSubgroup153 _ _
     have hEq : conjSubgroup (NOf M V g) k⁻¹ = NOf M V g :=
       (Subgroup.eq_of_le_of_card_ge hleE (le_of_eq hcard)).symm
     have hknormE : k ∈ Subgroup.normalizer (NOf M V g : Set G) := by
@@ -188,7 +190,7 @@ theorem exists_cTilde_mul_mem_normalizer_N (h15 : Hyp15 M V₀ V) (h : Hyp65 n M
           rw [mem_conjSubgroup_iff, inv_inv]; exact hh
         rwa [hEq] at hh'
     exact ⟨1, (F11.CTilde M V₀ V).one_mem, k, ⟨hkM, hknormE⟩, by rw [one_mul]⟩
-  · obtain ⟨e₀, he₀, he₀'⟩ := IsConcreteLE.not_le_iff_exists.1 hleE
+  · obtain ⟨e₀, he₀, he₀'⟩ := not_le_iff_exists_mem_notMem.1 hleE
     let W : Subgroup G := V₀ ⊔ (NOf M V g ⊓ conjSubgroup (NOf M V g) k⁻¹)
     have hWrel : W.relIndex V = 2 :=
       relIndex_sup_inf_eq_two h.elemAbelian h.le hE_le_V h.V₀_inf_N
@@ -198,8 +200,8 @@ theorem exists_cTilde_mul_mem_normalizer_N (h15 : Hyp15 M V₀ V) (h : Hyp65 n M
     obtain ⟨x, hxC, hxker⟩ := exists_mem_forall_commutator_mem_iff
       (V := V) (V₀ := V₀) (D := Z0Of M V₀ g) (H := F11.CTilde M V₀ V) (W := W)
       h.elemAbelian h.le inf_le_left (relIndex_Z0_eq_two h hV₀K hn)
-      (fun x hx v hv => (FourteenTwo.mem_cTilde_iff_comm.1 hx).2.2 v hv)
-      (fun x hx v hv => commutator_mem_Z0 h hV₀K hn hD (cTilde_le_M M V₀ V hx) hv)
+      (fun x hx v hv => (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hx).2.2 v hv)
+      (fun x hx v hv => commutator_mem_Z0 h hV₀K hn hD (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V hx) hv)
       (fun v hv hvD => mem_V₀_of_forall_commutator_mem h15 h hD hnot hv hvD)
       hW_le_V hV₀W hWrel
     obtain ⟨y, hy, hyker⟩ := exists_mem_normalizer_F_iff h15 h hV₀K hn hD hv₂ hv₂D hxC
@@ -209,19 +211,19 @@ theorem exists_cTilde_mul_mem_normalizer_N (h15 : Hyp15 M V₀ V) (h : Hyp65 n M
       have hyC : y ∈ F11.CTilde M V₀ V := hy.1
       have hyF : y ∈ Subgroup.normalizer
           ((NOf M V g ⊔ zpowers v₂ : Subgroup G) : Set G) := hy.2
-      have hyM : y ∈ M := cTilde_le_M M V₀ V hyC
+      have hyM : y ∈ M := UniquenessCase.PartTwo.c8_cTilde_le M V₀ V hyC
       have hyN : y ∈ Subgroup.normalizer (V : Set G) := by rw [h.normalizer_eq]; exact hyM
       have hyeF : y * e * y⁻¹ ∈ NOf M V g ⊔ zpowers v₂ :=
         (Subgroup.mem_normalizer_iff.1 hyF e).1 (Subgroup.mem_sup_left he)
       have hyeV : y * e * y⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 hyN e).1 heV
       have hyeV₀ : y * e * y⁻¹ * e⁻¹ ∈ V₀ :=
-        (FourteenTwo.mem_cTilde_iff_comm.1 hyC).2.2 e heV
+        (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 hyC).2.2 e heV
       have hcFV : y * e * y⁻¹ * e⁻¹ ∈ (NOf M V g ⊔ zpowers v₂) ⊓ V₀ :=
         ⟨(NOf M V g ⊔ zpowers v₂).mul_mem hyeF
           (Subgroup.mem_sup_left ((NOf M V g).inv_mem he)), hyeV₀⟩
       rw [sup_zpowers_inf_eq h.elemAbelian h.le hE_le_V h.V₀_inf_N hv₂] at hcFV
       have hcFV' : y * e * y⁻¹ * e⁻¹ = 1 ∨ y * e * y⁻¹ * e⁻¹ = v₂ :=
-        (mem_zpowers_iff_of_mul_self_eq_one hv₂sq).1 hcFV
+        (mem_zpowers_sq hv₂sq).1 hcFV
       have hckey : y * e * y⁻¹ * e⁻¹ ∈ Z0Of M V₀ g ↔
           e ∈ conjSubgroup (NOf M V g) k⁻¹ := by
         rw [hyker e heV]
@@ -257,9 +259,9 @@ theorem exists_cTilde_mul_mem_normalizer_N (h15 : Hyp15 M V₀ V) (h : Hyp65 n M
       rw [hw_eq]
       exact hyE (y⁻¹ * w * y) hw'
     have hcardY : Nat.card (conjSubgroup (NOf M V g) y⁻¹) = Nat.card (NOf M V g) :=
-      CFSG.Quasithin.E3.card_conjSubgroup _ _
+      S153E.card_conjSubgroup153 _ _
     have hcardK : Nat.card (conjSubgroup (NOf M V g) k⁻¹) = Nat.card (NOf M V g) :=
-      CFSG.Quasithin.E3.card_conjSubgroup _ _
+      S153E.card_conjSubgroup153 _ _
     have hEq : conjSubgroup (NOf M V g) y⁻¹ = conjSubgroup (NOf M V g) k⁻¹ :=
       Subgroup.eq_of_le_of_card_ge hconj_le (le_of_eq (hcardK.trans hcardY.symm))
     have hnorm : y⁻¹ * k ∈ Subgroup.normalizer (NOf M V g : Set G) := by
@@ -267,7 +269,7 @@ theorem exists_cTilde_mul_mem_normalizer_N (h15 : Hyp15 M V₀ V) (h : Hyp65 n M
       rw [← conjSubgroup_conjSubgroup, hEq, conjSubgroup_conjSubgroup, inv_mul_cancel,
         conjSubgroup_one]
     exact ⟨y, hy.1, y⁻¹ * k,
-      ⟨M.mul_mem (M.inv_mem (cTilde_le_M M V₀ V hy.1)) hkM, hnorm⟩, by group⟩
+      ⟨M.mul_mem (M.inv_mem (UniquenessCase.PartTwo.c8_cTilde_le M V₀ V hy.1)) hkM, hnorm⟩, by group⟩
 
 theorem commutator_cTilde_le (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V g)
     (hV₀K : ¬ V₀ ≤ KOf M V g) (hn : (UOf M V g).relIndex V = 2)
@@ -282,7 +284,7 @@ theorem commutator_cTilde_le (h15 : Hyp15 M V₀ V) (h : Hyp65 n M V₀ V g)
     have h1 : (Z0Of M V₀ g).relIndex V₀ = 1 := Subgroup.relIndex_eq_one.2 hle
     rw [hD2] at h1
     exact absurd h1 (by norm_num)
-  obtain ⟨v₂, hv₂, hv₂D⟩ := IsConcreteLE.not_le_iff_exists.1 hnotV₀
+  obtain ⟨v₂, hv₂, hv₂D⟩ := not_le_iff_exists_mem_notMem.1 hnotV₀
   refine false_of_forall_eq_mul h15 h hV₀K ?_
   intro m hm
   obtain ⟨a, haC, -, k, hk, hmk⟩ :=

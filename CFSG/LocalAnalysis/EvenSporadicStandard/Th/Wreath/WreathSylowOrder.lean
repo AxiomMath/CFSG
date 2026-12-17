@@ -43,18 +43,6 @@ private theorem phiQ_mul_add_one_comm (hD : DHyp A Aa t D) {w : AddMonoid.End (V
   fun c hc => commute_add_one_of_cases hD hww (hΦ c hc)
 
 omit [Finite G] in
-private theorem vConj_eq_one_of_mem_centralizer (hD : DHyp A Aa t D) {n : G}
-    (hn : n ∈ centralizer (omega1 D hD.comm : Set G)) : vConj hD n = 1 := by
-  have hnN : n ∈ normalizer (omega1 D hD.comm : Set G) :=
-    Subgroup.centralizer_le_normalizer _ hn
-  refine AbelianSub.end_ext fun v => ?_
-  rw [val_vConj_apply hD hnN v]
-  change n * v.val * n⁻¹ = v.val
-  have hcomm : v.val * n = n * v.val := mem_centralizer_iff.1 hn v.val v.2
-  rw [← hcomm]
-  group
-
-omit [Finite G] in
 private theorem mem_wComm_of_mem_centralizer (hD : DHyp A Aa t D)
     {w : AddMonoid.End (VSub hD)} {n : G}
     (hn : n ∈ centralizer (omega1 D hD.comm : Set G)) : n ∈ wComm hD w := by

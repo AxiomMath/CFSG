@@ -10,10 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.AGLEmbedding Subgroup
 
-theorem gen49q_isElemAbelian_map {p : ℕ} {A B : Type*} [Group A] [Group B] (f : A →* B)
-    {E : Subgroup A} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) :=
-  CFSG.Open.IsElemAbelian.map hE _
-
 section Quot
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {N : Subgroup G}
@@ -43,7 +39,7 @@ theorem gen49q_pRank_top_quotient_le (hp : p.Prime) {k : ℕ} (h : CFSG.Open.pRa
 theorem gen49q_core_le_subgroupOf_inf {M : Subgroup G} (h : rankThreePrimeCore p N ≤ M) :
     primeComplementCore (G := N) p ≤ (N ⊓ M).subgroupOf N := fun o ho =>
   Subgroup.mem_subgroupOf.mpr ⟨o.property, h (by
-    rw [rankThreePrimeCore_eq_map_primeComplementCore]
+    rw [stepA_primeCore_eq_map]
     exact ⟨o, ho, rfl⟩)⟩
 
 theorem gen49q_extract {H M : Subgroup G} {x : G} (hxH : x ∈ H)
@@ -57,7 +53,7 @@ theorem gen49q_extract {H M : Subgroup G} {x : G} (hxH : x ∈ H)
   set O := primeComplementCore (G := H) p
   refine ⟨(K.comap (QuotientGroup.mk' O)).map H.subtype, Subgroup.map_subtype_le _, ?_, ?_, ?_,
     ?_⟩
-  · rw [rankThreePrimeCore_eq_map_primeComplementCore]
+  · rw [stepA_primeCore_eq_map]
     refine Subgroup.map_mono fun o ho => ?_
     have h1 : QuotientGroup.mk' O o = 1 := (QuotientGroup.eq_one_iff o).mpr ho
     rw [Subgroup.mem_comap, h1]

@@ -248,7 +248,7 @@ private theorem rckSUk_h2_normalizes (hk : 4 ≤ k) :
     have hgrp : s5h2⁻¹ * (s5h2 * y * s5h2⁻¹) * (s5h2⁻¹)⁻¹ = y := by group
     rwa [hgrp] at hy'
 
-private theorem rckSUk_mem_suZ0 (hk : 4 ≤ k) {z : SUG k} (hz : z ∈ suZ0 hk) :
+public theorem rckSUk_mem_suZ0 (hk : 4 ≤ k) {z : SUG k} (hz : z ∈ suZ0 hk) :
     ∃ v : Fin 4 → ZMod 2, suZ hk v = z := by
   rw [suZ0, MonoidHom.mem_range] at hz
   obtain ⟨v, hv⟩ := hz

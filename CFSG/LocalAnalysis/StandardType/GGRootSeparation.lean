@@ -166,7 +166,7 @@ private theorem pendant_D {l : ℕ} (hl : 3 ≤ l) (i j : Fin l)
 
 private theorem cartanD_isSymm (l : ℕ) : (Spin.cartanD l).IsSymm := by
   rw [Spin.cartanD_eq]
-  exact CartanMatrix.D_isSymm l
+  exact (CartanMatrix.D_isSymm l).submatrix Fin.rev
 
 private theorem pendant_E6 (i j : Fin 6) (hij : CFSG.Blueprint.Chevalley.Tag.cartan .E6 i j = -1) :
     ∃ m, (CFSG.Blueprint.Chevalley.Tag.cartan .E6 m i = -1 ∧

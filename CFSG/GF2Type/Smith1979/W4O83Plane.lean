@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.W4O83Defs
 public import CFSG.RankThree.OrthogonalInvolutions.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,7 +13,6 @@ namespace CFSG.GF2Type.Smith1979.W4O83.Omega83Pre
 
 open Subgroup Module QuadraticMap CFSG.LargeExtraspecial CFSG.Open
 open CFSG.RankThree.OrthogonalInvolutions (add_self_vec neg_vec_eq)
-open CFSG.RankThree.Literature.FSmith (zmod2_cases)
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G} (C : Omega83Pre S)
 

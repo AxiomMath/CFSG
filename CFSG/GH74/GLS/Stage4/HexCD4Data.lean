@@ -109,7 +109,7 @@ theorem hexData4_exists_phi (R : RGD2 6 H r₁ r₂ U root) (E : SL2Pos H R.N ro
             T₁_norm := fun ρ i hi1 hi6 x hx =>
               R.invariant i (isRoot_of_pos_le hi1 hi6) _ (hT₁H ρ) x hx
             w1' := fun ρ s => by
-              rw [mul_inv_eq_iff_eq_mul, ← map_mul, ← map_mul, sl2D_mul_sl2U_eq] }, rfl,
+              rw [mul_inv_eq_iff_eq_mul, ← map_mul, ← map_mul, sl2D_mul_sl2U] }, rfl,
     fun s => rfl, fun ρ => rfl⟩
 
 end CFSG.GH74.GLS.Stage4.Hex

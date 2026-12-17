@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C116Three.L3Defs
 import CFSG.Quasithin.EmptyFaithful.S1422Center
 public import CFSG.Quasithin.EmptyFaithful.R3c23Core
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -26,16 +27,6 @@ theorem PairData.symm' {G₁ G₂ : Subgroup (MulAut V)} {W₁ W₂ C : Subgroup
   triv₂ := P.triv₁
 
 variable [Finite V]
-
-theorem card_sup_mul_inf_of_comm {P : Type} [Group P] [Finite P] {H K : Subgroup P}
-    (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K :=
-  CFSG.Quasithin.card_sup_mul_card_inf_of_le_centralizer
-    (fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => (hc x hx y hy).symm)
-
-theorem card_sup_mul_inf_V (H K : Subgroup V) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K :=
-  card_sup_mul_inf_of_comm fun x _ y _ => mul_comm x y
 
 omit [Finite V] in
 theorem le_projSub_sup {G₁ G₂ A : Subgroup (MulAut V)}
@@ -61,8 +52,8 @@ theorem card_sup_projSub {G₁ G₂ A : Subgroup (MulAut V)}
   have hinf : R3c23.projSub G₁ G₂ A hcomm ⊓
       R3c23.projSub G₂ G₁ A (fun b hb a ha => (hcomm a ha b hb).symm) = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf hle₁ hle₂).trans hbot.le)
-  have h := card_sup_mul_inf_of_comm (H := R3c23.projSub G₁ G₂ A hcomm)
-    (K := R3c23.projSub G₂ G₁ A (fun b hb a ha => (hcomm a ha b hb).symm))
+  have h := card_sup_mul_inf_of_comm (A := R3c23.projSub G₁ G₂ A hcomm)
+    (B := R3c23.projSub G₂ G₁ A (fun b hb a ha => (hcomm a ha b hb).symm))
     (fun x hx y hy => hcomm x (hle₁ hx) y (hle₂ hy))
   rw [hinf, Subgroup.card_bot, mul_one] at h
   exact h

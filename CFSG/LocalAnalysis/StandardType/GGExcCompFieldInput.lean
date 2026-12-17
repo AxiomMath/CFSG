@@ -88,3 +88,23 @@ theorem ggCompFieldAt_notExcThree {G : Type} [Group G] {Q : ℕ} {X : Subgroup G
 end
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.NTPlane
+
+public theorem rcf_ggCompFieldAt_congr {G H : Type} [Group G] [Group H]
+    {X : Subgroup G} {Y : Subgroup H} {Q : ℕ}
+    (h : GGCompFieldAt Q X) (θ : ↥X ≃* ↥Y) : GGCompFieldAt Q Y := by
+  obtain ⟨lab, hlab, hchar, hdeg, h1, h2, h3, hhas, R, instR, hR, ⟨φ⟩⟩ := h
+  let : Group R := instR
+  have hq : (↥X ⧸ Subgroup.center ↥X) ≃* (↥Y ⧸ Subgroup.center ↥Y) :=
+    QuotientGroup.congr _ _ θ (Subgroup.map_center_eq θ)
+  have hhas' : GGHasLabel lab (↥Y ⧸ Subgroup.center ↥Y) := by
+    unfold GGHasLabel at hhas ⊢
+    refine largeEvenRawDatum_mono ?_ hhas
+    rintro R' _ I F ⟨ψ⟩
+    exact ⟨hq.symm.trans ψ⟩
+  exact ⟨lab, hlab, hchar, hdeg, h1, h2, h3, hhas', R, instR, hR, ⟨hq.symm.trans φ⟩⟩
+
+end CFSG.StandardType.NTPlane

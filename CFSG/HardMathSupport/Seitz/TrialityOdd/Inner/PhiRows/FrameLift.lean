@@ -99,7 +99,7 @@ theorem exists_frameLift (hq1 : 1 ≤ q) (F : D4PhiFrame K σ q (-1))
     (inv_mem hmT)
   set y := s * nu with hy
   set x₀ := F.g0 * y * F.g0⁻¹ with hx₀
-  have hsA : s ∈ adjointGroup TwistTag.D4.tag L := torusGroup_le_adjointGroup' hsT
+  have hsA : s ∈ adjointGroup TwistTag.D4.tag L := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hsT
   have hyA : y ∈ adjointGroup TwistTag.D4.tag L := mul_mem hsA hnuG
   have hx₀A : x₀ ∈ adjointGroup TwistTag.D4.tag L :=
     mul_mem (mul_mem F.hg0C hyA) (inv_mem F.hg0C)

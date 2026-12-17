@@ -87,7 +87,7 @@ theorem exists_datum_normalized (h : Sec5Data X n z Z S) {s : X} (hs : IsSec5Inv
     have hMK' : IsPCompIn 2 (K0 X n (centralizer ({z} : Set X))) M :=
       ⟨hMK, isPComponent_subgroupOf_mono hMK (K0_le n _) hM.isPCompIn.2⟩
     have hsK : s ∈ normalizer ((K0 X n (centralizer ({z} : Set X)) : Subgroup X) : Set X) :=
-      mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer hsC))
+      Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer hsC))
     have hsM : s ∈ centralizerSection M (pPrimeCoreOf 2 M) :=
       normalizes_isPCompIn_of_comm_mem (D := K0 X n (centralizer ({z} : Set X))) hMK' hsK
         (fun b hb => hszs.2.2.2 b (hMK hb))

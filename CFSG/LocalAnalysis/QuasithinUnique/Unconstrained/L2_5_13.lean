@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Elementary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.NotationAPI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -38,7 +40,7 @@ theorem lemma2513 : Lemma2513 := by
   have hZs : ∀ w ∈ centerOf N.S, w = 1 ∨ w = t ∨ w = N.z ∨ w = t * N.z := by
     intro w hw
     rw [hf.centerS_z] at hw
-    exact mem_closure_pair_of_involutions ht2 hz2 hcomm hw
+    exact closure_pair_subset ht2 hz2 hcomm hw
   have hconj : ∀ y ∈ T ⊓ Subgroup.normalizer (N.S : Set G), y ∉ N.S →
       y⁻¹ * t * y = t * N.z := by
     intro y hy hyS

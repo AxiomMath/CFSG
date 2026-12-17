@@ -258,8 +258,8 @@ theorem hj_exists_commutator {A L M : Subgroup G} {c : G}
       ((oPrimeResidualOf 3 (delta A (lB A) M) : Subgroup G) : Set G) :=
     Sec14.le_normalizer_oPrimeResidualOf (le_normalizer_delta (A := A) (LB := lB A) M)
   have hAW : A ≤ Subgroup.normalizer (wE155 A M : Set G) :=
-    Late.le_normalizer_inf (hAM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M))
-      fun a ha => CFSG.GH74.GLS.C3.Layer1.Iv251.mem_normalizer_centralizer (hAE ha)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hAM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M))
+      fun a ha => mem_normalizer_centralizer_of_mem_normalizer (hAE ha)
   have hcW : c ∈ Subgroup.normalizer (wE155 A M : Set G) := hAW hcA
   have hxW : (x : G) ∈ wE155 A M := by
     rw [hxG]
@@ -384,7 +384,7 @@ theorem hj_mem_normalizer_preimage {A L : Subgroup G} {Yc : Subgroup (Res1Q A L)
       (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr inf_le_left)) hfA
     have hfNA : (f : G) ∈ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) :=
       Subgroup.centralizer_le_normalizer ((A ⊓ L : Subgroup G) : Set G) hfC
-    exact CFSG.GH74.GLS.C3.Layer1.Iv251.mem_normalizer_centralizer hfNA
+    exact mem_normalizer_centralizer_of_mem_normalizer hfNA
   rw [hW1def]
   rw [Subgroup.mem_normalizer_iff]
   intro z
@@ -421,12 +421,12 @@ theorem hj_mem_normalizer_inf_centralizer {L : Subgroup G} (W1 Utilde : Subgroup
   have h1 : Subgroup.zpowers f ≤ Subgroup.normalizer (W1 : Set G) :=
     Subgroup.zpowers_le.mpr hfW1
   have hfNCL : f ∈ Subgroup.normalizer ((Subgroup.centralizer (L : Set G)) : Set G) :=
-    CFSG.GH74.GLS.C3.Layer1.Iv251.mem_normalizer_centralizer
+    mem_normalizer_centralizer_of_mem_normalizer
       (Subgroup.centralizer_le_normalizer (L : Set G) hfL)
   have h2 : Subgroup.zpowers f ≤
       Subgroup.normalizer ((Subgroup.centralizer (L : Set G)) : Set G) :=
     Subgroup.zpowers_le.mpr hfNCL
-  exact (Late.le_normalizer_inf h1 h2) (Subgroup.mem_zpowers f)
+  exact (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h1 h2) (Subgroup.mem_zpowers f)
 
 theorem hj_not_mem_sylow_sup_zpowers {A L : Subgroup G} {Yc : Subgroup (Res1Q A L)}
     (V : Subgroup (Res1Q A L)) (U : Sylow 2 ↥Yc) (q t : Res1Q A L)

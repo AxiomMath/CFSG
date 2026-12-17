@@ -360,10 +360,6 @@ theorem S5Hyp.nonempty_q8 (h : S5Hyp Φ K Q) {T : Subgroup G} (hT : T ∈ RSet �
   obtain ⟨J, hJ, hTJ⟩ := exists_isSylow2In_of_mem_RSet hT
   exact h.typeR.sylow J hJ T hTJ
 
-theorem isPGroup_two_of_mem_RSet {T : Subgroup G} (hT : T ∈ RSet Φ) : IsPGroup 2 T := by
-  obtain ⟨J, -, hTJ⟩ := exists_isSylow2In_of_mem_RSet hT
-  exact hTJ.2.1
-
 end Rho
 
 section Model
@@ -451,14 +447,6 @@ end Model
 
 section Index
 
-theorem commutator_eq_top_of_surjective {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Surjective f) (h : commutator G = ⊤) : commutator H = ⊤ := by
-  have h1 := Subgroup.map_commutator (⊤ : Subgroup G) ⊤ f
-  rw [Subgroup.map_top_of_surjective f hf] at h1
-  have h2 : (⁅(⊤ : Subgroup G), ⊤⁆ : Subgroup G) = ⊤ := h
-  rw [h2, Subgroup.map_top_of_surjective f hf] at h1
-  exact h1.symm
-
 theorem exists_index_two_of_isPGroup {Q : Type*} [Group Q] [Finite Q] (hQ2 : IsPGroup 2 Q)
     [Nontrivial Q] : ∃ H : Subgroup Q, H.index = 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -525,20 +513,6 @@ theorem dihedral_r3_mem_center : (DihedralGroup.r 3 : DihedralGroup 6) ∈
   rw [Subgroup.mem_center_iff]
   decide
 
-theorem not_noNormalTwo_dihedral : ¬ NoNormalTwo (DihedralGroup 6) := by
-  intro h
-  have hle : Subgroup.zpowers (DihedralGroup.r 3 : DihedralGroup 6) ≤
-      Subgroup.center (DihedralGroup 6) :=
-    Subgroup.zpowers_le.mpr dihedral_r3_mem_center
-  have hN := Subgroup.normal_of_le_center hle
-  have h2 : IsPGroup 2 (Subgroup.zpowers (DihedralGroup.r 3 : DihedralGroup 6)) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, DihedralGroup.orderOf_r]; decide)
-  have h3 := h _ hN h2
-  have h4 : (DihedralGroup.r 3 : DihedralGroup 6) ∈ Subgroup.zpowers (DihedralGroup.r 3) :=
-    Subgroup.mem_zpowers _
-  rw [h3, Subgroup.mem_bot] at h4
-  exact absurd h4 (by decide)
-
 theorem not_thm3RowW_top [Finite Y] (hO : classicalInvolutionOddCore Y = ⊥) (h : NoNormalTwo Y)
     (Ω : Set (Subgroup Y)) : ¬ Thm3RowW Ω (⊤ : Subgroup Y) := by
   rintro ⟨W, hW, hWset, ⟨e⟩⟩
@@ -556,7 +530,7 @@ theorem not_thm3RowW_top [Finite Y] (hO : classicalInvolutionOddCore Y = ⊥) (h
   have hbot := hS _ hW hW2
   have e' : FrameAEmptyPf.SecQuot (⊤ : Subgroup Y) ≃* DihedralGroup 6 :=
     (QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hbot).symm).trans e
-  exact not_noNormalTwo_dihedral (noNormalTwo_of_mulEquiv e' hS)
+  exact S7.not_noNormalTwo_dihedralGroup_six (noNormalTwo_of_mulEquiv e' hS)
 
 end Small
 

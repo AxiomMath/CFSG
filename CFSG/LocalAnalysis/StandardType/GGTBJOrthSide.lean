@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJTypeDSupported
 public import CFSG.LocalAnalysis.StandardType.GGTBJTypeDTwisted
 public import CFSG.LocalAnalysis.StandardType.GGTBJTypeBSupported
 public import CFSG.LocalAnalysis.StandardType.GGTBJTypeBTwisted
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

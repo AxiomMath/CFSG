@@ -9,6 +9,16 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Input1919
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.BigPrimes
 public import CFSG.Sporadic.HeldB.OuterCent
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporHeNine
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import Certificates.Kernel.CosetJ.Rho0
+import Certificates.Kernel.CosetJ.Suz2
+import Certificates.Kernel.Item434Gen.HeFinal
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -37,80 +47,6 @@ theorem card_dvd_of_le_inner [Finite G] {E : Subgroup (MulAut G)}
     rw [Subgroup.map_comap_eq, inf_eq_right.2 hE]
   rw [← hmap]
   exact (Subgroup.card_map_dvd _ _).trans (Subgroup.card_subgroup_dvd_card _)
-
-theorem isPGroup_zpowers_of_pow_eq_one {p : ℕ} {g : G} (hg : g ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers g) := by
-  rintro ⟨x, hx⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rw [pow_one, Subgroup.coe_pow, OneMemClass.coe_one, ← zpow_natCast, ← zpow_mul, mul_comm,
-    zpow_mul, zpow_natCast, hg, one_zpow]
-
-theorem eq_bot_or_eq_of_isSubnormal {L D : Subgroup G} (h : CFSG.Open.IsSubnormal L D)
-    (hD : IsSimpleGroup D) : L = ⊥ ∨ L = D := by
-  induction h with
-  | refl => exact Or.inr rfl
-  | @step H M K hHM hn _ ih =>
-    rcases ih hD with rfl | rfl
-    · exact Or.inl (le_bot_iff.1 hHM)
-    · have := hn
-      rcases hD.eq_bot_or_eq_top_of_normal (H.subgroupOf M) with h | h
-      · left
-        rw [Subgroup.subgroupOf_eq_bot] at h
-        exact h.eq_bot_of_le hHM
-      · right
-        exact le_antisymm hHM (Subgroup.subgroupOf_eq_top.1 h)
-
-theorem eq_bot_of_perfect_of_isSolvable [Group.IsSolvable G] {H : Subgroup G}
-    (hH : ⁅H, H⁆ = H) : H = ⊥ := by
-  have : Group.IsPerfect H := Subgroup.isPerfect_iff.2 hH
-  by_contra hne
-  have : Nontrivial H := (Subgroup.nontrivial_iff_ne_bot H).2 hne
-  exact Group.IsPerfect.not_isSolvable H inferInstance
-
-theorem isQuasisimple_of_isSimpleGroup {Q : Type*} [Group Q] (hs : IsSimpleGroup Q)
-    (hnc : ∃ a b : Q, a * b ≠ b * a) : CFSG.Open.IsQuasisimple Q := by
-  obtain ⟨a, b, hab⟩ := hnc
-  have hcen : Subgroup.center Q = ⊥ := by
-    rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-    · exact h
-    · exfalso
-      exact hab ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b)) a)
-  refine ⟨?_, ?_⟩
-  · rcases hs.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-    · exfalso
-      apply hab
-      have hc : ⁅a, b⁆ ∈ commutator Q := Subgroup.commutator_mem_commutator (Subgroup.mem_top a)
-        (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-      exact hc
-    · exact h
-  · have e : Q ⧸ Subgroup.center Q ≃* Q :=
-      (QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot
-    exact e.isSimpleGroup
-
-theorem isQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B := by
-  refine ⟨?_, ?_⟩
-  · have : Group.IsPerfect A := ⟨h.1⟩
-    exact (Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective).commutator_eq_top
-  · have := h.2
-    exact (QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e
-      (Subgroup.map_center_eq e)).symm.isSimpleGroup
-
-theorem nontrivial_of_isQuasisimple {Q : Type*} [Group Q] (h : CFSG.Open.IsQuasisimple Q) :
-    Nontrivial Q := by
-  have := h.2
-  by_contra hQ
-  rw [not_nontrivial_iff_subsingleton] at hQ
-  have : Subsingleton (Q ⧸ Subgroup.center Q) := QuotientGroup.mk_surjective.subsingleton
-  exact not_nontrivial (Q ⧸ Subgroup.center Q) inferInstance
-
-theorem centralizer_eq_of_zpowers_eq {Q : Type*} [Group Q] {a b : Q}
-    (h : Subgroup.zpowers a = Subgroup.zpowers b) :
-    Subgroup.centralizer ({a} : Set Q) = Subgroup.centralizer {b} := by
-  rw [← Subgroup.centralizer_closure, ← Subgroup.zpowers_eq_closure, h,
-    Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 end Generic
 
@@ -194,8 +130,8 @@ theorem glaPComponent_eq_of_simple_normal {p : ℕ} {X D L : Subgroup G} (hDX : 
     set π := QuotientGroup.mk' (D.subgroupOf X)
     have hperf' : ⁅(L.subgroupOf X).map π, (L.subgroupOf X).map π⁆ =
         (L.subgroupOf X).map π := by
-      rw [← Subgroup.map_commutator, ← subgroupOf_commutator hLX hLX, hperf]
-    have hbot := eq_bot_of_perfect_of_isSolvable hperf'
+      rw [← Subgroup.map_commutator, ← subgroupOf_commutator_of_le hLX hLX, hperf]
+    have hbot := eq_bot_of_commutator_eq hperf'
     intro l hl
     have hmem : (⟨l, hLX hl⟩ : ↥X) ∈ D.subgroupOf X := by
       rw [← QuotientGroup.ker_mk' (D.subgroupOf X)]
@@ -205,11 +141,11 @@ theorem glaPComponent_eq_of_simple_normal {p : ℕ} {X D L : Subgroup G} (hDX : 
       rw [hbot, Subgroup.mem_bot] at this
       exact this
     rwa [Subgroup.mem_subgroupOf] at hmem
-  have hsnD : CFSG.Open.IsSubnormal L D := isSubnormal_of_le_of_le hsn hLD hDX
-  rcases eq_bot_or_eq_of_isSubnormal hsnD hDs with h | h
+  have hsnD : CFSG.Open.IsSubnormal L D := Quasithin.A3.subnormal_of_le_of_le hsn hLD hDX
+  rcases IsSubnormal.eq_bot_or_eq_of_isSimpleGroup hsnD hDs with h | h
   · exfalso
     subst h
-    have hnt := nontrivial_of_isQuasisimple hcomp.2.2
+    have hnt := ComponentClassification.Quasisimple.nontrivial hcomp.2.2
     have hb : ((⊥ : Subgroup G).subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) =
         ⊥ := by
       rw [Subgroup.bot_subgroupOf, Subgroup.map_bot]
@@ -234,7 +170,7 @@ theorem glaPLayer_eq {p : ℕ} (hp : p.Prime) {X D : Subgroup G} (hDX : D ≤ X)
       · have e : ↥D ≃* ↥((D.subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X))) :=
           (Subgroup.subgroupOfEquivOfLe hDX).symm.trans
             (Subgroup.equivMapOfInjective _ _ hinj)
-        exact isQuasisimple_of_mulEquiv e (isQuasisimple_of_isSimpleGroup hDs hDnc)
+        exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e (HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple hDs hDnc)
     · intro J hJD hJX heq
       have hJX' : J ≤ X := hJD.le.trans hDX
       have h1 : J.subgroupOf X = D.subgroupOf X := Subgroup.map_injective hinj heq
@@ -260,7 +196,7 @@ theorem input7_Fi22_holds : Input7_Fi22 := by
   apply pRank_le_of_forall
   intro E _ hE k hk
   have hEi : E ≤ (MulAut.conj : X →* MulAut X).range := fun φ hφ =>
-    hinner φ (isPGroup_zpowers_of_pow_eq_one (hE.2 φ hφ))
+    hinner φ (isPGroup_zpowers_four (hE.2 φ hφ))
   have hdvd : 5 ^ k ∣ Nat.card X := by
     rw [← hk]
     exact card_dvd_of_le_inner hEi
@@ -416,7 +352,7 @@ theorem input14_21_holds : Input14_21 := by
   show IsAltType 5 ↥(GLAPLayer 5 X)
   rw [hL]
   obtain ⟨eA⟩ :=
-    CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
+    QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
       (G := ↥(fi22FiveD j)) (card_fi22FiveD j)
   exact ⟨eD.trans eA⟩
 
@@ -427,29 +363,6 @@ section AutRankGeneric
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.HardMathSupport.Timmesfeld.Tables.Census (OffPair SporadicOnePair)
 
-theorem isElemAbelian_map {A B : Type*} [Group A] [Group B] {p : ℕ} {E : Subgroup A}
-    (hE : CFSG.Open.IsElemAbelian p E) (f : A →* B) : CFSG.Open.IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    have hxy : x * y = y * x := congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hxa, ← hyb, ← map_mul, ← map_mul, hxy]
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [← map_pow, hE.2 x hx, map_one]
-
-theorem center_eq_bot_of_quasisimple_quot {Y : Type*} [Group Y] (hY : CFSG.Open.IsQuasisimple Y) :
-    Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := by
-  have := hY.2
-  have : Group.IsPerfect Y := ⟨hY.1⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (Y ⧸ Subgroup.center Y))
-    with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative (Y ⧸ Subgroup.center Y) :=
-      ⟨⟨fun a b => (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top a) b).symm⟩⟩
-    exact Group.IsPerfect.not_isMulCommutative (Y ⧸ Subgroup.center Y) inferInstance
-
 theorem pRank_aut_le_two_of_autRankLe2 {p : ℕ} (hp : p.Prime) {Y : Type*} [Group Y] [Finite Y]
     (hY : CFSG.Open.IsQuasisimple Y)
     (h : CFSG.HardMathSupport.Dickson.I271.AutRankLe2 p (Y ⧸ Subgroup.center Y)) :
@@ -457,7 +370,7 @@ theorem pRank_aut_le_two_of_autRankLe2 {p : ℕ} (hp : p.Prime) {Y : Type*} [Gro
   have hinj := CFSG.GH74.KGroups.inducedHom_injective (K := Y) ⟨hY.1⟩
   apply pRank_le_of_forall
   intro E _ hE k hk
-  have h1 := h (E.map CFSG.GH74.KGroups.inducedHom) (isElemAbelian_map hE _)
+  have h1 := h (E.map CFSG.GH74.KGroups.inducedHom) (CGT.Timmesfeld75.isElemAbelian_map_of_hom hE _)
   rw [Subgroup.card_map_of_injective hinj, hk] at h1
   exact (Nat.pow_le_pow_iff_right hp.one_lt).1 h1
 
@@ -469,7 +382,7 @@ theorem pRank_aut_le_two_of_offPair {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Y 
     CFSG.Open.pRank p (⊤ : Subgroup (MulAut Y)) ≤ 2 :=
   pRank_aut_le_two_of_autRankLe2 hp hY
     (CFSG.HardMathSupport.Dickson.I271.autRankLe2_of_offPair hp hp2 hnot hOff f
-      (center_eq_bot_of_quasisimple_quot hY) hout)
+      (HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hY) hout)
 
 end AutRankGeneric
 
@@ -592,7 +505,7 @@ theorem pRank_aut_M {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasisimpl
   apply pRank_aut_le_two_of_autRankLe2 (by norm_num) hY
   exact CFSG.HardMathSupport.Dickson.I271.autRankLe2_of_noCube (by norm_num)
     (CFSG.HardMathSupport.Timmesfeld.Coordinator.noElemAbelianCubeAut_of_noncomm (by norm_num)
-      (by norm_num) (center_eq_bot_of_quasisimple_quot hY) (by omega) h4 hpair)
+      (by norm_num) (HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hY) (by omega) h4 hpair)
 
 end AutRankM
 
@@ -631,9 +544,9 @@ theorem inputSuzFive_holds : Claims1116.InputSuzFive := by
     CFSG.AGLEmbedding.card_center_dvd_card_griessHopfMultiplier (Q := Y)
       (S := CFSG.Blueprint.NativeSporadic.Suz) inferInstance f
   have hM := CFSG.Sporadic.Recognition.SuzMultiplier.card_griessHopfMultiplier_Suz
-    Certificates.certificate15030 Certificates.certificate15031
+    Certificates.certificate15030 CertificateChecks.KernelCosetJ.Rho0.check
     Certificates.certificate15033 Certificates.certificate15034
-    Certificates.certificate15035
+    CertificateChecks.KernelCosetJ.Suz2.card
   have h6 : Nat.card (Subgroup.center Y) ∣ 6 := by
     rcases hM with h | h <;> rw [h] at hdvd
     · exact hdvd.trans (by norm_num)
@@ -711,7 +624,7 @@ theorem glaPComponent_eq_of_isQuasisimple {G : Type} [Group G] {p : ℕ} {X Q : 
       exact congrArg Subtype.val (Subgroup.mem_center_iff.1 ha ⟨y, hQX hy⟩)
     rw [hperf] at hcomm
     subst hcomm
-    have hnt := nontrivial_of_isQuasisimple hcomp.2.2
+    have hnt := ComponentClassification.Quasisimple.nontrivial hcomp.2.2
     have hb : ((⊥ : Subgroup G).subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) =
         ⊥ := by
       rw [Subgroup.bot_subgroupOf, Subgroup.map_bot]
@@ -753,23 +666,6 @@ theorem psl2_equiv_closure_set {F : Type} [Field F] [Finite F] {N : ℕ}
       exact ⟨_, CFSG.GH74.KGroups.PSL2.permHom_mk_eq E A s hA⟩
     · rw [hcard, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
   exact ⟨(MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange.symm)⟩
-
-theorem glaPComponent_self_of_isQuasisimple {G : Type*} [Group G] {p : ℕ} {X : Subgroup G}
-    (hX : CFSG.Open.IsQuasisimple ↥X) (hcore : GLAPPrimeCore p ↥X = ⊥) : GLAPComponent p X X := by
-  have hinj : Function.Injective (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', hcore]
-  have htop : (X.subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) = ⊤ := by
-    rw [Subgroup.subgroupOf_self, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
-  refine ⟨le_rfl, CFSG.Open.IsSubnormal.refl X, ⟨le_top, ?_, ?_⟩, ?_⟩
-  · rw [htop]
-    exact CFSG.Open.IsSubnormal.refl ⊤
-  · have e : ↥X ≃* ↥((X.subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X))) :=
-      (Subgroup.subgroupOfEquivOfLe le_rfl).symm.trans (Subgroup.equivMapOfInjective _ _ hinj)
-    exact isQuasisimple_of_mulEquiv e hX
-  · intro J hJX _ heq
-    have h1 : J.subgroupOf X = X.subgroupOf X := Subgroup.map_injective hinj heq
-    rw [Subgroup.subgroupOf_inj, inf_eq_left.2 hJX.le, inf_idem] at h1
-    exact hJX.ne h1
 
 end HeGeneric
 
@@ -876,11 +772,6 @@ section HeThreeCent
 
 open CFSG.GH74.KGroups CFSG.AGLEmbeddingD2.Wilson.ThetaSpor CFSG.AGLEmbeddingD2.Wilson.ThetaSpor.He
   CFSG.AGLEmbeddingD2.Wilson.Census219 CFSG.Sporadic.HeldB CFSG.Sporadic.Schreier
-
-theorem factorization_504_three : (504 : ℕ).factorization 3 = 2 := by
-  rw [show (504 : ℕ) = 3 ^ 2 * 56 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem psl27_noncomm :
     ∃ x y : Matrix.ProjectiveSpecialLinearGroup (Fin 2) (PF 7), x * y ≠ y * x := by
@@ -1128,7 +1019,7 @@ theorem heThreeA_component :
   have h3 : 3 ∣ Nat.card ↥heTcQ := by rw [card_heTcQ]; norm_num
   have hcore := glaPPrimeCore_eq_bot_of_isQuasisimple Nat.prime_three hq hc h3
   rw [← heTcQ_eq]
-  exact glaPComponent_self_of_isQuasisimple hq hcore
+  exact HardMathSupport.Timmesfeld.Proving.glaPComponent_self hq hcore
 
 end HeThreeCent
 
@@ -1187,7 +1078,7 @@ theorem inputHeCent_holds : Prop126b.InputHeCent := by
       Nat.card_pos.ne' hout
   have hin : Subgroup.zpowers βb ≤ CFSG.ComponentClassification.OuterAutomorphisms.inner ↥K :=
     CFSG.HardMathSupport.Timmesfeld.Coordinator.le_inner_of_isPGroup hcop
-      (isPGroup_zpowers_of_pow_eq_one hβ3)
+      (isPGroup_zpowers_four hβ3)
   obtain ⟨k₀, hk₀⟩ := hin (Subgroup.mem_zpowers βb)
   have hconj : ∀ k : ↥K, k₀ * k * k₀⁻¹ = βb k := fun k => by rw [← hk₀]; rfl
   have hk₀3 : k₀ ^ 3 = 1 := by
@@ -1274,7 +1165,7 @@ theorem inputHeCent_holds : Prop126b.InputHeCent := by
         ((Q.subgroupOf K).equivMapOfInjective F hFinj))⟩⟩
     rw [← hFmap]
     refine glaPComponent_map Nat.prime_three F ?_
-      (Prop126b.glaPComponent_subgroupOf Nat.prime_three inf_le_left hQ)
+      (Lemma1315b.glaPComponent_subgroupOf Nat.prime_three inf_le_left hQ)
     rw [(MonoidHom.ker_eq_bot_iff F).2 hFinj, inf_bot_eq, Subgroup.card_bot]
     exact Nat.coprime_one_right 3
   rcases three_conj_cases (eP k₀).2 hordP with ⟨c, hc, hcx⟩ | ⟨c, hc, hcx⟩
@@ -1401,7 +1292,7 @@ theorem input19_19Spor_fi22 (K : Type) [Group K] [Finite K] (hq : CFSG.Open.IsQu
       (TauCeti.CFSGIndex.sporadic TauCeti.SporadicName.Fi22).Group := β
   have hK : commutator K = ⊤ := hq.1
   have hM : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier (K ⧸ Subgroup.center K)) = 6 := by
-    rw [CFSG.Quasithin.H13.L3317.card_hopfMultiplier_congr (e.trans β''.symm)]
+    rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr (e.trans β''.symm)]
     exact CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.nativeRow_of_two_one_three_one rfl
       (CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.carrierFacts_of_ne_M _ (by decide))
       CFSG.EvenSporadicStandard.rowBound_Fi22
@@ -1490,7 +1381,7 @@ theorem inputHeGen_holds : Prop126b.InputHeGen := by
     CFSG.HardMathSupport.Timmesfeld.Coordinator.coprime_of_le_two Nat.prime_three (by norm_num)
       Nat.card_pos.ne' hout
   have hconjinj : Function.Injective (MulAut.conj : ↥K →* MulAut ↥K) :=
-    Input1919.conj_injective_of_center hZ
+    conj_inj_of_center_bot hZ
   have step : ∀ (b : Y) (k : ↥K), (∀ q : ↥K, ((k * q * k⁻¹ : ↥K) : Y) = b * q * b⁻¹) → k ≠ 1 →
       k ^ 3 = 1 → ∀ τ ∈ K ⊓ Subgroup.centralizer ({b} : Set Y), Nat.Coprime (orderOf τ) 3 →
         τ ∈ GLAPLayer 3 (K ⊓ Subgroup.centralizer ({b} : Set Y)) := by
@@ -1558,7 +1449,7 @@ theorem inputHeGen_holds : Prop126b.InputHeGen := by
           ((D.subgroupOf heP).map ψ) := by
         rw [← hCmap]
         refine glaPComponent_map Nat.prime_three ψ ?_
-          (Prop126b.glaPComponent_subgroupOf Nat.prime_three hCle hD)
+          (Lemma1315b.glaPComponent_subgroupOf Nat.prime_three hCle hD)
         rw [(MonoidHom.ker_eq_bot_iff ψ).2 hψinj, inf_bot_eq, Subgroup.card_bot]
         exact Nat.coprime_one_right 3
       have hτmem : τ ∈ (D.subgroupOf heP).map ψ := by
@@ -1654,8 +1545,8 @@ theorem inputHeGen_holds : Prop126b.InputHeGen := by
   have hFG : CFSG.RankThree.PartTwo.Sec4.Item434SporGen.FixGen P' :=
     CFSG.RankThree.PartTwo.Sec4.Item434SporGen.fixGen_of_ex27Check (rep_heGen (k := 0) (by norm_num))
       (rep_heGen (k := 1) (by norm_num)) CFSG.RankThree.PartTwo.Sec4.Item434SporGen.heP_eq_closure_gens
-      CFSG.RankThree.PartTwo.Sec4.Item434SporGen.factorization_card_heP
-      CFSG.RankThree.PartTwo.Sec4.Item434SporGen.he_check P' hP'9
+      CertificateChecks.KernelCo2Chain.He12636.card_three_part
+      CertificateChecks.KernelItem434.He.heCheck_true P' hP'9
   obtain ⟨S', hS'top, hS'⟩ := hFG
   have hSmem : ∀ σ' ∈ S', ((eP.symm σ' : ↥K) : Y) ∈
       ⨆ (b : Y) (_ : b ∈ B) (_ : b ≠ 1), GLAPLayer 3 (K ⊓ Subgroup.centralizer ({b} : Set Y)) := by

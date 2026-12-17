@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.Census.Classical.EvenPrimes
 import CFSG.RankThree.PartTwo.Census.OddClassical.UnitaryWitness
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -24,14 +25,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU projSp projOmegaPlus projOmegaMi
   primePowerTwo localRank)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem three_lt_of_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) : 3 < p := by
-  have := hp.two_le
-  rcases (show p = 2 ∨ p = 3 ∨ p = 4 ∨ 4 < p by omega) with h | h | h | h
-  · exact absurd h hp2
-  · exact absurd h hp3
-  · exact absurd (h ▸ hp) (by norm_num)
-  · omega
 
 theorem SectionFourHyp.false_of_A2 (hG : SectionFourHyp G) {q : PrimePower}
     (hv : (LieTypeIndex.A 2 q).Valid) (hq : 3 < q.p) (hf : q.exponent = 3)
@@ -106,7 +99,7 @@ theorem list42_of_item2 (hG : SectionFourHyp G) (h : ThmThreeItem2 G) : List42 G
     rcases h with ⟨hv, ⟨e⟩⟩ | ⟨hv, ⟨e⟩⟩
     · exact List42.nine_SL3 hf hf3 (e.trans (typeAGroupEquivProjSL 2 _ hv))
     · exact List42.nine_SU3 hf hf3 (e.trans (typeTwistedAGroupEquivProjSU 2 _ hv))
-  have hp5 := three_lt_of_prime q.prime_p hq hp3
+  have hp5 := three_lt_of_ne q.prime_p hq hp3
   by_cases hf2 : q.exponent ≤ 2
   · rcases h with ⟨hv, ⟨e⟩⟩ | ⟨hv, ⟨e⟩⟩
     · exact List42.two_SL q.p q.exponent hp5 hf1 hf2 (e.trans (typeAGroupEquivProjSL 2 q hv))
@@ -136,7 +129,7 @@ theorem list42_of_item4 (h : ThmThreeItem4 G) : List42 G := by
         (LieTypeIndex.B 2 ⟨3, 1, hp, hf'⟩)).mpr ⟨rfl, rfl⟩) hv.2
     · exact List42.nine_SU43 (e.trans (typeTwistedAGroupEquivProjSU 3 _ hv))
     · exact List42.nine_SL43 (e.trans (typeAGroupEquivProjSL 3 _ hv))
-  have hp5 := three_lt_of_prime q.prime_p hq hp3
+  have hp5 := three_lt_of_ne q.prime_p hq hp3
   rcases h with ⟨hv, ⟨e⟩⟩ | ⟨hv, ⟨e⟩⟩ | ⟨hv, ⟨e⟩⟩ | ⟨hv, ⟨e⟩⟩
   · exact List42.four_G2 hp5 hf hv e
   · obtain ⟨p, f, hp, hf'⟩ := q

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma3Cs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -100,7 +103,7 @@ section Orders
 variable {Y : Type} [Group Y]
 
 theorem ne_of_isAlt5 (h : IsAlt 5 Y) (j : ℕ) : Nat.card Y ≠ 2 ^ j * 360 :=
-  card_alt_five h ▸ ne_of_lt (by norm_num)
+  L32A.C.card_of_isAlt_five h ▸ ne_of_lt (by norm_num)
 
 theorem ne_of_isHat6 (h : IsHat Y ↥(alternatingGroup (Fin 6))) (j : ℕ) :
     Nat.card Y ≠ 2 ^ j * 360 :=
@@ -111,14 +114,14 @@ theorem ne_of_isPSL321 (h : IsPSL 3 2 1 Y) (j : ℕ) : Nat.card Y ≠ 2 ^ j * 36
 
 theorem ne_of_isPSL421 (h : IsPSL 4 2 1 Y) (j : ℕ) : Nat.card Y ≠ 2 ^ j * 360 := by
   obtain ⟨e⟩ := nonempty_mulEquiv_sl_of_isPSL h
-  rw [Nat.card_congr e.toEquiv, card_sl_four_zmod_two]
+  rw [Nat.card_congr e.toEquiv, card_SL_four_two]
   exact ne_of_odd_dvd (q := 7) (by decide) (by norm_num) (by norm_num)
 
 theorem ne_of_isHatM22 (h : IsHat Y (NativeSporadic.Carrier .M22)) (j : ℕ) :
     Nat.card Y ≠ 2 ^ j * 360 := by
-  rw [Vol2.Ch11.SecA.card_of_isHat h]
+  rw [Ch1Four.card_of_isHat' h]
   exact ne_of_odd_dvd (q := 11) (by decide)
-    (Vol2.Ch11.SecA.eleven_dvd_card_M22.mul_right 3) (by norm_num)
+    (CGT.Timmesfeld75.eleven_dvd_card_nativeM22.mul_right 3) (by norm_num)
 
 theorem ne_of_isM24 (h : IsSporadic .M24 Y) (j : ℕ) : Nat.card Y ≠ 2 ^ j * 360 := by
   obtain ⟨e⟩ := h
@@ -129,9 +132,6 @@ theorem ne_of_isM24 (h : IsSporadic .M24 Y) (j : ℕ) : Nat.card Y ≠ 2 ^ j * 3
 end Orders
 
 variable {Q : Type} [Group Q] [Finite Q] {B L : Subgroup Q}
-
-theorem card_e2 (n : ℕ) : ∀ (V : Type) [Group V] [Finite V], IsE2 n V → ∃ m, Nat.card V = 2 ^ m :=
-  fun _ _ _ h => ⟨n, Vol2.Ch11.SecA.card_isE2 h⟩
 
 theorem card_extra (n : ℕ) :
     ∀ (V : Type) [Group V] [Finite V], IsExtraspecial2 n V → ∃ m, Nat.card V = 2 ^ m :=
@@ -146,13 +146,13 @@ theorem cases_of_a312 (hD : DataA6 ↥B) (h : A312Case B L) :
     obtain ⟨⟨m, hm⟩, -, -⟩ := h
     obtain ⟨hm1, hcard⟩ := Vol2.Ch11.SecA.card_of_isPSL_two_two hm
     rw [hD.cardQ] at hcard
-    exact Vol2.Ch11.SecA.oSL2_ne_45 (Vol2.Ch11.SecA.eq_of_two_pow_mul_eq
+    exact Vol2.Ch11.SecA.oSL2_ne_45 (eq_of_two_pow_mul
       (Vol2.Ch11.SecA.odd_oSL2 hm1) (by decide)
       (hcard.symm.trans (show (360 : ℕ) = 2 ^ 3 * 45 by norm_num)))
   ·
     exfalso
     obtain ⟨f, hf, -⟩ := h
-    have h3 := Vol2.Ch11.SecA.not_three_dvd_card_of_isSz hf
+    have h3 := A6.SzCase.not_three_dvd_of_isSz hf
     rw [hD.cardQ] at h3
     exact h3 (by norm_num)
   ·
@@ -166,7 +166,7 @@ theorem cases_of_a312 (hD : DataA6 ↥B) (h : A312Case B L) :
   ·
     exfalso
     rcases h.1 with hB | hB
-    · exact hD.false_of_card_lt (card_alt_five hB) (by norm_num)
+    · exact hD.false_of_card_lt (L32A.C.card_of_isAlt_five hB) (by norm_num)
     · exact hD.false_of_card_lt (Vol2.Ch11.SecB.card_isPSL_three_two_one hB) (by norm_num)
   ·
     rcases h with ⟨hB, hL⟩ | ⟨hB, -⟩
@@ -184,7 +184,7 @@ theorem cases_of_a312 (hD : DataA6 ↥B) (h : A312Case B L) :
       have hp5 := hD.eq_five hp hp3 hpB
       subst hp5
       exact hD.false_of_card_lt (c := 60) (by omega) (by norm_num)
-    · exact hD.false_of_card_lt (card_alt_five hB) (by norm_num)
+    · exact hD.false_of_card_lt (L32A.C.card_of_isAlt_five hB) (by norm_num)
   ·
     rcases h with ⟨s, p, hp, hp3, hB, -⟩ | ⟨hB, hL⟩ | ⟨hB, -⟩
     · exfalso
@@ -222,7 +222,7 @@ theorem cases_of_a312 (hD : DataA6 ↥B) (h : A312Case B L) :
     · exact hD.false_of_isExt hB (card_extra 3) fun _ _ _ hY j => ne_of_isPSL321 hY j
     · exact hD.false_of_isExt hB (card_e2 6) fun _ _ _ hY j => ne_of_isHat6 hY j
   ·
-    exact (hD.false_of_card_lt (card_alt_five h.1) (by norm_num)).elim
+    exact (hD.false_of_card_lt (L32A.C.card_of_isAlt_five h.1) (by norm_num)).elim
   ·
     exact (hD.false_of_isExt h.1 (card_extra 2) fun _ _ _ hY j => ne_of_isAlt5 hY j).elim
   ·
@@ -237,9 +237,9 @@ theorem cases_of_a312 (hD : DataA6 ↥B) (h : A312Case B L) :
   ·
     exfalso
     rcases h.1 with hB | hB
-    · exact hD.false_of_isExt hB (fun _ _ _ h => Vol2.Ch11.SecA.card_isZ4StarExtra2 h)
+    · exact hD.false_of_isExt hB (fun _ _ _ h => Ch4.L4314Row.card_isZ4StarExtra2 h)
         fun _ _ _ hY j => ne_of_isAlt5 hY j
-    · exact hD.false_of_isExt hB (fun _ _ _ h => ⟨6, Vol2.Ch11.SecA.card_isZ4Cubed h⟩)
+    · exact hD.false_of_isExt hB (fun _ _ _ h => ⟨6, Ch4.L4314Row.card_isZ4Cubed h⟩)
         fun _ _ _ hY j => ne_of_isPSL321 hY j
   ·
     exfalso

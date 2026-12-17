@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.SixThreeC
 public import CFSG.GroupTheory.ConjugatePairSubnormality
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -49,7 +51,7 @@ theorem stabSeries_inf_le [Finite G] {V Q : Subgroup G} [V.Normal] [Q.Normal]
     stabSeries V (Q ⊓ Subgroup.centralizer (V : Set G)) ≤ Q := by
   set Q₁ : Subgroup G := Q ⊓ Subgroup.centralizer (V : Set G) with hQ₁
   refine hmax _ inferInstance ?_
-  refine isPGroup_two_of_no_odd_prime_orderOf fun x hx p hp hp2 hord => ?_
+  refine R_isPGroup_of_no_odd fun x hx p hp hp2 hord => ?_
   set R := Subgroup.zpowers x with hR
   have hRS : R ≤ stabSeries V Q₁ := Subgroup.zpowers_le.mpr hx
   have hodd : Odd (orderOf x) := hord ▸ hp.odd_of_ne_two hp2

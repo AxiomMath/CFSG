@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.SeitzGeneration.OrthCenter
 public import CFSG.RankThree.PartOne.KC.UnitaryRigidityMixing
 public import CFSG.RankThree.PartOne.KC.OrthogonalComponentFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -29,35 +31,6 @@ theorem apply_eq_of_mem_planeFixSpace (y : E) {u : V} (hu : u ∈ planeFixSpace 
 theorem apply_eq_of_mem_lineFixSpace {M : Subgroup E} (m : M) {u : V} (hu : u ∈ lineFixSpace M) :
     (((m : E) : orthDerived Q) : V ≃ₗ[K] V) u = u :=
   hu _ ⟨((m : E) : orthDerived Q), ⟨(m : E), m.2, rfl⟩, rfl⟩
-
-theorem lineSpace_stable (hE : ∀ x y : E, x * y = y * x) (M : Subgroup E) (y : E) {s : V}
-    (hs : s ∈ lineSpace M) : ((y : orthDerived Q) : V ≃ₗ[K] V) s ∈ lineSpace M := by
-  refine ⟨?_, ?_⟩
-  · intro g hg
-    obtain ⟨g', ⟨m, hm, rfl⟩, rfl⟩ := hg
-    have hcomm : ((m : E) : orthDerived Q) * (y : orthDerived Q) =
-        (y : orthDerived Q) * ((m : E) : orthDerived Q) :=
-      congrArg Subtype.val (hE (m : E) y)
-    have h1 : (((m : E) : orthDerived Q) : V ≃ₗ[K] V) s = s :=
-      apply_eq_of_mem_lineFixSpace (E := E) ⟨m, hm⟩ hs.1
-    change (((m : E) : orthDerived Q) : V ≃ₗ[K] V)
-      (((y : orthDerived Q) : V ≃ₗ[K] V) s) = ((y : orthDerived Q) : V ≃ₗ[K] V) s
-    rw [← mul_apply_eq_comp]
-    have : (((m : E) : orthDerived Q) : V ≃ₗ[K] V) * ((y : orthDerived Q) : V ≃ₗ[K] V) =
-        ((y : orthDerived Q) : V ≃ₗ[K] V) * (((m : E) : orthDerived Q) : V ≃ₗ[K] V) :=
-      congrArg (fun z : orthDerived Q => (z : V ≃ₗ[K] V)) hcomm
-    rw [this, mul_apply_eq_comp, h1]
-  · rw [SetLike.mem_coe, LinearMap.BilinForm.mem_orthogonal_iff]
-    intro u hu
-    have hyu : ((y : orthDerived Q) : V ≃ₗ[K] V) u = u := apply_eq_of_mem_planeFixSpace y hu
-    have h3 := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup
-      (orthDerived_mem_orthogonalGroup (Q := Q) (g := (y : orthDerived Q))) u s
-    rw [hyu] at h3
-    have h4 : (polarBilin Q) u s = 0 := hs.2 u hu
-    change (polarBilin Q) u (((y : orthDerived Q) : V ≃ₗ[K] V) s) = 0
-    rw [polarBilin_apply_apply] at h4 ⊢
-    rw [h3]
-    exact h4
 
 end Stable
 
@@ -150,24 +123,13 @@ theorem exists_factor_of_line (hQ : (polarBilin Q).Nondegenerate) (hp : p.Prime)
   have hx := oddOrderIsometry_of_mem hQ hp hpl hK ht'
   obtain ⟨v₀, hv₀, hv₀0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hVL
   obtain ⟨g, hg, v, hvL, hvg, hv0⟩ := exists_primaryFactor_mem hx.squarefree_minpoly
-    (S := lineSpace L) (fun s hs => lineSpace_stable hK.comm L (t : E) hs) hv₀ hv₀0
+    (S := lineSpace L) (fun s hs => RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm L (t : E) hs) hv₀ hv₀0
   refine ⟨g, hg, ?_, v, hvL, hvg, hv0⟩
   rintro rfl
   have hfix : (((t : E) : orthDerived Q) : V ≃ₗ[K] V) v = v := by
     have := mem_primaryComponent.mp hvg
     simpa [sub_eq_zero] using this
   exact hv0 (eq_zero_of_fixed_lineSpace hK hp hL hN hLN ht hvL hfix)
-
-theorem inf_eq_bot_of_card_prime' {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {L N : Subgroup G} (hL : Nat.card L = p) (hN : Nat.card N = p) (hLN : L ≠ N) :
-    L ⊓ N = ⊥ := by
-  have hd : Nat.card ↥(L ⊓ N) ∣ p := hL ▸ Subgroup.card_dvd_of_le inf_le_left
-  rcases (Nat.dvd_prime hp).mp hd with h1 | h1
-  · exact Subgroup.card_eq_one.mp h1
-  · exfalso
-    have e1 : L ⊓ N = L := Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [h1, hL])
-    have e2 : L ⊓ N = N := Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h1, hN])
-    exact hLN (e1.symm.trans e2)
 
 theorem exists_mixing_factor_orth (hQ : (polarBilin Q).Nondegenerate) (hp : p.Prime)
     (hpl : p ≠ ringChar K) (hK : KernelLineData Q p E) {L N : Subgroup E}
@@ -227,19 +189,19 @@ theorem exists_mixing_factor_orth (hQ : (polarBilin Q).Nondegenerate) (hp : p.Pr
   have hTL : ∀ s ∈ lineSpace L, (((a : E) : orthDerived Q) : V ≃ₗ[K] V) s =
       (((tN : E) : orthDerived Q) : V ≃ₗ[K] V) s := fun s hs => by
     rw [hcoe]
-    exact hLfix _ (lineSpace_le_lineFixSpace L (lineSpace_stable hK.comm L (tN : E) hs))
+    exact hLfix _ (lineSpace_le_lineFixSpace L (RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm L (tN : E) hs))
   have hTN : ∀ s ∈ lineSpace N, (((a : E) : orthDerived Q) : V ≃ₗ[K] V) s =
       ((((tL : E) ^ j : E) : orthDerived Q) : V ≃ₗ[K] V) s := fun s hs => by
     rw [hcoe, hNfix s (lineSpace_le_lineFixSpace N hs)]
   have hfv : aeval (((a : E) : orthDerived Q) : V ≃ₗ[K] V).toLinearMap f₁ v = 0 := by
     rw [aeval_apply_eq_of_agree (T₂ := (((tN : E) : orthDerived Q) : V ≃ₗ[K] V).toLinearMap)
-      (S := lineSpace L) (fun s hs => lineSpace_stable hK.comm L (tN : E) hs) hTL f₁ hvL]
+      (S := lineSpace L) (fun s hs => RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm L (tN : E) hs) hTL f₁ hvL]
     exact mem_primaryComponent.mp hvf
   have hfw : aeval (((a : E) : orthDerived Q) : V ≃ₗ[K] V).toLinearMap f₁ w = 0 := by
     rw [aeval_apply_eq_of_agree
       (T₂ := ((((tL : E) ^ j : E) : orthDerived Q) : V ≃ₗ[K] V).toLinearMap)
       (S := lineSpace N)
-      (fun s hs => lineSpace_stable hK.comm N ((tL : E) ^ j) hs) hTN f₁ hwN, hpowL]
+      (fun s hs => RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm N ((tL : E) ^ j) hs) hTN f₁ hwN, hpowL]
     have hcomp : aeval ((((tL : E) : orthDerived Q) : V ≃ₗ[K] V).toLinearMap) (f₁.comp (X ^ j)) =
         aeval ((((tL : E) : orthDerived Q) : V ≃ₗ[K] V).toLinearMap ^ j) f₁ := by
       rw [Polynomial.aeval_comp, aeval_X_pow]
@@ -254,7 +216,7 @@ theorem exists_mixing_factor_orth (hQ : (polarBilin Q).Nondegenerate) (hp : p.Pr
     (disjoint_lineSpace_sup hK hL hN hLN).mono_right le_sup_right
   have hm2 : 2 ≤ primaryMultiplicity (((a : E) : orthDerived Q) : V ≃ₗ[K] V).toLinearMap f₁ :=
     two_le_primaryMultiplicity (a := f₁) (S₁ := lineSpace L) (S₂ := lineSpace N)
-      (fun s hs => lineSpace_stable hK.comm L a hs) (fun s hs => lineSpace_stable hK.comm N a hs)
+      (fun s hs => RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm L a hs) (fun s hs => RankThree.PartOne.KCOrthogonal.stable_lineSpace hK.comm N a hs)
       hdisj hvL hwN (mem_primaryComponent.mpr hfv) (mem_primaryComponent.mpr hfw) hv0 hw0
   have ha1 : a ≠ 1 := by
     intro h1

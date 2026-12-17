@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.H13.NQRigidCoreQuot
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,14 +17,6 @@ open CFSG.QuasithinUnique.Setup.Campbell (NoPQuotient)
 open CFSG.ABGLocalTools (IsSylowOf)
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_subgroupOf_of {X K : Subgroup G} {h : G} (hhK : h ∈ K)
-    (hhN : h ∈ normalizer (X : Set G)) :
-    (⟨h, hhK⟩ : K) ∈ normalizer ((X.subgroupOf K : Subgroup K) : Set K) := by
-  rw [mem_normalizer_iff]
-  intro y
-  simp only [mem_subgroupOf, coe_mul, coe_inv]
-  exact mem_normalizer_iff.mp hhN y
 
 theorem subgroupOfEquivOfLe_normalizerMonoidHom {X K : Subgroup G} (hXK : X ≤ K) {h : G}
     (hhK : h ∈ K) (hhN : h ∈ normalizer (X : Set G))
@@ -86,11 +79,6 @@ theorem map_congr_image_subgroupOf {X K Q : Subgroup G} (hXK : X ≤ K) (hQK : Q
     (MulAut.congr (frattiniEquivSubgroupOf hXK)).injective).trans
     (MulEquiv.subgroupCongr (map_congr_image_subgroupOf hXK hQK hQN))
 
-theorem isCyclic_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    IsCyclic A ↔ IsCyclic B :=
-  ⟨fun _ => isCyclic_of_surjective e.toMonoidHom e.surjective,
-    fun _ => isCyclic_of_surjective e.symm.toMonoidHom e.symm.surjective⟩
-
 theorem nonscalar_image_subgroupOf {p : ℕ} {X K Q : Subgroup G} (hXK : X ≤ K) (hQK : Q ≤ K)
     (hQN : Q ≤ normalizer (X : Set G)) {Q' : Subgroup K} (hQ' : Q' = Q.subgroupOf K)
     {γ : MulAut ((X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X))}
@@ -107,23 +95,6 @@ theorem nonscalar_image_subgroupOf {p : ℕ} {X K Q : Subgroup G} (hXK : X ≤ K
   change frattiniEquivSubgroupOf hXK (γ' ((frattiniEquivSubgroupOf hXK).symm w)) = w ^ c.val
   rw [hc, map_pow, MulEquiv.apply_symm_apply]
 
-theorem map_center_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (center A).map e.toMonoidHom = center B := by
-  apply le_antisymm
-  · rintro _ ⟨z, hz, rfl⟩
-    rw [SetLike.mem_coe, mem_center_iff] at hz
-    rw [mem_center_iff]
-    intro y
-    obtain ⟨y', rfl⟩ := e.surjective y
-    rw [MulEquiv.coe_toMonoidHom, ← map_mul, ← map_mul, hz]
-  · intro z hz
-    refine ⟨e.symm z, ?_, e.apply_symm_apply z⟩
-    rw [mem_center_iff] at hz
-    rw [SetLike.mem_coe, mem_center_iff]
-    intro y
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hz]
-
 @[expose] noncomputable def coreQuotEquiv {K₁ K₂ : Type*} [Group K₁] [Group K₂] [Finite K₁]
     [Finite K₂] (e : K₁ ≃* K₂) : (K₁ ⧸ CFSG.pCore 2 K₁) ≃* (K₂ ⧸ CFSG.pCore 2 K₂) :=
   QuotientGroup.congr _ _ e (CFSG.pCore_map_iso 2 e)
@@ -132,12 +103,12 @@ theorem map_center_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     [Finite K₂] (e : K₁ ≃* K₂) :
     ((K₁ ⧸ CFSG.pCore 2 K₁) ⧸ center (K₁ ⧸ CFSG.pCore 2 K₁)) ≃*
       ((K₂ ⧸ CFSG.pCore 2 K₂) ⧸ center (K₂ ⧸ CFSG.pCore 2 K₂)) :=
-  QuotientGroup.congr _ _ (coreQuotEquiv e) (map_center_mulEquiv (coreQuotEquiv e))
+  QuotientGroup.congr _ _ (coreQuotEquiv e) (center_map_mulEquiv (coreQuotEquiv e))
 
 theorem card_center_coreQuot_congr {K₁ K₂ : Type*} [Group K₁] [Group K₂] [Finite K₁]
     [Finite K₂] (e : K₁ ≃* K₂) :
     Nat.card (center (K₁ ⧸ CFSG.pCore 2 K₁)) = Nat.card (center (K₂ ⧸ CFSG.pCore 2 K₂)) := by
-  rw [← map_center_mulEquiv (coreQuotEquiv e),
+  rw [← center_map_mulEquiv (coreQuotEquiv e),
     card_map_of_injective (f := (coreQuotEquiv e).toMonoidHom) (coreQuotEquiv e).injective]
 
 end CFSG.Quasithin.H13.NQRigid

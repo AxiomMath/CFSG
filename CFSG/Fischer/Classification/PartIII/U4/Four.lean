@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.PartIII.U4.Sections
 public import CFSG.Fischer.Classification.PartIII.U4.Link
 public import CFSG.Fischer.Classification.PartIII.R3.Main
 public import CFSG.Fischer.Classification.SRG.Pair
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

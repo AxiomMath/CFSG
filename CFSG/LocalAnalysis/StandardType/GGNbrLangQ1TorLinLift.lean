@@ -12,20 +12,12 @@ open CFSG CFSG.Assembly
 
 section Helpers
 
-private theorem l02qt3_projMk_eq_iff {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (H : Subgroup (GL ι K)) (x y : ↥H) :
-    LargeEvenProjMk H x = LargeEvenProjMk H y ↔
-      ∃ c : Kˣ, Matrix.GeneralLinearGroup.scalar ι c = (x : GL ι K)⁻¹ * (y : GL ι K) := by
-  rw [LargeEvenProjMk, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  exact MonoidHom.mem_range
-
 private theorem l02qt3_ker_projMk_le_center {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
     [Field K] (H : Subgroup (GL ι K)) : (LargeEvenProjMk H).ker ≤ Subgroup.center ↥H := by
   intro x hx
   rw [MonoidHom.mem_ker] at hx
   have hx' : LargeEvenProjMk H x = LargeEvenProjMk H 1 := by rw [hx, map_one]
-  obtain ⟨c, hc⟩ := (l02qt3_projMk_eq_iff H x 1).mp hx'
+  obtain ⟨c, hc⟩ := (cuq2b_projMk_eq_iff H x 1).mp hx'
   have hxG : (x : GL ι K) = Matrix.GeneralLinearGroup.scalar ι c⁻¹ := by
     have : (x : GL ι K)⁻¹ = Matrix.GeneralLinearGroup.scalar ι c := by simpa using hc.symm
     rw [map_inv, ← this, inv_inv]

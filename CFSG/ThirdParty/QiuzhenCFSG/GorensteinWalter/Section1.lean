@@ -215,7 +215,7 @@ private theorem conj_sq_of_involution {G : Type u} [Group G] {s a : G}
 public def centralizerIn {G : Type u} [Group G] (X : Subgroup G) (s : G) : Subgroup G :=
   X ⊓ Subgroup.centralizer ({s} : Set G)
 
-private theorem mem_centralizerIn_iff {G : Type u} [Group G] (X : Subgroup G) (s : G) (c : G) :
+public theorem mem_centralizerIn_iff {G : Type u} [Group G] (X : Subgroup G) (s : G) (c : G) :
     c ∈ centralizerIn X s ↔ c ∈ X ∧ s * c * s⁻¹ = c := by
   constructor
   · intro hc
@@ -656,5 +656,29 @@ public theorem fact_1_5_iii_inverted_subgroup_abelian_normal
     have hyF : (⟨y, hIX hy⟩ : ↥X) ∈ fittingSubgroup (↥X) := hI'_le_F hyI'
     simpa [fittingSubgroupOf] using (Subgroup.mem_map_of_mem X.subtype hyF)
   exact ⟨hI_abelian, hI_normal, hI_le_F⟩
+
+end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GorensteinWalter
+universe u
+
+public lemma _root_.CFSG.GorensteinWalter.twoCoreOf_isNormalIn_local {G : Type u} [Group G] [Finite G]
+    (N : Subgroup G) : IsNormalIn (twoCoreOf N) N := by
+  refine ⟨?_, ?_⟩
+  · intro x hx
+    rcases (Subgroup.mem_map).1 hx with ⟨f, _hf, hfx⟩
+    rw [← hfx]
+    change (f : G) ∈ N
+    simp
+  · intro h hh k hk
+    rcases (Subgroup.mem_map).1 hk with ⟨f, hf, hfk⟩
+    rw [← hfk]
+    have hconj : (⟨h, hh⟩ : ↥N) * f * (⟨h, hh⟩ : ↥N)⁻¹ ∈ pCore 2 N :=
+      (pCore_normal (G := N)).conj_mem (n := f) hf (g := ⟨h, hh⟩)
+    refine Subgroup.mem_map.mpr ⟨(⟨h, hh⟩ : ↥N) * f * (⟨h, hh⟩ : ↥N)⁻¹, hconj, ?_⟩
+    rw [hfk]
+    simpa using hfk
 
 end CFSG.GorensteinWalter

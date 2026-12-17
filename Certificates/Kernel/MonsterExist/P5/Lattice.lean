@@ -106,7 +106,8 @@ theorem closedL_eq (T : List (Fin 81)) : closedL T = closedM T := by
   l.contains x || (L.contains (extList l x) || !(closedM (extList l x)))
 
 theorem checkLat_eq (l : List (Fin 81)) (x : Fin 81) : checkLat l x = checkLatM lattice l x := by
-  rw [checkLat, checkLatM, sortFin_extSet, closedL_eq]
+  rw [checkLat, checkLatM, sortFin_extSet]
+  simp only [closedL_eq]
   cases l.contains x <;> cases closedM (extList l x) <;> cases lattice.contains (extList l x) <;> rfl
 
 theorem latticeClosedB_eq :

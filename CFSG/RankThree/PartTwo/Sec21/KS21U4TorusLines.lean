@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.KS21U4Blocks
 public import CFSG.RankThree.PartOne.KF.SUSylow
 public import CFSG.RankThree.PartTwo.Sec21.KS21U4Transport
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -79,7 +81,7 @@ theorem three_dvd_card_sub_one (hbe : Even b) (hF : Nat.card F = (2 ^ b) ^ 2) :
   rw [hF]
   have h : 2 ^ b - 1 ∣ (2 ^ b) ^ 2 - 1 := by
     simpa only [one_pow] using Nat.sub_dvd_pow_sub_pow (2 ^ b) 1 2
-  exact (three_dvd_two_pow_sub_one hbe).trans h
+  exact (three_dvd_two_pow_sub_one_of_even hbe).trans h
 
 theorem card_rootsOfUnity_three (hbe : Even b) (hF : Nat.card F = (2 ^ b) ^ 2) :
     Nat.card (rootsOfUnity 3 F) = 3 :=
@@ -88,7 +90,7 @@ theorem card_rootsOfUnity_three (hbe : Even b) (hF : Nat.card F = (2 ^ b) ^ 2) :
 theorem unitaryInvolution_rootsOfUnity [CharP F 2] (hbe : Even b) (u : rootsOfUnity 3 F) :
     unitaryInvolution F 2 b ((u : Fˣ) : F) = (u : Fˣ) := by
   have h1 : (u : Fˣ) ^ 3 = 1 := (mem_rootsOfUnity 3 _).mp u.2
-  obtain ⟨k, hk⟩ := three_dvd_two_pow_sub_one hbe
+  obtain ⟨k, hk⟩ := three_dvd_two_pow_sub_one_of_even hbe
   rw [unitaryInvolution_apply, ← Units.val_pow_eq_pow_val]
   congr 1
   calc (u : Fˣ) ^ 2 ^ b = (u : Fˣ) ^ (2 ^ b - 1) * (u : Fˣ) := by
@@ -346,7 +348,7 @@ theorem linesAt_SU {b : ℕ} (hb : 0 < b) (hbe : Even b) :
       x ^ 3 = 1 := fun x hx =>
     Subtype.ext (by rw [Subgroup.coe_pow]; exact pow_three_of_mem_sup h3 h4 h5 hx)
   obtain ⟨g, hg⟩ := exists_conj_into_d8Tor_su (n := 4) (Or.inl rfl) d8Comb_four hF
-    Nat.prime_three (by norm_num) (three_dvd_two_pow_sub_one hbe) _ hX
+    Nat.prime_three (by norm_num) (three_dvd_two_pow_sub_one_of_even hbe) _ hX
   have hT : ∀ ℓ ≤ ℓ₁ ⊔ ℓ₂, mapL (MulAut.conj g) ℓ ≤ d8Tor 3 (GaloisField 2 (2 * b)) 4 := by
     intro ℓ hℓ
     rw [mapL_conj g (hℓ.trans hle)]

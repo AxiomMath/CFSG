@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3NMBlocks
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3Center
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3Split
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -43,7 +44,7 @@ theorem mul_self_eq_one_of_commute (hF : Nat.card F = 3)
     (hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup (gaussQuad Q hω hg))
     (hcomm : ∀ h ∈ elementaryGroup (gaussQuad Q hω hg), g * h = h * g) : g * g = 1 := by
   have := finiteDimensional_gauss F V
-  have h2 : (2 : F) ≠ 0 := Q3MFOD.two_ne_zero_of_card_three hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   have hodd : Odd (Nat.card (GaussField F)) := by rw [card_gaussField_eq_nine hF]; decide
   have hQq := nondegenerate_gaussQuad h2 hω hg hQ
   obtain ⟨c, hc⟩ := Q3MFOD.exists_smul_of_commute_elementary hodd hQq h3 hgO hcomm
@@ -69,7 +70,7 @@ theorem oddCoreIn_fixed_conjES_of_gauss (hF : Nat.card F = 3)
       (Q3MFOD.conjES Q hE (neg_ne_zero.mpr one_ne_zero) hg))) = ⊥ := by
   classical
   have := finiteDimensional_gauss F V
-  have h2 : (2 : F) ≠ 0 := Q3MFOD.two_ne_zero_of_card_three hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   have hμ : (-1 : F) ≠ 0 := neg_ne_zero.mpr one_ne_zero
   have hZ2 := isPGroup_center_elementaryGroup hF hQ hdim
   have : Group.IsPerfect ↥(elementaryGroup (gaussQuad Q hω hg)) := ⟨hq.1⟩

@@ -4,6 +4,9 @@ public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalThreeSimilarityGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalTraceZeroCoordinates
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,45 +19,12 @@ section Basic
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem not_dvd_card_of_ne_zero {ℓ : ℕ} (hℓ : ℓ.Prime) (hK : (ℓ : K) ≠ 0) :
-    ¬ ℓ ∣ Nat.card K := by
-  intro hdvd
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hp, hn⟩ := FiniteField.card K (ringChar K)
-  rw [← Nat.card_eq_fintype_card] at hn
-  rw [hn] at hdvd
-  have h1 : ℓ ∣ ringChar K := hℓ.dvd_of_dvd_pow hdvd
-  have h2 : ℓ = ringChar K := (Nat.prime_dvd_prime_iff_eq hℓ hp).mp h1
-  apply hK
-  rw [h2]
-  exact CharP.cast_eq_zero K (ringChar K)
-
-theorem odd_card (h2 : (2 : K) ≠ 0) : Odd (Nat.card K) := by
-  have h : ¬ 2 ∣ Nat.card K := not_dvd_card_of_ne_zero Nat.prime_two (by exact_mod_cast h2)
-  exact Nat.odd_iff.mpr (by omega)
-
 theorem four_le_card (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0) : 4 ≤ Nat.card K := by
-  have hodd := odd_card h2
+  have hodd := odd_card_of_two_ne_zero h2
   have hne3 : ¬ 3 ∣ Nat.card K := not_dvd_card_of_ne_zero Nat.prime_three (by exact_mod_cast h3)
   have hpos : 1 < Nat.card K := Finite.one_lt_card
   obtain ⟨m, hm⟩ := hodd
   omega
-
-theorem not_comm_of_perfect {G : Type*} [Group G] [Nontrivial G] (hp : Group.IsPerfect G) :
-    ¬ ∀ x y : G, x * y = y * x := by
-  intro h
-  have h2 : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ ≤ ⊥ := by
-    rw [Subgroup.commutator_le]
-    intro a _ b _
-    rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact h a b
-  have h3 : (⊤ : Subgroup G) ≤ ⊥ := by
-    rw [← hp.commutator_eq_top]
-    exact h2
-  obtain ⟨a, b, hab⟩ := exists_pair_ne G
-  have ha := Subgroup.mem_bot.mp (h3 (Subgroup.mem_top a))
-  have hb := Subgroup.mem_bot.mp (h3 (Subgroup.mem_top b))
-  exact hab (ha.trans hb.symm)
 
 end Basic
 
@@ -80,7 +50,7 @@ theorem psl2_isPerfect (h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0) :
 theorem psl2_card (h2 : (2 : K) ≠ 0) :
     2 * Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) =
       Nat.card K * (Nat.card K ^ 2 - 1) := by
-  have hodd := odd_card h2
+  have hodd := odd_card_of_two_ne_zero h2
   have hiso := Nat.card_congr
     (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).toEquiv
   have h := CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (K := K) (n := 2)
@@ -217,7 +187,7 @@ theorem three_component {U : Type} [AddCommGroup U] [Module K U] [FiniteDimensio
       (∀ g ∈ TauCeti.QuadraticMap.orthogonalGroup Q, ∀ n ∈ N, g * n * g⁻¹ ∈ N) ∧
       IsSimpleGroup N ∧ Group.IsPerfect N ∧ (¬ ∀ x y : N, x * y = y * x) ∧ 3 ∣ Nat.card N := by
   classical
-  have hodd : Odd (Nat.card K) := odd_card h2
+  have hodd : Odd (Nat.card K) := odd_card_of_two_ne_zero h2
   obtain ⟨d, psi, e, -, -, -⟩ :=
     exists_trace_zero_similarity_and_orthogonal_equiv hodd Q hnd hdim
   obtain ⟨Θ, -⟩ := trace_zero_three_full_orthogonal_isometry h2

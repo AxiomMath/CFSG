@@ -13,7 +13,7 @@ theorem e16_psp4 {K : Type} [Group K] [Finite K]
     (h : ∃ p f : ℕ, p.Prime ∧ p ≠ 2 ∧ 1 ≤ f ∧ LieModel K .PSp 2 p f) :
     ∃ E : Subgroup K, (∀ x ∈ E, x ^ 2 = 1) ∧ Nat.card E = 16 := by
   obtain ⟨p, f, hp, hp2, -, hL⟩ := h
-  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := statedClassicalModel_of_lieModel (by norm_num) hL
+  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have hodd : Odd (Nat.card F) := by
     rw [hcard]
     exact (hp.odd_of_ne_two hp2).pow
@@ -23,7 +23,7 @@ theorem e16_psl4 {K : Type} [Group K] [Finite K]
     (h : ∃ p f : ℕ, p.Prime ∧ p ≠ 2 ∧ 1 ≤ f ∧ p ^ f % 8 ≠ 1 ∧ LieModel K .PSL 4 p f) :
     ∃ E : Subgroup K, (∀ x ∈ E, x ^ 2 = 1) ∧ Nat.card E = 16 := by
   obtain ⟨p, f, hp, hp2, -, -, hL⟩ := h
-  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := statedClassicalModel_of_lieModel (by norm_num) hL
+  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have hodd : Odd (Nat.card F) := by
     rw [hcard]
     exact (hp.odd_of_ne_two hp2).pow
@@ -35,7 +35,7 @@ theorem e16_psu4 {K : Type} [Group K] [Finite K]
     (h : ∃ p f : ℕ, p.Prime ∧ p ≠ 2 ∧ 1 ≤ f ∧ p ^ f % 8 ≠ 7 ∧ LieModel K .PSU 4 p f) :
     ∃ E : Subgroup K, (∀ x ∈ E, x ^ 2 = 1) ∧ Nat.card E = 16 := by
   obtain ⟨p, f, hp, hp2, -, -, hL⟩ := h
-  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := statedClassicalModel_of_lieModel (by norm_num) hL
+  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have hq : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have hodd : Odd (Nat.card F) := by
     rw [hcard]
@@ -48,7 +48,7 @@ theorem e16_psl5 {K : Type} [Group K] [Finite K]
     (h : ∃ p f : ℕ, p.Prime ∧ 1 ≤ f ∧ p ^ f % 4 = 3 ∧ LieModel K .PSL 5 p f) :
     ∃ E : Subgroup K, (∀ x ∈ E, x ^ 2 = 1) ∧ Nat.card E = 16 := by
   obtain ⟨p, f, -, -, h4, hL⟩ := h
-  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := statedClassicalModel_of_lieModel (by norm_num) hL
+  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have hodd : Odd (Nat.card F) := by
     rw [hcard, Nat.odd_iff]
     omega
@@ -60,7 +60,7 @@ theorem e16_psu5 {K : Type} [Group K] [Finite K]
     (h : ∃ p f : ℕ, p.Prime ∧ 1 ≤ f ∧ p ^ f % 4 = 1 ∧ LieModel K .PSU 5 p f) :
     ∃ E : Subgroup K, (∀ x ∈ E, x ^ 2 = 1) ∧ Nat.card E = 16 := by
   obtain ⟨p, f, -, -, h4, hL⟩ := h
-  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := statedClassicalModel_of_lieModel (by norm_num) hL
+  obtain ⟨-, F, _, _, hcard, ⟨e⟩⟩ := LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have hq : Odd (p ^ f) := by
     rw [Nat.odd_iff]
     omega

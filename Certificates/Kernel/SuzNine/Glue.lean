@@ -13,6 +13,8 @@ import Certificates.Kernel.Sporadic.SuzInv.Full1
 import CFSG.Sporadic.SuzOddCore.CTIBase
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoSetupSylow
 import Certificates.Data.ExceptionalSL3
+import Certificates.Kernel.Sporadic.OddCore.S2301Final
+import Certificates.Kernel.Sporadic.OddCore.Suz2302
 
 set_option maxRecDepth 400000
 
@@ -25,10 +27,6 @@ open CFSG.Certificates CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 open CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine
 open scoped Pointwise
 
-
-theorem prep_unique {P : ℕ} {g h : Equiv.Perm (Fin 1782)} (hg : PRep 1782 11 P g)
-    (hh : PRep 1782 11 P h) : g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
 
 theorem eq_of_prep {P Q : ℕ} {g : Equiv.Perm (Fin 1782)} (hP : P >>> (1782 * 11) = 0)
     (hQ : Q >>> (1782 * 11) = 0) (hp : PRep 1782 11 P g) (hq : PRep 1782 11 Q g) : P = Q :=
@@ -239,12 +237,9 @@ theorem card_UP : Nat.card UP = 8192 := by
 
 theorem prep_z : PRep 1782 11 (CertificateChecks.KernelSpor.SuzInvT1.F 0) (suzInv 1) := by
   have h := rep_suzInv (i := 1) (by norm_num)
-  rw [invGraph_check.2.2.2.1 1 (by norm_num), invRepArr,
+  rw [KernelSpor.S2301.facts2301.2.2.2.1 1 (by norm_num), invRepArr,
     CertificateChecks.KernelSpor.SuzInv.run_eq1 (by norm_num)] at h
   exact prep_of_rep h
-
-theorem z_mem_suzM : suzInv 1 ∈ suzM :=
-  (suzInv_mem_iff_inM (by norm_num)).2 invT_check.2.2.1
 
 theorem UE_zero : UE 0 = permKey 1 := by
   rw [← idKey_eq']
@@ -289,7 +284,7 @@ theorem central_eq (x : Equiv.Perm (Fin 1782)) (hx : x ∈ UP)
     refine (P.allN_iff _ _).2 fun j hj' => ?_
     have hj : j < 4 := hj'
     have hcl := (P.allN_iff _ _).1 ((P.allN_iff _ _).1 u_closed k hk) j hj
-    rw [P.letB_eq] at hcl
+    rw [CFSG.KC.Misc.E6Std.letB_eq'] at hcl
     have he := Nat.eq_of_beq_eq_true (P.andB_iff.1 hcl).2
     refine Nat.beq_eq.mpr ?_
     change segK (UE k) (j + 1) = segK (UE (UCT (Nat.add (Nat.mul k 4) j))) 0
@@ -489,15 +484,11 @@ theorem orbit_facts {c N nG : ℕ} (gens : List (Equiv.Perm (Fin 1782))) (G : �
     ((P.allN_iff _ _).1 hc)
   exact ⟨h.2.1, h.2.2⟩
 
-theorem card_invE : Nat.card ↥(invE 1) = 3317760 := by
-  rw [CFSG.Sporadic.SuzOddCore.card_invE (i := 1) (by norm_num), invInnerOrders]
-  norm_num
-
 theorem card_stab {c : ℕ} (x : ↥(CSub c)) {N : ℕ}
     (h : Nat.card {y : ↥(CSub c) // ∃ g ∈ Subgroup.closure {g | g ∈ hl}, g • x = y} = N) :
     Nat.card (MulAction.stabilizer ↥(invE 1) x) * N = 3317760 := by
   have h1 := (MulAction.stabilizer ↥(invE 1) x).card_mul_index
-  rw [MulAction.index_stabilizer, ← Nat.card_coe_set_eq, card_invE] at h1
+  rw [MulAction.index_stabilizer, ← Nat.card_coe_set_eq, CFSG.ComponentClassification.AS81.SuzB0.card_invE_one] at h1
   rw [← h1, ← h]
   congr 1
   refine Nat.card_congr (Equiv.subtypeEquivRight fun y => ?_)
@@ -553,7 +544,7 @@ theorem xyK_facts : posW XW = true ∧ posW YW = true ∧
     hw YW ≠ pc (hw XW) (hw XW) ∧ fixL X0L (hw XW) = true ∧ fixL X0L (hw YW) = true := by
   have h := xy_chk
   unfold xyK at h
-  simp only [P.letB_eq] at h
+  simp only [CFSG.KC.Misc.E6Std.letB_eq'] at h
   obtain ⟨h1, h⟩ := P.andB_iff.1 h
   obtain ⟨h2, h⟩ := P.andB_iff.1 h
   obtain ⟨h3, h⟩ := P.andB_iff.1 h
@@ -576,7 +567,7 @@ theorem agK_facts : posW AW = true ∧ posW GW = true ∧
     fixL X3L (hw AW) = true := by
   have h := ag_chk
   unfold agK at h
-  simp only [P.letB_eq] at h
+  simp only [CFSG.KC.Misc.E6Std.letB_eq'] at h
   obtain ⟨h1, h⟩ := P.andB_iff.1 h
   obtain ⟨h2, h⟩ := P.andB_iff.1 h
   obtain ⟨h3, h⟩ := P.andB_iff.1 h
@@ -596,7 +587,7 @@ theorem pow_three_of {P : ℕ} {g : Equiv.Perm (Fin 1782)} (hP : PRep 1782 11 P 
   have h1 := prep_pc hP (prep_pc hP hP)
   rw [h] at h1
   rw [pow_three]
-  exact (prep_unique h1 prep_idP)
+  exact (CFSG.KD.SuzThree13637.prep_eq13637 h1 prep_idP)
 
 theorem ne_of_prep {P Q : ℕ} {g h : Equiv.Perm (Fin 1782)} (hP : P >>> (1782 * 11) = 0)
     (hQ : Q >>> (1782 * 11) = 0) (hp : PRep 1782 11 P g) (hq : PRep 1782 11 Q h) (hne : P ≠ Q) :
@@ -609,7 +600,7 @@ theorem a_pow : aE ^ 3 = 1 := pow_three_of prep_aE agK_facts.2.2.1
 theorem xy_comm : xE * yE = yE * xE := by
   have h2 := prep_pc prep_yE prep_xE
   rw [← xyK_facts.2.2.2.2.1] at h2
-  exact prep_unique (prep_pc prep_xE prep_yE) h2
+  exact CFSG.KD.SuzThree13637.prep_eq13637 (prep_pc prep_xE prep_yE) h2
 
 theorem x_ne : xE ≠ 1 := ne_of_prep (hw_shr _ _) idP_shr prep_xE prep_idP xyK_facts.2.2.2.2.2.1
 theorem y_ne : yE ≠ 1 := ne_of_prep (hw_shr _ _) idP_shr prep_yE prep_idP xyK_facts.2.2.2.2.2.2.1
@@ -632,7 +623,7 @@ theorem y_not_mem : yE ∉ Subgroup.zpowers xE := by
 theorem ga_rel : gE * aE * gE⁻¹ = aE⁻¹ := by
   have h2 := prep_pc (prep_pc prep_aE prep_aE) prep_gE
   rw [← agK_facts.2.2.2.2.1] at h2
-  have h : gE * aE = (aE * aE) * gE := prep_unique (prep_pc prep_gE prep_aE) h2
+  have h : gE * aE = (aE * aE) * gE := CFSG.KD.SuzThree13637.prep_eq13637 (prep_pc prep_gE prep_aE) h2
   have hinv : aE⁻¹ = aE * aE := by
     rw [inv_eq_iff_mul_eq_one, ← pow_three, a_pow]
   rw [h, hinv]
@@ -659,10 +650,10 @@ theorem CT_inf_suzM : invD 1 ⊓ suzM = invE 1 := by
 theorem twoPart_top_suzM : CFSG.QuasithinUnique.twoPart (⊤ : Subgroup ↥suzM) = 8192 := by
   have hfac : (448345497600 : ℕ).factorization 2 = 13 := by
     rw [show (448345497600 : ℕ) = 2 ^ 13 * 54729675 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  rw [CFSG.QuasithinUnique.twoPart, Subgroup.card_top, suzM_card_chain, hfac]
+  rw [CFSG.QuasithinUnique.twoPart, Subgroup.card_top, CFSG.Sporadic.SuzOddCore.suzM_card, hfac]
   norm_num
 
 theorem UN_card : Nat.card UN = 8192 := by

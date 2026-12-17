@@ -122,14 +122,14 @@ theorem Off1418.exists_mem_thetaComponentsAt (h : Off1418 G A c L S B b E R)
     Subgroup.mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hA.1.1.is_comm.comm ⟨y, hy⟩ ⟨e, heA⟩))
   have hS4 : SectionFourHyp (Subgroup.centralizer ({e} : Set G)) :=
-    hTF.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hTF he1)
+    hTF.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hTF he1)
   obtain ⟨K, hK, hJK⟩ := Sec6.exists_le_mem_thetaComponentsIn h48 hS4 hAe hA.1
     ⟨3, le_rfl, by rw [hA.2]; norm_num⟩ (h.hyperplane_E.1 hxE) hx1 hJ'
   have hKe : K ∈ thetaComponentsAt 3 e := hK
   have hJθ : ¬ J ≤ inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({e} : Set G)) := by
     intro hle
     have hJθJ : J ≤ inSubgroup (aschbacherSolvableCore 3) J :=
-      (le_inf hle le_rfl).trans (Sec6.Res611Res7.theta_inf_le_theta (hJE.trans hEe))
+      (le_inf hle le_rfl).trans (Sec21.Item2110Res3Proof.inSubgroup_theta_inf_le (hJE.trans hEe))
     exact Sec15.Proof1423.not_le_thetaQuotCentralizer_self hJ
       (hJθJ.trans (Sec6.theta_le_thetaQuotCentralizer J))
   have hAK : A ≤ Subgroup.normalizer (K : Set G) :=
@@ -160,7 +160,7 @@ theorem Off1418.exists_mem_thetaComponentsAt (h : Off1418 G A c L S B b E R)
     have h2 : ⁅J, R⁆ ≤ inSubgroup (aschbacherSolvableCore 3) J := by
       have hJR : ⁅J, R⁆ ≤ J := Subgroup.le_normalizer_iff_commutator_le_left.mp hRJ
       exact (le_inf ((Subgroup.commutator_mono hJK le_rfl).trans h1) hJR).trans
-        (Sec6.Res611Res7.theta_inf_le_theta hJK)
+        (Sec21.Item2110Res3Proof.inSubgroup_theta_inf_le hJK)
     exact (Sec6.commutator_le_theta_iff hRJ).mp h2
   exact ⟨K, hKe, hJK, hAK, hRK, hRKθ, hJθ⟩
 
@@ -220,7 +220,7 @@ theorem step1418OffLayerR_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
   subst hK'eq
   have hE' : A ⊓ thetaQuotCentralizer K' = E := hall b' hb'E hb'1 K' hK' hJK' hAK₁ hRK₁ hRK₁θ
   have hEC : E ≤ thetaQuotCentralizer K' := fun x hx => (hE'.symm ▸ hx : x ∈ A ⊓ _).2
-  have hE3 : IsPGroup 3 E := Sec5.isPGroup_of_isElemAbelian h.elemE
+  have hE3 : IsPGroup 3 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' h.elemE
   have hK'p : Group.IsPerfect K' := isPerfect_of_mem_thetaComponentsIn hK'
   have hcov := Sec6.le_residual_inf_centralizer_sup_theta hK'p hE3 hEC
   have hZ := Sec6.residual_inf_centralizer_mem_thetaComponentsIn hK' hE3 hEC
@@ -232,7 +232,7 @@ theorem step1418OffLayerR_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
   have hJθE : ¬ J ≤ inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer (E : Set G)) := by
     intro hle
     have hJθJ : J ≤ inSubgroup (aschbacherSolvableCore 3) J :=
-      (le_inf hle le_rfl).trans (Sec6.Res611Res7.theta_inf_le_theta hJE)
+      (le_inf hle le_rfl).trans (Sec21.Item2110Res3Proof.inSubgroup_theta_inf_le hJE)
     exact Sec15.Proof1423.not_le_thetaQuotCentralizer_self hJ
       (hJθJ.trans (Sec6.theta_le_thetaQuotCentralizer J))
   have hZJ : inSubgroup perfectResidual (K' ⊓ Subgroup.centralizer (E : Set G)) = J :=

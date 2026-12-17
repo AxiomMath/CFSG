@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3Set
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsConj
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -23,7 +24,7 @@ theorem s16t3_exists_stable_irr (h : ThreeNat A L T)
     have ht := hTN t.2
     exact CFSG.LocalAnalysis.WeakClosure81.map_mem_irrSet
       (fun x hx => conj_mem_of_mem_normalizer ht hx)
-      (fun x hx => inv_conj_mem_of_mem_normalizer ht hx) I.2
+      (fun x hx => Asc94.conj_mem_of_normalizer ht hx) I.2
   let : MulAction ↥T ↥(irrSet L) :=
     { smul := fun t I => ⟨(t : MulAut W) • (I : Subgroup W), hsmul t I⟩
       one_smul := fun I => by

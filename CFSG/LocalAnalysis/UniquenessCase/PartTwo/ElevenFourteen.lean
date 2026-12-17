@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenFourteenSylow
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenFourteenFour
 import CFSG.LocalAnalysis.UniquenessCase.UC1K31
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22qs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,7 +56,7 @@ theorem one_lt_pRank_inf_centralizer (D : Data G) (hx : DataExt D) (h61 : UC6.R6
   have hPM : P ≤ D.M := hP.le
   have h3 : 3 ≤ CFSG.Open.pRank p P := (hx.three_le p hp).trans (uc22p22q_pRank_le_sylow hP)
   have hSn : ((P ⊓ centralizer (V₀ : Set G)).subgroupOf P).Normal :=
-    normal_inf_centralizer_subgroupOf (hPM.trans hMV₀)
+    centralizer_inf_normal (hPM.trans hMV₀)
   have hcyc := eleven_four_one_of_sig D h61 hH hp hPM hP.isPGroup
   have hPn : (P.subgroupOf P).Normal := by
     rw [Subgroup.subgroupOf_self]
@@ -102,7 +103,7 @@ theorem eleven_fourteen_two (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) {V�
   have hQn : ((P ⊓ F11.CTilde D.M V₀ V).subgroupOf P).Normal :=
     normal_inf_subgroupOf_of_le_normalizer hPM hMC
   have hSn : ((P ⊓ centralizer (V₀ : Set G)).subgroupOf P).Normal :=
-    normal_inf_centralizer_subgroupOf (hPM.trans hMV₀)
+    centralizer_inf_normal (hPM.trans hMV₀)
   have hcyc := eleven_four_one_of_sig D h61 hH hp hPM hP.isPGroup
   have hV₀exp : ∀ d ∈ V₀, d ^ 2 = 1 := fun d hd => hV.2.2.2.2 d (hV₀V hd)
   have hRY : (P ⊓ F11.CTilde D.M V₀ V) ⊓ (P ⊓ centralizer (V₀ : Set G)) ≤ P ⊓ X := by

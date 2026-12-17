@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FPMarking
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -22,10 +23,10 @@ theorem marking_pair_marking {X : Type} [Group X] {P₁ P₂ : LargeEvenMarkProp
         (θ₁ : X ⧸ Subgroup.center X ≃* R₁), LargeEvenInLambda2 lab₁ ∧ IsSimpleGroup R₁ ∧
           (∃ a b : R₁, a * b ≠ b * a) ∧ P₁ lab₁ R₁ I₁ F₁ θ₁ ∧ P' lab₁ R₁ I₁ F₁ ∧
           ∀ φ : MulAut R₁, φ ∈ I₁ ↔ MulAut.congr (θ₁.symm.trans θ) φ ∈ I := by
-  have h₁' := canon_marking_and_labelAll_simple' (P' := fun lab R _ I F => P' lab R I F ∧ CMIiff R I F)
+  have h₁' := I2015.largeEvenMarking_and_all (P' := fun lab R _ I F => P' lab R I F ∧ CMIiff R I F)
     (fun lab hlab => ((hall lab hlab).and (canonMIiff hlab)).mono
       fun R _ I F ⟨h1, h2⟩ hs hna => ⟨h1 hs hna, h2 hs hna⟩) h₁
-  have h₂' := canon_marking_and_labelAll_simple' (P' := P') hall h₂
+  have h₂' := I2015.largeEvenMarking_and_all (P' := P') hall h₂
   obtain ⟨-, lab₁, hlab₁, hraw₁⟩ := h₁'
   obtain ⟨hX₂, lab₂, hlab₂, hraw₂⟩ := h₂'
   obtain ⟨R₁, _, I₁, F₁, ⟨hs₁, hna₁, θ₁, ⟨hP₁, hP'₁, hCMI⟩⟩⟩ := Canonical.largeEvenRawDatum_exists hraw₁
@@ -101,7 +102,7 @@ theorem fieldOn_marking_transport {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : 
   have hcα : CentralMod I α := by
     intro γ
     have h2 := (hiff _).1 (hc₁ (MulAut.congr σ.symm γ))
-    rw [map_mul, map_mul, map_mul, map_inv, map_inv, hrel, congr_congr_symm'] at h2
+    rw [map_mul, map_mul, map_mul, map_inv, map_inv, hrel, OddStandard.SmallF3.Omega.fk_congr_congr_symm] at h2
     exact h2
   obtain ⟨u, hu, f, hf, huf⟩ := hOdd α hpα hcα
   have hnot : u * f ∉ I := huf ▸ hnotα

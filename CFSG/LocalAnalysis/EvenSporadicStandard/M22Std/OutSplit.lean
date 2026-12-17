@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutBuild
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -63,7 +66,7 @@ theorem theta_inner_iff (y : centralizer ({z} : Set G)) :
     have h3 : ((l : G))⁻¹ * y ∈ zpowers z := h2
     have h4 : (y : G) = l * ((l : G)⁻¹ * y) := by group
     rw [h4]
-    exact Subgroup.mul_mem _ (mem_sup_left l.2) (mem_sup_right h3)
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left l.2) (Subgroup.mem_sup_right h3)
   · intro hy
     obtain ⟨l, hl, b, hb, hlb⟩ := exists_mul_of_mem_sup_of_le_centralizer
       (zpowers_le.2 D.cfg.z_cent) hy
@@ -153,14 +156,14 @@ theorem exists_outer_involution (hcZ : center (L ⧸ center L) = ⊥) {x : G}
   by_contra hno
   push Not at hno
   have hz2 : z * z = 1 := D.cfg.z_sq
-  have hconjinj := HypOne.conj_injective_of_center_eq_bot hcZ
+  have hconjinj := conj_injective_of_center_bot hcZ
   obtain ⟨s, hsS, hsout, hs2⟩ := D.W.outer_inv
   obtain ⟨y₀, hy₀, rfl⟩ := hsS
   have hy₀o : (y₀ : G) ∉ L ⊔ zpowers z := fun h => hsout ((D.theta_inner_iff y₀).2 h)
   have hy₀sq : (y₀ : G) * y₀ = z := by
     have h1 : thetaH D.cfg.cent_le (y₀ * y₀) = 1 := by rw [map_mul]; exact hs2
     have h2 : ((y₀ * y₀ : centralizer ({z} : Set G)) : G) ∈ zpowers z := (D.ker _).1 h1
-    rcases mem_zpowers_sq_eq_one hz2 h2 with h3 | h3
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz2 h2 with h3 | h3
     · exact absurd h3 (hno y₀ y₀.2 hy₀o)
     · exact h3
   have htw : ∀ y ∈ centralizer ({z} : Set G), y ∉ L ⊔ zpowers z → y * y ∉ L := by
@@ -224,7 +227,7 @@ theorem exists_outer_involution (hcZ : center (L ⧸ center L) = ⊥) {x : G}
         fun h => hout ((D.theta_inner_iff y.1).2 h)
       have h1 : θ (y.1 * y.1) = 1 := by rw [map_mul]; exact hsq
       have h2 : ((y.1 * y.1 : centralizer ({z} : Set G)) : G) ∈ zpowers z := (D.ker _).1 h1
-      rcases mem_zpowers_sq_eq_one hz2 h2 with h3 | h3
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz2 h2 with h3 | h3
       · exact absurd h3 (hno y.1 y.1.2 hyo)
       · exact h3
   have hRzt : Rzt = φ ⁻¹' A₂ := by
@@ -266,7 +269,7 @@ theorem exists_outer_involution (hcZ : center (L ⧸ center L) = ⊥) {x : G}
       have h7 : l = t := by
         have := congrArg Subtype.val h6
         rw [← htt]; exact this
-      rcases mem_zpowers_sq_eq_one hz2 hb with hb1 | hbz
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz2 hb with hb1 | hbz
       · exfalso
         apply htw y.1 y.1.2 hyo
         rw [hlb, hb1, mul_one, h7]
@@ -378,7 +381,7 @@ theorem exists_complement {y : G} (hy : y ∈ centralizer ({z} : Set G)) (hyo : 
     · apply hyo
       have : y = l⁻¹ * z := by rw [hlz]; group
       rw [this]
-      exact Subgroup.mul_mem _ (mem_sup_left (L.inv_mem hl)) (mem_sup_right (mem_zpowers z))
+      exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (L.inv_mem hl)) (Subgroup.mem_sup_right (mem_zpowers z))
   refine ⟨A, hLA, hAH, hyA, hzA, ?_, ?_⟩
   · apply le_antisymm (sup_le hAH zpowers_le_H)
     intro h hh
@@ -397,8 +400,8 @@ theorem exists_complement {y : G} (hy : y ∈ centralizer ({z} : Set G)) (hyo : 
       have h2 : y⁻¹ * h ∈ L ⊔ zpowers z := mem_subgroupOf.1 h1
       have h3 : h = y * (y⁻¹ * h) := by group
       rw [h3]
-      exact Subgroup.mul_mem _ (mem_sup_left hyA) (sup_le_sup hLA le_rfl h2)
-  · have hyL : y ∉ L := fun h => hyo (mem_sup_left h)
+      exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hyA) (sup_le_sup hLA le_rfl h2)
+  · have hyL : y ∉ L := fun h => hyo (Subgroup.mem_sup_left h)
     refine Subgroup.index_eq_two_iff.2 ⟨⟨y, hyA⟩, fun b => ?_⟩
     obtain ⟨b, hb⟩ := b
     simp only [mem_subgroupOf, Subgroup.coe_mul]

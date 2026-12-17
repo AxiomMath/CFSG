@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.Spin.Pairing
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -12,17 +14,6 @@ namespace CFSG.Monster.Spin
 
 open CFSG.Monster.Code Subgroup
 open scoped commutatorElement
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem eq_one_of_ne_zero : ∀ c : ZMod 2, c ≠ 0 → c = 1 := by decide
-
-private theorem add_self_C'' (a : C) : a + a = 0 := add_self_C a
-
-private theorem add_self_cocode' (δ : Cocode) : δ + δ = 0 := by
-  rw [← two_smul (ZMod 2) δ, two_eq_zero', zero_smul]
 
 @[ext] structure SpinCoord where
   s : ZMod 2
@@ -67,9 +58,9 @@ instance : Group SpinCoord where
   inv_mul_cancel x := by
     ext
     · simp only [mul_s, inv_s, inv_δ, one_s]
-      linear_combination (x.s + pair x.a x.δ) * two_eq_zero'
-    · simp only [mul_a, inv_a, one_a, add_self_C'']
-    · simp only [mul_δ, inv_δ, one_δ, add_self_cocode']
+      linear_combination (x.s + pair x.a x.δ) * zmod_two_two
+    · simp only [mul_a, inv_a, one_a, Code.add_self_C]
+    · simp only [mul_δ, inv_δ, one_δ, add_self_cocode]
 
 @[expose] def equivProd : SpinCoord ≃ ZMod 2 × C × Cocode where
   toFun x := (x.s, x.a, x.δ)
@@ -88,22 +79,22 @@ theorem sq_eq (x : SpinCoord) : x ^ 2 = ⟨pair x.a x.δ, 0, 0⟩ := by
   rw [pow_two]
   ext
   · simp only [mul_s]
-    linear_combination x.s * two_eq_zero'
-  · simp only [mul_a, add_self_C'']
-  · simp only [mul_δ, add_self_cocode']
+    linear_combination x.s * zmod_two_two
+  · simp only [mul_a, Code.add_self_C]
+  · simp only [mul_δ, add_self_cocode]
 
 theorem commutatorElement_eq (x y : SpinCoord) :
     ⁅x, y⁆ = ⟨pair x.a y.δ + pair y.a x.δ, 0, 0⟩ := by
   rw [commutatorElement_def]
   ext
   · simp only [mul_s, mul_δ, inv_s, inv_a, inv_δ, pair_add_right]
-    linear_combination (x.s + y.s + pair y.a x.δ + pair x.a x.δ + pair y.a y.δ) * two_eq_zero'
+    linear_combination (x.s + y.s + pair y.a x.δ + pair x.a x.δ + pair y.a y.δ) * zmod_two_two
   · simp only [mul_a, inv_a]
-    rw [show x.a + y.a + x.a + y.a = (x.a + x.a) + (y.a + y.a) by abel, add_self_C'',
-      add_self_C'', add_zero]
+    rw [show x.a + y.a + x.a + y.a = (x.a + x.a) + (y.a + y.a) by abel, Code.add_self_C,
+      Code.add_self_C, add_zero]
   · simp only [mul_δ, inv_δ]
-    rw [show x.δ + y.δ + x.δ + y.δ = (x.δ + x.δ) + (y.δ + y.δ) by abel, add_self_cocode',
-      add_self_cocode', add_zero]
+    rw [show x.δ + y.δ + x.δ + y.δ = (x.δ + x.δ) + (y.δ + y.δ) by abel, add_self_cocode,
+      add_self_cocode, add_zero]
 
 theorem z_sq : z ^ 2 = 1 := by
   rw [sq_eq]
@@ -130,7 +121,7 @@ theorem mem_zpowers_z {x : SpinCoord} : x ∈ zpowers z ↔ x.a = 0 ∧ x.δ = 0
     have : z ^ k ∈ K := K.zpow_mem ⟨rfl, rfl⟩ k
     exact this
   · rintro ⟨ha, hδ⟩
-    rcases zmod2_cases x.s with h | h
+    rcases CFSG.zmod2_cases x.s with h | h
     · have : x = 1 := SpinCoord.ext h ha hδ
       rw [this]
       exact one_mem _
@@ -202,8 +193,8 @@ theorem isCoatom_hyp {φ : Module.Dual (ZMod 2) (C × Cocode)} (hφ : φ ≠ 0) 
     exact this
   · by_cases hy : φ (y.a, y.δ) = 0
     · exact hle hy
-    · have hg1 : φ (g.a, g.δ) = 1 := eq_one_of_ne_zero _ hg
-      have hy1 : φ (y.a, y.δ) = 1 := eq_one_of_ne_zero _ hy
+    · have hg1 : φ (g.a, g.δ) = 1 := zmod2_eq_one _ hg
+      have hy1 : φ (y.a, y.δ) = 1 := zmod2_eq_one _ hy
       have hyg : y * g⁻¹ ∈ hyp φ := by
         rw [mem_hyp, mul_a, mul_δ, inv_a, inv_δ, ← Prod.mk_add_mk, map_add, hg1, hy1]
         rfl
@@ -231,7 +222,7 @@ theorem frattini_eq : frattini SpinCoord = zpowers z := by
     intro M hM
     by_contra hz
     have hsup : M ⊔ zpowers z = ⊤ :=
-      hM.2 _ (lt_of_le_of_ne le_sup_left fun h => hz (h ▸ mem_sup_right (mem_zpowers z)))
+      hM.2 _ (lt_of_le_of_ne le_sup_left fun h => hz (h ▸ Subgroup.mem_sup_right (mem_zpowers z)))
     have : (zpowers z).Normal := by rw [← center_eq]; infer_instance
     have hrep : ∀ g : SpinCoord, ∃ m ∈ M, m.a = g.a ∧ m.δ = g.δ := by
       intro g

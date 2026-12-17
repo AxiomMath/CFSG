@@ -33,7 +33,7 @@ theorem tfc_le_centralizer_z1 (F : Subgroup (K ≃+* K)) :
       Subgroup.centralizer ({cj h (z1X h)} : Set (MulAut (Xg h))) := by
   rintro _ ⟨s, hs, φ, -, rfl⟩
   rw [Subgroup.mem_centralizer_singleton_iff]
-  exact tfc_cj_fa_comm h (tfc_comm_z1X h hs) (fa_z1X h φ)
+  exact tfc_cj_fa_comm h (LL.Psy_cent_z1 h hs) (fa_z1X h φ)
 
 @[expose] def tfc_CPz2 : Subgroup (Xg h) :=
   Psy h ⊓ Subgroup.centralizer ({z2X h} : Set (Xg h))
@@ -56,7 +56,7 @@ theorem tfc_Ssd_CPz2_le (F : Subgroup (K ≃+* K)) :
     (tfc_cj_fa_comm h (Subgroup.mem_centralizer_singleton_iff.1 hs.2) (fa_z2X h φ))⟩
 
 theorem tfc_lt_card_CPz2 : (2 ^ f) ^ 4 < Nat.card (tfc_CPz2 h) := by
-  rw [← tfc_card_A1X h]
+  rw [← card_A1X h]
   refine Subgroup.card_lt_of_lt (lt_of_le_of_ne ?_ ?_)
   · intro s hs
     exact ⟨Subgroup.mem_subgroupOf.2 (miyamotoA1_le_P h (Subgroup.mem_subgroupOf.1 hs)),

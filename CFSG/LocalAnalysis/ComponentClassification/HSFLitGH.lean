@@ -29,7 +29,7 @@ theorem card_sylow_HS (Q : Sylow 2 NativeSporadic.HS) :
     rw [CFSG.Sporadic.HS.card_HS]; norm_num)
   rw [Sylow.card_eq_multiplicity, CFSG.Sporadic.HS.card_HS,
     show (44352000 : ℕ) = 2 ^ 9 * 86625 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 86625)]
   norm_num

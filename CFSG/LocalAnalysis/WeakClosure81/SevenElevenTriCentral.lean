@@ -65,29 +65,6 @@ theorem isTrialityOddTransp_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X 
     rw [hgl]
     exact hrank
 
-theorem odd_card_center_of_pCore_eq_bot {X : Type} [Group X] [Finite X]
-    (h : CFSG.pCore 2 X = ⊥) : Odd (Nat.card (Subgroup.center X)) := by
-  by_contra hodd
-  rw [Nat.not_odd_iff_even, even_iff_two_dvd] at hodd
-  have : Finite ↥(Subgroup.center X) :=
-    Finite.of_injective (Subtype.val : ↥(Subgroup.center X) → X) Subtype.coe_injective
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 2 hodd
-  let y : X := (z : X)
-  have hy : orderOf y = 2 := (Subgroup.orderOf_coe z).trans hz
-  have hnormal : (Subgroup.zpowers y).Normal :=
-    Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr z.2)
-  have hpgroup : IsPGroup 2 (Subgroup.zpowers y) :=
-    IsPGroup.of_card_dvd_pow (n := 1) (by rw [Nat.card_zpowers, hy]; norm_num)
-  have hle : Subgroup.zpowers y ≤ CFSG.pCore 2 X := by
-    rw [CFSG.pCore]
-    exact le_sSup ⟨hnormal, hpgroup⟩
-  rw [h] at hle
-  have hy1 : y = 1 := by
-    have : y ∈ (⊥ : Subgroup X) := hle (Subgroup.mem_zpowers y)
-    simpa using this
-  rw [hy1, orderOf_one] at hy
-  exact absurd hy (by decide)
-
 theorem isTrialityOddTransp_of_center_eq_bot {X : Type} [Group X] {s : X}
     (hZ : Subgroup.center X = ⊥)
     (h : IsTrialityOddTransp (X ⧸ Subgroup.center X) (QuotientGroup.mk s)) :
@@ -112,7 +89,7 @@ theorem not_isTrialityOddTransp_quotient (hMarked : TrialityMarkedInput)
   have : Finite X := Finite.of_surjective φ hφ.surjective
   obtain ⟨hord, -, hncl, hpc⟩ := seven_eleven_small_hyps h hφ hS hs hs1
   have hZ : Subgroup.center X = ⊥ :=
-    hCentral X s hord hncl (odd_card_center_of_pCore_eq_bot hpc) hT
+    hCentral X s hord hncl (GroupTheory.odd_card_center_of_pCore hpc) hT
   exact not_isTrialityOddTransp hMarked h hφ hS hs hs1
     (isTrialityOddTransp_of_center_eq_bot hZ hT)
 

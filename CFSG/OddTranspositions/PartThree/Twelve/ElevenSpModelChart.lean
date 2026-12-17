@@ -17,6 +17,8 @@ import CFSG.LieType.SeitzGeneration.SpSubEmb
 public import CFSG.OddTranspositions.PartFour.LineStabilizer
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeLinear
 public import CFSG.RankThree.PartOne.KC.UnitaryPrimaryAlgebra
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.RankThree.PartOne.KC.SymplecticFullCentralizerTransvection
 
 public section
 
@@ -253,7 +255,7 @@ private theorem chartSigma_surjective (hQ : ∀ a b, polar Q₀ a b = spForm k F
     Function.Surjective (chartSigma (Q₀ := Q₀) hQ) := by
   have htop : (chartSigma (Q₀ := Q₀) hQ).range = ⊤ := by
     rw [eq_top_iff]
-    rw [← CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.closure_spTransvections_eq_top]
+    rw [← RankThree.PartOne.CTP.closure_spTransvection_eq_top]
     rw [Subgroup.closure_le]
     rintro g ⟨v, t, rfl⟩
     set c : F := (frobeniusEquiv F 2).symm t with hcdef
@@ -264,7 +266,7 @@ private theorem chartSigma_surjective (hQ : ∀ a b, polar Q₀ a b = spForm k F
     have hT : spTransvection v t = spTransvection w 1 := by
       rw [← hc2, hw]
       simpa [_root_.sq] using
-        (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.spTransvection_smul_eq c v 1).symm
+        (RankThree.PartOne.CTP.spTransvection_smul c v 1).symm
     rw [hT]
     exact ⟨⟨mRefl Q₀ (mLift Q₀ w), mRefl_mLift_mem_centralizer w⟩,
       chartSigma_mRefl_mLift (Q₀ := Q₀) hQ w⟩
@@ -863,7 +865,7 @@ private theorem polar_cons_two {Y Y' : MSpace k F} (hY : mForm Q₀ Y = 1)
           exact polar_mU_eq_snd Y]
     exact h.symm
   · change polar (mForm Q₀) Y' Y' = polar (mForm Q₀) Y Y
-    rw [polar_self_eq_two_mul (mForm Q₀) Y', polar_self_eq_two_mul (mForm Q₀) Y, hY', hY]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq (mForm Q₀) Y', HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq (mForm Q₀) Y, hY', hY]
 
 include hQ₀ in
 omit [Fintype F] [DecidableEq F] in
@@ -1188,7 +1190,7 @@ private theorem polar_cons_three {x : Fin k ⊕ Fin k → F} {Y Y' : MSpace k F}
           exact polar_mU_eq_snd Y]
     exact h.symm
   · change polar (mForm Q₀) Y' Y' = polar (mForm Q₀) Y Y
-    rw [polar_self_eq_two_mul (mForm Q₀) Y', polar_self_eq_two_mul (mForm Q₀) Y, hY', hY]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq (mForm Q₀) Y', HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq (mForm Q₀) Y, hY', hY]
   · change polar (mForm Q₀) Y' (mLift Q₀ x) = polar (mForm Q₀) Y (mLift Q₀ x)
     rw [show polar (mForm Q₀) Y' (mLift Q₀ x) = 0 from by
           rw [polar_comm (⇑(mForm Q₀))]

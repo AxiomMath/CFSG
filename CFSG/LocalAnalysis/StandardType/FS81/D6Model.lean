@@ -11,14 +11,11 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLevi
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.Fischer.Uniq.CompTau
-public import CFSG.Foundations
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -64,7 +61,6 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviPerp
@@ -82,7 +78,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.Quasithin.Background.A1cTransfer
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.G11Stmts
 public import CFSG.RankThree.LocalRank.SelectorCases
@@ -102,16 +97,10 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -125,15 +114,12 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Walter.JRFacts
 public import Certificates.Certificate10
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate3
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate4
 public import Certificates.Certificate42
 public import Certificates.Certificate44
@@ -142,6 +128,11 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Presentation.LyInputs
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -211,5 +202,88 @@ theorem mem_planeSpan {P : Finset (Fin 6)} {v : V12} :
 
 @[expose] def SigOf (P : Submodule (ZMod 2) V12) (c : V12 ≃ₗ[ZMod 2] V12) : Prop :=
   c ∈ flip2 ∧ c ≠ 1 ∧ ∃ m ∈ node 2, ∀ v ∈ P, (m * c) v ∈ P
+
+end CFSG.StandardType.FrameRoute.FS81.D6M
+
+end
+
+namespace CFSG.StandardType.FrameRoute.FS81.D6M
+open CFSG.SeitzReduction.OmegaPilot
+open scoped Matrix
+
+public theorem node_two : node 2 = rootL ({2, 3} : Finset (Fin 6)) ∅ := by
+  unfold node
+  rw [show plusNodeSet 6 2 = ({2, 3} : Finset (Fin 6)) from by decide,
+    show plusNodeFlip 6 2 = (∅ : Finset (Fin 6)) from by decide]
+
+end CFSG.StandardType.FrameRoute.FS81.D6M
+
+namespace CFSG.StandardType.FrameRoute.FS81.D6M
+open CFSG.SeitzReduction.OmegaPilot
+open scoped Matrix
+
+public theorem node_five : node 5 = rootL ({4, 5} : Finset (Fin 6)) {5} := by
+  unfold node
+  rw [show plusNodeSet 6 5 = ({4, 5} : Finset (Fin 6)) from by decide,
+    show plusNodeFlip 6 5 = ({5} : Finset (Fin 6)) from by decide]
+
+end CFSG.StandardType.FrameRoute.FS81.D6M
+
+namespace CFSG.StandardType.FrameRoute.FS81.D6M
+open CFSG.SeitzReduction.OmegaPilot
+open scoped Matrix
+
+public theorem node_zero : node 0 = rootL ({0, 1} : Finset (Fin 6)) ∅ := by
+  unfold node
+  rw [show plusNodeSet 6 0 = ({0, 1} : Finset (Fin 6)) from by decide,
+    show plusNodeFlip 6 0 = (∅ : Finset (Fin 6)) from by decide]
+
+end CFSG.StandardType.FrameRoute.FS81.D6M
+
+namespace CFSG.StandardType.FrameRoute.FS81.D6M
+open CFSG.SeitzReduction.OmegaPilot
+open scoped Matrix
+
+public theorem node_three : node 3 = rootL ({3, 4} : Finset (Fin 6)) ∅ := by
+  unfold node
+  rw [show plusNodeSet 6 3 = ({3, 4} : Finset (Fin 6)) from by decide,
+    show plusNodeFlip 6 3 = (∅ : Finset (Fin 6)) from by decide]
+
+end CFSG.StandardType.FrameRoute.FS81.D6M
+
+namespace CFSG.StandardType.FrameRoute.FS81.D6M
+open CFSG.SeitzReduction.OmegaPilot
+open scoped Matrix
+
+public theorem node_four : node 4 = rootL ({4, 5} : Finset (Fin 6)) ∅ := by
+  unfold node
+  rw [show plusNodeSet 6 4 = ({4, 5} : Finset (Fin 6)) from by decide,
+    show plusNodeFlip 6 4 = (∅ : Finset (Fin 6)) from by decide]
+
+end CFSG.StandardType.FrameRoute.FS81.D6M
+
+namespace CFSG.StandardType.FrameRoute.FS81.D6M
+open CFSG.SeitzReduction.OmegaPilot
+open scoped Matrix
+
+public theorem node_one : node 1 = rootL ({1, 2} : Finset (Fin 6)) ∅ := by
+  unfold node
+  rw [show plusNodeSet 6 1 = ({1, 2} : Finset (Fin 6)) from by decide,
+    show plusNodeFlip 6 1 = (∅ : Finset (Fin 6)) from by decide]
+
+end CFSG.StandardType.FrameRoute.FS81.D6M
+
+namespace CFSG.StandardType.FrameRoute.FS81.D6M
+
+public theorem lin_injective : Function.Injective lin :=
+  (CFSG.ClassicalGroups.Orthogonal.toLinEquiv (Fin 6 ⊕ Fin 6) (ZMod 2)).injective
+
+end CFSG.StandardType.FrameRoute.FS81.D6M
+
+namespace CFSG.StandardType.FrameRoute.FS81.D6M
+
+public theorem planeSpan_mono {P P' : Finset (Fin 6)} (h : P ⊆ P') : planeSpan P ≤ planeSpan P' := by
+  intro v hv i hi
+  exact hv i (fun hmem => hi (h hmem))
 
 end CFSG.StandardType.FrameRoute.FS81.D6M

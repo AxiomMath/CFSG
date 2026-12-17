@@ -46,12 +46,12 @@ theorem le_normalizer_of_le {V V₁ : Subgroup G} (hV : IsElemAbelian 2 V) (h : 
   rw [Subgroup.mem_normalizer_iff]
   intro y
   have key : ∀ y ∈ V₁, v * y * v⁻¹ = y := fun y hy => by
-    have := isElemAbelian_comm hV hv (h hy)
+    have := StandardType.a8nr_comm_of_mem hV hv (h hy)
     rw [this]; group
   constructor
   · intro hy; rw [key y hy]; exact hy
   · intro hy
-    have hm := isElemAbelian_comm hV hv (h hy)
+    have hm := StandardType.a8nr_comm_of_mem hV hv (h hy)
     have e : v * y * v⁻¹ = y := by
       calc v * y * v⁻¹ = v⁻¹ * (v * (v * y * v⁻¹)) := by group
         _ = v⁻¹ * ((v * y * v⁻¹) * v) := by rw [hm]
@@ -256,7 +256,7 @@ theorem F87_5b (h : HypF81 T V L V₁ H) (s : F8Setup T V L H γ γ' g) :
       simpa using h1
     have hV₁x : V₁ ≤ conjSub x₁ V := by
       have := conjSub_mono x₁ h.V₁_le_V
-      rwa [F7.conjSub_eq_of_mem_normalizer (h.H_normalizes_V₁ hx₁)] at this
+      rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.H_normalizes_V₁ hx₁)] at this
     have hA : A₁ V₁ (g : G) ≤ conjSub (g' : G) V := by
       rw [hg'e, conjSub_mul]
       exact conjSub_mono _ hV₁x

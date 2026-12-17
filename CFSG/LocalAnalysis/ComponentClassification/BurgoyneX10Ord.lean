@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10RecOrd
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -12,9 +15,6 @@ open Subgroup
 
 @[expose] def NoPSp4 (p : ℕ) (L : Type) [Group L] : Prop :=
   ∀ f : ℕ, 5 ≤ p ^ f → ¬ LieModel (L ⧸ center L) .PSp 2 p f
-
-theorem three_le_pow {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (he : 1 ≤ e) : 3 ≤ p ^ e :=
-  le_trans (by have := hp.two_le; omega) (Nat.le_self_pow (by omega) p)
 
 theorem nine_le_pow {Q k : ℕ} (hQ : 3 ≤ Q) (hk : 2 ≤ k) : 9 ≤ Q ^ k :=
   calc 9 = 3 ^ 2 := by norm_num
@@ -49,16 +49,6 @@ theorem mul_lt_pow_eight_sub_one {q : ℕ} (hq : 2 ≤ q) :
   rw [h4, h8, hb, Nat.add_sub_cancel, e4, e8]
   nlinarith
 
-theorem prod_pow_sub_one_le (Q : ℕ) (s : Finset ℕ) (e : ℕ → ℕ) :
-    ∏ i ∈ s, (Q ^ e i - 1) ≤ Q ^ ∑ i ∈ s, e i := by
-  rw [← Finset.prod_pow_eq_pow_sum]
-  exact Finset.prod_le_prod fun _ _ => Nat.sub_le _ _
-
-theorem pow_add_one_le {Q : ℕ} (hQ : 2 ≤ Q) (i : ℕ) : Q ^ i + 1 ≤ Q ^ (i + 1) := by
-  have : 1 ≤ Q ^ i := Nat.one_le_pow _ _ (by omega)
-  rw [pow_succ]
-  nlinarith
-
 theorem prod_unitary_le {Q : ℕ} (hQ : 2 ≤ Q) (s : Finset ℕ) :
     ∏ i ∈ s, (if Even i then Q ^ i - 1 else Q ^ i + 1) ≤
       Q ^ ∑ i ∈ s, (if Even i then i else i + 1) := by
@@ -68,18 +58,11 @@ theorem prod_unitary_le {Q : ℕ} (hQ : 2 ≤ Q) (s : Finset ℕ) :
   · exact Nat.sub_le _ _
   · exact pow_add_one_le hQ i
 
-theorem mul_le_pow {Q a b k m : ℕ} (ha : a ≤ Q ^ k) (hb : b ≤ Q ^ m) : a * b ≤ Q ^ (k + m) := by
-  rw [pow_add]
-  exact Nat.mul_le_mul ha hb
-
-theorem triality_factor_le {Q : ℕ} (hQ : 2 ≤ Q) : Q ^ 8 + Q ^ 4 + 1 ≤ Q ^ 9 :=
-  (GSThmB.X10Rec.triality_factor_lt hQ).le
-
 theorem card_of_psp4 (hO : LieOrderFormulasInput) {X : Type} [Group X] {p f : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hX : LieModel X .PSp 2 p f) :
     Nat.card X * 2 = (p ^ f) ^ 4 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 4 - 1)) ∧
       (Nat.card X).factorization p = 4 * f := by
-  have h3 := three_le_pow hp hp2 hf
+  have h3 := three_le_prime_pow hp hp2 hf
   have hadm : StatedLieAdmissible .PSp 2 p f :=
     ⟨hp, hf, le_rfl, fun h => by simp only [Prod.mk.injEq, true_and] at h; omega⟩
   obtain ⟨-, hc, hfac⟩ := hO X .PSp 2 p f hadm hX
@@ -194,7 +177,7 @@ theorem false_of_psp4_of_excCompTag (hO : LieOrderFormulasInput) {X : Type} [Gro
     (hadm' : StatedLieAdmissible τ' n' p f') (hX' : LieModel X τ' n' p f')
     (hX : LieModel X .PSp 2 p f) (h5 : 5 ≤ p ^ f) : False := by
   have hp : p.Prime := hadm'.1
-  have hQ3 : 3 ≤ p ^ f' := three_le_pow hp hp2 hadm'.2.1
+  have hQ3 : 3 ≤ p ^ f' := three_le_prime_pow hp hp2 hadm'.2.1
   have hQ2 : 2 ≤ p ^ f' := by omega
   have s1 : ∀ k, (p ^ f') ^ k - 1 ≤ (p ^ f') ^ k := fun k => Nat.sub_le _ _
   have a1 : ∀ k, (p ^ f') ^ k + 1 ≤ (p ^ f') ^ (k + 1) := pow_add_one_le hQ2
@@ -203,10 +186,10 @@ theorem false_of_psp4_of_excCompTag (hO : LieOrderFormulasInput) {X : Type} [Gro
     ⟨rfl, rfl | rfl | rfl⟩ | ⟨rfl, rfl⟩ | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact false_of_psp4_of_psl_two hO hp2 hadm' hX' hX h5
   · refine false_of_psp4_of_cofactor_le (N := 15) (C := 20) hO hp2 hadm' hX' hX h5 rfl
-      ((prod_pow_sub_one_le _ _ fun i => i).trans_eq (by rfl)) fun _ =>
+      ((prod_sub_one_le _ _ fun i => i).trans_eq (by rfl)) fun _ =>
         ⟨by norm_num, n9 5 le_add_self⟩
   · refine false_of_psp4_of_cofactor_le (N := 28) (C := 35) hO hp2 hadm' hX' hX h5 rfl
-      ((prod_pow_sub_one_le _ _ fun i => i).trans_eq (by rfl)) fun _ =>
+      ((prod_sub_one_le _ _ fun i => i).trans_eq (by rfl)) fun _ =>
         ⟨by norm_num, n9 14 (by norm_num)⟩
   · refine false_of_psp4_of_cofactor_le (N := 15) (C := 22) hO hp2 hadm' hX' hX h5 rfl
       ((prod_unitary_le hQ2 _).trans_eq (by rfl)) fun hNf => ⟨by norm_num, ?_⟩
@@ -220,46 +203,46 @@ theorem false_of_psp4_of_excCompTag (hO : LieOrderFormulasInput) {X : Type} [Gro
   · refine false_of_psp4_of_cofactor_le (N := 28) (C := 38) hO hp2 hadm' hX' hX h5 rfl
       ((prod_unitary_le hQ2 _).trans_eq (by rfl)) fun _ => ⟨by norm_num, n9 8 (by norm_num)⟩
   · refine false_of_psp4_of_cofactor_le (N := 9) (C := 12) hO hp2 hadm' hX' hX h5 rfl
-      ((prod_pow_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)) fun _ =>
+      ((prod_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)) fun _ =>
         ⟨by norm_num, n9 3 (by norm_num)⟩
   · refine false_of_psp4_of_cofactor_le (N := 16) (C := 20) hO hp2 hadm' hX' hX h5 rfl
-      ((prod_pow_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)) fun _ =>
+      ((prod_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)) fun _ =>
         ⟨by norm_num, n9 8 (by norm_num)⟩
   · refine false_of_psp4_of_cofactor_le (N := 16) (C := 20) hO hp2 hadm' hX' hX h5 rfl
-      ((prod_pow_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)) fun _ =>
+      ((prod_sub_one_le _ _ fun i => 2 * i).trans_eq (by rfl)) fun _ =>
         ⟨by norm_num, n9 8 (by norm_num)⟩
   · refine false_of_psp4_of_cofactor_le (N := 20) (C := 25) hO hp2 hadm' hX' hX h5 rfl
-      ((mul_le_pow (s1 5) (prod_pow_sub_one_le _ _ fun i => 2 * i)).trans_eq (by rfl)) fun _ =>
+      ((mul_le_pow_add (s1 5) (prod_sub_one_le _ _ fun i => 2 * i)).trans_eq (by rfl)) fun _ =>
         ⟨by norm_num, n9 10 (by norm_num)⟩
   · refine false_of_psp4_of_cofactor_le (N := 30) (C := 36) hO hp2 hadm' hX' hX h5 rfl
-      ((mul_le_pow (s1 6) (prod_pow_sub_one_le _ _ fun i => 2 * i)).trans_eq (by rfl)) fun _ =>
+      ((mul_le_pow_add (s1 6) (prod_sub_one_le _ _ fun i => 2 * i)).trans_eq (by rfl)) fun _ =>
         ⟨by norm_num, n9 18 (by norm_num)⟩
   · refine false_of_psp4_of_cofactor_le (N := 56) (C := 64) hO hp2 hadm' hX' hX h5 rfl
-      ((mul_le_pow (s1 8) (prod_pow_sub_one_le _ _ fun i => 2 * i)).trans_eq (by rfl)) fun _ =>
+      ((mul_le_pow_add (s1 8) (prod_sub_one_le _ _ fun i => 2 * i)).trans_eq (by rfl)) fun _ =>
         ⟨by norm_num, n9 40 (by norm_num)⟩
   · refine false_of_psp4_of_cofactor_le (N := 20) (C := 26) hO hp2 hadm' hX' hX h5 rfl
-      ((mul_le_pow (a1 5) (prod_pow_sub_one_le _ _ fun i => 2 * i)).trans_eq (by rfl)) fun _ =>
+      ((mul_le_pow_add (a1 5) (prod_sub_one_le _ _ fun i => 2 * i)).trans_eq (by rfl)) fun _ =>
         ⟨by norm_num, n9 8 (by norm_num)⟩
   · exact false_of_psp4_of_cofactor_le (N := 6) (C := 8) hO hp2 hadm' hX' hX h5 rfl
-      (mul_le_pow (s1 6) (s1 2)) fun _ => ⟨by norm_num, n9 2 le_rfl⟩
+      (mul_le_pow_add (s1 6) (s1 2)) fun _ => ⟨by norm_num, n9 2 le_rfl⟩
   · exact false_of_psp4_of_cofactor_le (N := 24) (C := 28) hO hp2 hadm' hX' hX h5 rfl
-      (mul_le_pow (mul_le_pow (mul_le_pow (s1 12) (s1 8)) (s1 6)) (s1 2)) fun _ =>
+      (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (s1 12) (s1 8)) (s1 6)) (s1 2)) fun _ =>
         ⟨by norm_num, n9 16 (by norm_num)⟩
   · exact false_of_psp4_of_cofactor_le (N := 36) (C := 42) hO hp2 hadm' hX' hX h5 rfl
-      (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (s1 12) (s1 9)) (s1 8))
+      (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (s1 12) (s1 9)) (s1 8))
         (s1 6)) (s1 5)) (s1 2)) fun _ => ⟨by norm_num, n9 24 (by norm_num)⟩
   · exact false_of_psp4_of_cofactor_le (N := 63) (C := 70) hO hp2 hadm' hX' hX h5 rfl
-      (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (s1 18) (s1 14))
+      (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (s1 18) (s1 14))
         (s1 12)) (s1 10)) (s1 8)) (s1 6)) (s1 2)) fun _ => ⟨by norm_num, n9 49 (by norm_num)⟩
   · exact false_of_psp4_of_cofactor_le (N := 120) (C := 128) hO hp2 hadm' hX' hX h5 rfl
-      (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow
+      (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add
         (s1 30) (s1 24)) (s1 20)) (s1 18)) (s1 14)) (s1 12)) (s1 8)) (s1 2)) fun _ =>
         ⟨by norm_num, n9 104 (by norm_num)⟩
   · exact false_of_psp4_of_cofactor_le (N := 36) (C := 44) hO hp2 hadm' hX' hX h5 rfl
-      (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (mul_le_pow (s1 12) (a1 9)) (s1 8))
+      (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (mul_le_pow_add (s1 12) (a1 9)) (s1 8))
         (s1 6)) (a1 5)) (s1 2)) fun _ => ⟨by norm_num, n9 20 (by norm_num)⟩
   · exact false_of_psp4_of_cofactor_le (N := 12) (C := 17) hO hp2 hadm' hX' hX h5 rfl
-      (mul_le_pow (mul_le_pow (triality_factor_le hQ2) (s1 6)) (s1 2)) fun _ =>
+      (mul_le_pow_add (mul_le_pow_add (cof_triality_le hQ2) (s1 6)) (s1 2)) fun _ =>
         ⟨by norm_num, n9 2 le_rfl⟩
   ·
     obtain ⟨k, hk⟩ := hadm'.2.2.2.2.1

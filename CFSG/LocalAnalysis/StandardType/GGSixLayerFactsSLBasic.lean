@@ -66,15 +66,9 @@ section Lift
 
 variable {m : ℕ} {F : Type} [Field F] {G : Type*} [Group G]
 
-theorem toGL_conjSL (A : GL (Fin (m + 1)) F) (u : SpecialLinearGroup (Fin (m + 1)) F) :
-    SpecialLinearGroup.toGL (InnerDiagA.conjSL A u) = A * SpecialLinearGroup.toGL u * A⁻¹ :=
-  Units.ext (by
-    rw [SpecialLinearGroup.coe_GL_coe_matrix, InnerDiagA.coe_conjSL, Units.val_mul,
-      Units.val_mul, SpecialLinearGroup.coe_GL_coe_matrix])
-
 theorem conjSL_eq_iff_commute (A : GL (Fin (m + 1)) F) (u : SpecialLinearGroup (Fin (m + 1)) F) :
     InnerDiagA.conjSL A u = u ↔ A * SpecialLinearGroup.toGL u = SpecialLinearGroup.toGL u * A := by
-  rw [← SpecialLinearGroup.toGL_injective.eq_iff, toGL_conjSL, mul_inv_eq_iff_eq_mul]
+  rw [← SpecialLinearGroup.toGL_injective.eq_iff, RootPlaneA.toGL_conjSL, mul_inv_eq_iff_eq_mul]
 
 variable (ψ : SpecialLinearGroup (Fin (m + 1)) F →* G) (E : Subgroup G)
 

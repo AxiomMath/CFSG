@@ -4,6 +4,11 @@ public import CFSG.RankThree.GroupTheory.SteinbergBMAlphaProductStructure
 public import CFSG.RankThree.GroupTheory.SteinbergBYAlphaMixedCommutator
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.RepeatedActionGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,8 +32,8 @@ theorem commutator_le_sup_commutator {Y N C K : Subgroup G} (hY : Y = N ⊔ C)
     simp only [commutatorElement_def]
     group
   rw [e]
-  exact mul_mem (mul_mem (mem_sup_left hn) (mem_sup_right (commutator_mem_commutator hc hx)))
-    (mem_sup_left ((mem_normalizer_iff.mp (hKN hx) n⁻¹).mp (inv_mem hn)))
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left hn) (Subgroup.mem_sup_right (commutator_mem_commutator hc hx)))
+    (Subgroup.mem_sup_left ((mem_normalizer_iff.mp (hKN hx) n⁻¹).mp (inv_mem hn)))
 
 theorem le_twoCoreAlpha_of_commutator_le [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {A B D Y : Subgroup G} (hBA : B ≤ A) (hDA : D ≤ A)
@@ -58,7 +63,7 @@ theorem le_twoCoreAlpha_of_commutator_le [Finite G] {p : ℕ} (hp : p.Prime) (hp
   have hfac := RankThreeEvenClassification.Helpers.coprime_commutator_centralizer_factorization
     p hp D Y hDp (hcop Y hY2) hDY
   have hBN : B ≤ normalizer ((⁅Y, D⁆ : Subgroup G) : Set G) := fun x hx =>
-    SteinbergBY.mem_normalizer_commutator (hBY hx) (centralizer_le_normalizer _
+    mem_normalizer_commutator' (hBY hx) (centralizer_le_normalizer _
       (mem_centralizer_iff.mpr fun y hy => hAcomm y (hDA hy) x (hBA hx)))
   have hYle : Y ≤ ⁅Y, D⁆ ⊔ ⁅Y ⊓ centralizer (D : Set G), B⁆ := by
     conv_lhs => rw [← hYB]
@@ -71,7 +76,7 @@ theorem le_twoCoreAlpha_of_commutator_le [Finite G] {p : ℕ} (hp : p.Prime) (hp
     refine iSup₂_le fun d hd1 => ?_
     have hd1' : (d : G) ≠ 1 := fun h => hd1 (Subtype.ext h)
     have hDYd : D ≤ normalizer ((Y ⊓ centralizer ({(d : G)} : Set G) : Subgroup G) : Set G) :=
-      fun x hx => SteinbergBY.mem_normalizer_inf (hDY hx)
+      fun x hx => mem_normalizer_inf_of_mem (hDY hx)
         (le_normalizer (mem_centralizer_singleton_iff.mpr (hAcomm x (hDA hx) d (hDA d.2))))
     rw [← RankThreeEvenClassification.Helpers.coprime_commutator_idempotent p hp D _ hDp
       (hcop _ (hY2.to_le inf_le_left)) hDYd]
@@ -103,10 +108,10 @@ theorem twoCoreAlpha_le_of_hyperplanes [Finite G] {p : ℕ} (hp : p.Prime) (hp2 
     have := hS.isNilpotent
     infer_instance
   have hAcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-    SteinbergBY.mul_comm_of_isMulCommutative hx hy
+    suzPlane_mul_comm_of_mem hx hy
   have hAR : ∀ a ∈ A, A ≤ normalizer
       (inSubgroup (pCore 2) (centralizer ({a} : Set G)) : Set G) := fun a ha x hx =>
-    SteinbergBY.le_normalizer_inSubgroup_pCore 2 _
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _
       (mem_centralizer_singleton_iff.mpr (hAcomm x hx a ha))
   have hcentB : ∀ x ∈ A, x ∈ normalizer (B : Set G) := fun x hx =>
     centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun b hb => hAcomm b (hBA hb) x hx)
@@ -126,7 +131,7 @@ theorem twoCoreAlpha_le_of_hyperplanes [Finite G] {p : ℕ} (hp : p.Prime) (hp2 
     have := hp.two_le
     nlinarith
   obtain ⟨hXO, -, -, -, hCX, -, -⟩ := alpha_product_structure hB0
-  have hX2 : IsPGroup 2 (twoCoreX B) := (SteinbergBY.isPGroup_inSubgroup_pCore 2 _).to_le hXO
+  have hX2 : IsPGroup 2 (twoCoreX B) := (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _).to_le hXO
   have hDX : D ≤ normalizer (twoCoreX B : Set G) := fun x hx =>
     hCX (mem_centralizer_iff.mpr fun b hb => hAcomm b (hBA hb) x (hDA hx))
   have hXd : ∀ d ∈ D, d ≠ 1 → twoCoreX B ⊓ centralizer ({d} : Set G) ≤
@@ -160,11 +165,11 @@ theorem twoCoreAlpha_le_of_hyperplanes [Finite G] {p : ℕ} (hp : p.Prime) (hp2 
       hBA.trans (hAR b (hBA hb))
     have hYR := le_normalizer_iff_commutator_le_left.mp hBR
     refine le_twoCoreAlpha_of_commutator_le hp hp2 hBA hDA hAcomm hDpow hD
-      ((SteinbergBY.isPGroup_inSubgroup_pCore 2 _).to_le hYR)
+      ((LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _).to_le hYR)
       (RankThreeEvenClassification.Helpers.coprime_commutator_idempotent p hp B _ hBp
-        (hcop _ (SteinbergBY.isPGroup_inSubgroup_pCore 2 _)) hBR)
+        (hcop _ (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _)) hBR)
       (normalizer_commutator_ge_right _ B)
-      (fun x hx => SteinbergBY.mem_normalizer_commutator (hAR b (hBA hb) (hDA hx))
+      (fun x hx => mem_normalizer_commutator' (hAR b (hBA hb) (hDA hx))
         (hcentB x (hDA hx))) fun d hd hd1 => ?_
     exact (commutator_mono (inf_le_inf_right _ hYR) le_rfl).trans
       (hmix b (hBA hb) hb1 d (hDA hd) hd1)

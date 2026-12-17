@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppEStep1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -11,24 +14,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.C5
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T M H S L : Subgroup G} {n : ℕ} {t : G}
-
-omit [Finite G] in
-theorem comm_conj {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (g : G) :
-    ∀ a ∈ conjSubgroup A g, ∀ b ∈ conjSubgroup B g, a * b = b * a := by
-  intro a ha b hb
-  rw [mem_conjSubgroup_iff] at ha hb
-  have := h _ ha _ hb
-  have h2 : g * (a * b) * g⁻¹ = g * (b * a) * g⁻¹ := by
-    calc g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-      _ = (g * b * g⁻¹) * (g * a * g⁻¹) := this
-      _ = g * (b * a) * g⁻¹ := by group
-  simpa using h2
-
-omit [Finite G] in
-theorem commute_of_mul_commute {a r v : G} (h : Commute (a * r) v) (hr : Commute r v) :
-    Commute a v := by
-  have := h.mul_left hr.inv_left
-  simpa using this
 
 omit [Finite G] in
 theorem commute_right_of_mul {a r v : G} (h : Commute (a * r) v) (ha : Commute a v) :
@@ -59,22 +44,22 @@ theorem U_cases₂ {g : G} (hg : g ∈ S) :
         conjSubgroup (conjSubgroup (blockU L) t) g = conjSubgroup (blockU L) t) ∨
       (conjSubgroup (blockU L) g = conjSubgroup (blockU L) t ∧
         conjSubgroup (conjSubgroup (blockU L) t) g = blockU L) := by
-  have e1 := blockU_conjR L t
+  have e1 := YG.DoubleA3.blockU_conjR L t
   rcases D.conjR_L₂_cases hg with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · left
     refine ⟨?_, ?_⟩
-    · have h3 := blockU_conjR L g
+    · have h3 := YG.DoubleA3.blockU_conjR L g
       rw [h1] at h3
       exact h3.symm
-    · have h3 := blockU_conjR (conjR L t) g
+    · have h3 := YG.DoubleA3.blockU_conjR (conjR L t) g
       rw [h2, e1] at h3
       exact h3.symm
   · right
     refine ⟨?_, ?_⟩
-    · have h3 := blockU_conjR L g
+    · have h3 := YG.DoubleA3.blockU_conjR L g
       rw [h1, e1] at h3
       exact h3.symm
-    · have h3 := blockU_conjR (conjR L t) g
+    · have h3 := YG.DoubleA3.blockU_conjR (conjR L t) g
       rw [h2, e1] at h3
       exact h3.symm
 
@@ -98,7 +83,7 @@ theorem comm_U₁x_U₂x : ∀ y ∈ conjSubgroup (blockU L) x, ∀ a ∈ conjSu
     y * a = a * y := by
   have h : ∀ u ∈ blockU L, ∀ v ∈ conjSubgroup (blockU L) t, u * v = v * u :=
     fun u hu v hv => P.D.comm_elem u (P.U₁_le_L hu) v (P.U₂_le_L₂ hv)
-  exact comm_conj h x
+  exact LocalAnalysis.WeakClosure81.w16q_conjSubgroup_comm h x
 
 theorem a_decomp {a : G} (ha : a ∈ conjSubgroup (conjSubgroup (blockU L) t) x) :
     ∃ u' ∈ W, ∃ d' ∈ baum S ⊓ centralizer (blockU L : Set G) ⊓ centralizer (L : Set G),
@@ -111,7 +96,7 @@ theorem a_decomp {a : G} (ha : a ∈ conjSubgroup (conjSubgroup (blockU L) t) x)
   have hcomm₁ : ∀ u ∈ blockU L, ∀ d ∈ (baum S ⊓ centralizer (blockU L : Set G) ⊓
       centralizer (L : Set G)), u * d = d * u :=
     fun u hu d hd => Subgroup.mem_centralizer_iff.1 hd.2 u (P.U₁_le_L hu)
-  obtain ⟨u', hu', d', hd', hae⟩ := mem_sup_of_commute hcomm₁ ha'
+  obtain ⟨u', hu', d', hd', hae⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm₁ ha'
   refine ⟨u', ?_, d', hd', hae⟩
   rw [← kf.infC]
   refine ⟨hu', Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
@@ -139,7 +124,7 @@ theorem B_decomp {b : G} (hb : b ∈ baum S) :
   have kf₂ := P.kf₂
   have hb₁ : b ∈ conjSubgroup (blockU L) x ⊔ (baum S ⊓ centralizer (blockU L : Set G)) := by
     rw [kf₁.supQ]; exact hb
-  obtain ⟨x₁, hx₁, q₁, hq₁, rfl⟩ := mem_sup_of_le_normalizer
+  obtain ⟨x₁, hx₁, q₁, hq₁, rfl⟩ := mem_sup_of_normalizer
     (fun g hg => P.loc.rk.B_le_normQ (kf₁.Ux_le_B hg)) hb₁
   have hq₁' : q₁ ∈ blockU L ⊔
       (baum S ⊓ centralizer (blockU L : Set G) ⊓ centralizer (L : Set G)) := by
@@ -147,12 +132,12 @@ theorem B_decomp {b : G} (hb : b ∈ baum S) :
   have hcomm₁ : ∀ u ∈ blockU L, ∀ d ∈ (baum S ⊓ centralizer (blockU L : Set G) ⊓
       centralizer (L : Set G)), u * d = d * u :=
     fun u hu d hd => Subgroup.mem_centralizer_iff.1 hd.2 u (P.U₁_le_L hu)
-  obtain ⟨u₁, hu₁, d₁, hd₁, rfl⟩ := mem_sup_of_commute hcomm₁ hq₁'
+  obtain ⟨u₁, hu₁, d₁, hd₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm₁ hq₁'
   have hd₁B : d₁ ∈ baum S := hd₁.1.1
   have hb₂ : d₁ ∈ conjSubgroup (conjSubgroup (blockU L) t) x ⊔
       conjSubgroup (baum S ⊓ centralizer (blockU L : Set G)) t := by
     rw [kf₂.supQ]; exact hd₁B
-  obtain ⟨a, ha, q₂, hq₂, rfl⟩ := mem_sup_of_le_normalizer
+  obtain ⟨a, ha, q₂, hq₂, rfl⟩ := mem_sup_of_normalizer
     (fun g hg => P.loc₂.rk.B_le_normQ (kf₂.Ux_le_B hg)) hb₂
   have hq₂' : q₂ ∈ conjSubgroup (blockU L) t ⊔
       (conjSubgroup (baum S ⊓ centralizer (blockU L : Set G)) t ⊓
@@ -161,7 +146,7 @@ theorem B_decomp {b : G} (hb : b ∈ baum S) :
   have hcomm₂ : ∀ u ∈ conjSubgroup (blockU L) t, ∀ d ∈ (conjSubgroup (baum S ⊓
       centralizer (blockU L : Set G)) t ⊓ centralizer (conjSubgroup L t : Set G)), u * d = d * u :=
     fun u hu d hd => Subgroup.mem_centralizer_iff.1 hd.2 u (P.U₂_le_L₂ hu)
-  obtain ⟨u₂, hu₂, d₂, hd₂, rfl⟩ := mem_sup_of_commute hcomm₂ hq₂'
+  obtain ⟨u₂, hu₂, d₂, hd₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm₂ hq₂'
   obtain ⟨u', hu'W, d', hd', hadec⟩ := P.a_decomp ha
   have hu'U : u' ∈ blockU L := P.loc.rk.W_le_U hu'W
   have hu'L : u' ∈ L := P.U₁_le_L hu'U
@@ -259,7 +244,7 @@ theorem B_decomp_C {b : G} (hb : b ∈ baum S) (h1 : ∀ v ∈ blockU L, v * b =
       · exact (P.D.comm_elem v (P.U₁_le_L hv) u₂ (P.U₂_le_L₂ hu₂)).symm
       · exact (hfD.2.1 v (P.U₁_le_L hv)).symm
     have hc : ∀ v ∈ blockU L, Commute x₁ v := fun v hv =>
-      commute_of_mul_commute (a := x₁) (r := u₁ * (a * (u₂ * (e * f)))) (v := v)
+      q13c_commute_of_mul_right (a := x₁) (r := u₁ * (a * (u₂ * (e * f)))) (v := v)
         (h1 v hv).symm (hr v hv)
     have hxQ : x₁ ∈ baum S ⊓ centralizer (blockU L : Set G) :=
       ⟨kf₁.Ux_le_B hx₁, Subgroup.mem_centralizer_iff.mpr fun v hv => (hc v hv).symm⟩
@@ -290,7 +275,7 @@ theorem B_decomp_C {b : G} (hb : b ∈ baum S) (h1 : ∀ v ∈ blockU L, v * b =
               (x₁ * u₁) * (a * (u₂ * (e * f))) := by group
           rwa [hassoc] at h5
         exact commute_right_of_mul hb' (hc1 v hv)
-      exact commute_of_mul_commute h3 (hr v hv)
+      exact q13c_commute_of_mul_right h3 (hr v hv)
     have haQ : a ∈ baum S ⊓ centralizer (conjSubgroup (blockU L) t : Set G) :=
       ⟨kf₂.Ux_le_B ha, Subgroup.mem_centralizer_iff.mpr fun v hv => (hc v hv).symm⟩
     have : a ∈ conjSubgroup (conjSubgroup (blockU L) t) x ⊓
@@ -332,7 +317,7 @@ theorem B_decomp_N0 {b : G} (hb : b ∈ baum S) (h1 : ∀ v ∈ blockU L, v * b 
       have hxc : Commute x₁ v := hXab x₁ (P.W_le_X hx₁) v hv
       have hb' : Commute (x₁ * (u₁ * (a * (u₂ * (e * f))))) v := (h3 v hv).symm
       have hz : Commute (u₁ * (a * (u₂ * (e * f)))) v := commute_right_of_mul hb' hxc
-      exact commute_of_mul_commute hz hr
+      exact q13c_commute_of_mul_right hz hr
     rw [← kf₁.infC]
     exact ⟨hu₁, Subgroup.mem_centralizer_iff.mpr fun v hv => (hc v hv).symm⟩
   have hu₂W : u₂ ∈ conjSubgroup W t := by
@@ -354,7 +339,7 @@ theorem B_decomp_N0 {b : G} (hb : b ∈ baum S) (h1 : ∀ v ∈ blockU L, v * b 
             (x₁ * (u₁ * a)) * (u₂ * (e * f)) := by group
         rwa [hassoc] at h5
       have hz : Commute (u₂ * (e * f)) v := commute_right_of_mul hb' hl
-      exact commute_of_mul_commute hz hr
+      exact q13c_commute_of_mul_right hz hr
     rw [← kf₂.infC]
     exact ⟨hu₂, Subgroup.mem_centralizer_iff.mpr fun v hv => (hc v hv).symm⟩
   have hJ : ∀ g ∈ W, g ∈ baumD S L ⊔ (W ⊔ conjSubgroup W t) := fun g hg =>

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S2a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34S0i
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutZmodProd
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,29 +14,6 @@ open CFSG.OddStandard.SmallF3.HarrisU33.L34
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
 
-
-omit [Finite G] in
-private theorem mem_sup_of_commute {H K : Subgroup G}
-    (hcomm : ∀ a ∈ H, ∀ b ∈ K, Commute a b) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ a ∈ H, ∃ b ∈ K, x = a * b := by
-  rw [← Subgroup.closure_eq H, ← Subgroup.closure_eq K, ← Subgroup.closure_union] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-      rcases hy with hy | hy
-      · exact ⟨y, hy, 1, K.one_mem, (mul_one y).symm⟩
-      · exact ⟨1, H.one_mem, y, hy, (one_mul y).symm⟩
-  | one => exact ⟨1, H.one_mem, 1, K.one_mem, (mul_one 1).symm⟩
-  | mul y z _ _ hy hz =>
-      obtain ⟨a, ha, b, hb, rfl⟩ := hy
-      obtain ⟨a', ha', b', hb', rfl⟩ := hz
-      refine ⟨a * a', H.mul_mem ha ha', b * b', K.mul_mem hb hb', ?_⟩
-      have hba : b * a' = a' * b := (hcomm a' ha' b hb).eq.symm
-      calc a * b * (a' * b') = a * (b * a') * b' := by group
-        _ = a * (a' * b) * b' := by rw [hba]
-        _ = a * a' * (b * b') := by group
-  | inv y _ hy =>
-      obtain ⟨a, ha, b, hb, rfl⟩ := hy
-      exact ⟨a⁻¹, H.inv_mem ha, b⁻¹, K.inv_mem hb, (hcomm a ha b hb).mul_inv⟩
 
 section Base
 
@@ -77,7 +55,7 @@ private theorem base_decomp {b : G} (hb : b ∈ baseGrp x₁ x₂) :
     have hcc : Commute x₁ x₂ := hc.wreath.comm
     exact Commute.zpow_zpow hcc i j
   obtain ⟨a, ha, c, hcmem, rfl⟩ :=
-    mem_sup_of_commute (H := zpowers x₁) (K := zpowers x₂) hcomm hb
+    fz_mem_sup_of_commute (H := zpowers x₁) (K := zpowers x₂) hcomm hb
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hcmem
   exact ⟨i, j, rfl⟩

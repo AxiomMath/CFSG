@@ -5,6 +5,16 @@ public import CFSG.LocalAnalysis.EvenBN.Sp4.ProductModel
 import CFSG.LocalAnalysis.EvenBN.Common.CoprimeQuotient
 import CFSG.LocalAnalysis.EvenBN.U4.CaseTwoNine
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -91,7 +101,7 @@ theorem card_inf_le (d : ProductDiagData N X P t ρ) :
     refine (mem_kerSub_iff d).2 ⟨mul_mem hyP hbP, ?_⟩
     have htb : t * b * t⁻¹ = (y : G) := by
       rw [hb]
-      exact diag_conj_conj d.t_sq _
+      exact conj_conj_of_sq d.t_sq _
     have htz : t * ((y : G) * b) * t⁻¹ = b * (y : G) := by
       have e : t * ((y : G) * b) * t⁻¹ = (t * (y : G) * t⁻¹) * (t * b * t⁻¹) := by group
       rw [e, htb, ← hb]
@@ -178,14 +188,14 @@ theorem sup_conj_eq (d : ProductDiagData N X P t ρ) {S Pm : Subgroup G}
   have hmemRt : ∀ y, y ∈ Rt ↔ t * y * t⁻¹ ∈ R := fun y => diag_mem_map_conj_iff d.t_sq
   have hRtS : Rt ≤ S := fun y hy => by
     have := htS _ (mem_inf.1 ((hmemRt y).1 hy)).1
-    rwa [diag_conj_conj d.t_sq] at this
+    rwa [conj_conj_of_sq d.t_sq] at this
   have hRS : R ≤ S := inf_le_left
   have hcomm : ∀ a ∈ R, ∀ b ∈ Rt, a * b = b * a := fun a ha b hb =>
     comm_P_Pt d (mem_inf.1 ha).2 (Subgroup.map_mono (inf_le_right : R ≤ P) hb)
   have hnorm : Rt ≤ normalizer (R : Set G) := fun b hb =>
     Subgroup.centralizer_le_normalizer (R : Set G)
       (mem_centralizer_iff.2 fun a ha => hcomm a ha b hb)
-  have h1 := Common.card_sup_mul_card_inf_eq hnorm
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   have hRtcard : Nat.card Rt = Nat.card R :=
     Subgroup.card_map_of_injective (MulAut.conj t).injective
   have hinf : Nat.card (R ⊓ Rt : Subgroup G) ≤ Nat.card (kerSub d) ^ 2 := by
@@ -232,9 +242,9 @@ theorem X_le_sup (d : ProductDiagData N X P t ρ) {q : ℕ} (hXcard : Nat.card X
   have hnorm : B ≤ normalizer (A : Set G) := fun b hb =>
     Subgroup.centralizer_le_normalizer (A : Set G)
       (mem_centralizer_iff.2 fun a ha => hcomm a ha b hb)
-  have h1 := Common.card_sup_mul_card_inf_eq hnorm
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   have hXt : ∀ y, t * y * t⁻¹ ∈ X ↔ y ∈ X := fun y =>
-    ⟨fun h => by simpa [diag_conj_conj d.t_sq] using d.conj_t_mem_X h, fun h => d.conj_t_mem_X h⟩
+    ⟨fun h => by simpa [conj_conj_of_sq d.t_sq] using d.conj_t_mem_X h, fun h => d.conj_t_mem_X h⟩
   have hBA : B = A.map (MulAut.conj t).toMonoidHom := by
     ext y
     rw [diag_mem_map_conj_iff d.t_sq, hA, hB, mem_inf, mem_inf, diag_mem_map_conj_iff d.t_sq,
@@ -266,8 +276,8 @@ theorem sup_conj_eq_N_of_X_le (d : ProductDiagData N X P t ρ)
   have hΛt := Common.prodFst_sup_map_conj d.t_mem d.t_sq d.swap d.surj
   refine le_antisymm (sup_le d.P_le fun y hy => ?_) ?_
   · have h1 := d.conj_t_mem_N (d.P_le ((diag_mem_map_conj_iff d.t_sq).1 hy))
-    rwa [diag_conj_conj d.t_sq] at h1
-  · rw [← hΛt, ← d.sup_X, Subgroup.map_sup, Common.map_conj_eq_of_mem_normalizer d.t_mem_X]
+    rwa [conj_conj_of_sq d.t_sq] at h1
+  · rw [← hΛt, ← d.sup_X, Subgroup.map_sup, map_conj_eq_of_mem_normalizer' d.t_mem_X]
     exact sup_le (sup_le le_sup_left hXsup) (sup_le le_sup_right hXsup)
 
 omit [Finite G] in
@@ -275,7 +285,7 @@ theorem not_two_dvd_relIndex_P (d : ProductDiagData N X P t ρ) [Finite G] {S : 
     (hSN : S ≤ N) (hodd : ¬ 2 ∣ S.relIndex N) : ¬ 2 ∣ S.relIndex P := by
   have hSnorm : S ≤ normalizer (P : Set G) := fun s hs =>
     Subgroup.mem_normalizer_fintype fun p hp => d.conj_mem_P (hSN hs) hp
-  have h1 := Common.card_sup_mul_card_inf_eq hSnorm
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hSnorm
   have h2 : Nat.card (P ⊔ S : Subgroup G) ∣ Nat.card N :=
     Subgroup.card_dvd_of_le (sup_le d.P_le hSN)
   have h3 := Subgroup.relIndex_mul_card (H := S) (K := P)
@@ -475,7 +485,7 @@ theorem commutator_le_of_sup {S R Rt Jh : Subgroup G} (hS : S ≤ R ⊔ Rt)
     (hJR : ∀ y ∈ Jh, ∀ r ∈ R, y * r * y⁻¹ ∈ R) : ⁅S, Jh⁆ ≤ R := by
   rw [commutator_le]
   intro s hs j hj
-  obtain ⟨a, ha, b, hb, rfl⟩ := diag_exists_mul_of_mem_sup hRRt (hS hs)
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hRRt (hS hs)
   have hbjb : b * j * b⁻¹ = j := by
     calc b * j * b⁻¹ = j * b * b⁻¹ := by rw [hJRt j hj b hb]
       _ = j := by group
@@ -493,7 +503,7 @@ theorem commutator_le_sup_of_sup {S R' R't Jh : Subgroup G} (hS : S ≤ R' ⊔ R
     ⁅S, Jh⁆ ≤ ⁅R', Jh⁆ ⊔ ⁅R't, Jh⁆ := by
   rw [commutator_le]
   intro s hs j hj
-  obtain ⟨a, ha, b, hb, rfl⟩ := diag_exists_mul_of_mem_sup hc (hS hs)
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hS hs)
   have e : ⁅a * b, j⁆ = a * ⁅b, j⁆ * a⁻¹ * ⁅a, j⁆ := by
     simp only [commutatorElement_def]
     group
@@ -506,17 +516,8 @@ theorem commutator_le_sup_of_sup {S R' R't Jh : Subgroup G} (hS : S ≤ R' ⊔ R
     rw [hc a ha _ hu]
     group
   rw [e, hau]
-  exact mul_mem (mem_sup_right (commutator_mem_commutator hb hj))
-    (mem_sup_left (commutator_mem_commutator ha hj))
-
-theorem commutator_le_self {R' Jh : Subgroup G} (hJR' : ∀ y ∈ Jh, ∀ r ∈ R', y * r * y⁻¹ ∈ R') :
-    ⁅R', Jh⁆ ≤ R' := by
-  rw [commutator_le]
-  intro a ha j hj
-  rw [commutatorElement_def]
-  have e : a * j * a⁻¹ * j⁻¹ = a * (j * a⁻¹ * j⁻¹) := by group
-  rw [e]
-  exact mul_mem ha (hJR' j hj a⁻¹ (inv_mem ha))
+  exact mul_mem (Subgroup.mem_sup_right (commutator_mem_commutator hb hj))
+    (Subgroup.mem_sup_left (commutator_mem_commutator ha hj))
 
 theorem normalized_by_S {S R' R't Jh : Subgroup G} (hS : S ≤ R' ⊔ R't)
     (hc : ∀ a ∈ R', ∀ b ∈ R't, a * b = b * a)
@@ -526,20 +527,20 @@ theorem normalized_by_S {S R' R't Jh : Subgroup G} (hS : S ≤ R' ⊔ R't)
       (∀ s ∈ S, ∀ a ∈ ⁅R't, Jh⁆, s * a * s⁻¹ ∈ ⁅R't, Jh⁆) := by
   constructor
   · intro s hs a ha
-    obtain ⟨a', ha', b, hb, rfl⟩ := diag_exists_mul_of_mem_sup hc (hS hs)
+    obtain ⟨a', ha', b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hS hs)
     have hba : b * a * b⁻¹ = a := by
-      have := hc a (commutator_le_self hJR' ha) b hb
+      have := hc a (altMod_commutator_le_of_conj_mem hJR' ha) b hb
       calc b * a * b⁻¹ = a * b * b⁻¹ := by rw [this]
         _ = a := by group
     have e : a' * b * a * (a' * b)⁻¹ = a' * (b * a * b⁻¹) * a'⁻¹ := by group
     rw [e, hba]
     exact (mem_normalizer_iff.1 (Subgroup.normalizer_commutator_ge_left R' Jh ha') a).1 ha
   · intro s hs a ha
-    obtain ⟨a', ha', b, hb, rfl⟩ := diag_exists_mul_of_mem_sup hc (hS hs)
+    obtain ⟨a', ha', b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hS hs)
     have e : a' * b * a * (a' * b)⁻¹ = a' * (b * a * b⁻¹) * a'⁻¹ := by group
     have hbab : b * a * b⁻¹ ∈ ⁅R't, Jh⁆ :=
       (mem_normalizer_iff.1 (Subgroup.normalizer_commutator_ge_left R't Jh hb) a).1 ha
-    have hR : b * a * b⁻¹ ∈ R't := commutator_le_self hJR't hbab
+    have hR : b * a * b⁻¹ ∈ R't := altMod_commutator_le_of_conj_mem hJR't hbab
     have h1 : a' * (b * a * b⁻¹) * a'⁻¹ = b * a * b⁻¹ := by
       rw [hc a' ha' _ hR]
       group
@@ -602,7 +603,7 @@ theorem dichotomy (d : ProductDiagData N X P t ρ) {S Pm Zm R' R't J Jh : Subgro
     obtain ⟨a, ha, rfl⟩ := (mem_dm_iff d hDpP).1 hx
     obtain ⟨b, hb, rfl⟩ := (mem_dm_iff d hDqP).1 hy
     have hab : a * b = b * a :=
-      hc' a (commutator_le_self hJhR' ha) b (commutator_le_self hJhR't hb)
+      hc' a (altMod_commutator_le_of_conj_mem hJhR' ha) b (altMod_commutator_le_of_conj_mem hJhR't hb)
     rw [← d.delta_mul (hDpP ha) (hDqP hb), ← d.delta_mul (hDqP hb) (hDpP ha), hab]
   have hle : Pm ≤ dm d ⁅R', Jh⁆ ⊔ dm d ⁅R't, Jh⁆ ⊔ Zm := by
     intro m hm
@@ -617,13 +618,13 @@ theorem dichotomy (d : ProductDiagData N X P t ρ) {S Pm Zm R' R't J Jh : Subgro
         exact (mem_dm_iff d hsupP).2
           ⟨⁅r, y⁆, hSDpq (commutator_mem_commutator (mem_inf.1 hr).1 hy), rfl⟩
       exact this hn
-    exact mul_mem (mem_sup_right (hZ hc)) (mem_sup_left hn')
+    exact mul_mem (Subgroup.mem_sup_right (hZ hc)) (Subgroup.mem_sup_left hn')
   rcases hdich (dm d ⁅R', Jh⁆) (dm d ⁅R't, Jh⁆) (hdmP _ hDpR) (hdmP _ hDqR) (hdmN _ hDpR hNp)
     (hdmN _ hDqR hNq) hdmC hle with h | h
-  · refine ⟨⁅R', Jh⁆, hDpR, fun y hy => ?_, Or.inl (commutator_le_self hJhR')⟩
+  · refine ⟨⁅R', Jh⁆, hDpR, fun y hy => ?_, Or.inl (altMod_commutator_le_of_conj_mem hJhR')⟩
     rw [← h] at hy
     exact (mem_dm_iff d hDpP).1 hy
-  · refine ⟨⁅R't, Jh⁆, hDqR, fun y hy => ?_, Or.inr (commutator_le_self hJhR't)⟩
+  · refine ⟨⁅R't, Jh⁆, hDqR, fun y hy => ?_, Or.inr (altMod_commutator_le_of_conj_mem hJhR't)⟩
     rw [← h] at hy
     exact (mem_dm_iff d hDqP).1 hy
 
@@ -735,13 +736,13 @@ theorem exists_complement_of_inf_sq {R K : Subgroup G} (hKR : K ≤ R)
         generalize (x ^ (2 : ℤ)) ^ m = a
         group
       rw [ex]
-      exact mul_mem (mul_mem (mem_sup_right (inv_mem h1)) (mem_sup_left hkK))
-        (mem_sup_right (inv_mem hw))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_right (inv_mem h1)) (Subgroup.mem_sup_left hkK))
+        (Subgroup.mem_sup_right (inv_mem hw))
   have hmem : zpowers x ⊔ W ∈ 𝒲 :=
     ⟨sup_le (Subgroup.zpowers_le.2 hx) hWR, hΦW.trans le_sup_right, hKW'⟩
-  have hxnW : x ∉ W := fun h => hxn (mem_sup_right h)
+  have hxnW : x ∉ W := fun h => hxn (Subgroup.mem_sup_right h)
   have hlt : W < zpowers x ⊔ W :=
-    lt_of_le_of_ne le_sup_right fun h => hxnW (h ▸ mem_sup_left (mem_zpowers x))
+    lt_of_le_of_ne le_sup_right fun h => hxnW (h ▸ Subgroup.mem_sup_left (mem_zpowers x))
   exact absurd (hmax _ hmem) (not_le.2 (Subgroup.card_lt_of_lt hlt))
 
 end Frattini
@@ -960,10 +961,10 @@ theorem pair_step {H' : Type*} [Group H'] {N' X' P' : Subgroup G} {ρ' : N' →*
     Subgroup.map_mono hRP
   have hRtS : (S ⊓ P).map (MulAut.conj t).toMonoidHom ≤ S := fun y hy => by
     have := sh.tS _ (mem_inf.1 ((diag_mem_map_conj_iff d.t_sq).1 hy)).1
-    rwa [diag_conj_conj d.t_sq] at this
+    rwa [conj_conj_of_sq d.t_sq] at this
   have hJS : ∀ y ∈ Jh, ∀ s ∈ S, y * s * y⁻¹ ∈ S := by
     intro y hy s hs
-    obtain ⟨a, ha, b, hb, rfl⟩ := diag_exists_mul_of_mem_sup
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha b hb => comm_P_Pt d (hRP ha) (hRtP hb)) (hSeq.ge hs)
     have hyb : y * b * y⁻¹ = b := by
       rw [comm_P_Pt d (hJhP hy) (hRtP hb)]
@@ -974,7 +975,7 @@ theorem pair_step {H' : Type*} [Group H'] {N' X' P' : Subgroup G} {ρ' : N' →*
   obtain ⟨hJhR', hJhR't⟩ := lift_normalizes_partner d sh.tS hJS hJhP hJhodd cross
   have hR'tS : (S ⊓ P').map (MulAut.conj t).toMonoidHom ≤ S := fun y hy => by
     have := sh.tS _ (mem_inf.1 ((diag_mem_map_conj_iff d.t_sq).1 hy)).1
-    rwa [diag_conj_conj d.t_sq] at this
+    rwa [conj_conj_of_sq d.t_sq] at this
   obtain ⟨D, hD, hDδ, hDR'⟩ := dichotomy d (sh.S2.to_le sh.Pm_le) A.J_norm A.J_odd A.J_cent sh.dich
     hSeq.ge hδ hδ' hJhP hJhJ hJhR (inf_le_left : S ⊓ P' ≤ S) hR'tS hSeq'.ge
     (fun a ha b hb => comm_P_Pt d' (mem_inf.1 ha).2 (Subgroup.map_mono inf_le_right hb)) hJhR'
@@ -1003,7 +1004,7 @@ theorem map_inf_conj_eq {S P' : Subgroup G} (ht : t * t = 1) (htS : ∀ s ∈ S,
   · rintro ⟨h1, h2⟩
     refine ⟨?_, h2⟩
     have := htS _ h1
-    rwa [diag_conj_conj ht] at this
+    rwa [conj_conj_of_sq ht] at this
   · rintro ⟨h1, h2⟩
     exact ⟨htS y h1, h2⟩
 
@@ -1145,7 +1146,7 @@ theorem AxisData.diagData (h : FCHyp L K n φ t)
   ProductDiagData.mk d.surj d.ker (le_sup_right.trans (sup_le_NC (φ := φ) (t := t) i))
     (fun _x hx => X_mul_self h hbt i hx)
     (fun _x hx _y hy => comm_of_mul_self (fun _ hz => X_mul_self h hbt i hz) hx hy)
-    (mem_normalizer_of_conj_le fun _z hz => conj_mem_NC i (t_mem_normalizer_X h i) hz)
+    (mem_normalizer_of_forall fun _z hz => conj_mem_NC i (t_mem_normalizer_X h i) hz)
     h.setup.t_mul_t d.swap d.le d.perfect d.sup_X d.comm d.max
 
 theorem card_S_eq (h : FCHyp L K n φ t)
@@ -1182,7 +1183,7 @@ theorem P_le_CU (i : Axis) :
   refine mem_inf.2 ⟨pull_le φ _ hp, mem_centralizer_iff.2 fun u hu => ?_⟩
   obtain ⟨hpL, hp'⟩ := mem_pull.1 hp
   obtain ⟨huL, hu'⟩ := mem_pull.1 hu
-  have h1 := antiUnipotentCenter_comm ((rootU_le_center i) hu') hp'
+  have h1 := antiUnipotentCenter_comm ((OneAxisRadical.rootU_le_center i) hu') hp'
   have h2 : (⟨u, huL⟩ : L) * ⟨p, hpL⟩ = ⟨p, hpL⟩ * ⟨u, huL⟩ :=
     φ.injective (by rw [map_mul, map_mul]; exact h1)
   exact congrArg Subtype.val h2
@@ -1200,7 +1201,7 @@ theorem S_odd (h : FCHyp L K n φ t)
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hf.NC_normal.1).toEquiv
   rw [hker, hf.card_X, Nat.card_prod, card_SL₂, h.setup.card_K] at h2
   have hodd : Odd ((2 ^ n) ^ 2 - 1) :=
-    Common.odd_sq_pow_sub_one (f := n) (by have := h.setup.two_le; omega)
+    StandardType.l02qu6_odd_card_sub_one (m := n) (by have := h.setup.two_le; omega)
   have hm : (𝐒 : Subgroup G).relIndex 𝐍𝐂[i] = ((2 ^ n) ^ 2 - 1) ^ 2 := by
     refine Nat.eq_of_mul_eq_mul_right (by positivity : 0 < (2 ^ n) ^ 8) ?_
     rw [h1, ← h2]
@@ -1215,10 +1216,10 @@ theorem X_inf_W (h : FCHyp L K n φ t)
     x ∈ 𝐅 ⊓ centralizer (pull φ (axisTorus K i) : Set G) := by
   have hxS : x ∈ centralizer (𝐒 : Set G) :=
     centralizer_le (SetLike.coe_subset_coe.2 (S_le_NC h hbt i)) hxc
-  have hxF : x ∈ 𝐅 := (BothTrivialHeisenberg.center_S h hbt).le (mem_center_map_iff.mpr
+  have hxF : x ∈ 𝐅 := (BothTrivialHeisenberg.center_S h hbt).le (Quasithin.SteinbergBQ.mem_map_center_subtype.mpr
     ⟨X_le_S i hx, fun y hy => mem_centralizer_iff.mp hxS y hy⟩)
   have hw : 𝐰[i] ∈ 𝐍𝐂[i] := by
-    have := sup_le_NC (φ := φ) (t := t) i (mem_sup_left (s_mem_CU h i (BothTrivialProductAxis.weylSL2 K)))
+    have := sup_le_NC (φ := φ) (t := t) i (Subgroup.mem_sup_left (s_mem_CU h i (BothTrivialProductAxis.weylSL2 K)))
     rwa [BothTrivialProductAxis.sHom_weylSL2] at this
   have hxFw : x ∈ 𝐅.map (MulAut.conj 𝐰[i]⁻¹).toMonoidHom := by
     refine ⟨x, hxF, ?_⟩
@@ -1257,7 +1258,7 @@ theorem axisHyp (h : FCHyp L K n φ t)
       S_le_N := S_le_NC h hbt i
       S_odd := S_odd h hbt d
       Pm_le_CU := P_le_CU i
-      U_le_Pm := pull_mono φ ((rootU_le_center i).trans antiUnipotentCenter_le)
+      U_le_Pm := pull_mono φ ((OneAxisRadical.rootU_le_center i).trans antiUnipotentCenter_le)
       diag₁ := hd₁
       diag₂ := hd₂
       diag₃ := hd₃

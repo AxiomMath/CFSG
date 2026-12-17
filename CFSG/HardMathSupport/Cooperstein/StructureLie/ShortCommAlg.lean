@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import CFSG.Quasithin.Background.G118S3
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -171,15 +172,6 @@ theorem centralizes_of_perfect_of_card_le_four {L E : Subgroup G} [Finite E] (hp
   rw [← h2, h1]
   rfl
 
-theorem eq_bot_of_perfect_of_isPGroup [Finite G] {P : Subgroup G} (hperf : ⁅P, P⁆ = P)
-    (h2 : IsPGroup 2 P) : P = ⊥ := by
-  have : Finite ↥P := inferInstance
-  have hnil : Group.IsNilpotent ↥P := h2.isNilpotent
-  have hperfP : Group.IsPerfect ↥P := Subgroup.isPerfect_iff.mpr hperf
-  by_contra hne
-  have : Nontrivial ↥P := (Subgroup.nontrivial_iff_ne_bot P).mpr hne
-  exact Group.IsPerfect.not_isNilpotent ↥P hnil
-
 end Perfect
 
 section Perm3
@@ -192,26 +184,7 @@ open Equiv in
 theorem perm3_conj_ne_one : ∀ A R : Perm (Fin 3), A * A = 1 → A ≠ 1 → R ^ 3 = 1 → R ≠ 1 →
     R * A * R⁻¹ ≠ 1 := by decide
 
-open Equiv in
-theorem perm3_conj_ne_self : ∀ A R : Perm (Fin 3), A * A = 1 → A ≠ 1 → R ^ 3 = 1 → R ≠ 1 →
-    R * A * R⁻¹ ≠ A := by decide
-
-theorem card_perm3 : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_eq_fintype_card]; decide
-
-theorem eq_one_of_pow_three_of_pow_two_pow {H : Type*} [Group H] {a : H} (h3 : a ^ 3 = 1) {k : ℕ}
-    (h2 : a ^ 2 ^ k = 1) : a = 1 := by
-  have := (pow_gcd_eq_one (a := a) (m := 3) (n := 2 ^ k)).mpr ⟨h3, h2⟩
-  have hg : Nat.gcd 3 (2 ^ k) = 1 :=
-    Nat.Coprime.pow_right k (by norm_num : Nat.Coprime 3 2)
-  rwa [hg, pow_one] at this
-
 section TwoInvolutions
-
-theorem card_le_ncard_of_forall_mem' {Q : Type*} [Finite Q] {S : Set Q} (h : ∀ q, q ∈ S) :
-    Nat.card Q ≤ S.ncard := by
-  rw [← Set.ncard_univ]
-  exact Set.ncard_le_ncard fun q _ => h q
 
 theorem nonempty_mulEquiv_perm_three_of_involutions' {Q : Type*} [Group Q] [Finite Q] {a b : Q}
     (ha : a * a = 1) (hb : b * b = 1) (hab : (a * b) ^ 3 = 1) (ha1 : a ≠ 1)
@@ -267,7 +240,7 @@ theorem nonempty_mulEquiv_perm_three_of_involutions' {Q : Type*} [Group Q] [Fini
       rw [hxinv]
       exact hstep x hx y ih
   have h6 : Nat.card Q ≤ 6 := by
-    refine (card_le_ncard_of_forall_mem' hall).trans ?_
+    refine (card_le_ncard_of_forall_mem hall).trans ?_
     have h1 := Set.ncard_insert_le (1 : Q) ({a, b, a * b, b * a, a * b * a} : Set Q)
     have h2 := Set.ncard_insert_le a ({b, a * b, b * a, a * b * a} : Set Q)
     have h3 := Set.ncard_insert_le b ({a * b, b * a, a * b * a} : Set Q)
@@ -300,7 +273,7 @@ theorem nonempty_mulEquiv_perm_three_of_involutions' {Q : Type*} [Group Q] [Fini
       · exact Or.inl (h.trans h1)
       · exact Or.inl (h.trans (by rw [hba, ha]))
       · exact Or.inr (h.trans (by rw [h1, one_mul]))
-    have h2 := card_le_ncard_of_forall_mem' hall2
+    have h2 := card_le_ncard_of_forall_mem hall2
     have h3 := Set.ncard_insert_le (1 : Q) ({a} : Set Q)
     have h4 := Set.ncard_singleton a
     omega

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.Skeleton
 public import CFSG.LieType.ChevTwo.OppCl.Defs
 import CFSG.LieType.ChevTwo.OppCl.ToolkitAsmNorm
 import CFSG.LieType.ChevTwo.OppCl.ToolkitAsmFix
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,33 +21,6 @@ variable {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V] {H : Type
   ∀ Rh : Subgroup (Equiv.Perm V), Rh ≤ semilinGroup F V → (∀ r ∈ Rh, P r) → IsPGroup p Rh →
     (∀ r ∈ Rh, NormH ρ r) → ∀ Q : Subgroup H, IsPGroup 2 Q → flagKernel ρ (𝔉 Q) ≠ ⊥ →
       (∀ x ∈ flagKernel ρ (𝔉 Q), CommR ρ Rh x) → ∀ r ∈ Rh, ∃ c : F, ∀ v, r v = c • v
-
-theorem lt_inf_normalizer_of_lt' {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {Y W : Subgroup G} (hW : IsPGroup p ↥W) (hYW : Y < W) :
-    Y < W ⊓ Subgroup.normalizer (Y : Set G) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Group.IsNilpotent ↥W := hW.isNilpotent
-  have hle : Y ≤ W := hYW.le
-  have hlt : Y.subgroupOf W < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro h
-    rw [Subgroup.subgroupOf_eq_top] at h
-    exact absurd hYW (not_lt_of_ge h)
-  have h2 := Group.normalizerCondition_of_isNilpotent (G := ↥W) (Y.subgroupOf W) hlt
-  rw [← Subgroup.subgroupOf_normalizer_eq hle] at h2
-  obtain ⟨x, hx1, hx2⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp h2).2
-  refine lt_of_le_of_ne (le_inf hle Subgroup.le_normalizer) ?_
-  intro heq
-  apply hx2
-  have hxm : (x : G) ∈ W ⊓ Subgroup.normalizer (Y : Set G) := ⟨x.2, hx1⟩
-  rw [← heq] at hxm
-  exact hxm
-
-theorem eq_of_inf_normalizer_le' {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {Y W : Subgroup G} (hW : IsPGroup p ↥W) (hYW : Y ≤ W)
-    (h : W ⊓ Subgroup.normalizer (Y : Set G) ≤ Y) : Y = W := by
-  by_contra hne
-  exact absurd h (not_le_of_gt (lt_inf_normalizer_of_lt' hp hW (lt_of_le_of_ne hYW hne)))
 
 theorem mulAut_pow_apply_of_fixes {S : Type*} [Group S] (β : MulAut S) {R : Set S}
     (h : ∀ r ∈ R, β r = r) (k : ℕ) : ∀ r ∈ R, (β ^ k) r = r := by
@@ -167,7 +141,7 @@ theorem radRigid_of_rigid (Z : Subgroup H) [Z.Normal] (hZc : Z ≤ Subgroup.cent
     have := key g⁻¹ (inv_mem hg) _ hn
     simpa [mul_assoc] using this
   have hKFeq : flagKernel ρ (𝔉 Qt) = Qt :=
-    (eq_of_inf_normalizer_le' Nat.prime_two hKF2 hQtKF hbase).symm
+    (GH74.GLS.Stage2.Bender.Thm2.eq_of_inf_normalizer_le Nat.prime_two hKF2 hQtKF hbase).symm
   have hQt0 : Qt ≠ ⊥ := by
     rintro rfl
     apply hR.1

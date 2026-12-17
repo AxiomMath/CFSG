@@ -6,16 +6,15 @@ public import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
 namespace CFSG.KC.J2Orb
 
 open CFSG.KC.Enum CFSG.KS CFSG.Sporadic.J1.Native
-
-theorem band_iff {a b : Bool} : (Bool.rec (motive := fun _ => Bool) false b a) = true ↔
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> simp
 
 theorem forIn_inv {σ : Type} (f : Nat → σ → Id (ForInStep σ)) (I : Nat → σ → Prop) {N cap : Nat}
     (hN : N ≤ cap) (hstep : ∀ h < N, ∀ s, I h s → ∃ s', f h s = pure (.yield s') ∧ I (h + 1) s')
@@ -59,7 +58,7 @@ theorem codeL_shift : ∀ (v : List Nat) (s : Nat), (∀ x ∈ v, x < 8) →
     have ih := codeL_shift v (s + 3) fun y hy => h y (List.mem_cons_of_mem _ hy)
     change Nat.lor (Nat.shiftLeft x s) (List.rec (motive := fun _ => Nat → Nat) (fun _ => 0)
       (fun x _ ih s => Nat.lor (Nat.shiftLeft x s) (ih (Nat.add s 3))) v (s + 3)) = _
-    rw [ih, CFSG.KS.PackFld.shl_eq]
+    rw [ih, PF.shl_eq]
     have hlt : x * 2 ^ s < 2 ^ (s + 3) := by
       rw [Nat.pow_add]
       exact Nat.mul_lt_mul_of_pos_right (by omega) (Nat.two_pow_pos s) |>.trans_le
@@ -95,7 +94,7 @@ theorem pg_eV : ∀ (v : List Nat) (k : Nat), (∀ x ∈ v, x < 8) →
     have hx := h x List.mem_cons_self
     have ih := pg_eV v
     change Nat.land (Nat.shiftRight (x + 8 * eV v) (3 * k)) 7 = _
-    rw [CFSG.KS.PackFld.shr_eq]
+    rw [PF.shr_eq]
     change (x + 8 * eV v) / 2 ^ (3 * k) &&& (2 ^ 3 - 1) = _
     rw [Nat.and_two_pow_sub_one_eq_mod]
     cases k with
@@ -107,7 +106,7 @@ theorem pg_eV : ∀ (v : List Nat) (k : Nat), (∀ x ∈ v, x < 8) →
         omega
       have := ih k fun y hy => h y (List.mem_cons_of_mem _ hy)
       change Nat.land (Nat.shiftRight (eV v) (3 * k)) 7 = _ at this
-      rw [CFSG.KS.PackFld.shr_eq] at this
+      rw [PF.shr_eq] at this
       change eV v / 2 ^ (3 * k) &&& (2 ^ 3 - 1) = _ at this
       rw [Nat.and_two_pow_sub_one_eq_mod] at this
       rw [e, this]
@@ -162,7 +161,7 @@ theorem allLtL_iff (p : Nat) (v : List Nat) : allLtL p v = true ↔ ∀ x ∈ v,
   | nil => simp [allLtL]
   | cons x v ih =>
     change (Bool.rec (motive := fun _ => Bool) false (allLtL p v) (Nat.blt x p)) = true ↔ _
-    rw [band_iff, ih, Nat.blt_eq]
+    rw [band_true, ih, Nat.blt_eq]
     simp
 
 theorem rows_iff (p d : Nat) (X : List (List Nat)) :
@@ -175,14 +174,14 @@ theorem rows_iff (p d : Nat) (X : List (List Nat)) :
   | cons r X ih =>
     change (Bool.rec (motive := fun _ => Bool) false (Bool.rec (motive := fun _ => Bool) false _
       (allLtL p r)) (Nat.beq (lenK r) d)) = true ↔ _
-    rw [band_iff, band_iff, Nat.beq_eq, lenK_eq, allLtL_iff, ih]
+    rw [band_true, band_true, Nat.beq_eq, lenK_eq, allLtL_iff, ih]
     simp only [List.mem_cons, forall_eq_or_imp]
     tauto
 
 theorem wfMK_iff (p d : Nat) (X : List (List Nat)) : wfMK p d X = true ↔
     X.length = d ∧ ∀ r ∈ X, r.length = d ∧ ∀ x ∈ r, x < p := by
   unfold wfMK
-  rw [band_iff, Nat.beq_eq, lenK_eq, rows_iff]
+  rw [band_true, Nat.beq_eq, lenK_eq, rows_iff]
 
 def WF (d : Nat) (v : List Nat) : Prop := v.length = d ∧ ∀ x ∈ v, x < 8
 
@@ -234,14 +233,14 @@ theorem bfsCnt_succ (h ALP BEP : Nat) : bfsCnt (h + 1) ALP BEP =
       stepC (stepC (bfsCnt h ALP BEP) (pg 9 511 ALP h)) (pg 9 511 BEP h) else 0 := by
   change strictN (bfsCnt h ALP BEP) (fun c' => Bool.rec (motive := fun _ => Nat) 0
     (strictN (stepC c' (pg 9 511 ALP h)) fun c2 => stepC c2 (pg 9 511 BEP h)) (Nat.blt h c')) = _
-  rw [CFSG.KS.PackFld.strictN_eqP]
+  rw [QMdlK.strictN_q]
   cases hb : Nat.blt h (bfsCnt h ALP BEP)
   · have : ¬ h < bfsCnt h ALP BEP := fun hh => by
       rw [Nat.blt_eq.mpr hh] at hb
       cases hb
     simp only [this, ↓reduceIte]
   · simp only [Nat.blt_eq.mp hb, ↓reduceIte]
-    exact CFSG.KS.PackFld.strictN_eqP _ _
+    exact QMdlK.strictN_q _ _
 
 theorem bfsCnt_zero_up {ALP BEP : Nat} : ∀ h, bfsCnt h ALP BEP = 0 →
     ∀ k, bfsCnt (h + k) ALP BEP = 0 := by
@@ -280,16 +279,6 @@ noncomputable abbrev pt (d PTP i : Nat) : Nat :=
 
 noncomputable abbrev ta (T i : Nat) : Nat := pg (nat_lit 9) (nat_lit 511) T i
 
-theorem push_lt {α : Type} [Inhabited α] {a : Array α} {x : α} {i : Nat} (h : i < a.size) :
-    (a.push x)[i]! = a[i]! := by
-  rw [getElem!_pos (a.push x) i (by simp; omega), getElem!_pos a i h, Array.getElem_push_lt]
-
-theorem push_eq {α : Type} [Inhabited α] {a : Array α} {x : α} {i : Nat} (h : i = a.size) :
-    (a.push x)[i]! = x := by
-  subst h
-  rw [getElem!_pos (a.push x) a.size (by simp)]
-  simp
-
 structure Facts (p d cap N : Nat) (A B : List (List Nat)) (root : List Nat)
     (PTP ALP BEP : Nat) : Prop where
   p8 : p ≤ 8
@@ -309,11 +298,11 @@ theorem facts_of (h : orbK p d cap N A B root PTP ALP BEP = true) :
     Facts p d cap N A B root PTP ALP BEP := by
   unfold orbK at h
   rw [CFSG.KS.PackFld.strictB_eqP, CFSG.KS.PackFld.strictB_eqP] at h
-  simp only [band_iff, Nat.ble_eq, Nat.blt_eq, Nat.beq_eq, lenK_eq, allLtL_iff] at h
+  simp only [band_true, Nat.ble_eq, Nat.blt_eq, Nat.beq_eq, lenK_eq, allLtL_iff] at h
   obtain ⟨hp, hN1, hNc, -, hA, hB, hrl, hrt, hr0, htab, hdist, hcnt⟩ := h
   refine ⟨hp, hN1, hNc, hA, hB, hrl, hrt, hr0, fun i hi => ?_, fun i hi j hj => ?_, hcnt⟩
   · have := CFSG.KS.Raw.Orb.allN_iff.1 htab i hi
-    simp only [CFSG.KS.PackFld.strictB_eqP, band_iff, Nat.blt_eq, Nat.beq_eq] at this
+    simp only [CFSG.KS.PackFld.strictB_eqP, band_true, Nat.blt_eq, Nat.beq_eq] at this
     exact this
   · have := CFSG.KS.Raw.Orb.allN_iff.1 hdist i hi
     rw [CFSG.KS.PackFld.strictB_eqP] at this
@@ -363,11 +352,11 @@ theorem lookup_none {c : Nat} {idx pts}
     · rw [Array.size_push, M.1]
     · intro j hj
       rcases Nat.lt_or_ge j t with hj' | hj'
-      · rw [push_lt (by rw [M.1]; exact hj')]
+      · rw [k43_push_lt (by rw [M.1]; exact hj')]
         exact M.2.1 j hj'
       · have : j = t := by omega
         subst this
-        rw [push_eq (by rw [M.1])]
+        rw [SporSch.RuOrbKS.push_atR (by rw [M.1])]
         exact ⟨hw, hwf⟩
     · intro v j
       rw [Std.HashMap.getElem?_insert]
@@ -377,11 +366,11 @@ theorem lookup_none {c : Nat} {idx pts}
         constructor
         · rintro rfl
           refine ⟨by omega, ?_⟩
-          rw [push_eq (by rw [M.1])]
+          rw [SporSch.RuOrbKS.push_atR (by rw [M.1])]
         · rintro ⟨hj, hpj⟩
           by_contra hne
           have hj' : j < t := by omega
-          rw [push_lt (by rw [M.1]; exact hj')] at hpj
+          rw [k43_push_lt (by rw [M.1]; exact hj')] at hpj
           rw [(M.2.2 w j).2 ⟨hj', hpj⟩] at h
           cases h
       · have hb : (w == v) = false := by simpa using hv
@@ -390,15 +379,15 @@ theorem lookup_none {c : Nat} {idx pts}
         constructor
         · rintro ⟨hj, hpj⟩
           refine ⟨by omega, ?_⟩
-          rw [push_lt (by rw [M.1]; exact hj)]
+          rw [k43_push_lt (by rw [M.1]; exact hj)]
           exact hpj
         · rintro ⟨hj, hpj⟩
           rcases Nat.lt_or_ge j t with hj' | hj'
-          · rw [push_lt (by rw [M.1]; exact hj')] at hpj
+          · rw [k43_push_lt (by rw [M.1]; exact hj')] at hpj
             exact ⟨hj', hpj⟩
           · have : j = t := by omega
             subst this
-            rw [push_eq (by rw [M.1])] at hpj
+            rw [SporSch.RuOrbKS.push_atR (by rw [M.1])] at hpj
             exact absurd hpj hv
 
 theorem ofFn_push (T k : Nat) :

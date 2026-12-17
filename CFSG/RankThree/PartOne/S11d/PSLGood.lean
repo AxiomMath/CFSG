@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartOne.S11d.PerfectCentral
 public import CFSG.RankThree.PartOne.S11d.PSLDescent
 public import CFSG.RankThree.PartOne.S11d.LieGoodConclusion
 public import CFSG.RankThree.PartOne.S11d.PSLComponent
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -114,13 +116,6 @@ theorem B'_le_centralizer :
   have h1 := R.blk_le_centralizer hg
   rw [Subgroup.mem_centralizer_singleton_iff] at h1
   exact Commute.of_map SpecialLinearGroup.toGL_injective h1
-
-theorem toGL_mem_centralizer {H : SpecialLinearGroup (Fin n) K}
-    (hH : H ∈ Subgroup.centralizer ({A} : Set (SpecialLinearGroup (Fin n) K))) :
-    SpecialLinearGroup.toGL H ∈
-      Subgroup.centralizer ({SpecialLinearGroup.toGL A} : Set (GL (Fin n) K)) := by
-  have hH' : Commute H A := Subgroup.mem_centralizer_singleton_iff.mp hH
-  exact Subgroup.mem_centralizer_singleton_iff.mpr (hH'.map SpecialLinearGroup.toGL)
 
 theorem B'_norm {g : SpecialLinearGroup (Fin n) K}
     (hg : g ∈ Subgroup.centralizer ({A} : Set (SpecialLinearGroup (Fin n) K)))
@@ -308,7 +303,7 @@ theorem outer [Finite K] (hK4 : 4 ≤ Nat.card K) (hσ1 : σ ≠ 1) :
     ∀ e ∈ R.D, ¬ ∀ g ∈ R.D, fieldAut n K σ g = e * g * e⁻¹ := by
   intro e he hcon
   obtain ⟨E, hE, rfl⟩ := he
-  have h1 := hom_eq_of_div_central (R.B'_perfect hK4)
+  have h1 := hom_eq_of_perfect (R.B'_perfect hK4)
     ((SpecialLinearGroup.map σ.toRingHom).comp R.B'.subtype)
     ((MulAut.conj E).toMonoidHom.comp R.B'.subtype) (fun q => by
       rw [← scalars_eq_center n K, ← proj_eq_one_iff]
@@ -423,7 +418,7 @@ theorem model [Finite K] [CharP K 2] {f₀ : ℕ} (hK4 : 4 ≤ Nat.card K)
     rw [Subgroup.mem_center_iff]
     intro h
     exact Subtype.ext (Subgroup.mem_center_iff.mp h2 (h : SpecialLinearGroup (Fin n) K))
-  obtain ⟨e₂⟩ := nonempty_centerQuotientEquiv_of_surjective (R.B'_perfect hK4) f hf hker
+  obtain ⟨e₂⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv (R.B'_perfect hK4) f hf hker
   let e₃ : ↥R.B' ⧸ Subgroup.center ↥R.B' ≃*
       SpecialLinearGroup (Fin m) K ⧸ Subgroup.center (SpecialLinearGroup (Fin m) K) :=
     QuotientGroup.congr _ _ c.Φ (Subgroup.map_center_eq c.Φ)

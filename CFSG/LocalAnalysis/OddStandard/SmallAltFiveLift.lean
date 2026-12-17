@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveFull
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -23,7 +24,7 @@ theorem Full.mem_U_iff (hf : Full L S t e) {x : G} (hx : x ∈ centralizer ({t} 
     (hf.x_normalizes_L hx), Set.mem_mul]
   constructor
   · rintro ⟨l, hl, y, hy, rfl⟩
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hx2 hy with rfl | rfl
+    rcases mem_zpowers_involution hx2 hy with rfl | rfl
     · exact ⟨l, hl, Or.inl (mul_one l)⟩
     · exact ⟨l, hl, Or.inr rfl⟩
   · rintro ⟨l, hl, rfl | rfl⟩
@@ -60,14 +61,14 @@ theorem Full.exists_U_rhoAt_eq (hf : Full L S t e) (Q : Sylow 2 (centralizer ({t
   obtain ⟨i, j, hij, hρx⟩ := hf.rhoAt_swap_of_outer Q hSQ hx hxA hx2
   rcases Int.units_eq_one_or (Perm.sign σ) with h1 | h1
   · obtain ⟨l, hl⟩ := e.surjective ⟨σ, Perm.mem_alternatingGroup.mpr h1⟩
-    refine ⟨l, mem_sup_left l.2, ?_⟩
+    refine ⟨l, Subgroup.mem_sup_left l.2, ?_⟩
     rw [hf.rhoAt_of_mem_L l.2]
     exact congrArg Subtype.val hl
   · have hs : Perm.sign (σ * swap i j) = 1 := by
       rw [map_mul, h1, Perm.sign_swap hij]
       decide
     obtain ⟨l, hl⟩ := e.surjective ⟨σ * swap i j, Perm.mem_alternatingGroup.mpr hs⟩
-    refine ⟨l * x, Subgroup.mul_mem _ (mem_sup_left l.2) (mem_sup_right (mem_zpowers x)), ?_⟩
+    refine ⟨l * x, Subgroup.mul_mem _ (Subgroup.mem_sup_left l.2) (Subgroup.mem_sup_right (mem_zpowers x)), ?_⟩
     rw [hf.rhoAt_mul (hf.L_le_H l.2) hxH, hf.rhoAt_of_mem_L l.2, hρx]
     have := congrArg Subtype.val hl
     simp only at this

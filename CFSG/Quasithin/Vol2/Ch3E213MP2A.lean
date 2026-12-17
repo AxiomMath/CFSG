@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.QRCPairedRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -39,10 +41,10 @@ theorem inf_sup_eq_of_isSylowOf [Finite A] {S : Subgroup A} (hS : IsPGroup 2 S)
   have hc' : ∀ a ∈ K₂, ∀ b ∈ K₁, a * b = b * a := fun a ha b hb => (hc b hb a ha).symm
   have hd' : K₂ ⊓ K₁ = ⊥ := by rw [inf_comm, hd]
   have hW₁ : (W ⊔ K₂) ⊓ K₁ = S ⊓ K₁ := h₁.eq_of_le
-    (fun x hx => ⟨mem_sup_left ⟨hx.1, mem_sup_left hx.2⟩, hx.2⟩) inf_le_right
+    (fun x hx => ⟨Subgroup.mem_sup_left ⟨hx.1, Subgroup.mem_sup_left hx.2⟩, hx.2⟩) inf_le_right
     (isPGroup_proj hc hd hW2 hWK)
   have hW₂ : (W ⊔ K₁) ⊓ K₂ = S ⊓ K₂ := h₂.eq_of_le
-    (fun x hx => ⟨mem_sup_left ⟨hx.1, mem_sup_right hx.2⟩, hx.2⟩) inf_le_right
+    (fun x hx => ⟨Subgroup.mem_sup_left ⟨hx.1, Subgroup.mem_sup_right hx.2⟩, hx.2⟩) inf_le_right
     (isPGroup_proj hc' hd' hW2 (by rw [sup_comm]; exact hWK))
   refine le_antisymm ?_ (sup_le (inf_le_inf_left _ le_sup_left) (inf_le_inf_left _ le_sup_right))
   calc W ≤ (W ⊔ K₂) ⊓ K₁ ⊔ (W ⊔ K₁) ⊓ K₂ := H13.QRC.le_sup_projections hc hWK
@@ -68,20 +70,11 @@ theorem inf_sup_eq_sup_inf {X F E : Subgroup A} (hFE : ∀ f ∈ F, ∀ e ∈ E,
   refine le_antisymm (fun y hy => ?_) (sup_le (inf_le_inf_left _ le_sup_left)
     (le_inf hEX le_sup_right))
   obtain ⟨hyX, hyL⟩ := mem_inf.1 hy
-  obtain ⟨l, hl, a, ha, rfl⟩ := H13.QRC.exists_mul_of_mem_sup_of_commute hFE hyL
+  obtain ⟨l, hl, a, ha, rfl⟩ := mem_sup_of_comm hFE hyL
   have hlX : l ∈ X := by
     have := X.mul_mem hyX (X.inv_mem (hEX ha))
     rwa [mul_inv_cancel_right] at this
   exact mul_mem_sup ⟨hlX, hl⟩ ha
-
-theorem commute_of_le_sup {z : A} (h₁ : ∀ y ∈ K₁, z * y = y * z) (h₂ : ∀ y ∈ K₂, z * y = y * z)
-    {y : A} (hy : y ∈ K₁ ⊔ K₂) : z * y = y * z := by
-  have hle : K₁ ⊔ K₂ ≤ centralizer ({z} : Set A) := sup_le
-    (fun y hy => mem_centralizer_iff.2 fun w hw => by
-      rw [Set.mem_singleton_iff.1 hw]; exact h₁ y hy)
-    (fun y hy => mem_centralizer_iff.2 fun w hw => by
-      rw [Set.mem_singleton_iff.1 hw]; exact h₂ y hy)
-  exact mem_centralizer_iff.1 (hle hy) z rfl
 
 theorem eq_one_of_commute_sup (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a)
     (hCK : ∀ a : A, (∀ y ∈ K₁ ⊔ K₂, a * y = y * a) → a = 1) {z : A} (hz : z ∈ K₂)

@@ -27,7 +27,7 @@ public theorem CFSG.section13_tau1_of_mem_E1_primeSet
   rcases section12_E1_hall_in_E (G := G) hE₁₂ hE₁ with ⟨hE₁E, hHallE₁E⟩
   have hpE₁sub : p.val ∣ Nat.card (E₁.subgroupOf E) := by
     have hcard : Nat.card (E₁.subgroupOf E) = Nat.card E₁ :=
-      natCard_subgroupOf_eq E₁ E hE₁E
+      CFSG.rankThree_card_subgroupOf_eq E₁ E hE₁E
     simpa [hcard, subgroupPrimeSet] using hpE₁
   exact hHallE₁E.p_in_pi_of_p_dvd_card p hpE₁sub
 
@@ -44,7 +44,7 @@ public theorem CFSG.section13_tau1_of_prime_order_le_E1
       rw [hPcard]
     have hpPsub : p.val ∣ Nat.card (P.subgroupOf E₁) := by
       have hcard : Nat.card (P.subgroupOf E₁) = Nat.card P :=
-        natCard_subgroupOf_eq P E₁ hPE₁
+        CFSG.rankThree_card_subgroupOf_eq P E₁ hPE₁
       simpa [hcard] using hpP
     exact hpPsub.trans (Subgroup.card_subgroup_dvd_card (P.subgroupOf E₁))
   exact section13_tau1_of_mem_E1_primeSet (G := G) (M := M) (E := E)
@@ -251,7 +251,7 @@ public theorem CFSG.theorem_13_5
     ⟨hcomp, hE₁₂, hE₁, hE₂, hE₃⟩
   have hE₁cyc : IsCyclic E₁ := (lemma_12_1_d hM hEdata).1
   refine ⟨?_, ?_⟩
-  · exact (hE₁E.trans hcomp.2.1).trans section13_le_normalizer_msigma
+  · exact (hE₁E.trans hcomp.2.1).trans CFSG.section12_le_normalizer_msigma
   · intro P hPprime
     rcases (by simpa [section12PrimeOrderSubgroups] using hPprime) with
       ⟨hPE₁, p, hPcard⟩

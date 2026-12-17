@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPairLinearOrSuzuki
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureCyclicSemiregular
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddPrimeInverters
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 

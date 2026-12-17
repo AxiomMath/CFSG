@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3FamAlt
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3FamSplit
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,14 +11,6 @@ set_option linter.unusedSectionVars false
 namespace CFSG.HardMathSupport.Solomon.Coordinator
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
-
-theorem intertwine_pow {K Q : Type*} [Group K] [Group Q] (π : K →* Q) (α : MulAut K)
-    (β : MulAut Q) (h : ∀ k, π (α k) = β (π k)) (m : ℕ) (k : K) :
-    π ((α ^ m) k) = (β ^ m) (π k) := by
-  induction m generalizing k with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ, pow_succ, MulAut.mul_apply, MulAut.mul_apply, ih, h]
 
 theorem input14_5Alt_holds : Input14_5Alt := by
   intro Y _ _ p hp hp2 K hq hK ⟨n, hn, ⟨e⟩⟩ x hx hnc hxp J hJ
@@ -93,6 +86,6 @@ theorem input14_5Alt_holds : Input14_5Alt := by
   have e₂ : ↥J₁ ≃* ↥J :=
     (J₁.equivMapOfInjective K.subtype K.subtype_injective).trans
       (MulEquiv.subgroupCongr hJ₁map)
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e₂ hQ1'
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₂ hQ1'
 
 end CFSG.HardMathSupport.Solomon.Coordinator

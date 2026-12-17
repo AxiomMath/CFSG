@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bTools
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -20,7 +23,7 @@ theorem false_of_not_sq_dvd (hp : p.Prime) {K B : Subgroup Y} (h : KHyp p K B)
   classical
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨ψ, -, hcard⟩ := card_B_eq hp h
-  have hBp : IsPGroup p ↥B := isPGroup_of_isElemAbelian h.elem
+  have hBp : IsPGroup p ↥B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian h.elem
   have hrp : IsPGroup p ↥ψ.range := hBp.of_surjective ψ.rangeRestrict ψ.rangeRestrict_surjective
   obtain ⟨j, hj⟩ := hrp.exists_card_eq
   let eS : PSimple p K ≃* S := (pSimpleEquiv h.core).trans e
@@ -56,80 +59,11 @@ section Tool2
 
 variable {Y : Type} [Group Y] [Finite Y] {p : ℕ}
 
-omit [Finite Y] in
-private theorem isElemAbelian_sup_of_commute {E F : Subgroup Y} (hE : IsElemAbelian p E)
-    (hF : IsElemAbelian p F) (hcomm : ∀ e ∈ E, ∀ f ∈ F, e * f = f * e) :
-    IsElemAbelian p (E ⊔ F) := by
-  have hEN : E ≤ Subgroup.normalizer (F : Set Y) := fun e he =>
-    Subgroup.centralizer_le_normalizer _
-      (Subgroup.mem_centralizer_iff.2 fun f hf => (hcomm e he f hf).symm)
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right E F hEN
-  have hmem : ∀ x ∈ E ⊔ F, ∃ e ∈ E, ∃ f ∈ F, x = e * f := by
-    intro x hx
-    have : x ∈ (E : Set Y) * (F : Set Y) := by
-      rw [← hset]
-      exact hx
-    obtain ⟨e, he, f, hf, rfl⟩ := Set.mem_mul.1 this
-    exact ⟨e, he, f, hf, rfl⟩
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨e, he, f, hf, ha⟩ := hmem a.1 a.2
-    obtain ⟨e', he', f', hf', hb⟩ := hmem b.1 b.2
-    apply Subtype.ext
-    show (a : Y) * b = b * a
-    rw [ha, hb]
-    have h1 : e * e' = e' * e := isElemAbelian_commute hE he he'
-    have h2 : f * f' = f' * f := isElemAbelian_commute hF hf hf'
-    have h3 : e * f' = f' * e := hcomm e he f' hf'
-    have h4 : e' * f = f * e' := hcomm e' he' f hf
-    have lhs : e * f * (e' * f') = (e * e') * (f * f') := by
-      calc e * f * (e' * f') = e * (f * e') * f' := by group
-        _ = e * (e' * f) * f' := by rw [← h4]
-        _ = (e * e') * (f * f') := by group
-    have rhs : e' * f' * (e * f) = (e' * e) * (f' * f) := by
-      calc e' * f' * (e * f) = e' * (f' * e) * f := by group
-        _ = e' * (e * f') * f := by rw [← h3]
-        _ = (e' * e) * (f' * f) := by group
-    rw [lhs, rhs, h1, h2]
-  · obtain ⟨e, he, f, hf, rfl⟩ := hmem x hx
-    have hc : Commute e f := hcomm e he f hf
-    rw [hc.mul_pow, hE.2 e he, hF.2 f hf, one_mul]
-
 end Tool2
 
 section Inner
 
 variable {Y : Type} [Group Y] [Finite Y] {p : ℕ}
-
-omit [Finite Y] in
-theorem inf_centralizer_eq_bot {K : Subgroup Y} (hZ : Subgroup.center ↥K = ⊥) :
-    K ⊓ Subgroup.centralizer (K : Set Y) = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [Subgroup.mem_bot]
-  have hcen : (⟨z, hz.1⟩ : ↥K) ∈ Subgroup.center ↥K := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply Subtype.ext
-    exact (Subgroup.mem_centralizer_iff.1 hz.2 (g : Y) g.2)
-  rw [hZ, Subgroup.mem_bot] at hcen
-  exact congrArg Subtype.val hcen
-
-omit [Finite Y] in
-theorem conjNormal_eq_one_iff {K : Subgroup Y} [K.Normal] (y : Y) :
-    (MulAut.conjNormal y : MulAut ↥K) = 1 ↔ y ∈ Subgroup.centralizer (K : Set Y) := by
-  rw [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hy x hx
-    have := congrArg (fun φ : MulAut ↥K => (φ ⟨x, hx⟩ : Y)) hy
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at this
-    calc x * y = y * x * y⁻¹ * y := by rw [this]
-      _ = y * x := by group
-  · intro hy
-    ext x
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply]
-    have := hy (x : Y) x.2
-    calc y * (x : Y) * y⁻¹ = (x : Y) * y * y⁻¹ := by rw [this]
-      _ = x := by group
 
 theorem exists_innerPart {K B : Subgroup Y} [K.Normal] (hB : IsElemAbelian p B)
     (hKCK : K ⊓ Subgroup.centralizer (K : Set Y) = ⊥)
@@ -170,7 +104,7 @@ theorem exists_innerPart {K B : Subgroup Y} [K.Normal] (hB : IsElemAbelian p B)
       simp only [map_mul, map_inv]
       rw [hβ₁, hβ₂]
       have hbc : β b₁ * β b₂ = β b₂ * β b₁ := by
-        rw [← map_mul, ← map_mul, isElemAbelian_commute hB hb₁ hb₂]
+        rw [← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hB hb₁ hb₂]
       calc β b₁ * β b₂ * (β b₁)⁻¹ * (β b₂)⁻¹ = β b₂ * β b₁ * (β b₁)⁻¹ * (β b₂)⁻¹ := by rw [hbc]
         _ = 1 := by group
     have hmem : (a : Y) * b * (a : Y)⁻¹ * (b : Y)⁻¹ ∈ K ⊓ CK :=
@@ -223,8 +157,8 @@ theorem exists_innerPart {K B : Subgroup Y} [K.Normal] (hB : IsElemAbelian p B)
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hkĒ)
         (Subgroup.inv_mem _ (Subgroup.mem_sup_left hc1))
   refine ⟨Ē, inf_le_left, hĒel, hĒN, ?_⟩
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hBN
-  have h2 := card_sup_mul_card_inf_of_le_normalizer hĒCK
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBN
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hĒCK
   have hbot : CK ⊓ Ē = ⊥ := by
     rw [eq_bot_iff, ← hKCK]
     exact le_inf (le_trans inf_le_right inf_le_left) inf_le_left
@@ -247,7 +181,7 @@ theorem false_of_inner {K B : Subgroup Y} (h : KHyp p K B)
     (hE₀ : ∃ E₀ : Subgroup Y, E₀ ≤ K ∧ IsElemAbelian p E₀ ∧ R < Nat.card E₀) : False := by
   classical
   have := h.normal
-  have hKCK := inf_centralizer_eq_bot hZ
+  have hKCK := CFSG.inf_centralizer_eq_bot_of_center hZ
   obtain ⟨Ē, hĒK, hĒel, hĒN, hcard⟩ := exists_innerPart (p := p) h.elem hKCK hin
   obtain ⟨T, hTK, hT2, hTne, hBT⟩ := h.twogrp
   have hĒR : Nat.card Ē ≤ R := hR Ē T hĒK hĒel hTK hT2 hTne (hĒN T hTK hBT)
@@ -256,14 +190,14 @@ theorem false_of_inner {K B : Subgroup Y} (h : KHyp p K B)
     rw [← hcard]
     exact Nat.mul_le_mul_right _ hĒR
   obtain ⟨E₀, hE₀K, hE₀el, hE₀R⟩ := hE₀
-  have hCel : IsElemAbelian p C := isElemAbelian_mono h.elem inf_le_left
+  have hCel : IsElemAbelian p C := MovingAround.l1110_isElemAbelian_of_le h.elem inf_le_left
   have hcomm : ∀ e ∈ E₀, ∀ c ∈ C, e * c = c * e := fun e he c hcc =>
     Subgroup.mem_centralizer_iff.1 hcc.2 e (hE₀K he)
-  have hsupel : IsElemAbelian p (E₀ ⊔ C) := isElemAbelian_sup_of_commute hE₀el hCel hcomm
+  have hsupel : IsElemAbelian p (E₀ ⊔ C) := RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hE₀el hCel hcomm
   have hCN : C ≤ Subgroup.normalizer (E₀ : Set Y) := fun c hcc =>
     Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.2 fun e he => hcomm e he c hcc)
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hCN
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hCN
   have hinf : E₀ ⊓ C = ⊥ := by
     rw [eq_bot_iff, ← hKCK]
     exact le_inf (inf_le_left.trans hE₀K) (inf_le_right.trans inf_le_right)

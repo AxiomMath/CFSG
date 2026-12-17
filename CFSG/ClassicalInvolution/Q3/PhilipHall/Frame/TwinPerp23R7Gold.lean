@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3CHS2Gold
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FStarBasic
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurReeJ1
 
 public section
 
@@ -27,7 +29,7 @@ theorem eq_bot_of_stronglyClosed_of_sixteen {G : Type} [Group G] [Finite G] [IsS
     CFSG.Milestones.cl_lit_goldschmidt_strongly_closed_abelian hnab T hA1 hAT hAab hcl
   have hbender : fusionIsBenderGroup G → False := fun hB =>
     hab (Q3CH.commute_of_isBenderGroup
-      (Disconnected.AschTight.isBenderGroup_of_fusionIsBenderGroup' hB) hz ha hb ha2 hb2)
+      (TL4.LinkDisc.B2b.bender_of_fusionIsBenderGroup hB) hz ha hb ha2 hb2)
   have hsmall : ∀ a j : ℕ, a ≤ 3 → Odd j → Nat.card G = 2 ^ a * j → False := by
     intro a j ha hj hG
     obtain ⟨T', hPT'⟩ := hP2.exists_le_sylow
@@ -47,11 +49,11 @@ theorem eq_bot_of_stronglyClosed_of_sixteen {G : Type} [Group G] [Finite G] [IsS
       ⟨p, f, hp.out, hodd, hf0, hK⟩
     have hc := CFSG.GorensteinWalter.psl2_card_formula (GaloisField p f) hodd'
     rw [hK] at hc
-    obtain ⟨j, hj, hj4⟩ := Hat2A7.psl2_card_eq_four_mul_odd hmod
+    obtain ⟨j, hj, hj4⟩ := psl2_card_two_part hmod
     exact hsmall 2 j (by norm_num) hj (by
       rw [Nat.card_congr e.toEquiv]
       exact hc.trans (hj4.trans (by norm_num)))
-  · obtain ⟨j, hj, hj8⟩ := Hat2A7.ordRee_eq_eight_mul_odd m
+  · obtain ⟨j, hj, hj8⟩ := ComponentClassification.WalterSchur.ordRee_eq_eight_mul m
     exact hsmall 3 j le_rfl hj (by rw [hcard, hj8]; norm_num)
   · exact hsmall 3 21945 le_rfl ⟨10972, by norm_num⟩
       (by rw [← Hat2A7.card_goldschmidtJ1_eq, Nat.card_congr e.toEquiv])

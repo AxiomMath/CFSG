@@ -20,18 +20,6 @@ theorem n_t300 (n : ℕ) : (StrothTypeIndex.t300 n).n = n := by
   rw [hk] at h
   exact h.symm
 
-theorem zsmul_gens_apply_zero {k : Fin 3 → ℕ} (p q r : ℤ) :
-    (p • gen k 0 + q • gen k 1 + r • gen k 2) 0 = (p : ZMod (2 ^ k 0)) := by
-  simp [gen, zsmul_eq_mul]
-
-theorem zsmul_gens_apply_one {k : Fin 3 → ℕ} (p q r : ℤ) :
-    (p • gen k 0 + q • gen k 1 + r • gen k 2) 1 = (q : ZMod (2 ^ k 1)) := by
-  simp [gen, zsmul_eq_mul]
-
-theorem zsmul_gens_apply_two {k : Fin 3 → ℕ} (p q r : ℤ) :
-    (p • gen k 0 + q • gen k 1 + r • gen k 2) 2 = (r : ZMod (2 ^ k 2)) := by
-  simp [gen, zsmul_eq_mul]
-
 theorem nsmul_zsmul_gens {k : Fin 3 → ℕ} (M : ℕ) (p q r : ℤ) :
     M • (p • gen k 0 + q • gen k 1 + r • gen k 2) =
       ((M : ℤ) * p) • gen k 0 + ((M : ℤ) * q) • gen k 1 + ((M : ℤ) * r) • gen k 2 := by
@@ -43,13 +31,13 @@ theorem zsmul_gens_dvd_of_eq {k : Fin 3 → ℕ} {p q r p' q' r' : ℤ}
     (2 : ℤ) ^ k 0 ∣ p' - p ∧ (2 : ℤ) ^ k 1 ∣ q' - q ∧ (2 : ℤ) ^ k 2 ∣ r' - r := by
   refine ⟨?_, ?_, ?_⟩
   · have h0 := congrFun h 0
-    rw [zsmul_gens_apply_zero, zsmul_gens_apply_zero] at h0
+    rw [gens_apply_zero, gens_apply_zero] at h0
     exact_mod_cast (ZMod.intCast_eq_intCast_iff_dvd_sub p p' (2 ^ k 0)).mp h0
   · have h1 := congrFun h 1
-    rw [zsmul_gens_apply_one, zsmul_gens_apply_one] at h1
+    rw [gens_apply_one, gens_apply_one] at h1
     exact_mod_cast (ZMod.intCast_eq_intCast_iff_dvd_sub q q' (2 ^ k 1)).mp h1
   · have h2 := congrFun h 2
-    rw [zsmul_gens_apply_two, zsmul_gens_apply_two] at h2
+    rw [gens_apply_two, gens_apply_two] at h2
     exact_mod_cast (ZMod.intCast_eq_intCast_iff_dvd_sub r r' (2 ^ k 2)).mp h2
 
 theorem zsmul_gens_eq_of_dvd {k : Fin 3 → ℕ} {p q r p' q' r' : ℤ}
@@ -64,9 +52,9 @@ theorem zsmul_gens_eq_of_dvd {k : Fin 3 → ℕ} {p q r p' q' r' : ℤ}
     (ZMod.intCast_eq_intCast_iff_dvd_sub r r' (2 ^ k 2)).mpr (by exact_mod_cast h2)
   funext i
   fin_cases i
-  · exact (zsmul_gens_apply_zero p q r).trans (e0.trans (zsmul_gens_apply_zero p' q' r').symm)
-  · exact (zsmul_gens_apply_one p q r).trans (e1.trans (zsmul_gens_apply_one p' q' r').symm)
-  · exact (zsmul_gens_apply_two p q r).trans (e2.trans (zsmul_gens_apply_two p' q' r').symm)
+  · exact (gens_apply_zero p q r).trans (e0.trans (gens_apply_zero p' q' r').symm)
+  · exact (gens_apply_one p q r).trans (e1.trans (gens_apply_one p' q' r').symm)
+  · exact (gens_apply_two p q r).trans (e2.trans (gens_apply_two p' q' r').symm)
 
 theorem type300_rho_apply_gens (n : ℕ) (i j l : ℤ) :
     (Type300.action n).φρ (i • gen (Type300.k n) 0 + j • gen (Type300.k n) 1 +

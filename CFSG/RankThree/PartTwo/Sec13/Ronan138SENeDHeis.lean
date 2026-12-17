@@ -11,6 +11,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item13NotSLTwo
 import CFSG.RankThree.PartTwo.Sec13.Naturality
 import CFSG.RankThree.PartTwo.Sec13.Item137ProofOrbit
 public import CFSG.RankThree.PartTwo.Sec13.Item13Prod
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -509,14 +511,6 @@ theorem false_of_heis_inverting {E K : Subgroup G} {d : G} (hD : Sec13Data G E d
     exact_mod_cast h
   rw [zpow_mul, hz3, one_zpow]
 
-theorem isTripleCover_of_mulEquiv {X X' Y : Type*} [Group X] [Group X'] [Group Y]
-    (e : X ≃* X') (h : Sec4.IsTripleCover X' Y) : Sec4.IsTripleCover X Y := by
-  obtain ⟨h3, ⟨f⟩⟩ := h
-  have hc : (Subgroup.center X).map (e : X →* X') = Subgroup.center X' :=
-    Subgroup.map_center_eq e
-  refine ⟨?_, ⟨(QuotientGroup.congr _ _ e hc).trans f⟩⟩
-  rw [← h3, ← hc, Subgroup.card_map_of_injective e.injective]
-
 theorem step138ENeDHeisT_of (h131 : Item131) (hspor : SporadicModels131) :
     Step138ENeDHeisT := by
   intro G _ _ A c L E F x y t hfr hΩ K hK hdK hT hH hN
@@ -564,14 +558,14 @@ theorem step138ENeDHeisT_of (h131 : Item131) (hspor : SporadicModels131) :
       rw [hfr.htd, Subgroup.zpowers_inv]
     have hKtθ : K.map (MulAut.conj t).toMonoidHom ∈ thetaComponentsAt 3 d := by
       have h1 := ((map_conj_mem_lA_iff (c := d) (L := K) hfr.htE).mpr hK).1
-      rw [thetaComponentsAt_eq_thetaComponentsIn, centralizer_singleton_eq_of_zpowers_eq hzx] at h1
+      rw [thetaComponentsAt_eq_thetaComponentsIn, centralizer_eq_of_zpowers_eq hzx] at h1
       exact h1
     have h3 : 3 ∣ Nat.card (K.map (MulAut.conj t).toMonoidHom) := by
       rw [Subgroup.card_map_of_injective (MulAut.conj t).injective, ← hdo]
       exact Subgroup.orderOf_dvd_natCard K hdK
     rcases eq_or_eq_of_le_sup hdo hE3 hmax hD.A_le_centralizer hK.1 hK₁ hK₁K hEKK₁ hK.2.1 hCE
       hKtθ h3 with h1 | h1
-    · exact map_conj_eq_iff_mem_normalizer.mp h1
+    · exact dcm_map_conj_eq_iff.mp h1
     · exfalso
       subst h1
       set eI := K.equivMapOfInjective (MulAut.conj t).toMonoidHom (MulAut.conj t).injective

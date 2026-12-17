@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152ZA
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -15,18 +17,9 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace Z2
 
-omit [Finite G] in
-theorem le_normalizer_commutator {H P Q : Subgroup G}
-    (hHP : H ≤ Subgroup.normalizer (P : Set G)) (hHQ : H ≤ Subgroup.normalizer (Q : Set G)) :
-    H ≤ Subgroup.normalizer ((⁅P, Q⁆ : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hHP hh),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hHQ hh)]
-
 theorem opResidual_yOf152 (T Mc M : Subgroup G) :
     opResidual 2 (yOf152 T Mc M) = yOf152 T Mc M := by
-  have h := opResidual_two_oTwoUpper1516 (yOf152 T Mc M)
+  have h := opResidual_two_oTwoUpper152 (yOf152 T Mc M)
   rw [← yOf152_eq_oTwoUpper T Mc M] at h
   exact h
 
@@ -79,7 +72,7 @@ include c
 
 theorem charTwo_Mc : CharTwo Mc := by
   have hq := c.hs.qtfe
-  have hT : IsSylowTwoOf T ⊤ := isSylowTwoOf_of_le151 hq.sylow le_top
+  have hT : IsSylowTwoOf T ⊤ := isSylowTwoOf_of_isSylowTwo hq.sylow le_top
   exact charTwo_of_isTwoLocal_of_isSylowTwoOf_le hq.qtke.2.1 hT hq.mc_max.1 hq.t_le_mc
 
 theorem S_le_Mc : sOf T K₁ ≤ Mc := S_le_T.trans c.hs.qtfe.t_le_mc
@@ -87,7 +80,7 @@ theorem S_le_Mc : sOf T K₁ ≤ Mc := S_le_T.trans c.hs.qtfe.t_le_mc
 theorem S_le_Mc_inf : sOf T K₁ ≤ Mc ⊓ g0Of T Mc M K₁ := le_inf c.S_le_Mc S_le_G₀
 
 theorem charTwo_Mc_inf : CharTwo (Mc ⊓ g0Of T Mc M K₁) := by
-  have hTMc : IsSylowTwoOf T Mc := isSylowTwoOf_of_le151 c.hs.qtfe.sylow c.hs.qtfe.t_le_mc
+  have hTMc : IsSylowTwoOf T Mc := isSylowTwoOf_of_isSylowTwo c.hs.qtfe.sylow c.hs.qtfe.t_le_mc
   refine charTwo_of_relIndex_le_two c.charTwo_Mc hTMc inf_le_left ?_
   have h1 : (Mc ⊓ g0Of T Mc M K₁).relIndex T ∣ (sOf T K₁).relIndex T :=
     Subgroup.relIndex_dvd_of_le_left T c.S_le_Mc_inf
@@ -142,7 +135,7 @@ theorem commV_idem :
   have hPN : P ≤ Subgroup.normalizer (V : Set G) := hPY.trans c.y.hYV
   have hPp : IsPGroup 5 P :=
     IsPGroup.of_card (n := 1) (by rw [hP, Nat.card_zpowers, hy5]; norm_num)
-  have hVp : IsPGroup 2 V := isPGroup_of_isElemAbelian c.V_isElemAbelian
+  have hVp : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' c.V_isElemAbelian
   have hcop : ¬ 5 ∣ Nat.card V := by
     obtain ⟨n, hn⟩ := hVp.exists_card_eq
     rw [hn]
@@ -171,7 +164,7 @@ theorem commV_idem :
     exact Subgroup.commutator_mem_commutator hv (Subgroup.zpow_mem_zpowers y k)
   have hVY_eq : ⁅V, Y⁆ = ⁅V, P⁆ := le_antisymm hVY_le (Subgroup.commutator_mono le_rfl hPY)
   have hnormY : Y ≤ Subgroup.normalizer ((⁅V, Y⁆ : Subgroup G) : Set G) :=
-    Z2.le_normalizer_commutator c.y.hYV Subgroup.le_normalizer
+    le_normalizer_commutator_of c.y.hYV Subgroup.le_normalizer
   apply le_antisymm (Subgroup.le_normalizer_iff_commutator_le_left.mp hnormY)
   calc ⁅V, Y⁆ = ⁅V, P⁆ := hVY_eq
     _ = ⁅⁅V, P⁆, P⁆ := hidem.symm
@@ -188,16 +181,16 @@ theorem oddCoreIn_G₀_eq_bot (hne : pCoreOf 2 (g0Of T Mc M K₁) ≠ ⊥) :
   have hV₀G : ⁅V, Y⁆ ≤ g0Of T Mc M K₁ := hV₀S.trans S_le_G₀
   have hV₀T : ⁅V, Y⁆ ≤ T := hV₀S.trans S_le_T
   have hTV₀ : T ≤ Subgroup.normalizer ((⁅V, Y⁆ : Subgroup G) : Set G) :=
-    Z2.le_normalizer_commutator c.T_le_normalizer_V c.T_le_normalizer_Y
+    le_normalizer_commutator_of c.T_le_normalizer_V c.T_le_normalizer_Y
   obtain ⟨z, hzV₀, hz1, hzZ⟩ :=
     exists_ne_one_mem_omegaOneCenter_of_normalized hq.sylow.1 hV₀T c.commV_ne_bot hTV₀
   have hzm := mem_quasithinOmegaOneCenter_iff.mp hzZ
   have hzc : Subgroup.centralizer ({z} : Set G) ≤ Mc :=
-    centralizer_singleton_le_mc_of_mem_omegaOneCenter hq hzZ hz1
+    S14110.centralizer_singleton_le_mc hq hzZ hz1
   have h := confined_involution_inverts_oddCoreIn c.charTwo_Mc_inf inf_le_right (hV₀G hzV₀)
     hzm.2.2 (fun x hx => ⟨hzc hx.2, hx.1⟩)
-  have hel : IsElemAbelian 2 (⁅V, Y⁆ : Subgroup G) := isElemAbelian_mono151 h1 c.V_isElemAbelian
-  have hcent := a126_one Y_le_G₀ (Z2.opResidual_yOf152 T Mc M) hV₀G (isPGroup_of_isElemAbelian hel)
+  have hel : IsElemAbelian 2 (⁅V, Y⁆ : Subgroup G) := HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le h1 c.V_isElemAbelian
+  have hcent := a126_one Y_le_G₀ (Z2.opResidual_yOf152 T Mc M) hV₀G (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hel)
     c.commV_idem (pRank_pCoreOf_le_two1516 hq hne) (C2Nine.frattiniIn_eq_bot_of_isElemAbelian hel)
   refine eq_bot_iff.mpr fun y hy => ?_
   have hyz : y ∈ Subgroup.centralizer ({z} : Set G) := by

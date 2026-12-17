@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExte
 public import CFSG.RankThree.Classical.SemilinearFixedBasis
 public import CFSG.GroupTheory.ABGLocalTools.SL2FieldAutSemilinear
 public import CFSG.GroupTheory.SteinbergBKSemilinearFixedBasis
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -219,10 +220,6 @@ theorem spSemilin_smul (σ : K ≃+* K) (B : GL (Fin r ⊕ Fin r) K) (c : K)
   funext i
   simp
 
-theorem map_mulVec_ringEquiv' (σ : K ≃+* K) (M : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K)
-    (w : Fin r ⊕ Fin r → K) : (fun i => σ ((M *ᵥ w) i)) = M.map σ *ᵥ fun i => σ (w i) :=
-  funext fun i => RingHom.map_mulVec (σ : K →+* K) M w i
-
 theorem iterate_spSemilin (σ : K ≃+* K) (A : gsp r K) (k : ℕ) (v : Fin r ⊕ Fin r → K) :
     (⇑(spSemilin σ (A : GL (Fin r ⊕ Fin r) K)))^[k] v =
       (((gspTwistedNorm σ A k : gsp r K) : GL (Fin r ⊕ Fin r) K) :
@@ -233,7 +230,7 @@ theorem iterate_spSemilin (σ : K ≃+* K) (A : gsp r K) (k : ℕ) (v : Fin r �
       Matrix.one_mulVec]
     rfl
   | succ k ih =>
-    rw [Function.iterate_succ_apply', ih, spSemilin_apply, map_mulVec_ringEquiv',
+    rw [Function.iterate_succ_apply', ih, spSemilin_apply, coord_mulVec,
       Matrix.mulVec_mulVec, gspTwistedNorm_succ', Subgroup.coe_mul, Units.val_mul,
       coe_gspFieldMap]
     congr 1
@@ -263,7 +260,7 @@ theorem spForm_mulVec {A : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K} {μ : K
 theorem spForm_map (σ : K ≃+* K) (v w : Fin r ⊕ Fin r → K) :
     spForm (fun i => σ (v i)) (fun i => σ (w i)) = σ (spForm v w) := by
   have h : (fun i => σ ((formJ r K *ᵥ w) i)) = formJ r K *ᵥ fun i => σ (w i) := by
-    rw [map_mulVec_ringEquiv', formJ_map]
+    rw [coord_mulVec, formJ_map]
   rw [spForm, spForm, ← h]
   simp only [dotProduct, map_sum, map_mul]
 
@@ -280,19 +277,6 @@ theorem dotProduct_gram_mulVec (B : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K
     v ⬝ᵥ (Bᵀ * formJ r K * B) *ᵥ w = spForm (B *ᵥ v) (B *ᵥ w) := by
   rw [spForm, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
     Matrix.vecMul_transpose]
-
-theorem formJ_eq_neg_J : formJ r K = -Matrix.J (Fin r) K := by
-  rw [formJ, Matrix.J, Matrix.fromBlocks_neg, neg_zero, neg_neg]
-
-theorem det_formJ_ne_zero : (formJ r K).det ≠ 0 := by
-  intro h
-  have h1 := Matrix.J_det_mul_J_det (Fin r) K
-  have h2 : (formJ r K).det = (Matrix.J (Fin r) K).det * (-1) ^ (r + r) := by
-    rw [formJ_eq_neg_J, ← neg_one_smul K (Matrix.J (Fin r) K), Matrix.det_smul, Fintype.card_sum,
-      Fintype.card_fin, mul_comm]
-  rw [h2, (Even.add_self r).neg_one_pow, mul_one] at h
-  rw [h, zero_mul] at h1
-  exact zero_ne_one h1
 
 end Gram
 
@@ -506,7 +490,7 @@ theorem symplectic_prime_semilinear_field_descent {ℓ f r : ℕ} (hℓ : ℓ.Pr
     exact zero_ne_one this
   have hGdet : G.det ≠ 0 := by
     rw [hG, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
-    exact mul_ne_zero (mul_ne_zero hBm_det det_formJ_ne_zero) hBm_det
+    exact mul_ne_zero (mul_ne_zero hBm_det StandardType.AutPSp.formJ_det) hBm_det
   have : Nonempty (Fin r ⊕ Fin r) := ⟨Sum.inl ⟨0, by omega⟩⟩
   obtain ⟨i₀, j₀, hx⟩ : ∃ i j, G i j ≠ 0 := by
     by_contra h
@@ -552,7 +536,7 @@ theorem symplectic_prime_semilinear_field_descent {ℓ f r : ℕ} (hℓ : ℓ.Pr
       _ = PKᵀ * (x • G₀.map k₀.subtype) * PK := by
           rw [hG₀map, smul_smul, mul_inv_cancel₀ hx, one_smul]
       _ = x • (PKᵀ * G₀.map k₀.subtype * PK) := by rw [Matrix.mul_smul, Matrix.smul_mul]
-      _ = (-x) • formJ r K := by rw [hPJ, formJ_eq_neg_J, smul_neg, neg_smul, neg_neg]
+      _ = (-x) • formJ r K := by rw [hPJ, PartTwo.KFacts.formJ_eq_neg_J, smul_neg, neg_smul, neg_neg]
   have hM₁det : M₁.det ≠ 0 := by
     rw [hM₁, Matrix.det_mul]
     refine mul_ne_zero hBm_det fun h => hPdet ?_
@@ -591,3 +575,20 @@ theorem symplectic_prime_semilinear_field_descent {ℓ f r : ℕ} (hℓ : ℓ.Pr
 end Main
 
 end CFSG.RankThree.Classical.SteinbergBY
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open Subgroup
+open CFSG.RankThree
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+open CFSG.RankThree.Classical.SteinbergBY
+variable {K : Type} [Field K]
+
+public theorem multiplier_scalarGsp (b : Kˣ) : multiplier 2 K (scalarGsp b : gsp 2 K) = b * b := by
+  apply multiplier_eq
+  rw [coe_scalarGsp, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_transpose,
+    ← Matrix.smul_one_eq_diagonal, Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul,
+    Matrix.mul_one, smul_smul, Units.val_mul]
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

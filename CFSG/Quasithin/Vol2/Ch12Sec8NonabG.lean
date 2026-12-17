@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8NatL
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Vol2.Ch12Sec8Basic
 
 public section
 
@@ -251,7 +253,7 @@ theorem pCoreOf_sup_uOfL22_eq (h : Hyp1281Two G T M L)
     · intro x hx
       exact Subgroup.inf_normalizer_le_normalizer_inf
         ⟨Subgroup.le_normalizer hx,
-          (normalizer_le_normalizer_centralizer'' _ (hIN hx))⟩
+          (normalizer_le_centralizer_normalizer _ (hIN hx))⟩
     · have : (L ⊔ uOfL22 T M) ⊓ Subgroup.centralizer (VZ T M : Set G) ≤ pCoreOf 2 (L ⊔ T) := by
         rw [← h.centralizer]
         exact inf_le_inf_right _ h.sup_uOfL22_le_LT
@@ -271,7 +273,7 @@ theorem pCoreOf_sup_uOfL22_le_T (h : Hyp1281Two G T M L)
     rw [h.pCoreOf_sup_uOfL22_eq hU hg]
     exact inf_le_inf_right _ h.sup_uOfL22_le_LT
   rw [h.centralizer] at h1
-  exact h1.trans (pCoreOf_two_le_of_isSylowTwoOf h.almostSpecialHyp_g1.sylow_LT)
+  exact h1.trans (F53Push.pCoreOf_le_of_sylow h.almostSpecialHyp_g1.sylow_LT)
 
 theorem pCoreOf_sup_uOfL22_le_normalizer_U (h : Hyp1281Two G T M L)
     (hU : ¬ IsMulCommutative ↥(uOfL22 T M)) {g : G} (hg : GoodElt128 T L g) :
@@ -283,7 +285,7 @@ theorem pCoreOf_sup_uOfL22_le_normalizer_W (h : Hyp1281Two G T M L)
     pCoreOf 2 (L ⊔ uOfL22 T M) ≤ Subgroup.normalizer (wOfU T M : Set G) := by
   intro s hs
   have h1 : s ∈ Subgroup.normalizer (Subgroup.centralizer (VZ T M : Set G) : Set G) :=
-    normalizer_le_normalizer_centralizer'' _
+    normalizer_le_centralizer_normalizer _
       (h.sup_uOfL22_le_normalizer_VZ (pCoreOf_le 2 _ hs))
   exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h.pCoreOf_sup_uOfL22_le_normalizer_U hU hg hs, h1⟩
 

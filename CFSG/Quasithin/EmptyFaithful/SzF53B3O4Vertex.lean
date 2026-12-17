@@ -139,7 +139,7 @@ theorem of_geometry [Finite G] {M S : Subgroup G} (hB : B3FactsO H M S) (hBl : B
   · rw [← hQ]; exact hVQ
   · intro h hh v hv
     exact (Subgroup.mem_normalizer_iff.mp (hnormV hh) v).mp hv
-  · exact fun x hx y hy => isElemAbelian_comm (hBl.elemAbelian_vn β) hx hy
+  · exact fun x hx y hy => StandardType.a8nr_comm_of_mem (hBl.elemAbelian_vn β) hx hy
   · intro z hz
     have := isElemAbelian_pow_eq_one (isElemAbelian_Zv hA β) hz
     rw [← sq]

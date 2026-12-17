@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.U3Basic
 public import CFSG.Quasithin.SteinbergBMIntersectingConjugatesHulls
 public import CFSG.Quasithin.SteinbergBMTIPairCalculus
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -20,7 +24,7 @@ theorem conj_mem_normalizer_of_mem_normalizer_conjugate {V : Subgroup G} {g u : 
   rw [mem_normalizer_iff] at hu ⊢
   intro y
   have h1 := hu (g⁻¹ * y * g)
-  rw [mem_conjugate_iff', mem_conjugate_iff'] at h1
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at h1
   rwa [show g * (g⁻¹ * y * g) * g⁻¹ = y by group,
     show g * (u * (g⁻¹ * y * g) * u⁻¹) * g⁻¹ = g * u * g⁻¹ * y * (g * u * g⁻¹)⁻¹ by group] at h1
 
@@ -94,7 +98,7 @@ theorem six_profile_conjugate_codimension_two_centralization [Finite G] (T : Syl
       rw [h, mem_bot, u3ConjLin_eq_one_iff] at h1
       exact (mem_centralizer_iff.1 h1 v hv).symm
     have hEab : IsElementaryAbelian 2 E := by
-      refine SteinbergBM.isElementaryAbelian_two_of ?_ ?_
+      refine IsElementaryAbelian.two_of_forall_mul_self ?_ ?_
       · rintro _ ⟨s, hs, rfl⟩ _ ⟨s', hs', rfl⟩
         rw [← map_mul, ← map_mul]
         congr 1
@@ -141,7 +145,7 @@ theorem six_profile_conjugate_codimension_two_centralization [Finite G] (T : Syl
       ⁅W, V⁆ = ⊥ := by
     rintro W ⟨g, rfl⟩ hWN
     have hWp : IsPGroup 2 (CFSG.conjugate V g) :=
-      IsPGroup.of_card ((card_conjugate V g).trans hV6)
+      IsPGroup.of_card ((LocalAnalysis.GorensteinLyons.card_conjugate_wc V g).trans hV6)
     have hW' : IsPGroup 2 ((CFSG.conjugate V g).subgroupOf N) :=
       hWp.of_equiv (subgroupOfEquivOfLe hWN).symm
     obtain ⟨Q, hQ⟩ := hW'.exists_le_sylow
@@ -157,19 +161,19 @@ theorem six_profile_conjugate_codimension_two_centralization [Finite G] (T : Syl
     have hA : CFSG.conjugate (CFSG.conjugate V g) n ≤ (T : Subgroup G) ⊓
         CFSG.conjugate V (g * n) := by
       intro x hx
-      rw [mem_conjugate_iff'] at hx
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
       refine mem_inf.2 ⟨?_, ?_⟩
       · have h1 := hnT _ hx
         rwa [show (n : G)⁻¹ * (n * x * (n : G)⁻¹) * n = x by group] at h1
-      · rw [mem_conjugate_iff']
-        rw [mem_conjugate_iff'] at hx
+      · rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
         rwa [show g * n * x * (g * n)⁻¹ = g * (n * x * (n : G)⁻¹) * g⁻¹ by group]
     have hAeq : CFSG.conjugate (CFSG.conjugate V g) n = CFSG.conjugate V (g * n) := by
       rw [SteinbergBS.conjugate_mul]
     have h1 := hk1 (g * n) _ 0 hA (by rw [hAeq, relIndex_self, pow_zero]) zero_le_one
     rw [commutator_eq_bot_iff_commute] at h1 ⊢
     intro w hw v hv
-    have h2 := h1 ((n : G)⁻¹ * w * n) (by rw [mem_conjugate_iff']; group; exact hw)
+    have h2 := h1 ((n : G)⁻¹ * w * n) (by rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]; group; exact hw)
       ((n : G)⁻¹ * v * n) (by
         have h3 := (mem_normalizer_iff.1 (inv_mem n.2) v).1 hv
         rwa [inv_inv] at h3)
@@ -188,8 +192,8 @@ theorem six_profile_conjugate_codimension_two_centralization [Finite G] (T : Syl
     set U := V ⊓ centralizer (A : Set G) with hUdef
     set E := (A.subgroupOf N).map φ with hE
     have hA16 : Nat.card A = 16 := by
-      have h1 := card_mul_relIndex hAW
-      rw [hk, card_conjugate, hV] at h1
+      have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hAW
+      rw [hk, LocalAnalysis.GorensteinLyons.card_conjugate_wc, hV] at h1
       omega
     have hCAV : A ⊓ centralizer (V : Set G) ≠ ⊥ := by
       intro hbot
@@ -211,14 +215,14 @@ theorem six_profile_conjugate_codimension_two_centralization [Finite G] (T : Syl
       intro hbot
       have hmem : ∀ (K : Subgroup G) (x : G), x ∈ CFSG.conjugate K g⁻¹ ↔ g⁻¹ * x * g ∈ K := by
         intro K x
-        rw [mem_conjugate_iff', inv_inv]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
       set U' := CFSG.conjugate U g⁻¹ with hU'
       set A' := CFSG.conjugate A g⁻¹ with hA'
       have hA'V : A' ≤ V := by
         intro x hx
         rw [hmem] at hx
         have h1 := hAW hx
-        rw [mem_conjugate_iff'] at h1
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at h1
         rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at h1
       have hU'N : U' ≤ N := by
         intro x hx
@@ -233,7 +237,7 @@ theorem six_profile_conjugate_codimension_two_centralization [Finite G] (T : Syl
         rw [hmem] at hx
         have h1 : g⁻¹ * x * g ∈ U ⊓ centralizer (W : Set G) := by
           refine ⟨hx, mem_centralizer_iff.2 fun w hw => ?_⟩
-          rw [SetLike.mem_coe, hWdef, mem_conjugate_iff'] at hw
+          rw [SetLike.mem_coe, hWdef, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hw
           have h2 := mem_centralizer_iff.1 hxC _ hw
           calc w * (g⁻¹ * x * g) = g⁻¹ * ((g * w * g⁻¹) * x) * g := by group
             _ = g⁻¹ * (x * (g * w * g⁻¹)) * g := by rw [h2]
@@ -261,7 +265,7 @@ theorem six_profile_conjugate_codimension_two_centralization [Finite G] (T : Syl
         calc x * y = g * ((g⁻¹ * x * g) * (g⁻¹ * y * g)) * g⁻¹ := by group
           _ = g * ((g⁻¹ * y * g) * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
           _ = y * x := by group
-      have hA'16 : Nat.card A' = 16 := (card_conjugate A g⁻¹).trans hA16
+      have hA'16 : Nat.card A' = 16 := (LocalAnalysis.GorensteinLyons.card_conjugate_wc A g⁻¹).trans hA16
       set D := (U'.subgroupOf N).map φ with hD
       have hDinj : Function.Injective (φ.comp (U'.subgroupOf N).subtype) := by
         rw [injective_iff_map_eq_one]
@@ -272,9 +276,9 @@ theorem six_profile_conjugate_codimension_two_centralization [Finite G] (T : Syl
         have h2 : (φ.comp (U'.subgroupOf N).subtype).range = D := by
           rw [MonoidHom.range_comp, range_subtype]
         rw [← h2, ← Nat.card_congr (MonoidHom.ofInjective hDinj).toEquiv,
-          Nat.card_congr (subgroupOfEquivOfLe hU'N).toEquiv, card_conjugate, hU8]
+          Nat.card_congr (subgroupOfEquivOfLe hU'N).toEquiv, LocalAnalysis.GorensteinLyons.card_conjugate_wc, hU8]
       have hDab : IsElementaryAbelian 2 D := by
-        refine SteinbergBM.isElementaryAbelian_two_of ?_ ?_
+        refine IsElementaryAbelian.two_of_forall_mul_self ?_ ?_
         · rintro _ ⟨s, hs, rfl⟩ _ ⟨s', hs', rfl⟩
           rw [← map_mul, ← map_mul]
           congr 1
@@ -370,7 +374,7 @@ theorem six_profile_conjugate_codimension_two_centralization [Finite G] (T : Syl
       have h1 := mem_center_iff.1 hc ⟨w, (le_sup_right : W ≤ V ⊔ W) hw⟩
       exact (congrArg Subtype.val h1).symm
     have hUV : U.relIndex V ≤ 8 := by
-      have h1 : Nat.card U * U.relIndex V = Nat.card V := card_mul_relIndex inf_le_left
+      have h1 : Nat.card U * U.relIndex V = Nat.card V := ComponentClassification.AutL2Facts.card_mul_relIndex inf_le_left
       rw [hU8, hV] at h1
       omega
     have hWN : W ≤ N := hWC.trans (hcent U inf_le_left hUV)
@@ -379,7 +383,7 @@ theorem six_profile_conjugate_codimension_two_centralization [Finite G] (T : Syl
     exact le_bot_iff.1 (h1 ▸ commutator_mono hAW le_rfl)
   refine ⟨fun g A hA hidx => ?_, hconjN⟩
   obtain ⟨k, -, hk⟩ := exists_relIndex_eq_two_pow (hA.trans inf_le_right)
-    ((card_conjugate V g).trans hV6)
+    ((LocalAnalysis.GorensteinLyons.card_conjugate_wc V g).trans hV6)
   have hk2' : k ≤ 2 := by
     by_contra h
     push Not at h

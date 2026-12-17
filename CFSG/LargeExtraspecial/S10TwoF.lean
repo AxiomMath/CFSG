@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S10TwoC
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem exists_pow_cube (hCE : CentralExtInput.{u}) {r : Rbar S g t} (hr : F.π 
     have := pow_card_eq_one' (G := Nbar S g t) (x := ⟨_, hr3⟩)
     rw [he] at this
     exact congrArg Subtype.val this
-  refine ⟨e, Subtype.ext ?_, by rw [map_pow, pow_four_pow_of_cube hr e]⟩
+  refine ⟨e, Subtype.ext ?_, by rw [map_pow, pow_four_pow_eq hr e]⟩
   rw [Subgroup.coe_pow, Subgroup.coe_pow, ← pow_mul, show 4 ^ e * 3 = 3 * 2 ^ e * 2 ^ e by
     rw [show (4 : ℕ) = 2 * 2 by rfl, mul_pow]; ring, pow_mul, pow_mul, hpow, one_pow]
   rfl

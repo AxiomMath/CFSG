@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC8V1
 public import CFSG.Quasithin.Vol2.Ch10SecD32
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,7 +17,7 @@ theorem V1_ne_V2 (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCa
     fsuUL T L I ≠ ⁅fsuVM T L I, CFSG.conjugate L t⁆ := by
   intro heq
   have hC : fsuUL T L I ≤ Subgroup.centralizer (L : Set G) :=
-    heq ▸ V2_le_centralizer_L h37 h38 h ht htn
+    heq ▸ SecA.commutator_conjugate_le_centralizer h37 h38 h ht htn
   apply SecA.commutator_fsuVM_ne_bot h.fsu
   show fsuUL T L I = ⊥
   rw [← SecC.commutator_fsuUL_eq h]
@@ -57,15 +58,6 @@ theorem card_le_two_mul_card_inf_normalizer_V1 (h37 : Vol2Native.A37ForSQTKCat)
   · exact absurd h2.1 hbn
   exact SecA.mul_inv_mem_normalizer_of_conjugate_eq (h1.1.trans h2.1.symm)
 
-omit [Finite G] in
-theorem conj_mem_centralizer_singleton {x z : G} (g : G)
-    (hz : z ∈ Subgroup.centralizer ({x} : Set G)) :
-    g * z * g⁻¹ ∈ Subgroup.centralizer ({g * x * g⁻¹} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hz ⊢
-  calc g * z * g⁻¹ * (g * x * g⁻¹) = g * (z * x) * g⁻¹ := by group
-    _ = g * (x * z) * g⁻¹ := by rw [hz]
-    _ = g * x * g⁻¹ * (g * z * g⁻¹) := by group
-
 theorem centralizer_le_conjSubgroup (h1029 : Stmt10_2_9) (h : Hyp10 G T L I) {K : Subgroup G}
     (hK : IsLi T L K) (g : G) {x : G} (hx : x ∈ conjSubgroup ⁅fsuVM T L I, K⁆ g) (hx1 : x ≠ 1) :
     Subgroup.centralizer ({x} : Set G) ≤ conjSubgroup (fsuM T L) g := by
@@ -76,7 +68,7 @@ theorem centralizer_le_conjSubgroup (h1029 : Stmt10_2_9) (h : Hyp10 G T L I) {K 
     group)
   intro z hz
   rw [mem_conjSubgroup_iff]
-  exact (h1029 G T L I h K hK).1 _ hx hy1 (conj_mem_centralizer_singleton g hz)
+  exact (h1029 G T L I h K hK).1 _ hx hy1 (burnsideIc_conj_mem_centralizer g hz)
 
 theorem centralizer_le_conjSubgroup_inf (h1029 : Stmt10_2_9) (h : Hyp10 G T L I)
     {K : Subgroup G} (hK : IsLi T L K) (g : G) {x : G}
@@ -89,7 +81,7 @@ theorem centralizer_le_conjSubgroup_inf (h1029 : Stmt10_2_9) (h : Hyp10 G T L I)
   rw [mem_conjSubgroup_iff] at hxL
   intro z hz
   rw [mem_conjSubgroup_iff]
-  exact (h1029 G T L I h K hK).2.2 _ hx hxL (conj_mem_centralizer_singleton g hz)
+  exact (h1029 G T L I h K hK).2.2 _ hx hxL (burnsideIc_conj_mem_centralizer g hz)
 
 omit [Finite G] in
 theorem conjugate_inf_conjugate_eq_bot {X M : Subgroup G}

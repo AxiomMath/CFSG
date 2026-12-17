@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Defs
 import CFSG.CharacterTheory.Wreathed.BaseFrattini
 public import CFSG.LocalAnalysis.GLTheoremA.ExcClubList
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,31 +16,6 @@ private theorem coprime_card_inf_ker_mulEquiv {K K' : Type} [Group K] [Group K']
     (φ : K ≃* K') (J : Subgroup K) : Nat.Coprime p (Nat.card ↥(J ⊓ φ.toMonoidHom.ker)) := by
   rw [(MonoidHom.ker_eq_bot_iff _).2 φ.injective, inf_bot_eq, Subgroup.card_bot]
   exact Nat.coprime_one_right p
-
-private theorem card_map_mulEquiv {K K' : Type} [Group K] [Group K'] (φ : K ≃* K')
-    (H : Subgroup K) : Nat.card (H.map φ.toMonoidHom) = Nat.card H :=
-  Subgroup.card_map_of_injective (f := φ.toMonoidHom) φ.injective
-
-private theorem map_centralizer_mulEquiv {K K' : Type} [Group K] [Group K'] (φ : K ≃* K')
-    (s : Set K) :
-    (Subgroup.centralizer s).map φ.toMonoidHom = Subgroup.centralizer (φ.toMonoidHom '' s) := by
-  refine le_antisymm (Subgroup.map_centralizer_le_centralizer_image s φ.toMonoidHom)
-    fun y hy => Subgroup.mem_map.2 ⟨φ.symm y, Subgroup.mem_centralizer_iff.2
-      fun x hx => φ.injective ?_, φ.apply_symm_apply y⟩
-  simpa using Subgroup.mem_centralizer_iff.1 hy (φ x) ⟨x, hx, rfl⟩
-
-private theorem map_centralizer_singleton_mulEquiv {K K' : Type} [Group K] [Group K']
-    (φ : K ≃* K') (d : K) :
-    (Subgroup.centralizer ({d} : Set K)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ d} : Set K') := by
-  rw [map_centralizer_mulEquiv, Set.image_singleton]
-  rfl
-
-private theorem map_centralizer_subgroup_mulEquiv {K K' : Type} [Group K] [Group K']
-    (φ : K ≃* K') (H : Subgroup K) :
-    (Subgroup.centralizer (H : Set K)).map φ.toMonoidHom =
-      Subgroup.centralizer ((H.map φ.toMonoidHom : Subgroup K') : Set K') := by
-  rw [map_centralizer_mulEquiv, Subgroup.coe_map]
 
 private theorem centerOf_map_mulEquiv {K K' : Type} [Group K] [Group K'] (φ : K ≃* K')
     (H : Subgroup K) : centerOf (H.map φ.toMonoidHom) = (centerOf H).map φ.toMonoidHom := by
@@ -121,7 +97,7 @@ private theorem isExtraSpec2_map_mulEquiv {K K' : Type} [Group K] [Group K'] (φ
     rw [_root_.map_commutator_eq, (MonoidHom.range_eq_top (f := e.toMonoidHom)).2 e.surjective,
       _root_.commutator_def]
   have hF : (frattini ↥R).map e.toMonoidHom = frattini ↥(R.map φ.toMonoidHom) :=
-    CFSG.Wreathed.frattini_map_mulEquiv e
+    RankThree.PartOne.Torsion37.frattini_map_mulEquiv e
   have hZ : (Subgroup.center ↥R).map e.toMonoidHom = Subgroup.center ↥(R.map φ.toMonoidHom) :=
     Subgroup.map_center_eq e
   refine ⟨h2.of_equiv e, ?_, ?_, ?_⟩
@@ -134,7 +110,7 @@ private theorem rowIOf_map_mulEquiv {K K' : Type} [Group K] [Group K'] [Finite K
     (hp : p.Prime) (φ : K ≃* K') (d : K) :
     rowIOf p (φ d) = (rowIOf p d).map φ.toMonoidHom := by
   unfold rowIOf
-  rw [glaPLayer_map_mulEquiv hp, map_centralizer_singleton_mulEquiv]
+  rw [glaPLayer_map_mulEquiv hp, lmap_centralizer]
 
 private theorem rowKOf_map_mulEquiv {K K' : Type} [Group K] [Group K'] [Finite K] {p : ℕ}
     (hp : p.Prime) (φ : K ≃* K') (d : K) (R : Subgroup K) :
@@ -146,7 +122,7 @@ private theorem rowKOf_map_mulEquiv {K K' : Type} [Group K] [Group K'] [Finite K
 private theorem rowR0Of_map_mulEquiv {K K' : Type} [Group K] [Group K'] (φ : K ≃* K') (d : K)
     (R : Subgroup K) : rowR0Of (φ d) (R.map φ.toMonoidHom) = (rowR0Of d R).map φ.toMonoidHom := by
   unfold rowR0Of
-  rw [Subgroup.map_inf_eq _ _ φ.toMonoidHom φ.injective, map_centralizer_singleton_mulEquiv]
+  rw [Subgroup.map_inf_eq _ _ φ.toMonoidHom φ.injective, lmap_centralizer]
 
 theorem I301ARowCfg.map {K K' : Type} [Group K] [Group K'] [Finite K] [Finite K'] {row : Row}
     {R B₁ : Subgroup K} {d : K} (h : I301ARowCfg row R B₁ d) (φ : K ≃* K') :
@@ -171,7 +147,7 @@ theorem I301ARowCfg.map {K K' : Type} [Group K] [Group K'] [Finite K] [Finite K'
         exact h.hR0t.imp (isExtraSpec2_map_mulEquiv φ) id
       hK6 := h.hK6.imp id fun h6 => by
         rw [rowKOf_map_mulEquiv hp, rowR0Of_map_mulEquiv, centerOf_map_mulEquiv,
-          ← map_centralizer_singleton_mulEquiv, ← map_centralizer_subgroup_mulEquiv,
+          ← lmap_centralizer, ← map_centralizer_subgroup,
           ← Subgroup.map_inf_eq _ _ φ.toMonoidHom φ.injective, ← glaPLayer_map_mulEquiv hp, h6]
       hNL := fun h5 => by
         obtain ⟨J₀, hJ₀, hcat⟩ := h.hNL h5

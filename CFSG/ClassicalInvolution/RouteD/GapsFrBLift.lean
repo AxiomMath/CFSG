@@ -55,13 +55,8 @@ public import Certificates.Certificate123
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.ClassicalInvolution.LBalance.Main
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.RouteD.LocalTwinBRecognition
 public import CFSG.ClassicalInvolution.RouteD.LocalTwinChain
 public import CFSG.ClassicalInvolution.RouteD.Tri
@@ -97,6 +92,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+public import CFSG.ClassicalInvolution.Models.UnitaryPairs.Intrinsic
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -595,7 +595,7 @@ theorem toralNormal_odd_of_normalized_lift (hp2 : p ≠ 2) (hf : 1 ≤ f) (hF : 
       (k₀ : spinGroup (quadOdd m F)) (v : Fin m → ZMod 2),
       (∀ x, θ (α x) = σ (θ x)) ∧ OddToralProp θ σ k₀ v ∧ OddLift α v := by
   classical
-  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (ringChar_ne_two_of_ne_two (F := F) hp2)
+  have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero (LocalAnalysis.RankFourTheoremC.PPointP.ringChar_ne_two (F := F) hp2)
   have hm3 : 3 ≤ m := by omega
   obtain ⟨hZ, -⟩ := odd_center_facts (F := F) hp2 hm3
   obtain ⟨α, g, hαθ, hα⟩ := exists_isConj_lift_odd hp2 hm3 hf hF θ hker σ hσ2 hσr

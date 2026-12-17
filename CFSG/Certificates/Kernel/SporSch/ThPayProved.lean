@@ -2,6 +2,8 @@
 module
 
 public import CFSG.Certificates.Kernel.SporSch.ThRowsProved
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -24,14 +26,9 @@ theorem chb (ch d : Char) : (ch == d) = Nat.beq ch.toNat d.toNat := by
   · intro h
     exact Char.toNat_inj.1 (Nat.eq_of_beq_eq_true h)
 
-theorem nb (a b : Nat) : (a == b) = Nat.beq a b := by
-  apply Bool.eq_iff_iff.2
-  rw [beq_iff_eq]
-  exact ⟨fun h => h ▸ Nat.beq_refl a, Nat.eq_of_beq_eq_true⟩
-
 theorem wsT_eq (ch : Char) : wsT ch.toNat = wsChar ch := by
   unfold wsChar
-  rw [chb, chb, chb, chb, nb, nb]
+  rw [chb, chb, chb, chb, KC.NatBuckets.beqN, KC.NatBuckets.beqN]
   have e1 : (' ' : Char).toNat = 32 := rfl
   have e2 : ('\t' : Char).toNat = 9 := rfl
   have e3 : ('\n' : Char).toNat = 10 := rfl
@@ -86,10 +83,6 @@ theorem testBit_par (ch : Char) (j c : Nat) :
   ∀ r, i ≤ r → r < 248 → R r < 2 ^ 248 ∧ ∀ c < 248, (R r).testBit c =
     if r * 248 + c < i * 248 + j then acc.testBit c else ent l (r * 248 + c - (i * 248 + j))
 
-theorem allBlk_spec' {b : Nat} {f : Nat → Bool} :
-    ∀ {len : Nat}, allBlk b f len = true → ∀ l < len, f (Nat.add b l) = true :=
-  CFSG.KC.Pack.allBlk_spec
-
 theorem thPayRun_nil (R : Nat → Nat) (ph i j acc : Nat) : thPayRun R [] ph i j acc =
     Bool.rec (motive := fun _ => Bool) true
       (Bool.rec (motive := fun _ => Bool) false
@@ -114,14 +107,6 @@ theorem thPayRun_cons (R : Nat → Nat) (ch : Char) (cs : List Char) (ph i j acc
           (Nat.beq c 10))
         (Nat.beq ph 0)) := rfl
 
-theorem strictB_e (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem strictN_e (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem band_t {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
 theorem end_rows (R : Nat → Nat) {i j acc : Nat} (hj : j < 248) (hacc : ∀ c, j ≤ c → acc.testBit c = false)
     (hlt : acc < 2 ^ 248) (h : thPayRun R [] 1 i j acc = true) : RowsAt R i j acc [] := by
   rw [thPayRun_nil] at h
@@ -133,7 +118,7 @@ theorem end_rows (R : Nat → Nat) {i j acc : Nat} (hj : j < 248) (hacc : ∀ c,
   have hRi : R i = acc := Nat.eq_of_beq_eq_true h1
   have hz : ∀ r, i < r → r < 248 → R r = 0 := by
     intro r h1' h2'
-    have := allBlk_spec' h2 (r - i - 1) (by change r - i - 1 < 247 - i; omega)
+    have := CFSG.KC.Pack.allBlk_spec h2 (r - i - 1) (by change r - i - 1 < 247 - i; omega)
     have e : Nat.add (Nat.succ i) (r - i - 1) = r := by change i + 1 + (r - i - 1) = r; omega
     rw [e] at this
     exact Nat.eq_of_beq_eq_true this
@@ -174,7 +159,7 @@ theorem data_sound (R : Nat → Nat) : ∀ (cs : List Char) (i j acc : Nat), j <
     have := end_rows R hj hacc hlt h
     simpa [ents] using this
   | ch :: cs, i, j, acc, hj, hacc, hlt, h => by
-    rw [thPayRun_cons, strictB_e] at h
+    rw [thPayRun_cons, CFSG.KC.Pack.strictB_eq] at h
     have e10 : Nat.beq 1 0 = false := rfl
     rw [e10] at h
     cases hw : wsT ch.toNat
@@ -190,11 +175,11 @@ theorem data_sound (R : Nat → Nat) : ∀ (cs : List Char) (i j acc : Nat), j <
       · rw [hb] at h
         have hi : i < 248 := Nat.blt_eq.mp hb
         change strictB (Nat.lor acc (Nat.shiftLeft (parT ch.toNat) j)) _ = true at h
-        rw [strictB_e] at h
+        rw [CFSG.KC.Pack.strictB_eq] at h
         cases hj1 : Nat.beq (Nat.succ j) 248
         · rw [hj1] at h
           change strictB (Nat.succ j) _ = true at h
-          rw [strictB_e] at h
+          rw [CFSG.KC.Pack.strictB_eq] at h
           have hj1' : j + 1 ≠ 248 := Nat.ne_of_beq_eq_false hj1
           have ih := data_sound R cs i (j + 1) _ (by omega) (fun c hc => by
             rw [acc_bit, hacc c (by omega), decide_eq_false (by omega)]
@@ -221,7 +206,7 @@ theorem data_sound (R : Nat → Nat) : ∀ (cs : List Char) (i j acc : Nat), j <
         · rw [hj1] at h
           have hj7 : j + 1 = 248 := Nat.eq_of_beq_eq_true hj1
           obtain ⟨h1, h2⟩ := band_t h
-          rw [strictB_e] at h2
+          rw [CFSG.KC.Pack.strictB_eq] at h2
           have hRi : R i = Nat.lor acc (Nat.shiftLeft (parT ch.toNat) j) := Nat.eq_of_beq_eq_true h1
           have ih := data_sound R cs (i + 1) 0 0 (by omega) (fun c _ => Nat.zero_testBit c)
             (Nat.two_pow_pos _) h2
@@ -258,7 +243,7 @@ theorem head_sound (R : Nat → Nat) : ∀ cs : List Char, thPayRun R cs 0 0 0 0
     have h' : thPayRun R [] 1 0 0 0 = true := h
     simpa [ents] using end_rows R (by decide) (fun c _ => Nat.zero_testBit c) (Nat.two_pow_pos _) h'
   | ch :: cs, h => by
-    rw [thPayRun_cons, strictB_e] at h
+    rw [thPayRun_cons, CFSG.KC.Pack.strictB_eq] at h
     have e00 : Nat.beq 0 0 = true := rfl
     rw [e00] at h
     cases h10 : Nat.beq ch.toNat 10

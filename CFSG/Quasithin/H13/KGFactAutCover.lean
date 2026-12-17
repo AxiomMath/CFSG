@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,79 +32,10 @@ theorem index_inner_dvd_card_outer {X : Type*} [Group X] [Group.IsPerfect X]
   rw [← hker, Subgroup.index_ker]
   exact Subgroup.card_subgroup_dvd_card _
 
-theorem ker_conj_eq_center (X : Type*) [Group X] :
-    (MulAut.conj : X →* MulAut X).ker = Subgroup.center X := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have h1 := congrArg (fun φ : MulAut X => φ g) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc g * x = x * g * x⁻¹ * x := by rw [h1]
-      _ = x * g := by group
-  · intro h
-    apply MulEquiv.ext
-    intro g
-    rw [MulAut.conj_apply, MulAut.one_apply, ← h g, mul_inv_cancel_right]
-
 noncomputable def innerEquiv (X : Type*) [Group X] :
     X ⧸ Subgroup.center X ≃* ↥(MulAut.conj : X →* MulAut X).range :=
-  (QuotientGroup.quotientMulEquivOfEq (ker_conj_eq_center X)).symm.trans
+  (QuotientGroup.quotientMulEquivOfEq (conj_ker_eq_center X)).symm.trans
     (QuotientGroup.quotientKerEquivRange _)
-
-theorem center_eq_pCore {X : Type*} [Group X] [Finite X] (hq : CFSG.IsQuasisimple X)
-    (hS : IsSimpleGroup (X ⧸ CFSG.pCore 2 X)) : Subgroup.center X = CFSG.pCore 2 X := by
-  have hq' : CFSG.Open.IsQuasisimple X := ⟨hq.1.commutator_eq_top, hq.2.1⟩
-  have hle : CFSG.pCore 2 X ≤ Subgroup.center X := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq'
-        (CFSG.pCore 2 X) with h | h
-    · exact h
-    · exfalso
-      have hp : IsPGroup 2 (⊤ : Subgroup X) := h ▸ CFSG.pCore_isPGroup (p := 2) (G := X)
-      have := (hp.of_equiv Subgroup.topEquiv).isNilpotent
-      have : Group.IsPerfect X := hq.1
-      have : Nontrivial X := CFSG.ComponentClassification.Quasisimple.nontrivial hq'
-      exact Group.IsPerfect.not_isSolvable X inferInstance
-  refine le_antisymm (fun z hz => ?_) hle
-  have hZ : Subgroup.center (X ⧸ CFSG.pCore 2 X) = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (X ⧸ CFSG.pCore 2 X)) with
-      h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hq.2.2
-      obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-      obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-      apply hab
-      have h1 : (QuotientGroup.mk x : X ⧸ CFSG.pCore 2 X) * QuotientGroup.mk y =
-          QuotientGroup.mk y * QuotientGroup.mk x :=
-        (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top (QuotientGroup.mk y :
-          X ⧸ CFSG.pCore 2 X)) (QuotientGroup.mk x))
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq] at h1
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
-      exact hle h1
-  have h1 : (QuotientGroup.mk z : X ⧸ CFSG.pCore 2 X) ∈ Subgroup.center (X ⧸ CFSG.pCore 2 X) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective g
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, Subgroup.mem_center_iff.mp hz g]
-  rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at h1
-  exact h1
-
-theorem card_eq_of_odd_index {M : Type*} [Group M] [Finite M] {U : Subgroup M} {k m : ℕ}
-    (hU : IsPGroup 2 U) (hUi : ¬ 2 ∣ U.index) (hM : Nat.card M = 2 ^ k * m) (hm : ¬ 2 ∣ m) :
-    Nat.card U = 2 ^ k := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨j, hj⟩ := hU.exists_card_eq
-  have h1 := Subgroup.card_mul_index U
-  rw [hj, hM] at h1
-  have hm0 : m ≠ 0 := fun h => by simp [h] at hm
-  have hi0 : U.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have h2 := congrArg (multiplicity 2) h1
-  rw [Nat.multiplicity_mul (by positivity) hi0, Nat.multiplicity_prime_pow,
-    multiplicity_eq_zero_of_not_dvd hUi, Nat.multiplicity_mul (by positivity) hm0,
-    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hm] at h2
-  simp only [add_zero] at h2
-  rw [hj, h2]
 
 theorem exists_overgroup_of_odd_index {X : Type*} [Group X] [Finite X] [Group.IsPerfect X]
     (hout : Nat.card (Outer (X ⧸ Subgroup.center X)) ≤ 2) {A B : Subgroup (MulAut X)}

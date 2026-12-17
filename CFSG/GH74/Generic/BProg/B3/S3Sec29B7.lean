@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29B7Diag
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.Generic.BProg.B3.S3Ctx29wDefs
 
 public section
 
@@ -41,7 +43,7 @@ theorem lemma296w_core {G : Type} [Group G] [Finite G] (hN : NTrans G)
   obtain ⟨hAB, -, -, hBel, -, -, -⟩ := h.ext
   have hEA : E ≤ A := hAE ▸ le_sup_left
   have hEB : E ≤ B := hEA.trans hAB
-  have hBc : ∀ a ∈ B, ∀ c ∈ B, a * c = c * a := S3Sec29B.comm_of_isElementaryAbelian hBel
+  have hBc : ∀ a ∈ B, ∀ c ∈ B, a * c = c * a := C3.Layer1.Thm1.comm_of_isElementaryAbelian' hBel
   have hcomm : ∀ e ∈ E, ∀ c ∈ B ⊓ cSec K, e * c = c * e := fun e he c hc =>
     hBc e (hEB he) c (Subgroup.mem_inf.1 hc).1
   have hbJ : b ∈ cSec J := S3Ctx29.mem_cSec_of_le_centralizer hJb.1
@@ -52,7 +54,7 @@ theorem lemma296w_core {G : Type} [Group G] [Finite G] (hN : NTrans G)
     rw [h1, orderOf_one] at hb2
     omega
   have hbmem : b ∈ E ⊔ (B ⊓ cSec K) := hBsup ▸ h.b_mem
-  obtain ⟨e, he, u, hu, hbeu⟩ := S3Theta52.exists_mul_of_mem_sup hcomm hbmem
+  obtain ⟨e, he, u, hu, hbeu⟩ := exists_mul_of_mem_sup_of_comm hcomm hbmem
   have he1 : e ≠ 1 := by
     intro he1
     apply hbB0

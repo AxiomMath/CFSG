@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridgeSUDiag
 public import CFSG.LieType.Universal.Unitary.Roots.Monomial
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -136,18 +137,9 @@ section Sqrt
 
 variable {F : Type*} [Field F] [Finite F] [CharP F 2] {σ : F ≃+* F}
 
-omit [Finite F] in
-theorem eq_one_of_mul_self_eq_one {a : F} (h : a * a = 1) : a = 1 := by
-  have h2 : (a + 1) * (a + 1) = 0 := by
-    have e : (a + 1) * (a + 1) = a * a + (a + a) + 1 := by ring
-    rw [e, h, CharTwo.add_self_eq_zero, add_zero, CharTwo.add_self_eq_zero]
-  have h3 : a + 1 = 0 := mul_self_eq_zero.mp h2
-  calc a = a + 1 + 1 := by rw [add_assoc, CharTwo.add_self_eq_zero, add_zero]
-    _ = 1 := by rw [h3, zero_add]
-
 theorem exists_sqrt_normOne {δ : F} (hδ : σ δ * δ = 1) : ∃ y : F, σ y * y = 1 ∧ y * y = δ := by
   obtain ⟨y, hy⟩ := isSquare_of_charTwo' δ
-  refine ⟨y, eq_one_of_mul_self_eq_one ?_, hy.symm⟩
+  refine ⟨y, eq_one_of_mul_self_charTwo ?_, hy.symm⟩
   calc σ y * y * (σ y * y) = σ (y * y) * (y * y) := by rw [map_mul]; ring
     _ = 1 := by rw [← hy, hδ]
 

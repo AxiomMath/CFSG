@@ -181,11 +181,11 @@ theorem Xlift_tElt (hf : IsParityAut f) (c : ShortIdx) :
     Xlift (hf.tElt c) = hf.lineSign c • Pi.single (hf.lineMap c) 1 := by
   unfold tElt
   split_ifs with h
-  · rw [Xlift_rep_eq, h, one_smul]
+  · rw [Visible.Xlift_rep, h, one_smul]
   · have h' : hf.lineSign c = -1 := (hf.lineSign_eq c).resolve_left h
     have hz := Xlift_zQ_pow_mul (1 : ZMod 2) (rep (hf.lineMap c).1)
     rw [show (1 : ZMod 2).val = 1 from rfl, pow_one] at hz
-    rw [hz, Xlift_rep_eq, h']
+    rw [hz, Visible.Xlift_rep, h']
     rfl
 
 theorem coordOf_tElt (hf : IsParityAut f) (c : ShortIdx) :

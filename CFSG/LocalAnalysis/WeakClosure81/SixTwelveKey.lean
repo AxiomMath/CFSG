@@ -68,7 +68,7 @@ private lemma k612_conjSubgroup_le_KOf (h : Hyp612Sym n M V g) {D : Subgroup G} 
   have hK : conjSubgroup (KOf M V g) h' = KOf M V g :=
     conjSubgroup_eq_iff_mem_normalizer.2 (h.LOf_le_normalizer_KOf hh')
   rw [← hK]
-  exact conjSubgroup_mono hDK h'
+  exact nineThree_conj_mono hDK h'
 
 theorem exists_mem_sdiff_UOf (h : Hyp612Sym n M V g) (P : KLPair M V g A C) {a h' : G}
     (ha : a ∈ A) (hh' : h' ∈ LOf V g) (hn : h'⁻¹ * a * h' ∈ normalizer (UOf M V g : Set G)) :
@@ -89,7 +89,7 @@ theorem lt_inf_conj (h : Hyp612Sym n M V g) (P : KLPair M V g A C) {a h' : G} (h
   have huV : u ∈ V := hUV huU
   have huK : u ∈ KOf M V g := by rw [KOf]; exact Subgroup.mem_sup_left huU
   have hChK : conjSubgroup C h' ≤ KOf M V g := k612_conjSubgroup_le_KOf h P.le_K hh'
-  have hChA : conjSubgroup C h' ≤ conjSubgroup A h' := conjSubgroup_mono P.le h'
+  have hChA : conjSubgroup C h' ≤ conjSubgroup A h' := nineThree_conj_mono P.le h'
   have huCh : u ∈ conjSubgroup C h' := (P.mem_conjSubgroup_iff h ha haC hh' huK).1 hcuN
   have huAh : u ∈ conjSubgroup A h' := hChA huCh
   have hNle : V ⊓ conjSubgroup V g ≤ V ⊓ conjSubgroup A h' := by
@@ -99,7 +99,7 @@ theorem lt_inf_conj (h : Hyp612Sym n M V g) (P : KLPair M V g A C) {a h' : G} (h
     have hxN : x ∈ conjSubgroup (NOf M V g) h' := by
       rw [conjSubgroup_eq_iff_mem_normalizer.2 (k612_mem_normalizer_NOf_of_mem_L h hh')]
       exact hx
-    exact hChA (conjSubgroup_mono P.NOf_le h' hxN)
+    exact hChA (nineThree_conj_mono P.NOf_le h' hxN)
   refine lt_of_le_of_ne hNle ?_
   intro heq
   apply huN
@@ -110,7 +110,7 @@ theorem mQuot_inf_M_lt (h : Hyp612Sym n M V g) (P : KLPair M V g A C) {a h' : G}
     (haC : a ∉ C) (hh' : h' ∈ LOf V g) (hn : h'⁻¹ * a * h' ∈ normalizer (UOf M V g : Set G)) :
     E3.mQuot (conjSubgroup A h') M < n := by
   have hAh : IsElemAbelian 2 (conjSubgroup A h') := E3.isElemAbelian_conjSubgroup P.elemAbelian h'
-  have hCA : conjSubgroup C h' ≤ conjSubgroup A h' := conjSubgroup_mono P.le h'
+  have hCA : conjSubgroup C h' ≤ conjSubgroup A h' := nineThree_conj_mono P.le h'
   have hCM : conjSubgroup C h' ≤ M := (k612_conjSubgroup_le_KOf h P.le_K hh').trans h.KOf_le_M
   have haM : h'⁻¹ * a * h' ∈ M := h.normalizer_U_le hn
   have hstep := mQuot_add_one_le_of_mem (A := conjSubgroup A h') (C := conjSubgroup C h')
@@ -147,7 +147,7 @@ theorem exists_subgroup_le_normalizer (h : Hyp612Sym n M V g) (P : KLPair M V g 
     exact (UOf M V g).mul_mem hu hcU
   have hP₀V : P₀ ≤ V := fun v hv => ((hP₀ v).1 hv).1
   have hChK : conjSubgroup C h' ≤ KOf M V g := k612_conjSubgroup_le_KOf h P.le_K hh'
-  have hChA : conjSubgroup C h' ≤ conjSubgroup A h' := conjSubgroup_mono P.le h'
+  have hChA : conjSubgroup C h' ≤ conjSubgroup A h' := nineThree_conj_mono P.le h'
   have hforward : ∀ v ∈ P₀, ∀ c ∈ conjSubgroup C h', v * c * v⁻¹ ∈ conjSubgroup C h' := by
     intro v hv c hc
     have hvV : v ∈ V := ((hP₀ v).1 hv).1
@@ -235,7 +235,7 @@ theorem conjSubgroup_eq_UOf (h : Hyp612H3 n M V g) (P : KLPair M V g A C) {a h' 
     exact (P.mem_conjSubgroup_iff hS ha haC hh' huK).1
       (commutator_mem_NOf_of_h3 h P ha haC hh' hn hu)
   have hcard : Nat.card (conjSubgroup C h') ≤ Nat.card (UOf M V g) := by
-    rw [E3.card_conjSubgroup, P.card_eq]
+    rw [S153E.card_conjSubgroup153, P.card_eq]
   exact (Subgroup.eq_of_le_of_card_ge hUCh hcard).symm
 
 end KLPair

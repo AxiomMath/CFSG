@@ -35,9 +35,7 @@ public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -57,7 +55,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -79,6 +76,7 @@ public import CFSG.RankThree.PartOne.CTP.StrongPBridgeRest
 public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
+public import Certificates.Certificate7014
 
 public section
 
@@ -219,8 +217,8 @@ theorem t1428_projOrth_map_eq (hpq : 3 ∣ Nat.card F + 1) (hd : 0 < d)
       CFSG.Open.IsComponentOf (L₀.map ω.toMonoidHom)
         (Subgroup.centralizer ({piOrth Q x'} : Set (ProjOrthDerived Q))) := by
     intro L₀ hL₀
-    rw [← fixSubgroup_conj_eq_centralizer] at hL₀ ⊢
-    exact isComponentOf_map_of_commute hcomm' hL₀
+    rw [← HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hL₀ ⊢
+    exact HardMathSupport.Dickson.Bal207.isComponentOf_map_of_commute_w hcomm' hL₀
   have hc1 := hcomp L hL
   have hc2 := hcomp _ hc1
   have h3' : ∀ g, ω (ω (ω g)) = g := fun g => by
@@ -352,29 +350,6 @@ theorem t1428_mem_sup_of_central {α : MulAut (Om8 K)} (hα3 : α ^ 3 = 1)
     rw [hαeq, h2']
     exact Subgroup.mul_mem_sup ⟨γ, rfl⟩ ⟨σ⁻¹ ^ 2, rfl⟩
 
-private theorem t1428_map_centralizer {A B : Type} [Group A] [Group B] (e : A ≃* B) (s : A) :
-    (Subgroup.centralizer ({s} : Set A)).map (e : A →* B) =
-      Subgroup.centralizer ({e s} : Set B) := by
-  ext b
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, _root_.MonoidHom.coe_ofClass]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact ha.map (e : A →* B)
-  · intro hb
-    refine ⟨e.symm b, ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hb
-
-private theorem t1428_map_congr {A B : Type} [Group A] [Group B] (e : A ≃* B) (α : MulAut A)
-    (J : Subgroup A) :
-    (J.map (e : A →* B)).map (MulAut.congr e α).toMonoidHom =
-      (J.map α.toMonoidHom).map (e : A →* B) := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext a
-  simp [MulAut.congr_apply]
-
 theorem t1428_om8_map_eq (hpq : 3 ∣ Nat.card K + 1) {s : Om8 K} (hs : orderOf s = 3)
     {α : MulAut (Om8 K)} (hα3 : α ^ 3 = 1)
     (hα : α ∈ Inn (Om8 K) ⊔ (AutOm.fieldAutP (K := K) 4).range)
@@ -440,7 +415,7 @@ theorem t1428_d4_map_eq {S : Type} [Group S] {K : Type} [Field K] [Finite K] [Ch
     exact ⟨_, h1, rfl⟩
   have hαsup := t1428_mem_sup_of_central hα3 hαc
   have hconjinj : Function.Injective (MulAut.conj : Om8 K →* MulAut (Om8 K)) :=
-    CFSG.LocalAnalysis.GLTheoremA.D4YF.conj_injective_om8'
+    NbrGraphD4.conj_injective
   have hcongr : MulAut.congr Φ (MulAut.conj u) = MulAut.conj (Φ u) :=
     CFSG.ComponentClassification.OuterAutomorphisms.congr_conj Φ u
   have hs : orderOf (Φ u) = 3 := by
@@ -451,7 +426,7 @@ theorem t1428_d4_map_eq {S : Type} [Group S] {K : Type} [Field K] [Finite K] [Ch
   have hJ' : CFSG.Open.IsComponentOf (J.map (Φ : S →* Om8 K))
       (Subgroup.centralizer ({Φ u} : Set (Om8 K))) := by
     have h1 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map Φ hJ
-    rwa [fixSubgroup_conj_eq_centralizer, t1428_map_centralizer Φ u] at h1
+    rwa [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj, t1428_map_centralizer Φ u] at h1
   have key := t1428_om8_map_eq hpq hs (α := α) hα3 hαsup hαs hJ'
   rw [hαdef, t1428_map_congr] at key
   exact Subgroup.map_injective Φ.injective key

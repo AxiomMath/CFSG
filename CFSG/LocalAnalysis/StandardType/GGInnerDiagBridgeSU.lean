@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridgeInner
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagProj
 public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -23,10 +25,6 @@ variable {F : Type*} [Field F] (σ : F ≃+* F) {n : ℕ}
 
 variable {σ}
 
-theorem val_mul_val_inv (A : GL (Fin n) F) :
-    (A : Matrix (Fin n) (Fin n) F) * ((A⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
 theorem IsJUnitary.inv {A : GL (Fin n) F} (hA : IsJUnitary σ A) : IsJUnitary σ A⁻¹ := by
   unfold IsJUnitary at hA ⊢
   calc conjTr σ ((A⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) * antidiag n *
@@ -38,7 +36,7 @@ theorem IsJUnitary.inv {A : GL (Fin n) F} (hA : IsJUnitary σ A) : IsJUnitary σ
           ((A⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) * antidiag n *
           ((A : Matrix (Fin n) (Fin n) F) * ((A⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) := by
         simp only [conjTr_mul, Matrix.mul_assoc]
-    _ = antidiag n := by rw [val_mul_val_inv, conjTr_one, Matrix.one_mul, Matrix.mul_one]
+    _ = antidiag n := by rw [unit_mul_inv, conjTr_one, Matrix.one_mul, Matrix.mul_one]
 
 theorem conj_mem_SU {A : GL (Fin n) F} (hA : IsJUnitary σ A) {u : GL (Fin n) F}
     (hu : u ∈ SU σ n) : A * u * A⁻¹ ∈ SU σ n := by
@@ -47,7 +45,7 @@ theorem conj_mem_SU {A : GL (Fin n) F} (hA : IsJUnitary σ A) {u : GL (Fin n) F}
   unfold IsJUnitary at hA hAi
   refine ⟨?_, ?_⟩
   · rw [Units.val_mul, Units.val_mul, det_mul, det_mul, hdet, mul_one, ← det_mul,
-      val_mul_val_inv, det_one]
+      unit_mul_inv, det_one]
   · rw [Units.val_mul, Units.val_mul]
     calc conjTr σ ((A : Matrix (Fin n) (Fin n) F) * (u : Matrix (Fin n) (Fin n) F) *
           ((A⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) * antidiag n *
@@ -107,7 +105,7 @@ theorem IsIdUnitary.inv {B : GL (Fin n) F} (hB : IsIdUnitary σ B) : IsIdUnitary
           ((B⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) *
           ((B : Matrix (Fin n) (Fin n) F) * ((B⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) := by
         simp only [conjTr_mul, Matrix.mul_assoc]
-    _ = 1 := by rw [val_mul_val_inv, conjTr_one, Matrix.one_mul]
+    _ = 1 := by rw [unit_mul_inv, conjTr_one, Matrix.one_mul]
 
 theorem conj_mem_SUid {B : GL (Fin n) F} (hB : IsIdUnitary σ B) {h : GL (Fin n) F}
     (hh : h ∈ SUid σ n) : B * h * B⁻¹ ∈ SUid σ n := by
@@ -116,7 +114,7 @@ theorem conj_mem_SUid {B : GL (Fin n) F} (hB : IsIdUnitary σ B) {h : GL (Fin n)
   unfold IsIdUnitary at hB hBi
   refine ⟨?_, ?_⟩
   · rw [Units.val_mul, Units.val_mul, det_mul, det_mul, hdet, mul_one, ← det_mul,
-      val_mul_val_inv, det_one]
+      unit_mul_inv, det_one]
   · rw [Units.val_mul, Units.val_mul]
     calc conjTr σ ((B : Matrix (Fin n) (Fin n) F) * (h : Matrix (Fin n) (Fin n) F) *
           ((B⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) *
@@ -162,24 +160,13 @@ theorem isIdUnitary_conj {P A : GL (Fin n) F}
           ((P⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) *
           ((P : Matrix (Fin n) (Fin n) F) * ((P⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F)) := by
         simp only [conjTr_mul, Matrix.mul_assoc]
-    _ = 1 := by rw [val_mul_val_inv, conjTr_one, Matrix.one_mul]
+    _ = 1 := by rw [unit_mul_inv, conjTr_one, Matrix.one_mul]
 
 end Identity
 
 section Marking
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
-
-theorem mem_center_iff_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {x : X} :
-    e x ∈ Subgroup.center Y ↔ x ∈ Subgroup.center X := by
-  simp only [Subgroup.mem_center_iff]
-  constructor
-  · intro h y
-    apply e.injective
-    rw [map_mul, map_mul, h (e y)]
-  · intro h y
-    obtain ⟨z, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, h z]
 
 theorem largeEvenMarking_unitary (hF : Nat.card F = (2 ^ f) ^ 2) (hf : 1 ≤ f) {m : ℕ}
     (hm : 3 ≤ m) {G : Type} [Group G] (ψ : SU (unitaryInvolution F 2 f) (m + 1) →* G)
@@ -232,7 +219,7 @@ theorem largeEvenMarking_unitary (hF : Nat.card F = (2 ^ f) ^ 2) (hf : 1 ≤ f) 
     rw [MonoidHom.mem_ker]
     show (QuotientGroup.mk (s := (LargeEvenScalars (Fin (m + 1)) F).subgroupOf H) (E u) :
       LargeEvenProj H) = 1 ↔ _
-    rw [QuotientGroup.eq_one_iff, ← mem_center_iff_of_mulEquiv E, hZ]
+    rw [QuotientGroup.eq_one_iff, ← GH74.GLS.LU.Local.mem_center_equiv_iff E, hZ]
   let θ : ↥ψ.range ⧸ Subgroup.center ↥ψ.range ≃* LargeEvenProj H :=
     (QuotientGroup.quotientKerEquivOfSurjective q₁ hq₁).symm.trans
       ((QuotientGroup.quotientMulEquivOfEq (hk₁.trans hk₂.symm)).trans
@@ -344,3 +331,17 @@ theorem ggInnerDiagMarkingAt_PSU_of
 end Genuine
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.RootCentSU
+open Matrix
+open CFSG.LieType.Universal.Unitary
+open InnerDiagSU
+variable {F : Type} [Field F] {σ : F ≃+* F} {n : ℕ}
+
+public theorem isJUnitary_one : IsJUnitary σ (1 : GL (Fin n) F) := by
+  unfold IsJUnitary
+  rw [Units.val_one, conjTr_one, Matrix.one_mul, Matrix.mul_one]
+
+end CFSG.StandardType.RootCentSU

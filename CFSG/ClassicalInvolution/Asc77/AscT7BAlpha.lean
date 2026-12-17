@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7AAlphaTwin
 public import CFSG.ClassicalInvolution.Asc77.AscT7BBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -93,7 +95,7 @@ theorem comm_gen (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) :
 
 theorem isElemAbelian_B (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) :
     IsElemAbelian 2 (Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G)) := by
-  have hcomm := T7A.commutes_closure h.comm_gen
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm h.comm_gen
   refine ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
   rw [pow_two]
   exact h.hB.2 x hx
@@ -118,16 +120,16 @@ theorem closure_23_le (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) :
       Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := by
   rw [Subgroup.closure_le]
   rintro x (rfl | rfl)
-  · exact T7B.mem_closure_thd
-  · exact T7B.mem_closure_snd
+  · exact mem_closure_thd
+  · exact mem_closure_snd
 
 theorem closure_12_le (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) :
     Subgroup.closure ({u₁ * u₂, z} : Set G) ≤
       Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := by
   rw [Subgroup.closure_le]
   rintro x (rfl | rfl)
-  · exact T7B.mem_closure_fst
-  · exact T7B.mem_closure_snd
+  · exact mem_closure_fst
+  · exact mem_closure_snd
 
 theorem closure_13_le (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) :
     Subgroup.closure ({u₁ * u₃, z} : Set G) ≤
@@ -135,7 +137,7 @@ theorem closure_13_le (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) :
   rw [Subgroup.closure_le]
   rintro x (rfl | rfl)
   · exact h.mem_B_13
-  · exact T7B.mem_closure_snd
+  · exact mem_closure_snd
 
 theorem isElemAbelian2_closure_13 (h : Hyp22 p f Ω K K' K₃ z u₁ u₂ u₃) :
     IsElemAbelian2 (Subgroup.closure ({u₁ * u₃, z} : Set G)) 2 := by
@@ -181,7 +183,7 @@ theorem third_le_normalizer_alpha (h2 : C22_2 p f) (h : Hyp22 p f Ω K K' K₃ z
     (Commute.mul_left (h.comm_z₁.symm : Commute u₁ z) (h.comm_z₂.symm : Commute u₂ z)).eq.symm
   have hu₁C : u₁ ∈ Subgroup.centralizer ({z} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr h.comm_z₁.symm
-  have hsub := T7A.isSubnormal_centralizer hΩ hK₃Ω h.hzK₃
+  have hsub := AscE184Sect.isSubnormal_member hΩ hK₃Ω h.hzK₃
   have hc₁ : ⁅u₁, ℓ⁆ ∈ oddCoreOf (Subgroup.centralizer ({z} : Set G)) := by
     have := hΩ.comm_le_oddCore_of_twin hK hK₃Ω h.hK₃K.symm h.std.hz h.hzK₃
       (Subgroup.commutator_mem_commutator h.hu₁.1 hℓ)

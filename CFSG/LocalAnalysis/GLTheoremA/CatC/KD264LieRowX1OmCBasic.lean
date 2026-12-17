@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.CharTwoTransvection
 public import Mathlib
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,17 +21,6 @@ open scoped commutatorElement
 section Basic
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem vec_add_self (w : V) : w + w = 0 := by
-  have h : ((1 : ZMod 2) + 1) • w = 0 := by
-    rw [show ((1 : ZMod 2) + 1) = 0 from rfl, zero_smul]
-  rwa [add_smul, one_smul] at h
-
-theorem vec_neg (w : V) : -w = w := neg_eq_of_add_eq_zero_right (vec_add_self w)
-
-theorem zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
 
 variable (Q : QuadraticForm (ZMod 2) V)
 
@@ -85,14 +78,14 @@ variable (Q) in
 
 theorem rot_apply {a b : V} (h : MinusPair Q a b) (x : V) :
     rot Q a b x = x + (polar Q x a + polar Q x b) • a + polar Q x b • b := by
-  rw [rot, mul_apply_eq_comp, reflect_apply_of_map_eq_one h.qb x,
-    reflect_apply_of_map_eq_one h.qa]
+  rw [rot, mul_apply_eq_comp, ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one h.qb x,
+    ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one h.qa]
   simp only [polar_add_left, QuadraticMap.polar_smul_left, smul_eq_mul, h.ba, mul_one]
   module
 
 theorem rot_apply_left {a b : V} (h : MinusPair Q a b) : rot Q a b a = b := by
   rw [rot_apply h, h.aa, h.ab]
-  have := vec_add_self a
+  have := add_self_V a
   linear_combination (norm := module) this
 
 theorem rot_apply_right {a b : V} (h : MinusPair Q a b) : rot Q a b b = a + b := by
@@ -107,20 +100,12 @@ theorem rot_apply_of_perp {a b x : V} (h : MinusPair Q a b) (hxa : polar Q x a =
   rw [rot_apply h, hxa, hxb]
   simp
 
-theorem pow_three_eq_one_of_braid {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b * a = b * a * b) : (a * b) ^ 3 = 1 := by
-  calc (a * b) ^ 3 = (a * b * a) * (b * a * b) := by
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = (b * a * b) * (b * a * b) := by rw [hab]
-    _ = b * a * (b * b) * a * b := by simp only [mul_assoc]
-    _ = 1 := by rw [hb, mul_one, mul_assoc b a a, ha, mul_one, hb]
-
 theorem rot_pow_three {a b : V} (h : MinusPair Q a b) : rot Q a b ^ 3 = 1 := by
   have h1 := reflect_conj (reflect_mem_orthogonalGroup Q a) b
   have h2 := reflect_conj (reflect_mem_orthogonalGroup Q b) a
-  rw [reflect_inv, reflect_apply_of_map_eq_one h.qa, h.ba, one_smul] at h1
-  rw [reflect_inv, reflect_apply_of_map_eq_one h.qb, h.ab, one_smul, add_comm] at h2
-  exact pow_three_eq_one_of_braid (reflect_mul_self Q a) (reflect_mul_self Q b) (by rw [h1, h2])
+  rw [reflect_inv, ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one h.qa, h.ba, one_smul] at h1
+  rw [reflect_inv, ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one h.qb, h.ab, one_smul, add_comm] at h2
+  exact pow_three_of_braid (reflect_mul_self Q a) (reflect_mul_self Q b) (by rw [h1, h2])
 
 theorem rot_mem_commutator {a b : V} (h : MinusPair Q a b) :
     rot Q a b ∈ ⁅TauCeti.QuadraticMap.orthogonalGroup Q, TauCeti.QuadraticMap.orthogonalGroup Q⁆ := by

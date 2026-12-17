@@ -47,7 +47,7 @@ theorem mem_normalizer_withT_Y_iff (h : d.Hyp) {x : G} (hx : x ∈ d.XC₀) :
   constructor
   · intro hxN
     have hm : x * d.t * x⁻¹ ∈ d.withT d.Y := (mem_normalizer_iff.1 hxN _).1
-      (mem_sup_right (mem_zpowers _))
+      (Subgroup.mem_sup_right (mem_zpowers _))
     rcases (h.mem_withT_Y_iff).1 hm with hY | hY
     · exfalso
       apply h.t_not_mem_Y
@@ -57,12 +57,12 @@ theorem mem_normalizer_withT_Y_iff (h : d.Hyp) {x : G} (hx : x ∈ d.XC₀) :
   · intro hθ
     have hxY : x ∈ normalizer (d.Y : Set G) := h.XC₀_le_normalizer_Y hx
     have hle : d.withT d.Y ≤ (d.withT d.Y).comap (MulAut.conj x).toMonoidHom := by
-      refine sup_le (fun y hy => mem_sup_left ((mem_normalizer_iff.1 hxY y).1 hy)) ?_
+      refine sup_le (fun y hy => Subgroup.mem_sup_left ((mem_normalizer_iff.1 hxY y).1 hy)) ?_
       rw [zpowers_le]
       change x * d.t * x⁻¹ ∈ d.withT d.Y
       rw [show x * d.t * x⁻¹ = (x * d.t * x⁻¹ * d.t) * d.t by
         rw [mul_assoc _ d.t d.t, h.t_mul_t, mul_one]]
-      exact mul_mem (mem_sup_left hθ) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left hθ) (Subgroup.mem_sup_right (mem_zpowers _))
     exact mem_normalizer_fintype fun k hk => hle hk
 
 theorem mem_NHA₂Y_of_crossed_mem (h : d.Hyp) {x : G} (hx : x ∈ d.XC₀)
@@ -87,7 +87,7 @@ theorem D₀_eq_RY_inf_centralizer (h : d.Hyp) :
     d.D₀ = (d.R ⊔ d.Y) ⊓ centralizer ((d.F ⊔ d.V₂ : Subgroup G) : Set G) := by
   refine le_antisymm (le_inf ?_ fun x hx => mem_centralizer_iff.2 fun z hz => ?_) fun c hc => ?_
   · rw [h.sec4_6.2.2.1]
-    exact sup_le (fun a ha => mem_sup_left (mem_sup_left (d.A₂_le_S ha))) le_sup_right
+    exact sup_le (fun a ha => Subgroup.mem_sup_left (Subgroup.mem_sup_left (d.A₂_le_S ha))) le_sup_right
   · exact Y_comm_D₀ (h.FV₂_le_Y hz) hx
   obtain ⟨hcRY, hcC⟩ := Subgroup.mem_inf.1 hc
   have hset := coe_mul_of_left_le_normalizer_right d.R d.Y h.R_le_normalizer_Y
@@ -108,23 +108,23 @@ theorem D₀_eq_RY_inf_centralizer (h : d.Hyp) :
     rw [← h.t_comm_of_mem_L (d.pull_le_L _ hs), mul_assoc, h.t_mul_t, mul_one]
     exact hs
   rcases (mem_sup_zpowers_iff h.t_mul_t hSt).1 hr with hrS | hrS
-  · have hrA : r ∈ d.A₂ := mem_A₂_of_comm_F hrS fun f hf => (hrC f (mem_sup_left hf)).symm
+  · have hrA : r ∈ d.A₂ := mem_A₂_of_comm_F hrS fun f hf => (hrC f (Subgroup.mem_sup_left hf)).symm
     rw [h.sec4_6.2.2.1]
-    exact mul_mem (mem_sup_left hrA) (mem_sup_right hy)
+    exact mul_mem (Subgroup.mem_sup_left hrA) (Subgroup.mem_sup_right hy)
   · exfalso
     have hsA : r * d.t ∈ d.A₂ := mem_A₂_of_comm_F hrS fun f hf => by
       calc r * d.t * f = r * (d.t * f) := by group
         _ = r * (f * d.t) := by rw [← h.t_comm_F hf]
         _ = (r * f) * d.t := by group
-        _ = (f * r) * d.t := by rw [hrC f (mem_sup_left hf)]
+        _ = (f * r) * d.t := by rw [hrC f (Subgroup.mem_sup_left hf)]
         _ = f * (r * d.t) := by group
     have hV : ¬ d.V₂ ≤ d.F := fun hle => by
       have := Subgroup.card_le_of_le hle
       rw [h.card_V₂, d.card_F] at this
       norm_num at this
-    obtain ⟨v, hvV, hvF⟩ := IsConcreteLE.not_le_iff_exists.1 hV
+    obtain ⟨v, hvV, hvF⟩ := not_le_iff_exists_mem_notMem.1 hV
     have hvY : v ∈ d.Y := h.V₂_le_Y hvV
-    have ht1 : d.t * v * d.t ∈ d.F ⊔ d.V₂ := h.t_conj_mem_FV₂ v (mem_sup_right hvV)
+    have ht1 : d.t * v * d.t ∈ d.F ⊔ d.V₂ := h.t_conj_mem_FV₂ v (Subgroup.mem_sup_right hvV)
     have e1 : r * (d.t * v * d.t) = (d.t * v * d.t) * r := (hrC _ ht1).symm
     have e2 : (r * d.t) * v = v * (r * d.t) := (Y_comm_D₀ hvY (h.A₂_le_D₀ hsA)).symm
     have e3 : r * (d.t * v * d.t) = v * r := by
@@ -161,18 +161,18 @@ theorem D₃_le_XC₀ (h : d.Hyp) : d.D₃ ≤ d.XC₀ := fun u hu => by
     exact hX (h.crossed_mem_of_mem_D₃ hu)
   have hle : d.C₀ ≤ d.C₀.comap (MulAut.conj u).toMonoidHom := by
     rw [h.sec4_6.1]
-    refine sup_le (fun x hx => mem_sup_left ((mem_normalizer_iff.1 huD x).1 hx)) ?_
+    refine sup_le (fun x hx => Subgroup.mem_sup_left ((mem_normalizer_iff.1 huD x).1 hx)) ?_
     rw [zpowers_le]
     change u * d.t * u⁻¹ ∈ d.D₀ ⊔ zpowers d.t
     rw [show u * d.t * u⁻¹ = (u * d.t * u⁻¹ * d.t) * d.t by
       rw [mul_assoc _ d.t d.t, h.t_mul_t, mul_one]]
-    exact mul_mem (mem_sup_left hθD) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left hθD) (Subgroup.mem_sup_right (mem_zpowers _))
   exact mem_normalizer_fintype fun x hx => hle hx
 
 theorem exists_mem_XC₀_crossed_not_mem_Y (h : d.Hyp) :
     ∃ x ∈ d.XC₀, x * d.t * x⁻¹ * d.t ∉ d.Y := by
   have hX₄ : d.ι (x₄SU 1 F4.ω one_omega_rel) ∈ d.X₄ := ⟨_, x₄SU_mem _ _ _, rfl⟩
-  obtain ⟨u, hu, w, hw, e⟩ := h.exists_D₃_conj_t (mem_sup_right hX₄)
+  obtain ⟨u, hu, w, hw, e⟩ := h.exists_D₃_conj_t (Subgroup.mem_sup_right hX₄)
   refine ⟨u, h.D₃_le_XC₀ hu, fun hY => ?_⟩
   rw [e] at hY
   have haY : d.ι (x₄SU 1 F4.ω one_omega_rel) ∈ d.Y := by

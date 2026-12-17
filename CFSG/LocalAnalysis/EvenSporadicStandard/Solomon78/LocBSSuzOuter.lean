@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSSuzFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSSuzModel
-public import Certificates.Certificate26681
+import Certificates.Kernel.Sporadic.OddCore.Suz26681
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSSuzOuterCheck
 
 public section
 
@@ -25,7 +26,7 @@ theorem suzOuter_data :
     lettersOK 2 suzWordM0 = true ∧
       eqA 1782 (compA 1782 suzArrV0 (tArr 0)) (compA 1782 (tArr 0) suzArrV0) = true ∧
       suzCentCheck = true ∧ suzCosetCheck = true := by
-  have h := Certificates.certificate26681
+  have h := CertificateChecks.KernelSpor.SuzK0.check26681
   simp only [suzOuterCheck, suzOuterRelOK, Bool.and_eq_true] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
@@ -61,13 +62,13 @@ theorem suz_coset_ne {σ : Equiv.Perm (Fin 42)} (hσ : TabRep suzTabV0 σ) {g : 
   obtain ⟨t, ht, hrep⟩ := rho0_enumerates.complete g hg
   obtain ⟨k, hk, rfl⟩ := exists_getElem!_of_mem ht
   have h := (suzOuter_data).2.2.2
-  simp only [suzCosetCheck, allBelow_eq_true] at h
+  simp only [suzCosetCheck, KS.BfsReplay.allBelow_iff] at h
   have hk' := h k hk
   simp only [Bool.not_eq_true'] at hk'
   have hall : allBelow dGens.size (fun j =>
       comp 42 (comp 42 suzTabV0 suzRangeTabs[k]!) dGens[j]! ==
         comp 42 dGens[j]! (comp 42 suzTabV0 suzRangeTabs[k]!)) = true := by
-    rw [allBelow_eq_true]
+    rw [KS.BfsReplay.allBelow_iff]
     intro j hj
     rw [dGens_size] at hj
     have hd := tabRep_dperm hj

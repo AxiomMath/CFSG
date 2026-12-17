@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineGroups
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_13
 
 public section
 
@@ -34,14 +35,6 @@ theorem bar_gramForm (u v : Fin 3 → F) :
 theorem eq_zero_of_gramForm_eq_zero {u : Fin 3 → F}
     (hu : ∀ y, gramForm h (1 : Matrix (Fin 3) (Fin 3) F) u y = 0) : u = 0 :=
   gramForm_one_separatingLeft h 3 u hu
-
-include h in
-theorem two_ne_zero' : (2 : F) ≠ 0 := by
-  have := h.charP
-  intro h2
-  have : ((2 : ℕ) : F) = 0 := by exact_mod_cast h2
-  rw [CharP.cast_eq_zero_iff F 3] at this
-  omega
 
 @[expose] noncomputable def tauLin (v : Fin 3 → F) : (Fin 3 → F) →ₗ[F] (Fin 3 → F) :=
   (2 / gramForm h (1 : Matrix (Fin 3) (Fin 3) F) v v) •
@@ -97,7 +90,7 @@ theorem tauLin_smul {c : F} (hc : c ≠ 0) : tauLin h (c • v) = tauLin h v := 
   field_simp
 
 theorem tauLin_eq_self_iff (y : Fin 3 → F) : tauLin h v y = y ↔ y ∈ F ∙ v := by
-  have h2 := two_ne_zero' h
+  have h2 := OddStandard.SmallF3.Omega.two_ne_zero_of_unitaryFieldData h
   constructor
   · intro hy
     rw [tauLin_apply] at hy
@@ -133,7 +126,7 @@ theorem toMatrix'_tauLin : LinearMap.toMatrix' (tauLin h v) =
     ring
 
 theorem det_tauLin : LinearMap.det (tauLin h v) = 1 := by
-  have h2 := two_ne_zero' h
+  have h2 := OddStandard.SmallF3.Omega.two_ne_zero_of_unitaryFieldData h
   rw [← LinearMap.det_toMatrix', toMatrix'_tauLin]
   have hdot : (fun j => h.bar (v j)) ⬝ᵥ v = gramForm h (1 : Matrix (Fin 3) (Fin 3) F) v v := by
     rw [gramForm_one_apply]
@@ -163,7 +156,7 @@ theorem tauLin_ne_id : tauLin h v ≠ LinearMap.id := by
     simp [dotProduct, bar_eq_cube h, mul_comm]
   rw [hdot, smul_eq_mul, div_mul_cancel₀ _ hv] at htr
   push_cast at htr
-  exact two_ne_zero' h (by linear_combination -htr + 2 * h3)
+  exact OddStandard.SmallF3.Omega.two_ne_zero_of_unitaryFieldData h (by linear_combination -htr + 2 * h3)
 
 theorem tauMat_mul_self :
     LinearMap.toMatrix' (tauLin h v) * LinearMap.toMatrix' (tauLin h v) = 1 := by
@@ -220,9 +213,9 @@ theorem tauGL_conj {g : GL (Fin 3) F}
       (((g⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ y) = y := fun y => by
     rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.one_mulVec]
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun y => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Units.val_mul, Units.val_mul,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Units.val_mul, Units.val_mul,
     ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, tauGL_mulVec, tauGL_mulVec, tauLin_apply,
     tauLin_apply, Matrix.mulVec_sub, Matrix.mulVec_smul, hgg, hg v v]
   congr 3

@@ -13,54 +13,11 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem nsRG_ggOTwoPrime_subgroupOf_normal {G : Type} [Group G] [Finite G]
-    (Y : Subgroup G) : ((ggOTwoPrime Y).subgroupOf Y).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff (ggOTwoPrime_le Y)]
-  intro h g hh hg
-  have hY : Y.map (MulAut.conj g).toMonoidHom = Y :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hg)
-  have hmem := Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom hh
-  rw [ggOTwoPrime_map_conj, hY] at hmem
-  simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hmem
-
-private theorem nsRG_rankOneIn_isComponentOf {G : Type} [Group G] [Finite G]
-    {Bs K Y : Subgroup G} {r : MulAut ↥Bs}
-    (hK : CFSG.Assembly.IsComponentOf K Y)
-    (hY : Subgroup.centralizer (ggHyperplane Bs r : Set G) ≤ Y)
-    (hq : CFSG.Assembly.IsQuasisimple ↥(ggRankOneIn K Bs r)) :
-    CFSG.Assembly.IsComponentOf (ggRankOneIn K Bs r)
-      (Subgroup.centralizer (ggHyperplane Bs r : Set G)) := by
-  set H := Subgroup.centralizer (ggHyperplane Bs r : Set G)
-  have hSle : ggRankOneIn K Bs r ≤ K ⊓ H := ggOTwoPrime_le _
-  have hKH : CFSG.Assembly.IsSubnormal (K ⊓ H) H := by
-    have h := hK.2.1.inf H
-    rwa [inf_eq_right.mpr hY] at h
-  exact ⟨hSle.trans inf_le_right,
-    CFSG.Assembly.IsSubnormal.step hSle (nsRG_ggOTwoPrime_subgroupOf_normal (K ⊓ H)) hKH, hq⟩
-
-private theorem nsRG_ggFixG_eq_ggHyperplane {G : Type} [Group G] (Bs : Subgroup G)
+public theorem nsRG_ggFixG_eq_ggHyperplane {G : Type} [Group G] (Bs : Subgroup G)
     (r : MulAut ↥Bs) : ggFixG Bs r = ggHyperplane Bs r := by
   have h : ggFix r = MonoidHom.eqLocus (r : ↥Bs →* ↥Bs) (MonoidHom.id ↥Bs) := by
     ext b; rfl
   rw [ggFixG, ggHyperplane, h]
-
-private theorem nsRG_isPComponent_subgroupOf {G : Type} [Group G] [Finite G]
-    {p : ℕ} {K H : Subgroup G} (hp : p.Prime)
-    (hcomp : CFSG.Assembly.IsComponentOf K H) (hpK : p ∣ Nat.card ↥K) :
-    CFSG.IsPComponent p (K.subgroupOf H) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hKH : K ≤ H := hcomp.1
-  have hKn : CFSG.IsComponent (K.subgroupOf H) :=
-    (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hKH).1 hcomp
-  have hnot : ¬ (K.subgroupOf H) ≤ CFSG.pPrimeCore p ↥H := by
-    intro hle
-    have hdvd1 : p ∣ Nat.card ↥(K.subgroupOf H) := by
-      rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv]
-    have hdvd2 : Nat.card ↥(K.subgroupOf H) ∣ Nat.card ↥(CFSG.pPrimeCore p ↥H) :=
-      Subgroup.card_dvd_of_le hle
-    have hpd : p ∣ Nat.card ↥(CFSG.pPrimeCore p ↥H) := hdvd1.trans hdvd2
-    exact (hp.coprime_iff_not_dvd.mp (CFSG.pPrimeCore_coprime_card (p := p) (G := ↥H))) hpd
-  exact CFSG.LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le p hKn hnot
 
 theorem nsRealized_of_quasisimple_rankOne {G : Type} [Group G] [Finite G] {p : ℕ}
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {𝒦 : Finset (Subgroup G)}

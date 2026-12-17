@@ -9,6 +9,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecE3LieMain
 public import CFSG.Quasithin.Vol2.E2TenEight
 public import CFSG.Quasithin.EmptyFaithful.E22PA6
 public import CFSG.Adapters.WholeGroupLayer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -27,31 +28,6 @@ theorem nParam_eq_one_of_isSolvable (hs : Group.IsSolvable Y) (he : Even (Nat.ca
     E1.nParam (⊤ : Subgroup Y) = 1 :=
   le_antisymm (E1.solvable_nParam_le_one inferInstance)
     (Vol2.Ch11.SecE3.one_le_nParam_of_not_odd (Nat.not_odd_iff_even.mpr he))
-
-theorem isSolvable_dihedralGroup (m : ℕ) [NeZero m] : Group.IsSolvable (DihedralGroup m) := by
-  classical
-  let R : Subgroup (DihedralGroup m) := Subgroup.zpowers (DihedralGroup.r 1 : DihedralGroup m)
-  have hRnormal : R.Normal := by
-    refine ⟨fun x hx g => ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rcases g with i | i
-    · refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-      simp [DihedralGroup.r_mul_r]
-    · refine Subgroup.mem_zpowers_iff.mpr ⟨-k, ?_⟩
-      simp [DihedralGroup.sr_mul_r, DihedralGroup.sr_mul_sr, DihedralGroup.inv_sr]
-  have : IsCyclic R := Subgroup.isCyclic_zpowers _
-  let : CommGroup R := IsCyclic.commGroup
-  have hRcard : Nat.card R = m := by rw [Nat.card_zpowers, DihedralGroup.orderOf_r_one]
-  have hQcard : Nat.card (DihedralGroup m ⧸ R) = 2 := by
-    have h := Subgroup.card_eq_card_quotient_mul_card_subgroup R
-    rw [DihedralGroup.nat_card, hRcard] at h
-    have hm : 0 < m := Nat.pos_of_ne_zero (NeZero.ne m)
-    exact (Nat.eq_of_mul_eq_mul_right hm h).symm
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsCyclic (DihedralGroup m ⧸ R) := isCyclic_of_prime_card hQcard
-  let : CommGroup (DihedralGroup m ⧸ R) := IsCyclic.commGroup
-  exact Group.isSolvable_of_ker_le_range R.subtype (QuotientGroup.mk' R)
-    (by rw [QuotientGroup.ker_mk', Subgroup.range_subtype])
 
 theorem nParam_eq_of_dihedral {m : ℕ} [NeZero m] (e : Y ≃* DihedralGroup m) :
     E1.nParam (⊤ : Subgroup Y) = 1 := by
@@ -73,7 +49,7 @@ theorem nParam_eq_of_isSz {j : ℕ} (hY : IsSz j Y) :
 theorem nParam_eq_of_isPSp4 {j : ℕ} (hY : IsPSp4 2 j Y) :
     E1.nParam (⊤ : Subgroup Y) = j := by
   have hs : IsSimpleGroup Y := E2.isSimpleGroup_of_isPSp4 hY
-  have hF : CFSG.generalizedFitting Y = ⊤ := H13.generalizedFitting_eq_top_82
+  have hF : CFSG.generalizedFitting Y = ⊤ := ComponentClassification.Sol76.Sig.sig_generalizedFitting_eq_top
   have hL : IsPSp4 2 j ↥(CFSG.generalizedFitting Y) := by
     rw [hF]
     exact CFSG.SectionRank.statedClassicalModel_of_mulEquiv Subgroup.topEquiv hY

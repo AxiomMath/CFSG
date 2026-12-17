@@ -209,14 +209,6 @@ theorem polar_single_inr (v : Fin (2 * n) → K) (i : Fin n) :
   rw [polar_comm]
   exact (isHypCoord_coordinateQuadPlus i).polar_right v
 
-omit [CharP K 2] in
-theorem exists_unit_ne_one (hq4 : 4 ≤ Nat.card K) : ∃ a : Kˣ, a ≠ 1 := by
-  have h3 : 1 < Nat.card Kˣ := by
-    rw [Nat.card_units]
-    omega
-  have := Finite.one_lt_card_iff_nontrivial.mp h3
-  exact exists_ne 1
-
 theorem exists_R_moving_of_mem_lowPerp (hn : 3 ≤ n) (hq4 : 4 ≤ Nat.card K) (hℓ0 : 0 < ℓ)
     (hQ : ∃ v, coordinateQuadPlus n K v ≠ 0) {v : Fin (2 * n) → K} (hv : v ∈ lowPerp K n ℓ)
     {m : Fin (2 * n) → K} (h1 : lowProj (K := K) (n := n) (ℓ := ℓ) m = 0) (h2 : lowNil P m = 0)
@@ -228,7 +220,7 @@ theorem exists_R_moving_of_mem_lowPerp (hn : 3 ≤ n) (hq4 : 4 ≤ Nat.card K) (
         (fun _ hx v => projLift_lowNil_of_mem_core hQ hx v)).ker,
       projLift hQ ((y : typeACore K P) : matrixProjectiveDerived (coordinateQuadPlus n K)) v ≠
         v := by
-  obtain ⟨a, ha⟩ := exists_unit_ne_one (K := K) hq4
+  obtain ⟨a, ha⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one (K := K) hq4
   set i₀ : Fin n := ⟨0, by omega⟩
   obtain ⟨r, c, -, -, x, hx, hxu, hxm, -⟩ := exists_torus_core P hn hq4 hQ (i := i₀) hℓ0 a
   have hu : (Pi.single (plusIndexEquiv n (.inl i₀)) (1 : K) : Fin (2 * n) → K) ∈ lowSpan K n ℓ :=
@@ -260,7 +252,7 @@ theorem exists_R_moving_of_not_mem_lowPerp (hn : 5 ≤ n) (hℓn : ℓ ≤ n) (h
         (fun _ hx v => projLift_lowNil_of_mem_core hQ hx v)).ker,
       projLift hQ ((y : typeACore K P) : matrixProjectiveDerived (coordinateQuadPlus n K)) v ≠
         v := by
-  obtain ⟨a, ha⟩ := exists_unit_ne_one (K := K) hq4
+  obtain ⟨a, ha⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one (K := K) hq4
   obtain ⟨r, c, hdim, hc0, x, hx, hxu, hxm, hxc⟩ := exists_torus_core P (by omega) hq4 hQ hi a
   have hu : (Pi.single (plusIndexEquiv n (.inl i)) (1 : K) : Fin (2 * n) → K) ∈ lowSpan K n ℓ :=
     single_inl_mem_lowSpan hi
@@ -316,9 +308,9 @@ theorem exists_R_moving_of_not_mem_lowPerp (hn : 5 ≤ n) (hℓn : ℓ ≤ n) (h
       rw [← h']
       module
     have h3 := congrArg (fun z => c.repr z (.inl j)) hU
-    simp only [map_sub, map_smul, Basis.repr_self, map_zero, Finsupp.coe_sub, Finsupp.coe_smul,
+    simp only [map_sub, map_smul, Basis.repr_self, map_zero, FunLike.coe_sub, FunLike.coe_smul,
       Pi.sub_apply, Pi.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one,
-      Finsupp.coe_zero, Pi.zero_apply] at h3
+      FunLike.coe_zero, Pi.zero_apply] at h3
     rw [Finsupp.single_eq_of_ne (by simp [hj0]), mul_zero, sub_zero] at h3
     exact mul_ne_zero hvi ha1 h3
 

@@ -5,6 +5,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverExternalConjugacy
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverExternalFixed
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem external_data_of_mem_normalizer {L : Subgroup X} (hLq : CFSG.Assembly.Is
   have htZ : t ∈ center L := hZ ▸ mem_zpowers t
   set H₀ : Subgroup X := L ⊔ zpowers p with hH₀
   have hLH₀ : L ≤ H₀ := le_sup_left
-  have hpH₀ : p ∈ H₀ := mem_sup_right (mem_zpowers p)
+  have hpH₀ : p ∈ H₀ := Subgroup.mem_sup_right (mem_zpowers p)
   have hH₀N : H₀ ≤ normalizer (L : Set X) := sup_le le_normalizer (zpowers_le.mpr hpN)
   have hcos : ∀ x : H₀, (x : X) ∈ L ∨ (x : X) * p ∈ L := fun x =>
     mem_or_mul_mem_of_mem_sup_zpowers hpN hp2 x.2
@@ -48,7 +49,7 @@ theorem external_data_of_mem_normalizer {L : Subgroup X} (hLq : CFSG.Assembly.Is
   have hesymm : ∀ x : L, (((e.symm x : L₀) : H₀) : X) = x := fun x =>
     subgroupOfEquivOfLe_symm_apply_coe_coe hLH₀ x
   have hL₀q : CFSG.Assembly.IsQuasisimple L₀ :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv e hLq
+    Open.IsQuasisimple.of_mulEquiv e hLq
   set t₀ : L₀ := e.symm t with ht₀def
   have het₀ : e t₀ = t := e.apply_symm_apply t
   have ht₀X : ((t₀ : H₀) : X) = t := hesymm t

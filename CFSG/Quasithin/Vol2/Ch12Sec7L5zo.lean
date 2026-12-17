@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zn
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -268,7 +269,7 @@ theorem card_C0 :
   have hV14 := s.card_V1 h1222
   have hN : V ⊓ s.Qz h1222 ≤ Subgroup.normalizer (U714 T L V z : Set G) :=
     fun x hx => s.H_le_normalizer_U h1222 (V_le_H714 T L V z hx.1)
-  have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hN
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   have hinf : U714 T L V z ⊓ (V ⊓ s.Qz h1222) = V1 T L V := by
     apply le_antisymm
     · exact fun x hx => hn.UV ⟨hx.1, hx.2.1⟩

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7B3c
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -11,12 +15,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-private lemma y7bd_comm_mem {H : Subgroup G} {a b : G} (ha : a ∈ H) (hb : b ∈ H) :
-    ⁅a, b⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
 
 omit [Finite G] in
 private lemma y7bd_conj_mem_closure {a b w g : G}
@@ -37,28 +35,6 @@ private lemma y7bd_conj_mem_closure {a b w g : G}
   · intro u _ hu
     rw [show g * u⁻¹ * g⁻¹ = (g * u * g⁻¹)⁻¹ from by group]
     exact Subgroup.inv_mem _ hu
-
-omit [Finite G] in
-private lemma y7bd_conj_zpow_eq {g z : G} (hz : g * z * g⁻¹ = z) (k : ℤ) :
-    g * z ^ k * g⁻¹ = z ^ k := by
-  rw [← conj_zpow (a := g) (b := z) (i := k), hz]
-
-omit [Finite G] in
-private lemma y7bd_zpow_two_eq_one_or_self {x : G} (hx : x ^ 2 = 1) (k : ℤ) :
-    x ^ k = 1 ∨ x ^ k = x := by
-  have hdvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
-  · left
-    rw [orderOf_eq_one_iff.mp h1, one_zpow]
-  · have hmod := zpow_mod_orderOf x k
-    rw [h2] at hmod
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · left
-      rw [← hmod, show k % ((2 : ℕ) : ℤ) = 0 from by simpa using h0]
-      simp
-    · right
-      rw [← hmod, show k % ((2 : ℕ) : ℤ) = 1 from by simpa using h1]
-      simp
 
 theorem y7b_g_comm_e0 (c : Ctx7 G L) (hb : B5Std c) (hRT : c.s.R ≠ c.s.T) :
     ⁅c.g, c.s.fr.a₁ * c.s.fr.b₁ * c.s.fr.a₂⁆ = c.s.fr.b₁ * c.s.fr.b₂ * c.s.fr.z := by
@@ -182,7 +158,7 @@ theorem y7b_T_inf_cs_le_A (c : Ctx7 G L) (hb : B5Std c) :
         have hfyV1 : ⁅f, y⁆ ∈ V1 c.e := by
           rw [← heq]
           simpa only [hg_inv] using hgnormV1 ⁅f, x⁆ hfxV1
-        have hfyS : ⁅f, y⁆ ∈ c.s.fr.S := y7bd_comm_mem hfS hyS
+        have hfyS : ⁅f, y⁆ ∈ c.s.fr.S := comm_mem_T hfS hyS
         have hfyZ : ⁅f, y⁆ ∈ c.s.fr.Z := by
           have hmem : ⁅f, y⁆ ∈ c.s.H ⊓ V1 c.e :=
             Subgroup.mem_inf.mpr ⟨c.s.sylow_T.1 (s3_S_le_T c.s hfyS), hfyV1⟩
@@ -199,7 +175,7 @@ theorem y7b_T_inf_cs_le_A (c : Ctx7 G L) (hb : B5Std c) :
       have he0xZ : ⁅y56e0 c.s, x⁆ ∈ c.s.fr.Z := by
         have hmem : ⁅y56e0 c.s, x⁆ ∈ c.s.H ⊓ V1 c.e :=
           Subgroup.mem_inf.mpr
-            ⟨y7bd_comm_mem (c.s.sylow_T.1 (s3_S_le_T c.s he0S)) (c.s.sylow_T.1 hxT),
+            ⟨comm_mem_T (c.s.sylow_T.1 (s3_S_le_T c.s he0S)) (c.s.sylow_T.1 hxT),
               he0xV1⟩
         rwa [y7b_H_inf_V1 c hb] at hmem
       have hdecomp0 : ⁅y56e0 c.s, x⁆ = ⁅y56e0 c.s, c.g⁆ * (c.g * ⁅y56e0 c.s, r⁆ * c.g⁻¹) := by
@@ -211,7 +187,7 @@ theorem y7b_T_inf_cs_le_A (c : Ctx7 G L) (hb : B5Std c) :
       have hconjZ : c.g * ⁅y56e0 c.s, y⁆ * c.g⁻¹ ∈ c.s.fr.Z := by
         rw [SFrame.Z] at he0yZ ⊢
         obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp he0yZ
-        rw [← hk, y7bd_conj_zpow_eq hz k]
+        rw [← hk, ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.Pf52Aut.conj_zpow_fix hz k]
         exact Subgroup.mem_zpowers_iff.mpr ⟨k, rfl⟩
       have he0gZ : ⁅y56e0 c.s, c.g⁆ ∈ c.s.fr.Z := by
         have h : ⁅y56e0 c.s, c.g⁆
@@ -235,7 +211,7 @@ theorem y7b_T_inf_cs_le_A (c : Ctx7 G L) (hb : B5Std c) :
       have hzz : c.s.fr.z ^ 2 = 1 := (s3_srel hb.hH.hS hb.hH.hZ c.s).z_sq
       rw [SFrame.Z, Subgroup.mem_zpowers_iff] at hb12Z
       obtain ⟨k, hk⟩ := hb12Z
-      rcases y7bd_zpow_two_eq_one_or_self hzz k with hk1 | hkz
+      rcases rankBound_zpow_cases hzz k with hk1 | hkz
       · exact hw1 (by rw [← hk, hk1])
       · exact hwz (by rw [← hk, hkz])
 

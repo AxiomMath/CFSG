@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec108BarLift
 public import CFSG.RankThree.GF2n.Stroth80.Sec108Levi
 public import CFSG.RankThree.GF2n.Stroth80.Sec108SLComm
 public import CFSG.RankThree.GF2n.Stroth80.Sec103ATools
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -23,12 +24,6 @@ theorem Ctx.four_le_card_K (hc : Ctx M Q Z B) (AM : Smith81.Smith23E1.ActionMode
   rw [AM.glob.card]
   exact hc.hyp.q4
 
-theorem Sec108Data.root_le_CN (D : Sec108Data hc t Y) : Y ≤ hc.CN t := by
-  rw [D.CN_eq]
-  intro y hy
-  exact Subgroup.mem_sup_right ⟨CFSG.RankThree.GF2n.Stroth80.Sit.le_QB D.sit hy,
-    (Subgroup.mem_inf.mp ((smith_1_12 D.sit).1 hy)).1⟩
-
 theorem Sec108Data.bar_root_le_centralizer [(Q.subgroupOf M).Normal] (D : Sec108Data hc t Y) :
     bar M Q Y ≤ Subgroup.centralizer (bar M Q (Rt M (LB M Q B) t) : Set (Mbar M Q)) := by
   intro y hy
@@ -43,31 +38,6 @@ private theorem e₀_ne_zero (K : Type) [Field K] : Sec108.e₀ K ≠ 0 := by
   have h0 := congrFun h 0
   simp [Sec108.e₀] at h0
 
-private theorem exists_sl_mulVec_eq {K : Type} [Field K] {x y : Fin 3 → K}
-    (hx : x ≠ 0) (hy : y ≠ 0) :
-    ∃ P : Matrix.SpecialLinearGroup (Fin 3) K,
-      (P : Matrix (Fin 3) (Fin 3) K) *ᵥ x = y := by
-  obtain ⟨A, hA, hAy⟩ :=
-    CFSG.ClassicalGroups.SpecialLinear.exists_statedSL_mulVec_eq (m := 3) (by norm_num) hx hy
-  exact ⟨⟨(A : Matrix (Fin 3) (Fin 3) K),
-    CFSG.Open.StatedAPI.mem_statedSL_iff.mp hA⟩, hAy⟩
-
-private theorem sl_inv_coe {K : Type} [Field K]
-    (P : Matrix.SpecialLinearGroup (Fin 3) K) :
-    ((P⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      ((P : Matrix (Fin 3) (Fin 3) K))⁻¹ := by
-  rw [Matrix.SpecialLinearGroup.coe_inv]
-  exact (Matrix.inv_eq_right_inv
-    (by rw [Matrix.mul_adjugate, P.2, one_smul])).symm
-
-private theorem sl_inv_mul {K : Type} [Field K]
-    (P : Matrix.SpecialLinearGroup (Fin 3) K) :
-    ((P⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
-      (P : Matrix (Fin 3) (Fin 3) K) = 1 := by
-  rw [sl_inv_coe P]
-  exact Matrix.nonsing_inv_mul (P : Matrix (Fin 3) (Fin 3) K)
-    (by rw [Matrix.SpecialLinearGroup.det_coe]; exact isUnit_one)
-
 private theorem sl_conj_mul {K : Type} [Field K]
     (P : Matrix.SpecialLinearGroup (Fin 3) K) (A B : Matrix (Fin 3) (Fin 3) K) :
     ((P⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
@@ -76,7 +46,7 @@ private theorem sl_conj_mul {K : Type} [Field K]
           (P : Matrix (Fin 3) (Fin 3) K)) *
         (((P⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * B *
           (P : Matrix (Fin 3) (Fin 3) K)) := by
-  rw [sl_inv_coe P]
+  rw [coe_inv_special P]
   have hP : IsUnit ((P : Matrix (Fin 3) (Fin 3) K).det) := by
     rw [Matrix.SpecialLinearGroup.det_coe]
     exact isUnit_one
@@ -90,7 +60,7 @@ private theorem sl_conj_eq_one {K : Type} [Field K]
     (P : Matrix.SpecialLinearGroup (Fin 3) K) {A : Matrix (Fin 3) (Fin 3) K}
     (h : ((P⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * A *
       (P : Matrix (Fin 3) (Fin 3) K) = 1) : A = 1 := by
-  rw [sl_inv_coe P] at h
+  rw [coe_inv_special P] at h
   have hP : IsUnit ((P : Matrix (Fin 3) (Fin 3) K).det) := by
     rw [Matrix.SpecialLinearGroup.det_coe]
     exact isUnit_one
@@ -110,7 +80,7 @@ private theorem sl_conj_apply {K : Type} [Field K]
         ((P : Matrix (Fin 3) (Fin 3) K) * B *
           ((P⁻¹ : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) *
         (P : Matrix (Fin 3) (Fin 3) K) = B := by
-  rw [sl_inv_coe P]
+  rw [coe_inv_special P]
   have hP : IsUnit ((P : Matrix (Fin 3) (Fin 3) K).det) := by
     rw [Matrix.SpecialLinearGroup.det_coe]
     exact isUnit_one
@@ -138,7 +108,7 @@ theorem Sec108Data.exists_frameB :
       ∑ i, ((P : Matrix (Fin 3) (Fin 3) AM.K) *ᵥ Sec108.e₀ AM.K) i • (D.bV AM i : AM.M₀.E) ∈
         D.Bsp AM := by
   obtain ⟨β, hβ, hβB⟩ := D.exists_coord_Bsp AM
-  obtain ⟨P, hP⟩ := exists_sl_mulVec_eq (e₀_ne_zero AM.K) hβ
+  obtain ⟨P, hP⟩ := Quasithin.C41Pf.SL3N.exists_sl3_mulVec_eq (e₀_ne_zero AM.K) hβ
   exact ⟨P, by rw [hP]; exact hβB⟩
 
 noncomputable def Sec108Data.frameB : Matrix.SpecialLinearGroup (Fin 3) AM.K :=
@@ -157,7 +127,7 @@ theorem Sec108Data.frameB_mem_Bsp :
 private theorem rhoMat_eq_one_of_matV_eq_one (r : ↥(Rt M (LB M Q B) t))
     (h : D.matV AM ⟨(r : G), D.Rt_le_H0 r.2⟩ = 1) : D.rhoMat AM r = 1 := by
   rw [Sec108Data.rhoMat, h, mul_one]
-  exact sl_inv_mul (D.frameB AM)
+  exact slCoeInvMul (D.frameB AM)
 
 private theorem matV_eq_one_of_rhoMat_eq_one (r : ↥(Rt M (LB M Q B) t))
     (h : D.rhoMat AM r = 1) :
@@ -168,7 +138,7 @@ theorem Sec108Data.rhoMat_one : D.rhoMat AM 1 = 1 := by
   have h1 : (⟨((1 : ↥(Rt M (LB M Q B) t)) : G), D.Rt_le_H0 (1 : ↥(Rt M (LB M Q B) t)).2⟩ :
       ↥(H0 M Z)) = 1 := Subtype.ext rfl
   rw [Sec108Data.rhoMat, h1, D.matV_one AM, mul_one]
-  exact sl_inv_mul (D.frameB AM)
+  exact slCoeInvMul (D.frameB AM)
 
 theorem Sec108Data.rhoMat_mul (r r' : ↥(Rt M (LB M Q B) t)) :
     D.rhoMat AM (r * r') = D.rhoMat AM r * D.rhoMat AM r' := by

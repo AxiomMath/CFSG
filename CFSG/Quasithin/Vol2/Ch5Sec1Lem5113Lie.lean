@@ -9,6 +9,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6ResidualAll
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLattice
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBin
 public import CFSG.Quasithin.Background.C58Blocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -30,7 +35,7 @@ theorem isRank2LieChar2_of_is2F4 {Y : Type} [Group Y] {f : ℕ} (h : Is2F4 f Y) 
 theorem residualOvergroups_of_isSL3 {Y : Type} [Group Y] [Finite Y] {f : ℕ}
     (h : IsSL3 (2 ^ f) Y) {U : Subgroup Y} (hU : IsSylowTwoOf U ⊤) : ResidualOvergroups Y U := by
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := h
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   let φ : Matrix.SpecialLinearGroup (Fin 3) K ≃* Y :=
     (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 K).trans e.symm
   have hres := Vol2Native.A312L.linear_three_residual_of_cover ⟨f, hK⟩ φ.toMonoidHom
@@ -43,7 +48,7 @@ theorem residualOvergroups_of_isSL3 {Y : Type} [Group Y] [Finite Y] {f : ℕ}
     (K := K) 2 (n := 3) (by norm_num)
   have hU₀ : IsSylowTwoOf
       ((CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular 3 K).map φ.toMonoidHom) ⊤ := by
-    have h1 := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    have h1 := L32A.C.SkPf.isSylowTwoOf_sylow P
     rw [hP] at h1
     have h2 := (Setup.Layer.isSylowTwoOf_map_mulEquiv φ).mpr h1
     rwa [Subgroup.map_top_of_surjective _ φ.surjective] at h2
@@ -70,8 +75,8 @@ variable {Γ : Type} [Group Γ] [Finite Γ]
 
 theorem le_of_perfect_of_le_sup {Q A P : Subgroup Γ} (hQ : ⁅Q, Q⁆ = Q) (hQAP : Q ≤ A ⊔ P)
     (hP : IsPGroup 2 P) (hPA : P ≤ Subgroup.normalizer (A : Set Γ)) : Q ≤ A :=
-  (perfect_le_oTwoUpper le_rfl (Subgroup.isPerfect_iff.mpr hQ)).trans
-    (C58.oTwoUpper_le_of_le_sup hQAP hP hPA)
+  (B1Red.perfect_le_oTwoUpper' le_rfl (Subgroup.isPerfect_iff.mpr hQ)).trans
+    (SBd2.oTwoUpper_le_of_le_sup_two hQAP hP hPA)
 
 theorem perfectCore_sup_eq {A P : Subgroup Γ} (hA : ⁅A, A⁆ = A) (hP : IsPGroup 2 P)
     (hPA : P ≤ Subgroup.normalizer (A : Set Γ)) : perfectCore (A ⊔ P) = A :=
@@ -91,22 +96,6 @@ theorem eq_of_isSubnormal_of_le_sup {K₁ Q : Subgroup Γ} :
     exact le_antisymm hAM (le_of_perfect_of_le_sup hK (hle.trans (sup_le_sup_right hK₁A Q)) hQ
       (hQK.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer hAM).mp hN)))
 
-theorem mem_normalizer_of_normal_sylow {R U : Subgroup Γ} (hU : IsSylowTwoOf U R)
-    (hRU : R ≤ Subgroup.normalizer (U : Set Γ)) {g : Γ}
-    (hg : g ∈ Subgroup.normalizer (R : Set Γ)) : g ∈ Subgroup.normalizer (U : Set Γ) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set P := U.map (MulAut.conj g).toMonoidHom with hP
-  have hPR : P ≤ R := by
-    rintro _ ⟨u, hu, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg u).mp (hU.1 hu)
-  have hP2 : IsPGroup 2 P := hU.2.1.map _
-  have h2 := IsPGroup.to_sup_of_normal_right' hP2 hU.2.1 (hPR.trans hRU)
-  have heq := hU.eq_of_le le_sup_right (sup_le hPR hU.1) h2
-  have hPU : P ≤ U := heq ▸ le_sup_left
-  have hPeq : P = U := Subgroup.eq_of_le_of_card_ge hPU
-    (by rw [hP, Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  exact A38.map_conj_eq_iff.mp hPeq
-
 theorem map_eq_of_residualOvergroupsAt {S : Type} [Group S] [Finite S] {U : Subgroup S}
     {P : Fin 2 → Subgroup S} (hP : ResidualOvergroupsAt S U P) {A : Subgroup S}
     (hA : ⁅A, A⁆ = A) (hA1 : A ≠ ⊥) (hU2 : IsPGroup 2 U)
@@ -120,7 +109,7 @@ theorem map_eq_of_residualOvergroupsAt {S : Type} [Group S] [Finite S] {U : Subg
       (Group.isSolvable_of_isSolvable_injective
         (f := Subgroup.inclusion (le_sup_left : A ≤ A ⊔ U)) (Subgroup.inclusion_injective _))
   have h := hP.2.2.2.2.2 α hα hαU (A ⊔ U) le_sup_right hne hns
-  rwa [Vol2Native.A312L.dInf_eq_perfectCore, perfectCore_sup_eq hA hU2 hUA] at h
+  rwa [A5.Kc3G2.dInf_eq_perfectCore', perfectCore_sup_eq hA hU2 hUA] at h
 
 theorem exists_solvable_max_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
     (h : ∃ U P : Subgroup A, IsSylowTwoOf U ⊤ ∧ U ≤ P ∧ P ⋖ ⊤ ∧ Group.IsSolvable ↥P) :
@@ -181,7 +170,7 @@ theorem lie_normalizes
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsimple : IsSimpleGroup (O2Q K) := by
     rcases htype with ⟨hS, -⟩ | ⟨hL2, -⟩
-    · exact isSimpleGroup_of_psl2_or_sz (Or.inr hS)
+    · exact E2.isSimpleGroup_of_psl_or_sz (Or.inr hS)
     · exact isSimpleGroup_of_lieModel_PSL2 hL2
   have hKX : K ≤ X := l.le_X
   have hKKh : K ≤ Kh := l.le_hat
@@ -202,7 +191,7 @@ theorem lie_normalizes
     fun h' => hres (exists_solvable_max_of_mulEquiv eH.symm h')
   set Ub := o2Img X S ⊓ Y with hUb
   have hUbY : IsSylowTwoOf Ub Y :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp l.hatBar_cComp) l.sylowBar
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp l.hatBar_cComp) l.sylowBar
   set U := Ub.subgroupOf Y with hU
   have hUS : IsSylowTwoOf U ⊤ := isSylowTwoOf_top_subgroupOf hUbY
   set Kb := modO2Image X K with hKb
@@ -303,10 +292,10 @@ theorem lie_normalizes
     have hR' : Ab ⊓ Y ≤ Subgroup.normalizer ((Ub : Subgroup (O2Q X)) : Set (O2Q X)) := by
       intro z hz
       have := hZN (show (⟨z, hz.2⟩ : ↥Y) ∈ ZS from hz)
-      exact mem_normalizer_of_mem_normalizer_subgroupOf hUbY.1 this
+      exact OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hUbY.1 this
     have hUbR : IsSylowTwoOf Ub (Ab ⊓ Y) := A4.isSylowTwoOf_mono hUbY
       (le_inf (inf_le_left.trans hSAb) inf_le_right) inf_le_right
-    refine mem_normalizer_of_normal_sylow hUbR hR' ?_
+    refine C126.Nat.le_normalizer_of_normal_sylow hUbR hR' ?_
     exact Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Subgroup.le_normalizer hmbAb, hmbY⟩
   set α := Y.normalizerMonoidHom ⟨mb, hmbY⟩ with hα
@@ -357,7 +346,7 @@ theorem lie_normalizes
         (Subgroup.mem_sup_right ⟨_, h2', rfl⟩)
     intro x hx
     exact hmK ⟨x, hx, rfl⟩
-  exact mem_normalizer_of_conj_mem' hconj
+  exact mem_normalizer_of_forall_conj_mem hconj
 
 end EmbLoc
 
@@ -372,7 +361,7 @@ theorem eq_of_isSimpleGroup (hs : IsSimpleGroup (O2Q (oTwoUpper H))) : K₁ = oT
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set K := oTwoUpper H with hKdef
   have hK₁K : K₁ ≤ K := e.K₁_le_K
-  have hsub : IsSubnormal K₁ K := A4.subnormal_of_le_of_le e.comp.2.2.1 hK₁K (oTwoUpper_le H)
+  have hsub : IsSubnormal K₁ K := A3.subnormal_of_le_of_le e.comp.2.2.1 hK₁K (oTwoUpper_le H)
   have hKperf : ⁅K, K⁆ = K := by
     rw [hKdef, e.closure]
     exact A3.conjClosure_perfect e.comp.2.1
@@ -380,7 +369,7 @@ theorem eq_of_isSimpleGroup (hs : IsSimpleGroup (O2Q (oTwoUpper H))) : K₁ = oT
   have hsub' : ((K₁.subgroupOf K).map π).IsSubnormal := by
     have h1 : IsSubnormal (K₁.subgroupOf K) (K.subgroupOf K) := A4.subnormal_subgroupOf K hsub
     rw [Subgroup.subgroupOf_self] at h1
-    exact (A3.subnormal_top_iff.mp h1).map (QuotientGroup.mk'_surjective _)
+    exact (IsSubnormal.top_iff.mp h1).map (QuotientGroup.mk'_surjective _)
   rcases hsub'.eq_bot_or_top_of_isSimpleGroup hs with hbot | htop
   · exfalso
     have hle : K₁.subgroupOf K ≤ CFSG.pCore 2 ↥K := by
@@ -421,7 +410,7 @@ theorem lie_normalizes
   have h := e.hyp.toHyp5_0_1
   have hsimple : IsSimpleGroup (O2Q (oTwoUpper H)) := by
     rcases htype with ⟨hS, -⟩ | ⟨hL2, -⟩
-    · exact isSimpleGroup_of_psl2_or_sz (Or.inr hS)
+    · exact E2.isSimpleGroup_of_psl_or_sz (Or.inr hS)
     · exact isSimpleGroup_of_lieModel_PSL2 hL2
   have heq : K₁ = oTwoUpper H := e.eq_of_isSimpleGroup hsimple
   have hcl : conjClosure Kh₁ T = Kh₁ := e.conjClosure_hat_eq_of_eq heq
@@ -437,12 +426,12 @@ theorem lie_normalizes
     infer_instance
   have hBs : Group.IsSolvable ↥(borelL T L) := by
     rw [← h.borelL_eq_sup hD, sup_comm]
-    exact A3.isSolvable_sup_of_le_normalizer (hD.1.trans inf_le_right)
+    exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer (hD.1.trans inf_le_right)
   have hBTs : Group.IsSolvable ↥(borelL T L ⊔ T) := by
     have : Group.IsSolvable ↥T := by
       have := h.sylow.1.isNilpotent
       infer_instance
-    exact A3.isSolvable_sup_of_le_normalizer h.T_le_normalizer_borel
+    exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer h.T_le_normalizer_borel
   have hA₀s : Group.IsSolvable ↥((borelL T L ⊔ T) ⊓ X) :=
     Group.isSolvable_of_isSolvable_injective
       (f := Subgroup.inclusion (inf_le_left : (borelL T L ⊔ T) ⊓ X ≤ _))
@@ -464,5 +453,49 @@ theorem stmt5_1_13_loc_lie_of
     hmodd
   exact (⟨hs, hnab, hQ, hOX, hSX, hKX, hK, hSK, hhat, hlt⟩ : EmbLoc G S X K Kh).lie_normalizes
     h37 h38 hF htype hres hSA hAX hAs hm hmodd
+
+end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13
+open CFSG.Open
+open CFSG.LieType.BorelTits
+open CFSG.Quasithin
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mem_normalizer_of_mk_mem_normalizer {X K : Subgroup G} (hKX : K ≤ X) (hK : ⁅K, K⁆ = K)
+    (hOK : pCoreOf 2 X ≤ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ X)
+    (hxK : QuotientGroup.mk' (CFSG.pCore 2 ↥X) ⟨x, hx⟩ ∈
+      Subgroup.normalizer ((modO2Image X K : Subgroup (O2Q X)) : Set (O2Q X))) :
+    x ∈ Subgroup.normalizer (K : Set G) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hmK : ∀ y ∈ K, x * y * x⁻¹ ∈ K ⊔ pCoreOf 2 X := by
+    intro y hy
+    have hyX : y ∈ X := hKX hy
+    obtain ⟨z, hz, hzy⟩ := (Subgroup.mem_normalizer_iff.mp hxK
+      (QuotientGroup.mk' (CFSG.pCore 2 ↥X) ⟨y, hyX⟩)).mp ⟨⟨y, hyX⟩, hy, rfl⟩
+    have h2 : z⁻¹ * (⟨x, hx⟩ * ⟨y, hyX⟩ * ⟨x, hx⟩⁻¹) ∈ CFSG.pCore 2 ↥X := by
+      have h' : QuotientGroup.mk' (CFSG.pCore 2 ↥X) z =
+          QuotientGroup.mk' (CFSG.pCore 2 ↥X) (⟨x, hx⟩ * ⟨y, hyX⟩ * ⟨x, hx⟩⁻¹) := by
+        rw [hzy, map_mul, map_mul, map_inv]
+      rwa [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at h'
+    have h2' : z⁻¹ * (⟨x, hx⟩ * ⟨y, hyX⟩ * ⟨x, hx⟩⁻¹) ∈ CFSG.Open.pCore 2 ↥X := by
+      exact h2
+    have h3 : x * y * x⁻¹ = (z : G) *
+        ((z⁻¹ * (⟨x, hx⟩ * ⟨y, hyX⟩ * ⟨x, hx⟩⁻¹) : ↥X) : G) := by
+      simp
+    rw [h3]
+    exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hz))
+      (Subgroup.mem_sup_right ⟨_, h2', rfl⟩)
+  have hle : K.map (MulAut.conj x).toMonoidHom ≤ K := by
+    refine le_of_perfect_of_le_sup (by rw [← Subgroup.map_commutator, hK]) ?_
+      (pCoreOf_isPGroup 2 X) hOK
+    rintro _ ⟨y, hy, rfl⟩
+    exact hmK y hy
+  have hcard : Nat.card (K.map (MulAut.conj x).toMonoidHom) = Nat.card K :=
+    Subgroup.card_map_of_injective (MulAut.conj x).injective
+  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge hle hcard.ge)
 
 end CFSG.Quasithin.H13

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma410A
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma414Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -16,11 +19,11 @@ theorem exists_isSylowOf_ge_le_normalizer {p : ℕ} [Fact p.Prime] {X A B : Subg
     (hAX : A ≤ normalizer (X : Set G)) (hBX : B ≤ X) (hAB : IsPGroup p ↥(A ⊔ B)) :
     ∃ T : Subgroup G, IsSylowOf p T X ∧ B ≤ T ∧ A ≤ normalizer (T : Set G) := by
   have hYN : X ⊔ A ≤ normalizer (X : Set G) := sup_le le_normalizer hAX
-  obtain ⟨S, hS, hABS⟩ := exists_isSylowOf_ge_of_le
+  obtain ⟨S, hS, hABS⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge
     (sup_le (le_sup_right : A ≤ X ⊔ A) (hBX.trans le_sup_left)) hAB
   refine ⟨S ⊓ X, hS.inf_of_le_normalizer le_sup_left hYN,
     le_inf (le_sup_right.trans hABS) hBX, fun a ha => ?_⟩
-  exact mem_normalizer_inf' (le_normalizer (hABS (mem_sup_left ha))) (hAX ha)
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (hABS (Subgroup.mem_sup_left ha))) (hAX ha)
 
 structure Foote410Config (M : Subgroup G) (g : G) (E Q : Subgroup G) (t : G) : Prop where
   hinv : ¬ ∃ x ∈ coreActionKernel M ⊓ coreActionKernel (conjugate M g), orderOf x = 2
@@ -44,7 +47,7 @@ theorem Foote410Config.eq_bot {M : Subgroup G} {g : G} {E Q : Subgroup G} {t : G
     (hc : Foote410Config M g E Q t) {P : Subgroup G} (hP : IsPGroup 2 P)
     (hPC : P ≤ coreActionKernel M ⊓ coreActionKernel (conjugate M g)) : P = ⊥ := by
   by_contra hne
-  obtain ⟨x, hxP, hx, -⟩ := exists_involution_central hP hne
+  obtain ⟨x, hxP, hx, -⟩ := exists_central_involution_of_ne_bot hP hne
   exact hc.hinv ⟨x, hPC hxP, hx⟩
 
 theorem Foote410Config.eq_one {M : Subgroup G} {g : G} {E Q : Subgroup G} {t : G}
@@ -85,13 +88,13 @@ theorem exists_foote410Config
     intro P hP x hxP hxC hxC'
     have hbot : P ⊓ (C ⊓ C') = ⊥ := by
       by_contra hne
-      obtain ⟨y, hyP, hy, -⟩ := exists_involution_central (hP.to_le inf_le_left) hne
+      obtain ⟨y, hyP, hy, -⟩ := exists_central_involution_of_ne_bot (hP.to_le inf_le_left) hne
       exact hinv ⟨y, (mem_inf.mp hyP).2, hy⟩
     have hx : x ∈ P ⊓ (C ⊓ C') := mem_inf.mpr ⟨hxP, mem_inf.mpr ⟨hxC, hxC'⟩⟩
     rw [hbot] at hx
     exact (mem_bot).mp hx
   have hEC : ∀ x ∈ E, x ∈ C → x = 1 := fun x hx hxC => h2 E hEp x hx hxC (hEC' hx)
-  obtain ⟨P, hP, hEP⟩ := exists_isSylowOf_ge_of_le hE hEp
+  obtain ⟨P, hP, hEP⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hE hEp
   have hPE : P = E := by
     rcases le_normalizer_conjugate_or_eq h h47 hST hFI htype hM (hP.le.trans inf_le_left)
       (hP.le.trans inf_le_right) hP.isPGroup
@@ -102,7 +105,7 @@ theorem exists_foote410Config
   have hESyl : IsSylowOf 2 E (C' ⊓ N) := hPE ▸ hP
   set D := C ⊓ N' with hD
   have hED : E ≤ normalizer (D : Set G) := fun e he =>
-    mem_normalizer_inf' (normalizer_le_normalizer_coreActionKernel M (hEN he))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (normalizer_le_normalizer_coreActionKernel M (hEN he))
       (le_normalizer ((hEC'.trans (fun c hc => (mem_coreActionKernel.mp hc).1)) he))
   obtain ⟨Q₁, hQ₁, -, hEQ₁⟩ := exists_isSylowOf_ge_le_normalizer hED (bot_le : ⊥ ≤ D)
     (by rw [sup_bot_eq]; exact hEp)
@@ -134,10 +137,10 @@ theorem exists_foote410Config
     foote_cor_4_8_iv h h47 hST hM' (hE₀E.trans hEC') hE₀ le_rfl
       (centralizer_le_normalizer _ (mem_inf.mp (hFC hf)).2)⟩
   have hFp : IsPGroup 2 F := IsPGroup.of_card (n := 3) (by rw [hF8]; norm_num)
-  obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf hQ₁ hFD hFp
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hQ₁ hFD hFp
   have hF'Q : conjugate F k ≤ Q₁ := conjugate_le_of_forall hk
   have hF'2 := sq_eq_one_of_mem_conjugate hF2 k
-  have hF'8 : Nat.card (conjugate F k) = 8 := by rw [card_conjugate_eq_card, hF8]
+  have hF'8 : Nat.card (conjugate F k) = 8 := by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hF8]
   have hM'N : ¬ M' ≤ N := by
     intro hle
     obtain ⟨w, hwE, hw1, -⟩ := exists_ne_of_isKleinFour hE₀ 1

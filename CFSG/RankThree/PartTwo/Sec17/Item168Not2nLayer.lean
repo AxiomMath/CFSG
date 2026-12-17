@@ -8,6 +8,7 @@ import CFSG.GH74.Generic.BProg.B3.S3Sec29I
 import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.RankThree.PartTwo.Sec15.HypS
 public import CFSG.RankThree.PartTwo.Sec17.Item174LayerE
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -31,7 +32,7 @@ theorem eq_bot_of_perfect_of_le_centralizer {H : Type*} [Group H] [Finite H]
   have hKF : K ≤ CFSG.fittingSubgroup H := by
     have := (hF.trans (le_of_eq (by rw [hFs]))).trans (CFSG.centralizer_generalizedFitting_le H)
     rwa [hFs] at this
-  refine CFSG.GH74.Generic.BProg.B3.S3Sec29I.eq_bot_of_perfect_of_solvable hK ?_
+  refine AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable hK ?_
   exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hKF)
     (Subgroup.inclusion_injective hKF)
 
@@ -52,7 +53,7 @@ theorem centralizer_oTwo_quotient_pPrimeCore_le_of_layer {H : Type*} [Group H] [
   rw [← pCore_two_eq_oTwo]
   set CP := Subgroup.centralizer (P : Set H) with hCP
   have hCPs : Group.IsSolvable ↥CP := by
-    refine CFSG.GH74.Generic.S1.isSolvable_of_forall_perfect fun T hT => ?_
+    refine isSolvable_of_forall_perfect fun T hT => ?_
     have hK : ⁅T.map CP.subtype, T.map CP.subtype⁆ = T.map CP.subtype := by
       rw [← Subgroup.map_commutator, hT]
     have hKP : T.map CP.subtype ≤ CP := Subgroup.map_subtype_le T

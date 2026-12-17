@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42MStruct2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -34,7 +35,7 @@ theorem lay_cen_eq_one (hN : FF79LemmaN) (hQ : FF84.LemmaQ) {x : G} (hx : x ∈ 
   have : IsSimpleGroup ↥Λ := S.Λiso.simple
   have : IsSimpleGroup ↥Δ := S.Δiso.simple
   rw [S.Lay_eq hN hQ] at hx
-  obtain ⟨d, hd, k, hk, rfl⟩ := m42_mem_sup_of_comm
+  obtain ⟨d, hd, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm
     (fun a ha y hy => (S.comm_ΛΔ hN hQ y hy a ha).symm) hx
   have hd1 : d = 1 := by
     refine m42_center_trivial S.Δ_nonab hd fun y hy => ?_
@@ -76,7 +77,7 @@ theorem three_cen_eq_one (hN : FF79LemmaN) (hQ : FF84.LemmaQ) {x : G} (hxH : x �
     · exact m42_mem_cen (hxΔ _ S.e_Δ).symm
     · exact m42_mem_cen (hxΛ _ S.f_Λ).symm
   have hc : ∀ y ∈ Subgroup.closure ({e, f} : Set G), x * y = y * x := fun y hy =>
-    m42_cen_comm (hxP hy)
+    cen_comm (hxP hy)
   have hPnor : Subgroup.zpowers x ≤ Nor (Subgroup.closure ({e, f} : Set G)) := by
     rw [Subgroup.zpowers_le]
     refine Subgroup.mem_normalizer_iff.mpr fun y => ?_
@@ -137,13 +138,13 @@ theorem two_cen_eq_one (hN : FF79LemmaN) (hQ : FF84.LemmaQ) {z : G} (hzH : z ∈
     intro h hh n hn
     refine ⟨⟨H.mul_mem (H.mul_mem hh (hZH hn)) (H.inv_mem hh), ?_⟩, ?_⟩
     · refine m42_mem_cenS fun y hy => ?_
-      have h1 := m42_cenS_comm hn.1.2 (S.Λ_normal hN hQ h⁻¹ (H.inv_mem hh) y hy)
+      have h1 := FF81.S36.t₀_comm hn.1.2 (S.Λ_normal hN hQ h⁻¹ (H.inv_mem hh) y hy)
       simp only [inv_inv] at h1
       calc y * (h * n * h⁻¹) = h * ((h⁻¹ * y * h) * n) * h⁻¹ := by group
         _ = h * (n * (h⁻¹ * y * h)) * h⁻¹ := by rw [h1]
         _ = (h * n * h⁻¹) * y := by group
     · refine m42_mem_cenS fun y hy => ?_
-      have h1 := m42_cenS_comm hn.2 (S.Δ_normal hN hQ h⁻¹ (H.inv_mem hh) y hy)
+      have h1 := FF81.S36.t₀_comm hn.2 (S.Δ_normal hN hQ h⁻¹ (H.inv_mem hh) y hy)
       simp only [inv_inv] at h1
       calc y * (h * n * h⁻¹) = h * ((h⁻¹ * y * h) * n) * h⁻¹ := by group
         _ = h * (n * (h⁻¹ * y * h)) * h⁻¹ := by rw [h1]
@@ -153,9 +154,9 @@ theorem two_cen_eq_one (hN : FF79LemmaN) (hQ : FF84.LemmaQ) {z : G} (hzH : z ∈
     obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥Z) 3 h3
     refine S.three_cen_eq_one hN hQ (hZH x.2) (by rw [Subgroup.orderOf_coe]; exact hx) ?_ ?_
     · intro y hy
-      exact m42_cenS_comm x.2.1.2 hy
+      exact FF81.S36.t₀_comm x.2.1.2 hy
     · intro y hy
-      exact m42_cenS_comm x.2.2 hy
+      exact FF81.S36.t₀_comm x.2.2 hy
   have hZX : Z ≤ X := by
     rw [← S.Opp_eq hN hQ]
     exact m42_le_Opp hZH hZn ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hZ3)

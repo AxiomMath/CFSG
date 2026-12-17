@@ -187,7 +187,7 @@ theorem map_tailFlag_eq_of_hypVec {g : V0 ≃ₗ[ZMod 2] V0} {π : Equiv.Perm (F
   rw [tailFlag, Submodule.map_span, Submodule.span_le]
   rintro _ ⟨_, ⟨j, hj, rfl⟩, rfl⟩
   obtain ⟨j', hj', e⟩ := hπ j hj
-  rw [LinearEquiv.coe_coe, hg, e]
+  rw [LinearEquiv.coe_toLinearMap, hg, e]
   exact Submodule.subset_span ⟨j', hj', rfl⟩
 
 theorem map_tailFlag_ne_of_hypVec {g : V0 ≃ₗ[ZMod 2] V0} {π : Equiv.Perm (Fin 3 ⊕ Fin 3)}

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.KFacts.L34Sections
 public import CFSG.RankThree.Asc83Table.E27
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.RankThree.PartTwo.KFacts.KS18Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -69,7 +71,7 @@ theorem outer_involution_heis_of [Finite Y] (hO : CFSG.pCore 2 Y = ⊥) {X : Sub
     t ^ 2 = 1 ∧ ∀ T : Subgroup Y, IsPGroup 2 T → E ≤ Subgroup.normalizer (T : Set Y) → t ∈ T →
       T = Subgroup.zpowers t := by
   have := hX
-  have hk : Nat.card (GaloisField 2 2) = 4 := L34.card_galoisField_two_two
+  have hk : Nat.card (GaloisField 2 2) = 4 := card_galoisField_two_two
   let φ : L ≃* Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2) :=
     (MulEquiv.subgroupCongr hLV).trans
       ((V.equivMapOfInjective X.subtype X.subtype_injective).symm.trans eV)
@@ -187,7 +189,7 @@ theorem outer_involution_heis_of [Finite Y] (hO : CFSG.pCore 2 Y = ⊥) {X : Sub
           refine lt_of_le_of_ne hZW fun h => ?_
           rw [← h, hUL3] at hW9'
           norm_num at hW9'
-        obtain ⟨w, hwW, hwZ⟩ := IsConcreteLE.exists_of_lt hlt
+        obtain ⟨w, hwW, hwZ⟩ := exists_mem_notMem_of_lt hlt
         have hwnc : ∃ x ∈ U.map X.subtype, x * w ≠ w * x := by
           by_contra hcon
           push Not at hcon
@@ -211,7 +213,7 @@ theorem outer_involution_heis_of [Finite Y] (hO : CFSG.pCore 2 Y = ⊥) {X : Sub
         · exact fun x hx hxw => mem_of_commute_of_card hU27 hW9' hWU hwW hwnc hx hxw
         · intro x hx hx2
           obtain ⟨n, hn⟩ := hU'3 ⟨x, hWU hx⟩
-          exact eq_one_of_pow_two_of_pow_three hx2 (congrArg Subtype.val hn)
+          exact Quasithin.He9.WrH.eq_one_of_pow_two_three hx2 (congrArg Subtype.val hn)
       · have hWeq : U.map X.subtype ⊓ (E ⊔ L) = U.map X.subtype :=
           Subgroup.eq_of_le_of_card_ge hWU (by rw [hU27, hci]; norm_num)
         intro u hu

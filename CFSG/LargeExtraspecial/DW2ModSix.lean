@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.DW2ModSixA
 public import CFSG.LargeExtraspecial.DW2ModTv
 public import CFSG.LargeExtraspecial.DW2ModFour
 public import CFSG.LargeExtraspecial.DW2ModSec
+import CFSG.Mathlib.FieldTheory.Finite.Trace
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -16,14 +18,6 @@ open Module Submodule CFSG.RankThree.OrthogonalInvolutions
 open CFSG.ComponentClassification.OutcomeLocal (IsF2Transvection)
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem symm_of_isAlt {f : LinearMap.BilinForm (ZMod 2) V} (halt : f.IsAlt) (u v : V) :
-    f u v = f v u := by
-  have h := halt (u + v)
-  simp only [map_add, LinearMap.add_apply, halt u, halt v, zero_add, add_zero] at h
-  calc f u v = f u v + (f v u + f u v) := by rw [h, add_zero]
-    _ = f v u + (f u v + f u v) := by ring
-    _ = f v u := by rw [add_self_zmod2, add_zero]
 
 variable {Y : Subgroup (V ≃ₗ[ZMod 2] V)} {f : LinearMap.BilinForm (ZMod 2) V}
   {D : Set (V ≃ₗ[ZMod 2] V)}
@@ -67,7 +61,7 @@ theorem fourGroup_secHom (hD : IsA2Class f Y D) {A B : Submodule (ZMod 2) V} (hA
     Subtype.ext (hD.2.2 a ha).2.2.1
   rw [haa, map_one]
 
-variable (hf : f.Nondegenerate) (halt : f.IsAlt) (hY : Y ≤ LinearMap.BilinForm.isometryGroup f)
+variable (hf : f.Nondegenerate) (halt : f.IsAlt) (hY : Y ≤ LinearMap.isometryGroup f)
 include hf halt hY
 
 theorem exists_minimal_factor (hD : IsA2Class f Y D) (hO2 : S12NoNormalTwo Y)
@@ -133,7 +127,7 @@ theorem false_of_inf_orth_le (hD : IsA2Class f Y D) (h4 : HasFourGroup D)
   obtain ⟨ht₁, ht₂, hne, ht₁₂⟩ := fourGroup_secHom hD hR hF hRF h1 ha hb hab
   have hAB := rad_orth_of_le halt hFU
   exact false_of_fourGroup_of_isometry (secForm f hAB) (secForm_self hAB halt)
-    (secForm_comm hAB (symm_of_isAlt halt)) (fun u hu => secForm_nondeg hAB hr hreg u hu)
+    (secForm_comm hAB (alt_comm halt)) (fun u hu => secForm_nondeg hAB hr hreg u hu)
     ht₁ ht₂ hne ht₁₂
     (fun x z => secForm_secLin hAB (hF a (hD.mem ha)) (hR a (hD.mem ha))
       (apply_apply_eq hY (hD.mem ha)) x z)

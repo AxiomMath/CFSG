@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotKindsY
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldNormalizeXLeaf
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_mul_realize_of_mem_relLeviTorus_one (hf2 : 2 ≤ f) (hk : Nat.car
     ∃ B ∈ unitarySL σ, ∃ w ∈ E6GraphLevi.thetaTorus (algebraMap k K),
       x = w * realize (E6GraphLevi.two_eq_zero_of_card_sq (by omega) hK) B := by
   have hf : 1 ≤ f := by omega
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   have := finite_of_card hK
   have : CharP K 2 := charP_two_of_card hf hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -70,17 +71,6 @@ theorem exists_mul_realize_of_mem_relLeviTorus_one (hf2 : 2 ≤ f) (hk : Nat.car
   obtain ⟨B, hB, rfl⟩ := hδ'
   exact ⟨B, hB, w, hw, rfl⟩
 
-theorem ker_realize_le_center (h2 : (2 : K) = 0) :
-    (realize h2).ker ≤ center (Matrix.SpecialLinearGroup (Fin 6) K) := by
-  intro B hB
-  obtain ⟨l, -, hl⟩ := (E6GraphLevi.mem_ker_realize h2 B).1 hB
-  rw [mem_center_iff]
-  intro A
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, hl]
-  exact congrFun (congrFun (Matrix.scalar_commute l (fun r' => Commute.all l r')
-    (A : Matrix (Fin 6) (Fin 6) K)).symm.eq i) j
-
 end Model
 
 section Piece
@@ -96,7 +86,7 @@ theorem pieceDichotomy_of_fieldCoverParamX (hf2 : 2 ≤ f) (hk : Nat.card k = 2 
       (modelToG e (neighbourTorus K (Units.map (algebraMap k K).toMonoidHom).range .X))) :
     PieceDichotomy (pieceCore e (Units.map (algebraMap k K).toMonoidHom).range {1}) := by
   have hf : 1 ≤ f := by omega
-  have : Finite k := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have : Finite k := finite_of_card_eq_two_pow hk
   have := finite_of_card hK
   have : CharP K 2 := charP_two_of_card hf hK
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
@@ -189,7 +179,7 @@ theorem pieceDichotomy_of_fieldCoverParamX (hf2 : 2 ≤ f) (hk : Nat.card k = 2 
   have hpiece : pieceCore e A {1} = (perfectCore (fixAll α)).map h.Φ := by
     rw [pieceCore_def]
     exact LinearPilot.centralizerPerfectCore_eq_map_of_le h.Φ h.ker_le hYT h.range_eq α hα
-  have hker := ker_realize_le_center h2
+  have hker := ker_realize_le_center_ovl h2
   have hreal : (perfectCore (fixAll α)).map (realize h2) = relLevi K {1} := by
     rw [show fixAll α = fixAll α' from LinearPilot.fixAll_comp_of_surjective α' hg,
       ← LinearPilot.perfectCore_range_inf_centralizer (realize h2) hker α' hα',

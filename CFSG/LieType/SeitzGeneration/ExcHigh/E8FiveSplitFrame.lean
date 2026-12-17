@@ -64,7 +64,7 @@ theorem e8SplitFrame_of (K : Type) [Field K] [Finite K] (hK : 5 ∣ Nat.card K -
   refine ⟨?_, ?_, frameIn (XS K), ?_⟩
   · intro h
     have h1 : rootDiagUnit Tag.E8 a = 1 := congrArg Subtype.val h
-    have h2 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective
+    have h2 := HardMathSupport.C14W1.rootDiagUnit_injective'
       (h1.trans (rootDiagUnit_one (τ := Tag.E8) (K := K)).symm)
     have h3 := congrFun h2 4
     simp [ha] at h3

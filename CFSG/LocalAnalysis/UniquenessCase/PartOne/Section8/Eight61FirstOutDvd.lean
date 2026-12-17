@@ -64,7 +64,7 @@ theorem not_three_dvd_card_outer_of_list857
       exact CFSG.HardMathSupport.Dickson.Sec6.I923.not_three_dvd_card_outer_tits hRee
     · exact not_three_dvd_card_outer_of_isSpor_J2 hJ2
     · obtain ⟨e⟩ := hHe
-      rw [CFSG.SignalizerFunctorTheorem.CatalogBridge.card_outer_eq_of_mulEquiv e]
+      rw [RankThree.PartOne.card_outer_eq_of_mulEquiv e]
       change ¬ 3 ∣ Nat.card (Outer CFSG.Blueprint.NativeSporadic.He)
       have : Finite CFSG.Blueprint.NativeSporadic.He := inferInstance
       have : Finite (MulAut CFSG.Blueprint.NativeSporadic.He) :=

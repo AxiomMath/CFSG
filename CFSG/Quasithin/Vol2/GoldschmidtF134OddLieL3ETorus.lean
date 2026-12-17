@@ -92,19 +92,6 @@ theorem not_le_ratioGroup_of_exp [Finite K] [CharP K 2] {p : ℕ} [NeZero p]
       exact hU)
   omega
 
-theorem proj_commutator_mem_projUnitriangular {g h : SL(3, K)} (hg : g ∈ upperTriangular 3 K)
-    (hh : h ∈ upperTriangular 3 K) :
-    proj 3 K (g * h * g⁻¹ * h⁻¹) ∈ projUnitriangular 3 K := by
-  have hc : g * h * g⁻¹ * h⁻¹ ∈ upperTriangular 3 K :=
-    mul_mem (mul_mem (mul_mem hg hh) (inv_mem hg)) (inv_mem hh)
-  have hd : ∀ i, (((g * h * g⁻¹ * h⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) i i) = 1 := by
-    intro i
-    have h1 : diagUnit i (⟨g, hg⟩ * ⟨h, hh⟩ * ⟨g, hg⟩⁻¹ * ⟨h, hh⟩⁻¹ : upperTriangular 3 K) = 1 := by
-      rw [map_mul, map_mul, map_mul, map_inv, map_inv, mul_comm (diagUnit i ⟨g, hg⟩),
-        mul_inv_cancel_right, mul_inv_cancel]
-    exact congrArg Units.val h1
-  exact proj_mem_projUnitriangular hc ((hd 0).trans (hd 1).symm) ((hd 1).trans (hd 2).symm)
-
 theorem mul_comm_of_borel [Finite K] [CharP K 2] {Q : Subgroup (projectiveSL 3 K)}
     (hQB : ∀ g : SL(3, K), proj 3 K g ∈ Q → g ∈ upperTriangular 3 K)
     (hodd : Nat.Coprime (Nat.card Q) 2) {x y : projectiveSL 3 K} (hx : x ∈ Q) (hy : y ∈ Q) :

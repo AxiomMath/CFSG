@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -50,18 +51,6 @@ theorem twCompQuot_exists_torsion {G : Type*} [Group G] {T N : Subgroup G} [Fini
     rw [h1, mul_inv_rev, mul_inv_cancel_left]
     exact N.inv_mem (hcube _ (T.pow_mem hτ j))
 
-theorem twCompQuot_dvd_of_pow_mem {G : Type*} [Group G] {N : Subgroup G} {χ : G}
-    (hχ3 : χ ^ 3 = 1) (hχN : χ ∉ N) {m : ℕ} (hm : χ ^ m ∈ N) : 3 ∣ m := by
-  rw [pow_eq_pow_mod m hχ3] at hm
-  have hχ : χ = (χ ^ 2) ^ 2 := by
-    rw [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_succ, hχ3, one_mul]
-  rcases (by omega : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2) with h | h | h
-  · omega
-  · rw [h, pow_one] at hm
-    exact absurd hm hχN
-  · rw [h] at hm
-    exact (hχN (by rw [hχ]; exact N.pow_mem hm 2)).elim
-
 theorem twCompQuot_torsion_cong {G : Type*} [Group G] {T N : Subgroup G} [Finite T]
     (hTc : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x) (hNT : N ≤ T)
     (hX : Nat.card {τ : G // τ ∈ T ∧ τ ^ 3 = 1} ≤ 9) {h₀ : G} (hh₀N : h₀ ∈ N) (hh₀ : h₀ ≠ 1)
@@ -87,7 +76,7 @@ theorem twCompQuot_torsion_cong {G : Type*} [Group G] {T N : Subgroup G} [Finite
           one_pow]
       rw [pow_add, ← h2, h1]
       exact N.mul_mem (N.inv_mem (N.pow_mem hh₀N _)) (N.pow_mem hh₀N _)
-    have hd := twCompQuot_dvd_of_pow_mem hχ3 hχN hjN
+    have hd := three_dvd_of_pow_mem hχ3 hχN hjN
     have hjj : j = j' := Fin.ext (by have := j.isLt; have := j'.isLt; omega)
     subst hjj
     have hii : h₀ ^ (i : ℕ) = h₀ ^ (i' : ℕ) := mul_right_cancel heq
@@ -153,7 +142,7 @@ theorem twConj_comm_mem_of_cube {G : Type*} [Group G] {T N : Subgroup G} [Finite
       · rwa [pow_one] at hak
       · rw [inv_eq_of_mul_eq_one_right (by rw [← pow_succ]; exact hχ3 : χ ^ 2 * χ = 1)] at hak
         have hab := hTc _ haT _ ((hnT _).1 haT)
-        exact absurd (twCompQuot_dvd_of_pow_mem hχ3 hχN
+        exact absurd (three_dvd_of_pow_mem hχ3 hχN
           (twCompQuot_sq_mem hnN hab hak (hn3 χ hχT))) (by norm_num)
     have hkj : ∀ j : ℕ, n * χ ^ j * n⁻¹ * (χ ^ j)⁻¹ ∈ N := by
       intro j

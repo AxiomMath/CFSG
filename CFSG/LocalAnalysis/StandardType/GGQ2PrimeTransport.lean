@@ -18,26 +18,6 @@ theorem mem_LT {G : Type} [Group G] {g : Fin 3 → G} {L : Subgroup G} {i : Fin 
   rw [LT, mem_map_equiv]
   simp [MulAut.conj_symm_apply]
 
-theorem conj_mem_cent_iff {G : Type} [Group G] {g b : G} {S : Subgroup G} :
-    b ∈ centralizer (S.map (MulAut.conj g).toMonoidHom : Set G) ↔
-      g⁻¹ * b * g ∈ centralizer (S : Set G) := by
-  rw [mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro hb s hs
-    have := hb (g * s * g⁻¹) (by
-      rw [SetLike.mem_coe, mem_map_equiv]
-      simp only [MulAut.conj_symm_apply]
-      rw [show g⁻¹ * (g * s * g⁻¹) * g = s by group]; exact hs)
-    calc s * (g⁻¹ * b * g) = g⁻¹ * ((g * s * g⁻¹) * b) * g := by group
-      _ = g⁻¹ * (b * (g * s * g⁻¹)) * g := by rw [this]
-      _ = g⁻¹ * b * g * s := by group
-  · intro hb t ht
-    rw [SetLike.mem_coe, mem_map_equiv] at ht
-    have := hb _ (by simpa [MulAut.conj_symm_apply] using ht)
-    calc t * b = g * ((g⁻¹ * t * g) * (g⁻¹ * b * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * b * g) * (g⁻¹ * t * g)) * g⁻¹ := by rw [this]
-      _ = b * t := by group
-
 theorem conj_mem_cent_single_iff {G : Type} [Group G] {g b z : G} :
     b ∈ centralizer ({g * z * g⁻¹} : Set G) ↔ g⁻¹ * b * g ∈ centralizer ({z} : Set G) := by
   rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
@@ -50,27 +30,6 @@ theorem conj_mem_cent_single_iff {G : Type} [Group G] {g b z : G} :
     calc b * (g * z * g⁻¹) = g * ((g⁻¹ * b * g) * z) * g⁻¹ := by group
       _ = g * (z * (g⁻¹ * b * g)) * g⁻¹ := by rw [h]
       _ = g * z * g⁻¹ * b := by group
-
-theorem conj_mem_norm_iff {G : Type} [Group G] {g b : G} {S : Subgroup G} :
-    b ∈ normalizer (S.map (MulAut.conj g).toMonoidHom : Set G) ↔
-      g⁻¹ * b * g ∈ normalizer (S : Set G) := by
-  rw [mem_normalizer_iff, mem_normalizer_iff]
-  have hm : ∀ y, y ∈ S.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ S := fun y => by
-    rw [mem_map_equiv]; simp [MulAut.conj_symm_apply]
-  constructor
-  · intro hb s
-    have := hb (g * s * g⁻¹)
-    rw [hm, hm] at this
-    have e1 : g⁻¹ * (g * s * g⁻¹) * g = s := by group
-    have e2 : g⁻¹ * (b * (g * s * g⁻¹) * b⁻¹) * g = g⁻¹ * b * g * s * (g⁻¹ * b * g)⁻¹ := by group
-    rw [e1, e2] at this
-    exact this
-  · intro hb t
-    rw [hm, hm]
-    have := hb (g⁻¹ * t * g)
-    have e2 : g⁻¹ * b * g * (g⁻¹ * t * g) * (g⁻¹ * b * g)⁻¹ = g⁻¹ * (b * t * b⁻¹) * g := by group
-    rw [e2] at this
-    exact this
 
 @[expose] def bconj {G : Type} [Group G]
     {B : Subgroup G} {g : G} (hg : g ∈ normalizer (B : Set G)) : B →* B where

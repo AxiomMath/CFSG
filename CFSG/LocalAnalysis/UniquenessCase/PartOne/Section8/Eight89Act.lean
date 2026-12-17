@@ -25,7 +25,7 @@ theorem s889_act : S889Act := by
     Subgroup.Normal.map (inferInstance : (φ.ker).Normal) q (QuotientGroup.mk'_surjective T)
   have hKbarQuasi : CFSG.Open.IsQuasisimple Kbar :=
     ⟨Group.isPerfect_def.mp hA6Z3.1.1, hA6Z3.1.2.1⟩
-  rcases GL83.I243.normal_le_center_or_eq_top hKbarQuasi Nbar with hNbarCenter | hNbarTop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hKbarQuasi Nbar with hNbarCenter | hNbarTop
   ·
     let W : Subgroup K := (Subgroup.center Kbar).comap q
     have hWnormal : W.Normal := Subgroup.normal_comap q

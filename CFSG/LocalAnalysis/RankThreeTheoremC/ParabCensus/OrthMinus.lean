@@ -453,7 +453,7 @@ theorem hasLeviCensus_idxTwistedD (hZ : OddCenterRest) {X : Type} [Group X] [Fin
         norm_num
     have hn : β.range ≤ Subgroup.normalizer (Subgroup.pi Set.univ S :
         Set (∀ j, LeviBlock.orthLeviGroup K r d j)) :=
-      le_normalizer_of_commutator_le hle hcomm
+      le_normalizer_of_commutator_self hle hcomm
     have hS : ∀ j, S j = ⊥ ∨ IsWBlock ↥(S j) := by
       intro j
       rcases j with l | u

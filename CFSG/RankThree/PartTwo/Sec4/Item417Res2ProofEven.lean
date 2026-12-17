@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec4.Item417Res2ProofFrameP
 import CFSG.RankThree.PartTwo.Sec4.Item417Res2ProofUnitary
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProjInner
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 

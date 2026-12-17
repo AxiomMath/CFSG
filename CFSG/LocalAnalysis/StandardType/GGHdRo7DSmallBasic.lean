@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7DSmallDefs
 import CFSG.LocalAnalysis.StandardType.GGHdRo7DSmallClassAux
 import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallBridge
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -12,28 +14,17 @@ open CFSG.StandardType.HdRo7C CFSG.StandardType.HdRo7SU
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma hdRo7DSmBasicAux_sq_of_ne_zero {x : ZMod 3} (hx : x ≠ 0) : x * x = 1 := by
-  revert x
-  decide
-
-private lemma hdRo7DSmBasicAux_eq_one_or_neg_one {x : ZMod 3} (hx : x ≠ 0) :
-    x = 1 ∨ x = -1 := by
-  revert x
-  decide
-
-private lemma hdRo7DSmBasicAux_two_eq_neg_one : (2 : ZMod 3) = -1 := by decide
-
 private lemma hdRo7DSmBasicAux_four_eq_one : (4 : ZMod 3) = 1 := by decide
 
 private lemma hdRo7DSmBasicAux_add_self {n : ℕ} (h : DV n) : h + h = -h := by
-  rw [← two_smul (ZMod 3) h, hdRo7DSmBasicAux_two_eq_neg_one, neg_one_smul]
+  rw [← two_smul (ZMod 3) h, pkF_two, neg_one_smul]
 
-private lemma hdRo7DSmBasicAux_dB_add_left {n : ℕ} (ρ : ZMod 3) (x y z : DV n) :
+public lemma hdRo7DSmBasicAux_dB_add_left {n : ℕ} (ρ : ZMod 3) (x y z : DV n) :
     dB ρ (x + y) z = dB ρ x z + dB ρ y z := by
   simp only [dB, Pi.add_apply, add_mul, Finset.sum_add_distrib]
   ring
 
-private lemma hdRo7DSmBasicAux_dB_smul_left {n : ℕ} (ρ : ZMod 3) (a : ZMod 3) (x z : DV n) :
+public lemma hdRo7DSmBasicAux_dB_smul_left {n : ℕ} (ρ : ZMod 3) (a : ZMod 3) (x z : DV n) :
     dB ρ (a • x) z = a * dB ρ x z := by
   simp only [dB, Pi.smul_apply, smul_eq_mul]
   rw [mul_add, Finset.mul_sum]
@@ -100,7 +91,7 @@ theorem dFun_apply {n : ℕ} (ρ : ZMod 3) (h v : DV n) : dFun ρ h v = 2 * dB �
 
 theorem dFun_self {n : ℕ} {ρ : ZMod 3} {h : DV n} (hh : dB ρ h h ≠ 0) : dFun ρ h h = 2 := by
   rw [dFun_apply]
-  have hQ : dB ρ h h * dB ρ h h = 1 := hdRo7DSmBasicAux_sq_of_ne_zero hh
+  have hQ : dB ρ h h * dB ρ h h = 1 := sign_sq hh
   calc
     2 * dB ρ h h * dB ρ h h = 2 * (dB ρ h h * dB ρ h h) := by ring
     _ = 2 * 1 := by rw [hQ]
@@ -148,7 +139,7 @@ private lemma hdRo7DSmBasicAux_cross (Q Bx By : ZMod 3) (hQ : Q * Q = 1) :
 
 theorem dB_dRef {n : ℕ} {ρ : ZMod 3} {h : DV n} (hh : dB ρ h h ≠ 0) (x y : DV n) :
     dB ρ (dRef ρ h x) (dRef ρ h y) = dB ρ x y := by
-  have hQ : dB ρ h h * dB ρ h h = 1 := hdRo7DSmBasicAux_sq_of_ne_zero hh
+  have hQ : dB ρ h h * dB ρ h h = 1 := sign_sq hh
   have hkey := hdRo7DSmBasicAux_cross (dB ρ h h) (dB ρ h x) (dB ρ h y) hQ
   simp only [dRef]
   rw [hdRo7DSmBasicAux_dB_dRef_sub, dB_comm ρ x h]
@@ -174,12 +165,6 @@ theorem exists_dRefl {n : ℕ} {ρ : ZMod 3} {h : DV n} (hh : dB ρ h h ≠ 0) :
   refine ⟨Module.reflection (dFun_self hh), hh, fun v => ?_⟩
   rw [Module.reflection_apply, dFun_apply]
   rfl
-
-theorem dRefl_unique {n : ℕ} {ρ : ZMod 3} {r r' : DGL n} {h : DV n} (hr : DRefl ρ r h)
-    (hr' : DRefl ρ r' h) : r = r' := by
-  apply LinearEquiv.ext
-  intro v
-  rw [hr.2 v, hr'.2 v]
 
 theorem dRefl_neg_iff {n : ℕ} {ρ : ZMod 3} {r : DGL n} {h : DV n} :
     DRefl ρ r (-h) ↔ DRefl ρ r h := by
@@ -237,7 +222,7 @@ theorem ggLinMove_of_dRefl {n : ℕ} {ρ : ZMod 3} {r : DGL n} {h : DV n} (hr : 
   · rw [Submodule.span_le, Set.singleton_subset_iff]
     refine ⟨h, ?_⟩
     rw [hdRo7DSmBasicAux_move_apply hr h, dFun_self hr.1,
-      hdRo7DSmBasicAux_two_eq_neg_one]
+      pkF_two]
     module
 
 theorem ggLinRefl_of_dRefl {n : ℕ} {ρ : ZMod 3} {r : DGL n} {h : DV n} (hr : DRefl ρ r h) :
@@ -258,7 +243,7 @@ theorem dRefl_root_unique {n : ℕ} {ρ ρ' : ZMod 3} {r : DGL n} {h h' : DV n} 
     intro hc0
     rw [hc0, zero_smul] at hc
     exact hh'ne hc.symm
-  rcases hdRo7DSmBasicAux_eq_one_or_neg_one hcne with h1 | h1
+  rcases eq_one_or_of_ne_zero hcne with h1 | h1
   · left
     rw [← hc, h1, one_smul]
   · right
@@ -271,7 +256,7 @@ theorem dRefl_of_isometry {n : ℕ} {ρ : ZMod 3} {r : DGL n} {h : DV n}
     calc
       r h = h - φ h • h := hr h
       _ = h - (2 : ZMod 3) • h := by rw [hφ]
-      _ = h - (-h) := by rw [hdRo7DSmBasicAux_two_eq_neg_one, neg_one_smul]
+      _ = h - (-h) := by rw [pkF_two, neg_one_smul]
       _ = h + h := sub_neg_eq_add h h
       _ = -h := hdRo7DSmBasicAux_add_self h
   have hkey : ∀ x, φ x * dB ρ h h = 2 * dB ρ h x := by
@@ -282,7 +267,7 @@ theorem dRefl_of_isometry {n : ℕ} {ρ : ZMod 3} {r : DGL n} {h : DV n}
     rw [dB_comm ρ x h] at his
     linear_combination his
   refine ⟨hh, fun v => ?_⟩
-  have hQ : dB ρ h h * dB ρ h h = 1 := hdRo7DSmBasicAux_sq_of_ne_zero hh
+  have hQ : dB ρ h h * dB ρ h h = 1 := sign_sq hh
   have hphi : φ v = 2 * dB ρ h h * dB ρ h v := by
     calc
       φ v = φ v * (dB ρ h h * dB ρ h h) := by rw [hQ, mul_one]
@@ -364,7 +349,7 @@ theorem dB_dAct {n : ℕ} (ρ : ZMod 3) {σ : Equiv.Perm (Fin (n + 1))} {c : Fin
     hf0]
   ring
 
-private lemma hdRo7DSmBasicAux_dAct_dE {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
+public lemma hdRo7DSmBasicAux_dAct_dE {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
     (c : Fin (n + 1) → ZMod 3) (i : Fin (n + 1)) :
     dAct σ c (dE n i) = c i • dE n (σ i) := by
   funext j
@@ -375,7 +360,7 @@ private lemma hdRo7DSmBasicAux_dAct_dE {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
   · have h' : σ.symm j ≠ i := fun hh => h (by rw [← hh, Equiv.apply_symm_apply])
     simp [h, h']
 
-private lemma hdRo7DSmBasicAux_dStd_eq_dE {n : ℕ} (i : Fin (n + 1)) :
+public lemma hdRo7DSmBasicAux_dStd_eq_dE {n : ℕ} (i : Fin (n + 1)) :
     dStd n i = dE n i := by
   rw [dStd, Pi.basisFun_apply]
   rfl
@@ -481,8 +466,8 @@ theorem dsp_of_dRefl_int {n : ℕ} {ρ : ZMod 3} {r : DGL n} {h : DV n} (hr : DR
         simp [hki, hkj, hk]
   let q : ZMod 3 := -(h i * h j)
   have hq : q = 1 ∨ q = -1 := by
-    rcases hdRo7DSmBasicAux_eq_one_or_neg_one hi with h | h <;>
-      rcases hdRo7DSmBasicAux_eq_one_or_neg_one hj with h' | h' <;>
+    rcases eq_one_or_of_ne_zero hi with h | h <;>
+      rcases eq_one_or_of_ne_zero hj with h' | h' <;>
       dsimp only [q] <;> rw [h, h'] <;> norm_num
   let σ : Equiv.Perm (Fin (n + 1)) := Equiv.swap i j
   let c : Fin (n + 1) → ZMod 3 := fun k => if k = i ∨ k = j then q else 1
@@ -533,7 +518,7 @@ theorem dsp_of_dRefl_int {n : ℕ} {ρ : ZMod 3} {r : DGL n} {h : DV n} (hr : DR
     congrArg (fun x => h j • x) hrepr
   by_cases hki : k = i
   · subst k
-    have ha2 : h i * h i = 1 := hdRo7DSmBasicAux_sq_of_ne_zero hi
+    have ha2 : h i * h i = 1 := sign_sq hi
     rw [hi_e, show σ i = j from Equiv.swap_apply_left i j,
       show c i = q from by dsimp only [c]; rw [ite_eq_left (Or.inl rfl)]]
     have hexp : dE n i - h i • (h i • dE n i + h j • dE n j) =
@@ -542,7 +527,7 @@ theorem dsp_of_dRefl_int {n : ℕ} {ρ : ZMod 3} {r : DGL n} {h : DV n} (hr : DR
       hdRo7DSmBasicAux_dStd_eq_dE j, neg_smul]
   · by_cases hkj : k = j
     · subst k
-      have hb2 : h j * h j = 1 := hdRo7DSmBasicAux_sq_of_ne_zero hj
+      have hb2 : h j * h j = 1 := sign_sq hj
       rw [hj_e, show σ j = i from Equiv.swap_apply_right i j,
         show c j = q from by dsimp only [c]; rw [ite_eq_left (Or.inr rfl)]]
       have hexp : dE n j - h j • (h i • dE n i + h j • dE n j) =
@@ -596,5 +581,22 @@ theorem linWeyl_dGroup_dAct {n : ℕ} {ρ : ZMod 3} {σ : Equiv.Perm (Fin (n + 1
   have hW' : ZS.LinWeyl 3 ((dGroup ρ Φ).map (ggLinConj w).toMonoidHom) :=
     CFSG.StandardType.HdRo7SU.Small.linWeyl_map_ggLinConj w (dGroup ρ Φ) hW
   rwa [hmap] at hW'
+
+end CFSG.StandardType.HdRo7D.Small
+
+end
+
+namespace CFSG.StandardType.HdRo7D.Small
+
+public lemma hdRo7DSmNormAux_dFun_eq_zero_iff {n : ℕ} {ρ : ZMod 3} {h v : DV n}
+    (hh : dB ρ h h ≠ 0) : dFun ρ h v = 0 ↔ dB ρ h v = 0 := by
+  rw [dFun_apply]
+  constructor
+  · intro h0
+    rcases mul_eq_zero.mp h0 with h1 | h1
+    · exact absurd h1 (mul_ne_zero (by decide) hh)
+    · exact h1
+  · intro h0
+    simp [h0]
 
 end CFSG.StandardType.HdRo7D.Small

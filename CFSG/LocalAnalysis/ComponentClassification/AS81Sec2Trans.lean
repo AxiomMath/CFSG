@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2P
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step15Kernel
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -71,11 +73,11 @@ theorem TranslationData.eq_bot_of_fix (hT : TranslationData R E T) (hRE : R ≤ 
     have := hT.card
     rw [h, card_bot] at this
     omega
-  have hne := Sec2.inf_centerIn_ne_bot' hMT2 le_sup_right (sup_le hMT le_normalizer) hT1
+  have hne := Sec2.inf_centerIn_ne_bot hMT2 le_sup_right (sup_le hMT le_normalizer) hT1
   obtain ⟨⟨t₀, ht₀T, ht₀c⟩, ht₀1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hne
   have ht₀1' : t₀ ≠ 1 := fun h => ht₀1 (Subtype.ext h)
   have ht₀M : ∀ μ ∈ M, μ * t₀ = t₀ * μ := fun μ hμ =>
-    mem_centralizer_iff.mp ht₀c.2 μ (mem_sup_left hμ)
+    mem_centralizer_iff.mp ht₀c.2 μ (Subgroup.mem_sup_left hμ)
   have hcomm : ∀ μ ∈ M, ∀ t ∈ T, μ * t = t * μ := by
     intro μ hμ t ht
     by_cases ht1 : t = 1
@@ -181,7 +183,7 @@ theorem TranslationData.map_le (hT : TranslationData R E T) (hRE : R ≤ E) {X :
             group
       have hmT := hT.range_le ⟨m, rfl⟩
       have hmN : pointsAction R E m ∈ normalizer (N : Set (Equiv.Perm ↥(pointsIn R E))) :=
-        mem_normalizer_sup hmY hmT
+        mem_normalizer_sup_of_mem hmY hmT
       exact (mem_normalizer_iff.mp hmN μ).mp hμ.1
     ·
       have hfix := fix_of_mem_normalizer hRE hmR
@@ -195,7 +197,7 @@ theorem TranslationData.map_le (hT : TranslationData R E T) (hRE : R ≤ E) {X :
   intro μ hμ
   obtain ⟨t, ht, htμ⟩ := hT.trans p₀ (μ p₀)
   have h1 : t⁻¹ * μ ∈ M := by
-    refine ⟨N.mul_mem (mem_sup_right (T.inv_mem ht)) (mem_sup_left hμ), ?_⟩
+    refine ⟨N.mul_mem (Subgroup.mem_sup_right (T.inv_mem ht)) (Subgroup.mem_sup_left hμ), ?_⟩
     show (t⁻¹ * μ) • p₀ = p₀
     rw [Equiv.Perm.smul_def, Equiv.Perm.mul_apply, ← htμ]
     exact Equiv.Perm.inv_eq_iff_eq.mpr rfl

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TSClosure
 public import CFSG.ClassicalInvolution.Q3.Q3TWRowB
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -33,13 +35,6 @@ theorem exists_conj_of_mem_longRootSetU {hn : 2 ≤ n} {L₁ L₂ : Subgroup (Su
   have e1 : L₁ = conjSub g₁ (rootSU2 K p f hn) := hL₁
   have e2 : L₂ = conjSub g₂ (rootSU2 K p f hn) := hL₂
   rw [e1, e2, conjSub_mul, conjSub_inv_conjSub]
-
-theorem equiv_mem_center {A B : Type*} [Group A] [Group B] (e : A ≃* B) {a : A}
-    (h : a ∈ Subgroup.center A) : e a ∈ Subgroup.center B := by
-  rw [Subgroup.mem_center_iff] at h ⊢
-  intro b
-  obtain ⟨c, rfl⟩ := e.surjective b
-  rw [← map_mul, ← map_mul, h c]
 
 end Conj
 
@@ -95,9 +90,9 @@ theorem oddLieType_of_chainSU4_3 {G : Type} [Group G] [Finite G] [IsSimpleGroup 
   have hψDker : ψD.ker ≤ Subgroup.center (modelUniv .PSU 4 3 1 hp).K := by
     intro x hx
     have hx' : s.symm (e₀ x) ∈ θ.ker := hx
-    have h1 := equiv_mem_center s (hkerθ hx')
+    have h1 := mem_center_map s (hkerθ hx')
     rw [MulEquiv.apply_symm_apply] at h1
-    have h2 := equiv_mem_center e₀.symm h1
+    have h2 := mem_center_map e₀.symm h1
     rwa [MulEquiv.symm_apply_apply] at h2
   have hψDle : ψD.range ≤ U 2 ⊔ U 3 := by
     rintro _ ⟨x, rfl⟩

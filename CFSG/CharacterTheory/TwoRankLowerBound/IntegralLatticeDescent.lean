@@ -32,7 +32,7 @@ theorem integerBasisComplexCoordinate_cast {index : Type*} [Fintype index]
       (basis.repr values coordinate : ℂ) := by
   have hrepr := congrArg (fun vector => basis.repr vector coordinate)
     ((Pi.basisFun ℤ index).sum_repr values)
-  simp only [map_sum, map_smul, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul,
+  simp only [map_sum, map_smul, sum_apply, smul_apply, smul_eq_mul,
     Pi.basisFun_repr] at hrepr
   change (∑ label, (basis.repr ((Pi.basisFun ℤ index) label) coordinate : ℂ) * values label) = _
   rw [← hrepr, Int.cast_sum]
@@ -52,12 +52,12 @@ theorem smithNormalForm_coordinate {index : Type*} [Fintype index]
   change form.bM.repr (lattice.subtype (∑ label : Fin size, form.bN.repr values label • form.bN label)) coordinate = _
     at hexpansion
   rw [map_sum] at hexpansion
-  simp only [map_smul, map_sum, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul] at hexpansion
+  simp only [map_smul, map_sum, sum_apply, smul_apply, smul_eq_mul] at hexpansion
   rw [← hexpansion]
   apply Finset.sum_congr rfl
   intro label _
   change form.bN.repr values label * form.bM.repr (form.bN label : index → ℤ) coordinate = _
-  rw [form.snf, map_smul, Finsupp.smul_apply, smul_eq_mul, Module.Basis.repr_self_apply]
+  rw [form.snf, map_smul, smul_apply, smul_eq_mul, Module.Basis.repr_self_apply]
   ring
 
 theorem integer_inverse_algebraic_unit (integer : ℤ) (scalar : ComplexAlgebraicIntegers)

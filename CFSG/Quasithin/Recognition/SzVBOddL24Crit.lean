@@ -59,7 +59,7 @@ theorem exists_nData (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hV : V ≠ ⊥) (hi
       apply hγ.not_le
       rw [← hst] at hle
       exact hle.trans (pCoreOf_stab_le_ballStab_one hyp.toAmalgamHyp _)
-    obtain ⟨v, hv, hvn⟩ := IsConcreteLE.not_le_iff_exists.mp hnV
+    obtain ⟨v, hv, hvn⟩ := not_le_iff_exists_mem_notMem.mp hnV
     have hvv : v * v = 1 := by
       have := isElemAbelian_pow_eq_one hyp.elemAbelian hv
       rwa [pow_two] at this

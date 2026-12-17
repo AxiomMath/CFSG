@@ -20,7 +20,7 @@ theorem exists_mulEquiv_statedSL4_of_coverHyp (hG : CFSG.GH74.Generic.GenericKno
   obtain ⟨F, hFf, hFfin, hF, ⟨e⟩⟩ := l4u_iso_psl4 (Q ⧸ Subgroup.center Q) h
   have hodd : Odd (Nat.card F) := by
     rw [hF]; exact (hp.odd_of_ne_two hp2).pow
-  have h2F : (2 : F) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hodd
+  have h2F : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨π, hπs, hπe⟩ := hG.psl4_cover Q hquasi h2z F hodd e
   have hker := l4u_ker_scalar e π hπe
   have hZ : Subgroup.center (StatedProj (StatedSL 4 F)) = ⊥ := l4u_centre_statedProj_SL4
@@ -31,14 +31,14 @@ theorem exists_mulEquiv_statedSL4_of_coverHyp (hG : CFSG.GH74.Generic.GenericKno
       intro g hg
       obtain ⟨c, hc⟩ := hker g hg
       have hcen : g ∈ Subgroup.center (StatedSL 4 F) := by
-        rw [CFSG.GH74.L5U5.center_statedSL_eq, Subgroup.mem_subgroupOf]
+        rw [Quasithin.EmptyFaithfulMultiple.F618Comp.center_statedSL, Subgroup.mem_subgroupOf]
         rw [StatedScalars, MonoidHom.mem_range]
         exact ⟨c, hc.symm⟩
       rcases (CFSG.GH74.L5U5.mem_center_statedSL_four_iff h4 g).1 hcen with h1 | h1
       · exact Subtype.ext h1
       · obtain ⟨g₀, hg₀, hπg₀⟩ := hnonker
         have hcen₀ : g₀ ∈ Subgroup.center (StatedSL 4 F) := by
-          rw [CFSG.GH74.L5U5.center_statedSL_eq, Subgroup.mem_subgroupOf]
+          rw [Quasithin.EmptyFaithfulMultiple.F618Comp.center_statedSL, Subgroup.mem_subgroupOf]
           rw [StatedScalars, MonoidHom.mem_range]
           obtain ⟨c₀, hc₀⟩ := hg₀
           exact ⟨c₀, hc₀.symm⟩
@@ -71,7 +71,7 @@ theorem exists_mulEquiv_statedSU4_of_coverHyp (hG : CFSG.GH74.Generic.GenericKno
   have hq_odd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have hKodd : Odd (Nat.card K) := by
     rw [hK]; exact hq_odd.pow
-  have h2K : (2 : K) ≠ 0 := CFSG.GH74.L5U5.two_ne_zero_of_odd_card hKodd
+  have h2K : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hKodd
   obtain ⟨π, hπs, hπe⟩ := hG.psu4_cover Q hquasi h2z K (p ^ f) hK hq_odd e
   have hker := l4u_ker_scalar e π hπe
   have : Fact p.Prime := ⟨hp⟩

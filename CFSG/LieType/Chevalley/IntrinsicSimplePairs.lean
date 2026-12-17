@@ -89,10 +89,6 @@ theorem not_commute_xUnit_yUnit
   rw [Units.val_mul, Units.val_mul, coe_xUnit, coe_yUnit] at h'
   rw [h', sub_self, LinearMap.zero_apply]
 
-theorem negUnipotent_le_adjointGroup
-    : negUnipotent τ K ≤ adjointGroup τ K :=
-  iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α
-
 theorem oppositeBorel_le_adjointGroup
     : oppositeBorel τ K ≤ adjointGroup τ K :=
   sup_le (le_sup_left.trans borelGroup_le_adjointGroup') negUnipotent_le_adjointGroup

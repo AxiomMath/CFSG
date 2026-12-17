@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SixTwelveDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,24 +14,6 @@ open Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem s612_SixTwelveStruct_le_normalizer_of_conj {X S : Subgroup G}
-    (h : ∀ x ∈ X, ∀ s ∈ S, x * s * x⁻¹ ∈ S) : X ≤ normalizer (S : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  constructor
-  · exact h x hx s
-  · intro hs
-    have h2 := h x⁻¹ (X.inv_mem hx) (x * s * x⁻¹) hs
-    rwa [show x⁻¹ * (x * s * x⁻¹) * x⁻¹⁻¹ = s by group] at h2
-
-omit [Finite G] in
-private theorem s612_SixTwelveStruct_KOf_le_LOf (M V : Subgroup G) (g : G) :
-    KOf M V g ≤ LOf V g := by
-  unfold KOf LOf UOf BOf
-  exact sup_le_sup inf_le_left inf_le_left
 
 namespace Hyp612Sym
 
@@ -203,7 +187,7 @@ omit [Finite G] in
 theorem LOf_le_normalizer_KOf (h : Hyp612Sym n M V g) :
     LOf V g ≤ normalizer ((KOf M V g : Subgroup G) : Set G) := by
   have hVK : V ≤ normalizer ((KOf M V g : Subgroup G) : Set G) := by
-    refine s612_SixTwelveStruct_le_normalizer_of_conj ?_
+    refine le_normalizer_of_conj ?_
     intro v hv x hx
     obtain ⟨u, hu, b, hb, rfl⟩ := (mem_KOf_iff h).1 hx
     have huV : u ∈ V := hu.1
@@ -216,7 +200,7 @@ theorem LOf_le_normalizer_KOf (h : Hyp612Sym n M V g) :
     exact (KOf M V g).mul_mem (Subgroup.mem_sup_left hu)
       ((KOf M V g).mul_mem (Subgroup.mem_sup_left hcU) (Subgroup.mem_sup_right hb))
   have hVgK : conjSubgroup V g ≤ normalizer ((KOf M V g : Subgroup G) : Set G) := by
-    refine s612_SixTwelveStruct_le_normalizer_of_conj ?_
+    refine le_normalizer_of_conj ?_
     intro w hw x hx
     obtain ⟨u, hu, b, hb, rfl⟩ := (mem_KOf_iff h).1 hx
     have hbVg : b ∈ conjSubgroup V g := hb.1
@@ -234,7 +218,7 @@ theorem LOf_le_normalizer_KOf (h : Hyp612Sym n M V g) :
 
 omit [Finite G] in
 theorem normal_KOf (h : Hyp612Sym n M V g) : ((KOf M V g).subgroupOf (LOf V g)).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (s612_SixTwelveStruct_KOf_le_LOf M V g)).2
+  (Subgroup.normal_subgroupOf_iff_le_normalizer (KOf_le_LOf M V g)).2
     (LOf_le_normalizer_KOf h)
 
 omit [Finite G] in
@@ -321,3 +305,50 @@ theorem mem_BOf_of_commutator_mem_N (h : Hyp612Sym n M V g) {w k : G}
 end Hyp612Sym
 
 end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open Subgroup
+open CFSG.LocalAnalysis.WeakClosure81
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {n : ℕ} {M : Subgroup G} {V : Subgroup G} {g : G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.Hyp612Sym.BOf_le_normalizer_UOf (h : Hyp612Sym n M V g) :
+    BOf M V g ≤ normalizer (UOf M V g : Set G) := by
+  have hconj : ∀ b ∈ BOf M V g, ∀ u ∈ UOf M V g, b * u * b⁻¹ ∈ UOf M V g := by
+    intro b hb u hu
+    have hN : ⁅u, b⁆ ∈ NOf M V g := h.commutator_mem_N hu hb
+    have hcU : ⁅b, u⁆ ∈ UOf M V g := by
+      have h1 : ⁅u, b⁆⁻¹ ∈ NOf M V g := (NOf M V g).inv_mem hN
+      have h2 : ⁅u, b⁆⁻¹ ∈ UOf M V g := (Subgroup.mem_inf.1 h1).1
+      rwa [commutatorElement_inv u b] at h2
+    have hbub : b * u * b⁻¹ = ⁅b, u⁆ * u := by
+      rw [commutatorElement_def]; group
+    rw [hbub]
+    exact (UOf M V g).mul_mem hcU hu
+  intro b hb
+  rw [Subgroup.mem_normalizer_iff]
+  intro u
+  constructor
+  · exact hconj b hb u
+  · intro hbu
+    have h := hconj b⁻¹ ((BOf M V g).inv_mem hb) (b * u * b⁻¹) hbu
+    rwa [show b⁻¹ * (b * u * b⁻¹) * (b⁻¹)⁻¹ = u by group] at h
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.WeakClosure81.Hyp612Sym
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {n : ℕ} {M : Subgroup G} {V : Subgroup G} {g : G}
+
+omit [Finite G] in
+public theorem coe_KOf_eq_BOf_mul_UOf (h : Hyp612Sym n M V g) :
+    ((KOf M V g : Subgroup G) : Set G) = (BOf M V g : Set G) * (UOf M V g : Set G) := by
+  rw [KOf, sup_comm]
+  exact Subgroup.coe_mul_of_left_le_normalizer_right (BOf M V g) (UOf M V g)
+    h.BOf_le_normalizer_UOf
+
+end CFSG.LocalAnalysis.WeakClosure81.Hyp612Sym

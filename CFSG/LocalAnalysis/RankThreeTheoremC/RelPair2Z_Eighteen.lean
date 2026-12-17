@@ -277,7 +277,7 @@ theorem eighteen_ten_solvable {p q : ℕ} (hp : p.Prime) (hqp : q.Prime) {Y : Ty
     exact isSylowOf_map_hom ρ hQ
   have hq' : q ∣ Nat.card (⁅J.map ρ, R.map ρ⁆ : Subgroup (Y ⧸ N)) := by
     rw [hXh]
-    have h1 := card_eq_card_map_mul_card_inf_ker ρ X
+    have h1 := GH74.GLS.Stage2.Signalizer.Odd87.card_eq_card_map_mul ρ X
     rw [hker, inf_eq_right.mpr hNX] at h1
     rw [h1] at hq
     exact (Nat.Coprime.dvd_of_dvd_mul_right hNcop hq)

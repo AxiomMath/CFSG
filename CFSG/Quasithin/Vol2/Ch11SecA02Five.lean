@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.InternalSecIso
 public import CFSG.Quasithin.Vol2.Ch11SecA02Setup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecA
 
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 open scoped IsMulCommutative
-
-theorem one_le_of_card_eq {K : Type} [Field K] [Finite K] {m : ℕ} (hK : Nat.card K = 2 ^ m) :
-    1 ≤ m := by
-  rcases Nat.eq_zero_or_pos m with rfl | hm
-  · have := Finite.one_lt_card (α := K)
-    rw [hK] at this
-    norm_num at this
-  · exact hm
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ}
 
@@ -73,12 +66,12 @@ theorem fsuV_eq_of_325 (h325 : Stmt3_2_5) (h51 : AsB51) (hL34 : FactL34)
     · have hY : Nat.card ↥(autOn L (fsuV T I)) = 2 ^ (3 * m) * oSL3 m := by
         rw [Nat.card_congr e.toEquiv, card_SL_three' hK]
       obtain ⟨-, hinj⟩ :=
-        recog_SL3 hc.shape hc.two_le hc.surj hc.odd (one_le_of_card_eq hK) hY
+        recog_SL3 hc.shape hc.two_le hc.surj hc.odd (one_le_of_card_field hK) hY
       exact not_isFFModule_of_sum h51 hL34 h8 h hc hinj hCL ht hsum.symm hinf hnoniso hFF'
     · have hY : Nat.card ↥(autOn L (fsuV T I)) = 2 ^ (4 * m) * oSp4 m := by
         rw [Nat.card_congr e.toEquiv, card_Sp_four hK]
       obtain ⟨-, hinj⟩ :=
-        recog_Sp4 hc.shape hc.two_le hc.surj hc.odd (one_le_of_card_eq hK) hY
+        recog_Sp4 hc.shape hc.two_le hc.surj hc.odd (one_le_of_card_field hK) hY
       exact not_isFFModule_of_sum h51 hL34 h8 h hc hinj hCL ht hsum.symm hinf hnoniso hFF'
     · exact hc.false_of_alt (by norm_num) e
     · exact recog_SL42 hL34 hc.shape hc.two_le hc.surj hc.odd e

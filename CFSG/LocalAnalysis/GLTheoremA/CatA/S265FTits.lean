@@ -27,20 +27,6 @@ open scoped commutatorElement
 
 section Pure
 
-private theorem s265f_range_elemAbelian {M Ω : Type*} [Group M] [Group Ω] {p : ℕ} {E : Subgroup Ω}
-    (hE : IsElemAbelian p E) (φ : ↥E →* M) : IsElemAbelian p φ.range := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨a', ha'⟩ := a.2
-    obtain ⟨b', hb'⟩ := b.2
-    apply Subtype.ext
-    show (a : M) * b = b * a
-    rw [← ha', ← hb', ← map_mul, ← map_mul]
-    exact congrArg φ (hE.1.is_comm.comm a' b')
-  · obtain ⟨y, rfl⟩ := hx
-    rw [← map_pow]
-    have : y ^ p = 1 := Subtype.ext (hE.2 y y.2)
-    rw [this, map_one]
-
 end Pure
 
 section Main
@@ -108,8 +94,8 @@ theorem s265f_false_of_tits {p : ℕ} {S B T : Subgroup Ω} {x b : Ω} (cfg : QU
   obtain ⟨-, hmodel⟩ := hL'.reeTitsModel (by simp [reeTitsTags])
   obtain ⟨E, hEB, hEel, hE3, hlay⟩ := cfg.gstar
   set φ : ↥E →* MulAut (↥S ⧸ Subgroup.center ↥S) := (S2019.actQuot S).comp E.subtype with hφ
-  have hĒ : IsElemAbelian 5 φ.range := s265f_range_elemAbelian hEel φ
-  have hSperf : ⁅S, S⁆ = S := S2019.commutator_self_eq_of_isQuasisimple cfg.quasi
+  have hĒ : IsElemAbelian 5 φ.range := S265C.range_isElemAbelian_of_subgroup hEel φ
+  have hSperf : ⁅S, S⁆ = S := QuasithinUnique.L246C127.MAbs.comm_eq_self cfg.quasi
   have hker : Nat.card φ.ker ≤ 5 := by
     have hmem : ∀ k : ↥φ.ker, ((k.1 : ↥E) : Ω) ∈ Subgroup.zpowers x := by
       intro k

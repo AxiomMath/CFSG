@@ -51,6 +51,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -109,7 +110,7 @@ theorem weak_closure_core (hnab : ∃ x y : G, x * y ≠ y * x) (hp2 : p ≠ 2) 
     calc h' * z₁ * h'⁻¹ * (h' * z₁ * h'⁻¹) = h' * (z₁ * z₁) * h'⁻¹ := by group
       _ = 1 := by rw [hz₁2]; group
   have hnorm : ∀ g ∈ Cz, g ∈ Subgroup.normalizer (K₁ : Set G) := fun g hg =>
-    mem_normalizer_of_conjSub_eq (conjSub_eq_of_psp C₁ hcard hi₀₁ hK₀ hi₁ hg)
+    Q3.Sec13.e4_mem_normalizer_of_conjSub_eq (conjSub_eq_of_psp C₁ hcard hi₀₁ hK₀ hi₁ hg)
   set X := (M ⊔ O) ⊓ Cz with hX
   have hXs : X ≤ Cs := fun x hx => (sup_le hMs hOs) (Subgroup.mem_inf.mp hx).1
   have huX : u ∈ X := ⟨huMO, Subgroup.mem_centralizer_singleton_iff.mpr huz⟩
@@ -154,7 +155,7 @@ theorem weak_closure_core (hnab : ∃ x y : G, x * y ≠ y * x) (hp2 : p ≠ 2) 
     rw [huh]
     exact hK₁.conj h'
   have hmemK : conjSub h' K₁ ∈ 𝒞 K₀ := C₁.hΩ.conjInvariant h' K₁ C₁.hK
-  have hcl : 𝒞 (conjSub h' K₁) = 𝒞 K₀ := Cover.conjClass_eq_of_mem hmemK
+  have hcl : 𝒞 (conjSub h' K₁) = 𝒞 K₀ := RouteD.conjClass_eq_of_mem hmemK
   obtain ⟨Du⟩ := Cover.nonempty_lieSystem hnab hp2 hq hK₁'cl hBelow
   have hne' : K₁ ≠ conjSub h' K₁ := by
     intro he

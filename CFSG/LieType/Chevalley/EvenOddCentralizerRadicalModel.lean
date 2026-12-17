@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalTwisted
 public import CFSG.LieType.Chevalley.RootLocalComponentFree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -31,7 +33,7 @@ theorem centralizerOTwoFree_of_subgroup {M : Type*} [Group M] (G : Subgroup M)
   have hCN := (normal_subgroupOf_iff_le_normalizer hNC).1 hNn
   have hCN₀ : G ⊓ centralizer ((S.map G.subtype : Subgroup M) : Set M) ≤
       normalizer ((N.map G.subtype : Subgroup M) : Set M) :=
-    le_normalizer_of_conj_mem fun c hc y hy => by
+    HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun c hc y hy => by
       obtain ⟨n, hn, rfl⟩ := hy
       obtain ⟨hcG, hcS⟩ := mem_inf.1 hc
       have hc' : (⟨c, hcG⟩ : G) ∈ centralizer (S : Set G) :=

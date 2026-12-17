@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S5B57
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,18 +19,10 @@ universe u v
 
 variable {A B : Type u} {C : Type v} [Group A] [Group C] [Group B] {X : GoldAmalgam A C B}
 
-theorem mem_stabCenter_iff {δ : Vtx X} {z : X.Universal} :
-    z ∈ stabCenter X δ ↔ z ∈ stab X δ ∧ ∀ y ∈ stab X δ, y * z = z * y := by
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨w.2, fun y hy => congrArg Subtype.val (Subgroup.mem_center_iff.1 hw ⟨y, hy⟩)⟩
-  · rintro ⟨hz, hc⟩
-    exact ⟨⟨z, hz⟩, Subgroup.mem_center_iff.2 fun y => Subtype.ext (hc y y.2), rfl⟩
-
 theorem stabCenter_smul (g : X.Universal) (δ : Vtx X) :
     stabCenter X (g • δ) = (stabCenter X δ).map (MulAut.conj g).toMonoidHom := by
   ext z
-  rw [mem_map_conj, mem_stabCenter_iff, mem_stabCenter_iff, mem_stab_smul]
+  rw [mem_map_conj_iff', mem_stabCenter_iff, mem_stabCenter_iff, mem_stab_smul]
   refine and_congr_right fun _ => ⟨fun H y hy => ?_, fun H y hy => ?_⟩
   · have := H (g * y * g⁻¹) (by rw [mem_stab_smul]; simpa [mul_assoc] using hy)
     calc y * (g⁻¹ * z * g) = g⁻¹ * ((g * y * g⁻¹) * z) * g := by group
@@ -184,8 +177,8 @@ theorem loc55 (h : PUHyp M T L) {q : ℕ} {γ γ' ε δ μ : Vtx (puAmalgam h.le
     simpa [mul_assoc] using ht₀
   · rw [mul_smul, mul_smul, inv_smul_smul, htβ]
   · rw [mul_smul, mul_smul, htδ, ← eμ]
-  · rw [eγ', qv_smul, zm_smul, stab_smul, ← Subgroup.map_sup, hgen]
-  · rw [zh_smul, S5B.jOff_smul h.le hLn, PU.centralizer_map_mulEquiv,
+  · rw [eγ', qv_smul, zm_smul, PU.stab_smul, ← Subgroup.map_sup, hgen]
+  · rw [zh_smul, S5B.jOff_smul h.le hLn, centralizer_map_mulEquiv_toMonoidHom,
       ← Subgroup.map_inf _ _ _ (MulAut.conj c).injective, stabCenter_smul,
       map_conj_le_map_conj_iff]
     exact hcen
@@ -204,7 +197,7 @@ theorem loc55 (h : PUHyp M T L) {q : ℕ} {γ γ' ε δ μ : Vtx (puAmalgam h.le
         exact h2
       · intro he
         apply h3
-        rw [xm_smul, S5B.uSub_smul h.le hLn, puTrans_smul h.le hLn, PU.centralizer_map_mulEquiv,
+        rw [xm_smul, S5B.uSub_smul h.le hLn, puTrans_smul h.le hLn, centralizer_map_mulEquiv_toMonoidHom,
           ← Subgroup.map_inf _ _ _ (MulAut.conj c).injective, ← Subgroup.map_sup] at he
         exact Subgroup.map_injective (MulAut.conj c).injective he
 
@@ -213,3 +206,30 @@ end Case
 end S510
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S510
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open CFSG.Assembly.LowTwoRank
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G} {k : ℕ} {F : Type} [Field F] [Fintype F] {a : ↥M →* ↥(StatedSp 2 F)}
+
+public theorem uSub_inf_le_stabCenter (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
+    {ρ : Vtx (puAmalgam h.le)} (hρ : IsMVtx _ ρ) :
+    S5.uSub h.le L ρ ⊓ Subgroup.centralizer (puTrans h.le L ρ : Set (puAmalgam h.le).Universal) ≤
+      stabCenter _ ρ := by
+  have hLn : (L.subgroupOf M).Normal :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
+  have hUM := (sp4Lift_holds G M T L h k F _ _ a hd).2.1
+  obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hρ
+  rw [S5B.uSub_smul h.le hLn, puTrans_smul h.le hLn, centralizer_map_mulEquiv_toMonoidHom,
+    ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, stabCenter_smul,
+    map_conj_le_map_conj_iff, S5B.uSub_baseA h, S5.puTrans_L_baseA h,
+    ← imM_inf_centralizer h.le _ h.L_le, hUM, S5.stabCenter_baseA]
+  exact imM_mono h.le (inf_le_inf_right _ (Uq_le h.L_le))
+
+end CFSG.Quasithin.MS93.S510

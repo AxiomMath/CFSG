@@ -6,26 +6,17 @@ import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
 import CFSG.LocalAnalysis.StandardType.GGWitExcModelTransfer
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.LinearAlgebra.Determinant
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.StandardType.ZS
 
-private lemma two_ne_zero_zmod {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 :=
-  Ring.two_ne_zero (by rw [ZMod.ringChar_zmod_n]; exact hp)
-
-private lemma neg_one_ne_one_units {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) :
-    (-1 : (ZMod p)ˣ) ≠ 1 := by
-  have h2p : Fact (2 < p) :=
-    ⟨lt_of_le_of_ne (Fact.out : p.Prime).two_le (Ne.symm hp)⟩
-  intro h
-  exact @ZMod.neg_one_ne_one p h2p (congrArg Units.val h)
-
 private lemma ker_reflection_add_id {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U]
     [Module (ZMod p) U] (hp : p ≠ 2) {a : U} {φ : Module.Dual (ZMod p) U} (hφ : φ a = 2) :
     LinearMap.ker ((Module.reflection hφ : U →ₗ[ZMod p] U) + LinearMap.id) =
       Submodule.span (ZMod p) {a} := by
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   ext x
   rw [LinearMap.mem_ker, Submodule.mem_span_singleton]
   constructor
@@ -45,7 +36,7 @@ private lemma ker_reflection_add_id {p : ℕ} [Fact p.Prime] {U : Type} [AddComm
       _ = (2 : ZMod p)⁻¹ • ((2 : ZMod p) • x) := by rw [← hx']
       _ = x := by rw [smul_smul, inv_mul_cancel₀ h2, one_smul]
   · rintro ⟨c, rfl⟩
-    rw [LinearMap.add_apply, LinearMap.id_apply, LinearEquiv.coe_coe, Module.reflection_apply,
+    rw [LinearMap.add_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, Module.reflection_apply,
       map_smul, hφ, smul_eq_mul, mul_smul, two_smul, smul_add]
     abel
 
@@ -66,7 +57,7 @@ theorem not_isRefl_neg_mul [Module.Finite (ZMod p) U] (hp : p ≠ 2)
     ¬ IsRefl p (LinearEquiv.neg (ZMod p) * a) := by
   intro h
   obtain ⟨v, φ, hφ, rfl⟩ := (isRefl_iff hp a).mp ha
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have hv0 : v ≠ 0 := by
     rintro rfl
     rw [map_zero] at hφ
@@ -80,7 +71,7 @@ theorem not_isRefl_neg_mul [Module.Finite (ZMod p) U] (hp : p ≠ 2)
       -((Module.reflection hφ : U →ₗ[ZMod p] U) + LinearMap.id) := by
     ext x
     simp only [LinearMap.sub_apply, LinearMap.neg_apply, LinearMap.add_apply,
-      LinearMap.id_apply, LinearEquiv.coe_coe, mul_apply_eq_comp, LinearEquiv.neg_apply]
+      LinearMap.id_apply, LinearEquiv.coe_toLinearMap, mul_apply_eq_comp, LinearEquiv.neg_apply]
     abel
   have hrange : Module.finrank (ZMod p) (LinearMap.range
       (((LinearEquiv.neg (ZMod p) * Module.reflection hφ : U ≃ₗ[ZMod p] U) :
@@ -102,7 +93,7 @@ theorem not_isRefl_neg_mul_mul [Module.Finite (ZMod p) U] (hp : p ≠ 2)
     have hcoe : ((LinearEquiv.neg (ZMod p) : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) =
         (-1 : ZMod p) • LinearMap.id := by
       ext x
-      rw [LinearEquiv.coe_coe, LinearEquiv.neg_apply, LinearMap.smul_apply,
+      rw [LinearEquiv.coe_toLinearMap, LinearEquiv.neg_apply, LinearMap.smul_apply,
         LinearMap.id_apply]
       exact (neg_one_smul (ZMod p) x).symm
     rw [hcoe, LinearMap.det_smul, LinearMap.det_id, mul_one, Units.val_one]

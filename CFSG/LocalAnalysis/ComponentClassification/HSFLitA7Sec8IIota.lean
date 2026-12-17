@@ -32,7 +32,7 @@ theorem w₁N_conj_t' : V.w₁N * S.t * V.w₁N⁻¹ = S.z * S.t := by
 theorem E_le_S₁ : S.E V.yi ≤ V.D.S₁ := by
   intro e he
   rw [V.D.S₁_eq]
-  exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_left he)))
+  exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left he)))
 
 theorem B_le_S₁ : S.B ≤ V.D.S₁ := (B_le_E V.yi).trans V.E_le_S₁
 

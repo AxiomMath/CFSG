@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.SchreierLemmas.MooreCosets
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalCarmichael
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -51,14 +53,6 @@ theorem swap_mul_swap_pow_three' {α : Type*} [Fintype α] [DecidableEq α] {a b
   rw [swap_comm b a]
   exact swap_mul_swap_pow_three hab hac hbc
 
-theorem swap_mul_swap_comm {α : Type*} [DecidableEq α] {a b c d : α} (hac : a ≠ c)
-    (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) : swap a b * swap c d = swap c d * swap a b := by
-  have h := swap_apply_apply (swap a b) c d
-  rw [swap_apply_of_ne_of_ne hac.symm hbc.symm, swap_apply_of_ne_of_ne had.symm hbd.symm,
-    swap_inv] at h
-  conv_rhs => rw [h]
-  exact (mul_swap_mul_self _ _ _).symm
-
 theorem isMooreFamily_mooreCycle (hn : 3 ≤ n) : IsMooreFamily (n - 2) (mooreCycle n) := by
   have hne : ∀ {a b : ℕ} (ha : a < n) (hb : b < n), a ≠ b →
       (⟨a, ha⟩ : Fin n) ≠ ⟨b, hb⟩ := fun _ _ h e => h (Fin.ext_iff.1 e)
@@ -70,7 +64,7 @@ theorem isMooreFamily_mooreCycle (hn : 3 ≤ n) : IsMooreFamily (n - 2) (mooreCy
     refine Subtype.ext ?_
     rw [Subgroup.coe_pow, coe_mooreCycle, moorePerm_of_two_le h2 (by omega),
       OneMemClass.coe_one]
-    exact swap_mul_swap_sq_eq_one (hne _ _ (by omega)) (hne _ _ (by omega))
+    exact swap_mul_swap_sq (hne _ _ (by omega)) (hne _ _ (by omega))
       (hne _ _ (by omega)) (hne _ _ (by omega))
   · intro j h2 hj
     refine Subtype.ext ?_
@@ -82,7 +76,7 @@ theorem isMooreFamily_mooreCycle (hn : 3 ≤ n) : IsMooreFamily (n - 2) (mooreCy
       exact swap_mul_swap_pow_three' (hne _ _ (by omega)) (hne _ _ (by omega))
         (hne _ _ (by omega))
     · rw [moorePerm_of_two_le (i := j - 1) (by omega) (by omega)]
-      rw [swap_mul_swap_comm (hne _ _ (by omega)) (hne _ _ (by omega)) (hne _ _ (by omega))
+      rw [Permutation.SymmetricCoxeter.swap_mul_swap_comm (hne _ _ (by omega)) (hne _ _ (by omega)) (hne _ _ (by omega))
           (hne _ _ (by omega)), mul_assoc, swap_mul_self_mul]
       have e : (⟨j - 1 + 1, by omega⟩ : Fin n) = ⟨j, by omega⟩ := Fin.ext (by simp; omega)
       rw [e]
@@ -95,12 +89,12 @@ theorem isMooreFamily_mooreCycle (hn : 3 ≤ n) : IsMooreFamily (n - 2) (mooreCy
     rcases Nat.lt_or_ge i 2 with hi2 | hi2
     · obtain rfl : i = 1 := by omega
       rw [moorePerm_one hn, mul_assoc, swap_mul_self_mul]
-      exact swap_mul_swap_sq_eq_one (hne _ _ (by omega)) (hne _ _ (by omega))
+      exact swap_mul_swap_sq (hne _ _ (by omega)) (hne _ _ (by omega))
         (hne _ _ (by omega)) (hne _ _ (by omega))
     · rw [moorePerm_of_two_le hi2 (by omega),
-        swap_mul_swap_comm (hne _ _ (by omega)) (hne _ _ (by omega)) (hne _ _ (by omega))
+        Permutation.SymmetricCoxeter.swap_mul_swap_comm (hne _ _ (by omega)) (hne _ _ (by omega)) (hne _ _ (by omega))
           (hne _ _ (by omega)), mul_assoc, swap_mul_self_mul]
-      exact swap_mul_swap_sq_eq_one (hne _ _ (by omega)) (hne _ _ (by omega))
+      exact swap_mul_swap_sq (hne _ _ (by omega)) (hne _ _ (by omega))
         (hne _ _ (by omega)) (hne _ _ (by omega))
 
 theorem carmichaelPerm_succ {k : ℕ} (h2 : 2 ≤ k) (hk : k + 1 < n) :
@@ -123,7 +117,7 @@ theorem carmichaelPerm_succ {k : ℕ} (h2 : 2 ≤ k) (hk : k + 1 < n) :
   set σ := swap z o * swap p q
   have hσinv : σ⁻¹ = σ := by
     rw [mul_inv_rev, swap_inv, swap_inv]
-    exact swap_mul_swap_comm hzp.symm hop.symm hzq.symm hoq.symm
+    exact Permutation.SymmetricCoxeter.swap_mul_swap_comm hzp.symm hop.symm hzq.symm hoq.symm
   have h0 : σ z = o := by
     simp only [σ, Perm.mul_apply, swap_apply_of_ne_of_ne hzp hzq, swap_apply_left]
   have h1 : σ o = z := by

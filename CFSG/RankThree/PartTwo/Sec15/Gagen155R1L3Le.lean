@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item166StepsProofNoSz
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Sec15.Sylow155R1TLeN
 public import CFSG.RankThree.PartTwo.Sec17.RouteWire14
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -36,7 +37,7 @@ theorem res1L3Q_of_card_nine {A : Subgroup G} {c : G} {L : Subgroup G} (hR : Sec
   · have hP3 : IsPGroup 3 S := (hD.isElemAbelian.mono inf_le_left).isPGroup.comap_subtype
     have hinj : Set.InjOn π (S : Set ↥L) :=
       CFSG.RankThree.injOn_mk_of_isPGroup Nat.prime_three hP3
-    rw [CFSG.RankThreeEvenClassification.Helpers.card_map_eq_of_injOn π S hinj]
+    rw [card_subgroup_map_eq_of_injOn π S hinj]
     exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_right).toEquiv).trans h9
 
 private theorem item1511_l3_at_K {A : Subgroup G} {c : G} {L : Subgroup G}

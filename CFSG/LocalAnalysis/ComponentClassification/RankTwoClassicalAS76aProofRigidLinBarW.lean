@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofLeviDiag
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,29 +14,7 @@ open scoped commutatorElement
 
 section Transfer
 
-theorem eq_bot_of_isPGroup_two_of_commutator_eq_self {G : Type*} [Group G] [Finite G]
-    {L : Subgroup G} (hL2 : IsPGroup 2 ↥L) (hL : ⁅L, L⁆ = L) : L = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥L := hL2.isNilpotent
-  have : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.mpr hL
-  by_contra hne
-  have : Nontrivial ↥L := (Subgroup.nontrivial_iff_ne_bot _).mpr hne
-  exact Group.IsPerfect.not_isSolvable (G := ↥L) inferInstance
-
 variable {P : Type} [Group P]
-
-theorem centralizer_map_mulAut (φ : MulAut P) (S : Subgroup P) :
-    (centralizer (S : Set P)).map φ.toMonoidHom =
-      centralizer ((S.map φ.toMonoidHom) : Set P) := by
-  refine le_antisymm (map_centralizer_le_centralizer_image _ _) ?_
-  intro x hx
-  refine ⟨φ.symm x, ?_, φ.apply_symm_apply x⟩
-  rw [SetLike.mem_coe, mem_centralizer_iff]
-  intro s hs
-  have h := mem_centralizer_iff.mp hx (φ s) ⟨s, hs, rfl⟩
-  apply φ.injective
-  rw [map_mul, map_mul, φ.apply_symm_apply]
-  exact h
 
 theorem noNormalTwo_map_mulAut {H : Subgroup P} (h : NoNormalTwo H) (φ : MulAut P) :
     NoNormalTwo (H.map φ.toMonoidHom) := by
@@ -86,7 +66,7 @@ theorem mem_centralizer_of_theta_commute {G : Type} [Group G] {A : Subgroup G} {
       rw [show (a : G) * ⁅b, c⁆ * (a : G)⁻¹ =
           ⁅(a : G) * b * (a : G)⁻¹, (a : G) * c * (a : G)⁻¹⁆ by
         simp only [commutatorElement_def]; group, hz₁, hz₂]
-      exact commutatorElement_mul_mul_of_commute' (hcomm hz₁A hz₁Z c (hYA hc))
+      exact comm_mul_comm (hcomm hz₁A hz₁Z c (hYA hc))
         (hcomm hz₂A hz₂Z b (hYA hb)) (hcomm hz₁A hz₁Z z₂ hz₂A)
     calc ⁅b, c⁆ * (a : G) = (a : G) * ⁅b, c⁆ * (a : G)⁻¹ * (a : G) := by rw [hconj]
       _ = (a : G) * ⁅b, c⁆ := by group
@@ -158,11 +138,11 @@ section BarW
 theorem eq_bot_of_normal_isPGroup_two_of_quasisimple {L : Type*} [Group L] [Finite L]
     (hL : CFSG.IsQuasisimple L) (hodd : Odd (Nat.card (center L))) (M : Subgroup L) [M.Normal]
     (hM : IsPGroup 2 ↥M) : M = ⊥ := by
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hL M with hc | htop
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hL M with hc | htop
   · exact eq_bot_of_isPGroup_two_of_odd hM (Odd.of_dvd_nat hodd (Subgroup.card_dvd_of_le hc))
   · have hperf : ⁅(⊤ : Subgroup L), ⊤⁆ = ⊤ := hL.1.commutator_eq_top
     rw [htop] at hM ⊢
-    exact eq_bot_of_isPGroup_two_of_commutator_eq_self hM hperf
+    exact eq_bot_of_isPGroup_of_perfect hM hperf
 
 variable {K : Type} [Field K] {k : ℕ}
 

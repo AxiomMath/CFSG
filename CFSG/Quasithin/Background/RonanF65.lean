@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.F6GoldschmidtListCat
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamNSetup
 public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieRes
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -89,10 +90,6 @@ theorem not_isPGroup_of_isGoldCase_i_v
   · exact Or.inl (not_isPGroup_generalizedFitting h')
   · exact Or.inr (not_isPGroup_generalizedFitting h')
 
-theorem perm3_centralizer :
-    ∀ c t : Equiv.Perm (Fin 3), t * t = 1 → t ≠ 1 → c * t = t * c → c = 1 ∨ c = t := by
-  decide
-
 theorem mem_inf_of_mem_normalizer {A B : Subgroup D} (h : IsGoldschmidtTriple A B) {x : D}
     (hxB : x ∈ B) (hxN : x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup D) : Set D)) :
     x ∈ A ⊓ B := by
@@ -108,7 +105,7 @@ theorem mem_inf_of_mem_normalizer {A B : Subgroup D} (h : IsGoldschmidtTriple A 
     have h1 : e (QuotientGroup.mk' (CFSG.pCore 2 B) y) = 1 := hy
     have h2 : QuotientGroup.mk' (CFSG.pCore 2 B) y = 1 := e.injective (h1.trans (map_one e).symm)
     have h3 : y ∈ CFSG.pCore 2 B := (QuotientGroup.eq_one_iff y).mp h2
-    have h4 : (y : D) ∈ pCoreOf 2 B := (CFSG.Quasithin.F1.mem_pCore_iff_coe y).mp h3
+    have h4 : (y : D) ∈ pCoreOf 2 B := (A38c8.mem_pCore_iff_coe' y).mp h3
     exact Subgroup.mem_subgroupOf.mpr (F6.pCoreOf_le_inf_right h h4)
   have hTBidx : TB.index = 3 := h.relIndex_inf_right
   set P : Subgroup (Equiv.Perm (Fin 3)) := TB.map π with hP
@@ -167,7 +164,7 @@ theorem mem_inf_of_mem_normalizer {A B : Subgroup D} (h : IsGoldschmidtTriple A 
     · exact h'
   have hcomm : π y * t = t * π y := mul_inv_eq_iff_eq_mul.mp hconj
   have hPy : π y ∈ P := by
-    rcases perm3_centralizer (π y) t htt ht1 hcomm with h' | h'
+    rcases perm_three_eq_of_comm_inv (π y) t htt ht1 hcomm with h' | h'
     · rw [h']; exact P.one_mem
     · rw [h']; exact htP
   obtain ⟨s, hsTB, hs⟩ := Subgroup.mem_map.mp hPy

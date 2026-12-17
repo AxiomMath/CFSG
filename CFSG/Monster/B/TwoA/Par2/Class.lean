@@ -48,12 +48,10 @@ theorem Xs_eq_range : Xs = Set.range blkMap := by
   · rintro ⟨⟨j, v⟩, rfl⟩
     exact ⟨j, v, v.2, rfl⟩
 
-theorem natCard_rest' : Nat.card Rest = 22 := natCard_rest
-
 theorem ncard_conjClass :
     conjClass.ncard = 88 := by
   rw [conjClass_eq, Xs_eq_range, Set.ncard_range_of_injective blkMap_injective, Nat.card_prod,
-    natCard_rest', isKleinFour_Vhat.card_four]
+    CFSG.Monster.B.TwoA.natCard_rest, isKleinFour_Vhat.card_four]
 
 theorem cQ_ne_one :
     cQ ≠ 1 := by

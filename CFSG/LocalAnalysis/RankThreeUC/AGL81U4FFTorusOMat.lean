@@ -87,11 +87,11 @@ private theorem sigma_mul_torusO (M : NormModel F b c) (a : Fin 3 → ↥(NormOn
       ((torusO M (fun k => a (k + 1)) : ↥(StatedOmega (StatedQuadMinus 3 F b c))) :
       GL (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F) * M.σ := by
   apply Units.ext
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro x
   apply M.T.injective
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Units.val_mul, Units.val_mul,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Units.val_mul, Units.val_mul,
     ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, M.σ_apply, torusO_apply, torusO_apply,
     M.σ_apply]
 

@@ -4,6 +4,8 @@ import CFSG.Adapters.LieModelSimple
 import CFSG.Adapters.StatedSLPerfect
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Leaves
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -16,17 +18,6 @@ open CFSG.Open
 open scoped Finset
 
 open scoped commutatorElement
-
-private theorem k328de8_charP_two_of_card_pow {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) : CharP K 2 := by
-  have _ : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, hchar, ⟨m, hp, hcard⟩⟩ := FiniteField.card' K
-  have hpn : p ^ (m : ℕ) = 2 ^ n := by
-    rw [← hcard, ← Nat.card_eq_fintype_card, hK]
-  have hdiv : p ∣ 2 ^ n := by rw [← hpn]; exact dvd_pow_self p m.ne_zero
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hdiv)
-  rw [hp2] at hchar
-  exact hchar
 
 private theorem k328de8_pullback {Y M : Type} [Group Y] [Group M] (e : Y ≃* M)
     (A' : Subgroup M) (hcomm : ∀ a ∈ A', ∀ b ∈ A', a * b = b * a)
@@ -194,7 +185,7 @@ private theorem k328de8_PSL_exists {K : Type} [Field K] [CharP K 2]  (hK : Nat.c
     exact Subtype.ext (Subgroup.mem_bot.mp h1)
   have hcardAHH : Nat.card AHH = 8 := by
     rw [show Nat.card AHH = Nat.card (k328de8_AH : Subgroup (GL (Fin 3) K)) from
-      card_subgroupOf_of_le hAHle]
+      PartTwo.s16c4v1_shp_card_subgroupOf hAHle]
     exact k328de8_AH_card hK
   have hbot : N.subgroupOf AHH = ⊥ := by
     rw [eq_bot_iff]
@@ -475,7 +466,7 @@ private theorem k328de8_PSU_exists {K : Type} [Field K] [CharP K 2]  (hK : Nat.c
     exact Subtype.ext (Subgroup.mem_bot.mp h1)
   have hcardAHH : Nat.card AHH = 8 := by
     rw [show Nat.card AHH = Nat.card (k328de8_PH : Subgroup (GL (Fin 3) K)) from
-      card_subgroupOf_of_le hHle]
+      PartTwo.s16c4v1_shp_card_subgroupOf hHle]
     exact k328de8_PH_card hK
   have hbot : N.subgroupOf AHH = ⊥ := by
     rw [eq_bot_iff]
@@ -513,13 +504,6 @@ private theorem k328de8_PSU_exists {K : Type} [Field K] [CharP K 2]  (hK : Nat.c
     change (x : GL (Fin 3) K) ^ 2 = 1
     exact k328de8_PH_sq _ (show (x : GL (Fin 3) K) ∈ (k328de8_PH : Subgroup (GL (Fin 3) K)) from hx)
 
-
-private theorem k328dr_neg_one_ne_one' {E : Type*} [Field E] (h2 : (2 : E) ≠ 0) : (-1 : E) ≠ 1 := by
-  intro h
-  apply h2
-  calc (2 : E) = 1 + 1 := by norm_num
-    _ = -1 + 1 := by rw [h]
-    _ = 0 := neg_add_cancel 1
 
 private theorem k328dr_eigenspace_isCompl {E : Type*} [Field E] {V : Type*} [AddCommGroup V] [Module E V]
     (h2 : (2 : E) ≠ 0) (f : Module.End E V) (hf : f * f = 1) :
@@ -934,11 +918,11 @@ private def k328dr_natRep {E : Type*} [Field E] (Y : Subgroup (Matrix.SpecialLin
     ↥Y →* Module.End E (Fin 3 → E) where
   toFun y := Matrix.toLin' ((y : ↥Y) : Matrix (Fin 3) (Fin 3) E)
   map_one' := by
-    simp only [Subgroup.coe_one, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one]
+    simp only [Subgroup.coe_one, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' := by
     intro y z
-    simp only [Subgroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_mul,
+    simp only [Subgroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul,
       Module.End.mul_eq_comp]
 
 private theorem k328dr_natRep_injective {E : Type*} [Field E] (Y : Subgroup (Matrix.SpecialLinearGroup (Fin 3) E)) :
@@ -976,12 +960,12 @@ private theorem k328dr_apply_eq_neg_of_involution {E : Type*} [Field E] (Y : Sub
   have hdetc : fc.det = 1 := by
     rw [hfc]
     change LinearMap.det (Matrix.toLin' ((c : ↥Y) : Matrix (Fin 3) (Fin 3) E)) = 1
-    rw [LinearMap.det_toLin']
+    rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]
     exact (c : Matrix.SpecialLinearGroup (Fin 3) E).2
   have hdetx : fx.det = 1 := by
     rw [hfx]
     change LinearMap.det (Matrix.toLin' ((x : ↥Y) : Matrix (Fin 3) (Fin 3) E)) = 1
-    rw [LinearMap.det_toLin']
+    rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]
     exact (x : Matrix.SpecialLinearGroup (Fin 3) E).2
   have hfc1 : fc ≠ 1 := by
     intro h
@@ -1124,7 +1108,7 @@ private theorem k328dr_eq_of_commute_involutions {E : Type*} [Field E] (Y : Subg
   have hfc2 : k328dr_natRep Y c * k328dr_natRep Y c = 1 := by rw [← map_mul, ← pow_two, hc2, map_one]
   have hdetc : (k328dr_natRep Y c).det = 1 := by
     change LinearMap.det (Matrix.toLin' ((c : ↥Y) : Matrix (Fin 3) (Fin 3) E)) = 1
-    rw [LinearMap.det_toLin']
+    rw [Matrix.toLin'_apply', Matrix.det_mulVecLin]
     exact (c : Matrix.SpecialLinearGroup (Fin 3) E).2
   have hfc1 : k328dr_natRep Y c ≠ 1 := by
     intro h
@@ -1170,10 +1154,10 @@ private theorem k328dr_toEnd_injective {E : Type*} [Field E] : Function.Injectiv
 
 private theorem k328dr_toEnd_mul {E : Type*} [Field E] (a b : Matrix.SpecialLinearGroup (Fin 3) E) :
     k328dr_toEnd (a * b) = k328dr_toEnd a * k328dr_toEnd b := by
-  simp only [k328dr_toEnd, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_mul, Module.End.mul_eq_comp]
+  simp only [k328dr_toEnd, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Module.End.mul_eq_comp]
 
 private theorem k328dr_toEnd_one {E : Type*} [Field E] : k328dr_toEnd (1 : Matrix.SpecialLinearGroup (Fin 3) E) = 1 := by
-  simp only [k328dr_toEnd, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one]
+  simp only [k328dr_toEnd, Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
   rfl
 
 private theorem k328dr_toEnd_pow_two {E : Type*} [Field E] (a : Matrix.SpecialLinearGroup (Fin 3) E) :
@@ -1181,7 +1165,7 @@ private theorem k328dr_toEnd_pow_two {E : Type*} [Field E] (a : Matrix.SpecialLi
   rw [pow_two, k328dr_toEnd_mul]
 
 private theorem k328dr_toEnd_det {E : Type*} [Field E] (a : Matrix.SpecialLinearGroup (Fin 3) E) : (k328dr_toEnd a).det = 1 := by
-  rw [k328dr_toEnd, LinearMap.det_toLin']
+  rw [k328dr_toEnd, Matrix.toLin'_apply', Matrix.det_mulVecLin]
   exact a.2
 
 private theorem k328dr_smul_one_mul {E : Type*} [Field E] {V : Type*} [AddCommGroup V] [Module E V]
@@ -1274,8 +1258,8 @@ private theorem k328dr_false_of_three_involutions {E : Type*} [Field E] {f g h :
     intro hh
     apply hhfg
     apply Subtype.ext
-    apply Matrix.toLin'.injective
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_mul]
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mulVecLin_mul]
     exact hh.symm
   have hFGH : (F * G) * H = H * (F * G) := by
     calc (F * G) * H = F * (G * H) := by noncomm_ring
@@ -1404,7 +1388,7 @@ theorem k328det_e8OfPos :
     let _ : Field K := hfield
     let _ : Finite K := hfinite
     have h4 : Nat.card K = 4 := by rw [hK]; norm_num
-    have _ : CharP K 2 := k328de8_charP_two_of_card_pow (K := K) (n := 2) (by simpa using h4)
+    have _ : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (F := K) (f := 2) (by simpa using h4)
     obtain ⟨A', hcomm', hsq', hcard'⟩ := k328de8_PSL_exists (K := K) h4
     obtain ⟨A, hcomm, hsq, hcard⟩ := k328de8_pullback e A' hcomm' hsq'
     exact ⟨A, hcomm, hsq, hcard.trans hcard'⟩
@@ -1413,7 +1397,7 @@ theorem k328det_e8OfPos :
     let _ : Field K := hfield
     let _ : Finite K := hfinite
     have h64 : Nat.card K = 64 := by rw [hK]; norm_num
-    have _ : CharP K 2 := k328de8_charP_two_of_card_pow (K := K) (n := 6) (by simpa using h64)
+    have _ : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (F := K) (f := 6) (by simpa using h64)
     obtain ⟨A', hcomm', hsq', hcard'⟩ := k328de8_PSU_exists (K := K) h64
     obtain ⟨A, hcomm, hsq, hcard⟩ := k328de8_pullback e A' hcomm' hsq'
     exact ⟨A, hcomm, hsq, hcard.trans hcard'⟩
@@ -1523,37 +1507,6 @@ private theorem k328dr_isCyclic_of_unique_involution {H : Type} [CommGroup H] [F
       have hpos : 0 < 2 ^ k := by positivity
       omega
 
-private theorem k328dr_closure_pair_comm {G : Type} [Group G] {a b : G} (hab : a * b = b * a) :
-    ∀ x ∈ Subgroup.closure ({a, b} : Set G),
-      ∀ y ∈ Subgroup.closure ({a, b} : Set G), x * y = y * x := by
-  intro x hx y hy
-  induction hx, hy using Subgroup.closure_induction₂ with
-  | mem p q hp hq =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hp hq
-      rcases hp with rfl | rfl <;> rcases hq with rfl | rfl <;> simp [hab]
-  | one_left q hq => simp
-  | one_right q hq => simp
-  | mul_left p q z hp hq hz hpz hqz =>
-      calc (p * q) * z = p * (q * z) := by group
-        _ = p * (z * q) := by rw [hqz]
-        _ = (p * z) * q := by group
-        _ = (z * p) * q := by rw [hpz]
-        _ = z * (p * q) := by group
-  | mul_right y z x hy hz hx hxy hxz =>
-      calc x * (y * z) = (x * y) * z := by group
-        _ = (y * x) * z := by rw [hxy]
-        _ = y * (x * z) := by group
-        _ = y * (z * x) := by rw [hxz]
-        _ = (y * z) * x := by group
-  | inv_left p q hp hq hpq =>
-      calc p⁻¹ * q = p⁻¹ * (q * p) * p⁻¹ := by group
-        _ = p⁻¹ * (p * q) * p⁻¹ := by rw [hpq]
-        _ = q * p⁻¹ := by group
-  | inv_right p q hp hq hpq =>
-      calc p * q⁻¹ = q⁻¹ * (q * p) * q⁻¹ := by group
-        _ = q⁻¹ * (p * q) * q⁻¹ := by rw [hpq]
-        _ = q⁻¹ * p := by group
-
 private theorem k328dr_finite_of_lieModel (W : Type) [Group W]
     (hW : LieModel W .PSL 3 2 2 ∨ LieModel W .PSU 3 2 3) : Finite W := by
   rcases hW with h | h
@@ -1579,24 +1532,6 @@ private theorem k328dr_isCyclic_map_quotient {G : Type*} [Group G] (H : Subgroup
     intro y
     obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.mp y.2
     exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩)
-
-private theorem k328dr_eq_of_involutions_of_isCyclic {K : Type*} [Group K] [Finite K]
-    [IsCyclic K] (u v : K) (hu2 : u ^ 2 = 1) (hv2 : v ^ 2 = 1) (hu1 : u ≠ 1) (hv1 : v ≠ 1) :
-    u = v := by
-  classical
-  have heq : Subgroup.zpowers u = Subgroup.zpowers v := by
-    apply IsCyclic.subgroup_eq_iff_card_eq.mpr
-    rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime hu2 hu1, orderOf_eq_prime hv2 hv1]
-  have hmem : u ∈ Subgroup.zpowers v := heq ▸ Subgroup.mem_zpowers u
-  have hrange := (mem_zpowers_iff_mem_range_orderOf (x := v) (y := u)).mp hmem
-  rw [orderOf_eq_prime hv2 hv1, Finset.mem_image] at hrange
-  obtain ⟨j, hjrange, hj⟩ := hrange
-  rw [Finset.mem_range] at hjrange
-  interval_cases j
-  · rw [pow_zero] at hj
-    exact absurd hj.symm hu1
-  · rw [pow_one] at hj
-    exact hj.symm
 
 private theorem k328dr_false_of_cyclic_quotient {G : Type*} [Group G] [Finite G]
     (N : Subgroup G) [N.Normal] (H : Subgroup G) (hH : IsCyclic ↥H) (t s : G) (ht : t ∈ H)
@@ -1626,7 +1561,7 @@ private theorem k328dr_false_of_cyclic_quotient {G : Type*} [Group G] [Finite G]
       rw [map_mul, map_inv, ← h, mul_inv_cancel]
     rw [QuotientGroup.mk'_apply] at h1
     exact (QuotientGroup.eq_one_iff (N := N) (s * t⁻¹)).mp h1
-  have key := k328dr_eq_of_involutions_of_isCyclic
+  have key := unique_square_one
     (⟨QuotientGroup.mk' N t, Subgroup.mem_map_of_mem _ ht⟩ :
       ↥(H.map (QuotientGroup.mk' N)))
     ⟨QuotientGroup.mk' N s, Subgroup.mem_map_of_mem _ hs⟩
@@ -2204,7 +2139,7 @@ private theorem k328deig_det_rho {E : Type} [Field E] {n : ℕ}
     exact Group.Abelianization.commutator_le_ker D
   have hy : y ∈ D.ker := by rw [hker]; trivial
   have h := MonoidHom.mem_ker.mp hy
-  simpa [D] using h
+  exact h
 
 private theorem k328deig_finrank_eq_three {E : Type} [Field E] {n : ℕ}
     (Y : Subgroup (Matrix.SpecialLinearGroup (Fin n) E)) (hYY : ⁅Y, Y⁆ = Y)
@@ -2229,7 +2164,7 @@ private theorem k328deig_finrank_eq_three {E : Type} [Field E] {n : ℕ}
   have hTz3 : (Matrix.toLin' (z : Matrix (Fin n) (Fin n) E)) ^ 3 = 1 := by
     have hz3m : (z : Matrix (Fin n) (Fin n) E) ^ 3 = 1 := by
       rw [← Matrix.SpecialLinearGroup.coe_pow, hz3, Matrix.SpecialLinearGroup.coe_one]
-    rw [← Matrix.toLin'_pow, hz3m, Matrix.toLin'_one, Module.End.one_eq_id]
+    rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hz3m, Matrix.mulVecLin_one, Module.End.one_eq_id]
   have hμ3 : μ ^ 3 = 1 := by
     have hp : v = (μ ^ 3) • v := by
       have h := k328deig_pow_apply hzμ 3
@@ -2684,8 +2619,8 @@ private theorem k328dch3_core
     · rw [ite_eq_left h]; exact CharP.cast_eq_zero E 3
     · rw [ite_eq_right h]; simp
   have hf3 : f ^ 3 = 0 := by
-    rw [show f = Matrix.toLin' (Mz - 1) from rfl, ← Matrix.toLin'_pow,
-      k328dch3_sub_pow_three h3mat Mz hMz3, map_zero]
+    rw [show f = Matrix.toLin' (Mz - 1) from rfl, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow,
+      k328dch3_sub_pow_three h3mat Mz hMz3, Matrix.mulVecLin_zero]
   have hf_ne : f ≠ 0 := by
     intro hf
     have hM : Mz - 1 = 0 := Matrix.toLin'.injective (by
@@ -2755,7 +2690,9 @@ private theorem k328dch3_core
       rw [mul_sub, sub_mul, hyM y, mul_one, one_mul]
     change Matrix.toLin' (Mz - 1) ((σ y).toLinearEquiv.toLinearMap w) =
       (σ y).toLinearEquiv.toLinearMap (Matrix.toLin' (Mz - 1) w)
-    rw [hσ y, ← Matrix.toLin'_mul_apply, ← Matrix.toLin'_mul_apply, hsub]
+    rw [hσ y]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hsub]
   have hKinv : ∀ y : ↥Y, K.map (σ y).toLinearEquiv.toLinearMap = K := by
     intro y
     apply le_antisymm

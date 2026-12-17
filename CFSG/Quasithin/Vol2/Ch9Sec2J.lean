@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch9Sec1Coord
 public import CFSG.Quasithin.Vol2.Ch9Inputs
 public import CFSG.Quasithin.Vol2.Ch6Vocab
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -25,9 +26,9 @@ theorem thompsonJk_le_of_bound {T V : Subgroup G} (hV : IsElemAbelian 2 V) (hVT 
   refine le_inf hAT ?_
   intro x hxA
   by_contra hxC
-  obtain ⟨E, hET, hEe, hEc⟩ := H.exists_isElemAbelian_card_pRank T
+  obtain ⟨E, hET, hEe, hEc⟩ := ComponentClassification.TwoRankTransport.witness T
   have hAE := hAmax E hET hEe
-  have hAle := H.card_le_two_pow_pRank hAT hAe
+  have hAle := LocalAnalysis.EvenBN.TrialityD4.card_le_two_pow_pRank hAT hAe
   obtain ⟨k, hk⟩ := H.exists_card_eq_two_pow_of_isElemAbelian hAe
   set m := CFSG.Open.pRank 2 T with hm
   have hkm : k ≤ m := by
@@ -52,8 +53,8 @@ theorem thompsonJk_le_of_bound {T V : Subgroup G} (hV : IsElemAbelian 2 V) (hVT 
   have hĀe : IsElemAbelian2 (autI hV A) := isElemAbelian2_autI hV hAe hAN
   have h2 := hb _ hĀT hĀ1 hĀe
   rw [E3.rk_autI_eq_mQuot hV hAN, E3.rkIdx_fixV_autI hV hAN] at h2
-  have hA2 : IsPGroup 2 A := B2F.isPGroup_of_isElemAbelian hAe
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAe
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   rw [E3.relIndex_eq_two_pow hA2 (A ⊓ Subgroup.centralizer (V : Set G)),
     E3.card_eq_two_pow_mul hV2
       (inf_le_left : V ⊓ Subgroup.centralizer (A : Set G) ≤ V)] at hB24

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33E1E6Graph
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33E1Field
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33E1Inner
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.LieType.Chevalley.GraphFixedRankOneImage
 
 public noncomputable section
 
@@ -20,9 +22,9 @@ theorem not_isPGroup_twistedFixedGroup_E6
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   set a := TwistTag.E6.orbitIndex (⟨1, by decide⟩ : Fin TwistTag.E6.tag.rank)
   have ha : (TwistTag.E6.orbit a).card = 1 := by decide
-  exact not_isPGroup_of_sl2 (ExcSelector.ringChar_subfield_ne_two hK _)
+  exact not_isPGroup_of_sl2 (ringChar_subfield_ne_two hK _)
     (orbitRankOneHom TwistTag.E6 K σ.toRingHom a)
-    (ExcSelector.orbitRankOneHom_E6_singleton_injective' hK σ.toRingHom a ha)
+    (RankThree.Chevalley.orbitRankOneHom_E6_singleton_injective hK σ.toRingHom a ha)
     ((range_orbitRankOneHom_le a).trans (graphFixedRootGroup_le TwistTag.E6 K σ.toRingHom))
 
 theorem not_isPGroup_E6

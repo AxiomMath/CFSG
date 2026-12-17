@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S9RBPCaseD
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -118,8 +119,8 @@ theorem inf_le_of_le (hNo : NoA2 S g)
     rw [e3, coe_mul_apply, hma, hla l hl]
   have hmem : S.cl (g * S.z * g⁻¹) ∈ fixSub S (S.Lbar ((k : G) * g)) := (mem_fixSub S).mpr hfix
   rw [(H.mul k).fixSub_eq] at hmem
-  rcases mem_span_cl_iff.mp hmem with h | h
-  · exact cl_conj_z_ne_zero S haQ H.conj_ne h
+  rcases mem_span_singleton_iff.mp hmem with h | h
+  · exact Setting.cl_conj_z_ne_zero S haQ H.conj_ne h
   · exact hc h.symm
 
 end TriHyp

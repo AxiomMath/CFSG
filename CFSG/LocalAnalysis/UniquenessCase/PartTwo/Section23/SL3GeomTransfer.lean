@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.BinaryNaturalSLThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsNineNotLarge
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsSL3Geom
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsSL3
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -13,13 +15,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC PartTwo Subgroup
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mkTil_injective_bot (V : Subgroup G) (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil (⊥ : Subgroup G) V hV) := by
-  intro a b h
-  rw [← TwelveShort.mkTilEquiv_apply V hV a, ← TwelveShort.mkTilEquiv_apply V hV b] at h
-  exact (TwelveShort.mkTilEquiv V hV).injective h
 
 theorem eq_of_imgTil_eq_top {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     (hV : IsElemAbelian 2 c.V) {U : Subgroup G} (hU : U ≤ c.V)
@@ -32,7 +27,7 @@ theorem eq_of_imgTil_eq_top {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     exact Subgroup.mem_top _
   rw [mem_imgTil] at hmem
   obtain ⟨u, hu, hmu⟩ := hmem
-  have huinj : u = CFSG.Quasithin.IntMod.mk hV ⟨v, hv⟩ := mkTil_injective_bot c.V hV hmu
+  have huinj : u = CFSG.Quasithin.IntMod.mk hV ⟨v, hv⟩ := PartTwo.c23a_bridgep_mkTil_bot_injective c.V hV hmu
   have hval : u.val = v := congrArg CFSG.Quasithin.IntMod.val huinj
   rwa [← hval]
 
@@ -97,9 +92,9 @@ private theorem fixed_sylowStar_mem_Ztil_of_sl3_aux {D : Data G} {Ch : Choice201
       ((c.H hV).subtype.comp (c.sylowStar hV : Subgroup ↥(c.H hV)).subtype)
   have hZel : IsElemAbelian 2 D.Z := by
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-    · exact (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp b.2).2.1 a
-        (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp a.2).1
-    · exact (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hx).2.2
+    · exact (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp b.2).2.1 a
+        (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp a.2).1
+    · exact (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hx).2.2
   have hZcard : Nat.card D.Z = 2 ^ CFSG.Open.pRank 2 D.Z :=
     CFSG.GroupTheory.card_eq_pow_pRank_of_isElemAbelian Nat.prime_two hZel
   have hY : Nat.card (c.Ztil hV) = 2 ^ CFSG.Open.pRank 2 D.Z := by
@@ -176,7 +171,7 @@ theorem W_le_V : c.W ≤ c.V := by
   exact uc22p22v_conjClosure_mono
     (hXL.trans (le_sup_left.trans (Ctx23L.sup_le_N D Ch c.toCtx23L))) D.Z
 
-theorem K_le_L : c.K ≤ c.L := (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_right
+theorem K_le_L : c.K ≤ c.L := (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_right
 
 theorem K_le_normalizer_V : c.K ≤ Subgroup.normalizer (c.V : Set G) := by
   unfold Ctx2311.K Ctx23L.V
@@ -331,7 +326,7 @@ private theorem comap_eq_X_of_Pstar_lt {D : Data G} {Ch : Choice2011 G} (c : Ctx
   obtain ⟨-, -, hmax⟩ := c.hX
   let Y : Subgroup G := (Q.comap (c.phiL hV)).map c.L.subtype
   have hYsub : Y.subgroupOf c.L = Q.comap (c.phiL hV) :=
-    CFSG.Quasithin.A4.subgroupOf_map_subtype' c.L (Q.comap (c.phiL hV))
+    subgroupOf_subtype_map c.L (Q.comap (c.phiL hV))
   have hXY : c.X ≤ Y := X_le_map_comap_of_Pstar_lt c hV hQ
   have hYpar : ParabolicOf c.L Y := parabolicOf_map_comap_of_Pstar_lt c hV hQ
   have hYne : Y ≠ c.L := by

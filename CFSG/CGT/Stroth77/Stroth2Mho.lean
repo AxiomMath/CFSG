@@ -347,41 +347,4 @@ theorem item224_involutions_of_three_le_k (Z : StrothDatum X)
     ∀ z : G, z ∈ Z.centralizerInMho → z * z = 1 → z ∈ omegaIn 1 Z.D :=
   item224_involutions_of_A_le_mho Z (A_le_mhoOne_of_three_le_k Z hk)
 
-theorem strothSection2Input_of_centralizer_eq' (X : StrothAmbient G)
-    (hMho1 : ∀ (Z : StrothDatum X), Z.τ.m + 1 = Z.τ.n →
-      Nonempty (Additive ↥(omegaIn 2 Z.D) ≃+ Torus ![2, 2, 2]) →
-      Z.centralizerInMho = Z.D)
-    (hMho2 : ∀ (Z : StrothDatum X), Z.τ.m + 2 = Z.τ.n →
-      Nonempty (Additive ↥(omegaIn 2 Z.D) ≃+ Torus ![2, 2, 2]) →
-      Z.centralizerInMho = Z.D)
-    (hConj : ∀ (Z : StrothDatum X) (g : G),
-      Z.D.map (MulAut.conj g).toMonoidHom ≠ Z.D →
-      Z.D.map (MulAut.conj g).toMonoidHom ≤ Z.centralizerInOmegaOne →
-      Z.D.map (MulAut.conj g).toMonoidHom ≤ Z.D)
-    (induction_step :
-      ∀ (B : Subgroup G) (τ : StrothTypeIndex) (Bdata : StrothWeakTypeData B τ),
-        X.A ≤ B → B ≤ (X.S : Subgroup G) → Bdata.L = X.L →
-        B < (X.S : Subgroup G) ⊓ Subgroup.centralizer (B : Set G) →
-        ∃ (C : Subgroup G) (τ' : StrothTypeIndex) (Cdata : StrothWeakTypeData C τ'),
-          B < C ∧ C ≤ (X.S : Subgroup G) ⊓ Subgroup.centralizer (B : Set G) ∧
-            Cdata.L = X.L)
-    (item227 :
-      ∀ (Z : StrothDatum X),
-        (∀ x : G, x ∈ omegaIn 1 Z.D → orderOf x = 2 →
-          ∀ y : G, y ∈ omegaIn 1 Z.D → orderOf y = 2 →
-          ∃ g : G, y = g * x * g⁻¹) →
-        Z.τ.m = Z.τ.n)
-    (item228 :
-      ∀ (Z : StrothDatum X),
-        (∃ x : G, x ∈ omegaIn 1 Z.D ∧ orderOf x = 2 ∧
-          ∃ y : G, y ∈ omegaIn 1 Z.D ∧ orderOf y = 2 ∧
-            ∀ g : G, y ≠ g * x * g⁻¹) →
-        (∃ m : ℕ, HasStrothWeakType Z.D (StrothTypeIndex.t200 m)) ∨
-        (∃ m : ℕ, HasStrothWeakType Z.D (StrothTypeIndex.t201 m)) ∨
-        (∃ m : ℕ, HasStrothWeakType Z.D (StrothTypeIndex.t100 m)) ∨
-        (∃ s : ℕ, HasStrothWeakType Z.D (StrothTypeIndex.t101 s)) ∨
-        (∃ n : ℕ, HasStrothWeakType Z.D (StrothTypeIndex.t300 n))) :
-    StrothSection2Input X :=
-  strothSection2Input_of_centralizer_eq X hMho1 hMho2 hConj induction_step item227 item228
-
 end CFSG.CGT.Stroth77

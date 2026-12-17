@@ -3,23 +3,11 @@ module
 public import Mathlib.GroupTheory.Index
 import CFSG.GroupTheory.HyperplaneGeneration
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.GroupTheory
-
-theorem inv_conj_inv_mul_conj {G : Type*} [Group G] {a x : G} (ha : a * a = 1) :
-    a * (x⁻¹ * (a * x * a⁻¹)) * a⁻¹ = (x⁻¹ * (a * x * a⁻¹))⁻¹ := by
-  have ha' : a⁻¹ = a := mul_eq_one_iff_inv_eq.mp ha
-  rw [ha']
-  calc
-    a * (x⁻¹ * (a * x * a)) * a
-        = a * x⁻¹ * a * x * (a * a) := by group
-    _ = a * x⁻¹ * a * x := by rw [ha, mul_one]
-    _ = (a * x * a)⁻¹ * x := by
-      rw [mul_inv_rev, mul_inv_rev, ha']
-      group
-    _ = (x⁻¹ * (a * x * a))⁻¹ := by group
 
 theorem conj_mul_conj_of_commute {G : Type*} [Group G] {a m x : G}
     (hmx : m * x * m⁻¹ = x) (hma : m * a = a * m) :
@@ -61,7 +49,7 @@ theorem exists_inverted_of_index_two {G : Type*} [Group G] {R L : Subgroup G}
       group
     rw [hy1, mul_one] at hxy
     exact hxy.symm
-  refine ⟨y, hyR, hyne, inv_conj_inv_mul_conj ha2, ?_⟩
+  refine ⟨y, hyR, hyne, exists_lift_inverted ha2, ?_⟩
   intro l
   by_cases hlB : l ∈ B
   · left
@@ -83,7 +71,7 @@ theorem exists_inverted_of_index_two {G : Type*} [Group G] {R L : Subgroup G}
       (l : G) * y * (l : G)⁻¹
           = (m : G) * (a : G) * y * ((m : G) * (a : G))⁻¹ := by rw [hlma]
       _ = (m : G) * ((a : G) * y * (a : G)⁻¹) * (m : G)⁻¹ := by group
-      _ = (m : G) * y⁻¹ * (m : G)⁻¹ := by rw [inv_conj_inv_mul_conj ha2]
+      _ = (m : G) * y⁻¹ * (m : G)⁻¹ := by rw [exists_lift_inverted ha2]
       _ = ((m : G) * y * (m : G)⁻¹)⁻¹ := by group
       _ = y⁻¹ := by rw [hym]
 

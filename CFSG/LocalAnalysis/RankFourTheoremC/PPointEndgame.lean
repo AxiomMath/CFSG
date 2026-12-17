@@ -8,6 +8,10 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_9B
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_9CoverAux
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointSetup
 public import CFSG.LocalAnalysis.AGLEmbedding.CentralComponent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_9BLayer2
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -17,32 +21,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools CFSG.AGLE
   CFSG.AGLEmbeddingD2 CFSG.LocalAnalysis.RankThreeTheoremC Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem gen49_mem_of_pow_eq_one {p : ℕ} [Fact p.Prime] {Y : Type} [Group Y] [Finite Y]
-    {S R Γ : Subgroup Y} {x : Y} (h : Gen49BHyp p S R Γ x) {s : Y} (hs : s ∈ S)
-    (hsp : s ^ p = 1) : s ∈ R := by
-  by_contra hsR
-  have hprime : p.Prime := Fact.out
-  have := h.abelian
-  have hcomm : ∀ q ∈ R, q * s = s * q := fun q hq =>
-    congrArg Subtype.val ((IsMulCommutative.is_comm (M := S)).comm ⟨q, h.le_sylow hq⟩ ⟨s, hs⟩)
-  have hcard : Nat.card (R ⊔ zpowers s : Subgroup Y) = p ^ 3 := by
-    rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers hprime R hsp hsR hcomm, h.card_eq]
-    ring
-  have hE : IsElemAbelian p (R ⊔ zpowers s : Subgroup Y) :=
-    CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting p h.elemAbelian
-      (isElemAbelian_zpowers hsp) (le_centralizer_iff.mpr (zpowers_le.mpr
-        (mem_centralizer_iff.mpr fun q hq => hcomm q hq)))
-  have h3 := le_pRank_of_elemAbelian_card (P := (⊤ : Subgroup Y)) le_top hE hcard
-  have := h.pRank_le
-  omega
-
-theorem mem_glbPrimeCore_of_mk_eq_one {H : Subgroup G} {r : G} (hr : r ∈ H)
-    (h : QuotientGroup.mk' (primeComplementCore (G := H) 3) ⟨r, hr⟩ = 1) :
-    r ∈ GLBPrimeCore 3 H := by
-  have h1 : (⟨r, hr⟩ : H) ∈ primeComplementCore (G := H) 3 := (QuotientGroup.eq_one_iff _).mp h
-  rw [← glbPrimeCore_subgroupOf] at h1
-  exact Subgroup.mem_subgroupOf.mp h1
 
 theorem endgame_hyp (hS : D1Global G) (hFC : FullCoreLocality G) {P : Sylow 3 G}
     {M : Subgroup G} (hloc : D1Local 3 P M) (hPab : IsMulCommutative (P : Subgroup G))
@@ -94,7 +72,7 @@ theorem endgame_hyp (hS : D1Global G) (hFC : FullCoreLocality G) {P : Sylow 3 G}
         rw [← hQ]
         exact hab Q
       le_sylow := Subgroup.map_mono (Subgroup.subgroupOf_mono H hUF)
-      elemAbelian := gen49q_isElemAbelian_map _ (isElemAbelian_subgroupOf hU H)
+      elemAbelian := StandardType.ggIE_isElemAbelian_map _ (crossRank_isElemAbelian_subgroupOf hU H)
       card_eq := by
         rw [card_map_mk_of_isPGroup hp O (primeComplementCore_coprime 3)
           (show IsPGroup 3 (U.subgroupOf H) from hUp.comap_subtype),
@@ -236,7 +214,7 @@ theorem endgame_exists_centralizer_ne_bot (hS : D1Global G) (hD1 : D1For G)
   ·
     intro hbot
     have hcentr := centralizes_of_normal_centralizer hcore hxo' hObcop hObΓ hxΓ hKn hKC hKΓ
-      (isSylowOf_top_map_mk hFH) (fun s hs hs3 => gen49_mem_of_pow_eq_one hyp hs hs3)
+      (isSylowOf_top_map_mk hFH) (fun s hs hs3 => Gen49BHyp.gen49bl_mem_of_pow_eq_one hyp hs hs3)
       (fun a ha ha1 hax => (hyp.others a ha ha1 hax).1)
     have hcomm : ∀ r ∈ R₀, r * x * r⁻¹ * x⁻¹ ∈ GLBPrimeCore 3 H := by
       intro r hr

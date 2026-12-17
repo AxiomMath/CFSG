@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec7L5s
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5t
 public import CFSG.Quasithin.Vol2.Ch11C113b
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem20
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -96,7 +97,7 @@ theorem lemma12_7_6_of
   have hT2 : IsPGroup 2 T := hy.sylow.1
   have hVT : V ≤ T := S127.L713.V_le_T h1222 h
   have hV2 : IsPGroup 2 V := hT2.to_le hVT
-  have hLV : L ≤ Subgroup.normalizer (V : Set G) := S127.Mod.L_le_normalizer h
+  have hLV : L ≤ Subgroup.normalizer (V : Set G) := L5.le_normalizer_V h
   have hTL := hy.normalizes
   obtain ⟨-, -, -, hX3, -, hXfix⟩ := setup1271_of h1222 G T L V h
   obtain ⟨x, hxX, hxC⟩ : ∃ x ∈ S127.XOf L, x ∉ Subgroup.centralizer (V : Set G) := by
@@ -141,11 +142,11 @@ theorem lemma12_7_6_of
         (ℓ : G) * ((Additive.toMul v : ↥V) : G) * (ℓ : G)⁻¹ := by
     intro ℓ v
     rw [hφ, MonoidHom.comp_apply, MonoidHom.comp_apply, linHom_apply, toMul_ofMul]
-    exact S127.Mod.conjAct_val _ _
+    exact SimsF5.tr_conjAct_apply _ _
   have hφ1 : CFSG.pCore 2 ↥L ≤ φ.ker := by
     intro y hy'
     have hyQ : (y : G) ∈ pCoreOf 2 L := by
-      rw [← ASInputs.C113.pCoreOf_subgroupOf] at hy'
+      rw [← subgroupOf_pCoreOf_eq] at hy'
       exact hy'
     rw [MonoidHom.mem_ker]
     apply LinearMap.ext
@@ -218,7 +219,7 @@ theorem lemma12_7_6_of
     have := H1_subsingleton_of_central ρ (z := QuotientGroup.mk ⟨x, hxL⟩)
       (fun g => (Subgroup.mem_center_iff.mp hxZ g).symm) hzfix
     exact Module.finrank_zero_of_subsingleton
-  have hsylLT : QuasithinUnique.IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_le hy.sylow le_sup_right
+  have hsylLT : QuasithinUnique.IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_isSylowTwo hy.sylow le_sup_right
   have hrel := ASInputs.C113.relIndex_le_two_pow_finrank_H1 hsylLT hTL hblk.1 (Additive ↥V) ρ β
     hβs hβk hβa
   rw [hH1, pow_zero, hUV] at hrel
@@ -239,7 +240,7 @@ theorem lemma12_7_6_of
     exact hc
   have hCQ : C ≤ pCoreOf 2 (L ⊔ T) :=
     le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_right)
-      (sup_le hLC (le_normalizer_inf_centralizer hTL)) (hT2.to_le inf_le_left)
+      (sup_le hLC (normalizer_inf_centralizer hTL)) (hT2.to_le inf_le_left)
   have hQ : pCoreOf 2 (L ⊔ T) = V ⊔ C := le_antisymm hQle (sup_le hVQ hCQ)
   have hVC : V ⊓ C = ⊥ := by
     rw [eq_bot_iff, ← hVCL]
@@ -256,12 +257,12 @@ theorem lemma12_7_6_of
     rw [← hOL]
     exact normalizer_le_normalizer_pCoreOf 2 L
   have hsylM : QuasithinUnique.IsSylowTwoOf T (Subgroup.normalizer (L : Set G)) :=
-    isSylowTwoOf_of_le hy.sylow hTL
+    isSylowTwoOf_of_isSylowTwo hy.sylow hTL
   have hOM : pCoreOf 2 (Subgroup.normalizer (L : Set G)) = V := by
     refine le_antisymm ?_ ?_
     · rw [← hQ]
       exact le_pCoreOf_of_le_normalizer 2
-        ((pCoreOf_two_le_of_isSylowTwoOf hsylM).trans le_sup_right)
+        ((F53Push.pCoreOf_le_of_sylow hsylM).trans le_sup_right)
         ((sup_le Subgroup.le_normalizer hTL).trans (le_normalizer_pCoreOf 2 _))
         (pCoreOf_isPGroup 2 _)
     · exact le_pCoreOf_of_le_normalizer 2 (hVL.trans Subgroup.le_normalizer) hMV hV2

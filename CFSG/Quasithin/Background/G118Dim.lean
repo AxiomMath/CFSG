@@ -14,11 +14,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
 
 namespace G118
 
-theorem finrank_eq_of_hIso {K : Subgroup (GLV V)} {I J : Submodule (ZMod 2) V}
-    (h : HIso K I J) : Module.finrank (ZMod 2) I = Module.finrank (ZMod 2) J := by
-  obtain ⟨φ, -⟩ := h
-  exact LinearEquiv.finrank_eq φ
-
 section Dim
 
 variable [Finite V] {B : LinearMap.BilinForm (ZMod 2) V} {Γ : Subgroup (GLV V)} {v₁ : V}
@@ -27,7 +22,7 @@ variable [Finite V] {B : LinearMap.BilinForm (ZMod 2) V} {Γ : Subgroup (GLV V)}
 theorem finrank_eq_of_isIrr (h108 : G108Hyp B Γ v₁ W X X₀ L) (hI : G116Props B Γ v₁ X L I)
     {J : Submodule (ZMod 2) V} (hJ : IsIrr (normalClosure Γ L) J) :
     Module.finrank (ZMod 2) J = Module.finrank (ZMod 2) I :=
-  finrank_eq_of_hIso (hI.homogeneous J I (hJ.irrPlus h108.fixedSpace_H) hI.irrPlus)
+  HIso.finrank_eq (hI.homogeneous J I (hJ.irrPlus h108.fixedSpace_H) hI.irrPlus)
 
 theorem two_mul_finrank_le (h108 : G108Hyp B Γ v₁ W X X₀ L) (hI : G116Props B Γ v₁ X L I)
     (hItop : I ≠ ⊤) :

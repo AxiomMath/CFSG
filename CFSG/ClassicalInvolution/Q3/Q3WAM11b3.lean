@@ -76,7 +76,7 @@ theorem m11_exists_commuting_gen (hc : c = CompData.m11) {w : c.G} (hw : orderOf
 
 theorem m11_card_gen (hc : c = CompData.m11) : Nat.card c.G = 7920 := by
   subst hc
-  exact card_m11_kernel
+  exact CFSG.Sporadic.Mathieu.card_M11
 
 theorem m11_comm_connected_gen (hc : c = CompData.m11) {u v : c.G} (hu : orderOf u = 2)
     (hv : orderOf v = 2) : Relation.ReflTransGen InvAdj u v := by
@@ -206,7 +206,7 @@ theorem M11Pic.not_universal (c : LocOK Ω x) {N : Subgroup G}
 theorem M11Pic.conjSub_vertex (c : LocOK Ω x) {V : Subgroup G}
     (hV : V ∈ compMembers3 Ω x P.D P.i₀) {g : G} (hg : g * x * g⁻¹ = x) : conjSub g V = V := by
   have hV' : conjSub g V ∈ centralizingMembers Ω {x} :=
-    conjSub_mem_centralizingMembers3 c.hΩ.conjInvariant hg hV.1
+    TypeEPattern.conjSub_mem_centralizingMembers c.hΩ.conjInvariant hg hV.1
   by_contra hne
   have hmem := P.mem_i₁ c hV hV' hne
   have hu : Universal3 Ω x (conjSub g V) := by

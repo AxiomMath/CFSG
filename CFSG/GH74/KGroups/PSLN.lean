@@ -111,10 +111,6 @@ section Model
 
 open CFSG.Assembly.LowTwoRank CFSG.Blueprint
 
-theorem stated_of_lieModel_psl {K : Type} [Group K] {n p f : ℕ} (h : LieModel K .PSL n p f) :
-    StatedClassicalModel K .PSL n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
 theorem psl_equiv_of_stated {K : Type} [Group K] {F : Type} [Field F] [Finite F] (n p f : ℕ)
     [Fact p.Prime] (hf : 0 < f) (hF : Nat.card F = p ^ f)
     (h : StatedClassicalModel K .PSL n p f) :
@@ -128,8 +124,18 @@ theorem psl_equiv_of_stated {K : Type} [Group K] {F : Type} [Field F] [Finite F]
 theorem psl_equiv_of_lieModel {K : Type} [Group K] {F : Type} [Field F] [Finite F] (n p f : ℕ)
     [Fact p.Prime] (hf : 0 < f) (hF : Nat.card F = p ^ f) (h : LieModel K .PSL n p f) :
     Nonempty (K ≃* Matrix.ProjectiveSpecialLinearGroup (Fin n) F) :=
-  psl_equiv_of_stated n p f hf hF (stated_of_lieModel_psl h)
+  psl_equiv_of_stated n p f hf hF (Generic.BProg.B2.T4.T4OutCore.stated_PSL h)
 
 end Model
 
 end CFSG.GH74.KGroups.PSLN
+
+end
+
+namespace CFSG.GH74.KGroups.L33
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.TL4.Z2W.card_psl3_three : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 3)) = 5616 := by
+  rw [PSLN.card_psl_of_center_bot center_SL3_three, Matrix.card_SL_field 3]
+  norm_num [ZMod.card, Fin.prod_univ_three]
+
+end CFSG.GH74.KGroups.L33

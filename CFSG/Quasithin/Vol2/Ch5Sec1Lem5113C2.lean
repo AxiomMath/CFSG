@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113Steps
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalL2Two
 public import CFSG.Quasithin.Vol2.Ch1Eight
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -43,7 +44,7 @@ theorem modO2Image_inf_normalizer {X K P : Subgroup G} (hKX : K ≤ X) (hPK : P 
   · rintro _ ⟨⟨k, hk, rfl⟩, hkn⟩
     have hkK : (k : G) ∈ K := Subgroup.mem_subgroupOf.mp hk
     refine ⟨k, Subgroup.mem_subgroupOf.mpr ⟨hkK, ?_⟩, rfl⟩
-    refine mem_normalizer_of_conj_mem' fun p hp => ?_
+    refine mem_normalizer_of_forall_conj_mem fun p hp => ?_
     have hpX : p ∈ X := hKX (hPK hp)
     obtain ⟨y, hy, hyx⟩ := (Subgroup.mem_normalizer_iff.mp hkn
       (QuotientGroup.mk' (CFSG.pCore 2 ↥X) ⟨p, hpX⟩)).mp ⟨⟨p, hpX⟩, hp, rfl⟩
@@ -98,34 +99,6 @@ theorem isHallTwoPrimeOf_modO2Image {X B Y : Subgroup G} (hYX : Y ≤ X)
     Nat.dvd_of_mul_dvd_mul_right Nat.card_pos h2
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h4
   exact ⟨j, hj⟩
-
-theorem mem_normalizer_of_modO2Image {X K : Subgroup G} (hKX : K ≤ X) (hK : ⁅K, K⁆ = K)
-    (hOK : pCoreOf 2 X ≤ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ X)
-    (hxK : QuotientGroup.mk' (CFSG.pCore 2 ↥X) ⟨x, hx⟩ ∈
-      Subgroup.normalizer ((modO2Image X K : Subgroup (O2Q X)) : Set (O2Q X))) :
-    x ∈ Subgroup.normalizer (K : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmK : K.map (MulAut.conj x).toMonoidHom ≤ K := by
-    refine le_of_perfect_of_le_sup (by rw [← Subgroup.map_commutator, hK]) ?_
-      (pCoreOf_isPGroup 2 X) hOK
-    rintro _ ⟨y, hy, rfl⟩
-    have hyX : y ∈ X := hKX hy
-    obtain ⟨z, hz, hzy⟩ := (Subgroup.mem_normalizer_iff.mp hxK
-      (QuotientGroup.mk' (CFSG.pCore 2 ↥X) ⟨y, hyX⟩)).mp ⟨⟨y, hyX⟩, hy, rfl⟩
-    have h2 : z⁻¹ * (⟨x, hx⟩ * ⟨y, hyX⟩ * ⟨x, hx⟩⁻¹) ∈ CFSG.pCore 2 ↥X := by
-      have h' : QuotientGroup.mk' (CFSG.pCore 2 ↥X) z =
-          QuotientGroup.mk' (CFSG.pCore 2 ↥X) (⟨x, hx⟩ * ⟨y, hyX⟩ * ⟨x, hx⟩⁻¹) := by
-        rw [hzy, map_mul, map_mul, map_inv]
-      rwa [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at h'
-    have h2' : z⁻¹ * (⟨x, hx⟩ * ⟨y, hyX⟩ * ⟨x, hx⟩⁻¹) ∈ CFSG.Open.pCore 2 ↥X := by
-      exact h2
-    have h3 : (MulAut.conj x).toMonoidHom y = (z : G) *
-        ((z⁻¹ * (⟨x, hx⟩ * ⟨y, hyX⟩ * ⟨x, hx⟩⁻¹) : ↥X) : G) := by
-      simp [MulAut.conj_apply]
-    rw [h3]
-    exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hz))
-      (Subgroup.mem_sup_right ⟨_, h2', rfl⟩)
-  exact mem_normalizer_of_conj_mem' fun y hy => hmK ⟨y, hy, rfl⟩
 
 omit [Finite G] in
 theorem modO2Image_mul_comm {X A C : Subgroup G} (hAX : A ≤ X) (hCX : C ≤ X)
@@ -240,9 +213,9 @@ theorem inf_le_normalizer_of_c2 (h37 : Vol2Native.A37ForSQTKCat)
     intro g hg hgN
     have hKg : Kh₁.map (MulAut.conj g).toMonoidHom ∈ cComp X := map_conj_mem_cComp hKhc hg
     have hK₁g : K₁ ≤ Kh₁.map (MulAut.conj g).toMonoidHom :=
-      calc K₁ = K₁.map (MulAut.conj g).toMonoidHom := (A38.map_conj_eq_iff.mpr hgN).symm
+      calc K₁ = K₁.map (MulAut.conj g).toMonoidHom := (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr hgN).symm
         _ ≤ Kh₁.map (MulAut.conj g).toMonoidHom := Subgroup.map_mono hK₁Kh
-    exact A38.map_conj_eq_iff.mp (m.hat.2.2 _ hKg hK₁g)
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (m.hat.2.2 _ hKg hK₁g)
   have hconjKh : ∀ g ∈ T, Kh₁.map (MulAut.conj g).toMonoidHom = Kh₁ ∨
       Kh₁.map (MulAut.conj g).toMonoidHom = Kh₁.map (MulAut.conj t).toMonoidHom := by
     intro g hg
@@ -253,10 +226,10 @@ theorem inf_le_normalizer_of_c2 (h37 : Vol2Native.A37ForSQTKCat)
       rintro _ ⟨y, hy, rfl⟩
       exact (Subgroup.mem_normalizer_iff.mp (hTK hg) y).mp (hlt.le hy)
     rcases tc.cK _ (cComp_mem_of_le h1 h2 hKH) with h3 | h3
-    · exact Or.inl (A38.map_conj_eq_iff.mpr (hhat g hgX (A38.map_conj_eq_iff.mp h3)))
+    · exact Or.inl (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hhat g hgX (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h3)))
     · right
       have h4 : t⁻¹ * g ∈ Subgroup.normalizer (K₁ : Set G) := by
-        refine mem_normalizer_of_conj_mem' fun y hy => ?_
+        refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
         have hy' : g * y * g⁻¹ ∈ K₁.map (MulAut.conj t).toMonoidHom := by
           rw [← hK₂, ← h3]
           exact ⟨y, hy, rfl⟩
@@ -277,16 +250,16 @@ theorem inf_le_normalizer_of_c2 (h37 : Vol2Native.A37ForSQTKCat)
         simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
           MulAut.conj_apply]
         group
-      rw [e, A38.map_conj_eq_iff.mpr h5]
+      rw [e, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr h5]
   have hne : Kh₁.map (MulAut.conj t).toMonoidHom ≠ Kh₁ := by
     intro he
-    have htN : t ∈ Subgroup.normalizer (Kh₁ : Set G) := A38.map_conj_eq_iff.mp he
+    have htN : t ∈ Subgroup.normalizer (Kh₁ : Set G) := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp he
     have hloc₁ : quasithinIsLocal T K₁ := isLocal_of_mem_cComp_of_sylow hTH hHO hK₁c
     have hlocH : quasithinIsLocal T Kh₁ := isLocal_of_mem_cComp_of_sylow hTXs hXO hKhc
     have htK₁ := h1281 G h.qtke h.simple h.nonabelian T K₁ Kh₁ hloc₁ hlocH hK₁Kh ⟨ht, htN⟩
     apply tc.ne
     rw [hK₂]
-    exact A38.map_conj_eq_iff.mpr htK₁
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr htK₁
   have hKht : Kh₁.map (MulAut.conj t).toMonoidHom ∈ cComp X := map_conj_mem_cComp hKhc htX
   have hKheq : conjClosure Kh₁ T = Kh₁ ⊔ Kh₁.map (MulAut.conj t).toMonoidHom := by
     refine le_antisymm (conjClosure_le fun g hg y hy => ?_) (sup_le (le_conjClosure Kh₁ T) ?_)
@@ -331,7 +304,7 @@ theorem inf_le_normalizer_of_c2 (h37 : Vol2Native.A37ForSQTKCat)
         exact ⟨hcomm, hinf⟩
   have hQeq : modO2Image X (conjClosure Kh₁ T) = Q₁ ⊔ Q₂ := by
     rw [hKheq]
-    exact modO2Image_sup hKhX (le_of_mem_cComp hKht)
+    exact L32A.R727.modO2Image_sup hKhX (le_of_mem_cComp hKht)
   have hQN : ∀ y : O2Q X,
       y ∈ Subgroup.normalizer ((Q₁ ⊔ Q₂ : Subgroup (O2Q X)) : Set (O2Q X)) := by
     intro y
@@ -342,7 +315,7 @@ theorem inf_le_normalizer_of_c2 (h37 : Vol2Native.A37ForSQTKCat)
     A4.isSylowTwoOf_inf_normal hSsyl le_top fun y _ => hQN y
   have hReq : R₁ ⊔ R₂ = modO2Image X (oTwoUpper H) := by
     rw [tc.sup]
-    exact (modO2Image_sup hK₁X hK₂X).symm
+    exact (L32A.R727.modO2Image_sup hK₁X hK₂X).symm
   have hR₁Q₁ : R₁ ≤ Q₁ := Subgroup.map_mono fun x hx => hK₁Kh hx
   have hR₁perf : ⁅R₁, R₁⁆ = R₁ := by
     have : Group.IsPerfect ↥K₁ := Subgroup.isPerfect_iff.mpr m.comp.2.1
@@ -350,7 +323,7 @@ theorem inf_le_normalizer_of_c2 (h37 : Vol2Native.A37ForSQTKCat)
     exact Subgroup.isPerfect_iff.mp this
   have hR₁L : LieModel (ModO2 R₁) .PSL 2 2 2 := by
     obtain ⟨e⟩ := Vol2.Ch11.SecA.modO2Image_quotEquiv hK₁X
-    exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hL24
+    exact LieModel.of_mulEquiv e hL24
   have hTKb : S ≤ Subgroup.normalizer
       ((modO2Image X (oTwoUpper H) : Subgroup (O2Q X)) : Set (O2Q X)) :=
     Vol2.Ch11.SecS.modO2Image_le_normalizer hTK
@@ -391,7 +364,7 @@ theorem inf_le_normalizer_of_c2 (h37 : Vol2Native.A37ForSQTKCat)
       ∃ p : ℕ, p.Prime ∧ p ^ 2 % 5 = 1 ∧ (p % 8 = 3 ∨ p % 8 = 5) ∧ IsPSL 2 p 1 ↥Q₁ := by
     obtain ⟨e⟩ := modO2_mulEquiv hKhc
     rcases htype with hJ | ⟨p, hp, h5, h8, hP⟩
-    · exact Or.inl (IsSporadic.of_mulEquiv e hJ)
+    · exact Or.inl (isSporadic_congr e hJ)
     · exact Or.inr ⟨p, hp, h5, h8, IsPSL.of_mulEquiv e hP⟩
   have key := hF (O2Q X) Q₁ Q₂ R₁ R₂ S (modO2Image X B) (modO2Image X (D ⊓ X)) s hQ₁type hsS
     hQ₂s hR₂s hcomm hinf hSsyl.2.1 (fun y _ => hQN y) hSQ hR₁Q₁ hR₁perf hR₁L hSR hBb hDbcyc
@@ -410,7 +383,7 @@ theorem inf_le_normalizer_of_c2 (h37 : Vol2Native.A37ForSQTKCat)
   intro d hd
   have hdb : QuotientGroup.mk' (CFSG.pCore 2 ↥X) ⟨d, hd.2⟩ ∈ modO2Image X (D ⊓ X) :=
     ⟨⟨d, hd.2⟩, Subgroup.mem_subgroupOf.mpr hd, rfl⟩
-  exact mem_normalizer_of_modO2Image hKX hKperf (hOT.trans hTK) hd.2 (hKbN (key hdb))
+  exact mem_normalizer_of_mk_mem_normalizer hKX hKperf (hOT.trans hTK) hd.2 (hKbN (key hdb))
 
 end Main513
 

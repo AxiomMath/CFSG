@@ -23,14 +23,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open scoped MatrixGroups Matrix
 
 
-private theorem iform_neg_right' {τ : Tag} (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y := by
-  rw [← neg_one_smul ℤ y, CFSG.LieType.Steinberg.Adjoint.iform_smul_right]
-  ring
-
-private theorem iform_neg_left' {τ : Tag} (x y : Fin τ.rank → ℤ) : iform (-x) y = -iform x y := by
-  rw [← neg_one_smul ℤ x, CFSG.LieType.Steinberg.Adjoint.iform_smul_left]
-  ring
-
 private noncomputable abbrev fa {K : Type} [Field K] (ζ : Kˣ) (hζ : ζ ^ 3 = 1) (t : Fin Tag.F4.rank → ZMod 3) :
     Fin Tag.E6.rank → Kˣ :=
   TableBExc.E6Three.zetaVec ζ hζ (ExcFrames.twE6ThreeFrame t)
@@ -75,7 +67,7 @@ theorem e6Two_weylPoint {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.ca
   · have hSρδ : S.ρ δ = -δ := (hρ' δ hδr).trans (congrArg Neg.neg hfix)
     have hkerδ : kerF t δ := (rootChar_eq_one_iff_kerF hζo t δ).1 hδk.2
     have h22 : ∀ x, IsRoot Tag.E6 x → iform x x = 2 := fun x hx =>
-      CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two (Or.inr (Or.inl rfl)) hx
+      HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl)) hx
     have hδΨ : δ ∈ componentRoots (rootCharHom (fa ζ hζ t)) i := hδ'
     have hadj : ∀ x, IsRoot Tag.E6 x → rootChar (fa ζ hζ t) x = 1 → iform x δ ≠ 0 →
         x ∈ componentRoots (rootCharHom (fa ζ hζ t)) i := fun x hxr hxc hxδ =>
@@ -95,7 +87,7 @@ theorem e6Two_weylPoint {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.ca
           show S.ρ β = (-1 : ℤ) • permLattice TwistTag.E6.perm β
           rw [hρ' β hβ, neg_one_zsmul]) hγr hγne
       have h3 : iform γ γ' = 0 := by
-        rw [hργ, iform_neg_right'] at h0
+        rw [hργ, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd] at h0
         omega
       have h2 : iform δ γ' = -1 := by
         have h1 := iform_permLattice_E6 δ γ
@@ -109,17 +101,17 @@ theorem e6Two_weylPoint {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.ca
       have hγc : rootChar (fa ζ hζ t) γ = 1 := (rootChar_eq_one_iff_kerF hζo t γ).2 hγk
       have hγ'c : rootChar (fa ζ hζ t) γ' = 1 := by
         have h1 := S.frob.rootChar_eq (fa ζ hζ t) hTa γ hγr
-        rw [hργ, CFSG.RankThree.Chevalley.rootChar_neg', hγc, one_pow, inv_eq_one] at h1
+        rw [hργ, ClassicalInvolution.G2D4Models.rootChar_neg_inv, hγc, one_pow, inv_eq_one] at h1
         exact h1
       have hγΨ := hadj γ hγr hγc (by rw [hγδ]; decide)
       have hγ'Ψ := hadj γ' hγ'r hγ'c (by rw [iform_comm, h2]; decide)
       have hne1 : γ ≠ -δ := fun h => by
-        rw [h, iform_neg_left', h22 δ hδr] at hγδ
+        rw [h, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h22 δ hδr] at hγδ
         omega
       have hs1 : IsRoot Tag.E6 (γ + δ) :=
         isRoot_add_of_iform_neg hγr hδr hne1 (by rw [hγδ]; decide)
       have hne2 : δ ≠ -γ' := fun h => by
-        rw [h, iform_neg_left', h22 γ' hγ'r] at h2
+        rw [h, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h22 γ' hγ'r] at h2
         omega
       have hs2 : IsRoot Tag.E6 (δ + γ') :=
         isRoot_add_of_iform_neg hδr hγ'r hne2 (by rw [h2]; decide)
@@ -127,7 +119,7 @@ theorem e6Two_weylPoint {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.ca
         rw [iform_add_left, h3, h2]
         norm_num
       have hne3 : γ + δ ≠ -γ' := fun h => by
-        rw [h, iform_neg_left', h22 γ' hγ'r] at h4
+        rw [h, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h22 γ' hγ'r] at h4
         omega
       have hs3 : IsRoot Tag.E6 (γ + δ + γ') :=
         isRoot_add_of_iform_neg hs1 hγ'r hne3 (by rw [h4]; decide)
@@ -188,16 +180,16 @@ theorem e6Two_weylPoint {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.ca
         simp only [a2Roots, Set.mem_insert_iff, Set.mem_singleton_iff] at hy
         rcases hy with hy | hy | hy | hy | hy | hy <;> rw [hy] at hzy
         · exact Or.inl hzy
-        · exact Or.inl (by rwa [iform_neg_right', neg_ne_zero] at hzy)
+        · exact Or.inl (by rwa [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, neg_ne_zero] at hzy)
         · exact Or.inr hzy
-        · exact Or.inr (by rwa [iform_neg_right', neg_ne_zero] at hzy)
+        · exact Or.inr (by rwa [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, neg_ne_zero] at hzy)
         · by_contra hcon
           obtain ⟨hc1, hc2⟩ := not_or.1 hcon
           rw [iform_add_right, not_not.1 hc1, not_not.1 hc2] at hzy
           exact hzy (by norm_num)
         · by_contra hcon
           obtain ⟨hc1, hc2⟩ := not_or.1 hcon
-          rw [iform_neg_right', iform_add_right, not_not.1 hc1, not_not.1 hc2] at hzy
+          rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, iform_add_right, not_not.1 hc1, not_not.1 hc2] at hzy
           exact hzy (by norm_num)
       have hZeq : componentRoots (rootCharHom (fa ζ hζ t)) i = a2Roots δ α := by
         apply Set.Subset.antisymm

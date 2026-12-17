@@ -7,6 +7,8 @@ import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 public import CFSG.RankThree.PartOne.S12.InputsBase
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -26,9 +28,6 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ} {A : Subgroup G} {c : G} {L E
 theorem L_mem_zero (h : Sec12Hyp G p A c L E) : L ∈ sectionTenZero p A :=
   (sectionTenZeroStar_subset p A).1 h.L_mem.1.1
 
-theorem L_mem_zeroStar (h : Sec12Hyp G p A c L E) : L ∈ sectionTenZeroStar p A :=
-  h.L_mem.1.1
-
 theorem comm_c_L (h : Sec12Hyp G p A c L E) : ∀ l ∈ L, c * l = l * c := fun _ hl =>
   (Subgroup.mem_centralizer_singleton_iff.mp ((mem_thetaComponentsAt_iff.mp h.L_mem.2).1 hl)).symm
 
@@ -40,10 +39,6 @@ theorem pow_eq_one_of_mem_E (h : Sec12Hyp G p A c L E) {x : G} (hx : x ∈ E) : 
   have := h.E_elem
   exact elemPow_eq_one_of_isElementaryAbelian x hx
 
-theorem orderOf_c (h : Sec12Hyp G p A c L E) : orderOf c = p := by
-  have : Fact p.Prime := ⟨h.prime⟩
-  exact orderOf_eq_prime (pow_eq_one_of_mem_A h h.c_mem) h.c_ne_one
-
 theorem five_le (h : Sec12Hyp G p A c L E) : 5 ≤ p := by
   have hp := h.prime
   have h3 := h.three_lt
@@ -53,7 +48,7 @@ theorem five_le (h : Sec12Hyp G p A c L E) : 5 ≤ p := by
 
 theorem mul_comm_of_mem_A (h : Sec12Hyp G p A c L E) {x y : G} (hx : x ∈ A) (hy : y ∈ A) :
     x * y = y * x :=
-  mul_comm_of_isElementaryAbelian h.A_elem hx hy
+  Quasithin.SteinbergBT.commute_of_isElementaryAbelian h.A_elem hx hy
 
 omit [Finite G] in
 theorem dvd_card_center_of_mem {x : G} (hxL : x ∈ L) (hx : ∀ l ∈ L, x * l = l * x)
@@ -143,7 +138,7 @@ theorem A_eq_sup (h : Sec12Hyp G p A c L E) (hG : Sec12TwoGeneric p c L E) :
     A = Subgroup.zpowers c ⊔ (A ⊓ L) := by
   refine le_antisymm (fun a ha => ?_) (sup_le (Subgroup.zpowers_le.2 h.c_mem) inf_le_left)
   obtain ⟨z, hz, l, hl, rfl⟩ :=
-    exists_mul_of_mem_sup_of_commute (zpowers_comm_L h) (A_le_sup_zpowers_L h hG ha)
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (zpowers_comm_L h) (A_le_sup_zpowers_L h hG ha)
   have hzA : z ∈ A := Subgroup.zpowers_le.2 h.c_mem hz
   have hlA : l ∈ A := by
     have := A.mul_mem (A.inv_mem hzA) ha
@@ -170,7 +165,7 @@ theorem invariant_A_inf_L (h : Sec12Hyp G p A c L E) (hG : Sec12TwoGeneric p c L
   · conv_lhs => rw [hSA]
     rw [Subgroup.commutator_le]
     intro s hs a ha
-    obtain ⟨z, hz, l, hl, rfl⟩ := exists_mul_of_mem_sup_of_commute (zpowers_comm_L h)
+    obtain ⟨z, hz, l, hl, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (zpowers_comm_L h)
       (show a ∈ Subgroup.zpowers c ⊔ L from A_le_sup_zpowers_L h hG ha)
     have hzA : z ∈ A := Subgroup.zpowers_le.2 h.c_mem hz
     have hlA : l ∈ A := by
@@ -205,7 +200,7 @@ theorem F_max_generic (h : Sec12Hyp G p A c L E) (hG : Sec12TwoGeneric p c L E)
     refine sup_le (fun f hf => ?_) (fun z hz => ?_)
     · rw [Subgroup.mem_centralizer_iff]
       intro a ha
-      obtain ⟨z, hz, l, hl, rfl⟩ := exists_mul_of_mem_sup_of_commute (zpowers_comm_L h)
+      obtain ⟨z, hz, l, hl, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (zpowers_comm_L h)
         (show a ∈ Subgroup.zpowers c ⊔ L from A_le_sup_zpowers_L h hG ha)
       have hzA : z ∈ A := Subgroup.zpowers_le.2 h.c_mem hz
       have hlA : l ∈ A := by
@@ -241,11 +236,11 @@ theorem table123Generic (h107 : InSec10Seven) (h109 : InSec10Nine) (h : Sec12Hyp
   localRank_eq := hG.localRank_eq
   not_PSL_two := h109 G p A h.setup L (L_mem_zeroStar h)
   A₀_le := inf_le_right
-  A₀_elem := isElementaryAbelian_of_le inf_le_left h.A_elem
+  A₀_elem := Quasithin.BlueprintB2.isElementaryAbelian_of_le inf_le_left h.A_elem
   A₀_card := card_A_inf_L h hG (c_not_mem_L h hG.center_pPrime)
   A₀_invariant := invariant_A_inf_L h hG
   F_le := inf_le_right
-  F_elem := isElementaryAbelian_of_le inf_le_left h.E_elem
+  F_elem := Quasithin.BlueprintB2.isElementaryAbelian_of_le inf_le_left h.E_elem
   A₀_le_F := inf_le_inf_right L h.A_le_E
   F_le_centralizer := fun f hf a ha => by
     have hfE := (Subgroup.mem_inf.1 hf).1

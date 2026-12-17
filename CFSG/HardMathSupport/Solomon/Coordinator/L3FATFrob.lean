@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AField
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AGap
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -100,10 +101,10 @@ theorem isFieldAutThree_of_frob' {Y : Type} [Group Y] (hK : PiField π p f K)
   cases π
   · right
     refine isFieldAutPSU3_of_data hK.unitary (e.trans (etaFalse hK (hq2 rfl))) σ (hσ rfl) 1 ?_
-    rw [congr_trans', h, congr_eta_false_frob, inv_one, mul_one, one_mul]
+    rw [congr_trans_apply, h, congr_eta_false_frob, inv_one, mul_one, one_mul]
   · left
-    refine isFieldAutPSL3_of_data (e.trans (etaTrue (p ^ f) K)) σ 1 ?_
-    rw [congr_trans', h, congr_etaTrue_frob, inv_one, mul_one, one_mul]
+    refine AutL3.isFieldAutPSL3_of_model (e.trans (etaTrue (p ^ f) K)) σ 1 ?_
+    rw [congr_trans_apply, h, congr_etaTrue_frob, inv_one, mul_one, one_mul]
 
 end Field
 

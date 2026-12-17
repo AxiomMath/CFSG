@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBWNormQuotMovePSU
 public import CFSG.LocalAnalysis.StandardType.GGTBWNormLinearTwicePrime
 public import CFSG.LocalAnalysis.StandardType.GGTBWNormDescent
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUCoverOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -72,7 +73,7 @@ theorem scalar_inv_mul_pow_mem_primeFormUnitary (h : UnitaryFieldData 2 n K)
     rwa [mul_inv_eq_one₀ hνj0] at this
   have hgM : ((GeneralLinearGroup.scalar (Fin d) μ⁻¹ * y ^ j : GL (Fin d) K) :
       Matrix (Fin d) (Fin d) K) = ((μ⁻¹ : Kˣ) : K) • (y : Matrix (Fin d) (Fin d) K) ^ j := by
-    rw [Units.val_mul, GeneralLinearGroup.coe_scalar, TableBUD.scalar_mul_eq_smul,
+    rw [Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat,
       Units.val_pow_eq_pow_val]
   have hg : TableBUD.herm n ((GeneralLinearGroup.scalar (Fin d) μ⁻¹ * y ^ j : GL (Fin d) K) :
       Matrix (Fin d) (Fin d) K) = 1 := by
@@ -167,7 +168,7 @@ theorem false_of_unitary_noncomm_three (h : UnitaryFieldData 2 n K)
     have hy₁U : y₁ ∈ primeFormUnitary h (idGram K d) := by
       refine TableBUD.mem_primeFormUnitary_of_pow_eq_one (c := ((b⁻¹ : Kˣ) : K)) h hpq hd0 hy
         ?_ hy₁p
-      rw [hy₁, Units.val_mul, GeneralLinearGroup.coe_scalar, TableBUD.scalar_mul_eq_smul]
+      rw [hy₁, Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat]
     have hyx : y * x = GeneralLinearGroup.scalar (Fin d) u⁻¹ * (x * y) := by
       rw [hxy, ← mul_assoc, ← map_mul, inv_mul_cancel, map_one, one_mul]
     have hy₁x : y₁ * x = GeneralLinearGroup.scalar (Fin d) u⁻¹ * (x * y₁) := by
@@ -207,7 +208,7 @@ theorem false_of_unitary_noncomm_three (h : UnitaryFieldData 2 n K)
           a * b⁻¹ * w * (a * b⁻¹)⁻¹ = a * (b⁻¹ * w * b) * a⁻¹ := by
         intros; group
       rw [e, map_mul, map_inv, key]
-      exact hDxN _ (TypeA.conj_inv_mem_of_conj_mem hDyN z hz)
+      exact hDxN _ (conj_inv_mem_of_conj_mem hDyN z hz)
     ·
       have e1 : Dy * y₁ * Dy⁻¹ = GeneralLinearGroup.scalar (Fin d) cy * y₁ := by
         simpa using hcy

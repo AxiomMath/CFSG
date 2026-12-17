@@ -11,22 +11,12 @@ open CFSG.Quasithin (perfectCore perfectCore_le perfectCore_perfect)
 
 variable {G : Type*} [Group G]
 
-theorem mem_conjugate_iff_of_mul {G₀ : Subgroup G} {h x : G} :
-    x ∈ CFSG.conjugate G₀ h ↔ h * x * h⁻¹ ∈ G₀ := by
-  change x ∈ G₀.map (MulAut.conj h⁻¹).toMonoidHom ↔ _
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [mul_assoc] using hy
-  · intro hx
-    refine ⟨h * x * h⁻¹, hx, ?_⟩
-    simp [mul_assoc]
-
 theorem mem_normalizer_conjugate_of_conj_mem_normalizer {G₀ : Subgroup G} {t g : G}
     (h : g⁻¹ * t * g ∈ normalizer (G₀ : Set G)) :
     t ∈ normalizer (CFSG.conjugate G₀ g⁻¹ : Set G) := by
   rw [mem_normalizer_iff]
   intro x
-  rw [mem_conjugate_iff_of_mul, mem_conjugate_iff_of_mul, inv_inv]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
   have e : g⁻¹ * (t * x * t⁻¹) * g =
       (g⁻¹ * t * g) * (g⁻¹ * x * g) * (g⁻¹ * t * g)⁻¹ := by group
   rw [e]
@@ -42,11 +32,11 @@ theorem unique_of_forall_conjugate_eq {G₀ : Subgroup G} {t : G}
   constructor
   · intro hx
     have hx' : g * x * g⁻¹ ∈ CFSG.conjugate G₀ g⁻¹ := by
-      rw [mem_conjugate_iff_of_mul, inv_inv]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
       simpa [mul_assoc] using hx
     rwa [hM] at hx'
   · intro hx
-    rw [← hM, mem_conjugate_iff_of_mul, inv_inv] at hx
+    rw [← hM, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv] at hx
     simpa [mul_assoc] using hx
 
 variable [Finite G]

@@ -3,6 +3,10 @@ module
 public import CFSG.CharacterTheory.Semidihedral.KleinFourOddKernel
 public import CFSG.CharacterTheory.Semidihedral.Conjugacy
 public import CFSG.CharacterTheory.Semidihedral.StructureTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -90,7 +94,7 @@ theorem exists_reflection_coordinates (hn : 4 ≤ n) (f : SemidihedralGroup n �
     ∃ i : ZMod (modulus n), i.val % 2 = 0 ∧ x = f (element n (Nat.le_of_succ_le hn) i 1) := by
   have hn3 : 3 ≤ n := Nat.le_of_succ_le hn
   obtain ⟨i, e, rfl⟩ := exists_coordinates hn3 f x
-  rcases exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [image_rotation_orderOf_eq_two_iff] at hx
     subst hx
     exact absurd (by rw [image_z_eq hn3]; exact Subgroup.mem_zpowers _) hxz
@@ -153,7 +157,7 @@ theorem image_commute_reflection_iff (hn : 4 ≤ n) (f : SemidihedralGroup n ≃
       (e = 0 ∧ (j = 0 ∨ j = (half n : ZMod (modulus n)))) ∨
         (e = 1 ∧ (j = i ∨ j = (half n : ZMod (modulus n)) + i)) := by
   have hfix := twist_fixed_iff n hn
-  rcases exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [image_rotation_mul, image_reflection_mul, image_element_eq_iff]
     have h01 : (0 : ZMod 2) ≠ 1 := by decide
     constructor
@@ -183,11 +187,6 @@ theorem image_commute_reflection_iff (hn : 4 ≤ n) (f : SemidihedralGroup n ≃
           · exact Or.inr (add_sub_cancel_right _ _)
         linear_combination -((hfix (j - i)).mpr hw)
 
-theorem closure_pair_eq_sup (a b : S) :
-    Subgroup.closure {a, b} = Subgroup.zpowers a ⊔ Subgroup.zpowers b := by
-  rw [Set.insert_eq, Subgroup.closure_union, Subgroup.zpowers_eq_closure,
-    Subgroup.zpowers_eq_closure]
-
 theorem centralizer_eq_closure (hn : 4 ≤ n) (f : SemidihedralGroup n ≃* S) (x : S)
     (hx : orderOf x = 2) (hxz : x ∉ Subgroup.zpowers (f (r n) ^ (2 ^ (n - 1) / 2))) :
     Subgroup.centralizer {x} = Subgroup.closure {f (r n) ^ (2 ^ (n - 1) / 2), x} ∧
@@ -198,7 +197,7 @@ theorem centralizer_eq_closure (hn : 4 ≤ n) (f : SemidihedralGroup n ≃* S) (
   have hz2 : orderOf z = 2 := image_z_orderOf (Nat.le_of_succ_le hn) f
   have hzx : z ≠ x := fun h => hxz (h ▸ Subgroup.mem_zpowers z)
   have hcl : Subgroup.closure {z, x} = KleinFourOddKernel.fourSubgroup z x :=
-    closure_pair_eq_sup z x
+    closure_pair_eq z x
   refine ⟨?_, hcl ▸ KleinFourOddKernel.fourSubgroup_isKleinFour z x hzc hz2 hx hzx⟩
   obtain ⟨i, -, rfl⟩ := exists_reflection_coordinates hn f x hx hxz
   have hz : z = f (element n (Nat.le_of_succ_le hn) (half n : ZMod (modulus n)) 0) := image_z_eq _ f
@@ -315,7 +314,7 @@ theorem normalizer_closure (hn : 4 ≤ n) (f : SemidihedralGroup n ≃* S)
     exact image_mem_closure_iff hn f i j hi e
   have hfour : ∀ y : S, y ∈ K ↔ y = 1 ∨ y = z ∨ y = x ∨ y = z * x := by
     intro y
-    rw [hK, closure_pair_eq_sup]
+    rw [hK, closure_pair_eq]
     exact KleinFourOddKernel.mem_fourSubgroup z x y hzc hz2 hx2
   have hzK : z ∈ K := (hfour z).mpr (Or.inr (Or.inl rfl))
   have hxK : x ∈ K := (hfour x).mpr (Or.inr (Or.inr (Or.inl rfl)))
@@ -385,7 +384,7 @@ theorem normalizer_closure (hn : 4 ≤ n) (f : SemidihedralGroup n ≃* S)
     apply le_antisymm
     · intro g hg
       obtain ⟨j, e, rfl⟩ := exists_coordinates hn3 f g
-      rcases exponent_cases e with rfl | rfl
+      rcases zmod2_cases e with rfl | rfl
       · rw [hcrit0] at hg
         exact hsub (hrot j hg)
       · rw [hcrit1] at hg
@@ -406,7 +405,7 @@ theorem normalizer_closure (hn : 4 ≤ n) (f : SemidihedralGroup n ≃* S)
   have hgen : (⊤ : Subgroup N) = Subgroup.zpowers ρ' ⊔ Subgroup.zpowers σ' := by
     apply Subgroup.map_injective N.subtype_injective
     rw [Subgroup.map_top, Subgroup.range_subtype, Subgroup.map_sup, MonoidHom.map_zpowers,
-      MonoidHom.map_zpowers, Subgroup.coe_subtype, hρ', hσ', hclosure, closure_pair_eq_sup]
+      MonoidHom.map_zpowers, Subgroup.coe_subtype, hρ', hσ', hclosure, closure_pair_eq]
   have hσ2 : σ' ^ 2 = 1 := by
     apply Subtype.ext
     rw [Subgroup.coe_pow, Subgroup.coe_one, hσ', ← hx2, pow_orderOf_eq_one]

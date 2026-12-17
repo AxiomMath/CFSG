@@ -33,7 +33,7 @@ theorem footeCaseFour_of (hL11 : FooteLemma11) (hFin : FooteFinal) : FooteCaseFo
     have := hiso g⁻¹ (by rwa [inv_inv])
     rwa [inv_inv] at this
   obtain ⟨-, hcen⟩ := CFSG.Adapters.glauberman_zStar T ⟨D.a, D.a_mem_T⟩ hzZ hz hwc
-  have hO : Odd (Nat.card (CFSG.oddCore G)) := CFSG.Holt.StarLemma26.odd_card_oddCore G
+  have hO : Odd (Nat.card (CFSG.oddCore G)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G
   let Tbar : Sylow 2 (G ⧸ CFSG.oddCore G) :=
     T.mapSurjective (QuotientGroup.mk'_surjective (CFSG.oddCore G))
   have hinj := D.mk_eq_one_of_odd hO

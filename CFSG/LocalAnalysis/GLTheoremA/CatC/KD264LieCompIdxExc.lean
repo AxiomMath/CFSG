@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.OutG2
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPF4B2Two
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2EightTorBase
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4StandardParabolic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Shared.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
 
 public section
 
@@ -44,24 +47,6 @@ end Defs
 
 section Inndiag
 
-theorem exists_inndiag_of_mem_inner {τ : Tag} {K : Type} [Field K] [Finite K] {p : ℕ}
-    (β : MulAut ↥(adjointGroup τ K)) (hβinn : β ∈ inner ↥(adjointGroup τ K))
-    (hβp : β ^ p = 1) (hβ1 : β ≠ 1) :
-    ∃ h ∈ inndiagGroup τ K, (∀ c : adjointGroup τ K, (β c : ModGL τ K) = h * c * h⁻¹) ∧
-      h ^ p = 1 ∧ h ≠ 1 := by
-  obtain ⟨g, rfl⟩ := hβinn
-  have hgp : g ^ p = 1 := by
-    have : MulAut.conj (g ^ p) = MulAut.conj 1 := by rw [map_pow, hβp, map_one]
-    exact mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot this
-  refine ⟨(g : ModGL τ K), adjointGroup_le_inndiagGroup g.2, fun c => ?_, ?_, ?_⟩
-  · simp [MulAut.conj_apply]
-  · rw [← Subgroup.coe_pow, hgp]
-    rfl
-  · intro h1
-    apply hβ1
-    have : g = 1 := Subtype.ext h1
-    rw [this, map_one]
-
 theorem exists_inndiag_of_mem_innAutDerived_E {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
     (β : MulAut ↥(adjointGroup τ K)) (hβmem : β ∈ innAutDerived ↥(adjointGroup τ K))
@@ -78,7 +63,7 @@ theorem exists_inndiag_of_mem_innAutDerived_E {τ : Tag} (hτ : τ = .E6 ∨ τ 
     refine (hker _).2 ⟨g, 1, fun h => ?_⟩
     simp [rootDiagUnit_one, MulAut.conj_apply]
   have hle : innAutDerived ↥(adjointGroup τ K) ≤ Θ.ker :=
-    sup_le hinner (CFSG.HardMathSupport.Dickson.Sec6.I1431.excres_commutator_le_ker Θ hcomm)
+    sup_le hinner (excres_commutator_le_ker Θ hcomm)
   obtain ⟨g, a, hga⟩ := (hker β).1 (hle hβmem)
   have hw : (g : ModGL τ K) * rootDiagUnit τ a ∈ inndiagGroup τ K :=
     mul_mem (adjointGroup_le_inndiagGroup g.2) (rootDiagUnit_mem_inndiagGroup a)
@@ -128,7 +113,7 @@ theorem exists_inndiag_of_mem_innAutDerived_G2 {K : Type} [Field K] [Finite K]
       G2_three_exact_automorphism_normal_form f.pos K hK'
     have hle : innAutDerived ↥(adjointGroup .G2 K) ≤ Θ.ker := by
       refine sup_le ?_
-        (CFSG.HardMathSupport.Dickson.Sec6.I1431.excres_commutator_le_ker Θ fun a b => mul_comm a b)
+        (excres_commutator_le_ker Θ fun a b => mul_comm a b)
       rw [hker]
       exact le_rfl
     have := hle hβmem
@@ -182,7 +167,7 @@ theorem compIdxAt_adjointGroup {τ : Tag} (hres : ExcUntwRationalCatalogueAt τ)
       (baseChange_mem_adjointGroup_of_mem_inndiag hh) hβh hp1 hh1
   have hℓL : ringChar (AlgebraicClosure K) = ringChar K := ringChar_algebraicClosure K
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hp (by rw [hℓL]; exact hpℓ.symm)
+    famComp_natCast_ne_zero_of_ringChar_ne hp (by rw [hℓL]; exact hpℓ.symm)
   have hsmall : τ = .G2 → 5 ≤ p ∨ 4 ≤ S.D.q := by
     intro hτG2
     rw [hSq]
@@ -199,7 +184,7 @@ theorem compIdxAt_adjointGroup {τ : Tag} (hres : ExcUntwRationalCatalogueAt τ)
       by_contra h4
       have hK3 : Nat.card K = 3 := by omega
       exact hpK (by rw [hK3, hp3])
-  have hTame := langSetup_hTame_of_prime S hp hpL hsmall hT hap h1
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp hpL hsmall hT hap h1
   obtain ⟨i, hqs, hJR⟩ := components_of_langSetup S hp ι hinj hrange β hconj hT hap h1 hTame hJ
   obtain ⟨j, hj, hcat⟩ := hres (AlgebraicClosure K) p₀ S
     ⟨Fr, fun c => by rw [hSq]; exact hFr1 c, hFr2⟩ p hp hp2 a hT hap h1 i hqs
@@ -217,16 +202,9 @@ section Generic
 @[expose] def InnerRecogOver (ℓ Q : ℕ) (C : Type) [Group C] : Prop :=
   commutator C = ⊤ ∧ CatalogueOver ℓ Q C
 
-theorem commutator_eq_top_of_surjective_innerRecog {X Y : Type*} [Group X] [Group Y]
-    (hX : commutator X = ⊤) (g : X →* Y) (hg : Function.Surjective g) : commutator Y = ⊤ := by
-  have h1 := congrArg (Subgroup.map g) hX
-  rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top_of_surjective g hg] at h1
-  rw [commutator_def]
-  exact h1
-
 theorem InnerRecogOver.of_mulEquiv {ℓ Q : ℕ} {X Y : Type} [Group X] [Group Y]
     (h : InnerRecogOver ℓ Q X) (e : X ≃* Y) : InnerRecogOver ℓ Q Y :=
-  ⟨commutator_eq_top_of_surjective_innerRecog h.1 e.toMonoidHom e.surjective, h.2.of_mulEquiv e⟩
+  ⟨orth_commutator_eq_top_of_surjective h.1 e.toMonoidHom e.surjective, h.2.of_mulEquiv e⟩
 
 theorem InnerRecogOver.of_range {ℓ Q : ℕ} {X G : Type} [Group X] [Group G]
     (h : InnerRecogOver ℓ Q X) (Ψ : X →* G) (hker : Ψ.ker ≤ Subgroup.center X)
@@ -242,7 +220,7 @@ theorem InnerRecogOver.of_range {ℓ Q : ℕ} {X G : Type} [Group X] [Group G]
     apply hker
     rw [MonoidHom.mem_ker] at hx ⊢
     exact congrArg Subtype.val hx
-  exact ⟨commutator_eq_top_of_surjective_innerRecog h.1 g hg, h.2.of_surjective h.1 g hg hgk⟩
+  exact ⟨orth_commutator_eq_top_of_surjective h.1 g hg, h.2.of_surjective h.1 g hg hgk⟩
 
 theorem innerRecogOver_sp (E : Type) [Field E] [Fintype E] (m : ℕ) (hm : 2 ≤ m)
     (hne : (m, Fintype.card E) ≠ (2, 2)) :
@@ -285,16 +263,6 @@ section Bridges
 
 open CFSG.Assembly.LowTwoRank CFSG.Adapters.RankTwoModelTransports
 
-theorem nonempty_ringEquiv_fixedField_excU {K : Type} [Field K] [Fintype K]
-    (d : TauCeti.ValidLieTypeIndex) (hK : Fintype.card K = d.fieldOrder) :
-    Nonempty (K ≃+* ↥d.fixedField) := by
-  have : Finite d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
-  let _ : Fintype d.fixedField := Fintype.ofFinite _
-  have hcard : Fintype.card K = Fintype.card d.fixedField := by
-    rw [← Nat.card_eq_fintype_card (α := d.fixedField), TauCeti.ValidLieTypeIndex.card_fixedField]
-    exact hK
-  exact ⟨FiniteField.ringEquivOfCardEq hcard⟩
-
 theorem catalogueIdx_statedProj_plus {K : Type} [Field K] [Fintype K] (n : ℕ) (hn : 4 ≤ n) :
     ∃ i : TauCeti.CFSGIndex, Nonempty (StatedProj (StatedOmega (StatedQuadPlus n K)) ≃* i.Group) ∧
       IdxOver (ringChar K) (Fintype.card K) i := by
@@ -304,7 +272,7 @@ theorem catalogueIdx_statedProj_plus {K : Type} [Field K] [Fintype K] (n : ℕ) 
     rw [TauCeti.LieTypeIndex.valid_iff, TauCeti.LieTypeIndex.inStandardRange_iff,
       TauCeti.LieTypeIndex.isDuplicateRepresentative_iff]
     exact ⟨hn, not_false⟩
-  obtain ⟨φ⟩ := nonempty_ringEquiv_fixedField_excU (K := K) ⟨.D n q, hv⟩ (by
+  obtain ⟨φ⟩ := OmegaAux.C.nonempty_ringEquiv_fixedField (K := K) ⟨.D n q, hv⟩ (by
     simp [TauCeti.ValidLieTypeIndex.fieldOrder, q, hcard])
   refine ⟨.lie ⟨.D n q, hv⟩,
     ⟨(statedProjCongr (glCongr φ) (CFSG.ClassicalInvolution.Upgrade.map_statedOmega φ
@@ -323,7 +291,7 @@ theorem catalogueIdx_statedProj_odd {K : Type} [Field K] [Fintype K] (n : ℕ) (
     rw [TauCeti.LieTypeIndex.valid_iff, TauCeti.LieTypeIndex.inStandardRange_iff,
       TauCeti.LieTypeIndex.isDuplicateRepresentative_iff]
     exact ⟨⟨by omega, fun h => by omega⟩, fun h => by omega⟩
-  obtain ⟨φ⟩ := nonempty_ringEquiv_fixedField_excU (K := K) ⟨.B n q, hv⟩ (by
+  obtain ⟨φ⟩ := OmegaAux.C.nonempty_ringEquiv_fixedField (K := K) ⟨.B n q, hv⟩ (by
     simp [TauCeti.ValidLieTypeIndex.fieldOrder, q, hcard])
   refine ⟨.lie ⟨.B n q, hv⟩,
     ⟨(statedProjCongr (glCongr φ) (CFSG.ClassicalInvolution.Upgrade.map_statedOmega φ
@@ -858,8 +826,8 @@ theorem innerRecogOver_f4_B3_two {K : Type} [Field K] [Finite K] (hK : Nat.card 
   obtain ⟨ψ0, hψ0a, hψ0b⟩ : ∃ ψ : SL(3, K) →* adjointGroup .F4 K,
       ψ.comp (blk K 0) = ρF (f4Node 1) ∧ ψ.comp (blk K 1) = ρF (f4Node 0) := by
     obtain ⟨emb, -, -, hv⟩ := exists_sl3Levi hE rfl (i := f4Node 1) (j := f4Node 0)
-      (k := f4Node 2) f4Node_zero_ne_one.symm f4_cartan_10 f4_cartan_01
-      CompsPF4Small.f4_sl3_witness_10_copy
+      (k := f4Node 2) ClassicalInvolution.Q3.Q3V.f4Node_zero_ne_one.symm ClassicalInvolution.Q3.Q3V.f4_cartan_10 ClassicalInvolution.Q3.Q3V.f4_cartan_01
+      ComponentClassification.CatLeafProof.f4_sl3_witness_10
     exact ⟨emb, sl3_comp_blk hv (hρFv (f4Node 1)) (hρFv (f4Node 0))⟩
   obtain ⟨φ, hφl, hφs⟩ : ∃ φ : StatedSp 2 K →* adjointGroup .F4 K,
       φ.comp (spBlock K 1) = ρF (f4Node 2) ∧ φ.comp (spBlock K 0) = ρF (f4Node 1) := by
@@ -894,10 +862,10 @@ theorem innerRecogOver_f4_B3_even {K : Type} [Field K] [Finite K] [CharP K 2] {f
     (hK : Nat.card K = 2 ^ f) (hK4 : 4 ≤ Nat.card K) :
     InnerRecogOver 2 (2 ^ f) ↥(subsystemGroup .F4 K f4LeviB3) := by
   obtain ⟨W, hW⟩ := f4_linearPair (K := K) (i := f4Node 0) (j := f4Node 1) (k := f4Node 2)
-    f4Node_zero_ne_one f4_cartan_01 f4_cartan_10 f4_sl3_witness_01
+    ClassicalInvolution.Q3.Q3V.f4Node_zero_ne_one ClassicalInvolution.Q3.Q3V.f4_cartan_01 ClassicalInvolution.Q3.Q3V.f4_cartan_10 ClassicalInvolution.Q3.Q3V.f4_sl3_witness_01
   obtain ⟨Wsp, hsp⟩ := f4_spPair_even_swap (K := K) hK4
   have hadm : StatedLieAdmissible .PSp 3 2 f := ⟨Nat.prime_two, hf, by norm_num, by simp⟩
-  obtain ⟨Ψ, hker, hrange⟩ := weakCT_symplectic_even_subgroup hadm le_rfl hK hK4
+  obtain ⟨Ψ, hker, hrange⟩ := ClassicalInvolution.WeakCT.spCharts_recog hadm le_rfl hK hK4
     (U := fun k => rankOne (f4Datum K).rootGroup (b3Node k))
     (fun i j hij a ha b hb => by
       obtain ⟨rfl, rfl⟩ := fin3_lt_cases i j hij
@@ -1149,8 +1117,8 @@ theorem ratCat_of_inner_nonA_F4 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : Ty
   classical
   have hp2' : p % 2 = 1 := (hp.eq_two_or_odd).resolve_left hp2
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   rcases f4_nonA_casesP2 hp hp2' S hpL hTp h1 i hnonA with ⟨v, hroots, -, -⟩ |
       ⟨v, J, hJ, hroots, -, -⟩
   · by_cases hQ : 3 ≤ S.D.q ^ componentOrbitLength S.ρ (componentRoots (rootCharHom a) i)
@@ -1203,8 +1171,8 @@ theorem excUntwRationalCatalogueAt_of_outer {τ : Tag}
   classical
   have hp2' : p % 2 = 1 := (hp.eq_two_or_odd).resolve_left hp2
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap h1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)

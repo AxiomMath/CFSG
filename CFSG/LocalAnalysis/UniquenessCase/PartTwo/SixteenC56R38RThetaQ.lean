@@ -4,6 +4,7 @@ import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R38RTheta
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R38RModel
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R38RProj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,28 +15,6 @@ open CFSG.Open CFSG.Quasithin
 namespace OmegaModel
 
 variable {W : Type} [CommGroup W] (S : OmegaModel W)
-
-private theorem finite_mulAut_ThetaQ (S : OmegaModel W) : Finite (MulAut W) := by
-  have : Finite W :=
-    Finite.of_injective (S.e : W → Multiplicative (OmI → S.K)) S.e.injective
-  exact Finite.of_injective (fun g : MulAut W => (g : W → W)) DFunLike.coe_injective
-
-private theorem card_sup_of_commute_of_inf_eq_bot_aux {G : Type*} [Group G] {A B : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hd : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  have hcomm : ∀ (a : ↥A) (b : ↥B), Commute (A.subtype a) (B.subtype b) :=
-    fun a b => hc a a.2 b b.2
-  have hinj : Function.Injective (MonoidHom.noncommCoprod A.subtype B.subtype hcomm) := by
-    refine (MonoidHom.noncommCoprod_injective A.subtype B.subtype hcomm).2 ?_
-    refine ⟨A.subtype_injective, B.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
-    exact hd
-  have hrange : (MonoidHom.noncommCoprod A.subtype B.subtype hcomm).range = A ⊔ B := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  calc Nat.card ↥(A ⊔ B)
-      = Nat.card (MonoidHom.noncommCoprod A.subtype B.subtype hcomm).range := by rw [hrange]
-    _ = Nat.card (↥A × ↥B) := (Nat.card_congr (Equiv.ofInjective _ hinj)).symm
-    _ = Nat.card A * Nat.card B := Nat.card_prod _ _
 
 private theorem exists_scalar_mul_omega_of_mem (hK : Nat.card S.K = 4)
     (hΩ : Nat.card S.omega = 3600) {E : Subgroup (MulAut W)} (hEN : E ≤ omegaNorm S)
@@ -57,7 +36,7 @@ private theorem exists_scalar_mul_omega_of_mem (hK : Nat.card S.K = 4)
     exact h1.symm
   have hhΩ : h ∈ S.omega :=
     le_omega_of_isPGroup_three_of_le_isoSub S hK hΩ
-      (isElemAbelian_zpowers (p := 3) hh3).isPGroup (Subgroup.zpowers_le.mpr hh)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) hh3).isPGroup (Subgroup.zpowers_le.mpr hh)
       (Subgroup.mem_zpowers h)
   exact ⟨z, hz, h, hhΩ, hzh, hz3, hh3⟩
 
@@ -68,7 +47,7 @@ theorem exists_subgroup_card_nine_centralizer_factor (hK : Nat.card S.K = 4)
     ∃ Q : Subgroup (MulAut W), Q ≤ E ∧ Nat.card Q = 3 ^ 2 ∧
       ∀ x ∈ Q, ∀ u ∈ S.factor 1, x * u = u * x := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite (MulAut W) := finite_mulAut_ThetaQ S
+  have : Finite (MulAut W) := finite_mulAut_theta S
   have hEp : IsPGroup 3 E := hE.isPGroup
   have hΩ0 : S.omega = S.factor 0 ⊔ S.factor 1 := by
     rw [omega_eq_omega0_of_card S (by rw [hΩ, hK]; norm_num), ← factor_sup]
@@ -129,7 +108,7 @@ theorem exists_subgroup_card_nine_centralizer_factor (hK : Nat.card S.K = 4)
       intro t ht
       exact (hha_commT t ht).symm
     have hH'elem : IsElemAbelian 3 (T ⊔ Subgroup.zpowers ha) :=
-      IsElemAbelian.sup_of_commute (hE.mono hTleE) (isElemAbelian_zpowers (p := 3) hha3)
+      IsElemAbelian.sup_of_commute (hE.mono hTleE) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) hha3)
         (fun t ht y hy => Subgroup.mem_centralizer_iff.mp (hzp_le hy) t ht)
     have hH'Ω : T ⊔ Subgroup.zpowers ha ≤ S.omega :=
       sup_le hTleΩ (Subgroup.zpowers_le.mpr hha)
@@ -227,7 +206,7 @@ theorem exists_subgroup_card_nine_centralizer_factor (hK : Nat.card S.K = 4)
   have hcardZp : Nat.card ↥(Subgroup.zpowers za) = 3 := by
     rw [Nat.card_zpowers, hza_order]
   have hcardQ : Nat.card ↥(Subgroup.zpowers za ⊔ T₀) = 3 ^ 2 := by
-    rw [card_sup_of_commute_of_inf_eq_bot_aux hcommZ hinf_bot, hcardZp, hcardT₀]
+    rw [CFSG.card_sup_of_comm hcommZ hinf_bot, hcardZp, hcardT₀]
     norm_num
   refine ⟨Subgroup.zpowers za ⊔ T₀, ?_, hcardQ, ?_⟩
   · exact sup_le (Subgroup.zpowers_le.mpr hzaE) hT₀leE

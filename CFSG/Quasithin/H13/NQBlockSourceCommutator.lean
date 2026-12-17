@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQBlockSolvableSourceY
 public import CFSG.Quasithin.H13.NQTermPerfectRankTwo
 public import CFSG.Quasithin.H13.NQCoreWholeModuleFrattini
 public import CFSG.Quasithin.H13.NQBlockContainingLocals
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -75,7 +76,7 @@ theorem commutator_le_pCoreOf_of_perfect_action {H A Y : Subgroup G} {r : ℕ} (
     have hCn : (C.subgroupOf Y).Normal := by
       rw [normal_subgroupOf_iff_le_normalizer hCY]
       intro y hy
-      exact mem_normalizer_commutator (le_normalizer hy) (hHA (hYH hy))
+      exact mem_normalizer_commutator_of_mem (le_normalizer hy) (hHA (hYH hy))
     have hle : autCommutator φ.range ≤
         (C.subgroupOf Y).map (QuotientGroup.mk' (CFSG.pCore 2 ↥Y)) := by
       rw [autCommutator, closure_le]

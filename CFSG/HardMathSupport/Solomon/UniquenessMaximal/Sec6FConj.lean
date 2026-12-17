@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6FM1
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BaseCase
 
 public section
 
@@ -92,9 +93,9 @@ theorem conj_hsl {B K : Subgroup G} (hS : GLStanding G 4 3) {x g : G} (hx : x �
     rw [show g * (g⁻¹ * z * g) * g⁻¹ = z by group] at this
     exact this
   have h3 : 3 ≤ Open.pRank 3 B :=
-    (three_le_pRank_sub_one hS hB1).trans ((Nat.sub_le _ _).trans
+    (ia_three_le_pRank_sub_one hS hB1).trans ((Nat.sub_le _ _).trans
       (pRank_le_open_pRank hS.prime.one_lt B))
-  have hgM : g ∈ GLBCore 3 3 B := normalizer_le_glbCore le_rfl h3 hg
+  have hgM : g ∈ GLBCore 3 3 B := ia_normalizer_le_glbCore le_rfl h3 hg
   have hBcard : B ⊓ dQ (GLBConj g⁻¹ K) = GLBConj g⁻¹ (B ⊓ dQ K) := by
     rw [dQ_gLBConj]
     unfold GLBConj

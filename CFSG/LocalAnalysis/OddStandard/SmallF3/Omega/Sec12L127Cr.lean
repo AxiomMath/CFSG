@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L127Nat
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -40,8 +41,8 @@ theorem exists_involution_perm (hc : Sec127NatCoord V1 X φ)
     rw [hbot, Subgroup.mem_bot] at hmem
     exact hmem
   · intro v hv
-    have hv' := sec127_isEvenVec_permVec σ hv
-    have hv'' := sec127_isEvenVec_permVec σ hv'
+    have hv' := kl_even_perm σ hv
+    have hv'' := kl_even_perm σ hv'
     apply (hc.eq_iff hv'' hv).mp
     rw [← hact _ hv', ← hact v hv]
     have hinv : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2
@@ -56,12 +57,12 @@ theorem comm_range (hc : Sec127NatCoord V1 X φ)
   obtain ⟨σ, hσ, hne, hsq, hact⟩ := hc.exists_involution_perm hA5 hu hu2 hu1
   obtain ⟨w, hw, rfl⟩ := hc.surj d hd
   have hfix : permVec σ w = w := by
-    apply (hc.eq_iff (sec127_isEvenVec_permVec σ hw) hw).mp
+    apply (hc.eq_iff (kl_even_perm σ hw) hw).mp
     rw [← hact w hw]
     exact hdu
   obtain ⟨w', hw', hw'eq⟩ := sec127_perm_decide σ hσ hne hsq w hw hfix
   refine ⟨φ w', hc.mem w' hw', ?_⟩
-  rw [← hw'eq, hc.mul _ _ (sec127_isEvenVec_permVec σ hw') hw', ← hact w' hw']
+  rw [← hw'eq, hc.mul _ _ (kl_even_perm σ hw') hw', ← hact w' hw']
   have hinv : (φ w')⁻¹ = φ w' := inv_eq_of_mul_eq_one_right (hc.mul_self hw')
   rw [hinv]
 
@@ -79,25 +80,6 @@ theorem sec127_mem_sup_mul {V V1 V2 : Subgroup G} (hV : CFSG.Open.IsElemAbelian 
     exact hd
   obtain ⟨d1, hd1, d2, hd2, h⟩ := Set.mem_mul.mp hd'
   exact ⟨d1, hd1, d2, hd2, h⟩
-
-theorem sec127_decomp_unique {V1 V2 : Subgroup G} (hinf : V1 ⊓ V2 = ⊥) {a1 b1 a2 b2 : G}
-    (ha1 : a1 ∈ V1) (hb1 : b1 ∈ V1) (ha2 : a2 ∈ V2) (hb2 : b2 ∈ V2) (h : a1 * a2 = b1 * b2) :
-    a1 = b1 ∧ a2 = b2 := by
-  have h1 : b1⁻¹ * a1 = b2 * a2⁻¹ := by
-    calc b1⁻¹ * a1 = b1⁻¹ * (a1 * a2) * a2⁻¹ := by group
-      _ = b1⁻¹ * (b1 * b2) * a2⁻¹ := by rw [h]
-      _ = b2 * a2⁻¹ := by group
-  have hmem : b1⁻¹ * a1 ∈ V1 ⊓ V2 := by
-    refine Subgroup.mem_inf.mpr ⟨V1.mul_mem (V1.inv_mem hb1) ha1, ?_⟩
-    rw [h1]
-    exact V2.mul_mem hb2 (V2.inv_mem ha2)
-  rw [hinf, Subgroup.mem_bot] at hmem
-  have e1 : a1 = b1 := by
-    calc a1 = b1 * (b1⁻¹ * a1) := by group
-      _ = b1 := by rw [hmem, mul_one]
-  refine ⟨e1, ?_⟩
-  rw [e1] at h
-  exact mul_left_cancel h
 
 theorem sec127_comm_range {V V1 V2 X : Subgroup G} {φ1 φ2 : (Fin 5 → ZMod 2) → G}
     (hV : CFSG.Open.IsElemAbelian 2 V) (hsup : V1 ⊔ V2 = V) (hinf : V1 ⊓ V2 = ⊥)
@@ -120,7 +102,7 @@ theorem sec127_comm_range {V V1 V2 X : Subgroup G} {φ1 φ2 : (Fin 5 → ZMod 2)
       _ = u * d * u⁻¹ := by rw [hd]
       _ = d := h3
       _ = d1 * d2 := hd.symm
-  obtain ⟨e1, e2⟩ := sec127_decomp_unique hinf (hn1 d1 hd1) hd1 (hn2 d2 hd2) hd2 hconj
+  obtain ⟨e1, e2⟩ := eq_of_mul_eq_of_inf_eq_bot hinf (hn1 d1 hd1) hd1 (hn2 d2 hd2) hd2 hconj
   obtain ⟨v1, hv1, hv1c⟩ := hc1.comm_range hA5 hu hu2 hu1 hd1 e1
   obtain ⟨v2, hv2, hv2c⟩ := hc2.comm_range hA5 hu hu2 hu1 hd2 e2
   have hv1V : v1 ∈ V := h1V hv1

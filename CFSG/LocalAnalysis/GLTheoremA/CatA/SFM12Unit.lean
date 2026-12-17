@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SFM12Diag
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SFM12Final
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -152,7 +153,7 @@ theorem unitaryDiagFact_holds : UnitaryDiagFact := by
   intro F _ _ _ _ hF g hg5
   have hF16 : Nat.card F = 16 := by rw [hF]; norm_num
   have hx16 : ∀ x : F, x ^ 16 = x := pow16_eq hF16
-  obtain ⟨ζ, hζ5, hζ1⟩ := exists_zeta hF16
+  obtain ⟨ζ, hζ5, hζ1⟩ := exists_fifth_root_ne_one hF16
   have hU : ((g : GL (Fin 6) F).val.map (fun x : F => x ^ 4))ᵀ * (g : GL (Fin 6) F).val = 1 := by
     have h := ((mem_SU_iff hF (g : GL (Fin 6) F)).1 g.2).2
     rw [map_frob4] at h

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer2.LocalBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -62,86 +64,6 @@ private theorem alternatingGroup_exists_klein {n : ℕ} (hn : 4 ≤ n) :
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv,
     Subgroup.card_map_of_injective (Equiv.Perm.viaEmbeddingHom_injective _), terminalKlein_card]
 
-private theorem center_eq_bot_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hB : center B = ⊥) : center A = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hez : e z ∈ center B := by
-    rw [Subgroup.mem_center_iff]
-    intro b
-    obtain ⟨c, rfl⟩ := e.surjective b
-    rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.1 hz) c]
-  rw [hB, Subgroup.mem_bot] at hez
-  rw [Subgroup.mem_bot]
-  exact e.injective (hez.trans (map_one e).symm)
-
-private theorem isPComponent_two_of_normal {X : Type*} [Group X] [Finite X] {L : Subgroup X}
-    (hLn : L.Normal) (hL : IsQuasisimple L) (hZ : center L = ⊥) (h2 : 2 ∣ Nat.card L) :
-    IsPComponent 2 L := by
-  have hcore : L ⊓ pPrimeCore 2 X = ⊥ := by
-    have hN : ((pPrimeCore 2 X).subgroupOf L).Normal := Subgroup.Normal.subgroupOf inferInstance L
-    rcases CFSG.LocalCores.quasisimple_normal_subgroups hL hN with htop | hcen
-    · exfalso
-      have hle : L ≤ pPrimeCore 2 X := fun l hl => by
-        have : (⟨l, hl⟩ : L) ∈ (pPrimeCore 2 X).subgroupOf L := htop ▸ Subgroup.mem_top _
-        exact this
-      have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 X)) := pPrimeCore_coprime_card
-      exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 hcop
-        (h2.trans (Subgroup.card_dvd_of_le hle))
-    · rw [hZ] at hcen
-      rw [eq_bot_iff]
-      rintro y ⟨hyL, hyO⟩
-      have hy : (⟨y, hyL⟩ : L) ∈ (pPrimeCore 2 X).subgroupOf L := hyO
-      have hy1 := hcen hy
-      rw [Subgroup.mem_bot] at hy1 ⊢
-      exact congrArg Subtype.val hy1
-  set π := QuotientGroup.mk' (pPrimeCore 2 X) with hπ
-  have hinj : ∀ a ∈ L, ∀ b ∈ L, π a = π b → a = b := by
-    intro a ha b hb hab
-    have h1 : a⁻¹ * b ∈ pPrimeCore 2 X := QuotientGroup.eq.mp hab
-    have h2 : a⁻¹ * b ∈ L ⊓ pPrimeCore 2 X := Subgroup.mem_inf.2 ⟨mul_mem (inv_mem ha) hb, h1⟩
-    rw [hcore, Subgroup.mem_bot, inv_mul_eq_one] at h2
-    exact h2
-  refine ⟨L.map π, ⟨?_, ?_⟩, hLn.isSubnormal, rfl, ?_⟩
-  · have hφ : Function.Injective (π.comp L.subtype) := fun a b hab =>
-      Subtype.ext (hinj a a.2 b b.2 hab)
-    have hr : (π.comp L.subtype).range = L.map π := by
-      rw [MonoidHom.range_comp, Subgroup.range_subtype]
-    exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
-      ((MonoidHom.ofInjective hφ).trans (MulEquiv.subgroupCongr hr)) hL
-  · exact (hLn.map π (QuotientGroup.mk'_surjective _)).isSubnormal
-  · intro J hJL _ hJmap
-    apply (lt_iff_le_not_ge.1 hJL).2
-    intro l hl
-    have hl' : π l ∈ J.map π := hJmap ▸ ⟨l, hl, rfl⟩
-    obtain ⟨j, hj, hjl⟩ := hl'
-    rw [← hinj j (hJL.le hj) l hl hjl]
-    exact hj
-
-private theorem mem_centralizerSection_bot_iff {G : Type*} [Group G] {K : Subgroup G} {c : G} :
-    c ∈ centralizerSection K ⊥ ↔ ∀ k ∈ K, k * c = c * k := by
-  refine ⟨fun ⟨_, _, hk⟩ k hk' => ?_, fun hc' => ?_⟩
-  · have := hk k hk'
-    rw [Subgroup.mem_bot] at this
-    exact commutatorElement_eq_one_iff_mul_comm.1 this
-  · have hfix : ∀ k' ∈ K, c * k' * c⁻¹ = k' := fun k' hk' => by
-      rw [← hc' k' hk']; group
-    have hfix' : ∀ k' ∈ K, c⁻¹ * k' * c = k' := fun k' hk' => by
-      rw [mul_assoc, hc' k' hk', ← mul_assoc]; simp
-    refine ⟨?_, ?_, fun k hk => ?_⟩
-    · rw [mem_normalizer_iff]
-      intro k
-      refine ⟨fun hk => by rw [hfix k hk]; exact hk, fun hk' => ?_⟩
-      have h1 := hfix' _ hk'
-      have h2 : c⁻¹ * (c * k * c⁻¹) * c = k := by group
-      rw [h2] at h1
-      rw [h1]; exact hk'
-    · rw [mem_normalizer_iff]
-      intro k
-      simp [Subgroup.mem_bot]
-    · rw [Subgroup.mem_bot]
-      exact commutatorElement_eq_one_iff_mul_comm.2 (hc' k hk)
-
 private theorem le_pRank_of_card_le {H : Type*} [Group H] [Finite H] (A : Subgroup H)
     [IsElementaryAbelian 2 A] {k : ℕ} (hk : 2 ^ k ≤ Nat.card A) : k ≤ pRank 2 H := by
   obtain ⟨r, hr⟩ := IsPGroup.iff_card.mp (IsElementaryAbelian.isPGroup 2 A)
@@ -154,85 +76,6 @@ private theorem le_pRank_of_card_le {H : Type*} [Group H] [Finite H] (A : Subgro
   rw [hr] at hk
   exact ((Nat.pow_le_pow_iff_right (by norm_num)).1 hk).trans hle
 
-private theorem card_le_two_mul_card {G : Type*} [Group G] [Finite G] {R R₀ : Subgroup G}
-    (h : ∀ r ∈ R, ∀ s ∈ R, r ∉ R₀ → s ∉ R₀ → r⁻¹ * s ∈ R₀) :
-    Nat.card R ≤ 2 * Nat.card R₀ := by
-  classical
-  by_cases hex : ∃ r₀ ∈ R, r₀ ∉ R₀
-  · obtain ⟨r₀, hr₀R, hr₀⟩ := hex
-    let f : R → R₀ ⊕ R₀ := fun r =>
-      if hr : (r : G) ∈ R₀ then Sum.inl ⟨r, hr⟩ else Sum.inr ⟨r₀⁻¹ * r, h r₀ hr₀R r r.2 hr₀ hr⟩
-    have hf : Function.Injective f := by
-      intro u v huv
-      by_cases hu : (u : G) ∈ R₀ <;> by_cases hv : (v : G) ∈ R₀ <;>
-        simp only [f, hu, hv, dite_true, dite_false, reduceCtorEq, Sum.inl.injEq, Sum.inr.injEq,
-          Subtype.mk.injEq] at huv
-      · exact Subtype.ext huv
-      · exact Subtype.ext (mul_left_cancel huv)
-    have := Nat.card_le_card_of_injective f hf
-    rwa [Nat.card_sum, ← two_mul] at this
-  · push Not at hex
-    have hle : R ≤ R₀ := hex
-    have := Subgroup.card_le_of_le hle
-    omega
-
-private theorem two_mul_card_le_card {G : Type*} [Group G] [Finite G] {A H : Subgroup G}
-    (hAH : A ≤ H) {t : G} (htH : t ∈ H) (htA : t ∉ A) : 2 * Nat.card A ≤ Nat.card H := by
-  classical
-  let f : A ⊕ A → H := fun z => match z with
-    | Sum.inl y => ⟨y, hAH y.2⟩
-    | Sum.inr y => ⟨t * y, mul_mem htH (hAH y.2)⟩
-  have hf : Function.Injective f := by
-    rintro (u | u) (v | v) huv <;> simp only [f, Subtype.mk.injEq] at huv
-    · rw [Subtype.ext huv]
-    · exfalso
-      apply htA
-      have : t = u * (v : G)⁻¹ := by rw [huv]; group
-      rw [this]
-      exact mul_mem u.2 (inv_mem v.2)
-    · exfalso
-      apply htA
-      have : t = v * (u : G)⁻¹ := by rw [← huv]; group
-      rw [this]
-      exact mul_mem v.2 (inv_mem u.2)
-    · rw [Subtype.ext (mul_left_cancel huv)]
-  have := Nat.card_le_card_of_injective f hf
-  rwa [Nat.card_sum, ← two_mul] at this
-
-private theorem eq_of_card_eq_four {G : Type*} [Group G] {Q : Subgroup G} (hQ : Nat.card Q = 4)
-    {a b c d : G} (ha : a ∈ Q) (hb : b ∈ Q) (hc : c ∈ Q) (hd : d ∈ Q)
-    (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
-    {y : G} (hy : y ∈ Q) : y = a ∨ y = b ∨ y = c ∨ y = d := by
-  classical
-  have : Finite Q := Nat.finite_of_card_ne_zero (by rw [hQ]; norm_num)
-  by_contra hne
-  simp only [not_or] at hne
-  obtain ⟨h1, h2, h3, h4⟩ := hne
-  have hsub : ∀ z ∈ ({y, a, b, c, d} : Finset G), z ∈ Q := by
-    intro z hz
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-    rcases hz with rfl | rfl | rfl | rfl | rfl <;> assumption
-  have hcard : ({y, a, b, c, d} : Finset G).card = 5 := by
-    rw [Finset.card_insert_of_notMem (by simp [h1, h2, h3, h4]),
-      Finset.card_insert_of_notMem (by simp [hab, hac, had]),
-      Finset.card_insert_of_notMem (by simp [hbc, hbd]), Finset.card_pair hcd]
-  have hle := Nat.card_le_card_of_injective
-    (fun z : ({y, a, b, c, d} : Finset G) => (⟨z.1, hsub z.1 z.2⟩ : Q))
-    (fun z w hzw => Subtype.ext (Subtype.mk.inj hzw))
-  rw [Nat.card_eq_finsetCard, hcard, hQ] at hle
-  omega
-
-private theorem exists_conj_mem_of_isSylowOf {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] {P K X : Subgroup G} (hP : IsSylowOf p P K) (hXK : X ≤ K) (hX : IsPGroup p X) :
-    ∃ k ∈ K, ∀ y ∈ X, k⁻¹ * y * k ∈ P := by
-  obtain ⟨Q, rfl⟩ := hP
-  obtain ⟨Q', hQ'⟩ := (hX.comap_subtype (K := K)).exists_le_sylow
-  obtain ⟨c, rfl⟩ := MulAction.exists_smul_eq K Q Q'
-  refine ⟨c, c.2, fun y hy => ?_⟩
-  have hy' : (⟨y, hXK hy⟩ : K) ∈ ((c • Q : Sylow p K) : Subgroup K) := hQ' hy
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hy'
-  exact ⟨_, hy', by simp [MulAut.inv_apply]⟩
-
 private theorem pLayerOf_two_le {G : Type*} [Group G] (H : Subgroup G) :
     pLayerOf 2 H ≤ H := by
   unfold pLayerOf
@@ -244,7 +87,7 @@ namespace IsAConfig
 
 private theorem center_K (h : IsAConfig n x K T Q S a) (hn : 5 ≤ n) : center K = ⊥ := by
   obtain ⟨e⟩ := h.K_equiv_alt
-  exact center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by simp; omega))
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by simp; omega))
 
 private theorem eq_one_of_central (h : IsAConfig n x K T Q S a) (hn : 5 ≤ n) {y : G}
     (hyK : y ∈ K) (hy : ∀ k ∈ K, k * y = y * k) : y = 1 := by
@@ -397,7 +240,7 @@ private theorem isPCompIn_self (h : IsAConfig n x K T Q S a) (hn : 5 ≤ n) : Is
   rw [Subgroup.subgroupOf_self]
   refine isPComponent_two_of_normal inferInstance ?_ ?_ ?_
   · exact CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm h.isQuasisimple_K
-  · exact center_eq_bot_of_mulEquiv Subgroup.topEquiv (h.center_K hn)
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv Subgroup.topEquiv (h.center_K hn)
   · rw [Nat.card_congr Subgroup.topEquiv.toEquiv]
     exact h.two_dvd_card_K
 
@@ -408,7 +251,7 @@ private theorem isPCompIn_centralizer (h : IsAConfig n x K T Q S a) (hn : 5 ≤ 
   obtain ⟨hKC1, hKcomp⟩ := h.isCompIn_centralizer hqQ hq1
   refine ⟨hKC1, isPComponent_two_of_normal ?_ hKcomp.1 ?_ ?_⟩
   · exact (Subgroup.normal_subgroupOf_iff_le_normalizer hKC1).mpr hN
-  · exact center_eq_bot_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKC1) (h.center_K hn)
+  · exact GorensteinWalter.center_eq_bot_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKC1) (h.center_K hn)
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKC1).toEquiv]
     exact h.two_dvd_card_K
 
@@ -518,7 +361,7 @@ theorem factorization_centralizer_le_of_normal (h : IsAConfig n x K T Q S a) (hn
   have hQ4 := h.card_Q
   have hfour : ∀ {u : G}, u ∈ Q → u ≠ 1 → u ≠ x → ∀ y ∈ Q, y = 1 ∨ y = x ∨ y = u ∨ y = x * u := by
     intro u huQ hu1 hux y hy
-    refine eq_of_card_eq_four hQ4 (one_mem _) hxQ huQ (mul_mem hxQ huQ) hx1.symm (Ne.symm hu1)
+    refine eq_of_card_four hQ4 (one_mem _) hxQ huQ (mul_mem hxQ huQ) hx1.symm (Ne.symm hu1)
       ?_ (Ne.symm hux) ?_ ?_ hy
     · intro hxu
       apply hux
@@ -549,7 +392,7 @@ theorem factorization_centralizer_le_of_normal (h : IsAConfig n x K T Q S a) (hn
         _ = x := by group
     · exact h1
   have hR : Nat.card R ≤ 2 * Nat.card R₀ := by
-    refine card_le_two_mul_card fun r hr s hs hr₀ hs₀ => Subgroup.mem_inf.2
+    refine card_le_two_mul_of_coset fun r hr s hs hr₀ hs₀ => Subgroup.mem_inf.2
       ⟨mul_mem (inv_mem hr) hs, mem_centralizer_singleton_iff.2 ?_⟩
     have h1 := hmemR₀ r hr hr₀
     have h2 := hmemR₀ s hs hs₀
@@ -557,7 +400,7 @@ theorem factorization_centralizer_le_of_normal (h : IsAConfig n x K T Q S a) (hn
       _ = r⁻¹ * (r * x * r⁻¹) * s := by rw [h1, h2]
       _ = x * (r⁻¹ * s) := by group
   have hR₀Cx : R₀ ≤ Cx := inf_le_right
-  obtain ⟨c, hc, hcT⟩ := exists_conj_mem_of_isSylowOf h.sylowT hR₀Cx
+  obtain ⟨c, hc, hcT⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 h.sylowT hR₀Cx
     (hRsyl.isPGroup.to_le inf_le_left)
   set q' := c⁻¹ * q * c with hq'
   have hq'Q : q' ∈ Q := by
@@ -589,7 +432,7 @@ theorem factorization_centralizer_le_of_normal (h : IsAConfig n x K T Q S a) (hn
     rwa [Subgroup.card_map_of_injective (MulAut.conj c⁻¹).injective] at this
   have hTq' : 2 * Nat.card ↥(T ⊓ centralizer ({q'} : Set G)) ≤ Nat.card T := by
     obtain ⟨t, htT, q₀, hq₀Q, htq₀⟩ := hnt
-    refine two_mul_card_le_card inf_le_left htT fun htC => ?_
+    refine two_mul_card_le_of_not_mem inf_le_left htT fun htC => ?_
     have htq' : t * q' = q' * t := mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 htC).2
     have htx : t * x = x * t := mem_centralizer_singleton_iff.1 (h.T_le_C htT)
     apply htq₀

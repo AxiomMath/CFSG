@@ -8,15 +8,6 @@ namespace CFSG.GH74.GLS.Stage4.Q9
 
 open Subgroup
 
-theorem card_oddCore_odd (H : Type*) [Group H] [Finite H] :
-    Odd (Nat.card (CFSG.oddCore H)) := by
-  have hle : CFSG.oddCore H ≤ CFSG.pPrimeCore 2 H :=
-    sSup_le fun N hN => le_sSup ⟨hN.1, Nat.coprime_two_left.mpr hN.2⟩
-  have hdvd : Nat.card (CFSG.oddCore H) ∣ Nat.card (CFSG.pPrimeCore 2 H) :=
-    Subgroup.card_dvd_of_le hle
-  exact Nat.coprime_two_left.mp
-    (Nat.Coprime.of_dvd_right hdvd (CFSG.pPrimeCore_coprime_card (p := 2) (G := H)))
-
 theorem zstar_ambient {G : Type*} [Group G] [Finite G] (A : Subgroup G) {z : G} (hzA : z ∈ A)
     (hz : orderOf z = 2) (S : Subgroup G) (hSA : S ≤ A) (hS2 : IsPGroup 2 S)
     (hSidx : ¬ 2 ∣ S.relIndex A) (hzS : z ∈ S) (hzZ : ∀ s ∈ S, s * z = z * s)
@@ -53,7 +44,7 @@ theorem zstar_ambient {G : Type*} [Group G] [Finite G] (A : Subgroup G) {z : G} 
     obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.mp ho
     exact Subgroup.mem_map.mpr ⟨⟨a, ha⟩ * k * ⟨a, ha⟩⁻¹, hnormal.conj_mem k hk ⟨a, ha⟩, rfl⟩
   · rw [Subgroup.card_map_of_injective A.subtype_injective]
-    exact card_oddCore_odd A
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore A
   · intro a ha
     obtain ⟨c, hc, k, hk, hck⟩ := hfac ⟨a, ha⟩
     refine ⟨c, c.2, ?_, k, Subgroup.mem_map.mpr ⟨k, hk, rfl⟩, congrArg Subtype.val hck⟩

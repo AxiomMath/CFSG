@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSixModCent
 import CFSG.ClassicalInvolution.SmallOrth.PlusFourMain
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -109,27 +110,6 @@ end TwinPair
 
 end Twin
 
-theorem mem_center_of_commutators_central {S : Type*} [Group S] [Group.IsPerfect S] {s : S}
-    (h : ∀ t : S, ⁅s, t⁆ ∈ Subgroup.center S) : s ∈ Subgroup.center S := by
-  have h1 : (QuotientGroup.mk' (Subgroup.center S) s) ∈
-      Subgroup.center (S ⧸ Subgroup.center S) := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨t, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center S) y
-    have e1 : s * t = ⁅s, t⁆ * (t * s) := by simp only [commutatorElement_def]; group
-    have e2 : QuotientGroup.mk' (Subgroup.center S) ⁅s, t⁆ = 1 :=
-      (QuotientGroup.eq_one_iff _).mpr (h t)
-    have h3 : QuotientGroup.mk' (Subgroup.center S) (s * t) =
-        QuotientGroup.mk' (Subgroup.center S) (t * s) := by
-      rw [e1, map_mul, e2, one_mul]
-    calc QuotientGroup.mk' (Subgroup.center S) t * QuotientGroup.mk' (Subgroup.center S) s
-        = QuotientGroup.mk' (Subgroup.center S) (t * s) := (map_mul _ _ _).symm
-      _ = QuotientGroup.mk' (Subgroup.center S) (s * t) := h3.symm
-      _ = QuotientGroup.mk' (Subgroup.center S) s * QuotientGroup.mk' (Subgroup.center S) t :=
-        map_mul _ _ _
-  rw [Group.IsPerfect.center_quotient_center_eq_bot S, Subgroup.mem_bot] at h1
-  exact (QuotientGroup.eq_one_iff s).mp h1
-
 section Chart
 
 namespace TwinPair
@@ -150,7 +130,7 @@ theorem isQuasisimple_sl2 : CFSG.Open.IsQuasisimple SL(2, GaloisField p f) := by
 theorem chart_z {φ : ↥K →* SL(2, GaloisField p f)}
     (hφk : ∀ x : ↥K, φ x = 1 ↔ x ∈ classicalInvolutionOddCore ↥K) :
     φ ⟨z, d.hz.mem⟩ = -1 := by
-  have hodd := odd_natCard_galoisField d.odd d.five
+  have hodd := odd_card_galoisField d.odd d.five
   have hoddO := oddCoreOf_odd_natCard K
   have hz2 := isPGroup_zpowers_of_mul_self_eq_one d.hz.sq d.hz.ne_one
   have hzN : (⟨z, d.hz.mem⟩ : ↥K) ∉ classicalInvolutionOddCore ↥K := fun hN =>
@@ -186,7 +166,7 @@ theorem K_le_or_chart_central {φ : ↥K →* SL(2, GaloisField p f)} (hφs : Fu
   have hQ := d.isQuasisimple_sl2
   have hT'n : (T.subgroupOf K).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hTK).mpr hKT
   have hHn : ((T.subgroupOf K).map φ).Normal := Subgroup.Normal.map hT'n φ hφs
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hQ
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ
       ((T.subgroupOf K).map φ) with hle | htop
   · right
     intro t ht

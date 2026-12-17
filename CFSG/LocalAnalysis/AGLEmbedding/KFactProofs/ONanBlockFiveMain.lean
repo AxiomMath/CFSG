@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockFiveCenter
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockFiveLie
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockCycThreeMain
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -16,11 +17,6 @@ open CFSG.AGLEmbedding
 section Blocks
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isPGroup_barM_of_isPGroup {M S : Subgroup G} (hS : IsPGroup 2 S) :
-    IsPGroup 2 (barM M S) :=
-  hS.comap_subtype.map _
 
 theorem le_normalizer_of_barM_le_centralizer {M S L : Subgroup G} (hQS : pCoreOf 2 M ≤ S)
     (hSM : S ≤ M) (hLM : L ≤ M)
@@ -39,19 +35,6 @@ theorem le_normalizer_of_barM_le_centralizer {M S L : Subgroup G} (hQS : pCoreOf
     group
   exact coe_mem_of_mk_mem_barM hQS (⟨l, hLM hl⟩ * ⟨s, hSM hs⟩ * ⟨l, hLM hl⟩⁻¹)
     (h4 ▸ h1)
-
-theorem center_eq_bot_of_mulEquiv_alternating_five {Q : Type*} [Group Q]
-    (e : Q ≃* alternatingGroup (Fin 5)) : Subgroup.center Q = ⊥ := by
-  have hc : Subgroup.center (alternatingGroup (Fin 5)) = ⊥ :=
-    alternatingGroup.center_eq_bot (by simp)
-  refine eq_bot_iff.mpr fun x hx => ?_
-  have hex : e x ∈ Subgroup.center (alternatingGroup (Fin 5)) := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨y', rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hx y']
-  rw [hc, Subgroup.mem_bot] at hex
-  exact Subgroup.mem_bot.2 (e.injective (by rw [hex, map_one]))
 
 theorem not_five_dvd_blockPL_of_alt_five (h86 : Asc81bEightSix)
     {M S L : Subgroup G} (hK : Open.IsKGroup ↥M) (hA : Asc81bHyp M S) (hL : IsWeakSBlock M S L)
@@ -87,7 +70,7 @@ theorem not_five_dvd_blockPL_of_alt_five (h86 : Asc81bEightSix)
     exact congrArg Subtype.val this
   have h1 := eq_one_of_five_normalizes_two_group (Q := barM M L) (R := barM M S) e
     (not_five_dvd_card_center_of_alt_five e) hRQ
-    (isPGroup_barM_of_isPGroup hA.twoRadical.isPGroup) hRc hxL hxR hx5
+    (AscEightFour.barM_isPGroup hA.twoRadical.isPGroup) hRc hxL hxR hx5
   have hx1 : x = 1 := Subtype.ext h1
   rw [hx1, orderOf_one] at hx
   omega
@@ -107,7 +90,7 @@ theorem not_five_dvd_blockPL_of_psl_three (hGA : CFSG.Open.GriessAllModelsStatem
       Nat.card (Subgroup.center ↥(barM M L)) := hcard ▸ h5.trans hPL
   have hf1 : 1 ≤ f := hm.1.2.1
   rcases (Nat.Prime.dvd_mul (by norm_num)).1 h5' with h | h
-  · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.AGLEmbedding.ParabAutIrr.exists_equiv_projectiveSL hm
+  · obtain ⟨K, _, _, hK, ⟨e⟩⟩ := SteinbergBY.exists_projectiveSL_of_statedPSL hm
     have hdvd : Nat.card (↥(barM M L) ⧸ Subgroup.center ↥(barM M L)) ∣
         Nat.card (Matrix.SpecialLinearGroup (Fin 3) K) := by
       rw [Nat.card_congr e.toEquiv]
@@ -132,7 +115,7 @@ theorem hasE9_barM_of_five_dvd (hG2 : LieCyclicG2)
   · rcases lieFiveOrthogonal _ h3.2.1 with hE | hA5
     · exact hno hE
     · obtain ⟨φ⟩ := hA5
-      have hZ : Subgroup.center ↥(barM M L) = ⊥ := center_eq_bot_of_mulEquiv_alternating_five φ
+      have hZ : Subgroup.center ↥(barM M L) = ⊥ := center_eq_bot_five φ
       exact not_five_dvd_blockPL_of_alt_five h86 hK hA hL
         (((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans φ) h5
   · exact hno (hasE9_of_nineThree_alt hL (Or.inl h4))
@@ -173,7 +156,7 @@ theorem kFactBlockFiveNoncyclic_of_lie (hG2 : LieCyclicG2)
   intro G _ _ M S L hK hA hL hX hS h5
   obtain ⟨E', hE', hc'⟩ := hasE9_barM_of_five_dvd hG2 h93 h86 hGA hK hA hL hX hS h5
   have hEL : E'.map (barM M L).subtype ≤ barM M L := Subgroup.map_subtype_le E'
-  have hE : IsElemAbelian 3 (E'.map (barM M L).subtype) := isElemAbelian_map _ hE'
+  have hE : IsElemAbelian 3 (E'.map (barM M L).subtype) := StandardType.ExcFrames.isElemAbelian_map_frame _ hE'
   have hc : Nat.card (E'.map (barM M L).subtype) = 3 ^ 2 := by
     rw [Subgroup.card_map_of_injective (barM M L).subtype_injective, hc']
   exact ⟨⟨_, hEL, hE, hc⟩, exists_noncentral_three_of_E9

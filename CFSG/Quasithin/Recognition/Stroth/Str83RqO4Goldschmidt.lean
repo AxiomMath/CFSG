@@ -107,7 +107,7 @@ theorem cosetTrans_zero_of_le_sup {a f : ℕ}
     rw [← t.Gv_zero_eq_sup hfr]
     exact hg
   have hKN : t.K ≤ normalizer ((L1 ⊔ t.Qv 0 : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (t.K_le_normalizer_L1 hfr) (t.K_le_normalizer_Qv 0)
+    A1a.le_normalizer_sup (t.K_le_normalizer_L1 hfr) (t.K_le_normalizer_Qv 0)
   obtain ⟨a, ha, k, hk, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hKN).mp hgP
   have haH : a ∈ H ⊔ t.Qv 0 := (sup_le hL le_sup_right) ha
   have hHN : H ≤ normalizer (t.Qv 0 : Set G) := by
@@ -126,7 +126,7 @@ theorem cosetTrans_one_of_le_sup {a f : ℕ}
     rw [← t.Gv_one_eq_sup hfr]
     exact hg
   have hKN : t.K ≤ normalizer ((L2 ⊔ t.Qv 1 : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup (t.K_le_normalizer_L2 hfr) (t.K_le_normalizer_Qv 1)
+    A1a.le_normalizer_sup (t.K_le_normalizer_L2 hfr) (t.K_le_normalizer_Qv 1)
   obtain ⟨a, ha, k, hk, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hKN).mp hgP
   have haH : a ∈ H ⊔ t.Qv 1 := (sup_le hL le_sup_right) ha
   have hHN : H ≤ normalizer (t.Qv 1 : Set G) := by
@@ -268,18 +268,6 @@ private theorem two_dvd_card_oTwoQuot_sz {a f : ℕ}
     exact dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega)) _
   exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left h2 _) _
 
-private theorem isSimpleGroup_oTwoQuot_of_isL2Quot {f : ℕ} (hf : 2 ≤ f) {X : Type*}
-    [Group X] (h : IsL2Quot f X) : IsSimpleGroup X := by
-  obtain ⟨e⟩ := h
-  have hcard : 4 ≤ Nat.card (GaloisField 2 f) := by
-    rw [GaloisField.card 2 f (by omega)]
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  have : IsSimpleGroup
-      (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 f)) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple hcard
-  exact e.isSimpleGroup
-
 theorem oTwoPrime_Gv_zero {a f : ℕ} (hfr : Frame L1 L2 S a f) :
     oTwoPrime (t.Gv 0) = L1 ⊔ t.Qv 0 := by
   have hVle : L1 ⊔ t.Qv 0 ≤ t.Gv 0 := by
@@ -300,12 +288,12 @@ theorem oTwoPrime_Gv_zero {a f : ℕ} (hfr : Frame L1 L2 S a f) :
     refine Subgroup.normal_subgroupOf_of_le_normalizer ?_
     rw [t.Gv_zero_eq_sup hfr, hV]
     refine sup_le Subgroup.le_normalizer ?_
-    exact F1.le_normalizer_sup (t.K_le_normalizer_L1 hfr) (t.K_le_normalizer_Qv 0)
+    exact A1a.le_normalizer_sup (t.K_le_normalizer_L1 hfr) (t.K_le_normalizer_Qv 0)
   have hodd : ¬ 2 ∣ V.relIndex (t.Gv 0) := by
     rw [t.Gv_zero_eq_sup hfr, hV, sup_comm (L1 ⊔ t.Qv 0) t.K,
       (CFSG.GroupTheory.relIndex_sup_eq_relIndex_inf_of_le_normalizer
         (H := t.K) (K := L1 ⊔ t.Qv 0)
-        (F1.le_normalizer_sup (t.K_le_normalizer_L1 hfr) (t.K_le_normalizer_Qv 0))).2,
+        (A1a.le_normalizer_sup (t.K_le_normalizer_L1 hfr) (t.K_le_normalizer_Qv 0))).2,
       inf_comm, Subgroup.inf_relIndex_right]
     exact fun h2 => (Nat.not_even_iff_odd.mpr t.hHall.2.1)
       (even_iff_two_dvd.mpr (h2.trans (Subgroup.relIndex_dvd_card V t.K)))
@@ -326,12 +314,12 @@ theorem oTwoPrime_Gv_one {a f : ℕ} (hfr : Frame L1 L2 S a f) :
     refine Subgroup.normal_subgroupOf_of_le_normalizer ?_
     rw [t.Gv_one_eq_sup hfr, hV]
     refine sup_le Subgroup.le_normalizer ?_
-    exact F1.le_normalizer_sup (t.K_le_normalizer_L2 hfr) (t.K_le_normalizer_Qv 1)
+    exact A1a.le_normalizer_sup (t.K_le_normalizer_L2 hfr) (t.K_le_normalizer_Qv 1)
   have hodd : ¬ 2 ∣ V.relIndex (t.Gv 1) := by
     rw [t.Gv_one_eq_sup hfr, hV, sup_comm (L2 ⊔ t.Qv 1) t.K,
       (CFSG.GroupTheory.relIndex_sup_eq_relIndex_inf_of_le_normalizer
         (H := t.K) (K := L2 ⊔ t.Qv 1)
-        (F1.le_normalizer_sup (t.K_le_normalizer_L2 hfr) (t.K_le_normalizer_Qv 1))).2,
+        (A1a.le_normalizer_sup (t.K_le_normalizer_L2 hfr) (t.K_le_normalizer_Qv 1))).2,
       inf_comm, Subgroup.inf_relIndex_right]
     exact fun h2 => (Nat.not_even_iff_odd.mpr t.hHall.2.1)
       (even_iff_two_dvd.mpr (h2.trans (Subgroup.relIndex_dvd_card V t.K)))

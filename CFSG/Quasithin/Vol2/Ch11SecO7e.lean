@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecO7d
 public import CFSG.Quasithin.Vol2.Ch11SecAKE12
 public import CFSG.Quasithin.Vol2.Ch11SecEFacts6
 public import CFSG.Quasithin.Vol2.Ch11SecO7c
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -23,10 +25,10 @@ theorem a312L2pFact_holds : A312L2pFact := by
     Dvd.dvd.mul_left (even_iff_two_dvd.mp
       (Nat.Odd.sub_odd ((hp.odd_of_ne_two hp2).pow) odd_one)) p
   have hc2 : Nat.card ↥B * 2 = p * (p ^ 2 - 1) := by rw [hc]; exact Nat.div_mul_cancel hev
-  have hge : 11 * (11 ^ 2 - 1) ≤ p * (p ^ 2 - 1) := C10KH.cube_sub_le (by norm_num) hp11
+  have hge : 11 * (11 ^ 2 - 1) ≤ p * (p ^ 2 - 1) := ComponentClassification.UnbalancingLocal.cubeSub_le_cubeSub (by norm_num) hp11
   have hnp : ¬ (Nat.card ↥B).Prime := by rw [hc]; exact (SecA.C10KH.three_dvd_psl2 hp hp11).2
   have h3 : 3 ∣ Nat.card ↥B := by rw [hc]; exact (SecA.C10KH.three_dvd_psl2 hp hp11).1
-  have hZ : Subgroup.center ↥B = ⊥ := C10KH.center_eq_bot_of_simple hnp
+  have hZ : Subgroup.center ↥B = ⊥ := center_eq_bot_of_card_not_prime hnp
   have hpB : p ∣ Nat.card ↥B := by
     have h1 : p ∣ Nat.card ↥B * 2 := hc2 ▸ dvd_mul_right p _
     exact (Nat.Coprime.dvd_of_dvd_mul_right ((Nat.coprime_primes hp Nat.prime_two).mpr hp2) h1)
@@ -92,7 +94,7 @@ theorem a312L2pFact_holds : A312L2pFact := by
       exfalso
       obtain ⟨f, hf, -⟩ := h
       obtain ⟨a, -, hfa, hcard⟩ := H13.card_of_suzukiModel hf
-      apply SecA.C10KH.not_three_dvd_suzuki a
+      apply not_three_dvd_suzuki_order a
       rw [← hfa, ← hcard, hcO]
       exact h3
     ·
@@ -118,7 +120,7 @@ theorem a312L2pFact_holds : A312L2pFact := by
           Dvd.dvd.mul_left (even_iff_two_dvd.mp
             (Nat.Odd.sub_odd ((hr.odd_of_ne_two (by omega)).pow) odd_one)) r
         have hrp : r = p := by
-          apply C10KH.eq_of_cube_sub (by omega) (by omega)
+          apply eq_of_mul_sq_sub_one_eq (by omega) (by omega)
           rw [← hc2, hcr, Nat.div_mul_cancel hevr]
         rw [← hrp]
         exact h2
@@ -149,7 +151,7 @@ theorem a312L2pFact_holds : A312L2pFact := by
       · obtain ⟨f⟩ := h1
         exact hwin 443520 96 (by norm_num) (by norm_num) (by norm_num)
           ((Nat.card_congr f.toEquiv).trans CFSG.Sporadic.Mathieu.card_M22)
-      · exact hwin 20160 34 (by norm_num) (by norm_num) (by norm_num) (C10KH.card_of_isPSL322 h1)
+      · exact hwin 20160 34 (by norm_num) (by norm_num) (by norm_num) (SecA.C11P9B.card_of_isPSL_three_two_two h1)
       · exact hext (nE 4 (by norm_num)) (nA 7 (by norm_num)) h1
       · exact hext (nE 4 (by norm_num)) nL3 h1
       · exact hext (nE 3 (by norm_num)) nL3 h1

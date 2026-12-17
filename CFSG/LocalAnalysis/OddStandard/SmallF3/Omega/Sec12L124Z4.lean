@@ -33,7 +33,7 @@ private theorem sec124_tu_not_mem [Finite G] {t : G} {L S E : Subgroup G} (F : S
   have hcent : (t * u) ∈ centralizer (secB S L : Set G) :=
     (Subgroup.mem_inf.mp (hE.1 (sec121_V_le_E F hE hmem))).2
   have hb : φ n₁ ∈ secB S L := hφB n₁ hn₁
-  have hb' : φ (permVec sec124Sigma n₁) ∈ secB S L := hφB _ (isEvenVec_permVec _ hn₁)
+  have hb' : φ (permVec sec124Sigma n₁) ∈ secB S L := hφB _ (permVec_even _ hn₁)
   have h2 : (t * u) * φ n₁ * (t * u)⁻¹ = φ n₁ := by
     have h := (Subgroup.mem_centralizer_iff.mp hcent) (φ n₁) hb
     calc (t * u) * φ n₁ * (t * u)⁻¹ = (φ n₁ * (t * u)) * (t * u)⁻¹ := by rw [h]
@@ -42,7 +42,7 @@ private theorem sec124_tu_not_mem [Finite G] {t : G} {L S E : Subgroup G} (F : S
     calc (t * u) * φ n₁ * (t * u)⁻¹ = t * (u * φ n₁ * u⁻¹) * t⁻¹ := by group
       _ = t * φ (permVec sec124Sigma n₁) * t⁻¹ := by rw [huφ n₁ hn₁]
       _ = φ (permVec sec124Sigma n₁) := by rw [sec12E_t_comm_B F hb']; group
-  exact hσ (hφinj _ _ (isEvenVec_permVec _ hn₁) hn₁ (h3.symm.trans h2))
+  exact hσ (hφinj _ _ (permVec_even _ hn₁) hn₁ (h3.symm.trans h2))
 
 theorem asc82StepNoZ4_of_out (hp : Asc82Pre11) (hSp : Asc82FactSplit5)
     (hOut : Asc82StepZ4Out) : Asc82StepNoZ4 := by

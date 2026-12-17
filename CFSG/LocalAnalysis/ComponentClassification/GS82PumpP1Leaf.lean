@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndSetting
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupNum
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpP1Defs
+import CFSG.Shared.Adapters.StatedPSLTwoSeven
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms_2
 
 public section
 
@@ -48,14 +50,14 @@ theorem inChev2_of_isAltType_of_oddLie
   rcases (show m = 5 ∨ m = 6 ∨ m = 7 ∨ m = 8 ∨ 9 ≤ m by omega) with h5 | h6 | h7 | h8 | h9
   · rw [h5] at e'
     exact Or.inl ⟨.PSL, 2, 2, ⟨Nat.prime_two, by norm_num, le_rfl, by decide, by decide⟩,
-      StandardType.ChevTwo.lieModel_psl_two_four_of_alternating_five e'⟩
+      OddStandard.Seitz77.lieModel_of_alt e'⟩
   · rw [h6] at e'
     exact Or.inr (Or.inl ⟨e'⟩)
   · rw [h7] at e'
     exact (CatFC.not_lieModel_of_alt7 hO hadm hY ⟨e'⟩).elim
   · rw [h8] at e'
     exact (lieModel_odd_card_ne_L34 hO hr2 hadm hY
-      (by rw [OddStandard.AltStdSec.card_eq_of_equiv_alt (by norm_num) e']; decide)).elim
+      (by rw [card_of_alt (by norm_num) e']; decide)).elim
   · exact (OddStandard.AltStdSec.false_of_lieModel_alt hO h9 e' hadm hY).elim
 
 theorem false_of_alt_six (hO : LieOrderFormulasInput) {S : Type}
@@ -69,7 +71,7 @@ theorem false_of_alt_six (hO : LieOrderFormulasInput) {S : Type}
   have hlt := card_quot_lt_of_properFixedComponent h
   rw [hS] at hdvd hlt
   obtain ⟨rfl, rfl, rfl, rfl⟩ := lieModel_psl_two_five_of_dvd_360 hO hr2 hY hdvd hlt
-  exact hY2 (inChev2_of_lieModel_psl_two_five hY)
+  exact hY2 (SporChev2.inChev2_of_lieModel_psl_two_five hY)
 
 theorem false_of_psu_three_three (hO : LieOrderFormulasInput)
     {S : Type} [Group S] [Finite S] (hU : Blueprint.LieModel S .PSU 3 3 1) {σ : MulAut S}
@@ -85,7 +87,7 @@ theorem false_of_psu_three_three (hO : LieOrderFormulasInput)
   have hlt := card_quot_lt_of_properFixedComponent h
   rw [hS] at hdvd hlt
   obtain ⟨rfl, rfl, rfl, rfl⟩ := lieModel_psl_two_seven_of_dvd_6048 hO hr2 hY hdvd hlt
-  exact hY2 (inChev2_of_lieModel_psl_two_seven hY)
+  exact hY2 (SporChev2.inChev2_of_lieModel_psl_two_seven hY)
 
 theorem false_of_alternating
     (hO : LieOrderFormulasInput) {S : Type} [Group S] [Finite S] {m : ℕ} (hm : 5 ≤ m)
@@ -135,7 +137,7 @@ theorem chev_of_oddLieType
         rw [Nat.card_congr eZ.toEquiv]
         omega
       obtain ⟨rfl, rfl, rfl, rfl⟩ := lieModel_psl_two_seven_of_dvd_1008 hO hr2 hY0 hdvd hlt
-      exact hY2 (inChev2_of_lieModel_psl_two_seven hY0)
+      exact hY2 (SporChev2.inChev2_of_lieModel_psl_two_seven hY0)
   subst hpr
   refine ⟨⟨t, n, f, hm⟩, ?_⟩
   rintro (heven | ⟨⟨eA⟩⟩ | hU)
@@ -143,9 +145,9 @@ theorem chev_of_oddLieType
     ·
       obtain ⟨ht2, hPt, hPc, -⟩ := h.inner hna ht0
       have hqP : IsQuasisimple P :=
-        HarrisLit.HarrisEnd.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe h.2.1) hq
+        LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe h.2.1) hq
       have hqt : IsQuasisimple (P.subgroupOf (centralizer ({t0} : Set S))) :=
-        HarrisLit.HarrisEnd.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hPt).symm hqP
+        LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hPt).symm hqP
       exact involutionCentralizersComponentFree_of_evenLieType heven t0 ht2 _
         ⟨hqt, hPc.choose_spec.2.1⟩
     ·
@@ -192,7 +194,7 @@ theorem chevOddPumpLeaf_of_clauses
         exfalso
         obtain ⟨-, h64, -⟩ :=
           PSL3Four.excludes_alternating_models_stated.{0} S
-            (statedClassicalModel_of_lieModel_psl hL)
+            (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hL)
         have hdvd : Nat.card (P ⧸ Open.fusionZStar P) ∣ 2 ^ 6 :=
           (Subgroup.card_quotient_dvd_card _).trans
             ((Subgroup.card_dvd_of_le hPt).trans (by rw [h64 t0 ht2]; norm_num))

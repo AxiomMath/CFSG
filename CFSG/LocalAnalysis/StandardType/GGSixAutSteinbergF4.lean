@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRootDetectExcF4
 public import CFSG.LieType.Chevalley.EvenCanonicalFieldCentralizerF4
 public import CFSG.LieType.Steinberg.Adjoint.Presentation
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
+import CFSG.Mathlib.FieldTheory.Perfect
 
 public section
 
@@ -99,7 +100,7 @@ theorem autModel_F4
     subst hf2
     have he1 : 1 ≤ e := by omega
     set σ := frobeniusEquiv K 2 ^ e
-    have hσ : ∀ c, σ c = c ^ 2 ^ e := RootDetectExc.frobeniusEquiv_pow_apply e
+    have hσ : ∀ c, σ c = c ^ 2 ^ e := frobeniusEquiv_pow_apply e
     obtain ⟨-, -, hFrφ₀, hent₀, -, hmap₀, ⟨-, hsimple₀, -⟩, -⟩ :=
       even_F4_canonical_field_full_centralizer he1 K hK σ hσ
     have hFrφ : Fr ^ e = φ ^ (2 * e) := hFrφ₀

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5C3qP510Tr
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,10 +15,6 @@ open Subgroup CFSG.Blueprint
 @[expose] def sec5p510_Vs (i j : Fin 6) : Finset (Fin 6 → ZMod 2) :=
   {0, 1, Pi.single i 1, Pi.single j 1, 1 + Pi.single i 1, 1 + Pi.single j 1,
     Pi.single i 1 + Pi.single j 1, 1 + Pi.single i 1 + Pi.single j 1}
-
-theorem sec5p510_vec_add_self (v : Fin 6 → ZMod 2) : v + v = 0 := by
-  revert v
-  decide +kernel
 
 private theorem sec5p510_Vs_add_aux :
     ∀ i j : Fin 6, ∀ v ∈ sec5p510_Vs i j, ∀ w ∈ sec5p510_Vs i j, v + w ∈ sec5p510_Vs i j := by
@@ -42,11 +39,6 @@ private theorem sec5p510_Vs_delta_aux : ∀ i j : Fin 6, ∀ v ∈ sec5p510_Vs i
 theorem sec5p510_Vs_delta {i j : Fin 6} {v : Fin 6 → ZMod 2} (hv : v ∈ sec5p510_Vs i j)
     (hw : vecWeight v = 6 ∨ vecWeight v = 1) : v = 1 ∨ v = Pi.single i 1 ∨ v = Pi.single j 1 :=
   sec5p510_Vs_delta_aux i j v hv hw
-
-theorem sec5p510_exists_single_of_weight_one {v : Fin 6 → ZMod 2} (hv : vecWeight v = 1) :
-    ∃ i : Fin 6, v = Pi.single i 1 := by
-  revert v
-  decide +kernel
 
 structure Sec510Ab {G : Type} [Group G] (t z a b : G) (φ : (Fin 6 → ZMod 2) → G)
     (A : Subgroup G) : Prop where
@@ -76,7 +68,7 @@ theorem sec5p510_A_comm (h : Sec510Ctx G t L S z r ρ B A φ) {x y : G} (hx : x 
 
 theorem sec5p510_A_sq (h : Sec510Ctx G t L S z r ρ B A φ) {x : G} (hx : x ∈ A) : x * x = 1 := by
   obtain ⟨v, rfl⟩ := (h.model.perm.mem_iff x).mp hx
-  rw [← h.model.perm.map_add, sec5p510_vec_add_self, h.model.perm.map_zero]
+  rw [← h.model.perm.map_add, w6_add_self, h.model.perm.map_zero]
 
 theorem sec5p510_t_mem_A (h : Sec510Ctx G t L S z r ρ B A φ) : t ∈ A := h.model.mem_A.1
 
@@ -154,8 +146,8 @@ theorem sec5p510_ab_coords (hab : Sec510Ab t z a b φ A) :
     ∃ i j : Fin 6, i ≠ j ∧ φ (Pi.single i 1) = a ∧ φ (Pi.single j 1) = b := by
   obtain ⟨u, hu, hua⟩ := hab.mem₁
   obtain ⟨w, hw, hwb⟩ := hab.mem₂
-  obtain ⟨i, rfl⟩ := sec5p510_exists_single_of_weight_one hu
-  obtain ⟨j, rfl⟩ := sec5p510_exists_single_of_weight_one hw
+  obtain ⟨i, rfl⟩ := sec5p510_weight_one_eq_single hu
+  obtain ⟨j, rfl⟩ := sec5p510_weight_one_eq_single hw
   refine ⟨i, j, ?_, hua, hwb⟩
   rintro rfl
   exact hab.ne (hua.symm.trans hwb)

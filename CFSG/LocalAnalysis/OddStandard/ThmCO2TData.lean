@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ThmCO2Defs
 public import CFSG.LocalAnalysis.OddStandard.ThmCO2T
+import CFSG.Shared.GH74.GLS.Bg.TwoGroups.Models
 
 public section
 
@@ -288,12 +289,9 @@ theorem tData_of_iso (hF : Nat.card F = 4) (S : Subgroup G) (ι : UT3 F →* G)
 
 end Main
 
-theorem card_F4 : Nat.card F4 = 4 := by
-  simpa using GaloisField.card 2 2 (by norm_num)
-
 theorem tData_of_equiv {G : Type} [Group G] (S : Subgroup G)
     (e : S ≃* CFSG.GH74.GLS.Bg.TwoGroups.SylSL3_4) : Nonempty (TData S) := by
-  have hcard : Nat.card S = 64 := (Nat.card_congr e.toEquiv).trans (TL.card_UT3 card_F4)
-  exact tData_of_iso card_F4 S (emb S e) (emb_injective S e) (emb_mem_iff S e) hcard
+  have hcard : Nat.card S = 64 := (Nat.card_congr e.toEquiv).trans (TL.card_UT3 GH74.GLS.Stage1.Thm3.Sec8.Basic.card_F4)
+  exact tData_of_iso GH74.GLS.Stage1.Thm3.Sec8.Basic.card_F4 S (emb S e) (emb_injective S e) (emb_mem_iff S e) hcard
 
 end CFSG.OddStandard.ThmC.O2

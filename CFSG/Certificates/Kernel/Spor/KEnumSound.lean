@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Spor.FpBfsSound
 public import CFSG.Certificates.Kernel.Spor.PackWord
 public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -41,9 +42,9 @@ theorem kenumK_sound {k kk cnt cap R : Nat} {G T TI PL POS FP SRT SRI : Nat → 
   unfold kenumHdK at hh
   simp only [bAnd_iff] at hh
   obtain ⟨hk0, hkk, hc0, hT0, hcG⟩ := hh
-  have hk0 := blt_true hk0
+  have hk0 := lt_of_blt hk0
   have hkk : k ≤ kk := by simpa [Nat.ble_eq] using hkk
-  have hc0 := blt_true hc0
+  have hc0 := lt_of_blt hc0
   have hT0 : T 0 = R := Nat.eq_of_beq_eq_true hT0
   have hcG : ∀ s < kk, canonK 1782 11 (mask 11) (1782 * 11) (G s) = true :=
     fun s hs => allN_spec hcG s hs
@@ -63,19 +64,19 @@ theorem kenumK_sound {k kk cnt cap R : Nat} {G T TI PL POS FP SRT SRI : Nat → 
     simp only [strictB_eq, bAnd_iff] at h
     obtain ⟨a1, a2, a3, a4, a5, ⟨a6, a7⟩, a8, -, a9⟩ := h
     refine ⟨a1, a2, Nat.eq_of_beq_eq_true a3, fun h0 => ?_, fun s hs => ?_,
-      ⟨blt_true a6, Nat.eq_of_beq_eq_true a7⟩, blt_true a8, fun h1 => ?_⟩
+      ⟨lt_of_blt a6, Nat.eq_of_beq_eq_true a7⟩, lt_of_blt a8, fun h1 => ?_⟩
     · have hz : Nat.beq i 0 = false := Bool.eq_false_iff.2 fun e => h0 (Nat.eq_of_beq_eq_true e)
       rw [hz] at a4
       simp only [bAnd_iff] at a4
       obtain ⟨b1, b2, b3⟩ := a4
-      refine ⟨blt_true b1, Nat.eq_of_beq_eq_true b2, fun h1 => ?_⟩
+      refine ⟨lt_of_blt b1, Nat.eq_of_beq_eq_true b2, fun h1 => ?_⟩
       have hb : Nat.blt (Nat.succ i) cnt = true := by simpa [Nat.blt_eq] using h1
       rw [hb] at b3
-      exact blt_true b3
+      exact lt_of_blt b3
     · have h := allN_spec a5 s hs
       simp only [bAnd_iff] at h
       obtain ⟨b1, b2, b3⟩ := h
-      refine ⟨blt_true b1, Nat.eq_of_beq_eq_true b2, fun hsk => ?_⟩
+      refine ⟨lt_of_blt b1, Nat.eq_of_beq_eq_true b2, fun hsk => ?_⟩
       have hb : Nat.blt s k = true := by simpa [Nat.blt_eq] using hsk
       rw [hb] at b3
       by_cases hz : POS (kk * i + s) = 0
@@ -86,7 +87,7 @@ theorem kenumK_sound {k kk cnt cap R : Nat} {G T TI PL POS FP SRT SRI : Nat → 
         exact Or.inr (by simpa [Nat.ble_eq] using b3)
     · have hb : Nat.blt (Nat.succ i) cnt = true := by simpa [Nat.blt_eq] using h1
       rw [hb] at a9
-      exact blt_true a9
+      exact lt_of_blt a9
   have hmul : ∀ i < cnt, ∀ s < kk, POS (kk * i + s) < cnt ∧
       compA 1782 gens[s]! (unpack 1782 11 (T i)) = unpack 1782 11 (T (POS (kk * i + s))) :=
     fun i hi s hs => ⟨((sp i hi).2.2.2.2.1 s hs).1, by

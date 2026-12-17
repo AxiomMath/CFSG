@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.AbelianComplementConjugacy
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.HallTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,7 +32,7 @@ theorem hall_containment_of_solvable {G : Type u} [Group G] [Finite G] [Group.Is
     let quotient := QuotientGroup.mk' kernel
     have hquotientSmall : Nat.card (G ⧸ kernel) < size := by
       rw [← hsize]
-      exact quotient_card_lt_of_nontrivial_subgroup kernel hminimal.1.2
+      exact card_quotient_lt_of_ne_bot kernel hminimal.1.2
     obtain ⟨quotientHall, hquotientHall, hquotientLe⟩ :=
       ih (Nat.card (G ⧸ kernel)) hquotientSmall (G := G ⧸ kernel) (subgroup.map quotient)
         (PrimeSetOrder.map primes subgroup quotient horder) rfl
@@ -98,7 +101,7 @@ theorem hall_containment_of_solvable {G : Type u} [Group G] [Finite G] [Group.Is
             exact Subgroup.subgroupOf_self envelope)
         (PrimeSetOrder.coprime_compl primes _ _ hlocalOrder hlocalKernelOrder).symm
     have hlocalHallComplement : localKernel.IsComplement' localHall :=
-      normal_complement_subgroupOf kernel hall envelope hcomplement hkernelLe
+      complement_restriction kernel hall envelope hcomplement hkernelLe
     have hcommKernel : IsMulCommutative kernel :=
       minimal_normal_solvable_commutative kernel hminimal inferInstance
     have hcommLocal : IsMulCommutative localKernel := by
@@ -116,7 +119,7 @@ theorem hall_containment_of_solvable {G : Type u} [Group G] [Finite G] [Group.Is
     obtain ⟨conjugator, _, hconjugacy⟩ := abelian_normal_complements_conjugate
       localKernel localSubgroup localHall hcommLocal hlocalComplement hlocalHallComplement hlocalCoprime
     have hmapped := congrArg (fun candidate : Subgroup envelope => candidate.map envelope.subtype) hconjugacy
-    rw [map_conjugate_subgroup_eq, Subgroup.map_subgroupOf_eq_of_le hsubgroupEnvelope] at hmapped
+    rw [Timmesfeld.RankOne.map_map_conj, Subgroup.map_subgroupOf_eq_of_le hsubgroupEnvelope] at hmapped
     change subgroup.map (MulAut.conj (conjugator : G)).toMonoidHom =
       localHall.map envelope.subtype at hmapped
     have hconjugateLe : subgroup.map (MulAut.conj (conjugator : G)).toMonoidHom ≤ hall := by
@@ -126,7 +129,7 @@ theorem hall_containment_of_solvable {G : Type u} [Group G] [Finite G] [Group.Is
       HallFor.map primes hall (MulAut.conj (conjugator : G)⁻¹).toMonoidHom
         (MulAut.conj (conjugator : G)⁻¹).surjective hhall, ?_⟩
     have hle := Subgroup.map_mono (f := (MulAut.conj (conjugator : G)⁻¹).toMonoidHom) hconjugateLe
-    rw [subgroup_map_conj_inv_cancel] at hle
+    rw [conj_conj_inv] at hle
     exact hle
 
 end CFSG.RankThreeEvenClassification.Helpers

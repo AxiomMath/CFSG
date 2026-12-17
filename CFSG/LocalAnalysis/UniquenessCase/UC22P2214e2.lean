@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.LocalAnalysis.EvenBN.GMSK.U3Facts
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
 import CFSG.Quasithin.EmptyFaithful.T1521SSp4Act
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -43,15 +44,10 @@ theorem uc22p2214_bor_card_normalizer {X : Type} [Group X] [Finite X] (hB : fusi
   have hpos : 0 < Nat.card (X ⧸ N) := Nat.card_pos
   rw [h2, h1, Nat.sub_add_cancel hpos, mul_comm]
 
-theorem uc22p2214_bor_dvd_of_dvd_mul {r n m : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (h : r ∣ 2 ^ n * m) : r ∣ m := by
-  rcases (Nat.Prime.dvd_mul hr).mp h with h1 | h1
-  · exact absurd ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp (hr.dvd_of_dvd_pow h1)) hr2
-  · exact h1
-
 theorem uc22p2214_borel_prime_L2 {X : Type} [Group X] [Finite X] {n : ℕ} (hX : IsL2 X n) {S : Subgroup X}
     (hS : CFSG.ABGLocalTools.IsSylowOf 2 S ⊤) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     (hrN : r ∣ Nat.card ↥(normalizer (S : Set X))) : r ∣ 2 ^ n - 1 := by
-  obtain ⟨Q, rfl⟩ := uc22p2214_bor_sylow hS
+  obtain ⟨Q, rfl⟩ := RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hS
   have h1 := uc22p22r_L2_card_normalizer hX Q
   rw [uc22p22r_L2_card hX] at h1
   obtain ⟨m, hm⟩ : ∃ m, 2 ^ n = m + 1 := ⟨2 ^ n - 1, (Nat.sub_add_cancel Nat.one_le_two_pow).symm⟩
@@ -63,12 +59,12 @@ theorem uc22p2214_borel_prime_L2 {X : Type} [Group X] [Finite X] {n : ℕ} (hX :
     Nat.eq_of_mul_eq_mul_right (by omega) h1
   rw [hN, ← hm] at hrN
   rw [show 2 ^ n - 1 = m by omega]
-  exact uc22p2214_bor_dvd_of_dvd_mul hr hr2 hrN
+  exact AGLEmbedding.LeviBlock.dvd_of_dvd_two_pow_mul hr hr2 hrN
 
 theorem uc22p2214_borel_prime_Sz {X : Type} [Group X] [Finite X] {n : ℕ}
     (hX : IsSz X n) {S : Subgroup X} (hS : CFSG.ABGLocalTools.IsSylowOf 2 S ⊤) {r : ℕ} (hr : r.Prime)
     (hr2 : r ≠ 2) (hrN : r ∣ Nat.card ↥(normalizer (S : Set X))) : r ∣ 2 ^ n - 1 := by
-  obtain ⟨Q, rfl⟩ := uc22p2214_bor_sylow hS
+  obtain ⟨Q, rfl⟩ := RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hS
   have h1 := uc22p2214_bor_card_normalizer (uc22p2214_bor_bender_Sz hX) Q
   rw [(CFSG.LocalAnalysis.EvenBN.GMSK.fusionBenderBorel_of_lieModel_twistedB2 hX Q).2.2.2.2,
     CFSG.LocalAnalysis.EvenBN.GMSK.card_of_lieModel_twistedB2 hX,
@@ -76,12 +72,12 @@ theorem uc22p2214_borel_prime_Sz {X : Type} [Group X] [Finite X] {n : ℕ}
     at h1
   have hN := Nat.eq_of_mul_eq_mul_right (by omega) h1
   rw [hN, ← pow_mul] at hrN
-  exact uc22p2214_bor_dvd_of_dvd_mul hr hr2 hrN
+  exact AGLEmbedding.LeviBlock.dvd_of_dvd_two_pow_mul hr hr2 hrN
 
 theorem uc22p2214_borel_prime_U3 {X : Type} [Group X] [Finite X] {n : ℕ} (hX : IsU3 X n) {S : Subgroup X}
     (hS : CFSG.ABGLocalTools.IsSylowOf 2 S ⊤) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     (hrN : r ∣ Nat.card ↥(normalizer (S : Set X))) : r ∣ 2 ^ n - 1 ∨ r ∣ 2 ^ n + 1 := by
-  obtain ⟨Q, rfl⟩ := uc22p2214_bor_sylow hS
+  obtain ⟨Q, rfl⟩ := RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hS
   have h1 := uc22p2214_bor_card_normalizer (uc22p2214_bor_bender_U3 hX) Q
   rw [(CFSG.LocalAnalysis.EvenBN.GMSK.fusionBenderBorel_of_lieModel_PSU3 hX Q).2.2.2.2] at h1
   have h2 := CFSG.LocalAnalysis.EvenBN.GMSK.card_mul_gcd_of_lieModel_PSU3 hX
@@ -94,7 +90,7 @@ theorem uc22p2214_borel_prime_U3 {X : Type} [Group X] [Finite X] {n : ℕ} (hX :
   have h4 := Nat.eq_of_mul_eq_mul_right (by positivity) h3
   have h5 : r ∣ (2 ^ n) ^ 3 * ((2 ^ n) ^ 2 - 1) := h4 ▸ dvd_mul_of_dvd_left hrN d
   rw [← pow_mul] at h5
-  have h6 := uc22p2214_bor_dvd_of_dvd_mul hr hr2 h5
+  have h6 := AGLEmbedding.LeviBlock.dvd_of_dvd_two_pow_mul hr hr2 h5
   obtain ⟨m, hm⟩ : ∃ m, 2 ^ n = m + 1 := ⟨2 ^ n - 1, (Nat.sub_add_cancel Nat.one_le_two_pow).symm⟩
   have hsq : (2 ^ n) ^ 2 - 1 = (2 ^ n - 1) * (2 ^ n + 1) := by
     rw [hm, Nat.add_sub_cancel, show (m + 1) ^ 2 = m * (m + 1 + 1) + 1 by ring, Nat.add_sub_cancel]

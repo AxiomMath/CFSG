@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1417Quad
 public import CFSG.Quasithin.EmptyFaithful.S1417Blocks
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -23,7 +25,7 @@ theorem quadOf_apply_of_stab (hinf : U₁ ⊓ U₂ = ⊥) (hsup : U₁ ⊔ U₂ 
     (φ₂ : ↥U₂ ≃* F2sq) {g : MulAut W} (h₁ : ∀ u ∈ U₁, g u ∈ U₁) (h₂ : ∀ u ∈ U₂, g u ∈ U₂)
     (w : W) : quadOf hinf hsup φ₁ φ₂ (g w) = quadOf hinf hsup φ₁ φ₂ w := by
   classical
-  obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_eq hsup w
+  obtain ⟨y, hy, z, hz, rfl⟩ := H.Pair.exists_decomp hsup w
   rw [map_mul, quadOf_mul hinf hsup φ₁ φ₂ (h₁ y hy) (h₂ z hz),
     quadOf_mul hinf hsup φ₁ φ₂ hy hz]
   have e1 : g y = 1 ↔ y = 1 := g.map_eq_one_iff
@@ -34,7 +36,7 @@ theorem quadOf_apply_of_swap (hinf : U₁ ⊓ U₂ = ⊥) (hsup : U₁ ⊔ U₂ 
     (φ₂ : ↥U₂ ≃* F2sq) {g : MulAut W} (h₁ : ∀ u ∈ U₁, g u ∈ U₂) (h₂ : ∀ u ∈ U₂, g u ∈ U₁)
     (w : W) : quadOf hinf hsup φ₁ φ₂ (g w) = quadOf hinf hsup φ₁ φ₂ w := by
   classical
-  obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_eq hsup w
+  obtain ⟨y, hy, z, hz, rfl⟩ := H.Pair.exists_decomp hsup w
   rw [map_mul, mul_comm, quadOf_mul hinf hsup φ₁ φ₂ (h₂ z hz) (h₁ y hy),
     quadOf_mul hinf hsup φ₁ φ₂ hy hz]
   have e1 : g y = 1 ↔ y = 1 := g.map_eq_one_iff
@@ -181,15 +183,6 @@ section Main
 
 variable {W : Type*} [CommGroup W] [Finite W] {L₁ L₂ : Subgroup (MulAut W)}
 
-theorem mem_stabSub_of_forall_le {U : Subgroup W} {g : MulAut W} (h : ∀ u ∈ U, g u ∈ U) :
-    g ∈ stabSub U := by
-  have hle : U.map g.toMonoidHom ≤ U := by
-    rintro _ ⟨u, hu, rfl⟩
-    exact h u hu
-  have hcard : Nat.card U ≤ Nat.card (U.map g.toMonoidHom) := by
-    rw [Subgroup.card_map_of_injective g.injective]
-  exact mem_stabSub_of_map_eq (Subgroup.eq_of_le_of_card_ge hle hcard)
-
 theorem exists_quad_orthogonal (hN₁ : ActsAsNaturalL2 L₁ (commV L₁))
     (hN₂ : ActsAsNaturalL2 L₂ (commV L₂)) (hc : ∀ a ∈ L₁, ∀ b ∈ L₂, a * b = b * a)
     (hinf : commV L₁ ⊓ commV L₂ = ⊥) (hUtop : commV L₁ ⊔ commV L₂ = ⊤) {t : MulAut W}
@@ -229,8 +222,8 @@ theorem exists_quad_orthogonal (hN₁ : ActsAsNaturalL2 L₁ (commV L₁))
     have key : ∀ g : MulAut W, (∀ u ∈ commV L₁, g u ∈ commV L₁) →
         (∀ u ∈ commV L₂, g u ∈ commV L₂) → g ∈ L₁ ⊔ L₂ := by
       intro g h₁ h₂
-      obtain ⟨y, hy, hgy⟩ := exists_mem_sup_apply_eq hN₁ hN₂ hc hinf (mem_stabSub_of_forall_le h₁)
-        (mem_stabSub_of_forall_le h₂)
+      obtain ⟨y, hy, hgy⟩ := exists_mem_sup_apply_eq hN₁ hN₂ hc hinf (RonanH163.mem_stabSub_of_forward h₁)
+        (RonanH163.mem_stabSub_of_forward h₂)
       have : g = y := MulEquiv.ext fun w => hgy w (by rw [hUtop]; exact Subgroup.mem_top w)
       rw [this]
       exact hy

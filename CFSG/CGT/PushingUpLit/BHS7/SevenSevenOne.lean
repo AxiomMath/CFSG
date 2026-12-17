@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.BHS7.SubnormalJ
 public import CFSG.CGT.PushingUpLit.BHS6.SixTwelve
 public import CFSG.CGT.PushingUpLit.BHS7.BlockV
 public import CFSG.CGT.PushingUpLit.BHS7.SevenThree
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -28,19 +29,19 @@ theorem blocks_commute_of_subnormal {G T₁ T₂ U K K' : Subgroup Γ} (hU : Cha
     (hK's : IsSubnormal K' U) (hne : K ≠ K') : ⁅K, K'⁆ = ⊥ := by
   have hKU : K ≤ U := A3.subnormal_le hKs
   have hK'U : K' ≤ U := A3.subnormal_le hK's
-  have hKs' := isSubnormal_subgroupOf_of_open hKs
-  have hK's' := isSubnormal_subgroupOf_of_open hK's
+  have hKs' := ClassicalInvolution.Q3.isSubnormal_subgroupOf_unary hKs
+  have hK's' := ClassicalInvolution.Q3.isSubnormal_subgroupOf_unary hK's
   have hKchar : CharTwo K := CharTwo.of_isSubnormal hU hKU hKs'
   have hK'char : CharTwo K' := CharTwo.of_isSubnormal hU hK'U hK's'
   have hKX : InClassX ↥K := Glue.inClassX_of_isBTBlock hK hKchar
   have hK'X : InClassX ↥K' := Glue.inClassX_of_isBTBlock hK' hK'char
   exact distinct_blocks_commute_of_isBlockOfInX
-    (EscapingLocal.isCharacteristicP_of_charTwo hU) ⟨hKU, hKs', hKX⟩ ⟨hK'U, hK's', hK'X⟩ hne
+    (Ch3E213M.isCharacteristicP_of_charTwo hU) ⟨hKU, hKs', hKX⟩ ⟨hK'U, hK's', hK'X⟩ hne
 
 theorem baum_le_normalizer_of_subnormal_sub {G T T₀ U K : Subgroup Γ} (hG : CharTwo G)
     (hT : IsSylowOf 2 T G) (hT₀ : IsSylowOf 2 T₀ G) (hK : IsBTBlock G T₀ K) (hU : CharTwo U)
     (hBU : baum T ≤ U) (hsub : IsSubnormal K U) : baum T ≤ Subgroup.normalizer (K : Set Γ) := by
-  have hJU : thompsonJ T ≤ U := (B6.thompsonJ_le_baum T).trans hBU
+  have hJU : thompsonJ T ≤ U := (C5.thompsonJ_le_baum' T).trans hBU
   have hJ : thompsonJ T ≤ Subgroup.normalizer (K : Set Γ) :=
     thompsonJ_le_normalizer_of_subnormal_sub hG hT₀ hK hsub hT hJU
   obtain ⟨w, hwW, hwK, hwJ⟩ := exists_fixed_noncentral hG hT₀ hK hT hJ
@@ -54,7 +55,7 @@ theorem baum_le_normalizer_of_subnormal_sub {G T T₀ U K : Subgroup Γ} (hG : C
     have := isBTBlock_conj b hK
     rwa [BHS.conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hbG)] at this
   by_cases hKK : A1b.conjSub b K = K
-  · exact BHS.mem_normalizer_of_conjSub_eq hKK
+  · exact FourOneTools.mem_normalizer_of_conjSub_eq hKK
   · exfalso
     have hcomm : ⁅K, A1b.conjSub b K⁆ = ⊥ :=
       blocks_commute_of_subnormal hU hK hK'b hsub hK'sub (Ne.symm hKK)

@@ -74,13 +74,6 @@ theorem dConnected_or_transitive3 {n : ℕ} (h4 : Thm4BelowU 3 1 n) (hlt : Nat.c
   intro K hK L hL
   exact (hjoin K hK).2.trans (hjoin L hL).1
 
-omit [Finite Y] in
-theorem eq_of_dConnected_of_dEdgeless3 (hc : DConnected Φ) (he : DEdgeless Φ) {K L : Subgroup Y}
-    (hK : K ∈ Φ) (hL : L ∈ Φ) : K = L := by
-  rcases (hc K hK L hL).cases_head with h | ⟨c, ⟨hcΦ, hadj⟩, -⟩
-  · exact h
-  · exact absurd hadj (he K hK c hcΦ)
-
 end Trans
 
 section Main
@@ -196,7 +189,7 @@ theorem c26_3_S4_of_x (hB : S26XProper) (hE : S26XEdgeless) (hT : S26XTop) (hZ :
         apply htop
         have hall : omegaGen (oddQuotientFamily (restrictFamily Ω X)) = L₀ := by
           refine le_antisymm (iSup₂_le fun L hL' => ?_) (le_omegaGen hL₀)
-          rw [eq_of_dConnected_of_dEdgeless3 hc3 hDE hL' hL₀]
+          rw [Asc77.eq_of_dConnected_of_dEdgeless hc3 hDE hL' hL₀]
         rw [← hGen.gen, hall]
         exact hL₀
       · exact ht

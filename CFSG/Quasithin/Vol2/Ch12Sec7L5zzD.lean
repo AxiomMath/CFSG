@@ -86,7 +86,7 @@ theorem V_le_Q
   have h := s.setting.hyp
   have hVT : V ≤ T := S127.L713.V_le_T h1222 h
   exact le_pCoreOf_of_le_normalizer 2 (hVT.trans le_sup_right)
-    (sup_le (S127.Mod.L_le_normalizer h) (S127.Mod.T_le_normalizer h1222 h))
+    (sup_le (L5.le_normalizer_V h) (S127.Mod.T_le_normalizer h1222 h))
     (h.hyp.sylow.1.to_le hVT)
 
 theorem nonempty_theta4a
@@ -119,9 +119,9 @@ theorem exists_code
   set g' := (hrep _ hmem).choose
   congr 1
   refine MulEquiv.ext fun v => Subtype.ext ?_
-  rw [conjAct_val, conjAct_val]
+  rw [SimsF5.tr_conjAct_apply, SimsF5.tr_conjAct_apply]
   have h1 := congrArg (fun a : MulAut ↥d.V0 => ((a ⟨v, d.le_V0 v.2⟩ : ↥d.V0) : G)) he
-  simp only [conjAct_val] at h1
+  simp only [SimsF5.tr_conjAct_apply] at h1
   exact h1
 
 theorem false_of_theta4a
@@ -237,7 +237,7 @@ theorem false_of_theta4a
       rw [e, map_mul, map_inv, hc, inv_mul_cancel]
     have hq : g⁻¹ * g' ∈ Q := hCLT ⟨Subgroup.mul_mem _ (Subgroup.inv_mem _ hg) hg', hm⟩
     refine MulEquiv.ext fun x => Subtype.ext ?_
-    rw [conjAct_val, conjAct_val]
+    rw [SimsF5.tr_conjAct_apply, SimsF5.tr_conjAct_apply]
     have hx := Subgroup.mem_centralizer_iff.mp (hQV0 hq) x x.2
     calc g * x * g⁻¹ = g * (x * (g⁻¹ * g')) * g'⁻¹ := by group
       _ = g * ((g⁻¹ * g') * x) * g'⁻¹ := by rw [hx]
@@ -258,11 +258,11 @@ theorem false_of_theta4a
         (C.dc ((B a).app (C.cd ⟨v, hv⟩)) : G) * d.Θ (act4 (permFn (B a)) m) := by
     intro a ha v hv m hm
     obtain ⟨g, hg, rfl, hga⟩ := hBrep a ha
-    rw [conjAct_val, hga]
+    rw [SimsF5.tr_conjAct_apply, hga]
     have e1 : g * (v * d.Θ m) * g⁻¹ = (g * v * g⁻¹) * (g * d.Θ m * g⁻¹) := by group
     rw [e1, d.equiv g hg (hLTV hg)]
     congr 1
-    rw [← C.cd_apply, C.dc_cd, conjAct_val]
+    rw [← C.cd_apply, C.dc_cd, SimsF5.tr_conjAct_apply]
   have hfixiff : ∀ a ∈ autOn (L ⊔ T) V₀, ∀ v (hv : v ∈ V) m (hm : m < 16),
       a ⟨v * d.Θ m, d.mul_mem_V0 hv hm⟩ = ⟨v * d.Θ m, d.mul_mem_V0 hv hm⟩ →
         (B a).app (C.cd ⟨v, hv⟩) = C.cd ⟨v, hv⟩ ∧ act4 (permFn (B a)) m = m := by
@@ -420,7 +420,7 @@ theorem false_of_theta4a
   have e23 : B (a₂ * a₃) = (B a₂).comp (B a₃) := hBmul _ (hAX ha₂) _ (hAX ha₃)
   have e123 : B (a₁ * a₂ * a₃) = ((B a₁).comp (B a₂)).comp (B a₃) := by
     rw [hBmul _ hX12 _ (hAX ha₃), e12]
-  have hid3 : B6.id.comp (B a₃) = B a₃ := B6.id_comp (hBnm6 a₃ (hAX ha₃)).2
+  have hid3 : B6.id.comp (B a₃) = B a₃ := KS.C7214.id_comp (hBnm6 a₃ (hAX ha₃)).2
   set L8 : List (MulAut ↥V₀) := [1, a₁, a₂, a₁ * a₂, a₃, a₁ * a₃, a₂ * a₃, a₁ * a₂ * a₃]
     with hL8def
   have hs3 : span3 (B a₁) (B a₂) (B a₃) = L8.map B := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3DichBurn
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,24 +13,8 @@ variable {Y : Type} [Group Y]
 
 abbrev inn (A : Subgroup Y) : Subgroup (MulAut ↥A) := (MulAut.conj : ↥A →* MulAut ↥A).range
 
-theorem ker_conj (A : Subgroup Y) :
-    (MulAut.conj : ↥A →* MulAut ↥A).ker = Subgroup.center ↥A := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have := DFunLike.congr_fun h g
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    calc g * x = x * g * x⁻¹ * x := by rw [this]
-      _ = x * g := by group
-  · intro h
-    refine MulEquiv.ext fun g => ?_
-    simp only [MulAut.conj_apply, MulAut.one_apply]
-    rw [← h g]
-    group
-
 noncomputable def innEquiv (A : Subgroup Y) : ↥A ⧸ Subgroup.center ↥A ≃* ↥(inn A) :=
-  (QuotientGroup.quotientMulEquivOfEq (ker_conj A).symm).trans
+  (QuotientGroup.quotientMulEquivOfEq (hdRo7CLCoordAux_ker_conj_eq_center A).symm).trans
     (QuotientGroup.quotientKerEquivRange _)
 
 theorem inn_isSimpleGroup {A : Subgroup Y} (hA : CFSG.IsQuasisimple ↥A) :
@@ -150,7 +135,7 @@ theorem false_of_cyclic_cover [Finite Y] {A X V₀ : Subgroup Y} (hA : CFSG.IsQu
     · intro V' hV'le hV'2 hVV'
       set P : Subgroup Y := (V'.comap ι).map A.subtype with hPdef
       have hker : IsPGroup 2 ↥ι.ker := by
-        rw [hι, ker_conj]
+        rw [hι, hdRo7CLCoordAux_ker_conj_eq_center]
         exact hZ2
       have hP2 : IsPGroup 2 ↥P := (hV'2.comap_of_ker_isPGroup ι hker).map _
       have hPle : P ≤ A ⊓ Subgroup.centralizer ({a} : Set Y) := by
@@ -165,7 +150,7 @@ theorem false_of_cyclic_cover [Finite Y] {A X V₀ : Subgroup Y} (hA : CFSG.IsQu
             rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← hi, hxc]
             group
           have e2 : x * a' * x⁻¹ * a'⁻¹ ∈ Subgroup.center ↥A := by
-            rw [← ker_conj A]
+            rw [← hdRo7CLCoordAux_ker_conj_eq_center A]
             exact e1
           have := Subgroup.mem_center_iff.mp e2 ⟨y, hy⟩
           have := congrArg Subtype.val this

@@ -7,6 +7,9 @@ public import CFSG.RankThree.PartOne.KE6.Phi6Std
 public import CFSG.RankThree.Lattice.SteinbergBIE6EvenLayers
 public import CFSG.RankThree.Lattice.SteinbergBIE6QplusStab
 public import CFSG.RankThree.PartOne.KE6.EqpTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -18,26 +21,6 @@ open CFSG.RankThree.PartOne.KE (twistedFixedPoints mem_twistedFixedPoints)
 open scoped Matrix MatrixGroups Pointwise
 
 section Helpers
-
-theorem mem_map_conj_iff {G : Type*} [Group G] (H : Subgroup G) (c x : G) :
-    x ∈ H.map (MulAut.conj c).toMonoidHom ↔ c⁻¹ * x * c ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have e : c⁻¹ * ((MulAut.conj c).toMonoidHom y) * c = y := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-    rw [e]
-    exact hy
-  · intro h
-    refine ⟨c⁻¹ * x * c, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-theorem mem_iff_conj_mem_of_map_eq {G : Type*} [Group G] {A B : Subgroup G} {n : G}
-    (h : A.map (MulAut.conj n).toMonoidHom = B) (y : G) : y ∈ A ↔ n * y * n⁻¹ ∈ B := by
-  rw [← h, mem_map_conj_iff]
-  have e : n⁻¹ * (n * y * n⁻¹) * n = y := by group
-  rw [e]
 
 theorem conj_commute_fixed {G : Type*} [Group G] (Φ : G →* G) {a b : G} (hab : Commute a b)
     (hΦb : Φ b = b) {y : G} (hy : a * Φ y * a⁻¹ = y) :
@@ -58,7 +41,7 @@ theorem e6WGamma_mul_e6W0 {u : WeylGroup Tag.E6} (hu : u ∈ e6WGamma) :
 theorem commute_canonicalRep_e6W0 {Ω : Type} [Field Ω] [CharP Ω 2] {u : WeylGroup Tag.E6}
     (hu : u ∈ e6WGamma) :
     Commute (eqpN Ω) (canonicalRep (coxeterSystem Tag.E6) Ω u) := by
-  have hm := CFSG.RankThree.PartOne.KE.qplus_canonicalRep_mul (τ := Tag.E6) (K := Ω)
+  have hm := StandardType.KG87B.canonicalRep_mul_two (τ := Tag.E6) (K := Ω)
   show canonicalRep (coxeterSystem Tag.E6) Ω e6W0 * canonicalRep (coxeterSystem Tag.E6) Ω u =
     canonicalRep (coxeterSystem Tag.E6) Ω u * canonicalRep (coxeterSystem Tag.E6) Ω e6W0
   rw [← hm, ← hm, (e6WGamma_mul_e6W0 hu).symm]
@@ -94,18 +77,13 @@ section Family
 
 variable {Ω : Type} [Field Ω] [CharP Ω 2] [IsAlgClosed Ω]
 
-theorem eqp_frob_bijective (f : ℕ) : Function.Bijective (iterateFrobenius Ω 2 f) := by
-  refine ⟨(iterateFrobenius Ω 2 f).injective, fun y => ?_⟩
-  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq y (pow_pos (show 0 < 2 by norm_num) f)
-  exact ⟨z, by rw [iterateFrobenius_def]; exact hz⟩
-
 theorem eqp_exists_omega (f : ℕ) (hf : 1 ≤ f) : ∃ ω : Ω, ω ^ 2 ^ f = ω + 1 := by
   have hq : 2 ≤ 2 ^ f := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   obtain ⟨c, hc⟩ := exists_pow_sub_add_eq_zero hq (1 : Ω)
   refine ⟨c, ?_⟩
-  have h2 : (2 : Ω) = 0 := eqp_two_eq_zero
+  have h2 : (2 : Ω) = 0 := GF2n.Smith81.seg_two
   linear_combination hc - h2
 
 theorem eqp_kernelLayer_of_family {K : Type} [Field K] [Finite K] [Algebra K Ω]
@@ -121,7 +99,7 @@ theorem eqp_kernelLayer_of_family {K : Type} [Field K] [Finite K] [Algebra K Ω]
       ι) := by
   classical
   obtain ⟨ω, hω⟩ := eqp_exists_omega (Ω := Ω) f (by omega)
-  have hFrb := eqp_frob_bijective (Ω := Ω) f
+  have hFrb := KF4.qp_frobenius_bijective (Ω := Ω) f
   have hJs := (gammaStable_iff_mem_e6QpSupport (e6QpSupport m)).2 ⟨m, rfl⟩
   have halg := eqp_halg K Ω
   obtain ⟨hcommute, μ, hμ1, hμ2, hμ3, hμ4, hμ5, hμ6⟩ :=
@@ -159,7 +137,7 @@ theorem eqp_kernelLayer_of_family {K : Type} [Field K] [Finite K] [Algebra K Ω]
   have hPJ : ∀ k, P k ≤ subsystemGroup Tag.E6 Ω (e6QpSupport m) := fun k => by
     refine ((hP k).le).trans ?_
     rw [subsystemGroup_eq_rootSpan, subsystemGroup_eq_rootSpan]
-    exact rootSpan_mono (CFSG.RankThree.Lattice.parabolicRoots_mono (hsupp k))
+    exact rootSpan_mono (E6.parabolicRoots_mono (hsupp k))
   have hnormJ : ∀ k, torusGroup Tag.E6 Ω ⊔ subsystemGroup Tag.E6 Ω (e6QpSupport m) ≤
       Subgroup.normalizer (rootSpan Tag.E6 Ω (Ξ k) : Set (ModGL Tag.E6 Ω)) := fun k => by
     rw [hspanE k]
@@ -198,7 +176,7 @@ theorem eqp_kernelLayer_of_family {K : Type} [Field K] [Finite K] [Algebra K Ω]
       (fun a b h => (MulAut.conj (n⁻¹ * g)).injective h)).toEquiv
   ·
     intro k
-    exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+    exact LocalCores.isQuasisimple_of_mulEquiv
       (Subgroup.equivMapOfInjective (P k) (MulAut.conj (n⁻¹ * g)).toMonoidHom
         (fun a b h => (MulAut.conj (n⁻¹ * g)).injective h))
       (e6EvenFactor_facts hf hK (hP k)).2.1

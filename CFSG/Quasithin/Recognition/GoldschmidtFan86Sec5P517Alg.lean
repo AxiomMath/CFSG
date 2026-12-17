@@ -31,12 +31,12 @@ theorem no_three_cycle (F : FanTree Γ G) {α : V} (hα : valence Γ α = 5) {t 
   have hσ3 : σ ^ 3 = 1 := by
     refine F.localHom_frobenius α (σ ^ 3) ⟨⟨t, ht⟩ ^ 3, by rw [map_pow]⟩ ⟨a, ha⟩ ⟨b, hb⟩
       (fun e => hab (congrArg Subtype.val e)) (hcube _ (Or.inl rfl)) (hcube _ (Or.inr rfl))
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 3) (n := 1) (σ := σ) (by simpa using hσ3)
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 3) (n := 1) (σ := σ) (by simpa using hσ3)
   have hcard : Fintype.card (Γ.neighborSet α) = 5 := by
     rw [Fintype.card_eq_nat_card]
     exact hα
   rw [hcard] at hmod
-  have hge : 1 < σ.supportᶜ.card := by
+  have hge : 1 < σ.supportFinsetᶜ.card := by
     unfold Nat.ModEq at hmod
     omega
   obtain ⟨p, hp, q, hq, hpq⟩ := Finset.one_lt_card.1 hge

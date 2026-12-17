@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.PSL2
 import CFSG.CharacterTheory.PSL2Table.Tori
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoFacts
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointSemilinear
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -33,10 +35,10 @@ theorem borel_conj_unip {F : Type} [Field F] (B : SL(2, F))
     (hB : (B : Matrix (Fin 2) (Fin 2) F) 1 0 = 0) (t : F) :
     B * CFSG.PSL2Table.unip t * B⁻¹ =
       CFSG.PSL2Table.unip (((B : Matrix (Fin 2) (Fin 2) F) 0 0) ^ 2 * t) := by
-  have hdet := CFSG.PSL2Table.det_entries B
+  have hdet := det_two B
   rw [hB, mul_zero, sub_zero] at hdet
-  apply CFSG.PSL2Table.SL_ext <;>
-    simp [CFSG.PSL2Table.mul_apply_SL, hB]
+  apply SL_ext_entries <;>
+    simp [sl_mul_apply, hB]
   · exact hdet
   · ring
   · linear_combination hdet
@@ -142,7 +144,7 @@ theorem exists_borelTorusData {K : Type} [Group K] [Finite K] {F : Type} [Field 
 
   ·
     intro τ hτ
-    have hFp : CharP F 3 := charP_three_of_card_eq_pow hF
+    have hFp : CharP F 3 := charP_three_of_card hF
     have hcharF : ringChar F ≠ 2 := by
       rw [ringChar.eq F 3]
       norm_num
@@ -170,7 +172,7 @@ theorem exists_borelTorusData {K : Type} [Group K] [Finite K] {F : Type} [Field 
     obtain ⟨B, hB, hBβ⟩ := hβU
     have hB10 : (B : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := CFSG.PSL2Table.mem_borelSL_iff B |>.mp hB
     have hBa : (B : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := by
-      have hdet := CFSG.PSL2Table.det_entries B
+      have hdet := det_two B
       rw [hB10, mul_zero, sub_zero] at hdet
       exact left_ne_zero_of_mul_eq_one hdet
     refine ⟨Units.mk0 _ hBa, fun t => ?_⟩

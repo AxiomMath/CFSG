@@ -78,35 +78,6 @@ namespace Cfg1511
 
 variable {M V₀ V U S H P Q₀ X : Subgroup G} {p : ℕ} {v : G}
 
-private theorem b15_Bar_exists_equiv [((iHull15 V₀ U H).subgroupOf Q₀).Normal]
-    (c : Cfg1511 M V₀ V U S H P Q₀ p) (hX : XData15 V₀ U H Q₀ p X v) :
-    ∃ φ : ↥X →* (↥Q₀ ⧸ (iHull15 V₀ U H).subgroupOf Q₀), Function.Bijective φ ∧
-      ∀ x : ↥X, φ x = QuotientGroup.mk ⟨(x : G), hX.le x.2⟩ := by
-  refine ⟨(QuotientGroup.mk' ((iHull15 V₀ U H).subgroupOf Q₀)).comp (Subgroup.inclusion hX.le),
-    ⟨?_, ?_⟩, fun x => rfl⟩
-  · refine (injective_iff_map_eq_one _).2 fun x hx => ?_
-    have h1 : (Subgroup.inclusion hX.le x : ↥Q₀) ∈ (iHull15 V₀ U H).subgroupOf Q₀ :=
-      (QuotientGroup.eq_one_iff _).1 hx
-    have h2 : (x : G) ∈ X ⊓ iHull15 V₀ U H := ⟨x.2, Subgroup.mem_subgroupOf.1 h1⟩
-    rw [hX.inf_eq] at h2
-    exact Subtype.ext (Subgroup.mem_bot.1 h2)
-  · intro n
-    induction n using QuotientGroup.induction_on with
-    | H q =>
-      have hXN : X ≤ normalizer (iHull15 V₀ U H : Set G) :=
-        (hX.le_H c).trans (Hyp1510.le_normalizer_iHull15 V₀ U H)
-      have hq : (q : G) ∈ (↑(X ⊔ iHull15 V₀ U H) : Set G) := by
-        rw [hX.sup_eq]
-        exact q.2
-      rw [Subgroup.coe_mul_of_left_le_normalizer_right X (iHull15 V₀ U H) hXN] at hq
-      obtain ⟨x, hx, i, hi, hxi⟩ := hq
-      refine ⟨⟨x, hx⟩, ?_⟩
-      change (QuotientGroup.mk (Subgroup.inclusion hX.le ⟨x, hx⟩) :
-        ↥Q₀ ⧸ (iHull15 V₀ U H).subgroupOf Q₀) = QuotientGroup.mk q
-      rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-      have h3 : x⁻¹ * (q : G) = i := by rw [← hxi]; group
-      simpa [h3] using hi
-
 section Certified
 
 
@@ -125,7 +96,7 @@ theorem exists_relIndex_le_two_commutator_mem (c : Cfg1511 M V₀ V U S H P Q₀
     (Subgroup.mem_normalizer_iff.1 (c.odd.normal (hBH hb)) q).1 hq
   have hBI : ∀ b ∈ B, ∀ i ∈ iHull15 V₀ U H, b * i * b⁻¹ ∈ iHull15 V₀ U H := fun b hb i hi =>
     (Subgroup.mem_normalizer_iff.1 (hHI (hBH hb)) i).1 hi
-  obtain ⟨φ, hφbij, hφ⟩ := b15_Bar_exists_equiv c hX
+  obtain ⟨φ, hφbij, hφ⟩ := exists_equiv_quot c hX
   have hcardN : Nat.card (↥Q₀ ⧸ (iHull15 V₀ U H).subgroupOf Q₀) = p ^ 3 := by
     rw [← hXc]
     exact (Nat.card_congr (Equiv.ofBijective φ hφbij)).symm

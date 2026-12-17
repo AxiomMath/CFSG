@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AInner
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AFix
 import CFSG.Quasithin.Background.GoldschmidtListedSolv
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -22,23 +23,6 @@ open CFSG.RankThree.PartTwo.Sec4 CFSG.RankThree.PartTwo.KFacts CFSG.LocalAnalysi
     (π = false → p ^ f ≠ 8) ∧ 2 < p ^ f ∧
     Nonempty (Y ≃* (↥(slPi π 3 (p ^ f) K) ⧸ Subgroup.center ↥(slPi π 3 (p ^ f) K)))
 
-theorem exists_piField_true (K : Type) [Field K] [Finite K] : ∃ p f : ℕ, PiField true p f K := by
-  have := Fintype.ofFinite K
-  obtain ⟨p, hp⟩ : ∃ p, CharP K p := CharP.exists K
-  have hpp : p.Prime := CharP.char_is_prime K p
-  have : Fact p.Prime := ⟨hpp⟩
-  obtain ⟨n, -, hn⟩ := FiniteField.card K p
-  rw [← Nat.card_eq_fintype_card] at hn
-  exact ⟨p, n, hpp, n.pos, by rw [hn]; rfl⟩
-
-theorem false_of_quasisimple_of_solvable {Y : Type*} [Group Y] (hq : CFSG.Open.IsQuasisimple Y)
-    (hs : Group.IsSolvable Y) : False := by
-  have : Group.IsPerfect Y := (Group.isPerfect_def (G := Y)).2 hq.1
-  have : Nontrivial Y := by
-    have := hq.2.toNontrivial
-    exact (QuotientGroup.mk'_surjective (Subgroup.center Y)).nontrivial
-  exact Group.IsPerfect.not_isSolvable Y hs
-
 theorem isSolvable_slPi_false_two {p f : ℕ} {K : Type} [Field K] (hK : PiField false p f K)
     (h2 : p ^ f = 2) :
     Group.IsSolvable ↥(slPi false 3 (p ^ f) K) ∧
@@ -52,7 +36,7 @@ theorem isSolvable_slPi_false_two {p f : ℕ} {K : Type} [Field K] (hK : PiField
       (↥(slPi false 3 (p ^ f) K) ⧸ Subgroup.center ↥(slPi false 3 (p ^ f) K)) :=
     Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
   refine ⟨?_, hQ⟩
-  exact CFSG.Quasithin.isSolvable_of_ker_le_center
+  exact isSolvable_of_ker_le_center
     (QuotientGroup.mk' (Subgroup.center ↥(slPi false 3 (p ^ f) K))) (by rw [QuotientGroup.ker_mk'])
 
 theorem exists_true_data (K : Type) [Field K] [Finite K] (hc : Nat.card K % 3 = 1) :

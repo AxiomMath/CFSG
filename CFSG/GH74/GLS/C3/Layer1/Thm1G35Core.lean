@@ -53,14 +53,6 @@ theorem centralizer_conj_eq (x g : G) :
       _ = g⁻¹ * (x * z) * g := by rw [hz]
       _ = g⁻¹ * x * g * (g⁻¹ * z * g) := by group
 
-theorem isSylowOf_map_conj [Finite G] {P K : Subgroup G} (h : IsSylowOf 2 P K) (g : G) :
-    IsSylowOf 2 (P.map (MulAut.conj g).toMonoidHom) (K.map (MulAut.conj g).toMonoidHom) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [isSylowOf_iff] at h ⊢
-  obtain ⟨hle, hP, hdvd⟩ := h
-  refine ⟨Subgroup.map_mono hle, hP.map _, ?_⟩
-  rwa [Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
-
 theorem mem_cent {m c : M35} : c ∈ cent m ↔ c * m = m * c := by
   unfold cent
   simp
@@ -252,7 +244,7 @@ theorem core35 (hno : ∀ N : Subgroup G, N.Normal → N.index ≠ 2)
   have hP₁ : IsSylowOf 2 (T'.map (MulAut.conj g⁻¹).toMonoidHom)
       (centralizer ({g⁻¹ * x * g} : Set G)) := by
     rw [centralizer_conj_eq]
-    exact isSylowOf_map_conj hT'syl g⁻¹
+    exact ComponentClassification.FooteLit.isSylowOf_map_conj hT'syl g⁻¹
   have hA : IsSylowOf 2 (W ⊓ centralizer ({g⁻¹ * x * g} : Set G))
       (centralizer ({g⁻¹ * x * g} : Set G)) := isSylowOf_iff.2 hgext
   obtain ⟨k, hkC, hk⟩ := IsSylowOf.exists_mem_conj hP₁ hA

@@ -21,7 +21,7 @@ theorem card_ringAut_and_isCyclic {p n : ℕ} (hp : p.Prime) (K : Type*) [Field 
   have : CharP K p := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
   let : Algebra (ZMod p) K := ZMod.algebra K p
   let e : RingAut K ≃* (K ≃ₐ[ZMod p] K) :=
-    { toFun := fun σ => AlgEquiv.ofRingEquiv (f := σ) fun x =>
+    { toFun := fun σ => AlgEquiv.ofCommutes (e := σ) fun x =>
         DFunLike.congr_fun (RingHom.ext_zmod (σ.toRingHom.comp (algebraMap (ZMod p) K))
           (algebraMap (ZMod p) K)) x
       invFun := fun σ => σ.toRingEquiv
@@ -251,3 +251,15 @@ theorem finite_field_diagonal_semilinear_metabelian (p : ℕ) [Fact p.Prime] {n 
   exact commutatorElement_mem_diagUnitGroup K d p hd hRcomm ⟨g, hg⟩ ⟨h, hh⟩
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.Item434CharThree
+
+public theorem ringAut_galois_three_eq_one (σ : GaloisField 3 1 ≃+* GaloisField 3 1) : σ = 1 := by
+  have hcard := (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic Nat.prime_three
+    (GaloisField 3 1) (GaloisField.card 3 1 one_ne_zero)).1
+  have : Subsingleton (RingAut (GaloisField 3 1)) := (Nat.card_eq_one_iff_unique.mp hcard).1
+  exact Subsingleton.elim _ _
+
+end CFSG.RankThree.PartTwo.Sec4.Item434CharThree

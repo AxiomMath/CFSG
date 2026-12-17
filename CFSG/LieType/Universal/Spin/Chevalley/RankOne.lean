@@ -325,3 +325,29 @@ theorem commute_longTorus_longTorus {i j : Fin n} (hij : i ≠ j) (s t : Bool) (
 end HypFrame
 
 end CFSG.LieType.Universal.Spin
+
+end
+
+namespace CFSG.Timmesfeld.RankTwo
+open CFSG.LieType
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Spin
+open scoped commutatorElement
+variable {F : Type} [Field F]
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.omPlusMonoLongWeylSign_eq_one [CharP F 2] {m : ℕ} (i k : Fin m) : (longWeylSign i k : F) = 1 := by
+  unfold longWeylSign
+  split_ifs
+  · exact CharTwo.neg_eq 1
+  · rfl
+
+end CFSG.Timmesfeld.RankTwo
+
+namespace CFSG.LieType.Universal.Spin.OddCT
+variable {n : ℕ}
+
+public theorem longWeylBool_true_false (i j m : Fin n) (r : Bool) :
+    longWeylBool i j true false m r = r := by
+  cases r <;> simp [longWeylBool]
+
+end CFSG.LieType.Universal.Spin.OddCT

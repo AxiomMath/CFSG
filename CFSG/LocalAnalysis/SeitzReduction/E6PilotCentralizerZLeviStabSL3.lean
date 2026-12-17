@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerZLevi
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviKer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -265,8 +267,8 @@ variable {K : Type} [Field K] {f : ℕ}
 
 theorem lieModel_zS (hK : Nat.card K = 2 ^ f) :
     CFSG.Blueprint.LieModel (zS K) .PSL 3 2 f := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have hf := F4Pilot.one_le_of_natCard_eq_two_pow hK
   have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSL (2 + 1) 2 f :=
     ⟨Nat.prime_two, hf, by norm_num, by simp, by simp⟩
@@ -274,7 +276,7 @@ theorem lieModel_zS (hK : Nat.card K = 2 ^ f) :
       CFSG.Blueprint.LieModel (Matrix.ProjectiveSpecialLinearGroup (Fin 3) K) .PSL 3 2 f :=
     Or.inl ⟨by decide,
       CFSG.LieType.Universal.SpecialLinear.statedClassicalModel_center_quotient 2 K hadm hK⟩
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (zSEquiv K) hmodel
+  exact Blueprint.LieModel.of_mulEquiv (zSEquiv K) hmodel
 
 end Model
 

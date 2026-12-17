@@ -1,8 +1,10 @@
 module
 
-public import CFSG.Sporadic.SuzOddCore.SmallChainCheck
 public import CFSG.Sporadic.SuzOddCore.Family
 public import CFSG.Certificates.NativeSchreierCard
+import Certificates.Kernel.Sporadic.OddCore.Suz2289
+import Certificates.Kernel.Sporadic.Suz.Order2306
+public import CFSG.Sporadic.SuzOddCore.SmallChainCheckInputs
 
 public noncomputable section
 
@@ -41,7 +43,7 @@ theorem smallBase_vals : (smallBase.map Fin.val).toArray = smallBaseNat.toArray 
 
 theorem smallArr_inv {k : ℕ} (hk : k < 14) :
     isInvA 1782 (smallArr k) (invCand 1782 (smallArr k)) = true :=
-  (Bool.and_eq_true_iff.1 (arrays_check.2.1 k hk)).2
+  (Bool.and_eq_true_iff.1 (CertificateChecks.KernelSpor.OddCore.arrays.2.1 k hk)).2
 
 theorem smallChain_arrays :
     ChainArrays smallChain smallGenArrs smallStrongArrs smallBaseNat.toArray smallDerivs := by
@@ -57,23 +59,13 @@ theorem smallChain_arrays :
 
 theorem smallChain_valid :
     ValidSchreier smallChain :=
-  (validSchreier_of_chainOK smallChain_arrays (by norm_num) smallChain_check.1).1
-
-theorem smallChain_orbitSizes :
-    rawOrbitSizes 1782 smallStrongArrs smallBaseNat.toArray = [1782, 416, 100, 63, 32, 3] :=
-  smallChain_check.2.1
-
-theorem suzM_card_chain :
-    Nat.card suzM = 448345497600 := by
-  rw [← smallChain_originalSubgroup, card_originalSubgroup_of_chainOK smallChain_arrays
-    (by norm_num) smallChain_check.1, smallChain_orbitSizes]
-  rfl
+  (validSchreier_of_chainOK smallChain_arrays (by norm_num) CertificateChecks.KernelSpor.Suz2306.facts.1).1
 
 theorem mem_suzM_iff_siftA
     {g : Array ℕ} {G : Equiv.Perm (Fin 1782)} (hG : Rep 1782 g G) :
     siftA 1782 smallLevels smallBaseNat.toArray 0 g = true ↔ G ∈ suzM := by
   rw [← smallChain_originalSubgroup]
-  exact siftA_iff_mem_originalSubgroup smallChain_arrays (by norm_num) smallChain_check.1 hG
+  exact siftA_iff_mem_originalSubgroup smallChain_arrays (by norm_num) CertificateChecks.KernelSpor.Suz2306.facts.1 hG
 
 theorem smallStrong_mem
     {j : ℕ} (hj : j < 12) : permC 1782 (smallArr (j + 2)) ∈ suzM := by
@@ -92,7 +84,7 @@ theorem suzM_centralizer :
   have hcm : ∀ m ∈ suzM, m * c = c * m := fun m hm => Subgroup.mem_centralizer_iff.1 hc m hm
   have h0 : c 0 = 0 := by
     by_contra hne
-    obtain ⟨j, hj, hmove⟩ := smallChain_check.2.2.2.2.2.2.2 (c 0) (c 0).2 (fun h => hne (Fin.ext h))
+    obtain ⟨j, hj, hmove⟩ := CertificateChecks.KernelSpor.Suz2306.facts.2.2.2.2.2.2.2 (c 0) (c 0).2 (fun h => hne (Fin.ext h))
     have hj12 : j < 12 := by
       have := List.mem_range.1 (List.mem_filter.1 hj).1
       rwa [smallStrongArrs_size] at this
@@ -118,7 +110,7 @@ theorem suzM_centralizer :
 
 theorem suzV_sq :
     suzV * suzV = 1 := by
-  have h := eq_of_eqA (rep_compA rep_v rep_v) rep_idA smallChain_check.2.2.1
+  have h := eq_of_eqA (rep_compA rep_v rep_v) rep_idA CertificateChecks.KernelSpor.Suz2306.facts.2.2.1
   exact h
 
 theorem suzV_inv : suzV⁻¹ = suzV := by
@@ -128,22 +120,22 @@ theorem suzV_ne_one : suzV ≠ 1 := by
   intro h
   have h0 := rep_v 0
   rw [h, Equiv.Perm.one_apply] at h0
-  exact smallChain_check.2.2.2.1 h0
+  exact CertificateChecks.KernelSpor.Suz2306.facts.2.2.2.1 h0
 
 theorem suzV_not_mem :
     suzV ∉ suzM := by
-  rw [← mem_suzM_iff_siftA rep_v, smallChain_check.2.2.2.2.1]
+  rw [← mem_suzM_iff_siftA rep_v, CertificateChecks.KernelSpor.Suz2306.facts.2.2.2.2.1]
   simp
 
 theorem suzV_conj_b0 :
     suzV * suzB0 * suzV⁻¹ ∈ suzM := by
   rw [suzV_inv, mul_assoc, ← mem_suzM_iff_siftA (rep_compA rep_v (rep_compA rep_b0 rep_v))]
-  exact smallChain_check.2.2.2.2.2.1
+  exact CertificateChecks.KernelSpor.Suz2306.facts.2.2.2.2.2.1
 
 theorem suzV_conj_b1 :
     suzV * suzB1 * suzV⁻¹ ∈ suzM := by
   rw [suzV_inv, mul_assoc, ← mem_suzM_iff_siftA (rep_compA rep_v (rep_compA rep_b1 rep_v))]
-  exact smallChain_check.2.2.2.2.2.2.1
+  exact CertificateChecks.KernelSpor.Suz2306.facts.2.2.2.2.2.2.1
 
 theorem suzV_conj_mem
     {m : Equiv.Perm (Fin 1782)} (hm : m ∈ suzM) : suzV * m * suzV⁻¹ ∈ suzM := by
@@ -251,7 +243,20 @@ theorem suzT_card :
     Nat.card suzT = 896690995200 := by
   have h := (suzM.subgroupOf suzT).card_mul_index
   rw [suzM_index_T, Nat.card_congr (Subgroup.subgroupOfEquivOfLe suzM_le_suzT).toEquiv,
-    suzM_card_chain] at h
+    CFSG.Sporadic.SuzOddCore.suzM_card] at h
   omega
 
 end CFSG.Sporadic.SuzOddCore
+
+end
+
+namespace CFSG.RankThree.PartOne
+open Subgroup
+open CFSG
+open CFSG.Sporadic.SuzOddCore
+open scoped Pointwise
+
+public theorem suz_card_le : Nat.card suzT ≤ 2 * Nat.card suzM := by
+  rw [suzT_card, suzM_card]
+
+end CFSG.RankThree.PartOne

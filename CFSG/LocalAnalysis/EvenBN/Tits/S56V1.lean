@@ -249,3 +249,24 @@ theorem Hyp.s56_card_V (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : d.
 end Data
 
 end CFSG.LocalAnalysis.EvenBN.Tits
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.N.P4
+open Subgroup
+open scoped Pointwise
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {d : Data G}
+
+public theorem E_eq_V_inf_centralizer (h49 : d.Thm49Statement) (hd : d.Hyp) :
+    d.E = d.s56V ⊓ centralizer ({d.t} : Set G) := by
+  apply le_antisymm
+  · intro e he
+    exact Subgroup.mem_inf.2 ⟨hd.s56_E_le_V h49 he,
+      Subgroup.mem_centralizer_singleton_iff.2 (hd.L_comm_t (d.s56_E_le_L he))⟩
+  · intro v hv
+    obtain ⟨hvV, hvt⟩ := Subgroup.mem_inf.1 hv
+    have hε : d.s56Eps v = 1 := hd.s56_eps_of_comm (Subgroup.mem_centralizer_singleton_iff.1 hvt)
+    exact (hd.s56_V_eps_eq_one_iff h49 hvV).1 hε
+
+end CFSG.LocalAnalysis.EvenBN.Tits.N.P4

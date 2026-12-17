@@ -5,6 +5,7 @@ public import TauCeti.LinearAlgebra.Matrix.Cartan.Classical
 public import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.SimpleRoots
 public import CFSG.LieType.Chevalley.LangRootArithmeticDet
 import Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -38,38 +39,6 @@ theorem levTwoS4c_le_rank_of_minor {p : ℕ} (hp : p.Prime) {n m : ℕ}
   calc m = _ := h2.symm
     _ ≤ _ := Matrix.rank_submatrix_le _ e e
 
-private theorem levTwoS4c_not_dvd_one_two_four {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {c : ℤ}
-    (hc : c = 1 ∨ c = 2 ∨ c = 4) : ¬ (p : ℤ) ∣ c := by
-  rintro h
-  rcases hc with rfl | rfl | rfl
-  · exact hp.ne_one (Nat.dvd_one.1 (Int.natCast_dvd_natCast.1 h))
-  · exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (Int.natCast_dvd_natCast.1 h))
-  · have h2 : p ∣ 2 := by
-      apply hp.dvd_of_dvd_pow (n := 2)
-      simpa using Int.natCast_dvd_natCast.1 h
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h2)
-
-theorem levTwoS4c_det_A (n : ℕ) : (CartanMatrix.A n).det = (n : ℤ) + 1 :=
-  CartanMatrix.A_det n
-
-theorem levTwoS4c_det_B {n : ℕ} (hn : 0 < n) : (CartanMatrix.B n).det = 2 :=
-  CartanMatrix.B_det hn
-
-theorem levTwoS4c_det_D {n : ℕ} (hn : 2 ≤ n) : (CartanMatrix.D n).det = 4 :=
-  CartanMatrix.D_det hn
-
-theorem levTwoS4c_det_E6 : (CartanMatrix.E 6).det = 3 := by
-  rw [← CFSG.LieType.Chevalley.laplaceDet_eq_det]; decide +kernel
-
-theorem levTwoS4c_det_E7 : (CartanMatrix.E 7).det = 2 := by
-  rw [← CFSG.LieType.Chevalley.laplaceDet_eq_det]; decide +kernel
-
-theorem levTwoS4c_det_E8 : (CartanMatrix.E 8).det = 1 := by
-  rw [← CFSG.LieType.Chevalley.laplaceDet_eq_det]; decide +kernel
-
-theorem levTwoS4c_det_F4 : (CartanMatrix.F₄).det = 1 := by
-  rw [← CFSG.LieType.Chevalley.laplaceDet_eq_det]; decide +kernel
-
 def levTwoS4c_embA (n : ℕ) : Fin (n - 1) → Fin n := fun i => ⟨i.1, by omega⟩
 
 theorem levTwoS4c_det_A_minor {n : ℕ} (hn : 1 ≤ n) :
@@ -99,7 +68,7 @@ theorem levTwoS4c_rankPair (T : LevTwoType) (hT : T.Valid) (p : ℕ) (hp : p.Pri
         change n ≤ Matrix.rank ((CartanMatrix.A n).map (Int.castRingHom (ZMod p))) + 1
         have hn : 1 ≤ n := hT
         by_cases hpdiv : (p : ℤ) ∣ (CartanMatrix.A n).det
-        · have hpn1 : (p : ℤ) ∣ (n : ℤ) + 1 := by rwa [levTwoS4c_det_A n] at hpdiv
+        · have hpn1 : (p : ℤ) ∣ (n : ℤ) + 1 := by rwa [CartanMatrix.A_det n] at hpdiv
           have hpndvd : ¬ (p : ℤ) ∣ (n : ℤ) := by
             intro hpn
             have h1 : (p : ℤ) ∣ (1 : ℤ) := by
@@ -119,46 +88,50 @@ theorem levTwoS4c_rankPair (T : LevTwoType) (hT : T.Valid) (p : ℕ) (hp : p.Pri
         have h2n : 2 ≤ n := hT
         have hn : 0 < n := by omega
         have hndvd : ¬ (p : ℤ) ∣ (CartanMatrix.B n).det := by
-          rw [levTwoS4c_det_B hn]
-          exact levTwoS4c_not_dvd_one_two_four hp hp2 (Or.inr (Or.inl rfl))
+          rw [CartanMatrix.B_det hn]
+          exact ggTor_not_dvd_small hp hp2 (Or.inr (Or.inl rfl))
         have := levTwoS4c_rank_of_det_ne_zero hp (CartanMatrix.B n) hndvd
         omega
     | D n =>
-        change n ≤ Matrix.rank ((CartanMatrix.D n).map (Int.castRingHom (ZMod p))) + 1
+        change n ≤ Matrix.rank (((CartanMatrix.D n).submatrix Fin.rev Fin.rev).map
+          (Int.castRingHom (ZMod p))) + 1
         have hn4 : 4 ≤ n := hT
         have hn : 2 ≤ n := by omega
-        have hndvd : ¬ (p : ℤ) ∣ (CartanMatrix.D n).det := by
-          rw [levTwoS4c_det_D hn]
-          exact levTwoS4c_not_dvd_one_two_four hp hp2 (Or.inr (Or.inr rfl))
-        have := levTwoS4c_rank_of_det_ne_zero hp (CartanMatrix.D n) hndvd
+        have hndvd : ¬ (p : ℤ) ∣ ((CartanMatrix.D n).submatrix Fin.rev Fin.rev).det := by
+          rw [show (CartanMatrix.D n).submatrix Fin.rev Fin.rev =
+              (CartanMatrix.D n).submatrix Fin.revPerm Fin.revPerm from rfl,
+            Matrix.det_submatrix_equiv_self, CartanMatrix.D_det hn]
+          exact ggTor_not_dvd_small hp hp2 (Or.inr (Or.inr rfl))
+        have := levTwoS4c_rank_of_det_ne_zero hp ((CartanMatrix.D n).submatrix Fin.rev Fin.rev)
+          hndvd
         omega
     | E6 =>
         change 6 ≤ Matrix.rank ((CartanMatrix.E 6).map (Int.castRingHom (ZMod p))) + 1
         have hminor : ¬ (p : ℤ) ∣
             ((CartanMatrix.E 6).submatrix levTwoS4c_embE6 levTwoS4c_embE6).det := by
           rw [levTwoS4c_det_E6_minor]
-          exact levTwoS4c_not_dvd_one_two_four hp hp2 (Or.inr (Or.inr rfl))
+          exact ggTor_not_dvd_small hp hp2 (Or.inr (Or.inr rfl))
         have := levTwoS4c_le_rank_of_minor hp (CartanMatrix.E 6) levTwoS4c_embE6 hminor
         omega
     | E7 =>
         change 7 ≤ Matrix.rank ((CartanMatrix.E 7).map (Int.castRingHom (ZMod p))) + 1
         have hndvd : ¬ (p : ℤ) ∣ (CartanMatrix.E 7).det := by
-          rw [levTwoS4c_det_E7]
-          exact levTwoS4c_not_dvd_one_two_four hp hp2 (Or.inr (Or.inl rfl))
+          rw [CartanMatrix.E₇_det]
+          exact ggTor_not_dvd_small hp hp2 (Or.inr (Or.inl rfl))
         have := levTwoS4c_rank_of_det_ne_zero hp (CartanMatrix.E 7) hndvd
         omega
     | E8 =>
         change 8 ≤ Matrix.rank ((CartanMatrix.E 8).map (Int.castRingHom (ZMod p))) + 1
         have hndvd : ¬ (p : ℤ) ∣ (CartanMatrix.E 8).det := by
-          rw [levTwoS4c_det_E8]
-          exact levTwoS4c_not_dvd_one_two_four hp hp2 (Or.inl rfl)
+          rw [CartanMatrix.E₈_det]
+          exact ggTor_not_dvd_small hp hp2 (Or.inl rfl)
         have := levTwoS4c_rank_of_det_ne_zero hp (CartanMatrix.E 8) hndvd
         omega
     | F4 =>
         change 4 ≤ Matrix.rank ((CartanMatrix.F₄).map (Int.castRingHom (ZMod p))) + 1
         have hndvd : ¬ (p : ℤ) ∣ (CartanMatrix.F₄).det := by
-          rw [levTwoS4c_det_F4]
-          exact levTwoS4c_not_dvd_one_two_four hp hp2 (Or.inl rfl)
+          rw [CartanMatrix.F₄_det]
+          exact ggTor_not_dvd_small hp hp2 (Or.inl rfl)
         have := levTwoS4c_rank_of_det_ne_zero hp (CartanMatrix.F₄) hndvd
         omega
   · intro h

@@ -8,6 +8,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -289,7 +290,7 @@ private theorem root_coord_eq_of_comm (hp2 : p ≠ 2) (hn : 3 ≤ n)
   have hTx : T x = -x := by
     rw [hTapply, hfx]
     module
-  have hx0 : x ≠ 0 := (ne_zero_of_two (zmod_two_ne_zero hp2) hfx).1
+  have hx0 : x ≠ 0 := (ne_zero_of_two (two_ne_zero_of_ne_two hp2) hfx).1
   have htrans : ∀ i j : Fin n,
       coordPerm p n (Equiv.swap i.castSucc j.castSucc) x = x := by
     intro i j
@@ -337,7 +338,7 @@ private theorem root_coord_eq_of_comm (hp2 : p ≠ 2) (hn : 3 ≤ n)
           have h' : x m = -x m := by simpa using h
           have h2' : x m + x m = 0 := eq_neg_iff_add_eq_zero.mp h'
           have h2 : (2 : ZMod p) * x m = 0 := by rw [two_mul]; exact h2'
-          exact (mul_eq_zero.mp h2).resolve_left (zmod_two_ne_zero hp2)
+          exact (mul_eq_zero.mp h2).resolve_left (two_ne_zero_of_ne_two hp2)
         have hxj : x j.castSucc = -x i.castSucc := by
           have h := congrArg (fun y => y i.castSucc) hlam
           rw [coordPerm_apply, Pi.smul_apply, hlamneg] at h
@@ -454,7 +455,7 @@ theorem exists_shape_of_comm_braid (hp2 : p ≠ 2) (hn : 3 ≤ n)
     have hzero : (f (coordPerm p n τ v) - f v) • x = 0 := by
       rw [sub_smul, hcancel, sub_self]
     exact sub_eq_zero.mp ((smul_eq_zero.mp hzero).resolve_right (by
-      have hx0 : x ≠ 0 := (ne_zero_of_two (zmod_two_ne_zero hp2) hfx).1
+      have hx0 : x ≠ 0 := (ne_zero_of_two (two_ne_zero_of_ne_two hp2) hfx).1
       exact hx0))
   let A : ZMod p := f (Pi.single i0.castSucc 1)
   let B : ZMod p := f (Pi.single (Fin.last n) 1)
@@ -520,7 +521,7 @@ theorem exists_shape_of_comm_braid (hp2 : p ≠ 2) (hn : 3 ≤ n)
       _ = reflection (swapForm_swapRoot (p := p) (n := n) hjn) := h
       _ = t := ht_refl.symm
       _ = coordPerm p n (Equiv.swap j.castSucc j.succ) := rfl
-  have hcross := reflection_mul_reflection_pow_three_cross (zmod_two_ne_zero hp2) hfx
+  have hcross := reflection_mul_reflection_pow_three_cross (two_ne_zero_of_ne_two hp2) hfx
     (swapForm_swapRoot (p := p) (n := n) hjn) h3 hdistinct
   have hfroot : f (swapRoot p n j.castSucc j.succ) = A - B := by
     rw [swapRoot, map_sub, hcoeff j, hjsucc]
@@ -708,7 +709,7 @@ theorem eq_kThreeRefl_or_transvection (hp2 : p ≠ 2) (hn : 3 ≤ n)
   have hh0 : h ≠ 0 := by
     intro h0
     rw [h0, map_zero] at hαh
-    exact (zmod_two_ne_zero hp2) hαh.symm
+    exact (two_ne_zero_of_ne_two hp2) hαh.symm
   have hh'0 : h' ≠ 0 := by
     intro h0
     have ht_h' : t h' = h := by
@@ -814,7 +815,7 @@ theorem eq_kThreeRefl_or_transvection (hp2 : p ≠ 2) (hn : 3 ≤ n)
     exact h
   rcases hpair' with hsq | hcube
   ·
-    have hcross := reflection_mul_reflection_pow_two_cross (zmod_two_ne_zero hp2) hα'
+    have hcross := reflection_mul_reflection_pow_two_cross (two_ne_zero_of_ne_two hp2) hα'
       (kCoroot_kRoot p n) hsq hne''
     have hu0 : u = 0 := by
       have := hcross.2
@@ -840,7 +841,7 @@ theorem eq_kThreeRefl_or_transvection (hp2 : p ≠ 2) (hn : 3 ≤ n)
       simp
       ring
   ·
-    have hcross := reflection_mul_reflection_pow_three_cross (zmod_two_ne_zero hp2) hα'
+    have hcross := reflection_mul_reflection_pow_three_cross (two_ne_zero_of_ne_two hp2) hα'
       (kCoroot_kRoot p n) hcube hne''
     have hu_eq : u * (((n : ZMod p) + 2) * c + 1) = 1 := by
       rw [← hα'k, ← hα'u, mul_comm]
@@ -1050,7 +1051,7 @@ theorem GGFarCtx.eq_kThreeRefl_of_pairings (hC : GGFarCtx p Bs φ₁ φ₂ x y)
         rw [kRoot, Pi.add_apply, Pi.one_apply, Pi.single_eq_same]
         norm_num
       rw [hkw0, Pi.zero_apply] at h2
-      exact (zmod_two_ne_zero hC.odd) h2.symm
+      exact (two_ne_zero_of_ne_two hC.odd) h2.symm
     have htrans : GGIsTransvection p (r * hC.permAut₂ (Equiv.swap j.castSucc j.succ)) :=
       ggIsTransvection_of_apply κ hkw hβne hβroot happly
     exact hNT _ (mul_mem_ggInduced hr_ind hba_ind) htrans

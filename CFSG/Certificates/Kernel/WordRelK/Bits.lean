@@ -118,22 +118,6 @@ theorem okT_ok {ℓ : XLetter} (h : okT ℓ = true) : ℓ.ok = true := by
 
 @[expose] def Canon (y : Model.Pauli) : Prop := y.2.1 < 4096 ∧ y.2.2 < 4096
 
-private theorem packN_lt (f : Nat → Bool) : ∀ n, Model.packN f n < 2 ^ n
-  | 0 => by
-    rw [Model.packN]
-    decide
-  | n + 1 => by
-    rw [Model.packN]
-    refine Nat.or_lt_two_pow (lt_trans (packN_lt f n) (Nat.pow_lt_pow_right (by decide)
-      (Nat.lt_succ_self n))) ?_
-    split
-    · exact Nat.pow_lt_pow_right (by decide) (Nat.lt_succ_self n)
-    · exact Nat.two_pow_pos _
-
-private theorem dualN_lt (v : Nat) : Model.dualN v < 4096 := packN_lt _ 12
-
-private theorem coeffN_lt (v : Nat) : Model.coeffN v < 4096 := packN_lt _ 12
-
 private theorem thetaRec_lt (a : Nat) : ∀ n, Model.thetaRec n a < 4096
   | 0 => by
     rw [Model.thetaRec]
@@ -141,8 +125,8 @@ private theorem thetaRec_lt (a : Nat) : ∀ n, Model.thetaRec n a < 4096
   | n + 1 => by
     rw [Model.thetaRec]
     split
-    · exact Nat.xor_lt_two_pow (n := 12) (Nat.xor_lt_two_pow (thetaRec_lt a n) (packN_lt _ 12))
-        (dualN_lt _)
+    · exact Nat.xor_lt_two_pow (n := 12) (Nat.xor_lt_two_pow (thetaRec_lt a n) (KDense.KeysOKAux.packN_lt' _ 12))
+        (KDense.KeysOKAux.dualN_lt' _)
     · exact thetaRec_lt a n
 
 private theorem thetaN_lt (a : Nat) : Model.thetaN a < 4096 := thetaRec_lt a 12
@@ -154,7 +138,7 @@ theorem conjPauliN_canon (q : Model.Pauli) {y : Model.Pauli} (hy : Canon y) :
     Canon (Model.conjPauliN q y) := hy
 
 theorem conjPermN_canon (p : Array Nat) (y : Model.Pauli) : Canon (Model.conjPermN p y) :=
-  ⟨coeffN_lt _, Nat.xor_lt_two_pow (n := 12) (thetaN_lt _) (dualN_lt _)⟩
+  ⟨Rep4371X.coeffN_lt _, Nat.xor_lt_two_pow (n := 12) (thetaN_lt _) (KDense.KeysOKAux.dualN_lt' _)⟩
 
 theorem conjYN_canon {a : Nat} (ha : a < 4096) {y : Model.Pauli} (hy : Canon y) :
     Canon (Model.conjYN a y) := by
@@ -167,7 +151,7 @@ theorem conjYN_canon {a : Nat} (ha : a < 4096) {y : Model.Pauli} (hy : Canon y) 
   · split
     · exact ha
     · decide
-  · refine Nat.xor_lt_two_pow (Nat.xor_lt_two_pow (by decide) (dualN_lt _)) (Nat.xor_lt_two_pow ?_ hyd)
+  · refine Nat.xor_lt_two_pow (Nat.xor_lt_two_pow (by decide) (KDense.KeysOKAux.dualN_lt' _)) (Nat.xor_lt_two_pow ?_ hyd)
     split
     · exact thetaN_lt _
     · decide

@@ -20,8 +20,6 @@ local notation "OM'" => ordMat 5 133 13 1729
 
 attribute [local irreducible] lamP rowP pGenJ eAux
 
-theorem sbE (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem lamRow_spec {P c : ℕ} : ∀ (l : List ℕ) (i : ℕ), lamRow P c l i = true →
     ∀ k (hk : k < l.length), fld2 P l[k] = (fld2 P (i + k) + c) % 3
   | [], _, _, k, hk => absurd hk (by simp)
@@ -144,7 +142,7 @@ theorem rowP_get {j : ℕ} (hj : j ∈ [1, 3, 4, 5]) {i : ℕ} (hi : i < 729) :
   have h := rows_ok
   rw [List.all_eq_true] at h
   have := h j hj
-  rw [sbE] at this
+  rw [CFSG.KS.Raw.strictB_eq] at this
   have e := rowChk_spec _ 0 this i (by rw [row_len hj6]; exact hi)
   rw [zero_add] at e
   rw [e, row_get]
@@ -167,12 +165,12 @@ theorem lab_lt (i : ℕ) : lab i < 3 := Nat.mod_lt _ (by norm_num)
 
 theorem lab_zero : lab 0 = 0 := by
   have h := lam_ok
-  rw [sbE, Bool.and_eq_true] at h
+  rw [CFSG.KS.Raw.strictB_eq, Bool.and_eq_true] at h
   rw [lab, Nat.eq_of_beq_eq_true h.1]
 
 theorem lab_L {j i : ℕ} (hj : j < 6) (hi : i < 729) : lab (Lt j i) = (lab i + cG j) % 3 := by
   have h := lam_ok
-  rw [sbE, Bool.and_eq_true, List.all_eq_true] at h
+  rw [CFSG.KS.Raw.strictB_eq, Bool.and_eq_true, List.all_eq_true] at h
   have := lamRow_spec _ 0 (h.2 j (List.mem_range.2 hj)) i (by rw [row_len hj]; exact hi)
   rw [row_get, zero_add] at this
   rw [lab, lab, this]
@@ -241,7 +239,7 @@ theorem mem_rL {i : ℕ} : i ∈ rL ↔ i < 729 ∧ lab i = 0 := by
 
 theorem rL_length : rL.length = 243 := by
   have h := cnt_ok
-  rw [sbE] at h
+  rw [CFSG.KS.Raw.strictB_eq] at h
   exact Nat.eq_of_beq_eq_true h
 
 theorem card_RJ :
@@ -270,7 +268,7 @@ theorem main_parts : CFSG.Decide.bitsetNodup (dList (rowP 1) (rowP 3) (rowP 4) (
     (∀ t ∈ WT, t ∈ dList (rowP 1) (rowP 3) (rowP 4) (rowP 5)) ∧
     clsOK lamP (itR (rowP 5) 1 0) (itR (rowP 5) 2 0) FAData.wClass.toList 0 = true := by
   have h := main_ok
-  simp only [sbE] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   unfold mainK gComm at h
   simp only [Bool.and_eq_true, Bool.not_eq_true', List.all_eq_true, List.contains_iff_mem] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h13⟩, h14⟩, h15⟩, h34⟩, h35⟩, h45⟩, c1⟩, c3⟩, c4⟩, c5⟩, n5⟩, hw⟩,
@@ -430,7 +428,7 @@ theorem wit_conj
     exact hw _ (List.getElem_mem _) l hl'
   have h := wit_get hk
   unfold witK at h
-  rw [sbE] at h
+  rw [CFSG.KS.Raw.strictB_eq] at h
   obtain ⟨cW, mW⟩ := liftM_eJ hwk
   obtain ⟨cr, mr⟩ := EM_eJ hr
   obtain ⟨ct, mt⟩ := EM_eJ ht

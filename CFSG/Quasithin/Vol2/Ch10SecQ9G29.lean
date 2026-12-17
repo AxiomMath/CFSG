@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ9G28
 public import CFSG.Quasithin.Vol2.Ch10SecC9C3
 public import CFSG.Quasithin.Vol2.Ch10SecC9Ctx
 public import CFSG.Quasithin.Vol2.Ch10SecC9Diag
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -25,11 +28,11 @@ theorem fsuUL_inf_centralizer_ne_bot (hyp : Hyp10 G T L I) (h1011 : Stmt10_1_1) 
     (SecA.le_fsuL0 T L).trans (SecA.fsuL0_le_normalizer_fsuVM T L I)
   have hV1V : fsuUL T L I ≤ fsuVM T L I := commutator_le_left_of_le_normalizer hLN
   have hcomm : ∀ a ∈ fsuUL T L I, ∀ b ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆, a * b = b * a :=
-    fun a ha b hb => B2F.isElemAbelian_comm hV (hV1V ha)
+    fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV (hV1V ha)
       (commutator_le_left_of_le_normalizer ((SecA.conjugate_le_fsuL0 ht).trans
         (SecA.fsuL0_le_normalizer_fsuVM T L I)) hb)
   have hcV : c ∈ fsuUL T L I ⊔ ⁅fsuVM T L I, CFSG.conjugate L t⁆ := hVeq ▸ hc.1
-  obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := exists_mul_of_mem_sup hcomm hcV
+  obtain ⟨v₁, hv₁, v₂, hv₂, rfl⟩ := exists_mul_of_mem_sup' hcomm hcV
   have hcL0 : ∀ x ∈ fsuL0 T L, x * (v₁ * v₂) = v₁ * v₂ * x := fun x hx =>
     Subgroup.mem_centralizer_iff.mp hc.2 x hx
   by_cases h1 : v₁ = 1
@@ -38,14 +41,14 @@ theorem fsuUL_inf_centralizer_ne_bot (hyp : Hyp10 G T L I) (h1011 : Stmt10_1_1) 
     rw [one_mul] at hc1' hcL0
     have hv₂' : t * v₂ * t⁻¹ ∈ fsuUL T L I := by
       rw [← SecA.conjugate_commutator_fsuVM (I := I) (SecA.le_fsuM T L ht),
-        SecA.mem_conjugate_iff] at hv₂
+        ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hv₂
       exact hv₂
     refine (Subgroup.ne_bot_iff_exists_ne_one).mpr ⟨⟨t * v₂ * t⁻¹, hv₂', ?_⟩, ?_⟩
     · show t * v₂ * t⁻¹ ∈ Subgroup.centralizer (L : Set G)
       rw [Subgroup.mem_centralizer_iff]
       intro l hl
       have hlt : t⁻¹ * l * t ∈ fsuL0 T L := SecA.conjugate_le_fsuL0 ht (by
-        rw [SecA.mem_conjugate_iff]; simpa [mul_assoc] using hl)
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]; simpa [mul_assoc] using hl)
       have h2 := hcL0 _ hlt
       calc l * (t * v₂ * t⁻¹) = t * ((t⁻¹ * l * t) * v₂) * t⁻¹ := by group
         _ = t * (v₂ * (t⁻¹ * l * t)) * t⁻¹ := by rw [h2]

@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.C1GNA7Base
 public import CFSG.Quasithin.Background.InternalSecB51
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Quot
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -22,7 +23,7 @@ theorem b53Hyp_autI {H V : Subgroup G} (hSQ : IsSQTKTC H) (hVred : IsTwoReducedI
     B53Hyp (ffJ (autI hVred.2.2.1 H)) := by
   have : IsMulCommutative ↥V := hVred.2.2.1.1
   have hS : SQTKGroup ↥H := C1GN.isSQTKTC_iff_sqtkGroup.1 hSQ
-  have hO2 : pCoreOf 2 (autOn H V) = ⊥ := L246C127.pCoreOf_autI_eq_bot hVred.2.2.1 hVred
+  have hO2 : pCoreOf 2 (autOn H V) = ⊥ := C1Pack.pCoreOf_autI_eq_bot hVred.2.2.1 hVred
   exact InternalSec.b53Hyp_ffJ_autOn hVred.2.1 hS hO2
 
 omit [Finite G] in
@@ -65,7 +66,7 @@ theorem le_ffJ_autI {H T V L : Subgroup G} (hVred : IsTwoReducedIn H V) (hT : Is
   have hTN : thompsonJ T ≤ Subgroup.normalizer (V : Set G) :=
     ((B6.thompsonJ_le T).trans hT.1).trans hVred.2.1
   have hquasi : CFSG.Open.IsQuasisimple ↥(autI hVred.2.2.1 L) :=
-    B1Red.isQuasisimple_to_open (autI_isQuasisimple_of_quasiData hVred hL hq)
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native (autI_isQuasisimple_of_quasiData hVred hL hq)
   have hcomp : CFSG.Open.IsComponentOf (autI hVred.2.2.1 L) (autI hVred.2.2.1 H) :=
     CFSG.Quasithin.LJ.isComponentOf_autI hVred.2.2.1 hVred.2.1 hL hquasi
   have hcomp' := CFSG.Quasithin.isComponentOf_iff_subgroupOf.1 hcomp
@@ -104,7 +105,7 @@ theorem ffJ_le_normalizer_autI {H V L : Subgroup G} (hVred : IsTwoReducedIn H V)
       x ∈ Subgroup.normalizer ((autI hVred.2.2.1 L : Subgroup (MulAut (IntMod V hVred.2.2.1))) :
         Set (MulAut (IntMod V hVred.2.2.1))) := by
   have hquasi : CFSG.Open.IsQuasisimple ↥(autI hVred.2.2.1 L) :=
-    B1Red.isQuasisimple_to_open (autI_isQuasisimple_of_quasiData hVred hL hq)
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native (autI_isQuasisimple_of_quasiData hVred hL hq)
   have hcomp : CFSG.Open.IsComponentOf (autI hVred.2.2.1 L) (autI hVred.2.2.1 H) :=
     CFSG.Quasithin.LJ.isComponentOf_autI hVred.2.2.1 hVred.2.1 hL hquasi
   have hle : ffJ (autI hVred.2.2.1 H) ≤

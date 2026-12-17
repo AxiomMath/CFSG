@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.A15NoBlockOrbitAux
 import CFSG.LocalAnalysis.AGLEmbedding.A15OddCore
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveComponents
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.CaseThreeA15Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

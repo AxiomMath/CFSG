@@ -4,6 +4,10 @@ public import Certificates.Data.TitsAschbacherE32Pairs
 public import Certificates.Kernel.EvenBN.Lists
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Certificate7050Base
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -48,8 +52,8 @@ theorem pair_eq {m₁ m₂ : Nat} (h1 : m₁ < 32) (h2 : m₂ < 32) :
     Certificates.TitsAschbacherE32.pairOK (EL.map (unpack 1755 11)) m₁ m₂ = pairK m₁ m₂ := by
   have l1 : m₁ < EL.length := by rw [EL_len]; exact h1
   have l2 : m₂ < EL.length := by rw [EL_len]; exact h2
-  have ca := eArrs_eq.2 _ (getD_mem l1)
-  have cb := eArrs_eq.2 _ (getD_mem l2)
+  have ca := eArrs_eq.2 _ (CFSG.getD_mem l1)
+  have cb := eArrs_eq.2 _ (CFSG.getD_mem l2)
   obtain ⟨hz, cz⟩ := v_eq (i := 12) (by decide)
   unfold Certificates.TitsAschbacherE32.pairOK pairK
   simp only []
@@ -57,13 +61,13 @@ theorem pair_eq {m₁ m₂ : Nat} (h1 : m₁ < 32) (h2 : m₂ < 32) :
     CertificateChecks.KernelSporSch.TitsCentral.id_eq, eqU ca canId, eqU ca cz, eqU cb canId, eqU cb cz,
     eqU cb ca, cmpU ca cz, eqU cb (cmpC ca cz)]
   congr 1
-  refine any_congr_mem fun e he => ?_
+  refine CFSG.KTabPack.any_congr_mem fun e he => ?_
   cases hl : jLetters e.2.2
   · simp only [Bool.and_false, Bool.false_and]
   · obtain ⟨hj, cj⟩ := jW hl
     unfold commA conjToA
     rw [hj, cmpU cj ca, cmpU ca cj, eqU (cmpC cj ca) (cmpC ca cj), cmpU cj cb, cmpU cb cz,
-      cmpU (cmpC cb cz) cj, eqU (cmpC cj cb) (cmpC (cmpC cb cz) cj), strictB_app]
+      cmpU (cmpC cb cz) cj, eqU (cmpC cj cb) (cmpC (cmpC cb cz) cj), CFSG.KS.PF.strictB_eqP]
     simp only [Bool.and_assoc]
     rfl
 
@@ -71,7 +75,7 @@ theorem tits_e32_pair_check_0 : pairCheck () = true := by
   unfold pairCheck
   simp only []
   rw [eArrs_eq.1]
-  rw [all_congr_mem fun m₁ hm₁ => all_congr_mem fun m₂ hm₂ =>
+  rw [CFSG.all_eq_of fun m₁ hm₁ => CFSG.all_eq_of fun m₂ hm₂ =>
     pair_eq (List.mem_range.1 hm₁) (List.mem_range.1 hm₂)]
   refine List.all_eq_true.2 fun m₁ hm₁ => ?_
   have h := List.mem_range.1 hm₁
@@ -88,8 +92,5 @@ end CertificateChecks.Batch27582
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate27582 : Certificates.TitsAschbacherE32.pairCheck () = true := by
-  exact CertificateChecks.Batch27582.tits_e32_pair_check_0
 
 end Certificates

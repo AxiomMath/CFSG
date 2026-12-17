@@ -29,10 +29,6 @@ theorem outerAutomizerIndex_modelV (S : Sylow 2 H) (e : (S : Subgroup H) ≃* Wr
     (Subgroup.centralizer_le_normalizer (modelV S e : Set H))]
   rfl
 
-theorem card_perm_fin_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  rfl
-
 end Indices
 
 section Model

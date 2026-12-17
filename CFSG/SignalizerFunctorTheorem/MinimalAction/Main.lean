@@ -13,14 +13,6 @@ namespace CFSG.SignalizerFunctorTheorem.MinimalAction
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem thompson_semidirect_centralizer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {P Q X : Subgroup G} (hP : IsPGroup p P) (hQ : Nat.Coprime p (Nat.card Q))
-    (hPQ : P ≤ Subgroup.normalizer (Q : Set G)) (hX : IsPGroup p X)
-    (hPX : P ≤ Subgroup.normalizer (X : Set G)) (hQX : Q ≤ Subgroup.normalizer (X : Set G))
-    (hC : X ⊓ Subgroup.centralizer (P : Set G) ≤ Subgroup.centralizer (Q : Set G)) :
-    X ≤ Subgroup.centralizer (Q : Set G) :=
-  thompson_main hp hp2 hP hQ hPQ hX hPX hQX hC
-
 theorem exists_elemAbelian_eight [Group.IsSolvable G]
     (hcore : CFSG.SignalizerFunctor.Helpers.primeSetCore (GroupType := G) ({2}ᶜ : Set ℕ) = ⊥)
     (hsix : ∃ x : G, orderOf x = 6) {d : G} (hd : IsPGroup 3 (Subgroup.zpowers d)) (hd1 : d ≠ 1)

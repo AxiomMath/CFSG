@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.Chevalley.SteinbergCBTrialityOrbitSemilinear
 public import CFSG.RankThree.Chevalley.SteinbergCBTrialityQuadraticDescent
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityToralMain
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -97,12 +98,6 @@ include hτ hσ₂ in
 theorem tau_comm_sigma₂ (c : K₂) : τ (σ₂.toRingHom c) = σ₂.toRingHom (τ c) := by
   change τ (σ₂ c) = σ₂ (τ c)
   rw [hτ, hσ₂, hσ₂, hτ, pow_right_comm]
-
-theorem pow_pow_eq_self_of_pow_eq {M : Type*} [Monoid M] {k : M} {q : ℕ} (hk : k ^ q = k)
-    (n : ℕ) : k ^ (q ^ n) = k := by
-  induction n with
-  | zero => rw [pow_zero, pow_one]
-  | succ n ih => rw [pow_succ, pow_mul, ih, hk]
 
 include hℓ hf hK hσ₂ hτ in
 theorem natCard_orbitFieldFixed_one (σ : K →+* K) (hσ : ∀ c, σ c = c ^ (ℓ ^ f)) :

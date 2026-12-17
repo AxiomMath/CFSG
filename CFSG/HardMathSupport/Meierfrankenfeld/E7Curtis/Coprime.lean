@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.E7Curtis.Tensor
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
 
 set_option linter.unusedSectionVars false
 
@@ -84,11 +86,6 @@ theorem eq_of_two_pow_modEq {n b b' : ℕ} (hb : b < n) (hb' : b' < n)
   have h6 : (2 : ℤ) ^ b' = 2 ^ b := by linarith
   exact (Nat.pow_right_injective (le_refl 2) (by exact_mod_cast h6)).symm
 
-theorem sum_range_two_pow (n : ℕ) : ∑ i ∈ Finset.range n, 2 ^ i = 2 ^ n - 1 := by
-  have := geom_two_pow 2 n (by norm_num)
-  simp only [Nat.add_one_sub_one, one_mul] at this
-  omega
-
 theorem sum_two_pow_cast_sub {J : Finset ℕ} {b : ℕ} (h : 2 ^ b ≤ ∑ i ∈ J, 2 ^ i) :
     ((∑ i ∈ J, 2 ^ i : ℕ) : ℤ) - 2 ^ b = ((∑ i ∈ J, 2 ^ i - 2 ^ b : ℕ) : ℤ) := by
   rw [Nat.cast_sub h]
@@ -150,7 +147,7 @@ theorem not_dvd_sum_add_two_pow {n : ℕ} {J : Finset ℕ} (hJ : ∀ i ∈ J, i 
   rw [hk3, mul_one] at hk
   have hsub : J ⊆ Finset.range n := fun i hi => Finset.mem_range.2 (hJ i hi)
   have hsd := Finset.sum_sdiff hsub (f := fun i => 2 ^ i)
-  rw [sum_range_two_pow] at hsd
+  rw [StandardType.sum_range_two_pow] at hsd
   have h5 : ∑ i ∈ Finset.range n \ J, 2 ^ i = ∑ i ∈ ({b} : Finset ℕ), 2 ^ i := by
     rw [Finset.sum_singleton]; omega
   have h6 := Finset.geomSum_injective (le_refl 2) h5
@@ -348,7 +345,7 @@ theorem node_bound [Module.Finite k V] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K
         have hJeq : J' = Finset.range 2 :=
           Finset.eq_of_subset_of_card_le hsub (by simp; omega)
         have : (2 ^ 2 - 1) ∣ (∑ i ∈ J', 2 ^ i) * c' := by
-          rw [hJeq, sum_range_two_pow]
+          rw [hJeq, StandardType.sum_range_two_pow]
           exact dvd_mul_right _ _
         have h1 := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.symm hcop) this
         norm_num at h1

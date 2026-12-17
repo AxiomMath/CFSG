@@ -136,7 +136,7 @@ theorem le_tauOf_loc {H T A : Subgroup G} (hT : IsSylowTwoOf T H) (hA : A ≤ T)
   refine sup_le ?_ ?_
   · intro a ha
     refine (E1.mem_tauOf_of_le hT.1).mpr ⟨hA ha, fun b hb => ?_⟩
-    have h := E1.commute_of_isElemAbelian hAab ha hb
+    have h := StandardType.a8nr_comm_of_mem hAab ha hb
     rw [commutatorElement_def, h]
     simp
   · intro o ho

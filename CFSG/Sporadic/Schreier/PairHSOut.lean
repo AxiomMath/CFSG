@@ -6,12 +6,10 @@ public import CFSG.Sporadic.Schreier.PairCounts
 public meta import CFSG.Sporadic.Schreier.PairHSCheck
 public meta import Certificates.Data.CFSGNative.PairSchreier.Core
 public meta import Certificates.Data.CFSGNative.PairSchreier.Counts
-public import Certificates.Certificate2218
-public import Certificates.Certificate2219
 public import Certificates.Certificate2222
-public import Certificates.Certificate2220
-public import Certificates.Certificate2221
-public import Certificates.Certificate3167
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Sporadic.SmallOddCore.HSAut
 
 public noncomputable section
 
@@ -27,7 +25,7 @@ theorem HS_outer_card_le_two :
       Group.IsSolvable (Outer Blueprint.NativeSporadic.HS) := by
   have : Finite Blueprint.NativeSporadic.HS := CFSG.Sporadic.HS.fam_hs_simplicity.1
   have hcard : Nat.card (Outer Blueprint.NativeSporadic.HS) ≤ 2 :=
-    Certificates.certificate2222
+    RankThree.PartTwo.Sec4.card_outer_HS
   exact ⟨hcard, commutative_of_card_le_four (hcard.trans (by norm_num)),
     solvable_of_card_le_four (hcard.trans (by norm_num))⟩
 

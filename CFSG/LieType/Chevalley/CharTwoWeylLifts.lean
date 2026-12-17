@@ -18,7 +18,7 @@ theorem canonicalRep_rootReflection_eq_charTwo
   have hmul (x y : WeylGroup τ) :
       canonicalRep (coxeterSystem τ) K (x * y) =
         canonicalRep (coxeterSystem τ) K x * canonicalRep (coxeterSystem τ) K y :=
-    CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo x y
+    StandardType.KG87B.canonicalRep_mul_two x y
   have hinv : canonicalRep (coxeterSystem τ) K w⁻¹ =
       (canonicalRep (coxeterSystem τ) K w)⁻¹ := by
     rw [eq_inv_iff_mul_eq_one]
@@ -72,7 +72,7 @@ theorem canonicalRep_mem_rootSpan_unionRoots
       canonicalRep (coxeterSystem τ) K u⁻¹ =
         (canonicalRep (coxeterSystem τ) K u)⁻¹ := by
     rw [eq_inv_iff_mul_eq_one]
-    rw [← CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo, inv_mul_cancel,
+    rw [← StandardType.KG87B.canonicalRep_mul_two, inv_mul_cancel,
       canonicalRep_one]
   have hgen : ∀ α ∈ unionRoots χ J, pinnedX τ K α 1 ∈ rootSpan τ K (unionRoots χ J) := by
     intro α hα
@@ -90,7 +90,7 @@ theorem canonicalRep_mem_rootSpan_unionRoots
   · rw [canonicalRep_one]
     exact one_mem _
   · intro x y _ _ hx hy
-    rw [CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo]
+    rw [StandardType.KG87B.canonicalRep_mul_two]
     exact mul_mem hx hy
   · intro x _ hx
     rw [hinv x]
@@ -113,7 +113,7 @@ theorem map_canonicalRep_eq_self_of_commute
       canonicalRep (coxeterSystem τ) K u⁻¹ =
         (canonicalRep (coxeterSystem τ) K u)⁻¹ := by
     rw [eq_inv_iff_mul_eq_one]
-    rw [← CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo, inv_mul_cancel,
+    rw [← StandardType.KG87B.canonicalRep_mul_two, inv_mul_cancel,
       canonicalRep_one]
   have hθneg : ∀ α ∈ unionRoots χ J, θ (-α) = -θ α := by
     intro α hα
@@ -149,8 +149,8 @@ theorem map_canonicalRep_eq_self_of_commute
       obtain ⟨x', hx', hFx', hx'θ⟩ := ihx
       obtain ⟨y', hy', hFy', hy'θ⟩ := ihy
       refine ⟨x' * y', mul_mem hx' hy', ?_, ?_⟩
-      · rw [CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo, map_mul, hFx', hFy',
-          CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo]
+      · rw [StandardType.KG87B.canonicalRep_mul_two, map_mul, hFx', hFy',
+          StandardType.KG87B.canonicalRep_mul_two]
       · intro α hα
         rw [mul_smul, hy'θ α hα, hx'θ (y • α) (smul_mem_unionRoots hy hα)]
         congr 1

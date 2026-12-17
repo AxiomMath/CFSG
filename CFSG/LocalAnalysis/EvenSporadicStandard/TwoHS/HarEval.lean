@@ -133,7 +133,20 @@ theorem card_sq_eq {cap m : ℕ} {gs : List Table} (hn : n < 2 ^ 32)
   have hk' := (hrep k hk).1
   rw [getElem!_pos E k hk] at hk'
   simp only [Function.comp_apply]
-  rw [tblEq_iff_eq (Rep.compT hk' hk') hx, ← pow_two]
+  rw [KS.Tbl.tblEq_iff_eq (Rep.compT hk' hk') hx, ← pow_two]
   exact decide_eq_true_iff
 
 end CFSG.EvenSporadicStandard.TwoHS
+
+end
+
+namespace CFSG.KD.TwoHS
+open CFSG.EvenSporadicStandard.TwoHS
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+open scoped commutatorElement
+set_option maxRecDepth 400000
+
+public theorem syU_len : harU.length = 3 := rfl
+
+end CFSG.KD.TwoHS

@@ -11,7 +11,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.FixedComponentCorrespondence
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public noncomputable section
 
@@ -104,7 +105,7 @@ theorem cl24_odd_psp_field_oddLieCentralQuotient {r : ℕ} (hr : 2 ≤ r) {K : T
     ((QuotientGroup.congr _ _ eL (Subgroup.map_center_eq eL)).trans eZ).trans
       (QuotientGroup.congr _ _ Θ (Subgroup.map_center_eq Θ))
   exact ⟨.PSp, r, f / 2, hRel (f / 2) (by omega), hadm,
-    LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm
+    Blueprint.LieModel.of_mulEquiv eTot.symm
     (Or.inl ⟨by decide, LieType.Universal.Symplectic.statedClassicalModel_center_quotient r _ hadm
       hk⟩)⟩
 

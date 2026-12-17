@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailSylow
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailMaxBorel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusBorelBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointIsometryQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -169,12 +171,6 @@ theorem isCoatom_comap_mk {N : Subgroup G} [N.Normal] {M : Subgroup (G ⧸ N)} (
       apply hX.ne
       apply le_antisymm hX.le
       rw [← Subgroup.comap_map_eq_self hXker, h]
-
-theorem map_subtype_subgroupOf_eq {E : Subgroup G} (N : Subgroup E) :
-    (N.map E.subtype).subgroupOf E = N :=
-  Subgroup.ext fun x => by
-    rw [Subgroup.mem_subgroupOf]
-    exact Subgroup.mem_map_iff_mem E.subtype_injective
 
 theorem isMax_map_subtype {E : Subgroup G} {N : Subgroup E} (hN : IsCoatom N) (M' : Subgroup G)
     (h1 : N.map E.subtype ≤ M') (h2 : M' ≤ E) : M' = N.map E.subtype ∨ M' = E := by

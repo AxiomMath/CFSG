@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering214KSL2
 public import CFSG.RankThree.PartTwo.Sec21.Hering214KEig
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityAB
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -20,11 +23,6 @@ section InnY
 
 variable {n : ℕ} {F : Type} [Field F] [Finite F] {σ : F ≃+* F}
 
-theorem not_three_dvd_two_pow (n : ℕ) : ¬ 3 ∣ 2 ^ n := fun h3 => by
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow h3)
-  omega
-
 theorem exists_four_shortSL2 (P : D4Par n F σ) (hev : Even n) {g : C0 σ} (hg : g ∈ Asub σ)
     (hg3 : g ^ 3 = 1) (hg1 : g ≠ 1) :
     ∃ W : Subgroup (C0 σ), IsElemAbelian 2 W ∧ Nat.card W = 4 ∧ W ≤ Asub σ ∧
@@ -38,7 +36,7 @@ theorem exists_four_shortSL2 (P : D4Par n F σ) (hev : Even n) {g : C0 σ} (hg :
     rw [KS11Lie4Proof.natCard_orbitField_d4Outer hσ3, P.card]
     have h1 : 2 ^ n - 1 ∣ (2 ^ n) ^ 3 - 1 ^ 3 := Nat.sub_dvd_pow_sub_pow _ _ _
     rw [one_pow] at h1
-    exact (three_dvd_two_pow_sub_one hev).trans h1
+    exact (three_dvd_two_pow_sub_one_of_even hev).trans h1
   have := P.charP
   have : CharP (CFSG.LieType.Chevalley.orbitField TwistTag.D4 F σ.toRingHom
       KS11Lie4Proof.d4Outer) 2 :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.Degree24FixedSetNormalizer
 public import CFSG.Permutation.FiveTransitive.Degree24Order27
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -278,30 +279,30 @@ theorem five_point_stabilizer_card_ne_four
   have hsum := g.sum_cycleType
   rw [hk, Multiset.sum_replicate, nsmul_eq_mul,
     Nat.cast_id, hgOrder] at hsum
-  have hsupportLe : g.support.card ≤ 24 := by
+  have hsupportLe : g.supportFinset.card ≤ 24 := by
     calc
-      g.support.card ≤ Fintype.card X :=
-        Finset.card_le_univ g.support
+      g.supportFinset.card ≤ Fintype.card X :=
+        Finset.card_le_univ g.supportFinset
       _ = 24 := hcard
   have hsupportCases :
-      g.support.card = 5 ∨
-        g.support.card = 10 ∨
-        g.support.card = 15 ∨
-        g.support.card = 20 := by
+      g.supportFinset.card = 5 ∨
+        g.supportFinset.card = 10 ∨
+        g.supportFinset.card = 15 ∨
+        g.supportFinset.card = 20 := by
     omega
   have hsupportNotTenOrFifteen :
-      g.support.card ≠ 10 ∧
-        g.support.card ≠ 15 := by
+      g.supportFinset.card ≠ 10 ∧
+        g.supportFinset.card ≠ 15 := by
     constructor
     all_goals
       intro hsupport
       let Z : Set X :=
         MulAction.fixedBy X r
-      have hZcard : Nat.card Z = 24 - g.support.card := by
+      have hZcard : Nat.card Z = 24 - g.supportFinset.card := by
         rw [Nat.card_eq_fintype_card]
         change
           Fintype.card (MulAction.fixedBy X r) =
-            24 - g.support.card
+            24 - g.supportFinset.card
         rw [Degree15.card_fixedBy_subgroup_perm,
           hcard]
       have hZfive : 5 ≤ Nat.card Z := by
@@ -349,7 +350,7 @@ theorem five_point_stabilizer_card_ne_four
       rw [hrJorder, ← Nat.card_eq_fintype_card,
         hJcard] at horderDvd
       norm_num at horderDvd
-  have hsupport : g.support.card = 20 := by
+  have hsupport : g.supportFinset.card = 20 := by
     rcases hsupportCases with hFive | hTen | hFifteen | hTwenty
     · exact False.elim
         (hnotAlt
@@ -359,7 +360,7 @@ theorem five_point_stabilizer_card_ne_four
               apply hrNe
               apply Subtype.ext
               exact hgOne) (by
-              change g.support.card ≤ 7
+              change g.supportFinset.card ≤ 7
               omega)))
     · exact (hsupportNotTenOrFifteen.1 hTen).elim
     · exact (hsupportNotTenOrFifteen.2 hFifteen).elim
@@ -417,12 +418,12 @@ theorem five_point_stabilizer_card_ne_four
     rw [commute_iff_eq]
     exact
       congrArg Subtype.val (hrCentral h).symm
-  let S : Set X := (g.support : Set X)
+  let S : Set X := (g.supportFinset : Set X)
   let supportSmul : SMul H S := {
     smul := fun h x =>
       ⟨(h : P) • x.1, by
         exact
-          (Equiv.Perm.mem_support_iff_of_commute
+          (Equiv.Perm.mem_supportFinset_iff_of_commute
             (hrCentralPerm h) x.1).mpr x.2⟩ }
   let : SMul H S := supportSmul
   let : MulAction H S :=
@@ -447,16 +448,16 @@ theorem five_point_stabilizer_card_ne_four
         have hgy : g y = y := by
           simpa [g, Subgroup.smul_def,
             Equiv.Perm.smul_def] using hry
-        have hzSupport : z.1.1 ∈ g.support := by
-          change z.1.1 ∈ (g.support : Set X)
+        have hzSupport : z.1.1 ∈ g.supportFinset := by
+          change z.1.1 ∈ (g.supportFinset : Set X)
           exact z.1.2
         exact
-          (Equiv.Perm.mem_support.mp hzSupport)
+          (Equiv.Perm.mem_supportFinset_iff.mp hzSupport)
             (by simpa [hzy] using hgy)⟩
     invFun := fun x =>
       ⟨⟨x.1, by
-        change x.1 ∈ g.support
-        rw [Equiv.Perm.mem_support]
+        change x.1 ∈ g.supportFinset
+        rw [Equiv.Perm.mem_supportFinset_iff]
         intro hgx
         have hxRange : x.1 ∈ Set.range e := by
           rw [heRange]
@@ -497,7 +498,7 @@ theorem five_point_stabilizer_card_ne_four
       _ = 5 := by
         rw [Nat.card_eq_fintype_card, hsCard]
   have hScard :
-      Nat.card S = g.support.card := by
+      Nat.card S = g.supportFinset.card := by
     rw [Nat.card_coe_set_eq]
     simp [S]
   have hmod :=

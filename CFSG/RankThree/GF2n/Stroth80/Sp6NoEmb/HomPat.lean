@@ -32,10 +32,10 @@ theorem natSlot_slot_of_ne {k l : Fin 3} (h : k ≠ l) (g : SL(2, K)) :
 @[expose] noncomputable def natRep : Representation K (StatedSp 3 K) (Fin 3 ⊕ Fin 3 → K) where
   toFun g := Matrix.toLin' (mat g)
   map_one' := by
-    rw [show mat (1 : StatedSp 3 K) = 1 from rfl, Matrix.toLin'_one]
+    rw [show mat (1 : StatedSp 3 K) = 1 from rfl, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' g h := by
-    rw [mat_mul, Matrix.toLin'_mul]
+    rw [mat_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
 
 theorem natRep_apply (g : StatedSp 3 K) (v : Fin 3 ⊕ Fin 3 → K) :

@@ -43,6 +43,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec1Lem4C9W
 public import CFSG.Milestones.ASVolI.C31.J4KWHolds
 public import CFSG.Quasithin.Recognition.G23Ctx.Assembly
 public import CFSG.Quasithin.H13.QTH13Slot11C132
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.Quasithin.EmptyFaithful.GoldschmidtA312Rest2J4
 
 public section
 
@@ -114,7 +116,7 @@ theorem ys08_of_slots_big2
   have p_Lemma139L42Inner := CFSG.Quasithin.H13.lemma139L42Inner_proved
   have p_Lemma139A5Inner := Quasithin.L139A5.lemma139A5Inner_of
       (Quasithin.a37ForSQTK_of_cat QuasithinUnique.Vol2Native.a37ForSQTKCat_proved)
-  have p_A38ForSQTKCat := CFSG.Quasithin.H13.Frontier331.a38Cat
+  have p_A38ForSQTKCat := Quasithin.H13.A7.a38ForSQTKCat_holds
   have p_Lem1214Step := CFSG.Quasithin.H13.lem1214Step_of_cW p_Stmt3_3_1 p_Stmt10_0_1 p_Stmt11_0_1 p_Stmt3_2_3 p_Stmt3_2_5 p_Stmt3_2_8 p_Stmt3_2_9C p_C134L32CorrM p_Lemma128Two p_Lemma128Four p_Lemma139L42Inner p_Lemma139A5Inner p_A38ForSQTKCat
   have p_Stmt12_1_11 := CFSG.Quasithin.H13.stmt12_1_11_of_remaining p_Stmt10_0_1 p_Stmt3_3_1 p_Stmt4_4_3Orbit p_E22StatementC p_ASC19Statement p_ASC27Statement p_Lem1211HeInsp p_Lem1211NormalLin p_Lem1214Step
   have p_Stmt6_2_20 := h04

@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCKPOut
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22d
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsHyp13
 public import CFSG.RankThree.PartTwo.Sec11.Item116E2
+import CFSG.Shared.Foundations.Catalog
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -24,14 +26,6 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem s13_le_of_mem_calC {M L : Subgroup G} (hL : L ∈ calC M) : L ≤ M :=
   CFSG.Quasithin.A3.subnormal_le hL.1
-
-theorem s13_barImage_isComponent {M L : Subgroup G} (hL : L ∈ calC M) :
-    CFSG.IsComponent (barImage M L) :=
-  uc22p22l_barImage_isComponent hL
-
-theorem s13_exists_calC_of_component (M : Subgroup G) {C : Subgroup (Bar2 M)}
-    (hC : CFSG.IsComponent C) : ∃ L ∈ calC M, barImage M L = C :=
-  uc22p21c_exists_calC_of_component M hC
 
 omit [Finite G] in
 theorem s13_bar_equiv {M L : Subgroup G} (hL : L ∈ calC M) :
@@ -49,16 +43,12 @@ theorem s13_isKGroup_bar (D : Data G) {L : Subgroup G} (hL : L ≤ D.M) :
   have hM : CFSG.Open.IsKGroup ↥D.M :=
     D.standing.kProper.isKGroup D.M (uc22br4_M_ne_top D)
   have hLk : CFSG.Open.IsKGroup ↥L := hM.of_le hL
-  exact uc22br4_isKGroup_catalog_of_open (hLk.quotient (CFSG.pCore 2 ↥L))
+  exact AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open (hLk.quotient (CFSG.pCore 2 ↥L))
 
 theorem s13_isKGroup_bar_M (D : Data G) : CFSG.IsKGroup (Bar2 D.M) := by
   have hM : CFSG.Open.IsKGroup ↥D.M :=
     D.standing.kProper.isKGroup D.M (uc22br4_M_ne_top D)
-  exact uc22br4_isKGroup_catalog_of_open (hM.quotient (CFSG.pCore 2 ↥D.M))
-
-omit [Finite G] in
-theorem s13_pCore_bar_eq_bot (L : Subgroup G) : CFSG.pCore 2 (Bar2 L) = ⊥ :=
-  CFSG.RankThree.PartTwo.Sec11.pCore_quotient_pCore ↥L 2
+  exact AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open (hM.quotient (CFSG.pCore 2 ↥D.M))
 
 theorem s13_pRank_bar_le_one {L : Subgroup G} (hL : Thin13 L) {r : ℕ} (hr : r.Prime)
     (hr2 : r ≠ 2) : CFSG.pRank r (Bar2 L) ≤ 1 := by
@@ -173,7 +163,7 @@ theorem s13_outAbelian_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* 
   refine ⟨e y, ?_⟩
   have h1 := congrArg (MulAut.congr e) hy
   simp only [map_mul, map_inv] at h1
-  rw [CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj] at h1
+  rw [congr_mulAutConj] at h1
   simpa only [MulEquiv.apply_symm_apply] using h1
 
 theorem s13_outAbelian_barImage (hThin : ThinList13)
@@ -193,7 +183,7 @@ theorem s13_isSimple_barImage (hThin : ThinList13) (D : Data G) (hS : Setting13 
 theorem s13_normalSimple (hThin : ThinList13) (D : Data G) (hS : Setting13 D) :
     s13_NormalSimple (Bar2 D.M) := by
   intro J hJ
-  obtain ⟨L, hL, hbar⟩ := s13_exists_calC_of_component D.M hJ
+  obtain ⟨L, hL, hbar⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJ
   subst hbar
   exact ⟨s13_barImage_normal (hS.hyp131.normal L hL), s13_isSimple_barImage hThin D hS hL⟩
 

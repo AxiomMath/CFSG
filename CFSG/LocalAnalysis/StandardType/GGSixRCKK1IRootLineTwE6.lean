@@ -173,7 +173,7 @@ theorem rckK1I_rootLine_twistedE6
     rw [twistedDatum_roots]
     exact mem_rootFinset.1 CFSG.StandardType.RCKC1.rckHTwE6_high_mem_rootFinset
   have hle1 : (∑ i, CFSG.StandardType.RCKC1.rckHTwE6_high i) ≤ ∑ i, γ₀ i := hmax CFSG.StandardType.RCKC1.rckHTwE6_high hhigh_mem
-  have hle2 : (∑ i, γ₀ i) ≤ 11 := CFSG.StandardType.RCKC1.rckHTwE6_height_le γ₀ (mem_rootFinset.2 hγ₀')
+  have hle2 : (∑ i, γ₀ i) ≤ 11 := f4_height_le_rootFinset γ₀ (mem_rootFinset.2 hγ₀')
   have hsumγ : (∑ i, γ₀ i) = 11 := by
     have := CFSG.StandardType.RCKC1.rckHTwE6_high_sum
     omega

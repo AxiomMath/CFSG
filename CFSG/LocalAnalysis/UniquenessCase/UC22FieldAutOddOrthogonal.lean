@@ -86,7 +86,7 @@ theorem fieldAutOdd_pomegaOdd_subfield {X : Type} [Group X] [Finite X] {n p f r 
   have hθr : θ ^ r = 1 := hθ ▸ pow_orderOf_eq_one θ
   have hβr : β ^ r = 1 := by rw [hβdef, ← map_pow, hθr, map_one]
   have hβout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (matrixProjectiveDerived Q) :=
-    fun hin => hout ((congr_mem_inner_iff θX θ).mp hin)
+    fun hin => hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θX θ).mp hin)
   have hβ1 : β ≠ 1 := fun h1 => hβout (h1 ▸ (CFSG.ComponentClassification.OuterAutomorphisms.inner _).one_mem)
   have hβord : orderOf β = r := orderOf_eq_prime hβr hβ1
   have hE : β ∈ matrixProjectiveImage Q := by
@@ -164,7 +164,7 @@ theorem fieldAutOdd_pomegaPlus_subfield {X : Type} [Group X] [Finite X] {n p f r
   have hθr : θ ^ r = 1 := hθ ▸ pow_orderOf_eq_one θ
   have hβr : β ^ r = 1 := by rw [hβdef, ← map_pow, hθr, map_one]
   have hβout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (matrixProjectiveDerived Q) :=
-    fun hin => hout ((congr_mem_inner_iff θX θ).mp hin)
+    fun hin => hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θX θ).mp hin)
   have hβ1 : β ≠ 1 := fun h1 => hβout (h1 ▸ (CFSG.ComponentClassification.OuterAutomorphisms.inner _).one_mem)
   have hβord : orderOf β = r := orderOf_eq_prime hβr hβ1
   have hE : β ∈ matrixProjectiveImage Q := by
@@ -250,7 +250,7 @@ theorem fieldAutOdd_pomegaMinus_subfield {X : Type} [Group X] [Finite X] {n p f 
   have hθr : θ ^ r = 1 := hθ ▸ pow_orderOf_eq_one θ
   have hβr : β ^ r = 1 := by rw [hβdef, ← map_pow, hθr, map_one]
   have hβout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (matrixProjectiveDerived Q) :=
-    fun hin => hout ((congr_mem_inner_iff θX θ).mp hin)
+    fun hin => hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θX θ).mp hin)
   have hβ1 : β ≠ 1 := fun h1 => hβout (h1 ▸ (CFSG.ComponentClassification.OuterAutomorphisms.inner _).one_mem)
   have hβord : orderOf β = r := orderOf_eq_prime hβr hβ1
   have hE : β ∈ matrixProjectiveImage Q := by

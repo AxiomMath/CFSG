@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.SolvableCase.SL2Three
 public import CFSG.ClassicalInvolution.TwoGroupCase.Q8
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -259,12 +260,12 @@ theorem solvable_quaternion_oddCore_quotient {X : Type u} [Group X] [Finite X]
     obtain ⟨f⟩ := QuaternionStructure.nonempty_mulEquiv_sylow_of_isPGroup_oddCore_quotient h2 S
     exact ⟨f.trans e⟩
   ·
-    have hodd : Odd (Nat.card F) := QuaternionStructure.odd_natCard_of_ringChar_ne_two F hF
+    have hodd : Odd (Nat.card F) := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic F hF
     have hLs : Group.IsSolvable SL(2, F) :=
       Group.isSolvable_of_isSolvable_injective (f := eL.symm.toMonoidHom) eL.symm.injective
     obtain ⟨f⟩ := nonempty_mulEquiv_sl2Three_of_isSolvable hodd hLs
     exact Or.inr (solvable_quaternion_of_normal_sl2 hYO hr hT L (eL.trans f))
-  · have hodd : Odd (Nat.card F) := QuaternionStructure.odd_natCard_of_ringChar_ne_two F hF
+  · have hodd : Odd (Nat.card F) := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic F hF
     have hMs : Group.IsSolvable SL(2, F) :=
       Group.isSolvable_of_isSolvable_injective (f := eM.symm.toMonoidHom) eM.symm.injective
     obtain ⟨f⟩ := nonempty_mulEquiv_sl2Three_of_isSolvable hodd hMs

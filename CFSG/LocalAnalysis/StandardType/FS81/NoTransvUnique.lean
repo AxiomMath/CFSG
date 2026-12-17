@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.NoTransvTheta
 public import CFSG.RankThree.Transfer.WeaklyClosedPrime
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,15 +12,6 @@ open CFSG.Open CFSG.Assembly CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.CGT.Timmesfeld75 (conjSubgroup mem_conjSubgroup)
 
 variable {G : Type} [Group G] [Finite G] {b₀ : G} {K E P₁ : Subgroup G}
-
-theorem fs81Nt_card_le_of_isPGroup {R H : Subgroup G} (hR : IsPGroup 3 R) (hRH : R ≤ H) :
-    Nat.card R ≤ 3 ^ (Nat.card H).factorization 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hR
-  have hdvd : 3 ^ k ∣ Nat.card H := hk ▸ Subgroup.card_dvd_of_le hRH
-  rw [hk]
-  exact Nat.pow_le_pow_right (by norm_num)
-    ((Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three Nat.card_pos.ne').mp hdvd)
 
 theorem sylowN1_of_forall_pow_mem {b₀ : G} {K E P₁ : Subgroup G}
     (hle : P₁ ≤ transvN1 b₀ K E) (hp : IsPGroup 3 P₁) (hE : E ≤ P₁)
@@ -58,7 +50,7 @@ theorem inf_N1_le (hP : SylowN1 b₀ K E P₁) {R : Subgroup G} (hR : IsPGroup 3
   have hle : P₁ ≤ R ⊓ transvN1 b₀ K E := le_inf hPR hP.le
   have hcard : Nat.card ↥(R ⊓ transvN1 b₀ K E) ≤ Nat.card P₁ := by
     rw [hP.card]
-    exact fs81Nt_card_le_of_isPGroup (hR.to_le inf_le_left) inf_le_right
+    exact card_le_of_isPGroup_le (hR.to_le inf_le_left) inf_le_right
   exact (Subgroup.eq_of_le_of_card_ge hle hcard).symm.le
 
 theorem eq_E_of_le (hP : SylowN1 b₀ K E P₁)
@@ -149,7 +141,7 @@ theorem exists_sylow_weaklyClosed (hE : IsElemAbelian 3 E) (hP : SylowN1 b₀ K 
       refine lt_top_iff_ne_top.mpr fun htop => hne ?_
       exact le_antisymm (Subgroup.subgroupOf_eq_top.mp htop) hle
     obtain ⟨x, hxN, hxS⟩ :=
-      IsConcreteLE.exists_of_lt
+      exists_mem_notMem_of_lt
         ((Group.normalizerCondition_of_isNilpotent : NormalizerCondition ↥Q') _ hlt)
     have hxQ : (x : G) ∈ Q' := x.2
     have hxS₁ : ∀ s : G, s ∈ S₁ ↔ (x : G) * s * (x : G)⁻¹ ∈ S₁ := by
@@ -177,7 +169,7 @@ theorem exists_sylow_weaklyClosed (hE : IsElemAbelian 3 E) (hP : SylowN1 b₀ K 
       IsPGroup.to_sup_of_normal_left' hS₁p hzx (Subgroup.zpowers_le.mpr hxNS)
     have hsupN : S₁ ⊔ Subgroup.zpowers (x : G) ≤ NE :=
       sup_le hS₁N (Subgroup.zpowers_le.mpr hxNE)
-    have hcard := fs81Nt_card_le_of_isPGroup hsup hsupN
+    have hcard := card_le_of_isPGroup_le hsup hsupN
     rw [← hS₁card] at hcard
     have heq := Subgroup.eq_of_le_of_card_ge
       (le_sup_left : S₁ ≤ S₁ ⊔ Subgroup.zpowers (x : G)) hcard

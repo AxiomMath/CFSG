@@ -61,7 +61,7 @@ theorem trace_chi_xbar :
     split_ifs
     · rw [Module.Basis.repr_self, Finsupp.single_eq_same]
     · rw [show Rbasis.repr (-Rbasis t) = -Rbasis.repr (Rbasis t) from
-        map_neg Rbasis.repr (Rbasis t), Module.Basis.repr_self, Finsupp.neg_apply,
+        map_neg Rbasis.repr (Rbasis t), Module.Basis.repr_self, neg_apply,
         Finsupp.single_eq_same]
   rw [Finset.sum_congr rfl fun t _ => hdiag t,
     Fin.sum_univ_eq_sum_range (fun t => if t ≤ 2322 then (1 : ℚ) else -1) 4371,

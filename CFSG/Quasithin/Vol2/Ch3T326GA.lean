@@ -26,7 +26,7 @@ theorem sit_le_normalizer_L (hA21 : AsA21SQTKSection) (hB42 : AsB42) (h9 : A38B4
   rcases h36 W M Mp T L V hS.hD hlt t hS.htT hS.htn hS.hMp with hc | hc
   · exact le_normalizer_of_count hA21 hB42 h9 hS hc.1 hAC
   · have h1 := le_normalizer_of_count hA21 hB42 h9 hS.swap hc.1 hAC
-    have h2 := le_normalizer_Lt hS.swap h1
+    have h2 := D321Sit.le_normalizer_Lt hS.swap h1
     rwa [conjAutSub_inv_conjAutSub] at h2
 
 theorem mem_normalizer_of_Lt {M Mp T L : Subgroup (MulAut W)} {V : Subgroup W}
@@ -68,7 +68,7 @@ theorem qhatStar_le_normalizer_of_d321 (hA21 : AsA21SQTKSection) (hB42 : AsB42) 
     rw [hAdef, mem_conjBy_iff, inv_inv]
     simpa [mul_assoc] using ha
   have h1 := mem_normalizer_iff_conjAutSub.1 (hAL hya)
-  rw [conjAutSub_mul, conjAutSub_mul] at h1
+  rw [conjAutSub_mul_d36, conjAutSub_mul_d36] at h1
   have h2 := congrArg (conjAutSub x) h1
   have hxx : ∀ Z : Subgroup (MulAut W), conjAutSub x (conjAutSub x⁻¹ Z) = Z := fun Z => by
     simpa using conjAutSub_inv_conjAutSub Z x⁻¹

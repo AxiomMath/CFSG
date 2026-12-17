@@ -124,7 +124,7 @@ theorem SwapW4.card_W (W : SwapW4 D) : Nat.card D.W = 60 := by
 
 theorem SwapW4.card_E2 (W : SwapW4 D) :
     Nat.card (D.Z ⊔ D.W : Subgroup S.O) = 3600 := by
-  rw [GL83.CompFam.card_sup_of_commute_of_inf_eq_bot
+  rw [Quasithin.H13.S126L26.card_sup_of_comm
     (fun x hx y hy => D.mul_comm_of_mem hx hy) (SwapW4.Z_inf_W D W),
     SwapW4.card_Z D W, SwapW4.card_W D W]
 
@@ -260,8 +260,8 @@ theorem SwapW4.Lbar_inf_Xhat_card (W : SwapW4 D) :
     intro x hx
     have hx' : x ∈ D.Xhat ⊓ Nbar S g D.t := ⟨hx.2.2, hx.1⟩
     rwa [W.hXbot] at hx'
-  have hcard := GL83.CompFam.card_sup_of_commute_of_inf_eq_bot
-    (H := Nbar S g D.t) (K := S.Lbar g ⊓ D.Xhat)
+  have hcard := Quasithin.H13.S126L26.card_sup_of_comm
+    (A := Nbar S g D.t) (B := S.Lbar g ⊓ D.Xhat)
     (fun n hn x hx => hcomm n (by rwa [W.hNzp] at hn) x hx) hdisj
   rw [← SwapW4.Lbar_eq_sup_Nbar D W] at hcard
   have hL8 : Nat.card (S.Lbar g) = 8 := by
@@ -311,7 +311,7 @@ theorem SwapW4.P_comm (W : SwapW4 D) {a b : D.Z} (ha : a ∈ SwapW4.P D W)
     have h : D.chi b ∈ (SwapW4.P D W).map D.chi := ⟨b, hb, rfl⟩
     rw [SwapW4.P_map_chi D W] at h
     exact h.1
-  exact S4.Lbar_comm S W.H.conj_mem haL hbL
+  exact Setting.Lbar_comm S W.H.conj_mem haL hbL
 
 theorem SwapW4.P_mem_normalizer (W : SwapW4 D) {q : D.Z} (hq : q ∈ SwapW4.P D W) :
     (q : S.O) ∈ normalizer (S.Lbar g : Set S.O) := by
@@ -352,7 +352,7 @@ theorem SwapW4.P_mem_normalizer (W : SwapW4 D) {q : D.Z} (hq : q ∈ SwapW4.P D 
   have hcommTB : ∀ n ∈ zpowers D.t, ∀ b ∈ (S.Lbar g ⊓ D.Xhat : Subgroup S.O), n * b = b * n := by
     intro n hn b hb
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-    exact S4.Lbar_comm S W.H.conj_mem ((S.Lbar g).zpow_mem D.mem_Lbar k) hb.1
+    exact Setting.Lbar_comm S W.H.conj_mem ((S.Lbar g).zpow_mem D.mem_Lbar k) hb.1
   have hconj : ∀ x ∈ S.Lbar g, (q : S.O) * x * (q : S.O)⁻¹ ∈ S.Lbar g := by
     intro x hx
     have hxsup : x ∈ zpowers D.t ⊔ (S.Lbar g ⊓ D.Xhat) := by
@@ -406,9 +406,9 @@ theorem SwapW4.Lbar_inf_E2 (W : SwapW4 D) :
         n * b = b * n := by
       intro n hn b hb
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-      exact S4.Lbar_comm S W.H.conj_mem ((S.Lbar g).zpow_mem D.mem_Lbar k) hb.1
+      exact Setting.Lbar_comm S W.H.conj_mem ((S.Lbar g).zpow_mem D.mem_Lbar k) hb.1
     obtain ⟨n, hn, b, hb, hnb⟩ := (GL83.CompFam.mem_sup_of_commute hcommTB).mp hxsup
-    rcases (Setting.mem_zpowers_iff_of_mul_self (D.t_mul_t W.H)).mp hn with rfl | rfl
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq (D.t_mul_t W.H)).mp hn with rfl | rfl
     · rw [one_mul] at hnb
       rw [← hnb]
       exact hb.2

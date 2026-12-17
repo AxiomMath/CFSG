@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3ExtF
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3ExtClassify
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary
 
 public section
 
@@ -15,11 +16,6 @@ namespace CFSG.QuasithinUnique.Setup.Family
 open CFSG.ProperTwoGeneratedCore.BinaryThreeSpace Matrix
 
 universe u
-
-theorem GL32_isPerfect : Group.IsPerfect GL32 := by
-  have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
-  exact Group.IsPerfect.ofSurjective (f := (slEquivGL 3).toMonoidHom) (slEquivGL 3).surjective
 
 theorem natCard_fixedSub_of_modIso {G : Type*} [Group G] {E E' : Type*} [AddCommGroup E]
     [Module (ZMod 2) E] [AddCommGroup E'] [Module (ZMod 2) E'] {ρ' : G →* (E' ≃ₗ[ZMod 2] E')}
@@ -135,12 +131,6 @@ theorem GL3_ext_excludes_FF {E : Type*} [AddCommGroup E] [Module (ZMod 2) E] [Fi
     (A : Subgroup H32) (hA0 : A ≠ ⊥) (hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
     (hsq : ∀ a ∈ A, a ^ 2 = 1) : Nat.card A * Nat.card (fixedSub ρ A) < Nat.card E :=
   ff_exclusion_aux _ rfl ρ hS A hA0 hcomm hsq
-
-theorem finrank_eq_of_natCard_eq {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] [Finite M]
-    {k : ℕ} (h : Nat.card M = 2 ^ k) : Module.finrank (ZMod 2) M = k := by
-  have h1 := FiniteField.pow_finrank_eq_natCard 2 M
-  rw [h] at h1
-  exact Nat.pow_right_injective le_rfl h1
 
 instance : Finite H32 := Finite.of_equiv _ SemidirectProduct.equivProd.symm
 

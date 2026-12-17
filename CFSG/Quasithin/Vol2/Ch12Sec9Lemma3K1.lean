@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma3Cs
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma5Red
 public import CFSG.Quasithin.Vol2.Ch12Sec9Final1291
 public import CFSG.Quasithin.Vol2.Ch1List
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2
 
 public section
 
@@ -36,19 +37,8 @@ theorem le_sup_of_modO2Image_eq {H L K : Subgroup G} (hKH : K ≤ H)
 theorem eq_of_modO2Image_eq {H L K : Subgroup G} (hLK : L ≤ K) (hKH : K ≤ H)
     (hK : ⁅K, K⁆ = K) (hO : oTwoUpper (L ⊔ pCoreOf 2 H) ≤ L)
     (h : modO2Image H L = modO2Image H K) : L = K :=
-  le_antisymm hLK ((CFSG.Quasithin.perfect_le_oTwoUpper (le_sup_of_modO2Image_eq hKH h)
+  le_antisymm hLK ((B1Red.perfect_le_oTwoUpper' (le_sup_of_modO2Image_eq hKH h)
     (Subgroup.isPerfect_iff.mpr hK)).trans hO)
-
-omit [Finite G] in
-theorem modO2Image_le_normalizer {H X L : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (L : Set G)) :
-    modO2Image H X ≤ Subgroup.normalizer (modO2Image H L : Set (↥H ⧸ CFSG.pCore 2 ↥H)) := by
-  refine (Subgroup.map_mono ?_).trans (Subgroup.le_normalizer_map _)
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  exact Subgroup.mem_normalizer_iff.mp (hX hx) (y : G)
 
 end L1293
 
@@ -85,8 +75,8 @@ theorem lemma12_9_3K1_of_inputs
     left
     refine eq_of_modO2Image_eq hLK hK₁G₁ (perfect_of_mem_cComp hKc) ?_ heq
     have hP : pCoreOf 2 (Subgroup.normalizer (V₁ : Set G)) ≤ T :=
-      pCoreOf_two_le_of_isSylowTwoOf hS
-    exact L1295.oTwoUpper_le_of_normal_sup le_sup_left
+      F53Push.pCoreOf_le_of_sylow hS
+    exact oTwoUpper_le_of_normal_sup_ch6 le_sup_left
       ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
         (sup_le Subgroup.le_normalizer (hP.trans hTL₁)))
       (LieType.BorelTits.pCoreOf_isPGroup 2 _) le_sup_right le_rfl

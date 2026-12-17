@@ -113,7 +113,7 @@ omit [Finite G] in
 theorem mul_self_mem_centralizer_of_mem_TE (r66 : Res15366B T Mc M V₁ V₂ E) {q : G}
     (hq : q ∈ TE153 T E) (hqV : q ∈ Subgroup.normalizer (VZ T M : Set G)) :
     q * q ∈ Subgroup.centralizer (VZ T M : Set G) := by
-  have h1 := conjAct_mem_autOn hqV hq
+  have h1 := AutOn.conjAct_mem_autOn_of_mem hqV hq
   have h2 : conjAct (VZ T M) ⟨q, hqV⟩ ^ 2 = 1 := r66.barTE_klein.1.2.2 _ h1
   have hqqV : q * q ∈ Subgroup.normalizer (VZ T M : Set G) :=
     (Subgroup.normalizer _).mul_mem hqV hqV

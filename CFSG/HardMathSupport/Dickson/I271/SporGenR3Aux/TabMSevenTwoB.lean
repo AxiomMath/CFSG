@@ -7,6 +7,7 @@ public import CFSG.Sporadic.Bridge.MonsterModelsGriess
 import all CFSG.Monster.Existence.TwoB
 import all CFSG.Monster.Existence.Co1Bridge
 import all CFSG.Monster.VisQuot.Simple
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -39,7 +40,7 @@ theorem card_inf_cent_xGriess_le_seven (hS : Co1SevenBound) {k : MGriess} (hk : 
     (by norm_num) (by norm_num) cosetEquivJ24 ⟨k, hkmem⟩ hk'
   have h1 := card_centralizer_cent_xGriess_le (⟨k, hkmem⟩ : cent xGriess)
   have h2 := hS _ hj
-  have h3 := card_centralizer_subtype (C := cent xGriess) (⟨k, hkmem⟩ : cent xGriess)
+  have h3 := card_centralizer_singleton (C := cent xGriess) (⟨k, hkmem⟩ : cent xGriess)
   exact h3.symm.le.trans (h1.trans h2)
 
 theorem h2B_MGriess_seven (hS : Co1SevenBound) (hE : MonsterExistenceStatement MGriess)
@@ -51,7 +52,7 @@ theorem h2B_MGriess_seven (hS : Co1SevenBound) (hE : MonsterExistenceStatement M
         Subgroup.centralizer ({k} : Set MGriess)) ≤ 150528 := by
   intro t k ht htc hk htk
   obtain ⟨g, hg⟩ := isConj_iff.1 (isConj_xGriess_of_card hE hB ht htc)
-  rw [← hg, natCard_cent_inf_conj]
+  rw [← hg, card_cen_cen_conj]
   have ho : orderOf (g⁻¹ * k * g) = 7 := by
     have h := MulEquiv.orderOf_eq (MulAut.conj g⁻¹) k
     rw [MulAut.conj_apply, inv_inv] at h
@@ -181,7 +182,7 @@ theorem h2A_seven
     hcard.trans (by
       calc _ ≤ 2 * 564480 := Nat.mul_le_mul hZk hBk
         _ = 1128960 := by norm_num)
-  rw [card_centralizer_subtype] at h3
+  rw [card_centralizer_singleton] at h3
   exact h3
 
 end TwoA
@@ -197,7 +198,7 @@ theorem hcls_of_mulEquiv (e : G ≃* G') {N₁ N₂ : ℕ}
       Nat.card ↥(Subgroup.centralizer ({t} : Set G')) = N₂ := by
   intro t ht
   have h1 := h (e.symm t) (by rw [MulEquiv.orderOf_eq]; exact ht)
-  rwa [← natCard_centralizer_map e (e.symm t), MulEquiv.apply_symm_apply] at h1
+  rwa [← card_centralizer_equiv e (e.symm t), MulEquiv.apply_symm_apply] at h1
 
 theorem inf_bound_of_mulEquiv (e : G ≃* G') {N p M : ℕ}
     (h : ∀ t k : G, orderOf t = 2 → Nat.card ↥(Subgroup.centralizer ({t} : Set G)) = N →
@@ -209,9 +210,9 @@ theorem inf_bound_of_mulEquiv (e : G ≃* G') {N p M : ℕ}
         M := by
   intro t k ht htc hk htk
   have h1 := h (e.symm t) (e.symm k) (by rw [MulEquiv.orderOf_eq]; exact ht)
-    (by rw [← natCard_centralizer_map e, MulEquiv.apply_symm_apply]; exact htc)
+    (by rw [← card_centralizer_equiv e, MulEquiv.apply_symm_apply]; exact htc)
     (by rw [MulEquiv.orderOf_eq]; exact hk) (by rw [← map_mul, ← map_mul, htk])
-  rwa [← natCard_centralizer_inf_map e, MulEquiv.apply_symm_apply,
+  rwa [← card_cent_inf_mulEquiv e, MulEquiv.apply_symm_apply,
     MulEquiv.apply_symm_apply] at h1
 
 theorem hG5_of_mulEquiv (e : G ≃* G') {N : ℕ}
@@ -233,7 +234,7 @@ theorem hG5_of_mulEquiv (e : G ≃* G') {N : ℕ}
       rw [Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun x => Subgroup.mem_comap)]
       exact h8)
   exact ⟨e u, Subgroup.mem_comap.1 hu, by rw [MulEquiv.orderOf_eq]; exact hu2,
-    by rw [natCard_centralizer_map]; exact huc⟩
+    by rw [card_centralizer_equiv]; exact huc⟩
 
 end Transport
 
@@ -264,7 +265,7 @@ theorem gmat_seven_bounds
     CFSG.Milestones.cl_lit_monster_existence_griess_conway
   have hB := card_nativeB
   let e : MGriess ≃* ↥Gmat :=
-    CFSG.YGroups.Y443.griessEquivGmat CFSG.Blueprint.NativeSporadic.MonsterModel.gmat_eq_griess
+    CFSG.YGroups.Y443.griessEquivGmat CFSG.YGroups.Y443.Gmat_eq_AutO_of_stroth
   exact ⟨hcls_of_mulEquiv e (hcls_of_existence hE hB), inf_bound_of_mulEquiv e (h2A_seven hE),
     inf_bound_of_mulEquiv e (h2B_MGriess_seven co1SevenBound hE hB),
     hG5_of_mulEquiv e (hG5_MGriess hE)⟩

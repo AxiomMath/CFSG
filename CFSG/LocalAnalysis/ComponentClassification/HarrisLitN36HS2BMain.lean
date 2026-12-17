@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinBasic
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36SporInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.HSCoverMain
 public import CFSG.Sporadic.SmallOddCore.HSLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,23 +15,6 @@ namespace CFSG.ComponentClassification.HarrisLit.N36
 namespace HS2B
 
 open CFSG Subgroup CFSG.Sporadic.SmallOddCore CFSG.Sporadic.Schreier
-
-theorem t2_facts :
-    hsT2 ∈ hsP ∧ orderOf hsT2 = 2 := by
-  obtain ⟨-, -, -, hrows, -, -, -, -⟩ := hs_involution_centralizers
-  obtain ⟨-, ho, hout, -⟩ := hrows _ (List.mem_cons_of_mem _ List.mem_cons_self)
-  dsimp only at ho hout
-  simp only [Bool.false_eq_true, false_iff, not_not] at hout
-  exact ⟨hout, ho⟩
-
-theorem t2_mul_self :
-    hsT2 * hsT2 = 1 := by
-  have h1 : hsT2 ^ orderOf hsT2 = 1 := pow_orderOf_eq_one _
-  rw [t2_facts.2, sq] at h1
-  exact h1
-
-theorem t2_mem :
-    hsT2 ∈ hsP := t2_facts.1
 
 theorem mul_self_eq_of_twoB
     {L : Type} [Group L] [Finite L] [Group.IsPerfect L] {t : L}
@@ -45,15 +30,15 @@ theorem mul_self_eq_of_twoB
     apply Subtype.ext
     rw [map_mul, Subgroup.coe_mul, hW, Subgroup.coe_one]
     calc g * hsT2 * g⁻¹ * (g * hsT2 * g⁻¹) = g * (hsT2 * hsT2) * g⁻¹ := by group
-      _ = 1 := by rw [t2_mul_self]; group
-  rcases HS2B.eq_one_or_eq_of_mem_zpowers ht2 hWW with h | h
+      _ = 1 := by rw [GSThmB.CovHS.t2_mul_self]; group
+  rcases mem_zpowers_involution ht2 hWW with h | h
   · exfalso
     have hker' : ∀ e, ((ρ e : hsP) : Equiv.Perm (Fin 3850)) = 1 → e = 1 ∨ e = t := by
       intro e he
       have h2 : e ∈ zpowers t := by
         rw [← hker, MonoidHom.mem_ker]
         exact Subtype.ext he
-      exact HS2B.eq_one_or_eq_of_mem_zpowers ht2 h2
+      exact mem_zpowers_involution ht2 h2
     have hιt : ((ρ t : hsP) : Equiv.Perm (Fin 3850)) = 1 := by
       have : t ∈ ρ.ker := hker ▸ mem_zpowers t
       rw [MonoidHom.mem_ker.mp this, Subgroup.coe_one]
@@ -76,13 +61,13 @@ theorem mul_self_eq_of_twoB
     have hK : Nat.card ((genGroup 3850 hsDGens hsDPerm).subgroupOf
         CFSG.QuasithinUnique.Id2519.UHS.PP) = 360 := by
       rw [Nat.card_congr (subgroupOfEquivOfLe hDPP).toEquiv, hDcard]
-    have hT2PP : hsT2 ∈ CFSG.QuasithinUnique.Id2519.UHS.PP := hPP ▸ t2_mem
+    have hT2PP : hsT2 ∈ CFSG.QuasithinUnique.Id2519.UHS.PP := hPP ▸ GSThmB.CovHS.t2_mem
     have hT2ne : hsT2 ≠ 1 := fun h1 => by
-      have h0 := t2_facts.2
+      have h0 := EvenSporadicStandard.HSStd.hsT2_mem_ord.2
       rw [h1, orderOf_one] at h0
       exact absurd h0 (by norm_num)
     obtain ⟨d, hd, hdc⟩ := CFSG.QuasithinUnique.Ch1.HSCover.exists_conj_hsC ⟨hsT2, hT2PP⟩
-      (Subtype.ext t2_mul_self) (fun h1 => hT2ne (congrArg Subtype.val h1))
+      (Subtype.ext GSThmB.CovHS.t2_mul_self) (fun h1 => hT2ne (congrArg Subtype.val h1))
       ((genGroup 3850 hsDGens hsDPerm).subgroupOf CFSG.QuasithinUnique.Id2519.UHS.PP) hK
       (fun k hk => by
         apply Subtype.ext

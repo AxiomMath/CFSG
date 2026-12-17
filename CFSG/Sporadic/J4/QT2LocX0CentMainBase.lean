@@ -201,11 +201,6 @@ theorem card_Estab_toRow (hM : MatFacts) (v : V2) :
     exact Nat.card_coe_set_eq _
   rw [this, Set.ncard_coe_finset, List.toFinset_card_of_nodup hinj, List.length_map]
 
-theorem smul_rep_form' (hM : MatFacts) {ℓ : ℕ} {h h' : J} (hh' : h' ∈ Hj) :
-    (h * (pathElt (repPaths.getD ℓ []))⁻¹ * h') • w₀ = h • rep ℓ := by
-  rw [mul_smul, mul_smul, smul_root_of_mem_Hj hM hh', rep_eq]
-  rfl
-
 noncomputable def CxH : Subgroup J :=
   Subgroup.centralizer ({fiveElt} : Set J) ⊓ Hj
 

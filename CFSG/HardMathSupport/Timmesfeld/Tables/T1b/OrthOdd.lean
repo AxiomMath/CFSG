@@ -17,16 +17,6 @@ section Generic
 
 variable {K : Type} [Field K] {d : ℕ} (Q : QuadraticForm K (Fin d → K))
 
-theorem linearConjugationHom_range_eq_orthD :
-    (linearConjugationHom Q).range = orthD Q := by
-  ext δ
-  rw [mem_orthD_iff, MonoidHom.mem_range]
-  constructor
-  · rintro ⟨g, rfl⟩
-    exact ⟨g, rfl⟩
-  · rintro ⟨g, rfl⟩
-    exact ⟨g, rfl⟩
-
 theorem orthD_relIndex_inner_not_dvd' [Finite K] (hQ : ∃ v, Q v ≠ 0)
     (hab : ∃ k : ℕ, Nat.card (Group.Abelianization (matrixIsometries Q)) = 2 ^ k) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) :

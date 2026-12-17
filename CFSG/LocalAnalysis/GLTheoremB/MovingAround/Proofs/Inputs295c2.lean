@@ -78,9 +78,13 @@ public import CFSG.RankThree.PartOne.N143.SecRankHard
 public import CFSG.RankThree.PartOne.N143.SectionCenter
 public import CFSG.RankThree.PartTwo.KFacts.K71OddChar
 public import CFSG.Sporadic.Schreier.Fi22Schreier
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate9442
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.ClassicalInvolution.Asc77.AscR10D3a
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -96,29 +100,6 @@ open CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure
 section Quasisimple
 
 variable {J : Type} [Group J]
-
-theorem commutatorElement_mul_center {a b z w : J} (hz : z ∈ Subgroup.center J)
-    (hw : w ∈ Subgroup.center J) : ⁅z * a, w * b⁆ = ⁅a, b⁆ := by
-  have hz' := Subgroup.mem_center_iff.1 hz
-  have hw' := Subgroup.mem_center_iff.1 hw
-  rw [commutatorElement_def, commutatorElement_def]
-  calc z * a * (w * b) * (z * a)⁻¹ * (w * b)⁻¹
-      = z * (a * (w * b) * a⁻¹) * z⁻¹ * (w * b)⁻¹ := by group
-    _ = a * (w * b) * a⁻¹ * (w * b)⁻¹ := by
-        rw [← hz' (a * (w * b) * a⁻¹)]
-        group
-    _ = a * (b * w) * a⁻¹ * (b * w)⁻¹ := by rw [hw' b]
-    _ = a * b * w * a⁻¹ * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by
-        rw [← hw' a⁻¹]
-        group
-
-theorem exists_mul_eq_of_isComplement'' {H K : Subgroup J} (h : H.IsComplement' K) (g : J) :
-    ∃ s ∈ H, ∃ t ∈ K, s * t = g := by
-  obtain ⟨-, hsurj⟩ := h
-  obtain ⟨⟨⟨s, hs⟩, ⟨t, ht⟩⟩, hst⟩ := hsurj g
-  exact ⟨s, hs, t, ht, hst⟩
 
 variable [Finite J]
 
@@ -151,9 +132,9 @@ theorem not_three_dvd_card_of_quasisimple (hq : CFSG.IsQuasisimple J)
   have hJH : commutator J ≤ H := by
     rw [commutator_def, Subgroup.commutator_le]
     intro a _ b _
-    obtain ⟨s, hs, t, ht, rfl⟩ := exists_mul_eq_of_isComplement'' hC a
-    obtain ⟨s', hs', t', ht', rfl⟩ := exists_mul_eq_of_isComplement'' hC b
-    rw [commutatorElement_mul_center (hPcen s hs) (hPcen s' hs'), commutatorElement_def]
+    obtain ⟨s, hs, t, ht, rfl⟩ := exists_mul_eq_of_isComplement' hC a
+    obtain ⟨s', hs', t', ht', rfl⟩ := exists_mul_eq_of_isComplement' hC b
+    rw [ClassicalInvolution.Asc77.T3CII.commutatorElement_mul_central (hPcen s hs) (hPcen s' hs'), commutatorElement_def]
     exact H.mul_mem (H.mul_mem (H.mul_mem ht ht') (H.inv_mem ht)) (H.inv_mem ht')
   have hHtop : H = ⊤ := by
     rw [eq_top_iff, ← Group.isPerfect_def.mp hperf]
@@ -208,7 +189,7 @@ theorem not_isPSolvable_range_of_quasisimple {G : Type} [Group G] (hq : CFSG.IsQ
     (CFSG.LocalCores.quasisimple_normal_subgroups hq π.normal_ker).resolve_left fun h =>
       hb (π.mem_ker.1 (h ▸ Subgroup.mem_top b))
   have hkersolv : CFSG.HallHigman.IsPSolvable 3 ↥π.ker := by
-    refine CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.OvergroupA5.isPSolvable_of_isSolvable
+    refine HardMathSupport.Dickson.Sec6.I1431.isPSolvable_of_solvable
       Nat.prime_three ?_
     have : IsMulCommutative ↥π.ker := ⟨⟨fun a b => Subtype.ext
       (Subgroup.mem_center_iff.1 (hkerZ b.2) a)⟩⟩
@@ -292,18 +273,6 @@ theorem card_efac {n : ℕ} {K : Type} [Field K] [Finite K] {x : Module.End K (F
   have := Fintype.ofFinite (Efac x b)
   rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := K),
     (AdjoinRoot.powerBasis hb).finrank, AdjoinRoot.powerBasis_dim]
-
-theorem eq_zero_or_eq_one_of_card_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
-    (a : K) : a = 0 ∨ a = 1 := by
-  classical
-  have := Fintype.ofFinite K
-  by_contra h
-  push Not at h
-  have h3 : ({0, 1, a} : Finset K).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by simp [h.1.symm]), Finset.card_pair h.2.symm]
-  have := Finset.card_le_univ ({0, 1, a} : Finset K)
-  rw [h3, ← Nat.card_eq_fintype_card, hK] at this
-  omega
 
 theorem exists_goodBlock {n : ℕ} {K : Type} [Field K] [Finite K] {x : Module.End K (Fin n → K)}
     (hx : Squarefree (minpoly K x)) {c : K} (hc0 : c ≠ 0)
@@ -431,19 +400,12 @@ theorem exists_goodBlock {n : ℕ} {K : Type} [Field K] [Finite K] {x : Module.E
           rw [h0] at hroot
           simp at hroot
           exact hc0 hroot
-        rcases eq_zero_or_eq_one_of_card_two hK2' (-(a : K[X]).coeff 0) with h0 | h1'
+        rcases eq_zero_or_one_of_card_two hK2' (-(a : K[X]).coeff 0) with h0 | h1'
         · exact absurd h0 hne
         · rw [hform, show (a : K[X]).coeff 0 = -1 by rw [← neg_neg ((a : K[X]).coeff 0), h1'],
             map_neg, sub_eq_add_neg]
       exact Subtype.ext ((key b hb.2).trans (key b' hb'.2).symm)
     omega
-
-theorem exists_noncomm_of_isQuasisimple {Q : Type} [Group Q] (hQ : CFSG.IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a', b', fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
 
 theorem not_isPSolvable_proj_range {n : ℕ} {K : Type} [Field K] [Finite K]
     {Q : Type} [Group Q] [Finite Q] (hQ : CFSG.IsQuasisimple Q) (h3 : 3 ∣ Nat.card Q)
@@ -452,7 +414,7 @@ theorem not_isPSolvable_proj_range {n : ℕ} {K : Type} [Field K] [Finite K]
   refine not_isPSolvable_range_of_quasisimple hQ h3 _ ?_
   by_contra hall
   push Not at hall
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_isQuasisimple hQ
+  obtain ⟨a, b, hab⟩ := GH74.GLS.C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hQ
   have ha : ι a ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin n) K) :=
     scalars_le_center n K (proj_eq_one_iff.1 (hall a))
   apply hab
@@ -577,46 +539,11 @@ theorem not_isPSolvable_fixSubgroup_fieldAut {n : ℕ} {K : Type} [Field K] [Fin
   intro hs
   exact not_isPSolvable_proj_range hQ h3 ι hιinj (isPSolvable_of_le hs hrange)
 
-theorem fixSubgroup_conj {G : Type*} [Group G] (h α : MulAut G) :
-    fixSubgroup (h * α * h⁻¹) = (fixSubgroup α).map h.toMonoidHom := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_map]
-  constructor
-  · intro hx
-    refine ⟨h⁻¹ x, ?_, by simp⟩
-    rw [mem_fixSubgroup]
-    have hx' : h (α (h⁻¹ x)) = x := hx
-    calc α (h⁻¹ x) = h⁻¹ (h (α (h⁻¹ x))) := by simp
-      _ = h⁻¹ x := by rw [hx']
-  · rintro ⟨y, hy, rfl⟩
-    rw [mem_fixSubgroup] at hy
-    simp [MulAut.mul_apply, hy]
-
-theorem fixSubgroup_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) (α : MulAut G) :
-    fixSubgroup (MulAut.congr e α) = (fixSubgroup α).map e.toMonoidHom := by
-  ext y
-  rw [mem_fixSubgroup, Subgroup.mem_map]
-  constructor
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [mem_fixSubgroup]
-    have h1 := congrArg e.symm hy
-    simpa [MulAut.congr_apply] using h1
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_fixSubgroup] at hx
-    simp [MulAut.congr_apply, hx]
-
-theorem exists_card_eq_ringChar_pow {K : Type} [Field K] [Finite K] :
-    ∃ f : ℕ, 1 ≤ f ∧ (ringChar K).Prime ∧ Nat.card K = ringChar K ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨f, hℓ, hK⟩ := FiniteField.card K (ringChar K)
-  exact ⟨f, f.pos, hℓ, by rw [Nat.card_eq_fintype_card, hK]⟩
-
 theorem not_isPSolvable_fixSubgroup_psl {n : ℕ} {K : Type} [Field K] [Finite K] (hn : 4 ≤ n)
     (hK : 4 ≤ Nat.card K ∨ 5 ≤ n) (h3 : (3 : K) ≠ 0) (β : MulAut (projectiveSL n K))
     (hβ : β ^ 3 = 1) :
     ¬ CFSG.HallHigman.IsPSolvable 3 ↥(fixSubgroup β) := by
-  obtain ⟨f, hf, hℓ, hKc⟩ := exists_card_eq_ringChar_pow (K := K)
+  obtain ⟨f, hf, hℓ, hKc⟩ := exists_card_eq_pow_ringChar (K := K)
   have hdesc := CFSG.RankThree.LinearDescent.higher_linear_prime_semilinear_field_descent hℓ hf
     (by omega : 3 ≤ n) hKc
   by_cases hlin : β ∈ linearAutGroup n K
@@ -641,7 +568,7 @@ theorem not_isPSolvable_fixSubgroup_psl {n : ℕ} {K : Type} [Field K] [Finite K
       rw [← h] at h'
       exact_mod_cast h')
     obtain ⟨-, τ, -, ⟨h, -, hβτ⟩, -⟩ := hdesc.2.2.2.2.2.2.2 3 Nat.prime_three hpℓ _ hmem hlin hord
-    rw [hβτ, fixSubgroup_conj]
+    rw [hβτ, GLTheoremA.LevelLieG2E.fixSubgroup_conj_map]
     intro hs
     apply not_isPSolvable_fixSubgroup_fieldAut (n := n) (K := K) (by omega) τ
     exact isPSolvable_of_mulEquiv
@@ -653,22 +580,6 @@ section LinearIndex
 
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 
-theorem three_ne_zero_of_card {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
-    (hp3 : p ≠ 3) (hK : Nat.card K = p ^ f) : (3 : K) ≠ 0 := by
-  intro h
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hpr, hcard⟩ := FiniteField.card K (ringChar K)
-  have hdvd : ringChar K ∣ 3 := by
-    have h' : ((3 : ℕ) : K) = 0 := by exact_mod_cast h
-    exact (ringChar.spec K 3).mp h'
-  have h3 : ringChar K = 3 := (Nat.prime_dvd_prime_iff_eq hpr Nat.prime_three).mp hdvd
-  rw [h3] at hcard
-  have hc : 3 ∣ p ^ f := by
-    rw [← hK, Nat.card_eq_fintype_card, hcard]
-    exact dvd_pow_self 3 n.ne_zero
-  exact hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp
-    (Nat.prime_three.dvd_of_dvd_pow hc)).symm
-
 theorem not_isPSolvable_fixSubgroup_typeA {r : ℕ} {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.A r q).Valid) (hr : 3 ≤ r) (hq : 4 ≤ q.card ∨ 4 ≤ r)
     (hp3 : q.p ≠ 3) {K : Type} [Group K] [Finite K]
@@ -679,14 +590,14 @@ theorem not_isPSolvable_fixSubgroup_typeA {r : ℕ} {q : TauCeti.PrimePower}
     CFSG.HardMathSupport.Timmesfeld.Tables.T1b.exists_mulEquiv_projectiveSL
       (CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e)
   have h3 : (3 : F) ≠ 0 :=
-    three_ne_zero_of_card q.prime_p hp3 hF
+    lbid4_three_ne_zero q.prime_p hp3 hF
   have hF4 : 4 ≤ Nat.card F ∨ 5 ≤ r + 1 := by
     rw [hF, ← TauCeti.PrimePower.card_def]
     exact hq.imp id (fun h => by omega)
   have hβ' : (MulAut.congr e' β) ^ 3 = 1 := by rw [← map_pow, hβ, map_one]
   intro hs
   apply not_isPSolvable_fixSubgroup_psl (n := r + 1) (by omega) hF4 h3 _ hβ'
-  rw [fixSubgroup_congr]
+  rw [Inputs256d.fixSubgroup_congr]
   exact isPSolvable_of_mulEquiv ((fixSubgroup β).equivMapOfInjective _ e'.injective) hs
 
 theorem at_typeA {r : ℕ} {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.A r q).Valid)

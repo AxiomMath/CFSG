@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.FixedNormalizedPrimeHull
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -50,29 +51,16 @@ theorem signalizer_prime_value_normalized (prime rank : ℕ) (actor : Subgroup G
     signalizerCommonFixed prime rank actor values ≤ Subgroup.normalizer
       (signalizerPrimeValue prime rank actor values primes selected : Set GroupType) := by
   constructor
-  · apply normalizer_iSup_of_le
+  · apply normalizes_iSup
     intro candidate
-    apply normalizer_iSup_of_le
+    apply normalizes_iSup
     intro property
     exact property.2.2.1
-  · apply normalizer_iSup_of_le
+  · apply normalizes_iSup
     intro candidate
-    apply normalizer_iSup_of_le
+    apply normalizes_iSup
     intro property
     exact property.2.2.2
-
-theorem normalized_subgroupOf_invariant (actor target subgroup : Subgroup GroupType)
-    (target_normalized : actor ≤ Subgroup.normalizer (target : Set GroupType))
-    (subgroup_normalized : actor ≤ Subgroup.normalizer (subgroup : Set GroupType)) :
-    let _action := conjugationAction actor target target_normalized
-    ∀ actorElement : actor, ∀ element ∈ subgroup.subgroupOf target,
-      actorElement • element ∈ subgroup.subgroupOf target := by
-  let _action := conjugationAction actor target target_normalized
-  change ∀ actorElement : actor, ∀ element ∈ subgroup.subgroupOf target,
-    actorElement • element ∈ subgroup.subgroupOf target
-  intro actorElement element member
-  exact Subgroup.le_normalizer_iff.mp subgroup_normalized actorElement.val actorElement.property
-    element.val member
 
 theorem normalized_subgroupOf_fixed_normalized (actor target subgroup common : Subgroup GroupType)
     (target_normalized : actor ≤ Subgroup.normalizer (target : Set GroupType))
@@ -111,7 +99,7 @@ theorem signalizer_prime_value_supported [Finite GroupType]
   let _action := conjugationAction actor target normalized
   let hull := fixedNormalizedPrimeHull (ActorType := actor) (GroupType := target) primes
   have hull_properties := fixed_normalized_prime_hull_properties prime prime_prime
-    (elementary_abelian_isPGroup prime actor elementary) coprime primes
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup prime actor elementary) coprime primes
   have primeValue_le : signalizerPrimeValue prime rank actor values primes selected ≤
       hull.map target.subtype := by
     apply iSup_le

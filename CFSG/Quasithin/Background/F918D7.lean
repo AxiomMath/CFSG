@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Background.F918D2
 public import CFSG.Quasithin.Background.F918D4
 public import CFSG.Quasithin.Background.F918D5
 public import CFSG.Quasithin.Background.F918D6
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -143,37 +146,6 @@ section AutHelpers
 
 variable {W : Type} [CommGroup W]
 
-theorem map_mul_aut (a b : MulAut W) (U : Subgroup W) :
-    U.map (a * b).toMonoidHom = (U.map b.toMonoidHom).map a.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-theorem map_one_aut (U : Subgroup W) : U.map (1 : MulAut W).toMonoidHom = U := by
-  ext x
-  simp
-
-theorem map_inv_of_map_eq {V : Subgroup W} {b : MulAut W} (hb : V.map b.toMonoidHom = V) :
-    V.map b⁻¹.toMonoidHom = V := by
-  have h1 := map_mul_aut b⁻¹ b V
-  rw [inv_mul_cancel, map_one_aut, hb] at h1
-  exact h1.symm
-
-theorem mem_iff_of_map_eq {V : Subgroup W} {g : MulAut W} (hg : V.map g.toMonoidHom = V) (v : W) :
-    g v ∈ V ↔ v ∈ V := by
-  have h1 : g v ∈ V.map g.toMonoidHom ↔ v ∈ V := Subgroup.mem_map_iff_mem g.injective
-  rw [hg] at h1
-  exact h1
-
-theorem zpow_sq_eq {G : Type*} [Group G] {b : G} (hb : b ^ 2 = 1) (k : ℤ) :
-    b ^ k = 1 ∨ b ^ k = b := by
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul]
-    simp [hb]
-  · right
-    rw [zpow_add_one, zpow_mul]
-    simp [hb]
-
 theorem isInvol_of {L : Subgroup (MulAut W)} (e : L3.Γ ≃* ↥L) {p : MulAut W} (hp : p ∈ L) (hp1 : p ≠ 1) (hp2 : p ^ 2 = 1) :
     L3.IsInvol (e.symm ⟨p, hp⟩) := by
   constructor
@@ -211,7 +183,7 @@ theorem commSub_card {l : MulAut W} (hl : l ∈ L) (h1 : l ≠ 1) (h2 : l ^ 2 = 
 
 theorem act_of_stab {g : MulAut W} (hgL : ∀ x : MulAut W, x ∈ L ↔ g * x * g⁻¹ ∈ L)
     (hg : V.map g.toMonoidHom = V) : ∃ l ∈ L, ∀ v ∈ V, g v = l v :=
-  cover_normalizer_stab h.hexp L V h.hinv h.hcomm h.hnat h.hZ g hgL (mem_iff_of_map_eq hg)
+  cover_normalizer_stab h.hexp L V h.hinv h.hcomm h.hnat h.hZ g hgL (yc_mem_iff_of_map_eq hg)
 
 theorem sigma_conj_mem (z : MulAut W) : σ⁻¹ * z * σ ∈ L ↔ z ∈ L := by
   rw [h.hσL (σ⁻¹ * z * σ)]
@@ -226,13 +198,13 @@ theorem stab_sigma {b : MulAut W} (hb : b ∈ A) (hbV : V.map b.toMonoidHom = V)
   rcases perm h hbσ with h1 | h1
   · exfalso
     apply h.hne
-    rw [map_mul_aut] at h1
+    rw [yc_map_mul] at h1
     have h2 : ((V.map σ.toMonoidHom).map b.toMonoidHom).map b⁻¹.toMonoidHom =
         V.map σ.toMonoidHom := by
-      rw [← map_mul_aut, inv_mul_cancel, map_one_aut]
+      rw [← yc_map_mul, inv_mul_cancel, n5_map_one]
     rw [h1] at h2
-    rw [← h2, map_inv_of_map_eq hbV]
-  · rw [map_mul_aut] at h1
+    rw [← h2, map_symm_eq hbV]
+  · rw [yc_map_mul] at h1
     exact h1
 
 theorem conj_eq_of_act {g l : MulAut W} (hgL : ∀ x : MulAut W, x ∈ L ↔ g * x * g⁻¹ ∈ L)
@@ -267,11 +239,11 @@ theorem stab_mem_L {b : MulAut W} (hb : b ∈ A) (hbV : V.map b.toMonoidHom = V)
     have e : (σ⁻¹ * b * σ) * x * (σ⁻¹ * b * σ)⁻¹ = σ⁻¹ * (b * (σ * x * σ⁻¹) * b⁻¹) * σ := by group
     rw [e, sigma_conj_mem h, ← h.hAN b hb (σ * x * σ⁻¹), ← h.hσL x]
   have hg'V : V.map (σ⁻¹ * b * σ).toMonoidHom = V := by
-    rw [map_mul_aut, map_mul_aut]
+    rw [yc_map_mul, yc_map_mul]
     have : (V.map σ.toMonoidHom).map b.toMonoidHom = V.map σ.toMonoidHom := hbVσ
     rw [this]
     have h2 : (V.map σ.toMonoidHom).map σ⁻¹.toMonoidHom = V := by
-      rw [← map_mul_aut, inv_mul_cancel, map_one_aut]
+      rw [← yc_map_mul, inv_mul_cancel, n5_map_one]
     exact h2
   obtain ⟨l', hl', hg'l'⟩ := act_of_stab h hg'L hg'V
   set l'' := σ * l' * σ⁻¹ with hl''
@@ -471,7 +443,7 @@ theorem rank_contra {a : MulAut W} (ha : a ∈ A) (ha1 : a ≠ 1) (hA : ∀ b �
   have hfix : fixV A = fixV (Subgroup.zpowers a) := by rw [hAeq]
   have hr3 : 3 ≤ rkIdx (fixV (Subgroup.zpowers a)) := by
     have e1 := rk_add_rkIdx (fixV (Subgroup.zpowers a))
-    have e2 := card_eq_two_pow_top h.hexp
+    have e2 := card_eq_two_pow_rk h.hexp
     have e3 := card_eq_two_pow h.hexp (fixV (Subgroup.zpowers a))
     rw [e3, e2] at h1
     have h8 : 8 * 2 ^ rk ↥(fixV (Subgroup.zpowers a)) ≤ 2 ^ rk W := by
@@ -508,7 +480,7 @@ theorem pair_contra {τ b : MulAut W} (hτ : τ ∈ A) (hτV : V.map τ.toMonoid
       simp only [MulAut.one_apply, mul_inv_cancel]
       exact one_mem _
     · rw [hk]
-      have hbwV : b w ∈ V := (mem_iff_of_map_eq hbV w).2 hw
+      have hbwV : b w ∈ V := (yc_mem_iff_of_map_eq hbV w).2 hw
       have hu : b w * w⁻¹ ∈ V := V.mul_mem hbwV (V.inv_mem hw)
       have hfix : τ (b w * w⁻¹) = b w * w⁻¹ := h.hAquad b hb τ hτ w
       have huτ : b w * w⁻¹ ∈ V.map τ.toMonoidHom := ⟨_, hu, hfix⟩
@@ -726,7 +698,7 @@ theorem core : False := by
         have hbσ : V.map b.toMonoidHom = V.map σ.toMonoidHom :=
           (perm h (h.hAN b hbA)).resolve_left hyV
         have hstab : V.map (a * b).toMonoidHom = V := by
-          rw [map_mul_aut, hbσ, ← haσ, ← map_mul_aut, ← pow_two, ha2, map_one_aut]
+          rw [yc_map_mul, hbσ, ← haσ, ← yc_map_mul, ← pow_two, ha2, n5_map_one]
         exact pair_contra h haA hxV hab hab1 hstab
   · push Not at hall
     exact rank_contra h haA ha1 (fun b hb => by

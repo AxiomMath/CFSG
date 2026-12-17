@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3317B
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316D
 public import CFSG.Quasithin.Background.C126RFCases
 import CFSG.Quasithin.Vol2.Ch3Sec3Lem3317CPack
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -13,12 +17,8 @@ open Equiv Equiv.Perm
 
 section Alt
 
-theorem card_filter_stabFS : (Finset.univ.filter fun σ : Perm (Fin 7) =>
-    sign σ = 1 ∧ ((σ 5 = 5 ∧ σ 6 = 6) ∨ (σ 5 = 6 ∧ σ 6 = 5))).card = 120 :=
-  L3317Pack.card_stabFS_pack
-
 theorem nat_card_stabFS : Nat.card (A7.stabA7 A7.vecFS) = 120 := by
-  rw [← card_filter_stabFS, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
+  rw [← CFSG.Quasithin.H13.L3317Pack.card_stabFS_pack, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
   refine Nat.card_congr ⟨fun x => ⟨(x : alternatingGroup (Fin 7)), ?_⟩,
     fun x => ⟨⟨(x : Perm (Fin 7)), mem_alternatingGroup.2 (x.2).1⟩, ?_⟩,
     fun x => rfl, fun x => rfl⟩
@@ -122,7 +122,7 @@ theorem exists_card_eight_le_stabFS : ∃ Q : Subgroup (alternatingGroup (Fin 7)
   rw [nat_card_stabFS] at hP
   have h120 : (120 : ℕ).factorization 2 = 3 := by
     rw [show (120 : ℕ) = 2 ^ 3 * 15 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   refine ⟨(P : Subgroup ↥(A7.stabA7 A7.vecFS)).map (A7.stabA7 A7.vecFS).subtype,
     Subgroup.map_subtype_le _, ?_⟩
@@ -196,7 +196,7 @@ theorem card_map_inf_eq_eight (h : Hyp331 G T M L D)
     hTLs.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_right).symm
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 (hP.map (actA7 hLV e))
   have hmul := (((T ⊓ L).subgroupOf L).map (actA7 hLV e)).card_mul_index
-  rw [hk, CFSG.Quasithin.H.A7.card_A7] at hmul
+  rw [hk, card_alt7] at hmul
   have hidx : ¬ 2 ∣ (((T ⊓ L).subgroupOf L).map (actA7 hLV e)).index := fun h2 =>
     hTLs.2.2 (h2.trans (Subgroup.index_map_dvd _ (actA7_surjective hLV e)))
   rw [hk]
@@ -213,7 +213,7 @@ theorem autOn_T_eq (h : Hyp331 G T M L D)
   have hΓ := card_autOn_commV h e hML
   have hTΓ : autOn T ⁅vPlus L T, L⁆ ≤ autOn L ⁅vPlus L T, L⁆ := fun x hx =>
     A7.mem_of_mem_normalizer_four (mul_self_commV h) hc4 hΓ
-      (CFSG.Quasithin.autOn_le_normalizer_autOn hTW hLW hTL hx)
+      (Setup.Lift.autOn_le_normalizer_autOn hTW hLW hTL hx)
   have hTL8 : Nat.card ↥(autOn (T ⊓ L) ⁅vPlus L T, L⁆) = 8 := by
     rw [card_autOn_eq_card_map h e hML inf_le_right, card_map_inf_eq_eight h e hTL]
   have hP : IsPGroup 2 ↥(autOn T ⁅vPlus L T, L⁆) := by
@@ -274,7 +274,7 @@ theorem exists_inf_conj_eq (h : Hyp331 G T M L D)
     intro z hz
     obtain ⟨hzZ, hzL⟩ := Subgroup.mem_inf.1 hz
     show t * z * t⁻¹ = s * z * s⁻¹
-    have h1 := Subgroup.mem_centralizer_iff.1 (L246C127.le_centralizer_omegaOneCenter T ht) z hzZ
+    have h1 := Subgroup.mem_centralizer_iff.1 (A5.T_le_centralizer_omegaOneCenter T ht) z hzZ
     have h2 := Subgroup.mem_centralizer_iff.1 hzL s (Subgroup.mem_inf.1 hs).2
     rw [← h1, mul_inv_cancel_right, h2, mul_inv_cancel_right]
   have hdec := h.vPlus_decomp.2
@@ -290,16 +290,6 @@ theorem actL_eq_of_conj_eq {L V : Subgroup G} (hLV : L ≤ Subgroup.normalizer (
   apply Subtype.ext
   ext v
   exact hab v v.2
-
-omit [Finite G] in
-theorem le_normalizer_of_conj_mem {K : Subgroup G}
-    (hK : ∀ t ∈ T, ∀ k ∈ K, t * k * t⁻¹ ∈ K) : T ≤ Subgroup.normalizer (K : Set G) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨hK t ht k, fun hk => ?_⟩
-  have := hK t⁻¹ (T.inv_mem ht) _ hk
-  simpa [mul_assoc] using this
 
 end Action
 
@@ -366,9 +356,9 @@ theorem mTwo_facts
     rw [h1, ← MonoidHom.mem_ker, hφ, actA7_ker, Subgroup.mem_subgroupOf]
     rfl
   have h2 : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier ↥P) = 2 := by
-    rw [← card_hopfMultiplier_congr A7.altFiveEquiv, card_hopfMultiplier_alt5]
+    rw [← OddStandard.ONanRec.B2.card_hopfMultiplier_congr A7.altFiveEquiv, card_hopfMultiplier_alt5]
   have hTpre : T ≤ Subgroup.normalizer (L3316.liftPre φ P : Set G) := by
-    refine le_normalizer_of_conj_mem fun t ht l hl => ?_
+    refine CFSG.le_normalizer_of_conj fun t ht l hl => ?_
     obtain ⟨y, hyP, rfl⟩ := hl
     obtain ⟨s, hs, hconj⟩ := exists_inf_conj_eq h e hML hTL hc4 ht
     have hsL : s ∈ L := (Subgroup.mem_inf.1 hs).2
@@ -501,7 +491,7 @@ theorem eq_top_of_dvd_card {X : Subgroup (alternatingGroup (Fin 7))}
     have := Nat.lcm_dvd h168 h60
     rwa [show Nat.lcm 168 60 = 840 by norm_num] at this
   have hmul := X.card_mul_index
-  rw [CFSG.Quasithin.H.A7.card_A7] at hmul
+  rw [card_alt7] at hmul
   obtain ⟨k, hk⟩ := h840
   rw [hk] at hmul
   have hk3 : k * X.index = 3 := by
@@ -519,7 +509,7 @@ theorem eq_top_of_dvd_card {X : Subgroup (alternatingGroup (Fin 7))}
     calc Nat.card (alternatingGroup (Fin 7)) ≤ Nat.card (Perm (alternatingGroup (Fin 7) ⧸ X)) :=
           Nat.card_le_card_of_injective _ hinj
       _ = X.index.factorial := by rw [Nat.card_perm, Subgroup.index_eq_card]
-  rw [CFSG.Quasithin.H.A7.card_A7] at hle
+  rw [card_alt7] at hle
   have hi : X.index ≤ 3 := Nat.le_of_dvd (by norm_num) ⟨k, by rw [← hk3]; ring⟩
   have h6 := Nat.factorial_le hi
   rw [show Nat.factorial 3 = 6 by rfl] at h6
@@ -570,7 +560,7 @@ theorem le_sup_pCoreOf {L H : Subgroup G} {X : Type*} [Group X] (hL : ⁅L, L⁆
       ⟨b'⁻¹ * ⟨b, hb⟩, by group, hb'⟩
     rw [hca, hcb, ← QuotientGroup.mk'_apply, ← QuotientGroup.mk'_apply, map_commutatorElement,
       map_commutatorElement, map_mul, map_mul]
-    exact CFSG.SectionRank.commutatorElement_mul_mem_center _ _ (hcz _ hca1) (hcz _ hcb1)
+    exact comm_mul_central _ _ (hcz _ hca1) (hcz _ hcb1)
   have hmem : ⁅a', b'⁆⁻¹ * ⁅(⟨a, ha⟩ : ↥L), ⟨b, hb⟩⁆ ∈ P :=
     (QuotientGroup.eq).1 hq.symm
   have hfin : ⁅a, b⁆ = ((⁅a', b'⁆ : ↥L) : G) *
@@ -590,7 +580,7 @@ theorem pCoreOf_L_le_T (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (
     le_sup_left ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
       (sup_le Subgroup.le_normalizer hTL))).trans
     (EscapingLocal.pCoreOf_le_of_isSylowTwoOf
-      (isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right))
+      (isSylowTwoOf_of_isSylowTwo h.sylow le_sup_right))
 
 theorem sup_eq_mOne_mTwo
     (h10 : Stmt3_3_10) (h : Hyp331 G T M L D)

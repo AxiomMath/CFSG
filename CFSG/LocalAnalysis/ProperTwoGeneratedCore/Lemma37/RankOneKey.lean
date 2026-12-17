@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankOneBasic
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankBound
 public import CFSG.Walter.AStar.Subnormal
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -48,12 +50,12 @@ theorem exists_sq_eq_bar {L : Subgroup (EscapingQuotient z)} (hL : CFSG.IsCompon
     ∃ a ∈ escapingSylowImage S z, a ∈ L ∧ a ^ 2 = escapingBar z := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := h.exists_sylow_inf hL
-  have hnc := not_isCyclic_sylow_two_of_commutator_eq_top hL.1.1.commutator_eq_top
+  have hnc := not_isCyclic_sylow_two_of_perfect hL.1.1.commutator_eq_top
     (two_dvd_card_of_isComponent hL) P
   have hzL : escapingBar z ∈ L := h.square.caseTwo L hL
   have hnot : ¬ (P : Subgroup L) ≤ Subgroup.zpowers (⟨escapingBar z, hzL⟩ : L) := fun hle =>
     hnc (Subgroup.isCyclic_of_le hle)
-  obtain ⟨w, hwP, hwz⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨w, hwP, hwz⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hw1 : (w : EscapingQuotient z) ≠ 1 := fun h1 => hwz (by
     rw [show w = 1 from Subtype.ext h1]
     exact Subgroup.one_mem _)

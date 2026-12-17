@@ -8,6 +8,7 @@ public import Certificates.Certificate114
 public import Certificates.Certificate115
 public import Certificates.Certificate116
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public noncomputable section
 
@@ -66,8 +67,8 @@ include hV
 theorem nOp_rootOp_nInv {a : ℕ} (ha : a < τ.rootCertificate.roots.length) (i : Fin τ.rank) :
     D.nOp k i * D.rootOp k (τ.rootCertificate.root a) * D.nInv k i =
       (minWeylSign D a i : k) • D.rootOp k (reflect τ i (τ.rootCertificate.root a)) := by
-  rw [MinData.rootOp_root ha, ← MinData.root_image ha i,
-    MinData.rootOp_root (MinData.image_lt ha i), MinData.nOp, MinData.E, MinData.nInv,
+  rw [MinData.rootOp_root ha, ← RootWalk.rootCertificate_root_image ha i,
+    MinData.rootOp_root (RootWalk.rootCertificate_image_lt ha i), MinData.nOp, MinData.E, MinData.nInv,
     ← (hV.isSPerm_weylOp i).toEnd_conj hV.d_le (hV.wf_op a), hV.conj_op ha i, minWeylSign]
   split_ifs
   · rw [toEnd_neg, Int.cast_neg, Int.cast_one, neg_one_smul]
@@ -100,7 +101,7 @@ theorem rootOp_bracket_single {l : ℕ} (hl : l < τ.rootCertificate.roots.lengt
   have hj : (j : ℕ) < τ.rootCertificate.roots.length :=
     lt_of_lt_of_le j.2 MinData.rank_le_length
   have hEj : D.rootOp k (Pi.single j 1) = D.E k j := by
-    rw [← MinData.root_basis j, MinData.rootOp_root hj]
+    rw [← Adjoint.root_simple j, MinData.rootOp_root hj]
   have hA : toEnd k D.d (comp D.d (D.op j) (D.op l)) = D.E k j * D.E k l :=
     toEnd_comp (hV.wf_op l)
   have hB : toEnd k D.d (comp D.d (D.op l) (D.op j)) = D.E k l * D.E k j :=

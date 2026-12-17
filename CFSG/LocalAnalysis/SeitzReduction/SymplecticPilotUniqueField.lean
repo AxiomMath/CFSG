@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotUniqueBasic
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotMainInputs
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsGeneration
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -109,19 +110,6 @@ section Conjugate
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-theorem fixedSubgroup_conj_eq_centralizer {X : Type*} [Group X] (s : X) :
-    fixedSubgroup (MulAut.conj s) = centralizer ({s} : Set X) := by
-  ext y
-  rw [mem_centralizer_singleton_iff]
-  change s * y * s⁻¹ = y ↔ y * s = s * y
-  constructor
-  · intro h
-    calc y * s = s * y * s⁻¹ * s := by rw [h]
-      _ = s * y := by group
-  · intro h
-    rw [← h]
-    group
-
 theorem not_mem_range_conj_of_fieldRow (hL : CFSG.Open.standardComponentIsStandard L) {n f : ℕ}
     (hn : 3 ≤ n) {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 2 ^ f)
     (e : L ≃* StatedSp n K) {t : G} (ht : orderOf t = 2)
@@ -142,9 +130,9 @@ theorem not_mem_range_conj_of_fieldRow (hL : CFSG.Open.standardComponentIsStanda
       rw [MulAut.conj_apply, MulAut.one_apply] at h3
       calc y * (s * s) = (s * s) * y * (s * s)⁻¹ * (s * s) := by rw [h3]
         _ = (s * s) * y := by group
-    rwa [center_statedSp_eq_bot, mem_bot] at h2
+    rwa [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, mem_bot] at h2
   have hdvd := pow_dvd_card_centralizer_statedSp (F := F) hss
-  rw [← fixedSubgroup_conj_eq_centralizer] at hdvd
+  rw [← ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hdvd
   have hXt : (fixedSubgroup (MulAut.conj s)).map Ψ ≤ centralizer ({t} : Set G) := by
     rw [← range_inf_centralizer_eq_map hinj hβ]
     exact inf_le_right
@@ -235,7 +223,7 @@ theorem conjugate_eq_of_spFieldRow (hset : SeitzSetting G L) {n f : ℕ} (hn : 3
     (htM : t ∈ normalizer (CFSG.conjugate (spGlobal e) h : Set G)) :
     CFSG.conjugate (spGlobal e) h = spGlobal e := by
   have : CharP F 2 := charP_of_injective_ringHom ι.injective 2
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hσσ : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
   have hσ1 : σ ≠ 1 := by
     rintro rfl

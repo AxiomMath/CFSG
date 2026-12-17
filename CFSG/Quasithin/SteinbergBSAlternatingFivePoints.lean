@@ -4,6 +4,7 @@ public import CFSG.Quasithin.SteinbergCBAlternatingFive
 public import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -32,7 +33,7 @@ theorem card_alternating_inf_stabilizer (α : Fin 5) :
   have h1 := MulAction.index_stabilizer_of_transitive (alternatingGroup (Fin 5)) α
   have h2 := card_mul_index (MulAction.stabilizer (alternatingGroup (Fin 5)) α)
   rw [h1, Nat.card_eq_fintype_card (α := Fin 5), Fintype.card_fin,
-    CFSG.Quasithin.SteinbergCB.nat_card_alternating_five] at h2
+    card_alternatingGroup_fin_five] at h2
   rw [← map_stabilizer_alternating,
     card_map_of_injective (alternatingGroup (Fin 5)).subtype_injective]
   omega
@@ -96,12 +97,12 @@ theorem sylow_alternating_five_fixed {P : Subgroup (Perm (Fin 5))}
     rcases (hmem p).1 hp with h | ⟨htype, hpα⟩
     · exact absurd (by rw [h]; rfl) hp1
     · by_contra hβα
-      have hsupp : ((p : Perm (Fin 5)).support).card = 4 := by
+      have hsupp : ((p : Perm (Fin 5)).supportFinset).card = 4 := by
         rw [← Equiv.Perm.sum_cycleType, htype]
         rfl
-      have hsub : (p : Perm (Fin 5)).support ⊆ (Finset.univ.erase α).erase β := by
+      have hsub : (p : Perm (Fin 5)).supportFinset ⊆ (Finset.univ.erase α).erase β := by
         intro x hx
-        rw [Equiv.Perm.mem_support] at hx
+        rw [Equiv.Perm.mem_supportFinset_iff] at hx
         refine Finset.mem_erase.2 ⟨fun h => hx (h ▸ hβ), Finset.mem_erase.2
           ⟨fun h => hx (h ▸ hpα), Finset.mem_univ x⟩⟩
       have hc := Finset.card_le_card hsub
@@ -172,7 +173,7 @@ theorem sup_sylow_eq_alternating {P P' : Subgroup (Perm (Fin 5))}
       · rw [hγ]
         exact MulAction.mem_orbit_self α
       · obtain ⟨p, hp, hpγ⟩ := htrans (p' α) γ hp'α hγ
-        exact ⟨⟨p * p', mul_mem (mem_sup_left hp) (mem_sup_right hp'P)⟩, by
+        exact ⟨⟨p * p', mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right hp'P)⟩, by
           show (p * p') α = γ
           rw [Perm.mul_apply, hpγ]⟩
     have h1 := MulAction.index_stabilizer ↥(P ⊔ P') α
@@ -182,7 +183,7 @@ theorem sup_sylow_eq_alternating {P P' : Subgroup (Perm (Fin 5))}
     exact Dvd.intro_left _ h2
   have h4 : 4 ∣ Nat.card ↥(P ⊔ P') := hcard ▸ card_dvd_of_le le_sup_left
   have h60 : Nat.card ↥(P ⊔ P') ∣ 60 :=
-    CFSG.Quasithin.SteinbergCB.nat_card_alternating_five ▸ card_dvd_of_le hLA
+    card_alternatingGroup_fin_five ▸ card_dvd_of_le hLA
   have h20 : 20 ∣ Nat.card ↥(P ⊔ P') := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h4 h5
   have hpos : 0 < Nat.card ↥(P ⊔ P') := Nat.card_pos
   have hcases : Nat.card ↥(P ⊔ P') = 20 ∨ Nat.card ↥(P ⊔ P') = 60 := by
@@ -198,7 +199,7 @@ theorem sup_sylow_eq_alternating {P P' : Subgroup (Perm (Fin 5))}
     exfalso
     have hidx : ((P ⊔ P').subgroupOf (alternatingGroup (Fin 5))).index = 3 := by
       have h1 := relIndex_mul_card (P ⊔ P') (alternatingGroup (Fin 5))
-      rw [inf_eq_left.2 hLA, h, CFSG.Quasithin.SteinbergCB.nat_card_alternating_five] at h1
+      rw [inf_eq_left.2 hLA, h, card_alternatingGroup_fin_five] at h1
       show (P ⊔ P').relIndex (alternatingGroup (Fin 5)) = 3
       omega
     have : IsSimpleGroup (alternatingGroup (Fin 5)) :=
@@ -213,9 +214,9 @@ theorem sup_sylow_eq_alternating {P P' : Subgroup (Perm (Fin 5))}
         rw [h2, index_top] at hidx
         omega
     have h1 := ((P ⊔ P').subgroupOf (alternatingGroup (Fin 5))).index_normalCore_dvd_factorial_index
-    rw [hcore, index_bot, hidx, CFSG.Quasithin.SteinbergCB.nat_card_alternating_five] at h1
+    rw [hcore, index_bot, hidx, card_alternatingGroup_fin_five] at h1
     norm_num [Nat.factorial] at h1
   · exact eq_of_le_of_card_ge hLA (by
-      rw [h, CFSG.Quasithin.SteinbergCB.nat_card_alternating_five])
+      rw [h, card_alternatingGroup_fin_five])
 
 end CFSG.Quasithin.SteinbergBS

@@ -5,6 +5,7 @@ public import CFSG.Sporadic.SmallOddCore.McL
 public import CFSG.Sporadic.ONOddCore.Involutions
 public import CFSG.Sporadic.Schreier.ONInvolution
 public import CFSG.RankThree.PartOne.SecRank.CentralizerRank
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -37,7 +38,7 @@ theorem card_centralizer_mclP
     · exact h
     · rw [hrout] at h
       exact absurd h (by decide)
-  rw [CFSG.RankThree.PartTwo.Census.card_centralizer_subgroup, hrep,
+  rw [card_centralizer_subgroup, hrep,
     inf_centralizer_conj mclP hg, Subgroup.card_map_of_injective (MulAut.conj g).injective, hcent,
     hr40320]
 
@@ -48,7 +49,7 @@ theorem card_centralizer_Pv
   obtain ⟨g, hg, hgt⟩ := CFSG.Sporadic.ONOddCore.cti_on_all_involutions_conjugate
     (t : Equiv.Perm (Fin N)) t.2 (by rw [Subgroup.orderOf_coe]; exact ht)
   obtain ⟨-, -, -, hM, -, hcard⟩ := at_on_full_involution_centralizer
-  rw [CFSG.RankThree.PartTwo.Census.card_centralizer_subgroup, hgt,
+  rw [card_centralizer_subgroup, hgt,
     CFSG.Sporadic.SmallOddCore.inf_centralizer_conj Pv hg,
     Subgroup.card_map_of_injective (MulAut.conj g).injective, ← hM, hcard]
 

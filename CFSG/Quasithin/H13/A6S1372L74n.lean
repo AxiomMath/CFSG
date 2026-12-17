@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S1372L74m
 public import CFSG.Quasithin.EmptyFaithful.S1417Blocks
 public import CFSG.Quasithin.EmptyFaithful.S1417NaturalMore
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -13,16 +15,6 @@ open CFSG.Quasithin
 namespace A6L74
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
-
-omit [Finite Γ] in
-theorem mem_zpowers_of_mem_zpowers {d w : Γ} (hd : d ^ 3 = 1) (hw : w ∈ Subgroup.zpowers d)
-    (hw1 : w ≠ 1) : d ∈ Subgroup.zpowers w := by
-  rcases eq_or_of_mem_zpowers_three hd hw with h | h | h
-  · exact absurd h hw1
-  · rw [h]
-    exact Subgroup.mem_zpowers d
-  · rw [h, Subgroup.zpowers_inv]
-    exact Subgroup.mem_zpowers d
 
 omit [Finite Γ] in
 theorem eq_one_of_central_of_equiv {L : Subgroup Γ} (e : ↥L ≃* S1417.SL2) {z : Γ} (hz : z ∈ L)
@@ -42,7 +34,7 @@ theorem comm_of_one_block {K L : Subgroup Γ} (e : ↥L ≃* S1417.SL2)
     (hσ : σ ^ 3 = 1) (hσK : ∀ k ∈ K, σ * k * σ⁻¹ ∈ K) (hσL : ∀ y ∈ L, σ * y * σ⁻¹ ∈ L) :
     ∀ k ∈ K, σ * k = k * σ := by
   obtain ⟨d, hdL, hdK, hd3, hd1, hdD⟩ := exists_three_of_equiv e hK3 hLK
-  obtain ⟨t₀, ht₀2, ht₀1⟩ := SL2_exists_two
+  obtain ⟨t₀, ht₀2, ht₀1⟩ := S1417.SL2_exists_sq
   set t : Γ := ((e.symm t₀ : ↥L) : Γ) with htdef
   have htL : t ∈ L := (e.symm t₀).2
   have ht2 : t ^ 2 = 1 := by
@@ -156,7 +148,7 @@ theorem comm_of_one_block {K L : Subgroup Γ} (e : ↥L ≃* S1417.SL2)
     refine conj_eq_of_mem_zpowers hσ (hK3 e₀ he₀K) he₀1 ?_
     have hmem : σ * e₀ * σ⁻¹ ∈ Subgroup.zpowers d ⊔ Subgroup.zpowers e₀ := by
       rw [hKde]; exact hσK e₀ he₀K
-    obtain ⟨u, hu, v, hv, huv⟩ := S1417.exists_mul_of_mem_sup_of_commute
+    obtain ⟨u, hu, v, hv, huv⟩ := mem_sup_of_comm
       (fun a ha b hb => hKc a ((Subgroup.zpowers_le.2 hdK) ha) b
         ((Subgroup.zpowers_le.2 he₀K) hb)) hmem
     have hσeC : ∀ y ∈ L, σ * e₀ * σ⁻¹ * y = y * (σ * e₀ * σ⁻¹) := by

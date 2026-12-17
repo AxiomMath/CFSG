@@ -2,6 +2,11 @@ module
 
 import CFSG.Monster.GMS.FinalStep
 public import CFSG.Monster.GMS.S341
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -152,8 +157,8 @@ variable {a z₀ b z u x c : G}
 theorem TwoClasses.orderOf_of_mem_tableVIISet (h : TwoClasses a z₀ b z u) {K : TableVIIClass}
     (hc : c ∈ tableVIISet a z₀ x K) : orderOf (x * c) = tableVIIOrder K := by
   cases K with
-  | two_A => exact (orderOf_eq_of_isConj hc.2).symm.trans h.orderOf_a
-  | two_B => exact (orderOf_eq_of_isConj hc.2).symm.trans h.orderOf_z₀
+  | two_A => exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc.2).symm.trans h.orderOf_a
+  | two_B => exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc.2).symm.trans h.orderOf_z₀
   | four_A => exact hc.2.1
   | four_B => exact hc.2.1
   | six_A => exact hc.2.1
@@ -185,19 +190,19 @@ theorem tableVIISet_conj {g : G} (hg : g ∈ Subgroup.centralizer ({x} : Set G))
     exact hc.2.trans (isConj_conj_self g _)
   | four_A =>
     refine ⟨hc.1.trans (isConj_conj_self g c), ?_, ?_⟩
-    · rw [hxc, orderOf_conj_eq]
+    · rw [hxc, orderOf_conj_aux]
       exact hc.2.1
     · rw [hxc, conj_pow]
       exact hc.2.2.trans (isConj_conj_self g _)
   | four_B =>
     refine ⟨hc.1.trans (isConj_conj_self g c), ?_, ?_⟩
-    · rw [hxc, orderOf_conj_eq]
+    · rw [hxc, orderOf_conj_aux]
       exact hc.2.1
     · rw [hxc, conj_pow]
       exact hc.2.2.trans (isConj_conj_self g _)
   | six_A =>
     refine ⟨hc.1.trans (isConj_conj_self g c), ?_, ?_⟩
-    · rw [hxc, orderOf_conj_eq]
+    · rw [hxc, orderOf_conj_aux]
       exact hc.2.1
     · rw [hxc, conj_pow]
       exact hc.2.2.trans (isConj_conj_self g _)
@@ -221,12 +226,12 @@ theorem TwoClasses.exists_of_isConj_mul (h : TwoClasses a z₀ b z u) (habb : Is
 theorem TwoClasses.exists_conj_of_mem_twoBNbr {x' z' u' : G} (hX : TwoClasses x z₀ x' z' u')
     (hxb : IsConj x (x * x')) (hcx : IsConj x c) (hxc : IsConj z₀ (x * c)) :
     ∃ g ∈ Subgroup.centralizer ({x} : Set G), g * c * g⁻¹ = x * z' := by
-  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf hX.orderOf_a
-  have hc2 : orderOf c = 2 := (orderOf_eq_of_isConj hcx).symm.trans hX.orderOf_a
-  have hcc : c * c = 1 := mul_self_eq_one_of_orderOf hc2
-  have hxc2 : orderOf (x * c) = 2 := (orderOf_eq_of_isConj hxc).symm.trans hX.orderOf_z₀
+  have hxx : x * x = 1 := mul_self_of_orderOf_eq_two hX.orderOf_a
+  have hc2 : orderOf c = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hcx).symm.trans hX.orderOf_a
+  have hcc : c * c = 1 := mul_self_of_orderOf_eq_two hc2
+  have hxc2 : orderOf (x * c) = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxc).symm.trans hX.orderOf_z₀
   have hcomm : x * c = c * x :=
-    mul_comm_of_mul_self_eq_one hxx hcc (mul_self_eq_one_of_orderOf hxc2)
+    mul_comm_of_mul_self_eq_one hxx hcc (mul_self_of_orderOf_eq_two hxc2)
   have hcC : c ∈ Subgroup.centralizer ({x} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hcomm.symm
   have hcx' : c ≠ x := by
@@ -248,9 +253,9 @@ theorem TwoClasses.mem_tableVISet_dihedral (h : TwoClasses a z₀ b z u) {m : �
     (hwA : IsConj a ((x * c) ^ m)) :
     (x * c) ^ m ∈ twoANbr a x ∧ c ∈ tableVISet a x ((x * c) ^ m) := by
   have hxx : x * x = 1 :=
-    mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hx).symm.trans h.orderOf_a)
+    mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hx).symm.trans h.orderOf_a)
   have hcc : c * c = 1 :=
-    mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hc).symm.trans h.orderOf_a)
+    mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc).symm.trans h.orderOf_a)
   obtain ⟨hww, hw1, hwx, hwc, -⟩ := dihedral_data hxx hcc hm (by omega)
   obtain ⟨hwxA, hwcA⟩ := dihedral_isConj (m := m) hx hc hxx hcc
   refine ⟨⟨hwA, by rw [← hwx]; exact hwxA⟩, ⟨hc, hwcA⟩, ?_, ?_⟩
@@ -261,7 +266,7 @@ theorem TwoClasses.mem_tableVISet_dihedral (h : TwoClasses a z₀ b z u) {m : �
     have hxc : x * c = (x * c) ^ m := by
       calc x * c = x * (x * (x * c) ^ m) := by rw [← e]
         _ = (x * c) ^ m := by rw [← mul_assoc, hxx, one_mul]
-    have h2 : orderOf ((x * c) ^ m) = 2 := orderOf_eq_two_of_mul_self hww hw1
+    have h2 : orderOf ((x * c) ^ m) = 2 := orderOf_eq_two' hww hw1
     rw [← hxc, hm] at h2
     omega
 
@@ -269,9 +274,9 @@ theorem TwoClasses.fourANbr_data (h : TwoClasses a z₀ b z u) (hx : IsConj a x)
     (hc : c ∈ fourANbr a z₀ x) :
     x ∈ leechQ ((x * c) ^ 2) ∧ c ∈ leechQ ((x * c) ^ 2) := by
   have hxx : x * x = 1 :=
-    mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hx).symm.trans h.orderOf_a)
+    mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hx).symm.trans h.orderOf_a)
   have hcc : c * c = 1 :=
-    mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hc.1).symm.trans h.orderOf_a)
+    mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc.1).symm.trans h.orderOf_a)
   obtain ⟨hww, hw1, hwx, hwc, -⟩ := dihedral_data (m := 2) hxx hcc (by rw [hc.2.1]) (by norm_num)
   obtain ⟨hwxA, hwcA⟩ := dihedral_isConj (m := 2) hx hc.1 hxx hcc
   exact ⟨h.mem_leechQ_of_isConj_mul hx hc.2.2 hwx.symm (by rw [← hwx]; exact hwxA),
@@ -294,20 +299,20 @@ theorem TwoClasses.mem_tableVIOrbit_six_A (h : TwoClasses a z₀ b z u) (hx : Is
 theorem TwoClasses.mem_tableVISet_of_mem_inter (h : TwoClasses a z₀ b z u) {b₁ : G}
     (hx : IsConj a x) (hc : IsConj a c) (hb₁x : b₁ ∈ twoANbr a x) (hb₁c : b₁ ∈ twoANbr a c)
     (hord : orderOf (x * c) ≠ 1 ∧ orderOf (x * c) ≠ 2) : c ∈ tableVISet a x b₁ := by
-  have hb₁2 : orderOf b₁ = 2 := (orderOf_eq_of_isConj hb₁x.1).symm.trans h.orderOf_a
-  have hb₁b₁ : b₁ * b₁ = 1 := mul_self_eq_one_of_orderOf hb₁2
-  have hc2 : orderOf c = 2 := (orderOf_eq_of_isConj hc).symm.trans h.orderOf_a
-  have hcc : c * c = 1 := mul_self_eq_one_of_orderOf hc2
+  have hb₁2 : orderOf b₁ = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hb₁x.1).symm.trans h.orderOf_a
+  have hb₁b₁ : b₁ * b₁ = 1 := mul_self_of_orderOf_eq_two hb₁2
+  have hc2 : orderOf c = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc).symm.trans h.orderOf_a
+  have hcc : c * c = 1 := mul_self_of_orderOf_eq_two hc2
   have hcb₁ : c * b₁ = b₁ * c :=
-    mul_comm_of_mul_self_eq_one hcc hb₁b₁ (mul_self_eq_one_of_orderOf
-      ((orderOf_eq_of_isConj hb₁c.2).symm.trans h.orderOf_a))
-  have hx2 : orderOf x = 2 := (orderOf_eq_of_isConj hx).symm.trans h.orderOf_a
+    mul_comm_of_mul_self_eq_one hcc hb₁b₁ (mul_self_of_orderOf_eq_two
+      ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hb₁c.2).symm.trans h.orderOf_a))
+  have hx2 : orderOf x = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hx).symm.trans h.orderOf_a
   refine ⟨⟨hc, by rw [← hcb₁]; exact hb₁c.2⟩, ?_, ?_⟩
   · rintro rfl
-    exact hord.1 (by rw [mul_self_eq_one_of_orderOf hx2, orderOf_one])
+    exact hord.1 (by rw [mul_self_of_orderOf_eq_two hx2, orderOf_one])
   · intro e
     apply hord.2
-    have hxx : x * x = 1 := mul_self_eq_one_of_orderOf hx2
+    have hxx : x * x = 1 := mul_self_of_orderOf_eq_two hx2
     rw [e, ← mul_assoc, hxx, one_mul]
     exact hb₁2
 
@@ -357,7 +362,7 @@ theorem card_centralizer_inf_of_mem_twoBNbr
   obtain ⟨b₀, z, u, h, habb⟩ := exists_twoClasses_isConj_mul hSLS hTV hL hG
   obtain ⟨x', z', u', hX, hxb⟩ := h.exists_of_isConj_mul habb hx
   obtain ⟨g, hg, e⟩ := hX.exists_conj_of_mem_twoBNbr hxb (hx.symm.trans hc.1) hc.2
-  rw [← card_inf_centralizer_conj hg c, e, centralizer_inf_mul_eq]
+  rw [← ru_card_inf_centralizer_conj hg c, e, centralizer_inf_mul_eq]
   exact hX.tableV.card_z
 
 theorem isConj_of_mem_fourANbr
@@ -484,9 +489,9 @@ theorem exists_mem_tableVIISet
     (hev : Even (orderOf (x * c))) : ∃ K : TableVIIClass, c ∈ tableVIISet a z₀ x K := by
   obtain ⟨b₀, z, u, h⟩ := exists_twoClasses hSLS hTV hL hG
   have hxx : x * x = 1 :=
-    mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hx).symm.trans h.orderOf_a)
+    mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hx).symm.trans h.orderOf_a)
   have hcc : c * c = 1 :=
-    mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hc).symm.trans h.orderOf_a)
+    mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc).symm.trans h.orderOf_a)
   by_cases hcomm : x * c = c * x
   · have hsq : (x * c) * (x * c) = 1 := by
       calc (x * c) * (x * c) = x * (c * x) * c := by group
@@ -519,7 +524,7 @@ theorem exists_mem_tableVIISet
       exact mul_comm_of_mul_self_eq_one hxx hcc h1
     obtain ⟨hww, hw1, hwx, hwc, -⟩ := dihedral_data hxx hcc hm2 hmpos
     obtain ⟨hwxA, hwcA⟩ := dihedral_isConj (m := m) hx hc hxx hcc
-    have hw2 : orderOf ((x * c) ^ m) = 2 := orderOf_eq_two_of_mul_self hww hw1
+    have hw2 : orderOf ((x * c) ^ m) = 2 := orderOf_eq_two' hww hw1
     have hwC : (x * c) ^ m ∈ Subgroup.centralizer ({x} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hwx
     rcases h.isConj_or_isConj_of_mem_centralizer hx hwC hw2 with hwA | hwB
@@ -625,8 +630,8 @@ theorem table7_nonempty
   obtain ⟨b₀, z, u, h, habb⟩ := exists_twoClasses_isConj_mul hSLS hTV hL hG
   obtain ⟨x', z', u', hX, hxb⟩ := h.exists_of_isConj_mul habb hx
   have hx'nbr : x' ∈ twoANbr a x := ⟨hx.trans hX.isConj_b, hx.trans hxb⟩
-  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf
-    ((orderOf_eq_of_isConj hx).symm.trans h.orderOf_a)
+  have hxx : x * x = 1 := mul_self_of_orderOf_eq_two
+    ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hx).symm.trans h.orderOf_a)
   have hpos : ∀ K', 0 < (tableVIOrbit a z₀ x x' K').ncard := fun K' => by
     rw [s341_ncard hSLS hTV hL hT3 hT4 hG hx hx'nbr K']
     exact tableVISize_pos K'
@@ -663,7 +668,7 @@ theorem table7_ncard
     (Y := tableVIISet a z₀ x K) (fun g hg q hq => tableVIISet_conj hg hq)
     (fun q hq q' hq' => table7_transitive hSLS hTV hL hT3 hT4 hDC hLP hG hx hq hq') hc
   rw [table7_card hSLS hTV hL hT3 hT4 hDC hLP hG hx hc,
-    (card_centralizer_eq_of_isConj hx).symm.trans h.tableV.card_centralizer] at horb
+    (natCard_centralizer_eq_of_isConj hx).symm.trans h.tableV.card_centralizer] at horb
   apply Nat.eq_of_mul_eq_mul_left (tableVIIStab_pos K)
   rw [horb, tableVIIStab_mul_size]
 
@@ -676,7 +681,7 @@ theorem s342_one
   obtain ⟨b₀, z, u, φ, C⟩ := exists_tableVICtx hSLS hTV hL hT3 hT4 hG hx hb
   apply Set.Subset.antisymm
   · rintro b' ⟨hb'x, hb'c⟩
-    have hb'2 : orderOf b' = 2 := (orderOf_eq_of_isConj hb'x.1).symm.trans C.two.orderOf_a
+    have hb'2 : orderOf b' = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hb'x.1).symm.trans C.two.orderOf_a
     have hord : orderOf (x * c) ≠ 1 ∧ orderOf (x * c) ≠ 2 := by
       rcases hK with hK | hK
       · have := C.orderOf_of_cond hc hK
@@ -740,13 +745,13 @@ theorem tableVICond_conj_of_mem_centralizer {a z₀ x c g : G}
   rcases hK with rfl | rfl
   · refine ⟨?_, ?_⟩
     · show orderOf (x * (g * c * g⁻¹)) = 4
-      rw [hxc, orderOf_conj_eq]
+      rw [hxc, orderOf_conj_aux]
       exact hc.1
     · show IsConj z₀ ((x * (g * c * g⁻¹)) ^ 2)
       rw [hxc, conj_pow]
       exact hc.2.trans (isConj_conj_self g _)
   · show orderOf (x * (g * c * g⁻¹)) = 3
-    rw [hxc, orderOf_conj_eq]
+    rw [hxc, orderOf_conj_aux]
     exact hc
 
 theorem s342_aux
@@ -781,7 +786,7 @@ theorem s342_aux
       exact hb₁.2.2.trans (isConj_conj_self g _)
     have hc'A : IsConj a (g * c * g⁻¹) := hc.trans (isConj_conj_self g c)
     have hord' : orderOf (x * (g * c * g⁻¹)) ≠ 1 ∧ orderOf (x * (g * c * g⁻¹)) ≠ 2 := by
-      rw [← conj_mul_of_mem_centralizer hg c, orderOf_conj_eq]
+      rw [← conj_mul_of_mem_centralizer hg c, orderOf_conj_aux]
       exact hord
     have hc'O : g * c * g⁻¹ ∈ tableVIOrbit a z₀ x b₂ K :=
       ⟨h.mem_tableVISet_of_mem_inter hx hc'A hb₂.1 hb₂c' hord',

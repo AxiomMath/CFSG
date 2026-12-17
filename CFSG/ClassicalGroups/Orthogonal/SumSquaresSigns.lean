@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.SumSquares
+import CFSG.Shared.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Normalizer
 
 public section
 
@@ -27,60 +28,6 @@ private theorem trace_negCoordGL_pair {ι K : Type*} [Fintype ι] [DecidableEq �
     Finset.card_univ, Finset.card_pair hrs]
   simp
   ring
-
-private theorem negCoordGL_singleton_mul_self {ι K : Type*} [Fintype ι] [DecidableEq ι]
-    [Field K] (r : ι) :
-    negCoordGL (K := K) {r} * negCoordGL (K := K) {r} = 1 := by
-  simp only [negCoordGL]
-  rw [← map_mul, ← map_one (TauCeti.diagGL (k := K) (ι := ι))]
-  refine congrArg (TauCeti.diagGL (k := K) (ι := ι)) ?_
-  funext i
-  simp only [Pi.mul_apply, Pi.one_apply]
-  split_ifs <;> simp
-
-private theorem negCoordGL_singleton_mul_singleton {ι K : Type*} [Fintype ι] [DecidableEq ι]
-    [Field K] {r s : ι} (hrs : r ≠ s) :
-    negCoordGL (K := K) {r} * negCoordGL (K := K) {s} = negCoordGL (K := K) {r, s} := by
-  simp only [negCoordGL]
-  rw [← map_mul]
-  refine congrArg (TauCeti.diagGL (k := K) (ι := ι)) ?_
-  funext i
-  by_cases hir : i = r
-  · subst hir
-    simp [hrs]
-  by_cases his : i = s
-  · subst his
-    simp [hir]
-  · simp [hir, his]
-
-private theorem swap_conj_negCoordGL_singleton {ι K : Type*} [Fintype ι] [DecidableEq ι] [Field K]
-    {r s : ι} (hrs : r ≠ s) :
-    TauCeti.permutationGL (k := K) (Equiv.swap r s) * negCoordGL (K := K) {r} *
-        (TauCeti.permutationGL (k := K) (Equiv.swap r s))⁻¹ =
-      negCoordGL (K := K) {s} := by
-  have hswap : (Equiv.swap r s).symm = Equiv.swap r s := by
-    simp
-  have hfamily : (fun i => (if (Equiv.swap r s).symm i ∈ ({r} : Finset ι) then
-        (-1 : Kˣ) else 1)) =
-      fun i => if i ∈ ({s} : Finset ι) then (-1 : Kˣ) else 1 := by
-    funext i
-    rw [hswap]
-    by_cases hir : i = r
-    · subst hir
-      simp [hrs, hrs.symm]
-    by_cases his : i = s
-    · subst his
-      simp
-    · simp [Equiv.swap_apply_of_ne_of_ne hir his, hir, his]
-  simp only [negCoordGL]
-  rw [TauCeti.mul_diagGL_of_coe_eq_permMatrix
-    (g := TauCeti.permutationGL (k := K) (Equiv.swap r s))
-    (π := (Equiv.swap r s)⁻¹) (TauCeti.permutationGL_coe _),
-    mul_inv_cancel_right]
-  change TauCeti.diagGL (fun i => (if (Equiv.swap r s).symm i ∈ ({r} : Finset ι) then
-      (-1 : Kˣ) else 1)) =
-    TauCeti.diagGL (fun i => if i ∈ ({s} : Finset ι) then (-1 : Kˣ) else 1)
-  rw [hfamily]
 
 private theorem negCoordGL_pair_eq_commutator {ι K : Type*} [Fintype ι] [DecidableEq ι] [Field K]
     {r s : ι} (hrs : r ≠ s) :
@@ -129,14 +76,14 @@ private theorem negCoordGL_mul_apply {ι K : Type*} [Fintype ι] [DecidableEq ι
     (s : Finset ι) (g : GL ι K) (i j : ι) :
     ((negCoordGL (K := K) s * g : GL ι K) : Matrix ι ι K) i j =
       (if i ∈ s then (-1 : K) else 1) * (g : Matrix ι ι K) i j := by
-  simp only [Units.val_mul, negCoordGL, TauCeti.diagGL_coe, Matrix.diagonal_mul]
+  simp only [Units.val_mul, negCoordGL, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_mul]
   split_ifs <;> simp
 
 private theorem mul_negCoordGL_apply {ι K : Type*} [Fintype ι] [DecidableEq ι] [Field K]
     (s : Finset ι) (g : GL ι K) (i j : ι) :
     ((g * negCoordGL (K := K) s : GL ι K) : Matrix ι ι K) i j =
       (g : Matrix ι ι K) i j * (if j ∈ s then (-1 : K) else 1) := by
-  simp only [Units.val_mul, negCoordGL, TauCeti.diagGL_coe, Matrix.mul_diagonal]
+  simp only [Units.val_mul, negCoordGL, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.mul_diagonal]
   split_ifs <;> simp
 
 private theorem trace_eq_mul_trace_of_mul_scalar_eq {ι K : Type*} [Fintype ι] [DecidableEq ι]

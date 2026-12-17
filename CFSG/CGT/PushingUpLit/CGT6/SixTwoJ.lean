@@ -7,6 +7,8 @@ public import CFSG.CGT.PushingUpLit.EightOneRel
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.Background.B2Thompson
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.CGT.PushingUpLit.Defs
 
 public section
 
@@ -35,10 +37,6 @@ theorem isMax_map_conj (a : G) {A : Subgroup G} (h : IsMaxElemAbelian ⊤ A) :
   have := isMaxElemAbelian_map_equiv (MulAut.conj a) h
   rwa [Subgroup.map_top_of_surjective _ (MulAut.conj a).surjective] at this
 
-omit [Finite G] in
-theorem isPGroup_two_of_isElemAbelian {A : Subgroup G} (h : CFSG.Open.IsElemAbelian 2 A) :
-    IsPGroup 2 A := CFSG.Open.IsElemAbelian.isPGroup h
-
 theorem commutator_le_oTwoIn_of_le_centralizer [V.Normal] {A : Subgroup G} (h : XCtx V Y X)
     (hAX : A ≤ Subgroup.normalizer (X : Set G)) (hAC : A ≤ Subgroup.centralizer (V : Set G)) :
     ⁅A, X⁆ ≤ oTwoIn X := by
@@ -65,17 +63,8 @@ theorem isMax_le_normalizer [V.Normal] (hV : CFSG.Open.IsElemAbelian 2 V) (h : X
       Subgroup.normalizer (Y : Set G) ∧ ¬ ⁅A.map (MulAut.conj x).toMonoidHom, Y⁆ ≤ oTwoIn Y
 
 omit [Finite G] in
-theorem map_conj_one (A : Subgroup G) : A.map (MulAut.conj (1 : G)).toMonoidHom = A := by
-  ext z
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    simpa using ha
-  · intro hz
-    exact ⟨z, hz, by simp⟩
-
-omit [Finite G] in
 theorem OffConj.of_eq {V X : Subgroup G} : OffConj V X X := fun A _ hAN hA =>
-  ⟨1, X.one_mem, by rw [map_conj_one]; exact hAN, by rw [map_conj_one]; exact hA⟩
+  ⟨1, X.one_mem, by rw [conj_map_one]; exact hAN, by rw [conj_map_one]; exact hA⟩
 
 theorem caseI_X [V.Normal] (hV : CFSG.Open.IsElemAbelian 2 V) (h : XCtx V Y X)
     (hP1 : ∀ A : Subgroup G, IsOffG V A → A ≤ Subgroup.normalizer (X : Set G))
@@ -83,14 +72,14 @@ theorem caseI_X [V.Normal] (hV : CFSG.Open.IsElemAbelian 2 V) (h : XCtx V Y X)
     {A : Subgroup G} (hA : IsMaxElemAbelian ⊤ A) (hAX : ¬ ⁅A, X⁆ ≤ oTwoIn X) :
     ⁅thompsonJ (⊤ : Subgroup G), X⁆ = X := by
   have hJN : thompsonJ (⊤ : Subgroup G) ≤ Subgroup.normalizer (X : Set G) :=
-    thompsonJ_le fun A' hA' => isMax_le_normalizer hV h hP1 hA'
+    QuasithinUnique.Setup.Campbell.thompsonJ_le_of_forall fun A' hA' => isMax_le_normalizer hV h hP1 hA'
   have hZX : ⁅thompsonJ (⊤ : Subgroup G), X⁆ ≤ X :=
     Subgroup.le_normalizer_iff_commutator_le_right.mp hJN
   have hn : (⁅thompsonJ (⊤ : Subgroup G), X⁆.subgroupOf X).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hZX).mpr
       (Subgroup.normalizer_commutator_ge_right _ _)
   refine hXstar _ hZX hn fun hle => hAX ?_
-  exact (Subgroup.commutator_mono (le_thompsonJ hA) le_rfl).trans hle
+  exact (Subgroup.commutator_mono (B6.le_thompsonJ hA) le_rfl).trans hle
 
 theorem caseI_Y [V.Normal] (hV : CFSG.Open.IsElemAbelian 2 V) (h : XCtx V Y X)
     (hP1 : ∀ A : Subgroup G, IsOffG V A → A ≤ Subgroup.normalizer (X : Set G))
@@ -116,7 +105,7 @@ theorem caseI_Y [V.Normal] (hV : CFSG.Open.IsElemAbelian 2 V) (h : XCtx V Y X)
     (Subgroup.normal_subgroupOf_iff_le_normalizer hZY).mpr
       (Subgroup.normalizer_commutator_ge_right _ _)
   refine hYstar _ hZY hn fun hle => hxY ?_
-  exact (Subgroup.commutator_mono (le_thompsonJ hA'M) le_rfl).trans hle
+  exact (Subgroup.commutator_mono (B6.le_thompsonJ hA'M) le_rfl).trans hle
 
 theorem caseII_le [V.Normal] (hV : CFSG.Open.IsElemAbelian 2 V) (h : XCtx V Y X)
     (hP1 : ∀ A : Subgroup G, IsOffG V A → A ≤ Subgroup.normalizer (X : Set G))
@@ -131,7 +120,7 @@ theorem caseII_le [V.Normal] (hV : CFSG.Open.IsElemAbelian 2 V) (h : XCtx V Y X)
     exact hAX'.trans h.hXY
   refine ⟨hA, ?_⟩
   obtain ⟨A₀, hA₀⟩ := Quasithin.exists_isMaxElemAbelian (⊤ : Subgroup G)
-  refine thompsonJ_le fun A hAM => ?_
+  refine QuasithinUnique.Setup.Campbell.thompsonJ_le_of_forall fun A hAM => ?_
   have hA₀M : A₀ ≤ Subgroup.normalizer (Y : Set G) := fun g hg => (hA A₀ hA₀ hg).1
   exact hA A ((isMax_iff_of_exists_le hA₀M hA₀ A).mp hAM).2
 
@@ -145,9 +134,6 @@ theorem caseII_not_eq [V.Normal] (hV : CFSG.Open.IsElemAbelian 2 V) (h : XCtx V 
     Subgroup.commutator_le.mpr fun j hj y hy => (hJ hj).2 y hy
   exact hYn (h1.le.trans this)
 
-theorem jIn_eq_thompsonJ (K : Subgroup G) : jIn K = thompsonJ K :=
-  CFSG.Quasithin.elemThompson_map_subtype_eq_thompsonJ K
-
 theorem exists_isMax_le_sylow [V.Normal] (hV : CFSG.Open.IsElemAbelian 2 V) (h : XCtx V Y X)
     (hP1 : ∀ A : Subgroup G, IsOffG V A → A ≤ Subgroup.normalizer (X : Set G))
     (hII : ∀ A : Subgroup G, IsMaxElemAbelian ⊤ A → ⁅A, X⁆ ≤ oTwoIn X) {R : Subgroup G}
@@ -155,10 +141,10 @@ theorem exists_isMax_le_sylow [V.Normal] (hV : CFSG.Open.IsElemAbelian 2 V) (h :
     ∃ A₀ : Subgroup G, A₀ ≤ R ∧ IsMaxElemAbelian ⊤ A₀ := by
   obtain ⟨A₁, hA₁⟩ := Quasithin.exists_isMaxElemAbelian (⊤ : Subgroup G)
   have hA₁C : A₁ ≤ centralizerModCore Y := (caseII_le hV h hP1 hII).1 A₁ hA₁
-  obtain ⟨S, hS, hA₁S⟩ := Nine.exists_isSylowOf_ge (isPGroup_two_of_isElemAbelian hA₁.2.1) hA₁C
+  obtain ⟨S, hS, hA₁S⟩ := Nine.exists_isSylowOf_ge (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hA₁.2.1) hA₁C
   obtain ⟨a, -, hRa⟩ := EightOneRel.exists_conjugate_eq_of_isSylowOf hR hS
   have hRS : R = S.map (MulAut.conj a⁻¹).toMonoidHom := by
-    have := ThreeFromEight.conjugate_inv_eq_map S a⁻¹
+    have := OddStandard.SmallF3.Omega.conjugate_inv_eq_map_conj S a⁻¹
     rw [inv_inv] at this
     rw [hRa, this]
   refine ⟨A₁.map (MulAut.conj a⁻¹).toMonoidHom, ?_, isMax_map_conj _ hA₁⟩
@@ -187,8 +173,8 @@ theorem caseII_normalizer [V.Normal] (hV : CFSG.Open.IsElemAbelian 2 V) (h : XCt
       exact Subgroup.commutator_mem_commutator hx ha
     exact hQR (h.oTwoIn_le_pCore (hII A hAtop h1))
   have key : ∀ x ∈ X, (thompsonJ R).map (MulAut.conj x).toMonoidHom ≤ thompsonJ R := fun x hx =>
-    Subgroup.map_le_iff_le_comap.mpr (thompsonJ_le fun A hA =>
-      Subgroup.map_le_iff_le_comap.mp (le_thompsonJ (hmap x hx A hA)))
+    Subgroup.map_le_iff_le_comap.mpr (QuasithinUnique.Setup.Campbell.thompsonJ_le_of_forall fun A hA =>
+      Subgroup.map_le_iff_le_comap.mp (B6.le_thompsonJ (hmap x hx A hA)))
   intro x hx
   rw [Subgroup.mem_normalizer_iff]
   intro z
@@ -268,7 +254,7 @@ theorem eq_of_isSubnormal [V.Normal] (h : XCtx V Y X)
     have : (⟨y, h.hYX hy⟩ : X) ∈ K' := hYK' hy
     rw [hK]
     exact ⟨_, this, rfl⟩
-  have hY2 : IsPGroup 2 Y := (ThreeFromEight.isPGroup_oTwoIn X).to_le (hYK.trans hKo)
+  have hY2 : IsPGroup 2 Y := (SixThree.isPGroup_oTwoIn X).to_le (hYK.trans hKo)
   exact hYn (le_oTwoIn_of_isPGroup le_rfl hY2 Subgroup.le_normalizer)
 
 theorem endgame_a [V.Normal] (hV : CFSG.Open.IsElemAbelian 2 V) (h : XCtx V Y X)
@@ -316,7 +302,7 @@ theorem exists_isMax_not_le_of_eq (hYn : ¬ Y ≤ oTwoIn Y)
   by_contra hall
   push Not at hall
   have hJ : thompsonJ (Subgroup.normalizer (Y : Set G)) ≤ centralizerModCore Y := by
-    refine thompsonJ_le fun A hA => fun a ha => ⟨hA.1 ha, fun y hy => ?_⟩
+    refine QuasithinUnique.Setup.Campbell.thompsonJ_le_of_forall fun A hA => fun a ha => ⟨hA.1 ha, fun y hy => ?_⟩
     exact hall A hA (Subgroup.commutator_mem_commutator ha hy)
   have : ⁅thompsonJ (Subgroup.normalizer (Y : Set G)), Y⁆ ≤ oTwoIn Y :=
     Subgroup.commutator_le.mpr fun j hj y hy => (hJ hj).2 y hy
@@ -336,13 +322,13 @@ theorem endgame_prime
   have hA'top : IsMaxElemAbelian ⊤ A' :=
     ((isMax_iff_of_exists_le (hP' A₀ hA₀) hA₀ A').mp hA'M).2
   have hJN : thompsonJ (⊤ : Subgroup G) ≤ Subgroup.normalizer (Y : Set G) :=
-    thompsonJ_le fun A hA => hP' A hA
+    QuasithinUnique.Setup.Campbell.thompsonJ_le_of_forall fun A hA => hP' A hA
   have hZY : ⁅thompsonJ (⊤ : Subgroup G), Y⁆ ≤ Y :=
     Subgroup.le_normalizer_iff_commutator_le_right.mp hJN
   have hn : (⁅thompsonJ (⊤ : Subgroup G), Y⁆.subgroupOf Y).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hZY).mpr
       (Subgroup.normalizer_commutator_ge_right _ _)
   refine (hYstar _ hZY hn fun hle => hA' ?_).symm
-  exact (Subgroup.commutator_mono (le_thompsonJ hA'top) le_rfl).trans hle
+  exact (Subgroup.commutator_mono (B6.le_thompsonJ hA'top) le_rfl).trans hle
 
 end CFSG.CGT.PushingUpLit.CGT6

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGK0ExcCentreNodeExp
 public import CFSG.LocalAnalysis.StandardType.GGK0ExcCentreKernelRoots
 public import CFSG.LocalAnalysis.StandardType.GGK0ExcCentreCount
 public import CFSG.LocalAnalysis.StandardType.GGK0ExcCentreOrbitCount
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -21,21 +22,6 @@ open CFSG.LieType.AlgebraicGroups
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private lemma lk0xpa5_zmod_natCast_val {p : ℕ} [NeZero p] (i : ZMod p) :
-    ((i.val : ℕ) : ZMod p) = i := by
-  apply ZMod.val_injective p
-  rw [ZMod.val_natCast_of_lt (ZMod.val_lt i)]
-
-private lemma lk0xpa5_zeta_pow_inj {K : Type} [Field K] {p : ℕ} [NeZero p]
-    {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ p) :
-    Function.Injective (fun k : ZMod p => ζ ^ k.val) := by
-  intro a b hab
-  apply ZMod.val_injective p
-  have hmod : a.val ≡ b.val [MOD p] := by
-    have h := (pow_eq_pow_iff_modEq (x := ζ)).mp hab
-    rwa [← hζ.eq_orderOf] at h
-  exact hmod.eq_of_lt_of_lt (ZMod.val_lt a) (ZMod.val_lt b)
-
 private lemma lk0xpa5_zeta_pow_add {K : Type} [Field K] {p : ℕ} [NeZero p]
     {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ p) (a b : ZMod p) :
     ζ ^ a.val * ζ ^ b.val = ζ ^ (a + b).val := by
@@ -43,16 +29,9 @@ private lemma lk0xpa5_zeta_pow_add {K : Type} [Field K] {p : ℕ} [NeZero p]
   apply (pow_eq_pow_iff_modEq (x := ζ)).mpr
   rw [← hζ.eq_orderOf]
   have h : ((a.val + b.val : ℕ) : ZMod p) = (((a + b).val : ℕ) : ZMod p) := by
-    rw [Nat.cast_add, lk0xpa5_zmod_natCast_val a, lk0xpa5_zmod_natCast_val b,
-      lk0xpa5_zmod_natCast_val (a + b)]
+    rw [Nat.cast_add, ZMod.natCast_zmod_val a, ZMod.natCast_zmod_val b,
+      ZMod.natCast_zmod_val (a + b)]
   exact (ZMod.natCast_eq_natCast_iff _ _ p).mp h
-
-private lemma lk0xpa5_rootChar_mul {τ : Tag} {K : Type} [Field K]
-    (a b : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar (a * b) v = rootChar a v * rootChar b v := by
-  simp only [rootChar, Pi.mul_apply]
-  rw [Finset.prod_congr rfl (fun i _ => mul_zpow (a i) (b i) (v i)),
-    Finset.prod_mul_distrib]
 
 private noncomputable def lk0xpa5_Tsub {Omega : Type} [Field Omega] [IsAlgClosed Omega]
     [CharP Omega 2]
@@ -80,7 +59,7 @@ private lemma lk0xpa5_e_one {Omega : Type} [Field Omega] [IsAlgClosed Omega] [Ch
   have : NeZero p := ⟨hp.ne_zero⟩
   have hζ : IsPrimitiveRoot ρ.zeta p := IsPrimitiveRoot.iff_orderOf.mpr ρ.zeta_order
   funext i
-  apply lk0xpa5_zeta_pow_inj hζ
+  apply lk0xpa1_zeta_pow_inj hζ
   calc
     ρ.zeta ^ ((e ⟨1, fun _ => by simp⟩).1 i).val
         = rootChar (1 : Fin ρ.tau.rank → Omegaˣ) (ρ.nodeMap (Pi.single i 1)) :=
@@ -101,12 +80,12 @@ private lemma lk0xpa5_e_add {Omega : Type} [Field Omega] [IsAlgClosed Omega] [Ch
   have : NeZero p := ⟨hp.ne_zero⟩
   have hζ : IsPrimitiveRoot ρ.zeta p := IsPrimitiveRoot.iff_orderOf.mpr ρ.zeta_order
   funext i
-  apply lk0xpa5_zeta_pow_inj hζ
+  apply lk0xpa1_zeta_pow_inj hζ
   calc
     ρ.zeta ^ ((e ⟨b * b', hbb'⟩).1 i).val
         = rootChar (b * b') (ρ.nodeMap (Pi.single i 1)) := (he ⟨b * b', hbb'⟩ i).symm
     _ = rootChar b (ρ.nodeMap (Pi.single i 1)) *
-          rootChar b' (ρ.nodeMap (Pi.single i 1)) := lk0xpa5_rootChar_mul b b' _
+          rootChar b' (ρ.nodeMap (Pi.single i 1)) := ClassicalInvolution.ModelFacts.Levi.rootChar_mul b b' _
     _ = ρ.zeta ^ ((e ⟨b, hb⟩).1 i).val * ρ.zeta ^ ((e ⟨b', hb'⟩).1 i).val := by
           rw [he ⟨b, hb⟩ i, he ⟨b', hb'⟩ i]
     _ = ρ.zeta ^ (((e ⟨b, hb⟩).1 + (e ⟨b', hb'⟩).1) i).val :=

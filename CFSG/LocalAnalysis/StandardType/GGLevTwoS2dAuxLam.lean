@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS2dCoord
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -81,24 +82,16 @@ private theorem levTwoS2d_sum_single_mul {p : ℕ} [Fact p.Prime] (n : ℕ) (d :
   · intro b _ hb; simp [Pi.single_eq_of_ne hb]
   · intro hj; exact absurd (Finset.mem_univ j) hj
 
-private theorem levTwoS2d_two_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
-    (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (ZMod p) p 2).mp h
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  have hge : 2 ≤ p := (Fact.out : p.Prime).two_le
-  omega
-
 private theorem levTwoS2d_half_add_sub {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (a b : ZMod p) :
     (a + b) / (2 : ZMod p) + (a - b) / (2 : ZMod p) = a := by
-  have h2 := levTwoS2d_two_ne_zero hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   refine mul_left_cancel₀ h2 ?_
   rw [mul_add, mul_div_cancel₀ _ h2, mul_div_cancel₀ _ h2]
   ring
 
 private theorem levTwoS2d_half_sub {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (a b : ZMod p) :
     (a + b) / (2 : ZMod p) - (a - b) / (2 : ZMod p) = b := by
-  have h2 := levTwoS2d_two_ne_zero hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   refine mul_left_cancel₀ h2 ?_
   rw [mul_sub, mul_div_cancel₀ _ h2, mul_div_cancel₀ _ h2]
   ring

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsRealNFBas
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsRealModel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsInvCentModel
+import Certificates.Kernel.L34Cov.SigmaGlue
 
 public section
 
@@ -116,7 +117,7 @@ theorem exists_betaRep
     (hyN : ∀ t ∈ T0, y * t * y⁻¹ ∈ T0) {β : E ≃* E} (hβ : ∀ e, q (β e) = y * q e * y⁻¹) :
     ∃ i < 36, ∃ t < 64, y = wordPerm (tg t) * repPerm i ∧
       ∀ w, (nf l t 0 0)⁻¹ * β (l (cv w)) * nf l t 0 0 = l (cv (substWord (aut i) w)) := by
-  obtain ⟨i, hi, t, ht, rfl⟩ := exists_decomp hyR hyN
+  obtain ⟨i, hi, t, ht, rfl⟩ := CertificateChecks.KernelL34Cov.exists_decomp_k hyR hyN
   refine ⟨i, hi, t, ht, rfl, fun w => ?_⟩
   set β' : E ≃* E := β.trans (MulAut.conj (nf l t 0 0)⁻¹) with hβ'
   have hβ'q : ∀ e, q (β' e) = repPerm i * q e * (repPerm i)⁻¹ := by
@@ -125,7 +126,7 @@ theorem exists_betaRep
       rw [hβ', MulEquiv.trans_apply, MulAut.conj_apply, inv_inv]
     rw [e1, map_mul, map_mul, map_inv, hβ, q_nf h ht]
     group
-  have := beta_cv_of h.ker_le h.ql hβ'q (abPerm_uA hi) (abPerm_uB hi) w
+  have := beta_cv_of h.ker_le h.ql hβ'q (CertificateChecks.KernelL34Cov.abPerm_uA_k hi) (CertificateChecks.KernelL34Cov.abPerm_uB_k hi) w
   simp only [hβ', MulEquiv.trans_apply, MulAut.conj_apply, inv_inv] at this
   exact this
 

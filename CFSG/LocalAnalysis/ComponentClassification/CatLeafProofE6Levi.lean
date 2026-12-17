@@ -15,11 +15,6 @@ open scoped MatrixGroups
 
 @[expose] def e6Node (i : Fin 6) : Fin (Tag.rank .E6) := i
 
-theorem e6_neighbour : ∀ i : Fin (Tag.rank .E6), ∃ l,
-    Tag.cartan .E6 i l = -1 ∧ Tag.cartan .E6 l i = -1 := by
-  intro i
-  fin_cases i <;> decide
-
 theorem exists_e6_chevalleyExtras
     (K : Type) [Field K] :
     ∃ (O : CommOrder (RootSystem.ofCartan (adjDatum (rootOperatorFamily .E6) K).isFiniteType
@@ -114,7 +109,7 @@ theorem e6_levi_D5_recognition
     (U.equivMapOfInjective _ (adjointGroup .E6 K).subtype_injective).trans
       (MulEquiv.subgroupCongr (map_subtype_iSup_rankOne e6D5Node))
   exact ⟨LocalCores.isQuasisimple_of_mulEquiv e hqs,
-    lieModel_of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie⟩
+    Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie⟩
 
 theorem e6_levi_A5_recognition
     {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -128,6 +123,6 @@ theorem e6_levi_A5_recognition
     (U.equivMapOfInjective _ (adjointGroup .E6 K).subtype_injective).trans
       (MulEquiv.subgroupCongr (map_subtype_iSup_rankOne e6A5Node))
   exact ⟨LocalCores.isQuasisimple_of_mulEquiv e hqs,
-    lieModel_of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie⟩
+    Blueprint.LieModel.of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hlie⟩
 
 end CFSG.ComponentClassification.CatLeafProof

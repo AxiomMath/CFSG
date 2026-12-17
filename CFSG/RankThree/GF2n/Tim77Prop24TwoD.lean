@@ -26,8 +26,8 @@ theorem mem_normalizer_map_iff {M : Subgroup G} {x : G} (hx : x ∈ Subgroup.nor
     rw [this]
     exact hm'
   · intro h
-    rw [← conjSubgroup_eq_self_iff]
-    refine Subgroup.eq_of_le_of_card_ge ?_ (card_conjSubgroup x _).ge
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
+    refine Subgroup.eq_of_le_of_card_ge ?_ (Stroth80.natCard_conjSubgroup x _).ge
     intro y hy
     rw [mem_conjSubgroup] at hy
     obtain ⟨m, hm, hme⟩ := hy
@@ -61,7 +61,7 @@ theorem relIndex_Lb : Lb.relIndex Ab = L.relIndex A := by
   rw [inf_of_le_left S.Lb_le, S.card_Lb_eq] at h2
   have hcard : Nat.card Ab = Nat.card A := by
     obtain ⟨g, hg⟩ := S.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, Stroth80.natCard_conjSubgroup]
   rw [hcard, ← h1] at h2
   exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h2
 
@@ -103,8 +103,8 @@ theorem tim77_2_4_two_dihedral (hAL : L.relIndex A = 2) :
         ∀ U : Subgroup G, U ≤ W → A ⊔ Ab ≤ Subgroup.normalizer (U : Set G) → U = ⊥ ∨ U = W := by
   classical
   have := S.isCommutative_M
-  obtain ⟨a, ha, haL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
-  obtain ⟨b, hb, hbL⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+  obtain ⟨a, ha, haL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
+  obtain ⟨b, hb, hbL⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
   have haN := S.A_le_normalizer_M ha
   have hbN := S.Ab_le_normalizer_M hb
   obtain ⟨s₀, hs₀, hs₀top, hs₀W⟩ := exists_supIndep_irred_of_dihedral (fun m hm => S.mem_M_sq hm)

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Harada80.Rho
 public import CFSG.ClassicalGroups.Orthogonal.StatedOmegaElementary
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupStabilizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -105,7 +106,7 @@ theorem exists_lin_eq_of_mem_elementaryGroup (hZ : blockZ J = ⊥)
     CFSG.ClassicalGroups.Orthogonal.commutator_orthogonalGroup_quadMinus_of_two_le
       (K := ZMod 2) (b := 1) (c := 1) (n := m + 1)
       (by rcases S.m_eq with h | h <;> omega)
-      CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.irreducible_one_one
+      omHirrZ
   have hg' : (CFSG.ClassicalGroups.Orthogonal.toLinEquiv
       (Fin m ⊕ Fin m ⊕ Fin 2) (ZMod 2)).symm g ∈ omegaMinusTwo m := by
     apply mem_omegaMinusTwo_of_toLinEquiv_mem
@@ -294,7 +295,7 @@ theorem lin_sub_mem_span_of_singular (hZ : blockZ J = ⊥) {u : ↥(blockU J)}
   intro s hs x hx
   have hsv : (s : Vec m ≃ₗ[ZMod 2] Vec m) (S.vec u) = S.vec u := by
     obtain ⟨c, hc⟩ := CFSG.ClassicalGroups.Orthogonal.mem_pointStabilizer.mp hs
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul] at hc
       have hv0 : S.vec u = 0 := by
         have h0 : s.app (S.vec u) = s.app 0 := by

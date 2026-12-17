@@ -3,22 +3,11 @@ module
 public import CFSG.Dihedral.GorensteinWalter
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.GH73.PerfectGroups
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.GH73
-
-private lemma prime_dvd_315 {p : ℕ} (hp : Nat.Prime p) (h : p ∣ 315) :
-    p = 3 ∨ p = 5 ∨ p = 7 := by
-  have h315 : (315 : ℕ) = 3 * (3 * (5 * 7)) := by norm_num
-  rw [h315] at h
-  rcases (Nat.Prime.dvd_mul hp).mp h with h | h
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h)
-  rcases (Nat.Prime.dvd_mul hp).mp h with h | h
-  · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h)
-  rcases (Nat.Prime.dvd_mul hp).mp h with h | h
-  · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_five).mp h))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_seven).mp h))
 
 theorem simple_card_eq_sixty
     {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y] (hnonab : ∃ a b : Y, a * b ≠ b * a)

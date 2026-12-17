@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndUnitary
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndLift
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.ClassicalInvolution.WeakCT.Standard
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -41,27 +43,13 @@ theorem le_of_perfect_of_map_le {M A₁ A₂ : Subgroup G} (δ : M →* G)
       rw [MonoidHom.mem_ker, map_mul, map_inv, hab, inv_mul_cancel]
     have : a = b * (b⁻¹ * a) := by group
     rw [this]
-    exact mul_mem (mem_sup_left hb) (mem_sup_right ⟨_, hk, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right ⟨_, hk, rfl⟩)
   have hAZ : ∀ x ∈ A₂, ∀ z ∈ Z, x * z = z * x := fun x hx z hz =>
     (mem_centralizer_iff.mp (hZC hz) x (hA₂ hx))
   have hZZ : ∀ z ∈ Z, ∀ z' ∈ Z, z * z' = z' * z := fun z hz z' hz' =>
     (mem_centralizer_iff.mp (hZC hz') z (hZM hz))
   rw [← hperf]
   exact (commutator_mono hle hle).trans (YamadaSection4.commutator_sup_le hAZ hZZ)
-
-theorem card_center_SL_three {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4) :
-    Nat.card (center SL(3, F)) = 3 := by
-  rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity).toEquiv]
-  simp only [Fintype.card_fin]
-  have hU : Nat.card Fˣ = 3 := by rw [Nat.card_units, hF]
-  have htop : rootsOfUnity (max 3 1) F = ⊤ := by
-    rw [eq_top_iff]
-    intro u _
-    rw [mem_rootsOfUnity]
-    have := pow_card_eq_one' (G := Fˣ) (x := u)
-    rw [hU] at this
-    simpa using this
-  rw [htop, Subgroup.card_top, hU]
 
 theorem IsCentralPair.diag_comm {R M : Subgroup G} {t : G} (ht : t * t = 1)
     (hp : IsCentralPair R M t) :
@@ -75,15 +63,15 @@ theorem rootPair_diag_le {M U X : Subgroup G} {t w : G}
     (hwM : w ∈ normalizer (M : Set G)) (hX : ∀ y ∈ U ⊓ M, y * (t * y * t⁻¹) ∈ X) :
     ∀ z ∈ rootPair U M w, z * (t * z * t⁻¹) ∈ X ⊔ conjR X w := by
   have key : rootPair U M w ≤ ((X ⊔ conjR X w).comap (diagHom M t hc)).map M.subtype := by
-    refine sup_le (fun v hv => ⟨⟨v, hv.2⟩, mem_sup_left (hX v hv), rfl⟩) ?_
+    refine sup_le (fun v hv => ⟨⟨v, hv.2⟩, Subgroup.mem_sup_left (hX v hv), rfl⟩) ?_
     intro x hx
     have hy : w * x * w⁻¹ ∈ U ⊓ M := mem_conjR.mp hx
-    have hxM : x ∈ M := rootPair_le hwM (mem_sup_right hx)
+    have hxM : x ∈ M := rootPair_le hwM (Subgroup.mem_sup_right hx)
     have hxy : x = w⁻¹ * (w * x * w⁻¹) * w := by group
     refine ⟨⟨x, hxM⟩, ?_, rfl⟩
     change (diagHom M t hc) ⟨x, hxM⟩ ∈ X ⊔ conjR X w
     rw [diagHom_apply]
-    refine mem_sup_right (mem_conjR.mpr ?_)
+    refine Subgroup.mem_sup_right (mem_conjR.mpr ?_)
     change w * (x * (t * x * t⁻¹)) * w⁻¹ ∈ X
     rw [hxy, conj_mul_conj_eq htw]
     convert hX _ hy using 1
@@ -103,9 +91,9 @@ theorem le_rootPair_diag {M U X : Subgroup G} {t w : G}
   have hle : X ⊔ conjR X w ≤ ψ.range := by
     refine sup_le (fun x hx => ?_) (fun x hx => ?_)
     · obtain ⟨y, hy, rfl⟩ := hX x hx
-      exact ⟨⟨y, mem_sup_left hy⟩, rfl⟩
+      exact ⟨⟨y, Subgroup.mem_sup_left hy⟩, rfl⟩
     · obtain ⟨y, hy, hyx⟩ := hX _ (mem_conjR.mp hx)
-      have hyw : w⁻¹ * y * w ∈ rootPair U M w := mem_sup_right (conj_mem_conjR hy)
+      have hyw : w⁻¹ * y * w ∈ rootPair U M w := Subgroup.mem_sup_right (conj_mem_conjR hy)
       refine ⟨⟨_, hyw⟩, ?_⟩
       rw [hψ]
       change w⁻¹ * y * w * (t * (w⁻¹ * y * w) * t⁻¹) = x
@@ -120,11 +108,6 @@ end Generic
 section Pairs
 
 variable {G : Type} [Group G] {F : Type} [Field F]
-
-theorem map_conj_one_inv (H : Subgroup SL(3, F)) :
-    H.map (MulAut.conj (1 : SL(3, F))⁻¹).toMonoidHom = H := by
-  ext x
-  simp
 
 theorem map_codRestrict_eq_subgroupOf {K : Subgroup G} (θ : SL(3, F) →* G) (hθK : ∀ A, θ A ∈ K)
     (H : Subgroup SL(3, F)) : H.map (θ.codRestrict K hθK) = (H.map θ).subgroupOf K := by
@@ -248,7 +231,7 @@ theorem exists_M_linear {Y₂ Y₄ : Subgroup G} (hq : CFSG.Open.IsQuasisimple Y
     have : Group.IsPerfect SL(3, F) := CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le
       (by norm_num)
     have : Group.IsPerfect M := Group.IsPerfect.ofSurjective hθ
-    exact YamadaEnd.commutator_eq_self_of_isPerfect this
+    exact commutator_eq_self_of_perfect this
   have htw : d.t * d.w₂ = d.w₂ * d.t := t_comm_of_mem_H h.w₂_H
   have hYb' : d.Yb = rootPair d.Ub M d.w₂ ⊔ conjR (rootPair d.Ub M d.w₂) d.t :=
     sup_conjR_eq_rootPair h.t_Ub htw (h.Ub_decomp₂ hp)
@@ -307,7 +290,7 @@ theorem exists_theta
   have hχker : χ.ker = center SL(3, F) := by rw [MonoidHom.ker_codRestrict, hθKker]
   have : Group.IsPerfect SL(3, F) :=
     CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
-  obtain ⟨θ', hθ'⟩ := exists_lift h.K₂_lie χ hχ hχker (card_center_SL_three h.card_field) δ hδ
+  obtain ⟨θ', hθ'⟩ := exists_lift h.K₂_lie χ hχ hχker (card_center_slThree h.card_field) δ hδ
     hδker hodd
   have hval : ∀ A, (θ' A : G) * (d.t * θ' A * d.t⁻¹) = θK A := fun A =>
     congrArg (fun f : SL(3, F) →* d.K₂ => ((f A : d.K₂) : G)) hθ'
@@ -396,7 +379,7 @@ theorem linearCase_of_coords
   have hinj₂ : Function.Injective (φ.comp (blockSL2 F 3 0)) := hφ.comp (blockSL2_injective 3 0)
   have hr₂ : (φ.comp (blockSL2 F 3 0)).range = Y₂ := MonoidHom.range_comp _ _
   let e₂ : SL(2, F) ≃* Y₂ := (MonoidHom.ofInjective hinj₂).trans (MulEquiv.subgroupCongr hr₂)
-  have hq₂ : CFSG.Open.IsQuasisimple Y₂ := isQuasisimple_of_mulEquiv e₂
+  have hq₂ : CFSG.Open.IsQuasisimple Y₂ := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₂
     ⟨(CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card F h4).commutator_eq_top,
       Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4⟩
   have hcard₂ : Nat.card Y₂ = Nat.card SL(2, F) := (Nat.card_congr e₂.toEquiv).symm
@@ -414,7 +397,7 @@ theorem linearCase_of_coords
     rw [MonoidHom.mem_ker] at hA
     rw [← hθKk, MonoidHom.mem_ker, ← hθd A, hA]
     simp
-  have hY₂eq := h.map_B23_eq hp hB₂ hθr hθd hθker hY₂Z (commutator_eq_self_of_quasisimple hq₂)
+  have hY₂eq := h.map_B23_eq hp hB₂ hθr hθd hθker hY₂Z (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hq₂)
     hcard₂
   have hY₁Z := h.map_B12_le hp hB₁ hθr hθd
   set Y₁ := (B12 F).map θ with hY₁

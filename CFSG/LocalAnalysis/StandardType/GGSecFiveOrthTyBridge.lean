@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthSetup
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthWeylOrdD
 public import CFSG.LocalAnalysis.StandardType.GGKGPosTagWeyl
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveKGPosPrimed
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -11,13 +12,6 @@ namespace CFSG.StandardType.OrthF3
 
 open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem TauCeti
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-private lemma ct_tyb_reindex_refl {ι : Type} (M : CoxeterMatrix ι) :
-    M = M.reindex (Equiv.refl ι) := by
-  apply CoxeterMatrix.ext
-  ext i j
-  rw [CoxeterMatrix.reindex_apply]
-  simp
 
 theorem ggOrthTy_frame
     {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {𝒦 : Finset (Subgroup G)}
@@ -45,7 +39,7 @@ theorem ggOrthTy_cox_psl
   change coxeterMatrix (SpecialLinear.isFiniteType_A m) =
     (CoxeterMatrix.A (m + 1 - 1)).reindex (Equiv.refl (Fin m))
   rw [hM]
-  exact (ct_tyb_reindex_refl (CoxeterMatrix.A m)).symm
+  exact (ggHLT_coxeter_reindex_refl (CoxeterMatrix.A m)).symm
 
 theorem ggOrthTy_cox_D
     {n f : ℕ} (hadm : StatedLieAdmissible .POmegaPlus n 2 f) :
@@ -70,7 +64,7 @@ theorem ggOrthTy_cox_D
   change coxeterMatrix (Spin.isFiniteType_cartanD n) =
     (ggCoxeterMatrixD n).reindex (Equiv.refl (Fin n))
   rw [hM]
-  exact (ct_tyb_reindex_refl (ggCoxeterMatrixD n)).symm
+  exact (ggHLT_coxeter_reindex_refl (ggCoxeterMatrixD n)).symm
 
 theorem ggOrthTy_cox_E
     {n f : ℕ} :
@@ -87,7 +81,7 @@ theorem ggOrthTy_cox_E
   change coxeterMatrix (CFSG.LieType.Steinberg.Minuscule.isFiniteType_cartan_E6) =
     CoxeterMatrix.E₆.reindex (Equiv.refl (Fin 6))
   rw [hM]
-  exact (ct_tyb_reindex_refl CoxeterMatrix.E₆).symm
+  exact (ggHLT_coxeter_reindex_refl CoxeterMatrix.E₆).symm
 
 theorem ggOrthTy_cox_E7
     {n f : ℕ} :
@@ -104,7 +98,7 @@ theorem ggOrthTy_cox_E7
   change coxeterMatrix (CFSG.LieType.Steinberg.Minuscule.isFiniteType_cartan_E7) =
     CoxeterMatrix.E₇.reindex (Equiv.refl (Fin 7))
   rw [hM]
-  exact (ct_tyb_reindex_refl CoxeterMatrix.E₇).symm
+  exact (ggHLT_coxeter_reindex_refl CoxeterMatrix.E₇).symm
 
 theorem ggOrthTy_cox_E8
     {n f : ℕ} :
@@ -118,7 +112,7 @@ theorem ggOrthTy_cox_E8
   refine ⟨Equiv.refl (Fin 8), ?_⟩
   change coxeterMatrix (isFiniteType_cartan .E8) = CoxeterMatrix.E₈.reindex (Equiv.refl (Fin 8))
   rw [hM]
-  exact (ct_tyb_reindex_refl CoxeterMatrix.E₈).symm
+  exact (ggHLT_coxeter_reindex_refl CoxeterMatrix.E₈).symm
 
 end CFSG.StandardType.OrthF3
 

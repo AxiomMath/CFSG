@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
 public import CFSG.LocalAnalysis.SeitzReduction.FoursGroupExceptionalBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -52,23 +53,12 @@ section OddNormal
 
 variable {W : Type*} [Group W]
 
-theorem exists_mem_mul_pow_eq_mul_pow {E T : Subgroup W}
-    (hTE : ∀ τ ∈ T, ∀ e ∈ E, τ * e * τ⁻¹ ∈ E) {e τ : W} (he : e ∈ E) (hτ : τ ∈ T) (n : ℕ) :
-    ∃ e' ∈ E, (e * τ) ^ n = e' * τ ^ n := by
-  induction n with
-  | zero => exact ⟨1, E.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨e', he', h⟩ := ih
-    refine ⟨e' * (τ ^ n * e * (τ ^ n)⁻¹), E.mul_mem he' (hTE _ (T.pow_mem hτ n) e he), ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
-
 theorem mem_sup_zpowers_of_eq_mul [Finite W] {E T : Subgroup W} (hE : Odd (Nat.card E))
     (hT : IsPGroup 2 T) (hTcyc : IsCyclic T) (hTE : ∀ τ ∈ T, ∀ e ∈ E, τ * e * τ⁻¹ ∈ E)
     {u : W} (huT : u ∈ T) (hu : orderOf u = 4) {v e τ : W} (hv : v ^ 4 = 1) (he : e ∈ E)
     (hτ : τ ∈ T) (hve : v = e * τ) : v ∈ E ⊔ zpowers u := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨e', he', h⟩ := exists_mem_mul_pow_eq_mul_pow hTE he hτ 4
+  obtain ⟨e', he', h⟩ := pow_mul_eq hTE he hτ 4
   rw [← hve, hv] at h
   have hτ4E : τ ^ 4 ∈ E := by
     rw [eq_inv_of_mul_eq_one_right h.symm]
@@ -87,7 +77,7 @@ theorem mem_sup_zpowers_of_eq_mul [Finite W] {E T : Subgroup W} (hE : Odd (Nat.c
   have hτu : τ ∈ zpowers u := mem_zpowers_of_orderOf_dvd_of_isCyclic hTcyc hτ huT
     (by rw [hu]; exact orderOf_dvd_of_pow_eq_one hτ4)
   rw [hve]
-  exact mul_mem (mem_sup_left he) (mem_sup_right hτu)
+  exact mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right hτu)
 
 end OddNormal
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigGammaCore
 public import CFSG.LieType.Steinberg.CentralExt.GriessClassical
 public import CFSG.RankThree.PerfectCover.HopfCentralCovers
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.TrivialRows
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -34,11 +35,6 @@ theorem sylow_center_card_le_two_of_dvd_six {X : Type} [Group X]
   refine (CFSG.RankThree.PerfectCover.hopf_central_cover_consequences X).1
     (fun S' => sylow_two_card_le_two_of_not_four_dvd ?_ S') L hL e S
   exact fun h4 => absurd (h4.trans hM) (by norm_num)
-
-theorem card_multiplicative_zmod_prod (a b : ℕ) :
-    Nat.card (Multiplicative (ZMod a) × Multiplicative (ZMod b)) = a * b := by
-  rw [Nat.card_prod, Nat.card_congr Multiplicative.toAdd, Nat.card_congr Multiplicative.toAdd,
-    Nat.card_zmod, Nat.card_zmod]
 
 theorem card_sylow_center_eq_of_pPrimeCore {J : Type*} [Group J] [Finite J]
     (hO : pPrimeCore 2 J = ⊥) (P : Sylow 2 (center J)) : Nat.card P = Nat.card (center J) := by
@@ -171,7 +167,7 @@ theorem quasisimpleBigCenterRankThree_holds
     · exact sylow_center_card_le_two_of_dvd_six (by rw [card_griess_alternating_seven]) hJ e P
     · exact sylow_center_card_le_two_of_dvd_six (by rw [card_griess_M11]; norm_num) hJ
         (e.map fun e => e.trans (MulEquiv.subgroupCongr
-          CFSG.Semidihedral.GL2Recognition.lowTwoRankStatedM11_eq_nativeM11)) P
+          Semidihedral.GL2Recognition.statedM11_eq_nativeM11)) P
   omega
 
 

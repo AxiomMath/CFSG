@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeExcDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenA3ExcRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -77,7 +78,7 @@ theorem rckExc_E8_floor
   have hpq : p ∣ 2 ^ f - 1 ∨ p ∣ 2 ^ f + 1 := by
     rcases hp35 with h3 | ⟨h5, hord⟩
     · rw [h3]
-      exact three_dvd_two_pow_pred_or_succ f
+      exact ltqS1_three_dvd f
     · rw [h5]
       exact rckExc_five_dvd_pred_or_succ hord
   have h7 : 7 ≤ LargeEvenTwoLocalRank p ↥(A ⊔ G₀) := by
@@ -119,7 +120,7 @@ theorem rckExc_E7_floor
   set χ : adjointGroup .E7 (GaloisField 2 f) →* ↥(A ⊔ G₀) := χ₀.comp e7e.symm.toMonoidHom with hχdef
   have hχ : Function.Injective χ := hχ₀.comp e7e.symm.injective
   have h6 : 6 ≤ LargeEvenTwoLocalRank p ↥(A ⊔ G₀) := by
-    rcases three_dvd_two_pow_pred_or_succ f with h | h
+    rcases ltqS1_three_dvd f with h | h
     · have hpK : p ∣ Nat.card (GaloisField 2 f) - 1 := by rw [hK, hp3]; exact h
       have h7 := ExcFrames.rank_le_twoLocalRank (τ := .E7) (by decide) hp hpK
         (TableBExc.isUnit_det_cartan_of_eq hp CFSG.LieType.Chevalley.det_cartan_E7

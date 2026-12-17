@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTBRowUFrameAux
 public import CFSG.LocalAnalysis.StandardType.GGTypeANbrTableBPSL
 public import CFSG.LocalAnalysis.StandardType.GGForkJrPumpLattice
 public import CFSG.LocalAnalysis.StandardType.GGNbrReflGenNonSplitClassical
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -54,7 +55,7 @@ theorem ggSuRow_labelAll_adjoint
   · subst ht
     subst hl
     exact ggSuRow_recipe_adjoint hp hpq hq (by norm_num)
-      (nbrC_not_dvd_four hp (TableBU.ne_two_of_dvd_two_pow_add_one hlab.1 hpq)) hQ
+      (SectionRank.QTK.not_dvd_four_of_odd_prime hp (ne_two_of_dvd_two_pow_add_one hlab.1 hpq)) hQ
 
 theorem ggTBJTorusNoncomm_rowR5U :
     GGTBJTorusNoncomm fun p lab => GGLabQFour p lab ∧ GGTBRowR5U p lab := by
@@ -65,7 +66,7 @@ theorem ggTBJTorusNoncomm_rowR5U :
   have hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs := hcfg.2.1.2.2.2
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => GGLabQFour p lab ∧ GGTBRowR5U p lab)
-    (fun lab hlab hs => nbrC_labelAll_guard (ggSuRow_labelAll_adjoint hp hlab hs.1 hs.2))
+    (fun lab hlab hs => tm_labelAll_guard (ggSuRow_labelAll_adjoint hp hlab hs.1 hs.2))
     (fun _ _ _ _ _ _ hP => hP.1) hL
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, r, d, n, K, _, _, e, hlift, hd, hn, hpd, hpq, hK,
     hIp⟩ := largeEvenRawDatum_exists hraw

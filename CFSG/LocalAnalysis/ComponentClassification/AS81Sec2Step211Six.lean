@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step27
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step29
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -20,7 +23,7 @@ section Three
 theorem le_normalizer_of_commutator_mem {P E C : Subgroup G}
     (hPE : ∀ a ∈ P, ∀ b ∈ P, a * b * a⁻¹ * b⁻¹ ∈ E) (hEC : E ≤ C) (hCP : C ≤ P) :
     P ≤ normalizer (C : Set G) := fun p hp =>
-  Sec2.mem_normalizer_of_forall_conj_mem fun c hc => by
+  mem_normalizer_of_forall_conj_mem fun c hc => by
     have h := hPE _ hp _ (hCP hc)
     have : p * c * p⁻¹ = (p * c * p⁻¹ * c⁻¹) * c := by group
     rw [this]
@@ -93,7 +96,7 @@ include hx hxS
 theorem sup_rightConjugate_sec2F0_eq {m : G} (hm : m ∈ normalizer (E : Set G)) :
     E ⊔ rightConjugate (sec2F0 A E x) m =
       rightConjugate (centralizerMod (sec2P E) (R ⊔ sec2Z A E F) (sec2Z A E F)) m := by
-  rw [centralizerMod_eq_sup_sec2F0 h11 hE16 hF hL hodd hx hxS, rightConjugate_sup',
+  rw [centralizerMod_eq_sup_sec2F0 h11 hE16 hF hL hodd hx hxS, rightConjugate_sup,
     (rightConjugate_eq_self_iff E m).mpr hm]
 
 theorem inf_rightConjugate_sec2F0_eq {m : G} (hm : m ∈ normalizer (E : Set G)) :
@@ -200,7 +203,7 @@ theorem sq_mem_and_commutator_mem_inf {a b : G} (ha : a ∈ sec2P E) (hb : b ∈
 theorem normalizer_sec2P_le_normalizer_inf :
     normalizer (sec2P E : Set G) ≤ normalizer ((E ⊓ A : Subgroup G) : Set G) := by
   intro n hn
-  refine Sec2.mem_normalizer_of_forall_conj_mem fun e he => ?_
+  refine mem_normalizer_of_forall_conj_mem fun e he => ?_
   have hstab : ∀ V ∈ planes E F, V ≤ sec2P E → E ⊓ A ≤ rightConjugate V n := fun V hV hVP =>
     inf_le_of_mem_planes_of_le h11 hE16 hF hL hodd (rightConjugate_mem_planes hV n) (by
       rw [← (rightConjugate_eq_self_iff _ n).mpr hn]
@@ -231,7 +234,7 @@ theorem inf_sup_eq_of_mem_planes {V₁ V₂ V₃ : Subgroup G} (h₁ : V₁ ∈ 
   have hinj : ∀ {U U' : Subgroup G}, rightConjugate U n = rightConjugate U' n → U = U' :=
     fun h => by
       have := congrArg (fun U => rightConjugate U n⁻¹) h
-      simpa only [rightConjugate_inv_rightConjugate] using this
+      simpa only [Asc76.L26.rightConjugate_inv] using this
   have hW₁E : rightConjugate V₁ n ≠ E := fun h => h13 (hinj (h.trans hVn.symm))
   have hW₂E : rightConjugate V₂ n ≠ E := fun h => h23 (hinj (h.trans hVn.symm))
   have hW12 : rightConjugate V₁ n ≠ rightConjugate V₂ n := fun h => h12 (hinj h)
@@ -249,10 +252,10 @@ theorem inf_sup_eq_of_mem_planes {V₁ V₂ V₃ : Subgroup G} (h₁ : V₁ ∈ 
     have hw₂E : w₂ ∈ E := by
       by_contra hw₂E
       refine hW12 (eq_of_mem_sup_of_not_mem h11 hE16 hF hL hodd hx hxS hW₁ hW₁P hW₁E hW₂
-        hW₂P hW₂E (t := w₂) ?_ (mem_sup_right hw₂) hw₂E)
+        hW₂P hW₂E (t := w₂) ?_ (Subgroup.mem_sup_right hw₂) hw₂E)
       have : w₂ = w₁⁻¹ * (w₁ * w₂) := by group
       rw [this]
-      exact mul_mem (mem_sup_right (inv_mem hw₁)) (mem_sup_left he.1)
+      exact mul_mem (Subgroup.mem_sup_right (inv_mem hw₁)) (Subgroup.mem_sup_left he.1)
     have hw₁E : w₁ ∈ E := by
       have : w₁ = (w₁ * w₂) * w₂⁻¹ := by group
       rw [this]
@@ -261,9 +264,9 @@ theorem inf_sup_eq_of_mem_planes {V₁ V₂ V₃ : Subgroup G} (h₁ : V₁ ∈ 
     have h2 : w₂ ∈ E ⊓ A := hEW₂ ▸ ⟨hw₂E, hw₂⟩
     exact mul_mem h1 h2
   have h1 : rightConjugate (V₃ ⊓ (V₁ ⊔ V₂)) n = E ⊓ A := by
-    rw [AschbacherTheorem3.rightConjugate_inf, rightConjugate_sup', hVn, hcore]
+    rw [AschbacherTheorem3.rightConjugate_inf, rightConjugate_sup, hVn, hcore]
   have h2 := congrArg (fun U => rightConjugate U n⁻¹) h1
-  simp only [rightConjugate_inv_rightConjugate] at h2
+  simp only [Asc76.L26.rightConjugate_inv] at h2
   rw [h2]
   exact (rightConjugate_eq_self_iff _ n⁻¹).mpr (hNP (inv_mem hn))
 
@@ -307,21 +310,21 @@ theorem exists_not_mem_normalizer_of_mem_inf {f : G} (hf : f ∈ F ⊓ A) (hfZ :
     have hN : E ⊔ W ≤ normalizer ((E ⊔ V : Subgroup G) : Set G) :=
       (sup_le hEP hWP).trans (sec2P_le_normalizer_of_le h11 hE16 hF hL hodd hx hxS h4
         (inf_le_left.trans le_sup_left) (sup_le hEP hVP))
-    have hc := card_sup_mul_card_inf hN
+    have hc := card_sup_mul_card_inf_ch62 hN
     rw [hinf, hcard256 hV hVP hVE, hcard256 hW hWP hWE, hF.cardE] at hc
     exact eq_of_le_of_card_ge hle (by rw [hPcard]; omega)
   have hfF : f ∈ F := hf.1
   have hfE : f ∈ normalizer (E : Set G) := hF.F_le_normalizer hL hodd hfF
   have hnorm : ∀ {V : Subgroup G}, V ∈ planes E F → V ≤ sec2P E →
       f ∈ normalizer ((E ⊔ V : Subgroup G) : Set G) :=
-    fun hV hVP => mem_normalizer_sup hfE (hall _ hV hVP)
+    fun hV hVP => mem_normalizer_sup_of_mem hfE (hall _ hV hVP)
   have hC := centralizerMod_eq_sup_sec2F0 h11 hE16 hF hL hodd hx hxS
   have hf1 : ∀ c ∈ E ⊔ sec2F0 A E x, c⁻¹ * (f⁻¹ * c * f) ∈ E := by
     intro c hc
     have hcS : c ∈ sec2S A R E F := by
       rw [← hC] at hc
-      exact mem_sup_right hc
-    have hfS : f ∈ sec2S A R E F := mem_sup_left hfF
+      exact Subgroup.mem_sup_right hc
+    have hfS : f ∈ sec2S A R E F := Subgroup.mem_sup_left hfF
     have h := (sq_mem_and_commutator_mem_sec2Z h11 hE16 hF hL hodd (inv_mem hcS)
       (inv_mem hfS)).2
     have hZE : sec2Z A E F ≤ E := by rw [hF.sec2Z_eq]; exact inf_le_left.trans inf_le_left
@@ -415,7 +418,7 @@ theorem exists_not_mem_normalizer_of_sec2U {u : G}
   have hVu : rightConjugate V u = V := (rightConjugate_eq_self_iff _ _).mpr (hall V hV hVP)
   rw [hf', show f⁻¹ * (u⁻¹ * f * u) = f⁻¹ * u⁻¹ * f * u by group,
     ← rightConjugate_mul V (f⁻¹ * u⁻¹ * f) u, ← rightConjugate_mul V (f⁻¹ * u⁻¹) f,
-    ← rightConjugate_mul V f⁻¹ u⁻¹, hWu, rightConjugate_rightConjugate_inv, hVu]
+    ← rightConjugate_mul V f⁻¹ u⁻¹, hWu, Asc76.L28.rightConjugate_inv_cancel', hVu]
 
 end Plane
 

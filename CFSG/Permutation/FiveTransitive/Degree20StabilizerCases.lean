@@ -113,10 +113,10 @@ theorem five_point_stabilizer_card_cases
         norm_num) (by
           rw [hcard, hgorder]
           norm_num)
-    have hgsupport : g.support.card = 17 := by
+    have hgsupport : g.supportFinset.card = 17 := by
       rw [← hgcycle.orderOf, hgorder]
     rw [Degree15.card_fixedBy_subgroup_perm, hcard]
-    change 20 - g.support.card = 3
+    change 20 - g.supportFinset.card = 3
     rw [hgsupport]
   have hP3 : MulAction.IsMultiplyPretransitive P X 3 := by
     let : MulAction.IsMultiplyPretransitive P X 5 := hP5

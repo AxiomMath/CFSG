@@ -47,33 +47,12 @@ theorem c4_eq_conj : c4 = g4 * z * g4⁻¹ := by decide
 
 @[expose] def Kz : Subgroup (Equiv.Perm (Fin 22)) := Subgroup.closure (Set.range C4)
 
-theorem wordA_eval : evalGroupWord C4 wordA = S2 0 :=
-  Certificates.certificate660104.1
-
-theorem wordB_eval : evalGroupWord C4 wordB = S2 1 :=
-  Certificates.certificate660104.2.1
-
-theorem wordZ_eval : evalGroupWord S2 wordZ = z :=
-  Certificates.certificate660104.2.2.1
-
-theorem wordG1_eval : evalGroupWord S2 wordG1 = g1 :=
-  Certificates.certificate660104.2.2.2.1
-
-theorem wordG2_eval : evalGroupWord S2 wordG2 = g2 :=
-  Certificates.certificate660104.2.2.2.2.1
-
-theorem wordG3_eval : evalGroupWord S2 wordG3 = g3 :=
-  Certificates.certificate660104.2.2.2.2.2.1
-
-theorem wordG4_eval : evalGroupWord S2 wordG4 = g4 :=
-  Certificates.certificate660104.2.2.2.2.2.2
-
 theorem a_mem_Kz : S2 0 ∈ Kz := by
-  rw [show S2 0 = evalGroupWord C4 wordA from wordA_eval.symm]
+  rw [show S2 0 = evalGroupWord C4 wordA from Certificates.certificate660104_wordA.symm]
   exact evalGroupWord_mem_closure C4 wordA
 
 theorem b_mem_Kz : S2 1 ∈ Kz := by
-  rw [show S2 1 = evalGroupWord C4 wordB from wordB_eval.symm]
+  rw [show S2 1 = evalGroupWord C4 wordB from Certificates.certificate660104_wordB.symm]
   exact evalGroupWord_mem_closure C4 wordB
 
 theorem H0_le_Kz : H0 ≤ Kz := by
@@ -86,23 +65,23 @@ theorem H0_le_Kz : H0 ≤ Kz := by
   · exact b_mem_Kz
 
 theorem z_mem_H0 : z ∈ H0 := by
-  rw [← closure_range_S2, ← wordZ_eval]
+  rw [← closure_range_S2, ← Certificates.certificate660104_wordZ]
   exact evalGroupWord_mem_closure S2 wordZ
 
 theorem g1_mem_H0 : g1 ∈ H0 := by
-  rw [← closure_range_S2, ← wordG1_eval]
+  rw [← closure_range_S2, ← Certificates.certificate660104_wordG1]
   exact evalGroupWord_mem_closure S2 wordG1
 
 theorem g2_mem_H0 : g2 ∈ H0 := by
-  rw [← closure_range_S2, ← wordG2_eval]
+  rw [← closure_range_S2, ← Certificates.certificate660104_wordG2]
   exact evalGroupWord_mem_closure S2 wordG2
 
 theorem g3_mem_H0 : g3 ∈ H0 := by
-  rw [← closure_range_S2, ← wordG3_eval]
+  rw [← closure_range_S2, ← Certificates.certificate660104_wordG3]
   exact evalGroupWord_mem_closure S2 wordG3
 
 theorem g4_mem_H0 : g4 ∈ H0 := by
-  rw [← closure_range_S2, ← wordG4_eval]
+  rw [← closure_range_S2, ← Certificates.certificate660104_wordG4]
   exact evalGroupWord_mem_closure S2 wordG4
 
 theorem Kz_le_H0 : Kz ≤ H0 := by
@@ -147,40 +126,16 @@ theorem qt3_eq_conj : qt3 = tg3 * t * tg3⁻¹ := by decide
 set_option maxRecDepth 10000 in
 theorem qt4_eq_conj : qt4 = tg4 * t * tg4⁻¹ := by decide
 
-theorem wordTA_eval : evalGroupWord TC4 wordTA = S3 0 :=
-  Certificates.certificate660105.1
-
-theorem wordTB_eval : evalGroupWord TC4 wordTB = S3 1 :=
-  Certificates.certificate660105.2.1
-
-theorem wordTU_eval : evalGroupWord TC4 wordTU = S3 2 :=
-  Certificates.certificate660105.2.2.1
-
-theorem wordTt_eval : evalGroupWord S3 wordTt = t :=
-  Certificates.certificate660105.2.2.2.1
-
-theorem wordTG1_eval : evalGroupWord S3 wordTG1 = tg1 :=
-  Certificates.certificate660105.2.2.2.2.1
-
-theorem wordTG2_eval : evalGroupWord S3 wordTG2 = tg2 :=
-  Certificates.certificate660105.2.2.2.2.2.1
-
-theorem wordTG3_eval : evalGroupWord S3 wordTG3 = tg3 :=
-  Certificates.certificate660105.2.2.2.2.2.2.1
-
-theorem wordTG4_eval : evalGroupWord S3 wordTG4 = tg4 :=
-  Certificates.certificate660105.2.2.2.2.2.2.2
-
 theorem a_mem_Kt : S3 0 ∈ Kt := by
-  rw [show S3 0 = evalGroupWord TC4 wordTA from wordTA_eval.symm]
+  rw [show S3 0 = evalGroupWord TC4 wordTA from Certificates.certificate660105_wordTA.symm]
   exact evalGroupWord_mem_closure TC4 wordTA
 
 theorem b_mem_Kt : S3 1 ∈ Kt := by
-  rw [show S3 1 = evalGroupWord TC4 wordTB from wordTB_eval.symm]
+  rw [show S3 1 = evalGroupWord TC4 wordTB from Certificates.certificate660105_wordTB.symm]
   exact evalGroupWord_mem_closure TC4 wordTB
 
 theorem u_mem_Kt : S3 2 ∈ Kt := by
-  rw [show S3 2 = evalGroupWord TC4 wordTU from wordTU_eval.symm]
+  rw [show S3 2 = evalGroupWord TC4 wordTU from Certificates.certificate660105_wordTU.symm]
   exact evalGroupWord_mem_closure TC4 wordTU
 
 theorem N0_le_Kt : N0 ≤ Kt := by
@@ -194,23 +149,23 @@ theorem N0_le_Kt : N0 ≤ Kt := by
   · exact u_mem_Kt
 
 theorem t_mem_N0 : t ∈ N0 := by
-  rw [← wordTt_eval]
+  rw [← Certificates.certificate660105_wordTt]
   exact evalGroupWord_mem_closure S3 wordTt
 
 theorem tg1_mem_N0 : tg1 ∈ N0 := by
-  rw [← wordTG1_eval]
+  rw [← Certificates.certificate660105_wordTG1]
   exact evalGroupWord_mem_closure S3 wordTG1
 
 theorem tg2_mem_N0 : tg2 ∈ N0 := by
-  rw [← wordTG2_eval]
+  rw [← Certificates.certificate660105_wordTG2]
   exact evalGroupWord_mem_closure S3 wordTG2
 
 theorem tg3_mem_N0 : tg3 ∈ N0 := by
-  rw [← wordTG3_eval]
+  rw [← Certificates.certificate660105_wordTG3]
   exact evalGroupWord_mem_closure S3 wordTG3
 
 theorem tg4_mem_N0 : tg4 ∈ N0 := by
-  rw [← wordTG4_eval]
+  rw [← Certificates.certificate660105_wordTG4]
   exact evalGroupWord_mem_closure S3 wordTG4
 
 theorem Kt_le_N0 : Kt ≤ N0 := by
@@ -253,40 +208,16 @@ theorem qu3_eq_conj : qu3 = ug3 * u * ug3⁻¹ := by decide
 set_option maxRecDepth 10000 in
 theorem qu4_eq_conj : qu4 = ug4 * u * ug4⁻¹ := by decide
 
-theorem wordUA_eval : evalGroupWord UC4 wordUA = S3 0 :=
-  Certificates.certificate660106.1
-
-theorem wordUB_eval : evalGroupWord UC4 wordUB = S3 1 :=
-  Certificates.certificate660106.2.1
-
-theorem wordUU_eval : evalGroupWord UC4 wordUU = S3 2 :=
-  Certificates.certificate660106.2.2.1
-
-theorem wordUu_eval : evalGroupWord S3 wordUu = u :=
-  Certificates.certificate660106.2.2.2.1
-
-theorem wordUG1_eval : evalGroupWord S3 wordUG1 = ug1 :=
-  Certificates.certificate660106.2.2.2.2.1
-
-theorem wordUG2_eval : evalGroupWord S3 wordUG2 = ug2 :=
-  Certificates.certificate660106.2.2.2.2.2.1
-
-theorem wordUG3_eval : evalGroupWord S3 wordUG3 = ug3 :=
-  Certificates.certificate660106.2.2.2.2.2.2.1
-
-theorem wordUG4_eval : evalGroupWord S3 wordUG4 = ug4 :=
-  Certificates.certificate660106.2.2.2.2.2.2.2
-
 theorem a_mem_Ku : S3 0 ∈ Ku := by
-  rw [show S3 0 = evalGroupWord UC4 wordUA from wordUA_eval.symm]
+  rw [show S3 0 = evalGroupWord UC4 wordUA from Certificates.certificate660106_wordUA.symm]
   exact evalGroupWord_mem_closure UC4 wordUA
 
 theorem b_mem_Ku : S3 1 ∈ Ku := by
-  rw [show S3 1 = evalGroupWord UC4 wordUB from wordUB_eval.symm]
+  rw [show S3 1 = evalGroupWord UC4 wordUB from Certificates.certificate660106_wordUB.symm]
   exact evalGroupWord_mem_closure UC4 wordUB
 
 theorem u_mem_Ku : S3 2 ∈ Ku := by
-  rw [show S3 2 = evalGroupWord UC4 wordUU from wordUU_eval.symm]
+  rw [show S3 2 = evalGroupWord UC4 wordUU from Certificates.certificate660106_wordUU.symm]
   exact evalGroupWord_mem_closure UC4 wordUU
 
 theorem N0_le_Ku : N0 ≤ Ku := by
@@ -300,23 +231,23 @@ theorem N0_le_Ku : N0 ≤ Ku := by
   · exact u_mem_Ku
 
 theorem u_mem_N0 : u ∈ N0 := by
-  rw [← wordUu_eval]
+  rw [← Certificates.certificate660106_wordUu]
   exact evalGroupWord_mem_closure S3 wordUu
 
 theorem ug1_mem_N0 : ug1 ∈ N0 := by
-  rw [← wordUG1_eval]
+  rw [← Certificates.certificate660106_wordUG1]
   exact evalGroupWord_mem_closure S3 wordUG1
 
 theorem ug2_mem_N0 : ug2 ∈ N0 := by
-  rw [← wordUG2_eval]
+  rw [← Certificates.certificate660106_wordUG2]
   exact evalGroupWord_mem_closure S3 wordUG2
 
 theorem ug3_mem_N0 : ug3 ∈ N0 := by
-  rw [← wordUG3_eval]
+  rw [← Certificates.certificate660106_wordUG3]
   exact evalGroupWord_mem_closure S3 wordUG3
 
 theorem ug4_mem_N0 : ug4 ∈ N0 := by
-  rw [← wordUG4_eval]
+  rw [← Certificates.certificate660106_wordUG4]
   exact evalGroupWord_mem_closure S3 wordUG4
 
 theorem Ku_le_N0 : Ku ≤ N0 := by
@@ -350,21 +281,12 @@ namespace CFSG.Sporadic.Mathieu.Asc1113M22
 open CFSG.Mathieu.Asc1113M22
 open CFSG.M23
 
-theorem uU_sq : u * u = 1 :=
-  Certificates.certificate660109.1
-
-theorem uUAU_eval : evalGroupWord S2 wordUAU = u * S2 0 * u⁻¹ :=
-  Certificates.certificate660109.2.1
-
-theorem uUBU_eval : evalGroupWord S2 wordUBU = u * S2 1 * u⁻¹ :=
-  Certificates.certificate660109.2.2
-
 theorem u_conj_a_mem : u * S2 0 * u⁻¹ ∈ H0 := by
-  rw [← uUAU_eval, ← closure_range_S2]
+  rw [← Certificates.certificate660109_uau, ← closure_range_S2]
   exact evalGroupWord_mem_closure S2 wordUAU
 
 theorem u_conj_b_mem : u * S2 1 * u⁻¹ ∈ H0 := by
-  rw [← uUBU_eval, ← closure_range_S2]
+  rw [← Certificates.certificate660109_ubu, ← closure_range_S2]
   exact evalGroupWord_mem_closure S2 wordUBU
 
 theorem u_conj_mem {x : Equiv.Perm (Fin 22)} (hx : x ∈ H0) : u * x * u⁻¹ ∈ H0 := by
@@ -405,10 +327,10 @@ theorem u_mem_normalizer : u ∈ Subgroup.normalizer (H0 : Set (Equiv.Perm (Fin 
   · intro hx
     exact u_conj_mem hx
   · intro hx
-    have h2 : u⁻¹ = u := inv_eq_of_mul_eq_one_right uU_sq
+    have h2 : u⁻¹ = u := inv_eq_of_mul_eq_one_right Certificates.certificate660109_usq
     have heq : u * (u * x * u⁻¹) * u⁻¹ = x := by
       calc u * (u * x * u⁻¹) * u⁻¹ = (u * u) * x * (u⁻¹ * u⁻¹) := by group
-        _ = x := by rw [h2, uU_sq]; group
+        _ = x := by rw [h2, Certificates.certificate660109_usq]; group
     rw [← heq]
     exact u_conj_mem hx
 

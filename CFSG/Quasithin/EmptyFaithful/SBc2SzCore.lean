@@ -4,6 +4,8 @@ public import CFSG.Goldschmidt.Steps.G3aBorel
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.LieType.Simplicity.Suzuki
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,33 +16,6 @@ open CFSG.ComponentClassification.AschbacherToolkit.Bender (sylowCenter mem_sylo
 open scoped Pointwise
 
 namespace SBc2
-
-theorem fixed_modEq {S : Type*} [Finite S] (f : S → S) (hf : ∀ s, f (f (f s)) = s) :
-    Nat.card S ≡ Nat.card {s : S // f s = s} [MOD 3] := by
-  classical
-  have := Fintype.ofFinite S
-  have hp : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  let F : Function.End S := f
-  have hF : F ^ 3 ^ 1 = 1 := by
-    funext s
-    simp only [pow_one]
-    show f (f (f s)) = s
-    exact hf s
-  have h := Equiv.Perm.card_fixedPoints_modEq hF
-  have e1 : Nat.card S = Fintype.card S := Nat.card_eq_fintype_card
-  have e2 : Nat.card {s : S // f s = s} = Fintype.card ↑(Function.fixedPoints F) := by
-    rw [← Nat.card_eq_fintype_card]
-    rfl
-  rw [e1, e2]
-  exact h
-
-theorem two_pow_mod_three {e : ℕ} (he : Odd e) : 2 ^ e % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := he
-  rw [pow_succ, pow_mul]
-  have : (2 ^ 2) ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  omega
 
 theorem isSz_equiv {X : Type} [Group X] {e : ℕ} (h : IsSz e X) :
     ∃ a : ℕ, 1 ≤ a ∧ e = 2 * a + 1 ∧ Nonempty (X ≃* Sz a) := by
@@ -114,7 +89,7 @@ theorem core_fixed [IsSimpleGroup X] {T T' : Sylow 2 X} {D : Subgroup X} (hD : B
     (hcomm : ∀ b ∈ Subgroup.normalizer ((T : Subgroup X) : Set X), b⁻¹ * α b ∈ (T : Subgroup X))
     (hfix : α • T' = T') : α = 1 := by
   have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmod2 := two_pow_mod_three he
+  have hmod2 := two_pow_mod_three_odd he
   have hα3' : ∀ x, α (α (α x)) = x := fun x => by
     have := congrArg (fun f : MulAut X => f x) hα3
     simpa using this
@@ -304,7 +279,7 @@ theorem core_sz {X : Type} [Group X]
     α = 1 := by
   obtain ⟨he, hsimple, D, hD, hZ, hT, hDc⟩ := exists_data h T
   have := hsimple
-  have hmod2 := two_pow_mod_three he
+  have hmod2 := two_pow_mod_three_odd he
   obtain ⟨T', hT'ne, hDT'⟩ := hD.exists_fixed
   have hinf := hD.normalizer_inf_eq hT'ne hDT'
   have hαT : α • T = T := smul_sylow_eq_of_comm hcomm
@@ -391,7 +366,7 @@ theorem szBorelFacts_of_isSz {X : Type}
     SzBorelFacts X (T : Subgroup X) := by
   obtain ⟨he, hsimple, D, hD, hZ, hT, hDc⟩ := exists_data h T
   have := hsimple
-  have hmod2 := two_pow_mod_three he
+  have hmod2 := two_pow_mod_three_odd he
   refine ⟨hD.isCoatom, hD.cent, ?_, ?_, fun α hα3 hcomm => core_sz h T α hα3 hcomm⟩
   · intro H hH hTH
     refine hD.le_normalizer_of_le hTH fun hHtop => ?_

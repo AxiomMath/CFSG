@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1414Group
 public import CFSG.Quasithin.EmptyFaithful.S1417Rank
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,7 +27,7 @@ theorem pRank_top_le_two (hqtke : quasithinIsQTKECat G) {M : Subgroup G}
   have h0 : (⊤ : Subgroup ↥M).map M.subtype = M := by
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
   rw [h0] at h1
-  have h2 := A1b.pRank_le_evenRank hp hp2 hM.1
+  have h2 := RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal hp hp2 hM.1
   have h3 : CFSG.Open.evenRank G ≤ 2 := hqtke.2.2
   omega
 
@@ -49,31 +50,6 @@ theorem blocks_of_solvable {T M₁ V : Subgroup G} (hqtke : quasithinIsQTKECat G
   exact ⟨hVe, I, hS, hS.card_le_two hVe hMN (pRank_top_le_two hqtke hM₁.1)⟩
 
 omit [Finite G] in
-theorem le_normalizer_inf_centralizer {M₁ V : Subgroup G}
-    (hMN : M₁ ≤ Subgroup.normalizer (V : Set G)) :
-    M₁ ≤ Subgroup.normalizer
-      ((M₁ ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  have key : ∀ y ∈ M₁, ∀ c ∈ M₁ ⊓ Subgroup.centralizer (V : Set G),
-      y * c * y⁻¹ ∈ M₁ ⊓ Subgroup.centralizer (V : Set G) := by
-    intro y hy c hc
-    refine Subgroup.mem_inf.mpr ⟨M₁.mul_mem (M₁.mul_mem hy hc.1) (M₁.inv_mem hy), ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro v hv
-    have hv' : y⁻¹ * v * y ∈ V := (Subgroup.mem_normalizer_iff''.mp (hMN hy) v).mp hv
-    have h1 := Subgroup.mem_centralizer_iff.mp hc.2 _ hv'
-    calc v * (y * c * y⁻¹) = y * ((y⁻¹ * v * y) * c) * y⁻¹ := by group
-      _ = y * (c * (y⁻¹ * v * y)) * y⁻¹ := by rw [h1]
-      _ = y * c * y⁻¹ * v := by group
-  intro c
-  constructor
-  · exact key x hx c
-  · intro hc
-    have := key x⁻¹ (M₁.inv_mem hx) _ hc
-    simpa [mul_assoc] using this
-
-omit [Finite G] in
 theorem ordLE_of_decomp {T M M₁ : Subgroup G}
     (hMN : M₁ ≤ Subgroup.normalizer (VZ T M₁ : Set G))
     (h : ∀ x ∈ M₁, ∃ c ∈ M₁ ⊓ Subgroup.centralizer (VZ T M₁ : Set G), ∃ b ∈ M₁ ⊓ M,
@@ -81,7 +57,7 @@ theorem ordLE_of_decomp {T M M₁ : Subgroup G}
   intro x hx
   obtain ⟨c, hc, b, hb, rfl⟩ := h x hx
   refine ⟨b, hb, b⁻¹ * c * b, ?_, by group⟩
-  have := (Subgroup.mem_normalizer_iff.mp (le_normalizer_inf_centralizer hMN (M₁.inv_mem hb.1)) c).mp hc
+  have := (Subgroup.mem_normalizer_iff.mp (normalizer_inf_centralizer hMN (M₁.inv_mem hb.1)) c).mp hc
   simpa using this
 
 theorem ordLE_of_le_centralizer {T M M₁ : Subgroup G} (hT₁ : IsSylowTwoOf T M₁)
@@ -90,9 +66,9 @@ theorem ordLE_of_le_centralizer {T M M₁ : Subgroup G} (hT₁ : IsSylowTwoOf T 
     (hJV : thompsonJ T ≤ Subgroup.centralizer (VZ T M₁ : Set G)) : OrdLE T M₁ M := by
   refine ordLE_of_decomp hMN fun x hx => ?_
   have hJN : thompsonJ T ≤ M₁ ⊓ Subgroup.centralizer (VZ T M₁ : Set G) :=
-    le_inf ((C1GN.thompsonJ_le T).trans hT₁.1) hJV
+    le_inf ((Setup.Campbell.thompsonJ_le_self' T).trans hT₁.1) hJV
   obtain ⟨n, hn, y, hy, rfl⟩ := frattini_decomp hT₁ inf_le_left
-    (le_normalizer_inf_centralizer hMN) hJN x hx
+    (normalizer_inf_centralizer hMN) hJN x hx
   exact ⟨n, hn, y, ⟨hy.1, hNJ hy.2⟩, rfl⟩
 
 end S1414

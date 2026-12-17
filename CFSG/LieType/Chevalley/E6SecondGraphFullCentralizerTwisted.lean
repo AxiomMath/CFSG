@@ -3,13 +3,14 @@ module
 public import CFSG.LieType.Chevalley.E6SecondGraphFullCentralizerOrdinary
 public import CFSG.LieType.Chevalley.DiagramCoordinateFixedStructure
 public import CFSG.LieType.AlgebraicGroups.E6RationalTwistedFaithful
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public noncomputable section
 
 namespace CFSG.LieType.Chevalley.E6SecondGraphFull
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-open CFSG.LocalAnalysis.ComponentInitial (exists_frobenius_pow_eq ringAut_pow_apply_of_sq
+open CFSG.LocalAnalysis.ComponentInitial (exists_frobenius_pow_eq
   finite_field_automorphism_fixed_field_cardinality)
 
 theorem card_eq_two_pow_two_mul {f : ℕ} {K : Type} (hK : Nat.card K = (2 ^ f) ^ 2) :
@@ -147,7 +148,7 @@ theorem exists_conj_mul_of_mem_centralizer_graphFixedRootGroup
       (rootDiagUnit TwistTag.E6.tag (compatDiag TwistTag.E6 σ.toRingHom u)) ∈
         twistedFixedGroup TwistTag.E6 L Fr := by
     refine ⟨?_, ?_⟩
-    · rw [baseChangeGL_rootDiagUnit]
+    · rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
       exact (exceptional_Lang_adjoint_diagonal_lift _ L _).1
     · change twistHom TwistTag.E6 L Fr (baseChangeGL (algebraMap K L)
         (rootDiagUnit TwistTag.E6.tag (compatDiag TwistTag.E6 σ.toRingHom u))) = _

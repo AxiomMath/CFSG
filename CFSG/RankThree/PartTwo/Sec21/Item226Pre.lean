@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item226Gaps
 public import CFSG.RankThree.PartTwo.Sec21.Item229Pre
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -251,18 +252,6 @@ theorem single_class_of_perm_four {X : Type*} [Group X] {H : Subgroup X}
   refine ⟨(e.symm g : X), (e.symm g).2, ?_⟩
   have : e.symm g * ⟨x, hxH⟩ * (e.symm g)⁻¹ = ⟨y, hyH⟩ := e.injective (by simp [hg])
   exact congrArg Subtype.val this
-
-theorem mem_normalizer_of_map_conj_eq_self {K : Subgroup G} {g : G}
-    (hg : K.map (MulAut.conj g).toMonoidHom = K) : g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← hg]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← hg, Subgroup.mem_map_equiv, MulAut.conj_symm_apply] at hx
-    simpa [mul_assoc] using hx
 
 theorem isPerfect_iSup {ι : Type*} (K : ι → Subgroup G) (h : ∀ i, Group.IsPerfect (K i)) :
     Group.IsPerfect (⨆ i, K i : Subgroup G) := by

@@ -3,6 +3,10 @@ module
 public import Certificates.Data.Kernel.Tower.Chi
 public import CFSG.Certificates.Kernel.Tower.T2Sound
 public import CFSG.Certificates.Kernel.Tower.TreeSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -69,13 +73,7 @@ theorem bitN_eq (S k : Nat) : bitN S k = S / 2 ^ k % 2 := by
   change (S >>> k) &&& 1 = _
   rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
 
-theorem xor_le_one {a b : Nat} (ha : a ≤ 1) (hb : b ≤ 1) : a ^^^ b ≤ 1 := by
-  have := Nat.xor_lt_two_pow (n := 1) (x := a) (y := b) (by omega) (by omega)
-  omega
-
-theorem chiV_le (C c : Nat) : chiV C c ≤ 1 := xor_le_one (bitN_le _ _) (bitN_le _ _)
-
-theorem shr (a n : Nat) : Nat.shiftRight a n = a / 2 ^ n := Nat.shiftRight_eq_div_pow a n
+theorem chiV_le (C c : Nat) : chiV C c ≤ 1 := CFSG.xor_le_one (bitN_le _ _) (bitN_le _ _)
 
 theorem div_pow_add_mod {C s w : Nat} (h : s + w ≤ 134) :
     (C + 2 ^ 134) / 2 ^ s % 2 ^ w = C / 2 ^ s % 2 ^ w := by
@@ -92,20 +90,17 @@ theorem chiV_add {C c : Nat} (hc : c < 8192) :
     norm_num
   rw [eL]
   have e1 : Nat.land (Nat.shiftRight (C + 2 ^ 134) 128) 63 = Nat.land (Nat.shiftRight C 128) 63 := by
-    rw [and63, and63, shr, shr]
+    rw [CFSG.KC.FzZ8.land63, CFSG.KC.FzZ8.land63, CFSG.sh_div, CFSG.sh_div]
     exact div_pow_add_mod (s := 128) (w := 6) (by omega)
   have e2 : bitN (C + 2 ^ 134) (Nat.shiftRight c 6) = bitN C (Nat.shiftRight c 6) := by
-    rw [bitN_eq, bitN_eq, shr6]
+    rw [bitN_eq, bitN_eq, CFSG.shiftRight_one_eq_six]
     exact div_pow_add_mod (w := 1) (by omega)
   unfold chiV
   rw [e1, e2]
 
-theorem shr1 (k : Nat) : Nat.shiftRight k 1 = k / 2 :=
-  (Nat.shiftRight_eq_div_pow k 1).trans (by rw [pow_one])
-
 theorem chiT_eq (T k : Nat) : chiT T k = chiV T (k / 2) ^^^ (k % 2 * bitN T 134) := by
   have e7 : Nat.shiftRight k 7 = Nat.shiftRight (k / 2) 6 := by
-    rw [shr, shr, Nat.div_div_eq_div_mul]; rfl
+    rw [CFSG.sh_div, CFSG.sh_div, Nat.div_div_eq_div_mul]; rfl
   have ed : Nat.land k (bitN T 134) = k % 2 * bitN T 134 := by
     rcases Nat.le_one_iff_eq_zero_or_eq_one.1 (bitN_le T 134) with h | h
     · rw [h, Nat.mul_zero]
@@ -113,11 +108,11 @@ theorem chiT_eq (T k : Nat) : chiT T k = chiV T (k / 2) ^^^ (k % 2 * bitN T 134)
     · rw [h, Nat.mul_one]
       exact Nat.and_one_is_mod k
   unfold chiT chiV
-  rw [e7, ed, shr1]; rfl
+  rw [e7, ed, CFSG.KC.SlpM.chk_shr]; rfl
 
 theorem chiT_le (T k : Nat) : chiT T k ≤ 1 := by
   rw [chiT_eq]
-  refine xor_le_one (chiV_le _ _) ?_
+  refine CFSG.xor_le_one (chiV_le _ _) ?_
   have h1 : k % 2 ≤ 1 := by omega
   have h2 := Nat.mul_le_mul h1 (bitN_le T 134)
   omega
@@ -128,14 +123,14 @@ theorem xbit_eq (T k : Nat) : xbit T k = chiT T k := by
 
 theorem parOK_sound (h : parOK = true) {a b : Nat} (ha : a < 64) (hb : b < 64) :
     bitN par64 (a ^^^ b) = bitN par64 a ^^^ bitN par64 b := by
-  simp only [parOK, Bool.and_eq_true, allB_eq_true] at h
+  simp only [parOK, Bool.and_eq_true, allB_true_iff] at h
   exact Nat.eq_of_beq_eq_true (h.2 a ha b hb)
 
 theorem chiWOK_parts {SM AC C : Nat} (h : chiWOK SM AC C = true) :
     (∀ i < 128, ∀ j < 128, bitN C (lane SM 7 127 (128 * i + j)) = bitN C i ^^^ bitN C j) ∧
       ∀ i < 128, ∀ v < 64, bitN par64 (lane AC 6 63 (64 * i + v) &&& ((C >>> 128) &&& 63)) =
         bitN par64 (v &&& ((C >>> 128) &&& 63)) := by
-  simp only [chiWOK, Bool.and_eq_true, allB_eq_true] at h
+  simp only [chiWOK, Bool.and_eq_true, allB_true_iff] at h
   exact ⟨fun i hi j hj => Nat.eq_of_beq_eq_true (h.1 i hi j hj),
     fun i hi v hv => Nat.eq_of_beq_eq_true (h.2 i hi v hv)⟩
 
@@ -151,12 +146,12 @@ theorem chiV_hom {SM AC C : Nat} (hP : parOK = true) (hC : chiWOK SM AC C = true
   have hA' := hA _ hsa _ hvb
   have ew : wm SM AC a b = 64 * lane SM 7 127 (128 * (a / 64) + b / 64) +
       (a % 64 ^^^ lane AC 6 63 (64 * (a / 64) + b % 64)) := by
-    rw [← shr6 a, ← shr6 b, ← and63 a, ← and63 b]
+    rw [← CFSG.shiftRight_one_eq_six a, ← CFSG.shiftRight_one_eq_six b, ← CFSG.KC.FzZ8.land63 a, ← CFSG.KC.FzZ8.land63 b]
     rfl
   have ev : ∀ c, chiV C c =
       bitN par64 (c % 64 &&& ((C >>> 128) &&& 63)) ^^^ bitN C (c / 64) := by
     intro c
-    rw [← and63 c, ← shr6 c]
+    rw [← CFSG.KC.FzZ8.land63 c, ← CFSG.shiftRight_one_eq_six c]
     rfl
   rw [ev, ev, ev, ew]
   have hsm : lane SM 7 127 (128 * (a / 64) + b / 64) ≤ 127 := lane_le _ _ _ _
@@ -196,7 +191,7 @@ theorem chiV_alpha {SM AC : Nat} {CL : Nat → Nat} (hP : parOK = true)
     (hFA : ∀ c < 8192, l16 FA c < 8192 ∧ α (dec c) = dec (l16 FA c)) :
     ∀ c < 8192, chiV T (l16 FA c) = chiV T c := by
   have hX' := hX
-  simp only [chiXOK, Bool.and_eq_true, allB_eq_true] at hX'
+  simp only [chiXOK, Bool.and_eq_true, allB_true_iff] at hX'
   have hgen : ∀ i < 4, chiV T (l16 FA (l16 GS i)) = chiV T (l16 GS i) :=
     fun i hi => Nat.eq_of_beq_eq_true (hX'.1.2 i hi)
   have hom : ∀ {a b : Nat}, a < 8192 → b < 8192 →

@@ -17,16 +17,6 @@ open CFSG.QuasithinUnique.Ch1.SporLat CFSG.QuasithinUnique.Ch1.SporLat.Ru
 open CFSG.QuasithinUnique.Ch1.SporLat.RuCert CFSG.Quasithin.A312Ru
 open CFSG.Sporadic.Ru.Native (ruData)
 
-theorem rep_tab_eq {n w c : Nat} {s t : Array Nat} (hs : Rep n w c s) (ht : Rep n w c t) :
-    s = t := by
-  obtain ⟨hs1, hs2⟩ := hs
-  obtain ⟨ht1, ht2⟩ := ht
-  apply Array.ext (by rw [hs1, ht1])
-  intro i hi1 hi2
-  have hi : i < n := hs1 ▸ hi1
-  have e : img s i = img t i := (hs2 i hi).2.symm.trans (ht2 i hi).2
-  simpa [img, Array.getD_eq_getD_getElem?, hi1, hi2] using e
-
 theorem quotL2_eq : ruQuotL2 =
     [(slpTabsA CFSG.KD.LQT.C4143.ta.toArray CFSG.KD.LQT.C4143.tb.toArray ruProg)[163]!,
      (slpTabsA CFSG.KD.LQT.C4143.ta.toArray CFSG.KD.LQT.C4143.tb.toArray ruProg)[172]!,

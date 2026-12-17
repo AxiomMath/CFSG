@@ -23,23 +23,6 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private theorem oddCore_normal_in_local
-    {G : Type u} [Group G] (M : Subgroup G) :
-    IsNormalIn (oddCoreOf M) M := by
-  refine ⟨?_, ?_⟩
-  · intro k hk
-    rcases Subgroup.mem_map.mp hk with ⟨p, _hp, rfl⟩
-    exact (p : ↥M).2
-  · intro h hh k hk
-    rcases Subgroup.mem_map.mp hk with ⟨p, _hp, rfl⟩
-    have hpM : (p : ↥M) ∈ pPrimeCore 2 M := _hp
-    have hnorm : (⟨h, hh⟩ : ↥M) * (p : ↥M) * (⟨h, hh⟩ : ↥M)⁻¹ ∈
-        pPrimeCore 2 M :=
-      (pPrimeCore_normal (p := 2) (G := M)).conj_mem
-        (p : ↥M) hpM (⟨h, hh⟩ : ↥M)
-    exact Subgroup.mem_map.mpr
-      ⟨(⟨h, hh⟩ : ↥M) * (p : ↥M) * (⟨h, hh⟩ : ↥M)⁻¹, hnorm, by simp⟩
-
 /-- If the odd core of `M` is disjoint from `Hhat`, then an involution `t`
 lying in `M` inverts that odd core whenever `Hhat` contains `C_G(t)`.
 

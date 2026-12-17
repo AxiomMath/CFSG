@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S3Basic
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -13,19 +14,6 @@ open Subgroup CFSG.LargeExtraspecial
 open scoped commutatorElement
 
 section Orbits
-
-private theorem dvd_natCard_of_forall_dvd_ncard_orbit {H α : Type*} [Group H] [MulAction H α]
-    [Finite α] {n : ℕ} (h : ∀ x : α, n ∣ (MulAction.orbit H x).ncard) : n ∣ Nat.card α := by
-  classical
-  have := Fintype.ofFinite (MulAction.orbitRel.Quotient H α)
-  rw [Nat.card_congr (MulAction.selfEquivSigmaOrbits' H α), Nat.card_sigma]
-  refine Finset.dvd_sum fun ω _ => ?_
-  induction ω using Quotient.inductionOn with
-  | h x =>
-    rw [Nat.card_coe_set_eq]
-    change n ∣ (MulAction.orbitRel.Quotient.orbit (Quotient.mk'' x)).ncard
-    rw [MulAction.orbitRel.Quotient.orbit_mk (G := H) x]
-    exact h x
 
 end Orbits
 

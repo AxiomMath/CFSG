@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S2B
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -31,7 +32,7 @@ theorem conj_mem_X₄Y_of_mem_D₀ (h : d.Hyp) {p q : G} (hp : p ∈ d.D₀) (hq
   have h1 := h.comm_D₀ (inv_mem hp) (h.X₄Y_le_D₀ hq)
   rw [inv_inv] at h1
   rw [show p⁻¹ * q * p = (p⁻¹ * q * p * q⁻¹) * q by group]
-  exact mul_mem (mem_sup_right h1) hq
+  exact mul_mem (Subgroup.mem_sup_right h1) hq
 
 theorem S_comm_D₀_mem (h : d.Hyp) {s p : G} (hs : s ∈ d.S) (hp : p ∈ d.D₀) :
     s * p * s⁻¹ * p⁻¹ ∈ d.X₄ ⊔ d.Y := by
@@ -47,7 +48,7 @@ theorem S_comm_D₀_mem (h : d.Hyp) {s p : G} (hs : s ∈ d.S) (hp : p ∈ d.D�
     rw [Y_comm_D₀ h2 (h.A₂_le_D₀ ha) |>.symm, mul_inv_cancel_right]
   rw [show s * (a * e) * s⁻¹ * (a * e)⁻¹ =
     (s * a * s⁻¹ * a⁻¹) * (a * (s * e * s⁻¹ * e⁻¹) * a⁻¹) by group, h3]
-  exact mul_mem ((sup_le_sup_left h.F_le_Y _) h1) (mem_sup_right h2)
+  exact mul_mem ((sup_le_sup_left h.F_le_Y _) h1) (Subgroup.mem_sup_right h2)
 
 theorem R_le_cenMod_D₀ (h : d.Hyp) : d.R ≤ cenMod (d.X₄ ⊔ d.Y) d.D₀ := by
   refine sup_le (fun s hs => mem_cenMod_of_comm h.X₄Y_le_D₀ fun p hp => h.S_comm_D₀_mem hs hp)
@@ -61,10 +62,10 @@ theorem R_le_cenMod_D₀ (h : d.Hyp) : d.R ≤ cenMod (d.X₄ ⊔ d.Y) d.D₀ :=
     rw [e1, hcomm]
     group
   rw [e]
-  exact mem_sup_right hc
+  exact Subgroup.mem_sup_right hc
 
 theorem D₂_le_cenMod_D₀' (h : d.Hyp) : d.D₂ ≤ cenMod (d.X₄ ⊔ d.Y) d.D₀ := fun _u hu =>
-  mem_cenMod_of_comm h.X₄Y_le_D₀ fun p hp => mem_sup_right ((h.D₂_le_cenMod_D₀ hu).2 p hp)
+  mem_cenMod_of_comm h.X₄Y_le_D₀ fun p hp => Subgroup.mem_sup_right ((h.D₂_le_cenMod_D₀ hu).2 p hp)
 
 theorem RD₂_le_cenMod_D₀ (h : d.Hyp) : d.R ⊔ d.D₂ ≤ cenMod (d.X₄ ⊔ d.Y) d.D₀ :=
   sup_le h.R_le_cenMod_D₀ h.D₂_le_cenMod_D₀'
@@ -102,7 +103,7 @@ theorem mem_R₃_of_mem_D₂_of_crossed_mem (h : d.Hyp) {x : G} (hx : x ∈ d.D�
     (hθ : x * d.t * x⁻¹ * d.t ∈ d.X₄ ⊔ d.Y) : x ∈ d.R₃ := by
   obtain ⟨a, ha, y, hy, hay⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute
     (fun a ha y hy => (Y_comm_D₀ hy (h.A₂_le_D₀ (d.pull_mono X₄sub_le_A₂sub ha))).symm) hθ
-  obtain ⟨u, hu, w, hw, huw⟩ := h.exists_D₃_conj_t (mem_sup_right ha : a ∈ d.X₃ ⊔ d.X₄)
+  obtain ⟨u, hu, w, hw, huw⟩ := h.exists_D₃_conj_t (Subgroup.mem_sup_right ha : a ∈ d.X₃ ⊔ d.X₄)
   have huR₃ : u ∈ d.R₃ := h.D₃_le_R₃ hu
   have hxX : x ∈ d.XC₀ := D₂_le_XC₀ hx
   have huX : u ∈ d.XC₀ := h.D₃_le_XC₀ hu
@@ -139,8 +140,8 @@ theorem mem_R₃_of_mem_D₂_of_crossed_mem (h : d.Hyp) {x : G} (hx : x ∈ d.D�
   have hmP : m ∈ (d.R₃ ⊔ d.D₂) ⊓ d.H := by
     refine Subgroup.mem_inf.2 ⟨?_, hm.2⟩
     rw [show m = x * u⁻¹ * y'⁻¹ by rw [← hmy']; group]
-    exact mul_mem (mul_mem (mem_sup_right hx) (mem_sup_left (inv_mem huR₃)))
-      (mem_sup_left (inv_mem (h.Y_le_R₃ hy')))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_right hx) (Subgroup.mem_sup_left (inv_mem huR₃)))
+      (Subgroup.mem_sup_left (inv_mem (h.Y_le_R₃ hy')))
   have hmR := h.R₃D₂_inf_H_le_R hmP
   rw [show x = m * y' * u by rw [hmy']; group]
   exact mul_mem (mul_mem (h.R_le_R₃ hmR) (h.Y_le_R₃ hy')) huR₃
@@ -199,7 +200,7 @@ theorem crossed_conj_mem (h : d.Hyp) {u x : G} (hu : u ∈ d.D₂) (hx : x ∈ d
   rw [h.crossed_conj_eq u x]
   have hp : u * d.t * u⁻¹ * d.t ∈ d.D₀ := h.crossed_mem_D₀ (D₂_le_XC₀ hu)
   have hc : u * x * u⁻¹ ∈ d.R ⊔ d.D₂ :=
-    mul_mem (mul_mem (mem_sup_right hu) hx) (inv_mem (mem_sup_right hu))
+    mul_mem (mul_mem (Subgroup.mem_sup_right hu) hx) (inv_mem (Subgroup.mem_sup_right hu))
   exact h.conj_inv_mul_mem (h.RD₂_le_cenMod_D₀ hc) hp
     ((mem_normalizer_iff.1 (h.D₂_le_cenMod_D₀' hu).1 _).1 hθ)
 
@@ -208,7 +209,7 @@ theorem D₂_le_normalizer_R₃ (h : d.Hyp) : d.D₂ ≤ normalizer (d.R₃ : Se
     have hxs : x ∈ d.R ⊔ d.D₂ := h.R₃_le_R_sup_D₂ hx
     have hθ := (h.mem_R₃_iff_of_mem_R_sup_D₂ hxs).1 hx
     have hc : u * x * u⁻¹ ∈ d.R ⊔ d.D₂ :=
-      mul_mem (mul_mem (mem_sup_right hu) hxs) (inv_mem (mem_sup_right hu))
+      mul_mem (mul_mem (Subgroup.mem_sup_right hu) hxs) (inv_mem (Subgroup.mem_sup_right hu))
     exact (h.mem_R₃_iff_of_mem_R_sup_D₂ hc).2 (h.crossed_conj_mem hu hxs hθ)
 
 end Data.Hyp

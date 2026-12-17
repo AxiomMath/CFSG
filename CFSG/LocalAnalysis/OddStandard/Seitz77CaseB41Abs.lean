@@ -3,6 +3,8 @@ module
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.OddStandard.Seitz77WBridgeSetup
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals_2
 
 public section
 
@@ -147,17 +149,6 @@ section PerfectResidual
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem prOf_le (H : Subgroup G) : perfectResidualOf H ≤ H := Subgroup.map_subtype_le _
-
-theorem prOf_perfect (H : Subgroup G) :
-    ⁅perfectResidualOf H, perfectResidualOf H⁆ = perfectResidualOf H :=
-  Subgroup.isPerfect_iff.mp (finite_perfectResidualOf_isPerfect H)
-
-omit [Finite G] in
-theorem le_prOf {P H : Subgroup G} (hP : ⁅P, P⁆ = P) (hPH : P ≤ H) : P ≤ perfectResidualOf H :=
-  perfect_subgroup_le_perfectResidualOf P H (Subgroup.isPerfect_iff.mpr hP) hPH
-
-omit [Finite G] in
 theorem prOf_conj_mem (H : Subgroup G) {x : G} (hx : x ∈ H) {m : G}
     (hm : m ∈ perfectResidualOf H) : x * m * x⁻¹ ∈ perfectResidualOf H :=
   (mem_normalizer_iff.mp (perfectResidualOf_normalizer_contains H (le_normalizer hx)) m).mp hm
@@ -170,7 +161,7 @@ theorem prOf_conj_le {H H' : Subgroup G} (t : G) (h : ∀ x ∈ H, t * x * t⁻�
   have hQH : Q ≤ H' := by
     rintro _ ⟨x, hx, rfl⟩
     exact h x (prOf_le H hx)
-  exact le_prOf hQperf hQH ⟨m, hm, rfl⟩
+  exact QuasithinUnique.Id2519.le_perfectResidualOf hQperf hQH ⟨m, hm, rfl⟩
 
 end PerfectResidual
 
@@ -259,7 +250,7 @@ theorem F_comm {a b : G} (ha : a ∈ F₁) (hb : b ∈ F₂) : a * b = b * a :=
 omit [Finite G] in
 theorem mem_W_iff {w : G} (hw : w ∈ W) : ∃ a ∈ F₁, ∃ b ∈ F₂, w = a * b := by
   rw [← S.F_sup] at hw
-  exact mem_sup_of_forall_comm (fun a ha b hb => S.F_comm ha hb) hw
+  exact LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun a ha b hb => S.F_comm ha hb) hw
 
 theorem exists_O₁ : ∃ O₁ : Subgroup G, O₁ ≤ K ∧ Odd (Nat.card O₁) ∧ W ⊓ O₁ = ⊥ ∧
     (∀ k ∈ K, ∃ w ∈ W, ∃ o ∈ O₁, k = w * o) ∧
@@ -287,7 +278,7 @@ theorem exists_fpf_M₁ : ∃ m ∈ perfectResidualOf H₁, ∀ f ∈ F₁, m * 
 
 theorem F₁_le_M₁ : F₁ ≤ perfectResidualOf H₁ := by
   obtain ⟨m, hm, hfp⟩ := S.exists_fpf_M₁
-  have hmH : m ∈ H₁ ⊔ H₂ := mem_sup_left (prOf_le H₁ hm)
+  have hmH : m ∈ H₁ ⊔ H₂ := Subgroup.mem_sup_left (prOf_le H₁ hm)
   have hconj : ∀ f ∈ F₁, m * f * m⁻¹ ∈ F₁ := fun f hf => S.normF₁ m hmH f hf
   have hcomm : ∀ a ∈ F₁, ∀ b ∈ F₁, a * b = b * a := fun a ha b hb =>
     S.W_comm a (S.F₁_le ha) b (S.F₁_le hb)
@@ -338,26 +329,26 @@ theorem eq_one_of_mem_F₂_M₁ {f : G} (hf : f ∈ F₂) (hfM : f ∈ perfectRe
   obtain ⟨g, hg, hfp⟩ := S.fpf₂
   set M := perfectResidualOf H₁ with hMdef
   set J : Subgroup G := F₁ ⊔ O₁ with hJdef
-  have hgN : g ∈ H₁ ⊔ H₂ := mem_sup_right hg
+  have hgN : g ∈ H₁ ⊔ H₂ := Subgroup.mem_sup_right hg
   have hJmem : ∀ j ∈ J, ∃ a ∈ F₁, ∃ o ∈ O₁, j = a * o := fun j hj =>
-    mem_sup_of_forall_comm (fun a ha o ho => S.W_central a (S.F₁_le ha) o (hOK ho)) hj
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun a ha o ho => S.W_central a (S.F₁_le ha) o (hOK ho)) hj
   have hJnorm : ∀ x ∈ H₁ ⊔ H₂, ∀ j ∈ J, x * j * x⁻¹ ∈ J := by
     intro x hx j hj
     obtain ⟨a, ha, o, ho, rfl⟩ := hJmem j hj
     have e : x * (a * o) * x⁻¹ = (x * a * x⁻¹) * (x * o * x⁻¹) := by group
     rw [e]
-    exact J.mul_mem (mem_sup_left (S.normF₁ x hx a ha)) (mem_sup_right (hOnorm x hx o ho))
-  have hMN : ∀ x ∈ M, x ∈ H₁ ⊔ H₂ := fun x hx => mem_sup_left (prOf_le H₁ hx)
+    exact J.mul_mem (Subgroup.mem_sup_left (S.normF₁ x hx a ha)) (Subgroup.mem_sup_right (hOnorm x hx o ho))
+  have hMN : ∀ x ∈ M, x ∈ H₁ ⊔ H₂ := fun x hx => Subgroup.mem_sup_left (prOf_le H₁ hx)
   have hKJ : ∀ k ∈ K, ∀ m ∈ M, ⁅k, m⁆ ∈ J := by
     intro k hk m hm
     obtain ⟨w, hw, o, ho, rfl⟩ := hdec k hk
     have hmN := hMN m hm
-    have hwN : w ∈ H₁ ⊔ H₂ := mem_sup_left (S.K_le₁ (S.W_le hw))
+    have hwN : w ∈ H₁ ⊔ H₂ := Subgroup.mem_sup_left (S.K_le₁ (S.W_le hw))
     have h1 : ⁅o, m⁆ ∈ O₁ := by
       have e : ⁅o, m⁆ = o * (m * o⁻¹ * m⁻¹) := by simp only [commutatorElement_def]; group
       rw [e]
       exact O₁.mul_mem ho (hOnorm m hmN o⁻¹ (O₁.inv_mem ho))
-    have h2 : w * ⁅o, m⁆ * w⁻¹ ∈ J := mem_sup_right (hOnorm w hwN _ h1)
+    have h2 : w * ⁅o, m⁆ * w⁻¹ ∈ J := Subgroup.mem_sup_right (hOnorm w hwN _ h1)
     obtain ⟨a, ha, b, hb, rfl⟩ := S.mem_W_iff hw
     have hbm : m * b * m⁻¹ = b := S.cent₁ m (prOf_le H₁ hm) b hb
     have h3 : ⁅a * b, m⁆ ∈ F₁ := by
@@ -380,7 +371,7 @@ theorem eq_one_of_mem_F₂_M₁ {f : G} (hf : f ∈ F₂) (hfM : f ∈ perfectRe
     have h2' : a * b * ⁅o, m⁆ * (a * b)⁻¹ ∈ J := by
       have := h2
       simpa using this
-    exact J.mul_mem h2' (mem_sup_left h3)
+    exact J.mul_mem h2' (Subgroup.mem_sup_left h3)
   have hcomm := perfect_comm_mem (M := M) (J := J) (Kc := K) (g := g) (prOf_perfect H₁)
     (fun x hx j hj => hJnorm x (hMN x hx) j hj) (fun j hj => hJnorm g hgN j hj)
     (fun m hm => ⟨S.comm_mem m (prOf_le H₁ hm) g hg,
@@ -484,8 +475,8 @@ theorem swap_M₂ {m : G} (hm : m ∈ perfectResidualOf H₂) :
 
 theorem comm_M_mem {m₁ m₂ : G} (h₁ : m₁ ∈ perfectResidualOf H₁) (h₂ : m₂ ∈ perfectResidualOf H₂) :
     ⁅m₁, m₂⁆ ∈ perfectResidualOf H₁ ⊓ perfectResidualOf H₂ := by
-  have hm₁ : m₁ ∈ H₁ ⊔ H₂ := mem_sup_left (prOf_le H₁ h₁)
-  have hm₂ : m₂ ∈ H₁ ⊔ H₂ := mem_sup_right (prOf_le H₂ h₂)
+  have hm₁ : m₁ ∈ H₁ ⊔ H₂ := Subgroup.mem_sup_left (prOf_le H₁ h₁)
+  have hm₂ : m₂ ∈ H₁ ⊔ H₂ := Subgroup.mem_sup_right (prOf_le H₂ h₂)
   constructor
   · have e : ⁅m₁, m₂⁆ = m₁ * (m₂ * m₁⁻¹ * m₂⁻¹) := by simp only [commutatorElement_def]; group
     rw [e]
@@ -501,20 +492,20 @@ theorem normM_sup {x : G} (hx : x ∈ H₁ ⊔ H₂) {m : G}
   have h : perfectResidualOf H₁ ⊔ perfectResidualOf H₂ ≤
       (perfectResidualOf H₁ ⊔ perfectResidualOf H₂).comap (MulAut.conj x).toMonoidHom := by
     refine sup_le (fun m hm => ?_) (fun m hm => ?_)
-    · exact mem_comap.mpr (mem_sup_left (S.normM₁ hx hm))
-    · exact mem_comap.mpr (mem_sup_right (S.normM₂ hx hm))
+    · exact mem_comap.mpr (Subgroup.mem_sup_left (S.normM₁ hx hm))
+    · exact mem_comap.mpr (Subgroup.mem_sup_right (S.normM₂ hx hm))
   have := h hm
   simpa [MulAut.conj_apply] using this
 
 theorem mem_Y_iff {y : G} (hy : y ∈ H₁ ⊔ H₂) :
     ∃ k ∈ K, ∃ m ∈ perfectResidualOf H₁ ⊔ perfectResidualOf H₂, y = k * m := by
   have hle : H₂ ≤ normalizer (H₁ : Set G) := fun x hx =>
-    Subgroup.mem_normalizer_fintype fun n hn => S.norm₁ x (mem_sup_right hx) n hn
+    Subgroup.mem_normalizer_fintype fun n hn => S.norm₁ x (Subgroup.mem_sup_right hx) n hn
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left H₁ H₂ hle] at hy
   obtain ⟨h₁, hh₁, h₂, hh₂, rfl⟩ := hy
   obtain ⟨k₁, hk₁, m₁, hm₁, rfl⟩ := S.perf₁ h₁ hh₁
   obtain ⟨k₂, hk₂, m₂, hm₂, rfl⟩ := S.perf₂ h₂ hh₂
-  have hm₁N : m₁ ∈ H₁ ⊔ H₂ := mem_sup_left (prOf_le H₁ hm₁)
+  have hm₁N : m₁ ∈ H₁ ⊔ H₂ := Subgroup.mem_sup_left (prOf_le H₁ hm₁)
   have hk₂' : m₁ * k₂ * m₁⁻¹ ∈ K := S.normK m₁ hm₁N k₂ hk₂
   refine ⟨k₁ * (m₁ * k₂ * m₁⁻¹), K.mul_mem hk₁ hk₂', m₁ * m₂,
     Subgroup.mul_mem_sup hm₁ hm₂, ?_⟩
@@ -549,7 +540,7 @@ theorem prOf_sup : perfectResidualOf (H₁ ⊔ H₂) = perfectResidualOf H₁ �
     have hWM : W ≤ M := by
       intro w hw
       obtain ⟨a, ha, b, hb, rfl⟩ := S.mem_W_iff hw
-      exact M.mul_mem (mem_sup_left (S.F₁_le_M₁ ha)) (mem_sup_right (S.symm.F₁_le_M₁ hb))
+      exact M.mul_mem (Subgroup.mem_sup_left (S.F₁_le_M₁ ha)) (Subgroup.mem_sup_right (S.symm.F₁_le_M₁ hb))
     have hodd : Odd (Nat.card (↥Y ⧸ M.subgroupOf Y)) := by
       by_contra hne
       have h2 : 2 ∣ Nat.card (↥Y ⧸ M.subgroupOf Y) := by
@@ -561,7 +552,7 @@ theorem prOf_sup : perfectResidualOf (H₁ ⊔ H₂) = perfectResidualOf H₁ �
       obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
       obtain ⟨k, hk, m, hm, hyk⟩ := S.mem_Y_iff y.2
       obtain ⟨n, hnodd, hkn⟩ := S.pow_mem_W hk
-      have hkY : k ∈ Y := S.K_le₁ hk |> fun h => mem_sup_left h
+      have hkY : k ∈ Y := S.K_le₁ hk |> fun h => Subgroup.mem_sup_left h
       have hmY : m ∈ Y := hMY hm
       have hy : y = ⟨k, hkY⟩ * ⟨m, hmY⟩ := Subtype.ext hyk
       have hmq : (QuotientGroup.mk (⟨m, hmY⟩ : ↥Y) : ↥Y ⧸ M.subgroupOf Y) = 1 :=
@@ -584,8 +575,8 @@ theorem prOf_sup : perfectResidualOf (H₁ ⊔ H₂) = perfectResidualOf H₁ �
     calc perfectResidualOf Y = (perfectResidual ↥Y).map Y.subtype := rfl
       _ ≤ (M.subgroupOf Y).map Y.subtype := Subgroup.map_mono hker
       _ = M := Subgroup.map_subgroupOf_eq_of_le hMY
-  · refine sup_le (le_prOf (prOf_perfect H₁) (le_trans (prOf_le H₁) le_sup_left)) ?_
-    exact le_prOf (prOf_perfect H₂) (le_trans (prOf_le H₂) le_sup_right)
+  · refine sup_le (QuasithinUnique.Id2519.le_perfectResidualOf (prOf_perfect H₁) (le_trans (prOf_le H₁) le_sup_left)) ?_
+    exact QuasithinUnique.Id2519.le_perfectResidualOf (prOf_perfect H₂) (le_trans (prOf_le H₂) le_sup_right)
 
 theorem isSylowOf_F₁_inf_K : CFSG.ABGLocalTools.IsSylowOf 2 F₁ (perfectResidualOf H₁ ⊓ K) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -611,7 +602,7 @@ theorem card_M₁ : Nat.card (perfectResidualOf H₁) =
   have hKn : (K.subgroupOf H₁).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hKH]
     exact fun x hx =>
-      Subgroup.mem_normalizer_fintype fun n hn => S.normK x (mem_sup_left hx) n hn
+      Subgroup.mem_normalizer_fintype fun n hn => S.normK x (Subgroup.mem_sup_left hx) n hn
   have htop : (perfectResidualOf H₁).subgroupOf H₁ ⊔ K.subgroupOf H₁ = ⊤ := by
     rw [eq_top_iff]
     intro y _
@@ -638,13 +629,6 @@ theorem card_M₁ : Nat.card (perfectResidualOf H₁) =
   show _ = _ * (K.subgroupOf H₁).index
   rw [h1, mul_comm]
 
-omit S in
-theorem factorization_sixty_two : (60 : ℕ).factorization 2 = 2 := by
-  have h : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem card_sylow_M₁ {T : Subgroup G}
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T (perfectResidualOf H₁))
     (h60 : K.relIndex H₁ = 60) (hF : Nat.card F₁ = 16) : Nat.card T = 64 := by
@@ -655,7 +639,7 @@ theorem card_sylow_M₁ {T : Subgroup G}
     Nat.pow_right_injective (le_refl 2) (show 2 ^ _ = 2 ^ 4 by rw [← hF'])
   rw [hT.card_eq, S.card_M₁, h60]
   have hpos : Nat.card ↥(perfectResidualOf H₁ ⊓ K) ≠ 0 := Nat.card_pos.ne'
-  rw [Nat.factorization_mul hpos (by norm_num), Finsupp.add_apply, h4, factorization_sixty_two]
+  rw [Nat.factorization_mul hpos (by norm_num), add_apply, h4, factorization_sixty]
   norm_num
 
 theorem inf_M_normalized {n : G} (hn : n ∈ perfectResidualOf H₁ ⊔ perfectResidualOf H₂) {q : G}
@@ -678,7 +662,7 @@ theorem comm_eq_bot (hZ : CentralOddCore (perfectResidualOf H₁ ⊔ perfectResi
     refine hcomm_le.trans fun q hq => ?_
     rw [Subgroup.mem_centralizer_iff]
     intro n hn
-    exact (hQ q hq n (mem_sup_left hn)).symm
+    exact (hQ q hq n (Subgroup.mem_sup_left hn)).symm
   have h2 : ⁅⁅M₂, M₁⁆, M₁⁆ = ⊥ := by
     rw [Subgroup.commutator_comm M₂ M₁]
     exact h1

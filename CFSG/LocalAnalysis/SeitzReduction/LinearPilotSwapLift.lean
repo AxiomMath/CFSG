@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapLiftSplit
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSwapLift
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotMainInputs
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -106,7 +111,7 @@ theorem nonempty_swapNeighbourParam_rootTorus_of_swapRow_of_split (hset : SeitzS
   have hDbne : Db ≠ ⊥ := CFSG.SeitzReduction.ne_bot_of_isQuasisimple hcomp.2.2
   have hDbp : ⁅Db, Db⁆ = Db := Subgroup.isPerfect_iff.1 (⟨hcomp.2.2.1⟩ : Group.IsPerfect _)
   have hττ : (Kc.map (MulAut.conj τ).toMonoidHom).map (MulAut.conj τ).toMonoidHom = Kc := by
-    rw [F4Pilot.map_conj_map_conj_eq_map_conj_mul, hdata.mul_self, map_one]
+    rw [szz_map_conj_mul, hdata.mul_self, map_one]
     ext x
     simp
   have h1 : ⁅Kc, Db⁆ ≠ ⊥ := fun hb => hDbne
@@ -118,7 +123,7 @@ theorem nonempty_swapNeighbourParam_rootTorus_of_swapRow_of_split (hset : SeitzS
   obtain ⟨-, -, hBl⟩ := bLift_rootTorus_of_fused_of_seitzSetting (X := X) (D := D) hset hKc hq e
     hn htC ht hab rfl rfl hyD hy hg hyP
   obtain ⟨hBK, hBsup⟩ := hBl Kc (Kc.map (MulAut.conj τ).toMonoidHom) hKc'
-    (F4Pilot.isComponent_map_conj hKc' τ) h1 h2
+    (CGT.PushingUpLit.CGT6.isComponent_map_conj hKc' τ) h1 h2
   have hZDb : center Db = ⊥ := by
     rw [eq_bot_iff]
     intro w hw
@@ -220,7 +225,7 @@ theorem nonempty_swapNeighbourParam_rootTorus_of_swapRow_of_split (hset : SeitzS
     have hg't : g' * t' = t' * g' := Subtype.ext (mem_centralizer_iff.1 htC _ (e.symm _).2)
     have hr : Odd (Nat.card Kˣ) := by
       rw [Nat.card_units]
-      exact odd_natCard_sub_one
+      exact odd_card_sub_one_of_charTwo
     have hgr : g' ^ Nat.card Kˣ = 1 := Subtype.ext (by
       change ((e.symm (LinearFlag.proj n K (torusDiagSL c)) : L) : G) ^ Nat.card Kˣ = 1
       rw [← Subgroup.coe_pow, ← map_pow, ← map_pow, ← map_pow,
@@ -268,7 +273,7 @@ theorem nonempty_swapNeighbourParam_rootTorus_of_swapRow
   have := finite_of_card_eq_two_pow hKc
   have := charP_two_of_card_eq_two_pow hKc
   obtain ⟨g, y, hy1, hyD, hg⟩ := exists_conj_eq_mul_mem_blockSL_compl_pair e
-    (le_centralizer_of_mem_centralizer htC) (by omega) hab hR5
+    (le_centralizer_singleton_of_mem htC) (by omega) hab hR5
   have hyG : (y : G) ∈ modelToG e (blockSL (K := K) (({a, b} : Finset (Fin n))ᶜ)) :=
     (mem_modelToG e).2 ⟨e y, hyD, by simp⟩
   have hy2 : orderOf (y : G) = 2 := by

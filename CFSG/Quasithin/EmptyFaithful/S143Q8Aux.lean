@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -53,18 +54,6 @@ theorem q8_commutator_central (x y z : QuaternionGroup 2) :
 
 theorem q8_sq_central (x z : QuaternionGroup 2) : x * x * z = z * (x * x) := by
   revert x z
-  decide
-
-theorem q8_card_center : Nat.card (Subgroup.center (QuaternionGroup 2)) = 2 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
-
-theorem q8_card : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-
-theorem q8_gen (x : QuaternionGroup 2) :
-    ∃ m : Fin 4, ∃ n : Fin 2, x = a 1 ^ (m : ℕ) * xa 0 ^ (n : ℕ) := by
-  revert x
   decide
 
 theorem commutator_central_of_mulEquiv {C : Type*} [Group C] (e : C ≃* QuaternionGroup 2)
@@ -144,9 +133,9 @@ theorem normal_B : d.B.Normal := by
   rw [e]
   exact hbn
 
-theorem card_A : Nat.card d.A = 8 := (Nat.card_congr d.eA.toEquiv).trans q8_card
+theorem card_A : Nat.card d.A = 8 := (Nat.card_congr d.eA.toEquiv).trans card_quaternion_two
 
-theorem card_B : Nat.card d.B = 8 := (Nat.card_congr d.eB.toEquiv).trans q8_card
+theorem card_B : Nat.card d.B = 8 := (Nat.card_congr d.eB.toEquiv).trans card_quaternion_two
 
 theorem card_inf : Nat.card ↥(d.A ⊓ d.B) = 2 := by
   have := d.normal_B
@@ -164,7 +153,7 @@ theorem card_inf : Nat.card ↥(d.A ⊓ d.B) = 2 := by
 theorem mem_B_of_central {a : P} (ha : a ∈ d.A) (hc : ∀ a' ∈ d.A, a * a' = a' * a) : a ∈ d.B := by
   have : Finite d.A := Nat.finite_of_card_ne_zero (by rw [d.card_A]; norm_num)
   have hZ : Nat.card (Subgroup.center d.A) = 2 :=
-    (Nat.card_congr (Subgroup.centerCongr d.eA).toEquiv).trans q8_card_center
+    (Nat.card_congr (Subgroup.centerCongr d.eA).toEquiv).trans quaternionEight_intrinsic_center_card
   have hD'card : Nat.card ((d.A ⊓ d.B).subgroupOf d.A) = 2 := by
     rw [← d.card_inf]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv

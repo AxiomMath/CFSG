@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2W4213
 public import CFSG.Quasithin.Vol2.Ch4Sec4Lem444Proved
 public import CFSG.Quasithin.Vol2.Ch4Sec4W4414Z
 public import CFSG.Quasithin.Vol2.Ch4Sec4Lem445
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -97,7 +101,7 @@ theorem mem_normalizer_of_mem_centralizerSection (h37 : A37ForSQTK) (h39 : A39Fo
     exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 Mp (hLqMp hx)) _).mp h1
   have hLle : L ≤ Q := calc L = ⁅L, L⁆ := s.hyp421.perfect.symm
     _ ≤ Q := hLL
-  exact ne_bot_of_mem_cComp hLc (eq_bot_of_commutator_eq_self_of_isPGroup_two
+  exact ne_bot_of_mem_cComp hLc (eq_bot_of_perfect_two
     s.hyp421.perfect ((pCoreOf_isPGroup 2 Mp).to_le hLle))
 
 end Setting443
@@ -141,7 +145,7 @@ theorem lemma446One_of (h4213 : Stmt4_2_13FF) (hMod : Lemma446Mod) (hModO : Lemm
   have hXBN : ∀ q ∈ ⁅X, B⁆, q ∈ Subgroup.normalizer (L : Set G) := fun q hq =>
     s.mem_normalizer_of_mem_centralizerSection h37 h39 (hTpT (hXBT hq)) (hXBcs hq)
   have hTBX : TB ≤ Subgroup.normalizer ((⁅X, B⁆ : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_commutator (le_sup_left.trans (le_normalizer_pCoreOf 2 (Tp ⊔ B)) hx.1) hx.2
+    mem_normalizer_commutator' (le_sup_left.trans (le_normalizer_pCoreOf 2 (Tp ⊔ B)) hx.1) hx.2
   have hTBLB : TB ≤ Subgroup.normalizer (LB : Set G) := fun x hx =>
     normalizer_le_normalizer_perfectCore _ (mem_normalizer_inf (hTMp (hTpT hx.1))
       (mem_normalizer_centralizer_of_mem_normalizer hx.2))
@@ -153,7 +157,7 @@ theorem lemma446One_of (h4213 : Stmt4_2_13FF) (hMod : Lemma446Mod) (hModO : Lemm
   have hconjB : ∀ b ∈ TB, ∀ q ∈ ⁅X, B⁆,
       CFSG.conjugate L (q * b) = CFSG.conjugate L b := by
     intro b _ q hq
-    rw [conjugate_mul, conjugate_eq_self_of_normalizes (hXBN q hq)]
+    rw [GH74.GLS.C3.Layer1.Back.conjugate_mul', CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (hXBN q hq)]
   set I := LB ⊔ TB with hI
   have hIM : I ≤ M :=
     _root_.sup_le ((perfectCore_le _).trans (inf_le_left.trans hMpM))
@@ -178,7 +182,7 @@ theorem lemma446One_of (h4213 : Stmt4_2_13FF) (hMod : Lemma446Mod) (hModO : Lemm
       exact hi
     obtain ⟨l, hl, b, hb, rfl⟩ := hi'
     refine ⟨b, hTpT hb.1, ?_⟩
-    rw [conjugate_mul, conjugate_eq_self_of_normalizes
+    rw [GH74.GLS.C3.Layer1.Back.conjugate_mul', CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer
       (hMpN ((perfectCore_le _).trans inf_le_left hl))]
   have hQLT : Q ≤ pCoreOf 2 (L ⊔ T) := by
     have hMpLT : Mp ≤ L ⊔ T := conjClosure_le fun t ht l hl =>
@@ -194,7 +198,7 @@ theorem lemma446One_of (h4213 : Stmt4_2_13FF) (hMod : Lemma446Mod) (hModO : Lemm
     obtain ⟨a, ha, q, hq, rfl⟩ := hlMp
     exact ⟨a, Subgroup.mem_sup_left ha, q, hQLT hq, rfl⟩
   have hVBT : VB ≤ T := fun v hv =>
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le hH.sylow le_sup_right)
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_isSylowTwo hH.sylow le_sup_right)
       (mem_quasithinOmegaOneCenter_iff.mp (hH.VB_le hv)).1
   have hVBQ : ∀ v ∈ VB, ∀ q ∈ Q, q * v = v * q := by
     intro v hv q hq

@@ -8,6 +8,8 @@ public import Certificates.Kernel.Co2Smith.SteinK4
 public import Certificates.Kernel.Co2Smith.SteinK5
 public import Certificates.Kernel.Co2Smith.Root
 import CFSG.Certificates.Kernel.Common.ForallChunks
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -18,21 +20,6 @@ namespace CertificateChecks.KernelCo2Smith
 open CFSG.KC.Co2InvS CFSG.KC.Co2Smith CFSG.Sporadic.Co2Smith.Native CFSG.Sporadic.SmallF2.Native
 open CFSG.Fischer CFSG.KC.F2W CFSG.KC.M1F2 CFSG.KC.Co1F2
 
-theorem tb_lor (x y i : Nat) : (Nat.lor x y).testBit i = (x.testBit i || y.testBit i) :=
-  Nat.testBit_or x y i
-
-theorem tb_land (x y i : Nat) : (Nat.land x y).testBit i = (x.testBit i && y.testBit i) :=
-  Nat.testBit_and x y i
-
-theorem tb_xor (x y i : Nat) : (Nat.xor x y).testBit i = (x.testBit i ^^ y.testBit i) :=
-  Nat.testBit_xor x y i
-
-theorem tb_shl (x n i : Nat) : (Nat.shiftLeft x n).testBit i = (decide (i ≥ n) && x.testBit (i - n)) :=
-  Nat.testBit_shiftLeft x
-
-theorem tb_shr (x n i : Nat) : (Nat.shiftRight x n).testBit i = x.testBit (n + i) :=
-  Nat.testBit_shiftRight x
-
 theorem tb_M36 (i : Nat) : M36.testBit i = decide (i < 36) := by
   rw [show M36 = 2 ^ 36 - 1 by rfl, Nat.testBit_two_pow_sub_one]
 
@@ -40,11 +27,11 @@ theorem tb_M72 (i : Nat) : M72.testBit i = decide (i < 72) := by
   rw [show M72 = 2 ^ 72 - 1 by rfl, Nat.testBit_two_pow_sub_one]
 
 theorem tb_lo (a : Nat) {q : Nat} (hq : q < 36) : (loF a).testBit q = a.testBit q := by
-  rw [loF, tb_land, tb_M36]
+  rw [loF, CFSG.tb_land, tb_M36]
   simp [hq]
 
 theorem tb_hi (a : Nat) {q : Nat} (hq : q < 36) : (hiF a).testBit q = a.testBit (q + 36) := by
-  rw [hiF, tb_land, tb_M36, tb_shr]
+  rw [hiF, CFSG.tb_land, tb_M36, tb_shr]
   simp [hq, Nat.add_comm]
 
 theorem tb_mulW6 (A B : Nat) {p : Nat} (hp : p < 36) : (mulW 6 A B).testBit p =
@@ -68,13 +55,13 @@ theorem tb_mulW6' (A B : Nat) {p : Nat} (hp : p < 36) : (mulW 6 A B).testBit p =
 
 theorem tb_mul4_lo (a b : Nat) {k : Nat} (hk : k < 36) : (mul4 a b).testBit k =
     ((mulW 6 (loF a) (loF b)).testBit k ^^ (mulW 6 (hiF a) (hiF b)).testBit k) := by
-  rw [mul4, tb_lor, tb_land, tb_xor, tb_M36, tb_shl]
+  rw [mul4, CFSG.tb_lor, CFSG.tb_land, CFSG.testBit_nxor, tb_M36, CFSG.tb_shl]
   simp [hk, show ¬ k ≥ 36 by omega]
 
 theorem tb_mul4_hi (a b : Nat) {k : Nat} (hk : k < 36) : (mul4 a b).testBit (k + 36) =
     ((mulW 6 (loF a) (hiF b)).testBit k ^^ (mulW 6 (hiF a) (loF b)).testBit k ^^
       (mulW 6 (hiF a) (hiF b)).testBit k) := by
-  rw [mul4, tb_lor, tb_land, tb_xor, tb_M36, tb_shl, tb_land, tb_xor, tb_xor, tb_M36]
+  rw [mul4, CFSG.tb_lor, CFSG.tb_land, CFSG.testBit_nxor, tb_M36, CFSG.tb_shl, CFSG.tb_land, CFSG.testBit_nxor, CFSG.testBit_nxor, tb_M36]
   simp [hk, show ¬ k + 36 < 36 by omega]
 
 theorem mkF_mul (x0 x1 y0 y1 : Bool) : mkF x0 x1 * mkF y0 y1 =
@@ -134,7 +121,7 @@ theorem decF_inj {a b : Nat} : decF a = decF b ↔ Nat.land a M72 = Nat.land b M
   · intro h
     apply Nat.eq_of_testBit_eq
     intro p
-    rw [tb_land, tb_land, tb_M72]
+    rw [CFSG.tb_land, CFSG.tb_land, tb_M72]
     by_cases hp : p < 72
     · simp only [hp, decide_true, Bool.and_true]
       by_cases hp' : p < 36
@@ -154,7 +141,7 @@ theorem decF_inj {a b : Nat} : decF a = decF b ↔ Nat.land a M72 = Nat.land b M
     have hb : ∀ p < 72, a.testBit p = b.testBit p := by
       intro p hp
       have := congrArg (fun x => x.testBit p) h
-      simpa [tb_land, tb_M72, hp] using this
+      simpa [CFSG.tb_land, tb_M72, hp] using this
     apply Array.ext
     · simp [decF_size]
     · intro k h1 h2

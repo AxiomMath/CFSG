@@ -17,12 +17,12 @@ local notation "U" X:max => unpackL 133 13 1729 X
 
 theorem rowsA_eq : rowsA = U AK := by
   change rowsOf 5 133 CFSG.Sporadic.HN.Native.seedA = _
-  rw [HNSeedA.eq, payRunP_eq (w := 13) (S := 1729) _ (by norm_num) (by norm_num) (by norm_num)]
+  rw [HNSeedA.eq, CFSG.KS.SporSch.LyM.payRunP_eqL (w := 13) (S := 1729) _ (by norm_num) (by norm_num) (by norm_num)]
   rfl
 
 theorem rowsB_eq : rowsB = U BK := by
   change rowsOf 5 133 CFSG.Sporadic.HN.Native.seedB = _
-  rw [HNSeedB.eq, payRunP_eq (w := 13) (S := 1729) _ (by norm_num) (by norm_num) (by norm_num)]
+  rw [HNSeedB.eq, CFSG.KS.SporSch.LyM.payRunP_eqL (w := 13) (S := 1729) _ (by norm_num) (by norm_num) (by norm_num)]
   rfl
 
 theorem vAK : vldH AK = true := by

@@ -82,31 +82,6 @@ private theorem firstCase_cyclic_B_inter_M_ne_bot_of_a7
   rw [hbot] at hxBM
   exact Subgroup.mem_bot.mp hxBM
 
-/-- First-case normalizer control `N_G(P) ≤ H` for `P = O_p(U)`. -/
-private theorem firstCase_normalizer_P_le_H_local
-    {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) (od : FirstCaseOrientedPrimeData c)
-    (hfirst : FirstCase c) (hHhat : c.Hhat = c.H) :
-    Subgroup.normalizer (qCoreOf od.d.bg.U od.p : Set G) ≤ od.d.bg.H := by
-  let P : Subgroup G := qCoreOf od.d.bg.U od.p
-  have hPne : P ≠ ⊥ := by
-    have hUeq : c.U = od.d.bg.U := firstCase_U_eq_bg_U c od.d
-    have hq : qCoreOf c.U od.p = P := by
-      simpa [P] using (qCoreOf_eq_of_subgroup_eq hUeq od.p)
-    simpa [hq] using od.primeCore_ne_bot
-  have hPleFU : P ≤ fittingSubgroupOf od.d.bg.U :=
-    fstar_qCoreOf_le_fittingSubgroupOf od.d.bg.U od.p od.p_prime
-  have hUeq : c.U = od.d.bg.U := firstCase_U_eq_bg_U c od.d
-  have hFU : fittingSubgroupOf c.U = fittingSubgroupOf od.d.bg.U :=
-    congrArg fittingSubgroupOf hUeq
-  have hPleFU' : P ≤ c.FU := by
-    simpa [CentralizerSetup.FU, hFU] using hPleFU
-  have hNX : Subgroup.normalizer (P : Set G) ≤ c.Hhat :=
-    hfirst.2 P hPne hPleFU'
-  have hNXH : Subgroup.normalizer (P : Set G) ≤ c.H := by
-    simpa [hHhat] using hNX
-  simpa [od.d.H_eq] using hNXH
-
 /-- `V₁ = ⟨t, t₁⟩`. -/
 private theorem firstCase_V1_eq_closure_local
     {G : Type u} [Group G] [Finite G]
@@ -196,7 +171,7 @@ private theorem firstCase_exists_g_outside_H_local
   exact hyt hyeq
 
 /-- `P ∩ B = 1`: `t₂` inverts `P` and fixes `B`. -/
-private theorem primeCore_inf_B_eq_bot_local
+public theorem primeCore_inf_B_eq_bot_local
     {G : Type u} [Group G] [Finite G]
     (c : CentralizerSetup G)
     (od : FirstCaseOrientedPrimeData c)
@@ -262,10 +237,10 @@ private theorem firstCase_P1_join_inter_B_eq_P2_local
   have hP2leB : P2G ≤ od.d.bg.B := firstCase_cyclic_P2_le_B c od hU Q
   have hP2leU : P2G ≤ od.d.bg.U := hP2leB.trans (by
     intro b hb
-    exact BenderGlauberman.mem_U_of_mem_B_s4 od.d.bg hb)
+    exact BenderGlauberman.mem_U_of_mem_B od.d.bg hb)
   have hP2normP : P2G ≤ Subgroup.normalizer (P : Set G) :=
     hP2leU.trans
-      (le_normalizer_of_isNormalIn (qCoreOf_normal_in od.d.bg.U od.p))
+      (le_normalizer_of_isNormalIn_local (qCoreOf_normal_in od.d.bg.U od.p))
   let : Subgroup.Normalizes P2G P := ⟨hP2normP⟩
   have hPBbot : P ⊓ od.d.bg.B = ⊥ :=
     primeCore_inf_B_eq_bot_local c od hU
@@ -543,7 +518,7 @@ public theorem firstCase_cyclic_exists_B_normalized_nontrivial_le_B_inter_M
     have hgN_P : g ∈ Subgroup.normalizer (P : Set G) := by
       rw [Subgroup.mem_normalizer_iff_map_conj_eq]
       exact hEq
-    exact hgout ((firstCase_normalizer_P_le_H_local c od hfirst hHhat) hgN_P)
+    exact hgout ((firstCase_normalizer_P_le_H c od hfirst hHhat) hgN_P)
   have hRnotP : ¬ R ≤ P := by
     intro hRleP
     have hPg_le_P : Pg ≤ P := by
@@ -565,10 +540,10 @@ public theorem firstCase_cyclic_exists_B_normalized_nontrivial_le_B_inter_M
     exact Subgroup.mem_inf.mpr ⟨hP2leB hx, hP2leM hx⟩
   have hP2leU : P2G ≤ od.d.bg.U := hP2leB.trans (by
     intro b hb
-    exact BenderGlauberman.mem_U_of_mem_B_s4 od.d.bg hb)
+    exact BenderGlauberman.mem_U_of_mem_B od.d.bg hb)
   have hP2normP : P2G ≤ Subgroup.normalizer (P : Set G) :=
     hP2leU.trans
-      (le_normalizer_of_isNormalIn (qCoreOf_normal_in od.d.bg.U od.p))
+      (le_normalizer_of_isNormalIn_local (qCoreOf_normal_in od.d.bg.U od.p))
   let : Subgroup.Normalizes P2G P := ⟨hP2normP⟩
   have hprod : ((P ⊔ P2G : Subgroup G) : Set G) =
       (P : Set G) * (P2G : Set G) :=
@@ -621,7 +596,7 @@ public theorem firstCase_cyclic_exists_B_normalized_nontrivial_le_B_inter_M
 
   have hPfu : P ≤ c.FU := by
     have hPleFU0 : P ≤ fittingSubgroupOf od.d.bg.U :=
-      fstar_qCoreOf_le_fittingSubgroupOf od.d.bg.U od.p od.p_prime
+      qCoreOf_le_fittingSubgroupOf od.d.bg.U od.p od.p_prime
     have hUeq : c.U = od.d.bg.U := firstCase_U_eq_bg_U c od.d
     have hFU : fittingSubgroupOf c.U = fittingSubgroupOf od.d.bg.U :=
       congrArg fittingSubgroupOf hUeq

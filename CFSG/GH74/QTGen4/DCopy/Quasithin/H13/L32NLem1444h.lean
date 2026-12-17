@@ -47,7 +47,7 @@ theorem exists_setup4_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (h12
     simpa using haV₂
   have hNL : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := fun x hx =>
     ((lemma1433Five_of_inputs_F4 h1332 h1334 G T L V h.hyp h.fsu).le hx).1
-  exact ⟨D, Q₁, Q₂, S, hVO, hcardL, hcent, S'.TL_F4, pCoreOf_two_le_of_isSylowTwoOf hTS,
+  exact ⟨D, Q₁, Q₂, S, hVO, hcardL, hcent, S'.TL_F4, F53Push.pCoreOf_le_of_sylow hTS,
     ⟨y, hyL, S'.mem_g1_F4 hz hz1 hyz, hy3, hy1⟩, hNL, hTS.1⟩
 
 end L1444

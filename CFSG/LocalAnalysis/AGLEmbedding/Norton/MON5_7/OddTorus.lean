@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.OddLift
 public import CFSG.RankThree.PartOne.CTP.FusionDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -74,7 +76,7 @@ private theorem mem_normalizer_pair (D : TorusDatumP p X ι) {g : X} {m : Fin 3}
     rcases hu with rfl | rfl
     · exact hmem
     · exact Subgroup.inv_mem _ hmem
-  refine mem_normalizer_closure_of_conj_mem_inv ?_ ?_
+  refine CFSG.mem_normalizer_closure_of_conj ?_ ?_
   · rintro _ ⟨a, rfl⟩
     exact key a _ (hg _ (Fin.succAbove_ne m a))
   · rintro _ ⟨a, rfl⟩

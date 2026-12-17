@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalORigidComm
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -54,16 +55,12 @@ variable {K : Type} [Field K] [CharP K 2] {ι₂ ι : Type} [Fintype ι₂] [Dec
   (hQ : ∀ v, Q v = Q₂ (fun a => v (oe (.inl a))) + StatedQuadPlus 2 K (fun b => v (oe (.inr b))))
 include hQ
 
-omit hQ in
-theorem add_one_ne_zero_of_ne_one {t : K} (ht1 : t ≠ 1) : t + 1 ≠ 0 := fun h =>
-  ht1 (by linear_combination h - CharTwo.two_eq_zero (R := K))
-
 theorem exists_qE_eq_commutator {t : K} (ht0 : t ≠ 0) (ht1 : t ≠ 1) (u : Fin 2 → ι₂ → K)
     (c : K) :
     ∃ (A : SL(2, K)) (u' : Fin 2 → ι₂ → K) (e : K),
       (A : Matrix (Fin 2) (Fin 2) K) = !![t, 0; 0, t⁻¹] ∧
       qEGL oe Q₂ u c = ⁅oRhoTwoGL oe A, qEGL oe Q₂ u' 0⁆ * oRhoOneGL oe (slTr e) := by
-  obtain ⟨A, hA⟩ := exists_torusSL ht0
+  obtain ⟨A, hA⟩ := exists_diag_sl2 ht0
   have h1 := add_one_ne_zero_of_ne_one ht1
   have h2 : t⁻¹ + 1 ≠ 0 := add_one_ne_zero_of_ne_one fun h => ht1 (inv_eq_one.mp h)
   set u' : Fin 2 → ι₂ → K := fun s => if s = 0 then (t + 1)⁻¹ • u 0 else (t⁻¹ + 1)⁻¹ • u 1

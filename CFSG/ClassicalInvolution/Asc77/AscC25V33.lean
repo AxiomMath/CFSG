@@ -166,11 +166,11 @@ theorem nc4_excl_generic (L : Subgroup Y₀) (z₀ : Y₀)
   have hXn : (conjGen L).Normal := conjGen_normal L
   have hbar₁ : IsUniqueInvolution (secImg (conjGen L) (conjSub c₁ L))
       (QuotientGroup.mk' _ ⟨c₁ * z₀ * c₁⁻¹, le_conjGen ⟨c₁, rfl⟩ (hu c₁).mem⟩) :=
-    isUniqueInvolution_map_mk (CFSG.ComponentClassification.OddCore.odd_card _)
+    Q3.TL4.isUniqueInvolution_map_mk (CFSG.ComponentClassification.OddCore.odd_card _)
       (isUniqueInvolution_subgroupOf (hu c₁) (le_conjGen ⟨c₁, rfl⟩))
   have hbar₂ : IsUniqueInvolution (secImg (conjGen L) (conjSub c₂ L))
       (QuotientGroup.mk' _ ⟨c₂ * z₀ * c₂⁻¹, le_conjGen ⟨c₂, rfl⟩ (hu c₂).mem⟩) :=
-    isUniqueInvolution_map_mk (CFSG.ComponentClassification.OddCore.odd_card _)
+    Q3.TL4.isUniqueInvolution_map_mk (CFSG.ComponentClassification.OddCore.odd_card _)
       (isUniqueInvolution_subgroupOf (hu c₂) (le_conjGen ⟨c₂, rfl⟩))
   have hzX₂ : c₂ * z₀ * c₂⁻¹ ∈ conjGen L := le_conjGen ⟨c₂, rfl⟩ (hu c₂).mem
   have hzX₁ : c₁ * z₀ * c₁⁻¹ ∈ conjGen L := le_conjGen ⟨c₁, rfl⟩ (hu c₁).mem
@@ -258,9 +258,9 @@ theorem nc4_excl_generic (L : Subgroup Y₀) (z₀ : Y₀)
   have hR2 : IsPGroup 2 (Subgroup.zpowers y₁) :=
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hy₁4]; norm_num)
   have hcN : c₂ * z₀ * c₂⁻¹ ∈ Subgroup.normalizer (oddCoreOf (conjGen L) : Set Y₀) :=
-    T7L.mem_normalizer_oddCoreOf (Subgroup.le_normalizer hzX₂)
+    mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hzX₂)
   have huN : y₁ ∈ Subgroup.normalizer (oddCoreOf (conjGen L) : Set Y₀) :=
-    T7L.mem_normalizer_oddCoreOf (Subgroup.le_normalizer hy₁X)
+    mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hy₁X)
   obtain ⟨n, hn, hncent⟩ := T7L.exists_conj_centralizes (hu c₂).sq
     (oddCoreOf_odd_natCard (conjGen L)) hR2 (Subgroup.zpowers_le.mpr huN) hcN
     (fun r hr => C25X.comm_mem_of_mem_zpowers huN hcom hr)
@@ -309,14 +309,14 @@ theorem central_of_connected (L : Subgroup Y₀) (z₀ : Y₀)
   have hu1 : IsUniqueInvolution L z₀ := by simpa [conjSub_one] using hu 1
   have hLX : L ≤ conjGen L := le_conjGen ⟨1, conjSub_one L⟩
   have hA1 : IsUniqueInvolution (secImg (conjGen L) L) (QuotientGroup.mk ⟨z₀, hz₀X⟩) :=
-    isUniqueInvolution_map_mk (CFSG.ComponentClassification.OddCore.odd_card _)
+    Q3.TL4.isUniqueInvolution_map_mk (CFSG.ComponentClassification.OddCore.odd_card _)
       (isUniqueInvolution_subgroupOf hu1 hLX)
   have key : ∀ d : Y₀, z₀ * (d * z₀ * d⁻¹) ∈ oddCoreOf (conjGen L) := by
     intro d
     have hzd : d * z₀ * d⁻¹ ∈ conjGen L := le_conjGen ⟨d, rfl⟩ (hu d).mem
     have hbar : IsUniqueInvolution (secImg (conjGen L) (conjSub d L))
         (QuotientGroup.mk' _ ⟨d * z₀ * d⁻¹, hzd⟩) :=
-      isUniqueInvolution_map_mk (CFSG.ComponentClassification.OddCore.odd_card _)
+      Q3.TL4.isUniqueInvolution_map_mk (CFSG.ComponentClassification.OddCore.odd_card _)
         (isUniqueInvolution_subgroupOf (hu d) (le_conjGen ⟨d, rfl⟩))
     have heq : (QuotientGroup.mk ⟨d * z₀ * d⁻¹, hzd⟩ :
         ↥(conjGen L) ⧸ classicalInvolutionOddCore ↥(conjGen L)) =
@@ -340,7 +340,7 @@ theorem central_of_connected (L : Subgroup Y₀) (z₀ : Y₀)
       exact ⟨fun hx => hXn.conj_mem x hx g, fun hx => by
         have := hXn.conj_mem _ hx g⁻¹
         simpa [mul_assoc] using this⟩
-    have hg' := T7L.mem_normalizer_oddCoreOf hg
+    have hg' := mem_normalizer_oddCore_of_mem_normalizer hg
     exact (Subgroup.mem_normalizer_iff.mp hg' n).mp hn
   have hle : oddCoreOf (conjGen L) ≤ classicalInvolutionOddCore Y₀ :=
     CFSG.ComponentClassification.OddCore.maximal Y₀ _ hnorm (oddCoreOf_odd_natCard _)

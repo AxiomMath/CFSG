@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152He11B
 public import CFSG.Quasithin.EmptyFaithful.S152He10E
 public import CFSG.Quasithin.Background.C1PackBasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 
 public section
 
@@ -22,7 +24,7 @@ theorem eq_of_isSubnormal_of_le_sup {G : Type} [Group G] [Finite G] {K L T : Sub
     have hHN : M ≤ Subgroup.normalizer (H : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hN
     have h1 : oTwoUpper M ≤ H :=
-      (oTwoUpper_mono hgen).trans (oTwoUpper_sup_le hT2 (hTL.trans hHN))
+      (oTwoUpper_mono hgen).trans (H13.L32A.oTwoUpper_sup_le_of_two hT2 (hTL.trans hHN))
     exact le_antisymm hle (hL ▸ h1)
 
 section Gen
@@ -57,7 +59,7 @@ theorem map_eq_top_of_alt5 {K L : Subgroup G} (hKL : K ≤ L)
     intro x hx
     have h1 : Subgroup.inclusion hKL x ∈ ρ.ker := hx
     rw [hker] at h1
-    have h2 : ((Subgroup.inclusion hKL x : ↥L) : G) ∈ pCoreOf 2 L := C2Six.mem_pCore_two_iff.mp h1
+    have h2 : ((Subgroup.inclusion hKL x : ↥L) : G) ∈ pCoreOf 2 L := H13.KGFFZ.mem_pCore_iff'.mp h1
     have h3 : (x : G) ∈ pCoreOf 2 K := by
       have : K ⊓ pCoreOf 2 L ≤ pCoreOf 2 K := by
         refine le_pCoreOf_of_le_normalizer inf_le_left ?_ ((pCoreOf_isPGroup 2 L).to_le inf_le_right)
@@ -72,7 +74,7 @@ theorem map_eq_top_of_alt5 {K L : Subgroup G} (hKL : K ≤ L)
     Subgroup.index_dvd_of_le (hsub ▸ hψker)
   have h60 : (CFSG.Open.pCore 2 ↥K).index = 60 := by
     have : (CFSG.Open.pCore 2 ↥K).index = Nat.card (OTwoQuot K) := rfl
-    rw [this, Nat.card_congr e.toEquiv, card_alternatingGroup_five]
+    rw [this, Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   have hrange : Nat.card ψ.range = ψ.ker.index := by
     rw [← Subgroup.index_ker]
   have hle : 60 ≤ Nat.card ψ.range := by
@@ -80,8 +82,8 @@ theorem map_eq_top_of_alt5 {K L : Subgroup G} (hKL : K ≤ L)
     exact h60 ▸ Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite) hdvd
   have hrt : ψ.range = ⊤ := by
     apply Subgroup.eq_top_of_card_eq
-    rw [card_alternatingGroup_five]
-    exact le_antisymm (card_alternatingGroup_five ▸ Nat.card_le_card_of_injective _ Subtype.val_injective) hle
+    rw [card_alternatingGroup_fin_five]
+    exact le_antisymm (card_alternatingGroup_fin_five ▸ Nat.card_le_card_of_injective _ Subtype.val_injective) hle
   rw [eq_top_iff, ← hrt]
   rintro _ ⟨x, rfl⟩
   exact ⟨Subgroup.inclusion hKL x, Subgroup.mem_subgroupOf.mpr x.2, rfl⟩
@@ -135,7 +137,7 @@ theorem input15204A314_holds : Input15204A314 := by
   have hKc : K ∈ cComp (K ⊔ S) := hK
   have hKperf : ⁅K, K⁆ = K := perfect_of_mem_cComp hKc
   have hKne : K ≠ ⊥ := ne_bot_of_mem_cComp hKc
-  have hTsyl : IsSylowTwoOf (S ⊓ L) L := A312.isSylowTwoOf_inf_of_subnormal hsubLX hS
+  have hTsyl : IsSylowTwoOf (S ⊓ L) L := L246C127.isSylowTwoOf_inf_of_isSubnormal' hsubLX hS
   have hTL : S ⊓ L ≤ L := inf_le_right
   have hT2 : IsPGroup 2 (S ⊓ L : Subgroup G) := hTsyl.2.1
   have hQS : pCoreOf 2 X ≤ S :=
@@ -148,7 +150,7 @@ theorem input15204A314_holds : Input15204A314 := by
       ρ.ker ≤ (S ⊓ L).subgroupOf L := by
     intro Y _ ρ hρ x hx
     rw [hρ] at hx
-    exact hQT (C2Six.mem_pCore_two_iff.mp hx)
+    exact hQT (H13.KGFFZ.mem_pCore_iff'.mp hx)
   have hL2 : L = oTwoUpper L := C1Pack.isShort2_eq_oTwoUpper hχ.1.1
   have hgen : K ⊔ (S ⊓ L) = L := by
     rcases hχ.2 with ⟨n, hn, F, hF, hFin, hcard, α, hα, hαker, -⟩ | ⟨α, hα, hαker, -⟩ | ⟨α, hα, hαker, -⟩

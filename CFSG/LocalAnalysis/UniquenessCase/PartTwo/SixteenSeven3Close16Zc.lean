@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16Cove
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16Opp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16Stab
 public import CFSG.Quasithin.Background.GoldschmidtS146PGroups
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -25,11 +27,6 @@ theorem close16_not_dvd_ker {Y : Subgroup G} (hY : Close16Pack D V L hV Y) {p : 
   rw [hn]
   intro hd
   exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd))
-
-theorem close16_card_sl_three_two :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_three, ZMod.card]
 
 theorem close16_zc_quot (hS : Close16Setting D V L hV) {Y : Subgroup G}
     (hY : Close16Pack D V L hV Y) {z : G} (hz : z ∈ V ⊓ centralizer (D.T : Set G))
@@ -57,7 +54,7 @@ theorem close16_zc_quot (hS : Close16Setting D V L hV) {Y : Subgroup G}
     rw [← MonoidHom.comap_ker]
     exact IsPGroup.comap_of_ker_isPGroup hf2 g hg2
   have := GoldS146P.sl_simple 3 le_rfl
-  have hcard := close16_card_sl_three_two
+  have hcard := E9P2.FinL3.card_sl3
   refine ⟨f.comp g, ⟨hfs.comp hgs, GoldS146P.sl_simple 3 le_rfl, ?_, ?_, hker2⟩, ?_⟩
   · rintro ⟨⟨h⟩⟩
     obtain ⟨a, b, hab⟩ := GoldS146P.sl_nonabelian 3 le_rfl

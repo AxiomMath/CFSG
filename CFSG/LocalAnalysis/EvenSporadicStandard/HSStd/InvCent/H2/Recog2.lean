@@ -69,7 +69,7 @@ theorem centralizer_derived_le (cfg : H2Cfg G t v J) (hF : fittingSubgroup G = �
   intro y hy
   have hy_norm : y ∈ normalizer (S₁ : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-    rcases hs.comps (S₁.map (MulAut.conj y).toMonoidHom) (isComponent_conj hs.comp₁ y) with
+    rcases hs.comps (S₁.map (MulAut.conj y).toMonoidHom) (CGT.PushingUpLit.CGT6.isComponent_map_conj hs.comp₁ y) with
       h | h
     · exact h
     · exfalso
@@ -84,7 +84,7 @@ theorem centralizer_derived_le (cfg : H2Cfg G t v J) (hF : fittingSubgroup G = �
     intro b hb
     have hj_eq : j = s⁻¹ * y := by rw [hy_eq]; group
     have hsb : s⁻¹ * b = b * s⁻¹ :=
-      component_commute hs.comp₁ hs.comp₀ hs.ne s⁻¹ (S₁.inv_mem hs_mem) b hb
+      ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hs.comp₁ hs.comp₀ hs.ne s⁻¹ (S₁.inv_mem hs_mem) b hb
     have hyb : y * b = b * y := (Subgroup.mem_centralizer_iff.mp hy b hb).symm
     rw [hj_eq]
     calc s⁻¹ * y * b = s⁻¹ * (y * b) := by rw [mul_assoc]

@@ -4,6 +4,8 @@ public import CFSG.FeitThompson.Local.PLengthOneSubgroupInheritance
 import CFSG.FeitThompson.Foundations.PrimeCoreLargestNormalPSubgroup
 import CFSG.FeitThompson.Foundations.CharacteristicSubgroupInvariance
 import CFSG.FeitThompson.Foundations.HallImageQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -14,15 +16,10 @@ set_option maxSynthPendingDepth 3
 
 variable {p : ℕ} {X : Type*} [Group X]
 
-theorem natCard_subgroupOf_eq_natCard_inf (D E : Subgroup X) :
-    Nat.card (D.subgroupOf E) = Nat.card (D ⊓ E : Subgroup X) := by
-  rw [← Subgroup.inf_subgroupOf_right]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right (a := D) (b := E))).toEquiv
-
 theorem index_subgroupOf_eq_natCard_map_mk' [Finite X] (D E : Subgroup X) [D.Normal] :
     (D.subgroupOf E).index = Nat.card (E.map (QuotientGroup.mk' D)) := by
   have h1 : (D.subgroupOf E).index * Nat.card (D ⊓ E : Subgroup X) = Nat.card E := by
-    rw [← natCard_subgroupOf_eq_natCard_inf]; exact Subgroup.index_mul_card _
+    rw [← Monster.B.TwoA.Fischer.natCard_subgroupOf]; exact Subgroup.index_mul_card _
   exact Nat.eq_of_mul_eq_mul_right Nat.card_pos
     (h1.trans (natCard_map_mk'_mul_natCard_inf E D).symm)
 
@@ -181,7 +178,7 @@ theorem hasPLengthLeOne_iff_hasNormalPComplement [Finite X] [Fact p.Prime] :
     refine ⟨D.subgroupOf E, isNormalPComplement_of Subgroup.normal_subgroupOf ?_ ?_⟩
     · intro hdvd
       refine not_dvd_natCard_pComplCore hp X (hdvd.trans ?_)
-      rw [natCard_subgroupOf_eq_natCard_inf]
+      rw [Monster.B.TwoA.Fischer.natCard_subgroupOf]
       exact Subgroup.card_dvd_of_le inf_le_left
     · obtain ⟨m, hm⟩ := exists_card_pCore_eq_pow hp (X ⧸ D)
       have hdvd : Nat.card (E.map (QuotientGroup.mk' D)) ∣ p ^ m :=

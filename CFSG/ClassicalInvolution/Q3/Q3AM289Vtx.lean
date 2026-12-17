@@ -158,7 +158,7 @@ theorem s3_vertexT [IsSimpleGroup G] (h : Q3AM.S3Setting Ω K J S R T W z t) {s 
     have : IsUniqueInvolution J z := e ▸ hstd.ht
     exact hstd.hJ.2.1 (hnt K hstd.stand.mem J ⟨hstd.hJ.1, z, hstd.hz, this⟩)
   obtain ⟨J₁, hJ₁, hv₁, -, -⟩ := hs.nbr
-  have hB := T8T.isElemAbelian_closure_three hz2 ht2 hs.sq hzt hs.comm_z hs.comm_t
+  have hB := ConnectedA2.isElemAbelian_closure_triple hz2 ht2 hs.sq hzt hs.comm_z hs.comm_t
   have hzB : z ∈ Subgroup.closure ({z, t, s} : Set G) := Subgroup.subset_closure (by simp)
   have htB : t ∈ Subgroup.closure ({z, t, s} : Set G) := Subgroup.subset_closure (by simp)
   have hsB : s ∈ Subgroup.closure ({z, t, s} : Set G) := Subgroup.subset_closure (by simp)

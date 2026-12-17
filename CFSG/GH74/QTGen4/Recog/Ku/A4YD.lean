@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.QTGen4.Recog.Ku.A4YC
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -14,10 +15,6 @@ open scoped IsMulCommutative
 
 theorem perm5_sq_eq_one_of_pow_64 : ∀ τ : Equiv.Perm (Fin 5), Equiv.Perm.sign τ = 1 →
     τ ^ 64 = 1 → τ ^ 2 = 1 := by
-  decide +kernel
-
-theorem perm5_sq_or_cube_of_pow_six : ∀ x : Equiv.Perm (Fin 5), Equiv.Perm.sign x = 1 →
-    x ^ 6 = 1 → x ^ 2 = 1 ∨ x ^ 3 = 1 := by
   decide +kernel
 
 variable {G : Type} [Group G]
@@ -168,7 +165,7 @@ theorem clause_g (h : KuHyp G T M H P z) {y : G} (hyL : y ∈ oTwoUpper M) (hy3 
   have hx6 : (σ * τ) ^ 6 = 1 := by
     rw [hστ.mul_pow, show σ ^ 6 = (σ ^ 3) ^ 2 by rw [← pow_mul],
       show τ ^ 6 = (τ ^ 2) ^ 3 by rw [← pow_mul], hσ3, hτ2, one_pow, one_pow, mul_one]
-  rcases perm5_sq_or_cube_of_pow_six (σ * τ) hxs hx6 with hx2 | hx3
+  rcases sq_or_cube_of_pow_six (σ * τ) hxs hx6 with hx2 | hx3
   · exfalso
     rw [hστ.mul_pow, hτ2, mul_one] at hx2
     have hσ' : σ = 1 := by

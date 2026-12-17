@@ -15,16 +15,6 @@ open CFSG.QuasithinUnique CFSG.AGLEmbedding
 open CFSG.HardMathSupport.Curtis.Coordinator
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
-theorem nonempty_statedSp_mulEquiv_zmod_two' {K : Type} [Field K] [Finite K] (r : ℕ)
-    (hK : Nat.card K = 2) : Nonempty (CFSG.Assembly.LowTwoRank.StatedSp r K ≃* CFSG.Assembly.LowTwoRank.StatedSp r (ZMod 2)) := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  let e : ZMod 2 ≃+* K := ZMod.ringEquivOfPrime K Nat.prime_two h
-  exact ⟨(MulEquiv.ofBijective (CFSG.ClassicalInvolution.Q3.Q3Z.spMap (n := r) e.toRingHom)
-    ⟨CFSG.ClassicalInvolution.Q3.Q3Z.spMap_injective _,
-      CFSG.ClassicalInvolution.Q3.Q3Z.spMap_surjective e⟩).symm⟩
-
 theorem isClassicalOrG2Index_of_idxB {i : TauCeti.LieTypeIndex} (h : IdxB i) :
     IsClassicalOrG2Index i := by
   cases i <;> first | exact h | exact h.elim
@@ -86,7 +76,7 @@ theorem fixPerfThreeVoid_b (hGA : CFSG.Open.GriessAllModelsStatement) :
     have hbij := (CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.even_symplectic_semilinear_normal_form
       (r := r) (K := K) hf1 hcardK).1
     let π : CFSG.Assembly.LowTwoRank.StatedSp r K ≃* CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSp r K) := MulEquiv.ofBijective _ hbij
-    obtain ⟨ψ⟩ := nonempty_statedSp_mulEquiv_zmod_two' (K := K) r hcardK2
+    obtain ⟨ψ⟩ := nonempty_statedSp_mulEquiv_zmod_two (K := K) r hcardK2
     let φ0 : (↥L ⧸ Subgroup.center ↥L) ≃* CFSG.Assembly.LowTwoRank.StatedSp r (ZMod 2) := (e'.trans π.symm).trans ψ
     let ψ0 : ↥L →* CFSG.Assembly.LowTwoRank.StatedSp r (ZMod 2) :=
       φ0.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center ↥L))

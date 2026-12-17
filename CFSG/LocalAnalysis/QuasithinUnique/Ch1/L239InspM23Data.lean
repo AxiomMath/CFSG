@@ -772,3 +772,170 @@ set_option maxRecDepth 20000 in
 end M23Insp
 
 end CFSG.QuasithinUnique.Vol2Native.L239
+
+end
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_div₁ :
+    ¬ 2 ^ data.e ∣ (2 ^ data.e * data.u') / data.R₁.length := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_Es_nodup :
+    data.Es.Nodup := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+open scoped Pointwise
+open CFSG.Blueprint
+set_option maxRecDepth 100000
+set_option Elab.async false
+
+public theorem chk_ks_fix :
+    ∀ g ∈ data.ks, g • data.B₀ = data.B₀ := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_t₀_mem :
+    ∀ i, data.t₀ i ∈ data.B₀ := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_T_len' :
+    data.T.length = 2520 := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_num_K :
+    16 * data.T.length = 2 ^ data.e * data.u' := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_Es_sq :
+    ∀ e ∈ data.Es, e * e = 1 := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_T_len :
+    data.T.length * 2 = Nat.factorial 7 := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_H_len :
+    data.H.length = 253 := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_R₁_nodup :
+    data.R₁.Nodup := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_card :
+    data.B₀.card = 7 := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_R₂_nodup :
+    data.R₂.Nodup := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_B₀_not₂ :
+    data.B₀ ∉ data.R₂ := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_noncentral :
+    ∃ k ∈ data.ks, ∃ e ∈ data.Es, k * e ≠ e * k := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_div₂ :
+    ¬ 2 ^ data.e ∣ (2 ^ data.e * data.u') / data.R₂.length := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_B₀_not₁ :
+    data.B₀ ∉ data.R₁ := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_Es_len :
+    data.Es.length = 16 := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_harith :
+    ∀ k ∈ List.range data.H.length, k ∣ data.H.length →
+        k < 1 + data.R₁.length ∧ k < 1 + data.R₂.length := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_num_M :
+    data.H.length * (16 * data.T.length) = 2 ^ data.e * data.u := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+namespace CFSG.QuasithinUnique.Vol2Native.L239.M23Insp
+
+public theorem chk_Es_fix :
+    ∀ e ∈ data.Es, ∀ x ∈ data.B₀, e • x = x := by
+  decide +kernel
+
+end CFSG.QuasithinUnique.Vol2Native.L239.M23Insp

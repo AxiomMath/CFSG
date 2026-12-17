@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.SLB4A.IndexExc
 public import CFSG.RankThree.PartOne.SLB4A.ExcOddHcomb
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
 public import CFSG.Adapters.TauCetiExceptional.EvenAll
+import CFSG.Shared.Adapters.TauCetiExceptional.EvenAll_2
 
 public section
 
@@ -12,17 +13,6 @@ namespace CFSG.RankThree.PartOne.SLB4A
 open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley TauCeti
   CFSG.TauCetiBridge.Even
 
-
-theorem exists_equiv_adjointGroup {τ : Tag} {c : PrimePower → LieTypeIndex}
-    (hB : UntwistedBridgeAll τ c) (q : PrimePower) (hv : (c q).Valid) :
-    ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = q.card ∧
-      Nonempty (ValidLieTypeIndex.Group ⟨c q, hv⟩ ≃* adjointGroup τ K) := by
-  have : Fact q.p.Prime := ⟨q.prime_p⟩
-  have hK : Nat.card (GaloisField q.p q.exponent) = q.card := by
-    rw [GaloisField.card _ _ q.exponent_pos.ne', PrimePower.card_def]
-  obtain ⟨e⟩ := hB q hv (GaloisField q.p q.exponent) hK
-  exact nonempty_mulEquiv_adjointGroup τ (G := ValidLieTypeIndex.Group ⟨c q, hv⟩)
-    ⟨GaloisField q.p q.exponent, inferInstance, inferInstance, hK, ⟨e.symm⟩⟩
 
 theorem twoPowFive_typeE_odd_of {τ : Tag} {c : PrimePower → LieTypeIndex}
     (hB : UntwistedBridgeAll τ c) {q : PrimePower} {hv : (c q).Valid} (hp : q.p ≠ 2)

@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Quasithin.MS93.S38G2Step
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -22,7 +28,7 @@ include hG
 theorem stab_le_normalizer_wt {γ : Vtx X} (hγ : IsMVtx X γ) :
     stab X γ ≤ Subgroup.normalizer (Wt γ : Set X.Universal) := by
   rw [hG.wt_eq γ hγ]
-  exact le_normalizer_inf' (hG.ut_nor γ hγ) (le_normalizer_centralizer' (hG.lt_nor γ hγ))
+  exact le_normalizer_inf_of_le (hG.ut_nor γ hγ) (le_normalizer_centralizer_of (hG.lt_nor γ hγ))
 
 theorem zm_right_le_qv_two {α α' : Vtx X} (hc : IsCritical X α α') :
     ZM X α' ≤ Qv X (geo X α α' 2) :=
@@ -71,8 +77,8 @@ theorem qv_one_le_normalizer_r {α α' : Vtx X} (hc : IsCritical X α α') :
     rw [← heq, commutator_sup_eq_of_le_centralizer hZn (qv_le_centralizer_xm X α |>.trans ?_)]
     rw [hG.xm_eq α hc.1]
   rw [hR]
-  exact S38E.le_normalizer_commutator' (hTα.trans (stab_le_normalizer_zm X α))
-    (le_normalizer_sup (hTμ.trans (stab_le_normalizer_qv X μ))
+  exact LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator (hTα.trans (stab_le_normalizer_zm X α))
+    (A1a.le_normalizer_sup (hTμ.trans (stab_le_normalizer_qv X μ))
       (hTα.trans (stab_le_normalizer_qv X α)))
 
 theorem r_le_zm_two {α α' : Vtx X} (hc : IsCritical X α α') :
@@ -106,20 +112,20 @@ theorem commutator_r_qv_le {α α' : Vtx X} (hc : IsCritical X α α') :
     hTα.trans (hG.stab_le_normalizer_wt hc.1)
   have hRT : R ≤ Qv X β := (hG.commutator_zm_le_left hc).trans
     (hG.zm_le_qv hc.1 (by rw [dist_eq_one_of_adj X (hG.adj_one hc)]; omega))
-  have hCR : ⁅R, Qv X β⁆ ≤ R := commutator_le_self_of hRn
+  have hCR : ⁅R, Qv X β⁆ ≤ R := comm_le_of_le_normalizer hRn
   by_contra hne
   set Y₀ := ⁅R, Qv X β⁆ ⊔ Wt α with hY₀def
   have hY₀R : Y₀ ≤ R := sup_le hCR hWR
   have : Finite ↥(Qv X β) := hG.qv_finite_h hβ
   have hT2 : IsPGroup 2 ↥(Qv X β) := isPGroup_qv X hG.h20 hβ
   have hY₀n : Qv X β ≤ Subgroup.normalizer (Y₀ : Set X.Universal) :=
-    le_normalizer_sup (S38E.le_normalizer_commutator' hRn Subgroup.le_normalizer) hWn
+    A1a.le_normalizer_sup (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hRn Subgroup.le_normalizer) hWn
   obtain ⟨x, hx, hxW⟩ := exists_mem_botLayer hT2 le_sup_right (hY₀R.trans hRT) hWn hY₀n
     fun h => hne (le_sup_left.trans h)
   obtain ⟨hxY, -, -, -, hxt⟩ := hx
   have hCn : ⁅R, Qv X β⁆ ≤ Subgroup.normalizer (Wt α : Set X.Universal) :=
     (hCR.trans hRT).trans hWn
-  obtain ⟨y, hy, w, hw, rfl⟩ := exists_mul_of_mem_sup hCn hxY
+  obtain ⟨y, hy, w, hw, rfl⟩ := gmh_exists_mul_of_mem_sup hCn hxY
   have hyW : y ∉ Wt α := fun h => hxW (Subgroup.mul_mem _ h hw)
   have hyR : y ∈ R := hCR hy
   have hyt : ∀ t ∈ Qv X β, ⁅y, t⁆ ∈ Wt α := by
@@ -200,7 +206,7 @@ theorem mem_r_iff {α α' : Vtx X} (hc : IsCritical X α α') (u : X.Universal) 
 theorem stab_le_normalizer_r {α α' : Vtx X} (hc : IsCritical X α α') :
     stab X (geo X α α' 2) ≤
       Subgroup.normalizer ((⁅ZM X α, ZM X α'⁆ : Subgroup X.Universal) : Set X.Universal) :=
-  le_normalizer_of_conj fun g hg u hu =>
+  le_normalizer_of_forall_conj fun g hg u hu =>
     (hG.mem_r_iff hc _).mp (hG.a_nor α α' hc g hg u ((hG.mem_r_iff hc u).mpr hu).1
       ((hG.mem_r_iff hc u).mpr hu).2)
 

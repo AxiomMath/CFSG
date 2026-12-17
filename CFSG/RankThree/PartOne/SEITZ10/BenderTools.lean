@@ -12,18 +12,6 @@ section Odd
 
 variable {X : Type*} [Group X]
 
-theorem mem_of_pow_two_pow_eq_one_of_odd_index (N : Subgroup X) [N.Normal] (hN : Odd N.index)
-    {x : X} (hx : ∃ n : ℕ, x ^ 2 ^ n = 1) : x ∈ N := by
-  obtain ⟨n, hn⟩ := hx
-  have h1 : orderOf (QuotientGroup.mk x : X ⧸ N) ∣ 2 ^ n := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [← QuotientGroup.mk_pow, hn, QuotientGroup.mk_one]
-  have h2 : orderOf (QuotientGroup.mk x : X ⧸ N) ∣ N.index := orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ n) N.index := Nat.Coprime.pow_left n (Nat.coprime_two_left.2 hN)
-  have h3 : orderOf (QuotientGroup.mk x : X ⧸ N) = 1 :=
-    (hcop.coprime_dvd_left h1).eq_one_of_dvd h2
-  exact (QuotientGroup.eq_one_iff x).1 (orderOf_eq_one_iff.1 h3)
-
 theorem le_of_isSimpleGroup_of_odd_index (N : Subgroup X) [N.Normal] (hN : Odd N.index)
     (R : Subgroup X) [IsSimpleGroup R] (hR : Even (Nat.card R)) : R ≤ N := by
   by_contra hRN

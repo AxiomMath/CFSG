@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32NSymC
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A58S
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A74
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -62,7 +63,7 @@ theorem lemma14_5_8Sym_of_inputs_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_
     by_contra hne
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 G₀ : Set G)) :=
       ⟨_, hne, pCoreOf_isPGroup 2 G₀, rfl⟩
-    obtain ⟨M, hM, hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M, hM, hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hG₀N := le_normalizer_pCoreOf 2 G₀
     have hMeq := hL13.2.1.2.2.2 M hM ((le_sup_left.trans hG₀N).trans hle)
     apply hYM
@@ -80,11 +81,11 @@ theorem lemma14_5_8Sym_of_inputs_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_
     omega
   have hcharH : CharTwo H := charTwo_of_inH hyp.hyp.h13.qtke.2.1 Ts ⟨hTs ▸ hTH, hO2⟩
   have hA1 : AmalgamHyp G₀ (L ⊔ T) H T :=
-    ⟨rfl, hcharLT, isSylowTwoOf_of_quasithinIsSylowTwo hT hTLT,
-      isSylowTwoOf_of_quasithinIsSylowTwo hT hTH, hO2G₀⟩
+    ⟨rfl, hcharLT, isSylowTwoOf_of_isSylowTwo hT hTLT,
+      isSylowTwoOf_of_isSylowTwo hT hTH, hO2G₀⟩
   have hA2 : AmalgamHyp G₀ H (L ⊔ T) T :=
-    ⟨sup_comm _ _, hcharH, isSylowTwoOf_of_quasithinIsSylowTwo hT hTH,
-      isSylowTwoOf_of_quasithinIsSylowTwo hT hTLT, hO2G₀⟩
+    ⟨sup_comm _ _, hcharH, isSylowTwoOf_of_isSylowTwo hT hTH,
+      isSylowTwoOf_of_isSylowTwo hT hTLT, hO2G₀⟩
   have hredV : IsTwoReducedIn (L ⊔ T) V :=
     isTwoReducedIn_of_trans hVLT hLTV hVel le_sup_left (by rw [hV8]; norm_num) htransV
   have hredVH : IsTwoReducedIn H VH :=
@@ -101,10 +102,10 @@ theorem lemma14_5_8Sym_of_inputs_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_
   have h1 : AmalgamHypV G₀ (L ⊔ T) H T V := amalgamHypV_of hA1 hredV hC2V
   have h2 : AmalgamHypV G₀ H (L ⊔ T) T VH := amalgamHypV_of hA2 hredVH hC2VH
   have hC₁ : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ H :=
-    (le_of_isPGroup_normal hA1.sylow₁ inf_le_left (le_normalizer_inf_centralizer' hLTV)
+    (le_of_isPGroup_normal hA1.sylow₁ inf_le_left (CFSG.le_normalizer_inf_centralizer hLTV)
       hC2V).trans hTH
   have hC₂ : H ⊓ Subgroup.centralizer (VH : Set G) ≤ L ⊔ T :=
-    (le_of_isPGroup_normal hA2.sylow₁ inf_le_left (le_normalizer_inf_centralizer' hHVH)
+    (le_of_isPGroup_normal hA2.sylow₁ inf_le_left (CFSG.le_normalizer_inf_centralizer hHVH)
       hC2VH).trans hTLT
 
   set U := fsuU T V with hUdef

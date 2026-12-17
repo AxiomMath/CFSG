@@ -60,7 +60,6 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.J4.QT2LocCntProof
 public import CFSG.Sporadic.J4.QT2LocFiveProof
 public import CFSG.Sporadic.J4.QT2LocFixMain
-public import CFSG.Sporadic.J4.QT2LocScanCheckBase
 public import CFSG.Sporadic.J4.QT2LocX0CentMainBase1
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
@@ -68,10 +67,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorNormalizer
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -181,23 +180,6 @@ theorem card_centralizer_of_order_23 {σ : Equiv.Perm (Fin 24)} (hσ : orderOf �
   rw [Equiv.Perm.nat_card_centralizer, hct]
   simp
 
-theorem prime_dvd_m24_card {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) (h : r ∣ 244823040) :
-    r = 5 ∨ r = 7 ∨ r = 11 ∨ r = 23 := by
-  have h' : r ∣ 2 ^ 10 * 3 ^ 3 * 5 * 7 * 11 * 23 := by norm_num; exact h
-  have hpp : ∀ q : ℕ, q.Prime → r ∣ q → r = q := fun q hq hrq =>
-    (Nat.prime_dvd_prime_iff_eq hr hq).mp hrq
-  rcases (Nat.Prime.dvd_mul hr).mp h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hr).mp h1 with h2 | h2
-    · rcases (Nat.Prime.dvd_mul hr).mp h2 with h3 | h3
-      · rcases (Nat.Prime.dvd_mul hr).mp h3 with h4 | h4
-        · rcases (Nat.Prime.dvd_mul hr).mp h4 with h6 | h6
-          · have := hpp 2 Nat.prime_two (hr.dvd_of_dvd_pow h6); omega
-          · have := hpp 3 Nat.prime_three (hr.dvd_of_dvd_pow h6); omega
-        · exact Or.inl (hpp 5 (by norm_num) h4)
-      · exact Or.inr (Or.inl (hpp 7 (by norm_num) h3))
-    · exact Or.inr (Or.inr (Or.inl (hpp 11 (by norm_num) h2)))
-  · exact Or.inr (Or.inr (Or.inr (hpp 23 (by norm_num) h1)))
-
 theorem false_of_cent_m24 {S : Type}
     [Group S] [Finite S] (e : S ≃* NativeSporadic.Carrier .M24) {Y : Subgroup S}
     {φ : ↥Y →* NativeSporadic.Carrier .M22} (hφ : Surjective φ) {l : S}
@@ -209,7 +191,7 @@ theorem false_of_cent_m24 {S : Type}
     exact CFSG.Sporadic.Mathieu.card_M24
   have hM22 : Nat.card (NativeSporadic.Carrier .M22) = 443520 := CFSG.Sporadic.Mathieu.card_M22
   have hrS : r ∣ 244823040 := hS ▸ (hlr ▸ orderOf_dvd_natCard l)
-  rcases prime_dvd_m24_card hr h5 hrS with rfl | rfl | rfl | rfl
+  rcases primes_M24 hr h5 hrS with rfl | rfl | rfl | rfl
   · exact false_of_cent_prime center_m22 hφ hl hr hlr (by rw [hM22]; norm_num)
       (by rw [hS]; norm_num)
   · exact false_of_cent_prime center_m22 hφ hl hr hlr (by rw [hM22]; norm_num)
@@ -235,9 +217,6 @@ theorem false_of_cent_m24 {S : Type}
     have hd := Subgroup.orderOf_dvd_natCard _ hτσ
     rw [hτ, card_centralizer_of_order_23 hσ] at hd
     exact absurd hd (by norm_num)
-
-theorem orderOf_conj_inv {X : Type*} [Group X] (g x : X) : orderOf (g⁻¹ * x * g) = orderOf x := by
-  rw [show g⁻¹ * x * g = MulAut.conj g⁻¹ x by simp, MulEquiv.orderOf_eq]
 
 theorem conj_mem_centralizer {X : Type*} [Group X] {x v g ξ : X} (hxv : x * v = v * x) {k : ℤ}
     (hk : (g⁻¹ * v * g) ^ k = ξ) : g⁻¹ * x * g ∈ Subgroup.centralizer ({ξ} : Set X) := by
@@ -270,7 +249,7 @@ theorem false_of_cent_j4
   let e' : S ≃* ↥CFSG.Sporadic.J4.J := e.trans (CFSG.Sporadic.J4.seedEquiv hF.mat)
   have hS : Nat.card S = 86775571046077562880 := by
     rw [Nat.card_congr e'.toEquiv]
-    exact CFSG.Sporadic.J4.card_J hF
+    exact Sporadic.J4.J4Facts.cardJ hF
   have hM22 : Nat.card (NativeSporadic.Carrier .M22) = 443520 := CFSG.Sporadic.Mathieu.card_M22
   by_cases h57 : r = 5 ∨ r = 7
   · rcases h57 with rfl | rfl
@@ -291,7 +270,7 @@ theorem false_of_cent_j4
   have hvo : orderOf v = 5 := by
     rw [hv, MulEquiv.orderOf_eq, Subgroup.orderOf_coe, hu]
   have hξ := CFSG.Sporadic.J4.QT2.orderOf_fiveElt hF.mat
-  have hcardJ := CFSG.Sporadic.J4.card_J hF
+  have hcardJ := Sporadic.J4.J4Facts.cardJ hF
   have hP : IsPGroup 5 ↥(Subgroup.zpowers CFSG.Sporadic.J4.QT2.fiveElt) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hξ, pow_one])
   have hPi : ¬ 5 ∣ (Subgroup.zpowers CFSG.Sporadic.J4.QT2.fiveElt).index := by

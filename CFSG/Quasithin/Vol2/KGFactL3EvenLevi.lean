@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactL3EvenMat
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -104,21 +105,6 @@ theorem mem_slKer {g : GL (Fin 2) F} :
   · intro h
     exact Units.ext h
 
-theorem center_sl2_eq_bot [CharP F 2] : Subgroup.center SL(2, F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have hr1 : r = 1 := by
-    have : (r + 1) ^ 2 = 0 := by linear_combination hr + (r + 1) * h2
-    have := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp this
-    linear_combination this - h2
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA, hr1, map_one]
-  rfl
-
 @[expose] noncomputable def slEquiv : SL(2, F) ≃* ↥(slKer : Subgroup (GL (Fin 2) F)) :=
   MulEquiv.ofBijective
     ((Matrix.SpecialLinearGroup.toGL : SL(2, F) →* GL (Fin 2) F).codRestrict slKer
@@ -132,7 +118,7 @@ theorem center_sl2_eq_bot [CharP F 2] : Subgroup.center SL(2, F) = ⊥ := by
 
 theorem isSimpleGroup_slKer [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.card F) :
     IsSimpleGroup ↥(slKer : Subgroup (GL (Fin 2) F)) := by
-  have hZ := center_sl2_eq_bot (F := F)
+  have hZ := center_SL2_eq_bot' (F := F)
   let e : PSL(2, F) ≃* SL(2, F) :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   have hS : IsSimpleGroup SL(2, F) :=

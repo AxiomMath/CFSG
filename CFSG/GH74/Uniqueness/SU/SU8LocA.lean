@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.Aut
 public import CFSG.GH74.Uniqueness.SU.SU8Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -11,11 +16,6 @@ open Subgroup CFSG.GH74.Uniqueness.Bender CFSG.GH74.Uniqueness.SU.SU8.Setup
 open scoped commutatorElement Pointwise
 
 namespace LocA
-
-theorem exists_ne_one_of_ne_bot {G : Type*} [Group G] {H : Subgroup G} (h : H ≠ ⊥) :
-    ∃ w ∈ H, w ≠ 1 := by
-  by_contra hcon
-  exact h ((Subgroup.eq_bot_iff_forall _).2 fun w hw => by_contra fun h' => hcon ⟨w, hw, h'⟩)
 
 theorem conj_mul_of_mem_centralizer {Hh : Type*} [Group Hh] {K : Subgroup Hh} {x a c : Hh}
     (hx : x ∈ K) (hc : c ∈ centralizer (K : Set Hh)) :
@@ -240,7 +240,7 @@ theorem LocChoice.Y_conj_mem (ch : LocChoice h) {y : Hh} (hy : y ∈ ch.Y) {a : 
 
 theorem LocChoice.Y_le_normalizer (ch : LocChoice h) : ch.Y ≤ normalizer (Ah : Set Hh) := by
   intro y hy
-  exact mem_normalizer_of_conj_le (fun a ha => ch.Y_conj_mem hy ha)
+  exact mem_normalizer_of_forall (fun a ha => ch.Y_conj_mem hy ha)
 
 theorem LocChoice.Y_trans (ch : LocChoice h) {u v : Hh} (hu : u ∈ Ah ⊓ K) (hu1 : u ≠ 1)
     (hv : v ∈ Ah ⊓ K) (hv1 : v ≠ 1) : ∃ y ∈ ch.Y, y * u * y⁻¹ = v := by
@@ -306,7 +306,7 @@ theorem LocChoice.exists_Y_action (ch : LocChoice h) {m : Hh} (hm : m ∈ K)
   have hdsup : d ∈ ⁅cartan (ch.P : Subgroup ↥K) ch.t, Subgroup.zpowers ch.t⁆ ⊔
       fixCartan (ch.P : Subgroup ↥K) ch.t := ch.hc.cartan_eq_sup ▸ hd
   obtain ⟨y0, hy0, f, hf, rfl⟩ :=
-    exists_mul_of_mem_sup_of_commute ch.hc.comm_commutator_fixCartan hdsup
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm ch.hc.comm_commutator_fixCartan hdsup
   refine ⟨(y0 : Hh), ch.mem_Y_iff.mpr ⟨y0, hy0, rfl⟩, fun a ha => ?_⟩
   obtain ⟨u, hu, c, hcA, rfl⟩ := ch.decomp ha
   have hcK := hcA.2

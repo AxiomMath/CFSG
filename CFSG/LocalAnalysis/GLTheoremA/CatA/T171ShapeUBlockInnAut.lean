@@ -95,67 +95,6 @@ theorem exists_scalar_mul_primeFormUnitary (h : UnitaryFieldData 2 n E)
   rw [Units.val_mul, TableBUD.herm_mul h, herm_scalar h, Matrix.mul_smul, Matrix.mul_one,
     Matrix.smul_mul, hμeq, smul_smul, hcunorm, inv_mul_cancel₀ hμ0, one_smul]
 
-private lemma congr_statedProj_projConj (h : UnitaryFieldData 2 n E) (ha : 1 ≤ a)
-    (M : GL (Fin a) E) (hN : M ∈ Subgroup.normalizer (unitarySU 2 n E a : Set (GL (Fin a) E)))
-    (c : Eˣ)
-    (hNunitary : (GeneralLinearGroup.scalar (Fin a) c * M : GL (Fin a) E) ∈
-      primeFormUnitary h ((1 : GL (Fin a) E) : Matrix (Fin a) (Fin a) E)) :
-    MulAut.congr
-        (show LargeEvenProj (unitarySU 2 n E a) ≃* primeFormP h
-            ((1 : GL (Fin a) E) : Matrix (Fin a) (Fin a) E) from
-          statedProjEquivPrimeFormOne h ha)
-        (TableB.projConj (unitarySU 2 n E a) ⟨M, hN⟩) =
-      primeFormConjHom h ((1 : GL (Fin a) E) : Matrix (Fin a) (Fin a) E)
-        ⟨GeneralLinearGroup.scalar (Fin a) c * M, hNunitary⟩ := by
-  set e : LargeEvenProj (unitarySU 2 n E a) ≃* primeFormP h
-      ((1 : GL (Fin a) E) : Matrix (Fin a) (Fin a) E) :=
-    statedProjEquivPrimeFormOne h ha with he
-  refine MulEquiv.ext fun x => ?_
-  obtain ⟨y, rfl⟩ := e.surjective x
-  induction y using QuotientGroup.induction_on with
-  | H g =>
-    rw [he]
-    change statedProjEquivPrimeFormOne h ha
-        (TableB.projConj (unitarySU 2 n E a) ⟨M, hN⟩ (QuotientGroup.mk g)) =
-      primeFormConjHom h ((1 : GL (Fin a) E) : Matrix (Fin a) (Fin a) E)
-        ⟨GeneralLinearGroup.scalar (Fin a) c * M, hNunitary⟩
-        (statedProjEquivPrimeFormOne h ha (QuotientGroup.mk g))
-    rw [TableB.projConj_mk, statedProjEquivPrimeFormOne_mk, statedProjEquivPrimeFormOne_mk,
-      primeFormConjHom_mk]
-    congr 1
-    apply Subtype.ext
-    rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
-    show (M : GL (Fin a) E) * (g : GL (Fin a) E) * M⁻¹ =
-      (GeneralLinearGroup.scalar (Fin a) c * M) * (g : GL (Fin a) E) *
-        (GeneralLinearGroup.scalar (Fin a) c * M)⁻¹
-    have hpM : GeneralLinearGroup.scalar (Fin a) c * (M : GL (Fin a) E) =
-        M * GeneralLinearGroup.scalar (Fin a) c := (commute_scalar c M).eq.symm
-    have hpg : GeneralLinearGroup.scalar (Fin a) c * (g : GL (Fin a) E) =
-        (g : GL (Fin a) E) * GeneralLinearGroup.scalar (Fin a) c :=
-      (commute_scalar c (g : GL (Fin a) E)).eq.symm
-    have hpMinv : GeneralLinearGroup.scalar (Fin a) c * (M : GL (Fin a) E)⁻¹ =
-        M⁻¹ * GeneralLinearGroup.scalar (Fin a) c :=
-      (commute_scalar c (M⁻¹)).eq.symm
-    have hX : GeneralLinearGroup.scalar (Fin a) c *
-        ((M : GL (Fin a) E) * (g : GL (Fin a) E) * M⁻¹) =
-        ((M : GL (Fin a) E) * (g : GL (Fin a) E) * M⁻¹) *
-          GeneralLinearGroup.scalar (Fin a) c := by
-      calc GeneralLinearGroup.scalar (Fin a) c * ((M : GL (Fin a) E) * g * M⁻¹)
-          = (GeneralLinearGroup.scalar (Fin a) c * M) * g * M⁻¹ := by group
-        _ = (M * GeneralLinearGroup.scalar (Fin a) c) * g * M⁻¹ := by rw [hpM]
-        _ = M * (GeneralLinearGroup.scalar (Fin a) c * g) * M⁻¹ := by group
-        _ = M * (g * GeneralLinearGroup.scalar (Fin a) c) * M⁻¹ := by rw [hpg]
-        _ = (M * g * M⁻¹) * GeneralLinearGroup.scalar (Fin a) c := by
-          rw [show M * (g * GeneralLinearGroup.scalar (Fin a) c) * M⁻¹ =
-            M * g * (GeneralLinearGroup.scalar (Fin a) c * M⁻¹) by group, hpMinv]
-          group
-    calc M * g * M⁻¹
-        = (GeneralLinearGroup.scalar (Fin a) c * (M * g * M⁻¹)) *
-            (GeneralLinearGroup.scalar (Fin a) c)⁻¹ := by
-          rw [hX, mul_inv_cancel_right]
-      _ = (GeneralLinearGroup.scalar (Fin a) c * M) * g *
-            (GeneralLinearGroup.scalar (Fin a) c * M)⁻¹ := by group
-
 end Helpers
 
 theorem unitaryBlockInnAutDerived_holds : UnitaryBlockInnAutDerived := by

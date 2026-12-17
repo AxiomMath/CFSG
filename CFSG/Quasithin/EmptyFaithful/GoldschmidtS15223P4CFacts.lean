@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4CBridge
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4CPar
 public import CFSG.Quasithin.EmptyFaithful.FLc3Ctx
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 

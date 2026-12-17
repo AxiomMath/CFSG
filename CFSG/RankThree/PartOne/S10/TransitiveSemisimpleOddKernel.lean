@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S10.SemisimpleContract
 import CFSG.RankThree.Coprime.EvenCenterSectionCover
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -334,7 +335,7 @@ theorem transitive_semisimple_odd_kernel_centralization :
       N ≤ C ∨ N ⊔ C = ⊤ := fun N hNn hN =>
     invariant_normal_le_or_sup_eq_top C hCinv S hnonab φ htrans N hN
   obtain ⟨B, hB, hBcard⟩ := exists_isElementaryAbelian_two_pi S heven hI
-  obtain ⟨hU, hUcard⟩ := isElementaryAbelian_map_mulEquiv φ.symm hB
+  obtain ⟨hU, hUcard⟩ := isElementaryAbelian_map_of_mulEquiv φ.symm hB
   have hC : C = (⨆ p ∈ (Nat.card C).primeFactors,
       ((default : Sylow p C) : Subgroup C)).map C.subtype := by
     rw [Sylow.iSup_sylow_eq_top, ← MonoidHom.range_eq_map, Subgroup.range_subtype]

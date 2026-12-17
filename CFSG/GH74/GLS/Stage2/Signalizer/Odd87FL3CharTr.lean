@@ -93,31 +93,6 @@ variable {A : Type} [Group A]
 theorem isPGroup_Op (p : ℕ) (L : Subgroup A) : IsPGroup p ↥(Op p L) :=
   (pCore_isPGroup (p := p) (G := ↥L)).map L.subtype
 
-theorem le_normalizer_Op (p : ℕ) (L : Subgroup A) : L ≤ normalizer (Op p L : Set A) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  have key : ∀ g ∈ L, ∀ x ∈ Op p L, g * x * g⁻¹ ∈ Op p L := by
-    intro g hg x hx
-    obtain ⟨n, hn, rfl⟩ := hx
-    exact ⟨⟨g, hg⟩ * n * ⟨g, hg⟩⁻¹, (pCore_normal (p := p) (G := ↥L)).conj_mem n hn ⟨g, hg⟩, by simp⟩
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  simpa [mul_assoc] using key g⁻¹ (L.inv_mem hg) _ hx
-
-theorem le_Op_of_normal' {p : ℕ} {L X : Subgroup A} (hXL : X ≤ L)
-    (hn : L ≤ normalizer (X : Set A)) (hX : IsPGroup p ↥X) : X ≤ Op p L := by
-  have hnorm : (X.subgroupOf L).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hXL).mpr hn
-  have hpg : IsPGroup p ↥(X.subgroupOf L) :=
-    hX.of_injective (Subgroup.subgroupOfEquivOfLe hXL).toMonoidHom
-      (Subgroup.subgroupOfEquivOfLe hXL).injective
-  have h1 : X.subgroupOf L ≤ pCore p ↥L := le_sSup ⟨hnorm, hpg⟩
-  have h2 : (X.subgroupOf L).map L.subtype = X := Subgroup.map_subgroupOf_eq_of_le hXL
-  rw [← h2]
-  exact Subgroup.map_mono h1
-
-theorem Op_le' (p : ℕ) (L : Subgroup A) : Op p L ≤ L := Subgroup.map_subtype_le _
-
 end OpLemmas
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

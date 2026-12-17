@@ -27,7 +27,7 @@ theorem signalizerAutAt_jFour
       (seedEquiv j4Facts.mat))
   have hfinJ : Finite J := Finite.of_equiv K eKJ.toEquiv
   have hout1 : Nat.card (Outer K) = 1 := by
-    have h := @card_outer_congr K J _ (Subgroup.toGroup J) eKJ
+    have h := @RankThree.PartOne.card_outer_eq_of_mulEquiv K J _ (Subgroup.toGroup J) eKJ
     rw [h]
     exact card_outer_J_eq_one
   have hinner : inner K = ⊤ := by
@@ -50,7 +50,7 @@ theorem signalizerAutAt_jFour
       congr 1
       calc g * a = (a * g * a⁻¹) * a := by rw [hag]
         _ = a * g := by group
-    rw [center_J] at hz
+    rw [Quasithin.H13.KGT3J4.center_J_eq_bot] at hz
     exact eKJ.injective (by simpa using Subgroup.mem_bot.1 hz)
   let ι : J ≃* MulAut K :=
     eKJ.symm.trans (MulEquiv.ofBijective (MulAut.conj : K →* MulAut K) ⟨hinj, hsurj⟩)

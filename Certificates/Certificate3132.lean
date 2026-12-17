@@ -22,6 +22,8 @@ public import CFSG.Monster.B.TwoA.Sp8.SubgeomFiveBase
 public import CFSG.Monster.B.TwoA.Sp8.SubgeomIsoBase
 public import CFSG.Monster.B.TwoA.Sp8.SubgeomStdBase
 public import CFSG.Monster.B.TwoA.Unitary.Twenty
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Monster.B.TwoA.Unitary.OrbitInputs
 
 public section
 
@@ -41,13 +43,13 @@ theorem mat_eq {k : ℕ} (hk : k < 17) : mat k = packL 22 Unitary.n6RowArr[k]!.t
   have hM := Nat.eq_of_beq_eq_true kMat
   change fget MM k 484 = _
   rw [hM]
-  exact packR_get kRow (by rw [nrows]; exact hk)
+  exact packR_get CertificateChecks.Batch3041.kRow (by rw [nrows]; exact hk)
 
 theorem genAct_eq {k : ℕ} (hk : k < 17) (v : ℕ) : Unitary.genAct k v = actK (mat k) v := by
   have hmem : Unitary.n6RowArr[k]! ∈ Unitary.n6RowArr.toList := by
     rw [getElem!_toList _ (by rw [nrows]; exact hk)]
     exact List.getElem_mem _
-  have hrow := (shapeL_iff _ _ _).1 kRow _ hmem
+  have hrow := (shapeL_iff _ _ _).1 CertificateChecks.Batch3041.kRow _ hmem
   rw [mat_eq hk]
   exact actD_eq_actK hrow.1 (fun x hx => by have := hrow.2 x hx; rwa [pw2_eq] at this) v
 
@@ -87,7 +89,7 @@ theorem bK_sig_gen {k : ℕ} (hk : k < 17) {x : ℕ} (hx : x < 2 ^ 22) :
 theorem form : qK U 6144 = 0 ∧ bK U 6144 32 = 1 ∧
     (repOK 60 = true ∧ repOK 39 = true ∧ repOK 35 = true ∧ repOK 32 = true) := by
   have h := kForm
-  simp only [andB_eq_true] at h
+  simp only [CFSG.KC.SortTree.andB_true_iff] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2.1, h.2.2⟩
 
 noncomputable def V : Finset ℕ :=
@@ -99,26 +101,12 @@ theorem mem_V {v : ℕ} : v ∈ V ↔ v < 2 ^ 22 ∧ bK U 6144 v = 1 ∧ qK U v 
   simp [V]
 
 theorem rep_V {r : ℕ} (hr : r < 2 ^ 22) (h : repOK r = true) : r ∈ V := by
-  rw [repOK, andB_eq_true] at h
+  rw [repOK, CFSG.KC.SortTree.andB_true_iff] at h
   exact mem_V.2 ⟨hr, Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2⟩
 
 theorem gen_V {k : ℕ} (hk : k < 17) {v : ℕ} (hv : v ∈ V) : Unitary.genAct k v ∈ V := by
   obtain ⟨h1, h2, h3⟩ := mem_V.1 hv
   exact mem_V.2 ⟨gen_lt hk v, (bK_sig_gen hk h1).trans h2, (qK_gen hk h1).trans h3⟩
-
-theorem sumN_card (n : ℕ) (p : ℕ → Bool) :
-    sumN n (fun j => Bool.rec (motive := fun _ => ℕ) 0 1 (p j)) =
-      ((Finset.range n).filter fun j => p j = true).card := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change Bool.rec (motive := fun _ => ℕ) 0 1 (p n) + sumN n _ = _
-    rw [ih, Finset.range_add_one, Finset.filter_insert]
-    cases h : p n
-    · simp
-    · rw [ite_eq_left_of_eq_true _ _ (eq_true rfl), Finset.card_insert_of_notMem (by simp)]
-      change 1 + _ = _
-      omega
 
 theorem card_reindex {n : ℕ} {π ρ : ℕ → ℕ} (hπ : ∀ j < n, π j < n)
     (hρ : ∀ j < n, ρ (π j) = j) (Q : ℕ → Prop) [DecidablePred Q] :
@@ -144,20 +132,20 @@ theorem card_reindex {n : ℕ} {π ρ : ℕ → ℕ} (hπ : ∀ j < n, π j < n)
     exact ⟨a, Finset.mem_filter.2 ⟨Finset.mem_range.2 ha, hb.2⟩, rfl⟩
 
 theorem fK_eq (v : ℕ) : fK v = ((Finset.range 2300).filter fun j => fP v j = true).card :=
-  sumN_card 2300 (fP v)
+  Batch3018.sumN_card 2300 (fP v)
 
 theorem om_spec : (∀ j < 2300, om j < 2 ^ 22) ∧ ∀ k < 17, ∀ j < 2300, pi k j < 2300 ∧
     rho k (pi k j) = j ∧ Orb3132.act k (om j) = om (pi k j) := by
   have h := kOm
-  rw [andB_eq_true, CFSG.KC.U6Orb.allN_iff, CFSG.KC.U6Orb.allN_iff] at h
+  rw [CFSG.KC.SortTree.andB_true_iff, CFSG.KC.U6Orb.allN_iff, CFSG.KC.U6Orb.allN_iff] at h
   refine ⟨fun j hj => ?_, fun k hk j hj => ?_⟩
-  · have := blt_iff.1 (h.1 j hj)
+  · have := CFSG.blt_eq_true.1 (h.1 j hj)
     rwa [pw2_eq] at this
   · have := h.2 k hk
     rw [CFSG.KC.U6Orb.allN_iff] at this
     have h' := this j hj
-    rw [andB_eq_true, andB_eq_true] at h'
-    exact ⟨blt_iff.1 h'.1, Nat.eq_of_beq_eq_true h'.2.1, Nat.eq_of_beq_eq_true h'.2.2⟩
+    rw [CFSG.KC.SortTree.andB_true_iff, CFSG.KC.SortTree.andB_true_iff] at h'
+    exact ⟨CFSG.blt_eq_true.1 h'.1, Nat.eq_of_beq_eq_true h'.2.1, Nat.eq_of_beq_eq_true h'.2.2⟩
 
 theorem fK_gen {k : ℕ} (hk : k < 17) {v : ℕ} (hv : v < 2 ^ 22) :
     fK (Unitary.genAct k v) = fK v := by
@@ -172,7 +160,7 @@ theorem fK_gen {k : ℕ} (hk : k < 17) {v : ℕ} (hv : v < 2 ^ 22) :
 
 theorem fvals : fK 60 = 324 ∧ fK 39 = 420 ∧ fK 35 = 452 ∧ fK 32 = 484 := by
   have h := kF
-  simp only [andB_eq_true] at h
+  simp only [CFSG.KC.SortTree.andB_true_iff] at h
   exact ⟨Nat.eq_of_beq_eq_true h.1, Nat.eq_of_beq_eq_true h.2.1, Nat.eq_of_beq_eq_true h.2.2.1,
     Nat.eq_of_beq_eq_true h.2.2.2⟩
 
@@ -255,7 +243,7 @@ theorem orbits : O 39 = T rec39 228096 ∧ O 35 = T rec35 798336 ∧ O 32 = T re
   obtain ⟨t35, c35, m35⟩ := tree_O v35 tree35
   obtain ⟨t32, c32, m32⟩ := tree_O v32 tree32
   have h := kRoots
-  simp only [andB_eq_true] at h
+  simp only [CFSG.KC.SortTree.andB_true_iff] at h
   have e39 := Nat.eq_of_beq_eq_true h.2.1
   have e35 := Nat.eq_of_beq_eq_true h.2.2.1
   have e32 := Nat.eq_of_beq_eq_true h.2.2.2
@@ -282,14 +270,9 @@ theorem orbitOK_all :
     orbitOK_of_O (rep_V (by decide) r35) a35 (tree_O (rep_V (by decide) r35) tree35).2.1 m35,
     orbitOK_of_O (rep_V (by decide) r32) a32 (tree_O (rep_V (by decide) r32) tree32).2.1 m32⟩
 
-theorem pg_eq (X t : ℕ) : CFSG.KC.Enum.pg 24 (CFSG.KS.mask 24) X t = fget X t 24 := by
-  change (X >>> (24 * t)) &&& CFSG.KS.mask 24 = (X >>> (t * 24)) &&& maskN 24
-  rw [Nat.mul_comm]
-  rfl
-
 theorem contains_of {y t : ℕ} (ht : t < 2300) (h : Nat.beq (fget (Co2V.F 0) t 24) y = true) :
     (Co2.Native.vectors ()).contains y = true := by
-  rw [← Nat.eq_of_beq_eq_true h, ← pg_eq]
+  rw [← Nat.eq_of_beq_eq_true h, ← CertificateChecks.Batch3079.pg_eq]
   exact vectors_contains ht
 
 theorem kV0 : Nat.beq (fget (Co2V.F 0) 79 24) 2311997 = true := by quickRfl

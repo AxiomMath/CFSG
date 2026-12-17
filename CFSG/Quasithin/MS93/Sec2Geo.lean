@@ -12,17 +12,8 @@ universe u v
 
 variable {A B : Type u} {C : Type v} [Group A] [Group C] [Group B] (X : GoldAmalgam A C B)
 
-theorem treeGraph_connected : X.treeGraph.Connected := X.treeGraph_isTree.connected
-
 theorem not_isMVtx_inr (q : X.Universal ⧸ X.ofB.range) : ¬ IsMVtx X (Sum.inr q) := by
   simp [IsMVtx]
-
-theorem isMVtx_baseA : IsMVtx X (baseA X) := rfl
-
-theorem not_isMVtx_baseB : ¬ IsMVtx X (baseB X) := not_isMVtx_inr X _
-
-theorem isMVtx_smul (g : X.Universal) (δ : Vtx X) : IsMVtx X (g • δ) ↔ IsMVtx X δ := by
-  rcases δ with q | q <;> rfl
 
 theorem isMVtx_iff_of_adj {u w : Vtx X} (h : X.treeGraph.Adj u w) :
     IsMVtx X u ↔ ¬ IsMVtx X w := by
@@ -36,18 +27,6 @@ private def smulHom (g : X.Universal) : X.treeGraph →g X.treeGraph where
   toFun := (g • ·)
   map_rel' h := (adj_smul X g _ _).2 h
 
-private theorem dist_smul_le (g : X.Universal) (u w : Vtx X) :
-    X.treeGraph.dist (g • u) (g • w) ≤ X.treeGraph.dist u w := by
-  obtain ⟨p, hp⟩ := (treeGraph_connected X).exists_walk_length_eq_dist u w
-  rw [← hp, ← Walk.length_map (smulHom X g) p]
-  exact dist_le _
-
-theorem dist_smul (g : X.Universal) (u w : Vtx X) :
-    X.treeGraph.dist (g • u) (g • w) = X.treeGraph.dist u w := by
-  refine le_antisymm (dist_smul_le X g u w) ?_
-  have := dist_smul_le X g⁻¹ (g • u) (g • w)
-  rwa [inv_smul_smul, inv_smul_smul] at this
-
 private theorem even_length_iff {u w : Vtx X} (p : X.treeGraph.Walk u w) :
     Even p.length ↔ (IsMVtx X u ↔ IsMVtx X w) := by
   induction p with
@@ -58,7 +37,7 @@ private theorem even_length_iff {u w : Vtx X} (p : X.treeGraph.Walk u w) :
 
 theorem even_dist_iff (u w : Vtx X) :
     Even (X.treeGraph.dist u w) ↔ (IsMVtx X u ↔ IsMVtx X w) := by
-  obtain ⟨p, hp⟩ := (treeGraph_connected X).exists_walk_length_eq_dist u w
+  obtain ⟨p, hp⟩ := (PU.treeGraph_connected X).exists_walk_length_eq_dist u w
   rw [← hp]
   exact even_length_iff X p
 
@@ -67,13 +46,13 @@ theorem tdist_comm (u w : Vtx X) : X.treeGraph.dist u w = X.treeGraph.dist w u :
 
 theorem dist_triangle (u x w : Vtx X) :
     X.treeGraph.dist u w ≤ X.treeGraph.dist u x + X.treeGraph.dist x w :=
-  (treeGraph_connected X).dist_triangle
+  (PU.treeGraph_connected X).dist_triangle
 
 theorem dist_eq_one_of_adj {u w : Vtx X} (h : X.treeGraph.Adj u w) : X.treeGraph.dist u w = 1 :=
   dist_eq_one_iff_adj.mpr h
 
 theorem dist_eq_zero_iff {u w : Vtx X} : X.treeGraph.dist u w = 0 ↔ u = w :=
-  (treeGraph_connected X).dist_eq_zero_iff
+  (PU.treeGraph_connected X).dist_eq_zero_iff
 
 theorem dist_eq_two_of_adj_adj {u x w : Vtx X} (hux : X.treeGraph.Adj u x)
     (hxw : X.treeGraph.Adj x w) (hne : u ≠ w) : X.treeGraph.dist u w = 2 := by
@@ -103,11 +82,11 @@ theorem dist_adj_cases {x y : Vtx X} (h : X.treeGraph.Adj x y) (u : Vtx X) :
   omega
 
 private noncomputable def geoWalk (u w : Vtx X) : X.treeGraph.Walk u w :=
-  ((treeGraph_connected X).exists_walk_length_eq_dist u w).choose
+  ((PU.treeGraph_connected X).exists_walk_length_eq_dist u w).choose
 
 private theorem geoWalk_length (u w : Vtx X) :
     (geoWalk X u w).length = X.treeGraph.dist u w :=
-  ((treeGraph_connected X).exists_walk_length_eq_dist u w).choose_spec
+  ((PU.treeGraph_connected X).exists_walk_length_eq_dist u w).choose_spec
 
 noncomputable def geo (u w : Vtx X) (i : ℕ) : Vtx X := (geoWalk X u w).getVert i
 
@@ -159,8 +138,8 @@ theorem dist_geo_add {u w : Vtx X} {i : ℕ} (h : i ≤ X.treeGraph.dist u w) :
 theorem eq_geo {u w x : Vtx X}
     (h : X.treeGraph.dist u x + X.treeGraph.dist x w = X.treeGraph.dist u w) :
     x = geo X u w (X.treeGraph.dist u x) := by
-  obtain ⟨p₁, hp₁⟩ := (treeGraph_connected X).exists_walk_length_eq_dist u x
-  obtain ⟨p₂, hp₂⟩ := (treeGraph_connected X).exists_walk_length_eq_dist x w
+  obtain ⟨p₁, hp₁⟩ := (PU.treeGraph_connected X).exists_walk_length_eq_dist u x
+  obtain ⟨p₂, hp₂⟩ := (PU.treeGraph_connected X).exists_walk_length_eq_dist x w
   have hq : (p₁.append p₂).length = X.treeGraph.dist u w := by
     rw [Walk.length_append, hp₁, hp₂, h]
   have hqp : (p₁.append p₂).IsPath := (p₁.append p₂).isPath_of_length_eq_dist hq
@@ -200,9 +179,9 @@ theorem geo_smul (g : X.Universal) (u w : Vtx X) (i : ℕ) :
   by_cases h : i ≤ X.treeGraph.dist u w
   · symm
     apply eq_geo_of_dist X
-    · rw [dist_smul, dist_geo X h]
-    · rw [dist_smul, dist_smul, dist_smul, dist_geo_add X h]
-  · rw [geo_of_le X (by rw [dist_smul]; omega), geo_of_le X (by omega)]
+    · rw [PU.dist_smul, dist_geo X h]
+    · rw [PU.dist_smul, PU.dist_smul, PU.dist_smul, dist_geo_add X h]
+  · rw [geo_of_le X (by rw [PU.dist_smul]; omega), geo_of_le X (by omega)]
 
 theorem isMVtx_geo {u w : Vtx X} {i : ℕ} (h : i ≤ X.treeGraph.dist u w) :
     IsMVtx X (geo X u w i) ↔ (IsMVtx X u ↔ Even i) := by

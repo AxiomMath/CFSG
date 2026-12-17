@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootS4
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootFive
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFuseMain
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -14,28 +15,12 @@ section Count
 
 variable {G : Type} [Group G] {L : Subgroup G} {n : ℕ} (e : L ≃* alternatingGroup (Fin n))
 
-omit e in
-theorem fixFin_card_add_support_card (σ : Perm (Fin n)) :
-    (fixFin σ).card + σ.support.card = n := by
-  have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n)))
-    (fun i => σ i = i)
-  simp only [Finset.card_univ, Fintype.card_fin] at h
-  have hs : σ.support = Finset.univ.filter (fun i => ¬ σ i = i) := by
-    ext i
-    simp [Perm.mem_support]
-  rw [hs]
-  exact h
-
-theorem orderOf_perm_of_involution {y : G} (hy : y ∈ L) (hy2 : orderOf y = 2) :
-    orderOf ((e ⟨y, hy⟩ : alternatingGroup (Fin n)) : Perm (Fin n)) = 2 := by
-  rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hy2]
-
 theorem le_of_fixFin_card_eq_six {y : G} (hy : y ∈ L) (hy2 : orderOf y = 2)
     (h6 : (fixFin ((e ⟨y, hy⟩ : alternatingGroup (Fin n)) : Perm (Fin n))).card = 6) :
     n = 10 ∨ 14 ≤ n := by
-  have h1 := rootSupp_support_card_of_involution (orderOf_perm_of_involution e hy hy2)
+  have h1 := rootSupp_support_card_of_involution (orderOf_perm_of_mem e hy hy2)
     (Perm.mem_alternatingGroup.1 (e ⟨y, hy⟩).2)
-  have h2 := fixFin_card_add_support_card
+  have h2 := AltStdCycTwo.StageF.card_fixFin_add_card_support
     ((e ⟨y, hy⟩ : alternatingGroup (Fin n)) : Perm (Fin n))
   omega
 

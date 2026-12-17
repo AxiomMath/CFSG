@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S143NB
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -60,10 +61,6 @@ theorem Counter.conj_mem_dOf {x d : G} (hx : x ∈ mcOf T) (hd : d ∈ dOf T M) 
   calc u * (x * d * x⁻¹) = x * ((x⁻¹ * u * x⁻¹⁻¹) * d) * x⁻¹ := by group
     _ = x * (d * (x⁻¹ * u * x⁻¹⁻¹)) * x⁻¹ := by rw [hyd]
     _ = (x * d * x⁻¹) * u := by group
-
-omit [Finite G] c in
-theorem mem_mcOf_comm {x z : G} (hx : x ∈ mcOf T) (hz : z ∈ quasithinOmegaOneCenter T) :
-    x * z = z * x := (Subgroup.mem_centralizer_iff.mp hx z hz).symm
 
 theorem Counter.card_range_actK : Nat.card c.actK.range = 72 := by
   have h := c.h1281
@@ -323,7 +320,7 @@ theorem odd_commute_delta
     {h : G} (hh : h ∈ mcOf T) (hodd : Odd (orderOf h)) : h * δ = δ * h := by
   classical
   have hz := hS.z_mem
-  have hzh : h * z = z * h := mem_mcOf_comm hh hz
+  have hzh : h * z = z * h := S146T.comm_Z hh hz
   have hz2 : z * z = 1 := c.sq_Ac hrW hrV hr2 hS.z_A
   have hz1 : z ≠ 1 := hS.z_ne
   have hzD : z ∈ dOf T M := Z_le_dOf c hz

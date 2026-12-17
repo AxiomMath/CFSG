@@ -7,6 +7,11 @@ import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldLinearTwo
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2CoprimeSylowCyclic
 import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.RankThree.PartTwo.KFacts.K72FieldKind
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -17,15 +22,6 @@ open BenderSuzuki.MatrixGroups
 open CFSG.Glauberman.Dickson CFSG.Glauberman.Dickson.MaxUp
 open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
 open CFSG.ComponentClassification.CatalogueBLinearTwoDescent (fixedSubfield)
-
-theorem not_two_dvd_sq_sub_one_of_even {s : ℕ} (hs : 2 ∣ s) (hs1 : 1 ≤ s) : ¬ 2 ∣ s ^ 2 - 1 := by
-  obtain ⟨c, rfl⟩ := hs
-  have h1 : (2 * c) ^ 2 = 4 * c ^ 2 := by ring
-  have hc : 1 ≤ c := by omega
-  have h2 : 1 ≤ c ^ 2 := Nat.one_le_pow _ _ hc
-  rw [h1]
-  generalize c ^ 2 = u at *
-  omega
 
 theorem isCoatom_of_mulEquiv_psl2_subfield {F : Type} [Field F]
     [Finite F] {f m r : ℕ} (hF : Nat.card F = 2 ^ f) (hr : r.Prime) (hr2 : r ≠ 2)
@@ -41,15 +37,15 @@ theorem isCoatom_of_mulEquiv_psl2_subfield {F : Type} [Field F]
   have hseven : 2 ∣ s := dvd_pow_self 2 hm0
   have hq : 2 ^ f = s ^ r := by rw [hf, pow_mul]
   have hs2 : 16 ≤ s ^ 2 := by nlinarith
-  have hodd : ¬ 2 ∣ s ^ 2 - 1 := not_two_dvd_sq_sub_one_of_even hseven (by omega)
+  have hodd : ¬ 2 ∣ s ^ 2 - 1 := not_two_dvd_sq_sub_one hseven (by omega)
   have hcop : Nat.Coprime (s ^ 2 - 1) 2 :=
     ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hodd).symm
   have hcardH : Nat.card H = s * (s ^ 2 - 1) :=
-    (Nat.card_congr e.toEquiv).trans (CFSG.Walter.psl2_even_card hm0)
+    (Nat.card_congr e.toEquiv).trans (EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hm0)
   have hcardG : Nat.card (PSL2MatrixGroup F) = s ^ r * ((s ^ r) ^ 2 - 1) := by
     have hfe := CFSG.ClassicalModels.finiteFieldEquivGaloisField F 2 f (Nat.pos_of_ne_zero hf0) hF
     have e2 := CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv hfe (Fin 2)
-    rw [Nat.card_congr e2.toEquiv, CFSG.Walter.psl2_even_card hf0, hq]
+    rw [Nat.card_congr e2.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hf0, hq]
   have hNge : 60 ≤ s * (s ^ 2 - 1) := calc 60 = 4 * 15 := by norm_num
     _ ≤ s * (s ^ 2 - 1) := Nat.mul_le_mul hs4 (by omega)
   have hgcd : Nat.gcd 2 (2 ^ f - 1) = 1 := by
@@ -125,17 +121,17 @@ theorem isCoatom_of_mulEquiv_psl2_subfield {F : Type} [Field F]
     omega
   ·
     have h12 : Nat.card K = 12 := by
-      rw [Nat.card_congr eA4.toEquiv, card_alternatingFour']
+      rw [Nat.card_congr eA4.toEquiv, card_alternatingGroup_four]
     rw [h12] at hHKc
     omega
   ·
     have h24 : Nat.card K = 24 := by
-      rw [Nat.card_congr eS4.toEquiv, card_permFour]
+      rw [Nat.card_congr eS4.toEquiv, card_perm_four]
     rw [h24] at hHKc
     omega
   ·
     have h60 : Nat.card K = 60 := by
-      rw [Nat.card_congr eA5.toEquiv, card_alternatingFive']
+      rw [Nat.card_congr eA5.toEquiv, card_alternatingGroup_fin_five]
     rw [h60] at hHKc
     omega
   ·
@@ -163,7 +159,7 @@ theorem isCoatom_of_mulEquiv_psl2_subfield {F : Type} [Field F]
       rintro rfl
       exact hf0 (zero_dvd_iff.mp hm'f)
     have hKc : Nat.card K = 2 ^ m' * ((2 ^ m') ^ 2 - 1) :=
-      (Nat.card_congr eP.toEquiv).trans (CFSG.Walter.psl2_even_card hm'0)
+      (Nat.card_congr eP.toEquiv).trans (EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hm'0)
     rw [hKc] at htd
     have h1 : s ^ 2 - 1 ∣ (2 ^ m') ^ 2 - 1 :=
       (Nat.Coprime.pow_right m' hcop).dvd_of_dvd_mul_left htd
@@ -211,7 +207,7 @@ theorem card_gf64 : Nat.card (GaloisField 2 6) = 2 ^ 6 :=
   GaloisField.card 2 6 (by norm_num)
 
 theorem card_psl2_gf64 : Nat.card (PSL2 (GaloisField 2 6)) = 262080 := by
-  rw [CFSG.Walter.psl2_even_card (by norm_num : (6 : ℕ) ≠ 0)]
+  rw [EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by norm_num : (6 : ℕ) ≠ 0)]
   norm_num
 
 theorem isCyclic_sylow_three (R : Sylow 3 (PSL2 (GaloisField 2 6))) :
@@ -244,20 +240,10 @@ theorem exists_sylow_commute {t : PSL2 (GaloisField 2 6)} (ht : t ^ 3 = 1) :
     ((IsCyclic.isMulCommutative (α := (R : Subgroup (PSL2 (GaloisField 2 6))))).is_comm.comm
       ⟨r, hr⟩ ⟨t, htR⟩)
 
-theorem conj_injective_psl2 (K : Type) [Field K] [Finite K] :
-    Function.Injective (MulAut.conj : PSL2 K →* MulAut (PSL2 K)) := by
-  refine (injective_iff_map_eq_one _).mpr fun x hx => ?_
-  have hxc : x ∈ Subgroup.center (PSL2 K) := Subgroup.mem_center_iff.mpr fun y => by
-    have h := DFunLike.congr_fun hx y
-    rw [MulAut.conj_apply, MulAut.one_apply] at h
-    calc y * x = x * y * x⁻¹ * x := by rw [h]
-      _ = x * y := by group
-  rwa [psl2_center_eq_bot, Subgroup.mem_bot] at hxc
-
 theorem card_le_three_of_le_range_pglAction {E : Subgroup (MulAut (PSL2 (GaloisField 2 6)))}
     (hE : ∀ α ∈ E, α ^ 3 = 1) (hle : E ≤ (pglAction (GaloisField 2 6)).range) :
     Nat.card E ≤ 3 := by
-  have hinj := conj_injective_psl2 (GaloisField 2 6)
+  have hinj := Sec8.Hering611.conj_injective_psl2 (GaloisField 2 6)
   have hinn : E ≤ (MulAut.conj : PSL2 (GaloisField 2 6) →* _).range := fun α hα =>
     CFSG.RankThree.PartTwo.KFacts.isInnerAut_of_mem_inndiag_of_pow_three (hle hα) (hE α hα)
   have hPmap : (E.comap (MulAut.conj : PSL2 (GaloisField 2 6) →* _)).map MulAut.conj = E :=
@@ -325,7 +311,7 @@ theorem isCoatom_and_card_fixed
         (e1.trans (CFSG.ClassicalModels.projectiveSpecialLinearFieldEquiv eF (Fin 2))))
   refine ⟨isCoatom_of_mulEquiv_psl2_subfield card_gf64 Nat.prime_three (by norm_num)
     (by norm_num) le_rfl e3, ?_⟩
-  rw [Nat.card_congr e3.toEquiv, CFSG.Walter.psl2_even_card (by norm_num : (2 : ℕ) ≠ 0)]
+  rw [Nat.card_congr e3.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by norm_num : (2 : ℕ) ≠ 0)]
   norm_num
 
 end CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.L264

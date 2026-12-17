@@ -2,25 +2,14 @@ module
 
 public import CFSG.GH74.GLS.Classes
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
 namespace CFSG.ComponentClassification.CatFC
 
 open Equiv Equiv.Perm CFSG.LocalAnalysis.ComponentInitial
-
-theorem alt8_eq_of_ne_one {G : Type*} [Group G] {H : Subgroup G} (h2 : Nat.card H = 2)
-    {a b : G} (ha : a ∈ H) (hb : b ∈ H) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (1 : H)).mp h2
-  have h := hy ⟨a, ha⟩ (fun h => ha1 (congrArg Subtype.val h))
-  have h' := hy ⟨b, hb⟩ (fun h => hb1 (congrArg Subtype.val h))
-  exact congrArg Subtype.val (h.trans h'.symm)
-
-theorem alt8_sq_eq_one {G : Type*} [Group G] {H : Subgroup G} (h2 : Nat.card H = 2)
-    {g : G} (hg : g ∈ H) : g ^ 2 = 1 := by
-  have h := congrArg Subtype.val (pow_card_eq_one' (G := H) (x := ⟨g, hg⟩))
-  rw [h2] at h
-  simpa using h
 
 theorem alt8_exists_lifts {P : Type*} [Group P] {m : ℕ}
     (η : P →* alternatingGroup (Fin (m + 2))) (hη : Function.Surjective η)
@@ -120,9 +109,9 @@ theorem exists_pow_four_eq_of_doubleCover_alt8 {B : Type} [Group B] [Finite B]
   have hs1 : (x 0 * x 1) ^ 2 ≠ 1 := alt8_sq_ne_one η hη hK hK2 hcardK hxη hx3 hx01
   have hsK : (x 0 * x 1) ^ 2 ∈ η.ker := by
     rw [MonoidHom.mem_ker, map_pow, map_mul, hxη, hxη, altThreeCycle_mul_sq hx01]
-  have hs_eq : (x 0 * x 1) ^ 2 = z := alt8_eq_of_ne_one hcard (hK hsK) hz hs1 hz1
+  have hs_eq : (x 0 * x 1) ^ 2 = z := LieType.Multipliers.L34Upper.eq_of_card_two hcard (hK hsK) hz hs1 hz1
   have hlift_sq : ∀ y : B, η y = η (x 0 * x 1) → y ^ 2 = z := fun y hy =>
-    (alt8_sq_eq_of_map_eq η hK (fun k hk => alt8_sq_eq_one hcardK hk) hy).trans hs_eq
+    (alt8_sq_eq_of_map_eq η hK (fun k hk => sq_eq_one_of_mem_card_two hcardK hk) hy).trans hs_eq
   obtain ⟨π, hπ⟩ := alt8_exists_root
   obtain ⟨w, hw⟩ := hη π
   have h2 : η (w ^ 2) = η (x 0 * x 1) := by

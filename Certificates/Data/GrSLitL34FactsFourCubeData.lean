@@ -73,3 +73,17 @@ instance : Decidable complementB := by
       tInv d]
 
 end CFSG.ComponentClassification.GrSLit.L34Facts.FourCube
+
+end
+
+namespace CFSG.ComponentClassification.GrSLit.L34Facts.FourCube
+
+public theorem X0_sq : X0 * X0 = 1 := by decide
+
+end CFSG.ComponentClassification.GrSLit.L34Facts.FourCube
+
+namespace CFSG.ComponentClassification.GrSLit.L34Facts.FourCube
+
+public theorem Y0_rel : Y0 * Y0 * Y0 = 1 := by decide
+
+end CFSG.ComponentClassification.GrSLit.L34Facts.FourCube

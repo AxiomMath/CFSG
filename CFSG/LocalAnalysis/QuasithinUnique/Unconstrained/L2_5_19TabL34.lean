@@ -1,10 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabBasic
-public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabL34Check
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdOrders
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Adapters.StatedClassicalSmallOrders
+import Certificates.Kernel.LocalQT.TabA2.F4045
+public import Certificates.Certificate4045
 
 public section
 
@@ -22,13 +25,13 @@ theorem eq_one_or_r₂_of_cent
   have hscan : allBelow enumR.tabs.size (fun k =>
       !(allBelow (centS r₂T).size fun i =>
         comp 42 enumR.tabs[k]! (centS r₂T)[i]! == comp 42 (centS r₂T)[i]! enumR.tabs[k]!) ||
-        enumR.tabs[k]! == idTab 42 || enumR.tabs[k]! == r₂T) = true := cent2Scan_eq
-  rw [allBelow_eq_true] at hscan
+        enumR.tabs[k]! == idTab 42 || enumR.tabs[k]! == r₂T) = true := KD.LQT.TL.cent2Scan_true
+  rw [KS.BfsReplay.allBelow_iff] at hscan
   have h := hscan k hk
   have hcomm : (allBelow (centS r₂T).size fun i =>
       comp 42 enumR.tabs[k]! (centS r₂T)[i]! == comp 42 (centS r₂T)[i]! enumR.tabs[k]!) =
         true := by
-    rw [allBelow_eq_true]
+    rw [KS.BfsReplay.allBelow_iff]
     intro i hi
     obtain ⟨c, hcC, hcrep⟩ := enumerates_C₂.exists_elt hi
     exact ((hrep.comp hcrep).beq_iff (hcrep.comp hrep)).2 (hc c hcC).symm
@@ -48,10 +51,10 @@ theorem twist_witness
         (invTab 42 enumS.tabs[k]!).size == 42 &&
         comp 42 (invTab 42 enumS.tabs[k]!) enumS.tabs[k]! == idTab 42 &&
         comp 42 (comp 42 (invTab 42 enumS.tabs[k]!) r₂T) enumS.tabs[k]! ==
-          comp 42 r₂T (centS r₂T)[j]!) = true := twistScan_eq
-  rw [allBelow_eq_true] at hscan
+          comp 42 r₂T (centS r₂T)[j]!) = true := KD.LQT.TL.twistScan_true
+  rw [KS.BfsReplay.allBelow_iff] at hscan
   have h := hscan j hj
-  simp only [Bool.or_eq_true, Bool.not_eq_true', anyBelow_eq_true] at h
+  simp only [Bool.or_eq_true, Bool.not_eq_true', KS.MaxD2.anyBelow_iff] at h
   rcases h with (h | h) | ⟨k, hk, hk'⟩
   · exact absurd ((hrep.beq_iff TabRep.idTab).1 h) hu1
   · have := ((hrep.comp hrep).beq_iff TabRep.idTab).2 hu2
@@ -164,7 +167,7 @@ theorem patA_main
   have hX : Group.IsPerfect ↥X := hXq.1
   have hKXt : K ≤ X ⊓ Subgroup.centralizer ({t} : Set G) := by
     rw [hK]
-    exact perfectResidualOf_le _
+    exact OddStandard.Seitz77.prOf_le _
   have hKX : K ≤ X := hKXt.trans inf_le_left
   have hα2 := quotAct_mul_self (quotProj e0) hπ hker ht ht2
   have hα1 := quotAct_ne_one (quotProj e0) hπ hker ht hXq hcomm
@@ -192,7 +195,7 @@ theorem patA_main
   let ρ : ↥K →* ↥S := (quotProj e0).comp (Subgroup.inclusion hKX)
   have hKcenter : Subgroup.center ↥K = ⊥ := by
     have hf := l2pFacts ↥K (Or.inr hL32)
-    exact center_eq_bot_of_simple_nonabelian hf.simple hf.nonabelian
+    exact sd_center_eq_bot_of_simple hf.simple hf.nonabelian
   have hρinj : Function.Injective ρ := by
     rw [injective_iff_map_eq_one]
     intro k hk
@@ -209,7 +212,7 @@ theorem patA_main
   have hKbcard0 : Nat.card ρ.range = 168 := by
     have h := Nat.card_congr (MonoidHom.ofInjective hρinj).toEquiv
     rw [← h]
-    exact card_of_psl_three_two hL32
+    exact StatedAPI.card_of_statedClassicalModel_psl_three_two hL32
   have hρfix : ∀ k : ↥K, quotAct (quotProj e0) hπ hker ht (ρ k) = ρ k := by
     intro k
     have hkt : (k : G) * t = t * k := Subgroup.mem_centralizer_singleton_iff.mp (hKXt k.2).2

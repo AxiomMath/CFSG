@@ -18,15 +18,9 @@ section Restrict
 
 variable {X : Subgroup (MulAut V)} {U : Subgroup V}
 
-theorem le_stabSub_of_invariant (hU : ∀ g ∈ X, ∀ u ∈ U, g u ∈ U) : X ≤ stabSub U := by
-  intro g hg u
-  refine ⟨fun hu => ?_, fun hu => hU g hg u hu⟩
-  have := hU g⁻¹ (X.inv_mem hg) (g u) hu
-  simpa using this
-
 @[expose] def restHom (U : Subgroup V) (hU : ∀ g ∈ X, ∀ u ∈ U, g u ∈ U) :
     ↥X →* MulAut ↥U :=
-  (resHom U).comp (Subgroup.inclusion (le_stabSub_of_invariant hU))
+  (resHom U).comp (Subgroup.inclusion (le_stabSub_of_forall hU))
 
 theorem restHom_eq_one_iff (hU : ∀ g ∈ X, ∀ u ∈ U, g u ∈ U) {x : ↥X} :
     restHom U hU x = 1 ↔ ∀ u ∈ U, (x : MulAut V) u = u := by
@@ -44,7 +38,7 @@ theorem restHom_range (hU : ∀ g ∈ X, ∀ u ∈ U, g u ∈ U) : (restHom U hU
   rw [MonoidHom.mem_range, mem_autSub]
   constructor
   · rintro ⟨x, rfl⟩
-    exact ⟨⟨x, le_stabSub_of_invariant hU x.2⟩, x.2, rfl⟩
+    exact ⟨⟨x, le_stabSub_of_forall hU x.2⟩, x.2, rfl⟩
   · rintro ⟨g, hg, rfl⟩
     exact ⟨⟨g, hg⟩, rfl⟩
 
@@ -114,7 +108,7 @@ theorem claimA2 (hV : ∀ v : V, v ^ 2 = 1) (hsolv : Group.IsSolvable ↥X) (hO2
         exact (commV F).mul_mem ((commV F).inv_mem hv) (hV₀ t htX v hv)
     have h0 : rk ↥(commSub (commV F) (Subgroup.zpowers t)) = 0 := by
       have : commSub (commV F) (Subgroup.zpowers t) = ⊥ :=
-        commSub_eq_bot_iff.mpr fun v hv => mem_fixV_zpowers_iff.mpr (hfixall v hv)
+        commSub_eq_bot_iff.mpr fun v hv => mem_fixV_zpowers_iff_apply.mpr (hfixall v hv)
       rw [this]
       exact rk_bot
     omega
@@ -132,7 +126,7 @@ theorem claimA2 (hV : ∀ v : V, v ^ 2 = 1) (hsolv : Group.IsSolvable ↥X) (hO2
   have hJn : ((Jhat X).subgroupOf X).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    have := conj_mem_Jhat g.2 hn
+    have := mem_Jhat_conj g.2 hn
     simpa using this
   have hfaith : ∀ j ∈ (Jhat X).subgroupOf X, restHom (commV F) hV₀ j = 1 → j = 1 := by
     intro j hj hj1

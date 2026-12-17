@@ -23,7 +23,7 @@ theorem u38_four_nine (h49 : Sec4.Item4_9) (hG : TheoremFourHyp G)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set H := Subgroup.centralizer ({a} : Set G) with hH
   obtain ⟨hYH, hY'⟩ := mem_thetaComponentsIn_iff.mp hY
-  have hH4 : SectionFourHyp H := hG.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG ha1)
+  have hH4 : SectionFourHyp H := hG.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG ha1)
   have h3Z : 3 ∣ Nat.card (Subgroup.center H) := by
     set a' : H := ⟨a, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩
     have ha'3 : orderOf a' = 3 := by

@@ -123,14 +123,14 @@ theorem omega_facts
   have hcA := hD.mem_A
   have hc1 := hD.ne_one
   have hcL : c ∉ L := (j2_point_facts hD hJ).1
-  obtain ⟨hdL, S3, hdS, hSd⟩ := Proof15Res4.isThreeCentralIn_of_isZCentral hdZ
+  obtain ⟨hdL, S3, hdS, hSd⟩ := Proof15Res7.exists_sylow_of_isZCentral hdZ
   have hcd : c ∉ Subgroup.zpowers d := fun h => hcL (Subgroup.zpowers_le.mpr hdL h)
   have hdc : d ∉ Subgroup.zpowers c := Proof152ResW.not_mem_zpowers_symm hA hd1 hcA hcd
   obtain ⟨hθs, -, hθ3, -, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
   have hG4 : SectionFourHyp ↥(Subgroup.centralizer ({d} : Set G)) :=
     hD.toTheoremFourHyp.sectionFourHyp
-      (centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hd1)
+      (AGLEmbedding.centralizer_singleton_ne_top hD.isSimpleGroup hD.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot h415 hθ3 hθs hJ hdL hd1
     ⟨S3, hdS, hSd⟩
   obtain ⟨K, hK, hJK⟩ :=
@@ -157,7 +157,7 @@ theorem theta_le_pPrimeCoreOf {C X : Subgroup G} (hXC : X ≤ C)
   set θ := inSubgroup (aschbacherSolvableCore 3) X with hθ
   set P := M ⊔ X with hP
   set S := θ ⊔ M with hS
-  have hθX : θ ≤ X := Sec17.Proof171Steps.theta_le X
+  have hθX : θ ≤ X := RonanStep131b.s1gen_theta_le X
   have hXθ : X ≤ Subgroup.normalizer (θ : Set G) := Sec17.Proof171Steps.le_normalizer_theta X
   have hCM : C ≤ Subgroup.normalizer (M : Set G) := le_normalizer_pPrimeCoreOf 3 C
   have hθ3 : IsPiSubgroup (piCompl 3) θ := by
@@ -171,7 +171,7 @@ theorem theta_le_pPrimeCoreOf {C X : Subgroup G} (hXC : X ≤ C)
     isPiSubgroup_piCompl_sup hθ3 hM3 ((hθX.trans hXC).trans hCM)
   have hSP : S ≤ P := sup_le (hθX.trans le_sup_right) le_sup_left
   have hPS : P ≤ Subgroup.normalizer (S : Set G) :=
-    sup_le (le_sup_right.trans Subgroup.le_normalizer) (le_normalizer_sup hXθ (hXC.trans hCM))
+    sup_le (le_sup_right.trans Subgroup.le_normalizer) (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hXθ (hXC.trans hCM))
   have hPC : P ≤ C := sup_le (pPrimeCoreOf_le 3 C) hXC
   have hSO : S ≤ pPrimeCoreOf 3 P :=
     le_pPrimeCoreOf hSP hPS ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
@@ -229,7 +229,7 @@ theorem residual_facts
     have hAC : A ≤ Subgroup.normalizer
         ((Subgroup.centralizer ({d} : Set G) : Subgroup G) : Set G) := fun a ha =>
       Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr (hD.commute ha hdA))
-    exact (Late.le_normalizer_inf hD.le_normalizer hAC).trans
+    exact (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hD.le_normalizer hAC).trans
       (CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
         _)
   have hX₀3 : X₀ = oPrimeResidualOf 3 X₀ :=
@@ -259,7 +259,7 @@ theorem inf_pPrimeCoreOf_eq_bot {X₀ C : Subgroup G} (hX₀C : X₀ ≤ C)
   set M := pPrimeCoreOf 3 C with hM
   set V : Subgroup ↥X₀ := (X₀ ⊓ M).subgroupOf X₀ with hV
   have hVn : V.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-    (Late.le_normalizer_inf Subgroup.le_normalizer (hX₀C.trans (le_normalizer_pPrimeCoreOf 3 C)))
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hX₀C.trans (le_normalizer_pPrimeCoreOf 3 C)))
   have hV3 : ¬ 3 ∣ Nat.card V := by
     rw [hV, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left : X₀ ⊓ M ≤ X₀)).toEquiv]
     intro h3
@@ -275,3 +275,12 @@ theorem inf_pPrimeCoreOf_eq_bot {X₀ C : Subgroup G} (hX₀C : X₀ ≤ C)
 end Proof15Res11
 
 end CFSG.RankThree.PartTwo.Sec15
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Liebeck1515
+open CFSG.RankThree.PartTwo.Sec14
+open CFSG.RankThree.LocalRank
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.RankThree.PartTwo.Sec15.Liebeck1515

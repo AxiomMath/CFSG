@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeLang
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -54,8 +55,8 @@ theorem units_map_entrywiseHom_baseChangeGL
     (g : ModGL τ K) :
     Units.map (entrywiseHom Fr) (baseChangeGL ι g) =
       baseChangeGL ι (Units.map (entrywiseHom σ) g) := by
-  rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
-    CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+  rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
+    Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL,
     CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, h]
 
@@ -96,7 +97,7 @@ theorem e6IsotropicToral_of_planeToralLang (h : E6PlaneToralLang) : E6IsotropicT
     rintro _ ⟨x, -, rfl⟩
     change Units.map (entrywiseHom Fr) (baseChangeGL ι (x : ModGL Tag.E6 K)) =
       baseChangeGL ι (x : ModGL Tag.E6 K)
-    rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   obtain ⟨w, g0, hg0C, hg0, hin⟩ :=
     h K h3 K ι (E₀.comap (e6Isogeny K)) hab (E₀.map φ) hAS hexpA hcardA Fr hFr hFix

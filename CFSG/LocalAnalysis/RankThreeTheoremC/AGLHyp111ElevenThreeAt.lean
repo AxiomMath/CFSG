@@ -20,9 +20,9 @@ theorem not_two_dvd_relIndex_inf_of_parabolic_of_sylow {B R L J N : Subgroup G}
   have hNR : N ≤ R := TwoRest3A6.le_of_isMaxInvariantTwo hR hN2 hRN hBN
   set J₁ := J ⊓ R
   have hJ₁J : J₁ ≤ J := inf_le_left
-  have hU : N.relIndex (J ⊔ N) = N.relIndex J := relIndex_sup_of_le_normalizer hJN
+  have hU : N.relIndex (J ⊔ N) = N.relIndex J := H13.L32A.C.relIndex_sup_eq hJN
   have hU₁ : N.relIndex (J₁ ⊔ N) = N.relIndex J₁ :=
-    relIndex_sup_of_le_normalizer (hJ₁J.trans hJN)
+    H13.L32A.C.relIndex_sup_eq (hJ₁J.trans hJN)
   have hNJ : N ⊓ J₁ = N ⊓ J := by
     apply le_antisymm (inf_le_inf_left _ hJ₁J)
     exact le_inf inf_le_left (le_inf inf_le_right (inf_le_left.trans hNR))

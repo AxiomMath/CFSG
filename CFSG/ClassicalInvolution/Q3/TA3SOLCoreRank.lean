@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TA3SOLCoreQuot
 public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverAbelian
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -58,13 +60,13 @@ theorem datum_three_le_twoRank {H : Subgroup X}
     have e₀ : (φ₀.codRestrict C hC₀) (a 2) = (φ.codRestrict C hC) (a 2) := by
       apply Subtype.ext
       simp only [MonoidHom.codRestrict_apply]
-      rw [← q8_a_one_sq, map_pow, map_pow, ht, ht₀]
+      rw [← OddTranspositions.PartThree.Wong.RootData.q8_a_one_sq, map_pow, map_pow, ht, ht₀]
     simp only [hαdef, hβdef, MonoidHom.comp_apply, e₀]
   let Φ := α.noncommCoprod β hab
   have hΦ : ∀ x y, Φ (x, y) = α x * β y := fun _ _ => rfl
   have hcen : ∀ (γ : QuaternionGroup 2 →* C ⧸ N), Function.Injective γ →
       ∀ x, (∀ z, γ x * γ z = γ z * γ x) → x = 1 ∨ x = a 2 := fun γ hγ x h =>
-    q8_central x (fun z => hγ (by rw [map_mul, map_mul, h z]))
+    PhilipHall.Frame.TwinPerpV3.WF.q8_central x (fun z => hγ (by rw [map_mul, map_mul, h z]))
   have ha2 : (a 2 : QuaternionGroup 2) ≠ 1 := by decide
   have hw1 : α (a 2) ≠ 1 := fun h => ha2 (hα (h.trans (map_one α).symm))
   have hk : Φ (a 2, a 2) = 1 := by

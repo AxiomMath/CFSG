@@ -17,6 +17,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerOddCoreU
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -51,7 +52,7 @@ theorem center_eq_bot_of_pomegaMinus_two {Y : Type} [Group Y] [Group.IsPerfect Y
     simp only [CFSG.Blueprint.Multiplier.generic, CFSG.Blueprint.Multiplier.exceptional, hgen,
       hexc, Nat.card_prod, h1, mul_one]
   have hdvd :=
-    CFSG.ComponentClassification.CatFactsL4U4.Cover82.Mult.card_center_dvd_hopfMultiplier
+    Quasithin.H13.SLMult.card_center_dvd_multiplier
       (Q := Y) (S := Y ⧸ Subgroup.center Y) (MulEquiv.refl (Y ⧸ Subgroup.center Y))
   rw [hcard] at hdvd
   exact Subgroup.card_eq_one.1 (Nat.dvd_one.1 hdvd)
@@ -76,12 +77,6 @@ private theorem eq_E6_of_ggLabelIso {lab : LargeEvenLabel}
   simp only [LargeEvenLabel.mk.injEq, reduceCtorEq, false_and, and_false, or_false]
     at h ⊢
   exact h
-
-private theorem subsingleton_units_of_card_eq_two {K : Type} [Field K]
-    (hK : Nat.card K = 2) : Subsingleton Kˣ := by
-  have h1 : Nat.card Kˣ = 1 := by
-    simp [Nat.card_units, hK]
-  exact (Nat.card_eq_one_iff_unique.mp h1).1
 
 private theorem exists_inner_of_induces {G : Type} [Group G] {K' : Subgroup G} {R : Type}
     [Group R] (hZ : Subgroup.center ↥K' = ⊥) (θ : ↥K' ⧸ Subgroup.center ↥K' ≃* R) {b : G}
@@ -139,7 +134,7 @@ theorem ggHalfRowDataInput_holds :
     have : Group.IsPerfect ↥K' := ⟨hperf⟩
     have hZ : Subgroup.center ↥K' = ⊥ :=
       HalfRowData.center_eq_bot_of_pomegaMinus_two
-        (statedClassicalModel_of_mulEquiv' θ.symm
+        (StatedAPI.statedClassicalModel_of_mulEquiv θ.symm
           (statedClassicalModel_omegaMinus 4 1 hK bf cf hbc
             (⟨Nat.prime_two, le_rfl, le_rfl⟩ : StatedLieAdmissible .POmegaMinus 4 2 1)))
     refine ⟨hZ, ?_⟩
@@ -167,9 +162,9 @@ theorem ggHalfRowDataInput_holds :
     intro b hb
     obtain ⟨φ, hφI, hφ⟩ := hB b hb
     have hK2 : Nat.card K = 2 := by simpa using hK
-    have : Subsingleton Kˣ := subsingleton_units_of_card_eq_two hK2
+    have : Subsingleton Kˣ := subsingleton_units_of_natCard_eq_two hK2
     obtain ⟨r, hr⟩ :=
-      chevIDImage_subset_inn_of_subsingleton
+      GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two
         (LargeEvenChevH (LargeEvenCartanE 6) K false) hφI
     rw [← hr] at hφ
     exact exists_inner_of_induces hZ θ (hBN hb) hφ

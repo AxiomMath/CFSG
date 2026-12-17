@@ -44,7 +44,7 @@ theorem sh1M_codes :
 
 theorem sh1M_length :
     sh1M.length = 128 := by
-  simp [sh1M, sh1WW_chk.2.1]
+  simp [sh1M, CertificateChecks.Batch5057.sh1WW_chk_0.2.1]
 
 theorem sh1M_complete
     (m : ↥Sh1) : m ∈ sh1M := by
@@ -53,7 +53,7 @@ theorem sh1M_complete
   have hnd : sh1M.Nodup := by
     apply List.Nodup.of_map sh1Code
     rw [sh1M_codes]
-    exact sh1WW_chk.2.2
+    exact CertificateChecks.Batch5057.sh1WW_chk_0.2.2
   have hcard : sh1M.length = Fintype.card ↥Sh1 := by
     rw [sh1M_length, ← Nat.card_eq_fintype_card, card_Sh1]
   have hu : sh1M.toFinset = Finset.univ :=

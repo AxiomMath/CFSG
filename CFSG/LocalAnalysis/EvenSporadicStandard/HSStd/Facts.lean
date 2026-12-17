@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.FusionSylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Fours
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporAutHS
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Sporadic.HS
 
 public section
 
@@ -11,18 +14,11 @@ namespace CFSG.EvenSporadicStandard.HSStd
 open Subgroup CFSG CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 open CFSG.EvenSporadicStandard.Finkelstein77 (innAut)
 
-theorem center_eq_bot_hs : center NativeSporadic.HS = ⊥ := by
-  obtain ⟨hfin, -, hsimple⟩ := CFSG.Sporadic.HS.fam_hs_simplicity
-  refine HypOne.center_eq_bot_of_isSimpleGroup fun hp => ?_
-  have h2 := hp.eq_one_or_self_of_dvd 2 (by rw [CFSG.Sporadic.HS.card_HS]; norm_num)
-  rw [CFSG.Sporadic.HS.card_HS] at h2
-  omega
-
 theorem center_eq_bot_of_isSporadic_hs {Y : Type} [Group Y]
     (h : IsSporadic Y .HS) : center Y = ⊥ := by
   obtain ⟨e₀⟩ := h
   have e : Y ≃* NativeSporadic.HS := e₀
-  have hc := center_eq_bot_hs
+  have hc := RankThree.PartTwo.Sec21.Hering214.hs_center_eq_bot
   refine eq_bot_iff.2 fun z hz => ?_
   have hz' : e z ∈ center NativeSporadic.HS := by
     rw [mem_center_iff]
@@ -45,7 +41,7 @@ theorem index_dvd_two_of_isSporadic_hs
   have h2 : Nat.card Y = 44352000 := by
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.Sporadic.HS.card_HS
-  exact HypOne.index_dvd_two_of_card_le (HypOne.conj_injective_of_center_eq_bot hZ)
+  exact HypOne.index_dvd_two_of_card_le (conj_injective_of_center_bot hZ)
     (by rw [h1, h2])
 
 structure HSFacts : Prop where

@@ -8,6 +8,7 @@ public import CFSG.ClassicalInvolution.ModelFacts.ChevAutLift
 public import CFSG.LieType.Steinberg.CentralExt.MinusculeCenter
 public import CFSG.LocalAnalysis.StandardType.GGInnerDiagBridgeSUExc
 public import CFSG.LieType.Steinberg.Isogeny.TwistedE6
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -42,22 +43,6 @@ theorem card_lt_of_not_dvd {G : Type} [Group G] [Finite G] {G₀ E : Subgroup G}
   calc 5 ^ k ≤ 5 ^ 2 := Nat.pow_le_pow_right (by norm_num) hk2
     _ < 5 ^ 4 := by norm_num
 
-theorem not_dvd_ordF4 : ¬ 5 ^ 3 ∣ CFSG.Open.ordF4 2 := by
-  unfold CFSG.Open.ordF4
-  norm_num
-
-theorem not_dvd_ordE6 : ¬ 5 ^ 3 ∣ CFSG.Open.ordE6 2 := by
-  unfold CFSG.Open.ordE6
-  norm_num
-
-theorem units_eq_one_of_card_two {k : Type} [Field k] [Finite k] (hk : Nat.card k = 2)
-    (u : kˣ) : u = 1 := by
-  classical
-  have := Fintype.ofFinite k
-  have h := FiniteField.pow_card_sub_one_eq_one (u : k) u.ne_zero
-  rw [← Nat.card_eq_fintype_card, hk] at h
-  exact Units.ext (by simpa using h)
-
 theorem not_dvd_ordE7 : ¬ 5 ^ 3 ∣ CFSG.Open.ordE7 2 := by
   unfold CFSG.Open.ordE7
   norm_num
@@ -77,7 +62,7 @@ theorem ggFieldFiveRankTag_F4 : GGFieldFiveRankTag .F4 := by
   have hU : Nat.card (ggU .F4 n 1).K = CFSG.Open.ordF4 2 := by
     show Nat.card ↥(CFSG.Blueprint.Chevalley.adjointGroup .F4 (GaloisField 2 1)) = _
     rw [CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_F4, hK]
-  exact card_lt_of_not_dvd hE hEG (hrange ▸ hU ▸ Subgroup.card_range_dvd ψ) not_dvd_ordF4
+  exact card_lt_of_not_dvd hE hEG (hrange ▸ hU ▸ Subgroup.card_range_dvd ψ) LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.not_five_cube_dvd_CFSG.Open.ordF4_two
 
 theorem exists_mem_centralizer_E6_two {k : Type} [Field k] [Finite k] [CharP k 2]
     (hk : Nat.card k = 2) {G : Type*} [Group G]
@@ -94,13 +79,13 @@ theorem exists_mem_centralizer_E6_two {k : Type} [Field k] [Finite k] [CharP k 2
     rw [Subgroup.closure_le]
     rintro u ⟨i, t, rfl | rfl⟩
     · have h1 := (ha i t).1
-      rw [units_eq_one_of_card_two hk (a i), Units.val_one, one_mul] at h1
+      rw [unit_eq_one_of_card_two hk (a i), Units.val_one, one_mul] at h1
       rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
       rw [Commute, SemiconjBy]
       conv_rhs => rw [← h1]
       group
     · have h1 := (ha i t).2
-      rw [units_eq_one_of_card_two hk (a i), inv_one, Units.val_one, one_mul] at h1
+      rw [unit_eq_one_of_card_two hk (a i), inv_one, Units.val_one, one_mul] at h1
       rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
       rw [Commute, SemiconjBy]
       conv_rhs => rw [← h1]

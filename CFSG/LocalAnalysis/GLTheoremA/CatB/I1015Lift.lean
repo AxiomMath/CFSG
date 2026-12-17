@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Lift
 public import CFSG.HardMathSupport.Solomon.Coordinator.C25Borel
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -167,9 +170,9 @@ theorem exists_E_T_pQuot (K : Subgroup G) {Eb : Subgroup (PQuot 3 K)} {s : PQuot
       Nat.card E = Nat.card Eb ∧ W.map (QuotientGroup.mk' (GLAPPrimeCore 3 ↥K)) = Eb ∧
       Function.Injective ((QuotientGroup.mk' (GLAPPrimeCore 3 ↥K)).comp W.subtype) ∧
       T ≤ K ∧ IsPGroup 2 T ∧ ¬ T ≤ GLAPPrimeCoreOf 3 K ∧ E ≤ Subgroup.normalizer (T : Set G) :=
-  exists_E_T_pQuot_of_sub K hE (isPGroup_zpowers_of_pow_eq_one hs2)
+  exists_E_T_pQuot_of_sub K hE (isPGroup_zpowers_four hs2)
     (by rwa [Ne, Subgroup.zpowers_eq_bot])
-    (fun e he => mem_normalizer_zpowers_of_commute (hc e he))
+    (fun e he => zElement_mem_normalizer_zpowers_of_commute (hc e he))
 
 end Sub
 

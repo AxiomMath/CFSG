@@ -119,11 +119,11 @@ theorem rootGroup_le_of_rankOne (hdiv : D.divisible = ∅) {nw : Fin D.rank → 
       ∀ γ ∈ {γ | γ ∈ D.roots ∧ D.rootGroup γ ≤ M},
         reflection D.cartan k γ ∈ {γ | γ ∈ D.roots ∧ D.rootGroup γ ≤ M} := by
     intro k hk γ ⟨hγ, hM⟩
-    refine ⟨reflection_mem_roots k hγ, fun y hy => ?_⟩
-    have h1 := hCT.conj_mem k (reflection D.cartan k γ) (reflection_mem_roots k hγ) y hy
+    refine ⟨StandardType.PsiDiag.reflection_mem_roots k hγ, fun y hy => ?_⟩
+    have h1 := hCT.conj_mem k (reflection D.cartan k γ) (StandardType.PsiDiag.reflection_mem_roots k hγ) y hy
     rw [weylAction_simple] at h1
     have hrr : reflection D.cartan k (reflection D.cartan k γ) = γ := by
-      have := reflection_mul_self (D.isFiniteType.apply_self k)
+      have := reflection_mul_self (D.isFiniteType.isGeneralizedCartan.diag k)
       exact (by simpa [mul_apply_eq_comp] using congrArg (fun T => T γ) this)
     rw [hrr] at h1
     have hn : nw k ∈ M := hk (hCT.n_mem k)

@@ -8,6 +8,9 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1FiveA
 public import Certificates.Certificate10145
 public import Certificates.Certificate13670
 public import Certificates.Certificate13671
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Certificates.Kernel.Co1FiveComp.Glue
 
 public section
 
@@ -25,7 +28,7 @@ theorem gtOK_valid {Gs : Array (Array ℕ)} {T : GTree} (h : gtOK Gs T = true) :
   unfold gtOK at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, hall⟩, -⟩, -⟩ := h
-  have hpt := CFSG.Sporadic.Th.allIn_eq_true.1 hall
+  have hpt := KS.PK.mth_allIn_iff.1 hall
   intro i hi
   have hp := hpt i (Nat.zero_le _) hi
   simp only [gtPointOK, Bool.and_eq_true] at hp
@@ -46,7 +49,7 @@ section Q
 
 
 theorem A0_le_Q (hG : GOK) (hC : compOK Native.aR Native.bR = true) : A0 hG ≤ Qsub := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   obtain ⟨hflag, -, hmem, -, -⟩ := comp_parts hC
   obtain ⟨hok, -, -⟩ := qOK_parts (globalOK_parts hG).2.1
   have hd : ∀ i : Fin 3, dE i ∈ Qsub := by
@@ -73,7 +76,7 @@ theorem card_cen_le_of_rows (hG : GOK) {q : Rows} {r : ↥GA} (hqrep : MRep q ((
       Native.mul a q == Native.mul q a).length ≤ 5) :
     Nat.card ↥(A0 hG ⊓ Subgroup.centralizer ({r} : Set ↥GA)) ≤ 5 := by
   classical
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   obtain ⟨S, hS⟩ : ∃ S : Finset ℕ, S = ((List.range 125).filter fun k =>
       Native.mul (a0Row gRows k) q == Native.mul q (a0Row gRows k)).toFinset := ⟨_, rfl⟩
   have hScard : S.card ≤ 5 := by
@@ -86,8 +89,8 @@ theorem card_cen_le_of_rows (hG : GOK) {q : Rows} {r : ↥GA} (hqrep : MRep q ((
     intro k hk hxc
     have hrk := rep_a0Row hG hk
     have he : Native.mul (a0Row gRows k) q = Native.mul q (a0Row gRows k) := by
-      refine rows_eq_of_mrep (validRows_mul' (validRows_a0Row hG k) hqv)
-        (validRows_mul' hqv (validRows_a0Row hG k)) (hrk.mul hqrep) ?_
+      refine rows_eq_of_mrep (Sporadic.Co1Patterson.validRows_mul (validRows_a0Row hG k) hqv)
+        (Sporadic.Co1Patterson.validRows_mul hqv (validRows_a0Row hG k)) (hrk.mul hqrep) ?_
       have e : ((φ hG (Multiplicative.ofAdd (vec3 k)) : ↥GA) : GL24) * ((r : ↥GA) : GL24) =
           ((r : ↥GA) : GL24) * ((φ hG (Multiplicative.ofAdd (vec3 k)) : ↥GA) : GL24) := by
         rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, hxc]
@@ -104,7 +107,7 @@ theorem card_cen_le_of_rows (hG : GOK) {q : Rows} {r : ↥GA} (hqrep : MRep q ((
 theorem card_cen_le (hG : GOK) (hC : compOK Native.aR Native.bR = true) {r : ↥GA}
     (hrQ : r ∈ Qsub) (hrA : r ∉ A0 hG) :
     Nat.card ↥(A0 hG ⊓ Subgroup.centralizer ({r} : Set ↥GA)) ≤ 5 := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   obtain ⟨-, -, -, hcen, -⟩ := comp_parts hC
   obtain ⟨hok, -, -⟩ := qOK_parts (globalOK_parts hG).2.1
   obtain ⟨f, hfrow, -, hfeq⟩ := CFSG.Sporadic.Co1Block.prodTree_closure_eq μG μG_injective hok qG
@@ -136,7 +139,7 @@ theorem card_cen_le (hG : GOK) (hC : compOK Native.aR Native.bR = true) {r : ↥
 theorem le_A0 (hG : GOK) (hC : compOK Native.aR Native.bR = true) {A : Subgroup ↥GA}
     (hAQ : A ≤ Qsub) (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) (h125 : 125 ≤ Nat.card A) :
     A ≤ A0 hG := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   exact le_of_comm_of_card (relIndex_A0_Q hG hC) (by norm_num) hAQ
     (fun r hr hrA => card_cen_le hG hC hr hrA) hA (by omega)
 
@@ -226,7 +229,7 @@ theorem s_facts (hG : GOK) (hC : compOK Native.aR Native.bR = true) (i : ℕ) (h
 noncomputable def L5 : Subgroup ↥GA := Subgroup.closure (s '' {l | l < 5})
 
 theorem card_L5 (hG : GOK) (hC : compOK Native.aR Native.bR = true) : Nat.card L5 = 60 := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   obtain ⟨-, -, -, -, ha5⟩ := comp_parts hC
   obtain ⟨hok, hsz, -⟩ := a5_parts ha5
   have hsize : (sRows gRows (gDag Native.aR Native.bR).2.1).toArray.size = 5 := by
@@ -275,7 +278,7 @@ theorem comp_plane (hG : GOK)
     (hC : compOK Native.aR Native.bR = true) :
     GLAPComponent 5 (Subgroup.centralizer
       ((Subgroup.closure ({g1 hG 1, g2 hG 1} : Set ↥GA) : Subgroup ↥GA) : Set ↥GA)) L5 := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   have hF : Subgroup.closure ({g1 hG 1, g2 hG 1} : Set ↥GA) ≤ A0 hG := by
     rw [Subgroup.closure_le]
     rintro _ (rfl | rfl)
@@ -325,7 +328,7 @@ theorem comp_J2_gen {G : Type} [Group G] (P : Subgroup G) [Finite ↥P] (x : ↥
     (u' * v'⁻¹ * u' * v'⁻¹ * v'⁻¹ * v'⁻¹ * u' * u' * u' * v'⁻¹) rfl e3 hu1'
   obtain ⟨hs, hcard, hnab⟩ := J2_facts_of_equiv eL
   have hLC : L ≤ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup ↥P) : Set ↥P) := by
-    rw [Seven.centralizer_zpowers_eq, hLdef, Subgroup.closure_le]
+    rw [centralizer_zpowers_om, hLdef, Subgroup.closure_le]
     rintro y (rfl | rfl)
     · exact Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext hxu.symm)
     · exact Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext hxv.symm)
@@ -338,7 +341,7 @@ theorem comp_J2_gen {G : Type} [Group G] (P : Subgroup G) [Finite ↥P] (x : ↥
     exact (Commute.zpow_zpow_self x m n).eq
   · intro f hf c hc
     exact Subgroup.mem_centralizer_iff.1 hc f hf
-  · rw [Seven.centralizer_zpowers_eq, Nat.card_zpowers, ho, hcard]
+  · rw [centralizer_zpowers_om, Nat.card_zpowers, ho, hcard]
     exact hbound.trans (by norm_num)
 
 end J2gen
@@ -350,7 +353,7 @@ open CFSG.HardMathSupport.Dickson.I271.TabCo1 CFSG.HardMathSupport.Dickson.I271.
 theorem comp_fiveA (hG : GOK) (hC : compOK Native.aR Native.bR = true) :
     orderOf (g1 hG 1) = 5 ∧ ∃ J : Subgroup ↥GA, GLAPComponent 5
       (Subgroup.centralizer ((Subgroup.zpowers (g1 hG 1) : Subgroup ↥GA) : Set ↥GA)) J := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   obtain ⟨-, hd0, -, -, -⟩ := comp_parts hC
   have hpl := (planeOK_parts (globalOK_parts hG).2.2.2.2).2.2 1 (by norm_num)
   have hx : MRep repD0 ((g1 hG 1 : ↥GA) : GL24) := hd0 ▸ rep_a0Row hG hpl.1
@@ -369,9 +372,9 @@ section Row
 
 
 theorem kd264RowData_Co1_five : KD264RowData 5 ↥GA := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
-  have hG : GOK := Certificates.certificate13670
-  have hC : compOK Native.aR Native.bR = true := Certificates.certificate10145
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
+  have hG : GOK := CertificateChecks.KernelCo1FiveK.globalOK_eq_true
+  have hC : compOK Native.aR Native.bR = true := CertificateChecks.KernelCo1FiveComp.compOK_eq_true
   obtain ⟨ho, hJ1⟩ := comp_fiveA hG hC
   have hF2 : Subgroup.closure ({g1 hG 1, g2 hG 1} : Set ↥GA) ≤ A0 hG := by
     rw [Subgroup.closure_le]
@@ -380,7 +383,7 @@ theorem kd264RowData_Co1_five : KD264RowData 5 ↥GA := by
     · exact ⟨_, rfl⟩
   exact kd264RowData_of_A0 (G := ↥GA) (Q := Qsub) (A0 := A0 hG)
     (F1 := Subgroup.zpowers (g1 hG 1)) (F2 := Subgroup.closure ({g1 hG 1, g2 hG 1} : Set ↥GA))
-    (by rw [card_Qsub hG, factorization_card_GA_five]; norm_num) (relIndex_A0_Q hG hC)
+    (by rw [card_Qsub hG, CertificateChecks.KernelCo1Five.val_five]; norm_num) (relIndex_A0_Q hG hC)
     (A0_elemAbelian hG) (card_A0 hG) (fun r hr hrA => card_cen_le hG hC hr hrA)
     (Subgroup.zpowers_le.2 ⟨_, rfl⟩) (by rw [Nat.card_zpowers, ho]) hJ1
     hF2 (card_plane_rep hG (by norm_num : 1 < 3)) ⟨L5, comp_plane hG hC⟩
@@ -394,14 +397,14 @@ set_option maxRecDepth 100000 in
 theorem kd264SporAt_Co1_five
     (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo) :
     KD264SporAt 5 .Co1 := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [Sporadic.Co1Schreier.card_GA]; norm_num)
   have e : CFSG.Blueprint.NativeSporadic.Co1 ≃* ↥GA := CFSG.Sporadic.Co1Block.co1MatEquiv
   have : IsSimpleGroup ↥GA :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Co1.isSimpleGroup_Co1 e.symm
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.Co1.nonempty_mulEquiv
-  have hp : ¬ (Nat.card ↥GA).Prime := by rw [card_GA_eq]; norm_num
+  have hp : ¬ (Nat.card ↥GA).Prime := by rw [Sporadic.Co1Schreier.card_GA]; norm_num
   have hnc : ∃ x y : ↥GA, x * y ≠ y * x :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (S := ↥GA) hp
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (Q := ↥GA) hp
   have hb : ↥GA ≃* (TauCeti.CFSGIndex.sporadic .Co1).Group := e.symm.trans b
   have hrd : KD264RowData 5 ↥GA := kd264RowData_Co1_five
   refine kd264SporAt_of_model (p := 5) (s := .Co1) (Q := ↥GA) hOut Nat.prime_five (by decide) ?_

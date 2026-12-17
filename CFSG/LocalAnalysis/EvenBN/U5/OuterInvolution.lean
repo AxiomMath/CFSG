@@ -70,10 +70,6 @@ theorem mat_act_fieldElt (σ : K ≃+* K) (g : hypSU h 2 1) :
   rw [one_mul, inv_one, mul_one, coe_glAut]
   rfl
 
-theorem map_mul_ringEquiv {ι : Type*} [Fintype ι] (σ : K ≃+* K) (M N : Matrix ι ι K) :
-    (M * N).map σ = M.map σ * N.map σ :=
-  Matrix.map_mul (f := (σ : K →+* K))
-
 theorem oddDiag_map (σ : K ≃+* K) {A : Matrix (Fin 2) (Fin 2) K} (hA : IsUnit A.det) (d : K) :
     (oddDiag h A d).map σ = oddDiag h (A.map σ) (σ d) := by
   have hc : (A.map h.bar).map σ = (A.map σ).map h.bar := by
@@ -83,7 +79,7 @@ theorem oddDiag_map (σ : K ≃+* K) {A : Matrix (Fin 2) (Fin 2) K} (hA : IsUnit
     rw [← hc]
     symm
     apply Matrix.inv_eq_right_inv
-    rw [← map_mul_ringEquiv, Matrix.mul_nonsing_inv _ (isUnit_det_map hA),
+    rw [← SymplecticHigher.map_mul_ringEquiv, Matrix.mul_nonsing_inv _ (isUnit_det_map hA),
       Matrix.map_one _ (map_zero σ) (map_one σ)]
   ext a b
   rcases a with i | k | i <;> rcases b with j | l | j <;>

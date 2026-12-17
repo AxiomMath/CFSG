@@ -93,33 +93,6 @@ section Spin
 
 variable [hN : ((J z).subgroupOf (H z)).Normal] (D : QuotientData (z := z) hN)
 
-omit hN [Finite G] in
-private theorem center_subgroupOf_le_centralizerJ_of_conjZ_eq_one_spin {x : H z}
-    (hx : conjZ z x = 1) : Subgroup.center (J z) ≤ centralizerJ x := by
-  intro j hj
-  rw [mem_centralizerJ_iff]
-  have hjZ : (j : G) ∈ centerIn (J z) := by
-    have hj' : j ∈ (centerIn (J z)).subgroupOf (J z) := by
-      rwa [QuotientV.centerIn_subgroupOf_eq_center]
-    exact Subgroup.mem_subgroupOf.mp hj'
-  exact Subgroup.mem_centralizer_singleton_iff.mp
-    (centerIn_le_centralizer_of_conjZ_eq_one (z := z) (x := x) hx hjZ)
-
-omit hN [Finite G] in
-private theorem card_centralizerJ_inf_center_eq_four_of_conjZ_eq_one_spin
-    (h : Tim79a.ParrottHyp z) {x : H z} (hx : conjZ z x = 1) :
-    Nat.card ↥(centralizerJ x ⊓ Subgroup.center (J z)) = 4 := by
-  rw [inf_eq_right.mpr (center_subgroupOf_le_centralizerJ_of_conjZ_eq_one_spin (z := z) hx)]
-  exact card_center_subgroupOf_J (z := z) h
-
-private theorem conjZ_sigma1Nine_mul_sigma2_inv_eq_one_spin_local (h : Tim79a.ParrottHyp z)
-    {σ₂ : ↥(H z)}
-    (hq₂ : qH (z := z) D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup)) :
-    conjZ z (sigma1Nine (z := z) D * σ₂⁻¹) = 1 := by
-  have h2 : conjZ z σ₂ = 1 :=
-    conjZ_eq_one_of_qH_mem_QP45 (z := z) D h σ₂ (by rw [hq₂]; exact sigma2_mem_Q)
-  rw [map_mul, map_inv, conjZ_sigma1Nine (z := z) h D, h2, inv_one, mul_one]
-
 theorem card_J_inf_centralizer_sigma1Nine_mul_inv_of_spin (h : Tim79a.ParrottHyp z)
     (P : Matrix.GeneralLinearGroup (Fin 8) (ZMod 2))
     (hP : ∀ a : ↥QA45.originalSubgroup, actionQA45 (z := z) h D a = P * rhoA a * P⁻¹)
@@ -134,14 +107,14 @@ theorem card_J_inf_centralizer_sigma1Nine_mul_inv_of_spin (h : Tim79a.ParrottHyp
     rw [← Subgroup.orderOf_coe (sigma1Nine (z := z) D * σ₂⁻¹)]
     exact orderOf_sigma1Nine_mul_inv (z := z) D h hσ₂ hq₂ hc₂
   have hZσ : conjZ z σ = 1 :=
-    conjZ_sigma1Nine_mul_sigma2_inv_eq_one_spin_local (z := z) D h hq₂
+    conjZ_sigma1Nine_mul_inv (z := z) D h hq₂
   have hfix : fixDimV h σ = 4 := by
     change fixDimV h (sigma1Nine (z := z) D * σ₂⁻¹) = 4
     exact fixDimV_sigma1Nine_mul_sigma2_inv_eq_four_of_spin (z := z) D h P hP hq₂
   have hJcard : Nat.card (centralizerJ σ) = 2 ^ 6 := by
     rw [card_centralizerJ_eq_card_inf_mul_card_pow_fixDim_of_orderOf_eq_three
       (z := z) (h := h) (x := σ) hσ3,
-      card_centralizerJ_inf_center_eq_four_of_conjZ_eq_one_spin (z := z) h hZσ, hfix]
+      card_centralizerJ_inf_center_eq_four_of_conjZ_eq_one (z := z) h hZσ, hfix]
     norm_num
   have hcard : Nat.card (centralizerJ σ) =
       Nat.card ↥(J z ⊓ centralizer ({(σ : G)} : Set G)) := by

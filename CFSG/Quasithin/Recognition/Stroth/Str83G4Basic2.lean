@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83CartanTools
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Frame
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CentralizerMap
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -98,7 +99,7 @@ theorem str83G4_w_mul_self_mem_q2
       (H ⊓ Subgroup.normalizer (S : Set G)).subgroupOf H := by
     rw [CFSG.GH74.Uniqueness.Bender.borel,
       Subgroup.comap_normalizer_eq_of_surjective (H := (Q : Subgroup K)) hπsurj]
-    rw [hQcoe, hcomapQ, ← CFSG.Quasithin.RonanE611.subgroupOf_normalizer_eq hSleH]
+    rw [hQcoe, hcomapQ, ← g211s_T0_subgroupOf hSleH]
   have hborel_comap' : (borelOf L2 S ⊔ Q2 L1 L2 S).subgroupOf H =
       Subgroup.comap π (CFSG.GH74.Uniqueness.Bender.borel Q) := by
     rw [← hC5, ← hborel_comap]
@@ -169,7 +170,7 @@ theorem str83G4_w_mul_self_mem_q2
     intro x hx
     rw [CFSG.GH74.Uniqueness.Bender.cartan, Subgroup.mem_inf]
     refine ⟨hDbar_le_borel hx, ?_⟩
-    rw [mem_conjugate_iff]
+    rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
     rw [htInv x hx]
     exact hDbar_le_borel (Dbar.inv_mem hx)
   have hDbar_eq_cartan : Dbar = CFSG.GH74.Uniqueness.Bender.cartan (Q : Subgroup K) t := by
@@ -282,7 +283,7 @@ theorem str83G4_z1_inf_conjugate_w
     rw [h1, ← sup_assoc, show L2 ⊔ (S ⊓ L2) = L2 from sup_eq_left.mpr inf_le_right]
   have hZ1C : Z1 L1 L2 S ≤ Subgroup.centralizer (S : Set G) := by
     rw [hZ1eq]
-    exact (A4.omegaOneCenterOf_le_centerOf S).trans (A4.centerOf_le_centralizer S)
+    exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S).trans (A4.centerOf_le_centralizer S)
   have hZ1wC : CFSG.conjugate (Z1 L1 L2 S) d.w ≤
       Subgroup.centralizer (CFSG.conjugate S d.w : Set G) :=
     CFSG.GorensteinWalter.centralizer_map_le_of_hom (MulAut.conj d.w⁻¹).toMonoidHom
@@ -294,7 +295,7 @@ theorem str83G4_z1_inf_conjugate_w
     · exact inf_le_right.trans hZ1wC
   rw [d.hwTop, hsup2] at hC
   have hZ2w : CFSG.conjugate (Z2 L1 L2 S) d.w = Z2 L1 L2 S := by
-    apply conjugate_eq_self_of_mem_normalizer
+    apply SteinbergBS.conjugate_of_mem_normalizer
     have hwP2 : d.w ∈ P2 L1 L2 S :=
       (sup_le le_sup_left ((le_sup_right : S ≤ bigB L1 L2 S).trans le_sup_right)) d.hwH2
     exact SmithC27.le_normalizer_omegaOneCenterOf_pCoreOf (P2 L1 L2 S) hwP2

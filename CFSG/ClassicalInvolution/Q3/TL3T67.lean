@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL3T66
 public import CFSG.ClassicalInvolution.Q3.TL3T76
 public import CFSG.ClassicalInvolution.Q3.TL3T72C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,48 +13,6 @@ namespace CFSG.ClassicalInvolution.Q3.AE
 open Wr
 
 variable {n : ℕ}
-
-theorem ofPerm_comm_of_supportedOn {σ : Equiv.Perm (Fin n)} {w : Wr n} {s : Set (Fin n)}
-    (hw : SupportedOn w s) (hσ : ∀ x ∈ s, σ x = x) : ofPerm σ * w = w * ofPerm σ := by
-  have hσs : ∀ x, x ∉ s → σ x ∉ s := fun x hx h => hx (by
-    have := σ.injective (hσ _ h)
-    rw [this] at h
-    exact h)
-  have hσi : ∀ x ∈ s, σ.symm x = x := fun x hx => by
-    conv_lhs => rw [← hσ x hx]
-    exact σ.symm_apply_apply x
-  have hσs' : ∀ x, x ∉ s → σ.symm x ∉ s := fun x hx h => hx (by
-    have := hσ _ h
-    rw [Equiv.apply_symm_apply] at this
-    rw [this]
-    exact h)
-  have hws : ∀ x ∈ s, w.perm x ∈ s := fun x hx => by
-    by_contra h
-    have := (hw _ h).2
-    rw [w.perm.injective this] at h
-    exact h hx
-  refine Wr.ext (funext fun i => ?_) ?_
-  · rw [mul_vec, mul_vec]
-    show (0 : ZMod 2) + w.vec (σ.symm i) = w.vec i + 0
-    rw [zero_add, add_zero]
-    by_cases hi : i ∈ s
-    · rw [hσi i hi]
-    · rw [(hw _ hi).1, (hw _ (hσs' i hi)).1]
-  · show σ * w.perm = w.perm * σ
-    refine Equiv.ext fun i => ?_
-    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]
-    by_cases hi : i ∈ s
-    · rw [hσ i hi, hσ _ (hws i hi)]
-    · rw [(hw i hi).2, (hw _ (hσs i hi)).2]
-
-theorem ofPerm_comm_memBar {σ : Equiv.Perm (Fin n)} {α : Finset (Fin n)} (h : α.card = 4)
-    (b : Bool) (hσ : ∀ x ∈ α, σ x = x) :
-    ∀ y ∈ memBar α h b, mkQ n (ofPerm σ) * y = y * mkQ n (ofPerm σ) := by
-  rintro _ ⟨w, hw, rfl⟩
-  have hs := supportedOn_of_mem_memAt hw
-  rw [range_emb] at hs
-  rw [← map_mul, ← map_mul,
-    ofPerm_comm_of_supportedOn hs fun x hx => hσ x (Finset.mem_coe.mp hx)]
 
 end CFSG.ClassicalInvolution.Q3.AE
 
@@ -63,9 +23,6 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTi
 open CFSG.ClassicalInvolution.Q3.TC.Graph
 open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 open CFSG.ComponentClassification.PresentationLocal Amalg
-
-theorem bool_eq_not_of_ne {a b : Bool} (h : a ≠ b) : a = !b := by
-  cases a <;> cases b <;> first | rfl | exact absurd rfl h
 
 variable {G : Type} [Group G] [Finite G] {IH : ℕ → Prop} {Ω : Set (Subgroup G)}
   {K J : Subgroup G} {n : ℕ} {I : AEIdent (orbOf (TC.nbrAdj Ω) K J) n} {D : PairChart Ω K J I}
@@ -110,7 +67,7 @@ theorem conj_g_s₁_mem_orb (hn : 5 ≤ n) {σ : alternatingGroup (Fin (n + 2))}
     (hσ : ∀ x, x ∉ D.γ.map D.ι → (σ : Equiv.Perm (Fin (n + 2))) x = x) :
     E.g * ((E.s₁ σ : ↥(pSpan (centMembers Ω D.u))) : G) * E.g⁻¹ ∈
       pSpan (orbOf (TC.nbrAdj Ω) K J) :=
-  conj_mem_pSpan_of_conj (fun _ hM => E.conjSub_g_mem_orb hM) (E.s₁_mem_orb hn hσ)
+  Sec13.conj_mem_pSpan (fun _ hM => E.conjSub_g_mem_orb hM) (E.s₁_mem_orb hn hσ)
 
 theorem comm_orb_of_three (hS : CSetting 3 IH Ω K J) (hn : 5 ≤ n)
     {σ : alternatingGroup (Fin (n + 2))}
@@ -225,7 +182,7 @@ theorem comm_orb_of_three (hS : CSetting 3 IH Ω K J) (hn : 5 ≤ n)
         by_cases hc : c = D.b
         · subst hc
           exact Or.inl (hH.label_inj M hM J hJπ (hlab.trans D.hlabJ.symm))
-        · have := bool_eq_not_of_ne hc
+        · have := Bool.eq_not_of_ne hc
           subst this
           exact Or.inr (hH.label_inj M hM D.Js D.hJs (hlab.trans D.hlabJs.symm))
       rcases hMJ with rfl | rfl
@@ -256,17 +213,17 @@ theorem comm_orb_of_three (hS : CSetting 3 IH Ω K J) (hn : 5 ≤ n)
       have hM'Ω : M' ∈ Ω := hS.cex.hyp.conjInvariant _ M (hC.orb_subset_omega hM)
       have hM't : conjSub D.t M' = M := conjSub_conjSub_inv D.t M
       have hM'J : ∀ a ∈ M', ∀ b ∈ J, a * b = b * a := by
-        have := comm_conjSub (fun a ha b hb => (hMKc b hb a ha).symm) D.t⁻¹
+        have := MuTab.commute_conjSub (fun a ha b hb => (hMKc b hb a ha).symm) D.t⁻¹
         rwa [hti] at this
       have hM'K : ∀ a ∈ M', ∀ b ∈ K, a * b = b * a := by
-        have := comm_conjSub hMJc D.t⁻¹
+        have := MuTab.commute_conjSub hMJc D.t⁻¹
         rwa [hti'] at this
       have hM'K' : M' ≠ K := by
         intro h
         apply hMJ
         rw [← hM't, h, D.ht]
       have hM'N : M' ∈ omegaNbr Ω K :=
-        (TC.mem_omegaNbr_iff hD.hyp hD.two).mpr ⟨hM'Ω, hM'K', le_normalizer_of_comm hM'K⟩
+        (TC.mem_omegaNbr_iff hD.hyp hD.two).mpr ⟨hM'Ω, hM'K', q_normalizes_of_comm hM'K⟩
       obtain ⟨I'⟩ := hC.nonempty_aeIdent_swap I
       have hM'π : M' ∈ orbOf (TC.nbrAdj Ω) K J := by
         rcases hS.eq_of_mem_omegaNbr_of_five_le hn5 I I' D.hKs D.hKsK D.hKsπ D.hz D.hKsX hM'N
@@ -299,7 +256,7 @@ theorem comm_orb_of_three (hS : CSetting 3 IH Ω K J) (hn : 5 ≤ n)
           by_cases he : e = D.b
           · subst he
             exact hM'J' (hH.label_inj M' hM'π J hJπ (hlabM'.trans D.hlabJ.symm))
-          · have := bool_eq_not_of_ne he
+          · have := Bool.eq_not_of_ne he
             subst this
             exact hM'Js (hH.label_inj M' hM'π D.Js D.hJs (hlabM'.trans D.hlabJs.symm))
         · exact h
@@ -308,7 +265,7 @@ theorem comm_orb_of_three (hS : CSetting 3 IH Ω K J) (hn : 5 ≤ n)
       have hcomm := D.IY.comm_member (by omega) hH₁.card hH₁.conj_mem hH₁.label_inj
         (D.hπY hM'π) (E.s₁ σ) (by
           rw [hlabM'₁, E.hs₁]
-          exact ofPerm_comm_memBar hδ' e' fun x hx => hσ x (Finset.disjoint_left.mp hdisj' hx))
+          exact ofPerm_comm_bar hδ' e' fun x hx => hσ x (Finset.disjoint_left.mp hdisj' hx))
       have hm' : D.t⁻¹ * m * D.t ∈ M' := by
         have := conj_mem_conjSub (n := D.t⁻¹) hm
         rwa [inv_inv] at this

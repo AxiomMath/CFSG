@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8S12Three
 public import CFSG.GroupTheory.TwoWeightCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -53,7 +54,7 @@ theorem isSylowOf_top_of_card {X : Type*} [Group X] [Finite X] {T₀ : Subgroup 
 theorem threeCfg_top_of_syl8 {Y : Type} [Group Y] [Finite Y] {G : Type*} [Group G] [Finite G]
     (Θ : G ≃* MulAut Y) {T W : Subgroup (MulAut Y)} (hcfg : SylCfg Y T W) {k : ℕ}
     (hk : Nat.card ↥T = 2 ^ k) (hG2 : ¬ 2 ^ (k + 1) ∣ Nat.card G) : ThreeCfg (⊤ : Subgroup G) := by
-  have : Finite (MulAut Y) := finite_mulAut' Y
+  have : Finite (MulAut Y) := finite_mulAut_of_finite Y
   have hcardA : Nat.card (MulAut Y) = Nat.card G := (Nat.card_congr Θ.toEquiv).symm
   have hsyl : IsSylowOf 2 T ⊤ :=
     isSylowOf_top_of_card hcfg.t2 (le_of_eq hk.symm) (by rw [hcardA]; exact hG2)

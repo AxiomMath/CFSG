@@ -8,6 +8,7 @@ public import CFSG.LieType.Chevalley.SignKernelComponentBruhat
 public import CFSG.LieType.Steinberg.CentralExt.OrthogonalPerfect
 public import CFSG.LieType.Steinberg.CentralExt.SpinPlusCentrallyClosed
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviPerp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,10 +21,6 @@ namespace TableBExcTwo
 section General
 
 variable {G : Type} [Group G]
-
-theorem centralizer_zpowers_eq (t : G) :
-    Subgroup.centralizer (Subgroup.zpowers t : Set G) = Subgroup.centralizer ({t} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 theorem endNodeAt_of_centralizer_eq {t : G} {D : Subgroup G}
     (hcen : Subgroup.centralizer ({t} : Set G) = Subgroup.zpowers t ⊔ D)
@@ -146,7 +143,7 @@ theorem ggEndNodeElt_E7Two (hF : GGE7TwoRootFusionInput) (hK : Nat.card K = 2) :
   obtain ⟨hcen, -, hXD⟩ := CFSG.SeitzReduction.E7Pilot.centralizer_nonsplit_E7_of_finite
     (X := Subgroup.zpowers (g * t * g⁻¹)) (Subgroup.zpowers_le.mpr hg) (by rw [hX, hK])
     inferInstance
-  rw [centralizer_zpowers_eq] at hcen
+  rw [centralizer_zpowers'] at hcen
   exact ⟨t, endNodeAt_of_conj_centralizer hA htA ht1 g hcen hXD
     CFSG.SeitzReduction.E7Pilot.isQuasisimple_perpLevi_E7
     CFSG.SeitzReduction.E7Pilot.center_perpLevi_E7_eq_bot⟩
@@ -171,7 +168,7 @@ theorem ggEndNodeElt_E8Two (hF : GGE8TwoRootFusionInput) (hK : Nat.card K = 2) :
   obtain ⟨hcen, -, hXD⟩ := CFSG.SeitzReduction.E8Pilot.centralizer_nonsplit_E8
     (X := Subgroup.zpowers (g * t * g⁻¹)) (Subgroup.zpowers_le.mpr hg) (by rw [hX, hK])
     inferInstance
-  rw [centralizer_zpowers_eq] at hcen
+  rw [centralizer_zpowers'] at hcen
   exact ⟨t, endNodeAt_of_conj_centralizer hA htA ht1 g hcen hXD
     CFSG.SeitzReduction.E8Pilot.isQuasisimple_e7Levi
     CFSG.SeitzReduction.E8Pilot.center_e7Levi_eq_bot⟩

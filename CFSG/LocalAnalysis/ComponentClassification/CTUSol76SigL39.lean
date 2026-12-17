@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigComp
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -100,7 +101,7 @@ theorem le_normalizer_wGroup_of_preconnected (h32 : Lemma32FullFor 𝒜) (hG : �
     have h4 := hV.card_four
     rw [show V = ⊥ from eq_bot_iff.mpr fun x hx => (mem_bot).mpr (h x hx), card_bot] at h4
     norm_num at h4
-  have hv2 : orderOf v = 2 := orderOf_eq_two_of_isKleinFour hV hv hv1
+  have hv2 : orderOf v = 2 := Walter.Bender44.orderOf_eq_two_of_isKleinFour hV hv hv1
   have hvY : v ∈ Y := ⟨hVK' hv, fun e he =>
     ((mem_centralizer_iff.mp (hBV (hEB he))) v hv).symm⟩
   have hWv : wGroup E (zpowers v) = wGroup B V := by
@@ -133,7 +134,7 @@ theorem le_normalizer_wGroup_of_preconnected (h32 : Lemma32FullFor 𝒜) (hG : �
         Subgroup.centralizer_le_normalizer (E : Set G) hxY.2
       have hxt : x ∈ normalizer ((zpowers t : Subgroup G) : Set G) := by
         refine Subgroup.centralizer_le_normalizer _ ?_
-        rw [centralizer_zpowers_eq, mem_centralizer_singleton_iff, ht]
+        rw [centralizer_zpowers', mem_centralizer_singleton_iff, ht]
         exact (Commute.self_pow x _).eq
       have h := le_normalizer_wGroup hxE hxt
       rwa [hWt t htY ht2] at h

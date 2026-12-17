@@ -24,7 +24,7 @@ theorem le_pLayerOf_of_comp {H : Subgroup G} {x : G} (hxH : x ∈ H) (hx2 : orde
   have hcentA : centralizer ((zpowers x' : Subgroup ↥H) : Set ↥H) =
       (centralizer ({x} : Set G)).subgroupOf H := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure,
-      IVK.Proofs2.Ivk93Adapt.centralizer_singleton_subgroupOf hxH]
+      centralizer_singleton_subgroupOf hxH]
   have hLA : K.subgroupOf H ≤ centralizer ((zpowers x' : Subgroup ↥H) : Set ↥H) := by
     rw [hcentA]
     intro y hy
@@ -32,7 +32,7 @@ theorem le_pLayerOf_of_comp {H : Subgroup G} {x : G} (hxH : x ∈ H) (hx2 : orde
   have hLsub : CFSG.Open.IsSubnormal (K.subgroupOf H)
       (centralizer ((zpowers x' : Subgroup ↥H) : Set ↥H)) := by
     have h1 : CFSG.Open.IsSubnormal (K.subgroupOf (centralizer ({x} : Set G))) ⊤ :=
-      CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hsub
+      Open.IsSubnormal.of_mathlib hsub
     have h2 : CFSG.Open.IsSubnormal K (centralizer ({x} : Set G)) :=
       (CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff hKC).mp h1
     have h3 := CFSG.ComponentClassification.LBalance.subnormal_subgroupOf h2 H

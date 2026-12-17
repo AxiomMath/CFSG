@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzF53Defs
 public import CFSG.Quasithin.Background.F7
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -128,43 +129,12 @@ theorem le_normalizer_of_commutator_le {K X : Subgroup G} (h : ⁅K, X⁆ ≤ K)
   have := key g⁻¹ (X.inv_mem hg) _ hy
   simpa [mul_assoc] using this
 
-theorem commutator_sup_le {A B C R : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (R : Set G)) (hC : C ≤ Subgroup.normalizer (R : Set G))
-    (hAB : ⁅A, B⁆ ≤ R) (hAC : ⁅A, C⁆ ≤ R) : ⁅A, B ⊔ C⁆ ≤ R := by
-  let N : Subgroup G :=
-    { carrier := {g | g ∈ Subgroup.normalizer (R : Set G) ∧ ∀ a ∈ A, ⁅a, g⁆ ∈ R}
-      one_mem' := ⟨(Subgroup.normalizer (R : Set G)).one_mem, fun a _ => by simp⟩
-      mul_mem' := by
-        rintro g g' ⟨hg, hgR⟩ ⟨hg', hgR'⟩
-        refine ⟨(Subgroup.normalizer (R : Set G)).mul_mem hg hg', fun a ha => ?_⟩
-        have e : ⁅a, g * g'⁆ = ⁅a, g⁆ * (g * ⁅a, g'⁆ * g⁻¹) := by
-          simp only [commutatorElement_def]; group
-        rw [e]
-        exact R.mul_mem (hgR a ha) ((Subgroup.mem_normalizer_iff.mp hg _).mp (hgR' a ha))
-      inv_mem' := by
-        rintro g ⟨hg, hgR⟩
-        refine ⟨(Subgroup.normalizer (R : Set G)).inv_mem hg, fun a ha => ?_⟩
-        have e : ⁅a, g⁻¹⁆ = g⁻¹ * (⁅a, g⁆)⁻¹ * g⁻¹⁻¹ := by
-          simp only [commutatorElement_def]; group
-        rw [e]
-        exact (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (R : Set G)).inv_mem hg) _).mp
-          (R.inv_mem (hgR a ha)) }
-  have hBN : B ≤ N := fun g hg => ⟨hB hg, fun a ha => Subgroup.commutator_le.mp hAB a ha g hg⟩
-  have hCN : C ≤ N := fun g hg => ⟨hC hg, fun a ha => Subgroup.commutator_le.mp hAC a ha g hg⟩
-  have hBC : B ⊔ C ≤ N := sup_le hBN hCN
-  rw [Subgroup.commutator_le]
-  intro a ha g hg
-  exact (hBC hg).2 a ha
-
 private def x5 : Equiv.Perm (Fin 5) := Equiv.swap 0 1 * Equiv.swap 1 2 * Equiv.swap 2 3
 
 private theorem x5_four : x5 ^ 4 = 1 := by decide
 
 private theorem cent_x5 : ∀ a : Equiv.Perm (Fin 5), a * x5 = x5 * a →
     a = 1 ∨ a = x5 ∨ a = x5 ^ 2 ∨ a = x5 ^ 3 := by decide +kernel
-
-private theorem card_perm_five : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm]; simp [Nat.factorial]
 
 theorem exists_noncommuting_of_card_eight {P : Subgroup (Equiv.Perm (Fin 5))}
     (hP : Nat.card P = 8) : ∃ a ∈ P, ∃ b ∈ P, a * b ≠ b * a := by
@@ -236,7 +206,7 @@ structure ZaFacts (H S Z : Subgroup G) : Prop where
 theorem ZaFacts.conj {H S Z : Subgroup G} (h : ZaFacts H S Z) (x : G) :
     ZaFacts (conjSub x H) (conjSub x S) (conjSub x Z) where
   elemAbelian := F7.isElemAbelian_conjSub h.elemAbelian
-  card_eq := by rw [card_conjSub]; exact h.card_eq
+  card_eq := by rw [Loc442Q.card_conjSub_eq]; exact h.card_eq
   normal := conjSub_le_normalizer h.normal
   irred := by
     intro N hNZ hHN
@@ -253,10 +223,10 @@ theorem ZaFacts.conj {H S Z : Subgroup G} (h : ZaFacts H S Z) (x : G) :
       have := congrArg (conjSub x) h3
       rwa [conjSub_inv_conjSub] at this
   card_fix := by
-    rw [conjSub_centralizer, ← conjSub_inf, card_conjSub]
+    rw [conjSub_centralizer, ← conjSub_inf, Loc442Q.card_conjSub_eq]
     exact h.card_fix
   card_comm := by
-    rw [conjSub_commutator, card_conjSub]
+    rw [conjSub_commutator, Loc442Q.card_conjSub_eq]
     exact h.card_comm
   unique2 := by
     intro Y hYS hSN hrel
@@ -284,7 +254,7 @@ theorem ZaFacts.conj {H S Z : Subgroup G} (h : ZaFacts H S Z) (x : G) :
     refine ⟨?_, fun U hUZ hSU hU4 => ?_⟩
     · have e : ⁅conjSub x Z, Y⁆ = conjSub x ⁅Z, conjSub x⁻¹ Y⁆ := by
         rw [← conjSub_commutator, hY]
-      rw [e, card_conjSub]
+      rw [e, Loc442Q.card_conjSub_eq]
       exact h4
     · have hU1 : conjSub x⁻¹ U ≤ Z := by
         have := conjSub_mono x⁻¹ hUZ
@@ -292,7 +262,7 @@ theorem ZaFacts.conj {H S Z : Subgroup G} (h : ZaFacts H S Z) (x : G) :
       have hSU1 : S ≤ Subgroup.normalizer ((conjSub x⁻¹ U : Subgroup G) : Set G) := by
         have := conjSub_le_normalizer (g := x⁻¹) hSU
         rwa [conjSub_conjSub_inv] at this
-      have hU41 : Nat.card ↥(conjSub x⁻¹ U) = 4 := by rw [card_conjSub]; exact hU4
+      have hU41 : Nat.card ↥(conjSub x⁻¹ U) = 4 := by rw [Loc442Q.card_conjSub_eq]; exact hU4
       have h5 := hU _ hU1 hSU1 hU41
       have e : U = conjSub x (conjSub x⁻¹ U) := (conjSub_inv_conjSub x U).symm
       rw [e, h5, ← conjSub_commutator, hY]
@@ -324,24 +294,10 @@ theorem relIndex_pCoreOf_eq_card {X : Subgroup G} {K : Type*} [Group K] (e : OTw
   rw [h3, Subgroup.index_eq_card]
   exact Nat.card_congr e.toEquiv
 
-theorem pCoreOf_subgroupOf (X : Subgroup G) :
-    (pCoreOf 2 X).subgroupOf X = CFSG.Open.pCore 2 ↥X := by
-  unfold pCoreOf Subgroup.subgroupOf
-  exact Subgroup.comap_map_eq_self_of_injective X.subtype_injective _
-
 theorem relIndex_eq_two_pow [Finite G] {S Q : Subgroup G} (hS : IsPGroup 2 S) :
     ∃ n : ℕ, Q.relIndex S = 2 ^ n := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact IsPGroup.index hS (Q.subgroupOf S)
-
-theorem card_perm_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_perm]; simp [Nat.factorial]
-
-theorem omegaOneCenter_le (S : Subgroup G) :
-    quasithinOmegaOneCenter S ≤ S ⊓ Subgroup.centralizer (S : Set G) := by
-  unfold quasithinOmegaOneCenter
-  rw [Subgroup.closure_le]
-  exact fun x hx => hx.1
 
 theorem exists_involution_of_normal [Finite G] {S D : Subgroup G} (hS2 : IsPGroup 2 S)
     (hDS : D ≤ S) (hSD : S ≤ Subgroup.normalizer (D : Set G)) (hD : D ≠ ⊥) :
@@ -388,15 +344,6 @@ theorem exists_involution_of_normal [Finite G] {S D : Subgroup G} (hS2 : IsPGrou
     rw [this, orderOf_one] at hy
     omega
   exact ⟨_, hyD, hyC, hz2, hz1⟩
-
-theorem omegaOneCenter_ne_bot [Finite G] {S : Subgroup G} (hS2 : IsPGroup 2 S) (hSne : S ≠ ⊥) :
-    quasithinOmegaOneCenter S ≠ ⊥ := by
-  obtain ⟨z, hzS, hzC, hz2, hz1⟩ := exists_involution_of_normal hS2 le_rfl
-    (fun _ hg => Subgroup.le_normalizer hg) hSne
-  intro hbot
-  have hmem : z ∈ quasithinOmegaOneCenter S := Subgroup.subset_closure ⟨⟨hzS, hzC⟩, hz2⟩
-  rw [hbot, Subgroup.mem_bot] at hmem
-  exact hz1 hmem
 
 end Basic
 
@@ -521,14 +468,14 @@ theorem S_ne_bot (h : B1Hyp H M S) : S ≠ ⊥ := by
 
 theorem Zb_ne_bot (h : B1Hyp H M S) : VZ S M ≠ ⊥ := by
   rw [h.Zb_eq]
-  exact omegaOneCenter_ne_bot h.sylow_M.2.1 h.S_ne_bot
+  exact quasithinOmegaOneCenter_ne_bot h.sylow_M.2.1 h.S_ne_bot
 
 theorem Zb_eq_inf_centralizer (h : B1Hyp H M S) :
     VZ S M = VZ S H ⊓ Subgroup.centralizer (S : Set G) := by
   have hle : VZ S M ≤ VZ S H ⊓ Subgroup.centralizer (S : Set G) := by
     refine le_inf h.Zb_le_Za ?_
     rw [h.Zb_eq]
-    exact (omegaOneCenter_le S).trans inf_le_right
+    exact (B2F.omegaOneCenter_le_inf_centralizer S).trans inf_le_right
   have hcard : Nat.card (VZ S M) = 2 := by
     have h1 : Nat.card (VZ S M) ≤ 2 := by
       have := Subgroup.card_le_of_le hle
@@ -554,7 +501,7 @@ theorem not_mem_S (h : B1Hyp H M S) {x : G} (hxH : x ∉ H) : x ∉ S := fun hx 
 theorem normalizer_S (h : B1Hyp H M S) : ∀ x ∈ M, conjSub x S = S → x ∈ S := by
   intro x hxM hx
   have hSM := h.S_le_M
-  have hxN : x ∈ Subgroup.normalizer (S : Set G) := mem_normalizer_of_conjSub_eq hx
+  have hxN : x ∈ Subgroup.normalizer (S : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self hx
   have h2 := h.relIndex_Qb_S
   have h3 := h.relIndex_S_M
   have hle : S ≤ M ⊓ Subgroup.normalizer (S : Set G) := le_inf hSM Subgroup.le_normalizer
@@ -583,7 +530,7 @@ theorem sup_conj_S (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxS : x ∉ S) :
   have hnot : ¬ conjSub x S ≤ S := by
     intro hle
     have heq : conjSub x S = S :=
-      Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSub])
+      Subgroup.eq_of_le_of_card_ge hle (by rw [Loc442Q.card_conjSub_eq])
     exact hxS (h.normalizer_S x hx heq)
   have hle2 : S ⊔ conjSub x S ≤ M := sup_le hSM hxM
   have hmul := Subgroup.relIndex_mul_relIndex S (S ⊔ conjSub x S) M le_sup_left hle2
@@ -608,7 +555,7 @@ theorem exists_commutator_not_mem_Qa (h : B1Hyp H M S) :
     rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
     show ι (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥H) (Subgroup.inclusion h.S_le_H a)) = 1 ↔ _
     rw [MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    have := pCoreOf_subgroupOf H
+    have := KGC31.Hex.pCoreOf_subgroupOf' H
     constructor
     · intro hh
       have h2 : Subgroup.inclusion h.S_le_H a ∈ (pCoreOf 2 H).subgroupOf H := by

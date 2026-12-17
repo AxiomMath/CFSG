@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Schreier.Co1WeightChar
 public import CFSG.Sporadic.Mathieu.M11
 public import CFSG.Sporadic.Schreier.Co1SplitLocal
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -104,10 +105,6 @@ theorem C_conj_mem
 
 theorem wStab_le_C :
     wStab ≤ C := fun _ h => h.1
-
-theorem sign_sq {ε : ZMod 3} (h : ε ≠ 0) : ε * ε = 1 := by
-  revert ε
-  decide
 
 theorem charV_E
     (x : E) : charV (γ 0) x = ω ^ (γ 0 ⬝ᵥ eExp x).val := by
@@ -260,7 +257,7 @@ theorem wPerm_range :
         have hm' := cEquiv_val (c * zC)
         rw [map_mul, cEquiv_zC, Subgroup.coe_mul, Units.val_mul, cEquiv_val,
           show (((⟨-1, neg_one_mem_Q⟩ : Q) : GL12) : Mat12) = signedMatrix id (fun _ => 2) from
-            (neg_one_val.trans signedMatrix_two.symm), signedMatrix_mul] at hm'
+            (neg_one_val.trans CertificateChecks.Batch16013.signedMatrix_two_0.symm), signedMatrix_mul] at hm'
         obtain ⟨hp, hε⟩ := signedMatrix_inj hs'
           (fun j => mul_ne_zero (hs j) (by decide)) hm'.symm
         refine ⟨by rw [hp]; exact hp0, ?_⟩

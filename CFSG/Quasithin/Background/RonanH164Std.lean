@@ -15,16 +15,6 @@ namespace CFSG.Quasithin.RonanH163
 open CFSG.Open CFSG.Quasithin CFSG.Monster.Code CFSG.Quasithin.RonanH143 CFSG.Quasithin.H.Mathieu
   CFSG.Quasithin.H.ModChk CFSG.Quasithin.H.Mathieu.H16Pf
 
-theorem mem_rImg_fixO {g : MulAut W10} (hg : g ∈ rImg R fixO) : ∃ t : Fin 16, g = R (koElt t) := by
-  obtain ⟨k, hk, rfl⟩ := Subgroup.mem_map.1 hg
-  obtain ⟨t, ht⟩ := (mem_fixO_iff _).1 (Subgroup.mem_subgroupOf.1 hk)
-  exact ⟨t, congrArg R (Subtype.ext ht)⟩
-
-theorem toW_inv_self (m : ℕ) : (toW 10 m)⁻¹ = toW 10 m := by
-  have h := toW_xor 10 m m
-  rw [Nat.xor_self, toW_zero] at h
-  exact inv_eq_of_mul_eq_one_right h.symm
-
 theorem V5_char :
     ∀ x : W10, x ∈ V5 ↔
       ∀ g ∈ rImg R (KY mog22plus Hstd), g x * x⁻¹ ∈ fixV (rImg R (KY mog22plus Hstd)) := by
@@ -45,11 +35,11 @@ theorem V5_char :
   have hkey : ∀ t : Fin 16,
       R (koElt t) (toW 10 m) * (toW 10 m)⁻¹ = toW 10 (actC10 (koArr t) m ^^^ m) := by
     intro t
-    rw [R_ko, toW_inv_self, toW_xor]
+    rw [R_ko, RonanH154.ftc_inv_self, toW_xor]
   constructor
   · intro hx5 g hg
     rw [hK] at hg
-    obtain ⟨t, rfl⟩ := mem_rImg_fixO hg
+    obtain ⟨t, rfl⟩ := CFSG.Quasithin.RonanH163.ftcw_mem_X hg
     refine (hF _).2 ?_
     have hm5 : m ∈ combos c5 := (toW_mem_V5_iff hm).1 hx5
     have h2 : toW 10 (actC10 (koArr t) m ^^^ m) ∈ V1 :=

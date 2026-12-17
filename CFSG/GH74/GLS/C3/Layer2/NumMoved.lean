@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -12,20 +13,13 @@ open Equiv Perm
   (Finset.univ.filter fun a => g a ≠ a).card
 
 theorem numMoved_eq_card_support {α : Type*} [Fintype α] [DecidableEq α] (g : Perm α) :
-    numMoved g = g.support.card :=
+    numMoved g = g.supportFinset.card :=
   rfl
 
 theorem numMoved_conj {α : Type*} [Fintype α] [DecidableEq α] (g h : Perm α) :
     numMoved (h * g * h⁻¹) = numMoved g := by
   simp only [numMoved_eq_card_support]
-  exact Equiv.Perm.card_support_conj
-
-private theorem exists_cycleType_eq_replicate_two {α : Type*} [Fintype α] [DecidableEq α]
-    {g : Perm α} (hg : orderOf g = 2) :
-    ∃ n : ℕ, g.cycleType = Multiset.replicate (n + 1) 2 := by
-  have hp : (orderOf g).Prime := by rw [hg]; exact Nat.prime_two
-  obtain ⟨n, hn⟩ := Equiv.Perm.cycleType_prime_order hp
-  exact ⟨n, by rw [hn, hg]⟩
+  exact Equiv.Perm.card_supportFinset_conj
 
 private theorem numMoved_eq_of_cycleType_eq_replicate_two {α : Type*} [Fintype α] [DecidableEq α]
     {g : Perm α} {n : ℕ} (hn : g.cycleType = Multiset.replicate (n + 1) 2) :
@@ -55,11 +49,11 @@ theorem numMoved_eq_of_involution_alternating (m : ℕ) (hm : m ≤ 11)
     (g : alternatingGroup (Fin m)) (hg : orderOf g = 2) :
     numMoved (g : Perm (Fin m)) = 4 ∨ numMoved (g : Perm (Fin m)) = 8 := by
   have hg' : orderOf (g : Perm (Fin m)) = 2 := by rw [Subgroup.orderOf_coe]; exact hg
-  obtain ⟨n, hn⟩ := exists_cycleType_eq_replicate_two hg'
+  obtain ⟨n, hn⟩ := exists_cycleType_replicate_two hg'
   have hsign : sign (g : Perm (Fin m)) = 1 := mem_alternatingGroup.1 g.2
   have hcard := numMoved_eq_of_cycleType_eq_replicate_two hn
   have hle : numMoved (g : Perm (Fin m)) ≤ m := by
-    calc numMoved (g : Perm (Fin m)) = (support (g : Perm (Fin m))).card := rfl
+    calc numMoved (g : Perm (Fin m)) = (supportFinset (g : Perm (Fin m))).card := rfl
       _ ≤ Fintype.card (Fin m) := Finset.card_le_univ _
       _ = m := Fintype.card_fin m
   obtain ⟨k, hk⟩ := even_of_sign_eq_one_of_cycleType_eq_replicate_two hn hsign
@@ -70,8 +64,8 @@ theorem isConj_alternating_of_numMoved_eq (m : ℕ) (g h : alternatingGroup (Fin
     (hn : numMoved (g : Perm (Fin m)) = numMoved (h : Perm (Fin m))) : IsConj g h := by
   have hg' : orderOf (g : Perm (Fin m)) = 2 := by rw [Subgroup.orderOf_coe]; exact hg
   have hh' : orderOf (h : Perm (Fin m)) = 2 := by rw [Subgroup.orderOf_coe]; exact hh
-  obtain ⟨n, hgn⟩ := exists_cycleType_eq_replicate_two hg'
-  obtain ⟨n', hhn⟩ := exists_cycleType_eq_replicate_two hh'
+  obtain ⟨n, hgn⟩ := exists_cycleType_replicate_two hg'
+  obtain ⟨n', hhn⟩ := exists_cycleType_replicate_two hh'
   have h1 := numMoved_eq_of_cycleType_eq_replicate_two hgn
   have h2 := numMoved_eq_of_cycleType_eq_replicate_two hhn
   have hnn : n = n' := by omega

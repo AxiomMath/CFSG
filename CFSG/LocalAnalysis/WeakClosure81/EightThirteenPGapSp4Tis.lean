@@ -20,26 +20,26 @@ open Matrix CFSG.LieType.Universal.SpecialLinear
 
 variable {F : Type} [Field F]
 
-private lemma wcgapst_coe_sp4Z (b c : F) :
+public lemma wcgapst_coe_sp4Z (b c : F) :
     (((sp4Z b c : StatedSp 2 F) : GL (Fin 2 ⊕ Fin 2) F) :
       Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) = fromBlocks 1 (sym2 b c 0) 0 1 := by
   rw [sp4Z, coe_tau]
 
-private lemma wcgapst_sp4Z_add (b c b' c' : F) :
+public lemma wcgapst_sp4Z_add (b c b' c' : F) :
     sp4Z b c * sp4Z b' c' = sp4Z (b + b') (c + c') := by
   rw [sp4Z, sp4Z, sp4Z, tau_mul_tau]
   refine tau_congr _ _ ?_
   ext i j
   fin_cases i <;> fin_cases j <;> simp [sym2]
 
-private lemma wcgapst_sp4Z_zero : sp4Z (0 : F) 0 = 1 := by
+public lemma wcgapst_sp4Z_zero : sp4Z (0 : F) 0 = 1 := by
   apply statedSp_ext
   rw [wcgapst_coe_sp4Z]
   rw [show sym2 (0 : F) 0 0 = 0 from by ext i j; fin_cases i <;> fin_cases j <;> simp [sym2],
     fromBlocks_one]
   rfl
 
-private lemma wcgapst_sp4Z_injective {b c b' c' : F} (h : sp4Z b c = sp4Z b' c') :
+public lemma wcgapst_sp4Z_injective {b c b' c' : F} (h : sp4Z b c = sp4Z b' c') :
     b = b' ∧ c = c' := by
   have h' : sym2 b c 0 = sym2 b' c' 0 := by
     apply tau_injective (sym2_transpose b c 0) (sym2_transpose b' c' 0)
@@ -47,10 +47,10 @@ private lemma wcgapst_sp4Z_injective {b c b' c' : F} (h : sp4Z b c = sp4Z b' c')
     exact h
   exact ⟨by simpa [sym2] using congrFun₂ h' 0 0, by simpa [sym2] using congrFun₂ h' 0 1⟩
 
-private lemma wcgapst_sp4Z_mem_unipotent (b c : F) : sp4Z b c ∈ unipotent 2 F :=
+public lemma wcgapst_sp4Z_mem_unipotent (b c : F) : sp4Z b c ∈ unipotent 2 F :=
   tau_mem_unipotent (sym2_transpose b c 0)
 
-private lemma wcgapst_sp4Z_mem_center_iff [Finite F] [CharP F 2] (hF : Nat.card F = 4)
+public lemma wcgapst_sp4Z_mem_center_iff [Finite F] [CharP F 2] (hF : Nat.card F = 4)
     {g : StatedSp 2 F} :
     g ∈ unipotent 2 F ⊓ centralizer ((unipotent 2 F : Subgroup (StatedSp 2 F)) :
         Set (StatedSp 2 F)) ↔ ∃ b c : F, g = sp4Z b c := by
@@ -115,12 +115,6 @@ private noncomputable def wcgapst_S_C : Subgroup (StatedSp 2 F) :=
 
 private noncomputable def wcgapst_S_AB : Subgroup (StatedSp 2 F) :=
   (unipotent 2 F).map (MulAut.conj (wcgapst_nAB (F := F)))
-
-private lemma wcgapst_isSylowIn_unipotent [Finite F] [CharP F 2] :
-    IsSylowIn 2 (unipotent 2 F) ⊤ := by
-  obtain ⟨P, hP⟩ := exists_sylow_unipotent (K := F) 2 2
-  rw [← hP]
-  exact ⟨le_top, P.isPGroup, by rw [Subgroup.relIndex_top_right]; exact P.not_dvd_index⟩
 
 private lemma wcgapst_isSylowIn_map_conj {G : Type*} [Group G]
     {P : Subgroup G} (hP : IsSylowIn 2 P ⊤) (g : G) :

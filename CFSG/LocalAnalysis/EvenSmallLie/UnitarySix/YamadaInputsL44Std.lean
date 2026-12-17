@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaInputsSigma
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndL44
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFourRoots
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -17,7 +19,7 @@ variable {F : Type} [Field F]
 theorem center_SL_four_eq_bot [Finite F] (hF : Nat.card F = 4) : center SL(4, F) = ⊥ := by
   refine eq_bot_iff.2 fun z hz => ?_
   obtain ⟨c, hc4, hc⟩ := exists_scalar_of_mem_center hz
-  have hc3 : (c : F) ^ 3 = 1 := pow_three_eq_one_of_card_four hF c.ne_zero
+  have hc3 : (c : F) ^ 3 = 1 := LinearFieldFour.pow_three_eq_one hF c.ne_zero
   have hc1 : (c : F) = 1 := by
     have h4 : (c : F) ^ 4 = 1 := by rw [← Units.val_pow_eq_pow_val, hc4, Units.val_one]
     have h := pow_succ (c : F) 3
@@ -119,7 +121,7 @@ theorem pstd_eq : (unitriangular 4 F).map (cJ F).toMonoidHom = YamadaEnd.pstd F 
   · rw [YamadaEnd.pstd, closure_le]
     rintro _ ⟨i, j, h, c, hji, rfl⟩
     refine ⟨SpecialLinearGroup.transvection (Fin.rev_injective.ne h) c,
-      transvection_mem_unitriangular (Fin.rev_lt_rev.mpr hji) c, ?_⟩
+      QuasithinUnique.K1.transvection_mem_unitriangular (Fin.rev_lt_rev.mpr hji) c, ?_⟩
     change cJ F (SpecialLinearGroup.transvection (Fin.rev_injective.ne h) c) = _
     rw [cJ_transvection]
     exact Subtype.ext (by simp only [SpecialLinearGroup.transvection_coe, Fin.rev_rev])

@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
 
 public section
 
@@ -23,7 +24,7 @@ theorem rowSOf148_spor_of_oPrime {s : TauCeti.SporadicName}
       Nonempty (S ≃* Blueprint.NativeSporadic.Carrier s) → OPrimeCoreTrivialAt 3 S) :
     RowSOf148 (Spor s) :=
   rowSOf148_spor hb fun S _ _ hs hna ⟨e⟩ =>
-    rowS148_of_pPrimeCore_eq_bot (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    rowS148_of_pPrimeCore_eq_bot (center_eq_bot_of_nonabelian hna)
       (RonanK429H.not_three_dvd_outer_of_mulEquiv e (hout (Finite.of_equiv S e.toEquiv)))
       (h S hs ⟨e⟩)
 

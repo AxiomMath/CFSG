@@ -47,7 +47,7 @@ theorem s1LeafCompBarHigh_of_KL5
       rw [this, map_one]
     have hcb1 : proj c ⟨c, hccC⟩ ≠ 1 := by
       intro h
-      have := S45.eq_one_of_proj_eq_one_of_sq hccC h hc2'
+      have := BProg.B3.Thm9S45Fusion.eq_one_of_proj_one_sq hccC h hc2'
       rw [this, orderOf_one] at hc2
       exact absurd hc2 (by norm_num)
     have hcbt : proj c ⟨c, hccC⟩ = t := (hinvB _ hcbB hcb2).resolve_left hcb1

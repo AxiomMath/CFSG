@@ -64,7 +64,7 @@ private theorem presentationGenerator_coe (i : Fin 2) :
           (PermutationNative.inputs ()).fwd[i.val]!) := by
   unfold presentationGenerator
   exact FreeGroup.lift_unique (f := fun k : Fin 2 => ksPerm k)
-    (Khat.subtype.comp (FreeGroup.lift ksIn)) (fun k => rfl)
+    (Khat.subtype.comp (FreeGroup.lift ksIn)) (fun k => by simp [ksIn])
 
 private theorem coe_lift_presentationGenerator (x : FreeGroup (Fin 2)) :
     ((FreeGroup.lift presentationGenerator) x : Equiv.Perm (Fin 2688)) =
@@ -422,6 +422,7 @@ theorem pointEmbedding_val
     (pointEmbedding hcheck x).val = (PermutationNative.inputs ()).pts[x.val]! := by
   exact pointEmbeddingFun_val hcheck x
 
+set_option maxRecDepth 100000 in
 theorem ksPerm_pointEmbedding
     (hcheck : PermutationNative.bridgeCheck
       (CFSG.LieType.Multipliers.L34.coverWs.map

@@ -10,6 +10,11 @@ public import CFSG.Sporadic.HeldB.IndexTwo
 public import CFSG.Sporadic.HNSchreier.Schreier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogSchreierCases
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSporadicCasesC
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SporadicSchreierDispatch
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SporadicSchreierDispatch_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SporadicSchreierDispatch_3
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SporadicSchreierDispatch_4
+import CFSG.Shared.Sporadic.Schreier.J4SCatalog
 
 public section
 
@@ -54,7 +59,7 @@ theorem kProper_component_local_B_of_open_core
     oddCore G = ⊥ ∧ ComponentType.LocalBProperty G :=
   kProper_component_local_B_of_open BMCase.sporadicSchreierCase_B hM oB oM
     (fun G _ _ _ hnonab S hrank hcore =>
-      CFSG.Milestones.cl_lit_aschbacher_proper_two_generated_core G hnonab S hrank hcore)
+      ProperTwoGeneratedCore.Lemma37.aschbacher_proper_two_generated_core G hnonab S hrank hcore)
     hGH htriple G hK hcomp
 
 end CFSG.ComponentClassification.KProperRelativeB

@@ -134,16 +134,6 @@ theorem rootPair_of_f4NeBool {r s : Fin Tag.F4.rank → ℤ} (hr : IsRoot .F4 r)
   simp only [f4NeBool, Bool.and_eq_true, bne_iff_ne, ne_eq] at h
   exact ⟨hr, hs, fun e => h.1 (congrArg List.ofFn e), fun e => h.2 (congrArg List.ofFn e)⟩
 
-theorem eq_zero_or_eq_one_of_card_eq_two {K : Type} [Field K] (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card c
-  rw [← Nat.card_eq_fintype_card, hK, sq] at h
-  have h' : c * (c - 1) = 0 := by rw [mul_sub, h, mul_one, sub_self]
-  rcases mul_eq_zero.1 h' with h0 | h1
-  · exact Or.inl h0
-  · exact Or.inr (sub_eq_zero.1 h1)
-
 @[expose] def f4ParabolicOne : List ℕ := List.range' 15 33
 
 @[expose] def f4ParabolicOneDeriv : List (ℕ × ℕ × ℕ × ℕ) :=
@@ -242,7 +232,7 @@ theorem mem_of_mem_posUnipotent_of_forall_xr (hK : Nat.card K = 2)
     (h : ∀ p, 24 ≤ p → p ≤ 47 → xr (K := K) (orbitCertRoot .F4 p) ∈ H)
     {u : adjointGroup .F4 K} (hu : (u : ModGL .F4 K) ∈ posUnipotent .F4 K) : u ∈ H := by
   refine mem_of_mem_posUnipotent_of_forall_f4x (fun p hp hp' c => ?_) hu
-  rcases eq_zero_or_eq_one_of_card_eq_two hK c with rfl | rfl
+  rcases ClassicalInvolution.WeakCT.eq_zero_or_one_of_card_two hK c with rfl | rfl
   · convert one_mem H
     exact Subtype.ext (f4x_zero p)
   · exact h p hp hp'

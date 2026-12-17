@@ -10,11 +10,6 @@ open CFSG.HardMathSupport.Dickson.I271
 
 variable {G : Type*} [Group G]
 
-theorem closure_pair_eq (u v : G) :
-    Subgroup.closure ({u, v} : Set G) = Subgroup.zpowers u ⊔ Subgroup.zpowers v := by
-  rw [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
-    ← Subgroup.zpowers_eq_closure]
-
 theorem zpowers_pow_eq {u : G} (hu : orderOf u = 13) {n : ℕ} (hn : n % 13 ≠ 0) :
     Subgroup.zpowers (u ^ n) = Subgroup.zpowers u := by
   apply le_antisymm

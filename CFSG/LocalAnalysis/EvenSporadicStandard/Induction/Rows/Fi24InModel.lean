@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Fi24InPinned
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -39,10 +43,10 @@ theorem fi24in_base {Y : Type} [Group Y] [Finite Y] (hY : IsSporadic Y .Fi24Prim
       show φ (e1 uY) = _
       rw [hc', map_mul, map_mul, map_inv, h3]
     refine fi24in_base_of_equiv (e1.trans φ) fi24in_base_pinned (φ c') h2 hKu hKp ?_
-    rw [fi24in_card_subgroupOf fi24in_LE_le_JR, card_LE]
+    rw [toAConfig_aux_card fi24in_LE_le_JR, card_LE]
     omega
   · exfalso
-    have hC := CFSG.Sporadic.FischerOddCore.card_centralizer_of_isConj h
+    have hC := fi_card_centralizer_of_isConj h
     have hle : KY.map e1.toMonoidHom ≤ centralizer ({e1 uY} : Set ↥J) := by
       rintro _ ⟨k, hk, rfl⟩
       rw [mem_centralizer_singleton_iff]

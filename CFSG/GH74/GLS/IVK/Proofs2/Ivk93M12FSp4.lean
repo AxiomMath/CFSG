@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12Leaves
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerB
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -186,24 +187,17 @@ theorem not_isSolvable_of_quasisimple_le {G : Type*} [Group G] {C H : Subgroup G
   have := CFSG.LocalCores.isQuasisimple_nontrivial hH
   exact Group.IsPerfect.not_isSolvable ↥H hs
 
-theorem isQuasisimple_Lsub_of_card {K : Type} [Field K] [Finite K] (h4 : 4 ≤ Nat.card K) :
-    CFSG.IsQuasisimple (Lsub K) := by
-  have hL : Lsub K = ((proj 2 K).comp (diagSL K)).range := by
-    rw [Lsub, MonoidHom.range_comp]
-  rw [hL]
-  exact isQuasisimple_range_comp h4 (diagSL K) (ker_proj_comp_diagSL (K := K))
-
 theorem psp4_not_isSolvable_centralizer {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F))
     (h5 : 5 ≤ Nat.card F) {u : StatedProj (StatedSp 2 F)} (hu : orderOf u = 2) :
     ¬ Group.IsSolvable ↥(centralizer ({u} : Set (StatedProj (StatedSp 2 F)))) := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card F := by omega
   obtain ⟨g, hg⟩ := exists_conj_of_orderOf_eq_two hodd hu
   intro hs
   let φ : StatedProj (StatedSp 2 F) ≃* StatedProj (StatedSp 2 F) := MulAut.conj g⁻¹
   have hφu : φ u = g⁻¹ * u * g := by simp [φ]
   have hs' : Group.IsSolvable ↥(centralizer ({φ u} : Set (StatedProj (StatedSp 2 F)))) := by
-    rw [← map_centralizer_singleton φ u]
+    rw [← map_centralizer_singleton_eq φ u]
     exact Group.isSolvable_of_surjective (f := φ.toMonoidHom.subgroupMap (centralizer {u}))
       (φ.toMonoidHom.subgroupMap_surjective _)
   rw [hφu] at hs'
@@ -212,7 +206,7 @@ theorem psp4_not_isSolvable_centralizer {F : Type} [Field F] [Finite F] (hodd : 
     exact not_isSolvable_of_quasisimple_le (isQuasisimple_E1 h2 h4)
       ((E1_le_X0 h2).trans X0_le_centralizer) hs'
   · rw [hg] at hs'
-    exact not_isSolvable_of_quasisimple_le (isQuasisimple_Lsub_of_card h4) Lsub_le_centralizer hs'
+    exact not_isSolvable_of_quasisimple_le (CatFactsSp4.isQuasisimple_Lsub h4) Lsub_le_centralizer hs'
 
 end Ivk93M12FSp4
 
@@ -236,7 +230,7 @@ theorem ivk93m12_sp4 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
       exact hD.central.1
     refine psp4_not_isSolvable_centralizer hodd h5 hord ?_
     have := hD.solvable
-    rw [← map_centralizer_singleton e y]
+    rw [← map_centralizer_singleton_eq e y]
     exact Group.isSolvable_of_surjective (f := e.toMonoidHom.subgroupMap (centralizer {y}))
       (e.toMonoidHom.subgroupMap_surjective _)
 

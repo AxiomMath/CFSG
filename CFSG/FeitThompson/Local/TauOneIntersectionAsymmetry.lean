@@ -29,6 +29,12 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -119,14 +125,14 @@ theorem false_of_hall_position_of_regular_tau_one_sylow
       (QuotientGroup.quotientMulEquivOfEq (subgroupOf_betaCore_commutator hG6 hL₀ hSL).symm)
   have _i6 : ((betaCore L₀).subgroupOf L₀).Normal := betaCore_normal_subgroupOf L₀
   have _i7 : ((⁅L₀, L₀⁆ : Subgroup G).subgroupOf L₀).Normal :=
-    CFSG.FeitThompson.normal_subgroupOf_commutator_self L₀
+    normal_commutator_subgroupOf L₀
   have _i8 : (((betaCore L₀).subgroupOf L₀).subgroupOf
       ((⁅L₀, L₀⁆ : Subgroup G).subgroupOf L₀)).Normal := Subgroup.Normal.subgroupOf _i6 _
   have hnil : Group.IsNilpotent (↥((⁅L₀, L₀⁆ : Subgroup G).subgroupOf L₀) ⧸
       ((betaCore L₀).subgroupOf L₀).subgroupOf ((⁅L₀, L₀⁆ : Subgroup G).subgroupOf L₀)) :=
     Group.nilpotent_of_mulEquiv (_h := hnil0)
       (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe (Subgroup.commutator_le_self L₀))
-        (map_subgroupOf_subgroupOfEquivOfLe (Subgroup.commutator_le_self L₀))).symm
+        (map_subgroupOfEquivOfLe_subgroupOf (Subgroup.commutator_le_self L₀))).symm
   have hcommeq : _root_.commutator ↥L₀ = (⁅L₀, L₀⁆ : Subgroup G).subgroupOf L₀ :=
     commutator_eq_subgroupOf_commutator L₀
   have hDle : (betaCore L₀).subgroupOf L₀ ≤ _root_.commutator ↥L₀ := by
@@ -143,11 +149,11 @@ theorem false_of_hall_position_of_regular_tau_one_sylow
       (Q := Q.subgroupOf L₀) (V := V.subgroupOf L₀)
       (by rw [hcommeq]; exact Subgroup.comap_mono hQcomm)
       hQp.comap_subtype
-      (by rw [natCard_subgroupOf_of_le hVL]; exact hVcop)
-      (le_normalizer_subgroupOf hQnV)
+      (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hVL]; exact hVcop)
+      (normalizer_subgroupOf_of_le hQnV)
   have hVQ : ⁅V, Q⁆ ≤ betaCore L₀ := by
-    rw [commutator_subgroupOf hVL hQL] at hcomm207
-    exact le_of_subgroupOf_le_subgroupOf
+    rw [rcs_commutator_subgroupOf hVL hQL] at hcomm207
+    exact LocalCores.le_of_subgroupOf_le
       ((Subgroup.commutator_mono hVL hQL).trans (Subgroup.commutator_le_self L₀)) hcomm207
   have hXQ_L : ⁅X, Q⁆ ≤ betaCore L₀ := (Subgroup.commutator_mono hXV le_rfl).trans hVQ
   have hXQ_M : ⁅X, Q⁆ ≤ betaCore M₀ :=

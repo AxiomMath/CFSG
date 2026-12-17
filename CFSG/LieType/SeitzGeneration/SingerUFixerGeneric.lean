@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.SeitzGeneration.SingerUCayley
 public import CFSG.LieType.SeitzGeneration.SingerUNorms
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -146,7 +148,7 @@ theorem singerUG_norm_false (h : UnitaryFieldData ℓ f K) {n s0 s1 : K} (hn : h
     (hn2 : n * n ≠ 1) (hs0 : h.norm s0 = 1) (hs1 : h.norm s1 = 1) (hrel : s1 = n * s0) :
     False := by
   have h1 : h.norm s1 = (n * n) * h.norm s0 := by
-    rw [hrel, singerU_norm_mul, UnitaryFieldData.norm, hn]
+    rw [hrel, ClassicalGroups.UnitaryFlag.norm_mul_eq, UnitaryFieldData.norm, hn]
   rw [hs0, hs1, mul_one] at h1
   exact hn2 h1.symm
 
@@ -185,24 +187,12 @@ theorem singerUG_p5_alg (h : UnitaryFieldData ℓ f K) {n s2 s3 s4 : K} (hn : h.
     rw [map_mul, h.bar_bar]
     linear_combination (s3 * h.bar s3) * hs4 + hs3
   have hξ' : (s4 * h.bar s3) + (s4 * h.bar s3)⁻¹ = -2 := by
-    rw [← singerU_bar_eq_inv_of_norm_one h hξN, map_mul, h.bar_bar]
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KGen.U3Gen.bar_eq_inv_of_norm_one h hξN, map_mul, h.bar_bar]
     linear_combination hsum
   have hξ1 : s4 * h.bar s3 = -1 := singerU_eq_neg_one_of_add_inv h hξN hξ'
   have h43 : s4 = -s3 := by linear_combination s3 * hξ1 - s4 * hs3
   have hm : n * (s2 + s3) = 0 := by linear_combination (-1 : K) * hrel + h43
   exact (mul_eq_zero.mp hm).resolve_left hn0
-
-theorem singerUG_val_one {p : ℕ} [NeZero p] (hp : 1 < p) : ((1 : Fin p) : ℕ) = 1 := by
-  rw [Fin.val_one', Nat.mod_eq_of_lt hp]
-
-theorem singerUG_one_ne_zero {p : ℕ} [NeZero p] (hp : 1 < p) : (1 : Fin p) ≠ 0 := by
-  intro h0
-  have := congrArg Fin.val h0
-  rw [singerUG_val_one hp] at this
-  simp at this
-
-theorem singerUG_ne_of_val_ne {p : ℕ} {x y : Fin p} (hxy : (x : ℕ) ≠ (y : ℕ)) : x ≠ y :=
-  fun e => hxy (by rw [e])
 
 theorem singerUG_beta_zero_ne (h : UnitaryFieldData ℓ f K) {p : ℕ} [NeZero p] (hodd : Odd p)
     (hp3 : 3 ≤ p) {c ε : K} (hc : c ≠ 0) (hE : h.bar ε ^ p + c ≠ 0)
@@ -337,11 +327,11 @@ theorem singerUG_three_coords (h : UnitaryFieldData ℓ f K) {p : ℕ} [NeZero p
     have hw3 : w ((3 : ℕ) : Fin p) = 0 := by
       by_contra hne
       exact H3 ⟨1, ((p - 1 : ℕ) : Fin p), ((3 : ℕ) : Fin p),
-        singerUG_ne_of_val_ne (by rw [singerUG_val_one (p := p) (by omega),
+        Fin.ne_of_val_ne (by rw [StandardType.ggSecFiveBSp_fin_val_one (n := p) (by omega),
           singerUG_val_natCast (k := p - 1) (by omega)]; omega),
-        singerUG_ne_of_val_ne (by rw [singerUG_val_one (p := p) (by omega),
+        Fin.ne_of_val_ne (by rw [StandardType.ggSecFiveBSp_fin_val_one (n := p) (by omega),
           singerUG_val_natCast (k := 3) (by omega)]; omega),
-        singerUG_ne_of_val_ne (by rw [singerUG_val_natCast (k := p - 1) (by omega),
+        Fin.ne_of_val_ne (by rw [singerUG_val_natCast (k := p - 1) (by omega),
           singerUG_val_natCast (k := 3) (by omega)]; omega),
         hP1, hPl, hne⟩
     have hLA : (companionMat p c *ᵥ w) ((p - 1 : ℕ) : Fin p) = 0 := by
@@ -369,19 +359,19 @@ theorem singerUG_three_coords (h : UnitaryFieldData ℓ f K) {p : ℕ} [NeZero p
     exact hsum hp hfin
   · rcases hP4 with h3 | h4
     · exact ⟨1, ((p - 1 : ℕ) : Fin p), ((3 : ℕ) : Fin p),
-        singerUG_ne_of_val_ne (by rw [singerUG_val_one (p := p) (by omega),
+        Fin.ne_of_val_ne (by rw [StandardType.ggSecFiveBSp_fin_val_one (n := p) (by omega),
           singerUG_val_natCast (k := p - 1) (by omega)]; omega),
-        singerUG_ne_of_val_ne (by rw [singerUG_val_one (p := p) (by omega),
+        Fin.ne_of_val_ne (by rw [StandardType.ggSecFiveBSp_fin_val_one (n := p) (by omega),
           singerUG_val_natCast (k := 3) (by omega)]; omega),
-        singerUG_ne_of_val_ne (by rw [singerUG_val_natCast (k := p - 1) (by omega),
+        Fin.ne_of_val_ne (by rw [singerUG_val_natCast (k := p - 1) (by omega),
           singerUG_val_natCast (k := 3) (by omega)]; omega),
         hP1, hPl, h3⟩
     · exact ⟨1, ((p - 1 : ℕ) : Fin p), ((4 : ℕ) : Fin p),
-        singerUG_ne_of_val_ne (by rw [singerUG_val_one (p := p) (by omega),
+        Fin.ne_of_val_ne (by rw [StandardType.ggSecFiveBSp_fin_val_one (n := p) (by omega),
           singerUG_val_natCast (k := p - 1) (by omega)]; omega),
-        singerUG_ne_of_val_ne (by rw [singerUG_val_one (p := p) (by omega),
+        Fin.ne_of_val_ne (by rw [StandardType.ggSecFiveBSp_fin_val_one (n := p) (by omega),
           singerUG_val_natCast (k := 4) (by omega)]; omega),
-        singerUG_ne_of_val_ne (by rw [singerUG_val_natCast (k := p - 1) (by omega),
+        Fin.ne_of_val_ne (by rw [singerUG_val_natCast (k := p - 1) (by omega),
           singerUG_val_natCast (k := 4) (by omega)]; omega),
         hP1, hPl, h4⟩
 
@@ -412,7 +402,7 @@ theorem singerUG_mem_rest {p : ℕ} [NeZero p] (hp : 5 ≤ p) (j : Fin p) :
   rw [singerUG_ne_iff_val (y := ((p - 2 : ℕ) : Fin p)) (singerUG_val_natCast (by omega)),
     singerUG_ne_iff_val (y := 2) (singerUG_val_two (by omega)),
     singerUG_ne_iff_val (y := ((p - 1 : ℕ) : Fin p)) (singerUG_val_natCast (by omega)),
-    singerUG_ne_iff_val (y := 1) (singerUG_val_one (by omega)),
+    singerUG_ne_iff_val (y := 1) (StandardType.ggSecFiveBSp_fin_val_one (by omega)),
     singerUG_ne_iff_val (y := 0) (Fin.val_zero p)]
   omega
 
@@ -422,9 +412,9 @@ theorem singerUG_sum_split {M : Type} [AddCommMonoid M] {p : ℕ} [NeZero p] (hp
       ∑ j ∈ singerUG_rest p, F j := by
   have m1 : (1 : Fin p) ∈ Finset.univ.erase (0 : Fin p) :=
     Finset.mem_erase.mpr ⟨(singerUG_ne_iff_val (y := 0) (Fin.val_zero p)).mpr (by
-      rw [singerUG_val_one (by omega)]; omega), Finset.mem_univ _⟩
+      rw [StandardType.ggSecFiveBSp_fin_val_one (by omega)]; omega), Finset.mem_univ _⟩
   have m2 : ((p - 1 : ℕ) : Fin p) ∈ (Finset.univ.erase (0 : Fin p)).erase 1 :=
-    Finset.mem_erase.mpr ⟨(singerUG_ne_iff_val (y := 1) (singerUG_val_one (by omega))).mpr (by
+    Finset.mem_erase.mpr ⟨(singerUG_ne_iff_val (y := 1) (StandardType.ggSecFiveBSp_fin_val_one (by omega))).mpr (by
       rw [singerUG_val_natCast (by omega)]; omega), Finset.mem_erase.mpr ⟨
         (singerUG_ne_iff_val (y := 0) (Fin.val_zero p)).mpr (by
           rw [singerUG_val_natCast (by omega)]; omega), Finset.mem_univ _⟩⟩
@@ -432,7 +422,7 @@ theorem singerUG_sum_split {M : Type} [AddCommMonoid M] {p : ℕ} [NeZero p] (hp
       ((p - 1 : ℕ) : Fin p)) := by
     refine Finset.mem_erase.mpr ⟨(singerUG_ne_iff_val (y := ((p - 1 : ℕ) : Fin p))
       (singerUG_val_natCast (by omega))).mpr (by rw [singerUG_val_two (by omega)]; omega),
-      Finset.mem_erase.mpr ⟨(singerUG_ne_iff_val (y := 1) (singerUG_val_one (by omega))).mpr (by
+      Finset.mem_erase.mpr ⟨(singerUG_ne_iff_val (y := 1) (StandardType.ggSecFiveBSp_fin_val_one (by omega))).mpr (by
         rw [singerUG_val_two (by omega)]; omega), Finset.mem_erase.mpr ⟨
           (singerUG_ne_iff_val (y := 0) (Fin.val_zero p)).mpr (by
             rw [singerUG_val_two (by omega)]; omega), Finset.mem_univ _⟩⟩⟩
@@ -442,7 +432,7 @@ theorem singerUG_sum_split {M : Type} [AddCommMonoid M] {p : ℕ} [NeZero p] (hp
       (by rw [singerUG_val_natCast (by omega)]; omega), Finset.mem_erase.mpr ⟨
       (singerUG_ne_iff_val (y := ((p - 1 : ℕ) : Fin p)) (singerUG_val_natCast (by omega))).mpr
         (by rw [singerUG_val_natCast (by omega)]; omega), Finset.mem_erase.mpr ⟨
-        (singerUG_ne_iff_val (y := 1) (singerUG_val_one (by omega))).mpr (by
+        (singerUG_ne_iff_val (y := 1) (StandardType.ggSecFiveBSp_fin_val_one (by omega))).mpr (by
           rw [singerUG_val_natCast (by omega)]; omega), Finset.mem_erase.mpr ⟨
           (singerUG_ne_iff_val (y := 0) (Fin.val_zero p)).mpr (by
             rw [singerUG_val_natCast (by omega)]; omega), Finset.mem_univ _⟩⟩⟩⟩
@@ -458,9 +448,9 @@ theorem singerUG_prod_split {M : Type} [CommMonoid M] {p : ℕ} [NeZero p] (hp :
       ∏ j ∈ singerUG_rest p, F j := by
   have m1 : (1 : Fin p) ∈ Finset.univ.erase (0 : Fin p) :=
     Finset.mem_erase.mpr ⟨(singerUG_ne_iff_val (y := 0) (Fin.val_zero p)).mpr (by
-      rw [singerUG_val_one (by omega)]; omega), Finset.mem_univ _⟩
+      rw [StandardType.ggSecFiveBSp_fin_val_one (by omega)]; omega), Finset.mem_univ _⟩
   have m2 : ((p - 1 : ℕ) : Fin p) ∈ (Finset.univ.erase (0 : Fin p)).erase 1 :=
-    Finset.mem_erase.mpr ⟨(singerUG_ne_iff_val (y := 1) (singerUG_val_one (by omega))).mpr (by
+    Finset.mem_erase.mpr ⟨(singerUG_ne_iff_val (y := 1) (StandardType.ggSecFiveBSp_fin_val_one (by omega))).mpr (by
       rw [singerUG_val_natCast (by omega)]; omega), Finset.mem_erase.mpr ⟨
         (singerUG_ne_iff_val (y := 0) (Fin.val_zero p)).mpr (by
           rw [singerUG_val_natCast (by omega)]; omega), Finset.mem_univ _⟩⟩
@@ -468,7 +458,7 @@ theorem singerUG_prod_split {M : Type} [CommMonoid M] {p : ℕ} [NeZero p] (hp :
       ((p - 1 : ℕ) : Fin p)) := by
     refine Finset.mem_erase.mpr ⟨(singerUG_ne_iff_val (y := ((p - 1 : ℕ) : Fin p))
       (singerUG_val_natCast (by omega))).mpr (by rw [singerUG_val_two (by omega)]; omega),
-      Finset.mem_erase.mpr ⟨(singerUG_ne_iff_val (y := 1) (singerUG_val_one (by omega))).mpr (by
+      Finset.mem_erase.mpr ⟨(singerUG_ne_iff_val (y := 1) (StandardType.ggSecFiveBSp_fin_val_one (by omega))).mpr (by
         rw [singerUG_val_two (by omega)]; omega), Finset.mem_erase.mpr ⟨
           (singerUG_ne_iff_val (y := 0) (Fin.val_zero p)).mpr (by
             rw [singerUG_val_two (by omega)]; omega), Finset.mem_univ _⟩⟩⟩
@@ -478,7 +468,7 @@ theorem singerUG_prod_split {M : Type} [CommMonoid M] {p : ℕ} [NeZero p] (hp :
       (by rw [singerUG_val_natCast (by omega)]; omega), Finset.mem_erase.mpr ⟨
       (singerUG_ne_iff_val (y := ((p - 1 : ℕ) : Fin p)) (singerUG_val_natCast (by omega))).mpr
         (by rw [singerUG_val_natCast (by omega)]; omega), Finset.mem_erase.mpr ⟨
-        (singerUG_ne_iff_val (y := 1) (singerUG_val_one (by omega))).mpr (by
+        (singerUG_ne_iff_val (y := 1) (StandardType.ggSecFiveBSp_fin_val_one (by omega))).mpr (by
           rw [singerUG_val_natCast (by omega)]; omega), Finset.mem_erase.mpr ⟨
           (singerUG_ne_iff_val (y := 0) (Fin.val_zero p)).mpr (by
             rw [singerUG_val_natCast (by omega)]; omega), Finset.mem_univ _⟩⟩⟩⟩
@@ -493,33 +483,22 @@ theorem singerUG_mid_norm (h : UnitaryFieldData ℓ f K) {p : ℕ} (j : Fin p) :
   unfold singerUG_mid
   split_ifs <;> simp [UnitaryFieldData.norm]
 
-theorem singerUG_norm_neg (h : UnitaryFieldData ℓ f K) (x : K) : h.norm (-x) = h.norm x := by
-  simp [UnitaryFieldData.norm]
-
 theorem singerUG_s_norm (h : UnitaryFieldData ℓ f K) {p : ℕ} [NeZero p] {A ρ E : K}
     (hA : h.norm A = 1) (hρ : h.norm ρ = 1) (hE : h.norm E = 1) (j : Fin p) :
     h.norm (singerUG_s K A ρ E j) = 1 := by
   unfold singerUG_s
   split_ifs
-  · rw [singerU_norm_mul, norm_inv_eq, hA, hE, inv_one, mul_one]
-  · rw [singerU_norm_pow, hE, one_pow]
+  · rw [ClassicalGroups.UnitaryFlag.norm_mul_eq, norm_inv_eq, hA, hE, inv_one, mul_one]
+  · rw [RankThree.PartTwo.Sec4.WitnessU4.unitaryNorm_pow, hE, one_pow]
   · rw [norm_inv_eq, hE, inv_one]
-  · rw [singerUG_norm_neg, singerU_norm_pow, hE, one_pow]
-  · rw [singerU_norm_mul, norm_inv_eq, hρ, hE, inv_one, mul_one]
+  · rw [singerUG_norm_neg, RankThree.PartTwo.Sec4.WitnessU4.unitaryNorm_pow, hE, one_pow]
+  · rw [ClassicalGroups.UnitaryFlag.norm_mul_eq, norm_inv_eq, hρ, hE, inv_one, mul_one]
   · exact singerUG_mid_norm h j
-
-theorem singerUG_two_ne_zero {p : ℕ} [NeZero p] (hp : 3 ≤ p) : (2 : Fin p) ≠ 0 :=
-  (singerUG_ne_iff_val (x := (2 : Fin p)) (y := 0) (Fin.val_zero p)).mpr
-    (by rw [singerUG_val_two hp]; omega)
-
-theorem singerUG_two_ne_one {p : ℕ} [NeZero p] (hp : 3 ≤ p) : (2 : Fin p) ≠ 1 :=
-  (singerUG_ne_iff_val (x := (2 : Fin p)) (y := 1) (singerUG_val_one (by omega))).mpr
-    (by rw [singerUG_val_two hp]; omega)
 
 theorem singerUG_pm1_ne (p : ℕ) [NeZero p] (hp : 5 ≤ p) :
     ((p - 1 : ℕ) : Fin p) ≠ 0 ∧ ((p - 1 : ℕ) : Fin p) ≠ 1 ∧ ((p - 1 : ℕ) : Fin p) ≠ 2 := by
   refine ⟨(singerUG_ne_iff_val (y := 0) (Fin.val_zero p)).mpr ?_,
-    (singerUG_ne_iff_val (y := 1) (singerUG_val_one (by omega))).mpr ?_,
+    (singerUG_ne_iff_val (y := 1) (StandardType.ggSecFiveBSp_fin_val_one (by omega))).mpr ?_,
     (singerUG_ne_iff_val (y := 2) (singerUG_val_two (by omega))).mpr ?_⟩ <;>
     rw [singerUG_val_natCast (by omega)] <;> omega
 
@@ -527,7 +506,7 @@ theorem singerUG_pm2_ne (p : ℕ) [NeZero p] (hp : 5 ≤ p) :
     ((p - 2 : ℕ) : Fin p) ≠ 0 ∧ ((p - 2 : ℕ) : Fin p) ≠ 1 ∧ ((p - 2 : ℕ) : Fin p) ≠ 2 ∧
       ((p - 2 : ℕ) : Fin p) ≠ ((p - 1 : ℕ) : Fin p) := by
   refine ⟨(singerUG_ne_iff_val (y := 0) (Fin.val_zero p)).mpr ?_,
-    (singerUG_ne_iff_val (y := 1) (singerUG_val_one (by omega))).mpr ?_,
+    (singerUG_ne_iff_val (y := 1) (StandardType.ggSecFiveBSp_fin_val_one (by omega))).mpr ?_,
     (singerUG_ne_iff_val (y := 2) (singerUG_val_two (by omega))).mpr ?_,
     (singerUG_ne_iff_val (y := ((p - 1 : ℕ) : Fin p)) (singerUG_val_natCast (by omega))).mpr ?_⟩ <;>
     rw [singerUG_val_natCast (by omega)] <;> omega
@@ -600,10 +579,6 @@ theorem singerUG_prod_s {p : ℕ} [NeZero p] (hp : 5 ≤ p) (A ρ E : K) (hE : E
   rw [Finset.prod_congr rfl (fun j hj => singerUG_s_rest A ρ E hj)]
   field_simp
 
-theorem singerUG_mulVec_single0 {p : ℕ} [NeZero p] (M : Matrix (Fin p) (Fin p) K) (j : Fin p) :
-    (M *ᵥ Pi.single 0 1) j = M j 0 := by
-  rw [mulVec_single_one, col_apply]
-
 theorem singerUG_zero_sub_two {p : ℕ} [NeZero p] (hp : 3 ≤ p) :
     (0 : Fin p) - 2 = ((p - 2 : ℕ) : Fin p) := by
   apply Fin.ext
@@ -619,7 +594,7 @@ theorem singerUG_w0_decomp {p : ℕ} [NeZero p] (hodd : p % 2 = 1) (hp : 5 ≤ p
   have hpair : ∀ j : Fin p, b 0 (-j) * b (-j) 0 = b 0 j * b j 0 := by
     intro j
     have := thmU_pairing_symm c hb 0 j
-    simp only [singerUG_mulVec_single0, zero_sub] at this
+    simp only [singerUF_mulVec_e0, zero_sub] at this
     exact this.symm
   have hz : ∀ j : Fin p, j ∈ singerUG_rest p →
       b 0 j * b j 0 * s j + b 0 (-j) * b (-j) 0 * s (-j) = 0 := by
@@ -657,7 +632,7 @@ theorem singerUG_w0_decomp {p : ℕ} [NeZero p] (hodd : p % 2 = 1) (hp : 5 ≤ p
     rw [e2] at this
     exact this
   rw [thmU_pairing_apply]
-  simp only [singerUG_mulVec_single0]
+  simp only [singerUF_mulVec_e0]
   have hsplit := singerUG_sum_split hp (fun j => b 0 j * b j 0 * s j)
   rw [hsplit, hrest, hG1, hG2]
   ring
@@ -679,7 +654,7 @@ theorem singerUG_w0_zero (h : UnitaryFieldData ℓ f K) {p : ℕ} [NeZero p] (ho
     rw [thmU_commute_companion_entry c hb 0 2,
       ite_eq_right (show ¬ (((2 : Fin p) : ℕ) ≤ ((0 : Fin p) : ℕ)) by
         rw [singerUG_val_two hp3, Fin.val_zero]; omega),
-      singerUG_mulVec_single0, singerUG_zero_sub_two hp3]
+      singerUF_mulVec_e0, singerUG_zero_sub_two hp3]
   have hb00 : thmU_cayleyMat h p c ε 0 0 = c * (1 - h.bar ε * ε) / (h.bar ε ^ p + c) :=
     singerUG_beta_zero h hodd hp3 hc hE
   have hb2 : thmU_cayleyMat h p c ε (2 : Fin p) 0 =
@@ -715,7 +690,7 @@ theorem singerUG_diag_unit (h : UnitaryFieldData ℓ f K) {p : ℕ} (t : Fin p �
 theorem singerUG_prod_mid_norm (h : UnitaryFieldData ℓ f K) {p : ℕ} [NeZero p] :
     h.norm (∏ j ∈ singerUG_rest p, singerUG_mid K j) = 1 :=
   Finset.prod_induction (singerUG_mid K) (fun x => h.norm x = 1)
-    (fun a b ha hb => by rw [singerU_norm_mul, ha, hb, mul_one])
+    (fun a b ha hb => by rw [ClassicalGroups.UnitaryFlag.norm_mul_eq, ha, hb, mul_one])
     (by simp [UnitaryFieldData.norm])
     (fun x _ => singerUG_mid_norm h x)
 
@@ -724,7 +699,7 @@ theorem singerUG_A_exists (h : UnitaryFieldData ℓ f K) {p : ℕ} {c ε ρ n : 
     (hinv : n⁻¹ ^ p = h.norm (1 + ρ)) :
     ∃ A : K, c * A = h.bar ε ^ p * (1 + ρ) ∧ h.norm A = 1 := by
   refine ⟨h.bar ε ^ p * (1 + ρ) / c, by field_simp, ?_⟩
-  rw [div_eq_mul_inv, singerU_norm_mul, singerU_norm_mul, singerU_norm_pow, norm_inv_eq, hcn,
+  rw [div_eq_mul_inv, ClassicalGroups.UnitaryFlag.norm_mul_eq, ClassicalGroups.UnitaryFlag.norm_mul_eq, RankThree.PartTwo.Sec4.WitnessU4.unitaryNorm_pow, norm_inv_eq, hcn,
     inv_one, mul_one]
   have hbar : h.norm (h.bar ε) = n := by
     rw [← hεn]
@@ -733,7 +708,7 @@ theorem singerUG_A_exists (h : UnitaryFieldData ℓ f K) {p : ℕ} {c ε ρ n : 
 
 theorem singerUG_E_norm (h : UnitaryFieldData ℓ f K) {A ρ M : K} (hA : h.norm A = 1)
     (hρ : h.norm ρ = 1) (hM : h.norm M = 1) : h.norm (-(A * ρ * M)⁻¹) = 1 := by
-  rw [singerUG_norm_neg, norm_inv_eq, singerU_norm_mul, singerU_norm_mul, hA, hρ, hM]
+  rw [singerUG_norm_neg, norm_inv_eq, ClassicalGroups.UnitaryFlag.norm_mul_eq, ClassicalGroups.UnitaryFlag.norm_mul_eq, hA, hρ, hM]
   simp
 
 theorem singerUG_prod_one {p : ℕ} [NeZero p] (hp : 5 ≤ p) (A ρ M : K) (hX : A * ρ * M ≠ 0)
@@ -911,7 +886,7 @@ theorem exists_outer_fixer_generic (h : UnitaryFieldData ℓ f K) {p : ℕ} [Fac
     rw [hYdef]
     exact singerUG_Y_unit h _ hbunit _ hs
   have hY00 : Y 0 0 = 0 := by
-    rw [← singerUG_mulVec_single0 Y 0, hYdef]
+    rw [← singerUF_mulVec_e0 Y 0, hYdef]
     exact hw0
   obtain ⟨w, hwdef⟩ : ∃ w : Fin p → K, w = thmU_cayleyMat h p c ε *ᵥ
       (fun k => singerUG_s K A ρ E k * thmU_cayleyMat h p c ε k 0) := ⟨_, rfl⟩
@@ -919,10 +894,10 @@ theorem exists_outer_fixer_generic (h : UnitaryFieldData ℓ f K) {p : ℕ} [Fac
     rw [hwdef, hYdef, ← mulVec_mulVec, ← mulVec_mulVec]
     congr 1
     funext k
-    rw [mulVec_diagonal, singerUG_mulVec_single0]
+    rw [mulVec_diagonal, singerUF_mulVec_e0]
   have hwi : ∀ i, w i = Y i 0 := by
     intro i
-    rw [← hwY, singerUG_mulVec_single0]
+    rw [← hwY, singerUF_mulVec_e0]
   have hw0' : w 0 = 0 := by
     rw [hwi 0, hY00]
   have hsum : p = 5 → singerUG_s K A ρ E ((2 : ℕ) : Fin p) +
@@ -963,12 +938,12 @@ theorem exists_outer_fixer_generic (h : UnitaryFieldData ℓ f K) {p : ℕ} [Fac
       linear_combination e
     exact hκp (inv_eq_one.mp h1)
   have hσn : h.norm σ = 1 := by
-    rw [hσdef, norm_inv_eq, singerU_norm_pow, hκn, one_pow, inv_one]
+    rw [hσdef, norm_inv_eq, RankThree.PartTwo.Sec4.WitnessU4.unitaryNorm_pow, hκn, one_pow, inv_one]
   have htn : ∀ j : Fin p, h.norm (κ * (if j = 0 then σ else 1)) = 1 := by
     intro j
     split_ifs
-    · rw [singerU_norm_mul, hκn, hσn, one_mul]
-    · rw [singerU_norm_mul, hκn]
+    · rw [ClassicalGroups.UnitaryFlag.norm_mul_eq, hκn, hσn, one_mul]
+    · rw [ClassicalGroups.UnitaryFlag.norm_mul_eq, hκn]
       simp [UnitaryFieldData.norm]
   have hdetZ : (diagonal (fun k : Fin p => κ * (if k = 0 then σ else 1))).det = 1 := by
     rw [Matrix.det_diagonal, singerUG_prod_t, hσdef, mul_inv_cancel₀ (pow_ne_zero p hκ0)]

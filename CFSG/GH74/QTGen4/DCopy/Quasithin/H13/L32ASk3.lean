@@ -6,6 +6,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASetting
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AStatements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneLemma3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -24,7 +25,7 @@ theorem setting147_hz_F4 (h : Hyp147 G T L V) (h12213 : Stmt12_2_13_F4) (h13322 
   obtain ⟨-, hV1c, hTN⟩ := hT
   have hV1 : Nat.card (fsuV1 T V) = 2 := by rw [hV1c, pow_one]
   have hHN : L32A.hz T V = Subgroup.normalizer (fsuV1 T V : Set G) :=
-    (L32A.normalizer_eq_centralizer_of_card_two hV1).symm
+    (CFSG.normalizer_eq_centralizer_of_card_two hV1).symm
   refine ⟨h, ⟨⟨?_, ?_⟩, hHN.le, ?_⟩⟩
   · rw [hHN]
     exact sup_le ((oTwoUpper_le _).trans inf_le_right) hTN
@@ -68,7 +69,7 @@ theorem L32A.thm14_7_63_of_F4 (h12213 : Stmt12_2_13_F4)
   have hUe := L32A.isElemAbelian_fsuU_of_F4 h hMod
   refine L32A.isIndecOnSection_of_isL24Section hL24 hV1U (centralizerMod_le_left _ _ _)
     ((oTwoUpper_le _).trans (L32A.hz_le_normalizer_u0_F4 h hMod)) (fun c hc k hk => ?_)
-    (fun x hx y hy => F7.isElemAbelian_comm hUe hx hy) hUK
+    (fun x hx y hy => StandardType.a8nr_comm_of_mem hUe hx hy) hUK
   have h1 := ((L32A.mem_u0_iff_F4 h hMod).mp hc).2 k hk
   exact h1
 

@@ -10,35 +10,12 @@ namespace CFSG.HardMathSupport.Curtis.Coordinator.SeitzOuter
 open CFSG.Open CFSG.LieType.SeitzGeneration CFSG.AGLEmbeddingD2 CFSG.RankThree.PartOne.CTP
 open CFSG.AGLEmbedding CFSG.LocalAnalysis.ComponentInitial
 
-theorem kFactSeitzOuterCubeRankTwoAtPrime_of_fieldAutData_oddA {d : TauCeti.ValidLieTypeIndex}
-    {p : ℕ} [Fact p.Prime]
-    (h : p ≠ 2 → p ≠ d.1.characteristic → ¬ P1ThreeLieList p d →
-      (¬ ∃ E : Subgroup (TauCeti.CFSGIndex.lie d).Group, IsElemAbelian p E ∧
-        Nat.card E = p ^ 3) →
-      FieldAutData (TauCeti.CFSGIndex.lie d).Group p ∧
-        FixPlaneGen (TauCeti.CFSGIndex.lie d).Group p) :
-    KFactSeitzOuterCubeRankTwoAtPrime d p := by
-  intro hp2 Y _ _ K hKn hC he hpd hl hno E hE hc
-  have hp : p.Prime := Fact.out
-  obtain ⟨e⟩ := he
-  have : K.Normal := hKn
-  have hnoC : ¬ ∃ E : Subgroup (TauCeti.CFSGIndex.lie d).Group, IsElemAbelian p E ∧
-      Nat.card E = p ^ 3 := by
-    rintro ⟨E', hE', hc'⟩
-    refine hno ⟨(E'.map e.symm.toMonoidHom).map K.subtype, Subgroup.map_subtype_le _,
-      CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p
-        (CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_map p hE' _) _, ?_⟩
-    rw [Subgroup.card_map_of_injective K.subtype_injective,
-      Subgroup.card_map_of_injective e.symm.injective, hc']
-  obtain ⟨hF, hP⟩ := h hp2 hpd hl hnoC
-  exact hyperGen_of_fieldAutData hC hno (hF.of_mulEquiv e hp) (hP.of_mulEquiv e hp) hE hc
-
 theorem kFactSeitzOuterCubeRankTwoAtPrime_A_ge_two
     (hL4 : L4TwoPlanes) {m : ℕ} (hm : 2 ≤ m) {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.A m q).Valid) {p : ℕ} [Fact p.Prime]
     (hexc : ¬ (m = 2 ∧ p = 3 ∧ 3 ∣ q.card - 1)) :
     KFactSeitzOuterCubeRankTwoAtPrime ⟨.A m q, hv⟩ p := by
-  refine kFactSeitzOuterCubeRankTwoAtPrime_of_fieldAutData_oddA fun hp2 hpd _ hno => ?_
+  refine AGLEmbedding.kFactSeitzOuterCubeRankTwoAtPrime_of_fieldAutData fun hp2 hpd _ hno => ?_
   have hp : p.Prime := Fact.out
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have hpq : p ≠ q.p := by simpa using hpd

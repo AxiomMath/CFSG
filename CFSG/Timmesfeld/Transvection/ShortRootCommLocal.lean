@@ -31,7 +31,7 @@ theorem commutator_mem {n : G} (hn : n ∈ corrN A E t) {a : G} (ha : a ∈ A)
   have hinv : c.vec n⁻¹ = c.vec n := by rw [c.vec_inv hn, CharTwo.neg_eq]
   have hvec : c.vec ⁅n, a⁆ = ![0, s * c.vec n 0] := by
     rw [commutatorElement_def, show n * a * n⁻¹ * a⁻¹ = n * (a * n⁻¹ * a⁻¹) by group,
-      c.vec_mul hn h1, c.vec_conj haX (Subgroup.inv_mem _ hn), hs, lowerElt_mulVec, hinv]
+      c.vec_mul hn h1, c.vec_conj haX (Subgroup.inv_mem _ hn), hs, Bridge.Higman.lowerElt_mulVec, hinv]
     ext i
     fin_cases i
     · simp [CharTwo.add_self_eq_zero]

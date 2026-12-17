@@ -162,9 +162,9 @@ theorem factorization_card_bar (h : Config t L p f) (h9 : p ^ f % 16 = 9) :
     rw [this, Nat.add_sub_cancel, Nat.mul_div_cancel_left _ two_pos]
   have hq : ¬ 2 ∣ p ^ f := by omega
   have hm : ¬ 2 ∣ 16 * k ^ 2 + 18 * k + 5 := by omega
-  rw [hsq, Nat.factorization_mul (by omega) (by positivity), Finsupp.add_apply,
+  rw [hsq, Nat.factorization_mul (by omega) (by positivity), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hq, zero_add,
-    Nat.factorization_mul (by positivity) (by omega), Finsupp.add_apply,
+    Nat.factorization_mul (by positivity) (by omega), add_apply,
     Nat.factorization_eq_zero_of_not_dvd hm, add_zero, Nat.Prime.factorization_pow Nat.prime_two,
     Finsupp.single_eq_same]
 

@@ -69,7 +69,7 @@ theorem isConj_or_mem_omegaNbr_genE {Λ : Set (Subgroup H)} (hcl : ConjInvariant
     have h8 := hR8 hR'Ω
     have hzR' : z ∈ R' := T3.mem_of_isPGroup hz hR'K hR'syl.2.1 (by omega)
     have hz' : IsUniqueInvolution R' z :=
-      AscP1Nine3.uniqueInvolution_restrict hz hR'K hzR'
+      AscL62.isUniqueInvolution_of_le hz hR'K hzR'
     have hbR' : b ∉ R' := by
       intro h
       rcases hz.unique b (hR'K h) hb.sq with h1 | h1

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3BSd
 public import CFSG.ClassicalInvolution.Balance.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,12 +28,6 @@ theorem sec8t84g3b_Z_le {Q U U' K : Subgroup G}
   exact h1 y hyQ hyC hyodd
 
 omit [Finite G] in
-theorem sec8t84g3b_conj_conj {γ : G} (hγ2 : γ * γ = 1) (x : G) :
-    γ * (γ * x * γ⁻¹) * γ⁻¹ = x := by
-  calc γ * (γ * x * γ⁻¹) * γ⁻¹ = (γ * γ) * x * (γ⁻¹ * γ⁻¹) := by group
-    _ = x := by rw [hγ2, ← mul_inv_rev, hγ2, inv_one]; simp
-
-omit [Finite G] in
 theorem sec8t84g3b_Z_conj {Q U U' : Subgroup G} {γ : G} (hγ2 : γ * γ = 1)
     (hQ : ∀ x ∈ Q, γ * x * γ⁻¹ ∈ Q) (hU : ∀ u ∈ U, γ * u * γ⁻¹ ∈ U)
     (hU' : ∀ u ∈ U', γ * u * γ⁻¹ ∈ U') :
@@ -47,11 +44,11 @@ theorem sec8t84g3b_Z_conj {Q U U' : Subgroup G} {γ : G} (hγ2 : γ * γ = 1)
         have h2 : u' * (γ * y * γ⁻¹) = (γ * y * γ⁻¹) * u' := by
           calc u' * (γ * y * γ⁻¹)
               = (γ * (γ * u' * γ⁻¹) * γ⁻¹) * (γ * y * γ⁻¹) := by
-                rw [sec8t84g3b_conj_conj hγ2]
+                rw [conj_conj_eq_of_mul_self hγ2]
             _ = γ * ((γ * u' * γ⁻¹) * y) * γ⁻¹ := by group
             _ = γ * (y * (γ * u' * γ⁻¹)) * γ⁻¹ := by rw [h1]
             _ = (γ * y * γ⁻¹) * (γ * (γ * u' * γ⁻¹) * γ⁻¹) := by group
-            _ = (γ * y * γ⁻¹) * u' := by rw [sec8t84g3b_conj_conj hγ2]
+            _ = (γ * y * γ⁻¹) * u' := by rw [conj_conj_eq_of_mul_self hγ2]
         exact h2
       have hodd' : Odd (orderOf (γ * y * γ⁻¹)) := by
         have h3 := orderOf_injective (MulAut.conj γ).toMonoidHom (MulAut.conj γ).injective y
@@ -83,7 +80,7 @@ theorem sec8t84g3b_Q_le_E0 {E E0 : Subgroup G} : sec8t84g_Q E E0 ≤ normalizer 
 omit [Finite G] in
 theorem sec8t84g3b_conj_W {E E0 : Subgroup G} {y : G} (hy : y ∈ sec8t84g_Q E E0) :
     ∀ x ∈ E ⊔ E0, y * x * y⁻¹ ∈ E ⊔ E0 := by
-  refine sec8t84g3b_conj_sup (fun e he => ?_) (fun e he => ?_)
+  refine conj_mem_sup_of_conj_mem (fun e he => ?_) (fun e he => ?_)
   · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp
       (sec8t84g3b_Q_le_E hy) e).mp he)
   · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp

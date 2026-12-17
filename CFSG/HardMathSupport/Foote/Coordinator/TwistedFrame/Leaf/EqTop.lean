@@ -107,11 +107,6 @@ theorem rootSubgroup_le_Qθ_of_one_le (τ : Tag) (K : Type) [Field K] {γ : Fin 
     mem_parabolicRadicalRoots_of_degree hγ hpos (by rw [CoordAux.parabolicDegree_Jθ]; omega)
   exact le_iSup₂_of_le γ hmem le_rfl
 
-theorem conjSub_le_of_mem_of_le' {G : Type*} [Group G] {A H : Subgroup G} {g : G} (hg : g ∈ H)
-    (hA : A ≤ H) : conjSub g A ≤ H := by
-  rintro _ ⟨a, ha, rfl⟩
-  exact mul_mem (mul_mem hg (hA ha)) (inv_mem hg)
-
 end EqTopAux
 
 theorem eq_top_of_Qθ_Uneg_le_of_any (τ : Tag) (K : Type) [Field K]

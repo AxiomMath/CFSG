@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HF166
 public import Certificates.Certificate7246
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -28,7 +29,7 @@ theorem code24_h1606
     [Finite V] (hLM : IsOver L M) (h : MathieuCode24 L ⊤ ⊥) {Y : Subgroup (MulAut V)}
     (hYM : Y ≤ M) (hY3 : Nat.card Y = 3) (hY6 : rkIdx (fixV Y) = 6) :
     M ⊓ centSub (fixV Y) = Y := by
-  have : Finite (MulAut V) := finite_mulAut V
+  have : Finite (MulAut V) := finite_mulAut_of_finite V
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   obtain ⟨y, hyY, hy1⟩ : ∃ y ∈ Y, y ≠ 1 := by
     by_contra hno
@@ -64,7 +65,7 @@ theorem code24_h1606
   have hX1 : ∀ m < 2 ^ 11, (MaskCoords.ofEquiv e1).vm m ∈ fixV (Subgroup.zpowers y) ↔
       actC11 (T24s3.arr s) m = m := by
     intro m hm
-    rw [mem_fixV_zpowers_iff, MaskCoords.ofEquiv_vm]
+    rw [mem_fixV_zpowers_iff_apply, MaskCoords.ofEquiv_vm]
     have h1 : e1 (y (e1.symm (toW 11 m))) = toW 11 (actC11 (T24s3.arr s) m) := by
       rw [hy1, MulEquiv.apply_symm_apply, hact m]
     have h2 : y (e1.symm (toW 11 m)) = e1.symm (toW 11 (actC11 (T24s3.arr s) m)) := by
@@ -121,7 +122,7 @@ theorem code24_h1606
         apply e1.injective
         rw [hy1, MulEquiv.apply_symm_apply, hsw]
       have hxv : x (e1.symm w') = e1.symm w' :=
-        mem_centSub.1 hxC _ (mem_fixV_zpowers_iff.2 hv)
+        mem_centSub.1 hxC _ (mem_fixV_zpowers_iff_apply.2 hv)
       have hkw : psiC24 k1 w' = w' := by
         have := hx1 (e1.symm w')
         rw [hxv, MulEquiv.apply_symm_apply] at this

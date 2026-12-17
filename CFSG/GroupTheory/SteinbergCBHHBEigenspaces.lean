@@ -45,6 +45,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_9
 
 public noncomputable section
 
@@ -84,15 +85,6 @@ theorem sub_one_pow_pred (a : Module.End K V) (k : ℕ) :
 end CharP
 
 section Joint
-
-theorem units_conj_pow {R : Type*} [Monoid R] (u : Rˣ) (M : R) (m : ℕ) :
-    ((u : R) * M * ((u⁻¹ : Rˣ) : R)) ^ m = (u : R) * M ^ m * ((u⁻¹ : Rˣ) : R) := by
-  induction m with
-  | zero => rw [pow_zero, pow_zero, mul_one, Units.mul_inv]
-  | succ m ih =>
-    rw [pow_succ, ih, pow_succ]
-    simp only [mul_assoc]
-    rw [← mul_assoc ((u⁻¹ : Rˣ) : R), Units.inv_mul, one_mul]
 
 theorem inv_mul_mul_mem_of_mem_normalizer {G : Type*} [Group G] {A : Subgroup G} {x : G}
     (hx : x ∈ Subgroup.normalizer (A : Set G)) {a : G} (ha : a ∈ A) : x⁻¹ * a * x ∈ A := by
@@ -141,7 +133,7 @@ theorem apply_mem_jointGen_twist {A : Subgroup (Module.End K V)ˣ} (x : (Module.
     congr 1
     simp only [mul_assoc]
     rw [h1, mul_one, ← mul_assoc, h1, one_mul]
-  rw [hconj, units_conj_pow, mul_apply_eq_comp, mul_apply_eq_comp,
+  rw [hconj, Units.conj_pow, mul_apply_eq_comp, mul_apply_eq_comp,
     ← mul_apply_eq_comp ((x⁻¹ : (Module.End K V)ˣ) : Module.End K V), Units.inv_mul,
     one_apply_eq_self, hMdef, hk, map_zero]
 
@@ -239,12 +231,6 @@ end Block
 section Abelian
 
 variable {A : Subgroup (Module.End K V)ˣ} {p : ℕ} [Fact p.Prime] [CharP K p]
-
-theorem isSemisimple_of_pow_eq_one {a : Module.End K V} {N : ℕ} (hN : a ^ N = 1)
-    (hNp : (N : K) ≠ 0) : a.IsSemisimple := by
-  refine Module.End.isSemisimple_of_squarefree_aeval_eq_zero (p := X ^ N - C 1) ?_ ?_
-  · exact (separable_X_pow_sub_C 1 hNp one_ne_zero).squarefree
-  · simp [hN]
 
 theorem natCast_pow_ne_zero_of_ne {q : ℕ} (hq : q.Prime) (hqp : q ≠ p) (e : ℕ) :
     ((q ^ e : ℕ) : K) ≠ 0 := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec12.Item123
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -27,10 +29,6 @@ theorem mem_of_zpow_mem {H : Subgroup G} {x : G} (hx3 : x ^ 3 = 1) {k : ℤ} (hk
       rw [← zpow_mul, show (2 : ℤ) * 2 = 3 + 1 by norm_num, zpow_add, hx3', one_mul, zpow_one]
     rw [e]
     exact H.zpow_mem hk 2
-
-theorem zpow_eq_one_of_dvd {x : G} (hx3 : x ^ 3 = 1) {k : ℤ} (hk : (3 : ℤ) ∣ k) : x ^ k = 1 := by
-  obtain ⟨m, rfl⟩ := hk
-  rw [zpow_mul, show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, hx3, one_zpow]
 
 theorem exists_pow_three_inv_conj {Γ : Type*} [Group Γ]
     (h : Nonempty (Γ ≃* Equiv.Perm (Fin 3)) ∨ Nonempty (Γ ≃* DihedralGroup 6)) :
@@ -171,7 +169,7 @@ theorem conj_mul_inv_mem_zpowers {A Y : Subgroup G} {c a d g t : G}
     by_contra h3'
     exact hcad (mem_of_zpow_mem hc3 hk h3')
   have hci : c ^ i = c := by
-    rw [← sub_add_cancel i 1, zpow_add, zpow_eq_one_of_dvd hc3 hi, one_mul, zpow_one]
+    rw [← sub_add_cancel i 1, zpow_add, zpow_eq_one_of_three_dvd hc3 hi, one_mul, zpow_one]
   have hub : u = b₀ := by
     rw [hu, hgc, hci]
     calc c * b₀ * c⁻¹ = b₀ * c * c⁻¹ := by rw [hcomm c hcA b₀ (hBA hb₀)]
@@ -186,10 +184,10 @@ theorem conj_mul_inv_mem_zpowers {A Y : Subgroup G} {c a d g t : G}
     rw [e]
     exact Y.mul_mem hgY hc
   obtain ⟨α, β, huab⟩ :=
-    Sec12.exists_zpow_mul_zpow_of_mem_closure_pair (hcomm a haA d hdA) huB
+    exists_zpow_mul_zpow_of_mem_closure_pair (hcomm a haA d hdA) huB
   have hu1 : a ^ α = 1 := by
     by_contra hα
-    have h3α : ¬ (3 : ℤ) ∣ α := fun h => hα (zpow_eq_one_of_dvd ha3 h)
+    have h3α : ¬ (3 : ℤ) ∣ α := fun h => hα (zpow_eq_one_of_three_dvd ha3 h)
     by_cases haY : a ∈ Y
     · have hcY : c ∉ Y := fun hc => hacY ⟨haY, hc⟩
       have hBY : B ≤ Y := by
@@ -205,7 +203,7 @@ theorem conj_mul_inv_mem_zpowers {A Y : Subgroup G} {c a d g t : G}
         have h3k : (3 : ℤ) ∣ k := by
           by_contra h3
           exact hcY (mem_of_zpow_mem hc3 hck h3)
-        rw [zpow_eq_one_of_dvd hc3 h3k, one_mul]
+        rw [zpow_eq_one_of_three_dvd hc3 h3k, one_mul]
         exact hb
       set v := t * c * t⁻¹ * c⁻¹ with hv
       have hvA : v ∈ A := A.mul_mem ((Subgroup.mem_normalizer_iff.mp htA c).mp hcA)

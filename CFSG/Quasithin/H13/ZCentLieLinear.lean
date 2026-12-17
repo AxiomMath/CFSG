@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.Quasithin.Background.A3Structure316
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -160,14 +162,6 @@ section PGL
 
 variable [CharP K 2]
 
-omit [CharP K 2] in
-theorem scalar_injective_three :
-    Function.Injective (GeneralLinearGroup.scalar (Fin 3) (R := K)) := by
-  intro a b hab
-  apply Units.ext
-  have h := congrArg (fun A : GL (Fin 3) K => (A : Matrix (Fin 3) (Fin 3) K) 0 0) hab
-  simpa [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq] using h
-
 abbrev pglKer (K : Type) [Field K] : Subgroup ↥(⊤ : Subgroup (GL (Fin 3) K)) :=
   (StatedScalars (Fin 3) K).subgroupOf ⊤
 
@@ -181,7 +175,7 @@ theorem card_pgl3 [Finite K] :
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe
       (le_top : StatedScalars (Fin 3) K ≤ ⊤)).toEquiv]
     exact Nat.card_congr
-      (MonoidHom.ofInjective (scalar_injective_three (K := K))).toEquiv.symm
+      (MonoidHom.ofInjective (RankThree.PartTwo.Sec4.scalar_injective_three (K := K))).toEquiv.symm
   have h4 := Matrix.card_SL_mul_card_units (n := Fin 3) (R := K)
   have hpos : 0 < Nat.card Kˣ := Nat.card_pos
   have h5 : Nat.card (StatedProj (⊤ : Subgroup (GL (Fin 3) K))) =

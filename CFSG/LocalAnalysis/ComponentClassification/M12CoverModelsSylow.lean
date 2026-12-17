@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverModelsSylowData
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverSylow
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM12Outer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -61,7 +62,7 @@ theorem imageArray_eq {c : ℕ → ℕ} {σ : Equiv.Perm (Fin 12)} (h : IsFCode 
 theorem card_fixed_eq {c : ℕ → ℕ} {σ : Equiv.Perm (Fin 12)} (h : IsFCode c σ) :
     (Finset.univ.filter fun p : Fin 12 => σ p = p).card =
       (List.range 12).countP fun p => c p == p := by
-  rw [← card_fin_subtype_eq_countP, Nat.card_eq_fintype_card, Fintype.card_subtype]
+  rw [← card_fin_subtype_eq_countP', Nat.card_eq_fintype_card, Fintype.card_subtype]
   congr 1
   ext p
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, beq_iff_eq, h p]

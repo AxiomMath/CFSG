@@ -107,7 +107,7 @@ theorem IsFieldModuleData.apply_castSucc_eq_zero [Finite G] (h : IsFieldModuleDa
   have hall : ∀ a : F, ∃ z' ∈ W₁ ⊓ W₂, b z' = Pi.single (Fin.last 3) a := by
     intro a
     obtain ⟨z₁, hz₁, hb₁⟩ := h.exists_conj_eq_vecMul hS₀W₂ hz
-      (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.transvection_mem_unitriangular hlt
+      (QuasithinUnique.K1.transvection_mem_unitriangular hlt
         ((b z j.castSucc)⁻¹ * a))
     refine ⟨z⁻¹ * z₁, mul_mem (inv_mem hz) hz₁, ?_⟩
     rw [h.add _ (inv_mem (mem_inf.1 hz).1) _ (mem_inf.1 hz₁).1, h.b_inv (mem_inf.1 hz).1, hb₁,

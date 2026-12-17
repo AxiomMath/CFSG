@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ThreeCentLieTwoOBlocks
 import CFSG.LocalAnalysis.AGLEmbedding.BlockThreeCentCoprimeLinModel
 import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductionsIVOut
 public import CFSG.LocalAnalysis.AGLEmbedding.ThreeCentLieTwoBasic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -33,13 +35,6 @@ theorem ThreeCentInnerKey.of_mulEquiv {S S' : Type*} [Group S] [Group S'] (e : S
   exact (Subgroup.map_eq_bot_iff_of_injective _ e.symm.injective).mp h1
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-
-theorem statedScalars_index_eq_bot_of_card_eq_two (hK : Nat.card K = 2) :
-    StatedScalars ι K = ⊥ := by
-  rw [eq_bot_iff]
-  rintro _ ⟨c, rfl⟩
-  rw [units_eq_one_of_card_eq_two hK c, map_one]
-  exact Subgroup.one_mem _
 
 noncomputable def statedProjOmegaEquivDerived (hK : Nat.card K = 2)
     {Q : QuadraticForm K (ι → K)} {Q₀ : (ι → K) → K} (hQ : ⇑Q = Q₀) :
@@ -110,7 +105,7 @@ theorem center_eq_bot_and_innerKey_of_model_pomegaPlus_two {X : Type} [Group X] 
   have : IsSimpleGroup X := e.isSimpleGroup
   have : Group.IsPerfect X := Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom)
     e.symm.surjective
-  exact ⟨center_eq_bot_of_simple_of_perfect, innerKey_of_model_pomega hK2
+  exact ⟨center_eq_bot_of_isSimpleGroup_of_isPerfect, innerKey_of_model_pomega hK2
     (nondegenerate_polarBilin_quadPlus n K) (coe_quadPlus n K) e⟩
 
 open CFSG.LieType.Universal.Spin in
@@ -128,7 +123,7 @@ theorem threeAutFixedTwoThree_of_model_pomegaMinus_two {X : Type} [Group X] {n :
   have : IsSimpleGroup X := e.isSimpleGroup
   have : Group.IsPerfect X := Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom)
     e.symm.surjective
-  refine threeAutFixedTwoThree_of_inner_prime center_eq_bot_of_simple_of_perfect ?_
+  refine threeAutFixedTwoThree_of_inner_prime center_eq_bot_of_isSimpleGroup_of_isPerfect ?_
     (innerKey_of_model_pomega hK2 (nondegenerate_polarBilin_quadMinus_of_finite n K hirr)
       (coe_quadMinus n K b c) e)
   intro h3

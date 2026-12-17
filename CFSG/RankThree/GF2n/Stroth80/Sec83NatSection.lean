@@ -117,7 +117,7 @@ variable [Finite G] {M Q Z B : Subgroup G}
 theorem SpMNat.card_V {hc : Ctx M Q Z B} {t : G} {m : ℕ} (h : SpMNat hc t m) :
     Nat.card ↥(Vt M (LB M Q B) B Z t) = Nat.card Z ^ (2 * m + 1) := by
   obtain ⟨K, _, _, hK, hrep⟩ := h
-  rw [card_of_naturalRep hrep sec39_Z_le_Vt hK]
+  rw [card_of_naturalRep hrep aux_Z_le_Vt hK]
   simp only [Fintype.card_sum, Fintype.card_fin]
   ring
 

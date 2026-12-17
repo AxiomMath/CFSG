@@ -56,7 +56,7 @@ theorem outerE6_rootComponent_of_E7_hasLabel {F : Type} [Field F] [IsAlgClosed F
     have hdiv := (CharP.cast_eq_zero_iff F 2 p).mp h
     exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp hdiv).symm
   have hTp :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.rootDiagUnit_pow_eq_one_of_forall hap
+    HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hsep : ∀ P : CFSG.Open.StatedLieTag → Prop, ¬ P .twistedE6 →
       TagLieType P (ringChar F) ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) → False := by
     rintro P hP ⟨t, n, f, ht, hmodel⟩

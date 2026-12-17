@@ -21,11 +21,6 @@ theorem diagGL_injective : Function.Injective (InnerDiagA.diagGL (m := m) (F := 
   simp only [diagGL_apply] at this
   exact Units.ext (by simpa using this)
 
-theorem det_diagGL (d : Fin (m + 1) → Fˣ) :
-    GeneralLinearGroup.det (InnerDiagA.diagGL d) = ∏ i, d i := by
-  apply Units.ext
-  rw [GeneralLinearGroup.val_det_apply, InnerDiagA.coe_diagGL, det_diagonal, Units.coe_prod]
-
 theorem det_scalar_eq (u : Fˣ) :
     GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin (m + 1)) u) = u ^ (m + 1) := by
   apply Units.ext
@@ -161,8 +156,8 @@ theorem exists_conj_mem_rootTorus [Finite F] [CharP F 2] {p : ℕ} (hp : p.Prime
   have hsA' : Matrix.SpecialLinearGroup.toGL s = A' := Units.ext rfl
   refine ⟨s, d, hdp, ?_⟩
   have h1 := (LinFusion.ggInducedPairs ψ).mul_mem
-    ((LinFusion.ggInducedPairs ψ).mul_mem (map_toGL_mem_ggInducedPairs ψ s) hY₃)
-    ((LinFusion.ggInducedPairs ψ).inv_mem (map_toGL_mem_ggInducedPairs ψ s))
+    ((LinFusion.ggInducedPairs ψ).mul_mem (LinFusion.mem_ggInducedPairs_toGL ψ s) hY₃)
+    ((LinFusion.ggInducedPairs ψ).inv_mem (LinFusion.mem_ggInducedPairs_toGL ψ s))
   rw [Prod.inv_mk, Prod.mk_mul_mk, Prod.mk_mul_mk, hsA', hA'conj] at h1
   exact h1
 
@@ -223,7 +218,7 @@ theorem exists_frame_of_sl [Finite G] {p f : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     exact lt_of_lt_of_le (Nat.pow_lt_pow_right hp.one_lt (by norm_num)) hlow3
   obtain ⟨P, hP⟩ := LinTorus.exists_le_ggFrameTorus hp hp2 hpF hker hBsE hbig hBsA hEC
   have hC' : Subgroup.centralizer ((ψ.comp (InnerDiagA.conjSL P⁻¹)).range : Set G) = ⊥ := by
-    rw [LinTorus.range_comp_conjSL ψ P⁻¹]
+    rw [LinSemisimple.range_comp_conjSL ψ P⁻¹]
     exact hC
   have hBsD : ∀ b ∈ Bs, ∃ d, (b, InnerDiagA.diagGL d) ∈
       LinFusion.ggInducedPairs (ψ.comp (InnerDiagA.conjSL P⁻¹)) := fun b hb => by
@@ -257,7 +252,7 @@ theorem card_bstar_eq_of_sl [Finite G] {p f : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p
   obtain ⟨P, -, hW⟩ := exists_frame_of_sl hp hp5 hmp hf hpf hker hC hBsM hBsE hBsI hom hU
   set ψ' := ψ.comp (InnerDiagA.conjSL P⁻¹) with hψ'
   have hker' := LinTorus.ker_comp_conjSL_le hker P⁻¹
-  have hrange' : ψ'.range = ψ.range := LinTorus.range_comp_conjSL ψ P⁻¹
+  have hrange' : ψ'.range = ψ.range := LinSemisimple.range_comp_conjSL ψ P⁻¹
   have hpm : ∀ u : (GaloisField 2 f)ˣ, u ^ (m + 1) = u ^ p := fun u => by rw [hmp]
   have hfin : p ^ m ≤ Nat.card (rootTorus p ψ') → Nat.card Bs = p ^ (p - 1) := fun h => by
     rw [show p - 1 = m by omega]

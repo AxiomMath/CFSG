@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoShape
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoFusion
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K332T3
+import CFSG.Quasithin.Background.BlueprintB2Frattini
 
 public section
 
@@ -261,19 +262,19 @@ theorem isWeaklyClosedIn_Z_inf_centralizer_y (hOut : PerfectAutInner) {p : ℕ}
     constructor
     · rintro ⟨y, hy, rfl⟩
       change y ∈ CFSG.conjugate (t.Z.subgroupOf K) g at hy
-      rw [CFSG.LocalAnalysis.UniquenessCase.UC6.mem_conjugate_iff_uc6] at hy
-      rw [CFSG.LocalAnalysis.UniquenessCase.UC6.mem_conjugate_iff_uc6]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       simpa using (Subgroup.mem_subgroupOf.mp hy)
     · intro hx
       have hx' : (g : G) * x * (g : G)⁻¹ ∈ t.Z := by
-        rwa [CFSG.LocalAnalysis.UniquenessCase.UC6.mem_conjugate_iff_uc6] at hx
+        rwa [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
       have hxK : x ∈ K := by
         have hxx : x = (g : G)⁻¹ * ((g : G) * x * (g : G)⁻¹) * (g : G) := by group
         rw [hxx]
         exact K.mul_mem (K.mul_mem (K.inv_mem g.2) (t.Z_le_centralizer hx')) g.2
       refine ⟨⟨x, hxK⟩, ?_, rfl⟩
       change (⟨x, hxK⟩ : ↥K) ∈ CFSG.conjugate (t.Z.subgroupOf K) g
-      rw [CFSG.LocalAnalysis.UniquenessCase.UC6.mem_conjugate_iff_uc6]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       rw [Subgroup.mem_subgroupOf]
       simpa using hx'
   have hmapT : (T.subgroupOf K).map K.subtype = T :=
@@ -390,7 +391,7 @@ theorem pRank_Xz (hK332 : CFSG.LocalAnalysis.UniquenessCase.UCK.K332ThreeAb)
     t.isWeaklyClosedIn_Z_inf_centralizer_y hOut hp hN hZ
   have hconc := hK332 ↥K hK S' hSyl hΩ hrank Z' hZle hZcard hwc
   have hX : (Subgroup.normalClosure (Z' : Set ↥K)).map K.subtype = t.Xz := rfl
-  rw [← hX, CFSG.LocalAnalysis.UniquenessCase.UCK.N588A.pRank_map_subtype (p := 3)
+  rw [← hX, RankThreeTheoremC.SmallRankE3.l62sit_pRank_map_subtype (p := 3)
     (by norm_num) K (Subgroup.normalClosure (Z' : Set ↥K))]
   exact hconc
 

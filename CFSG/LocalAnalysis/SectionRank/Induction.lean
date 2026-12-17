@@ -13,20 +13,10 @@ open CFSG.Open CFSG.LocalCores
 
 variable {G : Type} [Group G]
 
-theorem pRank_quotient_two_group [Finite G] (P : Subgroup G) [P.Normal] (hP : IsPGroup 2 P)
-    {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) :
-    CFSG.Open.pRank r (⊤ : Subgroup (G ⧸ P)) = CFSG.Open.pRank r (⊤ : Subgroup G) := by
-  have : Fact r.Prime := ⟨hr⟩
-  refine pRank_quotient_eq P fun h => ?_
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hP
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [hk] at h
-  exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 (hr.dvd_of_dvd_pow h))
-
 theorem isStronglyQuasithin_quotient_two_group_iff [Finite G] (P : Subgroup G) [P.Normal]
     (hP : IsPGroup 2 P) : IsStronglyQuasithin (G ⧸ P) ↔ IsStronglyQuasithin G := by
   rw [isStronglyQuasithin_iff, isStronglyQuasithin_iff]
-  exact forall₃_congr fun q hq hq2 => by rw [pRank_quotient_two_group P hP hq hq2]
+  exact forall₃_congr fun q hq hq2 => by rw [Quasithin.H13.Ch4.CentK.pRank_quotient_two_top P hP hq hq2]
 
 theorem layer_eq_top_of_mulEquiv {H : Type} [Group H] [Finite G] (e : G ≃* H)
     (hG : layer G = ⊤) : layer H = ⊤ :=

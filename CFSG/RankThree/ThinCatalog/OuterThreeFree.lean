@@ -7,6 +7,10 @@ public import CFSG.RankThree.SteinbergR3EHigherLinearOuterOrder
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingOutsideSix
 public import CFSG.Sporadic.Schreier.J1Outer
 public import CFSG.LieType.Automorphisms.SteinbergBLCompleteIndexTwo
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearTwoOuterOrder
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,17 +20,6 @@ open CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner equivalence)
 open CFSG.ComponentClassification.CatalogueSchreierAlternating
   (outer_card_dvd_two_of_equiv_outside_six)
-
-theorem not_three_dvd_of_dvd_two {n : ℕ} (h : n ∣ 2) : ¬ 3 ∣ n := fun h3 => by
-  have := Nat.le_of_dvd (by norm_num) (h3.trans h)
-  omega
-
-theorem outer_card_dvd_of_psl_two {S : Type} [Group S] {p f : ℕ}
-    (hm : StatedClassicalModel S .PSL 2 p f) :
-    Nat.card (Outer S) ∣ f * Nat.gcd 2 (p ^ f - 1) := by
-  obtain ⟨⟨hp, -, -⟩, K, _, _, hK, ⟨e⟩⟩ := hm
-  exact (linear_two_outer_order_divisor hp K hK).2 S
-    ⟨e.trans (projectiveSpecialLinearGroupEquivStatedProj 2 K).symm⟩
 
 theorem outer_card_dvd_two_of_psl_three_two {S : Type} [Group S]
     (hm : StatedClassicalModel S .PSL 3 2 1) : Nat.card (Outer S) ∣ 2 := by
@@ -55,7 +48,7 @@ theorem card_le_three_of_not_three_dvd_outer {S : Type} [Group S] [Finite S]
       exact hout ((dvd_pow_self 3 hk0).trans (by rw [← hk]; exact hdvd))
     rw [hk0, pow_zero, Subgroup.card_eq_one, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hk
     exact hk
-  have hinj := CFSG.LieType.Automorphisms.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   let ψ : S ≃* (MulAut.conj : S →* MulAut S).range := MonoidHom.ofInjective hinj
   let φ : E →* S := ψ.symm.toMonoidHom.comp (Subgroup.inclusion hEinn)
   have hφ : Function.Injective φ := ψ.symm.injective.comp (Subgroup.inclusion_injective hEinn)
@@ -81,15 +74,15 @@ theorem thin_catalog_two_local_prime_support_outer_three_free (S : Type) [Group 
       ⟨⟨e⟩⟩ | ⟨ℓ, -, -, -, hm⟩ | ⟨f, hf, hm⟩ | hm | ⟨⟨e⟩⟩
     · exact not_three_dvd_of_dvd_two
         (outer_card_dvd_two_of_equiv_outside_six (Or.inl rfl) e)
-    · refine not_three_dvd_of_dvd_two ((outer_card_dvd_of_psl_two hm).trans ?_)
+    · refine not_three_dvd_of_dvd_two ((Quasithin.A318P.outer_card_dvd_of_psl_two hm).trans ?_)
       rw [one_mul]
       exact Nat.gcd_dvd_left 2 _
     · obtain rfl : f = 2 := le_antisymm (le_two_of_two_local_prime_support hm hloc) hf
-      exact not_three_dvd_of_dvd_two (by simpa using outer_card_dvd_of_psl_two hm)
+      exact not_three_dvd_of_dvd_two (by simpa using Quasithin.A318P.outer_card_dvd_of_psl_two hm)
     · exact not_three_dvd_of_dvd_two (outer_card_dvd_two_of_psl_three_two hm)
     · rw [Nat.card_congr (equivalence e).toEquiv, CFSG.Sporadic.Schreier.at_j1_schreier.1]
       norm_num
   exact ⟨hout, fun E hE => card_le_three_of_not_three_dvd_outer
-    (CFSG.LieType.Automorphisms.center_eq_bot_of_simple hnab) hout (by omega) E hE⟩
+    (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab) hout (by omega) E hE⟩
 
 end CFSG.RankThree.ThinCatalog

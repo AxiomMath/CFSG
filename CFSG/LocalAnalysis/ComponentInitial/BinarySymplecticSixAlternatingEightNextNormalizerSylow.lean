@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightNextNormalizerUnique
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public noncomputable section
 
@@ -14,20 +21,11 @@ open Subgroup Module Matrix SymplecticFlag CFSG.Assembly.LowTwoRank FusionOrbits
 open LinearMap (BilinForm)
 open scoped Pointwise
 
-theorem factorization_two_N₂ : (2 ^ 13 * 21 : ℕ).factorization 2 = 13 := by
-  rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
-theorem isElementaryAbelian_map {G H : Type*} [Group G] [Group H] {E : Subgroup G}
-    (hE : IsElementaryAbelian 2 E) (f : G →* H) : IsElementaryAbelian 2 (E.map f) :=
-  CFSG.IsElementaryAbelian.subgroup_map hE _
-
 theorem isElementaryAbelian_subgroupOf {G : Type*} [Group G] {E : Subgroup G}
     (hE : IsElementaryAbelian 2 E) (K : Subgroup G) : IsElementaryAbelian 2 (E.subgroupOf K) :=
-  isElementaryAbelian_of_forall
-    (fun _ hx _ hy => Subtype.ext (mul_comm_of_isElementaryAbelian hE hx hy))
-    fun _ hx => Subtype.ext (mul_self_of_isElementaryAbelian hE hx)
+  IsElementaryAbelian.two_of_forall_mul_self
+    (fun _ hx _ hy => Subtype.ext (Sporadic.LySchreier.ea_comm hE hx hy))
+    fun _ hx => Subtype.ext (Sporadic.LySchreier.ea_sq hE hx)
 
 section Setting
 
@@ -51,7 +49,7 @@ theorem card_N₂ : Nat.card 𝒩 = 2 ^ 13 * 21 := by
   obtain ⟨hcardD, -, -, hDN, -, -, μ, hμs, hμk⟩ :=
     setting_facts hzC hsup hinf hz hb hnd hV φ he halt
   have h := μ.ker.card_mul_index
-  rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hμs, Subgroup.card_top, card_GL_three_two,
+  rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hμs, Subgroup.card_top, card_gl32,
     hμk, Nat.card_congr (subgroupOfEquivOfLe hDN).toEquiv, hcardD] at h
   rw [← h]
   norm_num
@@ -59,7 +57,7 @@ theorem card_N₂ : Nat.card 𝒩 = 2 ^ 13 * 21 := by
 include hzC hsup hinf hz hb hnd hV he halt in
 theorem card_sylow_N₂ (S : Sylow 2 𝒩) : Nat.card S = 2 ^ 13 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [S.card_eq_multiplicity, card_N₂ hzC hsup hinf hz hb hnd hV φ he halt, factorization_two_N₂]
+  rw [S.card_eq_multiplicity, card_N₂ hzC hsup hinf hz hb hnd hV φ he halt, factorization_two]
 
 include hzC hsup hinf hz hb hnd hV he halt in
 theorem two_pow_fourteen_dvd : 2 ^ 14 ∣ Nat.card G := by
@@ -85,7 +83,7 @@ theorem C₂_le_sylow {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂e : IsE
       rw [mem_subgroupOf] at hc ⊢
       exact hC₂N g g.2 c hc⟩
   have hC₂2 : IsPGroup 2 (C₂.subgroupOf 𝒩) :=
-    isPGroup_of_mul_self fun x hx => mul_self_of_isElementaryAbelian
+    isPGroup_of_mul_self fun x hx => Sporadic.LySchreier.ea_sq
       (isElementaryAbelian_subgroupOf hC₂e 𝒩) hx
   have h1 : C₂.subgroupOf 𝒩 ≤ S := hC₂2.le_sylow_of_normal S
   have h2 := Subgroup.map_mono (f := (𝒩).subtype) h1
@@ -102,7 +100,7 @@ theorem mem_normalizer_of_mem_normalizer {C₂ : Subgroup G} (hC₂D : C₂ ≤ 
     rintro _ ⟨c, hc, rfl⟩
     exact (mem_normalizer_iff.1 hg c).1 (hC₂S hc)
   have hF := eq_C₂_of_isElementaryAbelian hzC hsup hinf hz hb hnd hV φ he halt hC₂D hC₂c hC₂R
-    hC₂z' hC₂z hC₂e (hle.trans hSN) (isElementaryAbelian_map hC₂e _)
+    hC₂z' hC₂z hC₂e (hle.trans hSN) (SymplecticFourStandard.OneAxisWeakClosure.elemAb_map hC₂e _)
     (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hC₂c])
   rw [mem_normalizer_iff]
   intro h
@@ -131,7 +129,7 @@ theorem characteristic_C₂ {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂c
   intro ϕ
   set K := (C₂.subgroupOf S').map (S'.subtype.comp ϕ.toMonoidHom) with hK
   have hKe : IsElementaryAbelian 2 K :=
-    isElementaryAbelian_map (isElementaryAbelian_subgroupOf hC₂e S') _
+    SymplecticFourStandard.OneAxisWeakClosure.elemAb_map (isElementaryAbelian_subgroupOf hC₂e S') _
   have hKc : Nat.card K = 512 := by
     rw [hK, Subgroup.card_map_of_injective (f := S'.subtype.comp ϕ.toMonoidHom)
         (fun x y h => ϕ.injective (S'.subtype_injective h)),
@@ -183,7 +181,7 @@ theorem lt_inf_normalizer {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂c :
   have := P.isPGroup.isNilpotent
   have hnc := Group.normalizerCondition_of_isNilpotent (S'.subgroupOf P) hlt
   rw [← Subgroup.subgroupOf_normalizer_eq hSP] at hnc
-  obtain ⟨x, hx, hxS⟩ := IsConcreteLE.exists_of_lt hnc
+  obtain ⟨x, hx, hxS⟩ := exists_mem_notMem_of_lt hnc
   refine lt_of_le_of_ne (le_inf hSP le_normalizer) fun h => hxS ?_
   have hx' : (x : G) ∈ (P : Subgroup G) ⊓ normalizer (S' : Set G) := ⟨x.2, hx⟩
   rw [← h] at hx'

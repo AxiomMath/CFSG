@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S14C10Schur
 public import CFSG.LargeExtraspecial.S14C13B2Weak
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,7 +20,7 @@ theorem weakSetting_of {t : S.O} [hN : NQHyp S g t] (hSt : Stage S g t)
     (hext : IsExtraspecialPGroup 2 (Nbar S g t)) (h7 : Concl14_7 S g t) :
     WeakSetting S.Mbar t (Nbar S g t) := by
   have haQ := hSt.hyp4.conj_mem
-  have htN : t ∈ Nbar S g t := S6.self_mem_Nbar hSt.hyp4 hSt.mem
+  have htN : t ∈ Nbar S g t := S5.mem_Nbar_self hSt.hyp4 hSt.mem
   have htc : ∀ y ∈ Nbar S g t, t * y = y * t := fun y hy =>
     (commute_of_mem_Rbar haQ (Nbar_le_Rbar hy)).symm
   refine
@@ -39,7 +41,7 @@ theorem weakSetting_of {t : S.O} [hN : NQHyp S g t] (hSt : Stage S g t)
       rw [mem_center_iff]
       intro v
       exact Subtype.ext (hc v v.2).symm
-    exact eq_one_or_eq_of_mem_zpowers (mul_self_of_mem_Lbar S haQ hSt.mem)
+    exact mem_zpowers_involution (mul_self_of_mem_Lbar S haQ hSt.mem)
       (mem_zpowers_of_mem_center_Nbar hext htN hSt.ne_one htc hcx)
   · obtain ⟨a, ha, b, hb, hab⟩ := exists_comm_eq_of_extraspecial hext htN hSt.ne_one htc
     refine ⟨a, ha, b, hb, fun h => hSt.ne_one ?_⟩

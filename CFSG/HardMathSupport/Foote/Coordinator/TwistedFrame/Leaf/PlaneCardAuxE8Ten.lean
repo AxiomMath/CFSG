@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.PlaneCardAuxE6
 public import CFSG.RankThree.PartOne.TCX.E.E8Five
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -79,31 +82,11 @@ theorem e8Ten_S₁_eq : TwClass.e8Ten.S₁ = {r | r ∈ e8ListB} := by
       exact this
     exact e8Ten_listB_orth _ hr α hα'
 
-theorem e8VA_set : sigmaSetE8A4 e8VA = {r | r ∈ e8ListA} := by
-  rw [sigmaSetE8A4_eq]
-  ext r
-  simp only [Set.mem_ofPred_eq, sigmaRootE8A4_eq_smul, e8VA_smul]
-  constructor
-  · rintro ⟨i, j, hij, rfl⟩
-    exact e8A_img i j hij
-  · intro hr
-    exact e8A_cover r hr
-
-theorem e8VB_set : sigmaSetE8A4 e8VB = {r | r ∈ e8ListB} := by
-  rw [sigmaSetE8A4_eq]
-  ext r
-  simp only [Set.mem_ofPred_eq, sigmaRootE8A4_eq_smul, e8VB_smul]
-  constructor
-  · rintro ⟨i, j, hij, rfl⟩
-    exact e8B_img i j hij
-  · intro hr
-    exact e8B_cover r hr
-
 theorem e8Ten_S₂_emb_eq : sigmaSetE8A4 e8VA = TwClass.e8Ten.S₂ := by
-  rw [e8VA_set, e8Ten_S₂_eq]
+  rw [QuasiE8Ten.sigmaSet_A, e8Ten_S₂_eq]
 
 theorem e8Ten_S₁_emb_eq : sigmaSetE8A4 e8VB = TwClass.e8Ten.S₁ := by
-  rw [e8VB_set, e8Ten_S₁_eq]
+  rw [QuasiE8Ten.sigmaSet_B, e8Ten_S₁_eq]
 
 theorem e8Ten_frames (K : Type) [Field K] [Finite K]
     (D : LangLevi TwClass.e8Ten.tag K TwClass.e8Ten.w) :
@@ -113,7 +96,7 @@ theorem e8Ten_frames (K : Type) [Field K] [Finite K]
         (Nat.card K ^ 3 + 1) * ((Nat.card K ^ 4 - 1) * (Nat.card K ^ 5 + 1))) ∧
       Nat.card ↥(Subgroup.center ↥(TwClass.e8Ten.X₁ D)) = Nat.gcd 5 (Nat.card K + 1) := by
   classical
-  obtain ⟨ℓ, f, hℓ, hf, hk⟩ := exists_prime_pow_card K
+  obtain ⟨ℓ, f, hℓ, hf, hk⟩ := GH74.Generic.exists_prime_pow_card K
   have : Fact ℓ.Prime := ⟨hℓ⟩
   have : IsAlgClosed D.L := IsAlgClosure.isAlgClosed K
   have : CharP D.L ℓ := charP_langLevi D hℓ hk
@@ -155,6 +138,6 @@ theorem e8Ten_frames (K : Type) [Field K] [Finite K]
   · rw [show TwClass.e8Ten.X₂ D = D.frame TwClass.e8Ten.S₂ from rfl, Nat.card_congr e₂.toEquiv,
       hcard₂, h5, hk]
   · rw [show TwClass.e8Ten.X₁ D = D.frame TwClass.e8Ten.S₁ from rfl,
-      natCard_center_eq_of_mulEquiv e₁, hq₁'.2, hk]
+      card_center_congr e₁, hq₁'.2, hk]
 
 end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.TwCardAux

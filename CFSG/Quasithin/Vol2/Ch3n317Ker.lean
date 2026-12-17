@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3n317KerGrp
 public import CFSG.Quasithin.Vol2.Ch3n317KerMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -113,29 +115,6 @@ theorem mul_self_mem_oTwoUpper [Finite (MulAut W)] {L : Subgroup (MulAut W)}
   altOf_le_of_odd (θ := θ) (fun _ hy hodd => mem_oTwoUpper_of_odd hy hodd)
     (mul_self_mem_altOf (θ := θ) hx)
 
-omit [Finite W] in
-theorem card_fixV_conjAut (g : MulAut W) (X : Subgroup (MulAut W)) :
-    Nat.card ↥(fixV (B1.conjAut g X)) = Nat.card ↥(fixV X) := by
-  refine Nat.card_congr
-    { toFun := fun w => ⟨g⁻¹ w.1, fun x hx => ?_⟩
-      invFun := fun w => ⟨g w.1, fun x hx => ?_⟩
-      left_inv := fun w => by
-        apply Subtype.ext
-        simp
-      right_inv := fun w => by
-        apply Subtype.ext
-        simp }
-  · have hgx : g * x * g⁻¹ ∈ B1.conjAut g X := by
-      rw [B1.mem_conjAut]
-      simpa [mul_assoc] using hx
-    have h1 := w.2 _ hgx
-    have e : x (g⁻¹ w.1) = g⁻¹ ((g * x * g⁻¹) w.1) := by simp [MulAut.mul_apply]
-    rw [e, h1]
-  · have hx' : g⁻¹ * x * g ∈ X := B1.mem_conjAut.mp hx
-    have h1 := w.2 _ hx'
-    have e : x (g w.1) = g ((g⁻¹ * x * g) w.1) := by simp [MulAut.mul_apply]
-    rw [e, h1]
-
 end Comp
 
 section Sup
@@ -169,7 +148,7 @@ theorem ker317A5_of_e23 (he23 : E2.E23Nonsolvable) : Ker317A5 := by
   have hJT : J ≤ T := B6.thompsonJ_le T
   have hJN : J ≤ Subgroup.normalizer (V : Set G) := hJT.trans hTN
   have hVT : V ≤ T :=
-    (A4.le_pCoreOf_of_isTwoReducedIn hV).trans (pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow)
+    (A4.le_pCoreOf_of_isTwoReducedIn hV).trans (F53Push.pCoreOf_le_of_sylow hmin.isSylow)
   obtain ⟨hKJ, I, hIcard, hJI, hcomm, hind, hconj, htype, hspan, hdir, h2, h3⟩ :=
     he23 G H T M₂ V hVe hmin hsq hchar hV hJ hns
   have hA5 : ∀ L ∈ I, E2.IsA5Module L := by
@@ -185,7 +164,7 @@ theorem ker317A5_of_e23 (he23 : E2.E23Nonsolvable) : Ker317A5 := by
         obtain ⟨t, -, ht⟩ := hconj L hL L₀ hL₀
         rcases htype L₀ hL₀ with ⟨n, hn⟩ | h0
         · have h1 := card_of_isL2Natural hn
-          rw [← ht, card_conjAut, card_of_isA5Module h] at h1
+          rw [← ht, B1.card_conjAut, GE23.card_isA5Module h] at h1
           exact two_pow_mul_ne_120 n h1.symm
         · exact hL₀a h0
     exact hS (h2 hL2).2.2.1
@@ -207,7 +186,7 @@ theorem ker317A5_of_e23 (he23 : E2.E23Nonsolvable) : Ker317A5 := by
     obtain ⟨g, hgK, rfl⟩ := (mem_autI hVe).1 hφ
     have hKD' : K ≤ ((⨆ L ∈ I, oTwoUpper L).comap (convI hVe)).map
         (Subgroup.normalizer (V : Set G)).subtype := by
-      rw [hKdef, F6.twoResidual_eq_oTwoUpper, oTwoUpper, Subgroup.closure_le]
+      rw [hKdef, H13.twoResidual_eq_oTwoUpper_bridge, oTwoUpper, Subgroup.closure_le]
       rintro x ⟨hxH, hxo⟩
       refine ⟨⟨x, hHN hxH⟩, ?_, rfl⟩
       show convI hVe ⟨x, hHN hxH⟩ ∈ ⨆ L ∈ I, oTwoUpper L
@@ -254,7 +233,7 @@ theorem ker317A5_of_e23 (he23 : E2.E23Nonsolvable) : Ker317A5 := by
     have hF₁ : Nat.card ↥(V ⊓ Subgroup.centralizer (J : Set G)) = F :=
       (card_fixV_autI hVe hJN).symm
     have hF₂ : Nat.card ↥(V ⊓ Subgroup.centralizer (B6.conjSub (k₀ : G) J : Set G)) = F := by
-      rw [← card_fixV_autI hVe hJkN, hXk, card_fixV_conjAut]
+      rw [← card_fixV_autI hVe hJkN, hXk, B1.card_fixV_conjAut]
     have hF' : Nat.card ↥(V ⊓ Subgroup.centralizer
         ((J ⊔ B6.conjSub (k₀ : G) J : Subgroup G) : Set G)) ≤ D := by
       rw [← card_fixV_autI hVe (sup_le hJN hJkN)]

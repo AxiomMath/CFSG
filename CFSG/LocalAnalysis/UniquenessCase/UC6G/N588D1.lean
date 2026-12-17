@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.N588C4
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.L620Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -50,7 +51,7 @@ theorem le_M_of_coprime {V : Subgroup G} (hEV : m.E ≤ normalizer (V : Set G))
     exact m.hr.one_lt.ne' h1
   exact (Subgroup.centralizer_le_normalizer _).trans
     ((CFSG.RankThreeCoreUniqueness.Helpers.gamma_normalizer_le 1 m.r m.E _ (map_subtype_le _)
-      (one_le_pRank_of_ne_bot m.hr hBp hBne)).trans m.d.E_gamma)
+      (RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot m.hr hBp hBne)).trans m.d.E_gamma)
 
 theorem rCoreL_le_M : rCore m.r m.L ≤ m.M := by
   have : Fact m.r.Prime := ⟨m.hr⟩
@@ -96,7 +97,7 @@ theorem odd_card_rCoreL : Odd (Nat.card (rCore m.r m.L)) := by
   have hloc : IsTwoLocal (normalizer (T : Set G)) := ⟨T, hT1, S.isPGroup.map _, rfl⟩
   have hEM : m.E ≤ m.M := fun x hx => m.R_le_M (m.E_le_R hx)
   have hE2 : 2 ≤ CFSG.Open.pRank m.r m.E :=
-    le_pRank_of_elemAbelian m.hr le_rfl m.d.E_el m.d.E_card
+    GLTheoremA.S11.y10xE_le_pRank m.hr le_rfl m.d.E_el m.d.E_card
   have hNT := m.hC m.r m.hr m.d.odd m.E hEM hEp hE2 m.d.E_gamma _ hloc hET
   have hYH : Y ≤ m.H := (rCore_le _ _).trans m.L_le_H
   have hfr := frattini_of_isSylowOf hYH m.H_le_normalizer_rCoreL hTsyl
@@ -221,7 +222,7 @@ theorem L_ne_top : m.L ≠ ⊤ := by
   obtain ⟨⟨z, hz⟩, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hZ
   have hz1' : z ≠ 1 := fun h => hz1 (Subtype.ext h)
   intro htop
-  apply centralizer_singleton_ne_top Dat.standing.simple Dat.standing.nonab hz1'
+  apply AGLEmbedding.centralizer_singleton_ne_top Dat.standing.simple Dat.standing.nonab hz1'
   rw [eq_top_iff]
   intro x _
   have hx : x ∈ m.H := m.L_le_H (htop ▸ mem_top x)

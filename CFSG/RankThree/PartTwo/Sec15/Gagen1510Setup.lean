@@ -80,7 +80,7 @@ theorem setting {A L : Subgroup G} {c : G} (h : Sec15R G A c L) (hall : All1510 
     have h3 : IsPGroup 3 (Subgroup.zpowers c) := by
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       exact IsPGroup.of_card (n := 1) (by rw [hD.card_zpowers, pow_one])
-    rw [Proof1510Steps.inf_eq_bot_of_coprime h3 (Proof1510Steps.not_three_dvd_card_theta L),
+    rw [inf_eq_bot_of_pGroup_of_not_dvd h3 (Sec11.not_three_dvd_card_inSubgroup_theta L),
       Subgroup.mem_bot] at hθ
     exact hD.ne_one hθ
   refine ⟨⟨χ⟩, h9, hcL, eq_sup_of_card_nine hD h9 fun hc => hcL hc.2, ?_⟩
@@ -97,7 +97,7 @@ theorem thetaQuotMulAut_eq_one_iff {L : Subgroup G} {g : G}
     intro ℓ
     rw [Sec4.thetaQuotMulAut_mk, QuotientGroup.eq]
     set m : ↥L := L.normalizerMonoidHom ⟨g, hg⟩ ℓ with hm
-    have hmc : (m : G) = g * ℓ * g⁻¹ := Sec4.normalizerMonoidHom_apply_coe hg ℓ
+    have hmc : (m : G) = g * ℓ * g⁻¹ := StandardType.GGRootNorm.coe_normalizerMonoidHom hg ℓ
     constructor
     · intro hmem
       have h2 : m * (m⁻¹ * ℓ) * m⁻¹ ∈ aschbacherSolvableCore 3 ↥L :=

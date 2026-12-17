@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,50 +23,18 @@ variable {X : Type*} [Group X]
       (a : X) * ((b : X) * (t : X) * (b : X)⁻¹) * (a : X)⁻¹
     simp [mul_assoc])
 
-theorem commutator_le_of_normalizer {Y B : Subgroup X}
-    (hBY : B ≤ Subgroup.normalizer (Y : Set X)) : ⁅Y, B⁆ ≤ Y := by
-  rw [Subgroup.commutator_le]
-  intro y hy b hb
-  have h1 : b * y⁻¹ * b⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.1 (hBY hb) y⁻¹).1 (Y.inv_mem hy)
-  have e : ⁅y, b⁆ = y * (b * y⁻¹ * b⁻¹) := by simp only [commutatorElement_def]; group
-  rw [e]
-  exact Y.mul_mem hy h1
-
-theorem conj_mem_commutator {Y B : Subgroup X}
-    (hBY : B ≤ Subgroup.normalizer (Y : Set X)) {b : X} (hb : b ∈ B) {n : X}
-    (hn : n ∈ ⁅Y, B⁆) : b * n * b⁻¹ ∈ ⁅Y, B⁆ := by
-  rw [Subgroup.commutator_def] at hn ⊢
-  refine Subgroup.closure_induction (p := fun n _ => b * n * b⁻¹ ∈
-    Subgroup.closure {g | ∃ g₁ ∈ Y, ∃ g₂ ∈ B, ⁅g₁, g₂⁆ = g}) ?_ ?_ ?_ ?_ hn
-  · rintro _ ⟨y, hy, c, hc, rfl⟩
-    have h1 : b * y * b⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.1 (hBY hb) y).1 hy
-    have h2 : b * c * b⁻¹ ∈ B := B.mul_mem (B.mul_mem hb hc) (B.inv_mem hb)
-    have e : b * ⁅y, c⁆ * b⁻¹ = ⁅b * y * b⁻¹, b * c * b⁻¹⁆ := by
-      simp only [commutatorElement_def]; group
-    rw [e]
-    exact Subgroup.subset_closure ⟨_, h1, _, h2, rfl⟩
-  · simp
-  · intro x y _ _ hx hy
-    have : b * (x * y) * b⁻¹ = (b * x * b⁻¹) * (b * y * b⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ hx hy
-  · intro x _ hx
-    have : b * x⁻¹ * b⁻¹ = (b * x * b⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ hx
-
 theorem le_sup_centralizer_commutator [Finite X] {p : ℕ} [Fact p.Prime] {Y B : Subgroup X}
     (hB : IsPGroup p B) (hBY : B ≤ Subgroup.normalizer (Y : Set X))
     (hY : Nat.Coprime p (Nat.card Y)) :
     Y ≤ (Y ⊓ Subgroup.centralizer (B : Set X)) ⊔ ⁅Y, B⁆ := by
   intro y hy
   set N : Subgroup X := ⁅Y, B⁆ with hN
-  have hNY : N ≤ Y := commutator_le_of_normalizer hBY
+  have hNY : N ≤ Y := comm_le_of_le_normalizer hBY
   set T : Set X := {z | y⁻¹ * z ∈ N} with hT
   have hTinv : ∀ b ∈ B, ∀ t ∈ T, b * t * b⁻¹ ∈ T := by
     intro b hb t ht
     have h1 : ⁅y⁻¹, b⁆ ∈ N := Subgroup.commutator_mem_commutator (Y.inv_mem hy) hb
-    have h2 : b * (y⁻¹ * t) * b⁻¹ ∈ N := conj_mem_commutator hBY hb ht
+    have h2 : b * (y⁻¹ * t) * b⁻¹ ∈ N := conj_mem_commutator_of_mem_right hBY hb ht
     have e : y⁻¹ * (b * t * b⁻¹) = ⁅y⁻¹, b⁆ * (b * (y⁻¹ * t) * b⁻¹) := by
       simp only [commutatorElement_def]; group
     show y⁻¹ * (b * t * b⁻¹) ∈ N

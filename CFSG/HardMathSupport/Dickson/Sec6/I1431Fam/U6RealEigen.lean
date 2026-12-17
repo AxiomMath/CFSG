@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.U6RealArith
 public import CFSG.RankThree.PartOne.KC.UnitaryRigidityBlock
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U6ElemAux
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PsuBBasic
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -36,14 +38,14 @@ theorem u6r_squarefree (B : primeFormUnitary h (idGram K n))
   have h3 : ((3 : ℕ) : K) ≠ 0 := by
     rw [Ne, CharP.cast_eq_zero_iff K 2]
     norm_num
-  exact t6psuh_squarefree_minpoly_toLin_of_pow_scalar (c := 1) h3 (by rw [hB3, map_one])
+  exact Up34Chev2.squarefree_minpoly_toLin_of_pow_scalar (c := 1) h3 (by rw [hB3, map_one])
 
 theorem u6r_primaryFactor_eq (B : primeFormUnitary h (idGram K n))
     (hB3 : (B : GL (Fin n) K) ^ 3 = 1) {b : K[X]}
     (hb : b ∈ primaryFactors ((t6psub_toLin B : LinearMap.GeneralLinearGroup K (Fin n → K)) :
       Module.End K (Fin n → K))) :
     ∃ c : K, c ^ 3 = 1 ∧ b = X - C c := by
-  obtain ⟨κ, hκ3, hκ1⟩ := u6r_exists_primitive_cube_root h
+  obtain ⟨κ, hκ3, hκ1⟩ := LocalAnalysis.GLTheoremA.T266U6.blk_exists_omega h
   have hx3 : ((t6psub_toLin B : LinearMap.GeneralLinearGroup K (Fin n → K)) :
       Module.End K (Fin n → K)) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, t6psub_toLin, ← map_pow, hB3, map_one, Units.val_one]
@@ -118,7 +120,7 @@ theorem u6r_finrank_le (B D : primeFormUnitary h (idGram K n)) {κ : Kˣ}
       (Fin n → K)) : Module.End K (Fin n → K)) (X - C c)) ≤
     Module.finrank K (primaryComponent ((t6psub_toLin B : LinearMap.GeneralLinearGroup K
       (Fin n → K)) : Module.End K (Fin n → K)) (X - C (((κ⁻¹ : Kˣ) : K) * c))) := by
-  have hinj := t6psub_injective_of_glUnit (t6psub_toLin D)
+  have hinj := unit_injective (t6psub_toLin D)
   have hle : (primaryComponent ((t6psub_toLin B : LinearMap.GeneralLinearGroup K
       (Fin n → K)) : Module.End K (Fin n → K)) (X - C c)).map
         ((t6psub_toLin D : LinearMap.GeneralLinearGroup K (Fin n → K)) :
@@ -187,7 +189,7 @@ theorem u6r_finrank_eq_two (B D : primeFormUnitary h (idGram K 6))
       Module.End K (Fin 6 → K)) ⊆ {X - C 1, X - C k, X - C (k ^ 2)} := by
     intro b hb
     obtain ⟨c, hc3, rfl⟩ := u6r_primaryFactor_eq B hB3 hb
-    rcases u6r_cube_root_cases hk3 hk1 hc3 with rfl | rfl | rfl <;> simp
+    rcases eq_of_cube_eq_one hk3 hk1 hc3 with rfl | rfl | rfl <;> simp
   have hzero : ∀ a ∈ ({X - C 1, X - C k, X - C (k ^ 2)} : Finset K[X]),
       a ∉ primaryFactors ((t6psub_toLin B : LinearMap.GeneralLinearGroup K (Fin 6 → K)) :
         Module.End K (Fin 6 → K)) →
@@ -206,7 +208,7 @@ theorem u6r_finrank_eq_two (B D : primeFormUnitary h (idGram K 6))
       LinearMap.GeneralLinearGroup K (Fin 6 → K)) : Module.End K (Fin 6 → K)) a)))
   rw [Finset.sum_subset hsub hzero, Finset.sum_insert, Finset.sum_pair (hXC _ _ (Ne.symm hkk)),
     Module.finrank_fin_fun, hm, hm, hm, hm2, hmk] at h6
-  · rcases u6r_cube_root_cases hk3 hk1 hd with rfl | rfl | rfl <;> omega
+  · rcases eq_of_cube_eq_one hk3 hk1 hd with rfl | rfl | rfl <;> omega
   · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
     exact ⟨hXC _ _ (Ne.symm hk1), hXC _ _ (Ne.symm hk2)⟩
 
@@ -277,7 +279,7 @@ theorem u6r_supp (hf : Odd f) (B D : primeFormUnitary h (idGram K n))
   have hDg' := (specialBlock_le_orbitFactor (Subgroup.mem_comap.mp hDg)).2
   rw [u6r_dualPoly h hf hd] at hg'
   rw [u6r_dualPoly h hf he] at hDg'
-  have hinjD := t6psub_injective_of_glUnit (t6psub_toLin D)
+  have hinjD := unit_injective (t6psub_toLin D)
   have hXC : ∀ a a' : K, a ≠ a' → (X - C a : K[X]) ∉ ({X - C a', X - C a'} : Set K[X]) := by
     intro a a' haa' hmem
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, or_self] at hmem

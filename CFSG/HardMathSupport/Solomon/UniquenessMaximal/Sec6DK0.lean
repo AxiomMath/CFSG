@@ -14,14 +14,9 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAbelian_of_comm_pow {E : Subgroup G} (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
-    (he : ∀ x ∈ E, x ^ 3 = 1) : IsElemAbelian 3 E :=
-  ⟨isMulCommutative_iff.2 fun a b => Subtype.ext (hc a a.2 b b.2), he⟩
-
 theorem factorization_three_card_mul {a c : ℕ} (ha : a ≠ 0) (hc : c ≠ 0) (hcop : Nat.Coprime 3 c) :
     (a * c).factorization 3 = a.factorization 3 := by
-  rw [Nat.factorization_mul ha hc, Finsupp.add_apply]
+  rw [Nat.factorization_mul ha hc, add_apply]
   have : ¬ 3 ∣ c := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 hcop
   rw [Nat.factorization_eq_zero_of_not_dvd this, add_zero]
 
@@ -67,7 +62,7 @@ theorem k0_sylow_facts {X K K₀ R₁ S₀ : Subgroup G} (hK : GLAPComponent 3 X
   have hQZ0 : Nat.card (↥Q ⧸ Subgroup.center ↥Q) ≠ 0 := Nat.card_pos.ne'
   have hQZv : (Nat.card (↥Q ⧸ Subgroup.center ↥Q)).factorization 3 = 2 := by
     have := congrArg (fun n => n.factorization 3) hQZ
-    rw [Nat.factorization_mul hQZ0 (by norm_num : (3 : ℕ) ≠ 0), Finsupp.add_apply, hQv,
+    rw [Nat.factorization_mul hQZ0 (by norm_num : (3 : ℕ) ≠ 0), add_apply, hQv,
       Nat.Prime.factorization_self Nat.prime_three] at this
     omega
   have hK₀card : Nat.card ↥K₀ = Nat.card (↥K₀ ⧸ GLAPPrimeCore 3 ↥K₀) *
@@ -78,7 +73,7 @@ theorem k0_sylow_facts {X K K₀ R₁ S₀ : Subgroup G} (hK : GLAPComponent 3 X
       (coprime_card_gLAPPrimeCore_aux 3 ↥K₀), Nat.card_congr φ.toEquiv, hQZv]
   have hS9 : Nat.card S₀ = 9 := by rw [hS₀c, hK₀v]; norm_num
   refine ⟨hS9, ?_⟩
-  refine isElemAbelian_of_comm_pow (fun a ha b hb => ?_) (fun s hs => ?_)
+  refine RankThree.PartTwo.Sec15.Liebeck159.hessImg_isElemAbelian (fun a ha b hb => ?_) (fun s hs => ?_)
   · have hc := IsPGroup.isMulCommutative_of_card_eq_prime_sq (G := ↥S₀) (p := 3)
       (by rw [hS9]; norm_num)
     exact congrArg Subtype.val (hc.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
@@ -133,7 +128,7 @@ theorem k0_centreless {X K K₀ : Subgroup G} (hK : GLAPComponent 3 X K)
     {g : G} (hg : g ∈ K₀) (hc : ∀ k ∈ K₀, k * g * k⁻¹ * g⁻¹ ∈ GLAPPrimeCoreOf 3 K₀) :
     g ∈ GLAPPrimeCoreOf 3 K₀ := by
   have hQq : CFSG.Open.IsQuasisimple ↥(barX 3 X K) := hK.2.2.1.2.2
-  have hbot := center_quot_center_eq_bot hQq
+  have hbot := Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple hQq
   set m : ↥K₀ ⧸ GLAPPrimeCore 3 ↥K₀ := QuotientGroup.mk ⟨g, hg⟩ with hm
   have hcen : ∀ w : ↥K₀ ⧸ GLAPPrimeCore 3 ↥K₀, w * m = m * w := by
     intro w

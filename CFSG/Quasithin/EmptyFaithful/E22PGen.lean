@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E1Solv
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -74,7 +75,7 @@ theorem inEFor_top_of_noTwo {T : Subgroup G} (hT : IsSylowIn 2 T ⊤)
   by_cases h2 : ∃ A ∈ Ω, Nat.card A = 2
   · obtain ⟨A, hA, hcard⟩ := h2
     obtain ⟨g, hg⟩ := exists_conjSub_le_of_isSylowIn hT
-      (isPGroup_of_isElemAbelian (hΩ.isElemAbelian A hA))
+      (IsElemAbelian.isPGroup (hΩ.isElemAbelian A hA))
     have hA' : conjSub g A ∈ Ω := hΩ.conj A hA g (Subgroup.mem_top g)
     have hcard' : Nat.card (conjSub g A) = 2 := by rw [card_conjSub_eq, hcard]
     have hle := le_eGen (H := ⊤) (i := 1) hA' hg (hII _ hg hcard')
@@ -103,7 +104,7 @@ theorem inEFor_top_of_coatom {T D : Subgroup G} (hT : IsSylowIn 2 T ⊤) (hTD : 
   · push Not at h4
     have hW : weakClosure T Ω = ⊥ := by
       refine le_bot_iff.mp (iSup₂_le fun A hA => iSup_le fun hAT => ?_)
-      have hp := isPGroup_of_isElemAbelian (hΩ.isElemAbelian A hA)
+      have hp := IsElemAbelian.isPGroup (hΩ.isElemAbelian A hA)
       obtain ⟨k, hk⟩ := hp.exists_card_eq
       have h4' := h4 A hA hAT
       have h2' := h2 A hA

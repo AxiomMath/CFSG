@@ -70,7 +70,7 @@ theorem starNbr_of_pair {G : Type} [Group G] {𝓕 : Set (Subgroup G)} {ψ : G �
     IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hx4]; norm_num)
   have hXN : Subgroup.zpowers x ≤ Subgroup.normalizer (Subgroup.zpowers u : Set G) := by
     refine Subgroup.zpowers_le.mpr (mem_normalizer_iff_conjSub_eq.mpr ?_)
-    rw [AscL62.conjSub_zpowers_eq, hxu, Subgroup.zpowers_inv]
+    rw [ExactLayer.conjSub_zpowers, hxu, Subgroup.zpowers_inv]
   have hQ2 : IsPGroup 2 ↥(Subgroup.zpowers u ⊔ Subgroup.zpowers x) :=
     hU2.to_sup_of_normal_left' hX2 hXN
   have hQR : Subgroup.zpowers u ⊔ Subgroup.zpowers x ≤ R₁ :=

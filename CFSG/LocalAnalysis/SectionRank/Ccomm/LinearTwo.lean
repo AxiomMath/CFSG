@@ -3,19 +3,13 @@ module
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.SectionRank.Ccomm
 
 open Matrix
-
-theorem perfect_hom_eq_one {G M : Type*} [Group G] [Group.IsPerfect G] [CommMonoid M]
-    (f : G →* M) (g : G) : f g = 1 := by
-  have h := Group.Abelianization.commutator_le_ker f.toHomUnits
-  rw [Group.IsPerfect.commutator_eq_top] at h
-  have hg : f.toHomUnits g = 1 := h (Subgroup.mem_top g)
-  rw [← MonoidHom.coe_toHomUnits, hg, Units.val_one]
 
 variable {k : Type*} [Field k]
 
@@ -131,7 +125,7 @@ variable (J : Subgroup (GL (Fin 2) k))
 
 theorem det_eq_one_of_perfect [Group.IsPerfect J] {g : GL (Fin 2) k} (hg : g ∈ J) :
     (g : Matrix (Fin 2) (Fin 2) k).det = 1 := by
-  have h := perfect_hom_eq_one (GeneralLinearGroup.det.comp J.subtype) ⟨g, hg⟩
+  have h := ext_perfect_hom_eq_one (GeneralLinearGroup.det.comp J.subtype) ⟨g, hg⟩
   rw [MonoidHom.comp_apply, Subgroup.coe_subtype] at h
   have := congrArg Units.val h
   rwa [GeneralLinearGroup.val_det_apply, Units.val_one] at this
@@ -152,9 +146,9 @@ theorem perfect_eq_bot_of_upper [Group.IsPerfect J]
       map_mul' := fun a b => by
         rw [hmul, Matrix.mul_apply, Fin.sum_univ_two, h a a.2, zero_mul, zero_add] }
   have h0 : ∀ g : J, ((g : GL (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) 0 0 = 1 :=
-    perfect_hom_eq_one χ₀
+    ext_perfect_hom_eq_one χ₀
   have h1 : ∀ g : J, ((g : GL (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) 1 1 = 1 :=
-    perfect_hom_eq_one χ₁
+    ext_perfect_hom_eq_one χ₁
   have hcomm : ∀ a b : J, a * b = b * a := by
     intro a b
     apply Subtype.ext

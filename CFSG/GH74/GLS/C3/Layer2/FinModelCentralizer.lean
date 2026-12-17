@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer2.FinModelCard
 public import CFSG.GH74.GLS.C3.Layer2.FinModelEmb
 public import CFSG.GH74.GLS.C3.Layer2.NumMoved
 public import CFSG.GH74.GLS.C3.Layer3.AltInvolutions
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -81,33 +82,6 @@ theorem range_embA_eq (n : ℕ) (hn : 2 ≤ n) :
     exact Subtype.ext (x0_central_aux n g.2)
   · rw [card_centralizer_xstarA n hn,
       Nat.card_congr (MonoidHom.ofInjective (embA_injective n)).toEquiv.symm, card_Fgrp_eq]
-
-theorem nonempty_centralizer_mulEquiv_of_isConj {G : Type*} [Group G] {a b : G}
-    (h : IsConj a b) :
-    Nonempty (Subgroup.centralizer ({a} : Set G) ≃* Subgroup.centralizer ({b} : Set G)) := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  have key : ∀ g : G, g ∈ Subgroup.centralizer ({a} : Set G) ↔
-      c * g * c⁻¹ ∈ Subgroup.centralizer ({b} : Set G) := by
-    intro g
-    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff, ← hc]
-    constructor
-    · intro hg
-      calc c * g * c⁻¹ * (c * a * c⁻¹) = c * (g * a) * c⁻¹ := by group
-        _ = c * (a * g) * c⁻¹ := by rw [hg]
-        _ = c * a * c⁻¹ * (c * g * c⁻¹) := by group
-    · intro hg
-      have h2 : c * (g * a) * c⁻¹ = c * (a * g) * c⁻¹ := by
-        calc c * (g * a) * c⁻¹ = c * g * c⁻¹ * (c * a * c⁻¹) := by group
-          _ = c * a * c⁻¹ * (c * g * c⁻¹) := hg
-          _ = c * (a * g) * c⁻¹ := by group
-      show g * a = a * g
-      simpa using h2
-  refine ⟨
-    { toFun := fun g => ⟨c * g * c⁻¹, (key g).1 g.2⟩
-      invFun := fun g => ⟨c⁻¹ * g * c, (key _).2 (by simp [mul_assoc])⟩
-      left_inv := fun g => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun g => Subtype.ext (by simp [mul_assoc])
-      map_mul' := fun g h => Subtype.ext (by simp [mul_assoc]) }⟩
 
 theorem fgrp_equiv_centralizer_aux (n : ℕ) (hn : n = 6 ∨ n = 7)
     (y : alternatingGroup (Fin (n + 4))) (hy : orderOf y = 2)

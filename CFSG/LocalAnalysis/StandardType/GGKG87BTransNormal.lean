@@ -64,12 +64,9 @@ public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcBruhat
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
@@ -131,26 +128,14 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -172,7 +157,6 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Red
 import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang.TwE6
 import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
@@ -203,7 +187,6 @@ import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C2PushThree
 import CFSG.Quasithin.Background.D2Cyclic
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
@@ -236,8 +219,22 @@ import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
 import CFSG.Quasithin.Vol2.Ch3Sec3Lem3329
 import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
-import Certificates.Certificate10050
 import Certificates.Certificate8117
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -252,40 +249,8 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.StandardType.SCFourCover CFSG.HardMathSupport.Timmesfeld.Steinberg
 open scoped MatrixGroups Matrix Pointwise
 
-private theorem card_rootFinset : (rootFinset Tag.E6).card = 72 := by
-  decide +kernel
-
-private theorem prod_zpow_eq {G : Type*} [CommGroup G] {ι : Type*} (s : Finset ι) (y : G)
-    (e : ι → ℤ) : ∏ i ∈ s, y ^ e i = y ^ ∑ i ∈ s, e i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih => rw [Finset.prod_insert hj, Finset.sum_insert hj, ih, zpow_add]
-
-private theorem exists_pow_eq_of_pow_three {L : Type} [Field L] {ω : Lˣ} (hω : orderOf ω = 3)
-    {z : Lˣ} (hz : z ^ 3 = 1) : ∃ k : Fin 3, z = ω ^ (k : ℕ) := by
-  have hprim : IsPrimitiveRoot (ω : L) 3 :=
-    IsPrimitiveRoot.coe_units_iff.2 (IsPrimitiveRoot.iff_orderOf.2 hω)
-  have hz' : (z : L) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hz, Units.val_one]
-  obtain ⟨i, hi, hiz⟩ := hprim.eq_pow_of_pow_eq_one hz'
-  exact ⟨⟨i, hi⟩, Units.ext (by rw [Units.val_pow_eq_pow_val]; exact hiz.symm)⟩
-
-private theorem kerCount_reps : ∀ ρ < 8, ((rootFinset Tag.E6).filter fun α =>
-    triPairing (vec3 (τ := .E6) (e6ThreeReps.getD ρ [])) α = 0).card =
-      [72, 40, 40, 30, 22, 22, 24, 18].getD ρ 0 := by
-  decide +kernel
-
 private theorem vec3_rep3 : vec3 (τ := .E6) (e6ThreeReps.getD 3 []) = Pi.single 1 1 := by
   decide +kernel
-
-private theorem ncard_kernelRoots_triChar
-    (b : Fin Tag.E6.rank → ZMod 3) : (kernelRoots (triChar b)).ncard =
-      ((rootFinset Tag.E6).filter fun α => triPairing b α = 0).card := by
-  rw [← Set.ncard_coe_finset]
-  congr 1
-  ext α
-  simp only [Finset.coe_filter, Set.mem_ofPred_eq, mem_rootFinset]
-  exact mem_kernelRoots_triChar
 
 private theorem exists_conj_xt
     {L : Type} [Field L] {a : Fin Tag.E6.rank → Lˣ}
@@ -302,15 +267,15 @@ private theorem exists_conj_xt
       rw [kernelRoots_rootCharHom, ha]
       ext α
       simp [mem_rootFinset, rootChar]
-    rw [hall, Set.ncard_coe_finset, card_rootFinset] at hk
+    rw [hall, Set.ncard_coe_finset, HardMathSupport.Foote.Coordinator.TwistedFrame.ThirdLineAux.card_rootFinset_E6] at hk
     norm_num at hk
   set ω := a i with hωdef
   have hω : orderOf ω = 3 := orderOf_eq_prime (ha3 i) hi
-  choose k hk' using fun j => exists_pow_eq_of_pow_three hω (ha3 j)
+  choose k hk' using fun j => f4Graph_exists_coord hω (ha3 j)
   set b : Fin Tag.E6.rank → ZMod 3 := fun j => (((k j : ℕ) : ℤ) : ZMod 3) with hb
   have hchar : ∀ v, rootChar a v = ω ^ (∑ j, ((k j : ℕ) : ℤ) * v j) := by
     intro v
-    rw [rootChar, ← prod_zpow_eq]
+    rw [rootChar, ← prod_zpow_eq_zpow_finsetSum]
     refine Finset.prod_congr rfl fun j _ => ?_
     rw [hk' j, ← zpow_natCast, ← zpow_mul]
   have hpair : ∀ v, triPairing b v = ((∑ j, ((k j : ℕ) : ℤ) * v j : ℤ) : ZMod 3) := by
@@ -319,7 +284,7 @@ private theorem exists_conj_xt
   have hker : kernelRoots (triChar b) = kernelRoots (rootCharHom a) := by
     rw [kernelRoots_rootCharHom]
     ext α
-    rw [mem_kernelRoots_triChar, Set.mem_ofPred_eq, hpair, hchar, zpow_eq_one_iff_three hω,
+    rw [mem_kernelRoots_triChar, Set.mem_ofPred_eq, hpair, hchar, zpow_eq_one_iff_three_dvd hω,
       ZMod.intCast_zmod_eq_zero_iff_dvd]
     norm_num
   obtain ⟨horbit, -⟩ := e6ThreeScCheck_spec
@@ -351,18 +316,6 @@ private theorem exists_conj_xt
     simp
   rw [h1] at h
   exact ((ZMod.intCast_eq_intCast_iff _ _ 3).1 h).symm
-
-private theorem isElemAbelian_map {G H : Type*} [Group G] [Group H] (f : G →* H)
-    {E : Subgroup G} (hE : CFSG.Open.IsElemAbelian 3 E) : CFSG.Open.IsElemAbelian 3 (E.map f) := by
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, ?_⟩
-  · obtain ⟨_, a, ha, rfl⟩ := x
-    obtain ⟨_, b, hb, rfl⟩ := y
-    have h := congrArg Subtype.val (hE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-    change f a * f b = f b * f a
-    rw [← map_mul, ← map_mul]
-    exact congrArg f h
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hE.2 a ha, map_one]
 
 private theorem eq_mulSingle_of {L : Type} [Field L] {c' : Fin Tag.E6.rank → Lˣ} {x y : Lˣ}
     (h0 : c' ⟨0, by decide⟩ = 1) (h2 : c' ⟨2, by decide⟩ = 1) (h4 : c' ⟨4, by decide⟩ = 1)
@@ -473,7 +426,7 @@ theorem exists_conj_thirdTorus_sup_blockGroup
       rw [← map_mul, ← map_mul, ← pow_three', hE.2 e e.2, map_one]
     rw [h1] at h
     rw [pow_three']
-    exact frame_conj_scalar hψ _ fun Z => by rw [← h Z]; group
+    exact SCFourCover.frame_conj_scalar hψ _ fun Z => by rw [← h Z]; group
   have hcomm : ∀ e e' : E, ∃ μ : AlgebraicClosure K,
       ((B (φ₀ e) * B (φ₀ e') * (B (φ₀ e))⁻¹ * (B (φ₀ e'))⁻¹ : GL (Fin 6) (AlgebraicClosure K)) :
         Matrix (Fin 6) (Fin 6) (AlgebraicClosure K)) = μ • 1 := by
@@ -484,7 +437,7 @@ theorem exists_conj_thirdTorus_sup_blockGroup
       rw [hφ₀c e e.2 e' e'.2]
       group
     rw [h1] at h
-    exact frame_conj_scalar hψ _ fun Z => by rw [← h Z]; group
+    exact SCFourCover.frame_conj_scalar hψ _ fun Z => by rw [← h Z]; group
   have hnc : ∃ e₁ e₂ : E, B (φ₀ e₁) * B (φ₀ e₂) ≠ B (φ₀ e₂) * B (φ₀ e₁) := by
     by_contra hall
     push Not at hall
@@ -496,7 +449,7 @@ theorem exists_conj_thirdTorus_sup_blockGroup
       exact ⟨⟨e, he⟩, rfl⟩
     rw [← e6AdToral_map_conj hy]
     refine e6AdToral_of_frame_commute h3L hψ
-      (isElemAbelian_map _ (isElemAbelian_map _ (isElemAbelian_map _ hE))) ?_ B ?_ ?_
+      (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE))) ?_ B ?_ ?_
     · intro x hx
       obtain ⟨e, rfl⟩ := hmemX x hx
       exact hφ₀M e e.2
@@ -525,7 +478,7 @@ theorem exists_conj_thirdTorus_sup_blockGroup
       Matrix (Fin 6) (Fin 6) (AlgebraicClosure K)) = c • (P : Matrix _ _ _) := by
     rw [Matrix.SpecialLinearGroup.coe_GL_coe_matrix, hQ]
   have hQact : Acts ψ (ψ Q) (Matrix.SpecialLinearGroup.toGL Q) := fun Z => by
-    rw [KSGen.conjSLn_toGL_apply, map_mul, map_mul, map_inv]
+    rw [RankThree.Classical2.conjSLn_toGL, map_mul, map_mul, map_inv]
   have hQM : ψ Q ∈ torusGroup Tag.E6 (AlgebraicClosure K) ⊔ ψ.range :=
     Subgroup.mem_sup_right ⟨Q, rfl⟩
   have hQc : rootDiagUnit Tag.E6 (Pi.mulSingle 1 ω) * ψ Q =
@@ -615,8 +568,8 @@ theorem exists_conj_thirdTorus_sup_blockGroup
           hE.2 _ e.1.2, map_one]
       intro j
       simpa using congrFun (CFSG.LieType.Chevalley.rootDiagUnit_injective h1) j
-    obtain ⟨p, hp⟩ := exists_pow_eq_of_pow_three hω (hc3 1)
-    obtain ⟨q, hq⟩ := exists_pow_eq_of_pow_three hω (hc3 3)
+    obtain ⟨p, hp⟩ := f4Graph_exists_coord hω (hc3 1)
+    obtain ⟨q, hq⟩ := f4Graph_exists_coord hω (hc3 3)
     refine ⟨(p, q), ?_⟩
     rw [hc']
     exact congrArg (rootDiagUnit Tag.E6) (eq_mulSingle_of h0 h2 h4 h5 hp hq)

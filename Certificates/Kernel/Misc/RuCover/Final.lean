@@ -3,7 +3,6 @@ module
 public import Certificates.Kernel.Misc.RuCover.Checks
 public import CFSG.Certificates.Kernel.Misc.RuCoverSound
 public import CFSG.Quasithin.Vol2.KGFactC31RuCoverLift
-public import CFSG.Quasithin.Vol2.KGFactC31RuBase
 public import CFSG.Sporadic.Schreier.RuCentersMain
 public import CFSG.Certificates.Kernel.SporSch.ChainKPack
 public import Certificates.Kernel.CosetJ.RhoRu
@@ -12,8 +11,6 @@ public import Certificates.Kernel.CosetJ.RhoPerm
 public import Certificates.Kernel.SporSch.Ru.Gens
 public import Certificates.Kernel.SporSch.Ru.B1E
 public import Certificates.Certificate15024
-public import Certificates.Certificate15025
-public import Certificates.Certificate15026
 import Mathlib.Tactic.IntervalCases
 import CFSG.Certificates.Kernel.Common.Harness
 import all CFSG.Sporadic.Recognition.RuMultiplierInputs
@@ -36,7 +33,10 @@ public import CFSG.Quasithin.Vol2.KGFactC31RuRefK
 public import CFSG.Sporadic.Schreier.RuLGroup
 public import CFSG.Sporadic.Schreier.RuPair
 public import CFSG.Sporadic.Schreier.TitsOther
-public import Certificates.Certificate7233Base
+import CFSG.Certificates.Kernel.SurjKWordsProved
+import Certificates.Kernel.CosetJ.Ru
+import Certificates.Kernel.Misc.RuScan.Glue
+public import Certificates.Certificate7229
 
 public section
 
@@ -81,10 +81,8 @@ theorem letters_etaW : ∀ c < 8, Native.lettersOK 2 (etaW c 3) = true := by dec
 theorem letters_etaE : ∀ k < 7, Native.lettersOK 2 (etaW (eCode.getD k 0) 3) = true := by
   decide +kernel
 
-theorem gc_eq' : gc = 3 := by decide
-
 theorem ruP1_eq : ruP1 = toLetters gc KernelCosetJ.RuSurjT.W.toArray[1]! := by
-  have h := CFSG.KC.SurjK.wordsK_sound KernelCosetJ.RhoRu.surj_words
+  have h := CFSG.KC.SurjK.wordsK_sound_proved KernelCosetJ.RhoRu.surj_words
   rw [← KernelCosetJ.RuSurjT.eq] at h
   have e : CFSG.Sporadic.Bridge.SurjD.Native.ruSpec.surjWords =
       CFSG.Sporadic.Bridge.SurjD.Native.parseWords
@@ -120,18 +118,18 @@ theorem rep_A (hRho : ruRhoCheck = true) : ∃ σ : Fin 3 → Equiv.Perm (Fin 16
   have hpt := Act.coverPointOK_of_allR CFSG.KAct.RuRho.all
   have hpt' : ∀ x < 16240, Act.coverPointOK CFSG.KAct.RuRho.A CFSG.KAct.RuRho.B gc 16240
       CFSG.KAct.RuRho.R CFSG.KAct.RuRho.W x = true := by
-    rw [gc_eq']
+    rw [KernelCosetJ.RhoRu.gc_eq]
     exact hpt
   obtain ⟨σ, hσ, -⟩ := KernelCosetJ.RhoCover.cover_trivial _ ruCommWord [] KernelCosetJ.RhoRu.hR
     KernelCosetJ.RhoRu.hW hpt'
   have hb := Act.allR_spec KernelCosetJ.RhoRu.bind
-  have hrep : ∀ g (hg : g < 3), Rep 16240 ruRhoArrs[g]! (σ ⟨g, gc_eq' ▸ hg⟩)⁻¹ := by
+  have hrep : ∀ g (hg : g < 3), Rep 16240 ruRhoArrs[g]! (σ ⟨g, KernelCosetJ.RhoRu.gc_eq ▸ hg⟩)⁻¹ := by
     intro g hg x
     have hx := hb x.val (Nat.zero_le _) (by simp)
     simp only [Act.andB_eq, Bool.and_eq_true] at hx
     rw [KernelCosetJ.RhoRu.ruRhoArrs_get hg, unpack, getElem!_ofFn_nat _ x.2]
-    have hr := (hσ ⟨g, gc_eq' ▸ hg⟩ x).2
-    simp only [gc_eq'] at hr
+    have hr := (hσ ⟨g, KernelCosetJ.RhoRu.gc_eq ▸ hg⟩ x).2
+    simp only [KernelCosetJ.RhoRu.gc_eq] at hr
     interval_cases g
     · exact (Nat.eq_of_beq_eq_true hx.1).symm.trans hr
     · exact (Nat.eq_of_beq_eq_true hx.2.1).symm.trans hr
@@ -172,16 +170,12 @@ theorem pElt_11 : pElt [1, 1] = ruP0E ^ 2 := by
 section Main
 
 
-theorem prep_A0 : PRep 4060 12 (RuT4060.L 0) ruA0 := by
-  have h : Rep 4060 (unpack 4060 12 RuG.A0) ruA0 := by rw [← RuG.a0_eq]; exact rep_ruA0
-  exact prep_of_rep h
-
 theorem prep_A1 : PRep 4060 12 (RuT4060.L 1) ruA1 := by
   have h : Rep 4060 (unpack 4060 12 RuG.A1) ruA1 := by rw [← RuG.a1_eq]; exact rep_ruA1
   exact prep_of_rep h
 
 theorem prep_A0I : PRep 4060 12 RuG.A0I ruA0⁻¹ :=
-  CFSG.KS.SporSch.MOC.prep_inv_of_permOK prep_A0 RuG.pA0
+  CFSG.KS.SporSch.MOC.prep_inv_of_permOK RuScan.prep_A0 RuG.pA0
 
 theorem prep_A1I : PRep 4060 12 RuG.A1I ruA1⁻¹ :=
   CFSG.KS.SporSch.MOC.prep_inv_of_permOK prep_A1 RuG.pA1
@@ -210,15 +204,15 @@ theorem walkP_gP : ∀ w : List ℤ, Native.lettersOK 2 w = true → ∀ x : Fin
   intro w hw x
   have h := walkP_sound (f := fun h => gP (pGen h)) (P₀ := RuG.A0I) (P₁ := RuT4060.L 0)
     (P₂ := RuG.A1I) (P₃ := RuT4060.L 1) (by simp only [e0]; exact prep_A0I)
-    (by simp only [e0]; exact prep_A0) (by simp only [e1]; exact prep_A1I)
+    (by simp only [e0]; exact RuScan.prep_A0) (by simp only [e1]; exact prep_A1I)
     (by simp only [e1]; exact prep_A1) w hw x
   rw [h, pElt, map_wordIn]
   rfl
 
 theorem walkW_rho : ∀ w : List ℤ, Native.lettersOK 2 w = true → ∀ x : Fin 16240,
     walkW CFSG.KAct.RuRho.A Q0 Q0I Q1 Q1I w x.val =
-      ((ruRho' Certificates.certificate15025 (pElt w))⁻¹ x).val := by
-  have hRho : ruRhoCheck = true := Certificates.certificate15025
+      ((ruRho' KernelCosetJ.RhoRu.check (pElt w))⁻¹ x).val := by
+  have hRho : ruRhoCheck = true := KernelCosetJ.RhoRu.check
   obtain ⟨σ, hσ, hgen⟩ := rep_A hRho
   have hs : ∀ u : List (Fin gc × Bool), ruRho' hRho (ruWE u) =
       signedProd (fun g => (σ g)⁻¹) u := by
@@ -239,8 +233,8 @@ theorem eq_of_walks {x y : List ℤ} (hx : Native.lettersOK 2 x = true)
     (hy : Native.lettersOK 2 y = true) (h : eqOK CFSG.KAct.RuRho.A Q0 Q0I Q1 Q1I RuG.A0I
       (RuT4060.L 0) RuG.A1I (RuT4060.L 1) x y = true) : pElt x = pElt y := by
   have hTab : RuTabFact := Certificates.certificate15024
-  have hRho : ruRhoCheck = true := Certificates.certificate15025
-  have hL0 := Certificates.certificate15026
+  have hRho : ruRhoCheck = true := KernelCosetJ.RhoRu.check
+  have hL0 := KernelCosetJ.Ru.index_le
   obtain ⟨hfin, hle⟩ := card_ruCover_le hTab hL0
   unfold eqOK at h
   rw [Act.andB_eq, Bool.and_eq_true] at h
@@ -266,7 +260,7 @@ theorem eq_of_walks {x y : List ℤ} (hx : Native.lettersOK 2 x = true)
     exact hne e
   have hcard : Nat.card CFSG.Sporadic.Recognition.RuMultiplier.RuCover ≤
       2 * Nat.card (J ruVec) := by
-    rw [CFSG.Sporadic.Bridge.Ru.card_J]
+    rw [CFSG.Quasithin.H13.LocDbl.RuCert.ru_card]
     omega
   refine eq_of_onePoint (ruπ hTab) (coverMap_surjective _ _) hcard hz
     (ruP0E_sq_ne_one hRho) (ruRho' hRho) hzp hπ ?_
@@ -356,8 +350,8 @@ theorem pN_conj : ∀ j < 2, ∀ i < 3,
   · exact pN_conj_of (k := 10) (by norm_num) rfl
   · exact pN_conj_of (k := 11) (by norm_num) rfl
 
-theorem rho_eta_ne : ∀ c < 8, ruRho' Certificates.certificate15025 (eta pE 3 c) ≠
-    ruRho' Certificates.certificate15025 (ruP0E ^ 2) := by
+theorem rho_eta_ne : ∀ c < 8, ruRho' KernelCosetJ.RhoRu.check (eta pE 3 c) ≠
+    ruRho' KernelCosetJ.RhoRu.check (ruP0E ^ 2) := by
   intro c hc h
   have hn : ch7257n c = true := by
     interval_cases c
@@ -430,7 +424,7 @@ theorem ruEElt_eta : ∀ k < 7, ruEElt k = eta ruEElt 3 (eCode.getD k 0) := by
   exact eta_congr' _ 3 fun j hj => gP_pE j hj
 
 theorem rep_pGen' : ∀ h < 2, Rep 16240 (pA ())[h]!
-    (ruRho' Certificates.certificate15025 (pGen h)) := by
+    (ruRho' KernelCosetJ.RhoRu.check (pGen h)) := by
   intro h hh
   interval_cases h
   · rw [pA_get0]
@@ -439,7 +433,7 @@ theorem rep_pGen' : ∀ h < 2, Rep 16240 (pA ())[h]!
     exact rep_ruRho_ruWE _ letters_p1
 
 theorem rep_pElt' {w : List ℤ} (hw : Native.lettersOK 2 w = true) :
-    Rep 16240 (wordArr 16240 (pA ()) w) (ruRho' Certificates.certificate15025 (pElt w)) := by
+    Rep 16240 (wordArr 16240 (pA ()) w) (ruRho' KernelCosetJ.RhoRu.check (pElt w)) := by
   rw [ruRho'_pElt]
   exact rep_wordArr (k := 2) (by decide) rep_pGen'
     (fun i hi => KernelCosetJ.RhoPerm.isInvA_of_rep (rep_pGen' i hi)) hw
@@ -463,7 +457,7 @@ theorem rep_pElt4060' {w : List ℤ} (hw : Native.lettersOK 2 w = true) :
 
 theorem coverChk_true : coverChk () = true := by
   have hTab : RuTabFact := Certificates.certificate15024
-  set ρ := ruRho' Certificates.certificate15025 with hρ
+  set ρ := ruRho' KernelCosetJ.RhoRu.check with hρ
   have rE : ∀ i < 3, Rep 16240 (eArr ())[i]! (ρ (pE i)) := fun i hi => by
     rw [eArr_get i hi]
     exact rep_pElt' (letters_eW i hi)

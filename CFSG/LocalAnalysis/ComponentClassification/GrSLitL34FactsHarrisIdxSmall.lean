@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma514G
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallL34Out
 public import CFSG.Sporadic.SmallOddCore.J2
 public import CFSG.Sporadic.SmallOddCore.J3Aut
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -165,7 +167,7 @@ theorem harris415SmallTypesIndex :
     norm_num at h1 ⊢
     omega
   ·
-    obtain ⟨ψ⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel hL34
+    obtain ⟨ψ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hL34
     have hcard := card_fixedPoints_psl34 (σ := MulAut.congr ψ τ) (by rw [orderOf_congr]; exact hτ)
     rw [card_fixedPoints_congr] at hcard
     have htop : twoPart (⊤ : Subgroup Y) = 2 ^ 6 :=

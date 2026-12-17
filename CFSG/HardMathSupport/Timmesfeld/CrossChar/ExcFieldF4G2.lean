@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldOrders
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldOdd
 public import CFSG.LieType.SeitzGeneration.ExcPlaneG2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

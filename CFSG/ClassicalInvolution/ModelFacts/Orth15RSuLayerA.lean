@@ -25,11 +25,6 @@ theorem levS_mul (B B' : SL(2, K)) : levS σ (B * B') = levS σ B * levS σ B' :
 theorem levS_one : levS σ (1 : SL(2, K)) = 1 := by
   rw [levS, inv_one, Matrix.SpecialLinearGroup.coe_one, conjTr_one, Lev_one]
 
-theorem conjTr_conjTr (hσσ : ∀ c, σ (σ c) = c) {n : ℕ} (M : Matrix (Fin n) (Fin n) K) :
-    conjTr σ (conjTr σ M) = M := by
-  ext i j
-  simp [conjTr, hσσ]
-
 theorem det_conjTr {n : ℕ} (M : Matrix (Fin n) (Fin n) K) : (conjTr σ M).det = σ M.det := by
   rw [conjTr, Matrix.det_transpose]
   exact (RingHom.map_det σ.toRingHom M).symm
@@ -42,7 +37,7 @@ theorem levS_unitary (hσσ : ∀ c, σ (σ c) = c) (B : SL(2, K)) :
       Matrix.SpecialLinearGroup.coe_one, conjTr_one]
   have h2 : conjTr σ (conjTr σ ((B⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K)) *
       (B : Matrix (Fin 2) (Fin 2) K) = 1 := by
-    rw [conjTr_conjTr hσσ, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
+    rw [RankThree.PartTwo.Sec4.conjTr_conjTr_of_invol hσσ, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
       Matrix.SpecialLinearGroup.coe_one]
   rw [levS, conjTr_Lev, Matrix.mul_assoc, Gam_Lev, ← Matrix.mul_assoc, Lev_mul, h1, h2, Lev_one,
     Matrix.one_mul]
@@ -85,7 +80,7 @@ theorem exists_conj_levS (hσσ : ∀ c, σ (σ c) = c) {A B : Matrix (Fin 2) (F
   congr 1
   show B * conjTr σ ((B₁⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) * conjTr σ A =
     conjTr σ (A * ((B₁⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) * conjTr σ B)
-  rw [conjTr_mul, conjTr_mul, conjTr_conjTr hσσ]
+  rw [conjTr_mul, conjTr_mul, RankThree.PartTwo.Sec4.conjTr_conjTr_of_invol hσσ]
   simp only [Matrix.mul_assoc]
 
 theorem exists_Gam_levS (hσσ : ∀ c, σ (σ c) = c) (B : SL(2, K)) :
@@ -110,7 +105,7 @@ theorem exists_Gam_levS (hσσ : ∀ c, σ (σ c) = c) (B : SL(2, K)) :
   show Lev (conjTr σ ((B⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K)) (B : Matrix (Fin 2) (Fin 2) K)
     = Lev (conjTr σ ((B⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K))
       (conjTr σ (conjTr σ (B : Matrix (Fin 2) (Fin 2) K)))
-  rw [conjTr_conjTr hσσ]
+  rw [RankThree.PartTwo.Sec4.conjTr_conjTr_of_invol hσσ]
 
 @[expose] def tSL {ω : K} (hω : ω * ω = -1) : SL(2, K) :=
   ⟨!![-ω, 0; 0, ω], by rw [Matrix.det_fin_two_of]; linear_combination (-1) * hω⟩
@@ -148,7 +143,7 @@ section GroupA
 
 open CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.Models CFSG.LieType.BorelTits
   CFSG.ClassicalInvolution.ModelFacts.Orth15.ChainU
-open CFSG.ClassicalInvolution.ModelFacts.Orth15 (SLayer isQuasisimple_of_equiv)
+open CFSG.ClassicalInvolution.ModelFacts.Orth15 (SLayer)
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p] {ω : K}
 

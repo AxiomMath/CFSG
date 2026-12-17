@@ -22,7 +22,7 @@ theorem le_glbCore_three_of_coprime_invariant {G : Type*} [Group G] [Finite G] {
     (iSup₂_le fun K hK => inf_le_right.trans ?_)
   have hKB : K ≤ B := hK.1
   have hKcard : Nat.card K = p ^ k := card_eq_of_index_eq hp hKB hK.2 hcard
-  have hKel : IsElemAbelian p K := isElemAbelian_mono hB hKB
+  have hKel : IsElemAbelian p K := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hB hKB
   have h3 : 3 ≤ pRank p K := by
     have := CFSG.SectionRank.le_pRank hp.one_lt le_rfl hKel hKcard
     omega
@@ -77,7 +77,7 @@ theorem commutator_glaDelta_le {G : Type*} [Group G] {p : ℕ} {B D : Subgroup G
     simp only [GLADelta, Subgroup.mem_iInf] at hx ⊢
     intro d hd hd1
     have hbC : b ∈ Subgroup.centralizer ({d} : Set G) :=
-      Subgroup.mem_centralizer_singleton_iff.2 (elemAbelian_comm hB hb (hDB hd))
+      Subgroup.mem_centralizer_singleton_iff.2 (StandardType.a8nr_comm_of_mem hB hb (hDB hd))
     exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_glaPPrimeCoreOf p _ hbC) x).mp (hx d hd hd1)
   refine Subgroup.commutator_le.mpr fun x hx b hb => ?_
   show x * b * x⁻¹ * b⁻¹ ∈ GLADelta p D

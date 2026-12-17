@@ -1,20 +1,15 @@
 module
 
 public import Certificates.Data.Kernel.AS91I43
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
 namespace Certificates.Kernel.AS91I43
 
 open CFSG.GF2Type.Smith1979.GammaU CFSG.Quasithin.H13.AS91.Two
-
-theorem s7xx3 (y a b : ℕ) : (y ^^^ a) ^^^ b = (y ^^^ b) ^^^ a := by ac_rfl
-
-theorem s7xx4 (y b : ℕ) : (y ^^^ b) ^^^ b = y := by
-  rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-
-theorem s7xx1 (y z b : ℕ) : (y ^^^ b) ^^^ (z ^^^ b) = y ^^^ z := by
-  rw [← Nat.xor_assoc, s7xx3 y b z, s7xx4]
 
 @[expose] def s7spn : List ℕ → ℕ → Prop
   | [], y => y = 0
@@ -38,10 +33,10 @@ theorem s7spn_xor : ∀ (B : List ℕ) (y z : ℕ), s7spn B y → s7spn B z → 
       rwa [← Nat.xor_assoc] at this
     · right
       have := s7spn_xor B _ _ hy hz
-      rwa [s7xx3] at this
+      rwa [Nat.xor_right_comm] at this
     · left
       have := s7spn_xor B _ _ hy hz
-      rwa [s7xx1] at this
+      rwa [CFSG.applyCols_aux_cancel] at this
 
 theorem s7spn_perm {B C : List ℕ} (h : B.Perm C) : ∀ y, s7spn B y ↔ s7spn C y := by
   induction h with
@@ -49,7 +44,7 @@ theorem s7spn_perm {B C : List ℕ} (h : B.Perm C) : ∀ y, s7spn B y ↔ s7spn 
   | cons x _ ih => intro y; simp only [s7spn, ih]
   | swap x z l =>
     intro y
-    simp only [s7spn, s7xx3 y x z]
+    simp only [s7spn, Nat.xor_right_comm y x z]
     tauto
   | trans _ _ ih1 ih2 => intro y; rw [ih1, ih2]
 
@@ -72,7 +67,7 @@ theorem s7spn_sub {P : List ℕ} : ∀ (Q : List ℕ), (∀ q ∈ Q, s7spn P q) 
     rcases hy with hy | hy
     · exact s7spn_sub Q hQ' y hy
     · have := s7spn_xor P _ _ (s7spn_sub Q hQ' _ hy) (hQ q List.mem_cons_self)
-      rwa [s7xx4] at this
+      rwa [Nat.xor_xor_cancel_right] at this
 
 theorem s7spn_lt : ∀ (B : List ℕ) (k : ℕ), (∀ c ∈ B, c < 2 ^ k) → ∀ y, s7spn B y → y < 2 ^ k
   | [], k, _, y, hy => by
@@ -83,7 +78,7 @@ theorem s7spn_lt : ∀ (B : List ℕ) (k : ℕ), (∀ c ∈ B, c < 2 ^ k) → �
     have hB' : ∀ c' ∈ B, c' < 2 ^ k := fun c' h' => hB c' (List.mem_cons_of_mem _ h')
     rcases hy with hy | hy
     · exact s7spn_lt B k hB' y hy
-    · rw [← s7xx4 y c]
+    · rw [← Nat.xor_xor_cancel_right y c]
       exact Nat.xor_lt_two_pow (s7spn_lt B k hB' _ hy) (hB c List.mem_cons_self)
 
 @[expose] def s7E : List ℕ → List ℕ
@@ -94,9 +89,9 @@ theorem s7E_mem : ∀ (B : List ℕ) (y : ℕ), y ∈ s7E B ↔ s7spn B y
   | [], y => by simp [s7E, s7spn]
   | b :: B, y => by
     simp only [s7E, s7spn, List.mem_append, List.mem_map, s7E_mem B]
-    refine or_congr Iff.rfl ⟨?_, fun h => ⟨_, h, s7xx4 y b⟩⟩
+    refine or_congr Iff.rfl ⟨?_, fun h => ⟨_, h, Nat.xor_xor_cancel_right y b⟩⟩
     rintro ⟨a, ha, rfl⟩
-    rwa [s7xx4]
+    rwa [Nat.xor_xor_cancel_right]
 
 theorem s7E_length : ∀ B : List ℕ, (s7E B).length = 2 ^ B.length
   | [] => rfl
@@ -117,12 +112,12 @@ theorem s7E_nodup : ∀ B : List ℕ, s7ind B → (s7E B).Nodup
     · refine (s7E_nodup B hB).map ?_
       intro u v huv
       have := congrArg (· ^^^ b) huv
-      simpa only [s7xx4] using this
+      simpa only [Nat.xor_xor_cancel_right] using this
     · intro u hu v hv huv
       obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hv
       apply hb
       have := s7spn_xor B _ _ ((s7E_mem B u).1 hu) ((s7E_mem B w).1 hw)
-      rwa [huv, Nat.xor_comm w b, s7xx4] at this
+      rwa [huv, Nat.xor_comm w b, Nat.xor_xor_cancel_right] at this
 
 theorem s7pigeon {Q P : List ℕ} (hQ : s7ind Q) (hQl : Q.length = 7)
     (hsub : ∀ q ∈ Q, s7spn P q) : 7 ≤ P.length := by
@@ -138,9 +133,6 @@ theorem s7pigeon {Q P : List ℕ} (hQ : s7ind Q) (hQl : Q.length = 7)
 @[expose] def s7ech (B : List ℕ) : Prop :=
   (∀ b ∈ B, b ≠ 0) ∧ B.Pairwise (fun a b => b.log2 < a.log2)
 
-theorem s7hi {b j : ℕ} (hj : b.log2 < j) : b.testBit j = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le Nat.lt_log2_self (Nat.pow_le_pow_right (by norm_num) hj))
-
 theorem s7xlt (x b : ℕ) (hb : b ≠ 0) : x ^^^ b < x ↔ x.testBit b.log2 = true := by
   have hk := Nat.testBit_log2 hb
   constructor
@@ -148,20 +140,15 @@ theorem s7xlt (x b : ℕ) (hb : b ≠ 0) : x ^^^ b < x ↔ x.testBit b.log2 = tr
     by_contra hx
     have hx' : x.testBit b.log2 = false := by simpa using hx
     have : x < x ^^^ b := Nat.lt_of_testBit b.log2 hx' (by simp [hx', hk])
-      (fun j hj => by simp [s7hi hj])
+      (fun j hj => by simp [CFSG.s7hi hj])
     omega
   · intro hx
-    exact Nat.lt_of_testBit b.log2 (by simp [hx, hk]) hx (fun j hj => by simp [s7hi hj])
+    exact Nat.lt_of_testBit b.log2 (by simp [hx, hk]) hx (fun j hj => by simp [CFSG.s7hi hj])
 
 theorem s7blt_false {a b : ℕ} (h : Nat.blt a b = false) : ¬ a < b := fun hlt => by
   have e : Nat.blt a b = true := by simpa using hlt
   rw [e] at h
   exact absurd h (by decide)
-
-theorem s7blt_of_not {a b : ℕ} (h : ¬ a < b) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · exact absurd (by simpa using e) h
 
 theorem s7redB_cons (b : ℕ) (B : List ℕ) (x : ℕ) :
     redB (b :: B) x = redB B (bif Nat.blt (x ^^^ b) x then x ^^^ b else x) := rfl
@@ -229,7 +216,7 @@ theorem s7red_ne {B : List ℕ} {x : ℕ} (hB : s7ech B) (hr : redB B x ≠ 0) :
   apply hr
   refine s7ech_zero B hB _ ?_ (s7red_bit B x hB)
   have := s7spn_xor B _ _ (s7red_spn B x) hx
-  rwa [s7xx4] at this
+  rwa [Nat.xor_xor_cancel_right] at this
 
 theorem s7red_eq0 {B : List ℕ} {x : ℕ} (hr : redB B x = 0) : s7spn B x := by
   have := s7red_spn B x
@@ -305,9 +292,9 @@ theorem s7step (ins : ℕ → List ℕ → List ℕ) (hins : s7InsOK ins) (S : L
     rw [hsp y, ← hsp (y ^^^ x)]
     refine or_congr Iff.rfl ⟨fun h => ?_, fun h => ?_⟩
     · have := s7spn_xor B _ _ h hrx
-      rwa [← Nat.xor_assoc, s7xx4] at this
+      rwa [← Nat.xor_assoc, Nat.xor_xor_cancel_right] at this
     · have := s7spn_xor B _ _ h hrx
-      rwa [s7xx1] at this
+      rwa [CFSG.applyCols_aux_cancel] at this
   · simp only [List.reverse_append, List.reverse_cons, List.reverse_nil, List.nil_append,
       List.singleton_append]
     exact ⟨fun h => hnot ((s7spn_perm (List.reverse_perm P) x).1 h), hind⟩
@@ -387,7 +374,7 @@ theorem s7redB_eq (B : List ℕ) (x : ℕ) :
   · have e : Nat.blt (Nat.xor acc b) acc = true := by simpa using h
     rw [ite_eq_left h, e]
     rfl
-  · have e : Nat.blt (Nat.xor acc b) acc = false := s7blt_of_not h
+  · have e : Nat.blt (Nat.xor acc b) acc = false := CFSG.blt_false h
     rw [ite_eq_right h, e]
     rfl
 
@@ -396,12 +383,6 @@ theorem s7sel7 (L : List ℕ) : sel7 L = (L.foldl (s7G s7mI) ([], [])).2.toArray
   congr 3
   funext st x
   simp only [s7G, s7mI, s7redB_eq, beq_iff_eq]
-
-theorem s7len7 {P : List ℕ} (h : P.length = 7) :
-    ∃ p0 p1 p2 p3 p4 p5 p6, P = [p0, p1, p2, p3, p4, p5, p6] := by
-  rcases P with _ | ⟨p0, _ | ⟨p1, _ | ⟨p2, _ | ⟨p3, _ | ⟨p4, _ | ⟨p5, _ | ⟨p6, _ | ⟨p7, P⟩⟩⟩⟩⟩⟩⟩⟩ <;>
-    simp at h
-  exact ⟨_, _, _, _, _, _, _, rfl⟩
 
 theorem s7appN (p0 p1 p2 p3 p4 p5 p6 : ℕ) :
     (List.range 128).map (appN [p0, p1, p2, p3, p4, p5, p6].toArray) =

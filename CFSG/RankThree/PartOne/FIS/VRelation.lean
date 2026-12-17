@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.FIS.Blocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -104,32 +105,6 @@ theorem vRel_comm {a b : G} (ha : a ∈ D) (hab : VRel D a b) : a * b = b * a :=
   have h2 : a ∈ centralizerIn D b := by rw [← hab]; exact h1
   exact h2.2
 
-theorem mul_self_of_mem_closure {S : Set G} (hcomm : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x)
-    (hsq : ∀ x ∈ S, x * x = 1) : ∀ g ∈ Subgroup.closure S, g * g = 1 := by
-  have h1 : ∀ g ∈ Subgroup.closure S, ∀ y ∈ S, g * y = y * g := by
-    intro g hg
-    induction hg using Subgroup.closure_induction with
-    | mem x hx => exact fun y hy => hcomm x hx y hy
-    | one => exact fun y _ => by rw [one_mul, mul_one]
-    | mul a b _ _ iha ihb =>
-      exact fun y hy => by rw [mul_assoc, ihb y hy, ← mul_assoc, iha y hy, mul_assoc]
-    | inv a _ iha => exact fun y hy => (Commute.inv_left (iha y hy : Commute a y)).eq
-  have h2 : ∀ g ∈ Subgroup.closure S, ∀ h ∈ Subgroup.closure S, g * h = h * g := by
-    intro g hg h hh
-    induction hh using Subgroup.closure_induction with
-    | mem y hy => exact h1 g hg y hy
-    | one => rw [one_mul, mul_one]
-    | mul a b _ _ iha ihb => rw [← mul_assoc, iha, mul_assoc, ihb, ← mul_assoc]
-    | inv a _ iha => exact (Commute.inv_right (iha : Commute g a)).eq
-  intro g hg
-  induction hg using Subgroup.closure_induction with
-  | mem x hx => exact hsq x hx
-  | one => rw [one_mul]
-  | mul a b ha hb iha ihb =>
-    rw [show a * b * (a * b) = a * (b * a) * b by simp only [mul_assoc], ← h2 a ha b hb,
-      show a * (a * b) * b = a * a * (b * b) by simp only [mul_assoc], iha, ihb, one_mul]
-  | inv a _ iha => rw [← mul_inv_rev, iha, inv_one]
-
 theorem vXgrp_isPGroup (hD : IsThreeTranspositions D) {x : G} (_hx : x ∈ D) :
     IsPGroup 2 (Xgrp (VRel D) D x) := by
   have hc : ∀ u ∈ D, ∀ v ∈ D, VRel D u x → VRel D v x → Commute u v := by
@@ -149,7 +124,7 @@ theorem vXgrp_isPGroup (hD : IsThreeTranspositions D) {x : G} (_hx : x ∈ D) :
   intro g
   refine ⟨1, ?_⟩
   apply Subtype.ext
-  have := mul_self_of_mem_closure hcomm hsq g.1 g.2
+  have := closure_sq hcomm hsq g.1 g.2
   simpa [pow_two] using this
 
 theorem vSet_mul_mem_pCore [Finite G] (hD : IsThreeTranspositions D) {v d : G} (hd : d ∈ D)

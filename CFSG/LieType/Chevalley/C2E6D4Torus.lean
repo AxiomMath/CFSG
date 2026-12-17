@@ -84,7 +84,7 @@ theorem psiD_torusWord
     psiD ⟨torusWord jD c, torusWord_mem_groupD c⟩ = torusElt 4 K (natTorusChar c) := by
   refine LinearEquiv.toLinearMap_injective ((Pi.basisFun K (Fin 4 ⊕ Fin 4)).ext fun s => ?_)
   obtain ⟨j, rfl⟩ := exists_natD_eq s
-  rw [Pi.basisFun_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe, ← phiD_vecD j, psiD_phiD,
+  rw [Pi.basisFun_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, ← phiD_vecD j, psiD_phiD,
     phiD_vecD, torusElt_single, elim_natTorusChar]
   have h : (⟨((torusWord jD c : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K)) (vecD j),
       mem_moduleD_of_mem_groupD (torusWord_mem_groupD c) _ (vecD_mem j)⟩ : moduleD) =

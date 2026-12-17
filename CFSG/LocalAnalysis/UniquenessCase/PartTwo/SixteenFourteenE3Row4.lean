@@ -23,7 +23,7 @@ theorem s1614e3_row4_hrow (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig
   classical
   intro t htM ht2 hkt W hWC hW
   have hpp : p.Prime := by rcases hp with rfl | rfl <;> norm_num
-  have hT2 : ∀ x : Vtil ⊥ V hV, x ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hT2 : ∀ x : Vtil ⊥ V hV, x ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hpσ : p ∈ D.sig := h4At.2.2
   obtain ⟨ι, hι, Y, hind, hinj, hsup, hcard, hrk, hperm, hsurj⟩ := s16n9b_case4_data h4At.2.1
   let := hι
@@ -54,15 +54,15 @@ theorem s1614e3_row4_hrow (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig
       exact mem_fixV.2 fun b hb => mem_centSub.1 hb.2 y hy
   have hd2 : 2 ≤ dParam p := by
     rcases hp with rfl | rfl
-    · rw [s16c1610_dParam_three]
-    · rw [s16c1610_dParam_seven]
+    · rw [s16n9b_dParam_three]
+    · rw [s16n9b_dParam_seven]
       norm_num
   have hke : D.k + 2 ≤ dParam p + 1 := by
     rcases hp with rfl | rfl
     · have := s16c1610_k_lt_dParam_three D hSg h1219 hpσ
       omega
-    · rw [s16c1610_dParam_seven]
-      have := s16c167_k_le_two D
+    · rw [s16n9b_dParam_seven]
+      have := TwelveSeven.k_le_two D
       omega
   have hn : 3 ≤ Fintype.card ι := by
     rw [hcard]

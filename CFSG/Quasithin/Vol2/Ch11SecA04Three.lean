@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Vol2.Ch11SecA02Card
 public import CFSG.Quasithin.Vol2.Ch11SecA04Glue
 public import CFSG.Quasithin.Vol2.Ch1Inputs
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -110,7 +111,7 @@ theorem stmt11_0_4_two (h318 : A318Facts) (h319 : A319Facts) (h36 : A36ForSQTK)
     have hLT : L ⊔ T ≤ Subgroup.normalizer (L : Set G) ⊓ Subgroup.normalizer (fsuV T I : Set G) :=
       sup_le (le_inf Subgroup.le_normalizer (L_le_normalizer_fsuV h))
         (le_inf h.normal (T_le_normalizer_fsuV T I))
-    exact key hLT inf_le_left inf_le_right (isElemAbelian_subgroupOf (isElemAbelian_fsuV h))
+    exact key hLT inf_le_left inf_le_right (LocalAnalysis.ComponentInitial.isElemAbelian_two_subgroupOf (isElemAbelian_fsuV h))
       (a319Hyp_one (le_sup_left.trans hLT) (le_inf (fsuV_le_normalizer_L h) Subgroup.le_normalizer)
         (L_le_normalizer_fsuV h) hn hK hφ) ⟨hxM, hxV⟩
   have hxVM : fsuV T I = VM T L I → x ∈ Subgroup.normalizer (fsuV T I : Set G) := by

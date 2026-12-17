@@ -43,7 +43,7 @@ theorem lc_y_exists (hP : TL4.TightBelowRPlus 3 n) (hc : P23Cfg n Y R S t K' W u
   have ht0 : t ∈ tightCore R ⊔ K' := Subgroup.mem_sup_left hz.mem
   have hu0 : u ∈ tightCore R ⊔ K' := hd.hu
   have hE₁L : conjSub g (tightCore R ⊔ K') ≤ L := by
-    rw [conjSub_sup]; exact sup_le hKL hK'L
+    rw [Sec7.conjSub_sup_eq]; exact sup_le hKL hK'L
   have hs1 : u * e ∈ conjSub g (tightCore R ⊔ K') := hge ▸ conj_mem_conjSub ht0
   have hv1 : g * u * g⁻¹ ∈ conjSub g (tightCore R ⊔ K') := conj_mem_conjSub hu0
   have hA : u * e * (u * e) = 1 := ue_sq hc

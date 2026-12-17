@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.KGroups.TwoM12Fixed
 public import CFSG.GH74.GLS.TwoThin.G.C2Vertical
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.GH74.KGroups.TwoM12
 
 open Subgroup CFSG.GH74.GLS CFSG.GH74.GLS.TwoThin
 open CFSG.GH74.E2 (Shape2M12)
-
-theorem exists_noncomm_of_isQuasisimple {K : Type} [Group K] (hK : CFSG.IsQuasisimple K) :
-    ∃ a b : K, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hK.2.2
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a', b', fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
 
 theorem twoThinC2VerticalG_2M12
     : TwoThinC2VerticalG_2M12 := by
@@ -38,7 +31,7 @@ theorem twoThinC2VerticalG_2M12
     have hQF : CFSG.IsQuasisimple ↥(TwoThin.fixedSubgroup σ) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv eF.symm hL.1
     obtain ⟨K', -, hsub, -, -⟩ := hI.2
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hQF hsub with
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hQF hsub with
       htop | hcent
     ·
       have hIF : TwoThin.fixedSubgroup σ ≤ I := Subgroup.subgroupOf_eq_top.1 htop
@@ -47,7 +40,7 @@ theorem twoThinC2VerticalG_2M12
       have hQI : CFSG.IsQuasisimple ↥I := CFSG.LocalCores.isQuasisimple_of_mulEquiv eI.symm hL.1
       rcases CFSG.LocalCores.quasisimple_normal_subgroups hQI φ.normal_ker with hker | hker
       ·
-        obtain ⟨a, b, hab⟩ := exists_noncomm_of_isQuasisimple hK₀q
+        obtain ⟨a, b, hab⟩ := C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hK₀q
         apply hab
         have h1' : ∀ k : K₀, k = 1 := fun k => by
           obtain ⟨x, rfl⟩ := hφs k
@@ -56,7 +49,7 @@ theorem twoThinC2VerticalG_2M12
         rw [h1' a, h1' b]
       ·
         have hcz : Nat.card ↥(center ↥I) = 2 := by
-          rw [CFSG.GH74.E2.card_center_eq_of_mulEquiv eI]
+          rw [card_center_transfer eI]
           exact hL.2.1
         have hdvd : Nat.card φ.ker ∣ 2 := hcz ▸ Subgroup.card_dvd_of_le hker
         have hker1 : Nat.card φ.ker = 1 := by
@@ -68,7 +61,7 @@ theorem twoThinC2VerticalG_2M12
         let eφ : ↥I ≃* K₀ := MulEquiv.ofBijective φ ⟨hinj, hφs⟩
         exact not_inB2_of_card_two_M12 hL.2.1 hL.2.2 (inB2_of_mulEquiv (eI.symm.trans eφ).symm hK₀)
     ·
-      obtain ⟨a, b, hab⟩ := exists_noncomm_of_isQuasisimple hK₀q
+      obtain ⟨a, b, hab⟩ := C3.Layer1.PumpCalc.exists_noncomm_of_isQuasisimple' hK₀q
       apply hab
       obtain ⟨a', rfl⟩ := hφs a
       obtain ⟨b', rfl⟩ := hφs b

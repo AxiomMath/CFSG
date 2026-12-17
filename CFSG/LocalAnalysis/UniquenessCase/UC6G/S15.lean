@@ -21,7 +21,7 @@ theorem H_ne_top : m.H ≠ ⊤ := by
     push Not at h
     exact m.Z_ne_bot (eq_bot_iff.2 fun z hz => Subgroup.mem_bot.2 (h z hz))
   intro htop
-  apply centralizer_singleton_ne_top Dat.standing.simple Dat.standing.nonab hz1
+  apply AGLEmbedding.centralizer_singleton_ne_top Dat.standing.simple Dat.standing.nonab hz1
   rw [eq_top_iff]
   intro x hx
   have : x ∈ m.H := by rw [htop]; exact mem_top x

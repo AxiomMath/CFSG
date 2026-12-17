@@ -30,7 +30,7 @@ noncomputable abbrev canon (p : ℕ) : Bool := canonK 2300 12 (mask 12) (2300 * 
 
 theorem pc_eq (p q : ℕ) : pc p q = pcomp 2300 12 (mask 12) p q := by
   unfold pc
-  rw [CFSG.KS.Co2P.strictN_eq, CFSG.KS.Co2P.strictN_eq]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q]
 
 theorem canon_pc {p q : ℕ} (hp : canon p = true) (hq : canon q = true) : canon (pc p q) = true := by
   rw [pc_eq]
@@ -43,7 +43,7 @@ theorem unpack_pc {p q : ℕ} (hp : canon p = true) (hq : canon q = true) :
 
 theorem siftF_eq (G : ℕ) : siftF G =
     siftK 2300 12 (mask 12) (2300 * 12) (pidn 2300 12) Co2LF.LR Co2LF.TRI Co2LF.BP 2 0 G :=
-  CFSG.KS.Co2P.strictB_eq _ _
+  CFSG.KS.Raw.strictB_eq _ _
 
 theorem sift_yes {G : ℕ} (hc : canon G = true) (h : siftF G = true) :
     siftA 2300 fratLevels fratBase 0 (unpack 2300 12 G) = true :=
@@ -87,8 +87,8 @@ theorem frat_check : fratCheck fratLevels = true := by
   obtain ⟨cS, cF, cY⟩ := canons
   unfold fratCheck
   simp only [Bool.and_eq_true]
-  refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨Co2LF.chain_ok, ?_⟩, allInv_of_repT fratOrigRep⟩,
-    allInv_of_repT fratRep⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
+  refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨Co2LF.chain_ok, ?_⟩, allInv_of fratOrigRep⟩,
+    allInv_of fratRep⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · rw [Co2LF.orbits_ok]
     rfl
   · rw [fratOrigRep.1, fratT0_len]

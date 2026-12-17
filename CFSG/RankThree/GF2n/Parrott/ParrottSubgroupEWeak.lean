@@ -21,20 +21,6 @@ local notation "C2" => Multiplicative (ZMod 2)
 
 variable {K : Type} [Group K] [Finite K] {w : K}
 
-omit [Finite K] in
-private theorem mem_conjugate_iff_aux (S : Subgroup K) (g x : K) :
-    x ∈ CFSG.conjugate S g ↔ g * x * g⁻¹ ∈ S := by
-  rw [CFSG.conjugate, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ ∈ S
-    rw [show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y by group]
-    exact hy
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by
-      show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x
-      group⟩
-
 theorem hweak_of_isElemAbelian (h : Tim79a.ParrottHypA w)
     (D : QuotientData (z := w) (J_subgroupOf_normal w))
     (hIII : ¬ ∃ σ₂ : ↥(H w), orderOf σ₂ = 3 ∧
@@ -70,22 +56,22 @@ theorem hweak_of_isElemAbelian (h : Tim79a.ParrottHypA w)
   have hg2 : CFSG.conjugate (E.prod (⊤ : Subgroup C2)) ((g, 1) : D2 K) ≤
       T.prod (⊤ : Subgroup C2) := by
     rintro ⟨a, c⟩ ha
-    rw [mem_conjugate_iff_aux] at ha
+    rw [OddStandard.SmallF3.Omega.mem_conjugate_iff] at ha
     have e1 : (((g, 1) : D2 K) * (a, c) * ((g, 1) : D2 K)⁻¹) = (g * a * g⁻¹, c) := by
       refine Prod.ext (by simp) ?_
       simp
     rw [e1, Subgroup.mem_prod] at ha
     refine Subgroup.mem_prod.mpr ⟨hg ?_, Subgroup.mem_top c⟩
-    rw [mem_conjugate_iff_aux]
+    rw [OddStandard.SmallF3.Omega.mem_conjugate_iff]
     exact ha.1
   have heq := hEweak _ hE _ hT2 hET2 _ hg2
   ext x
   have := congrArg (fun S : Subgroup (D2 K) => ((x, (1 : C2)) : D2 K) ∈ S) heq
-  simp only [mem_conjugate_iff_aux, Subgroup.mem_prod, Subgroup.mem_top, and_true] at this
+  simp only [OddStandard.SmallF3.Omega.mem_conjugate_iff, Subgroup.mem_prod, Subgroup.mem_top, and_true] at this
   have e2 : (((g, 1) : D2 K) * (x, 1) * ((g, 1) : D2 K)⁻¹) = (g * x * g⁻¹, 1) := by
     refine Prod.ext (by simp) ?_
     simp
   rw [e2] at this
-  simpa [mem_conjugate_iff_aux] using this
+  simpa [OddStandard.SmallF3.Omega.mem_conjugate_iff] using this
 
 end CFSG.RankThree.GF2n.Parrott

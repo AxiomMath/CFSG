@@ -95,7 +95,7 @@ theorem isSing_of_mem_inf (h137 : Thm13_6_7) (h1326 : Input1326Two)
   have hu1' : (u : G) ≠ 1 := fun h => hu1 (Subtype.ext h)
   obtain ⟨c, hc, hcV⟩ := S.exists_centralizer_conj h1326 u.2 hu1' hug
   have hcN := S.centralizer_le_of_nonsing h137 hab u hu1 hns hc
-  rw [conjSub_self_of_mem (Subgroup.inv_mem _ hcN)] at hcV
+  rw [zl_conjSub_eq (Subgroup.inv_mem _ hcN)] at hcV
   apply hg
   have hgi : g⁻¹ ∈ Subgroup.normalizer (V : Set G) :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr hcV
@@ -179,7 +179,7 @@ theorem lemma_13_6_24_two (h137 : Thm13_6_7) (h1326 : Input1326Two)
     commutator_eq_bot_of_le_comm hab.1 (le_conjClosure V S.G1) hVc
   rw [mul_inv_rev, inv_inv, conjSub_mul] at hcV
   have h2 : conjSub (l : G) ⁅V, conjSub g⁻¹ V⁆ = ⊥ := by
-    rw [← conjSub_commutator, conjSub_self_of_mem l.2, hcV]
+    rw [← conjSub_commutator, zl_conjSub_eq l.2, hcV]
     exact h1
   exact (conjSub_eq_bot_iff (l : G)).mp h2
 

@@ -9,6 +9,7 @@ import all CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoKy
 import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 import CFSG.GroupTheory.PCore.InfPCoreOf
 import CFSG.GroupTheory.PerfectLeOfPGroupQuotient
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

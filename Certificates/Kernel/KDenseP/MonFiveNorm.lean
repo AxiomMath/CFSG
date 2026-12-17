@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Common.PcCollect
 public import CFSG.Certificates.Kernel.KDenseP.MonFive.Pairs
 public import Certificates.Kernel.KDenseP.AgreeOf
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -35,13 +36,6 @@ set_option maxRecDepth 100000
 @[expose] def P5 : ℕ :=
   2758566162421655706332013262798848
 
-theorem getElem!_toList (v : Array ℕ) (k : ℕ) : v[k]! = v.toList.getD k 0 := by
-  rw [List.getD_eq_getElem?_getD, Array.getElem?_toList]
-  by_cases h : k < v.size
-  · rw [getElem!_pos v k h, Array.getElem?_eq_getElem h, Option.getD_some]
-  · rw [getElem!_neg v k h, Array.getElem?_eq_none (by omega), Option.getD_none]
-    rfl
-
 theorem prod_range_nfFrom (x : ℕ → Gmat) :
     ∀ (u : List ℕ) (i : ℕ), ((List.range u.length).map fun k => x (i + k) ^ u.getD k 0).prod =
       evW x (nfFrom i u)
@@ -60,13 +54,8 @@ theorem gw_rhsW_ev (hp : agreeAll powEqs = true) (v : Array ℕ) (hv : v.size = 
   congr 1
   apply List.map_congr_left
   intro k _
-  rw [getElem!_toList, Nat.zero_add]
+  rw [CFSG.get!_nat, Nat.zero_add]
   rfl
-
-theorem powEqs_ok (hrel : agreeAll relEqs = true) : agreeAll powEqs = true := by
-  unfold relEqs at hrel
-  simp only [agreeAll, List.all_append, Bool.and_eq_true] at hrel ⊢
-  exact hrel.1.1
 
 theorem cw_size : ∀ i < 81, (fiveCw[i]!).size = 9 := by decide +kernel
 

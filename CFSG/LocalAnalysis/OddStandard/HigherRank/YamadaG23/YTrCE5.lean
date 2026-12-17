@@ -44,7 +44,7 @@ theorem lf18_5d_of (hS : HRSetting G L) (hZ : Nat.card ↥(center ↥L) ∣ 3)
       have hfeq : f = a⁻¹ * (a * f * a⁻¹) * a := by group
       rw [hfeq, heq]
       exact Subgroup.mul_mem s.fr.F (s3_Z_le_F s hcomm) hf
-  have hZN : zL L ≤ normIn L s.fr.F := zL_le_normIn hFL
+  have hZN : zL L ≤ normIn L s.fr.F := y7c_zL_le_normIn hFL
   have hZ3 : Nat.card ↥(zL L) ∣ 3 := by
     have hcard : Nat.card ↥(zL L) = Nat.card ↥(center ↥L) := by
       simpa [zL] using
@@ -75,7 +75,7 @@ theorem lf18_5d_of (hS : HRSetting G L) (hZ : Nat.card ↥(center ↥L) ∣ 3)
     lf18_5b_of hS hZodd s
   have hN₁ : normIn L s.fr.A ⊓ normIn L s.fr.F ≤ normIn L s.fr.F := inf_le_right
   have hZA : zL L ⊔ s.fr.A ≤ normIn L s.fr.A ⊓ normIn L s.fr.F := by
-    refine sup_le (le_inf (zL_le_normIn hAL) (zL_le_normIn hFL)) ?_
+    refine sup_le (le_inf (y7c_zL_le_normIn hAL) (y7c_zL_le_normIn hFL)) ?_
     exact le_inf (le_inf hAL Subgroup.le_normalizer) hAF
   have hAn : ∀ g ∈ normIn L s.fr.A ⊓ normIn L s.fr.F, ∀ a ∈ s.fr.A,
       g * a * g⁻¹ ∈ s.fr.A := by

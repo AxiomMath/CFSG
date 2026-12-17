@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsThirtySe
 public import CFSG.RankThree.PartTwo.Sec13.Item135SimpleL3ProofCore
 public import CFSG.Quasithin.MS93.SkTypes
 public import CFSG.CGT.PushingUp.CampbellPair
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -62,7 +64,7 @@ theorem conjClosure_omegaOneCenter_le_pCoreOf_inf_centralizer {D : Data G}
     have hz' : z ∈ CFSG.RankThree.PartOne.omegaOneCenterIn D.T := by
       simpa [Data.Z] using hz
     obtain ⟨-, hzc, -⟩ :=
-      CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hz'
+      CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hz'
     exact hzc c (hO2T hc)
   have hZW : D.Z ≤ pCoreOf 2 N ⊓ centralizer (pCoreOf 2 N : Set G) :=
     le_inf ((le_inf hZTN hZC).trans (D.standing.charTwo N hN.1.1)) hZC
@@ -87,7 +89,7 @@ theorem le_normalizer_commutator_of_five_six {T A U : Subgroup G}
   refine (Subgroup.normalizer _).mul_mem ?_ ?_
   · exact Subgroup.centralizer_le_normalizer _
       (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hUAsub) (hSU hs))
-  · exact CFSG.RankThree.PartTwo.Sec13.L3Proof.mem_normalizer_commutator
+  · exact mem_normalizer_commutator_of_mem
       (hTU (Subgroup.mem_inf.1 hn).1) (Subgroup.mem_inf.1 hn).2
 
 theorem exists_mem_inf_omegaOneCenter_of_normal {T V : Subgroup G}
@@ -114,7 +116,7 @@ theorem exists_mem_inf_omegaOneCenter_of_normal {T V : Subgroup G}
   obtain ⟨y, hyord⟩ := exists_prime_orderOf_dvd_card' (G := ↥L) 2 hdvd
   refine ⟨((y : ↥T) : G), ?_, ?_, ?_⟩
   · exact Subgroup.mem_subgroupOf.mp (y.2).1
-  · rw [CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff]
+  · rw [CGT.PushingUp.mem_omegaOneCenterIn_iff]
     refine ⟨(y : ↥T).2, fun k hk => ?_, ?_⟩
     · exact congrArg Subtype.val (Subgroup.mem_center_iff.mp (y.2).2 ⟨k, hk⟩)
     · have hy2 : (y : ↥L) ^ 2 = 1 := by
@@ -171,7 +173,7 @@ theorem uc2_14_6_paraTwo {D : Data G} (h869 : F08.R869 D) {Y : Subgroup G} {n : 
   let H : Subgroup G := conjClosure N A
   let U : Subgroup G := conjClosure H D.Z
   let W : Subgroup G := pCoreOf 2 N ⊓ centralizer (pCoreOf 2 N : Set G)
-  have hAH : A ≤ H := uc22p22v_le_conjClosure N A
+  have hAH : A ≤ H := InS3.Campbell340.le_conjClosure_self N A
   have hHN : H ≤ N := uc22p22v_conjClosure_le (Subgroup.le_normalizer) hAN
   have hNH : N ≤ Subgroup.normalizer (H : Set G) := uc22p22v_le_normalizer_conjClosure N A
   have hUW : U ≤ W := (uc22p22v_conjClosure_mono hHN D.Z).trans
@@ -186,7 +188,7 @@ theorem uc2_14_6_paraTwo {D : Data G} (h869 : F08.R869 D) {Y : Subgroup G} {n : 
     intro z hz
     have hz' : z ∈ CFSG.RankThree.PartOne.omegaOneCenterIn D.T := by
       simpa [Data.Z] using hz
-    exact (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hz').2.1 t ht |>.symm
+    exact (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hz').2.1 t ht |>.symm
   have hTU : D.T ≤ Subgroup.normalizer (U : Set G) :=
     le_normalizer_conjClosure_of_normalizes_centralizes (hTN.trans hNH) hTZ
   have hO2H : pCoreOf 2 H ≤ pCoreOf 2 N :=
@@ -197,7 +199,7 @@ theorem uc2_14_6_paraTwo {D : Data G} (h869 : F08.R869 D) {Y : Subgroup G} {n : 
     intro hAcent
     have hHleC : H ≤ Subgroup.centralizer (U : Set G) :=
       conjClosure_le_centralizer_of_conjClosure_eq hr hAN hA hrk hHU hAcent
-    have hZleU : D.Z ≤ U := uc22p22v_le_conjClosure H D.Z
+    have hZleU : D.Z ≤ U := InS3.Campbell340.le_conjClosure_self H D.Z
     have hHleM : H ≤ D.M :=
       hHleC.trans ((Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hZleU)).trans hCZ)
     exact not_conjClosure_le_of_mem_uniqueSet D.maxLocal hN.1 hAU hNM hHleM

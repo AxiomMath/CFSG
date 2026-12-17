@@ -4,6 +4,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7IsoInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7LatticeBase
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,23 +65,6 @@ theorem enc_inj : Function.Injective enc := by
 theorem enc_one : enc 1 = 1 := by decide +kernel
 
 end V7
-
-theorem mem_of_closure {G : Type*} [Group G] [Finite G] {S : Set G} {p : G → Prop} (h1 : p 1)
-    (hS : ∀ s ∈ S, p s) (hmul : ∀ x y, p x → p y → p (x * y)) {x : G}
-    (hx : x ∈ Subgroup.closure S) : p x := by
-  refine Subgroup.closure_induction (p := fun x _ => p x) (fun s hs => hS s hs) h1
-    (fun x y _ _ hx hy => hmul x y hx hy) (fun x _ hx => ?_) hx
-  have hpow : ∀ k : ℕ, p (x ^ k) := by
-    intro k
-    induction k with
-    | zero => simpa using h1
-    | succ k ih => rw [pow_succ]; exact hmul _ _ ih hx
-  have hn : 0 < orderOf x := orderOf_pos x
-  have : x⁻¹ = x ^ (orderOf x - 1) := by
-    refine inv_eq_of_mul_eq_one_right ?_
-    rw [← pow_succ', Nat.sub_add_cancel hn, pow_orderOf_eq_one]
-  rw [this]
-  exact hpow _
 
 @[expose] def aR : V7 := ⟨1, 2, 3, 0, 5, 4, 6⟩
 

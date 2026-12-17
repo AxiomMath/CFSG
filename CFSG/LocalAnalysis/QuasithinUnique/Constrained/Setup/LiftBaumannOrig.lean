@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftNormalLS
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatSeed
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathTransfer4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOrigKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -123,7 +126,7 @@ theorem baumann_apply
     minimal_parabolic_reduced_module_Frattini_kernel_production hS.sylow hRn hS.max.1 hS.max.2.1
       hS.max.2.2 hred hVH
   have hV' : CFSG.IsElementaryAbelian 2 V :=
-    BlueprintB2.isElementaryAbelian_iff.mpr (isElemAbelian_iff.mp hVe)
+    RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mpr (B6.isElemAbelian_iff.mp hVe)
   have hPQ : CFSG.inSubgroup (CFSG.pCore 2) L ≤ R ⊓ Subgroup.centralizer (V : Set G) := by
     rw [hHfr2]
     exact (le_of_eq hHfr5).trans inf_le_right
@@ -145,7 +148,7 @@ theorem baumann_apply
     intro A hA
     have hA' : IsMaxElemAbelian R (A.map R.subtype) :=
       BlueprintB2.isMaxElemAbelian_iff_mem_elemThompsonFamily.mpr
-        ⟨BlueprintB2.map_subtype_le_self A, by rwa [BlueprintB2.subgroupOf_map_subtype_self]⟩
+        ⟨Subgroup.map_subtype_le A, by rwa [map_subtype_subgroupOf_eq]⟩
     have hweight := hbridge.weight _ hA'
     have hpos : 0 < Nat.card ↥(V ⊓ Subgroup.centralizer ((A.map R.subtype : Subgroup G) : Set G)) :=
       Nat.card_pos
@@ -270,11 +273,11 @@ theorem even_SL2_natural_baumann
   have hJC : ∀ j ∈ J, ∀ c ∈ V ⊓ Subgroup.centralizer (L : Set G), j * c = c * j := by
     intro j hj c hc
     have hjn : j ∈ Subgroup.normalizer (V : Set G) := hnorm J hj
-    have hφ : conjAct V ⟨j, hjn⟩ ∈ autOn L V := hle (mem_autOn_iff.2 ⟨⟨j, hjn⟩, hj, rfl⟩)
-    obtain ⟨l', hl', hl'eq⟩ := mem_autOn_iff.1 hφ
+    have hφ : conjAct V ⟨j, hjn⟩ ∈ autOn L V := hle (CGT.PushingUpLit.BHS.mem_autOn_iff.2 ⟨⟨j, hjn⟩, hj, rfl⟩)
+    obtain ⟨l', hl', hl'eq⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
     have h1 : ((conjAct V l' ⟨c, hc.1⟩ : ↥V) : G) = ((conjAct V ⟨j, hjn⟩ ⟨c, hc.1⟩ : ↥V) : G) := by
       rw [hl'eq]
-    rw [coe_conjAct_apply, coe_conjAct_apply] at h1
+    rw [Quasithin.F95gens_conjAct_apply, Quasithin.F95gens_conjAct_apply] at h1
     have h2 : (l' : G) * c * (l' : G)⁻¹ = c := by
       have h3 := Subgroup.mem_centralizer_iff.1 hc.2 l' hl'
       rw [h3, mul_inv_cancel_right]

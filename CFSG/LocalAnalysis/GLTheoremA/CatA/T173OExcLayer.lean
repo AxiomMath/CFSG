@@ -30,23 +30,22 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
 public import CFSG.LieType.SteinbergBROddSylowCore
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7Split
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionB
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.RankThree.PartOne.KLR.Final
 public import CFSG.RankThree.PartTwo.Sec4.Census.WiringDoubleCover
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate17002
 public import Certificates.Certificate17951
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -129,7 +128,7 @@ theorem rootSubgroup_le_stdLayer_of_perfectInLayer
   have hαroot : IsRoot τ α := hα.1
   have hneg : -α ∈ rootCharKernel a := by
     refine ⟨IsRoot.neg hαroot, ?_⟩
-    rw [show -α = (-1 : ℤ) • α from (neg_one_smul ℤ α).symm, rootChar_zsmul, zpow_neg_one,
+    rw [show -α = (-1 : ℤ) • α from (neg_one_smul ℤ α).symm, ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_neg_one,
       hα.2, inv_one]
   have hQle : rootSubgroup τ F α ⊔ rootSubgroup τ F (-α) ≤ toralCentralizer τ F a :=
     sup_le ((le_iSup₂_of_le α hα le_rfl).trans (rootSpan_rootCharKernel_le_toralCentralizer a))

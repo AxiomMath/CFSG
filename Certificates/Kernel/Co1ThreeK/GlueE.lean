@@ -67,7 +67,7 @@ theorem mem_T_eQ {t : ↥GA} (ht : t ∈ eSplitK.T) : ∃ c < 729, t = eQ nodeK 
   rw [← ofAdd_toAdd x, Co1T.SplitData.φ_apply]
   obtain ⟨hl, hlt⟩ := mem_expVecs_iff.1 (Co1T.vecList_mem_expVecs (Multiplicative.toAdd x))
   generalize Co1T.vecList (Multiplicative.toAdd x) = l at hl hlt ⊢
-  obtain ⟨x0, x1, x2, x3, x4, x5, rfl⟩ := six_of_length (hl.trans aGA_length)
+  obtain ⟨x0, x1, x2, x3, x4, x5, rfl⟩ := CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.exists_six_of_length (hl.trans aGA_length)
   have h0 := hlt x0 (by simp)
   have h1 := hlt x1 (by simp)
   have h2 := hlt x2 (by simp)
@@ -117,7 +117,7 @@ theorem classes_E {t : ↥GA} (ht : t ∈ eSplitK.T) (h1 : t ≠ 1) : ∃ g : �
       have hd : digK 81 = [0, 0, 0, 0, 1, 0] := rfl
       rw [eQ_eltG, hd, nodeK_a (i := 4) (by norm_num)]
       apply Subtype.ext
-      rw [coe_eltG_six]
+      rw [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.coe_eltG_aGA]
       simp only [pow_zero, pow_one, one_mul, mul_one]
       rfl
     rw [e81]
@@ -133,7 +133,7 @@ theorem classes_E {t : ↥GA} (ht : t ∈ eSplitK.T) (h1 : t ≠ 1) : ∃ g : �
       have hd : digK 243 = [0, 0, 0, 0, 0, 1] := rfl
       rw [eQ_eltG, hd, nodeK_a (i := 5) (by norm_num)]
       apply Subtype.ext
-      rw [coe_eltG_six]
+      rw [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.coe_eltG_aGA]
       simp only [pow_zero, pow_one, one_mul, mul_one]
       rfl
     rw [e243]

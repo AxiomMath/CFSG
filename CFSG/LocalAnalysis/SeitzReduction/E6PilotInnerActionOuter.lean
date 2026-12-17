@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotInnerAction
 public import CFSG.RankThree.Classical2.TwistedE6RationalOrder
 public import CFSG.LieType.Chevalley.CLSEvenE6AllInvolutionFourGroup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,31 +24,7 @@ section General
 
 variable {M : Type*} [Group M]
 
-theorem card_centralizer_conj (φ β : M) :
-    Nat.card (centralizer ({φ * β * φ⁻¹} : Set M)) = Nat.card (centralizer ({β} : Set M)) := by
-  have h : (centralizer ({β} : Set M)).map (MulAut.conj φ).toMonoidHom =
-      centralizer ({φ * β * φ⁻¹} : Set M) := by
-    ext x
-    simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      mem_centralizer_singleton_iff]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      calc φ * y * φ⁻¹ * (φ * β * φ⁻¹) = φ * (y * β) * φ⁻¹ := by group
-        _ = φ * (β * y) * φ⁻¹ := by rw [hy]
-        _ = φ * β * φ⁻¹ * (φ * y * φ⁻¹) := by group
-    · intro hx
-      refine ⟨φ⁻¹ * x * φ, ?_, by group⟩
-      calc φ⁻¹ * x * φ * β = φ⁻¹ * (x * (φ * β * φ⁻¹)) * φ := by group
-        _ = φ⁻¹ * ((φ * β * φ⁻¹) * x) * φ := by rw [hx]
-        _ = β * (φ⁻¹ * x * φ) := by group
-  rw [← h, card_map_of_injective (f := (MulAut.conj φ).toMonoidHom) (MulAut.conj φ).injective]
-
 variable {C : Type*} [Group C]
-
-theorem mulAut_mul_conj_mul_inv' (β : MulAut C) (c : C) :
-    β * MulAut.conj c * β⁻¹ = MulAut.conj (β c) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem card_centralizer_dvd_card_eqLocus_mul_card_outer (hZ : center C = ⊥) (β : MulAut C) :
     Nat.card (centralizer ({β} : Set (MulAut C))) ∣
@@ -51,17 +33,17 @@ theorem card_centralizer_dvd_card_eqLocus_mul_card_outer (hZ : center C = ⊥) (
   set Z := centralizer ({β} : Set (MulAut C))
   set π : Z →* OuterAutomorphisms.Outer C :=
     (QuotientGroup.mk' (OuterAutomorphisms.inner C)).comp Z.subtype with hπ
-  have hinj := mulAut_conj_injective_of_center hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hmemZ : ∀ c : C, MulAut.conj c ∈ Z ↔ β c = c := fun c => by
     rw [mem_centralizer_singleton_iff]
     constructor
     · intro h
       have h' : β * MulAut.conj c * β⁻¹ = MulAut.conj c := by rw [← h]; group
-      rw [mulAut_mul_conj_mul_inv'] at h'
+      rw [Fischer.mul_conj_mul_inv] at h'
       exact hinj h'
     · intro h
       have h' : β * MulAut.conj c * β⁻¹ = MulAut.conj c := by
-        rw [mulAut_mul_conj_mul_inv', h]
+        rw [Fischer.mul_conj_mul_inv, h]
       calc MulAut.conj c * β = β * MulAut.conj c * β⁻¹ * β := by rw [h']
         _ = β * MulAut.conj c := by group
   have hker : Nat.card π.ker = Nat.card (MonoidHom.eqLocus β.toMonoidHom (MonoidHom.id C)) := by
@@ -91,34 +73,18 @@ theorem card_centralizer_dvd_card_eqLocus_mul_card_outer (hZ : center C = ⊥) (
 
 theorem conj_mem_centralizer_singleton_iff (hZ : center C = ⊥) (β : MulAut C) (c : C) :
     MulAut.conj c ∈ centralizer ({β} : Set (MulAut C)) ↔ β c = c := by
-  have hinj := mulAut_conj_injective_of_center hZ
+  have hinj := conj_injective_of_center_bot hZ
   rw [mem_centralizer_singleton_iff]
   constructor
   · intro h
     have h' : β * MulAut.conj c * β⁻¹ = MulAut.conj c := by rw [← h]; group
-    rw [mulAut_mul_conj_mul_inv'] at h'
+    rw [Fischer.mul_conj_mul_inv] at h'
     exact hinj h'
   · intro h
     have h' : β * MulAut.conj c * β⁻¹ = MulAut.conj c := by
-      rw [mulAut_mul_conj_mul_inv', h]
+      rw [Fischer.mul_conj_mul_inv, h]
     calc MulAut.conj c * β = β * MulAut.conj c * β⁻¹ * β := by rw [h']
       _ = β * MulAut.conj c := by group
-
-theorem factorization_two_mul_odd {m n : ℕ} (hm : m ≠ 0) (hn : Odd n) :
-    (m * n).factorization 2 = m.factorization 2 := by
-  rw [Nat.factorization_mul hm hn.pos.ne', Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.2 hn)
-      (even_iff_two_dvd.2 h)), add_zero]
-
-theorem odd_two_pow_pow_sub_one {e k : ℕ} (he : e ≠ 0) (hk : k ≠ 0) : Odd ((2 ^ e) ^ k - 1) := by
-  have hev : Even ((2 ^ e) ^ k) := (Nat.even_pow.2 ⟨Nat.even_pow.2 ⟨even_two, he⟩, hk⟩)
-  exact Nat.Even.sub_odd (Nat.one_le_iff_ne_zero.2 (by positivity)) hev odd_one
-
-theorem odd_two_pow_pow_add_one {e k : ℕ} (he : e ≠ 0) (hk : k ≠ 0) : Odd ((2 ^ e) ^ k + 1) :=
-  (Nat.even_pow.2 ⟨Nat.even_pow.2 ⟨even_two, he⟩, hk⟩).add_one
-
-theorem one_ne_ofAdd_one_zmod_two : (1 : Multiplicative (ZMod 2)) ≠ Multiplicative.ofAdd 1 := by
-  decide
 
 end General
 
@@ -237,8 +203,8 @@ theorem factorization_card_adjointGroup {τ : Tag} {K : Type} [Field K] [Finite 
   have hind0 : ((posUnipotent τ K).subgroupOf (adjointGroup τ K)).index ≠ 0 := fun h =>
     hind (h ▸ dvd_zero p)
   rw [← card_mul_index ((posUnipotent τ K).subgroupOf (adjointGroup τ K)),
-    card_subgroupOf_of_le posUnipotent_le_adjointGroup, card_posUnipotent, hK, ← pow_mul,
-    Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) hind0, Finsupp.add_apply,
+    natCard_subgroupOf_eq_natCard_of_le posUnipotent_le_adjointGroup, card_posUnipotent, hK, ← pow_mul,
+    Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) hind0, add_apply,
     Nat.Prime.factorization_pow hp.out, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hind, add_zero]
 
@@ -263,7 +229,7 @@ theorem factorization_card_fixSubgroup_graph_E6 {f : ℕ} (hf : 1 ≤ f) (K : Ty
     congr 2
     exact (Units.ext (entrywise_id _)).symm
   obtain ⟨-, -, -, -, ⟨Ψ, -⟩, -⟩ := even_E6_pure_graph_fixed_group_exact_F4 K hK2
-  rw [hfix, card_subgroupOf_of_le (twistedFixedGroup_le_adjointGroup _ _ _),
+  rw [hfix, natCard_subgroupOf_eq_natCard_of_le (twistedFixedGroup_le_adjointGroup _ _ _),
     Nat.card_congr Ψ.toEquiv, factorization_card_adjointGroup hK,
     CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_F4, mul_comm]
 
@@ -339,11 +305,11 @@ theorem factorization_card_fixSubgroup_field_E6 {f : ℕ} (hf : 1 ≤ f) (K : Ty
   have hind2 : ¬ 2 ∣ J'.index := fun h => hHodd (h.trans hind)
   have hind0 : J'.index ≠ 0 := fun h => hind2 (h ▸ dvd_zero 2)
   have hJcard : Nat.card J' = Nat.card (adjointGroup Tag.E6 k) := by
-    rw [card_subgroupOf_of_le hJΓ]
+    rw [natCard_subgroupOf_eq_natCard_of_le hJΓ]
     exact (Nat.card_congr (fixedFieldImageEquiv σ).toEquiv).symm
   have hJ0 : Nat.card J' ≠ 0 := Nat.card_pos.ne'
-  rw [hFδ, card_subgroupOf_of_le hΓC, ← card_mul_index J', Nat.factorization_mul hJ0 hind0,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hind2, add_zero, hJcard,
+  rw [hFδ, natCard_subgroupOf_eq_natCard_of_le hΓC, ← card_mul_index J', Nat.factorization_mul hJ0 hind0,
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hind2, add_zero, hJcard,
     factorization_card_adjointGroup hk, CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_E6]
   omega
 
@@ -400,12 +366,12 @@ theorem factorization_card_fixSubgroup_graphField_E6 {f : ℕ} (hf : 1 ≤ f) (K
       (baseChangeGL_injective (algebraMap K Ω))]
     exact card_dvd_of_le hle
   rw [hcard] at hdvd
-  have o12 := odd_two_pow_pow_sub_one he0 (k := 12) (by norm_num)
-  have o9 := odd_two_pow_pow_add_one he0 (k := 9) (by norm_num)
-  have o8 := odd_two_pow_pow_sub_one he0 (k := 8) (by norm_num)
-  have o6 := odd_two_pow_pow_sub_one he0 (k := 6) (by norm_num)
-  have o5 := odd_two_pow_pow_add_one he0 (k := 5) (by norm_num)
-  have o2 := odd_two_pow_pow_sub_one he0 (k := 2) (by norm_num)
+  have o12 := Quasithin.H13.Sec1214Orders.odd_pow_sub_one he0 (k := 12) (by norm_num)
+  have o9 := Quasithin.H13.Sec1214Orders.odd_pow_add_one he0 (k := 9) (by norm_num)
+  have o8 := Quasithin.H13.Sec1214Orders.odd_pow_sub_one he0 (k := 8) (by norm_num)
+  have o6 := Quasithin.H13.Sec1214Orders.odd_pow_sub_one he0 (k := 6) (by norm_num)
+  have o5 := Quasithin.H13.Sec1214Orders.odd_pow_add_one he0 (k := 5) (by norm_num)
+  have o2 := Quasithin.H13.Sec1214Orders.odd_pow_sub_one he0 (k := 2) (by norm_num)
   have p36 : (2 ^ e) ^ 36 ≠ 0 := by positivity
   have n1 := mul_ne_zero p36 o12.pos.ne'
   have n2 := mul_ne_zero n1 o9.pos.ne'
@@ -418,7 +384,7 @@ theorem factorization_card_fixSubgroup_graphField_E6 {f : ℕ} (hf : 1 ≤ f) (K
     factorization_two_mul_odd n3 o6, factorization_two_mul_odd n2 o8,
     factorization_two_mul_odd n1 o9, factorization_two_mul_odd p36 o12, ← pow_mul,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same] at hfac
-  rw [hfix, card_subgroupOf_of_le (twistedFixedGroup_le_adjointGroup _ _ _)]
+  rw [hfix, natCard_subgroupOf_eq_natCard_of_le (twistedFixedGroup_le_adjointGroup _ _ _)]
   omega
 
 noncomputable abbrev graphFixedJ (K : Type) [Field K] : Subgroup (ModGL TwistTag.E6.tag K) :=
@@ -439,7 +405,7 @@ theorem factorization_card_fixSubgroup_secondGraph_E6 {f : ℕ}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK2 : ringChar K = 2 := ringChar.eq K 2
   have hZ : center (adjointGroup TwistTag.E6.tag K) = ⊥ := center_adjointGroup_eq_bot_field _ K
-  have hinj := mulAut_conj_injective_of_center hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hSG : E6SecondGraphFull.SecondGraphFullCentralizer (adjointGroup TwistTag.E6.tag K)
       (graphFixedJ K) (diagramMap TwistTag.E6 K) (pinnedX TwistTag.E6.tag K e6HighestRoot 1)
       (E6SecondGraphFull.embeddedFieldAut (RingHom.id K)) :=
@@ -476,7 +442,7 @@ theorem factorization_card_fixSubgroup_secondGraph_E6 {f : ℕ}
     rw [hc] at hΘc
     rw [hΘc] at hΘη
     have h2 := congrArg Prod.snd hΘη
-    exact one_ne_ofAdd_one_zmod_two h2
+    exact one_ne_ofAdd_one h2
   have hmemZ : ∀ c : fixSubgroup (MulAut.conj (⟨_, hJC htJ⟩ : adjointGroup TwistTag.E6.tag K) * η'), MulAut.conj (c : adjointGroup TwistTag.E6.tag K) ∈
       centralizer ({(MulAut.conj (⟨_, hJC htJ⟩ : adjointGroup TwistTag.E6.tag K) * η')} : Set (MulAut (adjointGroup TwistTag.E6.tag K))) := fun c =>
     (conj_mem_centralizer_singleton_iff hZ (MulAut.conj (⟨_, hJC htJ⟩ : adjointGroup TwistTag.E6.tag K) * η') c).2 c.2
@@ -542,7 +508,7 @@ theorem factorization_card_fixSubgroup_secondGraph_E6 {f : ℕ}
   have hf0 : f ≠ 0 := by omega
   have hR0 : Nat.card res.range ≠ 0 := Nat.card_pos.ne'
   have h1 := (Nat.factorization_le_iff_dvd Nat.card_pos.ne' hR0).2 hcard1 2
-  rw [hbij, hAut, Nat.factorization_mul Nat.card_pos.ne' hf0, Finsupp.add_apply] at h1
+  rw [hbij, hAut, Nat.factorization_mul Nat.card_pos.ne' hf0, add_apply] at h1
   omega
 
 theorem outerTwoPartBoundE6_of_fixBounds {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K]
@@ -560,7 +526,7 @@ theorem outerTwoPartBoundE6_of_fixBounds {f : ℕ} (hf : 1 ≤ f) (K : Type) [Fi
       (Nat.card (fixSubgroup β₀)).factorization 2 ≤ 24 * f + f.factorization 2 →
       ¬ 2 ^ (26 * f) ∣ Nat.card (centralizer ({α} : Set (MulAut (adjointGroup TwistTag.E6.tag K)))) := by
     rintro β₀ ⟨φ, rfl⟩ hb hdvd
-    rw [← card_centralizer_conj φ α] at hdvd
+    rw [← natCard_centralizer_conj φ α] at hdvd
     have h1 := card_centralizer_dvd_card_eqLocus_mul_card_outer hZ (φ * α * φ⁻¹)
     have h2 := (ordinary_E_outer_order_Cartan_divisor TwistTag.E6.tag (Or.inl rfl) Nat.prime_two hf
       K hK 3 2 (Or.inl ⟨rfl, rfl, rfl⟩)).1
@@ -570,10 +536,10 @@ theorem outerTwoPartBoundE6_of_fixBounds {f : ℕ} (hf : 1 ≤ f) (K : Type) [Fi
     have hf0 : f ≠ 0 := by omega
     have h6f : 3 * 2 * f ≠ 0 := by positivity
     have h4 := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two (mul_ne_zero hF0 h6f)).1 h3
-    rw [Nat.factorization_mul hF0 h6f, Finsupp.add_apply,
-      Nat.factorization_mul (by norm_num : 3 * 2 ≠ 0) hf0, Finsupp.add_apply] at h4
+    rw [Nat.factorization_mul hF0 h6f, add_apply,
+      Nat.factorization_mul (by norm_num : 3 * 2 ≠ 0) hf0, add_apply] at h4
     have h32 : (3 * 2 : ℕ).factorization 2 = 1 := by
-      rw [Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_self Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by decide)]
     rw [h32] at h4

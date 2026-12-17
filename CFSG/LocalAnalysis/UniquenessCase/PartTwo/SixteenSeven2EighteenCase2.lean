@@ -13,18 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement Pointwise
 
-theorem s16c167_center_of_isSym_three {A : Type} [Group A] (h : IsSym A 3) :
-    ∀ κ : A, (∀ y : A, y * κ = κ * y) → κ = 1 := by
-  obtain ⟨e⟩ := h
-  intro κ hκ
-  have hc : ∀ y : Equiv.Perm (Fin 3), y * e κ = e κ * y := by
-    intro y
-    have h1 := congrArg e (hκ (e.symm y))
-    simpa using h1
-  have hs : ∀ σ : Equiv.Perm (Fin 3), (∀ y : Equiv.Perm (Fin 3), y * σ = σ * y) → σ = 1 := by
-    decide
-  exact e.injective (by rw [hs _ hc, map_one])
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem s16c167_insp18_case2 (D : Data G) (hk : D.k = 1) {V L : Subgroup G}
@@ -33,7 +21,7 @@ theorem s16c167_insp18_case2 (D : Data G) (hk : D.k = 1) {V L : Subgroup G}
     (h2 : Case168_2 D ⊥ V hV L) : Insp18 D ⊥ V hV L g Δ := by
   obtain ⟨hn, hle, hi, hs, hirr, -, -⟩ := hC
   have hM : D.M ≤ normalizer (V : Set G) := hS.hyp16.hyp125.normalizer_eq.ge
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   obtain ⟨hn2, hind, hsup⟩ := s16c167_imgTil_decomp hV hn hle hi hs
   obtain ⟨a, b, hab, hΔ⟩ := Set.ncard_eq_two.1 hn
   subst hΔ
@@ -69,7 +57,7 @@ theorem s16c167_insp18_case2 (D : Data G) (hk : D.k = 1) {V L : Subgroup G}
   have hcenter : ∀ κ ∈ kBar D.M ⊥ V hV L,
       (∀ y ∈ kBar D.M ⊥ V hV L, y * κ = κ * y) → κ = 1 := by
     intro κ hκ hc
-    have h1 := s16c167_center_of_isSym_three h2.1 ⟨κ, hκ⟩ (fun y => Subtype.ext (hc y y.2))
+    have h1 := s16c2m_center_of_isSym_three h2.1 ⟨κ, hκ⟩ (fun y => Subtype.ext (hc y y.2))
     simpa using congrArg Subtype.val h1
   have hperf : ⁅barSub ⊥ V hV L, barSub ⊥ V hV L⁆ = barSub ⊥ V hV L :=
     s16c167_cfg2_perfect hLX hsimple rfl hcenter

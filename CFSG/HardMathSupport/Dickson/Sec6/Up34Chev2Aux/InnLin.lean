@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KC.LinearPlaneBlocks
 public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnCore
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeModel
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -26,18 +27,6 @@ namespace Up34Chev2
 section Factors
 
 variable {n : ℕ} {k : Type} [Field k] [Finite k]
-
-theorem exists_card_adjoinRoot_eq_pow_c2 {p f : ℕ} (hp : p.Prime) (hk : Nat.card k = p ^ f)
-    {h : k[X]} [Fact (Irreducible h)] : ∃ f' : ℕ, 1 ≤ f' ∧ Nat.card (AdjoinRoot h) = p ^ f' := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Fintype k := Fintype.ofFinite k
-  have : CharP k p := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card]; exact hk)
-  have : CharP (AdjoinRoot h) p :=
-    charP_of_injective_algebraMap (algebraMap k (AdjoinRoot h)).injective p
-  have : Finite (AdjoinRoot h) := Module.finite_of_finite k
-  have : Fintype (AdjoinRoot h) := Fintype.ofFinite _
-  obtain ⟨m, -, hm⟩ := FiniteField.card (AdjoinRoot h) p
-  exact ⟨m, m.pos, by rw [Nat.card_eq_fintype_card, hm]⟩
 
 theorem nonempty_specialFactor_equiv_sl_c2 {A : GL (Fin n) k}
     (hsq : Squarefree (minpoly k (glA A : Module.End k (Fin n → k)))) {h : k[X]}
@@ -64,20 +53,12 @@ theorem nonempty_specialFactor_equiv_sl_c2 {A : GL (Fin n) k}
 
 end Factors
 
-theorem lieModel_centerQuotient_of_equiv_SL_c2 {G : Type} [Group G] {m : ℕ} {E : Type} [Field E]
-    [Finite E] {p f : ℕ} (hadm : StatedLieAdmissible .PSL m p f) (hE : Nat.card E = p ^ f)
-    (e : G ≃* Matrix.SpecialLinearGroup (Fin m) E) :
-    CFSG.Blueprint.LieModel (G ⧸ Subgroup.center G) .PSL m p f := by
-  refine (lieModel_classical_iff (by decide)).mpr ⟨hadm, E, inferInstance, inferInstance, hE, ?_⟩
-  exact ⟨(QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).trans
-    (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj m E)⟩
-
 theorem block_central_of_isLThreeFour (hO : LieOrderFormulasInput)
     {F : Type} [Group F] {m : ℕ} {E : Type} [Field E] [Finite E] {e' : ℕ}
     (hE : Nat.card E = 2 ^ e') (e1 : F ≃* Matrix.SpecialLinearGroup (Fin m) E)
     (hadm : StatedLieAdmissible .PSL m 2 e') (hL : IsLThreeFour (F ⧸ Subgroup.center F)) :
     m = 3 ∧ Nat.card E = 4 ∧ ∃ z : F, z ∈ Subgroup.center F ∧ z ^ 3 = 1 ∧ z ≠ 1 := by
-  have hmodel := lieModel_centerQuotient_of_equiv_SL_c2 hadm hE e1
+  have hmodel := lieModel_centerQuotient_of_equiv_SL hadm hE e1
   rcases isLThreeFour_cases_psl_two hO hmodel hL with ⟨hm, he⟩ | ⟨hm, he⟩
   · subst hm
     subst he
@@ -87,35 +68,6 @@ theorem block_central_of_isLThreeFour (hO : LieOrderFormulasInput)
     subst he
     have hE2 : Nat.card E = 2 := by rw [hE]; norm_num
     exact absurd hL (not_isLThreeFour_sl_four_two hE2 e1)
-
-theorem isSolvable_pi_of_finite_c2 {ι : Type*} [Finite ι] {G : ι → Type*}
-    [∀ i, Group (G i)] [∀ i, Group.IsSolvable (G i)] : Group.IsSolvable (∀ i, G i) := by
-  cases nonempty_fintype ι
-  have hle : ∀ m : ℕ, Subgroup.derivedSeries (∀ i, G i) m ≤
-      Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m) := by
-    intro m
-    induction m with
-    | zero =>
-      simp only [Subgroup.derivedSeries_zero]
-      rw [Subgroup.pi_top]
-    | succ m ih =>
-      rw [Subgroup.derivedSeries_succ]
-      calc ⁅Subgroup.derivedSeries (∀ i, G i) m, Subgroup.derivedSeries (∀ i, G i) m⁆
-          ≤ ⁅Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m),
-              Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) m)⁆ :=
-            Subgroup.commutator_mono ih ih
-        _ ≤ Subgroup.pi Set.univ (fun i => ⁅Subgroup.derivedSeries (G i) m, Subgroup.derivedSeries (G i) m⁆) :=
-            Subgroup.commutator_pi_pi_le _ _
-        _ = Subgroup.pi Set.univ (fun i => Subgroup.derivedSeries (G i) (m + 1)) := by
-            simp_rw [Subgroup.derivedSeries_succ]
-  choose d hd using fun i => (inferInstance : Group.IsSolvable (G i)).solvable
-  refine ⟨⟨Finset.univ.sup d, ?_⟩⟩
-  rw [eq_bot_iff]
-  refine (hle _).trans ?_
-  rw [le_bot_iff, Subgroup.pi_eq_bot_iff]
-  intro i
-  rw [eq_bot_iff, ← hd i]
-  exact Subgroup.derivedSeries_antitone (G i) (Finset.le_sup (f := d) (Finset.mem_univ i))
 
 section Scalar
 
@@ -141,7 +93,7 @@ theorem proj_ne_one_of_block (hk : Nat.card k = 2 ^ e) (hn : 4 ≤ n) {A : GL (F
   have hact : ∀ v : Fin n → k, ((slGL n k z : LinearMap.GeneralLinearGroup k (Fin n → k)) :
       Module.End k (Fin n → k)) v = (c : k) • v := by
     intro v
-    rw [coe_slGL, Matrix.toLin'_apply, hzc, Matrix.scalar_apply]
+    rw [coe_slGL, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hzc, Matrix.scalar_apply]
     funext i
     simp [Matrix.mulVec_diagonal]
   have hother : ∀ j ∈ primaryFactors (glA A : Module.End k (Fin n → k)), j = h := by
@@ -252,7 +204,7 @@ theorem noL34Layer_conjAut_psl_two (hO : LieOrderFormulasInput)
       (AdjoinRoot (b : K[X]))ˣ) := inferInstance
   have : Group.IsSolvable ((b : {b : primaryFactors (glA A : Module.End K (Fin n → K)) //
       ¬ IsGoodFactor A b}) → blockGL (glA A : Module.End K (Fin n → K)) b.1.1) :=
-    isSolvable_pi_of_finite_c2
+    isSolvable_pi_of_finite
   exact noL34Layer_of_centralQuotient_two (LinearFlag.proj n K) (LinearFlag.proj_surjective n K)
     (by rw [LinearFlag.ker_proj]; exact LinearFlag.scalars_le_center n K)
     (CatalogueBHigherLinearAction.slConjugation n K A) (LinearFlag.conjAut n K A)

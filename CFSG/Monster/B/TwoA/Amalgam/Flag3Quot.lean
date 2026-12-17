@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Amalgam.Kernels
 public import CFSG.Monster.B.TwoA.Sp8.SubgeomFive
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -47,10 +48,6 @@ theorem natCard_perm_Five :
   rw [Nat.card_perm, natCard_orbit_subgeom]
   rfl
 
-theorem natCard_perm_fin_five : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  rfl
-
 theorem ker_rho5 :
     rho5.ker = sigma3.ker := by
   refine (Subgroup.eq_of_le_of_card_ge ker_sigma3_le_ker_rho5 ?_).symm
@@ -59,7 +56,7 @@ theorem ker_rho5 :
   rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 rho5_surjective, Subgroup.card_top,
     natCard_perm_Five] at h1
   rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 sigma3_surjective, Subgroup.card_top,
-    natCard_perm_fin_five] at h2
+    card_perm_five] at h2
   omega
 
 @[expose] def psiK3 :

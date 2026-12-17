@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSYard02Simple
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2SylMain
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -46,25 +50,6 @@ theorem kleinOf_le_centralizer {K : Set X} {g z : X} (hg : g * g = 1) (hz : z * 
   · exact hzK
   · exact one_mem _
 
-theorem exists_ne_one_ne_of_kleinFour {V : Subgroup X} (hV : IsKleinFour V) (v : X) :
-    ∃ w ∈ V, w ≠ 1 ∧ w ≠ v := by
-  by_contra h
-  have hsub : (V : Set X) ⊆ {1, v} := by
-    intro w hw
-    by_cases hw1 : w = 1
-    · exact Or.inl hw1
-    · by_cases hwv : w = v
-      · exact Or.inr hwv
-      · exact (h ⟨w, hw, hw1, hwv⟩).elim
-  have h1 : Nat.card V ≤ 2 := by
-    calc Nat.card V = Nat.card ↥(V : Set X) := rfl
-      _ = (V : Set X).ncard := Nat.card_coe_set_eq _
-      _ ≤ ({1, v} : Set X).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-      _ ≤ ({v} : Set X).ncard + 1 := Set.ncard_insert_le 1 {v}
-      _ = 2 := by rw [Set.ncard_singleton]
-  rw [hV.card_four] at h1
-  omega
-
 theorem commFourAdj_kleinOf {g h z : X} (hg : g * g = 1) (hh : h * h = 1) (hz : z * z = 1)
     (hg1 : g ≠ 1) (hh1 : h ≠ 1) (hz1 : z ≠ 1) (hgz : g ≠ z) (hhz : h ≠ z)
     (hcgz : Commute g z) (hchz : Commute h z) (hgh : Commute g h) :
@@ -72,38 +57,6 @@ theorem commFourAdj_kleinOf {g h z : X} (hg : g * g = 1) (hh : h * h = 1) (hz : 
   ⟨isKleinFour_kleinOf hg hz hg1 hz1 hgz hcgz, isKleinFour_kleinOf hh hz hh1 hz1 hhz hchz,
     kleinOf_le_centralizer hg hz hcgz (mem_centralizer_kleinOf hh hz hchz hgh hcgz)
       (mem_centralizer_kleinOf hh hz hchz hchz.symm (Commute.refl z))⟩
-
-theorem comm_sup_zpowers {a b : X} (hab : a * b = b * a) :
-    ∀ u ∈ zpowers a ⊔ zpowers b, ∀ v ∈ zpowers a ⊔ zpowers b, u * v = v * u := by
-  have hC : zpowers a ⊔ zpowers b ≤ centralizer ({a, b} : Set X) := by
-    refine sup_le (zpowers_le.mpr ?_) (zpowers_le.mpr ?_)
-    · rw [mem_centralizer_iff]
-      intro h hh
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hh
-      rcases hh with rfl | rfl
-      · rfl
-      · exact hab.symm
-    · rw [mem_centralizer_iff]
-      intro h hh
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hh
-      rcases hh with rfl | rfl
-      · exact hab
-      · rfl
-  intro u hu v hv
-  have hu' : ∀ h ∈ ({a, b} : Set X), h * u = u * h := mem_centralizer_iff.mp (hC hu)
-  have hD : zpowers a ⊔ zpowers b ≤ centralizer ({u} : Set X) := by
-    refine sup_le (zpowers_le.mpr ?_) (zpowers_le.mpr ?_)
-    · rw [mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff] at hh
-      rw [hh]
-      exact (hu' a (by simp)).symm
-    · rw [mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff] at hh
-      rw [hh]
-      exact (hu' b (by simp)).symm
-  exact mem_centralizer_iff.mp (hD hv) u (Set.mem_singleton u)
 
 def mulSubgroup {A V : Subgroup X} (hV : ∀ w ∈ V, ∀ u ∈ A, w * u * w⁻¹ ∈ A) : Subgroup X where
   carrier := {x | ∃ u ∈ A, ∃ w ∈ V, x = u * w}
@@ -158,7 +111,7 @@ theorem g2_core {S A : Subgroup X} {a b t y : X} {k : ℕ} (hk : 0 < k) (hord : 
     rwa [ht_inv] at h'
   have hAcomm : ∀ u ∈ A, ∀ v ∈ A, u * v = v * u := by
     rw [hA]
-    exact comm_sup_zpowers hab
+    exact comm_sup hab
   have hbpow : ∀ j : ℕ, b ^ j = t * a ^ j * t := by
     intro j
     rw [← hσa]
@@ -441,14 +394,14 @@ theorem g2_core {S A : Subgroup X} {a b t y : X} {k : ℕ} (hk : 0 < k) (hord : 
   have hEH : ∀ E' : Subgroup X, IsKleinFour E' → E' ≤ S →
       Relation.ReflTransGen (CommFourAdj X) E' (kleinOf hp2 hz2 hpz) := by
     intro E' hE' hES'
-    obtain ⟨e, heE, he1, hez⟩ := exists_ne_one_ne_of_kleinFour hE' z
+    obtain ⟨e, heE, he1, hez⟩ := exists_ne_of_isKleinFour hE' z
     have he2 : e * e = 1 := by
       rw [← pow_two]
-      exact FooteLit.sq_eq_one_of_isKleinFour hE' heE
+      exact kleinFour_sq hE' heE
     have hcez : Commute e z := (hzS e (hES' heE)).symm
     have hEc : e ∈ centralizer (E' : Set X) :=
       mem_centralizer_iff.mpr fun k hk => FooteLit.commute_of_sq_eq_one
-        (fun x hx => FooteLit.sq_eq_one_of_isKleinFour hE' hx) hk heE
+        (fun x hx => kleinFour_sq hE' hx) hk heE
     have hzc : z ∈ centralizer (E' : Set X) :=
       mem_centralizer_iff.mpr fun k hk => (hzS k (hES' hk)).symm
     have hadj : CommFourAdj X (kleinOf he2 hz2 hcez) E' :=

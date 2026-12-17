@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.E2TwoLieQuot
 public import CFSG.Quasithin.EmptyFaithful.R3c7Ord
 public import CFSG.LieType.Ree.SuzukiOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -24,12 +26,6 @@ theorem padicValNat_and_lt_of_mul_odd {N g r a b : ℕ} (hg : Odd g) (hr : Odd r
   ⟨R3c6.padicValNat_eq_of_mul_odd hg hr h,
     lt_of_le_of_lt (calc N ≤ N * g := Nat.le_mul_of_pos_right N hg.pos
       _ = 2 ^ a * r := h) hb⟩
-
-theorem two_pow_mul_lt_two_pow {k c d r : ℕ} (hr : r < (2 ^ k) ^ d) :
-    2 ^ (k * c) * r < 2 ^ (k * (c + d)) := by
-  calc 2 ^ (k * c) * r < 2 ^ (k * c) * (2 ^ k) ^ d :=
-        Nat.mul_lt_mul_of_pos_left hr (by positivity)
-    _ = 2 ^ (k * (c + d)) := by rw [← pow_mul, ← pow_add, mul_add]
 
 variable {X : Type} [Group X]
 
@@ -65,7 +61,7 @@ theorem card_shape_of_isE22LieType {k : ℕ} (hk : 2 ≤ k)
       nlinarith
     obtain ⟨hν, hb⟩ := padicValNat_and_lt_of_mul_odd (N := Nat.card X) (g := 1) odd_one hr
       (a := k * 2) (b := k * (2 + 3)) (by rw [mul_one, hN, pow_mul]; ring)
-      (two_pow_mul_lt_two_pow hlt)
+      (two_pow_mul_lt hlt)
     exact ⟨k * 2, k * (2 + 3), hν, by omega, hb, by omega, by omega⟩
   ·
     right
@@ -80,7 +76,7 @@ theorem card_shape_of_isE22LieType {k : ℕ} (hk : 2 ≤ k)
       zify [h1]
       nlinarith
     obtain ⟨hν, hb⟩ := padicValNat_and_lt_of_mul_odd hg hr (a := k * 3) (b := k * (3 + 5))
-      (by rw [hN, pow_mul]) (two_pow_mul_lt_two_pow hlt)
+      (by rw [hN, pow_mul]) (two_pow_mul_lt hlt)
     exact ⟨k * 3, k * (3 + 5), hν, by omega, hb, by omega, by omega⟩
   ·
     right
@@ -96,13 +92,13 @@ theorem card_shape_of_isE22LieType {k : ℕ} (hk : 2 ≤ k)
             Nat.mul_lt_mul'' e2 e3
         _ = (2 ^ k) ^ 5 := by ring
     obtain ⟨hν, hb⟩ := padicValNat_and_lt_of_mul_odd hg hr (a := k * 3) (b := k * (3 + 5))
-      (by rw [hN, pow_mul]) (two_pow_mul_lt_two_pow hlt)
+      (by rw [hN, pow_mul]) (two_pow_mul_lt hlt)
     exact ⟨k * 3, k * (3 + 5), hν, by omega, hb, by omega, by omega⟩
   ·
     right
     have hN : Nat.card X = CFSG.Open.ordBC 2 (2 ^ k) :=
       (CFSG.Timmesfeld.card_statedClassicalModel_two hSp).2.2.1 rfl
-    rw [R3c6.ordBC_two_eq (by omega)] at hN
+    rw [Timmesfeld.Orders.ordBC_two_eq (by omega)] at hN
     have hr : Odd (((2 ^ k) ^ 2 - 1) * ((2 ^ k) ^ 4 - 1)) :=
       (CFSG.Timmesfeld.Orders.odd_pow_sub_one hk0 (a := 2) (by norm_num)).mul
         (CFSG.Timmesfeld.Orders.odd_pow_sub_one hk0 (a := 4) (by norm_num))
@@ -113,7 +109,7 @@ theorem card_shape_of_isE22LieType {k : ℕ} (hk : 2 ≤ k)
             Nat.mul_lt_mul'' e2 e4
         _ = (2 ^ k) ^ 6 := by ring
     obtain ⟨hν, hb⟩ := padicValNat_and_lt_of_mul_odd (N := Nat.card X) (g := 1) odd_one hr
-      (a := k * 4) (b := k * (4 + 6)) (by rw [mul_one, hN]) (two_pow_mul_lt_two_pow hlt)
+      (a := k * 4) (b := k * (4 + 6)) (by rw [mul_one, hN]) (two_pow_mul_lt hlt)
     exact ⟨k * 4, k * (4 + 6), hν, by omega, hb, by omega, by omega⟩
 
 theorem ordClass_of_card_shape {k N : ℕ} (hk : 2 ≤ k)

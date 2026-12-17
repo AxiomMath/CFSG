@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cU
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -19,12 +21,12 @@ variable {D : Type*} [Group D] {A B : Subgroup D} {z : D} {V : Subgroup D}
 theorem zpowers_cases (h : GoldHyp3 A B z V) {w : D} (hw : w ∈ Subgroup.zpowers z) :
     w = 1 ∨ w = z := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  exact zpow_eq_one_or_self h.natural.z_sq k
+  exact zpow_sq_eq h.natural.z_sq k
 
 theorem zpowers_comm_B (h : GoldHyp3 A B z V) {b w : D} (hb : b ∈ B)
     (hw : w ∈ Subgroup.zpowers z) : b * w = w * b := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  exact ((show Commute b z from mul_eq_of_conj_eq (h.central b hb)).zpow_right k).eq
+  exact ((show Commute b z from CFSG.commute_of_conj_eq (h.central b hb)).zpow_right k).eq
 
 theorem conj_zpowers_B (h : GoldHyp3 A B z V) {b w : D} (hb : b ∈ B)
     (hw : w ∈ Subgroup.zpowers z) : b * w * b⁻¹ = w := by

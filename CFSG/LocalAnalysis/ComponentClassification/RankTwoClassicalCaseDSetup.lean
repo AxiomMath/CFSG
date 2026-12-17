@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalDiag
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAlpha
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalChoice
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalVData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -62,7 +65,7 @@ theorem alpha_eq_of_mem [Finite G] (D : ClassicalModel A) (hfam : D.family = .sy
     | orthPlus => simp [family] at hfam
     | orthMinus => simp [family] at hfam
     | symplectic n m hn hm hnm K hK e =>
-      have := charP_two_of_card hK
+      have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
       obtain ⟨M, hxM, hM2⟩ := exists_represents_orderOf_eq_two e hx hx2' hxZ
       have hMsq : M ^ 2 = 1 := by rw [← hM2]; exact pow_orderOf_eq_one M
       have hE := sub_one_mul_self hMsq
@@ -248,7 +251,7 @@ theorem card_sec3V_eq (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lemma34)
     rw [eq_bot_iff, ← hc.R_inf_A hZ]
     exact inf_le_inf_left R inf_le_right
   conv_lhs => rw [h]
-  exact card_sup_eq_mul hle hbot
+  exact inv_card_sup hle hbot
 
 theorem card_sec3V_eq' (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lemma34)
     (hZ : Odd (Nat.card (center ↥A))) :
@@ -267,7 +270,7 @@ theorem card_sec3V_eq' (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lemma34)
     rw [eq_bot_iff, ← hc.T_inf_conj hZ]
     exact inf_le_inf_left T inf_le_right
   conv_lhs => rw [h]
-  exact card_sup_eq_mul hle hbot
+  exact inv_card_sup hle hbot
 
 theorem card_inf_sec3V_swap (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lemma34)
     (hZ : Odd (Nat.card (center ↥A))) :
@@ -282,8 +285,8 @@ theorem card_inf_sec3V_swap (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lem
     Nat.eq_of_mul_eq_mul_left hpos (h1.symm.trans h2)
   have hV : sec3V (rightConjugate T g⁻¹) (rightConjugate R g⁻¹) ⊓ A =
       rightConjugate (sec3V R T ⊓ rightConjugate A g) g⁻¹ := by
-    rw [sec3V_rightConjugate, sec3V_symm hw, rightConjugate_inf,
-      rightConjugate_rightConjugate_inv]
+    rw [sec3V_rightConjugate, sec3V_symm hw, AschbacherTheorem3.rightConjugate_inf,
+      Asc76.L26.rightConjugate_inv]
   rw [hV, rightConjugate_card, h3]
 
 theorem card_inf_of_case14 (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lemma34)
@@ -342,7 +345,7 @@ theorem card_jGroup : Nat.card (jGroup A p) = D.q * D.q := by
     rw [mem_centralizer_iff]
     intro u hu
     exact hS.commute_U_W hc h32 h4 h34 hu hw
-  rw [hS.diag.J_eq, card_sup_eq_mul hle hS.diag.inf_eq, hS.card_U, hS.card_W]
+  rw [hS.diag.J_eq, inv_card_sup hle hS.diag.inf_eq, hS.card_U, hS.card_W]
 
 theorem card_inf_sec3V : Nat.card ↥(sec3V R T ⊓ A) = D.q * D.q := by
   rw [hS.inf_sec3V_eq hc h32 h4 h34, hS.card_jGroup hc h32 h4 h34]

@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item21Res9ProofLift
 public import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 public import CFSG.RankThree.PartTwo.Sec19.Step1915WProofLie9
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.RankThree.PartTwo.Sec13.Item138ProofExists
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -92,7 +96,7 @@ theorem realPair_projImage (hK : PiField π p f K) (hq : ModThree π (p ^ f))
   have hFc : (F : ProjGenLinGroup (Fin 3) K) = ProjGenLinGroup.mk (fourierGL h3 hs) := rfl
   have hdc : (d : ProjGenLinGroup (Fin 3) K) = ProjGenLinGroup.mk (diagTau hτ) := rfl
   have hx3 : x ^ 3 = 1 := Subtype.ext (by
-    rw [Subgroup.coe_pow, hxc, ← map_pow, cycThree_pow_three, map_one, Subgroup.coe_one])
+    rw [Subgroup.coe_pow, hxc, ← map_pow, Sec13.RonanItem137PGL.cycThree_cube, map_one, Subgroup.coe_one])
   have hcomm : x * t * x⁻¹ * t⁻¹ = d := Subtype.ext (by
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,
       Subgroup.coe_inv, hxc, htc, hdc]
@@ -100,7 +104,7 @@ theorem realPair_projImage (hK : PiField π p f K) (hq : ModThree π (p ^ f))
   have hd1 : d ≠ 1 := fun h => by
     have h' := congrArg Subtype.val h
     rw [hdc, Subgroup.coe_one] at h'
-    exact Sec19.Step1915WProof.mk_diagTau_ne_one hτ hl3 h'
+    exact Sec14.L3PGL.mk_d_ne_one hτ hl3 h'
   have hd3 : d ^ 3 = 1 := Subtype.ext (by
     rw [Subgroup.coe_pow, hdc, ← map_pow, diagTau_pow_three, map_one, Subgroup.coe_one])
   have hdt : d * t = t * d := Subtype.ext (by
@@ -111,9 +115,9 @@ theorem realPair_projImage (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     exact mk_diagTau_cycThree hτ)
   have ht9 : t ^ 3 ^ 2 = 1 := Subtype.ext (by
     rw [Subgroup.coe_pow, htc, ← map_pow, show (3 : ℕ) ^ 2 = 9 by norm_num,
-      Sec19.Step1915WProof.diagUnits_pow', hl9, ← pow_mul,
+      LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, hl9, ← pow_mul,
       show 7 * 9 = 9 * 7 by norm_num, pow_mul, hl9, one_pow,
-      Sec19.Step1915WProof.diagUnits_one', map_one, Subgroup.coe_one])
+      Sec12.KS128Move.diagUnits_one, map_one, Subgroup.coe_one])
   have hFx : F * x * F⁻¹ = d := Subtype.ext (by
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hFc, hxc, hdc]
     exact mk_fourier_cycThree hτ h3 hs)
@@ -134,7 +138,7 @@ theorem exists_noncentral_L3 {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p
     (he : 1 ≤ e) (hL : IsoLThreePi (X ⧸ center X) p e) (h27 : 27 ∣ Nat.card (X ⧸ center X))
     (S : Sylow 3 X) :
     ∃ s ∈ (S : Subgroup X), s ^ 3 = 1 ∧ ∃ t ∈ (S : Subgroup X), s * t ≠ t * s := by
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he hL
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hL
   have hcard := Sec13.card_projImage_slPi_mul_three hK hq
   have h81 : 81 ∣ (p ^ e) ^ 3 * ((p ^ e) ^ 2 - 1) *
       cond π ((p ^ e) ^ 3 - 1) ((p ^ e) ^ 3 + 1) := by

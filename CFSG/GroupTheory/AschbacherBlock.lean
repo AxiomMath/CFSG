@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
 import CFSG.Quasithin.H13.NQCatSubnormalCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -54,20 +55,10 @@ section Block
 
 variable {Y : Type} [Group Y]
 
-private theorem isCharacteristicP_two_of_isSubnormal [Finite Y] (hY : IsCharacteristicP 2 Y)
-    {X : Subgroup Y} (hX : X.IsSubnormal) : IsCharacteristicP 2 ↥X := by
-  have hTop : CFSG.QuasithinUnique.CharTwo (⊤ : Subgroup Y) := by
-    rw [CFSG.QuasithinUnique.charTwo_iff_internal]
-    have h1 : centralizer (CFSG.Open.pCore 2 Y : Set Y) ≤ CFSG.Open.pCore 2 Y := hY
-    exact CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2
-      Subgroup.topEquiv.symm h1
-  exact CFSG.QuasithinUnique.charTwo_iff_internal.mp
-    (CFSG.QuasithinUnique.CharTwo.of_isSubnormal hTop le_top (hX.comap _))
-
 private theorem shortU_le_center_of_comm {B : Subgroup Y} (hB : B.IsSubnormal)
     (h : ⁅pCore 2 Y, B⁆ ≤ omegaOneCenterIn (pCore 2 Y)) :
     shortU B ≤ (center (pCore 2 B)).map (pCore 2 B).subtype := by
-  have hmap := CFSG.Quasithin.H13.NQCat.map_pCore_le_pCore_of_isSubnormal' (p := 2) hB
+  have hmap := LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal (p := 2) hB
   intro u hu
   have hP : u ∈ pCore 2 B := commutator_le_left _ _ hu
   have hUY : (u : Y) ∈ ⁅pCore 2 Y, B⁆ := by
@@ -117,7 +108,7 @@ private theorem exists_inclusion_eq {B : Type} [Group B] {U X Y₀ : Subgroup B}
   rw [mul_normal] at hx
   obtain ⟨u, hu, y, hy, e⟩ := hx
   refine ⟨⟨u, hu⟩, ?_⟩
-  have hyX : y ∈ X := hUY ▸ mem_sup_right hy
+  have hyX : y ∈ X := hUY ▸ Subgroup.mem_sup_right hy
   have hy1 : ψ ⟨y, hyX⟩ = 1 := by
     rw [← MonoidHom.mem_ker, hker, mem_subgroupOf]
     exact hy
@@ -177,7 +168,7 @@ theorem IsAschbacherBlockGomi.isBlockInX [Finite Y] (hY : IsCharacteristicP 2 Y)
     rcases hmin (N ⊔ Y₀) inferInstance le_sup_right (sup_le (hNU.trans hUX') hY₀X.le) with h | h
     · refine Or.inl (le_antisymm (fun n hn => ⟨hNU hn, hY₀Z ?_⟩) hCN)
       rw [← h]
-      exact mem_sup_left hn
+      exact Subgroup.mem_sup_left hn
     · refine Or.inr (le_antisymm hNU fun u hu => ?_)
       have hu' : u ∈ ((N ⊔ Y₀ : Subgroup B) : Set B) := by rw [h]; exact hUX' hu
       rw [mul_normal] at hu'

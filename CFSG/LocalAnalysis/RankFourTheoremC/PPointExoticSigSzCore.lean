@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.K159.AutSzAbs
 import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -207,7 +208,7 @@ theorem prime_dvd_card {q : ℕ} (hq : q.Prime) (h : q ∣ 32537600) :
 theorem factorization_forty_one : (32537600 : ℕ).factorization 41 = 1 := by
   have h : (32537600 : ℕ) = 41 ^ 1 * (2 ^ 10 * 5 ^ 2 * 31) := by norm_num
   rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [Nat.Prime.factorization_pow (by norm_num)]
   have : ¬ 41 ∣ 2 ^ 10 * 5 ^ 2 * 31 := by norm_num
   rw [Nat.factorization_eq_zero_of_not_dvd this]
@@ -308,18 +309,9 @@ theorem no_five_commute
       exact dvd_pow_self 5 (Nat.succ_ne_zero k)
     omega
 
-omit [Finite K] in
-theorem mem_normalizer_zpowers_of_commute {y c : K} (hcy : y * c = c * y) :
-    y ∈ normalizer ((zpowers c : Subgroup K) : Set K) := by
-  apply Subgroup.centralizer_le_normalizer
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-  exact (Commute.zpow_left (hcy.symm : Commute c y) k)
-
 theorem no_thirtyone_commute (hSz : SzSylow K) (hsimple : IsSimpleGroup K) {y c : K}
     (hy : orderOf y = 41) (hc : orderOf c = 31) (hcy : y * c = c * y) : False := by
-  have h := orderOf_dvd_card_fix hSz (mem_normalizer_zpowers_of_commute hcy)
+  have h := orderOf_dvd_card_fix hSz (CGT.Hall82.Setting.normalizer_zpowers_of_commute hcy)
     (by rw [hy]; norm_num)
   rw [hy] at h
   rcases card_fix_of_orderOf_31 hSz hsimple hc with h' | h' <;> rw [h'] at h <;> omega

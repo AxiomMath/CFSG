@@ -31,7 +31,7 @@ theorem isQuasisimple_of_rows {c : CompData}
 theorem isSimpleGroup_of_rows {c : CompData}
     (hc : c = CompData.model .PSU 3 ∨ c = CompData.model .G2 0 ∨
       c = CompData.model .trialityD4 0) : IsSimpleGroup c.G :=
-  Q3Y.isSimpleGroup_of_center_eq_bot (isQuasisimple_of_rows hc) (center_eq_bot_of_rows hc)
+  HardMathSupport.Dickson.Sec6.isSimpleGroup_of_quasisimple_of_center_bot_lin (isQuasisimple_of_rows hc) (center_eq_bot_of_rows hc)
 
 variable {Y : Type} [Group Y] {Φ : Set (Subgroup Y)}
 
@@ -42,7 +42,7 @@ theorem S3Shape.isSimpleGroup (h : S3Shape Φ) : IsSimpleGroup Y := by
 
 theorem S3Shape.exists_noncomm (h : S3Shape Φ) : ∃ a b : Y, a * b ≠ b * a := by
   obtain ⟨c, ψ, hc, hbij, -⟩ := h.exists_bijective
-  obtain ⟨a, b, hab⟩ := Q3Y.exists_noncomm_of_isQuasisimple (isQuasisimple_of_rows hc)
+  obtain ⟨a, b, hab⟩ := LocalAnalysis.UniquenessCase.UC22.uc22p20g_nonab_of_quasisimple (isQuasisimple_of_rows hc)
   exact ⟨ψ a, ψ b, fun h' => hab (hbij.1 (by rw [map_mul, map_mul]; exact h'))⟩
 
 end Simple

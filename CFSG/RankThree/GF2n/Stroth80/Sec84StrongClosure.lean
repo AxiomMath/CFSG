@@ -58,20 +58,20 @@ theorem sec8StrongClosure_of (h51 : Stroth51Statement) (hA : Sec8AExistsStatemen
     rw [mem_conjSubgroup, inv_inv]
     exact hxL
   have hBV : conjSubgroup g⁻¹ B ⊔ Z ≤ V := by
-    refine sup_le ?_ sec39_Z_le_Vt
-    have := sec39_conjB_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) hgi hsmem
+    refine sup_le ?_ aux_Z_le_Vt
+    have := aux_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) hgi hsmem
     rwa [hVs] at this
   obtain ⟨r', hr'R, hr'eq⟩ := h56 G M Q Z B hc n t hs g⁻¹ hgi hBV
   have hr'M : r' ∈ M := hRM hr'R
   have hg₁M : g * r' ∈ M := M.mul_mem hgM hr'M
   have hg₁BZ : conjSubgroup (g * r') (B ⊔ Z : Subgroup G) = B ⊔ Z := by
     have h1 : conjSubgroup r' (B ⊔ Z : Subgroup G) = conjSubgroup g⁻¹ (B ⊔ Z : Subgroup G) := by
-      rw [conjSubgroup_sup', conjSubgroup_sup', hc.conj_Z_eq hr'M, hc.conj_Z_eq hgi, hr'eq]
+      rw [Tim77.conjSubgroup_sup_t77, Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hr'M, hc.conj_Z_eq hgi, hr'eq]
     rw [conjSubgroup_mul, h1, ← conjSubgroup_mul, mul_inv_cancel, conjSubgroup_one]
   have hg₁L : g * r' ∈ Subgroup.normalizer (LB M Q B : Set G) :=
     (hc.mem_normalizer_LB_iff' hs.toSec5.width hs.toSec5.n_gt hs.toSec5.noA2 hg₁M).mpr
-      (conjSubgroup_eq_self_iff.mp hg₁BZ)
-  have hr'V : conjSubgroup r' V = V := conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hr'R)
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hg₁BZ)
+  have hr'V : conjSubgroup r' V = V := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hr'R)
   have hV₁Q : V₁ ≤ Q := fun v hv =>
     (sup_le inf_le_left (hc.Vt_le_Q t) : (Q ⊓ QB B) ⊔ V ≤ Q) hv.1
   have h53b := h53.2.1 G M Q Z B hc n t hs.toSec5 hs.spNat r hr.mem hr.plane
@@ -81,7 +81,7 @@ theorem sec8StrongClosure_of (h51 : Stroth51Statement) (hA : Sec8AExistsStatemen
   have hxV₁ : ∀ v ∈ V₁, ⁅g * s * g⁻¹, v⁆ ∈ Z := fun v hv => h53d.1 _ hxN v hv
   have hxW₁ : ∀ w ∈ W₁, ⁅g * s * g⁻¹, w⁆ ∈ V₁ := fun w hw => h53b.2 _ hxN w hw
   have hxH : g * s * g⁻¹ ∈ H0 M Z := hc.LB_le_H0 hxL
-  have hUW : Ut Q Z (g * s * g⁻¹) ≤ Wt Q V₁ := Ut_le_Wt_of_fixes hc hV₁Q hxH hxV₁
+  have hUW : Ut Q Z (g * s * g⁻¹) ≤ Wt Q V₁ := Ut_le_Wt_of_vanish hc hV₁Q hxH hxV₁
   have hUs : Ut Q Z s = V := sec8_ZV_of_parts h51 hA hzt h310chi hc hs hZ0 hs0 hsQ
   have hVgW : ∀ v ∈ V, g * v * g⁻¹ ∈ W₁ := by
     intro v hv
@@ -97,7 +97,7 @@ theorem sec8StrongClosure_of (h51 : Stroth51Statement) (hA : Sec8AExistsStatemen
   have hii : ∀ v ∈ V, (g * r') * v * (g * r')⁻¹ ∈ W₁ := by
     intro v hv
     have h1 : r' * v * r'⁻¹ ∈ V :=
-      (Subgroup.mem_normalizer_iff.mp (conjSubgroup_eq_self_iff.mp hr'V) v).mp hv
+      (Subgroup.mem_normalizer_iff.mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hr'V) v).mp hv
     have e : (g * r') * v * (g * r')⁻¹ = g * (r' * v * r'⁻¹) * g⁻¹ := by group
     rw [e]
     exact hVgW _ h1

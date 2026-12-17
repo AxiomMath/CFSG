@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big21
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big14
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big19
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -77,7 +78,7 @@ theorem fix_quatInvolution [Fact p.Prime] (E : PGamEmb X F)
       hSH (Subgroup.mem_map_of_mem (MulAut.conj : X →* MulAut X) hs)
     have hmem : h * MulAut.conj s * h⁻¹ ∈ H :=
       H.mul_mem (H.mul_mem hh hconj) (H.inv_mem hh)
-    rwa [mulAut_mul_conj_mul_inv] at hmem
+    rwa [mul_conj_mul_inv] at hmem
   have hzcent : ∀ s ∈ S, z * s = s * z := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : Nontrivial ↥S :=
@@ -129,7 +130,7 @@ theorem isMon_rho_of_fix [Fact p.Prime] (E : PGamEmb X F)
   rw [hub]
   have hmul : h * MulAut.conj (quatInvolution r e) =
       MulAut.conj (h (quatInvolution r e)) * h := by
-    rw [← mulAut_mul_conj_mul_inv h (quatInvolution r e)]
+    rw [← mul_conj_mul_inv h (quatInvolution r e)]
     group
   calc E.ρ h * E.ρ (MulAut.conj (quatInvolution r e))
       = E.ρ (h * MulAut.conj (quatInvolution r e)) := by rw [map_mul]

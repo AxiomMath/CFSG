@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.HarCover
 public import Certificates.Certificate26750
+import CFSG.Mathlib.Data.Fintype.Perm
 
 public section
 
@@ -74,7 +75,7 @@ theorem HSCtx.finite (h : HSCtx) : Finite HSCover :=
       rw [← hkeq, MonoidHom.mem_ker] }
 
 theorem HSCtx.rho_injective (h : HSCtx) : Function.Injective harRhoHom := by
-  have := isSimpleGroup_hsP
+  have := CFSG.EvenSporadicStandard.TwoHS.instIsSimpleGroupHsP
   exact (h.coverMaps).rho_injective h.perfect h.card_center
 
 end Ctx
@@ -96,23 +97,6 @@ theorem fixCnt_eq {n : ℕ} {T : Table} {g : Equiv.Perm (Fin n)} (hT : Rep n T g
   congr 1
   ext i
   simp
-
-theorem card_fix_conj {n : ℕ} (a b : Equiv.Perm (Fin n)) :
-    (Finset.univ.filter fun i : Fin n => (a * b * a⁻¹) i = i).card =
-      (Finset.univ.filter fun i : Fin n => b i = i).card := by
-  refine Finset.card_bij (fun i _ => a.symm i) ?_ ?_ ?_
-  · intro i hi
-    have hi' : a (b (a.symm i)) = i := (Finset.mem_filter.1 hi).2
-    refine Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩
-    have := congrArg a.symm hi'
-    simpa using this
-  · intro i _ j _ h
-    exact a.symm.injective h
-  · intro j hj
-    have hj' : b j = j := (Finset.mem_filter.1 hj).2
-    refine ⟨a j, Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩, by simp⟩
-    show a (b (a.symm (a j))) = a j
-    simp [hj']
 
 theorem sigWords_letters : ∀ w ∈ sigWords, ∀ l ∈ w, 1 ≤ l ∧ l ≤ 6 := by decide
 
@@ -190,7 +174,7 @@ theorem sigPerm_relators (h : sigmaOK = true) :
   · intro i
     have := rep_evalW hn (g := sigY) (gi := sigYI) (f := fun j => harRhoHom (sigmaGen j))
       rep_sigmaGen hinv (hsCommWord i)
-    exact (tblEq_iff_eq this (rep_sigmaGen i)).1 (hcomm i)
+    exact (KS.Tbl.tblEq_iff_eq this (rep_sigmaGen i)).1 (hcomm i)
 
 theorem HSCtx.sigma_relators (hΛ : HSCtx) (h : sigmaOK = true) :
     ∀ r ∈ coverRelators (wordSet hsRels) hsCommW, FreeGroup.lift sigmaGen r = 1 := by
@@ -254,7 +238,7 @@ theorem HSCtx.sigma_sigma (hΛ : HSCtx) (x : HSCover) : hΛ.sigma (hΛ.sigma x) 
     have h2 : Rep 11200 (harY i) (harRhoHom (PresentedGroup.of i)) := by
       rw [harRhoHom_of]
       exact (rep_harY i).1
-    exact (tblEq_iff_eq h1 h2).1 (hsq i)
+    exact (KS.Tbl.tblEq_iff_eq h1 h2).1 (hsq i)
   exact DFunLike.congr_fun this x
 
 @[expose] noncomputable def HSCtx.sigmaAut (hΛ : HSCtx) : MulAut HSCover where
@@ -283,5 +267,21 @@ theorem HSCtx.sigma_not_inner (hΛ : HSCtx) : ¬ ∃ l : HSCover, ∀ x, hΛ.sig
   simp at hne
 
 end Sigma
+
+end CFSG.EvenSporadicStandard.TwoHS
+
+end
+
+namespace CFSG.EvenSporadicStandard.TwoHS
+
+public theorem wordVal_append_mz (u v : List ℕ) :
+    wordVal hsGens (u ++ v) = wordVal hsGens u * wordVal hsGens v := by
+  simp [wordVal, List.map_append, List.prod_append]
+
+end CFSG.EvenSporadicStandard.TwoHS
+
+namespace CFSG.EvenSporadicStandard.TwoHS
+
+public theorem wordVal_nil_mz : wordVal hsGens ([] : List ℕ) = 1 := by simp [wordVal]
 
 end CFSG.EvenSporadicStandard.TwoHS

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecFKL1
 public import CFSG.Quasithin.Vol2.Ch11SecFOblY
 public import CFSG.Quasithin.Vol2.Ch11SecFU2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,7 +37,7 @@ theorem false_of_kOf_ne (hF : Sp4Facts) (hZC : FactSp4ZCent) (hVL1 : FactSp4VL1)
   set W := conjClosure (fsuV T I) (Subgroup.normalizer (V₁ : Set G)) with hWdef
   set U := conjClosure V₃ (Subgroup.normalizer (V₁ : Set G)) with hUdef
   set V := fsuV T I with hVdef
-  have hVW : V ≤ W := le_conjClosure_self _ _
+  have hVW : V ≤ W := S1549C.le_conjClosure_self _ _
   have hUC := conjClosure_V₃_le_centralizer hF h1102 h1103 h1113 h1141 h1143 h1154 h1156 h hV₁
     hV₂ hV₃ hk
   have hG₁U : Subgroup.normalizer (V₁ : Set G) ≤ Subgroup.normalizer (U : Set G) :=
@@ -46,12 +48,12 @@ theorem false_of_kOf_ne (hF : Sp4Facts) (hZC : FactSp4ZCent) (hVL1 : FactSp4VL1)
     have hxU' := hG₁U (kOf_le_normalizer_V₁ L V₁ ((KOf L V₁ V₁).inv_mem hx))
     have hc : ∀ y ∈ KOf L V₁ V₁, ∀ p ∈ V, ⁅p, y⁆ ∈ U := fun y hy p hp =>
       hWK (Subgroup.commutator_mem_commutator (hVW hp) hy)
-    refine SecD.mem_normalizer_of_conj (conj_sup_le_of_commutator hxU (hc x hx)) ?_
+    refine mem_normalizer_of_conj' (conj_sup_le_of_commutator hxU (hc x hx)) ?_
     have h1 := conj_sup_le_of_commutator hxU' (hc _ ((KOf L V₁ V₁).inv_mem hx))
     simpa using h1
   have hMN : Subgroup.normalizer (L : Set G) ⊓ Subgroup.normalizer (V₁ : Set G) ≤
       Subgroup.normalizer ((V ⊔ U : Subgroup G) : Set G) :=
-    SecD.le_normalizer_sup (inf_normalizer_V₁_le_normalizer_fsuV h1103 h hV₁)
+    Ch4.CentK.le_normalizer_sup_centKU5 (inf_normalizer_V₁_le_normalizer_fsuV h1103 h hV₁)
       (inf_le_right.trans hG₁U)
   have hG₁N : Subgroup.normalizer (V₁ : Set G) ≤
       Subgroup.normalizer ((V ⊔ U : Subgroup G) : Set G) := by

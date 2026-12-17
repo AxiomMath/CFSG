@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.KSSec95Eig
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -103,23 +105,13 @@ private theorem eq_upper_lower_upper (g : SpecialLinearGroup (Fin 2) K)
 
 variable {Mm : Type} [AddCommGroup Mm] [Module K Mm]
 
-private theorem rho_mul (ρ : SpecialLinearGroup (Fin 2) K →* (Mm ≃ₗ[K] Mm))
-    (g h : SpecialLinearGroup (Fin 2) K) (m : Mm) : ρ (g * h) m = ρ g (ρ h m) := by
-  rw [map_mul]
-  rfl
-
-private theorem rho_one (ρ : SpecialLinearGroup (Fin 2) K →* (Mm ≃ₗ[K] Mm)) (m : Mm) :
-    ρ 1 m = m := by
-  rw [map_one]
-  rfl
-
 private theorem fixed_of_upper_lower [CharP K 2]
     (ρ : SpecialLinearGroup (Fin 2) K →* (Mm ≃ₗ[K] Mm)) {v : Mm}
     (hu : ∀ a, ρ (upper a) v = v) (hl : ∀ b, ρ (lower b) v = v)
     (g : SpecialLinearGroup (Fin 2) K) : ρ g v = v := by
   have key : ∀ g : SpecialLinearGroup (Fin 2) K, (g : Matrix (Fin 2) (Fin 2) K) 1 0 ≠ 0 →
       ρ g v = v := fun g hg => by
-    rw [eq_upper_lower_upper g hg, rho_mul, rho_mul, hu, hl, hu]
+    rw [eq_upper_lower_upper g hg, s95f_rho_mul, s95f_rho_mul, hu, hl, hu]
   by_cases h : (g : Matrix (Fin 2) (Fin 2) K) 1 0 = 0
   · have h00 : (g : Matrix (Fin 2) (Fin 2) K) 0 0 ≠ 0 := by
       intro h0
@@ -128,7 +120,7 @@ private theorem fixed_of_upper_lower [CharP K 2]
       simp at hdet
     have e : g = lower 1 * (lower 1 * g) := by
       rw [← mul_assoc, ← lower_add, CharTwo.add_self_eq_zero, lower_zero, one_mul]
-    rw [e, rho_mul, key _ (by simp [Matrix.mul_apply, Fin.sum_univ_two, h, h00]), hl]
+    rw [e, s95f_rho_mul, key _ (by simp [Matrix.mul_apply, Fin.sum_univ_two, h, h00]), hl]
   · exact key g h
 
 private def opE (ρ : SpecialLinearGroup (Fin 2) K →* (Mm ≃ₗ[K] Mm)) (a : K) : Module.End K Mm :=
@@ -149,11 +141,8 @@ private theorem opF_apply (ρ : SpecialLinearGroup (Fin 2) K →* (Mm ≃ₗ[K] 
 private theorem kap_apply (ρ : SpecialLinearGroup (Fin 2) K →* (Mm ≃ₗ[K] Mm)) (a : K) (m : Mm) :
     kap ρ a m = opF ρ 1 (opE ρ a m) := rfl
 
-private theorem add_self' [CharP K 2] (m : Mm) : m + m = 0 := by
-  rw [← two_smul K m, CharTwo.two_eq_zero, zero_smul]
-
 private theorem neg' [CharP K 2] (m : Mm) : -m = m :=
-  neg_eq_of_add_eq_zero_right (add_self' (K := K) m)
+  neg_eq_of_add_eq_zero_right (add_self_charTwo (K := K) m)
 
 private theorem sub_eq_add' [CharP K 2] (m n : Mm) : m - n = m + n := by
   rw [sub_eq_add_neg, neg' (K := K)]
@@ -193,22 +182,22 @@ private theorem Setup.lo_apply (_S : Setup ρ X X')
 omit [CharP K 2] in
 private theorem Setup.opE_add (S : Setup ρ X X')
     (a b : K) (m : Mm) : opE ρ (a + b) m = opE ρ a m + opE ρ b m := by
-  rw [opE_apply, upper_add, rho_mul, S.up_apply b m, map_add, S.up_fix a _ (S.opE_mem b m),
+  rw [opE_apply, upper_add, s95f_rho_mul, S.up_apply b m, map_add, S.up_fix a _ (S.opE_mem b m),
     S.up_apply a m]
   abel
 
 omit [CharP K 2] in
 private theorem Setup.opE_zero (_S : Setup ρ X X') (m : Mm) : opE ρ 0 m = 0 := by
-  rw [opE_apply, upper_zero, rho_one, sub_self]
+  rw [opE_apply, upper_zero, s95f_rho_one, sub_self]
 
 omit [CharP K 2] in
 private theorem Setup.weyl_apply (_S : Setup ρ X X') (t : K) (m : Mm) :
     ρ (weyl t) m = ρ (upper t) (ρ (lower t⁻¹) (ρ (upper t) m)) := by
-  rw [weyl, rho_mul, rho_mul]
+  rw [weyl, s95f_rho_mul, s95f_rho_mul]
 
 private theorem Setup.weyl_weyl (_S : Setup ρ X X')
     {t : K} (ht : t ≠ 0) (m : Mm) : ρ (weyl t) (ρ (weyl t) m) = m := by
-  rw [← rho_mul, weyl_mul_self ht, rho_one]
+  rw [← s95f_rho_mul, weyl_mul_self ht, s95f_rho_one]
 
 private theorem Setup.weyl_mem_X (S : Setup ρ X X')
     {t : K} (ht : t ≠ 0) {y : Mm} (hy : y ∈ X') : ρ (weyl t) y ∈ X := by
@@ -217,7 +206,7 @@ private theorem Setup.weyl_mem_X (S : Setup ρ X X')
     rw [weyl_lower ht]
     congr 1
     field_simp
-  rw [e, rho_mul, rho_mul, weyl_weyl S ht, S.lo_fix _ y hy]
+  rw [e, s95f_rho_mul, s95f_rho_mul, weyl_weyl S ht, S.lo_fix _ y hy]
 
 private theorem Setup.weyl_mem_X' (S : Setup ρ X X')
     {t : K} (ht : t ≠ 0) {x : Mm} (hx : x ∈ X) : ρ (weyl t) x ∈ X' := by
@@ -226,7 +215,7 @@ private theorem Setup.weyl_mem_X' (S : Setup ρ X X')
     rw [weyl_upper ht]
     congr 1
     field_simp
-  rw [e, rho_mul, rho_mul, weyl_weyl S ht, S.up_fix _ x hx]
+  rw [e, s95f_rho_mul, s95f_rho_mul, weyl_weyl S ht, S.up_fix _ x hx]
 
 private theorem Setup.weyl_X' (S : Setup ρ X X') {t : K} (ht : t ≠ 0) {y : Mm} (hy : y ∈ X') :
     ρ (weyl t) y = opE ρ t y ∧ opF ρ t⁻¹ (opE ρ t y) = y := by
@@ -238,7 +227,7 @@ private theorem Setup.weyl_X' (S : Setup ρ X X') {t : K} (ht : t ≠ 0) {y : Mm
     rw [S.weyl_apply, S.up_apply t y, map_add, S.lo_fix _ y hy, S.lo_apply _ (opE ρ t y), map_add,
       map_add, S.up_apply t y, S.up_fix t _ hE, S.up_apply t (opF ρ t⁻¹ (opE ρ t y))]
     rw [show ∀ p q r s : Mm, p + q + (q + (r + s)) = p + r + s + (q + q) from
-      fun p q r s => by abel, add_self' (K := K), add_zero]
+      fun p q r s => by abel, add_self_charTwo (K := K), add_zero]
   have hz : y + opF ρ t⁻¹ (opE ρ t y) = 0 := by
     refine S.eq_zero ?_ (X'.add_mem hy hFE)
     have h := X.sub_mem (S.weyl_mem_X ht hy) hEFE
@@ -276,7 +265,7 @@ private theorem Setup.opE_sq_mul (S : Setup ρ X X')
     opE ρ (t ^ 2 * b) y = opE ρ t (opF ρ b (opE ρ t y)) := by
   have hE : opE ρ t y ∈ X := S.opE_mem _ _
   have hFb : opF ρ b (opE ρ t y) ∈ X' := S.opF_mem _ _
-  rw [opE_apply, ← weyl_lower ht b, rho_mul, rho_mul, (S.weyl_X' ht hy).1,
+  rw [opE_apply, ← weyl_lower ht b, s95f_rho_mul, s95f_rho_mul, (S.weyl_X' ht hy).1,
     S.lo_apply b (opE ρ t y), map_add, (S.weyl_X ht hE).1, (S.weyl_X' ht hy).2,
     (S.weyl_X' ht hFb).1, add_sub_cancel_left]
 

@@ -7,6 +7,7 @@ public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Data.Int.ModEq
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
 
 public section
 

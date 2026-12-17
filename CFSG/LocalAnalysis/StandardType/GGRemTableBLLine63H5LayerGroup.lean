@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,18 +23,6 @@ theorem isQuasisimple_not_comm {H : Type*} [Group H] (hH : CFSG.Assembly.IsQuasi
     rw [QuotientGroup.eq_one_iff, Subgroup.mem_center_iff]
     exact fun g => hc g z
   exact hxy ((h1 x).trans (h1 y).symm)
-
-theorem commutatorElement_mul_mul_central {H : Type*} [Group H] {a b z₁ z₂ : H}
-    (h₁ : z₁ ∈ Subgroup.center H) (h₂ : z₂ ∈ Subgroup.center H) :
-    ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
-  have key : ∀ z g : H, z ∈ Subgroup.center H → z * g * z⁻¹ = g := fun z g hz => by
-    rw [← Subgroup.mem_center_iff.mp hz g, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  have e1 : a * z₁ * (b * z₂) * (a * z₁)⁻¹ * (b * z₂)⁻¹ =
-      a * (z₁ * (b * z₂) * z₁⁻¹) * a⁻¹ * (z₂⁻¹ * b⁻¹) := by group
-  rw [e1, key z₁ _ h₁]
-  have e2 : a * (b * z₂) * a⁻¹ * (z₂⁻¹ * b⁻¹) = a * b * (z₂ * a⁻¹ * z₂⁻¹) * b⁻¹ := by group
-  rw [e2, key z₂ _ h₂]
 
 theorem eq_of_isComponentOf_of_isQuasisimple {N E : Subgroup G} (hN : IsComponentOf N E)
     (hE : CFSG.Assembly.IsQuasisimple ↥E) : N = E := by
@@ -64,7 +53,7 @@ theorem eq_of_isComponentOf_of_isQuasisimple {N E : Subgroup G} (hN : IsComponen
       obtain ⟨n₂, hn₂, hz₂⟩ := hdec g₂
       have e₁ : g₁ = n₁ * (n₁⁻¹ * g₁) := by group
       have e₂ : g₂ = n₂ * (n₂⁻¹ * g₂) := by group
-      rw [e₁, e₂, commutatorElement_mul_mul_central hz₁ hz₂]
+      rw [e₁, e₂, CFSG.commutatorElement_mul_center hz₁ hz₂]
       rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hn₁ hn₂) (inv_mem hn₁)) (inv_mem hn₂)
     have htop : N.subgroupOf E = ⊤ := by
@@ -83,18 +72,6 @@ theorem not_isComponentOf_layer_of_commuting {C N₁ N₂ : Subgroup G} (h₁ : 
   refine isQuasisimple_not_comm hE.2.2 fun a b => ?_
   apply Subtype.ext
   exact hc a (e₁ ▸ a.2) b (e₂ ▸ b.2)
-
-theorem isQuasisimple_not_isSolvable {H : Type*} [Group H] (hH : CFSG.Assembly.IsQuasisimple H) :
-    ¬ Group.IsSolvable H := by
-  have : IsSimpleGroup (H ⧸ Subgroup.center H) := hH.2
-  have : Nontrivial H := by
-    obtain ⟨x, y, hxy⟩ := exists_pair_ne (H ⧸ Subgroup.center H)
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
-    refine ⟨x, y, fun h => hxy ?_⟩
-    rw [h]
-  have : Group.IsPerfect H := ⟨hH.1⟩
-  exact Group.IsPerfect.not_isSolvable H
 
 theorem false_of_isComponentOf_of_isSolvable {C J : Subgroup G} (hC : Group.IsSolvable ↥C)
     (hJ : IsComponentOf J C) : False := by

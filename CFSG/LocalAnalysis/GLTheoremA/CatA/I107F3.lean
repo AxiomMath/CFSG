@@ -146,7 +146,7 @@ theorem pRank_two_eq_zero_of_odd_subgroup {H : Subgroup G} (hH : Odd (Nat.card H
   refine le_antisymm ?_ (Nat.zero_le _)
   apply pRank_le_of_card_le le_rfl
   intro E hEH hE
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_two hE
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_two hE
   have hdvd : Nat.card E ∣ Nat.card H := Subgroup.card_dvd_of_le hEH
   rcases Nat.eq_zero_or_pos k with h0 | hpos
   · simp [hk, h0]

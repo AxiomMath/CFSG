@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Trans
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveSpread
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveConj
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -61,31 +62,11 @@ theorem card_le_two_of_isCyclic {P : Subgroup G} (hP : IsCyclic P) (hsq : ∀ x 
   apply orderOf_le_of_pow_eq_one (by norm_num)
   exact Subtype.ext (hsq x x.2)
 
-theorem center_eq_bot_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hq : CFSG.Open.IsQuasisimple X) : Subgroup.center X = ⊥ := by
-  rcases (Subgroup.center X).normal_of_characteristic |> fun h =>
-    IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have : Group.IsPerfect X := ⟨hq.1⟩
-    have : Nontrivial X := Quasisimple.nontrivial hq
-    apply Group.IsPerfect.not_isMulCommutative X
-    exact ⟨⟨fun a b => (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)⟩⟩
-
 theorem psl_simple {n : ℕ} (hn : 2 ≤ n) : IsSimpleGroup PSL(2, GaloisField 2 n) :=
   Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by
     rw [GaloisField.card 2 n (by omega)]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn)
-
-omit [Finite G] in
-theorem product_mem_of_sup {X : Type*} [Group X] {Ob Pb : Subgroup X}
-    (hPO : Pb ≤ Subgroup.normalizer (Ob : Set X)) {x : X} (hx : x ∈ Ob ⊔ Pb) :
-    ∃ o ∈ Ob, ∃ p ∈ Pb, x = o * p := by
-  have hx' : x ∈ ((Ob ⊔ Pb : Subgroup X) : Set X) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left Ob Pb hPO] at hx'
-  obtain ⟨o, ho, p, hp, rfl⟩ := Set.mem_mul.mp hx'
-  exact ⟨o, ho, p, hp, rfl⟩
 
 theorem lifted_config {a : Fin r} {T : Subgroup G}
     (hT2 : IsPGroup 2 T) (hTH : T ≤ Subgroup.normalizer (D : Set G))
@@ -121,7 +102,7 @@ theorem lifted_config {a : Fin r} {T : Subgroup G}
   have : IsSimpleGroup (bar D A) := by
     have := psl_simple hn
     exact e.isSimpleGroup
-  have hZ := center_eq_bot_of_simple haq
+  have hZ := HardMathSupport.Dickson.Bal207.D42Tri.center_eq_bot_of_isQuasisimple haq
   have hPbA : Pb ≤ bar D A := hPb.le
   have hcommOP : ∀ o ∈ Ob, ∀ p ∈ Pb, o * p = p * o := fun o ho p hp =>
     ((Subgroup.mem_centralizer_iff.mp (hObC ho)) p (hPbA hp)).symm
@@ -137,8 +118,8 @@ theorem lifted_config {a : Fin r} {T : Subgroup G}
   have hVb2 : IsPGroup 2 Vb := IsPGroup.of_card (n := n + n) (by rw [hVbcard, pow_add])
   have hVbel : ∀ x ∈ Vb, ∀ y ∈ Vb, x * y = y * x ∧ x ^ 2 = 1 := by
     intro x hx y hy
-    obtain ⟨o, ho, p, hp, rfl⟩ := product_mem_of_sup hPO hx
-    obtain ⟨o', ho', p', hp', rfl⟩ := product_mem_of_sup hPO hy
+    obtain ⟨o, ho, p, hp, rfl⟩ := exists_mul_of_sup hPO hx
+    obtain ⟨o', ho', p', hp', rfl⟩ := exists_mul_of_sup hPO hy
     have hoo : o * o' = o' * o := congrArg Subtype.val (hOb.1.is_comm.comm ⟨o, ho⟩ ⟨o', ho'⟩)
     have hpp : p * p' = p' * p := congrArg Subtype.val (hPbel.1.is_comm.comm ⟨p, hp⟩ ⟨p', hp'⟩)
     refine ⟨?_, ?_⟩
@@ -175,7 +156,7 @@ theorem lifted_config {a : Fin r} {T : Subgroup G}
   have hVbA : Vb ⊓ bar D A = Pb := by
     apply le_antisymm _ (le_inf le_sup_right hPbA)
     rintro x ⟨hx, hxA⟩
-    obtain ⟨o, ho, p, hp, rfl⟩ := product_mem_of_sup hPO hx
+    obtain ⟨o, ho, p, hp, rfl⟩ := exists_mul_of_sup hPO hx
     have hoA : o ∈ bar D A := by
       have := (bar D A).mul_mem hxA ((bar D A).inv_mem (hPbA hp))
       simpa using this
@@ -187,7 +168,7 @@ theorem lifted_config {a : Fin r} {T : Subgroup G}
   have hVbC : Vb ⊓ Subgroup.centralizer (bar D A : Set (Bar D)) = Ob := by
     apply le_antisymm _ (le_inf le_sup_left hObC)
     rintro x ⟨hx, hxC⟩
-    obtain ⟨o, ho, p, hp, rfl⟩ := product_mem_of_sup hPO hx
+    obtain ⟨o, ho, p, hp, rfl⟩ := exists_mul_of_sup hPO hx
     have hpC : p ∈ Subgroup.centralizer (bar D A : Set (Bar D)) := by
       have := (Subgroup.centralizer _).mul_mem ((Subgroup.centralizer _).inv_mem (hObC ho)) hxC
       simpa using this
@@ -274,7 +255,7 @@ theorem quasisimple_conj {a : Fin r}
       (aschbacherThm5Preimage (rightConjugate D g) (conjFactors D Abar g a))) := by
   have e2 : Abar a ≃* conjFactors D Abar g a :=
     (Abar a).equivMapOfInjective _ (Conj.quotientEquiv (MulAut.conj g⁻¹) D).injective
-  exact Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     ((factorEquiv (rightConjugate D g) (conjFactors D Abar g a)).symm.trans
       (e2.symm.trans (factorEquiv D (Abar a)))) haq
 
@@ -412,7 +393,7 @@ theorem not_altThree (hC : Counterexample G D r Abar) (h3 : AschbacherTheorem3.T
     (preimage_le D' _).trans Subgroup.le_normalizer
   have hA'b : A' ≤ centralizing D' (Abar' b) := factor_le_centralizing hC'.hyp.hcomm (Ne.symm hab)
   have hHa' : Subgroup.normalizer (D' : Set G) ≤ Subgroup.normalizer (A' : Set G) := by
-    rw [hH'eq, hA'eq, ← AschbacherTheorem3.rightConjugate_normalizer]
+    rw [hH'eq, hA'eq, ← AS81.rightConjugate_normalizer]
     exact AschbacherTheorem3.rightConjugate_le_rightConjugate hHa g
   have haq' : CFSG.Open.IsQuasisimple (bar D' A') := quasisimple_conj haq g
   have hg' : g⁻¹ ∉ Subgroup.normalizer (D' : Set G) := by
@@ -472,7 +453,7 @@ theorem not_altThree (hC : Counterexample G D r Abar) (h3 : AschbacherTheorem3.T
     have hp1' : p ≠ 1 := fun h => hp1 (Subtype.ext h)
     have hpH' : p ∈ Subgroup.normalizer (D' : Set G) := hPH' hp
     obtain ⟨o, ho, q, hq, hpoq⟩ :=
-      product_mem_of_sup hPO' (hPOP' (toBar_mem_bar D' (h := ⟨p, hpH'⟩) hp))
+      exists_mul_of_sup hPO' (hPOP' (toBar_mem_bar D' (h := ⟨p, hpH'⟩) hp))
     rw [← hTbar] at hq
     obtain ⟨t₀, ht₀, rfl⟩ := (mem_bar_iff D' T _).mp hq
     have hxH' : p * (t₀ : G)⁻¹ ∈ Subgroup.normalizer (D' : Set G) :=
@@ -531,7 +512,7 @@ theorem not_altThree (hC : Counterexample G D r Abar) (h3 : AschbacherTheorem3.T
   have : IsSimpleGroup (bar D' A') := by
     have := psl_simple hn'
     exact e'.isSimpleGroup
-  have hZ' := center_eq_bot_of_simple haq'
+  have hZ' := HardMathSupport.Dickson.Bal207.D42Tri.center_eq_bot_of_isQuasisimple haq'
   have hRT : ∀ y ∈ ((A ⊓ Subgroup.normalizer (V : Set G) : Subgroup G) : Set G), ∀ t ∈ T,
       y * t * y⁻¹ ∈ R → y * t * y⁻¹ = 1 := by
     rintro y ⟨-, -⟩ t htT ⟨hvV, hvR⟩

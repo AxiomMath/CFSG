@@ -131,16 +131,6 @@ end FourGroup
 
 section OddCore
 
-theorem oddCore_eq_pPrimeCore_two (H : Type*) [Group H] :
-    CFSG.oddCore H = CFSG.pPrimeCore 2 H := by
-  unfold CFSG.oddCore CFSG.pPrimeCore
-  simp_rw [Nat.coprime_two_left]
-
-theorem odd_card_oddCore (H : Type*) [Group H] [Finite H] : Odd (Nat.card (CFSG.oddCore H)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [oddCore_eq_pPrimeCore_two]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
 end OddCore
 
 section StarDataFacts

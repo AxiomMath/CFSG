@@ -5,6 +5,12 @@ public import CFSG.Certificates.Kernel.MonsterB.CTIBBfsSound
 public import Certificates.Data.Kernel.Child3
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Array.Lemmas_2
+import CFSG.Shared.Init.Data.Range.Basic
+import CFSG.Shared.Mathlib.Data.Finset.Card
 
 public section
 
@@ -31,7 +37,7 @@ theorem hfPointBFS_eq (n : Nat) (gens : Array (Array Nat)) (root : Nat) :
         ((List.range' 0 n).foldl (outerF gens) (initS n root)).2.2.1) := by
   unfold hfPointBFS
   dsimp only
-  rw [Std.Legacy.Range.forIn_eq_forIn_range', forIn_id_eq_foldl, range_size]
+  rw [Std.Legacy.Range.forIn_eq_forIn_range', forIn_id_eq_foldl, Misc.Lines.legacyRange_size]
   · rw [List.foldl_ext _ (outerF gens) _ fun s h _ => ?_]
     · rfl
     obtain ⟨pts, par, lab, seen⟩ := s
@@ -39,7 +45,7 @@ theorem hfPointBFS_eq (n : Nat) (gens : Array (Array Nat)) (root : Nat) :
     dsimp only
     by_cases hh : h < pts.size
     · simp only [hh, ↓reduceIte]
-      rw [Std.Legacy.Range.forIn_eq_forIn_range', forIn_id_eq_foldl, range_size]
+      rw [Std.Legacy.Range.forIn_eq_forIn_range', forIn_id_eq_foldl, Misc.Lines.legacyRange_size]
       · rw [List.foldl_ext _ (innerF gens h pts[h]!) _ fun s j _ => ?_]
         · rfl
         obtain ⟨pts', par', lab', seen'⟩ := s
@@ -66,25 +72,10 @@ theorem hfPositions_eq (n : Nat) (pts : Array Nat) :
       (List.range' 0 pts.size).foldl (fun pos i => pos.set! pts[i]! i) (Array.replicate n 0) := by
   unfold hfPositions
   dsimp only
-  rw [Std.Legacy.Range.forIn_eq_forIn_range', forIn_id_eq_foldl, range_size]
+  rw [Std.Legacy.Range.forIn_eq_forIn_range', forIn_id_eq_foldl, Misc.Lines.legacyRange_size]
   · rfl
   · intro i s
     exact ⟨_, rfl⟩
-
-theorem set_get' {α : Type} [Inhabited α] {a : Array α} {i j : Nat} {v : α} (hi : i < a.size) :
-    (a.set! i v)[j]! = if j = i then v else a[j]! := by
-  by_cases hj : j < a.size
-  · have hj' : j < (a.set! i v).size := by simpa using hj
-    rw [getElem!_pos _ j hj', getElem!_pos a j hj]
-    simp only [Array.set!_eq_setIfInBounds]
-    rw [Array.getElem_setIfInBounds]
-    by_cases hij : j = i
-    · subst hij
-      simp
-    · rw [ite_eq_right (Ne.symm hij), ite_eq_right hij]
-  · have hj' : ¬ j < (a.set! i v).size := by simpa using hj
-    have hij : j ≠ i := by omega
-    rw [getElem!_neg _ j hj', getElem!_neg a j hj, ite_eq_right hij]
 
 theorem replicate_get {n x : Nat} (hx : x < n) : (Array.replicate n false)[x]! = false := by
   rw [getElem!_pos _ x (by simpa using hx), Array.getElem_replicate]
@@ -137,63 +128,63 @@ theorem innerF_spec (hg : ∀ j < gens.size, ∀ x < n, (gens[j]!)[x]! < n) {s :
       rw [set_get' hss, Array.size_push]
       by_cases e : x = (gens[j]!)[pts[h]!]!
       · rw [ite_eq_left e]
-        refine ⟨fun _ => ⟨pts.size, Nat.lt_succ_self _, by rw [push_get_size, e]⟩, fun _ => rfl⟩
+        refine ⟨fun _ => ⟨pts.size, Nat.lt_succ_self _, by rw [get!_push_eq, e]⟩, fun _ => rfl⟩
       · rw [ite_eq_right e, hs.seen_iff x hx]
         constructor
         · rintro ⟨i, hi, hx'⟩
-          exact ⟨i, Nat.lt_succ_of_lt hi, by rw [push_get_lt _ _ hi, hx']⟩
+          exact ⟨i, Nat.lt_succ_of_lt hi, by rw [get!_push_lt _ _ hi, hx']⟩
         · rintro ⟨i, hi, hx'⟩
           rcases Nat.lt_or_ge i pts.size with h1 | h1
-          · exact ⟨i, h1, by rw [push_get_lt _ _ h1] at hx'; exact hx'⟩
+          · exact ⟨i, h1, by rw [get!_push_lt _ _ h1] at hx'; exact hx'⟩
           · have e' : i = pts.size := by omega
             subst e'
-            rw [push_get_size] at hx'
+            rw [get!_push_eq] at hx'
             exact absurd hx'.symm e
     · intro i hi
       rw [Array.size_push] at hi
       rcases Nat.lt_or_ge i pts.size with h1 | h1
-      · rw [push_get_lt _ _ h1]
+      · rw [get!_push_lt _ _ h1]
         exact hs.lt i h1
       · have e' : i = pts.size := by omega
         subst e'
-        rw [push_get_size]
+        rw [get!_push_eq]
         exact hq
     · intro i hi i' hi' e
       rw [Array.size_push] at hi hi'
       rcases Nat.lt_or_ge i pts.size with h1 | h1 <;> rcases Nat.lt_or_ge i' pts.size with h2 | h2
-      · rw [push_get_lt _ _ h1, push_get_lt _ _ h2] at e
+      · rw [get!_push_lt _ _ h1, get!_push_lt _ _ h2] at e
         exact hs.inj i h1 i' h2 e
       · have e' : i' = pts.size := by omega
         subst e'
-        rw [push_get_lt _ _ h1, push_get_size] at e
+        rw [get!_push_lt _ _ h1, get!_push_eq] at e
         exact absurd e (hnew i h1)
       · have e' : i = pts.size := by omega
         subst e'
-        rw [push_get_size, push_get_lt _ _ h2] at e
+        rw [get!_push_eq, get!_push_lt _ _ h2] at e
         exact absurd e.symm (hnew i' h2)
       · omega
     · rw [Array.size_push, Array.size_push, hs.par_size]
     · rw [Array.size_push, Array.size_push, hs.lab_size]
     · rw [Array.size_push]
       omega
-    · rw [push_get_lt _ _ hs.pos]
+    · rw [get!_push_lt _ _ hs.pos]
       exact hs.root_eq
     · intro i hi0 hi
       rw [Array.size_push] at hi
       rcases Nat.lt_or_ge i pts.size with h1 | h1
       · obtain ⟨t1, t2, t3⟩ := hs.tree i hi0 h1
-        rw [push_get_lt _ _ (by rw [hs.par_size]; exact h1),
-          push_get_lt _ _ (by rw [hs.lab_size]; exact h1), push_get_lt pts _ (lt_trans t1 h1),
-          push_get_lt _ _ h1]
+        rw [get!_push_lt _ _ (by rw [hs.par_size]; exact h1),
+          get!_push_lt _ _ (by rw [hs.lab_size]; exact h1), get!_push_lt pts _ (lt_trans t1 h1),
+          get!_push_lt _ _ h1]
         exact ⟨t1, t2, t3⟩
       · have e' : i = pts.size := by omega
         subst e'
-        rw [push_get_of_eq _ _ hs.par_size, push_get_of_eq _ _ hs.lab_size, push_get_lt _ _ hh,
-          push_get_size]
+        rw [push_get_of_eq _ _ hs.par_size, push_get_of_eq _ _ hs.lab_size, get!_push_lt _ _ hh,
+          get!_push_eq]
         exact ⟨hh, hj, rfl⟩
     · simp
     · intro i hi
-      exact push_get_lt _ _ hi
+      exact get!_push_lt _ _ hi
     · intro x hx
       rw [set_get' hss]
       split

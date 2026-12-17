@@ -115,22 +115,11 @@ section SubnormalComponent
 
 variable {G : Type} [Group G]
 
-theorem eq_top_or_le_center_of_isSubnormal' {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q)
-    {P : Subgroup Q} (hP : P.IsSubnormal) : P = ⊤ ∨ P ≤ Subgroup.center Q := by
-  induction hP with
-  | top => exact Or.inl rfl
-  | step H K hHK _ hN ih =>
-    rcases ih with rfl | hK
-    · have hHn : H.Normal := Subgroup.normalizer_eq_top_iff.mp
-        (top_le_iff.mp ((Subgroup.normal_subgroupOf_iff_le_normalizer le_top).mp hN))
-      exact CFSG.LocalCores.quasisimple_normal_subgroups hQ hHn
-    · exact Or.inr (hHK.trans hK)
-
 theorem le_of_mem_isSubnormal {L₀ W : Subgroup G} (hL : CFSG.IsQuasisimple ↥L₀)
     (hW : IsSubnormal W ⊤) {z : G} (hzL : z ∈ L₀) (hzW : z ∈ W)
     (hz : (⟨z, hzL⟩ : ↥L₀) ∉ Subgroup.center ↥L₀) : L₀ ≤ W := by
   have h1 : IsSubnormal (W ⊓ L₀) L₀ := hW.inf_of_le le_top
-  rcases eq_top_or_le_center_of_isSubnormal' hL h1.subgroupOf with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hL h1.subgroupOf with h | h
   · intro x hx
     have : (⟨x, hx⟩ : ↥L₀) ∈ (W ⊓ L₀).subgroupOf L₀ := by rw [h]; exact Subgroup.mem_top _
     exact (Subgroup.mem_inf.mp this).1

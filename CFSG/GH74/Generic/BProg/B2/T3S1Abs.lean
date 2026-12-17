@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.Front.Transport
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,20 +36,6 @@ theorem isE8_map (e : K ≃* K') {E : Subgroup K} (hE : IsE8 E) : IsE8 (E.map e.
   refine ⟨IsElementaryAbelian.map e.toMonoidHom, ?_⟩
   rw [Subgroup.card_map_of_injective e.injective]
   exact hE.2
-
-theorem map_symm_map (e : K ≃* K') (E : Subgroup K') :
-    (E.map e.symm.toMonoidHom).map e.toMonoidHom = E := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id E
-  ext g
-  simp
-
-theorem threeModel_of_mulEquiv (e : K ≃* K') (h : ThreeModel K) : ThreeModel K' := by
-  obtain ⟨F, hF, hFin, h3, h⟩ := h
-  refine ⟨F, hF, hFin, h3, ?_⟩
-  rcases h with ⟨⟨e'⟩⟩ | ⟨⟨e'⟩⟩
-  · exact Or.inl ⟨e.symm.trans e'⟩
-  · exact Or.inr ⟨e.symm.trans e'⟩
 
 theorem goodSub_map_equiv (e : K ≃* K') {T T' : Prop} (hT : T → T') {H : Subgroup K}
     (hH : GoodSub T H) : GoodSub T' (H.map e.toMonoidHom) :=
@@ -97,13 +85,13 @@ theorem S1Facts.of_mulEquiv (e : K ≃* K') (h : S1Facts K) : S1Facts K' := by
   · intro E hE
     have hE' : IsE8 (E.map e.symm.toMonoidHom) := isE8_map e.symm hE
     have hz := hzE _ hE'
-    rw [← map_symm_map e E]
+    rw [← LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm e E]
     exact ⟨z, hz, rfl⟩
   · intro E E' hE hE'
     obtain ⟨k, hk⟩ := hconj _ _ (isE8_map e.symm hE) (isE8_map e.symm hE')
     refine ⟨e k, ?_⟩
     have h1 : E' = ((E.map e.symm.toMonoidHom).map (MulAut.conj k).toMonoidHom).map e.toMonoidHom := by
-      rw [← hk, map_symm_map]
+      rw [← hk, LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm]
     rw [h1, Subgroup.map_map, Subgroup.map_map]
     congr 1
     refine MonoidHom.ext fun a => ?_
@@ -130,7 +118,7 @@ theorem S1Facts.of_mulEquiv (e : K ≃* K') (h : S1Facts K) : S1Facts K' := by
       rw [MulEquiv.symm_apply_apply, hfix a ha]
     · right
       rw [← hαβ]
-      exact GoodFixedQ8.of_mulEquiv e (threeModel_of_mulEquiv e) hQ
+      exact GoodFixedQ8.of_mulEquiv e (ThreeModel.of_mulEquiv e) hQ
 
 end Transport
 
@@ -350,10 +338,10 @@ theorem exists_lift_two {G H : Type*} [Group G] [Finite G] [Group H] [Finite H] 
     rw [h1, mul_comm]
   set x' : P' := ⟨x, hxE⟩ with hx'
   have hx'2 : x' ^ (2 ^ n) = 1 := Subtype.ext (by simpa [hx'] using hx)
-  obtain ⟨S, hxS⟩ := (isPGroup_zpowers_of_pow_two_pow_eq_one hx'2).exists_le_sylow
+  obtain ⟨S, hxS⟩ := (GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hx'2).exists_le_sylow
   have hScard : Nat.card S = 2 ^ k := by
     rw [Sylow.card_eq_multiplicity, hPc, Nat.factorization_mul (Nat.card_pos.ne')
-      (pow_ne_zero k hp.ne_zero), Finsupp.add_apply,
+      (pow_ne_zero k hp.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, Nat.Prime.factorization_pow hp]
     simp
   have key : ∀ x ∈ S.map P'.subtype, ρ x = 1 → x = 1 := by

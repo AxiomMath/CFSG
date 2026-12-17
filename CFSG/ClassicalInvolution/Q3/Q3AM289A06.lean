@@ -1,7 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3AM289A03
-public import CFSG.ClassicalInvolution.Q3.Q3AM289A04
+import CFSG.ClassicalInvolution.Q3.Q3T8B14Core
 
 public section
 
@@ -175,12 +175,12 @@ theorem layer_twin_s3 [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t) {w : G}
   have hσnt : ¬ ∀ k ∈ Layer.layerImg3 Ω (z * t) J,
       σ k * k⁻¹ ∈ oddCoreOf (Layer.layerImg3 Ω (z * t) J) := by
     intro H₀
-    have h1 := omegaNbr_of_trivialOn_layerImg hs hwcen hw2 hne hnJ hJ₁ hJ₁w H₀
+    have h1 := T8W.mem_omegaNbr_of_trivialOn_layerImg hs hwcen hw2 hne hnJ hJ₁ hJ₁w H₀
     exact hJ₁nbr (Q3CL.T3.omegaNbr_symm Disconnected.AschTight.Sec6Gen.l6_2Gen hΩ hJ₁ hJΩ h1)
   have hΦ : HypOmegaModU (.sl2 3 1) (Q3T7.layerFam3 Ω (z * t)) :=
     Q3T7.hypOmegaModU_layerFam3 hs3 hL.hc2 hne0
   have hKΦ : Layer.layerImg3 Ω (z * t) K ∈ Q3T7.layerFam3 Ω (z * t) := Layer.layerImg3_mem hKt
-  obtain ⟨t', k', htag, ⟨M⟩⟩ := tag3_of_not_dConnected hs.stand.below hs.stand.ih hlt hΦ
+  obtain ⟨t', k', htag, ⟨M⟩⟩ := E4G3.e4_tag3D hs.stand.below hs.stand.ih hlt hΦ
     Q3T7.layerQuot3_oddCore_eq_bot (Q3T7.omegaGen_layerFam3 hs3 hL.hc2 hne0)
     (Q3T7.aEmpty_layerFam3 hs3 hL.hc2 hne0) hdisc hKΦ hAB
   have hG2 : t' ≠ .G2 := by
@@ -203,7 +203,7 @@ theorem layer_twin_s3 [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t) {w : G}
       exact absurd h3 (by decide)
   have hSperf : Group.IsPerfect (modelUniv t' k' 3 1 Fact.out).K :=
     Group.isPerfect_def.2
-      (ModelFacts.modelClauseZero t' k' 3 1 Fact.out (ih8_isFundTag_mf M.isFundTag)
+      (ModelFacts.modelClauseZero t' k' 3 1 Fact.out (Asc77.isFundTag_modelFacts M.isFundTag)
         M.admissible).1.1
   obtain ⟨RM, RM', y, y', hRM, hRM', hAR, hBR, hy, hy', hP⟩ :=
     E4G3.e4_pair_of_model3 hΦ M hG2 hD4 hnpsl hSperf hKΦ hAB hxA hxB hcen

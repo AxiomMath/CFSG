@@ -12,9 +12,6 @@ open CFSG.HardMathSupport.Curtis.NaturalModuleCensus.Symplectic
 
 variable {r : ℕ}
 
-theorem vec_add_self (x : Fin r ⊕ Fin r → ZMod 2) : x + x = 0 :=
-  funext fun _ => CharTwo.add_self_eq_zero _
-
 theorem pairedSympForm_symm_zmod_two (x y : Fin r ⊕ Fin r → ZMod 2) :
     pairedSympForm (ZMod 2) r x y = pairedSympForm (ZMod 2) r y x := by
   have h := pairedSympForm_self (k := ZMod 2) (m := r) (x + y)
@@ -36,7 +33,7 @@ theorem tMat_mulVec (a y : Fin r ⊕ Fin r → ZMod 2) :
 
 theorem tMat_mul_self (a : Fin r ⊕ Fin r → ZMod 2) : tMat a * tMat a = 1 := by
   refine Matrix.toLin'.injective (LinearMap.ext fun y => ?_)
-  simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec, tMat_mulVec, map_add, map_smul,
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, tMat_mulVec, map_add, map_smul,
     LinearMap.add_apply, LinearMap.smul_apply, pairedSympForm_self, smul_eq_mul, mul_zero,
     add_zero]
   rw [one_mulVec, add_assoc]
@@ -71,7 +68,7 @@ theorem tMat_mem (a : Fin r ⊕ Fin r → ZMod 2) :
 
 theorem spMat_ext {g h : StatedSp r (ZMod 2)} (H : ∀ y, spMat g *ᵥ y = spMat h *ᵥ y) : g = h :=
   spMat_injective (Matrix.toLin'.injective (LinearMap.ext fun y => by
-    simpa only [Matrix.toLin'_apply] using H y))
+    simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using H y))
 
 theorem spMat_tr_mulVec (a y : Fin r ⊕ Fin r → ZMod 2) :
     spMat (tr a) *ᵥ y = y + pairedSympForm (ZMod 2) r y a • a := tMat_mulVec a y

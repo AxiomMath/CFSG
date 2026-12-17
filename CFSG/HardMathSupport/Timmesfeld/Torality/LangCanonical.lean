@@ -120,7 +120,7 @@ theorem exists_lang_canonicalRep_kernelWeyl
     canonicalRep_mem_familyGroup_of_mem_kernelWeyl (b := b) (v := v) hv
   have hQeq : canonicalRep (coxeterSystem τ) L (v⁻¹ * w) =
       (canonicalRep (coxeterSystem τ) L v)⁻¹ * canonicalRep (coxeterSystem τ) L w := by
-    rw [CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
+    rw [StandardType.KG87B.canonicalRep_mul_two,
       ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_inv_of_charTwo]
   have hQN : canonicalRep (coxeterSystem τ) L (v⁻¹ * w) ∈
       Subgroup.normalizer (familyGroup (K := L) (fun _ : Unit => b) : Set (ModGL τ L)) := by

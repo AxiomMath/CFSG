@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Parrott.Section4QuotientHypA
 public import CFSG.RankThree.GF2n.Parrott.Section5Lemma52
 public import CFSG.GroupTheory.PCore.PCoreOfNormalEq
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,7 +51,7 @@ theorem centralizer_quotW_eq_map_of_ne (h : Tim79a.ParrottHyp z)
       rwa [e] at h1
     refine Subgroup.mem_map.mpr ⟨x, Subgroup.mem_subgroupOf.mpr ?_, rfl⟩
     show (x : G) ∈ H z
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz₁2 h2 with h3 | h3
+    rcases eq_one_or_eq_of_mem_zpowers_two hz₁2 h2 with h3 | h3
     · rw [H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
       have e : (x : G) * z * (z⁻¹ * (x : G)⁻¹ * z * (x : G)) = z * (x : G) := by
         group
@@ -219,7 +220,7 @@ theorem exists_conj_quotW_ne_of_ne (h : Tim79a.ParrottHyp z)
     have hz₁sq : z₁ * z₁ = 1 := by
       have := pow_orderOf_eq_one z₁
       rwa [hz₁2, pow_two] at this
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz₁2 h3 with h4 | h4
+    rcases eq_one_or_eq_of_mem_zpowers_two hz₁2 h3 with h4 | h4
     · apply hne
       have h5 : z = g * z * g⁻¹ := by
         calc z = (g * z * g⁻¹) * ((g * z * g⁻¹)⁻¹ * z) := by group

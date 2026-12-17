@@ -28,13 +28,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 set_option linter.unusedSectionVars false
 
 
-private theorem e6HRReflProd_smul_permLattice (γ : Fin TwistTag.E6.tag.rank → ℤ) :
-    e6HRReflProd • permLattice TwistTag.E6.perm γ = -γ := by
-  rw [e6HRReflProd_smul]
-  congr 1
-  funext i
-  simp only [permLattice, Function.comp_apply, e6_perm_symm_apply, perm6_perm6]
-
 private theorem isUnit_det_symmetrizedCartan_twE6_five :
     IsUnit ((TwistTag.E6.tag.symmetrizedCartan.det : ℤ) : ZMod 5) := by
   have h : TwistTag.E6.tag.symmetrizedCartan.det = 3 := by
@@ -53,7 +46,7 @@ private theorem le_twistedE6RootGroup_of_isPGroup {ℓ f : ℕ} (hℓ : ℓ.Prim
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hσ' : ∀ c, σ.toRingHom c = c ^ (ℓ ^ f) := fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have hAR : A.map (baseChangeGL (algebraMap K (AlgebraicClosure K))) ≤
       twistedFixedGroup TwistTag.E6 (AlgebraicClosure K) Fr :=
     (Subgroup.map_mono hAI).trans
@@ -103,7 +96,7 @@ private theorem not_dvd_index_X6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
   set L := AlgebraicClosure K
   have : CharP L ℓ := charP_of_injective_algebraMap (algebraMap K L).injective ℓ
   have hσ' : ∀ c, σ.toRingHom c = c ^ (ℓ ^ f) := fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   set J := twistedE6RootGroup K σ
   have : Finite (ModGL TwistTag.E6.tag K) := inferInstance
   have hJfin : Finite J := inferInstance
@@ -185,7 +178,7 @@ private theorem not_dvd_index_X6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     simpa using h1
   have hvsplit : (Nat.card X).factorization p =
       (Y.relIndex X).factorization p + (Nat.card ↥(Y ⊓ X)).factorization p := by
-    rw [← hcardX, Nat.factorization_mul hr0 hm0, Finsupp.add_apply]
+    rw [← hcardX, Nat.factorization_mul hr0 hm0, add_apply]
   have hvr : (Y.relIndex X).factorization p = 0 := by
     refine Nat.factorization_eq_zero_of_not_dvd fun h => ?_
     have h3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 (h.trans hrel)
@@ -210,7 +203,7 @@ private theorem not_dvd_index_X6 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
   have hi0 : Z.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hvidx : (Nat.card J).factorization p =
       Z.index.factorization p + (Nat.card Z).factorization p := by
-    rw [← hidx, Nat.factorization_mul hi0 hz0, Finsupp.add_apply]
+    rw [← hidx, Nat.factorization_mul hi0 hz0, add_apply]
   rw [hcardZ] at hvidx
   intro hdiv
   have h1 : 0 < Z.index.factorization p := hp.factorization_pos_of_dvd hi0 hdiv
@@ -254,7 +247,7 @@ private theorem le_torusGroup_of_monomial {L : Type} [Field L] [IsAlgClosed L] {
   have hwo : orderOf (ψ ⟨x, hx⟩) = p := orderOf_eq_prime hwp hne
   have hpW : p ∣ 2 ^ 7 * 3 ^ 4 * 5 := by
     have h := orderOf_dvd_natCard (ψ ⟨x, hx⟩)
-    have hW : Nat.card (WeylGroup TwistTag.E6.tag) = 51840 := CFSG.RankThree.E6.card_weylGroup_E6
+    have hW : Nat.card (WeylGroup TwistTag.E6.tag) = 51840 := HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
     rw [hwo, hW] at h
     norm_num
     exact h
@@ -325,7 +318,7 @@ private theorem le_torusGroup_of_monomial {L : Type} [Field L] [IsAlgClosed L] {
       (hpE.of_surjective ψ.rangeRestrict ψ.rangeRestrict_surjective)
     have hdvd : Nat.card ψ.range ∣ 51840 := by
       have hW : Nat.card (WeylGroup TwistTag.E6.tag) = 51840 :=
-        CFSG.RankThree.E6.card_weylGroup_E6
+        HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
       rw [← hW]
       exact Subgroup.card_subgroup_dvd_card _
     rw [hn] at hdvd ⊢
@@ -367,7 +360,7 @@ theorem exists_twLangData_of_dvd_add_one {K : Type} [Field K] [Finite K]
   set Fr : L →+* L := iterateFrobenius L ℓ f
   have hFr : ∀ c, Fr c = c ^ (ℓ ^ f) := fun c => iterateFrobenius_def ℓ f c
   have hσ' : ∀ c, σ.toRingHom c = c ^ (ℓ ^ f) := fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have hcommA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hA.1.is_comm.comm (⟨x, hx⟩ : A) ⟨y, hy⟩)
   have hpA : IsPGroup p A := fun x => ⟨1, Subtype.ext (by simpa using hA.2 x.1 x.2)⟩
@@ -438,7 +431,7 @@ theorem exists_twLangData_of_dvd_add_one {K : Type} [Field K] [Finite K]
     · rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hφ]
       group
   exact ⟨⟨e6HRReflProd, Fr, hFr, b * g0, hg0'C, hg0', 1, one_mem _, hc⟩, rfl,
-    e6HRReflProd_smul_permLattice⟩
+    w0_smul_permLattice⟩
 
 theorem _root_.CFSG.StandardType.TwE6FieldCore.subfieldLangDatumFive_holds :
     TwE6FieldCore.SubfieldLangDatumFive :=

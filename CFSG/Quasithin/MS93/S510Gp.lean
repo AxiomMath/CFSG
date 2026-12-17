@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S510Loc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -25,13 +27,6 @@ theorem critR_smul (g : X.Universal) (α α' : Vtx X) :
 theorem critA_smul (g : X.Universal) (α α' : Vtx X) :
     critA X (g • α) (g • α') = (critA X α α').map (MulAut.conj g).toMonoidHom := by
   rw [critA, critA, xm_smul, qv_smul, Subgroup.map_inf _ _ _ (MulAut.conj g).injective]
-
-theorem le_normalizer_sup {Γ : Type*} [Group Γ] {K H₁ H₂ : Subgroup Γ}
-    (h₁ : K ≤ Subgroup.normalizer (H₁ : Set Γ)) (h₂ : K ≤ Subgroup.normalizer (H₂ : Set Γ)) :
-    K ≤ Subgroup.normalizer ((H₁ ⊔ H₂ : Subgroup Γ) : Set Γ) := by
-  refine le_normalizer_of_map_conj_le fun x hx => ?_
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer (h₁ hx),
-    map_conj_eq_of_mem_normalizer (h₂ hx)]
 
 end General
 
@@ -59,13 +54,13 @@ theorem s33ii2_gp (hX2 : S33.S33X52) (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 
     rwa [inv_smul_smul] at this
   have eγ' : γ' = g • (g⁻¹ • γ') := (smul_inv_smul g γ').symm
   have hYY : Y = (Y.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-    (map_conj_map_conj_inv Y g).symm
+    (conj_inv_conj Y g).symm
   set Y₀ := Y.map (MulAut.conj g⁻¹).toMonoidHom with hY₀
   rw [hYY] at hYT hYR hYX hY hYZ ⊢
   rw [eγ'] at hYT hYR hY hYZ ⊢
   rw [geo_smul, qv_smul, map_conj_le_map_conj_iff] at hYT
-  rw [critR_smul, PU.centralizer_map_mulEquiv, map_conj_le_map_conj_iff] at hYR
-  rw [xm_smul, PU.centralizer_map_mulEquiv, map_conj_le_map_conj_iff] at hYX
+  rw [critR_smul, centralizer_map_mulEquiv_toMonoidHom, map_conj_le_map_conj_iff] at hYR
+  rw [xm_smul, centralizer_map_mulEquiv_toMonoidHom, map_conj_le_map_conj_iff] at hYX
   rw [zm_smul, ← Subgroup.map_commutator, xm_smul, xm_smul, ← Subgroup.map_commutator, critA_smul,
     ← Subgroup.map_commutator, ← Subgroup.map_sup, map_conj_le_map_conj_iff] at hY
   rw [S5B.zHat_smul, ← Subgroup.map_commutator, critR_smul, map_conj_le_map_conj_iff] at hYZ
@@ -77,7 +72,7 @@ theorem s33ii2_gp (hX2 : S33.S33X52) (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 
       Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj g).injective] at h5
     obtain ⟨h6, h7⟩ := h4 h5
     refine ⟨?_, ?_⟩
-    · rw [critA_smul, ← Subgroup.map_commutator, S5B.card_map_conj]
+    · rw [critA_smul, ← Subgroup.map_commutator, S5.card_map_conj]
       exact h6
     · rw [critA_smul, ← Subgroup.map_commutator, critR_smul, S510.stabCenter_smul,
         ← Subgroup.map_sup, map_conj_le_map_conj_iff]

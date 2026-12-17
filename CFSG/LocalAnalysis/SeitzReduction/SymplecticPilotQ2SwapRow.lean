@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2SwapPair
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2SwapParam
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2SwapGen
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2SwapTriangle
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,7 +51,7 @@ section Main
 
 theorem spTwoRowInput_swap : SpTwoRowInput .swap := by
   intro G _ _ L hset n K _ _ _ hK hn e t ht hKt hswap
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   set i₀ : Fin (n + 1) := ⟨0, by omega⟩ with hi₀
   set i₁ : Fin (n + 1) := ⟨1, by omega⟩ with hi₁
   set i₂ : Fin (n + 1) := ⟨2, by omega⟩ with hi₂
@@ -68,7 +70,7 @@ theorem spTwoRowInput_swap : SpTwoRowInput .swap := by
   have hcard : ∀ {a b : Fin (n + 1)}, a ≠ b →
       2 ≤ (({a, b}ᶜ : Finset (Fin (n + 1)))).card := by
     intro a b hab
-    rw [card_compl_pair_planes hab]
+    rw [card_compl_pair hab]
     omega
   have hS₁₂ := perfectCore_spBlock_of_card_two hK (hcard h01)
   have hS₁₃ := perfectCore_spBlock_of_card_two hK (hcard h02)

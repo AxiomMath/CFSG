@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aKernel
 public import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedLayerTwoLayerOrbitLocation
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceAssemblyCentralizers
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -16,20 +20,13 @@ namespace B5a
 
 variable {G : Type*} [Group G]
 
-omit [Group G] in
-theorem mem_normalizer_sup [Group G] {A C : Subgroup G} {g : G}
-    (hA : g ∈ normalizer (A : Set G)) (hC : g ∈ normalizer (C : Set G)) :
-    g ∈ normalizer ((A ⊔ C : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hC ⊢
-  rw [Subgroup.map_sup, hA, hC]
-
 theorem conjClosure_le {T Y L : Subgroup G} (hT : T ≤ L) (hY : Y ≤ normalizer (L : Set G)) :
     conjClosure T Y ≤ L :=
   iSup₂_le fun _ hy => (map_mono hT).trans (conjugate_eq_of_mem_normalizer (hY hy)).le
 
 theorem le_conjClosure (T Y : Subgroup G) : T ≤ conjClosure T Y := by
   have h1 : conjugate T 1 ≤ conjClosure T Y := le_iSup₂_of_le (1 : G) (one_mem Y) le_rfl
-  rwa [conjugate_one] at h1
+  rwa [LiteratureLocal.conjugate_one'] at h1
 
 theorem conjugate_conjClosure_le {T Y : Subgroup G} {g : G} (hg : g ∈ Y) :
     conjugate (conjClosure T Y) g ≤ conjClosure T Y := by
@@ -40,7 +37,7 @@ theorem conjugate_conjClosure_le {T Y : Subgroup G} {g : G} (hg : g ∈ Y) :
   rw [Subgroup.map_iSup]
   refine iSup_le fun hy => ?_
   change conjugate (conjugate T y) g ≤ _
-  rw [conjugate_conjugate]
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
   exact le_iSup₂_of_le (y * g) (mul_mem hy hg) le_rfl
 
 theorem le_normalizer_conjClosure (T Y : Subgroup G) :
@@ -51,35 +48,12 @@ theorem le_normalizer_conjClosure (T Y : Subgroup G) :
   constructor
   · intro hx
     apply conjugate_conjClosure_le (inv_mem hg)
-    rw [mem_conjugate_iff, inv_inv, show g⁻¹ * (g * x * g⁻¹) * g = x by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv, show g⁻¹ * (g * x * g⁻¹) * g = x by group]
     exact hx
   · intro hx
     apply conjugate_conjClosure_le hg
-    rw [mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj]
     exact hx
-
-theorem mem_normalizer_centralizer {L : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (L : Set G)) : g ∈ normalizer (centralizer (L : Set G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro c
-  rw [mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro hc l hl
-    have hl' : g⁻¹ * l * g ∈ L := by
-      have := (mem_normalizer_iff.mp (inv_mem hg) l).mp hl
-      rwa [inv_inv] at this
-    have h1 := hc _ hl'
-    calc l * (g * c * g⁻¹) = g * ((g⁻¹ * l * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * l * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * l := by group
-  · intro hc l hl
-    have hl' : g * l * g⁻¹ ∈ L := (mem_normalizer_iff.mp hg l).mp hl
-    have h1 := hc _ hl'
-    have h2 : g * (l * c) * g⁻¹ = g * (c * l) * g⁻¹ := by
-      calc g * (l * c) * g⁻¹ = (g * l * g⁻¹) * (g * c * g⁻¹) := by group
-        _ = (g * c * g⁻¹) * (g * l * g⁻¹) := h1
-        _ = g * (c * l) * g⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h2)
 
 theorem centralizer_le_coreActionKernel (L : Subgroup G) :
     centralizer (L : Set G) ≤ coreActionKernel L := by
@@ -115,20 +89,6 @@ theorem not_forall_commute_of_isPerfect {J : Subgroup G} [Group.IsPerfect J] [No
   intro hc
   exact Group.IsPerfect.not_isSolvable (G := J)
     (Group.isSolvable_of_comm fun u v => Subtype.ext (hc u u.2 v v.2))
-
-theorem isComponent_of_isPComponent (hO : pPrimeCore 2 G = ⊥) {M : Subgroup G}
-    (hM : IsPComponent 2 M) : IsComponent M := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hs, -, hq⟩ :=
-    (CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 M).1 hM
-  have hcore : pPrimeCore 2 M = ⊥ := by
-    have h1 := UnbalancedCorr.map_pPrimeCore_eq_inf_of_isSubnormal hs
-    rw [hO, inf_bot_eq] at h1
-    exact (map_eq_bot_iff_of_injective _ M.subtype_injective).mp h1
-  refine ⟨?_, hs⟩
-  have e : M ⧸ pPrimeCore 2 M ≃* M :=
-    (QuotientGroup.quotientMulEquivOfEq hcore).trans QuotientGroup.quotientBot
-  exact (LocalAnalysis.ComponentInitial.isQuasisimple_congr e).1 hq
 
 theorem pPrimeCore_eq_bot_of_isComponent (hO : pPrimeCore 2 G = ⊥) {M : Subgroup G}
     (hM : IsComponent M) : pPrimeCore 2 M = ⊥ := by
@@ -253,12 +213,6 @@ section Swap
 variable {H : Type} [Group H] [Finite H]
 
 omit [Finite H] in
-theorem le_centralizer_sup {X A C : Subgroup H} (hA : X ≤ centralizer (A : Set H))
-    (hC : X ≤ centralizer (C : Set H)) : X ≤ centralizer ((A ⊔ C : Subgroup H) : Set H) := by
-  rw [le_centralizer_iff] at hA hC ⊢
-  exact sup_le hA hC
-
-omit [Finite H] in
 theorem eq_one_of_isPerfect {M : Type*} [Group M] [Group.IsPerfect M] (c : M →* H)
     (hc : ∀ u v : M, c u * c v = c v * c u) (u : M) : c u = 1 := by
   have hle : commutator M ≤ c.ker := by
@@ -279,7 +233,7 @@ theorem mem_centralizer_of_diagonal {M : Subgroup H} (hM : IsComponent M) {t g :
     intro u hu
     have h1 : g * u * g⁻¹ ∈ M := (mem_normalizer_iff.mp hgM u).mp hu
     have h2 : g * (t⁻¹ * u * t) * g⁻¹ ∈ conjugate M t :=
-      (mem_normalizer_iff.mp hgMt _).mp (conj_mem_conjugate hu t)
+      (mem_normalizer_iff.mp hgMt _).mp (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hu t)
     have heq : u⁻¹ * (g * u * g⁻¹) = (t⁻¹ * u * t) * (g * (t⁻¹ * u * t) * g⁻¹)⁻¹ := by
       have h3 := hgd u hu
       rw [show g * (u * (t⁻¹ * u * t)) * g⁻¹ = (g * u * g⁻¹) * (g * (t⁻¹ * u * t) * g⁻¹) by
@@ -290,7 +244,7 @@ theorem mem_centralizer_of_diagonal {M : Subgroup H} (hM : IsComponent M) {t g :
         _ = (t⁻¹ * u * t) * (g * (t⁻¹ * u * t) * g⁻¹)⁻¹ := by group
     refine mem_inf.mpr ⟨mul_mem (inv_mem hu) h1, ?_⟩
     rw [heq]
-    exact mul_mem (conj_mem_conjugate hu t) (inv_mem h2)
+    exact mul_mem (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hu t) (inv_mem h2)
   have hcentral : ∀ d ∈ M ⊓ conjugate M t, ∀ m ∈ M, d * m = m * d := fun d hd m hm =>
     (hcomm m hm d (mem_inf.mp hd).2).symm
   let c : ↥M →* H :=
@@ -328,7 +282,7 @@ theorem mem_centralizer_of_diagonal {M : Subgroup H} (hM : IsComponent M) {t g :
           _ = g * u := by group
       · rw [mem_centralizer_singleton_iff]
         obtain ⟨u, hu, rfl⟩ : ∃ u ∈ M, t⁻¹ * u * t = w := ⟨t * w * t⁻¹,
-          (mem_conjugate_iff.mp hw), by group⟩
+          (SolAltLit.mem_conjugate_iff_conj.mp hw), by group⟩
         have := hgw u hu
         calc (t⁻¹ * u * t) * g = g * (t⁻¹ * u * t) * g⁻¹ * g := by rw [this]
           _ = g * (t⁻¹ * u * t) := by group
@@ -340,33 +294,6 @@ theorem mem_centralizer_of_diagonal {M : Subgroup H} (hM : IsComponent M) {t g :
   have := hgC y hy
   calc y * g = g * y * g⁻¹ * g := by rw [this]
     _ = g * y := by group
-
-omit [Finite H] in
-theorem mem_sup_iff_of_commute {A C : Subgroup H} (hcomm : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a)
-    {y : H} : y ∈ A ⊔ C ↔ ∃ a ∈ A, ∃ c ∈ C, a * c = y := by
-  have hc : ∀ (a : A) (c : C), Commute (A.subtype a) (C.subtype c) := fun a c => hcomm a a.2 c c.2
-  have hrange := MonoidHom.noncommCoprod_range A.subtype C.subtype hc
-  rw [range_subtype, range_subtype] at hrange
-  rw [← hrange]
-  constructor
-  · rintro ⟨⟨a, c⟩, rfl⟩
-    exact ⟨a, a.2, c, c.2, rfl⟩
-  · rintro ⟨a, ha, c, hc', rfl⟩
-    exact ⟨(⟨a, ha⟩, ⟨c, hc'⟩), rfl⟩
-
-omit [Finite H] in
-theorem commutatorElement_mul_left_of_commute {z x w : H} (hx : Commute z x)
-    (hw : Commute z w) : ⁅z * x, w⁆ = ⁅x, w⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have h1 : Commute z (x * w * x⁻¹) := (hx.mul_right hw).mul_right hx.inv_right
-  calc z * x * w * (z * x)⁻¹ * w⁻¹ = z * (x * w * x⁻¹) * z⁻¹ * w⁻¹ := by group
-    _ = (x * w * x⁻¹) * z * z⁻¹ * w⁻¹ := by rw [h1.eq]
-    _ = x * w * x⁻¹ * w⁻¹ := by group
-
-omit [Finite H] in
-theorem commutatorElement_mul_right_of_commute {z x w : H} (hx : Commute z x)
-    (hw : Commute z w) : ⁅w, z * x⁆ = ⁅w, x⁆ := by
-  rw [← commutatorElement_inv, commutatorElement_mul_left_of_commute hx hw, commutatorElement_inv]
 
 omit [Finite H] in
 theorem commutator_self_of_isPerfect {J : Subgroup H} [Group.IsPerfect J] : ⁅J, J⁆ = J := by
@@ -388,7 +315,7 @@ theorem diagonal_of_swap {M J : Subgroup H} (hM : IsComponent M) (hcore : pPrime
       map_one' := by simp
       map_mul' := fun u v => by
         simp only [coe_mul]
-        have hc := hcomm v v.2 (t⁻¹ * u * t) (conj_mem_conjugate u.2 t)
+        have hc := hcomm v v.2 (t⁻¹ * u * t) (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc u.2 t)
         calc (u : H) * v * (t⁻¹ * (u * v) * t) = u * (v * (t⁻¹ * u * t)) * (t⁻¹ * v * t) := by
               group
           _ = u * ((t⁻¹ * u * t) * v) * (t⁻¹ * v * t) := by rw [hc]
@@ -396,24 +323,24 @@ theorem diagonal_of_swap {M J : Subgroup H} (hM : IsComponent M) (hcore : pPrime
   have hδ : ∀ u : ↥M, δ u = (u : H) * (t⁻¹ * u * t) := fun u => rfl
   have hδC : ∀ u : ↥M, δ u ∈ C := by
     intro u
-    refine mem_inf.mpr ⟨mul_mem (mem_sup_left u.2) (mem_sup_right (conj_mem_conjugate u.2 t)), ?_⟩
+    refine mem_inf.mpr ⟨mul_mem (Subgroup.mem_sup_left u.2) (Subgroup.mem_sup_right (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc u.2 t)), ?_⟩
     rw [mem_centralizer_singleton_iff, hδ]
-    have hc := hcomm u u.2 (t⁻¹ * u * t) (conj_mem_conjugate u.2 t)
+    have hc := hcomm u u.2 (t⁻¹ * u * t) (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc u.2 t)
     calc (u : H) * (t⁻¹ * u * t) * t = u * t⁻¹ * u * (t * t) := by group
       _ = u * t * u := by rw [ht, mul_one, htinv]
       _ = t * ((t⁻¹ * u * t) * u) := by group
       _ = t * ((u : H) * (t⁻¹ * u * t)) := by rw [hc]
   have hdc : ∀ d ∈ M ⊓ conjugate M t, ∀ y ∈ M ⊔ conjugate M t, Commute d y := by
     intro d hd y hy
-    obtain ⟨m, hm, w, hw, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hy
+    obtain ⟨m, hm, w, hw, rfl⟩ := (mem_sup_of_forall_commute hcomm).mp hy
     have h1 : Commute d m := (hcomm m hm d (mem_inf.mp hd).2).symm
     have h2 : Commute d w := hcomm d (mem_inf.mp hd).1 w hw
     exact h1.mul_right h2
   have hdec : ∀ k ∈ C, ∃ d ∈ M ⊓ conjugate M t, ∃ v : ↥M, k = d * δ v := by
     intro k hk
     obtain ⟨hkL, hkt⟩ := mem_inf.mp hk
-    obtain ⟨m, hm, w, hw, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hkL
-    have hv : t * w * t⁻¹ ∈ M := mem_conjugate_iff.mp hw
+    obtain ⟨m, hm, w, hw, rfl⟩ := (mem_sup_of_forall_commute hcomm).mp hkL
+    have hv : t * w * t⁻¹ ∈ M := SolAltLit.mem_conjugate_iff_conj.mp hw
     refine ⟨m * (t * w * t⁻¹)⁻¹, ?_, ⟨t * w * t⁻¹, hv⟩, ?_⟩
     · have hdM : m * (t * w * t⁻¹)⁻¹ ∈ M := mul_mem hm (inv_mem hv)
       refine mem_inf.mpr ⟨hdM, ?_⟩
@@ -425,7 +352,7 @@ theorem diagonal_of_swap {M J : Subgroup H} (hM : IsComponent M) (hcore : pPrime
           group
         rw [h1]
         exact mul_mem hkt (inv_mem hδv)
-      have h2 := conj_mem_conjugate hdM t
+      have h2 := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hdM t
       have h3 : t⁻¹ * (m * (t * w * t⁻¹)⁻¹) * t = m * (t * w * t⁻¹)⁻¹ :=
         mem_centralizer_singleton_iff_conj.mp hdt
       rwa [h3] at h2
@@ -440,10 +367,10 @@ theorem diagonal_of_swap {M J : Subgroup H} (hM : IsComponent M) (hcore : pPrime
     obtain ⟨d₁, hd₁, v₁, rfl⟩ := hdec j₁ (hJL hj₁)
     obtain ⟨d₂, hd₂, v₂, rfl⟩ := hdec j₂ (hJL hj₂)
     have hδL : ∀ v : ↥M, δ v ∈ M ⊔ conjugate M t := fun v => (mem_inf.mp (hδC v)).1
-    have hd₁L : d₁ ∈ M ⊔ conjugate M t := mem_sup_left (mem_inf.mp hd₁).1
-    rw [commutatorElement_mul_left_of_commute (hdc d₁ hd₁ _ (hδL v₁))
-      (hdc d₁ hd₁ _ (mul_mem (mem_sup_left (mem_inf.mp hd₂).1) (hδL v₂))),
-      commutatorElement_mul_right_of_commute (hdc d₂ hd₂ _ (hδL v₂)) (hdc d₂ hd₂ _ (hδL v₁))]
+    have hd₁L : d₁ ∈ M ⊔ conjugate M t := Subgroup.mem_sup_left (mem_inf.mp hd₁).1
+    rw [comm_mul_left (hdc d₁ hd₁ _ (hδL v₁))
+      (hdc d₁ hd₁ _ (mul_mem (Subgroup.mem_sup_left (mem_inf.mp hd₂).1) (hδL v₂))),
+      comm_mul_right (hdc d₂ hd₂ _ (hδL v₂)) (hdc d₂ hd₂ _ (hδL v₁))]
     exact ⟨⁅v₁, v₂⁆, map_commutatorElement δ v₁ v₂⟩
   have hΔq : IsQuasisimple δ.range := by
     refine (LocalAnalysis.ComponentInitial.quasisimple_homomorphic_images hM.1 δ).resolve_left
@@ -485,7 +412,7 @@ theorem diagonal_of_swap {M J : Subgroup H} (hM : IsComponent M) (hcore : pPrime
       rw [hδ] at hu1
       have hw : (u : H) ∈ conjugate M t := by
         have h1 : t⁻¹ * u * t = (u : H)⁻¹ := eq_inv_of_mul_eq_one_right hu1
-        have h2 := conj_mem_conjugate (inv_mem u.2) t
+        have h2 := LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc (inv_mem u.2) t
         rwa [show t⁻¹ * (u : H)⁻¹ * t = (t⁻¹ * u * t)⁻¹ by group, h1, inv_inv] at h2
       rw [mem_center_iff]
       intro m
@@ -534,7 +461,7 @@ theorem generalizedFitting_simple :
   set L := M ⊔ conjugate M h.a with hL
   have hLE : L ≤ layer H := sup_le (component_le_layer hM) (component_le_layer hMa)
   have hEN : layer H ≤ normalizer (L : Set H) := fun g hg =>
-    B5a.mem_normalizer_sup (layer_le_normalizer hM hg) (layer_le_normalizer hMa hg)
+    mem_normalizer_sup' (layer_le_normalizer hM hg) (layer_le_normalizer hMa hg)
   have hVL : h.V ≤ L := by
     show layerIn (normalizer (h.B : Set H)) ≤ L
     rw [← h.conjClosure_eq]
@@ -545,7 +472,7 @@ theorem generalizedFitting_simple :
     (mem_centralizer_singleton_iff.mp (mem_inf.mp (h.S_le h.x_mem)).1).symm
   have hconj_ax : ∀ N : Subgroup H, conjugate (conjugate N h.a) h.x =
       conjugate (conjugate N h.x) h.a := fun N => by
-    rw [conjugate_conjugate, conjugate_conjugate, hxa]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hxa]
   have hJx : h.J ≤ conjugate L h.x := by
     rw [← conjugate_eq_of_mem_normalizer hxJ]
     exact map_mono hJM
@@ -559,13 +486,13 @@ theorem generalizedFitting_simple :
       intro heq
       apply hne2
       have h1 := congrArg (fun N => conjugate N h.a) heq
-      simp only [conjugate_conjugate, mul_assoc, ha2, mul_one] at h1
+      simp only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_assoc, ha2, mul_one] at h1
       exact h1
     have hne4 : conjugate (conjugate M h.x) h.a ≠ conjugate M h.a := by
       intro heq
       apply hne1
       have h1 := congrArg (fun N => conjugate N h.a) heq
-      simp only [conjugate_conjugate, mul_assoc, ha2, mul_one, conjugate_one] at h1
+      simp only [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_assoc, ha2, mul_one, LiteratureLocal.conjugate_one'] at h1
       exact h1
     have hcomm : ∀ A C : Subgroup H, IsComponent A → IsComponent C → A ≠ C →
         A ≤ centralizer (C : Set H) := fun A C hA hC hAC => by
@@ -576,21 +503,21 @@ theorem generalizedFitting_simple :
       rw [hL, show conjugate (M ⊔ conjugate M h.a) h.x =
         conjugate M h.x ⊔ conjugate (conjugate M h.x) h.a by
           rw [← hconj_ax]; exact Subgroup.map_sup _ _ _]
-      refine sup_le (B5a.le_centralizer_sup (hcomm _ _ hMx hM hne1)
+      refine sup_le (ClassicalInvolution.Q3.TL4.le_centralizer_sup (hcomm _ _ hMx hM hne1)
           (hcomm _ _ hMx hMa hne2))
-        (B5a.le_centralizer_sup (hcomm _ _ hMxa hM hne3) (hcomm _ _ hMxa hMa hne4))
+        (ClassicalInvolution.Q3.TL4.le_centralizer_sup (hcomm _ _ hMxa hM hne3) (hcomm _ _ hMxa hMa hne4))
     exact B5a.not_forall_commute_of_isPerfect (J := h.J) fun u hu v hv =>
       (mem_centralizer_iff.mp (hLx (hJx hu)) v (hJM hv)).symm
   have hxL : h.x ∈ normalizer (L : Set H) := by
-    apply mem_normalizer_of_conjugate_eq
+    apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
     change (M ⊔ conjugate M h.a).map (MulAut.conj h.x⁻¹).toMonoidHom = M ⊔ conjugate M h.a
     rw [Subgroup.map_sup]
     change conjugate M h.x ⊔ conjugate (conjugate M h.a) h.x = M ⊔ conjugate M h.a
     rw [hconj_ax]
     rcases hcase with h1 | h1
     · rw [h1]
-    · rw [h1, conjugate_conjugate, ha2, conjugate_one, sup_comm]
-  obtain ⟨U, hSU⟩ := (B5a.isPGroup_S h.toHyp52).exists_le_sylow
+    · rw [h1, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ha2, LiteratureLocal.conjugate_one', sup_comm]
+  obtain ⟨U, hSU⟩ := (Hyp52.isPGroup_S_aux h.toHyp52).exists_le_sylow
   have hUB : (U : Subgroup H) ⊓ coreActionKernel h.V ≤ h.B := by
     obtain ⟨hBC, R, hR⟩ := h.toHyp52.sylow_kernel
     have hp : IsPGroup 2 (((U : Subgroup H) ⊓ coreActionKernel h.V).subgroupOf
@@ -617,7 +544,7 @@ theorem generalizedFitting_simple :
     have hxU : h.x ∈ normalizer (((U : Subgroup H) ⊓ centralizer (L : Set H) : Subgroup H) :
         Set H) := by
       have h1 : h.x ∈ normalizer ((U : Subgroup H) : Set H) := le_normalizer (hSU h.x_mem)
-      have h2 := B5a.mem_normalizer_centralizer hxL
+      have h2 := mem_normalizer_centralizer_of_mem hxL
       exact mem_normalizer_iff.mpr fun y => by
         rw [mem_inf, mem_inf]
         exact and_congr (mem_normalizer_iff.mp h1 y) (mem_normalizer_iff.mp h2 y)
@@ -632,7 +559,7 @@ theorem generalizedFitting_simple :
     by_contra hne
     push Not at hne
     have hKC : K ≤ centralizer (L : Set H) := by
-      refine B5a.le_centralizer_sup ?_ ?_
+      refine ClassicalInvolution.Q3.TL4.le_centralizer_sup ?_ ?_
       · rcases distinct_components_commute hK hM with h1 | h1
         · exact absurd h1 hne.1
         · exact commutator_eq_bot_iff_le_centralizer.mp h1
@@ -688,7 +615,7 @@ theorem generalizedFitting_simple :
       exact mem_top b
     rcases hBN b hbL M hM with h1 | h1
     ·
-      have hbM : b ∈ normalizer (M : Set H) := mem_normalizer_of_conjugate_eq h1
+      have hbM : b ∈ normalizer (M : Set H) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h1
       have hbMa : b ∈ normalizer (conjugate M h.a : Set H) := by
         rcases hBN b hbL _ hMa with h2 | h2
         · exfalso
@@ -699,12 +626,12 @@ theorem generalizedFitting_simple :
             conv_lhs => rw [← h1]
             exact conjugate_conjugate_inv M b
           rw [h3, h4]
-        · exact mem_normalizer_of_conjugate_eq h2
+        · exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h2
       exact hkey b hbM hbMa (hBJ b hb)
     ·
       exfalso
       have hbaM : conjugate M (b * h.a) = M := by
-        rw [← conjugate_conjugate, h1, conjugate_conjugate, ha2, conjugate_one]
+        rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, h1, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ha2, LiteratureLocal.conjugate_one']
       have hbaL : b * h.a ∈ normalizer (L : Set H) := by
         have : (L : Subgroup H).Normal := hLn
         rw [normalizer_eq_top]
@@ -719,12 +646,12 @@ theorem generalizedFitting_simple :
             conv_lhs => rw [← hbaM]
             exact conjugate_conjugate_inv M (b * h.a)
           rw [h3, h4]
-        · exact mem_normalizer_of_conjugate_eq h2
+        · exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h2
       have hbaJ : ∀ j ∈ h.J, b * h.a * j = j * (b * h.a) := by
         intro j hj
         have hja : h.a * j = j * h.a := (mem_centralizer_singleton_iff.mp (h.J_le hj)).symm
         rw [mul_assoc, hja, ← mul_assoc, hBJ b hb j hj, mul_assoc]
-      have h5 := hkey _ (mem_normalizer_of_conjugate_eq hbaM) hbaMa hbaJ
+      have h5 := hkey _ (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hbaM) hbaMa hbaJ
       have hba : b = h.a := by
         rw [← hainv]
         exact eq_inv_of_mul_eq_one_left h5

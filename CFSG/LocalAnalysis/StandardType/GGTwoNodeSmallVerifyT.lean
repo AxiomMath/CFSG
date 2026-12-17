@@ -3,6 +3,7 @@ module
 public import Certificates.Data.CFSGNative.TwoNodeSmall.Verify
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallWord
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeSmallRefl
+import CFSG.Mathlib.Data.Sym.NatCard
 
 public section
 
@@ -29,19 +30,6 @@ private lemma pwt_vec_ne_zero_of_vecNZ (P : Pt) [Fact P.p.Prime] {v : Vec}
   rw [ZMod.val_natCast] at hval
   have hne : P.ent v j ≠ 0 := by simpa using hjnz
   exact hne (by simpa [Pt.ent] using hval)
-
-private lemma pwt_sum_single {p D : ℕ} (w : Fin D → ZMod p) :
-    (∑ i : Fin D, w i • Pi.single i (1 : ZMod p)) = w := by
-  funext j
-  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply]
-  rw [Finset.sum_eq_single j]
-  · simp
-  · intro b _ hb
-    rw [ite_eq_right]
-    · simp
-    · exact fun hbj => hb hbj.symm
-  · intro hj
-    exact (hj (Finset.mem_univ j)).elim
 
 private def pwt_phi (P : Pt) (φ : Vec) : Module.Dual (ZMod P.p) P.V :=
   { toFun := fun w => P.dot (P.vec φ) w
@@ -78,7 +66,7 @@ private lemma pwt_linear_ext {p D : ℕ} [Fact p.Prime]
     (h : ∀ i : Fin D, f (Pi.single i (1 : ZMod p)) = Pi.single i (1 : ZMod p) + φ (Pi.single i (1 : ZMod p)) • u)
     (w : Fin D → ZMod p) : f w = w + φ w • u := by
   calc
-    f w = f (∑ i : Fin D, w i • Pi.single i (1 : ZMod p)) := by rw [pwt_sum_single]
+    f w = f (∑ i : Fin D, w i • Pi.single i (1 : ZMod p)) := by rw [pxe_sum_single]
     _ = ∑ i : Fin D, w i • f (Pi.single i (1 : ZMod p)) := by
           rw [map_sum]
           simp only [map_smul]
@@ -93,7 +81,7 @@ private lemma pwt_linear_ext {p D : ℕ} [Fact p.Prime]
           intro i _
           rw [smul_add]
     _ = w + ∑ i : Fin D, w i • (φ (Pi.single i (1 : ZMod p)) • u) := by
-          rw [pwt_sum_single]
+          rw [pxe_sum_single]
     _ = w + ∑ i : Fin D, (w i * φ (Pi.single i (1 : ZMod p))) • u := by
           congr 1
           apply Finset.sum_congr rfl
@@ -104,7 +92,7 @@ private lemma pwt_linear_ext {p D : ℕ} [Fact p.Prime]
     _ = w + φ w • u := by
           congr 1
           have hsum : (∑ i : Fin D, w i * φ (Pi.single i (1 : ZMod p))) = φ w := by
-            conv_rhs => rw [← pwt_sum_single w]
+            conv_rhs => rw [← pxe_sum_single w]
             rw [map_sum]
             simp only [map_smul, smul_eq_mul]
           rw [hsum]

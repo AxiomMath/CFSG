@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS5.FiveFive
 public import CFSG.CGT.PushingUpLit.BHSSym.SylowTransfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -161,7 +162,7 @@ theorem orbit_eq_of_sym {V : Type} [CommGroup V] {P T M : Subgroup (MulAut V)}
   have hXX' : X ≤ X' :=
     le_iSup₂_of_le (f := fun A (_ : A ∈ 𝒳) => A) X ⟨1, T.one_mem, (conjSub_one X).symm⟩ le_rfl
   have hTn : T ≤ Subgroup.normalizer (X' : Set (MulAut V)) := by
-    refine le_normalizer_iSup ?_
+    refine FourTwoTools.le_normalizer_iSup ?_
     rintro A ⟨t, ht, rfl⟩ g hg
     exact ⟨g * t, T.mul_mem hg ht, (conjSub_mul g t X).symm⟩
   set F : Subgroup (MulAut V) := ⨆ E' ∈ {E' | E' ∈ ℰ ∧ E' ≠ E}, E'
@@ -187,7 +188,7 @@ theorem orbit_eq_of_sym {V : Type} [CommGroup V] {P T M : Subgroup (MulAut V)}
         ⟨hconj E hE t (hmin.T_le ht), hne⟩ le_rfl
   have hEX' : ∀ e ∈ E, e ∈ X' → e ∈ X := by
     intro e heE heX'
-    obtain ⟨x, hx, f, hf, hxf⟩ := exists_mul_of_mem_sup hFnormX (hX'le heX')
+    obtain ⟨x, hx, f, hf, hxf⟩ := exists_mul_of_sup hFnormX (hX'le heX')
     have hfE : f ∈ E := by
       have : f = x⁻¹ * e := by rw [hxf]; group
       rw [this]

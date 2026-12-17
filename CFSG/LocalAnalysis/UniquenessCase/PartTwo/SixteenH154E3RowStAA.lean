@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen1
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5SecBridge
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3ExtClassify
 public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 
@@ -13,41 +15,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.QuasithinUnique.Setup.Family CFSG.ProperTwoGeneratedCore.BinaryThreeSpace
 
 variable {W : Type} [CommGroup W]
-
-private theorem s16h_e3A_finite_mulAut {X : Type*} [Mul X] [Finite X] : Finite (MulAut X) := by
-  classical
-  exact Finite.of_injective (fun f : MulAut X => (f : X → X))
-    (fun f g h => MulEquiv.ext (congrFun h))
-
-private theorem s16h_e3A_le_stabSub_commSub (L : Subgroup (MulAut W)) :
-    L ≤ stabSub (commSub ⊤ L) := by
-  intro l hl
-  rw [mem_stabSub]
-  intro u
-  constructor
-  · intro hu
-    have hmem : l⁻¹ (l u) ∈ commSub (⊤ : Subgroup W) L :=
-      commSub_top_stable151b (fun x hx => L.mul_mem (L.mul_mem (L.inv_mem hl) hx) hl) (l u) hu
-    simpa using hmem
-  · intro hu
-    exact commSub_top_stable151b (fun x hx => L.mul_mem (L.mul_mem hl hx) (L.inv_mem hl)) u hu
-
-private theorem s16h_e3A_le_stabSub_fixV (L : Subgroup (MulAut W)) :
-    L ≤ stabSub (fixV L) := by
-  intro l hl
-  rw [mem_stabSub]
-  intro z
-  constructor
-  · intro hz
-    rw [mem_fixV] at hz ⊢
-    intro x hx
-    have hx' : l * x * l⁻¹ ∈ L := L.mul_mem (L.mul_mem hl hx) (L.inv_mem hl)
-    have h1 : (l * x * l⁻¹) (l z) = l z := hz _ hx'
-    have h2 : (l * x * l⁻¹) (l z) = l (x z) := by simp [MulAut.mul_apply]
-    exact l.injective (by rw [← h2, h1])
-  · intro hz
-    rw [mem_fixV] at hz
-    rwa [hz l hl]
 
 private noncomputable def s16h_mulAutLinearHom (Q : Type*) [CommGroup Q]
     [Module (ZMod 2) (Additive Q)] : MulAut Q →* (Additive Q ≃ₗ[ZMod 2] Additive Q) where
@@ -130,8 +97,8 @@ theorem s16h_H5_rowSt8_sec_centralizer_eq_bot [Finite W]
   have : Finite (MulAut W) := s16h_e3A_finite_mulAut (X := W)
   set U : Subgroup W := commSub ⊤ L with hU
   set Z : Subgroup W := U ⊓ fixV L with hZ
-  have hLU : L ≤ stabSub U := by rw [hU]; exact s16h_e3A_le_stabSub_commSub L
-  have hLfix : L ≤ stabSub (fixV L) := s16h_e3A_le_stabSub_fixV L
+  have hLU : L ≤ stabSub U := by rw [hU]; exact s16t_elev_le_stabSub_commSub L
+  have hLfix : L ≤ stabSub (fixV L) := s16h_le_stabSub_fixV L
   have hLZ : L ≤ stabSub Z := by
     rw [hZ]
     intro l hl

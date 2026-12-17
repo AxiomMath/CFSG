@@ -7,6 +7,8 @@ import CFSG.Models.BenderSuzuki
 import CFSG.Timmesfeld.RankOne.SL2
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -32,14 +34,6 @@ private theorem w4s_sq_eq_one_of_mem_sylow (hord : ∀ x : X, orderOf x ∣ 2 �
     | succ k =>
       rw [hk, pow_succ] at h
       exact absurd h (Nat.not_odd_iff_even.mpr (even_iff_two_dvd.mpr (dvd_mul_left 2 _)))
-
-private theorem w4s_comm_of_sq {H : Subgroup X} (h : ∀ x ∈ H, x ^ 2 = 1) {x y : X} (hx : x ∈ H)
-    (hy : y ∈ H) : x * y = y * x := by
-  have hinv : ∀ z ∈ H, z⁻¹ = z := fun z hz =>
-    inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact h z hz)
-  calc x * y = (x * y)⁻¹ := (hinv _ (H.mul_mem hx hy)).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hinv y hy, hinv x hx]
 
 private theorem w4s_mem_of_mem_normalizer (T : Sylow 2 X) {m : X}
     (hm : m ∈ Subgroup.normalizer (T : Set X)) (hm2 : m ^ 2 = 1) : m ∈ (T : Subgroup X) := by
@@ -91,7 +85,7 @@ private theorem w4s_comm_iff_mem (hord : ∀ x : X, orderOf x ∣ 2 ∨ Odd (ord
     ⟨1, Subtype.ext (by simpa using hC c c.2)⟩
   have hTC : (T : Subgroup X) ≤ Subgroup.centralizer {s} := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr
-      (w4s_comm_of_sq (fun z hz => w4s_sq_eq_one_of_mem_sylow hord T hz) hx hsT)
+      (ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux (fun z hz => w4s_sq_eq_one_of_mem_sylow hord T hz) hx hsT)
   show Commute y s ↔ y ∈ (T : Subgroup X)
   rw [← Subgroup.mem_centralizer_singleton_iff, T.maximal_isPGroup.eq_of_ge hP hTC]
 
@@ -108,7 +102,7 @@ theorem isStronglyEmbeddedOrder_normalizer {X : Type} [Group X] [Finite X] [IsSi
   · rcases (Subgroup.normalizer_eq_top_iff.mp htop).eq_bot_or_eq_top with h | h
     · exact Sylow.ne_bot_of_dvd_card T h2X h
     · obtain ⟨a, b, hab⟩ := hnonab
-      exact hab (w4s_comm_of_sq hT2 (by rw [h]; exact Subgroup.mem_top a)
+      exact hab (ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hT2 (by rw [h]; exact Subgroup.mem_top a)
         (by rw [h]; exact Subgroup.mem_top b))
   · exact even_iff_two_dvd.mpr ((Sylow.dvd_card_of_dvd_card T h2X).trans
       (Subgroup.card_dvd_of_le Subgroup.le_normalizer))
@@ -141,14 +135,14 @@ theorem isStronglyEmbeddedOrder_normalizer {X : Type} [Group X] [Finite X] [IsSi
     intro h
     constructor
     · intro hh
-      have hhm : h * m = m * h := w4s_comm_of_sq hT2 hh hmT
+      have hhm : h * m = m * h := ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hT2 hh hmT
       refine (w4s_comm_iff_mem hord T hsT hs1 (g * h * g⁻¹)).mp ?_
       rw [← hms']
       calc g * h * g⁻¹ * (g * m * g⁻¹) = g * (h * m) * g⁻¹ := by group
         _ = g * (m * h) * g⁻¹ := by rw [hhm]
         _ = g * m * g⁻¹ * (g * h * g⁻¹) := by group
     · intro hh
-      have hhs : g * h * g⁻¹ * s = s * (g * h * g⁻¹) := w4s_comm_of_sq hT2 hh hsT
+      have hhs : g * h * g⁻¹ * s = s * (g * h * g⁻¹) := ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hT2 hh hsT
       refine (w4s_comm_iff_mem hord T hmT hm1 h).mp ?_
       rw [← hms'] at hhs
       calc h * m = g⁻¹ * (g * h * g⁻¹ * (g * m * g⁻¹)) * g := by group
@@ -162,7 +156,7 @@ theorem exists_sl2_equiv_of_orderOf {X : Type} [Group X] [Finite X]
   obtain ⟨T⟩ : Nonempty (Sylow 2 X) := inferInstance
   have hab : CFSG.Walter.HasAbelianSylowTwo X := fun P =>
     isMulCommutative_iff.mpr fun a b => Subtype.ext
-      (w4s_comm_of_sq (fun z hz => w4s_sq_eq_one_of_mem_sylow hord P hz) a.2 b.2)
+      (ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux (fun z hz => w4s_sq_eq_one_of_mem_sylow hord P hz) a.2 b.2)
   rcases CFSG.BenderSuzuki.bender_suzuki _ (isStronglyEmbeddedOrder_normalizer hnonab hord T) with
     ⟨n, hn, e⟩ | ⟨n, hn, e⟩ | ⟨n, hn, e⟩
   · exact ⟨n, hn, ⟨e.trans (CFSG.Timmesfeld.RankOne.psl2EquivSL2 (GaloisField 2 n))⟩⟩

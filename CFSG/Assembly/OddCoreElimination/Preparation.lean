@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.OddCoreEliminationStatements
 public import CFSG.LocalAnalysis.LargeEvenClassification.RankThreeSubgroupConnectivity
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -43,7 +45,7 @@ variable [Finite G]
 
 private theorem exists_mem_E3_le {H : Subgroup G} (h : 3 ≤ pRank 2 H) :
     ∃ E : Subgroup G, E ≤ H ∧ E ∈ E3 G := by
-  obtain ⟨F, hFH, hF, hFcard⟩ := pRank_witness (by decide : 1 < 2) H
+  obtain ⟨F, hFH, hF, hFcard⟩ := GH74.Uniqueness.SU.SU1.exists_pRank (by decide : 1 < 2) H
   have hF8 : 8 ≤ Nat.card F := by
     rw [hFcard]
     exact (Nat.pow_le_pow_right (by decide : 2 > 0) h : 2 ^ 3 ≤ 2 ^ pRank 2 H)

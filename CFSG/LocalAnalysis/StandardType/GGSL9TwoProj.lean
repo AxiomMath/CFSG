@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerLinearNonsplit
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestTorus
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATransport
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinUnitLLIDCore
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -16,18 +18,12 @@ section ProjEquiv
 
 variable {K : Type} [Field K] [Finite K]
 
-private theorem units_eq_one_of_card_two (hK : Nat.card K = 2) (c : Kˣ) : c = 1 := by
-  have h1 : Nat.card Kˣ ≤ 1 := by
-    rw [Nat.card_units, hK]
-  have := Finite.card_le_one_iff_subsingleton.mp h1
-  exact Subsingleton.elim c 1
-
 theorem proj_nine_injective_of_card_two (hK : Nat.card K = 2) :
     Function.Injective (proj 9 K) := by
   rw [injective_iff_map_eq_one]
   intro A hA
   obtain ⟨c, -, hc⟩ := proj_eq_one_iff.mp hA
-  rw [units_eq_one_of_card_two hK c, Units.val_one, map_one] at hc
+  rw [unit_eq_one_of_card_two hK c, Units.val_one, map_one] at hc
   exact Subtype.ext (hc.trans Matrix.SpecialLinearGroup.coe_one.symm)
 
 theorem toGL_nine_bijective_of_card_two (hK : Nat.card K = 2) :
@@ -36,7 +32,7 @@ theorem toGL_nine_bijective_of_card_two (hK : Nat.card K = 2) :
   refine ⟨SpecialLinearGroup.toGL_injective, fun A => ?_⟩
   have hdet : (A : Matrix (Fin 9) (Fin 9) K).det = 1 := by
     rw [← Matrix.GeneralLinearGroup.val_det_apply,
-      units_eq_one_of_card_two hK (Matrix.GeneralLinearGroup.det A), Units.val_one]
+      unit_eq_one_of_card_two hK (Matrix.GeneralLinearGroup.det A), Units.val_one]
   exact ⟨⟨A, hdet⟩, Units.ext rfl⟩
 
 @[expose] noncomputable def ggSL9ProjEquiv (hK : Nat.card K = 2) :
@@ -62,7 +58,7 @@ theorem congr_ggSL9RecipeEquiv_mem (hK : Nat.card K = 2)
   obtain ⟨g, rfl⟩ := (toGL_nine_bijective_of_card_two hK).2 A
   rw [← LinUnitL.conj_proj_eq_conjAut] at hA
   refine ⟨ggSL9ProjEquiv hK (proj 9 K g), ?_⟩
-  rw [← mulAut_congr_conj, hA]
+  rw [← congr_conj_eq, hA]
   ext x
   simp only [ggSL9RecipeEquiv, MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_trans_apply]
 
@@ -78,7 +74,7 @@ theorem center_ggSL9_eq_bot : Subgroup.center (GGSL9V ≃ₗ[ZMod 2] GGSL9V) = �
     apply e.injective
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
     exact Subgroup.mem_center_iff.mp hx (e z)
-  rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := 9) (k := ZMod 2)
+  rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 9) (K := ZMod 2)
     (by norm_num), Subgroup.mem_bot] at hc
   rw [Subgroup.mem_bot]
   have h1 := congrArg e hc
@@ -105,3 +101,27 @@ theorem ggTorusLift_ggSL9 : GGTorusLift 7 3 (GGSL9V ≃ₗ[ZMod 2] GGSL9V) := by
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem a8nr_center_eq_bot {G : Type} [Group G] {K : Subgroup G}
+    (ρ₀ : ↥K ≃* (GGSL9V ≃ₗ[ZMod 2] GGSL9V)) : Subgroup.center K = ⊥ := by
+  rw [eq_bot_iff]
+  intro x hx
+  rw [Subgroup.mem_bot]
+  apply ρ₀.injective
+  rw [map_one]
+  have hc : ρ₀ x ∈ Subgroup.center (GGSL9V ≃ₗ[ZMod 2] GGSL9V) := by
+    rw [Subgroup.mem_center_iff]
+    intro z
+    have h := Subgroup.mem_center_iff.mp hx (ρ₀.symm z)
+    calc z * ρ₀ x = ρ₀ (ρ₀.symm z) * ρ₀ x := by rw [MulEquiv.apply_symm_apply]
+      _ = ρ₀ (ρ₀.symm z * x) := by rw [map_mul]
+      _ = ρ₀ (x * ρ₀.symm z) := by rw [h]
+      _ = ρ₀ x * ρ₀ (ρ₀.symm z) := by rw [map_mul]
+      _ = ρ₀ x * z := by rw [MulEquiv.apply_symm_apply]
+  have h1 : ρ₀ x ∈ (⊥ : Subgroup (GGSL9V ≃ₗ[ZMod 2] GGSL9V)) := by
+    rwa [center_ggSL9_eq_bot] at hc
+  exact Subgroup.mem_bot.mp h1
+
+end CFSG.StandardType

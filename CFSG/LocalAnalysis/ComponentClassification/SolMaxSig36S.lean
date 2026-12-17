@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigDich
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.ComponentClassification.SolMax
 open CFSG Subgroup
 
 variable {X : Type} [Group X]
-
-theorem eq_bot_of_perfect_of_isSolvable {G : Type*} [Group G] [Group.IsSolvable G]
-    (hperf : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤) : (⊤ : Subgroup G) = ⊥ := by
-  obtain ⟨k, hk⟩ := Group.IsSolvable.solvable (G := G)
-  have h1 : ∀ j : ℕ, Subgroup.derivedSeries G j = ⊤ := by
-    intro j
-    induction j with
-    | zero => rfl
-    | succ j ih => rw [Subgroup.derivedSeries_succ, ih, hperf]
-  rw [← h1 k, hk]
 
 theorem eq_of_sup_core_of_perfect [Finite X] {N U : Subgroup X} (hUN : U ≤ N)
     (hnorm : N ≤ normalizer (U : Set X)) (hperf : ⁅N, N⁆ = N)
@@ -33,7 +24,7 @@ theorem eq_of_sup_core_of_perfect [Finite X] {N U : Subgroup X} (hUN : U ≤ N)
     have h1 : (U ⊔ (pPrimeCore 2 ↥N).map N.subtype).subgroupOf N = ⊤ := by
       rw [hsup]
       exact subgroupOf_self N
-    rwa [subgroupOf_sup hUN (map_subtype_le _), subgroupOf_map_subtype_self] at h1
+    rwa [subgroupOf_sup hUN (map_subtype_le _), EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq] at h1
   have hperf' : ⁅(⊤ : Subgroup ↥N), (⊤ : Subgroup ↥N)⁆ = ⊤ := by
     apply map_injective N.subtype_injective
     rw [map_commutator, ← MonoidHom.range_eq_map, range_subtype, hperf]
@@ -53,7 +44,7 @@ theorem eq_of_sup_core_of_perfect [Finite X] {N U : Subgroup X} (hUN : U ≤ N)
   have hsolv : Group.IsSolvable (↥N ⧸ U') := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
   have hperfQ : ⁅(⊤ : Subgroup (↥N ⧸ U')), (⊤ : Subgroup (↥N ⧸ U'))⁆ = ⊤ := by
     rw [← Subgroup.map_top_of_surjective π hπ, ← map_commutator, hperf']
-  have htriv := eq_bot_of_perfect_of_isSolvable hperfQ
+  have htriv := Quasithin.H13.S125BetaJ4.eq_bot_of_perfect hperfQ
   have hU'top : U' = ⊤ := by
     rw [eq_top_iff]
     intro x _

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.FrobeniusNormalComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -73,26 +74,6 @@ theorem pow_mem_centralizer_conj {Q : Subgroup G} {g n : G} {k : ℕ}
     _ = g⁻¹ * ((g * n ^ k * g⁻¹) * (g * x * g⁻¹)) * g := by rw [h1]
     _ = n ^ k * x := by group
 
-theorem conj_mem_normalizer_map {Q : Subgroup G} {g n : G} (hn : n ∈ normalizer (Q : Set G)) :
-    g * n * g⁻¹ ∈ normalizer ((Q.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have h1 := (mem_normalizer_iff.mp hn x).mp hx
-    exact ⟨n * x * n⁻¹, h1, by simp [mul_assoc]⟩
-  · rintro ⟨x, hx, hxy⟩
-    have hy : y = g * (n⁻¹ * x * n) * g⁻¹ := by
-      have h1 : g * n * g⁻¹ * y * (g * n * g⁻¹)⁻¹ = g * x * g⁻¹ := by
-        simpa using hxy.symm
-      calc y = (g * n * g⁻¹)⁻¹ * (g * n * g⁻¹ * y * (g * n * g⁻¹)⁻¹) * (g * n * g⁻¹) := by group
-        _ = (g * n * g⁻¹)⁻¹ * (g * x * g⁻¹) * (g * n * g⁻¹) := by rw [h1]
-        _ = _ := by group
-    have h2 : n⁻¹ * x * n ∈ Q := by
-      have := (mem_normalizer_iff.mp (inv_mem hn) x).mp hx
-      simpa using this
-    exact ⟨n⁻¹ * x * n, h2, by rw [hy]; simp⟩
-
 theorem exists_normalComplement_of_alperin [Finite G] (S : Sylow 2 G)
     (h : ∀ Q : Subgroup G, IsAlperinSubgroup 2 (S : Subgroup G) Q →
       ∀ x ∈ normalizer (Q : Set G), Odd (orderOf x) → x ∈ centralizer (Q : Set G)) :
@@ -161,7 +142,7 @@ theorem exists_normalComplement_of_alperin [Finite G] (S : Sylow 2 G)
         exact Subgroup.smul_mem_pointwise_smul _ _ _ (hQS' hx)
       rw [hg] at h1
       simpa [MulAut.smul_def] using h1
-    obtain ⟨a, ha⟩ := hS _ hQg _ (conj_mem_normalizer_map (g := g) hn)
+    obtain ⟨a, ha⟩ := hS _ hQg _ (conj_mem_normalizer_map_conj (g := g) hn)
     exact ⟨a, pow_mem_centralizer_conj ha⟩
   exact (frobenius_normal_p_complement 2).1.2 hall
 

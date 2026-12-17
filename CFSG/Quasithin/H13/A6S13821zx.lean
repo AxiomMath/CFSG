@@ -113,7 +113,7 @@ theorem autSub_le_stabSub {T V L V₁ Vp H K I : Subgroup G} (hF : HypF918 T V L
   have hgN := hHN (autOn_le_autOn _ (secImg_mono hXH) hg'X)
   have hfixst : (g' : MulAut ↥(tildeOf V₁ (conjClosure I H))) ∈
       CFSG.Quasithin.stabSub (fixV (autIH V₁ I H (conjClosure K T))) := by
-    refine L32A.C.mem_stabSub_fixV_of_conj (fun m hm => ?_) (fun m hm => ?_)
+    refine mem_stabSub_fixV (fun m hm => ?_) (fun m hm => ?_)
     · exact (Subgroup.mem_normalizer_iff.mp hgN m).mp hm
     · have h1 := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hgN) m).mp hm
       simpa using h1

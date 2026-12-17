@@ -87,29 +87,9 @@ theorem isKGroup_cen (hsimple : IsSimpleGroup G) (hna : ∃ a b : G, a * b ≠ b
     have : a ∈ Subgroup.center G := h ▸ Subgroup.mem_top a
     exact (Subgroup.mem_center_iff.1 this b).symm
 
-omit [Finite G] in
-theorem centralizer_zpowers (x : G) :
-    Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) =
-      Subgroup.centralizer ({x} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-omit [Finite G] in
-theorem not_isCyclic_of_card {p : ℕ} (hp : p.Prime) {E : Subgroup G} (hE : IsElemAbelian p E)
-    (hcard : p ^ 2 ≤ Nat.card E) : ¬ IsCyclic E := by
-  intro hc
-  have hexp : Monoid.exponent ↥E ∣ p :=
-    Monoid.exponent_dvd_of_forall_pow_eq_one
-      (fun x => Subtype.ext (by simpa using hE.2 (x : G) x.2))
-  rw [IsCyclic.exponent_eq_card] at hexp
-  have h1 : Nat.card E ≤ p := Nat.le_of_dvd hp.pos hexp
-  have h2 : p < p ^ 2 := by
-    calc p = p ^ 1 := (pow_one p).symm
-      _ < p ^ 2 := Nat.pow_lt_pow_right hp.one_lt (by norm_num)
-  omega
-
 theorem card_ge_of_not_isCyclic {p : ℕ} (hp : p.Prime) {E : Subgroup G} (hE : IsElemAbelian p E)
     (hnc : ¬ IsCyclic E) : p ^ 2 ≤ Nat.card E := by
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian hp hE
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hE
   by_contra hlt
   push Not at hlt
   apply hnc
@@ -196,34 +176,15 @@ theorem normalizes_of_comm {A T K : Subgroup G}
   exact fun t ht => hcomm (hT ht)
 
 omit [Finite G] in
-theorem conj_mem_centModSubgroup {p : ℕ} {L : Subgroup G} {t a : G}
-    (ht : t ∈ Subgroup.normalizer (L : Set G)) (ha : a ∈ centModSubgroup p L) :
-    t * a * t⁻¹ ∈ centModSubgroup p L := by
-  refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ ht ha.1) (Subgroup.inv_mem _ ht), fun l hl => ?_⟩
-  have htL : t⁻¹ * l * t ∈ L := by
-    have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ ht) l).1 hl
-    simpa using this
-  have h1 := ha.2 _ htL
-  have htO := normalizer_le_normalizer_glaPPrimeCoreOf p L ht
-  have h2 := (Subgroup.mem_normalizer_iff.1 htO _).1 h1
-  convert h2 using 1
-  simp only [commutatorElement_def]
-  group
-
-omit [Finite G] in
 theorem le_centModSubgroup_of_comm {p : ℕ} {A T L : Subgroup G} (hA : A ≤ centModSubgroup p L)
     (hTL : T ≤ Subgroup.normalizer (L : Set G)) (hT : T ≤ (⁅T, A⁆ : Subgroup G)) :
     T ≤ centModSubgroup p L := by
   have hcomm : (⁅T, A⁆ : Subgroup G) ≤ centModSubgroup p L := by
     rw [Subgroup.commutator_le]
     intro t ht a ha
-    have h1 := conj_mem_centModSubgroup (hTL ht) (hA ha)
+    have h1 := P55.conj_mem_centModSubgroup (hTL ht) (hA ha)
     exact Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ (hA ha))
   exact fun t ht => hcomm (hT ht)
-
-omit [Finite G] in
-private theorem primeCore_le (p : ℕ) (L : Subgroup G) : GLAPPrimeCoreOf p L ≤ L :=
-  Subgroup.map_subtype_le _
 
 theorem mem_normalizer_of_inducesInnerMod {p : ℕ} {L : Subgroup G} {g : G}
     (h : InducesInnerMod p L g) : g ∈ Subgroup.normalizer (L : Set G) := by
@@ -235,7 +196,7 @@ theorem mem_normalizer_of_inducesInnerMod {p : ℕ} {L : Subgroup G} {g : G}
     have h2 : g⁻¹ * y * g = (l⁻¹ * y * l) * ((l⁻¹ * y * l)⁻¹ * (g⁻¹ * y * g)) :=
       (mul_inv_cancel_left _ _).symm
     rw [h2]
-    exact L.mul_mem (L.mul_mem (L.mul_mem (L.inv_mem hl) hy') hl) (primeCore_le p L h1)
+    exact L.mul_mem (L.mul_mem (L.mul_mem (L.inv_mem hl) hy') hl) (HardMathSupport.Solomon.UniquenessMaximal.Sec7.glaPPrimeCoreOf_le_self' p L h1)
   have hcard : Nat.card (GLBConj g⁻¹ L) ≤ Nat.card L := by
     have : Nat.card (GLBConj g⁻¹ L) = Nat.card L := by
       unfold GLBConj
@@ -399,7 +360,7 @@ theorem cover_of_centMod {p : ℕ} (hp : p.Prime) {X D Jc J : Subgroup G}
   have hcov : Y ⊔ GLAPPrimeCoreOf p Jc = Jc := inf_centralizer_sup_eq_of_pgroup hp hD hDJc
   obtain ⟨hOY, ⟨e⟩⟩ := cover_facts hp (inf_le_left : Y ≤ Jc) hcov
   have hYq : CFSG.Open.IsQuasisimple (PQuot p Y) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm
       (isQuasisimple_pQuot_of_glaPComponent hp hJc)
   obtain ⟨-, huniq, hbar⟩ := glaPLayer_of_isQuasisimple hYq
   have hJeq : J = GLAPLayer p Y := huniq J hJ
@@ -464,17 +425,6 @@ theorem le_centModSubgroup_of_cover {p : ℕ} {D Jc J : Subgroup G}
   rw [this]; exact Subgroup.one_mem _
 
 
-omit [Finite G] in
-private theorem le_glaPPrimeCoreOf_of_normal {p : ℕ} {N K : Subgroup G} (hNK : N ≤ K)
-    (hKN : K ≤ Subgroup.normalizer (N : Set G)) (hcop : Nat.Coprime p (Nat.card N)) :
-    N ≤ GLAPPrimeCoreOf p K := by
-  have hn : (N.subgroupOf K).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNK).2 hKN
-  have hcard : Nat.card (N.subgroupOf K) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNK).toEquiv
-  have hle : N.subgroupOf K ≤ GLAPPrimeCore p ↥K := le_sSup ⟨hn, hcard ▸ hcop⟩
-  intro n hn'
-  exact ⟨⟨n, hNK hn'⟩, hle hn', rfl⟩
-
 theorem centMod_of_le_cen {p : ℕ} (hp : p.Prime) {J J' : Subgroup G} (hJJ' : J ≤ J') {e : G}
     (he : e ∈ Subgroup.normalizer (J : Set G)) (hc : CentMod p J' e) : CentMod p J e := by
   rw [centMod_iff] at hc ⊢
@@ -486,7 +436,7 @@ theorem centMod_of_le_cen {p : ℕ} (hp : p.Prime) {J J' : Subgroup G} (hJJ' : J
     refine J.mul_mem hl ?_
     exact (Subgroup.mem_normalizer_iff.1 he _).1 (J.inv_mem hl)
   have hN : (J ⊓ GLAPPrimeCoreOf p J') ≤ GLAPPrimeCoreOf p J := by
-    refine le_glaPPrimeCoreOf_of_normal inf_le_left ?_ ?_
+    refine l49b_le_glaPPrimeCoreOf inf_le_left ?_ ?_
     · intro g hg
       rw [Subgroup.mem_normalizer_iff]
       intro x

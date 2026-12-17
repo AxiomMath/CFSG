@@ -21,6 +21,9 @@ public import CFSG.HardMathSupport.RichardWeiss.Proving.PLType.SymCent
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltCenter
 public import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCOmegaBridge
 public import CFSG.Timmesfeld.Bridge.RootSetsConn3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec19.SimsTheoremCOmegaBridge
 
 public section
 
@@ -69,7 +72,7 @@ private theorem isOmegaMinus_bar2_of_isOmegaMinusType {m : ℕ}
     IsOmegaMinus (Bar2 Dsub) (2 * (m + 1)) 1 := by
   obtain ⟨e⟩ := bar2_equiv_omegaMinus_of_isOmegaMinusType h
   refine ⟨⟨m + 1, by ring⟩, ZMod 2, inferInstance, inferInstance, 1, 1, by norm_num, ?_, ?_⟩
-  · exact CFSG.RankThree.PartTwo.Sec19.SimsTheoremC.irreducible_one_one
+  · exact omHirrZ
   · show Nonempty (Bar2 Dsub ≃* StatedProj (StatedOmega (StatedQuadMinus
       ((2 * (m + 1)) / 2) (ZMod 2) 1 1)))
     rw [Nat.mul_div_cancel_left (m + 1) (by norm_num)]
@@ -251,7 +254,7 @@ private theorem p19_16_5_of_alt_six
   have hqOpen : CFSG.Open.IsQuasisimple (Bar2 Dsub) :=
     CFSG.Open.IsQuasisimple.of_mulEquiv eb hK.component.2.2
   have hcenter : Subgroup.center (Bar2 Dsub) = ⊥ :=
-    CFSG.Quasithin.H13.Lem8.center_eq_bot_of_mulEquiv e6
+    GorensteinWalter.center_eq_bot_of_mulEquiv e6
       (CFSG.Quasithin.H13.Lem8.center_alternatingGroup_eq_bot (by norm_num))
   obtain ⟨eInf⟩ := uc22p21k_barInf_equiv_of_center_bot hqOpen hcenter
   have hList : List19_16_5 (BarInf Dsub) := Or.inr (Or.inl ⟨eInf.trans e6⟩)
@@ -311,7 +314,7 @@ private theorem card_blockPL_of_alt_eight
       exact this
     subst hk3
     rw [Nat.card_congr eS.toEquiv,
-      CFSG.HardMathSupport.RichardWeiss.Proving.PLType.card_statedSp_two_two]
+      GLTheoremA.CatB.U4Sp8.card_sp_two]
   · obtain ⟨eP⟩ := hP
     rw [Nat.card_congr eP.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
     norm_num
@@ -340,7 +343,7 @@ private theorem card_blockPL_of_omegaMinus_two
       exact this
     subst hk3
     rw [Nat.card_congr eP.toEquiv,
-      CFSG.HardMathSupport.RichardWeiss.Proving.PLType.card_statedSp_two_two]
+      GLTheoremA.CatB.U4Sp8.card_sp_two]
   · obtain ⟨eAm⟩ := eAm
     have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 (by omega)
     have hAcard : Nat.card (alternatingGroup (Fin m)) = Nat.card ↥(omegaMinusTwo 2) := by
@@ -374,7 +377,7 @@ private theorem card_blockPL_of_omegaMinus_three
       exact this
     subst hk4
     rw [Nat.card_congr eP.toEquiv,
-      CFSG.RankThree.PartTwo.Late.KFParSp6.card_stated_three]
+      GLTheoremA.CatB.U4Sp8.card_sp_three]
   · obtain ⟨eAm⟩ := eAm
     have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 (by omega)
     have hAcard : Nat.card (alternatingGroup (Fin m)) = Nat.card ↥(omegaMinusTwo 3) := by
@@ -409,7 +412,7 @@ theorem p19_16_of_nineThreeThree
   have hqOpen : CFSG.Open.IsQuasisimple (Bar2 Dsub) :=
     CFSG.Open.IsQuasisimple.of_mulEquiv eb hK.component.2.2
   have hq : CFSG.IsQuasisimple (Bar2 Dsub) :=
-    CFSG.RankThree.PartTwo.Sec19.Item194Proof.isQuasisimple_of_open hqOpen
+    Quasithin.C126.c126_isQuasisimple_of_open hqOpen
   have hMmax : CFSG.IsMaximalTwoLocal N :=
     CFSG.LocalAnalysis.RankThreeUC.isMaximalTwoLocal_of_rankThreeIsMaxTwoLocal h.hN.1.1
   rcases hL with ⟨n, hLin⟩ | ⟨n, hAlt⟩ | ⟨m, hPlus⟩ | ⟨m, hMinus⟩ | hA6 | hA7
@@ -533,7 +536,7 @@ theorem p19_16_of_nineThreeThree
     have hcenter_ne : Subgroup.center (Bar2 Dsub) ≠ ⊥ := by
       intro hbot
       exact hne (le_bot_iff.mp (hker_le.trans (le_of_eq hbot)))
-    exact (hcenter_ne (CFSG.Quasithin.H13.Lem8.center_eq_bot_of_mulEquiv eb hZ)).elim
+    exact (hcenter_ne (GorensteinWalter.center_eq_bot_of_mulEquiv eb hZ)).elim
   ·
     obtain ⟨eBar⟩ := bar2_equiv_alt_of_isA7FourType hA7
     have eX : ↥(CFSG.AGLEmbedding.barM H Dsub) ≃* alternatingGroup (Fin 7) :=

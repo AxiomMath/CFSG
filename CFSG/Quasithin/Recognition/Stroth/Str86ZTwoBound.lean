@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoModule
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -109,7 +110,7 @@ theorem str86_u3Y_conj_centralizer_bound
   have hle_rel : (MulAut.conj g • Q2 L1 L2 S).relIndex
       (u3Y L1 L2 S ⊔ MulAut.conj g • Q2 L1 L2 S) ≤
         (MulAut.conj g • Q2 L1 L2 S).relIndex (MulAut.conj g • S) :=
-    Subgroup.relIndex_le_of_le_right hsup_le (D15Proof.relIndex_ne_zero _ _)
+    Subgroup.relIndex_le_of_le_right hsup_le (relIndex_ne_zero_of_finite' _ _)
   have hconjrel : (MulAut.conj g • Q2 L1 L2 S).relIndex (MulAut.conj g • S) =
       (Q2 L1 L2 S).relIndex S :=
     Subgroup.relIndex_pointwise_smul (MulAut.conj g) (Q2 L1 L2 S) S
@@ -146,7 +147,7 @@ theorem str86_u3Y_conj_centralizer_bound
   have hle_left : (Z2 L1 L2 S ⊓ Subgroup.centralizer
       (MulAut.conj g • u3Y L1 L2 S : Set G)).relIndex (Z2 L1 L2 S) ≤
         (u3Y L1 L2 S ⊓ MulAut.conj g • Q2 L1 L2 S).relIndex (Z2 L1 L2 S) :=
-    Subgroup.relIndex_le_of_le_left (le_inf hKZ hKcent) (D15Proof.relIndex_ne_zero _ _)
+    Subgroup.relIndex_le_of_le_left (le_inf hKZ hKcent) (relIndex_ne_zero_of_finite' _ _)
   have hmul : (u3Y L1 L2 S ⊓ MulAut.conj g • Q2 L1 L2 S).relIndex (Z2 L1 L2 S) =
       (u3Y L1 L2 S ⊓ MulAut.conj g • Q2 L1 L2 S).relIndex (u3Y L1 L2 S) *
         (u3Y L1 L2 S).relIndex (Z2 L1 L2 S) :=

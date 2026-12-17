@@ -14,27 +14,14 @@ public meta import CFSG.Monster.B.Fischer.Fi22CertData
 public meta import CFSG.Monster.B.Fischer.Fi22FormsData
 public meta import Certificates.Data.CFSGNative.Fi22Pinned.Forms
 public import CFSG.Monster.B.Fischer.Fi22CertInputs
-public import Certificates.Certificate3149
 public import CFSG.Monster.B.Fischer.PinnedChainInputs
-public import Certificates.Certificate3149Base
+import Certificates.Kernel.Sporadic.Fi22.Cert3149
 
 public section
 
 namespace CFSG.Monster.B.Fischer
 
 open CFSG.Monster.B.Fischer.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
-
-theorem fi22Cert_parse :
-    linesOK fi22FormsBytes 3510 = true ∧ linesOK fi22InvFormBytes 1 = true ∧
-    fi22StabOrbitsBytes.size = 3 * 3510 ∧ fi22MergeBytes.size = 7 * 2 * fi22MergeLength ∧
-    (∀ t < 3, ∀ x ∈ fi22StabOrbit t, x < 3510) ∧
-    (∀ t < 3, (fi22StabOrbit t).Pairwise (· < ·)) ∧
-    ((List.range 3).map fun t => (fi22StabOrbit t).length) = [1, 2816, 693] ∧
-    (fi22Merges.map fun m => (m.1 : Nat)) = [1, 11] ∧
-    (fi22Merges.map fun m => m.2.length) = [3508, 3508] ∧
-    (∀ m < 2, ∀ k < fi22MergeLength, (fi22MergeRaw m k).1 < 2 ∧ (fi22MergeRaw m k).2.1 < 3510 ∧
-      (fi22MergeRaw m k).2.2 < 3510) :=
-  Certificates.certificate3149
 
 theorem CERT_Fi22_matrix_action_data :
     fi22SchemaVersion = 1 ∧ fi22GroupName = "Fi22" ∧ fi22Prime = 3 ∧ fi22Dimension = 77 ∧
@@ -56,7 +43,7 @@ theorem CERT_Fi22_matrix_action_data :
     (fi22Merges.map fun m => m.2.length) = [3508, 3508] ∧
     (∀ m < 2, ∀ k < fi22MergeLength, (fi22MergeRaw m k).1 < 2 ∧ (fi22MergeRaw m k).2.1 < 3510 ∧
       (fi22MergeRaw m k).2.2 < 3510) := by
-  obtain ⟨hl, hi, -, -, hlt, hinc, hlen, hrep, hmlen, hm⟩ := fi22Cert_parse
+  obtain ⟨hl, hi, -, -, hlt, hinc, hlen, hrep, hmlen, hm⟩ := CertificateChecks.KernelSpor.F3149.c3149
   refine ⟨rfl, rfl, rfl, rfl, fi22Monomials_pairIdx.1, fi22Monomials_pairIdx.2, hl, hi,
     fun _ _ => Nat.mod_lt _ (by decide), fun _ => Nat.mod_lt _ (by decide), rfl, rfl, rfl, rfl,
     fi22Chain_base, fun k hk => rep_fi22Gen hk, fun j hj => ?_, rfl, rfl, rfl, rfl, hlt, hinc,

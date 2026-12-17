@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -78,19 +79,6 @@ theorem unique (hs : IsScalarAct sm) [Nontrivial V] (h1 : IsSemi sm g σ) (h2 : 
   exact hs.eq_of_eq hw (e1.symm.trans e2)
 
 end IsSemi
-
-theorem inv_conj_mem {G : Type*} [Group G] {H : Subgroup G} [Finite H] {g : G}
-    (hg : ∀ h ∈ H, g * h * g⁻¹ ∈ H) : ∀ h ∈ H, g⁻¹ * h * g ∈ H := by
-  let φ : H → H := fun h => ⟨g * h * g⁻¹, hg h h.2⟩
-  have hφ : Function.Injective φ := fun a b hab => by
-    have h1 := congrArg Subtype.val hab
-    simp only [φ, mul_left_inj, mul_right_inj] at h1
-    exact Subtype.ext h1
-  intro h hh
-  obtain ⟨k, hk⟩ := (Finite.injective_iff_surjective.mp hφ) ⟨h, hh⟩
-  have h1 : g * k * g⁻¹ = h := congrArg Subtype.val hk
-  rw [← h1]
-  simp [mul_assoc]
 
 variable {sm : F → V →* V}
 
@@ -223,8 +211,8 @@ theorem isSemi_one_of_fix [Finite V] [Nontrivial V] [CharP F 2] {n : ℕ} (hn : 
   have : Finite F := Nat.finite_of_card_ne_zero (by rw [hF]; positivity)
   have : Finite (MulAut V) := MulEquiv.finite_left
   have hRs : ∀ ρ ∈ R, ∃ τ, IsSemi sm ρ τ := fun ρ hρ =>
-    exists_isSemi hs hsH hcomm (inv_conj_mem (hRH ρ hρ))
-  obtain ⟨σ, hσ⟩ := exists_isSemi hs hsH hcomm (inv_conj_mem hxH)
+    exists_isSemi hs hsH hcomm (conj_inv_mem_of_conj_mem (hRH ρ hρ))
+  obtain ⟨σ, hσ⟩ := exists_isSemi hs hsH hcomm (conj_inv_mem_of_conj_mem hxH)
   rwa [← eq_one_of_isSemi_fix hn hF hs hR hRs hσ hr hxr hfix]
 
 end CFSG.Quasithin.Vol2.Ch10.SecB.C10KG

@@ -3,6 +3,9 @@ module
 public import CFSG.LieType.SpecialLinear.NormalizerLift.FieldGraph
 public import CFSG.LinearAlgebra.LinearGroups.SLConjugationKer
 public import CFSG.GroupTheory.ABGDGroups.LinearStructure
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -61,22 +64,6 @@ theorem stdData_sq_mem_center (hker : π.ker ≤ scalars n F) (hn : 3 ≤ n)
   exact h3
 
 attribute [local instance] Fintype.ofFinite in
-theorem exists_sq_eq_of_finite_field (μ : Fˣ) : ∃ ν : Fˣ, ν ^ 2 = μ := by
-  classical
-  obtain ⟨m, hprime, hcard⟩ := FiniteField.card F 2
-  have hcard' : Nat.card F = 2 ^ (m : ℕ) := by
-    rw [Nat.card_eq_fintype_card, hcard]
-  have hodd : Odd (Nat.card Fˣ) := by
-    rw [Nat.card_units, hcard']
-    obtain ⟨k, hk⟩ := Even.pow_of_ne_zero (by norm_num : Even (2 : ℕ)) m.pos.ne'
-    have hkpos : 0 < k := by
-      have : 0 < 2 ^ (m : ℕ) := pow_pos (by norm_num) _
-      omega
-    exact ⟨k - 1, by omega⟩
-  have hcop : (Nat.card Fˣ).Coprime 2 := Nat.coprime_two_right.mpr hodd
-  exact hcop.pow_left_bijective.surjective μ
-
-attribute [local instance] Fintype.ofFinite in
 theorem mem_range_of_fieldPart_graphPart_eq_one (hker : π.ker ≤ scalars n F) (hn : 3 ≤ n)
     (hodd : ∀ c ∈ Subgroup.centralizer (π.range : Set H), Odd (orderOf c))
     {d : H} (hdN : d ∈ rangeNormalizer π) (hd2 : d * d = 1)
@@ -99,7 +86,7 @@ theorem mem_range_of_fieldPart_graphPart_eq_one (hker : π.ker ≤ scalars n F) 
   have hdet_sq : A.det * A.det = μ ^ n := by
     rw [← map_mul, ← hμ, Matrix.GeneralLinearGroup.det_scalar]
     simp
-  obtain ⟨ν, hν⟩ := exists_sq_eq_of_finite_field (F := F) μ
+  obtain ⟨ν, hν⟩ := exists_sq_unit (K := F) μ
   have hνn : (ν ^ n) * (ν ^ n) = μ ^ n := by
     calc (ν ^ n) * (ν ^ n) = ν ^ (n + n) := by rw [pow_add]
       _ = ν ^ (2 * n) := by congr 1; omega
@@ -137,7 +124,7 @@ theorem mem_range_of_fieldPart_graphPart_eq_one (hker : π.ker ≤ scalars n F) 
       apply MulEquiv.ext
       intro g
       rw [MulAut.conj_apply]
-      exact (slConjugation_toGL x₀ g).symm
+      exact (ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL x₀ g).symm
     have hxB : SpecialLinearGroup.toGL x₀ = B := Units.ext rfl
     calc liftAut π hker hn
           ⟨π x₀, Subgroup.le_normalizer (MonoidHom.mem_range.mpr ⟨x₀, rfl⟩)⟩
@@ -287,7 +274,7 @@ theorem card_le_four_mul_card_inf (hker : π.ker ≤ scalars n F) (hn : 3 ≤ n)
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
   have hfield_range_le : Nat.card f.range ≤ 2 := by
     refine @card_le_two_of_sq_eq_one (F ≃+* F) _ _
-      (CFSG.ABGDGroups.isCyclic_ringEquiv F) f.range ?_
+      (isCyclic_ringEquiv F) f.range ?_
     rintro ⟨x, hx⟩
     obtain ⟨d, rfl⟩ := hx
     apply Subtype.ext
@@ -375,7 +362,7 @@ theorem card_le_two_mul_card_inf_of_graphPart_eq_one (hker : π.ker ≤ scalars 
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
   have hfield_range_le : Nat.card f.range ≤ 2 := by
     refine @card_le_two_of_sq_eq_one (F ≃+* F) _ _
-      (CFSG.ABGDGroups.isCyclic_ringEquiv F) f.range ?_
+      (isCyclic_ringEquiv F) f.range ?_
     rintro ⟨x, hx⟩
     obtain ⟨d, rfl⟩ := hx
     apply Subtype.ext

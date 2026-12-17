@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.B15P4Res
 public import CFSG.Quasithin.Background.SmithD321Kplus
 public import CFSG.Quasithin.Vol2.Ch10SecA1012Six
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -34,12 +35,6 @@ theorem mem_normalizer_of_comm {L : Subgroup (MulAut W)} {x : MulAut W}
       exact mul_left_cancel h1
     rw [e']
     exact hl
-
-omit [Finite W] in
-theorem pow_apply_eq_self {s : MulAut W} {u : W} (h : s u = u) (n : ℕ) : (s ^ n) u = u := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, h, ih]
 
 theorem exists_isotypic_of_d321Two {L : Subgroup (MulAut W)} (hexp : ∀ w : W, w ^ 2 = 1)
     (h2 : D321Two L) :
@@ -163,6 +158,6 @@ theorem fix_or_free {L : Subgroup (MulAut W)} (hexp : ∀ w : W, w ^ 2 = 1) (h2 
     h | h | ⟨-, hfree⟩
   · norm_num at h
   · norm_num at h
-  · exact fun u hu hsu => hfree u hu (pow_apply_eq_self hsu _)
+  · exact fun u hu hsu => hfree u hu (pow_apply_of_apply_eq hsu _)
 
 end CFSG.Quasithin.RonanD321.Five

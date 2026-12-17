@@ -69,13 +69,6 @@ namespace P1
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
 
 omit [Finite G] [IsSimpleGroup G] in
-theorem closure_pair_conj (g a b : G) :
-    Subgroup.closure ({g * a * g⁻¹, g * b * g⁻¹} : Set G) =
-      conjSub g (Subgroup.closure ({a, b} : Set G)) := by
-  rw [conjSub, MonoidHom.map_closure, Set.image_pair]
-  rfl
-
-omit [Finite G] [IsSimpleGroup G] in
 theorem le_centralizer_pair {L : Subgroup G} {z₁ z₂ : G} (hL : IsClassicalMember p f L z₁)
     (h₂ : ∀ x ∈ L, z₂ * x = x * z₂) :
     L ≤ Subgroup.centralizer (Subgroup.closure ({z₁, z₂} : Set G) : Set G) := by
@@ -107,7 +100,7 @@ theorem alphaCore_pair_axis {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (
   obtain ⟨K', hK', z', -, hz', h, hh, hwh⟩ :=
     hlink L hL.1 w hw (Or.inl (mem_trivialOnQuot_iff_actsTrivOnQuot.mp hLtq.2))
   have hhz : h * z₁ * h⁻¹ = z₁ :=
-    conj_eq_of_mem_centralizer_singleton (exactLayer_le_centralizer Ω z₁ hh)
+    t_conj_of_mem_C (exactLayer_le_centralizer Ω z₁ hh)
   have hu := fun {M : Subgroup G} {b : G} (hb : IsClassicalMember p f M b) =>
     ConnectedA2.isUniqueInvolution_of_isClassicalMember hp hq hb
   rcases hK' with rfl | hK'
@@ -119,7 +112,7 @@ theorem alphaCore_pair_axis {Ω : Set (Subgroup G)} (hΩ : HypOmegaMod p f Ω) (
     subst h2
     have e : Subgroup.closure ({z₁, w} : Set G) =
         conjSub h (Subgroup.closure ({z₁, z'} : Set G)) := by
-      rw [← P1.closure_pair_conj, hhz, ← hwh]
+      rw [← Bootstrap.closure_pair_conj, hhz, ← hwh]
     rw [e]
     exact alphaCore_conjSub_eq_bot hα h
 
@@ -142,8 +135,8 @@ theorem member_commutes_oddCoreIn_axis (hnab : ∃ x y : G, x * y ≠ y * x) (hp
     · exact h
   have hΩc : InClass p f (𝒞 K) := inClass_conjugates hz
   have hIH := localLieSystems_of_citBelowU hΩc hBelow
-  have hz₁c := isCentralInvolution_of_isClassicalMember hA.cls₁
-  have hz₂c := isCentralInvolution_of_isClassicalMember hA.cls₂
+  have hz₁c := IsClassicalMember.isCentralInvolution hA.cls₁
+  have hz₂c := IsClassicalMember.isCentralInvolution hA.cls₂
   have hK₁F := P1.le_centralizer_pair hA.cls₁
     (Theorem5.mem_centralizer_of_alphaCore_eq_bot hA.cls₁ hA.tq₁₂ hz₂c.sq hz₁c.ne_one hα)
   have hpair : Subgroup.closure ({z₁, z₂} : Set G) ≤ TypeCSetup.axis z₁ z₂ t₁ t₂ t₃ :=
@@ -226,9 +219,9 @@ theorem axisP1Core : AxisP1Core p f := by
     Asc77.hypOmegaModAll_of_fusionCore (Asc77.AscFusion.fusionCoreStmt p f) G hS.nonabelian
       hp hq K z hS.member hS.below
   have hΩc : InClass p f (𝒞 K) := inClass_conjugates hS.member
-  have hz₁c := isCentralInvolution_of_isClassicalMember hA.cls₁
-  have hz₂c := isCentralInvolution_of_isClassicalMember hA.cls₂
-  have hz₃c := isCentralInvolution_of_isClassicalMember hA.cls₃
+  have hz₁c := IsClassicalMember.isCentralInvolution hA.cls₁
+  have hz₂c := IsClassicalMember.isCentralInvolution hA.cls₂
+  have hz₃c := IsClassicalMember.isCentralInvolution hA.cls₃
   have hct : Commute t₁ t₂ := hA.ct₁₂
   have hcomm12 : z₁ * z₂ = z₂ * z₁ := by
     rw [← hA.sq₁, ← hA.sq₂]

@@ -15,11 +15,6 @@ section
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Finite K] [CharP K 2] in
-private theorem dD_mem_Bsub_L27 (d : K) (hd : d ≠ 0) : dD d hd ∈ Bsub K := by
-  rw [CFSG.Quasithin.S151S4.mem_Bsub]
-  simp [dD]
-
 theorem normalizer_map_prod_Usub_omegaPlusFour (hK : 4 ≤ Nat.card K) :
     Subgroup.normalizer ((((Usub K).prod (Usub K)).map (omegaPlusFourEquiv hK).toMonoidHom :
         Subgroup ↥(StatedOmega (StatedQuadPlus 2 K))) :
@@ -65,7 +60,7 @@ theorem exists_mem_map_top_bot_mulVec_e1P_omegaPlusFour (hK : 4 ≤ Nat.card K) 
   exact ⟨Subgroup.mem_map_of_mem (omegaPlusFourEquiv hK).toMonoidHom
       (Subgroup.mem_prod.mpr ⟨Subgroup.mem_top _, Subgroup.one_mem _⟩),
     Subgroup.mem_map_of_mem (omegaPlusFourEquiv hK).toMonoidHom
-      (Subgroup.mem_prod.mpr ⟨dD_mem_Bsub_L27 d hd, Subgroup.one_mem _⟩)⟩
+      (Subgroup.mem_prod.mpr ⟨dD_mem_Bsub d hd, Subgroup.one_mem _⟩)⟩
 
 theorem exists_mem_map_bot_top_mulVec_e1P_omegaPlusFour (hK : 4 ≤ Nat.card K) {d : K}
     (hd : d ≠ 0) :
@@ -80,7 +75,7 @@ theorem exists_mem_map_bot_top_mulVec_e1P_omegaPlusFour (hK : 4 ≤ Nat.card K) 
   exact ⟨Subgroup.mem_map_of_mem (omegaPlusFourEquiv hK).toMonoidHom
       (Subgroup.mem_prod.mpr ⟨Subgroup.one_mem _, Subgroup.mem_top _⟩),
     Subgroup.mem_map_of_mem (omegaPlusFourEquiv hK).toMonoidHom
-      (Subgroup.mem_prod.mpr ⟨Subgroup.one_mem _, dD_mem_Bsub_L27 d hd⟩)⟩
+      (Subgroup.mem_prod.mpr ⟨Subgroup.one_mem _, dD_mem_Bsub d hd⟩)⟩
 
 theorem borelScalars_omegaPlusFour (hK : 4 ≤ Nat.card K) :
     BorelScalars (StatedOmega (StatedQuadPlus 2 K))

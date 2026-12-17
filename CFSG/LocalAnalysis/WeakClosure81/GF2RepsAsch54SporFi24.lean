@@ -7,6 +7,7 @@ public import Certificates.Certificate1208101
 
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54SporOrder
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -207,8 +208,6 @@ theorem ιJ_injective : Function.Injective ιJ := Subgroup.inclusion_injective J
 
 noncomputable abbrev up (X : Subgroup CFSG.Sporadic.Fi24.J) : Subgroup R := X.map ιJ ⊔ Subgroup.zpowers tR
 
-theorem tR_mul_tR : tR * tR = 1 := Subtype.ext tT_mul_tT
-
 theorem tR_not_mem (X : Subgroup CFSG.Sporadic.Fi24.J) : tR ∉ X.map ιJ := by
   rintro ⟨x, -, hx⟩
   apply tT_not_mem
@@ -273,13 +272,13 @@ theorem card_map_ιJ (X : Subgroup CFSG.Sporadic.Fi24.J) : Nat.card (X.map ιJ) 
 theorem card_up {X : Subgroup CFSG.Sporadic.Fi24.J} (hX : ∀ y ∈ X.map ιJ, tR * y * tR⁻¹ ∈ X.map ιJ) :
     Nat.card (up X) = 2 * Nat.card X := by
   have h1 : Nat.card ↥(X.map ιJ ⊔ Subgroup.zpowers tR) = 2 * Nat.card ↥(X.map ιJ) :=
-    card_sup_zpowers_eq_two_mul tR_mul_tR (tR_not_mem X) hX
+    card_sup_zpowers_eq_two_mul CFSG.Sporadic.Fi24.tR_mul_tR (tR_not_mem X) hX
   rw [card_map_ιJ] at h1
   exact h1
 
 theorem up_sup_eq_top {A B : Subgroup CFSG.Sporadic.Fi24.J} (h : A ⊔ B = ⊤) : up A ⊔ up B = ⊤ := by
-  refine eq_top_of_index_eq_two index_JR ?_ (t := tR)
-    (mem_sup_left (mem_sup_right (mem_zpowers tR))) (by rw [mem_JR_iff]; exact tT_not_mem)
+  refine eq_top_of_index_two index_JR ?_ (x := tR)
+    (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers tR))) (by rw [mem_JR_iff]; exact tT_not_mem)
   intro y hy
   rw [mem_JR_iff] at hy
   have hmem : (⟨y, hy⟩ : CFSG.Sporadic.Fi24.J) ∈ A ⊔ B := by rw [h]; trivial

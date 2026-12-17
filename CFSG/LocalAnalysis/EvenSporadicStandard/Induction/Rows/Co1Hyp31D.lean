@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RowLink
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24Sylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.CoverFixed
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Co1Hyp31B
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -34,7 +35,7 @@ theorem co1_link_pair (hmult : OddMultTrivial .Co1) {G : Type} [Group G] [Finite
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.oddCore ↥K₁)
     rw [hc] at h1
     exact h1
-  have hodd : Odd (Nat.card ↥(CFSG.oddCore ↥K₁)) := odd_card_oddCore' ↥K₁
+  have hodd : Odd (Nat.card ↥(CFSG.oddCore ↥K₁)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥K₁
   have hcardL : Nat.card ↥L = 4157776806543360000 := co1_card_pinned ↥L hL
   have hne : K₁ ≠ L := by
     intro hKL
@@ -124,7 +125,7 @@ theorem co1_hsec {G : Type} [Group G] [Finite G] (K₁ N₀ : Subgroup G)
   have hZO := co1_center_eq_oddCore hq hIsK
   have hodd : Odd (Nat.card ↥(center ↥K₁)) := by
     rw [hZO]
-    exact odd_card_oddCore' ↥K₁
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥K₁
   obtain ⟨e⟩ := hIsK
   exact not_sec_of_odd_canLoc hodd hcan (SylowNonabelian.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZO).trans e) sylowNonabelian_twoBD)

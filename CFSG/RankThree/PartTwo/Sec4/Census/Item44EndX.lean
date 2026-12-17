@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndCrit
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndBasic
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndForm
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndSymp
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -14,16 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Census
 
 open CFSG Subgroup CFSG.ComponentClassification.PresentationLocal
 open scoped commutatorElement IsMulCommutative
-
-theorem map_eq_one_of_isPerfect {X Y : Type*} [Group X] [Group.IsPerfect X] [Group Y]
-    [Group.IsSolvable Y] (f : X →* Y) (x : X) : f x = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have hsol : Group.IsSolvable f.range :=
-    Group.isSolvable_of_isSolvable_injective (Subgroup.subtype_injective _)
-  by_contra h
-  have : Nontrivial f.range :=
-    ⟨⟨⟨f x, x, rfl⟩, 1, fun e => h (congrArg Subtype.val e)⟩⟩
-  exact Group.IsPerfect.not_isSolvable f.range hsol
 
 theorem sq_mem_center_of_comm {P : Type*} [Group P] {z : P} (hz : z ∈ center P)
     (hz2 : z * z = 1) (hc : ∀ x y : P, ⁅x, y⁆ ∈ zpowers z) (x : P) : x * x ∈ center P := by
@@ -409,7 +400,7 @@ theorem eq_two_of_pairBound {z₀ : X} (hz : z₀ ∈ pCore 2 X)
       Equiv.Perm.isSolvable hcard4
     apply pCore_two_ne_top (K := K)
     refine eq_top_iff.mpr fun x _ => hC2 (MonoidHom.mem_ker.mpr ?_)
-    have h1 := map_eq_one_of_isPerfect ((MulAut.toPerm _).comp (quotConj (pCore 2 X))) x
+    have h1 := HardMathSupport.Curtis.UnitaryLevi.perfect_hom_eq_one ((MulAut.toPerm _).comp (quotConj (pCore 2 X))) x
     ext q
     exact congrArg (fun π : Equiv.Perm _ => π q) h1
   set i₀ : Fin w := ⟨0, by omega⟩

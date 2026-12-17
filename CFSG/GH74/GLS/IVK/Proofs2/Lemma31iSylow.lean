@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.SylowCommute
 public import CFSG.GH74.GLS.IVK.L2.SylowAux
 public import CFSG.GH74.GLS.IVK.Prod.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -42,7 +43,7 @@ theorem factorization_card_sup_two {G : Type*} [Group G] [Finite G] {A B : Subgr
   have h2 := congrArg (fun n => n.factorization 2) h
   rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
     Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', hAB] at h2
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two] at h2
+  simp only [add_apply, Nat.Prime.factorization_self Nat.prime_two] at h2
   omega
 
 theorem sylow_inf_decomp_two {G : Type*} [Group G] [Finite G] {A B : Subgroup G}
@@ -171,7 +172,7 @@ theorem sylow_side {H : Type} [Group H] [Finite H] {K₁ K₂ : Subgroup H} {F�
     · exact Subgroup.mem_inf.2 ⟨mul_mem (mul_mem ht (Subgroup.mem_inf.1 x.2).1) (inv_mem ht),
         ProdSL2.swap_mem₂ htt hK (Subgroup.mem_inf.1 x.2).2⟩
     · exact Subgroup.mem_inf.2 ⟨mul_mem (mul_mem ht (Subgroup.mem_inf.1 y.2).1) (inv_mem ht),
-        ProdSL2.swap_mem₁ hK (Subgroup.mem_inf.1 y.2).2⟩
+        mem_of_map hK (Subgroup.mem_inf.1 y.2).2⟩
     · apply Subtype.ext
       show t * (t * (x : H) * t⁻¹) * t⁻¹ = x
       rw [hti]

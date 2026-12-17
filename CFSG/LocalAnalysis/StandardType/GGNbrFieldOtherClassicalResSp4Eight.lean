@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalResSp4Eigh
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldFixKnownSp
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalRk2Sp4
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameCenter
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -58,31 +61,6 @@ theorem exists_fixDerEquiv_Sp4Eight {R : Type} [Group R] (x : MulAut R)
       exact ⟨⟨h, hhR⟩, Subtype.ext hhc⟩
   exact ⟨MulEquiv.ofBijective θf hbij, fun g hg => rfl⟩
 
-theorem two_dvd_card_alt_Sp4Eight : 2 ∣ Nat.card (alternatingGroup (Fin 6)) := by
-  have hmem : swap (0 : Fin 6) 1 * swap 2 3 ∈ alternatingGroup (Fin 6) := by
-    rw [Equiv.Perm.mem_alternatingGroup]
-    decide
-  have hx2 : (⟨swap 0 1 * swap 2 3, hmem⟩ : alternatingGroup (Fin 6)) ^ 2 = 1 := by
-    apply Subtype.ext
-    rw [Subgroup.coe_pow]
-    show (swap (0 : Fin 6) 1 * swap 2 3) ^ 2 = 1
-    decide
-  have hx1 : (⟨swap 0 1 * swap 2 3, hmem⟩ : alternatingGroup (Fin 6)) ≠ 1 := by
-    intro h
-    have h' : swap (0 : Fin 6) 1 * swap 2 3 = 1 := congrArg Subtype.val h
-    exact absurd h' (by decide)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [← orderOf_eq_prime hx2 hx1]
-  exact orderOf_dvd_natCard _
-
-theorem exists_ne_comm_alt_Sp4Eight :
-    ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsMulCommutative (alternatingGroup (Fin 6)) := isMulCommutative_iff.mpr hcon
-  have h3 := alternatingGroup.isMulCommutative_iff_card_le_three.mp this
-  simp at h3
-
 variable {K : Type} [Field K] [Finite K]
 
 theorem fixDataKX_Sp4Eight (hK : Nat.card K = 2 ^ 3)
@@ -131,15 +109,15 @@ theorem fixDataKX_Sp4Eight (hK : Nat.card K = 2 ^ 3)
         _ = y⁻¹ * (fieldAut 2 K σ y * fieldAut 2 K σ z * (fieldAut 2 K σ y)⁻¹) *
               fieldAut 2 K σ y := by rw [e]
         _ = (y⁻¹ * fieldAut 2 K σ y) * fieldAut 2 K σ z := by group
-    have h1 : y⁻¹ * fieldAut 2 K σ y = 1 := FieldFixSp.eq_one_of_forall_comm hna hc
+    have h1 : y⁻¹ * fieldAut 2 K σ y = 1 := GH74.Generic.BProg.B2.ShapeGenS45.eq_one_of_central_of_simple hna hc
     have hy : fieldAut 2 K σ y = y := by
       have := congrArg (y * ·) h1
       simpa using this
     exact mem_ggFixSub.mpr hy
   refine ⟨alternatingGroup (Fin 6), inferInstance,
     Set.range (MulAut.conjNormal : Perm (Fin 6) →* MulAut (alternatingGroup (Fin 6))), ∅, θ₀,
-    alternatingGroup.isSimpleGroup (by simp), exists_ne_comm_alt_Sp4Eight, ⟨?_, ?_⟩,
-    TypeA.ggTorusLift_zero two_dvd_card_alt_Sp4Eight, ggTorusNoLineTwoKX_alt_Sp4Eight,
+    alternatingGroup.isSimpleGroup (by simp), LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian, ⟨?_, ?_⟩,
+    TypeA.ggTorusLift_zero two_dvd_card_alternatingGroup_six, ggTorusNoLineTwoKX_alt_Sp4Eight,
     fun _ _ _ φ₀ hφ₀ => absurd hφ₀ (Set.notMem_empty φ₀)⟩
   ·
     intro φ hφI hφ

@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec21.FF81Sec43T
 import CFSG.RankThree.PartTwo.Sec21.FF81T0
 import CFSG.RankThree.PartTwo.Sec17.Item171StepsProofCoprime
 import CFSG.RankThree.PartTwo.Sec18.Item188Abs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -18,18 +20,10 @@ namespace S36
 
 variable {G : Type} [Group G] [Finite G] {b : G} {L B : Subgroup G} {b₁ b₂ b₃ t₀ : G}
 
-omit [Finite G] in
-theorem t₀_comm (ht₀L : t₀ ∈ CenS L) {l : G} (hl : l ∈ L) : l * t₀ = t₀ * l :=
-  Subgroup.mem_centralizer_iff.mp ht₀L l hl
-
-omit [Finite G] in
-theorem t₀_mul_self (ht₀ : orderOf t₀ = 2) : t₀ * t₀ = 1 := by
-  rw [← pow_two, ← ht₀]; exact pow_orderOf_eq_one t₀
-
 theorem zpowers_normal_of_le_cen {U : Subgroup G} (hU : U ≤ Cen t₀) :
     ∀ _u ∈ U, ∀ w ∈ Subgroup.zpowers t₀, _u * w * _u⁻¹ ∈ Subgroup.zpowers t₀ := fun _u hu w hw =>
   (Subgroup.mem_normalizer_iff.mp
-    (mem_nor_zpowers (Subgroup.mem_centralizer_singleton_iff.mp (hU hu))) w).mp hw
+    (AS.mem_nor_zpowers_of_comm (Subgroup.mem_centralizer_singleton_iff.mp (hU hu))) w).mp hw
 
 theorem t₀_mem_cenS_hyp (hB : FF81Basis b L B b₁ b₂ b₃) (ht₀L : t₀ ∈ CenS L) (i : Fin 13) :
     t₀ ∈ CenS (hyp b₁ b₂ b₃ i) :=
@@ -48,7 +42,7 @@ theorem sl3_t₀ (hKF2 : KF_Sp6SL3) (hKF3 : KF_SL32Fix) (hB : FF81Basis b L B b�
     inf_eq_left.mpr (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr
       (t₀_comm ht₀L (L.mul_mem hB.hb₁ hB.hb₂)).symm))
   have h := sl3_exp hKF2 hKF3 hB hU (Subgroup.zpowers_le.mpr ht₀U) (zpowers_normal_of_le_cen hUt)
-    hUL (fun l hl => mem_nor_zpowers (t₀_comm ht₀L hl)) hcU
+    hUL (fun l hl => AS.mem_nor_zpowers_of_comm (t₀_comm ht₀L hl)) hcU
     (by rw [card_zpowers_t₀ ht₀, pow_one]) hcUy (by rw [hzy, card_zpowers_t₀ ht₀, pow_one])
   omega
 
@@ -108,7 +102,7 @@ theorem case33 (hKF : KF_Sp6RefS) (hKF2 : KF_Sp6SL3)
     refine ⟨hu.1, Subgroup.mem_centralizer_iff.mpr fun v hv => ?_⟩
     by_cases hi : i = 4
     · subst hi; exact hQab v hv u hu
-    · exact (comm_of_hyp_ne hB hTp hTt hB₁N (t₀_mul_self ht₀) hT' hTB.le hi hu hv).symm
+    · exact (comm_of_hyp_ne hB hTp hTt hB₁N (mul_self_eq_one_of_orderOf_eq_two ht₀) hT' hTB.le hi hu hv).symm
   have hXN : Subgroup.closure {b₁, b₂, b₃} ≤ Nor (T ⊓ CenS Q₀) := fun β hβ =>
     mem_nor_inf (hB₁N hβ) (mem_nor_cenS_of_mem_nor (mem_nor_inf_cenS_hyp hB hβ (hB₁N hβ) 4))
   have hXT := eq_of_cen_hyp_le hB hTp inf_le_left hXN hB₁N hle
@@ -199,7 +193,7 @@ theorem case13 (hKF : KF_Sp6RefS) (hB : FF81Basis b L B b₁ b₂ b₃)
     rintro u ⟨⟨huT, huy⟩, hub⟩
     refine ⟨huT, ?_⟩
     show u ∈ CenS (Subgroup.closure {ε3 b₁ b₂ b₃ y, ε3 b₁ b₂ b₃ e₃})
-    exact mem_cenS_pair.mpr ⟨Subgroup.mem_centralizer_singleton_iff.mp huy,
+    exact mem_cenS_pair_iff.mpr ⟨Subgroup.mem_centralizer_singleton_iff.mp huy,
       Subgroup.mem_centralizer_singleton_iff.mp hub⟩
   set Q := P ⊓ CenS S₂ with hQ
   have ht₀Q : t₀ ∈ Q := ⟨⟨ht₀T, Subgroup.mem_centralizer_singleton_iff.mpr
@@ -299,7 +293,7 @@ theorem case13 (hKF : KF_Sp6RefS) (hB : FF81Basis b L B b₁ b₂ b₃)
       refine ⟨⟨hu.1, Subgroup.mem_centralizer_singleton_iff.mpr
         (Subgroup.mem_centralizer_iff.mp hu.2 _ ((hB.mem_hyp m y).2 hmy)).symm⟩,
         Subgroup.mem_centralizer_iff.mpr fun v hv => ?_⟩
-      exact comm_of_hyp_ne hB hTp hTt hB₁N (t₀_mul_self ht₀) hT' hTB.le hkm' hv hu
+      exact comm_of_hyp_ne hB hTp hTt hB₁N (mul_self_eq_one_of_orderOf_eq_two ht₀) hT' hTB.le hkm' hv hu
     have hXN : Subgroup.closure {b₁, b₂, b₃} ≤ Nor X := fun β hβ =>
       mem_nor_inf (mem_nor_inf (hB₁N hβ) (mem_nor_cen (hβy β hβ)))
         (mem_nor_cenS_of_mem_nor (mem_nor_inf_cenS_hyp hB hβ (hB₁N hβ) k))
@@ -413,7 +407,7 @@ theorem ff81_3_6_of (hKF : KF_Sp6RefS) (hKF2 : KF_Sp6SL3)
   have hWT : W ≤ T := sup_le hTT (Subgroup.zpowers_le.mpr ht₀T)
   have ht₀W : t₀ ∈ W := Subgroup.mem_sup_right (Subgroup.mem_zpowers t₀)
   have hWL : L ≤ Nor W := fun l hl =>
-    mem_nor_sup (mem_nor_commutator (hTL hl)) (mem_nor_zpowers (t₀_comm ht₀L hl))
+    S55.nor_sup (mem_nor_commutator (hTL hl)) (AS.mem_nor_zpowers_of_comm (t₀_comm ht₀L hl))
   have hWn : ∀ u ∈ T, ∀ w ∈ W, u * w * u⁻¹ ∈ W := fun u hu w hw => by
     have hc : u * w * u⁻¹ * w⁻¹ ∈ W := Subgroup.mem_sup_left (by
       rw [← commutatorElement_def]; exact Subgroup.commutator_mem_commutator hu (hWT hw))

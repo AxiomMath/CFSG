@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42LocTp
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -8,22 +10,6 @@ namespace CFSG.Quasithin.H13.F431.U42
 
 open CFSG.Quasithin CFSG.Open U42F431
 open scoped Pointwise
-
-theorem mem_zpowers_two {G : Type*} [Group G] {t c : G} (ht : t * t = 1)
-    (hc : c ∈ Subgroup.zpowers t) : c = 1 ∨ c = t := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht
-  have h : t ^ n = t ^ (n % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv n 2]
-    rw [zpow_add, zpow_mul, h2, one_zpow, mul_one]
-  rw [h]
-  rcases Int.emod_two_eq_zero_or_one n with h0 | h1
-  · left
-    rw [h0]
-    simp
-  · right
-    rw [h1]
-    simp
 
 theorem sY_mem_P2 {p : Fin 45} (hp : p ∈ L0S) : sY p ∈ P2 :=
   B0_le_P2 (T_le_B0 (Vsub_le_T (sY_mem_Vsub hp)))
@@ -91,7 +77,7 @@ theorem eq_zpowers_of_normal
       rw [← hKV]
       exact ⟨h1, h2⟩
     rw [sY_conj] at h3
-    rcases mem_zpowers_two tPrime_sq h3 with h | h
+    rcases mem_zpowers_involution tPrime_sq h3 with h | h
     · left
       calc sY ((k : P45) p) = sY ((k : P45) p) * (sY p)⁻¹ * sY p := by group
         _ = sY p := by rw [h]; group
@@ -135,7 +121,7 @@ theorem eq_zpowers_of_normal
   have hk4 : k ^ 4 = 1 := by
     have : k ^ 4 = (k * k) * (k * k) := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
     rw [this]
-    rcases mem_zpowers_two tPrime_sq hkkz with h | h
+    rcases mem_zpowers_involution tPrime_sq hkkz with h | h
     · rw [h]
       simp
     · rw [h]

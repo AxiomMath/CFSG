@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S8CBFSect
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -13,25 +14,6 @@ namespace CFSG.LargeExtraspecial.S8
 open Subgroup
 
 variable {X : Type*} [Group X]
-
-theorem exists_mul_ne_of_card_sixty {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : Nat.card G = 60) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  have : Finite G := Nat.finite_of_card_ne_zero (by rw [h]; norm_num)
-  have := Fact.mk Nat.prime_two
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := G) 2 (by rw [h]; norm_num)
-  have hn : (zpowers g).Normal := by
-    constructor
-    intro n _ x
-    rwa [hc x n, mul_inv_cancel_right]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (zpowers g) with hb | ht
-  · rw [zpowers_eq_bot] at hb
-    rw [hb, orderOf_one] at hg
-    exact absurd hg (by norm_num)
-  · have := congrArg (fun H : Subgroup G => Nat.card H) ht
-    simp only [Nat.card_zpowers, hg, card_top, h] at this
-    exact absurd this (by norm_num)
 
 theorem exists_mul_ne_of_normalClosure {t : X}
     (h : ∃ a ∈ normalClosure ({t} : Set X), ∃ b ∈ normalClosure ({t} : Set X), a * b ≠ b * a) :

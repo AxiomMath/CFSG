@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Recognition.JankoWongLemma10
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -63,7 +64,7 @@ theorem eq_of_cycleType_three {p : S.H} (hp : p ∈ c.P) (ht : (S.ρ p).cycleTyp
     p = c.a ∨ p = c.a⁻¹ ∨ p = c.b ∨ p = c.b⁻¹ := by
   obtain ⟨i, j, hi, hj, rfl⟩ := c.P_decomp p hp
   have hsupp : (Finset.univ.filter fun x => (permA3 ^ i * permB3 ^ j) x ≠ x).card = 3 := by
-    have h1 : (S.ρ (c.a ^ i * c.b ^ j)).support.card = 3 := by
+    have h1 : (S.ρ (c.a ^ i * c.b ^ j)).supportFinset.card = 3 := by
       rw [← sum_cycleType, ht]; simp
     rw [map_mul, map_pow, map_pow, c.ha, c.hb] at h1
     exact h1
@@ -278,7 +279,7 @@ theorem exists_three_group_centralizing_P (h : 27 ∣ Nat.card G) :
       rw [htop]; exact Nat.card_congr (Subgroup.topEquiv).toEquiv
     rw [hH₀, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQ).toEquiv, hPG9] at this
     omega
-  obtain ⟨g₀, hg₀N, hg₀H⟩ := IsConcreteLE.exists_of_lt (hNC H₀ hlt)
+  obtain ⟨g₀, hg₀N, hg₀H⟩ := exists_mem_notMem_of_lt (hNC H₀ hlt)
   set g : G := (g₀ : G) with hg
   have hgPG : g ∉ PG := fun hmem => hg₀H (Subgroup.mem_subgroupOf.mpr hmem)
   have hg3 : ∃ n : ℕ, g ^ (3 ^ n) = 1 := by

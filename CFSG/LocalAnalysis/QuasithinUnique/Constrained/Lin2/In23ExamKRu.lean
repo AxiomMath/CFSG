@@ -6,9 +6,7 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamK
 public meta import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRu
 import all CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRu
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKRuInputs
-public import Certificates.Certificate4076
 public import Certificates.Certificate4143
-public import Certificates.Certificate3172
 public meta import CFSG.GroupTheory.PerfectResidualNodes
 public meta import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoKernel
 public meta import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -26,7 +24,6 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Five
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public meta import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public meta import CFSG.Quasithin.Background.A1cModuleCoprime
-public meta import CFSG.Quasithin.Background.A3Components
 public meta import CFSG.Quasithin.Background.A3Structure312
 public meta import CFSG.Quasithin.Background.OrderingMax
 public meta import CFSG.Quasithin.Vol2.Ch1Local
@@ -35,7 +32,30 @@ public meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.p
 public meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public meta import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public meta import CFSG.Walter.Defs
-public meta import Certificates.Certificate8026Base
+import Certificates.Kernel.LocalQT.Base.C4076
+import Certificates.Kernel.LocalQT.Base.C4143H
+public import CFSG.GroupTheory.PerfectResidualNodes
+public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoKernel
+public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
+public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3NativeBasic
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Alt
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Native
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKCover
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKDefs
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKQuot
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23FiveDefs
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Five
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
+public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
+public import CFSG.Quasithin.Background.A1cModuleCoprime
+public import CFSG.Quasithin.Background.A3Structure312
+public import CFSG.Quasithin.Background.OrderingMax
+public import CFSG.Quasithin.Vol2.Ch1Local
+public import CFSG.Sporadic.Schreier.J4SSylow
+public import CFSG.Walter.Defs
 
 public section
 
@@ -44,11 +64,6 @@ namespace CFSG.QuasithinUnique.Lin2
 open CFSG.Open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.Sporadic.SmallF2
 open CFSG.Sporadic.Ru.Native (ruData)
 open CFSG.Blueprint.NativeSporadic (Carrier)
-
-theorem ru_fusionCert :
-    FusionCert.FusionCertS ruData.n ruB ruTa ruTb ruProg ruQp ruEnum.1 ruEnum.2.1 ruEnum.2.2 14
-      ruZI ruWit ruGW :=
-  Certificates.certificate4076
 
 theorem ru_group_strongCard : StrongCard ↥(J ruData) 14 := by
   have hF : Facts ruData 3 := CFSG.Sporadic.Ru.ruFacts
@@ -63,10 +78,10 @@ theorem ru_group_strongCard : StrongCard ↥(J ruData) 14 := by
   have hcard : Nat.card (J ruData) = 2 ^ 14 * 8906625 := by
     rw [hcard0]; norm_num
   exact FusionCert.strongCard_of_fusionCertS (n := ruData.n) (B := ruB) (base_lt hF)
-    (base_property hF) (a ruData) (b ruData) ruProg ru_valid ruQp ruEnum.1 ruEnum.2.1 ruEnum.2.2
+    (base_property hF) (a ruData) (b ruData) ruProg KD.LQT.C4143.valid ruQp ruEnum.1 ruEnum.2.1 ruEnum.2.2
     14 ruZI ruWit ruGW 8906625 hcard (by decide) (by
       rw [ha, hb, Array.toArray_toList, Array.toArray_toList]
-      exact ru_fusionCert)
+      exact KD.LQT.C4076.cert)
 
 theorem ru_native_strongCard' : StrongCard CFSG.Blueprint.NativeSporadic.Ru 14 := by
   have hF : Facts ruData 3 := CFSG.Sporadic.Ru.ruFacts

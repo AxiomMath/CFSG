@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Quasithin.Background.D2Basic
 
 public section
 
@@ -14,29 +16,7 @@ open scoped commutatorElement Pointwise Matrix
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private theorem w1369_commSub_map_conj (U : Subgroup W) (X : Subgroup (MulAut W))
-    (g : MulAut W) :
-    commSub (U.map g.toMonoidHom) (X.map (MulAut.conj g).toMonoidHom) =
-      (commSub U X).map g.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨x, hx, w, hw, rfl⟩
-    obtain ⟨x₀, hx₀, rfl⟩ := hx
-    obtain ⟨w₀, hw₀, rfl⟩ := hw
-    refine ⟨x₀ w₀ * w₀⁻¹, ⟨x₀, hx₀, w₀, hw₀, rfl⟩, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MulAut.mul_apply,
-      MulAut.inv_apply_self, map_mul, map_inv]
-  · rintro ⟨s, hs, rfl⟩
-    obtain ⟨x₀, hx₀, w₀, hw₀, rfl⟩ := hs
-    refine ⟨MulAut.conj g x₀, ⟨x₀, hx₀, rfl⟩, g w₀, ⟨w₀, hw₀, rfl⟩, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MulAut.mul_apply,
-      MulAut.inv_apply_self, map_mul, map_inv]
-
-omit [Finite W] in
-private theorem w1369_commSub_sup (A B : Subgroup W) (X : Subgroup (MulAut W)) :
+public theorem w1369_commSub_sup (A B : Subgroup W) (X : Subgroup (MulAut W)) :
     commSub (A ⊔ B) X = commSub A X ⊔ commSub B X := by
   apply le_antisymm
   · rw [commSub, Subgroup.closure_le]
@@ -56,47 +36,6 @@ private theorem w1369_commSub_sup (A B : Subgroup W) (X : Subgroup (MulAut W)) :
   · exact sup_le (commSub_mono le_sup_left le_rfl) (commSub_mono le_sup_right le_rfl)
 
 omit [Finite W] in
-private theorem w1369_stableUnder_commSub {L : Subgroup (MulAut W)} {M : Subgroup W}
-    (hM : StableUnder L M) : StableUnder L (commSub M L) := by
-  intro l hl u hu
-  have hMmap : M.map l.toMonoidHom = M := by
-    apply le_antisymm
-    · rintro _ ⟨m, hm, rfl⟩
-      exact hM l hl m hm
-    · intro m hm
-      exact Subgroup.mem_map.mpr ⟨(l⁻¹ : MulAut W) m, hM l⁻¹ (L.inv_mem hl) m hm, by simp⟩
-  have hLmap : L.map (MulAut.conj l).toMonoidHom = L :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (L.le_normalizer hl)
-  have h := w1369_commSub_map_conj M L l
-  rw [hMmap, hLmap] at h
-  have : l u ∈ (commSub M L).map l.toMonoidHom := Subgroup.mem_map.mpr ⟨u, hu, rfl⟩
-  rwa [← h] at this
-
-omit [Finite W] in
-private theorem w1369_stableUnder_sup {X : Subgroup (MulAut W)} {A B : Subgroup W}
-    (hA : StableUnder X A) (hB : StableUnder X B) : StableUnder X (A ⊔ B) := by
-  intro x hx u hu
-  obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hu
-  rw [map_mul]
-  exact Subgroup.mul_mem_sup (hA x hx a ha) (hB x hx b hb)
-
-omit [Finite W] in
-private theorem w1369_stableUnder_inf {X : Subgroup (MulAut W)} {A B : Subgroup W}
-    (hA : StableUnder X A) (hB : StableUnder X B) : StableUnder X (A ⊓ B) := by
-  intro x hx u hu
-  obtain ⟨huA, huB⟩ := Subgroup.mem_inf.mp hu
-  exact Subgroup.mem_inf.mpr ⟨hA x hx u huA, hB x hx u huB⟩
-
-omit [Finite W] in
-private theorem w1369_stableUnder_fixV (L : Subgroup (MulAut W)) : StableUnder L (fixV L) := by
-  intro x hx u hu
-  rw [mem_fixV] at hu ⊢
-  intro z hz
-  calc z (x u) = (z * x) u := rfl
-    _ = u := hu (z * x) (L.mul_mem hz hx)
-    _ = x u := (hu x hx).symm
-
-omit [Finite W] in
 private theorem w1369_inf_lt_iff_lt_sup {a b : Subgroup W} : a ⊓ b < b ↔ a < a ⊔ b := by
   constructor
   · intro h
@@ -105,24 +44,6 @@ private theorem w1369_inf_lt_iff_lt_sup {a b : Subgroup W} : a ⊓ b < b ↔ a <
   · intro h
     refine lt_of_le_of_ne inf_le_right fun hEq => ?_
     exact (ne_of_lt h) (sup_eq_left.mpr (inf_eq_right.mp hEq)).symm
-
-omit [Finite W] in
-private theorem w1369_map_mul_inv (U : Subgroup W) (g : MulAut W) :
-    (U.map g.toMonoidHom).map (g⁻¹).toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have hcomp : (g⁻¹).toMonoidHom.comp g.toMonoidHom = MonoidHom.id W := by
-    ext v
-    simp
-  rw [hcomp, Subgroup.map_id]
-
-omit [Finite W] in
-private theorem w1369_map_inv_mul (U : Subgroup W) (g : MulAut W) :
-    (U.map (g⁻¹).toMonoidHom).map g.toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have hcomp : g.toMonoidHom.comp (g⁻¹).toMonoidHom = MonoidHom.id W := by
-    ext v
-    simp
-  rw [hcomp, Subgroup.map_id]
 
 omit [Finite W] in
 private theorem w1369_isIrrOn_map_conj_iff (X : Subgroup (MulAut W)) (I N : Subgroup W)
@@ -157,10 +78,10 @@ private theorem w1369_isIrrOn_map_conj_iff (X : Subgroup (MulAut W)) (I N : Subg
         (Subgroup.map_mono hJI) with h | h
       · left
         have h' := congrArg (Subgroup.map (g⁻¹).toMonoidHom) h
-        rwa [w1369_map_mul_inv, w1369_map_mul_inv] at h'
+        rwa [w16g_map_map_inv, w16g_map_map_inv] at h'
       · right
         have h' := congrArg (Subgroup.map (g⁻¹).toMonoidHom) h
-        rwa [w1369_map_mul_inv, w1369_map_mul_inv] at h'
+        rwa [w16g_map_map_inv, w16g_map_map_inv] at h'
   · rintro ⟨hlt, hIstab, hNstab, hirr⟩
     refine ⟨(Subgroup.map_lt_map_iff_of_injective g.injective).mpr hlt, ?_, ?_, ?_⟩
     · intro x' hx' u' hu'
@@ -183,54 +104,17 @@ private theorem w1369_isIrrOn_map_conj_iff (X : Subgroup (MulAut W)) (I N : Subg
           by simp [MulAut.mul_apply]⟩
       have hNJ : N ≤ J'.map (g⁻¹).toMonoidHom := by
         have h := Subgroup.map_mono (f := (g⁻¹).toMonoidHom) hNJ'
-        rwa [w1369_map_mul_inv] at h
+        rwa [w16g_map_map_inv] at h
       have hJI : J'.map (g⁻¹).toMonoidHom ≤ I := by
         have h := Subgroup.map_mono (f := (g⁻¹).toMonoidHom) hJ'I
-        rwa [w1369_map_mul_inv] at h
+        rwa [w16g_map_map_inv] at h
       rcases hirr (J'.map (g⁻¹).toMonoidHom) hJstab hNJ hJI with h | h
       · left
         have h' := congrArg (Subgroup.map g.toMonoidHom) h
-        rwa [w1369_map_inv_mul] at h'
+        rwa [w16g_map_map_inv'] at h'
       · right
         have h' := congrArg (Subgroup.map g.toMonoidHom) h
-        rwa [w1369_map_inv_mul] at h'
-
-omit [Finite W] in
-private theorem w1369_mem_perfect_chain (R : Subgroup (MulAut W)) (hR : ⁅R, R⁆ = R)
-    (Y₀ Y₁ Y : Subgroup W) (h1 : commSub Y₁ R ≤ Y₀) (h2 : commSub Y R ≤ Y₁)
-    {r : MulAut W} (hr : r ∈ R) {y : W} (hy : y ∈ Y) : r y * y⁻¹ ∈ Y₀ := by
-  have : Group.IsPerfect ↥R := Subgroup.isPerfect_iff.mpr hR
-  let θ : ↥R →* W ⧸ Y₀ :=
-    { toFun := fun s => QuotientGroup.mk ((s : MulAut W) y * y⁻¹)
-      map_one' := by simp
-      map_mul' := by
-        intro s t
-        have ht : (t : MulAut W) y * y⁻¹ ∈ Y₁ :=
-          h2 (Subgroup.subset_closure ⟨(t : MulAut W), t.2, y, hy, rfl⟩)
-        have hs : (s : MulAut W) ((t : MulAut W) y * y⁻¹) *
-            ((t : MulAut W) y * y⁻¹)⁻¹ ∈ Y₀ :=
-          h1 (Subgroup.subset_closure ⟨(s : MulAut W), s.2, _, ht, rfl⟩)
-        have hquot : ((s : MulAut W) ((t : MulAut W) y * y⁻¹) : W ⧸ Y₀) =
-            (((t : MulAut W) y * y⁻¹ : W) : W ⧸ Y₀) := by
-          rw [QuotientGroup.eq_iff_div_mem, div_eq_mul_inv]
-          exact hs
-        have hEq1 : ((s * t : ↥R) : MulAut W) y * y⁻¹ =
-            (s : MulAut W) ((t : MulAut W) y * y⁻¹) *
-              ((s : MulAut W) y * y⁻¹) := by
-          rw [Subgroup.coe_mul, MulAut.mul_apply, map_mul, map_inv]
-          group
-        show QuotientGroup.mk (((s * t : ↥R) : MulAut W) y * y⁻¹) =
-          QuotientGroup.mk ((s : MulAut W) y * y⁻¹) *
-            QuotientGroup.mk ((t : MulAut W) y * y⁻¹)
-        rw [hEq1, QuotientGroup.mk_mul, hquot]
-        exact mul_comm _ _ }
-  have hmem : (⟨r, hr⟩ : ↥R) ∈ θ.ker :=
-    Group.Abelianization.commutator_le_ker θ Group.IsPerfect.mem_commutator
-  have hθ : θ ⟨r, hr⟩ = 1 := MonoidHom.mem_ker.mp hmem
-  have h1' : QuotientGroup.mk (r y * y⁻¹) = (1 : W ⧸ Y₀) := by
-    show θ ⟨r, hr⟩ = 1
-    exact hθ
-  exact (QuotientGroup.eq_one_iff (r y * y⁻¹)).mp h1'
+        rwa [w16g_map_map_inv'] at h'
 
 omit [Finite W] in
 private theorem w1369_perfect_chain (R : Subgroup (MulAut W)) (hR : ⁅R, R⁆ = R)
@@ -238,7 +122,7 @@ private theorem w1369_perfect_chain (R : Subgroup (MulAut W)) (hR : ⁅R, R⁆ =
     commSub Y R ≤ Y₀ := by
   rw [commSub, Subgroup.closure_le]
   rintro _ ⟨r, hr, y, hy, rfl⟩
-  exact w1369_mem_perfect_chain R hR Y₀ Y₁ Y h1 h2 hr hy
+  exact w16g_mem_perfect_chain R hR Y₀ Y₁ Y h1 h2 hr hy
 
 omit [Finite W] in
 theorem irr_stab {L : Subgroup (MulAut W)} {g : MulAut W}
@@ -248,7 +132,7 @@ theorem irr_stab {L : Subgroup (MulAut W)} {g : MulAut W}
   have hLmap : L.map (MulAut.conj g).toMonoidHom = L :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp hg
   have hWd : (Wd L).map g.toMonoidHom = Wd L := by
-    have h := w1369_commSub_map_conj (⊤ : Subgroup W) L g
+    have h := UniquenessCase.PartTwo.c23a_commSub_map (⊤ : Subgroup W) L g
     rw [Subgroup.map_top_of_surjective g.toMonoidHom g.surjective, hLmap] at h
     exact h.symm
   have hCd : (Cd L).map g.toMonoidHom = Cd L := by
@@ -257,7 +141,7 @@ theorem irr_stab {L : Subgroup (MulAut W)} {g : MulAut W}
   refine ⟨hWd, hCd, fun I hI => ?_⟩
   obtain ⟨hIcomm, hIirr⟩ := hI
   refine ⟨?_, ?_⟩
-  · have h := w1369_commSub_map_conj I L g
+  · have h := UniquenessCase.PartTwo.c23a_commSub_map I L g
     rw [hLmap] at h
     rw [h, hIcomm]
   · have h := (w1369_isIrrOn_map_conj_iff L I (I ⊓ fixV L) g).mpr hIirr
@@ -279,7 +163,7 @@ theorem irr_to_sect (_hw2 : ∀ w : W, w ^ 2 = 1) (L : Subgroup (MulAut W)) {I :
   have hCdstab : StableUnder L (Cd L) := by
     show StableUnder L (commSub ⊤ L ⊓ fixV L)
     exact w1369_stableUnder_inf
-      (w1369_stableUnder_commSub (M := ⊤) (by intro x hx u hu; trivial))
+      (UniquenessCase.PartTwo.s16t3_stableUnder_commSub (U := ⊤) (by intro x hx u hu; trivial))
       (w1369_stableUnder_fixV L)
   have hCd_bot : commSub (Cd L) L = ⊥ := commSub_eq_bot_iff.mpr inf_le_right
   have hCd_lt : Cd L < I ⊔ Cd L := by
@@ -319,7 +203,7 @@ theorem sect_to_irr (_hw2 : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut W)} (hLp
     commSub M L ∈ irrSet L ∧ commSub M L ⊔ Cd L = M := by
   obtain ⟨hCdM, hMstab, hCdstab, hirr⟩ := hM
   have hI'leM : commSub M L ≤ M := commSub_le_of_invariant hMstab
-  have hI'stab : StableUnder L (commSub M L) := w1369_stableUnder_commSub hMstab
+  have hI'stab : StableUnder L (commSub M L) := UniquenessCase.PartTwo.s16t3_stableUnder_commSub hMstab
   have hCd_bot : commSub (Cd L) L = ⊥ := commSub_eq_bot_iff.mpr inf_le_right
   have hsup : commSub M L ⊔ Cd L = M := by
     have hstable : StableUnder L (commSub M L ⊔ Cd L) :=

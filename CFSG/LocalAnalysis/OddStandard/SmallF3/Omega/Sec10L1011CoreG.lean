@@ -235,7 +235,7 @@ theorem sec1011_core_of_setup (hs : Sec1011Setup t L S z φ) :
     · intro v hv
       apply Subtype.ext
       rw [sec1011_conjAut_apply, sec1011_phiA_coe hs hv,
-        sec1011_phiA_coe hs (isEvenVec_permVec σ hv)]
+        sec1011_phiA_coe hs (permVec_even σ hv)]
       exact hact v hv
   · obtain ⟨v, hv, hw, hz⟩ := hs.hz
     obtain ⟨m, hmM, hmt⟩ := hs.htz

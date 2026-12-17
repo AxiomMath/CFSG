@@ -6,6 +6,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.PartOne.BRANCH.RankClassical
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -57,7 +58,7 @@ theorem false_suzuki_five {T : Type} [Group T] {f : ℕ} (hmod : SuzukiModel T 2
     (hcard : Nat.card D = q ^ 5) : False := by
   obtain ⟨-, a, ha, K, _, _, hf, hK, ⟨e⟩⟩ := hmod
   have : Fact q.Prime := ⟨hq⟩
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hqK : (q : K) ≠ 0 := natCast_ne_zero_of_charTwo (by rcases hq37 with rfl | rfl <;> rfl)
   let ψ : T →* GL (Fin 4) K := (suzukiGroup a K).subtype.comp e.toMonoidHom
   have hψ : Function.Injective ψ := Subtype.val_injective.comp e.injective

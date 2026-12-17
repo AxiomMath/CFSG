@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.Bender.Unitary
 public import CFSG.GH74.Uniqueness.Bender.Sylow2Basic
 public import CFSG.StronglyEmbedded.BenderCentre
 import CFSG.Timmesfeld.Bridge.RootStructR2KOneBender
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,8 +58,8 @@ theorem timti_isPSL2_sup_rootCenter_of_ne {K : Type} [Group K]
   obtain ⟨-, ⟨φ⟩⟩ := BenderType.lemma_3_2_h_unitary hBT Q ht2 htN hzZ hz1'
   have hBT' : BenderType ↥(rootCenter (Q : Subgroup K) ⊔ Subgroup.zpowers t) m 1 1 :=
     BenderType.linear m hm φ
-  obtain ⟨R, htR⟩ := (isPGroup_two_zpowers_of_mul_self_eq_one
-      (z := (⟨t, Subgroup.mem_sup_right (Subgroup.mem_zpowers t)⟩ :
+  obtain ⟨R, htR⟩ := (isPGroup_two_zpowers_of_mul_self
+      (a := (⟨t, Subgroup.mem_sup_right (Subgroup.mem_zpowers t)⟩ :
         ↥(rootCenter (Q : Subgroup K) ⊔ Subgroup.zpowers t)))
       (Subtype.ext ht2)).exists_le_sylow
   have hRroot : rootCenter (R : Subgroup ↥(rootCenter (Q : Subgroup K) ⊔ Subgroup.zpowers t)) =

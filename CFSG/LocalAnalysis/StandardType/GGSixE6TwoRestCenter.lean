@@ -21,10 +21,6 @@ open scoped commutatorElement
 @[expose] def e6rz_stdL1 : Set (Fin Tag.E6.rank → ℤ) :=
   {γ | IsRoot .E6 γ ∧ iform γ E6Pilot.yLamAS = 1}
 
-private theorem e6rz_level_le_two :
-    ∀ γ ∈ rootFinset .E6, iform γ E6Pilot.yLamAS ≤ 2 := by
-  decide +kernel
-
 private theorem e6rz_partner :
     ∀ γ ∈ rootFinset .E6, iform γ E6Pilot.yLamAS = 1 →
       ∃ δ ∈ rootFinset .E6, iform δ E6Pilot.yLamAS = 1 ∧ (γ + δ) ∈ rootFinset .E6 := by
@@ -54,13 +50,6 @@ private theorem e6rz_partner_mem
   obtain ⟨δ, hδf, hδl, hδs⟩ := e6rz_partner β (mem_rootFinset.2 hβr) hβl
   exact ⟨δ, ⟨mem_rootFinset.1 hδf, hδl⟩, mem_rootFinset.1 hδs⟩
 
-private theorem e6rz_f2_cases (a : F2) : a = 0 ∨ a = 1 := by
-  have hcard : Nat.card F2 = 2 := by simpa using GaloisField.card 2 1 (by norm_num)
-  by_cases hz : a = 0
-  · exact Or.inl hz
-  · obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (0 : F2)).mp hcard
-    exact Or.inr ((huniq a hz).trans (huniq 1 one_ne_zero).symm)
-
 private theorem e6rz_rootSpan_closure
     (S : Set (Fin Tag.E6.rank → ℤ)) :
     rootSpan .E6 F2 S = Subgroup.closure {g : (Module.End F2 (RootModule .E6 F2))ˣ |
@@ -69,7 +58,7 @@ private theorem e6rz_rootSpan_closure
   apply le_antisymm
   · refine (Subgroup.closure_le _).mpr ?_
     rintro g ⟨β, hβ, c, rfl⟩
-    rcases e6rz_f2_cases c with rfl | rfl
+    rcases GGHalf.f2_eq_zero_or_one c with rfl | rfl
     · rw [pinnedX_zero]; exact Subgroup.one_mem _
     · exact Subgroup.subset_closure ⟨β, hβ, rfl⟩
   · refine (Subgroup.closure_le _).mpr ?_
@@ -81,7 +70,7 @@ private theorem e6rz_map_subtype_rootSpan
     ((rootSpan .E6 F2 S).subgroupOf (adjointGroup .E6 F2)).map
         (adjointGroup .E6 F2).subtype = rootSpan .E6 F2 S := by
   rw [Subgroup.subgroupOf_map_subtype]
-  exact inf_of_le_left (E6Pilot.rootSpan_le_adjointGroup_E6 S)
+  exact inf_of_le_left (RankThree.Lattice.e6RootSpan_le_adjointGroup S)
 
 private theorem e6rz_subgroupOf_rootSpan_eq_closure
     (S : Set (Fin Tag.E6.rank → ℤ)) :
@@ -154,14 +143,14 @@ private theorem e6rz_commute_of_level_sum_ge_three
   have hne' : γ ≠ -δ := by
     rintro h
     have hδγ : δ = -γ := by rw [h]; simp
-    rw [hδγ, iform_neg_left] at hδpos
+    rw [hδγ, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst] at hδpos
     linarith
   have h0 : 0 ≤ iform γ δ := by
-    rcases SimplyLacedCover.iform_mem TwistedE6Cover.simplyLaced_E6 hγ.1 hδ.1 hγδ hne' with
+    rcases SimplyLacedCover.iform_mem RootTorus.symmetrizer_E6 hγ.1 hδ.1 hγδ hne' with
       h' | h' | h'
     · exfalso
       have hr : IsRoot .E6 (γ + δ) :=
-        SimplyLacedCover.isRoot_add TwistedE6Cover.simplyLaced_E6 hγ.1 hδ.1 h'
+        SimplyLacedCover.isRoot_add RootTorus.symmetrizer_E6 hγ.1 hδ.1 h'
       exact e6rz_not_isRoot_nsmul_add hγ hδ h (a := 1) (b := 1) le_rfl le_rfl
         (by simpa using hr)
     · exact le_of_eq h'.symm
@@ -173,10 +162,10 @@ private theorem e6rz_pinnedX_commute_of_not_isRoot_add
     (hγδ : γ ≠ δ) (hne' : γ ≠ -δ) (hnot : ¬ IsRoot .E6 (γ + δ)) (c d : F2) :
     pinnedX .E6 F2 γ c * pinnedX .E6 F2 δ d = pinnedX .E6 F2 δ d * pinnedX .E6 F2 γ c := by
   have h0 : 0 ≤ iform γ δ := by
-    rcases SimplyLacedCover.iform_mem TwistedE6Cover.simplyLaced_E6 hγ.1 hδ.1 hγδ hne' with
+    rcases SimplyLacedCover.iform_mem RootTorus.symmetrizer_E6 hγ.1 hδ.1 hγδ hne' with
       h' | h' | h'
     · exfalso
-      exact hnot (SimplyLacedCover.isRoot_add TwistedE6Cover.simplyLaced_E6 hγ.1 hδ.1 h')
+      exact hnot (SimplyLacedCover.isRoot_add RootTorus.symmetrizer_E6 hγ.1 hδ.1 h')
     · exact le_of_eq h'.symm
     · exact zero_le_one.trans h'.ge
   exact TwistedE6Cover.commute_pinnedX_of_iform hγ.1 hδ.1 hne' h0 c d
@@ -370,7 +359,7 @@ private theorem e6rz_ne_neg_of_mem_stdL1
   rintro h
   have hδβ : δ = -β := by rw [h]; simp
   have h1 := hδ.2
-  rw [hδβ, iform_neg_left] at h1
+  rw [hδβ, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst] at h1
   have h2 := hβ.2
   omega
 
@@ -602,7 +591,7 @@ private theorem e6rz_z0_indep
     simp [pinnedX_zero]
   have hinj := pinnedX_list_prod_injective (τ := .E6) (R := F2) T.toList T.nodup_toList hLpos
     (fun _ => (1 : F2)) (fun _ => (0 : F2)) hprod
-  obtain ⟨γ0, hγ0⟩ := Finset.nonempty_iff_ne_empty.2 hne
+  obtain ⟨γ0, hγ0⟩ := Finset.ne_empty_iff_nonempty.1 hne
   exact one_ne_zero (hinj γ0 (T.mem_toList.2 hγ0))
 
 private theorem e6rz_z0_prod_image_eq_one

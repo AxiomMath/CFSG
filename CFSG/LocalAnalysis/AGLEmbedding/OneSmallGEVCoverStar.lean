@@ -59,15 +59,6 @@ theorem D1OneSmallData.exists_cover (hd : D1OneSmallData p P M H R Rbar K) {z : 
     exact k.2
   exact ⟨⟨g, hgC, g, hgK, rfl⟩, Subtype.ext hgk⟩
 
-theorem inf_centralizer_eq_bot_of_center {X : Type*} [Group X] {L : Subgroup X}
-    (hZ : Subgroup.center L = ⊥) : L ⊓ Subgroup.centralizer (L : Set X) = ⊥ := by
-  refine (Subgroup.eq_bot_iff_forall _).mpr fun c hc' => ?_
-  have hcen : (⟨c, hc'.1⟩ : L) ∈ Subgroup.center L :=
-    Subgroup.mem_center_iff.mpr fun k =>
-      Subtype.ext (Subgroup.mem_centralizer_iff.mp hc'.2 k k.2)
-  rw [hZ, Subgroup.mem_bot] at hcen
-  exact congrArg Subtype.val hcen
-
 theorem lt_card_of_not_isCyclic [Fact p.Prime] {X : Type*} [Group X] [Finite X]
     {T : Subgroup X} (hT : IsPGroup p T) (hnc : ¬ IsCyclic T) : p < Nat.card T := by
   obtain ⟨n, hn⟩ := hT.exists_card_eq
@@ -104,7 +95,7 @@ theorem D1OneSmallData.mem_centralizer_of_mem_sup_star (hd : D1OneSmallData p P 
   set C := Subgroup.centralizer (Ks : Set (Hs ⧸ primeComplementCore (G := Hs) p)) with hC
   have hKn : Ks.Normal := hds.cfg.red.normal_of_rankOne hds.comp hds.noncyclic
   have hCn : C.Normal := Subgroup.normal_centralizer
-  have hKC : Ks ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center hds.center
+  have hKC : Ks ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center_eq_bot hds.center
   have hcomm : ∀ x ∈ Ks, ∀ y ∈ C, x * y = y * x := fun x hx y hy =>
     Subgroup.mem_centralizer_iff.mp hy x hx
   obtain ⟨k, hk, c, hc, hkc⟩ := Subgroup.mem_sup_of_normal_left.mp hin
@@ -163,7 +154,7 @@ theorem D1OneSmallData.mem_centralizer_of_mem_sup_star (hd : D1OneSmallData p P 
     exact congrArg (QuotientGroup.mk' _) h1
   obtain ⟨T₁, hT₁, -⟩ := hd.exists_sylow
   obtain ⟨Ts, hTs⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbars
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hds.comp.2.1
+    (IsSubnormal.mathlib hds.comp.2.1
       Subgroup.IsSubnormal.top)
   obtain ⟨Tc, hTc⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbars hCn.isSubnormal
   have hm : ∀ S : Sylow p K, Nat.card ((Rbar : Subgroup (H ⧸ primeComplementCore (G := H) p)) ⊓

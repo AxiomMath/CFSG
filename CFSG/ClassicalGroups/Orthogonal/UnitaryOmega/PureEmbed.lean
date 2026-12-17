@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Stroth80.GriessOrthSmall
 public import CFSG.RankThree.GF2n.Smith81.OrthE2MinusTwo
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.Blocks
 public import CFSG.LieType.SeitzGeneration.ExcHigh.SpinFrameToral
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -546,7 +547,7 @@ private theorem planeSupport_polarNondegOn (S : Finset (Fin n)) :
 
 private theorem pureSupport_nondegenerate (e : Fin k ↪ Fin n) :
     (polarBilin ((normHypForm E n).comp (pureSupport e).subtype)).Nondegenerate :=
-  CFSG.LieType.SeitzGeneration.OrthBlk.nondegenerate_of_polarNondegOn
+  LieType.SeitzGeneration.nondegenerate_restrict
     (planeSupport_polarNondegOn E (Finset.univ.map e))
 
 private theorem snd_eq_zero_of_mem_suppPerp (e : Fin k ↪ Fin n)
@@ -600,7 +601,7 @@ private theorem pureEmb_eq_orthExtend (e : Fin k ↪ Fin n) (g : orthDerived (Qn
   change _ = orthExtend hcompl _
   apply LinearEquiv.ext
   intro v
-  obtain ⟨a, ha, w, hw, rfl⟩ := suppExists_add_of_isCompl hcompl v
+  obtain ⟨a, ha, w, hw, rfl⟩ := exists_add_eq_of_isCompl hcompl v
   rw [map_add, map_add]
   have h1 : ((orthExtend hcompl (CFSG.RankThree.PartOne.linConj (planeEquiv e)
       (g : (Fin k → K) ≃ₗ[F] (Fin k → K)))) a) =
@@ -989,7 +990,7 @@ theorem map_normPureBlock_tauConj {n : ℕ} (j : Fin n) (S : Finset (Fin n)) :
   let H := supportedDerived (normHypForm E n) (planeSupport S)
   have hH : H ≤ normOmega E n :=
     supportedDerived_le_orthDerived_of_regular
-      (CFSG.LieType.SeitzGeneration.OrthBlk.nondegenerate_of_polarNondegOn
+      (LieType.SeitzGeneration.nondegenerate_restrict
         (planeSupport_polarNondegOn E S))
   have hHmap : H.map
       (MulAut.conj (hypExt (K := F) (W := Fin n → K) (tauAt E j))).toMonoidHom = H :=
@@ -1005,7 +1006,7 @@ theorem map_normBlock_tauConj {n : ℕ} (j : Fin n) (S : Finset (Fin n)) :
     (coordSupport (LinearEquiv.refl F ((F × F) × (Fin n → K))) S)
   have hH : H ≤ normOmega E n :=
     supportedDerived_le_orthDerived_of_regular
-      (CFSG.LieType.SeitzGeneration.OrthBlk.nondegenerate_of_polarNondegOn
+      (LieType.SeitzGeneration.nondegenerate_restrict
         (coordSupport_polarNondegOn (ψ := LinearEquiv.refl F ((F × F) × (Fin n → K)))
           (hψ := normHypForm_apply_coord E n)
           (hQ := normHypForm_polarBilin_nondegenerate E n)

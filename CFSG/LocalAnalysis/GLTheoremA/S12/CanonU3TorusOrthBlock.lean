@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.SympOrthOrthIdent
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonU3TorusSU3
 public import CFSG.LocalAnalysis.StandardType.UnitaryCenterOrders
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -73,7 +75,7 @@ theorem commute_of_commute_specialMat {K : Type} [Field K] {V : Type}
     rw [orbitSpace, ← hself, sup_idem]
   have hcompl : IsCompl (primaryComponent y.toLinearMap h) (othersSpace y.toLinearMap h) := by
     simpa only [horb] using hy.isCompl_orbit_others hh
-  obtain ⟨u, hu, r, hr, rfl⟩ := CFSG.RankThree.PartOne.KCOrthogonal.exists_add_of_isCompl hcompl v
+  obtain ⟨u, hu, r, hr, rfl⟩ := exists_add_of_isCompl hcompl v
   rw [mul_apply_eq_comp, mul_apply_eq_comp, map_add, map_add, map_add, map_add]
   rw [hkey ⟨u, hu⟩, hkey' r hr]
 
@@ -275,7 +277,7 @@ theorem not_isSolvable_and_of_specialBlock {K : Type} [Field K] [Finite K] {V : 
     rw [hzk] at hAz
     exact hAz.eq.symm
   have h3 : 3 ∣ 2 ^ m + 1 :=
-    CFSG.StandardType.UnitaryCenter.three_dvd_two_pow_add_one_of_odd hm
+    three_dvd_two_pow_add_one hm
   have hnot := not_isSolvable_and_of_unitary_three hE hm2 h3 hu₁ hu₂ hM₁3 hM₂3 hc
     (by
       intro k

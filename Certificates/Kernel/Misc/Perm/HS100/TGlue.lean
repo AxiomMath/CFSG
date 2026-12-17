@@ -3,6 +3,11 @@ module
 public import Certificates.Kernel.Misc.Perm.HS100.TChecks
 public import Certificates.Kernel.Misc.Perm.HS100.NGlue
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.Spor.PK.Basic_2
+import CFSG.Shared.Init.Data.Nat.Package
 
 set_option maxRecDepth 400000
 
@@ -18,39 +23,15 @@ open CFSG.KC.Misc.ArrEnum (permB pp_of_permB memK fixK anyNP_eq)
 open CFSG.KC.LQT.P (anyN)
 
 open CertificateChecks.KernelMisc.HS100
-open CertificateChecks.KernelMisc.HS100.Five (eqA_F hidA pidPP and_of commA_F)
+open CertificateChecks.KernelMisc.HS100.Five (eqA_F hidA pidPP commA_F)
 
 open CertificateChecks.KernelMisc.HS100.S0 (listOf any_eq cK cK_eq Z0 ppZ fixCnt_eq)
 
 open CertificateChecks.KernelMisc.HS100.N (zasConj_unpack pZ)
 
 
-theorem allN_congr {n : ℕ} {f g : ℕ → Bool} (h : ∀ i < n, f i = g i) : allN n f = allN n g := by
-  apply Bool.eq_iff_iff.2
-  constructor
-  · intro hf
-    exact CFSG.KS.PackFld.allN_of_forall fun i hi => (h i hi) ▸ allN_spec hf i hi
-  · intro hg
-    exact CFSG.KS.PackFld.allN_of_forall fun i hi => (h i hi).symm ▸ allN_spec hg i hi
-
-theorem allN_range {n : ℕ} {f : ℕ → Bool} : allN n f = (List.range n).all f := by
-  apply Bool.eq_iff_iff.2
-  rw [List.all_eq_true]
-  constructor
-  · intro h i hi
-    exact allN_spec h i (List.mem_range.1 hi)
-  · intro h
-    exact CFSG.KS.PackFld.allN_of_forall fun i hi => h i (List.mem_range.2 hi)
-
-theorem any_congr' {α : Type} {f g : α → Bool} :
-    ∀ {l : List α}, (∀ x ∈ l, f x = g x) → l.any f = l.any g
-  | [], _ => rfl
-  | a :: l, h => by
-    rw [List.any_cons, List.any_cons, h a List.mem_cons_self,
-      any_congr' fun x hx => h x (List.mem_cons_of_mem _ hx)]
-
 theorem perms' : (∀ k < 3, permB 100 7 (TX.F k) = true) ∧ (∀ k < 32, permB 100 7 (EA.F k) = true) :=
-  ⟨fun k hk => allN_spec (and_of perms).1 k hk, fun k hk => allN_spec (and_of perms).2 k hk⟩
+  ⟨fun k hk => allN_spec (CFSG.and_of perms).1 k hk, fun k hk => allN_spec (CFSG.and_of perms).2 k hk⟩
 
 theorem nums' : TT.ng = 3 ∧ TT.N = 512 ∧ (∀ k < 3, TT.G k = TX.F k) ∧
     E0.ng = 4 ∧ E0.N = 16 ∧ E1.ng = 4 ∧ E1.N = 16 ∧ E2.ng = 4 ∧ E2.N = 16 ∧ E3.ng = 4 ∧ E3.N = 16 ∧
@@ -73,8 +54,6 @@ theorem e_get {j : ℕ} (hj : j < 8) : ∀ k < 4, (zasEGens j)[k]! = unpack 100 
   rw [zasEGens, getElem!_pos _ k (by simpa using hk), Array.getElem_ofFn, EA.eq]
   have h32 : 4 * j + k < 32 := by omega
   exact hexTable3_sound EA.all (4 * j + k) h32
-
-theorem z_eq : s5Z = unpack 100 7 Z0 := S0.z0_eq
 
 theorem cZ : canonK 100 7 (mask 7) (100 * 7) Z0 = true := ppZ.1
 
@@ -221,7 +200,7 @@ theorem cI {j : ℕ} (hj : j < 87) : canonK 100 7 (mask 7) (100 * 7) (TT.T (TTI 
 theorem memL2_eq {a : ℕ} (ha : canonK 100 7 (mask 7) (100 * 7) a = true) :
     zasMemL [idA 100, s5Z] (unpack 100 7 a) = (Nat.beq a (pidn 100 7) || Nat.beq a Z0) := by
   simp only [zasMemL, List.any_cons, List.any_nil, Bool.or_false]
-  rw [hidA, z_eq, eqA_F ha pidPP.1, eqA_F ha cZ]
+  rw [hidA, Sp.z_eq, eqA_F ha pidPP.1, eqA_F ha cZ]
 
 theorem comm_eq {a b : ℕ} (ha : canonK 100 7 (mask 7) (100 * 7) a = true)
     (hb : canonK 100 7 (mask 7) (100 * 7) b = true) :
@@ -233,7 +212,7 @@ theorem k2_eq {a b : ℕ} (ha : canonK 100 7 (mask 7) (100 * 7) a = true)
     (hb : canonK 100 7 (mask 7) (100 * 7) b = true) :
     zasMemL (zasK2 (unpack 100 7 a)) (unpack 100 7 b) = inK2 a b := by
   simp only [zasMemL, zasK2, List.any_cons, List.any_nil, Bool.or_false]
-  rw [hidA, z_eq, compA_unpack cZ ha, eqA_F hb pidPP.1, eqA_F hb cZ, eqA_F hb ha,
+  rw [hidA, Sp.z_eq, compA_unpack cZ ha, eqA_F hb pidPP.1, eqA_F hb cZ, eqA_F hb ha,
     eqA_F hb (canonK_pcomp cZ ha), inK2]
   simp only [Bool.or_assoc]
 
@@ -245,7 +224,7 @@ theorem k3_eq {a b c : ℕ} (ha : canonK 100 7 (mask 7) (100 * 7) a = true)
   simp only [zasMemL, zasK2] at e
   simp only [zasMemL, zasK3, zasK2, List.any_append, List.map_cons, List.map_nil, List.any_cons,
     List.any_nil, Bool.or_false] at e ⊢
-  rw [e, hidA, z_eq, compA_unpack cZ ha, compA_unpack hb pidPP.1, compA_unpack hb cZ,
+  rw [e, hidA, Sp.z_eq, compA_unpack cZ ha, compA_unpack hb pidPP.1, compA_unpack hb cZ,
     compA_unpack hb ha, compA_unpack hb (canonK_pcomp cZ ha), eqA_F hc (canonK_pcomp hb pidPP.1),
     eqA_F hc (canonK_pcomp hb cZ), eqA_F hc (canonK_pcomp hb ha),
     eqA_F hc (canonK_pcomp hb (canonK_pcomp cZ ha)), inK3]
@@ -256,7 +235,7 @@ theorem some_eq {a b c : ℕ} (ha : canonK 100 7 (mask 7) (100 * 7) a = true)
     (hc : canonK 100 7 (mask 7) (100 * 7) c = true) :
     zasInSome (unpack 100 7 a) (unpack 100 7 b) (unpack 100 7 c) = inSome a b c := by
   rw [zasInSome, inSome, anyNP_eq]
-  apply any_congr'
+  apply CFSG.any_congr_mem4
   intro j hj
   have hj' := List.mem_range.1 hj
   rw [eMem hj' ha, eMem hj' hb, eMem hj' hc]
@@ -267,23 +246,23 @@ theorem loop : (zasInvs.all fun a => zasMemL [idA 100, s5Z] a || zasInvs.all fun
          zasInvs.all fun c => !zasComm a c || !zasComm b c || zasMemL k3 c || zasInSome a b c)) =
     true := by
   rw [invs_all, ← uniq]
-  apply allN_congr
+  apply CFSG.KC.U43Case.allN_congr
   intro ja hja
   have ca := cI hja
   unfold uniqAt
-  rw [CFSG.KC.ConjOrb.strictB_eq, memL2_eq ca, invs_all]
+  rw [CFSG.KS.Raw.strictB_eq, memL2_eq ca, invs_all]
   congr 1
-  apply allN_congr
+  apply CFSG.KC.U43Case.allN_congr
   intro jb hjb
   have cb := cI hjb
-  rw [CFSG.KC.ConjOrb.strictB_eq, comm_eq ca cb, k2_eq ca cb]
+  rw [CFSG.KS.Raw.strictB_eq, comm_eq ca cb, k2_eq ca cb]
   dsimp only
   rw [invs_all]
   congr 1
-  apply allN_congr
+  apply CFSG.KC.U43Case.allN_congr
   intro jc hjc
   have cc := cI hjc
-  rw [CFSG.KC.ConjOrb.strictB_eq, comm_eq ca cc, comm_eq cb cc, k3_eq ca cb cc, some_eq ca cb cc]
+  rw [CFSG.KS.Raw.strictB_eq, comm_eq ca cc, comm_eq cb cc, k3_eq ca cb cc, some_eq ca cb cc]
 
 theorem fp_eq (p : ℕ) : zasFp (unpack 100 7 p) = fixK 100 7 p := fixCnt_eq p
 
@@ -292,21 +271,21 @@ theorem fixes_at {j : ℕ} (hj : j < 8) (h : (Nat.beq j 0 || Nat.beq j 5) = fals
   have h1 := allN_spec fixes j hj
   rw [h, Bool.false_or, anyNP_eq] at h1
   rw [listOf (ePin hj).2.1, List.any_map]
-  refine (any_congr' fun i hi => ?_).trans h1
+  refine (CFSG.any_congr_mem4 fun i hi => ?_).trans h1
   have c := (ePin hj).2.2 i (List.mem_range.1 hi)
   simp only [Function.comp_apply]
-  rw [hidA, eqA_F c pidPP.1, z_eq, fp_eq, fp_eq, bne, S0.beq_nat]
+  rw [hidA, eqA_F c pidPP.1, Sp.z_eq, fp_eq, fp_eq, bne, CFSG.KC.NatBuckets.beqN]
 
 theorem conj_any : (zasTCert.pts.toList.any fun t => (List.range 4).all fun k =>
     zasMem (zasEC zasSpecIdx.2) (zasConj t (zasEGens zasSpecIdx.1)[k]!)) = true := by
   rw [listOf tPin.2, List.any_map]
   have h := conjE
   rw [anyNP_eq] at h
-  refine (any_congr' fun i hi => ?_).trans (by rw [← nums'.2.1] at h; exact h)
+  refine (CFSG.any_congr_mem4 fun i hi => ?_).trans (by rw [← nums'.2.1] at h; exact h)
   have hi' : i < 512 := by rw [← nums'.2.1]; exact List.mem_range.1 hi
   simp only [Function.comp_apply, zasSpecIdx]
   rw [← allN_range]
-  apply allN_congr
+  apply CFSG.KC.U43Case.allN_congr
   intro k hk
   rw [e_get (j := 0) (by norm_num) k hk, show 4 * 0 + k = k by omega, zasConj_unpack (ppTT hi')
     (pp_of_permB sz (perms'.2 _ (by omega))).1]
@@ -314,9 +293,9 @@ theorem conj_any : (zasTCert.pts.toList.any fun t => (List.range 4).all fun k =>
       (pp_of_permB sz (perms'.2 _ (by omega))).1) (ppTT hi').inv.1)
 
 theorem zasUniqOK_true : zasUniqOK = true := by
-  have hz1 : validA 100 s5Z = true := by rw [z_eq]; exact validA_unpack (and_of S0.zperm).1
+  have hz1 : validA 100 s5Z = true := by rw [Sp.z_eq]; exact validA_unpack (CFSG.and_of S0.zperm).1
   have hz2 : eqA 100 s5Z (idA 100) = false := by
-    rw [z_eq, hidA, eqA_F cZ pidPP.1]; exact S0.prods'.2.1
+    rw [Sp.z_eq, hidA, eqA_F cZ pidPP.1]; exact S0.prods'.2.1
   have hsz : (zasTCert.pts.size == 512) = true := by
     rw [tPin.2, Array.size_ofFn, nums'.2.1]; rfl
   have he : ((List.range 8).all fun j =>
@@ -325,14 +304,14 @@ theorem zasUniqOK_true : zasUniqOK = true := by
     rw [List.all_eq_true]
     intro j hj
     have hj' := List.mem_range.1 hj
-    rw [(ePin hj').1, (ePin hj').2.1, Array.size_ofFn, z_eq, eMem hj' cZ, allN_spec zmem j hj']
+    rw [(ePin hj').1, (ePin hj').2.1, Array.size_ofFn, Sp.z_eq, eMem hj' cZ, allN_spec zmem j hj']
     rfl
   have hf : ((List.range 8).all fun j => j == zasSpecIdx.1 || j == zasSpecIdx.2 ||
       (zasEC j).pts.toList.any fun w => !eqA 100 w (idA 100) && zasFp w != zasFp s5Z) = true := by
     rw [List.all_eq_true]
     intro j hj
     have hj' := List.mem_range.1 hj
-    simp only [zasSpecIdx, S0.beq_nat]
+    simp only [zasSpecIdx, CFSG.KC.NatBuckets.beqN]
     cases e : (Nat.beq j 0 || Nat.beq j 5)
     · rw [Bool.false_or]; exact fixes_at hj' e
     · rfl

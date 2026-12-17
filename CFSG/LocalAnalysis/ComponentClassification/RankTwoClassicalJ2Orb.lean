@@ -34,9 +34,6 @@ theorem arr_eq_of_rep {t u : Array ℕ} {g : Equiv.Perm (Fin 315)} (hts : t.size
   rw [getElem!_pos u i (by omega)] at e2
   rw [e1, e2]
 
-theorem conjW_size (w : ℕ) (x : Array ℕ) : (conjW w x).size = 315 := by
-  simp [conjW, conjA, compA]
-
 
 theorem cperm_mem {a b c : ℕ} (ha : a < 315) (hb : b < 160) (hc : c < 12) :
     cperm a b c ∈ CFSG.ComponentClassification.J2Cover.P := by

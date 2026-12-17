@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.ReeOrder.WardLocal.Outer
 public import CFSG.Walter.ReeOrder.WardLocal.Five
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.MonsterB.NatBfsSound
 public import CFSG.Monster.B.CTIB.Cert
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas_2
+import CFSG.Shared.Init.Data.Range.Basic
 
 public section
 
@@ -22,9 +26,6 @@ theorem forIn_id_eq_foldl {β : Type} (l : List ℕ) (init : β) (f : ℕ → β
     obtain ⟨c, hc⟩ := h a init
     rw [List.forIn_cons, List.foldl_cons, hc]
     exact ih c
-
-theorem range_size (n : ℕ) : [:n].size = n := by
-  simp [Std.Legacy.Range.size]
 
 @[expose] def cInner (act : ℕ → ℕ → ℕ) (p i : ℕ)
     (s : Std.HashMap ℕ ℕ × Array ℕ × Array ℕ × Array ℕ × Array ℕ) (k : ℕ) :
@@ -55,7 +56,7 @@ theorem native_natBfs_fold (act : ℕ → ℕ → ℕ) (ngen root fuel : ℕ) :
           ((∅ : Std.HashMap ℕ ℕ).insert root 0, #[root], #[0], #[0], #[])).2.2.2.1) := by
   unfold Native.natBfs
   dsimp only
-  rw [Std.Legacy.Range.forIn_eq_forIn_range', forIn_id_eq_foldl, range_size]
+  rw [Std.Legacy.Range.forIn_eq_forIn_range', forIn_id_eq_foldl, Misc.Lines.legacyRange_size]
   · rw [List.foldl_ext _ (cOuter act ngen) _ fun s i _ => ?_]
     · rfl
     obtain ⟨idx, pts, par, lab, edges⟩ := s
@@ -63,7 +64,7 @@ theorem native_natBfs_fold (act : ℕ → ℕ → ℕ) (ngen root fuel : ℕ) :
     dsimp only
     by_cases hi : i < pts.size
     · simp only [hi, ↓reduceIte]
-      rw [Std.Legacy.Range.forIn_eq_forIn_range', forIn_id_eq_foldl, range_size]
+      rw [Std.Legacy.Range.forIn_eq_forIn_range', forIn_id_eq_foldl, Misc.Lines.legacyRange_size]
       · rw [List.foldl_ext _ (cInner act pts[i]! i) _ fun s k _ => ?_]
         · rfl
         obtain ⟨idx', pts', par', lab', row'⟩ := s
@@ -90,7 +91,7 @@ theorem gF_ext' (act : ℕ → ℕ → ℕ) (i k : ℕ) (pts : Array ℕ) (par l
   simp only [gF]
   split
   · exact ⟨le_rfl, fun _ _ => rfl⟩
-  · refine ⟨by rw [Array.size_push]; omega, fun j hj => push_get_lt _ _ hj⟩
+  · refine ⟨by rw [Array.size_push]; omega, fun j hj => get!_push_lt _ _ hj⟩
 
 theorem cInner_fold (act : ℕ → ℕ → ℕ) {i : ℕ} {pts : Array ℕ} (hi : i < pts.size)
     (par lab : Array ℕ) (idx : Std.HashMap ℕ ℕ) :

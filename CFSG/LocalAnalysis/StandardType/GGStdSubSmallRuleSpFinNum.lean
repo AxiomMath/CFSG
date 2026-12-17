@@ -2,16 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRuleSpFinRed
 public import CFSG.RankThree.PartOne.S11d.OddAlt
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs_2
 
 public section
 
 namespace CFSG.StandardType.SpFin
 
 open Module CFSG.StandardType.TwoThree CFSG.Assembly TableB
-
-theorem add_self_eq_zero_mod (K : Type) [Field K] [CharP K 2] {V : Type} [AddCommGroup V]
-    [Module K V] (v : V) : v + v = 0 := by
-  rw [← two_smul K v, show (2 : K) = 0 from CharP.cast_eq_zero K 2, zero_smul]
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V]
@@ -32,7 +30,7 @@ theorem card_sq_le_sub (hK : Nat.card K = 2) (B : LinearMap.BilinForm K V) (hB :
     Nat.card X ^ 2 ≤ 3 ^ (finrank K W - finrank K T) *
       Nat.card (X ⊓ fixG W : Subgroup (Module.End K V)ˣ) ^ 2 := by
   classical
-  have := finite_units_end (K := K) (V := V)
+  have := finite_endUnits (k := K) (S := V)
   set S := W ⊓ B.orthogonal T with hS
   have hSX : ∀ x ∈ X, ∀ s ∈ S, (x : Module.End K V) s ∈ S := by
     intro x hx s hs
@@ -80,7 +78,7 @@ theorem card_sq_le_sub (hK : Nat.card K = 2) (B : LinearMap.BilinForm K V) (hB :
     have h4 : (g : Module.End K V) u = u := hguS u huS'
     rw [hu, map_sub] at h4
     have h5 : (g : Module.End K V) ((g : Module.End K V) w) = w := by
-      have hv2 := add_self_eq_zero_mod K (V := V)
+      have hv2 := vec_add_self K (V := V)
       calc (g : Module.End K V) ((g : Module.End K V) w)
           = ((g : Module.End K V) ((g : Module.End K V) w) - (g : Module.End K V) w) +
             (g : Module.End K V) w := by abel
@@ -239,7 +237,7 @@ theorem splitTI {x₀ : (Module.End K V)ˣ}
     have hmem : t + a + b ∈ T ⊓ LinearMap.ker ((x₀ : Module.End K V) - 1) := ⟨hv1T, hv1K⟩
     rw [this, Submodule.mem_bot] at hmem
     exact hmem
-  have h2 := add_self_eq_zero_mod K (V := V)
+  have h2 := vec_add_self K (V := V)
   have htr : t ∈ LinearMap.range ((x₀ : Module.End K V) - 1) := by
     refine ⟨a, ?_⟩
     rw [LinearMap.sub_apply, one_apply_eq_self, ← hb, sub_eq_add_neg,
@@ -271,7 +269,7 @@ theorem lemI (hK : Nat.card K = 2) {B : LinearMap.BilinForm K V} (hB : B.Nondege
         3 ^ (n - 2) ≤ Nat.card (X ⊓ fixG (LinearMap.range ((x₀ : Module.End K V) - 1)) :
           Subgroup (Module.End K V)ˣ)) := by
   classical
-  have := finite_units_end (K := K) (V := V)
+  have := finite_endUnits (k := K) (S := V)
   set Vp := LinearMap.ker ((x₀ : Module.End K V) - 1) with hVp
   set Vm := LinearMap.range ((x₀ : Module.End K V) - 1) with hVm
   have hx3 : x₀ ^ 3 = 1 := hX.exp x₀ hx₀
@@ -381,7 +379,7 @@ theorem lemII (hK : Nat.card K = 2) {B : LinearMap.BilinForm K V} (hB : B.Nondeg
     finrank K (LinearMap.ker ((x₀ : Module.End K V) - 1)) ≤ 2 ∧
       ∀ g ∈ X, g ∈ fixG (LinearMap.ker ((x₀ : Module.End K V) - 1)) := by
   classical
-  have := finite_units_end (K := K) (V := V)
+  have := finite_endUnits (k := K) (S := V)
   set Vp := LinearMap.ker ((x₀ : Module.End K V) - 1) with hVp
   set Vm := LinearMap.range ((x₀ : Module.End K V) - 1) with hVm
   have hx3 : x₀ ^ 3 = 1 := hX.exp x₀ hx₀

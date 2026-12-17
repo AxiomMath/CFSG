@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24EngH
 public import CFSG.ClassicalInvolution.Asc77.AscS24BHCent
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -123,7 +124,7 @@ theorem s_mem_normalizer_B {s : G} (hs : s ∈ H.T₃) (hsU : s ∉ Subgroup.zpo
   have hsj : s * H.C.D.F.j * s⁻¹ = H.C.D.F.j := by
     rw [(e189_commute_of_mem H.C.hjJ (H.hT.1 hs)).symm]; group
   have hsa : s * H.a * s⁻¹ = H.a := by rw [H.comm_T hs]; group
-  refine mem_normalizer_closure fun x hx => ?_
+  refine mem_normalizer_of_maps_gens fun x hx => ?_
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with h | h | h <;> rw [h]
   · have e : s * (H.C.D.F.j * H.a) * s⁻¹ = (s * H.C.D.F.j * s⁻¹) * (s * H.a * s⁻¹) := by group

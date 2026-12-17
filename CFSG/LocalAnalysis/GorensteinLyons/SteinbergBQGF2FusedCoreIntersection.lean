@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBKGF2CriticalQuotientWidth
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCTICommutingCenterWidth
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -84,7 +85,7 @@ theorem critical_form_data
     (subgroupOfEquivOfLe hDM).symm).trans (MulEquiv.subgroupCongr hD'.symm)
   have hcard : Nat.card (D ⧸ center D) = Nat.card (Additive (D' ⧸ center D')) :=
     Nat.card_congr
-      ((QuotientGroup.congr _ _ e (TICommutingCenters.center_map_equiv e)).toEquiv.trans
+      ((QuotientGroup.congr _ _ e (center_map_mulEquiv e)).toEquiv.trans
         Additive.ofMul)
   have h2 := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive (D' ⧸ center D'))
   rw [Nat.card_zmod, hw, ← hcard, hu] at h2

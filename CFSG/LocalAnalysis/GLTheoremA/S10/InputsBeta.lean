@@ -72,3 +72,27 @@ structure I158At (G : Type) [Group G] [Finite G] : Prop where
     FieldOn 3 g (GLAPLayer 3 (M ⊓ Subgroup.centralizer ({y} : Set G)))
 
 end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CatB.I1015
+open CFSG.Yardstones.Md0ec50421ce4
+open TauCeti
+
+public theorem lieIndex_isU6n {S : Type} [Group S] {n : ℕ} (h : catalogIs S (S10.isU6n n)) :
+    ∃ (q : PrimePower) (hv : (LieTypeIndex.twistedA 5 q).Valid), q.p = 2 ∧ q.exponent = n ∧
+      Nonempty (S ≃* ValidLieTypeIndex.Group ⟨.twistedA 5 q, hv⟩) := by
+  obtain ⟨d, hv, hP, ⟨e⟩⟩ := exists_lieIndex h
+  cases d with
+  | twistedA r q =>
+    rcases r with _ | _ | _ | _ | _ | _ | r
+    · exact hP.elim
+    · exact hP.elim
+    · exact hP.elim
+    · exact hP.elim
+    · exact hP.elim
+    · exact ⟨q, hv, hP.1, hP.2, ⟨e⟩⟩
+    · exact hP.elim
+  | _ => exact hP.elim
+
+end CFSG.LocalAnalysis.GLTheoremA.CatB.I1015

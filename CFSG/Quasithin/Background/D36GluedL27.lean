@@ -7,6 +7,7 @@ import CFSG.Quasithin.Background.D36GluedBig
 import CFSG.Quasithin.Background.F918J3
 import CFSG.Quasithin.Background.F918Z4bPrime
 import CFSG.ClassicalInvolution.Q3.TL4D1ML32B
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -15,18 +16,6 @@ namespace CFSG.Quasithin
 open scoped commutatorElement
 
 section Perfect
-
-theorem commutator_eq_top_of_simple {G : Type} [Group G] (hsimple : IsSimpleGroup G)
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : commutator G = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    apply hab
-    have hmem : ⁅a, b⁆ ∈ commutator G :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at hmem
-    exact commutatorElement_eq_one_iff_mul_comm.mp hmem
-  · exact h
 
 variable {Y : Type} [CommGroup Y] {L₀ : Subgroup (MulAut Y)}
 
@@ -251,7 +240,7 @@ theorem false_of_l27 (h : GluedSwap X A U U') (hY : ∀ y : Y, y ^ 2 = 1) (hL₀
     (hsimple : IsSimpleGroup ↥L₀) (hnonab : ∃ a b : ↥L₀, a * b ≠ b * a)
     (hiso : Nonempty (↥L₀ ≃* L3.Γ)) (hUcomm : commV L₀ = U) (hAut : AutRankLe ↥L₀ 2) : False := by
   obtain ⟨e⟩ := hiso
-  have hperf := commutator_eq_top_of_simple hsimple hnonab
+  have hperf := GH74.GLS.TwoThin.commutator_eq_top_of_simple hsimple hnonab
   have hZ := le_stabSub_inf_fixV hL₀U
   have hZU : U ⊓ fixV L₀ ≤ U := inf_le_left
   have hM2 : ∀ a : Sec U (U ⊓ fixV L₀), a ^ 2 = 1 := by
@@ -319,7 +308,7 @@ end GluedSwap
 end Glued
 
 theorem nonab_of_equiv_sl3 {G : Type} [Group G] (e : G ≃* L3.Γ) : ∃ a b : G, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := L3Fin.nonabelian
+  obtain ⟨a, b, hab⟩ := L3Split.L3_not_comm
   refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
   have := congrArg e h
   simpa using this
@@ -330,7 +319,7 @@ theorem d36GluedDiagL27_of_L38 (hL38 : D3L38) : D36GluedDiagL27 := by
   obtain ⟨e₃⟩ := nonempty_equiv_sl3_of_isPSL hL27
   have : IsSimpleGroup L3.Γ := CFSG.ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hsimple : IsSimpleGroup ↥L := MulEquiv.isSimpleGroup e₃
-  have hLstab : L ≤ stabSub (orbSup T V) := (d36t_L_le_Mp n).trans (d36t_Mp_le_stab_orbSup n)
+  have hLstab : L ≤ stabSub (orbSup T V) := (d36_L_le_Mp n).trans (Mp_le_stab_orbSupQ2 n)
   have hLU : L ≤ stabSub (commSub (orbSup T V) L) := by
     intro l hl u
     constructor

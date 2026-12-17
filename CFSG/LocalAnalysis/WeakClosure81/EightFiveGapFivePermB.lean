@@ -4,42 +4,21 @@ public import Mathlib.GroupTheory.Perm.ViaEmbedding
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open Equiv Equiv.Perm Subgroup
-
-theorem w85g_orderOf_eq_six_of_pow {G : Type*} [Group G] {f : G}
-    (h6 : f ^ 6 = 1) (h2 : f ^ 2 ≠ 1) (h3 : f ^ 3 ≠ 1) : orderOf f = 6 := by
-  have hdvd : orderOf f ∣ 6 := orderOf_dvd_of_pow_eq_one h6
-  have hle : orderOf f ≤ 6 := Nat.le_of_dvd (by norm_num) hdvd
-  have hpos : 0 < orderOf f := by
-    rw [orderOf_pos_iff]
-    exact isOfFinOrder_iff_pow_eq_one.mpr ⟨6, by norm_num, h6⟩
-  have h1 : orderOf f ≠ 1 := by
-    intro h
-    exact h2 (by rw [orderOf_eq_one_iff.mp h]; simp)
-  have h2' : orderOf f ≠ 2 := by
-    intro h
-    exact h2 (by rw [← h]; exact pow_orderOf_eq_one f)
-  have h3' : orderOf f ≠ 3 := by
-    intro h
-    exact h3 (by rw [← h]; exact pow_orderOf_eq_one f)
-  have h4 : orderOf f ≠ 4 := by
-    intro h
-    obtain ⟨k, hk⟩ : 4 ∣ 6 := h ▸ hdvd
-    omega
-  have h5 : orderOf f ≠ 5 := by
-    intro h
-    obtain ⟨k, hk⟩ : 5 ∣ 6 := h ▸ hdvd
-    omega
-  omega
 
 theorem w85g_injective_of_nodup7 {α : Type} [DecidableEq α] {a1 b1 a2 b2 a3 b3 x : α}
     (h : [a1, b1, a2, b2, a3, b3, x].Nodup) :
@@ -50,44 +29,44 @@ theorem w85g_injective_of_nodup7 {α : Type} [DecidableEq α] {a1 b1 a2 b2 a3 b3
 
 theorem w85g_exists_fixed_embedding {α : Type} [Fintype α] [DecidableEq α] {τ : Perm α} (hτ : τ * τ
     = 1)
-    (h6 : 6 ≤ τ.support.card) {x : α} (hx : τ x = x) :
+    (h6 : 6 ≤ τ.supportFinset.card) {x : α} (hx : τ x = x) :
     ∃ p : Fin 7 ↪ α,
       ∀ i, τ (p i) = p ((swap 0 1 * swap 2 3 * swap 4 5 : Perm (Fin 7)) i) := by
   have hττ : ∀ y, τ (τ y) = y := by
     intro y
     have := congrArg (fun g : Perm α => g y) hτ
     simpa [Equiv.Perm.mul_apply] using this
-  have hpartner : ∀ y ∈ τ.support, τ y ∈ τ.support := by
+  have hpartner : ∀ y ∈ τ.supportFinset, τ y ∈ τ.supportFinset := by
     intro y hy
-    rw [Equiv.Perm.mem_support] at hy ⊢
+    rw [Equiv.Perm.mem_supportFinset_iff] at hy ⊢
     rw [hττ y]
     exact Ne.symm hy
-  obtain ⟨a1, ha1⟩ := Finset.card_pos.mp (by omega : 0 < τ.support.card)
-  have ha1ne : τ a1 ≠ a1 := (Equiv.Perm.mem_support).mp ha1
-  have hb1 : τ a1 ∈ τ.support.erase a1 := by
+  obtain ⟨a1, ha1⟩ := Finset.card_pos.mp (by omega : 0 < τ.supportFinset.card)
+  have ha1ne : τ a1 ≠ a1 := (Equiv.Perm.mem_supportFinset_iff).mp ha1
+  have hb1 : τ a1 ∈ τ.supportFinset.erase a1 := by
     rw [Finset.mem_erase]
     exact ⟨ha1ne, hpartner a1 ha1⟩
-  have hcard1 : 0 < ((τ.support.erase a1).erase (τ a1)).card := by
+  have hcard1 : 0 < ((τ.supportFinset.erase a1).erase (τ a1)).card := by
     rw [Finset.card_erase_of_mem hb1, Finset.card_erase_of_mem ha1]
     omega
   obtain ⟨a2, ha2⟩ := Finset.card_pos.mp hcard1
-  have ha2mem : a2 ∈ (τ.support.erase a1).erase (τ a1) := ha2
+  have ha2mem : a2 ∈ (τ.supportFinset.erase a1).erase (τ a1) := ha2
   rw [Finset.mem_erase] at ha2
   obtain ⟨ha2b1, ha2⟩ := ha2
   rw [Finset.mem_erase] at ha2
   obtain ⟨ha2a1, ha2supp⟩ := ha2
-  have ha2ne : τ a2 ≠ a2 := (Equiv.Perm.mem_support).mp ha2supp
-  have hb2 : τ a2 ∈ (τ.support.erase a1).erase (τ a1) := by
+  have ha2ne : τ a2 ≠ a2 := (Equiv.Perm.mem_supportFinset_iff).mp ha2supp
+  have hb2 : τ a2 ∈ (τ.supportFinset.erase a1).erase (τ a1) := by
     rw [Finset.mem_erase]
     refine ⟨?_, ?_⟩
     · intro h
       exact ha2a1 (τ.injective h)
     · rw [Finset.mem_erase]
       exact ⟨fun h => ha2b1 (by rw [← hττ a2, h]), hpartner a2 ha2supp⟩
-  have hb2' : τ a2 ∈ ((τ.support.erase a1).erase (τ a1)).erase a2 := by
+  have hb2' : τ a2 ∈ ((τ.supportFinset.erase a1).erase (τ a1)).erase a2 := by
     rw [Finset.mem_erase]
     exact ⟨ha2ne, hb2⟩
-  have hcard2 : 0 < ((((τ.support.erase a1).erase (τ a1)).erase a2).erase (τ a2)).card := by
+  have hcard2 : 0 < ((((τ.supportFinset.erase a1).erase (τ a1)).erase a2).erase (τ a2)).card := by
     rw [Finset.card_erase_of_mem hb2', Finset.card_erase_of_mem ha2mem]
     rw [Finset.card_erase_of_mem hb1, Finset.card_erase_of_mem ha1]
     omega
@@ -100,13 +79,13 @@ theorem w85g_exists_fixed_embedding {α : Type} [Fintype α] [DecidableEq α] {�
   obtain ⟨ha3b1, ha3⟩ := ha3
   rw [Finset.mem_erase] at ha3
   obtain ⟨ha3a1, ha3supp⟩ := ha3
-  have ha3ne : τ a3 ≠ a3 := (Equiv.Perm.mem_support).mp ha3supp
-  have hxnot : x ∉ τ.support := by
-    rw [Equiv.Perm.mem_support]
+  have ha3ne : τ a3 ≠ a3 := (Equiv.Perm.mem_supportFinset_iff).mp ha3supp
+  have hxnot : x ∉ τ.supportFinset := by
+    rw [Equiv.Perm.mem_supportFinset_iff]
     exact fun h => h hx
-  have hb3mem : τ a3 ∈ τ.support := hpartner a3 ha3supp
-  have hb1mem : τ a1 ∈ τ.support := hpartner a1 ha1
-  have hb2mem : τ a2 ∈ τ.support := hpartner a2 ha2supp
+  have hb3mem : τ a3 ∈ τ.supportFinset := hpartner a3 ha3supp
+  have hb1mem : τ a1 ∈ τ.supportFinset := hpartner a1 ha1
+  have hb2mem : τ a2 ∈ τ.supportFinset := hpartner a2 ha2supp
   have hτpre : ∀ {y z : α}, y = τ z → z = τ y := by
     intro y z h
     rw [h]
@@ -158,40 +137,40 @@ theorem w85g_injective_of_nodup10 {α : Type} [DecidableEq α]
 
 theorem w85g_exists_free_embedding {α : Type} [Fintype α] [DecidableEq α] {τ : Perm α} (hτ : τ * τ =
     1)
-    (h10 : 10 ≤ τ.support.card) :
+    (h10 : 10 ≤ τ.supportFinset.card) :
     ∃ p : Fin 10 ↪ α, ∀ i, τ (p i) =
       p ((swap 0 1 * swap 2 3 * swap 4 5 * swap 6 7 * swap 8 9 : Perm (Fin 10)) i) := by
   have hττ : ∀ y, τ (τ y) = y := by
     intro y
     have := congrArg (fun g : Perm α => g y) hτ
     simpa [Equiv.Perm.mul_apply] using this
-  have hpartner : ∀ y ∈ τ.support, τ y ∈ τ.support := by
+  have hpartner : ∀ y ∈ τ.supportFinset, τ y ∈ τ.supportFinset := by
     intro y hy
-    rw [Equiv.Perm.mem_support] at hy ⊢
+    rw [Equiv.Perm.mem_supportFinset_iff] at hy ⊢
     rw [hττ y]
     exact Ne.symm hy
-  obtain ⟨a1, ha1⟩ := Finset.card_pos.mp (by omega : 0 < τ.support.card)
-  have ha1supp : a1 ∈ τ.support := ha1
-  have ha1mem : a1 ∈ τ.support := ha1supp
-  have ha1ne : τ a1 ≠ a1 := (Equiv.Perm.mem_support).mp ha1supp
-  have hb1mem : τ a1 ∈ τ.support := hpartner a1 ha1supp
-  have hb1 : τ a1 ∈ τ.support.erase a1 := by
+  obtain ⟨a1, ha1⟩ := Finset.card_pos.mp (by omega : 0 < τ.supportFinset.card)
+  have ha1supp : a1 ∈ τ.supportFinset := ha1
+  have ha1mem : a1 ∈ τ.supportFinset := ha1supp
+  have ha1ne : τ a1 ≠ a1 := (Equiv.Perm.mem_supportFinset_iff).mp ha1supp
+  have hb1mem : τ a1 ∈ τ.supportFinset := hpartner a1 ha1supp
+  have hb1 : τ a1 ∈ τ.supportFinset.erase a1 := by
     rw [Finset.mem_erase]
     exact ⟨ha1ne, hb1mem⟩
-  have hb1' : τ a1 ∈ (τ.support).erase a1 := hb1
-  have hcard1 : 0 < (((τ.support).erase a1).erase (τ a1)).card := by
+  have hb1' : τ a1 ∈ (τ.supportFinset).erase a1 := hb1
+  have hcard1 : 0 < (((τ.supportFinset).erase a1).erase (τ a1)).card := by
     rw [Finset.card_erase_of_mem hb1', Finset.card_erase_of_mem ha1mem]
     omega
   obtain ⟨a2, ha2⟩ := Finset.card_pos.mp hcard1
-  have ha2mem : a2 ∈ ((τ.support).erase a1).erase (τ a1) := ha2
+  have ha2mem : a2 ∈ ((τ.supportFinset).erase a1).erase (τ a1) := ha2
   rw [Finset.mem_erase] at ha2
   obtain ⟨ha2b1, ha2⟩ := ha2
   rw [Finset.mem_erase] at ha2
   obtain ⟨ha2a1, ha2⟩ := ha2
-  have ha2supp : a2 ∈ τ.support := ha2
-  have ha2ne : τ a2 ≠ a2 := (Equiv.Perm.mem_support).mp ha2supp
-  have hb2mem : τ a2 ∈ τ.support := hpartner a2 ha2supp
-  have hb2 : τ a2 ∈ ((τ.support).erase a1).erase (τ a1) := by
+  have ha2supp : a2 ∈ τ.supportFinset := ha2
+  have ha2ne : τ a2 ≠ a2 := (Equiv.Perm.mem_supportFinset_iff).mp ha2supp
+  have hb2mem : τ a2 ∈ τ.supportFinset := hpartner a2 ha2supp
+  have hb2 : τ a2 ∈ ((τ.supportFinset).erase a1).erase (τ a1) := by
     rw [Finset.mem_erase]
     refine ⟨?_, ?_⟩
     · intro h; exact ha2a1 (τ.injective h)
@@ -199,15 +178,15 @@ theorem w85g_exists_free_embedding {α : Type} [Fintype α] [DecidableEq α] {τ
       refine ⟨?_, ?_⟩
       · intro h; exact ha2b1 (by rw [← hττ a2]; exact congrArg τ h)
       exact hb2mem
-  have hb2' : τ a2 ∈ (((τ.support).erase a1).erase (τ a1)).erase a2 := by
+  have hb2' : τ a2 ∈ (((τ.supportFinset).erase a1).erase (τ a1)).erase a2 := by
     rw [Finset.mem_erase]
     exact ⟨ha2ne, hb2⟩
-  have hcard2 : 0 < (((((τ.support).erase a1).erase (τ a1)).erase a2).erase (τ a2)).card := by
+  have hcard2 : 0 < (((((τ.supportFinset).erase a1).erase (τ a1)).erase a2).erase (τ a2)).card := by
     rw [Finset.card_erase_of_mem hb2', Finset.card_erase_of_mem ha2mem,
         Finset.card_erase_of_mem hb1', Finset.card_erase_of_mem ha1mem]
     omega
   obtain ⟨a3, ha3⟩ := Finset.card_pos.mp hcard2
-  have ha3mem : a3 ∈ ((((τ.support).erase a1).erase (τ a1)).erase a2).erase (τ a2) := ha3
+  have ha3mem : a3 ∈ ((((τ.supportFinset).erase a1).erase (τ a1)).erase a2).erase (τ a2) := ha3
   rw [Finset.mem_erase] at ha3
   obtain ⟨ha3b2, ha3⟩ := ha3
   rw [Finset.mem_erase] at ha3
@@ -216,10 +195,10 @@ theorem w85g_exists_free_embedding {α : Type} [Fintype α] [DecidableEq α] {τ
   obtain ⟨ha3b1, ha3⟩ := ha3
   rw [Finset.mem_erase] at ha3
   obtain ⟨ha3a1, ha3⟩ := ha3
-  have ha3supp : a3 ∈ τ.support := ha3
-  have ha3ne : τ a3 ≠ a3 := (Equiv.Perm.mem_support).mp ha3supp
-  have hb3mem : τ a3 ∈ τ.support := hpartner a3 ha3supp
-  have hb3 : τ a3 ∈ ((((τ.support).erase a1).erase (τ a1)).erase a2).erase (τ a2) := by
+  have ha3supp : a3 ∈ τ.supportFinset := ha3
+  have ha3ne : τ a3 ≠ a3 := (Equiv.Perm.mem_supportFinset_iff).mp ha3supp
+  have hb3mem : τ a3 ∈ τ.supportFinset := hpartner a3 ha3supp
+  have hb3 : τ a3 ∈ ((((τ.supportFinset).erase a1).erase (τ a1)).erase a2).erase (τ a2) := by
     rw [Finset.mem_erase]
     refine ⟨?_, ?_⟩
     · intro h; exact ha3a2 (τ.injective h)
@@ -233,17 +212,17 @@ theorem w85g_exists_free_embedding {α : Type} [Fintype α] [DecidableEq α] {τ
         refine ⟨?_, ?_⟩
         · intro h; exact ha3b1 (by rw [← hττ a3]; exact congrArg τ h)
         exact hb3mem
-  have hb3' : τ a3 ∈ (((((τ.support).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase a3 := by
+  have hb3' : τ a3 ∈ (((((τ.supportFinset).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase a3 := by
     rw [Finset.mem_erase]
     exact ⟨ha3ne, hb3⟩
-  have hcard3 : 0 < (((((((τ.support).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase
+  have hcard3 : 0 < (((((((τ.supportFinset).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase
       a3).erase (τ a3)).card := by
     rw [Finset.card_erase_of_mem hb3', Finset.card_erase_of_mem ha3mem,
         Finset.card_erase_of_mem hb2', Finset.card_erase_of_mem ha2mem,
         Finset.card_erase_of_mem hb1', Finset.card_erase_of_mem ha1mem]
     omega
   obtain ⟨a4, ha4⟩ := Finset.card_pos.mp hcard3
-  have ha4mem : a4 ∈ ((((((τ.support).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase
+  have ha4mem : a4 ∈ ((((((τ.supportFinset).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase
       a3).erase (τ a3) := ha4
   rw [Finset.mem_erase] at ha4
   obtain ⟨ha4b3, ha4⟩ := ha4
@@ -257,10 +236,10 @@ theorem w85g_exists_free_embedding {α : Type} [Fintype α] [DecidableEq α] {τ
   obtain ⟨ha4b1, ha4⟩ := ha4
   rw [Finset.mem_erase] at ha4
   obtain ⟨ha4a1, ha4⟩ := ha4
-  have ha4supp : a4 ∈ τ.support := ha4
-  have ha4ne : τ a4 ≠ a4 := (Equiv.Perm.mem_support).mp ha4supp
-  have hb4mem : τ a4 ∈ τ.support := hpartner a4 ha4supp
-  have hb4 : τ a4 ∈ ((((((τ.support).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase a3).erase
+  have ha4supp : a4 ∈ τ.supportFinset := ha4
+  have ha4ne : τ a4 ≠ a4 := (Equiv.Perm.mem_supportFinset_iff).mp ha4supp
+  have hb4mem : τ a4 ∈ τ.supportFinset := hpartner a4 ha4supp
+  have hb4 : τ a4 ∈ ((((((τ.supportFinset).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase a3).erase
       (τ a3) := by
     rw [Finset.mem_erase]
     refine ⟨?_, ?_⟩
@@ -281,11 +260,11 @@ theorem w85g_exists_free_embedding {α : Type} [Fintype α] [DecidableEq α] {τ
           refine ⟨?_, ?_⟩
           · intro h; exact ha4b1 (by rw [← hττ a4]; exact congrArg τ h)
           exact hb4mem
-  have hb4' : τ a4 ∈ (((((((τ.support).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase
+  have hb4' : τ a4 ∈ (((((((τ.supportFinset).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase
       a3).erase (τ a3)).erase a4 := by
     rw [Finset.mem_erase]
     exact ⟨ha4ne, hb4⟩
-  have hcard4 : 0 < (((((((((τ.support).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase
+  have hcard4 : 0 < (((((((((τ.supportFinset).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase
       a3).erase (τ a3)).erase a4).erase (τ a4)).card := by
     rw [Finset.card_erase_of_mem hb4', Finset.card_erase_of_mem ha4mem,
         Finset.card_erase_of_mem hb3', Finset.card_erase_of_mem ha3mem,
@@ -293,7 +272,7 @@ theorem w85g_exists_free_embedding {α : Type} [Fintype α] [DecidableEq α] {τ
         Finset.card_erase_of_mem hb1', Finset.card_erase_of_mem ha1mem]
     omega
   obtain ⟨a5, ha5⟩ := Finset.card_pos.mp hcard4
-  have ha5mem : a5 ∈ ((((((((τ.support).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase
+  have ha5mem : a5 ∈ ((((((((τ.supportFinset).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase
       a3).erase (τ a3)).erase a4).erase (τ a4) := ha5
   rw [Finset.mem_erase] at ha5
   obtain ⟨ha5b4, ha5⟩ := ha5
@@ -311,10 +290,10 @@ theorem w85g_exists_free_embedding {α : Type} [Fintype α] [DecidableEq α] {τ
   obtain ⟨ha5b1, ha5⟩ := ha5
   rw [Finset.mem_erase] at ha5
   obtain ⟨ha5a1, ha5⟩ := ha5
-  have ha5supp : a5 ∈ τ.support := ha5
-  have ha5ne : τ a5 ≠ a5 := (Equiv.Perm.mem_support).mp ha5supp
-  have hb5mem : τ a5 ∈ τ.support := hpartner a5 ha5supp
-  have hb5 : τ a5 ∈ ((((((((τ.support).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase
+  have ha5supp : a5 ∈ τ.supportFinset := ha5
+  have ha5ne : τ a5 ≠ a5 := (Equiv.Perm.mem_supportFinset_iff).mp ha5supp
+  have hb5mem : τ a5 ∈ τ.supportFinset := hpartner a5 ha5supp
+  have hb5 : τ a5 ∈ ((((((((τ.supportFinset).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase
       a3).erase (τ a3)).erase a4).erase (τ a4) := by
     rw [Finset.mem_erase]
     refine ⟨?_, ?_⟩
@@ -341,7 +320,7 @@ theorem w85g_exists_free_embedding {α : Type} [Fintype α] [DecidableEq α] {τ
             refine ⟨?_, ?_⟩
             · intro h; exact ha5b1 (by rw [← hττ a5]; exact congrArg τ h)
             exact hb5mem
-  have hb5' : τ a5 ∈ (((((((((τ.support).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase
+  have hb5' : τ a5 ∈ (((((((((τ.supportFinset).erase a1).erase (τ a1)).erase a2).erase (τ a2)).erase
       a3).erase (τ a3)).erase a4).erase (τ a4)).erase a5 := by
     rw [Finset.mem_erase]
     exact ⟨ha5ne, hb5⟩
@@ -603,7 +582,7 @@ theorem w85g_orderOf_six_free {α : Type} [DecidableEq α] {τ : Perm α} (hτ :
     exact orderOf_injective (Equiv.Perm.viaEmbeddingHom ⟨p, hp⟩)
       (Equiv.Perm.viaEmbeddingHom_injective ⟨p, hp⟩) f₀
   rw [hord]
-  exact w85g_orderOf_eq_six_of_pow (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  exact orderOf_eq_six (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 end CFSG.LocalAnalysis.WeakClosure81
 

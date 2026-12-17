@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RWCls
-public import Certificates.Certificate27821
+import Certificates.Kernel.Census.Pg.ClsFacts
 
 public section
 
@@ -19,7 +19,7 @@ theorem repCheck_all {j : ℕ} (hj : j < 9) :
       inPg repArrs[j]! = true ∧ neOneW [repArrs[j]!] = true ∧
       (fixCntW [repArrs[j]!] == (fpTab[j]!).1) = true ∧
       (fixSqW [repArrs[j]!] == (fpTab[j]!).2) = true := by
-  have h := Certificates.certificate27821.1
+  have h := CertificateChecks.KernelPgCls.cert27821.1
   unfold repCheck at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq] at h
   have h' := h.2 j hj
@@ -52,7 +52,7 @@ theorem fp_repPerm {j : ℕ} (hj : j < 9) : fp (repPerm j) = fpTab[j]! := by
 
 theorem fpTab_ne {j j' : ℕ} (hj : j < 9) (hj' : j' < 9) (hne : j ≠ j') :
     fpTab[j]! ≠ fpTab[j']! := by
-  have h := Certificates.certificate27821.2.1
+  have h := CertificateChecks.KernelPgCls.cert27821.2.1
   unfold fpDistinct at h
   have h2 := (List.all_eq_true.1 h) j (List.mem_range.2 hj)
   have h3 := (List.all_eq_true.1 h2) j' (List.mem_range.2 hj')
@@ -69,7 +69,7 @@ theorem card_invol : Nat.card {g : Pg // g * g = 1 ∧ g ≠ 1} = 10575 := by
     card_eq_countW_Pg (f := involW) (Pr := fun π => π * π = 1 ∧ π ≠ 1)
       fun w g hw hg => involW_iff hw hg
   have h2 : countW involW blocksPg [] = 10575 := by
-    have h := Certificates.certificate27821.2.2.2.2
+    have h := CertificateChecks.KernelPgCls.cert27821.2.2.2.2
     unfold involCheck at h
     exact eqNatB_iff.1 h
   have h3 : Nat.card {g : Pg // g * g = 1 ∧ g ≠ 1} = Nat.card {g : Pg //
@@ -80,7 +80,7 @@ theorem card_invol : Nat.card {g : Pg // g * g = 1 ∧ g ≠ 1} = 10575 := by
 
 theorem card_cent (j : Fin 9) :
     Nat.card (Subgroup.centralizer ({repPg j} : Set Pg)) = centTab[(j : ℕ)]! := by
-  have h := Certificates.certificate27821.2.2.2.1
+  have h := CertificateChecks.KernelPgCls.cert27821.2.2.2.1
   unfold centCheck at h
   have h2 : countW (commW repArrs[(j : ℕ)]!) blocksPg [] = centTab[(j : ℕ)]! :=
     beq_iff_eq.1 ((List.all_eq_true.1 h) (j : ℕ) (List.mem_range.2 j.2))

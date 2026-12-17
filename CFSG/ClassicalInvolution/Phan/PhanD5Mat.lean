@@ -67,16 +67,6 @@ theorem mem_range_torusTwo_of_commute {x : normOne (unitaryInvolution K p f)} (h
     have := (mul_eq_zero.mp this).resolve_left h0
     linear_combination this
 
-theorem blockEmb2_two_zero :
-    blockEmb2 K p f 2 0 = embSUid (unitaryInvolution K p f) 2 := by
-  rw [embSUid_two_eq_blockEmb]
-  rfl
-
-theorem blockEmb2_two_one :
-    blockEmb2 K p f 2 1 = embSUid (unitaryInvolution K p f) 0 := by
-  rw [embSUid_zero_eq_blockEmb]
-  rfl
-
 theorem exists_embSUid_torus_of_commute {x : normOne (unitaryInvolution K p f)}
     (hx : x * x ≠ 1) {B : Su K p f 3}
     (h : B * embSUid (unitaryInvolution K p f) 2 (torusTwo (unitaryInvolution K p f) x) =
@@ -146,7 +136,7 @@ theorem exists_embSUid_torus_of_commute {x : normOne (unitaryInvolution K p f)}
     fin_cases i <;> simp
   refine ⟨s 0, s 1, ?_⟩
   rw [hs', hsplit, map_mul, Subgroup.coe_mul, coe_torusEquiv_mulSingle, coe_torusEquiv_mulSingle,
-    blockEmb2_two_zero, blockEmb2_two_one]
+    Phan.blockEmb2_zero_eq, Phan.blockEmb2_one_eq]
   simp
 
 noncomputable def weylSU {F : Type*} [Field F] (σ : F ≃+* F) : SUid σ 2 :=

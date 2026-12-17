@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2EndN1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2EndNGrp
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122AProved
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourSylow
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,14 +16,6 @@ namespace EndN
 
 variable {G : Type} [Group G] [Finite G] {T M H S L D : Subgroup G} {n : ℕ} {t : G}
   {M₀ : Subgroup G} {x : G} {q : ℕ} {W D₁ D₂ : Subgroup G}
-
-omit [Finite G] in
-theorem isSubnormal_subgroupOf' {L X : Subgroup G} (h : IsSubnormal L X) :
-    (L.subgroupOf X).IsSubnormal := by
-  have h1 := A3.subnormal_comap X.subtype h
-  have e2 : X.comap X.subtype = ⊤ := by ext x; simp
-  rw [e2] at h1
-  exact A3.subnormal_top_iff.1 h1
 
 namespace Data
 
@@ -48,7 +41,7 @@ theorem isBlock₀ : IsBlock2 (Subgroup.normalizer (conjJoin S L : Set G)) L := 
   have hn2 : ((conjJoin S L).subgroupOf
       (Subgroup.normalizer (conjJoin S L : Set G))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).2 le_rfl
-  exact isSubnormal_subgroupOf' (A3.subnormal_trans (A3.subnormal_of_normal hLL₀ hn1)
+  exact ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal hLL₀ hn1)
     (A3.subnormal_of_normal Subgroup.le_normalizer hn2))
 
 theorem mem_cComp₀ : L ∈ cComp (Subgroup.normalizer (conjJoin S L : Set G)) :=
@@ -61,12 +54,12 @@ theorem pCore_normalizer_ne_bot :
     rw [← E.B.pCore_L]
     exact CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 L
   have h1 : blockU L ≤ pCoreOf 2 (conjJoin S L) := by
-    refine le_pCoreOf_of_normalizes ((blockU_le L).trans E.B.L_le_L₀) ?_ hU2
+    refine GroupTheory.le_pCoreOf_of_le_normalizer' ((blockU_le L).trans E.B.L_le_L₀) ?_ hU2
     intro g hg
     have := CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L (E.B.L₀_le_normalizer_L hg)
     rwa [E.B.pCore_L] at this
   have h2 : pCoreOf 2 (conjJoin S L) ≤ pCoreOf 2 (Subgroup.normalizer (conjJoin S L : Set G)) := by
-    refine le_pCoreOf_of_normalizes
+    refine GroupTheory.le_pCoreOf_of_le_normalizer'
       ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 (conjJoin S L)).trans
         Subgroup.le_normalizer) ?_
       (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 (conjJoin S L))
@@ -99,8 +92,8 @@ theorem card_D : Nat.card D = Nat.card D₁ * Nat.card D₂ := by
   have hD₁L : D₁ ≤ L := E.hT₁.le_borel.trans inf_le_left
   have hD₂L : D₂ ≤ conjR L t := E.hT₂.le_borel.trans inf_le_left
   have hN : D₁ ≤ Subgroup.normalizer (D₂ : Set G) :=
-    le_normalizer_of_commute fun a ha b hb => (E.B.comm_elem b (hD₁L hb) a (hD₂L ha)).symm
-  have h1 := card_sup_mul_card_inf hN
+    le_normalizer_of_elementwise_commute fun a ha b hb => (E.B.comm_elem b (hD₁L hb) a (hD₂L ha)).symm
+  have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hN
   have hbot : D₁ ⊓ D₂ = ⊥ := by
     rw [eq_bot_iff, ← E.B.L_inf_L₂]
     exact inf_le_inf hD₁L hD₂L

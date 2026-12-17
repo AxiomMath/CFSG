@@ -94,18 +94,18 @@ theorem apply_eight_of_forall_conj_apply_eight {σ : Perm (Fin 9)}
   exact h5 (Perm.eq_inv_iff_eq.mpr h)
 
 theorem exists_isThreeCycle_commute_of_card_support_le {σ : Perm (Fin 9)} (h8 : σ 8 = 8)
-    (hσ : #σ.support ≤ 6) :
+    (hσ : #σ.supportFinset ≤ 6) :
     ∃ c : alternatingGroup (Fin 9), (c : Perm (Fin 9)).IsThreeCycle ∧ (c : Perm (Fin 9)) 8 ≠ 8 ∧
       Commute (c : Perm (Fin 9)) σ := by
-  have h8mem : (8 : Fin 9) ∈ σ.supportᶜ := Finset.mem_compl.mpr (Perm.notMem_support.mpr h8)
-  have hcard : 1 < #(σ.supportᶜ.erase 8) := by
+  have h8mem : (8 : Fin 9) ∈ σ.supportFinsetᶜ := Finset.mem_compl.mpr (Perm.notMem_supportFinset_iff.mpr h8)
+  have hcard : 1 < #(σ.supportFinsetᶜ.erase 8) := by
     rw [Finset.card_erase_of_mem h8mem, Finset.card_compl, Fintype.card_fin]
     omega
   obtain ⟨p, hp, q, hq, hpq⟩ := Finset.one_lt_card.mp hcard
   obtain ⟨hp8, hp⟩ := Finset.mem_erase.mp hp
   obtain ⟨hq8, hq⟩ := Finset.mem_erase.mp hq
-  have hσp : σ p = p := Perm.notMem_support.mp (Finset.mem_compl.mp hp)
-  have hσq : σ q = q := Perm.notMem_support.mp (Finset.mem_compl.mp hq)
+  have hσp : σ p = p := Perm.notMem_supportFinset_iff.mp (Finset.mem_compl.mp hp)
+  have hσq : σ q = q := Perm.notMem_supportFinset_iff.mp (Finset.mem_compl.mp hq)
   have hc := Perm.isThreeCycle_swap_mul_swap_same (Ne.symm hp8) (Ne.symm hq8) hpq
   refine ⟨⟨swap 8 p * swap 8 q, hc.mem_alternatingGroup⟩, hc, ?_, ?_⟩
   · show (swap 8 p * swap 8 q) 8 ≠ 8
@@ -123,15 +123,15 @@ theorem exists_isThreeCycle_commute_of_card_support_le {σ : Perm (Fin 9)} (h8 :
       rw [Perm.mul_apply, swap_apply_of_ne_of_ne hx.1 hx.2.2, swap_apply_of_ne_of_ne hx.1 hx.2.1]
 
 theorem card_support_le_six_of_sign_eq_neg_one {σ : Perm (Fin 9)} (hσ : σ ^ 2 = 1)
-    (h8 : σ 8 = 8) (hsign : Perm.sign σ = -1) : #σ.support ≤ 6 := by
-  have hsub : σ.support ⊆ Finset.univ.erase 8 := fun x hx =>
-    Finset.mem_erase.mpr ⟨fun h => Perm.mem_support.mp hx (by rw [h]; exact h8),
+    (h8 : σ 8 = 8) (hsign : Perm.sign σ = -1) : #σ.supportFinset ≤ 6 := by
+  have hsub : σ.supportFinset ⊆ Finset.univ.erase 8 := fun x hx =>
+    Finset.mem_erase.mpr ⟨fun h => Perm.mem_supportFinset_iff.mp hx (by rw [h]; exact h8),
       Finset.mem_univ x⟩
   have hle := Finset.card_le_card hsub
   rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin] at hle
-  have heven := Perm.two_dvd_card_support hσ
+  have heven := Perm.two_dvd_card_supportFinset hσ
   by_contra hlt
-  have h4 : #σ.support = 2 * 4 := by omega
+  have h4 : #σ.supportFinset = 2 * 4 := by omega
   rw [Perm.sign_of_cycleType, (cycleType_eq_replicate_iff_of_sq_eq_one hσ 4).mpr h4,
     Multiset.sum_replicate, Multiset.card_replicate] at hsign
   exact absurd hsign (by decide)

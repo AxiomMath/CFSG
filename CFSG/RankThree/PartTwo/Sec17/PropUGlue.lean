@@ -11,6 +11,8 @@ public import CFSG.RankThree.PartTwo.Sec17.PropUStepTwoC
 public import CFSG.RankThree.PartTwo.Sec16.Item167Proof
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepsNHJ
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,15 +21,6 @@ namespace CFSG.RankThree.PartTwo.Sec17.PropU
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
   CFSG.RankThree.PartTwo.Sec14 CFSG.RankThree.PartTwo.Sec15 CFSG.RankThree.PartTwo.Sec16
   CFSG.RankThree.PartTwo.Sec17 CFSG.GH74.GLS
-
-theorem not_three_dvd_card_pPrimeCoreOf {G : Type} [Group G] [Finite G] (F : Subgroup G) :
-    ¬ 3 ∣ Nat.card ↥(pPrimeCoreOf 3 F) := by
-  have h := CFSG.pPrimeCore_coprime_card (p := 3) (G := ↥F)
-  have hcard : Nat.card ↥(pPrimeCoreOf 3 F) = Nat.card ↥(CFSG.pPrimeCore 3 ↥F) :=
-    Nat.card_congr
-      (Subgroup.equivMapOfInjective (CFSG.pPrimeCore 3 ↥F) F.subtype F.subtype_injective).toEquiv.symm
-  rw [hcard]
-  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp h
 
 theorem eq_bot_of_isPGroup_three {G : Type} [Group G] [Finite G] {N V : Subgroup G}
     (h3 : ¬ 3 ∣ Nat.card N) (hV : IsPGroup 3 V) (hVN : V ≤ N) : V = ⊥ := by
@@ -85,7 +78,7 @@ theorem claim1724DeltaUp_of_inputs
     intro e he
     rw [hΩ, Set.mem_singleton_iff] at he
     refine ⟨L, ?_, hJ⟩
-    rw [lA_eq_of_zpowers_eq he]
+    rw [Sec13.lA_congr he]
     exact hs.mem_lA
   have h142 : Concl142 A (lB A) := concl142_of_allPointsHJ hS14 hAll
   have h148' : Item148 A (lB A) := h148 G A c L hS14 hAll
@@ -106,7 +99,7 @@ theorem claim1724DeltaUp_of_inputs
   have hTK : T ≤ K := hTRs.trans (Subgroup.centralizer_le_normalizer _)
   have hAY : A ≤ Subgroup.normalizer (Y₀ : Set G) := hs.le_normalizer_y0
   have hAC : A ≤ Subgroup.normalizer ((Y₀ ⊓ Subgroup.centralizer (Rs : Set G) : Subgroup G) :
-      Set G) := pu_le_normalizer_inf hAY (le_normalizer_centralizer_of hARs)
+      Set G) := le_normalizer_inf_of_le hAY (le_normalizer_centralizer_of hARs)
   have hCY : Y₀ ⊓ Subgroup.centralizer (Rs : Set G) ≤ Y₀ := inf_le_left
   have hcov : Y₀ = (Y₀ ⊓ Subgroup.centralizer (Rs : Set G)) ⊔ CFSG.Open.pCoreOf 2 Y₀ := by
     refine le_antisymm ?_ (sup_le hCY (CFSG.LieType.BorelTits.pCoreOf_le 2 Y₀))

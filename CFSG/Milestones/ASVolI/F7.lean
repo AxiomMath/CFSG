@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.RonanF713Main
 public import CFSG.Quasithin.Background.F7TwoInvSQTKProved
 public import CFSG.Quasithin.Background.F7TwoClaimC
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public section
 
@@ -39,24 +42,17 @@ section Loc
 
 variable {G₀ G₁ G₂ T V : Subgroup G}
 
-private theorem loc_pCoreOf_isPGroup (p : ℕ) (H : Subgroup G) : IsPGroup p (pCoreOf p H) :=
-  (CFSG.pCore_isPGroup (p := p) (G := ↥H)).map H.subtype
-
 private theorem loc_pCoreOf_mono {K H : Subgroup G} (hKH : K ≤ H)
     (hN : H ≤ Subgroup.normalizer (K : Set G)) : pCoreOf 2 K ≤ pCoreOf 2 H :=
   le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 K).trans hKH)
-    (hN.trans (normalizer_le_normalizer_pCoreOf 2 K)) (loc_pCoreOf_isPGroup 2 K)
+    (hN.trans (normalizer_le_normalizer_pCoreOf 2 K)) (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 K)
 
 private theorem loc_pCoreOf_inf_le {K H : Subgroup G} (hKH : K ≤ H) :
     pCoreOf 2 H ⊓ K ≤ pCoreOf 2 K := by
   refine le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
-    ((loc_pCoreOf_isPGroup 2 H).to_le inf_le_left)
-  refine F7.le_normalizer_inf ?_ Subgroup.le_normalizer
+    ((RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H).to_le inf_le_left)
+  refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ?_ Subgroup.le_normalizer
   exact hKH.trans (le_normalizer_pCoreOf 2 H)
-
-private theorem loc_finite_of_le {H K : Subgroup G} [Finite H] (h : K ≤ H) : Finite K :=
-  Finite.of_injective (fun x : K => (⟨x.1, h x.2⟩ : H))
-    fun _a _b hab => Subtype.ext (congrArg (fun y : H => (y : G)) hab)
 
 private theorem loc_chain_stabilizes {H : Subgroup G} [Finite H] {f : ℕ → Subgroup G}
     (hf : Antitone f) (hfH : ∀ n, f n ≤ H) : ∃ n₀ : ℕ, ∀ m, n₀ ≤ m → f n₀ = f m := by
@@ -81,8 +77,8 @@ private theorem loc_pCoreOf_stab_inf_ballStab_le {β γ : CosetGeom G₀ G₁ G�
   refine ⟨fun x hx => ⟨loc_pCoreOf_inf_le (inf_le_left : stab β ⊓ stab γ ≤ stab β)
     ⟨hx.1, hβ hx.2, hγ hx.2⟩, hx.2⟩, ?_⟩
   refine le_pCoreOf_of_le_normalizer 2 inf_le_right ?_
-    ((loc_pCoreOf_isPGroup 2 _).to_le inf_le_left)
-  refine F7.le_normalizer_inf ?_ Subgroup.le_normalizer
+    ((RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _).to_le inf_le_left)
+  refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ?_ Subgroup.le_normalizer
   exact (le_inf hβ hγ).trans (le_normalizer_pCoreOf 2 _)
 
 private theorem loc_pCoreOf_ballStab_le (hG : G₀ = G₁ ⊔ G₂) {n : ℕ} (hn : 0 < n)
@@ -120,45 +116,10 @@ private theorem loc_pCoreOf_ballStab_le (hG : G₀ = G₁ ⊔ G₂) {n : ℕ} (h
     le_inf (ballStab_le_stab 1 γ) (ballStab_le_stab_of_dist_le (dist_eq_one_iff_adj.mpr hadj).le)
   exact loc_pCoreOf_mono hle (inf_le_left.trans (le_normalizer_ballStab 1 γ))
 
-private theorem loc_isSylowTwoOf_pCoreOf_le {T H : Subgroup G} (h : IsSylowTwoOf T H) :
-    pCoreOf 2 H ≤ T := by
-  obtain ⟨S, hS⟩ := F7.isSylowTwoOf_exists_sylow h
-  have : (pCore 2 H).Normal := CFSG.pCore_normal (p := 2) (G := ↥H)
-  have hle : pCore 2 H ≤ (S : Subgroup H) :=
-    (CFSG.pCore_isPGroup (p := 2) (G := ↥H)).le_sylow_of_normal S
-  rintro _ ⟨y, hy, rfl⟩
-  have := hle hy
-  rw [hS] at this
-  simpa [Subgroup.mem_subgroupOf] using this
-
 private theorem loc_isSylowTwoOf_pCoreOf_le_pCoreOf {T H K : Subgroup G} (hT : IsSylowTwoOf T H)
     (hTK : T ≤ K) (hKH : K ≤ H) : pCoreOf 2 H ≤ pCoreOf 2 K :=
-  le_pCoreOf_of_le_normalizer 2 ((loc_isSylowTwoOf_pCoreOf_le hT).trans hTK)
-    (hKH.trans (le_normalizer_pCoreOf 2 H)) (loc_pCoreOf_isPGroup 2 H)
-
-private theorem loc_isSylowTwoOf_exists_conj_le {T H : Subgroup G} [Finite H]
-    (h : IsSylowTwoOf T H) {P : Subgroup G} (hPH : P ≤ H) (hP : IsPGroup 2 P) :
-    ∃ x ∈ H, P ≤ conjSub x T := by
-  obtain ⟨S, hS⟩ := F7.isSylowTwoOf_exists_sylow h
-  have hP' : IsPGroup 2 (P.subgroupOf H) :=
-    hP.of_equiv (Subgroup.subgroupOfEquivOfLe hPH).symm
-  obtain ⟨Q, hQ⟩ := hP'.exists_le_sylow
-  obtain ⟨x, hx⟩ := MulAction.exists_smul_eq H S Q
-  refine ⟨x, x.2, fun y hy => ?_⟩
-  have h1 : (⟨y, hPH hy⟩ : H) ∈ Q := hQ (by simpa [Subgroup.mem_subgroupOf] using hy)
-  rw [← hx] at h1
-  have h2 : (⟨y, hPH hy⟩ : H) ∈ ((x • S : Sylow 2 H) : Subgroup H) := h1
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at h2
-  have h3 : (MulAut.conj x)⁻¹ • (⟨y, hPH hy⟩ : H) ∈ (S : Subgroup H) := h2
-  rw [hS] at h3
-  rw [mem_conjSub]
-  simpa [Subgroup.mem_subgroupOf, MulAut.conj_inv_apply, mul_assoc] using h3
-
-private theorem loc_relIndex_sup_eq_of_le_normalizer {D T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (D : Set G)) : D.relIndex (T ⊔ D) = D.relIndex T := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hT
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hT
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient T D hT).toEquiv.symm
+  le_pCoreOf_of_le_normalizer 2 ((EscapingLocal.pCoreOf_le_of_isSylowTwoOf hT).trans hTK)
+    (hKH.trans (le_normalizer_pCoreOf 2 H)) (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H)
 
 private theorem loc_not_two_dvd_relIndex_inf {T H D : Subgroup G} [Finite T] (hTH : T ≤ H)
     (hDH : D ≤ H) (hT : ¬ 2 ∣ T.relIndex H) (hTN : T ≤ Subgroup.normalizer (D : Set G)) :
@@ -168,7 +129,7 @@ private theorem loc_not_two_dvd_relIndex_inf {T H D : Subgroup G} [Finite T] (hT
   have h2 : (T ⊓ D).relIndex D * D.relIndex (T ⊔ D) = (T ⊓ D).relIndex (T ⊔ D) :=
     Subgroup.relIndex_mul_relIndex _ _ _ inf_le_right le_sup_right
   have h3 : D.relIndex (T ⊔ D) = (T ⊓ D).relIndex T :=
-    (loc_relIndex_sup_eq_of_le_normalizer hTN).trans (Subgroup.inf_relIndex_left T D).symm
+    (relIndex_sup_of_le_normalizer_ctl hTN).trans (Subgroup.inf_relIndex_left T D).symm
   have h4 : 0 < (T ⊓ D).relIndex T :=
     Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := ((T ⊓ D).subgroupOf T)))
   have h5 : (T ⊓ D).relIndex D = T.relIndex (T ⊔ D) := by
@@ -183,7 +144,7 @@ private theorem loc_not_two_dvd_relIndex_inf {T H D : Subgroup G} [Finite T] (hT
 
 private theorem loc_isSylowTwoOf_inf_normal {T H N : Subgroup G} [Finite H] (h : IsSylowTwoOf T H)
     (hNH : N ≤ H) (hTN : T ≤ Subgroup.normalizer (N : Set G)) : IsSylowTwoOf (T ⊓ N) N := by
-  have : Finite T := loc_finite_of_le h.1
+  have : Finite T := finite_of_le_of_finite h.1
   exact isSylowTwoOf_of_relIndex inf_le_right (h.2.1.to_le inf_le_left)
     (loc_not_two_dvd_relIndex_inf h.1 hNH (isSylowTwoOf_odd_relIndex h) hTN)
 
@@ -199,7 +160,7 @@ private theorem loc_oTwoPrime_eq_of_normal_sylow {Q X : Subgroup G} [Finite X]
     rw [Nat.card_zpowers, hk]
   have hzX : Subgroup.zpowers x ≤ X := by
     rw [Subgroup.zpowers_le]; exact hxX
-  obtain ⟨h, hhX, hle⟩ := loc_isSylowTwoOf_exists_conj_le hQ hzX hz
+  obtain ⟨h, hhX, hle⟩ := RonanF713.isSylowTwoOf_exists_conj_le_loc hQ hzX hz
   have hx' : x ∈ conjSub h Q := hle (Subgroup.mem_zpowers x)
   rw [mem_conjSub] at hx'
   have := (Subgroup.mem_normalizer_iff.mp (hn hhX) (h⁻¹ * x * h)).mp hx'
@@ -233,11 +194,11 @@ private theorem loc_pCoreOf_eq_inf_centralizer (hyp : AmalgamHypV G₀ G₁ G₂
   · have hD : pCoreOf 2 G₁ ≤ Subgroup.centralizer (V : Set G) := by
       refine hyp.reduced.2.2.2 (pCoreOf 2 G₁) (pCoreOf_le 2 G₁) (le_normalizer_pCoreOf 2 G₁) ?_
       intro d hd
-      obtain ⟨k, hk⟩ := loc_pCoreOf_isPGroup 2 G₁ ⟨d, hd⟩
+      obtain ⟨k, hk⟩ := RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 G₁ ⟨d, hd⟩
       have : d ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
       exact ⟨k, by rw [this]; exact Subgroup.one_mem _⟩
     exact le_pCoreOf_of_le_normalizer 2 (le_inf (pCoreOf_le 2 G₁) hD)
-      (inf_le_left.trans (le_normalizer_pCoreOf 2 G₁)) (loc_pCoreOf_isPGroup 2 G₁)
+      (inf_le_left.trans (le_normalizer_pCoreOf 2 G₁)) (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 G₁)
   · exact loc_pCoreOf_mono inf_le_left (le_normalizer_inf_centralizer hyp)
 
 private theorem loc_pCoreOf_le_centralizer (hyp : AmalgamHypV G₀ G₁ G₂ T V) :
@@ -256,7 +217,7 @@ private theorem loc_ballStab_one_γ₀_pCoreOf (hyp : AmalgamHypV G₀ G₁ G₂
   apply le_antisymm
   · exact loc_pCoreOf_mono hbG (le_normalizer_ballStab_γ₀ hyp.toAmalgamHyp 1)
   · exact le_pCoreOf_of_le_normalizer 2 hQball (hbG.trans (le_normalizer_pCoreOf 2 G₁))
-      (loc_pCoreOf_isPGroup 2 G₁)
+      (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 G₁)
 
 private theorem loc_oTwoPrime_centralizer_eq_pCoreOf [Finite G₁] (hyp : AmalgamHypV G₀ G₁ G₂ T V) :
     oTwoPrime (G₁ ⊓ Subgroup.centralizer (V : Set G)) = pCoreOf 2 (ballStab 1 (γ₀ G₀ G₁ G₂)) ∧
@@ -270,7 +231,7 @@ private theorem loc_oTwoPrime_centralizer_eq_pCoreOf [Finite G₁] (hyp : Amalga
       (N := G₁ ⊓ Subgroup.centralizer (V : Set G)) inf_le_left
       (hyp.sylow₁.1.trans (le_normalizer_inf_centralizer hyp))
     rwa [← inf_assoc, inf_eq_left.mpr hyp.sylow₁.1] at this
-  have : Finite ↥(G₁ ⊓ Subgroup.centralizer (V : Set G)) := loc_finite_of_le inf_le_left
+  have : Finite ↥(G₁ ⊓ Subgroup.centralizer (V : Set G)) := finite_of_le_of_finite inf_le_left
   rw [loc_oTwoPrime_eq_of_normal_sylow hsyl (inf_le_left.trans (le_normalizer_pCoreOf 2 G₁)),
     hball]
 
@@ -432,7 +393,7 @@ private theorem loc_V_le_ballStab_one_of_W0 (hyp : AmalgamHyp G₀ G₁ G₂ T) 
     V ≤ ballStab 1 (g • γ') := by
   rw [stab_smul] at hVγ
   have hP : conjSub (g : G)⁻¹ V ≤ stab γ' := (conjSub_le_iff _).mpr (by rwa [inv_inv])
-  obtain ⟨x, hx, hle⟩ := loc_isSylowTwoOf_exists_conj_le hT hP (isPGroup_conjSub hV2)
+  obtain ⟨x, hx, hle⟩ := RonanF713.isSylowTwoOf_exists_conj_le_loc hT hP (isPGroup_conjSub hV2)
   have h1 : V ≤ conjSub ((g : G) * x) T := by
     have := conjSub_mono (g : G) hle
     rwa [conjSub_inv_conjSub, ← conjSub_mul] at this
@@ -596,10 +557,10 @@ private theorem loc_frattini_Vv_γ₁ [Finite G₁] [Finite G₂] (hyp : Amalgam
   have h := loc_isElemAbelian_Vv_γ₁ hyp hV hb
   have hle : Vv V (γ₁ G₀ G₁ G₂) ≤ G₂ :=
     (loc_Vv_γ₁_le_pCoreOf hyp hV (by omega)).trans (pCoreOf_le 2 G₂)
-  have : Finite ↥(Vv V (γ₁ G₀ G₁ G₂)) := loc_finite_of_le hle
-  have : Fact (IsPGroup 2 (Vv V (γ₁ G₀ G₁ G₂))) := ⟨isPGroup_of_isElemAbelian h⟩
+  have : Finite ↥(Vv V (γ₁ G₀ G₁ G₂)) := finite_of_le_of_finite hle
+  have : Fact (IsPGroup 2 (Vv V (γ₁ G₀ G₁ G₂))) := ⟨LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' h⟩
   exact (CFSG.frattini_eq_bot_iff_isElementaryAbelian (p := 2)).mpr
-    (isElementaryAbelian_of_isElemAbelian h)
+    (LargeExtraspecial.S12Insp5.isElementaryAbelian_of_isElemAbelian h)
 
 private theorem loc_Vv_γ₁_le_pCoreOf_stab_inf [Finite G₁] [Finite G₂]
     (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hV : V ≠ ⊥) {γ γ' : CosetGeom G₀ G₁ G₂}
@@ -744,7 +705,7 @@ private theorem loc_odd_critDist_of_not_isFFModule [Finite G₁] [Finite G₂]
   by_cases hle : Nat.card (conjSub (g : G) V ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) ≤
       Nat.card (V ⊓ Subgroup.centralizer (conjSub (g : G) V : Set G) : Subgroup G)
   · exact isFFModule_of_card_le hyp.elemAbelian hG1 hN (isElemAbelian_conjSub hyp.elemAbelian)
-      hnt (card_conjSub _ _).symm hle
+      hnt (Loc442Q.card_conjSub_eq _ _).symm hle
   · push Not at hle
     have hW'G : conjSub (g : G)⁻¹ V ≤ G₁ := by
       rw [conjSub_le_iff, inv_inv]; exact hVstab
@@ -756,13 +717,13 @@ private theorem loc_odd_critDist_of_not_isFFModule [Finite G₁] [Finite G₂]
       rwa [Subgroup.commutator_comm]
     have e1 : Nat.card (conjSub (g : G)⁻¹ V ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) =
         Nat.card (V ⊓ Subgroup.centralizer (conjSub (g : G) V : Set G) : Subgroup G) := by
-      rw [← card_conjSub (g : G), conjSub_inf, conjSub_inv_conjSub, conjSub_centralizer]
+      rw [← Loc442Q.card_conjSub_eq (g : G), conjSub_inf, conjSub_inv_conjSub, conjSub_centralizer]
     have e2 : Nat.card (V ⊓ Subgroup.centralizer (conjSub (g : G)⁻¹ V : Set G) : Subgroup G) =
         Nat.card (conjSub (g : G) V ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) := by
-      rw [← card_conjSub (g : G)⁻¹ (conjSub (g : G) V ⊓ Subgroup.centralizer (V : Set G)),
+      rw [← Loc442Q.card_conjSub_eq (g : G)⁻¹ (conjSub (g : G) V ⊓ Subgroup.centralizer (V : Set G)),
         conjSub_inf, conjSub_conjSub_inv, ← conjSub_centralizer]
     exact isFFModule_of_card_le hyp.elemAbelian hW'G hN (isElemAbelian_conjSub hyp.elemAbelian)
-      hnt' (card_conjSub _ _).symm (by rw [e1, e2]; exact hle.le)
+      hnt' (Loc442Q.card_conjSub_eq _ _).symm (by rw [e1, e2]; exact hle.le)
 
 private theorem loc_two_le_critDist_of_le_pCoreOf [Finite G₁] [Finite G₂]
     (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hV : V ≠ ⊥) (hVG₂ : V ≤ pCoreOf 2 G₂) :
@@ -779,7 +740,7 @@ private theorem loc_two_le_critDist_of_le_pCoreOf [Finite G₁] [Finite G₂]
     apply hVα
     rw [← hxγ, ballStab_smul, le_conjSub_iff]
     have hxG₁ : (x : G) ∈ G₁ := by rwa [stab_γ₀ hyp.le₁] at hx
-    have hV' : conjSub (x : G)⁻¹ V = V := F7.conjSub_eq_of_mem_normalizer (inv_mem (hN hxG₁))
+    have hV' : conjSub (x : G)⁻¹ V = V := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (inv_mem (hN hxG₁))
     rw [hV']
     refine hVG₂.trans ?_
     have := loc_pCoreOf_stab_le_ballStab_one hyp.toAmalgamHyp (γ₁ G₀ G₁ G₂)
@@ -827,7 +788,7 @@ private theorem loc_critDist_eq_two_of_nonabelian [Finite G₁] [Finite G₂]
   have hb2 := loc_two_le_critDist_of_le_pCoreOf hyp hV hVG₂
   by_contra hne
   have hb3 : 2 < critDist G₀ G₁ G₂ V := by omega
-  exact hna fun x hx y hy => isElemAbelian_comm (loc_isElemAbelian_Vv_γ₁ hyp hV hb3) hx hy
+  exact hna fun x hx y hy => StandardType.a8nr_comm_of_mem (loc_isElemAbelian_Vv_γ₁ hyp hV hb3) hx hy
 
 end Loc
 
@@ -989,7 +950,7 @@ theorem as_F_7_10 : F_7_10 := by
   have hA := asvol_amalgamV hyp
   have hconj : Vv V (γ₁ G₀ G₁ G₂) ≤ pCoreOf 2 G₂ :=
     CFSG.Quasithin.CosetGeom.loc_Vv_γ₁_le_pCoreOf hA hV (by omega)
-  exact ⟨hconj, (CFSG.Quasithin.CosetGeom.loc_pCoreOf_isPGroup 2 G₂).to_le hconj⟩
+  exact ⟨hconj, (RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 G₂).to_le hconj⟩
 
 @[expose] def F_7_11 : Prop :=
   ∀ (G : Type) [Group G] (G₀ G₁ G₂ T V : Subgroup G) (hyp : HypF_7_6 G₀ G₁ G₂ T V), V ≠ ⊥ →
@@ -1084,7 +1045,7 @@ theorem as_F_7_13
   exact CFSG.Quasithin.RonanF713.f713_main
     (CFSG.Quasithin.F7Two.claimCE1_of_invAutGenSQTK CFSG.Quasithin.F7Two.invAutGenSQTK_proved) hA
     ⟨hd, hVγ, hgeo⟩ ha.1 ha.2 hb hc hA₁ hA₂
-    (isElemAbelian_mono
+    (RankThree.PartTwo.Sec5.isElemAbelian_of_le
       (CFSG.Quasithin.CosetGeom.loc_isElemAbelian_Vv_γ₁ hA hV (by have := ha.1; omega)) hA₁)
     (fun β hβ hdβ => CFSG.Quasithin.CosetGeom.loc_Vv_γ₁_le_pCoreOf_stab_inf hA hV hβ hdβ)
     (CFSG.Quasithin.CosetGeom.loc_pCoreOf_stab_le_ballStab_one hA.toAmalgamHyp γ)

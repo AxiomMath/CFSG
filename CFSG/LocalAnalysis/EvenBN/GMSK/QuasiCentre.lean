@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.EvenBN.GMSK.QuasiCentreAlt
 public import CFSG.LocalAnalysis.EvenBN.GMSK.QuasiCentreOdd
 public import CFSG.LocalAnalysis.EvenBN.GMSK.QuasiCentreEven
 public import CFSG.LocalAnalysis.EvenBN.GMSK.QuasiCentreSporadic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public section
 
@@ -37,11 +39,11 @@ theorem gmsUnitaryCentre : GMSUnitaryCentreStatement := by
   · set J' := J.map (QuotientGroup.mk' R) with hJ'
     let e : ↥(J'.subgroupOf L) ≃* ↥J' := Subgroup.subgroupOfEquivOfLe hJL
     have hq' : CFSG.Open.IsQuasisimple ↥(J'.subgroupOf L) :=
-      isQuasisimple_open_of_mulEquiv e.symm hq
+      GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e.symm hq
     have hm' : LieModel (↥(J'.subgroupOf L) ⧸ center ↥(J'.subgroupOf L)) .PSU 3 2 n :=
-      lieModel_quotient_center_of_mulEquiv e.symm hm
+      SeitzReduction.LinearPilot.lieModel_quotient_center_congr e.symm hm
     have d : QFixedRootDatum ↥L n α (J'.subgroupOf L) := ⟨hα, hle, hnorm, hq', hm', hr⟩
-    exact center_eq_bot_of_mulEquiv_aux e (qFixedRootSelector_all ↥L hLs hcat n α _ d)
+    exact center_eq_bot_congr e (qFixedRootSelector_all ↥L hLs hcat n α _ d)
 
 end Certified
 

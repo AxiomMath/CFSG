@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Act
 public import CFSG.RankThree.Literature.FSmithInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.AS81GoldschmidtQ
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public section
 
@@ -57,11 +61,11 @@ theorem oddCoreIn_M_inf_centralizer_eq_bot (hQ : Sec2Q G A R g E F T₀ Q u y z)
   have hMC : sec2M Q (sec2T E T₀) ≤ centralizer ({z} : Set G) :=
     hQ.M_le_normalizer.trans hQ.normalizer_le_centralizer
   refine Sec2.le_oddCoreIn_of_le_normalizer
-    ((AS76b.oddCoreIn_le _).trans (inf_le_left.trans hMC)) (AS76b.odd_card_oddCoreIn _) ?_
+    ((Asc76X.oddCoreIn_le _).trans (inf_le_left.trans hMC)) (AS76b.odd_card_oddCoreIn _) ?_
   intro c hc
   refine AS76b.normalizer_le_normalizer_oddCoreIn _ (mem_normalizer_iff.mpr fun x => ?_)
   have e1 := mem_normalizer_iff.mp (hQ.centralizer_le_normalizer_M hCN hc) x
-  have e2 := mem_normalizer_iff.mp (Sec2.normalizer_le_normalizer_centralizer Q (hCN hc)) x
+  have e2 := mem_normalizer_iff.mp (normalizer_le_normalizer_CE Q (hCN hc)) x
   simp only [mem_inf] at e1 e2 ⊢
   exact ⟨fun h => ⟨e1.mp h.1, e2.mp h.2⟩, fun h => ⟨e1.mpr h.1, e2.mpr h.2⟩⟩
 
@@ -84,11 +88,11 @@ theorem centralizer_Q_eq (h24 : Step24) (h26 : Step26) (h212 : Step212) (h216 : 
     rw [← le_bot_iff, ← hO]
     have hCz : centralizer (Q : Set G) ≤ centralizer ({z} : Set G) :=
       Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hQ.z_mem_Q)
-    refine Sec2.le_oddCoreIn_of_le_normalizer ((AS76b.oddCoreIn_le _).trans hCz)
+    refine Sec2.le_oddCoreIn_of_le_normalizer ((Asc76X.oddCoreIn_le _).trans hCz)
       (AS76b.odd_card_oddCoreIn _) ?_
     intro c hc
     exact AS76b.normalizer_le_normalizer_oddCoreIn _
-      (Sec2.normalizer_le_normalizer_centralizer Q (hCN hc))
+      (normalizer_le_normalizer_CE Q (hCN hc))
   rw [heq, hO', sup_bot_eq]
 
 theorem centralizer_subgroupOf_le (h24 : Step24) (h26 : Step26) (h212 : Step212)
@@ -123,7 +127,7 @@ theorem le_Q_of_isPGroup (h24 : Step24) (h26 : Step26) (h212 : Step212) (h216 : 
     commutator_mem_of_extraspecial hQ.q8.1 hQ.centerIn_Q ha hb
   have hzcen : ∀ c ∈ centralizer ({z} : Set G), ∀ w ∈ zpowers z, c * w * c⁻¹ = w := by
     rintro c hc _ ⟨k, rfl⟩
-    exact Sec2.conj_zpow_eq (mem_centralizer_singleton_iff.mp hc) k
+    exact a1413CaseI_conj_zpow_eq (mem_centralizer_singleton_iff.mp hc) k
   have hD₁ := hQ.acts_trivially_of_isPGroup h216 (D := P ⊓ sec2M Q (sec2T E T₀))
     (hP.to_le inf_le_left)
     (inf_le_right.trans hMN) (inf_le_left.trans hPC) (by
@@ -182,7 +186,7 @@ theorem le_Q_of_isPGroup (h24 : Step24) (h26 : Step26) (h212 : Step212) (h216 : 
   have hQn : (Q.subgroupOf (centralizer ({z} : Set G))).Normal :=
     (normal_subgroupOf_iff_le_normalizer hQC).mpr hCN
   have hQ' : CFSG.IsExtraspecialPGroup 2 (Q.subgroupOf (centralizer ({z} : Set G))) :=
-    CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (subgroupOfEquivOfLe hQC).symm hQ.q8.1
   let _ := CFSG.GroupTheory.extraspecialQuotientModule hQ'
   have hCQ' := hQ.centralizer_subgroupOf_le h24 h26 h212 h216 hO hCN
@@ -204,7 +208,7 @@ theorem le_Q_of_isPGroup (h24 : Step24) (h26 : Step26) (h212 : Step212) (h216 : 
         ↥(Q.subgroupOf (centralizer ({z} : Set G)))) : ↥(centralizer ({z} : Set G)) ) : G) =
         p * (x : G) * p⁻¹ * (x : G)⁻¹ := by
       simp [CFSG.RankThree.Literature.FSmith.conjAut_apply]
-    rcases Sec2.eq_one_or_eq_of_mem_zpowers hQ.order hmem with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hQ.order hmem with h | h
     · left
       exact Subtype.ext (e.trans h)
     · right

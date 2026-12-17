@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KF.D4Sylow
 public import CFSG.RankThree.PartOne.KF.WCtx
 public import CFSG.RankThree.PartOne.KF.G2Torus
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -130,7 +131,7 @@ theorem exists_wctx_d4
     intro a hg
     refine MulEquiv.ext fun t => ?_
     obtain ⟨b, rfl⟩ := tor.surjective t
-    rw [SymCtx.congr_apply_tor]
+    rw [congr_apply_mk]
     apply Subtype.ext
     exact hconjM a b
   have key : ∀ γ ∈ D, ∃ (g : ↥(graphFixedRootGroup TwistTag.D4 K σ))
@@ -182,7 +183,7 @@ theorem exists_wctx_d4
     obtain ⟨δ, hδ, hδb⟩ := exists_action_canonicalRep_d4 τ hτ hwrel
     refine ⟨⟨δ, hδ⟩, MulEquiv.ext fun t => ?_⟩
     obtain ⟨b, rfl⟩ := tor.surjective t
-    rw [SymCtx.congr_apply_tor]
+    rw [congr_apply_mk]
     apply Subtype.ext
     have h1 : g * tp3M h b * g⁻¹ ∈ Tp3 h :=
       (Subgroup.mem_normalizer_iff.mp hg _).mp (tp3M_mem_Tp3 h b)

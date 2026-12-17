@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.StandardType.GGD4OddCentInnerToralAlg
 public import CFSG.LocalAnalysis.StandardType.GGD4OddCentInnerToralAut
 public import CFSG.LocalAnalysis.StandardType.GGNbrGraphD4ProofKG
 public import CFSG.LocalAnalysis.StandardType.GGNbrGraphD4ProofOut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,31 +19,6 @@ open CFSG CFSG.Assembly CFSG.StandardType.Triality
 namespace D4Inner
 
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
-
-theorem conj_mul_pow_three {G : Type*} [Group G] (g : G) (β : MulAut G) :
-    (MulAut.conj g * β) ^ 3 = MulAut.conj (g * β g * β (β g)) * β ^ 3 := by
-  ext x
-  rw [pow_three, pow_three]
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
-theorem mulAut_mul_conj' {G : Type*} [Group G] (ψ : MulAut G) (y : G) :
-    ψ * MulAut.conj y = MulAut.conj (ψ y) * ψ := by
-  ext z
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
-theorem conj_mem_commutator_self {G : Type*} [Group G] {H : Subgroup G} {c : G} (hc : c ∈ H)
-    {y : G} (hy : y ∈ ⁅H, H⁆) : c * y * c⁻¹ ∈ ⁅H, H⁆ := by
-  have hH : H.map (MulAut.conj c).toMonoidHom = H := by
-    ext z
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      exact H.mul_mem (H.mul_mem hc hw) (H.inv_mem hc)
-    · intro hz
-      refine ⟨c⁻¹ * z * c, H.mul_mem (H.mul_mem (H.inv_mem hc) hz) hc, ?_⟩
-      simp [MulAut.conj_apply, mul_assoc]
-  have h := Subgroup.mem_map_of_mem (MulAut.conj c).toMonoidHom hy
-  rw [Subgroup.map_commutator, hH] at h
-  simpa [MulAut.conj_apply] using h
 
 theorem exists_mul_eq_of_norm_eq_one {G : Type*} [Group G] {V D P : Subgroup G} [Finite V]
     (hcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x) (hV3 : ∀ v ∈ V, v ^ 3 = 1)
@@ -109,12 +88,6 @@ theorem norm_mul_of_comm {G : Type*} [Group G] {T : Subgroup G}
   simp only [map_mul]
   exact key'
 
-theorem pow_apply_of_fix {G : Type*} [Group G] {J : Subgroup G} {γ : MulAut G}
-    (hγ : ∀ y ∈ J, γ y = y) (m : ℕ) : ∀ y ∈ J, (γ ^ m) y = y := by
-  induction m with
-  | zero => intro y _; rfl
-  | succ m ih => intro y hy; rw [pow_succ, MulAut.mul_apply, hγ y hy, ih y hy]
-
 theorem toralOn_false_of_leaves
     (hD0 : ∀ {s : Om8 K} {J : Subgroup (Om8 K)}, s ^ 3 = 1 → D4Rank.omFixDim s = 2 →
       IsComponentOf J (ggAutFixedSubgroup (MulAut.conj s)) → J = centDer s)
@@ -147,7 +120,7 @@ theorem toralOn_false_of_leaves
     Subgroup.mem_centralizer_singleton_iff.2
       ((Subgroup.mem_centralizer_iff.1 ht s hsD)).symm
   have hTnorm : ∀ t ∈ T, ∀ j ∈ J, t * j * t⁻¹ ∈ J := fun t ht j hj => by
-    rw [hJ] at hj ⊢; exact conj_mem_commutator_self (hTs t ht) hj
+    rw [hJ] at hj ⊢; exact twE6Two_conj_mem_commutator (hTs t ht) hj
   have hcommT : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x := hTab
   have hVT : ∀ v ∈ V, v ∈ T := fun v hv => ((hV v).1 hv).1
   have hV3 : ∀ v ∈ V, v ^ 3 = 1 := fun v hv => ((hV v).1 hv).2
@@ -177,7 +150,7 @@ theorem toralOn_false_of_leaves
     rwa [show (k + (3 - k) * 1) % 3 = 0 by omega] at h
   have hφfix : ∀ y ∈ centDer s, φ y = y := fun y hy => by
     rw [← hJ] at hy
-    rw [hφ, MulAut.mul_apply, pow_apply_of_fix hγfix _ y hy, hβfix y hy]
+    rw [hφ, MulAut.mul_apply, pow_apply_eq_of_forall hγfix _ y hy, hβfix y hy]
   obtain ⟨p, hp⟩ := hD5 hs3 hd (isTriPart_zero_iff_mem_sup.1 hφ0) hφfix
   have hpCJ : p ∈ CJ := Subgroup.mem_centralizer_iff.2 fun j hj => by
     have h := DFunLike.congr_fun hp j
@@ -198,7 +171,7 @@ theorem toralOn_false_of_leaves
   have hγk3 : (γ ^ k) ^ 3 = 1 := by
     rw [← pow_mul, show k * 3 = 3 * k from Nat.mul_comm k 3, pow_mul, hγ3, one_pow]
   have hNup : u * p * (γ ^ k) (u * p) * (γ ^ k) ((γ ^ k) (u * p)) = 1 := by
-    have h := conj_mul_pow_three (u * p) (γ ^ k)
+    have h := CFSG.conj_mul_pow_three (u * p) (γ ^ k)
     rw [← hαeq, hα3, hγk3, mul_one] at h
     exact NbrGraphD4.conj_injective (h.symm.trans (map_one _).symm)
   have hNCJ : ∀ c ∈ CJ, c * (γ ^ k) c * (γ ^ k) ((γ ^ k) c) = 1 := fun c hc => by
@@ -279,7 +252,7 @@ theorem toralOn_false_of_leaves
     have hαe : α e = e := by
       have h1 : α * MulAut.conj e = MulAut.conj e * α :=
         congrArg Subtype.val (hAe.1.is_comm.comm ⟨α, hαA⟩ ⟨MulAut.conj e, he'⟩)
-      rw [mulAut_mul_conj'] at h1
+      rw [aut_mul_conj] at h1
       exact NbrGraphD4.conj_injective (mul_right_cancel h1)
     rw [hFeq]
     exact ⟨heV, hαe⟩

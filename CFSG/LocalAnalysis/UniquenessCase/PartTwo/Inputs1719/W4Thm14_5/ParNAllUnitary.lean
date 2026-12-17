@@ -135,7 +135,7 @@ theorem nParam_eq_of_natOmegaMinusSix {H S P : Subgroup (MulAut W)} {k n : ℕ}
       ((hS.toSylow.isPGroup).map H.subtype) le_rfl
   have hline := hO6m h
   obtain ⟨-, K, _, _, b, c, hK, hirr, hreal⟩ := h.2
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [show (6 : ℕ) / 2 = 3 by norm_num] at hreal
   obtain ⟨φ, hφU, hφP, Q, hparQ, hUQ, hQnot, hPQ⟩ :=
     exists_model_parabolic hS (KAdjE.om6m_exists_mulEquiv_pointStab hirr hreal) hBP hPH hPnot

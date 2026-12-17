@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.SmithB42Sp4Ident
 public import CFSG.Quasithin.Background.SmithB42L2Sl2
 public import CFSG.Quasithin.Background.G64NatSec
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Quasithin.Background.B4HypCore
 
 public section
 
@@ -18,7 +20,7 @@ theorem exists_antiSp_equiv {X : Type} [Group X] (hZ : Subgroup.center X = ⊥) 
     ∃ (K : Type) (_ : Field K) (_ : Fintype K) (_ : CharP K 2), Nat.card K = 2 ^ f ∧
       Nonempty (X ≃* antiSp K) := by
   obtain ⟨-, K, hK, hKfin, hcard, ⟨e⟩⟩ := h
-  have : CharP K 2 := charP_two_of_card_pow hcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   let e₁ : X ≃* X ⧸ Subgroup.center X :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
   exact ⟨K, hK, Fintype.ofFinite K, inferInstance, hcard,
@@ -115,7 +117,7 @@ theorem binaryNaturalSp4_of_offender_core
   let πW : antiSp K →* (W ≃ₗ[ZMod 2] W) :=
     ψ.toMonoidHom.comp (L.subtype.comp θL.symm.toMonoidHom)
   have hπW : ∀ g, πW g = ψ ((θL.symm g : ↥L) : MulAut V) := fun g => rfl
-  have hirrV := Bridge.TypeList.irr_of_isIrrSec hHyp.2.2
+  have hirrV := B42Ln.irr_of_isIrrSec hHyp.2.2
   have hirr : ∀ U : Submodule (ZMod 2) W, (∀ g, ∀ u ∈ U, πW g u ∈ U) → U = ⊥ ∨ U = ⊤ := by
     intro U hU
     refine B42L2.irr_map θ hirrV U fun x hx u hu => ?_
@@ -123,7 +125,7 @@ theorem binaryNaturalSp4_of_offender_core
     have h1 := hU (θL ⟨l, hl⟩) u hu
     rwa [hπW, MulEquiv.symm_apply_apply] at h1
   have hntW : Nontrivial W := by
-    obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hHyp.2.2.1
+    obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hHyp.2.2.1
     replace hv : v ≠ 1 := fun h => hv (h ▸ Subgroup.one_mem _)
     refine ⟨⟨Multiplicative.toAdd (θ v), 0, fun h => hv ?_⟩⟩
     have h1 : θ v = 1 := Multiplicative.toAdd.injective (by simpa using h)
@@ -144,7 +146,7 @@ theorem binaryNaturalSp4_of_offender_core
     exact hA.2.1
   have hoff : Nat.card W ≤ Nat.card A₀ * Nat.card {m : W // ∀ a ∈ A₀, a m = m} := by
     have h1 := weight_map θ A
-    have h2 := B42L2.card_le_of_offender hA
+    have h2 := ASVolI.burnsideB49x_offender_card hA
     rw [natCard_eq θ] at h2
     calc Nat.card W ≤ Nat.card A * Nat.card (fixV A) := h2
       _ = _ := h1.symm

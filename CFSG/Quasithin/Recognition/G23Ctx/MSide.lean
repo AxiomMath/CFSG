@@ -4,6 +4,8 @@ public import CFSG.GH74.QTGen4.Recog.G23.MLettersD
 public import CFSG.GH74.QTGen4.Recog.G23.MSylowC
 public import CFSG.Quasithin.EmptyFaithful.S14113bFStar
 public import CFSG.GroupTheory.Fitting.MulEquiv
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,23 +16,12 @@ open scoped MatrixGroups IsMulCommutative
 
 variable {G : Type} [Group G]
 
-theorem fitting_map_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.ComponentClassification.Fitting.subgroup A).map e.toMonoidHom =
-      CFSG.ComponentClassification.Fitting.subgroup B :=
-  CFSG.WholeGroup.fittingSubgroup_map_mulEquiv e
-
-theorem generalizedFitting_map_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.ComponentClassification.GeneralizedFitting.subgroup A).map e.toMonoidHom =
-      CFSG.ComponentClassification.GeneralizedFitting.subgroup B := by
-  simp only [CFSG.ComponentClassification.GeneralizedFitting.subgroup.eq_sup]
-  rw [Subgroup.map_sup, fitting_map_equiv e, CFSG.ComponentClassification.Layer.equiv_invariant e]
-
 theorem quasithinGenFitting_map_mulEquiv (σ : G ≃* G) (Y : Subgroup G) :
     quasithinGenFitting (Y.map σ.toMonoidHom) = (quasithinGenFitting Y).map σ.toMonoidHom := by
   rw [CFSG.Quasithin.quasithinGenFitting_eq_map_subtype,
     CFSG.Quasithin.quasithinGenFitting_eq_map_subtype]
   set e := Y.equivMapOfInjective σ.toMonoidHom σ.injective
-  rw [← generalizedFitting_map_equiv e, Subgroup.map_map, Subgroup.map_map]
+  rw [← B5.genFitting_map_equiv e, Subgroup.map_map, Subgroup.map_map]
   congr 1
 
 theorem g23Two_map {M : Subgroup G} (hM : G23Two M) (σ : G ≃* G) :
@@ -162,7 +153,7 @@ theorem exists_matrix_action [Finite G] {M : Subgroup G} (hM : G23Two M) :
         apply Additive.toMul.injective
         apply Subtype.ext
         show (g : G) * x.toMul * (g : G)⁻¹ = x.toMul
-        rw [G23Two.fitting_comm hM hg x.toMul.2, mul_inv_cancel_right]
+        rw [G23Two.comm_fitting hM hg x.toMul.2, mul_inv_cancel_right]
       apply Units.ext
       show (LinearMap.toMatrixAlgEquiv b) (T g) = 1
       rw [hT, map_one]
@@ -266,9 +257,6 @@ private theorem ff_std : stdBy ^ 3 = 1 ∧ stdBy.det ≠ 0 ∧ stdBh.det ≠ 0 �
   unfold stdBy stdBh e0 e1 e2
   decide +kernel
 
-private theorem zmod2_ne_zero (x : ZMod 2) (h : x ≠ 0) : x = 1 := by
-  revert x; decide
-
 theorem exists_basis_act [Finite G] {M : Subgroup G} (hM : G23Two M) {z : G}
     (hz : z ∈ quasithinGenFitting M) (hz1 : z ≠ 1) :
     ∃ a b y h : G, a ∈ quasithinGenFitting M ∧ b ∈ quasithinGenFitting M ∧
@@ -342,8 +330,8 @@ theorem exists_basis_act [Finite G] {M : Subgroup G} (hM : G23Two M) {z : G}
   have hdetconj : ∀ C : Matrix (Fin 3) (Fin 3) (ZMod 2), C.det ≠ 0 →
       (B₀ * C * B₀⁻¹).det ≠ 0 := by
     intro C hC
-    rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_nonsing_inv, zmod2_ne_zero _ hBdet,
-      zmod2_ne_zero _ hC, Ring.inverse_one]
+    rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_nonsing_inv, zmod2_eq_one _ hBdet,
+      zmod2_eq_one _ hC, Ring.inverse_one]
     decide
   obtain ⟨hy3, hdy, hdh, hy0, hy1, hy2, hh0, hh1, hh2⟩ := ff_std
   obtain ⟨m, hm⟩ := hΦ (B₀ * stdBy * B₀⁻¹) (hdetconj _ hdy)
@@ -372,7 +360,7 @@ theorem exists_basis_act [Finite G] {M : Subgroup G} (hM : G23Two M) {z : G}
   have hgb : (g : G) * b * (g : G)⁻¹ = a := by
     apply hinj _ (hgV b hbV) a haV
     rw [hact g b hbV, hg, hbκ, hconj, hh2, haκ]
-  have hcomm : b * a = a * b := G23Two.fitting_comm hM hbV haV
+  have hcomm : b * a = a * b := G23Two.comm_fitting hM hbV haV
   have hbb : b * b = 1 := G23Two.sq_fitting hM hbV
   have hmab : (m : G) * (a * b) * (m : G)⁻¹ = a := by
     have e : (m : G) * (a * b) * (m : G)⁻¹ =

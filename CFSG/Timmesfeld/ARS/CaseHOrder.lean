@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.CaseHCount
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -152,7 +153,7 @@ theorem exists_mem_normalizer_notMem_M {A : Subgroup G} (hA : A ∈ R) (hq : Nat
   have hED : E ∈ lambdaSet R D := mem_lambdaSet_comm hER hD
   obtain ⟨D', ⟨hD', hD'V⟩, hD'W⟩ :
       ((lambdaSet R E \ pointsOn R (E ⊔ A)) \ pointsOn R (E ⊔ D)).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty, Ne, Set.sdiff_eq_empty]
+    rw [← Set.ne_empty_iff_nonempty, Ne, Set.sdiff_eq_empty]
     intro hsub
     have hsub' : lambdaSet R E \ pointsOn R (E ⊔ A) ⊆ lambdaSet R E ∩ pointsOn R (D ⊔ E) :=
       fun X hX => ⟨hX.1, by rw [sup_comm]; exact hsub hX⟩

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2.Defs
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,19 +17,11 @@ section Cards
 
 variable {G : Type} [Group G] [Finite G] {Y Q : Subgroup G}
 
-theorem lr_exists_orderOf_three {X : Type*} [Group X] [Finite X] {A : Subgroup X}
-    (hA : IsPGroup 3 A) (hne : A ≠ ⊥) : ∃ a ∈ A, orderOf a = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hdvd : 3 ∣ Nat.card A :=
-    hA.card_eq_or_dvd.resolve_left fun h => hne (Subgroup.card_eq_one.mp h)
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 3 hdvd
-  exact ⟨x, x.2, (Subgroup.orderOf_coe x).trans hx⟩
-
 theorem lr_one_le_pRank {X : Type*} [Group X] [Finite X] {S : Subgroup X}
     (hS : IsPGroup 3 S) (hne : S ≠ ⊥) : 1 ≤ CFSG.Open.pRank 3 S := by
   obtain ⟨a, ha, hord⟩ := lr_exists_orderOf_three hS hne
   refine CFSG.SectionRank.le_pRank (by norm_num) (Subgroup.zpowers_le.mpr ha)
-    (isElemAbelian_zpowers (hord ▸ pow_orderOf_eq_one a)) ?_
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hord ▸ pow_orderOf_eq_one a)) ?_
   rw [Nat.card_zpowers, hord, pow_one]
 
 theorem lr_lt_pRank_of_card {X : Type*} [Group X] [Finite X] {E H : Subgroup X}
@@ -78,7 +71,7 @@ theorem K2Setup.normalizer_le_of_normal (h : K2Setup G Y Q) {T : Subgroup G} (hT
     have hw1 : w ^ 3 = 1 := hw3 ▸ pow_orderOf_eq_one w
     have hzw : Commute z w := (hzc w (hTQ hwT)).symm
     have hE : IsElemAbelian 3 (zpowers z ⊔ zpowers w) := by
-      refine (isElemAbelian_zpowers hz1).sup_of_commute (isElemAbelian_zpowers hw1) ?_
+      refine (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz1).sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hw1) ?_
       intro a ha b hb
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -109,7 +102,7 @@ theorem K2Setup.normalizer_le_of_normal (h : K2Setup G Y Q) {T : Subgroup G} (hT
   have hzA : z ∈ A := by
     by_contra hzA
     have hsup : IsElemAbelian 3 (A ⊔ zpowers z) := by
-      refine hA.sup_of_commute (isElemAbelian_zpowers hz1) ?_
+      refine hA.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz1) ?_
       intro a ha b hb
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
       exact (Commute.zpow_right (hzc a (hAQ ha)) j).eq
@@ -128,7 +121,7 @@ theorem K2Setup.normalizer_le_of_normal (h : K2Setup G Y Q) {T : Subgroup G} (hT
     (by rw [Nat.card_zpowers, hz3]; norm_num)
     (by rw [hAcard]; exact pow_dvd_pow 3 h.rank) (Subgroup.zpowers_le.mpr hzA)
   have hrank1 : 1 ≤ CFSG.Open.pRank 3 (zpowers z) := by
-    refine CFSG.SectionRank.le_pRank (by norm_num) le_rfl (isElemAbelian_zpowers hz1) ?_
+    refine CFSG.SectionRank.le_pRank (by norm_num) le_rfl (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz1) ?_
     rw [Nat.card_zpowers, hz3, pow_one]
   exact hnorm.trans (h.y2 E (hEA.trans hAQ) (hA.mono hEA) (by rw [hEcard]; norm_num)
     (zpowers z) hzE hrank1)

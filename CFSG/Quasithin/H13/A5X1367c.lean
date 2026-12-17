@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5X1367a
 public import CFSG.Quasithin.H13.A5X1367b
 public import CFSG.Quasithin.H13.A5S136i
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -15,11 +16,11 @@ namespace Setting
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} (S : Setting G T L V)
 
 theorem Tv_le_normalizer_Lv : S.Tv ≤ Subgroup.normalizer (S.Lv : Set G) := by
-  refine le_normalizer_oTwoRes fun u hu => ?_
+  refine le_normalizer_oTwoRes_of_le_normalizer fun u hu => ?_
   have huL : u ∈ Subgroup.normalizer (L : Set G) := S.T_le_NL hu.1
   have huG : u ∈ Subgroup.centralizer ({S.v12} : Set G) := hu.2
   set Gv := Subgroup.centralizer ({S.v12} : Set G)
-  refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) fun x hx => ?_
+  refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
   · exact ⟨(Subgroup.mem_normalizer_iff.mp huL x).mp hx.1,
       Gv.mul_mem (Gv.mul_mem huG hx.2) (Gv.inv_mem huG)⟩
   · refine ⟨?_, Gv.mul_mem (Gv.mul_mem (Gv.inv_mem huG) hx.2) huG⟩
@@ -68,20 +69,6 @@ theorem two_pow_of_Lv_of_rho (l : ↥(Subgroup.normalizer (V : Set G))) (hl : (l
     exact ⟨Subgroup.mem_sup_left hlL, hlC⟩
   obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ T) ⟨_, hO⟩
   exact ⟨k, congrArg Subtype.val hk⟩
-
-theorem decomp_unique {A : Type} [Group A] {U₁ W : Subgroup A} (hU₁W : U₁ ⊓ W = ⊥)
-    {a b a' b' : A} (ha : a ∈ U₁) (hb : b ∈ W) (ha' : a' ∈ U₁) (hb' : b' ∈ W)
-    (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have hm : a'⁻¹ * a ∈ U₁ ⊓ W :=
-    ⟨U₁.mul_mem (U₁.inv_mem ha') ha, h1 ▸ W.mul_mem hb' (W.inv_mem hb)⟩
-  rw [hU₁W, Subgroup.mem_bot, inv_mul_eq_one] at hm
-  refine ⟨hm.symm, ?_⟩
-  rw [hm] at h
-  exact mul_left_cancel h
 
 theorem autOn_le_GvS {H : Subgroup G} (hH : H ≤ Subgroup.centralizer ({S.v12} : Set G)) :
     autOn H S.Uv ≤ autOn (Subgroup.centralizer ({S.v12} : Set G)) S.Uv := by
@@ -133,7 +120,7 @@ theorem exists_moved_U₁ (hUe : IsElemAbelian 2 S.Uv) {Y : Subgroup (MulAut ↥
     intro y hy
     have h1 := S.apply_vU (hYG hy)
     rw [hvdec, map_mul, hYW y hy _ hw'] at h1
-    exact (decomp_unique hU₁W (hGU _ (hYG hy) _ hz₁) hw' hz₁ hw' h1).1
+    exact (tcpr_unique hU₁W (hGU _ (hYG hy) _ hz₁) hw' hz₁ hw' h1).1
   have hz₁1 := hYU z₁ hz₁ hfix
   rw [hzdec, hz₁1, one_mul]
   exact hYW y₀ hy₀Y zw hzw
@@ -240,7 +227,7 @@ theorem le_normalizer_Vv_of_d {U₁ W : Subgroup ↥S.Uv} (hU₁ : Nat.card U₁
     have hyU : y ∈ S.Uv := S.Vv_le_Uv hyV
     have e : (⟨ld * y * ld⁻¹ * y⁻¹, hy⟩ : ↥S.Uv) = d ⟨y, hyU⟩ * (⟨y, hyU⟩ : ↥S.Uv)⁻¹ := by
       apply Subtype.ext
-      rw [Subgroup.coe_mul, hd, coe_conjAct_apply']
+      rw [Subgroup.coe_mul, hd, Ch4.G2Ru.conjAct_apply_coe]
       rfl
     rw [e]
     obtain ⟨a, ha, w, hw, hyaw⟩ := hdec ⟨y, hyU⟩
@@ -306,7 +293,7 @@ theorem le_normalizer_Vv_of_d {U₁ W : Subgroup ↥S.Uv} (hU₁ : Nat.card U₁
       have h1 : conjAct S.Uv ⟨g, hgN⟩ ⟨k, hkUv⟩ ∈ U₁ :=
         hGU _ ⟨⟨g, hgN⟩, Subgroup.mem_subgroupOf.mpr hg, rfl⟩ _ (hcommU _ hy'Vv hkUv)
       have h2 := hU₁Vv _ h1
-      rwa [coe_conjAct_apply'] at h2
+      rwa [Ch4.G2Ru.conjAct_apply_coe] at h2
     rcases hxy with h | h
     · have hxk : x = k := congrArg Subtype.val (S.frame.ψ.injective (h.trans hψk.symm))
       rw [hxk]
@@ -323,7 +310,7 @@ theorem le_normalizer_Vv_of_d {U₁ W : Subgroup ↥S.Uv} (hU₁ : Nat.card U₁
       rw [e2, hgv]
       exact S.Vv.mul_mem hv12 hgk
   intro g hg
-  refine B6.mem_normalizer_of_forall_mem (key g hg) fun x hx => ?_
+  refine r5e_mem_normalizer_of_conj (key g hg) fun x hx => ?_
   have := key g⁻¹ (Gv.inv_mem hg) x hx
   simpa using this
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294Assembly
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -33,18 +34,6 @@ theorem DeltaTowerAt.kdInndiagAt {p : ℕ} {K : Type*} [Group K] (h : DeltaTower
   intro γ α hα hδ
   exact hp _ (hD γ α hα) hδ
 
-theorem eq_conj_of_congr_eq_conj_aux {K L : Type*} [Group K] [Group L] (e : K ≃* L)
-    {σ : MulAut K} {g : L} (h : MulAut.congr e σ = MulAut.conj g) :
-    σ = MulAut.conj (e.symm g) := by
-  ext x
-  have h1 : e (σ x) = g * e x * g⁻¹ := by
-    have h2 := congrArg (fun φ : MulAut L => φ (e x)) h
-    simpa [MulAut.conj_apply] using h2
-  rw [MulAut.conj_apply]
-  apply e.injective
-  rw [h1]
-  simp
-
 theorem DeltaTowerAt.of_mulEquiv {p : ℕ} {K L : Type*} [Group K] [Group L] (e : K ≃* L)
     (h : DeltaTowerAt p L) : DeltaTowerAt p K := by
   obtain ⟨D, hD, hp⟩ := h
@@ -54,7 +43,7 @@ theorem DeltaTowerAt.of_mulEquiv {p : ℕ} {K L : Type*} [Group K] [Group L] (e 
     simpa only [map_mul, map_inv] using hD (MulAut.congr e γ) (MulAut.congr e α) ⟨k, hk'⟩
   · have hk' : (MulAut.congr e δ) ^ p ^ k = 1 := by rw [← map_pow, hk, map_one]
     obtain ⟨g, hg⟩ := hp (MulAut.congr e δ) hδ ⟨k, hk'⟩
-    exact ⟨e.symm g, (eq_conj_of_congr_eq_conj_aux e hg.symm).symm⟩
+    exact ⟨e.symm g, (eq_conj_of_congr e hg.symm).symm⟩
 
 theorem mem_inner_of_pElement_of_not_dvd {K : Type*} [Group K] {p : ℕ} (hp : p.Prime)
     (D : Subgroup (MulAut K)) (hcard : ¬ p ∣ Nat.card (D ⧸ (inner K).subgroupOf D))

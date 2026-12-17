@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.S151IdxF
 public import CFSG.Certificates.Kernel.SporLatOmegaSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -85,9 +87,6 @@ theorem getD_append_right {A B : List (Array Nat)} {k : Nat} (hk : k < B.length)
     (A ++ B).toArray.getD (A.length + k) #[] = B[k] := by
   simp [Array.getD_eq_getD_getElem?, hk]
 
-theorem getElem!_list_eq {α : Type} [Inhabited α] (l : List α) (i : Nat) : l[i]! = l.getD i default := by
-  simp [List.getD_eq_getElem?_getD]
-
 section Sound
 
 variable {Δ : List Nat} {D : LatData (List Nat)} {nm ns : Nat} {mlen : Nat → Nat}
@@ -124,9 +123,6 @@ theorem Hyp.good_sword (H : Hyp n D nm ns mlen M Sl) {w : List Nat}
   have := of_decide_eq_true (List.all_eq_true.1 hw l hl)
   simpa [H.ns_eq] using this
 
-theorem lt_of_all {w : List Nat} {m : Nat} (hw : w.all (fun l => decide (l < m)) = true) :
-    ∀ l ∈ w, l < m := fun l hl => of_decide_eq_true (List.all_eq_true.1 hw l hl)
-
 theorem czv_spec (H : Hyp n D nm ns mlen M Sl) {zT : Array Nat} {z : Nat → Nat} (hz : Good n zT z)
     {j : Nat} (hj : j < nm) :
     ((List.range (mlen j)).all fun k =>
@@ -153,7 +149,7 @@ theorem idx3OkF_sound (H : Hyp n D nm ns mlen M Sl) {zT : Array Nat} {z : Nat �
   unfold idx3OkF at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hD, hp⟩, h1⟩, hxw⟩, hczl⟩, hcz⟩, hx3⟩, hx1⟩, hrl⟩, hril⟩, hr⟩, hdc⟩ := h
-  have hD' := lt_of_all hD
+  have hD' := all_lt_of hD
   have hp' : W.p < nm := of_decide_eq_true hp
   have h1' : mlen W.p = 1 := beq_iff_eq.1 h1
   have hx : Good n (W.xT n D) (xF W M) := H.good_mword hp' h1' hxw
@@ -161,18 +157,18 @@ theorem idx3OkF_sound (H : Hyp n D nm ns mlen M Sl) {zT : Array Nat} {z : Nat �
     have e := List.all_eq_true.1 hr i (List.mem_range.2 hi)
     simp only [Bool.and_eq_true] at e
     unfold Idx3Wit.rT
-    rw [getElem!_list_eq]
+    rw [getElem!_getD]
     exact H.good_sword e.1.1.1.1
   have hriT : ∀ i < 5, Good n (W.riT n D i) (wordF Sl (W.ri.getD i [])) := fun i hi => by
     have e := List.all_eq_true.1 hr i (List.mem_range.2 hi)
     simp only [Bool.and_eq_true] at e
     unfold Idx3Wit.riT
-    rw [getElem!_list_eq]
+    rw [getElem!_getD]
     exact H.good_sword e.1.1.1.2
   refine ⟨by rw [H.nm_eq]; exact hp', by rw [H.len _ hp', h1'], ?_, ?_, ?_, beq_iff_eq.1 hrl,
     beq_iff_eq.1 hril, fun i hi => ?_, ?_, ?_, fun j hj => ?_⟩
   · intro l hl
-    have := lt_of_all hxw l hl
+    have := all_lt_of hxw l hl
     rw [H.ns_eq]
     exact this
   · exact tab_eq_of_eqOn (good_word (good_three1 (g := id) (h := id) hx) (by simp))
@@ -186,9 +182,9 @@ theorem idx3OkF_sound (H : Hyp n D nm ns mlen M Sl) {zT : Array Nat} {z : Nat �
     obtain ⟨⟨⟨⟨e1, e2⟩, e3⟩, e4⟩, e5⟩ := e
     refine ⟨fun l hl => ?_, fun l hl => ?_, ?_, ?_, ?_⟩
     · rw [H.ns_eq]
-      exact lt_of_all e1 l (by rwa [getElem!_list_eq] at hl)
+      exact all_lt_of e1 l (by rwa [getElem!_getD] at hl)
     · rw [H.ns_eq]
-      exact lt_of_all e2 l (by rwa [getElem!_list_eq] at hl)
+      exact all_lt_of e2 l (by rwa [getElem!_getD] at hl)
     · exact tab_eq_of_eqOn (good_word (good_three2 (h := id) (hrT i hi) (hriT i hi)) (by simp))
         (good_idTabN n) (eqOn_iff.2 (idOn_iff.1 e3))
     · exact fixLab_spec hD' (good_word (good_three2 (h := id) hx (hrT i hi)) (by simp)) e4
@@ -199,7 +195,7 @@ theorem idx3OkF_sound (H : Hyp n D nm ns mlen M Sl) {zT : Array Nat} {z : Nat �
   · rw [H.nm_eq] at hj
     have e := List.all_eq_true.1 hcz j (List.mem_range.2 hj)
     rw [beq_iff_eq] at e
-    rw [getElem!_list_eq, ← czv_spec H hz hj, ← e]
+    rw [getElem!_getD, ← czv_spec H hz hj, ← e]
     rfl
 
 theorem idx9OkF_sound (H : Hyp n D nm ns mlen M Sl) {W : Idx9Wit}
@@ -208,7 +204,7 @@ theorem idx9OkF_sound (H : Hyp n D nm ns mlen M Sl) {W : Idx9Wit}
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hD, hp1⟩, hp6⟩, h1⟩, h6⟩, hx1w⟩, hx6w⟩, hx13⟩, hx11⟩, hx63⟩, hx61⟩,
     hcm⟩, hrl⟩, hril⟩, hr⟩, hf⟩ := h
-  have hD' := lt_of_all hD
+  have hD' := all_lt_of hD
   have hp1' : W.p₁ < nm := of_decide_eq_true hp1
   have hp6' : W.p₆ < nm := of_decide_eq_true hp6
   have h1' : mlen W.p₁ = 1 := beq_iff_eq.1 h1
@@ -219,13 +215,13 @@ theorem idx9OkF_sound (H : Hyp n D nm ns mlen M Sl) {W : Idx9Wit}
     have e := List.all_eq_true.1 hr i (List.mem_range.2 hi)
     simp only [Bool.and_eq_true] at e
     unfold Idx9Wit.rT
-    rw [getElem!_list_eq]
+    rw [getElem!_getD]
     exact H.good_sword e.1.1.1
   have hriT : ∀ i < 5, Good n (W.riT n D i) (wordF Sl (W.ri.getD i [])) := fun i hi => by
     have e := List.all_eq_true.1 hr i (List.mem_range.2 hi)
     simp only [Bool.and_eq_true] at e
     unfold Idx9Wit.riT
-    rw [getElem!_list_eq]
+    rw [getElem!_getD]
     exact H.good_sword e.1.1.2
   have hfT : ∀ k < 4, Good n (W.fT n D k) (fF W M k) := fun k hk => by
     unfold Idx9Wit.fT fF
@@ -246,8 +242,8 @@ theorem idx9OkF_sound (H : Hyp n D nm ns mlen M Sl) {W : Idx9Wit}
     tab_eq_of_eqOn (good_word (good_three1 (g := id) (h := id) ht) (by simp))
       (good_idTabN n) (eqOn_iff.2 (idOn_iff.1 hf))
   refine ⟨by rw [H.nm_eq]; exact hp1', by rw [H.nm_eq]; exact hp6', by rw [H.len _ hp1', h1'],
-    by rw [H.len _ hp6', h6'], fun l hl => by rw [H.ns_eq]; exact lt_of_all hx1w l hl,
-    fun l hl => by rw [H.ns_eq]; exact lt_of_all hx6w l hl, cube hx1 hx13, ne_id hx1 hx11,
+    by rw [H.len _ hp6', h6'], fun l hl => by rw [H.ns_eq]; exact all_lt_of hx1w l hl,
+    fun l hl => by rw [H.ns_eq]; exact all_lt_of hx6w l hl, cube hx1 hx13, ne_id hx1 hx11,
     cube hx6 hx63, ne_id hx6 hx61, ?_, beq_iff_eq.1 hrl, beq_iff_eq.1 hril, fun i hi => ?_,
     fun k hk => ?_⟩
   · exact tab_eq_of_eqOn (good_word (good_three2 (h := id) hx1 hx6) (by simp))
@@ -257,9 +253,9 @@ theorem idx9OkF_sound (H : Hyp n D nm ns mlen M Sl) {W : Idx9Wit}
     obtain ⟨⟨⟨e1, e2⟩, e3⟩, e4⟩ := e
     refine ⟨fun l hl => ?_, fun l hl => ?_, ?_, fun a ha b hb => ?_⟩
     · rw [H.ns_eq]
-      exact lt_of_all e1 l (by rwa [getElem!_list_eq] at hl)
+      exact all_lt_of e1 l (by rwa [getElem!_getD] at hl)
     · rw [H.ns_eq]
-      exact lt_of_all e2 l (by rwa [getElem!_list_eq] at hl)
+      exact all_lt_of e2 l (by rwa [getElem!_getD] at hl)
     · exact tab_eq_of_eqOn (good_word (good_three2 (h := id) (hrT i hi) (hriT i hi)) (by simp))
         (good_idTabN n) (eqOn_iff.2 (idOn_iff.1 e3))
     · have e5 := List.all_eq_true.1 (List.all_eq_true.1 e4 a (List.mem_range.2 ha)) b

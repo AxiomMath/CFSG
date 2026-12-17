@@ -159,7 +159,7 @@ theorem levL_commute_levR (A : SpecialLinearGroup (Fin 2) K) (D : SpecialLinearG
 omit [CharP K 2] in
 theorem levL_mem_normalizer_uni (A : SpecialLinearGroup (Fin 2) K) :
     levL K ι A ∈ Subgroup.normalizer ((uniHom K (Fin 2) ι).range : Set _) := by
-  refine CFSG.StandardType.le_normalizer_of_map_conj_le (S := (levL K ι).range) ?_ ⟨A, rfl⟩
+  refine CFSG.StandardType.le_normalizer_of_map_conj_le (K := (levL K ι).range) ?_ ⟨A, rfl⟩
   rintro _ ⟨B, rfl⟩ _ ⟨_, ⟨x, rfl⟩, rfl⟩
   refine ⟨Multiplicative.ofAdd (B.val * Multiplicative.toAdd x), ?_⟩
   change _ = levL K ι B * uniHom K (Fin 2) ι (Multiplicative.ofAdd (Multiplicative.toAdd x)) *
@@ -169,7 +169,7 @@ theorem levL_mem_normalizer_uni (A : SpecialLinearGroup (Fin 2) K) :
 omit [CharP K 2] in
 theorem levR_mem_normalizer_uni (D : SpecialLinearGroup ι K) :
     levR K (Fin 2) D ∈ Subgroup.normalizer ((uniHom K (Fin 2) ι).range : Set _) := by
-  refine CFSG.StandardType.le_normalizer_of_map_conj_le (S := (levR K (Fin 2)).range) ?_
+  refine CFSG.StandardType.le_normalizer_of_map_conj_le (K := (levR K (Fin 2)).range) ?_
     ⟨D, rfl⟩
   rintro _ ⟨B, rfl⟩ _ ⟨_, ⟨x, rfl⟩, rfl⟩
   refine ⟨Multiplicative.ofAdd (Multiplicative.toAdd x * (B⁻¹).val), ?_⟩
@@ -310,12 +310,6 @@ theorem ggTorusLift_six_nonsplit
     · exact absurd rfl hij
 
 
-omit [CharP K 2] in
-private theorem hsl_mul (a b : Kˣ) : (HSL (a * b) : SL2 K) = HSL a * HSL b := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_HSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two,
-      mul_comm]
-
 private noncomputable def hslHom : Kˣ →* SL2 K where
   toFun := HSL
   map_one' := by refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [coe_HSL]
@@ -338,7 +332,7 @@ private noncomputable def uslHom : Multiplicative K →* SL2 K where
 omit [CharP K 2] in
 private theorem hsl_mem_normalizer_usl (a : Kˣ) :
     (HSL a : SL2 K) ∈ Subgroup.normalizer ((uslHom : Multiplicative K →* SL2 K).range : Set _) := by
-  refine CFSG.StandardType.le_normalizer_of_map_conj_le (S := (hslHom : Kˣ →* SL2 K).range) ?_
+  refine CFSG.StandardType.le_normalizer_of_map_conj_le (K := (hslHom : Kˣ →* SL2 K).range) ?_
     ⟨a, rfl⟩
   rintro _ ⟨b, rfl⟩ _ ⟨_, ⟨x, rfl⟩, rfl⟩
   refine ⟨Multiplicative.ofAdd ((b : K) * Multiplicative.toAdd x * b), ?_⟩

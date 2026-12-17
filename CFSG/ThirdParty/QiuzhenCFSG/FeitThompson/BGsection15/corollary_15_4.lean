@@ -194,7 +194,7 @@ private theorem CFSG.section15_corollary15_4_exists_maximal_for_sylow
     exact hSp.of_equiv e.symm
   have hSsubM_le_sigma :
       S.subgroupOf M ≤ section10MsigmaSubgroup M :=
-    section15_pSubgroup_le_normal_hall_of_prime_mem
+    CFSG.section12_pSubgroup_le_normal_hall_of_prime_mem
       (R := M) (π := section10SigmaPrimes M)
       (H := section10MsigmaSubgroup M) (A := S.subgroupOf M) (p := p)
       ((theorem_10_2_b (G := G) hM).2) hpσ hSsubM_p
@@ -417,7 +417,7 @@ private theorem CFSG.section15_corollary15_4_centralizer_hall_le_msigma
       exact ⟨hx.1, hx.2.2⟩
   have hC_norm_sigma : C ≤ Subgroup.normalizer (section10Msigma M : Set G) := by
     intro x hx
-    exact section15_msigma_le_normalizer (M := M) hx.1
+    exact CFSG.section12_le_normalizer_msigma (M := M) hx.1
   have hCσHallSigma : IsHallSubgroup (section10SigmaPrimes M) Cσloc := by
     have hInfHall :
         IsHallSubgroup (section10SigmaPrimes M)
@@ -462,7 +462,7 @@ private theorem CFSG.section15_corollary15_4_centralizer_hall_le_msigma
       (Subgroup.subgroupOfEquivOfLe (G := G) (H := T) (K := C) hTleC).symm
   by_cases hqτ2 : q ∈ section12Tau2Primes M
   · have hTsubCπ : IsPiSubgroup (G := C) (section12Tau2Primes M) (T.subgroupOf C) :=
-      section15_isPiSubgroup_of_isPGroup_of_mem hTsubC_p hqτ2
+      CFSG.section12_isPiSubgroup_of_isPGroup_of_mem hTsubC_p hqτ2
     have hCne_top : C ≠ ⊤ := by
       intro hCtop
       have htop_le_M : (⊤ : Subgroup G) ≤ M := by
@@ -533,7 +533,7 @@ private theorem CFSG.section15_corollary15_4_centralizer_hall_le_msigma
       rw [hP_eq_TsubM]
       exact hTsubM_cyc
     have hqRank_le_one : primeRank q.val M ≤ 1 :=
-      (section10_primeRank_le_groupRank_sylow (G := M) P).trans
+      (CFSG.section10_primeRank_le_groupRank_sylow_pre (G := M) P).trans
         (groupRank_le_one_of_isCyclic (P : Subgroup M))
     have hqτ2' : q ∉ section10SigmaPrimes M ∧ primeRank q.val M = 2 := by
       simpa [section12Tau2Primes] using hqτ2
@@ -544,7 +544,7 @@ private theorem CFSG.section15_corollary15_4_centralizer_hall_le_msigma
   · have hqτ2c : q ∈ (section12Tau2Primes M)ᶜ := by
       simpa [Set.mem_compl_iff] using hqτ2
     have hTsubC_le_Cσ : T.subgroupOf C ≤ Cσloc :=
-      section15_pSubgroup_le_normal_hall_of_prime_mem
+      CFSG.section12_pSubgroup_le_normal_hall_of_prime_mem
         (R := C) (π := (section12Tau2Primes M)ᶜ) (H := Cσloc)
         (A := T.subgroupOf C) hCσHallτ2c hqτ2c hTsubC_p
     intro x hxT
@@ -595,7 +595,7 @@ private theorem CFSG.section15_corollary15_4_centralizing_sylow_le_msigma
         (Subgroup.subgroupOfEquivOfLe (H := T) (K := H) hTleH).symm
     have : (S.subgroupOf H).Normal := hSnormalH
     have hTsub_le_Ssub : T.subgroupOf H ≤ S.subgroupOf H :=
-      section15_pSubgroup_le_normal_hall_of_prime_mem
+      CFSG.section12_pSubgroup_le_normal_hall_of_prime_mem
         (R := H) (π := subgroupPrimeSet S) (H := S.subgroupOf H)
         (A := T.subgroupOf H) hSHallH hpS hTsub_p
     exact fun x hxT => hSsigma (by

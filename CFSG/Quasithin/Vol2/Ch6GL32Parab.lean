@@ -33,13 +33,6 @@ theorem isSimpleGroup_GL_zmod_two {m : ℕ} (hm : 3 ≤ m) :
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   exact (e₁.trans e₂).symm.isSimpleGroup
 
-theorem isSimpleGroup_GL32 : IsSimpleGroup (GL (Fin 3) (ZMod 2)) :=
-  isSimpleGroup_GL_zmod_two le_rfl
-
-theorem card_GL32 : Nat.card (GL (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  decide
-
 theorem inner_of_cube_GL32 {Kt : Type*} [Group Kt] (eK : Kt ≃* GL (Fin 3) (ZMod 2))
     (α : MulAut Kt) (hα : α ^ 3 = 1) : ∃ k : Kt, ∀ x, α x = k * x * k⁻¹ := by
   set β : MulAut (GL (Fin 3) (ZMod 2)) := (eK.symm.trans α).trans eK with hβ

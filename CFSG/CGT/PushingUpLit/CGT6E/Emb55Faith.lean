@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.Emb5Basic
 public import CFSG.CGT.PushingUpLit.CGT6E.Emb55Dec
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,7 +19,7 @@ theorem card_le_81_of_three_group {W : Type} [CommGroup W] [Finite W] (hW : ∀ 
     by_contra h
     have : 2 ^ 7 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (fun a b => mul_comm a b) (fun a => hW a) hn
   have hGL : Nat.card (MulAut W) = Nat.card (Matrix.GeneralLinearGroup (Fin n) (ZMod 2)) :=
     Nat.card_congr (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toEquiv

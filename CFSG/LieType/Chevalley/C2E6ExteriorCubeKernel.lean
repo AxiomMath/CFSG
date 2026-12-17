@@ -18,10 +18,10 @@ variable {K : Type*} [Field K]
 @[expose] def cubeEnd : Matrix (Fin 6) (Fin 6) K →* Module.End K (⋀[K]^3 (Fin 6 → K)) where
   toFun g := exteriorPower.map 3 (Matrix.toLin' g)
   map_one' := by
-    rw [Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_one]
     exact exteriorPower.map_id
   map_mul' g h := by
-    rw [Matrix.toLin'_mul]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     exact exteriorPower.map_comp _ _
 
 theorem cubeEnd_apply (g : Matrix (Fin 6) (Fin 6) K) :
@@ -68,12 +68,12 @@ theorem repr_single_mul_wedge (I : powersetCard (Fin 6) 3) (j : Fin 6) {r : Fin 
   by_cases hjI : j ∈ I.val
   · rw [ExteriorAlgebra.basis_mul_of_not_disjoint _ _ _
       (Finset.not_disjoint_iff.mpr ⟨j, Finset.mem_singleton_self j, hjI⟩), map_zero,
-      Finsupp.zero_apply, ite_eq_right]
+      zero_apply, ite_eq_right]
     rintro rfl
     exact absurd hjI hr
   · have hd : Disjoint (single1 j).val I.val := Finset.disjoint_singleton_left.mpr hjI
     rw [ExteriorAlgebra.basis_mul_of_disjoint _ _ _ hd, Units.smul_def, map_zsmul,
-      Module.Basis.repr_self, Finsupp.smul_apply]
+      Module.Basis.repr_self, smul_apply]
     have hval : ((powersetCard.disjUnion hd : powersetCard (Fin 6) (1 + 3)) : Finset (Fin 6)) =
         insert j I.val := by
       rw [powersetCard.coe_disjUnion, Finset.disjUnion_eq_union, ← Finset.insert_eq]
@@ -97,9 +97,9 @@ theorem apply_eq_zero_of_mul_wedge_eq_zero {v : Fin 6 → K} {I : powersetCard (
     rw [Finset.sum_apply]
     simp [Pi.single_apply]
   have h1 := congrArg (fun x => stdBasis.ExteriorAlgebra.repr x (insert r I.val)) h
-  simp only [map_zero, Finsupp.zero_apply] at h1
-  rw [hv, map_sum, Finset.sum_mul, map_sum, Finsupp.finsetSum_apply] at h1
-  simp only [map_smul, smul_mul_assoc, Finsupp.smul_apply, repr_single_mul_wedge I _ hr,
+  simp only [map_zero, zero_apply] at h1
+  rw [hv, map_sum, Finset.sum_mul, map_sum, sum_apply] at h1
+  simp only [map_smul, smul_mul_assoc, smul_apply, repr_single_mul_wedge I _ hr,
     smul_eq_mul, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h1
   have hsign : ((Equiv.Perm.sign (powersetCard.permOfDisjoint (s := single1 r) (t := I)
       (Finset.disjoint_singleton_left.mpr hr)) : ℤ) : K) ≠ 0 := by
@@ -149,7 +149,7 @@ theorem cubeEnd_smul_one (l : K) :
   have : (Matrix.toLin' (l • (1 : Matrix (Fin 6) (Fin 6) K)) ∘
       fun i : Fin 6 => (Pi.single i 1 : Fin 6 → K)) = fun i => l • (Pi.single i 1 : Fin 6 → K) := by
     funext i
-    rw [Function.comp_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+    rw [Function.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
   rw [this, exteriorPower.ιMulti_family, exteriorPower.ιMulti_family]
   have h2 : ((fun i : Fin 6 => l • (Pi.single i 1 : Fin 6 → K)) ∘ enum I) =
       fun k => l • ((fun i : Fin 6 => (Pi.single i 1 : Fin 6 → K)) ∘ enum I) k := rfl
@@ -161,7 +161,7 @@ theorem cubeEnd_eq_one_iff (g : Matrix (Fin 6) (Fin 6) K) :
   · intro hg
     have hf : exteriorPower.map 3 (Matrix.toLin' g) = LinearMap.id := hg
     have hcol : ∀ a r : Fin 6, Matrix.toLin' g (Pi.single a 1) r = g r a := fun a r => by
-      rw [Matrix.toLin'_apply, Matrix.mulVec_single_one]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_single_one]
       rfl
     have hdiag : ∀ a r : Fin 6, a ≠ r → g r a = 0 := fun a r h => by
       obtain ⟨I, haI, hrI⟩ := exists_triple a r h

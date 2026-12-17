@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.SteinbergCBHHBMinimalConfig
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowContainment
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -16,24 +17,6 @@ theorem isPiSeparable_compl {π : Set Nat.Primes} {X : Type*} [Group X]
   rcases hX H hH T hs with h | h
   · exact Or.inr fun q hq hqc => hqc (h q hq)
   · exact Or.inl fun q hq => h q hq
-
-theorem eq_top_of_forall_prime_sylow_le {M : Type*} [Group M] [Finite M] (H : Subgroup M)
-    (h : ∀ q : ℕ, q.Prime → ∃ S : Sylow q M, (S : Subgroup M) ≤ H) : H = ⊤ := by
-  classical
-  have hcardM : Nat.card M ≠ 0 := Nat.card_pos.ne'
-  have hcardH : Nat.card H ≠ 0 := Nat.card_pos.ne'
-  have hdvd : Nat.card M ∣ Nat.card H := by
-    rw [← Nat.factorization_le_iff_dvd hcardM hcardH]
-    intro q
-    by_cases hq : q.Prime
-    · have : Fact q.Prime := ⟨hq⟩
-      obtain ⟨S, hS⟩ := h q hq
-      have h1 : Nat.card S ∣ Nat.card H := Subgroup.card_dvd_of_le hS
-      rw [Sylow.card_eq_multiplicity] at h1
-      exact (hq.pow_dvd_iff_le_factorization hcardH).1 h1
-    · simp [Nat.factorization_eq_zero_of_not_prime _ hq]
-  exact Subgroup.eq_top_of_card_eq H (le_antisymm (Subgroup.card_le_card_group H)
-    (Nat.le_of_dvd (Nat.pos_of_ne_zero hcardH) hdvd))
 
 theorem exists_invariant_qsubgroup_not_centralized {X : Type*} [Group X] [Finite X] {p : ℕ}
     [hp : Fact p.Prime] (hX : IsPSolvable p X)

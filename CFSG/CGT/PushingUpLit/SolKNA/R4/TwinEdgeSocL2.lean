@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinEdgeSocDefs
 public import CFSG.ClassicalInvolution.Q3.TA3SmallDefs
 public import CFSG.Walter.W67.JR.OutPSL
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 

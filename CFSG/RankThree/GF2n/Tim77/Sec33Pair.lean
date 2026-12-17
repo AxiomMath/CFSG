@@ -4,11 +4,9 @@ public import CFSG.RankThree.GF2n.Tim77.Sec33Bender
 public import CFSG.RankThree.GF2n.Tim77Prop24
 public import CFSG.CGT.T75N.BenderCenter
 public import CFSG.CGT.T75N.UnitaryTwoGen
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 
 public section
@@ -61,7 +59,7 @@ theorem sec33_pair_partner {A₁ A₂ L₁ L₂ M₁ : Subgroup G} (S : Prop24Se
   obtain ⟨Q', hQ'⟩ := eq_rootCenter_of_strongWC hJ hS' hT0'
   have hQQ : Q ≠ Q' := by
     intro heq
-    obtain ⟨b₀, hb₀, hb₀L⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
+    obtain ⟨b₀, hb₀, hb₀L⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne S.Lb_le S.Lb_ne)
     apply S.mk_not_mem_image hb₀ hb₀L
     have h2 : πq ⟨b₀, Subgroup.mem_sup_right hb₀⟩ ∈ (A₂.subgroupOf (A₁ ⊔ A₂)).map πq :=
       ⟨_, hb₀, rfl⟩

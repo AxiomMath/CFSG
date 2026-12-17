@@ -9,17 +9,13 @@ namespace CFSG.Quasithin.H.L3W9
 
 open CFSG.Open CFSG.Fischer Matrix CFSG.Quasithin.H.L3Nine CFSG.Quasithin.H13.Ch9.Herm9
 
-theorem card_F4' : Nat.card F4 = (2 ^ 1) ^ 2 := by
-  rw [Nat.card_eq_fintype_card, F4.card]
-  norm_num
-
 theorem exists_conj_eq_QW9 {X : Subgroup (MulAut W9)}
     (hXN : X ≤ Subgroup.normalizer (img9 : Set (MulAut W9))) (hXe : IsElemAbelian 2 X)
     (hX : Nat.card ↥X = 2 ^ 4) (hfX : Nat.card ↥(fixV X) = 2 ^ 4) :
     ∃ c ∈ Subgroup.normalizer (img9 : Set (MulAut W9)),
       X.map (MulAut.conj c).toMonoidHom =
         (Q2 F4).map (rho9.comp Matrix.SpecialLinearGroup.toGL) := by
-  have hK := card_F4'
+  have hK := H13.Ch9.L34N.card_F4_eq
   set E := hmodEquiv (RingEquiv.refl F4) with hE
   set Φ := (MulAut.congr E).toMonoidHom with hΦ
   set Ψ := (MulAut.congr E.symm).toMonoidHom with hΨ

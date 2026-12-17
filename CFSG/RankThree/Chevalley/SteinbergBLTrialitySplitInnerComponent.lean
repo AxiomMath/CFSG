@@ -37,6 +37,7 @@ public import Certificates.Certificate73
 public import Certificates.Certificate74
 public import Certificates.Certificate75
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -107,7 +108,7 @@ theorem triality_split_prime_inner_actor_actual_component_odd_action {G : Type} 
         (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
           MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range := by
       obtain ⟨x, hx⟩ := hinn
-      rw [← hx, mulAutCongr_conj]
+      rw [← hx, congr_conj_eq]
       exact ⟨_, rfl⟩
     obtain ⟨hset, hWN, hodd, -, -⟩ :=
       component_local_core_odd_action_of_plane_at hp hp2 hE hEcard ht ht1 hL hEL hSL hplane hQ

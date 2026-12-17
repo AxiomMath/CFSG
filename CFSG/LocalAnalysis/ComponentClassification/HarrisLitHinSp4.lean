@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSp4G
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinU42
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinSp4H
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Layer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -25,7 +28,7 @@ theorem hinConcl_psp4_ge_five {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 
   classical
   obtain ⟨⟨-, he, -⟩, K, _, _, hK, ⟨φ₀⟩⟩ := hY
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hℓ hℓ2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h4 : 4 ≤ Nat.card K := by omega
   have hchar : ringChar K ≠ 2 := by
     intro h
@@ -112,12 +115,12 @@ theorem hinConcl_psp4_ge_five {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 
           ((layerOf (fixOf α)).equivMapOfInjective _ β.injective).trans
             (MulEquiv.subgroupCongr hEmap)
         have hXs : IsSimpleGroup ↥(X0 K) := by
-          have := isSimpleGroup_of_lieModel_psl2 hLm
+          have := Blueprint.LieModel.isSimpleGroup_psl_two hLm
           exact eX.symm.isSimpleGroup
         have hXnab : ∃ a b : ↥(X0 K), a * b ≠ b * a := by
           obtain ⟨a, b, hab⟩ := nonabelian_of_lieModel_psl2 hLm
           exact ⟨eX a, eX b, fun h' => hab (eX.injective (by rw [map_mul, map_mul, h']))⟩
-        have hZ := CatLeaf.center_eq_bot_of_simple hXnab
+        have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hXnab
         have hu1X : u1 K ∈ X0 K := E1_le_X0 h2 u1_mem_E1
         have hc : (⟨u1 K, hu1X⟩ : ↥(X0 K)) ∈ center ↥(X0 K) := by
           rw [mem_center_iff]

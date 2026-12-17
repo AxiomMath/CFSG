@@ -3,18 +3,14 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.Open.GriessAllModelsStatement
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOMinusFacts
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Open
-
-private theorem s16g_charP_two_of_card_eight {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 8) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := 3) (by rw [← Nat.card_eq_fintype_card, hK]; norm_num)
 
 private theorem s16g_scalars_subgroupOf_statedSL_eq_bot {K : Type} [Field K] [Finite K]
     {n : ℕ} (hK : Nat.card K = 8) (hgcd : Nat.gcd n 7 = 1) :
@@ -42,14 +38,14 @@ private theorem s16g_center_statedSL_eq_bot {K : Type} [Field K] [Finite K] {n :
     Subgroup.center (StatedSL n K) = ⊥ := by
   have h : Subgroup.center (StatedSL n K) =
       (StatedScalars (Fin n) K).subgroupOf (StatedSL n K) :=
-    (CFSG.LieType.Universal.Unitary.map_center_mulEquiv
+    (ComponentClassification.OuterAutomorphisms.center_map_equiv
         (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL n K)).symm.trans
       (CFSG.Assembly.LowTwoRank.map_center_eq_statedScalars n K)
   rw [h, s16g_scalars_subgroupOf_statedSL_eq_bot hK hgcd]
 
 private theorem s16g_center_statedSp_eq_bot {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 8) (n : ℕ) : Subgroup.center (StatedSp n K) = ⊥ := by
-  have : CharP K 2 := s16g_charP_two_of_card_eight hK
+  have : CharP K 2 := charP_two_of_card_eight hK
   rw [CFSG.LieType.Universal.Symplectic.center_eq,
     CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot]
 
@@ -69,7 +65,7 @@ private theorem s16g_statedClassicalModel_statedSL {K : Type} [Field K] [Finite 
 private theorem s16g_statedClassicalModel_statedSp {K : Type} [Field K] [Finite K] {n : ℕ}
     (hn : 2 ≤ n) (hK : Nat.card K = 8) :
     StatedClassicalModel (StatedSp n K) .PSp n 2 3 := by
-  have : CharP K 2 := s16g_charP_two_of_card_eight hK
+  have : CharP K 2 := charP_two_of_card_eight hK
   have hbot := CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot (K := K) (n := n)
   have hproj : StatedProj (StatedSp n K) ≃* StatedSp n K :=
     (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
@@ -101,11 +97,6 @@ private theorem s16g_card_generic_exceptional_psp_two :
     CFSG.Blueprint.Multiplier.genericOrders, CFSG.Blueprint.Multiplier.exceptionalOrders,
     Nat.card_prod]
   norm_num [ZMod.card, Nat.card_eq_fintype_card]
-
-private theorem s16g_center_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Group Y]
-    (φ : X ≃* Y) (h : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ :=
-  (Subgroup.map_eq_bot_iff_of_injective (Subgroup.center X) φ.injective).1 <| by
-    rw [Subgroup.map_center_eq φ, h]
 
 private theorem s16g_card_generic_exceptional_psu_four :
     Nat.card (CFSG.Blueprint.Multiplier.generic .PSU 4 2 3 ×
@@ -166,7 +157,7 @@ theorem s16g_trivial_sl3 (hGA : CFSG.Open.GriessAllModelsStatement) {X : Type} [
   have hmodel : CFSG.Models.LieModel X .PSL 3 2 3 := ⟨hclass.1, Or.inl hclass⟩
   obtain ⟨-, ⟨m⟩⟩ := hGA X .PSL 3 2 3 hmodel
   refine ⟨?_, ?_⟩
-  · rw [s16g_center_eq_bot_of_mulEquiv e hbot, Subgroup.card_bot]
+  · rw [GorensteinWalter.center_eq_bot_of_mulEquiv e hbot, Subgroup.card_bot]
   · rw [Nat.card_congr m.toEquiv]
     exact s16g_card_generic_exceptional_psl_three
 
@@ -186,7 +177,7 @@ theorem s16g_trivial_sl4 (hGA : CFSG.Open.GriessAllModelsStatement) {X : Type} [
   have hmodel : CFSG.Models.LieModel X .PSL 4 2 3 := ⟨hclass.1, Or.inl hclass⟩
   obtain ⟨-, ⟨m⟩⟩ := hGA X .PSL 4 2 3 hmodel
   refine ⟨?_, ?_⟩
-  · rw [s16g_center_eq_bot_of_mulEquiv e hbot, Subgroup.card_bot]
+  · rw [GorensteinWalter.center_eq_bot_of_mulEquiv e hbot, Subgroup.card_bot]
   · rw [Nat.card_congr m.toEquiv]
     exact s16g_card_generic_exceptional_psl_four
 
@@ -206,7 +197,7 @@ theorem s16g_trivial_sp4 (hGA : CFSG.Open.GriessAllModelsStatement) {X : Type} [
   have hmodel : CFSG.Models.LieModel X .PSp 2 2 3 := ⟨hclass.1, Or.inl hclass⟩
   obtain ⟨-, ⟨m⟩⟩ := hGA X .PSp 2 2 3 hmodel
   refine ⟨?_, ?_⟩
-  · rw [s16g_center_eq_bot_of_mulEquiv e hbot, Subgroup.card_bot]
+  · rw [GorensteinWalter.center_eq_bot_of_mulEquiv e hbot, Subgroup.card_bot]
   · rw [Nat.card_congr m.toEquiv]
     exact s16g_card_generic_exceptional_psp_two
 
@@ -220,7 +211,7 @@ theorem s16g_trivial_omegaMinus6 (hGA : CFSG.Open.GriessAllModelsStatement) {X :
   have : Fintype K := Fintype.ofFinite K
   have hK8 : Nat.card K = 8 := by rw [hcard]; norm_num
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := s16g_charP_two_of_card_eight hK8
+  have : CharP K 2 := charP_two_of_card_eight hK8
   obtain ⟨E, hEfield, hUFD, ⟨eSU⟩⟩ :=
     CFSG.ComponentClassification.RankTwoClassical.nonempty_statedOmega_quadMinus_three_equiv
       (m := 3) hcard hirr
@@ -243,9 +234,9 @@ theorem s16g_trivial_omegaMinus6 (hGA : CFSG.Open.GriessAllModelsStatement) {X :
   have hmodeliso : X ≃* StatedProj (StatedSU 4 (2 ^ 3) E) := e.trans hproj
   have : Group.IsPerfect (StatedSU 4 (2 ^ 3) E) := hSU.1.1
   have hZproj : Subgroup.center (StatedProj (StatedSU 4 (2 ^ 3) E)) = ⊥ :=
-    s16g_center_eq_bot_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hSU.2.symm)
+    GorensteinWalter.center_eq_bot_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hSU.2.symm)
       (Group.IsPerfect.center_quotient_center_eq_bot (G := StatedSU 4 (2 ^ 3) E))
-  have hZX : Subgroup.center X = ⊥ := s16g_center_eq_bot_of_mulEquiv hmodeliso hZproj
+  have hZX : Subgroup.center X = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv hmodeliso hZproj
   have hclass : StatedClassicalModel X .PSU 4 2 3 :=
     ⟨⟨Nat.prime_two, by norm_num, by norm_num, hnq⟩, E, inferInstance, hUFD.finite, hE,
       ⟨hmodeliso⟩⟩

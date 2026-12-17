@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHsyl
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHsyl
 import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -48,17 +50,6 @@ theorem zThreeSL_ne_one : (zThreeSL : SL(2, K)) ≠ 1 := by
 theorem orderOf_zThreeSL : orderOf (zThreeSL : SL(2, K)) = 3 :=
   orderOf_eq_prime zThreeSL_pow_three zThreeSL_ne_one
 
-omit [Field K] in
-theorem eq_zero_or_eq_one_of_natCard_two [Field K] (hK : Nat.card K = 2) (c : K) :
-    c = 0 ∨ c = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card c
-  rw [← Nat.card_eq_fintype_card, hK, sq] at h
-  rcases eq_or_ne c 0 with h0 | h0
-  · exact Or.inl h0
-  · exact Or.inr (mul_left_cancel₀ h0 (h.trans (mul_one c).symm))
-
 theorem mem_zpowers_zThreeSL_of_entries [CharP K 2] (hK : Nat.card K = 2) {B : SL(2, K)}
     (h10 : (B : Matrix (Fin 2) (Fin 2) K) 1 0 = -(B : Matrix (Fin 2) (Fin 2) K) 0 1)
     (h11 : (B : Matrix (Fin 2) (Fin 2) K) 1 1 =
@@ -80,8 +71,8 @@ theorem mem_zpowers_zThreeSL_of_entries [CharP K 2] (hK : Nat.card K = 2) {B : S
       rw [h10, h10']
     · simp only [Fin.mk_one, Fin.isValue]
       rw [h11, h11']
-  rcases eq_zero_or_eq_one_of_natCard_two hK p with h0 | h0 <;>
-    rcases eq_zero_or_eq_one_of_natCard_two hK q with h1 | h1
+  rcases eq_zero_or_eq_one_of_card hK p with h0 | h0 <;>
+    rcases eq_zero_or_eq_one_of_card hK q with h1 | h1
   · rw [h0, h1] at hdet
     simp at hdet
   ·
@@ -314,7 +305,7 @@ theorem centralizer_nsTorusSp [CharP K 2] (hK : Nat.card K = 2) (k : Fin n) :
     (complSp_le_centralizer_nsTorusSp k)), disjoint_nsTorusSp_complSp k⟩
   obtain ⟨a, ha, y, hy, rfl⟩ := exists_eq_mul_of_commute_nsElt hK
     (mem_centralizer_iff.1 hx _ (nsElt_mem_nsTorusSp k)).symm
-  exact mul_mem (mem_sup_left ha) (mem_sup_right hy)
+  exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hy)
 
 theorem commutator_mem_complSp_of_mem_centralizer_nsTorusSp [CharP K 2] (hK : Nat.card K = 2)
     (k : Fin n) {g g' : StatedSp n K} (hg : g ∈ centralizer (nsTorusSp K k : Set (StatedSp n K)))

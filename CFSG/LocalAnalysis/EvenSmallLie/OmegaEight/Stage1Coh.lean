@@ -144,7 +144,7 @@ theorem gamBlockM_smul (ε : Eps) (a : ZMod 2) (C : ℕ → Mat6) (k : ℕ) :
 theorem toVec_gamFb (ε : Eps) (v : ℕ) :
     toVec (48 * (6 * 6)) (gamFb ε v) = gamF ε (toVec (7 * (6 * 6)) v) := by
   rw [gamFb, toVec_packN]
-  simp only [gamF, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquivN_symm_apply,
+  simp only [gamF, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquivN_symm_apply,
     blocksEquivN_apply, gamLin, LinearMap.coe_mk, AddHom.coe_mk]
   congr 1
   ext1 k
@@ -152,12 +152,6 @@ theorem toVec_gamFb (ε : Eps) (v : ℕ) :
   refine gamBlockM_congr ε (fun s hs => ?_) k.isLt
   rw [dite_eq_left hs]
   exact toMat_unpackN 6 7 v ⟨s, hs⟩
-
-theorem toMat_transpose_mulVec6 (n m : ℕ) (A : Array ℕ) (e : Fin n → ZMod 2) :
-    (toMat n m A)ᵀ *ᵥ e = ∑ c : Fin n, e c • toVec m (A.getD c 0) := by
-  ext i
-  simp only [mulVec, dotProduct, transpose_apply, toMat_apply, Finset.sum_apply, Pi.smul_apply,
-    toVec, smul_eq_mul, mul_comm]
 
 theorem gamSol_entry : ∀ a b c m : Fin 6, toMat 6 6 (Array.ofFn (n := 6) fun r =>
     (if (r : ℕ) = c then 2 ^ (m : ℕ) else 0) ^^^ (if (r : ℕ) = m then 2 ^ (c : ℕ) else 0)) a b =
@@ -213,12 +207,12 @@ theorem exists_mu_of_gamma (ε : Eps) (Γ : Fin 6 → Mat6) (Λ : Mat6)
   have hR : toMat (48 * (6 * 6)) (7 * (6 * 6)) (linBits (7 * (6 * 6)) (48 * (6 * 6)) (gamFb ε)) *ᵥ
       vecOfN 6 7 C = 0 := by
     rw [toMat_linBits_mulVec (gamFb ε) (gamF ε) (fun j => by rw [toVec_gamFb, toVec_two_pow])]
-    simp only [gamF, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquivN_apply,
+    simp only [gamF, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquivN_apply,
       blocksOfN_vecOfN, hlin, blocksEquivN_symm_apply]
     ext i
     simp [vecOfN]
   obtain ⟨e, he⟩ := (cohChecks ε).2.1 _ hR
-  rw [toMat_transpose_mulVec6] at he
+  rw [UnitarySix.YamadaPar.toMat_transpose_mulVec] at he
   refine ⟨e, fun c a b => ?_⟩
   have h1 := congrArg (fun y => (blocksEquivN 6 7) y ⟨c, by omega⟩ a b) he
   simp only [blocksEquivN_apply, blocksOfN_vecOfN, hC, c.isLt, dite_true, map_sum,
@@ -246,10 +240,6 @@ theorem exists_mu_of_gamma (ε : Eps) (Γ : Fin 6 → Mat6) (Λ : Mat6)
   | [] => (1, 0)
   | s :: w => (genMat ε s * (urMat6 ε C w).1, genMat ε s * (urMat6 ε C w).2 + C s * (urMat6 ε C w).1)
 
-theorem toMat_id6' : toMat 6 6 id6 = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> rfl
-
 theorem toMat_zero6 : toMat 6 6 zero6 = 0 := by
   ext i j
   fin_cases i <;> fin_cases j <;> rfl
@@ -258,7 +248,7 @@ theorem toMat_urPair6 (ε : Eps) (C : ℕ → Array ℕ) (w : List ℕ) :
     toMat 6 6 (urPair6 ε C w).1 = (urMat6 ε (fun s => toMat 6 6 (C s)) w).1 ∧
       toMat 6 6 (urPair6 ε C w).2 = (urMat6 ε (fun s => toMat 6 6 (C s)) w).2 := by
   induction w with
-  | nil => exact ⟨toMat_id6', toMat_zero6⟩
+  | nil => exact ⟨toMat_id6, toMat_zero6⟩
   | cons s w ih =>
     simp only [urPair6, urMat6, toMat_bmul, toMat_bxor, ih.1, ih.2, genMat, and_self]
 
@@ -337,7 +327,7 @@ theorem extRels_lt (ε : Eps) {k s : ℕ} (hs : s ∈ (extRels ε).getD k []) : 
 theorem toVec_extFb (ε : Eps) (v : ℕ) :
     toVec (nRels ε * (6 * 6)) (extFb ε v) = extF ε (toVec (6 * (6 * 6)) v) := by
   rw [extFb, toVec_packN]
-  simp only [extF, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquivN_symm_apply,
+  simp only [extF, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquivN_symm_apply,
     blocksEquivN_apply]
   congr 1
   ext1 k
@@ -351,7 +341,7 @@ theorem toVec_extFb (ε : Eps) (v : ℕ) :
 theorem toVec_cobFb6 (ε : Eps) (v : ℕ) :
     toVec (6 * (6 * 6)) (cobFb6 ε v) = cobF6 ε (toVec (1 * (6 * 6)) v) := by
   rw [cobFb6, toVec_packN]
-  simp only [cobF6, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquivN_symm_apply,
+  simp only [cobF6, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquivN_symm_apply,
     blocksEquivN_apply, LinearMap.proj_apply]
   congr 1
   ext1 s
@@ -363,7 +353,7 @@ theorem exists_coboundary6 (ε : Eps) (C : Fin 6 → Mat6)
     (hC : ∀ w ∈ extRels ε, (urMat6 ε (extC C) w).2 = 0) :
     ∃ X : Mat6, ∀ s : Fin 6, C s = genMat ε s * X + X * genMat ε s := by
   have hF : extF ε (vecOfN 6 6 C) = 0 := by
-    simp only [extF, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquivN_apply,
+    simp only [extF, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquivN_apply,
       blocksOfN_vecOfN, blocksEquivN_symm_apply]
     have : urLin6 ε C = 0 := by
       ext1 k
@@ -388,7 +378,7 @@ theorem exists_coboundary6 (ε : Eps) (C : Fin 6 → Mat6)
   rw [hB] at he
   refine ⟨blocksOfN 6 1 e 0, fun s => ?_⟩
   have := congrArg (fun y => blocksOfN 6 6 y s) he
-  simp only [cobF6, LinearMap.comp_apply, LinearEquiv.coe_coe, blocksEquivN_apply,
+  simp only [cobF6, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, blocksEquivN_apply,
     blocksEquivN_symm_apply, LinearMap.proj_apply, blocksOfN_vecOfN] at this
   exact this
 

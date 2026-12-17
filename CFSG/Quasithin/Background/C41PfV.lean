@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.C41PfR
 public import CFSG.Quasithin.Vol2.Ch9KGFFSpConj
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -84,19 +88,6 @@ theorem exists_uSL_eq_commutator (j : Fin 2) (t : Kˣ) (ht1 : (t : K) - 1 ≠ 0)
     rw [commutatorElement_def, embSL_dT_mul_uSL_one, mul_inv_cancel_right, uSL_inv, uSL_mul]
     congr 1 <;> field_simp <;> ring
 
-theorem exists_ne_zero_ne_one (hK4 : ∃ s : Finset K, s.card = 4) : ∃ x : K, x ≠ 0 ∧ x ≠ 1 := by
-  classical
-  obtain ⟨s, hs⟩ := hK4
-  by_contra h
-  push Not at h
-  have hsub : s ⊆ {0, 1} := fun x _ => by
-    by_cases hx : x = 0
-    · simp [hx]
-    · simp [h x hx]
-  have h1 := Finset.card_le_card hsub
-  have h2 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-  omega
-
 @[expose] noncomputable def xGrp (j : Fin 2) : Subgroup (SpecialLinearGroup (Fin 3) K) :=
   Subgroup.closure (Set.range (fun p : K × K => uSL j p.1 p.2) ∪ Set.range (embSL (K := K) j))
 
@@ -119,7 +110,7 @@ theorem xGrp_perfect (hK4 : ∃ s : Finset K, s.card = 4) (j : Fin 2) :
     exact Subgroup.subset_closure (Or.inr ⟨A, rfl⟩)
   rw [xGrp, Subgroup.closure_le]
   rintro _ (⟨⟨a, b⟩, rfl⟩ | ⟨A, rfl⟩)
-  · obtain ⟨x, hx0, hx1⟩ := exists_ne_zero_ne_one hK4
+  · obtain ⟨x, hx0, hx1⟩ := exists_ne_zero_ne_one_of_four hK4
     set t : Kˣ := Units.mk0 x hx0 with ht
     have ht1 : (t : K) - 1 ≠ 0 := sub_ne_zero.mpr hx1
     have ht2 : ((t⁻¹ : Kˣ) : K) - 1 ≠ 0 := by
@@ -320,11 +311,6 @@ section Parabolic
 
 variable [Finite K] [CharP K 2]
 
-theorem isSylowTwoOf_unitriangular_three :
-    CFSG.QuasithinUnique.IsSylowTwoOf (unitriangular 3 K) ⊤ := by
-  obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := K) 2 (n := 3) (by norm_num)
-  exact hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
-
 theorem sl3_perfectCore_parabolic_conj (hK : ∃ k : ℕ, Nat.card K = 2 ^ k)
     {Pa : Subgroup (SpecialLinearGroup (Fin 3) K)} (hpar : IsParabolic2 ⊤ Pa) (hne : Pa ≠ ⊤) :
     perfectCore Pa = ⊥ ∨ ∃ (g : SpecialLinearGroup (Fin 3) K) (j : Fin 2),
@@ -332,83 +318,12 @@ theorem sl3_perfectCore_parabolic_conj (hK : ∃ k : ℕ, Nat.card K = 2 ^ k)
   have hR := linear_three_residual_of_cover hK (MonoidHom.id (SpecialLinearGroup (Fin 3) K))
     Function.surjective_id (by rw [MonoidHom.ker_id]; exact bot_le)
   simp only [Subgroup.map_id] at hR
-  exact CFSG.Quasithin.H13.Ch9.KGFF.perfectCore_parabolic_conj isSylowTwoOf_unitriangular_three hR
+  exact CFSG.Quasithin.H13.Ch9.KGFF.perfectCore_parabolic_conj SBc7.isSylowTwoOf_unitriangular_three hR
     hpar hne
 
 end Parabolic
 
 section Natural
-
-theorem exists_sl3_mulVec_e0 {v : Fin 3 → K} (hv : v ≠ 0) :
-    ∃ A : SpecialLinearGroup (Fin 3) K,
-      (A : Matrix (Fin 3) (Fin 3) K) *ᵥ (Pi.single 0 1 : Fin 3 → K) = v := by
-  by_cases h0 : v 0 = 0
-  · by_cases h1 : v 1 = 0
-    · have h2 : v 2 ≠ 0 := by
-        intro h2
-        apply hv
-        funext i
-        fin_cases i <;> simp [h0, h1, h2]
-      refine ⟨⟨!![0, 1, 0; 0, 0, (v 2)⁻¹; v 2, 0, 0], by simp [Matrix.det_fin_three, h2]⟩, ?_⟩
-      funext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h0, h1]
-    · refine ⟨⟨!![0, -(v 1)⁻¹, 0; v 1, 0, 0; v 2, 0, 1], by simp [Matrix.det_fin_three, h1]⟩, ?_⟩
-      funext i
-      fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, h0]
-  · refine ⟨⟨!![v 0, 0, 0; v 1, (v 0)⁻¹, 0; v 2, 0, 1], by simp [Matrix.det_fin_three, h0]⟩, ?_⟩
-    funext i
-    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-
-theorem exists_sl3_mulVec_eq {v w : Fin 3 → K} (hv : v ≠ 0) (hw : w ≠ 0) :
-    ∃ A : SpecialLinearGroup (Fin 3) K, (A : Matrix (Fin 3) (Fin 3) K) *ᵥ v = w := by
-  obtain ⟨a, ha⟩ := exists_sl3_mulVec_e0 hv
-  obtain ⟨b, hb⟩ := exists_sl3_mulVec_e0 hw
-  refine ⟨b * a⁻¹, ?_⟩
-  have hinv : ((a⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ v =
-      (Pi.single 0 1 : Fin 3 → K) := by
-    rw [← ha, Matrix.mulVec_mulVec]
-    have e : ((a⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
-        (a : Matrix (Fin 3) (Fin 3) K) = 1 :=
-      congrArg Subtype.val (inv_mul_cancel a)
-    rw [e, Matrix.one_mulVec]
-  have e2 : ((b * a⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      (b : Matrix (Fin 3) (Fin 3) K) * ((a⁻¹ : SpecialLinearGroup (Fin 3) K) :
-        Matrix (Fin 3) (Fin 3) K) := rfl
-  rw [e2, ← Matrix.mulVec_mulVec, hinv, hb]
-
-theorem eq_bot_or_eq_top_of_invariant (Y : AddSubgroup (Fin 3 → K))
-    (hY : ∀ A : SpecialLinearGroup (Fin 3) K, ∀ y ∈ Y,
-      (A : Matrix (Fin 3) (Fin 3) K) *ᵥ y ∈ Y) : Y = ⊥ ∨ Y = ⊤ := by
-  by_cases hb : Y = ⊥
-  · exact Or.inl hb
-  right
-  obtain ⟨⟨y, hyY⟩, hy0⟩ := (AddSubgroup.ne_bot_iff_exists_ne_zero).mp hb
-  have hy0' : y ≠ 0 := fun h => hy0 (Subtype.ext h)
-  refine eq_top_iff.mpr fun w _ => ?_
-  by_cases hw : w = 0
-  · rw [hw]
-    exact Y.zero_mem
-  obtain ⟨A, hA⟩ := exists_sl3_mulVec_eq hy0' hw
-  rw [← hA]
-  exact hY A y hyY
-
-theorem mulVec_mulVec_inv (g : SpecialLinearGroup (Fin 3) K) (y : Fin 3 → K) :
-    (g : Matrix (Fin 3) (Fin 3) K) *ᵥ
-      (((g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ y) = y := by
-  rw [Matrix.mulVec_mulVec]
-  have e : (g : Matrix (Fin 3) (Fin 3) K) *
-      ((g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 :=
-    congrArg Subtype.val (mul_inv_cancel g)
-  rw [e, Matrix.one_mulVec]
-
-theorem mulVec_inv_mulVec (g : SpecialLinearGroup (Fin 3) K) (y : Fin 3 → K) :
-    ((g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
-      ((g : Matrix (Fin 3) (Fin 3) K) *ᵥ y) = y := by
-  rw [Matrix.mulVec_mulVec]
-  have e : ((g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
-      (g : Matrix (Fin 3) (Fin 3) K) = 1 :=
-    congrArg Subtype.val (inv_mul_cancel g)
-  rw [e, Matrix.one_mulVec]
 
 theorem conj_mulVec_fixed_iff (g r : SpecialLinearGroup (Fin 3) K) (y : Fin 3 → K) :
     ((g * r * g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ y = y ↔
@@ -426,9 +341,9 @@ theorem conj_mulVec_fixed_iff (g r : SpecialLinearGroup (Fin 3) K) (y : Fin 3 �
     rw [e] at h
     have := congrArg (fun z => ((g⁻¹ : SpecialLinearGroup (Fin 3) K) :
       Matrix (Fin 3) (Fin 3) K) *ᵥ z) h
-    simpa only [mulVec_inv_mulVec] using this
+    simpa only [Vol2.KGNat.ginv_g_mulVec] using this
   · intro h
-    rw [e, h, mulVec_mulVec_inv]
+    rw [e, h, Vol2.KGNat.g_ginv_mulVec]
 
 theorem embSL_one_mulVec (A : SpecialLinearGroup (Fin 2) K) {v : Fin 3 → K} (hv : v 2 = 0) :
     (embSL 1 A : Matrix (Fin 3) (Fin 3) K) *ᵥ v =
@@ -476,33 +391,9 @@ theorem sl2_eq_bot_or_eq_top (Y : AddSubgroup (Fin 2 → K))
   by_cases hw : w = 0
   · rw [hw]
     exact Y.zero_mem
-  obtain ⟨A, hA⟩ := SpN.exists_sl2_mulVec_eq hy0' hw
+  obtain ⟨A, hA⟩ := exists_sl2_mulVec_eq hy0' hw
   rw [← hA]
   exact hY A y hyY
-
-theorem exists_scalar_of_commute (f : (Fin 2 → K) →+ (Fin 2 → K))
-    (hf : ∀ A : SpecialLinearGroup (Fin 2) K, ∀ x,
-      f ((A : Matrix (Fin 2) (Fin 2) K) *ᵥ x) = (A : Matrix (Fin 2) (Fin 2) K) *ᵥ f x) :
-    ∃ c : K, ∀ x, f x = c • x := by
-  set u : SpecialLinearGroup (Fin 2) K := ⟨!![1, 1; 0, 1], by simp⟩ with hu
-  have he0 : (u : Matrix (Fin 2) (Fin 2) K) *ᵥ ![1, 0] = ![1, 0] := by
-    funext i
-    fin_cases i <;> simp [hu, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  have h1 := hf u ![1, 0]
-  rw [he0] at h1
-  have h11 : f ![1, 0] 1 = 0 := by
-    have := congrFun h1 0
-    simp [hu, Matrix.mulVec, dotProduct, Fin.sum_univ_two] at this
-    exact this
-  set c : K := f ![1, 0] 0 with hc
-  have hfe : f ![1, 0] = c • ![1, 0] := by
-    funext i
-    fin_cases i <;> simp [h11, hc]
-  refine ⟨c, fun x => ?_⟩
-  by_cases hx : x = 0
-  · rw [hx, map_zero, smul_zero]
-  obtain ⟨A, hA⟩ := SpN.exists_sl2_mulVec_e0 hx
-  rw [← hA, hf, hfe, Matrix.mulVec_smul]
 
 theorem sl2_submodule_pair (D : AddSubgroup ((Fin 2 → K) × (Fin 2 → K)))
     (hD : ∀ A : SpecialLinearGroup (Fin 2) K, ∀ p ∈ D,

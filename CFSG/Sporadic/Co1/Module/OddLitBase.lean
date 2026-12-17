@@ -6,6 +6,10 @@ public import CFSG.Sporadic.Co1.Module.InvSpec
 public import CFSG.Certificates.Kernel.SortTreeChunks
 public import CFSG.Certificates.Kernel.VecKRegs
 public import CFSG.Certificates.Kernel.Co1BTrSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_7
 
 public section
 
@@ -14,22 +18,12 @@ namespace CFSG.Sporadic.Co1.Module.Odd
 open CFSG.Blueprint CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native Matrix
   CFSG.KC.InvFam CFSG.KC.Co1F2 CFSG.KC.M1F2 CFSG.KLie.CT CFSG.KC.SortTree CFSG.KC.Odd73
 
-theorem strictN73 (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem orN_congr73 {f g : Nat → Nat} : ∀ n, (∀ i < n, f i = g i) →
-    CFSG.KLie.CT.orN n f = CFSG.KLie.CT.orN n g
-  | 0, _ => rfl
-  | n + 1, h => by
-    change Nat.lor (f n) (CFSG.KLie.CT.orN n f) = Nat.lor (g n) (CFSG.KLie.CT.orN n g)
-    rw [h n (by omega), orN_congr73 n (fun i hi => h i (by omega))]
-
 @[expose] def Canon73 (M : Nat) : Prop := M = CFSG.KLie.CT.orN 24 fun i => rowF 24 M i <<< (24 * i)
 
 theorem canon73_mulF (A B : Nat) : Canon73 (mulF 24 A B) := by
   unfold Canon73
   rw [CFSG.KC.F2W.mulF_eq_orN]
-  exact orN_congr73 24 fun i hi => by
+  exact KC.Co1F2.orN_congr 24 fun i hi => by
     rw [CFSG.KC.F2W.rowF_orN 24 (fun j _ => CFSG.KC.F2W.vmF_lt 24 B (rowF 24 A j)) hi]
 
 theorem unpackR_get73 (M : Nat) {i : Nat} (hi : i < 24) :
@@ -40,7 +34,7 @@ theorem unpackR_get73 (M : Nat) {i : Nat} (hi : i < 24) :
 theorem eq_of_unpackR73 {A B : Nat} (hA : Canon73 A) (hB : Canon73 B)
     (h : unpackR 24 A = unpackR 24 B) : A = B := by
   rw [hA, hB]
-  exact orN_congr73 24 fun i hi => by rw [← unpackR_get73 A hi, ← unpackR_get73 B hi, h]
+  exact KC.Co1F2.orN_congr 24 fun i hi => by rw [← unpackR_get73 A hi, ← unpackR_get73 B hi, h]
 
 @[expose] def PM73 (x : NativeSporadic.Co1) (M : Nat) : Prop :=
   mat x = rowsMatrix 24 (unpackR 24 M)
@@ -56,7 +50,7 @@ theorem pm73_mul {x y : NativeSporadic.Co1} {A B : Nat} (hx : PM73 x A) (hy : PM
 
 theorem pm73_one : PM73 1 (idF 24) := by
   unfold PM73
-  rw [map_one, CFSG.KC.VecK.unpackR_idF, rowsMatrix_idRows]
+  rw [map_one, KC.SurjSeed.unpackR_idF_gen, rowsMatrix_idRows]
 
 theorem pm73_conj {x g gi : NativeSporadic.Co1} {X G Gi : Nat} (hx : PM73 x X) (hg : PM73 g G)
     (hgi : PM73 gi Gi) : PM73 (g * x * gi) (mulF 24 (mulF 24 G X) Gi) :=
@@ -80,30 +74,6 @@ theorem pm73_act {x : NativeSporadic.Co1} {M : Nat} (hx : PM73 x M) (v : Nat) :
   rw [co1Act_eq_mulVec, hx, rowsMatrix_mulVec, CFSG.KC.F2W.transposeRows_unpackR,
     CFSG.KC.F2W.vecMulN_unpackR]
 
-theorem getL73 (x : Nat) : ∀ (L : List Nat) (i : Nat), getL x L i = L.getD i x
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: L, i + 1 => getL73 x L i
-
-theorem lenL73 : ∀ L : List Nat, lenL L = L.length
-  | [] => rfl
-  | _ :: L => by
-    change Nat.succ (lenL L) = _
-    rw [lenL73 L]
-    rfl
-
-theorem andB73 {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> simp [andB]
-
-theorem orB73 {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> simp [orB]
-
-theorem notB73 {a : Bool} : notB a = true ↔ a = false := by
-  cases a <;> simp [notB]
-
-theorem allN73 {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true :=
-  CFSG.KC.SortTree.allN_iff n f
-
 theorem canonL73 {L : List Nat} (h : CFSG.KD.Co1Odd.canonL L = true) {i : Nat} (hi : i < L.length) :
     Canon73 (L.getD i 0) := by
   unfold CFSG.KD.Co1Odd.canonL CFSG.KD.Co1Odd.canonsL at h
@@ -124,7 +94,7 @@ include hW
 
 theorem len73 : W.R.length = 94 := by
   have h := hW.len
-  rwa [lenL73] at h
+  rwa [KC.Co1Sub.lenL_eq_length] at h
 
 theorem regs73 : regsRows = (W.R.map (unpackR 24)).toArray := by
   obtain ⟨a, b, L, hR⟩ : ∃ a b L, W.R = a :: b :: L := by
@@ -199,30 +169,22 @@ theorem aux73_spec {i : ℕ} (hi : i < nS) :
     rw [cntF_eq]
     omega
   have h : auxOK73 W.R W.T.tab W.aux 576 W.T.wl W.T.wp (i / W.T.B * W.T.B + i % W.T.B) = true :=
-    allN73.1 (hW.aux _ hcC) _ hj
+    KC.FixBoundK.Pair.fbkP_allN.1 (hW.aux _ hcC) _ hj
   rwa [e] at h
 
 end Recs
 
-theorem nIf73 (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem bIf73 (c : Bool) (t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem act73_lt {R : List Nat} {l : Nat} (hl : l < 10) (X : Nat) :
     act73 R l X = mulF 24 (mulF 24 (getL 0 R (getL 0 I73 l)) X) (getL 0 R (getL 0 Ii73 l)) := by
   unfold act73
-  simp only [nIf73, blt_iff, hl, ↓reduceIte]
+  simp only [KC.SlpM.chk_nIf, blt_eq_true, hl, ↓reduceIte]
   unfold actC
   rw [CFSG.KC.F2W.mulW_eq, CFSG.KC.F2W.mulW_eq]
 
 theorem act73_ge {R : List Nat} {l : Nat} (hl : ¬ l < 10) (X : Nat) :
     act73 R l X = getL 0 R (getL 0 J73 (l - 10)) := by
   unfold act73
-  simp only [nIf73, blt_iff, hl, ↓reduceIte]
+  simp only [KC.SlpM.chk_nIf, blt_eq_true, hl, ↓reduceIte]
   rfl
 
 theorem ruleOK73_spec {R : List Nat} {v L g c o cp : Nat} (h : ruleOK R v L g c o cp = true) :
@@ -232,7 +194,7 @@ theorem ruleOK73_spec {R : List Nat} {v L g c o cp : Nat} (h : ruleOK R v L g c 
       (cp ≠ 5 → c = 0 ∧ 0 < o ∧ o % 2 = 0 ∧ orderIsK 24 (mulF 24 (getL 0 R 27) v) o = true)) ∧
     (L ≠ 0 → 10 ≤ g → g < 13 → c = g - 8) ∧ (L ≠ 0 → 13 ≤ g → c = 5) := by
   unfold ruleOK at h
-  simp only [bIf73, andB73, beq_iff, blt_iff, CFSG.KC.F2W.mulW_eq] at h
+  simp only [KS.Raw.Orb.bIf_eq, KC.SortTree.andB_true_iff, beq_eq_true, blt_eq_true, CFSG.KC.F2W.mulW_eq] at h
   obtain ⟨hc6, h2, h3⟩ := h
   refine ⟨hc6, fun hc => by simpa [hc] using h3, fun hL => by simpa [hL] using h2,
     fun hL hg => by simpa [hL, hg] using h2, fun hL hg8 hg10 => ?_,
@@ -240,7 +202,7 @@ theorem ruleOK73_spec {R : List Nat} {v L g c o cp : Nat} (h : ruleOK R v L g c 
   · have hg8' : ¬ g < 8 := by omega
     simp only [hL, hg8', hg10, ↓reduceIte] at h2
     refine ⟨fun hcp => by simpa [hcp] using h2, fun hcp => ?_⟩
-    simp only [hcp, ↓reduceIte, andB73, beq_iff, blt_iff] at h2
+    simp only [hcp, ↓reduceIte, KC.SortTree.andB_true_iff, beq_eq_true, blt_eq_true] at h2
     obtain ⟨e1, e2, e3, e4⟩ := h2
     refine ⟨e1, e2, ?_, e4⟩
     have e3' : o &&& 1 = 0 := e3
@@ -256,10 +218,36 @@ theorem ruleOK73_spec {R : List Nat} {v L g c o cp : Nat} (h : ruleOK R v L g c 
 theorem preOK73_spec {a a' : Nat} (h : preOK a a' = true) {c : Nat} (hc : c < 4) :
     preA a' c = preA a c + if clsA a = c + 2 then 1 else 0 := by
   unfold preOK at h
-  have h' := allN73.1 h c hc
-  simp only [nIf73, beq_iff] at h'
+  have h' := KC.FixBoundK.Pair.fbkP_allN.1 h c hc
+  simp only [KC.SlpM.chk_nIf, beq_eq_true] at h'
   exact h'
 
 end CFSG.Sporadic.Co1.Module.Odd
 
 end
+
+namespace CFSG.Sporadic.Co1Patterson
+open CFSG.Sporadic.Co1Schreier
+open CFSG.Sporadic.Co1Schreier.Native
+open CFSG.Sporadic.SmallF2
+open CFSG.Sporadic.SmallF2.Native
+open CFSG.Sporadic.Co1.InvNative
+open CFSG.Sporadic.Co1.Module
+
+public theorem validRows_mul {X Y : Rows} (hX : validRows X = true) (hY : validRows Y = true) :
+    validRows (Native.mul X Y) = true := by
+  have hXs := validRows_size hX
+  have hYlt : ∀ j : ℕ, Y[j]?.getD 0 < 2 ^ 24 := by
+    intro j
+    rcases Nat.lt_or_ge j Y.size with hj | hj
+    · rw [Array.getElem?_eq_getElem hj, Option.getD_some]
+      exact validRows_lt hY (Array.getElem_mem_toList hj)
+    · rw [Array.getElem?_eq_none hj, Option.getD_none]
+      exact Nat.two_pow_pos 24
+  unfold validRows Native.mul mulRows
+  rw [Bool.and_eq_true, Array.all_eq_true]
+  refine ⟨by rw [Array.size_map, hXs]; rfl, fun i hi => ?_⟩
+  rw [Array.getElem_map]
+  exact decide_eq_true (KC.Co1Orb.vecMulN_lt24 Y hYlt _)
+
+end CFSG.Sporadic.Co1Patterson

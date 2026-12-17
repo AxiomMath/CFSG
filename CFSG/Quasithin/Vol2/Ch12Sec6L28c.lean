@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L20
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -236,7 +237,7 @@ theorem not_three_ts {D W₁ W₂ W₃ : Subgroup D8} (hD : Nat.card D = 4)
   obtain ⟨d₂, hd₂, hd₂₁⟩ : ∃ d₂ : ↥D, d₂ ≠ 1 ∧ d₂ ≠ d₁ := by
     by_contra hcon
     push Not at hcon
-    have := card_le_two_of_forall (K := ↥D) fun a b ha hb => (hcon a ha).trans (hcon b hb).symm
+    have := card_le_two_of_forall_eq (K := ↥D) fun a b ha hb => (hcon a ha).trans (hcon b hb).symm
     omega
   have e₁ : (d₁ : D8) ≠ 1 := fun h => hd₁ (Subtype.ext h)
   have e₂ : (d₂ : D8) ≠ 1 := fun h => hd₂ (Subtype.ext h)

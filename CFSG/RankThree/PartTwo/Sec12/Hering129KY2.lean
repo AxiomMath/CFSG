@@ -109,7 +109,7 @@ theorem yshape_424 (h424 : Sec4.Item4_24Used) (hst : PartTwoStanding G) {A : Sub
   have hθ : ∀ w : C, w ∈ (aschbacherSolvableCore 3 L').map L'.subtype ↔
       (w : G) ∈ inSubgroup (aschbacherSolvableCore 3) Y := by
     intro w
-    have e1 := Sec11.inSubgroup_theta_map_subtype_sub L'
+    have e1 := Sec21.inSubgroup_theta_map_subtype L'
     rw [hLmap] at e1
     rw [e1]
     constructor

@@ -38,10 +38,6 @@ theorem dmat_mul_dinv : dmat D * dinv D = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal] <;> linear_combination h1
 
-theorem su_det (σ : K ≃+* K) (g : SU σ 4) :
-    ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).det = 1 :=
-  (mem_SU.1 g.2).1
-
 @[expose] def suToSL (σ : K ≃+* K) : SU σ 4 →* SL(4, K) where
   toFun g := ⟨((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K), su_det σ g⟩
   map_one' := Subtype.ext (by simp)
@@ -77,7 +73,7 @@ theorem theta_lb_upper (x : F) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [dmat, dinv, longRootMatrix, Matrix.mul_apply, Matrix.diagonal,
-      CFSG.LieType.Steinberg.coe_sl2Upper] <;>
+      CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] <;>
     first | linear_combination h1 | linear_combination (algebraMap F K x) * h1
 
 theorem theta_lb_lower (x : F) :
@@ -93,7 +89,7 @@ theorem theta_lb_lower (x : F) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [dmat, dinv, longRootMatrix, Matrix.mul_apply, Matrix.diagonal,
-      CFSG.LieType.Steinberg.coe_sl2Lower] <;>
+      CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe] <;>
     first | linear_combination h1 | linear_combination (algebraMap F K x) * h1
 
 theorem theta_comp_lb :
@@ -106,14 +102,14 @@ theorem theta_comp_lb :
     rw [tv01_eq_sl2Upper, tv01_eq_sl2Upper]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [CFSG.LieType.Steinberg.coe_sl2Upper, Matrix.SpecialLinearGroup.map_apply_coe]
+      simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.SpecialLinearGroup.map_apply_coe]
   · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, theta_lb_lower]
     congr 1
     refine Subtype.ext ?_
     rw [tv10_eq_sl2Lower, tv10_eq_sl2Lower]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [CFSG.LieType.Steinberg.coe_sl2Lower, Matrix.SpecialLinearGroup.map_apply_coe]
+      simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.SpecialLinearGroup.map_apply_coe]
 
 section Sb
 
@@ -136,7 +132,7 @@ theorem theta_sb_upper (t : ShortField b c) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [dmat, dinv, rootMatrix, Matrix.mul_apply, Matrix.diagonal,
-      CFSG.LieType.Steinberg.coe_sl2Upper, Matrix.single_apply, fieldCoord, kup] <;>
+      CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, Matrix.single_apply, fieldCoord, kup] <;>
     first | linear_combination h1 |
       linear_combination (D.δ * (algebraMap F K t.re - algebraMap F K t.im * D.ω)) * h1
 
@@ -151,7 +147,7 @@ theorem theta_sb_lower (t : ShortField b c) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [dmat, dinv, rootMatrix, Matrix.mul_apply, Matrix.diagonal,
-      CFSG.LieType.Steinberg.coe_sl2Lower, Matrix.single_apply, starCoord, klow] <;>
+      CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.single_apply, starCoord, klow] <;>
     first | ring1 | linear_combination h1 |
       linear_combination (D.δ * (algebraMap F K t.re - algebraMap F K t.im * D.ω)) * h1 |
       linear_combination (D.ε * (algebraMap F K t.re - algebraMap F K t.im * D.ω)) * h1
@@ -242,7 +238,7 @@ theorem exists_theta_of_sl4 {G : Type} [Group G] (Φ : SL(4, K) →* G)
     have h2' := hΦ h1
     have h3 := congrArg (fun A : SL(2, K) => (A : Matrix (Fin 2) (Fin 2) K) 0 1) h2'
     rw [tv01_eq_sl2Upper] at h3
-    simp [CFSG.LieType.Steinberg.coe_sl2Upper] at h3
+    simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] at h3
   have hker : (Φ).ker ≤ Subgroup.center SL(4, K) :=
     CFSG.LieType.CurtisTits.ker_le_center_of_isQuasisimple
       (CFSG.LieType.Universal.SpecialLinear.isQuasisimple 3 K (by norm_num)) hnt

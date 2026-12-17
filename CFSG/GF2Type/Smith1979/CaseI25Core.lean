@@ -138,7 +138,7 @@ theorem Kbar_le_commutator_commutator (hΔ : (Delta S g t).ncard = 6) :
         _ = y * (d : S.O) * ((d : S.O)⁻¹ * x⁻¹) := by rw [hnx, hnd, mul_inv_rev]
         _ = y * x⁻¹ := by group
         _ = y * x := by rw [inv_eq_of_mul_eq_one_right hxx]
-        _ = x * y := Lbar_comm S H.conj_mem hyL hxL
+        _ = x * y := Setting.Lbar_comm S H.conj_mem hyL hxL
     rw [← e]
     exact Subgroup.commutator_mem_commutator hnN' (hK hkK)
 

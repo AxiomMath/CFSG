@@ -3,6 +3,9 @@ module
 public import CFSG.Timmesfeld.Bridge.RootStructR2Count
 public import CFSG.Timmesfeld.Bridge.RootStructR2Number
 public import CFSG.Timmesfeld.Bridge.RootStructR2Fix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.CardCommute
 
 public section
 
@@ -11,20 +14,6 @@ namespace CFSG.Timmesfeld.Bridge
 open CFSG.Timmesfeld
 
 variable {G : Type*} [Group G] {D : Set G}
-
-theorem card_dvd_of_free {P X : Type*} [Group P] [MulAction P X] [Finite P] [Finite X]
-    (hfree : ∀ (g : P) (x : X), g • x = x → g = 1) : Nat.card P ∣ Nat.card X := by
-  classical
-  have := Fintype.ofFinite P
-  have := Fintype.ofFinite X
-  have hstab : ∀ x : X, MulAction.stabilizer P x = ⊥ := fun x => by
-    ext g
-    simp only [MulAction.mem_stabilizer_iff, Subgroup.mem_bot]
-    exact ⟨hfree g x, fun h => by rw [h, one_smul]⟩
-  rw [Nat.card_congr (MulAction.selfEquivSigmaOrbitsQuotientStabilizer P X), Nat.card_sigma]
-  refine Finset.dvd_sum fun ω _ => ?_
-  rw [hstab]
-  exact (Nat.card_congr (QuotientGroup.quotientBot (G := P)).toEquiv).symm ▸ dvd_refl _
 
 theorem card_dvd_ncard_of_free [Finite G] {P : Subgroup G} {S : Set (Subgroup G)}
     (hS : ∀ g ∈ P, ∀ H ∈ S, H.map (MulAut.conj g).toMonoidHom ∈ S)
@@ -46,30 +35,6 @@ theorem card_dvd_ncard_of_free [Finite G] {P : Subgroup G} {S : Set (Subgroup G)
   rw [← Nat.card_coe_set_eq]
   refine card_dvd_of_free fun g H hgH => Subtype.ext ?_
   exact hfree g g.2 H H.2 (congrArg Subtype.val hgH)
-
-theorem map_conj_eq_self_of_commute {H : Subgroup G} {g : G} (hg : ∀ x ∈ H, Commute g x) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, (hg y hy).eq, mul_inv_cancel_right]
-    exact hy
-  · intro hx
-    exact ⟨x, hx, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, (hg x hx).eq,
-      mul_inv_cancel_right]⟩
-
-theorem map_conj_pow_eq {H : Subgroup G} {h : G} (hH : H.map (MulAut.conj h).toMonoidHom = H)
-    (j : ℕ) : H.map (MulAut.conj (h ^ j)).toMonoidHom = H := by
-  induction j with
-  | zero =>
-    rw [pow_zero, map_one]
-    exact Subgroup.map_id _
-  | succ j ih =>
-    have e : (MulAut.conj (h ^ (j + 1))).toMonoidHom =
-        (MulAut.conj (h ^ j)).toMonoidHom.comp (MulAut.conj h).toMonoidHom := by
-      rw [pow_succ, map_mul]
-      rfl
-    rw [e, ← Subgroup.map_map, hH, ih]
 
 theorem pow_eq_one_of_map_conj_pow_eq [Finite G] {h : G} {S : Set (Subgroup G)}
     (hS : S.ncard = orderOf h)
@@ -93,10 +58,6 @@ theorem pow_eq_one_of_map_conj_pow_eq [Finite G] {h : G} {S : Set (Subgroup G)}
     exact (Subgroup.map_id _).symm
   have h0 : j % orderOf h = 0 := congrArg Fin.val (hbij.1 hr)
   rw [← pow_mod_orderOf, h0, pow_zero]
-
-theorem exists_pow_eq_of_mem_zpowers [Finite G] {h g : G} (hg : g ∈ Subgroup.zpowers h) :
-    ∃ j : ℕ, h ^ j = g :=
-  (Submonoid.mem_powers_iff _ _).1 (mem_powers_iff_mem_zpowers.2 hg)
 
 theorem LineSetting.exists_fixed_of_torus (hL : LineSetting G D) (hAll : AllLinesTI D) {a d : G}
     (ha : a ∈ D) (hd : d ∈ D) (had : Commute a d) (hadD : a * d ∈ D) (hdT : d ∉ rootSet D a)

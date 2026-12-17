@@ -72,17 +72,11 @@ theorem wedgeMat_eq_of_col0 {M M' : Matrix (Fin 5) (Fin 5) (ZMod 2)}
   simp only [JonesParshall.wedgeMat, Matrix.of_apply, hl]
   rw [e1, e2, h0 (JonesParshall.pr5 k).1, h1 _ _ hk2 hl2', mul_zero, mul_zero]
 
-theorem reindex_apply {d e : ℕ} (hde : d + e = 5)
-    (g : Matrix.SpecialLinearGroup (Fin d ⊕ Fin e) (ZMod 2)) (a b : Fin 5) :
-    (reindexSL (ZMod 2) hde g).val a b =
-      g.val ((sumEquiv hde).symm a) ((sumEquiv hde).symm b) := by
-  rw [reindexSL_val, Matrix.reindex_apply, Matrix.submatrix_apply]
-
 theorem reindex_castLE {d e : ℕ} (hde : d + e = 5) (hd : d ≤ 5)
     (g : Matrix.SpecialLinearGroup (Fin d ⊕ Fin e) (ZMod 2)) (a b : Fin d) :
     (reindexSL (ZMod 2) hde g).val (Fin.castLE hd a) (Fin.castLE hd b) =
       g.val (Sum.inl a) (Sum.inl b) := by
-  rw [reindex_apply, sumEquiv_symm_of_lt hde (show (Fin.castLE hd a).val < d from a.2),
+  rw [S125Gen.reindex_apply5, sumEquiv_symm_of_lt hde (show (Fin.castLE hd a).val < d from a.2),
     sumEquiv_symm_of_lt hde (show (Fin.castLE hd b).val < d from b.2)]
   rfl
 
@@ -92,7 +86,7 @@ theorem reindex_col_eq {d e : ℕ} (hde : d + e = 5)
     (hg' : g' ∈ (parQ : Subgroup (Matrix.SpecialLinearGroup (Fin d ⊕ Fin e) (ZMod 2))))
     (h11 : g.val.toBlocks₁₁ = g'.val.toBlocks₁₁) (a b : Fin 5) (hb : b.val < d) :
     (reindexSL (ZMod 2) hde g).val a b = (reindexSL (ZMod 2) hde g').val a b := by
-  rw [reindex_apply, reindex_apply, sumEquiv_symm_of_lt hde hb]
+  rw [S125Gen.reindex_apply5, S125Gen.reindex_apply5, sumEquiv_symm_of_lt hde hb]
   by_cases ha : a.val < d
   · rw [sumEquiv_symm_of_lt hde ha]
     exact congrFun₂ h11 ⟨a.val, ha⟩ ⟨b.val, hb⟩
@@ -288,7 +282,7 @@ theorem levR14_apply (D : Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) :
     ∀ i l : Fin 4, ((reindexSL (ZMod 2) (by norm_num : 1 + 4 = 5) (levR (ZMod 2) (Fin 1) D) :
       SL5) : Matrix (Fin 5) (Fin 5) (ZMod 2)) i.succ l.succ = D.val i l := by
   refine ⟨?_, fun l => ?_, fun i => ?_, fun i l => ?_⟩ <;>
-    simp only [reindex_apply, sumEquiv14_zero, sumEquiv14_succ, levR_val,
+    simp only [S125Gen.reindex_apply5, sumEquiv14_zero, sumEquiv14_succ, levR_val,
       Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
       Matrix.fromBlocks_apply₂₂, Matrix.one_apply_eq, Matrix.zero_apply]
 
@@ -341,17 +335,17 @@ theorem part3_nat (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V
     refine wedgeMat_eq_of_col0 (fun a => ?_) (fun a ha => ?_) (fun a b ha hb => ?_) k l
       (pr5_S4 l hl)
     · by_cases ha : a = 0
-      · rw [ha, h00, reindex_apply, sumEquiv14_zero]
+      · rw [ha, h00, S125Gen.reindex_apply5, sumEquiv14_zero]
         exact congrFun₂ h11 0 0
       · obtain ⟨i, rfl⟩ := Fin.exists_succ_eq.2 ha
-        rw [hi0, reindex_apply, sumEquiv14_succ, sumEquiv14_zero]
+        rw [hi0, S125Gen.reindex_apply5, sumEquiv14_succ, sumEquiv14_zero]
         exact congrFun₂ h21 i 0
     · obtain ⟨i, rfl⟩ := Fin.exists_succ_eq.2 ha
-      rw [reindex_apply, sumEquiv14_succ, sumEquiv14_zero]
+      rw [S125Gen.reindex_apply5, sumEquiv14_succ, sumEquiv14_zero]
       exact congrFun₂ h21 i 0
     · obtain ⟨i, rfl⟩ := Fin.exists_succ_eq.2 ha
       obtain ⟨l', rfl⟩ := Fin.exists_succ_eq.2 hb
-      rw [hil, reindex_apply, sumEquiv14_succ, sumEquiv14_succ]
+      rw [hil, S125Gen.reindex_apply5, sumEquiv14_succ, sumEquiv14_succ]
       rfl
 
 @[expose] def c6 : Fin 6 → Fin 10 := ![0, 1, 2, 4, 5, 7]
@@ -380,12 +374,6 @@ theorem wedge_c6 (A : Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) (i l : Fin 6) 
       JonesParshall.wedgeMat4 A.val i l := by
   simp only [JonesParshall.wedgeMat, JonesParshall.wedgeMat4, Matrix.of_apply, pr5_c6,
     reindex_castLE, levL_val, Matrix.fromBlocks_apply₁₁]
-
-theorem extSqAct_one (γ : ↥(CFSG.Assembly.LowTwoRank.StatedSL 4 (ZMod 2))) :
-    extSqAct (ZMod 2) 4 γ 1 = 1 := by
-  show Multiplicative.ofAdd (exteriorPower.map 2 _ (Multiplicative.toAdd 1)) = 1
-  rw [toAdd_one, map_zero]
-  rfl
 
 @[expose] noncomputable def psi6 : Multiplicative (Fin 6 → ZMod 2) ≃*
     Multiplicative (⋀[ZMod 2]^2 (Fin 4 → ZMod 2)) :=

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatEvenOuterHolds
 public import CFSG.GH74.Generic.GKFTables
 public import CFSG.Models.Blueprint
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Co3Std.CentT.KDCat
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -21,16 +22,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.TBLit (GriessMultipliersAllModels)
 open CFSG.GH74.Generic (noTwoCover_of_griess)
 open CFSG.SeitzReduction.SymplecticPilot (CatSp2mEvenOuterExact)
-
-theorem isQuasisimple_of_open {K : Type} [Group K] (hK : CFSG.Open.IsQuasisimple K) :
-    CFSG.IsQuasisimple K := by
-  obtain ⟨h1, h2⟩ := hK
-  have : Group.IsPerfect K := Group.isPerfect_def.mpr h1
-  have : IsSimpleGroup (K ⧸ center K) := h2
-  have : Group.IsPerfect (K ⧸ center K) :=
-    Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (center K))
-      (QuotientGroup.mk'_surjective _)
-  exact ⟨‹_›, h2, exists_noncomm_of_perfect_simple Group.IsPerfect.commutator_eq_top⟩
 
 theorem kd_center_eq_bot_of_trivial_multiplier (hGA : GriessMultipliersAllModels) {K : Type}
     [Group K] [Finite K] (hK : CFSG.IsQuasisimple K) (h2 : IsPGroup 2 ↥(center K))
@@ -55,7 +46,7 @@ section Inputs
 theorem kdCo3Cat_of_inputs (I : ArmInputs) (hEven : CatSp2mEvenOuterExact 3)
     (hGA : GriessMultipliersAllModels) : KDCo3Cat := by
   intro K _ _ hKq hcat h2 ζ hζ D hDle hDidx hD hZD
-  have hKq' : CFSG.IsQuasisimple K := isQuasisimple_of_open hKq
+  have hKq' : CFSG.IsQuasisimple K := Quasithin.E2.isQuasisimple_of_open hKq
   obtain ⟨hσ, hfix, hcomp, hmodel⟩ := kd_reduce hKq hζ hDle hDidx hD hZD
   have : IsSimpleGroup (K ⧸ center K) := hKq.2
   obtain ⟨hout, hcases⟩ := kd_arms I hEven hKq'.2.2 hcat hσ hfix hcomp hmodel

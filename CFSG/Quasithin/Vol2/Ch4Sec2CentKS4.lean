@@ -16,16 +16,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem mem_pCore_of_mem_pCoreOf_lemma27 {H : Subgroup G} {w : ↥H}
-    (hw : (w : G) ∈ pCoreOf 2 H) : w ∈ CFSG.pCore 2 ↥H :=
-  (Subgroup.mem_map_iff_mem H.subtype_injective).1 hw
-
-omit [Finite G] in
-private theorem mem_pCoreOf_of_mem_pCore_lemma27 {H : Subgroup G} {w : ↥H}
-    (hw : w ∈ CFSG.pCore 2 ↥H) : (w : G) ∈ pCoreOf 2 H :=
-  Subgroup.mem_map_of_mem H.subtype hw
-
-omit [Finite G] in
 private theorem natCard_statedSL_two_dvd_of_surjective_lemma27 {Y : Subgroup G} {F : Type}
     [Field F] [Finite F] (ρ : ↥Y →* ↥(StatedSL 2 F)) (hρ : Function.Surjective ρ) :
     Nat.card ↥(StatedSL 2 F) ∣ Nat.card ↥Y := by
@@ -102,7 +92,7 @@ theorem lemma27 (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
     have h1 : θ (α k₁) = π ⟨k₁.1, hKH k₁.2⟩ := hθ k₁.1 k₁.2
     rw [h1, ← map_mul, ← map_mul]
     apply QuotientGroup.eq.2
-    apply mem_pCore_of_mem_pCoreOf_lemma27
+    apply E2.BorelLift.mem_pCore_of_coe
     have hk1 : k₁.1⁻¹ ∈ K := K.inv_mem k₁.2
     have hx' : x.1⁻¹ ∈ K' := K'.inv_mem (Subgroup.mem_subgroupOf.1 hx)
     have hcm := hcomm _ hk1 _ hx'

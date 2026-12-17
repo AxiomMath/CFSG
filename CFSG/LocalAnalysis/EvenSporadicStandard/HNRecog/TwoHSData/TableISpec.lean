@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.BlockSpe
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.Elem2Rec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCongr
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeGlue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +41,7 @@ theorem isEnumSet_pair {a b : Equiv.Perm (Fin 1408)} {ta tb tab : Table}
     · exact ⟨a * b, mul_mem (subset_closure (by simp)) (subset_closure (by simp)),
         by rw [pair4_get3]; exact htab⟩
   · intro g hg
-    rcases (TwoHSData.mem_closure_pair_iff ha hb hab).1 hg with h | h | h | h
+    rcases (mem_four_iff ha hb hab).1 hg with h | h | h | h
     · exact ⟨0, by rw [pair4_size]; omega, by rw [pair4_get0, h]; exact Rep.idT (by norm_num)⟩
     · exact ⟨1, by rw [pair4_size]; omega, by rw [pair4_get1, h]; exact hta⟩
     · exact ⟨2, by rw [pair4_size]; omega, by rw [pair4_get2, h]; exact htb⟩
@@ -47,7 +50,7 @@ theorem isEnumSet_pair {a b : Equiv.Perm (Fin 1408)} {ta tb tab : Table}
 section Cert
 
 theorem elemA_mul_self : elemA * elemA = 1 :=
-  mul_self_eq_one_of_orderOf_eq_two twoHSBasic_spec.1
+  mul_self_of_orderOf_eq_two twoHSBasic_spec.1
 
 theorem elemA_comm {g : Equiv.Perm (Fin 1408)} (hg : g ∈ P1408) : elemA * g = g * elemA :=
   twoHSBasic_spec.2.2.2.2.1 g hg
@@ -93,24 +96,22 @@ theorem pair_central {y x : Equiv.Perm (Fin 1408)}
 
 end Cert
 
-theorem map_subtype_centralizer {M : Type*} [Group M] (P : Subgroup M) (t : ↥P) :
-    (centralizer ({t} : Set ↥P)).map P.subtype =
-      P ⊓ centralizer ({(t : M)} : Set M) := by
-  ext g
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, mem_centralizer_iff, Set.mem_singleton_iff,
-    forall_eq, Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine ⟨x.2, ?_⟩
-    have := congrArg Subtype.val hx
-    simpa using this
-  · rintro ⟨hgP, hg⟩
-    exact ⟨⟨g, hgP⟩, Subtype.ext (by simpa using hg), rfl⟩
-
 @[expose] noncomputable def centralizerSubtypeEquiv {M : Type*} [Group M] (P : Subgroup M)
     (t : ↥P) :
     ↥(centralizer ({t} : Set ↥P)) ≃* ↥(P ⊓ centralizer ({(t : M)} : Set M)) :=
   (centralizer ({t} : Set ↥P)).equivMapOfInjective P.subtype P.subtype_injective |>.trans
     (MulEquiv.subgroupCongr (map_subtype_centralizer P t))
+
+end CFSG.EvenSporadicStandard.HNRecog
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog
+open Subgroup
+
+public theorem pA_mem_center : pA ∈ center ↥P1408 := by
+  rw [Subgroup.mem_center_iff]
+  intro g
+  exact Subtype.ext (elemA_comm g.2).symm
 
 end CFSG.EvenSporadicStandard.HNRecog

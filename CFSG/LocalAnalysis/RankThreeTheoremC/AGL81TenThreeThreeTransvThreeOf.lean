@@ -2,9 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeTransvThree
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeTransvSmall
-public import Certificates.Certificate2012
 public import Certificates.Certificate26121
-public import Certificates.Certificate26122
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeTransvOmega
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeTransvU42
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenTwelveRanksNotLe
@@ -12,7 +10,6 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenTwelveRanksLeOrth
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Wreathed.OddKernelSylowQuotient
-public import CFSG.ClassicalGroups
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsG3
 public import CFSG.Goldschmidt.StatementsH
@@ -80,6 +77,11 @@ public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenTwelveOneOf
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeTransvU42Check
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public meta import CFSG.GH74.KGroups.NativeChecks2
 
 public section
 
@@ -108,15 +110,6 @@ open CFSG.Open CFSG.AGLEmbedding Subgroup
           wSup (↥P ⧸ CFSG.pCore 2 ↥P) → b * w * b⁻¹ * w⁻¹ ∈ pCoreOf 2 P) →
       ∀ y ∈ Y, b * y = y * b
 
-theorem p_eq_two_and_exponent_eq_one {q : TauCeti.PrimePower} (hq : q.card = 2) :
-    q.p = 2 ∧ q.exponent = 1 := by
-  have hpe : q.p ^ q.exponent = 2 := (TauCeti.PrimePower.card_def q).symm.trans hq
-  have hdvd : q.p ∣ 2 := hpe ▸ dvd_pow_self q.p q.exponent_pos.ne'
-  have hqp : q.p = 2 := (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).mp hdvd
-  refine ⟨hqp, ?_⟩
-  rw [hqp] at hpe
-  exact Nat.pow_right_injective le_rfl (by simpa using hpe)
-
 theorem kFactTransvectionW3_of_cases (hU : KFactTransvU42) (hO : KFactTransvO8m) :
     KFactTransvectionW3 := by
   intro A _ _ Y P hPY hrk hcase b hbo hbY hbP hW
@@ -125,11 +118,11 @@ theorem kFactTransvectionW3_of_cases (hU : KFactTransvU42) (hO : KFactTransvO8m)
     exact hrk
   rcases hcase with ⟨m, d, d', ⟨q, hq, hD | hTD⟩, hd', hY, hP⟩ | ⟨hYU, hP⟩ | ⟨hY5, hP3⟩
   · exfalso
-    obtain ⟨hqp, hqe⟩ := p_eq_two_and_exponent_eq_one hq
+    obtain ⟨hqp, hqe⟩ := primePower_card_two hq
     have h4 := TwelveRanksNotLe.four_le_pRank_three_of_isLieOver_D
       (Y := ↥Y) (r := m) ⟨d, ⟨q, hqp, hqe, hD⟩, hY⟩
     omega
-  · obtain ⟨hqp, hqe⟩ := p_eq_two_and_exponent_eq_one hq
+  · obtain ⟨hqp, hqe⟩ := primePower_card_two hq
     have hm4 : 4 ≤ m := by
       have h := d.2
       rw [hTD] at h

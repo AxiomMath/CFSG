@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentM10Arms
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentM10KAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -34,7 +36,7 @@ theorem nonabelian_of_centralizer_bot (S : Subgroup K) [IsSimpleGroup ↥S]
 theorem M10Cfg.card_D (cfg : M10Cfg S D z) : Nat.card ↥D = 360 := by
   obtain ⟨e⟩ := cfg.hDA
   rw [Nat.card_congr e.toEquiv]
-  exact alt6_card
+  exact CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
 
 theorem M10Cfg.normal_subgroupOf (cfg : M10Cfg S D z) {F : Subgroup K}
     (hF : F ≤ centralizer ({z} : Set K)) :
@@ -63,7 +65,7 @@ theorem M10Cfg.inner_false (hI : A6InnerLieSmall)
   have hFC : F ≤ C := inf_le_right
   have hN : (D.subgroupOf F).Normal := cfg.normal_subgroupOf hFC
   have hmap : (centralizer ({z'} : Set ↥S)).map S.subtype = F :=
-    map_centralizer_subtype_eq_inf S z'
+    map_subtype_centralizer S z'
   let e₁ : ↥(centralizer ({z'} : Set ↥S)) ≃* ↥F :=
     (Subgroup.equivMapOfInjective _ S.subtype S.subtype_injective).trans
       (MulEquiv.subgroupCongr hmap)

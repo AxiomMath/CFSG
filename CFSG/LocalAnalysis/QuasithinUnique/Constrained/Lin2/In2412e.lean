@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2412d
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2412b
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InTorus
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

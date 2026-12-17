@@ -121,10 +121,10 @@ theorem su4_core_linear [FiniteDimensional E V] (h : UnitaryFieldData p f E) (hp
   obtain ⟨hYT, hYm, hYfixT⟩ := liftY_data (MulAut.conj T) hφZT
     (hφφ T (hZc (hsq T hT))) hXT
   obtain ⟨-, -, hYfixS⟩ := liftY_data (MulAut.conj S) hφZS (hφφ S (hZc (hsq S hS))) hXS
-  rw [fixedSubgroup_conj] at hYT
+  rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hYT
   obtain ⟨P, hPT⟩ := su4_linear_paired h hp hn hB hBl hT hYT (liftHom X₂ hYm)
     (liftHom_surjective X₂ hYm) (liftHom_ker_le_center X₂ hYm) (liftHom_ker_le_scalars X₂ hYm) hs
-  have h2 := two_ne_zero_of_odd h hp
+  have h2 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   have hSY : ∀ y ∈ liftY X₂, ∀ v, unitaryOp S (unitaryOp y v) = unitaryOp y (unitaryOp S v) := by
     intro y hy v
     have h1 := hYfixS y hy
@@ -179,10 +179,10 @@ theorem su4_core_anti [FiniteDimensional E V] (h : UnitaryFieldData p f E) (hp :
   obtain ⟨hYT, hYm, -⟩ := liftY_data (MulAut.conj T) hφZT hφφ hXT
   obtain ⟨hYτ, -, hYfixτ⟩ := liftY_data (antiConj h τ₀ hτ₀ hτ₀B)
     (map_scalars_unitaryConj h _ _ hτ₀B) (unitaryConj_unitaryConj h _ _ hτ₀B μ hμ) hXτ
-  rw [fixedSubgroup_conj] at hYT
+  rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hYT
   obtain ⟨P, hPT⟩ := su4_linear_paired h hp hn hB hBl hT hYT (liftHom X₂ hYm)
     (liftHom_surjective X₂ hYm) (liftHom_ker_le_center X₂ hYm) (liftHom_ker_le_scalars X₂ hYm) hs
-  have h2 := two_ne_zero_of_odd h hp
+  have h2 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp
   have hτY : ∀ y ∈ liftY X₂, ∀ v, unitaryOp y (τ₀ v) = τ₀ (unitaryOp y v) := by
     intro y hy v
     exact (mem_fixed_unitaryConj h (antiEquiv h τ₀ hτ₀) _ hτ₀B y).mp (hYfixτ y hy) v

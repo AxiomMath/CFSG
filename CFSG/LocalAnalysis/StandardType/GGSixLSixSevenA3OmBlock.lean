@@ -134,35 +134,6 @@ section Counting
 variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
   {p : ℕ} {A : Subgroup (V ≃ₗ[K] V)} {r : ℕ}
 
-theorem card_ge_of_two [Fact p.Prime] (F : SevOm.Frame Q p A r) {H : Subgroup (V ≃ₗ[K] V)}
-    [Finite H] {v₁ v₂ : Fin r → ZMod p} (h₁ : F.ι (ofAdd v₁) ∈ H) (h₂ : F.ι (ofAdd v₂) ∈ H)
-    {k₁ k₂ : Fin r} (hv₁ : v₁ k₁ ≠ 0) (hv₂ : v₂ k₂ ≠ 0) (h12 : v₁ k₂ = 0) :
-    p ^ 2 ≤ Nat.card H := by
-  have hp : p.Prime := Fact.out
-  have : NeZero p := ⟨hp.ne_zero⟩
-  have hmem : ∀ a : ZMod p × ZMod p,
-      F.ι (ofAdd (a.1 • v₁ + a.2 • v₂)) ∈ H := by
-    intro a
-    rw [ofAdd_add, map_mul]
-    exact H.mul_mem (StepTwoToral.ofAdd_smul_mem h₁ _) (StepTwoToral.ofAdd_smul_mem h₂ _)
-  have hinj : Function.Injective fun a : ZMod p × ZMod p => (⟨_, hmem a⟩ : H) := by
-    intro a b hab
-    have h0 : a.1 • v₁ + a.2 • v₂ = b.1 • v₁ + b.2 • v₂ :=
-      ofAdd.injective (F.inj (congrArg Subtype.val hab))
-    have e2 := congrFun h0 k₂
-    have e1 := congrFun h0 k₁
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, h12, mul_zero, zero_add] at e2
-    have hc : a.2 = b.2 := mul_right_cancel₀ hv₂ e2
-    rw [hc] at e1
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_left_inj] at e1
-    have ha : a.1 = b.1 := mul_right_cancel₀ hv₁ e1
-    exact Prod.ext ha hc
-  have hcard : Nat.card (ZMod p × ZMod p) = p ^ 2 := by
-    rw [Nat.card_prod, Nat.card_zmod]
-    ring
-  have h := Nat.card_le_card_of_injective _ hinj
-  rwa [hcard] at h
-
 theorem exists_ne_zero_apply_eq_zero [Fact p.Prime] (F : SevOm.Frame Q p A r)
     {E : Subgroup (V ≃ₗ[K] V)} (hEA : E ≤ A) (hE : Nat.card E = p ^ 2) (k : Fin r) :
     ∃ t : Fin r → ZMod p, F.ι (ofAdd t) ∈ E ∧ t ≠ 0 ∧ t k = 0 := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CoverKit
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434CoverLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -115,14 +116,14 @@ theorem false_of_cover (h : Ctx434Core G A M Q)
     omega
   set P := (A.map (quotConj e)).comap (MulAut.conj : X →* MulAut X) with hP
   have hPmap : P.map MulAut.conj = A.map (quotConj e) := map_comap_conj_eq h e hout
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hAmap : Nat.card (A.map (quotConj e)) = 9 := by
     rw [card_map_quotConj_eq h e]
     exact h9
   have hP9 : Nat.card P = 9 := by
     rw [← Subgroup.card_map_of_injective hinj, hPmap, hAmap]
   have hPe : CFSG.Assembly.IsElemAbelian 3 P :=
-    isElemAbelian_of_map_injective hinj (hPmap ▸ isElemAbelian_map_quotConj h e)
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj (hPmap ▸ isElemAbelian_map_quotConj h e)
   have hinn : A.map (quotConj e) ≤ (MulAut.conj : X →* MulAut X).range := by
     rw [← hPmap]
     exact Subgroup.map_le_range _ _

@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.Frattini.PSubgroupLift
 public import CFSG.GroupTheory.CardMapInfKer
 public import CFSG.GroupTheory.PerfectLeOfPGroupQuotient
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -59,7 +60,7 @@ theorem isSylowOf_comap_of_map_eq_of_coprime_ker {L H : Type*} [Group L] [Finite
   refine ⟨hAle, hAp, ?_⟩
   have hcardA : Nat.card A = Nat.card Astar := by
     rw [← hmap, card_map_eq_card_of_inf_ker_eq_bot (f := f) (J := A) hdisj]
-  have hcardN := card_comap_eq_card_ker_mul_card f hf Astar
+  have hcardN := Semidihedral.FixedFieldCentralizer.preimage_card f hf Astar
   have hmul := Subgroup.relIndex_mul_card (H := A) (K := N)
   rw [inf_of_le_left hAle] at hmul
   have hmul' : A.relIndex N * Nat.card A = Nat.card f.ker * Nat.card A := by
@@ -114,29 +115,6 @@ theorem le_of_commutator_eq_self_of_le_sup_of_isPGroup {X : Type*} [Group X] [Fi
     Nat.prime_two le_top hDnorm hidx le_top htop
   intro x hx
   exact (Subgroup.mem_subgroupOf.mp (htopD (Subgroup.mem_top ⟨x, hx⟩))).2
-
-theorem mem_normalizer_of_conj_eq_inv {G : Type*} [Group G] {E : Subgroup G} {w : G}
-    (h : ∀ e ∈ E, w * e * w⁻¹ = e⁻¹) : w ∈ Subgroup.normalizer (E : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [h x hx]
-    exact E.inv_mem hx
-  · intro hx
-    have hw : ∀ e ∈ E, w⁻¹ * e * (w⁻¹)⁻¹ = e⁻¹ := by
-      intro e he
-      have h' := h (e⁻¹) (E.inv_mem he)
-      have hc := congrArg (fun z => w⁻¹ * z * w) h'
-      simpa [mul_assoc] using hc.symm
-    have hxin : w⁻¹ * (w * x * w⁻¹) * (w⁻¹)⁻¹ = (w * x * w⁻¹)⁻¹ := hw _ hx
-    have hxin' : w⁻¹ * (w * x * w⁻¹) * w = (w * x * w⁻¹)⁻¹ := by
-      simpa only [inv_inv] using hxin
-    have hxeq : x = (w * x * w⁻¹)⁻¹ := by
-      calc x = w⁻¹ * (w * x * w⁻¹) * w := by group
-        _ = (w * x * w⁻¹)⁻¹ := hxin'
-    rw [hxeq]
-    exact E.inv_mem hx
 
 theorem fixV_eq_top_iff_le_ker {G V : Type} [Group G] [Finite G] {p : ℕ}
     [AddCommGroup V] [Module (ZMod p) V] (ρ : Representation (ZMod p) G V)

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxNFOrbBase
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxNFOrb
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxOutNFForm
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,9 +23,9 @@ theorem false_of_four_fix_orbit [Finite X] (hρ : IsPermAction θ ρ) (hn : 11 �
     {x : X} (hxM : x ∈ M) (hxo : x ∈ oddGen (centralizer ({g⁻¹ * a * g} : Set X)))
     (hx2 : x * x = 1) (hxf : FourForm (ρ ⟨g⁻¹ * a * g, hsN⟩) (ρ ⟨x, le_normalizer hxM⟩))
     (hx'N : g * x * g⁻¹ ∈ normalizer (M : Set X))
-    (hx'5 : n - (ρ ⟨g * x * g⁻¹, hx'N⟩).support.card < 5)
-    (h10 : 10 ≤ (ρ ⟨g⁻¹ * a * g, hsN⟩).support.card)
-    (hfix : n ≤ (ρ ⟨g⁻¹ * a * g, hsN⟩).support.card + 4) : False := by
+    (hx'5 : n - (ρ ⟨g * x * g⁻¹, hx'N⟩).supportFinset.card < 5)
+    (h10 : 10 ≤ (ρ ⟨g⁻¹ * a * g, hsN⟩).supportFinset.card)
+    (hfix : n ≤ (ρ ⟨g⁻¹ * a * g, hsN⟩).supportFinset.card + 4) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set s := g⁻¹ * a * g with hsdef
@@ -31,7 +33,7 @@ theorem false_of_four_fix_orbit [Finite X] (hρ : IsPermAction θ ρ) (hn : 11 �
   have hσ2 : σ * σ = 1 := by
     rw [hσdef, ← map_mul, show (⟨s, hsN⟩ : ↥(normalizer (M : Set X))) * ⟨s, hsN⟩ = 1 from
       Subtype.ext hs2, map_one]
-  obtain ⟨i₀, hi₀, i₁, hi₁, -, -, hδ⟩ : ∃ i ∈ σ.support, ∃ i' ∈ σ.support, i' ≠ i ∧
+  obtain ⟨i₀, hi₀, i₁, hi₁, -, -, hδ⟩ : ∃ i ∈ σ.supportFinset, ∃ i' ∈ σ.supportFinset, i' ≠ i ∧
       i' ≠ σ i ∧ ρ ⟨x, le_normalizer hxM⟩ = swap i (σ i) * swap i' (σ i') := by
     rcases hxf with ⟨-, h⟩ | ⟨h6, -⟩
     · exact h
@@ -85,7 +87,7 @@ theorem false_of_four_fix_orbit [Finite X] (hρ : IsPermAction θ ρ) (hn : 11 �
   have hxV2 : xV ^ 2 ^ 1 = 1 := by
     rw [pow_one, sq]
     exact Subtype.ext (Subtype.ext (Subtype.ext hx2))
-  obtain ⟨D, hxD⟩ := (isPGroup_zpowers_of_pow_eq_one hxV2).exists_le_sylow
+  obtain ⟨D, hxD⟩ := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hxV2).exists_le_sylow
   set D' : Subgroup ↥PM := (D : Subgroup ↥V).map V.subtype with hD'def
   have hxD' : xP ∈ D' := ⟨xV, hxD (mem_zpowers xV), rfl⟩
   have hD'V : D' ≤ V := map_subtype_le _

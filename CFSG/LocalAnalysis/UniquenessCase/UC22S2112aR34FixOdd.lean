@@ -194,7 +194,7 @@ theorem uc22s2112r34_false_of_fixed_odd {D : Data G} {Ch : Choice2011 G} (hKF7 :
     (hp.coprime_iff_not_dvd).2 hpN
   have hrankI : 2 ≤ Open.pRank p I := by
     obtain ⟨E, hEC, hEel, hEc⟩ := UC6S846.exists_elemAbelian_card_of_le_pRank hp hrank
-    refine UC6S846.le_pRank' hp (fun x hx => hcopI x (hEC hx) ?_) hEel hEc
+    refine GLTheoremA.S11.y10xE_le_pRank hp (fun x hx => hcopI x (hEC hx) ?_) hEel hEc
     exact hpcop.coprime_dvd_left (orderOf_dvd_of_pow_eq_one (hEel.2 x hx))
   have hrC : 2 ≤ Open.pRank p (L ⊓ centralizer ({b} : Set G)) := by
     have hcop : p.Coprime (Nat.card φ.ker) := hpcop.coprime_dvd_right hker
@@ -204,7 +204,7 @@ theorem uc22s2112r34_false_of_fixed_odd {D : Data G} {Ch : Choice2011 G} (hKF7 :
     exact hrankI
   have hrank' : 2 ≤ Open.pRank p (normalizer ((zpowers b : Subgroup G) : Set G) ⊓ D.M) := by
     obtain ⟨E, hEC, hEel, hEc⟩ := UC6S846.exists_elemAbelian_card_of_le_pRank hp hrC
-    exact UC6S846.le_pRank' hp (hEC.trans hCH) hEel hEc
+    exact GLTheoremA.S11.y10xE_le_pRank hp (hEC.trans hCH) hEel hEc
   have : Group.IsPerfect S := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with hbot | htop
     · exact absurd ⟨⟨1, by rw [Subgroup.derivedSeries_one]; exact hbot⟩⟩ hSns

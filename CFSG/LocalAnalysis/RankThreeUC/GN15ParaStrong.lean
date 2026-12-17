@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.GN15ParaDich
 import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.BlockLift
 import CFSG.Quasithin.Background.A4V
 import CFSG.Quasithin.EmptyFaithful.S1412
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -22,7 +23,7 @@ private theorem baum_le_centralizer_of_le_omegaOneCenterOf {D : Subgroup X}
   intro b hb
   rw [Subgroup.mem_centralizer_iff]
   intro d hd
-  have hdc : d ∈ centerOf (baum T) := A4.omegaOneCenterOf_le_centerOf _ (hDB hd)
+  have hdc : d ∈ centerOf (baum T) := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ (hDB hd)
   exact (Subgroup.mem_centralizer_iff.mp hdc.2 b hb).symm
 
 theorem isC118WeakPair_inf_centralizer {R D T₂ : Subgroup X} (hBR : baum T ≤ R) (hRT : R ≤ T)
@@ -37,7 +38,7 @@ theorem isC118WeakPair_inf_centralizer {R D T₂ : Subgroup X} (hBR : baum T ≤
     intro x hx
     have hcent : x ∈ Subgroup.centralizer (R' : Set X) :=
       Subgroup.mem_centralizer_iff.mpr fun r hr => (Subgroup.mem_centralizer_iff.mp hr.2 x hx).symm
-    exact Subgroup.subset_closure ⟨⟨hBR' ((A4.omegaOneCenterOf_le_centerOf _ (hDB hx)).1), hcent⟩,
+    exact Subgroup.subset_closure ⟨⟨hBR' ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ (hDB hx)).1), hcent⟩,
       A4.sq_eq_one_of_mem_omegaOneCenterOf (hDB hx)⟩
   refine ⟨hD0, hDR', hT₂0, hb ▸ hT₂B, ?_, ?_⟩
   · rw [hb]; exact hT₂c
@@ -61,7 +62,7 @@ theorem threeElement_dichotomy_strong (hX : GNSetting X T) {D T₂ : Subgroup X}
   have hBR' : baum T ≤ R' := le_inf hBR (baum_le_centralizer_of_le_omegaOneCenterOf hDB)
   have hCR' : T ⊓ gnC T ≤ R' := le_inf hCR (inf_le_right.trans hCD)
   have hQR' : pCoreOf 2 (⊤ : Subgroup X) ≤ R' :=
-    (le_inf (B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow) (pCoreOf_le_gnC hX)).trans hCR'
+    (le_inf (Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow) (pCoreOf_le_gnC hX)).trans hCR'
   have hRsp : IsPGroup 2 (gnImg T R') :=
     (hX.sylow.2.1.to_le (inf_le_left.trans hRT)).map (QuotientGroup.mk' (gnC T))
   have hnorm' : gnImg T R' ≤ Subgroup.normalizer (Subgroup.zpowers c : Set (X ⧸ gnC T)) :=

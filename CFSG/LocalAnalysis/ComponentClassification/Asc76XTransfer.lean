@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XSetting
 public import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,26 +18,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.Aschbach
 open CFSG.ComponentClassification.AS76b CFSG.ComponentClassification.Asc76
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem oddCore_quotient_oddCore (H : Type*) [Group H] [Finite H] :
-    CFSG.oddCore (H ⧸ CFSG.oddCore H) = ⊥ := by
-  set N := (CFSG.oddCore (H ⧸ CFSG.oddCore H)).comap (QuotientGroup.mk' (CFSG.oddCore H))
-  have hNn : N.Normal := (CFSG.oddCore_normal _).comap _
-  have hNodd : Odd (Nat.card N) := by
-    have h := QuotientGroup.card_preimage_mk (CFSG.oddCore H)
-      ((CFSG.oddCore (H ⧸ CFSG.oddCore H) : Subgroup _) : Set (H ⧸ CFSG.oddCore H))
-    have h' : Nat.card N = Nat.card (CFSG.oddCore H) *
-        Nat.card (CFSG.oddCore (H ⧸ CFSG.oddCore H)) := h
-    rw [h']
-    exact (CFSG.ComponentClassification.OddCore.odd_card H).mul
-      (CFSG.ComponentClassification.OddCore.odd_card _)
-  have hNO : N ≤ CFSG.oddCore H := le_sSup ⟨hNn, hNodd⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective x
-  have : h ∈ CFSG.oddCore H := hNO hx
-  rw [mem_bot, QuotientGroup.eq_one_iff]
-  exact this
 
 abbrev BarGroup (X : Subgroup G) : Type := X ⧸ CFSG.oddCore X
 
@@ -48,33 +35,6 @@ theorem odd_card_ker_barMk (X : Subgroup G) : Odd (Nat.card (barMk X).ker) := by
 theorem odd_card_oddCoreIn (X : Subgroup G) : Odd (Nat.card (oddCoreIn X)) := by
   rw [oddCoreIn, card_map_of_injective X.subtype_injective]
   exact CFSG.ComponentClassification.OddCore.odd_card X
-
-omit [Finite G] in
-theorem oddCoreIn_le (X : Subgroup G) : oddCoreIn X ≤ X := map_subtype_le _
-
-omit [Finite G] in
-theorem le_normalizer_oddCoreIn (X : Subgroup G) :
-    X ≤ normalizer ((oddCoreIn X : Subgroup G) : Set G) := by
-  intro x hx
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨⟨x, hx⟩ * z * ⟨x, hx⟩⁻¹, (CFSG.oddCore_normal X).conj_mem z hz _, by simp⟩
-  · rintro ⟨z, hz, hzy⟩
-    have hyX : y ∈ X := by
-      have h1 : x * y * x⁻¹ ∈ X := hzy ▸ z.2
-      have : y = x⁻¹ * (x * y * x⁻¹) * x := by group
-      rw [this]
-      exact mul_mem (mul_mem (inv_mem hx) h1) hx
-    refine ⟨⟨y, hyX⟩, ?_, rfl⟩
-    have h2 := (CFSG.oddCore_normal X).conj_mem z hz ⟨x, hx⟩⁻¹
-    have e : (⟨x, hx⟩⁻¹ * z * (⟨x, hx⟩⁻¹)⁻¹ : X) = ⟨y, hyX⟩ := by
-      apply Subtype.ext
-      simp only [coe_mul, coe_inv, inv_inv]
-      rw [show (z : G) = x * y * x⁻¹ from hzy]
-      group
-    rwa [e] at h2
 
 omit [Finite G] in
 theorem barMk_eq_one_iff {X : Subgroup G} (y : X) :
@@ -123,13 +83,13 @@ theorem card_bar_mul {X J : Subgroup G} (hJX : J ≤ X) :
     ∃ m : ℕ, Odd m ∧ Nat.card (bar X J) * m = Nat.card J := by
   refine ⟨Nat.card ((barMk X).ker ⊓ J.subgroupOf X : Subgroup X), ?_, ?_⟩
   · exact (odd_card_ker_barMk X).of_dvd_nat (card_dvd_of_le inf_le_left)
-  · rw [bar, card_map_mul_card_inf_ker]
+  · rw [bar, card_map_mul_card_ker_inf]
     exact Nat.card_congr (subgroupOfEquivOfLe hJX).toEquiv
 
 theorem factorization_card_bar {X J : Subgroup G} (hJX : J ≤ X) :
     (Nat.card (bar X J)).factorization 2 = (Nat.card J).factorization 2 := by
   obtain ⟨m, hm, h⟩ := card_bar_mul hJX
-  rw [← h, Nat.factorization_mul Nat.card_pos.ne' hm.pos.ne', Finsupp.add_apply,
+  rw [← h, Nat.factorization_mul Nat.card_pos.ne' hm.pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hm.not_two_dvd_nat, add_zero]
 
 theorem card_bar_of_pGroup {X P : Subgroup G} (hPX : P ≤ X) (hP : IsPGroup 2 P) :
@@ -177,12 +137,12 @@ theorem exists_pGroup_lift {X J : Subgroup G} {P : Subgroup (BarGroup X)}
   have hS₀P₀ : S₀ ≤ P₀ := map_subtype_le _
   have hS₀2 : IsPGroup 2 S₀ := Q.isPGroup.map _
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hP
-  have hcardP₀ := card_map_mul_card_inf_ker (barMk X) P₀
+  have hcardP₀ := card_map_mul_card_ker_inf (barMk X) P₀
   rw [hmap, ha] at hcardP₀
   have hoddk : Odd (Nat.card ((barMk X).ker ⊓ P₀ : Subgroup X)) :=
     (odd_card_ker_barMk X).of_dvd_nat (card_dvd_of_le inf_le_left)
   have hfac : (Nat.card P₀).factorization 2 = a := by
-    rw [← hcardP₀, Nat.factorization_mul (by positivity) hoddk.pos.ne', Finsupp.add_apply,
+    rw [← hcardP₀, Nat.factorization_mul (by positivity) hoddk.pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hoddk.not_two_dvd_nat, add_zero,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
   have hS₀card : Nat.card S₀ = Nat.card P := by
@@ -190,7 +150,7 @@ theorem exists_pGroup_lift {X J : Subgroup G} {P : Subgroup (BarGroup X)}
   have hinj : Nat.card (S₀.map (barMk X)) = Nat.card S₀ := by
     obtain ⟨m, hm, h⟩ : ∃ m : ℕ, Odd m ∧ Nat.card (S₀.map (barMk X)) * m = Nat.card S₀ :=
       ⟨_, (odd_card_ker_barMk X).of_dvd_nat (card_dvd_of_le inf_le_left),
-        card_map_mul_card_inf_ker _ _⟩
+        card_map_mul_card_ker_inf _ _⟩
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hS₀2
     have hdvd : m ∣ 2 ^ n := ⟨Nat.card (S₀.map (barMk X)), by rw [← hn, ← h, mul_comm]⟩
     have hcop : Nat.Coprime m (2 ^ n) :=
@@ -218,7 +178,7 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
 theorem oddCoreIn_le_normalizer (hΩ : Sec3Setting Ω) {X L : Subgroup G} (hL : L ∈ Ω)
     (hLX : L ≤ X) : oddCoreIn X ≤ normalizer (L : Set G) :=
-  hΩ.le_normalizer_of_odd hL (odd_card_oddCoreIn X) (hLX.trans (le_normalizer_oddCoreIn X))
+  hΩ.le_normalizer_of_odd hL (odd_card_oddCoreIn X) (hLX.trans (AS76b.le_normalizer_oddCoreIn X))
 
 theorem mem_of_barMk_mem (hΩ : Sec3Setting Ω) {X L : Subgroup G} (hL : L ∈ Ω) (hLX : L ≤ X)
     {x : X} {k : ℕ} (hxk : (x : G) ^ (2 ^ k) = 1) (hx : barMk X x ∈ bar X L) : (x : G) ∈ L := by
@@ -230,7 +190,7 @@ theorem mem_of_barMk_mem (hΩ : Sec3Setting Ω) {X L : Subgroup G} (hL : L ∈ �
   have hmem : (x : G) ∈ L ⊔ oddCoreIn X := by
     have : (x : G) = (l : G) * ((l : G)⁻¹ * x) := by group
     rw [this]
-    exact mul_mem (mem_sup_left hl) (mem_sup_right hO)
+    exact mul_mem (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hO)
   exact mem_of_two_element (hΩ.oddCoreIn_le_normalizer hL hLX) (odd_card_oddCoreIn X) hmem
     hxk
 
@@ -260,19 +220,6 @@ theorem even_card_of_two_element {H : Type*} [Group H] [Finite H] {A : Subgroup 
     exact hy1 (orderOf_eq_one_iff.mp (by rw [hj, pow_zero]))
   rw [even_iff_two_dvd]
   exact (dvd_pow_self 2 hj0).trans (hj ▸ orderOf_dvd_natCard A hy)
-
-theorem isPGroup_zpowers_of_two_element {H : Type*} [Group H] {y : H} {i : ℕ}
-    (hyi : y ^ (2 ^ i) = 1) : IsPGroup 2 (zpowers y) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hg
-  refine ⟨i, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hyi, one_zpow]
-
-theorem zpowers_ne_bot_of_ne_one' {H : Type*} [Group H] {y : H} (hy : y ≠ 1) :
-    zpowers y ≠ ⊥ := fun h => hy (by
-  have : y ∈ zpowers y := mem_zpowers y
-  rwa [h, mem_bot] at this)
 
 noncomputable def barEquiv {X R : Subgroup G} (hRX : R ≤ X) (hR : IsPGroup 2 R) :
     R ≃* bar X R :=
@@ -316,7 +263,7 @@ theorem barSetting (hΩ : Sec3Setting Ω) {α : Set (Subgroup G)} (hαΩ : α �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set X := sSup α with hX
   have hJX : ∀ J ∈ α, J ≤ X := fun J hJ => le_sSup hJ
-  refine ⟨oddCore_quotient_oddCore _, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot _, ?_, ?_, ?_, ?_, ?_, ?_⟩
   ·
     rintro _ ⟨J, hJ, rfl⟩ g
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.oddCore X) g
@@ -385,7 +332,7 @@ theorem barSetting (hΩ : Sec3Setting Ω) {α : Set (Subgroup G)} (hαΩ : α �
     have e : R ≃* R' :=
       (barEquiv (hRJ.trans (hJX J hJ)) hR2).trans (MulEquiv.subgroupCongr hRbar)
     refine ⟨?_, fun h => h2 (isElemAbelian_of_mulEquiv e.symm h)⟩
-    obtain ⟨E, hER, hE, hE4⟩ := exists_fourGroup_le h1
+    obtain ⟨E, hER, hE, hE4⟩ := AS76b.exists_elemAbelian_four h1
     have hEX : E ≤ sSup α := hER.trans (hRJ.trans (hJX J hJ))
     refine one_lt_pRank_of_fourGroup (E := bar (sSup α) E) (hRbar ▸ bar_mono hER) ?_ ?_
     · exact isElemAbelian_of_mulEquiv (barEquiv hEX (hR2.to_le hER)) hE
@@ -416,8 +363,8 @@ theorem barSetting (hΩ : Sec3Setting Ω) {α : Set (Subgroup G)} (hαΩ : α �
       rw [← hyy', orderOf_one] at hy'o
       exact absurd hy'o (by decide)
     apply hJL
-    refine hΩ.eq_of_pGroup_le (hαΩ hJ) (hαΩ hL) (isPGroup_zpowers_of_two_element hyi')
-      (zpowers_ne_bot_of_ne_one' hy1) ?_ ?_
+    refine hΩ.eq_of_pGroup_le (hαΩ hJ) (hαΩ hL) (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hyi')
+      (zpowers_ne_bot_of_ne_one hy1) ?_ ?_
     · exact (zpowers_le).mpr hyJ
     · exact (zpowers_le).mpr hyL
   ·

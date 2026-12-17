@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceNatB
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Conj
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelBlockImage
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceCommon
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -43,7 +45,7 @@ theorem natBlockTransportProp
   have hLSnormG : ∀ j, LS ≤ Subgroup.normalizer
       ((LS ⊓ rhoPreimage V ⊤ hX (Lc j) : Subgroup G) : Set G) := by
     intro j
-    refine le_normalizer_inf_of_le Subgroup.le_normalizer ?_
+    refine le_normalizer_inf' Subgroup.le_normalizer ?_
     rw [rhoPreimage_top_eq_comap]
     exact le_normalizer_comap_conjNormal (hLSnorm j)
   have hLSnormB : ∀ j, LS ≤ Subgroup.normalizer
@@ -89,7 +91,7 @@ theorem natBlockTransportProp
     intro j
     obtain ⟨t, ht, -, h2⟩ := hident j
     have hsub : ((blockOf (⊤ : Subgroup G) R V hX (Lc j)).subgroupOf (⊤ : Subgroup G)).IsSubnormal :=
-      isSubnormal_trans (hBLS j) le_top (Subgroup.Normal.isSubnormal (hnormB j))
+      fj_isSubnormal_subgroupOf_trans (hBLS j) le_top (Subgroup.Normal.isSubnormal (hnormB j))
         (Subgroup.Normal.isSubnormal (hLSn.subgroupOf _))
     rw [h2] at hsub ⊢
     exact ⟨⟨Lin2.IsShort2.map_equiv hcore.ad.chi0.1.1 (MulAut.conj t), le_top, hsub⟩,

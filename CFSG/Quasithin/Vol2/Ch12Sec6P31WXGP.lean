@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Quasithin.Background.A3ComponentsQuotient_2
 
 public section
 
@@ -30,7 +32,7 @@ theorem conjSub_mem_pair_gen (hH : Hyp126 G T L V) (h918 : HypF918 T V L V₁ Vp
   have hsK₂ : IsSimpleGroup ↥(star H (conjSub t₀ K)) := (starProps_conjSub hP (hTH ht₀)).simple
   have hsX : IsSimpleGroup ↥(star H (conjSub t K)) := (starProps_conjSub hP (hTH ht)).simple
   have hKK₂ : K ≠ conjSub t₀ K := fun he =>
-    ht₀K (L1233.mem_normalizer_of_conjSub_eq he.symm)
+    ht₀K (mem_normalizer_of_conjSub_eq152 he.symm)
   have hc12 := L1233.commute_star hKc hK₂c hKK₂ hsK hsK₂
   have hcX1 := L1233.commute_star hXc hKc hne1 hsX hsK
   have hcX2 := L1233.commute_star hXc hK₂c hne2 hsX hsK₂
@@ -67,7 +69,7 @@ theorem commute_pair_gen (h918 : HypF918 T V L V₁ Vp H K) (hP : StarProps (sta
   have hTH : T ≤ H := h918.toHypF98.toHypF91.T_le_H
   have hsK : IsSimpleGroup ↥(star H K) := hP.simple
   have hKK₂ : K ≠ conjSub t₀ K := fun he =>
-    ht₀K (L1233.mem_normalizer_of_conjSub_eq he.symm)
+    ht₀K (mem_normalizer_of_conjSub_eq152 he.symm)
   have hc := L1233.commute_star h918.K_cComp (L1233.conjSub_mem_cComp h918.K_cComp (hTH ht₀))
     hKK₂ hsK (starProps_conjSub hP (hTH ht₀)).simple
   exact ⟨hc, inf_eq_bot_of_commute hsK hP.nonab hc⟩

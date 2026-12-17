@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.W67.W1Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -10,15 +11,11 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem card_zpowers_eq_two {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) :
-    Nat.card (zpowers z) = 2 := by
-  rw [Nat.card_zpowers, orderOf_eq_prime (p := 2) (by rwa [pow_two]) hz1]
-
 theorem sec11_card_le_inf_mul [Finite G] {P1 Q2 Q' : Subgroup G} {z : G}
     (hcomm : ∀ p ∈ P1, ∀ q ∈ Q2, p * q = q * p) (hinf : P1 ⊓ Q2 = zpowers z)
     (hz2 : z * z = 1) (hz1 : z ≠ 1) (hle : Q' ≤ P1 ⊔ Q2) :
     2 * Nat.card Q' ≤ Nat.card ↥(Q' ⊓ Q2) * Nat.card P1 := by
-  have hzcard : Nat.card ↥(P1 ⊓ Q2) = 2 := by rw [hinf, card_zpowers_eq_two hz2 hz1]
+  have hzcard : Nat.card ↥(P1 ⊓ Q2) = 2 := by rw [hinf, card_zpowers_of_involution hz2 hz1]
   obtain ⟨hcard, -⟩ := CFSG.Walter.W67.card_sup_mul_card_inf_of_commute P1 Q2 hcomm
   rw [hzcard] at hcard
   have hQ2pos : 0 < Nat.card Q2 := Nat.card_pos
@@ -54,7 +51,7 @@ theorem sec11_two_mul_card_le [Finite G] {C Q' H : Subgroup G} {z : G}
     (hcomm : ∀ c ∈ C, ∀ q ∈ Q', c * q = q * c) (hinf : C ⊓ Q' = zpowers z)
     (hz2 : z * z = 1) (hz1 : z ≠ 1) (hH : H ≤ C ⊔ Q') :
     2 * Nat.card H ≤ Nat.card C * Nat.card Q' := by
-  have hzcard : Nat.card ↥(C ⊓ Q') = 2 := by rw [hinf, card_zpowers_eq_two hz2 hz1]
+  have hzcard : Nat.card ↥(C ⊓ Q') = 2 := by rw [hinf, card_zpowers_of_involution hz2 hz1]
   obtain ⟨hcard, -⟩ := CFSG.Walter.W67.card_sup_mul_card_inf_of_commute C Q' hcomm
   rw [hzcard] at hcard
   calc 2 * Nat.card H ≤ 2 * Nat.card ↥(C ⊔ Q') :=

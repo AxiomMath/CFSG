@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Recognition.Kleidman.OrdinaryProofs.F3Invariant
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -14,26 +17,6 @@ namespace CFSG.Quasithin.Kleidman.F204.O2Alg
 set_option linter.unusedSectionVars false
 
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
-
-theorem add_self_eq_zero (v : W) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v]
-  have : (2 : ZMod 2) = 0 := rfl
-  simp [this]
-
-theorem neg_eq_self' (v : W) : -v = v := by
-  have := add_self_eq_zero v
-  exact neg_eq_of_add_eq_zero_right this
-
-theorem sub_eq_add' (v w : W) : v - w = v + w := by
-  rw [sub_eq_add_neg, neg_eq_self']
-
-theorem two_nsmul_zero (a : W) : (2 : ℕ) • a = 0 := by
-  rw [two_nsmul]; exact add_self_eq_zero a
-
-theorem eq_of_add_eq_zero2 {v w : W} (h : v + w = 0) : v = w := by
-  have := neg_eq_of_add_eq_zero_left h
-  rw [neg_eq_self'] at this
-  exact this.symm
 
 section Basic
 variable (x t : W ≃ₗ[ZMod 2] W)
@@ -190,7 +173,7 @@ theorem a_inj : Function.Injective ((x : W →ₗ[ZMod 2] W) +
     ((x ^ 4 : W ≃ₗ[ZMod 2] W) : W →ₗ[ZMod 2] W)) := by
   rw [injective_iff_map_eq_zero]
   intro w hw
-  simp only [LinearMap.add_apply, LinearEquiv.coe_coe] at hw
+  simp only [LinearMap.add_apply, LinearEquiv.coe_toLinearMap] at hw
   have h1 : x w = (x ^ 4) w := by
     have := neg_eq_of_add_eq_zero_left hw
     rw [neg_eq_self'] at this
@@ -226,7 +209,7 @@ theorem finrank_eq_two_mul :
   set g : W →ₗ[ZMod 2] W := (t : W →ₗ[ZMod 2] W) - LinearMap.id with hg
   have hgv : ∀ v, g v = t v + v := fun v => by
     show t v - v = t v + v
-    exact sub_eq_add' _ _
+    exact e_sub _ _
   have hker : LinearMap.ker g = LinearMap.range g := by
     ext w
     simp only [LinearMap.mem_ker, LinearMap.mem_range, hgv]
@@ -242,7 +225,7 @@ theorem finrank_eq_two_mul :
         have := congrArg (fun g : W ≃ₗ[ZMod 2] W => g v) ht
         simpa using this
       rw [map_add, htt, add_comm v (t v)]
-      exact add_self_eq_zero _
+      exact f2_add_self _
   have h := LinearMap.finrank_range_add_finrank_ker g
   rw [hker] at h
   omega
@@ -363,7 +346,7 @@ theorem quot_fpf (q : U ⧸ fixSub x) (hq : qeq (fixSub x) x (map_fixSub_x x t h
   rw [qeq_mk] at hq
   have h1 : x u - u ∈ fixSub x := (Submodule.Quotient.eq _).mp hq
   have h2 : x (x u - u) = x u - u := h1
-  rw [map_sub, sub_eq_add', sub_eq_add'] at h2
+  rw [map_sub, e_sub, e_sub] at h2
   have h3 : x (x u) = u := by
     have h4 : x (x u) + x u = x u + u := h2
     have h5 : x (x u) + x u = u + x u := by rw [h4, add_comm]
@@ -476,7 +459,7 @@ theorem t_t_apply (u : U) : t (t u) = u := by
 
 theorem K_prime
     (hH : ∀ u, (x * t * x ^ 4) (t u + u) = t u + u) : ∀ u, x u = u := by
-  have h2 := two_nsmul_zero (W := U)
+  have h2 := two_nsmul_zero (M := U)
   have step1 : ∀ u, x (t u + u) = t u + u := by
     intro u
     have h := hH u
@@ -503,7 +486,7 @@ theorem K_prime
       have hxv : x v = (x ^ 4) a + (x ^ 3) a + (x ^ 2) a + x a + x u := by
         rw [hv, map_add, map_add, map_add, map_add, e3, e2, e1]
       rw [htm, hxv, hv, hm]
-      apply eq_of_add_eq_zero2
+      apply eq_of_add_eq_zero_V
       have : (x ^ 4) a + a + (x u + u) + ((x ^ 4) a + (x ^ 3) a + (x ^ 2) a + x a + x u
           + ((x ^ 3) a + (x ^ 2) a + x a + a + u)) = (2 : ℕ) • (x ^ 4) a + (2 : ℕ) • a
           + (2 : ℕ) • (x u) + (2 : ℕ) • u + (2 : ℕ) • (x ^ 3) a + (2 : ℕ) • (x ^ 2) a
@@ -516,8 +499,8 @@ theorem K_prime
       have h5 : x (x v) + x v = v + x v := by rw [h4, add_comm]
       exact add_right_cancel h5
     have hxv : x v = v := x_sq_fix x hx v hxv1
-    have : t m + m = 0 := by rw [hw, hxv]; exact add_self_eq_zero v
-    exact eq_of_add_eq_zero2 this
+    have : t m + m = 0 := by rw [hw, hxv]; exact f2_add_self v
+    exact eq_of_add_eq_zero_V this
   intro u
   have hm1 : ∀ w, t (x w + w) = x w + w := claimA
   have h1 : t (x (x u + u)) = x (x u + u) := by
@@ -612,7 +595,7 @@ theorem no_form
     simp only [dq_mk] at h
     have h' : (Submodule.Quotient.mk (d u) : U ⧸ fixSub x) = Submodule.Quotient.mk u := h
     have := (Submodule.Quotient.eq _).mp h'
-    rw [sub_eq_add'] at this
+    rw [e_sub] at this
     exact this
   have hdo : orderOf (dq x t hx ht htx d hd3 hdx) = 3 :=
     orderOf_eq_prime (dq_pow x t hx ht htx d hd3 hdx) hdne (hp := ⟨Nat.prime_three⟩)

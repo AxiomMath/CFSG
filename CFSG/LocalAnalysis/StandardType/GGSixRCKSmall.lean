@@ -78,7 +78,7 @@ theorem rck_false_of_smallLabel
         · exact CFSG.LocalAnalysis.GLTheoremA.I141F.Ord.card_ne_6048_of_lieModel hML
             (CFSG.LocalAnalysis.GLTheoremA.MI.card_markedModel_g2der hg hm)
         · refine CFSG.LocalAnalysis.GLTheoremA.MI.evenLieOrder_ne_ordTits
-            (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hML)
+            (Blueprint.LieModel.admissible hML)
             (fun h => htL (Or.inr (Or.inr (Or.inr h)))) ?_
           rw [← CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hML]
           exact CFSG.LocalAnalysis.GLTheoremA.MI.card_markedModel_twF4der hg hm

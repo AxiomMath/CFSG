@@ -15,6 +15,10 @@ import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 import CFSG.GroupTheory.GroupAction.CoprimeFiniteSubgroups
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.Mathlib.Arithmetic.TwoPowModThree
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -29,85 +33,6 @@ section Abstract
 
 variable {G : Type*} [Group G]
 
-private theorem res1U3T_commutator_le_left {R A : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (R : Set G)) : ⁅R, A⁆ ≤ R := by
-  rw [Subgroup.commutator_le]
-  intro r hr a ha
-  rw [show ⁅r, a⁆ = r * (a * r⁻¹ * a⁻¹) by rw [commutatorElement_def]; group]
-  exact R.mul_mem hr ((Subgroup.mem_normalizer_iff.mp (hA ha) r⁻¹).mp (R.inv_mem hr))
-
-private theorem res1U3T_conj_mem_centralizer {O : Subgroup G} {x k : G}
-    (hx : x ∈ Subgroup.normalizer (O : Set G)) (hk : k ∈ Subgroup.centralizer (O : Set G)) :
-    x * k * x⁻¹ ∈ Subgroup.centralizer (O : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro o ho
-  have ho' : x⁻¹ * o * x ∈ O := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hx) o).mp ho
-    simpa using this
-  have h := Subgroup.mem_centralizer_iff.mp hk _ ho'
-  calc o * (x * k * x⁻¹) = x * ((x⁻¹ * o * x) * k) * x⁻¹ := by group
-    _ = x * (k * (x⁻¹ * o * x)) * x⁻¹ := by rw [h]
-    _ = (x * k * x⁻¹) * o := by group
-
-private theorem res1U3T_commutator_le_of_decomp {R A K : Subgroup G}
-    (hdec : R ≤ ⁅R, A⁆ ⊔ R ⊓ Subgroup.centralizer (A : Set G))
-    (hKR : K ≤ R) (hKn : ∀ x ∈ R, ∀ k ∈ K, x * k * x⁻¹ ∈ K) (hRA : ⁅R, A⁆ ≤ K)
-    (hCC : ∀ s ∈ R ⊓ Subgroup.centralizer (A : Set G), ∀ t ∈ R ⊓ Subgroup.centralizer (A : Set G),
-      ⁅s, t⁆ ∈ K) :
-    ⁅R, R⁆ ≤ K := by
-  let cen : Set G → Subgroup G := fun T =>
-    { carrier := {y | y ∈ R ∧ ∀ t ∈ T, ⁅t, y⁆ ∈ K}
-      mul_mem' := fun {y₁ y₂} h₁ h₂ => ⟨R.mul_mem h₁.1 h₂.1, fun t ht => by
-        have e : ⁅t, y₁ * y₂⁆ = ⁅t, y₁⁆ * (y₁ * ⁅t, y₂⁆ * y₁⁻¹) := by
-          simp only [commutatorElement_def]; group
-        rw [e]
-        exact K.mul_mem (h₁.2 t ht) (hKn y₁ h₁.1 _ (h₂.2 t ht))⟩
-      one_mem' := ⟨R.one_mem, fun t _ => by simp⟩
-      inv_mem' := fun {y} h => ⟨R.inv_mem h.1, fun t ht => by
-        have e : ⁅t, y⁻¹⁆ = y⁻¹ * ⁅t, y⁆⁻¹ * y⁻¹⁻¹ := by
-          simp only [commutatorElement_def]; group
-        rw [e]
-        exact hKn y⁻¹ (R.inv_mem h.1) _ (K.inv_mem (h.2 t ht))⟩ }
-  have hRAcen : ∀ T : Set G, T ⊆ R → ⁅R, A⁆ ≤ cen T := by
-    intro T hT u hu
-    refine ⟨hKR (hRA hu), fun t ht => ?_⟩
-    rw [commutatorElement_def]
-    exact K.mul_mem (hKn t (hT ht) u (hRA hu)) (K.inv_mem (hRA hu))
-  have hstageA : ∀ s ∈ R ⊓ Subgroup.centralizer (A : Set G), ∀ y ∈ R, ⁅s, y⁆ ∈ K := by
-    intro s hs y hy
-    have hle : R ≤ cen {s} := hdec.trans (sup_le (hRAcen {s} (by
-        rintro _ rfl; exact hs.1)) (fun u hu => ⟨hu.1, fun t ht => by
-          rw [Set.mem_singleton_iff.mp ht]; exact hCC s hs u hu⟩))
-    exact (hle hy).2 s rfl
-  have hle : R ≤ cen (R : Set G) := hdec.trans (sup_le (hRAcen (R : Set G) le_rfl)
-    (fun s hs => ⟨hs.1, fun t ht => by
-      have h := K.inv_mem (hstageA s hs t ht)
-      rwa [commutatorElement_inv] at h⟩))
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  exact (hle hy).2 x hx
-
-private theorem res1U3T_commutator_self_characteristic (R : Subgroup G) :
-    ((⁅R, R⁆ : Subgroup G).subgroupOf R).Characteristic := by
-  have hc : (⁅(⊤ : Subgroup R), (⊤ : Subgroup R)⁆).Characteristic := inferInstance
-  have hmap : (⁅(⊤ : Subgroup R), (⊤ : Subgroup R)⁆).map R.subtype = ⁅R, R⁆ := by
-    rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have : (⁅R, R⁆ : Subgroup G).subgroupOf R = ⁅(⊤ : Subgroup R), (⊤ : Subgroup R)⁆ := by
-    rw [← hmap]
-    exact Subgroup.comap_map_eq_self_of_injective R.subtype_injective _
-  rw [this]
-  exact hc
-
-private theorem res1U3T_conj_injective {Y : Type*} [Group Y] (hZ : Subgroup.center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro z hz
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro w
-  have h := congrArg (fun α : MulAut Y => α w) (MonoidHom.mem_ker.mp hz)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  exact (mul_inv_eq_iff_eq_mul.mp h).symm
-
 end Abstract
 
 section U3
@@ -119,7 +44,7 @@ private theorem res1U3T_q_facts {n : ℕ} (hn : 0 < n) (heven : Even n) :
   have hn2 : 2 ≤ n := by
     obtain ⟨k, hk⟩ := heven
     omega
-  exact ⟨CFSG.two_pow_mod_three_of_even heven,
+  exact ⟨two_pow_mod_three_even heven,
     lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hn2)⟩
 
 private theorem res1U3T_isInnerAut_commutator {n : ℕ} (hn : 0 < n) (heven : Even n)
@@ -231,9 +156,9 @@ theorem isMulCommutative_of_commutator_mem (τ : Res1Tau Q P A c L X K Y M T P' 
     exact R.mul_mem (R.mul_mem (R.mul_mem hs ht) (R.inv_mem hs)) (R.inv_mem ht)
   have hKn : ∀ x ∈ R, ∀ k ∈ R ⊓ Subgroup.centralizer (Ob : Set G),
       x * k * x⁻¹ ∈ R ⊓ Subgroup.centralizer (Ob : Set G) := fun x hx k hk =>
-    ⟨R.mul_mem (R.mul_mem hx hk.1) (R.inv_mem hx), res1U3T_conj_mem_centralizer (hRO hx) hk.2⟩
+    ⟨R.mul_mem (R.mul_mem hx hk.1) (R.inv_mem hx), conj_mem_centralizer_of_mem_normalizer (hRO hx) hk.2⟩
   have hRA : ⁅R, A⁆ ≤ R ⊓ Subgroup.centralizer (Ob : Set G) :=
-    le_inf (res1U3T_commutator_le_left hAR)
+    le_inf (comm_le_of_le_normalizer hAR)
       (Liebeck155R1L2.res1L2_commutator_r_a_centralizes_ob hOA hRO)
   have hCC' : ∀ s ∈ R ⊓ Subgroup.centralizer (A : Set G),
       ∀ t ∈ R ⊓ Subgroup.centralizer (A : Set G),
@@ -244,7 +169,7 @@ theorem isMulCommutative_of_commutator_mem (τ : Res1Tau Q P A c L X K Y M T P' 
   have hbot : ⁅R, R⁆ = ⊥ := by
     by_contra hne
     apply τ.ob_not_le
-    have hle : ⁅R, R⁆ ≤ R := res1U3T_commutator_le_left Subgroup.le_normalizer
+    have hle : ⁅R, R⁆ ≤ R := comm_le_of_le_normalizer Subgroup.le_normalizer
     have hclaim := τ.endN.claim ⁅R, R⁆ hne hle (res1U3T_commutator_self_characteristic R)
     have hQ : Ob ∈ scriptQ A (lB A) :=
       pPrimeCoreOf_two_host_mem_scriptQ τ.std τ.i146 τ.ctx τ.endN τ.r_le
@@ -269,8 +194,8 @@ theorem res1JCyclic_su3 : Res1JCyclic Q Res1OpenSU3Type := by
   have hzA : z ∈ Subgroup.centralizer (A : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun a ha =>
       Subgroup.mem_centralizer_singleton_iff.mp (τ.a_z ha)
-  have hOC : res1Ob A X Y M ≤ C := hOA.trans (Liebeck155R1L2.res1L2_centralizer_le_res1C A L)
-  have hzC : z ∈ C := Liebeck155R1L2.res1L2_centralizer_le_res1C A L hzA
+  have hOC : res1Ob A X Y M ≤ C := hOA.trans (centralizer_le_res1C A L)
+  have hzC : z ∈ C := centralizer_le_res1C A L hzA
   set z' : ↥C := ⟨z, hzC⟩ with hz'def
   set O' : Subgroup ↥C := (res1Ob A X Y M).subgroupOf C with hO'def
   set J' : Subgroup ↥C := ⁅O', Subgroup.zpowers z'⁆ with hJ'def
@@ -290,7 +215,7 @@ theorem res1JCyclic_su3 : Res1JCyclic Q Res1OpenSU3Type := by
     obtain ⟨k, hk⟩ := heven
     omega
   have hZ : Subgroup.center ↥Yc = ⊥ := res1U3_center_eq_bot hn2 e
-  have hconj := res1U3T_conj_injective hZ
+  have hconj := conj_injective_of_center_bot hZ
   have hI : ∀ σ σ' : MulAut ↥Yc, KFacts.IsInnerAut (σ * σ' * σ⁻¹ * σ'⁻¹) :=
     res1U3T_isInnerAut_commutator hn heven e
   have hCx : ∀ a b : ↥Yc, a * x = x * a → b * x = x * b → a * b = b * a :=
@@ -341,12 +266,12 @@ theorem res1Lem154_su3 : Res1Lem154 Q Res1OpenSU3Type := by
   obtain ⟨x, hx, hfix⟩ := τ.exists_rho_fixed_point
   have hOA : res1Ob A X Y M ≤ Subgroup.centralizer (A : Set G) := τ.e_eq ▸ τ.e_le
   have hOC : res1Ob A X Y M ≤ Res1C A L :=
-    hOA.trans (Liebeck155R1L2.res1L2_centralizer_le_res1C A L)
+    hOA.trans (centralizer_le_res1C A L)
   have hRO : CFSG.Open.pCoreOf 2 Y ≤ Subgroup.normalizer (res1Ob A X Y M : Set G) :=
     τ.r_le_host.trans τ.host_le_normalizer_ob
   refine τ.isMulCommutative_of_commutator_mem fun r₁ h₁ r₂ h₂ => ?_
-  let u₁ : ↥(Res1C A L) := ⟨r₁, Liebeck155R1L2.res1L2_centralizer_le_res1C A L h₁.2⟩
-  let u₂ : ↥(Res1C A L) := ⟨r₂, Liebeck155R1L2.res1L2_centralizer_le_res1C A L h₂.2⟩
+  let u₁ : ↥(Res1C A L) := ⟨r₁, centralizer_le_res1C A L h₁.2⟩
+  let u₂ : ↥(Res1C A L) := ⟨r₂, centralizer_le_res1C A L h₂.2⟩
   have hcomm_mem : ⁅r₁, r₂⁆ ∈ CFSG.Open.pCoreOf 2 Y := by
     rw [commutatorElement_def]
     exact (CFSG.Open.pCoreOf 2 Y).mul_mem ((CFSG.Open.pCoreOf 2 Y).mul_mem

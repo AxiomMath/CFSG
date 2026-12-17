@@ -1,6 +1,12 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx52
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -21,7 +27,7 @@ theorem invol_P_conj (hII : II4_4_4_center) (h31 : IVK_3_1a_lifted)
   obtain ⟨u', hu'P, hu'c, hu'z⟩ := hs.fused.fused
   have hord' : orderOf u' = 2 := by
     obtain ⟨c, hc⟩ := isConj_iff.1 hu'c
-    rw [← hc, orderOf_conj', hs.fused.std.orderOf_z]
+    rw [← hc, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hs.fused.std.orderOf_z]
   exact (lemma_4_2 hII h31 G z S K₁ K₂ hs.fused.std
     ⟨u', Subgroup.mem_sup_left hu'P, hord', hu'c, hu'z⟩).1
 
@@ -36,10 +42,10 @@ theorem Nh_elems (cfg : Cfg88 z S K₁ W₂ U u h Y t w) :
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     have hcom : Commute w t := cfg.htw.symm
     exact (hcom.zpow_zpow i j).eq
-  obtain ⟨a, ha, b, hb, rfl⟩ := Basic.mem_sup_of_le_normalizer' (A := zpowers t) (B := zpowers w)
-    (Basic.le_normalizer_of_commute' hc) hx
-  rcases (Basic.mem_zpowers_of_sq' cfg.ht2).1 ha with h1 | h1 <;>
-    rcases (Basic.mem_zpowers_of_sq' cfg.hw2).1 hb with h2 | h2
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_normalizer (A := zpowers t) (B := zpowers w)
+    (le_normalizer_of_elementwise_commute hc) hx
+  rcases (mem_zpowers_iff_of_mul_self cfg.ht2).1 ha with h1 | h1 <;>
+    rcases (mem_zpowers_iff_of_mul_self cfg.hw2).1 hb with h2 | h2
   · left; rw [h1, h2, one_mul]
   · right; right; left; rw [h1, h2, one_mul]
   · right; left; rw [h1, h2, mul_one]
@@ -173,7 +179,7 @@ theorem exists_w₁ (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S 
   have hv₂W : v₂ ∈ W₁ := hv₂.1
   have c1 : (g : G) * v₁ = v₁ * (g : G) := hs.Q_comm_P hII (K := K₁) (Or.inl rfl) _ hgQ v₁ hv₁P
   have c2 : (g : G) * v₂ = v₂ * (g : G) :=
-    Basic.cyc_comm hs.W₁_max.2.1 _ g.2 v₂ hv₂W
+    commute_of_isCyclic hs.W₁_max.2.1 _ g.2 v₂ hv₂W
   rw [huv]
   calc (g : G) * (v₁ * v₂) = (g * v₁) * v₂ := by group
     _ = (v₁ * g) * v₂ := by rw [c1]

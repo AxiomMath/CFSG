@@ -2,7 +2,6 @@
 module
 
 public import CFSG.Sporadic.FischerOddCore.Fi24R2Order
-public import CFSG.Sporadic.FischerOddCore.Fi24R2CheckBase
 public import CFSG.Sporadic.FischerOddCore.Fi23T2Card
 public import CFSG.Sporadic.FischerOddCore.Fi24Cent
 public import CFSG.Sporadic.FischerOddCore.NoCompLemmas
@@ -22,28 +21,19 @@ public import CFSG.Sporadic.Fi24.ExtCertInputs
 public import CFSG.Sporadic.Fi24.Simple
 public import CFSG.Sporadic.FischerOddCore.Fi22CentCheckInputs
 public meta import CFSG.Sporadic.FischerOddCore.Fi22CentData
-public meta import CFSG.Monster.B.Fischer.Fi22OuterCheck
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import CFSG.Sporadic.FischerOddCore.Fi22CentOrderCheckInputs
 public meta import CFSG.Sporadic.FischerOddCore.Fi22Cent
-public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheck
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtCheckInputs
 public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtData
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtCoverCheckInputs
 public meta import Certificates.Data.CFSGNative.FischerOddCore.Checks
 public import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheckInputs
-public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtCheck
-public meta import CFSG.Monster.B.Fischer.Fi22CoverCheck
 public meta import CFSG.Monster.B.Fischer.Fi22OrderCheck
-public meta import CFSG.Monster.B.Fischer.Fi22GraphCheck
 public import CFSG.Sporadic.FischerOddCore.Fi22RelBoundCheckInputs
-public meta import CFSG.Sporadic.FischerOddCore.Fi22CentCheck
-public meta import CFSG.Monster.B.Fischer.Fi22GraphBoundCheck
 public import CFSG.Sporadic.FischerOddCore.Fi22SearchCheckInputs
 public meta import CFSG.Sporadic.FischerOddCore.Fi22RelBoundCheck
 public meta import CFSG.Sporadic.FischerOddCore.Fi22CentOrderCheck
-public import CFSG.Sporadic.FischerOddCore.Fi22ExtCheck
-public import CFSG.Monster.B.Fischer.Fi22OuterCheck
 public import CFSG.Sporadic.FischerOddCore.Fi23UniqCheckInputs
 public import CFSG.Sporadic.FischerOddCore.Fi23WitCheckInputs
 public import CFSG.Sporadic.FischerOddCore.Fi24G2dFacts
@@ -59,7 +49,6 @@ public import CFSG.Monster.B.Fischer.Fi22CoverCheckInputs
 public import CFSG.Monster.B.Fischer.Fi22FaithfulCheckInputs
 public import CFSG.Monster.B.Fischer.Fi22GraphBoundCheckInputs
 public import Certificates.Data.CFSGNative.FischerOddCore.Checks
-public import CFSG.Monster.B.Fischer.Fi22GraphCheck
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
 public import CFSG.LocalAnalysis.ComponentInitial.SolvableCoreComponents
 public import CFSG.Sporadic.FischerOddCore.Fi24R2CheckInputs
@@ -78,12 +67,6 @@ open CFSG.Sporadic.Fi24 (R J M MR tR D24 jR)
 attribute [local instance] CFSG.Sporadic.Fi24.rAction
 
 section Generic
-
-theorem not_isComponent_of_selfCentralizing {L : Type*} [Group L] [Finite L] {Q : Subgroup L}
-    (hQn : Q.Normal) (hQ2 : IsPGroup 2 Q) (hQc : Subgroup.centralizer (Q : Set L) ≤ Q)
-    (B : Subgroup L) : ¬ IsComponent B :=
-  not_isComponent_of_surj_selfCentralizing (MonoidHom.id L) Function.surjective_id
-    (fun x hx => by rw [show x = 1 from hx, one_mul]) hQn hQ2 hQc B
 
 theorem exists_selfCentralizing_card_of_mulEquiv {L M : Type*} [Group L] [Group M] (e : L ≃* M)
     {Q : Subgroup M} (hQn : Q.Normal) (hQc : Subgroup.centralizer (Q : Set M) ≤ Q) :

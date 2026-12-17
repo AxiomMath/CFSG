@@ -462,3 +462,16 @@ variable {p : ℕ} (S : StdData K E p)
     rw [eq_inv_iff_mul_eq_one, ← tor_add, neg_add_cancel, tor_zero]
 
 end Blocks
+
+end CFSG.RankThree.PartOne.KFR4
+end
+
+namespace CFSG.RankThree.PartOne.KFR4.Blk
+open Matrix
+variable {K : Type} {E : Type} [Field K] [Finite K] [CharP K 2] [Field E] [Algebra K E]
+
+omit [Finite K] [CharP K 2] in
+public theorem matToG_apply (M : GL (Fin 3) E) (v : Vs K E) :
+    matToG K M v = ((M : Matrix (Fin 3) (Fin 3) E) *ᵥ v.1, v.2) := rfl
+
+end CFSG.RankThree.PartOne.KFR4.Blk

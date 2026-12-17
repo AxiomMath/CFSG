@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLinearPointKernel
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureRootTwoCoreStatement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -12,12 +16,6 @@ open CFSG.ProperTwoGeneratedCore.LocalCriterionGeometry
 open CFSG.ShultStronglyClosedTI.ProperPairModel
 open CFSG.BenderSuzuki.PFAppendixIII CFSG.BenderSuzuki.PFchapter1section1
 open scoped Pointwise
-
-theorem eq_one_of_pow_two_pow_of_odd {A : Type*} [Group A] {a : A} {m n : ℕ}
-    (ha : a ^ (2 ^ n) = 1) (hm : Odd m) (ham : a ^ m = 1) : a = 1 := by
-  have hcop : Nat.Coprime (2 ^ n) m := Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr hm)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one ha)
-    (orderOf_dvd_of_pow_eq_one ham))
 
 theorem oddCore_quotient_eq_bot_of_central {A : Type*} [Group A] [Finite A] (N : Subgroup A)
     [N.Normal] (hNc : N ≤ Subgroup.center A) (hN2 : IsPGroup 2 N)
@@ -79,7 +77,7 @@ theorem oddCore_quotient_eq_bot_of_central {A : Type*} [Group A] [Finite A] (N :
       apply Subtype.ext
       have := congrArg Subtype.val ha
       simpa using this
-    have hn1 : (n : R) = 1 := eq_one_of_pow_two_pow_of_odd hna hx hnk1
+    have hn1 : (n : R) = 1 := LargeExtraspecial.S11.eq_one_of_pow_two_pow_of_odd hna hx hnk1
     rw [← hnd, hn1, one_mul]
     exact d.2
   set D := D'.map R.subtype with hDdef
@@ -201,7 +199,7 @@ theorem oddCore_root_centralizer_eq_bot
       Subgroup.mem_normalizer_iff.mpr fun d => ⟨fun hd => hDnC c (hQJC hc) d hd, fun hd => by
         have := hDnC c⁻¹ (C.inv_mem (hQJC hc)) _ hd
         rwa [show c⁻¹ * (c * d * c⁻¹) * c⁻¹⁻¹ = d by group] at this⟩
-    have hprod := card_sup_mul_card_inf_of_le_normalizer hBN
+    have hprod := GroupTheory.card_sup_mul_card_inf_of_normalizes hBN
     have hsupC : D ⊔ (Q ⊔ J) ≤ C := sup_le hDC hQJC
     obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hsupC
     have hrel := Subgroup.relIndex_mul_card (Q ⊔ J) C
@@ -249,17 +247,17 @@ theorem oddCore_root_centralizer_eq_bot
       rwa [hQJ, Subgroup.mem_bot] at hmem
     have ha2 : a ^ (2 ^ 1) = 1 := by rw [pow_one]; exact hQab.2 a ha
     show a * b ∈ J
-    rw [eq_one_of_pow_two_pow_of_odd ha2 hodd hak, one_mul]
+    rw [LargeExtraspecial.S11.eq_one_of_pow_two_pow_of_odd ha2 hodd hak, one_mul]
     exact hb
   have htK : t ∈ K := minimalLocalFailureProperPair_flip_mem H z beta t
   have htH : t ∉ H := pair_flip_not_mem_point hbeta ht
   have hKD : K ≤ Subgroup.normalizer (D : Set G) := fun k hk =>
-    CyclicSemiregular.mem_normalizer_of_forall_inv_conj_mem fun v hv => by
+    StandardType.mem_normalizer_of_forall_conj_mem fun v hv => by
       have hkv : k * v = v * k := Subgroup.mem_centralizer_iff.mp (hDJ hv) k hk
       rw [mul_assoc, ← hkv, inv_mul_cancel_left]
       exact hv
   have hHD : H ≤ Subgroup.normalizer (D : Set G) := fun g hg =>
-    CyclicSemiregular.mem_normalizer_of_forall_inv_conj_mem fun v hv => by
+    StandardType.mem_normalizer_of_forall_conj_mem fun v hv => by
       simpa only [inv_inv] using hDH g⁻¹ (H.inv_mem hg) v hv
   have htop : H ⊔ K = ⊤ := point_sup_eq_top_of_two_transitive htwo htK htH
   have hDnormal : D.Normal :=

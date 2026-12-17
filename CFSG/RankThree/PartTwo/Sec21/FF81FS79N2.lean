@@ -149,7 +149,7 @@ theorem card_M1 (A₁ : Subgroup J6.S6) (hN : Nat.card (Nor A₁) = 48) :
       Subgroup.normalizer (Opp 3 (Nor (Subgroup.zpowers b)) : Set H) := by
     intro x hx
     refine Subgroup.mem_normalizer_fintype fun z hz => ?_
-    exact L14.Opp_conj_mem (hle hx) hz
+    exact FF79.m42_Opp_conj_mem (hle hx) hz
   have hprod := CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin.card_sup_mul_card_inf
     hnorm
   have hinf : (Subgroup.closure ({b, t} : Set H) ⊔ S.NJ A₁) ⊓
@@ -187,7 +187,7 @@ theorem isSylowOf_Nor_A₁H (A₁ : Subgroup J6.S6) (hN : Nat.card (Nor A₁) = 
   have hnorm : M₁ ≤ Subgroup.normalizer (O₁ : Set H) := by
     intro x hx
     refine Subgroup.mem_normalizer_fintype fun z hz => ?_
-    exact L14.Opp_conj_mem hx.2 hz
+    exact FF79.m42_Opp_conj_mem hx.2 hz
   have hprod := CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin.card_sup_mul_card_inf
     hnorm
   rw [hLeq] at hprod

@@ -20,6 +20,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveL1PhanTransfer
 import CFSG.GroupTheory.QuasisimpleCentralSection
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanEDefs
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 

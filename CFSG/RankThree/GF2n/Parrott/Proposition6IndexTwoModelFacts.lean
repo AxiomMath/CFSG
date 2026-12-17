@@ -70,7 +70,7 @@ private theorem sl23L1_eq_one_aux :
     ∀ A : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3), sl23L1 A = 1 → A = 1 := by
   decide +kernel
 
-private theorem sl23L1_commute_t_aux :
+public theorem sl23L1_commute_t_aux :
     ∀ A : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3), sl23L1 A * t = t * sl23L1 A := by
   decide +kernel
 
@@ -139,10 +139,6 @@ theorem sl23L1_mul (A B : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) :
 theorem sl23L1_eq_one {A : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)}
     (h : sl23L1 A = 1) : A = 1 :=
   sl23L1_eq_one_aux A h
-
-theorem sl23L1_commute_t (A : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) :
-    sl23L1 A * t = t * sl23L1 A :=
-  sl23L1_commute_t_aux A
 
 theorem sl23L1_commute_conj_u (A B : Matrix.SpecialLinearGroup (Fin 2) (ZMod 3))
     (hu : u * u = 1) :

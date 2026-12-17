@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieThreeFam
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieThreeModel
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,20 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H1431c
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.LocalBalance
-open CFSG.HardMathSupport.Dickson.Sec6.I923 (center_eq_bot_of_simple)
-
-theorem lieS3_fix_conj {G : Type} [Group G] (x : G) :
-    CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x) =
-      Subgroup.centralizer ({x} : Set G) := by
-  ext g
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul, Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
-theorem lieS3_congr_conj {G H : Type} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
-  ext y
-  simp [MulAut.conj_apply]
 
 theorem lieS3_false_of_inner
     (d : TauCeti.ValidLieTypeIndex) (hd : d.1.characteristic = 3) {S : Type} [Group S] [Finite S]
@@ -31,7 +20,7 @@ theorem lieS3_false_of_inner
     (ha1 : MulAut.conj a ≠ 1) (hc : CompOfType S (MulAut.conj a) isL2three6) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite (TauCeti.CFSGIndex.lie d).Group := Finite.of_equiv S e.toEquiv
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple hnab
+  have hZ : Subgroup.center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hA3 : a ^ 3 = 1 := by
     have hcen : a ^ 3 ∈ Subgroup.center S := by
       rw [Subgroup.mem_center_iff]
@@ -48,13 +37,13 @@ theorem lieS3_false_of_inner
   have hKD := CFSG.LocalAnalysis.GLTheoremA.kdCharP_of_lieQConstrainedInner Nat.prime_three
     CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.lieQConstrainedInner_three_holds
   have hlay : TypeLayer isL2three6 (MulAut.congr e (MulAut.conj a)) False := by
-    rw [lieS3_congr_conj]
+    rw [congr_conj']
     intro A hA _
-    rw [lieS3_fix_conj] at hA
+    rw [u42_fix_conj] at hA
     have hle : A ≤ GLAPLayer 3
         (Subgroup.centralizer ({e a} : Set (TauCeti.CFSGIndex.lie d).Group)) := le_sSup hA
     rw [hKD d hd (e a) hu, le_bot_iff] at hle
-    exact Lemma510Ns.glaPComponent_ne_bot hA hle
+    exact cq_glaPComponent_ne_bot hA hle
   obtain ⟨J, hJ, hT⟩ := hc
   exact typeLayer_congr e hlay J hJ hT
 

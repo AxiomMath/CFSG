@@ -55,7 +55,7 @@ theorem centralizer_le_of_pumpG_sup (h33 : Sol78.BalanceLemmaInput) (h35 : Signa
   have he₀J : e₀ ∈ J := S.le he₀E
   have he₀H : e₀ ∈ H := hJH he₀J
   have he₀2 : e₀ * e₀ = 1 := by rw [← sq]; exact (card_sq_of_klein S.klein).2 e₀ he₀E
-  have he₀4 : (ρ ⟨e₀, hHN he₀H⟩).support.card = 4 := by
+  have he₀4 : (ρ ⟨e₀, hHN he₀H⟩).supportFinset.card = 4 := by
     have h1 := card_support_rho_eq_of_sup (by norm_num) e hJM hsup hρ he₀J
     rw [S.card_support_coreImage_E he₀E he₀1] at h1
     exact h1
@@ -74,7 +74,7 @@ theorem centralizer_le_of_pumpG_sup (h33 : Sol78.BalanceLemmaInput) (h35 : Signa
     have h1 := P.L₀N
     rwa [hfix, sup_idem] at h1
   have hFN : F ≤ N := P.FL₀.trans hL₀N
-  have hNperf : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent P.NC P.Npc
+  have hNperf : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn P.NC P.Npc
   have hCF : centralizer (F : Set X) ≤ H := (Subgroup.centralizer_le_normalizer _).trans hFH
   obtain ⟨x, hxF, hx1⟩ : ∃ x ∈ F, x ≠ 1 := by
     by_contra h
@@ -85,7 +85,7 @@ theorem centralizer_le_of_pumpG_sup (h33 : Sol78.BalanceLemmaInput) (h35 : Signa
     omega
   have hx2 : x * x = 1 := P.Fsq x hxF
   have hxH : x ∈ H := hL₀H (P.FL₀ hxF)
-  have hx4 : (ρ ⟨x, hHN hxH⟩).support.card = 4 := by
+  have hx4 : (ρ ⟨x, hHN hxH⟩).supportFinset.card = 4 := by
     have h1 := card_support_rho_eq_of_sup (by norm_num) e hJM hsup hρ (P.FJ hxF)
     rw [card_support_coreImage_of_four e (P.FJ hxF) hx2 hx1 hDF
       (fun ω hω => hFs ⟨x, P.FJ hxF⟩ hxF ω hω)] at h1

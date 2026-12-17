@@ -16,6 +16,7 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Final
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalTwoFinal
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporMonsterSection
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3SporRestB
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -33,8 +34,8 @@ theorem sec6Out_of_remaining
   have h03 := CFSG.HardMathSupport.Dickson.LocalTwoBalance.localTwoBalanceThreeFive_parts
   sec6Out_of_open_residuals ⟨h03.1, h03.2.1, h03.2.2.1, h03.2.2.2⟩
     CFSG.HardMathSupport.Timmesfeld.Coordinator.localTwoBalanceSimpleGtFive_holds
-    ⟨j4ThreeCentralizerResidual CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group,
-      b3SporRestPairs_of (b3SporPair_B_seven CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    ⟨j4ThreeCentralizerResidual RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group,
+      b3SporRestPairs_of (b3SporPair_B_seven RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
         CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds)⟩
     h09 (up34Statement_of_core
         (up34Core_of_leaves up34AltLeaf_holds hSpor up34OddLeaf_holds hChev2 up34D44Centre_holds

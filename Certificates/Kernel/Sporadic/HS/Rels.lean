@@ -49,8 +49,8 @@ noncomputable abbrev Y (M : Nat) : Mt := ordMat 2 20 6 120 M
 
 theorem hAB' : CFSG.KD.OrdHS.RH 1 = CFSG.KD.OrdHS.RW 1 ∧
     CFSG.KD.OrdHS.RH 2 = CFSG.KD.OrdHS.RW 2 := by
-  have h := (andB_iff _ _).1 CFSG.KD.OrdHS.hAB
-  have h2 := (andB_iff _ _).1 h.2
+  have h := (CFSG.KC.SlpM.andB_iff _ _).1 CFSG.KD.OrdHS.hAB
+  have h2 := (CFSG.KC.SlpM.andB_iff _ _).1 h.2
   exact ⟨Nat.eq_of_beq_eq_true h2.1, Nat.eq_of_beq_eq_true h2.2⟩
 
 theorem mA_eq : mA Dt = X 1 := by

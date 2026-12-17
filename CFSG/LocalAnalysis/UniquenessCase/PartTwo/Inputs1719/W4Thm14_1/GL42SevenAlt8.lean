@@ -9,6 +9,7 @@ import Mathlib.Tactic.ENatToNat
 import Mathlib.Tactic.Monotonicity.Lemmas
 import Mathlib.Topology.Sheaves.Presheaf
 import Std.Tactic.BVDecide.Normalize.Prop
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -18,10 +19,10 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GL42Seven
 
 private theorem isCycle_subtypePerm_of_support_subset {α : Type*} [Fintype α] [DecidableEq α]
     {g : Perm α} {p : α → Prop} [DecidablePred p] (hg : g.IsCycle)
-    (h : ∀ x, p (g x) ↔ p x) (hsub : ∀ x ∈ g.support, p x) :
+    (h : ∀ x, p (g x) ↔ p x) (hsub : ∀ x ∈ g.supportFinset, p x) :
     (g.subtypePerm h).IsCycle := by
   obtain ⟨x, hx, hcycle⟩ := hg
-  have hpx : p x := hsub x (by rwa [Equiv.Perm.mem_support])
+  have hpx : p x := hsub x (by rwa [Equiv.Perm.mem_supportFinset_iff])
   refine ⟨⟨x, hpx⟩, ?_, ?_⟩
   · intro heq
     exact hx (congrArg Subtype.val heq)
@@ -31,16 +32,16 @@ private theorem isCycle_subtypePerm_of_support_subset {α : Type*} [Fintype α] 
 
 private theorem card_support_eq_four_of_even_order_two {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     (hΩ : Fintype.card Ω = 7) {t : Perm Ω} (ht2 : orderOf t = 2) (htev : sign t = 1) :
-    t.support.card = 4 := by
+    t.supportFinset.card = 4 := by
   have htprime : Nat.Prime (orderOf t) := by rw [ht2]; exact Nat.prime_two
   obtain ⟨n, hn⟩ := Equiv.Perm.cycleType_prime_order htprime
-  have hsum : t.cycleType.sum = t.support.card := Equiv.Perm.sum_cycleType t
+  have hsum : t.cycleType.sum = t.supportFinset.card := Equiv.Perm.sum_cycleType t
   have hcard : t.cycleType.card = n + 1 := by rw [hn, Multiset.card_replicate]
   have hsum' : t.cycleType.sum = (n + 1) * 2 := by
     rw [hn, Multiset.sum_replicate, ht2]
     simp
-  have hsupp_le : t.support.card ≤ 7 := by
-    simpa [hΩ] using Finset.card_le_univ t.support
+  have hsupp_le : t.supportFinset.card ≤ 7 := by
+    simpa [hΩ] using Finset.card_le_univ t.supportFinset
   have hle : n + 1 ≤ 3 := by omega
   have hexp : t.cycleType.sum + t.cycleType.card = 3 * (n + 1) := by
     rw [hsum', hcard]; ring
@@ -59,28 +60,28 @@ private theorem card_support_eq_four_of_even_order_two {Ω : Type*} [Fintype Ω]
   rw [← hsum, hsum', hn1]
 
 private theorem mem_support_compl_singleton {c : Perm (Fin 8)} {pt : Fin 8}
-    (hpt : c.supportᶜ = {pt}) (x : Fin 8) : x ∈ c.support ↔ x ≠ pt := by
-  have h : x ∉ c.support ↔ x = pt := by
+    (hpt : c.supportFinsetᶜ = {pt}) (x : Fin 8) : x ∈ c.supportFinset ↔ x ≠ pt := by
+  have h : x ∉ c.supportFinset ↔ x = pt := by
     simpa using congr_arg (fun s : Finset (Fin 8) => x ∈ s) hpt
   simpa using h.not
 
 private theorem fixes_of_not_isPretransitive {H : Subgroup (Perm (Fin 8))} {c : Perm (Fin 8)}
     (hc : c.IsCycle) (hcH : c ∈ H) (htrans : ¬ IsPretransitive ↥H (Fin 8)) {pt : Fin 8}
-    (hpt : c.supportᶜ = {pt}) : ∀ h ∈ H, h pt = pt := by
+    (hpt : c.supportFinsetᶜ = {pt}) : ∀ h ∈ H, h pt = pt := by
   have hmem := mem_support_compl_singleton hpt
   intro h hh
   by_contra hne
   apply htrans
   rw [MulAction.isPretransitive_iff]
   intro x y
-  have hzsupp : h pt ∈ c.support := (hmem _).mpr hne
-  have hzc : c (h pt) ≠ h pt := Equiv.Perm.mem_support.mp hzsupp
+  have hzsupp : h pt ∈ c.supportFinset := (hmem _).mpr hne
+  have hzc : c (h pt) ≠ h pt := Equiv.Perm.mem_supportFinset_iff.mp hzsupp
   have horbit : ∀ z : Fin 8, ∃ g : ↥H, g • pt = z := by
     intro z
     by_cases hz : z = pt
     · exact ⟨1, by simp [hz]⟩
-    · have hzsupp' : z ∈ c.support := (hmem z).mpr hz
-      have hzc' : c z ≠ z := Equiv.Perm.mem_support.mp hzsupp'
+    · have hzsupp' : z ∈ c.supportFinset := (hmem z).mpr hz
+      have hzc' : c z ≠ z := Equiv.Perm.mem_supportFinset_iff.mp hzsupp'
       obtain ⟨i, hi⟩ := hc.exists_pow_eq hzc hzc'
       refine ⟨⟨c ^ i * h, H.mul_mem (H.pow_mem hcH i) hh⟩, ?_⟩
       simpa [Subgroup.smul_def] using hi
@@ -145,7 +146,7 @@ private theorem false_of_card_eq_210_of_three_pretransitive {Ω : Type*} [Fintyp
   have ht_perm : orderOf (t : Perm Ω) = 2 := by rw [Subgroup.orderOf_coe, ht]
   have ht_even : sign (t : Perm Ω) = 1 :=
     Equiv.Perm.mem_alternatingGroup.mp (hHA t.2)
-  have ht_supp : (t : Perm Ω).support.card = 4 :=
+  have ht_supp : (t : Perm Ω).supportFinset.card = 4 :=
     card_support_eq_four_of_even_order_two hΩ ht_perm ht_even
   have hfixcard : Fintype.card (Function.fixedPoints (t : Perm Ω)) = 3 := by
     rw [Equiv.Perm.card_fixedPoints, Equiv.Perm.sum_cycleType, ht_supp, hΩ]
@@ -170,19 +171,19 @@ private theorem false_of_card_eq_210_of_three_pretransitive {Ω : Type*} [Fintyp
   simp at ht
 
 private theorem support_subset_of_fixes {H : Subgroup (Perm (Fin 8))} {c : Perm (Fin 8)}
-    {pt : Fin 8} (hpt : c.supportᶜ = {pt}) (hfixpt : ∀ h ∈ H, h pt = pt)
-    {h : Perm (Fin 8)} (hh : h ∈ H) : h.support ⊆ c.support := by
+    {pt : Fin 8} (hpt : c.supportFinsetᶜ = {pt}) (hfixpt : ∀ h ∈ H, h pt = pt)
+    {h : Perm (Fin 8)} (hh : h ∈ H) : h.supportFinset ⊆ c.supportFinset := by
   intro x hx
   rw [mem_support_compl_singleton hpt]
   intro hxp
-  have hx' : h x ≠ x := Equiv.Perm.mem_support.mp hx
+  have hx' : h x ≠ x := Equiv.Perm.mem_supportFinset_iff.mp hx
   exact hx' (by rw [hxp, hfixpt h hh])
 
 private noncomputable def restrictionHom (H : Subgroup (Perm (Fin 8))) (c : Perm (Fin 8))
-    {pt : Fin 8} (hpt : c.supportᶜ = {pt}) (hfixpt : ∀ h ∈ H, h pt = pt) :
-    ↥H →* Perm ↥c.support :=
+    {pt : Fin 8} (hpt : c.supportFinsetᶜ = {pt}) (hfixpt : ∀ h ∈ H, h pt = pt) :
+    ↥H →* Perm ↥c.supportFinset :=
   { toFun := fun h => (h : Perm (Fin 8)).subtypePerm
-      (fun x => Equiv.Perm.isInvariant_of_support_le
+      (fun x => Equiv.Perm.isInvariant_of_supportFinset_subset
         (support_subset_of_fixes hpt hfixpt h.2) x)
     map_one' := by
       ext x
@@ -193,15 +194,15 @@ private noncomputable def restrictionHom (H : Subgroup (Perm (Fin 8))) (c : Perm
       rfl }
 
 private theorem restrictionHom_injective {H : Subgroup (Perm (Fin 8))} {c : Perm (Fin 8)}
-    {pt : Fin 8} (hpt : c.supportᶜ = {pt}) (hfixpt : ∀ h ∈ H, h pt = pt) :
+    {pt : Fin 8} (hpt : c.supportFinsetᶜ = {pt}) (hfixpt : ∀ h ∈ H, h pt = pt) :
     Function.Injective (restrictionHom H c hpt hfixpt) := by
   classical
   intro a b hab
   apply Subtype.ext
   apply Equiv.Perm.ext
   intro x
-  by_cases hx : x ∈ c.support
-  · have h := congrArg (fun q : Perm ↥c.support => (q ⟨x, hx⟩ : ↥c.support)) hab
+  by_cases hx : x ∈ c.supportFinset
+  · have h := congrArg (fun q : Perm ↥c.supportFinset => (q ⟨x, hx⟩ : ↥c.supportFinset)) hab
     exact congrArg Subtype.val h
   · have hxpt : x = pt := by
       by_contra hxne
@@ -210,14 +211,14 @@ private theorem restrictionHom_injective {H : Subgroup (Perm (Fin 8))} {c : Perm
 
 private theorem restrictionHom_range_le_alternating {H : Subgroup (Perm (Fin 8))}
     {c : Perm (Fin 8)} {pt : Fin 8} (hH : H ≤ alternatingGroup (Fin 8))
-    (hpt : c.supportᶜ = {pt}) (hfixpt : ∀ h ∈ H, h pt = pt) :
-    (restrictionHom H c hpt hfixpt).range ≤ alternatingGroup ↥c.support := by
+    (hpt : c.supportFinsetᶜ = {pt}) (hfixpt : ∀ h ∈ H, h pt = pt) :
+    (restrictionHom H c hpt hfixpt).range ≤ alternatingGroup ↥c.supportFinset := by
   classical
   rintro h' ⟨g, rfl⟩
   rw [Equiv.Perm.mem_alternatingGroup]
   have hof : Equiv.Perm.ofSubtype (restrictionHom H c hpt hfixpt g) = (g : Perm (Fin 8)) := by
     apply Equiv.Perm.ofSubtype_subtypePerm
-    · exact fun x => Equiv.Perm.isInvariant_of_support_le
+    · exact fun x => Equiv.Perm.isInvariant_of_supportFinset_subset
         (support_subset_of_fixes hpt hfixpt g.2) x
     · intro x hx
       by_contra hxp
@@ -229,20 +230,20 @@ private theorem restrictionHom_range_le_alternating {H : Subgroup (Perm (Fin 8))
   exact Equiv.Perm.mem_alternatingGroup.mp (hH g.2)
 
 private theorem restrictionHom_isCycle {H : Subgroup (Perm (Fin 8))} {c : Perm (Fin 8)}
-    {pt : Fin 8} (hpt : c.supportᶜ = {pt}) (hfixpt : ∀ h ∈ H, h pt = pt)
-    {g : Perm (Fin 8)} (hg : g.IsCycle) (hh : g ∈ H) (hgs : g.support ⊆ c.support) :
+    {pt : Fin 8} (hpt : c.supportFinsetᶜ = {pt}) (hfixpt : ∀ h ∈ H, h pt = pt)
+    {g : Perm (Fin 8)} (hg : g.IsCycle) (hh : g ∈ H) (hgs : g.supportFinset ⊆ c.supportFinset) :
     (restrictionHom H c hpt hfixpt ⟨g, hh⟩).IsCycle := by
   apply isCycle_subtypePerm_of_support_subset hg
-    (fun x => Equiv.Perm.isInvariant_of_support_le
+    (fun x => Equiv.Perm.isInvariant_of_supportFinset_subset
       (support_subset_of_fixes hpt hfixpt hh) x)
   intro x hx
   exact hgs hx
 
 private theorem restrictionHom_range_three_pretransitive {H : Subgroup (Perm (Fin 8))}
     {c f : Perm (Fin 8)} {pt : Fin 8} (hc : c.IsCycle) (hcH : c ∈ H)
-    (hcs : c.support.card = 7) (hf : f.IsCycle) (hfH : f ∈ H) (hfs : f.support.card = 5)
-    (hpt : c.supportᶜ = {pt}) (hfixpt : ∀ h ∈ H, h pt = pt) :
-    IsMultiplyPretransitive ↥((restrictionHom H c hpt hfixpt).range) ↥c.support 3 := by
+    (hcs : c.supportFinset.card = 7) (hf : f.IsCycle) (hfH : f ∈ H) (hfs : f.supportFinset.card = 5)
+    (hpt : c.supportFinsetᶜ = {pt}) (hfixpt : ∀ h ∈ H, h pt = pt) :
+    IsMultiplyPretransitive ↥((restrictionHom H c hpt hfixpt).range) ↥c.supportFinset 3 := by
   classical
   let ρ := restrictionHom H c hpt hfixpt
   let H' := ρ.range
@@ -250,45 +251,45 @@ private theorem restrictionHom_range_three_pretransitive {H : Subgroup (Perm (Fi
   have hρc_cycle : (ρ ⟨c, hcH⟩).IsCycle :=
     restrictionHom_isCycle hpt hfixpt hc hcH subset_rfl
   have hco : orderOf c = 7 := by rw [hc.orderOf, hcs]
-  have hΩcard : Fintype.card ↥c.support = 7 := by rw [Fintype.card_coe, hcs]
-  have hρc_card : (ρ ⟨c, hcH⟩).support.card = Fintype.card ↥c.support := by
+  have hΩcard : Fintype.card ↥c.supportFinset = 7 := by rw [Fintype.card_coe, hcs]
+  have hρc_card : (ρ ⟨c, hcH⟩).supportFinset.card = Fintype.card ↥c.supportFinset := by
     rw [← hρc_cycle.orderOf, orderOf_injective ρ hρ ⟨c, hcH⟩, ← Subgroup.orderOf_coe, hco,
       Fintype.card_coe, hcs]
-  have hρc_univ : (ρ ⟨c, hcH⟩).support = Finset.univ :=
+  have hρc_univ : (ρ ⟨c, hcH⟩).supportFinset = Finset.univ :=
     Finset.eq_univ_of_card _ hρc_card
   have hρc_mem : ρ ⟨c, hcH⟩ ∈ H' := ⟨⟨c, hcH⟩, rfl⟩
-  have hpre7 : IsPreprimitive ↥H' ↥c.support :=
-    MulAction.IsPreprimitive.of_prime_card (G := ↥H') (X := ↥c.support)
+  have hpre7 : IsPreprimitive ↥H' ↥c.supportFinset :=
+    MulAction.IsPreprimitive.of_prime_card (G := ↥H') (X := ↥c.supportFinset)
       (hGX := TauCeti.isPretransitive_of_isCycle_mem_of_support_eq_univ hρc_cycle hρc_mem hρc_univ)
       (by rw [Nat.card_eq_fintype_card, hΩcard]; exact (by decide : Nat.Prime 7))
   have hρf_cycle : (ρ ⟨f, hfH⟩).IsCycle :=
     restrictionHom_isCycle hpt hfixpt hf hfH (support_subset_of_fixes hpt hfixpt hfH)
   have hfo : orderOf f = 5 := by rw [hf.orderOf, hfs]
-  have hρf_card : (ρ ⟨f, hfH⟩).support.card = 5 := by
+  have hρf_card : (ρ ⟨f, hfH⟩).supportFinset.card = 5 := by
     rw [← hρf_cycle.orderOf, orderOf_injective ρ hρ ⟨f, hfH⟩, ← Subgroup.orderOf_coe, hfo]
   have hρf_mem : ρ ⟨f, hfH⟩ ∈ H' := ⟨⟨f, hfH⟩, rfl⟩
   have hpremulRaw := TauCeti.isMultiplyPreprimitive_of_isCycle_mem hpre7 hρf_cycle
     (by rw [hρf_card]; exact (by decide : Nat.Prime 5)) hρf_mem
-  have hpremul : IsMultiplyPreprimitive ↥H' ↥c.support 3 := by
-    have hcardcompl : (ρ ⟨f, hfH⟩).supportᶜ.card + 1 = 3 := by
+  have hpremul : IsMultiplyPreprimitive ↥H' ↥c.supportFinset 3 := by
+    have hcardcompl : (ρ ⟨f, hfH⟩).supportFinsetᶜ.card + 1 = 3 := by
       rw [Finset.card_compl, hρf_card, hΩcard]
     simpa [hcardcompl] using hpremulRaw
   exact hpremul.isMultiplyPretransitive
 
 private theorem exists_restriction_range {H : Subgroup (Perm (Fin 8))} {c f : Perm (Fin 8)}
     (hH : H ≤ alternatingGroup (Fin 8)) (hc : c.IsCycle) (hcH : c ∈ H)
-    (hcs : c.support.card = 7) (hf : f.IsCycle) (hfH : f ∈ H) (hfs : f.support.card = 5)
-    {pt : Fin 8} (hpt : c.supportᶜ = {pt}) (hfixpt : ∀ h ∈ H, h pt = pt) :
-    ∃ H' : Subgroup (Perm ↥c.support),
-      H' ≤ alternatingGroup ↥c.support ∧ Nat.card H' = Nat.card H ∧
-      Nonempty (↥H ≃* ↥H') ∧ IsMultiplyPretransitive ↥H' ↥c.support 3 := by
+    (hcs : c.supportFinset.card = 7) (hf : f.IsCycle) (hfH : f ∈ H) (hfs : f.supportFinset.card = 5)
+    {pt : Fin 8} (hpt : c.supportFinsetᶜ = {pt}) (hfixpt : ∀ h ∈ H, h pt = pt) :
+    ∃ H' : Subgroup (Perm ↥c.supportFinset),
+      H' ≤ alternatingGroup ↥c.supportFinset ∧ Nat.card H' = Nat.card H ∧
+      Nonempty (↥H ≃* ↥H') ∧ IsMultiplyPretransitive ↥H' ↥c.supportFinset 3 := by
   classical
   let ρ := restrictionHom H c hpt hfixpt
-  let H' : Subgroup (Perm ↥c.support) := ρ.range
+  let H' : Subgroup (Perm ↥c.supportFinset) := ρ.range
   have hρ : Function.Injective ρ := restrictionHom_injective hpt hfixpt
-  have hH'A : H' ≤ alternatingGroup ↥c.support :=
+  have hH'A : H' ≤ alternatingGroup ↥c.supportFinset :=
     restrictionHom_range_le_alternating hH hpt hfixpt
-  have h3 : IsMultiplyPretransitive ↥H' ↥c.support 3 :=
+  have h3 : IsMultiplyPretransitive ↥H' ↥c.supportFinset 3 :=
     restrictionHom_range_three_pretransitive hc hcH hcs hf hfH hfs hpt hfixpt
   refine ⟨H', hH'A, ?_, ⟨MonoidHom.ofInjective hρ⟩, h3⟩
   exact (Nat.card_congr (MonoidHom.ofInjective hρ).toEquiv).symm
@@ -356,8 +357,8 @@ theorem nonempty_mulEquiv_alt_of_thirtyFive_dvd {H : Subgroup (Perm (Fin 8))}
   have hf : f.IsCycle :=
     Equiv.Perm.isCycle_of_prime_order' (by rw [hfo']; exact (by decide : Nat.Prime 5))
       (by rw [Fintype.card_fin, hfo']; norm_num)
-  have hcs : c.support.card = 7 := by rw [← hc.orderOf, hco']
-  have hfs : f.support.card = 5 := by rw [← hf.orderOf, hfo']
+  have hcs : c.supportFinset.card = 7 := by rw [← hc.orderOf, hco']
+  have hfs : f.supportFinset.card = 5 := by rw [← hf.orderOf, hfo']
   by_cases htrans : IsPretransitive ↥H (Fin 8)
   · left
     have hpre : IsPreprimitive ↥H (Fin 8) :=
@@ -368,20 +369,20 @@ theorem nonempty_mulEquiv_alt_of_thirtyFive_dvd {H : Subgroup (Perm (Fin 8))}
         (by decide) (by rw [Nat.card_fin]) hf hfs hfH
     exact ⟨MulEquiv.subgroupCongr (le_antisymm hH hAlt)⟩
   · right
-    have hcompl_card : c.supportᶜ.card = 1 := by
+    have hcompl_card : c.supportFinsetᶜ.card = 1 := by
       rw [Finset.card_compl, Fintype.card_fin, hcs]
     obtain ⟨pt, hpt⟩ := Finset.card_eq_one.mp hcompl_card
     have hfixpt := fixes_of_not_isPretransitive hc hcH htrans hpt
     obtain ⟨H', hH'A, hcard, ⟨eH⟩, h3⟩ :=
       exists_restriction_range hH hc hcH hcs hf hfH hfs hpt hfixpt
-    have hΩcard : Fintype.card ↥c.support = 7 := by rw [Fintype.card_coe, hcs]
+    have hΩcard : Fintype.card ↥c.supportFinset = 7 := by rw [Fintype.card_coe, hcs]
     rcases restriction_card_cases hΩcard hH'A h3 with h2520 | h210
-    · have hAcard : Nat.card (alternatingGroup ↥c.support) = 2520 := by
-        have hnt : Nontrivial ↥c.support :=
+    · have hAcard : Nat.card (alternatingGroup ↥c.supportFinset) = 2520 := by
+        have hnt : Nontrivial ↥c.supportFinset :=
           Fintype.one_lt_card_iff_nontrivial.mp (by rw [hΩcard]; norm_num)
-        rw [@nat_card_alternatingGroup ↥c.support _ _ hnt, Nat.card_eq_fintype_card, hΩcard]
+        rw [@nat_card_alternatingGroup ↥c.supportFinset _ _ hnt, Nat.card_eq_fintype_card, hΩcard]
         norm_num
-      have hH'eq : H' = alternatingGroup ↥c.support :=
+      have hH'eq : H' = alternatingGroup ↥c.supportFinset :=
         Subgroup.eq_of_le_of_card_ge hH'A (by rw [h2520, hAcard])
       exact ⟨eH.trans ((MulEquiv.subgroupCongr hH'eq).trans
         (Equiv.altCongrHom (Fintype.equivFinOfCardEq hΩcard)))⟩

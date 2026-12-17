@@ -28,7 +28,6 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCoresForms
@@ -37,17 +36,19 @@ import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSetup
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotLeviFactPiece
 import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.G11Stmts
 import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearBridge
 import CFSG.Sporadic.J4.Simple
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Mathieu.M24
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 import CFSG.Walter.JRFacts
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -169,30 +170,6 @@ private theorem kg6_levi_prod_eq_one [CharP K 2] {a : Matrix (Fin 2) (Fin 2) K}
   ext i j
   fin_cases i <;> fin_cases j <;> simp [h00', h01, h10, h11']
 
-private theorem kg6_perfect_range {G H : Type*} [Group G] [Group H] [Group.IsPerfect G]
-    (f : G →* H) : ⁅f.range, f.range⁆ = f.range := by
-  have h : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤ := by
-    rw [← commutator_def]; exact Group.IsPerfect.commutator_eq_top
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, h]
-
-private theorem kg6_perfect_map {G H : Type*} [Group G] [Group H] (f : G →* H) {A : Subgroup G}
-    (hA : ⁅A, A⁆ = A) : ⁅A.map f, A.map f⁆ = A.map f := by
-  rw [← Subgroup.map_commutator, hA]
-
-private theorem kg6_perfect_sup {G : Type*} [Group G] {A B : Subgroup G} (hA : ⁅A, A⁆ = A)
-    (hB : ⁅B, B⁆ = B) : ⁅A ⊔ B, A ⊔ B⁆ = A ⊔ B := by
-  refine le_antisymm ?_ ?_
-  · rw [Subgroup.commutator_le]
-    intro g₁ hg₁ g₂ hg₂
-    rw [commutatorElement_def]
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hg₁ hg₂)
-      (Subgroup.inv_mem _ hg₁)) (Subgroup.inv_mem _ hg₂)
-  · refine sup_le ?_ ?_
-    · calc A = ⁅A, A⁆ := hA.symm
-        _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_left le_sup_left
-    · calc B = ⁅B, B⁆ := hB.symm
-        _ ≤ ⁅A ⊔ B, A ⊔ B⁆ := Subgroup.commutator_mono le_sup_right le_sup_right
-
 private def kg6_vecStab (v : Fin 3 ⊕ Fin 3 → K) : Subgroup (GL (Fin 3 ⊕ Fin 3) K) where
   carrier := {g | (g : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) K) *ᵥ v = v}
   one_mem' := by simp
@@ -289,7 +266,7 @@ theorem exists_genLine_witness [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K) {p
         rw [kg6_w_e0, (hσe g).2, kg6_w_f0]
     intro v hv
     exact hle hv
-  · exact kg6_perfect_sup (kg6_perfect_range _) (kg6_perfect_map _ (kg6_perfect_range _))
+  · exact commutator_sup_eq_of_perfect (range_perfect _) (map_perfect _ (range_perfect _))
   · exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨a, rfl⟩)
       (Subgroup.mem_sup_right ⟨leviLeftHom a, ⟨a, rfl⟩, rfl⟩)
   · rw [hcomm.mul_pow, conj_pow, hpow]

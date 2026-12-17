@@ -186,10 +186,6 @@ theorem commVQuot_mem_iff (hV : ∀ v : V, v ^ 2 = 1) {E : Subgroup (MulAut V)} 
 
 end Lift
 
-theorem map_mem_commV_of_mem {E : Subgroup (MulAut V)} {x : MulAut V} (hx : x ∈ E) {p : V}
-    (hp : p ∈ commV E) : x p ∈ commV E :=
-  CFSG.Quasithin.commV_apply_mem_of_mem hx hp
-
 theorem natSection_transfer {V' H K : Type*} [CommGroup V'] [Group K] [Mul H] (act : H → K → K)
     {X : Subgroup (MulAut V)} {W Z : Subgroup V} {X' : Subgroup (MulAut V')} {W' Z' : Subgroup V'}
     (ι : ↥X ≃* ↥X') (π : ↥W →* ↥W') (hπ : Function.Surjective π)

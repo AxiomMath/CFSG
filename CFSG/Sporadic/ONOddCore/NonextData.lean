@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.ONOddCore.NonextPayload
 public import CFSG.Sporadic.ONOddCore.LocalAutData
+import Certificates.Kernel.Sporadic.OddCore.ON2123T
 
 public noncomputable section
 
@@ -41,7 +42,7 @@ open CFSG.ONSchreier
 @[expose] def innerIdx : List ℕ := [0, 1, 5, 7]
 
 theorem flatLifts_length : flatLifts.length = 16 := by
-  have h := local_form_cert
+  have h := CertificateChecks.KernelSpor.ON2123.facts2123_proved
   simp only [localFormOK, Bool.and_eq_true, beq_iff_eq] at h
   rw [flatLifts, List.length_flatMap, h.2]
   rfl

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29SporRank
 import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -133,20 +134,6 @@ section Transfer
 
 variable {G S : Type*} [Group G] [Finite G] [Group S] [Finite S] {p : ℕ}
 
-omit [Finite G] [Finite S] in
-theorem card_map_eq_of_injOn_subgroup (π : G →* S) {U : Subgroup G}
-    (hinj : ∀ u ∈ U, π u = 1 → u = 1) : Nat.card (U.map π) = Nat.card U := by
-  have hψ : Function.Injective (π.comp U.subtype) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro u hu
-    rw [MonoidHom.mem_ker, MonoidHom.comp_apply] at hu
-    have : u = 1 := Subtype.ext (hinj u u.2 hu)
-    simp [this]
-  have hrange : (π.comp U.subtype).range = U.map π := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hrange]
-  exact (Nat.card_congr (MonoidHom.ofInjective hψ).toEquiv).symm
-
 theorem three_le_pRank_centralizer_of_heis [Fact p.Prime] (π : G →* S)
     (hπ : Function.Surjective π) {U Z : Subgroup G} (hU : IsPGroup p U) (hidx : ¬ p ∣ U.index)
     (hZU : Z ≤ U) (hZc : ∀ z ∈ Z, ∀ u ∈ U, z * u = u * z) (hZexp : ∀ z ∈ Z, z ^ p = 1)
@@ -167,7 +154,7 @@ theorem three_le_pRank_centralizer_of_heis [Fact p.Prime] (π : G →* S)
     rw [hP₀coe] at hy
     obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.1 hy
     rw [← map_mul, ← map_mul, hZc z hz u hu]
-  · rw [card_map_eq_of_injOn_subgroup π (fun u hu => hinj u (hZU hu))]
+  · rw [card_map_of_ker π (fun u hu => hinj u (hZU hu))]
     exact hZcard
 
 theorem pRank_top_le_of_heis [Fact p.Prime] (π : G →* S) (hπ : Function.Surjective π)
@@ -181,7 +168,7 @@ theorem pRank_top_le_of_heis [Fact p.Prime] (π : G →* S) (hπ : Function.Surj
   rw [← (CFSG.SectionRank.pRank_sylow P₀).1]
   refine CFSG.SectionRank.pRank_le hp1 fun E hE _ => ?_
   calc Nat.card E ≤ Nat.card (P₀ : Subgroup S) := Subgroup.card_le_of_le hE
-    _ = p ^ k := by rw [hP₀coe, card_map_eq_of_injOn_subgroup π hinj, hk]
+    _ = p ^ k := by rw [hP₀coe, card_map_of_ker π hinj, hk]
 
 end Transfer
 

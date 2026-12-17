@@ -3,6 +3,11 @@ module
 public import Certificates.Data.Kernel.Spor.CBfsK
 public import Certificates.Data.CFSGNative.ONSchreier.Compact
 public import CFSG.Certificates.Kernel.PackSetSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Init.Core
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -10,31 +15,9 @@ namespace CFSG.KS.CB
 
 open CFSG.KC.Enum CFSG.KC.Pack CFSG.ONSchreier.Native
 
-theorem bif_iff {c t e : Bool} : Bool.rec (motive := fun _ => Bool) e t c = true ↔
-    (c = true → t = true) ∧ (c = false → e = true) := by
-  cases c <;> simp
-
-theorem lt_of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := by
-  rwa [Nat.blt_eq] at h
-
-theorem blt_of_lt {a b : Nat} (h : a < b) : Nat.blt a b = true := by
-  rwa [Nat.blt_eq]
-
-theorem blt_dec (a b : Nat) : Nat.blt a b = decide (a < b) := by
-  cases h : Nat.blt a b
-  · have : ¬ a < b := fun h' => by rw [blt_of_lt h'] at h; exact absurd h (by decide)
-    simp [this]
-  · simp [lt_of_blt h]
-
-theorem beq_dec (a b : Nat) : Nat.beq a b = decide (a = b) := by
-  cases h : Nat.beq a b
-  · have : ¬ a = b := fun h' => by rw [h', Nat.beq_refl] at h; exact absurd h (by decide)
-    simp [this]
-  · simp [Nat.eq_of_beq_eq_true h]
-
 theorem lexLt_eq (a b c d : Nat) : lexLt a b c d = plexLt a b c d := by
   unfold lexLt plexLt
-  rw [blt_dec, beq_dec, blt_dec]
+  rw [blt_eq_decide, cen_beq, blt_eq_decide]
   by_cases h1 : a < c <;> by_cases h2 : a = c <;> by_cases h3 : b < d <;> simp [h1, h2, h3]
 
 theorem allBelowN_of {n : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) :
@@ -43,11 +26,6 @@ theorem allBelowN_of {n : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) :
   rw [Nat.all_eq_finRange_all, List.all_eq_true]
   intro i _
   exact h i i.2
-
-theorem ofFn_get {m : Nat} (f : Nat → Nat) {i : Nat} (hi : i < m) :
-    (Array.ofFn (n := m) fun k => f k.val)[i]! = f i := by
-  rw [getElem!_pos _ i (by simpa using hi)]
-  simp
 
 theorem cbPt_facts {n m r k : Nat} {STEP : Nat → Nat → Nat} {PTS POS PAR LAB : Nat → Nat}
     (h : cbPt n m r STEP PTS POS PAR LAB k = true) :
@@ -59,10 +37,10 @@ theorem cbPt_facts {n m r k : Nat} {STEP : Nat → Nat → Nat} {PTS POS PAR LAB
           lexLt k j (PAR (POS (STEP j (PTS k)))) (LAB (POS (STEP j (PTS k)))) = false) := by
   unfold cbPt at h
   rw [strictB_eq, strictB_eq, strictB_eq] at h
-  obtain ⟨h1, h2⟩ := band_iff.1 h
-  obtain ⟨h2, h3⟩ := band_iff.1 h2
-  obtain ⟨h3, h4⟩ := band_iff.1 h3
-  obtain ⟨h4, h5⟩ := band_iff.1 h4
+  obtain ⟨h1, h2⟩ := band_true.1 h
+  obtain ⟨h2, h3⟩ := band_true.1 h2
+  obtain ⟨h3, h4⟩ := band_true.1 h3
+  obtain ⟨h4, h5⟩ := band_true.1 h4
   have hk0 : k ≠ 0 → Nat.beq k (nat_lit 0) = false := fun hk => by
     cases e : Nat.beq k (nat_lit 0)
     · rfl
@@ -70,15 +48,15 @@ theorem cbPt_facts {n m r k : Nat} {STEP : Nat → Nat → Nat} {PTS POS PAR LAB
   refine ⟨lt_of_blt h1, Nat.eq_of_beq_eq_true h2, fun hk => ?_, fun hk hk1 => ?_,
     fun j hj => ?_⟩
   · have := (bif_iff.1 h3).2 (hk0 hk)
-    obtain ⟨a1, a2⟩ := band_iff.1 this
-    obtain ⟨a2, a3⟩ := band_iff.1 a2
+    obtain ⟨a1, a2⟩ := band_true.1 this
+    obtain ⟨a2, a3⟩ := band_true.1 a2
     exact ⟨lt_of_blt a1, lt_of_blt a2, Nat.eq_of_beq_eq_true a3⟩
   · have := (bif_iff.1 h4).2 (hk0 hk)
-    exact (bif_iff.1 this).1 (blt_of_lt hk1)
+    exact (bif_iff.1 this).1 (blt_t hk1)
   · have := allN_spec h5 j hj
     rw [strictB_eq, strictB_eq] at this
-    obtain ⟨a1, a2⟩ := band_iff.1 this
-    obtain ⟨a2, a3⟩ := band_iff.1 a2
+    obtain ⟨a1, a2⟩ := band_true.1 this
+    obtain ⟨a2, a3⟩ := band_true.1 a2
     refine ⟨lt_of_blt a1, lt_of_blt a2, ?_⟩
     obtain ⟨b1, b2⟩ := bif_iff.1 a3
     by_cases e : POS (STEP j (PTS k)) = 0
@@ -104,16 +82,16 @@ theorem clevelOK_of_cb {n m r root : Nat} {st : Array (Array Nat)} {STEP : Nat �
       Array.ofFn (n := n) fun z => POS z.val, Array.ofFn (n := m) fun k => PAR k.val,
       Array.ofFn (n := m) fun k => LAB k.val⟩ = true := by
   unfold cbHead at hh
-  obtain ⟨c1, c2⟩ := band_iff.1 hh
-  obtain ⟨c2, c3⟩ := band_iff.1 c2
-  obtain ⟨c3, -⟩ := band_iff.1 c3
+  obtain ⟨c1, c2⟩ := band_true.1 hh
+  obtain ⟨c2, c3⟩ := band_true.1 c2
+  obtain ⟨c3, -⟩ := band_true.1 c3
   have hm0 : 0 < m := lt_of_blt c1
   have hmn : m ≤ n := Nat.le_of_ble_eq_true c2
   have hF := fun k (hk : k < m) => cbPt_facts (hp k hk)
-  have gP := fun {k : Nat} (hk : k < m) => ofFn_get (m := m) PTS hk
-  have gR := fun {k : Nat} (hk : k < m) => ofFn_get (m := m) PAR hk
-  have gL := fun {k : Nat} (hk : k < m) => ofFn_get (m := m) LAB hk
-  have gO := fun {z : Nat} (hz : z < n) => ofFn_get (m := n) POS hz
+  have gP := fun {k : Nat} (hk : k < m) => Fi22LH.ofFn_get' (n := m) PTS hk
+  have gR := fun {k : Nat} (hk : k < m) => Fi22LH.ofFn_get' (n := m) PAR hk
+  have gL := fun {k : Nat} (hk : k < m) => Fi22LH.ofFn_get' (n := m) LAB hk
+  have gO := fun {z : Nat} (hz : z < n) => Fi22LH.ofFn_get' (n := n) POS hz
   simp only [clevelOK, Array.size_ofFn, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
   refine ⟨⟨⟨⟨⟨⟨⟨hm0, hmn⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · rw [gP hm0]
@@ -130,7 +108,7 @@ theorem clevelOK_of_cb {n m r root : Nat} {st : Array (Array Nat)} {STEP : Nat �
     obtain ⟨-, b2⟩ := bif_iff.1 h
     rw [gO hz']
     cases e : Nat.beq (POS z) n
-    · obtain ⟨d1, d2⟩ := band_iff.1 (b2 e)
+    · obtain ⟨d1, d2⟩ := band_true.1 (b2 e)
       have hq := lt_of_blt d1
       simp only [hq, decide_true, Bool.not_true, Bool.false_or, beq_iff_eq]
       rw [gP hq]
@@ -186,7 +164,7 @@ theorem cbPt_of_range {n m r C NS : Nat} {STEP : Nat → Nat → Nat} {PTS POS P
     rw [Nat.mul_comm]
     exact Nat.div_add_mod k C
   rw [e] at h1
-  exact (bif_iff.1 h1).1 (blt_of_lt hk)
+  exact (bif_iff.1 h1).1 (blt_t hk)
 
 end CFSG.KS.CB
 

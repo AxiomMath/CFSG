@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222SpPair
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222PairRoot
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -107,7 +108,7 @@ theorem pairOrbitFree_symplectic : PairOrbitFree .symplectic := by
   intro G _ _ A D hD _ hZ hq p ℓ hp
   cases D with
   | symplectic n m hn hm hnm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨hp2, M, hpM, hM2, -⟩ := hp
     have hK3 : 3 ≤ Nat.card K := by
       have h4 : 4 ≤ 2 ^ m := hq

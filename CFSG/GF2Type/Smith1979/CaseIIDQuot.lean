@@ -4,6 +4,8 @@ public import CFSG.GF2Type.Smith1979.CaseIIDCrit
 public import Mathlib.GroupTheory.GroupAction.ConjAct
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -33,30 +35,11 @@ theorem embedQuot_apply (R : Subgroup M) (hRE : R ≤ E) (r : R) :
 
 variable {E}
 
-theorem conjNormal_conjNormal {t : M} (htt : t * t = 1) (e : E) :
-    MulAut.conjNormal t (MulAut.conjNormal t e) = e := by
-  apply Subtype.ext
-  simp only [MulAut.conjNormal_apply]
-  calc t * (t * (e : M) * t⁻¹) * t⁻¹ = (t * t) * (e : M) * (t * t)⁻¹ := by group
-    _ = e := by rw [htt]; group
-
 theorem inducedAut_mul_self {t : M} (htt : t * t = 1) : inducedAut E t * inducedAut E t = 1 := by
   ext x
   obtain ⟨e, rfl⟩ := QuotientGroup.mk_surjective x
   show inducedAut E t (inducedAut E t (QuotientGroup.mk e)) = QuotientGroup.mk e
   rw [inducedAut_mk, inducedAut_mk, conjNormal_conjNormal htt]
-
-theorem commutatorElement_mul_mul {H : Type*} [Group H] {r r' z z' : H} (h2 : z * r' = r' * z)
-    (h3 : z' * r = r * z') (h5 : z * z' = z' * z) : ⁅r * z, r' * z'⁆ = ⁅r, r'⁆ := by
-  have h3' : z' * r⁻¹ = r⁻¹ * z' := (Commute.inv_right (show Commute z' r from h3)).eq
-  calc ⁅r * z, r' * z'⁆ = r * (z * r') * z' * z⁻¹ * r⁻¹ * z'⁻¹ * r'⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = r * (r' * z) * z' * z⁻¹ * r⁻¹ * z'⁻¹ * r'⁻¹ := by rw [h2]
-    _ = r * r' * (z * z' * z⁻¹) * r⁻¹ * z'⁻¹ * r'⁻¹ := by group
-    _ = r * r' * z' * r⁻¹ * z'⁻¹ * r'⁻¹ := by rw [h5]; group
-    _ = r * r' * (z' * r⁻¹) * z'⁻¹ * r'⁻¹ := by group
-    _ = r * r' * (r⁻¹ * z') * z'⁻¹ * r'⁻¹ := by rw [h3']
-    _ = ⁅r, r'⁆ := by simp only [commutatorElement_def]; group
 
 variable {t : M} {R : Subgroup M}
 
@@ -150,7 +133,7 @@ theorem inducedAut_ne_conj (htt : t * t = 1) (hRE : R ≤ E)
     obtain ⟨ZB, hZB, hB⟩ : ∃ ZB ∈ Subgroup.center E, B = RB * ZB := ⟨RB⁻¹ * B, hzb, by group⟩
     have hAB : ⁅A, B⁆ = ⁅RA, RB⁆ := by
       rw [hA, hB]
-      exact commutatorElement_mul_mul (Subgroup.mem_center_iff.mp hZA RB).symm
+      exact comm_mul_comm (Subgroup.mem_center_iff.mp hZA RB).symm
         (Subgroup.mem_center_iff.mp hZB RA).symm (Subgroup.mem_center_iff.mp hZB ZA)
     have hab : ⁅a, b⁆ = ⁅ra.1, rb.1⁆ :=
       calc ⁅a, b⁆ = E.subtype ⁅A, B⁆ := (map_commutatorElement E.subtype A B).symm

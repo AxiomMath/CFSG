@@ -1,10 +1,18 @@
 module
 
-public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentHeInnerCheck
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentHeInnerClassCert
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentCompQuot
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentSporGlue
 public import CFSG.Sporadic.HeldB.InnerClass
+import Certificates.Kernel.LocalQT.He4148.Chains
+import Certificates.Kernel.LocalQT.He4148.First
+import Certificates.Kernel.LocalQT.He4148.NoLayer
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentHeInnerData
+public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentMathNoLayer
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentMathNoLayer
+public meta import CFSG.Sporadic.HeldB.ClassCount
+public import Certificates.Certificate4148
+import CFSG.Shared.Sporadic.HeldB.InnerClass
 
 public section
 
@@ -21,20 +29,8 @@ theorem heX1_valid : ValidSchreier heX1 := heInner_X1.1
 theorem heX1_noComponent
     : ∀ B : Subgroup ↥heX1.originalSubgroup, ¬ CFSG.IsComponent B := by
   obtain ⟨F, hFK, hn, hp, hc⟩ :=
-    exists_normal_selfcentralizing (by norm_num) heX1 heX1_valid _ he1_noLayer_check
+    exists_normal_selfcentralizing (by norm_num) heX1 heX1_valid _ CertificateChecks.KernelLQT.He4148.he1_noLayer
   exact fun B => noComponent_of_normal_selfcentralizing hFK hn hp hc B
-
-theorem heInnerGrp1_eq
-    : heInnerGrp1 = centralizerIn heP heT1P :=
-  (oddCore_eq_bot_of_restrict heInnerGrp1_le heT1P_mem_grp1 heT1P_ne_one heDelta1_injective
-    heInnerGrp1_stab heT1P_fix heInnerRes1_range (v := 9) (by rw [card_heX1]; norm_num)
-    oddWitness_heX1 (by rw [card_heP_cent1, card_heX1])).1
-
-theorem card_heInnerGrp1
-    : Nat.card ↥heInnerGrp1 = 21504 := by
-  rw [show Nat.card ↥heInnerGrp1 = Nat.card ↥(centralizerIn heP heT1P) from
-    congrArg (fun H : Subgroup (Equiv.Perm (Fin 8330)) => Nat.card ↥H) heInnerGrp1_eq]
-  exact card_heP_cent1
 
 noncomputable def heRes1
     : ↥heInnerGrp1 →* ↥heX1.originalSubgroup :=
@@ -66,7 +62,7 @@ theorem heInner1_noK
 section T0
 
 theorem heDeltaP_inc
-    : incListOK 8330 105 heDeltaP = true := heP105_big.1
+    : incListOK 8330 105 heDeltaP = true := CertificateChecks.KernelLQT.He4148.p105.1
 
 theorem heDeltaP_lt : ∀ k < 105, heDeltaP[k]! < 8330 := by
   have h := heDeltaP_inc
@@ -82,8 +78,8 @@ theorem heDeltaP_injective
 theorem heInnerCP0_agreeP
     {j : ℕ} (hj : j < 9) (k : Fin 105) :
     heInnerCP0 j (listPt 8330 heDeltaP k) = listPt 8330 heDeltaP (heSigmaPerm j k) :=
-  agreeOK_spec_of_lt heDeltaP_lt (rep_heInnerC0 hj) (permChk_spec (heP105_big.2 j hj).1).1
-    (heP105_big.2 j hj).2 k
+  agreeOK_spec_of_lt heDeltaP_lt (rep_heInnerC0 hj) (permChk_spec (CertificateChecks.KernelLQT.He4148.p105.2 j hj).1).1
+    (CertificateChecks.KernelLQT.He4148.p105.2 j hj).2 k
 
 theorem heInnerGrp0_stabP :
     heInnerGrp0 ≤ MulAction.stabilizer (Equiv.Perm (Fin 8330))
@@ -91,8 +87,6 @@ theorem heInnerGrp0_stabP :
   rw [heInnerGrp0, Subgroup.closure_le]
   rintro _ ⟨j, hj, rfl⟩
   exact mem_stabilizer_of_agree (heInnerCP0_agreeP hj)
-
-theorem heSigmaP_length : heSigmaP.length = 9 := rfl
 
 theorem heXp_eq : heXp.originalSubgroup = Subgroup.closure {g | ∃ j < 9, heSigmaPerm j = g} := by
   rw [heXp, certificate_originalSubgroup]
@@ -102,10 +96,10 @@ theorem heXp_eq : heXp.originalSubgroup = Subgroup.closure {g | ∃ j < 9, heSig
   constructor
   · rintro ⟨a, ha, rfl⟩
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ha
-    refine ⟨j, heSigmaP_length ▸ hj, ?_⟩
+    refine ⟨j, CertificateChecks.KernelLQT.He4148.len_X ▸ hj, ?_⟩
     rw [heSigmaPerm, List.getD_eq_getElem _ _ hj]
   · rintro ⟨j, hj, rfl⟩
-    have hj' : j < heSigmaP.length := heSigmaP_length ▸ hj
+    have hj' : j < heSigmaP.length := CertificateChecks.KernelLQT.He4148.len_X ▸ hj
     exact ⟨_, List.getElem_mem hj', by rw [heSigmaPerm, List.getD_eq_getElem _ _ hj']⟩
 
 theorem heRes0_range :
@@ -122,27 +116,21 @@ theorem heRes0_range :
     exact ⟨⟨heInnerCP0 j, Subgroup.subset_closure ⟨j, hj, rfl⟩⟩, ⟨j, hj, rfl⟩,
       restrictHom_eq_of_agree heDeltaP_injective heInnerGrp0_stabP _ (heInnerCP0_agreeP hj)⟩
 
-theorem heInnerGrp0_eq
-    : heInnerGrp0 = centralizerIn heP (heGenPerm 0) :=
-  (oddCore_eq_bot_of_restrict heInnerGrp0_le heA0_mem_grp0 heA0_ne_one heDelta0_injective
-    heInnerGrp0_stab heA0_fix heInnerRes0_range (v := 8) (by rw [card_heX0]; norm_num)
-    oddWitness_heX0 (by rw [card_heP_cent0, card_heX0])).1
-
 theorem card_heInnerGrp0
     : Nat.card ↥heInnerGrp0 = 161280 := by
   rw [show Nat.card ↥heInnerGrp0 = Nat.card ↥(centralizerIn heP (heGenPerm 0)) from
-    congrArg (fun H : Subgroup (Equiv.Perm (Fin 8330)) => Nat.card ↥H) heInnerGrp0_eq]
+    congrArg (fun H : Subgroup (Equiv.Perm (Fin 8330)) => Nat.card ↥H) ComponentClassification.CatFactsSmall.He.heInnerGrp0_eq]
   exact card_heP_cent0
 
-theorem heXp_valid : ValidSchreier heXp := heXp_check.1
+theorem heXp_valid : ValidSchreier heXp := CertificateChecks.KernelLQT.He4148.xp_check.1
 
-theorem heDp_valid : ValidSchreier heDp := heDp_check.1
+theorem heDp_valid : ValidSchreier heDp := CertificateChecks.KernelLQT.He4148.dp_check.1
 
 theorem card_heXp : Nat.card ↥heXp.originalSubgroup = 40320 := by
-  rw [← heXp.orderCertificate_eq_card heXp_valid, heXp_check.2]
+  rw [← heXp.orderCertificate_eq_card heXp_valid, CertificateChecks.KernelLQT.He4148.xp_check.2]
 
 theorem card_heDp : Nat.card ↥heDp.originalSubgroup = 20160 := by
-  rw [← heDp.orderCertificate_eq_card heDp_valid, heDp_check.2]
+  rw [← heDp.orderCertificate_eq_card heDp_valid, CertificateChecks.KernelLQT.He4148.dp_check.2]
 
 noncomputable def heRes0
     : ↥heInnerGrp0 →* ↥heXp.originalSubgroup :=
@@ -167,7 +155,7 @@ theorem heDp_eq
   congr 1
   ext g
   simp only [List.mem_map, Set.mem_ofPred_eq]
-  have hlen : heDpGens.length = 5 := heDp_gens_check.2.1
+  have hlen : heDpGens.length = 5 := CertificateChecks.KernelLQT.He4148.dp_gens.2.1
   constructor
   · rintro ⟨a, ha, rfl⟩
     obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem ha
@@ -181,7 +169,7 @@ theorem heDp_le_heXp
     : heDp.originalSubgroup ≤ heXp.originalSubgroup := by
   rw [heDp_eq, Subgroup.closure_le]
   rintro _ ⟨k, hk, rfl⟩
-  exact (heXp.sift_eq_true_iff_mem_original heXp_valid (heDpPerm k)).1 (heDp_rel.1 k hk)
+  exact (heXp.sift_eq_true_iff_mem_original heXp_valid (heDpPerm k)).1 (CertificateChecks.KernelLQT.He4148.dp_rel.1 k hk)
 
 theorem conj_mem_of_closure {M : Type*} [Group M] {A : Subgroup M} {S : Set M}
     (hA : A = Subgroup.closure S) (s : M) (h : ∀ g ∈ S, s * g * s⁻¹ ∈ A) :
@@ -208,13 +196,13 @@ theorem commutator_heXp_le
   · rintro _ ⟨j, hj, rfl⟩ a ha
     refine ⟨conj_mem_of_closure heDp_eq (heSigmaPerm j) (fun g hg => ?_) a ha, ?_⟩
     · obtain ⟨k, hk, rfl⟩ := hg
-      exact (heDp.sift_eq_true_iff_mem_original heDp_valid _).1 (heDp_rel.2.1 j hj k hk)
+      exact (heDp.sift_eq_true_iff_mem_original heDp_valid _).1 (CertificateChecks.KernelLQT.He4148.dp_rel.2.1 j hj k hk)
     · have := conj_mem_of_closure heDp_eq (heSigmaPerm j)⁻¹ (fun g hg => ?_) a ha
       · simpa using this
       · obtain ⟨k, hk, rfl⟩ := hg
-        exact (heDp.sift_eq_true_iff_mem_original heDp_valid _).1 (heDp_rel.2.2.1 j hj k hk)
+        exact (heDp.sift_eq_true_iff_mem_original heDp_valid _).1 (CertificateChecks.KernelLQT.He4148.dp_rel.2.2.1 j hj k hk)
   · rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩
-    exact (heDp.sift_eq_true_iff_mem_original heDp_valid _).1 (heDp_rel.2.2.2 i hi j hj)
+    exact (heDp.sift_eq_true_iff_mem_original heDp_valid _).1 (CertificateChecks.KernelLQT.He4148.dp_rel.2.2.2 i hi j hj)
 
 theorem commutator_le_subgroupOf
     : commutator ↥heXp.originalSubgroup ≤
@@ -234,7 +222,7 @@ section Classes
 theorem heDp_classes_equiv
     : ∃ e : Fin heDpSizes.length ≃ ConjClasses heDp.originalSubgroup,
     ∀ i, (e i).carrier.ncard = heDpSizes[i] := by
-  obtain ⟨ha, hc, hd, he⟩ := heDp_classes
+  obtain ⟨ha, hc, hd, he⟩ := CertificateChecks.KernelLQT.He4148.dp_classes
   obtain ⟨e, hs⟩ := heDp_classes_equiv_of heDp_valid card_heDp ha hc hd he
   refine ⟨e, fun i => (hs i).trans ?_⟩
   fin_cases i <;> rfl
@@ -285,7 +273,7 @@ theorem heInner0_noK
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe heDp_le_heXp).toEquiv, card_heDp]
   refine not_hasKComponent_of_quot_simple heRes0 heRes0_surjective hker (m := 4)
     (by rw [card_ker_heRes0]) commutator_le_subgroupOf ?_
-    (hK.of_mulEquiv (MulEquiv.subgroupCongr heInnerGrp0_eq.symm))
+    (hK.of_mulEquiv (MulEquiv.subgroupCongr ComponentClassification.CatFactsSmall.He.heInnerGrp0_eq.symm))
   intro k hk
   have hk4 : k ≤ 4 := Nat.le_of_dvd (by norm_num) hk
   rw [hD]

@@ -220,7 +220,7 @@ theorem rckRP_slModel_of_slBlock
     ⟨by simp [GGPosTag], rckRP_admissible_PSL_of_quasisimple_range (k := k) (f := q)
       (by omega : 1 ≤ q) κ (by rw [hrange]; exact hJe.2.2)⟩
   refine ⟨k, κ, Nat.one_le_iff_ne_zero.mpr hk0, hnorm, hrange, fun _ hy =>
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.pinned_center_of_inj κ hκinj hy, ?_⟩
+    pinned_center_of_inj κ hκinj hy, ?_⟩
   refine rckRP_rootFlags_of_forall_rootGroup j hiso κ ?_
   intro β hβ
   obtain ⟨hinvβ, U₁', U₂', hU', hflβ⟩ := hρflag β hβ

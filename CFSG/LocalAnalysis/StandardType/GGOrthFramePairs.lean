@@ -321,7 +321,7 @@ theorem OrthFrameCore.exists_unitaryPair_of_signed_actions
     have : Fact (Nat.Prime 2) := ⟨by decide⟩
     have hrestrict := unitaryBlockStandardPair_restrict hpair' (orthDerived Φ.Q)
       (hW.trans inf_le_left)
-    have hmap := CFSG.GH74.L5U5.unitaryBlockStandardPair_map' hrestrict Φ.ψ Φ.hinj
+    have hmap := ClassicalInvolution.Models.unitaryBlockStandardPair_map hrestrict Φ.ψ Φ.hinj
     rwa [← hUeq, ← hVeq] at hmap
 
 theorem OrthFrameCore.pair_of_signed_actions
@@ -623,3 +623,39 @@ theorem OrthFrameCore.pair_of_reflections
 end OrthTorus
 end CFSG.StandardType
 end
+
+namespace CFSG.StandardType.OrthTorus
+open CFSG
+open Multiplicative
+open CFSG.RankThree.Classical2 (orthDerived)
+variable {p : ℕ} {G : Type} [Group G] {Bs : Subgroup G} {X : Subgroup G}
+
+public theorem OrthFrameCore.mem_range_tauΩ_iff (Φ : OrthFrameCore p Bs X) (y : ↥(orthDerived Φ.Q)) :
+    y ∈ (Φ.Δ.τΩ Φ.hA).range ↔ (y : Φ.V ≃ₗ[Φ.F] Φ.V) ∈ Φ.A := by
+  constructor
+  · rintro ⟨f, rfl⟩
+    rw [tbjA_coe_tauOmega]
+    have h : Φ.Δ.τ f ∈ Φ.Δ.τ.range := MonoidHom.mem_range.mpr ⟨f, rfl⟩
+    rwa [Φ.Δ.τ_range] at h
+  · intro hy
+    rw [← Φ.Δ.τ_range] at hy
+    obtain ⟨f, hf⟩ := hy
+    exact ⟨f, Subtype.ext (by rw [tbjA_coe_tauOmega]; exact hf)⟩
+
+end CFSG.StandardType.OrthTorus
+
+namespace CFSG.StandardType.QTwo
+
+public theorem _root_.CFSG.StandardType.OrthTorus.OrthFrameCore.range_beta {p : ℕ} {G : Type} [Group G] {Bs L : Subgroup G}
+    (Φ : OrthTorus.OrthFrameCore p Bs L) : Φ.β.range = (Φ.Δ.τΩ Φ.hA).range := by
+  ext y
+  rw [MonoidHom.mem_range]
+  constructor
+  · rintro ⟨b, rfl⟩
+    exact (OrthTorus.OrthFrameCore.mem_range_tauΩ_iff Φ (Φ.β b)).mpr (Φ.hβA b)
+  · intro hy
+    rw [OrthTorus.OrthFrameCore.mem_range_tauΩ_iff Φ y] at hy
+    obtain ⟨b, hb⟩ := Φ.hβsurj (y : Φ.V ≃ₗ[Φ.F] Φ.V) hy
+    exact ⟨b, Subtype.ext hb⟩
+
+end CFSG.StandardType.QTwo

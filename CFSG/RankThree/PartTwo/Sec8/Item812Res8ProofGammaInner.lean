@@ -16,6 +16,10 @@ import CFSG.RankThree.PartTwo.KFacts.K71Item89
 public import CFSG.Quasithin.Background.B5FinOutAlt
 public import CFSG.Quasithin.Background.JonesParshallG2Two
 public import CFSG.Quasithin.Recognition.CertU33DcPG
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -47,13 +51,8 @@ theorem card_inSubgroup_perfectResidual_dvd {H : Type} [Group H] (C : Subgroup H
 theorem card_inSubgroup_perfectResidual_eq {H M : Type} [Group H] [Group M] {C : Subgroup H}
     (φ : C ≃* M) : Nat.card (inSubgroup perfectResidual C) = Nat.card (perfectResidual M) := by
   rw [inSubgroup, Subgroup.card_map_of_injective C.subtype_injective,
-    ← KFacts.perfectResidual_map_mulEquiv φ,
+    ← perfectResidual_map_mulEquiv φ,
     Subgroup.card_map_of_injective φ.injective]
-
-theorem perfectResidual_le_commutator (H : Type*) [Group H] :
-    perfectResidual H ≤ commutator H := by
-  have h := iInf_le (fun i => Subgroup.derivedSeries H i) 1
-  rwa [Subgroup.derivedSeries_one] at h
 
 theorem card_of_isoPGUThree {X : Type} [Group X] {m : ℕ} (hm : 1 ≤ m)
     (h : IsoPGUThree X (2 ^ m)) :
@@ -145,7 +144,7 @@ theorem kF89D4SecondCentEven_of_y0
     intro y hyσ hy3 hnstd
     have hy3' : y ^ 3 = 1 := by rw [← hy3]; exact pow_orderOf_eq_one y
     have hg3 : (MulAut.conj y * σ₀) ^ 3 = 1 := by
-      rw [conj_mul_pow_three σ₀ hσ₀3, hyσ, hyσ, ← pow_three', hy3', map_one]
+      rw [triD4Line_conj_alpha_cube σ₀ hσ₀3, hyσ, hyσ, ← pow_three', hy3', map_one]
     obtain ⟨h, y', hy', hyy⟩ := exists_conj_eq_of_geom d4TrialityGeomClasses_holds
       d4DiagramCentIrred_holds d4SecondCentIrred_holds hK hσ y hg3
     rcases hy' with hy1 | hy0
@@ -201,10 +200,10 @@ theorem card_perfectResidual_g2_ne
     obtain ⟨hs, hnc, -⟩ := CFSG.Quasithin.FFC.commutator_data_g2 hK (Subgroup.topEquiv.trans E)
     have hcard := card_commutator_g2_two hK (Subgroup.topEquiv.trans E)
     have hP : Group.IsPerfect ↥⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ :=
-      Item812Res6.isPerfect_of_isSimpleGroup_of_not_comm hnc
+      Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc
     have heq : perfectResidual H = ⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆ :=
-      le_antisymm (perfectResidual_le_commutator H)
-        (Item87Res2Proof.le_perfectResidual_of_isPerfect hP)
+      le_antisymm (LocalAnalysis.UniquenessCase.UC22.uc22p21c_perfectResidual_le_commutator H)
+        (Res4Seven.le_perfectResidual_of_isPerfect hP)
     rw [heq, hcard]
     norm_num
   ·
@@ -213,7 +212,7 @@ theorem card_perfectResidual_g2_ne
       calc 3 ≤ 2 ^ 2 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2
     have hperf := CFSG.LieType.Steinberg.Adjoint.isPerfect_g2_of_three_le_card K h3
-    rw [KFacts.perfectResidual_eq_top_of_isPerfect hperf, Subgroup.card_top,
+    rw [LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect hperf, Subgroup.card_top,
       CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hK, h3m, CFSG.Open.ordG2]
     exact fun h => ne_g2 hq h.symm
 
@@ -267,7 +266,7 @@ theorem innerDiag_of_isoSUThree {m : ℕ} (hm : 1 ≤ m)
   rcases Nat.even_or_odd m with hme | hmo
   · obtain ⟨K, _, _, hK, ⟨e₁⟩⟩ := hL
     obtain ⟨e₂⟩ := Item82OneProof.nonempty_statedSU_mulEquiv_projSU (by omega : 1 ≤ 3 * m)
-      (Item82OneProof.two_pow_mod_three_of_even (hme.mul_left 3)) hK
+      (two_pow_mod_three_even (hme.mul_left 3)) hK
     exact innerDiag_of_projSU hm (e₁.trans e₂) hdN hd3 hres
   · obtain ⟨K, _, _, hK, ⟨e₁⟩⟩ := id hL
     have hU : UnitaryFieldData 2 (3 * m) K :=
@@ -306,16 +305,6 @@ theorem innerDiag_of_g2
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ (3 * m) := Nat.pow_le_pow_right (by norm_num) (by omega)
     exact Or.inl (.g2 K hK3 hK4 ⟨E, (inducesKind_inner_iff L _ E d).mpr ⟨hdN, hout⟩⟩)
-
-theorem exists_barCentralizer_mulEquiv_reeGamma' {X : Subgroup G}
-    {a : G} {k : ℕ} (hk1 : 1 ≤ k) {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
-    (hK : Nat.card K = 2 ^ (2 * k + 1))
-    (e : X ⧸ aschbacherSolvableCore 3 X ≃* ReeTag.F4.reeGamma K k) (ha3 : a ^ 3 = 1)
-    (hout : InducesOuterTheta a X) :
-    ∃ (b : ℕ) (k' : Type) (_ : Field k') (_ : Finite k') (_ : CharP k' ReeTag.F4.prime),
-      Nat.card k' = 2 ^ (2 * b + 1) ∧ 3 * (2 * b + 1) = 2 * k + 1 ∧
-        Nonempty (barCentralizer (Subgroup.zpowers a) X ≃* ReeTag.F4.reeGamma k' b) :=
-  Item812Res2.exists_barCentralizer_mulEquiv_reeGamma_index hk1 hK e ha3 hout
 
 
 theorem innerDiag_of_trialityD4
@@ -369,7 +358,7 @@ theorem innerDiag_of_ree {m : ℕ} (hm : 1 ≤ m)
   by_cases hout : InducesOuterTheta d L
   · exfalso
     obtain ⟨b, k'', _, _, _, hk'', hrel, ⟨φ⟩⟩ :=
-      exists_barCentralizer_mulEquiv_reeGamma' hk'1 hK E hd3 hout
+      Item812Res2.exists_barCentralizer_mulEquiv_reeGamma_index hk'1 hK E hd3 hout
     have hb : 2 * b + 1 = m := by omega
     have hC := Item86ResProof.card_of_mulEquiv_reeGamma b k'' hk'' φ
     rw [hb, Item86ResProof.ordTwistedF4_eq_factored' (two_le_two_pow hm)] at hC
@@ -430,3 +419,12 @@ theorem pair89GammaInner_of_y0 (h45 : Sec4.Item4_5) (hY0 : KF89D4SecondCentY0Eve
   pair89GammaInner_of h45 (kF89D4SecondCentEven_of_y0 hY0)
 
 end CFSG.RankThree.PartTwo.Sec8
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4
+
+public theorem inputs47ClassesD4_holds : Inputs47ClassesD4 :=
+  Sec8.inputs47ClassesD4_of_lang Sec8.kF82D4LangCoset_holds Sec8.kF82D4SecondCent_holds
+
+end CFSG.RankThree.PartTwo.Sec4

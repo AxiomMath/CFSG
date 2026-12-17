@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveBundles
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,9 +23,6 @@ theorem mem_cjL {g : G} {A : Subgroup G} {x : G} : x ∈ cjL g A ↔ g⁻¹ * x 
 
 theorem mem_cjL_self {g : G} {A : Subgroup G} {x : G} (hx : x ∈ A) : g * x * g⁻¹ ∈ cjL g A :=
   ⟨x, hx, by simp [MulAut.conj_apply]⟩
-
-theorem card_cjL (g : G) (A : Subgroup G) : Nat.card ↥(cjL g A) = Nat.card ↥A :=
-  (Nat.card_congr ((MulAut.conj g).subgroupMap A).toEquiv).symm
 
 theorem cjL_cjL (g h : G) (A : Subgroup G) : cjL g (cjL h A) = cjL (g * h) A := by
   ext x
@@ -54,44 +53,6 @@ theorem cjL_inj (g : G) {A B : Subgroup G} : cjL g A = cjL g B ↔ A = B := by
   constructor
   · intro h; exact le_antisymm ((cjL_le_iff g).mp h.le) ((cjL_le_iff g).mp h.ge)
   · rintro rfl; rfl
-
-theorem card_sup_mul_card_inf' {A B : Subgroup G}
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hAB
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAB
-  have he := Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B hAB).toEquiv
-  change B.relIndex A = B.relIndex (A ⊔ B) at he
-  have h1 := Subgroup.relIndex_mul_card B (A ⊔ B)
-  have h2 := Subgroup.relIndex_mul_card B A
-  rw [inf_eq_left.mpr le_sup_right] at h1
-  rw [← h1, ← he, ← h2, inf_comm]
-  ring
-
-theorem le_normalizer_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ≤ Subgroup.normalizer (B : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    have : a * b * a⁻¹ = b := by rw [h a ha b hb]; group
-    rw [this]; exact hb
-  · intro hb
-    have hc := h a ha _ hb
-    have : a⁻¹ * (a * b * a⁻¹) * a = a * b * a⁻¹ := by
-      calc a⁻¹ * (a * b * a⁻¹) * a = a⁻¹ * ((a * b * a⁻¹) * a) := by group
-        _ = a⁻¹ * (a * (a * b * a⁻¹)) := by rw [← hc]
-        _ = a * b * a⁻¹ := by group
-    have hb' : b = a⁻¹ * (a * b * a⁻¹) * a := by group
-    rw [hb', this]
-    exact hb
-
-theorem card_sup_of_commute_disjoint {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    (hd : A ⊓ B = ⊥) : Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  have := card_sup_mul_card_inf' (le_normalizer_of_commute h)
-  rw [hd, Subgroup.card_bot, mul_one] at this
-  exact this
 
 @[expose] def HInv (H A : Subgroup G) : Prop := ∀ h ∈ H, cjL h A = A
 

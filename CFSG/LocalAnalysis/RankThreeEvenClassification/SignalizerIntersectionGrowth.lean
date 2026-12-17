@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.PairwiseFixedGrowth
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPrimeCompatibility
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.NormalizedSylowConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,7 +23,7 @@ theorem SignalizerPrimeCompatible.inf {G : Type u} [Group G] [Finite G]
     (hsecond : SignalizerPrimeCompatible prime subgroupPrime actor signalizer second) :
     SignalizerPrimeCompatible prime subgroupPrime actor signalizer (first ⊓ second) :=
   SignalizerPrimeCompatible.of_le prime subgroupPrime actor signalizer first _ hfirst inf_le_left
-    (normalizes_inf_of_normalizes_both actor first second hfirst.1.normalized hsecond.1.normalized)
+    (SignalizerFunctor.Helpers.normalizer_inf_of_le actor first second hfirst.1.normalized hsecond.1.normalized)
 
 theorem signalizer_prime_compatible_intersection_growth
     {G : Type u} [Group G] [Finite G]
@@ -47,17 +51,17 @@ theorem signalizer_prime_compatible_intersection_growth
   have hvalueCompatible := signalizer_value_compatible prime hprime actor signalizer hsignalizer
     member hmember hmemberNe
   have hovergroupNormalized : actor ≤ Subgroup.normalizer (overgroup : Set G) :=
-    normalizes_inf_of_normalizes_both actor _ _
-      (hlowerCompatible.1.normalized.trans (normalizer_normalizes_normalizer lower))
+    SignalizerFunctor.Helpers.normalizer_inf_of_le actor _ _
+      (hlowerCompatible.1.normalized.trans (normalizer_le_normalizer_normalizer lower))
       hvalueCompatible.normalized
   have hovergroupCompatible := SignalizerCompatible.of_le prime actor signalizer (signalizer member)
     overgroup hvalueCompatible inf_le_right hovergroupNormalized
   let firstPart := first ⊓ overgroup
   let secondPart := second ⊓ overgroup
   have hfirstPartNormalized : actor ≤ Subgroup.normalizer (firstPart : Set G) :=
-    normalizes_inf_of_normalizes_both actor first overgroup hfirst.1.normalized hovergroupNormalized
+    SignalizerFunctor.Helpers.normalizer_inf_of_le actor first overgroup hfirst.1.normalized hovergroupNormalized
   have hsecondPartNormalized : actor ≤ Subgroup.normalizer (secondPart : Set G) :=
-    normalizes_inf_of_normalizes_both actor second overgroup hsecond.1.normalized hovergroupNormalized
+    SignalizerFunctor.Helpers.normalizer_inf_of_le actor second overgroup hsecond.1.normalized hovergroupNormalized
   have hfirstPartPGroup : IsPGroup subgroupPrime firstPart := hfirst.2.to_le inf_le_left
   have hsecondPartPGroup : IsPGroup subgroupPrime secondPart := hsecond.2.to_le inf_le_left
   have hfirstNotLe : ¬firstPart ≤ lower := by
@@ -115,13 +119,13 @@ theorem signalizer_prime_compatible_intersection_growth
     intro hle
     apply hfirstNotLe
     have hmapped := Subgroup.map_mono (f := (MulAut.conj conjugator⁻¹).toMonoidHom) hle
-    rw [subgroup_map_conj_inv_cancel] at hmapped
+    rw [conj_conj_inv] at hmapped
     have hlowerInverseFixed : lower.map (MulAut.conj conjugator⁻¹).toMonoidHom = lower := by
       calc
         lower.map (MulAut.conj conjugator⁻¹).toMonoidHom =
             (lower.map (MulAut.conj conjugator).toMonoidHom).map
               (MulAut.conj conjugator⁻¹).toMonoidHom := congrArg _ hlowerFixed.symm
-        _ = lower := subgroup_map_conj_inv_cancel lower conjugator
+        _ = lower := conj_conj_inv lower conjugator
     rw [hlowerInverseFixed] at hmapped
     exact hmapped
   refine ⟨conjugator, hconjugatorCommon, maximal, hmaximal, ?_, ?_⟩

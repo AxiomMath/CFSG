@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsCentL
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -12,23 +16,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator
 
 variable {X : Type} [Group X] [Finite X] {L : Subgroup X} [hLn : L.Normal] {π : Bool} {p f : ℕ}
   {K : Type} [Field K] {ν : ↥(slPi π 3 (p ^ f) K) →* ↥L}
-
-theorem mem_zpowers_of_mem_zpowers_of_ne_one {G : Type*} [Group G] {x b : G} (hx3 : x ^ 3 = 1)
-    (hb : b ∈ zpowers x) (hb1 : b ≠ 1) : x ∈ zpowers b := by
-  have hx1 : x ≠ 1 := fun h => hb1 (by rw [h, Subgroup.zpowers_one_eq_bot] at hb; exact hb)
-  have hb3 : b ^ 3 = 1 := by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx3, one_zpow]
-  have hfin : (zpowers x : Set G).Finite := by
-    have : IsOfFinOrder x := isOfFinOrder_iff_pow_eq_one.2 ⟨3, by norm_num, hx3⟩
-    exact (this.finite_zpowers)
-  have : Finite ↥(zpowers x) := hfin.to_subtype
-  have hle : zpowers b ≤ zpowers x := zpowers_le.2 hb
-  have heq : zpowers b = zpowers x := by
-    refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime hx3 hx1, orderOf_eq_prime hb3 hb1]
-  rw [heq]
-  exact Subgroup.mem_zpowers x
 
 omit [Finite X] hLn in
 theorem LModel.mem_centImage_of_pow_eq_one (M : LModel L π p f K ν)
@@ -59,7 +46,7 @@ theorem LModel.mem_centImage_of_pow_eq_one (M : LModel L π p f K ν)
     have hw₀cm : w₀ ∈ centMod (slPi π 3 (p ^ f) K) y := by
       rw [hcent]
       exact le_sup_right (a := C) (Subgroup.mem_zpowers w₀)
-    refine mem_normalizer_of_conj_mem fun t ht => Subgroup.mem_inf.2 ⟨?_, ?_⟩
+    refine mem_normalizer_of_forall fun t ht => Subgroup.mem_inf.2 ⟨?_, ?_⟩
     · exact mul_mem (mul_mem hw₀L (Subgroup.mem_inf.1 ht).1) (inv_mem hw₀L)
     · exact mem_centralizer_singleton_iff.2 (conj_commute_of_mem_centMod hw₀cm
         (mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 ht).2))
@@ -188,7 +175,7 @@ theorem LModel.commute_of_proj (M : LModel L π p f K ν)
   have hw1 : w ≠ 1 := fun h => hwA (h ▸ one_mem _)
   refine ⟨w, (ν sw).2, hw3, hw1, hwx, fun g hg hgQ => ?_⟩
   have hxN : x ∈ normalizer ((zpowers w : Subgroup X) : Set X) := by
-    refine mem_normalizer_of_conj_mem fun a ha => ?_
+    refine mem_normalizer_of_forall fun a ha => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     rw [← conj_zpow, hxw]
     exact Subgroup.zpow_mem_zpowers w k
@@ -210,7 +197,7 @@ theorem LModel.commute_of_proj (M : LModel L π p f K ν)
     exact (zpowers_le.2 hbL) (mem_zpowers_of_mem_zpowers_of_ne_one hx3 hb hb1)
   rw [hb1, mul_one] at hab
   have hgwz : g * w * g⁻¹ ∈ zpowers w := hab ▸ ha
-  rcases eq_of_mem_zpowers_of_pow_three hw3 hgwz with h | h | h
+  rcases mem_zpowers_cube hw3 hgwz with h | h | h
   · exfalso
     apply hw1
     calc w = g⁻¹ * (g * w * g⁻¹) * g := by group
@@ -223,10 +210,10 @@ theorem LModel.commute_of_proj (M : LModel L π p f K ν)
         _ = w⁻¹ := by rw [hw3, one_mul]
     have hAcyc : IsCyclic ↥(centImage ν y : Subgroup X) := isCyclic_centImage hT
     have hwN : w ∈ normalizer ((centImage ν y : Subgroup X) : Set X) :=
-      mem_normalizer_of_conj_mem fun a ha => conj_mem_centImage hw₀cm ha
+      mem_normalizer_of_forall fun a ha => conj_mem_centImage hw₀cm ha
     obtain ⟨m, hm, -, hm3⟩ := hT.card_eq M.piField M.modThree M.two_lt
     have hgN : g ∈ normalizer ((centImage ν y : Subgroup X) : Set X) := by
-      refine mem_normalizer_of_conj_mem fun a ha => ?_
+      refine mem_normalizer_of_forall fun a ha => ?_
       obtain ⟨haL, hax⟩ := Subgroup.mem_inf.1 (hx.centImage_le ha)
       have h1 := mem_centralizer_singleton_iff.1 hax
       have h2 := mem_centralizer_singleton_iff.1 hg

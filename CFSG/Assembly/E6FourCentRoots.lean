@@ -107,7 +107,7 @@ private theorem mulVecI_ofFn_map (A : List (List ℤ)) (n : ℕ) (hA : A.length 
     rw [← List.getD_eq_getElem A [] hiA]
     rw [dotI_ofFn_right_aux n (A.getD i []) y, List.getElem_ofFn]
 
-private theorem rt_ofFn_priv {k : ℕ} (hk : k < 72) :
+public theorem rt_ofFn_priv {k : ℕ} (hk : k < 72) :
     E6FourCentChk.rt k = List.ofFn (e6RootVec k) := by
   have hlen := rtsLit_length k hk
   apply List.ext_getElem
@@ -126,9 +126,6 @@ theorem e6RootVec_injOn {k k' : ℕ} (hk : k < 72) (hk' : k' < 72)
   have h' : List.ofFn (e6RootVec k) = List.ofFn (e6RootVec k') := by rw [h]
   rw [← rt_ofFn_priv hk, ← rt_ofFn_priv hk'] at h'
   simpa [E6FourCentChk.rt] using h'
-
-theorem rt_eq_ofFn {k : ℕ} (hk : k < 72) : E6FourCentChk.rt k = List.ofFn (e6RootVec k) :=
-  rt_ofFn_priv hk
 
 theorem dotI_ofFn (x : Fin Tag.E6.rank → ℤ) (l : List ℤ) :
     E6FourCentChk.dotI (List.ofFn x) l = ∑ i, x i * l.getD i 0 := by
@@ -184,7 +181,7 @@ theorem adjLit_iff {a b : ℕ} (ha : a < 72) (hb : b < 72) :
       e6RootVec a ⬝ᵥ (Tag.E6.symmetrizedCartan *ᵥ e6RootVec b) ≠ 0 := by
   rw [adjLit_check ⟨a, ha⟩ ⟨b, hb⟩]
   rw [bne_iff_ne]
-  rw [rt_eq_ofFn ha, rt_eq_ofFn hb, iformI_ofFn]
+  rw [rt_ofFn_priv ha, rt_ofFn_priv hb, iformI_ofFn]
   rw [← CFSG.LieType.Chevalley.dotProduct_mulVec_eq_iform]
 
 theorem permAt_permLit {j : ℕ} (hj : j < 72) :
@@ -192,7 +189,7 @@ theorem permAt_permLit {j : ℕ} (hj : j < 72) :
       e6RootVec (permAt permLit j) = (wordMat Tag.E6 e6TwoWord) *ᵥ e6RootVec j := by
   obtain ⟨hlt, heq⟩ := permLit_check ⟨j, hj⟩
   refine ⟨hlt, ?_⟩
-  rw [rt_eq_ofFn hlt, rt_eq_ofFn hj, mulVecI_matLit_ofFn] at heq
+  rw [rt_ofFn_priv hlt, rt_ofFn_priv hj, mulVecI_matLit_ofFn] at heq
   exact List.ofFn_injective heq
 
 end CFSG.Assembly

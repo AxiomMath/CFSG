@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Embed
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Pairs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.TorusGeneration
 
 public section
 
@@ -416,11 +418,6 @@ variable (K) in
       ((shortBlock K (zero_ne_one : (0 : Fin 2) ≠ 1)).range.map
         (MulAut.conj c⁻¹).toMonoidHom).map θ = V
 
-theorem map_conj_one {G : Type*} [Group G] (H : Subgroup G) :
-    H.map (MulAut.conj (1 : G)⁻¹).toMonoidHom = H := by
-  ext x
-  simp
-
 theorem symplecticBlockStandardPair_longShort (hij : i ≠ j) :
     SymplecticBlockStandardPair K ((longBlock K n j).range ⊔ (shortBlock K hij).range)
       (longBlock K n j).range (shortBlock K hij).range := by
@@ -433,8 +430,8 @@ theorem symplecticBlockStandardPair_longShort (hij : i ≠ j) :
       (longBlock_injective (K := K) (n := 2) 1))
   · exact hθ.comp ((MulAut.conj (1 : StatedSp 2 K)⁻¹).injective.comp
       (shortBlock_injective (K := K) (zero_ne_one : (0 : Fin 2) ≠ 1)))
-  · rw [map_conj_one, ← MonoidHom.range_comp, spEmbed_comp_longBlock hij]
-  · rw [map_conj_one, ← MonoidHom.range_comp, spEmbed_comp_shortBlock hij]
+  · rw [conjg_one, ← MonoidHom.range_comp, spEmbed_comp_longBlock hij]
+  · rw [conjg_one, ← MonoidHom.range_comp, spEmbed_comp_shortBlock hij]
 
 theorem symplecticBlockStandardPair_map {X Y : Type} [Group X] [Group Y] {W U V : Subgroup X}
     (h : SymplecticBlockStandardPair K W U V) (φ : X →* Y) (hφ : Function.Injective φ) :
@@ -459,3 +456,18 @@ theorem symplecticBlockStandardPair_conj (hij : i ≠ j) (g : StatedSp n K) :
 end StandardPair
 
 end CFSG.ClassicalInvolution.Models.SymplecticPairs
+
+end
+
+namespace CFSG.ClassicalInvolution.WeakCT
+open CFSG.ClassicalInvolution.Models.SymplecticPairs (longBlock shortBlock)
+open scoped MatrixGroups
+
+public theorem spCharts_shortBlock_congr {K : Type} [Field K] {n : ℕ} {i i' j j' : Fin n}
+    (hij : i ≠ j) (hij' : i' ≠ j') (hi : i = i') (hj : j = j') :
+    shortBlock K hij = shortBlock K hij' := by
+  subst hi
+  subst hj
+  exact congrArg (shortBlock K) (Subsingleton.elim hij hij')
+
+end CFSG.ClassicalInvolution.WeakCT

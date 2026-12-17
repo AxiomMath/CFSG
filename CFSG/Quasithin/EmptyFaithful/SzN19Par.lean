@@ -20,7 +20,7 @@ omit [Finite Ω] in
 theorem isSylowTwoOf_inf_of_normalizes {H N S : Subgroup Ω} (hS : IsSylowTwoOf S H) (hNH : N ≤ H)
     (hSN : S ≤ Subgroup.normalizer (N : Set Ω)) (hHNS : H ≤ N ⊔ S) : IsSylowTwoOf (S ⊓ N) N := by
   have hprod : ∀ h ∈ H, ∃ n ∈ N, ∃ s ∈ S, h = n * s := fun h hh =>
-    exists_mul_of_normalizes hSN (hHNS hh)
+    ABGTheoremB.exists_mul_of_mem_sup hSN (hHNS hh)
   refine ⟨inf_le_right, hS.2.1.to_le inf_le_left, ?_⟩
   have key : ((S ⊓ N).subgroupOf N).index = (S.subgroupOf H).index := by
     unfold Subgroup.index
@@ -33,8 +33,8 @@ theorem isSylowTwoOf_inf_of_normalizes {H N S : Subgroup Ω} (hS : IsSylowTwoOf 
     have hf : Function.Bijective f := by
       constructor
       · intro a b
-        induction a using Quotient.inductionOn' with | _ a => ?_
-        induction b using Quotient.inductionOn' with | _ b => ?_
+        induction a using Quotient.inductionOn with | _ a => ?_
+        induction b using Quotient.inductionOn with | _ b => ?_
         intro hab
         have h1 : (⟨(a : Ω), hNH a.2⟩ : H)⁻¹ * ⟨(b : Ω), hNH b.2⟩ ∈ S.subgroupOf H :=
           QuotientGroup.leftRel_apply.mp (Quotient.exact' hab)
@@ -43,7 +43,7 @@ theorem isSylowTwoOf_inf_of_normalizes {H N S : Subgroup Ω} (hS : IsSylowTwoOf 
         refine Subgroup.mem_subgroupOf.mpr ⟨Subgroup.mem_subgroupOf.mp h1, ?_⟩
         exact N.mul_mem (N.inv_mem a.2) b.2
       · intro q
-        induction q using Quotient.inductionOn' with | _ h => ?_
+        induction q using Quotient.inductionOn with | _ h => ?_
         obtain ⟨n, hn, s, hs, hh⟩ := hprod h h.2
         refine ⟨Quotient.mk'' ⟨n, hn⟩, ?_⟩
         show Quotient.mk'' (⟨n, hNH hn⟩ : H) = Quotient.mk'' h
@@ -172,7 +172,7 @@ theorem card_sup_eq_three_mul {X Y S : Subgroup Ω} (hS : IsSylowTwoOf S X) (hYX
     intro z
     induction z using QuotientGroup.induction_on with
     | H x =>
-      obtain ⟨y, hy, s, hs, hx⟩ := exists_mul_of_normalizes hSY x.2
+      obtain ⟨y, hy, s, hs, hx⟩ := ABGTheoremB.exists_mul_of_mem_sup hSY x.2
       refine ⟨⟨s, hs⟩, ?_⟩
       show (QuotientGroup.mk (⟨s, hSP hs⟩ : ↥P) : ↥P ⧸ Y.subgroupOf P) = QuotientGroup.mk x
       rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]

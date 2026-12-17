@@ -47,6 +47,7 @@ public import Certificates.Certificate117
 public import Certificates.Certificate118
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -82,17 +83,6 @@ theorem closure_xm_simple_eq_top {τ : Tag} {D : MinData τ} (hV : D.Valid) (k :
   intro g hg
   obtain ⟨c, rfl⟩ := (hV.mem_rootGroup k).1 hg
   exact hx γ hγ c
-
-theorem commutatorElement_mul_mul_of_mem_center {G : Type*} [Group G] (a b : G) {z w : G}
-    (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have h1 : ∀ g, z * g * z⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hz g, mul_inv_cancel_right]
-  have h2 : ∀ g, w * g * w⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hw g, mul_inv_cancel_right]
-  calc ⁅a * z, b * w⁆ = a * (z * (b * w) * z⁻¹) * a⁻¹ * (b * w)⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by rw [h1]; group
-    _ = ⁅a, b⁆ := by rw [h2, commutatorElement_def]
 
 section Twist
 
@@ -185,7 +175,7 @@ theorem range_e6IsogenyFixed (hθ : ∀ c, θ (θ c) = c) (hk : 4 ≤ Nat.card k
     have hfix : ⁅g₁, g₂⁆ ∈ fixedGroup k θ := by
       rw [mem_fixedGroup, map_commutatorElement, ← mul_inv_cancel_left g₁ (sigma k θ g₁),
         ← mul_inv_cancel_left g₂ (sigma k θ g₂)]
-      exact commutatorElement_mul_mul_of_mem_center g₁ g₂ hz₁ hz₂
+      exact comm_mul_central g₁ g₂ hz₁ hz₂
     refine ⟨⟨_, hfix⟩, ?_⟩
     rw [e6IsogenyFixed_apply, map_commutatorElement]
     rfl
@@ -245,3 +235,28 @@ theorem twistedE6Isogeny_ne_one (hf : 1 ≤ f) : ∃ g, twistedE6Isogeny p f hf 
   exact e6Isogeny_xm_single_one_ne_one _ i (Subtype.ext h')
 
 end CFSG.LieType.Steinberg.Isogeny
+
+end
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Minuscule
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+variable {k : Type} [Field k] [Finite k]
+
+public theorem e6Isogeny_nt (a : Fin (Tag.rank .E6)) (s : kˣ) :
+    ((Isogeny.e6Isogeny k (e6Data_valid.nt k a s) : ↥(adjointGroup .E6 k)) : ModGL .E6 k) =
+      weylElt .E6 k a s := by
+  rw [weylElt_eq_xUnit_mul]
+  change ((Isogeny.e6Isogeny k (e6Data_valid.xm k (Pi.single a 1) s *
+    e6Data_valid.xm k (-Pi.single a 1) (-((s⁻¹ : kˣ) : k)) *
+      e6Data_valid.xm k (Pi.single a 1) s) : ↥(adjointGroup .E6 k)) : ModGL .E6 k) = _
+  rw [map_mul, map_mul, Isogeny.e6Isogeny_xm_single, Isogeny.e6Isogeny_xm_neg_single,
+    Isogeny.eltElement_simpleRoot_E6, Isogeny.eltElement_neg_simpleRoot_E6]
+  rfl
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw

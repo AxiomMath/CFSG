@@ -21,7 +21,7 @@ theorem fixedCheck_spec :
     (f2Tab ≠ tTab ∧ ∀ y ∈ elemTabs 1, y ≠ tTab → ∃ i ∈ List.range 14,
       normOK (elemTabs 1) (qTab i) = true ∧ M23Sylow.comm (qTab i) tTab = true ∧
         tmul (qTab i) f2Tab = tmul y (qTab i)) := by
-  have h := Certificates.certificate24471
+  have h := CertificateChecks.Batch24471.fixedCheck_0
   simp only [fixedCheck, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   exact ⟨h1, h2, h3⟩

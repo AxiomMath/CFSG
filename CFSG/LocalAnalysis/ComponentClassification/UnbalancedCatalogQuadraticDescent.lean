@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Basic
 public import CFSG.LieType.Universal.Spin.Forms
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -36,7 +37,7 @@ variable (T : V →ₛₗ[(σ : K →+* K)] V)
   zero_mem' := map_zero T
   smul_mem' c v hv := by
     change T ((c : K) • v) = (c : K) • v
-    rw [map_smulₛₗ, show T v = v from hv, RingEquiv.coe_toRingHom, coe_descentField_fixed]
+    rw [map_smulₛₗ, show T v = v from hv, RingHom.coe_coe, coe_descentField_fixed]
 
 variable {T}
 
@@ -60,7 +61,7 @@ theorem mem_descentField_decomp (a : K) :
 
 include hσσ hTT in
 theorem inv_smul_sub_mem_fixSpace (v : V) : (c - σ c)⁻¹ • (v - T v) ∈ fixSpace T := by
-  rw [mem_fixSpace, map_smulₛₗ, map_sub, hTT, RingEquiv.coe_toRingHom, map_inv₀, map_sub, hσσ,
+  rw [mem_fixSpace, map_smulₛₗ, map_sub, hTT, RingHom.coe_coe, map_inv₀, map_sub, hσσ,
     ← neg_sub c, inv_neg, neg_smul, ← smul_neg, neg_sub]
 
 include hσσ hTT hc in
@@ -68,7 +69,7 @@ theorem sub_smul_inv_smul_mem_fixSpace (v : V) :
     v - c • ((c - σ c)⁻¹ • (v - T v)) ∈ fixSpace T := by
   have hw := inv_smul_sub_mem_fixSpace hσσ hTT (c := c) v
   rw [mem_fixSpace] at hw ⊢
-  rw [map_sub, map_smulₛₗ, hw, RingEquiv.coe_toRingHom]
+  rw [map_sub, map_smulₛₗ, hw, RingHom.coe_coe]
   have hc0 : c - σ c ≠ 0 := sub_ne_zero.mpr (Ne.symm hc)
   have key : (c - σ c) • ((c - σ c)⁻¹ • (v - T v)) = v - T v := by
     rw [smul_smul, mul_inv_cancel₀ hc0, one_smul]
@@ -175,7 +176,7 @@ theorem liftBaseChange_fixSpace_bijective [Finite K] [FiniteDimensional K V] :
     refine (Algebra.TensorProduct.basis K (Module.finBasis (descentField σ) (fixSpace T))).ext
       fun i => ?_
     rw [Algebra.TensorProduct.basis_apply, LinearMap.liftBaseChange_tmul, one_smul,
-      LinearEquiv.coe_coe, ← Algebra.TensorProduct.basis_apply, Basis.equiv_apply,
+      LinearEquiv.coe_toLinearMap, ← Algebra.TensorProduct.basis_apply, Basis.equiv_apply,
       Equiv.refl_apply, fixSpaceBasis_apply]
     rfl
   rw [heq]
@@ -230,7 +231,7 @@ include hTQ in
 theorem nondegenerate_descentForm (hQ : (polarBilin Q).Nondegenerate)
     (hspan : Submodule.span K (fixSpace T : Set V) = ⊤) :
     (polarBilin (descentForm hTQ)).Nondegenerate := by
-  refine CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun w hw => ?_
+  refine nondegenerate_polarBilin fun w hw => ?_
   have h : ∀ v, polar Q w v = 0 := by
     intro v
     have hv : v ∈ Submodule.span K (fixSpace T : Set V) := hspan ▸ Submodule.mem_top
@@ -402,12 +403,12 @@ theorem even_quadratic_semilinear_involution_descent [Finite K] [FiniteDimension
     have hv : v ∈ Submodule.span K (W : Set V) := hspan ▸ Submodule.mem_top
     refine eq_of_eq_on_span (Q₁ := Q.comp (ext h : V →ₗ[K] V)) (Q₂ := Q) ?_ ?_ hv
     · intro x hx
-      rw [QuadraticMap.comp_apply, LinearEquiv.coe_coe]
+      rw [QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap]
       have h1 := hext h ⟨x, hx⟩
       simp only at h1
       rw [h1, ← coe_descentForm hTQ, ← coe_descentForm hTQ ⟨x, hx⟩, hh]
     · intro x hx y hy
-      rw [polar_comp_linearMap, LinearEquiv.coe_coe]
+      rw [polar_comp_linearMap, LinearEquiv.coe_toLinearMap]
       have h1 := hext h ⟨x, hx⟩
       have h2 := hext h ⟨y, hy⟩
       simp only at h1 h2

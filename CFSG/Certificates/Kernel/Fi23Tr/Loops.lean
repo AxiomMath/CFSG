@@ -5,6 +5,10 @@ import CFSG.Certificates.Kernel.Fi22LH.Loops
 import CFSG.Certificates.Kernel.Fi22LH.TreeSpec
 import CFSG.Certificates.Kernel.Fi23Tr.TrBFS
 import Mathlib.Data.Finset.Card
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Array.Lemmas_2
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -50,7 +54,7 @@ theorem setFold_spec (P : Nat → Bool) (F : Nat → Nat) (v : UInt32) (N : Nat)
       by_cases e : F n = y
       · subst e
         right
-        rw [ap_set!_self (by rw [h1]; exact hFn), toNat_ofNat' (by omega)]
+        rw [ap_set!_self (by rw [h1]; exact hFn), toNat_ofNat_lt (by omega)]
         exact ⟨by omega, hp, rfl⟩
       · rw [Array.getElem!_set!_ne _ _ _ _ e, ap_set!_ne e]
         rcases h2 y hy with ⟨g1, g2⟩ | ⟨g1, g2, g3⟩
@@ -173,7 +177,7 @@ theorem muPosOf_spec {ord : Array Nat} (hlt : ∀ i < ord.size, ord[i]! < 137632
     ord.size (Nat.le_refl _)
   refine ⟨h1, fun i hi => ?_, h3⟩
   unfold ap
-  rw [h2 i hi, toNat_ofNat' (by omega)]
+  rw [h2 i hi, toNat_ofNat_lt (by omega)]
 
 @[expose] def muStep (O : WOrbit) (o : TrOrb) (D bi rowInv : Table) (v0 h : Nat)
     (s : Array Nat × Array Nat × Array Bool) : Array Nat × Array Nat × Array Bool :=

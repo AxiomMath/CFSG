@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Defs
 import CFSG.GroupTheory.HyperplaneGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.RankThree.GF2n.Tim79a
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_of_odd_card_of_sq_eq_one {N : Subgroup G} (hNodd : Odd (Nat.card N)) {y : G}
-    (hy : y ∈ N) (hy2 : y ^ 2 = 1) : y = 1 := by
-  have hodd : Odd (orderOf y) := Odd.of_dvd_nat hNodd (Subgroup.orderOf_dvd_natCard N hy)
-  have hdvd : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one hy2
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
 
 theorem mem_centralizer_of_commute_of_isTI {B N : Subgroup G} [hNn : N.Normal]
     (hBe : IsElemAbelian 2 B) (hTI : IsTI B) (hNodd : Odd (Nat.card N)) {b n : G} (hb : b ∈ B)
@@ -42,7 +34,7 @@ theorem mem_centralizer_of_commute_of_isTI {B N : Subgroup G} [hNn : N.Normal]
     have h1 : n⁻¹ * (x * n * x⁻¹) ∈ N := mul_mem (inv_mem hn) (hNn.conj_mem n hn x)
     rwa [← mul_assoc, ← mul_assoc] at h1
   have h2 : n⁻¹ * x * n * x⁻¹ = 1 :=
-    eq_one_of_odd_card_of_sq_eq_one hNodd hyN (hBe.2 _ hyB)
+    secTwo_eq_one_of_sq hNodd hyN (hBe.2 _ hyB)
   have h3 : n⁻¹ * x * n = x := mul_inv_eq_one.mp h2
   calc x * n = n * (n⁻¹ * x * n) := by group
     _ = n * x := by rw [h3]

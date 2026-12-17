@@ -4,6 +4,7 @@ public import Certificates.Certificate617001
 public import Certificates.Data.LieSylRootWt
 public import CFSG.Blueprint.ChevalleyRootsInputs
 public import CFSG.LieType.Chevalley.LangRootArithmeticDet
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -19,14 +20,6 @@ def cvL (ℓ r : ℕ) (v : List ℤ) : Fin r → ZMod ℓ := fun i => ((v.getD i
 def gmat (ℓ r : ℕ) (gs : List (List ℤ)) : Matrix (Fin r) (Fin r) (ZMod ℓ) :=
   Matrix.of fun i j => (((gs.getD j []).getD i 0 : ℤ) : ZMod ℓ)
 
-theorem sum_listRange_eq {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) :
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
-
 theorem getD_combo (r : ℕ) (b : List ℤ) (gs : List (List ℤ)) (i : ℕ) :
     (Certificates.Data.LieSylRootWt.combo r b gs).getD i 0 =
       if i < r then Certificates.Data.LieSylRootWt.comboAt r b gs i else 0 := by
@@ -39,7 +32,7 @@ theorem cast_comboAt (ℓ r : ℕ) (b : List ℤ) (gs : List (List ℤ)) (i : �
     ((Certificates.Data.LieSylRootWt.comboAt r b gs i : ℤ) : ZMod ℓ) =
       ∑ j ∈ Finset.range r, ((gs.getD j []).getD i 0 : ZMod ℓ) * ((b.getD j 0 : ℤ) : ZMod ℓ) := by
   unfold Certificates.Data.LieSylRootWt.comboAt
-  rw [Int.cast_list_sum, List.map_map, sum_listRange_eq]
+  rw [Int.cast_list_sum, List.map_map, sum_map_range]
   refine Finset.sum_congr rfl fun j _ => ?_
   simp [mul_comm]
 

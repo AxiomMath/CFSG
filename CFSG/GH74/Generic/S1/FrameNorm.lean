@@ -27,12 +27,12 @@ theorem exists_inv_conj_diag (hchar : ringChar F ≠ 2) {B : GL (Fin 4) F} (hB :
   have hDd : (D : Matrix (Fin 4) (Fin 4) F) = diagonal d := by
     rw [hD]
     ext a c
-    rw [LinearMap.toMatrix_apply, toLin'_apply, hb c, map_smul, Basis.repr_self,
-      Finsupp.smul_apply, Finsupp.single_apply, diagonal_apply]
+    rw [LinearMap.toMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hb c, map_smul, Basis.repr_self,
+      _root_.smul_apply, Finsupp.single_apply, diagonal_apply]
     by_cases hac : a = c
     · subst hac
       simp [hd]
-    · simp [hac, Ne.symm hac]
+    · simp [hac]
   exact ⟨P, k, rfl, by rw [hPD]; exact hDd⟩
 
 theorem diag_three_eq_reflDiag :
@@ -79,7 +79,7 @@ theorem exists_refl_conj (hchar : ringChar F ≠ 2) {ρ : GL (Fin 4) F} (hρ : �
     have hker : LinearMap.ker (toLin' ((-ρ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) - 1) =
         LinearMap.ker (toLin' (ρ : Matrix (Fin 4) (Fin 4) F) + 1) := by
       ext v
-      simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, toLin'_apply,
+      simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
         one_apply_eq_self, Units.val_neg, neg_mulVec]
       rw [← neg_add', neg_eq_zero]
     have hk₁3 : k₁ = 3 := by

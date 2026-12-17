@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Blueprint.Chevalley
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -13,36 +14,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-theorem sec126_mem_sup_zpowers {V' : Subgroup G} {s' : G} (hs'N : s' ∈ normalizer (V' : Set G))
-    (hs' : s' * s' = 1) {y : G} (hy : y ∈ V' ⊔ zpowers s') : y ∈ V' ∨ ∃ v ∈ V', y = v * s' := by
-  have hsi : s'⁻¹ = s' := inv_eq_of_mul_eq_one_right hs'
-  have hconj : ∀ v ∈ V', s' * v * s'⁻¹ ∈ V' := fun v hv =>
-    (Subgroup.mem_normalizer_iff.mp hs'N v).mp hv
-  let W : Subgroup G :=
-    { carrier := {y | y ∈ V' ∨ ∃ v ∈ V', y = v * s'}
-      mul_mem' := by
-        rintro a b (ha | ⟨v1, hv1, rfl⟩) (hb | ⟨v2, hv2, rfl⟩)
-        · exact Or.inl (V'.mul_mem ha hb)
-        · exact Or.inr ⟨a * v2, V'.mul_mem ha hv2, by simp only [mul_assoc]⟩
-        · refine Or.inr ⟨v1 * (s' * b * s'⁻¹), V'.mul_mem hv1 (hconj b hb), ?_⟩
-          group
-        · refine Or.inl ?_
-          have h : v1 * s' * (v2 * s') = v1 * (s' * v2 * s'⁻¹) := by
-            rw [hsi]; simp only [mul_assoc]
-          rw [h]
-          exact V'.mul_mem hv1 (hconj v2 hv2)
-      one_mem' := Or.inl V'.one_mem
-      inv_mem' := by
-        rintro a (ha | ⟨v, hv, rfl⟩)
-        · exact Or.inl (V'.inv_mem ha)
-        · refine Or.inr ⟨s' * v⁻¹ * s'⁻¹, hconj _ (V'.inv_mem hv), ?_⟩
-          rw [mul_inv_rev, inv_mul_cancel_right, hsi] }
-  have hle : V' ⊔ zpowers s' ≤ W := by
-    refine sup_le (fun v hv => Or.inl hv) ?_
-    rw [Subgroup.zpowers_le]
-    exact Or.inr ⟨1, V'.one_mem, by simp⟩
-  exact hle hy
-
 theorem sec126_eq_of_le_sup [Finite G] {V V' : Subgroup G} {s' : G}
     (hV : CFSG.Open.IsElemAbelian 2 V) (hV' : CFSG.Open.IsElemAbelian 2 V')
     (hcV : Nat.card ↥V = 2 ^ 8) (hcV' : Nat.card ↥V' = 2 ^ 8)
@@ -51,7 +22,7 @@ theorem sec126_eq_of_le_sup [Finite G] {V V' : Subgroup G} {s' : G}
     (hC : Nat.card ↥(V' ⊓ centralizer ({s'} : Set G)) ≤ 16) : V = V' := by
   by_contra hne
   have hnle : ¬ V ≤ V' := fun h => hne (Subgroup.eq_of_le_of_card_ge h (by rw [hcV, hcV']))
-  obtain ⟨x0, hx0V, hx0n⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨x0, hx0V, hx0n⟩ := not_le_iff_exists_mem_notMem.mp hnle
   obtain ⟨v0, hv0, hx0⟩ : ∃ v ∈ V', x0 = v * s' := by
     rcases sec126_mem_sup_zpowers hs'N hs' (hle hx0V) with h | h
     · exact absurd h hx0n

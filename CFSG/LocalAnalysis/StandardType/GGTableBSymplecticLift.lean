@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,26 +23,6 @@ theorem inv_commutator_of_central {u v : G} (hc : u * v * u⁻¹ * v⁻¹ ∈ Su
       = ((u * v * u⁻¹ * v⁻¹) * u⁻¹) * (v * u * v⁻¹) := by group
     _ = (u⁻¹ * (u * v * u⁻¹ * v⁻¹)) * (v * u * v⁻¹) := by rw [e]
     _ = 1 := by group
-
-theorem pow_conj_eq_of_central {u v : G} (hc : u * v * u⁻¹ * v⁻¹ ∈ Subgroup.center G) (n : ℕ) :
-    u ^ n * v * (u ^ n)⁻¹ = (u * v * u⁻¹ * v⁻¹) ^ n * v := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hcn : (u * v * u⁻¹ * v⁻¹) ^ n ∈ Subgroup.center G := Subgroup.pow_mem _ hc n
-    have e := Subgroup.mem_center_iff.mp hcn u
-    calc u ^ (n + 1) * v * (u ^ (n + 1))⁻¹ = u * (u ^ n * v * (u ^ n)⁻¹) * u⁻¹ := by group
-      _ = u * ((u * v * u⁻¹ * v⁻¹) ^ n * v) * u⁻¹ := by rw [ih]
-      _ = (u * (u * v * u⁻¹ * v⁻¹) ^ n) * v * u⁻¹ := by group
-      _ = ((u * v * u⁻¹ * v⁻¹) ^ n * u) * v * u⁻¹ := by rw [e]
-      _ = (u * v * u⁻¹ * v⁻¹) ^ (n + 1) * v := by rw [pow_succ]; group
-
-theorem conj_mul_central {z a g : G} (hz : z ∈ Subgroup.center G) :
-    (z * a) * g * (z * a)⁻¹ = a * g * a⁻¹ := by
-  have e := Subgroup.mem_center_iff.mp hz (a * g * a⁻¹)
-  calc (z * a) * g * (z * a)⁻¹ = z * (a * g * a⁻¹) * z⁻¹ := by group
-    _ = (a * g * a⁻¹) * z * z⁻¹ := by rw [← e]
-    _ = a * g * a⁻¹ := by group
 
 theorem commutator_mul_central {z₁ z₂ a b : G} (h₁ : z₁ ∈ Subgroup.center G)
     (h₂ : z₂ ∈ Subgroup.center G) :

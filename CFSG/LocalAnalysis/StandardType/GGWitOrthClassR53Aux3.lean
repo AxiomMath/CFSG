@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthClassR53Aux2
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthCoord
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -9,19 +10,11 @@ namespace CFSG.StandardType.ZS
 
 open Subgroup
 
-theorem owR53_polar_wss {K : Type*} [CommRing K] {d : ℕ} (w : Fin d → K) (x y : Fin d → K) :
-    QuadraticMap.polar (QuadraticMap.weightedSumSquares K w) x y =
-      2 * ∑ i, w i * (x i * y i) := by
-  simp only [QuadraticMap.polar, QuadraticMap.weightedSumSquares_apply, smul_eq_mul,
-    Pi.add_apply, Finset.mul_sum, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  ring
-
 theorem owR53_orthRefl_wss {K : Type*} [Field K] {d : ℕ} (w : Fin d → K) (c : K)
     (a v : Fin d → K) (hc : c ≠ 0) (hQa : QuadraticMap.weightedSumSquares K w a = c) :
     owCr_orthRefl (QuadraticMap.weightedSumSquares K w) a (by rw [hQa]; exact hc) v =
       v - ((2 * c⁻¹) * ∑ i, w i * (v i * a i)) • a := by
-  rw [owCr_orthRefl_apply, QuadraticMap.polarBilin_apply_apply, owR53_polar_wss, hQa,
+  rw [owCr_orthRefl_apply, QuadraticMap.polarBilin_apply_apply, owPo_polar_weightedSumSquares, hQa,
     div_eq_mul_inv]
   congr 1
   ring_nf

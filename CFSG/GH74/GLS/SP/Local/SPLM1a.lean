@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.SP.Local.SPLWt6
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -74,23 +78,6 @@ theorem R₁_comm (hs : SPLSetup D.toSPLNot0) (h3 : SPL3M2 D) :
   intro a ha b hb
   exact (mem_centralizer_iff.mp (hR hb) a ha)
 
-omit [Finite G] in
-theorem normalizer_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    B ≤ normalizer (A : Set G) := by
-  intro b hb
-  rw [mem_normalizer_iff]
-  intro g
-  have hc : ∀ a ∈ A, ∀ c ∈ B, c * a * c⁻¹ = a := fun a ha c hc => by
-    rw [← h a ha c hc]; group
-  constructor
-  · intro hg
-    rw [hc g hg b hb]; exact hg
-  · intro hg
-    have := hc _ hg b⁻¹ (B.inv_mem hb)
-    have e : b⁻¹ * (b * g * b⁻¹) * b⁻¹⁻¹ = g := by group
-    rw [e] at this
-    rw [this]; exact hg
-
 theorem X₁_inf_R₂ (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (h3 : SPL3M2 D) :
     D.X₁ ⊓ D.R₂ = ⊥ := by
   rcases inf_irred (irred_X₁ D hs h1 h3) (H_R₂ D hs h1 h3) h3.H_X₁ with h | h
@@ -117,15 +104,15 @@ theorem R₁_card_three (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (
   have c := R₁_comm D hs h3
   have hX12 : D.X₁ ⊓ D.X₂ = ⊥ := X₁_inf_X₂ D hs h3
   have h12 : Nat.card ↥(D.X₁ ⊔ D.X₂ : Subgroup G) = D.q ^ 2 := by
-    have hn := normalizer_of_commute (A := D.X₁) (B := D.X₂)
+    have hn := LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (A := D.X₁) (B := D.X₂)
       (fun a ha b hb => c a (D.X₁_le_R₁ ha) b (D.X₂_le_R₁ hb))
-    have := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hn
+    have := GroupTheory.card_sup_mul_card_inf_of_normalizes hn
     rw [hX12, Subgroup.card_bot, h3.X₁_card, X₂_card D h3] at this
     rw [pow_two]; omega
   have hX3 : (D.X₁ ⊔ D.X₂) ⊓ D.X₃ = ⊥ := by
     rw [eq_bot_iff]
     rintro y ⟨hy12, hy3⟩
-    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := mem_sup_of_commute
+    obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha b hb => X₁_comm_X₂ D hs h3 a ha b hb) hy12
     have hx₁R : x₁ ∈ D.R₂ := by
       have : x₁ = (x₁ * x₂) * x₂⁻¹ := by group
@@ -140,9 +127,9 @@ theorem R₁_card_three (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (
     have hx2 : x₂ = 1 := Subgroup.mem_bot.mp this
     subst hx2
     simp
-  have hn2 := normalizer_of_commute (A := D.X₁ ⊔ D.X₂) (B := D.X₃)
+  have hn2 := LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (A := D.X₁ ⊔ D.X₂) (B := D.X₃)
     (fun a ha b hb => c a (sup_le (D.X₁_le_R₁) (D.X₂_le_R₁) ha) b (D.X₃_le_R₁ hb))
-  have := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hn2
+  have := GroupTheory.card_sup_mul_card_inf_of_normalizes hn2
   rw [hX3, Subgroup.card_bot, h12, X₃_card D h3] at this
   show Nat.card ↥(D.X₁ ⊔ D.X₂ ⊔ D.X₃ : Subgroup G) = D.q ^ 3
   rw [pow_succ]; omega
@@ -151,9 +138,9 @@ theorem R₁_exp (hs : SPLSetup D.toSPLNot0) (h3 : SPL3M2 D) : ∀ x ∈ D.R₁,
   have c := R₁_comm D hs h3
   intro x hx
   have hx' : x ∈ (D.X₁ ⊔ D.X₂ : Subgroup G) ⊔ D.X₃ := hx
-  obtain ⟨u, hu, x₃, hx₃, rfl⟩ := mem_sup_of_commute
+  obtain ⟨u, hu, x₃, hx₃, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun a ha b hb => c a (sup_le (D.X₁_le_R₁) (D.X₂_le_R₁) ha) b (D.X₃_le_R₁ hb)) hx'
-  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := mem_sup_of_commute
+  obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun a ha b hb => X₁_comm_X₂ D hs h3 a ha b hb) hu
   have h12 : Commute x₁ x₂ := X₁_comm_X₂ D hs h3 x₁ hx₁ x₂ hx₂
   have h13 : Commute x₁ x₃ := h3.X₁_X₃ x₁ hx₁ x₃ hx₃
@@ -218,7 +205,7 @@ theorem R₁_normal_P (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (h3
     intro h hh n hn
     rw [hN] at hn ⊢
     refine ⟨?_, hHP h hh n hn.2⟩
-    apply mem_normalizer_of_conj_le
+    apply od_mem_normalizer_of_conj_subset
     intro r hr
     have hr' : h⁻¹ * r * h ∈ D.R₁ := by
       have := hHR h⁻¹ (D.H.inv_mem hh) r hr
@@ -245,12 +232,12 @@ theorem R₁_normal_P (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (h3
       omega
     have hlt' := Group.normalizerCondition_of_isNilpotent (D.R₁.subgroupOf D.P)
       (lt_top_iff_ne_top.mpr hne)
-    obtain ⟨y, hy, hyn⟩ := IsConcreteLE.exists_of_lt hlt'
-    rw [IsConcreteLE.lt_iff_le_and_exists]
+    obtain ⟨y, hy, hyn⟩ := exists_mem_notMem_of_lt hlt'
+    rw [lt_iff_le_and_exists_mem_notMem]
     refine ⟨hRN, (y : G), ?_, ?_⟩
     · rw [hN]
       refine ⟨?_, y.2⟩
-      apply mem_normalizer_of_conj_le
+      apply od_mem_normalizer_of_conj_subset
       intro r hr
       have := (mem_normalizer_iff.mp hy ⟨r, D.R₁_le_P hr⟩).mp (by
         rw [Subgroup.mem_subgroupOf]; exact hr)

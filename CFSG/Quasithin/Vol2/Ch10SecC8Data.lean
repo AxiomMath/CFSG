@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecC8Coord
 public import CFSG.Quasithin.Vol2.Ch10SecC8T1
 public import CFSG.Quasithin.Vol2.Ch10SecC8V2
 public import CFSG.Quasithin.Vol2.Ch10SecCL3F
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 

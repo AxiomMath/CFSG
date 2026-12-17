@@ -23,7 +23,7 @@ theorem lowerTwE6_holds :
   obtain ⟨d, hv, hP, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.exists_lieIndex hcat
   obtain ⟨q, rfl, hq2, hq3⟩ := hP
   set dd : TauCeti.ValidLieTypeIndex := ⟨.twistedE6 q, hv⟩ with hdd
-  have := finite_fixedField dd
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField dd
   have : Fintype dd.fixedField := Fintype.ofFinite _
   have hchar : dd.characteristic = q.p := TauCeti.LieTypeIndex.characteristic_twistedE6 q
   have h3 : q.p ^ q.exponent % 3 = 2 := by

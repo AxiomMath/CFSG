@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB71Step1
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7NPMatch
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitIntrinsic
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -42,8 +44,8 @@ theorem false_of_sl2_conj (hS : SchreierFor Blueprint.Catalog)
     group
   have hCmap : (centralizer ({b} : Set X) ⊓ centralizer ({δ} : Set X)).map φ.toMonoidHom =
       centralizer ({a} : Set X) ⊓ centralizer ({z} : Set X) := by
-    rw [Subgroup.map_inf _ _ _ φ.injective, CatFactsSp4.map_centralizer_singleton,
-      CatFactsSp4.map_centralizer_singleton, hφa, hφb, inf_comm]
+    rw [Subgroup.map_inf _ _ _ φ.injective, map_centralizer_singleton_eq,
+      map_centralizer_singleton_eq, hφa, hφb, inf_comm]
   have hN'pc : IsPComponent 2 ((N.map φ.toMonoidHom).subgroupOf (centralizer ({a} : Set X) ⊓
       centralizer ({z} : Set X))) := by
     have h1 := CatFactsSp4.isPComponent_map_subgroupOf 2 φ hNX hN
@@ -74,7 +76,7 @@ theorem false_of_sl2_conj (hS : SchreierFor Blueprint.Catalog)
     rw [hbot] at hcen
     exact mem_bot.mp hcen
   have hsch : LBalance.SchreierSections ↥(centralizer ({a} : Set X)) :=
-    schreierSections_of_isKGroupCat hS (isKGroupCat_of_ne_top' hK hCa)
+    schreierSections_of_isKGroupCat hS (EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hCa)
   have hzC : z ∈ centralizer ({a} : Set X) := hJa hzJ
   have hN'L : N.map φ.toMonoidHom ≤ layerIn (centralizer ({a} : Set X)) := by
     have h1 := lBalancePLayer_inf_centralizer_le_of_sections (p := 2) hsch hzC

@@ -192,7 +192,7 @@ theorem card_offender [Finite V] {G : Subgroup (MulAut V)} (hOff : IsFFStarOffen
 theorem card_D_mul_le [Finite V] (P : B72Hyp H A a I) :
     Nat.card ↥(Dsub a I) * Nat.card ↥((I ⊔ I.map a.toMonoidHom) ⊓ fixV A) ≤
       Nat.card ↥(I ⊔ I.map a.toMonoidHom) := by
-  have h1 := B1More.card_map_mul_card_inf_ker (I ⊔ I.map a.toMonoidHom) (psiHom a)
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom (I ⊔ I.map a.toMonoidHom) (psiHom a)
   have h2 : Nat.card ↥(Dsub a I) ≤ Nat.card ↥((I ⊔ I.map a.toMonoidHom).map (psiHom a)) :=
     Subgroup.card_le_of_le (Subgroup.map_mono le_sup_left)
   have h3 : Nat.card ↥((I ⊔ I.map a.toMonoidHom) ⊓ fixV A) ≤

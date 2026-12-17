@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.Background.RonanE111Quot
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Vol2.Ch11SecBNPStar
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -39,18 +45,6 @@ theorem isSubnormal_map_inf_normal {Y N : Subgroup G} [N.Normal] (hNY : N ≤ Y)
     have := key b⁻¹ hbinv _ ha
     simpa [mul_assoc] using this
 
-
-theorem mem_normalizer_map_subtype_iff {Y : Subgroup G} (H : Subgroup ↥Y) (g : ↥Y) :
-    g ∈ Subgroup.normalizer (H : Set ↥Y) ↔
-      (g : G) ∈ Subgroup.normalizer ((H.map Y.subtype : Subgroup G) : Set G) := by
-  have h1 : H.map Y.subtype ≤ Y := Subgroup.map_subtype_le H
-  have h2 := Subgroup.subgroupOf_normalizer_eq h1
-  have h4 : (H.map Y.subtype).subgroupOf Y = H :=
-    Subgroup.comap_map_eq_self_of_injective Y.subtype_injective H
-  rw [h4] at h2
-  have h3 : g ∈ (Subgroup.normalizer ((H.map Y.subtype : Subgroup G) : Set G)).subgroupOf Y ↔
-      g ∈ Subgroup.normalizer (H : Set ↥Y) := by rw [h2]
-  exact (Subgroup.mem_subgroupOf.symm.trans h3).symm
 
 theorem HypT.of_overgroup [Finite G] {n : ℕ} {T N Y : Subgroup G} [N.Normal] (hNY : N ≤ Y)
     (hTY : T ≤ Y) (hY2 : ∀ y ∈ Y, ∃ e : ℕ, y ^ 2 ^ e ∈ N)
@@ -158,7 +152,7 @@ theorem HypT.of_overgroup [Finite G] {n : ℕ} {T N Y : Subgroup G} [N.Normal] (
     ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψs), fun m => rfl⟩
   have hsM : IsSimpleGroup (↥M ⧸ K.subgroupOf M) := (MulEquiv.isSimpleGroup_congr e).mpr hsimple
-  have hnabM := quotNonabelian e hnab
+  have hnabM := exists_noncomm_of_mulEquiv e hnab
   have hb := h M K hKM' hMsub hTKn hsM hnabM
   have hSM : (T ⊓ Subgroup.normalizer (M : Set G) ⊓ Subgroup.normalizer (K : Set G)) ≤
       Subgroup.normalizer (M : Set G) := fun x hx => (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp hx).1).2
@@ -207,7 +201,7 @@ theorem HypT.of_overgroup [Finite G] {n : ℕ} {T N Y : Subgroup G} [N.Normal] (
     · have hex : (QuotientGroup.mk x' : ↥M' ⧸ K'.subgroupOf M') = e (QuotientGroup.mk m) := by
         rw [he]
         exact hm.symm
-      rw [hex, quotCongrApply, hm_y2, he]
+      rw [hex, congr_apply_mk, hm_y2, he]
       refine QuotientGroup.eq.mpr (Subgroup.mem_subgroupOf.mpr (hmemK' _ ?_))
       have hm' : ((j m : ↥M') : ↥Y)⁻¹ * (x' : ↥Y) ∈ K' := by
         have := QuotientGroup.eq.mp hm
@@ -276,7 +270,7 @@ theorem HypT.of_overgroup [Finite G] {n : ℕ} {T N Y : Subgroup G} [N.Normal] (
         Subgroup.normalizer (K' : Set ↥Y)),
         ∀ α, Induces M K g α → Induces M' K' g' (MulAut.congr e α) := by
     intro g hg
-    obtain ⟨m, hm, s, hs, rfl⟩ := quotSupMul hSM hg
+    obtain ⟨m, hm, s, hs, rfl⟩ := SBd8.mem_sup_of_le_normalizer hSM hg
     obtain ⟨⟨hsT, hsM⟩, hsK⟩ := Subgroup.mem_inf.mp hs |>.imp_left Subgroup.mem_inf.mp
     have hsMY : (⟨s, hTY hsT⟩ : ↥Y) ∈ Subgroup.normalizer (M' : Set ↥Y) :=
       (mem_normalizer_map_subtype_iff M' _).mpr (hN1 s hsT hsM)
@@ -296,7 +290,7 @@ theorem HypT.of_overgroup [Finite G] {n : ℕ} {T N Y : Subgroup G} [N.Normal] (
       ∃ g ∈ M ⊔ (T ⊓ Subgroup.normalizer (M : Set G) ⊓ Subgroup.normalizer (K : Set G)),
         ∀ α', Induces M' K' g' α' → Induces M K g ((MulAut.congr e).symm α') := by
     intro g' hg'
-    obtain ⟨m', hm', s', hs', rfl⟩ := quotSupMul hSM' hg'
+    obtain ⟨m', hm', s', hs', rfl⟩ := SBd8.mem_sup_of_le_normalizer hSM' hg'
     exact hInd2 ⟨m', hm'⟩ s' hs'
   have hfM : Finite (MulAut (↥M ⧸ K.subgroupOf M)) := quotFiniteMulAut _
   have hfM' : Finite (MulAut (↥M' ⧸ K'.subgroupOf M')) := quotFiniteMulAut _

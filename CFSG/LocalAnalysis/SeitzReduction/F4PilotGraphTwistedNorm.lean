@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphTwistedModel
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphParamMain
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphUnitaryMain
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearUnitaryField_2
 
 public section
 
@@ -14,8 +16,7 @@ open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.Quasithin (perfectCore)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer
-  (fixedField_charP fixedField_finite)
+open CFSG.ComponentClassification.UnbalancedCatalog.UnitaryFieldTransfer (fixedField_finite)
 open CFSG.LieType.Steinberg.TwistedE6 (fixedGroup)
 
 local instance f4PilotGraphTwistedNormNeZeroRank : NeZero Tag.F4.rank := ⟨by decide⟩
@@ -49,7 +50,7 @@ theorem exists_normalized_coverU {f : ℕ} {F : Type} [Field F] (h : UnitaryFiel
     ∃ Φ' : uGroup6 h →* G, Φ'.range = Φ₁.range ∧ Φ'.ker ≤ center (uGroup6 h) ∧
       (∀ g, t * Φ' g * t⁻¹ = Φ' (barSU6 h g)) ∧
       ∀ s : StatedSp 3 h.fixedField, Φ' (uEmbed6 h s) = levi6Hom e ε s := by
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   have := finite_gramSU h ((graphGram6 F : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F)
   have hfix : fixedSubgroup (barSU6 h) = (uEmbed6 h).range := fixedSubgroup_barSU6 h
@@ -154,9 +155,9 @@ theorem exists_twParamX_normalized_X {t : G} {f : ℕ} (hw : F4Work L K t f) (hf
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   obtain ⟨F, _, _, hF, Φ₀, hE₀, hker₀⟩ := exists_su6_cover_neighbourCore hw hf e (by decide) hX
-  have : CharP F 2 := charP_two_of_natCard_eq_two_pow (f := 2 * f) (by
+  have : CharP F 2 := charTwo_of_natCard_eq_two_pow (f := 2 * f) (by
     rw [hF, ← pow_mul, mul_comm])
-  have h : UnitaryFieldData 2 f F := unitaryFieldData_of_card (by omega) hF
+  have h : UnitaryFieldData 2 f F := LocalAnalysis.GLTheoremA.Y10F.unitaryFieldData_of_card (by omega) hF
   have eS : StatedSU 6 (2 ^ f) F = gramSU h ((1 : GL (Fin 6) F) : Matrix (Fin 6) (Fin 6) F) := by
     rw [Units.val_one]
     exact unitarySU_eq_gramSU h 6
@@ -184,7 +185,7 @@ theorem exists_twParamX_normalized_X {t : G} {f : ℕ} (hw : F4Work L K t f) (hf
     rw [← hΨ, hβ]
   have hD : perfectCore (Φ₂.range ⊓ centralizer ({t} : Set G)) = neighbourLeviG e .X := by
     rw [hE₂, perfectCore_neighbourCore_inf_centralizer_X hw hf e, neighbourLeviG_eq_modelToG]
-  have := fixedField_charP h
+  have := Quasithin.H13.U4Par.charP_fixedField h
   have := fixedField_finite h
   obtain ⟨ε⟩ := graphTorus_nonempty_ringEquiv h.card_fixedField hw.card_eq
   obtain ⟨Φ', hr', hk', hc', hn'⟩ := exists_normalized_coverU h e ε Φ₂ hker₂ hc hD
@@ -211,7 +212,7 @@ theorem exists_twParamX_normalized {t : G} {f : ℕ} (hw : F4Work L K t f) (hf :
   rcases hN with rfl | rfl
   · obtain ⟨F, i1, i2, i3, h, ε, ΦX, hr, hk', hc, hn⟩ := exists_twParamX_normalized_X hw hf e hk
     exact ⟨F, i1, i2, i3, h, ε, e, ΦX, rfl, hr, hk', hc, hn⟩
-  · have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := charP_two_of_natCard_eq_two_pow hw.card_eq
+  · have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := charTwo_of_natCard_eq_two_pow hw.card_eq
     obtain ⟨F, i1, i2, i3, h, ε, ΦX, hr, hk', hc, hn⟩ :=
       exists_twParamX_normalized_X hw hf _ ((hr8Kind_Y_iff_X e).1 hk)
     exact ⟨F, i1, i2, i3, h, ε, _, ΦX, ⟨inferInstance, rfl⟩, by rw [hr, neighbourCore_Y_eq_X],

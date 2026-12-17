@@ -59,7 +59,7 @@ theorem actHom_fix_V₂ (h : IsDecP T M H p H₀ H₁ H₂ t) {s : G} (hs : s �
     ∀ x ∈ imageOTwoQuot (oTwoUpper H) (oTwoUpper H₂), actHom (oTwoUpper H) ⟨s, hsN⟩ x = x := by
   intro x hx
   obtain ⟨k, hkK, hk, rfl⟩ := mem_imageOTwoQuot_iff.mp hx
-  rw [actHom_mk, QuotientGroup.eq, mem_pCore_iff_coe]
+  rw [actHom_mk, QuotientGroup.eq, ASVolI.burnsideJ7_mem_pCore_iff]
   have hconj : s * k * s⁻¹ ∈ oTwoUpper H := (Subgroup.mem_normalizer_iff.mp hsN k).mp hkK
   show (s * k * s⁻¹)⁻¹ * k ∈ pCoreOf 2 (oTwoUpper H)
   refine (mem_pCoreOf_oTwoUpper_iff H).mpr
@@ -75,7 +75,7 @@ theorem actHom_inv_V₁ [NeZero p] (hp : Odd p) (h : IsDecP T M H p H₀ H₁ H�
       actHom (oTwoUpper H) ⟨s, hsN⟩ x = x⁻¹ := by
   intro x hx
   obtain ⟨k, hkK, hk, rfl⟩ := mem_imageOTwoQuot_iff.mp hx
-  rw [actHom_mk, ← QuotientGroup.mk_inv, QuotientGroup.eq, mem_pCore_iff_coe]
+  rw [actHom_mk, ← QuotientGroup.mk_inv, QuotientGroup.eq, ASVolI.burnsideJ7_mem_pCore_iff]
   have hconj : s * k * s⁻¹ ∈ oTwoUpper H := (Subgroup.mem_normalizer_iff.mp hsN k).mp hkK
   show (s * k * s⁻¹)⁻¹ * k⁻¹ ∈ pCoreOf 2 (oTwoUpper H)
   refine (mem_pCoreOf_oTwoUpper_iff H).mpr

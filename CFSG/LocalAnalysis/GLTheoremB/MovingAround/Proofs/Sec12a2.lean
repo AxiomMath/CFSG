@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec12a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,39 +15,11 @@ section Subnormal
 
 variable {G : Type} [Group G]
 
-theorem subgroupOf_inf_normal {H M Y : Subgroup G} (hH : (H.subgroupOf M).Normal) :
-    ((H ⊓ Y).subgroupOf (M ⊓ Y)).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hn' : (n : G) ∈ H ⊓ Y := Subgroup.mem_subgroupOf.1 hn
-  have hm : (n : G) ∈ M := (inf_le_left : M ⊓ Y ≤ M) n.2
-  have hgM : (g : G) ∈ M := (inf_le_left : M ⊓ Y ≤ M) g.2
-  have hgY : (g : G) ∈ Y := (inf_le_right : M ⊓ Y ≤ Y) g.2
-  have h1 : (g : G) * n * (g : G)⁻¹ ∈ H := by
-    have := hH.conj_mem ⟨n, hm⟩ (Subgroup.mem_subgroupOf.2 hn'.1) ⟨g, hgM⟩
-    simpa using Subgroup.mem_subgroupOf.1 this
-  have h2 : (g : G) * n * (g : G)⁻¹ ∈ Y :=
-    Y.mul_mem (Y.mul_mem hgY hn'.2) (Y.inv_mem hgY)
-  refine Subgroup.mem_subgroupOf.2 ?_
-  simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-  exact ⟨h1, h2⟩
-
-theorem isSubnormal_inf {J X : Subgroup G} (h : IsSubnormal J X) (Y : Subgroup G) :
-    IsSubnormal (J ⊓ Y) (X ⊓ Y) := by
-  induction h with
-  | refl H => exact IsSubnormal.refl _
-  | step hHM hnorm _ ih =>
-    exact IsSubnormal.step (inf_le_inf_right _ hHM) (subgroupOf_inf_normal hnorm) ih
-
 theorem isSubnormal_trans {A B : Subgroup G} (h : IsSubnormal A B) :
     ∀ {C : Subgroup G}, IsSubnormal B C → IsSubnormal A C := by
   induction h with
   | refl H => exact fun hC => hC
   | step hAM hnorm _ ih => exact fun hC => IsSubnormal.step hAM hnorm (ih hC)
-
-theorem isSubnormal_le {A B : Subgroup G} (h : IsSubnormal A B) : A ≤ B := by
-  induction h with
-  | refl H => exact le_rfl
-  | step hHM _ _ ih => exact hHM.trans ih
 
 theorem mem_sup_of_le_normalizer {K X P : Subgroup G} (hPK : P ≤ K)
     (hXK : K ≤ Subgroup.normalizer (X : Set G)) {x : G} (hx : x ∈ X ⊔ P) :
@@ -66,10 +40,6 @@ theorem mem_sup_of_le_normalizer {K X P : Subgroup G} (hPK : P ≤ K)
   have hXS : X ≤ S := fun u hu => ⟨u, hu, 1, P.one_mem, by simp⟩
   have hPS : P ≤ S := fun p hp => ⟨1, X.one_mem, p, hp, by simp⟩
   exact (sup_le hXS hPS) hx
-
-theorem isSubnormal_of_normal {V K : Subgroup G} (hVK : V ≤ K) (hV : (V.subgroupOf K).Normal) :
-    IsSubnormal V K :=
-  IsSubnormal.step hVK hV (IsSubnormal.refl K)
 
 end Subnormal
 
@@ -98,10 +68,6 @@ theorem le_pCoreOf_of_isSubnormal_aux {p : ℕ} [Fact p.Prime] {M H : Subgroup G
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf p Mb)
     exact hYZ.trans (ih _ hZ hZM1 hM1)
 
-theorem le_pCoreOf_of_isSubnormal {p : ℕ} [Fact p.Prime] {X H : Subgroup G}
-    (h : IsSubnormal X H) (hX : IsPGroup p X) : X ≤ CFSG.Open.pCoreOf p H :=
-  le_pCoreOf_of_isSubnormal_aux h X hX le_rfl Subgroup.le_normalizer
-
 end PCore
 
 section Tof
@@ -112,7 +78,7 @@ omit [Finite G] in
 theorem normalizer_tof (M : Subgroup G) (a : G) {k : G} (hkM : k ∈ M) (hka : k ∈ Cg a) :
     k ∈ Subgroup.normalizer ((Tof p M a : Subgroup G) : Set G) :=
   CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _
-    (Sec12a.mem_normalizer_inf (le_normalizer_alphaOf p M hkM) (Subgroup.le_normalizer hka))
+    (WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_alphaOf p M hkM) (Subgroup.le_normalizer hka))
 
 end Tof
 
@@ -128,21 +94,21 @@ theorem core_inf_le_pCoreOf_Cg2 (a e : G) :
   · intro x hx
     exact ⟨hx.2, CFSG.LieType.BorelTits.pCoreOf_le 2 _ hx.1⟩
   · intro k hk
-    exact Sec12a.mem_normalizer_inf (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Cg e) hk.2)
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (Cg e) hk.2)
       (Subgroup.le_normalizer hk.1)
 
 theorem pCoreOf_inf_le_pCoreOf_Cg2 {J : Subgroup G} (a e : G) (hJ : IsSubnormal J (Cg e)) :
     CFSG.Open.pCoreOf 2 (J ⊓ Cg a) ≤ CFSG.Open.pCoreOf 2 (Cg2 e a) := by
-  have hK : IsSubnormal (J ⊓ Cg a) (Cg e ⊓ Cg a) := isSubnormal_inf hJ (Cg a)
+  have hK : IsSubnormal (J ⊓ Cg a) (Cg e ⊓ Cg a) := ComponentClassification.GSThmB.Eight2.Three.open_inf hJ (Cg a)
   have hVK : IsSubnormal (CFSG.Open.pCoreOf 2 (J ⊓ Cg a)) (J ⊓ Cg a) :=
-    isSubnormal_of_normal (CFSG.LieType.BorelTits.pCoreOf_le 2 (J ⊓ Cg a))
+    GLTheoremA.S11.y10xB_isSubnormal_of_normal_in (CFSG.LieType.BorelTits.pCoreOf_le 2 (J ⊓ Cg a))
       ((Subgroup.normal_subgroupOf_iff_le_normalizer
         (CFSG.LieType.BorelTits.pCoreOf_le 2 (J ⊓ Cg a))).2
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (J ⊓ Cg a)))
   have hV : IsSubnormal (CFSG.Open.pCoreOf 2 (J ⊓ Cg a)) (Cg e ⊓ Cg a) :=
     isSubnormal_trans hVK hK
   rw [Sec12a.cg2_eq_inf, inf_comm (Cg a) (Cg e)]
-  exact le_pCoreOf_of_isSubnormal hV (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (J ⊓ Cg a))
+  exact AGLEmbedding.SubnormalCommute.le_pCoreOf_of_isSubnormal hV (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (J ⊓ Cg a))
 
 end Core
 
@@ -164,7 +130,7 @@ theorem caseB122i_of_inputs (hBlock : BlockLayer) : Sec12a.CaseB122i := by
   have hPe : (⨆ (J : Subgroup G) (_ : J ≤ alphaOf p M ∧ IsSubnormal J (Cg e)),
       CFSG.Open.pCoreOf 2 (J ⊓ Cg a)) ≤ Cg e :=
     iSup₂_le fun J hJ =>
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_left).trans (isSubnormal_le hJ.2)
+      ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_left).trans (UniquenessCase.UC22.uc22p22a_le_of_isSubnormal hJ.2)
   have hPa : (⨆ (J : Subgroup G) (_ : J ≤ alphaOf p M ∧ IsSubnormal J (Cg e)),
       CFSG.Open.pCoreOf 2 (J ⊓ Cg a)) ≤ Cg a :=
     iSup₂_le fun J _ => (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_right

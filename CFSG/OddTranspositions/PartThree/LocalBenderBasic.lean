@@ -3,14 +3,12 @@ module
 public import CFSG.Timmesfeld.Bridge.Asc72Local
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.Timmesfeld.Bridge.Asc72Lift
 public import CFSG.Timmesfeld.Bridge.Asc73Quotient
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
 
@@ -41,7 +39,7 @@ theorem eq_mul_mul_of_mul_mul_mem {z u v : G} (hD : IsOddTransp D)
   have hv2 : v * v = 1 := hD.mul_self_eq_one hv.1
   have huv2 : (u * v) * (u * v) = 1 := by
     rw [← pow_two]
-    exact (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one hu2 hv2).mp hc
+    exact (commute_iff_sq_eq_one hu2 hv2).mp hc
   calc z = (u * v) * (u * v) * z := by rw [huv2, one_mul]
     _ = u * v * (u * v * z) := by group
 

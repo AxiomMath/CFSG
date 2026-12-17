@@ -9,6 +9,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate8107 : CFSG.RankThree.Co2.JHypFacts := KernelSpor.Co2JRank.jHypFacts
-
 end Certificates

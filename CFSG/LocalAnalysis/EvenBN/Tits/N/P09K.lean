@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.S56P517
 public import CFSG.LocalAnalysis.EvenBN.Tits.S56Kappa
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,10 +17,6 @@ section P09K
 
 variable {G : Type} [Group G] [Finite G] {d : Data G}
 
-
-theorem node09K_pv9_mem_F (d : Data G) : d.pv 9 ∈ d.F :=
-  Data.mem_liftSub.2 ⟨_, Model.parrottV_mem_parrottF (by simp), Model.parrottF_le_titsD
-    (Model.parrottV_mem_parrottF (by simp)), rfl⟩
 
 theorem node09K_pv9_mem_E (d : Data G) : d.pv 9 ∈ d.E := by
   have h : Model.parrottV 9 ∈ Model.hatE :=
@@ -140,7 +137,7 @@ theorem node09K_exists_Z_pv9 (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (h
   obtain ⟨x, hxV, hxε⟩ := hd.s56_V_eps_surj h49 hz (d.pv 9) (node09K_pv9_mem_E d)
   have hxQ0 : x ∈ d.s56Q0 := hd.s56_Q_le_Q0 hxV.1
   have hxN : x ∈ d.N :=
-    (hd.s56_mem_N_iff_eps h49 hxQ0).2 (by rw [hxε]; exact node09K_pv9_mem_F d)
+    (hd.s56_mem_N_iff_eps h49 hxQ0).2 (by rw [hxε]; exact KappaA.pv9_mem_F d)
   have hxP0 : x ∈ d.s56P0 := hd.s56_Q2_inf_N_le_P0 h49 hxV.2 hxN
   have hxP10 : x ∈ d.s56P10 :=
     (hd.s56_mem_P10_iff h49 hxP0).2 (Data.s56_V_comm_E hxV hd.s56_pv10_mem_E)
@@ -154,9 +151,9 @@ theorem node09T_eq_F (h49 : d.Thm49Statement) (hd : d.Hyp) {z₀ : G} (hz : d.S5
   have hyt : d.s56Y * d.t = d.t * d.s56Y := mem_centralizer_singleton_iff.1 (mem_inf.1 hyNC).2
   refine node09K_eq_F_of_mem h49 hd (fun f hf => hf.1) (fun u hu => ⟨d.s56_U10_le_F hu, 1,
     one_mem _, u⁻¹, inv_mem hu, by rw [hd.s56_eps_one, inv_mul_cancel]⟩)
-    (node09K_pv9_mem_F d) (node09K_pv9_not_mem_U10 d)
-    ⟨node09K_pv9_mem_F d, x, hxZ, 1, one_mem _, by rw [hxε, one_mul]⟩ ?_
-  refine ⟨hd.s56_N_conj_F h49 hyN (node09K_pv9_mem_F d), d.s56Y * x * d.s56Y⁻¹,
+    (KappaA.pv9_mem_F d) (node09K_pv9_not_mem_U10 d)
+    ⟨KappaA.pv9_mem_F d, x, hxZ, 1, one_mem _, by rw [hxε, one_mul]⟩ ?_
+  refine ⟨hd.s56_N_conj_F h49 hyN (KappaA.pv9_mem_F d), d.s56Y * x * d.s56Y⁻¹,
     node09Z_conj h49 hd hyN hxZ, 1, one_mem _, ?_⟩
   rw [hd.s56_eps_conj hyt, hxε, one_mul]
 

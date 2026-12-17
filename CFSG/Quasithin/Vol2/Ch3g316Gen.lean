@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3nCore
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Quasithin.Vol2.Ch3g316Ker
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -74,7 +75,7 @@ theorem exists_good_subgroup (hmp : MinParabolic H T M₂)
     simpa using ((hmemD x).1 hx).2 1 B.one_mem
   have hBD : B ≤ Subgroup.normalizer (D : Set G) := by
     intro z hz
-    refine B6.mem_normalizer_of_forall_mem (fun x hx => ?_) (fun x hx => ?_)
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) (fun x hx => ?_)
     · obtain ⟨hxP, hxΓ⟩ := (hmemD x).1 hx
       refine (hmemD _).2 ⟨(Subgroup.mem_normalizer_iff.mp hz.2 x).mp hxP, fun y hy => ?_⟩
       have := hxΓ (y * z) (B.mul_mem hy hz)
@@ -101,7 +102,7 @@ theorem exists_good_subgroup (hmp : MinParabolic H T M₂)
       have h2 := (Subgroup.mem_normalizer_iff.mp (hΓT ht) _).mp h1
       have e : t * (t⁻¹ * y * t * x * (t⁻¹ * y * t)⁻¹) * t⁻¹ = y * (t * x * t⁻¹) * y⁻¹ := by group
       rwa [e] at h2
-    exact B6.mem_normalizer_of_forall_mem (fun x hx => key t ht x hx)
+    exact r5e_mem_normalizer_of_conj (fun x hx => key t ht x hx)
       (fun x hx => by simpa using key t⁻¹ (T.inv_mem ht) x hx)
   have hRD : R ⊓ P ≤ D := by
     intro x hx
@@ -126,7 +127,7 @@ theorem exists_good_subgroup (hmp : MinParabolic H T M₂)
     intro t ht ⟨j, hj, c, hc, hjc⟩ y hy
     have htP : t ∈ P := ht
     have hcH : c ∈ H := pCoreOf_le 2 H hc
-    have hcT : c ∈ T := B6.pCoreOf_two_le_of_isSylowTwoOf hmp.isSylow hc
+    have hcT : c ∈ T := pCoreOf_le_of_isSylowTwoOf hmp.isSylow hc
     have hjR : j ∈ R := hJR hj
     have hQΓ : R ⊓ pCoreOf 2 H ≤ Γ := inf_le_left.trans hRΓ
     have hQT : R ⊓ pCoreOf 2 H ≤ T := inf_le_left.trans hRT
@@ -273,7 +274,7 @@ theorem gen316_of_gen (hmp : MinParabolic H T M₂) (hns : ¬ Group.IsSolvable �
   have hN₀D : (R ⊓ pCoreOf 2 H) ⊓ K ≤ D := fun x hx => hRD ⟨hx.1.1, hx.2⟩
   have hPle : P ≤ D := sylow_le_of_central_quotient hPsyl (twoResidual_twoResidual H) hDP
     (fun x hx => hDN ⟨hTH hx.1, Subgroup.le_normalizer hx⟩) hN₀K hN₀D
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hPsyl) hcomm hPD
+    (pCoreOf_le_of_isSylowTwoOf hPsyl) hcomm hPD
   exact hPle.trans hDΓ
 
 end CFSG.Quasithin.Ch3g316

@@ -46,14 +46,9 @@ theorem not_mem_centralizer_of_not_inner {L : Subgroup G} {w : G}
   calc w * x * w⁻¹ = x * w * w⁻¹ := by rw [this]
     _ = 1 * x * 1⁻¹ := by group
 
-theorem statedClassicalModel_of_lieModel_psu3 {X : Type} [Group X] {f : ℕ}
-    (h : LieModel X .PSU 3 2 f) :
-    CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSU 3 2 f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
 theorem exists_benderType_of_lieModel_psu3 {X : Type} [Group X] {f : ℕ} (hf : 2 ≤ f)
     (h : LieModel X .PSU 3 2 f) : ∃ e : ℕ, BenderType X f 3 e := by
-  obtain ⟨e⟩ := GMS78.nonempty_mulEquiv_psu3_of_stated hf (statedClassicalModel_of_lieModel_psu3 h)
+  obtain ⟨e⟩ := GMS78.nonempty_mulEquiv_psu3_of_stated hf (LocalAnalysis.EvenBN.GMSK.statedClassicalModel_of_lieModel_PSU3 h)
   have hmodel : CFSG.Theory.Comparator.PSU3Model f = CFSG.Open.PSU3 2 f :=
       CFSG.Models.benderPSU3Model_eq_psu3 f
   exact ⟨_, BenderType.unitary (K := X) f hf (e.trans (MulEquiv.subgroupCongr hmodel.symm))⟩

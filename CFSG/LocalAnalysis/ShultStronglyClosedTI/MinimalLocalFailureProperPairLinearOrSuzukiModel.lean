@@ -124,6 +124,6 @@ theorem proper_pair_hull_linear_aligned
   exact proper_pair_hull_aligned_iso h hcomm hsmallerR1 hbeta ht hproper hO e S₀
     (CFSG.GorensteinWalter.psl2ProjectiveInfinity k) hS₀ htwo'
     (CFSG.GorensteinWalter.psl2ProjectiveInfinity k) (CFSG.GorensteinWalter.psl2ProjectiveZero k)
-    LinearModel.infinity_ne_zero
+    QuasithinUnique.Setup.SL2Modules.infinity_ne_zero
 
 end CFSG.ShultStronglyClosedTI.ProperPairModel

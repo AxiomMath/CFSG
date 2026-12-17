@@ -32,7 +32,7 @@ theorem cf22Any_spec {t i : ℕ} : ∀ {m : ℕ}, cf22Any T A Y t i m = true →
   | 0, h => Bool.noConfusion h
   | m + 1, h => by
     unfold cf22Any at h
-    rcases bIf_iff.1 h with ⟨hc, -⟩ | ⟨-, h'⟩
+    rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h with ⟨hc, -⟩ | ⟨-, h'⟩
     · exact ⟨m, by omega, hc⟩
     · obtain ⟨c, hc, hl⟩ := cf22Any_spec (m := m) h'
       exact ⟨c, by omega, hl⟩
@@ -63,7 +63,7 @@ theorem invFixOK_of (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true) (hG :
   have e1 : (64 * i + t) % 64 = t := by omega
   have e2 : (64 * i + t) / 64 = i := by omega
   rw [sq1M_eq hG hy ht hi]
-  rcases bIf_iff.1 h1 with ⟨hq, h⟩ | ⟨hq, -⟩
+  rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h1 with ⟨hq, h⟩ | ⟨hq, -⟩
   · change cf22Any T A Y ((64 * i + t) % 64) ((64 * i + t) / 64) 1024 = true at h
     rw [e1, e2] at h
     obtain ⟨c, hc, hl⟩ := cf22Any_spec h

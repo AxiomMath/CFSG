@@ -50,7 +50,7 @@ theorem act_of_rows {s : ℕ} (hs : s < 2) {R : Array ℕ}
   have hR : ∀ k < 22, row 22 (SR s) k = (transposeRows 22 R)[k]?.getD 0 := fun k hk => by
     rw [← Nat.eq_of_beq_eq_true (allN_spec h k hk)]
     exact (land_mask_eq_row M22_eq (SR s) k).symm
-  rw [vecMulN_eq_vmul hR, ← (get_rep hr (by rw [V_size]; exact hi)).2]
+  rw [vecMulN_eq_vmul hR, ← (get_rep hr (by rw [CertificateChecks.KernelSpor.Co2Faith.size_ok]; exact hi)).2]
   rfl
 
 open CFSG.KC.Enum CFSG.KS.Co2M CertificateChecks.KernelSporSch.Co2M in

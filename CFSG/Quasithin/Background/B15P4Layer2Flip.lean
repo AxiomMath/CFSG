@@ -50,7 +50,7 @@ theorem flip_core_false [Finite F] [CharP F 2] [Module.Finite F P]
     intro z
     refine LinearMap.congr_fun (f := (cj a₀).toLinearMap)
       (g := (TensorProduct.comm F P P).toLinearMap) (TensorProduct.ext' fun p q => ?_) z
-    simp only [LinearEquiv.coe_coe, hcj_a₀, TensorProduct.comm_tmul]
+    simp only [LinearEquiv.coe_toLinearMap, hcj_a₀, TensorProduct.comm_tmul]
     rw [show α (β p) = p from LinearEquiv.congr_fun hw1 p]
   have hcj_b : ∀ b ∈ B, ∃ x y : P ≃ₗ[F] P, ∀ p q, cj b (p ⊗ₜ[F] q) = x p ⊗ₜ[F] y q := by
     intro b hb

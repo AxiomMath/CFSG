@@ -281,7 +281,7 @@ public theorem normalPSL2_involutionCentralizer_oddFitting_image_le_pslRange
   have hNker : N ≤ pGammaL2LinearKernel K A := by
     by_contra hnle
     have hproj : ∃ n : N, SemidirectProduct.rightHom (n : PGammaL2 K) ≠ 1 := by
-      rcases IsConcreteLE.not_le_iff_exists.mp hnle with ⟨n, hnN, hnker⟩
+      rcases not_le_iff_exists_mem_notMem.mp hnle with ⟨n, hnN, hnker⟩
       refine ⟨⟨n, hnN⟩, ?_⟩
       intro hright
       apply hnker
@@ -295,12 +295,12 @@ public theorem normalPSL2_involutionCentralizer_oddFitting_image_le_pslRange
     let U0 : Subgroup (PGammaL2 K) := U0U.map U.subtype
     have hU0leU : U0 ≤ U := Subgroup.map_subtype_le U0U
     have hU0normU : IsNormalIn U0 U :=
-      fstar_characteristic_subgroupOf_map_normal_in
+      characteristic_subgroupOf_map_normal_in
         (pPrimeCore_characteristic (p := p) (G := U)) ⟨le_rfl, by
           intro a ha x hx
           exact U.mul_mem (U.mul_mem ha hx) (U.inv_mem ha)⟩
     have hU0normA : IsNormalIn U0 A :=
-      fstar_characteristic_subgroupOf_map_normal_in
+      characteristic_subgroupOf_map_normal_in
         (pPrimeCore_characteristic (p := p) (G := U)) hUnormA
     have hU0card : Nat.card U0 = Nat.card U0U :=
       Subgroup.card_map_of_injective U.subtype_injective

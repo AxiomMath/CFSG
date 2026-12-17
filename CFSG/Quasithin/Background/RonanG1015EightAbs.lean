@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.G12Rad
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,11 +14,6 @@ open CFSG.Quasithin.G11
 
 variable {U : Type} [AddCommGroup U] [Module (ZMod 2) U] {f : LinearMap.BilinForm (ZMod 2) U}
   {q : U → ZMod 2}
-
-theorem eq_of_add_eq_zero' {a b : U} (h : a + b = 0) : a = b := by
-  calc a = a + (b + b) := by rw [g12_vadd_self, add_zero]
-    _ = (a + b) + b := by rw [add_assoc]
-    _ = b := by rw [h, zero_add]
 
 theorem f_map_of_mem_orthSub (hq : ∀ x y, q (x + y) = q x + q y + f x y) {g : GLV U}
     (hg : g ∈ orthSub q) (x y : U) : f (g x) (g y) = f x y := by
@@ -39,16 +36,16 @@ theorem eq_one_of_fix_perp [Finite U] (hf : IsSymplectic f)
   have hmem : g x + x ∈ f.orthogonal (perp f v) := by
     rw [LinearMap.BilinForm.mem_orthogonal_iff]
     intro n hn
-    exact hperp n (mem_perp_iff.1 hn)
+    exact hperp n (G11.mem_perp_iff_decomp.1 hn)
   rw [hf.orthogonal_perp v] at hmem
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmem
-  rcases g12_eq_zero_or_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [zero_smul] at hc
-    exact eq_of_add_eq_zero' hc.symm
+    exact char2_eq_of_add_eq_zero hc.symm
   · rw [one_smul] at hc
     exfalso
     have hgx : g x = x + v := by
-      calc g x = g x + (x + x) := by rw [g12_vadd_self, add_zero]
+      calc g x = g x + (x + x) := by rw [add_self_V, add_zero]
         _ = x + (g x + x) := by abel
         _ = x + v := by rw [hc]
     by_cases hxv : f v x = 0
@@ -72,7 +69,7 @@ theorem exists_dual_perp {v w : U} (hvp : v ∈ perp f v) (hwp : w ∈ perp f v)
     rw [Submodule.mem_span_singleton]
     exact ⟨c, congrArg Subtype.val hc⟩
   obtain ⟨φ, hφ1, hφ2⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hx inferInstance
-  refine ⟨φ, ?_, g12_eq_one_of_ne_zero _ hφ1⟩
+  refine ⟨φ, ?_, zmod2_eq_one _ hφ1⟩
   have : φ ⟨v, hvp⟩ ∈ (Submodule.span (ZMod 2) {(⟨v, hvp⟩ : perp f v)}).map φ :=
     Submodule.mem_map_of_mem (Submodule.mem_span_singleton_self _)
   rw [hφ2] at this
@@ -120,7 +117,7 @@ theorem fixed_of_mem_Q {w : U} (hw : ∀ y ∈ Q, y w = w) : w = 0 ∨ w = v := 
     have hws : w ∉ Submodule.span (ZMod 2) {v} := by
       intro h
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 h
-      rcases g12_eq_zero_or_one c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · rw [zero_smul] at hc
         exact hcon.1 hc.symm
       · rw [one_smul] at hc
@@ -134,7 +131,7 @@ theorem fixed_of_mem_Q {w : U} (hw : ∀ y ∈ Q, y w = w) : w = 0 ∨ w = v := 
     have : w + v = w := h1.symm
     simpa using this
   · exfalso
-    have hfv : f v w = 1 := g12_eq_one_of_ne_zero _ (fun h => hwp (mem_perp_iff.2 h))
+    have hfv : f v w = 1 := zmod2_eq_one _ (fun h => hwp (G11.mem_perp_iff_decomp.2 h))
     obtain ⟨u₀, hu₀p, hu₀s⟩ := exists_perp_not_span S.hf S.hv0 S.hd
     obtain ⟨φ, hφv, hφu⟩ := exists_dual_perp S.hvp hu₀p hu₀s
     obtain ⟨y, hyQ, hy⟩ := S.hfull.2 φ hφv
@@ -159,7 +156,7 @@ theorem conj_mem_Q {g : GLV U} (hg : g ∈ orthSub q) (hgv : g v = v) {y : GLV U
   obtain ⟨φ, hφv, hφ⟩ := S.hfull.1 y hy
   have hginv : ∀ u ∈ perp f v, (g⁻¹ : GLV U) u ∈ perp f v := by
     intro u hu
-    rw [mem_perp_iff] at hu ⊢
+    rw [G11.mem_perp_iff_decomp] at hu ⊢
     have h1 := f_map_of_mem_orthSub S.hq hg v ((g⁻¹ : GLV U) u)
     have h2 : g ((g⁻¹ : GLV U) u) = u := by simp
     rw [hgv, h2, hu] at h1
@@ -189,7 +186,7 @@ theorem conj_mem_Q {g : GLV U} (hg : g ∈ orthSub q) (hgv : g v = v) {y : GLV U
         (Subgroup.mul_mem _ (Subgroup.mul_mem _ hg (S.hQO hy)) (Subgroup.inv_mem _ hg))
     · intro u hu
       show y'.symm ((g * y * g⁻¹) u) = u
-      rw [e1 u (mem_perp_iff.2 hu)]
+      rw [e1 u (G11.mem_perp_iff_decomp.2 hu)]
       simp
   rw [← inv_mul_eq_one.1 hkey]
   exact hy'Q

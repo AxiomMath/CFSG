@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.T2KR.P53Final
 public import CFSG.CGT.PushingUpLit.T2KR.P53NatBlocks
 public import CFSG.CGT.PushingUpLit.CGT6.EightOneCore
 public import CFSG.CGT.PushingUpLit.T2KR.P53Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -55,7 +56,7 @@ theorem exists_maximal_nat_above : ∀ (k : ℕ) (Y : Subgroup G), Nat.card G - 
     rcases hYZ with h | ⟨a, b, φ, F, -, hnat, -, -, hle, -⟩
     · exact absurd h.symm hne
     · have hlt : Y < Z := lt_of_le_of_ne hle (Ne.symm hne)
-      have hcard : Nat.card Y < Nat.card Z := card_lt_of_lt hlt
+      have hcard : Nat.card Y < Nat.card Z := r889_card_lt_of_lt hlt
       have hZG : Nat.card Z ≤ Nat.card G := Subgroup.card_le_card_group Z
       obtain ⟨W, hZW, hWmax, hW⟩ := ih (Nat.card G - Nat.card Z) (by omega) Z rfl hZ
       refine ⟨W, hle.trans hZW, hWmax, Or.inr ?_⟩
@@ -70,7 +71,7 @@ theorem print53_of_natCore (hbhs : BHSLocalCStar) (h616 : AschbacherSixSixteenNo
     CFSG.CGT.PushingUpLit.T2K.Print53 := by
   intro G _ _ L M T n h hT hTM hu hnoG4
   have := h.simple
-  obtain ⟨T', rfl⟩ := exists_sylow_of_isSylowOf_top hT
+  obtain ⟨T', rfl⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hT
   obtain ⟨I, H, S, Y, L', hc, hY, hmax, hYG⟩ := exists_setup hbhs h616 hBS h T' hu
   have hKG : ∀ N' : Subgroup G, IsMaximalTwoLocal N' → CFSG.IsKGroup ↥N' := fun N' hN' =>
     isKGroup_of_isMaximalTwoLocal h.kproper hN'

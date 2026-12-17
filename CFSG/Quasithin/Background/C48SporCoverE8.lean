@@ -42,6 +42,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -90,10 +91,6 @@ theorem conj_pow_injective {y t : X} (hy : y ^ 7 = 1) (hyt : y * t * y⁻¹ ≠ 
         = (y ^ j)⁻¹ * ((y ^ j * y ^ (i - j)) * t * (y ^ j * y ^ (i - j))⁻¹) * y ^ j := by group
       _ = t := by rw [← hi', hij]; group
 
-theorem conj_pow_mem {N : Subgroup X} {y t : X} (hyN : y ∈ Subgroup.normalizer (N : Set X))
-    (htN : t ∈ N) (j : ℕ) : y ^ j * t * (y ^ j)⁻¹ ∈ N :=
-  (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ hyN j) t).mp htN
-
 theorem exists_conj_pow_eq {N : Subgroup X} (hN8 : Nat.card N = 8) {y t : X} (hy : y ^ 7 = 1)
     (hyN : y ∈ Subgroup.normalizer (N : Set X)) (htN : t ∈ N) (hyt : y * t * y⁻¹ ≠ t) {n : X}
     (hn : n ∈ N) (hn1 : n ≠ 1) : ∃ j : ℕ, j < 7 ∧ y ^ j * t * (y ^ j)⁻¹ = n := by
@@ -105,7 +102,7 @@ theorem exists_conj_pow_eq {N : Subgroup X} (hN8 : Nat.card N = 8) {y t : X} (hy
     apply hyt
     group
   let f : Option (Option (Fin 7)) → ↥N := fun o =>
-    o.elim 1 fun o' => o'.elim ⟨n, hn⟩ fun j => ⟨_, conj_pow_mem hyN htN j⟩
+    o.elim 1 fun o' => o'.elim ⟨n, hn⟩ fun j => ⟨_, conj_pow_mem_of_mem_normalizer hyN htN j⟩
   have hf : Function.Injective f := by
     have hne1 : ∀ j : ℕ, y ^ j * t * (y ^ j)⁻¹ ≠ 1 := fun j h => ht1 (by
       have := congrArg (fun z => (y ^ j)⁻¹ * z * y ^ j) h
@@ -171,16 +168,6 @@ theorem mem_of_central_of_simple {B : Type*} [Group B] {N : Subgroup B} [N.Norma
     exact hu b
   rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at h1
   exact h1
-
-theorem center_eq_bot_of_not_prime {Q : Type*} [Group Q] [Finite Q] (hs : IsSimpleGroup Q)
-    (h : ¬ (Nat.card Q).Prime) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h0 | h0
-  · exact h0
-  · exfalso
-    have hcomm : ∀ a b : Q, a * b = b * a := fun a b =>
-      Subgroup.mem_center_iff.1 (h0 ▸ Subgroup.mem_top b) a
-    let _ : CommGroup Q := { ‹Group Q› with mul_comm := hcomm }
-    exact h (IsSimpleGroup.prime_card (α := Q))
 
 theorem sq_eq_of_section {B N : Subgroup X} (hBN : B ≤ Subgroup.normalizer (N : Set X))
     (hNB : N ≤ B) (hNc : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a) (hN2 : ∀ a ∈ N, a * a = 1)

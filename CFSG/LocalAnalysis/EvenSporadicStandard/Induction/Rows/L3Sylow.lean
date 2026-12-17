@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SecOdd
 public import CFSG.LieType.Steinberg.CentralExt.GriessNativeModels
 public import CFSG.RankThree.PartTwo.KFacts.KS44Multiplier
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -18,22 +20,20 @@ def l3MatA : Matrix (Fin 3) (Fin 3) K := !![1, 1, 0; 0, 1, 0; 0, 0, 1]
 
 def l3MatB : Matrix (Fin 3) (Fin 3) K := !![1, 0, 0; 0, 1, 1; 0, 0, 1]
 
-theorem two_eq_zero_of_charP : (2 : K) = 0 := CharP.cast_eq_zero K 2
-
 theorem l3MatA_mul_self : (l3MatA : Matrix (Fin 3) (Fin 3) K) * l3MatA = 1 := by
-  have h2 := two_eq_zero_of_charP (K := K)
+  have h2 := RankThree.GF2n.Smith81.seg_two (K := K)
   ext i j
   fin_cases i <;> fin_cases j <;> simp [l3MatA, Matrix.mul_apply, Fin.sum_univ_three];
     linear_combination h2
 
 theorem l3MatB_mul_self : (l3MatB : Matrix (Fin 3) (Fin 3) K) * l3MatB = 1 := by
-  have h2 := two_eq_zero_of_charP (K := K)
+  have h2 := RankThree.GF2n.Smith81.seg_two (K := K)
   ext i j
   fin_cases i <;> fin_cases j <;> simp [l3MatB, Matrix.mul_apply, Fin.sum_univ_three];
     linear_combination h2
 
 theorem l3MatAB_pow_four : ((l3MatA : Matrix (Fin 3) (Fin 3) K) * l3MatB) ^ 4 = 1 := by
-  have h2 := two_eq_zero_of_charP (K := K)
+  have h2 := RankThree.GF2n.Smith81.seg_two (K := K)
   have e : ((l3MatA : Matrix (Fin 3) (Fin 3) K) * l3MatB) ^ 4 =
       ((l3MatA * l3MatB) * (l3MatA * l3MatB)) * ((l3MatA * l3MatB) * (l3MatA * l3MatB)) := by
     rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq]
@@ -113,7 +113,7 @@ end Matrices
 theorem sylowNonabelian_of_lieModel_psl_three {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 1 ≤ n)
     (h : LieModel X .PSL 3 2 n) : SylowNonabelian X := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.CentralExt.GriessNative.classical_of_lieModel h (by decide)
+    LieModel.statedClassicalModel h (by decide)
   have : CharP K 2 :=
     CFSG.LieType.Steinberg.CentralExt.GriessNative.charP_two_of_card hn hK rfl
   let e' : X ≃* CFSG.Assembly.RankThreeEven.projSL 3 K :=

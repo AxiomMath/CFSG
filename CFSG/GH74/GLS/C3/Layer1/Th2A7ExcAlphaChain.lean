@@ -57,8 +57,8 @@ structure ChainData {G : Type*} [Group G] (C K : Subgroup G) (psi : G → Perm (
   hj : j = 2 ∨ j = 3 ∨ j = 6 ∨ j = 7
   τ₀_sq : τ₀ * τ₀ = 1
   τ₀_comm : ∀ k : Fin 8, τ₀ * a7P k = a7P k * τ₀
-  card1 : (a7P j * τ₀).support.card = τ₀.support.card
-  card2 : (a7P 1 * τ₀).support.card = (a7P i * τ₀).support.card
+  card1 : (a7P j * τ₀).supportFinset.card = τ₀.supportFinset.card
+  card2 : (a7P 1 * τ₀).supportFinset.card = (a7P i * τ₀).supportFinset.card
 
 namespace ChainData
 

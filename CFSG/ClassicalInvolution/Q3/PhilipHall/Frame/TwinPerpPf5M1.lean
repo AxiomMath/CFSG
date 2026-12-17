@@ -84,11 +84,11 @@ noncomputable def muGroupConjEquiv [Finite G] (hΩ : HypOmegaMod Ω) (g : G) (W 
         show nquotConj g (conjSub_sup_OCW g W) (piG W m) ∈ _
         rw [nquotConj_piG g W hmN]
         refine piG_mem_muGroup ?_
-        rw [← conjSub_MGrp hΩ, ← conjSub_OCW, ← Asc77.conjSub_sup]
+        rw [← conjSub_MGrp hΩ, ← conjSub_OCW, ← Disconnected.AschTight.Sec7.conjSub_sup_eq]
         exact conj_mem_conjSub hm
       · intro hq
         obtain ⟨m', hm', rfl⟩ := mem_muGroup_iff.mp hq
-        rw [← conjSub_MGrp hΩ, ← conjSub_OCW, ← Asc77.conjSub_sup, mem_conjSub_iff] at hm'
+        rw [← conjSub_MGrp hΩ, ← conjSub_OCW, ← Disconnected.AschTight.Sec7.conjSub_sup_eq, mem_conjSub_iff] at hm'
         refine ⟨piG W (g⁻¹ * m' * g), piG_mem_muGroup hm', ?_⟩
         have hmN : g⁻¹ * m' * g ∈ Subgroup.normalizer (W : Set G) :=
           MGrp_sup_le_normalizer Ω W hm'

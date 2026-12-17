@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapN9XN
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Lemma44
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -67,7 +69,7 @@ private theorem odd_dvd_card_zstar_aux {Q : Type} [Group Q] [Finite Q] {d : ℕ}
     (h : d ∣ Nat.card (Q ⧸ pPrimeCore 2 Q)) : d ∣ Nat.card (Q ⧸ Open.fusionZStar Q) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hZ : IsPGroup 2 (center (Q ⧸ pPrimeCore 2 Q)) :=
-    GrSLit.GrS4.isPGroup_center_quotient Q
+    FooteLit.isPGroup_center_quotient_pPrimeCore Q
   have hcop : Nat.Coprime d (Nat.card (center (Q ⧸ pPrimeCore 2 Q))) := by
     refine Nat.coprime_of_dvd fun p hp hpd hpZ => ?_
     have : Fact p.Prime := ⟨hp⟩
@@ -126,11 +128,11 @@ theorem ExactData.dvd_card (hs : Setting t J n e E D M) (hn : n = 9)
   have hL₁pc : IsPComponent 2 ((GSLit.fixedLayer M (zpowers f)).subgroupOf
       (Hn E ⊓ centralizer ({f} : Set X))) := hL₁data.2.1
   set σ := ρ ⟨f, hfN⟩
-  have h5 : 5 ≤ n - σ.support.card := by omega
+  have h5 : 5 ≤ n - σ.supportFinset.card := by omega
   have hQsimple := ExactRho.isSimpleGroup_altFixPerm h5
   have hQnc := ExactRho.exists_not_comm_altFixPerm h5
   have hQcard : Nat.card (ExactRho.altFixPerm σ) = 60 := by
-    have h2 : 2 ≤ n - σ.support.card := by omega
+    have h2 : 2 ≤ n - σ.supportFinset.card := by omega
     rw [ExactRho.card_altFixPerm h2, h4, show n - 4 = 5 by omega]; norm_num [Nat.factorial]
   have hLQ : ∀ (z : X) (hz : z ∈ L), ρ ⟨z, hLN hz⟩ ∈ ExactRho.altFixPerm σ := fun z hz =>
     ExactRho.rho_mem_altFixPerm hs hx hρ hz
@@ -195,7 +197,7 @@ theorem ExactData.dvd_card (hs : Setting t J n e E D M) (hn : n = 9)
     have h3 : s ∈ core (centralizer ({f} : Set X)) :=
       pPrimeCore_le_of_isPComponent hx.NC hx.Npc h2
     have h6 : t * s * t⁻¹ ∈ core (centralizer ({f} : Set X)) :=
-      (mem_normalizer_iff.mp (Sol78.le_normalizer_map_subtype
+      (mem_normalizer_iff.mp (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype
         (pPrimeCore 2 ↥(centralizer ({f} : Set X))) (hx.t_mem_centralizer hs)) s).mp h3
     rw [MonoidHom.mem_ker, hΨ]
     exact Prod.ext (ExactRho.rho_eq_one_of_mem_core hs hn hx hρ h3 (hSNm hsS))

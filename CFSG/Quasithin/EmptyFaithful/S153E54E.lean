@@ -167,19 +167,7 @@ theorem mem_T_of_alpha_eq_one (h113 : StageLemma14113) (cx : Ctx15350 T Mc M V�
   have hyO : y ∈ pCoreOf 2 (Y153 Mc M) := by
     rw [cx.r49.case_one.1]
     exact ⟨hy, hyC⟩
-  exact T.mul_mem (pCoreOf_Y_le_T cx hyO) (U_le_T cx hu)
-
-theorem exists_Z_gen (cx : Ctx15350 T Mc M V₁ V₂ t) :
-    ∃ z ∈ quasithinOmegaOneCenter T, z ≠ 1 ∧ ∀ w ∈ quasithinOmegaOneCenter T, w = 1 ∨ w = z := by
-  have h := cx.hF.card_V₁
-  rw [Nat.card_eq_two_iff' (1 : ↥(quasithinOmegaOneCenter T))] at h
-  obtain ⟨y, hy, huniq⟩ := h
-  refine ⟨y, y.2, fun h1 => hy (Subtype.ext h1), fun w hw => ?_⟩
-  by_cases h1 : w = 1
-  · exact Or.inl h1
-  · right
-    have := huniq ⟨w, hw⟩ (fun h => h1 (congrArg Subtype.val h))
-    exact congrArg Subtype.val this
+  exact T.mul_mem (S153E59.pCoreOf_Y_le_T cx hyO) (U_le_T cx hu)
 
 theorem U_centralizes_Z (cx : Ctx15350 T Mc M V₁ V₂ t) {u z : G} (hu : u ∈ UH153 T M V₁ Mc)
     (hz : z ∈ quasithinOmegaOneCenter T) : u * z * u⁻¹ = z := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146R5
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -41,11 +42,11 @@ theorem swap (h : IsDec12 T M H p H₀ H₁ H₂ t) : IsDec12 T M H p H₀ H₂ 
       rank₁ := h.rank₂
       rank₂ := h.rank₁ }
   intro hmem
-  have h1 : conjSub t⁻¹ H₂ = H₂ := conjSub_eq_of_mem_normalizer hmem
+  have h1 : conjSub t⁻¹ H₂ = H₂ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' hmem
   have h12 : H₁ = H₂ := by rw [← hconj, h1]
   apply h.t_not
   have h2 : conjSub t H₁ = H₁ := by rw [← h.conj, ← h12]
-  exact CosetGeom.mem_normalizer_of_conjSub_eq h2
+  exact SBc13.mem_normalizer_of_conjSub_eq_self h2
 
 theorem inf_normalizer_eq (h : IsDec12 T M H p H₀ H₁ H₂ t) (hTH : T ≤ H) :
     T ⊓ Subgroup.normalizer (H₁ : Set G) = T ⊓ H₀ :=
@@ -91,7 +92,7 @@ theorem conjSub_uHi_of_not_mem (S : Setting146 G T M) {PQ : Subgroup G} (hred : 
     (fun ht0 => h.t_not (h.H₀_le_normalizer_H₁ ht0))
   have e : s = (s * t⁻¹) * t := by group
   rw [e, conjSub_mul, h.conjSub_uHi hred]
-  exact conjSub_eq_of_mem_normalizer (h.le_normalizer_uHi₂ S hred hst)
+  exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.le_normalizer_uHi₂ S hred hst)
 
 theorem centralizerMod_le (S : Setting146 G T M) {PQ : Subgroup G} (hred : IsRedCE T M H PQ p)
     (h : IsDec12 T M H p H₀ H₁ H₂ t) {u : G} (hu : u ∈ uHi T M H H₁)

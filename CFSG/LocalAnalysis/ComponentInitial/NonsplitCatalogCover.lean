@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.NonsplitCatalogModel
 public import CFSG.LocalAnalysis.ComponentInitial.NonsplitCatalogRadical
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticSixCoverRadical
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverHigherField
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -30,11 +32,6 @@ theorem comap_le_of_le_closure {S : Set X} {H : Subgroup X} (hH : H ≤ Subgroup
   have hk : p⁻¹ * x ∈ P := hker (by rw [MonoidHom.mem_ker, map_mul, map_inv, hpx, inv_mul_cancel])
   have h := P.mul_mem hp hk
   rwa [mul_inv_cancel_left] at h
-
-include hC in
-theorem comm_eq_of_map_eq {x x' y y' : E} (hx : θ x = θ x') (hy : θ y = θ y') :
-    ⁅x, y⁆ = ⁅x', y'⁆ :=
-  LinearCover.HeisenbergRoots.commutatorElement_eq_of_map_eq θ (fun _ hz => hC hz) hx hy
 
 theorem exists_pow_conj_eq {g m c w : E} {W : Subgroup E} (hc : c ∈ Subgroup.center E)
     (hW : ∀ v ∈ W, g * v * g⁻¹ ∈ W) (hw : w ∈ W) (h : g * m * g⁻¹ = c * w * m) (n : ℕ) :
@@ -224,7 +221,7 @@ theorem eq_one_of_mem_conjComm (h2 : IsPGroup 2 θ.ker) {s : Kˣ} {t₀ : E}
   have hcen := hC hgm
   rw [Subgroup.mem_bot.mp hv, mul_one, ← Subgroup.mem_center_iff.mp hcen y,
     mul_inv_cancel_right] at hn
-  exact eq_one_of_pow_eq_one h2 hθx SymplecticSixCover.odd_card_units_of_charTwo
+  exact eq_one_of_pow_eq_one h2 hθx odd_card_units
     (mul_eq_right.mp hn.symm)
 
 include hθ in
@@ -234,7 +231,7 @@ theorem exists_mem_conjComm {s : Kˣ} (hs : (s : K) ≠ 1) {t₀ : E}
     {hV : ∀ x y, θ x ∈ (radTau T r).range → θ y ∈ (radTau T r).range → x * y = y * x}
     (B : OrthogonalSplit.altSubgroup r K) :
     ∃ x ∈ conjComm θ (radTau T r).range t₀ hg₀ hV, θ x = radTau T r (Multiplicative.ofAdd B) := by
-  have hc : (s : K) * s - 1 ≠ 0 := sub_ne_zero.mpr (LinearCover.mul_self_ne_one hs)
+  have hc : (s : K) * s - 1 ≠ 0 := sub_ne_zero.mpr (mul_self_ne_one_of_ne_one hs)
   set B' : OrthogonalSplit.altSubgroup r K :=
     ⟨((s : K) * s - 1)⁻¹ • (B : Matrix (Fin r) (Fin r) K),
       OrthogonalSplit.smul_mem_altSubgroup _ B.2⟩ with hB'
@@ -536,7 +533,7 @@ theorem eq_one_of_mem_radComplement (h2 : IsPGroup 2 θ.ker) {s : Kˣ} {t₀ : E
   have h1 : c ^ Nat.card Kˣ = 1 := by
     rw [hcn] at hθcn ⊢
     exact hWC _ (inv_mem hw) hθcn
-  exact eq_one_of_pow_eq_one h2 hθx SymplecticSixCover.odd_card_units_of_charTwo h1
+  exact eq_one_of_pow_eq_one h2 hθx odd_card_units h1
 
 omit [CharP K 2] [Finite K] in
 include hC in
@@ -649,7 +646,7 @@ theorem levi_inj [Finite E] (hK : 4 ≤ Nat.card K) (hr : 3 ≤ r) (h2 : IsPGrou
     (hy : y ∈ ⁅(psiG T (r := r)).range.comap θ, (psiG T (r := r)).range.comap θ⁆)
     (hθy : θ y = 1) : y = 1 := by
   have : Group.IsPerfect (SpecialLinearGroup (Fin r) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hr
+    ClassicalModels.specialLinear_isPerfect_of_three_le hr
   have : Group.IsPerfect (psiG T (r := r)).range := Group.IsPerfect.range _
   obtain ⟨θF, hθF, hθFι⟩ :=
     SymplecticSixCover.exists_derivedComap_cover hθ (psiG T) (psiG_injective T)
@@ -717,7 +714,7 @@ theorem ker_eq_bot_of_normTail [Finite E] [Group.IsPerfect E] (hF : Module.finra
     commutatorElement_mem_conjComm hθ hC hF hcard hf h2 hs ht₀ hm hm'
   set M₀ := radComplement θ t₀ W hM hWc hcomm with hM₀
   have : Group.IsPerfect (SpecialLinearGroup (Fin r) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hr
+    ClassicalModels.specialLinear_isPerfect_of_three_le hr
   have : Group.IsPerfect (psiG T (r := r)).range := Group.IsPerfect.range _
   set Y := ⁅(psiG T (r := r)).range.comap θ, (psiG T (r := r)).range.comap θ⁆ with hY
   have hYinj : ∀ y ∈ Y, θ y = 1 → y = 1 := fun y hy hθy => levi_inj hθ hC hK hr h2 hy hθy

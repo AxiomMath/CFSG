@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.NQS13410Asm2
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -44,19 +46,19 @@ theorem isSylowTwoOf : IsSylowTwoOf T (K ⊔ T) := ⟨le_sup_right, D.Kf.1.1, D.
 theorem charTwo : CharTwo (K ⊔ T) := U3.s134_charTwo_of_inH S ⟨le_sup_right, D.Kf.1.2.2.2⟩
 
 theorem W_le_T : W ≤ T :=
-  (D.Wirr.1.trans (R2_le_pCoreOf (K ⊔ T))).trans
+  (D.Wirr.1.trans (reducedAggregate_le_pCoreOf (K ⊔ T))).trans
     (EscapingLocal.pCoreOf_le_of_isSylowTwoOf D.isSylowTwoOf)
 
 theorem isSylowTwoOf_inf : IsSylowTwoOf (T ⊓ K) K :=
   A4.isSylowTwoOf_inf_normal D.isSylowTwoOf le_sup_left (sup_le le_normalizer D.TK)
 
 theorem sq_eq_one {w : G} (hw : w ∈ W) : w ^ 2 = 1 :=
-  (twoReduced_R2 (K ⊔ T)).2.2.1.2 w (D.Wirr.1 hw)
+  (NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)).2.2.1.2 w (D.Wirr.1 hw)
 
 theorem normalizer_W_le (h1332 : Stmt13_3_2) :
     normalizer (W : Set G) ≤ normalizer (K : Set G) := by
   obtain ⟨-, ⟨-, -, -, huniqK⟩, -, -⟩ := h1332 G T L S.h13 K D.Kf
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨W, D.Wirr.2.1, S.h13.sylow.1.to_le D.W_le_T, rfl⟩ : IsTwoLocal (normalizer (W : Set G)))
   have := huniqK M' hM' ((sup_le D.Wirr.2.2.1 D.TW).trans hle)
   exact this ▸ hle
@@ -75,10 +77,10 @@ theorem pCoreOf_le_R2 : pCoreOf 2 K ≤ centralizer (reducedAggregate (K ⊔ T) 
     ((LieType.BorelTits.pCoreOf_le 2 K).trans le_sup_left)
     ((sup_le le_normalizer D.TK).trans
       (LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K))
-    (LieType.BorelTits.pCoreOf_isPGroup 2 K)).trans (pCoreOf_le_centralizer_R2 (K ⊔ T))
+    (LieType.BorelTits.pCoreOf_isPGroup 2 K)).trans (pCoreOf_le_centralizer_reducedAggregate (K ⊔ T))
 
 theorem card_autOn_R2_le : Nat.card ↥(autOn K (reducedAggregate (K ⊔ T))) ≤ 1080 := by
-  have hdvd := A6.card_autOn_dvd_quot (le_sup_left.trans (twoReduced_R2 (K ⊔ T)).2.1)
+  have hdvd := U3.card_autOn_dvd (le_sup_left.trans (NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)).2.1)
     D.pCoreOf_le_R2
   obtain ⟨c5, c3, c6, cH⟩ := card_quot_of_type K
   have hle : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) ≤ 1080 := by
@@ -128,7 +130,7 @@ theorem comm_eq_of_irr [IsMulCommutative ↥(reducedAggregate (K ⊔ T))]
       IrrPlus (autOn K (reducedAggregate (K ⊔ T))) ⊤) :
     ⁅reducedAggregate (K ⊔ T), K⁆ = W ∧
       ⁅reducedAggregate (K ⊔ T), K⁆ = ⁅conjClosure (quasithinOmegaOneCenter T) K, K⁆ :=
-  ⟨U3.eq_of_irrPlus (le_sup_left.trans (twoReduced_R2 (K ⊔ T)).2.1) hi D.Wirr.1 D.Wirr.2.2.1
+  ⟨U3.eq_of_irrPlus (le_sup_left.trans (NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)).2.1) hi D.Wirr.1 D.Wirr.2.2.1
       D.Wirr.2.2.2.1 D.Wirr.2.1,
     comm_R2_eq_vK D.isSylowTwoOf D.charTwo D.TK D.Kf.1.2.1.2.1 hi D.vK_ne_bot⟩
 

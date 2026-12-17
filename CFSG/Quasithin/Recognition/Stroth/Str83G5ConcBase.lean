@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G5ChiConj
 public import CFSG.Quasithin.Recognition.Stroth.Str83G5ArithBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.Quasithin.Stroth.G5
 open Subgroup CFSG.Quasithin.OperatorJH
 
 variable {G : Type} [Group G] [Finite G] {n : ℕ}
-
-omit [Finite G] in
-private theorem le_normalizer_inf' {K A B : Subgroup G} (hA : K ≤ normalizer (A : Set G))
-    (hB : K ≤ normalizer (B : Set G)) : K ≤ normalizer ((A ⊓ B : Subgroup G) : Set G) :=
-  (le_inf hA hB).trans inf_normalizer_le_normalizer_inf
 
 theorem baseS_of_emb (hn : Odd n) {ζ : GaloisField 2 n} (hζ : orderOf ζ = 2 ^ n - 1)
     {d₁ d₂ : G} {Q X₀ S : Subgroup G} {β β' : G → GaloisField 2 n} {k₀ m₀ : ZMod (2 ^ n - 1)}
@@ -31,8 +27,8 @@ theorem baseS_of_emb (hn : Odd n) {ζ : GaloisField 2 n} (hζ : orderOf ζ = 2 ^
   have hn0 : n ≠ 0 := by
     rintro rfl
     exact Nat.not_odd_zero hn
-  have hd₁H : d₁ ∈ zpowers d₁ ⊔ zpowers d₂ := mem_sup_left (mem_zpowers d₁)
-  have hd₂H : d₂ ∈ zpowers d₁ ⊔ zpowers d₂ := mem_sup_right (mem_zpowers d₂)
+  have hd₁H : d₁ ∈ zpowers d₁ ⊔ zpowers d₂ := Subgroup.mem_sup_left (mem_zpowers d₁)
+  have hd₂H : d₂ ∈ zpowers d₁ ⊔ zpowers d₂ := Subgroup.mem_sup_right (mem_zpowers d₂)
   have hYN : Y ≤ normalizer (Y : Set G) := le_normalizer
   have hYX : Y ≤ normalizer ((Y ⊓ X₀ : Subgroup G) : Set G) :=
     le_normalizer_inf' hYN (hYS.trans hSX)
@@ -67,7 +63,7 @@ theorem baseS_of_emb (hn : Odd n) {ζ : GaloisField 2 n} (hζ : orderOf ζ = 2 ^
       · simp only [facMultiset]
         rw [eBot.chiLab_eq_cls hn0 hζ (hHY hd₁H) (hHY hd₂H) (not_le_of_gt hlt)]
         simp [clsSets, Pattern.contrib]
-  · obtain ⟨s, hsY, hsX⟩ := IsConcreteLE.not_le_iff_exists.mp hYX₀
+  · obtain ⟨s, hsY, hsX⟩ := not_le_iff_exists_mem_notMem.mp hYX₀
     obtain ⟨hs₁, hs₂⟩ := hsq s (hYS hsY) hsX
     have hlt₁ : Y ⊓ X₀ < Y := lt_of_le_of_ne inf_le_left fun h => hYX₀ (by
       rw [← h]
@@ -96,8 +92,8 @@ theorem baseL_of_emb {ζ : GaloisField 2 n} (hn : n ≠ 0) (hζ : orderOf ζ = 2
     ∃ d ≤ 1, Q.relIndex Y = (2 ^ n) ^ d ∧
       ∃ l, IsYSeries (zpowers d₁ ⊔ zpowers d₂) (Y ⊓ Q) l Y ∧
         facMultiset (chiLab ζ d₁ d₂) l Y = clsSets (Pattern.contrib k₀ m₀ 1 1 d) := by
-  have hd₁H : d₁ ∈ zpowers d₁ ⊔ zpowers d₂ := mem_sup_left (mem_zpowers d₁)
-  have hd₂H : d₂ ∈ zpowers d₁ ⊔ zpowers d₂ := mem_sup_right (mem_zpowers d₂)
+  have hd₁H : d₁ ∈ zpowers d₁ ⊔ zpowers d₂ := Subgroup.mem_sup_left (mem_zpowers d₁)
+  have hd₂H : d₂ ∈ zpowers d₁ ⊔ zpowers d₂ := Subgroup.mem_sup_right (mem_zpowers d₂)
   have hYQ' : Y ≤ normalizer ((Y ⊓ Q : Subgroup G) : Set G) :=
     le_normalizer_inf' le_normalizer (hYS.trans hSQ)
   have hHYQ : zpowers d₁ ⊔ zpowers d₂ ≤ normalizer ((Y ⊓ Q : Subgroup G) : Set G) :=

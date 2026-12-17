@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I107F2
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -157,18 +158,6 @@ theorem unipProj_injective {d k : ℕ} (hk1 : 1 ≤ k) (hkd : k ≤ d) :
 
 end Quotient
 
-theorem two_eq_zero_of_card {K : Type} [Field K] [Finite K] {n : ℕ} (_hn : 1 ≤ n)
-    (hK : Nat.card K = 2 ^ n) : (2 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, hc, m, hp, hcard⟩ := FiniteField.card' K
-  rw [← Nat.card_eq_fintype_card, hK] at hcard
-  have hdvd : p ∣ 2 ^ n := by
-    rw [hcard]
-    exact dvd_pow_self p m.ne_zero
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hdvd)
-  subst hp2
-  simpa using CharP.cast_eq_zero K 2
-
 theorem sq_div_four_eq (d : ℕ) : d ^ 2 / 4 = d / 2 * (d - d / 2) := by
   rcases Nat.even_or_odd' d with ⟨m, rfl | rfl⟩
   · have h1 : (2 * m) ^ 2 = 4 * (m * m) := by ring
@@ -222,7 +211,7 @@ theorem unipE_isElemAbelian {d k : ℕ} (h2 : (2 : K) = 0) :
 theorem pRank_unipProj_ge {d k n : ℕ} (hk1 : 1 ≤ k) (hkd : k ≤ d) (hn : 1 ≤ n)
     (hK : Nat.card K = 2 ^ n) :
     n * (k * (d - k)) ≤ CFSG.Open.pRank 2 (⊤ : Subgroup (LargeEvenProj (LargeEvenSLGroup (Fin d) K))) := by
-  have h2 : (2 : K) = 0 := two_eq_zero_of_card hn hK
+  have h2 : (2 : K) = 0 := sfm4_two_eq_zero hn hK
   have hcard : Nat.card (unipE (K := K) (d := d) (k := k)) = 2 ^ (n * (k * (d - k))) := by
     rw [unipE_card hk1 hkd, hK, ← pow_mul]
   apply le_csSup

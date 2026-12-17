@@ -79,3 +79,11 @@ theorem nine_dvd_card_inf_centralizer {I A : Subgroup G} (hI : IsLThreeFour (↥
   exact (by norm_num : 9 ∣ 20160).trans hdvd
 
 end CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6C
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+
+end CFSG.HardMathSupport.Dickson.Sec6

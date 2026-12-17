@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.LeafBal
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4LayerA
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Pump
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Y
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public section
 
@@ -64,14 +65,6 @@ theorem isPCompIn_of_lift {z w : G} (hzw : z ∈ centralizer ({w} : Set G))
 
 end Lift
 
-theorem even_card_of_quasisimple {Q : Type*} [Group Q] [Finite Q] (hQ : IsQuasisimple Q) :
-    Even (Nat.card Q) := by
-  by_contra h
-  have hs : Group.IsSolvable Q := CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.not_even_iff_odd.1 h)
-  have : Nontrivial Q := CFSG.LocalCores.isQuasisimple_nontrivial hQ
-  have : Group.IsPerfect Q := hQ.1
-  exact Group.IsPerfect.not_isSolvable Q hs
-
 namespace Cfg65
 
 variable {G : Type} [Group G] [Finite G] {z : G} {S K₁ K₂ : Subgroup G} {t : G}
@@ -92,7 +85,7 @@ theorem ABar_unique (hII : II4_4_4_center) (hFS : FStar_C) (h327 : IG_3_27)
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hBle) hB.1
   have hB2 : IsPCompIn 2 (CX z (t * z) (h.z_mem_cent_tz hII)) B :=
     ⟨hBle, CatFactsSp4.isPComponent_two_of_quasisimple' hBle hBq hB.2
-      (even_card_of_quasisimple hBq)⟩
+      (Prop27.even_card_of_quasisimple hBq)⟩
   have hB₀ : TwoComponents.IsTwoComponent (B.subgroupOf (CX z (t * z) (h.z_mem_cent_tz hII))) :=
     (isPCompIn_two_iff.mp hB2).2
   obtain ⟨lift, hlift2, hlift⟩ := OddKernelTwoComponents.exists_lift (barMkCentralizer hso)

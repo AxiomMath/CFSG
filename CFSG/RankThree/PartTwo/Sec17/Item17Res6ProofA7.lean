@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.Sec17.Item17Res3ProofMeet
 import CFSG.RankThree.PartTwo.Sec17.Item1721StepsProofT
 import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofPoints
 import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -82,11 +83,11 @@ theorem exists_projSeven_eq {z : Perm (Fin 7)} (hz : z ∈ alternatingGroup (Fin
 
 theorem mem_pCoreOf_of_projSeven_eq_one {y : ↥Y} (h : projSeven Y φ y = 1) :
     (y : G) ∈ CFSG.Open.pCoreOf 2 Y :=
-  (Step163Alt.mem_pCore_two_iff y).mp ((projSeven_eq_one_iff Y φ y).mp h)
+  (Quasithin.szN4_mem_pCore_iff y).mp ((projSeven_eq_one_iff Y φ y).mp h)
 
 theorem projSeven_eq_one_of_mem {y : ↥Y} (hy : (y : G) ∈ CFSG.Open.pCoreOf 2 Y) :
     projSeven Y φ y = 1 :=
-  (projSeven_eq_one_iff Y φ y).mpr ((Step163Alt.mem_pCore_two_iff y).mpr hy)
+  (projSeven_eq_one_iff Y φ y).mpr ((Quasithin.szN4_mem_pCore_iff y).mpr hy)
 
 theorem inv_mul_mem_of_projSeven_eq {y y' : ↥Y} (h : projSeven Y φ y = projSeven Y φ y') :
     ((y⁻¹ * y' : ↥Y) : G) ∈ CFSG.Open.pCoreOf 2 Y :=
@@ -180,7 +181,7 @@ theorem exists_a7Pic
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Nontrivial (alternatingGroup (Fin 7)) := by
-    rw [← Finite.one_lt_card_iff_nontrivial, Sec15.card_alternatingGroup_seven]
+    rw [← Finite.one_lt_card_iff_nontrivial, card_alt7]
     norm_num
   have hθ : aschbacherSolvableCore 3 ↥L = CFSG.pCore 2 ↥L :=
     Proof1515.theta_eq_pCore_two_of_multFree (h135 G A c L h.toSec13Data h.hypS_or_hypT) ⟨φL⟩

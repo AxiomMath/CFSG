@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Co1BMulSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -20,14 +21,14 @@ theorem testBit_ofBitsFold (f : Nat → Bool) (k : Nat) : ∀ n : Nat,
       cases h : f k
       · simp only [h, Bool.false_eq_true, ↓reduceIte, ih]
         simp
-      · simp only [h, ↓reduceIte, Nat.testBit_or, ih, Nat.testBit_shiftLeft, testBit_one_eq]
+      · simp only [h, ↓reduceIte, Nat.testBit_or, ih, Nat.testBit_shiftLeft, testBit_one']
         simp
     · cases f n
       · simp only [Bool.false_eq_true, ↓reduceIte, ih]
         by_cases hkn : k < n
         · simp [hkn, show k < n + 1 by omega]
         · simp [hkn, show ¬ k < n + 1 by omega]
-      · simp only [↓reduceIte, Nat.testBit_or, ih, Nat.testBit_shiftLeft, testBit_one_eq]
+      · simp only [↓reduceIte, Nat.testBit_or, ih, Nat.testBit_shiftLeft, testBit_one']
         by_cases hkn : k < n
         · simp [hkn, show k < n + 1 by omega]
         · have : ¬ k < n + 1 := by omega
@@ -37,7 +38,7 @@ theorem testBit_ofBitsFold (f : Nat → Bool) (k : Nat) : ∀ n : Nat,
 theorem testBit_orN_bits (c : Nat → Bool) (k : Nat) : ∀ n : Nat,
     (orN n fun i => Bool.rec (motive := fun _ => Nat) (nat_lit 0) (pw2 i) (c i)).testBit k =
       (decide (k < n) && c k)
-  | 0 => by simp [orN_zero]
+  | 0 => by simp [CFSG.KC.U62P.Snd.orN0_eq]
   | n + 1 => by
     rw [orN_succ, Nat.testBit_or, testBit_orN_bits c k n]
     have hp : ∀ i, pw2 i = 1 <<< i := fun _ => rfl
@@ -50,7 +51,7 @@ theorem testBit_orN_bits (c : Nat → Bool) (k : Nat) : ∀ n : Nat,
       · by_cases hkn : k < n
         · simp [hkn, show k < n + 1 by omega]
         · simp [hkn, show ¬ k < n + 1 by omega]
-      · simp only [hp, Nat.testBit_shiftLeft, testBit_one_eq]
+      · simp only [hp, Nat.testBit_shiftLeft, testBit_one']
         by_cases hkn : k < n
         · simp [hkn, show k < n + 1 by omega]
         · have : ¬ k < n + 1 := by omega
@@ -87,3 +88,22 @@ theorem act_unpackR {M T : Nat} (hT : trK 24 M = T) (v : Nat) :
 end CFSG.KC.F2W
 
 end
+
+namespace CFSG.KC.Co1BBoundN
+open CFSG.Sporadic.SmallF2.Native
+
+public theorem vecMulN_nil (x : Nat) : vecMulN 24 #[] x = 0 := by
+  unfold vecMulN
+  have hf : (fun acc j => if x.testBit j = true then acc ^^^ ((#[] : Array Nat)[j]?.getD 0) else acc) =
+      fun acc _ => acc := by
+    funext acc j
+    simp
+  rw [hf]
+  have : ∀ (l : List Nat) (acc : Nat), l.foldl (fun acc (_ : Nat) => acc) acc = acc := by
+    intro l
+    induction l with
+    | nil => intro acc; rfl
+    | cons j l ih => intro acc; exact ih acc
+  exact this _ 0
+
+end CFSG.KC.Co1BBoundN

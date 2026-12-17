@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Th.Max3.Involutions
 public import CFSG.Sporadic.Th.Max3.Packet
 public import CFSG.Sporadic.Th.Recog.AltNine
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -141,7 +142,7 @@ open CFSG.Sporadic.Th.Max3.InvRep
   LinearEquiv.mk
     (LinearMap.mk E.toAddMonoidHom (by
       intro c x
-      rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases c with rfl | rfl
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
       · simp
       · simp))
     E.symm E.left_inv E.right_inv
@@ -813,7 +814,7 @@ theorem wordsNon_spec (v : V8) (hv : v ≠ 0) (hq : qf v = 1) :
 
 theorem exists_rho8a_eq {v w : V8} (hv : v ≠ 0) (hw : w ≠ 0) (h : qf v = qf w) :
     ∃ g : alternatingGroup (Fin 9), rho8a g v = w := by
-  rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases (qf v) with hq | hq
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (qf v) with hq | hq
   · have hwq : qf w = 0 := h.symm.trans hq
     have hv' : rho8a (permWord (wordsSing.getD (enc v) [])) e0 = v := by
       rw [← applyWord_eq_rho8a]
@@ -893,7 +894,7 @@ theorem eq_qf_of_invariant (Q' : QuadraticForm (ZMod 2) V8)
         rw [h1]
         simp [hv, hq]
       · have hq1 : qf v = 1 := by
-          rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases (qf v) with h | h
+          rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (qf v) with h | h
           · exact absurd h hq
           · exact h
         obtain ⟨g, hg⟩ := exists_rho8a_eq (v := e01) (w := v) e01_ne_zero hv
@@ -901,8 +902,8 @@ theorem eq_qf_of_invariant (Q' : QuadraticForm (ZMod 2) V8)
         have h1 : Q' v = Q' e01 := by rw [← hg, hinv]
         rw [h1]
         simp [hv, hq]
-  rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases (Q' e0) with ha | ha <;>
-    rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases (Q' e01) with hb | hb
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (Q' e0) with ha | ha <;>
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (Q' e01) with hb | hb
   · exfalso
     have hzero : ∀ v, Q' v = 0 := by
       intro v
@@ -920,7 +921,7 @@ theorem eq_qf_of_invariant (Q' : QuadraticForm (ZMod 2) V8)
       · rw [hval v]
         simp [hv, hq, ha]
       · have hq1 : qf v = 1 := by
-          rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases (qf v) with h | h
+          rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (qf v) with h | h
           · exact absurd h hq
           · exact h
         rw [hval v]
@@ -1044,8 +1045,8 @@ theorem ext9_eq_iff_mem (x : V8) (a b : Fin 9) :
   · intro h
     rw [mem_supp9, mem_supp9, h]
   · intro h
-    rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases (ext9 x a) with ha | ha <;>
-      rcases CFSG.Certificates.ExtraspecialNF.zmod_two_cases (ext9 x b) with hb | hb
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (ext9 x a) with ha | ha <;>
+      rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (ext9 x b) with hb | hb
     · rw [ha, hb]
     · simp [mem_supp9, ha, hb] at h
     · simp [mem_supp9, ha, hb] at h

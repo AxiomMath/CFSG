@@ -64,7 +64,7 @@ theorem inf_oResidual_le {O K T T₁ : Subgroup X} [O.Normal] [K.Normal]
   have hTbN : Tb.Normal := by
     rw [← hπR]
     exact Subgroup.Normal.map
-      (CFSG.GH74.GLS.Stage1.Thm3.Sec6.P49H.oPrimeResidual_two_normal X) π hπs
+      (Stage1.Thm3.Sec7.Leaf.oPrimeResidual_normal_two X) π hπs
   have hTb2 : IsPGroup 2 ↥Tb := by
     have := hT2.map π
     rwa [hπT] at this
@@ -161,7 +161,7 @@ theorem fullG_of_data {x : G} {T : Subgroup G}
   obtain ⟨T₁, hT₁T, hsup, hinf, hxT₁, hdih⟩ := hT1
   set C : Subgroup G := centralizer ({x} : Set G) with hC
   have hTC : T ≤ C := hT.le
-  have hJC : Jx x ≤ C := P34.Jx_le_centralizer x
+  have hJC : Jx x ≤ C := Prop28.Jx_le_cen x
   have hT₁C : T₁ ≤ C := hT₁T.trans hTC
   have hinjC : Function.Injective (Subgroup.map C.subtype) := Subgroup.map_injective C.subtype_injective
   let K : Subgroup ↥C := (Jx x).subgroupOf C

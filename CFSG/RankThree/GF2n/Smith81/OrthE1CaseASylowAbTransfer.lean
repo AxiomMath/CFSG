@@ -8,6 +8,7 @@ public import CFSG.RankThree.GF2n.Smith81.OrthE1CaseASylowAbNt
 public import CFSG.RankThree.GF2n.Smith81.OrthE1CaseASylowAbGroupLemmas
 public import CFSG.RankThree.GF2n.Smith81.OrthE1B7c
 public import CFSG.RankThree.GF2n.Smith81.OrthE1KFSmall
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,23 +21,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 
 section Transfer
 
-
-theorem core_isometry_prop {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Q : (ι → K) → K) {A : GL ι K} (hA : A ∈ CFSG.MatrixModel.isometryCore Q) :
-    ∀ v, Q (((A : GL ι K) : Matrix ι ι K) *ᵥ v) = Q v := by
-  unfold CFSG.MatrixModel.isometryCore at hA
-  induction hA using Subgroup.closure_induction with
-  | mem x hx => exact fun v => hx v
-  | one => intro v; simp
-  | mul x y _ _ hx hy => intro v; rw [Units.val_mul, ← Matrix.mulVec_mulVec, hx, hy]
-  | inv x _ hx =>
-    intro v
-    have h1 := hx (((x⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ v)
-    have h2 : ((x : GL ι K) : Matrix ι ι K) *ᵥ (((x⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ v) = v := by
-      rw [Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-        Matrix.one_mulVec]
-    rw [h2] at h1
-    exact h1.symm
 
 theorem core_finrank_range_conj {K E : Type} [Field K] [AddCommGroup E] [Module K E]
     [FiniteDimensional K E] (g T : E ≃ₗ[K] E) :
@@ -349,7 +333,7 @@ theorem transfer_contra {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {
       ((CFSG.MatrixModel.isometryCore ⇑Qf).inv_mem hb)
   have hOc : Nat.card (CFSG.MatrixModel.isometryCore ⇑Qf) =
       2 * Nat.card (StatedOmega ⇑Qf) := hf.index
-  obtain ⟨k, hk1, hkq⟩ := kfs_card_eq_two_pow AM.K
+  obtain ⟨k, hk1, hkq⟩ := spHomTriv_card AM.K
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨m, hmodd, hΩcard⟩ :
       ∃ m : ℕ, Odd m ∧ Nat.card (StatedOmega ⇑Qf) = Nat.card AM.K ^ 2 * m := by
@@ -361,7 +345,7 @@ theorem transfer_contra {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} {
       · exact Nat.odd_iff.mp h
     · have h1 := hf.omega.2.2 P0
       rw [← h1, ← Subgroup.card_mul_index P0.toSubgroup]
-  obtain ⟨kk, hkk1, hkk⟩ := kfs_card_eq_two_pow AM.K
+  obtain ⟨kk, hkk1, hkk⟩ := spHomTriv_card AM.K
   set H₁ : Subgroup G := E1Ct hc t ⊓ E1Dpre M Q B t with hH₁def
   have hH₁C : H₁ ≤ E1Ct hc t := inf_le_left
   have hNH₁ : Nt M (LB M Q B) t ≤ H₁ := le_inf hNC (hNS.trans hSD)

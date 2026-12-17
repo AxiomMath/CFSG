@@ -31,10 +31,6 @@ theorem chkD_ok : chkD = true := by
   rw [propD, propD1, (of_replayB ch9440re_).1]
   exact ch9440d_
 
-theorem check5169 : allCheck (fun x => !(commB x cSg) || inZ x) (tabOf gensB 27) = true := by
-  rw [(of_replayB ch9440rb_).1]
-  exact ch5169_
-
 end CertificateChecks.KernelSp62L
 
 end

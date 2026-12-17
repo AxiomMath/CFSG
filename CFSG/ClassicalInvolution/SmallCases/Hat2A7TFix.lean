@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7TStab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -25,11 +26,11 @@ theorem exists_member_normalized {K : Subgroup F} {z : F} (hK : IsClassical2A7 �
         conj_mem_cliqueSet hZ IH hK g.2 N.2⟩
       one_smul := fun N => Subtype.ext (by
         show N.1.map (MulAut.conj ((1 : ↥H) : F)).toMonoidHom = N.1
-        exact map_conj_one' N.1)
+        exact conj_map_one N.1)
       mul_smul := fun g h N => Subtype.ext (by
         show N.1.map (MulAut.conj (((g * h : ↥H)) : F)).toMonoidHom =
           (N.1.map (MulAut.conj (h : F)).toMonoidHom).map (MulAut.conj (g : F)).toMonoidHom
-        rw [map_map_conj]
+        rw [Subgroup.map_conj_map_conj]
         rfl) }
   let P' : Subgroup ↥H := P.subgroupOf H
   have hP'2 : IsPGroup 2 ↥P' := hP2.comap_subtype

@@ -18,12 +18,6 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem isElemAbelian_subgroupOf {E : Subgroup G} (hE : IsElemAbelian 2 E) (L : Subgroup G) :
-    IsElemAbelian 2 (E.subgroupOf L) := CFSG.Open.IsElemAbelian.subgroupOf hE L
-
-theorem isElemAbelian_of_le {E Q : Subgroup G} (hQ : IsElemAbelian 2 Q) (hEQ : E ≤ Q) :
-    IsElemAbelian 2 E := CFSG.Open.IsElemAbelian.mono hQ hEQ
-
 theorem two_le_twoRank_of_le [Finite G] {E L : Subgroup G} (hE : IsElemAbelian 2 E)
     (hE4 : 4 ≤ Nat.card E) (hEL : E ≤ L) : 2 ≤ twoRank L := by
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -37,7 +31,7 @@ theorem two_le_twoRank_of_le [Finite G] {E L : Subgroup G} (hE : IsElemAbelian 2
     have : 2 ^ k ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
   exact hk2.trans (CFSG.TwoRankLowerBound.Helpers.le_twoRank_of_elementary L _
-    (isElemAbelian_subgroupOf hE L) k hcard)
+    (CGT.T75I.isElemAbelian_comap_subtype hE L) k hcard)
 
 theorem orbit_coset_embedding (H L : Subgroup G) :
     ∃ ι : L ⧸ H.subgroupOf L → rightCosetSpace H, Function.Injective ι ∧

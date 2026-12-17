@@ -5,6 +5,8 @@ import CFSG.RankThree.GF2n.Tim81.Sec5.HBarAut
 import CFSG.RankThree.GF2n.Tim81.Sec5.S53S55
 import CFSG.Quasithin.EmptyFaithful.T1521SBlkThree
 import CFSG.GroupTheory.OddOrderPGroup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,12 +17,6 @@ open scoped MatrixGroups commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 variable {M V : Subgroup G}
-
-omit [Finite G] in
-private theorem fSet_V_le {A : Subgroup G} (hA : A ∈ fSet M V) : V ≤ A := by
-  obtain ⟨-, -, U₀, -, x₀, -, hAeq⟩ := hA
-  rw [hAeq]
-  exact le_sup_left
 
 private theorem fSet_not_mem_V (h : RootHyp M V) : V ∉ fSet M V := by
   intro hV
@@ -156,7 +152,7 @@ private theorem le_normalizer_sup_commutator {U U' : Subgroup G} :
   let D : Subgroup G := ⁅U, U'⁆
   have hDU : D ≤ U ⊔ D := le_sup_right
   have hDN : ∀ u' ∈ U', conjSubgroup u' D = D := fun u' hu' =>
-    conjSubgroup_eq_self_iff.mpr (Subgroup.normalizer_commutator_ge_right U U' hu')
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.normalizer_commutator_ge_right U U' hu')
   have hUconj : ∀ u' ∈ U', conjSubgroup u' U ≤ U ⊔ D := by
     intro u' hu' x hx
     have hx' : x ∈ U.map (MulAut.conj u').toMonoidHom := hx
@@ -175,9 +171,9 @@ private theorem le_normalizer_sup_commutator {U U' : Subgroup G} :
   rw [mem_normalizer_iff_conjSubgroup_eq]
   refine Subgroup.eq_of_le_of_card_ge ?_ ?_
   · calc conjSubgroup u' (U ⊔ D) = conjSubgroup u' U ⊔ conjSubgroup u' D :=
-        conjSubgroup_sup u' U D
+        CGT.Timmesfeld75.conjSubgroup_sup_eq_sup u' U D
       _ ≤ U ⊔ D := sup_le (hUconj u' hu') (by rw [hDN u' hu']; exact hDU)
-  · rw [card_conjSubgroup]
+  · rw [Stroth80.natCard_conjSubgroup]
 
 private theorem isPGroup_sup_of_mem_fSet (hS : Sec5Hyp M V) {U : Subgroup G}
     (hU : U ∈ sigmaSet M V) {A B : Subgroup G}
@@ -192,11 +188,11 @@ private theorem isPGroup_sup_of_mem_fSet (hS : Sec5Hyp M V) {U : Subgroup G}
   have hPA : Pc M V ≤ Subgroup.normalizer (A : Set G) :=
     Subgroup.le_normalizer_iff_commutator_le_right.mpr
       ((Subgroup.commutator_mono_right hAP).trans
-        ((le_of_eq (hS.commutator_Pc_eq_V ⟨U, hU⟩)).trans (fSet_V_le hA)))
+        ((le_of_eq (hS.commutator_Pc_eq_V ⟨U, hU⟩)).trans (fSet.V_le hA)))
   have hPB : Pc M V ≤ Subgroup.normalizer (B : Set G) :=
     Subgroup.le_normalizer_iff_commutator_le_right.mpr
       ((Subgroup.commutator_mono_right hBP).trans
-        ((le_of_eq (hS.commutator_Pc_eq_V ⟨U, hU⟩)).trans (fSet_V_le hB)))
+        ((le_of_eq (hS.commutator_Pc_eq_V ⟨U, hU⟩)).trans (fSet.V_le hB)))
   exact ⟨hA2.to_sup_of_normal_right' hB2 (hAP.trans hPB),
     (le_inf hPA hPB).trans (Subgroup.inf_normalizer_le_normalizer_sup A B)⟩
 
@@ -266,10 +262,10 @@ private theorem isPGroup_commutator (hS : Sec5Hyp M V) {U U' : Subgroup G}
   have h2 : ⁅⁅Pc M V, U⁆, U'⁆ ≤ A ⊔ B :=
     (commutator_le_inf hS hU' hU hB).trans le_sup_right
   have hDrotate : ⁅⁅U, U'⁆, Pc M V⁆ ≤ A ⊔ B :=
-    CFSG.Quasithin.commutator_commutator_le_of_rotate1521
+    commutator_commutator_le_of_le_normalizer
       (hUCN.trans (Subgroup.centralizer_le_normalizer _))
       (hU'CN.trans (Subgroup.centralizer_le_normalizer _)) hPN h1 h2
-  refine CFSG.Quasithin.isPGroup_two_of_odd_orderOf_eq_one ?_
+  refine isPGroup_two_of_forall_odd ?_
   intro x hxD hxodd
   have hxC : x ∈ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) :=
     (Subgroup.commutator_le_sup U U').trans (sup_le hUCN hU'CN) hxD
@@ -316,12 +312,12 @@ private theorem conjSubgroup_hOf_eq_of_mem (h : Hyp M V) {g a : G} (haM : a ∈ 
     rw [← CGT.Timmesfeld75.conjSubgroup_conjSubgroup]
     exact ha
   have hPfix : conjSubgroup a (Pc M V) = Pc M V :=
-    conjSubgroup_eq_self_iff.mpr (h.le_normalizer_Pc haM)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (h.le_normalizer_Pc haM)
   have hPconj : conjSubgroup a (conjSubgroup g (Pc M V)) = conjSubgroup g (Pc M V) := by
     rw [CGT.Timmesfeld75.conjSubgroup_conjSubgroup]
     exact h.conjSubgroup_Pc_eq_of_conjSubgroup_eq hconjV'
   change conjSubgroup a (Pc M V ⊔ conjSubgroup g (Pc M V)) = Pc M V ⊔ conjSubgroup g (Pc M V)
-  rw [conjSubgroup_sup, hPfix, hPconj]
+  rw [CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, hPfix, hPconj]
 
 private theorem exists_ne_one_mem_centralizer_xOf_of_commute (hS : Sec5Hyp M V) {U U' : Subgroup G}
     (hU : U ∈ sigmaSet M V) (hU' : U' ∈ sigmaSet M V) (hbot : ⁅U, U'⁆ = ⊥)
@@ -339,13 +335,13 @@ private theorem exists_ne_one_mem_centralizer_xOf_of_commute (hS : Sec5Hyp M V) 
   have hU'c : ∀ a ∈ U', ∀ b ∈ U', a * b = b * a := fun a ha b hb =>
     hS.toRootHyp.toHyp.commute_of_mem_conj (hU'eq ▸ ha) (hU'eq ▸ hb)
   have hU'card : 2 < Nat.card U' := by
-    have h : Nat.card U' = Nat.card V := by rw [hU'eq, card_conjSubgroup]
+    have h : Nat.card U' = Nat.card V := by rw [hU'eq, Stroth80.natCard_conjSubgroup]
     have h4 := hS.toRootHyp.four_le_card
     omega
   have hAH : ∀ a ∈ U', conjSubgroup a (hOf M V g) = hOf M V g := fun a ha => by
     refine conjSubgroup_hOf_eq_of_mem hS.toRootHyp.toHyp (hM' ha) ?_
     rw [← hUeq]
-    exact conjSubgroup_eq_self_iff.mpr
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
       (Subgroup.centralizer_le_normalizer (U : Set G) (hcentrU' ha))
   have hne : conjSubgroup (1 : G) V ≠ conjSubgroup y V := by
     rw [conjSubgroup_one]
@@ -354,13 +350,13 @@ private theorem exists_ne_one_mem_centralizer_xOf_of_commute (hS : Sec5Hyp M V) 
   have hA1 : ∀ a ∈ U', conjSubgroup a (conjSubgroup (1 : G) V) = conjSubgroup (1 : G) V := by
     intro a ha
     simp only [conjSubgroup_one]
-    exact conjSubgroup_eq_self_iff.mpr
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
       (Subgroup.centralizer_le_normalizer (V : Set G) (hCV' ha))
   have hA2 : ∀ a ∈ U', conjSubgroup a (conjSubgroup y V) = conjSubgroup y V := by
     intro a ha
     have hyU : conjSubgroup y V = U := hVy.symm.trans hUeq.symm
     rw [hyU]
-    exact conjSubgroup_eq_self_iff.mpr
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr
       (Subgroup.centralizer_le_normalizer (U : Set G) (hcentrU' ha))
   exact Sec45Shape.exists_ne_one_mem_centralizer_xOf hS.toRootHyp hSg hU'2 hU'c hU'card hAH
     (x₁ := 1) (x₂ := y) (hOf M V g).one_mem hyH hne hA1 hA2

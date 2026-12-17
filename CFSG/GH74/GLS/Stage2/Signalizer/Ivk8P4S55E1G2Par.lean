@@ -35,7 +35,7 @@ abbrev BG : Subgroup ↥(adjointGroup Tag.G2 K) := inG2 K (borelGroup Tag.G2 K)
 theorem radical_le_C (J : Set (Fin Tag.G2.rank)) :
     parabolicRadical Tag.G2 K J ≤ adjointGroup Tag.G2 K :=
   (parabolicRadical_le_posUnipotent (τ := Tag.G2) (K := K) J).trans
-    (le_sup_right.trans g2Sub_borel_le_adjointGroup)
+    (le_sup_right.trans ComponentClassification.AS81.G2.borelGroup_le_adjointGroup₀)
 
 theorem PG_le_iff (J J' : Set (Fin Tag.G2.rank)) : PG K J ≤ PG K J' ↔ J ⊆ J' := by
   rw [subgroupOf_le_iff' (parabolicSubgroup_le_adjointGroup Tag.G2 K J)
@@ -52,7 +52,7 @@ theorem PG_univ : PG K Set.univ = ⊤ := by
 
 theorem exists_PG_eq {A : Subgroup ↥(adjointGroup Tag.G2 K)} (hB : BG K ≤ A) :
     ∃ J, A = PG K J := by
-  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := g2Sub_borel_le_adjointGroup
+  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := ComponentClassification.AS81.G2.borelGroup_le_adjointGroup₀
   have hB1 : borelGroup Tag.G2 K ≤ A.map (adjointGroup Tag.G2 K).subtype := by
     intro x hx
     exact ⟨⟨x, hBC hx⟩, hB hx, rfl⟩
@@ -112,7 +112,7 @@ theorem coatom_eq_PG {A : Subgroup ↥(adjointGroup Tag.G2 K)} (hA : IsCoatom A)
     rw [Set.not_nonempty_iff_eq_empty] at hne
     subst hne
     have hlt := PG_lt_of_ssubset K (Set.empty_subset ({⟨0, by decide⟩} :
-      Set (Fin Tag.G2.rank))) (Set.singleton_ne_empty _).symm
+      Set (Fin Tag.G2.rank))) (Set.singleton_nonempty _).ne_empty.symm
     exact (isCoatom_PG_singleton K ⟨0, by decide⟩).1 (hA.2 _ hlt)
   refine ⟨a, ?_⟩
   have hJa : J = {a} := by
@@ -128,7 +128,7 @@ theorem coatom_eq_PG {A : Subgroup ↥(adjointGroup Tag.G2 K)} (hA : IsCoatom A)
 
 theorem QG_le_BG (J : Set (Fin Tag.G2.rank)) : QG K J ≤ BG K := by
   unfold QG BG inG2
-  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := g2Sub_borel_le_adjointGroup
+  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := ComponentClassification.AS81.G2.borelGroup_le_adjointGroup₀
   rw [subgroupOf_le_iff' (radical_le_C K J) hBC]
   exact (parabolicRadical_le_posUnipotent (τ := Tag.G2) (K := K) J).trans le_sup_right
 
@@ -186,7 +186,7 @@ theorem PG_selfCentralizing {J : Set (Fin Tag.G2.rank)} (hJ : J ≠ Set.univ) :
 
 theorem QG_isPGroup (r : ℕ) [Fact r.Prime] [Finite K] [CharP K r] (J : Set (Fin Tag.G2.rank)) :
     IsPGroup r ↥(QG K J) := by
-  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := g2Sub_borel_le_adjointGroup
+  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := ComponentClassification.AS81.G2.borelGroup_le_adjointGroup₀
   have hUC : posUnipotent Tag.G2 K ≤ adjointGroup Tag.G2 K := le_sup_right.trans hBC
   obtain ⟨hUp, -⟩ := isPGroup_and_not_dvd_index r hUC card_posUnipotent
   refine hUp.to_le ?_

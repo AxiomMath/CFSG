@@ -22,7 +22,7 @@ variable {W : Type} [CommGroup W]
 theorem index_eq_one_of_h1 {Gm : Subgroup (MulAut W)} (hfix : fixV Gm = ⊥)
     (hLW : ∀ g ∈ Gm, ∀ w ∈ commV Gm, g w ∈ commV Gm)
     (hH1 : ∀ f ∈ Z1A (FFC.muW hLW), f ∈ B1A (FFC.muW hLW)) : (commV Gm).index = 1 := by
-  have h := FFC.sup_fixV_eq_top_of_h1 hLW (fun g hg v => comm_mem_commV hg v) hH1
+  have h := FFC.sup_fixV_eq_top_of_h1 hLW (fun g hg v => AGLEmbeddingD2.GN.mem_commV_gen' hg v) hH1
   rw [hfix, sup_bot_eq] at h
   rw [h, Subgroup.index_top]
 
@@ -71,7 +71,7 @@ theorem as_I_1_6_dual_holds : AS_I_1_6_dual := by
   obtain ⟨-, t5, t6, t7, t8, t2, tO, -, t3, tSp, tG2, t45, -, -, -, -, -⟩ :=
     SteinbergCB.I16.natural_binary_module_first_cohomology.{0, 0}
   have hLW : ∀ g ∈ Gm, ∀ w ∈ commV Gm, g w ∈ commV Gm := fun g hg w hw =>
-    C10KH.map_mem_commV hg hw
+    commV_apply_mem_of_mem hg hw
   have hone : (commV Gm).index = 1 → (commV Gm).index ≤ 2 ^ 0 := fun h => by
     rw [h, pow_zero]
   rcases hmod with ⟨m, hm, hd, hR⟩ | ⟨m, hm, hd, hR⟩ | ⟨a, ha, hd, K, _, _, hK, hR⟩ |

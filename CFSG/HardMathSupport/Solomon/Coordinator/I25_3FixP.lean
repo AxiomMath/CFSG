@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AGap
 public import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -56,7 +57,7 @@ theorem i253_fixP_cover {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasis
   · exfalso
     apply hα
     refine eq_one_of_inndiag_model hY pkg.good ((barEquiv e).trans pkg.η) ?_ hf
-    rw [congr_trans', congr_barEquiv]
+    rw [congr_trans_apply, congr_barEquiv]
     exact pkg.conj_mem _ y hy (semiAct_one_iff.1 hS)
   · have hc : MulAut.congr (conjSL' hπ hH) (MulAut.congr e α) = frobSL hK σ := by
       refine MulEquiv.ext fun s => Subtype.ext ?_
@@ -75,7 +76,7 @@ theorem i253_fixP_cover {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasis
       group
     obtain ⟨x, hx, hxo⟩ := i253_fixP_frobSL hK hσ
     set e' : Y ≃* ↥(slPi π 3 (p ^ f) K) := e.trans (conjSL' hπ hH) with he'
-    have hcα : MulAut.congr e' α = frobSL hK σ := by rw [he', congr_trans', hc]
+    have hcα : MulAut.congr e' α = frobSL hK σ := by rw [he', congr_trans_apply, hc]
     have hF := fixSub_congr e' α
     rw [hcα] at hF
     refine ⟨e'.symm x, ?_, ?_⟩

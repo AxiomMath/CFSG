@@ -10,18 +10,14 @@ import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofACent
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofBCent
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofShort
 import CFSG.RankThree.PartTwo.Sec21.Item219LieProofD4A
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
-
-private theorem ggTriD4InnerCompAux_quot_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (N : Subgroup Y) [N.Normal] (hZ : Subgroup.center Y = N) :
-    Nonempty (X ⧸ Subgroup.center X ≃* Y ⧸ N) :=
-  ⟨QuotientGroup.congr (Subgroup.center X) N e
-    ((CFSG.LocalAnalysis.GLTheoremA.tcent_map_center e).trans hZ)⟩
 
 private theorem ggTriD4InnerCompAux_threeA_solvable
     {ℓ f : ℕ} [Fact ℓ.Prime] (hf : 1 ≤ f) (hℓ3 : ℓ ≠ 3) (hq2 : ℓ ^ f = 2)
@@ -124,7 +120,7 @@ private theorem ggTriD4InnerCompAux_threeA_solvable
       (MulAut.conj c).toMonoidHom =
       Subgroup.centralizer ({x} : Set (CFSG.LieType.Chevalley.graphFixedRootGroup
         CFSG.Blueprint.Chevalley.TwistTag.D4 K σ.toRingHom)) := by
-    rw [CFSG.LocalAnalysis.GLTheoremA.tcent_map_centralizer, show MulAut.conj c z = x from by
+    rw [lmap_centralizer, show MulAut.conj c z = x from by
       rw [MulAut.conj_apply]; exact hc]
   let e : ↥(Subgroup.centralizer ({z} : Set (CFSG.LieType.Chevalley.graphFixedRootGroup
         CFSG.Blueprint.Chevalley.TwistTag.D4 K σ.toRingHom))) ≃*
@@ -181,8 +177,8 @@ private theorem ggTriD4InnerCompAux_model
         ψ.trans (MulAut.conj g) with hψ'def
       have hψ' : ψ' r = g * z * g⁻¹ := by
         rw [hψ'def, MulEquiv.trans_apply, MulAut.conj_apply, ← hzdef]
-      have hQm := CFSG.LocalAnalysis.GLTheoremA.tcent_isComponentOf_map ψ' hQ
-      rw [CFSG.LocalAnalysis.GLTheoremA.tcent_map_centralizer, hψ'] at hQm
+      have hQm := ClassicalPosition.bmstm_isComponentOf_map ψ' hQ
+      rw [lmap_centralizer, hψ'] at hQm
       exact absurd hQm.1 (ggComponent_not_le_of_isSolvable hQm hsol)
     ·
       right
@@ -208,8 +204,8 @@ private theorem ggTriD4InnerCompAux_model
       have hψ' : ψ' r = c * (g * z * g⁻¹) * c⁻¹ := by
         rw [hψ'def, MulEquiv.trans_apply, MulAut.conj_apply, ← hzdef]
         group
-      have hQm := CFSG.LocalAnalysis.GLTheoremA.tcent_isComponentOf_map ψ' hQ
-      rw [CFSG.LocalAnalysis.GLTheoremA.tcent_map_centralizer, hψ'] at hQm
+      have hQm := ClassicalPosition.bmstm_isComponentOf_map ψ' hQ
+      rw [lmap_centralizer, hψ'] at hQm
       have hQR := CFSG.LocalAnalysis.GLTheoremA.tcent_component_eq hQm hRcent hcomm hRq
       let eQ : ↥Q ≃* Matrix.SpecialLinearGroup (Fin 3) F :=
         (Q.equivMapOfInjective ψ'.toMonoidHom ψ'.injective).trans
@@ -221,7 +217,7 @@ private theorem ggTriD4InnerCompAux_model
         have hmap : (Subgroup.center ↥(LargeEvenSLGroup (Fin 3) F)).map
             (TypeA.slKerEquiv 3 F).toMonoidHom =
             Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) F) :=
-          CFSG.LocalAnalysis.GLTheoremA.tcent_map_center (TypeA.slKerEquiv 3 F)
+          map_center_equiv (TypeA.slKerEquiv 3 F)
         have hmaps : ((LargeEvenScalars (Fin 3) F).subgroupOf
               (LargeEvenSLGroup (Fin 3) F)).map (TypeA.slKerEquiv 3 F).toMonoidHom =
             CFSG.LocalAnalysis.ComponentInitial.LinearFlag.scalars 3 F := by
@@ -254,8 +250,8 @@ private theorem ggTriD4InnerCompAux_model
       ψ.trans (MulAut.conj g) with hψ'def
     have hψ' : ψ' r = g * z * g⁻¹ := by
       rw [hψ'def, MulEquiv.trans_apply, MulAut.conj_apply, ← hzdef]
-    have hQm := CFSG.LocalAnalysis.GLTheoremA.tcent_isComponentOf_map ψ' hQ
-    rw [CFSG.LocalAnalysis.GLTheoremA.tcent_map_centralizer, hψ'] at hQm
+    have hQm := ClassicalPosition.bmstm_isComponentOf_map ψ' hQ
+    rw [lmap_centralizer, hψ'] at hQm
     have hσ3 : Fr ^ 3 = 1 := by
       refine RingEquiv.ext fun c => ?_
       have := CFSG.LieType.Chevalley.ringEquiv_cube_apply_eq hK hFr c
@@ -285,11 +281,11 @@ private theorem ggTriD4InnerCompAux_model
         ((MulEquiv.subgroupCongr hQS).trans
           (eS.symm.trans (CFSG.LocalAnalysis.GLTheoremA.projEquiv ↥F).symm))
     have hcentR : Subgroup.center (LargeEvenProj (LargeEvenSLGroup (Fin 2) ↥F)) = ⊥ :=
-      CFSG.LocalAnalysis.GLTheoremA.tcent_center_bot_of_equiv
+      center_bot_of_mulEquiv
         (CFSG.LocalAnalysis.GLTheoremA.projEquiv ↥F)
-        (CFSG.HardMathSupport.Timmesfeld.ComponentBalance.SL2Char2.center_eq_bot ↥F)
+        (center_sl_eq_bot ↥F)
     have hZQ : Subgroup.center ↥Q = ⊥ :=
-      CFSG.LocalAnalysis.GLTheoremA.tcent_center_bot_of_equiv isoQ hcentR
+      center_bot_of_mulEquiv isoQ hcentR
     refine ⟨↥F, inferInstance, inferInstance, ?_, ?_⟩
     · rw [hFcard, show 3 * n = n * 3 by omega, pow_mul]
     · exact ⟨(QuotientGroup.quotientMulEquivOfEq hZQ).trans

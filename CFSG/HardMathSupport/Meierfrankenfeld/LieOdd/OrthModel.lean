@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDOdd
 public import CFSG.LieType.Steinberg.CentralExt.POmegaMinusMultiplier
 public import CFSG.LieType.Steinberg.CentralExt.SpinMinusFour
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CenterHopf
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -25,29 +28,6 @@ theorem center_eq_bot_of_dvd_two_pow {L : Type} [Group L] [Finite L] (hperf : Gr
       exact absurd hodd (Nat.not_odd_iff_even.2 (Nat.even_pow.2 ⟨even_two, hj0.ne'⟩))
   exact Subgroup.eq_bot_of_card_eq _ h1
 
-theorem card_multiplicative_zmod_prod (a b : ℕ) :
-    Nat.card (Multiplicative (ZMod a) × Multiplicative (ZMod b)) = a * b := by
-  rw [Nat.card_prod, Nat.card_congr Multiplicative.toAdd, Nat.card_congr Multiplicative.toAdd,
-    Nat.card_zmod, Nat.card_zmod]
-
-theorem two_ne_zero_of_card {K : Type} [Field K] [Finite K] {p e : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (hK : Nat.card K = p ^ e) : (2 : K) ≠ 0 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Fintype K := Fintype.ofFinite K
-  have : CharP K p := charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card]; exact hK)
-  exact CFSG.ClassicalGroups.Orthogonal.two_ne_zero_of_charP p hp2
-
-theorem five_le_of_odd_prime_pow {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (he : 1 ≤ e)
-    (h3 : p ^ e ≠ 3) : 5 ≤ p ^ e := by
-  have hp3 : 3 ≤ p := by have := hp.two_le; omega
-  have hodd : Odd (p ^ e) := (hp.eq_two_or_odd'.resolve_left hp2).pow
-  have h3' : 3 ≤ p ^ e := hp3.trans (Nat.le_self_pow (by omega) p)
-  have h4 : p ^ e ≠ 4 := by
-    intro h4
-    rw [h4] at hodd
-    exact absurd hodd (by decide)
-  omega
-
 theorem exists_pomega_model_of_lie_B {L : Type} [Group L] [Finite L] (hperf : Group.IsPerfect L)
     (hodd : Odd (Nat.card (Subgroup.center L))) {r : ℕ} {q : PrimePower}
     (hv : (LieTypeIndex.B r q).Valid) (hp2 : q.p ≠ 2) (hr : 3 ≤ r)
@@ -56,7 +36,7 @@ theorem exists_pomega_model_of_lie_B {L : Type} [Group L] [Finite L] (hperf : Gr
     Subgroup.center L = ⊥ ∧ ∃ (K : Type) (_ : Field K) (_ : Finite K),
       Nat.card K = q.p ^ q.exponent ∧
         Nonempty (L ≃* StatedProj (StatedOmega (StatedQuadOdd r K))) := by
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.B r q, hv⟩ : ValidLieTypeIndex)
   set K := ↥(ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩)
   have hK : Nat.card K = q.p ^ q.exponent := by
@@ -65,7 +45,7 @@ theorem exists_pomega_model_of_lie_B {L : Type} [Group L] [Finite L] (hperf : Gr
   let e' : L ⧸ Subgroup.center L ≃* StatedProj (StatedOmega (StatedQuadOdd r K)) :=
     e.trans (CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd r q hv
       hp2 hr)
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card q.prime_p hp2 hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq q.prime_p hp2 hK
   have hM : Nonempty (CFSG.Open.griessHopfMultiplier
       (StatedProj (StatedOmega (StatedQuadOdd r K))) ≃* Multiplicative (ZMod 2)) := by
     by_cases h3 : q.p ^ q.exponent = 3
@@ -74,7 +54,7 @@ theorem exists_pomega_model_of_lie_B {L : Type} [Group L] [Finite L] (hperf : Gr
         exact h73 ⟨by omega, by simpa [PrimePower.card_def] using h3⟩
       exact (CFSG.LieType.Steinberg.CentralExt.SpinOddClosed.pomegaOdd_three_hopfMultiplier
         (by rw [hK, h3]) hr4).2
-    · have h5 := five_le_of_odd_prime_pow q.prime_p hp2 q.exponent_pos h3
+    · have h5 := five_le_pow_of_ne_three q.prime_p hp2 q.exponent_pos h3
       exact (CFSG.LieType.Steinberg.CentralExt.SpinOddClosed.pomegaOdd_hopfMultiplier h2 hr
         (by rw [hK]; exact h5)).2
   obtain ⟨φ⟩ := hM
@@ -92,7 +72,7 @@ theorem exists_pomega_model_of_lie_D {L : Type} [Group L] [Finite L] (hperf : Gr
       Nat.card K = q.p ^ q.exponent ∧
         Nonempty (L ≃* StatedProj (StatedOmega (StatedQuadPlus r K))) := by
   have hr : 4 ≤ r := (LieTypeIndex.inStandardRange_iff _).mp ((LieTypeIndex.valid_iff _).mp hv).1
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.D r q, hv⟩ : ValidLieTypeIndex)
   set K := ↥(ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩)
   have hK : Nat.card K = q.p ^ q.exponent := by
@@ -106,7 +86,7 @@ theorem exists_pomega_model_of_lie_D {L : Type} [Group L] [Finite L] (hperf : Gr
     by_cases h3 : q.p ^ q.exponent = 3
     · exact (CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed.pomegaPlus_three_hopfMultiplier hr
         hK (by rw [hK, h3])).2
-    · have h5 := five_le_of_odd_prime_pow q.prime_p hp2 q.exponent_pos h3
+    · have h5 := five_le_pow_of_ne_three q.prime_p hp2 q.exponent_pos h3
       exact (CFSG.LieType.Steinberg.CentralExt.SpinPlusClosed.pomegaPlus_hopfMultiplier
         (by omega) hK (by omega)).2
   obtain ⟨φ⟩ := hM
@@ -133,7 +113,7 @@ theorem center_eq_bot_of_pomegaMinus {L : Type} [Group L] [Finite L] (hperf : Gr
     by_cases h3 : p ^ f = 3
     · exact (CFSG.LieType.Steinberg.CentralExt.SpinMinusClosed.pomegaMinus_three_hopfMultiplier'
         hr hbc hK (by rw [hK, h3])).2
-    · have h5 := five_le_of_odd_prime_pow hp hp2 hf h3
+    · have h5 := five_le_pow_of_ne_three hp hp2 hf h3
       exact (CFSG.LieType.Steinberg.CentralExt.SpinMinusClosed.pomegaMinus_hopfMultiplier
         hr hbc hK (by rw [hK]; omega)).2
   obtain ⟨φ⟩ := hM
@@ -149,7 +129,7 @@ theorem exists_pomega_model_of_lie_twistedD {L : Type} [Group L] [Finite L]
       (∀ s : K, s ^ 2 + b * s + c ≠ 0) ∧ Nat.card K = q.p ^ q.exponent ∧
         Nonempty (L ≃* StatedProj (StatedOmega (StatedQuadMinus r K b c))) := by
   have hr : 4 ≤ r := (LieTypeIndex.inStandardRange_iff _).mp ((LieTypeIndex.valid_iff _).mp hv).1
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.twistedD r q, hv⟩ : ValidLieTypeIndex)
   have hK : Nat.card ↥(ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) =
       q.p ^ q.exponent := by

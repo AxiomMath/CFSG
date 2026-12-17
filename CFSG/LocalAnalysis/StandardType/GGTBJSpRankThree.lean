@@ -177,7 +177,7 @@ theorem ggTBJLeftOn_sp_three : GGTBJLeftOn ggTBJSpRankThreeLabel := by
   have hp2 : p ≠ 2 := hcfg.1.2.2.2.2.2.1.2.1
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => ggTBJSpRankThreeLabel p lab)
-    (fun lab _ hs => nbrC_labelAll_guard (ggSp3_labelAll_adjoint hp hp2 hs))
+    (fun lab _ hs => tm_labelAll_guard (ggSp3_labelAll_adjoint hp hp2 hs))
     (fun _ _ _ _ _ _ hP => hP.1) hMark
   obtain ⟨R, _, I, F, _, _, θ, ⟨_hs, hN, h3I⟩, hlift, K, _, _, _, e, hpq, hIinn⟩ :=
     largeEvenRawDatum_exists hraw
@@ -201,7 +201,7 @@ theorem ggTBJNbOn_sp_three (hI3 : GGNbrSubcomponentInput) : GGTBJNbrOn ggTBJSpRa
   have hJK : J ≤ X := hI3 G p B x L D J hH.1.1 hH.1.2.2 y X hnb
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => ggTBJSpRankThreeLabel p lab)
-    (fun lab _ hs => nbrC_labelAll_guard (ggSp3_labelAll_adjoint hp hp2 hs))
+    (fun lab _ hs => tm_labelAll_guard (ggSp3_labelAll_adjoint hp hp2 hs))
     (fun _ _ _ _ _ _ hP => hP.1) hMark
   obtain ⟨R, _, I, F, _, _, θ, ⟨_hs, hN, h3I⟩, hlift, K, _, _, _, e, hpq, hIinn⟩ :=
     largeEvenRawDatum_exists hraw

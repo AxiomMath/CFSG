@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.Transport0
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 @[expose] public section
 
@@ -29,16 +30,6 @@ private theorem cSide_card_fixed_transport {V V' : Type} [AddCommGroup V] [Modul
   have e : {v : V // σ (ψ.symm g') v = v} ≃ {v' : V' // σ' g' v' = v'} :=
     Equiv.subtypeEquiv a.toEquiv (fun u => cSide_transport_fixed_iff a ψ hψ g' u)
   exact (Nat.card_congr e).symm
-
-private theorem cSide_polar_transport {V V' : Type} [AddCommGroup V] [Module (ZMod 2) V]
-    [AddCommGroup V'] [Module (ZMod 2) V'] {q : QuadraticForm (ZMod 2) V}
-    {q' : QuadraticForm (ZMod 2) V'} (a : V ≃ₗ[ZMod 2] V') (hq : ∀ u, q' (a u) = q u)
-    (u w : V) : QuadraticMap.polar q' (a u) (a w) = QuadraticMap.polar q u w := by
-  have h : QuadraticMap.polar q' (a u) (a w) = q (u + w) - q u - q w := by
-    unfold QuadraticMap.polar
-    rw [← map_add, hq (u + w), hq u, hq w]
-  rw [h]
-  rfl
 
 theorem cSideFixedZero_transport {V V' : Type} [AddCommGroup V] [Module (ZMod 2) V]
     [AddCommGroup V'] [Module (ZMod 2) V'] {σ : A5 × A5 →* (V ≃ₗ[ZMod 2] V)}
@@ -85,7 +76,7 @@ theorem cSideThreeBoth_transport {V V' : Type} [AddCommGroup V] [Module (ZMod 2)
     obtain ⟨w, hw_fix, hw_polar⟩ := hnd (a.symm v') hu_fix hu_ne
     refine ⟨a w, (cSide_transport_fixed_iff a ψ hψ g' w).mp hw_fix, ?_⟩
     have hp : QuadraticMap.polar q' v' (a w) = QuadraticMap.polar q (a.symm v') w := by
-      simpa using cSide_polar_transport a hq (a.symm v') w
+      simpa using transportC_polar a hq (a.symm v') w
     rw [hp]
     exact hw_polar
   · obtain ⟨v, w, hv, hw, hv0, hw0, hvw, hvq, hwq, hpvw⟩ := hplane
@@ -98,7 +89,7 @@ theorem cSideThreeBoth_transport {V V' : Type} [AddCommGroup V] [Module (ZMod 2)
       exact hvq
     · rw [hq w]
       exact hwq
-    · rw [cSide_polar_transport a hq v w]
+    · rw [transportC_polar a hq v w]
       exact hpvw
 
 theorem cSideInvol_transport {V V' : Type} [AddCommGroup V] [Module (ZMod 2) V]

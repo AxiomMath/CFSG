@@ -33,7 +33,7 @@ theorem unique_centralizer_Y153 (h44 : Stage15344) (c : Ctx153 G T Mc M V₁ V�
     h44 G T Mc M V₁ V₂ (Y153 Mc M) t ⟨c.hyp, c.decomp, Or.inl rfl⟩
   have h2 := h44 G T Mc M V₁ V₂ (oTwoUpper (Y153 Mc M ⊓ Subgroup.centralizer (V₁ : Set G))) t
     ⟨c.hyp, c.decomp, Or.inr ⟨hU, rfl⟩⟩
-  refine isUniqueM_mono h2 (sup_le_sup_right (oTwoUpper_le _) _) ?_
+  refine H13.Ch4.isUniqueM_mono h2 (sup_le_sup_right (oTwoUpper_le _) _) ?_
   exact sup_le (inf_le_left.trans (Y153_le Mc M)) (inf_le_left.trans c.hyp.T_le)
 
 theorem centralizer_le_of_isUniqueM (c : Ctx153 G T Mc M V₁ V₂ t) {W : Subgroup G}
@@ -43,7 +43,7 @@ theorem centralizer_le_of_isUniqueM (c : Ctx153 G T Mc M V₁ V₂ t) {W : Subgr
       M := by
   set A : Subgroup G := W ⊓ Subgroup.centralizer (Sgp153 T V₁ : Set G) with hA
   have hAV : A ≤ VZ T M := inf_le_left.trans hWV
-  have hApg : IsPGroup 2 A := (B2F.isPGroup_of_isElemAbelian c.hyp.elemAbelian).to_le hAV
+  have hApg : IsPGroup 2 A := (G92.isPGroup_two_of_elem c.hyp.elemAbelian).to_le hAV
   have hA1 : A ≠ ⊥ := by
     obtain ⟨z, hzW, hz1, hz⟩ := c.hyp.exists_ne_one_mem_centralizer_Sgp153 hWV hW hS
     intro hbot
@@ -52,7 +52,7 @@ theorem centralizer_le_of_isUniqueM (c : Ctx153 G T Mc M V₁ V₂ t) {W : Subgr
     exact hz1 hzA
   have hAc : A ≤ Subgroup.centralizer (A : Set G) := fun a ha =>
     Subgroup.mem_centralizer_iff.mpr fun b hb => by
-      exact B2F.isElemAbelian_comm c.hyp.elemAbelian (hAV hb) (hAV ha)
+      exact LocalAnalysis.RankThreeTheoremC.parity_comm c.hyp.elemAbelian (hAV hb) (hAV ha)
   have hCO : A ≤ pCoreOf 2 (Subgroup.centralizer (A : Set G)) :=
     le_pCoreOf_of_le_normalizer 2 hAc (Subgroup.centralizer_le_normalizer _) hApg
   refine le_of_isUniqueM hU ⟨?_, fun hbot => hA1 (le_bot_iff.mp (hbot ▸ hCO))⟩

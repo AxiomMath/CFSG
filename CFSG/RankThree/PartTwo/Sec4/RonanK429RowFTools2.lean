@@ -20,7 +20,7 @@ theorem noCfgS429_of_model_e27 {S T : Type} [Group S] [Group T] [Finite S] (e : 
     NoCfgS429 S := by
   intro A σ K hc
   have hconj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    conj_injective_of_center_eq_bot hZ
+    conj_inj_of_center_bot hZ
   have hin : ∀ τ : MulAut S, τ ^ 3 = 1 → τ ∈ (MulAut.conj : S →* MulAut S).range :=
     fun τ h3 => cubeInner_of_not_three_dvd_card_outer hout τ h3
   have h3 : σ ^ 3 = 1 := hc.isE27.1.2 σ hc.mem
@@ -41,7 +41,7 @@ theorem noCfgS429_of_model_e27 {S T : Type} [Group S] [Group T] [Finite S] (e : 
   have hsE : s ∈ E := hc.mem
   have hgood : Good429 (Subgroup.centralizer ({s} : Set S)) := by
     refine Good429.of_mulEquiv_centralizer e (h (E.map e.toMonoidHom)
-      (Res423Two.isElemAbelian_map' _ hEab) ?_ (e s) ⟨s, hsE, rfl⟩ ?_)
+      (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hEab) ?_ (e s) ⟨s, hsE, rfl⟩ ?_)
     · rw [Subgroup.card_map_of_injective e.injective, hE27]
     · intro h1
       exact hs1 (e.injective (by rw [h1, map_one]))

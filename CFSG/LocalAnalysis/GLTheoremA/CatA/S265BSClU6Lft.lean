@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.UnitaryGoodModel
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.PsuBadAux.SixTwoCount
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BU8Supp
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -12,22 +13,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 open CFSG.RankThree.PartOne.KCUnitaryModel
 
 variable {K : Type} [Field K]
-
-private theorem units_pow_three_of_card (hK : Nat.card K = 4) (u : Kˣ) : u ^ 3 = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have hc : Nat.card Kˣ = 3 := by
-    have := Nat.card_units K
-    rw [hK] at this
-    simpa using this
-  rw [← hc]
-  exact pow_card_eq_one'
-
-private theorem units_pow_three (h : UnitaryFieldData 2 1 K) (u : Kˣ) : u ^ 3 = 1 :=
-  units_pow_three_of_card (h.card.trans (by norm_num)) u
-
-private theorem pow_three_of_ne_zero (hK : Nat.card K = 4) {x : K} (hx : x ≠ 0) : x ^ 3 = 1 := by
-  have := congrArg Units.val (units_pow_three_of_card hK (Units.mk0 x hx))
-  rwa [Units.val_pow_eq_pow_val, Units.val_mk0, Units.val_one] at this
 
 private theorem eq_one_of_scalar_eq_one {z : Kˣ} (hz : GeneralLinearGroup.scalar (Fin 6) z = 1) :
     z = 1 := by
@@ -63,7 +48,7 @@ theorem commute_of_conjHom_commute_of_pow_eleven (h : UnitaryFieldData 2 1 K)
   have hz11 : z ^ 11 = 1 := eq_one_of_scalar_eq_one h11.symm
   have hz1 : z = 1 := by
     calc z = (z ^ 3) ^ 4 * (z ^ 11)⁻¹ := by group
-      _ = 1 := by rw [units_pow_three h z, hz11]; group
+      _ = 1 := by rw [HardMathSupport.Foote.E27.Uni.unit_cube h z, hz11]; group
   rw [hz1, map_one, one_mul] at hz
   exact mul_inv_eq_iff_eq_mul.1 (Subtype.ext hz)
 
@@ -93,7 +78,7 @@ theorem exists_lift_pow_eleven_six (h : UnitaryFieldData 2 1 K)
   obtain ⟨z, -, hz⟩ := (primeFormConjHom_eq_one_iff_of_ne (by norm_num) (by norm_num) _).1 h1
   apply Subtype.ext
   rw [← pow_mul, show 12 * 11 = 11 * 12 by norm_num, pow_mul, Subgroup.coe_pow, hz, ← map_pow,
-    show 12 = 3 * 4 by norm_num, pow_mul, units_pow_three h z, one_pow, map_one, Subgroup.coe_one]
+    show 12 = 3 * 4 by norm_num, pow_mul, HardMathSupport.Foote.E27.Uni.unit_cube h z, one_pow, map_one, Subgroup.coe_one]
 
 private theorem mulVec_single_eq_of_commute_diagonal (hK : Nat.card K = 4)
     {Y : Matrix (Fin 6) (Fin 6) K} (hY : Y ^ 11 = 1) {a : Fin 6 → K}
@@ -123,7 +108,7 @@ private theorem mulVec_single_eq_of_commute_diagonal (hK : Nat.card K = 4)
     norm_num at h11
   have h1 : Y k k = 1 := by
     calc Y k k = (Y k k ^ 3) ^ 4 * (Y k k ^ 11)⁻¹ := by field_simp
-      _ = 1 := by rw [pow_three_of_ne_zero hK hne, h11]; norm_num
+      _ = 1 := by rw [pow_three_eq_one_of_card_four hK hne, h11]; norm_num
   rw [hcol, h1, one_smul]
 
 theorem eq_one_of_commute_diagonal_pair_six (hK : Nat.card K = 4) {Y : Matrix (Fin 6) (Fin 6) K}

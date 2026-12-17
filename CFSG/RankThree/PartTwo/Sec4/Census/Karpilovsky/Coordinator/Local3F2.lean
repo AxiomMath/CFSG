@@ -13,7 +13,7 @@ open CFSG.SectionRank CFSG.SectionRank.Native CFSG.SectionRank.LocalWitness CFSG
 
 theorem factorization_three_pow_mul (k b : Nat) (hb : ¬ 3 ∣ b) (hb0 : b ≠ 0) :
     (3 ^ k * b).factorization 3 = k := by
-  rw [Nat.factorization_mul (by positivity) hb0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) hb0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hb, add_zero]
 

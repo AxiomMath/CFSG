@@ -8,10 +8,6 @@ namespace CFSG.Quasithin.C58.G64D
 
 open CFSG.QuasithinUnique CFSG.Quasithin.G11
 
-private instance instFiniteGLVCore {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V] :
-    Finite (GLV V) :=
-  Finite.of_injective (fun g : GLV V => (g : V → V)) (fun _a _b h => LinearEquiv.ext (congrFun h))
-
 theorem closure_pair_core {G : Type*} [Group G] {x y : G} (hxy : Commute x y)
     (hx3 : x ^ 3 = 1) (hy3 : y ^ 3 = 1) :
     (∀ e ∈ Subgroup.closure ({x, y} : Set G), ∀ e' ∈ Subgroup.closure ({x, y} : Set G),

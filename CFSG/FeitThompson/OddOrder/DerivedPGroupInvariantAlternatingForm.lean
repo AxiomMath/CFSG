@@ -6,6 +6,8 @@ public import Mathlib.Algebra.Module.ZMod
 public import CFSG.FeitThompson.Foundations.DerivedSubgroupCharacteristic
 public import CFSG.FeitThompson.Local.NormalSubgroupCentralPrimeTorsion
 public import CFSG.FeitThompson.Local.NormalSubgroupsOfEveryPrimePowerOrder
+import CFSG.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 namespace CFSG.FeitThompson
 
@@ -76,12 +78,6 @@ section Descend
 
 variable {p : ℕ} {H : Type*} [Group H]
 
-theorem exists_ofMul_abelianizationOf (v : Additive (Group.Abelianization H)) :
-    ∃ x : H, Additive.ofMul (Group.Abelianization.of x) = v := by
-  obtain ⟨y, rfl⟩ := Additive.ofMul.surjective v
-  obtain ⟨x, rfl⟩ := Quotient.mk_surjective y
-  exact ⟨x, rfl⟩
-
 variable [Module (ZMod p) (Additive (Group.Abelianization H))]
 
 noncomputable def commFormInnerHom (c : H → H → ZMod p)
@@ -107,7 +103,7 @@ noncomputable def commFormBilin (c : H → H → ZMod p)
       (fun x y => by
         refine congrArg Multiplicative.ofAdd ?_
         ext v
-        obtain ⟨z, rfl⟩ := exists_ofMul_abelianizationOf (H := H) v
+        obtain ⟨z, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of (Q := H) v
         simp [h1 x y z])))).toZModLinearMap p
 
 @[simp]
@@ -319,12 +315,12 @@ theorem exists_ne_zero_isAlt_invariant_bilinForm_of_commutator_ne_bot
       (quotientCommForm_mul_right Q hcent e) x y, hb]
     simp
   · intro v
-    obtain ⟨x, rfl⟩ := exists_ofMul_abelianizationOf (H := H) v
+    obtain ⟨x, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of (Q := H) v
     rw [commFormBilin_apply]
     exact quotientCommForm_self Q e x
   · intro u v w
-    obtain ⟨x, rfl⟩ := exists_ofMul_abelianizationOf (H := H) v
-    obtain ⟨y, rfl⟩ := exists_ofMul_abelianizationOf (H := H) w
+    obtain ⟨x, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of (Q := H) v
+    obtain ⟨y, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of (Q := H) w
     rw [abelianizationLinearAut_ofMul_of, abelianizationLinearAut_ofMul_of,
       commFormBilin_apply, commFormBilin_apply]
     exact quotientCommForm_aut Q e ρ hfix u x y

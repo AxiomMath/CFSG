@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch9Sec1Adapt
 public import CFSG.Quasithin.Vol2.Ch9Lem922
 public import CFSG.Quasithin.Background.HOm4UT
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -78,7 +79,7 @@ theorem bar_apply {K : Type} [Field K] (e : ↥(fsuV T I) ≃* Om4.VM K)
       (Subgroup.mem_normalizer_iff.mp x.2 v).mp v.2⟩ := by
   show e ((conjAct (fsuV T I) x) (e.symm (e v))) = _
   rw [MulEquiv.symm_apply_apply]
-  exact congrArg e (Subtype.ext (coe_conjAct_apply _ _ _))
+  exact congrArg e (Subtype.ext (conjAct_coe15129 _ _ _))
 
 omit [Finite G] in
 theorem mem_centralizer_of_bar {K : Type} [Field K] (e : ↥(fsuV T I) ≃* Om4.VM K)

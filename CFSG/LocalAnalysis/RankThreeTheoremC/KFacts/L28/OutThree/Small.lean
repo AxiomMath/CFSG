@@ -6,6 +6,7 @@ import CFSG.Sporadic.Schreier.J1Outer
 import CFSG.Sporadic.Bridge.J1
 import CFSG.RankThree.PartTwo.KFacts.KS44OutSz
 import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.OutL5Proof
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -49,7 +50,7 @@ theorem forall_inner_of_j1 {S : Type} [Group S]
   intro φ
   obtain ⟨g, hg⟩ := CFSG.Sporadic.Schreier.at_j1_schreier.2.1 (MulAut.congr e' φ)
   refine ⟨e'.symm g, (MulAut.congr e').injective ?_⟩
-  rw [hg, mulAut_congr_conj, MulEquiv.apply_symm_apply]
+  rw [hg, congr_conj_eq, MulEquiv.apply_symm_apply]
 
 theorem outCommInner_of_j1 {S : Type} [Group S]
     (e : S ≃* (TauCeti.CFSGIndex.sporadic .J1).Group) : OutCommInner S :=

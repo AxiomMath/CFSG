@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Glue
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct2
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Struct4
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -77,8 +80,8 @@ theorem Pz_eq_sup (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ 
 theorem card_P (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     Nat.card ↥(Pof S K₁) * Nat.card ↥(Pof S K₂) = 2 * Nat.card ↥(Pz S z) := by
   have hc := hs.P_comm hII
-  have h1 := M.card_sup_mul_card_inf (A := Pof S K₁) (B := Pof S K₂) (M.le_normalizer_of_commute hc)
-  rw [hs.Pz_eq_sup hII, ← h1, hs.P_inf hII, M.card_zpowers_of_sq hs.z_sq hs.z_ne]
+  have h1 := M.card_sup_mul_card_inf (A := Pof S K₁) (B := Pof S K₂) (le_normalizer_of_elementwise_commute hc)
+  rw [hs.Pz_eq_sup hII, ← h1, hs.P_inf hII, card_zpowers_of_sq hs.z_sq hs.z_ne]
   ring
 
 theorem gq_P (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h)

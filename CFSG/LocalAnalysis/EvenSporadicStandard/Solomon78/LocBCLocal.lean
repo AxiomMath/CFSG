@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSStd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocGen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.GlobFactor
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.HypOne
+import Certificates.Kernel.Sporadic.Co1Row26683.GlueD
 
 public noncomputable section
 
@@ -116,7 +117,7 @@ theorem co1_two_subgroup_le {X : Type} [Group X] [Finite X] (f : X ≃* GA) {K' 
     Subgroup.mem_centralizer_singleton_iff.2 (htc s hs)
   have hker : ∀ s : S, ζ ⟨s.1, hcs s.1 s.2⟩ ∈ (triHom : C₁ →* Equiv.Perm (Fin 1365)).ker := by
     intro s
-    have h1 := hq.mem_ker_of_centralizes hperfK hcardK (fun y _ hy => co1_centralizer_trivial hy)
+    have h1 := hq.mem_ker_of_centralizes hperfK hcardK (fun y _ hy => CertificateChecks.KernelSpor.Co1Row26683.co1_centralizer_trivial_K hy)
       (c := ⟨s.1, hcs s.1 s.2⟩) (fun k hk => Subtype.ext (hSK s.1 s.2 k.1
         (Subgroup.mem_subgroupOf.1 hk)))
     exact MonoidHom.mem_ker.2 (MonoidHom.mem_ker.1 h1)
@@ -162,8 +163,8 @@ theorem solomonLocal_co1 {G : Type} [Group G] [Finite G] {L K : Subgroup G} {u :
   obtain ⟨f⟩ := co1_equiv_GA hL
   let eK' : ↥(K.subgroupOf L) ≃* ↥twoBD := (Subgroup.subgroupOfEquivOfLe hKL).trans eK
   have hquasi : CFSG.Open.IsQuasisimple ↥(K.subgroupOf L) :=
-    isQuasisimple_of_mulEquiv' eK'.symm
-      (isQuasisimple_of_simple isSimpleGroup_twoBD ⟨xD, yD, xD_yD_ne⟩)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK'.symm
+      (HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b1_isQuasisimple_of_simple isSimpleGroup_twoBD ⟨xD, yD, xD_yD_ne⟩)
   have hperfK : Group.IsPerfect (K.subgroupOf L) := isPerfect_subgroupOf_of_le hKL hQ.2.2.2.2.1
   have hu2 : orderOf (⟨u, hQ.1⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk, hQ.2.1]
   have huC : (⟨u, hQ.1⟩ : ↥L) ∈ Subgroup.centralizer ((K.subgroupOf L : Subgroup ↥L) : Set ↥L) := by

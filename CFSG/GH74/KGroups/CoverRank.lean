@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.KGroups.Generic5
 public import CFSG.GH74.E2.FrattiniRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -49,14 +50,14 @@ theorem not_genLE4_double_cover {C : Type} [Group C] [Finite C]
   have hA := preimage_elementary_model π hπ Z hker hZc hZ2 P e E hEP hE2 e0 hconj e1 e2 e3 h1 h2 h3
     i1 i2 i3 i12 i13 i23 i123
   have hcardE' : Nat.card ((E.subgroupOf P).comap e.toMonoidHom) = 16 := by
-    rw [card_comap_of_surjective e.toMonoidHom e.surjective (E.subgroupOf P)]
+    rw [card_comap_surj e.toMonoidHom e.surjective (E.subgroupOf P)]
     have h1 : Nat.card (e.toMonoidHom.ker) = 1 := by
       rw [(MonoidHom.ker_eq_bot_iff _).2 e.injective]
       simp
     rw [h1, mul_one, ← hEcard]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEP).toEquiv
   have hcardA : Nat.card A = 32 := by
-    rw [hAdef, card_comap_of_surjective π hπ, hcardE', hker, hZ]
+    rw [hAdef, card_comap_surj π hπ, hcardE', hker, hZ]
   exact not_genLE4_of_elementary A hA hcardA
 
 theorem not_genLE4_of_double_cover {K : Type} [Group K] [Finite K] (hperf : commutator K = ⊤)

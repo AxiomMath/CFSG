@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10La
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81E6a
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81S8
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Sec8
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -84,7 +85,7 @@ theorem conj_c_z (F : d.Facts) : h.x * d.g * d.z * (h.x * d.g)⁻¹ = d.z := by
 
 theorem conj_c_az (I : In81) (F : d.Facts) :
     h.x * d.g * (h.a * d.z) * (h.x * d.g)⁻¹ = d.tau * d.z := by
-  rw [Eight.conj_mul_distrib_right, conj_c_a I.b1 I.b6 I.cf23 I.cf24 I.cfc I.cf1 I.cf2 F,
+  rw [conj_mul_eq_mul_conj, conj_c_a I.b1 I.b6 I.cf23 I.cf24 I.cfc I.cf1 I.cf2 F,
     conj_c_z F]
 
 theorem z_mem_K : d.z ∈ h.K := H₁.kloc.fixedLayer_le_K (h.toHyp52.D_le_JB d.z_D)
@@ -179,7 +180,7 @@ theorem gs81Step10A
         have := congrArg Subtype.val (mem_centralizer_singleton_iff.mp hk)
         simpa [htH] using this
       refine mem_inf.mpr ⟨?_, mem_centralizer_singleton_iff.mpr ?_⟩
-      · rw [mem_conjugate_iff, hφ, show c' * (c'⁻¹ * (k : H) * c') * c'⁻¹ = (k : H) by group]
+      · rw [SolAltLit.mem_conjugate_iff_conj, hφ, show c' * (c'⁻¹ * (k : H) * c') * c'⁻¹ = (k : H) by group]
         exact k.2
       · rw [hφ, ← haz]
         calc c'⁻¹ * (k : H) * c' * (c'⁻¹ * (d.tau * d.z) * c') =
@@ -187,7 +188,7 @@ theorem gs81Step10A
           _ = c'⁻¹ * (d.tau * d.z * (k : H)) * c' := by rw [hk']
           _ = c'⁻¹ * (d.tau * d.z) * c' * (c'⁻¹ * (k : H) * c') := by group
     · rintro ⟨hxL, hxc⟩
-      have hxK : c' * x * c'⁻¹ ∈ h.K := mem_conjugate_iff.mp hxL
+      have hxK : c' * x * c'⁻¹ ∈ h.K := SolAltLit.mem_conjugate_iff_conj.mp hxL
       have hxc' : x * (h.a * d.z) = h.a * d.z * x := mem_centralizer_singleton_iff.mp hxc
       refine ⟨⟨c' * x * c'⁻¹, hxK⟩, mem_centralizer_singleton_iff.mpr (Subtype.ext ?_), ?_⟩
       · show c' * x * c'⁻¹ * (d.tau * d.z) = d.tau * d.z * (c' * x * c'⁻¹)

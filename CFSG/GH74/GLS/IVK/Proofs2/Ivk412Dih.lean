@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.IVK.Defs
 public import CFSG.GH74.GLS.IVK.Proofs2.DihedralCenter
 public import CFSG.RankThree.Literature.ThompsonDihedralProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -105,33 +109,6 @@ theorem dihedral_center_pair {ρ σ : G} {n : ℕ} (hn : 3 ≤ n)
       (fun h => Subtype.ext (hzc h.1 h.2)) hc1 hcc
     exact congrArg Subtype.val this
 
-theorem card_eq_of_isDihedralTwoGroup {Y : Type} [Group Y] {n : ℕ} (h : IsDihedralTwoGroup Y n) :
-    Nat.card Y = 2 ^ n := by
-  obtain ⟨-, k, hk, -, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv, DihedralGroup.nat_card, hk]
-
-theorem isDihedralTwoGroup_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {n : ℕ}
-    (h : IsDihedralTwoGroup Y n) : IsDihedralTwoGroup Y' n := by
-  obtain ⟨hn, k, hk, h2, ⟨e'⟩⟩ := h
-  exact ⟨hn, k, hk, h2, ⟨e.symm.trans e'⟩⟩
-
-omit [Finite G] in
-theorem commute_of_closure {A B : Set G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ∀ x ∈ closure A, ∀ y ∈ closure B, x * y = y * x := by
-  intro x hx y hy
-  have h1 : ∀ b ∈ B, closure A ≤ centralizer ({b} : Set G) := fun b hb => by
-    rw [closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    exact h a ha b hb
-  have h2 : closure B ≤ centralizer (closure A : Set G) := by
-    rw [closure_le]
-    intro b hb
-    rw [SetLike.mem_coe, mem_centralizer_iff]
-    intro a ha
-    exact mem_centralizer_singleton_iff.1 (h1 b hb ha)
-  exact (mem_centralizer_iff.1 (h2 hy) x hx)
-
 @[expose] def Dih412 (G : Type) [Group G] (n : ℕ) (u : G) : Prop :=
   3 ≤ n ∧ orderOf u = 2 ∧
     ∃ D₁ D₂ : Subgroup G, (∀ a ∈ D₁, ∀ b ∈ D₂, a * b = b * a) ∧ D₁ ⊓ D₂ = ⊥ ∧
@@ -148,7 +125,7 @@ theorem dih412_of_pairs {ρ₁ σ₁ ρ₂ σ₂ : G} {n : ℕ} (hn : 3 ≤ n)
   obtain ⟨hm2, ho2, hc2, hu2⟩ := dihedral_center_pair hn h2 hσ₂ hr₂
   have hcomm : ∀ x ∈ closure ({ρ₁, σ₁} : Set G), ∀ y ∈ closure ({ρ₂, σ₂} : Set G),
       x * y = y * x := by
-    apply commute_of_closure
+    apply d4_closure_commute
     intro a ha b hb
     rcases ha with rfl | ha <;> rcases hb with rfl | hb
     · exact c11
@@ -180,32 +157,6 @@ end Dih
 section Sylow412
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem card_sup_eq_mul {D₁ D₂ : Subgroup G} (hcomm : ∀ a ∈ D₁, ∀ b ∈ D₂, a * b = b * a)
-    (hinf : D₁ ⊓ D₂ = ⊥) : Nat.card ↥(D₁ ⊔ D₂) = Nat.card ↥D₁ * Nat.card ↥D₂ := by
-  have hc : ∀ (m : ↥D₁) (n : ↥D₂), Commute (D₁.subtype m) (D₂.subtype n) := fun m n =>
-    hcomm m m.2 n n.2
-  set φ : ↥D₁ × ↥D₂ →* G := D₁.subtype.noncommCoprod D₂.subtype hc with hφ
-  have hinj : Function.Injective φ := by
-    rw [hφ, MonoidHom.noncommCoprod_injective]
-    refine ⟨D₁.subtype_injective, D₂.subtype_injective, ?_⟩
-    rw [Subgroup.range_subtype, Subgroup.range_subtype, disjoint_iff]
-    exact hinf
-  have hrange : φ.range = D₁ ⊔ D₂ := by
-    rw [hφ, MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  rw [← hrange, ← Nat.card_prod]
-  exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-
-theorem card_sylow_two_of_card {k m : ℕ} (hm : Odd m) (hcard : Nat.card G = 2 ^ k * m)
-    (Q : Sylow 2 G) : Nat.card ↥(Q : Subgroup G) = 2 ^ k := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Q.card_eq_multiplicity, hcard, Nat.factorization_mul (pow_ne_zero _ (by norm_num))
-    hm.pos.ne', Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
-    Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by
-      intro h
-      obtain ⟨j, hj⟩ := hm
-      omega), add_zero]
 
 omit [Finite G] in
 theorem mem_sylow_of_commute' (S : Sylow 2 G) {y : G} (hy : ∃ i : ℕ, y ^ 2 ^ i = 1)
@@ -333,8 +284,8 @@ theorem sylow_structure_of_dih412 {n m : ℕ} (hm : Odd m) (hcard : Nat.card G =
       _ = g * (b * a) * (g : G)⁻¹ := by rw [this]
       _ = (g : G) * b * (g : G)⁻¹ * ((g : G) * a * (g : G)⁻¹) := by group
   · rw [← Subgroup.map_inf _ _ _ hfinj, hinf, Subgroup.map_bot]
-  · exact isDihedralTwoGroup_of_mulEquiv (Subgroup.equivMapOfInjective D₁ f hfinj) hd1
-  · exact isDihedralTwoGroup_of_mulEquiv (Subgroup.equivMapOfInjective D₂ f hfinj) hd2
+  · exact Stage1.Thm3.Sec7.dih_transport (Subgroup.equivMapOfInjective D₁ f hfinj) hd1
+  · exact Stage1.Thm3.Sec7.dih_transport (Subgroup.equivMapOfInjective D₂ f hfinj) hd2
   · exact ⟨u, hu1, by simpa [hf, MulAut.conj_apply] using hu'⟩
   · rintro _ ⟨a, ha, rfl⟩
     simp only [hf, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -373,22 +324,6 @@ theorem isCentralInvolution_conj {z : G} (hz : CFSG.GH74.IsCentralInvolution z) 
       _ = g * (z * s') * g⁻¹ := by rw [hzc s' hs']
       _ = g * z * g⁻¹ * (g * s' * g⁻¹) := by group
 
-theorem isCentralInvolution_map (e : G ≃* H) {z : G} (hz : CFSG.GH74.IsCentralInvolution z) :
-    CFSG.GH74.IsCentralInvolution (e z) := by
-  obtain ⟨hz2, S, hzS, hzc⟩ := hz
-  let S' : Sylow 2 H := Sylow.ofCard ((S : Subgroup G).map e.toMonoidHom) (by
-    rw [Subgroup.card_map_of_injective e.injective, Sylow.card_eq_multiplicity,
-      Nat.card_congr e.toEquiv])
-  have hS' : (S' : Subgroup H) = (S : Subgroup G).map e.toMonoidHom := Sylow.coe_ofCard _ _
-  refine ⟨by rw [MulEquiv.orderOf_eq]; exact hz2, S', ?_, ?_⟩
-  · rw [hS']
-    exact ⟨z, hzS, rfl⟩
-  · intro s hs
-    rw [hS'] at hs
-    obtain ⟨s', hs', rfl⟩ := hs
-    show e s' * e z = e z * e s'
-    rw [← map_mul, ← map_mul, hzc s' hs']
-
 omit [Finite G] [Finite H] in
 theorem Dih412.map {n : ℕ} {u : G} (e : G ≃* H) (h : Dih412 G n u) : Dih412 H n (e u) := by
   obtain ⟨hn, hu2, D₁, D₂, hcomm, hinf, hd1, hd2, hu1, hcen⟩ := h
@@ -399,8 +334,8 @@ theorem Dih412.map {n : ℕ} {u : G} (e : G ≃* H) (h : Dih412 G n u) : Dih412 
     show e a * e b = e b * e a
     rw [← map_mul, ← map_mul, hcomm a ha b hb]
   · rw [← Subgroup.map_inf _ _ _ hinj, hinf, Subgroup.map_bot]
-  · exact isDihedralTwoGroup_of_mulEquiv (Subgroup.equivMapOfInjective D₁ e.toMonoidHom hinj) hd1
-  · exact isDihedralTwoGroup_of_mulEquiv (Subgroup.equivMapOfInjective D₂ e.toMonoidHom hinj) hd2
+  · exact Stage1.Thm3.Sec7.dih_transport (Subgroup.equivMapOfInjective D₁ e.toMonoidHom hinj) hd1
+  · exact Stage1.Thm3.Sec7.dih_transport (Subgroup.equivMapOfInjective D₂ e.toMonoidHom hinj) hd2
   · exact ⟨u, hu1, rfl⟩
   · rintro _ ⟨a, ha, rfl⟩
     show e a * e u = e u * e a

@@ -3,6 +3,10 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma212Setup
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma214
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm211Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -41,7 +45,7 @@ theorem cenIn_le_of_not_centralizes
   have h1 : (f ^ k) ⟨x, hxJ⟩ = ⟨x, hxJ⟩ := Subtype.ext ((hk ⟨x, hxJ⟩).symm.trans hax)
   have h2 : f ⟨x, hxJ⟩ = ⟨x, hxJ⟩ :=
     Lemma214.apply_eq_of_pow_apply_eq hss.prime hord hpk h1
-  have h3 : (f ^ m) ⟨x, hxJ⟩ = ⟨x, hxJ⟩ := Lemma214.pow_apply_eq_of_apply_eq h2 m
+  have h3 : (f ^ m) ⟨x, hxJ⟩ = ⟨x, hxJ⟩ := Quasithin.F112Crit.autPow_apply_eq h2 m
   have h4 := hm ⟨x, hxJ⟩
   rw [h3] at h4
   have h5 : n * x * n⁻¹ = x := h4
@@ -110,12 +114,12 @@ theorem eq_bot_of_normalized
           by_contra hb1
           exact hN ((Subgroup.zpowers_le.2 hbN)
             (Lemma214.mem_zpowers_of_mem_zpowers hss.prime (hss.elemAbelian.2 a ha) ha1 hbz hb1))
-        rw [hbot, Thm211.centralizer_bot, inf_top_eq]
+        rw [hbot, centralizer_bot, inf_top_eq]
     have hQJ : projIn (lcal (kOf G)) J W ≤ J := projIn_le J W
     have hconj : ∀ y ∈ cenIn (kOf G) ({a} : Set Γ), ∀ w ∈ W, y * w * y⁻¹ ∈ W :=
       fun y hy w hw => (Subgroup.mem_normalizer_iff.1 (hWadm (Subgroup.mem_sup_right hy)) w).1 hw
     have hnorm : J ≤ Subgroup.normalizer ((projIn (lcal (kOf G)) J W : Subgroup Γ) : Set Γ) := by
-      refine Thm210.le_normalizer_of_conj_mem fun c hc z hz => ?_
+      refine le_normalizer_of_forall_conj fun c hc z hz => ?_
       have hc' : c ∈ projIn (lcal (kOf G)) J (cenIn (kOf G) ({a} : Set Γ)) := by
         rw [hJproj]
         exact hc

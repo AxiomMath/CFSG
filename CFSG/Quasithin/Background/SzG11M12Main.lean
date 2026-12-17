@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SzG11SConf
 public import CFSG.Quasithin.Background.G11Basic
 public import CFSG.Quasithin.Background.SzG11M12Out
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -38,14 +39,6 @@ theorem rank_ge_three
         simpa [sub_eq_zero] using this
       exact outer_pr_ne c a hx hout hij hij h2
     omega
-
-theorem finite_glv : Finite (GLV V) :=
-  Finite.of_injective (fun f : GLV V => (f : V → V)) fun _ _ h => LinearEquiv.ext (congrFun h)
-
-omit [Finite V] in
-theorem sub_sub_self_aux (v u : V) : v - u - (u - v) = 0 := by
-  rw [sub_eq_add_neg (v - u) (u - v), neg_sub]
-  exact ZModModule.add_self _
 
 theorem fixed_ge_two
     (c : PCore H) (Γ X : Subgroup (GLV V)) (hHΓ : H ≤ Γ)
@@ -165,7 +158,7 @@ theorem fixed_ge_two
     apply Subtype.ext
     show ((g (g w) : ↥(fixedSpace E)) : V) = 0
     rw [hgv, hgv, map_sub, haa]
-    exact sub_sub_self_aux _ _
+    exact sub_sub_self_sub_self _ _
   have hrk : LinearMap.range g ≤ LinearMap.ker g := LinearMap.range_le_ker_iff.2 hg2
   have hrn := LinearMap.finrank_range_add_finrank_ker g
   have hle := Submodule.finrank_mono hrk
@@ -196,7 +189,7 @@ theorem noConfigM12 :
   obtain ⟨c⟩ := M12Vec.PCore.exists hM
   have hyp := hS.hyp
   have hLΓ : L ≤ Γ := hS.h108.component.1
-  have hHΓ := normalClosure_le hLΓ
+  have hHΓ := CGT.Foote82.BridgeG.normalClosure_le hLΓ
   have hN := normalClosure_normal Γ L
   rcases hyp.three with h3 | ⟨a, ha, hr, hv⟩
   · have h2 := M12Vec.fixed_ge_two c Γ X hHΓ hN hC hyp.X_le hyp.X_comm hyp.X_sq hX

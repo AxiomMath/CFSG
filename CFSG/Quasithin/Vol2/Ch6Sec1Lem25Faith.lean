@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Comp
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25DL
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Phi
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -67,7 +68,7 @@ theorem mem_CH_of_comm (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt6_1_
     have hPI : P ≤ I := Subgroup.map_subtype_le _
     have hIP : I ≤ Subgroup.normalizer (P : Set G) := by
       intro i hi
-      refine mem_normalizer_of_forall_conj_mem_of_le fun x hx => ?_
+      refine od_mem_normalizer_of_conj_subset fun x hx => ?_
       have hxI : x ∈ I := hPI hx
       have hx' := (hPmem ⟨x, hxI⟩).mp hx
       have hc : π (⟨i, hi⟩ * ⟨x, hxI⟩ * ⟨i, hi⟩⁻¹) ∈ CFSG.pCore 2 (↥I ⧸ C') := by
@@ -103,7 +104,7 @@ theorem mem_CH_of_comm (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt6_1_
       exact Subgroup.one_mem _)
     have hIN : I ≤ Subgroup.normalizer (N : Set G) := by
       intro i hi
-      refine mem_normalizer_of_forall_conj_mem_of_le fun x hx => ?_
+      refine od_mem_normalizer_of_conj_subset fun x hx => ?_
       have hxI : x ∈ I := hNI hx
       have hx' := (hNmem ⟨x, hxI⟩).mp hx
       have hc : π (⟨i, hi⟩ * ⟨x, hxI⟩ * ⟨i, hi⟩⁻¹) ∈ CFSG.fittingSubgroup (↥I ⧸ C') := by

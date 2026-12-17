@@ -12,7 +12,7 @@ private theorem coordPerm_symm_apply (n p : ℕ) (σ : Equiv.Perm (Fin n))
     (v : Fin n → Multiplicative (ZMod p)) (t : Fin n) :
     ((coordPerm n p σ)⁻¹) v t = v (σ t) := rfl
 
-private theorem coordPerm_mul (n p : ℕ) (σ τ : Equiv.Perm (Fin n)) :
+public theorem coordPerm_mul (n p : ℕ) (σ τ : Equiv.Perm (Fin n)) :
     coordPerm n p (σ * τ) = coordPerm n p σ * coordPerm n p τ := by
   apply Equiv.ext
   intro v
@@ -20,14 +20,14 @@ private theorem coordPerm_mul (n p : ℕ) (σ τ : Equiv.Perm (Fin n)) :
   simp only [coordPerm_apply, Equiv.Perm.mul_apply]
   rw [Equiv.Perm.mul_def σ τ, Equiv.symm_trans_apply]
 
-private theorem coordPerm_one (n p : ℕ) :
+public theorem coordPerm_one (n p : ℕ) :
     coordPerm n p (1 : Equiv.Perm (Fin n)) = 1 := by
   apply Equiv.ext
   intro v
   funext t
   simp only [coordPerm_apply, ← Equiv.Perm.inv_def 1, inv_one, Equiv.Perm.one_apply]
 
-private theorem coordPerm_inv (n p : ℕ) (σ : Equiv.Perm (Fin n)) :
+public theorem coordPerm_inv (n p : ℕ) (σ : Equiv.Perm (Fin n)) :
     coordPerm n p σ⁻¹ = (coordPerm n p σ)⁻¹ := by
   apply Equiv.ext
   intro v

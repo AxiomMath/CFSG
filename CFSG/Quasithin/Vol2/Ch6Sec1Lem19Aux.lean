@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem17Nat
 public import CFSG.Quasithin.Vol2.Ch6Sec1Prop15
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,69 +13,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G} {n : ℕ}
-
-omit [Finite G] in
-theorem conjSub_centralizer' (g : G) (X : Subgroup G) :
-    conjSub g (Subgroup.centralizer (X : Set G)) =
-      Subgroup.centralizer (conjSub g X : Set G) :=
-  (centralizer_map_conj X g).symm
-
-omit [Finite G] in
-theorem conjSub_eq_of_mem_normalizer' {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) : conjSub g X = X :=
-  map_conj_eq_of_mem_normalizer hg
-
-omit [Finite G] in
-theorem conjSub_commutator' (g : G) (A B : Subgroup G) :
-    conjSub g ⁅A, B⁆ = ⁅conjSub g A, conjSub g B⁆ :=
-  Subgroup.map_commutator A B _
-
-omit [Finite G] in
-theorem conjSub_zpowers (g b : G) :
-    conjSub g (Subgroup.zpowers b) = Subgroup.zpowers (g * b * g⁻¹) := by
-  unfold conjSub
-  rw [MonoidHom.map_zpowers]
-  rfl
-
-omit [Finite G] in
-theorem card_conjSub' (g : G) (X : Subgroup G) : Nat.card (conjSub g X) = Nat.card X :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-omit [Finite G] in
-theorem relIndex_le_two_of_forall {K F : Subgroup G}
-    (h : ∀ f₁ ∈ F, ∀ f₂ ∈ F, f₁ ∉ K → f₂ ∉ K → f₁⁻¹ * f₂ ∈ K) : K.relIndex F ≤ 2 := by
-  classical
-  let φ : ↥F ⧸ K.subgroupOf F → Bool :=
-    Quotient.lift (fun f : ↥F => decide ((f : G) ∈ K)) (by
-      intro a b hab
-      have hab' : a⁻¹ * b ∈ K.subgroupOf F := QuotientGroup.leftRel_apply.mp hab
-      rw [Subgroup.mem_subgroupOf] at hab'
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv] at hab'
-      simp only [decide_eq_decide]
-      constructor
-      · intro ha
-        have := K.mul_mem ha hab'
-        simpa using this
-      · intro hb
-        have := K.mul_mem hb (K.inv_mem hab')
-        simpa [mul_assoc] using this)
-  have hinj : Function.Injective φ := by
-    intro x y hxy
-    induction x using QuotientGroup.induction_on with
-    | H a =>
-      induction y using QuotientGroup.induction_on with
-      | H b =>
-        rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-        simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-        have hxy' : decide ((a : G) ∈ K) = decide ((b : G) ∈ K) := hxy
-        by_cases ha : (a : G) ∈ K
-        · have hb : (b : G) ∈ K := by simpa [ha] using hxy'
-          exact K.mul_mem (K.inv_mem ha) hb
-        · have hb : (b : G) ∉ K := by simpa [ha] using hxy'
-          exact h a a.2 b b.2 ha hb
-  show Nat.card (↥F ⧸ K.subgroupOf F) ≤ 2
-  calc Nat.card (↥F ⧸ K.subgroupOf F) ≤ Nat.card Bool := Nat.card_le_card_of_injective φ hinj
-    _ = 2 := by simp
 
 theorem mQuot_le_one_of_relIndex_le_two {X Y : Subgroup G} (hX : IsPGroup 2 X)
     (h : Y.relIndex X ≤ 2) : mQuot X Y ≤ 1 := by
@@ -91,7 +30,7 @@ theorem le_centralizer_ZS_of_conjSub_le (h6112 : Stmt6_1_12) (h : Hyp611Nat G T 
     conjSub x V ≤ Subgroup.centralizer (ch6ZS T L V : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hV2 : IsPGroup 2 (conjSub x V) :=
-    (B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian).map _
+    (G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian).map _
   obtain ⟨y, hyH, hle⟩ := F7.isSylowTwoOf_exists_conj_le hTH hxH hV2
   have hW : conjSubgroup V (x⁻¹ * y) ≤ T := by
     intro w hw
@@ -162,11 +101,11 @@ theorem commutator_of_two (h : Hyp611Nat G T M L V n) {b : G}
   have hb'S : b' ∈ ch6S T L V := hle (mul_mem_conjSub (Subgroup.mem_zpowers b))
   have hb'V : b' ∉ Subgroup.centralizer (V : Set G) := fun hc =>
     hbV ((conj_mem_centralizer_iff (Subgroup.inv_mem _ hy.1)).mp hc)
-  have hVy : conjSub y V = V := conjSub_eq_of_mem_normalizer' hy.1
+  have hVy : conjSub y V = V := zl_conjSub_eq hy.1
   have hZy : conjSub y (ch6ZS T L V) = ch6ZS T L V :=
-    conjSub_eq_of_mem_normalizer' (Subgroup.centralizer_le_normalizer _ hy.2)
+    zl_conjSub_eq (Subgroup.centralizer_le_normalizer _ hy.2)
   have hbb : conjSub y (Subgroup.zpowers b') = Subgroup.zpowers b := by
-    rw [conjSub_zpowers, hb']
+    rw [SzVB.conjSub_zpowers_eq, hb']
     congr 1
     group
   refine ⟨?_, fun Y hZY hYV => ?_⟩
@@ -182,8 +121,8 @@ theorem commutator_of_two (h : Hyp611Nat G T M L V n) {b : G}
       rwa [show conjSub y⁻¹ V = V from by rw [← hVy, conjSub_conjSub_inv, hVy]] at this
     have h1 := h.card_commutator_mul hb'S hb'V hZY' hY'V
     have hYY : conjSub y Y' = Y := by rw [hY', ← conjSub_mul, mul_inv_cancel, conjSub_one]
-    rw [← card_conjSub' y ⁅Y', Subgroup.zpowers b'⁆, conjSub_commutator', hYY, hbb,
-      ← card_conjSub' y Y', hYY] at h1
+    rw [← GH74.QTGen4.DSGen4.dsa6_card_conjSub y ⁅Y', Subgroup.zpowers b'⁆, conjSub_commutator', hYY, hbb,
+      ← GH74.QTGen4.DSGen4.dsa6_card_conjSub y Y', hYY] at h1
     exact h1
 
 theorem conj_eq_of_not_le_commutator (h : Hyp611Nat G T M L V n) {Y F : Subgroup G}
@@ -194,9 +133,9 @@ theorem conj_eq_of_not_le_commutator (h : Hyp611Nat G T M L V n) {Y F : Subgroup
     (hf₂V : f₂ ∉ Subgroup.centralizer (V : Set G)) :
     ∀ v ∈ V, f₁ * v * f₁⁻¹ = f₂ * v * f₂⁻¹ := by
   obtain ⟨y, hy, hle⟩ := h.exists_conj_S hF hF2
-  have hVy : conjSub y V = V := conjSub_eq_of_mem_normalizer' hy.1
+  have hVy : conjSub y V = V := zl_conjSub_eq hy.1
   have hZy : conjSub y (ch6ZS T L V) = ch6ZS T L V :=
-    conjSub_eq_of_mem_normalizer' (Subgroup.centralizer_le_normalizer _ hy.2)
+    zl_conjSub_eq (Subgroup.centralizer_le_normalizer _ hy.2)
   have hVy' : conjSub y⁻¹ V = V := by rw [← hVy, conjSub_conjSub_inv, hVy]
   have hZy' : conjSub y⁻¹ (ch6ZS T L V) = ch6ZS T L V := by
     rw [← hZy, conjSub_conjSub_inv, hZy]
@@ -227,7 +166,7 @@ theorem conj_eq_of_not_le_commutator (h : Hyp611Nat G T M L V n) {Y F : Subgroup
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
     have := congrArg (fun a : MulAut ↥V => ((a ⟨x, hx⟩ : ↥V) : G)) hg
-    simp only [MulAut.one_apply, conjAct_apply_coe] at this
+    simp only [MulAut.one_apply, Ch4.G2Ru.conjAct_apply_coe] at this
     calc x * (g : G) = ((g : G) * x * (g : G)⁻¹) * g := by rw [this]
       _ = g * x := by group
   have hyN : y⁻¹ ∈ Subgroup.normalizer (V : Set G) := Subgroup.inv_mem _ hy.1
@@ -243,7 +182,7 @@ theorem conj_eq_of_not_le_commutator (h : Hyp611Nat G T M L V n) {Y F : Subgroup
       have := (Subgroup.mem_normalizer_iff.mp hyN v).mp hv
       simpa [hw, mul_assoc] using this
     have := congrArg (fun a : MulAut ↥V => ((a ⟨w, hwV⟩ : ↥V) : G)) heq
-    simp only [conjAct_apply_coe, hg₁, hg₂] at this
+    simp only [Ch4.G2Ru.conjAct_apply_coe, hg₁, hg₂] at this
     calc f₁ * v * f₁⁻¹ = y * ((y⁻¹ * f₁ * y⁻¹⁻¹) * w * (y⁻¹ * f₁ * y⁻¹⁻¹)⁻¹) * y⁻¹ := by
           rw [hw]; group
       _ = y * ((y⁻¹ * f₂ * y⁻¹⁻¹) * w * (y⁻¹ * f₂ * y⁻¹⁻¹)⁻¹) * y⁻¹ := by rw [this]
@@ -372,7 +311,7 @@ theorem n_le_two_of_config (h6110 : Stmt6_1_10) (h : Hyp611Nat G T M L V n)
   set B := U ⊓ Subgroup.normalizer (E : Set G) with hBdef
   set F := E ⊓ Subgroup.normalizer (V : Set G) with hFdef
   set VB := V ⊓ B with hVB
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian
   have hE2 : IsPGroup 2 E := hV2.map _
   have hZV := h.ZS_le
   have hZVB : ch6ZS T L V ≤ VB := by
@@ -390,7 +329,7 @@ theorem n_le_two_of_config (h6110 : Stmt6_1_10) (h : Hyp611Nat G T M L V n)
     intro hle
     apply hZ
     have h1 : ch6ZS T L V ≤ conjSub y (ch6ZS T L V) := hle.trans hcomm2
-    exact (Subgroup.eq_of_le_of_card_ge h1 (by rw [card_conjSub'])).symm
+    exact (Subgroup.eq_of_le_of_card_ge h1 (by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub])).symm
   obtain ⟨f, hfF, hfV⟩ : ∃ f ∈ F, f ∉ Subgroup.centralizer (V : Set G) := by
     by_contra hcon
     push Not at hcon
@@ -419,7 +358,7 @@ theorem n_le_two_of_config (h6110 : Stmt6_1_10) (h : Hyp611Nat G T M L V n)
     fun f₁ hf₁ f₂ hf₂ h₁ h₂ => h.conj_eq_of_not_le_commutator hZVB hVB2 hFN hF2 hnot hf₁ hf₂ h₁ h₂
   have hFC : (F ⊓ Subgroup.centralizer (V : Set G)).relIndex F ≤ 2 := by
     rw [Subgroup.inf_relIndex_left]
-    refine relIndex_le_two_of_forall fun f₁ hf₁ f₂ hf₂ h₁ h₂ => ?_
+    refine relIndex_le_two_of fun f₁ hf₁ f₂ hf₂ h₁ h₂ => ?_
     have e := hFalike f₁ hf₁ f₂ hf₂ h₁ h₂
     rw [Subgroup.mem_centralizer_iff]
     intro v hv

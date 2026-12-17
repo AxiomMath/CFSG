@@ -2,6 +2,10 @@ module
 
 public import Certificates.Data.Kernel.TwistDce3.RelsNet
 public import CFSG.Certificates.Kernel.TwistDce3.CoverNetSound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib.Data.Rat.Cast.Order
 
 public section
 
@@ -14,8 +18,7 @@ open CFSG.KC.TwDce2 hiding evP isOne tStep posStep walkRun walkOK recOK foldStep
   lettersOK coverK coverRange relsOK fixAll stabRange
 open CFSG.KC.TwDce3 CFSG.KC.YModel
 open CFSG.Certificates.TwDce.Words (sB_eq sN_eq)
-open CFSG.Certificates.TwDce3.Words (evP_eq lst_eq digs_succ land15 shr4)
-open CFSG.Certificates.TwDce2.Words (kandB_iff)
+open CFSG.Certificates.TwDce3.Words (evP_eq)
 
 section
 variable {PB : ℕ} {F : ℕ → ℕ} {INVM : ℕ} {NS : ℕ → ℕ} {K NL NP : ℕ}
@@ -67,7 +70,7 @@ theorem wPlN_sound (hN : NetFacts PB F INVM NS K NL NP) {P : ℕ} : ∀ n s X,
         (CFSG.KC.MonsterConv.Perm.netApply K (2 ^ K) (CFSG.KC.MonsterConv.Perm.repU (2 ^ K) P)
           (NS (ivL INVM (s % 16))) X) := by
       simp only [wPlN, sN_eq]
-      rw [land15, shr4, shlK]
+      rw [TwDce.Words.land15, TwDce.Words.shr4, bmS_shl]
     have hy := psiL_lt hN _ hl' r hr
     rw [e0, wPlN_sound hN n (s / 16)
       (CFSG.KC.MonsterConv.Perm.netApply K (2 ^ K) (CFSG.KC.MonsterConv.Perm.repU (2 ^ K) P)
@@ -82,7 +85,7 @@ theorem relsN_sound (hN : NetFacts PB F INVM NS K NL NP) (hNL : 12 ≤ NL) :
   | w :: ws, h, hl => by
     change andB (andB (codesOK w) (sB (codesW w) (fun v => wIdN INVM NS K v)))
       (relsN INVM NS K ws) = true at h
-    rw [kandB_iff, kandB_iff, sB_eq] at h
+    rw [KC.KDenseP.rpAnd, KC.KDenseP.rpAnd, sB_eq] at h
     obtain ⟨⟨h1, h2⟩, h3⟩ := h
     intro v hv
     rcases List.mem_cons.1 hv with rfl | hv
@@ -91,7 +94,7 @@ theorem relsN_sound (hN : NetFacts PB F INVM NS K NL NP) (hNL : 12 ≤ NL) :
         (fun c hc' => by have := hc c hc'; omega) (hl v List.mem_cons_self)
       refine ⟨hc, fun p hp => ?_⟩
       have hd : ((List.range (wLen (codesW v))).map (fun i => wStr (codesW v) / 16 ^ i % 16)) = v := by
-        rw [← lst_eq, hlst]
+        rw [← TwDce.Words.lst_eq, hlst]
       have hs : ∀ i < wLen (codesW v), wStr (codesW v) / 16 ^ i % 16 < NL := by
         intro i hi
         have hm : wStr (codesW v) / 16 ^ i % 16 ∈
@@ -104,7 +107,7 @@ theorem relsN_sound (hN : NetFacts PB F INVM NS K NL NP) (hNL : 12 ≤ NL) :
       have hnp := hN.np
       have hpsi : psiL PB F INVM v p = p := by
         have hy := psiL_lt hN v hvl p hp
-        apply CFSG.KC.YModel.Sem.eq_of_bits (k := K) (by omega) (by omega)
+        apply eq_of_testBit_lt (n := K) (by omega) (by omega)
         intro u hu
         have e : (wPlN INVM NS K K (wLen (codesW v)) (wStr (codesW v))
             (CFSG.KC.MonsterConv.Perm.idP K)).testBit (2 ^ K * u + p) =
@@ -120,20 +123,16 @@ theorem relsN_sound (hN : NetFacts PB F INVM NS K NL NP) (hNL : 12 ≤ NL) :
 
 end
 
-theorem brec_true {a b : Bool} (ha : a = true) (hb : b = true) : (Bool.rec false b a : Bool) = true := by
-  subst ha
-  exact hb
-
 theorem codesOK_of : ∀ w : List ℕ, (∀ c ∈ w, c < 12) → codesOK w = true
   | [], _ => rfl
-  | c :: w, h => brec_true (by rw [Nat.blt_eq]; exact h c List.mem_cons_self)
+  | c :: w, h => oBandI (by rw [Nat.blt_eq]; exact h c List.mem_cons_self)
       (codesOK_of w fun d hd => h d (List.mem_cons_of_mem _ hd))
 
 theorem fixLoop_of {PB : ℕ} {F : ℕ → ℕ} (v : ℕ) : ∀ n, (∀ x < n, evP PB F v x = x) →
     (Nat.rec (motive := fun _ => Bool) true
       (fun x acc => andB acc (Nat.beq (evP PB F v x) x)) n) = true
   | 0, _ => rfl
-  | n + 1, h => brec_true (fixLoop_of v n fun x hx => h x (by omega))
+  | n + 1, h => oBandI (fixLoop_of v n fun x hx => h x (by omega))
       (by rw [h n (by omega), Nat.beq_eq])
 
 theorem relsOK_of {PB : ℕ} {F : ℕ → ℕ} {NP : ℕ} : ∀ ws : List (List ℕ),
@@ -145,7 +144,7 @@ theorem relsOK_of {PB : ℕ} {F : ℕ → ℕ} {NP : ℕ} : ∀ ws : List (List 
     obtain ⟨hc, hf⟩ := h w List.mem_cons_self
     obtain ⟨-, -, hlst⟩ := CFSG.Certificates.TwDce2.Rels.codesW_spec w
       (fun c hc' => by have := hc c hc'; omega) (hl w List.mem_cons_self)
-    refine brec_true (brec_true (codesOK_of w hc) ?_)
+    refine oBandI (oBandI (codesOK_of w hc) ?_)
       (relsOK_of ws (fun u hu => hl u (List.mem_cons_of_mem _ hu))
         (fun u hu => h u (List.mem_cons_of_mem _ hu)))
     rw [sB_eq]

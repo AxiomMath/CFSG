@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch7Sec77KQuot
 public import CFSG.Quasithin.Vol2.Ch7Sec77LPar
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Hall
 public import CFSG.Quasithin.EmptyFaithful.T1515eE
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,10 +18,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (unitriangular upperTriangul
 open scoped commutatorElement
 
 namespace LFlag
-
-theorem upperTriangular_eq_unitriangular {n : ℕ} :
-    upperTriangular n (ZMod 2) = unitriangular n (ZMod 2) :=
-  CFSG.LocalAnalysis.ComponentInitial.LinearFlag.BinaryParabolic.upperTriangular_eq_unitriangular
 
 end LFlag
 
@@ -52,39 +49,6 @@ theorem le_normalizer_oPrimeResidualOf_three (H : Subgroup G) :
   have := hc h⁻¹ (H.inv_mem hh) _ hq
   simpa [mul_assoc] using this
 
-
-omit [Finite G] in
-theorem isSylowTwoOf_subgroupOf_top {X : Type*} [Group X] {S H : Subgroup X}
-    (hS : IsSylowTwoOf S H) : IsSylowTwoOf (S.subgroupOf H) (⊤ : Subgroup ↥H) := by
-  refine ⟨le_top, ?_, ?_⟩
-  · have e : ↥(S.subgroupOf H) ≃* ↥S := Subgroup.subgroupOfEquivOfLe hS.1
-    exact hS.2.1.of_injective e.toMonoidHom e.injective
-  · have h := hS.2.2
-    have e : ((S.subgroupOf H).subgroupOf (⊤ : Subgroup ↥H)).index = (S.subgroupOf H).index :=
-      Subgroup.index_comap_of_surjective (S.subgroupOf H) (f := (⊤ : Subgroup ↥H).subtype)
-        (fun x => ⟨⟨x, Subgroup.mem_top x⟩, rfl⟩)
-    rw [e]
-    exact h
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer {V : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := by
-  refine Subgroup.mem_normalizer_iff.2 fun c => ⟨fun hc => ?_, fun hc => ?_⟩
-  · refine Subgroup.mem_centralizer_iff.2 fun v hv => ?_
-    have h1 : g⁻¹ * v * g ∈ V := by
-      have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) v).1 hv
-      simpa using this
-    have h2 := Subgroup.mem_centralizer_iff.1 hc _ h1
-    calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * v * g)) * g⁻¹ := by rw [h2]
-      _ = g * c * g⁻¹ * v := by group
-  · refine Subgroup.mem_centralizer_iff.2 fun v hv => ?_
-    have h1 : g * v * g⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.1 hg v).1 hv
-    have h2 := Subgroup.mem_centralizer_iff.1 hc _ h1
-    have e : v * c = g⁻¹ * ((g * v * g⁻¹) * (g * c * g⁻¹)) * g := by group
-    rw [e, h2]
-    group
 
 omit [Finite G] in
 theorem map_autOn_le_normalizer {V K Z W : Subgroup G} {X : Type*} [Group X]
@@ -164,29 +128,6 @@ theorem exists_coord_sylow {X : Type*} [Group X] [Finite X] {m : ℕ} (hm : 1 �
         conjAct (omegaOneCenterOf (pCoreOf 2 (K ⊔ T ⊓ Subgroup.centralizer (fsuV T I : Set G))))
           ⟨θ, hθN⟩) ∧
     K ⊔ (T ⊓ Subgroup.centralizer (Vp : Set G)) = H
-
-theorem le_normalizer_sup_of {A B C : Subgroup G}
-    (hB : A ≤ Subgroup.normalizer (B : Set G)) (hC : A ≤ Subgroup.normalizer (C : Set G)) :
-    A ≤ Subgroup.normalizer ((B ⊔ C : Subgroup G) : Set G) := by
-  intro a ha
-  refine Subgroup.mem_normalizer_fintype fun x hx => ?_
-  have hle : (B ⊔ C).map (MulAut.conj a).toMonoidHom ≤ B ⊔ C := by
-    rw [Subgroup.map_sup]
-    refine sup_le_sup ?_ ?_
-    · rintro _ ⟨b, hb, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.1 (hB ha) b).1 hb
-    · rintro _ ⟨c, hc, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.1 (hC ha) c).1 hc
-  exact hle ⟨x, hx, rfl⟩
-
-omit [Finite G] in
-theorem conj_mem_autOn {V Z : Subgroup G} {t : G} (htV : t ∈ Subgroup.normalizer (V : Set G))
-    (htZ : t ∈ Subgroup.normalizer (Z : Set G)) {a : MulAut ↥V} (ha : a ∈ autOn Z V) :
-    conjAct V ⟨t, htV⟩ * a * (conjAct V ⟨t, htV⟩)⁻¹ ∈ autOn Z V := by
-  obtain ⟨g, hgZ, rfl⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.1 ha
-  rw [← map_inv, ← map_mul, ← map_mul]
-  refine CFSG.QuasithinUnique.Setup.mem_autOn_iff.2 ⟨_, ?_, rfl⟩
-  exact (Subgroup.mem_normalizer_iff.1 htZ g).1 hgZ
 
 namespace Setup
 
@@ -305,7 +246,7 @@ theorem inf_centralizer_le_and_equiv
       (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).2
         (sup_le (Subgroup.le_normalizer) hQN)
     exact CFSG.Quasithin.A4.pCoreOf_le_of_subnormal 2
-      (CFSG.Quasithin.A4.subnormal_of_normal le_sup_left hKn)
+      (A3.subnormal_of_normal le_sup_left hKn)
   have hO : pCoreOf 2 K ≤ Subgroup.centralizer (V' : Set G) := fun x hx => (h1a (hOK hx)).2
   have hZ : ∀ c ∈ K ⊓ Subgroup.centralizer (V' : Set G), ∀ k ∈ K, ⁅c, k⁆ ∈ pCoreOf 2 K :=
     fun c hc k hk => by
@@ -397,10 +338,10 @@ theorem excL45_of_c27L45
     CFSG.QuasithinUnique.RankOneRecog.isSylowTwoOf_inf_of_subnormal C.conf.sylH hKH
       hKn.isSubnormal
   have hSs : IsSylowTwoOf (autOn (Tp ⊓ K) V') Ks :=
-    CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn hTpKs hKV
+    AutOn.isSylowTwoOf_autOn hTpKs hKV
   obtain ⟨θc, hθc⟩ := exists_coord_sylow (by omega)
     (eK.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL m (ZMod 2)).symm)
-    (isSylowTwoOf_subgroupOf_top hSs)
+    (isSylowTwoOf_subgroupOf_top'' hSs)
   have hMHK : fsuM T L ⊓ H ⊓ K = fsuM T L ⊓ K := by rw [inf_assoc, inf_eq_right.2 hKH]
   set Ms := autOn (fsuM T L ⊓ H ⊓ K) V' with hMsdef
   have hMsKs : Ms ≤ Ks := CFSG.Quasithin.InternalSec.autOn_le_autOn_of_le inf_le_right
@@ -410,8 +351,8 @@ theorem excL45_of_c27L45
       Set (MulAut ↥V')) ≤ Ms := by
     obtain ⟨-, S₀, hS₀, hN₀⟩ := h45.2.1
     have hS₀Ms : S₀ ≤ Ms := fun x hx => hN₀ ⟨hS₀.1 hx, Subgroup.le_normalizer hx⟩
-    obtain ⟨p, hp, hpS⟩ := (CFSG.QuasithinUnique.Lin2.isSylowTwoOf_of_le_of_le hS₀ hS₀Ms
-      hMsKs).exists_conj (CFSG.QuasithinUnique.Lin2.isSylowTwoOf_of_le_of_le hSs hSMs hMsKs)
+    obtain ⟨p, hp, hpS⟩ := (SmithC27.isSylowTwoOf_of_le_of_le'' hS₀ hS₀Ms
+      hMsKs).exists_conj (SmithC27.isSylowTwoOf_of_le_of_le'' hSs hSMs hMsKs)
     rintro x ⟨hxK, hxN⟩
     have hpK : p ∈ Ks := hMsKs hp
     have h1 : p⁻¹ * x * p ∈ Ks ⊓ Subgroup.normalizer (S₀ : Set (MulAut ↥V')) := by
@@ -451,7 +392,7 @@ theorem excL45_of_c27L45
     C.pCoreOf_le_fsuM hK (hCK ⟨x.2, (CFSG.QuasithinUnique.Setup.rho_eq_one_iff hKV x).1 hx⟩)
   have hle_of : ∀ x : ↥K, CFSG.QuasithinUnique.Setup.rho V' K hKV x ∈ Ms → (x : G) ∈ fsuM T L := by
     intro x hx
-    obtain ⟨g, hgM, hgx⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.1 hx
+    obtain ⟨g, hgM, hgx⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
     have hgK : (g : G) ∈ K := hgM.2
     have h1 : CFSG.QuasithinUnique.Setup.rho V' K hKV (⟨g, hgK⟩⁻¹ * x) = 1 := by
       rw [map_mul, map_inv, ← hgx]
@@ -488,7 +429,7 @@ theorem excL45_of_c27L45
   have hNL₀V : ∀ g ∈ fsuM T L, g ∈ Subgroup.centralizer (Vp : Set G) →
       g ∈ Subgroup.normalizer (L₀V : Set G) := fun g hgM hgV =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hNL₀ g hgM hgV, mem_normalizer_centralizer (S.hMN hgM)⟩
+      ⟨hNL₀ g hgM hgV, mem_normalizer_centralizer_of_mem_normalizer (S.hMN hgM)⟩
   have hHVp : H ≤ Subgroup.centralizer (Vp : Set G) := C.conf.hHG
   have hML₀ : fsuM T L ⊓ H ⊓ K ≤ Subgroup.normalizer (L₀ : Set G) := fun g hg =>
     hNL₀ g hg.1.1 (hHVp hg.1.2)
@@ -519,7 +460,7 @@ theorem excL45_of_c27L45
         inf_centralizer_L_le hc ⟨(oTwoUpper_le _ hx.1).1, hx.2⟩
       have h2 : IsPGroup 2 ↥(autOn L₀V V') := (h1.comap_subtype).map _
       exact (h2.comap_subtype).map _
-    · exact ⟨⟨_, hθs⟩, (CFSG.QuasithinUnique.Setup.mem_autOn_iff).2 ⟨_, hθL₀, rfl⟩, rfl⟩
+    · exact ⟨⟨_, hθs⟩, (CGT.PushingUpLit.BHS.mem_autOn_iff).2 ⟨_, hθL₀, rfl⟩, rfl⟩
     · have h3 : y ^ 3 = 1 := by
         rw [hydef, ← map_pow]
         have : (⟨_, hθs⟩ : ↥Ks) ^ 3 = 1 := Subtype.ext (by
@@ -533,7 +474,7 @@ theorem excL45_of_c27L45
         simpa using this)
       exact orderOf_eq_prime h3 h1
     · rintro _ ⟨⟨a, haKs⟩, ha, rfl⟩
-      obtain ⟨g, hgL₀, rfl⟩ := (CFSG.QuasithinUnique.Setup.mem_autOn_iff).1 ha
+      obtain ⟨g, hgL₀, rfl⟩ := (CGT.PushingUpLit.BHS.mem_autOn_iff).1 ha
       have hθN0 : Subgroup.zpowers θ ≤ Subgroup.normalizer (L₀V : Set G) :=
         (Subgroup.zpowers_le).2 (hNL₀V θ (S.L_le_fsuM hc.mem)
           (Subgroup.mem_centralizer_iff.2 fun v hv => by
@@ -546,7 +487,7 @@ theorem excL45_of_c27L45
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
       have huN : u ∈ Subgroup.normalizer (V' : Set G) := hKV (hL₀K hu.1)
       have huKs : conjAct V' ⟨u, huN⟩ ∈ Ks :=
-        (CFSG.QuasithinUnique.Setup.mem_autOn_iff).2 ⟨_, hL₀K hu.1, rfl⟩
+        (CGT.PushingUpLit.BHS.mem_autOn_iff).2 ⟨_, hL₀K hu.1, rfl⟩
       have e : (⟨conjAct V' g, haKs⟩ : ↥Ks) = ⟨conjAct V' ⟨u, huN⟩, huKs⟩ * ⟨_, hθs⟩ ^ j := by
         apply Subtype.ext
         simp only [Subgroup.coe_mul, Subgroup.coe_zpow]
@@ -556,7 +497,7 @@ theorem excL45_of_c27L45
         exact Subtype.ext huz.symm
       rw [MulEquiv.coe_toMonoidHom, e, map_mul, map_zpow]
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨⟨_, huKs⟩,
-          (CFSG.QuasithinUnique.Setup.mem_autOn_iff).2 ⟨_, hu, rfl⟩, rfl⟩)
+          (CGT.PushingUpLit.BHS.mem_autOn_iff).2 ⟨_, hu, rfl⟩, rfl⟩)
         (Subgroup.mem_sup_right (Subgroup.zpow_mem_zpowers _ _))
   have hcK : ∀ t : ↥Tp, ∀ a ∈ Ks,
       conjAct V' ⟨t, hTpV t.2⟩ * a * (conjAct V' ⟨t, hTpV t.2⟩)⁻¹ ∈ Ks :=
@@ -613,7 +554,7 @@ theorem excL45_of_c27L45
       (ZMod 2)).map β.toMonoidHom =
         upperTriangular m (ZMod 2) := by
     rintro _ ⟨t, rfl⟩
-    rw [LFlag.upperTriangular_eq_unitriangular,
+    rw [LocalAnalysis.ComponentInitial.LinearFlag.BinaryParabolic.upperTriangular_eq_unitriangular,
       ← hθc]
     refine map_trans_eq θc (ct t) (hctZ t _ ?_)
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer t.2, hTpK t.2⟩
@@ -650,7 +591,7 @@ theorem excL45_of_c27L45
         flagStabilizer m (ZMod 2) Icut := by
       intro k hk
       rw [← hPI]
-      exact ⟨_, (CFSG.QuasithinUnique.Setup.mem_autOn_iff).2
+      exact ⟨_, (CGT.PushingUpLit.BHS.mem_autOn_iff).2
         ⟨_, ⟨⟨hk, hKH k.2⟩, k.2⟩, rfl⟩, rfl⟩
     set K₁ := (R.comap φ).map K.subtype with hK₁def
     have hmemK₁ : ∀ k : ↥K, (k : G) ∈ K₁ ↔ φ k ∈ R := fun k => by
@@ -663,11 +604,11 @@ theorem excL45_of_c27L45
         exact ⟨k, h, rfl⟩
     have hK₁K : K₁ ≤ K := fun x ⟨k, _, e⟩ => e ▸ k.2
     have hL₀K₁ : L₀ ≤ K₁ := fun x hx => (hmemK₁ ⟨x, hL₀K hx⟩).2 (hXR ⟨_,
-      (CFSG.QuasithinUnique.Setup.mem_autOn_iff).2 ⟨_, hx, rfl⟩, rfl⟩)
+      (CGT.PushingUpLit.BHS.mem_autOn_iff).2 ⟨_, hx, rfl⟩, rfl⟩)
     have hTpK₁ : Tp ⊓ K ≤ K₁ := fun x hx => (hmemK₁ ⟨x, hx.2⟩).2 (hBR (by
-      rw [LFlag.upperTriangular_eq_unitriangular,
+      rw [LocalAnalysis.ComponentInitial.LinearFlag.BinaryParabolic.upperTriangular_eq_unitriangular,
         ← hθc]
-      exact ⟨_, (CFSG.QuasithinUnique.Setup.mem_autOn_iff).2 ⟨_, hx, rfl⟩, rfl⟩))
+      exact ⟨_, (CGT.PushingUpLit.BHS.mem_autOn_iff).2 ⟨_, hx, rfl⟩, rfl⟩))
     have hTpN : Tp ≤ Subgroup.normalizer (K₁ : Set G) := by
       intro t ht
       refine Subgroup.mem_normalizer_fintype fun x hx => ?_

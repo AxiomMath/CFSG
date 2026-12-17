@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L57G
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Walter.W67.W2Basic
 
 public noncomputable section
 
@@ -69,7 +72,7 @@ theorem exists_normalizing_of_fourgroup {K : Subgroup G} {c₀ u₁ u₂ : G}
     · exact ha₂2
     · exact one_mul 1
   have hWbc : ∀ x ∈ Wb, ∀ y ∈ Wb, x * y = y * x := fun x hx y hy =>
-    commute_of_sq_eq_one hWbsq hx hy
+    four_comm hWbsq hx hy
   have hcWb : ∀ x ∈ Wb, c * x * c⁻¹ ∈ Wb := by
     intro x hx
     rw [mem_kleinFour_iff ha₁2 ha₂2 hacomm]
@@ -120,14 +123,14 @@ theorem exists_normalizing_of_fourgroup {K : Subgroup G} {c₀ u₁ u₂ : G}
         ((mem_kleinFour_iff ha₁2 ha₂2 hacomm).mpr (Or.inr (Or.inr (Or.inl rfl))))
     · exact one_mem _
   have hWsyl : IsSylowOf 2 W₁ A₁ := by
-    obtain ⟨P', hP', hWP'⟩ := exists_isSylowOf_ge_of_le hW₁A₁ hW₁2
+    obtain ⟨P', hP', hWP'⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hW₁A₁ hW₁2
     have hinj : Function.Injective fun p : P' =>
         (⟨ψ ⟨p, hA₁A (hP'.le p.2)⟩, hA₁W _ (hP'.le p.2)⟩ : Wb) := by
       intro p p' hpp'
       have h1 : ψ ⟨p, hA₁A (hP'.le p.2)⟩ = ψ ⟨p', hA₁A (hP'.le p'.2)⟩ :=
         congrArg Subtype.val hpp'
       rw [hψ, psi_eq_iff] at h1
-      have h2 := eq_one_of_mem_of_odd hP'.isPGroup (odd_card_oddCoreIn A)
+      have h2 := eq_one_of_pgroup_of_odd hP'.isPGroup (odd_card_oddCoreIn A)
         (mul_mem (inv_mem p.2) p'.2) h1
       rw [inv_mul_eq_one] at h2
       exact Subtype.ext h2
@@ -139,17 +142,17 @@ theorem exists_normalizing_of_fourgroup {K : Subgroup G} {c₀ u₁ u₂ : G}
   have hc₀A₁ : ∀ g ∈ A₁, c₀ * g * c₀⁻¹ ∈ A₁ := by
     intro g hg
     have hgA := hA₁A hg
-    refine hmemA₁ _ (conj_mem_commutator_of_mem_normalizer (le_normalizer hc₀) (mem_inf.mp hg).1)
+    refine hmemA₁ _ (Walter.W67.conj_mem_commutator_of_mem_normalizer (le_normalizer hc₀) (mem_inf.mp hg).1)
       (mul_mem (mul_mem hc₀A hgA) (inv_mem hc₀A)) ?_
     rw [hψmul _ _ (mul_mem hc₀A hgA) (inv_mem hc₀A), hψmul _ _ hc₀A hgA, hψinv]
     exact hcWb _ (hA₁W g hg)
   have hW'le : conjugate W₁ c₀⁻¹ ≤ A₁ := by
     intro x hx
-    rw [mem_conjugate_iff, inv_inv] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hx
     have h1 := hc₀A₁ _ (hW₁A₁ hx)
     rwa [show c₀ * (c₀⁻¹ * x * c₀) * c₀⁻¹ = x by group] at h1
   have hW'syl : IsSylowOf 2 (conjugate W₁ c₀⁻¹) A₁ :=
-    isSylowOf_of_card hW'le (by rw [card_conjugate_eq_card, hWsyl.card_eq])
+    isSylowOf_of_card hW'le (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hWsyl.card_eq])
   obtain ⟨a, haA₁, ha⟩ := exists_conj_eq_of_isSylowOf hWsyl hW'syl
   have haK : a ∈ K := by
     have h1 : ⁅K, K⁆ ≤ K := commutator_le.mpr fun g₁ hg₁ g₂ hg₂ => by
@@ -159,7 +162,7 @@ theorem exists_normalizing_of_fourgroup {K : Subgroup G} {c₀ u₁ u₂ : G}
   have hnorm : ∀ x, x ∈ W₁ ↔ (c₀⁻¹ * a) * x * (c₀⁻¹ * a)⁻¹ ∈ W₁ := by
     intro x
     have h1 : x ∈ W₁ ↔ x ∈ conjugate (conjugate W₁ c₀⁻¹) a := by rw [ha]
-    rw [h1, mem_conjugate_iff, mem_conjugate_iff, inv_inv]
+    rw [h1, SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj, inv_inv]
     constructor <;> intro h2 <;> convert h2 using 1 <;> group
   refine ⟨a⁻¹ * c₀, mul_mem (inv_mem haK) hc₀, fun w hw => ?_, fun w hw hww => ?_⟩
   · rw [hnorm]
@@ -204,6 +207,6 @@ theorem exists_normalizing_of_fourgroup {K : Subgroup G} {c₀ u₁ u₂ : G}
           _ = 1 := by rw [h1, mul_inv_cancel]
       · exact h2
     have h5 := (psi_eq_one_iff ε ⟨w, hwA⟩).mp hψw1
-    exact eq_one_of_mem_of_odd hW₁2 (odd_card_oddCoreIn A) hw h5
+    exact eq_one_of_pgroup_of_odd hW₁2 (odd_card_oddCoreIn A) hw h5
 
 end CFSG.ComponentClassification.Foote5

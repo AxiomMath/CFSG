@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.FourFiveC
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -136,12 +137,12 @@ theorem four_fifteen {P : Subgroup (MulAut V)}
     exact Subgroup.mul_mem_sup ha hc
   have hinf : A ⊓ B = ⊥ := (h.toHyp41.eq_or_inf_eq_bot hA.1 hB.1).resolve_left hne
   have hcardAB : Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-    have := card_sup_mul_card_inf' (X := A) (Y := B) hcomm
+    have := card_sup_mul_card_inf_of_forall_commute (H := A) (K := B) hcomm
     rwa [hinf, Subgroup.card_bot, mul_one] at this
   have hcommAC : ∀ a ∈ A, ∀ c ∈ C₀, a * c = c * a := fun a ha c hc =>
     hABab.1 a (Subgroup.mem_sup_left ha) c (hC₀AB hc)
   have hcardC₀ : Nat.card ↥C₀ = 2 ^ n := by
-    have h1 := card_sup_mul_card_inf' (X := A) (Y := C₀) hcommAC
+    have h1 := card_sup_mul_card_inf_of_forall_commute (H := A) (K := C₀) hcommAC
     rw [hAsup, hAC, Subgroup.card_bot, mul_one, hcardAB] at h1
     have h2 : Nat.card B = Nat.card ↥C₀ := Nat.eq_of_mul_eq_mul_left Nat.card_pos h1
     rw [← h2]
@@ -155,7 +156,7 @@ theorem four_fifteen {P : Subgroup (MulAut V)}
   have hKL : ∀ k ∈ kerW L B, ∀ x ∈ L, k * x = x * k := by
     intro k hk
     obtain ⟨D', hD', hD'ne⟩ := d.sl.exists_sylow_ne d.one_le hAsyl
-    obtain ⟨x, hxL, hD'x⟩ := IsSLNatSection.sylow_conj hAsyl hD'
+    obtain ⟨x, hxL, hD'x⟩ := NatSL2.sylow_conj_aux hAsyl hD'
     have hsup : A ⊔ D' = L := d.sl.sylow_sup_eq d.one_le hAsyl hD' hD'ne.symm
     have hkA : ∀ a ∈ A, k * a = a * k := fun a ha =>
       hABab.1 k (hKAB hk) a (Subgroup.mem_sup_left ha)
@@ -208,7 +209,7 @@ theorem four_fifteen {P : Subgroup (MulAut V)}
       rw [hbac, MulAut.mul_apply]
       exact hcf a (d.leA ha)
     rw [hbf, ← d.inf_fixV_eq]
-    exact Subgroup.mem_inf.2 ⟨d.commV_kerW_le (G6.mem_commV_of_mem hcK f),
+    exact Subgroup.mem_inf.2 ⟨d.commV_kerW_le (AGLEmbeddingD2.GN.mem_commV_gen' hcK f),
       mul_mem hcf (inv_mem hf)⟩
   have hcB : commV B ≤ fixV (L ⊔ B) := by
     refine (Subgroup.closure_le _).2 ?_

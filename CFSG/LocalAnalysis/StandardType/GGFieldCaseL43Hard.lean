@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL43Prod
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,7 +21,7 @@ theorem conj_mul_inv_mem_of_pow_normalizes [Finite G] {p : ℕ} [Fact p.Prime]
     (hVeq : V = H ⊔ Subgroup.zpowers x) (hgV : g ∈ Subgroup.normalizer (V : Set G))
     (hgH : ∀ h ∈ H, g * h * g⁻¹ ∈ H) {k : ℕ} (hgk : g ^ p ^ k * x = x * g ^ p ^ k) :
     g * x * g⁻¹ * x⁻¹ ∈ H := by
-  have hxB : ∀ b ∈ H, x * b = b * x := fun b hb => mul_comm_of_isElemAbelian hV hxV (hHV hb)
+  have hxB : ∀ b ∈ H, x * b = b * x := fun b hb => Open.IsElemAbelian.comm hV hxV (hHV hb)
   have hcV : g * x * g⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp hgV x).mp hxV
   obtain ⟨b, hb, j, hc⟩ := exists_mem_mul_pow_of_mem_sup hxB (hVeq ▸ hcV)
   have hiter : ∀ n : ℕ, ∃ b' ∈ H, g ^ n * x * (g ^ n)⁻¹ = b' * x ^ (j ^ n) := by
@@ -29,7 +32,7 @@ theorem conj_mul_inv_mem_of_pow_normalizes [Finite G] {p : ℕ} [Fact p.Prime]
       obtain ⟨b', hb', h'⟩ := ih
       refine ⟨(g * b' * g⁻¹) * b ^ (j ^ n), H.mul_mem (hgH b' hb') (H.pow_mem hb _), ?_⟩
       have hcomm : Commute b (x ^ j) :=
-        mul_comm_of_isElemAbelian hV (hHV hb) (V.pow_mem hxV j)
+        Open.IsElemAbelian.comm hV (hHV hb) (V.pow_mem hxV j)
       calc g ^ (n + 1) * x * (g ^ (n + 1))⁻¹ = g * (g ^ n * x * (g ^ n)⁻¹) * g⁻¹ := by
               rw [pow_succ', mul_inv_rev]; simp only [mul_assoc]
         _ = (g * b' * g⁻¹) * (g * x * g⁻¹) ^ (j ^ n) := by
@@ -42,7 +45,7 @@ theorem conj_mul_inv_mem_of_pow_normalizes [Finite G] {p : ℕ} [Fact p.Prime]
     have hz : ((j ^ p ^ k : ℕ) : ZMod p) = (j : ZMod p) := by
       push_cast
       exact ZMod.pow_card_pow (p := p) _
-    rw [pow_eq_pow_mod_of_pow_eq_one hxp, pow_eq_pow_mod_of_pow_eq_one hxp j,
+    rw [pow_mod_of hxp, pow_mod_of hxp j,
       (ZMod.natCast_eq_natCast_iff' _ _ _).mp hz]
   have hx' : x = b' * x ^ j := by
     rw [← hjmod, ← h', hgk, mul_inv_cancel_right]
@@ -81,9 +84,9 @@ theorem comm_mul_right_eq {V B₁ : Subgroup G} {p : ℕ} (hV : IsElemAbelian p 
     (hgvV : g * v * g⁻¹ ∈ V) :
     g * (v * w) * g⁻¹ * (v * w)⁻¹ = (g * v * g⁻¹ * v⁻¹) * (g * w * g⁻¹ * w⁻¹) := by
   have hc : (g * w * g⁻¹ * w⁻¹) * v = v * (g * w * g⁻¹ * w⁻¹) :=
-    mul_comm_of_isElemAbelian hV (hB₁V hgw) hv
+    Open.IsElemAbelian.comm hV (hB₁V hgw) hv
   have hc' : (g * w * g⁻¹ * w⁻¹) * (g * v * g⁻¹) = (g * v * g⁻¹) * (g * w * g⁻¹ * w⁻¹) :=
-    mul_comm_of_isElemAbelian hV (hB₁V hgw) hgvV
+    Open.IsElemAbelian.comm hV (hB₁V hgw) hgvV
   calc g * (v * w) * g⁻¹ * (v * w)⁻¹
       = (g * v * g⁻¹) * (g * w * g⁻¹ * w⁻¹) * v⁻¹ := by group
     _ = (g * w * g⁻¹ * w⁻¹) * (g * v * g⁻¹) * v⁻¹ := by rw [hc']
@@ -102,9 +105,6 @@ end General
 section
 
 variable {G : Type*} [Group G]
-
-theorem isElemAbelian_of_le {p : ℕ} {V W : Subgroup G} (hV : IsElemAbelian p V) (hW : W ≤ V) :
-    IsElemAbelian p W := CFSG.Open.IsElemAbelian.mono hV hW
 
 theorem hard_exists_comm [Finite G] {p : ℕ} [Fact p.Prime] {V X N B₁ : Subgroup G} {x : G}
     (hV : IsElemAbelian p V) (hxV : x ∈ V)
@@ -147,7 +147,7 @@ theorem hard_exists_comm [Finite G] {p : ℕ} [Fact p.Prime] {V X N B₁ : Subgr
   obtain ⟨k, hk⟩ := hXp g hg
   have hgk : g ^ p ^ k * x = x * g ^ p ^ k :=
     (Subgroup.mem_centralizer_iff.mp hk x hxV).symm
-  have h1 := conj_mul_inv_mem_of_pow_centralizes (isElemAbelian_of_le hV hZV) bot_le
+  have h1 := conj_mul_inv_mem_of_pow_centralizes (Open.IsElemAbelian.mono hV hZV) bot_le
     (Subgroup.mem_zpowers x) (by rw [bot_sup_eq]) hgZ (fun b hb => by
       rw [Subgroup.mem_bot.mp hb, mul_one, one_mul]) hgk
   rw [Subgroup.mem_bot] at h1
@@ -173,7 +173,7 @@ theorem triv_mod_of_gen {p : ℕ} {V B₁ : Subgroup G} {x d h : G} (hV : IsElem
         exact B₁.mul_mem ha.2 hb.2⟩
       one_mem' := ⟨V.one_mem, by simp⟩
       inv_mem' := fun {a} ha => ⟨V.inv_mem ha.1, by
-        have hc : Commute (h * a * h⁻¹ * a⁻¹) a := mul_comm_of_isElemAbelian hV (hB₁V ha.2) ha.1
+        have hc : Commute (h * a * h⁻¹ * a⁻¹) a := Open.IsElemAbelian.comm hV (hB₁V ha.2) ha.1
         have e : h * a⁻¹ * h⁻¹ * a⁻¹⁻¹ = a⁻¹ * (h * a * h⁻¹ * a⁻¹)⁻¹ * a := by group
         rw [e, mul_assoc, hc.inv_left.eq, inv_mul_cancel_left]
         exact B₁.inv_mem ha.2⟩ }
@@ -224,7 +224,7 @@ theorem hardCase_false [Finite G] {p : ℕ} [Fact p.Prime] {V X N B₁ : Subgrou
   have hXB : ∀ g ∈ X, ∀ b ∈ B₁, g * b * g⁻¹ ∈ B₁ := fun g hg b hb => by
     rw [hXB' g hg b hb]; exact hb
   have hcV : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_isElemAbelian hV ha hb
+    Open.IsElemAbelian.comm hV ha hb
   have hxp : x ^ p = 1 := hV.2 x hxV
   have hB₁Z : ∀ b ∈ B₁, b ∈ Subgroup.zpowers x → b = 1 := by
     intro b hb hbZ
@@ -471,7 +471,7 @@ theorem hardCase_false [Finite G] {p : ℕ} [Fact p.Prime] {V X N B₁ : Subgrou
       have := hXH g⁻¹ (X.inv_mem hg) w hw
       rwa [inv_inv] at this
     obtain ⟨k, hk⟩ := hXp g hg
-    exact conj_mul_inv_mem_of_pow_centralizes (isElemAbelian_of_le hV hV'V) le_sup_left
+    exact conj_mul_inv_mem_of_pow_centralizes (Open.IsElemAbelian.mono hV hV'V) le_sup_left
       (le_sup_right (a := B₁) (Subgroup.mem_zpowers d')) rfl hgV'
       (fun b hb => hB₁X b hb g hg) (Subgroup.mem_centralizer_iff.mp hk d' hd'V).symm
   obtain ⟨fd', hfd'⟩ : ∃ f : X →* G, ∀ g : X, f g = (g : G) * d' * (g : G)⁻¹ * d'⁻¹ :=
@@ -524,7 +524,7 @@ theorem hardCase_false [Finite G] {p : ℕ} [Fact p.Prime] {V X N B₁ : Subgrou
     rintro ⟨_, g, rfl⟩
     obtain ⟨b, hb, j, hj⟩ := hXx g g.2
     have hjv : d' ^ j = d' ^ ((j : ZMod p).val) := by
-      rw [ZMod.val_natCast, ← pow_eq_pow_mod_of_pow_eq_one hd'p]
+      rw [ZMod.val_natCast, ← pow_mod_of hd'p]
     have hj2 : (g : G) * x * (g : G)⁻¹ * x⁻¹ = b * d' ^ ((j : ZMod p).val) := by
       rw [← hjv]; exact hj
     have hex : ∃ g : X, ∃ b ∈ B₁, (g : G) * x * (g : G)⁻¹ * x⁻¹ = b * d' ^ ((j : ZMod p).val) :=
@@ -585,7 +585,7 @@ theorem ggL43HardInput_of_tableB (hTB : GGTableBCxInput) (hTBA : GGTableBActionI
   obtain ⟨hxB₂, hB₂V, hcardB₂, hB₂inv, hirr₂, -⟩ := hM
   set B₁ : Subgroup G := Bs ⊓ Subgroup.centralizer (X : Set G) with hB₁def
   have hcV : ∀ a ∈ Bs, ∀ b ∈ Bs, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_isElemAbelian hBs ha hb
+    Open.IsElemAbelian.comm hBs ha hb
   have hconj : ∀ n ∈ Subgroup.normalizer (Bs : Set G), ∀ g ∈ X, n * g * n⁻¹ ∈ X := by
     intro n hn g hg
     have := hXn.conj_mem ⟨g, hXN hg⟩ (Subgroup.mem_subgroupOf.mpr hg) ⟨n, hn⟩
@@ -620,7 +620,7 @@ theorem ggL43HardInput_of_tableB (hTB : GGTableBCxInput) (hTBA : GGTableBActionI
     by_contra h
     push Not at h
     exact hB₂ne (le_antisymm hB₂V h)
-  have hBsp := isPGroup_of_isElemAbelian hBs
+  have hBsp := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBs
   have hVgen : Bs = (B₁ ⊔ Subgroup.zpowers x) ⊔ Subgroup.zpowers d := by
     rw [hB₂eq]
     refine (eq_of_lt_of_card_le_mul hBsp (lt_of_le_of_ne le_sup_left ?_)
@@ -641,7 +641,7 @@ theorem ggL43HardInput_of_tableB (hTB : GGTableBCxInput) (hTBA : GGTableBActionI
     intro S hSB hSinv
     have hZB₂ : Subgroup.zpowers x ≤ B₂ := Subgroup.zpowers_le.mpr hxB₂
     rcases hirr₂ (S ⊔ Subgroup.zpowers x) le_sup_right (sup_le (hSB.trans hB₁B₂) hZB₂)
-      (fun n hn => conj_mem_sup_of_conj_mem (hSinv n hn) (hZinv n hn)) with h | h
+      (fun n hn => RankThree.PartTwo.Sec21.Item211Res2Proof.conj_mem_sup (hSinv n hn) (hZinv n hn)) with h | h
     · left
       rw [eq_bot_iff]
       intro s hs

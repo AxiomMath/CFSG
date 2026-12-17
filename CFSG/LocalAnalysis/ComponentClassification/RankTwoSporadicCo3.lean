@@ -3,7 +3,6 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo3Base
 
-public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo3Check
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicConjWY
 public import CFSG.Sporadic.Schreier.Co3Order
 public import CFSG.Sporadic.Schreier.Co3Faithful
@@ -53,6 +52,7 @@ public meta import CFSG.Sporadic.Schreier.M12
 public meta import CFSG.Sporadic.Schreier.M12Pinned
 public meta import Certificates.Data.CFSGNative.SporadicSchreier.MathieuOddCore
 public import Certificates.Data.CFSGNative.Co3.Data
+public import Certificates.Certificate15002
 
 public section
 
@@ -63,7 +63,7 @@ open CFSG.ComponentClassification.RankTwoSporadic.Cert CFSG.Sporadic.Schreier.Co
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
 
 theorem co3_yCensus : YCensus (co3P.subgroupOf co3P) (fun _ => False) := by
-  obtain ⟨inX, inW, d, hX, hW, hc, hgen, hlen⟩ := co3_check
+  obtain ⟨inX, inW, d, hX, hW, hc, hgen, hlen⟩ := Certificates.certificate15002
   have hN : (co3P.subgroupOf co3P).Normal := by
     rw [subgroupOf_self]
     infer_instance

@@ -56,7 +56,7 @@ theorem x_comm_mem_U {x : ↥L} {c : GaloisField 2 n} {hc : c ≠ 0} (hx : C.St.
     {k : G} (hk : k ∈ LOf L V₁) :
     (x : G) * k * (x : G)⁻¹ * k⁻¹ ∈
       conjClosure (fsuV T I) (Subgroup.normalizer (V₁ : Set G)) := by
-  have h := C.mem_U_of_theta_mem_Qv (x * ⟨k, lOf_le_L hk⟩ * x⁻¹ * ⟨k, lOf_le_L hk⟩⁻¹) (by
+  have h := C.mem_U_of_theta_mem_Qv (x * ⟨k, SecA.lOf_le_L hk⟩ * x⁻¹ * ⟨k, SecA.lOf_le_L hk⟩⁻¹) (by
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, hx]
     exact dg_comm_mem_Qv c hc (C.theta_mem_Pt ⟨k, hk⟩))
   simpa using h

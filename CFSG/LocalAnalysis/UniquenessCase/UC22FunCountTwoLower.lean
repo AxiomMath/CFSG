@@ -72,8 +72,8 @@ theorem two_le_ncard_funSet_of_funTwoType {X : Type} [Group X] [Finite X] [IsSim
     intro i j hij
     fin_cases i <;> fin_cases j
     all_goals first | exact (hij rfl).elim |
-      exact CFSG.ClassicalInvolution.Asc77.ih8_commutes_map ψ hc |
-      exact (CFSG.ClassicalInvolution.Asc77.ih8_commutes_map ψ hc).symm
+      exact ClassicalInvolution.RouteD.commutes_map ψ hc |
+      exact (ClassicalInvolution.RouteD.commutes_map ψ hc).symm
   have hnorm : ∀ i j, K j ≤ Subgroup.normalizer (K i : Set X) := by
     intro i j
     by_cases hij : i = j

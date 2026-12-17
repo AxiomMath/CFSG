@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c14Cfg
 public import CFSG.Quasithin.EmptyFaithful.R3c10Elim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,7 +27,7 @@ theorem quot_normalizes [Finite G] {L A B : Subgroup G} (hB : B ≤ L)
   have hlA : (l : G) ∈ A := Subgroup.mem_subgroupOf.mp hl
   have hlB : (l : G) ∈ Subgroup.normalizer (B : Set G) := hAB hlA
   have hlB' : l ∈ Subgroup.normalizer ((B.subgroupOf L : Subgroup ↥L) : Set ↥L) :=
-    (SBc2.mem_normalizer_subgroupOf_iff hB l).mpr hlB
+    (kg7One_mem_normalizer_iff hB l).mpr hlB
   refine A4.mem_normalizer_of_conj_mem fun vbar hvbar => ?_
   obtain ⟨a, ha, rfl⟩ := hvbar
   refine ⟨l * a * l⁻¹, (Subgroup.mem_normalizer_iff.mp hlB' a).mp ha, ?_⟩
@@ -38,7 +39,7 @@ theorem center_quot_eq_bot {L : Subgroup G} [Group.IsPerfect ↥L] :
   intro x hx
   obtain ⟨l, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥L) x
   have h1 : PerfectAutomorphisms.centerQuotientHom ↥L (MulAut.conj l) = 1 := by
-    rw [OuterAutomorphisms.centerQuotient_conj]
+    rw [PerfectAutomorphisms.centerQuotientHom_conj]
     ext y
     have hc := Subgroup.mem_center_iff.mp hx y
     simp only [MulAut.conj_apply, MulAut.one_apply]
@@ -183,7 +184,7 @@ theorem elConfig_of_ctx1 {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
       rw [← hker]
       exact h1
     have h3 : ((a₀ * v₀ * a₀⁻¹ * v₀⁻¹ : ↥L) : G) ∈ centerOf L :=
-      SBc2.mem_centerOf_iff_center.mpr h2
+      C35Pf.mem_centerOf_iff.mpr h2
     have h4 : ((a₀ * v₀ * a₀⁻¹ * v₀⁻¹ : ↥L) : G) ∈ V₂ := by
       have h5 : (a₀ : G) * v₀ * (a₀ : G)⁻¹ ∈ V₂ :=
         (Subgroup.mem_normalizer_iff.mp (hYN ha) (v₀ : G)).mp hv
@@ -206,7 +207,7 @@ theorem elConfig_of_ctx1 {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
     have hkZ : (k : ↥L) ∈ Z := by
       rw [← hker]
       exact hk'
-    have hkc : ((k : ↥L) : G) ∈ centerOf L := SBc2.mem_centerOf_iff_center.mpr hkZ
+    have hkc : ((k : ↥L) : G) ∈ centerOf L := C35Pf.mem_centerOf_iff.mpr hkZ
     have hkV : ((k : ↥L) : G) ∈ V₂ := Subgroup.mem_subgroupOf.mp k.2
     exact Subtype.ext (Subtype.ext (hVz _ hkV hkc))
   have hVbar4 : Nat.card ((V₂.subgroupOf L).map π) = 4 := by

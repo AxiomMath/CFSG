@@ -25,8 +25,8 @@ theorem exists_conj_map_eq_frame_range (D : ExcFrames.E6QPlusThree.E6QPlusThreeF
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite (adjointGroup .E6 K) := generated_group_finite .E6 K
   obtain ⟨P, hP⟩ := D.exists_sylow_le
-  obtain ⟨c, -, hc⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow (p := 3)
-    (H := adjointGroup .E6 K) ⊤ P le_top A le_top (CFSG.Open.IsElemAbelian.isPGroup hA)
+  obtain ⟨c, -, hc⟩ := Asc75.exists_conj_le_sylow (p := 3)
+    (G := adjointGroup .E6 K) ⊤ P le_top A le_top (CFSG.Open.IsElemAbelian.isPGroup hA)
   have hA₁ : IsElemAbelian 3 (A.map (MulAut.conj c).toMonoidHom) :=
     CFSG.Open.IsElemAbelian.map hA _
   have hcard : Nat.card (A.map (MulAut.conj c).toMonoidHom) = Nat.card A :=

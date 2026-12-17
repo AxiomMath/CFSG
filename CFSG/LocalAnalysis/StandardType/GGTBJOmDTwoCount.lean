@@ -60,10 +60,8 @@ public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -127,17 +125,13 @@ public import CFSG.RankThree.PartTwo.KFacts.AutPSpOrderThree
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.Bridge.Catalogue
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import Certificates.Certificate9124
 public import Certificates.Kernel.J4Count.Prim
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
 
 public section
 
@@ -472,7 +466,7 @@ theorem TBJOmData.pow_le_card_centralizer_of_two_zero [Fact p.Prime] (hp2 : p �
   have hR : R.polarBilin.Nondegenerate := hx.polarBilin_fixed_nondegenerate
   have hS : ∃ S : Submodule K W, finrank K S = 2 ∧ ∀ x ∈ S, R x = 0 :=
     TBJOmData.exists_totallySingular_of_two_zero Δ hQ f₀ hik hWi hWk
-  rcases tbjOmDTwo_card_eq_two_or_four_le (k := K) with hK2 | hK4
+  rcases spFlag_card_eq_two_or_four_le (K := K) with hK2 | hK4
   ·
     exfalso
     have hsolvO : Group.IsSolvable ↥(TauCeti.QuadraticMap.orthogonalGroup R) :=

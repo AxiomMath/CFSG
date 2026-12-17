@@ -41,18 +41,6 @@ theorem Core3Ctx.exists_z (c : Core3Ctx T M H K1 L M₁) :
       _ = a⁻¹ * (a * l) * a⁻¹ := by rw [← this]
       _ = l * a⁻¹ := by group
 
-omit [Finite G] in
-theorem le_oddCoreIn_of_normalizes {H K : Subgroup G} (hKH : K ≤ H)
-    (hnorm : H ≤ Subgroup.normalizer (K : Set G)) (hodd : Odd (Nat.card K)) :
-    K ≤ oddCoreIn H := by
-  have hnormal : (K.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hnorm
-  have hodd' : Odd (Nat.card (K.subgroupOf H)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv]
-  have hle : K.subgroupOf H ≤ fusionOddCore H := le_sSup ⟨hnormal, hodd'⟩
-  intro k hk
-  exact ⟨⟨k, hKH hk⟩, hle hk, rfl⟩
-
 theorem Core3Ctx.oddCentralOf_eq_bot (c : Core3Ctx T M H K1 L M₁)
     (hodd : oddCoreIn (g0Of T M H K1) = ⊥) : oddCentralOf L = ⊥ := by
   have hL := c.g0Of_le_normalizer
@@ -94,7 +82,7 @@ theorem Core3Ctx.oddCentralOf_eq_bot (c : Core3Ctx T M H K1 L M₁)
     obtain ⟨k, hk⟩ := h1
     have : Even m := ⟨k, by omega⟩
     exact (Nat.not_even_iff_odd.mpr hm) this
-  have := le_oddCoreIn_of_normalizes hle hnorm hoddcard
+  have := Out21.le_oddCoreIn' hle hnorm hoddcard
   rw [hodd] at this
   exact eq_bot_iff.mpr this
 

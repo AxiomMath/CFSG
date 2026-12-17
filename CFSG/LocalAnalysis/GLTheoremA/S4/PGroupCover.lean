@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S4.Inputs
 public import CFSG.LocalAnalysis.GLTheoremA.PComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -72,7 +74,7 @@ private theorem pgc_isQuasisimple_quot_inf_centralizer {p : ℕ} (hp : p.Prime)
     CFSG.Open.IsQuasisimple (↥(L ⊓ Subgroup.centralizer (P : Set G)) ⧸
       GLAPPrimeCore p ↥(L ⊓ Subgroup.centralizer (P : Set G))) := by
   obtain ⟨⟨e⟩, -⟩ := pgc_inf_centralizer_quot_facts hp hP hPL
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm hL
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hL
 
 theorem glaPLayer_inf_centralizer_of_isPGroup {p : ℕ} (hp : p.Prime) {X L P : Subgroup G}
     (hL : GLAPComponent p X L) (hP : IsPGroup p P) (hPL : P ≤ centModSubgroup p L) :
@@ -151,7 +153,7 @@ private theorem pgc_le_of_glaPComponent_sup {p : ℕ} (hp : p.Prime) {X P K : Su
       (sup_le Subgroup.le_normalizer hPX)
   have hQ : IsPGroup p (↥(X ⊔ P) ⧸ X.subgroupOf (X ⊔ P)) := pgc_isPGroup_quotient_sup hP hPX
   have hKa : ⁅K.subgroupOf (X ⊔ P), K.subgroupOf (X ⊔ P)⁆ = K.subgroupOf (X ⊔ P) := by
-    rw [← CFSG.LocalAnalysis.GLTheoremB.subgroupOf_commutator hK.1 hK.1, glaPComponent_perfect hK]
+    rw [← subgroupOf_commutator_of_le hK.1 hK.1, glaPComponent_perfect hK]
   have hbot : (K.subgroupOf (X ⊔ P)).map (QuotientGroup.mk' (X.subgroupOf (X ⊔ P))) = ⊥ := by
     apply pgc_eq_bot_of_commutator_eq_self hp hQ
     rw [← Subgroup.map_commutator, hKa]
@@ -164,26 +166,6 @@ theorem glaPComponent_of_sup_isPGroup {p : ℕ} (hp : p.Prime) {X P K : Subgroup
     (hP : IsPGroup p P) (hPX : P ≤ Subgroup.normalizer (X : Set G))
     (hK : GLAPComponent p (X ⊔ P) K) : GLAPComponent p X K := by
   exact glaPComponent_of_le hp hK (pgc_le_of_glaPComponent_sup hp hP hPX hK) le_sup_left
-
-omit [Finite G] in
-private theorem pgc_conj_mem_centralizer {P : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.centralizer (P : Set G)) (hc : c ∈ Subgroup.centralizer (P : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (P : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hg hc ⊢
-  intro s hs
-  have hs1 : s * g = g * s := hg s hs
-  have hs2 : s * c = c * s := hc s hs
-  have h1 : g⁻¹ * s = s * g⁻¹ := by
-    calc g⁻¹ * s = g⁻¹ * (s * g) * g⁻¹ := by group
-      _ = g⁻¹ * (g * s) * g⁻¹ := by rw [hs1]
-      _ = s * g⁻¹ := by group
-  calc s * (g * c * g⁻¹) = (s * g) * c * g⁻¹ := by group
-    _ = (g * s) * c * g⁻¹ := by rw [hs1]
-    _ = g * (s * c) * g⁻¹ := by group
-    _ = g * (c * s) * g⁻¹ := by rw [hs2]
-    _ = (g * c) * (s * g⁻¹) := by group
-    _ = (g * c) * (g⁻¹ * s) := by rw [h1]
-    _ = (g * c * g⁻¹) * s := by group
 
 omit [Finite G] in
 private theorem pgc_isSubnormal_inf_centralizer {P X : Subgroup G}

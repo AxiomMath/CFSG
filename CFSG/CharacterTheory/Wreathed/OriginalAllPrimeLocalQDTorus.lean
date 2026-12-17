@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeLocalQDBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2InnerAction
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -27,21 +29,6 @@ theorem torus_two_mul_dvd {n X : ℕ} (hn : n ≠ 0) (h1 : n ∣ X)
   have h3 : o ∣ X := (Dvd.intro_left _ ho.symm).trans h1
   calc 2 * n = 2 * 2 ^ multiplicity 2 n * o := by rw [mul_assoc, ← ho]
     _ ∣ X := hcop.mul_dvd_of_dvd_of_dvd h2 h3
-
-theorem torus_alternatingGroup_four_cases :
-    ∀ g : alternatingGroup (Fin 4), g ^ 2 = 1 ∨ g ^ 3 = 1 := by
-  decide +kernel
-
-theorem torus_alternatingGroup_five_cases :
-    ∀ g : alternatingGroup (Fin 5), g ^ 2 = 1 ∨ g ^ 3 = 1 ∨ g ^ 5 = 1 := by
-  decide +kernel
-
-theorem torus_commutator_index_eq {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    (commutator G).index = (commutator H).index := by
-  have hmap : (commutator G).map e.toMonoidHom = commutator H := by
-    rw [map_commutator_eq, MonoidHom.range_eq_top.mpr e.surjective]
-    rfl
-  rw [← hmap, Subgroup.index_map_of_bijective (f := e.toMonoidHom) e.bijective]
 
 theorem torus_commutator_index_pgl2 (K : Type*) [Field K] [Finite K]
     (hK : IsOddPrimePower (Nat.card K)) :
@@ -104,15 +91,11 @@ section SL2
 
 variable {F : Type} [Field F]
 
-theorem torus_nativeQuotient_eq_one_iff (g : Matrix.SpecialLinearGroup (Fin 2) F) :
-    nativeQuotient F g = 1 ↔ g ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  rw [← MonoidHom.mem_ker, nativeQuotient_ker, center_eq_zpowers_minusIdentity]
-
 theorem torus_mem_ker_subgroupMap_iff (A : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F))
     (a : A) : a ∈ ((nativeQuotient F).subgroupMap A).ker ↔
       (a : Matrix.SpecialLinearGroup (Fin 2) F) ∈
         Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) := by
-  rw [MonoidHom.mem_ker, ← torus_nativeQuotient_eq_one_iff, Subtype.ext_iff,
+  rw [MonoidHom.mem_ker, ← R1NFacts.nativeQuotient_eq_one_iff, Subtype.ext_iff,
     MonoidHom.subgroupMap_apply_coe, OneMemClass.coe_one]
 
 theorem torus_ker_subgroupMap_characteristic (hF : ringChar F ≠ 2)
@@ -170,7 +153,7 @@ theorem torus_mem_zpowers_or_pow_four_eq_one (hF : ringChar F ≠ 2)
       rw [map_zpow]
       simpa [g', a'] using congrArg Subtype.val hk'
     have hker : (g ^ k)⁻¹ * a ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) := by
-      rw [← torus_nativeQuotient_eq_one_iff, map_mul, map_inv, hκk, inv_mul_cancel]
+      rw [← R1NFacts.nativeQuotient_eq_one_iff, map_mul, map_inv, hκk, inv_mul_cancel]
     have hdecomp : a = g ^ k * ((g ^ k)⁻¹ * a) := by group
     rw [hdecomp]
     exact mul_mem (zpow_mem (Subgroup.mem_zpowers g) k) (hZ hker)
@@ -181,7 +164,7 @@ theorem torus_mem_zpowers_or_pow_four_eq_one (hF : ringChar F ≠ 2)
       rw [map_pow]
       simpa [a'] using congrArg Subtype.val h2
     rw [show 4 = 2 * 2 from rfl, pow_mul]
-    exact (sq_eq_one_iff_mem_center hF _).mpr ((torus_nativeQuotient_eq_one_iff _).mp hκ2)
+    exact (sq_eq_one_iff_mem_center hF _).mpr ((R1NFacts.nativeQuotient_eq_one_iff _).mp hκ2)
 
 end SL2
 
@@ -293,7 +276,7 @@ theorem eq_top_of_torus_le
   ·
     exfalso
     have hx : orderOf (e ⟨_, hgÂ⟩) = t := by rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, ht]
-    rcases torus_alternatingGroup_four_cases (e ⟨_, hgÂ⟩) with h | h <;>
+    rcases alt4_pow (e ⟨_, hgÂ⟩) with h | h <;>
     · have := Nat.le_of_dvd (by norm_num) (hx ▸ orderOf_dvd_of_pow_eq_one h)
       omega
   ·
@@ -305,7 +288,7 @@ theorem eq_top_of_torus_le
   ·
     exfalso
     have hx : orderOf (e ⟨_, hgÂ⟩) = t := by rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, ht]
-    rcases torus_alternatingGroup_five_cases (e ⟨_, hgÂ⟩) with h | h | h
+    rcases alt_five_orders (e ⟨_, hgÂ⟩) with h | h | h
     · have := Nat.le_of_dvd (by norm_num) (hx ▸ orderOf_dvd_of_pow_eq_one h)
       omega
     · have := Nat.le_of_dvd (by norm_num) (hx ▸ orderOf_dvd_of_pow_eq_one h)

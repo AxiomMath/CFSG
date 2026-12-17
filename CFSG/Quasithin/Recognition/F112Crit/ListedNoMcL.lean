@@ -6,6 +6,8 @@ public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NearSz
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -25,18 +27,6 @@ theorem card_eq_of_index_le_two {Q W : Type} [Group Q] [Group W] [Finite W] (f :
     omega
   omega
 
-theorem card_range_mul_card_ker {Q W : Type} [Group Q] [Group W] (f : Q →* W) :
-    Nat.card f.range * Nat.card f.ker = Nat.card Q := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
-
-theorem center_eq_bot {K : Type*} [Group K] [IsSimpleGroup K] (hns : ¬ Group.IsSolvable K) :
-    Subgroup.center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · refine absurd (IsSimpleGroup.comm_iff_isSolvable.mp fun a b => ?_) hns
-    exact (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm
-
 theorem zU_two_top {g : ℕ} (hg : 1 ≤ g) : zU 2 g (2 * (g * 3)) :=
   zU_top (n := 2) (t := 1) (Or.inl rfl) le_rfl (by omega)
 
@@ -55,17 +45,17 @@ theorem listedNoMcL : ListedNoMcL := by
   have hw := mcLArith_of_isMcLaughlinGroup hW
   have : Finite W := Nat.finite_of_card_ne_zero hw.1.ne'
   obtain ⟨c, hc, hcW⟩ := card_eq_of_index_le_two f hidx
-  have hrk := card_range_mul_card_ker f
+  have hrk := RankThree.PartTwo.Sec18.quot_card_range_mul_card_ker f
   have hsK : Nat.card f.range ∣ Nat.card K := hrk ▸ dvd_mul_right _ _
   rcases cases_of_listed_of_not_isSolvable hK hns with ⟨n, hn, ⟨e⟩⟩ | ⟨a, -, ⟨e⟩⟩ |
     ⟨n, hn, F, _, _, hF, ⟨e⟩⟩ | ⟨n, hn, F, _, _, hF, ⟨e⟩⟩
   ·
     have := (BenderType.linear n hn e).isSimple
-    have hk1 : f.ker = ⊥ := le_bot_iff.mp (hker.trans (center_eq_bot hns).le)
+    have hk1 : f.ker = ⊥ := le_bot_iff.mp (hker.trans (center_eq_bot_of_not_solvable hns).le)
     have hs : Nat.card f.range = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
       have h := hrk
       rw [hk1, Subgroup.card_bot, mul_one, Nat.card_congr e.toEquiv,
-        CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_psl2_even (by omega)] at h
+        EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)] at h
       exact h
     rcases (show n = 2 ∨ n = 3 ∨ 4 ≤ n by omega) with rfl | rfl | h4
     · exact hA5 ⟨e⟩
@@ -100,7 +90,7 @@ theorem listedNoMcL : ListedNoMcL := by
         intro g
         obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective Z₀ g
         rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz g]
-      rw [center_eq_bot (not_isSolvable_statedProj hn hF), Subgroup.mem_bot,
+      rw [center_eq_bot_of_not_solvable (not_isSolvable_statedProj hn hF), Subgroup.mem_bot,
         QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hz'
       exact hz'
     have hkerZ : f.ker.map e.toMonoidHom ≤ Z₀ := by
@@ -145,7 +135,7 @@ theorem listedNoMcL : ListedNoMcL := by
   ·
     obtain ⟨i, hB⟩ := benderType_statedProj hn hF
     have := (hB.of_mulEquiv e.symm).isSimple
-    have hk1 : f.ker = ⊥ := le_bot_iff.mp (hker.trans (center_eq_bot hns).le)
+    have hk1 : f.ker = ⊥ := le_bot_iff.mp (hker.trans (center_eq_bot_of_not_solvable hns).le)
     have hs : Nat.card f.range = ordTwistedA 2 (2 ^ n) := by
       have h := hrk
       rw [hk1, Subgroup.card_bot, mul_one, Nat.card_congr e.toEquiv,

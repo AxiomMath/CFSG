@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.FourPointMatrices
 public import Mathlib.GroupTheory.IndexNormal
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -23,7 +25,7 @@ abbrev Coordinates := Fin 2 × Fin 6 × Fin 4
 
 theorem normalEquiv_apply (i : Coordinates) : normalEquiv i = normalUnit i := rfl
 
-theorem card48 : Nat.card H = 48 := GL2_three_card
+theorem card48 : Nat.card H = 48 := card_GL_two_three
 
 theorem z_matrix : (z : Matrix (Fin 2) (Fin 2) (ZMod 3)) = -1 := Z_matrix
 
@@ -374,3 +376,12 @@ theorem full_structure_and_element_profile :
     order_three_inverting_involution⟩
 
 end CFSG.Semidihedral.GL2ThreeStructure
+
+end
+
+namespace CFSG.Semidihedral.Principal.GL2Elimination
+
+public theorem orderOf_V : orderOf GL2ThreeStructure.V = 3 :=
+  orderOf_eq_prime (by decide) (by decide)
+
+end CFSG.Semidihedral.Principal.GL2Elimination

@@ -4,6 +4,7 @@ public import CFSG.CGT.Foote81L6.Lemma11Main
 public import CFSG.CGT.Foote81L6.Final
 public import CFSG.CGT.Foote81L6.TheoremOneInputs
 public import CFSG.CGT.Foote81L6.MainL6Bridge
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -82,9 +83,6 @@ private theorem a_ne_b₀ : D.a ≠ D.b₀ := fun h =>
 private theorem a_ne_b₁ : D.a ≠ D.b₁ := fun h =>
   D.a_ne_one (eq_one_of_mem_A_of_mem_B D D.a_mem (h ▸ D.B₁_le_B D.b₁_mem))
 
-private theorem ne_mul_self {x y : G} (hy : y ≠ 1) : x ≠ x * y := fun h =>
-  hy (mul_left_cancel (h.symm.trans (mul_one x).symm))
-
 end Lemma3
 
 theorem footeLemma3_of_one (h : FooteLemma3One) : FooteLemma3 := by
@@ -93,24 +91,24 @@ theorem footeLemma3_of_one (h : FooteLemma3One) : FooteLemma3 := by
   · exact h'.symm
   · exact absurd h' (a_ne_b₀ D)
   · exact absurd h' (a_ne_b₁ D)
-  · exact absurd h' (ne_mul_self D.b₀_ne_one)
-  · exact absurd h' (ne_mul_self D.b₁_ne_one)
+  · exact absurd h' (dewh2_mul_ne D.b₀_ne_one)
+  · exact absurd h' (dewh2_mul_ne D.b₁_ne_one)
 
 theorem footeNotConjAB_of_one (h : FooteLemma3One) : FooteNotConjAB := by
   intro G _ _ T m n D hc
   rcases h G T m n D _ (a_mem_Zab D) _ (mul_mem (a_mem_Zab D) (b_mem_Zab D)) hc with
     h' | ⟨h', -⟩ | ⟨h', -⟩ | ⟨h', -⟩ | ⟨h', -⟩
-  · exact ne_mul_self D.b_ne_one h'
+  · exact dewh2_mul_ne D.b_ne_one h'
   · exact absurd h' (a_ne_b₀ D)
   · exact absurd h' (a_ne_b₁ D)
-  · exact absurd h' (ne_mul_self D.b₀_ne_one)
-  · exact absurd h' (ne_mul_self D.b₁_ne_one)
+  · exact absurd h' (dewh2_mul_ne D.b₀_ne_one)
+  · exact absurd h' (dewh2_mul_ne D.b₁_ne_one)
 
 theorem footeNotConjB₀B_of_one (h : FooteLemma3One) : FooteNotConjB₀B := by
   intro G _ _ T m n D hc
   rcases h G T m n D _ (b₀_mem_Zab D) _ (b_mem_Zab D) hc with
     h' | ⟨-, h'⟩ | ⟨h', -⟩ | ⟨h', -⟩ | ⟨h', -⟩
-  · exact ne_mul_self D.b₁_ne_one (show D.b₀ = D.b₀ * D.b₁ from h')
+  · exact dewh2_mul_ne D.b₁_ne_one (show D.b₀ = D.b₀ * D.b₁ from h')
   · exact D.b₀_ne_one (mul_right_cancel (show D.b₀ * D.b₁ = 1 * D.b₁ from
       h'.trans (one_mul D.b₁).symm))
   · exact D.b₀_ne_b₁ h'
@@ -127,7 +125,7 @@ theorem footeNotConjAAstar_of_two (h : FooteLemma3Two) : FooteNotConjAAstar := b
     have hcard := D.card_A
     rw [← h', Nat.card_zpowers, D.a_order] at hcard
     norm_num at hcard
-  obtain ⟨a₁, ha₁, ha₁Z⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨a₁, ha₁, ha₁Z⟩ := _root_.exists_mem_notMem_of_lt hlt
   have ha₁1 : a₁ ≠ 1 := fun h' => ha₁Z (h' ▸ one_mem _)
   have ha₁a : a₁ ≠ D.a := fun h' => ha₁Z (h' ▸ mem_zpowers _)
   have hy : g * a₁ * g⁻¹ ∈ D.Astar := by

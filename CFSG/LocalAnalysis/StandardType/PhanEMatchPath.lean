@@ -17,7 +17,7 @@ theorem cartan_sl_of_coxeter
     ∀ i j, i ≠ j → A i j = 0 ∨ A i j = -1 := by
   intro i j hij
   have hM : coxeterMatrix hA i j = TauCeti.coxeterOrder (A i j * A j i) :=
-    CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply A hA.apply_self
+    CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply A hA.isGeneralizedCartan.diag
       (fun _ _ h => hA.apply_mul_apply_mem_of_ne h) i j
   have hmem := hA.apply_mul_apply_mem_of_ne hij
   rcases h i j hij with h2 | h3
@@ -26,7 +26,7 @@ theorem cartan_sl_of_coxeter
     rcases (TauCeti.coxeterOrder_eq_two_iff).mp h2' with h0
     rcases mul_eq_zero.mp h0 with h0 | h0
     · exact h0
-    · exact hA.apply_eq_zero_symm h0
+    · exact (hA.isGeneralizedCartan.zero_comm _ _).mp h0
   · right
     have hprod : A i j * A j i = 1 := by
       have h3' : TauCeti.coxeterOrder (A i j * A j i) = 3 := by rw [← hM]; exact h3
@@ -37,14 +37,14 @@ theorem cartan_sl_of_coxeter
       · rw [h2] at h3'; simp at h3'
       · rw [h3''] at h3'; simp at h3'
     rcases Int.eq_one_or_neg_one_of_mul_eq_one hprod with h1 | h1
-    · have := hA.apply_le_zero_of_ne hij; omega
+    · have := hA.isGeneralizedCartan.offDiag_nonpos _ _ hij; omega
     · exact h1
 
 theorem coxeter_eq_two_of_cartan_eq_zero {i j : Fin n} (_hij : i ≠ j) (h : A i j = 0) :
     coxeterMatrix hA i j = 2 := by
-  exact (CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply_eq_two_iff A hA.apply_self
+  exact (CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply_eq_two_iff A hA.isGeneralizedCartan.diag
     (fun _ _ h => hA.apply_mul_apply_mem_of_ne h)
-    (fun _ _ h => hA.apply_eq_zero_symm h)).mpr h
+    (fun _ _ h => (hA.isGeneralizedCartan.zero_comm _ _).mp h)).mpr h
 
 theorem path_cartan_of_match {c : PhanCode} (hc : c.IsFlagCode) (σ : Fin c.rank → Fin n)
     (hdiag : ∀ i, A (σ i) (σ i) = 2)

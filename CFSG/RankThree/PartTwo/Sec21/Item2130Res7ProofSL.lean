@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec21.Item2130Res7ProofTools
 public import CFSG.RankThree.PartTwo.Sec21.Item2130Res7ProofMat
 public import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.RankThree.PartTwo.Sec13.Item138ProofExists
+import CFSG.RankThree.PartTwo.Sec4.LThreePiProjFieldTwo
 
 public section
 
@@ -23,22 +27,6 @@ section Matrices
 
 variable {K : Type} [Field K]
 
-theorem diagUnits_comm (a b c a' b' c' : Kˣ) :
-    diagUnits a b c * diagUnits a' b' c' = diagUnits a' b' c' * diagUnits a b c := by
-  rw [diagUnits_mul, diagUnits_mul, mul_comm a, mul_comm b, mul_comm c]
-
-theorem diagUnits_one : (diagUnits 1 1 1 : GL (Fin 3) K) = 1 := by
-  apply Units.ext
-  rw [coe_diagUnits]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
-theorem diagUnits_pow (a b c : Kˣ) (n : ℕ) :
-    diagUnits a b c ^ n = diagUnits (a ^ n) (b ^ n) (c ^ n) := by
-  induction n with
-  | zero => simp [diagUnits_one]
-  | succ n ih => rw [pow_succ, ih, diagUnits_mul, ← pow_succ, ← pow_succ, ← pow_succ]
-
 theorem diagUnits_mem_slPi_true {a b c : Kˣ} (h : a * b * c = 1) (q : ℕ) :
     diagUnits a b c ∈ slPi true 3 q K := by
   rw [mem_slPi_true, coe_diagUnits, Matrix.det_diagonal, Fin.prod_univ_three]
@@ -48,7 +36,7 @@ theorem diagUnits_mem_slPi_true {a b c : Kˣ} (h : a * b * c = 1) (q : ℕ) :
 theorem conj_scalar_mul (l : Kˣ) (X M : GL (Fin 3) K) :
     (GeneralLinearGroup.scalar (Fin 3) l * X) * M *
       (GeneralLinearGroup.scalar (Fin 3) l * X)⁻¹ = X * M * X⁻¹ := by
-  have h := scalar_mul_comm l (X * M * X⁻¹)
+  have h := km4_scalar_comm l (X * M * X⁻¹)
   calc (GeneralLinearGroup.scalar (Fin 3) l * X) * M *
         (GeneralLinearGroup.scalar (Fin 3) l * X)⁻¹ =
       GeneralLinearGroup.scalar (Fin 3) l * (X * M * X⁻¹) *
@@ -60,7 +48,7 @@ theorem conj_scalar_mul (l : Kˣ) (X M : GL (Fin 3) K) :
 theorem conj_frame_scalar (g X : GL (Fin 3) K) (l : Kˣ) :
     g * (GeneralLinearGroup.scalar (Fin 3) l * X) * g⁻¹ =
       GeneralLinearGroup.scalar (Fin 3) l * (g * X * g⁻¹) := by
-  have h := scalar_mul_comm l g
+  have h := km4_scalar_comm l g
   calc g * (GeneralLinearGroup.scalar (Fin 3) l * X) * g⁻¹ =
       (g * GeneralLinearGroup.scalar (Fin 3) l) * X * g⁻¹ := by group
     _ = (GeneralLinearGroup.scalar (Fin 3) l * g) * X * g⁻¹ := by rw [h]
@@ -71,13 +59,6 @@ theorem conj_frame_eq_of_commute {g y X : GL (Fin 3) K}
   calc y * (g * X * g⁻¹) * y⁻¹ = g * ((g⁻¹ * y * g) * X) * (g⁻¹ * y * g)⁻¹ * g⁻¹ := by group
     _ = g * (X * (g⁻¹ * y * g)) * (g⁻¹ * y * g)⁻¹ * g⁻¹ := by rw [h]
     _ = g * X * g⁻¹ := by group
-
-theorem conj_pow_eq_self {H : Type*} [Group H] {x y : H} (h : x * y * x⁻¹ = y) (n : ℕ) :
-    x ^ n * y * (x ^ n)⁻¹ = y := by
-  have hc : Commute x y := by
-    calc x * y = x * y * x⁻¹ * x := by group
-      _ = y * x := by rw [h]
-  rw [(hc.pow_left n).eq, mul_inv_cancel_right]
 
 theorem sq_ne_one_of_cube {σ : Kˣ} (hσ3 : σ ^ 3 = 1) (hσ1 : σ ≠ 1) : σ ^ 2 ≠ 1 := by
   intro h
@@ -176,12 +157,12 @@ theorem false_of_typeC_sl (hcfg : Config2130 G A E U c L) (hC : Choice2130 A E c
     calc g * diagUnits 1 s t * g⁻¹ * (g * diagUnits u v w * g⁻¹) *
           (g * diagUnits 1 s t * g⁻¹)⁻¹ =
         g * (diagUnits 1 s t * diagUnits u v w * (diagUnits 1 s t)⁻¹) * g⁻¹ := by group
-      _ = g * diagUnits u v w * g⁻¹ := by rw [diagUnits_comm, mul_inv_cancel_right]
+      _ = g * diagUnits u v w * g⁻¹ := by rw [Sec12.KS128Move.diagUnits_comm, mul_inv_cancel_right]
   have hcube : ∀ (u v w : Kˣ) (hM : g * diagUnits u v w * g⁻¹ ∈ slPi true 3 (p ^ f) K),
       u ^ 3 = 1 → v ^ 3 = 1 → w ^ 3 = 1 → (e.symm ⟨_, hM⟩) ^ 3 = 1 := by
     intro u v w hM hu hv hw
     apply hεinj
-    rw [map_pow, hεsymm, map_one, conj_pow, diagUnits_pow, hu, hv, hw, diagUnits_one, mul_one,
+    rw [map_pow, hεsymm, map_one, conj_pow, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, hu, hv, hw, Sec12.KS128Move.diagUnits_one, mul_one,
       mul_inv_cancel]
   have hD'S : g * diagUnits 1 σ (σ ^ 2) * g⁻¹ ∈ slPi true 3 (p ^ f) K :=
     hSL _ (diagUnits_mem_slPi_true (by rw [one_mul, ← pow_succ', hσ3]) _)
@@ -198,7 +179,7 @@ theorem false_of_typeC_sl (hcfg : Config2130 G A E U c L) (hC : Choice2130 A E c
     obtain ⟨s, t, hs, ht, hst⟩ := hAmat a ha
     set u : Y := w₀ * Y.normalizerMonoidHom ⟨a, hAL ha⟩ w₀⁻¹ with hu
     have hucoe : (u : G) = (w₀ : G) * a * (w₀ : G)⁻¹ * a⁻¹ := by
-      rw [hu, Subgroup.coe_mul, normalizerMonoidHom_apply_coe]
+      rw [hu, Subgroup.coe_mul, StandardType.GGRootNorm.coe_normalizerMonoidHom]
       simp only [Subgroup.coe_inv]
       group
     have hMS : g * diagUnits t s⁻¹ (s * t⁻¹) * g⁻¹ ∈ slPi true 3 (p ^ f) K :=
@@ -213,7 +194,7 @@ theorem false_of_typeC_sl (hcfg : Config2130 G A E U c L) (hC : Choice2130 A E c
           g * ((cycThree * diagUnits 1 s t * cycThree⁻¹) * (diagUnits 1 s t)⁻¹) * g⁻¹ := by
             group
         _ = g * diagUnits t s⁻¹ (s * t⁻¹) * g⁻¹ := by
-            rw [cycThree_conj_diagUnits, diagUnits_inv, diagUnits_mul, inv_one, mul_one, one_mul]
+            rw [cycThree_conj_diagUnits, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, diagUnits_mul, inv_one, mul_one, one_mul]
     have hs3 : (s⁻¹) ^ 3 = 1 := by rw [inv_pow, hs, inv_one]
     have hst3 : (s * t⁻¹) ^ 3 = 1 := by rw [mul_pow, inv_pow, hs, ht, inv_one, one_mul]
     obtain ⟨z, hzA, hz⟩ := exists_lift_mem hAe hAmax hAL (hcube _ _ _ hMS ht hs3 hst3)
@@ -329,9 +310,9 @@ theorem false_of_typeC_sl (hcfg : Config2130 G A E U c L) (hC : Choice2130 A E c
         x * ((x ^ 3) ^ (r / 3) * y) * ((x ^ 3) ^ (r / 3))⁻¹ * x⁻¹ := by group
       _ = x * (y * (x ^ 3) ^ (r / 3)) * ((x ^ 3) ^ (r / 3))⁻¹ * x⁻¹ := by rw [hc']
       _ = x * y * x⁻¹ := by group
-  have hx3c : x ^ 3 * c * (x ^ 3)⁻¹ = c := conj_pow_eq_self hxc 3
+  have hx3c : x ^ 3 * c * (x ^ 3)⁻¹ = c := pow_conj_fix hxc 3
   have hx₃c : x₃ * c * x₃⁻¹ = c := by rw [hpow3 hx3c, hxc]
-  have hx3b : x ^ 3 * b * (x ^ 3)⁻¹ = b := conj_pow_eq_self hxb 3
+  have hx3b : x ^ 3 * b * (x ^ 3)⁻¹ = b := pow_conj_fix hxb 3
   have hx₃b : x₃ * b * x₃⁻¹ = b := by rw [hpow3 hx3b, hxb]
   have hx₃d : x₃ * (d : G) * x₃⁻¹ = ((w * d * w⁻¹ : Y) : G) := by
     rw [hpow3 hx3d]
@@ -374,7 +355,7 @@ theorem false_of_typeC_sl (hcfg : Config2130 G A E U c L) (hC : Choice2130 A E c
   have hcX : cb Xb = Xb := by
     rw [hcfix, hXb, hεsymm]
     have := conj_frame_eq_of_commute (y := yc) (g := g) (X := diagUnits 1 (σ ^ 2) σ)
-      (by rw [hycd, diagUnits_comm])
+      (by rw [hycd, Sec12.KS128Move.diagUnits_comm])
     calc yc * (g * diagUnits 1 (σ ^ 2) σ * g⁻¹) =
         yc * (g * diagUnits 1 (σ ^ 2) σ * g⁻¹) * yc⁻¹ * yc := by group
       _ = g * diagUnits 1 (σ ^ 2) σ * g⁻¹ * yc := by rw [this]
@@ -436,7 +417,7 @@ theorem false_of_typeC_sl (hcfg : Config2130 G A E U c L) (hC : Choice2130 A E c
     rw [← hd, hφ, barHom_mk]
     have h1 : Y.normalizerMonoidHom ⟨x₃, hx₃N⟩ d = w * d * w⁻¹ := by
       apply Subtype.ext
-      rw [normalizerMonoidHom_apply_coe, hx₃d]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hx₃d]
     rw [h1, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, hwimg]
   have hfinal : g⁻¹ * ε (φ Dp) * g = diagUnits (σ ^ 2) 1 σ := by
     rw [hφDp', map_mul, map_mul, map_inv, hWb, hDp, hεsymm, hεsymm]

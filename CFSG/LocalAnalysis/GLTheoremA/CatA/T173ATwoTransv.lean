@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ATwoDefs
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -12,16 +13,6 @@ open CFSG.LocalAnalysis.GLTheoremA.S172A.GL
   (fixSp comSp Nsub mem_Nsub mem_fixSp isCompl_fixSp_comSp)
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
-
-private lemma exists_fin_ne_two {r : ℕ} (hr : 3 ≤ r) (a b : Fin r) :
-    ∃ k : Fin r, k ≠ a ∧ k ≠ b := by
-  have hcard : ({a, b} : Finset (Fin r)).card < (Finset.univ : Finset (Fin r)).card := by
-    rw [Finset.card_univ, Fintype.card_fin]
-    have h2 : ({a, b} : Finset (Fin r)).card ≤ 2 := Finset.card_le_two
-    omega
-  obtain ⟨k, -, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  rw [Finset.mem_insert, Finset.mem_singleton] at hk
-  exact ⟨k, fun h => hk (Or.inl h), fun h => hk (Or.inr h)⟩
 
 private lemma toLin_transvection_apply {R : Type*} [CommRing R] {M : Type*}
     [AddCommMonoid M] [Module R M] {n : Type*} [Fintype n] [DecidableEq n]
@@ -96,15 +87,15 @@ theorem lin_two_nsub_generate {E : Subgroup (V ≃ₗ[ZMod 2] V)} {r : ℕ}
         cases hj : j.1 with
         | none => exact ⟨⟨0, by omega⟩, by simp, by simp⟩
         | some c' =>
-          obtain ⟨k, hk⟩ := exists_fin_ne_two hr c' c'
+          obtain ⟨k, hk⟩ := exists_ne_ne hr c' c'
           exact ⟨k, by simp, by simpa [hj] using (Ne.symm hk.1)⟩
       | some a =>
         cases hj : j.1 with
         | none =>
-          obtain ⟨k, hk⟩ := exists_fin_ne_two hr a a
+          obtain ⟨k, hk⟩ := exists_ne_ne hr a a
           exact ⟨k, by simpa [hi] using (Ne.symm hk.1), by simp⟩
         | some c' =>
-          obtain ⟨k, hk⟩ := exists_fin_ne_two hr a c'
+          obtain ⟨k, hk⟩ := exists_ne_ne hr a c'
           exact ⟨k, by simpa [hi] using (Ne.symm hk.1),
             by simpa [hj] using (Ne.symm hk.2)⟩
     let f : Module.Dual (ZMod 2) V := b.coord j

@@ -17,33 +17,9 @@ section PCore
 
 variable {G : Type*} [Group G]
 
-theorem s6_pCoreOf_eq (P : Subgroup G) :
-    Open.pCoreOf 2 P = (CFSG.pCore 2 ↥P).map P.subtype := CFSG.openPCoreOf_eq_map_pCore 2 P
-
-theorem s6_pCoreOf_le (P : Subgroup G) : Open.pCoreOf 2 P ≤ P := by
-  rw [s6_pCoreOf_eq]
-  rintro _ ⟨x, -, rfl⟩
-  exact x.2
-
-theorem s6_pCoreOf_conj {P : Subgroup G} {g f : G} (hg : g ∈ P) (hf : f ∈ Open.pCoreOf 2 P) :
-    g * f * g⁻¹ ∈ Open.pCoreOf 2 P := by
-  rw [s6_pCoreOf_eq] at hf ⊢
-  obtain ⟨f', hf', rfl⟩ := hf
-  have : (CFSG.pCore 2 ↥P).Normal := CFSG.pCore_normal
-  exact ⟨⟨g, hg⟩ * f' * ⟨g, hg⟩⁻¹, this.conj_mem _ hf' _, rfl⟩
-
-theorem s6_pCoreOf_two {P : Subgroup G} {f : G} (hf : f ∈ Open.pCoreOf 2 P) :
-    ∃ k : ℕ, f ^ (2 ^ k) = 1 := by
-  rw [s6_pCoreOf_eq] at hf
-  obtain ⟨f', hf', rfl⟩ := hf
-  obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := 2) (G := ↥P)) ⟨f', hf'⟩
-  refine ⟨k, ?_⟩
-  have := congrArg (fun x : CFSG.pCore 2 ↥P => ((x : ↥P) : G)) hk
-  simpa using this
-
 theorem s6_le_pCoreOf {P N : Subgroup G} (hNP : N ≤ P) (hN : ∀ g ∈ P, ∀ n ∈ N, g * n * g⁻¹ ∈ N)
     (h2 : ∀ n ∈ N, ∃ k : ℕ, n ^ (2 ^ k) = 1) : N ≤ Open.pCoreOf 2 P := by
-  rw [s6_pCoreOf_eq]
+  rw [Quasithin.S153M.pCoreTwo_pCoreOf_eq]
   have hnorm : (N.subgroupOf P).Normal :=
     ⟨fun n hn g => show ((g * n * g⁻¹ : P) : G) ∈ N from hN g g.2 n hn⟩
   have hp : IsPGroup 2 (N.subgroupOf P) := fun x => by

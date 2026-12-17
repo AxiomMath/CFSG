@@ -14,30 +14,33 @@ open TauCeti.DynkinType
 variable {m N : ℕ} {μ : Type} [CommGroup μ]
 
 def rootCoordinates (hN : 4 ≤ N) : (Fin N → μ) →* (Fin N → μ) :=
-  monomialHom (Matrix.of (typeDSimpleRoot N hN))
+  monomialHom (Matrix.of (typeDBourbakiSimpleRoot N (by omega)))
 
 @[simp] theorem rootCoordinates_apply (hN : 4 ≤ N) (a : Fin N → μ) (i : Fin N) :
-    rootCoordinates hN a i = ∏ j, a j ^ typeDSimpleRoot N hN i j := rfl
+    rootCoordinates hN a i = ∏ j, a j ^ typeDBourbakiSimpleRoot N (by omega) i j := rfl
 
 theorem exists_simpleRoot_inverse_mod (hN : 4 ≤ N) (hm : Odd m) :
     ∃ B : Matrix (Fin N) (Fin N) ℤ,
-      (Int.castRingHom (ZMod m)).mapMatrix (Matrix.of (typeDSimpleRoot N hN) * B) = 1 ∧
-        (Int.castRingHom (ZMod m)).mapMatrix (B * Matrix.of (typeDSimpleRoot N hN)) = 1 := by
+      (Int.castRingHom (ZMod m)).mapMatrix
+          (Matrix.of (typeDBourbakiSimpleRoot N (by omega)) * B) = 1 ∧
+        (Int.castRingHom (ZMod m)).mapMatrix
+          (B * Matrix.of (typeDBourbakiSimpleRoot N (by omega))) = 1 := by
   refine exists_int_matrix_inverse_mod_of_isUnit_det _ ?_
-  rw [det_typeDSimpleRoot_eq_two]
+  rw [det_typeDBourbakiSimpleRoot_eq_two]
   have h := (ZMod.isUnit_iff_coprime 2 m).mpr (Nat.coprime_two_left.mpr hm)
   simpa using h
 
 private theorem rootCoordinates_inverse (hN : 4 ≤ N)
     (l : μ ≃* Multiplicative (ZMod m)) (B : Matrix (Fin N) (Fin N) ℤ)
     (hB : (Int.castRingHom (ZMod m)).mapMatrix
-      (Matrix.of (typeDSimpleRoot N hN) * B) = 1) (a : Fin N → μ) :
+      (Matrix.of (typeDBourbakiSimpleRoot N (by omega)) * B) = 1) (a : Fin N → μ) :
     rootCoordinates hN (monomialHom B a) = a := by
   have hBt : (Int.castRingHom (ZMod m)).mapMatrix
-      (B.transpose * (Matrix.of (typeDSimpleRoot N hN)).transpose) = 1 := by
+      (B.transpose * (Matrix.of (typeDBourbakiSimpleRoot N (by omega))).transpose) = 1 := by
     rw [← Matrix.transpose_mul, RingHom.mapMatrix_apply, Matrix.transpose_map,
       ← RingHom.mapMatrix_apply, hB, Matrix.transpose_one]
-  have h := corTuple_prod_mul_eq_mod l (Matrix.of (typeDSimpleRoot N hN)).transpose B.transpose hBt a
+  have h := corTuple_prod_mul_eq_mod l
+    (Matrix.of (typeDBourbakiSimpleRoot N (by omega))).transpose B.transpose hBt a
   funext i
   simpa only [rootCoordinates, monomialHom_apply, Finset.prod_apply, corTuple_apply,
     Matrix.transpose_apply, Matrix.of_apply] using congrFun h i
@@ -51,11 +54,11 @@ theorem exists_rootCoordinateEquiv (hN : 4 ≤ N) (hm : Odd m)
   have hleft : Function.LeftInverse (monomialHom (G := μ) B) (rootCoordinates hN) := by
     intro a
     have hBt : (Int.castRingHom (ZMod m)).mapMatrix
-        ((Matrix.of (typeDSimpleRoot N hN)).transpose * B.transpose) = 1 := by
+        ((Matrix.of (typeDBourbakiSimpleRoot N (by omega))).transpose * B.transpose) = 1 := by
       rw [← Matrix.transpose_mul, RingHom.mapMatrix_apply, Matrix.transpose_map,
         ← RingHom.mapMatrix_apply, hBA, Matrix.transpose_one]
     have h := corTuple_prod_mul_eq_mod l B.transpose
-      (Matrix.of (typeDSimpleRoot N hN)).transpose hBt a
+      (Matrix.of (typeDBourbakiSimpleRoot N (by omega))).transpose hBt a
     funext i
     simpa only [rootCoordinates, monomialHom_apply, Finset.prod_apply, corTuple_apply,
       Matrix.transpose_apply, Matrix.of_apply] using congrFun h i
@@ -74,7 +77,7 @@ noncomputable def rootCoordinateEquiv (hN : 4 ≤ N) (hm : Odd m)
 theorem rootCoordinates_of_add_one_lt (hN : 4 ≤ N) (a : Fin N → μ) {i : Fin N}
     (hi : i.val + 1 < N) :
     rootCoordinates hN a i = a i * (a ⟨i.val + 1, hi⟩)⁻¹ := by
-  rw [rootCoordinates_apply, typeDSimpleRoot_of_add_one_lt hN hi]
+  rw [rootCoordinates_apply, typeDBourbakiSimpleRoot_of_add_one_lt (by omega) hi]
   simp only [Pi.sub_apply, zpow_sub, Finset.prod_mul_distrib]
   have hprod : ∀ t : Fin N, (∏ j, a j ^ ((Pi.single t (1 : ℤ) : Fin N → ℤ) j)) = a t := by
     intro t
@@ -88,7 +91,7 @@ theorem rootCoordinates_of_add_one_lt (hN : 4 ≤ N) (a : Fin N → μ) {i : Fin
 theorem rootCoordinates_of_not_add_one_lt (hN : 4 ≤ N) (a : Fin N → μ) {i : Fin N}
     (hi : ¬ i.val + 1 < N) :
     rootCoordinates hN a i = a ⟨N - 2, by omega⟩ * a ⟨N - 1, by omega⟩ := by
-  rw [rootCoordinates_apply, typeDSimpleRoot_of_not_add_one_lt hN hi]
+  rw [rootCoordinates_apply, typeDBourbakiSimpleRoot_of_not_add_one_lt (by omega) hi]
   simp only [Pi.add_apply, zpow_add, Finset.prod_mul_distrib]
   have hprod : ∀ t : Fin N, (∏ j, a j ^ ((Pi.single t (1 : ℤ) : Fin N → ℤ) j)) = a t := by
     intro t
@@ -110,13 +113,14 @@ def simpleReflection (hN : 4 ≤ N) (i : Fin N) :
 theorem simpleReflection_eq_mul_corTuple (hN : 4 ≤ N) (i : Fin N)
     (a : Fin N → Multiplicative (ZMod m)) :
     simpleReflection hN i a =
-      a * (corTuple (Matrix.of (typeDSimpleRoot N hN)) i (rootCoordinates hN a i))⁻¹ := by
+      a * (corTuple (Matrix.of (typeDBourbakiSimpleRoot N (by omega))) i
+        (rootCoordinates hN a i))⁻¹ := by
   funext k
   by_cases hi : i.val + 1 < N
   · rw [simpleReflection, dite_eq_left hi, SpCoord.permAut_apply,
       rootCoordinates_of_add_one_lt hN a hi]
     simp only [Function.comp_apply, Equiv.swap_inv, Pi.mul_apply, Pi.inv_apply,
-      corTuple_apply, Matrix.of_apply, typeDSimpleRoot_of_add_one_lt hN hi,
+      corTuple_apply, Matrix.of_apply, typeDBourbakiSimpleRoot_of_add_one_lt (by omega) hi,
       Pi.sub_apply, Pi.single_apply]
     by_cases hki : k = i
     · subst k
@@ -133,7 +137,7 @@ theorem simpleReflection_eq_mul_corTuple (hN : 4 ≤ N) (i : Fin N)
   · rw [simpleReflection, dite_eq_right hi, rootCoordinates_of_not_add_one_lt hN a hi]
     simp only [MulAut.mul_apply, SpCoord.sgnAut_apply, SpCoord.permAut_apply,
       Function.comp_apply, Equiv.swap_inv, Function.update_apply, Pi.mul_apply, Pi.inv_apply,
-      corTuple_apply, Matrix.of_apply, typeDSimpleRoot_of_not_add_one_lt hN hi,
+      corTuple_apply, Matrix.of_apply, typeDBourbakiSimpleRoot_of_not_add_one_lt (by omega) hi,
       Pi.add_apply, Pi.single_apply]
     have hlast : (⟨N - 2, by omega⟩ : Fin N) ≠ ⟨N - 1, by omega⟩ :=
       Fin.ne_of_val_ne (by simp; omega)
@@ -150,14 +154,16 @@ theorem simpleReflection_eq_mul_corTuple (hN : 4 ≤ N) (i : Fin N)
       · simp [hk2, hk1, Equiv.swap_apply_of_ne_of_ne hk2 hk1]
 
 theorem rootCoordinates_corTuple (hN : 4 ≤ N) (j : Fin N) (z : μ) :
-    rootCoordinates hN (corTuple (Matrix.of (typeDSimpleRoot N hN)) j z) =
-      corTuple (CartanMatrix.D N).transpose j z := by
+    rootCoordinates hN (corTuple (Matrix.of (typeDBourbakiSimpleRoot N (by omega))) j z) =
+      corTuple ((CartanMatrix.D N).submatrix Fin.rev Fin.rev).transpose j z := by
   funext i
   rw [rootCoordinates_apply]
-  simp only [corTuple_apply, Matrix.transpose_apply, Matrix.of_apply, ← zpow_mul]
+  simp only [corTuple_apply, Matrix.transpose_apply, Matrix.submatrix_apply, Matrix.of_apply,
+    ← zpow_mul]
   rw [Finset.prod_zpow_eq_zpow_sum]
-  have hsum : ∑ k, typeDSimpleRoot N hN j k * typeDSimpleRoot N hN i k =
-      CartanMatrix.D N j i := typeDSimpleRoot_dotProduct_typeDSimpleRoot hN j i
-  rw [hsum, (CartanMatrix.D_isSymm N).apply i j]
+  have hsum : ∑ k, typeDBourbakiSimpleRoot N (by omega) j k *
+      typeDBourbakiSimpleRoot N (by omega) i k = CartanMatrix.D N j.rev i.rev :=
+    typeDBourbakiSimpleRoot_dotProduct_typeDBourbakiSimpleRoot (by omega) j i
+  rw [hsum, (CartanMatrix.D_isSymm N).apply i.rev j.rev]
 
 end CFSG.StandardType.DScalarTorus

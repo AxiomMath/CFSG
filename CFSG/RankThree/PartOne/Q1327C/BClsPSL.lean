@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.KF.ClsPSLBig
 public import CFSG.RankThree.PartOne.KF.ClsPSLSmall
 public import CFSG.RankThree.PartOne.Q1327C.BBase
 public import CFSG.RankThree.PartOne.Q1327C.BRows
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -112,7 +113,7 @@ theorem psl_small_cases_B (h : Q1327.T123Base p X A₀ F) {n f : ℕ} (hn : n �
     have hle := localRank_statedProj_le (K := K) (n := 2) (k := 1) hp hp2 hpn (by
       intro E hE hcomm hexp
       have := LIT.card_le_of_det_eq_one_gl_two hp hpK (by simp) E hcomm hexp
-        (fun g hg => mem_statedSL_iff.mp (hE hg))
+        (fun g hg => Open.StatedAPI.mem_statedSL_iff.mp (hE hg))
       simpa using this)
     omega
   · by_cases hdvd : p ∣ 2 ^ f - 1
@@ -194,7 +195,7 @@ theorem psl_large_false_B
     exact false_of_psl_two_B hn ⟨hadm, K, hKf, hKfin, hK,
       ⟨ψ.symm.trans (χ.trans (projectiveSpecialLinearGroupEquivStatedProj n K))⟩⟩ h.prime
       h.five_le (pow_three_dvd_card_X h) h.evenRank_le
-  · obtain ⟨r, hr, hr2, hr5, hrd⟩ := exists_odd_prime_dvd_two_pow_sub_one_ne_five hf2
+  · obtain ⟨r, hr, hr2, hr5, hrd⟩ := exists_prime_ne_five_dvd_two_pow_sub_one hf2
     have hrK : r ∣ Nat.card Kˣ := by rw [Nat.card_units, hK]; exact hrd
     have hcen : 4 + 1 < n ∨ ¬ r ∣ n := by
       by_cases hn6 : 6 ≤ n

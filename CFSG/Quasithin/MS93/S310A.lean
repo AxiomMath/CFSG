@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.S310Mod
 public import CFSG.Quasithin.MS93.S5BL2
 public import CFSG.Quasithin.MS93.S5BXZ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -59,102 +62,15 @@ theorem commutator_sup_sup_le {H₁ H₂ N : Subgroup Γ}
   · rw [Subgroup.commutator_comm]
     exact commutator_sup_left_le hN₁ hN₂ h₁₂ h₂₂
 
-theorem le_normalizer_centralizer {A K : Subgroup Γ} (h : A ≤ Subgroup.normalizer (K : Set Γ)) :
-    A ≤ Subgroup.normalizer (Subgroup.centralizer (K : Set Γ) : Set Γ) := by
-  have key : ∀ g ∈ A, ∀ x ∈ Subgroup.centralizer (K : Set Γ),
-      g * x * g⁻¹ ∈ Subgroup.centralizer (K : Set Γ) := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro l hl
-    have hl' : g⁻¹ * l * g ∈ K := by
-      have := (Subgroup.mem_normalizer_iff.1 (inv_mem (h hg)) l).1 hl
-      simpa using this
-    have hc := Subgroup.mem_centralizer_iff.1 hx _ hl'
-    calc l * (g * x * g⁻¹) = g * ((g⁻¹ * l * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * l * g)) * g⁻¹ := by rw [hc]
-      _ = g * x * g⁻¹ * l := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
-theorem le_normalizer_inf {A H K : Subgroup Γ} (hH : A ≤ Subgroup.normalizer (H : Set Γ))
-    (hK : A ≤ Subgroup.normalizer (K : Set Γ)) :
-    A ≤ Subgroup.normalizer ((H ⊓ K : Subgroup Γ) : Set Γ) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [Subgroup.mem_inf]
-  exact and_congr (Subgroup.mem_normalizer_iff.1 (hH hg) x)
-    (Subgroup.mem_normalizer_iff.1 (hK hg) x)
-
 end Group
 
 section Base
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
 
-theorem commutator_le_of_two_elt_baseA (h : PUHyp M T L)
-    {W Z : Subgroup (puAmalgam h.le).Universal}
-    (hW : W ≤ stab _ (baseA (puAmalgam h.le))) (hZ : Z ≤ stab _ (baseA (puAmalgam h.le)))
-    (hWn : puTrans h.le L (baseA _) ≤
-      Subgroup.normalizer (W : Set (puAmalgam h.le).Universal))
-    (hZn : puTrans h.le L (baseA _) ≤
-      Subgroup.normalizer (Z : Set (puAmalgam h.le).Universal))
-    {y : (puAmalgam h.le).Universal} (hy : y ∈ stab _ (baseA (puAmalgam h.le)))
-    (hy2 : ∃ e : ℕ, y ^ 2 ^ e = 1) (hyQ : y ∉ Qv _ (baseA (puAmalgam h.le)))
-    (hyZ : y ∈ Subgroup.normalizer (Z : Set (puAmalgam h.le).Universal))
-    (hyW : ∀ w ∈ W, y * w * y⁻¹ * w⁻¹ ∈ Z) :
-    ⁅W, puTrans h.le L (baseA _)⁆ ≤ Z := by
-  have hLα := S5B.puTrans_L_baseA h
-  have hQα := S5B.qv_baseA_eq h
-  have hstM : stab _ (baseA (puAmalgam h.le)) = (puAmalgam h.le).ofA.range := by
-    rw [puAmalgam.stab_baseA, imM, Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map]
-  rw [hstM] at hy
-  obtain ⟨y₀, rfl⟩ := hy
-  have hWn₀ := S5B.le_normalizer_preM h.le h.L_le (hLα ▸ hWn)
-  have hZn₀ := S5B.le_normalizer_preM h.le h.L_le (hLα ▸ hZn)
-  have hyZ₀ : (y₀ : G) ∈ Subgroup.normalizer (S5B.preM h.le Z : Set G) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    constructor
-    · rintro ⟨m, hm, rfl⟩
-      refine ⟨y₀ * m * y₀⁻¹, ?_, by simp⟩
-      show (puAmalgam h.le).ofA (y₀ * m * y₀⁻¹) ∈ Z
-      rw [map_mul, map_mul, map_inv]
-      exact (Subgroup.mem_normalizer_iff.1 hyZ _).1 hm
-    · rintro ⟨m, hm, hmx⟩
-      refine ⟨y₀⁻¹ * m * y₀, ?_, ?_⟩
-      · show (puAmalgam h.le).ofA (y₀⁻¹ * m * y₀) ∈ Z
-        rw [map_mul, map_mul, map_inv]
-        have := (Subgroup.mem_normalizer_iff.1 (inv_mem hyZ) _).1 hm
-        simpa using this
-      · simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv] at hmx ⊢
-        rw [hmx]
-        group
-  have hcore := S5B.commutator_le_of_two_elt h hWn₀ hZn₀ y₀.2 ?_ ?_ hyZ₀ ?_
-  · have := (S5B.commutator_imM_le_iff h.le (S5B.preM_le h.le _) h.L_le).2 hcore
-    rwa [S5B.imM_preM h.le hW, ← hLα, S5B.imM_preM h.le hZ] at this
-  · obtain ⟨e, he⟩ := hy2
-    refine ⟨e, ?_⟩
-    have := (puAmalgam h.le).ofA_injective
-      (show (puAmalgam h.le).ofA (y₀ ^ 2 ^ e) = (puAmalgam h.le).ofA 1 by
-        rw [map_pow, he, map_one])
-    simpa using congrArg Subtype.val this
-  · intro hO
-    apply hyQ
-    rw [hQα]
-    exact ⟨y₀, Subgroup.mem_subgroupOf.2 hO, rfl⟩
-  · rintro _ ⟨m, hm, rfl⟩
-    refine ⟨y₀ * m * y₀⁻¹ * m⁻¹, ?_, by simp⟩
-    show (puAmalgam h.le).ofA (y₀ * m * y₀⁻¹ * m⁻¹) ∈ Z
-    simpa [map_mul, map_inv] using hyW _ hm
-
 theorem vv_le_qv_baseA (h : PUHyp M T L) (hb : 2 < critDist (puAmalgam h.le)) :
     Vv (puAmalgam h.le) (baseA _) ≤ Qv _ (baseA (puAmalgam h.le)) := by
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   refine iSup₂_le fun ρ hρ => ?_
   have hρ' : (puAmalgam h.le).treeGraph.dist (baseA _) ρ ≤ 2 := hρ
   by_cases hρM : IsMVtx _ ρ
@@ -224,7 +140,7 @@ theorem exists_mul_of_mem_stab (h : PUHyp M T L) {δ : Vtx (puAmalgam h.le)}
   obtain ⟨l, hl, t, ht, hlt⟩ := Subgroup.mem_sup_of_normal_left.mp hmem
   refine ⟨g₀ * (puAmalgam h.le).ofA l * g₀⁻¹, ?_, g₀ * (puAmalgam h.le).ofA t * g₀⁻¹, ?_, ?_⟩
   · have hlL : (puAmalgam h.le).ofA l ∈ puTrans h.le L (baseA _) := by
-      rw [S5B.puTrans_L_baseA h]
+      rw [S5.puTrans_L_baseA h]
       exact ⟨l, hl, rfl⟩
     exact (Subgroup.mem_normalizer_iff.1 (stab_le_normalizer_puTrans h.le hLn _ hg₀) _).1 hlL
   · rw [hQδ]
@@ -247,7 +163,7 @@ theorem exists_mem_puTrans_of_pow_three (h : PUHyp M T L) {F : Type} [Field F]
   obtain ⟨e, he⟩ := h.exists_pow_mem_L m₀.2
   refine ⟨m ^ 4 ^ e, ?_, ?_⟩
   · have h1 : (m : (puAmalgam h.le).Universal) ^ 2 ^ e ∈ puTrans h.le L (baseA _) := by
-      rw [S5B.puTrans_L_baseA h, ← hm₀, ← map_pow]
+      rw [S5.puTrans_L_baseA h, ← hm₀, ← map_pow]
       exact ⟨m₀ ^ 2 ^ e, Subgroup.mem_subgroupOf.2 (by simpa using he), rfl⟩
     have h4 : (4 : ℕ) ^ e = 2 ^ e * 2 ^ e := by rw [← mul_pow]; norm_num
     rw [Subgroup.coe_pow, h4, pow_mul]
@@ -275,12 +191,12 @@ theorem exists_crit_elt (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 4)
   have hαδ : (puAmalgam h.le).treeGraph.Adj (baseA _) (geo _ (baseA (puAmalgam h.le)) α' 1) :=
     adj_geo_one _ (by omega)
   have hδ : ¬ IsMVtx _ (geo _ (baseA (puAmalgam h.le)) α' 1) :=
-    (isMVtx_iff_of_adj _ hαδ).1 (isMVtx_baseA _)
+    (isMVtx_iff_of_adj _ hαδ).1 (PU.isMVtx_baseA _)
   have hδα' : (puAmalgam h.le).treeGraph.dist (geo _ (baseA (puAmalgam h.le)) α' 1) α' = 3 := by
     rw [dist_geo_right _ (by omega), hd]
   have hyδ : y ∈ Qv _ (geo _ (baseA (puAmalgam h.le)) α' 1) :=
     zm_le_qv_of_dist_lt _ hα' (by rw [SimpleGraph.dist_comm, hδα', hb]; norm_num) hyZ
-  refine ⟨y, qv_le_stab_of_isMVtx _ hyp (isMVtx_baseA _) hαδ hyδ, ?_, hyQ, ?_⟩
+  refine ⟨y, qv_le_stab_of_isMVtx _ hyp (PU.isMVtx_baseA _) hαδ hyδ, ?_, hyQ, ?_⟩
   · obtain ⟨e, he⟩ := isPGroup_qv _ hyp hδ ⟨y, hyδ⟩
     exact ⟨e, by simpa using congrArg Subtype.val he⟩
   · have hγα' : (puAmalgam h.le).treeGraph.dist (geo _ (baseA (puAmalgam h.le)) α' 2) α' = 2 := by
@@ -317,7 +233,7 @@ theorem s310a_core (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 4)
   have : CharP F 2 := S5B.charP_two_of_card hF
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hd : (puAmalgam h.le).treeGraph.dist (baseA _) α' = 4 := hc.2.1.trans hb
   have hγM : IsMVtx _ (geo _ (baseA (puAmalgam h.le)) α' 2) := isMVtx_geo_two _ hyp hb0 hc
   have hαγ : (puAmalgam h.le).treeGraph.dist (baseA _) (geo _ (baseA (puAmalgam h.le)) α' 2) = 2 :=
@@ -341,7 +257,7 @@ theorem s310a_core (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 4)
   have hALt : A ≤ Subgroup.normalizer (Lt : Set _) := stab_le_normalizer_puTrans h.le hLn _
   have hAV : A ≤ Subgroup.normalizer (V : Set _) := hnat.1
   have hperf : ⁅Lt, Lt⁆ = Lt := by
-    rw [hLtdef, S5B.puTrans_L_baseA h, ← imM_commutator h.le h.L_le h.L_le, h.perfect]
+    rw [hLtdef, S5.puTrans_L_baseA h, ← imM_commutator h.le h.L_le h.L_le, h.perfect]
   have hQA : Q ≤ A := qv_le_stab _ _
   have hQγ : Q ≤ stab _ γ := qv_le_stab_of_dist_le_two _ hyp hα (by omega)
   have hZγV : Zγ ≤ V := fun z hz =>
@@ -349,13 +265,13 @@ theorem s310a_core (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 4)
   have hVQ : V ≤ Q := by
     refine iSup_le fun g => ?_
     rw [← zm_smul]
-    refine zm_le_qv_of_dist_lt _ ((isMVtx_smul _ _ _).2 hγM) ?_
+    refine zm_le_qv_of_dist_lt _ ((PU.isMVtx_smul _ _ _).2 hγM) ?_
     have hgα : (g : (puAmalgam h.le).Universal) • baseA (puAmalgam h.le) = baseA _ :=
       (mem_stab _).1 g.2
     calc (puAmalgam h.le).treeGraph.dist ((g : (puAmalgam h.le).Universal) • γ) (baseA _) =
           (puAmalgam h.le).treeGraph.dist ((g : (puAmalgam h.le).Universal) • γ)
             ((g : (puAmalgam h.le).Universal) • baseA _) := by rw [hgα]
-      _ = (puAmalgam h.le).treeGraph.dist γ (baseA _) := dist_smul _ _ _ _
+      _ = (puAmalgam h.le).treeGraph.dist γ (baseA _) := PU.dist_smul _ _ _ _
       _ < critDist (puAmalgam h.le) := by rw [SimpleGraph.dist_comm, hαγ, hb]; norm_num
   have hVA : V ≤ A := hVQ.trans hQA
   have hVZγ : V ≤ Subgroup.normalizer (Zγ : Set _) :=
@@ -367,13 +283,13 @@ theorem s310a_core (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 4)
   have hDC : D ≤ Subgroup.centralizer (Lt : Set _) := inf_le_right
   have hDQ : D ≤ Q := inf_le_left
   have hAD : A ≤ Subgroup.normalizer (D : Set _) :=
-    le_normalizer_inf (stab_le_normalizer_qv _ _) (le_normalizer_centralizer hALt)
+    le_normalizer_inf' (stab_le_normalizer_qv _ _) (le_normalizer_centralizer_of_le_normalizer hALt)
   set V₀ := ⁅V, Lt⁆ with hV₀def
   have hV₀V : V₀ ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.1 (hLA.trans hAV)
-  have hAV₀ : A ≤ Subgroup.normalizer (V₀ : Set _) := le_normalizer_commutator hAV hALt
+  have hAV₀ : A ≤ Subgroup.normalizer (V₀ : Set _) := CFSG.le_normalizer_commutator_of hAV hALt
   have hV₀L : ⁅V₀, Lt⁆ = V₀ := by
     have hn : A ≤ Subgroup.normalizer ((⁅V₀, Lt⁆ : Subgroup _) : Set _) :=
-      le_normalizer_commutator hAV₀ hALt
+      CFSG.le_normalizer_commutator_of hAV₀ hALt
     exact le_antisymm (Subgroup.le_normalizer_iff_commutator_le_left.1 (hLA.trans hAV₀))
       (S5B.commutator_le_of_perfect hperf (hVA.trans hn) (hLA.trans hn) le_rfl le_rfl)
   have hVsup : V ≤ V₀ ⊔ Zγ := by
@@ -395,7 +311,7 @@ theorem s310a_core (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 4)
     exact mul_mem (Subgroup.mem_sup_left hc') (Subgroup.mem_sup_right hz')
   have hV'DZ : ⁅V, V⁆ ≤ D ⊔ Zγ := by
     have hn : V ≤ Subgroup.normalizer ((D ⊔ Zγ : Subgroup _) : Set _) :=
-      le_normalizer_sup (hVA.trans hAD) hVZγ
+      A1a.le_normalizer_sup (hVA.trans hAD) hVZγ
     refine (Subgroup.commutator_mono hVsup hVsup).trans
       (commutator_sup_sup_le (hV₀V.trans hn) (hZγV.trans hn) (hV₀D.trans le_sup_left) ?_
         (by rw [hZγab]; exact bot_le))
@@ -403,9 +319,9 @@ theorem s310a_core (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 4)
     exact (Subgroup.le_normalizer_iff_commutator_le_left.1 (hV₀V.trans hVZγ)).trans le_sup_right
   have hV'D : ⁅V, V⁆ ≤ D := by
     obtain ⟨y, hyA, hy2, hyQ, hyC⟩ := exists_crit_elt h hb hc
-    have hW : ⁅V, V⁆ ≤ A := commutator_le_of_le hVA hVA
+    have hW : ⁅V, V⁆ ≤ A := commutator_le_M hVA hVA
     have hWn : Lt ≤ Subgroup.normalizer ((⁅V, V⁆ : Subgroup _) : Set _) :=
-      hLA.trans (le_normalizer_commutator hAV hAV)
+      hLA.trans (CFSG.le_normalizer_commutator_of hAV hAV)
     have hyD : y ∈ Subgroup.normalizer (D : Set _) := hAD hyA
     have hyW : ∀ w ∈ ⁅V, V⁆, y * w * y⁻¹ * w⁻¹ ∈ D := by
       intro w hw
@@ -421,14 +337,14 @@ theorem s310a_core (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 4)
           _ = y * d * y⁻¹ * d⁻¹ := by group
       rw [e]
       exact mul_mem ((Subgroup.mem_normalizer_iff.1 hyD d).1 hdD) (inv_mem hdD)
-    have h1 := commutator_le_of_two_elt_baseA h hW (hDQ.trans hQA) hWn (hLA.trans hAD) hyA hy2
+    have h1 := S59.commutator_le_of_elt_baseA h hW (hDQ.trans hQA) hWn (hLA.trans hAD) hyA hy2
       hyQ hyD hyW
     have hbot : Subgroup.normalizer ((⊥ : Subgroup (puAmalgam h.le).Universal) :
         Set (puAmalgam h.le).Universal) = ⊤ := Subgroup.normalizer_eq_top _
     have h2 : ⁅⁅V, V⁆, Lt⁆ ≤ ⊥ :=
       S5B.commutator_le_of_perfect hperf (by rw [hbot]; exact le_top) (by rw [hbot]; exact le_top)
         h1 (le_of_eq (Subgroup.commutator_eq_bot_iff_le_centralizer.2 hDC))
-    exact le_inf ((commutator_le_of_le hVQ hVQ))
+    exact le_inf ((commutator_le_M hVQ hVQ))
       (Subgroup.commutator_eq_bot_iff_le_centralizer.1 (le_bot_iff.1 h2))
   have hcomm : ⁅V₀, V ⊓ B⁆ = ⊥ := by
     have hZα : ⁅ZM _ (baseA (puAmalgam h.le)), V₀⁆ = ⊥ :=
@@ -482,7 +398,7 @@ theorem s310a_core (h : PUHyp M T L) (hb : critDist (puAmalgam h.le) = 4)
       simpa only [moduleAct, Bool.false_eq_true, ↓reduceIte] using hβe g ⟨x, hx⟩ ⟨_, hgx⟩ rfl 0
   have hV'V₀' : ⁅V, V⁆ ≤ ⁅V₀, V₀⁆ := by
     have hn : A ≤ Subgroup.normalizer ((⁅V₀, V₀⁆ : Subgroup _) : Set _) :=
-      le_normalizer_commutator hAV₀ hAV₀
+      CFSG.le_normalizer_commutator_of hAV₀ hAV₀
     refine (Subgroup.commutator_mono hVsup hVsup).trans
       (commutator_sup_sup_le (hV₀V.trans (hVA.trans hn)) (hZγV.trans (hVA.trans hn)) le_rfl ?_
         (by rw [hZγab]; exact bot_le))

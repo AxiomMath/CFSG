@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporLift
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieBlock
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -85,7 +87,7 @@ theorem block_commutator_zpowers_centralized [Finite G] {K Q B : Subgroup G} (hQ
     have : Nat.card A = 3 := by rw [hAdef, Nat.card_zpowers, ht]
     rw [this]
     exact coprime_three_card (hQ.to_le hWQle)
-  have hfit := fitting_commutator_inf_centralizer hWab hAW hWcard
+  have hfit := comm_inf_centralizer_eq_bot hWab hAW hWcard
   have hAWeq : ⁅A, W⁆ = W := by rw [Subgroup.commutator_comm]; exact hidem
   rw [hAWeq] at hfit
   refine le_bot_iff.1 ?_
@@ -137,9 +139,9 @@ theorem charTwo_noChi0_of_selfCentralizing {G : Type*} [Group G] [Finite G] {K :
     have := congrArg (fun y : ↥φ.ker => ((y : ↥K) : ↥K)) hc
     simp only [OneMemClass.coe_one, SubgroupClass.coe_pow] at this
     simpa [pow_add, pow_mul] using this
-  have hQKle : QK ≤ CFSG.pCore 2 ↥K := le_pCore_of_normal hQK2
+  have hQKle : QK ≤ CFSG.pCore 2 ↥K := J4Fam.le_pCore_two hQK2
   refine ⟨?_, ?_⟩
-  · rw [charTwo_iff_internal]
+  · rw [F6.charTwo_iff_centralizer_le]
     intro x hx
     apply hQKle
     show φ x ∈ Q

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1421QA18G
 public import CFSG.Quasithin.EmptyFaithful.S1421QA18Rig
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,22 +30,6 @@ namespace S1421QA18
 
 variable {G : Type} [Group G] [Finite G] {T M H K1 : Subgroup G}
 
-omit [Finite G] in
-theorem le_normalizer_of_normal_subgroupOf {K M : Subgroup G} (hKM : K ≤ M)
-    (h : (K.subgroupOf M).Normal) : M ≤ Subgroup.normalizer (K : Set G) := by
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    have h1 := h.conj_mem ⟨k, hKM hk⟩ hk ⟨m, hm⟩
-    exact h1
-  · intro hk
-    have hkM' : m * k * m⁻¹ ∈ M := hKM hk
-    have h1 := h.conj_mem ⟨m * k * m⁻¹, hkM'⟩ hk ⟨m⁻¹, M.inv_mem hm⟩
-    have e : m⁻¹ * (m * k * m⁻¹) * (m⁻¹)⁻¹ = k := by group
-    exact e ▸ h1
-
 theorem lemma14218Normal_of_kcEq_legacyBare (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     (hKc : Lemma14218KcEqLegacyBare) : Lemma14218NormalLegacyBare := by
   intro G _ _ T M H K1 st h13 hsurv htail hnot
@@ -59,7 +44,7 @@ theorem lemma14218Normal_of_kcEq_legacyBare (h37 : A37ForSQTK) (h38 : A38ForSQTK
   obtain ⟨L, hL, hKL, hLn⟩ := S1421.exists_cComp_normal_of_syl h37 h38 h39 st hne hS hK1Mc
   have hLK : L = K1 := le_antisymm (hKc G T M H K1 st h13 hsurv htail L hL hKL) hKL
   rw [hLK] at hLn
-  exact le_normalizer_of_normal_subgroupOf hK1Mc hLn
+  exact normalizer_of_normal_subgroupOf hK1Mc hLn
 
 theorem le_K1_of_order (st : Setting1427 T M H K1) (hS : S1421.sOf T K1 = T)
     (hsurv : Survivor4LegacyBare K1 (S1421.l2Of T H (yOfL22 T M)) (S1421.sOf T K1)) (hO : D4Order) :

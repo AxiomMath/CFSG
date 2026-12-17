@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OutComp
 import CFSG.GH74.Uniqueness.Bender.Frame311
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GTHullB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -21,7 +24,7 @@ theorem fj_lift_pocket {A C : Type} [Group A] [Group C] [Finite A] (φ : A →* 
     ∃ b₁ : A, φ b₁ = b ∧ orderOf b₁ = 2 ∧ Sl23PocketIn ⊤ b₁ (l34g_oddHull φ B) := by
   classical
   obtain ⟨hbB, hBle, hBsub, hBSL⟩ := hB
-  have hbsq : b * b = 1 := sec63P_mul_self hb2
+  have hbsq : b * b = 1 := mul_self_eq_one_of_orderOf_eq_two hb2
   have hHle : l34g_oddHull φ B ≤ B.comap φ := l34g_oddHull_le φ B
   have hmap : (l34g_oddHull φ B).map φ = B := l34g_map_oddHull φ hφ hBSL
   have hodd : Odd (Nat.card ↥(l34g_oddHull φ B ⊓ φ.ker)) :=
@@ -137,7 +140,7 @@ theorem fj_mem_cOmega_of_odd (hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * s =
     rw [Subgroup.orderOf_coe]
     exact hodd
   exact Subgroup.mem_centralizer_singleton_iff.mp
-    (CFSG.GH74.Uniqueness.Bender.mem_of_mul_self_mem_of_odd
+    (mem_of_mul_self_mem
       (F := Subgroup.centralizer ({s} : Set (OGroup Q))) hodd' hsq)
 
 theorem fj_oddHull_le_cOmega (hQ : Q.Nondegenerate) {s : OGroup Q} (hs : s * s = 1)

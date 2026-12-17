@@ -44,7 +44,7 @@ theorem T4Hyp.commutes_of_mem_normalizer (h : T4Hyp r G Δ) {J L : Subgroup G} (
     exact huv ((hzJ.eq hu).symm.trans (hzL.eq hv))
   have hu2 : orderOf u = 2 := orderOf_eq_prime (by rw [pow_two]; exact hu.sq) hu.ne_one
   have hRJ : ∀ R ∈ RSet Δ, R ≤ J → R = J := fun R hR hRJ =>
-    ((Q3CL.T3.isSylow2In_of_mem_RSet_of_le h.hyp hJ hR hRJ).eq_of_le hJ2 le_rfl hRJ).symm
+    ((Sec6Gen.isSylow2In_of_mem_RSet_of_le h.hyp hJ hR hRJ).eq_of_le hJ2 le_rfl hRJ).symm
   rcases Sec6Gen.l6_2Gen G Δ h.hyp L hL v hv J hJ hJtw u hu V hV huV with
     ⟨hVu, -⟩ | ⟨hVu, -⟩ | ⟨hVU, hVN, -⟩ | ⟨hVR, hVL⟩
   · rw [hVu, Nat.card_zpowers, hu2] at hV4
@@ -58,7 +58,7 @@ theorem T4Hyp.commutes_of_mem_normalizer (h : T4Hyp r G Δ) {J L : Subgroup G} (
       exact hcomm (commutes_of_le_normalizer h.hyp hLR hJR hL2 hJ2 hJL.symm hRN).symm
     · obtain ⟨g, -, hg⟩ := h.aEmpty L hL J hJstar hJn v u hv hu
       exact hnc ⟨g⁻¹, by rw [← hg, conjSub_inv_conjSub]⟩
-  · rw [hRJ V hVR (hV.1.trans inf_le_left), oddCoreOf_eq_bot_of_isPGroup hL2] at hVL
+  · rw [hRJ V hVR (hV.1.trans inf_le_left), E3S3O.oddCoreOf_eq_bot_of_two hL2] at hVL
     refine hcomm fun x hx y hy => ?_
     have hc := hVL (Subgroup.commutator_mem_commutator hx hy)
     rwa [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc

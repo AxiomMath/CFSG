@@ -6,6 +6,7 @@ import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermExt
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3LatSixCheck
 import all CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3LatSixCheck
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3LatSixCheckDefs
+import CFSG.Init.Core
 
 public section
 
@@ -44,7 +45,7 @@ theorem perfGo_sound (G0 : List ℕ) : ∀ (G : List ℕ) (Q : List (List CommWo
   | _ :: _, [], _ => by simp
   | g :: G, p :: Q, h => by
     change CFSG.KC.Ord.andB (Nat.beq (commK n G0 p) g) (perfGo n G0 G Q) = true at h
-    rw [P.andB_iff, P.beq_iff] at h
+    rw [P.andB_iff, beq_eq_true] at h
     intro q hq
     rw [List.zip_cons_cons, List.mem_cons] at hq
     rcases hq with rfl | hq
@@ -55,7 +56,7 @@ theorem enc_mul_eq_one (hn : n ≤ 32) (G : List (Perm (Fin n))) (u v : List ℕ
     (h : Nat.beq (P.mul n (CFSG.KC.LQT.W.evalWK n (G.map P.code) u)
       (CFSG.KC.LQT.W.evalWK n (G.map P.code) v)) (P.one n) = true) :
     evalW (G.map RN.enc) u * evalW (G.map RN.enc) v = 1 := by
-  rw [P.beq_iff, LK.evalWK_code hn, LK.evalWK_code hn, P.code_mul hn, P.code_one,
+  rw [beq_eq_true, LK.evalWK_code hn, LK.evalWK_code hn, P.code_mul hn, P.code_one,
     P.code_eq_iff hn] at h
   rw [← enc_evalW (rawIsEnc n), ← enc_evalW (rawIsEnc n), ← RN.enc_mul, h, RN.enc_one]
 
@@ -63,7 +64,7 @@ theorem perf_sound (hn : n ≤ 32) (G : List (Perm (Fin n))) (Q : List (List Com
     (h : perfK n (G.map P.code) Q = true) : perfOK (RN.enc : Perm (Fin n) → RN n) G Q = true := by
   change CFSG.KC.Ord.andB _ (CFSG.KC.Ord.andB (perfGo n (G.map P.code) (G.map P.code) Q) _) =
     true at h
-  rw [P.andB_iff, P.andB_iff, P.beq_iff, LK.lenA_eq, LK.lenA_eq, List.length_map,
+  rw [P.andB_iff, P.andB_iff, beq_eq_true, BW.Pf.lenA_eq, BW.Pf.lenA_eq, List.length_map,
     allA_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   unfold perfOK
@@ -91,7 +92,7 @@ theorem noSix_of (hn : n ≤ 32) {C : List Lvl} {F : ℕ} {S : SetM} (G : List (
   intro x hx
   obtain ⟨σ, -, rfl⟩ := bfsSet_sound (rawIsEnc n) G d x hx
   have hσ := h _ hx
-  simp only [P.letB_eq, rnc_enc, P.code_mul hn, P.notB_iff, P.andB_iff, P.beq_iff, P.code_one,
+  simp only [Misc.E6Std.letB_eq', rnc_enc, P.code_mul hn, P.notB_iff, P.andB_iff, beq_eq_true, P.code_one,
     P.code_eq_iff hn] at hσ
   rw [Bool.not_eq_true', Bool.eq_false_iff]
   intro hh
@@ -107,7 +108,7 @@ theorem adataC_sound (hn : n ≤ 32) {C : List Lvl} (hok : chainOK n C = true)
     (hI : chainInj n C = true) (A : AData n) (d : ℕ)
     (h : adataC n C (chainF C) d (A.gens.map P.code, A.perf) = true) : A.check d = true := by
   unfold adataC at h
-  rw [P.andB_iff, P.andB_iff, P.andB_iff, P.beq_iff] at h
+  rw [P.andB_iff, P.andB_iff, P.andB_iff, beq_eq_true] at h
   obtain ⟨hc, hs, hp, hx⟩ := h
   have hb : (bfsM n C (chainF C) (A.gens.map P.code) d).ok = true := (P.andB_iff.1 hc).1
   have hR := repN hn hok hI A.gens d hb
@@ -126,7 +127,7 @@ theorem latSix_sound (hn : n ≤ 32) (C : List Lvl) (hI : chainInj n C = true) (
     (h : latSixC n C c.depth (c.tGens.map P.code) (c.lat.map (List.map P.code)) ms c.sizes
       (ds.map fun A => (A.gens.map P.code, A.perf)) = true) : latSixCheck c ds = true := by
   unfold latSixC at h
-  rw [P.andB_iff, P.andB_iff, P.andB_iff, allA_eq_true, P.allN_iff, LK.lenA_eq] at h
+  rw [P.andB_iff, P.andB_iff, P.andB_iff, allA_eq_true, P.allN_iff, BW.Pf.lenA_eq] at h
   obtain ⟨h0, hok, hds, hall⟩ := h
   have hms := memsOK_iff h0
   have hlen : ms.length = (c.tGens :: c.lat).length := by
@@ -138,7 +139,7 @@ theorem latSix_sound (hn : n ≤ 32) (C : List Lvl) (hI : chainInj n C = true) (
     fun j hj => ?_⟩
   rw [List.mem_range] at hj
   have hj' := hall j (by omega)
-  rw [P.orB_iff, P.notB_iff, P.beq_iff, LK.getO_eq, getK_getD'] at hj'
+  rw [P.orB_iff, P.notB_iff, beq_eq_true, LK.getO_eq, getK_getD'] at hj'
   rw [Bool.or_eq_true]
   rcases hj' with e | e
   · left

@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.SylowIntersectionControl.GomiFactsGF2
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421SpSL
 import CFSG.Open.MatrixFixedVectors
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.SubrepresentationLattice
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
 
 public section
 
@@ -261,7 +262,7 @@ theorem finrank_ker_mulVecLin_sub_id_le_one {K : Type} [Field K] {a : Matrix (Fi
     exact fun h => hT (LinearMap.range_eq_bot.mp h)
   omega
 
-private theorem card_le_of_forall_mulVec_eq {K : Type} [Field K] [Finite K]
+public theorem card_le_of_forall_mulVec_eq {K : Type} [Field K] [Finite K]
     {a : Matrix (Fin 2) (Fin 2) K} (ha : a ≠ 1) (S : AddSubgroup (Fin 2 → K))
     (hS : ∀ x ∈ S, a.mulVec x = x) : Nat.card S ≤ Nat.card K := by
   have hinj : Function.Injective (fun x : S =>
@@ -269,7 +270,7 @@ private theorem card_le_of_forall_mulVec_eq {K : Type} [Field K] [Finite K]
     intro x y h
     exact Subtype.ext (congrArg (fun z : {v : Fin 2 → K // a.mulVec v = v} => (z : Fin 2 → K)) h)
   exact (Nat.card_le_card_of_injective _ hinj).trans
-    (CFSG.Open.StatedAPI.card_mulVec_fixed_le ha)
+    (card_fixed_le ha)
 
 variable {W : Type} [CommGroup W] [Finite W]
 
@@ -659,7 +660,7 @@ private theorem eq_top_of_order_three_of_two_le {K : Type} [Field K] [Fintype K]
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2
-  have := CFSG.LocalAnalysis.RankThreeUC.S15.K421SpSLProof.isSimpleGroup_sl2_charTwo h4
+  have := isSimpleGroup_SL_two_of_charTwo h4
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
   · exact absurd (h ▸ hMN : M ∈ (⊥ : Subgroup SL(2, K))) (by simpa using hM1)
   · exact h

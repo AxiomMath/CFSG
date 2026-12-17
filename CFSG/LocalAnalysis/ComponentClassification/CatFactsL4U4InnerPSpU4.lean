@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4PSpTU4
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerPSpL4
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -29,7 +30,7 @@ theorem innerPSp_U4 (h : Hyp52 H) (hrow : h.Row516) (hin : h.a ∈ h.K ⊔ coreA
   have := Fact.mk hs
   obtain ⟨y'', hy''⟩ := exists_prime_orderOf_dvd_card' (G := imJB h) s hsJ
   have hs1 : s ≠ 1 := hs.one_lt.ne'
-  have hsimp : IsSimpleGroup (OddBar h.K) := isSimpleGroup_of_center_eq_bot' h.isQuasisimple_K hZ
+  have hsimp : IsSimpleGroup (OddBar h.K) := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center h.isQuasisimple_K hZ
   by_cases hℓ1 : ℓ = 1
   · subst hℓ1
     refine innerPSpAt_one (exists_ne_comm h.isQuasisimple_K.1.commutator_eq_top)

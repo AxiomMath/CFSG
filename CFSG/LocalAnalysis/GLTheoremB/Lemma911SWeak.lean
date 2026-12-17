@@ -36,7 +36,7 @@ theorem lemma911S_of_typeWeak (hT : Lemma911TypeWeak) : Lemma911S := by
   set C := Subgroup.centralizer ({b} : Set G) with hC
   set X := alphaOf p M ⊓ C with hX
   have hBM : B ≤ M := le_of_isPreUniquenessTwoLocal hSt hB hM
-  have hBC : B ≤ C := le_centralizer_of_mem hB.1.1 hb
+  have hBC : B ≤ C := GLTheoremA.isElemAbelian_le_centralizer hB.1.1 hb
   have hH₀X : M ⊓ C ≤ Subgroup.normalizer (X : Set G) := by
     intro g hg
     rw [mem_normalizer_iff_gLBConj_eq, hX, gLBConj_inf,

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGInnLocal
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -21,25 +22,6 @@ namespace BstarDesc
 
 variable {L R : Type} [Group L] [Group R]
 
-theorem mulAut_mem_center (a : MulAut L) {z : L} (hz : z ∈ Subgroup.center L) :
-    a z ∈ Subgroup.center L := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro g
-  obtain ⟨g', rfl⟩ := a.surjective g
-  rw [← map_mul, ← map_mul, hz g']
-
-theorem ker_eq_center {ψ : L →* R} (hψ : Function.Surjective ψ)
-    (hker : ψ.ker ≤ Subgroup.center L) (hR : Subgroup.center R = ⊥) :
-    ψ.ker = Subgroup.center L := by
-  refine le_antisymm hker fun z hz => ?_
-  have hψz : ψ z ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro r
-    obtain ⟨l, rfl⟩ := hψ r
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hz l]
-  rw [hR, Subgroup.mem_bot] at hψz
-  exact hψz
-
 variable {ψ : L →* R} (hψ : Function.Surjective ψ) (hZ : ψ.ker = Subgroup.center L)
 
 include hZ in
@@ -47,7 +29,7 @@ theorem map_eq_of_map_eq (a : MulAut L) {l l' : L} (h : ψ l = ψ l') : ψ (a l)
   have h1 : l⁻¹ * l' ∈ ψ.ker := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
   rw [hZ] at h1
-  have h2 := mulAut_mem_center a h1
+  have h2 := aut_mem_center a h1
   rw [← hZ, MonoidHom.mem_ker] at h2
   simp only [map_mul, map_inv] at h2
   exact inv_mul_eq_one.mp h2
@@ -183,7 +165,7 @@ theorem ggBstarBoundInn_of_R {p r : ℕ} (hp : p.Prime) {R : Type} [Group R]
     GGBstarBoundInn p r R I := by
   classical
   intro L' _ _ ψ hψ hker hL A Ah hA hAI hr h3 hU hAAh hAh hcard
-  have hZ : ψ.ker = Subgroup.center L' := ker_eq_center hψ hker hR
+  have hZ : ψ.ker = Subgroup.center L' := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker hR
   have hp2 : 2 ≤ p := hp.two_le
   have hlt : A < Ah := by
     refine lt_of_le_of_ne hAAh fun he => ?_
@@ -207,7 +189,7 @@ theorem ggBstarBoundInn_of_R {p r : ℕ} (hp : p.Prime) {R : Type} [Group R]
         have h1' : (z : L') = 1 := congrArg Subtype.val h1
         rw [← Subgroup.orderOf_coe, h1', orderOf_one] at hz
         exact absurd hz (by norm_num)
-    · exact ⟨mulAut_mem_center a hu.1, by rw [← map_pow, hu.2, map_one]⟩
+    · exact ⟨aut_mem_center a hu.1, by rw [← map_pow, hu.2, map_one]⟩
   ·
     set δ := descAut hψ hZ with hδ
     have hδinj := descAut_injective hψ hZ hL

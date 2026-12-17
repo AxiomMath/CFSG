@@ -19,8 +19,6 @@ theorem perm_five_cases : ∀ σ : Equiv.Perm (Fin 5), σ * σ = 1 → σ ≠ 1 
 theorem exists_fifth : ∀ a b c d : Fin 5, a ≠ b → c ≠ a → c ≠ b → d ≠ a → d ≠ b → c ≠ d →
     ∃ e : Fin 5, e ≠ a ∧ e ≠ b ∧ e ≠ c ∧ e ≠ d := by decide
 
-theorem exists_third : ∀ a b : Fin 5, ∃ k : Fin 5, k ≠ a ∧ k ≠ b := by decide
-
 namespace U5Ctx
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L E : Subgroup G} {f : ℕ}

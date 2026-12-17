@@ -70,7 +70,7 @@ theorem p4insporth_not_plus5 : ¬ IsPlusType p4insporth_Q5 := by
     have h1 := Submodule.finrank_mono hle
     rw [finrank_span_singleton hx0, hd] at h1
     omega
-  obtain ⟨y, hyW, hy⟩ := IsConcreteLE.not_le_iff_exists.1 hspan
+  obtain ⟨y, hyW, hy⟩ := not_le_iff_exists_mem_notMem.1 hspan
   have hy0 : y ≠ 0 := fun h => hy (h ▸ Submodule.zero_mem _)
   have hyx : x ≠ y := fun h => hy (h ▸ Submodule.mem_span_singleton_self x)
   have hq : ∀ z ∈ W, p4insporth_qP (z : Fin 5 → ZMod 2) = 0 := fun z hz => hWs z hz

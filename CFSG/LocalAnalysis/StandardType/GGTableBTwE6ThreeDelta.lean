@@ -43,7 +43,7 @@ theorem card_le_of_cover (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     {L' : Type} [Group L'] {ψ : L' →* TwE6Delta.RecipeR K n} (hψ : Function.Surjective ψ)
     (hker : ψ.ker ≤ Subgroup.center L') (hperf : commutator L' = ⊤) {Ah : Subgroup (MulAut L')}
     (hAh : IsElemAbelian 3 Ah) : Nat.card Ah ≤ 3 ^ 7 ∧ (¬ 3 ∣ n → Nat.card Ah ≤ 3 ^ 6) := by
-  have hZ := BstarDesc.ker_eq_center hψ hker (TwE6Delta.center_recipeR_eq_bot hn hK)
+  have hZ := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker (TwE6Delta.center_recipeR_eq_bot hn hK)
   have hδi := BstarDesc.descAut_injective hψ hZ hperf
   have h := card_le_of_inndiag hn hK hX (TableB.isElemAbelian_map hAh (BstarDesc.descAut hψ hZ))
   rwa [Subgroup.card_map_of_injective hδi] at h

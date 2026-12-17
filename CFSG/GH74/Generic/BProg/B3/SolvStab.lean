@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.Generic.BProg.Stability
 public import CFSG.GH74.GLS.Balance.SL23Ext
 public import CFSG.GH74.Generic.Certificates
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,19 +33,15 @@ theorem stability_DE [Finite G] {D E I : Subgroup G}
     have hIE : I ≤ centralizer (E : Set G) :=
       hI.trans (centralizer_le (SetLike.coe_subset_coe.mpr le_sup_right))
     refine commutator_eq_bot_of_stability hE hk hIE hI2 ?_ ?_ ?_ ?_ hθ
-    · exact Nat.coprime_two_left.mpr (TwoThin.card_pPrimeCoreOf_odd _)
+    · exact Nat.coprime_two_left.mpr (Stage2.Signalizer.L52Two.odd_card_O _)
     · exact fun e he => TwoThin.mem_normalizer_pPrimeCoreOf
         (le_normalizer (mem_centralizer_singleton_iff.mpr (hDE d hd e he).symm))
     · exact fun i hi => TwoThin.mem_normalizer_pPrimeCoreOf (le_normalizer
-        (centralizer_le (Set.singleton_subset_iff.mpr (mem_sup_left hd)) (hI hi)))
+        (centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_sup_left hd)) (hI hi)))
     · exact fun e he he1 => h2C d hd hd1 e he he1
   · exact Or.inr hθ
 
 namespace SolvStab
-
-theorem odd_orderOf_of_mem_pPrimeCoreOf [Finite G] {C : Subgroup G} {o : G}
-    (ho : o ∈ pPrimeCoreOf 2 C) : Odd (orderOf o) :=
-  Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd C) (Subgroup.orderOf_dvd_natCard _ ho)
 
 theorem mem_pPrimeCoreOf_of_mem_pPrimePCore [Finite G] {C : Subgroup G} {t : G}
     (ht : t ∈ (pPrimePCore 2 ↥C).map C.subtype) (hodd : Odd (orderOf t)) : t ∈ pPrimeCoreOf 2 C := by
@@ -53,7 +53,7 @@ theorem mem_pPrimeCoreOf_of_mem_pPrimePCore [Finite G] {C : Subgroup G} {t : G}
     simpa using congrArg Subtype.val hk
   have hodd' : Odd (orderOf (QuotientGroup.mk' (pPrimeCore 2 ↥C) c)) :=
     Odd.of_dvd_nat (by simpa [Subgroup.orderOf_coe] using hodd) (orderOf_map_dvd _ c)
-  have h1 : QuotientGroup.mk' (pPrimeCore 2 ↥C) c = 1 := Balance.SL23.eq_one_of_odd_of_two_pow hodd' hk'
+  have h1 : QuotientGroup.mk' (pPrimeCore 2 ↥C) c = 1 := eq_one_of_odd_orderOf hodd' hk'
   exact ⟨c, (QuotientGroup.eq_one_iff c).1 h1, rfl⟩
 
 end SolvStab
@@ -73,7 +73,7 @@ theorem not_le_O22_of_unstable [Finite G] {d e : G} {I0 : Subgroup G}
       le_normalizer (hI0 hi).2⟩
   have hTle : ⁅I0, Xe⁆ ≤ Xe := by
     rw [commutator_comm]
-    exact Balance.SL23.comm_le_of_le_normalizer hnorm
+    exact comm_le_of_le_normalizer hnorm
   have hNn : ∀ x ∈ C, ∀ m ∈ N, x * m * x⁻¹ ∈ N := by
     intro x hx m hm
     obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.1 hm
@@ -86,7 +86,7 @@ theorem not_le_O22_of_unstable [Finite G] {d e : G} {I0 : Subgroup G}
     exact N.mul_mem (hle hi) (hNn x hx.2 i⁻¹ (N.inv_mem (hle hi)))
   intro t ht
   exact SolvStab.mem_pPrimeCoreOf_of_mem_pPrimePCore (hTN ht)
-    (SolvStab.odd_orderOf_of_mem_pPrimeCoreOf (hTle ht).1)
+    (LU.Local.odd_orderOf_pPrimeCoreOf (hTle ht).1)
 
 namespace SolvStab
 
@@ -116,7 +116,7 @@ theorem map_two_element_eq_one {I M : Type*} [Group I] [Group M] (π : I →* SL
   have hodd' : Odd (orderOf (φ a)) := by
     rw [← hφn]
     exact Odd.of_dvd_nat hodd (orderOf_map_dvd φ _)
-  exact Balance.SL23.eq_one_of_odd_of_two_pow hodd' (by rw [← map_pow, ha, map_one])
+  exact eq_one_of_odd_orderOf hodd' (by rw [← map_pow, ha, map_one])
 
 end SolvStab
 

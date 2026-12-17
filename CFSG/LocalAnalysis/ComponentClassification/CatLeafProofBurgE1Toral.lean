@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofBurgE1Comp
 public import CFSG.LieType.HighestRoot.CentChevalleyToral
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -11,27 +13,6 @@ open CFSG Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 variable {τ : Tag} {K : Type} [Field K]
-
-theorem exists_mul_of_mem_sup_of_le_normalizer {G : Type*} [Group G] {H S : Subgroup G}
-    (hHS : H ≤ normalizer (S : Set G)) {m : G} (hm : m ∈ H ⊔ S) :
-    ∃ h ∈ H, ∃ s ∈ S, m = h * s := by
-  rw [← Subgroup.closure_eq H, ← Subgroup.closure_eq S, ← Subgroup.closure_union] at hm
-  induction hm using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, one_mem S, (mul_one x).symm⟩
-    · exact ⟨1, one_mem H, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, one_mem H, 1, one_mem S, (mul_one 1).symm⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨h₁, hh₁, s₁, hs₁, rfl⟩ := ihx
-    obtain ⟨h₂, hh₂, s₂, hs₂, rfl⟩ := ihy
-    refine ⟨h₁ * h₂, mul_mem hh₁ hh₂, h₂⁻¹ * s₁ * h₂ * s₂, mul_mem ?_ hs₂, by group⟩
-    have := (Subgroup.mem_normalizer_iff.1 (hHS (inv_mem hh₂)) s₁).1 hs₁
-    rwa [inv_inv] at this
-  | inv x _ ihx =>
-    obtain ⟨h, hh, s, hs, rfl⟩ := ihx
-    refine ⟨h⁻¹, inv_mem hh, h * s⁻¹ * h⁻¹, ?_, by group⟩
-    exact (Subgroup.mem_normalizer_iff.1 (hHS hh) _).1 (inv_mem hs)
 
 theorem mem_rootSpan_of_odd
     (hK : ringChar K ≠ 2) {b : Fin τ.rank → Kˣ} (hb : ∀ i, b i = 1 ∨ b i = -1)
@@ -49,12 +30,12 @@ theorem mem_rootSpan_of_odd
       exact hT i t
     | one => rw [one_pow]; exact one_mem S
     | mul x y hx hy ihx ihy =>
-      rw [(Commute.mul_pow (mul_comm_of_mem_torusGroup hx hy) 2)]
+      rw [(Commute.mul_pow (RankThree.Chevalley.commute_of_mem_torusGroup hx hy) 2)]
       exact mul_mem ihx ihy
     | inv x _ ihx =>
       rw [inv_pow]
       exact inv_mem ihx
-  obtain ⟨h, hh, s, hs, hm⟩ := exists_mul_of_mem_sup_of_le_normalizer hHN
+  obtain ⟨h, hh, s, hs, hm⟩ := mem_sup_of_normalizer hHN
     (CFSG.LieType.HighestRoot.sq_mem_toralRootGroup hK hb hx)
   have h4 : x ^ 4 ∈ S := by
     have e : x ^ 4 = h ^ 2 * (h⁻¹ * s * h) * s := by
@@ -64,7 +45,7 @@ theorem mem_rootSpan_of_odd
     refine mul_mem (mul_mem (hT2 h hh) ?_) hs
     have := (Subgroup.mem_normalizer_iff.1 (hHN (inv_mem hh)) s).1 hs
     rwa [inv_inv] at this
-  refine mem_of_pow_mem_of_coprime ?_ h4
+  refine mem_of_pow_mem_of_coprime_orderOf ?_ h4
   exact Nat.Coprime.pow_left 2 (Nat.coprime_two_left.2 hodd)
 
 theorem pPrimeCore_toralCentralizer_eq_bot

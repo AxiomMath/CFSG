@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Data.ZMod.QuotientGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_3
 
 public section
 
@@ -9,9 +10,6 @@ namespace CFSG.EvenSmallLie.OmegaEight.Cover
 open Subgroup
 
 variable {U : Type*} [Group U]
-
-theorem normal_of_le_center {K : Subgroup U} (hK : K ≤ center U) : K.Normal :=
-  ⟨fun k hk g => by rwa [(mem_center_iff.1 (hK hk) g), mul_inv_cancel_right]⟩
 
 theorem sq_mem_of_card_eq {M L : Subgroup U} [Finite M] (hL : L ≤ M)
     (hLc : Nat.card M = 2 * Nat.card L) {m : U} (hm : m ∈ M) : m ^ 2 ∈ L := by
@@ -43,18 +41,6 @@ theorem eq_of_sq_ne_one {M K K' : Subgroup U} [Finite M] (hM4 : Nat.card M ≤ 4
   have h1 : K ⊓ K' = K := eq_of_le_of_card_ge inf_le_left (by omega)
   have h1' : K ⊓ K' = K' := eq_of_le_of_card_ge inf_le_right (by omega)
   rw [← h1, h1']
-
-theorem length_le_card {M : Subgroup U} [Finite M] {l : List U} (hl : l.Nodup)
-    (hM : ∀ g ∈ l, g ∈ M) : l.length ≤ Nat.card M := by
-  classical
-  have : Fintype M := Fintype.ofFinite M
-  rw [Nat.card_eq_fintype_card]
-  have hl' : (l.pmap (fun g hg => (⟨g, hg⟩ : M)) hM).Nodup :=
-    hl.pmap fun _ _ _ _ h => congrArg Subtype.val h
-  calc l.length = (l.pmap (fun g hg => (⟨g, hg⟩ : M)) hM).length := (List.length_pmap ..).symm
-    _ = (l.pmap (fun g hg => (⟨g, hg⟩ : M)) hM).toFinset.card :=
-      (List.toFinset_card_of_nodup hl').symm
-    _ ≤ Fintype.card M := Finset.card_le_univ _
 
 theorem mem_of_exponent_two {M : Subgroup U} [Finite M] (hMc : M ≤ center U)
     (hM4 : Nat.card M ≤ 4) (τ : U ≃* U) (hτ3 : ∀ u, τ (τ (τ u)) = u)
@@ -148,7 +134,7 @@ theorem nonempty_quotient_mulEquiv {M : Subgroup U} [Finite M] (hMc : M ≤ cent
     [K.Normal] [K'.Normal] (hK : K ≤ M) (hK' : K' ≤ M) (hKc : Nat.card M = 2 * Nat.card K)
     (hK'c : Nat.card M = 2 * Nat.card K') : Nonempty (U ⧸ K ≃* U ⧸ K') := by
   by_cases h2 : ∀ m ∈ M, m ^ 2 = 1
-  · have : (zpowers (x ^ 2)).Normal := normal_of_le_center ((zpowers_le.2 hx).trans hMc)
+  · have : (zpowers (x ^ 2)).Normal := Subgroup.normal_of_le_center ((zpowers_le.2 hx).trans hMc)
     obtain ⟨e, he⟩ := exists_map_eq_zpowers hMc hM4 τ hτ3 hτM ρ hx hxy hρx hρy h2 hK hKc
     obtain ⟨e', he'⟩ := exists_map_eq_zpowers hMc hM4 τ hτ3 hτM ρ hx hxy hρx hρy h2 hK' hK'c
     exact ⟨(QuotientGroup.congr K _ e he).trans (QuotientGroup.congr K' _ e' he').symm⟩

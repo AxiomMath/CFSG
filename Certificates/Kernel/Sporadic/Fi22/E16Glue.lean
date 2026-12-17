@@ -31,8 +31,6 @@ theorem cn_E {L : Nat} (hL : L < 24) : Fi22X.cn (E L) = true := allN_spec e16cnE
 theorem cn_X {k : Nat} (hk : k < 6) : Fi22X.cn (Fi22ExtT.L (21 + k)) = true :=
   allN_spec e16cnX k hk
 
-theorem cn_id : Fi22X.cn (pidn 3510 12) = true := e16cnI
-
 theorem bit_eq : ∀ m < 16, ∀ i < 4, bit m i = m.testBit i := by decide +kernel
 
 noncomputable def F (k m i : Nat) : Array Nat :=
@@ -45,7 +43,7 @@ theorem fac_eq {k m i : Nat} (hk : k < 6) (hm : m < 16) (hi : i < 4) :
   cases m.testBit i with
   | false =>
     simp only [Bool.false_eq_true, ↓reduceIte]
-    exact ⟨idA_eq e16sz, cn_id⟩
+    exact ⟨idA_eq KernelFi22Twist.szTX, e16cnI⟩
   | true =>
     simp only [↓reduceIte]
     have hL : Nat.add (Nat.mul 4 k) i < 24 := by
@@ -99,8 +97,8 @@ public theorem fi22E16Check_true : fi22E16Check () = true := by
     rw [Fi22LabA.fi22InP_eq (arr_eq hL) (cn_E hL)]
     exact S.all L hL
   · refine allLt_iff.2 fun L hL => ?_
-    rw [arr_eq hL, Fi22X.comp_eq (cn_E hL) (cn_E hL), idA_eq e16sz]
-    exact Fi22X.eqA_of (Fi22X.cn_c (cn_E hL) (cn_E hL)) cn_id (allN_spec e16sq L hL)
+    rw [arr_eq hL, Fi22X.comp_eq (cn_E hL) (cn_E hL), idA_eq KernelFi22Twist.szTX]
+    exact Fi22X.eqA_of (Fi22X.cn_c (cn_E hL) (cn_E hL)) e16cnI (allN_spec e16sq L hL)
   · refine allLt_iff.2 fun L hL => ?_
     rw [arr_eq hL, Fi22E2067.ext_eq (by omega)]
     exact comm_of (cn_E hL) (cn_X (by omega)) (allN_spec e16t L hL)

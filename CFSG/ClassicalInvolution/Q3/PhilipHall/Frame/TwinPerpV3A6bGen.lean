@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Generic.Frame
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -128,20 +129,6 @@ theorem conjSub_fix_of_odd {K K' : Subgroup Y} {x : Y} (hne : K ≠ K') (hodd : 
     exact hne (conjSub_injective x (hKK.trans h.symm))
   · exact h
 
-theorem eq_one_of_mem_odd_two {N Q : Subgroup Y} (hN : Odd (Nat.card N)) (hQ : IsPGroup 2 Q) {g : Y}
-    (hgN : g ∈ N) (hgQ : g ∈ Q) : g = 1 := by
-  have h1 : orderOf g ∣ Nat.card N := by
-    have := orderOf_dvd_natCard (⟨g, hgN⟩ : N)
-    rwa [Subgroup.orderOf_mk] at this
-  obtain ⟨k, hk⟩ := hQ ⟨g, hgQ⟩
-  have h2 : orderOf g ∣ 2 ^ k := by
-    refine orderOf_dvd_of_pow_eq_one ?_
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h3 : Nat.Coprime (orderOf g) 2 := Nat.coprime_two_right.mpr (Odd.of_dvd_nat hN h1)
-  have h5 : Nat.Coprime (orderOf g) (2 ^ k) := Nat.Coprime.pow_right k h3
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd h5 h2)
-
 theorem comm_of_odd_of_le_two {N Q J : Subgroup Y} (hN : Odd (Nat.card N)) (hQ : IsPGroup 2 Q)
     (hJQ : J ≤ Q) {x : Y} (hxN : x ∈ N) (hxQ : ∀ q ∈ Q, x * q * x⁻¹ ∈ Q)
     (hJN : ∀ j ∈ J, ∀ n ∈ N, j * n * j⁻¹ ∈ N) : ∀ j ∈ J, x * j = j * x := by
@@ -151,7 +138,7 @@ theorem comm_of_odd_of_le_two {N Q J : Subgroup Y} (hN : Odd (Nat.card N)) (hQ :
     have : x * (j * x⁻¹ * j⁻¹) = x * j * x⁻¹ * j⁻¹ := by group
     rw [← this]
     exact N.mul_mem hxN (hJN j hj x⁻¹ (N.inv_mem hxN))
-  have h3 := eq_one_of_mem_odd_two hN hQ h2 h1
+  have h3 := eq_one_of_mem_odd_of_mem_isPGroup hN hQ h2 h1
   calc x * j = x * j * x⁻¹ * j⁻¹ * j * x := by group
     _ = j * x := by rw [h3]; group
 
@@ -183,22 +170,6 @@ theorem conj_eq_of_odd_of_inv {x u : Y} (hodd : Odd (orderOf x))
       rw [this, hxm, one_mul]
     conv_lhs => rw [h4]
     exact h3 (m + 1)
-
-theorem mem_zpowers_sq_eq_one {z g : Y} (hz : z * z = 1) (hg : g ∈ Subgroup.zpowers z) :
-    g = 1 ∨ g = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have hz2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hz
-  rcases Int.even_or_odd' k with ⟨j, hj | hj⟩
-  · left
-    rw [hj, zpow_mul, hz2, one_zpow]
-  · right
-    rw [hj, zpow_add, zpow_mul, hz2, one_zpow, one_mul, zpow_one]
-
-theorem odd_orderOf_of_mem {N : Subgroup Y} (hN : Odd (Nat.card N)) {x : Y} (hx : x ∈ N) :
-    Odd (orderOf x) := by
-  have := orderOf_dvd_natCard (⟨x, hx⟩ : N)
-  rw [Subgroup.orderOf_mk] at this
-  exact Odd.of_dvd_nat hN this
 
 end Gen
 

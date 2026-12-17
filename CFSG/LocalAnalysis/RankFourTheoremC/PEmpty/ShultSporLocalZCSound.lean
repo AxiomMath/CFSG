@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ShultSporLocalZCCheck
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalPermSound
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalSimpleSound
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -131,14 +134,6 @@ theorem zc_card_closure_of_list [Finite A] (gens E : List A) (hnd : E.Nodup) (h1
     Nat.card_congr (Equiv.subtypeEquivRight (fun x => (List.mem_toFinset (a := x) (l := E)).symm)),
     Nat.card_eq_finsetCard, List.toFinset_card_of_nodup hnd]
 
-theorem zc_isPGroup_zpowers {G : Type*} [Group G] {t : G} {n : ℕ} (ht : t ^ 2 ^ n = 1) :
-    IsPGroup 2 (zpowers t) := by
-  rintro ⟨s, hs⟩
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hs
-  refine ⟨n, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ht, one_zpow]
-
 theorem zc_exists_conj_mem_of_card {M : Type*} [Group M] [Finite M] (S : Subgroup M) (k : ℕ)
     (hS : Nat.card S = 2 ^ k) (hk : ¬ 2 ^ (k + 1) ∣ Nat.card M) {u : M} (hu : u * u = 1) :
     ∃ g : M, g * u * g⁻¹ ∈ S := by
@@ -156,7 +151,7 @@ theorem zc_exists_conj_mem_of_card {M : Type*} [Group M] [Finite M] (S : Subgrou
   let P : Sylow 2 M := Sylow.ofCard S (by rw [hS, hfac])
   have hP : (P : Subgroup M) = S := rfl
   have hut : u ^ 2 ^ 1 = 1 := by rw [pow_one, pow_two]; exact hu
-  obtain ⟨R, hR⟩ := (zc_isPGroup_zpowers hut).exists_le_sylow
+  obtain ⟨R, hR⟩ := (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hut).exists_le_sylow
   have : Finite (Sylow 2 M) :=
     Finite.of_injective (fun Q : Sylow 2 M => (Q : Set M)) SetLike.coe_injective
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq M R P
@@ -193,20 +188,6 @@ end Sylow
 section Closure
 
 variable {A : Type} [Group A]
-
-theorem zc_mem_normalizer_of_conj_mem [Finite A] (K : Subgroup A) {h : A}
-    (hK : ∀ v ∈ K, h * v * h⁻¹ ∈ K) : h ∈ normalizer (K : Set A) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨hK x, fun hx => ?_⟩
-  have hm : Set.MapsTo (fun v => h * v * h⁻¹) (K : Set A) (K : Set A) := fun v hv => hK v hv
-  have hb := ((Set.toFinite (K : Set A)).injOn_iff_bijOn_of_mapsTo hm).mp (by
-    intro v _ w _ hvw
-    simpa using hvw)
-  obtain ⟨y, hy, hyx⟩ := hb.surjOn hx
-  have : y = x := by simpa using hyx
-  rw [← this]
-  exact hy
 
 theorem zcRStep_mem_closure (cn : A → A) (hcn : ∀ x, cn x = x) {gens : List A} {x y : A}
     (hx : x ∈ closure {s | s ∈ gens}) (hy : y ∈ zcRStep cn gens x) :
@@ -284,8 +265,8 @@ theorem zcSubOK_sound [Finite A] (cn : A → A) (hcn : ∀ x, cn x = x) {hs : Li
   obtain ⟨h1, hc, hm, hi, t, ht, hn⟩ := h
   simp only [hcn] at hm hn
   have hiff := zc_mem_closure_iff_of_closed cs L h1 hc hm hi hLsub
-  refine ⟨t, ht, zc_mem_normalizer_of_conj_mem _ fun v hv => ?_,
-    zc_mem_normalizer_of_conj_mem _ fun v hv => ?_⟩
+  refine ⟨t, ht, ksm_mem_normalizer_of_map_le _ fun v hv => ?_,
+    ksm_mem_normalizer_of_map_le _ fun v hv => ?_⟩
   · rw [hiff] at hv ⊢
     exact (hn v hv).1
   · rw [hiff] at hv ⊢

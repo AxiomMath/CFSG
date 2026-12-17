@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth77.Extension23
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -263,7 +264,7 @@ theorem exists_square_root_c_t201
   let : CommGroup C :=
     { (inferInstance : Group C) with mul_comm := comm_of_le_centralizer_of_type D hBC hC hrel }
   have hlt : B < C := lt_of_le_of_ne hBC hne.symm
-  obtain ⟨d, hdC, hdB⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨d, hdC, hdB⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hindex : (B.subgroupOf C).index = 2 := index_two_of_relIndex hBC hrel
   let dC : C := ⟨d, hdC⟩
   have hd2B : d * d ∈ B := by
@@ -668,10 +669,10 @@ theorem form_bt_t201 {m : ℕ} (hm : 1 ≤ m) {y : Torus (Type201.k m)}
   have hdvd4 : ((2 : ℤ) ^ (m + 2)) ∣ 4 * i :=
     (ZMod.intCast_zmod_eq_zero_iff_dvd (4 * i) (2 ^ (m + 2))).1 h4i
   have hdvd2 : ((2 : ℤ) ^ (m + 1)) ∣ 2 * i := by
-    apply dvd_of_dvd_two_mul (k := m + 1)
+    apply dvd_of_dvd_two_mul (m := m + 1)
     simpa [show m + 1 + 1 = m + 2 by omega, show (2 : ℤ) * (2 * i) = 4 * i by ring] using hdvd4
   have hdvd : ((2 : ℤ) ^ m) ∣ i := by
-    apply dvd_of_dvd_two_mul (k := m)
+    apply dvd_of_dvd_two_mul (m := m)
     simpa using hdvd2
   have hi : (i : ZMod (2 ^ m)) = 0 := by
     rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
@@ -734,9 +735,9 @@ theorem form_br_t201 {m : ℕ} (hm : 1 ≤ m) {z : Torus (Type201.k m)}
     norm_num at h'
     exact h'
   have hdvdj : ((2 : ℤ) ^ (m + 1)) ∣ j :=
-    dvd_of_dvd_two_mul (k := m + 1) (dvd_two_mul_of_two_mul_cast_eq_zero h2j)
+    dvd_of_dvd_two_mul (m := m + 1) (dvd_two_mul_of_two_mul_cast_eq_zero h2j)
   have hdvdl : ((2 : ℤ) ^ (m + 1)) ∣ l :=
-    dvd_of_dvd_two_mul (k := m + 1) (dvd_two_mul_of_two_mul_cast_eq_zero h2l)
+    dvd_of_dvd_two_mul (m := m + 1) (dvd_two_mul_of_two_mul_cast_eq_zero h2l)
   have hj0 : (j : ZMod (2 ^ m)) = 0 := by
     rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
     exact dvd_trans (pow_dvd_pow 2 (by omega : m ≤ m + 1)) hdvdj

@@ -209,7 +209,7 @@ theorem exists_inv_of_prod_sl2_odd (h2 : (2 : K) ≠ 0) {C : Type} [Group C] [Fi
     exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 hdvd)
   have hP₀card : Nat.card ((PH : Subgroup _).map μ) = p ^ (Nat.card C).factorization p := by
     rw [CFSG.RankThree.PartOne.N143.card_map_of_disjoint_ker μ hdis, Sylow.card_eq_multiplicity PH,
-      Nat.card_prod, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+      Nat.card_prod, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       hord]
     ring_nf
   have hPH : IsPGroup p (PH : Subgroup (SpecialLinearGroup (Fin 2) K ×

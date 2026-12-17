@@ -13,6 +13,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Milestones.CAT_native_realization
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -43,7 +47,7 @@ theorem SCompOK.of_mulEquiv {p : ℕ} (hp : p.Prime) {Q Q' : Type} [Group Q] [Gr
     (σ : Q ≃* Q') {k : Q} (h : SCompOK p k) : SCompOK p (σ k) := by
   intro I hI
   have hI' := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp σ.symm hI
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv,
+  rw [map_centralizer_singleton_eq,
     MulEquiv.symm_apply_apply] at hI'
   exact (h _ hI').of_mulEquiv (CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv p
     (I.equivMapOfInjective σ.symm.toMonoidHom σ.symm.injective)).symm
@@ -120,7 +124,7 @@ theorem srow_of_model {s : TauCeti.SporadicName} {p : ℕ} {Q : Type} [Group Q] 
     rintro rfl
     exact hβ1 (map_one MulAut.conj)
   have hxo : orderOf x = p := orderOf_eq_prime hxp hx1
-  rw [KDSpor.fixSubgroup_conj_eq] at hK
+  rw [u42_fix_conj] at hK
   have hk : orderOf (φ x) = p := by rw [MulEquiv.orderOf_eq, hxo]
   have := SCompOK.of_mulEquiv hp φ.symm (h _ hk)
   rw [MulEquiv.symm_apply_apply] at this
@@ -134,16 +138,10 @@ theorem srow_of_model_not_sq_dvd {s : TauCeti.SporadicName} {p : ℕ} {Q : Type}
   srow_of_model hOut b hnc fun _k hk => scompOK_of_no_comp fun _I hI =>
     CFSG.HardMathSupport.Solomon.Coordinator.no_glaPComponent_of_exact hp hk hd hI
 
-theorem dvd_card_alt {m : ℕ} (hm : 7 ≤ m) : 2520 ∣ m.factorial / 2 := by
-  obtain ⟨k, hk⟩ := Nat.factorial_dvd_factorial hm
-  rw [hk, show Nat.factorial 7 = 2 * 2520 by decide, mul_assoc,
-    Nat.mul_div_cancel_left _ (by norm_num : 0 < 2)]
-  exact dvd_mul_right _ _
-
 theorem stypeOK_of_card_lt {p : ℕ} {T : Type} [Group T] (h : Nat.card T < 2520) :
     STypeOK p T := fun m hm ⟨e⟩ => by
   have hc := (Nat.card_congr e.toEquiv).trans
-    (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt m (by omega))
+    (Quasithin.Vol2.Ch10.SecA.card_alt m (by omega))
   have h2 : 2 ≤ m.factorial := le_trans (by omega) (Nat.self_le_factorial m)
   have := Nat.le_of_dvd (Nat.div_pos h2 (by norm_num)) (dvd_card_alt hm)
   omega
@@ -151,7 +149,7 @@ theorem stypeOK_of_card_lt {p : ℕ} {T : Type} [Group T] (h : Nat.card T < 2520
 theorem stypeOK_of_card_ne {p : ℕ} {T : Type} [Group T]
     (h : ∀ m, 7 ≤ m → m.factorial / 2 ≠ Nat.card T) : STypeOK p T := fun m hm ⟨e⟩ =>
   h m hm ((Nat.card_congr e.toEquiv).trans
-    (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt m (by omega))).symm
+    (Quasithin.Vol2.Ch10.SecA.card_alt m (by omega))).symm
 
 theorem stypeOK_of_card_eq {p : ℕ} {T : Type} [Group T] {N : ℕ} (hT : Nat.card T = N)
     (hNlt : N < 2 ^ 200 := by norm_num)
@@ -177,14 +175,14 @@ theorem stypeOK_A5 {p : ℕ} (_hp : p = 3 ∨ p = 5) {T : Type} [Group T]
     (e : T ≃* ↥(alternatingGroup (Fin 5))) : STypeOK p T :=
   stypeOK_of_card_lt (by
     rw [Nat.card_congr e.toEquiv,
-      CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt 5 (by norm_num)]
+      Quasithin.Vol2.Ch10.SecA.card_alt 5 (by norm_num)]
     decide)
 
 theorem stypeOK_A6 (_hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) {T : Type}
     [Group T] (e : T ≃* ↥(alternatingGroup (Fin 6))) : STypeOK 3 T :=
   stypeOK_of_card_lt (by
     rw [Nat.card_congr e.toEquiv,
-      CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt 6 (by norm_num)]
+      Quasithin.Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
     decide)
 
 theorem stypeOK_three_of_card_dvd_360
@@ -284,7 +282,7 @@ theorem srow_of_not_sq_dvd
       CFSG.Open.orderFi23, CFSG.Open.orderFi24Prime, CFSG.Open.orderHN, CFSG.Open.orderLy,
       CFSG.Open.orderTh, CFSG.Open.orderBabyMonster, CFSG.Open.orderMonster]
   exact @srow_of_model_not_sq_dvd s p _ _ hfin hsimp hOut b
-    (@CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple _ _ hfin hsimp
+    (@RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card _ _ hfin hsimp
       (by rw [hc]; exact hnp)) hp (by rw [hc]; exact hd)
 
 end NotSq

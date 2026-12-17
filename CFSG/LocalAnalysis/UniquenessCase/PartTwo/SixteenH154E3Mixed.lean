@@ -57,8 +57,8 @@ theorem s16h_mixed_open_unique
       w ≠ 1 → UniqueMax D.M (D.M ⊓ centralizer ({w} : Set G)) := by
   have hV := h.hyp151.isElemAbelian
   have hc : s16h_H5Cfg (Mbar D.M ⊥ V hV) (lBar ⊥ V hV L) t :=
-    ⟨s15_Infra_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
-  have hJ := hJP (Vtil ⊥ V hV) (s15_Infra_vtil_sq_eq_one ⊥ V hV) (lBar ⊥ V hV L)
+    ⟨s15_LP_vtil_sq_eq_one ⊥ V hV, ht, ht2, ht1, htr, hW, hcomp, hthin⟩
+  have hJ := hJP (Vtil ⊥ V hV) (s15_LP_vtil_sq_eq_one ⊥ V hV) (lBar ⊥ V hV L)
   have hl3 : ∀ {a : ℕ}, (a = 2 ∨ a = 3) → s16h_H5RowSL2 (lBar ⊥ V hV L) (commSub ⊤ (lBar ⊥ V hV L))
       (commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L)) a →
       2 < Nat.card ↥(commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L)) := by
@@ -108,7 +108,7 @@ private theorem s16h_mixed_bot_aux
     ∀ w ∈ wSub ⊥ V h.hyp151.isElemAbelian L ⊔ v1Sub D.M ⊥ V h.hyp151.isElemAbelian L,
       w ≠ 1 → UniqueMax D.M (D.M ⊓ centralizer ({w} : Set G)) := by
   have hV := h.hyp151.isElemAbelian
-  obtain ⟨-, hc⟩ := s16h_H5_rows hJP (s15_Infra_vtil_sq_eq_one ⊥ V hV) ht ht2 ht1 htr hW hcomp
+  obtain ⟨-, hc⟩ := s16h_H5_rows hJP (s15_LP_vtil_sq_eq_one ⊥ V hV) ht ht2 ht1 htr hW hcomp
     hthin
   by_cases hgood : ∃ q ∈ D.sig, ∃ E : Subgroup G, E ≤ D.M ∧ IsElemAbelian q E ∧
       q ^ 2 ≤ Nat.card ↥(E ⊓ preBarSub D.M ⊥ V hV (centSub (wTil ⊥ V hV L)))

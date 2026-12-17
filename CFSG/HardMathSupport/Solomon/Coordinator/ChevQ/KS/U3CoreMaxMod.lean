@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.U3CoreMaxStrict
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -46,7 +49,7 @@ theorem maxMod_map_conj {F : Type} [Field F] (h : UnitaryFieldData 2 3 F) (hq : 
     have hker : unitaryProj h 3 (c⁻¹ z) = 1 := by
       have : c⁻¹ z ∈ (unitaryProj h 3).ker := by
         rw [ker_unitaryProj, ← center_unitarySU_three (h := h) hq]
-        exact apply_mem_center c⁻¹ hz
+        exact mulAut_mem_center c⁻¹ hz
       exact this
     show unitaryProj h 3 (β' (c⁻¹ e)) = _
     rw [h1, map_mul, hker, mul_one]
@@ -54,7 +57,7 @@ theorem maxMod_map_conj {F : Type} [Field F] (h : UnitaryFieldData 2 3 F) (hq : 
     rw [Subgroup.mem_comap, descPSUHom_conj_u3]
     exact hMax _ hx3 hfix'
   refine ⟨MulAut.conj (c⁻¹ e), hconj', ?_⟩
-  have h4 := conj_apply_aut c (c⁻¹ e)
+  have h4 := conj_apply_eq c (c⁻¹ e)
   rw [MulAut.apply_inv_self] at h4
   rw [h4]
   simp [MulAut.conj_apply]

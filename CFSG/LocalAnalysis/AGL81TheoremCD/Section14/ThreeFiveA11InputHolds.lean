@@ -14,6 +14,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.RankTools
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma55
 import CFSG.GH74.Constrained
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -53,7 +56,7 @@ private theorem eq_one_of_mem_centralizer_of_pow_three {X : Type} [Group X] [Fin
       rw [Nat.card_zpowers, hcord]
       norm_num
     exact CFSG.SectionRank.le_pRank (p := 3) (k := 1) (by norm_num) le_rfl
-      (CFSG.Open.isElemAbelian_zpowers hc3) (by simpa using hcard)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc3) (by simpa using hcard)
   have hsum := CFSG.AGLEmbedding.pRank_add_le_pRank_sup_of_coprime
     (q := 3) Nat.prime_three (A := L) (B := Subgroup.zpowers c) hcomm hcop
   have hmono := CFSG.SectionRank.pRank_mono (p := 3) (by norm_num : 1 < 3)
@@ -127,7 +130,7 @@ private theorem normalizer_le_barInf {X : Type} [Group X] [Finite X]
       rw [Nat.card_zpowers, hxord]
       norm_num
     exact CFSG.SectionRank.le_pRank (p := 3) (k := 1) (by norm_num)
-      (Subgroup.zpowers_le.mpr x.2) (CFSG.Open.isElemAbelian_zpowers hx3)
+      (Subgroup.zpowers_le.mpr x.2) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3)
       (by simpa using hcard)
   exact (CFSG.RankThree.PartTwo.normalizer_le_gamma hB hBpos).trans hΓbar
 
@@ -137,7 +140,7 @@ private theorem starImg_le_component {X : Type} [Group X] [Finite X]
     (Ebar : Subgroup X) (hEab : IsElemAbelian 3 Ebar)
     (e : ↥L ≃* alternatingGroup (Fin 11)) : Ebar ≤ L := by
   have hZ : Subgroup.center L = ⊥ :=
-    CFSG.ComponentClassification.GSThmB.center_eq_bot_of_mulEquiv_alternating
+    center_eq_bot_of_mulEquiv_alt
       (by norm_num : 4 ≤ 11) e
   have hcube : CFSG.RankThree.PartTwo.Sec4.CubeInner ↥L :=
     CFSG.RankThree.PartTwo.Sec4.CubeInner.of_mulEquiv
@@ -191,7 +194,7 @@ private theorem normalizer_subgroupOf_le {X : Type} [Group X] [Finite X]
     exact hF₀ne ((Subgroup.map_eq_bot_iff_of_injective F₀ (f := L.subtype)
       L.subtype_injective).mp hbot)
   have hyN : (y : X) ∈ Subgroup.normalizer (F₀.map L.subtype : Set X) :=
-    (CFSG.Quasithin.RonanE111.mem_normalizer_map_subtype_iff F₀ y).mp hy
+    (mem_normalizer_map_subtype_iff F₀ y).mp hy
   exact hNorm (F₀.map L.subtype) hmaple hmapsne hyN
 
 private theorem five_dvd_card_a11TwoSetStab {i j : Fin 11} (hij : i ≠ j) :

@@ -22,7 +22,7 @@ theorem comm_mul_comm_F4 (h : Hyp147 G T L V) (hMod : StmtL32NModule_F4) {s : G}
     {u₁ u₂ : G} (hu₁ : u₁ ∈ fsuU T V) (hu₂ : u₂ ∈ fsuU T V) :
     u₁ * s * u₁⁻¹ * s⁻¹ * (u₂ * s * u₂⁻¹ * s⁻¹) = u₁ * u₂ * s * (u₁ * u₂)⁻¹ * s⁻¹ := by
   have hcomm : ∀ {a b : G}, a ∈ fsuU T V → b ∈ fsuU T V → a * b = b * a :=
-    fun ha hb => F7.isElemAbelian_comm (isElemAbelian_fsuU_of_F4 h hMod) ha hb
+    fun ha hb => StandardType.a8nr_comm_of_mem (isElemAbelian_fsuU_of_F4 h hMod) ha hb
   have hN := hz_le_normalizer_U_F4 h hMod hs
   have ha : s * u₁⁻¹ * s⁻¹ ∈ fsuU T V :=
     (Subgroup.mem_normalizer_iff.mp hN _).mp (inv_mem hu₁)

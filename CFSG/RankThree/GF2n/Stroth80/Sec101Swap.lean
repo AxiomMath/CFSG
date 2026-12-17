@@ -20,12 +20,12 @@ private theorem Ctx.conj_Z_B_of_swap_Q (hc : Ctx M Q Z B) {g n : G}
     (h2 : conjSubgroup n (conjSubgroup g Q) = Q) :
     conjSubgroup n Z = B ∧ conjSubgroup n B = Z := by
   have hgn : g⁻¹ * n ∈ M := by
-    rw [← hc.hyp.normalizer_Z.2, ← conjSubgroup_eq_self_iff, conjSubgroup_mul, h1,
+    rw [← hc.hyp.normalizer_Z.2, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conjSubgroup_mul, h1,
       ← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
   have hng : n * g ∈ M := by
-    rw [← hc.hyp.normalizer_Z.2, ← conjSubgroup_eq_self_iff, conjSubgroup_mul, h2]
+    rw [← hc.hyp.normalizer_Z.2, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conjSubgroup_mul, h2]
   have hZM : ∀ m ∈ M, conjSubgroup m Z = Z := fun m hm => by
-    rw [conjSubgroup_eq_self_iff, hc.hyp.normalizer_Z.1]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, hc.hyp.normalizer_Z.1]
     exact hm
   refine ⟨?_, ?_⟩
   · have h : conjSubgroup n Z = conjSubgroup g (conjSubgroup (g⁻¹ * n) Z) := by

@@ -115,9 +115,9 @@ theorem exists_centre_sl4 (hp2 : p ≠ 2) (hq : 4 ≤ p ^ f)
     CFSG.ClassicalInvolution.RouteD.conjSub_mem_fundamentalSubgroups (hB 1) g, ?_, ?_⟩
   · rw [hg]
     exact ⟨_, CFSG.ClassicalInvolution.Generic.linearBlockStandardPair_symm
-      (CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₀ g)⟩
+      (StandardType.ggLinearBlockPair_map_conj hW₀ g)⟩
   · rw [hLeq]
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW₁ g⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW₁ g⟩
 
 variable {G : Type} [Group G]
 

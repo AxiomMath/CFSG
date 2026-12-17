@@ -11,7 +11,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -85,16 +84,10 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -108,14 +101,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate3
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate4
 public import Certificates.Certificate42
 public import Certificates.Certificate44
@@ -124,6 +114,7 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -259,13 +250,9 @@ theorem fieldAutP_apply (σ : K ≃+* K) :
 
 variable {n}
 
-theorem plusUnitVector_form (hn : 1 ≤ n) :
-    coordinateQuadPlus n K (OmegaPilot.plusUnitVector hn) = 1 :=
-  OmegaPilot.map_plusUnitVector hn
-
 theorem plusUnitVector_form_ne_zero (hn : 1 ≤ n) :
     coordinateQuadPlus n K (OmegaPilot.plusUnitVector hn) ≠ 0 := by
-  rw [plusUnitVector_form]
+  rw [OmegaPilot.map_plusUnitVector]
   exact one_ne_zero
 
 noncomputable abbrev plusRefl (hn : 1 ≤ n) : MulAut (matrixDerived (coordinateQuadPlus n K)) :=
@@ -280,10 +267,11 @@ theorem reflMat_eq_symmetryGL (hn : 1 ≤ n) :
       CFSG.ComponentClassification.UnbalancedCatalog.symmetryGL (coordinateQuadPlus n K)
         (OmegaPilot.plusUnitVector hn) := by
   apply Units.ext
-  refine Matrix.toLin'.injective (LinearMap.ext fun x => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, reflMat_mulVec_one _ (plusUnitVector_form hn),
+  refine Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+    reflMat_mulVec_one _ (OmegaPilot.map_plusUnitVector hn),
     CFSG.ComponentClassification.UnbalancedCatalog.symmetryGL_mulVec_of_charTwo
-      (plusUnitVector_form hn)]
+      (OmegaPilot.map_plusUnitVector hn)]
 
 theorem plusRefl_mul_fieldAutP (hn : 1 ≤ n) (σ : K ≃+* K) :
     plusRefl hn * fieldAutP n σ = fieldAutP n σ * plusRefl hn := by

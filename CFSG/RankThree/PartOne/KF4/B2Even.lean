@@ -48,9 +48,9 @@ theorem rootDiagUnit_mem_f4B2Z (b : Fin Tag.F4.rank → Lˣ) (h1 : b (f4Index 1)
   | mem x hx =>
     obtain ⟨i, hi, c, rfl | rfl⟩ := hx
     · have := hgen i hi (uSL c)
-      rwa [rootSL2_single_eq_simple, simpleRootSL2_uSL] at this
+      rwa [Chevalley.rootSL2_single_apply, simpleRootSL2_uSL] at this
     · have := hgen i hi (vSL c)
-      rwa [rootSL2_single_eq_simple, simpleRootSL2_vSL] at this
+      rwa [Chevalley.rootSL2_single_apply, simpleRootSL2_vSL] at this
   | one => simp
   | mul x y _ _ hx hy =>
     rw [mul_assoc, hy, ← mul_assoc, hx, mul_assoc]

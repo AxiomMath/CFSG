@@ -129,7 +129,7 @@ theorem swap_dichotomy {a b : G} (hbB : b ∈ L.B) {M : Subgroup G}
       _ = s⁻¹ * z * s := by rw [hsa]
   have hv2 : oddQuotMk z ⟨s⁻¹ * b * s, hb'C⟩ * oddQuotMk z ⟨s⁻¹ * b * s, hb'C⟩ = 1 := by
     rw [← map_mul]
-    have hb2 : b * b = 1 := Lemma52Proof.mul_self_eq_one_of_mem L.B_elem hbB
+    have hb2 : b * b = 1 := Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq L.B_elem hbB
     have e : (⟨s⁻¹ * b * s, hb'C⟩ * ⟨s⁻¹ * b * s, hb'C⟩ :
         ↥(Subgroup.centralizer ({z} : Set G))) = 1 := Subtype.ext (by
       show s⁻¹ * b * s * (s⁻¹ * b * s) = 1
@@ -193,7 +193,7 @@ theorem generation_t : CentralizerGenerationStar (𝒞 K) L.B L.t := by
     calc z = s⁻¹ * (s * z * s⁻¹) * s := by group
       _ = s⁻¹ * L.t * s := by rw [hsz]
   set B' := conjSub s⁻¹ L.B with hB'
-  have hB'e : IsElemAbelian 2 B' := isElemAbelian_conjSub L.B_elem s⁻¹
+  have hB'e : IsElemAbelian 2 B' := BootRank3.isElemAbelian_two_conjSub L.B_elem s⁻¹
   have hmem : ∀ {x : G}, x ∈ L.B → s⁻¹ * x * s ∈ B' := fun {x} hx => by
     rw [hB', mem_conjSub_iff]
     convert hx using 1

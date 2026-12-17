@@ -4,6 +4,7 @@ module
 public import CFSG.Monster.B.TwoA.Base.RankThreeBase
 public import CFSG.Monster.B.TwoA.Base.SymFiveAut
 public import CFSG.Monster.B.TwoA.Base.DirProd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 @[expose] public noncomputable section
 

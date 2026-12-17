@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78NoStrongEmb
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitElemAb
 public import CFSG.LocalAnalysis.ComponentInitial.FourGroupCommuting
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -38,7 +39,7 @@ theorem exists_orderOf_eq_two_of_isKleinFour {V : Subgroup K} (hV : IsKleinFour 
   have : Nontrivial V := Finite.one_lt_card_iff_nontrivial.mp (by rw [hV.card_four]; norm_num)
   obtain ⟨v, hv⟩ := exists_ne (1 : V)
   have hv1 : (v : K) ≠ 1 := fun h => hv (Subtype.ext h)
-  exact ⟨v, v.2, orderOf_eq_prime (FooteLit.sq_eq_one_of_isKleinFour hV v.2) hv1⟩
+  exact ⟨v, v.2, orderOf_eq_prime (kleinFour_sq hV v.2) hv1⟩
 
 omit [Finite K] in
 theorem isKleinFour_conjugate {V : Subgroup K} (hV : IsKleinFour V) (g : K) :
@@ -46,7 +47,7 @@ theorem isKleinFour_conjugate {V : Subgroup K} (hV : IsKleinFour V) (g : K) :
   refine FooteLit.isKleinFour_of_card_eq_four ?_ fun x hx => ?_
   · rw [conjugate, Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hV.card_four]
   · obtain ⟨v, hv, rfl⟩ := hx
-    rw [← map_pow, FooteLit.sq_eq_one_of_isKleinFour hV hv, map_one]
+    rw [← map_pow, kleinFour_sq hV hv, map_one]
 
 theorem exists_isKleinFour_of_two_le_pRank (h2 : 2 ≤ CFSG.pRank 2 K) :
     ∃ V : Subgroup K, IsKleinFour V := by
@@ -130,14 +131,6 @@ theorem isTwoDisconnected_of_hasStronglyEmbedded (h : FooteLit.HasStronglyEmbedd
     (h2 : 2 ≤ CFSG.pRank 2 K) : FooteLit.IsTwoDisconnected K := by
   obtain ⟨M, hM⟩ := h
   exact isTwoDisconnected_of_isStronglyEmbedded hM h2
-
-omit [Finite K] in
-theorem map_conjugate_mulEquiv {K' : Type*} [Group K'] (e : K ≃* K') (M : Subgroup K) (a : K) :
-    (conjugate M a).map e.toMonoidHom = conjugate (M.map e.toMonoidHom) (e a) := by
-  rw [conjugate, conjugate, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp
 
 omit [Finite K] in
 theorem hasStronglyEmbedded_of_mulEquiv {K' : Type*} [Group K'] (e : K ≃* K')

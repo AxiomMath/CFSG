@@ -24,7 +24,7 @@ theorem spinAction_longRoot_eq (F : HypFrame Q n) {i j : Fin n} (hij : i ≠ j) 
     (spinAction Q (F.longRoot hij s t (.ofAdd c)) : (σ → K) →ₗ[K] σ → K) =
       LinearMap.id + c • eichlerOp F i j s t := by
   refine LinearMap.ext fun v => ?_
-  rw [LinearEquiv.coe_coe, F.spinAction_longRoot hij s t c v, LinearMap.add_apply,
+  rw [LinearEquiv.coe_toLinearMap, F.spinAction_longRoot hij s t c v, LinearMap.add_apply,
     LinearMap.id_apply, LinearMap.smul_apply, eichlerOp_apply, smul_sub, smul_smul, smul_smul]
   abel
 
@@ -62,9 +62,9 @@ theorem eichlerMatrix_ne_zero (F : HypFrame Q n) {i j : Fin n} (hij : i ≠ j) (
     rw [eichlerOp_apply, polar_comm, F.polar_vec_not, one_smul,
       F.polar_vec_of_ne hij.symm, zero_smul, sub_zero]
   have h2 : eichlerOp F i j s t = 0 := by
-    rw [← Matrix.toLin'_toMatrix' (eichlerOp F i j s t)]
-    change Matrix.toLin' (eichlerMatrix F i j s t) = 0
-    rw [h0, map_zero]
+    rw [← LinearMap.mulVecLin_toMatrix' (eichlerOp F i j s t)]
+    change (eichlerMatrix F i j s t).mulVecLin = 0
+    rw [h0, Matrix.mulVecLin_zero]
   rw [h2, LinearMap.zero_apply] at h1
   have h3 := F.polar_vec_not i s
   rw [← h1, polar_zero_left] at h3

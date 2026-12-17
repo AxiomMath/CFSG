@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431D4Aux.OrthL2.BlockLevi
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 
@@ -24,20 +26,6 @@ theorem dvd_cyclotomic_three_of_nontrivial (hx : OddOrderIsometry Q 3 x) {h : K[
   · exact absurd (eq_of_monic_of_associated hmon monic_X_sub_one
       (hirr.associated_of_dvd irreducible_X_sub_one h1)) hne1
   · exact h2
-
-omit [Finite K] in
-theorem reciprocalPolynomial_X_add_C {c : K} (hc : c ≠ 0) :
-    reciprocalPolynomial (X + C c : K[X]) = X + C c⁻¹ := by
-  have h0 : (X + C c : K[X]).coeff 0 = c := by simp
-  have hX : (X : K[X]).reverse = 1 := by
-    have := reverse_mul_X (1 : K[X])
-    rw [one_mul] at this
-    rw [this, show (1 : K[X]) = C 1 from C_1.symm, reverse_C]
-  have h1 : (X + C c : K[X]).reverse = 1 + C c * X := by
-    rw [reverse_add_C, hX, natDegree_X, pow_one]
-  unfold reciprocalPolynomial
-  rw [h0, h1, mul_add, ← mul_assoc, ← C_mul, inv_mul_cancel₀ hc, C_1, one_mul, mul_one]
-  ring
 
 omit [Finite K] in
 theorem eq_or_eq_reciprocal (hx : OddOrderIsometry Q 3 x) {a b : K[X]}

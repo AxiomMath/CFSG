@@ -22,20 +22,6 @@ variable {τ : Tag} {K : Type} [Field K]
         Units.map (entrywiseHom σ.toRingHom) (h : ModGL τ K) * (rootDiagUnit τ a)⁻¹ *
           (g : ModGL τ K)⁻¹
 
-theorem rootDiagUnit_conj_eltUnit
-    (F : RootOperatorFamily τ) (a : Fin τ.rank → Kˣ)
-    {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (t : K) :
-    rootDiagUnit τ a * F.eltUnit K ⟨γ, hγ⟩ t * (rootDiagUnit τ a)⁻¹ =
-      F.eltUnit K ⟨γ, hγ⟩ ((rootChar a γ : K) * t) := by
-  have hs := F.pinnedFamilySign_mul_self K γ
-  have e1 : ∀ s : K, F.eltUnit K ⟨γ, hγ⟩ s =
-      pinnedX τ K γ ((F.pinnedFamilySign γ : K) * s) := by
-    intro s
-    rw [F.pinnedX_eq_eltUnit K hγ, ← mul_assoc, hs, one_mul]
-  rw [e1, e1, rootDiagUnit_conj_pinnedX a hγ]
-  congr 1
-  ring
-
 end Diag
 
 section Isogeny

@@ -10,6 +10,12 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF3
 public import CFSG.Sporadic.ON
 public import Certificates.Certificate271101
 public import Certificates.Certificate271102
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,18 +25,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.LocalAnalysis.GLTheoremA
 
 section Lift
-
-theorem conj_pow_left_of_central {G : Type*} [Group G] {x k z : G}
-    (hz : z ∈ Subgroup.center G) (hxk : x * k * x⁻¹ = z * k) :
-    ∀ n : ℕ, x ^ n * k * (x ^ n)⁻¹ = z ^ n * k
-  | 0 => by simp
-  | n + 1 => by
-    have hc : x * z ^ n = z ^ n * x := Subgroup.mem_center_iff.1 (Subgroup.pow_mem _ hz n) x
-    calc x ^ (n + 1) * k * (x ^ (n + 1))⁻¹ = x * (x ^ n * k * (x ^ n)⁻¹) * x⁻¹ := by
-          rw [pow_succ']; group
-      _ = x * z ^ n * k * x⁻¹ := by rw [conj_pow_left_of_central hz hxk n]; group
-      _ = z ^ n * (x * k * x⁻¹) := by rw [hc]; group
-      _ = z ^ (n + 1) * k := by rw [hxk, pow_succ, mul_assoc]
 
 theorem conj_pow_right_of_central {G : Type*} [Group G] {x k z : G}
     (hz : z ∈ Subgroup.center G) (hxk : x * k * x⁻¹ = z * k) (n : ℕ) :
@@ -62,7 +56,7 @@ theorem commute_of_barHom_commute (hp : p.Prime) {L B : Subgroup X} (hB : IsElem
     group
   have hxk : x * k * x⁻¹ = z * k := by rw [hzdef]; group
   have hkp : k ^ p ∈ Subgroup.center ↥L := by
-    apply Inputs2711d.mem_center_of_mem_centralizer
+    apply mem_center_of_mem_centralizer_twistedA
     have h1 : ((k : X) * c) ^ p = 1 := by rw [← huc]; exact hB.2 u u.2
     rw [(show Commute (k : X) c from hkc).mul_pow] at h1
     have h2 : (k : X) ^ p = (c ^ p)⁻¹ := eq_inv_of_mul_eq_one_left h1
@@ -79,7 +73,7 @@ theorem commute_of_barHom_commute (hp : p.Prime) {L B : Subgroup X} (hB : IsElem
     have hxm : x ^ m ∈ Subgroup.center ↥L := by
       rw [← QuotientGroup.eq_one_iff (N := Subgroup.center ↥L), QuotientGroup.mk_pow]
       exact hm
-    have h1 := conj_pow_left_of_central hz hxk m
+    have h1 := conj_pow_eq_of_central hz hxk m
     have h2 : x ^ m * k * (x ^ m)⁻¹ = k := by
       rw [← Subgroup.mem_center_iff.1 hxm k]
       group
@@ -108,30 +102,6 @@ end Lift
 section Gamma
 
 variable {X : Type} [Group X] {p : ℕ}
-
-theorem eq_top_of_sup_center_of_perfect {G : Type*} [Group G] (hG : commutator G = ⊤)
-    {M : Subgroup G} (h : M ⊔ Subgroup.center G = ⊤) : M = ⊤ := by
-  rw [eq_top_iff, ← hG, commutator_def, Subgroup.commutator_le]
-  intro x _ y _
-  have hx : x ∈ M ⊔ Subgroup.center G := h ▸ Subgroup.mem_top x
-  have hy : y ∈ M ⊔ Subgroup.center G := h ▸ Subgroup.mem_top y
-  obtain ⟨c₁, hc₁, z₁, hz₁, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hx
-  obtain ⟨c₂, hc₂, z₂, hz₂, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hy
-  have h1 : ∀ g : G, z₁ * g = g * z₁ := fun g => (Subgroup.mem_center_iff.mp hz₁ g).symm
-  have h2 : ∀ g : G, z₂ * g = g * z₂ := fun g => (Subgroup.mem_center_iff.mp hz₂ g).symm
-  rw [commutatorElement_def]
-  have hA : c₁ * z₁ * (c₂ * z₂) = c₁ * c₂ * (z₁ * z₂) :=
-    Commute.mul_mul_mul_comm (h1 c₂) c₁ z₂
-  have hB : c₂ * z₂ * (c₁ * z₁) = c₂ * c₁ * (z₂ * z₁) :=
-    Commute.mul_mul_mul_comm (h2 c₁) c₂ z₁
-  have hz : z₁ * z₂ = z₂ * z₁ := h1 z₂
-  have e : c₁ * z₁ * (c₂ * z₂) * (c₁ * z₁)⁻¹ * (c₂ * z₂)⁻¹ = c₁ * c₂ * c₁⁻¹ * c₂⁻¹ := by
-    calc c₁ * z₁ * (c₂ * z₂) * (c₁ * z₁)⁻¹ * (c₂ * z₂)⁻¹ =
-        (c₁ * z₁ * (c₂ * z₂)) * (c₂ * z₂ * (c₁ * z₁))⁻¹ := by group
-      _ = (c₁ * c₂ * (z₁ * z₂)) * (c₂ * c₁ * (z₂ * z₁))⁻¹ := by rw [hA, hB]
-      _ = c₁ * c₂ * c₁⁻¹ * c₂⁻¹ := by rw [hz]; group
-  rw [e]
-  exact M.mul_mem (M.mul_mem (M.mul_mem hc₁ hc₂) (M.inv_mem hc₁)) (M.inv_mem hc₂)
 
 theorem eq_gammaTwo_of_gen [Finite X] (hp : p.Prime) {L B : Subgroup X}
     (hLq : CFSG.Open.IsQuasisimple ↥L) (hB : IsElemAbelian p B)
@@ -183,7 +153,7 @@ theorem eq_gammaTwo_of_gen [Finite X] (hp : p.Prime) {L B : Subgroup X}
     have h1 := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center ↥L)) H
     rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at h1
     exact h1.symm
-  have hHtop : H = ⊤ := eq_top_of_sup_center_of_perfect hLq.1 hsup
+  have hHtop : H = ⊤ := eq_top_of_sup_center hLq.1 hsup
   intro y hy
   have hyH : (⟨y, hy⟩ : ↥L) ∈ H := hHtop ▸ Subgroup.mem_top _
   rwa [hH, Subgroup.mem_subgroupOf] at hyH
@@ -205,7 +175,7 @@ theorem exists_rankTwo_of_ne_bot [Finite X] (hp : p.Prime) {L B : Subgroup X}
     hb ((Inputs2711d.barHom_eq_one_iff hin b).2 h)
   set U : Subgroup X := Subgroup.zpowers (b : X) ⊔ Subgroup.zpowers (z : X) with hU
   have hUB : U ≤ B := sup_le (Subgroup.zpowers_le.2 b.2) (Subgroup.zpowers_le.2 hzB)
-  have hUel : IsElemAbelian p U := isElemAbelian_mono hB hUB
+  have hUel : IsElemAbelian p U := RankFourTheoremC.crossRank_isElemAbelian_of_le hB hUB
   have hb1 : (b : X) ≠ 1 := fun h => hbC (h ▸ Subgroup.one_mem _)
   have hord : ∀ {w : X}, w ∈ B → w ≠ 1 → Nat.card (Subgroup.zpowers w) = p := fun hw hw1 => by
     rw [Nat.card_zpowers]
@@ -224,12 +194,12 @@ theorem exists_rankTwo_of_ne_bot [Finite X] (hp : p.Prime) {L B : Subgroup X}
     exact hbC (Subgroup.zpowers_le.2 hzC (h3 (Subgroup.mem_zpowers _)))
   have hcomm : ∀ a ∈ Subgroup.zpowers (b : X), ∀ c ∈ Subgroup.zpowers (z : X), a * c = c * a :=
     fun a ha c hc =>
-      isElemAbelian_commute hB (Subgroup.zpowers_le.2 b.2 ha) (Subgroup.zpowers_le.2 hzB hc)
+      RankThreeUC.S15.tiPair_comm hB (Subgroup.zpowers_le.2 b.2 ha) (Subgroup.zpowers_le.2 hzB hc)
   have hUc : Nat.card U = p ^ 2 := by
     have h := (CFSG.Walter.W67.card_sup_mul_card_inf_of_commute _ _ hcomm).1
     rw [hinf, Subgroup.card_bot, mul_one, hord b.2 hb1, hord hzB hz1'] at h
     rw [hU, h, sq]
-  refine ⟨U, hUB, (Inputs2711d.pRank_eq_two hp hUel hUc).ge, fun u => ?_⟩
+  refine ⟨U, hUB, (UniquenessCase.UC22.pRank_eq_two_of_isElemAbelian hp hUel hUc).ge, fun u => ?_⟩
   set K : Subgroup X :=
     ((Subgroup.zpowers (Inputs2711d.barHom hin b)).comap (Inputs2711d.barHom hin)).map B.subtype
     with hK
@@ -264,7 +234,7 @@ theorem eq_gammaTwo_of_conj_rankOne [Finite X] (hp : p.Prime) {L B : Subgroup X}
   obtain ⟨g, hg⟩ := hconj A hAel (hAc ▸ hWc)
   have hgeq : A.map (MulAut.conj g).toMonoidHom = W := by
     refine Subgroup.eq_of_le_of_card_ge hg ?_
-    rw [CFSG.RankThree.Asc83Table.card_map_conj, hAc]
+    rw [H1017.card_map_conj, hAc]
     exact hWc
   set τ : (↥L ⧸ Subgroup.center ↥L) ≃* G := τ₀.trans (MulAut.conj g) with hτdef
   have hτ : (Inputs2711d.barHom hin).range.map τ.toMonoidHom = W := by
@@ -301,7 +271,7 @@ theorem exists_rankTwo_of_pair [Finite X] (hp : p.Prime) {L B : Subgroup X}
     rw [show b₂ = 1 from Subtype.ext h, map_one]; exact Subgroup.one_mem _)
   set U : Subgroup X := Subgroup.zpowers (b₁ : X) ⊔ Subgroup.zpowers (b₂ : X) with hU
   have hUB : U ≤ B := sup_le (Subgroup.zpowers_le.2 b₁.2) (Subgroup.zpowers_le.2 b₂.2)
-  have hUel : IsElemAbelian p U := isElemAbelian_mono hB hUB
+  have hUel : IsElemAbelian p U := RankFourTheoremC.crossRank_isElemAbelian_of_le hB hUB
   have hord : ∀ {w : X}, w ∈ B → w ≠ 1 → Nat.card (Subgroup.zpowers w) = p := fun hw hw1 => by
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (hB.2 _ hw) hw1
@@ -327,12 +297,12 @@ theorem exists_rankTwo_of_pair [Finite X] (hp : p.Prime) {L B : Subgroup X}
     exact Subgroup.zpow_mem_zpowers _ k
   have hcomm : ∀ a ∈ Subgroup.zpowers (b₁ : X), ∀ c ∈ Subgroup.zpowers (b₂ : X),
       a * c = c * a := fun a ha c hc =>
-    isElemAbelian_commute hB (Subgroup.zpowers_le.2 b₁.2 ha) (Subgroup.zpowers_le.2 b₂.2 hc)
+    RankThreeUC.S15.tiPair_comm hB (Subgroup.zpowers_le.2 b₁.2 ha) (Subgroup.zpowers_le.2 b₂.2 hc)
   have hUc : Nat.card U = p ^ 2 := by
     have h := (CFSG.Walter.W67.card_sup_mul_card_inf_of_commute _ _ hcomm).1
     rw [hinf, Subgroup.card_bot, mul_one, hord b₁.2 hb₁', hord b₂.2 hb₂'] at h
     rw [hU, h, sq]
-  refine ⟨U, hUB, (Inputs2711d.pRank_eq_two hp hUel hUc).ge, fun u => ?_⟩
+  refine ⟨U, hUB, (UniquenessCase.UC22.pRank_eq_two_of_isElemAbelian hp hUel hUc).ge, fun u => ?_⟩
   set K : Subgroup X :=
     ((Subgroup.zpowers (Inputs2711d.barHom hin b₁) ⊔
       Subgroup.zpowers (Inputs2711d.barHom hin b₂)).comap (Inputs2711d.barHom hin)).map B.subtype
@@ -388,10 +358,10 @@ theorem eq_gammaTwo_of_two_lines [Finite X] (hp : p.Prime) {L B : Subgroup X}
   have hWc : Nat.card W = Nat.card R := Subgroup.card_map_of_injective τ.injective
   have hRB := Inputs2711d.card_range_barHom_mul hin
   have hBc : p ^ 4 ≤ Nat.card B := by
-    rw [Inputs27.card_eq_pow_pRank hp hB]
+    rw [Claims1116.card_eq_pow_pRank' hp hB]
     exact Nat.pow_le_pow_right hp.pos hB4
   have hB₀el : IsElemAbelian p (B ⊓ Subgroup.centralizer (L : Set X)) :=
-    isElemAbelian_mono hB inf_le_left
+    RankFourTheoremC.crossRank_isElemAbelian_of_le hB inf_le_left
   refine eq_gammaTwo_of_gen hp hLq hB hin τ hS fun s hs => ?_
   obtain ⟨f₁, hf₁T, f₂, hf₂T, hf₁p, hf₂p, hf₁₂, hf₁, hf₂, hs₁, hs₂, m, hm, hpm⟩ := hSl s hs
   by_cases hB0 : B ⊓ Subgroup.centralizer (L : Set X) = ⊥
@@ -420,7 +390,7 @@ theorem eq_gammaTwo_of_two_lines [Finite X] (hp : p.Prime) {L B : Subgroup X}
     exact commute_of_mem_sup_zpowers (hτ₁ ▸ hs₁) (hτ₂ ▸ hs₂) hmem
   ·
     have hB₀c : Nat.card ↥(B ⊓ Subgroup.centralizer (L : Set X)) = p := by
-      have h1 := Inputs27.card_eq_pow_pRank hp hB₀el
+      have h1 := Claims1116.card_eq_pow_pRank' hp hB₀el
       have h2 : Nat.card ↥(B ⊓ Subgroup.centralizer (L : Set X)) ≠ 1 := fun h =>
         hB0 (Subgroup.card_eq_one.1 h)
       rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hC1 with h | h
@@ -699,9 +669,9 @@ theorem sporPairCase_J3_three_of_ne_bot
   obtain ⟨σ⟩ := hname
   obtain ⟨β⟩ := hBr .J3
   have hB₀el : IsElemAbelian 3 (B ⊓ Subgroup.centralizer (L : Set X)) :=
-    isElemAbelian_mono hB inf_le_left
+    RankFourTheoremC.crossRank_isElemAbelian_of_le hB inf_le_left
   have hB₀c : Nat.card ↥(B ⊓ Subgroup.centralizer (L : Set X)) = 3 := by
-    have h1 := Inputs27.card_eq_pow_pRank hp hB₀el
+    have h1 := Claims1116.card_eq_pow_pRank' hp hB₀el
     have h2 : Nat.card ↥(B ⊓ Subgroup.centralizer (L : Set X)) ≠ 1 := fun h =>
       hB0 (Subgroup.card_eq_one.1 h)
     rcases Nat.le_one_iff_eq_zero_or_eq_one.1 hC1 with h | h
@@ -709,7 +679,7 @@ theorem sporPairCase_J3_three_of_ne_bot
       exact absurd rfl h2
     · rw [h1, h, pow_one]
   have hBc : 81 ≤ Nat.card B := by
-    rw [Inputs27.card_eq_pow_pRank hp hB]
+    rw [Claims1116.card_eq_pow_pRank' hp hB]
     calc 81 = 3 ^ 4 := by norm_num
       _ ≤ 3 ^ CFSG.Open.pRank 3 B := Nat.pow_le_pow_right (by norm_num) hrk4
   have hR := Inputs2711d.card_range_barHom_mul hin
@@ -806,19 +776,6 @@ theorem onBasisCode_lt (a : Fin 4 → ZMod 3) : onBasisCode a < 81 := by
   have h3 := (a 3).val_lt
   unfold onBasisCode
   omega
-
-theorem mem_zpowers_of_pow_three {G : Type*} [Group G] {x y : G} (hx : x ^ 3 = 1) (hx1 : x ≠ 1)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x ∨ y = x ^ 2 := by
-  classical
-  have hord : orderOf x = 3 := orderOf_eq_prime hx hx1
-  have hfin : IsOfFinOrder x := isOfFinOrder_iff_pow_eq_one.2 ⟨3, by norm_num, hx⟩
-  rw [hfin.mem_zpowers_iff_mem_range_orderOf, hord] at hy
-  simp only [Finset.mem_image, Finset.mem_range] at hy
-  obtain ⟨k, hk, rfl⟩ := hy
-  interval_cases k
-  · exact Or.inl (pow_zero x)
-  · exact Or.inr (Or.inl (pow_one x))
-  · exact Or.inr (Or.inr rfl)
 
 theorem on_gen_set :
     ∃ (T : Subgroup NativeSporadic.ON) (S : Set NativeSporadic.ON), IsElemAbelian 3 T ∧
@@ -971,7 +928,7 @@ theorem on_gen_set :
       rw [List.mem_singleton] at hq
       rw [hq]
       exact hr
-    rcases mem_zpowers_of_pow_three hr3 hr1 hmem with h | h | h
+    rcases mem_zpowers_three_cases hr3 hr1 hmem with h | h | h
     · exact regUnit_ne_one' (spec3 154) hC h2 (hHO1 s hs) h
     · exact regUnit_ne_pow' (spec3 154) hC h3 (hHO1 s hs) (hHOr 1) (h.trans (pow_one _).symm)
     · exact regUnit_ne_pow' (spec3 154) hC h4 (hHO1 s hs) (hHOr 2) h
@@ -998,11 +955,11 @@ theorem sporPairCase_ONan_three
   obtain ⟨σ⟩ := hname
   obtain ⟨β⟩ := hBr .ONan
   have : Finite NativeSporadic.ON :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.ON.card_ON]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨T, S, hT, hT4, hS, hSl⟩ := on_gen_set
   have hP : Nat.card T = 3 ^ (Nat.card NativeSporadic.ON).factorization 3 := by
-    rw [hT4, CFSG.Sporadic.ON.card_ON, factorization_eq_of_eq Nat.prime_three
+    rw [hT4, CFSG.Sporadic.ON.card_ON_eq, factorization_eq_of_eq Nat.prime_three
       (show 460815505920 = 3 ^ 4 * 5689080320 by norm_num) (by norm_num)]
   refine eq_gammaTwo_of_two_lines (G := NativeSporadic.ON) (T := T) (S := S) hp hLq hB hin hrk4
     hC1 ?_ ?_ ?_ ?_ ?_
@@ -1012,7 +969,7 @@ theorem sporPairCase_ONan_three
   · exact hS
   · intro s hs
     obtain ⟨f₁, hf₁, f₂, hf₂, h1, h2, h3, h4, h5⟩ := hSl s hs
-    exact ⟨f₁, hf₁, f₂, hf₂, hT.2 f₁ hf₁, hT.2 f₂ hf₂, isElemAbelian_commute hT hf₁ hf₂, h1, h2,
+    exact ⟨f₁, hf₁, f₂, hf₂, hT.2 f₁ hf₁, hT.2 f₂ hf₂, RankThreeUC.S15.tiPair_comm hT hf₁ hf₂, h1, h2,
       h3, h4, h5⟩
 
 end PairON

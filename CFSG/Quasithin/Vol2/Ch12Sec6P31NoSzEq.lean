@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6P31NoSzFour
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31NoSzE
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31NoSzSz
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31NoSzCard
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -61,7 +62,7 @@ theorem false_of_isSz_eq_w31
   have : Group.IsPerfect ↥(star H K) := hq.1
   have hSzN : IsSz n ↥(star H K) :=
     suzukiModel_of_normal (fun M hM hMp => eq_bot_of_isPGroup hM hMp) (star H K) hSz
-  have hs : IsSimpleGroup ↥(star H K) := isSimpleGroup_of_psl2_or_sz (Or.inr hSzN)
+  have hs : IsSimpleGroup ↥(star H K) := E2.isSimpleGroup_of_psl_or_sz (Or.inr hSzN)
   exact false_of_isSz_eq h310 h391 hI4 h918 hHq hKK hSzN hs E hE3 hEC hfpf
 
 theorem noSzEqF_w31_of

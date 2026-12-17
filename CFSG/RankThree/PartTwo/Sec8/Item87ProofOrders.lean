@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.KFacts.KSListsProofCard
 import CFSG.RankThree.PartTwo.KFacts.K71OddChar
 import CFSG.RankThree.PartTwo.Sec21.Item229Orders
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -23,19 +25,6 @@ theorem not_two_pow_dvd_two_pow_mul_odd {a b o : ℕ} (hab : a < b) (ho : Odd o)
   rw [pow_succ] at h1
   have h2 : 2 ∣ o := Nat.dvd_of_mul_dvd_mul_left (by positivity) h1
   exact (Nat.not_even_iff_odd.mpr ho) (even_iff_two_dvd.mpr h2)
-
-theorem odd_two_pow_sq_sub_one {f : ℕ} (hf : 1 ≤ f) : Odd ((2 ^ f) ^ 2 - 1) := by
-  have h : Even ((2 ^ f) ^ 2) := by
-    rw [← pow_mul]
-    exact Nat.even_pow.mpr ⟨even_two, by omega⟩
-  have h1 : 1 ≤ (2 ^ f) ^ 2 := Nat.one_le_pow _ _ (by positivity)
-  exact Nat.Even.sub_odd h1 h odd_one
-
-theorem odd_two_pow_cube_add_one {f : ℕ} (hf : 1 ≤ f) : Odd ((2 ^ f) ^ 3 + 1) := by
-  have h : Even ((2 ^ f) ^ 3) := by
-    rw [← pow_mul]
-    exact Nat.even_pow.mpr ⟨even_two, by omega⟩
-  exact h.add_one
 
 theorem card_projSL_two_three {m : ℕ} (hm : 1 ≤ m) :
     Nat.card (projSL 2 (GaloisField 2 (3 * m))) = 2 ^ (3 * m) * ((2 ^ (3 * m)) ^ 2 - 1) :=
@@ -103,12 +92,12 @@ theorem kF84Proper : KF84Proper := by
   · have h36 := Item87Proof.two_pow_dvd_card_of_isGammaTypeRee hRee
     rw [Nat.card_congr φ.toEquiv, Item87Proof.card_statedSU_three_two hFc] at h36
     exact Item87Proof.not_two_pow_dvd_two_pow_mul_odd (by omega)
-      ((Item87Proof.odd_two_pow_sq_sub_one (by omega)).mul
-        (Item87Proof.odd_two_pow_cube_add_one (by omega))) h36
+      ((StandardType.l02qu6_odd_card_sub_one (by omega)).mul
+        (odd_two_pow_cube_add_one (by omega))) h36
   · have h9 := Item87Proof.two_pow_dvd_card_of_isGammaTypeL2 hm hL2
     rw [Nat.card_congr φ.toEquiv, Item87Proof.card_projSL_two_three hm] at h9
     exact Item87Proof.not_two_pow_dvd_two_pow_mul_odd (by omega)
-      (Item87Proof.odd_two_pow_sq_sub_one (by omega)) h9
+      (StandardType.l02qu6_odd_card_sub_one (by omega)) h9
 
 theorem pair84Sym_of_gamma (hΓ : Pair84Gamma) : Pair84Sym :=
   pair84Sym_of hΓ kF84Proper

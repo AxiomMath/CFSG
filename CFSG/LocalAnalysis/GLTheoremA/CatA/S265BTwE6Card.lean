@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.StandardType.GGTwE6K1A5
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24CentreD5Class
 import CFSG.LargeExtraspecial.A2ModOrdCard
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafAutCore
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -24,14 +25,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn (d5_class_str
 open CFSG.LargeExtraspecial.A2Mod.Ord (card_of_lieModel_POmegaPlus card_of_lieModel_POmegaMinus
   card_of_lieModel_trialityD4)
 open CFSG.Timmesfeld (card_statedClassicalModel_two)
-open CFSG.ComponentClassification.CatLeaf (card_quotient_center_congr)
-
-private theorem ringChar_eq_two_of_card_four {K : Type} [Field K] [Finite K]
-    (hK : Nat.card K = 4) : ringChar K = 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := charP_of_card_eq_prime_pow (f := 2)
-    (by rw [← Nat.card_eq_fintype_card, hK]; norm_num)
-  exact ringChar.eq K 2
 
 
 variable {K : Type} [Field K] [Finite K] {σ : K ≃+* K}

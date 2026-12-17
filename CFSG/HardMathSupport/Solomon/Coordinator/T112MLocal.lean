@@ -25,7 +25,7 @@ theorem t112m_two_le_twoLocalRank {T : Subgroup G} (hT : T ≠ ⊥) (hT2 : IsPGr
   have hov : orderOf v = 3 := orderOf_eq_prime hv3 hv1
   have hEl : ∀ w : G, w ^ 3 = 1 → IsElemAbelian 3 (Subgroup.zpowers w) := by
     intro w hw
-    refine isElemAbelian_of_forall (fun a ha b hb => ?_) (fun a ha => ?_)
+    refine i227ug_isElemAbelian_of_comm_pow (fun a ha b hb => ?_) (fun a ha => ?_)
     · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_zpow_self w i j).eq
@@ -57,7 +57,7 @@ theorem t112m_two_le_twoLocalRank {T : Subgroup G} (hT : T ≠ ⊥) (hT2 : IsPGr
     rw [le_bot_iff.1 hE, Subgroup.card_bot]
     norm_num
   obtain ⟨hEa, hEc⟩ := card_mul_le_card_sup_mul_pow hp (hEl u hu3) (hEl v hv3) hcomm hinf hW
-  obtain ⟨e, he⟩ := exists_card_eq_of_isElemAbelian hp hEa
+  obtain ⟨e, he⟩ := Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow hp hEa
   rw [Nat.card_zpowers, Nat.card_zpowers, hou, hov, he, pow_zero, mul_one,
     show (3 : ℕ) * 3 = 3 ^ 2 by norm_num] at hEc
   have he2 : 2 ≤ e := (Nat.pow_le_pow_iff_right hp.one_lt).1 hEc

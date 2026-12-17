@@ -127,3 +127,20 @@ structure G11Setup (B : LinearMap.BilinForm (ZMod 2) V) (Γ : Subgroup (GLV V)) 
 end G11
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.G11.G117
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {B : LinearMap.BilinForm (ZMod 2) V} {Γ : Subgroup (GLV V)} {v₁ : V} {X : Subgroup (GLV V)} {L : Subgroup (GLV V)} {I : Submodule (ZMod 2) V}
+
+public theorem _root_.CFSG.Quasithin.G11.G116Props.homogeneous (h : G116Props B Γ v₁ X L I) : Homogeneous (normalClosure Γ L) :=
+  h.2.2.2.2.1
+
+end CFSG.Quasithin.G11.G117
+
+namespace CFSG.Quasithin.G11.G117
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {B : LinearMap.BilinForm (ZMod 2) V} {Γ : Subgroup (GLV V)} {v₁ : V} {X : Subgroup (GLV V)} {L : Subgroup (GLV V)} {I : Submodule (ZMod 2) V}
+
+public theorem _root_.CFSG.Quasithin.G11.G116Props.invariant_X (h : G116Props B Γ v₁ X L I) : Invariant X I := h.2.2.1
+
+end CFSG.Quasithin.G11.G117

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I10_21Cover
 public import CFSG.HardMathSupport.Solomon.Coordinator.I10_21Reduce
 public import CFSG.HardMathSupport.Timmesfeld.SporadicRank.Fi22
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -24,7 +25,7 @@ theorem i1021_hcen_of_datum {F : Type} [Group F] [IsSimpleGroup F]
       intro y
       obtain ⟨x, rfl⟩ := hψ y
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz x]
-    rw [i1021_center_eq_bot hnc] at this
+    rw [center_eq_bot_of_nonabelian hnc] at this
     exact this
   exact i1021_le_pRank_of_datum Nat.prime_three (by norm_num) ψ hψ hker' D hA hF
 

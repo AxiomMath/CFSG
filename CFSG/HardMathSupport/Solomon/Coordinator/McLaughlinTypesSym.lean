@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLHeart
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -15,11 +16,6 @@ open CFSG.ComponentClassification.OutcomeLocal
 
 variable {m : ℕ}
 
-theorem mclt_exists_notMem (s : Finset (Fin m)) (hs : s.card < m) : ∃ l, l ∉ s := by
-  obtain ⟨l, -, hl⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := s) (t := Finset.univ)
-    (by rwa [Finset.card_univ, Fintype.card_fin])
-  exact ⟨l, hl⟩
-
 theorem mclt_permCoord_pairVec_sub_ne_const (hm : 5 ≤ m) {σ : Equiv.Perm (Fin m)}
     (hσ : σ ≠ 1) : ∃ i k : Fin m, ∀ c : ZMod 2,
       permCoord σ (pairVec i k : Fin m → ZMod 2) - (pairVec i k : Fin m → ZMod 2) ≠
@@ -27,9 +23,9 @@ theorem mclt_permCoord_pairVec_sub_ne_const (hm : 5 ≤ m) {σ : Equiv.Perm (Fin
   obtain ⟨i, hi⟩ : ∃ i, σ i ≠ i := by
     by_contra! h
     exact hσ (Equiv.ext h)
-  obtain ⟨k, hk⟩ := mclt_exists_notMem {i, σ i}
+  obtain ⟨k, hk⟩ := exists_notMem_of_card_lt {i, σ i}
     (lt_of_le_of_lt Finset.card_le_two (by omega))
-  obtain ⟨l, hl⟩ := mclt_exists_notMem {i, σ i, k, σ k}
+  obtain ⟨l, hl⟩ := exists_notMem_of_card_lt {i, σ i, k, σ k}
     (lt_of_le_of_lt Finset.card_le_four (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk hl
   obtain ⟨hki, hkσ⟩ := hk

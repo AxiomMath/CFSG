@@ -62,8 +62,8 @@ theorem nuElt_comm_rootDiagUnit_thetaDiag (hθ : IsRoot τ θ) (l : List (Fin τ
     rw [inv_smul_smul, smul_neg] at h
     exact (neg_eq_iff_eq_neg.1 h.symm)
   have h3 : ∀ v : Fin τ.rank → ℤ, iform δ (w₀ • v) = -iform δ v := fun v => by
-    have := iform_smul_smul (τ := τ) w₀ (w₀⁻¹ • δ) v
-    rw [smul_inv_smul, h2, iform_neg_left] at this
+    have := CFSG.LieType.Chevalley.iform_smul (τ := τ) w₀ (w₀⁻¹ • δ) v
+    rw [smul_inv_smul, h2, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst] at this
     exact this
   intro v
   rw [rootChar_thetaDiag, rootChar_thetaDiag, h3]

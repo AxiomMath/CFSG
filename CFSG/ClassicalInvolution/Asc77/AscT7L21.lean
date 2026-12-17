@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7L10
 public import CFSG.ClassicalInvolution.Asc77.AscT7L17
 public import CFSG.ClassicalInvolution.Asc77.AscT7L20
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterSp4
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -20,15 +21,6 @@ namespace T7L
 section Matrix
 
 variable {F : Type} [Field F]
-
-theorem zneg_ne_one_sp (h2 : (2 : F) ≠ 0) : zneg F ≠ 1 := by
-  intro h
-  have h1 := congrArg (mat 2 F) h
-  rw [mat_zneg, map_one] at h1
-  have := congrFun (congrFun h1 (Sum.inl 0)) (Sum.inl 0)
-  simp at this
-  apply h2
-  linear_combination -this
 
 theorem R0_le_cent_sp : R0 F ≤ Subgroup.centralizer ({x0 F} : Set (StatedSp 2 F)) := by
   rintro _ ⟨A, rfl⟩
@@ -93,7 +85,7 @@ theorem exists_conj_x0_u0_sp [Finite F] (h2 : (2 : F) ≠ 0) {g : StatedSp 2 F}
       _ = (x0 F * zneg F) * x0 F := by group
       _ = zneg F * (x0 F * x0 F) := by rw [hzx]; group
       _ = zneg F := by rw [x0_mul_self, mul_one]
-  have hz1 := zneg_ne_one_sp h2
+  have hz1 := NDB.Model.zneg_ne_one h2
   have hzz := zneg_mul_self (F := F)
   rcases classify_w h2 hw (hw2 ▸ zneg_mem_center) with h | h | h | h | ⟨h, hh, hwh⟩
   · exfalso

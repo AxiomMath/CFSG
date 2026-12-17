@@ -39,7 +39,7 @@ theorem mem_range_conj_of_inv {X : Type*} [Group X] {α β γ : MulAut X} (hβ :
     rw [pow_succ', pow_mul, ← h3, ← QuotientGroup.mk_pow, hγ, QuotientGroup.mk_one]
   have h5 : (QuotientGroup.mk β : MulAut X ⧸ I) ^ 3 = 1 := by
     rw [← QuotientGroup.mk_pow, hβ, QuotientGroup.mk_one]
-  exact (QuotientGroup.eq_one_iff _).mp (eq_one_of_pow_two_pow_of_odd h4 h5 (by decide))
+  exact (QuotientGroup.eq_one_iff _).mp (GH74.Uniqueness.SU.SU8.Setup.eq_one_of_pow_odd h4 h5 (by decide))
 
 theorem indHom_of_mem {G : Type} [Group G] {K : Subgroup G} {X : Type} [Group X]
     (ψ : (↥K ⧸ CFSG.pCore 2 ↥K) ≃* X) {k : G} (hk : k ∈ K) :
@@ -87,7 +87,7 @@ theorem pow_three_eq_one_of_mem_Lv {y : G} (hy : y ∈ S.Lv) (hodd : Odd (orderO
   have hk' : (y ^ 3) ^ 2 ^ k = 1 := by simpa using hk
   have hm : (y ^ 3) ^ orderOf y = 1 := by
     rw [← pow_mul, mul_comm, pow_mul, pow_orderOf_eq_one, one_pow]
-  exact ConfAB.eq_one_of_pow_two_pow_of_odd hk' hm hodd
+  exact GH74.Uniqueness.SU.SU8.Setup.eq_one_of_pow_odd hk' hm hodd
 
 theorem exists_t0 : ∃ t₀ : ↥(Subgroup.normalizer (V : Set G)),
     (t₀ : G) ∈ S.Tv ∧ S.frame.ρ t₀ = pa := by
@@ -148,7 +148,7 @@ theorem conj_le_centralizer_of_ne {H K : Subgroup G} (hK : IsComponentIn K H) {g
     (K.equivMapOfInjective _ (MulAut.conj g).injective) hqs
   have hc' : CFSG.IsComponent (K'.subgroupOf H) :=
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hK'H).symm hqs',
-      A5.C25.subgroupOf_isSubnormal_of_open (subnormal_of_mem_cComp hK'c)⟩
+      ClassicalInvolution.Q3.M.isSubnormal_subgroupOf_top' (subnormal_of_mem_cComp hK'c)⟩
   rcases CFSG.LocalCores.distinct_components_commute hK.2 hc' with h | h
   · exfalso
     apply hne

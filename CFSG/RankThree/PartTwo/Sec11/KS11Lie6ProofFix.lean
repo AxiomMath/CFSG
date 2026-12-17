@@ -45,8 +45,8 @@ theorem torusGroup_mul_comm {L : Type} [Field L] {a b : ModGL TwistTag.D4.tag L}
 theorem exists_HSL_of_sign {A : SL2 L} (hA : A = 1 ∨ A = -1) :
     ∃ a : Lˣ, a ^ 2 = 1 ∧ A = HSL a := by
   rcases hA with rfl | rfl
-  · exact ⟨1, one_pow 2, HSL_units_one.symm⟩
-  · exact ⟨-1, by norm_num, neg_one_eq_HSL⟩
+  · exact ⟨1, one_pow 2, LieType.Chevalley.HSL_one.symm⟩
+  · exact ⟨-1, by norm_num, ClassicalInvolution.Balance.Bootstrap.neg_one_eq_HSL⟩
 
 theorem outerTriple_signs {A B C : SL2 L} (hA : A = 1 ∨ A = -1) (hB : B = 1 ∨ B = -1)
     (hC : C = 1 ∨ C = -1) (h : A * B * C = 1) : outerTriple L (A, B, C) = 1 := by
@@ -54,7 +54,7 @@ theorem outerTriple_signs {A B C : SL2 L} (hA : A = 1 ∨ A = -1) (hB : B = 1 �
   obtain ⟨b, hb, rfl⟩ := exists_HSL_of_sign hB
   obtain ⟨c, hc, rfl⟩ := exists_HSL_of_sign hC
   have habc : a * b * c = 1 := by
-    rw [HSL_mul_units, HSL_mul_units] at h
+    rw [PartOne.HSL_mul_HSL', PartOne.HSL_mul_HSL'] at h
     have h00 := congrArg (fun X : SL2 L => (X : Matrix (Fin 2) (Fin 2) L) 0 0) h
     simp only [coe_HSL, Matrix.SpecialLinearGroup.coe_one] at h00
     exact Units.ext (by simpa using h00)
@@ -212,7 +212,7 @@ theorem mem_short_of_triEmb_eq_outerTriple {q : ℕ} (hK : Nat.card K = q ^ 3)
     exact this
   obtain ⟨A'', hA''⟩ := exists_map_algebraMap (K := K) hent
   set f₁ : K →+* orbitField TwistTag.D4 K σ.toRingHom KS11Lie4Proof.d4Outer :=
-    (RingHom.id K).codRestrict _ (mem_orbitField_outer hσ3) with hf₁
+    (RingHom.id K).codRestrict _ (KS11Lie4Proof.mem_orbitField_d4Outer hσ3) with hf₁
   set B'' := Matrix.SpecialLinearGroup.map f₁ A'' with hB''
   have hB0 : Matrix.SpecialLinearGroup.map (outerEmb K σ L) B'' = A' := by
     rw [← hA'']

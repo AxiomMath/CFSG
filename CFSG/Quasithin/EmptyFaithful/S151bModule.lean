@@ -11,27 +11,6 @@ section Module
 variable {W : Type*} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-theorem commSub_top_stable151b {X : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ X) :
-    ∀ c ∈ commSub (⊤ : Subgroup W) X, g c ∈ commSub (⊤ : Subgroup W) X := by
-  intro c hc
-  induction hc using Subgroup.closure_induction with
-  | mem c hc =>
-    obtain ⟨x, hx, w, -, rfl⟩ := hc
-    have : g (x w * w⁻¹) = (g * x * g⁻¹) (g w) * (g w)⁻¹ := by
-      rw [map_mul, map_inv]
-      simp [MulAut.mul_apply]
-    rw [this]
-    exact Subgroup.subset_closure ⟨g * x * g⁻¹, hg x hx, g w, Subgroup.mem_top _, rfl⟩
-  | one => simp
-  | mul c₁ c₂ _ _ ih₁ ih₂ =>
-    rw [map_mul]
-    exact mul_mem ih₁ ih₂
-  | inv c _ ih =>
-    rw [map_inv]
-    exact inv_mem ih
-
-omit [Finite W] in
 theorem commSub_top_map151b {X Y : Subgroup (MulAut W)} {g : MulAut W}
     (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ Y) :
     ∀ c ∈ commSub (⊤ : Subgroup W) X, g c ∈ commSub (⊤ : Subgroup W) Y := by
@@ -91,7 +70,7 @@ theorem fixV_mul_eq151b {W₁ W₂ : Subgroup W} (hsup : W₁ ⊔ W₂ = ⊤) (h
     rw [map_mul, h₂₁ u hu, map_mul, h₁₂ _ (h₂ v hv)]
   refine ⟨?_, ?_⟩
   · ext w
-    rw [Subgroup.mem_inf, mem_fixV_zpowers_iff, mem_fixV_zpowers_iff, mem_fixV_zpowers_iff]
+    rw [Subgroup.mem_inf, mem_fixV_zpowers_iff_apply, mem_fixV_zpowers_iff_apply, mem_fixV_zpowers_iff_apply]
     obtain ⟨u, hu, v, hv, rfl⟩ := hdec w
     rw [hfix1 u hu v hv, hfix2 u hu v hv]
     constructor
@@ -105,8 +84,8 @@ theorem fixV_mul_eq151b {W₁ W₂ : Subgroup W} (hsup : W₁ ⊔ W₂ = ⊤) (h
   · refine eq_top_iff.mpr fun w _ => ?_
     obtain ⟨u, hu, v, hv, rfl⟩ := hdec w
     rw [mul_comm]
-    exact Subgroup.mul_mem_sup (mem_fixV_zpowers_iff.mpr (h₁₂ v hv))
-      (mem_fixV_zpowers_iff.mpr (h₂₁ u hu))
+    exact Subgroup.mul_mem_sup (mem_fixV_zpowers_iff_apply.mpr (h₁₂ v hv))
+      (mem_fixV_zpowers_iff_apply.mpr (h₂₁ u hu))
 
 theorem rkIdx_fixV_mul151b {W₁ W₂ : Subgroup W} (hsup : W₁ ⊔ W₂ = ⊤) (hinf : W₁ ⊓ W₂ = ⊥)
     {a₁ a₂ : MulAut W} (h₁ : ∀ w ∈ W₁, a₁ w ∈ W₁) (h₂ : ∀ w ∈ W₂, a₂ w ∈ W₂)
@@ -166,3 +145,81 @@ theorem six_module151b {A₁ A₂ : Subgroup (MulAut W)}
 end Module
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+variable {W : Type} [CommGroup W]
+
+public theorem s16h_zresGroup_commSub_stab {L : Subgroup (MulAut W)} {g : MulAut W}
+    (hg : g ∈ normalizer (L : Set (MulAut W))) : g ∈ stabSub (commSub ⊤ L) := by
+  rw [mem_stabSub]
+  have hnorm : ∀ x ∈ L, g * x * g⁻¹ ∈ L :=
+    fun x hx => (Subgroup.mem_normalizer_iff.mp hg x).mp hx
+  have hgNinv : g⁻¹ ∈ normalizer (L : Set (MulAut W)) :=
+    (normalizer (L : Set (MulAut W))).inv_mem hg
+  have hnorminv : ∀ x ∈ L, g⁻¹ * x * (g⁻¹)⁻¹ ∈ L :=
+    fun x hx => (Subgroup.mem_normalizer_iff.mp hgNinv x).mp hx
+  intro u
+  constructor
+  · intro hu
+    have hmem : g⁻¹ (g u) ∈ commSub (⊤ : Subgroup W) L :=
+      commSub_top_stable151b hnorminv (g u) hu
+    simpa using hmem
+  · intro hu
+    exact commSub_top_stable151b hnorm u hu
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+variable {W : Type} [CommGroup W]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+
+public theorem s16h_le_stabSub_commSub_fixV {W : Type} [CommGroup W] {L : Subgroup (MulAut W)} :
+    normalizer (L : Set (MulAut W)) ≤ stabSub (commSub ⊤ L ⊓ fixV L) := by
+  intro x hx
+  have hxnorm : ∀ l ∈ L, x * l * x⁻¹ ∈ L := fun l hl =>
+    (Subgroup.mem_normalizer_iff.mp hx l).mp hl
+  have hxinvnorm : ∀ l ∈ L, x⁻¹ * l * (x⁻¹)⁻¹ ∈ L := fun l hl =>
+    (Subgroup.mem_normalizer_iff.mp ((normalizer (L : Set (MulAut W))).inv_mem hx) l).mp hl
+  have hxZ : ∀ u ∈ commSub ⊤ L ⊓ fixV L, x u ∈ commSub ⊤ L ⊓ fixV L := by
+    intro u hu
+    rw [Subgroup.mem_inf] at hu ⊢
+    refine ⟨commSub_top_stable151b hxnorm u hu.1, ?_⟩
+    intro l hl
+    calc l (x u) = x ((x⁻¹ * l * x) u) := by simp [MulAut.mul_apply]
+      _ = x u := by rw [mem_fixV.mp hu.2 (x⁻¹ * l * x) (by simpa using hxinvnorm l hl)]
+  have hxinvZ : ∀ u ∈ commSub ⊤ L ⊓ fixV L, x⁻¹ u ∈ commSub ⊤ L ⊓ fixV L := by
+    intro u hu
+    rw [Subgroup.mem_inf] at hu ⊢
+    refine ⟨commSub_top_stable151b hxinvnorm u hu.1, ?_⟩
+    intro l hl
+    calc l (x⁻¹ u) = x⁻¹ ((x * l * x⁻¹) u) := by simp [MulAut.mul_apply]
+      _ = x⁻¹ u := by rw [mem_fixV.mp hu.2 (x * l * x⁻¹) (hxnorm l hl)]
+  rw [mem_stabSub]
+  intro u
+  exact ⟨fun hu => by have := hxinvZ (x u) hu; simpa using this, hxZ u⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+open scoped LinearAlgebra.Projectivization
+
+public theorem s16h_H5_row_SL2_four_le_stabSub_commSub_fixV {W : Type} [CommGroup W]
+    (L : Subgroup (MulAut W)) : L ≤ stabSub (commSub ⊤ L ⊓ fixV L) :=
+  fun _l hl => s16h_stabSub_inf
+    (s16h_zresGroup_commSub_stab (Subgroup.le_normalizer hl))
+    (s16h_le_stabSub_fixV L hl)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

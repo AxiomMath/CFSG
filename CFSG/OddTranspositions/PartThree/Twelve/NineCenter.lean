@@ -2,6 +2,7 @@ module
 
 public import CFSG.OddTranspositions.PartThree.Twelve.Nine
 import CFSG.OddTranspositions.PartThree.Nine.Setup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 

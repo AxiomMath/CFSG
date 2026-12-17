@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.BRANCH.RankClassical
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyEvenOrthogonal
 
 public section
 
@@ -40,9 +42,9 @@ theorem false_psl_five {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 5)
     {D : Subgroup T} (hD : IsElementaryAbelian q D) (hcard : Nat.card D = q ^ 5) : False := by
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hn2 : 2 ≤ n := hadm.2.2.1
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact false_of_statedProj_det_five hn2 hn (StatedSL n K)
-    (fun g hg => det_eq_one_of_mem_statedSL' hg) e hq hq37
+    (fun g hg => Open.StatedAPI.det_of_mem_statedSL hg) e hq hq37
     (natCast_ne_zero_of_charTwo (by rcases hq37 with rfl | rfl <;> rfl))
     (fun hodd => natCast_ne_zero_of_charTwo hodd) hD hcard
 
@@ -51,9 +53,9 @@ theorem false_psu_five {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 5)
     {D : Subgroup T} (hD : IsElementaryAbelian q D) (hcard : Nat.card D = q ^ 5) : False := by
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hn3 : 3 ≤ n := hadm.2.2.1
-  have : CharP K 2 := charP_two_of_card (g := 2 * f) (by rw [hK, ← pow_mul, mul_comm])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * f) (by rw [hK, ← pow_mul, mul_comm])
   exact false_of_statedProj_det_five (by omega) hn (StatedSU n (2 ^ f) K)
-    (fun g hg => det_eq_one_of_mem_statedSU' hg) e hq hq37
+    (fun g hg => Open.StatedAPI.det_of_mem_statedSU hg) e hq hq37
     (natCast_ne_zero_of_charTwo (by rcases hq37 with rfl | rfl <;> rfl))
     (fun hodd => natCast_ne_zero_of_charTwo hodd) hD hcard
 
@@ -81,7 +83,7 @@ theorem false_psp_five {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 4)
     {D : Subgroup T} (hD : IsElementaryAbelian q D) (hcard : Nat.card D = q ^ 5) : False := by
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hn2 : 2 ≤ n := hadm.2.2.1
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   refine false_of_form_five (StatedSp n K) e hq
     (natCast_ne_zero_of_charTwo (by rcases hq37 with rfl | rfl <;> rfl)) (d := 2) ?_
     (by rcases hq37 with rfl | rfl <;> decide) (symJ n K) (symJ_det_ne_zero n K)
@@ -101,7 +103,7 @@ theorem false_pomegaPlus_five {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 4)
     (hcard : Nat.card D = q ^ 5) : False := by
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hn4 : 4 ≤ n := hadm.2.2
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   refine false_of_form_five (StatedOmega (StatedQuadPlus n K)) e hq
     (natCast_ne_zero_of_charTwo (by rcases hq37 with rfl | rfl <;> rfl)) (d := 2) ?_
     (by rcases hq37 with rfl | rfl <;> decide) (plusJ n K) (plusJ_det_ne_zero n)
@@ -109,7 +111,7 @@ theorem false_pomegaPlus_five {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 4)
     (fun g hg => transpose_mul_eq_of_isoQ (quadPlus_polar n) (statedOmega_le_isoQ _ hg))
     (by simp; omega) hD hcard
   intro c hc
-  exact sq_eq_one_of_scalar_mem_isoQ (quadPlus_smul n) (quadPlus_one n (by omega))
+  exact sq_eq_one_of_scalar_mem_isoQ (GF2n.Smith81.Smith23E1.statedQuadPlus_hom n) (quadPlus_one n (by omega))
     (statedOmega_le_isoQ _ hc)
 
 theorem false_pomegaMinus_five {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 4)
@@ -118,7 +120,7 @@ theorem false_pomegaMinus_five {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 4)
     (hcard : Nat.card D = q ^ 5) : False := by
   obtain ⟨hadm, K, _, _, hK, b, c, hbc, ⟨e⟩⟩ := hmod
   have hn4 : 4 ≤ n := hadm.2.2
-  have hchar : CharP K 2 := charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hb : b ≠ 0 := by
     intro hb0
     obtain ⟨s, hs⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) c
@@ -133,7 +135,7 @@ theorem false_pomegaMinus_five {T : Type} [Group T] {n f : ℕ} (hn : n ≤ 4)
     (fun g hg => transpose_mul_eq_of_isoQ (quadMinus_polar n b c) (statedOmega_le_isoQ _ hg))
     (by simp; omega) hD hcard
   intro d hd
-  exact sq_eq_one_of_scalar_mem_isoQ (quadMinus_smul n b c) (quadMinus_one n b c (by omega))
+  exact sq_eq_one_of_scalar_mem_isoQ (LocalAnalysis.RankFourTheoremC.quadMinus_smul n b c) (quadMinus_one n b c (by omega))
     (statedOmega_le_isoQ _ hd)
 
 end CFSG.RankThree.PartOne.F106

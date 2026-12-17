@@ -17,7 +17,7 @@ open CFSG.SectionRank.Native CFSG.RankThree.Asc83Table.Native CFSG.Blueprint
 theorem fourHeMcert : mcertCheck (opsP 7 50) NativeSporadic.HeSeed1 NativeSporadic.HeSeed2
     CFSG.RankThree.PartTwo.Sec21.Hering214.FourHe.cert = true := by
   have h := fourHe_K
-  rw [forceB_eq, forceB_eq] at h
+  rw [CFSG.KC.J3Rec.forceB_eq, CFSG.KC.J3Rec.forceB_eq] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨hA, hB⟩, h⟩ := h
   refine mcertCheck_of_N (homP heConsts (by norm_num)) ?_ ?_ hA hB h
@@ -29,7 +29,7 @@ theorem fourHeMcert : mcertCheck (opsP 7 50) NativeSporadic.HeSeed1 NativeSporad
 theorem fourJ2Mcert : mcertCheck (opsP 5 14) NativeSporadic.J2Seed1 NativeSporadic.J2Seed2
     CFSG.RankThree.PartTwo.Sec21.Hering214.FourJ2.cert = true := by
   have h := fourJ2_K
-  rw [forceB_eq, forceB_eq] at h
+  rw [CFSG.KC.J3Rec.forceB_eq, CFSG.KC.J3Rec.forceB_eq] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨hA, hB⟩, h⟩ := h
   refine mcertCheck_of_N (homP j2Consts (by norm_num)) ?_ ?_ hA hB h

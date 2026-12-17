@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFinModelG5LangDatum
 public import CFSG.LieType.Chevalley.AmbientTwistedFrobeniusFixedNormalizer
 public import CFSG.LocalAnalysis.StandardType.GGResidualA2Pair
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarE6ThreeDiag
+import CFSG.Mathlib.Order.Hom.PowersetCard
 public noncomputable section
 namespace CFSG.LieType.Steinberg.CentralExt.TwistedE6TwoCover
 open CFSG CFSG.StandardType CFSG.StandardType.GGFinModel
@@ -47,7 +48,7 @@ theorem TwE6ToralCoords.exists_original_field_actor_square
             (rootDiagUnit Tag.E6 (zetaVec (τ := Tag.E6) ζ0 hζ0
               (Multiplicative.toAdd (κ b))))⁻¹ := by
   let : NeZero n := ⟨by omega⟩
-  obtain ⟨ι⟩ := CFSG.RankThree.PartOne.CTP.exists_ringEquiv_of_card_eq
+  obtain ⟨ι⟩ := ClassicalInvolution.ModelFacts.nonempty_ringEquiv_of_natCard_eq
     (hK.trans (card_actualQuadraticSubfield hn).symm)
   let fK : K →+* GGL := (actualQuadraticSubfield n).subtype.comp ι.toRingHom
   let : Algebra K GGL := fK.toAlgebra
@@ -79,7 +80,7 @@ theorem TwE6ToralCoords.exists_original_field_actor_square
           (g * rootDiagUnit Tag.E6 (zetaVec (τ := Tag.E6) ζ hζ v) * g⁻¹) :=
         congrArg (baseChangeGL e) (ht v)
       _ = _ := by
-        rw [map_mul, map_mul, map_inv, baseChangeGL_rootDiagUnit]
+        rw [map_mul, map_mul, map_inv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
         have hv : (fun i => Units.map e.toMonoidHom (zetaVec (τ := Tag.E6) ζ hζ v i)) =
             zetaVec (τ := Tag.E6) ζ0 hζ0 v := by
           funext i
@@ -146,7 +147,7 @@ theorem TwE6ToralCoords.exists_original_field_lang_model_square
     simp only [RingHom.comp_apply, hFr, ggFrobT_apply, map_pow]
   have hg0mem : g0 ∈ adjointGroup Tag.E6 GGL := by
     rw [hg0]
-    exact map_baseChangeGL_adjointGroup_le e (Subgroup.mem_map.mpr ⟨g, hg, rfl⟩)
+    exact TauCetiBridge.BigCell.map_baseChangeGL_adjointGroup_le e (Subgroup.mem_map.mpr ⟨g, hg, rfl⟩)
   have hLang0 : ggPhi .twistedE6 n g0 =
       g0 * canonicalRep (coxeterSystem Tag.E6) GGL twE6W0 := by
     change twistHom TwistTag.E6 GGL (ggFrobT n) g0 = _

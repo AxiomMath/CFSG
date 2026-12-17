@@ -3,6 +3,11 @@ module
 public import Certificates.Data.Kernel.Misc.GL52Mat
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Init.Data.Bool
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_6
 
 public section
 
@@ -10,25 +15,13 @@ namespace CFSG.KC.Misc.GLM.Ech
 
 open CFSG.KC.Misc.GLM Module
 
-theorem bitK_testBit (x i : Nat) : bitK x i = x.testBit i := by
-  have e : Nat.land (Nat.shiftRight x i) 1 = x / 2 ^ i % 2 := by
-    change (x >>> i) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  unfold bitK
-  change Nat.beq (Nat.land (Nat.shiftRight x i) 1) 1 = _
-  rw [e, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ i) with h | h <;> rw [h] <;> rfl
-
 @[expose] def bvo (n o r : ℕ) : Fin n → ZMod 2 := fun p => if r.testBit (p + o) then 1 else 0
-
-theorem xor_testBit (r s u : ℕ) : (Nat.xor r s).testBit u = (r.testBit u ^^ s.testBit u) :=
-  Nat.testBit_xor r s u
 
 theorem bvo_xor (n o r s : ℕ) : bvo n o (Nat.xor r s) = bvo n o r + bvo n o s := by
   funext p
   change (if (Nat.xor r s).testBit (p + o) then (1 : ZMod 2) else 0) =
     (if r.testBit (p + o) then 1 else 0) + (if s.testBit (p + o) then 1 else 0)
-  rw [xor_testBit]
+  rw [testBit_nxor]
   cases r.testBit (p + o) <;> cases s.testBit (p + o) <;> decide
 
 theorem bvo_eq_zero {n o r : ℕ} (h : ∀ v, o ≤ v → r.testBit v = false) : bvo n o r = 0 := by
@@ -84,13 +77,6 @@ theorem sup_span_add {n : ℕ} (X : Submodule (ZMod 2) (Fin n → ZMod 2)) (a b 
         (ha _)
     rwa [add_sub_cancel_right] at key
 
-theorem add_self' {n : ℕ} (v : Fin n → ZMod 2) : v + v = 0 := by
-  funext p
-  change v p + v p = 0
-  generalize v p = x
-  revert x
-  decide
-
 @[expose] def Low (u r : ℕ) : Prop := ∀ v, u < v → r.testBit v = false
 
 @[expose] def SlotOK (o t s : ℕ) : Prop := s = 0 ∨ (s.testBit (t + o) = true ∧ Low (t + o) s)
@@ -105,7 +91,7 @@ theorem add_self' {n : ℕ} (v : Fin n → ZMod 2) : v + v = 0 := by
 
 theorem low_xor {u r s : ℕ} (hr : Low u r) (hs : Low u s) : Low u (Nat.xor r s) := by
   intro v hv
-  rw [xor_testBit, hr v hv, hs v hv]
+  rw [testBit_nxor, hr v hv, hs v hv]
   rfl
 
 theorem low_pred {t o r : ℕ} (ht : 1 ≤ t) (h : Low (t + o) r) (hb : r.testBit (t + o) = false) :
@@ -126,21 +112,17 @@ theorem low_top {o r : ℕ} (h : Low (0 + o) r) (hb : r.testBit (0 + o) = false)
     rw [e]
     exact hb
 
-theorem beq_false_of_ne' {s : ℕ} (h : s ≠ 0) : Nat.beq s 0 = false := by
-  rw [Bool.eq_false_iff]
-  exact fun e => h (Nat.eq_of_beq_eq_true e)
-
 theorem insK_cons (o s t r : ℕ) (rest : List ℕ) :
     insK o (s :: rest) t r = Bool.rec (motive := fun _ => List ℕ) (s :: insK o rest (t - 1) r)
       (Bool.rec (motive := fun _ => List ℕ) (s :: insK o rest (t - 1) (Nat.xor r s)) (r :: rest)
         (Nat.beq s 0)) (r.testBit (t + o)) := by
-  rw [← bitK_testBit]
+  rw [← Pf.bitK_eq]
   rfl
 
 theorem redK_cons (o s t r : ℕ) (rest : List ℕ) :
     redK o (s :: rest) t r = redK o rest (t - 1) (Bool.rec (motive := fun _ => ℕ) r
       (Bool.rec (motive := fun _ => ℕ) (Nat.xor r s) r (Nat.beq s 0)) (r.testBit (t + o))) := by
-  rw [← bitK_testBit]
+  rw [← Pf.bitK_eq]
   rfl
 
 theorem cntNZ_cons (s : ℕ) (L : List ℕ) :
@@ -149,7 +131,7 @@ theorem cntNZ_cons (s : ℕ) (L : List ℕ) :
   by_cases h : s = 0
   · subst h
     rfl
-  · rw [beq_false_of_ne' h, ite_eq_right h]
+  · rw [beq_ne h, ite_eq_right h]
     rfl
 
 theorem ech_below {o t : ℕ} : ∀ (S : List ℕ) (u : ℕ), u < t → CFSG.KC.Misc.GLM.Ech o S u →
@@ -202,14 +184,14 @@ theorem insK_spec (n o : ℕ) : ∀ (S : List ℕ) (t r : ℕ), S.length = t + 1
         · rcases List.mem_cons.1 hx with rfl | hx
           · exact hQr
           · exact hS x (List.mem_cons_of_mem _ hx)
-      · rw [beq_false_of_ne' hs0]
+      · rw [beq_ne hs0]
         change (s :: insK o rest (t - 1) (Nat.xor r s)).length = _ ∧
           CFSG.KC.Misc.GLM.Ech o (s :: insK o rest (t - 1) (Nat.xor r s)) t ∧
           sp n o (s :: insK o rest (t - 1) (Nat.xor r s)) = _ ∧
           ∀ Q : ℕ → Prop, XC Q → _ → _ → ∀ x ∈ s :: insK o rest (t - 1) (Nat.xor r s), Q x
         obtain ⟨hst, hsl⟩ := hs.resolve_left hs0
         have hxb : (Nat.xor r s).testBit (t + o) = false := by
-          rw [xor_testBit, hb, hst]
+          rw [testBit_nxor, hb, hst]
           rfl
         have hxl : Low (t + o) (Nat.xor r s) := low_xor hr hsl
         rcases Nat.eq_zero_or_pos t with h0 | ht
@@ -220,7 +202,7 @@ theorem insK_spec (n o : ℕ) : ∀ (S : List ℕ) (t r : ℕ), S.length = t + 1
           rw [bvo_xor] at hz
           have hrs : bvo n o r = bvo n o s := by
             have e : bvo n o r = bvo n o r + (bvo n o r + bvo n o s) := by rw [hz, add_zero]
-            rw [e, ← add_assoc, add_self', zero_add]
+            rw [e, ← add_assoc, inv_add_self_fin, zero_add]
           refine ⟨rfl, ⟨hs, trivial⟩, ?_, fun Q _ hS _ x hx => hS x hx⟩
           change sp n o [s] = sp n o [s] ⊔ _
           rw [sp_cons, sp_nil, sup_bot_eq, hrs, sup_idem]
@@ -252,18 +234,18 @@ theorem redK_spec (n w o : ℕ) : ∀ (S : List ℕ) (t r : ℕ), S.length = t +
       · by_cases hs0 : s = 0
         · have e : r1 = r := by rw [hr1, hb, hs0]; rfl
           exact ⟨fun v _ => by rw [e], fun h => absurd hs0 h, Or.inl e⟩
-        · have e : r1 = Nat.xor r s := by rw [hr1, hb, beq_false_of_ne' hs0]
+        · have e : r1 = Nat.xor r s := by rw [hr1, hb, beq_ne hs0]
           obtain ⟨hst, hsl⟩ := hs.resolve_left hs0
           refine ⟨fun v hv => ?_, fun _ => ?_, Or.inr e⟩
-          · rw [e, xor_testBit, hsl v hv, Bool.xor_false]
-          · rw [e, xor_testBit, hb, hst]
+          · rw [e, testBit_nxor, hsl v hv, Bool.xor_false]
+          · rw [e, testBit_nxor, hb, hst]
             rfl
     obtain ⟨l1, b1, v1⟩ := k1
     have hv1 : bvo n w r1 + bvo n w r ∈ Submodule.span (ZMod 2) {bvo n w s} := by
       rcases v1 with e | e
-      · rw [e, add_self']
+      · rw [e, inv_add_self_fin]
         exact Submodule.zero_mem _
-      · rw [e, bvo_xor, add_comm (bvo n w r), add_assoc, add_self', add_zero]
+      · rw [e, bvo_xor, add_comm (bvo n w r), add_assoc, inv_add_self_fin, add_zero]
         exact Submodule.mem_span_singleton_self _
     have hQ1 : ∀ Q : ℕ → Prop, XC Q → (∀ x ∈ s :: rest, Q x) → Q r → Q r1 := by
       intro Q hQ hS hQr
@@ -288,7 +270,7 @@ theorem redK_spec (n w o : ℕ) : ∀ (S : List ℕ) (t r : ℕ), S.length = t +
         exact b1 hs0
       · have e : bvo n w (redK o rest (t - 1) r1) + bvo n w r =
             (bvo n w (redK o rest (t - 1) r1) + bvo n w r1) + (bvo n w r1 + bvo n w r) := by
-          rw [add_assoc, ← add_assoc (bvo n w r1), add_self', zero_add]
+          rw [add_assoc, ← add_assoc (bvo n w r1), inv_add_self_fin, zero_add]
         rw [e, sp_cons]
         exact Submodule.add_mem _ (Submodule.mem_sup_right h3) (Submodule.mem_sup_left hv1)
 
@@ -439,7 +421,7 @@ theorem rankK_rows (c : ℕ) (A : Matrix (Fin 5) (Fin 5) (ZMod 2))
       exact ⟨⟨i, hi⟩, (h ⟨i, hi⟩).symm⟩
     · rintro ⟨i, rfl⟩
       exact ⟨i, i.isLt, h i⟩
-  rw [e, ← finrank_ech 5 0 _ 4 (by norm_num) h1 h2, h3, hset, Matrix.rank_eq_finrank_span_row]
+  rw [e, ← finrank_ech 5 0 _ 4 (by norm_num) h1 h2, h3, hset, ← Matrix.finrank_span_range_row]
   rfl
 
 end CFSG.KC.Misc.GLM.Ech

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.KGroups.Generic9
 public import CFSG.GH74.KGroups.Generic10
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -157,7 +158,7 @@ theorem aut_inner_of_pairing {K : Type} [Group K] [Finite K] (hperf : commutator
       have haZ : a ∉ Z := fun h => ha1 (by
         have : a ∈ ε.ker := by rw [hεker]; exact h
         exact this)
-      obtain ⟨z0, hz0, hz01, -⟩ := exists_unique_ne_one_of_card_two Z hZcard
+      obtain ⟨z0, hz0, hz01, -⟩ := exists_pair_of_card_two Z hZcard
       obtain ⟨x, hxP, hx⟩ := hMF2 P a haP (hcommE a ha) haZ z0 hz0
       refine ⟨x, (hPε x).1 hxP, ?_⟩
       rw [hx]

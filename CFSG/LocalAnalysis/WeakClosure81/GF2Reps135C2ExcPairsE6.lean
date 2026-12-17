@@ -88,7 +88,7 @@ theorem e6_pairs_inner
         ((e6InnerWords s i).foldl (fun v j => reflect .E6 j v) (e6Weight s)) := by
     intro i
     rw [mul_smul, hstep i]
-    exact CFSG.StandardType.TableBExcTwoFusion.list_map_rootReflection_prod_smul
+    exact GLTheoremA.KD264Lie.X1F4Conj.prod_map_rootReflection_smul
       F (e6InnerFrames_isRoot hF) _
   refine ⟨w, ?_⟩
   have hfun : Sum.elim (fun i => w i • e6Weight s)
@@ -148,7 +148,7 @@ theorem e6_pairs_outer
         ((e6OuterWords s i).foldl (fun v j => reflect .E6 j v) (e6Weight s)) := by
     intro i
     rw [mul_smul, hstep i]
-    exact CFSG.StandardType.TableBExcTwoFusion.list_map_rootReflection_prod_smul
+    exact GLTheoremA.KD264Lie.X1F4Conj.prod_map_rootReflection_smul
       (τ := .E6) [Pi.single (0 : Fin 6) 1, Pi.single (5 : Fin 6) 1] hF _
   refine ⟨w, ?_⟩
   have hfun : Sum.elim (fun i => w i • e6Weight s)

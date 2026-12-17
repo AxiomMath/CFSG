@@ -5,6 +5,9 @@ public import CFSG.LieType.Chevalley.GraphFixedFinitePerfect
 public import CFSG.LieType.Chevalley.SingleEdgePerfect
 public import CFSG.LieType.Chevalley.LangFiniteRootCentralizer
 public import CFSG.LieType.Chevalley.NativeMonomial
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public noncomputable section
 
@@ -55,12 +58,6 @@ variable {G : Type*} [Group G]
     (((J.subgroupOf C).map (MulAut.conj : C →* MulAut C)).subgroupOf
       (Subgroup.centralizer {η})).Normal
 
-theorem commutator_subgroupOf_eq {C H : Subgroup G} (hH : H ≤ C) :
-    ⁅H.subgroupOf C, H.subgroupOf C⁆ = (⁅H, H⁆).subgroupOf C := by
-  apply Subgroup.map_injective C.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hH,
-    Subgroup.map_subgroupOf_eq_of_le ((Subgroup.commutator_le_self H).trans hH)]
-
 theorem derivedFixed_inner_normal {C J : Subgroup G} {η : MulAut C}
     (hZ : Subgroup.center C = ⊥)
     (hJ : ⁅MonoidHom.eqLocus η.toMonoidHom (MonoidHom.id C),
@@ -97,12 +94,7 @@ theorem derivedFixed_inner_normal {C J : Subgroup G} {η : MulAut C}
         exact Subgroup.commutator_mono hβF hβF
       exact hmap ⟨g, hg, rfl⟩
     · change MulAut.conj (β g) = β * (n : MulAut C) * β⁻¹
-      rw [← hgn, mulAut_mul_conj_mul_inv]
-
-theorem isSimpleGroup_of_isQuasisimple_of_center_eq_bot {Q : Type*} [Group Q]
-    (hQ : CFSG.IsQuasisimple Q) (hZ : Subgroup.center Q = ⊥) : IsSimpleGroup Q :=
-  CFSG.LieType.Simplicity.isSimpleGroup_of_mulEquiv hQ
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
+      rw [← hgn, Fischer.mul_conj_mul_inv]
 
 end General
 
@@ -262,14 +254,14 @@ theorem even_E6_canonical_field_graph_field_derived_fixed_subgroups
   have hder0 : ⁅MonoidHom.eqLocus δ.toMonoidHom (MonoidHom.id C),
       MonoidHom.eqLocus δ.toMonoidHom (MonoidHom.id C)⁆ =
         (fixedFieldImage TwistTag.E6.tag σ).subgroupOf C := by
-    rw [hFδ, commutator_subgroupOf_eq (H := entrywiseFixedGroup TwistTag.E6.tag σ) inf_le_left,
+    rw [hFδ, FeitThompson.commutator_subgroupOf_eq (P := entrywiseFixedGroup TwistTag.E6.tag σ) inf_le_left,
       commutator_entrywiseFixedGroup_eq (τ := TwistTag.E6.tag) (Or.inr (Or.inr (Or.inl rfl)))]
   obtain ⟨-, -, hΓder, -, -⟩ :=
     finite_fixed_root_group_perfect TwistTag.E6 Nat.prime_two he K hK' σ.toRingHom hσ
   have hder1 : ⁅MonoidHom.eqLocus (γ * δ).toMonoidHom (MonoidHom.id C),
       MonoidHom.eqLocus (γ * δ).toMonoidHom (MonoidHom.id C)⁆ =
         (graphFixedRootGroup TwistTag.E6 K σ.toRingHom).subgroupOf C := by
-    rw [hFγδ, commutator_subgroupOf_eq hΓC, hΓder]
+    rw [hFγδ, FeitThompson.commutator_subgroupOf_eq hΓC, hΓder]
   set k := fixSubfield σ
   have hinj := baseChangeGL_injective (τ := TwistTag.E6.tag) k.subtype
   have hsimple0 : IsSimpleGroup (fixedFieldImage TwistTag.E6.tag σ) := by
@@ -304,7 +296,7 @@ theorem even_E6_canonical_field_graph_field_derived_fixed_subgroups
     have hZ1 := exceptional_fixed_center_trivial TwistTag.E6 K σ
     change Subgroup.center (graphFixedRootGroup TwistTag.E6 K σ.toRingHom) = ⊥ at hZ1
     rw [← hΓder] at hZ1 ⊢
-    exact isSimpleGroup_of_isQuasisimple_of_center_eq_bot hq hZ1
+    exact Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center hq hZ1
   have heven1 : Even (Nat.card (graphFixedRootGroup TwistTag.E6 K σ.toRingHom)) := by
     set a : Fin TwistTag.E6.foldedTag.rank := ⟨0, by decide⟩
     set x : graphFixedRootGroup TwistTag.E6 K σ.toRingHom :=

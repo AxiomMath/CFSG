@@ -2,18 +2,15 @@ module
 
 public import CFSG.GroupTheory.PerfectCoverProduct
 public import Mathlib.GroupTheory.Coxeter.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG
 
 open scoped commutatorElement
-
-theorem odd_orderOf_of_mem_of_odd_card {N : Type*} [Group N] {A : Subgroup N}
-    (hodd : Odd (Nat.card A)) {x : N} (hx : x ∈ A) : Odd (orderOf x) :=
-  Odd.of_dvd_nat hodd (by
-    rw [← Subgroup.orderOf_mk x hx]
-    exact orderOf_dvd_natCard _)
 
 theorem exists_involution_lift_of_odd_card_ker {N X : Type*} [Group N] [Group X] (π : N →* X)
     (hZ : π.ker ≤ Subgroup.center N) (hodd : Odd (Nat.card π.ker)) {u : N} {y : X}
@@ -61,7 +58,7 @@ theorem isLiftable_of_involution_lifts {B N X : Type*} [Group N] [Group X]
   have hz2 : ((t i * t j) ^ m) ^ 2 = 1 := by
     rw [pow_two, eq_inv_iff_mul_eq_one.mp hz_inv]
   have hdvd : orderOf ((t i * t j) ^ m) ∣ 2 := orderOf_dvd_of_pow_eq_one hz2
-  obtain ⟨k, hk⟩ := odd_orderOf_of_mem_of_odd_card hodd hmem
+  obtain ⟨k, hk⟩ := ABGTheoremB.odd_orderOf_of_mem hodd hmem
   rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
   · exact orderOf_eq_one_iff.mp h
   · exfalso
@@ -106,7 +103,7 @@ theorem disjoint_ker_commutator_of_central_ker {N X : Type*} [Group N] [Group X]
     have hb' : b ∈ L ⊔ π.ker := by rw [hsup]; exact Subgroup.mem_top b
     obtain ⟨l₁, hl₁, k₁, hk₁, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp ha'
     obtain ⟨l₂, hl₂, k₂, hk₂, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hb'
-    rw [CFSG.GroupTheory.PerfectCover.commutatorElement_mul_mul_of_mem_center (hZ hk₁) (hZ hk₂)]
+    rw [commutatorElement_mul_center (hZ hk₁) (hZ hk₂)]
     exact Subgroup.commutator_le_self L (Subgroup.commutator_mem_commutator hl₁ hl₂)
   rw [disjoint_iff]
   refine le_antisymm ?_ bot_le

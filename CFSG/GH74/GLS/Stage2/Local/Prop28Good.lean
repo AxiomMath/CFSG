@@ -38,12 +38,6 @@ theorem isSimpleGroup_of_isL2 {X : Type} [Group X] {r : ℕ} (hr3 : 3 < r)
   have : IsSimpleGroup (PSL2 F) := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
   exact (e.trans (IVK.L2.equivPSL F)).isSimpleGroup
 
-theorem isSimpleGroup_of_A7 {X : Type} [Group X]
-    (h : Nonempty (X ≃* alternatingGroup (Fin 7))) : IsSimpleGroup X := by
-  obtain ⟨e⟩ := h
-  have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by norm_num)
-  exact e.isSimpleGroup
-
 theorem good_of_A7 {K : Type} [Group K] (hq : IsQuasisimple K)
     (h : Nonempty (K ≃* alternatingGroup (Fin 7))) : Good K :=
   Or.inr ⟨hq, Or.inr (Or.inr (Or.inl h))⟩

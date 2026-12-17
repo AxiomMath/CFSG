@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphPiecesLift
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,35 +22,6 @@ section SLAut
 
 variable {n : ℕ} {F : Type} [Field F]
 
-theorem graphTorus_mulAut_eq_of_inv_mul_mem_center {P : Type*} [Group P] [Group.IsPerfect P]
-    {γ₁ γ₂ : MulAut P} (h : ∀ g, (γ₁ g)⁻¹ * γ₂ g ∈ center P) : γ₁ = γ₂ := by
-  let c : P →* center P :=
-    { toFun := fun g => ⟨(γ₁ g)⁻¹ * γ₂ g, h g⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun g g' => Subtype.ext (by
-        simp only [map_mul, Subgroup.coe_mul, _root_.mul_inv_rev]
-        have hc := mem_center_iff.mp (h g) (γ₁ g')⁻¹
-        calc (γ₁ g')⁻¹ * (γ₁ g)⁻¹ * (γ₂ g * γ₂ g') =
-            ((γ₁ g')⁻¹ * ((γ₁ g)⁻¹ * γ₂ g)) * γ₂ g' := by group
-          _ = (((γ₁ g)⁻¹ * γ₂ g) * (γ₁ g')⁻¹) * γ₂ g' := by rw [hc]
-          _ = (γ₁ g)⁻¹ * γ₂ g * ((γ₁ g')⁻¹ * γ₂ g') := by group) }
-  have hker : ∀ g, c g = 1 := by
-    intro g
-    have hg : g ∈ commutator P := by
-      rw [Group.IsPerfect.commutator_eq_top]
-      exact mem_top g
-    rw [_root_.commutator_def] at hg
-    refine closure_induction (p := fun x _ => c x = 1) ?_ (map_one c)
-      (fun x y _ _ hx hy => by rw [map_mul, hx, hy, one_mul])
-      (fun x _ hx => by rw [map_inv, hx, inv_one]) hg
-    rintro _ ⟨x, -, y, -, rfl⟩
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact Subtype.ext ((mem_center_iff.mp (c y).2 (c x : P)))
-  refine MulEquiv.ext fun g => ?_
-  have h1 := congrArg Subtype.val (hker g)
-  change (γ₁ g)⁻¹ * γ₂ g = 1 at h1
-  exact (inv_mul_eq_one.mp h1)
-
 theorem graphTorus_isPerfect_SL (hn : 3 ≤ n) : Group.IsPerfect (SpecialLinearGroup (Fin n) F) :=
   CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le hn
 
@@ -55,7 +29,7 @@ theorem graphTorus_descendAut_injective (hn : 3 ≤ n) :
     Function.Injective (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.descendAut n F) := by
   have := graphTorus_isPerfect_SL (F := F) hn
   intro γ₁ γ₂ h
-  refine graphTorus_mulAut_eq_of_inv_mul_mem_center fun g => ?_
+  refine eq_of_forall_inv_mul_mem_center fun g => ?_
   have h1 := congrArg (fun α : MulAut (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL
     n F) => α (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.proj n F g)) h
   simp only [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.descendAut_proj] at h1
@@ -67,7 +41,7 @@ theorem graphTorus_mulAut_eq_of_comp_eq (hn : 3 ≤ n) {G : Type*} [Group G]
     (hker : Φ.ker ≤ center (SpecialLinearGroup (Fin n) F))
     {γ₁ γ₂ : MulAut (SpecialLinearGroup (Fin n) F)} (h : ∀ g, Φ (γ₁ g) = Φ (γ₂ g)) : γ₁ = γ₂ := by
   have := graphTorus_isPerfect_SL (F := F) hn
-  refine graphTorus_mulAut_eq_of_inv_mul_mem_center fun g => hker ?_
+  refine eq_of_forall_inv_mul_mem_center fun g => hker ?_
   rw [MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
 
 end SLAut
@@ -188,8 +162,8 @@ theorem exists_neighbourCoreData_X {t : G} {f : ℕ} (hw : F4Work L K t f) (hf :
       LieModel (fixedSubgroup (centerQuotientAut τ)) .PSp 3 2 f ∧
       ∀ (y : neighbourCore e .X) (hy : t * (y : G) * t⁻¹ ∈ neighbourCore e .X),
         qh ⟨t * y * t⁻¹, hy⟩ = τ (qh y) := by
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have hq : 4 ≤ Nat.card K := by
     rw [hw.card_eq]
     calc 4 = 2 ^ 2 := by norm_num
@@ -262,12 +236,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (projectiveSL proj descendAu
 
 variable {n : ℕ} {F : Type} [Field F] {Kb : Type} [Group Kb]
 
-theorem graphTorus_descendAut_conj (g : SpecialLinearGroup (Fin n) F) :
-    descendAut n F (MulAut.conj g) = MulAut.conj (proj n F g) := by
-  ext x
-  obtain ⟨h, rfl⟩ := proj_surjective n F x
-  rw [descendAut_proj, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
-
 theorem graphTorus_mem_range_conj_of_descendAut (hn : 3 ≤ n)
     (χ : SpecialLinearGroup (Fin n) F →* Kb) (hχ : Function.Surjective χ)
     {β : MulAut (SpecialLinearGroup (Fin n) F)} {τ : MulAut Kb} (hβτ : ∀ g, χ (β g) = τ (χ g))
@@ -299,7 +267,7 @@ theorem graphTorus_mem_range_conj_of_descendAut (hn : 3 ≤ n)
       intro k
       obtain ⟨h, rfl⟩ := hχ k
       rw [← map_mul, ← map_mul, mem_center_iff.mp hx h]
-    · exact CFSG.ComponentClassification.OddSelector.mem_center_of_map_mem_center χ hker)).trans
+    · exact mem_center_of_map_mem_center χ hker)).trans
     (QuotientGroup.quotientKerEquivOfSurjective _
       ((QuotientGroup.mk'_surjective (center Kb)).comp hχ))
 
@@ -370,7 +338,7 @@ theorem exists_graphLift_X {t : G} {f : ℕ} (hw : F4Work L K t f) (hf : 2 ≤ f
   set χ : SpecialLinearGroup (Fin (m + 1)) F →* Kb := qh.comp Φ'
   have hχs : Function.Surjective χ := hqs.comp hΦ's
   have hχker : χ.ker ≤ center (SpecialLinearGroup (Fin (m + 1)) F) := fun g hg =>
-    CFSG.ComponentClassification.OddSelector.mem_center_of_map_mem_center Φ' hΦ'ker (hqker hg)
+    mem_center_of_map_mem_center Φ' hΦ'ker (hqker hg)
   have hχβ : ∀ g, χ (β g) = τ (χ g) := by
     intro g
     have hy : t * ((Φ' g : neighbourCore e .X) : G) * t⁻¹ ∈ neighbourCore e .X := by
@@ -384,7 +352,7 @@ theorem exists_graphLift_X {t : G} {f : ℕ} (hw : F4Work L K t f) (hf : 2 ≤ f
   refine ⟨β, hβ, hββ, by rw [← map_mul, hββ, map_one], fun hin => hτo ?_, ?_⟩
   · exact graphTorus_mem_range_conj_of_descendAut hn3 χ hχs hχβ hin
   · obtain ⟨ε⟩ := nonempty_fixedSubgroup_descendAut_equiv hn3 χ hχs hχker hχβ
-    exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv ε.symm hτfix
+    exact LieModel.of_mulEquiv ε.symm hτfix
 
 end Setting
 

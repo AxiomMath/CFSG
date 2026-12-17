@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Offender
 public import CFSG.Quasithin.Background.A4Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -21,7 +23,7 @@ theorem exists_torus (hF : 2 ∣ Nat.card F) {v : Fin 2 → F} (hv : v ≠ 0) :
         (D : Matrix (Fin 2) (Fin 2) F).mulVec u = μ⁻¹ • u := by
   classical
   have := Fintype.ofFinite F
-  obtain ⟨B, hB⟩ := exists_sl2_mulVec_single v hv
+  obtain ⟨B, hB⟩ := irrH_exists_sl2 v hv
   refine ⟨(B : Matrix (Fin 2) (Fin 2) F).mulVec ![0, 1], ?_, fun μ hμ => ?_⟩
   · have hdet := Matrix.SpecialLinearGroup.det_coe B
     rw [Matrix.det_fin_two] at hdet
@@ -64,13 +66,13 @@ theorem exists_torus (hF : 2 ∣ Nat.card F) {v : Fin 2 → F} (hv : v ≠ 0) :
         exact ⟨m - 1, by omega⟩
       exact hodd.of_dvd_nat (orderOf_dvd_of_pow_eq_one hpow)
     · rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-        ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← hB, inv_mulVec_mulVec, hXv,
+        ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← hB, sl2_inv_mulVec_mulVec, hXv,
         ← Matrix.mulVec_smul]
       congr 1
       funext i
       fin_cases i <;> simp
     · rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-        ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, inv_mulVec_mulVec, hXv,
+        ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, sl2_inv_mulVec_mulVec, hXv,
         ← Matrix.mulVec_smul]
       congr 1
       funext i
@@ -106,12 +108,12 @@ theorem mem_normalizer_ZS_of_rho (h : Hyp611Nat G T M L V n) {v : Fin 2 → h.da
     obtain ⟨c, hc⟩ := (h.mem_ZS_iff_line hv hle ⟨z, hzV⟩).mp hz
     have hmem := (h.mem_ZS_iff_line hv hle (conjAct V m ⟨z, hzV⟩)).mpr
       ⟨c * μ, by rw [hconj, hc, Matrix.mulVec_smul, hg, smul_smul]⟩
-    rw [conjAct_apply_coe] at hmem
+    rw [Ch4.G2Ru.conjAct_apply_coe] at hmem
     exact hmem
   · intro hz
     have hzV : z ∈ V := (Subgroup.mem_normalizer_iff.mp hgN z).mpr hz.1
     have hz' : ((conjAct V m ⟨z, hzV⟩ : ↥V) : G) ∈ ch6ZS T L V := by
-      rw [conjAct_apply_coe]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       exact hz
     obtain ⟨c, hc⟩ := (h.mem_ZS_iff_line hv hle _).mp hz'
     rw [hconj] at hc
@@ -119,8 +121,8 @@ theorem mem_normalizer_ZS_of_rho (h : Hyp611Nat G T M L V n) {v : Fin 2 → h.da
     set R := ((h.data.rho g : Matrix.SpecialLinearGroup (Fin 2) h.data.K))
     have h1 : (R : Matrix (Fin 2) (Fin 2) h.data.K).mulVec ((c / μ) • v) = c • v := by
       rw [Matrix.mulVec_smul, hg, smul_smul, div_mul_cancel₀ _ hμ]
-    rw [← inv_mulVec_mulVec R (Multiplicative.toAdd (h.data.E ⟨z, hzV⟩)), hc, ← h1,
-      inv_mulVec_mulVec]
+    rw [← sl2_inv_mulVec_mulVec R (Multiplicative.toAdd (h.data.E ⟨z, hzV⟩)), hc, ← h1,
+      sl2_inv_mulVec_mulVec]
 
 theorem exists_mem_lOne (h : Hyp611Nat G T M L V n) {v : Fin 2 → h.data.K}
     (hv : v ≠ 0) (hle : h.rhoTL ≤ sl2Stab v) {D : Matrix.SpecialLinearGroup (Fin 2) h.data.K}
@@ -197,7 +199,7 @@ theorem irred (h : Hyp611Nat G T M L V n) :
       set x : ↥V := h.data.E.symm (Multiplicative.ofAdd y) with hx
       have hxW : (x : G) ∈ W := hy
       have h1 : ((conjAct V ⟨ℓ, h.data.le_normalizer ℓ.2⟩ x : ↥V) : G) ∈ W := by
-        rw [conjAct_apply_coe]
+        rw [Ch4.G2Ru.conjAct_apply_coe]
         exact (Subgroup.mem_normalizer_iff.mp (hXW hℓX) x).mp hxW
       rw [hPE] at h1
       rw [h.data.toAdd_E_conj, h.data.conj_eq_rho, hρℓ, hx] at h1
@@ -257,7 +259,7 @@ theorem V_le_pCoreOf_normalizer (h : Hyp611Nat G T M L V n) :
   have hcc := hA.conjClosure_le_N
   have hxU : x ∈ conjClosure V (Subgroup.normalizer (ch6ZS T L V : Set G)) :=
     le_conjClosure _ _ hx
-  have hQ := omegaOneCenterOf_le _ ((secImg_le_iff.1 hA.G22_one.2) ⟨x, hcc hxU⟩ hxU)
+  have hQ := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ ((secImg_le_iff.1 hA.G22_one.2) ⟨x, hcc hxU⟩ hxU)
   exact (secMk_mem_secImg_iff hA.V₁_le_pCoreOf).1 hQ
 
 theorem V_le_pCoreOf_centralizer (h : Hyp611Nat G T M L V n) :
@@ -266,7 +268,7 @@ theorem V_le_pCoreOf_centralizer (h : Hyp611Nat G T M L V n) :
   have hN := h.V_le_pCoreOf_normalizer
   have hVC : V ≤ Subgroup.centralizer (ch6ZS T L V : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.mpr fun z hz =>
-      B2F.isElemAbelian_comm h.toHyp611.isElemAbelian (h.ZS_le hz) hx
+      LocalAnalysis.RankThreeTheoremC.parity_comm h.toHyp611.isElemAbelian (h.ZS_le hz) hx
   have hX : pCoreOf 2 (Subgroup.normalizer (ch6ZS T L V : Set G)) ⊓
       Subgroup.centralizer (ch6ZS T L V : Set G) ≤
         pCoreOf 2 (Subgroup.centralizer (ch6ZS T L V : Set G)) := by

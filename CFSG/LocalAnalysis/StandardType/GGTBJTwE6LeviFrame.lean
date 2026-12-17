@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTorus
 public import CFSG.HardMathSupport.Timmesfeld.Torality.Conjugacy
 public import CFSG.RankThree.PartOne.TCX.Tri.TorusCentral
 public import CFSG.LieType.Chevalley.CLSOddE7RationalDerivedIndex
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -81,12 +82,12 @@ theorem baseChangeGL_chevTorus_E6
   have h1 : ((chevTorus .E6 ζ hζ a : adjointGroup .E6 K) : ModGL .E6 K) =
       rootDiagUnit .E6 (CFSG.Timmesfeld.ExceptionalOrders.zpowMatrix (G := Kˣ) Tag.E6.cartan
         (chevTorusExp .E6 ζ hζ a)) := by
-    have h := CFSG.RankThree.PartOne.TCX.Tri.torusCoordHom_eq_rootDiagUnit (τ := Tag.E6) (K := K)
+    have h := HardMathSupport.Timmesfeld.Tables.T1b.torusCoordHom_eq_rootDiagUnit' (τ := Tag.E6) (K := K)
       (chevTorusExp Tag.E6 ζ hζ a)
     rw [coe_torusCoordHom] at h
     rw [coe_chevTorus]
     exact h
-  rw [h1, baseChangeGL_rootDiagUnit]
+  rw [h1, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   unfold ExcFrames.frameDiag
   congr 1
   funext j
@@ -95,7 +96,7 @@ theorem baseChangeGL_chevTorus_E6
     rw [hC]
     exact (CartanMatrix.E_isSymm 6).apply j i
   have hS : Tag.E6.symmetrizedCartan = Tag.E6.cartan :=
-    CFSG.RankThree.E6.symmetrizedCartan_E6
+    ClassicalInvolution.Q3.e6_symmetrizedCartan
   have hmap : ∀ x : Multiplicative (ZMod p),
       Units.map (algebraMap K (AlgebraicClosure K)).toMonoidHom (zmodPowHom ζ hζ x) =
         zmodPowHom (Units.map (algebraMap K (AlgebraicClosure K)).toMonoidHom ζ) hζ' x := by
@@ -295,7 +296,7 @@ theorem ggTwE6_leviFrame
   have hθσ : θ = σ := RingEquiv.ext fun c => (hθq c).trans (hσ c).symm
   subst hθσ
   have hθ : ∀ c, θ.toRingHom (θ.toRingHom c) = c :=
-    CFSG.SeitzReduction.F4Pilot.involutive_of_natCard_eq hK (fun c => hθq c)
+    involutive_of_natCard_eq hK (fun c => hθq c)
   have hθ1 : θ ≠ 1 := by
     change orderOf θ = 2 at hθo
     intro h
@@ -330,8 +331,8 @@ theorem ggTwE6_leviFrame
     exact pow_orderOf_eq_one _
   obtain ⟨T, hTinj, hTE, hT⟩ := TwE6PlusRootGen.exists_twE6PlusTorus hK hσ hp5 hpq F hv' hζbo hζb
   have hdet : IsUnit ((Tag.E6.symmetrizedCartan.det : ℤ) : ZMod p) := by
-    rw [CFSG.RankThree.E6.symmetrizedCartan_E6]
-    exact TableBExc.isUnit_det_cartan_of_eq hp det_cartan_E6
+    rw [ClassicalInvolution.Q3.e6_symmetrizedCartan]
+    exact TableBExc.isUnit_det_cartan_of_eq hp CFSG.LieType.Chevalley.det_cartan_E6
       ((Nat.coprime_primes Nat.prime_three hp).mpr (Ne.symm hp3))
   let fc : Multiplicative (Fin Tag.E6.rank → ZMod p) →*
       Multiplicative (Fin Tag.E6.rank → ZMod p) :=
@@ -416,11 +417,11 @@ theorem ggTwE6_leviFrame
         (c.1 : ModGL Tag.E6 K))⁻¹ * G := ⟨_, rfl⟩
   have hbcC : baseChangeGL (τ := Tag.E6) (algebraMap K (AlgebraicClosure K))
       (c.1 : ModGL Tag.E6 K) ∈ adjointGroup Tag.E6 (AlgebraicClosure K) :=
-    map_baseChangeGL_adjointGroup_le (algebraMap K (AlgebraicClosure K))
+    TauCetiBridge.BigCell.map_baseChangeGL_adjointGroup_le (algebraMap K (AlgebraicClosure K))
       ⟨_, ggKGTc_coe_mem_adjointGroup c, rfl⟩
   have hGC : G ∈ adjointGroup Tag.E6 (AlgebraicClosure K) := by
     rw [hG]
-    exact map_baseChangeGL_adjointGroup_le (algebraMap K (AlgebraicClosure K))
+    exact TauCetiBridge.BigCell.map_baseChangeGL_adjointGroup_le (algebraMap K (AlgebraicClosure K))
       ⟨_, (CFSG.LieType.Steinberg.Isogeny.e6Isogeny K
         (CFSG.StandardType.TwE6Lang.langG K θ.toRingHom l)).2, rfl⟩
   have hg₂ : g₂ ∈ adjointGroup Tag.E6 (AlgebraicClosure K) := by

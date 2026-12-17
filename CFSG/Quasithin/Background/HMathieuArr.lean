@@ -123,8 +123,6 @@ theorem card_elem (T : PT d) : Nat.card T.Elem = T.n := by
 
 theorem n_pos (p : T.Elem) : 0 < T.n := Nat.lt_of_le_of_lt (Nat.zero_le _) p.lt
 
-theorem idx_lt (p : T.Elem) : p.idx < T.n := p.lt
-
 instance : Mul T.Elem := ⟨fun p q => ⟨T.mulIdx p.idx q.idx, Nat.mod_lt _ (n_pos p)⟩⟩
 
 instance : Inv T.Elem := ⟨fun p => ⟨T.invIdx p.idx, Nat.mod_lt _ (n_pos p)⟩⟩

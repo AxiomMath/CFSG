@@ -71,7 +71,7 @@ theorem setup {d : G} (hd : d ∈ normIn T T₁) (hd1 : d ≠ 1) : CorB.Setup d 
   have hP := c.hy.pair
   have hTab := hP.wc.1
   have hdT : d ∈ T := normIn_le T T₁ hd
-  have hdd : d * d = 1 := elemAbelian_mul_self hTab hdT
+  have hdd : d * d = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab hdT
   have hord : orderOf d = 2 := orderOf_eq_prime (by simpa [pow_two] using hdd) hd1
   have hdD : d ∈ classD T := mem_classD_of_mem hdT hd1
   have hDcl := c.classD_iff hdT hd1
@@ -86,9 +86,9 @@ theorem setup {d : G} (hd : d ∈ normIn T T₁) (hd1 : d ≠ 1) : CorB.Setup d 
     rw [CorB.weakClosure, hS]
     exact c.hcl d hd hd1
   have hL₁N : normIn T₁ T ≤ Subgroup.normalizer (T : Set G) := fun x hx => (mem_normIn.1 hx).2
-  have hT2 : IsPGroup 2 T := isPGroup_two_of_isElemAbelian hTab
+  have hT2 : IsPGroup 2 T := Quasithin.G92.isPGroup_two_of_elem hTab
   have hL₁2 : IsPGroup 2 (normIn T₁ T) :=
-    (isPGroup_two_of_isElemAbelian c.isElemAbelian₁).to_le (normIn_le T₁ T)
+    (Quasithin.G92.isPGroup_two_of_elem c.isElemAbelian₁).to_le (normIn_le T₁ T)
   have hK2 : IsPGroup 2 ↥(CorB.weakClosure d) := by
     rw [hK]
     exact IsPGroup.to_sup_of_normal_left' hT2 hL₁2 hL₁N

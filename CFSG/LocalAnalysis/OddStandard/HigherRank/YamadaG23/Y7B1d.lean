@@ -51,8 +51,8 @@ theorem y7b_card_C4 (c : Ctx7 G L) (hb : B5Std c) : Nat.card ↥(C4 c.s) = 2 ^ 7
     rw [(hc.zpow_right n).eq]
     group
   have hcardQ : Nat.card ↥(c.s.fr.E ⊔ zpowers c.s.t) = 16 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (H := c.s.fr.E)
-      (K := zpowers c.s.t) hnorm
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := c.s.fr.E)
+      (N := zpowers c.s.t) hnorm
     rw [hQbot, y7b_card_E hb.hH, Nat.card_zpowers, c.s.t_order, Subgroup.card_bot] at h
     simpa using h
   have hmul := Subgroup.relIndex_mul_card (H := c.s.fr.E ⊔ zpowers c.s.t) (K := C4 c.s)
@@ -128,7 +128,7 @@ theorem y7b_card_M4 (c : Ctx7 G L) (hb : B5Std c) : Nat.card ↥(M4 c.e) = 2 ^ 6
       rw [← y54_H_inf_M3 c.toCtx5 hb.hH]
       exact le_inf hEleH hEleM3
     have h4 : Nat.card ↥(c.s.fr.E ⊓ c.s.fr.F) = 4 := by
-      rw [y7b_E_inf_F hb.hH, y7b_card_V hb.hH]
+      rw [y7b_E_inf_F hb.hH, y4_card_V hb.hH]
     rw [inf_eq_left.mpr hEleF, y7b_card_E hb.hH] at h4
     norm_num at h4
 

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34TCCount
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34TCInv
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34InputsOddAm
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34TCModel
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,14 +17,10 @@ namespace TorusComm
 
 variable {W : Type*} [CommGroup W]
 
-theorem fixV_conj (s x : MulAut W) :
-    fixV (Subgroup.zpowers (s * x * s⁻¹)) = (fixV (Subgroup.zpowers x)).map s.toMonoidHom :=
-  CFSG.Quasithin.fixV_zpowers_conj s x
-
 theorem fixV_sq {x : MulAut W} (hx3 : x ^ 3 = 1) :
     fixV (Subgroup.zpowers (x ^ 2)) = fixV (Subgroup.zpowers x) := by
   ext w
-  rw [mem_fixV_zpowers, mem_fixV_zpowers, sq, MulAut.mul_apply]
+  rw [mem_fixV_zpowers_iff_apply, mem_fixV_zpowers_iff_apply, sq, MulAut.mul_apply]
   constructor
   · intro h
     have h1 := congrArg x h
@@ -35,8 +32,8 @@ theorem fixV_sq {x : MulAut W} (hx3 : x ^ 3 = 1) :
 theorem card_fixV_of_conjPm [Finite W] {y x : MulAut W} (hy3 : y ^ 3 = 1) (h : ConjPm y x) :
     Nat.card (fixV (Subgroup.zpowers x)) = Nat.card (fixV (Subgroup.zpowers y)) := by
   obtain ⟨s, rfl | rfl⟩ := h
-  · rw [fixV_conj, Subgroup.card_map_of_injective s.injective]
-  · rw [fixV_conj, Subgroup.card_map_of_injective s.injective, fixV_sq hy3]
+  · rw [fixV_zpowers_conj, Subgroup.card_map_of_injective s.injective]
+  · rw [fixV_zpowers_conj, Subgroup.card_map_of_injective s.injective, fixV_sq hy3]
 
 theorem conjPm_coe {G : Type*} [Group G] {K : Subgroup G} {y x : K} (h : ConjPm y x) :
     ConjPm (y : G) (x : G) := by
@@ -97,7 +94,7 @@ theorem l34TorusCommFact_holds : L34TorusCommFact := by
   have hyb' : (y : MulAut W) * b = b * y := congrArg (fun z : ↥K => (z : MulAut W)) hyb
   have hfd' : ∀ w : W, d w = w → w = 1 := by
     intro w hw
-    have h1 : w ∈ fixV (Subgroup.zpowers d) := mem_fixV_zpowers.mpr hw
+    have h1 : w ∈ fixV (Subgroup.zpowers d) := mem_fixV_zpowers_iff_apply.mpr hw
     rw [hfd, Subgroup.mem_bot] at h1
     exact h1
   have h18 := two_pow_eighteen_le_index hW2 hyy hbb hyb' (hKd _ y.2) (hKd _ b.2) hn hd hfd' hy1
@@ -117,10 +114,10 @@ theorem l34TorusCommFact_holds : L34TorusCommFact := by
       fixV (Subgroup.zpowers (y : MulAut W)) := by
     intro w hw
     obtain ⟨h1, h2⟩ := Subgroup.mem_inf.mp hw
-    rw [mem_fixV_zpowers] at h1 h2 ⊢
+    rw [mem_fixV_zpowers_iff_apply] at h1 h2 ⊢
     rw [hyt, MulAut.mul_apply, h2, h1]
   have hidx : (fixV (Subgroup.zpowers t')).index = (fixV (Subgroup.zpowers t)).index := by
-    rw [ht', fixV_conj, Subgroup.index_map_of_bijective (MulEquiv.bijective _)]
+    rw [ht', fixV_zpowers_conj, Subgroup.index_map_of_bijective (MulEquiv.bijective _)]
   have h1 : (fixV (Subgroup.zpowers (y : MulAut W))).index ≤
       (fixV (Subgroup.zpowers t) ⊓ fixV (Subgroup.zpowers t')).index :=
     Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite)

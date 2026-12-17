@@ -276,7 +276,7 @@ theorem not_charTwo_centralizer_statedSU3 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ 
     (SUgram_bar_one hUFD 3).trans (SUid_eq_statedSU hK 3)
   have hdet : ∀ g ∈ StatedSU 3 (p ^ 1) K,
       ((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 :=
-    fun g hg => det_eq_one_of_mem_statedSU hg
+    fun g hg => GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hg
   obtain ⟨A, rfl, hA2, hAs⟩ := exists_involution_lift (by simp) (StatedSU 3 (p ^ 1) K) hdet hs2 hs1
   have hA2m : ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *
       ((A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 := by

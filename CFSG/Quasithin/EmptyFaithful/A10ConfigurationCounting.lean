@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A1cTransfer
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Foundations.FactPrime
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -117,17 +118,6 @@ theorem ncard_conjClass_mul_card [Finite G] (K : Subgroup G) (x : G) :
   rw [h3] at h2
   rw [mul_comm]
   exact h2
-
-theorem mem_normalizer_of_normal {K : Type*} [Group K] (B : Subgroup K) [B.Normal] (g : K) :
-    g ∈ Subgroup.normalizer (B : Set K) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact Subgroup.Normal.conj_mem (H := B) x hx g
-  · intro hx
-    have := Subgroup.Normal.conj_mem (H := B) _ hx g⁻¹
-    simpa [mul_assoc] using this
 
 theorem mem_normalizer_inf_centralizer {K : Type*} [Group K] (B : Subgroup K) [B.Normal] {g u : K}
     (hgu : g * u = u * g) :
@@ -399,10 +389,5 @@ theorem not_mem_oTwoUpper_of_transfer [Finite G] {X H K : Subgroup G} (hHX : H �
   obtain ⟨n, hn, hng⟩ := hle hgO
   have : n = ⟨g, hHX hg⟩ := Subtype.ext hng
   exact hgN (this ▸ hn)
-
-theorem oTwoUpper_oTwoUpper (X : Subgroup G) : oTwoUpper (oTwoUpper X) = oTwoUpper X := by
-  refine le_antisymm (oTwoUpper_le _) ?_
-  refine (Subgroup.closure_le _).2 fun x hx => ?_
-  exact mem_oTwoUpper_of_odd (mem_oTwoUpper_of_odd hx.1 hx.2) hx.2
 
 end CFSG.Quasithin.A10

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeScLift
 public import CFSG.LieType.Chevalley.OddF4CosetDescent
 public import CFSG.Open.StatedCenterThree
+import CFSG.Mathlib.Algebra.Star.Rat
 
 set_option linter.unusedSectionVars false
 
@@ -13,14 +14,6 @@ namespace CFSG.LieType.SemisimpleCentralizers.HeldLang
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Minuscule
   CFSG.LieType.Steinberg.Isogeny CFSG.LieType.Steinberg.CentralExt.MinusculeClosed
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.Open
-
-theorem ringAut_pow_apply {K : Type} [Field K] (σ : K ≃+* K) (n : ℕ) (c : K) :
-    (σ ^ n) c = (⇑σ)^[n] c := by
-  induction n generalizing c with
-  | zero => rfl
-  | succ n ih =>
-    rw [pow_succ, Function.iterate_succ]
-    exact (ih _).trans rfl
 
 theorem ringAut_apply_eq_of_pow_three {K : Type} [Field K] (σ : K ≃+* K) (hσ : σ ^ 3 = 1) {z : K}
     (hz : z ^ 3 = 1) : σ z = z := by
@@ -198,7 +191,7 @@ theorem e6Isogeny_minBCAut (σ : K ≃+* K) (x : e6Data_valid.minGroup K) :
     e6Isogeny K (minBCAut σ x) = entrywiseAdjointAut Tag.E6 σ (e6Isogeny K x) := by
   refine Subtype.ext ?_
   rw [minBCAut_apply, e6Isogeny_minBC σ.toRingHom x, coe_entrywiseAdjointAut,
-    units_map_entrywiseHom_eq_baseChangeGL]
+    HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
 
 end Isog
 

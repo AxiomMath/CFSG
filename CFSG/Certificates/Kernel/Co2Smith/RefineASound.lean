@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.Spor.RawDefs
 public import CFSG.Monster.B.Co2.PermArr
 import CFSG.Certificates.Kernel.Fi22Snd.Colour
 import Mathlib.Algebra.BigOperators.Fin
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -35,7 +37,7 @@ private theorem initA_eq (n : Nat) (Ts pre : List Nat) :
 private theorem stepA_eq (n : Nat) (S : Nat → Nat) (Ts : List Nat) (C : Nat) :
     stepA n S Ts C = ∑ v ∈ Finset.range n, newColA Ts C (accA n S C) v * 2 ^ (32 * v) := by
   unfold stepA
-  rw [CFSG.KC.Pack.strictN_eq]
+  rw [KS.QMdlK.strictN_q]
   have h := foldN_add (f := fun v a => Nat.add a (Nat.shiftLeft (newColA Ts C (accA n S C) v)
     (Nat.mul (nat_lit 32) v))) (g := fun v => newColA Ts C (accA n S C) v * 2 ^ (32 * v))
     (fun v a => by
@@ -114,13 +116,6 @@ private theorem newColA_eq (Ts : List Nat) (C A v : Nat) :
   rw [← h]
   rfl
 
-private theorem foldl_congr {f g : Nat → Nat → Nat} : ∀ (l : List Nat) (a : Nat),
-    (∀ T ∈ l, ∀ a, f a T = g a T) → l.foldl f a = l.foldl g a
-  | [], _, _ => rfl
-  | T :: l, a, h => by
-    rw [List.foldl_cons, List.foldl_cons, h T List.mem_cons_self a]
-    exact foldl_congr l _ fun T' hT' => h T' (List.mem_cons_of_mem _ hT')
-
 private theorem newColA_congr {Ts : List Nat} {C A v w : Nat} (hc : cgA C v = cgA C w)
     (hT : ∀ T ∈ Ts, cgA C (pg 12 4095 T v) = cgA C (pg 12 4095 T w))
     (hA : A / 2 ^ (128 + 48 * v) % 2 ^ 48 = A / 2 ^ (128 + 48 * w) % 2 ^ 48) :
@@ -128,7 +123,7 @@ private theorem newColA_congr {Ts : List Nat} {C A v w : Nat} (hc : cgA C v = cg
   have hf : List.foldl (fun a T => (a * 1000003 + cgA C (pg 12 4095 T v) % 2147483629) %
       2147483629) (cgA C w % 2147483629) Ts = List.foldl (fun a T => (a * 1000003 +
       cgA C (pg 12 4095 T w) % 2147483629) % 2147483629) (cgA C w % 2147483629) Ts :=
-    foldl_congr Ts _ fun T hT' a => by rw [hT T hT']
+    foldl_congr_mem Ts _ fun T hT' a => by rw [hT T hT']
   rw [newColA_eq, newColA_eq, hc, hA, hf]
 
 private def nsA (n d : Nat) (R h : Nat → Nat) (p : Nat) : Nat :=
@@ -274,7 +269,7 @@ theorem colourA_inv {n d ng k : Nat} {R M S G : Nat → Nat} {Ts pre : List Nat}
     intro v
     have e1 : colourA n S Ts pre (k + 1) = stepA n S Ts (colourA n S Ts pre k) := by
       change strictN (colourA n S Ts pre k) (fun C => stepA n S Ts C) = _
-      rw [CFSG.KC.Pack.strictN_eq]
+      rw [KS.QMdlK.strictN_q]
     rw [e1]
     generalize colourA n S Ts pre k = C at ih ⊢
     rw [stepA_eq, cgA_packed (f := newColA Ts C (accA n S C)) (fun v _ => newColA_lt _ _ _ v),
@@ -300,7 +295,7 @@ theorem classA_of_classLA {n k x : Nat} {S : Nat → Nat} {Ts pre pts : List Nat
   induction xs with
   | nil => exact absurd he List.not_mem_nil
   | cons e xs ih =>
-    obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 h
+    obtain ⟨h1, h2⟩ := band_true.1 h
     rcases List.mem_cons.1 he with rfl | he
     · exact h1
     · exact ih he h2
@@ -341,7 +336,7 @@ theorem injColA_inj {n k : Nat} {S P : Nat → Nat} {Ts pre : List Nat}
       cgA (colourA n S Ts pre k) v = cgA (colourA n S Ts pre k) w → v = w := by
   unfold injColA at h
   rw [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨h1, h2⟩ := band_true.1 h
   exact inj_of_orderA (fun i hi => Nat.le_of_ble_eq_true (CFSG.KC.Pack.allN_spec h1 i hi))
     fun i hi => Nat.le_of_ble_eq_true (CFSG.KC.Pack.allN_spec h2 i hi)
 

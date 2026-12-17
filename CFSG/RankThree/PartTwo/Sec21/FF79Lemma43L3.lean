@@ -107,7 +107,7 @@ private theorem comm_val (c k : G3) :
     ((c * k * c⁻¹ * k⁻¹ : G3) : M3) = comm3 (c : M3) (k : M3) := by
   simp only [comm3, mul3_eq, Units.val_mul, inv_val]
 
-private theorem card_G3 : Nat.card G3 = 168 := card_GL32
+private theorem card_G3 : Nat.card G3 = 168 := LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL
 
 private theorem is2El_iff (x : G3) : Is2El x ↔ pow8 (x : M3) = 1 := by
   have key : x ^ 8 = 1 ↔ pow8 (x : M3) = 1 := by

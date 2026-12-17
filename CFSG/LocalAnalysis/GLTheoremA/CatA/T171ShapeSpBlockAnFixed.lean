@@ -50,7 +50,7 @@ theorem indAut_mem_inner_of_inducesInnerMod {G : Type} [Group G] {p : ℕ} {L : 
   show MulAut.conj (QuotientGroup.mk' (Subgroup.center (PQuot p L)) k) =
     chevAut p L ⟨a⁻¹, ha'⟩
   rw [chevAut, MonoidHom.comp_apply, ← hk]
-  exact (centerQuotient_conj k).symm
+  exact (ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj k).symm
 
 noncomputable def fixedRestrict {m : ℕ} {K : Type} [Field K] {x y : StatedSp m K}
     (h : Commute y x) :

@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.SecondPointWAux
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.SecondPointWStruct
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Lemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,7 +58,7 @@ theorem second_point_false (hS : Setting G) (_hU0 : FullCoreLocal G) (_hD1 : The
   have hSP : S ≤ (P : Subgroup G) := inf_le_left
   have hTP : T ≤ (P : Subgroup G) := hTS.trans hSP
   have hxS : x ∈ S := ⟨hxP, Subgroup.mem_centralizer_singleton_iff.mpr hux'.symm⟩
-  obtain ⟨t, htT, z, hzZ, hxtz⟩ := spw_mem_sup_of_commute
+  obtain ⟨t, htT, z, hzZ, hxtz⟩ := exists_mul_of_mem_sup_of_comm
     (fun a ha b hb => (hZT b hb a ha).symm) (hsup ▸ hxS : x ∈ T ⊔ Z)
   have htz : t * z = z * t := (hZT z hzZ t htT).symm
   have hpow : t ^ p * z ^ p = 1 := by
@@ -127,7 +131,7 @@ theorem second_point_false (hS : Setting G) (_hU0 : FullCoreLocal G) (_hD1 : The
     obtain ⟨n', hn', hψn'⟩ := typeII_frattini_ker ψ hcop hTp hj'
     have hhJ : (n' : G) ∈ J := n'.2
     have hhN : (n' : G) ∈ Subgroup.normalizer (T : Set G) := by
-      have := u3main_mem_normalizer_map hn'
+      have := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn'
       rwa [Subgroup.map_subgroupOf_eq_of_le hTJ] at this
     have hhu : (n' : G) * u = u * (n' : G) := Subgroup.mem_centralizer_singleton_iff.mp (hJC hhJ)
     have hhz : (n' : G) * z = z * (n' : G) := by
@@ -262,7 +266,7 @@ theorem spw_lift {p : ℕ} [Fact p.Prime] {P : Sylow p G} {u : G}
     exact hn
   obtain ⟨n', hn', hψn'⟩ := typeII_frattini_ker ψ hcop hTp hj'
   refine ⟨(n' : G), n'.2, ?_, ?_⟩
-  · have := u3main_mem_normalizer_map hn'
+  · have := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn'
     rwa [Subgroup.map_subgroupOf_eq_of_le hTJ] at this
   · exact hψn'
 
@@ -333,7 +337,7 @@ theorem second_point_false_ab (hS : Setting G) {p : ℕ} [Fact p.Prime] (h5 : 5 
       ∃ t' ∈ T, t' ^ p = 1 ∧ ∃ j : ℤ, y = t' * u ^ j := by
     intro y hyP hyp
     have hyS : y ∈ T ⊔ Z := by rw [hsup, hSP]; exact hyP
-    obtain ⟨t', ht', z', hz', hyz⟩ := spw_mem_sup_of_commute
+    obtain ⟨t', ht', z', hz', hyz⟩ := exists_mul_of_mem_sup_of_comm
       (fun a ha b hb => (hZT b hb a ha).symm) hyS
     have htz' : t' * z' = z' * t' := (hZT z' hz' t' ht').symm
     have hpow'' : t' ^ p * z' ^ p = 1 := by

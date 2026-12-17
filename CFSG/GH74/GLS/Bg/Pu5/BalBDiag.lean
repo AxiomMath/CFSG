@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecognition
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Shared.FeitThompson.OddOrderTheorem_9
 
 public section
 
@@ -20,25 +21,6 @@ theorem eq_bot_of_perfect_of_isSolvable {H : Type*} [Group H] (P : Subgroup H) (
   have h2 : commutator ↥P = ⊤ := Group.IsPerfect.commutator_eq_top
   rw [h2] at h1
   exact lt_irrefl _ h1
-
-theorem isSolvable_of_isCyclic_sylow_two {Q : Type*} [Group Q] [Finite Q] (T : Sylow 2 Q)
-    (hT : IsCyclic ↥(T : Subgroup Q)) : Group.IsSolvable Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, -, -, ⟨hn, hodd, hidx, -⟩, -⟩ := cyclic_sylow_normal_odd_complement T hT
-  have hO : Group.IsSolvable ↥(pPrimeCore 2 Q) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  have hQ2 : IsPGroup 2 (Q ⧸ pPrimeCore 2 Q) := by
-    obtain ⟨k, hk⟩ := T.isPGroup.exists_card_eq
-    refine IsPGroup.of_card (n := k) ?_
-    show (pPrimeCore 2 Q).index = 2 ^ k
-    rw [hidx]
-    exact hk
-  have : Group.IsNilpotent (Q ⧸ pPrimeCore 2 Q) := hQ2.isNilpotent
-  have hq : Group.IsSolvable (Q ⧸ pPrimeCore 2 Q) := inferInstance
-  exact Group.isSolvable_of_ker_le_range (pPrimeCore 2 Q).subtype (QuotientGroup.mk' (pPrimeCore 2 Q))
-    (by
-      intro x hx
-      rw [MonoidHom.mem_ker, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx
-      exact ⟨⟨x, hx⟩, rfl⟩)
 
 open QuaternionGroup in
 theorem quat_facts {n m : ℕ} (hn : n = 2 * m) (hm : 0 < m) :
@@ -152,7 +134,7 @@ theorem orderOf_eq_two_of_diag {L H : Type*} [Group L] [Finite L] [Group H] [Fin
     have := hu _ _ hu' hv'
     exact Subtype.ext (Subtype.ext (Subtype.ext this))
   rcases rank_one_two_cyclic_or_quaternion T.isPGroup hrank with hcyc | ⟨e, he1, ⟨ε⟩⟩
-  · exact hQnotsolv (isSolvable_of_isCyclic_sylow_two T hcyc)
+  · exact hQnotsolv (ComponentClassification.Asc75T4.RankOne.isSolvable_of_isCyclic_sylow T hcyc)
   · obtain ⟨e', rfl⟩ : ∃ e', e = e' + 1 := ⟨e - 1, by omega⟩
     obtain ⟨hq1, hq2, hq3, hq4, hq5, hq6, hq7⟩ :=
       quat_facts (n := 2 ^ (e' + 1)) (m := 2 ^ e') (by rw [pow_succ']) (by positivity)

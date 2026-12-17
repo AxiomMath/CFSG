@@ -2,6 +2,10 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.Data.Finite.Perm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -40,26 +44,6 @@ theorem mem_ker_normalizerToMulAut (J : Subgroup G) (g : Subgroup.normalizer (J 
     rw [← h x x.2]
     group
 
-theorem mem_normalizer_centralizer {J : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (J : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (J : Set G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx y hy
-    have hy' : g⁻¹ * y * g ∈ J := (Subgroup.mem_normalizer_iff''.1 hg y).1 hy
-    have h := hx _ hy'
-    calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-      _ = g * x * g⁻¹ * y := by group
-  · intro hx y hy
-    have hy' : g * y * g⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.1 hg y).1 hy
-    have h := hx _ hy'
-    calc y * x = g⁻¹ * ((g * y * g⁻¹) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by rw [h]
-      _ = x * y := by group
-
 theorem map_conj_eq_iff_mem_normalizer [Finite G] (J : Subgroup G) (g : G) :
     J.map (MulAut.conj g).toMonoidHom = J ↔ g ∈ Subgroup.normalizer (J : Set G) := by
   constructor
@@ -85,47 +69,7 @@ theorem map_conj_eq_iff_mem_normalizer [Finite G] (J : Subgroup G) (g : G) :
       refine ⟨g⁻¹ * x * g, (Subgroup.mem_normalizer_iff''.1 hg x).1 hx, ?_⟩
       simp [MulAut.conj_apply, mul_assoc]
 
-theorem map_conj_map_conj (J : Subgroup G) (a b : G) :
-    (J.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      J.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_conj_one (J : Subgroup G) : J.map (MulAut.conj (1 : G)).toMonoidHom = J := by
-  ext x
-  simp
-
 variable [Finite G]
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set Nr := Subgroup.normalizer (A : Set G)
-  have hAN : A ≤ Nr := Subgroup.le_normalizer
-  have : (A.subgroupOf Nr).Normal := Subgroup.normal_in_normalizer
-  have hc : ∀ Y : Subgroup G, Y ≤ Nr → Nat.card (Y.subgroupOf Nr) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv
-  have h1 := Subgroup.relIndex_mul_card (H := A.subgroupOf Nr) (K := B.subgroupOf Nr ⊔ A.subgroupOf Nr)
-  have h2 := Subgroup.relIndex_mul_card (H := A.subgroupOf Nr) (K := B.subgroupOf Nr)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : A.subgroupOf Nr ≤ _)] at h1
-  rw [inf_comm] at h2
-  have hsup : B.subgroupOf Nr ⊔ A.subgroupOf Nr = (A ⊔ B).subgroupOf Nr := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf Nr ⊓ A.subgroupOf Nr = (A ⊓ B).subgroupOf Nr := by
-    ext
-    simp [Subgroup.mem_subgroupOf, and_comm]
-  rw [hsup, hc _ (sup_le hAN hB), hc A hAN] at h1
-  rw [hinf, hc _ hB, hc _ (inf_le_left.trans hAN)] at h2
-  calc Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B)
-      = ((A.subgroupOf Nr).relIndex (B.subgroupOf Nr) * Nat.card A) *
-          Nat.card ↥(A ⊓ B) := by rw [h1]
-    _ = Nat.card A * ((A.subgroupOf Nr).relIndex (B.subgroupOf Nr) * Nat.card ↥(A ⊓ B)) := by
-          ring
-    _ = Nat.card A * Nat.card B := by rw [h2]
 
 theorem card_le_pow_factorization {p : ℕ} (hp : p.Prime) {P H : Subgroup G} (hPH : P ≤ H)
     (hP : IsPGroup p P) : Nat.card P ≤ p ^ (Nat.card H).factorization p := by
@@ -146,11 +90,11 @@ theorem card_le_three_of_le_centralizer (w : G) (hw : w ^ 3 = 1) (Q L : Subgroup
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set C := Subgroup.centralizer (Q : Set G) with hCdef
-  have hLC : L ≤ Subgroup.normalizer (C : Set G) := fun l hl => mem_normalizer_centralizer (hLQ hl)
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hLC
+  have hLC : L ≤ Subgroup.normalizer (C : Set G) := fun l hl => mem_normalizer_centralizer_of_mem (hLQ hl)
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hLC
   have hne : ∀ H : Subgroup G, Nat.card H ≠ 0 := fun H => Nat.card_pos.ne'
   have hf := congrArg (fun m => m.factorization 3) hprod
-  simp only [Nat.factorization_mul (hne _) (hne _), Finsupp.add_apply] at hf
+  simp only [Nat.factorization_mul (hne _) (hne _), add_apply] at hf
   have hsupG : (Nat.card ↥(C ⊔ L)).factorization 3 ≤ (Nat.card G).factorization 3 :=
     (Nat.factorization_le_iff_dvd (hne _) Nat.card_pos.ne').2 (Subgroup.card_subgroup_dvd_card _) 3
   have hinf : (Nat.card ↥(C ⊓ L)).factorization 3 ≤ 1 := by
@@ -197,7 +141,7 @@ theorem pow_card_dvd_of_commute (S : Finset (Subgroup G)) (d : ℕ)
     have hJM : J ≤ Subgroup.normalizer (M : Set G) := by
       have : J ≤ Subgroup.centralizer (M : Set G) := Subgroup.le_centralizer_iff.1 hMC
       exact this.trans (Subgroup.centralizer_le_normalizer _)
-    have hprod := card_sup_mul_card_inf_of_le_normalizer hJM
+    have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hJM
     have hrel := Subgroup.relIndex_mul_card (H := M) (K := J)
     have hcen : M.subgroupOf J ≤ Subgroup.center J := by
       intro x hx
@@ -230,9 +174,9 @@ theorem relIndex_dvd_card_mulAut (w : G) (Q L : Subgroup G) (S : Finset (Subgrou
   classical
   let act : L → S → S := fun g J => ⟨J.1.map (MulAut.conj (g : G)).toMonoidHom, hS g g.2 J J.2⟩
   have hact_mul : ∀ a b : L, ∀ J : S, act (a * b) J = act a (act b J) := fun a b J =>
-    Subtype.ext (by simp only [act, Subgroup.coe_mul]; exact (map_conj_map_conj J.1 b a).symm)
+    Subtype.ext (by simp only [act, Subgroup.coe_mul]; exact (Subgroup.map_conj_map_conj J.1 b a).symm)
   have hact_one : ∀ J : S, act 1 J = J := fun J =>
-    Subtype.ext (by simp only [act, OneMemClass.coe_one]; exact map_conj_one J.1)
+    Subtype.ext (by simp only [act, OneMemClass.coe_one]; exact map_conj_one' J.1)
   let φ : L →* Equiv.Perm S :=
     { toFun := fun g =>
         { toFun := act g
@@ -302,7 +246,7 @@ theorem relIndex_dvd_card_mulAut (w : G) (Q L : Subgroup G) (S : Finset (Subgrou
   have hKnorm : ∀ g ∈ L, g ^ n.factorial ∈ Subgroup.normalizer (K : Set G) := by
     intro g hg
     have h1 := hLQ (hpowN g hg)
-    have h2 := mem_normalizer_centralizer (hpowJ g hg J hJ)
+    have h2 := mem_normalizer_centralizer_of_mem (hpowJ g hg J hJ)
     rw [Subgroup.mem_normalizer_iff]
     intro x
     simp only [hKdef, Subgroup.mem_inf]

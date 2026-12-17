@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TypeF4Recognition
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6PartnerBasic
 public import CFSG.ClassicalInvolution.RouteD.TypeF4Nodes
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -66,7 +68,7 @@ theorem psi_longInv (hp2 : p ≠ 2) (d : ShapeCDict p f 3 Ω z) {j₀ : Subgroup
   have hss : s * s = 1 := by
     apply Models.SymplecticPairs.longBlock_injective (Fin.last 2)
     rw [h1, map_one]
-  rcases sl2_sq_eq_one h2 hss with h | h
+  rcases sl2_eq_one_or_neg_one_of_mul_self h2 hss with h | h
   · exfalso
     subst h
     rw [map_one, map_one] at hkw
@@ -101,12 +103,12 @@ theorem exists_visible_equiv_f4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClas
     psi_longInv hp2 d hj₀Y hj₀img hw₀.mem hw₀.orderOf_eq_two
   have hKvis : K ∈ centralizingMembers Ω {z * w₀, z} := by
     rw [centralizingMembers_mul_iff, mem_centralizingMembers_pair]
-    exact ⟨hKz, le_centralizer_of_commutes hKj₀ hw₀.mem⟩
+    exact ⟨hKz, Q3.Q3W.le_centralizer_of_commutes3 hKj₀ hw₀.mem⟩
   have hperf : ∀ R ∈ planeGroupSet (GaloisField p f) 3, R ≤ ⁅R, R⁆ := by
     rintro _ ⟨P, hP, rfl⟩
     exact planeGroup_perfect h4 (by norm_num) hP
   have hperf' : ∀ R ∈ planeGroupSet (GaloisField p f) 3, Group.IsPerfect ↥R := fun R hR =>
-    Subgroup.isPerfect_iff.mpr (le_antisymm (commutator_self_le _) (hperf R hR))
+    Subgroup.isPerfect_iff.mpr (le_antisymm (Subgroup.commutator_le_self _) (hperf R hR))
   have hmem : ∀ ρ : {R : Subgroup (StatedSp 3 (GaloisField p f)) //
       R ∈ planeGroupSet (GaloisField p f) 3 ∧
         R ≤ Subgroup.centralizer ({longInv (GaloisField p f) 3 (Fin.last 2)} : Set _)},
@@ -160,7 +162,7 @@ theorem exists_visible_equiv_f4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClas
     · exact iff_false_intro (not_commutes_self_of_isClassicalMember hz)
     · exact iff_true_intro (typeC_commutes_K_of_ne (by norm_num) hq hΩ hex hK hz hP1 d
         (hLz ρ') (hLK ρ'))
-    · exact iff_true_intro (commutes_symm (typeC_commutes_K_of_ne (by norm_num) hq hΩ hex hK hz
+    · exact iff_true_intro (Commutes.symm (typeC_commutes_K_of_ne (by norm_num) hq hΩ hex hK hz
         hP1 d (hLz ρ) (hLK ρ)))
     · show Commutes (Lof ρ) (Lof ρ') ↔ Commutes ρ.1 ρ'.1
       constructor
@@ -171,7 +173,7 @@ theorem exists_visible_equiv_f4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClas
       · intro h
         refine commutes_of_commutes_locImg hΩ hP1 (hLz ρ) (hLz ρ') ?_
         rw [hLimg ρ, hLimg ρ']
-        exact commutes_map_of_commutes _ h
+        exact commutes_map_hom _ h
   refine ⟨(Equiv.ofBijective ι ⟨hinj, hsurj⟩).symm, fun N N' => ?_, fun h => ?_⟩
   · have h1 : ι ((Equiv.ofBijective ι ⟨hinj, hsurj⟩).symm N) = N :=
       (Equiv.ofBijective ι ⟨hinj, hsurj⟩).apply_symm_apply N

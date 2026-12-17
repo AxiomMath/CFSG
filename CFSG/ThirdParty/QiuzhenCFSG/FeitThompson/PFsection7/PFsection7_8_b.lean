@@ -361,23 +361,6 @@ private theorem theorem_7_8_b_isIrreducibleOnGroup_of_isBook
     rw [hθeq]
     exact (Section1.standardizeRepresentation_character θRep g).symm
 
-private theorem theorem_7_8_b_isBook_of_isIrreducibleOnGroup
-    {G : Type u} [Group G] [Finite G]
-    {θ : Section1.ClassFunction G}
-    (hθ : Section1.IsIrreducibleCharacterOnGroup θ) :
-    Section1.IsBookIrreducibleCharacter θ := by
-  rcases hθ with ⟨n, θRep, hθ_irreducible, hθeq⟩
-  constructor
-  · refine ⟨ULift.{u} (Fin n → ℂ), inferInstance, inferInstance, inferInstance,
-      Section1.uliftRepresentation (G := G) (V := Fin n → ℂ) θRep, ?_⟩
-    ext g
-    simpa [hθeq] using
-      (Section1.uliftRepresentation_character
-        (G := G) (V := Fin n → ℂ) (rho := θRep) g).symm
-  · rw [hθeq]
-    exact (Theory.Character.irreducible_iff_character_norm_one (ρ := θRep)).1
-      hθ_irreducible
-
 private theorem theorem_7_8_b_complete_family_index_of_book
     {G : Type u} {ι : Type v} [Group G] [Finite G] [Fintype ι]
     {χ : ι → Theory.Character.ConjClassFunction G}
@@ -447,19 +430,6 @@ private theorem theorem_7_8_b_induced_contribution_eq_orbit_normSq_sum_book
   rw [hθeq]
   exact theorem_7_8_b_induced_contribution_eq_orbit_normSq_sum H θRep
     hθ_irreducible
-
-private theorem theorem_7_8_b_conjugateOrbitConj_injective
-    {G : Type u} [Group G]
-    (H : Subgroup G) [H.Normal]
-    (θ : Section1.ClassFunction H) :
-    Function.Injective (Section1.conjugateOrbitConj H θ) := by
-  intro i j hij
-  revert hij
-  refine Quotient.inductionOn₂ i j ?_
-  intro x y hxy
-  apply Quotient.sound
-  change Section1.conjugateOnNormal H θ x = Section1.conjugateOnNormal H θ y
-  simpa [Section1.conjugateOrbitConj] using hxy
 
 private theorem theorem_7_8_b_conjugateOrbitConj_book
     {G : Type u} [Group G] [Finite G]
@@ -730,7 +700,7 @@ private theorem theorem_7_8_b_member_contribution_eq_complete_fiber
   let orbitFintype :
       Fintype (Section1.conjugateOrbitIndex (H.subgroupOf L) θ) :=
     Fintype.ofFinite _
-  have hθ_book := theorem_7_8_b_isBook_of_isIrreducibleOnGroup hθ_irreducible
+  have hθ_book := Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hθ_irreducible
   have hcontrib := theorem_7_8_b_induced_contribution_eq_orbit_normSq_sum_book
     (H.subgroupOf L) hθ_book
   have horbit := theorem_7_8_b_orbit_normSq_sum_eq_complete_fiber
@@ -1133,12 +1103,12 @@ public theorem theorem_7_8_b_component_norm_of_weightedSum_norm
           (p - γ + (a : ℂ) • W) =
         2 + (a : ℂ) * star (a : ℂ) * Section1.scalarProduct G W W -
           (a : ℂ) - star (a : ℂ) := by
-    rw [Section1.scalarProduct_add_left, Section5.scalarProduct_add_right,
-      Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-      Section5.scalarProduct_sub_right, Section1.scalarProduct_smul_left,
+    rw [Section1.scalarProduct_add_left, Section3.sp_add_right,
+      Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+      Section5.scalarProduct_sub_right_pf53, Section1.scalarProduct_smul_left,
       Section1.scalarProduct_smul_right]
-    rw [Section5.scalarProduct_sub_left, Section5.scalarProduct_add_right,
-      Section5.scalarProduct_sub_right, Section1.scalarProduct_smul_right]
+    rw [Section5.scalarProduct_sub_left_pf53, Section3.sp_add_right,
+      Section5.scalarProduct_sub_right_pf53, Section1.scalarProduct_smul_right]
     rw [hpp, hpγ, hγp, hγγ, hpW, hWp, hWγ, hγW]
     ring
   unfold Section5.cfNormSq
@@ -1393,7 +1363,7 @@ private theorem theorem_7_8_b_tail_coefficient
         _ = (φ 1)⁻¹ *
             (φ 1 * Section1.scalarProduct G (ν ζ) (ν ζ) -
               ζ 1 * Section1.scalarProduct G (ν φ) (ν ζ)) := by
-              rw [hνcombo, Section5.scalarProduct_sub_left,
+              rw [hνcombo, Section5.scalarProduct_sub_left_pf53,
                 Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_left]
         _ = 1 := by
               rw [hνζζ, hνφζ]
@@ -1416,7 +1386,7 @@ private theorem theorem_7_8_b_tail_coefficient
         _ = (φ 1)⁻¹ *
             (φ 1 * Section1.scalarProduct G (ν χ) (ν ζ) -
               χ 1 * Section1.scalarProduct G (ν φ) (ν ζ)) := by
-              rw [hνcombo, Section5.scalarProduct_sub_left,
+              rw [hνcombo, Section5.scalarProduct_sub_left_pf53,
                 Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_left]
         _ = 0 := by
               rw [hνχζ, hνφζ]
@@ -1472,7 +1442,7 @@ private theorem theorem_7_8_b_beta_zeta_scalar_from_decomposition
             rw [hβraw]
     _ = (a : ℂ) - 1 := by
           rw [Section1.scalarProduct_add_left, Section1.scalarProduct_add_left,
-            Section5.scalarProduct_sub_left, Section1.scalarProduct_smul_left]
+            Section5.scalarProduct_sub_left_pf53, Section1.scalarProduct_smul_left]
           rw [hpζ, hνζζ, hWζ, hrζ]
           ring
 
@@ -1521,21 +1491,6 @@ private theorem theorem_7_8_b_principal_coefficient
           rw [Section1.scalarProduct_add_left, hβζ, htail_one]
           ring_nf
 
-set_option backward.isDefEq.respectTransparency false in
-private theorem theorem_7_8_b_principalCharacter_irreducible
-    {G : Type u} [Group G] [Finite G] :
-    Section1.IsIrreducibleCharacterOnGroup (Section1.principalCharacter G) := by
-  let T : Representation ℂ G (Fin 1 → ℂ) := Representation.trivial ℂ G (Fin 1 → ℂ)
-  refine ⟨1, T, ?_, ?_⟩
-  · rw [Representation.irreducible_iff_isSimpleModule_asModule, isSimpleModule_iff]
-    refine is_simple_module_of_finrank_eq_one
-      (K := ℂ) (A := MonoidAlgebra ℂ G)
-      (V := T.asModule) ?_
-    change Module.finrank ℂ (Fin 1 → ℂ) = 1
-    simp
-  · ext g
-    simp [T, Section1.principalCharacter, Representation.character, Representation.trivial]
-
 private theorem theorem_7_8_b_orderedInducedFamilyEnumeration
     {G : Type u} [Group G] [Finite G]
     {A : Set G} {L H : Subgroup G} {K : G → Subgroup G}
@@ -1567,7 +1522,7 @@ private theorem theorem_7_8_b_orderedInducedFamilyEnumeration
   have hprincipalT : principalInducedCharacter L H ∈ T := by
     apply (hT (principalInducedCharacter L H)).2
     refine ⟨Section1.principalCharacter (H.subgroupOf L),
-      theorem_7_8_b_principalCharacter_irreducible, ?_⟩
+      Section3.principalCharacter_isIrreducibleCharacterOnGroup, ?_⟩
     rfl
   rcases theorem_7_8_degree_zero_combo_mem_integerSpanOn h78orig hφS with
     ⟨m, hm_ne, hdegφ, _hcombo⟩
@@ -1696,23 +1651,6 @@ expansion to Lean. -/
       η (Fin.succ iβ) = principalInducedCharacter L H ∧
       η (Fin.succ iζ) = ζ
 
-/-- Remaining PF `(7.7)` source basis package for an induced-family
-enumeration.
-
-The ordered `(7.8.b)` adapter now proves the finite enumeration and marked
-indices.  This is the isolated textbook basis construction from `(7.7)`:
-for `ψᵢ = ηᵢ - dᵢη₀`, prove support on `H#`, diagonal scalar products,
-detection on `H#`, and the support norm expansion. -/
-public theorem theorem_7_8_b_projectionBasisPackage_source_bridge
-    {G : Type u} [Group G] [Finite G]
-    {A : Set G} {L H : Subgroup G} {K : G → Subgroup G}
-    {T : Finset (Section1.ClassFunction L)} {n : ℕ}
-    {η : Fin (n + 1) → Section1.ClassFunction L} {d : Fin n → ℂ}
-    (h76 : hypothesis_7_6_statement A L H K T)
-    (henum : inducedFamilyEnumeration T η d) :
-    projectionBasisPackage A L H η d := by
-  exact projectionBasisPackage_of_inducedFamilyEnumeration_source_bridge h76 henum
-
 /-- Source construction of the ordered PF `(7.7)` basis used by `(7.8.b)`.
 
 This is the remaining textbook basis/enumeration step: pick the first
@@ -1738,9 +1676,9 @@ public theorem theorem_7_8_b_orderedProjectionBasisData_source_bridge
     ⟨n, η, d, iβ, iζ, henum, hη0S, hη0neζ, hiβζ, hiβ, hiζ⟩
   have hbasis :
       projectionBasisPackage A L H η d :=
-    theorem_7_8_b_projectionBasisPackage_source_bridge
+    projectionBasisPackage_of_inducedFamilyEnumeration_source_bridge
       (A := A) (L := L) (H := H) (K := K) (T := T)
-      (η := η) (d := d) h76 henum
+      (ζ := η) (d := d) h76 henum
   exact ⟨n, η, d, iβ, iζ, henum, hbasis, hη0S, hη0neζ, hiβζ, hiβ, hiζ⟩
 
 /-- Source construction of the marked `(7.7)` projection data used by PF
@@ -2046,13 +1984,13 @@ public theorem theorem_7_8_b
       exact hswap.symm.trans hstarzero
     have hcr : Section1.scalarProduct G c r = 0 := by
       dsimp [c, p, γ, W]
-      rw [Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left,
+      rw [Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left_pf53,
         Section1.scalarProduct_smul_left]
       rw [hpr, hγr, hWr]
       simp
     have hrc : Section1.scalarProduct G r c = 0 := by
       dsimp [c, p, γ, W]
-      rw [Section5.scalarProduct_add_right, Section5.scalarProduct_sub_right,
+      rw [Section3.sp_add_right, Section5.scalarProduct_sub_right_pf53,
         Section1.scalarProduct_smul_right]
       rw [hrp, hrγ, hrW]
       simp
@@ -2162,13 +2100,13 @@ public theorem theorem_7_8_b_remainder_bound
     exact hswap.symm.trans hstarzero
   have hcr : Section1.scalarProduct G c r = 0 := by
     dsimp [c, p, γ, W]
-    rw [Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left,
+    rw [Section1.scalarProduct_add_left, Section5.scalarProduct_sub_left_pf53,
       Section1.scalarProduct_smul_left]
     rw [hpr, hγr, hWr]
     simp
   have hrc : Section1.scalarProduct G r c = 0 := by
     dsimp [c, p, γ, W]
-    rw [Section5.scalarProduct_add_right, Section5.scalarProduct_sub_right,
+    rw [Section3.sp_add_right, Section5.scalarProduct_sub_right_pf53,
       Section1.scalarProduct_smul_right]
     rw [hrp, hrγ, hrW]
     simp

@@ -10,18 +10,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77 CFSG.RankThreeCoreUniqueness CFSG.RankThreeCoreUniqueness.Helpers
 open scoped commutatorElement
 
-theorem le_oddCoreOf_of_le_of_odd {Y : Type} [Group Y] {M N : Subgroup Y} (hNM : N ≤ M)
-    (hn : M ≤ Subgroup.normalizer (N : Set Y)) (hodd : Odd (Nat.card N)) : N ≤ oddCoreOf M := by
-  have hnorm : (N.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNM).mpr hn
-  have hodd' : Odd (Nat.card ↥(N.subgroupOf M)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNM).toEquiv]
-  have hle : N.subgroupOf M ≤ classicalInvolutionOddCore ↥M := by
-    unfold classicalInvolutionOddCore
-    exact le_sSup ⟨hnorm, hodd'⟩
-  intro x hx
-  exact ⟨⟨x, hNM hx⟩, hle hx, rfl⟩
-
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
   {K : Subgroup G} {z : G} {S : Sylow 2 G} {W : Subgroup G}
 

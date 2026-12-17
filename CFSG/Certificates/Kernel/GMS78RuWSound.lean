@@ -41,6 +41,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Bool
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -48,23 +49,10 @@ namespace CFSG.KC.GMSW
 
 open CFSG.KC.Ord
 
-theorem andB_eq_true {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
-
-theorem blt_true {a b : Nat} (h : a < b) : Nat.blt a b = true := by
-  rw [Nat.blt_eq]
-  exact h
-
-theorem blt_false {a b : Nat} (h : ¬ a < b) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · rw [Nat.blt_eq] at e
-    exact absurd e h
-
 theorem letEq_eq : ∀ {x y : Nat × Bool}, letEq x y = true → x = y
   | (g, s), (h, t), e => by
     have e' : andB (Nat.beq g h) (Bool.rec (motive := fun _ => Bool) (notB t) t s) = true := e
-    obtain ⟨h1, h2⟩ := andB_eq_true.1 e'
+    obtain ⟨h1, h2⟩ := KS.SlpPc.slw_and.1 e'
     rw [Nat.eq_of_beq_eq_true h1]
     cases s <;> cases t <;> first | rfl | exact absurd h2 (by decide)
 
@@ -74,7 +62,7 @@ theorem wordEq_eq : ∀ {u v : List (Nat × Bool)}, wordEq u v = true → u = v
   | _ :: _, [], e => by simp [wordEq] at e
   | x :: u, y :: v, e => by
     have e' : andB (letEq x y) (wordEq u v) = true := e
-    obtain ⟨h1, h2⟩ := andB_eq_true.1 e'
+    obtain ⟨h1, h2⟩ := KS.SlpPc.slw_and.1 e'
     rw [letEq_eq h1, wordEq_eq h2]
 
 theorem relsEqK_eq : ∀ {a b : List (List (Nat × Bool))}, relsEqK a b = true → a = b
@@ -83,7 +71,7 @@ theorem relsEqK_eq : ∀ {a b : List (List (Nat × Bool))}, relsEqK a b = true �
   | _ :: _, [], e => by simp [relsEqK] at e
   | u :: a, v :: b, e => by
     have e' : andB (wordEq u v) (relsEqK a b) = true := e
-    obtain ⟨h1, h2⟩ := andB_eq_true.1 e'
+    obtain ⟨h1, h2⟩ := KS.SlpPc.slw_and.1 e'
     rw [wordEq_eq h1, relsEqK_eq h2]
 
 theorem relsAll_spec {RB : Nat → Nat} {mul : Nat → Nat → Nat} {rels : List (List (Nat × Bool))}
@@ -93,7 +81,7 @@ theorem relsAll_spec {RB : Nat → Nat} {mul : Nat → Nat → Nat} {rels : List
   | k + 1, h, i, hi => by
     have h' : andB (relsAll RB mul rels L ONE lo k) (relOK RB mul rels L ONE (Nat.add lo k)) =
       true := h
-    obtain ⟨h1, h2⟩ := andB_eq_true.1 h'
+    obtain ⟨h1, h2⟩ := KS.SlpPc.slw_and.1 h'
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact relsAll_spec h1 i hi
     · exact h2
@@ -106,7 +94,7 @@ theorem relsAll_add {RB : Nat → Nat} {mul : Nat → Nat → Nat} {rels : List 
   | b + 1, h => by
     have h' : andB (relsAll RB mul rels L ONE (lo + a) b)
         (relOK RB mul rels L ONE (Nat.add (lo + a) b)) = true := h
-    obtain ⟨h1, h2⟩ := andB_eq_true.1 h'
+    obtain ⟨h1, h2⟩ := KS.SlpPc.slw_and.1 h'
     change andB (relsAll RB mul rels L ONE lo (a + b)) (relOK RB mul rels L ONE (lo + (a + b))) =
       true
     rw [relsAll_add ha h1, ← Nat.add_assoc]
@@ -126,7 +114,7 @@ theorem relsNeAll_spec {RB : Nat → Nat} {mul : Nat → Nat → Nat} {rels : Li
   | k + 1, h, i, hi => by
     have h' : andB (relsNeAll RB mul rels L ONE lo k) (relNeOK RB mul rels L ONE (Nat.add lo k)) =
       true := h
-    obtain ⟨h1, h2⟩ := andB_eq_true.1 h'
+    obtain ⟨h1, h2⟩ := KS.SlpPc.slw_and.1 h'
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact relsNeAll_spec h1 i hi
     · exact h2
@@ -139,7 +127,7 @@ theorem relsNeAll_add {RB : Nat → Nat} {mul : Nat → Nat → Nat} {rels : Lis
   | b + 1, h => by
     have h' : andB (relsNeAll RB mul rels L ONE (lo + a) b)
         (relNeOK RB mul rels L ONE (Nat.add (lo + a) b)) = true := h
-    obtain ⟨h1, h2⟩ := andB_eq_true.1 h'
+    obtain ⟨h1, h2⟩ := KS.SlpPc.slw_and.1 h'
     change andB (relsNeAll RB mul rels L ONE lo (a + b))
       (relNeOK RB mul rels L ONE (lo + (a + b))) = true
     rw [relsNeAll_add ha h1, ← Nat.add_assoc]
@@ -151,13 +139,6 @@ theorem relsNeAll_join {RB : Nat → Nat} {mul : Nat → Nat → Nat} {rels : Li
     relsNeAll RB mul rels L ONE lo c = true := by
   subst h1 h2
   exact relsNeAll_add ha hb
-
-theorem lenL_eq {α : Type} : ∀ l : List α, lenL l = l.length
-  | [] => rfl
-  | _ :: l => by
-    change Nat.succ (lenL l) = _
-    rw [lenL_eq l]
-    rfl
 
 theorem exists_nthRel : ∀ {rels : List (List (Nat × Bool))} {v}, v ∈ rels →
     ∃ r < lenRels rels, nthRel rels r = v
@@ -239,7 +220,7 @@ theorem relsAll_of_forall {RB : Nat → Nat} {mul : Nat → Nat → Nat}
   | 0, _ => rfl
   | k + 1, h => by
     change andB (relsAll RB mul rels L ONE 0 k) (relOK RB mul rels L ONE (0 + k)) = true
-    rw [andB_eq_true, Nat.zero_add]
+    rw [KS.SlpPc.slw_and, Nat.zero_add]
     exact ⟨relsAll_of_forall fun j hj => h j (by omega), h k (by omega)⟩
 
 theorem sgnWordK_eq : ∀ w : List Int, sgnWordK w = w.map sgnLetK
@@ -333,7 +314,7 @@ theorem imgLetK_of_ne {z : Int} (h : imgLetK z ≠ badLet) :
   · have e : imgLetK (Int.ofNat n) = Bool.rec (motive := fun _ => Nat × Bool) badLet
         (Nat.div n 2, Nat.beq (Nat.mod n 2) 0) (Nat.blt n 4) := rfl
     by_cases hn : n < 4
-    · rw [e, blt_true hn]
+    · rw [e, blt_t hn]
       exact ⟨Int.natCast_nonneg n, by simpa using hn, rfl⟩
     · rw [e, blt_false hn] at h
       exact absurd rfl h
@@ -344,7 +325,7 @@ theorem codeLetK_of_ne {c : Nat} (h : codeLetK c ≠ badLet) :
   have e : codeLetK c = Bool.rec (motive := fun _ => Nat × Bool) badLet
       (Nat.add (Nat.div c 2) 2, Nat.beq (Nat.mod c 2) 0) (Nat.blt c 14) := rfl
   by_cases hc : c < 14
-  · rw [e, blt_true hc]
+  · rw [e, blt_t hc]
     exact ⟨hc, rfl⟩
   · rw [e, blt_false hc] at h
     exact absurd rfl h
@@ -355,7 +336,7 @@ theorem natLetK_of_ne {l : Nat × Bool} (h : natLetK l ≠ badLet) :
   have e : natLetK (k, s) = Bool.rec (motive := fun _ => Nat × Bool) badLet
       (Nat.add k 2, s) (Nat.blt k 7) := rfl
   by_cases hk : k < 7
-  · rw [e, blt_true hk]
+  · rw [e, blt_t hk]
     exact ⟨hk, rfl⟩
   · rw [e, blt_false hk] at h
     exact absurd rfl h
@@ -367,7 +348,7 @@ theorem sgnLetK_of_ne {z : Int} (h : sgnLetK z ≠ badLet) :
   · have e : sgnLetK (Int.ofNat n) = Bool.rec (motive := fun _ => Nat × Bool) badLet
         (Nat.succ n, true) (andB (Nat.blt 0 n) (Nat.blt n 8)) := rfl
     by_cases hn : 0 < n ∧ n < 8
-    · rw [e, blt_true hn.1, blt_true hn.2]
+    · rw [e, blt_t hn.1, blt_t hn.2]
       have hp : (0 : Int) < Int.ofNat n := by simpa using hn.1
       refine ⟨by simp; omega, by simp; omega, ?_⟩
       simp only [hp, ↓reduceIte]
@@ -377,7 +358,7 @@ theorem sgnLetK_of_ne {z : Int} (h : sgnLetK z ≠ badLet) :
       omega
     · have hb : andB (Nat.blt 0 n) (Nat.blt n 8) = false := by
         by_cases h1 : 0 < n
-        · rw [blt_true h1, blt_false (by omega)]
+        · rw [blt_t h1, blt_false (by omega)]
           rfl
         · rw [blt_false h1]
           rfl
@@ -386,7 +367,7 @@ theorem sgnLetK_of_ne {z : Int} (h : sgnLetK z ≠ badLet) :
   · have e : sgnLetK (Int.negSucc n) = Bool.rec (motive := fun _ => Nat × Bool) badLet
         (Nat.add n 2, false) (Nat.blt n 7) := rfl
     by_cases hn : n < 7
-    · rw [e, blt_true hn]
+    · rw [e, blt_t hn]
       refine ⟨Int.negSucc_ne_zero n, by simp; omega, ?_⟩
       have hp : ¬ (0 : Int) < Int.negSucc n := by simp
       simp only [hp, ↓reduceIte]

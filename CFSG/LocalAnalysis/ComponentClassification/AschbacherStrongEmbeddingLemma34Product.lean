@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Minimal
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,25 +44,9 @@ theorem centralizer_conj_ne_top {y : G} (hy : y ∉ Subgroup.center G) (k : G) :
   simp only [mul_assoc, mul_inv_cancel_left, mul_inv_cancel, mul_one] at this
   exact this
 
-omit [Finite G] in
-theorem centralizer_le_of_conj {H : Subgroup G} {y k : G} (hk : k ∈ H)
-    (hK : Subgroup.centralizer ({k⁻¹ * y * k} : Set G) ≤ H) :
-    Subgroup.centralizer ({y} : Set G) ≤ H := by
-  rw [centralizer_conj_eq] at hK
-  intro x hx
-  have hx' := hK (mem_rightConjugate_conj (g := k) hx)
-  have := H.mul_mem (H.mul_mem hk hx') (H.inv_mem hk)
-  simpa only [mul_assoc, mul_inv_cancel, mul_one, mul_inv_cancel_left] using this
-
 section Swap
 
 variable {t : G}
-
-omit [Finite G] in
-theorem conj_mul_conj (htt : t * t = 1) (p q : G) :
-    t * (p * q) * t = (t * p * t) * (t * q * t) := by
-  calc t * (p * q) * t = t * p * (t * t) * q * t := by rw [htt, mul_one]; group
-    _ = (t * p * t) * (t * q * t) := by group
 
 @[expose] def swapTwistHom (hc : ⁅A₁, A₂⁆ = ⊥) (htt : t * t = 1)
     (hs₁ : rightConjugate A₁ t = A₂) : A₁ →* G where
@@ -71,7 +58,7 @@ theorem conj_mul_conj (htt : t * t = 1) (p q : G) :
     change (b : G) * d * (t * ((b : G) * d) * t) = (b : G) * (t * b * t) * ((d : G) * (t * d * t))
     have hdb : (d : G) * (t * b * t) = t * b * t * d :=
       (commute_of_comm hc d.2 (conj_mem_two_of_swap htt hs₁ b.2)).eq
-    rw [conj_mul_conj htt]
+    rw [tconj_mul htt]
     calc (b : G) * d * ((t * b * t) * (t * d * t))
         = (b : G) * ((d : G) * (t * b * t)) * (t * d * t) := by group
       _ = (b : G) * (t * b * t * d) * (t * d * t) := by rw [hdb]
@@ -233,7 +220,7 @@ theorem fixesOnly_of_mul {a₁ a₂ : G} (ha₁ : a₁ ∈ A₁) (ha₁2 : order
     by_contra hI
     have hIS : A₁ ⊓ A₂ ≤ (S : Subgroup G) := inf_le_left.trans h.le_one
     have htN : t ∈ Subgroup.normalizer ((A₁ ⊓ A₂ : Subgroup G) : Set G) := by
-      rw [← rightConjugate_eq_self_iff, rightConjugate_inf_eq, hs₁, hs₂, inf_comm]
+      rw [← rightConjugate_eq_self_iff, AschbacherTheorem3.rightConjugate_inf, hs₁, hs₂, inf_comm]
     obtain ⟨b, hb, hb1, hbt⟩ := exists_commute_of_mem_normalizer S.isPGroup hIS hI htS htN
     exact hb1 (hfix (Or.inl hb.1) hbt)
   set R := (swapTwistHom h.comm htt hs₁).range with hRdef
@@ -265,9 +252,9 @@ theorem fixesOnly_of_mul {a₁ a₂ : G} (ha₁ : a₁ ∈ A₁) (ha₁2 : order
     exact h1
   have hB := h.conj g'
   have hB12 : ¬ rightConjugate A₁ g' ≤ rightConjugate A₂ g' := by
-    rw [rightConjugate_le_rightConjugate_iff]; exact m.not_le₁₂
+    rw [AS81.rightConjugate_le_iff]; exact m.not_le₁₂
   have hB21 : ¬ rightConjugate A₂ g' ≤ rightConjugate A₁ g' := by
-    rw [rightConjugate_le_rightConjugate_iff]; exact m.not_le₂₁
+    rw [AS81.rightConjugate_le_iff]; exact m.not_le₂₁
   have hRstab : R ≤ pairStabilizer (rightConjugate A₁ g') (rightConjugate A₂ g') :=
     hRT.trans (by rw [← coe_conjSylow]; exact hB.sylow_le_pairStabilizer hB12 hB21)
   obtain ⟨y₀, hy₀R, hy₀1, hy₀N⟩ := exists_mem_normalizer_of_four_le hRstab

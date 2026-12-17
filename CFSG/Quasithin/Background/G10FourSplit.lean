@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.G10FourSetup
 import CFSG.Quasithin.Background.G10FourGL
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -71,8 +73,8 @@ theorem transGroup_mul_self (hfaith : FaithfulOn H U) {a : V} {y : GLV V}
   rw [map_sub] at h1
   rw [mul_apply_eq_comp]
   have h2 : y (y u) = (y u - u) + y u := by rw [← h1]; abel
-  rw [h2, sub_add_eq_add_sub, g10Four_add_self, zero_sub]
-  exact neg_eq_of_add_eq_zero_left (g10Four_add_self u)
+  rw [h2, sub_add_eq_add_sub, add_self_V, zero_sub]
+  exact neg_eq_of_add_eq_zero_left (add_self_V u)
 
 theorem transGroup_isPGroup (hfaith : FaithfulOn H U) (a : V) :
     IsPGroup 2 ↥(transGroup H U hUH a) := fun y => ⟨1, by

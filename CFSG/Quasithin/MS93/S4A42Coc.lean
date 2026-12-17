@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.ML3Sec
 public import CFSG.Quasithin.MS93.S32Basic
 public import CFSG.Quasithin.MS93.S4AVtx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -173,8 +176,8 @@ theorem mem_pCoreOf_of_centralizer_Uq {m : G} (hm : m ∈ M)
     m ∈ pCoreOf 2 M := by
   have hDn : M ≤ Subgroup.normalizer
       ((M ⊓ Subgroup.centralizer (Uq M T L : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer
-      (le_normalizer_centralizer (le_normalizer_Uq h.le_normalizer))
+    le_normalizer_inf' Subgroup.le_normalizer
+      (le_normalizer_centralizer_of_le_normalizer (le_normalizer_Uq h.le_normalizer))
   refine h.mem_pCoreOf_of_rel hDn (fun hLD => h.not_le_centralizer_of_Uq_le le_rfl
     (hLD.trans inf_le_right)) hm h2 fun l hl => ?_
   have hlm : l * m⁻¹ * l⁻¹ ∈ M ⊓ Subgroup.centralizer (Uq M T L : Set G) :=
@@ -193,7 +196,7 @@ theorem mem_qv_of_centralizer_uloc {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ �
   obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hδ
   rw [stab_eq_map_vEmb h.le g] at hk
   obtain ⟨m, -, rfl⟩ := hk
-  have hU := puTrans_eq_map_vEmb h.le (S4A.Uq_normal h) g
+  have hU := puTrans_eq_map_vEmb h.le (S36.Uq_normal h) g
   have hmc : (m : G) ∈ Subgroup.centralizer (Uq M T L : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro u hu
@@ -211,7 +214,7 @@ theorem mem_qv_of_centralizer_uloc {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ �
   have hmO := mem_pCoreOf_of_centralizer_Uq h m.2 hmc ⟨e, hm2⟩
   rw [h.qv_eq ((PU.isMVtx_smul _ g _).2 (PU.isMVtx_baseA _)),
     puTrans_eq_map_vEmb h.le (Subgroup.normal_subgroupOf_iff_le_normalizer
-      (pCoreOf_le' M) |>.2 (le_normalizer_pCoreOf M)) g]
+      (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M) |>.2 (AGLEmbeddingD2.le_normalizer_twoCore M)) g]
   exact ⟨m, Subgroup.mem_subgroupOf.mpr hmO, rfl⟩
 
 end TwoElt
@@ -262,11 +265,6 @@ theorem eq_top_of_forall_mulVec_mem {W : Submodule F (Fin 3 → F)} {v : Fin 3 �
       hg₂]
   rw [← hgu]
   exact hW _
-
-theorem odd_nsmul_eq [CharP F 2] {n : ℕ} (hn : Odd n) (v : Fin 3 → F) : n • v = v := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [add_nsmul, one_nsmul, mul_nsmul, two_nsmul, CharTwo.add_self_eq_zero, nsmul_zero,
-    zero_add]
 
 theorem exists_pow_involution {Γ : Type*} [Monoid Γ] {s : Γ} (hs : s ≠ 1) {e : ℕ}
     (he : s ^ 2 ^ e = 1) : ∃ j : ℕ, (s ^ 2 ^ j) * (s ^ 2 ^ j) = 1 ∧ s ^ 2 ^ j ≠ 1 := by

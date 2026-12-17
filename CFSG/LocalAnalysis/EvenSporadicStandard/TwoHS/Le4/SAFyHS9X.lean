@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyHInspect
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyHAbs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyHDec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyHS9
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -16,7 +17,7 @@ open scoped Finset
 
 theorem card_support_of_even_involution {β : Type*} [Fintype β] [DecidableEq β]
     (hβ : Fintype.card β = 5) {u : Perm β} (h1 : u ≠ 1) (h2 : u * u = 1) (h3 : sign u = 1) :
-    #u.support = 4 := by
+    #u.supportFinset = 4 := by
   have hord : orderOf u = 2 := orderOf_eq_prime (by rwa [pow_two]) h1
   obtain ⟨n, hn⟩ := cycleType_prime_order (σ := u) (by rw [hord]; exact Nat.prime_two)
   rw [hord] at hn
@@ -63,15 +64,15 @@ theorem s9_inspect (h : LocalPair τ D S eD eS) (hα : Fintype.card α = 9) {d s
     by_cases hx : τ x = x
     · exact Or.inl (fix_of_mem_left h hα hd' hx)
     · exact Or.inr (ofSubtype_apply_of_not_mem _ hx)
-  have h1 : #(d * s).support =
-      #d'.support + #(ofSubtype (fixRestrict τ ⟨s, hsC⟩)).support := by
+  have h1 : #(d * s).supportFinset =
+      #d'.supportFinset + #(ofSubtype (fixRestrict τ ⟨s, hsC⟩)).supportFinset := by
     rw [hds]
-    exact hdisj.card_support_mul
-  have h2 : #(ofSubtype (fixRestrict τ ⟨s, hsC⟩)).support = 4 := by
-    rw [support_ofSubtype, Finset.card_map, hcard4]
-  have h3 : 2 ≤ #d'.support := two_le_card_support_of_ne_one hd'1
-  have h4 : #(d * s).support = 4 := by
-    rw [hg, card_support_conj, card_support_of_cycleType_eq_two_two (cycleType_tau h hα)]
+    exact hdisj.card_supportFinset_mul
+  have h2 : #(ofSubtype (fixRestrict τ ⟨s, hsC⟩)).supportFinset = 4 := by
+    rw [supportFinset_ofSubtype, Finset.card_map, hcard4]
+  have h3 : 2 ≤ #d'.supportFinset := two_le_card_supportFinset_of_ne_one hd'1
+  have h4 : #(d * s).supportFinset = 4 := by
+    rw [hg, card_supportFinset_conj, card_support_of_cycleType (cycleType_tau h hα)]
   omega
 
 end SignInsp

@@ -6,6 +6,7 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Init.Prelude
 
 public section
 
@@ -112,7 +113,7 @@ theorem steps3_get (hS : S.size = s)
   refine ⟨by simp; omega, fun j hj x hx => ?_⟩
   simp only [Nat.mul_eq] at hj
   unfold stepX
-  rw [nIf_v]
+  rw [nIf_eq]
   by_cases hjl : j < LEN i
   · rw [ite_eq_left (Nat.blt_eq.mpr hjl), getElem!_pos _ j (by simp; omega),
       Array.getElem_append_left (by simp; exact hjl)]
@@ -138,7 +139,7 @@ theorem invSteps3_get (hS : S.size = s)
   unfold allInvSteps
   rw [getElem!_pos _ i (by simp [hb]; exact hi), Array.getElem_ofFn]
   unfold levInvSteps invX
-  rw [hl, nIf_v]
+  rw [hl, nIf_eq]
   by_cases hjl : j < LEN i
   · rw [ite_eq_left (Nat.blt_eq.mpr hjl), getElem!_pos _ j (by simp; omega),
       Array.getElem_append_left (by simp; exact hjl)]

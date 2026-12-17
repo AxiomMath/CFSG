@@ -12,22 +12,22 @@ namespace CertificateChecks.Batch17019
 
 open CFSG CFSG.Quasithin CFSG.Quasithin.F134 CFSG.Quasithin.M12Amal CFSG.Quasithin.P134 Equiv
 
-private theorem m12ATab_one_0 : List.range 12 ∈ m12ATab := by
+public theorem m12ATab_one_0 : List.range 12 ∈ m12ATab := by
   decide +kernel
 
-private theorem m12BTab_one_1 : List.range 12 ∈ m12BTab := by
+public theorem m12BTab_one_1 : List.range 12 ∈ m12BTab := by
   decide +kernel
 
-private theorem m12ATab_closed_2 : ∀ l ∈ m12ATab, ∀ k ∈ [0, 1, 2, 3], compL l (genTab.getD k []) ∈ m12ATab := by
+public theorem m12ATab_closed_2 : ∀ l ∈ m12ATab, ∀ k ∈ [0, 1, 2, 3], compL l (genTab.getD k []) ∈ m12ATab := by
   decide +kernel
 
-private theorem m12BTab_closed_3 : ∀ l ∈ m12BTab, ∀ k ∈ [0, 1, 2, 4], compL l (genTab.getD k []) ∈ m12BTab := by
+public theorem m12BTab_closed_3 : ∀ l ∈ m12BTab, ∀ k ∈ [0, 1, 2, 4], compL l (genTab.getD k []) ∈ m12BTab := by
   decide +kernel
 
-private theorem m12ATab_length_4 : m12ATab.length = 192 := by
+public theorem m12ATab_length_4 : m12ATab.length = 192 := by
   decide +kernel
 
-private theorem m12BTab_length_5 : m12BTab.length = 192 := by
+public theorem m12BTab_length_5 : m12BTab.length = 192 := by
   decide +kernel
 
 end CertificateChecks.Batch17019

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7Q1Sq
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -83,12 +87,12 @@ theorem Q₁_le_Tma_t : C.D₁.Q₁ ≤ C.Tma S.t C.E₀ le_rfl := by
 
 theorem Q₁_le_Tma_v' : C.D₁.Q₁ ≤ C.Tma C.v' C.E₀ le_rfl := by
   have hE : C.E₀ ≤ C.Tma C.v' C.E₀ le_rfl := fun e he =>
-    ⟨fun f hf => conj_eq_of_comm (C.comm_E0 he hf), by
-      rw [conj_eq_of_comm (C.comm_v'_E0 he).symm, inv_mul_cancel]; exact one_mem _⟩
+    ⟨fun f hf => conj_of_comm (C.comm_E0 he hf), by
+      rw [conj_of_comm (C.comm_v'_E0 he).symm, inv_mul_cancel]; exact one_mem _⟩
   have hv : C.v' ∈ C.Tma C.v' C.E₀ le_rfl :=
     ⟨fun e he => C.v'_E0 he, by rw [mul_inv_cancel_right, inv_mul_cancel]; exact one_mem _⟩
   have ht : S.t ∈ C.Tma C.v' C.E₀ le_rfl := by
-    refine ⟨fun e he => conj_eq_of_comm (C.t_comm_E0 he), ?_⟩
+    refine ⟨fun e he => conj_of_comm (C.t_comm_E0 he), ?_⟩
     rw [C.t_v', ← C.comm_v'_E0 C.k_mem_E0, inv_mul_cancel_left]
     exact C.k_mem_E0
   have hw₁ : C.w₁' ∈ C.Tma C.v' C.E₀ le_rfl := by
@@ -155,7 +159,7 @@ theorem map_ne_Fv (h : X) : C.E₁.map (MulAut.conj h).toMonoidHom ≠ C.Fv := b
   intro hA
   have hE0 : C.E₀ ≤ C.E₁.map (MulAut.conj h).toMonoidHom := hA ▸ le_sup_left
   have hmem : C.v' * C.F.yF ∈ C.E₁.map (MulAut.conj h).toMonoidHom := by
-    rw [hA]; exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left C.y_mem_E0)
+    rw [hA]; exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left C.y_mem_E0)
   have hnot : C.v' * C.F.yF ∉ C.E₀ := fun h' => C.v'_not_mem_E0 (by
     have := mul_mem h' (inv_mem C.y_mem_E0)
     rwa [mul_inv_cancel_right] at this)
@@ -167,7 +171,7 @@ theorem tv'_not_mem_E0 : S.t * C.v' ∉ C.E₀ := fun h => C.v'_not_mem_E₁ (by
 
 theorem tv'_E0 {e : X} (he : e ∈ C.E₀) : (S.t * C.v') * e * (S.t * C.v')⁻¹ = e := by
   rw [show S.t * C.v' * e * (S.t * C.v')⁻¹ = S.t * (C.v' * e * C.v'⁻¹) * S.t⁻¹ by group,
-    C.v'_E0 he, conj_eq_of_comm (C.t_comm_E0 he)]
+    C.v'_E0 he, conj_of_comm (C.t_comm_E0 he)]
 
 theorem map_ne_G₁ (hq : C.D₁.q0 = .e4q8) (h : X) : C.E₁.map (MulAut.conj h).toMonoidHom ≠ C.G₁ := by
   intro hA
@@ -186,10 +190,10 @@ theorem map_ne_G₁ (hq : C.D₁.q0 = .e4q8) (h : X) : C.E₁.map (MulAut.conj h
     have := C.u_w₁'
     calc C.D₁.u * C.w₁' * C.D₁.u⁻¹ = (C.D₁.u * C.w₁' * C.D₁.u⁻¹ * C.w₁'⁻¹) * C.w₁' := by group
       _ = C.F.kF * C.w₁' := by rw [this]
-  have hut : C.D₁.u * S.t * C.D₁.u⁻¹ = S.t := conj_eq_of_comm (C.u_comm_B t_mem_B)
-  have huv : C.D₁.u * C.v' * C.D₁.u⁻¹ = C.v' := conj_eq_of_comm C.u_comm_v'
-  have huz : C.D₁.u * S.z * C.D₁.u⁻¹ = S.z := conj_eq_of_comm (C.u_comm_B z_mem_B)
-  have huk : C.D₁.u * C.F.kF * C.D₁.u⁻¹ = C.F.kF := conj_eq_of_comm (C.u_comm_B (kF_mem_B C.F))
+  have hut : C.D₁.u * S.t * C.D₁.u⁻¹ = S.t := conj_of_comm (C.u_comm_B t_mem_B)
+  have huv : C.D₁.u * C.v' * C.D₁.u⁻¹ = C.v' := conj_of_comm C.u_comm_v'
+  have huz : C.D₁.u * S.z * C.D₁.u⁻¹ = S.z := conj_of_comm (C.u_comm_B z_mem_B)
+  have huk : C.D₁.u * C.F.kF * C.D₁.u⁻¹ = C.F.kF := conj_of_comm (C.u_comm_B (kF_mem_B C.F))
   set W₁ : Subgroup X := C.E₀ ⊔ zpowers (S.t * C.v') with hW₁
   set W : Subgroup X := W₁ ⊔ zpowers C.w₁' with hW
   set Q : Subgroup X := W ⊔ zpowers (C.D₁.u * C.v') with hQ
@@ -202,7 +206,7 @@ theorem map_ne_G₁ (hq : C.D₁.q0 = .e4q8) (h : X) : C.E₁.map (MulAut.conj h
   have hW₁Tm : W₁ ≤ C.Tm (zpowers C.F.kF) C.kpow_le_E0 := by
     refine sup_le (C.E0_le_Tm _ _) (zpowers_le.mpr (C.mem_Tm.mpr ⟨fun e he => C.tv'_E0 he, ?_⟩))
     have htk : S.t * (S.t * C.F.kF) * S.t⁻¹ = S.t * C.F.kF :=
-      conj_eq_of_comm (C.isRefl_y.elemAbelianTwo_E.comm _ C.t_mem_E₁ _
+      conj_of_comm (C.isRefl_y.elemAbelianTwo_E.comm _ C.t_mem_E₁ _
         (mul_mem C.t_mem_E₁ (C.E0_le_E₁ C.k_mem_E0)))
     rw [show S.t * C.v' * S.t * (S.t * C.v')⁻¹ = S.t * (C.v' * S.t * C.v'⁻¹) * S.t⁻¹ by group,
       C.v'_t, htk, inv_mul_cancel_left]
@@ -211,17 +215,17 @@ theorem map_ne_G₁ (hq : C.D₁.q0 = .e4q8) (h : X) : C.E₁.map (MulAut.conj h
     intro h'
     have := (C.mem_Tm.mp (hW₁Tm h')).2
     rw [C.w₁'_t, inv_mul_cancel_left] at this
-    rcases eq_one_or_eq_of_mem_zpowers C.F.kF_sq this with h1 | h1
+    rcases mem_zpowers_of_sq C.F.kF_sq this with h1 | h1
     · exact S.z_ne_one h1
     · exact C.k_not_mem_zpowers_z (h1 ▸ mem_zpowers _)
   have hw_norm : C.w₁' ∈ normalizer (W₁ : Set X) := mem_normalizer_of_map_le
-    (map_conj_sup_le (fun e he => by rw [C.w₁'_E0 he]; exact mem_sup_left he)
-      (conj_zpowers_mem (by
-        rw [conj_mul_eq, C.w₁'_t, hc₁, show S.t * S.z * (S.z * C.v') = S.t * C.v' by
+    (map_conj_sup_le (fun e he => by rw [C.w₁'_E0 he]; exact Subgroup.mem_sup_left he)
+      (conj_mem_zpowers_of_conj_mem (by
+        rw [conj_mul_eq_mul_conj, C.w₁'_t, hc₁, show S.t * S.z * (S.z * C.v') = S.t * C.v' by
           rw [mul_assoc S.t, ← mul_assoc S.z, zz S, one_mul]]
-        exact mem_sup_right (mem_zpowers _))))
+        exact Subgroup.mem_sup_right (mem_zpowers _))))
   have hcard2 : Nat.card W = 32 := by
-    rw [hW, card_sup_zpowers_eq hw_norm (mem_sup_left C.w₁'_sq_mem_E0) hw_not, hcard1]
+    rw [hW, card_sup_zpowers_eq hw_norm (Subgroup.mem_sup_left C.w₁'_sq_mem_E0) hw_not, hcard1]
   have hWQ₁ : W ≤ C.D₁.Q₁ :=
     sup_le (sup_le C.E0_le_Q₁ (zpowers_le.mpr (mul_mem C.t_mem_Q₁ C.v'_mem_Q₁)))
       (zpowers_le.mpr C.w₁'_mem_Q₁)
@@ -235,26 +239,26 @@ theorem map_ne_G₁ (hq : C.D₁.q0 = .e4q8) (h : X) : C.E₁.map (MulAut.conj h
     exact one_mem _
   have huv_norm : C.D₁.u * C.v' ∈ normalizer (W : Set X) := by
     have hv'W : C.v' ∈ normalizer (W : Set X) := mem_normalizer_of_map_le
-      (map_conj_sup_le (fun a ha => ?_) (conj_zpowers_mem ?_))
+      (map_conj_sup_le (fun a ha => ?_) (conj_mem_zpowers_of_conj_mem ?_))
     · have huW : C.D₁.u ∈ normalizer (W : Set X) := mem_normalizer_of_map_le
-        (map_conj_sup_le (fun a ha => ?_) (conj_zpowers_mem ?_))
+        (map_conj_sup_le (fun a ha => ?_) (conj_mem_zpowers_of_conj_mem ?_))
       · exact mul_mem huW hv'W
       · have hle : W₁.map (MulAut.conj C.D₁.u).toMonoidHom ≤ W :=
-          map_conj_sup_le (fun e he => mem_sup_left (mem_sup_left (C.u_conj_E0 he)))
-            (conj_zpowers_mem (by
-              rw [conj_mul_eq, hut, huv]; exact mem_sup_left (mem_sup_right (mem_zpowers _))))
+          map_conj_sup_le (fun e he => Subgroup.mem_sup_left (Subgroup.mem_sup_left (C.u_conj_E0 he)))
+            (conj_mem_zpowers_of_conj_mem (by
+              rw [conj_mul_eq_mul_conj, hut, huv]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))))
         exact hle ⟨a, ha, rfl⟩
-      · rw [huw]; exact mul_mem (mem_sup_left (mem_sup_left C.k_mem_E0)) (mem_sup_right
+      · rw [huw]; exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left C.k_mem_E0)) (Subgroup.mem_sup_right
           (mem_zpowers _))
     · have hle : W₁.map (MulAut.conj C.v').toMonoidHom ≤ W :=
-        map_conj_sup_le (fun e he => by rw [C.v'_E0 he]; exact mem_sup_left (mem_sup_left he))
-          (conj_zpowers_mem (by
+        map_conj_sup_le (fun e he => by rw [C.v'_E0 he]; exact Subgroup.mem_sup_left (Subgroup.mem_sup_left he))
+          (conj_mem_zpowers_of_conj_mem (by
             rw [show C.v' * (S.t * C.v') * C.v'⁻¹ = (C.v' * S.t * C.v'⁻¹) * C.v' by group,
               C.v'_t, mul_assoc, ← C.comm_v'_E0 C.k_mem_E0, ← mul_assoc]
-            exact mul_mem (mem_sup_left (mem_sup_right (mem_zpowers _)))
-              (mem_sup_left (mem_sup_left C.k_mem_E0))))
+            exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
+              (Subgroup.mem_sup_left (Subgroup.mem_sup_left C.k_mem_E0))))
       exact hle ⟨a, ha, rfl⟩
-    · rw [hv'w]; exact mul_mem (mem_sup_left (mem_sup_left C.z_mem_E0)) (mem_sup_right
+    · rw [hv'w]; exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left C.z_mem_E0)) (Subgroup.mem_sup_right
         (mem_zpowers _))
   have hcard3 : Nat.card Q = 64 := by
     rw [hQ, card_sup_zpowers_eq huv_norm huv_sq huv_not, hcard2]
@@ -267,16 +271,16 @@ theorem map_ne_G₁ (hq : C.D₁.q0 = .e4q8) (h : X) : C.E₁.map (MulAut.conj h
     calc S.t * C.w₁' * S.t⁻¹ = C.w₁' * (C.w₁'⁻¹ * S.t * C.w₁') * S.t⁻¹ := by group
       _ = C.w₁' * (S.t * S.z * S.t⁻¹) := by rw [h1]; group
       _ = S.z * C.w₁' := by
-        rw [conj_eq_of_comm (C.t_comm_E0 C.z_mem_E0), ← C.w₁'_comm_E0 C.z_mem_E0]
+        rw [conj_of_comm (C.t_comm_E0 C.z_mem_E0), ← C.w₁'_comm_E0 C.z_mem_E0]
   have htk : S.t * (S.t * C.F.kF) * S.t⁻¹ = S.t * C.F.kF :=
-    conj_eq_of_comm (C.isRefl_y.elemAbelianTwo_E.comm _ C.t_mem_E₁ _
+    conj_of_comm (C.isRefl_y.elemAbelianTwo_E.comm _ C.t_mem_E₁ _
       (mul_mem C.t_mem_E₁ (C.E0_le_E₁ C.k_mem_E0)))
   have hzt : S.z * S.t = S.t * S.z := (C.t_comm_E0 C.z_mem_E0).symm
   have hkt : C.F.kF * S.t = S.t * C.F.kF := (C.t_comm_E0 C.k_mem_E0).symm
   have hzv : S.z * C.v' = C.v' * S.z := (C.comm_v'_E0 C.z_mem_E0).symm
   have hkv : C.F.kF * C.v' = C.v' * C.F.kF := (C.comm_v'_E0 C.k_mem_E0).symm
   have hr_w : C.w₁' * r * C.w₁'⁻¹ = r := by
-    rw [hr, conj_mul_eq, conj_mul_eq, C.w₁'_t, hc₁, mul_inv_cancel_right]
+    rw [hr, conj_mul_eq_mul_conj, conj_mul_eq_mul_conj, C.w₁'_t, hc₁, mul_inv_cancel_right]
     rw [show S.t * S.z * (S.z * C.v') = S.t * C.v' by
       rw [mul_assoc S.t, ← mul_assoc S.z, zz S, one_mul]]
   have hr_tv : (S.t * C.v') * r * (S.t * C.v')⁻¹ = r := by
@@ -287,13 +291,13 @@ theorem map_ne_G₁ (hq : C.D₁.q0 = .e4q8) (h : X) : C.E₁.map (MulAut.conj h
       rw [show S.t * C.v' * C.v' * (S.t * C.v')⁻¹ = S.t * C.v' * S.t⁻¹ by group, C.t_v']
     have e3 : (S.t * C.v') * C.w₁' * (S.t * C.v')⁻¹ = C.w₁' := by
       rw [show S.t * C.v' * C.w₁' * (S.t * C.v')⁻¹ = S.t * (C.v' * C.w₁' * C.v'⁻¹) * S.t⁻¹ by
-        group, hv'w, conj_mul_eq, conj_eq_of_comm (C.t_comm_E0 C.z_mem_E0), htw, ← mul_assoc,
+        group, hv'w, conj_mul_eq_mul_conj, conj_of_comm (C.t_comm_E0 C.z_mem_E0), htw, ← mul_assoc,
         zz S, one_mul]
-    rw [hr, conj_mul_eq, conj_mul_eq, e1, e2, e3]
+    rw [hr, conj_mul_eq_mul_conj, conj_mul_eq_mul_conj, e1, e2, e3]
     rw [show S.t * C.F.kF * (C.F.kF * C.v') = S.t * (C.F.kF * C.F.kF) * C.v' by group, C.kk,
       mul_one]
   have hr_v : C.v' * r * C.v'⁻¹ = r * (C.F.kF * S.z) := by
-    rw [hr, conj_mul_eq, conj_mul_eq, C.v'_t, mul_inv_cancel_right, hv'w]
+    rw [hr, conj_mul_eq_mul_conj, conj_mul_eq_mul_conj, C.v'_t, mul_inv_cancel_right, hv'w]
     calc S.t * C.F.kF * C.v' * (S.z * C.w₁') = S.t * (C.F.kF * C.v') * (S.z * C.w₁') := by group
       _ = S.t * C.v' * (C.F.kF * (S.z * C.w₁')) := by rw [hkv]; group
       _ = S.t * C.v' * (C.w₁' * (C.F.kF * S.z)) := by
@@ -301,7 +305,7 @@ theorem map_ne_G₁ (hq : C.D₁.q0 = .e4q8) (h : X) : C.E₁.map (MulAut.conj h
           ← C.w₁'_comm_E0 (mul_mem C.k_mem_E0 C.z_mem_E0)]
       _ = S.t * C.v' * C.w₁' * (C.F.kF * S.z) := by group
   have hr_u : C.D₁.u * r * C.D₁.u⁻¹ = r * C.F.kF := by
-    rw [hr, conj_mul_eq, conj_mul_eq, hut, huv, huw]
+    rw [hr, conj_mul_eq_mul_conj, conj_mul_eq_mul_conj, hut, huv, huw]
     rw [show S.t * C.v' * (C.F.kF * C.w₁') = S.t * C.v' * C.F.kF * C.w₁' by group,
       mul_assoc (S.t * C.v'), C.w₁'_comm_E0 C.k_mem_E0 |>.symm, ← mul_assoc]
   have hgy : g = C.F.yF * r := rfl
@@ -312,32 +316,32 @@ theorem map_ne_G₁ (hq : C.D₁.q0 = .e4q8) (h : X) : C.E₁.map (MulAut.conj h
         _ = g * a := by rw [ha]
     refine sup_le (sup_le (sup_le (fun e he => hc e ?_) (zpowers_le.mpr (hc _ ?_)))
       (zpowers_le.mpr (hc _ ?_))) (zpowers_le.mpr (hc _ ?_))
-    · exact conj_eq_of_comm (C.comm_E0_Q₁ he (mul_mem (C.E0_le_Q₁ C.y_mem_E0) hrQ))
-    · rw [hgy, conj_mul_eq, C.tv'_E0 C.y_mem_E0, hr_tv]
-    · rw [hgy, conj_mul_eq, C.w₁'_E0 C.y_mem_E0, hr_w]
+    · exact conj_of_comm (C.comm_E0_Q₁ he (mul_mem (C.E0_le_Q₁ C.y_mem_E0) hrQ))
+    · rw [hgy, conj_mul_eq_mul_conj, C.tv'_E0 C.y_mem_E0, hr_tv]
+    · rw [hgy, conj_mul_eq_mul_conj, C.w₁'_E0 C.y_mem_E0, hr_w]
     · rw [hgy, show C.D₁.u * C.v' * (C.F.yF * r) * (C.D₁.u * C.v')⁻¹ =
         C.D₁.u * ((C.v' * C.F.yF * C.v'⁻¹) * (C.v' * r * C.v'⁻¹)) * C.D₁.u⁻¹ by group,
-        C.v'_E0 C.y_mem_E0, hr_v, conj_mul_eq, C.u_y, conj_mul_eq, hr_u, conj_mul_eq, huk, huz]
+        C.v'_E0 C.y_mem_E0, hr_v, conj_mul_eq_mul_conj, C.u_y, conj_mul_eq_mul_conj, hr_u, conj_mul_eq_mul_conj, huk, huz]
       rw [mul_assoc r C.F.kF, ← mul_assoc C.F.kF C.F.kF S.z, C.kk, one_mul,
         ← hcomm C.z_mem_E0, ← C.yz, mul_assoc C.F.yF, ← mul_assoc S.z S.z, zz S, one_mul]
   have hQ2 : IsPGroup 2 Q := by
     refine C.D₁.isPGroup_S₁.to_le (sup_le ((hWQ₁.trans ?_)) (zpowers_le.mpr ?_))
     · rw [C.D₁.Q₁_eq]; exact inf_le_left
-    · have huS : C.D₁.u ∈ C.D₁.S₁ := by rw [C.D₁.S₁_eq]; exact mem_sup_right (mem_zpowers _)
+    · have huS : C.D₁.u ∈ C.D₁.S₁ := by rw [C.D₁.S₁_eq]; exact Subgroup.mem_sup_right (mem_zpowers _)
       have hvS : C.v' ∈ C.D₁.S₁ := by
         have := C.v'_mem_Q₁
         rw [C.D₁.Q₁_eq] at this
         exact this.1
       exact mul_mem huS hvS
   have hgA : g ∈ C.E₁.map (MulAut.conj h).toMonoidHom := by
-    rw [hA]; exact mul_mem (mem_sup_left C.y_mem_E0) (mem_sup_right (mem_zpowers _))
+    rw [hA]; exact mul_mem (Subgroup.mem_sup_left C.y_mem_E0) (Subgroup.mem_sup_right (mem_zpowers _))
   have hr0 : r ∉ C.E₀ := by
     intro h'
-    have h1 : r * S.t * r⁻¹ = S.t := conj_eq_of_comm (C.t_comm_E0 h').symm
+    have h1 : r * S.t * r⁻¹ = S.t := conj_of_comm (C.t_comm_E0 h').symm
     have i1 : C.v' * (S.t * S.z) * C.v'⁻¹ = S.t * C.F.kF * S.z := by
-      rw [conj_mul_eq, C.v'_t, C.v'_E0 C.z_mem_E0]
+      rw [conj_mul_eq_mul_conj, C.v'_t, C.v'_E0 C.z_mem_E0]
     have i2 : S.t * (S.t * C.F.kF * S.z) * S.t⁻¹ = S.t * (C.F.kF * S.z) := by
-      rw [conj_eq_of_comm (C.isRefl_y.elemAbelianTwo_E.comm _ C.t_mem_E₁ _
+      rw [conj_of_comm (C.isRefl_y.elemAbelianTwo_E.comm _ C.t_mem_E₁ _
         (mul_mem (mul_mem C.t_mem_E₁ (C.E0_le_E₁ C.k_mem_E0)) (C.E0_le_E₁ C.z_mem_E0))),
         mul_assoc]
     have h2 : r * S.t * r⁻¹ = S.t * (C.F.kF * S.z) := by

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11G2Q8LeviG2
 public import CFSG.Quasithin.Vol2.Ch11G2Q8NatPoint
 public import CFSG.Quasithin.Vol2.KGNatSL3NatFixed
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -32,7 +33,7 @@ theorem mem_perfectCore_HU1_of_fix [Finite K] (h4 : 4 ≤ Nat.card K)
   rw [hxM, IsCoord.actG hf hc0 hc1, hu₀] at h1
   have hS : g⁻¹ * M * g ∈ stabV0 K := by
     rw [mem_stabV0, g2Act_mul_apply, g2Act_mul_apply, h1, g2Act_inv_apply]
-  rw [← map_stabQ_eq hf hc0 hc1 g, perfectCore_map _ (psiG_injective hf hc0 hc1 g),
+  rw [← map_stabQ_eq hf hc0 hc1 g, H13.F431.perfectCore_map_of_injective _ (psiG_injective hf hc0 hc1 g),
     perfectCore_stabQ_one h4]
   refine ⟨g⁻¹ * M * g, hS, ?_⟩
   rw [psiG_apply, show g * (g⁻¹ * M * g) * g⁻¹ = M by group, hxM]
@@ -48,7 +49,7 @@ theorem fix_perfectCore_HU2 [Finite K] (h4 : 4 ≤ Nat.card K)
   have hmem : ∀ k ∈ sl2E1 K, psiG hc0 hc1 π g k ∈
       perfectCore (H ⊓ Ch11.SecA.stabW (hf.pre (gmapG g (stdF K 2)).toAddSubgroup)) := by
     intro k hk
-    rw [← map_stabQ_eq hf hc0 hc1 g, perfectCore_map _ (psiG_injective hf hc0 hc1 g)]
+    rw [← map_stabQ_eq hf hc0 hc1 g, H13.F431.perfectCore_map_of_injective _ (psiG_injective hf hc0 hc1 g)]
     exact ⟨k, hle hk, rfl⟩
   have key : ∀ k ∈ sl2E1 K, g2Act k (g2Act g⁻¹ (f u)) = g2Act g⁻¹ (f u) := by
     intro k hk
@@ -82,7 +83,7 @@ theorem factNatFixedG2_holds : Ch11.SecS.FactNatFixedG2 := by
   have : Finite (MulAut W) := Finite.of_injective _ MulEquiv.toEquiv_injective
   have h4 := four_le_card hn hK
   have hZ' : ∀ h ∈ H, ∀ z ∈ Z, h z = z := fun h hh z hz => hZ z hz h hh
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_U0 hK (by omega) hf hc0 hc1 hP
   have hU' : Ch11.SecA.IsFlagW H P Z (Nat.card K) 2 U₂ := by rw [hK]; exact hU₂

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row4ATheta
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.L3YC.BadRows
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.SettingY
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -44,14 +45,6 @@ theorem mem_S_or_of_index_two {T S : Subgroup G} (hidx : S.relIndex T = 2) {t' :
       · intro h
         exact absurd (Subgroup.mem_subgroupOf.mp h) hS
     exact Subgroup.mem_subgroupOf.mp hiff
-
-theorem mul_self_mem_S {T S : Subgroup G} (hidx : S.relIndex T = 2) {t' : G} (ht'T : t' ∈ T) :
-    t' * t' ∈ S := by
-  have h2 : (S.subgroupOf T).index = 2 := hidx
-  have h3 := Subgroup.mul_mem_iff_of_index_two h2 (a := ⟨t', ht'T⟩) (b := ⟨t', ht'T⟩)
-  have hiff : (⟨t', ht'T⟩ * ⟨t', ht'T⟩ : ↥T) ∈ S.subgroupOf T := by
-    rw [h3]
-  exact hiff
 
 theorem centralizes_of_swap {S : Subgroup G} {t' c₀ u₀ : G}
     (hTS : t' ∈ Subgroup.normalizer (S : Set G)) (hu₀S : ∀ s ∈ S, s * u₀ = u₀ * s)

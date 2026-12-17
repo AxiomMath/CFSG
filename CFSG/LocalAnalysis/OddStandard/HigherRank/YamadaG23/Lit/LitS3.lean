@@ -30,7 +30,7 @@ theorem lit_s3_comm [Finite Γ] (h : LitGam Gh Zh Ah t)
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   have hNodd : Odd (Nat.card N) := by
     rw [Subgroup.card_map_of_injective Gh.subtype_injective]
-    exact lit_odd_card_oddCore ↥Gh
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥Gh
   have hGN : ∀ g ∈ Gh, g ∈ normalizer (N : Set Γ) := by
     have fwd : ∀ g ∈ Gh, ∀ x ∈ N, g * x * g⁻¹ ∈ N := by
       intro g hg x hx
@@ -76,7 +76,7 @@ theorem lit_s3_comm [Finite Γ] (h : LitGam Gh Zh Ah t)
   obtain ⟨S, hSN, hS2, hSidx, _htS, hStA⟩ := lit_s3_sylow h
   have hnotle : ¬ S ≤ Gh ⊓ centralizerSection (Zh ⊔ zpowers t) Zh :=
     lit_s3_not_le_T h hq hT hSN hS2 hSidx
-  obtain ⟨s, hsS, hsTn⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨s, hsS, hsTn⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hsG : s ∈ Gh := (hSN hsS).1
   have hsC : s ∉ centralizerSection (Zh ⊔ zpowers t) Zh := fun hsc => hsTn ⟨hsG, hsc⟩
   have hts_notZh : ⁅t, s⁆ ∉ Zh := fun hz =>

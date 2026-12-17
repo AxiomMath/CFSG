@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Orbits
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.Labelled
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Dict
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 variable {G : Type} [Group G] {b z : G} {z₀ b₀ u₀ : ↥(Gx b)}
-
-private theorem orderOf_eq_of_isConj {x y : G} (h : IsConj x y) : orderOf x = orderOf y := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  refine SemiconjBy.orderOf_eq c ?_
-  change c * x = y * c
-  rw [← hc, mul_assoc, inv_mul_cancel, mul_one]
 
 private theorem shapeFiveC_Gxy_iff {B x : G} (hx : x ∈ Gx B) :
     IsShapeCentralizerFiveC ↥(Gxy B x) ↔
@@ -41,11 +36,11 @@ theorem tBase_eq (L : HLab b z z₀ b₀ u₀) {y : ↥(Gx b)} (hy : IsConj (GxS
     show orderOf ((GxSelf b : ↥(Gx b)) : G) = 2
     rw [Subgroup.orderOf_coe, L.facts.orderOf_a]
   have horder_z : orderOf z = 2 := by
-    rw [orderOf_eq_of_isConj L.z₀_B]
+    rw [orderOf_eq_of_isConj_class L.z₀_B]
     show orderOf ((z₀ : ↥(Gx b)) : G) = 2
     rw [Subgroup.orderOf_coe, L.facts.orderOf_z]
   have horder_a : orderOf (y : G) = 2 := by
-    rw [← orderOf_eq_of_isConj hba, horder_b]
+    rw [← orderOf_eq_of_isConj_class hba, horder_b]
   have ha2 : (y : G) ^ 2 = 1 := by
     rw [← horder_a]; exact pow_orderOf_eq_one _
   have hz2 : z ^ 2 = 1 := by

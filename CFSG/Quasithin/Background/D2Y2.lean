@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.D2X2
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -73,7 +74,7 @@ theorem exists_Xk_of_card_nine (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut
       by_contra h0
       have : rk (U ⊓ fixV (Subgroup.zpowers q) : Subgroup V) = 0 := by omega
       have hbot := (rk_eq_zero_iff hV).mp this
-      have : u ∈ U ⊓ fixV (Subgroup.zpowers q) := ⟨huU, mem_fixV_zpowers_iff.mpr hqu⟩
+      have : u ∈ U ⊓ fixV (Subgroup.zpowers q) := ⟨huU, mem_fixV_zpowers_iff_apply.mpr hqu⟩
       rw [hbot, Subgroup.mem_bot] at this
       exact hu1 this
     obtain ⟨-, -, -, hev⟩ := commV_card_three hV hqcard
@@ -92,13 +93,8 @@ omit [Finite V] in
 theorem avg3_apply (g : MulAut V) (w : V) : avg3 g w = w * g w * g (g w) := rfl
 
 omit [Finite V] in
-theorem apply_cube {g : MulAut V} (hg : g ^ 3 = 1) (w : V) : g (g (g w)) = w := by
-  have := congrArg (fun h : MulAut V => h w) hg
-  simpa [pow_succ, MulAut.mul_apply] using this
-
-omit [Finite V] in
 theorem apply_avg3 {g : MulAut V} (hg : g ^ 3 = 1) (w : V) : g (avg3 g w) = avg3 g w := by
-  rw [avg3_apply, map_mul, map_mul, apply_cube hg]
+  rw [avg3_apply, map_mul, map_mul, apply_three hg]
   ac_rfl
 
 omit [Finite V] in
@@ -127,7 +123,7 @@ theorem mem_stabSub_of_cube {g : MulAut V} (hg : g ^ 3 = 1) {W : Subgroup V}
   intro u
   refine ⟨fun h => ?_, hW u⟩
   have := hW _ (hW _ h)
-  rwa [apply_cube hg] at this
+  rwa [apply_three hg] at this
 
 omit [Finite V] in
 theorem invariant_zpowers_of_cube {g : MulAut V} (hg : g ^ 3 = 1) {W : Subgroup V}
@@ -155,7 +151,7 @@ theorem inf_ker_avg3 (hV : ∀ v : V, v ^ 2 = 1) {g : MulAut V} {F : Subgroup V}
     (hF : F ≤ fixV (Subgroup.zpowers g)) : F ⊓ (avg3 g).ker = ⊥ := by
   rw [eq_bot_iff]
   rintro x ⟨hxF, hxk⟩
-  have h1 : g x = x := mem_fixV_zpowers_iff.mp (hF hxF)
+  have h1 : g x = x := mem_fixV_zpowers_iff_apply.mp (hF hxF)
   have h2 : avg3 g x = x := avg3_of_fixed hV h1
   have h3 : avg3 g x = 1 := hxk
   rw [h2] at h3
@@ -170,7 +166,7 @@ theorem prod_avg3 (hV : ∀ v : V, v ^ 2 = 1) {a b : MulAut V} (hab : a * b = b 
     calc b (a x) = (b * a) x := rfl
       _ = (a * b) x := by rw [hab]
       _ = a (b x) := rfl
-  have hbbb : ∀ x, b (b (b x)) = x := apply_cube hb
+  have hbbb : ∀ x, b (b (b x)) = x := apply_three hb
   have hw : w * w = 1 := by rw [← pow_two]; exact hV w
   calc avg3 a w * avg3 b w * avg3 (a * b) w * avg3 (a * b * b) w
       = (w * avg3 a (avg3 b w)) * (w * w) := by
@@ -253,13 +249,13 @@ theorem rk_sum_weights (hV : ∀ v : V, v ^ 2 = 1) {a b : MulAut V} (hab : a * b
   have cab_abb : Commute (a * b) (a * b * b) := Commute.mul_right (Commute.refl (a * b)) hc
   have P := stab_of_pairs (a := a) (b := b) hb
   have m1 : ∀ w ∈ W, avg3 a w ∈ W ⊓ fixV (Subgroup.zpowers a) := fun w hw =>
-    ⟨avg3_mem hWa hw, mem_fixV_zpowers_iff.mpr (apply_avg3 ha w)⟩
+    ⟨avg3_mem hWa hw, mem_fixV_zpowers_iff_apply.mpr (apply_avg3 ha w)⟩
   have m2 : ∀ w ∈ W, avg3 b w ∈ W ⊓ fixV (Subgroup.zpowers b) := fun w hw =>
-    ⟨avg3_mem hWb hw, mem_fixV_zpowers_iff.mpr (apply_avg3 hb w)⟩
+    ⟨avg3_mem hWb hw, mem_fixV_zpowers_iff_apply.mpr (apply_avg3 hb w)⟩
   have m3 : ∀ w ∈ W, avg3 (a * b) w ∈ W ⊓ fixV (Subgroup.zpowers (a * b)) := fun w hw =>
-    ⟨avg3_mem hWab hw, mem_fixV_zpowers_iff.mpr (apply_avg3 hab3 w)⟩
+    ⟨avg3_mem hWab hw, mem_fixV_zpowers_iff_apply.mpr (apply_avg3 hab3 w)⟩
   have m4 : ∀ w ∈ W, avg3 (a * b * b) w ∈ W ⊓ fixV (Subgroup.zpowers (a * b * b)) :=
-    fun w hw => ⟨avg3_mem hWabb hw, mem_fixV_zpowers_iff.mpr (apply_avg3 habb3 w)⟩
+    fun w hw => ⟨avg3_mem hWabb hw, mem_fixV_zpowers_iff_apply.mpr (apply_avg3 habb3 w)⟩
   have hsum : (W ⊓ fixV (Subgroup.zpowers a) : Subgroup V) ⊔
       (W ⊓ fixV (Subgroup.zpowers b) : Subgroup V) ⊔
       (W ⊓ fixV (Subgroup.zpowers (a * b)) : Subgroup V) ⊔
@@ -276,22 +272,22 @@ theorem rk_sum_weights (hV : ∀ v : V, v ^ 2 = 1) {a b : MulAut V} (hab : a * b
       (m3 w hw)) (m4 w hw)
   have k21 : (W ⊓ fixV (Subgroup.zpowers a) : Subgroup V) ≤ (avg3 b).ker := fun x hx =>
     avg3_kill hb hab.symm hWb (fun st hb' ha' => ⟨ha', hb'⟩) hfix hx.1
-      (mem_fixV_zpowers_iff.mp hx.2)
+      (mem_fixV_zpowers_iff_apply.mp hx.2)
   have k31 : (W ⊓ fixV (Subgroup.zpowers a) : Subgroup V) ≤ (avg3 (a * b)).ker := fun x hx =>
     avg3_kill hab3 ca_ab.symm.eq hWab (fun st h1 h2 => (P st).1 h2 h1) hfix hx.1
-      (mem_fixV_zpowers_iff.mp hx.2)
+      (mem_fixV_zpowers_iff_apply.mp hx.2)
   have k32 : (W ⊓ fixV (Subgroup.zpowers b) : Subgroup V) ≤ (avg3 (a * b)).ker := fun x hx =>
     avg3_kill hab3 cb_ab.symm.eq hWab (fun st h1 h2 => (P st).2.2.1 h2 h1) hfix hx.1
-      (mem_fixV_zpowers_iff.mp hx.2)
+      (mem_fixV_zpowers_iff_apply.mp hx.2)
   have k41 : (W ⊓ fixV (Subgroup.zpowers a) : Subgroup V) ≤ (avg3 (a * b * b)).ker := fun x hx =>
     avg3_kill habb3 ca_abb.symm.eq hWabb (fun st h1 h2 => (P st).2.1 h2 h1) hfix hx.1
-      (mem_fixV_zpowers_iff.mp hx.2)
+      (mem_fixV_zpowers_iff_apply.mp hx.2)
   have k42 : (W ⊓ fixV (Subgroup.zpowers b) : Subgroup V) ≤ (avg3 (a * b * b)).ker := fun x hx =>
     avg3_kill habb3 cb_abb.symm.eq hWabb (fun st h1 h2 => (P st).2.2.2.1 h2 h1) hfix hx.1
-      (mem_fixV_zpowers_iff.mp hx.2)
+      (mem_fixV_zpowers_iff_apply.mp hx.2)
   have k43 : (W ⊓ fixV (Subgroup.zpowers (a * b)) : Subgroup V) ≤ (avg3 (a * b * b)).ker :=
     fun x hx => avg3_kill habb3 cab_abb.symm.eq hWabb (fun st h1 h2 => (P st).2.2.2.2 h2 h1) hfix
-      hx.1 (mem_fixV_zpowers_iff.mp hx.2)
+      hx.1 (mem_fixV_zpowers_iff_apply.mp hx.2)
   have h12 : (W ⊓ fixV (Subgroup.zpowers a) : Subgroup V) ⊓
       (W ⊓ fixV (Subgroup.zpowers b) : Subgroup V) = ⊥ := by
     have := inf_ker_avg3 hV (g := b) (F := W ⊓ fixV (Subgroup.zpowers b)) inf_le_right
@@ -341,7 +337,7 @@ theorem rk_commV_add_rk_inf_fixV {P : Subgroup (MulAut V)} (hV : ∀ v : V, v ^ 
   have hinv : ∀ x ∈ Subgroup.zpowers g, ∀ w ∈ commV P, x w ∈ commV P := by
     intro x hx w hw
     have hxP : x ∈ P := Subgroup.zpowers_le.mpr hg hx
-    refine commV_smul_mem (fun p hp => ?_) hw
+    refine commV_apply_mem_of_normalizes (fun p hp => ?_) hw
     rw [hcomm x hxP p hp, mul_inv_cancel_right]
     exact hp
   rw [commV_eq_commSub_commV hV hP (Subgroup.zpowers_le.mpr hg)]
@@ -373,7 +369,7 @@ theorem rk_commV_sum_E9 (hV : ∀ v : V, v ^ 2 = 1) {a b : MulAut V} (ha : order
   have habE : a * b ∈ E := E.mul_mem haE hbE
   have habbE : a * b * b ∈ E := E.mul_mem habE hbE
   have hWinv : ∀ g ∈ E, ∀ w ∈ commV E, g w ∈ commV E := fun g hg w hw =>
-    commV_smul_mem (fun p hp => by
+    commV_apply_mem_of_normalizes (fun p hp => by
       rw [hEcomm g hg p hp, mul_inv_cancel_right]
       exact hp) hw
   have hfix : ∀ w ∈ commV E, a w = w → b w = w → w = 1 := by

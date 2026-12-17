@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516QCoord
 public import CFSG.Quasithin.Vol2.Ch10SecACoprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -13,23 +16,6 @@ open CFSG.Quasithin.Vol2.Ch10.SecA (unipSL coe_unipSL diagSL coe_diagSL diagSL_c
 open scoped MatrixGroups commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_conj_mem_ch6 [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have h1 : g * x * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom := by rw [heq]; exact hx
-  obtain ⟨y, hy, hyx⟩ := h1
-  have : y = x := by simpa [MulAut.conj_apply] using hyx
-  rw [← this]
-  exact hy
 
 theorem fixed_of_coord_ch6 {L S V : Subgroup G} (hLV : L ≤ Subgroup.normalizer (V : Set G))
     (hSL : S ≤ L) (hV2 : ∀ v ∈ V, v ^ 2 = 1) (hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a)
@@ -98,7 +84,7 @@ theorem le_normalizer_commutator_ch6 [Finite G] {A B X : Subgroup G}
     (hA : X ≤ Subgroup.normalizer (A : Set G)) (hB : X ≤ Subgroup.normalizer (B : Set G)) :
     X ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
   intro g hg
-  apply mem_normalizer_of_conj_mem_ch6
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   have hmapA : A.map (MulAut.conj g).toMonoidHom ≤ A := by
     rintro _ ⟨a, ha, rfl⟩
@@ -109,32 +95,6 @@ theorem le_normalizer_commutator_ch6 [Finite G] {A B X : Subgroup G}
   have h1 : g * x * g⁻¹ ∈ (⁅A, B⁆).map (MulAut.conj g).toMonoidHom := ⟨x, hx, by simp⟩
   rw [Subgroup.map_commutator] at h1
   exact Subgroup.commutator_mono hmapA hmapB h1
-
-theorem le_normalizer_centralizer_ch6 {H S : Subgroup G}
-    (h : H ≤ Subgroup.normalizer (S : Set G)) :
-    H ≤ Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) := by
-  intro g hg
-  have hS := Subgroup.mem_normalizer_iff.mp (h hg)
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro s hs
-    have hs' : g⁻¹ * s * g ∈ S := (hS (g⁻¹ * s * g)).mpr (by simpa [mul_assoc] using hs)
-    have e := hc _ hs'
-    calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [e]
-      _ = g * c * g⁻¹ * s := by group
-  · intro hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro s hs
-    have e := hc _ ((hS s).mp hs)
-    have e' : g * (s * c) * g⁻¹ = g * (c * s) * g⁻¹ := by
-      calc g * (s * c) * g⁻¹ = (g * s * g⁻¹) * (g * c * g⁻¹) := by group
-        _ = (g * c * g⁻¹) * (g * s * g⁻¹) := e
-        _ = g * (c * s) * g⁻¹ := by group
-    simpa using e'
 
 theorem IsNatQuotCh5.exists_fixed_ch6 [Finite G] {T L V : Subgroup G} {n : ℕ}
     (h : IsNatQuotCh5 L V n) (hn : 2 ≤ n) (hV2 : ∀ v ∈ V, v ^ 2 = 1) (hT : IsPGroup 2 T)
@@ -207,7 +167,7 @@ theorem IsNatQuotCh5.exists_fixed_ch6 [Finite G] {T L V : Subgroup G} {n : ℕ}
   obtain ⟨l, hl⟩ := hsurj (ψ.symm (diagSL hμ0))
   have hψl : ψ (act l) = diagSL hμ0 := by rw [hl, MulEquiv.apply_symm_apply]
   have hlS : (l : G) ∈ Subgroup.normalizer (S : Set G) := by
-    apply mem_normalizer_of_conj_mem_ch6
+    apply mem_normalizer_of_forall_conj_mem
     intro s hs
     obtain ⟨b, hb⟩ := hSact s hs
     have hls : (l : G) * s * (l : G)⁻¹ ∈ L := L.mul_mem (L.mul_mem l.2 (hSL hs)) (L.inv_mem l.2)
@@ -233,11 +193,11 @@ theorem IsNatQuotCh5.exists_fixed_ch6 [Finite G] {T L V : Subgroup G} {n : ℕ}
   have hlB : (l : G) ∈ B := ⟨l.2, hlS⟩
   set Yh := V ⊓ Subgroup.centralizer (S : Set G) with hYhdef
   have hBYh : B ≤ Subgroup.normalizer (Yh : Set G) := fun b hb =>
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨hLV (hBL hb), le_normalizer_centralizer_ch6 hBS hb⟩
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨hLV (hBL hb), le_normalizer_centralizer_of_le_normalizer hBS hb⟩
   have hTS : T ≤ Subgroup.normalizer (S : Set G) := fun t ht =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ht, hTL ht⟩
   have hTYh : T ≤ Subgroup.normalizer (Yh : Set G) := fun t ht =>
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨hTV ht, le_normalizer_centralizer_ch6 hTS ht⟩
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨hTV ht, le_normalizer_centralizer_of_le_normalizer hTS ht⟩
   have hTB : T ≤ Subgroup.normalizer (B : Set G) := fun t ht =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hTL ht, Subgroup.le_normalizer (hTS ht)⟩
   have hSn : (S.subgroupOf B).Normal :=
@@ -313,27 +273,6 @@ theorem IsNatQuotCh5.exists_fixed_ch6 [Finite G] {T L V : Subgroup G} {n : ℕ}
   rw [hcopD, Subgroup.mem_bot] at h0
   exact Subtype.ext (Subtype.ext h0)
 
-theorem sl2_mul_self_eq_one_ch6 {K : Type} [Field K] [CharP K 2]
-    {A : Matrix (Fin 2) (Fin 2) K} (hdet : A.det = 1) {x : Fin 2 → K} (hx : x ≠ 0)
-    (hAx : A.mulVec x = x) : A * A = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h1 : (A - 1).det = 0 := by
-    rw [← Matrix.exists_mulVec_eq_zero_iff]
-    exact ⟨x, hx, by rw [Matrix.sub_mulVec, hAx, Matrix.one_mulVec, sub_self]⟩
-  rw [Matrix.det_fin_two] at hdet h1
-  simp only [Matrix.sub_apply, Matrix.one_apply_eq,
-    Matrix.one_apply_ne (show (0 : Fin 2) ≠ 1 by decide),
-    Matrix.one_apply_ne (show (1 : Fin 2) ≠ 0 by decide), sub_zero] at h1
-  have hsum : A 0 0 + A 1 1 = 0 := by linear_combination -h1 + hdet + h2
-  have e00 : A 0 0 * A 0 0 + A 0 1 * A 1 0 = 1 := by
-    linear_combination -hdet + A 0 0 * hsum - h2
-  have e01 : A 0 0 * A 0 1 + A 0 1 * A 1 1 = 0 := by linear_combination A 0 1 * hsum
-  have e10 : A 1 0 * A 0 0 + A 1 1 * A 1 0 = 0 := by linear_combination A 1 0 * hsum
-  have e11 : A 1 0 * A 0 1 + A 1 1 * A 1 1 = 1 := by
-    linear_combination -hdet + A 1 1 * hsum - h2
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, e00, e01, e10, e11]
-
 theorem IsNatQuotCh5.mem_centralizer_of_odd_ch6 [Finite G] {S L V : Subgroup G} {n : ℕ}
     (h : IsNatQuotCh5 L V n) (hS : IsSylowTwoOf S L) {d : G} (hdL : d ∈ L)
     (hodd : Odd (orderOf d)) (hdV : d ∉ Subgroup.centralizer (V : Set G)) {v : G} (hv : v ∈ V)
@@ -351,7 +290,7 @@ theorem IsNatQuotCh5.mem_centralizer_of_odd_ch6 [Finite G] {S L V : Subgroup G} 
     exact Multiplicative.toAdd.injective (by rw [h0, toAdd_one])
   have hmv := hYe a ⟨v, hv⟩
   rw [hfix] at hmv
-  have hsq := sl2_mul_self_eq_one_ch6 (ψ a).2 hYv hmv.symm
+  have hsq := sl2_mul_self_of_fix (ψ a).2 hYv hmv.symm
   have haa : a * a = 1 := ψ.injective (by
     rw [map_mul, map_one]
     exact Subtype.ext hsq)

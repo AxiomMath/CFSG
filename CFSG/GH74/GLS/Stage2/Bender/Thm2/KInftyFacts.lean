@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -14,15 +17,6 @@ open scoped commutatorElement
 section Basic
 
 variable {G : Type} [Group G]
-
-theorem Kfam_subset_classTwo (P : Subgroup G) (n : ℕ) : Kfam P n ⊆ classTwo P := by
-  cases n with
-  | zero => exact fun B hB => hB
-  | succ n =>
-    show (if Even n then Klow P (gen (Kfam P n)) else Kup P (gen (Kfam P n))) ⊆ classTwo P
-    split_ifs
-    · exact fun B hB => hB.1
-    · exact fun B hB => hB.1
 
 theorem le_of_mem_Kfam {P B : Subgroup G} {n : ℕ} (hB : B ∈ Kfam P n) : B ≤ P :=
   (Kfam_subset_classTwo P n hB).1
@@ -82,12 +76,12 @@ theorem exists_central_ext {p : ℕ} (hp : p.Prime) {P B : Subgroup G} (hP : IsP
   have hZN : zOf B ≤ P ⊓ normalizer (B : Set G) := hZB.trans hBN
   have hNZ : P ⊓ normalizer (B : Set G) ≤ normalizer ((zOf B : Subgroup G) : Set G) := by
     intro g hg
-    have hmap : mapS (MulAut.conj g) B = B := map_conj_eq_of_mem_normalizer hg.2
+    have hmap : mapS (MulAut.conj g) B = B := map_conj_eq_self hg.2
     have h1 := mapS_zOf (MulAut.conj g) B
     rw [hmap] at h1
-    exact mem_normalizer_of_map_conj_eq h1
+    exact mem_normalizer_of_map_conj_eq_self h1
   have hCnorm : P ⊓ normalizer (B : Set G) ≤ normalizer ((P ⊓ centralizer (B : Set G) : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_inf (Subgroup.le_normalizer hg.1) (normalizer_le_normalizer_centralizer B hg.2)
+    fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hg.1) (normalizer_le_normalizer_CE B hg.2)
   have : Fact p.Prime := ⟨hp⟩
   have hNp : IsPGroup p ↥(P ⊓ normalizer (B : Set G)) := hP.to_le inf_le_left
   have hZsn : ((zOf B).subgroupOf (P ⊓ normalizer (B : Set G))).Normal :=

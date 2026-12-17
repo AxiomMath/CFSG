@@ -49,7 +49,7 @@ theorem fix_four {δ μ : V} (hδ : valence Γ δ = 5) (hbr : Br Γ δ μ (ℓ.v
   have hzl : z • ℓ.vert j = ℓ.vert j := mem_ballStab.1 hz3 _ (by omega)
   have hzl1 : z • ℓ.vert (j + 1) = ℓ.vert (j + 1) := mem_ballStab.1 hz3 _ (by omega)
   have hm : Γ.Adj (ℓ.vert (j + 1)) (z • ℓ.vert (j + 2)) := by
-    have := (F.adj_smul z _ _).2 (adj_j_j2 ℓ j)
+    have := (F.adj_smul z _ _).2 (Line.adj_add_two ℓ j)
     rwa [hzl1] at this
   have hm1 : z • ℓ.vert (j + 2) ≠ ℓ.vert j := by
     intro h

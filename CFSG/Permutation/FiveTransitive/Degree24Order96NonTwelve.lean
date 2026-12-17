@@ -36,7 +36,7 @@ theorem alternatingGroup_le_of_order96_inverting_kernel_support_ne_twelve
           (u.1 : P) =
         (u.1 : P)⁻¹ →
       (((((t : ρ.ker) : N) : P) :
-          Equiv.Perm X).support.card ≠ 12) →
+          Equiv.Perm X).supportFinset.card ≠ 12) →
       alternatingGroup X ≤ P := by
   classical
   dsimp
@@ -57,7 +57,7 @@ theorem alternatingGroup_le_of_order96_inverting_kernel_support_ne_twelve
     rw [← Subgroup.orderOf_coe r]
     simpa only [r, uP] using u.2.1
   have hrSupport :
-      ((r : P) : Equiv.Perm X).support.card = 18 := by
+      ((r : P) : Equiv.Perm X).supportFinset.card = 18 := by
     simpa only [r, uP] using u.2.2
   let t₀ : ρ.ker := t
   have hSupportRangeSmall :

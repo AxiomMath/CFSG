@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
 
 public section
 
@@ -11,15 +12,6 @@ open Subgroup Equiv Equiv.Perm
 
 variable {A : Type} [Group A]
 
-
-theorem sign_eq_one_of_odd_orderOf {n : ℕ} {v : Perm (Fin n)} (hv : Odd (orderOf v)) :
-    Perm.sign v = 1 := by
-  have h1 : Perm.sign v ^ orderOf v = 1 := by
-    rw [← map_pow, pow_orderOf_eq_one, map_one]
-  rcases Int.units_eq_one_or (Perm.sign v) with h | h
-  · exact h
-  · rw [h, hv.neg_one_pow] at h1
-    exact absurd h1 (by decide)
 
 theorem exists_odd_power {k : A} (hk : orderOf k ≠ 0) {r : ℕ} (hr : Odd r) :
     ∃ j : ℕ, Odd (orderOf (k ^ j)) ∧ j % r = 1 % r := by
@@ -113,7 +105,7 @@ theorem exists_odd_lift [Finite A] (K : Subgroup A) [K.Normal] {n : ℕ}
     {zb : A} {v : Perm (Fin n)} (hv : Odd (orderOf v)) (hvy : v * ρ zb = ρ zb * v) :
     ∃ k₁ ∈ K, zb * k₁ * zb⁻¹ = k₁ ∧ ρ k₁ = v := by
   classical
-  have hsign := sign_eq_one_of_odd_orderOf hv
+  have hsign := sign_eq_one_of_odd hv
   obtain ⟨q, hq⟩ := e.surjective ⟨v, Equiv.Perm.mem_alternatingGroup.mpr hsign⟩
   obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective q
   have hρk : ρ (k : A) = v := by rw [hρK, hq]

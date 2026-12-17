@@ -2,34 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecA15Aut
 public import CFSG.Quasithin.Vol2.Ch11SecBK9B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecB.K9
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_iff_map_conj {H : Subgroup G} {x : G} :
-    x ∈ Subgroup.normalizer (H : Set G) ↔ H.map (MulAut.conj x).toMonoidHom = H := by
-  refine ⟨map_conj_eq_of_mem_normalizer, fun h => ?_⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · intro hg
-    rw [← h]
-    exact ⟨g, hg, rfl⟩
-  · intro hg
-    rw [← h] at hg
-    obtain ⟨y, hy, hyg⟩ := hg
-    have : y = g := by
-      change x * y * x⁻¹ = x * g * x⁻¹ at hyg
-      simpa using hyg
-    rwa [← this]
-
-theorem map_conj_le {V U : Subgroup G} {x : G} (hx : x ∈ Subgroup.normalizer (V : Set G))
-    (hU : U ≤ V) : U.map (MulAut.conj x).toMonoidHom ≤ V := by
-  rw [← map_conj_eq_of_mem_normalizer hx]
-  exact Subgroup.map_mono hU
 
 theorem subgroupOf_map_conj {V U : Subgroup G} {x : G}
     (hx : x ∈ Subgroup.normalizer (V : Set G)) (hU : U ≤ V) :
@@ -50,25 +29,8 @@ theorem mem_normalizer_iff_subgroupOf {V U : Subgroup G} {x : G}
     (hx : x ∈ Subgroup.normalizer (V : Set G)) (hU : U ≤ V) :
     x ∈ Subgroup.normalizer (U : Set G) ↔
       (U.subgroupOf V).map (SecA.conjV V x hx).toMonoidHom = U.subgroupOf V := by
-  rw [mem_normalizer_iff_map_conj, ← subgroupOf_map_conj hx hU, Subgroup.subgroupOf_inj,
-    inf_of_le_left hU, inf_of_le_left (map_conj_le hx hU)]
-
-theorem mem_normalizer_of_mem_centralizer {V U : Subgroup G} (hU : U ≤ V) {c : G}
-    (hc : c ∈ Subgroup.centralizer (V : Set G)) : c ∈ Subgroup.normalizer (U : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro u
-  have key : ∀ w ∈ V, c * w * c⁻¹ = w := fun w hw => by
-    rw [← Subgroup.mem_centralizer_iff.mp hc w hw, mul_inv_cancel_right]
-  constructor
-  · intro hu
-    rwa [key u (hU hu)]
-  · intro hu
-    have h1 := key _ (hU hu)
-    have e : u = c * u * c⁻¹ := by
-      calc u = c⁻¹ * (c * u * c⁻¹) * c := by group
-        _ = c⁻¹ * (c * (c * u * c⁻¹) * c⁻¹) * c := by rw [h1]
-        _ = c * u * c⁻¹ := by group
-    rwa [e]
+  rw [sz32b_mem_normalizer_iff_map, ← subgroupOf_map_conj hx hU, Subgroup.subgroupOf_inj,
+    inf_of_le_left hU, inf_of_le_left (map_conj_le_of_mem_normalizer hx hU)]
 
 variable {L V : Subgroup G} {Γ : Type*} [Group Γ]
 

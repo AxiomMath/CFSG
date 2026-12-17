@@ -39,10 +39,6 @@ theorem exists_mulEquiv_of_forall_iff {α β G : Type*} [Group G] [MulAction G �
     simp [σ]
   exact ⟨MulEquiv.ofBijective θ ⟨hinj, hsurj⟩, fun σ a => hf σ a⟩
 
-theorem natCard_SL3 : Nat.card SL(3, F4) = 60480 := by
-  rw [Matrix.card_SL_field, F4.card, Fin.prod_univ_three]
-  rfl
-
 theorem rootsOfUnity_three_eq_top : rootsOfUnity 3 F4 = ⊤ := by
   ext u
   simp only [mem_rootsOfUnity, Subgroup.mem_top, iff_true]
@@ -57,7 +53,7 @@ theorem natCard_center_SL3 : Nat.card (Subgroup.center SL(3, F4)) = 3 := by
 
 theorem natCard_PSL3 : Nat.card PSL(3, F4) = 20160 := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center SL(3, F4))
-  rw [natCard_SL3, natCard_center_SL3] at h
+  rw [EvenSmallLie.UnitarySix.YamadaSec3.card_SL3F4, natCard_center_SL3] at h
   change Nat.card (SL(3, F4) ⧸ Subgroup.center SL(3, F4)) = 20160
   omega
 

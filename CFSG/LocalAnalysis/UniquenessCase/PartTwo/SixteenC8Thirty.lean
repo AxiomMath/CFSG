@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenGlueC
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -12,20 +13,12 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16c_mQuot_zpowers_bot {H : Type*} [Group H] {a : H} (ha : a ^ 2 = 1) :
-    E3.mQuot (Subgroup.zpowers a) ⊥ ≤ 1 := by
-  unfold E3.mQuot
-  rw [Subgroup.relIndex_bot_left, Nat.card_zpowers]
-  have hd : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one ha
-  rcases (Nat.dvd_prime Nat.prime_two).1 hd with h | h <;>
-    simp [h, Nat.padicValNat_def]
-
 theorem c8_mQuot_barSub_le_one (D : Data G) (h274 : R16_27_4 D) {V₀ V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hS : Sect16 D V₀ V L hV) (hc : Case167_8 D V₀ V hV L)
     {B : Subgroup G} (hBM : B ≤ D.M) (hB : IsElemAbelian 2 B) :
     E3.mQuot (barSub V₀ V hV B) ⊥ ≤ 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hmM, hm⟩ := UC6.exists_conj_le_of_isSylowOf D.sylowM hBM hB.isPGroup
+  obtain ⟨m, hmM, hm⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup D.sylowM hBM hB.isPGroup
   have hP := hS.setting.hyp16.hyp125.pairFacts
   have hms : m ∈ stabTil V₀ V := (le_stabTil hP.le_normalizer hP.le_normalizer₀) hmM
   have hB'T : conjSubgroup B m ≤ D.T := by
@@ -41,7 +34,7 @@ theorem c8_mQuot_barSub_le_one (D : Data G) (h274 : R16_27_4 D) {V₀ V L : Subg
     · have ha2 : (a : MulAut (Vtil V₀ V hV)) ^ 2 = 1 :=
         (isElemAbelian2_barSub hV hB'el).2 _ (ha ▸ Subgroup.mem_zpowers _)
       rw [ha]
-      exact s16c_mQuot_zpowers_bot ha2
+      exact s16b_mQuot_zpowers_bot ha2
   have hcard : Nat.card (barSub V₀ V hV (conjSubgroup B m)) =
       Nat.card (barSub V₀ V hV B) := by
     rw [s15_Infra_barSub_conjSubgroup V₀ V hV hms B]
@@ -68,7 +61,7 @@ theorem r16_30_of (D : Data G) (h22 : R1622 D) (h274 : R16_27_4 D) (h28 : R16_28
   have hBM : B ≤ D.M := by rw [hBdef]; exact inf_le_right
   have hBVg : B ≤ conjSubgroup V g := by rw [hBdef]; exact inf_le_left
   have hBel : IsElemAbelian 2 B :=
-    B2F.isElemAbelian_mono hBVg (E3.isElemAbelian_conjSubgroup hV g)
+    Fan86.Sigma3.elem_mono hBVg (E3.isElemAbelian_conjSubgroup hV g)
   have hBst : B ≤ stabTil V₀ V :=
     hBM.trans (le_stabTil hP.le_normalizer hP.le_normalizer₀)
   have hq' : E3.mQuot (conjSubgroup V g) B ≤ 1 := by

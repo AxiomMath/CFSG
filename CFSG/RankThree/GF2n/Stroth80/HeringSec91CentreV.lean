@@ -6,6 +6,10 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec78NatIrredOmegaTwo
 public import CFSG.RankThree.GF2n.Stroth80.Sec83NatSection
 public import CFSG.RankThree.GF2n.Stroth80.Sec7Om10Sec
 public import CFSG.Quasithin.H13.L32NSp4Over
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -23,7 +27,7 @@ namespace HS9
 theorem natIrred_statedOmegaPlus_two91 {K : Type} [Field K] [Finite K] [CharP K 2]
     (h4 : 4 ≤ Nat.card K) : NatIrred (StatedOmega (StatedQuadPlus 2 K)) := by
   intro S hS
-  obtain ⟨c0, hc0, hc1⟩ := exists_ne_zero_ne_one_of_nat_card_ge_four h4
+  obtain ⟨c0, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one h4
   have hQ := nondegenerate_polarBilin_quadPlus 2 K
   let E : ElemMatrixIso (quadPlus 2 K) (StatedOmega (StatedQuadPlus 2 K)) :=
     ElemMatrixIso.ofStated (coe_quadPlus 2 K)
@@ -61,12 +65,9 @@ theorem sec9VtIrred91 {hc : Ctx M Q Z B} {n : ℕ} {t : G} (hs : Sec9Hyp hc n t)
     obtain ⟨e, -, he, -⟩ := hc.hyp.cp
     exact charP_two_of_card_eq_two_pow (hK.trans he)
   have h4 : 4 ≤ Nat.card K := hK ▸ hc.hyp.q4
-  obtain ⟨c0, hc0, hc1⟩ := exists_ne_zero_ne_one_of_nat_card_ge_four h4
+  obtain ⟨c0, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one h4
   exact hrep.eq_or_eq_of_invariant (natIrred_statedOmegaPlus_two91 h4)
     (addCommutantScalar_statedOmegaPlus_two ⟨c0, hc0, hc1⟩) hZU hUV hRU
-
-theorem comm_Q91 (hc : Ctx M Q Z B) {x y : G} (hx : x ∈ Q) (hy : y ∈ Q) : ⁅x, y⁆ ∈ Z :=
-  hc.hyp.toHyp79.comm_mem_V hx hy
 
 omit [Finite G] in
 theorem zconj91 (hc : Ctx M Q Z B) {g : G} (hg : g ∈ M) {z : G} (hz : z ∈ Z) :
@@ -92,15 +93,15 @@ theorem comm_conj_mem91 (hc : Ctx M Q Z B) {s ρ w : G} (hsM : s ∈ M) (hρM : 
   have hx : ⁅s, w⁆ ∈ Q := by
     have : ⁅s, w⁆ = (s * w * s⁻¹) * w⁻¹ := by simp only [commutatorElement_def]
     rw [this]
-    exact Q.mul_mem (conj_mem_Q91 hc hsM hw) (Q.inv_mem hw)
+    exact Q.mul_mem (HS93.norm_Q hc hsM hw) (Q.inv_mem hw)
   have h1 : ⁅s, ρ * w * ρ⁻¹⁆ = ρ * ⁅q₀ * s, w⁆ * ρ⁻¹ := by
     simp only [hq₀, commutatorElement_def]; group
   have h2 : ⁅q₀ * s, w⁆ = q₀ * ⁅s, w⁆ * q₀⁻¹ * ⁅q₀, w⁆ := by
     simp only [commutatorElement_def]; group
   have h3 : q₀ * ⁅s, w⁆ * q₀⁻¹ = ⁅q₀, ⁅s, w⁆⁆ * ⁅s, w⁆ := by
     simp only [commutatorElement_def]; group
-  have hc1 : ⁅q₀, ⁅s, w⁆⁆ ∈ Z := comm_Q91 hc hq hx
-  have hc2 : ⁅q₀, w⁆ ∈ Z := comm_Q91 hc hq hw
+  have hc1 : ⁅q₀, ⁅s, w⁆⁆ ∈ Z := HS6.comm_mem_Z_of_Q hc hq hx
+  have hc2 : ⁅q₀, w⁆ ∈ Z := HS6.comm_mem_Z_of_Q hc hq hw
   have h4 : ⁅q₀ * s, w⁆ * ⁅s, w⁆⁻¹ = ⁅q₀, ⁅s, w⁆⁆ * ⁅q₀, w⁆ := by
     rw [h2, h3]
     have hcomm := comm_Z_Q91 hc hx hc2
@@ -119,7 +120,7 @@ theorem comm_LB_QB91 (hc' : Ctx M Q Z B) {l p : G} (hl : l ∈ LB M Q B) (hp : p
   have e : ⁅σ * y, p⁆ = (σ * ⁅y, p⁆ * σ⁻¹) * ⁅σ, p⁆ := by
     simp only [commutatorElement_def]; group
   rw [e]
-  exact (Z ⊔ B).mul_mem (Subgroup.mem_sup_left (zconj91 hc' hσ.2 (comm_Q91 hc' hy hp)))
+  exact (Z ⊔ B).mul_mem (Subgroup.mem_sup_left (zconj91 hc' hσ.2 (HS6.comm_mem_Z_of_Q hc' hy hp)))
     (Subgroup.mem_sup_right (hc'.comm_QB_le_B hσ.1 hpB))
 
 @[expose] def nuHom91 {V W : Subgroup G} (s : G) (hWV : ∀ w ∈ W, ∀ v ∈ V, w * v = v * w)
@@ -132,17 +133,6 @@ theorem comm_LB_QB91 (hc' : Ctx M Q Z B) {l p : G} (hl : l ∈ LB M Q B) (hp : p
     have e : ⁅s, (a : G) * (b : G)⁆ = ⁅s, (a : G)⁆ * ((a : G) * ⁅s, (b : G)⁆ * (a : G)⁻¹) := by
       simp only [commutatorElement_def]; group
     rw [e, hc]; group
-
-theorem card_sup_le91 {H K : Subgroup G} (hH : H ≤ Subgroup.normalizer (K : Set G)) :
-    Nat.card ↥(H ⊔ K) ≤ Nat.card ↥H * Nat.card ↥K := by
-  have hsurj : Function.Surjective
-      (fun p : ↥H × ↥K => (⟨(p.1 : G) * (p.2 : G), Subgroup.mul_mem_sup p.1.2 p.2.2⟩ :
-        ↥(H ⊔ K))) := by
-    rintro ⟨x, hx⟩
-    obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hH hx
-    exact ⟨(⟨y, hy⟩, ⟨z, hz⟩), rfl⟩
-  calc Nat.card ↥(H ⊔ K) ≤ Nat.card (↥H × ↥K) := Nat.card_le_card_of_surjective _ hsurj
-    _ = Nat.card ↥H * Nat.card ↥K := Nat.card_prod _ _
 
 theorem card_le_prod91 {V X Y : Subgroup G} (h : ∀ v ∈ V, ∃ x ∈ X, ∃ y ∈ Y, v = x * y) :
     Nat.card ↥V ≤ Nat.card ↥X * Nat.card ↥Y := by
@@ -174,7 +164,7 @@ theorem nu_mem_sup91 {hc : Ctx M Q Z B} {t : G} {B' : Subgroup G}
     (hν : ∀ w ∈ Wt Q (Vt M (LB M Q B) B Z t), ⁅s, w⁆ ∈ Vt M (LB M Q B) B Z t)
     {p : G} (hp : p ∈ QB B' ⊓ Wt Q (Vt M (LB M Q B) B Z t)) :
     ⁅s, p⁆ ∈ B' ⊔ Z := by
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hsR : s ∈ Rt M (LB M Q B) t := hZ0.le hsZ
   have hsM : s ∈ M := hc.Rt_le_M t hsR
@@ -237,8 +227,8 @@ theorem comm_Wt_le_Z91 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
     have e : r * (r⁻¹ * x * r) * r⁻¹ = x := by group
     rw [e] at this
     exact this
-  have hVW : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) := sec7ctr_Vt_le_Wt h34 hc hs5
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hVW : Vt M (LB M Q B) B Z t ≤ Wt Q (Vt M (LB M Q B) B Z t) := HS6.Vt_le_Wt h34 hc hs5
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hQM : Q ≤ M := hc.hyp.Q_normal.1
   have hWQ : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_left
@@ -298,7 +288,7 @@ theorem comm_Wt_le_Z91 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
       refine Subgroup.mem_normalizer_fintype fun b hb => ?_
       have e : a * b * a⁻¹ = ⁅a, b⁆ * b := by simp only [commutatorElement_def]; group
       rw [e]
-      exact Subgroup.mul_mem _ (hVA₂ (hZV (comm_Q91 hc (hWQ (hA₁W ha)) (hWQ (hA₂W hb))))) hb
+      exact Subgroup.mul_mem _ (hVA₂ (hZV (HS6.comm_mem_Z_of_Q hc (hWQ (hA₁W ha)) (hWQ (hA₂W hb))))) hb
     have hdec : ∀ w ∈ Wt Q (Vt M (LB M Q B) B Z t), ∃ p₁ ∈ QB (conjSubgroup r B) ⊓
         Wt Q (Vt M (LB M Q B) B Z t), ∃ p₂ ∈ QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t),
         ∃ v₁ ∈ Vt M (LB M Q B) B Z t, ∃ v₂ ∈ Vt M (LB M Q B) B Z t,
@@ -353,15 +343,15 @@ theorem comm_Wt_le_Z91 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
     have hcard := card_le_prod91 hAB
     have hBcard : Nat.card ↥B = Nat.card ↥Z := by
       obtain ⟨g, hg⟩ := hc.conj
-      rw [hg, card_conjSubgroup]
+      rw [hg, natCard_conjSubgroup]
     have hAcard : Nat.card ↥(conjSubgroup r B) = Nat.card ↥Z := by
-      rw [card_conjSubgroup, hBcard]
+      rw [natCard_conjSubgroup, hBcard]
     have hnA : conjSubgroup r B ≤ Subgroup.normalizer (Z : Set G) := fun a ha =>
       Subgroup.mem_normalizer_fintype fun z hz => zconj91 hc (hQM (hVQ (hAV ha))) hz
     have hnB : B ≤ Subgroup.normalizer (Z : Set G) := fun a ha =>
       Subgroup.mem_normalizer_fintype fun z hz => zconj91 hc (hQM (hVQ (hBV ha))) hz
-    have h1 := card_sup_le91 hnA
-    have h2 := card_sup_le91 hnB
+    have h1 := v_card_sup_le hnA
+    have h2 := v_card_sup_le hnB
     rw [hAcard] at h1
     rw [hBcard] at h2
     have hV5 := hs.card_V

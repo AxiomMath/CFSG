@@ -15,7 +15,7 @@ theorem w3Lem85TwoGap4_holds : W3Lem85TwoGap4 := by
   have hφ : Function.Surjective φ := QuotientGroup.mk'_surjective _
   have hker : Odd (Nat.card φ.ker) := by
     rw [QuotientGroup.ker_mk']
-    exact odd_card_center_of_pCore_eq_bot hS.pCore_eq_bot
+    exact GroupTheory.odd_card_center_of_pCore hS.pCore_eq_bot
   obtain ⟨d, hdd, -, hSd, hcl⟩ := barSituation_map_two hS h2 φ hφ hker
   have hcs := centralInSylow_map φ hφ S hc
   rw [hSd] at hcs

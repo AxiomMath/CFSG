@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight105KU3Cens
 
 import CFSG.LocalAnalysis.EvenBN.GMSK.U3Perfect
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TorusQSL2U3
+import CFSG.Mathlib.Data.List.SplitLengths
 
 public section
 
@@ -65,18 +66,6 @@ private lemma exists_isL2_le_of_fix {X F : Type} [Group X] [Field F] [Finite F]
   rw [Subgroup.mem_comap]
   exact hLJ (Subgroup.mem_map_of_mem e.toMonoidHom hx)
 
-private lemma strictMono_two_pow_mul_two_pow_sq_sub_one :
-    StrictMono (fun m : ℕ => 2 ^ m * ((2 ^ m) ^ 2 - 1)) := by
-  refine strictMono_nat_of_lt_succ fun m => ?_
-  have h1 : 2 ^ m < 2 ^ (m + 1) := Nat.pow_lt_pow_right (by norm_num) (by omega)
-  have h2 : (2 ^ m) ^ 2 - 1 < (2 ^ (m + 1)) ^ 2 - 1 := by
-    have h3 : (2 ^ m) ^ 2 < (2 ^ (m + 1)) ^ 2 := by
-      rw [← pow_mul, ← pow_mul]
-      exact Nat.pow_lt_pow_right (by norm_num) (by omega)
-    have hpos : 0 < (2 ^ m) ^ 2 := by positivity
-    exact Nat.sub_lt_sub_right (by omega) h3
-  exact Nat.mul_lt_mul'' h1 h2
-
 private lemma eq_of_isL2_of_isL2_two_mul {X : Type} [Group X] {f n : ℕ}
     (h1 : IsL2 X f) (h2 : IsL2 X (2 * n)) : f = 2 * n := by
   have hcard1 := CFSG.SeitzReduction.RankOne.card_of_lieModel_PSL_two_two h1
@@ -86,7 +75,7 @@ private lemma eq_of_isL2_of_isL2_two_mul {X : Type} [Group X] {f n : ℕ}
   have h2n1 : 1 ≤ 2 * n := (LieModel.admissible h2).2.1
   rw [CFSG.RankThree.PartOne.S12K.ordA_one_eq hf1,
     CFSG.RankThree.PartOne.S12K.ordA_one_eq h2n1] at hord
-  exact StrictMono.injective strictMono_two_pow_mul_two_pow_sq_sub_one hord
+  exact StrictMono.injective l2Order_strictMono hord
 
 theorem kU3CensusU3_of_fix (hFix : KU3SU3L2Fix) : KU3CensusU3 := by
   intro X _ _ f hf hL K D₀ n p h

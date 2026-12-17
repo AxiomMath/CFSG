@@ -15,7 +15,6 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3ReeRank
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Wreathed.OddKernelSylowQuotient
-public import CFSG.ClassicalGroups
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsG3
 public import CFSG.Goldschmidt.StatementsH
@@ -30,7 +29,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroLeaves
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenRankOneDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenSevenCfgOf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3LinTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralU
@@ -56,17 +54,16 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Statement
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 public import CFSG.Sporadic.Bridge.J4SurjInputs
 public import CFSG.Sporadic.Bridge.McLSurj
-public import CFSG.Sporadic.Presentation.J4
-public import CFSG.Sporadic.Presentation.M24Exact
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import Certificates.Certificate10095
-public import Certificates.Certificate10095Base
 public import Certificates.Certificate9125
 public import Certificates.Certificate9212
 public import Certificates.Certificate9215
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
 
 public section
 
@@ -87,27 +84,6 @@ open CFSG.Open CFSG.AGLEmbedding Subgroup
     K₁ ≠ ⊤ → IsSubnormal J K₁ → ⁅J, J⁆ = J → J ≠ ⊥ →
     (∀ N₁ N₂ : Subgroup J, N₁.Normal → N₂.Normal → N₁ ⊔ N₂ = ⊤ → N₁ = ⊤ ∨ N₂ = ⊤) →
     p = 5 ∧ Nonempty (J ≃* alternatingGroup (Fin 5))
-
-private theorem eq_bot_of_perfect_of_le {X : Type*} [Group X] {J K₁ : Subgroup X} (hJK : J ≤ K₁)
-    (hJp : ⁅J, J⁆ = J) (hs : Group.IsSolvable K₁) : J = ⊥ := by
-  have := hs
-  have : Group.IsSolvable J :=
-    Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hJK)
-  have : Group.IsPerfect J :=
-    (CFSG.LocalAnalysis.EvenBN.Common.isPerfect_subgroup_iff_commutator_eq J).mpr hJp
-  obtain ⟨n, hn⟩ := (inferInstance : Group.IsSolvable J).solvable
-  have htop : ∀ k, Subgroup.derivedSeries J k = ⊤ := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      rw [Subgroup.derivedSeries_succ, ih]
-      exact (inferInstance : Group.IsPerfect J).commutator_eq_top
-  rw [htop n] at hn
-  rw [eq_bot_iff]
-  intro x hx
-  have : (⟨x, hx⟩ : J) ∈ (⊥ : Subgroup J) := hn ▸ mem_top _
-  exact (mem_bot.mpr (congrArg Subtype.val (mem_bot.mp this)))
 
 theorem kFactTenFourteenTwoA5Gamma_of_rest
     (hMax : RankOneCent.KFactStepThreeMaximal)
@@ -147,7 +123,7 @@ theorem kFactTenFourteenTwoA5Gamma_of_rest
       have := (Nat.pow_dvd_pow_iff_le_right hp.one_lt).mp h1
       omega
     obtain ⟨D, hDT, hD, hDc⟩ :=
-      GL83.I243.Inner.exists_isElemAbelian_card_sq_of_not_isCyclic hp2 T.isPGroup hTnc
+      Quasithin.A1c.exists_isElemAbelian_card_sq hp2 T.isPGroup hTnc
     have hTK₁ : (T : Subgroup K) ≤ K₁ := by
       intro t ht
       refine hΓ (RankOneCent.normalizer_le_narrowGamma hDT hD hDc

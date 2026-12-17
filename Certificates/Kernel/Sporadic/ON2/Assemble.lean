@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.IntervalCases
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -20,7 +21,7 @@ namespace CertificateChecks.KernelSpor.ON2
 open CFSG.KC.Enum CFSG.KS CFSG.KS.ON CFSG.KS.Words CFSG.KS.TW CFSG.F3.Native CFSG.Sporadic.Fi23.Native
 open CFSG.Sporadic.ON.Native CFSG.Sporadic.Th.Native CFSG.Perm.Native
 open CFSG.Sporadic.Bridge.ONGPL.Native CFSG.ONSchreier.Native
-open CertificateChecks.KernelSpor.ON (cols_of canon_of list_eq colsAK colsBK pt_of strictB_eq')
+open CertificateChecks.KernelSpor.ON (cols_of canon_of list_eq colsAK colsBK pt_of)
 
 theorem colsAK2 : colsK ONW.CA ONSeedA.chars = true := by quickRfl
 theorem colsBK2 : colsK ONW.CB ONSeedB.chars = true := by quickRfl
@@ -351,7 +352,7 @@ theorem bridge_ok : bridgeCheck () = true := by
     have ht' : t < 154 := by simpa [chainQ_size] using ht
     have h := relAll t ht'
     unfold relQ at h
-    rw [strictB_eq', hN] at h
+    rw [PackFld.strictB_eqP, hN] at h
     have := Nat.eq_of_beq_eq_true (allN_spec h j hj)
     unfold cq at this
     rw [getElem!_pos _ t (by simpa using ht), Array.getElem_map]
@@ -364,7 +365,7 @@ theorem bridge_ok : bridgeCheck () = true := by
     have ht' : t < 154 := by simpa [chainQ_size] using ht
     have h := surjAll t ht'
     unfold surjQ at h
-    rw [strictB_eq'] at h
+    rw [PackFld.strictB_eqP] at h
     have := Nat.eq_of_beq_eq_true ((bAnd_iff _ _).1 h).1
     unfold cq at this
     have hq : chainQ[t]! < 245520 := cq_lt ht'
@@ -378,7 +379,7 @@ theorem bridge_ok : bridgeCheck () = true := by
     have ht' : t < 154 := by simpa [chainQ_size] using ht
     have h := surjAll t ht'
     unfold surjQ at h
-    rw [strictB_eq'] at h
+    rw [PackFld.strictB_eqP] at h
     have := Nat.eq_of_beq_eq_true ((bAnd_iff _ _).1 h).2
     unfold cq at this
     have hq : chainQ[t]! < 245520 := cq_lt ht'

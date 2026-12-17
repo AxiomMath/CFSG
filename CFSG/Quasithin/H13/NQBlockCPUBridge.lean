@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQRigidInputs
 public import CFSG.Quasithin.H13.NQBlockXTPlacement
 public import CFSG.Quasithin.H13.NQBlockCharNormalizerEscape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -37,7 +38,7 @@ theorem cpu_data_subgroupOf {H R K M : Subgroup G} (hRH : R ≤ H) (hR2 : IsPGro
     QuotientGroup.congr _ _ e (CFSG.pCore_map_iso 2 e)
   refine ⟨hR2.comap_subtype, ?_, mem_cComp_top_iff_isCComponent.mp (subgroupOf_mem_cComp hKc),
     ?_, (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e₂).2 hKq,
-    fun r hr => mem_normalizer_subgroupOf_of_mem (hRK hr), ?_, ?_, ⟨e₂⟩⟩
+    fun r hr => uc22pwex_mem_normalizer_subgroupOf (hRK hr), ?_, ?_, ⟨e₂⟩⟩
   ·
     apply Subgroup.map_injective H.subtype_injective
     have e1 : (CFSG.pCore 2 ↥(normalizer ((R.subgroupOf H : Subgroup H) : Set H))).map
@@ -45,7 +46,7 @@ theorem cpu_data_subgroupOf {H R K M : Subgroup G} (hRH : R ≤ H) (hR2 : IsPGro
         pCoreOf 2 (normalizer ((R.subgroupOf H : Subgroup H) : Set H)) := by
       unfold pCoreOf
       with_reducible rfl
-    rw [e1, pCoreOf_map_subtype, map_subtype_normalizer_eq, map_subgroupOf_eq_of_le hRH, hRc]
+    rw [e1, pCoreOf_map_subtype, subgroup_normalizer_map, map_subgroupOf_eq_of_le hRH, hRc]
   ·
     have hc : CFSG.IsCharacteristicP 2 ↥K := by
       have h1 := (centralizer_pCore_le_iff_pCoreOf 2 K).mpr
@@ -73,7 +74,7 @@ theorem cpu_data_subgroupOf {H R K M : Subgroup G} (hRH : R ≤ H) (hR2 : IsPGro
       exact (Subgroup.map_eq_bot_iff_of_injective _ (R.subgroupOf H).subtype_injective).mp hDH
     have hDc' : ((DH.map H.subtype).subgroupOf R).Characteristic := by
       let eR : ↥(R.subgroupOf H) ≃* ↥R := subgroupOfEquivOfLe hRH
-      have h1 := characteristic_map_mulEquiv eR hDc
+      have h1 := characteristic_map_equiv eR hDc
       have h2 : D.map eR.toMonoidHom = (DH.map H.subtype).subgroupOf R := by
         ext ⟨x, hx⟩
         simp only [Subgroup.mem_map, mem_subgroupOf, hDHdef, Subgroup.coe_subtype]
@@ -90,7 +91,7 @@ theorem cpu_data_subgroupOf {H R K M : Subgroup G} (hRH : R ≤ H) (hR2 : IsPGro
     have h1 := hD _ hD1' hDR hDc'
     intro x hx
     have hx' := Subgroup.mem_map_of_mem H.subtype hx
-    rw [map_subtype_normalizer_eq] at hx'
+    rw [subgroup_normalizer_map] at hx'
     exact h1 hx'
 
 theorem cpuOffenderSection_of (h : NQRigid.StmtCPUOffenderSection) : CPUOffenderSection := by

@@ -53,7 +53,7 @@ theorem zadd_spec {v vA vB eA eB : ℕ} {E₀ E₁ : ℤ}
   have c₃ : (t₁ + 4 * t₂ + 16 * t₃) / 16 = t₃ := by omega
   have hz : zc (t₁ + 4 * t₂ + 16 * t₃) = z₁ ^ t₁ * z₂ ^ t₂ * z₃ ^ t₃ := by
     rw [zc, c₁, c₂, c₃]
-  rw [hc, hz, zc_eq_zHom v, zc_eq_zHom vA, zc_eq_zHom vB, zpow3_eq_zHom, ← map_zpow,
+  rw [hc, hz, zc_eq_zHom v, zc_eq_zHom vA, zc_eq_zHom vB, zw_eq_zHom, ← map_zpow,
     ← map_zpow, ← map_mul, ← map_mul]
   congr 1
   refine Prod.ext ?_ (Prod.ext ?_ ?_)
@@ -89,12 +89,12 @@ theorem zlab_eq {d n a b c α₁ α₂ α₃ : ℕ}
     zw d * (zc α₁ ^ (c % 48 / 12) * zc α₂ ^ (c % 12 / 3) * zc α₃ ^ (c % 3)) =
       zw n * zw a * zw b := by
   unfold zlabOK at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   have e1 := Nat.eq_of_beq_eq_true h1
   have e2 := Nat.eq_of_beq_eq_true h2
   have e3 := Nat.eq_of_beq_eq_true h3
-  rw [zw, zw, zw, zw, zpow3_eq_zHom, zpow3_eq_zHom, zpow3_eq_zHom, zpow3_eq_zHom, zc_eq_zHom,
+  rw [zw, zw, zw, zw, zw_eq_zHom, zw_eq_zHom, zw_eq_zHom, zw_eq_zHom, zc_eq_zHom,
     zc_eq_zHom, zc_eq_zHom, ← map_pow, ← map_pow, ← map_pow, ← map_mul, ← map_mul, ← map_mul,
     ← map_mul, ← map_mul]
   congr 1
@@ -160,7 +160,7 @@ theorem alpha_spec_k {i : ℕ} (hi : i < 36) :
     (substC [(uA i).map letterCode, (uB i).map letterCode] (FW.getD 11 [])) = v₂ at h
   generalize zvC VT CFSG.KD.L34F4a.Tab CFSG.KD.L34F4b.Tab
     (substC [(uA i).map letterCode, (uB i).map letterCode] (FW.getD 12 [])) = v₃ at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   obtain ⟨hzA, hzB, hz₁, hz₂, hz₃, h0, hcl⟩ := h
   rw [bindB_eq, bindB_eq, bindB_eq] at hcl
   have zA : (cv (uA i))⁻¹ * cv ((aut i).getD 0 []) = zc vA :=
@@ -215,7 +215,7 @@ theorem alpha_spec_k {i : ℕ} (hi : i < 36) :
         group
       have hs := CFSG.Certificates.Mono.allR_spec hcl l (Nat.zero_le _) hl
       unfold clStepsOK at hs
-      simp only [andB_eq, Bool.and_eq_true] at hs
+      simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at hs
       have hg' : clStepOK T1X.F AlX.F i l g α₁ α₂ α₃ = true := by
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
         rcases hg with rfl | rfl | rfl | rfl
@@ -224,7 +224,7 @@ theorem alpha_spec_k {i : ℕ} (hi : i < 36) :
         · exact hs.2.2.1
         · exact hs.2.2.2
       unfold clStepOK at hg'
-      simp only [bindB_eq, andB_eq, Bool.and_eq_true] at hg'
+      simp only [bindB_eq, Fi24G2eS.andB_eqE, Bool.and_eq_true] at hg'
       obtain ⟨hidx, hlab⟩ := hg'
       have hlab' := zlab_eq hlab
       have hab := (t1_spec_k _ (hb l hl) _ (hb g hg64)).2

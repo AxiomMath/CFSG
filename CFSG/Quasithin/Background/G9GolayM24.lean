@@ -33,7 +33,7 @@ theorem mathieu24_golay_realization
   have hΓcard : Nat.card ↥CFSG.Monster.Code.AutPerm ≤
       Nat.card ↥CFSG.Blueprint.NativeSporadic.M24 := by
     rw [CFSG.Monster.Code.card_AutPerm, CFSG.Sporadic.Mathieu.card_M24]
-  rcases mathieuSmallIrr24_holds (Multiplicative V) mul_self_eq_one_multiplicative (toMulSub H)
+  rcases mathieuSmallIrr24_holds (Multiplicative V) H13.NQBlock.multiplicative_mul_self (toMulSub H)
       ⟨(toMulSubEquiv H).symm.trans m₀⟩ (isIrrOn_toMulSub irreducible).2 hcard with h | h
   · exact Or.inl (isGolaySectionModule_of_realizes m₀ false golayRelabel hΓ
       (golayCorr_source hsrc) (golayCorr_constantLine _) h hΓcard)

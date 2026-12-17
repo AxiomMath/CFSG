@@ -303,7 +303,7 @@ theorem conj_part_i {m p : ℕ} {B M E A D T R : Subgroup G} (hI71 : Input7_1Inn
       exact pow_orderOf_eq_one _
     have hEH : Subgroup.zpowers (z : G) ≤ R ⊓ I := Subgroup.zpowers_le.2 hzG
     have hE : CFSG.Open.IsElemAbelian p (Subgroup.zpowers (z : G)) := by
-      apply isElemAbelian_of_comm_pow
+      apply GLTheoremA.elemAbelian_of_comm_exp
       · intro x hx y hy'
         obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
         obtain ⟨b, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy'
@@ -342,19 +342,9 @@ section Lemma1312
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem le_L1of {p : ℕ} {M D L0 : Subgroup G} : L0 ≤ L1of p M D L0 := by
-  refine le_iSup₂_of_le (1 : G) (Istar p M D).one_mem ?_
-  exact le_of_eq (gLBConj_eq_of_mem_normalizer (one_mem _)).symm
-
-omit [Finite G] in
-theorem piLayer_le_self (p : ℕ) (H : Subgroup G) : piLayer p H ≤ H := by
-  unfold piLayer
-  exact iSup₂_le fun L hL => hL.1.1
-
-omit [Finite G] in
 theorem le_centralizer_of_piComp {p : ℕ} {M D L0 : Subgroup G} {d : G}
     (hL0 : GLAPComponent p (piLayer p (Istar p M D ⊓ Cg d)) L0) : L0 ≤ Cg d :=
-  hL0.1.trans ((piLayer_le_self p _).trans inf_le_right)
+  hL0.1.trans ((piLayer_le p _).trans inf_le_right)
 
 abbrev L2of (p : ℕ) (M D L0 : Subgroup G) : Subgroup G := ⨆ g ∈ M, GLBConj g (L1of p M D L0)
 
@@ -469,7 +459,7 @@ theorem caseA_central {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
     have hcop : Nat.Coprime p (Nat.card (C.subgroupOf M)) := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCM).toEquiv]
       exact (Nat.Prime.coprime_iff_not_dvd hp).2 hpC
-    have hle := le_pPrimeCore_of_normal_coprime hnorm hcop
+    have hle := ComponentInitial.le_pPrimeCore hnorm hcop
     intro x hx
     have hxM : x ∈ M := hCM hx
     exact Subgroup.mem_map.2 ⟨⟨x, hxM⟩, hle (Subgroup.mem_subgroupOf.2 hx), rfl⟩
@@ -588,7 +578,7 @@ theorem caseA_central {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
     have hy' : y ∈ (B : Set G) * (Subgroup.zpowers c : Set G) := hEwprod ▸ hy
     obtain ⟨b, hb, u, hu, rfl⟩ := hx'
     obtain ⟨b', hb', u', hu', rfl⟩ := hy'
-    have hcb : Commute b b' := elemAbelian_comm hBel hb hb'
+    have hcb : Commute b b' := StandardType.a8nr_comm_of_mem hBel hb hb'
     have hub' : Commute u b' := hcomm_zc u hu b' hb'
     have hbu' : Commute b u' := (hcomm_zc u' hu' b hb).symm
     have huu' : Commute u u' := by
@@ -606,7 +596,7 @@ theorem caseA_central {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
     rw [hbu.mul_pow p, hBel.2 b hb, one_mul]
     obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hcp, one_zpow]
-  have hEel : IsElemAbelian p Ew := isElemAbelian_of_comm_pow hEwcomm hEwpow
+  have hEel : IsElemAbelian p Ew := GLTheoremA.elemAbelian_of_comm_exp hEwcomm hEwpow
   have hsc := lemma23_proved G m p hS B h.bOne
   have hEqB : Ew = B := hsc.2.2 Ew le_top hEel (by rw [hEwdef]; exact le_sup_left)
   have hcB' : c ∈ B := by
@@ -673,7 +663,7 @@ theorem lemma1312_of_inputs {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
   have hcB : c ∈ B := (Subgroup.mem_inf.1 hcC').2
   have hxp : x ^ p = 1 := hBel.2 x hxB
   have hcp : c ^ p = 1 := hBel.2 c hcB
-  have hcomm : x * c = c * x := elemAbelian_comm hBel hxB hcB
+  have hcomm : x * c = c * x := StandardType.a8nr_comm_of_mem hBel hxB hcB
   have hcnot : c ∉ Subgroup.zpowers x := by
     intro hcz
     have hcL0 : c ∈ L0 := (Subgroup.zpowers_le.2 hxL0) hcz
@@ -686,7 +676,7 @@ theorem lemma1312_of_inputs {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
   have hcU : c ∈ U := Subgroup.subset_closure (by simp)
   have hUB : U ≤ B := (Subgroup.closure_le _).2 (Set.insert_subset_iff.2 ⟨hxB, Set.singleton_subset_iff.2 hcB⟩)
   have hUel : IsElemAbelian p U :=
-    isElemAbelian_of_comm_pow (fun a ha b hb => elemAbelian_comm hBel (hUB ha) (hUB hb))
+    GLTheoremA.elemAbelian_of_comm_exp (fun a ha b hb => StandardType.a8nr_comm_of_mem hBel (hUB ha) (hUB hb))
       (fun a ha => hBel.2 a (hUB ha))
   have hUcard : Nat.card U = p ^ 2 :=
     CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.card_closure_pair_eq_sq

@@ -51,9 +51,9 @@ theorem not_isRoot_add_of_iform_nonneg {α β : Fin Tag.E7.rank → ℤ} (hα : 
     (hβ : IsRoot .E7 β) (h : 0 ≤ iform α β) : ¬ IsRoot .E7 (α + β) := by
   intro hab
   have hsym : ∀ i, Tag.E7.symmetrizer i i = 1 := by decide
-  have h1 := SimplyLacedCover.iform_self_eq_two hsym hab
-  have h2 := SimplyLacedCover.iform_self_eq_two hsym hα
-  have h3 := SimplyLacedCover.iform_self_eq_two hsym hβ
+  have h1 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsym hab
+  have h2 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsym hα
+  have h3 := StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsym hβ
   rw [iform_add_left, iform_add_right, iform_add_right, iform_comm β α, h2, h3] at h1
   omega
 
@@ -104,7 +104,7 @@ theorem exists_isPGroup_le_centralizer_E7 [Finite K] [CharP K 2] {y : adjointGro
     exact absurd hy (by decide)
   obtain ⟨g, hg⟩ := exists_conj_mem_innerRepsE7 hy2 hy1
   obtain ⟨k, hk⟩ := mem_innerRepsE7_iff.1 hg
-  obtain ⟨f, -, hK⟩ := exists_card_eq_two_pow_eClasses K
+  obtain ⟨f, -, hK⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow K
   set U := rootSpan .E7 K (e7CentRoots k) with hUdef
   have hUC : U ≤ adjointGroup .E7 K := iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α
   set P₀ : Subgroup (adjointGroup .E7 K) := U.subgroupOf (adjointGroup .E7 K) with hP₀

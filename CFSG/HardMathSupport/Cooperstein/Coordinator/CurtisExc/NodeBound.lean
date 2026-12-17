@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.NodeTab
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.DigitConds
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.SmallCheck
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 set_option linter.unusedSectionVars false
 
@@ -20,10 +24,6 @@ variable {τ : Tag} {K : Type} [Field K] [Finite K] [CharP K 2]
   {hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank → ℤ, w₁ • α = -α}
   {k : Type} [Field k] [Algebra K k] [CharP k 2] {V : Type} [AddCommGroup V] [Module k V]
   {s : Fin τ.rank}
-
-theorem odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  exact ⟨2 ^ m - 1, by rw [pow_succ]; have := Nat.one_le_two_pow (n := m); omega⟩
 
 include hw in
 theorem node_dim_big [Module.Finite k V] (T : NodeTab τ s) {n : ℕ} (hn : 1 ≤ n)
@@ -47,7 +47,7 @@ theorem node_dim_big [Module.Finite k V] (T : NodeTab τ s) {n : ℕ} (hn : 1 �
     have := Finset.card_le_card hsub
     simp at this
     omega
-  have hMod : Odd (2 ^ n - 1) := odd_two_pow_sub_one hn
+  have hMod : Odd (2 ^ n - 1) := odd_two_pow_sub_one' hn
   have haM' : a ≤ 2 ^ n - 1 := sum_two_pow_le J' hJ'
   have ha0 : 0 < a := lt_of_le_of_lt (Nat.zero_le _) (pair_le_sum h2 hb)
   by_cases haM : a = 2 ^ n - 1

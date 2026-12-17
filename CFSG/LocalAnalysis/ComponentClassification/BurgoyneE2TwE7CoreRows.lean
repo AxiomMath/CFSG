@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7Inner
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7Reduce
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2E7Core
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7Core
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -126,7 +127,7 @@ theorem burgCoreFor_twisted_of_core [CharP K p] (hp2 : p ≠ 2) (hf : 1 ≤ f)
   classical
   let L := AlgebraicClosure K
   have : CharP L p := charP_of_injective_algebraMap (algebraMap K L).injective p
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K L
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K L
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
   have hp : p.Prime := Fact.out
   have hodd : Odd (Nat.card K) := by
@@ -177,7 +178,7 @@ theorem twisted_core_or_mask_three [CharP K p] (hp2 : p ≠ 2) (hf : 1 ≤ f)
           rootDiagUnit .E7 (signCharTuple (k := L) (signMaskChar .E7 r.mask)) ∧
         g₁ * (frobTwistGL .E7 L p f 1 g₁)⁻¹ = wordWeylMatrix .E7 L e7Word2_1) := by
   classical
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K L
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K L
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
   have hp : p.Prime := Fact.out
   obtain ⟨-, -, r, hr, hm, g₁, hg₁G, hconj, hcoc⟩ := exists_twisted_reduction hp2 hf hK L hα hns

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.RonanG1015Order4
 public import CFSG.Quasithin.Background.RonanG1015Big
 public import CFSG.Quasithin.Background.RonanG1015Inputs
 public import CFSG.RankThree.Literature.FSmithOrthogonal
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -58,8 +60,8 @@ include hq
 
 theorem exists_nonsing_pair {x y : U} (hxy : f x y = 1) :
     ∃ e, q e = 1 ∧ ∀ w, f w x = 0 → f w y = 0 → f w e = 0 := by
-  rcases g12_eq_zero_or_one (q x) with hx | hx
-  · rcases g12_eq_zero_or_one (q y) with hy | hy
+  rcases zmod2_cases (q x) with hx | hx
+  · rcases zmod2_cases (q y) with hy | hy
     · refine ⟨x + y, ?_, fun w hwx hwy => ?_⟩
       · rw [hq, hx, hy, hxy]; decide
       · rw [map_add, hwx, hwy, add_zero]
@@ -68,7 +70,7 @@ theorem exists_nonsing_pair {x y : U} (hxy : f x y = 1) :
 
 theorem exists_nonsing_lift {e x : U} (he : q e = 1) (hxe : f x e = 0) :
     ∃ s : ZMod 2, q (x + s • e) = 1 := by
-  rcases g12_eq_zero_or_one (q x) with hx | hx
+  rcases zmod2_cases (q x) with hx | hx
   · refine ⟨1, ?_⟩
     rw [one_smul, hq, hx, he, hxe]; decide
   · exact ⟨0, by rw [zero_smul, add_zero]; exact hx⟩
@@ -122,7 +124,7 @@ theorem reflect_eq_tv (hf : IsSymplectic f) {q : U → ZMod 2}
     (hq : ∀ x y, q (x + y) = q x + q y + f x y) {u : U} (hu : q u = 1) :
     CFSG.ClassicalGroups.Orthogonal.reflect (p4insporth_quad hq) u = tv f u := by
   refine LinearEquiv.ext fun x => ?_
-  rw [CFSG.ClassicalGroups.Orthogonal.reflect_apply_of_map_eq_one hu, p4insporth_polar_quad hq,
+  rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hu, p4insporth_polar_quad hq,
     tv_apply hf]
 
 theorem orth_order_four [Finite U] (hf : IsSymplectic f) {q : U → ZMod 2}

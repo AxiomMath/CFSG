@@ -29,6 +29,9 @@ public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -47,7 +50,7 @@ theorem normal_subgroupOf_subgroupOf {A B : Subgroup G} (hBM : B ≤ M)
     (hnorm : (A.subgroupOf B).Normal) :
     ((A.subgroupOf M).subgroupOf (B.subgroupOf M)).Normal := by
   have h := hnorm.comap (Subgroup.subgroupOfEquivOfLe hBM).toMonoidHom
-  rwa [← map_subgroupOf_subgroupOfEquivOfLe hBM, Subgroup.comap_map_eq_self_of_injective
+  rwa [← map_subgroupOfEquivOfLe_subgroupOf hBM, Subgroup.comap_map_eq_self_of_injective
     (Subgroup.subgroupOfEquivOfLe hBM).injective] at h
 
 theorem isNilpotent_quotient_subgroupOf_subgroupOf {A B : Subgroup G} (hBM : B ≤ M)
@@ -56,7 +59,7 @@ theorem isNilpotent_quotient_subgroupOf_subgroupOf {A B : Subgroup G} (hBM : B �
     Group.IsNilpotent
       (↥(B.subgroupOf M) ⧸ ((A.subgroupOf M).subgroupOf (B.subgroupOf M))) :=
   (Group.isNilpotent_congr (QuotientGroup.congr _ _
-    (Subgroup.subgroupOfEquivOfLe hBM) (map_subgroupOf_subgroupOfEquivOfLe hBM))).2 hnil
+    (Subgroup.subgroupOfEquivOfLe hBM) (map_subgroupOfEquivOfLe_subgroupOf hBM))).2 hnil
 
 omit [Group G] in
 theorem eq_of_isCoatom_of_le {L : Type*} [Lattice L] [OrderTop L] {M T : L} (hM : IsCoatom M)
@@ -76,7 +79,7 @@ theorem elementaryAbelianPRank_eq_of_natCard_eq_pow (hp : p.Prime) {P : Subgroup
     (hPM : P ≤ M) (hcard : Nat.card P = p ^ (Nat.card ↥M).factorization p) :
     elementaryAbelianPRank p ↥P = elementaryAbelianPRank p ↥M := by
   have h1 : Nat.card ↥(P.subgroupOf M) = p ^ (Nat.card ↥M).factorization p := by
-    rw [natCard_subgroupOf_of_le hPM]; exact hcard
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hPM]; exact hcard
   rw [← elementaryAbelianPRank_eq_of_natCard_eq_pow_factorization (p := p) hp h1]
   exact (elementaryAbelianPRank_eq_of_mulEquiv hp.one_lt
     (Subgroup.subgroupOfEquivOfLe hPM)).symm
@@ -100,8 +103,8 @@ theorem factorization_natCard_eq_of_isHallPiSubgroup_subgroupOf {π : Set ℕ} {
     hHall.notMem_of_mem_primeFactors_index p
       (Nat.mem_primeFactors.2 ⟨hp, hdvd, Subgroup.index_ne_zero_of_finite⟩) hpπ
   rw [← hmul, Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite]
-  simp only [Finsupp.coe_add, Pi.add_apply, Nat.factorization_eq_zero_of_not_dvd hidx, add_zero]
-  rw [natCard_subgroupOf_of_le hKM]
+  simp only [FunLike.coe_add, Pi.add_apply, Nat.factorization_eq_zero_of_not_dvd hidx, add_zero]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hKM]
 
 theorem alphaCoreIn_eq_betaCore_of_alphaPrimes_eq (h : alphaPrimes ↥M = betaPrimes ↥M) :
     CFSG.FeitThompson.alphaCoreIn M = betaCore M := by
@@ -184,7 +187,7 @@ theorem sup_inf_eq_of_sylow (hq : q.Prime) (Q : Sylow q G)
   have hQM : (Q : Subgroup G) ≤ M := hQMp.trans hMpM
   have := hNnil
   have := betaCore_normal_subgroupOf M
-  have := normal_subgroupOf_commutator_self M
+  have := normal_commutator_subgroupOf M
   have hnormBB := normal_subgroupOf_subgroupOf (M := M) hMpM hNnil
   have := hnormBB
   have hnil2 :=
@@ -192,7 +195,7 @@ theorem sup_inf_eq_of_sylow (hq : q.Prime) (Q : Sylow q G)
       (B := (⁅M, M⁆ : Subgroup G)) hMpM hnil
   have hYcard : Nat.card ↥((Q : Subgroup G).subgroupOf M) =
       q ^ (Nat.card ↥((⁅M, M⁆ : Subgroup G).subgroupOf M)).factorization q := by
-    rw [natCard_subgroupOf_of_le hQM, natCard_subgroupOf_of_le hMpM]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hQM, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hMpM]
     exact natCard_eq_pow_factorization_of_le hq hQMp Q.card_eq_multiplicity
   exact sup_inf_eq_of_sup_normalizer_subgroupOf_eq_top hQM hNQ
     (sup_normalizer_eq_top_of_isNilpotent_quotient (X := ↥M)

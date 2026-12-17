@@ -35,7 +35,7 @@ theorem le_actTriv (hLN : L ≤ Subgroup.normalizer (V : Set G)) (hLO : IsOTwoPe
   have hX : X = L := hLO X hXL hnorm fun x hx => by
     obtain ⟨c, hc, q, hq, rfl⟩ := hN x (hLN hx)
     obtain ⟨k, hk⟩ := hQ q hq
-    obtain ⟨c', hc', hcq⟩ := CFSG.Quasithin.A4.exists_pow_mul_eq hc
+    obtain ⟨c', hc', hcq⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hc
       (mem_normalizer_actTriv ((Subgroup.centralizer_le_normalizer _) hq)) (2 ^ k)
     exact ⟨k, L.pow_mem hx _, by rw [hcq, hk, mul_one]; exact hc'⟩
   intro l hl

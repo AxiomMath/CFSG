@@ -9,7 +9,6 @@ namespace CFSG.HardMathSupport.Dickson.Sec6
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
   CFSG.HardMathSupport.Timmesfeld.RootAut CFSG.HardMathSupport.Timmesfeld.LangTorus TauCeti
-  CFSG.RankThree.PartOne.KD4T
 
 namespace Up34Chev2
 
@@ -48,7 +47,7 @@ theorem exists_d4cfg_of_twoD
   have hcardΔ : (simpleRoots Ψ).card = t.rank := by
     rw [← Fintype.card_coe, Fintype.card_congr e, Fintype.card_fin]
   have hrank : compRank Ψ = t.rank := by rw [compRank_eq_card hΨ, hcardΔ]
-  have hr8 : t.rank ≤ 8 := hrank ▸ (compRank_le Ψ).trans (rank_le_eight τ)
+  have hr8 : t.rank ≤ 8 := hrank ▸ (Timmesfeld.LangTorus.compRank_le_rank Ψ).trans (rank_le_eight τ)
   set π : simpleRoots Ψ → simpleRoots Ψ := fun β =>
     ⟨δ (β : Fin τ.rank → ℤ), hf.apply_mem_simpleRoots hΨ hpos β.2⟩ with hπ
   have hπinj : Function.Injective π := fun β γ h =>
@@ -123,23 +122,23 @@ theorem exists_d4cfg_of_twoD
   · exact absurd hcard (by decide)
   · exact absurd hcard (by decide)
   · exact absurd h5 (by decide)
-  · exact key (a := ⟨3, by decide⟩) (b := ⟨4, by decide⟩) (k := ⟨1, by decide⟩)
+  · exact key (a := ⟨0, by decide⟩) (b := ⟨1, by decide⟩) (k := ⟨3, by decide⟩)
       (c := ⟨2, by decide⟩) (by decide) h1 (by decide) (by decide) (by decide) (by decide)
       (by rw [DynkinType.cartanMatrix_D]; decide) (by rw [DynkinType.cartanMatrix_D]; decide)
       (by rw [DynkinType.cartanMatrix_D]; decide) (by rw [DynkinType.cartanMatrix_D]; decide)
       (by rw [DynkinType.cartanMatrix_D]; decide) (by rw [DynkinType.cartanMatrix_D]; decide)
-  · exact key (a := ⟨4, by decide⟩) (b := ⟨5, by decide⟩) (k := ⟨2, by decide⟩)
-      (c := ⟨3, by decide⟩) (by decide) h2 (by decide) (by decide) (by decide) (by decide)
+  · exact key (a := ⟨0, by decide⟩) (b := ⟨1, by decide⟩) (k := ⟨3, by decide⟩)
+      (c := ⟨2, by decide⟩) (by decide) h2 (by decide) (by decide) (by decide) (by decide)
       (by rw [DynkinType.cartanMatrix_D]; decide) (by rw [DynkinType.cartanMatrix_D]; decide)
       (by rw [DynkinType.cartanMatrix_D]; decide) (by rw [DynkinType.cartanMatrix_D]; decide)
       (by rw [DynkinType.cartanMatrix_D]; decide) (by rw [DynkinType.cartanMatrix_D]; decide)
-  · exact key (a := ⟨5, by decide⟩) (b := ⟨6, by decide⟩) (k := ⟨3, by decide⟩)
-      (c := ⟨4, by decide⟩) (by decide) h3 (by decide) (by decide) (by decide) (by decide)
+  · exact key (a := ⟨0, by decide⟩) (b := ⟨1, by decide⟩) (k := ⟨3, by decide⟩)
+      (c := ⟨2, by decide⟩) (by decide) h3 (by decide) (by decide) (by decide) (by decide)
       (by rw [DynkinType.cartanMatrix_D]; decide) (by rw [DynkinType.cartanMatrix_D]; decide)
       (by rw [DynkinType.cartanMatrix_D]; decide) (by rw [DynkinType.cartanMatrix_D]; decide)
       (by rw [DynkinType.cartanMatrix_D]; decide) (by rw [DynkinType.cartanMatrix_D]; decide)
-  · exact key (a := ⟨6, by decide⟩) (b := ⟨7, by decide⟩) (k := ⟨4, by decide⟩)
-      (c := ⟨5, by decide⟩) (by decide) h4 (by decide) (by decide) (by decide) (by decide)
+  · exact key (a := ⟨0, by decide⟩) (b := ⟨1, by decide⟩) (k := ⟨3, by decide⟩)
+      (c := ⟨2, by decide⟩) (by decide) h4 (by decide) (by decide) (by decide) (by decide)
       (by rw [DynkinType.cartanMatrix_D]; decide) (by rw [DynkinType.cartanMatrix_D]; decide)
       (by rw [DynkinType.cartanMatrix_D]; decide) (by rw [DynkinType.cartanMatrix_D]; decide)
       (by rw [DynkinType.cartanMatrix_D]; decide) (by rw [DynkinType.cartanMatrix_D]; decide)

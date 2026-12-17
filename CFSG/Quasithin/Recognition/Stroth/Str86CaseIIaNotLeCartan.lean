@@ -81,7 +81,7 @@ theorem str86_caseIIa_notLe_cartan_false
   have hTc : (2 ^ k) ^ 3 ≤ Nat.card T := by
     have hcard : Nat.card T = Q₁.relIndex S := by
       show Nat.card (autOn S N) = Q₁.relIndex S
-      rw [card_autOn_eq_relIndex hSN, hSC]
+      rw [AutOn.card_autOn_eq_relIndex hSN, hSC]
     rw [hcard]
     exact le_of_eq (str86_relIndex_q1_s hF hSB hk hFc hU3).symm
   obtain ⟨hidx, htrans⟩ :=
@@ -240,7 +240,7 @@ theorem str86_caseIIa_notLe_cartan_false
     rw [Subgroup.mem_comap, hxψ]
     exact hnT
   obtain ⟨y, hyO, d, hd, hxd⟩ :=
-    CFSG.LocalAnalysis.WeakClosure81.frattini_argument hOH' hOnorm hSylO hxH'
+    LocalAnalysis.WeakClosure81.nineMinimal_frattini_argument hOH' hOnorm hSylO hxH'
   have hyP1 : y ∈ P₁ := hOP1 hyO
   have hyNG : y ∈ NG := hNP1 hyP1
   have hdP1 : d ∈ P₁ := by

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXPicture
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXSchur
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXFamily
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXSocle
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -247,9 +248,9 @@ theorem exists_adapted_picture (hp2 : p ≠ 2) {ρ : Sp8 F ≃* Sp8 F} (htri : I
         exact hyy.1
     rw [hcomap, ← map_commutator, ← hσ]
     exact mem_map_of_mem _ hc'Q
-  · rw [socleAction_trans']
+  · rw [O.socleAction_trans]
     exact hfam _ (hfixg g hg)
-  · rw [congr_trans]
+  · rw [congr_trans_apply]
     exact hfam _ hfixs
 
 end Adapted

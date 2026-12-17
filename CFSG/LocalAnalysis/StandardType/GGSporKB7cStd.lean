@@ -4,6 +4,9 @@ public import CFSG.Monster.Existence.StdOdd.Cert.Cent7B
 public import CFSG.Monster.Existence.StdOdd.Cert.Sylow57
 public import CFSG.LieType.Chevalley.C2E6NativeF4Building
 public import CFSG.Monster.Existence.BabyW2Classes
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LieType.Chevalley.C2E6NativeF4Building
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -55,7 +58,7 @@ theorem gk7c_stdGroup_exists_not_dvd_nine :
     rw [isConj_one_left.mp h1, orderOf_one] at hord
     norm_num at hord
   · have hcard : Nat.card (Subgroup.centralizer ({g * rep7B * g⁻¹} : Set Rgrp)) = 1176 := by
-      rw [CFSG.Monster.Existence.natCard_centralizer_eq_of_isConj hconj.symm,
+      rw [natCard_centralizer_eq_of_isConj hconj.symm,
         card_centralizer_rep7B]
     rw [hcard]
     norm_num

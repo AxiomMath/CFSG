@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S13827a
 public import CFSG.Quasithin.H13.A6S13829a
 public import CFSG.Quasithin.H13.A6S13834P
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -152,9 +154,9 @@ theorem false_of_swap {x : G}
           rw [hbdef]; group
       _ = S.z * ((l : G)⁻¹ * h * x) := by rw [e1]
   have hUN : ∀ k ∈ S.G1, conjSub k (conjClosure S.V3 S.G1) = conjClosure S.V3 S.G1 :=
-    fun k hk => F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure S.V3 S.G1 hk)
+    fun k hk => SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure S.V3 S.G1 hk)
   have hQN : ∀ k ∈ S.G1, conjSub k (pCoreOf 2 S.G1) = pCoreOf 2 S.G1 :=
-    fun k hk => F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 S.G1 hk)
+    fun k hk => SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 S.G1 hk)
   have hx : x = h⁻¹ * (l : G) * ((l : G)⁻¹ * h * x) := by group
   apply hXQ
   rw [hx, conjSub_mul, conjSub_mul, hUN _ hn]
@@ -309,8 +311,8 @@ theorem exists_conj_V2_nat {K : Subgroup G} {ρ : ↥S.G1 →* Perm (Fin 6)}
     exact ⟨x, hx, hx0⟩
   obtain ⟨xa, hxa, hxa0, hxa1⟩ := hrep a ha haV
   obtain ⟨x1, hx1, hx10, hx11⟩ := hrep _ hu1 S.u1_not_V1
-  obtain ⟨σa, hσa, hσxa⟩ := duad_trans _ (sum_eq_zero xa) hxa0 hxa1
-  obtain ⟨σ1, hσ1, hσx1⟩ := duad_trans _ (sum_eq_zero x1) hx10 hx11
+  obtain ⟨σa, hσa, hσxa⟩ := duad_trans _ (A6Coc.sum_eq_zero_of_mem xa) hxa0 hxa1
+  obtain ⟨σ1, hσ1, hσx1⟩ := duad_trans _ (A6Coc.sum_eq_zero_of_mem x1) hx10 hx11
   have hτ : σ1⁻¹ * σa ∈ alternatingGroup (Fin 6) :=
     (alternatingGroup (Fin 6)).mul_mem ((alternatingGroup (Fin 6)).inv_mem (duadList_mem _ hσ1))
       (duadList_mem _ hσa)
@@ -322,7 +324,7 @@ theorem exists_conj_V2_nat {K : Subgroup G} {ρ : ↥S.G1 →* Perm (Fin 6)}
     · left
       rw [← h2, e1]
     · right
-      rw [show e01v = vp σ1 x1 + onesV by rw [h2, add_assoc, vadd_self, add_zero], vp_add, e1,
+      rw [show e01v = vp σ1 x1 + onesV by rw [h2, add_assoc, w6_add_self, add_zero], vp_add, e1,
         hones]
     · right
       rw [← h2, vp_add, e1, hones]
@@ -433,14 +435,14 @@ theorem false_caseB_cover_core (hNS : ¬ LieModel G .PSp 3 2 1)
         calc p * u * p⁻¹ = (p * u * p⁻¹ * u⁻¹) * u := by group
           _ = u := by rw [h1, one_mul]
       rw [e]
-      exact vadd_self _
+      exact w6_add_self _
     · right
       have e : (⟨p * u * p⁻¹, hpuU⟩ : ↥(conjClosure S.V3 S.G1)) = ⟨_, haU⟩ * ⟨u, hu⟩ := by
         apply Subtype.ext
         show p * u * p⁻¹ = x * S.z * x⁻¹ * u
         rw [← h1]
         group
-      rw [e, map_mul, toAdd_mul, AddSubgroup.coe_add, add_assoc, vadd_self, add_zero]
+      rw [e, map_mul, toAdd_mul, AddSubgroup.coe_add, add_assoc, w6_add_self, add_zero]
   have hwt : ∀ k l : Fin 6, k < l → ∃ (u : G) (hu : u ∈ conjClosure S.V3 S.G1),
       ((Multiplicative.toAdd (β ⟨u, hu⟩) : ↥(evenWeight 6)) : Fin 6 → ZMod 2) = wt2v k l := by
     intro k l hkl
@@ -548,7 +550,7 @@ theorem false_caseB_cover_core (hNS : ¬ LieModel G .PSp 3 2 1)
     rw [← hcij]
     exact hfixU k l hkl hfix v hv
   have hAy : conjSub (x * h) (fsuV1 T V) = conjSub x (fsuV1 T V) := by
-    rw [conjSub_mul, F7.conjSub_eq_of_mem_normalizer (hF.H_normalizes_V₁ hh)]
+    rw [conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hF.H_normalizes_V₁ hh)]
   have hV3yX : conjSub (x * h) S.V3 ≤ conjSub x (conjClosure S.V3 S.G1) := by
     rw [conjSub_mul]
     refine conjSub_mono _ fun t ht => ?_
@@ -557,7 +559,7 @@ theorem false_caseB_cover_core (hNS : ¬ LieModel G .PSp 3 2 1)
     rw [e]
     exact mem_conjClosure hh h1
   have hV3N : S.V3 ≤ Subgroup.normalizer (conjSub (x * h) S.V3 : Set G) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun t ht t' ht' => ?_
+    refine CFSG.le_normalizer_of_conj fun t ht t' ht' => ?_
     have h1 := hcommU t'⁻¹ ((conjSub x (conjClosure S.V3 S.G1)).inv_mem (hV3yX ht')) t
       (le_conjClosure S.V3 S.G1 ht)
     rw [← hAy] at h1
@@ -577,7 +579,7 @@ theorem false_caseB_cover_core (hNS : ¬ LieModel G .PSp 3 2 1)
     refine S.G1_inf_G3_le h13315 (Subgroup.mem_inf.2 ⟨?_, ?_⟩)
     · rw [G1, Subgroup.mem_centralizer_singleton_iff]
       have hta : t * (x * S.z * x⁻¹) = (x * S.z * x⁻¹) * t :=
-        F7.isElemAbelian_comm hUab (le_conjClosure S.V3 S.G1 ht) haU
+        StandardType.a8nr_comm_of_mem hUab (le_conjClosure S.V3 S.G1 ht) haU
       rw [← hyz] at hta
       calc (x * h)⁻¹ * t * (x * h) * S.z =
           (x * h)⁻¹ * (t * ((x * h) * S.z * (x * h)⁻¹)) * (x * h) := by group
@@ -772,7 +774,7 @@ theorem false_caseB_cover (hNS : ¬ LieModel G .PSp 3 2 1)
           rintro u₁ u₂ ⟨hu₁, h₁⟩ ⟨hu₂, h₂⟩
           refine ⟨Subgroup.mul_mem _ hu₁ hu₂, ?_⟩
           have hc : u₁ * (w₀ * u₂ * w₀⁻¹ * u₂⁻¹) = (w₀ * u₂ * w₀⁻¹ * u₂⁻¹) * u₁ :=
-            F7.isElemAbelian_comm hUab hu₁ (Subgroup.mul_mem _ (hUN _ hw₀G _ hu₂)
+            StandardType.a8nr_comm_of_mem hUab hu₁ (Subgroup.mul_mem _ (hUN _ hw₀G _ hu₂)
               (Subgroup.inv_mem _ hu₂))
           have e : w₀ * (u₁ * u₂) * w₀⁻¹ * (u₁ * u₂)⁻¹ =
               (w₀ * u₁ * w₀⁻¹ * u₁⁻¹) * (u₁ * (w₀ * u₂ * w₀⁻¹ * u₂⁻¹) * u₁⁻¹) := by group
@@ -783,7 +785,7 @@ theorem false_caseB_cover (hNS : ¬ LieModel G .PSp 3 2 1)
           rintro u ⟨hu, h₁⟩
           refine ⟨Subgroup.inv_mem _ hu, ?_⟩
           have hc : u * (w₀ * u * w₀⁻¹) = (w₀ * u * w₀⁻¹) * u :=
-            F7.isElemAbelian_comm hUab hu (hUN _ hw₀G _ hu)
+            StandardType.a8nr_comm_of_mem hUab hu (hUN _ hw₀G _ hu)
           have e : w₀ * u⁻¹ * w₀⁻¹ * u⁻¹⁻¹ = (w₀ * u * w₀⁻¹ * u⁻¹)⁻¹ := by
             calc w₀ * u⁻¹ * w₀⁻¹ * u⁻¹⁻¹ = (w₀ * u * w₀⁻¹)⁻¹ * u := by group
               _ = u * (u⁻¹ * (w₀ * u * w₀⁻¹)⁻¹ * u) := by group
@@ -801,11 +803,11 @@ theorem false_caseB_cover (hNS : ¬ LieModel G .PSp 3 2 1)
     exact (hle hu).2
   have hk' : k⁻¹ ∈ S.G1 := S.G1.inv_mem hk
   have hUk : conjSub k⁻¹ (conjClosure S.V3 S.G1) = conjClosure S.V3 S.G1 :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure S.V3 S.G1 hk')
-  have hGk : conjSub k⁻¹ S.G1 = S.G1 := F7.conjSub_eq_of_mem_normalizer
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure S.V3 S.G1 hk')
+  have hGk : conjSub k⁻¹ S.G1 = S.G1 := SzVB.OddAux.conjSub_eq_of_mem_normalizer'
     (Subgroup.le_normalizer hk')
   have hV1k : conjSub k⁻¹ (fsuV1 T V) = fsuV1 T V :=
-    F7.conjSub_eq_of_mem_normalizer (hF.H_normalizes_V₁ hk')
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hF.H_normalizes_V₁ hk')
   refine S.false_caseB_cover_core hNS h13315 h1356two hG1 hab hF hker hβs hβk hβe
     (x := k⁻¹ * x) ?_ ?_ ?_ ?_ ?_ hh ht₀ ht ?_ ?_
   · rw [conjSub_mul, ← hUk]

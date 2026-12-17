@@ -3,15 +3,13 @@ module
 public import Certificates.Data.Kernel.Spor.RowWord
 public import CFSG.Certificates.Kernel.Spor.RowSound
 public import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
 namespace CFSG.KS.Row
 
 open CFSG.KC.Enum CFSG.KS CFSG.Monster.B.Co2.Native
-
-theorem strictN_app (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
 
 theorem rpermK_range {n w o o' : Nat} {F G : Nat → Nat}
     (h : rpermK n w (mask w) F o G o' = true) : ∀ i < n, rg w (mask w) F o i < n := by
@@ -48,7 +46,7 @@ theorem rwordPt_eq {n w kS : Nat} {S Sinv : Array (Array Nat)} {F G O : Nat → 
     have ev : rwordPt w (mask w) F G O (z :: rest) x =
         rletter w (mask w) F G O z (rwordPt w (mask w) F G O rest x) := by
       change strictN (rwordPt w (mask w) F G O rest x) (fun y => rletter w (mask w) F G O z y) = _
-      rw [strictN_app]
+      rw [QMdlK.strictN_q]
     rw [ev]
     have hw : (wordA n S Sinv (z :: rest))[x]! =
         (letterA S Sinv z)[(wordA n S Sinv rest)[x]!]! := by

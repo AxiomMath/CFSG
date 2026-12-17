@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.NQS1312Z
 public import CFSG.Quasithin.EmptyFaithful.S153QPC5
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LieType.SteinbergBRParabolicTransport
 
 public section
 
@@ -156,11 +160,11 @@ theorem false_of_sl3_parabolic_three {J V Mx K₁ : Subgroup G} {F : Type} [Fiel
     refine ⟨π k, ?_, rfl⟩
     show ((π k : ↥(autOn J V)) : MulAut ↥V) ∈ autOn (Mx ⊓ J) V
     rw [hπdef, SBc17.coe_actOn]
-    exact SBc17.mem_autOn_iff.2 ⟨k, hJV k.2, hK₁M hk, rfl⟩
+    exact FLc.mem_autOn_iff.2 ⟨k, hJV k.2, hK₁M hk, rfl⟩
   have hnorm : ∀ p ∈ P, ∀ y ∈ N, p * y * p⁻¹ ∈ N := by
     rintro _ ⟨s, hs, rfl⟩ _ ⟨k, hk, rfl⟩
     have hs' : (s : MulAut ↥V) ∈ autOn (Mx ⊓ J) V := hs
-    obtain ⟨b, hbV, hb, hbs⟩ := SBc17.mem_autOn_iff.mp hs'
+    obtain ⟨b, hbV, hb, hbs⟩ := FLc.mem_autOn_iff.mp hs'
     have hbJ : b ∈ J := hb.2
     have hsπ : s = π ⟨b, hbJ⟩ :=
       Subtype.ext (by rw [hπdef, SBc17.coe_actOn]; exact hbs.symm)
@@ -235,18 +239,6 @@ theorem exists_orderOf_three_sl3 (F : Type) [Field F] :
       (g : Matrix (Fin 3) (Fin 3) F) 0 0) h
     simp [A] at h1
 
-theorem not_three_dvd_two_pow_sub_one_of_odd {n : ℕ} (hn : Odd n) : ¬ 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨m, rfl⟩ := hn
-  have h4 : 4 ^ m % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h2 : 2 ^ (2 * m + 1) = 2 * 4 ^ m := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  rw [h2]
-  omega
-
 omit [Finite G] in
 theorem isPGroup_commutator_of_tau_k {L V : Subgroup G} [IsElementaryAbelian 2 V]
     {Φ : Additive V ≃ₗ[ZMod 2] W6}
@@ -303,7 +295,7 @@ theorem false_of_c27SL3_odd_line
   set Mh := lineH Φ ⊓ normalizer (L : Set G) with hMh
   have hQp : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hQC : Q ≤ centralizer (V : Set G) := hTC ▸ inf_le_right
-  have hKV : K ≤ normalizer (VK : Set G) := SBc17.le_normalizer_V K Q
+  have hKV : K ≤ normalizer (VK : Set G) := Sec77.le_normalizer_omegaOneCenterOf_sup K Q
   have hKH : K ≤ lineH Φ := le_of_mem_cComp hK
   have hyp : HypC23 (lineH Φ) Q Mh := hypC23_line h1332 hH hF hΦLs hΦN
   have hKc : CharTwo K :=
@@ -386,7 +378,7 @@ theorem false_of_c27SL3_odd_line
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn3
   have h3 : ¬ 3 ∣ Nat.card F - 1 := by
     rw [hcardN]
-    exact not_three_dvd_two_pow_sub_one_of_odd hn
+    exact not_three_dvd_two_pow_sub_one hn
   exact false_of_sl3_parabolic_three hKV e' hmax hK₁M hK₁N hk₁K₁ hk₁3 hk₁V h2 h4 h3
 
 end CFSG.Quasithin.H13.U3.NLine

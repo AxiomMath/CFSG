@@ -81,35 +81,6 @@ theorem transpose_mul_gram_mul_of_isometry {ι K : Type} [Fintype ι] [Decidable
   rw [← hB]
   simp [single_dotProduct]
 
-theorem isometryCore_preserves {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Q : (ι → K) → K) {A : GL ι K} (hA : A ∈ CFSG.MatrixModel.isometryCore Q) :
-    ∀ v : ι → K, Q ((A : Matrix ι ι K) *ᵥ v) = Q v := by
-  unfold CFSG.MatrixModel.isometryCore at hA
-  induction hA using Subgroup.closure_induction with
-  | mem x hx => exact fun v => hx v
-  | one => intro v; simp
-  | mul x y _ _ hx hy =>
-    intro v
-    rw [Units.val_mul, ← Matrix.mulVec_mulVec, hx, hy]
-  | inv x _ hx =>
-    intro v
-    have h1 : (x : Matrix ι ι K) * ((x⁻¹ : GL ι K) : Matrix ι ι K) = 1 := by
-      rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-    have h := hx (((x⁻¹ : GL ι K) : Matrix ι ι K) *ᵥ v)
-    rw [Matrix.mulVec_mulVec, h1, Matrix.one_mulVec] at h
-    exact h.symm
-
-theorem statedOmega_isometry {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Q : (ι → K) → K) {A : GL ι K} (hA : A ∈ StatedOmega Q) (v : ι → K) :
-    Q ((A : Matrix ι ι K) *ᵥ v) = Q v := by
-  have hle : StatedOmega Q ≤ CFSG.MatrixModel.isometryCore Q := by
-    change ⁅CFSG.MatrixModel.isometryCore Q, CFSG.MatrixModel.isometryCore Q⁆ ≤ _
-    rw [Subgroup.commutator_le]
-    intro g₁ hg₁ g₂ hg₂
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem hg₁ hg₂) (inv_mem hg₁)) (inv_mem hg₂)
-  exact isometryCore_preserves Q (hle hA) v
-
 theorem minusGram_mulVec_eq_zero (m : ℕ) (K : Type) [Field K] (hodd : (2 : K) ≠ 0) (b c : K)
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (v : Fin m ⊕ Fin m ⊕ Fin 2 → K)
     (hv : minusGram m K b c *ᵥ v = 0) : v = 0 := by

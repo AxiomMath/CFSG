@@ -7,6 +7,7 @@ public import CFSG.GH74.QTGen4.DSGen4.Statements
 public import CFSG.Quasithin.Background.RonanF13Singer
 public import CFSG.Quasithin.Recognition.Stroth.BenderNoFF
 public import CFSG.Quasithin.Vol2.Ch1Quotient
+import CFSG.Mathlib.Algebra.Group.Basic
 
 open CFSG.Open CFSG.LieType.BorelTits CFSG.Quasithin CFSG.QuasithinUnique
 open CFSG.GH74.QTGen4.DSGen4
@@ -21,11 +22,6 @@ open CFSG.Quasithin.H13.NFa2
 open CFSG.RankThree.GF2n.Tim81.Sec2
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem isSimpleGroup_sz {a : ℕ} (ha : 1 ≤ a) : IsSimpleGroup ↥(Sz a) := by
-  have : IsSimpleGroup (CFSG.BenderSuzuki.MatrixGroups.SuzukiMatrixGroup a) :=
-    (CFSG.BenderSuzuki.External.huppert_blackburn_XI_3_6 a (by omega)).1
-  exact (CFSG.SignalizerFunctorTheorem.McBride.SzModel.szEquiv a).isSimpleGroup
 
 private theorem not_isMulCommutative_sz {a : ℕ} (ha : 1 ≤ a) :
     ¬ IsMulCommutative ↥(Sz a) := by
@@ -87,7 +83,7 @@ private theorem exists_trivSubgroup {V Z L : Subgroup G} (_hsec : IsElemSec Z V)
   exact (Subgroup.mem_normalizer_iff.mp hxZ _).mp (hn _ hconjV)
 
 omit [Finite G] in
-private theorem eq_top_of_pCore_le_of_map_ne_bot {L : Subgroup G} {N : Subgroup ↥L}
+public theorem eq_top_of_pCore_le_of_map_ne_bot {L : Subgroup G} {N : Subgroup ↥L}
     (hN : N.Normal) (hP : CFSG.pCore 2 ↥L ≤ N)
     (hs : IsSimpleGroup (oTwoQuot ↥L))
     (hne : N.map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) ≠ ⊥) : N = ⊤ := by
@@ -306,7 +302,7 @@ private theorem false_of_trivial_on_quotients_of_sz
   let X := oTwoQuot ↥L
   let q : ↥L →* X := QuotientGroup.mk' (CFSG.pCore 2 ↥L)
   have hsimple : IsSimpleGroup X := by
-    have : IsSimpleGroup ↥(Sz a) := isSimpleGroup_sz ha
+    have : IsSimpleGroup ↥(Sz a) := SignalizerFunctorTheorem.McBride.SzModel.sz_isSimpleGroup ha
     exact (Classical.choice hSz).isSimpleGroup
   have hNmap : (N.map q).Normal :=
     hNnormal.map q (QuotientGroup.mk'_surjective _)
@@ -320,7 +316,7 @@ private theorem false_of_trivial_on_quotients_of_sz
       have h1 : q (x ^ 2) = 1 := Subgroup.mem_bot.mp hx2
       rwa [map_pow] at h1
     have hcomm : IsMulCommutative X :=
-      CFSG.BenderSuzuki.isMulCommutative_of_forall_sq_one hsqX
+      isMulCommutative_of_forall_sq_one hsqX
     obtain ⟨e⟩ := hSz
     have : IsMulCommutative X := hcomm
     exact not_isMulCommutative_sz ha e.surjective.isMulCommutative
@@ -432,7 +428,7 @@ theorem commutator_mem_of_quadratic_of_sz {V Z : Subgroup G}
     exact (hNmem p).mpr fun v hv =>
       hQ (p : G) (Subgroup.mem_map.mpr ⟨p, hp, rfl⟩) v hv
   have hsimple : IsSimpleGroup (oTwoQuot ↥L) := by
-    have : IsSimpleGroup ↥(Sz a) := isSimpleGroup_sz ha
+    have : IsSimpleGroup ↥(Sz a) := SignalizerFunctorTheorem.McBride.SzModel.sz_isSimpleGroup ha
     exact (Classical.choice hSz).isSimpleGroup
   obtain ⟨t, htT, htsq⟩ := exists_sq_map_ne_one_of_sz ha hSz hT
   have ht2p : t ^ 2 ∉ CFSG.pCore 2 ↥L := by

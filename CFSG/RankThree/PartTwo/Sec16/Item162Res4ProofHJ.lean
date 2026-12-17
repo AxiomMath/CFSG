@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec16.Item163ProofY4
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartTwo.Sec6.Item612Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -74,9 +76,9 @@ theorem eq_of_le_normalizer_sup {A : Subgroup G} {c : G} {L : Subgroup G}
       (delta_le _)
   have hY'c : Y' ≤ Subgroup.centralizer ({c} : Set G) := sup_le hD.le_centralizer hQc
   have hY'top : Y' ≠ ⊤ := fun htop =>
-    Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hY'c))
+    Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hY'c))
   have hY'3 : Y' ∈ scriptY3 A (lB A) :=
-    ⟨⟨⟨hY'top, le_normalizer_sup hD.le_normalizer hQQ.1.2.2⟩, hO2⟩, hY'Δ⟩
+    ⟨⟨⟨hY'top, Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hD.le_normalizer hQQ.1.2.2⟩, hO2⟩, hY'Δ⟩
   have hres : oPrimeResidualOf 3 Y' = L :=
     ((oPrimeResidualOf_eq_of_le le_sup_left fun x hx k hk =>
       mem_of_pow_three_of_mem_sup hQN hQ2 hx hk).symm.trans hL4.2.1.symm)
@@ -123,7 +125,7 @@ theorem step162UJHJ_of_simple
       (le_inf (le_inf (le_inf hS₁.1.1.1.2.2 hS₂.1.1.1.2.2 |>.trans
         Subgroup.inf_normalizer_le_normalizer_inf) (hAc.trans Subgroup.le_normalizer) |>.trans
         Subgroup.inf_normalizer_le_normalizer_inf)
-        (hD.le_normalizer.trans (normalizer_le_normalizer_centralizer' L))).trans
+        (hD.le_normalizer.trans (normalizer_le_normalizer_CE L))).trans
         Subgroup.inf_normalizer_le_normalizer_inf
     have hQS₁ : Q ≤ S₁ := inf_le_left.trans (inf_le_left.trans inf_le_left)
     have hQS₂ : Q ≤ S₂ := inf_le_left.trans (inf_le_left.trans inf_le_right)
@@ -133,7 +135,7 @@ theorem step162UJHJ_of_simple
     have hQL : Q ≤ Subgroup.centralizer (L : Set G) := inf_le_right
     have hYY := eq_of_le_normalizer_sup h (h155 G A c L h) (h153 G A c L h) hL4 hQQ hQ2 hQc hQL
       hcase hY₁ hY₂ (hLY Y₁ hY₁) (hLY Y₂ hY₂) (hQS₁.trans hS₁.1.2) (hQS₂.trans hS₂.1.2)
-    exact hmax.1.not_conj ⟨1, one_mem _, by rw [Late.map_conj_one, hYY]⟩
+    exact hmax.1.not_conj ⟨1, one_mem _, by rw [LieType.Steinberg.map_conj_one, hYY]⟩
   · push Not at hcase
     exact hS G A c L h hJ hcase.1 Y₁ Y₂ S₁ S₂ hmax hcase.2 h12 h21 hnt J hJ0 hJK hφ hnc hc₁ hc₂
 

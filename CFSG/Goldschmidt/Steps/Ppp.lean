@@ -5,6 +5,14 @@ import CFSG.LocalAnalysis.ComponentClassification.OddCore
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 import CFSG.Milestones.OO_odd_order_solvable
 import CFSG.SignalizerFunctorTheorem.Solvable.SmallPrimes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Goldschmidt.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_6
 
 public section
 
@@ -38,83 +46,11 @@ section General
 
 variable {G : Type*} [Group G]
 
-private theorem mem_normalizer_commutator {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_commutator, hH, hK]
-
-private theorem mem_normalizer_inf {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro h
-  exact and_congr (hH h) (hK h)
-
-private theorem mem_normalizer_sup {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_sup, hH, hK]
-
-private theorem comm_of_mem {A : Subgroup G} (hA : IsMulCommutative A) {a b : G} (ha : a ∈ A)
-    (hb : b ∈ A) : a * b = b * a :=
-  congrArg Subtype.val (hA.is_comm.comm (⟨a, ha⟩ : A) ⟨b, hb⟩)
-
-private theorem oddCoreOf_le (H : Subgroup G) : oddCoreOf H ≤ H :=
-  Subgroup.map_subtype_le _
-
-private theorem le_normalizer_oddCoreOf (H : Subgroup G) :
-    H ≤ Subgroup.normalizer (oddCoreOf H : Set G) := by
-  have heq : (oddCoreOf H).subgroupOf H = goldschmidtOddCore H :=
-    Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
-  have hn : ((oddCoreOf H).subgroupOf H).Normal := by
-    rw [heq]
-    infer_instance
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (oddCoreOf_le H)).mp hn
-
-private theorem le_oddCoreOf {H N : Subgroup G} (hNH : N ≤ H)
-    (hN : H ≤ Subgroup.normalizer (N : Set G)) (hodd : Odd (Nat.card N)) : N ≤ oddCoreOf H := by
-  have hodd' : Odd (Nat.card (N.subgroupOf H)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH).toEquiv]
-  have hle : N.subgroupOf H ≤ goldschmidtOddCore H :=
-    le_sSup ⟨(Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mpr hN, hodd'⟩
-  have hm := Subgroup.map_mono (f := H.subtype) hle
-  rwa [Subgroup.map_subgroupOf_eq_of_le hNH] at hm
-
-private theorem eq_bot_of_isPGroup_of_odd [Finite G] {K : Subgroup G} (hK : IsPGroup 2 K)
-    (hodd : Odd (Nat.card K)) : K = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hK.exists_card_eq
-  rcases k with _ | k
-  · rw [pow_zero] at hk
-    exact Subgroup.card_eq_one.mp hk
-  · rw [hk] at hodd
-    exact absurd (Nat.even_pow.mpr ⟨even_two, Nat.succ_ne_zero k⟩) (Nat.not_even_iff_odd.mpr hodd)
-
 variable [Finite G]
 
 private theorem odd_card_oddCoreOf (H : Subgroup G) : Odd (Nat.card (oddCoreOf H)) := by
   rw [oddCoreOf, Subgroup.card_map_of_injective H.subtype_injective]
   exact CFSG.ComponentClassification.OddCore.odd_card H
-
-private theorem oddCoreOf_mono {M X : Subgroup G} (hMX : M ≤ X) (hMn : (M.subgroupOf X).Normal) :
-    oddCoreOf M ≤ oddCoreOf X := by
-  rintro _ ⟨m, hm, rfl⟩
-  exact ⟨Subgroup.inclusion hMX m,
-    (CFSG.ComponentClassification.OddCore.normal_step_mem_iff hMX m).mp hm, rfl⟩
-
-omit [Finite G] in
-private theorem odd_card_sup {K H : Subgroup G} (hHK : H ≤ Subgroup.normalizer (K : Set G))
-    (hK : Odd (Nat.card K)) (hH : Odd (Nat.card H)) : Odd (Nat.card (K ⊔ H : Subgroup G)) := by
-  rw [sup_comm]
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHK
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHK
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H K hHK
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (K.subgroupOf (H ⊔ K)),
-    ← Nat.card_congr e.toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : K ≤ H ⊔ K)).toEquiv]
-  exact (Odd.of_dvd_nat hH (Subgroup.card_quotient_dvd_card _)).mul hK
 
 end General
 
@@ -154,11 +90,11 @@ theorem isElemAbelian_sup_zpowers (hA : IsElemAbelian 2 A) (ht : t ^ 2 = 1)
     intro x hx y hy
     rcases (mem_sup_zpowers_iff ht htc).mp hx with hx | ⟨a, ha, rfl⟩ <;>
       rcases (mem_sup_zpowers_iff ht htc).mp hy with hy | ⟨b, hb, rfl⟩
-    · exact comm_of_mem hA.1 hx hy
-    · exact (show Commute x t from hta x hx).mul_right (comm_of_mem hA.1 hx hb)
-    · exact (show Commute y t from hta y hy).symm.mul_left (comm_of_mem hA.1 ha hy)
+    · exact szb_comm_of_isMulComm hA.1 hx hy
+    · exact (show Commute x t from hta x hx).mul_right (szb_comm_of_isMulComm hA.1 hx hb)
+    · exact (show Commute y t from hta y hy).symm.mul_left (szb_comm_of_isMulComm hA.1 ha hy)
     · exact ((Commute.refl t).mul_right (show Commute b t from hta b hb).symm).mul_left
-        ((show Commute a t from hta a ha).mul_right (comm_of_mem hA.1 ha hb))
+        ((show Commute a t from hta a ha).mul_right (szb_comm_of_isMulComm hA.1 ha hb))
   refine ⟨⟨⟨fun x y => Subtype.ext (hcomm x x.2 y y.2)⟩⟩, fun x hx => ?_⟩
   rcases (mem_sup_zpowers_iff ht htc).mp hx with hx | ⟨a, ha, rfl⟩
   · exact hA.2 x hx
@@ -202,7 +138,7 @@ variable {G : Type} [Group G] {A : Subgroup G} {t : G}
 private theorem commutator_le_oddCoreOf {x : G} (hAx : A ≤ Subgroup.centralizer ({x} : Set G)) :
     ⁅oddCoreOf (Subgroup.centralizer ({x} : Set G)), A⁆ ≤
       oddCoreOf (Subgroup.centralizer ({x} : Set G)) :=
-  Subgroup.le_normalizer_iff_commutator_le_left.mp (hAx.trans (le_normalizer_oddCoreOf _))
+  Subgroup.le_normalizer_iff_commutator_le_left.mp (hAx.trans (Completion.le_normalizer_oddCoreOf _))
 
 private theorem oddCoreOf_le_zCore_left (B : Subgroup G) :
     oddCoreOf (Subgroup.centralizer (A : Set G)) ≤ zCore A B :=
@@ -214,30 +150,30 @@ private theorem oddCoreOf_le_zCore_right (B : Subgroup G) :
 
 private theorem zCore_le_centralizer {B : Subgroup G} (hAB : A ≤ B) :
     zCore A B ≤ Subgroup.centralizer (A : Set G) :=
-  sup_le (oddCoreOf_le _) ((oddCoreOf_le _).trans (Subgroup.centralizer_le hAB))
+  sup_le (G310.oddCoreOf_le _) ((G310.oddCoreOf_le _).trans (Subgroup.centralizer_le hAB))
 
 private theorem odd_card_zCore [Finite G] {B : Subgroup G} (hAB : A ≤ B) :
     Odd (Nat.card (zCore A B)) :=
-  odd_card_sup ((oddCoreOf_le _).trans ((Subgroup.centralizer_le hAB).trans
-    (le_normalizer_oddCoreOf _))) (odd_card_oddCoreOf _) (odd_card_oddCoreOf _)
+  ZStar.TransferReduction.odd_card_sup_of_le_normalizer ((G310.oddCoreOf_le _).trans ((Subgroup.centralizer_le hAB).trans
+    (Completion.le_normalizer_oddCoreOf _))) (odd_card_oddCoreOf _) (odd_card_oddCoreOf _)
 
 private theorem inf_le_normalizer {B : Subgroup G} (hAB : A ≤ B) (x : G) :
     zCore A B ⊓ Subgroup.centralizer ({x} : Set G) ≤
       Subgroup.normalizer ((⁅oddCoreOf (Subgroup.centralizer ({x} : Set G)), A⁆ :
         Subgroup G) : Set G) := fun _ hg =>
-  mem_normalizer_commutator (le_normalizer_oddCoreOf _ hg.2)
+  mem_normalizer_commutator' (Completion.le_normalizer_oddCoreOf _ hg.2)
     (Subgroup.centralizer_le_normalizer _ (zCore_le_centralizer hAB hg.1))
 
 private theorem odd_card_theta [Finite G] {B : Subgroup G} (hAB : A ≤ B) {x : G}
     (hAx : A ≤ Subgroup.centralizer ({x} : Set G)) : Odd (Nat.card (theta A B x)) :=
-  odd_card_sup (inf_le_normalizer hAB x)
+  ZStar.TransferReduction.odd_card_sup_of_le_normalizer (inf_le_normalizer hAB x)
     ((odd_card_oddCoreOf _).of_dvd_nat (Subgroup.card_dvd_of_le (commutator_le_oddCoreOf hAx)))
     ((odd_card_zCore hAB).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left))
 
 private theorem theta_le_centralizer {B : Subgroup G} {x : G}
     (hAx : A ≤ Subgroup.centralizer ({x} : Set G)) :
     theta A B x ≤ Subgroup.centralizer ({x} : Set G) :=
-  sup_le ((commutator_le_oddCoreOf hAx).trans (oddCoreOf_le _)) inf_le_right
+  sup_le ((commutator_le_oddCoreOf hAx).trans (G310.oddCoreOf_le _)) inf_le_right
 
 private theorem exists_mul_of_mem_theta {B : Subgroup G} (hAB : A ≤ B) {x g : G}
     (hg : g ∈ theta A B x) :
@@ -278,7 +214,7 @@ include hA ht htc
 
 private theorem comm_of_mem_B {x y : G} (hx : x ∈ A ⊔ Subgroup.zpowers t)
     (hy : y ∈ A ⊔ Subgroup.zpowers t) : x * y = y * x :=
-  comm_of_mem (isElemAbelian_sup_zpowers hA ht htc).1 hx hy
+  szb_comm_of_isMulComm (isElemAbelian_sup_zpowers hA ht htc).1 hx hy
 
 private theorem le_centralizer_of_mem_B {x : G} (hx : x ∈ A ⊔ Subgroup.zpowers t) :
     A ⊔ Subgroup.zpowers t ≤ Subgroup.centralizer ({x} : Set G) := fun _ hy =>
@@ -314,9 +250,9 @@ private theorem le_normalizer_theta {x : G} (hx : x ∈ A ⊔ Subgroup.zpowers t
   have hbA := mem_centralizer_of_mem_B hA ht htc hb
   have hbB : b ∈ Subgroup.centralizer ((A ⊔ Subgroup.zpowers t : Subgroup G) : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun _ hy => comm_of_mem_B hA ht htc hy hb
-  refine mem_normalizer_sup (mem_normalizer_commutator (le_normalizer_oddCoreOf _ hbx)
-    (Subgroup.centralizer_le_normalizer _ hbA)) (mem_normalizer_inf ?_ (Subgroup.le_normalizer hbx))
-  exact mem_normalizer_sup (le_normalizer_oddCoreOf _ hbA) (le_normalizer_oddCoreOf _ hbB)
+  refine mem_normalizer_sup' (mem_normalizer_commutator' (Completion.le_normalizer_oddCoreOf _ hbx)
+    (Subgroup.centralizer_le_normalizer _ hbA)) (mem_normalizer_inf_of_mem ?_ (Subgroup.le_normalizer hbx))
+  exact mem_normalizer_sup' (Completion.le_normalizer_oddCoreOf _ hbA) (Completion.le_normalizer_oddCoreOf _ hbB)
 
 omit hA in
 private theorem inf_centralizer_le_zCore [Finite G] {x : G} (hx : x ∈ A ⊔ Subgroup.zpowers t) :
@@ -328,8 +264,8 @@ private theorem inf_centralizer_le_zCore [Finite G] {x : G} (hx : x ∈ A ⊔ Su
   by_cases hxA : x ∈ A
   · have hCA : Subgroup.centralizer (A : Set G) ≤ Subgroup.centralizer ({x} : Set G) :=
       Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hxA)
-    refine (le_oddCoreOf inf_le_right (fun g hg => mem_normalizer_inf
-      (le_normalizer_oddCoreOf _ (hCA hg)) (Subgroup.le_normalizer hg)) hodd).trans
+    refine (Completion.le_oddCoreOf inf_le_right (fun g hg => mem_normalizer_inf_of_mem
+      (Completion.le_normalizer_oddCoreOf _ (hCA hg)) (Subgroup.le_normalizer hg)) hodd).trans
       (oddCoreOf_le_zCore_left _)
   · have hBA : Subgroup.centralizer ((A ⊔ Subgroup.zpowers t : Subgroup G) : Set G) ≤
         Subgroup.centralizer (A : Set G) :=
@@ -339,8 +275,8 @@ private theorem inf_centralizer_le_zCore [Finite G] {x : G} (hx : x ∈ A ⊔ Su
       Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hx)
     have hPB : oddCoreOf (Subgroup.centralizer ({x} : Set G)) ⊓ Subgroup.centralizer (A : Set G) ≤
         Subgroup.centralizer ((A ⊔ Subgroup.zpowers t : Subgroup G) : Set G) := fun g hg =>
-      mem_centralizer_B_of_mem_centralizer_A ht htc hx hxA hg.2 (oddCoreOf_le _ hg.1)
-    refine (le_oddCoreOf hPB (fun g hg => mem_normalizer_inf (le_normalizer_oddCoreOf _ (hBx hg))
+      mem_centralizer_B_of_mem_centralizer_A ht htc hx hxA hg.2 (G310.oddCoreOf_le _ hg.1)
+    refine (Completion.le_oddCoreOf hPB (fun g hg => mem_normalizer_inf_of_mem (Completion.le_normalizer_oddCoreOf _ (hBx hg))
       (Subgroup.le_normalizer (hBA hg))) hodd).trans (oddCoreOf_le_zCore_right _)
 
 theorem theta_balance [Finite G] {e f : G} (he : e ∈ A ⊔ Subgroup.zpowers t) (he1 : e ≠ 1)
@@ -360,7 +296,7 @@ theorem theta_balance [Finite G] {e f : G} (he : e ∈ A ⊔ Subgroup.zpowers t)
   have hAf : A ≤ Subgroup.centralizer ({f} : Set G) :=
     hAB.trans (le_centralizer_of_mem_B hA ht htc hf)
   have hAX : A ≤ Subgroup.normalizer (X : Set G) := fun a ha =>
-    mem_normalizer_inf (le_normalizer_theta hA ht htc he (hAB ha))
+    mem_normalizer_inf_of_mem (le_normalizer_theta hA ht htc he (hAB ha))
       (Subgroup.le_normalizer (hAf ha))
   have hXodd : Odd (Nat.card X) :=
     (odd_card_theta hAB hAe).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
@@ -375,9 +311,9 @@ theorem theta_balance [Finite G] {e f : G} (he : e ∈ A ⊔ Subgroup.zpowers t)
     set Ye := ⁅oddCoreOf (Subgroup.centralizer ({e} : Set G)), A⁆ with hYedef
     set V := Ye ⊓ Subgroup.centralizer ({f} : Set G) with hVdef
     have hYeO : Ye ≤ oddCoreOf (Subgroup.centralizer ({e} : Set G)) := commutator_le_oddCoreOf hAe
-    have hYe : Ye ≤ Subgroup.centralizer ({e} : Set G) := hYeO.trans (oddCoreOf_le _)
+    have hYe : Ye ≤ Subgroup.centralizer ({e} : Set G) := hYeO.trans (G310.oddCoreOf_le _)
     have hAV : A ≤ Subgroup.normalizer (V : Set G) := fun a ha =>
-      mem_normalizer_inf (mem_normalizer_commutator (le_normalizer_oddCoreOf _ (hAe ha))
+      mem_normalizer_inf_of_mem (mem_normalizer_commutator' (Completion.le_normalizer_oddCoreOf _ (hAe ha))
         (Subgroup.le_normalizer ha)) (Subgroup.le_normalizer (hAf ha))
     have hVodd : Odd (Nat.card V) :=
       (odd_card_oddCoreOf _).of_dvd_nat (Subgroup.card_dvd_of_le (inf_le_left.trans hYeO))
@@ -477,7 +413,7 @@ theorem le_oddCoreOf_of_le_preOf {H N : Subgroup G} {P : Subgroup (H ⧸ goldsch
   have hodd : Odd (Nat.card ((N.subgroupOf H).map π)) := by
     refine hN.of_dvd_nat ((Subgroup.card_map_dvd _ _).trans ?_)
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNH).toEquiv]
-  have hbot := eq_bot_of_isPGroup_of_odd (hP.to_le hle) hodd
+  have hbot := ASVolI.burnsideKB_eq_bot_of_isPGroup_two_of_odd (hP.to_le hle) hodd
   intro n hn
   have h1 : π ⟨n, hNH hn⟩ ∈ (N.subgroupOf H).map π := ⟨⟨n, hNH hn⟩, hn, rfl⟩
   rw [hbot, Subgroup.mem_bot] at h1

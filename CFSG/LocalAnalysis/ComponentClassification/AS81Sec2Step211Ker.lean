@@ -17,12 +17,6 @@ open CFSG.ComponentClassification.RankTwoStandard Hexa
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem sec2K_le_normalizer_sec2P (E : Subgroup G) :
-    sec2K E ≤ normalizer (sec2P E : Set G) := by
-  unfold sec2K oUpperTwo
-  exact (closure_le _).mpr fun _ hx => hx.1
-
-omit [Finite G] in
 theorem mem_sec2K_of_odd {E : Subgroup G} {n : G} (hn : n ∈ normalizer (sec2P E : Set G))
     (hodd : Odd (orderOf n)) : n ∈ sec2K E :=
   subset_closure ⟨hn, hodd⟩
@@ -148,7 +142,7 @@ theorem psi_commute_of_odd (n k : ↥(normalizer (sec2P E : Set G)))
 
 theorem psi_commute_of_mem_sec2K (n : ↥(normalizer (sec2P E : Set G)))
     (hn : sec2PlanesActionFin E F e n = 1) {k : G} (hk : k ∈ sec2K E) :
-    ψ ⟨k, sec2K_le_normalizer_sec2P E hk⟩ * ψ n = ψ n * ψ ⟨k, sec2K_le_normalizer_sec2P E hk⟩ := by
+    ψ ⟨k, Sec2.sec2K_le_normalizer E hk⟩ * ψ n = ψ n * ψ ⟨k, Sec2.sec2K_le_normalizer E hk⟩ := by
   set H := ((centralizer ({ψ n} : Set (Equiv.Perm (Fin 64)))).comap ψ).map
     (normalizer (sec2P E : Set G)).subtype with hH
   have hle : sec2K E ≤ H := by
@@ -163,7 +157,7 @@ theorem psi_commute_of_mem_sec2K (n : ↥(normalizer (sec2P E : Set G)))
     exact (psi_commute_of_odd h11 hE16 hF hL hodd hc n ⟨y, hyN⟩ hn
       (by rwa [Subgroup.orderOf_mk])).symm
   obtain ⟨k', hk', hkk'⟩ := hle hk
-  rw [show (⟨k, sec2K_le_normalizer_sec2P E hk⟩ : ↥(normalizer (sec2P E : Set G))) = k' from
+  rw [show (⟨k, Sec2.sec2K_le_normalizer E hk⟩ : ↥(normalizer (sec2P E : Set G))) = k' from
     Subtype.ext hkk'.symm]
   have := mem_centralizer_iff.mp hk' (ψ n) (Set.mem_singleton _)
   exact this.symm

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtSLFam
 public import CFSG.Quasithin.Vol2.Ch11SecA15Q
 public import CFSG.Quasithin.Background.G64Realize
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_2
 
 public section
 
@@ -34,15 +36,6 @@ theorem pCoreOf_le_centralizer_V (h : Hyp1223 G T Y V) :
   have hv' := Vol2.Ch11.SecA.reducedAggregate_le_centralizer (Y ⊔ T) (h.irrPlus.1 hv)
   exact (Subgroup.mem_centralizer_iff.1 hv' x (hle hx)).symm
 
-theorem not_le_centralizer_V (h : Hyp1223 G T Y V) :
-    ¬ Y ≤ Subgroup.centralizer (V : Set G) := by
-  intro hne
-  have hVbot : V = ⊥ := by
-    have h1 : ⁅V, Y⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.2 (Subgroup.le_centralizer_iff.2 hne)
-    rw [← h.irrPlus.2.2.2.1, h1]
-  exact h.irrPlus.2.1 hVbot
-
 theorem actionOn_eq_one_of_mem_pCore (h : Hyp1223 G T Y V)
     (hYV : Y ≤ Subgroup.normalizer (V : Set G)) {y : ↥Y} (hy : y ∈ CFSG.pCore 2 ↥Y) :
     A4.actionOn V Y hYV y = 1 := by
@@ -67,7 +60,7 @@ theorem ker_actionOn_le_pCore [IsMulCommutative ↥V] (h : Hyp1223 G T Y V)
     rw [h0, Subgroup.mem_bot] at hm
     exact (QuotientGroup.eq_one_iff y).1 hm
   · exfalso
-    apply not_le_centralizer_V h
+    apply not_le_centralizer_of_hyp1223 h
     intro k hk
     have h2 : (QuotientGroup.mk ⟨k, hk⟩ : ↥Y ⧸ CFSG.pCore 2 ↥Y) ∈ ρ.ker := by
       rw [h1]
@@ -130,10 +123,10 @@ theorem false_of_natural [IsMulCommutative ↥V]
     (e : ↥Y ⧸ CFSG.pCore 2 ↥Y ≃* Matrix.SpecialLinearGroup (Fin n) (ZMod 2))
     (hnat : BinaryNaturalSL (V := ↥V) (autOn Y V) ⊤ ⊥ n 1) : False := by
   have hYV : Y ≤ Subgroup.normalizer (V : Set G) := h1223.irrPlus.2.2.1
-  have hsimple := sl_isSimple_of_card_two SL.card_zmod_two (by omega : 3 ≤ n)
-  have hnonab := sl_nonabelian_of_card_two SL.card_zmod_two (by omega : 3 ≤ n)
+  have hsimple := sl_isSimple_of_card_two Sporadic.Co1Patterson.TwistNative.card_zmod_two (by omega : 3 ≤ n)
+  have hnonab := sl_nonabelian_of_card_two Sporadic.Co1Patterson.TwistNative.card_zmod_two (by omega : 3 ≤ n)
   obtain ⟨φ, hφs, hk, hS⟩ := exists_phi_sylow h hnonab
-    (SL.isSylowTwoOf_unitriangular (by omega)) e.toMonoidHom e.surjective
+    (E9P2.FinInst.isSylowTwoOf_unitriangular (by omega)) e.toMonoidHom e.surjective
   obtain ⟨m, hm, -, Θ, hΘ⟩ := sl_data h hn4 hn5 φ hk hS
   refine false_of_sl_model h hKH hHK hmin hker hq hlist hfam φ hφs hk hm Θ hΘ ?_
   intro t α hα _

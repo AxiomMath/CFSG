@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Orders.ExceptionalWeylCert
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -42,10 +43,6 @@ theorem geomSum_cast_fourteen (h : (q : R) ^ 2 + 1 = 0) :
   linear_combination ((q : R) ^ 2 * ((q : R) + 1) * ((q : R) ^ 8 + (q : R) ^ 4 + 1)) * h
 
 end Cast
-
-theorem sq_add_one_eq_zero_zmod {p q : ℕ} (h : p ∣ q ^ 2 + 1) : (q : ZMod p) ^ 2 + 1 = 0 := by
-  have := (ZMod.natCast_eq_zero_iff (q ^ 2 + 1) p).2 h
-  simpa using this
 
 theorem not_dvd_index_E6 {p q : ℕ} (hp : p.Prime) (h : p ∣ q ^ 2 + 1) :
     ¬ p ∣ geomSum 9 1 q * geomSum 3 4 q := by

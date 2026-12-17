@@ -2,6 +2,7 @@ module
 
 public import CFSG.Foundations.Basic
 public import Mathlib.Tactic.NormNum.Prime
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,27 +63,9 @@ section Transport
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem map_centralizer_singleton (φ : G ≃* H) (g : G) :
-    (centralizer ({g} : Set G)).map φ.toMonoidHom = centralizer ({φ g} : Set H) := by
-  ext y
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    rw [commute_iff_eq]
-    have h' := congrArg φ (Commute.eq h)
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using h'
-  · intro h
-    rw [commute_iff_eq]
-    apply φ.injective
-    simpa only [map_mul, MulEquiv.apply_symm_apply] using (Commute.eq h)
-
 @[expose] noncomputable def centEquiv (φ : G ≃* H) (g : G) :
     centralizer ({g} : Set G) ≃* centralizer ({φ g} : Set H) :=
-  (φ.subgroupMap _).trans (MulEquiv.subgroupCongr (map_centralizer_singleton φ g))
-
-theorem card_centralizer_eq (φ : G ≃* H) (g : G) :
-    Nat.card (centralizer ({g} : Set G)) = Nat.card (centralizer ({φ g} : Set H)) :=
-  Nat.card_congr (centEquiv φ g).toEquiv
+  (φ.subgroupMap _).trans (MulEquiv.subgroupCongr (map_centralizer_singleton_eq φ g))
 
 theorem isMulCommutative_pCore_of_mulEquiv (φ : G ≃* H) (h : IsMulCommutative (pCore 2 G)) :
     IsMulCommutative (pCore 2 H) := by

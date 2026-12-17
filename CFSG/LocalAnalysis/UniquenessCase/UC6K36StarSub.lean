@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6K36Sub
 import CFSG.LocalAnalysis.StronglyEmbedded.Normalizer
 import CFSG.RankThree.PartOne.S11d.ThreeAux
 import CFSG.HardMathSupport.Solomon.Proving.GLBCoreNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -66,8 +68,8 @@ theorem map_star36Sup_le {X : Subgroup G} {q : ℕ} (hq : q.Prime) {S : Subgroup
     have hY' : Y.map X.subtype ≤ S' := (Subgroup.map_mono hYS).trans hSS'
     have hr : 1 ≤ CFSG.Open.pRank q (Y.map X.subtype) :=
       hY1.trans (CFSG.SectionRank.pRank_le_map hq.one_lt X.subtype X.subtype_injective Y)
-    exact CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hY' hr
-      (map_normalizer_subtype_le' Y (Subgroup.mem_map.2 ⟨x, hx, rfl⟩))
+    exact GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hY' hr
+      (map_subtype_normalizer_le Y (Subgroup.mem_map.2 ⟨x, hx, rfl⟩))
   · rw [Subgroup.map_le_iff_le_comap]
     refine iSup_le fun Y => iSup_le fun hYS => iSup_le fun hY2 => iSup₂_le fun N hN => ?_
     rw [← Subgroup.map_le_iff_le_comap]
@@ -77,10 +79,10 @@ theorem map_star36Sup_le {X : Subgroup G} {q : ℕ} (hq : q.Prime) {S : Subgroup
       hPne ((Subgroup.map_eq_bot_iff_of_injective P X.subtype_injective).1 h0)
     have hloc : IsTwoLocal (Subgroup.normalizer (P.map X.subtype : Set G)) :=
       ⟨_, hP₀ne, hP2.map X.subtype, rfl⟩
-    obtain ⟨N', hN'max, hN'⟩ := exists_isMaxTwoLocal_ge_of_isTwoLocal hloc
+    obtain ⟨N', hN'max, hN'⟩ := WeakClosure81.exists_isMaxTwoLocalSubgroup_le hloc
     have hNN' : N.map X.subtype ≤ N' := by
       rw [hNP]
-      exact (map_normalizer_subtype_le' P).trans hN'
+      exact (map_subtype_normalizer_le P).trans hN'
     have hY'S : Y.map X.subtype ≤ S' := (Subgroup.map_mono hYS).trans hSS'
     have hY'2 : 1 < CFSG.Open.pRank q (Y.map X.subtype) :=
       hY2.trans_le (CFSG.SectionRank.pRank_le_map hq.one_lt X.subtype X.subtype_injective Y)
@@ -112,9 +114,9 @@ theorem card_sup_dvd {N : Subgroup G} (hEN : E ≤ normalizer (N : Set G))
   have hEQ : E ≤ normalizer (pCoreOf 2 M : Set G) :=
     h.E_le.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M)
   have h1 : Nat.card ↥(pCoreOf 2 M ⊔ E) ∣ Nat.card (pCoreOf 2 M) * Nat.card E :=
-    CFSG.RankThree.PartOne.card_sup_dvd_of_le_normalizer' _ _ hEQ
+    card_sup_dvd_mul_of_le_normalizer _ _ hEQ
   have h2 : Nat.card ↥(N ⊔ (pCoreOf 2 M ⊔ E)) ∣ Nat.card N * Nat.card ↥(pCoreOf 2 M ⊔ E) :=
-    CFSG.RankThree.PartOne.card_sup_dvd_of_le_normalizer' _ _ (sup_le hQN hEN)
+    card_sup_dvd_mul_of_le_normalizer _ _ (sup_le hQN hEN)
   have heq : E ⊔ pCoreOf 2 M ⊔ N = N ⊔ (pCoreOf 2 M ⊔ E) := by rw [sup_comm E, sup_comm N]
   rw [heq]
   refine h2.trans ?_

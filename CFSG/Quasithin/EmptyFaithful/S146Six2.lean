@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146S3
 public import CFSG.Quasithin.EmptyFaithful.S146Six
 public import CFSG.Quasithin.EmptyFaithful.S146Final
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -21,10 +23,10 @@ theorem isSylowTwoOf_top (S : Setting146 G T M) : IsSylowTwoOf T ⊤ := by
   rwa [hP] at this
 
 theorem isSylowTwoOf_mcOf (S : Setting146 G T M) : IsSylowTwoOf T (mcOf T) :=
-  isSylowTwoOf_of_le_of_le' S.isSylowTwoOf_top (le_centralizer_quasithinOmegaOneCenter T) le_top
+  isSylowTwoOf_of_le_of_le' S.isSylowTwoOf_top (H13.A5.T_le_centralizer_omegaOneCenter T) le_top
 
 theorem pCoreOf_mcOf_le (S : Setting146 G T M) : pCoreOf 2 (mcOf T) ≤ T :=
-  pCoreOf_two_le_of_isSylowTwoOf S.isSylowTwoOf_mcOf
+  F53Push.pCoreOf_le_of_sylow S.isSylowTwoOf_mcOf
 
 theorem not_yOfL22_le_mcOf (S : Setting146 G T M) : ¬ yOfL22 T M ≤ mcOf T := by
   intro hLG
@@ -51,10 +53,6 @@ end Setting146
 
 
 omit [Finite G] in
-theorem perm3_alt_comm : ∀ g h : Equiv.Perm (Fin 3), Equiv.Perm.sign g = 1 →
-    Equiv.Perm.sign h = 1 → g * h = h * g := by decide
-
-omit [Finite G] in
 theorem psiOf_eq_one_of_mem_map_ker {X : Subgroup G} (e : OTwoQuot X ≃* Equiv.Perm (Fin 3)) {k : G}
     (hk : k ∈ (psiOf e).ker.map X.subtype) (hkX : k ∈ X) : psiOf e ⟨k, hkX⟩ = 1 := by
   obtain ⟨y, hy, hyk⟩ := hk
@@ -73,12 +71,12 @@ theorem isSylowTwoOf_tZero (S : Setting146 G T M) {H : Subgroup G} (hH : IsHTM T
   have hTH : T ≤ H := hH.1.1
   have hT0C : tZero T u ≤ centralizerMod (quasithinOmegaOneCenter T) H (Subgroup.zpowers u) :=
     fun x hx => ⟨hTH hx.1, hx.2.1, hx.2.2⟩
-  obtain ⟨S', hS', hle⟩ := exists_isSylowTwoOf_ge' hT0C (hT2.to_le hT0T)
+  obtain ⟨S', hS', hle⟩ := C2Push.exists_isSylowTwoOf_ge_of_isPGroup hT0C (hT2.to_le hT0T)
   by_cases hEq : S' = tZero T u
   · rw [← hEq]; exact hS'
   · exfalso
     have hlt : tZero T u < S' := lt_of_le_of_ne hle (Ne.symm hEq)
-    obtain ⟨x, hxS, hxA, hxN⟩ := exists_mem_normalizer_of_lt_isPGroup hS'.2.1 hlt
+    obtain ⟨x, hxS, hxA, hxN⟩ := exists_mem_normalizer_of_lt hS'.2.1 hlt
     have hxC := hS'.1 hxS
     have hxT : x ∈ T := by
       rw [← hu.normalizer_eq]
@@ -111,7 +109,7 @@ theorem nonempty_oTwoQuot_I2 (S : Setting146 G T M) {H H₂ TI : Subgroup G} (hH
     let K : Subgroup G := ((Equiv.Perm.sign.comp (psiOf e)).ker).map H₂.subtype
     have hOK : oTwoUpper H₂ ≤ K := fun x hx => ⟨⟨x, hOH₂ hx⟩, by
       show Equiv.Perm.sign (psiOf e ⟨x, hOH₂ hx⟩) = 1
-      exact sign_psiOf_eq_one_of_oTwoUpper e hOH₂ (oTwoUpper_oTwoUpper H₂) hx, rfl⟩
+      exact sign_psiOf_eq_one_of_oTwoUpper e hOH₂ (S15221.oTwoUpper_idem_eq H₂) hx, rfl⟩
     have hTK : tZero T u ≤ K := fun x hx => ⟨⟨x, hT0 hx⟩, hcon x hx (hT0 hx), rfl⟩
     have hH₂K : H₂ ≤ K := hH₂eq.trans (sup_le hOK hTK)
     obtain ⟨x, hx⟩ := psiOf_surjective e (Equiv.swap 0 1)
@@ -123,7 +121,7 @@ theorem nonempty_oTwoQuot_I2 (S : Setting146 G T M) {H H₂ TI : Subgroup G} (hH
     revert h1
     decide
   have hTuN : tU T u ≤ Subgroup.normalizer (pCoreOf 2 (mcOf T) : Set G) :=
-    (inf_le_left.trans (le_centralizer_quasithinOmegaOneCenter T)).trans
+    (inf_le_left.trans (H13.A5.T_le_centralizer_omegaOneCenter T)).trans
       (le_normalizer_pCoreOf 2 (mcOf T))
   have hb₀' : b₀ ∈ ((tU T u ⊔ pCoreOf 2 (mcOf T) : Subgroup G) : Set G) := by
     rw [sup_comm, ← hQT]; exact hb₀
@@ -143,7 +141,7 @@ theorem nonempty_oTwoQuot_I2 (S : Setting146 G T M) {H H₂ TI : Subgroup G} (hH
   have haY : a ∈ oTwoUpper H₂ ⊔ TI := Subgroup.mem_sup_left haO
   have htY : t ∈ oTwoUpper H₂ ⊔ TI := Subgroup.mem_sup_right (hTuTI ht)
   refine nonempty_oTwoQuot_of_exists e hYX haY htY
-    (sign_psiOf_eq_one_of_oTwoUpper e hOH₂ (oTwoUpper_oTwoUpper H₂) haO) haψ ?_
+    (sign_psiOf_eq_one_of_oTwoUpper e hOH₂ (S15221.oTwoUpper_idem_eq H₂) haO) haψ ?_
   rw [← hψb]
   exact hb₀s
 
@@ -185,7 +183,7 @@ theorem nonempty_oTwoQuot_I1 (S : Setting146 G T M) {I TI : Subgroup G} {u : G}
     have h1 : Equiv.Perm.sign (psiOf e ⟨l, hlX⟩) = 1 :=
       sign_psiOf_eq_one_of_oTwoUpper e hLX S.hyp1281.residual hl
     have h2 : Equiv.Perm.sign (psiOf e ⟨c, hcX⟩) = 1 := hcon c hc hcX
-    have hcomm := perm3_alt_comm _ _ h1 h2
+    have hcomm := s3_alt_comm _ _ h1 h2
     refine ⟨⟨⁅l, c⁆, Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hlX hcX)
       (Subgroup.inv_mem _ hlX)) (Subgroup.inv_mem _ hcX)⟩, ?_, rfl⟩
     show psiOf e ⟨l * c * l⁻¹ * c⁻¹, _⟩ = 1
@@ -197,7 +195,7 @@ theorem nonempty_oTwoQuot_I1 (S : Setting146 G T M) {I TI : Subgroup G} {u : G}
   have hYX : lI T M I ⊔ TI ≤ yOfL22 T M ⊔ T := sup_le hlIX (hTIT.trans hTX)
   exact nonempty_oTwoQuot_of_exists e hYX (Subgroup.mem_sup_left haA)
     (Subgroup.mem_sup_right (hC hcC))
-    (sign_psiOf_eq_one_of_oTwoUpper e hlIX (oTwoUpper_oTwoUpper _) haA) haψ hcs
+    (sign_psiOf_eq_one_of_oTwoUpper e hlIX (S15221.oTwoUpper_idem_eq _) haA) haψ hcs
 
 end Setting146
 
@@ -281,13 +279,13 @@ theorem six_main (hedge : GoldschmidtEdgeBoundSubgroups.{0}) (S : Setting146 G T
     sup_le Subgroup.le_normalizer (hTM.trans S.hyp1281.normal)
   have hO2L_le : pCoreOf 2 (yOfL22 T M) ≤ T :=
     (F7.pCoreOf_mono_of_le_normalizer (le_sup_left : yOfL22 T M ≤ yOfL22 T M ⊔ T) hXN).trans
-      (pCoreOf_two_le_of_isSylowTwoOf
+      (F53Push.pCoreOf_le_of_sylow
         (isSylowTwoOf_of_le_of_le' S.isSylowTwoOf_top le_sup_right le_top))
   have hnot1 : ¬ I₁ ≤ mcOf T := by
     intro h
     have hlIG : lI T M I ≤ mcOf T := (by rw [hI₁] at h; exact le_sup_left.trans h)
     exact S.not_yOfL22_le_mcOf (hL.le.trans (sup_le hlIG
-      (hO2L_le.trans (le_centralizer_quasithinOmegaOneCenter T))))
+      (hO2L_le.trans (H13.A5.T_le_centralizer_omegaOneCenter T))))
   have hI₂G : I₂ ≤ mcOf T := hI₂H₂.trans (hH₂H.trans (S.le_mcOf hH))
   have hmeet : I₁ ⊓ I₂ = T ⊓ I := by
     rcases eq_or_eq_of_relIndex_prime Nat.prime_three (le_inf hTI_I₁ hTI_I₂) inf_le_left hidx1

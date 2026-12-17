@@ -92,7 +92,7 @@ theorem false_of_split_two_core {H : Subgroup G} {z : G}
     obtain ⟨k', hk'⟩ := hcl
     have hpc : g⁻¹ * u * g ∈ involutionPointClass z := ⟨(k' : G), hk'⟩
     have hupc : u ∈ involutionPointClass z := by
-      have h1 := PairInvolutionFixedField.conj_mem_pointClass hpc g⁻¹
+      have h1 := ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hpc g⁻¹
       have h2 : g⁻¹⁻¹ * (g⁻¹ * u * g) * g⁻¹ = u := by group
       rwa [h2] at h1
     have hα := (PairInvolutionFixedField.translate_base_iff H u).mpr huH

@@ -53,11 +53,6 @@ private theorem bfsAux_succ (gens : List (List ℕ)) (n : ℕ) (known fr : List 
     bfsAux gens (n + 1) known fr = if (bfsNew gens known fr).isEmpty then known
       else bfsAux gens n (known ++ bfsNew gens known fr) (bfsNew gens known fr) := rfl
 
-private theorem getD_mem {gens : List (List ℕ)} {i : ℕ} (h : i < gens.length) :
-    gens.getD i [] ∈ gens := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  exact List.getElem_mem h
-
 private theorem mem_idx {gens : List (List ℕ)} {g : List ℕ} (h : g ∈ gens) :
     ∃ i ∈ List.range gens.length, gens.getD i [] = g := by
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp h
@@ -90,7 +85,7 @@ private theorem bfsNew_spec (gens : List (List ℕ)) (known fr : List (List ℕ 
         I (bfsStep gens known p acc i) ∧ (∀ q ∈ acc, q ∈ bfsStep gens known p acc i) ∧
           Cov (compT p.1 (gens.getD i [])) (bfsStep gens known p acc i) := by
       intro i hi acc hI
-      have hig := getD_mem (List.mem_range.mp hi)
+      have hig := KS.Fi22Gen.getD_mem (List.mem_range.mp hi)
       unfold bfsStep
       by_cases h : ((known.any fun q => q.1 == compT p.1 (gens.getD i [])) ||
           (acc.any fun q => q.1 == compT p.1 (gens.getD i []))) = true

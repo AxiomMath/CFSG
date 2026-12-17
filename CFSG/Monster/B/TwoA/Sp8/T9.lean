@@ -20,6 +20,7 @@ public import CFSG.Monster.B.TwoA.Base.WCls
 public import CFSG.Monster.B.TwoA.Census.PermBFS
 public import CFSG.Monster.B.TwoA.Co2Inv.Data
 public import CFSG.Monster.B.TwoA.Co2Inv.RowsInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -36,24 +37,13 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice
 theorem cQ_mem_T9 :
     cQ ∈ T9 := Subgroup.subset_closure (Set.mem_insert _ _)
 
-theorem cP_checks :
-    (∀ v : Fin 8 → ZMod 2, Model.Pauli.mul (false, 0, 127) (foldP v) =
-      Model.Pauli.mul (foldP v) (false, 0, 127)) ∧
-    (∀ v : Fin 8 → ZMod 2, Model.Pauli.mul (false, 0, 127) (foldP v) ≠ (false, 0, 0) ∧
-      Model.Pauli.mul (false, 0, 127) (foldP v) ≠ (false, 0, 191)) ∧
-    (∀ v : Fin 8 → ZMod 2, (Model.Pauli.mul (false, 0, 127) (foldP v)).2.1 < 2 ^ 12 ∧
-      (Model.Pauli.mul (false, 0, 127) (foldP v)).2.2 < 2 ^ 12) ∧
-    Model.Pauli.mul (false, 0, 127) (false, 0, 127) = (false, 0, 0) ∧
-    Model.conjYN 3 (false, 0, 127) = (false, 0, 127) :=
-  Certificates.certificate3060
-
 theorem cP_comm_PhiQ (v : Fin 8 → ZMod 2) : cP * PhiQ v = PhiQ v * cP
     := by
-  rw [cP, PhiQ, ← pauliQ_mul, ← pauliQ_mul, cP_checks.1 v]
+  rw [cP, PhiQ, ← pauliQ_mul, ← pauliQ_mul, Certificates.certificate3060.1 v]
 
 theorem cP_mul_self : cP * cP = 1 := by
   have h : pauliQ (Model.Pauli.mul (false, 0, 127) (false, 0, 127)) = cP * cP := pauliQ_mul _ _
-  rw [cP_checks.2.2.2.1, show pauliQ (false, 0, 0) = 1 from pauliQ_sqPauli_one] at h
+  rw [Certificates.certificate3060.2.2.2.1, show pauliQ (false, 0, 0) = 1 from pauliQ_sqPauli_one] at h
   exact h.symm
 
 theorem cP_mem : cP ∈
@@ -86,7 +76,7 @@ theorem cQ_comm_PhiD
   exact h
 
 theorem conjQ_slPair_cP : conjQ slPair cP = cP := by
-  rw [cP, conjQ_slPair_pauliQ, cP_checks.2.2.2.2]
+  rw [cP, conjQ_slPair_pauliQ, Certificates.certificate3060.2.2.2.2]
 
 theorem slC_comm_cC :
     slC * cC = cC *
@@ -122,7 +112,7 @@ theorem cC_mul_self : cC * cC = 1 :=
     by
   apply Subtype.ext
   show rhoEquiv cP * rhoEquiv cP = 1
-  rw [← rhoEquiv_mul, cP_mul_self, rhoEquiv_one']
+  rw [← rhoEquiv_mul, cP_mul_self, Short.rhoEquiv_one]
 
 theorem cQ_mul_self : cQ * cQ = 1 :=
     by
@@ -140,16 +130,16 @@ theorem cQ_not_mem_A8 :
   have hk := iotaD_injective hw
   have h1 : kappa (PhiC w.toAdd * cC) = 1 := by
     rw [map_mul, hk, ← map_mul, cC_mul_self, map_one]
-  have hb := cP_checks.2.2.1 w.toAdd
+  have hb := Certificates.certificate3060.2.2.1 w.toAdd
   rcases (kappa_eq_one_iff _).1 h1 with h2 | h2
   · have h3 : rhoEquiv (cP * PhiQ w.toAdd) = rhoEquiv 1 := by
-      rw [rhoEquiv_mul, rhoEquiv_one']
+      rw [rhoEquiv_mul, Short.rhoEquiv_one]
       exact congrArg Subtype.val h2
     have h4 := rhoEquiv_injective h3
     have h5 : pauliQ (Model.Pauli.mul (false, 0, 127) (foldP w.toAdd)) = pauliQ (false, 0, 0) := by
       rw [pauliQ_mul, show pauliQ (false, 0, 0) = 1 from pauliQ_sqPauli_one]
       exact h4
-    exact (cP_checks.2.1 w.toAdd).1 (pauliQ_injective_box hb ⟨by norm_num, by norm_num⟩ h5)
+    exact (Certificates.certificate3060.2.1 w.toAdd).1 (pauliQ_injective_box hb ⟨by norm_num, by norm_num⟩ h5)
   · have h3 : rhoEquiv (cP * PhiQ w.toAdd) = rhoEquiv rStar := by
       rw [rhoEquiv_mul]
       exact congrArg Subtype.val h2
@@ -159,7 +149,7 @@ theorem cQ_not_mem_A8 :
       rw [pauliQ_mul]
       rw [rStar_eq] at h4
       exact h4
-    exact (cP_checks.2.1 w.toAdd).2 (pauliQ_injective_box hb ⟨by norm_num, by norm_num⟩ h5)
+    exact (Certificates.certificate3060.2.1 w.toAdd).2 (pauliQ_injective_box hb ⟨by norm_num, by norm_num⟩ h5)
 
 @[expose] def Psi9
     (v : Fin 9 → ZMod 2) : Dfull := Psi (initV v) * cQ

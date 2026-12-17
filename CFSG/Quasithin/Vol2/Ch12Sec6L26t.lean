@@ -121,7 +121,7 @@ theorem false_of_l211 (h1222 : Stmt12_2_2) (h1224 : Lemma12_6_24) (h1226' : Stmt
     have hmem : ((g' : G) * v * (g' : G)⁻¹) * p' * ((g' : G) * v * (g' : G)⁻¹)⁻¹ * p' ∈ H :=
       H.mul_mem (H.mul_mem (H.mul_mem (H.mul_mem (H.mul_mem g'.2 hvH) (H.inv_mem g'.2)) p'.2)
         (H.inv_mem (H.mul_mem (H.mul_mem g'.2 hvH) (H.inv_mem g'.2)))) p'.2
-    apply (S126L26.mk_eq_one_iff (⟨_, hmem⟩ : ↥H)).mp
+    apply (He16.mk_eq_one_iff_mem_pCoreOf' (⟨_, hmem⟩ : ↥H)).mp
     have e : (⟨_, hmem⟩ : ↥H) = (g' * ⟨v, hvH⟩ * g'⁻¹) * p' * (g' * ⟨v, hvH⟩ * g'⁻¹)⁻¹ * p' :=
       rfl
     change π _ = 1
@@ -147,7 +147,7 @@ theorem false_of_l211 (h1222 : Stmt12_2_2) (h1224 : Lemma12_6_24) (h1226' : Stmt
     refine ⟨(p' : G) ^ m, Subgroup.zpow_mem_zpowers _ m, ?_⟩
     have hmem : ((p' : G) ^ m)⁻¹ * (g * (p' : G) ^ n * g⁻¹) ∈ H :=
       H.mul_mem (H.inv_mem (H.zpow_mem p'.2 m)) (H.mul_mem (H.mul_mem hgH hxH) (H.inv_mem hgH))
-    apply (S126L26.mk_eq_one_iff (⟨_, hmem⟩ : ↥H)).mp
+    apply (He16.mk_eq_one_iff_mem_pCoreOf' (⟨_, hmem⟩ : ↥H)).mp
     have e : (⟨_, hmem⟩ : ↥H) = (p' ^ m)⁻¹ * (⟨g, hgH⟩ * p' ^ n * (⟨g, hgH⟩ : ↥H)⁻¹) := rfl
     change π _ = 1
     rw [e, map_mul, map_inv, map_mul, map_mul, map_inv, map_zpow, map_zpow, hxe, hm,

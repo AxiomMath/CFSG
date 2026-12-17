@@ -14,7 +14,6 @@ public import Certificates.Certificate9726
 import CFSG.GroupTheory.ThreeTranspositions.Basic
 import CFSG.HardMathSupport.Cooperstein.Proving.KerCommutatorFix
 import CFSG.HardMathSupport.GuralnickMalle.CyclicTwo
-import CFSG.LieType.Universal.Spin
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Setup
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11V1Restrict
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightKExcEmb
@@ -29,6 +28,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154UBar
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2251K
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2251i
 import CFSG.RankThree.PartOne.TAIL.KSideCen
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -63,7 +63,7 @@ theorem s168e3_concl163F_of_nonthin_component_of_s15_eq_one
   ·
     rcases hprod with ⟨K, hK, g, hg, hKgne, hEq, -⟩
     have hKg : IsComponentOf (K.map (MulAut.conj g).toMonoidHom) (Mbar D.M V₀ V hV) :=
-      CFSG.Quasithin.F918V5G.isComponentOf_map_conj hK hg
+      CGT.Foote82.BranchAAux.isComponentOf_conj hK hg
     exact (false_of_isComponentOf_sup_of_distinct_components hcomp hK hKg hKgne hEq).elim
   ·
     rcases hnat with ⟨-, hsum3, htrans⟩
@@ -116,7 +116,7 @@ theorem s168e3_concl163F_of_nonthin_component_of_s15_eq_one
               hOm).elim
           · exact (s168e3_false_of_sum_three_omega_minus_eight c hcomp hsum htrans hs
               hOm).elim
-      · have hn5 : 5 ≤ n := s16k_five_le_of_isAlt hcomp.2.2 hA
+      · have hn5 : 5 ≤ n := s16h_five_le_of_isAlt hcomp.2.2 hA
         by_cases hn12 : 12 ≤ n
         · exact (s168e3_false_of_alternating_component_ge_twelve c hcomp hn12 hA).elim
         · interval_cases n

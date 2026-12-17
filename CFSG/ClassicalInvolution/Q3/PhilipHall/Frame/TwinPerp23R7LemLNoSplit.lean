@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Not9
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8YGamData
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Hyp
 
 public section
 
@@ -73,18 +75,6 @@ theorem conj_ne_inv_of_odd_orderOf {w q : G} (hodd : Odd (orderOf w)) (hq2 : q *
   have hqq : q = q⁻¹ := by rw [← h, hcw.eq, mul_inv_cancel_right]
   exact hq2 (mul_eq_one_iff_eq_inv.mpr hqq)
 
-theorem conj_pow_eq_mul_pow_of_conj_fix {w r d : G} (hr : w * r * w⁻¹ = r * d)
-    (hd : w * d * w⁻¹ = d) (m : ℕ) : w ^ m * r * (w ^ m)⁻¹ = r * d ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have hdm : w * d ^ m * w⁻¹ = d ^ m := by rw [← conj_pow, hd]
-    calc w ^ (m + 1) * r * (w ^ (m + 1))⁻¹ = w * (w ^ m * r * (w ^ m)⁻¹) * w⁻¹ := by
-          rw [pow_succ', mul_inv_rev]; simp only [mul_assoc]
-      _ = w * r * w⁻¹ * (w * d ^ m * w⁻¹) := by
-          rw [ih]; simp only [mul_assoc, inv_mul_cancel_left]
-      _ = r * d ^ (m + 1) := by rw [hr, hdm, pow_succ']; simp only [mul_assoc]
-
 theorem centralizes_of_odd_of_q8 (φ : ↥P ≃* QuaternionGroup 2) {q w : G} (hq : q ∈ P)
     (hq2 : q * q ≠ 1) (hwP : ∀ x ∈ P, w * x * w⁻¹ ∈ P)
     (hcomm : q * (w * q * w⁻¹) = w * q * w⁻¹ * q) (hodd : Odd (orderOf w)) :
@@ -137,7 +127,7 @@ theorem centralizes_of_odd_of_q8 (φ : ↥P ≃* QuaternionGroup 2) {q w : G} (h
       _ = r⁻¹ * (r * d * q * (r * d)⁻¹) * (r * d) := by rw [h1]
       _ = d * q := by group
   have hdfix : w * d * w⁻¹ = d := hfix d (hC d hdP hdq)
-  have hk := conj_pow_eq_mul_pow_of_conj_fix hs hdfix (orderOf w)
+  have hk := pow_conj_eq_mul_pow hs hdfix (orderOf w)
   rw [pow_orderOf_eq_one, one_mul, inv_one, mul_one] at hk
   have hdk : d ^ orderOf w = 1 := by
     calc d ^ orderOf w = r⁻¹ * (r * d ^ orderOf w) := by rw [inv_mul_cancel_left]
@@ -221,12 +211,12 @@ theorem centralizes_of_odd_normalizes {n : ℕ} {Y : Type} [Group Y] [Finite Y] 
   set E := rLayer (Om R) e
   set O := oddCoreOf E
   have hEN : E ≤ Subgroup.normalizer (O : Set Y) := fun _ hy =>
-    AscFusion.mem_normalizer_oddCoreOf_of_mem_normalizer' (Subgroup.le_normalizer hy)
+    Asc77.mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hy)
   have hcE' : c ∈ E := oddCoreOf_le_self E hcO
   have hxE : x ∈ E := hcE hxc
   have hbE : b ∈ E := hcE (hR₀c.1 hbR)
   have hwNE : w ∈ Subgroup.normalizer (E : Set Y) :=
-    mem_normalizer_iff_conjSub_eq.mpr (conjSub_rLayer_eq hΩ hwe)
+    mem_normalizer_iff_conjSub_eq.mpr (TwinMu.Pf3.conjSub_rLayer hΩ hwe)
   have hsplit : ∀ y ∈ E, ∃ o ∈ O, ∃ m ∈ E ⊓ Subgroup.normalizer (W : Set Y), y = o * m := by
     intro y hy
     have h1 : y ∈ ((O ⊔ (E ⊓ Subgroup.normalizer (W : Set Y)) : Subgroup Y) : Set Y) := hE' hy

@@ -3,7 +3,7 @@ module
 
 
 public import CFSG.LocalAnalysis.OddStandard.ONanCMCard
-public import Certificates.Certificate6146
+import Certificates.Kernel.ONanNormal.Glue
 
 public section
 
@@ -17,7 +17,7 @@ theorem centFacts_CModel :
   have hM := CM.cmModelCheck_cert
   have h1 := CM.lettersOK_of hM
   set e := CM.equivM480 hB hM with he
-  refine ⟨CM.card_CModel hB hM, Certificates.certificate6146, ?_⟩
+  refine ⟨CM.card_CModel hB hM, CertificateChecks.ONanNormal.normal2, ?_⟩
   ·
     have hra := CM.rep_letter h1 (c := 2 * ((0 : Fin 6) : ℕ)) (by norm_num)
     have hrb := CM.rep_letter h1 (c := 2 * ((1 : Fin 6) : ℕ)) (by norm_num)

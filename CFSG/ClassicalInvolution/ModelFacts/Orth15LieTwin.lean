@@ -133,7 +133,7 @@ theorem twinShape_of_twin (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΦ : HypOmega p f 
     rw [← mem_kPerp_iff_commutes hp hq hΦ hK hL hzK,
       ← mem_kPerp_iff_commutes hp hq hΦ hK'.1 hL hzK', hKP]
   have hsc := ModelFacts.fundamentalSingleClass (D.tag i) (D.rank i) p (D.exp i) Fact.out
-    (ih8_isFundTag_mf (D.isFundTag i)) (D.admissible i) hG2 hD4
+    (isFundTag_modelFacts (D.isFundTag i)) (D.admissible i) hG2 hD4
   have h5 : ∀ S ∈ fundamentalSubgroups (D.tag i) (D.model i).D,
       ((S = R ∨ Commutes S R) ↔ (S = R' ∨ Commutes S R')) := by
     intro S hS
@@ -155,7 +155,7 @@ theorem twinShape_of_twin (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΦ : HypOmega p f 
         · exact Or.inl rfl
         · exact Or.inr (commutes_map_of_commutes _ h)
       · rintro (h | h)
-        · exact Or.inl (ih8_eq_of_map_eq _ hker hpS hpT h)
+        · exact Or.inl (RouteD.eq_of_map_eq_of_perfect _ hker hpS hpT h)
         · exact Or.inr (ih8_commutes_of_commutes_map _ hker hpS h)
     rw [hto hRp, hto hR'p]
     exact hperp _ hSΦ

@@ -1,13 +1,13 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecANat
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecO1b
-
-theorem eq_one_of_mul_self {K : Type} [Field K] [CharP K 2] {x : K} (h : x * x = 1) : x = 1 :=
-  (mul_self_eq_one_iff.mp h).elim id fun h' => h'.trans (CharTwo.neg_eq 1)
 
 theorem relIndex_le_card_of_fiber {G : Type} [Group G] {A H : Subgroup G} {S : Type} [Finite S]
     (P : S → ↥A → Prop) (hP : ∀ a, ∃ s, P s a)
@@ -58,10 +58,6 @@ theorem coord_eq {u₀ u₁ : M}
   obtain ⟨h1, h2⟩ := hind _ _ h0
   exact ⟨sub_eq_zero.mp h1, sub_eq_zero.mp h2⟩
 
-theorem coeff_eq_of_smul_eq {u₀ : M} (hu₀ : u₀ ≠ 0) {c d : K} (h : c • u₀ = d • u₀) : c = d := by
-  rw [← sub_eq_zero, ← sub_smul] at h
-  exact sub_eq_zero.mp ((smul_eq_zero.mp h).resolve_right hu₀)
-
 theorem exists_scalar_inv {f : ↥V → M} (hsurj : Function.Surjective f) {u₀ : M} (hu₀ : u₀ ≠ 0)
     {V₁ : Subgroup G} (hV₁ : ∀ v : ↥V, (v : G) ∈ V₁ ↔ ∃ c : K, f v = c • u₀) {a : G}
     (haV : a ∈ Subgroup.normalizer (V : Set G)) (haV₁ : a ∈ Subgroup.normalizer (V₁ : Set G))
@@ -110,7 +106,7 @@ theorem exists_ne_of_not_mem_centralizer [CharP K 2] {f : ↥V → M} (hinj : Fu
     (hαα : σ α * α = 1) (haC : a ∉ Subgroup.centralizer (V₁ : Set G)) : ∃ x, σ x ≠ x := by
   by_contra hne
   push Not at hne
-  have hα1 : α = 1 := eq_one_of_mul_self (by rw [← hαα, hne])
+  have hα1 : α = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (by rw [← hαα, hne])
   exact haC (mem_centralizer_of_fixes hinj hV₁V haV fun v hv => by
     obtain ⟨c, hc⟩ := (hV₁ v).mp hv
     rw [← hT, hc, hσ, hne, h0, hα1, one_smul])
@@ -153,7 +149,7 @@ theorem exists_transv [CharP K 2] {f : ↥V → M} (hsurj : Function.Surjective 
     rw [h1, hlin] at h2
     have h3 := (coord_eq hind (c' := 0) (d' := 1)
       (h2.trans (by rw [zero_smul, zero_add, one_smul]))).2
-    exact eq_one_of_mul_self h3
+    exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h3
   refine ⟨s, fun v x y hv => ?_⟩
   rw [← hT, hv, hlin, ht, mul_one]
 

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KF.SUGram
 public import CFSG.RankThree.PartOne.KF.SpSylow
 public import CFSG.GroupTheory.WeirSylow.Unitary
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits CFSG.Assembly.LowTwoR
 
 variable {p : ℕ} {K : Type} [Field K] {n f : ℕ}
 
-theorem not_dvd_add_one_of_dvd_sub_one {q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : 1 ≤ q)
-    (hdvd : p ∣ q - 1) : ¬ p ∣ q + 1 := by
-  intro h
-  have h2 : p ∣ (q + 1) - (q - 1) := Nat.dvd_sub h hdvd
-  have : (q + 1) - (q - 1) = 2 := by omega
-  rw [this] at h2
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)
-
 theorem padicValNat_sq_sub_one {q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : 2 ≤ q)
     (hdvd : p ∣ q - 1) : padicValNat p (q ^ 2 - 1) = padicValNat p (q - 1) := by
   have : Fact p.Prime := ⟨hp⟩
@@ -28,7 +21,7 @@ theorem padicValNat_sq_sub_one {q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : 2 
     ring
   simp only [Nat.padicValNat_def]
   rw [h1, Nat.multiplicity_mul (by omega) (by omega),
-    multiplicity_eq_zero_of_not_dvd (not_dvd_add_one_of_dvd_sub_one hp hp2 (by omega) hdvd),
+    multiplicity_eq_zero_of_not_dvd (not_dvd_add_one_of_dvd_sub_one' hp hp2 (by omega) hdvd),
     add_zero]
 
 theorem factorization_card_statedGU_four_five [Finite K] {q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

@@ -12,17 +12,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms
 
 namespace CFSG.GH74.Generic.S45
 
-theorem card_fixed_congr' {S T : Type} [Group S] [Group T] (e : S ≃* T) (yb : MulAut S) :
-    Nat.card {x : T // (MulAut.congr e yb) x = x} = Nat.card ↥(autFixed yb) := by
-  refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun x => ?_)).symm
-  have h : (MulAut.congr e yb) (e x) = e (yb x) := by
-    rw [MulAut.congr_apply]
-    simp
-  rw [mem_autFixed_iff]
-  show yb x = x ↔ (MulAut.congr e yb) (e x) = e x
-  rw [h]
-  exact ⟨fun h => by rw [h], fun h => e.injective h⟩
-
 theorem j3_fixed_card
     {S : Type} [Group S] (e : S ≃* NativeSporadic.J3) (α : MulAut S) (hα2 : α * α = 1)
     (hα1 : α ≠ 1) :
@@ -99,7 +88,7 @@ theorem j3_fixed_card
     · exact Or.inl h
     · exact Or.inr h
   have hall : Nat.card ↥(autFixed α) = r.centOrder := by
-    rw [← card_fixed_congr' φ α]
+    rw [← ru_card_autFixed_congr φ α]
     exact hfix.trans hcardx
   rw [hall]
   exact hcO

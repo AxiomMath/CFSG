@@ -25,6 +25,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -81,11 +82,6 @@ theorem twistedE6CascTable_check :
     decide
   exact List.isPerm_iff.1 (h e he)
 
-theorem twistedE6_mulAutConj_mul {G : Type*} [Group G] (a b x : G) :
-    MulAut.conj (a * b) x = MulAut.conj a (MulAut.conj b x) := by
-  simp only [MulAut.conj_apply]
-  group
-
 
 theorem twistedE6_conj_pinnedX_add [CharP K 2] {α β γ : Fin TwistTag.E6.tag.rank → ℤ}
     (h : (twistedE6TwoRootB α && twistedE6TwoRootB β && twistedE6TwoRootB γ &&
@@ -119,7 +115,7 @@ theorem twistedE6_conj_pinnedX_fix {α β : Fin TwistTag.E6.tag.rank → ℤ}
   have hn' : ¬IsRoot TwistTag.E6.tag (α + β) := by
     rw [isRoot_iff_twistedE6TwoRootB, hn]
     exact Bool.false_ne_true
-  rw [(commute_pinnedX_of_not_isRoot_add_E6 hα hβ hne' h0' hn' c d).eq, mul_inv_cancel_right]
+  rw [(LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hα hβ hne' h0' hn' c d).eq, mul_inv_cancel_right]
 
 theorem twistedE6_commute_pinnedX {α β : Fin TwistTag.E6.tag.rank → ℤ}
     (h : (twistedE6TwoRootB α && twistedE6TwoRootB β && !twistedE6TwoVecB α β &&
@@ -294,9 +290,9 @@ theorem conj_y1_eq [CharP K 2] (σ : K →+* K) {δ : K} (hδ : δ + σ δ = 1) 
       show twistedE6RelAct twistedE6WordW1 e6HighestRoot = e6RootA4 by decide,
       show twistedE6RelAct twistedE6WordW1 e6CascR17 = e6CascC by decide]
   refine ⟨?_, ?_⟩
-  · rw [twistedE6_mulAutConj_mul, twistedE6_mulAutConj_mul, e1, twistedE6_conj_h1,
+  · rw [conjugation_product, conjugation_product, e1, twistedE6_conj_h1,
       twistedE6_conj_h2 σ hδ]
-  · rw [twistedE6_mulAutConj_mul, twistedE6_mulAutConj_mul,
+  · rw [conjugation_product, conjugation_product,
       twistedE6RelWeyl_mulAutConj _ (by decide),
       show twistedE6RelAct twistedE6WordW1 e6CascC = e6CascR17 by decide]
     simp only [map_mul, MulAut.mul_apply,
@@ -316,7 +312,7 @@ theorem exists_conj_y1_eq_twistedE6ClassU [CharP K 2] {σ : K →+* K} (hσσ : 
         twistedE6RelWeyl K twistedE6WordW1),
     mul_mem (twistedE6RelWeyl_mem σ _) (mul_mem (mul_mem (twistedE6_h2_mem hσσ δ)
       (twistedE6_h1_mem hσσ)) (twistedE6RelWeyl_mem σ _)), ?_⟩
-  rw [← MulAut.conj_apply, twistedE6_mulAutConj_mul, (conj_y1_eq σ hδ).1, map_mul,
+  rw [← MulAut.conj_apply, conjugation_product, (conj_y1_eq σ hδ).1, map_mul,
     twistedE6RelWeyl_mulAutConj _ (by decide), twistedE6RelWeyl_mulAutConj _ (by decide),
     show twistedE6RelAct twistedE6WordW2 e6RootA45 = twistedE6ClassRootU by decide,
     show twistedE6RelAct twistedE6WordW2 e6RootA34 = twistedE6ClassRootU' by decide]
@@ -333,7 +329,7 @@ theorem exists_conj_y2_eq_twistedE6ClassV [CharP K 2] {σ : K →+* K} (hσσ : 
         twistedE6RelWeyl K twistedE6WordW1),
     mul_mem (twistedE6RelWeyl_mem σ _) (mul_mem (mul_mem (twistedE6_h2_mem hσσ δ)
       (twistedE6_h1_mem hσσ)) (twistedE6RelWeyl_mem σ _)), ?_⟩
-  rw [← MulAut.conj_apply, twistedE6_mulAutConj_mul, map_mul (MulAut.conj _) _ (pinnedX _ _ _ _),
+  rw [← MulAut.conj_apply, conjugation_product, map_mul (MulAut.conj _) _ (pinnedX _ _ _ _),
     (conj_y1_eq σ hδ).1, (conj_y1_eq σ hδ).2, map_mul, map_mul,
     twistedE6RelWeyl_mulAutConj _ (by decide), twistedE6RelWeyl_mulAutConj _ (by decide),
     twistedE6RelWeyl_mulAutConj _ (by decide),
@@ -431,7 +427,7 @@ theorem exists_conj_y3_eq_twistedE6ClassV [CharP K 2] {σ : K →+* K} (hσσ : 
       (pinnedX TwistTag.E6.tag K e6D4CD 1 * pinnedX TwistTag.E6.tag K e6D4BC 1 *
         pinnedX TwistTag.E6.tag K e6D4AC 1 * pinnedX TwistTag.E6.tag K e6D4BCD 1)),
     mul_mem hg₂ (mul_mem (twistedE6RelWeyl_mem σ _) (twistedE6_d4_mem σ)), ?_⟩
-  rw [← MulAut.conj_apply, twistedE6_mulAutConj_mul, twistedE6_mulAutConj_mul, hy3,
+  rw [← MulAut.conj_apply, conjugation_product, conjugation_product, hy3,
     MulAut.conj_apply (pinnedX TwistTag.E6.tag K e6D4CD 1 * _ * _ * _), twistedE6_d4_conj, hw4,
     MulAut.conj_apply, he₂]
 

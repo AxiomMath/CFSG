@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc.E8CaseII
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.RingTheory.Coprime.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -115,10 +117,6 @@ variable {τ : Tag} {K : Type} [Field K] [Finite K] [CharP K 2]
   {hw : ∃ w₁ : WeylGroup τ, ∀ α : Fin τ.rank → ℤ, w₁ • α = -α}
   {k : Type} [Field k] [Algebra K k] [CharP k 2] {V : Type} [AddCommGroup V] [Module k V]
 
-theorem mExp_single_one (i s : Fin τ.rank) : mExp τ i (Pi.single s (1 : ℤ)) = τ.cartan i s := by
-  unfold mExp
-  simp [Pi.single_apply]
-
 theorem reflect_eq_self_of_mExp {θ : Fin τ.rank → ℤ} {j : Fin τ.rank} (h : mExp τ j θ = 0) :
     reflect τ j θ = θ := by
   unfold reflect
@@ -180,7 +178,7 @@ theorem tensor_vec {n : ℕ} (hK : Nat.card K = 2 ^ n)
     rw [this]
     exact dvd_neg.2 hcong
   intro i t
-  rw [weight_shift ρ s E hy ((2 : ℤ) ^ b) he hes i t, mExp_comb, mExp_single_one]
+  rw [weight_shift ρ s E hy ((2 : ℤ) ^ b) he hes i t, mExp_comb, Cooperstein.Coordinator.F4Exc.mExp_singleF]
   simp only [hE]
   rw [mExp_smul]
   congr 2

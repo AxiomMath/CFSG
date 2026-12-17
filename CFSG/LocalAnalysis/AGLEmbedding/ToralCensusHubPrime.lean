@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHubModels
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHubCenter
+import CFSG.Adapters.LinearCatalogStated
 
 public section
 
@@ -180,10 +181,6 @@ theorem not_sq_dvd_smallBound {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
     · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h13))
   rcases key with rfl | rfl | rfl <;> norm_num at h
 
-theorem card_statedProj_dvd_card_gl {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (H : Subgroup (GL ι K)) : Nat.card (StatedProj H) ∣ Nat.card (GL ι K) :=
-  (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_subgroup_dvd_card H)
-
 open TauCeti in
 theorem card_dvd_of_small {X : Type} [Group X] (hS : IsSmallTwoOrG2 X) :
     Nat.card X ∣ 2 ^ 10 * 3 ^ 6 * 5 * 7 * 13 := by
@@ -195,7 +192,7 @@ theorem card_dvd_of_small {X : Type} [Group X] (hS : IsSmallTwoOrG2 X) :
     obtain ⟨hp, hf⟩ : q.p = 7 ∧ q.exponent = 1 := by
       rw [PrimePower.card_def] at hq7
       exact (Nat.Prime.pow_eq_iff (by norm_num)).1 hq7
-    have hc := statedClassicalModel_of_typeA hv e
+    have hc := Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
     rw [hp, hf] at hc
     obtain ⟨-, K, hK, hKf, hcard, ⟨e'⟩⟩ := hc
     have := Fintype.ofFinite K

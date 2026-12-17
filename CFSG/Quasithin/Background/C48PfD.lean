@@ -11,31 +11,6 @@ namespace CFSG.Quasithin.C48Pf
 open CFSG.Open hiding StatedSL StatedSp
 open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 
-private theorem card_evenWeight (m : ℕ) (hm : 0 < m) : Nat.card ↥(evenWeight m) = 2 ^ (m - 1) := by
-  let f : (Fin m → ZMod 2) →+ ZMod 2 :=
-    AddMonoidHom.mk' (fun x : Fin m → ZMod 2 => ∑ i, x i) (fun _ _ => Finset.sum_add_distrib)
-  have hsurj : Function.Surjective f := by
-    intro c
-    refine ⟨Pi.single ⟨0, hm⟩ c, ?_⟩
-    simp [f]
-  have hrange : f.range = ⊤ := AddMonoidHom.range_eq_top.2 hsurj
-  have h1 := AddSubgroup.index_ker f
-  rw [hrange] at h1
-  have h2 := AddSubgroup.index_mul_card (H := f.ker)
-  have hcard : Nat.card (Fin m → ZMod 2) = 2 ^ m := by
-    rw [Nat.card_fun]
-    simp
-  have hidx : f.ker.index = 2 := by
-    rw [h1]
-    simp
-  rw [hidx, hcard] at h2
-  have hker : evenWeight m = f.ker := rfl
-  rw [hker]
-  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
-  rw [pow_succ] at h2
-  simp only [Nat.add_sub_cancel]
-  omega
-
 theorem card_altHeart_eight : Nat.card (AltHeart 8) = 2 ^ 6 := by
   have hsum : ∀ c : ZMod 2, ∑ _i : Fin 8, c = 0 := by decide
   have hmem : ∀ c : ZMod 2, (fun _ : Fin 8 => c) ∈ evenWeight 8 := fun c => by

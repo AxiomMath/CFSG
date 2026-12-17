@@ -29,7 +29,7 @@ theorem s16h_e3_l3_three_fix_rank_le_eight_aux
     s16h_e3_l3_three_sum_rank_le L (commSub (⊤ : Subgroup W) L)
       (commSub (⊤ : Subgroup W) L ⊓ fixV L) hL3
   have h4 : 4 ≤ rk ↥(commSub (commSub (⊤ : Subgroup W) L) (Subgroup.zpowers τ)) :=
-    s16h_e3_l3_three_commSub_rank_ge_four hW ht ht2 ht1 htr hconc hcomp hthin hZ hL3 hd3
+    s16h_e3_l3_three_commSub_rank_ge_four_aux hW ht ht2 ht1 htr hconc hcomp hthin hZ hL3 hd3
       hτ hτ2 hτ1 hτN hτC
   have hτstab : τ ∈ stabSub (commSub (⊤ : Subgroup W) L) :=
     StabLat.mem_stabSub_commSub (Y := (⊤ : Subgroup W)) (X := L)

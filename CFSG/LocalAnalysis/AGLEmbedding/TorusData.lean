@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockStructure
 public import CFSG.LocalAnalysis.AGLEmbedding.TwoCoreObstruction
 import CFSG.LocalAnalysis.AGLEmbedding.OddCoreRank
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -60,7 +62,7 @@ theorem D1TorusData.false_of_oddCore_not_centralized (h84 : Asc81bEightFour) (hD
   have hrank : r ≤ Open.pRank s Sg := by
     refine stmtOddCoreRank' hs hs2 hp hsp Sg (barM M X) (mk ⟨t, htM⟩)
       CFSG.pCore_isPGroup (le_top.trans hSgN) h.isElemAbelian_barM ?_
-      (hSgN (Subgroup.mem_top _)) (mem_normalizer_barM htM htX) (fun k hk Y₀ hY₀ hkY₀ => ?_)
+      (hSgN (Subgroup.mem_top _)) (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htM htX) (fun k hk Y₀ hY₀ hkY₀ => ?_)
       hns
     · rw [h.card_barM]
       exact h.card_le
@@ -241,7 +243,7 @@ theorem D1TorusData.barM_le_pCore (h84 : Asc81bEightFour) (hD2 : D1NoXBlock)
       ⟨1, Subtype.ext (by simpa using h.isElemAbelian_barM.2 x x.2)⟩
     refine le_pCore_of_le_centralizer_components hXp hcomp fun l hl => ?_
     by_cases hl2 : l = 2
-    · rw [hl2, pCore_quotient_pCore_eq_bot']
+    · rw [hl2, SteinbergBS.pCore_quotient_pCore_eq_bot]
       exact Subgroup.le_centralizer_iff.mp bot_le
     by_cases hlp : l = p
     · subst hlp

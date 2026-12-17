@@ -8,6 +8,8 @@ public import CFSG.Quasithin.H13.GoldschmidtC137SQSimp
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockAltSevenPLAux
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.NormalizedBySimple
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B113CentInner
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -17,13 +19,6 @@ open Subgroup CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.S19
 open CFSG.ComponentClassification.OuterAutomorphisms
-
-private theorem factorization_168_two : (168 : ℕ).factorization 2 = 3 := by
-  rw [show (168 : ℕ) = 2 ^ 3 * 21 by norm_num]
-  rw [Nat.factorization_mul (by norm_num) (by norm_num)]
-  rw [Nat.factorization_pow]
-  simp [Nat.prime_two.factorization_self]
-  exact Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ (21 : ℕ))
 
 theorem k_19_20_oddAut_holds : K_19_20_oddAut := by
   intro X _ _ Y hY α hodd hαY
@@ -40,7 +35,7 @@ theorem k_19_20_oddAut_holds : K_19_20_oddAut := by
     obtain ⟨hparab, hne, S₀, hS₀⟩ := hPar
     obtain ⟨S, hS⟩ := hparab
     have hS8 : Nat.card (S : Subgroup X) = 8 := by
-      rw [Sylow.card_eq_multiplicity, hcardX, factorization_168_two]
+      rw [Sylow.card_eq_multiplicity, hcardX, fac_168]
       norm_num
     have hSleY : (S : Subgroup X) ≤ Y := Subgroup.le_normalizer.trans hS
     have h8dvd : 8 ∣ Nat.card Y := by
@@ -53,7 +48,7 @@ theorem k_19_20_oddAut_holds : K_19_20_oddAut := by
         Subgroup.card_lt_of_lt hS₀
       have h8N : 8 ≤ Nat.card (Subgroup.normalizer (S₀ : Set X)) := by
         have hS₀8 : Nat.card (S₀ : Subgroup X) = 8 := by
-          rw [Sylow.card_eq_multiplicity, hcardX, factorization_168_two]
+          rw [Sylow.card_eq_multiplicity, hcardX, fac_168]
           norm_num
         rw [← hS₀8]
         exact Subgroup.card_le_of_le hNle
@@ -163,7 +158,7 @@ theorem k_19_20_oddAut_holds : K_19_20_oddAut := by
     have hgY : g ∈ Y := hNY ▸ hgN
     have hZ : Subgroup.center X = ⊥ := CFSG.Quasithin.F420.center_eq_bot_of_statedPSL hX
     have hconj_inj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-      CFSG.QuasithinUnique.Bridge.conj_injective_of_center_eq_bot hZ
+      conj_inj_of_center_bot hZ
     have hoddg : Odd (orderOf g) := by
       have h1 : orderOf (MulAut.conj g) = orderOf g := orderOf_injective _ hconj_inj g
       rw [← h1, hg]
@@ -322,7 +317,7 @@ theorem k_19_20_oddAut_holds : K_19_20_oddAut := by
     have hconj_inj :
         Function.Injective (MulAut.conj :
           alternatingGroup (Fin 7) →* MulAut (alternatingGroup (Fin 7))) :=
-      CFSG.QuasithinUnique.Bridge.conj_injective_of_center_eq_bot hZ
+      conj_inj_of_center_bot hZ
     have hoddg : Odd (orderOf g) := by
       have h1 : orderOf (MulAut.conj g) = orderOf g := orderOf_injective _ hconj_inj g
       rw [← hg] at h1

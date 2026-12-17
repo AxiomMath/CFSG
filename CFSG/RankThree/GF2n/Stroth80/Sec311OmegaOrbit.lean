@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClQuad
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -45,7 +46,7 @@ theorem exists_apply_eq_of_elationFull_orth {F : LinearMap.BilinForm K V} (hnd :
     have hinv : F e' e * (F e' e)⁻¹ = 1 := mul_inv_cancel₀ hne
     rw [map_sub, LinearMap.sub_apply]
     linear_combination h1 - (F e' e) * hφu - (F w u) * hinv - hW
-      + (F e' u - F v u) * (two_eq_zero_K (K := K))
+      + (F e' u - F v u) * (Smith81.seg_two (K := K))
   obtain ⟨d, hd⟩ := perp_perp hnd halt e (g e' - v) hkey
   have hge' : g e' = v + d • e := by
     rw [← hd]

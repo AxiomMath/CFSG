@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixed27D4AmbientFixed
 public import CFSG.HardMathSupport.Lang.D4Three.NormalForm
 public import CFSG.LieType.Chevalley.CLSOddE7RationalDerivedIndex
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -58,7 +59,7 @@ theorem baseChange_inv_twisted (t : TwistTag) {K L : Type} [Field K] [Field L] (
           (diagramMap t L ^ (-j))⁻¹)⁻¹ := by
   have hFι : ∀ w : ModGL t.tag K, Units.map (entrywiseHom Fr) (baseChangeGL ι w) =
       baseChangeGL ι (Units.map (entrywiseHom T.toRingHom) w) := fun w => by
-    rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hFrc]
   have hQ : ∀ k : ℤ, baseChangeGL ι (diagramMap t K ^ k) = diagramMap t L ^ k := fun k => by
     rw [map_zpow, baseChangeGL_diagramMap]
@@ -115,7 +116,7 @@ theorem exists_frobenius_eq_or_inv_of_orderOf_three {ℓ f : ℕ} (hℓ : ℓ.Pr
     rw [← hkσ, orderOf_one] at hσ3
     omega
   set T := fr ^ d with hTdef
-  have hT : ∀ c, T c = c ^ (ℓ ^ d) := ringAut_pow_apply_of_frobenius hfr d
+  have hT : ∀ c, T c = c ^ (ℓ ^ d) := pow_apply_eq_pow_of_frobenius hfr d
   have hT3 : T ^ 3 = 1 := by
     rw [hTdef, ← pow_mul, show d * 3 = f by omega, ← hord, pow_orderOf_eq_one]
   have hTj : T ^ j = σ := by rw [hTdef, ← pow_mul, hkσ]
@@ -141,7 +142,7 @@ theorem exists_conj_eq_twistedEntrywiseAut_of_normalForm {ℓ f e : ℕ} [Fact �
   set x : ModGL Tag.D4 L :=
     baseChangeGL (algebraMap K L) ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a) with hxdef
   have hx : x ∈ adjointGroup Tag.D4 L := by
-    rw [hxdef, map_mul, baseChangeGL_rootDiagUnit]
+    rw [hxdef, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (baseChangeGL_mem_adjointGroup _ g.2)
       (exceptional_Lang_adjoint_diagonal_lift Tag.D4 L _).1
   have hβ : ∀ u : adjointGroup Tag.D4 K, baseChangeGL (algebraMap K L) (α u : ModGL Tag.D4 K) =
@@ -182,7 +183,7 @@ theorem exists_conj_inv_eq_twistedEntrywiseAut_of_normalForm {ℓ f e : ℕ} [Fa
   set x : ModGL Tag.D4 L :=
     baseChangeGL (algebraMap K L) ((g : ModGL Tag.D4 K) * rootDiagUnit Tag.D4 a) with hxdef
   have hx : x ∈ adjointGroup Tag.D4 L := by
-    rw [hxdef, map_mul, baseChangeGL_rootDiagUnit]
+    rw [hxdef, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (baseChangeGL_mem_adjointGroup _ g.2)
       (exceptional_Lang_adjoint_diagonal_lift Tag.D4 L _).1
   have hFrc : (iterateFrobenius L ℓ e).comp (algebraMap K L) =
@@ -243,3 +244,25 @@ theorem twentySeven_dvd_card_fixedSubgroup_of_normalForm_orient {ℓ f e : ℕ} 
       hK' T hT (3 - (ε : ℤ)) (by rcases hε with rfl | rfl <;> simp)
 
 end CFSG.HardMathSupport.Lang.E6Descent
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+open CFSG.HardMathSupport.Lang.E6Descent
+variable {K : Type} [Field K] [Finite K]
+
+public theorem exists_frobenius_data (σ : K ≃+* K) (hσ : σ ≠ 1) (hσ3 : σ ^ 3 = 1) :
+    ∃ (ℓ e : ℕ) (T : K ≃+* K), ℓ.Prime ∧ CharP K ℓ ∧ 1 ≤ e ∧ Nat.card K = ℓ ^ (e * 3) ∧
+      (∀ c, T c = c ^ (ℓ ^ e)) ∧ (σ = T ∨ σ = T⁻¹) := by
+  classical
+  have : Fintype K := Fintype.ofFinite K
+  obtain ⟨n, hpr, hn⟩ := FiniteField.card K (ringChar K)
+  have : Fact (ringChar K).Prime := ⟨hpr⟩
+  have hK : Nat.card K = ringChar K ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have hord : orderOf σ = 3 := orderOf_eq_prime hσ3 hσ
+  obtain ⟨e, T, he, hef, hT, hσT⟩ :=
+    exists_frobenius_eq_or_inv_of_orderOf_three hpr n.pos K hK σ hord
+  exact ⟨ringChar K, e, T, hpr, ringChar.charP K, he, by rw [hef, hK], hT, hσT⟩
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple

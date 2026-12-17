@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.C2E6SubsystemBruhatDefs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -8,32 +9,6 @@ namespace CFSG.LieType.SeitzGeneration.ExcWideThree
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open scoped commutatorElement Pointwise
-
-private theorem commutator_sup_le_of_commutative_of_le_normalizer {G : Type*} [Group G]
-    {T N : Subgroup G} (hTN : T ≤ Subgroup.normalizer (N : Set G))
-    (hT : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a) : ⁅T ⊔ N, T ⊔ N⁆ ≤ N := by
-  have hconj : ∀ s ∈ T, ∀ m ∈ N, s * m * s⁻¹ ∈ N := fun s hs m hm =>
-    (Subgroup.mem_normalizer_iff.1 (hTN hs) m).1 hm
-  have hmul : ∀ x ∈ T ⊔ N, ∃ t ∈ T, ∃ n ∈ N, x = t * n := by
-    intro x hx
-    have hx' : x ∈ (T : Set G) * (N : Set G) := by
-      rw [← Subgroup.coe_mul_of_left_le_normalizer_right T N hTN]
-      exact hx
-    obtain ⟨t, ht, n, hn, rfl⟩ := hx'
-    exact ⟨t, ht, n, hn, rfl⟩
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  obtain ⟨t, ht, n, hn, rfl⟩ := hmul x hx
-  obtain ⟨t', ht', n', hn', rfl⟩ := hmul y hy
-  have hn₁ : t'⁻¹ * n * t' ∈ N := by simpa using hconj t'⁻¹ (inv_mem ht') n hn
-  have hn₂ : t' * n'⁻¹ * t'⁻¹ ∈ N := hconj t' ht' _ (inv_mem hn')
-  have hinv : (t * t')⁻¹ = t⁻¹ * t'⁻¹ := by rw [hT t ht t' ht', mul_inv_rev]
-  have key : ⁅t * n, t' * n'⁆ =
-      ((t * t') * ((t'⁻¹ * n * t') * n' * n⁻¹) * (t * t')⁻¹) * (t' * n'⁻¹ * t'⁻¹) := by
-    rw [commutatorElement_def, hinv]
-    group
-  rw [key]
-  exact mul_mem (hconj _ (mul_mem ht ht') _ (mul_mem (mul_mem hn₁ hn') (inv_mem hn))) hn₂
 
 section Levi
 
@@ -79,7 +54,7 @@ private theorem torusGroup_le_normalizer_subsystemGroup (A : Set (Fin τ.rank)) 
 
 theorem commutator_parabolicLevi_le_subsystemGroup (A : Set (Fin τ.rank)) :
     ⁅parabolicLevi τ K A, parabolicLevi τ K A⁆ ≤ subsystemGroup τ K A :=
-  commutator_sup_le_of_commutative_of_le_normalizer
+  commutator_le_of_sup_normalizer
     (torusGroup_le_normalizer_subsystemGroup A) fun _ ha _ hb => torusGroup_mul_comm ha hb
 
 end Levi

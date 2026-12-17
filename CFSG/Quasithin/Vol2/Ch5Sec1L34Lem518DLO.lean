@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Inputs518F
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem522X
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -216,26 +220,6 @@ theorem oTwoUpper_top_eq_top {Q : Type*} [Group Q] [Finite Q] [IsSimpleGroup Q]
     exact ⟨k, hk⟩
   · exact h
 
-theorem pCore_eq_bot_of_isSimple {Q : Type*} [Group Q] [Finite Q] [IsSimpleGroup Q]
-    (hQ : ¬ IsPGroup 2 Q) : CFSG.Open.pCore 2 Q = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : (CFSG.Open.pCore 2 Q).Normal := CFSG.LieType.BorelTits.pCore_normal 2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.Open.pCore 2 Q) with h | h
-  · exact h
-  · exfalso
-    apply hQ
-    have hp : IsPGroup 2 (CFSG.Open.pCore 2 Q) := CFSG.LieType.BorelTits.pCore_isPGroup 2
-    intro x
-    obtain ⟨k, hk⟩ := hp ⟨x, h ▸ Subgroup.mem_top x⟩
-    exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
-theorem oTwoUpper_subgroupOf_self (X : Subgroup G) :
-    (oTwoUpper X).subgroupOf X = oTwoUpper (⊤ : Subgroup ↥X) := by
-  have h := oTwoUpper_map X.subtype (⊤ : Subgroup ↥X)
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
-  rw [h]
-  exact Subgroup.comap_map_eq_self_of_injective X.subtype_injective _
-
 theorem map_oTwoUpper_eq_top_and_nonempty {X N : Subgroup G} {Q : Type} [Group Q] [Finite Q]
     [IsSimpleGroup Q] (hQ : ¬ IsPGroup 2 Q) (φ : ↥X →* Q) (hφ : Function.Surjective φ)
     (hker : φ.ker = N.subgroupOf X) (hN : IsPGroup 2 N) :
@@ -244,7 +228,7 @@ theorem map_oTwoUpper_eq_top_and_nonempty {X N : Subgroup G} {Q : Type} [Group Q
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hmap : ((oTwoUpper X).subgroupOf X).map φ = ⊤ := by
-    rw [oTwoUpper_subgroupOf_self, ← oTwoUpper_map, ← MonoidHom.range_eq_map,
+    rw [ASVolI.burnsideC56_oTwoUpper_subgroupOf, ← oTwoUpper_map, ← MonoidHom.range_eq_map,
       MonoidHom.range_eq_top.mpr hφ]
     exact oTwoUpper_top_eq_top hQ
   refine ⟨hmap, ?_⟩
@@ -291,34 +275,24 @@ theorem eq_of_isSylowTwoOf_le_top {X : Type*} [Group X] [Finite X] {S Q : Subgro
   have h1 : S.relIndex Q = 1 := by rw [hmeq, hm, pow_zero]
   exact le_antisymm (Subgroup.relIndex_eq_one.mp h1) hSQ
 
-theorem card_psl24' :
-    Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2)) = 60 := by
-  rw [CFSG.Quasithin.card_psl_two_gf2 2 (by norm_num)]
-  norm_num
-
-theorem isSimpleGroup_psl24 :
-    IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2)) :=
-  Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by
-    rw [GaloisField.card 2 2 (by norm_num)]; norm_num)
-
 theorem not_isPGroup_psl24 :
     ¬ IsPGroup 2 (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2)) := by
   intro hp
   obtain ⟨k, hk⟩ := hp.exists_card_eq
-  rw [card_psl24'] at hk
+  rw [K1.Alt.card_psl_two_four] at hk
   have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : 3 ∣ 60)
   exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
 
 theorem not_isSolvable_psl24 :
     ¬ Group.IsSolvable (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2)) := by
-  have := isSimpleGroup_psl24
+  have := isSimpleGroup_psl_two_galoisField_two
   rw [← IsSimpleGroup.comm_iff_isSolvable]
   intro hc
   let _ : CommGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2)) :=
     { (inferInstance : Group _) with mul_comm := hc }
   have hp : (Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2))).Prime :=
     IsSimpleGroup.prime_card
-  rw [card_psl24'] at hp
+  rw [K1.Alt.card_psl_two_four] at hp
   exact absurd hp (by norm_num)
 
 theorem oTwoUpper_parabolic_facts {K T U X : Subgroup G}
@@ -332,7 +306,7 @@ theorem oTwoUpper_parabolic_facts {K T U X : Subgroup G}
         Subgroup.normalizer ((T ⊓ K : Subgroup G) : Set G) := by
   subst hX
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := isSimpleGroup_psl24
+  have := isSimpleGroup_psl_two_galoisField_two
   have hU2 : IsPGroup 2 U := hTK.2.1.to_le hUTK
   obtain ⟨hmap, hiso⟩ := map_oTwoUpper_eq_top_and_nonempty not_isPGroup_psl24 φ hφs hφk hU2
   let ψ : ↥(oTwoUpper (K ⊓ Subgroup.normalizer (U : Set G))) →*
@@ -358,7 +332,7 @@ theorem oTwoUpper_parabolic_facts {K T U X : Subgroup G}
   · intro hs
     exact not_isSolvable_psl24 (Group.isSolvable_of_surjective hψs)
   · have h1 := Subgroup.card_range_dvd ψ
-    rw [MonoidHom.range_eq_top.mpr hψs, Subgroup.card_top, card_psl24'] at h1
+    rw [MonoidHom.range_eq_top.mpr hψs, Subgroup.card_top, K1.Alt.card_psl_two_four] at h1
     exact (by norm_num : 5 ∣ 60).trans h1
   ·
     have hY : ((T ⊓ K).subgroupOf (K ⊓ Subgroup.normalizer (U : Set G))).map φ =
@@ -391,7 +365,7 @@ theorem oTwoUpper_parabolic_facts {K T U X : Subgroup G}
         exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right hker)
       · exact sup_le (inf_le_inf_left T hK₂K) hUTK
     rw [hsup]
-    exact le_normalizer_sup_of_le inf_le_right
+    exact Ch4.CentK.le_normalizer_sup_centKU5 inf_le_right
       (fun x hx => (hK₂X hx.1).2)
 end RankOne
 

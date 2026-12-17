@@ -16,14 +16,14 @@ open CFSG CFSG.Assembly CFSG.Open CFSG.LocalAnalysis.ComponentInitial
 
 theorem ggNbrLSideSp_center {ℓ n : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2 ^ n) :
     Subgroup.center (LargeEvenProj (LargeEvenSpGroup K ℓ)) = ⊥ := by
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hinj : Function.Injective (LargeEvenProjMk (LargeEvenSpGroup K ℓ)) :=
     CFSG.LocalAnalysis.GLTheoremA.K155XSp.l154s_proj_injective (CharP.cast_eq_zero K 2)
   let e : ↥(LargeEvenSpGroup K ℓ) ≃* LargeEvenProj (LargeEvenSpGroup K ℓ) :=
     MulEquiv.ofBijective (LargeEvenProjMk (LargeEvenSpGroup K ℓ))
       ⟨hinj, QuotientGroup.mk'_surjective _⟩
   rw [← Subgroup.map_center_eq e,
-    CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Sp.center_statedSp_eq_bot ℓ,
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot ℓ,
     Subgroup.map_bot]
 
 theorem ggNbrLSideSp_b2der {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)

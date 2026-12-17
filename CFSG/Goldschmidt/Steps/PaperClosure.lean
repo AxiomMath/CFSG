@@ -29,8 +29,6 @@ import CFSG.Goldschmidt.Steps.G74
 import CFSG.Goldschmidt.Steps.G75
 import CFSG.Goldschmidt.Steps.G3aFStar
 import CFSG.Goldschmidt.Steps.G38
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -144,15 +142,16 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.MacWilliamsReduction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourFullObstruction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgroups
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
 import CFSG.Adapters.GeneralizedFitting
-import CFSG.Walter.Bender1970.S1
-import CFSG.Walter.Bender1970.S2
-import CFSG.Walter.Bender1970.S3
-import CFSG.Walter.Bender1970.S38
-import CFSG.Walter.PSL2Facts
+import CFSG.Walter.Bender1970.S1.ZJ
+import CFSG.Walter.Bender1970.S2.AutEven
+import CFSG.Walter.Bender1970.S2.AutJR
+import CFSG.Walter.Bender1970.S2.AutOdd
+import CFSG.Walter.Bender1970.S2.TwoSubgroup
+import CFSG.Walter.Bender1970.S38.NotCyclic
+import CFSG.Walter.Bender1970.S38.PSL2Odd
 
 public section
 
@@ -176,7 +175,7 @@ theorem G74_of_steps
 
 theorem G75_of_steps
     (h37 : S_G37) (h311 : S_G311) : S_G75 :=
-  G75_of (G74_of_steps h37 h311) (G36_of G32 GNewPair G31) G210 G211 GSz8Mult
+  G75_of (G74_of_steps h37 h311) (G36_of G32 GNewPair G31) G210 CFSG.Goldschmidt.G211_of GSz8Mult
 
 theorem coreStatement_of_paperSteps
     (h37 : S_G37) (h311 : S_G311) (h76 : S_G76)

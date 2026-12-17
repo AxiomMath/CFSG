@@ -6,6 +6,11 @@ public import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModelSelector
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 import CFSG.RankThree.PartTwo.Census.Criteria
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -27,8 +32,6 @@ theorem val_mul_self_add (hk : Nat.card k = 4) (hu : u ≠ 1) :
   have h := LinearFieldFour.omega_mul_omega hk u.ne_zero (fun h => hu (Units.ext h))
   rw [h]
   linear_combination CharTwo.add_self_eq_zero ((u : k) + 1)
-
-theorem val_ne_one (hu : u ≠ 1) : (u : k) ≠ 1 := fun h => hu (Units.ext h)
 
 theorem units_eq (hk : Nat.card k = 4) (hu : u ≠ 1) (c : kˣ) : c = 1 ∨ c = u ∨ c = u * u := by
   have := LinearFieldFour.charP_two_of_card_eq_four hk
@@ -134,7 +137,7 @@ variable {u : kˣ}
 
 theorem coe_hSL (hk : Nat.card k = 4) :
     (hSL u : Matrix (Fin 3) (Fin 3) k) = LinearFieldFour.hM (u : k) := by
-  have h3 := LinearThreeFourOuter.units_pow_three hk u
+  have h3 := units_pow_three_of_card_four hk u
   have hinv : (((u * 1)⁻¹ : kˣ) : k) = u * u := by
     have h : u * (u * u) = 1 := by rw [← pow_three]; exact h3
     rw [mul_one, inv_eq_of_mul_eq_one_right h, Units.val_mul]
@@ -268,7 +271,7 @@ theorem aP_ne_one (hk : Nat.card k = 4) (hu : u ≠ 1) : aP u ≠ 1 := by
 theorem bP_mem_eZero : (bP : projectiveSL 3 k) ∈ eZero k := ⟨_, rSL_mem_qSub, rfl⟩
 
 theorem dHom_diag_mem_scalars (hk : Nat.card k = 4) (c : kˣ) : dHom (c, c) ∈ scalars 3 k := by
-  have hc := LinearThreeFourOuter.units_pow_three hk c
+  have hc := units_pow_three_of_card_four hk c
   refine mem_scalars.mpr ⟨c, hc, ?_⟩
   rw [coe_dHom, scalar_apply]
   congr 1
@@ -325,7 +328,7 @@ variable {u : kˣ}
 
 theorem coe_zSL (hk : Nat.card k = 4) :
     (zSL u : Matrix (Fin 3) (Fin 3) k) = (u : k) • (1 : Matrix (Fin 3) (Fin 3) k) := by
-  have h3 := LinearThreeFourOuter.units_pow_three hk u
+  have h3 := units_pow_three_of_card_four hk u
   have hinv : (((u * u)⁻¹ : kˣ) : k) = u := by
     have h : u * u * u = 1 := by rw [← pow_three']; exact h3
     rw [inv_eq_of_mul_eq_one_right h]
@@ -400,20 +403,6 @@ variable {u : kˣ}
 @[expose] def fP (hk : Nat.card k = 4) (hu : u ≠ 1) : projectiveSL 3 k := proj 3 k (fSL hk hu)
 
 @[expose] def jP (hk : Nat.card k = 4) (hu : u ≠ 1) : projectiveSL 3 k := proj 3 k (jSL hk hu)
-
-theorem centralizer_inv_singleton {G : Type*} [Group G] (y : G) :
-    Subgroup.centralizer ({y⁻¹} : Set G) = Subgroup.centralizer {y} := by
-  ext z
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc z * y = y * (y⁻¹ * z) * y := by group
-      _ = y * (z * y⁻¹) * y := by rw [h]
-      _ = y * z := by group
-  · intro h
-    calc z * y⁻¹ = y⁻¹ * (y * z) * y⁻¹ := by group
-      _ = y⁻¹ * (z * y) * y⁻¹ := by rw [h]
-      _ = y⁻¹ * z := by group
 
 theorem centralizer_conj_eq {G : Type*} [Group G] {E : Subgroup G} {n y : G}
     (hn : n ∈ Subgroup.normalizer (E : Set G)) (hy : Subgroup.centralizer ({y} : Set G) = E) :
@@ -506,9 +495,6 @@ end Centralizer
 
 section CentralizerAll
 
-theorem sq_eq_inv_of_pow_three {G : Type*} [Group G] {y : G} (h : y ^ 3 = 1) : y ^ 2 = y⁻¹ :=
-  eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact h)
-
 theorem exists_units_ne_one (hk : Nat.card k = 4) : ∃ u : kˣ, u ≠ 1 := by
   obtain ⟨ω, hω0, hω1⟩ := LinearFieldFour.exists_ne_zero_ne_one hk
   exact ⟨Units.mk0 ω hω0, fun h => hω1 (by simpa using congrArg Units.val h)⟩
@@ -545,14 +531,14 @@ theorem centralizer_eq_eZero (hk : Nat.card k = 4) {x : projectiveSL 3 k} (hx : 
   interval_cases i <;> interval_cases j
   · simp at hx1
   · simpa using hB
-  · rw [pow_zero, one_mul, sq_eq_inv_of_pow_three hb3, centralizer_inv_singleton, hB]
+  · rw [pow_zero, one_mul, pow_two_eq_inv hb3, centralizer_inv_singleton, hB]
   · simpa using hA
   · simpa using hD
-  · rw [pow_one, sq_eq_inv_of_pow_three hb3, show aP u * bP⁻¹ = (bP * (aP u)⁻¹)⁻¹ by group,
+  · rw [pow_one, pow_two_eq_inv hb3, show aP u * bP⁻¹ = (bP * (aP u)⁻¹)⁻¹ by group,
       centralizer_inv_singleton, hC]
-  · rw [sq_eq_inv_of_pow_three ha3, pow_zero, mul_one, centralizer_inv_singleton, hA]
-  · rw [sq_eq_inv_of_pow_three ha3, pow_one, (hab.inv_left).eq, hC]
-  · rw [sq_eq_inv_of_pow_three ha3, sq_eq_inv_of_pow_three hb3, ← _root_.mul_inv_rev, ← hab.eq,
+  · rw [pow_two_eq_inv ha3, pow_zero, mul_one, centralizer_inv_singleton, hA]
+  · rw [pow_two_eq_inv ha3, pow_one, (hab.inv_left).eq, hC]
+  · rw [pow_two_eq_inv ha3, pow_two_eq_inv hb3, ← _root_.mul_inv_rev, ← hab.eq,
       centralizer_inv_singleton, hD]
 
 end CentralizerAll
@@ -592,25 +578,6 @@ theorem exists_eq_map_conj_eZero (hk : Nat.card k = 4) {E : Subgroup (projective
     norm_num
   exact CFSG.RankThree.Asc83Table.exists_sylow_eq_map (card_eZero_eq hk) (Sylow.ofCard E hE')
 
-theorem centralizer_conj_map {G : Type*} [Group G] (g y : G) :
-    Subgroup.centralizer ({g * y * g⁻¹} : Set G) =
-      (Subgroup.centralizer ({y} : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext z
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    refine ⟨g⁻¹ * z * g, ?_, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    calc g⁻¹ * z * g * y = g⁻¹ * (z * (g * y * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * y * g⁻¹ * z) * g := by rw [h]
-      _ = y * (g⁻¹ * z * g) := by group
-  · rintro ⟨w, hw, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff] at hw
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * w * g⁻¹ * (g * y * g⁻¹) = g * (w * y) * g⁻¹ := by group
-      _ = g * (y * w) * g⁻¹ := by rw [hw]
-      _ = g * y * g⁻¹ * (g * w * g⁻¹) := by group
-
 theorem centralizer_eq_of_card_eq_nine (hk : Nat.card k = 4) {E : Subgroup (projectiveSL 3 k)}
     (hE : Nat.card E = 9) {x : projectiveSL 3 k} (hx : x ∈ E) (hx1 : x ≠ 1) :
     Subgroup.centralizer ({x} : Set (projectiveSL 3 k)) = E := by
@@ -620,7 +587,7 @@ theorem centralizer_eq_of_card_eq_nine (hk : Nat.card k = 4) {E : Subgroup (proj
     rintro rfl
     exact hx1 (map_one _)
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hx1 ⊢
-  rw [centralizer_conj_map, centralizer_eq_eZero hk hy hy1]
+  rw [Assembly.Dichotomy.centralizer_conj_eq, centralizer_eq_eZero hk hy hy1]
 
 theorem isElementaryAbelian_of_card_eq_nine (hk : Nat.card k = 4) {E : Subgroup (projectiveSL 3 k)}
     (hE : Nat.card E = 9) : CFSG.IsElementaryAbelian 3 E := by
@@ -768,3 +735,86 @@ theorem localRank_three_projectiveSL {k : Type} [Field k] [Finite k] (hk : Nat.c
 end Rank
 
 end CFSG.RankThree.PartTwo.KFacts.L34
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+
+open CFSG.RankThree.PartTwo.KFacts.L34 in
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag in
+public theorem transitive_eZero {k : Type*} [Field k] (hk : Nat.card k = 4)
+    {a b : projectiveSL 3 k} (ha : a ∈ eZero k) (hb : b ∈ eZero k) (ha1 : a ≠ 1) (hb1 : b ≠ 1) :
+    ∃ n ∈ Subgroup.normalizer (eZero k : Set (projectiveSL 3 k)), n * a * n⁻¹ = b := by
+  obtain ⟨u, hu⟩ := exists_units_ne_one hk
+  have hA3 : aP u ^ 3 = 1 := pow_three_of_mem_eZero hk aP_mem_eZero
+  have hB3 : (bP : projectiveSL 3 k) ^ 3 = 1 := pow_three_of_mem_eZero hk bP_mem_eZero
+  have hAB : Commute (aP u) bP := commute_of_mem_eZero hk aP_mem_eZero bP_mem_eZero
+  have hF := fP_mem_normalizer hk hu
+  have hJ := jP_mem_normalizer hk hu
+  have hFA := fP_conj_aP hk hu
+  have hFB := fP_conj_bP hk hu
+  have hJA := jP_conj_aP hk hu
+  have mul_conj : ∀ n y z : projectiveSL 3 k, n * (y * z) * n⁻¹ = (n * y * n⁻¹) * (n * z * n⁻¹) :=
+    fun n y z => by group
+  have inv_conj : ∀ n y : projectiveSL 3 k, n * y⁻¹ * n⁻¹ = (n * y * n⁻¹)⁻¹ :=
+    fun n y => by group
+  have hy2 : fP hk hu * (bP * (aP u)⁻¹) * (fP hk hu)⁻¹ = (aP u)⁻¹ * bP⁻¹ := by
+    rw [mul_conj, inv_conj, hFA, hFB]
+  have hy3 : fP hk hu * ((aP u)⁻¹ * bP⁻¹) * (fP hk hu)⁻¹ = bP⁻¹ * aP u := by
+    rw [mul_conj, inv_conj, inv_conj, hFA, hFB, inv_inv]
+  have hy4 : fP hk hu * (bP⁻¹ * aP u) * (fP hk hu)⁻¹ = aP u * bP := by
+    rw [mul_conj, inv_conj, hFA, hFB, inv_inv]
+  have key : ∀ x ∈ eZero k, x ≠ 1 →
+      ∃ n ∈ Subgroup.normalizer (eZero k : Set (projectiveSL 3 k)), n * aP u * n⁻¹ = x := by
+    intro x hx hx1
+    obtain ⟨i, j, hi, hj, rfl⟩ := exists_eq_aP_pow_mul_bP_pow hk hu hx
+    set f := fP hk hu with hf
+    set g := jP hk hu with hg
+    interval_cases i <;> interval_cases j
+    · simp at hx1
+    · exact ⟨f, hF, by simpa using hFA⟩
+    · refine ⟨f * f * f, mul_mem (mul_mem hF hF) hF, ?_⟩
+      have e : f * f * f * aP u * (f * f * f)⁻¹ = f * (f * (f * aP u * f⁻¹) * f⁻¹) * f⁻¹ := by
+        group
+      rw [e, hFA, hFB, inv_conj, hFA, pow_two_eq_inv hB3]
+      simp
+    · exact ⟨1, one_mem _, by simp⟩
+    · refine ⟨f * f * f * g, mul_mem (mul_mem (mul_mem hF hF) hF) hJ, ?_⟩
+      have e : f * f * f * g * aP u * (f * f * f * g)⁻¹ =
+          f * (f * (f * (g * aP u * g⁻¹) * f⁻¹) * f⁻¹) * f⁻¹ := by group
+      rw [e, hJA, hy2, hy3, hy4]
+      simp
+    · refine ⟨f * f * g, mul_mem (mul_mem hF hF) hJ, ?_⟩
+      have e : f * f * g * aP u * (f * f * g)⁻¹ = f * (f * (g * aP u * g⁻¹) * f⁻¹) * f⁻¹ := by
+        group
+      rw [e, hJA, hy2, hy3, pow_two_eq_inv hB3, pow_one, (hAB.inv_right).eq]
+    · refine ⟨f * f, mul_mem hF hF, ?_⟩
+      have e : f * f * aP u * (f * f)⁻¹ = f * (f * aP u * f⁻¹) * f⁻¹ := by group
+      rw [e, hFA, hFB, pow_two_eq_inv hA3]
+      simp
+    · refine ⟨g, hJ, ?_⟩
+      rw [hJA, pow_two_eq_inv hA3, pow_one, (hAB.inv_left).eq]
+    · refine ⟨f * g, mul_mem hF hJ, ?_⟩
+      have e : f * g * aP u * (f * g)⁻¹ = f * (g * aP u * g⁻¹) * f⁻¹ := by group
+      rw [e, hJA, hy2, pow_two_eq_inv hA3, pow_two_eq_inv hB3]
+  obtain ⟨na, hna, hna'⟩ := key a ha ha1
+  obtain ⟨nb, hnb, hnb'⟩ := key b hb hb1
+  refine ⟨nb * na⁻¹, mul_mem hnb (inv_mem hna), ?_⟩
+  rw [← hna', ← hnb']
+  group
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.Quasithin.H13.KGL34P
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {k : Type} [Field k] (hk : Nat.card k = 4)
+
+omit hk in
+public theorem isSimpleGroup_projectiveSL_three : IsSimpleGroup (projectiveSL 3 k) := by
+  have := (CFSG.LinearGroups.linear_projective_simple (K := k) (n := 3) (by norm_num)
+    (Or.inl le_rfl)).2.1
+  exact (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 k).symm.isSimpleGroup
+
+end CFSG.Quasithin.H13.KGL34P

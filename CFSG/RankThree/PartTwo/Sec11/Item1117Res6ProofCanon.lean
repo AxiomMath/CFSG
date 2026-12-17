@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item1117StepsProofSwap
 public import CFSG.RankThree.PartTwo.Sec11.Final1128ProofCore
 import CFSG.RankThree.PartTwo.Sec11.Item1119Proof
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,30 +38,19 @@ theorem commute_of_mem_zpowers (hd : ∀ w ∈ P, d * w = w * d) {z : G}
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
   exact (Commute.zpow_left (hd w hw) n).eq
 
-theorem commute_zpowers {z z' : G} (hz : z ∈ Subgroup.zpowers d)
-    (hz' : z' ∈ Subgroup.zpowers d) : z * z' = z' * z := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz'
-  exact (Commute.zpow_zpow_self d n m).eq
-
-theorem pow_three_of_mem_zpowers (hd3 : d ^ 3 = 1) {z : G} (hz : z ∈ Subgroup.zpowers d) :
-    z ^ 3 = 1 := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hd3, one_zpow]
-
 variable (hP : ∀ y ∈ P, ∀ w ∈ P, ⁅y, w⁆ ∈ Subgroup.zpowers d) (hd : ∀ w ∈ P, d * w = w * d)
 include hP hd
 
 theorem commutator_mul_right_eq {v w₁ w₂ : G} (hv : v ∈ P) (hw₁ : w₁ ∈ P) (hw₂ : w₂ ∈ P) :
     ⁅v, w₁ * w₂⁆ = ⁅v, w₁⁆ * ⁅v, w₂⁆ := by
   have hc := commute_of_mem_zpowers hd (hP v hv w₂ hw₂) hw₁
-  rw [Final1128Proof.commutatorElement_mul_right', ← hc, mul_inv_cancel_right]
+  rw [commutatorElement_mul_right', ← hc, mul_inv_cancel_right]
 
 theorem commutator_mul_left_eq {y₁ y₂ w : G} (hy₁ : y₁ ∈ P) (hy₂ : y₂ ∈ P) (hw : w ∈ P) :
     ⁅y₁ * y₂, w⁆ = ⁅y₁, w⁆ * ⁅y₂, w⁆ := by
   have hc := commute_of_mem_zpowers hd (hP y₂ hy₂ w hw) hy₁
-  rw [Final1128Proof.commutatorElement_mul_left', ← hc, mul_inv_cancel_right]
-  exact commute_zpowers (hP y₂ hy₂ w hw) (hP y₁ hy₁ w hw)
+  rw [commutatorElement_mul_left_eq_conj_mul, ← hc, mul_inv_cancel_right]
+  exact OddStandard.SmallF3.Omega.sec4F_commute_mem_zpowers (hP y₂ hy₂ w hw) (hP y₁ hy₁ w hw)
 
 theorem commutator_inv_right_eq {v w : G} (hv : v ∈ P) (hw : w ∈ P) : ⁅v, w⁻¹⁆ = ⁅v, w⁆⁻¹ := by
   have h1 := commutator_mul_right_eq hP hd hv hw (P.inv_mem hw)
@@ -73,7 +65,7 @@ theorem commutator_inv_left_eq {v w : G} (hv : v ∈ P) (hw : w ∈ P) : ⁅v⁻
 theorem mul_pow_three_eq (hd3 : d ^ 3 = 1) {y z : G} (hy : y ∈ P) (hz : z ∈ P) :
     (y * z) ^ 3 = y ^ 3 * z ^ 3 := by
   have hk := hP z hz y hy
-  refine mul_pow_three_of_central (k := ⁅z, y⁆) ?_ ?_ ?_ (pow_three_of_mem_zpowers hd3 hk)
+  refine mul_pow_three_of_central (k := ⁅z, y⁆) ?_ ?_ ?_ (zpowers_cube hd3 hk)
   · rw [commutatorElement_def]; group
   · exact (commute_of_mem_zpowers hd hk hy).symm
   · exact (commute_of_mem_zpowers hd hk hz).symm
@@ -83,8 +75,8 @@ theorem pow_three_commute (hd3 : d ^ 3 = 1) {y w : G} (hy : y ∈ P) (hw : w ∈
   have hk := hP w hw y hy
   have hcomm : Commute ⁅w, y⁆ y := commute_of_mem_zpowers hd hk hy
   have h1 : w * y ^ 3 * w⁻¹ = y ^ 3 := by
-    rw [← conj_pow, Final1128Proof.conj_eq_commutatorElement_mul, hcomm.mul_pow,
-      pow_three_of_mem_zpowers hd3 hk, one_mul]
+    rw [← conj_pow, conj_eq_commutator_mul, hcomm.mul_pow,
+      zpowers_cube hd3 hk, one_mul]
   calc y ^ 3 * w = (w * y ^ 3 * w⁻¹) * w := by rw [h1]
     _ = w * y ^ 3 := by group
 
@@ -114,7 +106,7 @@ theorem mem_R_of_commute_c (h : Sec11Data G A c L a R Y d x s r g) {y : G}
     le_inf (Item1119Proof.R_le_P R g) h.isSylowOf.le
   have heq := h.isSylowOf.eq_of_le hle inf_le_right (h.isPGroup_sec11P.to_le inf_le_left)
   have hyH : y ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-    refine Sec10.mem_normalizer_zpowers_of_conj_mem ?_
+    refine mem_normalizer_zpowers ?_
     rw [hyc, mul_inv_cancel_right]
     exact Subgroup.mem_zpowers c
   rw [← heq]
@@ -205,7 +197,7 @@ theorem mem_zpowers_x_cube_of_central (h45 : Sec4.Item4_5) (h117 : Item117)
   have hw₀1 : w₀ ≠ 1 := by
     intro h1
     apply h.g_not_mem
-    refine Sec10.mem_normalizer_zpowers_of_conj_mem ?_
+    refine mem_normalizer_zpowers ?_
     rw [hgc, h1, one_mul]
     exact Subgroup.mem_zpowers c
   have hw₀3 : orderOf w₀ = 3 := by
@@ -231,7 +223,7 @@ theorem mem_zpowers_d_of_central (h45 : Sec4.Item4_5) (h117 : Item117)
   have h1 := mem_zpowers_x_cube_of_central h45 h117 h hsc hrs hgx3 hy hcen
   have h2 : y ∈ Subgroup.zpowers x :=
     Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers x) 3) h1
-  exact Item1117Proof.mem_zpowers_of_pow_three_eq_one (Item1117Proof.d_mem_zpowers_x h)
+  exact Item1117Proof.mem_zpowers_of_pow_three_eq_one (Item1115Proof.d_mem_zpowers_x h)
     (Item1117Proof.orderOf_d h) h2 hy3
 
 theorem three_dvd_orderOf_div (h : Sec11Data G A c L a R Y d x s r g) :
@@ -248,7 +240,7 @@ theorem pow_div_ne_one (h : Sec11Data G A c L a R Y d x s r g) : x ^ (orderOf x 
 theorem pow_div_mem (h : Sec11Data G A c L a R Y d x s r g) :
     x ^ (orderOf x / 3) ∈ Subgroup.zpowers d := by
   obtain ⟨t, ht⟩ := Item1117Proof.nine_dvd_orderOf_x h
-  refine Item1117Proof.mem_zpowers_of_pow_three_eq_one (Item1117Proof.d_mem_zpowers_x h)
+  refine Item1117Proof.mem_zpowers_of_pow_three_eq_one (Item1115Proof.d_mem_zpowers_x h)
     (Item1117Proof.orderOf_d h) (Subgroup.pow_mem _ (Subgroup.mem_zpowers x) _) ?_
   rw [← pow_mul, show orderOf x / 3 * 3 = orderOf x by omega, pow_orderOf_eq_one]
 
@@ -306,7 +298,7 @@ theorem exists_canonical :
   have hθ₂1 : ⁅c, g⁆ ≠ 1 := by
     intro h1
     apply h.g_not_mem
-    refine Sec10.mem_normalizer_zpowers_of_conj_mem ?_
+    refine mem_normalizer_zpowers ?_
     rw [(commutatorElement_eq_one_iff_mul_comm.mp h1).symm, mul_inv_cancel_right]
     exact Subgroup.mem_zpowers c
   obtain ⟨q, hq⟩ := Final1128Proof.exists_pow_eq_of_orderOf_eq_three (Item1117Proof.orderOf_d h)
@@ -321,7 +313,7 @@ theorem exists_canonical :
     obtain ⟨t, ht⟩ := h3N
     rw [ht, pow_mul, Item1117Proof.pow_three_of_mem_A h hy, one_pow]
   have hcx : c * x = x * c := (Subgroup.mem_centralizer_singleton_iff.mp
-    (Item1117Proof.R_le_centralizer_c h (Item1116Proof.mem_R h).2.1)).symm
+    (Item1119Proof.R_le_centralizer_c h (Item1116Proof.mem_R h).2.1)).symm
   have hag : a * g = g * a := (Item1117Proof.commute_g_a h).symm
   have hgen : ∀ w ∈ ({a, x, c, g} : Set G), ⁅a ^ q * c ^ u, w⁆ = w ^ N := by
     intro w hw
@@ -376,7 +368,7 @@ theorem conj_canonical_mem {v : G} (hvA : v ∈ A)
       rwa [inv_inv] at this
     rw [hcan w hw]
     calc ⁅n * v * n⁻¹, w⁆ = n * ⁅v, n⁻¹ * w * n⁆ * n⁻¹ := by
-          rw [Final1128Proof.conj_commutatorElement]; group
+          rw [conj_commutatorElement_eq]; group
       _ = n * (n⁻¹ * w * n) ^ (orderOf x / 3) * n⁻¹ := by rw [hcan _ hw']
       _ = w ^ (orderOf x / 3) := by
           have e := conj_pow (a := n⁻¹) (b := w) (i := orderOf x / 3)
@@ -473,7 +465,7 @@ theorem isSylowOf_top_of_canonical {v : G} (hvA : v ∈ A)
   have hSdv : S ≤ Subgroup.normalizer ((Subgroup.closure {d, v} : Subgroup G) : Set G) := by
     intro y hy
     have hyv := conj_canonical_mem h45 h117 h hsc hrs hgx3 hPP hvA hcan (hSN hy)
-    refine Item1117Proof.mem_normalizer_closure_pair ?_ ?_
+    refine LocalAnalysis.RankThreeTheoremC.uni_mem_normalizer_of_conj ?_ ?_
     · have hyd : y * d = d * y := Subgroup.mem_centralizer_singleton_iff.mp (hSd hy)
       rw [hyd, mul_inv_cancel_right]
       exact Subgroup.subset_closure (by simp)

@@ -25,6 +25,7 @@ import CFSG.GroupTheory.SylowIntersectionControl.GomiFactsChevMap
 import CFSG.GroupTheory.SylowIntersectionControl.Quotient
 import CFSG.GroupTheory.SylowIntersectionControl.IsolatedStronglyEmbedded
 public import CFSG.GroupTheory.SylowIntersectionControl.GomiFactsGF2Conj
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -77,7 +78,7 @@ theorem pset_nonempty (h : GomiThm45Counterexample c G S) :
   have hV : CFSG.Open.IsElemAbelian 2 (gomiV G) := (gomiV_moduleSetting G).1
   have hVS : gomiV G ≤ S :=
     (CFSG.Quasithin.A4.omegaOneCenterOf_le (pCoreOf 2 G)).trans
-      (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf h.isSylowTwoOf)
+      (Quasithin.pCoreOf_le_of_isSylowTwoOf h.isSylowTwoOf)
   have hVG : G ≤ Subgroup.normalizer (gomiV G : Set Ω) := (gomiV_moduleSetting G).2
   rw [thompsonJ]
   refine iSup₂_le fun A hA => ?_
@@ -403,37 +404,6 @@ private theorem eq_bot_of_normal_isPGroup_two_g45f1 {V : Type} [Group V]
   have hPbot : P = ⊥ := hO P hPle hPN (hK2.map Y.subtype)
   rw [← hPK, hPbot, Subgroup.bot_subgroupOf]
 
-private theorem exists_not_commute_statedSL_two_g45f1 (K : Type) [Field K] :
-    ∃ a b : ↥(StatedSL 2 K), a * b ≠ b * a := by
-  let A : Matrix.SpecialLinearGroup (Fin 2) K :=
-    ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
-  let B : Matrix.SpecialLinearGroup (Fin 2) K :=
-    ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩
-  have hAB : A * B ≠ B * A := by
-    intro h
-    have hentry := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) K =>
-      (M : Matrix (Fin 2) (Fin 2) K) 0 0) h
-    have h1 : ((A * B : Matrix.SpecialLinearGroup (Fin 2) K) :
-        Matrix (Fin 2) (Fin 2) K) 0 0 = 1 + 1 := by
-      rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-      simp [A, B]
-    have h2 : ((B * A : Matrix.SpecialLinearGroup (Fin 2) K) :
-        Matrix (Fin 2) (Fin 2) K) 0 0 = 1 := by
-      rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
-      simp [A, B]
-    rw [h1, h2] at hentry
-    have h10 : (1 : K) = 0 := by
-      refine add_left_cancel (a := (1 : K)) (b := 1) (c := 0) ?_
-      rw [add_zero]
-      exact hentry
-    exact one_ne_zero h10
-  let e := CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K
-  refine ⟨e A, e B, ?_⟩
-  intro h
-  apply hAB
-  have h' : e (A * B) = e (B * A) := by simpa only [map_mul] using h
-  exact e.injective h'
-
 private theorem card_eq_six_and_exists_not_commute_of_isSLn_two_one_g45f1
     {X : Type} [Group X] (h : IsSLn X 2 1) :
     Nat.card X = 6 ∧ ∃ a b : X, a * b ≠ b * a := by
@@ -453,7 +423,7 @@ private theorem isQuasisimple_and_odd_center_of_gomiHyp43Type_g45f1
     {K : Type} [Group K] [Finite K] (h : GomiHyp43Type K) :
     CFSG.IsQuasisimple K ∧ Odd (Nat.card (Subgroup.center K)) := by
   rcases h with hChev | ⟨n, hn7, ⟨e⟩⟩
-  · exact ⟨hChev.1.1, CFSG.Quasithin.A36A.odd_card_center hChev.1.2.1⟩
+  · exact ⟨hChev.1.1, SteinbergCD.odd_card_center_of_pCore_eq_bot hChev.1.2.1⟩
   · have hn5 : 5 ≤ n := by omega
     have : IsSimpleGroup (alternatingGroup (Fin n)) :=
       alternatingGroup.isSimpleGroup (by simpa using hn5)
@@ -720,7 +690,7 @@ private theorem isNormalSetIn_oddIndex_g45f2b {X : Type*} [Group X] :
     · intro htop
       apply hM.1
       have h1 := congrArg (Subgroup.map (MulAut.conj g⁻¹).toMonoidHom) htop
-      rw [CFSG.GroupTheory.map_conj_map_conj_inv g M,
+      rw [map_conj_inv_map_conj_eq g M,
         Subgroup.map_top_of_surjective _ (MulAut.conj g⁻¹).surjective] at h1
       exact h1
     · exact (Subgroup.index_map_equiv (H := M) (MulAut.conj g)) ▸ hM.2
@@ -763,10 +733,10 @@ private theorem isRegular_of_subgroup_of_odd_relIndex_g45f2b
     rwa [hGmap] at hlt
   have hJ : thompsonJ S ⊔ pCoreOf 2 G ≤ D.map (MulAut.conj k).toMonoidHom :=
     sup_le (B6.thompsonJ_le S |>.trans hSDk)
-      ((B6.pCoreOf_two_le_of_isSylowTwoOf h.isSylowTwoOf).trans hSDk)
+      ((Quasithin.pCoreOf_le_of_isSylowTwoOf h.isSylowTwoOf).trans hSDk)
   have hreg := h.isRegular_of_lt hDklt hJ
   have hconjD := PSubgroupSelection.IsRegular.map_conj (f := c.selection) hreg k⁻¹
-  rwa [CFSG.GroupTheory.map_conj_map_conj_inv k D] at hconjD
+  rwa [map_conj_inv_map_conj_eq k D] at hconjD
 
 private theorem not_isPIsolatedOver_and_nonempty_g45f2b
     (h : GomiThm45Counterexample c G S) (hiso : ¬ IsPIsolatedOver 2 (autOn G (gomiV G)) ⊥)
@@ -785,7 +755,7 @@ private theorem not_isPIsolatedOver_and_nonempty_g45f2b
   have hp : 2 ∣ Nat.card ↥(autOn G (gomiV G)) := by
     obtain ⟨A, hA⟩ := h.pset_nonempty
     exact even_iff_two_dvd.mp
-      (E3.even_card_of_isPGroup hA.1 (E3.isPGroup_of_isElemAbelian2 hA.2.2.1) hA.2.1)
+      (E3.even_card_of_isPGroup hA.1 (IsElemAbelian2.isPGroup hA.2.2.1) hA.2.1)
   exact ⟨hX, ControlsSylowIntersections.nonempty_of_not_isPIsolatedOver hctrl hX hO hp⟩
 
 private theorem isRegular_of_controlsSylowIntersections_g45f2
@@ -866,7 +836,7 @@ private theorem ne_bot_commutator_sSup_pstarSet_of_le {W : Type} [CommGroup W]
       ⁅L, sSup (CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.PstarSet Y)⁆ :=
     Subgroup.commutator_mono le_rfl hL
   rw [hself, hbot] at hle
-  exact CFSG.Quasithin.FFJImage.ne_bot_of_isQuasisimple hq (le_bot_iff.mp hle)
+  exact C116Three.case3_ne_bot_of_qs hq (le_bot_iff.mp hle)
 
 private theorem exists_pstar1_ne_bot_commutator_g45g {W : Type} [CommGroup W]
     {Y L : Subgroup (MulAut W)} (hq : CFSG.IsQuasisimple ↥L) (hL1 : L ≤ gomiGstar1 Y) :
@@ -880,7 +850,7 @@ private theorem exists_pstar1_ne_bot_commutator_g45g {W : Type} [CommGroup W]
       hCL.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hL1))
     have hbot' : ⁅L, L⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hLc
     rw [Subgroup.isPerfect_iff.mp hq.1] at hbot'
-    exact CFSG.Quasithin.FFJImage.ne_bot_of_isQuasisimple hq hbot'
+    exact C116Three.case3_ne_bot_of_qs hq hbot'
   by_contra hcon
   push Not at hcon
   refine hne ?_
@@ -902,7 +872,7 @@ private theorem ne_bot_commutator_sSup_pstarSet_g45g {W : Type} [CommGroup W] [F
   have hAP : A ∈ CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.PstarSet Y := hA1.1
   obtain ⟨y, hy, hAle⟩ :=
     CFSG.Quasithin.E3.exists_le_conj_of_isSylowIn (H := Y) (S := S) (Y := A) hSyl hAP.1.1
-      (CFSG.Quasithin.E3.isPGroup_of_isElemAbelian2 hAP.1.2.2.1)
+      (IsElemAbelian2.isPGroup hAP.1.2.2.1)
   have hBS : A.map (MulAut.conj y).toMonoidHom ≤ S := by
     rintro b ⟨a, ha, rfl⟩
     have hmem := (CFSG.Quasithin.mem_conjSubgroup_iff (A := S) (g := y) (x := a)).mp (hAle ha)
@@ -919,7 +889,7 @@ private theorem ne_bot_commutator_sSup_pstarSet_g45g {W : Type} [CommGroup W] [F
       (MulAut.conj s⁻¹).toMonoidHom⁆ ≠ ⊥ := by
     have h3 := commutator_map_conj_ne_bot_g45g (X := L.map (MulAut.conj s).toMonoidHom)
       (Y := A.map (MulAut.conj y).toMonoidHom) (g := s⁻¹) hBne'
-    rwa [map_conj_map_conj_inv s L] at h3
+    rwa [map_conj_inv_map_conj_eq s L] at h3
   have hCmem : (A.map (MulAut.conj y).toMonoidHom).map (MulAut.conj s⁻¹).toMonoidHom ∈
       CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.PstarSet S := by
     refine (mem_pstarSet_iff_of_le hSyl.le).mpr ⟨?_, ?_⟩
@@ -976,7 +946,7 @@ private theorem fixV_sylow_le_fixV_autOn_g45g (h : GomiThm45Counterexample c G S
     (hle : CFSG.Quasithin.fixV (autOn S (gomiV G)) ≤ CFSG.Quasithin.fixV Lb) :
     CFSG.Quasithin.fixV (autOn S (gomiV G)) ≤ CFSG.Quasithin.fixV (autOn G (gomiV G)) := by
   have hfixN := fixV_sylow_le_fixV_conj_g45g h hL hle
-  rw [← hL.sup_eq, CFSG.Quasithin.FixVLat.fixV_sup_eq]
+  rw [← hL.sup_eq, RankThree.S4Free.Stell.fixV_sup_eq_inf]
   exact le_inf hfixN le_rfl
 
 private theorem omegaOneCenterOf_le_fixV_sylow_g45g (h : GomiThm45Counterexample c G S) :
@@ -985,7 +955,7 @@ private theorem omegaOneCenterOf_le_fixV_sylow_g45g (h : GomiThm45Counterexample
   have hVle : CFSG.Quasithin.omegaOneCenterOf S ≤ gomiV G :=
     CFSG.GroupTheory.omegaOneCenterOf_le_gomiV_of_pCoreOf_le h.hyp43.charTwo
       h.isSylowTwoOf.1
-      (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf h.isSylowTwoOf)
+      (Quasithin.pCoreOf_le_of_isSylowTwoOf h.isSylowTwoOf)
   intro v hv
   rw [Subgroup.mem_subgroupOf] at hv
   rw [CFSG.Quasithin.mem_fixV]
@@ -994,7 +964,7 @@ private theorem omegaOneCenterOf_le_fixV_sylow_g45g (h : GomiThm45Counterexample
   apply Subtype.ext
   rw [CFSG.Quasithin.AutOn.coe_conjAct_apply,
     Subgroup.mem_centralizer_iff.mp
-      (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_centerOf S hv).2 (n : Ω) hn]
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S hv).2 (n : Ω) hn]
   group
 
 private theorem le_centralizer_omegaOneCenterOf_g45g (h : GomiThm45Counterexample c G S)
@@ -1009,7 +979,7 @@ private theorem le_centralizer_omegaOneCenterOf_g45g (h : GomiThm45Counterexampl
   have hVle : CFSG.Quasithin.omegaOneCenterOf S ≤ gomiV G :=
     CFSG.GroupTheory.omegaOneCenterOf_le_gomiV_of_pCoreOf_le h.hyp43.charTwo
       h.isSylowTwoOf.1
-      (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf h.isSylowTwoOf)
+      (Quasithin.pCoreOf_le_of_isSylowTwoOf h.isSylowTwoOf)
   intro g hg
   rw [Subgroup.mem_centralizer_iff]
   intro v hv

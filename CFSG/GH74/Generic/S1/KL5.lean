@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.S1.DecompCore
 public import CFSG.RankThree.PartOne.S11c.Sec68
 public import CFSG.GH74.KGroups.L3EpsBlockLin
 public import CFSG.GH74.Generic.S1.TPairFacts
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -18,7 +19,7 @@ theorem odd_center_of_model_five (hGA : CFSG.ComponentClassification.TBLit.Gries
     (hmod : StatedClassicalModel (K ⧸ center K) .PSL 5 p f ∨
       StatedClassicalModel (K ⧸ center K) .PSU 5 p f) : Odd (Nat.card (center K)) := by
   rcases hmod with hm | hm
-  · have h := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA hK hm
+  · have h := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hK hm
     have hexc : exceptionalOrders .PSL 5 p f = (1, 1) := by
       unfold exceptionalOrders
       split <;> simp_all
@@ -26,7 +27,7 @@ theorem odd_center_of_model_five (hGA : CFSG.ComponentClassification.TBLit.Gries
     rw [hexc, hgen] at h
     simp only [mul_one] at h
     exact Odd.of_dvd_nat (by decide : Odd 5) (h.trans (Nat.gcd_dvd_left 5 _))
-  · have h := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA hK hm
+  · have h := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hK hm
     have hexc : exceptionalOrders .PSU 5 p f = (1, 1) := by
       unfold exceptionalOrders
       split <;> simp_all
@@ -104,7 +105,7 @@ theorem jcentral_of_KL5 (hKL5 : KL5Table)
       ⟨hp, hf, by norm_num, fun h => by have := (Prod.mk.inj h).2; omega,
         fun h => by have := (Prod.mk.inj h).2; omega⟩
     have := CFSG.LieType.Universal.SpecialLinear.statedClassicalModel_center_quotient 1 F₂ hadm hF₂
-    exact CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e₂ this
+    exact Open.StatedAPI.statedClassicalModel_of_mulEquiv e₂ this
   let gA : ↥A →* ↥M ⧸ center ↥M := (QuotientGroup.mk' (center ↥M)).comp (Subgroup.inclusion hAM)
   have hkerA : gA.ker ≤ center ↥A := by
     intro a ha
@@ -125,8 +126,8 @@ theorem jcentral_of_KL5 (hKL5 : KL5Table)
   have hmodA : (ε = 1 ∧ StatedClassicalModel (↥gA.range ⧸ center ↥gA.range) .PSL 3 p f) ∨
       (ε = -1 ∧ StatedClassicalModel (↥gA.range ⧸ center ↥gA.range) .PSU 3 p f) := by
     rcases hAmodel with ⟨h1, h⟩ | ⟨h1, h⟩
-    · exact Or.inl ⟨h1, CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv eA h⟩
-    · exact Or.inr ⟨h1, CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv eA h⟩
+    · exact Or.inl ⟨h1, Open.StatedAPI.statedClassicalModel_of_mulEquiv eA h⟩
+    · exact Or.inr ⟨h1, Open.StatedAPI.statedClassicalModel_of_mulEquiv eA h⟩
   have hcomm : ∀ a ∈ gA.range, ∀ b ∈ ψ₂.range, a * b = b * a := by
     rintro _ ⟨a, rfl⟩ _ ⟨s, rfl⟩
     obtain ⟨m, hm, d, hd, hj⟩ := hdec ((e' s : ↥B) : H) (e' s).2

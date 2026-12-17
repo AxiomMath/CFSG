@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Sporadic.Fi24ThreeAK.Facts
 public import Certificates.Kernel.Sporadic.Fi24ThreeO.Group
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabFi24ThreeAFacts
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -15,8 +16,7 @@ open CFSG.Perm CFSG.Perm.Native CFSG.Sporadic.Th
 open CFSG.ClassicalInvolution.Q3.Q3Z
 open CFSG.KC.Fi24Kit CFSG.KC.Fi24ThreeAK CFSG.KS.Fi24Net CFSG.KS.Fi24Kit CFSG.KD.Fi24Net
   CFSG.KD.Fi24Kit
-open CFSG.KD.Fi24ThreeO.Group (Bridge word_val eq_of_base chainBase_eq wordElt_append
-  wordElt_nil wordElt_cons)
+open CFSG.KD.Fi24ThreeO.Group (Bridge word_val eq_of_base chainBase_eq wordElt_nil)
 
 attribute [local instance] CFSG.Sporadic.Fi24.rAction
 
@@ -33,13 +33,6 @@ theorem cP_wN : ∀ (v : List ℕ), (∀ l ∈ v, l < 26) → ∀ x,
 theorem wv (hB : Bridge) {w : List ℕ} (hw : ∀ l ∈ w, l < 26) (x : Fin 306936) :
     ((wordElt w) • x).val = wN NW w x.val := by
   rw [word_val hB w hw x, cP_wN w hw]
-
-theorem lt_app {u v : List ℕ} (hu : ∀ l ∈ u, l < 26) (hv : ∀ l ∈ v, l < 26) :
-    ∀ l ∈ u ++ v, l < 26 := by
-  intro l hl
-  rcases List.mem_append.1 hl with h | h
-  · exact hu l h
-  · exact hv l h
 
 theorem cb_eq (t : ℕ) (ht : t < 6) :
     CFSG.Sporadic.Fi24.Native.chainBase[t]! = nthN base t := by
@@ -72,12 +65,12 @@ theorem aE_eq {i : ℕ} (hi : i < 8) : aE i = wordElt (W i) := by
 
 theorem cube_eq (w : List ℕ) : wordElt (cube w) = wordElt w ^ 3 := by
   unfold cube
-  rw [wordElt_append, wordElt_append, pow_three]
+  rw [Fi24Pump.wordElt_append, Fi24Pump.wordElt_append, pow_three]
 
 theorem pow_three_of (hB : Bridge) {w : List ℕ} (hw : ∀ l ∈ w, l < 26)
     (h : ∀ b < 6, wN NW (cube w) (nthN base b) = nthN base b) : wordElt w ^ 3 = 1 := by
   rw [← cube_eq]
-  exact wordElt_eq_one hB (lt_app hw (lt_app hw hw)) h
+  exact wordElt_eq_one hB (app_lt hw (app_lt hw hw)) h
 
 theorem mem_list8 {i : ℕ} (hi : i < 8) : i ∈ [0, 1, 2, 3, 4, 5, 6, 7] := by
   interval_cases i <;> simp
@@ -116,8 +109,8 @@ theorem sixW_lt {a b : ℕ} (ha : a < 4) (hb : b < 4) : ∀ w ∈ sixW W a b, �
   rcases hw with rfl | rfl | rfl | rfl | rfl | rfl
   · exact xa
   · exact ya
-  · exact lt_app xa (lt_app xa (lt_app xb (lt_app xb (lt_app xa xb))))
-  · exact lt_app yb (lt_app yb (lt_app ya (lt_app ya (lt_app yb ya))))
+  · exact app_lt xa (app_lt xa (app_lt xb (app_lt xb (app_lt xa xb))))
+  · exact app_lt yb (app_lt yb (app_lt ya (app_lt ya (app_lt yb ya))))
   · exact xb
   · exact yb
 
@@ -139,13 +132,13 @@ theorem six_eq (hB : Bridge) {a b : ℕ} (ha : a < 4) (hb : b < 4) (i : Fin 6) :
   · exact ey.symm
   · change wordElt (W (2 * a) ++ (W (2 * a) ++ (W (2 * b) ++ (W (2 * b) ++ (W (2 * a) ++
       W (2 * b)))))) = (aE (2 * a))⁻¹ * (aE (2 * b))⁻¹ * aE (2 * a) * aE (2 * b)
-    simp only [wordElt_append]
+    simp only [Fi24Pump.wordElt_append]
     rw [inv_sq cx, inv_sq cx', ex, ex']
     group
   · change wordElt (W (2 * b + 1) ++ (W (2 * b + 1) ++ (W (2 * a + 1) ++ (W (2 * a + 1) ++
       (W (2 * b + 1) ++ W (2 * a + 1)))))) =
       ((aE (2 * a + 1))⁻¹ * (aE (2 * b + 1))⁻¹ * aE (2 * a + 1) * aE (2 * b + 1))⁻¹
-    simp only [wordElt_append]
+    simp only [Fi24Pump.wordElt_append]
     rw [show ∀ p q r t : J, (p⁻¹ * q⁻¹ * r * t)⁻¹ = t⁻¹ * r⁻¹ * q * p from fun _ _ _ _ => by group,
       inv_sq cy, inv_sq cy', ey, ey']
     group
@@ -165,7 +158,7 @@ theorem relW_lt {S : List (List ℕ)} (hS : ∀ j < 6, ∀ l ∈ nthL S j, l < 2
       (nthL S j.val) c ++ relW S (numW w) at hl
     rcases List.mem_append.1 hl with h | h
     · cases c
-      · exact lt_app hp hp l h
+      · exact app_lt hp hp l h
       · exact hp l h
     · exact relW_lt hS w l h
 
@@ -176,12 +169,12 @@ theorem evalW_eq {S : List (List ℕ)} {n : Fin 6 → J}
   | (j, c) :: w => by
     have e2 : relW S (numW ((j, c) :: w)) = Bool.rec (motive := fun _ => List ℕ)
         (nthL S j.val ++ nthL S j.val) (nthL S j.val) c ++ relW S (numW w) := rfl
-    rw [evalW_cons, e2, wordElt_append, evalW_eq hS hc w]
+    rw [evalW_cons, e2, Fi24Pump.wordElt_append, evalW_eq hS hc w]
     dsimp only
     cases c
     · rw [ite_eq_right (by decide), inv_sq (hc j)]
       change n j * n j * _ = wordElt (nthL S j.val ++ nthL S j.val) * _
-      rw [wordElt_append, hS]
+      rw [Fi24Pump.wordElt_append, hS]
     · rw [ite_eq_left rfl]
       change n j * _ = wordElt (nthL S j.val) * _
       rw [hS]
@@ -221,8 +214,8 @@ theorem nodes (hB : Bridge) : ∀ e ∈ [(0, 2), (0, 3), (2, 3)], ∀ u < 2, ∀
   have hv' : v ∈ [0, 1] := by interval_cases v <;> simp
   have l1 := W_lt (2 * e.1 + u) (by omega)
   have l2 := W_lt (2 * e.2 + v) (by omega)
-  rw [aE_eq (by omega), aE_eq (by omega), ← wordElt_append, ← wordElt_append]
-  exact wordElt_eq hB (lt_app l1 l2) (lt_app l2 l1) fun bp hbp => (d4_fact hbp).2.2 e he u hu' v hv'
+  rw [aE_eq (by omega), aE_eq (by omega), ← Fi24Pump.wordElt_append, ← Fi24Pump.wordElt_append]
+  exact wordElt_eq hB (app_lt l1 l2) (app_lt l2 l1) fun bp hbp => (d4_fact hbp).2.2 e he u hu' v hv'
 
 theorem OL_eq : CFSG.KD.Fi24ThreeO.OL = CFSG.KD.Fi24Orb.OL := rfl
 
@@ -261,7 +254,7 @@ theorem ev_mem (hlv : levelLetters letters CFSG.Sporadic.Fi24.Native.chainBase 2
     ∀ w : List ℕ, (∀ l ∈ w, l ∈ ev) → wordElt w ∈ lvl 2
   | [], _ => by rw [wordElt_nil]; exact (lvl 2).one_mem
   | l :: w, hw => by
-    rw [wordElt_cons]
+    rw [Fi24Pump.wordElt_cons]
     refine (lvl 2).mul_mem (CFSG.Perm.lG_mem ?_) (ev_mem hlv w fun l' h => hw l' (List.mem_cons_of_mem l h))
     rw [hlv]
     have h := hw l List.mem_cons_self
@@ -316,14 +309,14 @@ theorem scan_of (hB : Bridge) (hlv : levelLetters letters CFSG.Sporadic.Fi24.Nat
   set q : Fin 306936 := ⟨nthN tests i, tests_lt hi⟩
   have hq : ((cls (g • k) * (cls q0 * cls q1) * cls (g • k)) • q).val =
       ((cls q0 * cls q1)⁻¹ • q).val := by rw [hinv]
-  have hs0 : (cls q0)⁻¹ = cls q0 := inv_eq_of_mul_eq_one_right (cls_mul_self q0)
-  have hs1 : (cls q1)⁻¹ = cls q1 := inv_eq_of_mul_eq_one_right (cls_mul_self q1)
+  have hs0 : (cls q0)⁻¹ = cls q0 := inv_eq_of_mul_eq_one_right (CFSG.Sporadic.Fi24.cls_mul_cls q0)
+  have hs1 : (cls q1)⁻¹ = cls q1 := inv_eq_of_mul_eq_one_right (CFSG.Sporadic.Fi24.cls_mul_cls q1)
   rw [mul_inv_rev, hs0, hs1] at hq
   simp only [mul_smul] at hq
   rw [cls_val hB, cls_val hB, cls_val hB, cls_val hB, cls_val hB, cls_val hB, hrv] at hq
   apply fail_fact i hi
   unfold sK sKi
-  rw [CFSG.KS.Fi24NetPt.strictN_eq, CFSG.KS.Fi24NetPt.strictN_eq]
+  rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
   exact hq
 
 theorem cW_lt : ∀ l ∈ cW, l < 26 := by decide
@@ -335,14 +328,14 @@ theorem conj_of (hB : Bridge) : ∃ g : J, jR (g * wordElt [18] * g⁻¹) = cls 
     apply eq_of_base
     intro t ht
     apply Fin.ext
-    rw [← wordElt_append, wv hB (lt_app cW_lt (by decide)), mul_smul,
+    rw [← Fi24Pump.wordElt_append, wv hB (app_lt cW_lt (by decide)), mul_smul,
       ← CFSG.Sporadic.Fi24.jR_smul s, hs, mul_smul, cls_val hB, cls_val hB, wv hB cW_lt]
     change wN NW (cW ++ [18]) CFSG.Sporadic.Fi24.Native.chainBase[t]! =
       clsK CFSG.KD.Fi24Orb.OL NT 0 (clsK CFSG.KD.Fi24Orb.OL NT 305530
         (wN NW cW CFSG.Sporadic.Fi24.Native.chainBase[t]!))
     rw [cb_eq t ht, conj_fact ht]
     unfold sK
-    rw [CFSG.KS.Fi24NetPt.strictN_eq]
+    rw [KS.Ord.strictN_eqO]
   rw [e, mul_inv_cancel_right, hs]
 
 theorem threeAFacts_of (hB : Bridge) (hlv : levelLetters letters

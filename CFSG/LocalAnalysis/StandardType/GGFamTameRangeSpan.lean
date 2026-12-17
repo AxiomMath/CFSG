@@ -15,35 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open scoped commutatorElement
 
-theorem famRangeSpan_CQ_le_rootSpan
-    {τ : Tag} {L : Type} [Field L] {M : Type*} [CommGroup M]
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (σ : L ≃+* L) (i : KernelComponent χ) :
-    CQ σ i ≤ rootSpan τ L (componentRoots χ i) := by
-  unfold CQ
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨γ, hγ, c, hc, rfl⟩
-  rw [unionRoots_singleton] at hγ
-  exact pinnedX_mem_rootSpan hγ c
-
-theorem famRangeSpan_frobGL_eq_self_of_mem_CQ
-    {τ : Tag} {L : Type} [Field L] {M : Type*} [CommGroup M]
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (σ : L ≃+* L) (i : KernelComponent χ)
-    {x : ModGL τ L} (hx : x ∈ CQ σ i) : frobGL σ x = x := by
-  have : CQ σ i ≤ (frobGL σ).eqLocus (MonoidHom.id _) := by
-    unfold CQ
-    refine (Subgroup.closure_le _).2 ?_
-    rintro _ ⟨γ, hγ, c, hc, rfl⟩
-    show frobGL σ (pinnedX τ L γ c) = pinnedX τ L γ c
-    rw [frobGL_pinnedX, hc]
-  exact this hx
-
-theorem famRangeSpan_unionRootSpan_singleton_eq
-    {τ : Tag} {L : Type} [Field L] {M : Type*} [CommGroup M]
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} (i : KernelComponent χ) :
-    unionRootSpan L χ ({i} : Set (KernelComponent χ)) = rootSpan τ L (componentRoots χ i) := by
-  unfold unionRootSpan
-  rw [unionRoots_singleton]
-
 theorem famRangeSpan_orbit_centralizer_hyp
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
     {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
@@ -287,7 +258,7 @@ theorem fam_twistInner_of_twistKind_eq_inner (hW : RootAutIsWeyl)
       (componentRoots χ i)] with hσ
     have e0 : iform (σ (-γ) + σ γ) (σ (-γ) + σ γ) = 0 := by
       simp only [iform_add_left, iform_add_right, hσ, iform_rho_iterate S]
-      simp only [iform_neg_left_aux, iform_neg_right_aux]
+      simp only [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd]
       ring
     have hz : σ (-γ) + σ γ = 0 := by
       by_contra hne

@@ -68,15 +68,6 @@ theorem m22_noncomm : ∃ x y : ↥CFSG.Blueprint.NativeSporadic.M22, x * y ≠ 
   revert this
   decide +kernel
 
-theorem m23_noncomm : ∃ x y : ↥CFSG.Blueprint.NativeSporadic.M23, x * y ≠ y * x := by
-  unfold CFSG.Blueprint.NativeSporadic.M23
-  refine ⟨⟨_, Subgroup.subset_closure (Set.mem_insert _ _)⟩,
-    ⟨_, Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))⟩, ?_⟩
-  intro h
-  have := congrArg Subtype.val h
-  revert this
-  decide +kernel
-
 theorem m24_noncomm : ∃ x y : ↥CFSG.Blueprint.NativeSporadic.M24, x * y ≠ y * x := by
   unfold CFSG.Blueprint.NativeSporadic.M24
   refine ⟨⟨_, Subgroup.subset_closure (Set.mem_insert _ _)⟩,

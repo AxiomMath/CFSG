@@ -112,3 +112,18 @@ theorem sz32_transOmega :
   exact ⟨(n : K), n.2, (hsmul n a).symm.trans hn⟩
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen
+open Subgroup
+open CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor (IsSz32Type sz32_data sz32_outer)
+
+public theorem isSz32Type_of_mulEquiv {d : TauCeti.ValidLieTypeIndex} (hd : d.1 = .suzuki 2)
+    {A : Type} [Group A] (e : A ≃* (TauCeti.CFSGIndex.lie d).Group) : IsSz32Type 5 A := by
+  obtain ⟨d, hv⟩ := d
+  have hd' : d = .suzuki 2 := hd
+  subst hd'
+  exact ⟨rfl, hv, ⟨e⟩⟩
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen

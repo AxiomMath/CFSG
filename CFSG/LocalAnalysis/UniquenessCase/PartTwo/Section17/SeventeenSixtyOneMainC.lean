@@ -149,7 +149,7 @@ theorem exists_ell_kappa
   have hXR : ∀ x ∈ X, x ∈ R := fun x hx => by rw [hRXZ]; exact Subgroup.mem_sup_left hx
   have hZR : ∀ z ∈ Z, z ∈ R := fun z hz => by rw [hRXZ]; exact Subgroup.mem_sup_right hz
   have hRb : barImage D.M R = barImage D.M X ⊔ barImage D.M Z := by
-    rw [hRXZ, s13_barImage_sup hXM hZM]
+    rw [hRXZ, UC22.u4x_barImage_sup hXM hZM]
   obtain ⟨ℓb, hℓbord, hℓbL, hℓbN, hℓbact⟩ := w3_exists_squaring_barImage D ctx hZL hZcard
   obtain ⟨κb, hκbK, hκbinv⟩ := w3_exists_inv_barImage D hKcalM hshape hXK hXcard
   have hcomm : ∀ a ∈ barImage D.M K, ∀ b ∈ barImage D.M L, a * b = b * a :=

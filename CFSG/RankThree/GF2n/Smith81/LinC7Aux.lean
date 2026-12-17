@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.Lin31Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -13,7 +16,7 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
   {M Q Z B : Subgroup G} {n : ℕ} {V₁ V₂ : Subgroup G}
 
-private theorem p31_modules (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z B)
+public theorem p31_modules (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z B)
     (hS : LinSetup M Q Z B n V₁ V₂) (hn : 3 ≤ n) :
     ∀ v ∈ Q, v ≠ 1 → (InZClass Z v ↔ v ∈ V₁ ∨ v ∈ V₂) := by
   obtain ⟨V₁', V₂', hS', -, h31'⟩ := lin31Statement_holds G M Q Z B n V₁ V₂ hb hc hS (by omega)
@@ -113,20 +116,11 @@ theorem uniq_over_xbar (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z B)
     intro h
     apply hA.ne
     calc conjSubgroup g Z = conjSubgroup g (conjSubgroup g⁻¹ Z) := by rw [h]
-      _ = Z := conjSubgroup_conj_inv g Z
+      _ = Z := Tim77.sec414_conj_inv_conj g Z
   have hY : Ctx M Q Z (conjSubgroup g⁻¹ Z) := ⟨H, ⟨g⁻¹, rfl⟩, hYQ, hYZ⟩
   rcases hS.conj_le_V hc hn hY with hYV | hYV
   · exact uniq_over_xbar_core hb hc hS hn hY hYV hxcl hx''cl hxQ hx''Q hxA hx''A hxx''
   · exact uniq_over_xbar_core hb hc hS.symm hn hY hYV hxcl hx''cl hxQ hx''Q hxA hx''A hxx''
-
-omit [Finite G] in
-private theorem commutator_mul_left_of_comm {p p' x : G} (h1 : p * ⁅p', x⁆ = ⁅p', x⁆ * p)
-    (h2 : ⁅p, x⁆ * ⁅p', x⁆ = ⁅p', x⁆ * ⁅p, x⁆) : ⁅p * p', x⁆ = ⁅p, x⁆ * ⁅p', x⁆ := by
-  have e : ⁅p * p', x⁆ = (p * ⁅p', x⁆ * p⁻¹) * ⁅p, x⁆ := by
-    simp only [commutatorElement_def]; group
-  have h3 : p * ⁅p', x⁆ * p⁻¹ = ⁅p', x⁆ := by rw [h1]; group
-  rw [e, h3]
-  exact h2.symm
 
 theorem exists_conj_mul_eq (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z B)
     (hS : LinSetup M Q Z B n V₁ V₂) (hn : 3 ≤ n) {A : Subgroup G} (hA : Ctx M Q Z A)
@@ -174,9 +168,9 @@ theorem exists_conj_mul_eq (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z B)
   have hbot₀ : f.range ⊓ Z = ⊥ :=
     le_antisymm ((inf_le_inf_right Z hfA).trans hbotA.le) bot_le
   have hcardA : Nat.card ↥(A ⊔ Z) = Nat.card A * Nat.card Z :=
-    card_sup_of_comm_inf_bot hZcomm hbotA
+    card_sup_eq_mul hZcomm hbotA
   have hcard₀ : Nat.card ↥(f.range ⊔ Z) = Nat.card f.range * Nat.card Z :=
-    card_sup_of_comm_inf_bot (fun a ha z hz => hZcomm a (hfA ha) z hz) hbot₀
+    card_sup_eq_mul (fun a ha z hz => hZcomm a (hfA ha) z hz) hbot₀
   have hcardle : Nat.card A ≤ Nat.card f.range := by
     have h1 : Nat.card ↥(A ⊔ Z) ≤ Nat.card ↥(f.range ⊔ Z) := Subgroup.card_le_of_le hsup
     rw [hcardA, hcard₀] at h1

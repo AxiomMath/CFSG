@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153PDef
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -25,40 +29,10 @@ theorem conj_cancel_iff {g a b : G} : g * a * g⁻¹ = g * b * g⁻¹ ↔ a = b 
 
 theorem y_zp (z y : G) : y * zp z y * y⁻¹ = z := by simp only [zp]; group
 
-theorem mem_normalizer_of_conj {V : Subgroup G} {g : G}
-    (h1 : ∀ v ∈ V, g * v * g⁻¹ ∈ V) (h2 : ∀ v ∈ V, g⁻¹ * v * g ∈ V) :
-    g ∈ Subgroup.normalizer (V : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  refine ⟨h1 v, fun hv => ?_⟩
-  simpa [mul_assoc] using h2 _ hv
-
-theorem le_normalizer_of_conj {K S : Subgroup G}
-    (h : ∀ k ∈ K, ∀ s ∈ S, k * s * k⁻¹ ∈ S) : K ≤ Subgroup.normalizer (S : Set G) := by
-  intro k hk
-  refine mem_normalizer_of_conj (h k hk) (fun v hv => ?_)
-  simpa using h k⁻¹ (K.inv_mem hk) v hv
-
-theorem conj_mem_sup {S T V : Subgroup G} {g : G} (hS : ∀ s ∈ S, g * s * g⁻¹ ∈ V)
-    (hT : ∀ t ∈ T, g * t * g⁻¹ ∈ V) {v : G} (hv : v ∈ S ⊔ T) : g * v * g⁻¹ ∈ V := by
-  have h : S ⊔ T ≤ V.comap (MulAut.conj g).toMonoidHom := sup_le hS hT
-  exact h hv
-
-theorem conj_mem_centralizer {V : Subgroup G} {g k : G}
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) (hk : k ∈ Subgroup.centralizer (V : Set G)) :
-    g * k * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hk ⊢
-  intro v hv
-  have hv' : g⁻¹ * v * g ∈ V := (Subgroup.mem_normalizer_iff''.mp hg v).mp hv
-  have h := hk _ hv'
-  calc v * (g * k * g⁻¹) = g * ((g⁻¹ * v * g) * k) * g⁻¹ := by group
-    _ = g * (k * (g⁻¹ * v * g)) * g⁻¹ := by rw [h]
-    _ = g * k * g⁻¹ * v := by group
-
 theorem comm_mem_centralizer {V : Subgroup G} {g k : G}
     (hg : g ∈ Subgroup.normalizer (V : Set G)) (hk : k ∈ Subgroup.centralizer (V : Set G)) :
     ⁅g, k⁆ ∈ Subgroup.centralizer (V : Set G) :=
-  mul_mem (conj_mem_centralizer hg hk) (inv_mem hk)
+  mul_mem (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hg hk) (inv_mem hk)
 
 theorem conjSubgroup_zpowers (g x : G) :
     conjSubgroup (Subgroup.zpowers x) g = Subgroup.zpowers (g⁻¹ * x * g) := by
@@ -75,28 +49,13 @@ include A
 
 theorem z_mem_Z : z ∈ Z := by rw [A.Z_eq]; exact Subgroup.mem_zpowers z
 
-theorem mem_Z_iff {x : G} : x ∈ Z ↔ x = 1 ∨ x = z := by
-  rw [A.Z_eq, Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨n, rfl⟩
-    have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact A.z_sq
-    have hn : z ^ n = z ^ (n % 2) := by
-      conv_lhs => rw [← Int.mul_ediv_add_emod n 2]
-      rw [zpow_add, zpow_mul, h2, one_zpow, one_mul]
-    rcases Int.emod_two_eq_zero_or_one n with h | h
-    · left; rw [hn, h]; simp
-    · right; rw [hn, h]; simp
-  · rintro (h | h)
-    · exact ⟨0, by simp [h]⟩
-    · exact ⟨1, by simp [h]⟩
-
 theorem mem_Mc_iff {g : G} : g ∈ Mc ↔ z * g = g * z := by
   rw [A.Mc_eq, Subgroup.mem_centralizer_iff]
   constructor
   · intro h
     exact h z (z_mem_Z A)
   · intro h c hc
-    rcases (mem_Z_iff A).mp hc with h1 | h1
+    rcases (PA2.memZ A).mp hc with h1 | h1
     · rw [h1]; simp
     · rw [h1]; exact h
 
@@ -104,8 +63,6 @@ theorem zp_sq : zp z y * zp z y = 1 := by
   have := A.z_sq
   calc zp z y * zp z y = y⁻¹ * (z * z) * y := by simp only [zp]; group
     _ = 1 := by rw [this]; group
-
-theorem zp_comm : z * zp z y = zp z y * z := (A.Z_central _ A.zp_mem).symm
 
 theorem yinv_zp : y⁻¹ * zp z y * y = z * zp z y := by
   have h := A.yz
@@ -118,7 +75,7 @@ theorem yinv_zp : y⁻¹ * zp z y * y = z * zp z y := by
     calc y⁻¹ * zp z y * y = zp z y * (zp z y * (y⁻¹ * zp z y * y)) := by
           rw [← mul_assoc (zp z y) (zp z y), zp_sq A, one_mul]
       _ = zp z y * z := by rw [← h1]
-  rw [h2, ← zp_comm A]
+  rw [h2, ← PA2.zp_comm A]
 
 theorem zp_ne_one : zp z y ≠ 1 := by
   intro h
@@ -146,21 +103,21 @@ theorem zp_ne_z_zp : zp z y ≠ z * zp z y := by
   exact (mul_right_cancel this).symm
 
 theorem mem_conjZ_iff {x : G} : x ∈ conjSubgroup Z y ↔ x = 1 ∨ x = zp z y := by
-  rw [mem_conjSubgroup_iff, mem_Z_iff A, conj_eq_iff, conj_eq_iff]
+  rw [mem_conjSubgroup_iff, PA2.memZ A, conj_eq_iff, conj_eq_iff]
   simp [zp]
 
 theorem zp_mem_conjZ : zp z y ∈ conjSubgroup Z y := by
   rw [mem_conjSubgroup_iff, y_zp z y]; exact z_mem_Z A
 
 theorem Z_le_normalizer_conjZ : Z ≤ Subgroup.normalizer (conjSubgroup Z y : Set G) := by
-  apply le_normalizer_of_conj
+  apply CFSG.le_normalizer_of_conj
   intro a ha b hb
   have hcomm : a * b = b * a := by
-    rcases (mem_Z_iff A).mp ha with h | h
+    rcases (PA2.memZ A).mp ha with h | h
     · rw [h]; simp
     · rcases (mem_conjZ_iff A).mp hb with h' | h'
       · rw [h']; simp
-      · rw [h, h']; exact zp_comm A
+      · rw [h, h']; exact PA2.zp_comm A
   have : a * b * a⁻¹ = b := by rw [mul_inv_eq_iff_eq_mul]; exact hcomm
   rw [this]; exact hb
 
@@ -177,7 +134,7 @@ theorem mem_V0_iff {v : G} : v ∈ V0g Z y ↔ v = 1 ∨ v = z ∨ v = zp z y �
   rw [← SetLike.mem_coe, h, Set.mem_mul]
   constructor
   · rintro ⟨a, ha, b, hb, rfl⟩
-    rcases (mem_Z_iff A).mp ha with h1 | h1 <;> rcases (mem_conjZ_iff A).mp hb with h2 | h2 <;>
+    rcases (PA2.memZ A).mp ha with h1 | h1 <;> rcases (mem_conjZ_iff A).mp hb with h2 | h2 <;>
       rw [h1, h2] <;> simp
   · rintro (h | h | h | h)
     · exact ⟨1, one_mem _, 1, one_mem _, by simp [h]⟩
@@ -186,9 +143,9 @@ theorem mem_V0_iff {v : G} : v ∈ V0g Z y ↔ v = 1 ∨ v = z ∨ v = zp z y �
     · exact ⟨z, z_mem_Z A, zp z y, zp_mem_conjZ A, h.symm⟩
 
 theorem y_conj_V0 {v : G} (hv : v ∈ V0g Z y) : y * v * y⁻¹ ∈ V0g Z y := by
-  refine conj_mem_sup (S := Z) (T := conjSubgroup Z y) ?_ ?_ hv
+  refine conj_mem_of_sup (S := Z) (T := conjSubgroup Z y) ?_ ?_ hv
   · intro s hs
-    rcases (mem_Z_iff A).mp hs with h | h
+    rcases (PA2.memZ A).mp hs with h | h
     · rw [h]; simp
     · rw [h, A.yz]; exact mul_mem (z_mem_V0 A) (zp_mem_V0 A)
   · intro t ht
@@ -198,9 +155,9 @@ theorem y_conj_V0 {v : G} (hv : v ∈ V0g Z y) : y * v * y⁻¹ ∈ V0g Z y := b
 
 theorem yinv_conj_V0 {v : G} (hv : v ∈ V0g Z y) : y⁻¹ * v * y ∈ V0g Z y := by
   have key : y⁻¹ * v * y⁻¹⁻¹ ∈ V0g Z y := by
-    refine conj_mem_sup (S := Z) (T := conjSubgroup Z y) ?_ ?_ hv
+    refine conj_mem_of_sup (S := Z) (T := conjSubgroup Z y) ?_ ?_ hv
     · intro s hs
-      rcases (mem_Z_iff A).mp hs with h | h
+      rcases (PA2.memZ A).mp hs with h | h
       · rw [h]; simp
       · rw [h, inv_inv]; exact zp_mem_V0 A
     · intro t ht
@@ -210,14 +167,14 @@ theorem yinv_conj_V0 {v : G} (hv : v ∈ V0g Z y) : y⁻¹ * v * y ∈ V0g Z y :
   simpa using key
 
 theorem y_mem_normV0 : y ∈ Subgroup.normalizer (V0g Z y : Set G) :=
-  mem_normalizer_of_conj (fun _ hv => y_conj_V0 A hv) (fun _ hv => yinv_conj_V0 A hv)
+  mem_normalizer_of_conj' (fun _ hv => y_conj_V0 A hv) (fun _ hv => yinv_conj_V0 A hv)
 
 theorem U_le_normV0 : U ≤ Subgroup.normalizer (V0g Z y : Set G) := by
-  apply le_normalizer_of_conj
+  apply CFSG.le_normalizer_of_conj
   intro u hu v hv
-  refine conj_mem_sup (S := Z) (T := conjSubgroup Z y) ?_ ?_ hv
+  refine conj_mem_of_sup (S := Z) (T := conjSubgroup Z y) ?_ ?_ hv
   · intro s hs
-    rcases (mem_Z_iff A).mp hs with h | h
+    rcases (PA2.memZ A).mp hs with h | h
     · rw [h]; simp
     · rw [h]
       have : u * z * u⁻¹ = z := by rw [mul_inv_eq_iff_eq_mul]; exact A.Z_central u hu

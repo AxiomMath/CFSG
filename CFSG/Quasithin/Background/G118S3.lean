@@ -40,6 +40,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -52,17 +54,6 @@ namespace G118
 section Order6
 
 variable {G : Type*} [Group G]
-
-theorem zpowers_normal_of_central {y : G} (hy : ∀ g : G, g * y = y * g) :
-    (Subgroup.zpowers y).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hn
-  have : g * y ^ k * g⁻¹ = y ^ k := by
-    have h1 : g * y * g⁻¹ = y := by rw [hy g]; group
-    calc g * y ^ k * g⁻¹ = (g * y * g⁻¹) ^ k := by rw [conj_zpow]
-      _ = y ^ k := by rw [h1]
-  rw [this]
-  exact Subgroup.mem_zpowers_iff.2 ⟨k, rfl⟩
 
 theorem g118_exists_inverting [Finite G] (hG : Nat.card G = 6) {y : G} (hy2 : y * y = 1)
     (hy1 : y ≠ 1) (hno : ∀ N : Subgroup G, N.Normal → IsPGroup 2 N → N = ⊥) :
@@ -162,28 +153,6 @@ theorem g118_exists_inverting [Finite G] (hG : Nat.card G = 6) {y : G} (hy2 : y 
     rw [hcinv] at hk
     exact hk.symm
 
-theorem eq_one_or_eq_of_mem_zpowers' {y : G} (hy2 : y * y = 1) {z : G}
-    (hz : z ∈ Subgroup.zpowers y) : z = 1 ∨ z = y := by
-  have hy1 : y⁻¹ = y := by
-    rw [inv_eq_iff_mul_eq_one]
-    exact hy2
-  rw [Subgroup.zpowers_eq_closure] at hz
-  induction hz using Subgroup.closure_induction with
-  | mem x hx =>
-    right
-    exact hx
-  | one => left; rfl
-  | mul x y' _ _ hx hy' =>
-    rcases hx with rfl | rfl <;> rcases hy' with rfl | rfl
-    · left; simp
-    · right; simp
-    · right; simp
-    · left; exact hy2
-  | inv x _ hx =>
-    rcases hx with rfl | rfl
-    · left; simp
-    · right; exact hy1
-
 theorem g118_mulEquiv_perm_three [Finite G] (hG : Nat.card G = 6) {c y : G} (hy2 : y * y = 1)
     (hy1 : y ≠ 1) (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1) (hyc : y * c * y⁻¹ = c⁻¹) :
     Nonempty (G ≃* Equiv.Perm (Fin 3)) := by
@@ -198,7 +167,7 @@ theorem g118_mulEquiv_perm_three [Finite G] (hG : Nat.card G = 6) {c y : G} (hy2
   have hYnn : ¬ Y.Normal := by
     intro hN
     have h1 : c * y * c⁻¹ ∈ Y := hN.conj_mem y (Subgroup.mem_zpowers y) c
-    rcases eq_one_or_eq_of_mem_zpowers' hy2 h1 with h0 | hh
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hy2 h1 with h0 | hh
     · apply hy1
       have : y = c⁻¹ * (c * y * c⁻¹) * c := by group
       rw [this, h0]
@@ -242,39 +211,6 @@ theorem g118_mulEquiv_perm_three [Finite G] (hG : Nat.card G = 6) {c y : G} (hy2
   exact ⟨(MulEquiv.ofBijective ρ hbij).trans (Finite.equivFinOfCardEq hq).permCongrHom⟩
 
 end Order6
-
-theorem g118_perm_three_aut_inner (φ : MulAut (Equiv.Perm (Fin 3))) :
-    ∃ g : Equiv.Perm (Fin 3), ∀ x, φ x = g * x * g⁻¹ := by
-  set s₀ : Equiv.Perm (Fin 3) := Equiv.swap 0 1 with hs₀
-  set s₁ : Equiv.Perm (Fin 3) := Equiv.swap 1 2 with hs₁
-  have key : ∀ a b : Equiv.Perm (Fin 3), (a * a = 1 ∧ a ≠ 1 ∧ b * b = 1 ∧ b ≠ 1 ∧ a ≠ b) →
-      ∃ g : Equiv.Perm (Fin 3), g * s₀ * g⁻¹ = a ∧ g * s₁ * g⁻¹ = b := by
-    decide
-  have h00 : s₀ * s₀ = 1 := by decide
-  have h11 : s₁ * s₁ = 1 := by decide
-  have hne0 : s₀ ≠ 1 := by decide
-  have hne1 : s₁ ≠ 1 := by decide
-  have hne01 : s₀ ≠ s₁ := by decide
-  have ha : φ s₀ * φ s₀ = 1 := by rw [← map_mul, h00, map_one]
-  have hb : φ s₁ * φ s₁ = 1 := by rw [← map_mul, h11, map_one]
-  have ha1 : φ s₀ ≠ 1 := fun h => hne0 (φ.injective (h.trans (map_one φ).symm))
-  have hb1 : φ s₁ ≠ 1 := fun h => hne1 (φ.injective (h.trans (map_one φ).symm))
-  have hab : φ s₀ ≠ φ s₁ := fun h => hne01 (φ.injective h)
-  obtain ⟨g, hg0, hg1⟩ := key _ _ ⟨ha, ha1, hb, hb1, hab⟩
-  refine ⟨g, fun x => ?_⟩
-  have hx : x = 1 ∨ x = s₀ ∨ x = s₁ ∨ x = s₀ * s₁ ∨ x = s₁ * s₀ ∨ x = s₀ * s₁ * s₀ := by
-    revert x
-    decide
-  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl
-  · simp
-  · exact hg0.symm
-  · exact hg1.symm
-  · rw [map_mul, ← hg0, ← hg1]
-    group
-  · rw [map_mul, ← hg0, ← hg1]
-    group
-  · rw [map_mul, map_mul, ← hg0, ← hg1]
-    group
 
 
 end G118

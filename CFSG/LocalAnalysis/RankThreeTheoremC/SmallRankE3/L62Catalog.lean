@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.L62AltRank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.L62LieRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.FiveCover
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.CatalogQ
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -44,7 +45,7 @@ theorem k3CatalogQCycLie_of_table (hGA : GriessAllModelsStatement) : K3CatalogQC
   obtain ⟨t, n, p, f, hm⟩ := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.exists_lieModel d
   have hM : Nat.card (hopfMultiplier S) =
       CFSG.RankThree.PartTwo.Sec4.Census.tableOrder t n p f := by
-    rw [CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.card_hopfMultiplier_eq_of_mulEquiv
+    rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr
       e]
     exact (CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.finite_and_card_hopf hGA hm).2
   by_cases hex : ∃ q : ℕ, q.Prime ∧ 5 ≤ q ∧ q ∣ Nat.card (hopfMultiplier S)
@@ -98,13 +99,13 @@ theorem k3CatalogQCyc_of_lie (hSpM : SporadicMultipliers)
     subst hn
     refine ⟨5, by norm_num, le_rfl, ?_, ?_⟩
     · rw [hcard]; decide
-    · rw [CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.card_hopfMultiplier_eq_of_mulEquiv e,
+    · rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr e,
         (CFSG.Alternating.Multipliers.hopfMultiplier_alternatingGroup_five).2]
       norm_num
   | sporadic s =>
     obtain ⟨q, hq, hq5, hqd⟩ := exists_prime_five_le_dvd_of_simple hS hnab
     refine ⟨q, hq, hq5, hqd, ?_⟩
-    rw [CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.card_hopfMultiplier_eq_of_mulEquiv e,
+    rw [OddStandard.ONanRec.B2.card_hopfMultiplier_congr e,
       hSpM.1 s]
     intro hdvd
     have h12 := hdvd.trans (sporadicMultiplierOrder_dvd_twelve s)

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -255,19 +256,6 @@ section CenterPairing
 
 variable {Γ : Type*} [Group Γ]
 
-theorem comm_mul_left_of_central (hc : ∀ g h : Γ, ⁅g, h⁆ ∈ Subgroup.center Γ) (g g' h : Γ) :
-    ⁅g * g', h⁆ = ⁅g, h⁆ * ⁅g', h⁆ := by
-  have h1 : ⁅g * g', h⁆ = g * ⁅g', h⁆ * g⁻¹ * ⁅g, h⁆ := by
-    simp only [commutatorElement_def]
-    group
-  have h2 : g * ⁅g', h⁆ * g⁻¹ = ⁅g', h⁆ := by
-    have := Subgroup.mem_center_iff.mp (hc g' h) g
-    rw [this]
-    group
-  have h3 : ⁅g', h⁆ * ⁅g, h⁆ = ⁅g, h⁆ * ⁅g', h⁆ :=
-    (Subgroup.mem_center_iff.mp (hc g' h) ⁅g, h⁆).symm
-  rw [h1, h2, h3]
-
 theorem comm_mul_right_of_central (hc : ∀ g h : Γ, ⁅g, h⁆ ∈ Subgroup.center Γ) (g h h' : Γ) :
     ⁅g, h * h'⁆ = ⁅g, h⁆ * ⁅g, h'⁆ := by
   have h1 : ⁅g, h * h'⁆ = ⁅g, h⁆ * (h * ⁅g, h'⁆ * h⁻¹) := by
@@ -279,26 +267,6 @@ theorem comm_mul_right_of_central (hc : ∀ g h : Γ, ⁅g, h⁆ ∈ Subgroup.ce
     group
   rw [h1, h2]
 
-theorem comm_mul_central_left {z : Γ} (hz : z ∈ Subgroup.center Γ) (g h : Γ) :
-    ⁅g * z, h⁆ = ⁅g, h⁆ := by
-  have hzh : z * h * z⁻¹ = h := by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_center_iff.mp hz h).symm
-  calc ⁅g * z, h⁆ = g * (z * h * z⁻¹) * g⁻¹ * h⁻¹ := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅g, h⁆ := by rw [hzh]; rfl
-
-theorem comm_mul_central_right {w : Γ} (hw : w ∈ Subgroup.center Γ) (g h : Γ) :
-    ⁅g, h * w⁆ = ⁅g, h⁆ := by
-  have hwg : w * g⁻¹ * w⁻¹ = g⁻¹ := by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_center_iff.mp hw g⁻¹).symm
-  calc ⁅g, h * w⁆ = g * h * (w * g⁻¹ * w⁻¹) * h⁻¹ := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅g, h⁆ := by rw [hwg]; rfl
-
 @[expose] def centerPair : Γ ⧸ Subgroup.center Γ → Γ ⧸ Subgroup.center Γ → Γ :=
   fun a b => Quotient.liftOn₂' a b (fun g h => ⁅g, h⁆) (by
     intro g₁ h₁ g₂ h₂ hg hh
@@ -306,7 +274,7 @@ theorem comm_mul_central_right {w : Γ} (hw : w ∈ Subgroup.center Γ) (g h : �
     have hh' : h₁⁻¹ * h₂ ∈ Subgroup.center Γ := QuotientGroup.leftRel_apply.mp hh
     have e1 : g₂ = g₁ * (g₁⁻¹ * g₂) := by group
     have e2 : h₂ = h₁ * (h₁⁻¹ * h₂) := by group
-    rw [e1, e2, comm_mul_central_left hg', comm_mul_central_right hh'])
+    rw [e1, e2, commutatorElement_mul_center_left hg', CFSG.commutator_mul_central_right hh'])
 
 theorem centerPair_mk (g h : Γ) :
     centerPair (QuotientGroup.mk g) (QuotientGroup.mk h) = ⁅g, h⁆ := rfl
@@ -318,7 +286,7 @@ theorem centerPair_mul_left (hc : ∀ g h : Γ, ⁅g, h⁆ ∈ Subgroup.center �
   induction a' using QuotientGroup.induction_on
   induction b using QuotientGroup.induction_on
   rw [← QuotientGroup.mk_mul, centerPair_mk, centerPair_mk, centerPair_mk]
-  exact comm_mul_left_of_central hc _ _ _
+  exact cm_left hc _ _ _
 
 theorem centerPair_mul_right (hc : ∀ g h : Γ, ⁅g, h⁆ ∈ Subgroup.center Γ)
     (a b b' : Γ ⧸ Subgroup.center Γ) :

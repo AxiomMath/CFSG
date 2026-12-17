@@ -8,25 +8,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog Subgroup
 
-private theorem natCard_elem2 (n : ℕ) : Nat.card (Elem2 n) = 2 ^ n := by
-  change Nat.card (Multiplicative (Fin n → ZMod 2)) = 2 ^ n
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
-private theorem natCard_of_isShapeTwoTwoTimesTwoFourA5 {X : Type} [Group X]
-    (h : IsShapeTwoTwoTimesTwoFourA5 X) : Nat.card X = 4 * (16 * 60) := by
-  obtain ⟨Y, _, hshape, hiso⟩ := h
-  obtain ⟨e⟩ := hiso
-  have hY : Nat.card Y = 16 * 60 := by
-    obtain ⟨N, hN, hNiso, hQiso⟩ := hshape
-    have : N.Normal := hN
-    obtain ⟨eN⟩ := hNiso
-    obtain ⟨eQ⟩ := hQiso
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, Nat.card_congr eQ.toEquiv,
-      Nat.card_congr eN.toEquiv, natCard_elem2 4, nat_card_alternatingGroup, Nat.card_fin]
-    norm_num
-  rw [Nat.card_congr e.toEquiv, Nat.card_prod, natCard_elem2 2, hY]
-  norm_num
-
 theorem card_le_of_normal_isPGroup {G : Type} [Group G] {X : Subgroup G}
     (hX : IsShapeTwoTwoTimesTwoFourA5 ↥X) (P : Subgroup G) (hPX : P ≤ X)
     (hnorm : ∀ g ∈ X, ∀ p ∈ P, g * p * g⁻¹ ∈ P) (hP : IsPGroup 2 ↥P) : Nat.card ↥P ≤ 64 := by

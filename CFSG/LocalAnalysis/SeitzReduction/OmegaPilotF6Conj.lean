@@ -157,7 +157,7 @@ theorem perfectCore_centralizer_pairTorusOf (h : IsHypCoord Q a b) (hq : 4 ≤ N
       pairPerpOf Q a b := by
   rw [h.centralizer_pairTorusOf hq]
   exact F4Pilot.perfectCore_sup_eq_of_le_centralizer
-    (F4Pilot.le_centralizer_self_of_isCyclic h.isCyclic_pairTorusOf)
+    (le_centralizer_self_of_isCyclic h.isCyclic_pairTorusOf)
     h.pairTorusOf_le_centralizer_pairPerpOf hD
 
 theorem nonempty_perfectCore_centralizer_mulEquiv_pairPerpOf (hQ : (polarBilin Q).Nondegenerate)

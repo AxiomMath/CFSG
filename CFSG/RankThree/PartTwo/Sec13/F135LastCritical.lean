@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.Item135CritProof
 public import CFSG.GroupTheory.FrattiniQuotient
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,13 +15,9 @@ universe u
 
 open CFSG.OrderReductions.FrattiniAutomorphisms
 
-theorem l8_map_eq {P : Type u} [Group P] (Q : Subgroup P) [Q.Characteristic] (σ : MulAut P) :
-    Q.map (σ : P →* P) = Q :=
-  Subgroup.characteristic_iff_map_eq.mp inferInstance σ
-
 @[expose] def l8_restrict {P : Type u} [Group P] (Q : Subgroup P) [Q.Characteristic]
     (σ : MulAut P) : MulAut Q :=
-  (MulEquiv.subgroupMap σ Q).trans (MulEquiv.subgroupCongr (l8_map_eq Q σ))
+  (MulEquiv.subgroupMap σ Q).trans (MulEquiv.subgroupCongr (characteristic_map_equiv_eq Q σ))
 
 theorem l8_restrict_coe {P : Type u} [Group P] (Q : Subgroup P) [Q.Characteristic]
     (σ : MulAut P) (x : Q) : ((l8_restrict Q σ x : Q) : P) = σ x :=

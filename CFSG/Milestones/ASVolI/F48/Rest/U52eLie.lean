@@ -3,6 +3,7 @@ module
 public import CFSG.Milestones.ASVolI.F48.Rest.U52eStab
 public import CFSG.Milestones.ASVolI.F48.Rest.U52eChart
 public import Certificates.Certificate7777
+import Certificates.Kernel.U52.NormEGlue
 
 public section
 
@@ -100,7 +101,7 @@ section Engine
 
 theorem burnsideF48t_u52e_rels : ∀ r ∈ burnsideF48t_u52eR1 ++ burnsideF48t_u52eR2,
     burnsideF48s_ev (fun i : Fin 5 => burnsideF48t_u52eσ i) r = 1 := by
-  have h := burnsideF48t_u52e_cert.2.2.1
+  have h := Certificates.certificate7773.2.2.1
   simp only [burnsideF48t_u52eRelOK] at h
   intro r hr
   exact burnsideF48t_ev_eq_one_of burnsideF48t_u52e_recL (List.all_eq_true.1 h r hr)
@@ -130,10 +131,10 @@ theorem burnsideF48t_u52e_K'_le_B {j : ℕ} (hj : j < 4) : burnsideF48t_u52eK' j
   have hws : burnsideF48t_u52eKhW.getD j [] ∈ burnsideF48t_u52eKhW := by
     rw [List.getD_eq_getElem _ _ hj4]
     exact List.getElem_mem _
-  have hs3 : s < 3 := by rwa [burnsideF48t_u52e_KG_size] at hs
+  have hs3 : s < 3 := by rwa [CertificateChecks.KernelU52.u52ne_KG_size] at hs
   have hm : burnsideF48t_u52eKGen s < 18 := by interval_cases s <;> decide
   have hlen : burnsideF48t_u52eKGen s < (burnsideF48t_u52eKhW.getD j []).length := by
-    rw [burnsideF48t_u52e_KhW_length hj]
+    rw [CertificateChecks.KernelU52.u52ne_KhW_length hj]
     exact hm
   have hw : (burnsideF48t_u52eKhW.getD j []).getD (burnsideF48t_u52eKGen s) [] ∈
       burnsideF48t_u52eKhW.getD j [] := by
@@ -233,7 +234,7 @@ theorem burnsideF48t_u52e_cand {i j k : ℕ} (hi : i < 4) (hj : j < 2) (hk : k <
       burnsideF48s_ev (fun l : Fin 5 => burnsideF48t_u52eσ l) ((burnsideF48t_u52eKhW.getD 2 []).getD k []) *
         (burnsideF48s_ev (fun l : Fin 5 => burnsideF48t_u52eσ l) (burnsideF48t_u52eXW.getD i []) *
           burnsideF48s_ev (fun l : Fin 5 => burnsideF48t_u52eσ l) (burnsideF48t_u52eYW.getD j []))) := by
-  have h := burnsideF48t_u52e_cert.2.2.2.2
+  have h := Certificates.certificate7773.2.2.2.2
   simp only [burnsideF48t_u52eCandOK] at h
   have h1 := allBelowN_spec (allBelowN_spec (allBelowN_spec h hi) hj) hk
   have hrec := burnsideF48t_u52e_recL
@@ -315,7 +316,7 @@ theorem burnsideF48t_u52e_facts : burnsideF48t_Facts burnsideF48t_u52eL burnside
     obtain ⟨m, hm, he⟩ := burnsideF48t_u52e_KL_cases (by norm_num)
       (burnsideF48t_u52e_KL_of_mem (by norm_num) hc')
     have hlen : m < (burnsideF48t_u52eKhW.getD 2 []).length := by
-      rw [burnsideF48t_u52e_KhW_length (by norm_num)]
+      rw [CertificateChecks.KernelU52.u52ne_KhW_length (by norm_num)]
       exact hm
     refine ⟨(burnsideF48t_u52eKhW.getD 2 []).getD m [], ?_, Subtype.ext ?_⟩
     · rw [List.getD_eq_getElem _ _ hlen]
@@ -356,7 +357,7 @@ theorem burnsideF48t_u52e_facts : burnsideF48t_Facts burnsideF48t_u52eL burnside
     obtain ⟨k, hk, hkc⟩ := List.mem_iff_getElem.1 hc
     have hi4 : i < 4 := by simpa [burnsideF48t_u52eXW] using hi
     have hj2 : j < 2 := by simpa [burnsideF48t_u52eYW] using hj
-    have hk18 : k < 18 := by rwa [burnsideF48t_u52e_KhW_length (by norm_num)] at hk
+    have hk18 : k < 18 := by rwa [CertificateChecks.KernelU52.u52ne_KhW_length (by norm_num)] at hk
     have eu : u = burnsideF48t_u52eXW.getD i [] := by rw [List.getD_eq_getElem _ _ hi, hiu]
     have ev : v = burnsideF48t_u52eYW.getD j [] := by rw [List.getD_eq_getElem _ _ hj, hjv]
     have ec : c = (burnsideF48t_u52eKhW.getD 2 []).getD k [] := by

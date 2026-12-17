@@ -8,7 +8,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenLin
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.WeakCT.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -42,7 +41,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
@@ -113,18 +111,6 @@ theorem s16c13bc_center_map_eq_bot {Γ : Type*} [Group Γ] {L : Subgroup Γ} (f 
   rw [← hab, ha1, map_one]
   rfl
 
-private theorem s16c13bc_map_conj_map_conj {T : Type*} [CommGroup T] (A : Subgroup (MulAut T))
-    (x y : MulAut T) :
-    (A.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      A.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-
-private theorem s16c13bc_map_conj_one {T : Type*} [CommGroup T] (A : Subgroup (MulAut T)) :
-    A.map (MulAut.conj (1 : MulAut T)).toMonoidHom = A := by
-  ext z
-  simp [Subgroup.mem_map]
-
 theorem s16c13bc_exists_other_conj (D : Data G) {V₀ V L : Subgroup G} (hV : IsElemAbelian 2 V)
     (hH : Hyp151 D V₀ V L) (hs : s15 D.M V₀ V hV L = 2) :
     ∃ g ∈ Mbar D.M V₀ V hV,
@@ -157,7 +143,7 @@ theorem s16c13bc_exists_other_conj (D : Data G) {V₀ V L : Subgroup G} (hV : Is
     apply hg₂ne
     have h' := congrArg (fun X : Subgroup (MulAut (Vtil V₀ V hV)) =>
       X.map (MulAut.conj g₂).toMonoidHom) h
-    rw [s16c13bc_map_conj_map_conj, mul_inv_cancel, s16c13bc_map_conj_one] at h'
+    rw [s16n9b_map_conj_map_conj, mul_inv_cancel, map_conj_one_mulAut] at h'
     exact h'.symm
   have hgM : g₂⁻¹ ∈ Mbar D.M V₀ V hV := (Mbar D.M V₀ V hV).inv_mem hg₂M
   have hconjinv : ((MulAut.conj g₂)⁻¹).toMonoidHom =

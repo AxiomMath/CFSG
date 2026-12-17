@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E6FiveAux.St
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E7FiveAux.Steinberg
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.TriD4InnerAux.SteinbergD4
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgExc
+import CFSG.Shared.RankThree.PartOne.K133H.G2Plane
 
 public section
 
@@ -26,25 +27,6 @@ private theorem kernelReflectionGroup_one_eq_top (τ : Tag) (K : Type) [Field K]
   refine Subgroup.subset_closure ⟨1, i, ⟨IsRoot.smul (isRoot_single τ i) 1, ?_⟩, ?_⟩
   · simp [rootChar]
   · group
-
-private theorem not_dvd_twelve_of_five_le {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) :
-    ¬ p ∣ 12 := by
-  intro h
-  have hle : p ≤ 12 := Nat.le_of_dvd (by norm_num) h
-  interval_cases p <;> first | omega | norm_num at hp
-
-private theorem card_weylGroup_G2 : Nat.card (WeylGroup Tag.G2) = 12 := by
-  have h := CFSG.GH74.GLS.SP.card_coxeterGroup_fin_two
-    (CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan Tag.G2))
-  simp only [CFSG.LieType.RootSystem.coxeterMatrix,
-    CFSG.LieType.RootSystem.coxeterMatrixOfCartanMatrix_apply, Tag.cartan] at h
-  norm_num at h
-  exact h
-
-private theorem not_dvd_card_weylGroup_G2 {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) :
-    ¬ p ∣ Nat.card (WeylGroup Tag.G2) := by
-  rw [card_weylGroup_G2]
-  exact not_dvd_twelve_of_five_le hp h5
 
 private theorem le_of_not_dvd_card
     {p : ℕ} (hp : p.Prime) {τ : Tag}
@@ -95,7 +77,7 @@ theorem rootCharStabilizerSubgroup_le_kernelReflectionGroup_of_odd
     · exact le_of_not_dvd_card hp
         (CFSG.RankThree.PartOne.KGD.not_dvd_card_weylGroup_D4 hp (by norm_num)) ha
     · have hnd : ¬ 7 ∣ Nat.card (WeylGroup Tag.E6) := by
-        rw [CFSG.RankThree.E6.card_weylGroup_E6]
+        rw [HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6]
         norm_num
       exact le_of_not_dvd_card hp hnd ha
     · exact (rootCharStabilizerSubgroup_eq_kernelReflectionGroup_E7_seven a ha).le

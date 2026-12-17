@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -59,9 +61,6 @@ theorem sq_ne {m a N : ℕ} (h1 : a * a < N) (h2 : N < (a + 1) * (a + 1)) : m * 
   rcases le_or_gt m a with hm | hm
   · exact absurd (h ▸ Nat.mul_le_mul hm hm) (not_le.mpr h1)
   · exact absurd (h ▸ Nat.mul_le_mul hm hm) (not_le.mpr h2)
-
-theorem two_mul_tri (n : ℕ) : 2 * (n * (n + 1) / 2) = n * (n + 1) :=
-  Nat.mul_div_cancel' (Nat.even_mul_succ_self n).two_dvd
 
 theorem bounds_of_tri_eq {n k : ℕ} (hk : 2 ≤ k) (h : n * (n + 1) / 2 = k * (k - 1)) :
     k ≤ n ∧ n + 3 ≤ 2 * k := by
@@ -204,16 +203,6 @@ theorem sq_ne_mul_pred {m k : ℕ} (hm : 1 ≤ m) : m * m ≠ k * (k - 1) := by
   · nlinarith
   · nlinarith
 
-theorem eq_of_mul_pred_eq {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k) (h : m * (m - 1) = k * (k - 1)) :
-    m = k := by
-  obtain ⟨a, rfl⟩ : ∃ a, m = a + 1 := ⟨m - 1, by omega⟩
-  obtain ⟨b, rfl⟩ : ∃ b, k = b + 1 := ⟨k - 1, by omega⟩
-  rw [Nat.add_sub_cancel, Nat.add_sub_cancel] at h
-  rcases lt_trichotomy a b with hab | rfl | hab
-  · nlinarith
-  · rfl
-  · nlinarith
-
 theorem ordBC_ne_ordD {m k : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k) : ordBC m 2 ≠ ordD k 2 :=
   ne_of_profile (profile_BC m) (profile_D hk) (sq_ne_mul_pred hm)
 
@@ -258,8 +247,6 @@ theorem profile_E7 : Profile (ordE7 2) 63 (zE7 1) := by
 
 theorem profile_E8 : Profile (ordE8 2) 120 (zE8 1) := by
   simpa only [pow_one, one_mul] using profile_ordE8 (f := 1) le_rfl
-
-theorem ordTrialityD4_two : ordTrialityD4 2 = 211341312 := by decide
 
 theorem ordD_ne_exceptional {k : ℕ} (hk : 1 ≤ k) :
     ordD k 2 ≠ ordF4 2 ∧ ordD k 2 ≠ ordE6 2 ∧ ordD k 2 ≠ ordTwistedE6 2 ∧

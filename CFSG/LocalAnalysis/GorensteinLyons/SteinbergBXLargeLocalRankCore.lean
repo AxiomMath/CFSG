@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.AlternatingLocalComponents
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXSymplecticSixLayer
 public import CFSG.GH74.EvenRank
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
 
 public section
 
@@ -16,7 +18,7 @@ namespace CFSG.LocalAnalysis.GorensteinLyons
 open Subgroup CFSG.Open
 open CFSG.LargeEvenClassification.Helpers (pGeneratorRank pGeneratorRank_le_generators)
 open CFSG.LocalAnalysis.ComponentInitial (isCharacteristicP_of_mulEquiv
-  not_isComponent_of_isCharacteristicP_two centralizer_singleton_eq_normalizer_zpowers)
+  not_isComponent_of_isCharacteristicP_two)
 
 variable {G : Type*} [Group G]
 
@@ -115,7 +117,7 @@ theorem large_local_rank_core_and_component_reduction
       ∀ x : G, orderOf x = 2 → CFSG.pPrimeCore 2 (centralizer ({x} : Set G)) = ⊥ ∧
         ∀ K : Subgroup (centralizer ({x} : Set G)), ¬ CFSG.IsComponent K := by
   have := Fact.mk Nat.prime_two
-  have hchar' : CFSG.Open.IsCharTwoType G := CFSG.GH74.isCharTwoType_iff.mpr hchar
+  have hchar' : CFSG.Open.IsCharTwoType G := Assembly.isCharTwoType_iff_isCharacteristicPType.mpr hchar
   have hlocal : ∀ p : ℕ, p.Prime → p ≠ 2 → ∀ (B : Subgroup G) (r : ℕ), IsElemAbelian p B →
       Nat.card B = p ^ r → 3 ≤ r → ∀ T : Subgroup G, T ≠ ⊥ → IsPGroup 2 T →
         B ≤ normalizer (T : Set G) →
@@ -153,7 +155,7 @@ theorem large_local_rank_core_and_component_reduction
       rw [Set.not_nonempty_iff_eq_empty] at h
       have h0 : CFSG.twoLocalOddRank G = 0 := by
         rw [CFSG.twoLocalOddRank, h]
-        exact csSup_empty
+        exact sSup_empty
       omega
     obtain ⟨K, ⟨T, hT1, hT2, rfl⟩, p, hp, hp2, -, hrank⟩ := Nat.sSup_mem hne hbdd
     rw [hbridge] at hrank

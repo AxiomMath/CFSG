@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93W
 public import CFSG.LocalAnalysis.ComponentInitial.SLTwoInvolution
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -179,10 +181,6 @@ theorem exists_invariant_sylow {J : Type} [Group J] [Finite J] {B Q : Subgroup J
   rw [← h2, h1] at h3
   exact ⟨_, h3, rfl⟩
 
-theorem ivk93w_neg_one_comm {F : Type} [Field F] (g : SL(2, F)) : g * (-1) = (-1) * g := by
-  apply Subtype.ext
-  simp [Matrix.SpecialLinearGroup.coe_neg]
-
 theorem ivk93w_sl2_sylow_quat_pair {F : Type} [Field F] [Finite F] (hk : ringChar F ≠ 2)
     (S : Sylow 2 SL(2, F)) :
     ∃ u ∈ (S : Subgroup SL(2, F)), ∃ v ∈ (S : Subgroup SL(2, F)),
@@ -191,7 +189,7 @@ theorem ivk93w_sl2_sylow_quat_pair {F : Type} [Field F] [Finite F] (hk : ringCha
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨a, b, hab⟩ := finite_odd_field_two_squares hk (-1)
   obtain ⟨x₀, y₀, -, -, hx, hy, hxy⟩ := sl2_exists_anticommuting_pair hab
-  have hz : (-1 : SL(2, F)) ≠ 1 := sl2_neg_one_ne_one hk
+  have hz : (-1 : SL(2, F)) ≠ 1 := Quasithin.H13.KGInspOdd.neg_one_ne_one hk
   have hz2 : (-1 : SL(2, F)) ^ 2 = 1 := by rw [sq, neg_mul_neg, mul_one]
   obtain ⟨H, hxH, hyH, ⟨eH⟩⟩ := exists_quaternion_subgroup_of_anticommuting hz hz2 hx hy hxy
   have hH : IsPGroup 2 H := by
@@ -206,28 +204,14 @@ theorem ivk93w_sl2_sylow_quat_pair {F : Type} [Field F] [Finite F] (hk : ringCha
     exact ⟨y, hS' hy, by simp [MulAut.conj_apply]⟩
   refine ⟨g * x₀ * g⁻¹, hmem x₀ hxH, g * y₀ * g⁻¹, hmem y₀ hyH, ?_, ?_, ?_⟩
   · calc (g * x₀ * g⁻¹) ^ 2 = g * x₀ ^ 2 * g⁻¹ := by rw [sq, sq]; group
-      _ = -1 := by rw [hx, ivk93w_neg_one_comm g]; group
+      _ = -1 := by rw [hx, mul_neg_one_comm g]; group
   · calc (g * y₀ * g⁻¹) ^ 2 = g * y₀ ^ 2 * g⁻¹ := by rw [sq, sq]; group
-      _ = -1 := by rw [hy, ivk93w_neg_one_comm g]; group
+      _ = -1 := by rw [hy, mul_neg_one_comm g]; group
   · calc g * x₀ * g⁻¹ * (g * y₀ * g⁻¹) = g * (x₀ * y₀) * g⁻¹ := by group
       _ = g * (-1 * (y₀ * x₀)) * g⁻¹ := by rw [hxy]
       _ = -1 * (g * y₀ * g⁻¹ * (g * x₀ * g⁻¹)) := by
-        rw [← mul_assoc g, ivk93w_neg_one_comm g]
+        rw [← mul_assoc g, mul_neg_one_comm g]
         group
-
-theorem ivk93w_eq_one_of_mem_pPrimeCore {G : Type*} [Group G] [Finite G] {P : Subgroup G}
-    (hP : IsPGroup 2 P) {g : G} (hg : g ∈ P) (hgO : g ∈ pPrimeCore 2 G) : g = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hP) ⟨g, hg⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have h2 : orderOf g ∣ Nat.card (pPrimeCore 2 G) := by
-    have := orderOf_dvd_natCard (⟨g, hgO⟩ : ↥(pPrimeCore 2 G))
-    rwa [Subgroup.orderOf_mk] at this
-  have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 G)) :=
-    CFSG.pPrimeCore_coprime_card (p := 2) (G := G)
-  have : Nat.Coprime (orderOf g) (Nat.card (pPrimeCore 2 G)) := by
-    rw [hk]
-    exact Nat.Coprime.pow_left k hcop
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd this h2)
 
 namespace Ivk93W
 
@@ -245,7 +229,7 @@ theorem exists_quat_pair (h : Ivk93W x q B) (P : Sylow 2 ↥B) :
     apply h2F
     have := (ringChar.spec F 2).2 (by rw [h2])
     simpa using this
-  have hneg : (-1 : SL(2, F)) ≠ 1 := sl2_neg_one_ne_one hk
+  have hneg : (-1 : SL(2, F)) ≠ 1 := Quasithin.H13.KGInspOdd.neg_one_ne_one hk
   let ε : ↥B →* SL(2, F) := e.symm.toMonoidHom.comp (QuotientGroup.mk' (pPrimeCore 2 ↥B))
   have hε : Function.Surjective ε := e.symm.surjective.comp (QuotientGroup.mk'_surjective _)
   have hker : ∀ g : ↥B, ε g = 1 → g ∈ pPrimeCore 2 ↥B := by
@@ -262,7 +246,7 @@ theorem exists_quat_pair (h : Ivk93W x q B) (P : Sylow 2 ↥B) :
   obtain ⟨v, hv, rfl⟩ := hvb
   have hP2 : IsPGroup 2 (P : Subgroup ↥B) := P.isPGroup
   have hPO : ∀ g ∈ (P : Subgroup ↥B), ε g = 1 → g = 1 := fun g hg hεg =>
-    ivk93w_eq_one_of_mem_pPrimeCore hP2 hg (hker g hεg)
+    Generic.eq_one_of_isPGroup_of_mem_pPrimeCore hP2 hg (hker g hεg)
   have hsq : ∀ w ∈ (P : Subgroup ↥B), ε w ^ 2 = -1 → (w : J) * w = x := by
     intro w hw hεw
     have h4 : w ^ 2 * w ^ 2 = 1 := by
@@ -319,7 +303,7 @@ theorem three_le_twoRank (h : Ivk93W x q B) (hQ : Ivk93WQuat x B) :
       rw [hoe', Subgroup.coe_mul, Subgroup.coe_inv, hb'e]
       simp [commutatorElement_def]
     have h2 : b' * b⁻¹ = 1 :=
-      ivk93w_eq_one_of_mem_pPrimeCore hP2 (mul_mem hb' (inv_mem hb)) (h1 ▸ ho)
+      Generic.eq_one_of_isPGroup_of_mem_pPrimeCore hP2 (mul_mem hb' (inv_mem hb)) (h1 ▸ ho)
     have h3 : b' = b := mul_inv_eq_one.1 h2
     rw [h3] at hb'e
     calc a * (b : J) = a * b * a⁻¹ * a := by group

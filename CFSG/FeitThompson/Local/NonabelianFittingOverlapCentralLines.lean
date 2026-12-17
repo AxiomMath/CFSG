@@ -36,6 +36,7 @@ public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
 public import Mathlib
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
 import CFSG.FeitThompson.Foundations.QuotientOrderByNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 namespace CFSG.FeitThompson
 

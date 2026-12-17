@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35T1Gen
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Ch2Cent
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std4
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -121,7 +122,7 @@ theorem arc_main (hS : Sit H M S) (hp : S34.PD β α') (hb : Back H M β α' m �
     (Qv_le_stab hS hαm).trans (le_normalizer_pCoreOf 2 (stab α'))
   obtain ⟨n, hn, q, hq, hnq⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hnorm).mp haD
   have hqs : q ∈ stab α' := Qv_le_stab hS hαm hq
-  have hns : n ∈ stab α' := Qv_le_stab' α' hn
+  have hns : n ∈ stab α' := S29.S29Step5.Qv_le_stab_self α' hn
   have hθq : c.θ a = c.θ ⟨q, hqs⟩ := by
     have : a = ⟨n, hns⟩ * ⟨q, hqs⟩ := Subtype.ext hnq
     rw [this, map_mul, (c.ker_iff hS hα5 ⟨n, hns⟩).mpr hn, one_mul]

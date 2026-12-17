@@ -144,10 +144,6 @@ section Spanning
 
 variable {K : Type} [Field K]
 
-theorem three_eq_zero_of_data (h : UnitaryFieldData 3 1 K) : (3 : K) = 0 := by
-  have : CharP K 3 := h.charP
-  exact_mod_cast CharP.cast_eq_zero K 3
-
 theorem exists_natCast_of_bar_eq (h : UnitaryFieldData 3 1 K) {x : K} (hx : h.bar x = x) :
     ∃ c : ℕ, x = c := by
   have h3 := three_eq_zero_of_data h

@@ -106,7 +106,7 @@ theorem weylTuple_tdNhat_aShort : weylTuple tdNhat (aShortTD4 K) = aLongTD4 K :=
 theorem weylTwist_tdNhat : weylTwist TwistTag.D4 tdNhat = tdNhat := by
   rw [tdNhat_eq_wordProd, weylTwist_wordProd]
   refine ext_single fun k => ?_
-  rw [wordProd_smul, wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert k
   decide +kernel
 

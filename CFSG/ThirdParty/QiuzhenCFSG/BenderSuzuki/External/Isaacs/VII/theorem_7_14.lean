@@ -30,33 +30,6 @@ open Section1 Section5
 
 universe u
 
-private theorem isaacs_7_14_positive_degree_nat
-    {L : Type u} [Group L] [Finite L]
-    {chi : ClassFunction L}
-    (hchi : IsIrreducibleCharacterOnGroup chi) :
-    exists n : Nat, 0 < n /\ degree chi = (n : Complex) := by
-  rcases hchi with ⟨n, rho, hrho, hchar⟩
-  refine ⟨n, ?_, ?_⟩
-  · by_contra hn
-    have hn0 : n = 0 := Nat.eq_zero_of_not_pos hn
-    have hdeg : degree chi = 0 := by
-      simp [hchar, degree_representation_character rho, hn0]
-    exact Section3.degree_ne_zero_of_isIrreducibleCharacterOnGroup chi
-      ⟨n, rho, hrho, hchar⟩ hdeg
-  · rw [hchar]
-    simpa using degree_representation_character rho
-
-private theorem isaacs_7_14_isVirtualCharacter_zsmul
-    {G : Type u} [Group G] [Finite G]
-    (n : Int) {phi : ClassFunction G}
-    (hphi : Theory.Character.IsVirtualCharacter phi) :
-    Theory.Character.IsVirtualCharacter ((n : Complex) • phi) := by
-  classical
-  rcases hphi with ⟨r, m, k, rho, rfl⟩
-  refine ⟨r, fun i => n * m i, k, rho, ?_⟩
-  ext g
-  simp [Theory.Character.virtualCharacterOfRepresentations, Finset.mul_sum, mul_assoc]
-
 private theorem isaacs_7_14_isVirtualCharacter_finset_sum
     {G : Type u} [Group G] [Finite G]
     {I : Type*} (s : Finset I) (Phi : I -> ClassFunction G)
@@ -73,7 +46,7 @@ private theorem isaacs_7_14_isVirtualCharacter_finset_sum
       simpa using hzero
   | @insert a s ha ih =>
       rw [Finset.sum_insert ha]
-      exact Section3.isVirtualCharacter_add
+      exact Section2.isVirtualCharacter_add
         (hPhi a (Finset.mem_insert_self a s))
         (ih (fun i hi => hPhi i (Finset.mem_insert_of_mem hi)))
 
@@ -83,7 +56,7 @@ private theorem isaacs_7_14_degree_ne_zero_of_virtual_norm_one
     (hvirt : Theory.Character.IsVirtualCharacter phi)
     (hself : scalarProduct G phi phi = 1) :
     degree phi ≠ 0 := by
-  rcases Section5.signed_irreducible_of_virtual_norm_one_pf59 hvirt hself with
+  rcases Section3.signed_irreducible_of_virtual_norm_one_pf39 hvirt hself with
     ⟨eps, heps, mu, hmu, rfl⟩
   rcases heps with rfl | rfl
   · simpa using Section3.degree_ne_zero_of_isIrreducibleCharacterOnGroup mu hmu
@@ -278,24 +251,24 @@ private theorem isaacs_7_14_extension_fields
   rcases hcoherent with
     ⟨_hsource0, _hnonempty0, Told, hToldIso, hToldVirt, hToldAgree⟩
   let w : Y0 -> Nat := fun xi =>
-    Classical.choose (isaacs_7_14_positive_degree_nat (hirreducible0 xi))
+    Classical.choose (Section4.positiveNatDegree_of_irreducible_pf43 (hirreducible0 xi))
   have hwpos : forall xi : Y0, 0 < w xi := by
     intro xi
     exact (Classical.choose_spec
-      (isaacs_7_14_positive_degree_nat (hirreducible0 xi))).1
+      (Section4.positiveNatDegree_of_irreducible_pf43 (hirreducible0 xi))).1
   have hwdeg : forall xi : Y0,
       degree (xi : ClassFunction N) = (w xi : Complex) := by
     intro xi
     exact (Classical.choose_spec
-      (isaacs_7_14_positive_degree_nat (hirreducible0 xi))).2
+      (Section4.positiveNatDegree_of_irreducible_pf43 (hirreducible0 xi))).2
   let dchi : Nat :=
-    Classical.choose (isaacs_7_14_positive_degree_nat hchi_irreducible)
+    Classical.choose (Section4.positiveNatDegree_of_irreducible_pf43 hchi_irreducible)
   have hdchi_pos : 0 < dchi :=
     (Classical.choose_spec
-      (isaacs_7_14_positive_degree_nat hchi_irreducible)).1
+      (Section4.positiveNatDegree_of_irreducible_pf43 hchi_irreducible)).1
   have hdchi_deg : degree chi = (dchi : Complex) :=
     (Classical.choose_spec
-      (isaacs_7_14_positive_degree_nat hchi_irreducible)).2
+      (Section4.positiveNatDegree_of_irreducible_pf43 hchi_irreducible)).2
   obtain ⟨d, hddiv⟩ := hdiv
   have hdchi_eq : dchi = d * w psi := by
     have hcast : (dchi : Complex) = ((d * w psi : Nat) : Complex) := by
@@ -383,8 +356,8 @@ private theorem isaacs_7_14_extension_fields
     have hpsiChi : scalarProduct N (psi : ClassFunction N) chi = 0 := by
       have hstar := congrArg star hchiPsi
       simpa [Section1.scalarProduct_star_swap] using hstar
-    simp [alpha, Section5.scalarProduct_sub_left,
-      Section5.scalarProduct_sub_right, Section1.scalarProduct_smul_left,
+    simp [alpha, Section5.scalarProduct_sub_left_pf53,
+      Section5.scalarProduct_sub_right_pf53, Section1.scalarProduct_smul_left,
       Section1.scalarProduct_smul_right, hchiSelf, hsourceSelf psi,
       hchiPsi, hpsiChi]
     ring
@@ -396,14 +369,14 @@ private theorem isaacs_7_14_extension_fields
   let z : ClassFunction G :=
     tau alpha + ((d : Int) : Complex) • Told (psi : ClassFunction N)
   have hzVirt : Theory.Character.IsVirtualCharacter z := by
-    exact Section3.isVirtualCharacter_add hTauAlphaVirt
+    exact Section2.isVirtualCharacter_add hTauAlphaVirt
       (by
-        simpa [z] using isaacs_7_14_isVirtualCharacter_zsmul (d : Int)
+        simpa [z] using Section5.isVirtualCharacter_zsmul_pf53 (d : Int)
           (hToldVirt psi))
   have hzCoeff : forall xi : Y0, exists n : Int,
       scalarProduct G z (Told (xi : ClassFunction N)) = (n : Complex) := by
     intro xi
-    exact Section3.scalarProduct_isVirtualCharacter_eq_int hzVirt (hToldVirt xi)
+    exact Section2.scalarProduct_isVirtualCharacter_eq_int hzVirt (hToldVirt xi)
   let b : Y0 -> Int := fun xi => Classical.choose (hzCoeff xi)
   have hb : forall xi : Y0,
       scalarProduct G z (Told (xi : ClassFunction N)) = (b xi : Complex) := by
@@ -416,7 +389,7 @@ private theorem isaacs_7_14_extension_fields
       (Finset.univ : Finset Y0)
       (fun xi => (b xi : Complex) • Told (xi : ClassFunction N))
     intro xi _hxi
-    simpa using isaacs_7_14_isVirtualCharacter_zsmul (b xi) (hToldVirt xi)
+    simpa using Section5.isVirtualCharacter_zsmul_pf53 (b xi) (hToldVirt xi)
   let A : ClassFunction G := z - P
   have hAVirt : Theory.Character.IsVirtualCharacter A :=
     Section3.isVirtualCharacter_sub hzVirt hPVirt
@@ -492,11 +465,11 @@ private theorem isaacs_7_14_extension_fields
       show tau alpha =
         z - ((d : Int) : Complex) • Told (psi : ClassFunction N) by
           simp [z]] at hIso
-    simp only [Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
+    simp only [Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
       Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right] at hIso
     rw [hbRev xi, hbRev psi, hOldCross, hOldPsiSelf] at hIso
-    simp [Xi, alpha, Section5.scalarProduct_sub_left,
-      Section5.scalarProduct_sub_right, Section1.scalarProduct_smul_left,
+    simp [Xi, alpha, Section5.scalarProduct_sub_left_pf53,
+      Section5.scalarProduct_sub_right_pf53, Section1.scalarProduct_smul_left,
       Section1.scalarProduct_smul_right, hxiChi, hpsiChi, hxiPsi,
       hsourceSelf psi] at hIso
     exact_mod_cast (sub_eq_zero.mp hIso)
@@ -517,7 +490,7 @@ private theorem isaacs_7_14_extension_fields
       have h := hbRev psi
       rw [show z =
         tau alpha + ((d : Int) : Complex) • Told (psi : ClassFunction N) by rfl,
-        Section5.scalarProduct_add_right,
+        Section3.sp_add_right,
         Section1.scalarProduct_smul_right, hOldPsiSelf] at h
       push_cast at h
       simpa using (eq_sub_of_add_eq h)
@@ -531,7 +504,7 @@ private theorem isaacs_7_14_extension_fields
           ((1 + 2 * (d : Int) * b psi : Int) : Complex) := by
       rw [show z =
         tau alpha + ((d : Int) : Complex) • Told (psi : ClassFunction N) by rfl]
-      simp only [Section1.scalarProduct_add_left, Section5.scalarProduct_add_right,
+      simp only [Section1.scalarProduct_add_left, Section3.sp_add_right,
         Section1.scalarProduct_smul_left, Section1.scalarProduct_smul_right]
       rw [hTauAlphaSelf, hOldPsiTau, hTauOldPsi, hOldPsiSelf]
       push_cast
@@ -567,8 +540,8 @@ private theorem isaacs_7_14_extension_fields
     rw [show scalarProduct G A A =
       scalarProduct G z z - scalarProduct G z P -
         scalarProduct G P z + scalarProduct G P P by
-          simp [A, Section5.scalarProduct_sub_left,
-            Section5.scalarProduct_sub_right]
+          simp [A, Section5.scalarProduct_sub_left_pf53,
+            Section5.scalarProduct_sub_right_pf53]
           ring,
       hzSelf, hzP, hPz, hPP]
     push_cast

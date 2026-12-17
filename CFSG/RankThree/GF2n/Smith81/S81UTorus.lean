@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Smith81.S81UFam
 public import CFSG.RankThree.GF2n.Smith81.S81NUG
 public import CFSG.RankThree.GF2n.Smith81.S81NComm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -103,15 +104,6 @@ private theorem h72_gShort_val (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω
         transvGL F (partner b) (partner a) (partner_ne_partner hab) (σ c)) * (frameGL σ ω hω)⁻¹ :=
   rfl
 
-private theorem h72_comm_conj {G : Type*} [Group G] (S x y : G) :
-    ⁅S * x * S⁻¹, S * y * S⁻¹⁆ = S * ⁅x, y⁆ * S⁻¹ := by
-  simp only [commutatorElement_def]
-  group
-
-private theorem h72_coe_comm {G : Type*} [Group G] {H : Subgroup G} (x y : H) :
-    ((⁅x, y⁆ : H) : G) = ⁅(x : G), (y : G)⁆ := by
-  simp only [commutatorElement_def, Subgroup.coe_mul, Subgroup.coe_inv]
-
 private theorem h72_dtor_val (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 1)
     (d : Fin 6 → F) (hd : ∀ i, d i ≠ 0) (hu : ∀ i, σ (d i) * d (partner i) = 1)
     (hdet : ∏ i, d i = 1) :
@@ -152,7 +144,7 @@ theorem comm_dtor_gShort (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ 
     ⁅dtor hσ hω d hd hu hdet, gShort hσ hω hab hb c⁆ =
       gShort hσ hω hab hb ((d a / d b - 1) * c) := by
   apply Subtype.ext
-  rw [h72_coe_comm, h72_dtor_val, h72_gShort_val, h72_gShort_val, h72_comm_conj,
+  rw [coe_commutatorElement', h72_dtor_val, h72_gShort_val, h72_gShort_val, commutatorElement_conj,
     h72_key d hd hu hab c]
 
 theorem exists_two_group_conj (Sf : GL (Fin 6) F) (lev : Fin 6 → ℕ) (hlev : ∀ i, lev i ≤ 3) :

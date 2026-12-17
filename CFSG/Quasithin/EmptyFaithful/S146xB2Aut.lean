@@ -10,6 +10,8 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.GH74.SmallRanks.PSL
 public import CFSG.LieType.SteinbergBRTwoRankBound
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public section
 
@@ -21,9 +23,9 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 theorem card_le_four_of_twoRank_le_two {N : Type} [Group N] [Finite N] (h : twoRank N ≤ 2)
     {E : Subgroup N} (hE : IsElemAbelian 2 E) : Nat.card E ≤ 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hp : IsPGroup 2 E := isPGroup_of_isElemAbelian hE
+  have hp : IsPGroup 2 E := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hp
-  have hk2 : k ≤ 2 := (le_pRank Nat.prime_two (le_top : E ≤ ⊤) hE hk).trans h
+  have hk2 : k ≤ 2 := (HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_two (le_top : E ≤ ⊤) hE hk).trans h
   rw [hk]
   calc 2 ^ k ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) hk2
     _ = 4 := by norm_num
@@ -118,14 +120,10 @@ theorem card_le_eight_of_outer_dvd_two {N : Type} [Group N] [Finite N] [IsSimple
     _ ≤ 2 * 4 := Nat.mul_le_mul hrange hker
     _ = 8 := by norm_num
 
-theorem isElementaryAbelian_two_of_isElemAbelian {G : Type*} [Group G] {E : Subgroup G}
-    (h : IsElemAbelian 2 E) : CFSG.IsElementaryAbelian 2 E :=
-  CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp h
-
 theorem card_le_eight_of_alt_six {N : Type} [Group N] (e : N ≃* alternatingGroup (Fin 6))
     {E : Subgroup (MulAut N)} (hE : IsElemAbelian 2 E) : Nat.card E ≤ 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hel := isElementaryAbelian_two_of_isElemAbelian hE
+  have hel := LargeExtraspecial.S12Insp5.isElementaryAbelian_of_isElemAbelian hE
   let Φ : MulAut N ≃* CFSG.QuasithinUnique.Setup.X3Aut.AutA6 :=
     (MulAut.congr e).trans CFSG.QuasithinUnique.Setup.X3Aut.thetaEquiv.symm
   let E' : Subgroup CFSG.QuasithinUnique.Setup.X3Aut.AutA6 := E.map Φ.toMonoidHom
@@ -142,7 +140,7 @@ theorem card_le_four_of_equiv_sl_three_two {N : Type} [Group N]
     (e : N ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2))
     {E : Subgroup (MulAut N)} (hE : IsElemAbelian 2 E) : Nat.card E ≤ 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hel := isElementaryAbelian_two_of_isElemAbelian hE
+  have hel := LargeExtraspecial.S12Insp5.isElementaryAbelian_of_isElemAbelian hE
   let e' : N ≃* CFSG.QuasithinUnique.Setup.Family.GL32 :=
     e.trans (CFSG.QuasithinUnique.Setup.Family.slEquivGL 3)
   let Φ := MulAut.congr e'

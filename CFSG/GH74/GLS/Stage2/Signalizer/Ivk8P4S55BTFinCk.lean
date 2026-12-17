@@ -38,7 +38,7 @@ theorem card_centralizer_eq_count {K : Subgroup (Equiv.Perm (Fin n))} {L : Array
     Nat.card ↥(K ⊓ centralizer ({w} : Set (Equiv.Perm (Fin n)))) = commCount n L wT := by
   classical
   have hcomm : ∀ k < L.size, commT n L[k]! wT = true ↔ e k * w = w * e k := fun k hk =>
-    commT_iff (hL k hk).1 hw
+    OddStandard.commT_iff (hL k hk).1 hw
   let f : {k : ℕ // k < L.size ∧ commT n L[k]! wT = true} →
       ↥(K ⊓ centralizer ({w} : Set (Equiv.Perm (Fin n)))) := fun k =>
     ⟨e k.1, (hL k.1 k.2.1).2, mem_centralizer_singleton_iff.mpr ((hcomm k.1 k.2.1).mp k.2.2)⟩
@@ -57,7 +57,7 @@ theorem card_centralizer_eq_count {K : Subgroup (Equiv.Perm (Fin n))} {L : Array
 
 theorem invoOK_of_mul_self {T : Table} {w : Equiv.Perm (Fin n)} (hT : Rep n T w)
     (hw : w * w = 1) : invoOK n T = true := by
-  rw [invoOK, allIn_eq_true]
+  rw [invoOK, KS.PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, hT i hi, hT _ (idx_lt w hi), ← idx_mul, hw, idx_one]
 
@@ -102,16 +102,16 @@ theorem centFourOK_spec (hn : n < 2 ^ 32) {gens : List Table} {gg : ℕ → Equi
     (by rw [hsize, hord])
   intro w hw hww hw1 hwt
   obtain ⟨k, hk, rfl⟩ := hall w hw
-  have hfk := (allIn_eq_true.1 hfour) k (Nat.zero_le _) hk
+  have hfk := (KS.PK.mth_allIn_iff.1 hfour) k (Nat.zero_le _) hk
   have hinvo : invoOK n CL.1[k]! = true := invoOK_of_mul_self (hrep k hk).1 hww
   have hid : tblEq n CL.1[k]! (idT n) = false := by
     by_contra hc
     rw [Bool.not_eq_false] at hc
-    exact hw1 (rep_unique (hrep k hk).1 (rep_of_tblEq (Rep.idT hn) hc))
+    exact hw1 (EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hrep k hk).1 (rep_of_tblEq (Rep.idT hn) hc))
   have hat : tblEq n CL.1[k]! a = false := by
     by_contra hc
     rw [Bool.not_eq_false] at hc
-    exact hwt (rep_unique (hrep k hk).1 (rep_of_tblEq ha hc))
+    exact hwt (EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hrep k hk).1 (rep_of_tblEq ha hc))
   simp only [hinvo, hid, hat, Bool.not_true, Bool.false_or, beq_iff_eq] at hfk
   rw [card_centralizer_eq_count hrep hd hall (hrep k hk).1]
   exact Nat.dvd_of_mod_eq_zero hfk

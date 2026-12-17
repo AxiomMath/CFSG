@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePOmegaOdd
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3ThetaOTorus
 import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOShape
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -22,18 +23,6 @@ open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL signMat
 open CFSG.Blueprint
 
 variable {K : Type} [Field K] {d : ℕ} [Finite K]
-
-theorem field_oddCentralizerCore_eq_bot (hK : ringChar K ≠ 2) (hd5 : 5 ≤ d) {ℓ e : ℕ}
-    (hℓ : ℓ.Prime) (he : 1 ≤ e) (hKc : Nat.card K = ℓ ^ e) {R : GL (Fin d) K}
-    (hR : (R : Matrix (Fin d) (Fin d) K)ᵀ = R) (hker : OKer (oQ R))
-    {X : Type} [Group X] [Finite X]
-    (hsimple : IsSimpleGroup (GeneralizedFitting.subgroup X))
-    (hnab : ∃ a b : GeneralizedFitting.subgroup X, a * b ≠ b * a)
-    (θ : GeneralizedFitting.subgroup X ≃* StatedProj (matrixDerived (oQ R)))
-    {t : X} (hsurj : OSurjX θ t) (ht : orderOf t = 2) {g : similarityPairs (oQ R)}
-    (hg1 : g.val.right ≠ 1) (htg : socleAction θ t = oκ _ g) : oddCentralizerCore t = ⊥ :=
-  CFSG.ComponentClassification.Burgoyne.C.field_oddCentralizerCore_eq_bot hK hd5 hℓ he hKc hR hker
-    hsimple hnab θ hsurj ht hg1 htg
 
 theorem inner_odd_pow_eq_one (hK : ringChar K ≠ 2) {ℓ e : ℕ} [Fact ℓ.Prime] [CharP K ℓ]
     (hKc : Nat.card K = ℓ ^ e) (hℓ2 : ℓ ≠ 2) (hd7 : 7 ≤ d) (hdodd : Odd d)
@@ -226,7 +215,7 @@ theorem pow_eq_one_of_mem_oddCentralizerCore_POmegaOdd (X : Type) [Group X] [Fin
     by_cases hσ : g.val.right = 1
     · exact inner_odd_pow_eq_one hK hKc hp2 (by omega) ⟨n, rfl⟩ hR hker hsimple hnab θ
         (hsurj.surjX θ t) ht hσ hg hy
-    · rw [field_oddCentralizerCore_eq_bot hK (by omega) hp hf hKc hR hker hsimple hnab θ
+    · rw [C.field_oddCentralizerCore_eq_bot hK (by omega) hp hf hKc hR hker hsimple hnab θ
         (hsurj.surjX θ t) ht hσ hg, mem_bot] at hy
       rw [hy, one_pow]
   · exact absurd htag (by decide)

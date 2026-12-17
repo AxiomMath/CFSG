@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1Red
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5Cfg
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1677ThreeTools
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenMod
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -214,7 +215,7 @@ private theorem s168e3_seven_mem_and_fixV_eq_bot_of_sl2_eight_realization
         _ ≤ rk ↥(commSub ⊤ (Subgroup.zpowers τ)) := hrkle
     have hcard : Nat.card ↥(commSub ⊤ (Subgroup.zpowers τ)) =
         2 ^ rk ↥(commSub ⊤ (Subgroup.zpowers τ)) :=
-      card_eq_two_pow (s15_Infra_vtil_sq_eq_one V₀ V hV) _
+      card_eq_two_pow (s15_LP_vtil_sq_eq_one V₀ V hV) _
     rw [hcard]
     exact Nat.pow_le_pow_right (by norm_num) h3orig
   exact ⟨h7mem, fixV_lBar_eq_bot_of_field_eight_at_three c hs hK8 (Or.inl hreal) h7mem hm⟩

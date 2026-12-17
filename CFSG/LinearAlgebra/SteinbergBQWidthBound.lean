@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LinearAlgebra.BinaryReflectionNormalizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -25,7 +26,7 @@ theorem sum_sum_symm_eq_sum_diag {n : ℕ} (g : Fin n → Fin n → ZMod 2)
       (∑ i, ∑ j, if j < i then g j i else 0) + ∑ i, ∑ j, (if i = j then g i i else 0) := by
     simp only [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => key i j
-  rw [h1, Finset.sum_comm (f := fun i j => if j < i then g j i else 0), zmod2_add_self,
+  rw [h1, Finset.sum_comm (f := fun i j => if j < i then g j i else 0), two_add_self,
     zero_add]
   simp
 

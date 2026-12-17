@@ -15,6 +15,9 @@ import CFSG.FeitThompson.Local.ChiefFactorCentralizationFittingBound
 import CFSG.FeitThompson.Local.ConstrainedCentralizerCoreCoverage
 import CFSG.FeitThompson.Local.CoprimeActionNilpotentSelfCentralizing
 import CFSG.FeitThompson.Local.CoprimeActionSelfCentralizingFixedPGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -26,10 +29,6 @@ set_option maxSynthPendingDepth 3
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem normalizer_le_normalizer_centralizer (A : Subgroup G) :
-    normalizer (A : Set G) ≤ normalizer ((centralizer (A : Set G) : Subgroup G) : Set G) :=
-  fun _ hg => mem_normalizer_iff_map_conj_eq.2 (map_centralizer_conj hg)
 
 private theorem inf_center_ne_bot_aux {N : Type*} [Group N] {H : Subgroup N} [hH : H.Normal]
     (n : ℕ) (hn : H ⊓ Subgroup.upperCentralSeries N n ≠ ⊥) : H ⊓ Subgroup.center N ≠ ⊥ := by
@@ -58,18 +57,13 @@ private theorem inf_center_ne_bot_aux {N : Type*} [Group N] {H : Subgroup N} [hH
       exact hmem
     · exact ih hk
 
-theorem inf_center_ne_bot_of_normal_of_isNilpotent {N : Type*} [Group N] [Group.IsNilpotent N]
-    {H : Subgroup N} [H.Normal] (hH : H ≠ ⊥) : H ⊓ Subgroup.center N ≠ ⊥ := by
-  obtain ⟨n, hn⟩ := (inferInstance : Group.IsNilpotent N)
-  exact inf_center_ne_bot_aux n (by rw [hn, inf_top_eq]; exact hH)
-
 def centreIn (X : Subgroup G) : Subgroup G := X ⊓ centralizer (X : Set G)
 
 theorem centreIn_eq (X : Subgroup G) : centreIn X = X ⊓ centralizer (X : Set G) := (rfl)
 
 theorem centreIn_eq_map_center (X : Subgroup G) :
     centreIn X = (Subgroup.center ↥X).map X.subtype :=
-  (map_center_subtype_eq_inf_centralizer X).symm
+  (center_map_subtype_eq_inf_centralizer X).symm
 
 theorem centreIn_le (X : Subgroup G) : centreIn X ≤ X := inf_le_left
 
@@ -218,8 +212,8 @@ theorem isMulCommutative_centreIn (X : Subgroup G) : IsMulCommutative ↥(centre
 
 theorem le_normalizer_centreIn_mixedFitting (M : Subgroup G) :
     M ≤ normalizer ((centreIn (mixedFitting M) : Subgroup G) : Set G) :=
-  le_normalizer_inf (le_normalizer_mixedFitting M)
-    ((le_normalizer_mixedFitting M).trans (normalizer_le_normalizer_centralizer _))
+  le_normalizer_inf_of_le (le_normalizer_mixedFitting M)
+    ((le_normalizer_mixedFitting M).trans (normalizer_le_centralizer_normalizer _))
 
 theorem le_normalizer_pCoreIn_centreIn_mixedFitting (q : ℕ) (M : Subgroup G) :
     M ≤ normalizer ((pCoreIn q (centreIn (mixedFitting M)) : Subgroup G) : Set G) :=
@@ -297,7 +291,7 @@ theorem dvd_natCard_centreIn {q : ℕ} (hq : q.Prime)
     exact absurd hQcard.symm (Nat.one_lt_pow hpos.ne' hq.one_lt).ne'
   have hQnormal : (Q : Subgroup ↥F).Normal := sylow_normal_of_isNilpotent Q
   have hinf : (Q : Subgroup ↥F) ⊓ Subgroup.center ↥F ≠ ⊥ :=
-    inf_center_ne_bot_of_normal_of_isNilpotent hQne
+    Group.IsNilpotent.inf_center_ne_bot_of_normal hQne
   have hqZ : q ∣ Nat.card ↥(Subgroup.center ↥F) := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (IsPGroup.to_le Q.isPGroup (inf_le_left :
       (Q : Subgroup ↥F) ⊓ Subgroup.center ↥F ≤ (Q : Subgroup ↥F)))
@@ -328,12 +322,12 @@ theorem pCoreIn_centreIn_le_pCoreIn_mixedFittingCentralizer {q : ℕ} (hq : q.Pr
   refine (?_ : mixedFittingCentralizer M E ≤ centralizer _).trans
     (Subgroup.centralizer_le_normalizer _)
   refine (mixedFittingCentralizer_le M E).trans
-    (le_centralizer_of_le_centralizer (Y := pCoreIn q (centreIn (mixedFitting M))) ?_)
+    (le_centralizer_comm (T' := pCoreIn q (centreIn (mixedFitting M))) ?_)
   exact (pCoreIn_le q _).trans (centreIn_le_centralizer (mixedFitting M))
 
 theorem le_centreIn_mixedFittingCentralizer : E ≤ centreIn (mixedFittingCentralizer M E) :=
   le_inf h.le_mixedFittingCentralizer
-    (le_centralizer_of_le_centralizer (mixedFittingCentralizer_le_centralizer M E))
+    (le_centralizer_comm (mixedFittingCentralizer_le_centralizer M E))
 
 theorem normalizer_pCoreIn_centreIn_eq [IsSimpleGroup G] {q : ℕ} (hq : q.Prime)
     (hqF : q ∈ (Nat.card ↥(mixedFitting M)).primeFactors) :

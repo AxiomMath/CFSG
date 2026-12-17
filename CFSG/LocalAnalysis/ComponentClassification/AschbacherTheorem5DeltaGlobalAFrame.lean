@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalThirteen
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalFiveLift
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalFiveStar
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -67,7 +69,7 @@ theorem comm_of_mem_S_inf (hC : Counterexample G D r Abar) {a : Fin r} (d : Delt
     rw [this]
     exact d.S.mul_mem (d.S.inv_mem hs.1) h1
   have hc := eq_one_of_mem_factor_zStar_conj hC (datum_g_not_mem d) (d.sylowS.le hc2) hc1
-    (twoElt_of_mem d.sylowS.isPGroup hc2)
+    (Quasithin.St84.Setup.exists_pow_two_of_mem d.sylowS.isPGroup hc2)
   calc s * u = u * s * (s⁻¹ * u⁻¹ * s * u) := by group
     _ = u * s := by rw [hc, mul_one]
 
@@ -79,7 +81,7 @@ theorem S_inf_centralizer_eq (hC : Counterexample G D r Abar) {a : Fin r}
       d.S ⊓ rightConjugate (Subgroup.normalizer (D : Set G)) d.g := by
   apply le_antisymm
   · exact inf_le_inf_left _ (centralizer_le_of_mem_zStar_conj hC d.g (hUZ hu)
-      (twoElt_of_mem (d.sylowT.isPGroup.to_le EndHyp.U_le_T) hu) hu1)
+      (Quasithin.St84.Setup.exists_pow_two_of_mem (d.sylowT.isPGroup.to_le EndHyp.U_le_T) hu) hu1)
   · intro s hs
     exact ⟨hs.1, Subgroup.mem_centralizer_singleton_iff.mpr
       (comm_of_mem_S_inf hC d hUZ hs hu)⟩
@@ -96,22 +98,7 @@ theorem normalizer_U_le (hC : Counterexample G D r Abar) {a : Fin r} (d : DeltaD
     have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) u).mp hu
     simpa using this
   exact mem_conj_normalizer_of_zStar hC d.g (hUZ hu) (hUZ hux)
-    (twoElt_of_mem (d.sylowT.isPGroup.to_le EndHyp.U_le_T) hu) hu1'
-
-omit [Finite G] in
-theorem sup_inf_eq_of_le {X Y M : Subgroup G} (hYX : Y ≤ Subgroup.normalizer (X : Set G))
-    (hYM : Y ≤ M) : (X ⊔ Y) ⊓ M = (X ⊓ M) ⊔ Y := by
-  apply le_antisymm
-  · intro x ⟨hx, hxM⟩
-    have hx' : x ∈ ((X ⊔ Y : Subgroup G) : Set G) := hx
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left X Y hYX] at hx'
-    obtain ⟨x₁, hx₁, y, hy, rfl⟩ := Set.mem_mul.mp hx'
-    have hx₁M : x₁ ∈ M := by
-      have : x₁ = x₁ * y * y⁻¹ := by group
-      rw [this]
-      exact M.mul_mem hxM (M.inv_mem (hYM hy))
-    exact Subgroup.mul_mem_sup ⟨hx₁, hx₁M⟩ hy
-  · exact sup_le (inf_le_inf_right M le_sup_left) (le_inf le_sup_right hYM)
+    (Quasithin.St84.Setup.exists_pow_two_of_mem (d.sylowT.isPGroup.to_le EndHyp.U_le_T) hu) hu1'
 
 theorem frame_U (hC : Counterexample G D r Abar) {a : Fin r} (d : DeltaDatum D Abar a) :
     AschbacherTheorem3.Frame (aschbacherThm5Preimage D (Abar a))
@@ -146,7 +133,7 @@ theorem sylowFrame_U (hC : Counterexample G D r Abar) {a : Fin r} (d : DeltaDatu
       (EndHyp.U_le_L hu |> fun h => Subgroup.le_normalizer (conj_factor_le a d.g h))⟩
   have h1 := AschbacherTheorem3.isSylowOf_sup_of_frame hF' hS0 hUS0
   have hmod : (A ⊔ U) ⊓ N = (A ⊓ N) ⊔ U :=
-    sup_inf_eq_of_le EndHyp.U_le_normalizer_A Subgroup.le_normalizer
+    LocalAnalysis.UniquenessCase.UC22.inf_sup_eq_sup_inf_of_le_normalizer EndHyp.U_le_normalizer_A Subgroup.le_normalizer
   have hSU2 : IsPGroup 2 (d.S ⊔ U : Subgroup G) := by
     rw [sup_comm]
     exact IsPGroup.to_sup_of_normal_right' hU2 d.sylowS.isPGroup EndHyp.U_le_normalizer_S
@@ -189,7 +176,7 @@ theorem hyp43_U (hC : Counterexample G D r Abar) {a : Fin r} (d : DeltaDatum D A
     refine sup_le (fun x hx => ?_) (le_sup_right.trans Subgroup.le_normalizer)
     have hxA : x ∈ A := hx.1
     have hxHg : x ∈ Hg := hx.2
-    apply AschbacherToolkit.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall
     have hle : P ⊔ U ≤ (P ⊔ U).comap (MulAut.conj x).toMonoidHom := by
       refine sup_le (fun p hp => ?_) (fun e he => ?_)
       · rw [Subgroup.mem_comap]

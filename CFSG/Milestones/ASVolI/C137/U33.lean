@@ -9,6 +9,7 @@ public import CFSG.Milestones.ASVolI.C137.G2Mark
 public import CFSG.Milestones.ASVolI.C137.Setup
 public import CFSG.Quasithin.H13.GoldschmidtC137U33Pt3
 public import CFSG.Quasithin.H13.GoldschmidtC137U33S2Fin
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -79,7 +80,7 @@ theorem burnsideC137_u33_concl4 (hcov : G2NaturalCover) (hnorm : G2DerivedNormal
     rw [Subgroup.mem_normalizer_iff]
     intro y
     have h1 := Subgroup.mem_normalizer_iff.1 (hXU hx) y
-    have h2 := Subgroup.mem_normalizer_iff.1 (burnsideC137_mem_normalizer_centralizer (h.hn hx)) y
+    have h2 := Subgroup.mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem_normalizer (h.hn hx)) y
     simp only [Subgroup.mem_inf]
     rw [h1, h2]
   obtain ⟨f, hfs, hfk, hfaith, hX, hX'⟩ := burnsideC137_u33_marking h E hF hcov hnorm hfacts
@@ -105,7 +106,7 @@ theorem burnsideC137_u33_concl4 (hcov : G2NaturalCover) (hnorm : G2DerivedNormal
   have hidx : (U ⊓ centralizer (L : Set G)).relIndex U = 2 ^ 6 := by
     rw [burnsideC137_relIndex_of_surj h.hVe f hfs hfk', card_ModQ]
     norm_num
-  have hcomm : commV (autI h.hVe L) = ⊤ := commV_autI_eq_top h.hVe hLU h.hVL
+  have hcomm : commV (autI h.hVe L) = ⊤ := H13.A6.A6L74.commV_autI_eq_top_of_commutator h.hVe hLU h.hVL
   have hirr := E.case1i.1.2.2.2
   rw [hcomm] at hirr
   have hirrX : IsIrrSection X (U ⊓ centralizer (L : Set G)) U :=
@@ -183,7 +184,7 @@ theorem burnsideC137_caseU33
   have hC132 : CFSG.Quasithin.ASInputs.AS_C_1_32 :=
     MS93.MRes.asC132_of_descSp4 MS93.S4L.burnsideSp4H_s34RDescSp4
   rcases entry33_or_concl1
-      (FFC.b51IrrInputs_of_ffc asB42_holds asI16Cover_of FFC.asB51NonsplitOffSp4_holds)
+      (FFC.b51IrrInputs_of_ffc asB42_holds H13.VolI.asI16Cover_holds FFC.asB51NonsplitOffSp4_holds)
       asA21SQTKSection asA36NoOddCover_holds hX hSQ hredU hT hprod hL hL2 cfg.hVL' hlie
       cfg.toBaum.hQR cfg.toBaum.hRT with ⟨C, hC0, hCle, hCchar, hCn⟩ | E
   · exact Or.inl ⟨C, hC0, hCle, hCchar, hCn⟩

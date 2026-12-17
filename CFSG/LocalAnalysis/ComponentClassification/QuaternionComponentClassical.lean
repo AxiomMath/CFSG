@@ -113,14 +113,6 @@ theorem map_glFieldEquiv_statedOmega (σ : K ≃+* L) {Q : (ι → K) → K} {Q'
     map_closure_of_iff (glFieldEquiv ι σ) (mem_isometries_iff σ hQ)]
   rfl
 
-theorem statedQuadOdd_comp (σ : K ≃+* L) (n : ℕ) (v : Fin n ⊕ Fin n ⊕ Unit → K) :
-    StatedQuadOdd n L (σ ∘ v) = σ (StatedQuadOdd n K v) := by
-  simp [StatedQuadOdd, map_sum, map_add, map_mul, map_pow]
-
-theorem statedQuadPlus_comp (σ : K ≃+* L) (n : ℕ) (v : Fin n ⊕ Fin n → K) :
-    StatedQuadPlus n L (σ ∘ v) = σ (StatedQuadPlus n K v) := by
-  simp [StatedQuadPlus, map_sum, map_mul]
-
 theorem statedQuadMinus_comp (σ : K ≃+* L) (n : ℕ) (b c : K)
     (v : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2 → K) :
     StatedQuadMinus n L (σ b) (σ c) (σ ∘ v) = σ (StatedQuadMinus n K b c v) := by
@@ -162,14 +154,14 @@ theorem classicalModel_of_statedClassicalModel {X : Type} [Group X]
     obtain ⟨⟨hp, hf, hn, hp2⟩, K, _, _, hK, ⟨e⟩⟩ := h
     let σ := ClassicalModels.finiteFieldEquivGaloisField K p f hf hK
     obtain ⟨e'⟩ := nonempty_statedProj_mulEquiv_of_map_eq σ
-      (map_glFieldEquiv_statedOmega σ (statedQuadOdd_comp σ n))
+      (map_glFieldEquiv_statedOmega σ (Blueprint.EvenSource.statedQuadOdd_map σ n))
     exact ⟨⟨hp, hf, hn, hp2⟩,
       ⟨e.trans (e'.trans (ClassicalModelStatedBridge.omegaModelOddEquiv n _).symm)⟩⟩
   | POmegaPlus =>
     obtain ⟨⟨hp, hf, hn⟩, K, _, _, hK, ⟨e⟩⟩ := h
     let σ := ClassicalModels.finiteFieldEquivGaloisField K p f hf hK
     obtain ⟨e'⟩ := nonempty_statedProj_mulEquiv_of_map_eq σ
-      (map_glFieldEquiv_statedOmega σ (statedQuadPlus_comp σ n))
+      (map_glFieldEquiv_statedOmega σ (Blueprint.EvenSource.statedQuadPlus_map σ n))
     exact ⟨⟨hp, hf, hn⟩,
       ⟨e.trans (e'.trans (ClassicalModelStatedBridge.omegaModelPlusEquiv n _).symm)⟩⟩
   | POmegaMinus =>

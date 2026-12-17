@@ -60,10 +60,6 @@ theorem lat_card (c : LatCert (Perm (Fin n))) (hc : c.check RN.enc = true) (j : 
     Nat.card (Subgroup.closure {g | g ∈ (c.tGens :: c.lat)[j]}) = c.sizes.getD j 0 :=
   c.card_member_idx (rawIsEnc n) (c.closedOK_of_check hc) (c.sizesOK_of_check hc) j hj
 
-theorem card_subgroupOf_of_le {G : Type} [Group G] {H A : Subgroup G} (h : H ≤ A) :
-    Nat.card (H.subgroupOf A) = Nat.card H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 end E2P
 
 end CFSG.Quasithin

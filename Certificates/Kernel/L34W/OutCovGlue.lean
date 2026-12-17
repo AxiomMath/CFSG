@@ -97,9 +97,9 @@ theorem rho_ok {κ : ZMod 4 × ZMod 4} (hκ : κ ∈ kGensB) {r : ℕ} (hr : r <
       !(rT t₀ i₀ == unpack 42 6 (RP (r + 1)) && invar κ i₀) ||
         (c3Case (indexOf (enumBFS 42 gensS 20160).tabs) (enumBFS 42 gensS 20160).tabs κ t₀ i₀ &&
           c4Case κ t₀ i₀ && c5Case κ t₀ i₀)) = true := by
-  rw [allBelow_iff']
+  rw [CFSG.KS.BfsReplay.allBelow_iff]
   intro t ht
-  rw [allBelow_iff']
+  rw [CFSG.KS.BfsReplay.allBelow_iff]
   intro i hi
   cases hmt : (rT t i == unpack 42 6 (RP (r + 1)))
   · rfl

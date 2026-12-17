@@ -123,16 +123,6 @@ section SL
 
 variable {F : Type} [Field F]
 
-theorem unipU_inj {a b c a' b' c' : F} (h : unipU F a b c = unipU F a' b' c') :
-    a = a' ∧ b = b' ∧ c = c' := by
-  have h' := congrArg (fun g : SpecialLinearGroup (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F)) h
-  simp only [coe_unipU] at h'
-  have h01 := congrFun (congrFun h' 0) 1
-  have h12 := congrFun (congrFun h' 1) 2
-  have h02 := congrFun (congrFun h' 0) 2
-  simp at h01 h12 h02
-  exact ⟨h01, h12, h02⟩
-
 theorem mem_unipCenter {g : SpecialLinearGroup (Fin 3) F} :
     g ∈ unipCenter F ↔ ∃ c, unipU F 0 0 c = g := Iff.rfl
 

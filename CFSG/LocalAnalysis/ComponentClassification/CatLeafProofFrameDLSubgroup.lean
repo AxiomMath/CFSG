@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.WeakCT.TwistedRankOne
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofFrameDL
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -90,7 +91,7 @@ theorem weakCT_of_frame_dl_subgroup [Finite F] {t : StatedLieTag} {n p f : ℕ}
       exact ⟨A, Subtype.ext hA⟩
   obtain ⟨Ψ', hsurj, hker, hqs, -, hlie, hblk⟩ := weakCT_of_frame_dl_of_isQuasisimple hCT hL hE
     hdiv hq h2 hdiag hind hsq (X := Gs) (U := fun k => (U k).subgroupOf Gs)
-    (ClassicalInvolution.Models.SymplecticPairs.iSup_subgroupOf_eq_top U)
+    (iSup_subgroupOf_self U)
     (fun i j hne hij hji u hu v hv => Subtype.ext (hcomm i j hne hij hji u.1 hu v.1 hv))
     (ρ := fun k => (ρ k).codRestrict Gs fun A => hρle k ⟨A, rfl⟩) hρ'
     (fun A B h => hρa (congrArg Subtype.val h))

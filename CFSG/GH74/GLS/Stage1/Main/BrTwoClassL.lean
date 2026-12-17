@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Main.BrTwoClassB
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -96,9 +98,9 @@ theorem coset_of_prop72 (hII : II4_4_4_center) (hs : Std4 G z S K₁ K₂)
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_zpow (show Commute t w from htw) k m).eq
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcomm hy
-    rcases eq_one_or_eq_of_mem_zpowers_sq ht2 ha with rfl | rfl <;>
-      rcases eq_one_or_eq_of_mem_zpowers_sq hw2 hb with rfl | rfl
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hy
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 ha with rfl | rfl <;>
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw2 hb with rfl | rfl
     · left
       simp
     · by_cases hw1 : b = 1
@@ -269,7 +271,7 @@ theorem twoClass_core_cfg (hII : II4_4_4_center) (h41 : Prop4_1) (h61 : Prop6_1)
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_zpow (show Commute z u from hzu) k m).eq
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcomm hw
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hw
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     have e : s * (z ^ k * u ^ m) * s⁻¹ = (s * z * s⁻¹) ^ k * (s * u * s⁻¹) ^ m := by
@@ -280,11 +282,11 @@ theorem twoClass_core_cfg (hII : II4_4_4_center) (h41 : Prop4_1) (h61 : Prop6_1)
       (zpow_mem hu_s m)
   ·
     obtain ⟨w₇, hw₇, hde₇⟩ := h72 G z S K₁ K₂ t u q hcfg
-    exact coset_of_prop72 hII hstd (LBar_eq_imgBar hII h41 hstd) hw₇ hde₇
+    exact coset_of_prop72 hII hstd (LBar_eq_pair_of_std4 hII h41 hstd) hw₇ hde₇
   ·
     have hK : K₁ ⊔ K₂ ≤ Cz z := sup_le hM.K₁_le hM.K₂_le
     have hLB : ((K₁ ⊔ K₂).subgroupOf (Cz z)).map (piC z) = LBar z :=
-      (map_K12 hII hstd).trans (LBar_eq_imgBar hII h41 hstd).symm
+      (map_K12 hII hstd).trans (LBar_eq_pair_of_std4 hII h41 hstd).symm
     have huK : u ∈ K₁ ⊔ K₂ := by
       have := ht.u_mem.2
       rwa [hstd.rigidProduct_eq] at this

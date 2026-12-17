@@ -6,6 +6,8 @@ import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.PartOne.S10.NormalPCoreTwoCommutatorThetaComponent
 import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 import CFSG.RankThree.GroupTheory.SteinbergBMSimplePlaneFixedTwoCommutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -88,7 +90,7 @@ theorem exists_zero_thetaComponent_of_inner (hB5 : SelectedPrimeElementsNormaliz
     by_contra hcon
     push Not at hcon
     apply hnc
-    refine (commutator_le_left_of_normalizes hzπ).trans ?_
+    refine (comm_le_of_le_normalizer hzπ).trans ?_
     rintro _ ⟨q, hq, rfl⟩
     exact Subgroup.mem_centralizer_iff.mpr fun j hj => hcon q hq j hj
   have hanc : ∃ j ∈ J, j * π a ≠ π a * j := by

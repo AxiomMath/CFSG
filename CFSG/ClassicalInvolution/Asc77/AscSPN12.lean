@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscSPN11
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Lift
 public import CFSG.ClassicalInvolution.RouteD.TwinYR2SpinGen
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -30,7 +31,7 @@ theorem elementaryGroup_le_of_involution (hodd : Odd (Nat.card F))
     (hN0 : plusSp w ⊓ fr.perp ≠ ⊥) {H : Subgroup (V ≃ₗ[F] V)}
     (hHO : H ≤ TauCeti.QuadraticMap.orthogonalGroup Q) (hH₁ : elemOn Q (plusSp w) ≤ H)
     (hH₂ : elemOn Q fr.perp ≤ H) : elementaryGroup Q ≤ H := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hsp : PolarNondegOn Q fr.span :=
     polarNondegOn_of_isCompl hQ (Frame.isCompl_span_perp fr)
       (fun x hx y hy => polar_perp_of_mem_span fr hx hy)
@@ -105,7 +106,7 @@ theorem spinGroup_eq_fixed_sup_centralizer (hodd : Odd (Nat.card F)) (h5 : 5 ≤
     CFSG.ClassicalInvolution.Balance.fixedGroup α ⊔
       Subgroup.centralizer ({x} : Set (spinGroup Q)) = ⊤ := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hθker : (spinAction Q).ker ≤ Subgroup.center (spinGroup Q) := ker_spinAction_le_center Q
   have hperp_nd : PolarNondegOn Q fr.perp := polarNondegOn_perp hQ fr
   have hperp3 : 3 ≤ Module.finrank F fr.perp := by
@@ -132,7 +133,7 @@ theorem spinGroup_eq_fixed_sup_centralizer (hodd : Odd (Nat.card F)) (h5 : 5 ≤
   have h₂ : elemOn Q fr.perp ≤
       (Subgroup.centralizer ({x} : Set (spinGroup Q))).map (spinAction Q) :=
     elemOn_le_map_centralizer_of_fix hodd h5 hrange hperp_nd hperp3 hθxO
-      (fun y hy => by rw [hx]; exact La_neg_one_of_mem_perp fr hy)
+      (fun y hy => by rw [hx]; exact Balance.Bootstrap.La_neg_one_of_mem_perp fr hy)
   have hHO : ((CFSG.ClassicalInvolution.Balance.fixedGroup α) ⊔
       Subgroup.centralizer ({x} : Set (spinGroup Q))).map (spinAction Q) ≤
         TauCeti.QuadraticMap.orthogonalGroup Q := by
@@ -191,7 +192,7 @@ theorem spinGen_core (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
         {q | q ∈ ψ.range ∧ ψ x * q = q * ψ x})) := by
   classical
   set v : ↥(inducedAutOn ψ.range) := toInducedAutOn ψ.range ⟨s, hs⟩ with hvdef
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have h3 : 3 ≤ Module.finrank F (ι → F) := by omega
   obtain ⟨e, he, hker, hnorm, hcent⟩ := exists_hom_spin hodd hQ h3 hrange ψ hψ
   have hσ : ∀ g : spinGroup Q, spinAction Q g ∈ fr.La.range ⊔ fr.swap.La.range →

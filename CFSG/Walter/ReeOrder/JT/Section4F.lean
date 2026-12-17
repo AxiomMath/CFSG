@@ -3,6 +3,9 @@ module
 public import CFSG.Walter.ReeOrder.JT.Section4E
 public import CFSG.Walter.ReeOrder.JT.Cited
 public import CFSG.Walter.ReeOrder.JT.PSL24
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -102,14 +105,6 @@ theorem nonempty_sup_zpowers_mulEquiv_dihedralGroup {X : Type*} [Group X] [Finit
   rw [hord] at e
   exact ⟨e⟩
 
-theorem eq_one_of_mem_center_of_isSimpleGroup {X : Type*} [Group X] [IsSimpleGroup X]
-    (hnonab : ∃ a b : X, a * b ≠ b * a) {z : X} (hz : ∀ y, z * y = y * z) : z = 1 := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h1 | h1
-  · exact Subgroup.mem_bot.mp (h1 ▸ Subgroup.mem_center_iff.mpr fun y => (hz y).symm)
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    exact hab (Subgroup.mem_center_iff.mp (h1 ▸ Subgroup.mem_top b) a)
-
 namespace IndexTwo
 
 variable {G : Type} [Group G] [Finite G] {h : JTHyp G} {c : Config h} {R : Subgroup G}
@@ -197,7 +192,7 @@ theorem dichotomy
     obtain ⟨P, hP⟩ := hW2.exists_le_sylow
     have := Sylow.unique_of_normal (d.sylow hp hRQ) (hn _)
     have hPV : P = d.sylow hp hRQ := Subsingleton.elim _ _
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
     have h1 : (⟨g * x * g⁻¹, hWM ⟨x, hx, rfl⟩⟩ : d.M) ∈ W.subgroupOf d.M := by
       rw [Subgroup.mem_subgroupOf]
       exact ⟨x, hx, rfl⟩
@@ -333,7 +328,7 @@ theorem eq_one_of_centralizes_psl24 {L : Subgroup X} (eL : L ≃* PSL(2, GaloisF
     have hp := IsSimpleGroup.prime_card (α := L)
     rw [card_of_psl24 eL] at hp
     norm_num at hp
-  have := eq_one_of_mem_center_of_isSimpleGroup hnonab (z := ⟨z, hzL⟩)
+  have := struct_center_trivial hnonab (z := ⟨z, hzL⟩)
     (fun y => Subtype.ext (hz y y.2))
   exact congrArg Subtype.val this
 
@@ -411,7 +406,7 @@ theorem lemma_4_3
       rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
       exact c.toSetup.odd_card_Q hp
     have hKQ := le_of_odd_of_psl24 eL hd hKM hKn hKodd
-    refine mem_normalizer_of_conj_mem fun y hy => hKQ ⟨y, hy, rfl⟩
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => hKQ ⟨y, hy, rfl⟩
 
 theorem lemma_4_4
     (hp : h.p ≠ 2) (hS : SuzukiFourGroupTheorem) :
@@ -511,7 +506,7 @@ theorem lemma_4_4
     obtain ⟨a, ha, b, hb, rfl⟩ := hd.exists_mul (hTM hx)
     have hb2 : b ^ 2 = 1 := by
       have hx2 : (a * b) ^ 2 = 1 := by
-        rw [pow_two]; exact mul_self_of_isKleinFour' c.four hx
+        rw [pow_two]; exact mul_self_of_isKleinFour c.four hx
       rw [(Commute.mul_pow (hd.commute ha hb) 2)] at hx2
       have h1 : a ^ 2 = (b ^ 2)⁻¹ := eq_inv_of_mul_eq_one_left hx2
       have h2 : a ^ 2 = 1 := (Subgroup.disjoint_def.mp hd.2.1) (L.pow_mem ha 2)
@@ -574,12 +569,12 @@ theorem lemma_4_4
   have hTcard : Nat.card (c.T.subgroupOf L) = 2 ^ (Nat.card L).factorization 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTL).toEquiv, c.four.card_four, hL60,
       show (60 : ℕ) = 2 ^ 2 * 15 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     simp
   let T' : Sylow 2 L := Sylow.ofCard (c.T.subgroupOf L) hTcard
   have hσ1 := eq_one_of_mulAut_of_psl24 eL T' (l := ⟨l₀, hl₀⟩) (by rwa [Subgroup.orderOf_mk])
-    (mem_normalizer_of_conj_mem fun x hx => by
+    (CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => by
       change (x : G) ∈ c.T at hx
       change (l₀ * (x : G) * l₀⁻¹) ∈ c.T
       exact hl₀T _ hx) σ

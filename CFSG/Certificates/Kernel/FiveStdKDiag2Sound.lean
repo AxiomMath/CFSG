@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.FiveStdKDiag2
 public import CFSG.Certificates.Kernel.FiveStdKDiagSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.GH74.GLS.LU.Local.FiveStd
 theorem memA_decL {A nA : Nat} {x : E} (h : memA A nA (codeE x) = true) : x ∈ decL (f20 A) nA := by
   obtain ⟨i, hi, he⟩ := memA_iff.1 h
   exact mem_decL.2 ⟨i, hi, by rw [he, decE_codeE]⟩
-
-theorem not_beq_true {a b : Nat} (h : a ≠ b) : (!Nat.beq a b) = true := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 theorem dv_sound {A nA B Mc : Nat} (h : dvOK A nA B Mc = true)
     (hB : ∀ k < Mc, validK (f20 B k) = true) :
@@ -33,7 +29,7 @@ theorem dv_sound {A nA B Mc : Nat} (h : dvOK A nA B Mc = true)
   have hcond : andB (Nat.beq (mulK (f20 B k) (f20 B k)) oneK)
       (andB (!Nat.beq (f20 B k) oneK) (!Nat.beq (f20 B k) zK)) = true := by
     rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true]
-    refine ⟨?_, not_beq_true fun e => h1 ?_, not_beq_true fun e => hz ?_⟩
+    refine ⟨?_, notBeq_of_ne fun e => h1 ?_, notBeq_of_ne fun e => hz ?_⟩
     · rw [← hck, ← codeE_mulE, hττ, codeE_oneE]
       exact Nat.beq_refl _
     · exact codeE_eq_oneK.1 (hck.trans e)

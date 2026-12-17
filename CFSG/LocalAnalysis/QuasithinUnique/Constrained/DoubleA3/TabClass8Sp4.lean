@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabClass8B
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19USp4Syl
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bCent
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

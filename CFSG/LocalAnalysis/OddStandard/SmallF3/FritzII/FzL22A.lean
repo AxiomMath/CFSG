@@ -3,6 +3,7 @@ module
 public import Mathlib.Tactic.Group
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -67,21 +68,17 @@ theorem FzSuz.of_equiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S') (h : F
 
 variable {S : Type} [Group S]
 
-private theorem fzl_conj_center {z : S} (hz : z ∈ center S) (g : S) : g * z * g⁻¹ = z := by
-  rw [Subgroup.mem_center_iff.mp hz g]
-  group
-
-private theorem fzl_center_inv_aux (hS : FzSuz S) {z : S} (hz : z ∈ center S) : z⁻¹ = z :=
+public theorem fzl_center_inv_aux (hS : FzSuz S) {z : S} (hz : z ∈ center S) : z⁻¹ = z :=
   mul_eq_one_iff_inv_eq.mp (hS.center_exp z hz)
 
 theorem fzl_gam_mul_left (hS : FzSuz S) (g g' h : S) : ⁅g * g', h⁆ = ⁅g, h⁆ * ⁅g', h⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, fzl_conj_center (hS.comm_central g' h) g]
+  rw [commutatorElement_mul_left_eq_conj_mul, conj_of_central (hS.comm_central g' h) g]
   exact (Subgroup.mem_center_iff.mp (hS.comm_central g' h) ⁅g, h⁆).symm
 
 theorem fzl_gam_mul_right (hS : FzSuz S) (g h h' : S) : ⁅g, h * h'⁆ = ⁅g, h⁆ * ⁅g, h'⁆ := by
   rw [commutatorElement_mul_right_eq_mul_conj]
   rw [show ⁅g, h⁆ * h * ⁅g, h'⁆ * h⁻¹ = ⁅g, h⁆ * (h * ⁅g, h'⁆ * h⁻¹) by group]
-  rw [fzl_conj_center (hS.comm_central g h') h]
+  rw [conj_of_central (hS.comm_central g h') h]
 
 theorem fzl_gam_symm (hS : FzSuz S) (g h : S) : ⁅g, h⁆ = ⁅h, g⁆ := by
   rw [← commutatorElement_inv]
@@ -127,14 +124,5 @@ theorem fzl_sq_mul_central (hS : FzSuz S) {z : S} (hz : z ∈ center S) (g : S) 
     _ = (g * g) * (z * z) := by group
     _ = (g * g) * 1 := congrArg (fun x => (g * g) * x) (hS.center_exp z hz)
     _ = g * g := mul_one (g * g)
-
-theorem fzl_map_center (α : MulAut S) {z : S} (hz : z ∈ center S) : α z ∈ center S := by
-  rw [Subgroup.mem_center_iff]
-  intro x
-  obtain ⟨y, rfl⟩ := α.surjective x
-  simp only [← map_mul, Subgroup.mem_center_iff.mp hz y]
-
-theorem fzl_center_inv (hS : FzSuz S) {z : S} (hz : z ∈ center S) : z⁻¹ = z :=
-  fzl_center_inv_aux hS hz
 
 end CFSG.OddStandard.SmallF3.FritzII

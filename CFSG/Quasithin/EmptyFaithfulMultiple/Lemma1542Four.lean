@@ -6,6 +6,8 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB513Solvable
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputD14Proof
 public import CFSG.Quasithin.EmptyFaithfulMultiple.InputD15Proof
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -17,43 +19,17 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem le_centralizer_quasithinOmegaOneCenter (T : Subgroup G) :
-    T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-  Subgroup.le_centralizer_iff.mp
-    (((Subgroup.closure_le _).mpr fun _ hz => hz.1 :
-      quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G)).trans inf_le_right)
-
-theorem le_normalizer_inf_centralizer {M V : Subgroup G}
-    (hV : M ≤ Subgroup.normalizer (V : Set G)) :
-    M ≤ Subgroup.normalizer ((M ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (V : Set G), ∀ c ∈ Subgroup.centralizer (V : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro v hv
-    have hv' : g⁻¹ * v * g ∈ V := (Subgroup.mem_normalizer_iff''.mp hg v).mp hv
-    have h := hc _ hv'
-    calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * v * g)) * g⁻¹ := by rw [h]
-      _ = g * c * g⁻¹ * v := by group
-  intro g hg
-  refine B6.mem_normalizer_of_forall_mem (fun c hc => ⟨M.mul_mem (M.mul_mem hg hc.1)
-    (M.inv_mem hg), key g (hV hg) c hc.2⟩) (fun c hc => ?_)
-  have h := key g⁻¹ (inv_mem (hV hg)) c hc.2
-  rw [inv_inv] at h
-  exact ⟨M.mul_mem (M.mul_mem (M.inv_mem hg) hc.1) hg, h⟩
-
 variable [Finite G]
 
 theorem pCoreOf_inf_centralizer_eq {M₀ V : Subgroup G} (hV : IsTwoReducedIn M₀ V) :
     pCoreOf 2 (M₀ ⊓ Subgroup.centralizer (V : Set G)) = pCoreOf 2 M₀ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hn := le_normalizer_inf_centralizer hV.2.1
+  have hn := s14111_le_normalizer_inf_centralizer hV.2.1
   refine le_antisymm ?_ ?_
   · exact le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 _).trans inf_le_left)
       (hn.trans (normalizer_le_normalizer_pCoreOf 2 _)) (pCoreOf_isPGroup 2 _)
   · exact le_pCoreOf_of_le_normalizer 2
-      (le_inf (pCoreOf_le 2 M₀) (MinParabolic.pCoreOf_le_centralizer hV))
+      (le_inf (pCoreOf_le 2 M₀) (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hV))
       (inf_le_left.trans (le_normalizer_pCoreOf 2 M₀)) (pCoreOf_isPGroup 2 M₀)
 
 theorem qhatInt_le_qInt (H V : Subgroup G) (hV : IsElemAbelian 2 V) :
@@ -92,7 +68,7 @@ theorem d11Hyp_of (T : Sylow 2 G) {M₀ M H V : Subgroup G} (hM₀ : InH (T : Su
   have hnorm := (Subgroup.normal_subgroupOf_iff_le_normalizer hNle).mp hNn
   have hloc : IsTwoLocal (Subgroup.normalizer (N : Set G)) :=
     ⟨N, hN1, (pCoreOf_isPGroup 2 M₀).to_le hN, rfl⟩
-  obtain ⟨M'', hM'', hle⟩ := CFSG.Quasithin.exists_maxTwoLocal_ge hloc
+  obtain ⟨M'', hM'', hle⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM''M : M'' = M := hM.2 M'' ⟨hM'', le_sup_left.trans (hnorm.trans hle)⟩
   exact hH.2.1 (hM''M ▸ le_sup_right.trans (hnorm.trans hle))
 
@@ -108,7 +84,7 @@ theorem qhatInt_le_two_of_not_le_pCoreOf (hE213 : InputE213Solvable) {G : Type} 
   have hTH : (T : Subgroup G) ≤ H := hH.1.1
   have hTM : (T : Subgroup G) ≤ M := hTM₀.trans hM₀M
   have hVT : V ≤ T :=
-    (MinParabolic.le_pCoreOf_of_isTwoReduced hV).trans (pCoreOf_two_le_sylow M₀ T hTM₀)
+    (A4.le_pCoreOf_of_isTwoReducedIn hV).trans (pCoreOf_two_le_sylow M₀ T hTM₀)
   have hSyl : IsSylowTwoOf (T : Subgroup G) H := by
     refine A4.isSylowTwoOf_mono ⟨le_top, T.isPGroup, ?_⟩ hTH le_top
     rw [show ((T : Subgroup G).subgroupOf ⊤).index = (T : Subgroup G).index from
@@ -135,7 +111,7 @@ theorem qhatInt_le_two_of_not_le_pCoreOf (hE213 : InputE213Solvable) {G : Type} 
       exact Subgroup.inf_normalizer_le_normalizer_inf
         ⟨le_normalizer_pCoreOf 2 M hg.2, Subgroup.le_normalizer hg⟩
   obtain ⟨A, hAT, hAe, hcub, hnc, hidx⟩ := hE213 G H T (H ⊓ M) V hMP hHsolv
-    (fun p hp hp2 => pRank_le_two_of_pCoreOf_ne_bot_cat hK hH.1.2 hp hp2)
+    (fun p hp hp2 => pRank_le_two_of_pCoreOf_ne_bot hK hH.1.2 hp hp2)
     (charTwo_of_inH hK.2.1 T hH.1) hVT (hTM₀.trans hV.2.1) hV.2.2.1 hVO hVker
   exact qhatOf_autOn_le_two hV.2.2.1 (hAT.trans hTM₀) ((hAT.trans hTM₀).trans hV.2.1) hAe hcub
     hnc hidx
@@ -183,7 +159,7 @@ theorem stmt1542Four_of (hE213 : InputE213Solvable) (h311 : Input311Solvable) {G
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTM₀ : (S : Subgroup G) ≤ M₀ := hM₀.1
   obtain ⟨M₁, M₂, hne, hM₁, hM₂, hCM₁, hCM₂⟩ := hyp.two_centralizer_maximal
-  have hSC := le_centralizer_quasithinOmegaOneCenter (S : Subgroup G)
+  have hSC := le_centralizer_omegaOneCenter_self (S : Subgroup G)
   obtain ⟨M', hM', hM'ne⟩ : ∃ M' : Subgroup G, InM (S : Subgroup G) M' ∧ M' ≠ M := by
     by_cases h₁ : M₁ = M
     · exact ⟨M₂, ⟨hM₂, hSC.trans hCM₂⟩, fun h => hne (h₁.trans h.symm)⟩

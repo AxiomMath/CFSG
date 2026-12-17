@@ -7,6 +7,8 @@ public import CFSG.LieType.SeitzGeneration.NonabHeisThreeCore
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -380,7 +382,7 @@ theorem exists_fourGenWith :
         (suField unitaryFieldData_GF16 unitaryFieldData_GF16.barEquiv) x⁻¹ := by
   have hker : (MulAut.conj : unitarySU 2 2 GF16 3 →* MulAut (unitarySU 2 2 GF16 3)).ker =
       ⊥ := by
-    rw [CFSG.GroupTheory.ker_conj_eq_center, center_eq_bot]
+    rw [UniquenessCase.PartOne.Section8.ker_conj, center_eq_bot]
   have hinj : Function.Injective
       (MulAut.conj : unitarySU 2 2 GF16 3 →* MulAut (unitarySU 2 2 GF16 3)) :=
     (MonoidHom.ker_eq_bot_iff _).mp hker

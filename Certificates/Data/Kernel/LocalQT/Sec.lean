@@ -193,3 +193,10 @@ structure Lay where
 end CFSG.KC.LQT
 
 end
+
+namespace CFSG.KC.LQT.SecS
+
+public theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KC.LQT.SecS

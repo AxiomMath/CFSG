@@ -29,7 +29,7 @@ theorem coe_omegaConj (hQ : Q.Nondegenerate) (s : OGroup Q) (p : ↥(omegaGroup 
     ((omegaConj hQ s p : ↥(omegaGroup hQ)) : OGroup Q) = s * (p : OGroup Q) * s⁻¹ :=
   MulAut.conjNormal_apply s p
 
-private theorem mem_fixSub_omegaConj_iff (hQ : Q.Nondegenerate) {s : OGroup Q} (hss : s * s = 1)
+public theorem mem_fixSub_omegaConj_iff (hQ : Q.Nondegenerate) {s : OGroup Q} (hss : s * s = 1)
     (p : ↥(omegaGroup hQ)) :
     p ∈ fixSub (omegaConj hQ s) ↔ (p : OGroup Q) ∈ (blockHom hss).range := by
   rw [mem_fixSub_iff, range_blockHom hQ hss, Subgroup.mem_centralizer_singleton_iff]
@@ -158,7 +158,7 @@ theorem t5_b5_geom (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)
     rw [hĒeq]
     exact (hEab.1.map φW).subgroupOf (omegaGroup hQ)
   have hzpEl : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers π₀) :=
-    CFSG.Open.isElemAbelian_zpowers (p := 2) (x := π₀) (by rw [pow_two]; exact hπ0_2)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) (x := π₀) (by rw [pow_two]; exact hπ0_2)
   have hcomm : ∀ a ∈ Ē, ∀ b ∈ Subgroup.zpowers π₀, a * b = b * a := by
     intro a _ b hb
     rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two horder0).mp hb with rfl | rfl

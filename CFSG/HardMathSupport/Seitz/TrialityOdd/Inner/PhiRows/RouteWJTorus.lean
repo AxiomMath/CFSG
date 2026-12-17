@@ -24,16 +24,13 @@ variable {L : Type} [Field L]
 @[expose] def invTuple (xy : Fin Tag.G2.rank → Lˣ) : Fin TwistTag.D4.tag.rank → Lˣ :=
   ![xy 0, xy 0, xy 1, xy 0]
 
-theorem prod_rank_d4 {M : Type*} [CommMonoid M] (f : Fin TwistTag.D4.tag.rank → M) :
-    ∏ i, f i = f 0 * f 1 * f 2 * f 3 := Fin.prod_univ_four f
-
 theorem prod_rank_g2 {M : Type*} [CommMonoid M] (f : Fin Tag.G2.rank → M) :
     ∏ i, f i = f 0 * f 1 := Fin.prod_univ_two f
 
 theorem rootChar_invTuple (xy : Fin Tag.G2.rank → Lˣ) (m : Fin TwistTag.D4.tag.rank → ℤ) :
     rootChar (invTuple xy) m = rootChar xy (coinvProj m) := by
   unfold rootChar
-  rw [prod_rank_d4, prod_rank_g2]
+  rw [RankThree.Chevalley.prod_D4, prod_rank_g2]
   change (xy 0) ^ m 0 * (xy 0) ^ m 1 * (xy 1) ^ m 2 * (xy 0) ^ m 3 =
     (xy 0) ^ (m 0 + m 1 + m 3) * (xy 1) ^ m 2
   rw [zpow_add, zpow_add]
@@ -94,7 +91,7 @@ theorem torus_lang_of_char (Fr : L →+* L) {q : ℕ} (hFr : ∀ c, Fr c = c ^ q
   congr 1
   have hchar : ∀ u, rootChar (weylTuple v a') u = rootChar (a * b) u := fun u => by
     obtain ⟨x, rfl⟩ : ∃ x, u = v • x := ⟨v⁻¹ • u, (smul_inv_smul v u).symm⟩
-    rw [rootChar_weylTuple, inv_smul_smul, CTTorus.rootChar_mul, ha',
+    rw [rootChar_weylTuple, inv_smul_smul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ha',
       rootChar_map_tuple Fr (fun i => a (ρ.symm i)) x, ← rootChar_permLattice a ρ.symm x,
       CTTorus.map_units_eq_pow hFr, hM x]
     exact hkey _
@@ -123,7 +120,7 @@ theorem exists_invariant_torus_adjust (Fr : L →+* L) {q : ℕ} (hFr : ∀ c, F
     exact rootChar_invTuple _ _
   rw [rootChar_invTuple, rootChar_invTuple, hb', hproj m]
   have h := hxy (coinvProj m)
-  rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, rootChar_sub, rootChar_zsmul,
+  rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, rootChar_sub, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
     zpow_natCast, mul_inv_eq_iff_eq_mul] at h
   rw [h, mul_comm]
 

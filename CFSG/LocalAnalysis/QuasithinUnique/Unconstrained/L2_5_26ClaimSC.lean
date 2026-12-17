@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.Suzuki
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_26ClaimS8
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_26ClaimTI
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -49,7 +51,7 @@ theorem pow_four_of_conj {SC : Subgroup G} {x : G} (h : ∀ c ∈ CFSG.conjugate
     ∀ s ∈ SC, s ^ 4 = 1 := by
   intro s hs
   have hmem : x⁻¹ * s * x ∈ CFSG.conjugate SC x := by
-    rw [BenderBranch.mem_conjugate_iff]
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     have : x * (x⁻¹ * s * x) * x⁻¹ = s := by group
     rw [this]
     exact hs
@@ -105,8 +107,6 @@ theorem d4_sqrt : ∀ b : DihedralGroup 4, b * b = DihedralGroup.r 2 →
     b = DihedralGroup.r 1 ∨ b = DihedralGroup.r 1 ^ 3 := by
   decide
 
-theorem d4_r1_sq : (DihedralGroup.r 1 : DihedralGroup 4) ^ 2 = DihedralGroup.r 2 := by decide
-
 theorem d4_r1_four : (DihedralGroup.r 1 : DihedralGroup 4) ^ 4 = 1 := by decide
 
 omit [Finite G] in
@@ -133,7 +133,7 @@ theorem exists_V {SC : Subgroup G} (e : ↥SC ≃* DihedralGroup 4) {t : G} (htS
   have hev : e v₀ = DihedralGroup.r 1 := by rw [hv₀, MulEquiv.apply_symm_apply]
   have hv2 : v₀ ^ 2 = tt := by
     apply e.injective
-    rw [map_pow, hev, d4_r1_sq, ha]
+    rw [map_pow, hev, dihedral_four_sq, ha]
   have hv4 : v₀ ^ 4 = 1 := by
     apply e.injective
     rw [map_pow, hev, d4_r1_four, map_one]

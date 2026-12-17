@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NMM11
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -16,20 +17,6 @@ private theorem sd_check : ∀ p q : Fin 8 × Fin 2,
     m11SdMap p ^ 4 = 1 → m11SdMap p ^ 2 ≠ 1 → m11SdMap p * m11SdMap q = m11SdMap q * m11SdMap p →
       m11SdMap q ^ 4 = 1 → ∃ t : Fin 4, m11SdMap q = m11SdMap p ^ t.val := by
   decide +kernel
-
-private theorem card_m11SdS_eq_sylow :
-    Nat.card m11SdS = 2 ^ (Nat.card ↥NativeSporadic.M11).factorization 2 := by
-  rw [card_m11SdS, card_m11_kernel]
-  have hv : multiplicity 2 7920 = 4 := by
-    have h : (7920 : ℕ) = 2 ^ 4 * 495 := by norm_num
-    rw [h, Nat.multiplicity_mul (by norm_num) (by norm_num), Nat.multiplicity_prime_pow]
-    have : multiplicity 2 495 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
-    omega
-  have h2 : (7920 : ℕ).factorization 2 = 4 := by
-    rw [Nat.factorization_def _ Nat.prime_two]
-    exact hv
-  rw [h2]
-  norm_num
 
 theorem m11_mem_zpowers_of_commute {s k : ↥NativeSporadic.M11} (hs : orderOf s = 4)
     (hsk : s * k = k * s) (hk : k ^ 4 = 1) : k ∈ Subgroup.zpowers s := by
@@ -146,28 +133,6 @@ theorem m11_mem_zpowers_of_commute {s k : ↥NativeSporadic.M11} (hs : orderOf s
   rw [hk_eq]
   exact Subgroup.pow_mem _ (Subgroup.mem_zpowers s) _
 
-private theorem center_m11 : Subgroup.center ↥NativeSporadic.M11 = ⊥ := by
-  have hs := (m11Facts).1
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥NativeSporadic.M11) with
-    h | h
-  · exact h
-  · exfalso
-    obtain ⟨x, y, -, hx8, -, hyx⟩ := exists_semidihedral_sylow
-    have hxc : x ∈ Subgroup.center ↥NativeSporadic.M11 := by rw [h]; exact Subgroup.mem_top x
-    have hcomm : y * x = x * y := (Subgroup.mem_center_iff.mp hxc y)
-    have h3 : x ^ 3 = x := by
-      rw [← hyx, hcomm]
-      group
-    have h2 : x ^ 2 = 1 := by
-      have : x ^ 2 * x = 1 * x := by
-        calc x ^ 2 * x = x ^ 3 := by group
-          _ = x := h3
-          _ = 1 * x := by group
-      exact mul_right_cancel this
-    have := orderOf_dvd_of_pow_eq_one h2
-    rw [hx8] at this
-    omega
-
 private theorem zpow_two_mul_cases {Y : Type} [Group Y] {u : Y} (hu : u ^ 4 = 1) (j : ℤ) :
     u ^ (2 * j) = 1 ∨ u ^ (2 * j) = u ^ 2 := by
   obtain ⟨m, hm⟩ : ∃ m : ℤ, j = 2 * m ∨ j = 2 * m + 1 := ⟨j / 2, by omega⟩
@@ -186,7 +151,7 @@ theorem m11_dich {Y : Type} [Group Y]
     (hs : orderOf (ψ s) = 4) (β : MulAut Y) (hβs : β (ψ s) = ψ s) (hβ : β ^ 4 = 1) :
     β ^ 2 = 1 ∨ β ^ 2 = MulAut.conj (ψ s ^ 2) := by
   classical
-  have hsimple : IsSimpleGroup ↥NativeSporadic.M11 := (m11Facts).1
+  have hsimple : IsSimpleGroup ↥NativeSporadic.M11 := (MilestoneAssembly.m11Facts).1
   have hinj : Function.Injective ψ := by
     rw [injective_iff_map_eq_one]
     intro x hx
@@ -237,7 +202,7 @@ theorem m11_dich {Y : Type} [Group Y]
         calc (ψ k) ^ 4 * ψ x = ((ψ k) ^ 4 * ψ x * ((ψ k) ^ 4)⁻¹) * (ψ k) ^ 4 := by group
           _ = ψ x * (ψ k) ^ 4 := by rw [h2]
       exact h3.symm
-    rw [center_m11, Subgroup.mem_bot] at hcen
+    rw [ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot, Subgroup.mem_bot] at hcen
     exact hcen
   have hkz : k ∈ Subgroup.zpowers s := m11_mem_zpowers_of_commute hs4' hsk hk4
   obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp hkz

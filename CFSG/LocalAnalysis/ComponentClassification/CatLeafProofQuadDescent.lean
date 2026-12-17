@@ -19,7 +19,7 @@ variable {τ : Tag} {p : ℕ} [Fact p.Prime] {k : Type} [Field k] [CharP k p]
 theorem rootSL2_mem_adjointGroup
     {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) (A : SL2 k) : rootSL2 τ k β A ∈ adjointGroup τ k := by
   have h : rootSL2 τ k β A ∈ (rootSL2 τ k β).range := ⟨A, rfl⟩
-  rw [range_rootSL2_of_isRoot hβ] at h
+  rw [ExcSelector.range_rootSL2_eq hβ] at h
   exact sup_le (rootSubgroup_le_adjointGroup β) (rootSubgroup_le_adjointGroup (-β)) h
 
 theorem closure_rootSL2_eq_map_pairSpan
@@ -31,7 +31,7 @@ theorem closure_rootSL2_eq_map_pairSpan
   have hmem : ∀ β ∈ S, ∀ A, rootSL2 τ (frobeniusFixedField k p n) β A ∈
       pairSpan τ (frobeniusFixedField k p n) S := fun β hβ A => by
     refine Subgroup.mem_iSup_of_mem β (Subgroup.mem_iSup_of_mem hβ ?_)
-    rw [← range_rootSL2_of_isRoot (hS β hβ)]
+    rw [← ExcSelector.range_rootSL2_eq (hS β hβ)]
     exact ⟨A, rfl⟩
   apply le_antisymm
   · refine (Subgroup.closure_le _).2 ?_
@@ -44,7 +44,7 @@ theorem closure_rootSL2_eq_map_pairSpan
       rfl
   · rw [Subgroup.map_le_iff_le_comap]
     refine iSup₂_le fun β hβ => ?_
-    rw [← range_rootSL2_of_isRoot (hS β hβ)]
+    rw [← ExcSelector.range_rootSL2_eq (hS β hβ)]
     refine range_le_of_uSL_vSL _ (fun c => ?_) (fun c => ?_)
     · rw [Subgroup.mem_comap, baseChangeGL_rootSL2_of_field, LieType.Chevalley.map_uSL]
       exact Subgroup.subset_closure ⟨β, hβ, c, c.2, Or.inl rfl⟩

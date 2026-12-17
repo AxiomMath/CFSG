@@ -224,7 +224,7 @@ private theorem str86_q2_center_eq
   let Q := Q2 L1 L2 S
   let Z := Z2 L1 L2 S
   have hZQle : Z ≤ Q := A4.omegaOneCenterOf_le Q
-  have hZleC : Z ≤ centerOf Q := A4.omegaOneCenterOf_le_centerOf Q
+  have hZleC : Z ≤ centerOf Q := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le Q
   have hCQ : centerOf Q ≤ Q := A4.centerOf_le Q
   have hHQ : H ≤ Subgroup.normalizer (Q : Set G) :=
     (u3H_le_p2 L1 L2 S).trans (le_normalizer_pCoreOf 2 (P2 L1 L2 S))

@@ -123,7 +123,7 @@ private theorem tw2e6_commute_of_commute_coverHom {x y : ↥(TwistedE6.fixedGrou
     simp only [map_mul, map_inv, h.eq]
     group
   have hcent : e ∈ Subgroup.center ↥(TwistedE6.fixedGroup K σ) := by
-    rw [← ker_coverHom hf hK σ hσ]
+    rw [← CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw.ker_coverHom hf hK σ hσ]
     exact hker
   have he0 : e = x * y * x * y := by rw [he, hx', hy']
   have hex : e * x = x * e := (Subgroup.mem_center_iff.1 hcent x).symm
@@ -307,7 +307,7 @@ theorem tw2e6_exists_conj_mem_H_inner (i : Fin 3) {z : ↥(TwistedE6.fixedGroup 
     have hzc : z = x * c := by rw [hcdef]; group
     have hcc : ∀ y, c * y = y * c := by
       have hcZ : c ∈ Subgroup.center ↥(TwistedE6.fixedGroup K σ) := by
-        rw [← ker_coverHom hf hK σ hσ]
+        rw [← CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw.ker_coverHom hf hK σ hσ]
         exact MonoidHom.mem_ker.2 hcπ
       exact fun y => (Subgroup.mem_center_iff.1 hcZ y).symm
     have hmain : ((twistedE6CoverData hf hK σ hσ).nhat (2 : Fin TwistTag.E6.foldedTag.rank))⁻¹ *
@@ -360,7 +360,7 @@ theorem tw2e6_exists_conj_mem_H_inner (i : Fin 3) {z : ↥(TwistedE6.fixedGroup 
       rw [hcπ]
       exact one_mem _
     have hcZ : c ∈ Subgroup.center ↥(TwistedE6.fixedGroup K σ) := by
-      rw [← ker_coverHom hf hK σ hσ]
+      rw [← CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw.ker_coverHom hf hK σ hσ]
       exact MonoidHom.mem_ker.2 hcπ
     have hcc : ∀ y, c * y = y * c := fun y => (Subgroup.mem_center_iff.1 hcZ y).symm
     refine ⟨hatY hf hK σ hσ ν₀ 1 * g₁, ?_⟩
@@ -426,7 +426,7 @@ theorem tw2e6_exists_conj_mem_H_inner (i : Fin 3) {z : ↥(TwistedE6.fixedGroup 
       rw [hcπ]
       exact one_mem _
     have hcZ : c ∈ Subgroup.center ↥(TwistedE6.fixedGroup K σ) := by
-      rw [← ker_coverHom hf hK σ hσ]
+      rw [← CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw.ker_coverHom hf hK σ hσ]
       exact MonoidHom.mem_ker.2 hcπ
     have hcc : ∀ y, c * y = y * c := fun y => (Subgroup.mem_center_iff.1 hcZ y).symm
     have hX₀Y₃ : Commute (hatX hf hK σ hσ ν₀ 1) (hatY hf hK σ hσ ν₃ 1) := by
@@ -508,7 +508,7 @@ theorem tw2e6_exists_conj_mem_H_outer {d : orbitField TwistTag.E6 K σ twN0} (hd
     rw [hcπ]
     exact one_mem _
   have hcZ : c ∈ Subgroup.center ↥(TwistedE6.fixedGroup K σ) := by
-    rw [← ker_coverHom hf hK σ hσ]
+    rw [← CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw.ker_coverHom hf hK σ hσ]
     exact MonoidHom.mem_ker.2 hcπ
   have hcc : ∀ y, c * y = y * c := fun y => (Subgroup.mem_center_iff.1 hcZ y).symm
   refine ⟨hatY hf hK σ hσ twN0 (d⁻¹), ?_⟩
@@ -557,7 +557,7 @@ theorem tw2e6_rep_eq_of_coverHom_eq {k V : Type} [Field k] [AddCommGroup V] [Mod
     rw [hcπ]
     exact one_mem _
   have hcZ : c ∈ Subgroup.center ↥(TwistedE6.fixedGroup K σ) := by
-    rw [← ker_coverHom hf hK σ hσ]
+    rw [← CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisTw.ker_coverHom hf hK σ hσ]
     exact MonoidHom.mem_ker.2 hcπ
   have hcg : ∀ g : ↥(TwistedE6.fixedGroup K σ), ρ c * ρ g = ρ g * ρ c := by
     intro g

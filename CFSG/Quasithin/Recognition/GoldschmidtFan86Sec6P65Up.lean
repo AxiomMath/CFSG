@@ -149,7 +149,7 @@ theorem exists_x0_bound (F : FanTree Γ G) (D : LineData L ℓ j) :
   calc (Subgroup.centralizer ({x₀} : Set G)).relIndex (nbrStab Γ G (ℓ.vert j))
       ≤ ((MulAction.stabilizer G (ℓ.vert (j + 4)) ⊓ MulAction.stabilizer G (ℓ.vert (j - 4))) ⊓
           nbrStab Γ G (ℓ.vert j)).relIndex (nbrStab Γ G (ℓ.vert j)) :=
-        Subgroup.relIndex_le_of_le_left hU (FanTree.relIndex_ne_zero_of_finite _ _)
+        Subgroup.relIndex_le_of_le_left hU (MS93.S512L.relIndex_ne_zero_of_finite _ _)
     _ = (MulAction.stabilizer G (ℓ.vert (j + 4)) ⊓
           MulAction.stabilizer G (ℓ.vert (j - 4))).relIndex (nbrStab Γ G (ℓ.vert j)) :=
         Subgroup.inf_relIndex_right _ _

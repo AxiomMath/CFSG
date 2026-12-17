@@ -8,7 +8,6 @@ public import CFSG.Certificates.Kernel.Spor.SiftRSound
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Misc.ArrBind
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1ModelData
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Cand

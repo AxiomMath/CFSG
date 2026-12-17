@@ -87,7 +87,7 @@ theorem pumpSet_nonempty {N K' : Subgroup G} (hK' : K' ∈ kStarComponents N) {b
   set C := centralizer ({b} : Set G) with hC
   obtain ⟨hY2, -, -, h212, hYr⟩ := pump_facts hK' hbQ hb2
   set Y := twoLayerIn (K' ⊓ C) with hY
-  have hYperf : ⁅Y, Y⁆ = Y := UnbalancedCorr.commutator_eq_of_isPComponent hY2.1 hY2.2
+  have hYperf : ⁅Y, Y⁆ = Y := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hY2.1 hY2.2
   have hYinv : ∃ x ∈ Y, orderOf x = 2 :=
     exists_orderOf_eq_two_of_pRank ((by norm_num : 1 ≤ 2).trans hYr)
   obtain ⟨M, hM, hYM⟩ := exists_not_le_coreActionKernel_of_le_twoLayerIn hYperf
@@ -125,7 +125,7 @@ theorem pumpSet_disjoint {N K' K'' : Subgroup G} (hK' : K' ∈ kStarComponents N
   have hodd' : ¬ 2 ∣ Nat.card ↥⁅Y'', Y'⁆ := by rwa [commutator_comm]
   exact hM''.2 (le_coreActionKernel_of_odd_commutator hM'.1.1
     (h212'.trans (solomonKStarOf_le_twoLayerIn C))
-    (UnbalancedCorr.commutator_eq_of_isPComponent hY'2.1 hY'2.2)
+    (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hY'2.1 hY'2.2)
     (isQuasisimple_quotient_of_isPComponent hY'2.1 hY'2.2) hM'.2 ht'
     (hY''L.trans (map_subtype_le _))
     (hY''L.trans (FooteLit.twoLayerIn_le_normalizer hM'.1.1.1 hM'.1.1.2)) hodd')

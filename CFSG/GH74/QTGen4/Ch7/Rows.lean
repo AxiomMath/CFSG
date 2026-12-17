@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.StatementsCh7
 public import CFSG.GH74.SectionalRank
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -39,22 +40,6 @@ section Golay
 
 open CFSG.Quasithin.G6
 
-theorem card_permMod (n : ℕ) : Nat.card (PermMod n) = 2 ^ n := by
-  rw [Nat.card_congr (Multiplicative.toAdd : PermMod n ≃ (Fin n → ZMod 2)), Nat.card_fun,
-    Nat.card_zmod, Nat.card_eq_fintype_card, Fintype.card_fin]
-
-theorem card_golayC : Nat.card golayC = 4096 := by
-  have h : Nat.card golayC = Nat.card CFSG.Monster.Code.C := by
-    refine Nat.card_congr ?_
-    exact
-      { toFun := fun x => ⟨Multiplicative.toAdd x.1, x.2⟩
-        invFun := fun x => ⟨Multiplicative.ofAdd x.1, x.2⟩
-        left_inv := fun x => rfl
-        right_inv := fun x => rfl }
-  rw [h, Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod,
-    CFSG.Monster.Code.finrank_C]
-  norm_num
-
 theorem card_zpowers_allOnes_le : Nat.card (Subgroup.zpowers (allOnes 24)) ≤ 2 := by
   rw [Nat.card_zpowers]
   refine Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one ?_)
@@ -80,9 +65,6 @@ theorem card_mul_index_ge_half {M : Type*} [Group M] [Finite M] (S K : Subgroup 
     _ ≤ Nat.card (S ⊓ K : Subgroup M) * (S.index * 2) :=
         Nat.mul_le_mul_left _ (h3.trans (Nat.mul_le_mul_left _ hK))
     _ = (2 * Nat.card (S ⊓ K : Subgroup M)) * S.index := by ring
-
-theorem card_multiplicative_zmod_two : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod 2) ≃ ZMod 2), Nat.card_zmod]
 
 theorem pairKer_index_le (x y : Fin 24) : (pairKer x y).index ≤ 2 := by
   let φ : PermMod 24 →* Multiplicative (ZMod 2) := AddMonoidHom.toMultiplicative

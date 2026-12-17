@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartOne.KF4.QPlusCore
 public import CFSG.RankThree.PartOne.KE.PlaneOdd
 public import CFSG.RankThree.PartOne.KE.NativeCyclicF4
 public import CFSG.RankThree.PartOne.KF4.QPlusPerX
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -28,7 +30,7 @@ variable (K : Type) [Field K] [Finite K] {f : ℕ} {p : ℕ}
 theorem qp_entrywise_canonicalRep (f : ℕ) (u : WeylGroup Tag.F4) :
     Units.map (entrywiseHom (iterateFrobenius L 2 f)) (canonicalRep (coxeterSystem Tag.F4) L u) =
       canonicalRep (coxeterSystem Tag.F4) L u := by
-  rw [units_map_entrywiseHom_eq_baseChangeGL_self, CFSG.LieType.Chevalley.baseChangeGL_canonicalRep]
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, CFSG.LieType.Chevalley.baseChangeGL_canonicalRep]
 
 theorem qp_standardize (hK : Nat.card K = 2 ^ f) (hp : p.Prime) (hp3 : 3 < p)
     (g0 : ModGL Tag.F4 L) (hg0C : g0 ∈ adjointGroup Tag.F4 L)
@@ -131,23 +133,6 @@ theorem qp_standardize (hK : Nat.card K = 2 ^ f) (hp : p.Prime) (hp3 : 3 < p)
 
 end Standardize
 
-theorem qp_exists_ne_one_ker {A : Type*} [Group A] [Finite A] {L : Type*} [Field L]
-    {p : ℕ} (hp : p.Prime) (hA : Nat.card A = p ^ 2) (χ : A →* Lˣ) (hχ : ∀ a, χ a ^ p = 1) :
-    ∃ a : A, a ≠ 1 ∧ χ a = 1 := by
-  have : NeZero p := ⟨hp.ne_zero⟩
-  by_contra hcon
-  push Not at hcon
-  have hinj : Function.Injective χ := (injective_iff_map_eq_one χ).2 fun a ha => by
-    by_contra hne
-    exact hcon a hne ha
-  have hle : Nat.card A ≤ Nat.card (rootsOfUnity p L) :=
-    Nat.card_le_card_of_injective (fun a => (⟨χ a, (mem_rootsOfUnity p (χ a)).2 (hχ a)⟩ :
-      rootsOfUnity p L)) fun a b hab => hinj (congrArg Subtype.val hab)
-  have h2 := card_rootsOfUnity L p
-  have hp2 := hp.two_le
-  rw [hA] at hle
-  nlinarith
-
 section Main
 
 variable (K : Type) [Field K] [Finite K] [CharP K 2] {f : ℕ} {p : ℕ}
@@ -243,7 +228,7 @@ theorem f4_qplus_main (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (hp : p.Prime) (h
   have hC : Subgroup.center (adjointGroup .F4 K) = ⊥ := center_adjointGroup_eq_bot
   have hIntinj : Function.Injective
       (MulAut.conj : adjointGroup .F4 K →* MulAut (adjointGroup .F4 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set A₀ : Subgroup (adjointGroup .F4 K) :=
     A.comap (MulAut.conj : adjointGroup .F4 K →* MulAut (adjointGroup .F4 K)) with hA₀
   have hA₀map : A₀.map (MulAut.conj : adjointGroup .F4 K →* MulAut (adjointGroup .F4 K)) = A := by
@@ -275,7 +260,7 @@ theorem f4_qplus_main (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (hp : p.Prime) (h
   let χ : A₀ →* Lˣ :=
     { toFun := fun q => rootChar (β q) α₀
       map_one' := by rw [hβone]; exact CTTorus.rootChar_one α₀
-      map_mul' := fun q q' => by rw [hβmul, CTTorus.rootChar_mul] }
+      map_mul' := fun q q' => by rw [hβmul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul] }
   have hpow : ∀ a ∈ A, a ^ p = 1 := fun a ha =>
     elemPow_eq_one_of_isElementaryAbelian (p := p) (A := A) a ha
   have hχp : ∀ q : A₀, χ q ^ p = 1 := fun q => by
@@ -287,7 +272,7 @@ theorem f4_qplus_main (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (hp : p.Prime) (h
     have h2 : (q : adjointGroup .F4 K) ^ p = 1 := hIntinj (h1.trans (map_one _).symm)
     have h3 : q ^ p = 1 := Subtype.ext h2
     rw [h3, map_one]
-  obtain ⟨q, hq1, hqχ⟩ := qp_exists_ne_one_ker hp hA₀card χ hχp
+  obtain ⟨q, hq1, hqχ⟩ := exists_ne_one_ker hp hA₀card χ hχp
   set x : adjointGroup .F4 K := (q : adjointGroup .F4 K) with hxdef
   have hx1 : x ≠ 1 := fun h => hq1 (Subtype.ext h)
   have hxp : x ^ p = 1 := by

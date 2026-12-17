@@ -60,7 +60,7 @@ theorem semidihedral_odd_core_quotient_simple_odd_index_subgroup {G : Type u} [G
       Sylow.card_eq_multiplicity]
     congr 1
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup R,
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd
         (fun h => (Nat.not_even_iff_odd.mpr hRodd) (even_iff_two_dvd.mpr h)), add_zero]
   let SH : Sylow 2 H := Sylow.ofCard _ hcardS

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallSp6Count
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallSp6Smith
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeSwap
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -67,33 +68,13 @@ theorem exists_ringHom_mul_sq_ne_one [CharP K 2] (hK : 5 ≤ Fintype.card K) (φ
 
 theorem ne_of_mul_eq_one_charTwo {x y : k} (hx : x ≠ 1) (hxy : x * y = 1) : x ≠ y := by
   rintro rfl
-  exact hx (eq_one_of_sq_eq_one_charTwo (by rw [sq, hxy]))
+  exact hx (gmb_eq_one_of_sq_eq_one (by rw [sq, hxy]))
 
 end Characters
 
 section Weyl
 
 variable {n : ℕ} {K : Type} [Field K]
-
-theorem sw_inv_conj_diagHom {i j : Fin n} (hij : i ≠ j) (t : Fin n → Kˣ) :
-    (sw hij)⁻¹ * diagHom n K t * sw hij = diagHom n K (t ∘ Equiv.swap i j) := by
-  have h := sw_conj_diagHom (F := K) hij (t ∘ Equiv.swap i j)
-  have e : (t ∘ Equiv.swap i j) ∘ Equiv.swap i j = t := by
-    funext x
-    simp [Equiv.swap_apply_self]
-  rw [e] at h
-  rw [← h]
-  group
-
-theorem lw_inv_conj_diagHom (c : Fin n) (t : Fin n → Kˣ) :
-    (lw c)⁻¹ * diagHom n K t * lw c = diagHom n K (Function.update t c (t c)⁻¹) := by
-  have h := lw_conj_diagHom (F := K) c (Function.update t c (t c)⁻¹)
-  have e : Function.update (Function.update t c (t c)⁻¹) c
-      ((Function.update t c (t c)⁻¹) c)⁻¹ = t := by
-    rw [Function.update_self, inv_inv, Function.update_idem, Function.update_eq_self]
-  rw [e] at h
-  rw [← h]
-  group
 
 theorem mulSingle_comp_swap [DecidableEq (Fin n)] (i j c : Fin n) (a : Kˣ) :
     (Pi.mulSingle c a : Fin n → Kˣ) ∘ Equiv.swap i j = Pi.mulSingle (Equiv.swap i j c) a := by

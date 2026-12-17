@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L4SvCls3Frame
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GenCell
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -156,7 +157,7 @@ theorem l4_cls3_cent3_std (hF : Nat.card F = 3) {D : GL (Fin 4) F} {d : Fin 4 �
   have _ := hd
   obtain ⟨r, n, hr, hr5, hxn⟩ := hx
   have hodd : Odd (Nat.card F) := by rw [hF]; decide
-  have h2 : (2 : F) ≠ 0 := l4_two_ne_zero_of_odd hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hfixA : proj 4 F l4SgnA ∈ fixSub (conjAut 4 F D * dualAut 4 F) :=
     mem_fixSub.2 (conjAut_dualAut_proj_of_transpose_mul_mul D l4SgnA
       (by rw [hD]; exact l4_sgnA_cong d))

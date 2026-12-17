@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2T_Two
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.NineSixPairFiveDirect
 public import CFSG.GroupTheory.PRankCoprimeQuotient
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.Cases
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

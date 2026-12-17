@@ -44,7 +44,7 @@ theorem scalJoin_inf_kOf :
     exact S.admits_K
   have h1 := (thm211b S.hyp.near hXK hAK).1
   rw [Thm211.scalJoin_cenIn_eq hXK] at h1
-  have h2 := (thm211a hss.toNearAsolvAction hss.semisimple).1
+  have h2 := (Thm211.scalJoin_semisimple hss.toNearAsolvAction hss.semisimple).1
   rw [← h1]
   exact h2
 
@@ -75,7 +75,7 @@ theorem concl_of_k1_eq_bot
     hPle (Subgroup.mem_inf.mpr ⟨hx, hRK hx⟩)
   have := hss.isMulCommutative_fProd
   have hcomm : IsMulCommutative ↥R := Thm210.isMulCommutative_of_le hRle
-  have hAp : IsPGroup p A := CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup p A
+  have hAp : IsPGroup p A := RankThreeCoreUniqueness.Helpers.elementary_isPGroup p A
     H.near.elemAbelian
   have hcop : Nat.Coprime p (Nat.card R) :=
     H.near.nearPSolvable.1.coprime_dvd_right (Subgroup.card_dvd_of_le H.hR)
@@ -93,8 +93,8 @@ theorem concl_of_k1_eq_bot
   have hfac := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_factorization p
     H.near.prime A R hAp hAR hcop
   have hbot := commutator_inf_centralizer_eq_bot H.near.prime hAp hAR hcop
-  refine ⟨⁅R, A⁆, CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing R A hAR,
-    ⟨(CFSG.SignalizerFunctor.Helpers.commutator_le_of_normalizing R A hAR).trans
+  refine ⟨⁅R, A⁆, commutator_le_of_normalized R A hAR,
+    ⟨(commutator_le_of_normalized R A hAR).trans
       (R_le_H R D A), sup_le (sup_le hRB hDB) hAB⟩, ?_, ?_⟩
   · rw [hD₂]
     refine eq_bot_iff.mpr fun x hx => ?_

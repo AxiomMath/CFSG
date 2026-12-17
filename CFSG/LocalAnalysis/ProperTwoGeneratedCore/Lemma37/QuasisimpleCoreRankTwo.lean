@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreRankTwoCovering
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreA0TypeTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -103,6 +104,6 @@ theorem BadLift.quasiImage_ne_top
     refine hWsq _ hy ?_
     calc k⁻¹ * y * k * (k⁻¹ * y * k) = k⁻¹ * (y * y) * k⁻¹⁻¹ := by group
       _ = centralElt J := by
-        rw [hyy, Setting.conj_eq_of_mem_center h.centralElt_mem_center]
+        rw [hyy, conj_of_central h.centralElt_mem_center]
 
 end CFSG.ProperTwoGeneratedCore.Lemma37.QuasisimpleCore

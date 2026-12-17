@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.SP.Local.SPLA
 public import CFSG.GH74.GLS.SP.Local.SPLCtStage
 public import CFSG.GH74.GLS.SP.Local.SPLCtW
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -25,7 +27,7 @@ theorem SPLCtT.t_central (hT : SPLCtT D T T₀ T₁ y) : ∀ c ∈ T, c * D.t = 
 omit [Finite G] in
 theorem SPLCtT.y_not_mem (hs : SPLSetup D.toSPLNot0) (hT : SPLCtT D T T₀ T₁ y) : y ∉ T₀ ⊔ T₁ := by
   intro hy
-  obtain ⟨x₀, hx₀, t₁, ht₁, hyx'⟩ := mem_sup_of_commute hT.T₀_T₁ hy
+  obtain ⟨x₀, hx₀, t₁, ht₁, hyx'⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hT.T₀_T₁ hy
   have hn3 : 3 ≤ D.n := three_le_n D.toSPLNot0 hs.odd_q hs.q_ge
   have hT₀T : T₀ ≤ T := fun c hc => ((hT.T₀_mem c).mp hc).1
   have hyY : y ∈ T₀ ⊔ zpowers y := Subgroup.mem_sup_right (mem_zpowers y)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A76S2e
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -9,23 +10,6 @@ namespace CFSG.Quasithin.H13.L32A.S2.E8
 open CFSG.Open CFSG.Quasithin
 
 variable {G : Type*} [Group G] {A : Subgroup G}
-
-omit [Group G] in
-theorem mem_zpowers_of_sq {X : Type*} [Group X] {v x : X} (hv : v * v = 1) :
-    x ∈ Subgroup.zpowers v ↔ x = 1 ∨ x = v := by
-  constructor
-  · intro hx
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have h2 : v ^ (2 : ℤ) = 1 := by rw [zpow_two, hv]
-    rw [zpow_eq_zpow_emod n h2]
-    rcases Int.emod_two_eq_zero_or_one n with h | h
-    · left
-      rw [h, zpow_zero]
-    · right
-      rw [h, zpow_one]
-  · rintro (h | h) <;> rw [h]
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers v
 
 theorem eq_top_of_transitive (hA : IsElemAbelian 2 A) (h8 : Nat.card A = 8)
     {P : Subgroup (MulAut ↥A)} {v : ↥A} (hv : v ≠ 1)
@@ -77,7 +61,7 @@ theorem eq_top_of_transitive (hA : IsElemAbelian 2 A) (h8 : Nat.card A = 8)
   have hne : ∀ x y : ↥A, y ≠ x → y ≠ x * v →
       (QuotientGroup.mk x : Q) ≠ QuotientGroup.mk y := by
     intro x y hxy hxyv h
-    rw [QuotientGroup.eq, mem_zpowers_of_sq hvv] at h
+    rw [QuotientGroup.eq, mem_zpowers_iff_of_mul_self hvv] at h
     rcases h with h | h
     · exact hxy (by rw [← mul_inv_cancel_left x y, h, mul_one])
     · exact hxyv (by rw [← mul_inv_cancel_left x y, h])
@@ -111,7 +95,7 @@ theorem eq_top_of_transitive (hA : IsElemAbelian 2 A) (h8 : Nat.card A = 8)
     have hmem : (QuotientGroup.mk a : Q) ∈ s := huniv ▸ Finset.mem_univ _
     have key : ∀ r : ↥A, (QuotientGroup.mk a : Q) = QuotientGroup.mk r → a = r ∨ a = r * v := by
       intro r h
-      rw [eq_comm, QuotientGroup.eq, mem_zpowers_of_sq hvv] at h
+      rw [eq_comm, QuotientGroup.eq, mem_zpowers_iff_of_mul_self hvv] at h
       rcases h with h | h
       · left
         rw [← mul_inv_cancel_left r a, h, mul_one]

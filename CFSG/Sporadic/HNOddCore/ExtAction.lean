@@ -1,11 +1,8 @@
 module
 
 public import CFSG.Sporadic.HNOddCore.CRec
-public import Certificates.Certificate2083
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
 

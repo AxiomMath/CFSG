@@ -10,10 +10,6 @@ namespace S153EH60
 
 variable {H B : Type*} [Group H] [Group B]
 
-theorem card_map_mul_card_inf_ker [Finite H] (φ : H →* B) (C : Subgroup H) :
-    Nat.card (C.map φ) * Nat.card ↥(φ.ker ⊓ C) = Nat.card C := by
-  rw [← Subgroup.relIndex_ker, Subgroup.relIndex_mul_card]
-
 theorem inf_eq_bot_of_isPGroup (K D : Subgroup H) (hK : IsPGroup 2 K) (hD : IsPGroup 3 D) :
     K ⊓ D = ⊥ := by
   rw [eq_bot_iff]

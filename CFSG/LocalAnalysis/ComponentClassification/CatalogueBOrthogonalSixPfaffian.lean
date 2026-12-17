@@ -182,3 +182,50 @@ theorem polarized_product (h2 : (2 : K) ≠ 0)
 end Field
 
 end CFSG.ComponentClassification.CatalogueBOrthogonalSix
+
+end
+
+namespace CFSG.StandardType.OrthRestOdd
+open Module
+variable {K : Type} [Field K] [Finite K] [CharP K 2] {W : Type} [AddCommGroup W] [Module K W] [FiniteDimensional K W]
+
+omit [Finite K] [FiniteDimensional K W] in
+public theorem _root_.CFSG.rckFlagOm_polar_self (R : QuadraticForm K W) (w : W) : QuadraticMap.polar R w w = 0 := by
+  rw [QuadraticMap.polar_self, two_smul, CharTwo.add_self_eq_zero]
+
+end CFSG.StandardType.OrthRestOdd
+
+namespace CFSG.StandardType.LIDTwDF
+open Module
+open QuadraticMap
+open scoped Polynomial
+variable {K : Type} [Field K]
+
+public theorem polar_zero_of_sing {V : Type} [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
+    {Y : Submodule K V} (hY : ∀ y ∈ Y, Q y = 0) : ∀ y ∈ Y, ∀ y' ∈ Y, polar Q y y' = 0 :=
+  fun y hy y' hy' => by
+    have h := hY (y + y') (Y.add_mem hy hy')
+    rw [QuadraticMap.map_add (⇑Q), hY y hy, hY y' hy', zero_add, zero_add] at h
+    exact h
+
+end CFSG.StandardType.LIDTwDF
+
+namespace CFSG.StandardType.ChoiceTwoOm
+open Module
+open QuadraticMap
+variable {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] {Q : QuadraticForm K V} [CharP K 2]
+
+public theorem polar_self_eq_zero (x : V) : polar Q x x = 0 := by
+  rw [QuadraticMap.polar_self, two_nsmul, CharTwo.add_self_eq_zero]
+
+end CFSG.StandardType.ChoiceTwoOm
+
+namespace CFSG.StandardType.NoOffOm
+variable {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
+
+omit [Finite K] [CharP K 2] in
+public theorem quad_add (x y : Fin d → K) : Q (x + y) = Q x + Q y + QuadraticMap.polar Q x y := by
+  rw [QuadraticMap.polar]
+  ring
+
+end CFSG.StandardType.NoOffOm

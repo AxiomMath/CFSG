@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,10 +10,6 @@ namespace CFSG.Quasithin.H13.Ch4.NSB
 
 @[expose] def FixesA {n : ℕ} (m : ℕ) (g : Matrix (Fin n) (Fin n) (ZMod 2)) : Prop :=
   ∀ a : Fin n, a.val < m → g.mulVec (Pi.single a 1) = Pi.single a 1
-
-private theorem zmod2_add_self_nsbla : ∀ x : ZMod 2, x + x = 0 := by decide
-
-private theorem zmod2_unit_nsbla : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by decide
 
 private theorem fixesA_entry_nsbla {n m : ℕ} {g : Matrix (Fin n) (Fin n) (ZMod 2)}
     (hg : FixesA m g) (i k : Fin n) (hk : k.val < m) :
@@ -120,7 +118,7 @@ private theorem diag_one_nsbla {n m : ℕ} (hn : n = m + 1) (g : GL (Fin n) (ZMo
     have h2 := congrFun hy mm
     rw [hsum, hd, zero_mul, Pi.single_eq_same] at h2
     exact zero_ne_one h2
-  exact zmod2_unit_nsbla _ hdn
+  exact zmod2_eq_one _ hdn
 
 private theorem mul_self_eq_one_nsbla {n m : ℕ} (M : Matrix (Fin n) (Fin n) (ZMod 2))
     (hM : FixesA m M)
@@ -147,7 +145,7 @@ private theorem mul_self_eq_one_nsbla {n m : ℕ} (M : Matrix (Fin n) (Fin n) (Z
   have hNadd : (M - 1) + (M - 1) = 0 := by
     ext i j
     rw [Matrix.add_apply, Matrix.zero_apply]
-    exact zmod2_add_self_nsbla _
+    exact two_add_self _
   calc M * M = ((M - 1) + 1) * ((M - 1) + 1) := by rw [sub_add_cancel]
     _ = (M - 1) * (M - 1) + ((M - 1) + (M - 1)) + 1 := by noncomm_ring
     _ = 1 := by simp only [hNN, hNadd, zero_add]
@@ -257,5 +255,52 @@ theorem eq_one_of_sq_eq_one_of_odd {X : Type*} [Group X] (x : X) (h2 : x * x = 1
   · rw [h1] at hodd
     have h3 := Nat.odd_iff.mp hodd
     exact absurd h3 (by decide)
+
+end CFSG.Quasithin.H13.Ch4.NSB
+
+end
+
+namespace CFSG.Quasithin.H13.Ch4.NSB
+
+public theorem fixesA_of_centralizes_nsbk {G : Type} [Group G] {T L I K : Subgroup G}
+    {m n j : ℕ} {α : ↥K →* GL (Fin n) (ZMod 2)}
+    {β : ↥(uZero I K) →* Multiplicative (Fin j → Fin n → ZMod 2)}
+    (hequi : ∀ (x : ↥K) (u v : ↥(uZero I K)), (v : G) = x * u * (x : G)⁻¹ → ∀ i : Fin j,
+      Multiplicative.toAdd (β v) i =
+        ((α x : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)).mulVec
+          (Multiplicative.toAdd (β u) i))
+    (hV2 : ∀ a : Fin n, a.val < m → ∃ v : ↥(uZero I K), (v : G) ∈ vV T L ∧
+      ∃ i : Fin j, Multiplicative.toAdd (β v) i = Pi.single a 1)
+    (y : ↥K) (hy : ∀ v ∈ vV T L, v * (y : G) = (y : G) * v) :
+    FixesA m ((α y : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) := by
+  intro a ha
+  obtain ⟨v, hvV, i, hi⟩ := hV2 a ha
+  have hconj : (v : G) = (y : G) * (v : G) * (y : G)⁻¹ := by
+    rw [← hy (v : G) hvV, mul_inv_cancel_right]
+  have h := hequi y v v hconj i
+  rw [hi] at h
+  exact h.symm
+
+end CFSG.Quasithin.H13.Ch4.NSB
+
+namespace CFSG.Quasithin.H13.Ch4.NSB
+
+public theorem lowerBlock2_pow_nsbk {n m : ℕ} (h : n = m + 2) (g : GL (Fin n) (ZMod 2))
+    (hg : FixesA m (g : Matrix (Fin n) (Fin n) (ZMod 2))) (k : ℕ) :
+    FixesA m ((g ^ k : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) ∧
+      lowerBlock2 h ((g ^ k : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) =
+        lowerBlock2 h (g : Matrix (Fin n) (Fin n) (ZMod 2)) ^ k := by
+  induction k with
+  | zero =>
+    simp only [pow_zero, Units.val_one]
+    exact ⟨fixesA_one m, lowerBlock2_one h⟩
+  | succ k ih =>
+    obtain ⟨ih1, ih2⟩ := ih
+    have hmul : ((g ^ (k + 1) : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) =
+        ((g ^ k : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *
+          (g : Matrix (Fin n) (Fin n) (ZMod 2)) := by
+      rw [pow_succ, Units.val_mul]
+    rw [hmul]
+    exact ⟨fixesA_mul ih1 hg, by rw [lowerBlock2_mul h ih1 hg, ih2, pow_succ]⟩
 
 end CFSG.Quasithin.H13.Ch4.NSB

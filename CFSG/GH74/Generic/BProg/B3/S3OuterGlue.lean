@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S3FusionI
 public import CFSG.GH74.Generic.BProg.B1.Lift1
 public import CFSG.GH74.Generic.BProg.B2.TwoA7Geo
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalInvolution.LBalance.Main
+import CFSG.Shared.GH74.Generic.S3.Defs
 
 public section
 
@@ -105,7 +109,7 @@ theorem outerCaseFusion_of_fact (hfact : Lemma302OuterFact) {x : G} {K : Subgrou
   have huord : orderOf u = 2 := orderOf_eq_prime (by rw [sq]; exact hu2) hu1
   set ub : CentralizerBar x := piC x u with hub
   have hub2 : ub * ub = 1 := by rw [hub, ← piC_mul x huC huC, hu2, piC_one]
-  have hub1 : ub ≠ 1 := fun h => hu1 (eq_one_of_piC_eq_one (isPGroup_zpowers_of_involution hu2)
+  have hub1 : ub ≠ 1 := fun h => hu1 (eq_one_of_piC_eq_one (isPGroup_zpowers_of_mul_self hu2)
     (Subgroup.zpowers_le.2 huC) (Subgroup.mem_zpowers u) h)
   have hubord : orderOf ub = 2 := orderOf_eq_prime (by rw [sq]; exact hub2) hub1
   have hout' : ∀ k ∈ Kb, ∃ g ∈ Kb, ub * g * ub⁻¹ ≠ k * g * k⁻¹ := by
@@ -159,17 +163,17 @@ theorem outerCaseFusion_of_fact (hfact : Lemma302OuterFact) {x : G} {K : Subgrou
     refine (le_sSup hLcomp : Lg ≤ pLayerOf 2 _).trans ?_
     have h1 : centralizer ((closure ({x, u} : Set G) : Subgroup G) : Set G) =
         centralizer ({u} : Set G) ⊓ centralizer ((zpowers x : Subgroup G) : Set G) := by
-      rw [B1.centralizer_closure_pair, inf_comm, Subgroup.zpowers_eq_closure,
+      rw [centralizer_closure_pair_eq_inf, inf_comm, Subgroup.zpowers_eq_closure,
         Subgroup.centralizer_closure]
     rw [h1]
-    exact B2.SD.TwoA7Geo.pLayerOf_inf_centralizer_le_two
+    exact Stage2.Signalizer.L52Two.I1.pLayerOf_inf_centralizer_le
       (Subgroup.zpowers_le.2 (mem_centralizer_singleton_iff.mpr hxu))
-      (isPGroup_zpowers_of_involution hx2)
+      (isPGroup_zpowers_of_mul_self hx2)
   have htlay : t ∈ pLayerOf 2 (centralizer ({u} : Set G)) := hbal htL
   set t' : G := g⁻¹ * t * g with ht'
   have hcen : centralizer ({u} : Set G) = Stage1.Thm3.Sec4.cmap g (centralizer ({x} : Set G)) := by
     rw [← hg]
-    exact (Stage1.Thm2.Recip.map_centralizer_singleton_conj x g).symm
+    exact (map_centralizer_singleton_conj x g).symm
   have ht'lay : t' ∈ pLayerOf 2 (centralizer ({x} : Set G)) := by
     have : t ∈ Stage1.Thm3.Sec4.cmap g (pLayerOf 2 (centralizer ({x} : Set G))) := by
       rw [← Stage1.Thm3.Sec4.pLayerOf_cmap, ← hcen]

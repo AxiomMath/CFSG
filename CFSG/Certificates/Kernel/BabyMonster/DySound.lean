@@ -12,6 +12,9 @@ public import Mathlib.Tactic.Bound.Init
 import Mathlib.Algebra.Order.Ring.Nat
 import Mathlib.Algebra.Order.Sub.Basic
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -140,13 +143,9 @@ theorem fld_mul : ∀ (t : Nat) {c b : Nat}, (∀ t, c * fld b t < 65536) →
       have := h (t' + 1)
       rwa [fld_succ] at this)]
 
-theorem shl1 (n : Nat) : Nat.shiftLeft (nat_lit 1) n = 2 ^ n := by
-  rw [Nat.shiftLeft_eq']
-  exact Nat.one_shiftLeft n
-
 theorem rep_eq (x p c : Nat) : rep x p c = x * ((2 ^ (p * c) - 1) / (2 ^ p - 1)) := by
   unfold rep
-  rw [shl1, shl1]
+  rw [bmS_shl, bmS_shl]
   rfl
 
 theorem geom16 (c : Nat) :
@@ -293,11 +292,6 @@ theorem contain_of {Bs : List (List Nat)} {ex : Nat → Nat}
     rw [Fin.lt_def] at hc2
     have := c.2
     exact ih (4370 - c) (by omega) c le_rfl
-
-theorem getD_lt {α : Type} (l : List α) (d : α) {i : Nat} (h : i < l.length) :
-    l.getD i d = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  rfl
 
 theorem getD_app_left (l l' : List Nat) {n : Nat} (h : n < l.length) :
     (l ++ l').getD n 0 = l.getD n 0 := by
@@ -879,10 +873,6 @@ theorem dyElim_sound {e : Nat} (he : e ≤ 8) {Bs : List (List Nat)} (hB : block
   List.rec (motive := fun _ => Nat → Nat → Nat) (fun _ ok => ok)
     (fun blk _ ih j ok => basisIn n ih blk j ok) Bs
 
-theorem forceB_apply (v : Nat) (k : Nat → Nat) : forceB v k = k v := by
-  unfold forceB
-  cases Nat.beq v 0 <;> rfl
-
 theorem basisIn_eq (n : Nat) (K : Nat → Nat → Nat) : ∀ (blk : List Nat) (j ok : Nat),
     basisIn n K blk j ok = K (j + blk.length)
       (if ∀ idx < blk.length, dyRowOK n (j + idx) (blk.getD idx 0) = true then ok else 0)
@@ -892,7 +882,7 @@ theorem basisIn_eq (n : Nat) (K : Nat → Nat → Nat) : ∀ (blk : List Nat) (j
   | b :: blk, j, ok => by
     change forceB (Bool.rec (motive := fun _ => Nat) (nat_lit 0) ok (dyRowOK n j b))
       (fun ok' => basisIn n K blk (Nat.succ j) ok') = _
-    rw [forceB_apply, basisIn_eq n K blk, List.length_cons,
+    rw [BenesW.forceB_eq, basisIn_eq n K blk, List.length_cons,
       show Nat.succ j + blk.length = j + (blk.length + 1) by omega]
     congr 1
     have hiff : (∀ idx < blk.length + 1, dyRowOK n (j + idx) ((b :: blk).getD idx 0) = true) ↔

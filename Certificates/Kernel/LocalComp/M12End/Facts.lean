@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Spor.SiftRSound
 import CFSG.Certificates.Kernel.Common.Harness
 import all Init.Data.Nat.Fold
 import all Init.Data.Range.Basic
+import CFSG.Shared.Certificates.Kernel.Common.Harness
 
 public section
 
@@ -25,9 +26,6 @@ theorem binds : Binds 24 5 M12C.S 12 5 M12C.BP m12S m12BaseArr := by
     decide +kernel
   exact ⟨by norm_num, by norm_num, by norm_num, h.1, h.2.1, h.2.2.1, h.2.2.2⟩
 
-theorem hperm : allN 12 (fun j => permOK 24 5 (mask 5) (24 * 5) (M12C.S j) (M12C.SI j)) = true := by
-  quickRfl
-
 @[expose] noncomputable def pk (t : Array Nat) : Nat := packA 5 t.toList
 
 @[expose] noncomputable def inPA (t : Array Nat) : Bool :=
@@ -40,7 +38,7 @@ theorem inPA_sound {t : Array Nat} (h : inPA t = true) : m12InP m12S t = true :=
   obtain ⟨hc, hs⟩ := (bAnd_iff _ _).1 h2
   have hc' := hc
   simp only [canonK, bAnd_iff] at hc'
-  exact siftK_soundR binds hperm M12C.hl (unpack_eq_of_bindArrK hb)
+  exact siftK_soundR binds M12K.hperm M12C.hl (unpack_eq_of_bindArrK hb)
     (Nat.eq_of_beq_eq_true hc'.2.1) (range_of_canonK hc) hs
 
 theorem allLt_mono {n : Nat} {p q : Nat → Bool} (h : ∀ i < n, p i = true → q i = true)
@@ -48,7 +46,6 @@ theorem allLt_mono {n : Nat} {p q : Nat → Bool} (h : ∀ i < n, p i = true →
   allLt_iff.2 fun i hi => h i hi (allLt_iff.1 hp i hi)
 
 theorem kId : idK 24 5 (mask 5) = true := by quickRfl
-theorem kPid : canonK 24 5 (mask 5) (24 * 5) (pidn 24 5) = true := by quickRfl
 
 theorem bE0 : (Nat.beq m12E0.size E0.ng && allN E0.ng fun k => bindArrK m12E0[k]! 24 5 (E0.G k)) =
     true := by quickRfl

@@ -6,6 +6,7 @@ public import CFSG.RankThree.GF2n.Tim79a34IW
 public import CFSG.RankThree.GF2n.Tim79a34Lemma12
 public import CFSG.RankThree.GF2n.Tim79a34BigBar
 public import CFSG.RankThree.GF2n.Tim79a34BigNatural
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,7 +44,7 @@ theorem bigPQ_comm_of_sup [Finite G] {M V Q P H : Subgroup G} (hc : MinCex M V Q
   · rw [← commutatorElement_inv]
     exact (V ⊓ wOf V H).inv_mem (key q (hPCQ ▸ hq) x hx)
   · obtain ⟨p, hp, c, hcC, rfl⟩ :=
-      CFSG.RankThree.GF2n.exists_mul_of_mem_sup hCN (hPCQ ▸ hq)
+      exists_mul_of_sup hCN (hPCQ ▸ hq)
     calc p * c * a = p * (c * a) := mul_assoc _ _ _
       _ = p * (a * c) := by rw [hCW c hcC a (Subgroup.mem_inf.mp ha).2]
       _ = p * a * c := (mul_assoc _ _ _).symm

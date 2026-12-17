@@ -51,18 +51,6 @@ theorem rckPSL_ht_root_le {m : ℕ} {δ : Fin m → ℤ}
   have := i.isLt; have := j.isLt
   omega
 
-theorem rckPSL_eq_zero_or_one (c : GaloisField 2 1) : c = 0 ∨ c = 1 := by
-  by_cases h : c = 0
-  · exact Or.inl h
-  · refine Or.inr ?_
-    have hcard : Nat.card (GaloisField 2 1) = 2 := by
-      rw [GaloisField.card 2 1 (by norm_num)]; norm_num
-    have hunits : Nat.card (GaloisField 2 1)ˣ = 1 := by
-      rw [Nat.card_units, hcard]
-    have : Subsingleton (GaloisField 2 1)ˣ := (Nat.card_eq_one_iff_unique.mp hunits).1
-    have : (Units.mk0 c h : (GaloisField 2 1)ˣ) = 1 := Subsingleton.elim _ _
-    exact congrArg Units.val this
-
 private lemma rckPSL_four_aux {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
     (hab : a * b = b * a) :
     a * (a * b) = b ∧ b * (a * b) = a ∧ (a * b) * a = b ∧ (a * b) * b = a ∧

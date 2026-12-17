@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2PositionB
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2PositionFusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -18,8 +22,8 @@ theorem exists_conj_eq_mul_twoCentral_E8_of_one_le {G : Type} [Group G] [Finite 
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) :
     ∃ g : G, ∃ z ∈ L, g⁻¹ * t * g = t * z ∧ z ≠ 1 ∧
       ∃ U : Sylow 2 L, ∀ u ∈ (U : Subgroup L), (u : G) * z = z * u := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   rcases Nat.lt_or_ge f 2 with h | h
   · obtain rfl : f = 1 := by omega
     exact exists_conj_eq_mul_twoCentral_E8_two hset (by simpa using hK) e ht hKt
@@ -40,11 +44,11 @@ theorem not_normal_map_oddCore_neighbour_E8_of_one_le {G : Type} [Group G] [Fini
       Nat.card U ≤ 2) :
     ¬ ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))).Normal := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK
+  have := charTwo_of_natCard_eq_two_pow hK
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have htC : t ∈ centralizer (L : Set G) := htK.1
-  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_singleton_of_mem htC
   have hXL : X ≤ L := hXJ.trans (map_subtype_le _)
   have htX : t ∈ centralizer (X : Set G) := centralizer_le hXL htC
   obtain ⟨g, z, hzL, hgz, hz1, hzU⟩ := exists_conj_eq_mul_twoCentral_E8_of_one_le hset hf hK e ht hKt
@@ -65,8 +69,8 @@ theorem not_normal_map_oddCore_neighbour_E8_of_one_le {G : Type} [Group G] [Fini
       (F4Pilot.map_le_centralizer_map e.symm.toMonoidHom
         e7Levi_le_centralizer_posJE8_of_finite)).trans (centralizer_le hXJ)
   exact F4Pilot.not_normal_map_oddCore_centralizer_of_mulEquiv htX ht hDX
-    (F4Pilot.isQuasisimple_open_of_mulEquiv eD isQuasisimple_open_e7Levi)
-    (F4Pilot.center_eq_bot_congr eD center_e7Levi_eq_bot)
+    (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eD isQuasisimple_open_e7Levi)
+    (center_eq_bot_congr eD center_e7Levi_eq_bot)
     ⟨⟨2, derivedSeries_outer_eq_bot_of_mulEquiv (eD.symm.trans (e7LeviEquiv K))
       (exceptional_E_pinned_model_Schreier K).2.1⟩⟩
     (hDL.trans hLt) hsyl hyD hy1 (Or.inr rfl) hP ⟨eP.trans eD⟩

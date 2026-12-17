@@ -5,6 +5,7 @@ public import CFSG.RankThree.SubgroupLists.OrthogonalForms
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CSixThreeOneIrredFive
 import CFSG.RankThree.PartOne.N1322.CaseBasic
 import CFSG.RankThree.PartOne.N1322.CoreHyp
+import CFSG.Shared.RankThree.PartOne.N1322.CoreDefs
 
 public section
 
@@ -54,7 +55,7 @@ theorem polarBilin_formOf_nondegenerate (hp : p ≠ 2) (e : U ≃ₗ[ZMod p] (Fi
   have hsep : ∀ u : U, (∀ v, QuadraticMap.polarBilin (formOf e M) u v = 0) → u = 0 := by
     intro u hu
     have hu0 : e u = 0 := by
-      refine Matrix.Nondegenerate.eq_zero_of_ortho (Matrix.nondegenerate_of_det_ne_zero hMd)
+      refine Matrix.Nondegenerate.eq_zero_of_ortho (Matrix.Nondegenerate.of_det_ne_zero hMd)
         (fun w => ?_)
       have h := hu (e.symm w)
       rw [QuadraticMap.polarBilin_apply_apply, polar_formOf_zf e hMt, e.apply_symm_apply] at h
@@ -240,14 +241,14 @@ theorem autGL_commutator_mem_omegaGL (hp : p ≠ 2) (e : U ≃ₗ[ZMod p] (Fin 3
       neg_one_mul_mem_soGL_zf hG' hGd
     have hT : autGL e h ∈ soGL M := mem_soGL.mpr ⟨hH', hHd⟩
     rw [eq_neg_one_mul_neg_one_mul_zf (autGL e g),
-      commutatorElement_central_mul_left N1322.neg_one_comm ((-1) * autGL e g) (autGL e h)]
+      CFSG.ComponentClassification.UnbalancedGS.SwappedCentralProduct.commutatorElement_central_mul_left N1322.neg_one_comm ((-1) * autGL e g) (autGL e h)]
     exact Subgroup.commutator_mem_commutator hS hT
   · have hS : (-1 : GL (Fin 3) (ZMod p)) * autGL e g ∈ soGL M :=
       neg_one_mul_mem_soGL_zf hG' hGd
     have hT : (-1 : GL (Fin 3) (ZMod p)) * autGL e h ∈ soGL M :=
       neg_one_mul_mem_soGL_zf hH' hHd
     rw [eq_neg_one_mul_neg_one_mul_zf (autGL e g), eq_neg_one_mul_neg_one_mul_zf (autGL e h),
-      commutatorElement_central_mul_left N1322.neg_one_comm ((-1) * autGL e g)
+      CFSG.ComponentClassification.UnbalancedGS.SwappedCentralProduct.commutatorElement_central_mul_left N1322.neg_one_comm ((-1) * autGL e g)
         ((-1) * ((-1) * autGL e h)),
       commutatorElement_mul_central_right N1322.neg_one_comm ((-1) * autGL e g)
         ((-1) * autGL e h)]

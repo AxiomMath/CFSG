@@ -19,9 +19,6 @@ open scoped Matrix
 
 set_option linter.unusedSectionVars false
 
-theorem e8Five_sylow_count : E8FiveSylowCount :=
-  Certificates.certificate14975
-
 section GroupTheory
 
 
@@ -145,18 +142,6 @@ end GroupTheory
 
 section Transport
 
-theorem e8Five_image_rootKernel {K : Type*} [CommRing K] {z z' : Fin Tag.E8.rank → K}
-    {a : WeylGroup Tag.E8} (h : ∀ x, charVal z' (a • x) = charVal z x) :
-    (a • ·) '' rootKernel z = rootKernel z' := by
-  ext β
-  constructor
-  · rintro ⟨α, hα, rfl⟩
-    exact ⟨IsRoot.smul hα.1 a, by rw [h]; exact hα.2⟩
-  · intro hβ
-    refine ⟨a⁻¹ • β, ⟨IsRoot.smul hβ.1 a⁻¹, ?_⟩, smul_inv_smul a β⟩
-    rw [← h, smul_inv_smul]
-    exact hβ.2
-
 theorem e8Five_mem_dualStab_conj {K : Type*} [CommRing K] {z z' : Fin Tag.E8.rank → K}
     {a : WeylGroup Tag.E8} (h : ∀ x, charVal z' (a • x) = charVal z x) (g : WeylGroup Tag.E8) :
     g ∈ dualWeylStabilizer z ↔ a * g * a⁻¹ ∈ dualWeylStabilizer z' := by
@@ -175,7 +160,7 @@ theorem e8Count5_eq_ncard (z : Fin Tag.E8.rank → ZMod 5) :
 
 theorem e8Count5_transport {z z' : Fin Tag.E8.rank → ZMod 5} {a : WeylGroup Tag.E8}
     (h : ∀ x, charVal z' (a • x) = charVal z x) : e8Count5 z' = e8Count5 z := by
-  rw [e8Count5_eq_ncard, e8Count5_eq_ncard, ← e8Five_image_rootKernel h]
+  rw [e8Count5_eq_ncard, e8Count5_eq_ncard, ← KE6.e8_image_rootKernel h]
   exact Set.ncard_image_of_injective _ (MulAction.injective a)
 
 @[expose] def trCol (x : WeylGroup Tag.E8) (z : Fin Tag.E8.rank → ZMod 5) :
@@ -299,7 +284,7 @@ theorem weylMatrix_wordProd_of5 {ω : List (Fin Tag.E8.rank)}
     (h : ∀ j : Fin Tag.E8.rank, ω.foldr (reflect Tag.E8) (Pi.single j 1) = fun i => M i j) :
     weylMatrix ((coxeterSystem Tag.E8).wordProd ω) = M := by
   ext i j
-  rw [weylMatrix_apply, wordProd_smul]
+  rw [weylMatrix_apply, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   exact congrFun (h j) i
 
 theorem weylMatrix_e8FiveG1 : weylMatrix e8FiveG1 = toMat Tag.E8.rank e8FiveG1List :=
@@ -347,7 +332,7 @@ theorem e8Five_ind (i j : ℕ) (h : e8FiveG1 ^ i * e8FiveG2 ^ j = 1) : 5 ∣ i �
 
 theorem factorization_five : (696729600 : ℕ).factorization 5 = 2 := by
   have h : (696729600 : ℕ) = 5 ^ 2 * 27869184 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
@@ -636,7 +621,7 @@ theorem ncard_m40_h0_le : (m40 (e8FiveH 0)).ncard ≤ 24 := by
         Set.ncard_le_ncard hsub (Finset.finite_toSet _)
     _ = ((e8FiveT40 e8FiveFix1).image e8FiveFix1).card := Set.ncard_coe_finset _
     _ ≤ (e8FiveT40 e8FiveFix1).card := Finset.card_image_le
-    _ ≤ 24 := e8Five_sylow_count.1
+    _ ≤ 24 := Certificates.certificate14975.1
 
 theorem ncard_m40_g2_le : (m40 e8FiveG2).ncard ≤ 24 := by
   have hsub : m40 e8FiveG2 ⊆ ↑((e8FiveT40 e8FiveFix2).image e8FiveFix2) := by
@@ -651,7 +636,7 @@ theorem ncard_m40_g2_le : (m40 e8FiveG2).ncard ≤ 24 := by
         Set.ncard_le_ncard hsub (Finset.finite_toSet _)
     _ = ((e8FiveT40 e8FiveFix2).image e8FiveFix2).card := Set.ncard_coe_finset _
     _ ≤ (e8FiveT40 e8FiveFix2).card := Finset.card_image_le
-    _ ≤ 24 := e8Five_sylow_count.2
+    _ ≤ 24 := Certificates.certificate14975.2
 
 theorem bound_h (m : ℕ) (hm : m < 5) :
     (fixSet (e8FiveH m)).ncard ≤ 25 ∨ (m40 (e8FiveH m)).ncard ≤ 24 := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.Sec6Five
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,19 +11,6 @@ open CFSG.Open CFSG.CGT.Timmesfeld75
 open scoped MatrixGroups Matrix
 
 variable {G : Type} [Group G] {T T₁ : Subgroup G} {n : ℕ}
-
-theorem conj_mem_centralizer {g d : G} (hg : g ∈ Subgroup.normalizer (T : Set G))
-    (hd : d ∈ Subgroup.centralizer (T : Set G)) :
-    g * d * g⁻¹ ∈ Subgroup.centralizer (T : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hd ⊢
-  intro t ht
-  have h1 : g⁻¹ * t * g ∈ T := by
-    have := conj_mem_of_mem_normalizer ((Subgroup.normalizer (T : Set G)).inv_mem hg) ht
-    simpa using this
-  have h2 := hd _ h1
-  calc t * (g * d * g⁻¹) = g * ((g⁻¹ * t * g) * d) * g⁻¹ := by group
-    _ = g * (d * (g⁻¹ * t * g)) * g⁻¹ := by rw [h2]
-    _ = g * d * g⁻¹ * t := by group
 
 theorem comm_mem_T {H : Subgroup G} (hHN : H ≤ Subgroup.normalizer (T : Set G))
     (hHnorm : ∀ g ∈ Subgroup.normalizer (T : Set G), ∀ h ∈ H, g * h * g⁻¹ ∈ H)
@@ -40,7 +28,7 @@ theorem comm_mem_T {H : Subgroup G} (hHN : H ≤ Subgroup.normalizer (T : Set G)
     have := H.mul_mem (H.inv_mem hx) h2
     simpa [mul_assoc] using this
   have h3 : x⁻¹ * c⁻¹ * x * c ∈ Subgroup.centralizer (T : Set G) := by
-    have h4 := conj_mem_centralizer hxinvN ((Subgroup.centralizer (T : Set G)).inv_mem hc)
+    have h4 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxinvN ((Subgroup.centralizer (T : Set G)).inv_mem hc)
     have := (Subgroup.centralizer (T : Set G)).mul_mem h4 hc
     simpa using this
   have := Subgroup.mem_inf.2 ⟨h1, h3⟩

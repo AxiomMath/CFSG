@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.A1cRank
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Recognition.F112WLocal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -170,7 +171,7 @@ theorem amalgamHypV_thesis (h : Hyp111R L1 L2 S) {Z : Subgroup G}
   have hCP : P ⊓ Subgroup.centralizer (conjClosure Z P : Set G) ≤ P := inf_le_left
   have hCnorm : P ≤ Subgroup.normalizer
       ((P ⊓ Subgroup.centralizer (conjClosure Z P : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer (hPN.trans (normalizer_le_normalizer_centralizer _))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hPN.trans (normalizer_le_centralizer_normalizer _))
   have hT := inf_eq_pCoreOf_of_quotient hSP hCP hCnorm hPL2 hX hCN
   refine { toAmalgamHyp := hA, reduced := hred, cT := ?_ }
   rw [← hT, ← inf_assoc, inf_eq_left.mpr hSP.1]
@@ -201,13 +202,13 @@ theorem isNaturalS3_thesis (h : Hyp111R L1 L2 S) {Z : Subgroup G}
     exact inf_le_inf_left L2 (Subgroup.centralizer_le (conjClosure_mono le_rfl le_sup_left))
   have hL2P : L2 ≤ P := le_sup_left
   have h6 : 6 ∣ Nat.card (autOn L2 V) := by
-    rw [card_autOn_eq_relIndex (hL2P.trans hPN), ← relIndex_pCoreOf_eq_six hperm]
+    rw [AutOn.card_autOn_eq_relIndex (hL2P.trans hPN), ← relIndex_pCoreOf_eq_six hperm]
     exact Subgroup.relIndex_dvd_of_le_left L2 hCV
   have hdvd : Nat.card (autOn L2 V) ∣ Nat.card (autOn P V) :=
     Subgroup.card_dvd_of_le (autOn_le_autOn V hL2P)
   have hle : Nat.card (autOn P V) ≤ 6 := card_subgroup_mulAut_le_six hV4 _
   have hpos : 0 < Nat.card (autOn P V) := by
-    rw [card_autOn_eq_relIndex hPN]
+    rw [AutOn.card_autOn_eq_relIndex hPN]
     exact Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
   have h6' : 6 ∣ Nat.card (autOn P V) := h6.trans hdvd
   have : Nat.card (autOn P V) = 6 := by
@@ -216,7 +217,7 @@ theorem isNaturalS3_thesis (h : Hyp111R L1 L2 S) {Z : Subgroup G}
     · omega
     · omega
   refine ⟨hV4, ?_⟩
-  rw [← card_autOn_eq_relIndex hPN]
+  rw [← AutOn.card_autOn_eq_relIndex hPN]
   exact this
 
 end F112J2

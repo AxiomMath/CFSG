@@ -3,6 +3,9 @@ module
 public import CFSG.CharacterTheory.Semidihedral.FourPointPresentation
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -37,8 +40,6 @@ theorem mem_fourKlein (g : Perm (Fin 4)) :
 theorem double_transposition_mem_fourKlein :
     swap (0 : Fin 4) 1 * swap 2 3 ∈ fourKlein := (mem_fourKlein _).2 (Or.inr (Or.inl rfl))
 
-theorem double_transposition_ne_one : swap (0 : Fin 4) 1 * swap 2 3 ≠ 1 := by decide
-
 theorem adjacent_swaps_ab_cube : (swap (0 : Fin 4) 1 * swap 1 2) ^ 3 = 1 := by decide
 
 theorem adjacent_swaps_bc_cube : (swap (1 : Fin 4) 2 * swap 2 3) ^ 3 = 1 := by decide
@@ -70,23 +71,6 @@ theorem ne_one_of_order_two (x : H) (hx : orderOf x = 2) : x ≠ 1 := by
   have h' := orderOf_eq_one_iff.mpr h
   omega
 
-theorem mem_zpowers_order_two_iff (z x : H) (hz : orderOf z = 2) :
-    x ∈ Subgroup.zpowers z ↔ x = 1 ∨ x = z := by
-  classical
-  have hfin : IsOfFinOrder z := orderOf_pos_iff.mp (by omega)
-  rw [hfin.mem_zpowers_iff_mem_range_orderOf, hz]
-  simp only [Finset.mem_image, Finset.mem_range]
-  constructor
-  · rintro ⟨n, hn, h⟩
-    have hn' : n = 0 ∨ n = 1 := by omega
-    rcases hn' with rfl | rfl
-    · exact Or.inl (by simpa only [pow_zero] using h.symm)
-    · exact Or.inr (by simpa only [pow_one] using h.symm)
-  · intro h
-    rcases h with h | h
-    · exact ⟨0, by decide, (pow_zero z).trans h.symm⟩
-    · exact ⟨1, by decide, (pow_one z).trans h.symm⟩
-
 theorem image_z_eq_one (z : H) (pi : H →* Perm (Fin 4))
     (hker : pi.ker = Subgroup.zpowers z) : pi z = 1 := by
   exact MonoidHom.mem_ker.mp (hker.symm ▸ Subgroup.mem_zpowers z)
@@ -117,12 +101,6 @@ theorem card_eq_48 (z : H) (hz : orderOf z = 2) (pi : H →* Perm (Fin 4))
     rfl
   rw [hker, Nat.card_zpowers, hz, hperm] at hc
   exact hc.symm
-
-theorem quaternion_square_one_iff (q : QuaternionGroup 2) :
-    q ^ 2 = 1 ↔ q = 1 ∨ q = QuaternionGroup.a 2 := by
-  have h : ∀ q : QuaternionGroup 2,
-      q ^ 2 = 1 ↔ q = 1 ∨ q = QuaternionGroup.a 2 := by decide
-  exact h q
 
 theorem quaternion_square_of_ne (q : QuaternionGroup 2)
     (h1 : q ≠ 1) (h2 : q ≠ QuaternionGroup.a 2) : q ^ 2 = QuaternionGroup.a 2 := by
@@ -163,7 +141,7 @@ theorem disjoint_lifts_square (z : H) (hz : orderOf z = 2)
     (quaternion_square_one_iff (e zk)).mp hez_sq |>.resolve_left hez_ne
   have hximage : pi (a * c) ≠ 1 := by
     rw [map_mul, ha, hc]
-    exact double_transposition_ne_one
+    exact swap_mul_swap_ne_one
   have hex1 : e xk ≠ 1 := by
     intro h
     have hk : xk = 1 := e.injective (h.trans e.map_one.symm)

@@ -8,6 +8,8 @@ import CFSG.LargeExtraspecial.OrthoF2PairsCases
 import CFSG.LargeExtraspecial.S12Five
 import CFSG.LargeExtraspecial.AS35QCoLin
 import CFSG.LinearAlgebra.F2PlaneMaps
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -101,8 +103,8 @@ theorem rhoLin_mul_self_eq_one_of_forall_commSpace (S : Setting z E F) {D : Set 
   rw [map_sub] at h
   show c (c u) = u
   have h2 : c (c u) = (c u - u) + c u := sub_eq_iff_eq_add.mp h
-  rw [h2, sub_eq_add_neg, CFSG.LargeExtraspecial.OrthoF2.vec_neg u, add_assoc, add_comm u (c u),
-    ← add_assoc, CFSG.LargeExtraspecial.OrthoF2.vec_add_self, zero_add]
+  rw [h2, sub_eq_add_neg, neg_eq_self' u, add_assoc, add_comm u (c u),
+    ← add_assoc, f2_add_self, zero_add]
 
 theorem centerIn_Xsub_eq_bot_of_threeFourPlus (S : Setting z E F) {a : G} {w : ℕ}
     (h : Sec3Hyp S a w)
@@ -162,9 +164,9 @@ theorem centerIn_Xsub_eq_bot_of_threeFourPlus (S : Setting z E F) {a : G} {w : �
   have hallE : ∀ α' ∈ Eset S a, ∀ w ∈ commSpace (rhoLin S α'), rhoLin S ζ w = w := by
     intro α' hα' w hw
     obtain ⟨x, hx, rfl⟩ := (hclass α₀ hα₀ α').mp hα'
-    rw [rhoLin_conj, CFSG.LargeExtraspecial.AS35QCo.commSpace_conj, Submodule.mem_map] at hw
+    rw [rhoLin_conj, LargeExtraspecial.DW.Insp.commSpace_conj, Submodule.mem_map] at hw
     obtain ⟨y, hy, rfl⟩ := hw
-    rw [LinearEquiv.coe_coe, ← mul_apply_eq_comp, hcomm x hx, mul_apply_eq_comp,
+    rw [LinearEquiv.coe_toLinearMap, ← mul_apply_eq_comp, hcomm x hx, mul_apply_eq_comp,
       hall y hy]
   have hsq : rhoLin S ζ * rhoLin S ζ = 1 :=
     rhoLin_mul_self_eq_one_of_forall_commSpace S (D := Eset S a) hζX

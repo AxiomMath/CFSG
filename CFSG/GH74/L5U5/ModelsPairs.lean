@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.L5U5.ModelsInvolution
 public import CFSG.ClassicalInvolution.WeakCT.Standard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -23,39 +24,21 @@ theorem e4_symm_two : e4.symm (2 : Fin 4) = Sum.inr 0 := rfl
 
 theorem e4_symm_three : e4.symm (3 : Fin 4) = Sum.inr 1 := rfl
 
-theorem blk4_apply (X Y : Matrix (Fin 2) (Fin 2) F) (a b : Fin 4) :
-    blk4 X Y a b = fromBlocks X 0 0 Y (e4.symm a) (e4.symm b) := rfl
-
 theorem blockMat_four_zero (A : Matrix (Fin 2) (Fin 2) F) : blockMat 4 0 A = blk4 A 1 := by
   ext a b
   fin_cases a <;> fin_cases b <;>
-    simp [blockMat_apply, blk4_apply, e4_symm_zero, e4_symm_one, e4_symm_two, e4_symm_three]
+    simp [blockMat_apply, CFSG.GH74.GLS.Stage2.Final.ModelBlock.blk4_entry, e4_symm_zero, e4_symm_one, e4_symm_two, e4_symm_three]
 
 theorem blockMat_four_two (A : Matrix (Fin 2) (Fin 2) F) : blockMat 4 2 A = blk4 1 A := by
   ext a b
   fin_cases a <;> fin_cases b <;>
-    simp [blockMat_apply, blk4_apply, e4_symm_zero, e4_symm_one, e4_symm_two, e4_symm_three]
+    simp [blockMat_apply, CFSG.GH74.GLS.Stage2.Final.ModelBlock.blk4_entry, e4_symm_zero, e4_symm_one, e4_symm_two, e4_symm_three]
 
 end BlockMat
 
 section Transport
 
 variable {F : Type} [Field F]
-
-theorem linearBlockStandardPair_map' {X Y : Type} [Group X] [Group Y] {W U V : Subgroup X}
-    (h : LinearBlockStandardPair F W U V) (φ : X →* Y) (hφ : Function.Injective φ) :
-    LinearBlockStandardPair F (W.map φ) (U.map φ) (V.map φ) := by
-  obtain ⟨θ, c, hrange, hker, h'⟩ := h
-  refine ⟨φ.comp θ, c, ?_, ?_, ?_⟩
-  · rw [MonoidHom.range_comp, hrange]
-  · rwa [MonoidHom.ker_comp_of_injective θ φ hφ]
-  · rcases h' with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · left
-      rw [← Subgroup.map_map, ← Subgroup.map_map, h1, h2]
-      exact ⟨rfl, rfl⟩
-    · right
-      rw [← Subgroup.map_map, ← Subgroup.map_map, h1, h2]
-      exact ⟨rfl, rfl⟩
 
 theorem weakCTSystem_map_equiv {X Y : Type} [Group X] [Group Y] {n : ℕ}
     {U : Fin n → Subgroup X} {W : Fin n → Fin n → Subgroup X} (h : WeakCTSystem F n U W)
@@ -70,7 +53,7 @@ theorem weakCTSystem_map_equiv {X Y : Type} [Group X] [Group Y] {n : ℕ}
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_mul, ← map_mul, h.comm i j hij x hx y hy]
-  pair i j hj := linearBlockStandardPair_map' (h.pair i j hj) e.toMonoidHom e.injective
+  pair i j hj := ClassicalInvolution.Models.linearBlockStandardPair_map (h.pair i j hj) e.toMonoidHom e.injective
   gen := by
     rw [← Subgroup.map_iSup, h.gen]
     exact Subgroup.map_top_of_surjective _ e.surjective
@@ -181,9 +164,6 @@ theorem blockMat_neg_one_comm (m i j : ℕ) :
   funext a
   exact mul_comm _ _
 
-theorem coe_neg_one_sl2 : ((-1 : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = -1 := by
-  rw [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]
-
 theorem blockSL2_neg_one_comm (i j : Fin 3) :
     blockSL2 F 3 i (-1) * blockSL2 F 3 j (-1) = blockSL2 F 3 j (-1) * blockSL2 F 3 i (-1) := by
   apply Subtype.ext
@@ -266,7 +246,7 @@ theorem exists_system_lin {K : Type} [Group K] (hF : Nat.card F % 4 = 3)
       z₃ ∈ J₃ ∧ orderOf z₃ = 2 ∧ y * z₃ = z₃ * y ∧ x * y * z₃ = z₃ * (x * y) ∧
       ¬ (∀ b ∈ J₃, y * b = b * y) := by
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-  have h2 := two_ne_zero_of_odd_card (F := F) hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (F := F) hodd
   have hfr := isFrame_of_model (ModelData.lin F) h2 e (lin_sl2_equiv_H2 F)
   let Φ : SL(4, F) ≃* K := (specialLinearGroupEquivStatedSL 4 F).trans e.symm
   have hsys := weakCTSystem_map_equiv (weakCTSystem_standard (K := F) 3) Φ

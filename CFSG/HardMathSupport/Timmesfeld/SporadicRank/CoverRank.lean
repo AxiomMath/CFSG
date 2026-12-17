@@ -16,13 +16,6 @@ section
 
 variable {X : Type} [Group X] {p : ℕ} [Fact p.Prime]
 
-theorem actsBy_unique (D : ModuleSpec X p) {x : X} {A A' : Matrix (Fin D.n) (Fin D.n) (ZMod p)}
-    (h : ActsBy D x A) (h' : ActsBy D x A') : A = A' := by
-  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  ext k i
-  have := D.elt_injective ((h i).symm.trans (h' i))
-  exact congrFun this k
-
 omit [Fact p.Prime] in
 theorem commute_span (D : ModuleSpec X p) {x : X} (h : ∀ i, x * D.a i = D.a i * x) :
     ∀ a ∈ D.span, x * a = a * x := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Native.ONTripleSig
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.NormalizesFive
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public noncomputable section
 
@@ -23,7 +25,7 @@ theorem threePrime_card_dvd_eight {j : ℕ} (hj : j < 2) (B : Subgroup (Perm (Fi
   have h40 : Nat.card B ∣ 40 := by
     have h360 : Nat.card B ∣ 360 := by
       have := Subgroup.card_dvd_of_le hBA
-      rwa [card_alt_six] at this
+      rwa [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
     have hc : Nat.Coprime (Nat.card B) 9 := by
       have : Nat.Coprime (Nat.card B) 3 :=
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h3).symm

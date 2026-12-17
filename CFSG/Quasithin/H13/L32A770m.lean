@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A770l
 public import CFSG.Quasithin.H13.L32A770k
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,7 +26,7 @@ theorem gen_not_mem_u0 (h : Hyp147 G T L V) (hF : HypF98 T V L (fsuV1 T V) V (hz
   intro hm
   apply N.zα_not_le_u0 hF h68 h
   intro w hw
-  rcases eq_one_or_eq_of_card_two (card_zα (g := g) (k := k) hF) hzα hzα1 w hw with rfl | rfl
+  rcases card_two_cases (card_zα (g := g) (k := k) hF) hzα hzα1 w hw with rfl | rfl
   · exact one_mem _
   · exact hm
 
@@ -36,9 +37,9 @@ theorem mem_normalizer_E (hF : HypF98 T V L (fsuV1 T V) V (hz T V)) {z zα n : G
     (hnzα : n * zα * n⁻¹ ∈ fsuV1 T V ⊔ conjSub ((k : G) * g) (fsuV1 T V)) :
     n ∈ Subgroup.normalizer
       ((fsuV1 T V ⊔ conjSub ((k : G) * g) (fsuV1 T V) : Subgroup G) : Set G) := by
-  have hgen := eq_one_or_eq_of_card_two hF.card_V₁ hz0 hz1
-  have hgenα := eq_one_or_eq_of_card_two (card_zα (g := g) (k := k) hF) hzα hzα1
-  rw [← conjSub_eq_self_iff]
+  have hgen := card_two_cases hF.card_V₁ hz0 hz1
+  have hgenα := card_two_cases (card_zα (g := g) (k := k) hF) hzα hzα1
+  rw [← ASVolI.burnsideF437_conjSub_eq_iff]
   refine conjSub_eq_of_le ?_
   rw [conjSub_sup]
   refine sup_le ?_ ?_
@@ -69,12 +70,12 @@ theorem normalizer_inf_eq (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Th
   have hzαu := N.gen_not_mem_u0 h hF h68 hzα hzα1
   have hzu : z ∈ u0 T V := fsuV1_le_u0 h hMod hz0
   have hne : zα ≠ z := fun e => hzαu (e ▸ hzu)
-  have hgenα := eq_one_or_eq_of_card_two (card_zα (g := g) (k := k) hF) hzα hzα1
+  have hgenα := card_two_cases (card_zα (g := g) (k := k) hF) hzα hzα1
   have hcE := N.isPGroup_cE h hMod h63 hF h1222 h1332 h1334 h68 h2
   have hZU := N.zα_le_U h hMod h63 hF h1222 h1332 h1334 h2
   have hzαU := hZU hzα
   have hzU : z ∈ fsuU T V := centralizerMod_le_left _ _ _ hzu
-  obtain ⟨hUc, hUe⟩ := F7.isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
+  obtain ⟨hUc, hUe⟩ := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
   have hzz : z * z = 1 := by rw [← sq]; exact hUe z hzU
   have hTH : T ≤ hz T V := hF.T_le_H
   have hP : IsPGroup 2 ↥(hz T V ⊓ Subgroup.normalizer (E : Set G)) := by
@@ -120,8 +121,8 @@ theorem normalizer_inf_eq (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Th
     simpa using h2
   refine le_antisymm ?_ (le_inf hTH hTE)
   refine le_of_isPGroup_of_le_normalizer h hP fun t ht => ?_
-  rw [← conjSub_eq_self_iff, conjSub_inf, conjSub_eq_self_iff.mpr
-    (Subgroup.le_normalizer (hTH ht)), ← conjSub_normalizer, conjSub_eq_self_iff.mpr (hTE ht)]
+  rw [← ASVolI.burnsideF437_conjSub_eq_iff, conjSub_inf, ASVolI.burnsideF437_conjSub_eq_iff.mpr
+    (Subgroup.le_normalizer (hTH ht)), ← conjSub_normalizer, ASVolI.burnsideF437_conjSub_eq_iff.mpr (hTE ht)]
 
 theorem relIndex_T_X (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_63)
     (hF : HypF98 T V L (fsuV1 T V) V (hz T V)) (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
@@ -142,7 +143,7 @@ theorem relIndex_T_X (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7
   have hne : zα ≠ z := fun e => hzαu (e ▸ hzu)
   have hZU := N.zα_le_U h hMod h63 hF h1222 h1332 h1334 h2
   have hzU : z ∈ fsuU T V := centralizerMod_le_left _ _ _ hzu
-  obtain ⟨hUc, hUe⟩ := F7.isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
+  obtain ⟨hUc, hUe⟩ := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
   have hzz : z * z = 1 := by rw [← sq]; exact hUe z hzU
   have hcom : z * zα = zα * z := hUc z hzU zα (hZU hzα)
   have hNHE := N.normalizer_inf_eq h hMod h63 hF h1222 h1332 h1334 h68 h2 hTE
@@ -176,7 +177,7 @@ theorem relIndex_T_X (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7
       have hxH : (x : G) ∈ hz T V := by
         rw [Subgroup.mem_centralizer_iff]
         intro v hv
-        rcases eq_one_or_eq_of_card_two hF.card_V₁ hz0 hz1 v hv with rfl | rfl
+        rcases card_two_cases hF.card_V₁ hz0 hz1 v hv with rfl | rfl
         · group
         · calc v * (x : G) = (x : G) * v * (x : G)⁻¹ * x := by rw [hx]
             _ = (x : G) * v := by group
@@ -254,10 +255,10 @@ theorem comm_zα_of_normal (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : T
   have hne : zα ≠ z := fun e => hzαu (e ▸ hzu)
   have hZU := N.zα_le_U h hMod h63 hF h1222 h1332 h1334 h2
   have hzU : z ∈ fsuU T V := centralizerMod_le_left _ _ _ hzu
-  obtain ⟨hUc, hUe⟩ := F7.isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
+  obtain ⟨hUc, hUe⟩ := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
   have hzz : z * z = 1 := by rw [← sq]; exact hUe z hzU
   have hcom : z * zα = zα * z := hUc z hzU zα (hZU hzα)
-  have hgenα := eq_one_or_eq_of_card_two (card_zα (g := g) (k := k) hF) hzα hzα1
+  have hgenα := card_two_cases (card_zα (g := g) (k := k) hF) hzα hzα1
   obtain ⟨a, haQ, haz⟩ := N.exists_a h hMod h63 hF h1222 h1332 h1334 h13314 h68 h69 h2 hz0 hz1
     hzα hzα1
   have haα : a⁻¹ * zα * a = zα := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU1Normal2
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

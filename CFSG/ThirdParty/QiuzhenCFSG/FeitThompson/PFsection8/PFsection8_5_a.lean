@@ -20,34 +20,7 @@ universe u
   typePDefinitionData M MF U W1 W2 →
     section8FittingSubgroup M = MF ⊔ subgroupCentralizerIn U MF
 
-/-- Peterfalvi `(8.5)(b)`. -/
-
-
-private theorem section12ComplementIn_isComplement'_subgroupOf
-    {G : Type u} [Group G] [Finite G]
-    {M MF U : Subgroup G}
-    (hcomp : section12ComplementIn M MF U)
-    [hMFNormal : (MF.subgroupOf M).Normal] :
-    (U.subgroupOf M).IsComplement' (MF.subgroupOf M) := by
-  rcases hcomp with ⟨hMFM, hUM, hsup, hdisj⟩
-  have hsup_local : U.subgroupOf M ⊔ MF.subgroupOf M = ⊤ := by
-    calc
-      U.subgroupOf M ⊔ MF.subgroupOf M = (U ⊔ MF).subgroupOf M := by
-        symm
-        exact Subgroup.subgroupOf_sup (A := U) (A' := MF) (B := M) hUM hMFM
-      _ = ⊤ := by
-        rw [sup_comm, hsup]
-        simp
-  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
-  · rw [Subgroup.disjoint_def]
-    intro x hxU hxMF
-    apply Subtype.ext
-    exact hdisj.le_bot ⟨by simpa [Subgroup.mem_subgroupOf] using hxMF,
-      by simpa [Subgroup.mem_subgroupOf] using hxU⟩
-  · simpa [hsup_local] using
-      (Subgroup.mul_normal (U.subgroupOf M) (MF.subgroupOf M)).symm
-
-private theorem typeP_mf_hallSubgroup_in_intermediate
+public theorem typeP_mf_hallSubgroup_in_intermediate
     {G : Type u} [Group G] [Finite G]
     {M MF D : Subgroup G}
     (hMF : section16MFSubgroup M MF)
@@ -57,9 +30,9 @@ private theorem typeP_mf_hallSubgroup_in_intermediate
   rcases hMF.1 with ⟨hMFM, _hMFnormM, _hMFnil, hMFHallM⟩
   let Dsub : Subgroup M := D.subgroupOf M
   have hMFcardM : Nat.card (MF.subgroupOf M) = Nat.card MF :=
-    natCard_subgroupOf_eq MF M hMFM
+    rankThree_card_subgroupOf_eq MF M hMFM
   have hMFcardD : Nat.card (MF.subgroupOf D) = Nat.card MF :=
-    natCard_subgroupOf_eq MF D hMFleD
+    rankThree_card_subgroupOf_eq MF D hMFleD
   have hMFsub_le_Dsub : MF.subgroupOf M ≤ Dsub := by
     intro x hx
     exact hMFleD hx
@@ -97,7 +70,7 @@ private theorem typeP_complement_coprime_card
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hcomp.1).2 (hDleM.trans hM_le_norm_MF)
   let : (MF.subgroupOf D).Normal := hMFNormalD
   have hcomp' : (U.subgroupOf D).IsComplement' (MF.subgroupOf D) :=
-    section12ComplementIn_isComplement'_subgroupOf (M := D) (MF := MF) (U := U) hcomp
+    section8ComplementIn_isComplement'_subgroupOf (M := D) (K := MF) (L := U) hcomp
   have hMFHallD : IsHallSubgroup (subgroupPrimeSet MF) (MF.subgroupOf D) :=
     typeP_mf_hallSubgroup_in_intermediate (M := M) (MF := MF) (D := D) hMF hcomp.1 hDleM
   have hcop : Nat.Coprime (Nat.card (MF.subgroupOf D)) (MF.subgroupOf D).index :=
@@ -105,9 +78,9 @@ private theorem typeP_complement_coprime_card
   have hidx : (MF.subgroupOf D).index = Nat.card (U.subgroupOf D) :=
     hcomp'.index_eq_card
   have hcardMF : Nat.card (MF.subgroupOf D) = Nat.card MF :=
-    natCard_subgroupOf_eq MF D hcomp.1
+    rankThree_card_subgroupOf_eq MF D hcomp.1
   have hcardU : Nat.card (U.subgroupOf D) = Nat.card U :=
-    natCard_subgroupOf_eq U D hcomp.2.1
+    rankThree_card_subgroupOf_eq U D hcomp.2.1
   simpa [hcardMF, hidx, hcardU] using hcop.symm
 
 private theorem subgroupCentralizerIn_subgroupOf_normal
@@ -198,7 +171,7 @@ private theorem subgroupCentralizerIn_le_sup_centralizerIn_complement
     have hmap : orderOf ((q.comp Usub.subtype) usub) ∣ orderOf usub :=
       orderOf_map_dvd (q.comp Usub.subtype) usub
     have hsub : orderOf usub ∣ Nat.card Usub := orderOf_dvd_natCard usub
-    have hcard : Nat.card Usub = Nat.card U := natCard_subgroupOf_eq U M hUM
+    have hcard : Nat.card Usub = Nat.card U := rankThree_card_subgroupOf_eq U M hUM
     simpa [Usub, usub, uM, hcard] using hmap.trans hsub
   let MFsub : Subgroup M := MF.subgroupOf M
   let hsub : MFsub := ⟨hM, by simpa [MFsub, hM, Subgroup.mem_subgroupOf] using hhMF⟩
@@ -206,7 +179,7 @@ private theorem subgroupCentralizerIn_le_sup_centralizerIn_complement
     have hmap : orderOf ((q.comp MFsub.subtype) hsub) ∣ orderOf hsub :=
       orderOf_map_dvd (q.comp MFsub.subtype) hsub
     have hsubdiv : orderOf hsub ∣ Nat.card MFsub := orderOf_dvd_natCard hsub
-    have hcard : Nat.card MFsub = Nat.card MF := natCard_subgroupOf_eq MF M hMFM
+    have hcard : Nat.card MFsub = Nat.card MF := rankThree_card_subgroupOf_eq MF M hMFM
     simpa [MFsub, hsub, hM, hcard] using hmap.trans hsubdiv
   have horderH_eq : orderOf (q uM) = orderOf (q hM) := by
     rw [hq_h_eq_inv, orderOf_inv]
@@ -233,7 +206,7 @@ public theorem theorem_8_5_a
       hcompDU, _hMFnotcyc, _hM2le, hFitEq, hFitLeD, _hW2le, _hW2cyc, _hW2ne,
       _hcentW1, _hnormX⟩
   have hDleM : ambientDerivedSubgroup M ≤ M :=
-    section12_ambientDerivedSubgroup_le (G := G) (E := M)
+    section15_ambientDerived_le (G := G) (M := M)
   have hCM_le : subgroupCentralizerIn M MF ≤ MF ⊔ subgroupCentralizerIn U MF :=
     subgroupCentralizerIn_le_sup_centralizerIn_complement
       (M := M) (MF := MF) (D := ambientDerivedSubgroup M) (U := U)

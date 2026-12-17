@@ -56,12 +56,12 @@ theorem wvKC_eq (n w idn : Nat) (S SI : Nat → Nat) (kS TJ : Nat) :
     have e1 : wvKC n w (mask w) idn S SI kS TJ (a :: wd) = pcompC n w (mask w)
         (letterK S SI kS (stAt TJ a)) (wvKC n w (mask w) idn S SI kS TJ wd) := by
       change strictN _ _ = _
-      rw [strictN_eq]
+      rw [QMdlK.strictN_q]
       rfl
     have e2 : wvK n w (mask w) idn S SI kS TJ (a :: wd) = pcomp n w (mask w)
         (letterK S SI kS (stAt TJ a)) (wvK n w (mask w) idn S SI kS TJ wd) := by
       change strictN _ _ = _
-      rw [strictN_eq]
+      rw [QMdlK.strictN_q]
       rfl
     rw [e1, e2, CFSG.KS.PK.pcompC_eq, wvKC_eq n w idn S SI kS TJ wd]
 
@@ -79,7 +79,7 @@ theorem wordKC_eq (n w idn : Nat) (S SI : Nat → Nat) :
           (nIf(Nat.beq (Nat.land c (nat_lit 1)) (nat_lit 0),
             S (Nat.sub (Nat.shiftRight c (nat_lit 1)) (nat_lit 1)),
             SI (Nat.sub (Nat.shiftRight c (nat_lit 1)) (nat_lit 1)))) T)) := rfl
-    rw [e1, e2, strictN_eq, strictN_eq, strictN_eq, strictN_eq, CFSG.KS.PK.pcompC_eq,
+    rw [e1, e2, QMdlK.strictN_q, QMdlK.strictN_q, QMdlK.strictN_q, QMdlK.strictN_q, CFSG.KS.PK.pcompC_eq,
       wordKC_eq n w idn S SI wd]
 
 theorem headK_of_parts {n w kS kO nb BP : Nat} {S SI : Nat → Nat} {D : List (List Int)}
@@ -182,7 +182,7 @@ theorem gensJ_mem {n w kS kO nb BP TJ : Nat} {S SI : Nat → Nat} {D : List (Lis
       have hSj : PRep n w (wordK n w (mask w) (pidn n w) S SI (dword D kO j)) (pp n w (S j)) := by
         rw [← he]
         exact (prep_pp (allN_iff.1 hperm j hj)).1
-      rw [prep_unique hSj hg]
+      rw [Suz27216.suzPrep_eq hSj hg]
       exact hgm
 
 theorem schK_of_sch3GLJ {n w kS kO BP i D NSi N1 N2 CH TJ : Nat} {S SI LR TR TRI U : Nat → Nat}

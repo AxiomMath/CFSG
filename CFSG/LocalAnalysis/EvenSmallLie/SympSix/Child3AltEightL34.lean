@@ -19,6 +19,12 @@ public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.ComponentInitial.KProperOddCoreFreeLayer
 public import CFSG.LocalAnalysis.ComponentInitial.PerfectOuterInjection
 public import CFSG.LocalAnalysis.SteinbergBVSp6LayerStatements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public noncomputable section
 
@@ -78,7 +84,7 @@ theorem alt8_even_linear_false [Finite G] (hGs : IsSimpleGroup G)
     (η : layDstar C (leviHom φ he) ≃* projectiveSL n k) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmz2 := SteinbergBM.mult_zmod_two_cases
+  have hmz2 := zmodTwo_cases
   set X := layX C with hXdef
   set A₂ := sp6A₂ φ e with hA₂def
   set θ := layθ C with hθdef
@@ -111,11 +117,11 @@ theorem alt8_even_linear_false [Finite G] (hGs : IsSimpleGroup G)
   set κ : JLBar ≃* GL (Fin 3) (ZMod 2) :=
     ((MonoidHom.ofInjective hψinj).trans (MulEquiv.subgroupCongr hψrange)).symm with hκ
   have hκsymm : ∀ g, ((κ.symm g : JLBar) : LayY C) = θ (ι g) := fun _ => rfl
-  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := isSimpleGroup_GL_three_two
+  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   have : IsSimpleGroup JLBar := κ.isSimpleGroup
   have : IsSimpleGroup D := hDs
   have hSnab : ∃ x y : JLBar, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := SteinbergBM.exists_mul_ne_mul_GL_three_two
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_GL_three_two
     refine ⟨κ.symm x, κ.symm y, fun h => hxy (κ.symm.injective ?_)⟩
     rw [map_mul, map_mul, h]
   have hSn : (JLBar.subgroupOf (centralizer {ā})).Normal := by
@@ -371,7 +377,7 @@ theorem alt8_even_linear_false [Finite G] (hGs : IsSimpleGroup G)
       have hU'2 : ∀ x ∈ U', x ^ 2 = 1 := by
         rintro _ ⟨v, hv, rfl⟩
         rw [← map_pow, hU2 v hv, map_one]
-      have hU'el : IsElementaryAbelian 2 U' := isElementaryAbelian_of_sq_eq_one hU'2
+      have hU'el : IsElementaryAbelian 2 U' := LocalAnalysis.GorensteinLyons.SteinbergCH.isElementaryAbelian_of_forall_sq_eq_one hU'2
       have hU'card : Nat.card U' = 512 := by
         rw [hU', Subgroup.card_map_of_injective (MulAut.conj (xw : G)).injective, hUcard,
           hCcard]
@@ -501,7 +507,7 @@ theorem alt8_even_linear_false [Finite G] (hGs : IsSimpleGroup G)
   have hindex : ¬ 2 ∣ X.index := not_two_dvd_index_normalizer hC₂el hC₂ab huniq
   have hCz11 : ¬ 2 ^ 11 ∣ Nat.card (centralizer ({z} : Set G)) := by
     intro h
-    have h1 := card_sup_dvd_of_commute (H := L) (K := zpowers z) (by
+    have h1 := natCard_sup_dvd_of_commute_pair (A := L) (B := zpowers z) (by
       intro l hl m hm
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hm
       exact (Commute.zpow_right (mem_centralizer_iff.1 hzL l hl) j).eq)
@@ -520,7 +526,7 @@ theorem alt8_even_linear_false [Finite G] (hGs : IsSimpleGroup G)
     set u : X := ⟨_, hg⟩ with hu
     have hCu : Nat.card (centralizer ({(u : G)} : Set G)) =
         Nat.card (centralizer ({z} : Set G)) := by
-      have h := card_centralizer_conj g⁻¹ z
+      have h := nat_card_centralizer_conj g⁻¹ z
       rwa [inv_inv] at h
     have hu2 : (u : G) ^ 2 = 1 := by
       have h := conj_sq_eq_one hz2 g⁻¹
@@ -575,7 +581,7 @@ theorem alt8_even_linear_false [Finite G] (hGs : IsSimpleGroup G)
         have hat : a * ι glTransThreeOne = ι glTransThreeOne * a :=
           (mem_centralizer_singleton_iff.1 (hJLCa' _)).symm
         have h128 : 2 ^ 7 ∣ Nat.card (centralizer ({πX u} : Set (LayF C))) := by
-          rw [← card_centralizer_conj q, hq]
+          rw [← nat_card_centralizer_conj q, hq]
           have h1 := two_mul_card_dvd_card_centralizer hRodd hZ hQmap htQ ht2 hUθD hUθt ha2'
             hat haD
           rw [hUθcard] at h1
@@ -584,7 +590,7 @@ theorem alt8_even_linear_false [Finite G] (hGs : IsSimpleGroup G)
         set P₁ := (P'.map (centralizer ({πX u} : Set (LayF C))).subtype).comap πX with hP₁
         have hC₂X : C ≤ X := le_normalizer
         have hP₁card : Nat.card P₁ = 2 ^ 16 := by
-          rw [hP₁, card_comap_of_surjective hπsurj, Subgroup.card_map_of_injective
+          rw [hP₁, FeitThompson.natCard_comap_of_surjective hπsurj, Subgroup.card_map_of_injective
             (Subgroup.subtype_injective _), hP', hπker,
             Nat.card_congr (subgroupOfEquivOfLe hC₂X).toEquiv, hCcard]
           norm_num

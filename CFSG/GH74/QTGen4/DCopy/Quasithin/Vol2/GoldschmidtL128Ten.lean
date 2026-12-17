@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtL128Ten
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneModel
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneThirteenZ
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,14 +41,14 @@ theorem commutator_eq_bot_centerOf_i128_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stm
   have hTJ : T ≤ Subgroup.normalizer (J : Set G) := le_sup_right.trans hLTN
   have hTC : T ≤ Subgroup.normalizer (C : Set G) := fun t ht =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hs.hyp.hyp.normalizes ht,
-      normalizer_le_normalizer_centralizer'' J (hTJ ht)⟩
+      normalizer_le_centralizer_normalizer J (hTJ ht)⟩
   have hLC : L ≤ C ⊔ T :=
     (le_sup_left.trans hX).trans (sup_le_sup_right (sup_le hKC' hL₁C) T)
   have hCL : (C.subgroupOf L).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
     intro l hl
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hl,
-      normalizer_le_normalizer_centralizer'' J (hLTN (Subgroup.mem_sup_left hl))⟩
+      normalizer_le_centralizer_normalizer J (hLTN (Subgroup.mem_sup_left hl))⟩
   have hCeq : C = L := hs.hyp.hyp.faithful.2.1 C inf_le_left hCL fun x hx =>
     exists_two_pow_mem_of_le_sup hs.hyp.hyp.sylow.1 hTC hLC hx
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (hCeq.ge.trans inf_le_right)
@@ -94,7 +95,7 @@ theorem lemma12_8_10_of_four_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4
   · have h84' : centralizerMod V₁ (Subgroup.normalizer (V₁ : Set G)) (L128A.uA V₂ V₁) =
         pCoreOf 2 (Subgroup.normalizer (V₁ : Set G)) := by
       rw [hUeq]
-      exact h84 G T L V n hs.hyp V₁ _ hs.v1 (isHzOne_normalizer_F4 h12213 hs.hyp hs.v1)
+      exact h84 G T L V n hs.hyp V₁ _ hs.v1 (GH74.QTGen4.Leaves.isHzOne_normalizer_F4 h12213 hs.hyp hs.v1)
     have h6 := S.ten_six hgood h84'
     rw [hUeq, ← hI] at h6
     obtain ⟨h61, h62, h63, h64, h65, h66⟩ := h6
@@ -106,9 +107,9 @@ theorem lemma12_8_10_of_four_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4
     have hZk : CFSG.conjugate (zU128 V V₁) k ≤ Subgroup.normalizer (V₁ : Set G) :=
       hZT.trans hs.v1.2.2
     refine ⟨?_, ?_, h63, ?_, ?_, h66⟩
-    · rw [inf_centralizerMod_eq hZk, inf_centralizerMod_eq hZk]
+    · rw [L14332.inf_centralizerMod hZk, L14332.inf_centralizerMod hZk]
       exact h61
-    · rw [inf_centralizerMod_eq hZk]
+    · rw [L14332.inf_centralizerMod hZk]
       exact h62
     · rw [inf_comm (CFSG.conjugate (zU128 V V₁) k) (zU128 V V₁)]
       exact h64

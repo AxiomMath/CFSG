@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PSmall
 public import CFSG.GH74.GLS.Balance.CompSwap
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63Rank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -34,7 +38,7 @@ theorem sec63P_third_swap [Finite G] {y b : G} {J : Subgroup G} (hy : orderOf y 
   have hker : φ.ker ≤ Subgroup.center ↥J :=
     CFSG.GH74.GLS.Balance.Comp.diagHom_ker_le_center hc hφ
   have hφcent : ∀ k : ↥J, φ k ∈ centralizer ({y} : Set G) := fun k =>
-    CFSG.GH74.GLS.Balance.Comp.diagHom_mem_centralizer (sec63P_mul_self hy) hc hφ k
+    CFSG.GH74.GLS.Balance.Comp.diagHom_mem_centralizer (mul_self_eq_one_of_orderOf_eq_two hy) hc hφ k
   obtain ⟨E₄, hE₄J, hE₄ea, hE₄card⟩ :=
     CFSG.GH74.Uniqueness.SU.SU1.exists_isElemAbelian_of_le_pRank (p := 2) Nat.prime_two
       (H := J) (k := 2) (sec63_two_le_pRank hJc.isQuasisimple hJs)
@@ -70,7 +74,7 @@ theorem sec63P_third_swap [Finite G] {y b : G} {J : Subgroup G} (hy : orderOf y 
   have hEea : CFSG.Open.IsElemAbelian 2 E := by
     show CFSG.Open.IsElemAbelian 2 ((⊤ : Subgroup ↥E₄).map ψ)
     have htop : CFSG.Open.IsElemAbelian 2 (⊤ : Subgroup ↥E₄) := by
-      rw [CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff]
+      rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
       refine ⟨fun a _ b _ => hE₄ea.1.is_comm.comm a b, fun a _ => ?_⟩
       apply Subtype.ext
       rw [Subgroup.coe_pow, Subgroup.coe_one]
@@ -135,10 +139,10 @@ theorem sec63P_third_out [Finite G] {y b : G} {J : Subgroup G} (hy : orderOf y =
   have heven : Even (Nat.card J) :=
     even_iff_two_dvd.mpr (dvd_trans (by norm_num : 2 ∣ 4) h4dvd)
   obtain ⟨e, heJ, heo, hec⟩ := sec63P_exists_fixed_involution hy hyN heven
-  have hy2 : y ^ 2 = 1 := by rw [pow_two]; exact sec63P_mul_self hy
-  have he2 : e ^ 2 = 1 := by rw [pow_two]; exact sec63P_mul_self heo
-  have hzy : CFSG.Open.IsElemAbelian 2 (zpowers y) := CFSG.Open.isElemAbelian_zpowers hy2
-  have hze : CFSG.Open.IsElemAbelian 2 (zpowers e) := CFSG.Open.isElemAbelian_zpowers he2
+  have hy2 : y ^ 2 = 1 := by rw [pow_two]; exact mul_self_eq_one_of_orderOf_eq_two hy
+  have he2 : e ^ 2 = 1 := by rw [pow_two]; exact mul_self_eq_one_of_orderOf_eq_two heo
+  have hzy : CFSG.Open.IsElemAbelian 2 (zpowers y) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy2
+  have hze : CFSG.Open.IsElemAbelian 2 (zpowers e) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one he2
   have hcomm : ∀ a ∈ zpowers y, ∀ c ∈ zpowers e, a * c = c * a := by
     intro a ha c hc
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
@@ -172,7 +176,7 @@ theorem sec63P_third_out [Finite G] {y b : G} {J : Subgroup G} (hy : orderOf y =
     exact h
   have hcard : 4 ≤ Nat.card E := by
     obtain ⟨k, hk⟩ :=
-      CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card (p := 2) Nat.prime_two hEea
+      LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow (p := 2) Nat.prime_two hEea
     have hk2 : 2 < 2 ^ k := by rw [← hk]; exact h2lt
     have h1k : 1 < k := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).mp (by simpa using hk2)
     calc 4 = 2 ^ 2 := by norm_num
@@ -192,7 +196,7 @@ theorem sec63P_third_out [Finite G] {y b : G} {J : Subgroup G} (hy : orderOf y =
   refine ⟨E, hEea, hcard, hEsle, hEcent, ?_⟩
   intro hbE
   have hbE' : b ∈ zpowers y ⊔ zpowers e := hbE
-  rcases sec63P_mem_sup_zpowers hy heo hec.symm hbE' with h1 | h2 | h3 | h4
+  rcases sec5_klein_mem hy heo hec.symm hbE' with h1 | h2 | h3 | h4
   · rw [h1] at hb
     simp only [orderOf_one] at hb
     omega
@@ -202,7 +206,7 @@ theorem sec63P_third_out [Finite G] {y b : G} {J : Subgroup G} (hy : orderOf y =
   · exact hbJ (h3.symm ▸ heJ)
   · apply hyJ
     have hy_be : y = b * e := by
-      rw [h4, mul_assoc, sec63P_mul_self heo, mul_one]
+      rw [h4, mul_assoc, mul_self_eq_one_of_orderOf_eq_two heo, mul_one]
     rw [hy_be]
     exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_zpowers b)) (Subgroup.mem_sup_right heJ)
 
@@ -219,7 +223,7 @@ theorem sec63P_third_in [Finite G] {y b : G} {J : Subgroup G} (hy : orderOf y = 
     intro a ha c hc
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     exact (show Commute b c from (hJb c hc).symm).zpow_left n
-  obtain ⟨t, ht, j, hjJ, hy_eq⟩ := sec63P_mem_sup_of_comm hcomm hyJ
+  obtain ⟨t, ht, j, hjJ, hy_eq⟩ := exists_mul_of_mem_sup_of_comm hcomm hyJ
   have ht_cases : t = 1 ∨ t = b := by
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp ht
     have hmod : b ^ n = b ^ (n % 2) := by
@@ -239,19 +243,19 @@ theorem sec63P_third_in [Finite G] {y b : G} {J : Subgroup G} (hy : orderOf y = 
       · rw [hy_eq, ht1, one_mul]
     · refine ⟨j, hjJ, ?_, Or.inr ?_⟩
       · have hbj : j = b * y := by
-          rw [hy_eq, htb, ← mul_assoc, sec63P_mul_self hb, one_mul]
+          rw [hy_eq, htb, ← mul_assoc, mul_self_eq_one_of_orderOf_eq_two hb, one_mul]
         have hjj : j * j = 1 := by
           rw [hbj]
           calc (b * y) * (b * y) = b * (y * b) * y := by group
             _ = b * (b * y) * y := by rw [hyb]
             _ = (b * b) * (y * y) := by group
-            _ = 1 := by rw [sec63P_mul_self hb, sec63P_mul_self hy, mul_one]
+            _ = 1 := by rw [mul_self_eq_one_of_orderOf_eq_two hb, mul_self_eq_one_of_orderOf_eq_two hy, mul_one]
         have hjne : j ≠ 1 := by
           intro hj1
           have hby : b * y = 1 := by rw [← hbj]; exact hj1
           have hyb_eq : y = b := by
             have h1 : y = b⁻¹ := eq_inv_of_mul_eq_one_right hby
-            rwa [sec63P_inv_eq hb] at h1
+            rwa [z_inv_eq hb] at h1
           exact hne hyb_eq
         have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
         exact orderOf_eq_prime (by rw [pow_two]; exact hjj) hjne

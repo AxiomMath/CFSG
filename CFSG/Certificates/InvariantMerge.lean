@@ -59,3 +59,33 @@ theorem invariant_merge_soundness (S : Fin m → Equiv.Perm (Fin n)) (b x : Fin 
     L.length (fun l hl _ => hv.1 l hl) u v (hv.2 u v)
 
 end CFSG.Certificates
+
+end
+
+namespace CFSG.KC.MTree
+open CFSG.Certificates
+variable {n : ℕ} {m : ℕ} {S : Fin m → Equiv.Perm (Fin n)} {b : Fin n} {x : Fin n} {L : List (Fin m × Fin n × Fin n)}
+
+public theorem rel_succ {k : ℕ} {a c : Fin n} (h : mergeRel S b x L k a c) :
+    mergeRel S b x L (k + 1) a c := by
+  rcases hk : L[k]? with _ | ⟨i, u, v⟩
+  · simp only [mergeRel, hk]
+    exact h
+  · simp only [mergeRel, hk]
+    exact Relation.EqvGen.rel _ _ (Or.inl h)
+
+end CFSG.KC.MTree
+
+namespace CFSG
+
+public lemma triD4Line_conj_alpha_cube {G : Type*} [Group G] (β : MulAut G) (hβ3 : β ^ 3 = 1)
+    (x : G) : (MulAut.conj x * β) ^ 3 = MulAut.conj (x * β x * β (β x)) := by
+  ext y
+  simp only [pow_succ, pow_zero, MulAut.mul_apply, MulAut.one_apply, MulAut.conj_apply, map_mul,
+    map_inv, mul_assoc]
+  have h3y : β (β (β y)) = y := by
+    have := congrArg (fun φ : MulAut G => φ y) hβ3
+    simpa [pow_succ, MulAut.mul_apply] using this
+  rw [h3y]
+
+end CFSG

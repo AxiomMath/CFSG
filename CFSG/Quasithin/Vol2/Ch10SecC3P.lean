@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC3O
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -23,12 +24,6 @@ theorem card_SL : Nat.card (SL K) = Nat.card K * (Nat.card K ^ 2 - 1) := by
     rw [Nat.mul_sub_one, sq]
   rw [h1, show (Nat.card K ^ 2 - 1) * (Nat.card K * (Nat.card K - 1)) =
     Nat.card K * (Nat.card K ^ 2 - 1) * (Nat.card K - 1) by ring, Nat.mul_div_cancel _ hpos]
-
-theorem two_dvd_card : 2 ∣ Nat.card K := by
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.cast_card_eq_zero K
-  rw [← Nat.card_eq_fintype_card] at h
-  exact (CharP.cast_eq_zero_iff K 2 _).mp h
 
 theorem card_le_of_sq_eq_one {P : Subgroup (SL K)} (h2 : ∀ x ∈ P, x * x = 1) :
     Nat.card P ≤ Nat.card K := by

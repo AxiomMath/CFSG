@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.B45Ind.Amal
 public import CFSG.Certificates.Kernel.B45IndSound
 public import CFSG.Certificates.Kernel.F2Rank34.Sound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -81,11 +84,8 @@ theorem packCols_tab34P (p : Equiv.Perm (Fin 22)) : packCols (tab34P p) = cols34
 theorem packCols_tab34 (g : G22) : packCols (tab34 g) = cols34L (g : Equiv.Perm (Fin 22)) :=
   packCols_tab34P g
 
-theorem beq_arr (a b : Array ℕ) : (a == b) = (a.toList == b.toList) := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, beq_iff_eq, Array.toList_inj]
-
 theorem amalRelOK_eq : amalRelOK = amalRelL := by
-  simp only [amalRelOK, amalRelL, beq_arr, comp24_eq, wordArr_eq, psiArr_eq]
+  simp only [amalRelOK, amalRelL, Certificates.GilmanCensusK.arr_beq_toList, comp24_eq, wordArr_eq, psiArr_eq]
 
 theorem amalOK_eq : amalOK = amalOKL := by
   simp only [amalOK, amalOKL, amalRelOK_eq, packCols_tab34]

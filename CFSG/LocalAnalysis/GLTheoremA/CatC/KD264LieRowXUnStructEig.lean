@@ -8,6 +8,7 @@ public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_omega [Finite K] (hK : Nat.card K = 4) {g h : V ≃ₗ[K] V}
     ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 ∧ ∀ v, g (h v) = ω • h (g v) := by
   obtain ⟨c, hc⟩ := mem_scalars_iff.1 hs
   refine ⟨(c : K), ?_, ?_, ?_⟩
-  · have h2 := congrArg (fun u : Kˣ => (u : K)) (units_pow_three hK c)
+  · have h2 := congrArg (fun u : Kˣ => (u : K)) (Quasithin.H13.Ch4.L4316.units_pow_three hK c)
     simpa using h2
   · intro h1
     apply hne

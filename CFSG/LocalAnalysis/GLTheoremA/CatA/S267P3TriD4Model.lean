@@ -12,6 +12,10 @@ import CFSG.LocalAnalysis.ComponentClassification.UnbalancingFusionCorrBridge
 import CFSG.CGT.T75P.SylowSplit
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_4
+import CFSG.Shared.LocalAnalysis.ComponentClassification.Helpers
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -42,13 +46,6 @@ theorem triD4_restrictAut_pow (ψ : MulAut G) (H : Subgroup G)
   | zero => rfl
   | succ n ih =>
     rw [pow_succ, MulAut.mul_apply, ih, triD4_restrictAut_apply, pow_succ, MulAut.mul_apply]
-
-theorem triD4_map_eq_of_le [Finite G] (ψ : MulAut G) {H : Subgroup G}
-    (hH : ∀ x ∈ H, ψ x ∈ H) : H.map ψ.toMonoidHom = H := by
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨x, hx, rfl⟩
-    exact hH x hx
-  · rw [Subgroup.card_map_of_injective ψ.injective]
 
 theorem triD4_map_centralizer_le (ψ : MulAut G) {H : Subgroup G}
     (hH : H.map ψ.toMonoidHom = H) {x : G} (hx : x ∈ Subgroup.centralizer (H : Set G)) :
@@ -173,12 +170,12 @@ theorem triD4_modelB_of {K : Type} [Field K] [Finite K] {Q : ℕ} {σ δ : K ≃
         exact hψ3
       rw [h2]
       exact Subgroup.inv_mem _ hmemk
-  have hJmap : J.map ψ.toMonoidHom = J := triD4_map_eq_of_le ψ hmem
+  have hJmap : J.map ψ.toMonoidHom = J := map_eq_of_le ψ hmem
   set M := Subgroup.centralizer (J : Set C₀) with hMdef
   have hMmap : M.map ψ.toMonoidHom = M :=
-    triD4_map_eq_of_le ψ fun x hx => triD4_map_centralizer_le ψ hJmap hx
+    map_eq_of_le ψ fun x hx => triD4_map_centralizer_le ψ hJmap hx
   have hJq : CFSG.Open.IsQuasisimple ↥J :=
-    (CFSG.ComponentClassification.UnbalancingLocal.isQuasisimple_open_iff _).2
+    (RankThreeTheoremC.isQuasisimple_iff_cfsg _).2
       (CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.isQuasisimple_d4ShortSL2 hσ3 hK4)
   have h3Q : 3 ∣ Q ^ 2 - 1 := by
     have h := Nat.pow_mod Q 2 3
@@ -336,7 +333,7 @@ theorem triD4_modelB_of {K : Type} [Field K] [Finite K] {Q : ℕ} {σ δ : K ≃
       rw [hβapp, pow_zero, MulAut.one_apply] at h
       calc j * a = a * j * a⁻¹ * a := by rw [h]
         _ = a * j := by group
-    obtain ⟨x, hx, y, hy, rfl⟩ := CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute hcommrq ha
+    obtain ⟨x, hx, y, hy, rfl⟩ := mem_sup_of_comm hcommrq ha
     have hyM : y ∈ M := by
       have : y = x⁻¹ * (x * y) := by group
       rw [this]

@@ -54,7 +54,7 @@ theorem le_centralizer_of_isQuasisimple {P Z : Subgroup G} {x : G} (hP : IsQuasi
   have : (θZ.subgroupOf P).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hPN
   have hwP : ∀ p : P, (p : G)⁻¹ * (x * p * x⁻¹) ∈ P := fun p =>
     P.mul_mem (P.inv_mem p.2) ((Subgroup.mem_normalizer_iff.mp hxP (p : G)).mp p.2)
-  have hcases := CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hP
+  have hcases := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hP
     (θZ.subgroupOf P)
   rcases hcases with hc | htop
   ·
@@ -105,7 +105,7 @@ theorem le_centralizer_of_isQuasisimple {P Z : Subgroup G} {x : G} (hP : IsQuasi
     exfalso
     obtain ⟨-, hsimp, a₀, b₀, hab⟩ := hP
     have hθsolv : Group.IsSolvable θZ :=
-      (CFSG.RankThree.PartTwo.Sec6.theta_solvable_and_not_dvd Z).1
+      (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime Z).1
     have hPθ : P ≤ θZ := by
       intro p hp
       have hmem : (⟨p, hp⟩ : P) ∈ θZ.subgroupOf P := by

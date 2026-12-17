@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Coord
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -77,8 +78,8 @@ theorem mem_sup_iff {X : Subgroup G} (hX : X ≤ H₀) {x : G} :
     · exact ⟨u, hu, Or.inl (mul_one u)⟩
     · exact ⟨u, hu, Or.inr rfl⟩
   · rintro ⟨u, hu, rfl | rfl⟩
-    · exact mem_sup_left hu
-    · exact mul_mem (mem_sup_left hu) (mem_sup_right (mem_zpowers t))
+    · exact Subgroup.mem_sup_left hu
+    · exact mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem mul_t_not_mem {u : G} (hu : u ∈ H₀) : u * t ∉ H₀ := fun h =>
   hS.not_mem (by simpa using H₀.mul_mem (H₀.inv_mem hu) h)
@@ -107,7 +108,7 @@ theorem isPGroup_sup {X : Subgroup G} (hX : X ≤ H₀) (hU : IsPGroup 2 X) :
 
 theorem relIndex_sup {X : Subgroup G} (hX : X ≤ H₀) : X.relIndex (X ⊔ zpowers t) = 2 := by
   rw [relIndex_eq_two_iff]
-  refine ⟨t, mem_sup_right (mem_zpowers t), fun b hb => ?_⟩
+  refine ⟨t, Subgroup.mem_sup_right (mem_zpowers t), fun b hb => ?_⟩
   obtain ⟨u, hu, rfl | rfl⟩ := (hS.mem_sup_iff hX).1 hb
   · exact Or.inr ⟨hu, fun h => hS.not_mem (hX (by simpa using X.mul_mem (X.inv_mem hu) h))⟩
   · rw [mul_assoc, hS.mul_self, mul_one]

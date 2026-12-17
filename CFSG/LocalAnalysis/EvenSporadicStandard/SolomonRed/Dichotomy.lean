@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Engine
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Setting
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -19,9 +23,9 @@ theorem swap_fixed (hz : z * z = 1) {L₁ L₂ : Subgroup K}
   have hmem : z * a * z⁻¹ ∈ L₂ := by
     rw [hL₂]
     exact ⟨a, ha, rfl⟩
-  have h1 := conj_conj_of_mul_self_eq_one hz a
+  have h1 := conj_conj_of_sq hz a
   have h2 : a * (z * a * z⁻¹) = (z * a * z⁻¹) * a := hcom a ha _ hmem
-  apply conj_eq_self_iff.1
+  apply conj_eq_iff_commute.1
   calc z * (a * (z * a * z⁻¹)) * z⁻¹ = (z * a * z⁻¹) * (z * (z * a * z⁻¹) * z⁻¹) := by group
     _ = (z * a * z⁻¹) * a := by rw [h1]
     _ = a * (z * a * z⁻¹) := h2.symm
@@ -93,7 +97,7 @@ theorem rest_eq_bot (h : Setting K z B) {L₁ : Subgroup K} (hL₁ : IsComponent
   have hz := h.z_sq
   obtain ⟨L₂, hL₂def⟩ : ∃ L₂ : Subgroup K, L₂ = L₁.map (MulAut.conj z).toMonoidHom := ⟨_, rfl⟩
   rw [← hL₂def]
-  have hL₂ : IsComponent L₂ := by rw [hL₂def]; exact isComponent_conj hL₁ z
+  have hL₂ : IsComponent L₂ := by rw [hL₂def]; exact CGT.PushingUpLit.CGT6.isComponent_map_conj hL₁ z
   obtain ⟨N, hNdef⟩ : ∃ N : Subgroup K, N = L₁ ⊔ L₂ := ⟨_, rfl⟩
   obtain ⟨R, hRdef⟩ : ∃ R : Subgroup K, R = Rest K L₁ L₂ := ⟨_, rfl⟩
   rw [← hRdef]
@@ -129,7 +133,7 @@ theorem rest_eq_bot (h : Setting K z B) {L₁ : Subgroup K} (hL₁ : IsComponent
     have hfix' : ∀ w ∈ R, z * w = w * z → w = 1 := fun w hw hwz => by
       by_contra hw1
       exact hcon w hw hw1 hwz
-    exact hR1 (eq_bot_of_isPerfect_of_commute hRperf
+    exact hR1 (eq_bot_of_perfect_of_comm hRperf
       (fixedPointFree_commute_of_mul_self_eq_one hz hRz hfix'))
   have hPex : ∃ p ∈ N, p ≠ 1 ∧ z * p = p * z := by
     obtain ⟨a, ha, b, hb, hab⟩ := component_nonab hF hL₁
@@ -144,13 +148,13 @@ theorem rest_eq_bot (h : Setting K z B) {L₁ : Subgroup K} (hL₁ : IsComponent
         exact hcon w (by rw [hN]; exact hw) hw1 hwz
       exact hab (fixedPointFree_commute_of_mul_self_eq_one hz hNz' hfix' a ha b hb)
     · have hne : L₁ ≠ L₂ := fun h1 => hsw h1.symm
-      have hcom := component_commute hL₁ hL₂ hne
+      have hcom := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hL₁ hL₂ hne
       have hdisj := component_inf_eq_bot hF hL₁ hL₂ hne
       have hXa : z * a * z⁻¹ ∈ L₂ := by rw [hL₂def]; exact ⟨a, ha, rfl⟩
       refine ⟨a * (z * a * z⁻¹), ?_, swap_ne_one hdisj hL₂def ha ha1,
         swap_fixed hz hcom hL₂def ha⟩
       rw [hNdef]
-      exact mul_mem (mem_sup_left ha) (mem_sup_right hXa)
+      exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hXa)
   have hDmem : ∀ x : K, x ∈ centralizer ({z} : Set K) ↔ x * z = z * x := fun x =>
     mem_centralizer_singleton_iff
   have hMnorm : ∀ b ∈ B, ∀ x ∈ layer K ⊓ centralizer ({z} : Set K),
@@ -179,9 +183,9 @@ theorem rest_eq_bot (h : Setting K z B) {L₁ : Subgroup K} (hL₁ : IsComponent
       obtain ⟨q, hqR, hq1, hqz⟩ := hQex
       have hp : p ∈ zpowers z := hMz p ⟨hNle hpN, (hDmem p).2 hpz.symm⟩
       have hq : q ∈ zpowers z := hMz q ⟨hRle hqR, (hDmem q).2 hqz.symm⟩
-      rcases (mem_zpowers_iff_of_mul_self_eq_one hz).1 hp with h1 | h1
+      rcases (wsup_mem_zpowers_iff hz).1 hp with h1 | h1
       · exact hp1 h1
-      rcases (mem_zpowers_iff_of_mul_self_eq_one hz).1 hq with h2 | h2
+      rcases (wsup_mem_zpowers_iff hz).1 hq with h2 | h2
       · exact hq1 h2
       have hzNR : z ∈ N ⊓ R := ⟨h1 ▸ hpN, h2 ▸ hqR⟩
       rw [hNR, mem_bot] at hzNR
@@ -209,7 +213,7 @@ theorem rest_eq_bot (h : Setting K z B) {L₁ : Subgroup K} (hL₁ : IsComponent
       intro b hb
       exact (hRc x hx b (hBP hb).1).symm
     obtain ⟨q, hqR, hq1, hqz⟩ := hQex
-    rcases (mem_zpowers_iff_of_mul_self_eq_one hz).1 (hQz q hqR hqz) with h1 | h1
+    rcases (wsup_mem_zpowers_iff hz).1 (hQz q hqR hqz) with h1 | h1
     · exact hq1 h1
     have hzR : z ∈ R := h1 ▸ hqR
     by_cases hsw : L₂ = L₁
@@ -224,7 +228,7 @@ theorem rest_eq_bot (h : Setting K z B) {L₁ : Subgroup K} (hL₁ : IsComponent
       intro b hb
       exact hRc b (hBQ hb).1 x hx
     obtain ⟨p, hpN, hp1, hpz⟩ := hPex
-    rcases (mem_zpowers_iff_of_mul_self_eq_one hz).1 (hPz p hpN hpz) with h1 | h1
+    rcases (wsup_mem_zpowers_iff hz).1 (hPz p hpN hpz) with h1 | h1
     · exact hp1 h1
     have hzN : z ∈ N := h1 ▸ hpN
     by_cases hsw : L₂ = L₁
@@ -233,21 +237,21 @@ theorem rest_eq_bot (h : Setting K z B) {L₁ : Subgroup K} (hL₁ : IsComponent
       obtain ⟨x, hxL, hxz, hxn⟩ := exists_commute_not_mem_zpowers hL₁.1.1 hzL hz h.z_ne
       exact hxn (hPz x (by rw [hN]; exact hxL) hxz.symm)
     · have hne : L₁ ≠ L₂ := fun h1 => hsw h1.symm
-      have hcom := component_commute hL₁ hL₂ hne
+      have hcom := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hL₁ hL₂ hne
       have hdisj := component_inf_eq_bot hF hL₁ hL₂ hne
       obtain ⟨a, ha, b, hb, hab⟩ := component_nonab hF hL₁
       have hXa : z * a * z⁻¹ ∈ L₂ := by rw [hL₂def]; exact ⟨a, ha, rfl⟩
       have hXb : z * b * z⁻¹ ∈ L₂ := by rw [hL₂def]; exact ⟨b, hb, rfl⟩
       have hpa : a * (z * a * z⁻¹) ∈ N := by
-        rw [hNdef]; exact mul_mem (mem_sup_left ha) (mem_sup_right hXa)
+        rw [hNdef]; exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hXa)
       have hpb : b * (z * b * z⁻¹) ∈ N := by
-        rw [hNdef]; exact mul_mem (mem_sup_left hb) (mem_sup_right hXb)
+        rw [hNdef]; exact mul_mem (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right hXb)
       have hza := hPz _ hpa (swap_fixed hz hcom hL₂def ha)
       have hzb := hPz _ hpb (swap_fixed hz hcom hL₂def hb)
       apply hab
       apply swap_commute hdisj hcom hL₂def ha hb
-      rcases (mem_zpowers_iff_of_mul_self_eq_one hz).1 hza with e1 | e1 <;>
-        rcases (mem_zpowers_iff_of_mul_self_eq_one hz).1 hzb with e2 | e2 <;>
+      rcases (wsup_mem_zpowers_iff hz).1 hza with e1 | e1 <;>
+        rcases (wsup_mem_zpowers_iff hz).1 hzb with e2 | e2 <;>
         rw [e1, e2] <;> simp
 
 section Diagonal
@@ -290,12 +294,12 @@ theorem diagHom_range (hz : z * z = 1) (hdisj : L₁ ⊓ L₂ = ⊥)
     (hL₂ : L₂ = L₁.map (MulAut.conj z).toMonoidHom) :
     (diagHom z hcom hL₂).range = (L₁ ⊔ L₂) ⊓ centralizer ({z} : Set K) := by
   have hL₁ : L₂.map (MulAut.conj z).toMonoidHom = L₁ := by
-    rw [hL₂]; exact map_conj_conj hz L₁
+    rw [hL₂]; exact map_conj_map_conj_of_mul_self hz L₁
   ext m
   constructor
   · rintro ⟨s, rfl⟩
     have hXs : z * (s : K) * z⁻¹ ∈ L₂ := by rw [hL₂]; exact ⟨s, s.2, rfl⟩
-    refine ⟨mul_mem (mem_sup_left s.2) (mem_sup_right hXs), ?_⟩
+    refine ⟨mul_mem (Subgroup.mem_sup_left s.2) (Subgroup.mem_sup_right hXs), ?_⟩
     exact mem_centralizer_singleton_iff.2 (swap_fixed hz hcom hL₂ s.2).symm
   · rintro ⟨hm, hmD⟩
     have hle : L₂ ≤ centralizer (L₁ : Set K) := fun b hb =>
@@ -304,7 +308,7 @@ theorem diagHom_range (hz : z * z = 1) (hdisj : L₁ ⊓ L₂ = ⊥)
     have hX : z * a * z⁻¹ ∈ L₂ := by rw [hL₂]; exact ⟨a, ha, rfl⟩
     have hY : z * b * z⁻¹ ∈ L₁ := by rw [← hL₁]; exact ⟨b, hb, rfl⟩
     have hfix : z * (a * b) * z⁻¹ = a * b :=
-      conj_eq_self_iff.2 (mem_centralizer_singleton_iff.1 hmD).symm
+      conj_eq_iff_commute.2 (mem_centralizer_singleton_iff.1 hmD).symm
     have h1 : (z * b * z⁻¹) * (z * a * z⁻¹) = a * b := by
       calc (z * b * z⁻¹) * (z * a * z⁻¹) = (z * a * z⁻¹) * (z * b * z⁻¹) := (hcom _ hY _ hX)
         _ = z * (a * b) * z⁻¹ := by group
@@ -371,7 +375,7 @@ theorem dichotomy (h : Setting K z B) :
   have hz := h.z_sq
   obtain ⟨L₁, hL₁⟩ := exists_component hF ⟨z, h.z_ne⟩
   obtain ⟨L₂, hL₂def⟩ : ∃ L₂ : Subgroup K, L₂ = L₁.map (MulAut.conj z).toMonoidHom := ⟨_, rfl⟩
-  have hL₂ : IsComponent L₂ := by rw [hL₂def]; exact isComponent_conj hL₁ z
+  have hL₂ : IsComponent L₂ := by rw [hL₂def]; exact CGT.PushingUpLit.CGT6.isComponent_map_conj hL₁ z
   have hR : Rest K L₁ L₂ = ⊥ := by rw [hL₂def]; exact rest_eq_bot h hL₁
   have hE : layer K = L₁ ⊔ L₂ := by rw [layer_eq_sup_rest hL₁ hL₂, hR, sup_bot_eq]
   have hEc : (layer K).Characteristic := layer_characteristic
@@ -386,7 +390,7 @@ theorem dichotomy (h : Setting K z B) :
   · right
     refine ⟨L₁, L₂, ?_⟩
     have hne : L₁ ≠ L₂ := fun h1 => hsw h1.symm
-    have hcom := component_commute hL₁ hL₂ hne
+    have hcom := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne hL₁ hL₂ hne
     have hdisj := component_inf_eq_bot hF hL₁ hL₂ hne
     have hrange := diagHom_range hz hdisj hcom hL₂def
     have hinj := diagHom_injective hdisj hcom hL₂def
@@ -409,14 +413,14 @@ theorem dichotomy (h : Setting K z B) :
         have hXb : z * b * z⁻¹ ∈ L₂ := by rw [hL₂def]; exact ⟨b, hb, rfl⟩
         have hpa : a * (z * a * z⁻¹) ∈ layer K ⊓ centralizer ({z} : Set K) := by
           refine ⟨?_, (hDmem _).2 (swap_fixed hz hcom hL₂def ha).symm⟩
-          rw [hE]; exact mul_mem (mem_sup_left ha) (mem_sup_right hXa)
+          rw [hE]; exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hXa)
         have hpb : b * (z * b * z⁻¹) ∈ layer K ⊓ centralizer ({z} : Set K) := by
           refine ⟨?_, (hDmem _).2 (swap_fixed hz hcom hL₂def hb).symm⟩
-          rw [hE]; exact mul_mem (mem_sup_left hb) (mem_sup_right hXb)
+          rw [hE]; exact mul_mem (Subgroup.mem_sup_left hb) (Subgroup.mem_sup_right hXb)
         apply hab
         apply swap_commute hdisj hcom hL₂def ha hb
-        rcases (mem_zpowers_iff_of_mul_self_eq_one hz).1 (hMz _ hpa) with e1 | e1 <;>
-          rcases (mem_zpowers_iff_of_mul_self_eq_one hz).1 (hMz _ hpb) with e2 | e2 <;>
+        rcases (wsup_mem_zpowers_iff hz).1 (hMz _ hpa) with e1 | e1 <;>
+          rcases (wsup_mem_zpowers_iff hz).1 (hMz _ hpb) with e2 | e2 <;>
           rw [e1, e2] <;> simp
       · exact hle
     have hMB : layer K ⊓ centralizer ({z} : Set K) ≤ B := by

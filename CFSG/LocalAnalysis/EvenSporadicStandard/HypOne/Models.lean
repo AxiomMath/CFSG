@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Aut
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Check
 public import CFSG.Sporadic.SmallOddCore.Assembly
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Fours
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -23,7 +24,7 @@ theorem hasElemAbelianEight_of_e8Check_rep {n : ℕ} {A B C : Table}
   have order2 : ∀ {T : Table} {g : Equiv.Perm (Fin n)}, Rep n T g → ordTest n 2 T = true →
       orderOf g = 2 := fun hT hT2 => (ordTest_iff perm_faithful hT (by norm_num)).1 hT2
   obtain ⟨E, hE, hEe, hEc⟩ := exists_elemAbelian_eight a b c
-    ((commT_iff rA rB).1 hab) ((commT_iff rA rC).1 hac) ((commT_iff rB rC).1 hbc)
+    ((OddStandard.commT_iff rA rB).1 hab) ((OddStandard.commT_iff rA rC).1 hac) ((OddStandard.commT_iff rB rC).1 hbc)
     (order2 rA ha2) (order2 rB hb2) (order2 rC hc2)
     (order2 (Rep.compT rA rB) hab2) (order2 (Rep.compT rA rC) hac2)
     (order2 (Rep.compT rB rC) hbc2) (order2 (Rep.compT (Rep.compT rA rB) rC) habc2)
@@ -37,7 +38,7 @@ theorem hypothesisOne_of_innerModel {Y : Type*} [Group Y] {n : ℕ}
     (hodd : ∀ v ∈ P, orderOf v = 2 → CFSG.oddCore ↥(centralizerIn P v) = ⊥)
     (hfour : ∀ v ∈ P, orderOf v = 2 → FourClassesLarge (centralizerIn P v)) :
     HypothesisOne Y := by
-  refine hypothesisOne_of_inner (conj_injective_of_center_eq_bot hc) hsurj fun y hy => ?_
+  refine hypothesisOne_of_inner (conj_injective_of_center_bot hc) hsurj fun y hy => ?_
   have hv : orderOf ((e y : P) : Equiv.Perm (Fin n)) = 2 := by
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
     exact hy
@@ -89,7 +90,7 @@ theorem hypothesisOne_of_outTwo {Y : Type*} [Group Y] {n : ℕ}
     (hfourP : ∀ τ ∈ P, orderOf τ = 2 → FourClassesLarge (centralizerIn P τ))
     (hfourR : ∀ τ ∈ R, orderOf τ = 2 → FourClassesLarge (centralizerIn R τ)) :
     HypothesisOne Y := by
-  have hinj := conj_injective_of_center_eq_bot hc
+  have hinj := conj_injective_of_center_bot hc
   have hcard : Nat.card (MulAut P) ≤ 2 * Nat.card P := by
     rw [← Nat.card_congr e.toEquiv]
     exact hidx

@@ -1,7 +1,6 @@
 
 module
 
-public import Certificates.Certificate5122Base
 
 public import CFSG.GH74.KGroups.L34Inputs
 import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum

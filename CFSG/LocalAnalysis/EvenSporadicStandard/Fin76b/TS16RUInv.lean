@@ -16,8 +16,6 @@ section
 
 theorem repCoset_five : ∀ j < 9, repCoset[j]! = 5 → j = 5 := by decide
 
-theorem repCoset_seven : ∀ j < 9, repCoset[j]! = 7 → j = 4 := by decide
-
 theorem inv_coset_class {k : ℕ} (hk : k = 5 ∨ k = 7) {β : Equiv.Perm (Fin 820)}
     (hβ : β ∈ U43ExtStar) (h2 : β * β = 1) (hc : InCos k β) :
     ∃ c ∈ P, β = c * rP (if k = 5 then 5 else 4) * c⁻¹ := by

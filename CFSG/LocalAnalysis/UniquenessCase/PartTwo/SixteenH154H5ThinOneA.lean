@@ -19,24 +19,6 @@ variable {W : Type} [CommGroup W]
 private instance s16h_finite_mulAut [Finite W] : Finite (MulAut W) :=
   Finite.of_injective (fun _f : MulAut W => (_f : W → W)) (fun _f _g h => MulEquiv.ext (congrFun h))
 
-private theorem s16h_H5_sumOfNat_one {N : Subgroup (MulAut W) → Subgroup W → Subgroup W → Prop}
-    {L : Subgroup (MulAut W)} {U Z : Subgroup W} (hZ : Z ≤ U) (hN : N L U Z) :
-    SumOfNat N L U Z 1 := by
-  refine ⟨fun _ => U, ?_, ?_, ?_, ?_⟩
-  · intro i; exact hZ
-  · intro i
-    have hsup : (⨆ (j : Fin 1) (_ : j ≠ i), U) = ⊥ := by
-      rw [iSup_eq_bot]
-      intro j
-      rw [iSup_eq_bot]
-      intro hji
-      exact (hji (Subsingleton.elim j i)).elim
-    rw [hsup, sup_bot_eq]
-    exact inf_le_right
-  · rw [iSup_const]
-    exact sup_eq_right.mpr hZ
-  · intro i; exact hN
-
 private theorem s16h_H5_false_of_oddRankTwo [Finite W] {A L : Subgroup (MulAut W)}
     {t : MulAut W} (hc : s16h_H5Cfg A L t) (h : CFSG.Quasithin.A3Facts.OddRankTwo ↥L) :
     False := by
@@ -62,33 +44,6 @@ private theorem s16h_H5_mQuot_le_three [Finite W] {L : Subgroup (MulAut W)} {t :
     _ = rk ↥A := by unfold E3.mQuot rk; rw [Subgroup.relIndex_bot_left]
     _ ≤ rk ↥(commSub ⊤ (Subgroup.zpowers t)) := rk_mono hAU
     _ ≤ 3 := htr
-
-private theorem s16h_H5_two_le_pRank_three_of_rotGL {ι : Type} [Fintype ι] [DecidableEq ι]
-    {K : Type} [Field K] [Finite K] {H : Subgroup (GL ι K)} {e : Fin 2 ⊕ Fin 2 → ι}
-    (he : Function.Injective e) (hH : ∀ k, rotGL (e (.inl k)) (e (.inr k)) ∈ H) :
-    2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥H) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hne : ∀ a b : Fin 2 ⊕ Fin 2, a ≠ b → e a ≠ e b := fun _ _ h => he.ne h
-  refine CFSG.Quasithin.A3Facts.two_le_pRank_of_gens (x := ⟨_, hH 0⟩) (y := ⟨_, hH 1⟩) ?_ ?_
-    ?_ ?_ ?_
-  · exact Subtype.ext (rotGL_pow_three _ _)
-  · exact Subtype.ext (rotGL_pow_three _ _)
-  · apply Subtype.ext
-    exact (rotGL_commute (hne _ _ (by decide)) (hne _ _ (by decide)) (hne _ _ (by decide))
-      (hne _ _ (by decide))).eq
-  · intro h
-    have h1 : rotGL (e (.inl 0)) (e (.inr 0)) = 1 := congrArg Subtype.val h
-    exact (mul_scalar_ne (g := 1) (c := 1) (h := rotGL (e (.inl 0)) (e (.inr 0)))
-      (a := e (.inl 0)) (b := e (.inr 0)) (hne _ _ (by decide)) (Matrix.one_mulVec _)
-      (rotMatrix_mulVec_left _ _) (Subgroup.one_mem _)) (by rw [h1, mul_one])
-  · intro m h
-    have h1 : (rotGL (e (.inl 0)) (e (.inr 0))) ^ m = rotGL (e (.inl 1)) (e (.inr 1)) :=
-      congrArg Subtype.val h
-    exact (mul_scalar_ne (g := (rotGL (e (.inl 0)) (e (.inr 0))) ^ m) (c := 1)
-      (h := rotGL (e (.inl 1)) (e (.inr 1))) (a := e (.inl 1)) (b := e (.inr 1))
-      (hne _ _ (by decide))
-      (rotGL_pow_mulVec_of_ne (hne _ _ (by decide)) (hne _ _ (by decide)) m)
-      (rotMatrix_mulVec_left _ _) (Subgroup.one_mem _)) (by rw [h1, mul_one])
 
 private theorem s16h_H5_oddRankTwo_statedSL {n : ℕ} (hn : 4 ≤ n) {K : Type} [Field K]
     [Finite K] : CFSG.Quasithin.A3Facts.OddRankTwo ↥(StatedSL n K) :=

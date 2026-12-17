@@ -10,13 +10,6 @@ open CFSG.Quasithin CFSG.Quasithin.H.Om4 Matrix
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem s16c11_case5_charP (hK : Nat.card K = 4) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := 2) (by
-    rw [← Nat.card_eq_fintype_card, hK]
-    norm_num)
-
 @[expose] def s16c11_case5_u (a : K) : SpecialLinearGroup (Fin 2) K := tv 0 1 (by decide) a
 
 omit [Finite K] in

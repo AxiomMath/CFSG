@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightFifteen
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,7 +32,7 @@ theorem Sit813.eight_eighteen (hin : W3In814 G) {V H T A L K : Subgroup G} {i : 
       (u1Grp V H T A K : Set G) ∪ (fun x => x * c⁻¹) '' (u1Grp V H T A K : Set G) := by
     intro u hu
     have hu' : u ∈ u1Grp V H T A K ⊔ V := by rwa [← h.eight_fifteen hin]
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hU₁V hu'
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' hU₁V hu'
     rcases hc b hb with ⟨h1, -⟩ | ⟨h1, -⟩
     · refine Or.inr ⟨a * (b * c), (u1Grp V H T A K).mul_mem ha
         (Sit813.v1Grp_le_u1Grp h1), ?_⟩

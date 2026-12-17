@@ -7,7 +7,6 @@ import CFSG.LieType.Steinberg.CentralExt.SUOddClosed
 import CFSG.LocalAnalysis.UniquenessCase.Lie.Cover
 import CFSG.LocalAnalysis.UniquenessCase.UC22S218U5
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels

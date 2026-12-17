@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.H13.L32A726e
 public import CFSG.RankThree.PGroups.SolvableTrivialComplementCore
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Quasithin.Background.C1GNBlockLemmas
 
 public section
 
@@ -11,102 +18,10 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem one_add_one_eq_zero_726 {F : Type*} [Field F] [Fintype F] {n : ℕ} (hn : 1 ≤ n)
-    (hcard : Fintype.card F = 2 ^ n) : (1 : F) + 1 = 0 := by
-  have h0 : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
-  rw [hcard, Nat.cast_pow, Nat.cast_ofNat] at h0
-  rw [one_add_one_eq_two]
-  exact pow_eq_zero_iff (by omega) |>.mp h0
-
-theorem exists_orderOf_three_sl2_726 {F : Type*} [Field F] (h2 : (1 : F) + 1 = 0) :
-    ∃ A : Matrix.SpecialLinearGroup (Fin 2) F, orderOf A = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hdet : Matrix.det !![(0 : F), 1; 1, 1] = 1 := by
-    rw [Matrix.det_fin_two_of]
-    have : (-1 : F) = 1 := neg_eq_iff_add_eq_zero.mpr h2
-    simpa using this
-  let A : Matrix.SpecialLinearGroup (Fin 2) F := ⟨!![0, 1; 1, 1], hdet⟩
-  have hA : (A : Matrix (Fin 2) (Fin 2) F) = !![0, 1; 1, 1] := rfl
-  have h3 : (!![(0 : F), 1; 1, 1] : Matrix (Fin 2) (Fin 2) F) ^ 3 = 1 := by
-    rw [pow_three, Matrix.mul_fin_two, Matrix.mul_fin_two, Matrix.one_fin_two]
-    simp [h2]
-  refine ⟨A, orderOf_eq_prime ?_ ?_⟩
-  · ext i j
-    rw [Matrix.SpecialLinearGroup.coe_pow, hA, h3, Matrix.SpecialLinearGroup.coe_one]
-  · intro h
-    have h' := congrArg (fun B : Matrix.SpecialLinearGroup (Fin 2) F =>
-      (B : Matrix (Fin 2) (Fin 2) F) 0 0) h
-    simp only [hA, Matrix.SpecialLinearGroup.coe_one] at h'
-    simp at h'
-
-theorem exists_orderOf_three_alt_726 {m : ℕ} (hm : 3 ≤ m) :
-    ∃ g : alternatingGroup (Fin m), orderOf g = 3 := by
-  set a : Fin m := ⟨0, by omega⟩
-  set b : Fin m := ⟨1, by omega⟩
-  set c : Fin m := ⟨2, by omega⟩
-  have hab : a ≠ b := by simp [a, b, Fin.ext_iff]
-  have hac : a ≠ c := by simp [a, c, Fin.ext_iff]
-  have hbc : b ≠ c := by simp [b, c, Fin.ext_iff]
-  have h : (Equiv.swap a b * Equiv.swap a c).IsThreeCycle :=
-    Equiv.Perm.isThreeCycle_swap_mul_swap_same hab hac hbc
-  exact ⟨⟨_, h.mem_alternatingGroup⟩, by rw [Subgroup.orderOf_mk]; exact h.orderOf⟩
-
-omit [Finite G] in
-theorem three_dvd_card_of_surjective_726 {K : Subgroup G} {X : Type*} [Group X] (α : ↥K →* X)
-    (hα : Function.Surjective α) {g : X} (hg : orderOf g = 3) : 3 ∣ Nat.card K := by
-  obtain ⟨k, rfl⟩ := hα g
-  rw [← hg]
-  exact (orderOf_map_dvd α k).trans (orderOf_dvd_natCard k)
-
-omit [Finite G] in
-theorem three_dvd_card_of_isChi0Block_726 {X K : Subgroup G} (h : IsChi0Block X K) :
-    3 ∣ Nat.card K := by
-  rcases h.2 with ⟨n, hn, F, _, _, hcard, α, hα, -⟩ | ⟨α, hα, -⟩ | ⟨α, hα, -⟩
-  · obtain ⟨A, hA⟩ := exists_orderOf_three_sl2_726 (one_add_one_eq_zero_726 (by omega) hcard)
-    exact three_dvd_card_of_surjective_726 α hα hA
-  · obtain ⟨g, hg⟩ := exists_orderOf_three_alt_726 (m := 3) le_rfl
-    exact three_dvd_card_of_surjective_726 α hα hg
-  · obtain ⟨g, hg⟩ := exists_orderOf_three_alt_726 (m := 5) (by norm_num)
-    exact three_dvd_card_of_surjective_726 α hα hg
-
-theorem relIndex_sup_eq_726 {T I : Subgroup G} (hT : T ≤ Subgroup.normalizer (I : Set G)) :
-    T.relIndex (T ⊔ I) = (T ⊓ I).relIndex I := by
-  have h1 := Subgroup.relIndex_mul_card T (T ⊔ I)
-  have h2 := Subgroup.relIndex_mul_card I (T ⊔ I)
-  have h3 := Subgroup.relIndex_mul_card I T
-  have h4 := Subgroup.relIndex_mul_card (T ⊓ I) I
-  have h5 : I.relIndex (T ⊔ I) = I.relIndex T := A4.relIndex_sup_eq_of_le_normalizer' hT
-  rw [inf_eq_left.mpr (le_sup_left : T ≤ T ⊔ I)] at h1
-  rw [inf_eq_left.mpr (le_sup_right : I ≤ T ⊔ I), h5] at h2
-  rw [inf_eq_left.mpr (inf_le_right : T ⊓ I ≤ I)] at h4
-  rw [inf_comm] at h3
-  have hpos : 0 < Nat.card (T ⊓ I : Subgroup G) := Nat.card_pos
-  have hpos' : 0 < I.relIndex T := Nat.pos_of_ne_zero fun h0 => by
-    rw [h0, zero_mul] at h3
-    exact (Nat.card_pos (α := T)).ne' h3.symm
-  have key : T.relIndex (T ⊔ I) * Nat.card (T ⊓ I : Subgroup G) =
-      (T ⊓ I).relIndex I * Nat.card (T ⊓ I : Subgroup G) := by
-    apply Nat.eq_of_mul_eq_mul_left hpos'
-    calc I.relIndex T * (T.relIndex (T ⊔ I) * Nat.card (T ⊓ I : Subgroup G))
-        = T.relIndex (T ⊔ I) * (I.relIndex T * Nat.card (T ⊓ I : Subgroup G)) := by ring
-      _ = T.relIndex (T ⊔ I) * Nat.card T := by rw [h3]
-      _ = I.relIndex T * Nat.card I := by rw [h1, h2]
-      _ = I.relIndex T * ((T ⊓ I).relIndex I * Nat.card (T ⊓ I : Subgroup G)) := by rw [h4]
-  exact Nat.eq_of_mul_eq_mul_right hpos key
-
-theorem card_sup_mul_726 {T I : Subgroup G} (hT : T ≤ Subgroup.normalizer (I : Set G)) :
-    Nat.card (T ⊔ I : Subgroup G) * Nat.card (T ⊓ I : Subgroup G) = Nat.card T * Nat.card I := by
-  have h1 := Subgroup.relIndex_mul_card T (T ⊔ I)
-  have h4 := Subgroup.relIndex_mul_card (T ⊓ I) I
-  rw [inf_eq_left.mpr (le_sup_left : T ≤ T ⊔ I)] at h1
-  rw [inf_eq_left.mpr (inf_le_right : T ⊓ I ≤ I)] at h4
-  rw [← h1, relIndex_sup_eq_726 hT, ← h4]
-  ring
-
 theorem charTwo_of_isSolvable_726 {I : Subgroup G} (hs : Group.IsSolvable I)
     (hO : CFSG.pPrimeCore 2 ↥I = ⊥) : CharTwo I := by
   have := hs
-  rw [CT.charTwo_iff_internal]
+  rw [F6.charTwo_iff_centralizer_le]
   exact CFSG.RankThree.PGroups.solvable_trivial_complement_core Nat.prime_two hO
 
 theorem charTwo_sup_726 {I Q : Subgroup G} (hI : CharTwo I) (hQ : IsPGroup 2 Q)
@@ -145,8 +60,8 @@ theorem charTwo_sup_726 {I Q : Subgroup G} (hI : CharTwo I) (hQ : IsPGroup 2 Q)
   have h1 : Nat.card (I ⊓ C : Subgroup G) ∣ 2 ^ k := hk ▸ Subgroup.card_dvd_of_le hCI
   have h2 : I.relIndex C ∣ 2 ^ m := by
     have e1 : I.relIndex (C ⊔ I) = I.relIndex C :=
-      A4.relIndex_sup_eq_of_le_normalizer' (inf_le_left.trans hXI)
-    have e2 : I.relIndex (Q ⊔ I) = I.relIndex Q := A4.relIndex_sup_eq_of_le_normalizer' hQI
+      relIndex_sup_of_le_normalizer_ctl (inf_le_left.trans hXI)
+    have e2 : I.relIndex (Q ⊔ I) = I.relIndex Q := relIndex_sup_of_le_normalizer_ctl hQI
     have e3 := Subgroup.relIndex_mul_relIndex I (C ⊔ I) X le_sup_right
       (sup_le inf_le_left le_sup_right)
     rw [e1, e2] at e3
@@ -166,7 +81,7 @@ theorem pPrimeCore_eq_bot_726 {I G0 : Subgroup G} (hIG0 : I ≤ G0)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set K0 := CFSG.pPrimeCore 2 ↥I with hK0
   have h1 : G0 ≤ Subgroup.normalizer ((K0.map I.subtype : Subgroup G) : Set G) :=
-    hG0I.trans (normalizer_le_normalizer_map_of_characteristic K0)
+    hG0I.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map K0)
   have h2 : Odd (Nat.card (K0.map I.subtype : Subgroup G)) := by
     rw [Subgroup.card_map_of_injective I.subtype_injective]
     exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
@@ -227,7 +142,7 @@ theorem le_hd_of_not_three_dvd_726 (hC129 : ASC129Statement G) (hc : Ctx726 G T 
     A4.isSylowTwoOf_inf_normal hTd hIG0 hG0I
   have hsylX : IsSylowTwoOf Q X := by
     refine ⟨le_sup_left, pCoreOf_isPGroup 2 H, ?_⟩
-    have e := relIndex_sup_eq_726 hQnI
+    have e := relIndex_sup_eq_relIndex_inf_of_normalizes hQnI
     show ¬ 2 ∣ Q.relIndex (Q ⊔ I)
     rw [e]
     intro h2
@@ -254,16 +169,16 @@ theorem le_hd_of_not_three_dvd_726 (hC129 : ASC129Statement G) (hc : Ctx726 G T 
           (inf_le_left.trans (inf_le_left.trans (le_normalizer_pCoreOf 2 H)))
           (pCoreOf_isPGroup 2 H)
       · exact EscapingLocal.pCoreOf_le_of_isSylowTwoOf
-          (isSylowTwoOf_of_le_726 hsylX (le_inf hQHd le_sup_left) inf_le_right)
+          (isSylowTwoOf_of_le_of_le' hsylX (le_inf hQHd le_sup_left) inf_le_right)
     · exact le_inf ((cgsIn_le_726 hc (hXG0.trans hG0))) (cgsIn_le X Q)
-    · rw [conjClosure_eq_of_le_normalizer_726
+    · rw [conjClosure_eq_self_of_normalizes
         (inf_le_left.trans (inf_le_left.trans (le_normalizer_pCoreOf 2 H)))]
       refine ⟨le_rfl, pCoreOf_isPGroup 2 H, ?_⟩
       rw [Subgroup.subgroupOf_self, Subgroup.index_top]
       norm_num
   have h3X : ¬ 3 ∣ Nat.card X := by
     intro h3
-    have e := card_sup_mul_726 hQnI
+    have e := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hQnI
     have h3' : 3 ∣ Nat.card Q * Nat.card I := e ▸ h3.mul_right _
     rcases (Nat.Prime.dvd_mul Nat.prime_three).mp h3' with h | h
     · obtain ⟨m, hm⟩ := (pCoreOf_isPGroup 2 H).exists_card_eq
@@ -274,7 +189,7 @@ theorem le_hd_of_not_three_dvd_726 (hC129 : ASC129Statement G) (hc : Ctx726 G T 
   have hr0 : r = 0 := by
     by_contra hr
     have hb := hLb ⟨0, Nat.pos_of_ne_zero hr⟩
-    exact h3X ((three_dvd_card_of_isChi0Block_726 hb).trans (Subgroup.card_dvd_of_le hb.1.2.1))
+    exact h3X ((ASVolI.burnsideC5h_c53_three_dvd hb).trans (Subgroup.card_dvd_of_le hb.1.2.1))
   subst hr0
   intro x hx
   obtain ⟨m, hm, y, -, hxm⟩ := hprod x ((le_sup_right : I ≤ X) hx)

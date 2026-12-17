@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.Stroth77.Section223Layer
 public import CFSG.CGT.Stroth77.Section223Sylow
 public import CFSG.GroupTheory.OddInversion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -75,7 +78,7 @@ theorem mem_normalizer_commX [Finite G] {D V : Subgroup G} {g : G}
         simpa using this
       convert h2 using 1
       group
-  exact mem_normalizer_of_conj_mem (key hgD hgV)
+  exact mem_normalizer_of_forall_conj_mem (key hgD hgV)
 
 theorem mem_centralizer_closure {S : Set G} {c : G} (h : ∀ s ∈ S, s * c = c * s) :
     c ∈ Subgroup.centralizer (Subgroup.closure S : Set G) := by
@@ -113,7 +116,7 @@ theorem V_le_E : F.V ≤ F.E := by
 
 theorem mem_normalizer_V {g : G} (huv : g * F.dA.uv * g⁻¹ ∈ F.V)
     (ht : g * F.dA.t * g⁻¹ ∈ F.V) : g ∈ Subgroup.normalizer (F.V : Set G) := by
-  refine S223.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   induction hx using Subgroup.closure_induction with
   | mem x hx =>
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
@@ -258,18 +261,6 @@ theorem mem_centralizer_E (h : F.IsTyped D dD) {c : G}
   · exact huv
   · exact ht
 
-theorem _root_.CFSG.CGT.Stroth77.S223.mem_normalizer_centralizer {G : Type} [Group G] [Finite G]
-    {D : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (D : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (D : Set G) : Set G) := by
-  refine S223.mem_normalizer_of_conj_mem fun c hc => ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro d hd
-  have hd' : g⁻¹ * d * g ∈ D := (Subgroup.mem_normalizer_iff''.mp hg d).mp hd
-  have h1 := (Subgroup.mem_centralizer_iff.mp hc) _ hd'
-  calc d * (g * c * g⁻¹) = g * ((g⁻¹ * d * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * d * g)) * g⁻¹ := by rw [h1]
-    _ = g * c * g⁻¹ * d := by group
-
 section OddPart
 
 variable {K : Subgroup G} (hKC : K ≤ Subgroup.centralizer (F.E : Set G))
@@ -289,7 +280,7 @@ theorem commX_le_normalizer_odd (h : F.IsTyped D dD) :
     S223.commX D F.V ≤ Subgroup.normalizer
       ((K ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) := by
   intro x hx
-  refine S223.mem_normalizer_of_conj_mem fun o ho => ?_
+  refine mem_normalizer_of_forall_conj_mem fun o ho => ?_
   have hoX : o ∈ S223.commX D F.V :=
     ⟨ho.2, fun v hv => by
       have hc := (Subgroup.mem_centralizer_iff.mp ((hKiff o).1 ho.1).1) v (F.V_le_E hv)
@@ -365,29 +356,29 @@ include hKiff in
 theorem ρ_mem_normalizer_odd (h : F.IsTyped D dD) :
     F.dA.ρ ∈ Subgroup.normalizer ((K ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) := by
   have hρE : F.dA.ρ ∈ Subgroup.normalizer (F.E : Set G) := F.L_le F.dA.ρ_mem_L
-  refine S223.mem_normalizer_of_conj_mem fun c hc => ?_
+  refine mem_normalizer_of_forall_conj_mem fun c hc => ?_
   have hcE := ((hKiff c).1 hc.1)
   refine ⟨(hKiff _).2 ⟨?_, ?_⟩, ?_⟩
   · exact (Subgroup.mem_normalizer_iff_map_conj_eq.mp
-      (S223.mem_normalizer_centralizer hρE)) ▸ ⟨c, hcE.1, rfl⟩
+      (mem_normalizer_centralizer_of hρE)) ▸ ⟨c, hcE.1, rfl⟩
   · rw [show F.dA.ρ * c * F.dA.ρ⁻¹ = MulAut.conj F.dA.ρ c by rfl, MulEquiv.orderOf_eq]
     exact hcE.2
   · exact (Subgroup.mem_normalizer_iff_map_conj_eq.mp
-      (S223.mem_normalizer_centralizer h.ρ_mem_normalizer)) ▸ ⟨c, hc.2, rfl⟩
+      (mem_normalizer_centralizer_of h.ρ_mem_normalizer)) ▸ ⟨c, hc.2, rfl⟩
 
 include hKiff in
 theorem u_mem_normalizer_odd (h : F.IsTyped D dD) :
     F.dA.u ∈ Subgroup.normalizer ((K ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) := by
   have huE : F.dA.u ∈ Subgroup.normalizer (F.E : Set G) := F.L_le F.dA.u_mem_L
-  refine S223.mem_normalizer_of_conj_mem fun c hc => ?_
+  refine mem_normalizer_of_forall_conj_mem fun c hc => ?_
   have hcE := ((hKiff c).1 hc.1)
   refine ⟨(hKiff _).2 ⟨?_, ?_⟩, ?_⟩
   · exact (Subgroup.mem_normalizer_iff_map_conj_eq.mp
-      (S223.mem_normalizer_centralizer huE)) ▸ ⟨c, hcE.1, rfl⟩
+      (mem_normalizer_centralizer_of huE)) ▸ ⟨c, hcE.1, rfl⟩
   · rw [show F.dA.u * c * F.dA.u⁻¹ = MulAut.conj F.dA.u c by rfl, MulEquiv.orderOf_eq]
     exact hcE.2
   · exact (Subgroup.mem_normalizer_iff_map_conj_eq.mp
-      (S223.mem_normalizer_centralizer h.u_mem_normalizer)) ▸ ⟨c, hc.2, rfl⟩
+      (mem_normalizer_centralizer_of h.u_mem_normalizer)) ▸ ⟨c, hc.2, rfl⟩
 
 include hKiff in
 theorem mem_sup_rho (h : F.IsTyped D dD) {y : G}
@@ -458,8 +449,8 @@ theorem exists_mem_commX_not_mem (h : F.IsTyped D dD)
     Subgroup.mem_centralizer_iff.mpr fun y hy => hcomm y hy x hx
   obtain ⟨R, hR, huvR, htR⟩ := S223.exists_isSylowIn_mem_normalizer₂
     (X := Subgroup.centralizer (D : Set G))
-    (S223.mem_normalizer_centralizer h.uv_mem_normalizer) F.dA.uv_sq
-    (S223.mem_normalizer_centralizer h.t_mem_normalizer) F.dA.t_sq F.dA.uv_comm_t
+    (mem_normalizer_centralizer_of h.uv_mem_normalizer) F.dA.uv_sq
+    (mem_normalizer_centralizer_of h.t_mem_normalizer) F.dA.t_sq F.dA.uv_comm_t
   have hRD : R ≤ Subgroup.normalizer (D : Set G) :=
     hR.1.trans (Subgroup.centralizer_le_normalizer _)
   have hDR : D ≤ R := by
@@ -539,7 +530,7 @@ theorem exists_rho_change (h : F.IsTyped D dD)
     rw [Subgroup.mem_normalizer_iff'']
     intro z
     have h1 := hxQ (F.dA.ρ⁻¹ * z * F.dA.ρ)
-    rw [S223.mem_map_conj, inv_inv,
+    rw [mem_conj_map, inv_inv,
       show F.dA.ρ * (F.dA.ρ⁻¹ * z * F.dA.ρ) * F.dA.ρ⁻¹ = z by group] at h1
     rw [h1]
     have e : (q * o')⁻¹ * (F.dA.ρ⁻¹ * z * F.dA.ρ) * (q * o') =
@@ -564,7 +555,7 @@ theorem exists_rho_change (h : F.IsTyped D dD)
       _ = (F.dA.u * F.dA.ρ * F.dA.u * F.dA.ρ) * F.dA.ρ⁻¹ := by group
       _ = F.dA.ρ⁻¹ := by rw [e, one_mul]
   have huY : F.dA.u ∈ Subgroup.normalizer (Y : Set G) := by
-    refine S223.mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     obtain ⟨c, hc, j, rfl⟩ := h.mem_sup_rho hKiff hy
     have e : F.dA.u * (c * F.dA.ρ ^ j) * F.dA.u⁻¹ =
         (F.dA.u * c * F.dA.u⁻¹) * (F.dA.u * F.dA.ρ * F.dA.u⁻¹) ^ j := by
@@ -574,7 +565,7 @@ theorem exists_rho_change (h : F.IsTyped D dD)
       (Subgroup.mem_sup_right ((Subgroup.zpowers F.dA.ρ).zpow_mem
         ((Subgroup.zpowers F.dA.ρ).inv_mem (Subgroup.mem_zpowers _)) j))
   have huK₁ : F.dA.u ∈ Subgroup.normalizer (K₁ : Set G) :=
-    S223.mem_normalizer_of_conj_mem fun y hy =>
+    mem_normalizer_of_forall_conj_mem fun y hy =>
       ⟨(Subgroup.mem_normalizer_iff.mp huY y).mp hy.1,
         (Subgroup.normalizer (Q : Set G)).mul_mem
           ((Subgroup.normalizer (Q : Set G)).mul_mem huQ hy.2)

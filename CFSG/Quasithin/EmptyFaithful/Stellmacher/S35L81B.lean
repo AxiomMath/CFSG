@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56Irr
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56cMD
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Stmt2
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -50,7 +51,7 @@ theorem relIndex_sup_le_four (hS : Sit H M S) {β l δ : Geo H M} (E : Subgroup 
       rw [Std.comm_Vn_Qv hS hvδ] at h1
       have h2 : a * y * a⁻¹ * y⁻¹ = (y * a * y⁻¹ * a⁻¹)⁻¹ := by group
       rw [h2]
-      exact E.inv_mem (hVE (Std.Zv_le_Vn hl (Std.Zv_le_Zv_of_nbr hS hvδ hlδ h1)))
+      exact E.inv_mem (hVE (S34.Zv_le_Vn_nbr hl (Std.Zv_le_Zv_of_nbr hS hvδ hlδ h1)))
     have hae : a * e * a⁻¹ ∈ E :=
       (Subgroup.mem_normalizer_iff.mp (hnE (hQl ha.1)) e).mp he
     have e1 : a * (e * y) * a⁻¹ * (e * y)⁻¹ = (a * e * a⁻¹) * (a * y * a⁻¹ * y⁻¹) * e⁻¹ := by
@@ -58,7 +59,7 @@ theorem relIndex_sup_le_four (hS : Sit H M S) {β l δ : Geo H M} (E : Subgroup 
     rw [e1]
     exact E.mul_mem (E.mul_mem hae hcomm) (E.inv_mem he)
   have hAY : Qv l ≤ Subgroup.normalizer ((Qv l ⊓ Qv δ : Subgroup G) : Set G) :=
-    le_normalizer_inf (fun x hx => le_normalizer_pCoreOf 2 (stab l) (pCoreOf_le 2 _ hx))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (fun x hx => le_normalizer_pCoreOf 2 (stab l) (pCoreOf_le 2 _ hx))
       (fun x hx => le_normalizer_pCoreOf 2 (stab δ) (hQlδ hx))
   have hsyl : IsSylowTwoOf (Qv l ⊔ pCoreOf 2 (stab β)) (stab β) := by
     have e : stab β ⊓ stab l = Qv l ⊔ pCoreOf 2 (stab β) := by
@@ -80,7 +81,7 @@ theorem lem191II (hS : Sit H M S) (hII : CaseII H M) (h6 : Claim6b H M) :
   have h4 := relIndex_sup_le_four hS E hβ hl hlδ hδne hnE hVE hEW hO
   have hVN : Vn δ ≤ Subgroup.normalizer (E : Set G) :=
     fun y hy => hnE ((Std.Wb_le_Qv hS β).trans (pCoreOf_le 2 _) (hδW hy))
-  have h5 := relIndex_inf_eq_relIndex_sup hVN
+  have h5 := relIndex_inf_eq_of_le_normalizer hVN
   rw [h6'] at h5
   have h8 := relIndex_ge_eight hS hII hβ hl hlδ hδne
   rw [h5, sup_comm] at h8

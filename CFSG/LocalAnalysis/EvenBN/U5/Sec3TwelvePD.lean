@@ -2,6 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Common.NaturalModuleBridge
 public import CFSG.LocalAnalysis.EvenBN.U5.CaseBFactors
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -80,25 +89,6 @@ def Stab (X C : Subgroup G) (hXC : X ≤ centralizer (C : Set G)) (v : G) : Subg
     rw [e, hc]
     exact inv_mem ha
 
-theorem conj_comm {r y : G} (h : r * y = y * r) : y * r * y⁻¹ = r := by
-  rw [← h, mul_inv_cancel_right]
-
-theorem conj_of_centralizes {C : Subgroup G} {y c : G} (hy : y ∈ centralizer (C : Set G))
-    (hc : c ∈ C) : y * c * y⁻¹ = c := by
-  rw [← mem_centralizer_iff.1 hy c hc, mul_inv_cancel_right]
-
-theorem map_conj_le_centralizer {H K : Subgroup G} (t' : G) (hHK : H ≤ centralizer (K : Set G)) :
-    H.map (MulAut.conj t').toMonoidHom ≤
-      centralizer ((K.map (MulAut.conj t').toMonoidHom : Subgroup G) : Set G) := by
-  rintro _ ⟨h, hh, rfl⟩
-  rw [mem_centralizer_iff]
-  rintro _ ⟨c, hc, rfl⟩
-  have := mem_centralizer_iff.1 (hHK hh) c hc
-  change t' * c * t'⁻¹ * (t' * h * t'⁻¹) = t' * h * t'⁻¹ * (t' * c * t'⁻¹)
-  calc t' * c * t'⁻¹ * (t' * h * t'⁻¹) = t' * (c * h) * t'⁻¹ := by group
-    _ = t' * (h * c) * t'⁻¹ := by rw [this]
-    _ = t' * h * t'⁻¹ * (t' * c * t'⁻¹) := by group
-
 end Tools
 
 section Counting
@@ -176,7 +166,7 @@ theorem key_false {V X Y RX RY : Subgroup G} (t' : G) (φX : X ≃* SL(2, k)) (�
     (mem_centralizer_iff.1 (hY hy) v hv).symm⟩
   have hNYX : NY ≤ NX := by
     have h1 : X ≤ centralizer ((NY : Subgroup G) : Set G) := by
-      have := map_conj_le_centralizer t' hY
+      have := Quasithin.MS93.S59R.map_conj_le_centralizer t' hY
       rwa [htY, hτX] at this
     exact fun v hv => ⟨hv.1, mem_centralizer_iff.2 fun x hx =>
       (mem_centralizer_iff.1 (h1 hx) v hv).symm⟩
@@ -200,7 +190,7 @@ theorem key_false {V X Y RX RY : Subgroup G} (t' : G) (φX : X ≃* SL(2, k)) (�
     rw [this]
     exact one_mem _⟩
   obtain ⟨x, hxV, hxN, hxfix⟩ := Common.exists_mem_forall_conj_mem_of_isPGroup (p := 2) hRX.isPGroup
-    (Common.isPGroup_two_of_mul_self hVsq) hCV hVC (hRX.le.trans hXV)
+    (isPGroup_of_mul_self hVsq) hCV hVC (hRX.le.trans hXV)
     (fun r hr => (centralizer_le_normalizer _) (hXC (hRX.le hr)))
     (Common.le_normalizer_of_mul_comm hCV hVc)
   have hxU : x ∈ U := ⟨hxV, fun r hr => by
@@ -216,7 +206,7 @@ theorem key_false {V X Y RX RY : Subgroup G} (t' : G) (φX : X ≃* SL(2, k)) (�
     refine ⟨(mem_normalizer_iff.1 (hYV hy) a).1 haV, fun r hr => ?_⟩
     have hry : r * y = y * r := hXY r (hRX.le hr) y hy
     have e : ⁅r, y * a * y⁻¹⁆ = y * ⁅r, a⁆ * y⁻¹ := by
-      calc ⁅r, y * a * y⁻¹⁆ = ⁅y * r * y⁻¹, y * a * y⁻¹⁆ := by rw [conj_comm hry]
+      calc ⁅r, y * a * y⁻¹⁆ = ⁅y * r * y⁻¹, y * a * y⁻¹⁆ := by rw [conj_eq_self_of_mul_eq hry]
         _ = y * ⁅r, a⁆ * y⁻¹ := by simp only [commutatorElement_def]; group
     rw [e, conj_of_centralizes (hYC hy) (ha' r hr)]
     exact ha' r hr
@@ -239,7 +229,7 @@ theorem key_false {V X Y RX RY : Subgroup G} (t' : G) (φX : X ≃* SL(2, k)) (�
       _ ≤ NX.relIndex U * Nat.card NX := Nat.mul_le_mul_right _ h1
       _ = Nat.card U := h2
   obtain ⟨P', hP', hne⟩ := exists_isSylowOf_ne hk hm1 φX RX
-  obtain ⟨x₀, hx₀X, hP'eq⟩ := Prelim.exists_conj_of_isSylowOf hRX hP'
+  obtain ⟨x₀, hx₀X, hP'eq⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hRX hP'
   set U' : Subgroup G := A V NX P' hCV hVc with hU'
   have hconjU : U.map (MulAut.conj x₀).toMonoidHom ≤ U' := by
     rintro _ ⟨a, ⟨haV, ha⟩, rfl⟩
@@ -254,7 +244,7 @@ theorem key_false {V X Y RX RY : Subgroup G} (t' : G) (φX : X ≃* SL(2, k)) (�
     exact ha r hr
   have hcardU' : Nat.card U ≤ Nat.card U' := by
     calc Nat.card U = Nat.card (U.map (MulAut.conj x₀).toMonoidHom) :=
-          (Prelim.card_map_conj U x₀).symm
+          (card_map_conj U x₀).symm
       _ ≤ Nat.card U' := Subgroup.card_le_of_le hconjU
   have hUU' : U ⊓ U' = NX := by
     refine le_antisymm (fun v hv => ?_) (le_inf hNU fun c hc => ⟨hCV hc, fun r hr => ?_⟩)
@@ -271,7 +261,7 @@ theorem key_false {V X Y RX RY : Subgroup G} (t' : G) (φX : X ≃* SL(2, k)) (�
   have hU'V : U' ≤ V := fun v hv => (mem_A.1 hv).1
   have hprod : Nat.card (U ⊔ U' : Subgroup G) * Nat.card (U ⊓ U' : Subgroup G) =
       Nat.card U * Nat.card U' :=
-    Common.card_sup_mul_card_inf_eq (hU'V.trans (Common.le_normalizer_of_mul_comm hUV hVc))
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hU'V.trans (Common.le_normalizer_of_mul_comm hUV hVc))
   have hsupV : Nat.card (U ⊔ U' : Subgroup G) ≤ Nat.card V :=
     Subgroup.card_le_of_le (sup_le hUV hU'V)
   rw [hUU'] at hprod
@@ -319,7 +309,7 @@ theorem key_false {V X Y RX RY : Subgroup G} (t' : G) (φX : X ≃* SL(2, k)) (�
     rw [hUeq, ← Prelim.inf_centralizer_map_conj htV, htR]
   have hUW : U ⊓ (V ⊓ centralizer (RY : Set G)) =
       V ⊓ centralizer ((RX ⊔ RY : Subgroup G) : Set G) := by
-    rw [hUeq, Prelim.centralizer_sup_eq]
+    rw [hUeq, centralizer_sup_eq_inf]
     ext z
     simp only [Subgroup.mem_inf]
     tauto
@@ -386,7 +376,7 @@ theorem pairDecomp {V X Y RX RY : Subgroup G} (t' : G) (φX : X ≃* SL(2, k)) (
   have hNXV : NX ≤ V := inf_le_left
   have hNYV : NY ≤ V := inf_le_left
   have hYNX : Y ≤ normalizer (NX : Set G) := fun y hy =>
-    Common.mem_normalizer_inf (hYV hy) (Prelim.normalizer_le_normalizer_centralizer X
+    mem_normalizer_inf_of_mem (hYV hy) (normalizer_le_centralizer_normalizer X
       ((centralizer_le_normalizer _) (mem_centralizer_iff.2 fun x hx => hXY x hx y hy)))
   have hP3 : ¬ Y ≤ centralizer (NX : Set G) := fun hY =>
     key_false t' φX φY hk hm hVsq hVcard hXV hYV hXY hRX hRY hnt hC htV htX htY htR hY
@@ -407,9 +397,9 @@ theorem pairDecomp {V X Y RX RY : Subgroup G} (t' : G) (φX : X ≃* SL(2, k)) (
     rw [hbot] at h
     exact h
   have hcardY : Nat.card NY = 2 ^ (2 * m) := by
-    rw [← hτX, Prelim.card_map_conj]
+    rw [← hτX, card_map_conj]
     exact hcardX
-  have hprod := Common.card_sup_mul_card_inf_eq (A := NX) (B := NY)
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := NX) (B := NY)
     (hNYV.trans (Common.le_normalizer_of_mul_comm hNXV hVc))
   rw [hinf, Subgroup.card_bot, mul_one, hcardX, hcardY, ← pow_add,
     show 2 * m + 2 * m = 4 * m by ring] at hprod
@@ -430,11 +420,11 @@ theorem comm_of_decomp {V X Y : Subgroup G} (φX : X ≃* SL(2, k)) (hk : Nat.ca
     Common.mul_comm_of_mul_self hVsq ha hb
   set V₁ : Subgroup G := V ⊓ centralizer (Y : Set G) with hV₁
   set V₂ : Subgroup G := V ⊓ centralizer (X : Set G) with hV₂
-  have hXN : X ≤ normalizer (V₁ : Set G) := fun x hx => Common.mem_normalizer_inf (hXV hx)
-    (Prelim.normalizer_le_normalizer_centralizer Y ((centralizer_le_normalizer _)
+  have hXN : X ≤ normalizer (V₁ : Set G) := fun x hx => mem_normalizer_inf_of_mem (hXV hx)
+    (normalizer_le_centralizer_normalizer Y ((centralizer_le_normalizer _)
       (mem_centralizer_iff.2 fun y hy => (hXY x hx y hy).symm)))
   refine ⟨commutator_eq_of_card hk hm hm3 φX
-    (Common.isPGroup_two_of_mul_self (V := V₁) (fun v hv => hVsq v hv.1)) hXN ?_ hcard, ?_⟩
+    (isPGroup_of_mul_self (A := V₁) (fun v hv => hVsq v hv.1)) hXN ?_ hcard, ?_⟩
   · rw [eq_bot_iff]
     intro z hz
     have h : z ∈ V₂ ⊓ V₁ := ⟨⟨hz.1.1, hz.2⟩, hz.1⟩
@@ -507,7 +497,7 @@ theorem sup_inf_decomp {V V₁ V₂ X Y : Subgroup G} (hV₁ : V₁ ≤ V) (hV�
 theorem normalizer_inf_centralizer [Finite G] {V X Y : Subgroup G}
     (hXV : X ≤ normalizer (V : Set G)) (hXY : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) :
     X ≤ normalizer ((V ⊓ centralizer (Y : Set G) : Subgroup G) : Set G) := fun x hx =>
-  Common.mem_normalizer_inf (hXV hx) (Prelim.normalizer_le_normalizer_centralizer Y
+  mem_normalizer_inf_of_mem (hXV hx) (normalizer_le_centralizer_normalizer Y
     ((centralizer_le_normalizer _) (mem_centralizer_iff.2 fun y hy => (hXY x hx y hy).symm)))
 
 theorem normalizer_sup_of_comm [Finite G] {V V₁ X : Subgroup G} (hV₁ : V₁ ≤ V)

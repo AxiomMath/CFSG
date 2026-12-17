@@ -54,20 +54,15 @@ import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Fi24.Faithful
 import CFSG.Sporadic.Fi24.SepSpec
-import CFSG.Sporadic.HN.CertificateBase
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.OrbitSpec
 import CFSG.Sporadic.Ly.Simple
-import CFSG.Sporadic.LyBase
-import CFSG.Sporadic.ON.SimpleBase
-import CFSG.Sporadic.Presentation.Ly
 import CFSG.Sporadic.Schreier.J4SProfileNode
 import CFSG.Sporadic.Schreier.LyChain11
-import Certificates.Certificate1016Base
 import Certificates.Certificate1021
-import Certificates.Certificate3085Base
+import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -410,7 +405,7 @@ theorem isSignedPerm_of_conj_omMinusTorusGL
     exact mul_left_cancel₀ hxy (he.trans (mul_comm _ _))
   have key (i : Fin m) : ∃ (j : Fin m) (ε : ZMod p), (ε = 1 ∨ ε = -1) ∧
       ∀ u : Fin m → Multiplicative (ZMod p), toAdd (a u j) = ε * toAdd (u i) := by
-    obtain ⟨y, hy⟩ := ReflSp.exists_ne_zero_col g (Sum.inl i)
+    obtain ⟨y, hy⟩ := ggKGOmM_exists_ne_zero_col g (Sum.inl i)
     rcases y with j | j | j
     · refine ⟨j, 1, Or.inl rfl, fun u => ?_⟩
       have he := hdiag u hy

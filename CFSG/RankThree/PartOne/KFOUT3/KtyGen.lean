@@ -6,6 +6,8 @@ import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
 public import CFSG.RankThree.PartOne.S12.Equivariance
 public import CFSG.RankThree.PartOne.S12.Facts13
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -16,14 +18,6 @@ open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.G
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
-
-omit [Finite G] in
-theorem kZero_le_centralizer (p : ℕ) (E : Subgroup G) (t : MulAut E) :
-    kZero p E t ≤ Subgroup.centralizer (autFixedInG E t : Set G) := by
-  unfold kZero pElementSubgroup
-  rw [Subgroup.closure_le]
-  intro x hx
-  exact Subgroup.map_subtype_le _ hx.1
 
 theorem c_mem_autFixedInG (h : Sec12Hyp G p A c L E) {t : MulAut E} (ht : t ∈ torusImage E L) :
     c ∈ autFixedInG E t := by
@@ -49,7 +43,7 @@ theorem exists_fixed_gen (h : Sec12Hyp G p A c L E) (hG : Sec12TwoGeneric p c L 
   obtain ⟨hdec, hdisj, hM⟩ := hF13.reflection t ht
   have hcE : c ∈ E := h.A_le_E h.c_mem
   have hcomm_E : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := fun x hx y hy =>
-    mul_comm_of_isElementaryAbelian h.E_elem hx hy
+    Quasithin.SteinbergBT.commute_of_isElementaryAbelian h.E_elem hx hy
   have hHE : autFixedInG E t ≤ E := Subgroup.map_subtype_le _
   have hME : autMovedInG E t ≤ E := Subgroup.map_subtype_le _
   have hE3 : Nat.card E = p ^ 3 := by rw [hEA]; exact h.A_card
@@ -153,7 +147,7 @@ theorem pElementSubgroup_eq_of_quasisimple {B : Subgroup G} (hB : IsQuasisimple 
     intro g _ h _
     obtain ⟨m₁, hm₁, z₁, hz₁, rfl⟩ := hdecomp g
     obtain ⟨m₂, hm₂, z₂, hz₂, rfl⟩ := hdecomp h
-    rw [commutator_mul_central hz₁ hz₂]
+    rw [commutatorElement_mul_center hz₁ hz₂]
     rw [commutatorElement_def]
     exact M.mul_mem (M.mul_mem (M.mul_mem hm₁ hm₂) (M.inv_mem hm₁)) (M.inv_mem hm₂)
   have : (⟨b, hb⟩ : B) ∈ H' := hle (hMtop ▸ Subgroup.mem_top _)
@@ -240,7 +234,7 @@ theorem kty_false (h : Sec12Hyp G p A c L E) (hF13 : Sec13Facts G p A c L E) {Q 
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
     rw [hzs] at hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute (fun k hk l hl => by
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun k hk l hl => by
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hl
       exact (Commute.zpow_zpow (Sec12Three.comm_c_L h zs zs.2).symm i j).eq) hx
@@ -322,7 +316,7 @@ theorem kty_false (h : Sec12Hyp G p A c L E) (hF13 : Sec13Facts G p A c L E) {Q 
     rw [hkz, Equivariance.mem_conjBy] at this
     simpa [MulAut.conj_apply] using this
   have hP''L : P'' ≤ L := fun x hx => hKtL (hP''K hx)
-  have hP''Xt : P'' ≤ Xt := fun x hx => kZero_le_centralizer p E t (hP''K hx)
+  have hP''Xt : P'' ≤ Xt := fun x hx => S13K.kZero_le_centralizer_fixed p E t (hP''K hx)
   set P''Λ : Subgroup ↥L := P''.subgroupOf L with hP''Λ
   let e : ↥PΛ ≃* ↥P''Λ :=
     (PΛ.equivMapOfInjective L.subtype L.subtype_injective).trans
@@ -357,7 +351,7 @@ theorem F_facts (h : Sec12Hyp G p A c L E) (hG : Sec12TwoGeneric p c L E) :
       ∀ F' : Subgroup G, F' ≤ L → (∀ x ∈ F', x ^ p = 1) →
         (∀ x ∈ F', ∀ y ∈ F', x * y = y * x) → E ⊓ L ≤ F' → F' = E ⊓ L := by
   refine ⟨fun f hf => Sec12Three.pow_eq_one_of_mem_E h (Subgroup.mem_inf.mp hf).1,
-    fun a ha b hb => mul_comm_of_isElementaryAbelian h.E_elem (Subgroup.mem_inf.mp ha).1
+    fun a ha b hb => Quasithin.SteinbergBT.commute_of_isElementaryAbelian h.E_elem (Subgroup.mem_inf.mp ha).1
       (Subgroup.mem_inf.mp hb).1, ?_⟩
   intro F' hF'L hexp hcomm hFF'
   have hc : IsMulCommutative F' := ⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩

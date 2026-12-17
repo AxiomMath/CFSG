@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeUDiag
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeUInputs
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKPump
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeOdd
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -41,8 +43,8 @@ theorem mem_four {X : Type} [Group X] {u₁ u₂ u : X} (h₁ : u₁ * u₁ = 1)
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right _ _ hle]
     exact hu
   obtain ⟨x, hx, y, hy, rfl⟩ := Set.mem_mul.mp hu'
-  rcases OrbitFixedComponent.eq_one_or_eq_of_mem_zpowers h₁ hx with rfl | rfl <;>
-    rcases OrbitFixedComponent.eq_one_or_eq_of_mem_zpowers h₂ hy with rfl | rfl
+  rcases mem_zpowers_involution h₁ hx with rfl | rfl <;>
+    rcases mem_zpowers_involution h₂ hy with rfl | rfl
   · exact absurd (one_mul 1) hu1
   · exact Or.inr (Or.inl (one_mul _))
   · exact Or.inl (mul_one _)

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGOmegaPlusRootGenDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
 public import CFSG.LocalAnalysis.StandardType.GGTableBTransport
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -230,9 +232,9 @@ theorem signedRefl_cases (hp : p.Prime) (hp2 : p ≠ 2) {u : MulAut (Fin k → M
     have hε1 : ε i1 = ε i0 := by
       rcases hε i0 with h0 | h0 <;> rcases hε i1 with h1 | h1 <;> rw [h0, h1] at hεrel ⊢
       · have h2 : (2 : ZMod p) = 0 := by linear_combination -hεrel
-        exact absurd h2 (coord_two_ne_zero hp hp2)
+        exact absurd h2 (two_ne_zero_zmod hp hp2)
       · have h2 : (2 : ZMod p) = 0 := by linear_combination -hεrel
-        exact absurd h2 (coord_two_ne_zero hp hp2)
+        exact absurd h2 (two_ne_zero_zmod hp hp2)
     have hform : ∀ f l, toAdd (u f l) =
         (if l = i0 ∨ l = i1 then ε i0 else 1) * toAdd (f (Equiv.swap i0 i1 l)) := by
       intro f l

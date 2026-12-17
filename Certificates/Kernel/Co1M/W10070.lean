@@ -107,8 +107,8 @@ theorem gens_get {a b : Nat} : ∀ l < [a, b].length,
 theorem w70_sA : rowsSA = unpackR 24 (w70.reg 7) := by
   have h := w70_reps
   simp only [CFSG.KC.SortTree.andB_true_iff] at h
-  rw [rowsSA, kGens_eq, genWordRows_eq gens_get wordA_lt CertificateChecks.KernelCo1B.idRows_eq,
-    powRows_eq _ CertificateChecks.KernelCo1B.idRows_eq, Nat.eq_of_beq_eq_true h.1]
+  rw [rowsSA, kGens_eq, genWordRows_eq gens_get wordA_lt CFSG.KC.Co1BSpin.idRows_eq',
+    powRows_eq _ CFSG.KC.Co1BSpin.idRows_eq', Nat.eq_of_beq_eq_true h.1]
 
 theorem w70_sB : rowsSB = unpackR 24 (w70.reg 9) := by
   have h := w70_reps
@@ -118,8 +118,8 @@ theorem w70_sB : rowsSB = unpackR 24 (w70.reg 9) := by
 theorem w70_sC : rowsSC = unpackR 24 (w70.reg 11) := by
   have h := w70_reps
   simp only [CFSG.KC.SortTree.andB_true_iff] at h
-  rw [rowsSC, nGens_eq, genWordRows_eq gens_get wordC_lt CertificateChecks.KernelCo1B.idRows_eq,
-    powRows_eq _ CertificateChecks.KernelCo1B.idRows_eq, Nat.eq_of_beq_eq_true h.2.2]
+  rw [rowsSC, nGens_eq, genWordRows_eq gens_get wordC_lt CFSG.KC.Co1BSpin.idRows_eq',
+    powRows_eq _ CFSG.KC.Co1BSpin.idRows_eq', Nat.eq_of_beq_eq_true h.2.2]
 
 theorem w70_prog : progK 24 w70.R w70.P 2 = true := by quickRfl
 

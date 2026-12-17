@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_3
 
 public section
 
@@ -37,7 +41,7 @@ theorem E_le_U_inf_z (h : Hyp fr) : fr.E ≤ fr.U ⊓ centralizer ({z} : Set G) 
 
 theorem L_le_normalizer_U_inf_z (h : Hyp fr) :
     fr.L ≤ normalizer ((fr.U ⊓ centralizer ({z} : Set G) : Subgroup G) : Set G) := fun _ hl =>
-  inf_mem_normalizer (h.V_le_normalizer_U (h.L_le_normalizer_N hl))
+  mem_normalizer_inf_of_mem (h.V_le_normalizer_U (h.L_le_normalizer_N hl))
     (mem_normalizer_centralizer_singleton (Subgroup.mem_centralizer_singleton_iff.mp
       (h.L_le_H hl)))
 
@@ -67,7 +71,7 @@ theorem U_inf_centralizer_z (h : Hyp fr) : fr.U ⊓ centralizer ({z} : Set G) = 
     have hYL : fr.L ⊓ Y = ⊥ := disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard (by
       rw [fr.card_L, hb]; norm_num))
     have hcYL : Nat.card (fr.L ⊔ Y : Subgroup G) = 1296 := by
-      rw [card_sup_of_inf_eq_bot h.L_le_normalizer_U_inf_z hYL, fr.card_L, hb]
+      rw [card_sup_mul h.L_le_normalizer_U_inf_z hYL, fr.card_L, hb]
       norm_num
     have hle : fr.L ⊔ Y ≤ fr.E ⊔ fr.K := by
       refine sup_le (fr.L_le_K.trans le_sup_right) ?_
@@ -82,11 +86,11 @@ theorem U_inf_centralizer_z (h : Hyp fr) : fr.U ⊓ centralizer ({z} : Set G) = 
       refine le_antisymm (sup_le le_sup_right ?_) (sup_le (h.E_le_U_inf_z.trans le_sup_right)
         le_sup_left)
       exact (le_sup_right : Y ≤ fr.L ⊔ Y).trans heq.le
-    have hprod := card_sup_mul_card_inf hKY
+    have hprod := nfCard_sup_mul_card_inf hKY
     rw [hKsup, h.card_E_sup_K, fr.card_K, hb] at hprod
     have h3 : Nat.card (fr.K ⊓ Y : Subgroup G) = 3 := by omega
     exact fr.card_ne_three _ inf_le_left
-      (fun k hk => inf_mem_normalizer (Subgroup.le_normalizer hk) (hKY hk)) h3
+      (fun k hk => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hk) (hKY hk)) h3
   rw [hb3'] at hb
   exact (Subgroup.eq_of_le_of_card_ge h.E_le_U_inf_z
     (by rw [hb, fr.card_E]; norm_num)).symm
@@ -221,7 +225,7 @@ theorem isConj_s₁_of_mem_M (h : Hyp fr) {x : G} (hx : x ∈ fr.M) (hxM : x ∉
   by_cases hxP : x ∈ fr.P₁
   · have hx1 : x ≠ 1 := fun h1 => hxM (h1 ▸ one_mem _)
     rw [fr.P₁_eq] at hxP
-    rcases eq_one_or_eq_or_eq_inv_of_mem_zpowers fr.orderOf_s₁ hxP with h1 | h1 | h1
+    rcases mem_zpowers_three fr.orderOf_s₁ hxP with h1 | h1 | h1
     · exact absurd h1 hx1
     · subst h1
       exact IsConj.refl _

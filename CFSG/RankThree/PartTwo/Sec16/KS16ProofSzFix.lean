@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.KFacts.KP7Suzuki
 import CFSG.RankThree.PartOne.KE.SuzukiDescent
 import CFSG.RankThree.Chevalley.SteinbergBTCanonicalFieldCommon
 import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -38,15 +39,6 @@ def fixEquiv (e : M ≃* M') (τ : MulAut M) : fixOf τ ≃* fixOf (MulAut.congr
   left_inv x := Subtype.ext (e.symm_apply_apply x)
   right_inv y := Subtype.ext (e.apply_symm_apply y)
   map_mul' x y := Subtype.ext (map_mul e (x : M) y)
-
-theorem le_derivedSeries_of_isPerfect {H : Subgroup M} (hH : Group.IsPerfect H) (m : ℕ) :
-    H ≤ Subgroup.derivedSeries M m := by
-  induction m with
-  | zero => exact le_top
-  | succ m ih =>
-    rw [Subgroup.derivedSeries_succ]
-    calc H = ⁅H, H⁆ := (Subgroup.isPerfect_iff.1 hH).symm
-      _ ≤ ⁅Subgroup.derivedSeries M m, Subgroup.derivedSeries M m⁆ := Subgroup.commutator_mono ih ih
 
 theorem isPerfect_and_two_dvd_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (h : Group.IsPerfect Y ∧ 2 ∣ Nat.card Y) : Group.IsPerfect X ∧ 2 ∣ Nat.card X := by

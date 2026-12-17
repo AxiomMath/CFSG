@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7L74Symm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers2
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 

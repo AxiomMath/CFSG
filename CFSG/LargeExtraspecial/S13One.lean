@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S13Hyp
 public import CFSG.LargeExtraspecial.S4Three
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -49,7 +50,7 @@ theorem cl_mul_ne {m : S.M} (hm : S.ρ m ∈ K) (hm1 : S.ρ m ≠ 1) :
     S.cl ((m : G) * g * S.z * ((m : G) * g)⁻¹) ≠ S.cl (g * S.z * g⁻¹) := by
   rw [← ρ_cl_conj_z S m Y.haQ]
   intro e
-  exact cl_conj_z_ne_zero S Y.haQ Y.hne (fix_eq_zero Y.card_K Y.fpf hm hm1 _ e)
+  exact Setting.cl_conj_z_ne_zero S Y.haQ Y.hne (fix_eq_zero Y.card_K Y.fpf hm hm1 _ e)
 
 theorem mem_Qa {m : S.M} (hm : S.ρ m ∈ K) :
     (m : G) * g * S.z * ((m : G) * g)⁻¹ ∈ S.Qa g := by
@@ -62,11 +63,11 @@ theorem mem_Qa {m : S.M} (hm : S.ρ m ∈ K) :
     intro e
     constructor
     · intro he
-      have hc := S4.Lbar_comm S Y.haQ hx (Ebar_le_Lbar he)
+      have hc := Setting.Lbar_comm S Y.haQ hx (Ebar_le_Lbar he)
       rw [hc, mul_inv_cancel_right]; exact he
     · intro he
       have he' : e = x⁻¹ * (x * e * x⁻¹) * x := by group
-      have hc := S4.Lbar_comm S Y.haQ (inv_mem hx) (Ebar_le_Lbar he)
+      have hc := Setting.Lbar_comm S Y.haQ (inv_mem hx) (Ebar_le_Lbar he)
       rw [he', hc, inv_mul_cancel_right]; exact he
   · intro x hx
     have haQ' := conj_mem_QG' S m.2 Y.haQ
@@ -74,11 +75,11 @@ theorem mem_Qa {m : S.M} (hm : S.ρ m ∈ K) :
     intro e
     constructor
     · intro he
-      have hc := S4.Lbar_comm S haQ' hx (hEL he)
+      have hc := Setting.Lbar_comm S haQ' hx (hEL he)
       rw [hc, mul_inv_cancel_right]; exact he
     · intro he
       have he' : e = x⁻¹ * (x * e * x⁻¹) * x := by group
-      have hc := S4.Lbar_comm S haQ' (inv_mem hx) (hEL he)
+      have hc := Setting.Lbar_comm S haQ' (inv_mem hx) (hEL he)
       rw [he', hc, inv_mul_cancel_right]; exact he
   · intro hle
     obtain ⟨x, hx, hxE⟩ := exists_not_mem_Ebar Y.H Y.fpf (K := K)
@@ -107,8 +108,8 @@ theorem Ebar_eq_inf {m : S.M} (hm : S.ρ m ∈ K) (hm1 : S.ρ m ≠ 1) :
   rw [← heq, Y.H.fixSub_eq] at h1
   have hmem : S.cl ((m : G) * g * S.z * ((m : G) * g)⁻¹) ∈ (ZMod 2) ∙ S.cl (g * S.z * g⁻¹) := by
     rw [h1]; exact Submodule.mem_span_singleton_self _
-  rcases mem_span_cl_iff.mp hmem with h0 | h0
-  · exact absurd h0 (cl_conj_z_ne_zero S (conj_mem_QG' S m.2 Y.haQ) (conj_ne_z' S m.2 Y.hne))
+  rcases mem_span_singleton_iff.mp hmem with h0 | h0
+  · exact absurd h0 (Setting.cl_conj_z_ne_zero S (conj_mem_QG' S m.2 Y.haQ) (conj_ne_z' S m.2 Y.hne))
   · exact h0
 
 theorem timmesfeld_13_1 {m : S.M} (hm : S.ρ m ∈ K) (hm1 : S.ρ m ≠ 1) :
@@ -127,9 +128,9 @@ theorem timmesfeld_13_1 {m : S.M} (hm : S.ρ m ∈ K) (hm1 : S.ρ m ≠ 1) :
       (Ebar_le_Lbar he)
     have h2 := Lbar_apply_sub_mem_span' hαQ (S.cl_mem_clSub ⟨hxQ, hx.2⟩ hxQ)
       (Ebar_le_Lbar_mul (g := g) hm he)
-    rcases mem_span_cl_iff.mp h1 with h1 | h1
+    rcases mem_span_singleton_iff.mp h1 with h1 | h1
     · exact sub_eq_zero.mp h1
-    · rcases mem_span_cl_iff.mp h2 with h2 | h2
+    · rcases mem_span_singleton_iff.mp h2 with h2 | h2
       · exact sub_eq_zero.mp h2
       · exact absurd (h1.symm.trans h2) (Y.cl_mul_ne hm hm1).symm
   · obtain ⟨k, hk⟩ : ∃ k, k = S.ρ m := ⟨_, rfl⟩

@@ -11,6 +11,9 @@ import CFSG.LocalAnalysis.WeakClosure81.W15SixC
 import CFSG.Quasithin.Background.F918Z4c2Real
 import CFSG.GroupTheory.PerfectNormalConjugate
 import CFSG.Adapters.StatedPSLTwo
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Adapters.LieModelOrders_2
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -68,7 +71,7 @@ private theorem eq_top_of_le_normalizer_of_isL2 {K B D : Subgroup G} {m : ℕ} (
       exact hp.of_equiv Subgroup.topEquiv
     have : Group.IsPerfect ↥K := Subgroup.isPerfect_iff.mpr hK
     have htop : B.subgroupOf K = ⊤ :=
-      CFSG.ComponentClassification.LiteratureLocal.eq_top_of_isPGroup_quotient_of_perfect
+      eq_top_of_perfect_pgroup_quotient
         (p := 2) (B.subgroupOf K) hP
     exact le_antisymm hBK (Subgroup.subgroupOf_eq_top.mp htop)
 
@@ -116,7 +119,7 @@ theorem false_of_isChiefFactorUnder_of_isL2 (hK462 : UCK.K462) {K : Subgroup G} 
   let := hNnormal
   have hsimple : IsSimpleGroup (Bar2 K) := CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hL2
   have h3dvd : 3 ∣ Nat.card (Bar2 K) :=
-    CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17.three_dvd_card_of_isL2Even hL2
+    UC22.three_dvd_card_of_isL2 hL2
   have hNle : N ≤ CFSG.pCore 2 ↥K :=
     CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.le_pCore_two_of_normal hsimple h3dvd hN3
   let f : (↥K ⧸ N) →* Bar2 K :=

@@ -35,7 +35,7 @@ theorem sec9Hyp_conj_frame {hc : Ctx M Q Z B} {n : ℕ} {x : G} (hs : Sec9Hyp hc
   have hlarge := hs.large _ hτ' hτ'Q
   rw [Ctx.CN_conj_left hc hm τ]
   have e : τ = m * (m⁻¹ * τ * m) * m⁻¹ := by group
-  rw [e, Ctx.CN_conjM hc hm, card_conjSubgroup]
+  rw [e, Ctx.CN_conjM hc hm, natCard_conjSubgroup]
   exact hlarge
 
 theorem centre_le_conj_LB91 (h34 : Stroth34Statement) (h311a : Stroth311aStatement)

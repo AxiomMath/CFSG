@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KS166J2A5Three
 import CFSG.RankThree.PartTwo.KFacts.KS166J2A5Core
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.MaximalityAmbient.KF148Sig.J2
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Base
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -33,7 +34,7 @@ theorem ks166J2A5Three :
     exact Subgroup.card_dvd_of_le hSC
   have hψxC : Nat.card (Subgroup.centralizer ({ψ x} : Set GJ)) =
       Nat.card (Subgroup.centralizer ({x} : Set X)) :=
-    CFSG.AGLEmbeddingD2.Wilson.MaximalityAmbient.KF148Sig.card_centralizer_singleton_mulEquiv
+    card_centralizer_equiv
       ψ x
   have h27 : 27 ∣ Nat.card (Subgroup.centralizer ({ψ x} : Set GJ)) := by
     rw [hψxC]

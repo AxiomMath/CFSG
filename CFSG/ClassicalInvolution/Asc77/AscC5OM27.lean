@@ -36,13 +36,13 @@ theorem longInv_of_map_le [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.card F
   have hHle : (longRootSp2 F 2 0).map α.toMonoidHom ≤ longRootSp2 F 2 k ⊔ spScalars 2 F := by
     rintro _ ⟨r, hr, rfl⟩
     exact h r hr
-  have hle := le_of_perfect_of_le_sup_center Subgroup.commutator_eq_self spScalars_le_center hHle
+  have hle := le_of_perfect_of_le_sup_center Subgroup.commutator_eq_self Q3.TL4.E1521.spScalars_le_center hHle
   have hi : α (longInv F 2 0) ∈ longRootSp2 F 2 k := hle ⟨_, longInv_mem_longRootSp2 0, rfl⟩
   have hsq : α (longInv F 2 0) * α (longInv F 2 0) = 1 := by
     rw [← map_mul, longInv_mul_self, map_one]
   rcases sq_eq_one_of_mem_L h2 k hi hsq with h' | h'
   · exfalso
-    apply longInv_ne_one h2 0
+    apply NDB.Model.longInv_ne_one h2 0
     exact α.injective (by rw [h', map_one])
   · exact h'
 

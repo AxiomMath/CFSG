@@ -110,9 +110,9 @@ theorem exists_fixed_of_cycleType_eq_three_three
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
     refine cycleType_eq_three_of_card_support_lt (by rw [Subgroup.orderOf_coe]; exact hco) ?_
     have hle := Finset.card_le_card
-      (Equiv.Perm.support_zpow_le (x : Equiv.Perm (Fin 7)) i)
+      (Equiv.Perm.supportFinset_zpow_subset (x : Equiv.Perm (Fin 7)) i)
     rw [Subgroup.coe_zpow]
-    rw [hx.card_support] at hle
+    rw [hx.card_supportFinset] at hle
     omega
   have hfix : ∀ (x : A7), (x : Equiv.Perm (Fin 7)).IsThreeCycle → ∀ c ∈ Subgroup.zpowers x,
       c ≠ 1 → ∀ u : ↥(pCoreOf 2 M2), ρ c u = u → u = 1 := fun x hx c hc hc1 u hu =>

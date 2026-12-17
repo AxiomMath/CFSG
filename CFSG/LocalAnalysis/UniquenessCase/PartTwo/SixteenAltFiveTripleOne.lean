@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNaturalThreeAltFiveCentr
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNaturalThreeAltFiveLift
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.InP11OfStrongly
 import CFSG.GroupTheory.PRankBound
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -47,7 +48,7 @@ theorem s168e3_false_of_sum_three_alt_five_of_v0_ne_bot
       · exact Nat.prime_five
     have hnd : ([3, 5] : List ℕ).Nodup := by decide
     have hcop : Nat.Coprime q (2 ^ 2) :=
-      CFSG.SectionRank.coprime_pow_of_ne hq Nat.prime_two hq2 2
+      coprime_pow_of_ne hq Nat.prime_two hq2 2
     have hnot : ¬ q ^ 2 ∣ 2 ^ 2 * ([3, 5] : List ℕ).prod :=
       CFSG.SectionRank.not_sq_dvd_of_factorization hq hcop [3, 5] hl hnd
     rw [h60] at hnot
@@ -64,7 +65,7 @@ theorem s168e3_false_of_sum_three_alt_five_of_v0_ne_bot
   have hσ : D.sig = D.sig1 := c.std.h1219 V₀ V c.setting.hyp16.hyp125
   have hstr : CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 D.M :=
     c.std.hSg.sig1_sp 3 (hσ ▸ h3)
-  have hk : D.k = 1 := Data.k_eq_one_of_three_mem D c.std.hSg hσ h3
+  have hk : D.k = 1 := s16c13beta_main_k_eq_one D c.std.hSg hσ h3
   have hP11 : F11.InP11 D Y :=
     inP11_of_strongly Nat.prime_three (by norm_num) hstr hYM hY3 hYexp hYnc hperm
   have hPStar : InPStar D V₀ Y := (inPStar_iff_of_ne_bot hV₀ Y).2 hP11

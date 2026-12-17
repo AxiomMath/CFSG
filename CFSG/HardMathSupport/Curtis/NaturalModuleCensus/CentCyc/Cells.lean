@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.Symplectic.Main
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.NodeWitnesses.Escapes
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusNodeG2
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLIbBlockDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,20 +42,6 @@ theorem exists_cover_mod_centralizer {Y : Type*} [Group Y] [Finite Y] {M C : Sub
   refine ⟨(u : Y), Subgroup.mem_subgroupOf.1 hu, fun e he => ?_⟩
   obtain ⟨k, hk⟩ := hcov ⟨e, hEM he⟩ (Subgroup.mem_subgroupOf.2 he)
   exact ⟨k, (hρker _).1 hk⟩
-
-theorem isCyclic_of_pGroup_of_not_sq_dvd {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    (h : ¬ p ^ 2 ∣ Nat.card G) {A : Subgroup G} (hA : IsPGroup p A) : IsCyclic A := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := hA.exists_card_eq
-  have hn1 : n ≤ 1 := by
-    by_contra hlt
-    apply h
-    have h1 : p ^ 2 ∣ p ^ n := pow_dvd_pow p (by omega)
-    exact h1.trans (hn ▸ A.card_subgroup_dvd_card)
-  interval_cases n
-  · have : Subsingleton A := (Nat.card_eq_one_iff_unique.1 (by simpa using hn)).1
-    infer_instance
-  · exact isCyclic_of_prime_card (by simpa using hn)
 
 theorem center_bar_eq_bot {Y : Type} [Group Y] [Finite Y] {L J : Subgroup Y} (h : CompParabE L J) :
     Subgroup.center (↥L ⧸ Subgroup.center ↥L) = ⊥ := by

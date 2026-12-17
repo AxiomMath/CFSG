@@ -25,7 +25,6 @@ public import CFSG.LieType.BorelTits.Basic
 public import CFSG.GF2Type.Aschbacher1976Full.HSTransFinGroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Fix
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC34Thirteen
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S5Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Basic
@@ -35,7 +34,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenNine
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThirteen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenTwelve
 public import CFSG.Quasithin.EmptyFaithful.S151ZC
-public import CFSG.Quasithin.Vol2.Ch11SecD552
 public import CFSG.Quasithin.Vol2.Ch11SecD555
 public import CFSG.Quasithin.Vol2.Ch11SecD556
 public import CFSG.Quasithin.Vol2.Ch11SecD556I
@@ -45,6 +43,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecFKL1b
 public import CFSG.Quasithin.Vol2.Ch11SecFQ3
 public import CFSG.Quasithin.Vol2.Ch11StatementsF
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 
 public section
 
@@ -221,7 +220,7 @@ private theorem wSub_le_commutator_sup_V0 {D : Data G} {V₀ V L : Subgroup G}
 
   have hxmem : x.val ∈ ⁅V, L⁆ := hx
   have hxV : x.val ∈ V := hcommV hxmem
-  have hxw : x.val * w = w * x.val := B2F.isElemAbelian_comm hV hxV hWV
+  have hxw : x.val * w = w * x.val := RankThreeTheoremC.parity_comm hV hxV hWV
   have hwx : x.val * (w * x.val⁻¹) = w := by
     calc x.val * (w * x.val⁻¹) = (x.val * w) * x.val⁻¹ := by group
       _ = (w * x.val) * x.val⁻¹ := by rw [hxw]
@@ -276,7 +275,7 @@ private theorem p18_cent_wSub_conj {D : Data G} {V₀ V : Subgroup G} {p : ℕ} 
     have hcommV : ⁅V, L⁆ ≤ V :=
       commutator_le_of_le_stabTil_general (h.L_le_M.trans hMs)
     have hcommAB : ∀ a ∈ ⁅V, L⁆, ∀ b ∈ V₀, Commute a b :=
-      fun a ha b hb => B2F.isElemAbelian_comm hV (hcommV ha) (h.hyp125.pairFacts.le hb)
+      fun a ha b hb => RankThreeTheoremC.parity_comm hV (hcommV ha) (h.hyp125.pairFacts.le hb)
     rcases (CFSG.mem_sup_of_commute hcommAB).mp ha' with ⟨a₁, ha₁, a₂, ha₂, rfl⟩
     have h1 : a₁ * b = b * a₁ := (Subgroup.mem_centralizer_iff.mp (hcent1 ha₁) b hb).symm
     have h2 : a₂ * b = b * a₂ := (Subgroup.mem_centralizer_iff.mp (hcent2 ha₂) b hb).symm
@@ -522,7 +521,7 @@ theorem hyp154_of_p18_6_5 (D : Data G)
         have : (v : G) = g⁻¹ * (g * (v : G) * g⁻¹) * g := by group
         rw [this, h1]; simp
       have huV : g * v * g⁻¹ ∈ V :=
-        (sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h.hyp125 hV)) hu
+        (sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h.hyp125 hV)) hu
       have hu2 : ∃ n : ℕ, (g * v * g⁻¹) ^ (2 ^ n) = 1 :=
         ⟨1, by simpa using hV.2 (g * v * g⁻¹) huV⟩
       have huUM : UniqueMax D.M (D.M ⊓ Subgroup.centralizer ({g * (v : G) * g⁻¹} : Set G)) := by
@@ -556,7 +555,7 @@ theorem hyp154_of_p18_6_5 (D : Data G)
       have hLzInt : conjSubgroup L z ≤ D.M ⊓ conjSubgroup D.M g :=
         le_inf hLzM hLzConj
       have hpL : p ∣ Nat.card ↥(conjSubgroup L z) := by
-        rw [E3.card_conjSubgroup]
+        rw [S153E.card_conjSubgroup153]
         exact h.hL.2.2
       exact h.p_not_dvd_card_inf hSg hgM (hpL.trans (Subgroup.card_dvd_of_le hLzInt))
 
@@ -574,7 +573,7 @@ theorem exists_involution_not_le_fixV {D : Data G} {V₀ V : Subgroup G} {p : �
     CFSG.Quasithin.A3.isQuasisimple_iff_open.mpr hcomp.2.2
   have hqGW : CFSG.GorensteinWalter.IsQuasisimple ↥Lb :=
     (CFSG.Foundations.SteinbergCA.quasisimple_iff _).2.2.2.mp hqC
-  have heven : 2 ∣ Nat.card ↥Lb := CFSG.Walter.IsQuasisimple.two_dvd_card hqGW
+  have heven : 2 ∣ Nat.card ↥Lb := GorensteinWalter.quasisimple_even_card hqGW
   obtain ⟨t, ht2⟩ := exists_prime_orderOf_dvd_card' (G := ↥Lb) 2 heven
   by_contra hcon
   push Not at hcon
@@ -630,7 +629,7 @@ theorem exists_involution_not_le_fixV {D : Data G} {V₀ V : Subgroup G} {p : �
   have hNcomm : commSub (wTil V₀ V hV L) (N.map Lb.subtype) = ⊥ :=
     commSub_eq_bot_iff.mpr hNfix
   have : N.Normal := hNnormal
-  rcases CFSG.Quasithin.Insp9.qs_normal_le_center_or_top hqC N with hNcenter | hNtop
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hqC N with hNcenter | hNtop
   ·
     have hN2 : IsPGroup 2 N := by
       have hsq : ∀ u ∈ I, u * u = 1 := by

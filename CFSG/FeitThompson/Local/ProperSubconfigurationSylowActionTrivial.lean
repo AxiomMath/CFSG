@@ -15,6 +15,10 @@ import CFSG.FeitThompson.Local.MinimalPrimeCentralizerCounterexample
 import CFSG.FeitThompson.Local.FittingModuleFaithfulAction
 import CFSG.FeitThompson.Local.AbelianSylowNormalPrimeCentralizerFitting
 import CFSG.FeitThompson.OddOrder.SemidirectReassociation
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -44,7 +48,7 @@ private theorem pComplCore_eq_bot_of_selfCentralizing (hp : p.Prime) {H0 V : Sub
   have hVn' : (V.subgroupOf H0).Normal := hVn.subgroupOf H0
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hVp
   have hV'p : IsPGroup p ↥(V.subgroupOf H0) :=
-    IsPGroup.of_card (by rw [natCard_subgroupOf_of_le hVH0, hn])
+    IsPGroup.of_card (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hVH0, hn])
   have hcop : p.Coprime (Nat.card ↥W) :=
     (Nat.Prime.coprime_iff_not_dvd hp).2 (not_dvd_natCard_pComplCore hp _)
   have hinf : V.subgroupOf H0 ⊓ W = ⊥ := inf_eq_bot_of_isPGroup_of_coprime hp hV'p hcop
@@ -70,7 +74,7 @@ private theorem pComplCore_eq_bot_of_le_normalizer (hp : p.Prime) {H0 D : Subgro
     normal_subgroupOf_of_le_normalizer (le_normalizer_map_subtype_of_characteristic _ hnorm)
   have hcard : Nat.card ↥(((pComplCore p ↥D).map D.subtype).subgroupOf H0)
       = Nat.card ↥(pComplCore p ↥D) := by
-    rw [natCard_subgroupOf_of_le hWH0]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hWH0]
     exact (Nat.card_congr
       (Subgroup.equivMapOfInjective _ D.subtype D.subtype_injective).toEquiv).symm
   have hple : ((pComplCore p ↥D).map D.subtype).subgroupOf H0 ≤ pComplCore p ↥H0 := by
@@ -96,7 +100,7 @@ private theorem le_map_pCore_of_hasPLengthLeOne (hp : p.Prime) {D Q : Subgroup G
     (hSp.toSylow hSidx).unique_of_normal (by rw [IsPGroup.toSylow_coe]; exact hSn)
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hQp
   obtain ⟨Q', hQ'⟩ := (IsPGroup.of_card (n := n)
-    (by rw [natCard_subgroupOf_of_le hQD, hn]) : IsPGroup p ↥(Q.subgroupOf D)).exists_le_sylow
+    (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hQD, hn]) : IsPGroup p ↥(Q.subgroupOf D)).exists_le_sylow
   have hQ'eq : (Q' : Subgroup ↥D) = S := by
     rw [Subsingleton.elim Q' (hSp.toSylow hSidx), IsPGroup.toSylow_coe]
   calc Q = (Q.subgroupOf D).map D.subtype := (Subgroup.map_subgroupOf_eq_of_le hQD).symm
@@ -119,10 +123,10 @@ theorem isAdmissible_subgroupOf_sup_self {H R R0 : Subgroup G}
   · rw [← Subgroup.subgroupOf_sup hBL hR0L, ← hLdef, subgroupOf_self]
   · rw [← subgroupOf_inf, show B ⊓ R0 = ⊥ from le_bot_iff.1
       ((inf_le_inf hBH hadm.le).trans hadm.inf_eq_bot.le), Subgroup.bot_subgroupOf]
-  · rw [natCard_subgroupOf_of_le hBL, natCard_subgroupOf_of_le hR0L]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hBL, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hR0L]
     exact (hadm.coprime.coprime_dvd_left (Subgroup.card_dvd_of_le hBH)).coprime_dvd_right
       (Subgroup.card_dvd_of_le hadm.le)
-  · rw [natCard_subgroupOf_of_le hR0L]; exact hadm.prime_card
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hR0L]; exact hadm.prime_card
   · refine isZGroup_of_map_subtype_le (W := centralizer (R0 : Set G) ⊓ H) _ ?_
     rintro x ⟨y, hy, rfl⟩
     obtain ⟨hy1, hy2⟩ := Subgroup.mem_inf.1 hy
@@ -146,8 +150,8 @@ theorem sup_V_X_P_le_H (hX : X ≤ K) : V ⊔ X ⊔ P ≤ H :=
 theorem R0_le_normalizer_sup (hXR0 : R0 ≤ normalizer (X : Set G)) :
     R0 ≤ normalizer ((V ⊔ X ⊔ P : Subgroup G) : Set G) :=
   have := hc.normal_V
-  fun _ hg => mem_normalizer_sup
-    (mem_normalizer_sup (Subgroup.le_normalizer_of_normal hg) (hXR0 hg))
+  fun _ hg => i183_mem_normalizer_sup
+    (i183_mem_normalizer_sup (Subgroup.le_normalizer_of_normal hg) (hXR0 hg))
     ((hc.admissible.le.trans hc.R_le_normalizer_P) hg)
 
 theorem coe_sup_V_X_P_R0 (hXP : P ≤ normalizer (X : Set G))
@@ -156,7 +160,7 @@ theorem coe_sup_V_X_P_R0 (hXP : P ≤ normalizer (X : Set G))
       = (V : Set G) * (X : Set G) * (P : Set G) * (R0 : Set G) := by
   have := hc.normal_V
   have hP : P ≤ normalizer ((V ⊔ X : Subgroup G) : Set G) := fun _ hg =>
-    mem_normalizer_sup (Subgroup.le_normalizer_of_normal hg) (hXP hg)
+    i183_mem_normalizer_sup (Subgroup.le_normalizer_of_normal hg) (hXP hg)
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ (hc.R0_le_normalizer_sup hXR0),
     Subgroup.coe_mul_of_right_le_normalizer_left _ _ hP, Subgroup.normal_mul]
 
@@ -177,7 +181,7 @@ theorem commutator_X_P_eq_bot (hX : X ≤ K) (hXP : P ≤ normalizer (X : Set G)
   have hDH0 : D ≤ H0 :=
     (Subgroup.commutator_mono le_rfl hR0norm).trans (commutator_normalizer_le H0)
   have hDL : D ≤ L := hDH0.trans hH0L
-  rw [commutator_subgroupOf hH0L hR0L] at hplen
+  rw [rcs_commutator_subgroupOf hH0L hR0L] at hplen
   have hlenD : HasPLengthLeOne p ↥D :=
     hplen.of_surjective (f := ((Subgroup.subgroupOfEquivOfLe hDL) : ↥(D.subgroupOf L) →* ↥D))
       (Subgroup.subgroupOfEquivOfLe hDL).surjective

@@ -42,7 +42,7 @@ theorem a10_descent {G : Type} [Group G] [Finite G] {M T Y' : Subgroup G} (hTM :
     exact this
   have hS : (T ⊔ rankThreePrimeCore 5 M : Subgroup G) =
       (T.subgroupOf M ⊔ primeComplementCore (G := ↥M) 5).map M.subtype := by
-    rw [rankThreePrimeCore_eq_map_primeComplementCore, Subgroup.map_sup,
+    rw [stepA_primeCore_eq_map, Subgroup.map_sup,
       Subgroup.map_subgroupOf_eq_of_le hTM]
   have fwd : ∀ u : ↥M, u ∈ Y'.subgroupOf M → ∀ x : G, x ∈ (T ⊔ rankThreePrimeCore 5 M : Subgroup G) →
       (u : G) * x * (u : G)⁻¹ ∈ (T ⊔ rankThreePrimeCore 5 M : Subgroup G) := by

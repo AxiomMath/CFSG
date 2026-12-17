@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.BHS.Prelim
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.S9.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

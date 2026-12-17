@@ -11,6 +11,13 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeR
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentL5Orth
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabL5Key
 public import CFSG.Quasithin.Background.E6EighteenF
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.EmptyFaithfulMultiple.G2TwoUnitary
 
 public section
 
@@ -28,7 +35,7 @@ theorem g2_not_hasA7Component
   have : Finite ↥(adjointGroup .G2 k) := Subtype.finite
   rcases Nat.lt_or_ge 1 m with hm2 | hm1
   · have hsimple : IsSimpleGroup ↥(adjointGroup .G2 k) := by
-      refine Id2519.isSimpleGroup_adjointGroup_g2 ?_
+      refine H13.isSimpleGroup_adjointGroup_G2 ?_
       rw [hk]
       calc 3 ≤ 2 ^ 2 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm2
@@ -63,7 +70,7 @@ theorem noA7Fix_g2
   have h1 : HasA7Component ↥(Id2519.fixSubgroup α) := by
     rw [hαdef]
     exact hasA7Component_fixSubgroup_of_intertwine e a _
-      (Id2519.mulAut_congr_apply_self e a) h0
+      (mulAut_congr_apply_apply e a) h0
   have hα1 : α ≠ 1 := fun h => ha1' ((MulAut.congr e).injective (by rw [← hαdef, h, map_one]))
   have hα2 : orderOf α = 2 := orderOf_eq_prime (by rwa [pow_two]) hα1
   rcases even_G2_involution_inner_or_canonical_field hf2 F hF α hα2 with hin | ⟨hev, hδ⟩
@@ -76,7 +83,7 @@ theorem noA7Fix_g2
       CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
         Nat.prime_two (by omega) hF
     have hσ : ∀ c, (φ₀ ^ m) c = c ^ 2 ^ m :=
-      CFSG.LocalAnalysis.ComponentInitial.ringAut_pow_apply_of_sq hφ₀ m
+      ringAut_pow_apply_of_sq hφ₀ m
     obtain ⟨β, ψ, hβ, hψ, -⟩ := hδ (φ₀ ^ m).toRingHom fun c => by
       rw [show f / 2 = m by omega]
       exact hσ c
@@ -145,7 +152,7 @@ theorem noA7Fix_trialityD4
   have h1 : HasA7Component ↥(Id2519.fixSubgroup α) := by
     rw [hαdef]
     exact hasA7Component_fixSubgroup_of_intertwine e a _
-      (Id2519.mulAut_congr_apply_self e a) h0
+      (mulAut_congr_apply_apply e a) h0
   have hα1 : α ≠ 1 := fun h => ha1' ((MulAut.congr e).injective (by rw [← hαdef, h, map_one]))
   by_cases hin : α ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner
       ↥(graphFixedRootGroup TwistTag.D4 F σ.toRingHom)
@@ -196,7 +203,7 @@ theorem noA7Fix_twistedF4
     {X : Type} [Group X] [IsSimpleGroup X] {a b : X} (hab : a * b ≠ b * a) {f : ℕ}
     (hmodel : ReeTitsModel X .twistedF4 2 f) : NoA7Fix X := by
   intro α hα hne
-  have hZ : Subgroup.center X = ⊥ := Id2519.center_eq_bot_of_simple_nonab ⟨a, b, hab⟩
+  have hZ : Subgroup.center X = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ⟨a, b, hab⟩
   obtain ⟨-, hf3, -, -, -, hinner, hiso⟩ :=
     large_Ree_model_field_outer_group_and_inner_involutions X 2 f hmodel
   obtain ⟨-, m, hfm, hmodel'⟩ := hmodel
@@ -321,7 +328,7 @@ theorem noA7Fix_psl5_two {X : Type} [Group X] [IsSimpleGroup X] {a b : X} (hab :
   let φ : X ≃* Id2519.Tab.L5.S :=
     e.trans (CFSG.QuasithinUnique.Setup.Family.statedProjSL_equiv_of_card_two 5 F hcard2)
   have hZS : Subgroup.center Id2519.Tab.L5.S = ⊥ :=
-    center_eq_bot_of_mulEquiv φ (Id2519.center_eq_bot_of_simple_nonab ⟨a, b, hab⟩)
+    center_eq_bot_congr φ (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ⟨a, b, hab⟩)
   refine NoA7Fix.of_mulEquiv φ.symm ?_
   intro β hβ hne hA
   obtain ⟨c, ε, hε, hβeq⟩ := Id2519.Tab.L5.aut_form β

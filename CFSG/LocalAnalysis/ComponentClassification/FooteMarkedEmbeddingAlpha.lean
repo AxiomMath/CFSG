@@ -103,7 +103,7 @@ theorem markedComponent_of_coreActionKernel_involution
     mem_of_coreActionKernel_of_involution hL.1 (hC₂ L hL) hs2 hsKerL
   set U : Subgroup G := zpowers s with hU
   have hU2 : IsPGroup 2 U :=
-    Sol76.isPGroup_zpowers_of_pow (k := 1) (by simpa [pow_two] using hss)
+    HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by simpa [pow_two] using hss)
   have hUne : U ≠ ⊥ := fun h => hs1 (zpowers_eq_bot.mp h)
   have hUK : U ≤ coreActionKernel L := zpowers_le.mpr hsKerL
   obtain ⟨H, hHcompU, hHmarked, hHclosure, hHcover⟩ :=
@@ -189,7 +189,7 @@ theorem markedComponents_subset_of_shared_component
   have hwM₂ : w ∈ M₂ := hJ₂.1.1 hwJ
   set U : Subgroup G := zpowers w with hU
   have hU2 : IsPGroup 2 U :=
-    Sol76.isPGroup_zpowers_of_pow (k := 1) (by simpa [pow_two] using hww)
+    HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by simpa [pow_two] using hww)
   have hUne : U ≠ ⊥ := fun h => hw1 (zpowers_eq_bot.mp h)
   have hUK : U ≤ coreActionKernel I := zpowers_le.mpr hwKerI
   obtain ⟨H, hHcompU, hHmarked, hHclosure, hHcover⟩ :=

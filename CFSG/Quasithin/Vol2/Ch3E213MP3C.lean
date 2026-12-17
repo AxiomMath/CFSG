@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MP3B
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,7 +17,7 @@ theorem exists_not_isPGroup [IsSimpleGroup K₁] (hK2 : ¬ IsPGroup 2 K₁) {a :
     ∃ u ∈ K₁ ⊔ zpowers a, ¬ IsPGroup 2 (closure ({a, u⁻¹ * a * u} : Set Y)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set X := K₁ ⊔ zpowers a with hX
-  set a' : X := ⟨a, mem_sup_right (mem_zpowers a)⟩ with ha'
+  set a' : X := ⟨a, Subgroup.mem_sup_right (mem_zpowers a)⟩ with ha'
   by_contra h
   push Not at h
   have hP : a' ∈ CFSG.pCore 2 X := by
@@ -37,15 +39,15 @@ theorem exists_not_isPGroup [IsSimpleGroup K₁] (hK2 : ¬ IsPGroup 2 K₁) {a :
     intro k hk
     refine mem_normalizer_fintype fun n hn => ?_
     obtain ⟨m, ⟨hmP, hmK⟩, rfl⟩ := hn
-    set k' : X := ⟨k, mem_sup_left hk⟩
+    set k' : X := ⟨k, Subgroup.mem_sup_left hk⟩
     refine ⟨k' * m * k'⁻¹, ⟨CFSG.pCore_normal.conj_mem m hmP k', ?_⟩, rfl⟩
     exact K₁.mul_mem (K₁.mul_mem hk hmK) (K₁.inv_mem hk)
   have hNb : N = ⊥ := by
     by_contra hne
-    exact hK2 (H13.QRC.eq_of_normalized_of_simple hNK hKN hne ▸ hN2)
+    exact hK2 (eq_of_le_normalizer_of_isSimpleGroup hNK hKN hne ▸ hN2)
   rw [mem_centralizer_iff]
   intro k hk
-  set k' : X := ⟨k, mem_sup_left hk⟩
+  set k' : X := ⟨k, Subgroup.mem_sup_left hk⟩
   have hc : a * k * a⁻¹ * k⁻¹ ∈ N := by
     refine ⟨a' * k' * a'⁻¹ * k'⁻¹, ⟨?_, ?_⟩, rfl⟩
     · have h1 : k' * a'⁻¹ * k'⁻¹ ∈ CFSG.pCore 2 X :=
@@ -78,7 +80,7 @@ theorem exists_inverted [IsSimpleGroup K₁] (hK2 : ¬ IsPGroup 2 K₁) {a : Y} 
     rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left K₁ (zpowers a)
       (zpowers_le.mpr haN)] at hu
     obtain ⟨k, hk, z, hz, rfl⟩ := hu
-    rcases eq_one_or_eq_of_mem_zpowers ha hz with hz1 | hza
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ha hz with hz1 | hza
     · have e : a * ((k * z)⁻¹ * a * (k * z)) = a * k⁻¹ * a⁻¹ * k := by
         rw [hz1, hainv]
         group
@@ -100,13 +102,13 @@ theorem exists_inverted [IsSimpleGroup K₁] (hK2 : ¬ IsPGroup 2 K₁) {a : Y} 
       rw [closure_le]
       intro z hz
       rcases hz with rfl | hz
-      · exact mem_sup_left (mem_zpowers _)
+      · exact Subgroup.mem_sup_left (mem_zpowers _)
       · rw [Set.mem_singleton_iff.mp hz]
         have e : w = a * r := by rw [hr, ← mul_assoc, ha, one_mul]
         rw [e]
-        exact mul_mem (mem_sup_left (mem_zpowers a)) (mem_sup_right (mem_zpowers r))
+        exact mul_mem (Subgroup.mem_sup_left (mem_zpowers a)) (Subgroup.mem_sup_right (mem_zpowers r))
     have hap : IsPGroup 2 (zpowers a) := fun x => ⟨1, Subtype.ext (by
-      rcases eq_one_or_eq_of_mem_zpowers ha x.2 with h | h <;>
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ha x.2 with h | h <;>
         simp [h, ha, pow_two])⟩
     exact (IsPGroup.to_sup_of_normal_right' hap hrp (zpowers_le.2 haNr)).to_le hle
   set n := orderOf r with hn

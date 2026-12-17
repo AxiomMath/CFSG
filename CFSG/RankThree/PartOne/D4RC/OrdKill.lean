@@ -24,13 +24,13 @@ theorem rcs_profile_rOrd {c f : ℕ} (hc : c = 3 ∨ c = 6) (hf : 1 ≤ f) :
       simp only [rOrd, ite_true]; rw [pow_mul, mul_assoc]
     refine Profile.of_eq hm ((odd_pow_sub_one hf (by norm_num)).mul
       (odd_pow_sub_one hf (by norm_num))) (fun p k hp hk => ?_)
-    rw [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk, PrimDiv.dvd_pow_sub_one_iff hp hk]
+    rw [hp.prime.dvd_mul, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk]
     simp [zR]
   · have hm : rOrd 6 f = 2 ^ (f * 3) * (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1)) := by
       simp only [rOrd, show (6 : ℕ) ≠ 3 by norm_num, ite_false]; rw [pow_mul, mul_assoc]
     refine Profile.of_eq hm ((odd_pow_sub_one hf (by norm_num)).mul
       (odd_pow_add_one hf (by norm_num))) (fun p k hp hk => ?_)
-    rw [hp.prime.dvd_mul, PrimDiv.dvd_pow_sub_one_iff hp hk, PrimDiv.dvd_pow_add_one_iff hp hk]
+    rw [hp.prime.dvd_mul, SeitzReduction.RankOne.LieTwo.ppd_dvd_pow_sub_one_iff hp hk, PrimDiv.dvd_pow_add_one_iff hp hk]
     simp [zR]
 
 theorem rcs_zR_self {c f : ℕ} (hc : c = 3 ∨ c = 6) (hf : 0 < f) : zR c f (c * f) := by

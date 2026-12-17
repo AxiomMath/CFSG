@@ -26,14 +26,6 @@ theorem eq_top_of_index_le_four {G : Type*} [Group G] [Finite G] [IsSimpleGroup 
   have h3 : Nat.factorial 4 = 24 := rfl
   omega
 
-theorem relIndex_le_index_of_finite {G : Type*} [Group G] [Finite G] (K L : Subgroup G) :
-    K.relIndex L ≤ K.index := by
-  have h1 := Subgroup.index_inf (H := K) (K := L)
-  have h2 := Subgroup.index_inf_le (H := K) (K := L)
-  have hL : 0 < L.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  rw [h1] at h2
-  exact Nat.le_of_mul_le_mul_right h2 hL
-
 theorem index_map_le_of_surjective {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H)
     (hf : Function.Surjective f) (K : Subgroup G) : (K.map f).index ≤ K.index :=
   Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite)

@@ -4,6 +4,9 @@ public import CFSG.RankThree.Chevalley.SteinbergCFOddInnerFieldLocalCore
 public import CFSG.RankThree.Chevalley.SteinbergCFOddG2QPlusTorus
 public import CFSG.RankThree.GroupTheory.SteinbergBMTwoPartCommutatorsOdd
 public import CFSG.RankThree.PartOne.KC.PlaneReduction
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -19,30 +22,6 @@ section Generic
 
 variable {C : Type*} [Group C]
 
-theorem mulAut_conj_conj_inv (η : MulAut C) (x : C) :
-    η * MulAut.conj x * η⁻¹ = MulAut.conj (η x) :=
-  MulEquiv.ext fun y => by
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem apply_eq_of_commute_conj (hinj : Function.Injective (MulAut.conj : C →* MulAut C))
-    {η : MulAut C} {x : C} (h : η * MulAut.conj x = MulAut.conj x * η) : η x = x := by
-  apply hinj
-  rw [← mulAut_conj_conj_inv, h, mul_inv_cancel_right]
-
-theorem apply_mem_centralizer_of_apply_eq {η : MulAut C} {x : C} (hη : η x = x) {y : C}
-    (hy : y ∈ centralizer ({x} : Set C)) : η y ∈ centralizer ({x} : Set C) := by
-  rw [mem_centralizer_singleton_iff] at hy ⊢
-  simpa only [hη] using hy.map η
-
-theorem apply_mem_commutator_centralizer_of_apply_eq {η : MulAut C} {x : C} (hη : η x = x)
-    {r : C} (hr : r ∈ ⁅centralizer ({x} : Set C), centralizer ({x} : Set C)⁆) :
-    η r ∈ ⁅centralizer ({x} : Set C), centralizer ({x} : Set C)⁆ := by
-  have hY : (centralizer ({x} : Set C)).map η.toMonoidHom = centralizer ({x} : Set C) := by
-    rw [CFSG.RankThree.PartOne.map_centralizer_singleton_mulEquiv, hη]
-  have h1 : η r ∈ ⁅centralizer ({x} : Set C), centralizer ({x} : Set C)⁆.map η.toMonoidHom :=
-    ⟨r, hr, rfl⟩
-  rwa [Subgroup.map_commutator, hY] at h1
-
 theorem apply_mem_centralizer_derived_of_apply_eq {η : MulAut C} {x : C} (hη : η x = x)
     {z : C} (hz : z ∈ centralizer ({x} : Set C) ⊓
       centralizer ((⁅centralizer ({x} : Set C), centralizer ({x} : Set C)⁆ : Subgroup C) :
@@ -51,13 +30,13 @@ theorem apply_mem_centralizer_derived_of_apply_eq {η : MulAut C} {x : C} (hη :
       centralizer ((⁅centralizer ({x} : Set C), centralizer ({x} : Set C)⁆ : Subgroup C) :
         Set C) := by
   obtain ⟨hzY, hzR⟩ := Subgroup.mem_inf.1 hz
-  refine Subgroup.mem_inf.2 ⟨apply_mem_centralizer_of_apply_eq hη hzY,
+  refine Subgroup.mem_inf.2 ⟨apply_mem_centralizer hη hzY,
     Subgroup.mem_centralizer_iff.2 fun r hr => ?_⟩
   have hη' : η⁻¹ x = x := by
     nth_rewrite 1 [← hη]
     exact MulAut.inv_apply_self _ _ _
   have h1 := Subgroup.mem_centralizer_iff.1 hzR _
-    (apply_mem_commutator_centralizer_of_apply_eq hη' hr)
+    (HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη' hr)
   have h2 := congrArg η h1
   rwa [map_mul, map_mul, MulAut.apply_inv_self] at h2
 
@@ -75,7 +54,7 @@ theorem aschbacherSolvableCore_fixes_quasisimple
   set b : B := ⟨MulAut.conj x, hB ⟨x, rfl⟩⟩ with hb
   set M : Subgroup B := centralizer ({b} : Set B) with hM
   have hfix : ∀ m ∈ M, (m : MulAut C) x = x := fun m hm =>
-    apply_eq_of_commute_conj hinj (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hm))
+    apply_eq_of_commute hinj (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hm))
   set β : C →* B := (MulAut.conj : C →* MulAut C).codRestrict B fun c => hB ⟨c, rfl⟩ with hβ
   have hβinj : Function.Injective β := fun c d h => hinj (congrArg Subtype.val h)
   have hRM : R.map β ≤ M := by
@@ -89,7 +68,7 @@ theorem aschbacherSolvableCore_fixes_quasisimple
     obtain ⟨r, hr, hrn⟩ := hn
     refine ⟨(m : MulAut C) r, hRinv _ (hfix m m.2) r hr, Subtype.ext ?_⟩
     change MulAut.conj ((m : MulAut C) r) = (m : MulAut C) * ((n : B) : MulAut C) * (m : MulAut C)⁻¹
-    rw [← mulAut_conj_conj_inv,
+    rw [← Fischer.mul_conj_mul_inv,
       show MulAut.conj r = ((n : B) : MulAut C) from congrArg Subtype.val hrn]
   have e : R ≃* N := (Subgroup.equivMapOfInjective R β hβinj).trans
     (Subgroup.subgroupOfEquivOfLe hRM).symm
@@ -104,7 +83,7 @@ theorem aschbacherSolvableCore_fixes_quasisimple
   have h1 := Subgroup.mem_centralizer_iff.1
     (Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcomm hn) s' hs'
   have h2 := congrArg (fun m : M => ((m : B) : MulAut C)) h1
-  exact apply_eq_of_commute_conj hinj h2
+  exact apply_eq_of_commute hinj h2
 
 theorem odd_card_commutator_of_invariant
     (hinj : Function.Injective (MulAut.conj : C →* MulAut C)) {B : Subgroup (MulAut C)}
@@ -120,7 +99,7 @@ theorem odd_card_commutator_of_invariant
   set b : B := ⟨MulAut.conj x, hB ⟨x, rfl⟩⟩ with hb
   set M : Subgroup B := centralizer ({b} : Set B) with hM
   have hfix : ∀ m ∈ M, (m : MulAut C) x = x := fun m hm =>
-    apply_eq_of_commute_conj hinj (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hm))
+    apply_eq_of_commute hinj (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hm))
   set β : C →* B := (MulAut.conj : C →* MulAut C).codRestrict B fun c => hB ⟨c, rfl⟩ with hβ
   have hβinj : Function.Injective β := fun c d h => hinj (congrArg Subtype.val h)
   have hXM : X.map β ≤ M := by
@@ -135,7 +114,7 @@ theorem odd_card_commutator_of_invariant
     refine ⟨(m : MulAut C) z, hXinv _ (hfix m m.2) z hz, Subtype.ext ?_⟩
     change MulAut.conj ((m : MulAut C) z) =
       (m : MulAut C) * ((n : B) : MulAut C) * (m : MulAut C)⁻¹
-    rw [← mulAut_conj_conj_inv,
+    rw [← Fischer.mul_conj_mul_inv,
       show MulAut.conj z = ((n : B) : MulAut C) from congrArg Subtype.val hzn]
   have : Q.Normal := hQnormal
   let eQ : X ≃* Q := (Subgroup.equivMapOfInjective X β hβinj).trans
@@ -177,24 +156,13 @@ section G2
 
 variable {K : Type} [Field K]
 
-theorem map_subtype_centralizer_singleton {G : Type*} [Group G] (H : Subgroup G) (y : H) :
-    (centralizer ({y} : Set H)).map H.subtype = H ⊓ centralizer ({(y : G)} : Set G) := by
-  ext z
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨w.2, mem_centralizer_singleton_iff.2
-      (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hw))⟩
-  · rintro ⟨hzH, hz⟩
-    exact ⟨⟨z, hzH⟩, mem_centralizer_singleton_iff.2
-      (Subtype.ext (mem_centralizer_singleton_iff.1 hz)), rfl⟩
-
 theorem map_centralizer_eq_toralCentralizer {x g : adjointGroup .G2 K}
     {a : Fin Tag.G2.rank → Kˣ}
     (hxa : ((g * x * g⁻¹ : adjointGroup .G2 K) : ModGL .G2 K) = rootDiagUnit .G2 a) :
     (centralizer ({x} : Set (adjointGroup .G2 K))).map
         ((adjointGroup .G2 K).subtype.comp (MulAut.conj g).toMonoidHom) =
       toralCentralizer .G2 K a := by
-  rw [← Subgroup.map_map, map_conj_centralizer_singleton_eq, map_subtype_centralizer_singleton,
+  rw [← Subgroup.map_map, map_conj_cen, map_subtype_centralizer,
     hxa]
   rfl
 
@@ -324,7 +292,7 @@ theorem odd_card_commutator_split_inner {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 
     Subgroup.mem_centralizer_singleton_iff.2 (congrArg Subtype.val
       (hE.is_comm.comm (⟨b, htE⟩ : E) ⟨e, he⟩)).symm
   have hfixM : ∀ m ∈ centralizer ({b} : Set B), (m : MulAut (adjointGroup .G2 K)) x = x :=
-    fun m hm => apply_eq_of_commute_conj hinj
+    fun m hm => apply_eq_of_commute hinj
       (congrArg Subtype.val (mem_centralizer_singleton_iff.1 hm))
   have hgenY : ∀ s ∈ S, ∀ e ∈ E, ∃ c ∈ centralizer ({x} : Set (adjointGroup .G2 K)),
       MulAut.conj c = ((⁅s, e⁆ : B) : MulAut (adjointGroup .G2 K)) := by
@@ -349,7 +317,7 @@ theorem odd_card_commutator_split_inner {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 
   ·
     obtain ⟨φ, hφ⟩ := exists_injective_of_toralCentralizer_eq_torusGroup ha hMH
     refine odd_card_commutator_of_invariant hinj hB x le_rfl
-      (fun η hη z hz => apply_mem_centralizer_of_apply_eq hη hz) φ hφ hp hp3
+      (fun η hη z hz => apply_mem_centralizer hη hz) φ hφ hp hp3
       (IsElementaryAbelian.isPGroup p E) hEM hSM ?_
     rw [Subgroup.commutator_le]
     intro s hs e he
@@ -364,7 +332,7 @@ theorem odd_card_commutator_split_inner {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 
         rw [commutatorElement_def]
         exact mul_mem (mul_mem (mul_mem hu hv) (inv_mem hu)) (inv_mem hv)
     have hfixR := aschbacherSolvableCore_fixes_quasisimple hinj hp hB x hRY
-      (fun η hη r hr => apply_mem_commutator_centralizer_of_apply_eq hη hr) hRq
+      (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hRq
     refine odd_card_commutator_of_invariant hinj hB x inf_le_left
       (fun η hη z hz => apply_mem_centralizer_derived_of_apply_eq hη hz) φ hφ hp hp3
       (IsElementaryAbelian.isPGroup p E) hEM hSM ?_
@@ -380,7 +348,7 @@ theorem odd_card_commutator_split_inner {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 
         ⁅(s : MulAut (adjointGroup .G2 K)), (e : MulAut (adjointGroup .G2 K))⁆ from
           map_commutatorElement B.subtype s e]
       exact commutatorElement_apply_of_fixed (hfixR s hs r hr)
-        (hfixR s hs _ (apply_mem_commutator_centralizer_of_apply_eq he' hr))
+        (hfixR s hs _ (HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer he' hr))
     rw [MulAut.conj_apply] at h1
     exact (mul_inv_eq_iff_eq_mul.1 h1).symm
 
@@ -579,9 +547,9 @@ theorem thetaT_eq_bot_split {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
       rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem hv hw) (inv_mem hv)) (inv_mem hw)
   have hfix₁ := aschbacherSolvableCore_fixes_quasisimple hinj hp hB u₁ (hRY u₁)
-    (fun η hη r hr => apply_mem_commutator_centralizer_of_apply_eq hη hr) hq₁
+    (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hq₁
   have hfix₂ := aschbacherSolvableCore_fixes_quasisimple hinj hp hB u₂ (hRY u₂)
-    (fun η hη r hr => apply_mem_commutator_centralizer_of_apply_eq hη hr) hq₂
+    (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hq₂
   rw [eq_bot_iff]
   intro s hs
   have hmem : ∀ a ∈ E, a ≠ 1 → s ∈ inSubgroup (aschbacherSolvableCore p)

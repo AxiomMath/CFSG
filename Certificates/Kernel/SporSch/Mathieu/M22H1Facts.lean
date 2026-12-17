@@ -36,8 +36,8 @@ theorem chainK_sift_eq {n w : Nat} {gens : List (Equiv.Perm (Fin n))} {words : L
   exact e.symm.trans (siftK_eq hb hp hQ.2.2.2.2.2.2.1 rfl h3 (range_of_canonK hG))
 
 theorem trip {a b c : Bool} (h : bAnd(a, bAnd(b, c)) = true) : a = true ∧ b = true ∧ c = true := by
-  obtain ⟨h1, h2⟩ := and_of_bAnd h
-  obtain ⟨h2, h3⟩ := and_of_bAnd h2
+  obtain ⟨h1, h2⟩ := SporSch.CodesImg.bAnd_true h
+  obtain ⟨h2, h3⟩ := SporSch.CodesImg.bAnd_true h2
   exact ⟨h1, h2, h3⟩
 
 theorem lenA : gensA.length = 3 := rfl
@@ -177,7 +177,7 @@ theorem innerData_eq : innerData = true := by
     (by decide : (innerFourWords.map (evalCodes centGens1)).length = M22H1RI.CS.length)
     (fun i hi => hri i (lt_of_lt_of_eq hi (by decide))) kOffI kPosI cnt
     (fun j hj => allN_spec kRI j hj)
-  have h3 := ord_all szOK' (reps := innerFourWords.map (evalCodes centGens1)) (e := 4) (by decide)
+  have h3 := KernelLC.ExcGlue.ord_all szOK' (reps := innerFourWords.map (evalCodes centGens1)) (e := 4) (by decide)
     (fun i hi => hri i hi) kOI (by norm_num)
   unfold innerData fourCheck listTables
   rw [h1, h2, h3]

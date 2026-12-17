@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Local.FourGroupCyclingOddControlSupport
 public import CFSG.CharacterTheory.Semidihedral.Local.LocalNormalizerQuotients
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -58,13 +61,13 @@ theorem four_group_cycling_normal_subgroup_controls_invariant_odd_subgroups (n :
     · simp
   have hV4 : Nat.card V = 4 := IsKleinFour.card_four
   have hVA2 : IsPGroup 2 (V.subgroupOf A) := IsPGroup.of_card (n := 2) (by
-    rw [card_subgroupOf_eq, inf_eq_left.mpr hVA, hV4]; norm_num)
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hVA, hV4]; norm_num)
   obtain ⟨T, hVT⟩ := hVA2.exists_le_sylow
   have hT : (T : Subgroup A) = V.subgroupOf A :=
     sylow_eq_of_commutator_mem hn S f hVA hVcomm T hVT
   have hA : R₀ ⊔ V = A := map_pPrimeCore_sup_eq hVA T hT hVcomm
   have hcardV : Nat.card V = 2 ^ (Nat.card A).factorization 2 := by
-    rw [← Sylow.card_eq_multiplicity T, hT, card_subgroupOf_eq, inf_eq_left.mpr hVA]
+    rw [← Sylow.card_eq_multiplicity T, hT, Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hVA]
   have hVM : V ≤ H ⊓ Subgroup.normalizer (V : Set G) := le_inf hVH Subgroup.le_normalizer
   have hH : R₀ ⊔ (H ⊓ Subgroup.normalizer (V : Set G)) = H := by
     have h := sup_inf_normalizer_eq hAH hAn hVA hcardV
@@ -74,7 +77,7 @@ theorem four_group_cycling_normal_subgroup_controls_invariant_odd_subgroups (n :
   have hRcop : ¬ 2 ∣ Nat.card (pPrimeCore 2 H) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp pPrimeCore_coprime_card
   have hVH4 : Nat.card (V.subgroupOf H) = 4 := by
-    rw [card_subgroupOf_eq, inf_eq_left.mpr hVH, hV4]
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hVH, hV4]
   have hVH2 : IsPGroup 2 (V.subgroupOf H) := IsPGroup.of_card (n := 2) (by rw [hVH4]; norm_num)
   have hR₀ker : R₀.subgroupOf H ≤ pPrimeCore 2 H := by
     intro x hx
@@ -150,9 +153,9 @@ theorem four_group_cycling_normal_subgroup_controls_invariant_odd_subgroups (n :
         (Subgroup.normalizer (V : Set G)).subtype)) := by
       rw [Subgroup.card_map_of_injective (Subgroup.normalizer (V : Set G)).subtype_injective,
         Nat.coprime_two_left]
-      exact odd_card_oddCore _
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
     refine hKodd.coprime_dvd_right ((Subgroup.card_map_dvd _ _).trans ?_)
-    rw [card_subgroupOf_eq]
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf]
     exact Subgroup.card_dvd_of_le inf_le_left
   have hDker : ((CFSG.oddCore (Subgroup.normalizer (V : Set G))).map
       (Subgroup.normalizer (V : Set G)).subtype).subgroupOf H ≤ pPrimeCore 2 H := by
@@ -164,7 +167,7 @@ theorem four_group_cycling_normal_subgroup_controls_invariant_odd_subgroups (n :
       (QuotientGroup.mk' (pPrimeCore 2 H)) ≤ barV := by
     intro y hy
     obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.mp hy
-    rw [centralizer_subgroupOf_eq hVH, Subgroup.mem_subgroupOf] at hc
+    rw [StandardSubgroupAPI.centralizer_subgroupOf hVH, Subgroup.mem_subgroupOf] at hc
     obtain ⟨z, hzV, k, hk, hzk⟩ := hdec c hc
     have hkH : k ∈ H := by
       have h' : k = z⁻¹ * c := by
@@ -192,7 +195,7 @@ theorem four_group_cycling_normal_subgroup_controls_invariant_odd_subgroups (n :
     rw [hbarK.card_four, show (4 : ℕ) = 2 ^ 2 by norm_num]
     refine Nat.Coprime.pow_right 2 (Nat.Coprime.coprime_dvd_left
       ((Subgroup.card_map_dvd _ _).trans ?_) (Nat.coprime_two_right.mpr hXodd))
-    rw [card_subgroupOf_eq, inf_eq_left.mpr hXH]
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hXH]
   have hdisj := Subgroup.disjoint_of_coprime_natCard hXcop
   have hXc : (X.subgroupOf H).map (QuotientGroup.mk' (pPrimeCore 2 H)) ≤
       Subgroup.centralizer (barV : Set (H ⧸ pPrimeCore 2 H)) := by

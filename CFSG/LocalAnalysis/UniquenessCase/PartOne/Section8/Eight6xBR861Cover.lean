@@ -38,7 +38,7 @@ private theorem r861cov_centralizerBar_of_centralizes_sylow
   let π : ↥L →* Bar2 L := QuotientGroup.mk' (CFSG.pCore 2 ↥L)
   let f : ↥Q →* Bar2 L := π.comp (Subgroup.inclusion hQL)
   have hf : Function.Injective f := injective_comp_subgroupOf_mk' hQL hQO2
-  have hf_range : f.range = (Q.subgroupOf L).map π := range_comp_subgroupOf_mk' hQL
+  have hf_range : f.range = (Q.subgroupOf L).map π := UC22.uc22r3e5c_bar2_map_range hQL
   have hQsylb : ∃ Pb : Sylow 3 (Bar2 L), (Pb : Subgroup (Bar2 L)) = f.range := by
     obtain ⟨Pb, hPb⟩ := exists_sylow_map_subgroupOf_mk' hQsyl
     exact ⟨Pb, hPb.trans hf_range.symm⟩

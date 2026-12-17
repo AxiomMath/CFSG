@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec9P5Alg3
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -96,7 +97,7 @@ theorem p4_d2 {d₁ d₂ : ℕ} (hd₁ : d₁ ≤ 1) (hd₂ : d₂ ≤ 1)
   have hdual : xb⁻¹ * (t⁻¹ * (xb⁻¹ * c * xb) * t) * xb = c * zm 0 := by
     rw [conj_dual h.xb_t c, h.p4_ct hR hC hwc]
   rw [hcx, h.p4_L1 hR hC hwc hd₁] at hdual
-  simp only [conj_mul', p3_conj_pow, h.xz, h.xy, h.xa, Fin.reduceAdd] at hdual
+  simp only [conj_mul_distrib, inv_mul_pow_mul, h.xz, h.xy, h.xa, Fin.reduceAdd] at hdual
   rw [hcx] at hdual
   have h2 := h.p4_L2 hR hC hwc hd₁
   rw [hdual] at h2

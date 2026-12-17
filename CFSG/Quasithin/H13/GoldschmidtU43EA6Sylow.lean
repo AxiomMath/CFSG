@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.Data.Finite.Perm
 public import Mathlib.GroupTheory.Sylow
 import CFSG.Mathlib.Decide.Bounded
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -51,17 +52,13 @@ theorem card_S0 : Nat.card S0 = 9 := by
     Nat.card_congr (Equiv.subtypeEquivRight fun x => Iff.rfl)
   rw [this, Nat.card_eq_fintype_card, Fintype.card_coe, S0fin_card]
 
-theorem card_perm6 : Nat.card (Perm (Fin 6)) = 720 := by
-  rw [Nat.card_perm]
-  simp [Nat.factorial]
-
 theorem exists_conj_S0 (S : Subgroup (Perm (Fin 6))) (hS : Nat.card S = 9) :
     ∃ g : Perm (Fin 6), ∀ x, x ∈ S ↔ g⁻¹ * x * g ∈ S0 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hidx : ∀ T : Subgroup (Perm (Fin 6)), Nat.card T = 9 → ¬ 3 ∣ T.index := by
     intro T hT h3
     have := Subgroup.card_mul_index T
-    rw [hT, card_perm6] at this
+    rw [hT, card_perm_six] at this
     have : T.index = 80 := by omega
     rw [this] at h3
     omega

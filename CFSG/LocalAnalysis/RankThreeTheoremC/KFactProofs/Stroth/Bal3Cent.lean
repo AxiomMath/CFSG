@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3Sec
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3Elem
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_6_9
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,10 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
 open CFSG CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.AGLEmbedding Subgroup
 
 section Generic
-
-theorem centralizer_zpowers_eq_singleton {G : Type*} [Group G] (g : G) :
-    centralizer ((zpowers g : Subgroup G) : Set G) = centralizer ({g} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
 
 theorem disjoint_of_le_centralizer {X : Type*} [Group X] {K L : Subgroup X}
     (hZ : center K = ⊥) (hL : L ≤ centralizer (K : Set X)) : Disjoint K L := by
@@ -27,12 +24,6 @@ theorem disjoint_of_le_centralizer {X : Type*} [Group X] {K L : Subgroup X}
     exact Subtype.ext (mem_centralizer_iff.1 (hL hxL) (g : X) g.2)
   rw [hZ, mem_bot] at h
   exact mem_bot.2 (congrArg Subtype.val h)
-
-theorem le_centralizer_of_ne_component {X : Type*} [Group X] [Finite X] {K L : Subgroup X}
-    (hK : IsComponentOf K ⊤) (hL : IsComponentOf L ⊤) (h : K ≠ L) :
-    K ≤ centralizer (L : Set X) :=
-  commutator_eq_bot_iff_le_centralizer.mp
-    (ComponentClassification.LocalComponents.commute_of_ne K L hK hL h)
 
 end Generic
 
@@ -117,7 +108,7 @@ theorem isSCp_zpowers_of_components (hp : p.Prime) (hodd : p ≠ 2)
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hkp : k ^ p = 1 := hk ▸ pow_orderOf_eq_one k
-  refine ⟨le_top, CFSG.Open.isElemAbelian_zpowers hkp, ?_⟩
+  refine ⟨le_top, Quasithin.isElemAbelian_zpowers_of_pow_eq_one hkp, ?_⟩
   intro E' _ hE' hle
   set A : Subgroup X := E'.map K.subtype with hAdef
   have hA : CFSG.Open.IsElemAbelian p A := CFSG.Open.IsElemAbelian.map hE' K.subtype
@@ -126,8 +117,8 @@ theorem isSCp_zpowers_of_components (hp : p.Prime) (hodd : p ≠ 2)
     rw [hAdef, Subgroup.card_subtype]
     exact ha
   have hAK : A ≤ K := Subgroup.map_subtype_le E'
-  have hAL : A ≤ centralizer (L : Set X) := hAK.trans (le_centralizer_of_ne_component hK hL hKL)
-  have hAM : A ≤ centralizer (M : Set X) := hAK.trans (le_centralizer_of_ne_component hK hM hKM)
+  have hAL : A ≤ centralizer (L : Set X) := hAK.trans (AGLEmbedding.le_centralizer_of_component_ne hK hL hKL)
+  have hAM : A ≤ centralizer (M : Set X) := hAK.trans (AGLEmbedding.le_centralizer_of_component_ne hK hM hKM)
   have hS : ∀ J ∈ ({L, M} : Finset (Subgroup X)), IsComponentOf J ⊤ := by
     intro J hJ
     rcases Finset.mem_insert.1 hJ with h | h
@@ -157,7 +148,7 @@ theorem noSimpleSec_centralizer_of_components (hp : p.Prime) (hodd : p ≠ 2)
   have h := NoSimpleSec.of_hasNormalPComplement hp
     (HardMathSupport.Timmesfeld.ComponentBalance.hasNormalPComplement_centralizer_of_isSCp
       hp hodd hB)
-  rwa [centralizer_zpowers_eq_singleton] at h
+  rwa [centralizer_zpowers_om] at h
 
 end Component
 
@@ -173,9 +164,9 @@ theorem noSimpleSec_centralizer_inf_layer {X : Type} [Group X] [Finite X]
     {w : X} (hwE : w ∈ K₁ ⊔ K₂ ⊔ K₃) (hwo : orderOf w = 3)
     (hw₁ : w ∉ K₂ ⊔ K₃) (hw₂ : w ∉ K₁ ⊔ K₃) (hw₃ : w ∉ K₁ ⊔ K₂) :
     NoSimpleSec 3 ↥((Subgroup.centralizer ({w} : Set X)) ⊓ (K₁ ⊔ K₂ ⊔ K₃)) := by
-  have hc₂₁ : K₂ ≤ centralizer (K₁ : Set X) := le_centralizer_of_ne_component h₂ h₁ h₁₂.symm
-  have hc₃₁ : K₃ ≤ centralizer (K₁ : Set X) := le_centralizer_of_ne_component h₃ h₁ h₁₃.symm
-  have hc₃₂ : K₃ ≤ centralizer (K₂ : Set X) := le_centralizer_of_ne_component h₃ h₂ h₂₃.symm
+  have hc₂₁ : K₂ ≤ centralizer (K₁ : Set X) := AGLEmbedding.le_centralizer_of_component_ne h₂ h₁ h₁₂.symm
+  have hc₃₁ : K₃ ≤ centralizer (K₁ : Set X) := AGLEmbedding.le_centralizer_of_component_ne h₃ h₁ h₁₃.symm
+  have hc₃₂ : K₃ ≤ centralizer (K₂ : Set X) := AGLEmbedding.le_centralizer_of_component_ne h₃ h₂ h₂₃.symm
   obtain ⟨ψ, hψinj, hψrange, hψapp⟩ := exists_injective_prod_three hc₂₁ hc₃₁ hc₃₂ hZ₁ hZ₂
   have hwψ : w ∈ ψ.range := by rw [hψrange]; exact hwE
   obtain ⟨⟨a, b, c⟩, hψw⟩ := hwψ

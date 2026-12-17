@@ -5,7 +5,7 @@ public import CFSG.LinearAlgebra.CoprimeActions.CoprimeTwoGroupFixedSpaceControl
 public import CFSG.LinearAlgebra.CoprimeActions.OddFixedSpaceCentralizerCommutator
 public import CFSG.GroupTheory.CyclicSubgroup.NormalizerCommutator
 public import CFSG.LinearAlgebra.CoprimeActions.PrimeOrderComplementFixedSpaceFaithfulness
-public import CFSG.LinearAlgebra.CoprimeActions.IrreducibleFiniteGroupFiniteDimensional
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -29,7 +29,7 @@ theorem centralizes {p : ℕ} {P T B : Subgroup G} {e : ℕ}
   have hS := hc.oddPrimeClassTwoAction.setting
   have hP : P.Normal := hc.faithfulBinaryIrreducibleAction.normal
   have : FiniteDimensional (ZMod 2) V :=
-    CFSG.LinearAlgebra.CoprimeActions.IrreducibleFiniteGroupFiniteDimensional.finiteDimensional_of_irreducible
+    finiteDimensional_of_irreducible
       ρ hc.faithfulBinaryIrreducibleAction.irreducible
   have : Finite V := Module.finite_of_finite (ZMod 2)
   set N : Subgroup G := Subgroup.normalizer (E : Set G) with hN

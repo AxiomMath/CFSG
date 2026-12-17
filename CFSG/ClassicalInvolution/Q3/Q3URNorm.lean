@@ -90,7 +90,7 @@ theorem UCtx3.partner_pattern {m : ℕ} (c : UCtx3 m Ω K z) (hm : 4 ≤ m) (nd 
   have attach := fun (N : Subgroup G) (hN : N ∈ Ω) (hNK : Commutes N K) =>
     c.commutes_partner_iff hMFZ D hsingle hβ hwβ hnK hN hNK
   have hmemΩz : ∀ L ∈ centralizingMembers Ω {z}, conjSub t L ∈ centralizingMembers Ω {z} :=
-    fun L hL => conjSub_mem_centralizingMembers3 hconj htz hL
+    fun L hL => TypeEPattern.conjSub_mem_centralizingMembers hconj htz hL
   set σ := locAut hconj htz with hσdef
   have hσ2 : ∀ y, σ (σ y) = y := locAut_locAut hconj htz htt
   set ψ := c.d.ψ with hψ
@@ -98,7 +98,7 @@ theorem UCtx3.partner_pattern {m : ℕ} (c : UCtx3 m Ω K z) (hm : 4 ≤ m) (nd 
     have := c.hz.conj t
     rwa [htz] at this
   have hmem : conjSub t K ∈ centralizingMembers Ω {z} :=
-    ⟨hconj t K c.hK, isSubnormal_le hcK.subnormal⟩
+    ⟨hconj t K c.hK, Open.IsSubnormal.le hcK.subnormal⟩
   have hKt : conjSub t K = K :=
     eq_of_locImg_le_Q₀U3 c.hm hΩ hex c.hK c.hz c.hP1 c.hO3 c.d hmem
       (locImg_self_le_Q₀U3 c.hm (hconj t K c.hK) hcK c.d)
@@ -162,9 +162,9 @@ theorem UCtx3.partner_pattern {m : ℕ} (c : UCtx3 m Ω K z) (hm : 4 ≤ m) (nd 
       obtain ⟨_, ⟨A, rfl⟩, rfl⟩ := ha
       exact hcon A
     have hle := (locAut_fixed_iff3 hΩ hex c.hP1 c.hO3 htz (nd.mem 0 (by omega))).mpr hfx
-    exact hfirst (Gaps.commutes_symm
+    exact hfirst (Commutes.symm
       ((attach (nd.j 0) (nd.mem 0 (by omega)).1
-        (Gaps.commutes_symm (nd.commK 0 (by omega)))).mpr hle))
+        (Commutes.symm (nd.commK 0 (by omega)))).mpr hle))
   obtain ⟨w, hpat, hiff, hroots⟩ := unitary_partner_pattern_roots3 card_gf9 (by norm_num)
     le_rfl su2_pow_three_mem_commutator
     (fun x hx => center_orderOf_not_dvd_three_su3 (by omega) hx) hm ψ c.d.ker_le σ hσ2 hstab

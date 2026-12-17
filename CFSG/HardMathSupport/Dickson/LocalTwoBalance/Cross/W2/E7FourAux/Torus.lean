@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.S11c.G2Torus
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodRankOne
 public import CFSG.RankThree.PartOne.KE.E7FourPerX
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -19,10 +21,6 @@ set_option linter.unusedSectionVars false
 
 section Coroot
 
-theorem e7Four_rootSpan_mono {L : Type} [Field L] {τ : Tag} {A B : Set (Fin τ.rank → ℤ)} (h : A ⊆ B) :
-    rootSpan τ L A ≤ rootSpan τ L B :=
-  iSup₂_le fun γ hγ => le_iSup₂_of_le γ (h hγ) le_rfl
-
 variable {L : Type} [Field L]
 
 @[expose] def corootE7 (γ : Fin Tag.E7.rank → ℤ) (i : Fin Tag.E7.rank) : ℤ :=
@@ -32,7 +30,7 @@ theorem hm_corootE7 {γ : Fin Tag.E7.rank → ℤ} (hγ : IsRoot Tag.E7 γ)
     (δ : Fin Tag.E7.rank → ℤ) :
     2 * iform γ δ / iform γ γ = ∑ i, δ i * corootE7 γ i := by
   have h2 : iform γ γ = 2 :=
-    CFSG.HardMathSupport.Timmesfeld.LangTorus.iform_self_eq_two_of_simplyLaced
+    Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced
       (Or.inr (Or.inr (Or.inl rfl))) hγ
   rw [h2]
   have hB : Tag.E7.symmetrizedCartan = Tag.E7.cartan := by
@@ -71,7 +69,7 @@ theorem rootDiagUnit_pow_val_mem_rootSpan {ζ : Lˣ} (hζ : orderOf ζ = 5)
   have hmem : ∀ k, x k ∈ rootSpan .E7 L S := fun k => by
     have h1 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootSL2_mem_rootSpan_pair
       (L := L) (hγ k) (HSL (ζ ^ (u k).val))
-    refine (e7Four_rootSpan_mono ?_) h1
+    refine (SeitzReduction.classDescent_rootSpan_mono ?_) h1
     intro y hy
     rcases hy with rfl | hy
     · exact (hS k).1
@@ -145,7 +143,7 @@ theorem orderOf_rootDiagUnit_pow_val {ζ : Lˣ} (hζ : orderOf ζ = 5)
       apply rootDiagUnit_injective
       rw [h1, rootDiagUnit_one]
     have h3 : ζ ^ (c i).val = 1 := congrFun h2 i
-    exact hi (eq_of_pow_val_eq_pow_val hζ (by rw [h3]; simp))
+    exact hi (eq_of_pow_val_eq hζ (by rw [h3]; simp))
 
 @[expose] def e7D4Gamma (w : List (Fin Tag.E7.rank)) (k : Fin 4) : Fin Tag.E7.rank → ℤ :=
   fun j => lget (e7wl w) j.val (k.val + 1)

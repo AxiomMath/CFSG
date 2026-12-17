@@ -8,7 +8,7 @@ public section
 namespace CFSG.HardMathSupport.Dickson.Sec6.I1431
 
 open CFSG CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514CoverNs
-open CFSG.RankThree.PartOne.KCUnitary (commutator_iSup_commuting commutator_self_le)
+open CFSG.RankThree.PartOne.KCUnitary (commutator_iSup_commuting)
 open scoped commutatorElement
 
 @[expose] def t6orth_FactorOK (q : ℕ) {G : Type} [Group G] (F : Subgroup G) : Prop :=
@@ -27,7 +27,7 @@ variable {G : Type*} [Group G]
   | n + 1 => ⁅t6orth_dsub H n, t6orth_dsub H n⁆
 
 theorem t6orth_dsub_succ_le (H : Subgroup G) (n : ℕ) : t6orth_dsub H (n + 1) ≤ t6orth_dsub H n :=
-  commutator_self_le _
+  Subgroup.commutator_le_self _
 
 theorem t6orth_dsub_anti (H : Subgroup G) : Antitone (t6orth_dsub H) :=
   antitone_nat_of_succ_le (t6orth_dsub_succ_le H)
@@ -147,7 +147,7 @@ theorem t6orth_blocks_data {G : Type} [Group G] [Finite G] (Ω : Subgroup G) (q 
   let κ : Type := Σ i, Fin (n i)
   let L' : κ → Subgroup G := fun k => L k.1 k.2
   have hLΩ : ∀ k : κ, L' k ≤ Ω := fun k => (hLF k.1 k.2).trans (hΩ k.1)
-  have hLF' : ∀ k : κ, L' k ≤ F k.1 := fun k => (hLF k.1 k.2).trans (commutator_self_le (F k.1))
+  have hLF' : ∀ k : κ, L' k ≤ F k.1 := fun k => (hLF k.1 k.2).trans (Subgroup.commutator_le_self (F k.1))
   have hLM : ∀ k : κ, L' k ≤ ⨆ i, F i := fun k => (hLF' k).trans (le_iSup F k.1)
   let N : κ → Subgroup ↥Ω := fun k => (L' k).subgroupOf Ω
   have hNmem : ∀ (k : κ) (m : ↥Ω), m ∈ N k ↔ (m : G) ∈ L' k := fun k m => Subgroup.mem_subgroupOf
@@ -158,7 +158,7 @@ theorem t6orth_blocks_data {G : Type} [Group G] [Finite G] (Ω : Subgroup G) (q 
   ·
     let D : Subgroup ↥Ω := (⁅F k.1, F k.1⁆).subgroupOf Ω
     have hDmem : ∀ m : ↥Ω, m ∈ D ↔ (m : G) ∈ ⁅F k.1, F k.1⁆ := fun m => Subgroup.mem_subgroupOf
-    have hDC : D ≤ C := fun m hm => (hjoin m).2 (((commutator_self_le (F k.1)).trans
+    have hDC : D ≤ C := fun m hm => (hjoin m).2 (((Subgroup.commutator_le_self (F k.1)).trans
       (le_iSup F k.1)) ((hDmem m).1 hm))
     have hND : N k ≤ D := fun m hm => (hDmem m).2 (hLF k.1 k.2 ((hNmem k m).1 hm))
     have hDnorm : (D.subgroupOf C).Normal := by

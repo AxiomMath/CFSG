@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2Center
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddCentralCoverAtCenterPrimes
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,27 +17,6 @@ open Subgroup Matrix CFSG.LieType.Steinberg.CentralExt
 open scoped commutatorElement
 
 variable {k : Type} [Field k] [Finite k]
-
-theorem card_sl2_of_card_four (hk : Nat.card k = 4) :
-    Nat.card (SpecialLinearGroup (Fin 2) k) = 60 := by
-  have : Fintype k := Fintype.ofFinite k
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, ← Nat.card_eq_fintype_card, hk]
-  norm_num
-
-theorem charP_two_of_card_four (hk : Nat.card k = 4) : CharP k 2 := by
-  have : Fintype k := Fintype.ofFinite k
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (p := 2) (f := 2) (by rw [← Nat.card_eq_fintype_card, hk]; rfl)
-
-omit [Finite k] in
-theorem center_sl2_eq_bot_of_charP_two [CharP k 2] :
-    center (SpecialLinearGroup (Fin 2) k) = ⊥ := by
-  refine eq_bot_iff.2 fun A hA => ?_
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Fintype.card_fin] at hr
-  have hr1 : r = 1 := CharTwo.sq_inj.1 (by rw [hr, one_pow])
-  refine mem_bot.2 (Subtype.ext ?_)
-  rw [← hrA, hr1, map_one, Matrix.SpecialLinearGroup.coe_one]
 
 theorem isPerfect_sl2_of_card_four (hk : Nat.card k = 4) :
     Group.IsPerfect (SpecialLinearGroup (Fin 2) k) := by
@@ -62,7 +47,7 @@ theorem isCyclic_sylow_of_card_sixty {H : Type*} [Group H] (hH : Nat.card H = 60
 theorem ker_eq_bot_of_sl2_four (hk : Nat.card k = 4) {C : Type*} [Group C] [Finite C]
     [Group.IsPerfect C] (ρ : C →* SpecialLinearGroup (Fin 2) k) (hρ : Function.Surjective ρ)
     (hker : ρ.ker ≤ center C) (hodd : Odd (Nat.card ρ.ker)) : ρ.ker = ⊥ := by
-  have : CharP k 2 := charP_two_of_card_four hk
+  have : CharP k 2 := ComponentInitial.FieldFourCover.charP_two_of_card hk
   have hZ : ρ.ker = center C := by
     refine le_antisymm hker fun z hz => ?_
     have hzc : ρ z ∈ center (SpecialLinearGroup (Fin 2) k) := by
@@ -70,13 +55,13 @@ theorem ker_eq_bot_of_sl2_four (hk : Nat.card k = 4) {C : Type*} [Group C] [Fini
       intro g
       obtain ⟨c, rfl⟩ := hρ g
       rw [← map_mul, ← map_mul, mem_center_iff.1 hz c]
-    rw [center_sl2_eq_bot_of_charP_two, mem_bot] at hzc
+    rw [center_SL2_eq_bot', mem_bot] at hzc
     exact hzc
   refine GorensteinWalter.oddCentralCover_eq_bot_of_cyclic_sylow_at_center_primes
     Group.IsPerfect.commutator_eq_top ρ.ker hZ hodd fun r _ _ hr2 S => ?_
   have hcard : Nat.card (C ⧸ ρ.ker) = 60 := by
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ρ hρ).toEquiv,
-      card_sl2_of_card_four hk]
+      card_sl2_four hk]
   exact isCyclic_sylow_of_card_sixty hcard hr2 S
 
 theorem commutator_inf_ker_eq_bot_of_card_four (hk : Nat.card k = 4) {X : Type*} [Group X]
@@ -101,8 +86,8 @@ theorem commutator_inf_ker_eq_bot_of_card_four (hk : Nat.card k = 4) {X : Type*}
     have e : ⁅a, b⁆ = ⁅c, d⁆ := by
       have ha' : a = c * (c⁻¹ * a) := by group
       have hb' : b = d * (d⁻¹ * b) := by group
-      rw [ha', hb', TorusLift.commutatorElement_mul_central_left (hYk hz),
-        TorusLift.commutatorElement_mul_central_right (hYk hw)]
+      rw [ha', hb', commutatorElement_mul_center_left (hYk hz),
+        commutator_mul_central_right (hYk hw)]
     rw [e]
     exact commutator_mem_commutator hc hd
   have : Group.IsPerfect C := Subgroup.isPerfect_iff.2 hperf
@@ -183,16 +168,16 @@ theorem center_eq_bot_of_sl2_four_prod (hk : Nat.card k = 4) {X : Type*} [Group 
     obtain ⟨y₁', hy₁', y₂', hy₂', hw⟩ := hdec b
     set u := y₁ * y₂
     set v := y₁' * y₂'
-    have hu : u ∈ Y₁ ⊔ Y₂ := mul_mem (mem_sup_left hy₁) (mem_sup_right hy₂)
-    have hv : v ∈ Y₁ ⊔ Y₂ := mul_mem (mem_sup_left hy₁') (mem_sup_right hy₂')
+    have hu : u ∈ Y₁ ⊔ Y₂ := mul_mem (Subgroup.mem_sup_left hy₁) (Subgroup.mem_sup_right hy₂)
+    have hv : v ∈ Y₁ ⊔ Y₂ := mul_mem (Subgroup.mem_sup_left hy₁') (Subgroup.mem_sup_right hy₂')
     have ha : a = u * (u⁻¹ * a) := by group
     have hb : b = v * (v⁻¹ * b) := by group
     rw [ha, hb]
     generalize u⁻¹ * a = z at hz
     generalize v⁻¹ * b = w at hw
     have e : ⁅u * z, v * w⁆ = ⁅u, v⁆ := by
-      rw [TorusLift.commutatorElement_mul_central_left hz,
-        TorusLift.commutatorElement_mul_central_right hw]
+      rw [commutatorElement_mul_center_left hz,
+        commutator_mul_central_right hw]
     rw [e, commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hu hv) (inv_mem hu)) (inv_mem hv)
   refine eq_bot_iff.2 fun z hz => ?_

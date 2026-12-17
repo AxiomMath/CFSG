@@ -99,37 +99,37 @@ theorem false_of_oddExceptional_footeComponent
   have hzZ := not_mem_center_of_footeComponent hX hK hs hF
   have hαo := orderOf_mulAut_conj_of_not_mem_center hK.1 hzZ
   rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  · have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
     exact false_of_untwisted_quat (τ := .G2) (fun F _ _ hF α hα L hL =>
         odd_G2_F4_E8_all_involution_fixed_p_components .G2 (Or.inl rfl) F hF α hα 2
           Nat.prime_two L hL) oddExcInnerDiagQuatForm_G2 hm.1.1 hp2
       (hm.2 : UntwistedChevalleyModel X .G2 (p ^ f)) hK hs hF
-  · have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  · have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
     exact false_of_untwisted_quat (τ := .F4) (fun F _ _ hF α hα L hL =>
         odd_G2_F4_E8_all_involution_fixed_p_components .F4 (Or.inr (Or.inl rfl)) F hF α hα 2
           Nat.prime_two L hL) oddExcInnerDiagQuatForm_F4 hm.1.1 hp2
       (hm.2 : UntwistedChevalleyModel X .F4 (p ^ f)) hK hs hF
-  · have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  · have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
     exact false_of_untwisted_quat (τ := .E6) (fun F _ _ hF α hα L hL =>
         odd_E6_all_involution_fixed_p_components F hF α hα 2 Nat.prime_two L hL)
       oddExcInnerDiagQuatForm_E6 hm.1.1 hp2
       (hm.2 : UntwistedChevalleyModel X .E6 (p ^ f)) hK hs hF
-  · have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  · have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
     exact false_of_untwisted_quat (τ := .E7) (fun F _ _ hF α hα L hL =>
         odd_E7_all_involution_fixed_p_components F hF α hα 2 Nat.prime_two L hL)
       oddExcInnerDiagQuatForm_E7 hm.1.1 hp2
       (hm.2 : UntwistedChevalleyModel X .E7 (p ^ f)) hK hs hF
-  · have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  · have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
     exact false_of_untwisted_quat (τ := .E8) (fun F _ _ hF α hα L hL =>
         odd_G2_F4_E8_all_involution_fixed_p_components .E8 (Or.inr (Or.inr rfl)) F hF α hα 2
           Nat.prime_two L hL) oddExcInnerDiagQuatForm_E8 hm.1.1 hp2
       (hm.2 : UntwistedChevalleyModel X .E8 (p ^ f)) hK hs hF
-  · have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  · have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
     exact false_of_conj_quat
       (oddTwistedE6InnerSLForm_holds X p f hm.1.1 hp2 hm.1 hL (MulAut.conj z) hαo ⟨z, rfl⟩).1
       (oddTwistedE6InnerQuatForm_holds X p f hm.1.1 hp2 hm.1 hL (MulAut.conj z) hαo ⟨z, rfl⟩)
       hK hs hF
-  · have hm := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL
+  · have hm := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL
     exact false_of_conj_quat
       (oddTrialityInnerSLForm_holds X p f hm.1.1 hp2 hm.1 hL (MulAut.conj z) hαo ⟨z, rfl⟩).1
       (oddTrialityInnerQuatForm_holds X p f hm.1.1 hp2 hm.1 hL (MulAut.conj z) hαo ⟨z, rfl⟩)

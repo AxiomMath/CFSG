@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutInnerExc
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutInnerExcSylowTorus
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutInnerExcF4TwoTorus
 public import CFSG.LocalAnalysis.StandardType.GGPRankBoundsExc
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,7 +42,7 @@ theorem ggOrdPToralF4Rest_of_hard (h : GGOrdPToralF4RestHard) : GGOrdPToralF4Res
   by_cases h2 : p ∣ 2 ^ f + 1
   · have he : orderOf ((Nat.card (GaloisField 2 f) : ℕ) : ZMod p) = 2 := by
       rw [hK]
-      exact OrdPInnerExc.orderOf_natCast_eq_two_of_dvd_add_one hp hp2 h2
+      exact orderOf_natCast_eq_two_of_dvd_add_one hp hp2 h2
     exact OrdPInnerExc.ggOrdPToralMax_of_sylowTorus
       (OrdPInnerExc.sylowTorus_F4_two (GaloisField 2 f) hp (by omega) he)
   · obtain ⟨A, hAel, hAc⟩ := hA

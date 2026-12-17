@@ -17,7 +17,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3UREnd4
 public import CFSG.ClassicalInvolution.Q3.Q3VChainFrame
 public import CFSG.ClassicalInvolution.Q3.Q3VF4SFinal
 public import CFSG.ClassicalInvolution.Q3.Q3VRowSp2
-public import CFSG.ClassicalInvolution.Q3.Q3VCollCert
 public import CFSG.ClassicalInvolution.Q3.Q3ZAFinal
 public import CFSG.ClassicalInvolution.Q3.Q3ZACross
 public import CFSG.ClassicalInvolution.Q3.Q3ZATri
@@ -41,7 +40,6 @@ public import CFSG.ClassicalInvolution.Q3.Q3TWLOdd
 public import CFSG.ClassicalInvolution.Q3.Q3TWY33
 public import CFSG.ClassicalInvolution.Q3.Q3TPSFinal
 public import CFSG.ClassicalInvolution.Q3.Q3TWWOddMapPair
-public import CFSG.ClassicalInvolution.Q3.Q3TWCollCert
 public import CFSG.ClassicalInvolution.Q3.Q3TY49
 public import CFSG.ClassicalInvolution.Q3.Q3TWRowTD
 public import CFSG.ClassicalInvolution.Q3.Q3TWWProved
@@ -138,7 +136,7 @@ theorem setupRecognition3_of_recResiduals (h : RecResiduals3) : SetupRecognition
   have hSp4 : Piece3Sp4 := Q3V.Chain.piece3Sp4_of_odd3 h3
   have hSp3 : Piece3Sp3 := Q3V.F4S.piece3Sp3_of_product h3 hP
   have hSp2 : Piece3Sp2 := Q3V.piece3Sp2_of_collapse h3 Q3ZB.c3ChainInput_proved
-    Q3V.v6Collapse_proved
+    Certificates.certificate270002
   have hE7 : Piece3E7 := piece3E7_proved h3
   have hE8 : Piece3E8 := piece3E8_of_odd3_product h3 hP
   have hTD : Piece3TwinD := Q3TIY.piece3TwinD_of_inputs_noY2 h3 hcls hprod
@@ -146,12 +144,12 @@ theorem setupRecognition3_of_recResiduals (h : RecResiduals3) : SetupRecognition
     Q3P21.piece3TwinSL4_of_linking h3 hprod (Q3TIY.twinYType3On_sl4 h3)
   have hTB : Piece3TwinB := Q3TIY.piece3TwinB_of_y4_noY2 h3 hcls hprod
   have hTSp2 : Piece3TwinSp2 := Q3TPS.piece3TwinSp2_of_inputs_pair h3
-    (Q3TW.weakCT3OddMapPair_of_collapse Q3TW.b3Collapse_proved (by norm_num)) hP hLink
+    (Q3TW.weakCT3OddMapPair_of_collapse Certificates.certificate270003 (by norm_num)) hP hLink
   have hTTD : Piece3TwinTD := Q3TW.piece3TwinTD_of_chain h3 Q3TW.weakCT3MinusMap_proved
     Q3TW.leviEmbed3Minus_proved
     (Q3TIY.chainPiece3TwinTD_of_inputs_noY2 h3 hcls hprod)
   have hTSU4 : Piece3TwinSU4 := Q3P21.piece3TwinSU4_proved h3
-    (Q3TW.weakCT3MinusMap_of_collapse Q3TW.td4Collapse_proved (by norm_num)) hP hLink
+    (Q3TW.weakCT3MinusMap_of_collapse Certificates.certificate270004 (by norm_num)) hP hLink
   have hA1 : PieceAllA1₃ := pieceAllA1₃_of_odd3 h3
   have hM11 : PieceM11₃ := pieceM11₃_of_inputs h3 hP m11AutInner_proved
   have hrows : RowPiece3 ShapeTable3 := rowPiece3_table hSL7 hSL6 hSLs hSU7 hSU6 hSUs hSp4 hSp3

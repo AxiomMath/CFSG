@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.E6Heart.Twin
 import all Certificates.Data.E6Heart
 import Mathlib.Tactic.Ring
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -101,15 +102,10 @@ open Certificates.E6Heart
   (List.range 72).all fun i => (List.range 243).all fun t =>
     (m3 (dotV (nthV vT i) (repL t)) == 0) == bitN (nthN zT i) t
 
-theorem getD_map_cast (y : List Nat) (j : Nat) :
-    (y.map (fun u : Nat => (u : Int))).getD j 0 = ((y.getD j 0 : Nat) : Int) := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
-  cases y[j]? <;> rfl
-
 theorem pair3_eq (a : List Int) (y : List Nat) : pair3 a y = m3 (dotV (idx6.map (colS a)) y) := by
   unfold pair3
   congr 1
-  simp only [pairZ, dotV, colS, idx6, List.foldl, List.map, getD_map_cast, List.getD_cons_zero,
+  simp only [pairZ, dotV, colS, idx6, List.foldl, List.map, CFSG.getD_map_cast, List.getD_cons_zero,
     List.getD_cons_succ]
   ring
 

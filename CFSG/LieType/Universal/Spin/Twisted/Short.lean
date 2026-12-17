@@ -222,3 +222,45 @@ theorem shortNegHom_injective (h : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (i : Fin 
     · simp [fVec]
 
 end CFSG.LieType.Universal.Spin.Twisted
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.Universal.Spin.Twisted
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem ommInvol_single_inr_inr (t : Fin 2) :
+    (Pi.single (.inr (.inr t)) (1 : K) : Vm 4 K) = planeVec 4 (Pi.single t 1) := by
+  funext a
+  rcases a with i | i | s <;> simp [planeVec, Pi.single_apply, Sum.inr.injEq]
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+namespace CFSG.AGLEmbeddingD2.HeisSpinPlus
+open Matrix
+open CFSG.LieType.Universal.Spin
+variable {n : ℕ} {F : Type} [Field F]
+
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.c2slomqpw_spinMatrix_apply (g : spinGroup (quadPlus n F)) (i j : Fin n ⊕ Fin n) :
+    (spinMatrix (quadPlus n F) g : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) i j =
+      spinAction (quadPlus n F) g (Pi.single j 1) i := by
+  rw [← spinMatrix_mulVec, Matrix.mulVec_single_one]
+  rfl
+
+end CFSG.AGLEmbeddingD2.HeisSpinPlus
+
+namespace CFSG.StandardType
+open CFSG.LieType
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.Universal.Spin.Twisted
+open scoped MatrixGroups commutatorElement
+
+public theorem omk_single_plane {n : ℕ} {F : Type} [Field F] (t : Fin 2) :
+    (Pi.single (Sum.inr (Sum.inr t)) (1 : F) : Vm n F) = planeVec n (Pi.single t 1) := by
+  funext z
+  rcases z with a | a | a <;> simp [planeVec, Pi.single_apply]
+
+end CFSG.StandardType

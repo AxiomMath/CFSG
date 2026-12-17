@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrLSideDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -26,21 +27,6 @@ theorem ggNbrLSideInduces_mem {R : Type} [Group R] {ψ : MulAut R} {J : Subgroup
   obtain ⟨j', hj', -⟩ := h j
   rw [← hj']
   exact j'.2
-
-theorem ggNbrLSide_three_dvd_two_pow_sub_one_iff (e : ℕ) : 3 ∣ 2 ^ e - 1 ↔ Even e := by
-  have key : ∀ m : ℕ, 2 ^ (2 * m) % 3 = 1 := fun m => by
-    rw [pow_mul, Nat.pow_mod]
-    simp
-  have hpos : 1 ≤ 2 ^ e := Nat.one_le_two_pow
-  rcases Nat.even_or_odd' e with ⟨m, rfl | rfl⟩
-  · have := key m
-    simp only [even_two_mul, iff_true]
-    omega
-  · have h := key m
-    have : 2 ^ (2 * m + 1) % 3 = 2 := by
-      rw [pow_succ, Nat.mul_mod, h]
-    simp only [Nat.not_even_two_mul_add_one, iff_false]
-    omega
 
 theorem ggNbrLSide_even_of_odd_three_dvd {n k : ℕ} (hn : Odd n) (h : 3 ∣ (2 ^ n) ^ k - 1) :
     Even k := by

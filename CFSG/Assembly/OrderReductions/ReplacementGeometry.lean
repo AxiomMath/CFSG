@@ -3,6 +3,8 @@ module
 public import CFSG.Assembly.OrderReductions.ThompsonCenter
 public import CFSG.Assembly.OrderReductions.AbelianProduct
 public import CFSG.Assembly.OrderReductions.CubicConjugation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -86,19 +88,6 @@ theorem firstCommutators_le_normal {group : Type*} [Group group]
   have conjugate_mem := Subgroup.Normal.conj_mem' inferInstance element⁻¹ (normal.inv_mem element_mem) member.val
   change inverseFirstCommutator member.val element ∈ normal
   simpa only [inverseFirstCommutator, mul_assoc] using normal.mul_mem conjugate_mem element_mem
-
-theorem intersection_normal_in_normal {group : Type*} [Group group]
-    (subgroup normal : Subgroup group) (derived_le : ⁅normal, normal⁆ ≤ subgroup) :
-    normal ≤ Subgroup.normalizer ((subgroup ⊓ normal : Subgroup group) : Set group) := by
-  apply Subgroup.le_normalizer_iff.mpr
-  intro conjugator conjugator_mem element element_mem
-  have commutator_mem := Subgroup.commutator_mem_commutator conjugator_mem element_mem.2
-  have conjugate_eq : conjugator * element * conjugator⁻¹ = ⁅conjugator, element⁆ * element := by
-    rw [commutatorElement_def]
-    group
-  rw [conjugate_eq]
-  exact ⟨subgroup.mul_mem (derived_le commutator_mem) element_mem.1,
-    normal.mul_mem (Subgroup.commutator_le_self normal commutator_mem) element_mem.2⟩
 
 theorem intersection_le_conjugate_intersection {group : Type*} [Group group]
     (subgroup normal : Subgroup group) (derived_le : ⁅normal, normal⁆ ≤ subgroup)
@@ -232,34 +221,6 @@ theorem product_eq_subgroup_sup_firstCommutators {group : Type*} [Group group]
       group
     rwa [value_eq] at product_mem
   · exact sup_le le_sup_left (firstCommutators_le_product subgroup element)
-
-theorem card_subgroupOf_eq_intersection {group : Type*} [Group group]
-    (first second : Subgroup group) :
-    Nat.card (second.subgroupOf first) = Nat.card ↥(first ⊓ second) := by
-  rw [← Subgroup.inf_subgroupOf_left second first]
-  exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-
-theorem card_product_mul_card_intersection {group : Type*} [Group group]
-    (first second : Subgroup group)
-    (normalizes : first ≤ Subgroup.normalizer (second : Set group)) :
-    Nat.card ↥(first ⊔ second) * Nat.card ↥(first ⊓ second) = Nat.card first * Nat.card second := by
-  have : (second.subgroupOf first).Normal := Subgroup.normal_subgroupOf_of_le_normalizer normalizes
-  have : (second.subgroupOf (first ⊔ second)).Normal :=
-    Subgroup.normal_subgroupOf_sup_of_le_normalizer normalizes
-  have quotient_card := Nat.card_congr
-    (QuotientGroup.quotientInfEquivProdNormalizerQuotient first second normalizes).toEquiv
-  have first_card := (second.subgroupOf first).card_mul_index
-  have product_card := (second.subgroupOf (first ⊔ second)).card_mul_index
-  rw [Subgroup.index_eq_card, card_subgroupOf_eq_intersection] at first_card
-  rw [Subgroup.index_eq_card,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (show second ≤ first ⊔ second from le_sup_right)).toEquiv,
-    ← quotient_card] at product_card
-  rw [← product_card]
-  calc
-    Nat.card second * Nat.card (first ⧸ second.subgroupOf first) * Nat.card ↥(first ⊓ second) =
-        Nat.card second * (Nat.card ↥(first ⊓ second) * Nat.card (first ⧸ second.subgroupOf first)) := by ac_rfl
-    _ = Nat.card second * Nat.card first := by rw [first_card]
-    _ = Nat.card first * Nat.card second := mul_comm _ _
 
 theorem replacement_le_product {group : Type*} [Group group] (subgroup : Subgroup group) (element : group) :
     replacement subgroup element ≤ subgroup ⊔ conjugate subgroup element :=

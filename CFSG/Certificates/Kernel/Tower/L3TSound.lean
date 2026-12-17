@@ -44,7 +44,7 @@ theorem tgtOK_parts {GS IMW b G U W X H g2 : Nat} (h : tgtOK mul2 GS IMW b G U W
         wev mul2 U (l64 W i) = l16 IMW i ^^^ 2 * xbit X (2 * l16 GS i)) ∧
       wev mul2 G (l64 W 4) = 1 ∧ wev mul2 U (l64 W 4) = b ^^^ 2 * xbit X 1 ∧
       H < 16384 ∧ g2 < 16384 ∧ mul2 H g2 = 0 := by
-  simp only [tgtOK, Bool.and_eq_true, allB_eq_true, Nat.blt_eq] at h
+  simp only [tgtOK, Bool.and_eq_true, allB_true_iff, Nat.blt_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, fun i hi => ⟨Nat.eq_of_beq_eq_true (h2 i hi).1, Nat.eq_of_beq_eq_true (h2 i hi).2⟩,
     Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4, h5, h6, Nat.eq_of_beq_eq_true h7⟩

@@ -9,7 +9,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG CFSG.Quasithin CFSG.CosetTable in
-theorem certificate8081 : Finite (PG 5 u33PresRels) ∧ Nat.card (PG 5 u33PresRels) ≤ 6048 := KernelMiscCoset.C8081.card_le
-
 end Certificates

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.M22WittLocal
 public import CFSG.Quasithin.Recognition.HSType15c
 public import CFSG.Quasithin.Recognition.HSType16a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -59,7 +60,7 @@ theorem L2_not_le_hsNB [Finite G] (h : HSSetting z V) (hsmemH : s ∈ hsH z)
   have hB' : ∀ x ∈ M.L1.map (MulAut.conj g).toMonoidHom, ∀ u ∈ (hsB z s).map
       (MulAut.conj g).toMonoidHom, x * u * x⁻¹ ∈ (hsB z s).map (MulAut.conj g).toMonoidHom := by
     intro x hx u hu
-    rw [mem_map_conj_iff] at hx hu ⊢
+    rw [mem_map_conj_iff'] at hx hu ⊢
     have := conj_mem_hsB_of_mem (M.L1_le_hsNB hx) hu
     rwa [show g⁻¹ * x * g * (g⁻¹ * u * g) * (g⁻¹ * x * g)⁻¹ = g⁻¹ * (x * u * x⁻¹) * g by
       group] at this

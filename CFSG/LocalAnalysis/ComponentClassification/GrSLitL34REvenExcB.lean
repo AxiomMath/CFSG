@@ -25,7 +25,7 @@ theorem not_isL34Type_outer_E6
     ¬ IsL34Type (P ⧸ Open.fusionZStar P) := by
   have hf : 1 ≤ f := hadm.2.1
   have hu : UntwistedChevalleyModel K .E6 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .E6 hu
   have : Finite (ModGL .E6 F) := finite_modGL
   have : Finite K := Finite.of_equiv _ e.symm.toEquiv
@@ -33,7 +33,7 @@ theorem not_isL34Type_outer_E6
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .E6 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨τ', n', f', hτ', hadm', hm'⟩ :=
     even_E6_outer_lieModel_tag hf hF β hβ2 hβo (fixedSubgroupCongrEquiv e α) hP
@@ -48,7 +48,7 @@ theorem not_isL34Type_outer_twistedE6
     ¬ IsL34Type (P ⧸ Open.fusionZStar P) := by
   have hf : 1 ≤ f := hadm.2.1
   have htw : TwistedChevalleyModel K .E6 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨M, _, _, σ, hM, hσ, ⟨e⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .E6 Nat.prime_two hf htw
   have : Finite (ModGL TwistTag.E6.tag M) := finite_modGL
@@ -57,7 +57,7 @@ theorem not_isL34Type_outer_twistedE6
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (graphFixedRootGroup TwistTag.E6 M σ.toRingHom) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨hadm', hm'⟩ :=
     even_twistedE6_outer_lieModel hf hM σ hσ β hβ2 hβo (fixedSubgroupCongrEquiv e α) hP
@@ -71,7 +71,7 @@ theorem not_isL34Type_outer_trialityD4
     ¬ IsL34Type (P ⧸ Open.fusionZStar P) := by
   have hf : 1 ≤ f := hadm.2.1
   have htw : TwistedChevalleyModel K .D4 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hm).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hm).2
   obtain ⟨M, _, _, σ, hM, hσ, ⟨e⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two hf htw
   have : Finite (ModGL TwistTag.D4.tag M) := finite_modGL
@@ -80,7 +80,7 @@ theorem not_isL34Type_outer_trialityD4
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (graphFixedRootGroup TwistTag.D4 M σ.toRingHom) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨e', hadm', hm'⟩ :=
     even_triality_outer_lieModel hf hM σ hσ β hβ2 hβo (fixedSubgroupCongrEquiv e α) hP

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.CenterCyclic
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212Inputs
 import CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.Models
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -17,11 +18,6 @@ open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (exists_lieModel)
 open CFSG.RankThree.PartTwo.Sec4.Census (SporadicMultipliers)
 open CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator (not_dvd_sporadicMultiplierOrder)
 open CFSG.RankThree.PerfectCover (hopfMultiplier hopfMultiplierEquivGriess)
-
-theorem not_dvd_twelve_of_five_le {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) : ¬ p ∣ 12 := by
-  intro hd
-  have hle := Nat.le_of_dvd (by norm_num) hd
-  interval_cases p <;> revert hp hd <;> decide
 
 theorem genericOrders_fst_dvd_twelve (t : StatedLieTag) (n r f : ℕ) (h1 : t ≠ .PSL)
     (h2 : t ≠ .PSU) : (genericOrders t n r f).1 ∣ 12 := by

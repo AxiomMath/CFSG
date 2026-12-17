@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGKGTag
 public import CFSG.LocalAnalysis.StandardType.GGKGOrthExport
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FDynClassical
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -56,7 +57,7 @@ theorem kgOrth_holds :
   obtain ⟨hmodel, a, rfl⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.Y10GInnOrthMark.innDiagKind_orth_data hcen hF hin
   have hap : a ^ p = 1 :=
-    CFSG.LocalAnalysis.GLTheoremA.CanonTriL.pow_eq_one_of_conj_pow_eq_one hcen hαp
+    pow_eq_one_of_conj_pow hcen hαp
   obtain ⟨t, ht, hG⟩ : ∃ t : StatedLieTag, (t = .POmegaPlus ∨ t = .POmegaMinus) ∧
       StatedClassicalModel S t lab.rank 2 (canonLabel lab).n := by
     rcases hmodel with hG | hG

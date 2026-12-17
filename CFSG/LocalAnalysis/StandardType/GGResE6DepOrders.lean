@@ -8,7 +8,6 @@ public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 
 public section
 
@@ -17,19 +16,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly CFSG.Blueprint CFSG.Assembly.LowTwoRank
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l05nL4h_factorization_two_of_profile {m N : ℕ} {Z : ℕ → Prop}
-    (h : CFSG.Timmesfeld.Orders.Profile m N Z) : m.factorization 2 = N := by
-  obtain ⟨r, hr, hm⟩ := h.two
-  have hr2 : ¬ 2 ∣ r := by
-    rw [← even_iff_two_dvd]
-    exact Nat.not_even_iff_odd.mpr hr
-  have h2 : (2 ^ N * r).factorization 2 = N := by
-    rw [Nat.factorization_mul (pow_ne_zero N (by norm_num)) hr.pos.ne']
-    change (2 ^ N).factorization 2 + r.factorization 2 = N
-    rw [Nat.factorization_pow_self Nat.prime_two,
-      Nat.factorization_eq_zero_of_not_dvd hr2, add_zero]
-  rwa [hm]
 
 theorem l05nL4h_markedModel
     {X : Type} [Group X] [Finite X] {lab : LargeEvenLabel} (hperf : commutator X = ⊤)
@@ -40,7 +26,7 @@ theorem l05nL4h_markedModel
   obtain ⟨R, _, I, F, ⟨e⟩, hm⟩ := largeEvenRawDatum_exists
     (largeEvenRawDatum_markedModel hlab
       (Q := fun R' _ _ _ => Nonempty (X ⧸ Subgroup.center X ≃* R'))
-      (by rintro R _ I F ⟨e⟩; exact nonabelian_of_mulEquiv e ⟨a, b, hab⟩)
+      (by rintro R _ I F ⟨e⟩; exact exists_noncomm_of_mulEquiv' e ⟨a, b, hab⟩)
       hl)
   exact MarkedModel.of_mulEquiv e.symm hm
 
@@ -54,7 +40,7 @@ private theorem l05nL4h_card_A5 {R : Type} [Group R] {lab : LargeEvenLabel}
     simpa using CFSG.GH74.card_of_lieModel_PSL (by norm_num : (6 : ℕ) ≠ 0) hmodel
   · have hmodel : LieModel R .PSU 6 2 lab.n := by
       simpa [MarkedModel, markTag, markRank, markChar, markDeg, ht, hA.1] using hm
-    have hc := CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num : (6 : ℕ) ≠ 0) hmodel
+    have hc := LieModel.statedClassicalModel_of_ne_zero (by norm_num : (6 : ℕ) ≠ 0) hmodel
     simpa using (CFSG.Timmesfeld.card_statedClassicalModel_two hc).2.1 rfl
 
 private theorem l05nL4h_card_E6 {R : Type} [Group R] {lab : LargeEvenLabel}
@@ -64,12 +50,12 @@ private theorem l05nL4h_card_E6 {R : Type} [Group R] {lab : LargeEvenLabel}
   refine ⟨fun ht => ?_, fun ht => ?_⟩
   · have hmodel : LieModel R .E6 0 2 lab.n := by
       simpa [MarkedModel, markTag, markRank, markChar, markDeg, ht] using hm
-    have hc := CFSG.Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional
       (by decide : StatedLieTag.E6 ∈ CFSG.Blueprint.chevalleyExceptionalTags) hmodel
     simpa using CFSG.Timmesfeld.card_chevalleyExceptionalModel_two hc
   · have hmodel : LieModel R .twistedE6 0 2 lab.n := by
       simpa [MarkedModel, markTag, markRank, markChar, markDeg, ht] using hm
-    have hc := CFSG.Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel
+    have hc := ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional
       (by decide : StatedLieTag.twistedE6 ∈ CFSG.Blueprint.chevalleyExceptionalTags) hmodel
     simpa using CFSG.Timmesfeld.card_chevalleyExceptionalModel_two hc
 

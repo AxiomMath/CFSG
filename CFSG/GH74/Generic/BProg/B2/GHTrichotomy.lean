@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.BProg.Stage2Defs
 import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4Sections
 public import CFSG.GH74.GLS.TwoThin.Basic
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.GH74.Generic.JMaxDefs
 
 public section
 
@@ -13,29 +15,6 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.GH74.Generic.BProg CFSG
   CFSG.Assembly.LowTwoRank Subgroup
 
 namespace GHTrichotomy
-
-theorem center_eq_bot_of_simple_nonab {X : Type} [Group X] (hs : IsSimpleGroup X)
-    (hn : ∃ a b : X, a * b ≠ b * a) : center X = ⊥ := by
-  obtain ⟨a, b, hab⟩ := hn
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with hb | ht
-  · exact hb
-  · exfalso
-    have ha : a ∈ center X := by rw [ht]; exact Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.1 ha b).symm)
-
-theorem ofLieType_of_lieModel {X : Type} [Group X] (hs : IsSimpleGroup X)
-    (hn : ∃ a b : X, a * b ≠ b * a) {t : StatedLieTag} {n p f : ℕ} (h : LieModel X t n p f) :
-    OfLieType X := by
-  have hc : center X = ⊥ := center_eq_bot_of_simple_nonab hs hn
-  let e : X ≃* X ⧸ center X :=
-    QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hc.symm)
-  exact ⟨t, n, p, f, CFSG.GH74.lieModel_of_mulEquiv e h⟩
-
-theorem not_isSolvable_of_isQuasisimple {C : Type*} [Group C] (hQ : CFSG.IsQuasisimple C) :
-    ¬ Group.IsSolvable C := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  have : Nontrivial C := (QuotientGroup.mk_surjective (s := Subgroup.center C)).nontrivial
-  exact Group.IsPerfect.not_isSolvable C
 
 theorem isSolvable_of_eq_generalizedFitting {Y : Type} [Group Y] [Finite Y] {F : Subgroup Y}
     (hF : F = generalizedFitting Y) (hsimple : IsSimpleGroup ↥F)
@@ -115,7 +94,7 @@ theorem barIn_nonabelian {G : Type} [Group G] [Finite G] {x : G} {K A M P Q H : 
   have hsolvK : Group.IsSolvable ↥K :=
     Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hKM)
       (Subgroup.inclusion_injective hKM)
-  exact GHTrichotomy.not_isSolvable_of_isQuasisimple (TwoThin.isQuasisimple_hat hK) inferInstance
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable (TwoThin.isQuasisimple_hat hK) inferInstance
 
 theorem ghList_barIn {G : Type} [Group G] [Finite G] {x : G} {K A M P Q H : Subgroup G}
     (hs : Stage2Setup G x K A M P Q) (h3 : Stage3A x A M H) : GHList ↥(barIn M H) :=

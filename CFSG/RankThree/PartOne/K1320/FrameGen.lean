@@ -9,15 +9,6 @@ namespace CFSG.RankThree.PartOne.K1320
 
 open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.PartOne
 
-theorem conjBy_eq_self_of_mem' {G : Type} [Group G] {x : G} {L : Subgroup G} (hx : x ∈ L) :
-    conjBy x L = L := by
-  apply le_antisymm
-  · rintro _ ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply] using L.mul_mem (L.mul_mem hx hy) (L.inv_mem hx)
-  · intro y hy
-    refine ⟨x⁻¹ * y * x, L.mul_mem (L.mul_mem (L.inv_mem hx) hy) hx, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
 theorem sup_eq_of_cover {G : Type} [Group G] {L : Subgroup G} {P M : Type} [Group P] [Group M]
     (ε : ↥L →* P) (hεi : Function.Injective ε) (hεs : Function.Surjective ε) (q : M →* P)
     (hq : Function.Surjective q) {K₀ K₁ : Subgroup G} (h₀ : K₀ ≤ L) (h₁ : K₁ ≤ L)
@@ -53,9 +44,9 @@ theorem kZero_sup_of_pair {r₀ r₁ s s' : MulAut E} (hgen : kZero p E r₀ ⊔
     kZero p E s ⊔ kZero p E s' = L := by
   obtain ⟨x, hxL, hxE, hcase⟩ := hconj
   rcases hcase with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [h1, h2, kZero_conj p r₀ hxE, kZero_conj p r₁ hxE, ← conjBy_sup, hgen,
-      conjBy_eq_self_of_mem' hxL]
-  · rw [h1, h2, kZero_conj p r₁ hxE, kZero_conj p r₀ hxE, ← conjBy_sup, sup_comm, hgen,
-      conjBy_eq_self_of_mem' hxL]
+  · rw [h1, h2, kZero_conj p r₀ hxE, kZero_conj p r₁ hxE, ← CTP.conjBy_sup, hgen,
+      conjBy_eq_self_of_mem hxL]
+  · rw [h1, h2, kZero_conj p r₁ hxE, kZero_conj p r₀ hxE, ← CTP.conjBy_sup, sup_comm, hgen,
+      conjBy_eq_self_of_mem hxL]
 
 end CFSG.RankThree.PartOne.K1320

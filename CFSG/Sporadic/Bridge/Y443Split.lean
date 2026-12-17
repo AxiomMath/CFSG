@@ -5,6 +5,8 @@ public import CFSG.Blueprint.NativeSporadic
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all CFSG.Sporadic.Bridge.Y322Words
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -396,9 +398,6 @@ theorem σ_z : σ z = 1 := by
     ⟨TauCeti.Sporadic.Monster.centralInvolutionRelator, by simp, ?_⟩))
   rw [central_toFreeGroup]
 
-theorem mult_cases (u : Multiplicative (ZMod 2)) : u = 1 ∨ u = Multiplicative.ofAdd 1 := by
-  revert u; decide
-
 @[expose] noncomputable def ε (u : Multiplicative (ZMod 2)) : Y443 := if u = 1 then 1 else z
 
 theorem ε_one : ε 1 = 1 := by simp [ε]
@@ -507,7 +506,7 @@ theorem ρ_mem (h : TCG) : ρ hz h ∈ commutator Y443 := by
   exact sgn_ρ hz h
 
 theorem ε_mul (u v : Multiplicative (ZMod 2)) : ε (u * v) = ε u * ε v := by
-  rcases mult_cases u with rfl | rfl <;> rcases mult_cases v with rfl | rfl
+  rcases zmodTwo_cases u with rfl | rfl <;> rcases zmodTwo_cases v with rfl | rfl
   · simp [ε_one]
   · simp [ε_one]
   · simp [ε_one]

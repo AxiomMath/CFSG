@@ -4,6 +4,7 @@ public import CFSG.LinearAlgebra.LinearGroups.LinearTwo
 public import CFSG.CharacterTheory.Semidihedral.ProjectiveNonsquareInvolutions
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2KleinFourSelfCentralizer
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -232,28 +233,6 @@ theorem anticommute_of_proj_commute [Finite K] (h2 : (2 : K) ≠ 0) {A B : GL (F
   · rw [h, map_neg, map_one, Matrix.mul_neg, Matrix.mul_one] at hm
     rw [← hm, neg_neg]
 
-theorem isKleinFour_of_card_eq_four {H : Type*} [Group H] (h4 : Nat.card H = 4)
-    (hsq : ∀ x : H, x ^ 2 = 1) : IsKleinFour H := by
-  refine ⟨h4, ?_⟩
-  rcases (Nat.dvd_prime Nat.prime_two).mp (Monoid.exponent_dvd_of_forall_pow_eq_one hsq) with
-    h | h
-  · have : Subsingleton H := Monoid.exp_eq_one_iff.mp h
-    have := Nat.card_of_subsingleton (1 : H)
-    omega
-  · exact h
-
-theorem exists_pair_ne_of_isKleinFour {H : Type*} [Group H] [IsKleinFour H] :
-    ∃ x y : H, x ≠ 1 ∧ y ≠ 1 ∧ x ≠ y := by
-  have : Finite H := Nat.finite_of_card_ne_zero (by rw [IsKleinFour.card_four]; norm_num)
-  have : Nontrivial H :=
-    Finite.one_lt_card_iff_nontrivial.mp (by rw [IsKleinFour.card_four]; norm_num)
-  obtain ⟨x, hx⟩ := exists_ne (1 : H)
-  obtain ⟨y, hy⟩ : ∃ y : H, y ∉ Subgroup.zpowers x := by
-    by_contra h
-    exact IsKleinFour.not_isCyclic
-      ⟨⟨x, fun y => Subgroup.mem_zpowers_iff.mp (not_not.mp (not_exists.mp h y))⟩⟩
-  exact ⟨x, y, hx, fun h => hy (h ▸ Subgroup.one_mem _), fun h => hy (h ▸ Subgroup.mem_zpowers x)⟩
-
 theorem exists_normal_form_of_four_group [Finite K] (h2 : (2 : K) ≠ 0)
     {V : Subgroup (Equiv.Perm (Omega K))} (hVG : V ≤ coordinateG K) [IsKleinFour V] :
     ∃ A B : GL (Fin 2) K, coordinateGLAction K A ∈ V ∧ coordinateGLAction K B ∈ V ∧
@@ -347,7 +326,7 @@ theorem centralizer_inf_coordinateD_eq
     apply hf
     rw [Subgroup.coe_pow, map_pow, Subgroup.coe_one, map_one, pow_two]
     exact congrArg Subtype.val (IsKleinFour.mul_self (⟨_, x.2⟩ : V))
-  have hC := pgl2_kleinFour_centralizer_eq_self K hK _ (isKleinFour_of_card_eq_four hcard hsq)
+  have hC := pgl2_kleinFour_centralizer_eq_self K hK _ (isKleinFour_of_card_four_sq hcard hsq)
   apply le_antisymm
   · rintro z ⟨hzC, hzD⟩
     rw [← hrange] at hzD
@@ -391,7 +370,7 @@ theorem card_le_four_of_isElementaryAbelian
     rw [Subgroup.coe_pow, Subgroup.coe_one, ← hw, ← map_pow,
       Monoid.exponent_dvd_iff_forall_pow_eq_one.mp (IsElementaryAbelian.exponent_dvd_p 2 E) w,
       map_one]
-  have hC := pgl2_kleinFour_centralizer_eq_self K hK _ (isKleinFour_of_card_eq_four hcard hsq)
+  have hC := pgl2_kleinFour_centralizer_eq_self K hK _ (isKleinFour_of_card_four_sq hcard hsq)
   have hle : ψ.range ≤ W.map ψ := by
     rw [← hC]
     rintro _ ⟨a, rfl⟩
@@ -427,12 +406,12 @@ theorem odd_projective_linear_two_four_groups
   · rw [Subgroup.relIndex, ← pglPSLRange_map_coordinateD,
       Subgroup.index_map_of_bijective (pglEquivCoordinateD K).bijective]
     exact pgl2_psl2Range_index_eq_two K hodd
-  · have := isKleinFour_of_card_eq_four hV4 fun x =>
+  · have := isKleinFour_of_card_four_sq hV4 fun x =>
       Monoid.exponent_dvd_iff_forall_pow_eq_one.mp (IsElementaryAbelian.exponent_dvd_p 2 V) x
     exact centralizer_inf_coordinateD_eq hodd (hVG.trans (coordinateG_le_D K))
-  · have := isKleinFour_of_card_eq_four hV4 fun x =>
+  · have := isKleinFour_of_card_four_sq hV4 fun x =>
       Monoid.exponent_dvd_iff_forall_pow_eq_one.mp (IsElementaryAbelian.exponent_dvd_p 2 V) x
-    have := isKleinFour_of_card_eq_four hW4 fun x =>
+    have := isKleinFour_of_card_four_sq hW4 fun x =>
       Monoid.exponent_dvd_iff_forall_pow_eq_one.mp (IsElementaryAbelian.exponent_dvd_p 2 W) x
     exact exists_conj_of_four_groups h2 hVG hWG
   · refine csSup_le' ?_

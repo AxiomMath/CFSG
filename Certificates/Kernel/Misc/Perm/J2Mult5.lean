@@ -180,7 +180,6 @@ theorem enum : enumOK 315 gensE25 keyPts cE25 = true :=
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.KFacts
   CFSG.RankThree.PartTwo.KFacts.KS14 CFSG.Blueprint CFSG.ComponentClassification.J2Cover
   CFSG.Certificates.Native CFSG.Monster.B.Co2.Native in
-open Certificates in
 theorem facts : chkMult5 = true := by
   have hsz : cE25.pts.size = 25 := by
     change cE25Lit.pts.size = 25

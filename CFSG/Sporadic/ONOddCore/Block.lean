@@ -3,17 +3,13 @@ module
 public import CFSG.Sporadic.ONOddCore.LocalComp
 public import CFSG.LocalAnalysis.ComponentInitial.EscapingNotAlternating
 public import CFSG.LocalAnalysis.ComponentInitial.GroupCentralQuotient
+import CFSG.Sporadic.ON.Simple
 
 public section
 
 namespace CFSG.Sporadic.ONOddCore
 
 open Subgroup CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial
-
-theorem card_native_ON :
-    Nat.card NativeSporadic.ON = 460815505920 := by
-  rw [Nat.card_congr CFSG.ONSchreier.onEquivPv.toEquiv, ← CFSG.ONSchreier.onM_sup_M1,
-    CFSG.ONSchreier.card_joint]
 
 theorem cti_commuting_block_on_overgroup_exclusion
     {G : Type*} [Group G] [Finite G]
@@ -49,7 +45,7 @@ theorem cti_commuting_block_on_overgroup_exclusion
     (bot_le : (⊥ : Subgroup (L ⧸ center L)) ≤ center (L ⧸ center L))
     (by rw [h20160 K₁ hK₁ K₂ hK₂ hne, h20160 K₂ hK₂ K₁ hK₁ hne.symm])
   rw [h20160 K₁ hK₁ K₂ hK₂ hne, Nat.card_congr QuotientGroup.quotientBot.toEquiv,
-    Nat.card_congr e.toEquiv, card_native_ON] at hsq
+    Nat.card_congr e.toEquiv, ON.card_ON_eq] at hsq
   norm_num at hsq
 
 end CFSG.Sporadic.ONOddCore

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -116,14 +117,6 @@ theorem three_dvd_card_normalizer_of_surjective {H L : Type*} [Group H] [Group L
     rw [← Subgroup.orderOf_mk n hn]
     exact orderOf_dvd_natCard _
   exact h1.trans h2
-
-theorem card_subgroupOf_comm {Γ : Type*} [Group Γ] (H K : Subgroup Γ) :
-    Nat.card (H.subgroupOf K) = Nat.card (K.subgroupOf H) :=
-  Nat.card_congr
-    { toFun := fun x => ⟨⟨x.1.1, x.2⟩, x.1.2⟩
-      invFun := fun y => ⟨⟨y.1.1, y.2⟩, y.1.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
 
 theorem nine_dvd_card_normalizer_of_normal {Γ : Type*} [Group Γ] [Finite Γ] {p : ℕ}
     [Fact p.Prime] {H : Subgroup Γ} [H.Normal] (Q : Sylow p H) {g : Γ} (hgH : g ∉ H)

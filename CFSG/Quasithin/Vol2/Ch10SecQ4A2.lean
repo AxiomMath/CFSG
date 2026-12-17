@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.A3ComponentsCore
 public import CFSG.Quasithin.Background.Ordering
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 section
 
@@ -32,7 +33,7 @@ theorem commutator_mem_blockQ_of_pCoreOf (hKJ : K ≤ J)
   have hKP : K ⊓ pCoreOf 2 J ≤ blockQ K := by
     refine le_pCoreOf_of_normalized inf_le_left ?_ (hP2.to_le inf_le_right)
     intro g hg
-    exact mem_normalizer_inf (Subgroup.le_normalizer hg) (hPnorm (hKJ hg))
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg) (hPnorm (hKJ hg))
   exact hKP ⟨h1, h2⟩
 
 theorem commutator_mem_blockU_of_pCoreOf (hK : IsShort2 K) (hKJ : K ≤ J)
@@ -54,7 +55,7 @@ theorem blockU_inf_pCoreOf (hK : IsShort2 K) (hZ : blockZ K = ⊥) (hKJ : K ≤ 
   have hPnorm : J ≤ Subgroup.normalizer (pCoreOf 2 J : Set G) :=
     CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 J
   rcases hK.2.2.2.2.2 (blockU K ⊓ pCoreOf 2 J) (by rw [hZ]; exact bot_le) inf_le_left
-      (fun g hg => mem_normalizer_inf (le_normalizer_blockU K hg) (hPnorm (hKJ hg))) with h | h
+      (fun g hg => mem_normalizer_inf_of_mem (le_normalizer_blockU K hg) (hPnorm (hKJ hg))) with h | h
   · left
     rw [h, hZ]
   · right
@@ -75,24 +76,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.C1
 
 variable {G : Type*} [Group G] {K J X : Subgroup G}
 
-theorem conjClosure_perfect (hK : ⁅K, K⁆ = K) :
-    ⁅conjClosure K J, conjClosure K J⁆ = conjClosure K J := by
-  apply le_antisymm
-  · rw [Subgroup.commutator_le]
-    intro a ha b hb
-    exact (conjClosure K J).mul_mem ((conjClosure K J).mul_mem ((conjClosure K J).mul_mem ha hb)
-      ((conjClosure K J).inv_mem ha)) ((conjClosure K J).inv_mem hb)
-  · refine conjClosure_le fun j hj k hk => ?_
-    have hmap : K.map (MulAut.conj j).toMonoidHom ≤ conjClosure K J := by
-      rintro _ ⟨x, hx, rfl⟩
-      exact mem_conjClosure hj hx
-    have hmem : j * k * j⁻¹ ∈ K.map (MulAut.conj j).toMonoidHom := ⟨k, hk, by simp⟩
-    rw [← hK, Subgroup.map_commutator] at hmem
-    exact Subgroup.commutator_mono hmap hmap hmem
-
-theorem conjClosure_le_self (hKJ : K ≤ J) : conjClosure K J ≤ J :=
-  conjClosure_le fun _ hj _ hk => J.mul_mem (J.mul_mem hj (hKJ hk)) (J.inv_mem hj)
-
 theorem conjClosure_eq_of_mem_cComp (hJ : J ∈ cComp X) (hKJ : K ≤ J) (hK : ⁅K, K⁆ = K)
     (hK1 : K ≠ ⊥) : conjClosure K J = J := by
   have hle := conjClosure_le_self (J := J) hKJ
@@ -100,8 +83,8 @@ theorem conjClosure_eq_of_mem_cComp (hJ : J ∈ cComp X) (hKJ : K ≤ J) (hK : �
   have hN1 : conjClosure K J ≠ ⊥ := fun h => hK1 (le_bot_iff.mp (h ▸ le_conjClosure K J))
   have hnorm : ((conjClosure K J).subgroupOf J).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr (le_normalizer_conjClosure K J)
-  exact not_subnormal_of_mem_cComp hJ (lt_of_le_of_ne hle hne) hN1 (conjClosure_perfect hK)
-    (A3.subnormal_trans (A3.subnormal_of_normal hle hnorm) (subnormal_of_mem_cComp hJ))
+  exact not_subnormal_of_mem_cComp hJ (lt_of_le_of_ne hle hne) hN1 (A3.conjClosure_perfect hK)
+    (LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal hle hnorm) (subnormal_of_mem_cComp hJ))
 
 variable [Finite G] (hK : IsShort2 K) (hKJ : K ≤ J)
   (hQK : pCoreOf 2 J ≤ Subgroup.normalizer (K : Set G))

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearModelOuterTwoPart
 public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 public import CFSG.RankThree.PartTwo.Sec4.Item462AltProofCases
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87P47Rank3
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -16,10 +17,6 @@ namespace KL3Sub2Proof
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartTwo.KFacts
   CFSG.RankThree.PartTwo.Sec16.Proof166Res6
-
-theorem pRank_two_specialLinear_three_le_two {F : Type} [Field F] [Finite F] (h2 : (2 : F) ≠ 0) :
-    CFSG.Open.pRank 2 (⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 3) F)) ≤ 2 :=
-  CFSG.GH74.GLS.Stage2.Signalizer.Odd87.pRank_two_sl3_le_two h2
 
 theorem card_le_four_of_sq_eq_one_projectiveSL {X : Type*} [Group X] [Finite X] {F : Type}
     [Field F] [Finite F] (h2 : (2 : F) ≠ 0) (e : X ≃* projectiveSL 3 F) (E : Subgroup X)
@@ -50,7 +47,7 @@ theorem card_le_four_of_sq_eq_one_projectiveSL {X : Type*} [Group X] [Finite X] 
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) e,
       CFSG.SectionRank.pRank_quotient_eq (G := Matrix.SpecialLinearGroup (Fin 3) F)
         (scalars 3 F) hZ]
-    exact pRank_two_specialLinear_three_le_two h2
+    exact GH74.GLS.Stage2.Signalizer.Odd87.pRank_two_sl3_le_two h2
   rw [hk]
   calc 2 ^ k ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) (hkle.trans hrank)
     _ = 4 := by norm_num
@@ -126,7 +123,7 @@ theorem ks1518Norm : KS1518Norm := by
         (CFSG.RankThree.PartTwo.Sec4.projSLEquivProjectiveSL 3 (GaloisField r 1)).symm.isSimpleGroup
     refine mem_of_pow_two_pow_eq_one e hE (V := fourPSL (K := GaloisField r 1))
       (fun v hv => mul_self_of_mem_fourPSL hv) (by omega) ?_
-      (aut_cases_projectiveSL (ringEquiv_eq_one_of_card_prime hr hcard1)) huN huj
+      (aut_cases_projectiveSL (ringAut_eq_one hr hcard1)) huN huj
     intro m hm
     apply e.injective
     rw [map_one]

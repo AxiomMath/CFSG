@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case2Nat
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightV1CardO
 public import CFSG.RankThree.GF2n.Stroth80.Sec7NormalizerOmega
 public import CFSG.Quasithin.Background.B4L3Coord
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,14 +15,6 @@ section Realizes
 open CFSG.Quasithin CFSG.Open Subgroup
 open Matrix
 
-private lemma s16c11_case2orth_eq_zero_or_one {K : Type} [Field K]
-    (hK : Nat.card K = 2) (c : K) : c = 0 ∨ c = 1 := by
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  · right
-    obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (0 : K)).mp hK
-    exact (huniq c hc).trans (huniq 1 one_ne_zero).symm
-
 private noncomputable def s16c11_case2orth_mulAutLinearEquiv {ι : Type} [Fintype ι]
     [DecidableEq ι] {K : Type} [Field K] (hK : Nat.card K = 2) :
     MulAut (Multiplicative (ι → K)) ≃* ((ι → K) ≃ₗ[K] (ι → K)) where
@@ -29,7 +22,7 @@ private noncomputable def s16c11_case2orth_mulAutLinearEquiv {ι : Type} [Fintyp
     { toFun := (AddEquiv.toMultiplicative.symm φ : (ι → K) ≃+ (ι → K))
       map_add' := fun x y => (AddEquiv.toMultiplicative.symm φ).map_add x y
       map_smul' := fun c x => by
-        rcases s16c11_case2orth_eq_zero_or_one hK c with rfl | rfl
+        rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
         · simp
         · simp
       invFun := (AddEquiv.toMultiplicative.symm φ).symm
@@ -96,59 +89,6 @@ private theorem s16c11_case2orth_restrictAction_apply {W : Type} [CommGroup W]
     s16c11_case2orth_restrictAction hJ x u =
       ⟨(x : MulAut W) (u : W), hJ (x : MulAut W) x.2 (u : W) u.2⟩ := rfl
 
-private theorem s16c11_case2orth_realizesVia_of_equiv {V : Type*} [CommGroup V] {Γ : Type}
-    [Group Γ] {A : Type} [CommGroup A] (act : Γ → A → A) (hact1 : ∀ γ, act γ 1 = 1)
-    {H : Subgroup (MulAut V)} {U : Subgroup V} (π : Γ →* ↥H) (hπ : Function.Surjective π)
-    (hHU : ∀ h : ↥H, ∀ u ∈ U, (h : MulAut V) u ∈ U) (e : ↥U ≃* A)
-    (he : ∀ (γ : Γ) (u : ↥U) (hu : ((π γ : ↥H) : MulAut V) (u : V) ∈ U),
-      e ⟨((π γ : ↥H) : MulAut V) (u : V), hu⟩ = act γ (e u)) :
-    (FFModel.mk Γ A act ⊤ ⊥).RealizesVia H U ⊥ π := by
-  refine ⟨hπ, bot_le, bot_le, hHU, ?_, fun _ _ _ => trivial, ?_, ?_⟩
-  · intro h z hz
-    rw [Subgroup.mem_bot] at hz ⊢
-    rw [hz, map_one]
-  · intro γ m hm
-    change m ∈ (⊥ : Subgroup A) at hm
-    change act γ m ∈ (⊥ : Subgroup A)
-    rw [Subgroup.mem_bot] at hm ⊢
-    rw [hm, hact1]
-  · let β : ↥U →* ↥(⊤ : Subgroup A) ⧸ (⊥ : Subgroup A).subgroupOf ⊤ :=
-      (QuotientGroup.mk' _).comp (Subgroup.topEquiv.symm.toMonoidHom.comp e.toMonoidHom)
-    have hβ : ∀ u : ↥U,
-        β u = ((Subgroup.topEquiv.symm (e u) : ↥(⊤ : Subgroup A)) :
-          ↥(⊤ : Subgroup A) ⧸ (⊥ : Subgroup A).subgroupOf ⊤) := fun _ => rfl
-    have hinj : ∀ a b : ↥(⊤ : Subgroup A), ((a : ↥(⊤ : Subgroup A) ⧸
-        (⊥ : Subgroup A).subgroupOf ⊤) = b) → a = b := by
-      intro a b h
-      rw [QuotientGroup.eq, Subgroup.bot_subgroupOf, Subgroup.mem_bot] at h
-      exact (inv_mul_eq_one.mp h)
-    refine ⟨β, ?_, ?_, ?_⟩
-    · intro y
-      obtain ⟨⟨m, -⟩, rfl⟩ := QuotientGroup.mk_surjective y
-      refine ⟨e.symm m, ?_⟩
-      rw [hβ]
-      congr 1
-      exact Subtype.ext (by simp)
-    · intro u
-      rw [hβ, QuotientGroup.eq_one_iff, Subgroup.bot_subgroupOf, Subgroup.mem_bot,
-        Subgroup.mem_bot]
-      constructor
-      · intro h
-        have h' := congrArg Subtype.val h
-        simpa using h'
-      · intro h
-        have hu1 : u = 1 := Subtype.ext h
-        apply Subtype.ext
-        simp [hu1]
-    · intro γ u m hu hm hum
-      rw [hβ] at hum ⊢
-      have hm' := hinj _ _ hum
-      congr 1
-      apply Subtype.ext
-      change e ⟨((π γ : ↥H) : MulAut V) (u : V), hu⟩ = act γ (m : A)
-      rw [he, ← hm']
-      rfl
-
 theorem s16c11_orth_center_bot {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) {m : ℕ}
     (hm : 2 ≤ m) {b c : K} (hpoly : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     Subgroup.center ↥(CFSG.MatrixModel.isometryCore (StatedQuadMinus m K b c)) = ⊥ := by
@@ -183,7 +123,7 @@ theorem s16c11_orth_center_bot {K : Type} [Field K] [Finite K] (hK : Nat.card K 
     (f₀ := StatedQuadMinus m K b c)
     (fun f hf => CFSG.RankThree.GF2n.Stroth80.stroth_2_4_omegaMinus K hm hpoly f hf)
     zM hcomm
-  rcases s16c11_case2orth_eq_zero_or_one hK c with hc0 | hc1
+  rcases eq_zero_or_eq_one_of_card hK c with hc0 | hc1
   · exfalso
     have hz0 : zM = 0 := by rw [hc, hc0, zero_smul]
     exact Units.ne_zero (z : GL (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) K) hz0
@@ -204,7 +144,7 @@ theorem s16c11_orth_mem_isometryCore_of_normalizes {K : Type} [Field K] [Finite 
   obtain ⟨c, hcne, hcQ⟩ :=
     CFSG.RankThree.GF2n.Stroth80.normalizerOmegaFor_minus K hm hpoly A hA
   have hc1 : c = 1 := by
-    rcases s16c11_case2orth_eq_zero_or_one hK c with h | h
+    rcases eq_zero_or_eq_one_of_card hK c with h | h
     · exact absurd h hcne
     · exact h
   refine Subgroup.subset_closure fun v => ?_
@@ -313,7 +253,7 @@ theorem s16c11_realizes_of_normal_overgroup {W : Type} [CommGroup W] [Finite W] 
     have h1 : ρ' (π₀' γ) = γ := MulEquiv.apply_symm_apply ρe γ
     exact Subtype.ext_iff.mp h1
   refine ⟨π₀', ?_⟩
-  refine s16c11_case2orth_realizesVia_of_equiv (natAct Γ₀) (by intro γ; simp [natAct])
+  refine S153E58.realizesVia_mk_sub (natAct Γ₀) (by intro γ; simp [natAct])
     π₀' hπ₀'surj (fun h u hu => hJ _ h.2 u hu) e ?_
   intro γ u hu
   have hΘ : Θ (ρ₀ (π₀' γ)) = (γ : GL ι K) := by

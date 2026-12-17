@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Lin2S
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245C61Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Alt
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245NaturalMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -55,7 +61,7 @@ theorem invol_mem_inf_conj {B Q U W : Subgroup G} {q : ℕ} (h : C5.Rank1 B Q U 
   have hUxB : conjSubgroup U x ≤ B := h.conj_le_B hx
   have hUxN : conjSubgroup U x ≤ normalizer (Q : Set G) := hUxB.trans h.B_le_normQ
   have hUN : U ≤ normalizer ((Q ⊓ conjSubgroup Q x : Subgroup G) : Set G) := fun g hg =>
-    C5.mem_normalizer_inf (h.B_le_normQ (h.U_le_B hg)) (h.B_le_normQ_conj hx (h.U_le_B hg))
+    mem_normalizer_inf_of_mem (h.B_le_normQ (h.U_le_B hg)) (h.B_le_normQ_conj hx (h.U_le_B hg))
   have hWN := rank1_W_le_inf h hx hx1
   have hxt : x * t * x⁻¹ = t := by rw [htx]; group
   have hQ2 : ∀ c ∈ Q, c * c = 1 := fun c hc => by
@@ -63,7 +69,7 @@ theorem invol_mem_inf_conj {B Q U W : Subgroup G} {q : ℕ} (h : C5.Rank1 B Q U 
     rwa [pow_two] at this
   suffices htQ : t ∈ Q from
     ⟨htQ, mem_conjSubgroup_iff.mpr (by rw [hxt]; exact htQ)⟩
-  obtain ⟨v, hv, c, hc, rfl⟩ := C5.mem_sup_of_le_normalizer hUxN
+  obtain ⟨v, hv, c, hc, rfl⟩ := mem_sup_of_normalizer hUxN
     (show t ∈ conjSubgroup U x ⊔ Q by rw [hBeq]; exact htB)
   have hvQx : v ∈ conjSubgroup Q x := C5.conjSubgroup_mono h.U_le_Q x hv
   have hv2 : v * v = 1 := by
@@ -77,7 +83,7 @@ theorem invol_mem_inf_conj {B Q U W : Subgroup G} {q : ℕ} (h : C5.Rank1 B Q U 
       inv_eq_of_mul_eq_one_right hv2] at h1
     exact h1
   obtain ⟨u, hu, n, hn, hcun⟩ : ∃ u ∈ U, ∃ n ∈ Q ⊓ conjSubgroup Q x, c = u * n :=
-    C5.mem_sup_of_le_normalizer hUN (show c ∈ U ⊔ (Q ⊓ conjSubgroup Q x) by rw [hNU]; exact hc)
+    mem_sup_of_normalizer hUN (show c ∈ U ⊔ (Q ⊓ conjSubgroup Q x) by rw [hNU]; exact hc)
   have hnv : n * v = v * n :=
     comm_of_mem_conjSubgroup hQ.1 x n hn.2 v hvQx
   have huv : u * v = v * u := by
@@ -102,26 +108,6 @@ end Generic
 section Normalizer
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_mem_normalizer_not_mem_of_lt {P K : Subgroup G} (hP : IsPGroup 2 P) (hKP : K < P) :
-    ∃ y ∈ P, y ∈ Subgroup.normalizer (K : Set G) ∧ y ∉ K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let KP : Subgroup P := K.subgroupOf P
-  have hne : KP ≠ ⊤ := by
-    intro htop
-    obtain ⟨z, hzP, hzK⟩ := IsConcreteLE.exists_of_lt hKP
-    have : (⟨z, hzP⟩ : P) ∈ KP := by rw [htop]; trivial
-    exact hzK (Subgroup.mem_subgroupOf.mp this)
-  have hlt : KP < ⊤ := lt_top_iff_ne_top.2 hne
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hnc : NormalizerCondition P := Group.normalizerCondition_of_isNilpotent (G := P)
-  have hlt' : KP < Subgroup.normalizer (KP : Set P) := hnc KP hlt
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt'
-  refine ⟨x, x.2, ?_, fun h => hxnot (Subgroup.mem_subgroupOf.mpr h)⟩
-  have hxsub : x ∈ (Subgroup.normalizer (K : Set G)).subgroupOf P := by
-    rw [Subgroup.subgroupOf_normalizer_eq (show K ≤ P from hKP.le)]
-    exact hxN
-  exact Subgroup.mem_subgroupOf.mp hxsub
 
 omit [Finite G] in
 theorem lin2_not_alt {L : Subgroup G} {n : ℕ} (hn : 1 < n) (hlin : IsLin2Type L n) :
@@ -192,8 +178,8 @@ theorem lin2_rank1 (hN : NaturalModuleStructure)
   exact
     { U_le_Q := by rw [← o5]; exact blockU_le_pCoreOf hcs hj
       Q_le_B := inf_le_left
-      B_le_normQ := fun _ hb => C5.mem_normalizer_inf (Subgroup.le_normalizer hb)
-        (C5.mem_normalizer_centralizer (hBU hb))
+      B_le_normQ := fun _ hb => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hb)
+        (mem_normalizer_centralizer_of_mem (hBU hb))
       B_le_normU := hBU
       Q_eq := rfl
       W_le_U := hWU
@@ -210,7 +196,7 @@ theorem lin2_star
     (h2 : S.relIndex M₀ = 2) {A : Subgroup G} (hAM : A ≤ M₀) (hA : IsElemAbelian 2 A)
     (hQA : Nat.card (pCoreOf 2 H) ≤ Nat.card A) : A ≤ S := by
   by_contra hAS
-  obtain ⟨x, hxA, hxS⟩ := IsConcreteLE.not_le_iff_exists.mp hAS
+  obtain ⟨x, hxA, hxS⟩ := not_le_iff_exists_mem_notMem.mp hAS
   have hLsh := isShort hcs
   have hxM : x ∈ M₀ := hAM hxA
   have hA' := C5.isElemAbelian_two_iff.mp hA
@@ -227,7 +213,7 @@ theorem lin2_star
   set Q := B ⊓ centralizer (U : Set G) with hQdef
   have hBS : B ≤ S := inf_le_left
   have hxB : x ∈ normalizer (B : Set G) :=
-    normalizer_le_normalizer_baum S (normalizer_of_relIndex_two hSM h2 hxM)
+    normalizer_le_normalizer_baum S (le_normalizer_of_relIndex_two hSM h2 hxM)
   have hx1 : ¬ conjSubgroup U x ≤ Q := by
     rw [← o5]
     exact not_conj_le_of_mem_diff hcs hSM hMT h2 hxM hxS
@@ -415,7 +401,7 @@ theorem c61Lin2Alternatives : C61Lin2Alternatives := by
     by_contra hne'
     have hlt : M₀ < T := lt_of_le_of_ne hMT hne'
     obtain ⟨y, hyT, hyN, hyM⟩ :=
-      C56.exists_mem_normalizer_not_mem_of_lt hcs.setting.sylow.isPGroup hlt
+      exists_mem_normalizer_not_mem_of_lt' hcs.setting.sylow.isPGroup hlt
     exact hyM (hNle ⟨hyT, hyN⟩)
   subst hMeq
   exact Or.inl ⟨h2, hJ.symm, fun h3 _ => absurd h3 (C56.lin2_not_alt hn hlin)⟩

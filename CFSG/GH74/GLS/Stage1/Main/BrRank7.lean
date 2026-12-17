@@ -48,7 +48,7 @@ theorem rankTerm7_thm : RankTerm7 := by
   obtain ⟨E, hE, hEcard⟩ := exists_E16 hz'sq hz'1 ht'sq (hz'c t' hD.t_mem) hD.E₂_eq hD.inter_E
     hD.comm_E htE ha hb haa hbb hba
   have h16 : 4 ≤ CFSG.pRank 2 Gs :=
-    CFSG.LieType.SteinbergBR.le_pRank_of_card Nat.one_lt_two E hE hEcard
+    RankThree.PartOne.le_pRank_of_elementaryAbelian Nat.one_lt_two E hE hEcard
   have h1 : CFSG.pRank 2 ↥(S' : Subgroup Gs) = CFSG.pRank 2 Gs :=
     (CFSG.SectionRank.pRank_sylow S').2
   have hSp : IsPGroup 2 ↥S := hs.sylow.isPGroup

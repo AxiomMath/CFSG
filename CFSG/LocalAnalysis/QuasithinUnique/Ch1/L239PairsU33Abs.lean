@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsBlocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -110,10 +111,6 @@ structure Witness (K : Subgroup G) : Prop where
   exists_witness : ∃ y ∈ K, orderOf y = 3 ∧ ∃ N : Subgroup G, N ≤ K ∧
     (∀ g ∈ K, ∀ x ∈ N, g * x * g⁻¹ ∈ N) ∧ IsPGroup 2 N ∧ ∃ n ∈ N, ⁅⁅n, y⁆, y⁆ ^ 2 ≠ 1
 
-theorem normal_subgroupOf_of_conj {K N : Subgroup G}
-    (hN : ∀ g ∈ K, ∀ x ∈ N, g * x * g⁻¹ ∈ N) : (N.subgroupOf K).Normal :=
-  ⟨fun x hx g => hN g g.2 x hx⟩
-
 theorem Witness.map {G' : Type*} [Group G'] {K : Subgroup G} (h : Witness K) (f : G →* G')
     (hf : Function.Injective f) : Witness (K.map f) := by
   refine ⟨?_, ?_⟩
@@ -130,8 +127,8 @@ theorem Witness.map {G' : Type*} [Group G'] {K : Subgroup G} (h : Witness K) (f 
 
 theorem Witness.charTwo [Finite G] {K : Subgroup G} (h : Witness K) : CharTwo K := by
   obtain ⟨y, hyK, hy3, N, hNK, hNc, hN2, n, hnN, hwit⟩ := h.exists_witness
-  have hNn : (N.subgroupOf K).Normal := normal_subgroupOf_of_conj hNc
-  rw [CFSG.QuasithinUnique.charTwo_iff_internal]
+  have hNn : (N.subgroupOf K).Normal := subgroupOf_normal_of_conj hNc
+  rw [F6.charTwo_iff_centralizer_le]
   set Q := CFSG.pCore 2 ↥K with hQ
   set Z := Subgroup.centralizer (Q : Set ↥K) with hZ
   have hZn : Z.Normal := by
@@ -146,7 +143,7 @@ theorem Witness.charTwo [Finite G] {K : Subgroup G} (h : Witness K) : CharTwo K 
       _ = g * (x * (g⁻¹ * q * g)) * g⁻¹ := by rw [this]
       _ = g * x * g⁻¹ * q := by group
   have hN2' : IsPGroup 2 (N.subgroupOf K) := hN2.of_equiv (Subgroup.subgroupOfEquivOfLe hNK).symm
-  have hNQ : N.subgroupOf K ≤ Q := le_pCore_of_normal hN2'
+  have hNQ : N.subgroupOf K ≤ Q := J4Fam.le_pCore_two hN2'
   have hyZ : (⟨y, hyK⟩ : ↥K) ∉ Z := by
     intro hyZ
     have hn : (⟨n, hNK hnN⟩ : ↥K) ∈ Q := hNQ (show (⟨n, hNK hnN⟩ : ↥K) ∈ N.subgroupOf K from hnN)
@@ -159,7 +156,7 @@ theorem Witness.charTwo [Finite G] {K : Subgroup G} (h : Witness K) : CharTwo K 
     rw [h1, commutatorElement_one_left, one_pow]
   have hZ2 : IsPGroup 2 Z :=
     isPGroup_two_of_normal h.order23 (g := ⟨y, hyK⟩) (by rw [Subgroup.orderOf_mk, hy3]) hyZ
-  exact le_pCore_of_normal hZ2
+  exact J4Fam.le_pCore_two hZ2
 
 end Witness
 
@@ -170,7 +167,7 @@ variable {G : Type*} [Group G] [Finite G]
 theorem Witness.not_hasChi0Block {K : Subgroup G} (h : Witness K) : ¬ HasChi0Block K := by
   obtain ⟨a, ha⟩ := h.order23
   obtain ⟨y, hyK, hy3, N, hNK, hNc, hN2, n, hnN, hwit⟩ := h.exists_witness
-  have hNn : (N.subgroupOf K).Normal := normal_subgroupOf_of_conj hNc
+  have hNn : (N.subgroupOf K).Normal := subgroupOf_normal_of_conj hNc
   rintro ⟨B, ⟨hshort, hBK, hsub⟩, htype⟩
   obtain ⟨A, _, α, hαs, hαk, hAnt, hAord⟩ := chi0_type_data htype
   have hAdvd : Nat.card A ∣ 2 ^ a * 3 := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithC27RDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,35 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 section Sylow
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem sylow_two_isSylowTwoOf_top (P : Sylow 2 X) : IsSylowTwoOf (P : Subgroup X) ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨le_top, P.isPGroup, ?_⟩
-  rw [show ((P : Subgroup X).subgroupOf ⊤).index = (P : Subgroup X).index from
-    Subgroup.relIndex_top_right _]
-  exact P.not_dvd_index
-
-omit [Finite X] in
-theorem exists_sylow_two_coe_eq {S : Subgroup X} (hS : IsSylowTwoOf S ⊤) :
-    ∃ P : Sylow 2 X, (P : Subgroup X) = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hodd : ¬ 2 ∣ S.index := by
-    have h := hS.2.2
-    rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right _] at h
-  exact ⟨hS.2.1.toSylow hodd, IsPGroup.toSylow_coe hS.2.1 hodd⟩
-
-theorem exists_map_conj_eq_of_sylow {S T : Subgroup X} (hS : IsSylowTwoOf S ⊤)
-    (hT : IsSylowTwoOf T ⊤) : ∃ g : X, S.map (MulAut.conj g).toMonoidHom = T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, rfl⟩ := exists_sylow_two_coe_eq hS
-  obtain ⟨Q, rfl⟩ := exists_sylow_two_coe_eq hT
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X P Q
-  refine ⟨g, ?_⟩
-  rw [← hg, Sylow.coe_subgroup_smul]
-  rfl
-
-theorem exists_isCoatom_ge {M : Subgroup X} (hM : M ≠ ⊤) : ∃ C : Subgroup X, IsCoatom C ∧ M ≤ C :=
-  (IsCoatomic.eq_top_or_exists_le_coatom M).resolve_left hM
 
 end Sylow
 
@@ -53,7 +25,7 @@ theorem eq_of_inf_normalizer_le_of_isPGroup {G : Type} [Group G] {p : ℕ} [Fact
     intro x hx
     have : (⟨x, hx⟩ : Q) ∈ U.subgroupOf Q := htop ▸ Subgroup.mem_top _
     exact this
-  obtain ⟨x, hxN, hxU⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨x, hxN, hxU⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (G := ↥Q) (U.subgroupOf Q) hlt)
   refine hxU (h ⟨x.2, ?_⟩)
   rw [← Subgroup.subgroupOf_normalizer_eq hUQ] at hxN
@@ -80,7 +52,7 @@ theorem isRadicalParabolic_top_of_holds {X : Type} [Group X] [Finite X]
     simp only [Subgroup.mem_inf]
     exact and_congr h1 h2
   have hUeq : U = pCoreOf 2 P := eq_of_inf_normalizer_le_of_isPGroup hQ2 hUP hcore
-  refine ⟨le_top, S, sylow_two_isSylowTwoOf_top S, ?_⟩
+  refine ⟨le_top, S, H13.L32A.C.SkPf.isSylowTwoOf_sylow S, ?_⟩
   rw [top_inf_eq]
   refine hSP.trans fun g hg => ?_
   rw [hUeq]
@@ -116,7 +88,7 @@ theorem maxParabolicMaximal_top_of_sylow [Finite X] {U₀ : Subgroup X} (hU₀ :
         M = Subgroup.normalizer (U₀ : Set X) ∨ IsCoatom M) :
     MaxParabolicMaximal (⊤ : Subgroup X) := by
   refine maxParabolicMaximal_top_of_forall_sylow fun U hU M hNM hMt => ?_
-  obtain ⟨g, rfl⟩ := exists_map_conj_eq_of_sylow hU₀ hU
+  obtain ⟨g, rfl⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hU₀ hU
   set e : X ≃* X := MulAut.conj g
   have hN : Subgroup.normalizer ((U₀.map e.toMonoidHom : Subgroup X) : Set X) =
       (Subgroup.normalizer (U₀ : Set X)).map e.toMonoidHom :=
@@ -161,7 +133,7 @@ theorem parabolicIsBorel_map_iff (ι : A →* B) (hι : Function.Injective ι) (
     exact (isBorelIn_map_iff ι hι _ _).1 (h (P.map ι) ((SBd3T.isParabolic2_map_iff ι hι _ _).2 hP)
       (hinj.ne_iff.2 hPL))
   · intro h P' hP' hP'L
-    obtain ⟨P, hPL, rfl⟩ := exists_eq_map_of_le_map hι hP'.1
+    obtain ⟨P, hPL, rfl⟩ := exists_eq_map_of_le hι hP'.1
     exact (isBorelIn_map_iff ι hι _ _).2 (h P ((SBd3T.isParabolic2_map_iff ι hι _ _).1 hP')
       (hinj.ne_iff.1 hP'L))
 
@@ -185,7 +157,7 @@ theorem parabolicIsBorel_top_of_sylow {X : Type} [Group X] [Finite X] {U₀ : Su
   intro P hP hPt
   obtain ⟨-, S, hS, hSP⟩ := hP
   rw [top_inf_eq] at hSP
-  obtain ⟨g, rfl⟩ := exists_map_conj_eq_of_sylow hU₀ hS
+  obtain ⟨g, rfl⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hU₀ hS
   set e : X ≃* X := MulAut.conj g
   have hN : Subgroup.normalizer ((U₀.map e.toMonoidHom : Subgroup X) : Set X) =
       (Subgroup.normalizer (U₀ : Set X)).map e.toMonoidHom :=

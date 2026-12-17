@@ -10,7 +10,6 @@ namespace CFSG.ClassicalInvolution.RouteD.TWE.B3
 open CFSG.ClassicalInvolution.Models.OrthogonalPairs CFSG.ClassicalGroups.Orthogonal QuadraticMap
   CFSG.ClassicalInvolution.RouteD.Gaps CFSG.ClassicalInvolution.RouteD.TWE.B6
   CFSG.ClassicalInvolution.RouteD.TWE.B4
-open CFSG.ClassicalInvolution.ModelFacts.Orth15 (polarNondegOn_sup)
 open scoped MatrixGroups
 
 set_option linter.unusedSectionVars false

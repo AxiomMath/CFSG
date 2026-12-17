@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsB
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveEighteenSetting
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12c2Gt2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
 
 public section
 

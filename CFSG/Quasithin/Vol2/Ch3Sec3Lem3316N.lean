@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316F
 public import CFSG.RankThree.PartTwo.KFacts.AutPSp4Even
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -50,9 +54,6 @@ theorem det_one_add_conjSp_fieldSp (A : gsp 2 F) (σ : F ≃+* F) (h : StatedSp 
     mul_assoc, ← Matrix.det_mul, hab, Matrix.det_one, mul_one, h2]
   exact (RingHom.map_det σ.toRingHom (1 + spMat h)).symm
 
-omit [Field F] in
-theorem two_eq_zero' {F : Type} [Field F] [CharP F 2] : (2 : F) = 0 := CharTwo.two_eq_zero
-
 theorem entries_of_blocks {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F}
     (hs : Mᵀ * fromBlocks 0 1 (-1) 0 * M = fromBlocks 0 1 (-1) 0)
     (hz : ∀ i k : Fin 2, M (Sum.inr i) (Sum.inl k) = 0)
@@ -87,7 +88,7 @@ theorem trace_of_blocks [CharP F 2] {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin
   simp only [Matrix.trace, Matrix.diag, Fintype.sum_sum_type, Fin.sum_univ_two]
   rw [h1, h2]
   linear_combination (M (Sum.inl 0) (Sum.inl 0) + M (Sum.inl 1) (Sum.inl 1)) *
-    (two_eq_zero' : (2 : F) = 0)
+    (RankThree.GF2n.Smith81.seg_two : (2 : F) = 0)
 
 theorem det_one_add_of_blocks [CharP F 2] {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F}
     (hs : Mᵀ * fromBlocks 0 1 (-1) 0 * M = fromBlocks 0 1 (-1) 0)
@@ -113,7 +114,7 @@ theorem det_one_add_of_blocks [CharP F 2] {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 �
       M (Sum.inl 1) (Sum.inl 1)) * hdet +
     (((1 + M (Sum.inl 0) (Sum.inl 0)) * (1 + M (Sum.inl 1) (Sum.inl 1)) -
       M (Sum.inl 0) (Sum.inl 1) * M (Sum.inl 1) (Sum.inl 0)) + M (Sum.inl 0) (Sum.inl 0) +
-      M (Sum.inl 1) (Sum.inl 1)) * (two_eq_zero' : (2 : F) = 0)
+      M (Sum.inl 1) (Sum.inl 1)) * (RankThree.GF2n.Smith81.seg_two : (2 : F) = 0)
 
 theorem sigma2_zero : sigma2 0 = ![(Sum.inl 1 : Fin 2 ⊕ Fin 2), Sum.inr 1] := rfl
 
@@ -133,7 +134,7 @@ theorem trace_of_mem_zero [CharP F 2] {x : StatedSp 2 F} (hx : x ∈ perfectCore
   simp only [Matrix.trace, Matrix.diag, Fintype.sum_sum_type, Fin.sum_univ_two, blkIdx,
     Matrix.submatrix_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
   rw [h1, h2]
-  linear_combination (two_eq_zero' : (2 : F) = 0)
+  linear_combination (RankThree.GF2n.Smith81.seg_two : (2 : F) = 0)
 
 theorem blocks_of_mem_one {x : StatedSp 2 F} (hx : x ∈ perfectCore (Q2 F 1)) :
     (spMat x)ᵀ * fromBlocks 0 1 (-1) 0 * spMat x = fromBlocks 0 1 (-1) 0 ∧
@@ -168,7 +169,7 @@ theorem trace_tauSp_spLevi_zero [CharP F 2] (B : SpecialLinearGroup (Fin 2) F) :
   rw [show spMat (tauSp (spLevi 0 B)) = tauMat (spMat (spLevi 0 B)) from coe_tauSp _, spMat_lam]
   simp [Matrix.trace, Fintype.sum_sum_type, tauMat_apply, tauPair, SymplecticTorusWeyl.pairMat]
   linear_combination ((B : Matrix (Fin 2) (Fin 2) F) 0 0 + (B : Matrix (Fin 2) (Fin 2) F) 1 1) *
-    (two_eq_zero' : (2 : F) = 0)
+    (RankThree.GF2n.Smith81.seg_two : (2 : F) = 0)
 
 omit [Finite F] in
 theorem trace_tauSp_spLevi_one [CharP F 2] (B : SpecialLinearGroup (Fin 2) F) :
@@ -178,7 +179,7 @@ theorem trace_tauSp_spLevi_one [CharP F 2] (B : SpecialLinearGroup (Fin 2) F) :
   simp [Matrix.trace, Fintype.sum_sum_type, tauMat_apply, tauPair, Fin.sum_univ_two]
   linear_combination
     (-((B : Matrix (Fin 2) (Fin 2) F) 0 1 * (B : Matrix (Fin 2) (Fin 2) F) 1 0)) *
-      (two_eq_zero' : (2 : F) = 0)
+      (RankThree.GF2n.Smith81.seg_two : (2 : F) = 0)
 
 theorem exists_form [CharP F 2] (φ : MulAut (StatedSp 2 F)) :
     ∃ (A : gsp 2 F) (σ : F ≃+* F), (∀ g, φ g = conjSp 2 F A (fieldSp 2 F σ g)) ∨
@@ -223,7 +224,7 @@ theorem inner_of_levi [CharP F 2] (hF4 : ∃ s : Finset F, s.card = 4)
         (B : Matrix (Fin 2) (Fin 2) F).trace := by
     intro B
     rw [hc ⟨spLevi j B, spLevi_mem_perfectCore hF4 j B⟩, blkN_spLevi hF4 j B,
-      SL3Aut.trace_conj_sl2]
+      trace_conj_SL]
   let Bt : F → SpecialLinearGroup (Fin 2) F := fun t =>
     ⟨!![t, 1; -1, 0], by simp [Matrix.det_fin_two]⟩
   have hBt : ∀ t, ((Bt t : SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).trace = t := by

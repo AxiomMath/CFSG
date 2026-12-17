@@ -6,16 +6,6 @@ public section
 
 namespace CFSG.OddStandard.HigherRank.YamadaG23
 
-private lemma map_pCore_conj_mem (Q : Subgroup (Equiv.Perm (Fin 16)))
-    (q : Equiv.Perm (Fin 16)) (hq : q ∈ Q)
-    {m : Equiv.Perm (Fin 16)} (hm : m ∈ (CFSG.pCore 2 ↥Q).map Q.subtype) :
-    q * m * q⁻¹ ∈ (CFSG.pCore 2 ↥Q).map Q.subtype := by
-  obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hm
-  have hnorm : (CFSG.pCore 2 ↥Q).Normal := CFSG.pCore_normal
-  have hinner : (⟨q, hq⟩ : ↥Q) * b * (⟨q, hq⟩ : ↥Q)⁻¹ ∈ CFSG.pCore 2 ↥Q :=
-    hnorm.conj_mem b hb (⟨q, hq⟩ : ↥Q)
-  simpa using Subgroup.mem_map_of_mem Q.subtype hinner
-
 theorem y7a_reg16_max (Q : Subgroup (Equiv.Perm (Fin 16)))
     (htrans : ∀ i j : Fin 16, ∃ q ∈ Q, q i = j)
     (hcard : Nat.card Q = 288 ∨ Nat.card Q = 576)

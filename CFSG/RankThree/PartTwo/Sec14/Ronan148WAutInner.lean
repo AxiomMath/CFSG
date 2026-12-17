@@ -8,6 +8,10 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiFrob
 import CFSG.RankThree.PartTwo.Sec4.LThreePiCaseI
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -51,8 +55,8 @@ theorem mem_inner_of_pgl_of_elemAbelian (hK : PiField π p f K) (hq : ModThree �
     refine (Subgroup.eq_bot_iff_forall _).mpr fun β hβ => MulEquiv.ext fun m => ?_
     have h1 := Subgroup.mem_centralizer_iff.mp hβ (MulAut.conj m) ⟨m, rfl⟩
     have h2 : MulAut.conj (β m) = MulAut.conj m := by
-      rw [mulAut_conj_apply_eq, ← h1, mul_inv_cancel_right]
-    exact conj_injective_projImage hK hq hq2 h2
+      rw [conj_apply_eq, ← h1, mul_inv_cancel_right]
+    exact Sec11.Item1120V0Bar.conj_injective_projImage hK hq hq2 h2
   have hinnerpgl : ∀ (e : L ≃* projImage (slPi π 3 (p ^ f) K)),
       ∀ b ∈ L ⊔ Subgroup.centralizer (L : Set (MulAut (projImage (slPi π 3 (p ^ f) K)))),
         ∃ y, IsPGLAtP e b y := by
@@ -80,7 +84,7 @@ theorem mem_inner_of_pgl_of_elemAbelian (hK : PiField π p f K) (hq : ModThree �
     ⟨y', hy', hys'⟩ | ⟨f₀, hf, ψ, hψa, g, hg, hga⟩
   · exact absurd ⟨y', hy', hys'⟩ hσP
   obtain ⟨φ, hφ, hφ3⟩ := exists_frob hK hf
-  have hψ : ψ = φ ∨ ψ = φ ^ 2 := eq_or_eq_sq_of_pow hφ hψa
+  have hψ : ψ = φ ∨ ψ = φ ^ 2 := eq_or_eq_sq_of_pow' hφ hψa
   obtain ⟨e', he'⟩ := exists_normalized_fieldP hK hq hf hφ hφ3 hψ e₀ hσ3 hg hga
   have hσB : σ ∉ L ⊔ Subgroup.centralizer (L : Set (MulAut (projImage (slPi π 3 (p ^ f) K)))) :=
     fun h => hσP (hinnerpgl e₀ σ h)

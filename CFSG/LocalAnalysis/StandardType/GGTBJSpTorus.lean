@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 public import CFSG.LocalAnalysis.StandardType.GGUSixTwoLayer
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenSymplecticNormalForm
 public import CFSG.RankThree.CentralCover.SteinbergBNLinearTorus
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,55 +16,6 @@ namespace CFSG.StandardType
 
 open CFSG.Open CFSG.Assembly TableBSymp CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.LocalAnalysis.ComponentInitial
-
-private theorem ggTBJ_card_fin_zmod (p m : ℕ) :
-    Nat.card (Fin m → Multiplicative (ZMod p)) = p ^ m := by
-  rw [← Nat.card_congr (MulEquiv.piMultiplicative (fun _ : Fin m => ZMod p)).toEquiv,
-    CFSG.RankThree.CentralCover.card_multiplicative_fin_zmod]
-
-private theorem ggTBJ_map_conj_centralizer {G : Type*} [Group G] (g a : G) :
-    (Subgroup.centralizer ({g * a * g⁻¹} : Set G)).map (MulAut.conj g⁻¹).toMonoidHom
-      = Subgroup.centralizer ({a} : Set G) := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    change (MulAut.conj g⁻¹) y * a = a * (MulAut.conj g⁻¹) y
-    rw [MulAut.conj_apply]
-    calc g⁻¹ * y * g⁻¹⁻¹ * a = g⁻¹ * (y * (g * a * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * a * g⁻¹) * y) * g := by rw [hy]
-      _ = a * (g⁻¹ * y * g⁻¹⁻¹) := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    refine ⟨g * x * g⁻¹, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      calc g * x * g⁻¹ * (g * a * g⁻¹) = g * (x * a) * g⁻¹ := by group
-        _ = g * (a * x) * g⁻¹ := by rw [hx]
-        _ = g * a * g⁻¹ * (g * x * g⁻¹) := by group
-    · change (MulAut.conj g⁻¹) (g * x * g⁻¹) = x
-      rw [MulAut.conj_apply]
-      group
-
-private theorem ggTBJ_map_centralizer_singleton_mulEquiv {M M' : Type*} [Group M] [Group M']
-    (φ : M ≃* M') (t : M) :
-    (Subgroup.centralizer ({t} : Set M)).map φ.toMonoidHom =
-      Subgroup.centralizer ({φ t} : Set M') := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    change φ y * φ t = φ t * φ y
-    rw [← map_mul, ← map_mul, hy]
-  · intro hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    refine Subgroup.mem_map.mpr ⟨φ.symm x, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      apply φ.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hx
-    · simp
 
 theorem ggTBJ_sp_component_model {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [NeZero m] {K : Type}
     [Field K] [Finite K] [CharP K 2] (hpq : p ∣ Nat.card K - 1) {L' : Type} [Group L']
@@ -136,9 +88,9 @@ theorem ggTBJ_sp_component_model {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [NeZ
         (Subgroup.centralizer ({x * spTorus hζ f₀ * x⁻¹} :
           Set (LargeEvenProj (LargeEvenSpGroup K m)))) := by
       rwa [hψσ f₀] at hScent
-    have h := isComponentOf_map_of_injective (MulAut.conj x⁻¹).toMonoidHom
+    have h := E6ThreeModel.isComponentOf_map_of_injective (MulAut.conj x⁻¹).toMonoidHom
       (MulAut.conj x⁻¹).injective hcent
-    rw [ggTBJ_map_conj_centralizer x (spTorus hζ f₀)] at h
+    rw [sympMinus_map_conj_centralizer x (spTorus hζ f₀)] at h
     exact h
   have hJ₀ : CFSG.Assembly.IsComponentOf J₀
       (Subgroup.centralizer ({spTorusSp hζ f₀} : Set (LargeEvenSpGroup K m))) := by
@@ -146,7 +98,7 @@ theorem ggTBJ_sp_component_model {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [NeZ
     change CFSG.Assembly.IsComponentOf (J₀.map e.toMonoidHom)
       ((Subgroup.centralizer ({spTorusSp hζ f₀} : Set (LargeEvenSpGroup K m))).map
         e.toMonoidHom)
-    rw [hmap, ggTBJ_map_centralizer_singleton_mulEquiv e (spTorusSp hζ f₀)]
+    rw [hmap, map_centralizer_singleton_eq e (spTorusSp hζ f₀)]
     exact hSx
   let B : Subgroup (MulAut L') := A ⊓ ⨅ j : J, MulAction.stabilizer (MulAut L') (j : L')
   have hcardB : Nat.card ↥B = Nat.card {f : Fin m → Multiplicative (ZMod p) //
@@ -189,7 +141,7 @@ theorem ggTBJ_sp_component_model {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [NeZ
       rw [MulEquiv.symm_apply_eq]
   have hcardA : Nat.card ↥A = p ^ m := by
     rw [← Nat.card_congr Θ.toEquiv]
-    exact ggTBJ_card_fin_zmod p m
+    exact FrameBs.card_zmodFrame p m
   have hcount' : p ^ 2 * Nat.card {f : Fin m → Multiplicative (ZMod p) //
       ∀ j ∈ J, σ f * j = j * σ f} ≤ p ^ m := by
     rw [← hcardB, ← hcardA]
@@ -459,7 +411,7 @@ theorem ggTBJ_sp_torusJNoncomm {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) [NeZer
       (R := LargeEvenProj (LargeEvenSpGroup K m)) hA.2.1
       (A := A) (σ := σ) Θ hΘ (n := l₂) (s := s₂) hψform₂
   have hcardV : Nat.card (Fin m → Multiplicative (ZMod p)) = p ^ m :=
-    ggTBJ_card_fin_zmod p m
+    FrameBs.card_zmodFrame p m
   have hfixV₁ : Nat.card {f : Fin m → Multiplicative (ZMod p) // s₁ f = f} * p =
       Nat.card (Fin m → Multiplicative (ZMod p)) := by
     rw [hcardV]; exact hfix₁

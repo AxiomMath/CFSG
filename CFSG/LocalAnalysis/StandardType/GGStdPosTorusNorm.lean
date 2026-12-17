@@ -21,26 +21,6 @@ theorem ggStdPos_actsAs_weylLift {K : Type*} [Group K] {D : UniversalRootDatum K
   change ν w * ((ν w)⁻¹ * y * ν w) * (ν w)⁻¹ = y
   group
 
-private theorem torusElt_mem_ggTorus_of_param {K : Type*} [Group K] {D : UniversalRootDatum K}
-    {F : Type*} [Field F] {x : (Fin D.rank → ℤ) → F → K}
-    {C : (Fin D.rank → ℤ) → (Fin D.rank → ℤ) → ℕ × ℕ → ℤ}
-    {O : CommOrder (CFSG.LieType.Steinberg.RootSystem.ofCartan D.isFiniteType D.divisible)}
-    (hE : ChevalleyExtras D F x C O) (j : Fin D.rank) (s : Fˣ) :
-    PsiDiag.torusElt x j s ∈ ggTorus D := by
-  refine Subgroup.mem_iInf.mpr fun δ => Subgroup.mem_iInf.mpr fun hδ => ?_
-  have hpar := (hE.param δ hδ).1
-  have hc := PsiDiag.torusElt_conj hE j s hδ
-  refine Subgroup.mem_normalizer_iff.mpr fun g => ⟨fun hg => ?_, fun hg => ?_⟩
-  · obtain ⟨c, rfl⟩ := (hpar g).mp hg
-    rw [hc c]
-    exact (hpar _).mpr ⟨_, rfl⟩
-  · obtain ⟨c, hcg⟩ := (hpar _).mp hg
-    have e : g = (PsiDiag.torusElt x j s)⁻¹ * x δ c * PsiDiag.torusElt x j s := by
-      rw [hcg]
-      group
-    rw [e, PsiDiag.inv_conj_of_conj hc c]
-    exact (hpar _).mpr ⟨_, rfl⟩
-
 theorem ggStdPos_exists_fixFree {K : Type*} [Group K] {D : UniversalRootDatum K}
     {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {F : Type*} [Field F] [CharP F 2]
     {x : (Fin D.rank → ℤ) → F → K} {C : (Fin D.rank → ℤ) → (Fin D.rank → ℤ) → ℕ × ℕ → ℤ}
@@ -55,15 +35,15 @@ theorem ggStdPos_exists_fixFree {K : Type*} [Group K] {D : UniversalRootDatum K}
   · rw [hdiv] at hj
     exact absurd hj (Set.notMem_empty j)
   have hγ : weylAction D.isFiniteType w (Pi.single j 1) ∈ D.roots :=
-    weylAction_mem_roots _ w (single_mem_roots j)
+    weylAction_mem_roots _ w (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem j)
   have hm := actsAs_nrep hct w
   set m := nrep hct w
   set e := PsiDiag.torusElt x j s
   have ht : m * e * m⁻¹ ∈ ⨆ i, H i := by
     rw [← ggStdPos_ggTorus_eq hct hext hBU]
-    exact ggStdPos_conj_mem_ggTorus_of_actsAs (torusElt_mem_ggTorus_of_param hE j s) hm
+    exact conj_mem_ggTorus_of_actsAs (torusElt_mem_ggTorus hE j s) hm
   refine ⟨_, ht, fun y hy hfix => ?_⟩
-  have hpar := hE.param (Pi.single j 1) (single_mem_roots j)
+  have hpar := hE.param (Pi.single j 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem j)
   have h1 := hm.inv_conj_mem hγ hy
   rw [weylAction_inv_apply_apply] at h1
   obtain ⟨a, ha⟩ := (hpar.1 _).mp h1
@@ -71,8 +51,8 @@ theorem ggStdPos_exists_fixFree {K : Type*} [Group K] {D : UniversalRootDatum K}
     rw [ha]
     calc e * (m⁻¹ * y * m) * e⁻¹ = m⁻¹ * (m * e * m⁻¹ * y * (m * e * m⁻¹)⁻¹) * m := by group
       _ = m⁻¹ * y * m := by rw [hfix]
-  rw [PsiDiag.torusElt_conj hE j s (single_mem_roots j), coroot_single,
-    D.isFiniteType.apply_self j] at h2
+  rw [PsiDiag.torusElt_conj hE j s (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem j), coroot_single,
+    D.isFiniteType.isGeneralizedCartan.diag j] at h2
   have h3 := hpar.2.2 h2
   have hs2 : ((s ^ (2 : ℤ) : Fˣ) : F) ≠ 1 := by
     intro h
@@ -148,8 +128,8 @@ theorem ggStdPos_mem_normalizer_ggTorus_iff {K : Type*} [Group K] {D : Universal
   · rintro ⟨h, hh, w, rfl⟩
     have hν' := ggStdPos_actsAs_weylLift hν w
     refine mul_mem (Subgroup.le_normalizer hh) (Subgroup.mem_normalizer_iff.mpr fun t => ⟨fun ht =>
-      ggStdPos_conj_mem_ggTorus_of_actsAs ht hν', fun ht => ?_⟩)
-    have h2 := ggStdPos_conj_mem_ggTorus_of_actsAs ht hν'.inv
+      conj_mem_ggTorus_of_actsAs ht hν', fun ht => ?_⟩)
+    have h2 := conj_mem_ggTorus_of_actsAs ht hν'.inv
     have e : (ν w)⁻¹ * (ν w * t * (ν w)⁻¹) * (ν w)⁻¹⁻¹ = t := by group
     rwa [e] at h2
 

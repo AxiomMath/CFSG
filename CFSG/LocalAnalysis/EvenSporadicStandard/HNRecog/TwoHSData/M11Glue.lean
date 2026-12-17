@@ -1,18 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.SylowCover
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.TwoHSData
 
 open Subgroup
-
-private lemma factorization_7920_eleven : (7920 : ℕ).factorization 11 = 1 := by
-  have h : (7920 : ℕ) = 11 * 720 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_self Nat.prime_eleven,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 @[expose] def M11Order (n : ℕ) : Prop :=
   n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 8 ∨ n = 11

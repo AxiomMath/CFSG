@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.C2Six
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3Native38
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 public import CFSG.Quasithin.H13.A7NatMain
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -15,12 +17,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.Quasithin.H13.A7
 
 open Equiv Equiv.Perm Subgroup CFSG.Open CFSG.Quasithin CFSG.Quasithin.SteinbergCB
-
-theorem a38ForSQTKCat_holds
-    : QuasithinUnique.Vol2Native.A38ForSQTKCat :=
-  QuasithinUnique.Vol2Native.a38ForSQTKCat_of_facts CFSG.Quasithin.mult2Fact
-    QuasithinUnique.Vol2Native.a134SQTKFactCat QuasithinUnique.Vol2Native.a36CoreForSQTKCat_proved
-    QuasithinUnique.Vol2Native.a37ForSQTKCat_proved
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
   {ψ : V ≃* Multiplicative (evenWeight 7)}
@@ -52,7 +48,7 @@ theorem A7_centralizer_le_six
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl)) ?_
         (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, he2, pow_one]))
-      rw [normalizer_zpowers_eq_centralizer' he2]
+      rw [normalizer_zpowers_eq he2]
     intro hbot
     apply he1
     have := hle (mem_zpowers (e : G))
@@ -80,7 +76,7 @@ theorem A7_centralizer_le_six
   have hYchar : QuasithinUnique.CharTwo Y := A4.charTwo_of_normal hYH hHY hHchar
   obtain ⟨r, Lb, hLb, hprod⟩ := c2_5 hC129 hC23Y hQsyl hYchar
   have hLbM : ∀ i, Lb i ≤ normalizer (L : Set G) := fun i =>
-    (le_thetaOf_of_isChi0Block (hLb i)).trans ((theta_mono ((hLb i).1.2.1.trans hYH)).trans
+    (le_thetaOf_of_isChi0Block (hLb i)).trans ((S153D.thetaOf_mono ((hLb i).1.2.1.trans hYH)).trans
       (hθ.trans (hLeMe.trans hMeM)))
   have hYM : Y ≤ normalizer (L : Set G) := by
     intro x hx

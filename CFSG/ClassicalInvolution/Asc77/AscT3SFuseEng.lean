@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIC4
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -39,24 +40,6 @@ theorem exists_fixed_of_odd_set [Finite G] {Ψ : Set G} (hΨ : Odd (Nat.card Ψ)
     exact hΨ.not_two_dvd_nat
   obtain ⟨y, hy⟩ := Equiv.Perm.exists_fixed_point_of_prime (p := 2) (n := 1) hodd hσ
   exact ⟨y, y.2, congrArg Subtype.val hy⟩
-
-theorem mem_normalizer_closure_of_conj [Finite G] {s : Set G} {g : G}
-    (h : ∀ x ∈ s, g * x * g⁻¹ ∈ Subgroup.closure s) :
-    g ∈ Subgroup.normalizer ((Subgroup.closure s : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conjSub_le ?_
-  rintro _ ⟨y, hy, rfl⟩
-  change g * y * g⁻¹ ∈ Subgroup.closure s
-  induction hy using Subgroup.closure_induction with
-  | mem x hx => exact h x hx
-  | one => simp
-  | mul x y _ _ ihx ihy =>
-    have e : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [e]
-    exact Subgroup.mul_mem _ ihx ihy
-  | inv x _ ihx =>
-    have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [e]
-    exact Subgroup.inv_mem _ ihx
 
 end Fixed
 
@@ -185,7 +168,7 @@ theorem s_exists_rho_a_of
       _ = x * (a * r) := by group
       _ = x * (r * a) := by rw [har]
       _ = (x * r) * a := by group
-  · refine mem_normalizer_closure_of_conj ?_
+  · refine mem_normalizer_of_maps_gens ?_
     intro y hy
     rcases hy with rfl | rfl | rfl
     · rw [hρz]

@@ -19,6 +19,9 @@ import CFSG.Quasithin.Background.A3Structure318Star
 import CFSG.RankThree.PartOne.S11d.FinalLemmas
 import CFSG.Quasithin.Background.B682Ambient
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -56,7 +59,7 @@ private theorem centerQuotient_surjective {J B : Subgroup G}
   have hDnot : ¬ 3 ∣ Nat.card D :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hDcop
   have hNJ : Subgroup.normalizer (J : Set G) ≤ Subgroup.normalizer (D : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+    normalizer_le_normalizer_characteristic_map
       J (CFSG.pPrimeCore 3 ↥J) (CFSG.pPrimeCore_characteristic (p := 3))
   have hJN : J ≤ Subgroup.normalizer (D : Set G) := Subgroup.le_normalizer.trans hNJ
   have hBN : B ≤ Subgroup.normalizer (D : Set G) := hBJ.trans hNJ
@@ -114,7 +117,7 @@ theorem not_isPSolvable_inf_centralizer {J B : Subgroup G}
     intro h
     obtain ⟨a, b, hab⟩ := hq.2.2
     exact hab (isMulCommutative_iff.mp h a b)
-  exact CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.not_isPSolvable_of_simple
+  exact AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.not_isPSolvable_three_of_simple
     hq.2.1 hnc h3 himg
 
 omit [Finite G] in
@@ -288,7 +291,7 @@ private theorem exists_sylow_not_centralizes
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card
   have hMD : M ≤ Subgroup.normalizer (D : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+      (normalizer_le_normalizer_characteristic_map
         M (CFSG.pPrimeCore 3 ↥M) (CFSG.pPrimeCore_characteristic (p := 3)))
   have hQD : Q ≤ Subgroup.normalizer (D : Set G) := (c.choice.Q_le_M c.nine).trans hMD
   obtain ⟨P : Subgroup G, hPsylow, -, hQP⟩ :=
@@ -516,7 +519,7 @@ theorem CaseOneCtx.exists_sylow_D_le_centralizer
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card
   have hMD : M ≤ Subgroup.normalizer (D : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+      (normalizer_le_normalizer_characteristic_map
         M (CFSG.pPrimeCore 3 ↥M) (CFSG.pPrimeCore_characteristic (p := 3)))
   have hQD : Q ≤ Subgroup.normalizer (D : Set G) :=
     (c.choice.Q_le_M c.nine).trans hMD
@@ -583,7 +586,7 @@ theorem not_sq_dvd_card_mulAut_of_elem {V : Type*} [Group V] [Finite V] {k p : �
     (hcard : Nat.card V = 3 ^ k) (hk : k ≤ 3) (hp : p.Prime) (hp5 : 5 ≤ p) :
     ¬ p ^ 2 ∣ Nat.card (MulAut V) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary
     (p := 3) hcomm hpow hcard
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e,
     CFSG.SectionRank.Ccomm.card_GL_zmod (p := 3) k]
@@ -692,7 +695,7 @@ private theorem center_omega_data {X : Type*} [Group X] [Finite X] {K : Subgroup
       rw [hcard]
       exact dvd_pow_self 3 (by omega)
     change 3 ∣ Nat.card ↥(K ⊓ Subgroup.centralizer (K : Set X))
-    rw [CFSG.GroupTheory.inf_centralizer_eq_map_center,
+    rw [inf_centralizer_self_eq,
       Subgroup.card_map_of_injective K.subtype_injective]
     exact hdvdC
   let S : Set X := {x | x ∈ CFSG.Quasithin.centerOf K ∧ x ^ 3 = 1}
@@ -714,7 +717,7 @@ private theorem center_omega_data {X : Type*} [Group X] [Finite X] {K : Subgroup
     rw [hZ₀eq]
     refine ⟨⟨⟨fun x y => Subtype.ext (hHcomm x.1 (hcl_le_H x.2) y.1 (hcl_le_H y.2))⟩⟩, ?_⟩
     intro x hx
-    exact CFSG.Quasithin.A1b.pow_eq_one_of_mem_closure_of_comm
+    exact Quasithin.pow_eq_one_of_mem_closure
       (S := S) (n := 3) (fun y hy => hy.2)
       (fun u hu v hv => hHcomm u (hcl_le_H hu) v (hcl_le_H hv)) hx
   refine ⟨Z₀, Subgroup.normalClosure_normal, hZ₀eq.le.trans hcl_le_H, hZ₀ea, ?_, hHdvd⟩
@@ -763,7 +766,7 @@ private theorem pRank_sup_centralizer_le_one {M A : Subgroup G} {p : ℕ}
   have hMD : M ≤ Subgroup.normalizer
       (CFSG.inSubgroup (CFSG.pPrimeCore 3) M : Set G) :=
     Subgroup.le_normalizer.trans
-      (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+      (normalizer_le_normalizer_characteristic_map
         M (CFSG.pPrimeCore 3 ↥M) (CFSG.pPrimeCore_characteristic (p := 3)))
   have hCD : (M ⊓ Subgroup.centralizer (A : Set G)) ≤ Subgroup.normalizer
       (CFSG.inSubgroup (CFSG.pPrimeCore 3) M : Set G) := inf_le_left.trans hMD

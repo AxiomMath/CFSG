@@ -122,7 +122,7 @@ theorem s15_eq_one_of_simple_component_of_three_rank
       exact hrH
     have htopEq : CFSG.Open.pRank 3 (⊤ : Subgroup (E ⧸ Subgroup.center E)) =
         CFSG.Open.pRank 3 (⊤ : Subgroup E) :=
-      CFSG.SectionRank.pRank_quotient_two_group (Subgroup.center E) hcenterP
+      H13.Ch4.CentK.pRank_quotient_two_top (Subgroup.center E) hcenterP
         Nat.prime_three (by norm_num)
     have hEtop : r ≤ CFSG.Open.pRank 3 (⊤ : Subgroup E) := by
       rwa [htopEq] at hquotRank

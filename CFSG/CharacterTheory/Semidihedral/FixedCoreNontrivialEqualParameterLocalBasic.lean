@@ -5,6 +5,10 @@ public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialOddComplement
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterGeneric
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialParameterSumBasic
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -265,7 +269,7 @@ theorem le_C_of_isPGroup (h : EqualParameterData G t s₀ d d₁ J p f F κ F' �
     have hNQ' := h.sylow_normalizer ℓ hℓ hℓB P _ inf_le_right hQ'p (le_inf hPQ hPC)
     by_contra hne
     have hne' : (Q ⊓ C t : Subgroup G) ≠ Q := fun heq => hne (heq ▸ inf_le_right)
-    obtain ⟨y, hyQ, hyN, hyQ'⟩ := exists_mem_normalizer_not_mem_of_isPGroup hQ inf_le_left hne'
+    obtain ⟨y, hyQ, hyN, hyQ'⟩ := Walter.Huppert.exists_mem_normalizer_not_mem hQ inf_le_left hne'
     exact hyQ' ⟨hyQ, hNQ' hyN⟩
   exact ⟨hQC, h.sylow_normalizer ℓ hℓ hℓB P Q hQC hQ hPQ⟩
 
@@ -328,7 +332,7 @@ theorem exists_normal_complement_torus_core (h : EqualParameterData G t s₀ d d
   have hdisj : Disjoint U (W ⊔ B) := by
     rw [disjoint_iff, eq_bot_iff]
     rintro x ⟨⟨hx₁, hx₂⟩, hxWB⟩
-    obtain ⟨w, hw, b, hb, rfl⟩ := exists_mul_of_mem_sup (fun w hw b hb =>
+    obtain ⟨w, hw, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun w hw b hb =>
       (Subgroup.mem_centralizer_iff.mp (hL.B_le_centralizer_W hb) w hw)) hxWB
     have hwM₁ : w ∈ M₁ := by
       have := M₁.mul_mem hx₁ (M₁.inv_mem (hBM₁ hb))

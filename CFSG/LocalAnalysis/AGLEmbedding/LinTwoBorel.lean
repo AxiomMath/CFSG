@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCatalog
 public import CFSG.LocalAnalysis.AGLEmbedding.RankLemmas
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedQuotient
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -25,7 +26,7 @@ theorem le_sylow_inf_of_le_normalizer {p : ℕ} [Fact p.Prime] (K : Subgroup Y) 
     (Rb : Sylow p Y) {V : Subgroup Y} (hV : IsPGroup p V) (hVK : V ≤ K)
     (hVN : V ≤ Subgroup.normalizer (((Rb : Subgroup Y) ⊓ K : Subgroup Y) : Set Y)) :
     V ≤ (Rb : Subgroup Y) ⊓ K := by
-  obtain ⟨T, hT⟩ := exists_sylow_map_subtype_eq_inf K Rb
+  obtain ⟨T, hT⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.exists_sylow_inf_normal K Rb
   have hmemT : ∀ k : K, k ∈ (T : Subgroup K) ↔ (k : Y) ∈ (Rb : Subgroup Y) ⊓ K := fun k => by
     rw [← hT]
     exact (Subgroup.mem_map_iff_mem K.subtype_injective).symm
@@ -69,11 +70,11 @@ theorem isSolvable_of_le_normalizer_of_psl2GF {p n : ℕ} [Fact p.Prime] (hp2 : 
   let f : Y →* MulAut (PSL2GF p n) :=
     (MulAut.congr e).toMonoidHom.comp (MulAut.conjNormal (H := K))
   have hinj : Function.Injective (MulAut.conjNormal (H := K) : Y →* MulAut K) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal_eq_centralizer, hC]
+    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal, hC]
   have hf : Function.Injective f := (MulAut.congr e).injective.comp hinj
   have hfe : ∀ (y : Y) (k : K), f y (e k) = e (MulAut.conjNormal y k) := fun y k => by
     simp [f, MulAut.congr]
-  obtain ⟨T, hT⟩ := exists_sylow_map_subtype_eq_inf K Rb
+  obtain ⟨T, hT⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.exists_sylow_inf_normal K Rb
   have hmemT : ∀ k : K, k ∈ (T : Subgroup K) ↔ (k : Y) ∈ (Rb : Subgroup Y) ⊓ K := fun k => by
     rw [← hT]
     exact (Subgroup.mem_map_iff_mem K.subtype_injective).symm
@@ -105,7 +106,7 @@ theorem pRank_top_le_of_psl2GF {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hn : 
   let f : Y →* MulAut (PSL2GF p n) :=
     (MulAut.congr e).toMonoidHom.comp (MulAut.conjNormal (H := K))
   have hinj : Function.Injective (MulAut.conjNormal (H := K) : Y →* MulAut K) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal_eq_centralizer, hC]
+    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal, hC]
   have hf : Function.Injective f := (MulAut.congr e).injective.comp hinj
   apply csSup_le'
   rintro k ⟨E, -, hE, hcard⟩

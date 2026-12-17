@@ -137,7 +137,7 @@ theorem W_le_of_not_le (hP : BarShape P zc) (N : Subgroup P) [hN : N.Normal] (hN
   classical
   have hWn := hS.normal_W
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨n, hnN, hnW⟩ := IsConcreteLE.not_le_iff_exists.1 hNW
+  obtain ⟨n, hnN, hnW⟩ := not_le_iff_exists_mem_notMem.1 hNW
   have hπn : hS.piHom n ≠ 1 := fun h => hnW ((hS.piHom_ker n).1 h)
   have key : ∀ σ : Equiv.Perm (Fin 3), σ ≠ 1 → σ * σ * σ = 1 ∨
       ((σ * (finRotate 3 * σ * (finRotate 3)⁻¹)) * (σ * (finRotate 3 * σ * (finRotate 3)⁻¹)) *

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs119
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,7 +36,7 @@ theorem layer_centralizer_subgroupOf {L J : Subgroup G} {y : G} (hy : y ∈ L)
     (hJ : GLALayer (L ⊓ Subgroup.centralizer ({y} : Set G)) = J) :
     GLALayer (Subgroup.centralizer ({(⟨y, hy⟩ : L)} : Set L)) = J.subgroupOf L := by
   have h1 := glaLayer_map L.subtype_injective (Subgroup.centralizer ({(⟨y, hy⟩ : L)} : Set L))
-  rw [map_centralizer_singleton_subtype] at h1
+  rw [H81.map_subtype_centralizer] at h1
   rw [hJ] at h1
   rw [subgroupOf_eq_comap, h1, Subgroup.comap_map_eq_self_of_injective L.subtype_injective]
 

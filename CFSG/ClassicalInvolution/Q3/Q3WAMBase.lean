@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.RouteD.MultiModelSp
 public import CFSG.ClassicalInvolution.ModelFacts.FundamentalSL2Main
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerGaussUnitary
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -90,7 +91,7 @@ theorem linkedIn_of_layer3 {F : Set (Subgroup M)} (hF : ∀ R ∈ F, ∀ g : M, 
       ⟨y, hΛL R₁ hR₁Λ hy⟩
     exact congrArg Subtype.val this.symm
   have hLM₀ : L ≤ M₀ := by
-    rcases normal_eq_top_or_le_center hLq hM₀normal with h | h
+    rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hLq hM₀normal with h | h
     · exact Subgroup.subgroupOf_eq_top.mp h
     · exact absurd h (hnoncentral M₀ hM₀L (le_iSup (fun R : ↥Λ => R.1) ⟨R₁, hR₁Λ⟩))
   have hLHH' : L ≤ H ⊔ H' := hLM₀.trans (iSup_le fun R => hle_sup R.1 R.2)
@@ -118,7 +119,7 @@ theorem linkedIn_of_layer3 {F : Set (Subgroup M)} (hF : ∀ R ∈ F, ∀ g : M, 
     exact (Subgroup.mem_normalizer_iff.mp (hnormlz (hLHH' g.2)) n).mp hn
   have hR₁H : R₁ ≤ H := le_iSup (fun R : ↥B => R.1) ⟨R₁, hR₁B⟩
   have hLH : L ≤ H := by
-    rcases normal_eq_top_or_le_center hLq hHnormal with h | h
+    rcases LocalAnalysis.GLTheoremB.MovingAround.Claims139.quasisimple_normal hLq hHnormal with h | h
     · exact Subgroup.subgroupOf_eq_top.mp h
     · exact absurd h (hnoncentral H hHL hR₁H)
   by_contra hnl
@@ -131,13 +132,6 @@ theorem linkedIn_of_layer3 {F : Set (Subgroup M)} (hF : ∀ R ∈ F, ∀ g : M, 
 
 end Abstract
 
-theorem sl2_not_comm_field (F : Type) [Field F] : ¬ ∀ a b : SL(2, F), a * b = b * a := by
-  intro h
-  have h00 := congrArg (fun g : SL(2, F) => (g : Matrix (Fin 2) (Fin 2) F) 0 0)
-    (h (CFSG.LocalAnalysis.ComponentInitial.sl2Upper F 1)
-      (CFSG.LocalAnalysis.ComponentInitial.sl2Lower F 1))
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00
-
 section Nonabelian
 
 
@@ -149,7 +143,7 @@ theorem not_commutes_self_modelFund3 {t : StatedLieTag} {n : ℕ} (hfund : IsFun
   obtain ⟨e⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups (p := 3)
     (by norm_num) hfund hadm hG2 hD4 hR
   intro hab
-  apply sl2_not_comm_field (GaloisField 3 1)
+  apply sl2_not_comm (GaloisField 3 1)
   intro A B
   apply e.symm.injective
   rw [map_mul, map_mul]

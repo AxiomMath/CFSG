@@ -66,14 +66,6 @@ private theorem dist_vert_five_le (hG : G₀ = G₁ ⊔ G₂)
     rw [CosetGeom.dist_comm]
     omega
 
-private theorem exists_ne_nbr {V : Type} {Γ : SimpleGraph V} {Δ : Set V} {sm : V → Prop}
-    (h : Fan86.Tutte.SubdivCubic Γ Δ sm) {e a : V} (he : e ∈ Δ) (hesm : ¬ sm e) (ha : a ∈ Δ)
-    (hea : Γ.Adj e a) : ∃ b, b ∈ Δ ∧ Γ.Adj e b ∧ b ≠ a := by
-  obtain ⟨y₁, y₂, hne, hy⟩ := h.two e he hesm
-  rcases (hy a).1 ⟨ha, hea⟩ with rfl | rfl
-  · exact ⟨y₂, ((hy y₂).2 (Or.inr rfl)).1, ((hy y₂).2 (Or.inr rfl)).2, hne.symm⟩
-  · exact ⟨y₁, ((hy y₁).2 (Or.inl rfl)).1, ((hy y₁).2 (Or.inl rfl)).2, hne⟩
-
 theorem Vv_le_ballStab_of_window (hc : CritAmalgam G₀ G₁ G₂ T Z) {X : Subgroup G}
     {δ x₀ y γ : CosetGeom G₀ G₁ G₂} (hXodd : Odd (Nat.card X)) (hXδ : X ≤ stab δ)
     (hΔ : TorusGraph X δ) (hx₀ : x₀ ∈ torusComp X δ) (hx₀v : vtype x₀ = false)
@@ -110,7 +102,7 @@ theorem Vv_le_ballStab_of_window (hc : CritAmalgam G₀ G₁ G₂ T Z) {X : Subg
   have hXB : X ≤ normalizer (ballStab 1 y : Set G) :=
     (hXy.trans (CosetGeom.ballStab_le_stab 1 y)).trans (CosetGeom.le_normalizer_ballStab 1 y)
   have hXW₁ : X ≤ normalizer ((W ⊓ ballStab 1 y : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf hXW hXB
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hXW hXB
   intro g hg
   have hgW : g ∈ W := (le_iSup₂_of_le γ ⟨hγ, hdγ⟩ le_rfl : Vv Z γ ≤ W) hg
   have hcomm : ∀ x ∈ X, g * x * g⁻¹ * x⁻¹ ∈ W ⊓ ballStab 1 y := by

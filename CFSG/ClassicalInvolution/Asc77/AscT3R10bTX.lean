@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT3RStd
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLate10C
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -39,7 +42,7 @@ theorem Std20.r10b_odd_f (d : Std20 p f K K' J S R R' W V z t) (h8 : Nat.card R 
     norm_num
   have h2 : (Nat.card SL(2, GaloisField p f)).factorization 2 = 3 :=
     Nat.pow_right_injective (le_refl 2) h1
-  rw [card_sl2_eq, hFcard] at h2
+  rw [card_specialLinearGroup_two, hFcard] at h2
   exact odd_of_factorization_two_eq_three ((Fact.out : p.Prime).odd_of_ne_two hp) h2
 
 
@@ -54,7 +57,7 @@ theorem Std20.r10b_TX (d : Std20 p f K K' J S R R' W V z t) (c8 : Concl20_8 S K'
     rintro rfl
     simp at hq
   have hFcard : Nat.card (GaloisField p f) = p ^ f := GaloisField.card p f hf
-  have hFodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp hq
+  have hFodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp hq
   have hKop : IsOddPrimePower (Nat.card (GaloisField p f)) :=
     ⟨p, f, Fact.out, (Fact.out : p.Prime).odd_of_ne_two hp, Nat.one_le_iff_ne_zero.mpr hf, hFcard⟩
   have h4 : 4 ≤ Nat.card (GaloisField p f) := by
@@ -88,7 +91,7 @@ theorem Std20.r10b_TX (d : Std20 p f K K' J S R R' W V z t) (c8 : Concl20_8 S K'
   have hcyc : Nat.card (GaloisField p f ≃+* GaloisField p f) = f :=
     (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic (Fact.out : p.Prime)
       (GaloisField p f) hFcard).1
-  have hfin : Finite (GaloisField p f ≃+* GaloisField p f) := finite_ringAut _
+  have hfin : Finite (GaloisField p f ≃+* GaloisField p f) := instFiniteRingEquiv _
   have h2 : (psi hKop K eK v g) ^ f = 1 := by
     have := pow_card_eq_one' (G := GaloisField p f ≃+* GaloisField p f) (x := psi hKop K eK v g)
     rwa [hcyc] at this

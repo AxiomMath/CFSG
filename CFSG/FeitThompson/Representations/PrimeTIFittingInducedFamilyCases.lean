@@ -12,6 +12,9 @@ public import CFSG.FeitThompson.Representations.FrobeniusAbelianKernelInducedCha
 public import CFSG.FeitThompson.Representations.NonprincipalRowRestrictionsDetectCores
 public import CFSG.FeitThompson.Representations.CentralLayerDegreeSquareDivisor
 public import CFSG.FeitThompson.Representations.CentralFrobeniusFamilyDescription
+import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
+import CFSG.Shared.Mathlib.Analysis.Complex.Polynomial.Basic
 
 public section
 
@@ -231,7 +234,7 @@ theorem eq_primeTIrow_or_exists_sum_of_mem_indFamDetect_coreProduct
     (AbelianInertiaBlock.indClassFun_indClassFun K hFK ψ).symm
   have hind : indClassFun (coreProduct H U) ψ
       = ∑ χ : ↥(irrFinset ↥K), (n χ : ℂ) • indClassFun K (χ : ↥K → ℂ) := by
-    rw [hζβ, hβ, hn, AbelianInertiaBlock.indClassFun_sum K Finset.univ]
+    rw [hζβ, hβ, hn, NormalInducedSupportBasis.indClassFun_sum K Finset.univ]
     exact Finset.sum_congr rfl fun χ _ => indClassFun_smul K _ _
   have hHψ : ¬ ((H.subgroupOf (coreProduct H U) : Set ↥(coreProduct H U))
       ⊆ charValueKernel ψ) := by

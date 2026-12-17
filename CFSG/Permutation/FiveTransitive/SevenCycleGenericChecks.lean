@@ -22,7 +22,7 @@ private theorem exists_small_candidate10 :
       5 ≤ x.val → 5 ≤ y.val → 5 ≤ z.val →
       x ≠ y → x ≠ z → y ≠ z →
       ∃ w ∈ candidateWords10 x y z,
-        w ≠ 1 ∧ w.support.card ≤ 5 := by
+        w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   decide +kernel
 
 private theorem candidates10_mem_closure (x y z : Fin 10) :
@@ -61,7 +61,7 @@ theorem exists_small_mem_closure10
     ∃ w ∈ Subgroup.closure
         ({sevenCycle10, comparisonCycle10 x y z} :
           Set (Equiv.Perm (Fin 10))),
-      w ≠ 1 ∧ w.support.card ≤ 5 := by
+      w ≠ 1 ∧ w.supportFinset.card ≤ 5 := by
   obtain ⟨w, hw, hsmall⟩ :=
     exists_small_candidate10 x y z hx hy hz hxy hxz hyz
   exact

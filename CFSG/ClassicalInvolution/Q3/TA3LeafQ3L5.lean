@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3L5Cent
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3L5Phi
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3L5Good
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5L5U5
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -80,9 +81,9 @@ theorem good_l53 {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup ↥(genFittingFS
     (hnab : ∃ a b : ↥(genFittingFStar Y), a * b ≠ b * a)
     (hP' : LieModel ↥(genFittingFStar Y) .PSL 5 3 1) {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
     (hD : TightDatum R S t) : GoodThreeElement R t := by
-  have := genFittingFStar_normal Y
+  have := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   obtain ⟨htN, s, hsR, hsN, hs4⟩ := TightDatum.exists_cyclic4_of_outTwoCyclic hD
-    (Nobq.centralizer_genFittingFStar_eq_bot hnab)
+    (centralizer_genFittingFStar_eq_bot hnab)
     (outTwoCyclic_PSL5 Nat.prime_three le_rfl (by norm_num) hP')
   obtain ⟨e₀⟩ := exists_mulEquiv_sl5 hP'
   exact Q3L5.TightDatum.good_of_sl5 hD e₀ htN hsR hsN hs4

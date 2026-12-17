@@ -162,7 +162,7 @@ theorem false_of_free_sq {J : Finset (Fin 6)} (hJ : J.card = 4) {σ : Perm (Fin 
     intro h
     have h3 : (σ ^ 3) p = p := by simp [pow_succ, Perm.mul_apply, hσp, hσq, hσr, h]
     exact hfpf p hp (apply_eq_of_pow_odd h2 (by decide) h3)
-  have hc : cyc p r q ∈ altOn J := cyc_mem_altOn_of_mem hp hr hq hpr hpq (Ne.symm hqr)
+  have hc : cyc p r q ∈ altOn J := CGT.PushingUpLit.BHS6.cyc_mem_altOn hp hr hq hpr hpq (Ne.symm hqr)
   have hcp : cyc p r q p = q := cyc_apply_first hpq (Ne.symm hqr)
   have hcq : cyc p r q q = r := cyc_apply_third p r q
   have hcr : cyc p r q r = p := cyc_apply_second hpr (Ne.symm hqr)

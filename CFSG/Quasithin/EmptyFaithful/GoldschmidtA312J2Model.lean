@@ -18,21 +18,21 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureConjug
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPair
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
-public import Certificates.Certificate3085Base
+import Certificates.Kernel.Sporadic.OddCore.PerfWit5148
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -64,7 +64,7 @@ theorem j2_C2_data :
     exact h
   have hperf : ⁅genOf 315 j2C2Gens, genOf 315 j2C2Gens⁆ = genOf 315 j2C2Gens :=
     (CFSG.GH74.Generic.S45.perfWitOK_spec (by norm_num)
-      (CFSG.GH74.Generic.S45.perfWit_of_all CFSG.GH74.Generic.S45.perfWit_j2_2A _ hmem rfl)).1
+      (CFSG.GH74.Generic.S45.perfWit_of_all CertificateChecks.KernelSpor.PerfWit5148.j2 _ hmem rfl)).1
   refine ⟨genOf 315 j2C2Gens, genOf 315 j2QGens, ?_, ?_, hperf, hQC2, hC2Q, hQcard, hC2cent⟩
   · rw [hC2]
     exact inf_le_left

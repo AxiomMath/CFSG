@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L5Defs
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4StructMain
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4LoAut
 public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Data
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -119,7 +120,7 @@ theorem sec35_iii (hKL : FF79KL35b) (hG : IsSimpleGroup G) (hna : ∃ x y : G, x
     (fun x hx => by
       obtain ⟨c, rfl, hc⟩ := mem_oppE.mp hx.1
       have hfixy : cqβ U b hU.b_nor (QuotientGroup.mk c : CQ U) = QuotientGroup.mk c :=
-        cqβ_mk_of_cen hU.b_nor c hx.2
+        H4.cqβ_mk_of_cen hU.b_nor c hx.2
       obtain ⟨c', hc'K, hc'eq⟩ := mem_cqImg.mp (hfix _ hc hfixy)
       refine ⟨(c' : G), hc'K, ((c'⁻¹ * c : ↥(CenS U)) : G), ⟨mem_opp.mpr ⟨c'⁻¹ * c, rfl,
         QuotientGroup.eq.mp hc'eq⟩, X.mul_mem (X.inv_mem (hKX hc'K)) hx⟩, ?_⟩

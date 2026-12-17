@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.Std6Glue
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -42,13 +45,6 @@ end OutSL
 section OutDict
 
 variable {Q : Type} [Group Q]
-
-theorem innOf_normal (Q : Type) [Group Q] : (innOf Q).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨q, rfl⟩ := hn
-  refine ⟨g q, ?_⟩
-  ext x
-  simp [MulAut.conj_apply]
 
 theorem dict_out_abelian (h2A7 : II4_2A7) [Finite Q] (hQ : IsSL2Or2A7 Q) (α β : MulAut Q) :
     α * β * α⁻¹ * β⁻¹ ∈ innOf Q := by
@@ -114,7 +110,7 @@ theorem commBar_phi_inner (h2A7 : II4_2A7) {K : Subgroup G} (hQ : IsSL2Or2A7 (Ha
     rw [this, one_pow]
   have hνO : ∀ o ∈ Oz z, ∃ ho : o ∈ Cz z, ν ⟨o, ho⟩ = 1 := by
     intro o ho
-    have hoC : o ∈ Cz z := TwoThin.pPrimeCoreOf_le (Cz z) ho
+    have hoC : o ∈ Cz z := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (Cz z) ho
     refine ⟨hoC, ?_⟩
     have h1 : (⟨o, ho⟩ : ↥(Oz z)) ^ m = 1 := pow_card_eq_one'
     have h2 : o ^ m = 1 := by simpa using congrArg Subtype.val h1

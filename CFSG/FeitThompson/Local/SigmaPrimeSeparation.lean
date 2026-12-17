@@ -16,6 +16,9 @@ import CFSG.FeitThompson.OddOrder.SigmaCentralizerTransitivity
 public import CFSG.FeitThompson.Representations.AlgebraicIntegersRing
 public import CFSG.FeitThompson.Representations.NormalInducedSupportBasis
 public import CFSG.FeitThompson.Representations.SchurLemmaIntertwiningMaps
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.FeitThompson.Statements.SignalizerTypeStatements_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -30,16 +33,8 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem conjSub_eq_prep08 (g : G) (Y : Subgroup G) :
-    Prep09.conjSub g Y = Prep08.conjSubgroup Y g := (conj_smul_eq_map_conj g⁻¹ Y).symm
-
 theorem conjSub_eq_prep01 (g : G) (Y : Subgroup G) :
     Prep09.conjSub g Y = CFSG.FeitThompson.conjSubgroup Y g := (rfl)
-
-theorem le_centralizer_symm' {A B : Subgroup G} (h : A ≤ centralizer (B : Set G)) :
-    B ≤ centralizer (A : Set G) := by
-  rw [← Subgroup.commutator_eq_bot_iff_le_centralizer] at h ⊢
-  rwa [Subgroup.commutator_comm]
 
 theorem dvd_natCard_of_le_of_natCard_eq_pow [Finite G] {q n : ℕ} (hq : q.Prime)
     {X Y : Subgroup G} (hXY : X ≤ Y) (hY : Nat.card ↥Y = q ^ n) (hX : X ≠ ⊥) :
@@ -78,13 +73,13 @@ theorem false_of_mem_sigmaPrimes_inter [Finite G]
   obtain ⟨E, Q, g, hEM, hEbot, hsd, hQbot, hQsylS, hQsylM, hQsylG, hQsylL, -, hEQ,
       hNQ, hEML, -, hLnc⟩ :=
     FTS_shared_sigma_sylow_setup h₁ G hG08 M T q hM hT
-      (fun x => by rw [← conjSub_eq_prep08]; exact hnc x) hqM hqT
+      (fun x => by rw [← conjSub_eq_conjSubgroup]; exact hnc x) hqM hqT
   have hLcoatom : IsCoatom (Prep08.conjSubgroup T g) := isCoatom_conj_smul hT g⁻¹
   set L : Subgroup G := Prep08.conjSubgroup T g with hLdef
   have hLM : L ≠ M := fun h => hLnc 1 (by rw [h, Prep08.conjSubgroup_one])
   have hnc' : ∀ x : G, L ≠ CFSG.FeitThompson.conjSubgroup M x := by
     intro x
-    rw [← conjSub_eq_prep01, conjSub_eq_prep08]
+    rw [← conjSub_eq_prep01, conjSub_eq_conjSubgroup]
     exact hLnc x
   have hQM : Q ≤ M := hQsylM.le
   have hQL : Q ≤ L := hQsylL.le
@@ -142,7 +137,7 @@ theorem false_of_mem_sigmaPrimes_inter [Finite G]
       hsetup hpn hcomm P hPML (IsPGroup.of_card (n := 1) (by rw [hPcard, pow_one]))
     have h1 : P ≤ centralizer ((sigmaCore M ⊓ L : Subgroup G) : Set G) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcc
-    have h2 : Q ≤ centralizer (P : Set G) := (le_inf hQS hQL).trans (le_centralizer_symm' h1)
+    have h2 : Q ≤ centralizer (P : Set G) := (le_inf hQS hQL).trans (le_centralizer_comm h1)
     refine hQbot (le_bot_iff.1 ?_)
     rw [← hQfix]; exact le_inf le_rfl h2
   have hQcardG : Nat.card ↥Q = q ^ (Nat.card G).factorization q := by

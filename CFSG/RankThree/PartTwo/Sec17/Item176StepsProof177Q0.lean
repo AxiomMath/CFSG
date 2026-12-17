@@ -17,13 +17,13 @@ theorem step177MeetQ_of (hQ0 : Claim17Q0) : Step177MeetQ := by
   obtain ⟨-, hMV, hVab⟩ := hV.prop
   have hYM : Y₀ ≤ Subgroup.normalizer (Y₀ : Set G) := Subgroup.le_normalizer
   have hYW : Y₀ ≤ Subgroup.normalizer ((V ⊓ Y₀ : Subgroup G) : Set G) :=
-    le_normalizer_inf (hYM.trans hMV) hYM
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hYM.trans hMV) hYM
   have hW2 : IsPGroup 2 (V ⊓ Y₀ : Subgroup G) :=
-    (Sec5.isPGroup_of_isElemAbelian hVab).to_le inf_le_left
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab).to_le inf_le_left
   have hWO : V ⊓ Y₀ ≤ CFSG.Open.pCoreOf 2 Y₀ :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right hYW hW2
   have hAW : A ≤ Subgroup.normalizer ((V ⊓ Y₀ : Subgroup G) : Set G) :=
-    le_normalizer_inf (h.le_normalizer_y0.trans hMV) h.le_normalizer_y0
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (h.le_normalizer_y0.trans hMV) h.le_normalizer_y0
   exact mem_scriptQ_of_le (hQ0 G A c L Y₀ h) hWO hAW
 
 

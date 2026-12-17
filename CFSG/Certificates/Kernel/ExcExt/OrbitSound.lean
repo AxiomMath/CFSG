@@ -13,9 +13,6 @@ open CFSG.StandardType.GGQ2Frame CFSG.StandardType.GGQ2Frame.ExcRaw
 
 variable {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat}
 
-theorem bor_eq_true {a b : Bool} : bor a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> decide
-
 theorem sumN_eq (n : ℕ) (f : ℕ → ℕ) : sumN n f = ∑ k : Fin n, f k := by
   induction n with
   | zero => rfl
@@ -31,8 +28,6 @@ theorem ofDigK_eq (d : ℕ) (f : ℕ → ℕ) : ofDigK d f = ∑ k : Fin d, (f k
     have e : ofDigK (d + 1) f = ofDigK d f + (f d % 3) * 3 ^ d := rfl
     rw [e, ih, Fin.sum_univ_castSucc]
     simp
-
-theorem digK_eq (c k : ℕ) : digK c k = Chk.dig c k := rfl
 
 private theorem idx_lt (u : Root m) (k : Fin (dim m)) : dim m * u + k < dim m * nroots m :=
   calc dim m * u + k < dim m * u + dim m := by omega
@@ -88,7 +83,7 @@ theorem reflK_eq (hK : TabsOK m K fx hx fx' hx') (u : Root m) (c : ℕ) :
   rw [← ZMod.val_natCast (n := 3)]
   congr 1
   rw [reflection_apply]
-  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, root_apply, coroot, vec, digK_eq]
+  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, root_apply, coroot, vec, CFSG.ExcExtK.digK_dig]
   push_cast
   rw [ZMod.natCast_mod]
   push_cast
@@ -102,7 +97,7 @@ theorem memK_sound {c : ℕ} {L : List ℕ} (h : memK c L = true) : c ∈ L := b
   | nil => exact absurd h Bool.false_ne_true
   | cons a l ih =>
     have e : memK c (a :: l) = bor (Nat.beq a c) (memK c l) := rfl
-    rw [e, bor_eq_true] at h
+    rw [e, CFSG.ExcExtK.bor_iff] at h
     rcases h with h | h
     · rw [Nat.eq_of_beq_eq_true h]
       exact List.mem_cons_self

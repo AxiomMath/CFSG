@@ -2,6 +2,10 @@ module
 
 public import Mathlib.Data.Nat.Notation
 public import Certificates.Data.Kernel.LocalQT.PairsH
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.Data.Nat.Notation
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -9,25 +13,13 @@ namespace CFSG.KC.LQT.PHSnd
 
 open CFSG.KC.LQT.PH
 
-private theorem andB_iff {a b : Bool} :
-    CFSG.KC.Ord.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [CFSG.KC.Ord.andB]
-
-private theorem orB_iff {a b : Bool} :
-    CFSG.KC.Ord.orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> simp [CFSG.KC.Ord.orB]
-
-private theorem beq_iff {a b : ℕ} : Nat.beq a b = true ↔ a = b := by rw [Nat.beq_eq]
-
-private theorem blt_iff {a b : ℕ} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
 private theorem allN_iff (m : ℕ) (f : ℕ → Bool) :
     CFSG.KC.LQT.P.allN m f = true ↔ ∀ i < m, f i = true := by
   induction m with
   | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
   | succ m ih =>
     change CFSG.KC.Ord.andB (f m) (CFSG.KC.LQT.P.allN m f) = true ↔ _
-    rw [andB_iff, ih]
+    rw [KS.SlpPc.slw_and, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       by_cases hi' : i = m
@@ -37,16 +29,7 @@ private theorem allN_iff (m : ℕ) (f : ℕ → Bool) :
     · intro h
       exact ⟨h m (by omega), fun i hi => h i (by omega)⟩
 
-private theorem allL_iff (L : List ℕ) (f : ℕ → Bool) :
-    CFSG.KC.LQT.P.allL L f = true ↔ ∀ x ∈ L, f x = true := by
-  induction L with
-  | nil => simp [CFSG.KC.LQT.P.allL]
-  | cons x L ih =>
-    change CFSG.KC.Ord.andB (f x) (CFSG.KC.LQT.P.allL L f) = true ↔ _
-    rw [andB_iff, ih]
-    simp
-
-private theorem getK_syl {α : Type} (l : List α) (i : ℕ) (d : α) :
+public theorem getK_syl {α : Type} (l : List α) (i : ℕ) (d : α) :
     CFSG.KC.LQT.Syl.getK l i d = l.getD i d := by
   induction l generalizing i with
   | nil => rfl
@@ -57,7 +40,7 @@ private theorem getK_syl {α : Type} (l : List α) (i : ℕ) (d : α) :
       rw [List.getD_cons_succ]
       exact ih i
 
-private theorem getK_nat : ∀ (l : List ℕ) (i : ℕ), CFSG.KC.LQT.S.getK l i = l.getD i 0
+public theorem getK_nat : ∀ (l : List ℕ) (i : ℕ), CFSG.KC.LQT.S.getK l i = l.getD i 0
   | [], _ => rfl
   | x :: l, i => by
     change Bool.rec (motive := fun _ => ℕ) (CFSG.KC.LQT.S.getK l (Nat.sub i 1)) x
@@ -68,19 +51,11 @@ private theorem getK_nat : ∀ (l : List ℕ) (i : ℕ), CFSG.KC.LQT.S.getK l i 
       change CFSG.KC.LQT.S.getK l (i + 1 - 1) = _
       rw [Nat.add_sub_cancel, getK_nat l i, List.getD_cons_succ]
 
-private theorem lenL_eq : ∀ l : List ℕ, CFSG.KC.LQT.S.lenL l = l.length
-  | [] => rfl
-  | _ :: l => congrArg Nat.succ (lenL_eq l)
-
-private theorem lenA_eq {α : Type} : ∀ l : List α, CFSG.KC.LQT.L.lenA l = l.length
-  | [] => rfl
-  | _ :: l => congrArg Nat.succ (lenA_eq l)
-
 private theorem memL_iff (y : ℕ) : ∀ l : List ℕ, CFSG.KC.LQT.S.memL y l = true ↔ y ∈ l
   | [] => by simp [CFSG.KC.LQT.S.memL]
   | x :: l => by
     change CFSG.KC.Ord.orB (Nat.beq y x) (CFSG.KC.LQT.S.memL y l) = true ↔ _
-    rw [orB_iff, beq_iff, memL_iff y l, List.mem_cons]
+    rw [KS.SlpPc.slw_or, beq_eq_true, memL_iff y l, List.mem_cons]
 
 private theorem flatB_nil : flatB [] = [] := rfl
 
@@ -135,7 +110,7 @@ private theorem sincR_pairwise : ∀ (l : List ℕ) (o : Option ℕ), sincR l o 
   | x :: l, o, h => by
     have h' : CFSG.KC.Ord.andB (Option.rec (motive := fun _ => Bool) true
         (fun y => Nat.blt y x) o) (sincR l (some x)) = true := h
-    rw [andB_iff] at h'
+    rw [KS.SlpPc.slw_and] at h'
     obtain ⟨hl, hlt⟩ := sincR_pairwise l (some x) h'.2
     refine ⟨List.Pairwise.cons (fun z hz => hlt x rfl z hz) hl, ?_⟩
     intro y hy z hz
@@ -144,7 +119,7 @@ private theorem sincR_pairwise : ∀ (l : List ℕ) (o : Option ℕ), sincR l o 
     | some y' =>
       have hy' : y' = y := Option.some.inj hy
       subst hy'
-      have hyx : y' < x := blt_iff.mp h'.1
+      have hyx : y' < x := blt_eq_true.mp h'.1
       rcases List.mem_cons.mp hz with rfl | hz
       · exact hyx
       · exact Nat.lt_trans hyx (hlt x rfl z hz)
@@ -157,13 +132,13 @@ private noncomputable def lenOK (s : ℕ) (B : List Blk) : Bool :=
 
 private theorem lenOK_nil {s : ℕ} {b : Blk} (h : lenOK s [b] = true) : b.2.length ≤ s := by
   have h' : CFSG.KC.Ord.andB (Nat.ble (CFSG.KC.LQT.S.lenL b.2) s) true = true := h
-  rw [andB_iff, lenL_eq] at h'
+  rw [KS.SlpPc.slw_and, Misc.M12Hyp.lenL_eq] at h'
   exact Nat.le_of_ble_eq_true h'.1
 
 private theorem lenOK_cons {s : ℕ} {b c : Blk} {t : List Blk} (h : lenOK s (b :: c :: t) = true) :
     b.2.length = s ∧ lenOK s (c :: t) = true := by
   have h' : CFSG.KC.Ord.andB (Nat.beq (CFSG.KC.LQT.S.lenL b.2) s) (lenOK s (c :: t)) = true := h
-  rw [andB_iff, beq_iff, lenL_eq] at h'
+  rw [KS.SlpPc.slw_and, beq_eq_true, Misc.M12Hyp.lenL_eq] at h'
   exact h'
 
 private theorem shape {s : ℕ} : ∀ (B : List Blk), lenOK s B = true → ∀ p < (flatB B).length,
@@ -216,7 +191,7 @@ private theorem zipB_spec (f : ℕ → ℕ × ℕ × ℕ → Bool) :
       exact absurd h' Bool.false_ne_true
     | cons e t =>
       have h' : CFSG.KC.Ord.andB (f x e) (zipB l t f) = true := h
-      rw [andB_iff] at h'
+      rw [KS.SlpPc.slw_and] at h'
       obtain ⟨hlen, hall⟩ := zipB_spec f l t h'.2
       refine ⟨congrArg Nat.succ hlen, fun i hi => ?_⟩
       cases i with
@@ -258,21 +233,21 @@ private theorem ent_spec {op : ℕ → ℕ → ℕ} {z : ℕ} {G : List ℕ} {s 
     {T : List (List (ℕ × ℕ × ℕ))} {x : ℕ} {e : ℕ × ℕ × ℕ}
     (h : entOK op z G s N B T x e = true) : Good op z G s N B T x e := by
   unfold entOK at h
-  rw [andB_iff] at h
+  rw [KS.SlpPc.slw_and] at h
   obtain ⟨h1, h2⟩ := h
-  refine ⟨(allL_iff _ _).1 h1, fun hd => ?_, fun hd => ?_⟩
-  · have hb : Nat.beq e.2.2 0 = true := beq_iff.2 hd
+  refine ⟨(Misc.M12Hyp.allL_iff _ _).1 h1, fun hd => ?_, fun hd => ?_⟩
+  · have hb : Nat.beq e.2.2 0 = true := beq_eq_true.2 hd
     rw [hb] at h2
-    exact beq_iff.1 h2
+    exact beq_eq_true.1 h2
   · cases hb : Nat.beq e.2.2 0 with
-    | true => exact absurd (beq_iff.1 hb) hd
+    | true => exact absurd (beq_eq_true.1 hb) hd
     | false =>
       rw [hb] at h2
       have h2' : CFSG.KC.Ord.andB (CFSG.KC.Ord.andB (Nat.blt e.1 N)
           (Nat.blt e.2.1 (CFSG.KC.LQT.S.lenL G)))
           (CFSG.KC.Ord.andB (Nat.beq (op (CFSG.KC.LQT.S.getK G e.2.1) (getB B s e.1)) x)
             (Nat.beq (Nat.succ (getT T s e.1).2.2) e.2.2)) = true := h2
-      rw [andB_iff, andB_iff, andB_iff, blt_iff, blt_iff, beq_iff, beq_iff, lenL_eq] at h2'
+      rw [KS.SlpPc.slw_and, KS.SlpPc.slw_and, KS.SlpPc.slw_and, blt_eq_true, blt_eq_true, beq_eq_true, beq_eq_true, Misc.M12Hyp.lenL_eq] at h2'
       obtain ⟨⟨h3, h4⟩, h5, h6⟩ := h2'
       rw [getK_nat, getB_eq] at h5
       rw [getT_eq] at h6
@@ -326,13 +301,13 @@ theorem orbit_cert {op : ℕ → ℕ → ℕ} {z : ℕ} {G : List ℕ} {s K : �
         w.foldr (fun i y => op (G.getD i 0) y) z = y := by
   have hS' := hS
   unfold sortedB at hS'
-  rw [andB_iff, andB_iff] at hS'
+  rw [KS.SlpPc.slw_and, KS.SlpPc.slw_and] at hS'
   obtain ⟨h1, -, h3⟩ := hS'
   have hlen : lenOK s B = true := h3
   have hblk : ∀ j < B.length,
       blkOK op z G s (CFSG.KC.LQT.S.lenL (flatB B)) B T j = true := by
     intro j hj
-    have hA : CFSG.KC.LQT.L.lenA B = B.length := lenA_eq B
+    have hA : CFSG.KC.LQT.L.lenA B = B.length := BW.Pf.lenA_eq B
     have h8 : blkRange op z G s (CFSG.KC.LQT.S.lenL (flatB B)) B T (j / 8 * 8) 8 = true :=
       hb (j / 8) (by omega)
     unfold blkRange at h8
@@ -343,7 +318,7 @@ theorem orbit_cert {op : ℕ → ℕ → ℕ} {z : ℕ} {G : List ℕ} {s K : �
       show j / 8 * 8 + j % 8 = j
       omega
     rwa [e] at h9
-  have hN : CFSG.KC.LQT.S.lenL (flatB B) = (flatB B).length := lenL_eq _
+  have hN : CFSG.KC.LQT.S.lenL (flatB B) = (flatB B).length := Misc.M12Hyp.lenL_eq _
   refine ⟨(sincR_pairwise (flatB B) none h1).1, memB_sound z B hz, ?_, ?_⟩
   · intro y hy g hg
     obtain ⟨j, hj, i, hi, rfl⟩ := mem_flatB B hy

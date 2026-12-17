@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421QA17Surv10
 public import CFSG.GH74.QTGen4.DSGen4.OpenLeaves
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -14,10 +16,6 @@ open scoped commutatorElement Pointwise
 private theorem m5_centralizer_three :
     ∀ g h : alternatingGroup (Fin 5), (g ^ 3 = 1 ∧ g ≠ 1 ∧ g * h = h * g) → h ^ 3 = 1 := by
   decide +kernel
-
-private theorem m5_card_A5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
 
 private def m5a : alternatingGroup (Fin 5) :=
   ⟨Equiv.swap 0 1 * Equiv.swap 2 3, Equiv.Perm.mem_alternatingGroup.mpr (by decide +kernel)⟩
@@ -65,7 +63,7 @@ private theorem m5c_normalizes : ∀ v ∈ m5V0, m5c * v * m5c⁻¹ ∈ m5V0 := 
 private theorem m5_index_odd (W : Subgroup (alternatingGroup (Fin 5)))
     (hW : Nat.card W = 4) : ¬ 2 ∣ W.index := by
   have h := Subgroup.card_mul_index W
-  rw [hW, m5_card_A5] at h
+  rw [hW, card_alternatingGroup_fin_five] at h
   omega
 
 private def m5_sylow (W : Subgroup (alternatingGroup (Fin 5))) (hW : Nat.card W = 4) :
@@ -104,16 +102,6 @@ private theorem m5_exists_three_normalizer (V : Subgroup (alternatingGroup (Fin 
     convert m5c_normalizes _ hv' using 1
     group
 
-
-private theorem m5_eq_one_of_pow {M : Type*} [Group M] {x : M} {k : ℕ}
-    (h3 : x ^ 3 = 1) (hk : x ^ (2 ^ k) = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have h2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
-  have h4 : orderOf x ∣ 1 := by
-    have := Nat.dvd_gcd h1 h2
-    rwa [hcop.gcd_eq_one] at this
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h4)
 
 private theorem m5_isPGroup_of_pow {M : Type*} [Group M] (H : Subgroup M)
     (h : ∀ x ∈ H, ∃ k : ℕ, x ^ (2 ^ k) = 1) : IsPGroup 2 H := by
@@ -225,7 +213,7 @@ theorem leafM5 : LeafM5 := by
     simp [ρ, QuotientGroup.eq_one_iff]
   have hO : ∀ z : ↥L, (z : G) ∈ pCoreOf 2 L ↔ ρ z = 1 := by
     intro z
-    rw [hρker, CFSG.Quasithin.F1.mem_pCore_iff_coe]
+    rw [hρker, A38c8.mem_pCore_iff_coe']
   have hTL : T ≤ L := hT.1
   have hOT : pCoreOf 2 L ≤ T := CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le hT
   set T₁ : Subgroup ↥L := T.subgroupOf L with hT₁def
@@ -257,7 +245,7 @@ theorem leafM5 : LeafM5 := by
       rw [hidx]
       exact hT.2.2
     have hprod : Nat.card V * V.index = 60 := by
-      rw [Subgroup.card_mul_index, m5_card_A5]
+      rw [Subgroup.card_mul_index, card_alternatingGroup_fin_five]
     rw [hn] at hprod
     have hdvd : 2 ^ n ∣ 60 := Dvd.intro _ hprod
     have hn6 : n < 6 := by
@@ -360,7 +348,7 @@ theorem leafM5 : LeafM5 := by
       have hk' : δ ^ (2 ^ k) = 1 := by
         have := congrArg Subtype.val hk
         simpa using this
-      exact hdne (congrArg Subtype.val (m5_eq_one_of_pow hδ3 hk'))
+      exact hdne (congrArg Subtype.val (eq_one_of_pow_three_pow_two hδ3 hk'))
     have hcomm' : ((⁅ε, δ⁆ : ↥L) : G) ∈ pCoreOf 2 L := by
       simpa [commutatorElement_def] using hcomm
     have h2 : ρ ⁅ε, δ⁆ = 1 := (hO _).mp hcomm'
@@ -374,7 +362,7 @@ theorem leafM5 : LeafM5 := by
     obtain ⟨k, hk⟩ := hT2 ε he
     have hρεk : ρ ε ^ (2 ^ k) = 1 := by
       rw [← map_pow, hk, map_one]
-    have hρε : ρ ε = 1 := m5_eq_one_of_pow hρε3 hρεk
+    have hρε : ρ ε = 1 := eq_one_of_pow_three_pow_two hρε3 hρεk
     exact (hO ε).mpr hρε
 
 end CFSG.GH74.QTGen4.DSGen4

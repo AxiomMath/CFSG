@@ -25,12 +25,6 @@ theorem pCore_isPGroup (prime : ℕ) : IsPGroup prime (pCore prime G) := by
   exact Sylow.sSup_of_normal _ (fun _ hnormalGroup => hnormalGroup.2)
     (fun _ hnormalGroup => hnormalGroup.1)
 
-theorem normal_pGroup_le_pCore (prime : ℕ) (normalGroup : Subgroup G)
-    (hnormal : normalGroup.Normal) (hpGroup : IsPGroup prime normalGroup) :
-    normalGroup ≤ pCore prime G := by
-  rw [pCore_eq_sSup]
-  exact le_sSup ⟨hnormal, hpGroup⟩
-
 theorem pCore_map_le (prime : ℕ) (automorphism : MulAut G) :
     (pCore prime G).map automorphism.toMonoidHom ≤ pCore prime G := by
   apply Subgroup.map_le_iff_le_comap.mpr
@@ -49,10 +43,6 @@ theorem pCore_map_eq (prime : ℕ) (automorphism : MulAut G) :
     (pCore prime G).map automorphism.toMonoidHom = pCore prime G := by
   exact Subgroup.characteristic_iff_map_eq.mp (pCore_characteristic prime) automorphism
 
-theorem pCoreOf_le (prime : ℕ) (localGroup : Subgroup G) : pCoreOf prime localGroup ≤ localGroup := by
-  exact (Subgroup.map_le_range localGroup.subtype (pCore prime localGroup)).trans
-    (le_of_eq localGroup.subtype_range)
-
 theorem pCoreOf_subgroupOf (prime : ℕ) (localGroup : Subgroup G) :
     (pCoreOf prime localGroup).subgroupOf localGroup = pCore prime localGroup := by
   exact Subgroup.comap_map_eq_self_of_injective localGroup.subtype_injective _
@@ -70,17 +60,6 @@ theorem localGroup_le_normalizer_pCoreOf (prime : ℕ) (localGroup : Subgroup G)
     localGroup ≤ Subgroup.normalizer (pCoreOf prime localGroup : Set G) := by
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer (pCoreOf_le prime localGroup)).mp
     (pCoreOf_normal prime localGroup)
-
-theorem normal_pGroup_le_pCoreOf (prime : ℕ) (normalGroup localGroup : Subgroup G)
-    (hinclusion : normalGroup ≤ localGroup)
-    (hnormal : (normalGroup.subgroupOf localGroup).Normal)
-    (hpGroup : IsPGroup prime normalGroup) : normalGroup ≤ pCoreOf prime localGroup := by
-  have hrestricted : IsPGroup prime (normalGroup.subgroupOf localGroup) :=
-    hpGroup.of_equiv (Subgroup.subgroupOfEquivOfLe hinclusion).symm
-  have hinternal := normal_pGroup_le_pCore prime (normalGroup.subgroupOf localGroup)
-    hnormal hrestricted
-  have himage := Subgroup.map_mono (f := localGroup.subtype) hinternal
-  rwa [Subgroup.map_subgroupOf_eq_of_le hinclusion] at himage
 
 theorem twoLocal_witness_le_pCoreOf (twoGroup localGroup : Subgroup G)
     (htwoGroup : IsPGroup 2 twoGroup)
@@ -210,22 +189,6 @@ theorem charTwo_normal_odd_pGroup_eq_bot (hchar : IsCharTwoType G)
     (⟨oddElement, hinclusion hoddElement⟩ : localGroup) internalCore hoddElement hcore
   exact (congrArg (fun internalElement : localGroup => (internalElement : G)) hcommute.eq).symm
 
-theorem charTwo_odd_pCoreOf_eq_bot (hchar : IsCharTwoType G)
-    (localGroup : Subgroup G) (hlocal : IsTwoLocal localGroup)
-    (prime : ℕ) (hprime : prime.Prime) (hodd : prime ≠ 2) :
-    pCoreOf prime localGroup = ⊥ := by
-  exact charTwo_normal_odd_pGroup_eq_bot hchar localGroup hlocal prime hprime hodd
-    (pCoreOf prime localGroup) (pCoreOf_isPGroup prime localGroup)
-    (pCoreOf_le prime localGroup) (pCoreOf_normal prime localGroup)
-
-theorem charTwo_odd_pCore_eq_bot (hchar : IsCharTwoType G)
-    (localGroup : Subgroup G) (hlocal : IsTwoLocal localGroup)
-    (prime : ℕ) (hprime : prime.Prime) (hodd : prime ≠ 2) :
-    pCore prime localGroup = ⊥ := by
-  have htrivial := charTwo_odd_pCoreOf_eq_bot hchar localGroup hlocal prime hprime hodd
-  have hinternal := congrArg (fun subgroup : Subgroup G => subgroup.subgroupOf localGroup) htrivial
-  simpa only [pCoreOf_subgroupOf, Subgroup.bot_subgroupOf] using hinternal
-
 theorem charTwo_odd_rank_two_elementary_not_normal
     (hchar : IsCharTwoType G) (localGroup : Subgroup G) (hlocal : IsTwoLocal localGroup)
     (prime : ℕ) (hprime : prime.Prime) (hodd : prime ≠ 2)
@@ -286,3 +249,83 @@ theorem charTwo_odd_pGroup_card_dvd_coreAut_card (hchar : IsCharTwoType G)
       oddGroup hpGroup hinclusion)
 
 end CFSG.RankThreeCoreUniqueness.Helpers
+
+end
+
+namespace CFSG.AGLEmbedding.AscEightSix
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem inf_twoCore_le_twoCore {M J : Subgroup G} (hJM : J ≤ M) :
+    J ⊓ pCoreOf 2 M ≤ pCoreOf 2 J :=
+  CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 (J ⊓ pCoreOf 2 M) J inf_le_left
+    ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun _j hj =>
+      Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hj,
+        CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 M (hJM hj)⟩)
+    ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 M).to_le inf_le_right)
+
+end CFSG.AGLEmbedding.AscEightSix
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614H
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G}
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614H
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.Goldschmidt
+
+public theorem pCore_eq_bot_of_simple {Q : Type*} [Group Q] [Finite Q] [IsSimpleGroup Q]
+    [Group.IsPerfect Q] : CFSG.Open.pCore 2 Q = ⊥ := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have := CFSG.RankThreeCoreUniqueness.Helpers.pCore_normal (G := Q) 2
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.Open.pCore 2 Q) with h | h
+  · exact h
+  · exfalso
+    have hp : IsPGroup 2 Q := by
+      have := CFSG.RankThreeCoreUniqueness.Helpers.pCore_isPGroup (G := Q) 2
+      rw [h] at this
+      exact this.of_equiv Subgroup.topEquiv
+    have := hp.isNilpotent
+    exact Group.IsPerfect.not_isSolvable Q inferInstance
+
+end CFSG.Goldschmidt
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenSixTwelveSolv
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+
+public theorem pCoreOf_top_normal {X : Type} [Group X] (p : ℕ) :
+    (pCoreOf p (⊤ : Subgroup X)).Normal := by
+  refine ⟨fun n hn g => ?_⟩
+  have h := localGroup_le_normalizer_pCoreOf p (⊤ : Subgroup X) (Subgroup.mem_top g)
+  exact (Subgroup.mem_normalizer_iff.mp h n).mp hn
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.TenSixTwelveSolv
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isPGroup_sup_of_le_normalizer {p : ℕ} [Fact p.Prime] {A B : Subgroup G}
+    (hA : IsPGroup p A) (hB : IsPGroup p B) (hBA : B ≤ normalizer (A : Set G)) :
+    IsPGroup p ↥(A ⊔ B) := by
+  obtain ⟨a, ha⟩ := hA.exists_card_eq
+  obtain ⟨b, hb⟩ := hB.exists_card_eq
+  have hdvd := thc_card_sup_dvd hBA
+  rw [ha, hb, ← pow_add] at hdvd
+  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow (Fact.out : p.Prime)).mp hdvd
+  exact IsPGroup.of_card hk
+
+end CFSG.LocalAnalysis.RankFourTheoremC

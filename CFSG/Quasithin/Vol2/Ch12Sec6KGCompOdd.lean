@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6KGCompA
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -27,19 +28,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Blueprint CFSG.Assembly.
 section Inner
 
 variable {M : Type} [Group M]
-
-theorem conj_injective_of_center_eq_bot (hZ : Subgroup.center M = ⊥) :
-    Function.Injective (MulAut.conj : M →* MulAut M) := by
-  intro a b hab
-  have hc : a⁻¹ * b ∈ Subgroup.center M := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 : a * g * a⁻¹ = b * g * b⁻¹ := DFunLike.congr_fun hab g
-    calc g * (a⁻¹ * b) = a⁻¹ * (a * g * a⁻¹) * b := by group
-      _ = a⁻¹ * (b * g * b⁻¹) * b := by rw [h1]
-      _ = a⁻¹ * b * g := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.mp hc)
 
 @[expose] def innerPart (Lb : Subgroup (MulAut M)) : Subgroup M :=
   Lb.comap (MulAut.conj : M →* MulAut M)
@@ -70,7 +58,7 @@ theorem AutConf.fix_of_mem_innerPart (h : AutConf M ν Lb Pb) (hZ : Subgroup.cen
     change c * ν (ν.symm x) * c⁻¹ = ν (c * ν.symm x * c⁻¹) at h1
     rw [MulEquiv.apply_symm_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply] at h1
     exact h1.symm
-  exact conj_injective_of_center_eq_bot hZ hconj
+  exact conj_inj_of_center_bot hZ hconj
 
 theorem AutConf.conj_mem_innerPart (h : AutConf M ν Lb Pb) {d : M} (hd : ν d = d) {c : M}
     (hc : c ∈ innerPart Lb) : d * c * d⁻¹ ∈ innerPart Lb := by
@@ -79,7 +67,7 @@ theorem AutConf.conj_mem_innerPart (h : AutConf M ν Lb Pb) {d : M} (hd : ν d =
 
 theorem AutConf.pow_three_of_mem_innerPart (h : AutConf M ν Lb Pb) (hZ : Subgroup.center M = ⊥)
     {c : M} (hc : c ∈ innerPart Lb) (hodd : Odd (orderOf c)) : c ^ 3 = 1 := by
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have h3 := h.three _ hc (by rwa [orderOf_injective _ hinj])
   rw [← map_pow] at h3
   exact hinj (h3.trans (map_one _).symm)
@@ -90,7 +78,7 @@ theorem AutConf.exists_innerPart_three (h : AutConf M ν Lb Pb) (hZ : Subgroup.c
   obtain ⟨l, hl, hl3⟩ := h.exists_orderOf_three
   obtain ⟨c, rfl⟩ := hinn l (by rw [← hl3]; exact pow_orderOf_eq_one l)
   refine ⟨c, hl, ?_⟩
-  rwa [orderOf_injective _ (conj_injective_of_center_eq_bot hZ)] at hl3
+  rwa [orderOf_injective _ (conj_inj_of_center_bot hZ)] at hl3
 
 end Inner
 

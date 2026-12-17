@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.U5K.KernelTwo
 public import CFSG.RankThree.PartOne.S12.Sec1515U5
 import CFSG.RankThree.PartOne.S12.Sec12FusSyl
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -79,7 +82,7 @@ theorem kf1515U5Core_of (h1510 : Node1510) (h1511 : Node1511) (hEin : U5EInndiag
   have hR2 : IsPGroup 2 R := (CFSG.pCore_isPGroup (p := 2) (G := ↥M)).map M.subtype
   have hMR : M ≤ Subgroup.normalizer (R : Set G) :=
     Subgroup.le_normalizer.trans
-      (Sec15Final.normalizer_le_normalizer_map_subtype_of_characteristic inferInstance)
+      (normalizer_le_normalizer_map_subtype_of_char inferInstance)
   have hBM : B ≤ M := fun b hb => hMloc.2 (hcfg.B_le_X hb)
   have hBnorm : B ≤ Subgroup.normalizer (R : Set G) := fun b hb => hMR (hBM hb)
   have hpow : ∀ member : B, member ^ p = 1 := fun member => by
@@ -102,7 +105,7 @@ theorem kf1515U5Core_of (h1510 : Node1510) (h1511 : Node1511) (hEin : U5EInndiag
       hne (Subtype.ext (Subgroup.zpowers_eq_bot.1 h))
     have hnorm := h1510 G p A c L E h15 hF12 hout' (Subgroup.zpowers (member : G))
       (Subgroup.zpowers_le.2 hmemE) hU1
-    refine hnorm (Sec12Fus.mem_normalizer_zpowers_of_conj ?_)
+    refine hnorm (mem_normalizer_zpowers_of_conj_mem ?_)
     have hxc : x ∈ Subgroup.centralizer ({(member : G)} : Set G) := hx.2
     have h1 := Subgroup.mem_centralizer_singleton_iff.1 hxc
     rw [h1, mul_inv_cancel_right]

@@ -58,7 +58,7 @@ private theorem Qplus_polar (x y : Fin 5 → ZMod 5) :
   ring
 
 private theorem Qplus_nondegenerate : Qplus.Nondegenerate :=
-  QuadraticMap.nondegenerate_weightedSumSquares (w := w5) fun i => by
+  (QuadraticMap.nondegenerate_weightedSumSquares_iff (w := w5)).mpr fun i => by
     rw [isRegular_iff_ne_zero]
     fin_cases i <;> decide
 

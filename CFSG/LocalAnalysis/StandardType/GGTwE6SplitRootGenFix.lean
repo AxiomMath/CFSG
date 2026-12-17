@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPositionRouteB
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7Split
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotAlignCores
 public import CFSG.RankThree.Chevalley.EvenFourCommutingSL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,31 +22,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Blueprint.Chevalley.TwistTag
   CFSG.RankThree.PartOne.KLAY
 
 variable {K : Type} [Field K]
-
-private theorem exists_mul_of_mem_sup_of_commute {G : Type*} [Group G] {A B : Subgroup G}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, Commute a b) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  have hP : A ⊔ B ≤
-      { carrier := {x : G | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-        one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (one_mul 1)⟩
-        mul_mem' := by
-          rintro x y ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-          refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-          calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * (b₁ * b₂)) := by rw [mul_assoc]
-            _ = a₁ * ((a₂ * b₁) * b₂) := by rw [mul_assoc]
-            _ = a₁ * ((b₁ * a₂) * b₂) := by rw [(hcomm a₂ ha₂ b₁ hb₁).eq]
-            _ = a₁ * (b₁ * (a₂ * b₂)) := by rw [mul_assoc]
-            _ = a₁ * b₁ * (a₂ * b₂) := by rw [← mul_assoc]
-        inv_mem' := by
-          rintro x ⟨a, ha, b, hb, rfl⟩
-          refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-          rw [mul_inv_rev, (hcomm a ha b hb).inv_inv.eq] } := by
-    refine sup_le ?_ ?_
-    · intro a ha
-      exact ⟨a, ha, 1, B.one_mem, (mul_one a)⟩
-    · intro b hb
-      exact ⟨1, A.one_mem, b, hb, (one_mul b)⟩
-  exact hP hx
 
 
 private theorem exists_unit_orbitField_orderOf {K : Type} [Field K] (σ : K →+* K) {p : ℕ}
@@ -185,9 +161,9 @@ private theorem pair_mem_orbitRankOneGroup_twE6 [CharP K 2] (σ : K →+* K)
       rcases hk with hk | hk
       · rw [hk]; exact Subgroup.mem_sup_left ⟨vSL c, rankOneHom_vSL i c⟩
       · rw [hk]; exact Subgroup.mem_sup_right ⟨vSL c, rankOneHom_vSL j c⟩
-  obtain ⟨p, hp, q, hq, hpq⟩ := exists_mul_of_mem_sup_of_commute
-    (A := (rankOneHom TwistTag.E6 K i).range)
-    (B := (rankOneHom TwistTag.E6 K j).range)
+  obtain ⟨p, hp, q, hq, hpq⟩ := exists_mul_eq_of_mem_sup_of_commute
+    (H := (rankOneHom TwistTag.E6 K i).range)
+    (N := (rankOneHom TwistTag.E6 K j).range)
     (fun p hp q hq => by
       obtain ⟨g, rfl⟩ := hp
       obtain ⟨h, rfl⟩ := hq

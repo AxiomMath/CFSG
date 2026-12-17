@@ -50,6 +50,7 @@ public import CFSG.RankThree.GF2n.Tim79CentC
 public import CFSG.RankThree.GF2n.Tim79CentL
 public import CFSG.RankThree.GF2n.Tim79Mod
 public import Certificates.Certificate9530
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public section
 
@@ -113,7 +114,7 @@ theorem irgOm2_card_sl2_shortField
     Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ShortField b c)) =
       Nat.card K ^ 2 * (Nat.card K ^ 4 - 1) := by
   have : Finite (ShortField b c) := finite_shortField (K := K) (b := b) (c := c)
-  rw [CFSG.RankThree.PartOne.KCOrthogonal.card_sl2, irgOm2_card_shortField]
+  rw [card_specialLinearGroup_two, irgOm2_card_shortField]
   ring_nf
 
 
@@ -286,7 +287,7 @@ theorem irgOm2_rankOne_eq_top
     exists_sl2_minusXS (n := 2) (hirr := hirr) (k := (0 : Fin 1)) (by norm_num)
   have hφ_range_le_L : φ.range ≤ L := by
     rw [MonoidHom.range_eq_map,
-      ← CFSG.StandardType.RankOneXfer.closure_sl2Upper_sl2Lower_eq_top (k := ShortField b c),
+      ← HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top (k := ShortField b c),
       MonoidHom.map_closure]
     rw [Subgroup.closure_le]
     rintro _ ⟨g, hg, rfl⟩
@@ -353,7 +354,7 @@ theorem irgOm2_exists_spinEquivSL2
       change rankOne (minusRootGroup 2 hirr) 0 = _
       exact rankOne_minusRootGroup_of_not_lt 2 hirr (k := 0) (by decide)
     rw [MonoidHom.range_eq_map,
-      ← CFSG.StandardType.RankOneXfer.closure_sl2Upper_sl2Lower_eq_top (k := ShortField b c),
+      ← HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top (k := ShortField b c),
       MonoidHom.map_closure]
     rw [Subgroup.closure_le]
     rintro _ ⟨g, hg, rfl⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7SCT3
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S8Alpha
 public import CFSG.ClassicalInvolution.Asc77.AscT8V4
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -27,14 +28,14 @@ theorem exists_std8A7 (hs : Hat2A7S.Std2A7 Ω K) (hnt : ∀ K' ∈ twinSet Ω K,
     ∃ (S : Sylow 2 G) (R T W : Subgroup G), Hat2A7S.Std8A7 Ω K J S R T W z t := by
   have hΩ : HypOmegaGen Ω := hs.hyp
   obtain ⟨hJΩ, hJK, T, hT, hTJ, hTN⟩ := id hJ
-  have hTJ' : IsSylow2In T J := Q3.Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ
+  have hTJ' : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ
   obtain ⟨R, hRK, hRfix⟩ := T3.exists_sylow_normalized hTJ'.2.1 hTN
   have hRn : T ≤ Subgroup.normalizer (R : Set G) := fun w hw =>
     mem_normalizer_iff_conjSub_eq.mpr (hRfix w hw)
   obtain ⟨S, hS⟩ := (hTJ'.2.1.to_sup_of_normal_right' hRK.2.1 hRn).exists_le_sylow
   obtain ⟨η, hη, hηinv⟩ := Sec6Gen.exists_invariant_mem_etaSet hΩ S
   have hSN : (S : Subgroup G) ≤ Subgroup.normalizer ((⨆ U ∈ η, U : Subgroup G) : Set G) :=
-    Thompson.le_normalizer_biSup_of_acts hηinv
+    RouteD.TWT4.le_normalizer_iSup_of_forall hηinv
   exact ⟨S, R, T, ⨆ U ∈ η, U,
     { stand := hs
       noTwins := hnt
@@ -85,7 +86,7 @@ theorem core26_of_thin [IsSimpleGroup G] (hs : Asc77.Std8 Ω K J S R T W z t)
   have hzR : z ∈ R := mem_of_isUniqueInvolution_of_isPGroup hs.hz hRK hRsyl.2.1 (by omega)
   have htT : t ∈ T := mem_of_isUniqueInvolution_of_isPGroup hs.ht hTJ hTsyl.2.1 (by omega)
   have hztc : z * t = t * z := Q3.Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hs.hz hs.hJ hs.ht
-  have hQodd : Odd (Nat.card (oddCoreOf (T8.layerJoin Ω z))) := odd_natCard_oddCoreOf _
+  have hQodd : Odd (Nat.card (oddCoreOf (T8.layerJoin Ω z))) := Asc77.oddCoreOf_odd_natCard _
   have hzcen : z ∈ T8.cenZ z := T8.mem_cenZ_iff.mpr rfl
   have htcen : t ∈ T8.cenZ z := T8.mem_cenZ_iff.mpr hztc.symm
   have hzN : z ∈ Subgroup.normalizer (oddCoreOf (T8.layerJoin Ω z) : Set G) :=
@@ -105,10 +106,10 @@ theorem core26_of_thin [IsSimpleGroup G] (hs : Asc77.Std8 Ω K J S R T W z t)
     have hP8 := Sec6Gen.eight_le_of_mem_RSet hΩ hP
     have hMK : M ≠ K := by
       rintro rfl
-      exact hcon.1 (Asc77.T8R.eq_of_isSylow2In_of_le_sylow hPM hRsyl hPS hRS)
+      exact hcon.1 (T8R.eq_of_isSylow2In_of_le_sylow hPM hRsyl hPS hRS)
     have hMJ : M ≠ J := by
       rintro rfl
-      exact hcon.2 (Asc77.T8R.eq_of_isSylow2In_of_le_sylow hPM hTsyl hPS hTS)
+      exact hcon.2 (T8R.eq_of_isSylow2In_of_le_sylow hPM hTsyl hPS hTS)
     have hcR : Commutes P R := Asc77.l6_7_proved G Ω hΩ S P hP R hRΩ hPS hRS hcon.1
     have hcT : Commutes P T := Asc77.l6_7_proved G Ω hΩ S P hP T hTΩ hPS hTS hcon.2
     have hPcz : P ≤ Subgroup.centralizer ({z} : Set G) := fun x hx =>
@@ -204,7 +205,7 @@ theorem core26_of_thin [IsSimpleGroup G] (hs : Asc77.Std8 Ω K J S R T W z t)
       sup_le hJzN Subgroup.le_normalizer
     have hQY : oddCoreOf (T8.layerJoin Ω z) ≤
         oddCoreOf (T8.layerRes z J ⊔ oddCoreOf (T8.layerJoin Ω z)) :=
-      T8V.le_oddCoreOf_of_normal_odd' hYQ hYN hQodd
+      S1911.le_oddCoreOf_of_le_of_odd hYQ hYN hQodd
     have hYeq : T8.layerRes z J ⊔ oddCoreOf (T8.layerJoin Ω z) =
         T8.layerRes z J ⊔ oddCoreOf (T8.layerRes z J ⊔ oddCoreOf (T8.layerJoin Ω z)) :=
       le_antisymm (sup_le_sup_left hQY _)

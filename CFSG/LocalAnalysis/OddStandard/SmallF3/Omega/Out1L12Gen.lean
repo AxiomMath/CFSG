@@ -3,26 +3,13 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.Data.SetLike.Fintype
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Coprod.Basic
 
 public section
 
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup
-
-private theorem aor_exists_finset_closure_eq_of_isCyclic {G : Type*} [Group G] (H : Subgroup G)
-    [IsCyclic H] : ∃ s : Finset G, s.card ≤ 1 ∧ Subgroup.closure (s : Set G) = H := by
-  classical
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := H)
-  refine ⟨{(g : G)}, by simp, le_antisymm ?_ ?_⟩
-  · rw [Subgroup.closure_le, Finset.coe_singleton, Set.singleton_subset_iff]
-    exact g.2
-  · intro h hh
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨h, hh⟩)
-    rw [Finset.coe_singleton]
-    have : (h : G) = (g : G) ^ k := by rw [← Subgroup.coe_zpow, hk]
-    rw [this]
-    exact zpow_mem (Subgroup.subset_closure (Set.mem_singleton _)) k
 
 private theorem aor_exists_finset_closure_eq_of_map {G G' : Type*} [Group G] [Group G']
     (f : G →* G') (H : Subgroup G) {a b : ℕ} {s : Finset G'} (hs : s.card ≤ a)
@@ -164,7 +151,7 @@ theorem aor_gen_of_quot {S : Type} [Group S] (U : Subgroup S) [U.Normal] [IsCycl
   have : IsCyclic K := by
     rw [hK]
     exact Subgroup.isCyclic_of_le inf_le_right
-  obtain ⟨r, hr, hrH⟩ := aor_exists_finset_closure_eq_of_isCyclic K
+  obtain ⟨r, hr, hrH⟩ := exists_finset_closure_eq_of_isCyclic K
   obtain ⟨u, hucard, hucl⟩ :=
     aor_exists_finset_closure_eq_of_map (QuotientGroup.mk' U) P hs hsH hr hrH
   exact ⟨u, by omega, hucl⟩

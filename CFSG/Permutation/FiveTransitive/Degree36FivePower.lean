@@ -35,12 +35,12 @@ private theorem eleven_le_fixed_fifth_power
   rw [hd25,Equiv.Perm.cycleType_def] at hd
   obtain ⟨c,hc,hc25⟩ := Multiset.mem_map.mp hd
   have hcMem : c ∈ g.cycleFactorsFinset := hc
-  change c.support.card = 25 at hc25
-  let C := c.supportᶜ
+  change c.supportFinset.card = 25 at hc25
+  let C := c.supportFinsetᶜ
   have hinv : ∀ x : X, g x ∈ C ↔ x ∈ C := by
     intro x
     simpa only [C,Finset.mem_compl] using
-      not_congr (Equiv.Perm.mem_cycleFactorsFinset_support hcMem x)
+      not_congr (Equiv.Perm.mem_cycleFactorsFinset_supportFinset hcMem x)
   let r : Equiv.Perm C := g.subtypePerm hinv
   have hC : Fintype.card C = 11 := by
     rw [Fintype.card_coe,Finset.card_compl,hcard,hc25]

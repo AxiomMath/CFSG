@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Certificates.Kernel.P1Model.Facts
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Basic.Finite.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,9 +13,6 @@ namespace CFSG.ComponentClassification.HarrisLit.P1
 open CFSG Subgroup CFSG.Sporadic.SmallOddCore
 
 variable {n : ℕ}
-
-theorem conj_inv_conj_eq {G : Type*} [Group G] (d x : G) : d⁻¹ * (d * x * d⁻¹) * d⁻¹⁻¹ = x := by
-  group
 
 theorem repFacts_conj {A₀ Aut : Subgroup (Equiv.Perm (Fin n))} {d t : Equiv.Perm (Fin n)}
     (hd : d ∈ normalizer (A₀ : Set (Equiv.Perm (Fin n)))) (hdA : d ∈ Aut)
@@ -145,7 +146,7 @@ theorem exists_eq_conj_of_reps {G : Type*} [Group G] [Finite G] {ng N : ℕ} (g 
       exact ha _ (hb y hy)
     | inv a _ ha =>
       intro y hy
-      obtain ⟨z, hz, e⟩ := CFSG.KC.OrbGroup.surj_of_mapsTo (fun z => a * z * a⁻¹)
+      obtain ⟨z, hz, e⟩ := surj_of_mapsTo (fun z => a * z * a⁻¹)
         (fun u v e => by simpa using e) ha y hy
       have e2 : a⁻¹ * y * a⁻¹⁻¹ = z := by
         rw [← e]
@@ -184,7 +185,7 @@ theorem card_inf_centralizer_of_reps {G : Type*} [Group G] [Finite G] {ng N : �
       exact ha _ (hb y hy)
     | inv a _ ha =>
       intro y hy
-      obtain ⟨z, hz, e⟩ := CFSG.KC.OrbGroup.surj_of_mapsTo (fun z => a * z * a⁻¹)
+      obtain ⟨z, hz, e⟩ := surj_of_mapsTo (fun z => a * z * a⁻¹)
         (fun u v e => by simpa using e) ha y hy
       have e2 : a⁻¹ * y * a⁻¹⁻¹ = z := by
         rw [← e]
@@ -213,44 +214,12 @@ theorem card_inf_centralizer_of_reps {G : Type*} [Group G] [Finite G] {ng N : �
   rw [← hN]
   exact ncard_mul_card_inf_centralizer _ t hX
 
-theorem mem_sup_zpowers_of_sq_mem {G : Type*} [Group G] {H : Subgroup G} {u : G}
-    (hu : u ∈ normalizer (H : Set G)) (hu2 : u * u ∈ H) {b : G} :
-    b ∈ H ⊔ zpowers u ↔ b ∈ H ∨ b * u⁻¹ ∈ H := by
-  constructor
-  · intro hb
-    have hle : zpowers u ≤ normalizer (H : Set G) := by
-      rw [zpowers_le]
-      exact hu
-    rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left H _ hle] at hb
-    obtain ⟨k, hk, y, hy, rfl⟩ := hb
-    obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hy
-    change k * u ^ j ∈ H ∨ k * u ^ j * u⁻¹ ∈ H
-    have h2 : u ^ (2 : ℤ) ∈ H := by
-      rw [zpow_two]
-      exact hu2
-    have hj : u ^ j = (u ^ (2 : ℤ)) ^ (j / 2) * u ^ (j % 2) := by
-      rw [← zpow_mul, ← zpow_add]
-      congr 1
-      omega
-    rcases Int.emod_two_eq_zero_or_one j with h0 | h1
-    · left
-      rw [hj, h0, zpow_zero, mul_one]
-      exact mul_mem hk (zpow_mem h2 _)
-    · right
-      rw [hj, h1, zpow_one, mul_assoc, mul_assoc, mul_inv_cancel, mul_one]
-      exact mul_mem hk (zpow_mem h2 _)
-  · rintro (hb | hb)
-    · exact mem_sup_left hb
-    · have e : b = b * u⁻¹ * u := by group
-      rw [e]
-      exact mul_mem (mem_sup_left hb) (mem_sup_right (mem_zpowers u))
-
 theorem card_sup_zpowers_of_sq_mem {G : Type} [Group G] [Finite G] {H : Subgroup G} {u : G}
     (hu : u ∈ normalizer (H : Set G)) (hu2 : u * u ∈ H) (huH : u ∉ H) :
     Nat.card ↥(H ⊔ zpowers u) = 2 * Nat.card H := by
   have h2 : H.relIndex (H ⊔ zpowers u) = 2 := by
     rw [relIndex_eq_two_iff]
-    refine ⟨u, mem_sup_right (mem_zpowers u), fun b hb => ?_⟩
+    refine ⟨u, Subgroup.mem_sup_right (mem_zpowers u), fun b hb => ?_⟩
     have hbu : b ∈ H ∨ b * u ∈ H := by
       rcases (mem_sup_zpowers_of_sq_mem hu hu2).1 hb with h | h
       · exact Or.inl h

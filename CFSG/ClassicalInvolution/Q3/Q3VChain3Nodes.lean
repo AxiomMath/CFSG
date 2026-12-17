@@ -37,8 +37,8 @@ variable {Ω : Set (Subgroup G)} {K : Fin (m + 1) → Subgroup G} {A B : StatedS
 
 theorem NodeDataW.injA (D : NodeDataW Ω K A B pA pB) {c d : Fin (m + 1)} (hc : c ≠ Fin.last m)
     (hd : d ≠ Fin.last m) (e : pA c = pA d) : c = d := by
-  have hc' := val_lt_of_ne_last hc
-  have hd' := val_lt_of_ne_last hd
+  have hc' := Fin.val_lt_last hc
+  have hd' := Fin.val_lt_last hd
   have hm := D.hm
   have e' := congrArg Fin.val e
   by_cases h0 : c.val = 0 <;> by_cases h1 : d.val = 0

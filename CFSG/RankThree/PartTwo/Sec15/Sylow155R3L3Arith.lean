@@ -7,18 +7,6 @@ public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R3
 
-theorem even_exponent_of_two_pow_mod_three_one {f : ℕ} (h : 2 ^ f % 3 = 1) : Even f := by
-  rcases Nat.even_or_odd f with hf | ⟨m, hm⟩
-  · exact hf
-  · exfalso
-    have h4 : 4 ^ m % 3 = 1 := by
-      rw [Nat.pow_mod]
-      norm_num
-    have h2 : 2 ^ f = 4 ^ m * 2 := by
-      rw [hm, pow_succ, pow_mul]
-      norm_num
-    omega
-
 private theorem three_dvd_of_two_pow_mod_seven {f : ℕ} (h : 2 ^ f % 7 = 1) : 3 ∣ f := by
   have key : 2 ^ f = 8 ^ (f / 3) * 2 ^ (f % 3) := by
     conv_lhs => rw [← Nat.div_add_mod f 3]

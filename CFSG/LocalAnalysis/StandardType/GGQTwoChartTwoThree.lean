@@ -30,22 +30,6 @@ private theorem qTwoChartTwoThree_mem_map_toEmbedding
     exact ⟨π.symm y, hy, by simp⟩
 
 omit [Finite G] in
-private theorem qTwoChartTwoThree_mem_fixI_iff_supported
-    (ρA : Equiv.Perm (Fin (n + 1)) ≃* ↥(ggAutomizerJoin L Bs 𝒦))
-    (I : Finset (Fin (n + 1))) (b : ↥Bs) :
-    (b : G) ∈ qTwoFixI ρA I ↔
-      ∀ σ : Equiv.Perm (Fin (n + 1)), (∀ y, y ∉ I → σ y = y) →
-        (((ρA σ : ↥(ggAutomizerJoin L Bs 𝒦)) : MulAut ↥Bs) b = b) := by
-  rw [qTwoChartTwoThree_mem_fixI_iff]
-  constructor
-  · intro h σ hσ
-    exact h ⟨_, qTwoChartTwoThree_mem_symI.mpr ⟨σ, hσ, rfl⟩⟩
-  · intro h s
-    obtain ⟨σ, hσ, hσs⟩ := qTwoChartTwoThree_mem_symI.mp s.2
-    rw [← hσs]
-    exact h σ hσ
-
-omit [Finite G] in
 theorem qTwoChartTwoThree_fixI_conj
     (ρA : Equiv.Perm (Fin (n + 1)) ≃* ↥(ggAutomizerJoin L Bs 𝒦))
     (I : Finset (Fin (n + 1))) {π : Equiv.Perm (Fin (n + 1))} {g : G}
@@ -66,7 +50,7 @@ theorem qTwoChartTwoThree_fixI_conj
     let b₁ : ↥Bs := (ρA' π)⁻¹ b₀
     have hb₁app : ρA' π b₁ = b₀ := MulAut.apply_inv_self (↥Bs) (ρA' π) b₀
     have hb₁ : (b₁ : G) ∈ qTwoFixI ρA I := by
-      rw [qTwoChartTwoThree_mem_fixI_iff_supported]
+      rw [qTwoFour_mem_fixI_iff]
       intro σ hσ
       have hτ : ∀ y, y ∉ I.map π.toEmbedding → (π * σ * π⁻¹) y = y := by
         intro y hy
@@ -76,7 +60,7 @@ theorem qTwoChartTwoThree_fixI_conj
         have hσy := hσ (π.symm y) hy'
         show π (σ (π.symm y)) = y
         rw [hσy, Equiv.apply_symm_apply]
-      have hfix := (qTwoChartTwoThree_mem_fixI_iff_supported ρA (I.map π.toEmbedding) b₀).mp hb₀'
+      have hfix := (qTwoFour_mem_fixI_iff ρA (I.map π.toEmbedding) b₀).mp hb₀'
         (π * σ * π⁻¹) hτ
       have hconj : ρA' (π * σ * π⁻¹) = ρA' π * ρA' σ * (ρA' π)⁻¹ := by
         rw [map_mul, map_mul, map_inv]
@@ -111,7 +95,7 @@ theorem qTwoChartTwoThree_fixI_conj
     have hb₀val : (b₀ : G) = g * (b₁ : G) * g⁻¹ := by
       simpa only [b₀] using hg₁
     have hb₀ : (b₀ : G) ∈ qTwoFixI ρA (I.map π.toEmbedding) := by
-      rw [qTwoChartTwoThree_mem_fixI_iff_supported]
+      rw [qTwoFour_mem_fixI_iff]
       intro τ hτ
       let σ : Equiv.Perm (Fin (n + 1)) := π⁻¹ * τ * π
       have hσ : ∀ y, y ∉ I → σ y = y := by
@@ -122,7 +106,7 @@ theorem qTwoChartTwoThree_fixI_conj
         have hτy := hτ (π y) hπy
         show π⁻¹ (τ (π y)) = y
         rw [Equiv.Perm.inv_def, hτy, Equiv.symm_apply_apply]
-      have hfix := (qTwoChartTwoThree_mem_fixI_iff_supported ρA I b₁).mp hb₁fix σ hσ
+      have hfix := (qTwoFour_mem_fixI_iff ρA I b₁).mp hb₁fix σ hσ
       have hfix' : ρA' σ b₁ = b₁ := by
         simpa only [hρA' σ] using hfix
       have hmul : ρA' τ * ρA' π = ρA' π * ρA' σ := by

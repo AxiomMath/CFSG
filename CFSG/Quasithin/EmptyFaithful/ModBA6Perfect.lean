@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.VolIAltCoverSix
 public import CFSG.Quasithin.EmptyFaithful.ModA6Core
 public import CFSG.Quasithin.EmptyFaithful.ModBA7Core
 public import CFSG.Quasithin.EmptyFaithful.ModBA6Sub
+import CFSG.Mathlib.Basic.Complex.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,21 +14,6 @@ namespace CFSG.Quasithin
 namespace ModB
 
 open Equiv Equiv.Perm Subgroup CFSG.Quasithin CFSG.Quasithin.G6
-
-private theorem card_modEq_fixed_prime6 {p : ℕ} [hp : Fact p.Prime] {α : Type*} [Finite α] (f : α → α)
-    (hf : f^[p] = id) : Nat.card α ≡ Nat.card {a // f a = a} [MOD p] := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  let g : Function.End α := f
-  have h5 : g ^ p ^ 1 = (1 : Function.End α) := by
-    rw [pow_one]
-    funext a
-    exact congrFun hf a
-  have h := Equiv.Perm.card_fixedPoints_modEq (α := α) (f := g) (p := p) (n := 1) h5
-  have e : Nat.card {a // f a = a} = Nat.card ↑(Function.fixedPoints g) :=
-    Nat.card_congr (Equiv.refl _)
-  rw [e, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  exact h
 
 section Orbit
 
@@ -77,7 +64,7 @@ private theorem card_modEq_set6 [Finite Ω] {p : ℕ} [Fact p.Prime] (S : Set Ω
     apply Subtype.ext
     rw [key, hg, one_smul]
     rfl
-  have h := card_modEq_fixed_prime6 f hf
+  have h := card_modEq_fixed_prime f hf
   have e : Nat.card {a : S // f a = a} = (S ∩ MulAction.fixedBy Ω g).ncard := by
     rw [← Nat.card_coe_set_eq]
     refine Nat.card_congr
@@ -451,11 +438,6 @@ private theorem exists_orbit_six (hW2 : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card 
         ← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq, h36, h36'] at h2
       omega
 
-private theorem neg_one_ne_one' : (-1 : ℂˣ) ≠ 1 := by
-  intro h
-  have := congrArg (fun u : ℂˣ => (u : ℂ)) h
-  norm_num at this
-
 private def sumHom6 : PermMod 6 →* Multiplicative (ZMod 2) where
   toFun x := Multiplicative.ofAdd (∑ i, Multiplicative.toAdd x i)
   map_one' := by simp
@@ -590,8 +572,8 @@ private theorem no_orbit_six (hW2 : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W = 
       refine MonoidHom.ext fun w => ?_
       rcases hcc_val 0 w with h0 | h0 <;> rcases hcc_val 1 w with h1 | h1
       · rw [h0, h1]
-      · exact absurd ((hcon w).mp h0) (by rw [h1]; exact neg_one_ne_one')
-      · exact absurd ((hcon w).mpr h1) (by rw [h0]; exact neg_one_ne_one')
+      · exact absurd ((hcon w).mp h0) (by rw [h1]; exact neg_one_units_ne)
+      · exact absurd ((hcon w).mpr h1) (by rw [h0]; exact neg_one_units_ne)
       · rw [h0, h1]
     have hw1 : Φ₀ w ≠ 1 := fun h => by
       have h0 := congrArg (fun x : PermMod 6 => Multiplicative.toAdd x 0) h

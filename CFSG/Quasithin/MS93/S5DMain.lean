@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S5DBase
 public import CFSG.Quasithin.MS93.S5CMain
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -16,21 +18,6 @@ section Transv
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G} {k : ℕ} {F : Type} [Field F]
   [Fintype F] {a : ↥M →* ↥(StatedSp 2 F)}
-
-theorem commute_of_vec_fixed (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
-    (nv : S5.NatVec M T L a) {y m : G} (hyU : y ∈ Uq M T L) (hm : m ∈ M)
-    (hfix : MSP.mat (a ⟨m, hm⟩) *ᵥ nv.vec ⟨y, hyU⟩ = nv.vec ⟨y, hyU⟩) : m * y = y * m := by
-  have hlift := (sp4Lift_holds G M T L h k F _ _ a hd).2.2
-  have hUn : M ≤ Subgroup.normalizer (Uq M T L : Set G) := le_normalizer_Uq h.le_normalizer
-  have hmy : m * y * m⁻¹ ∈ Uq M T L := (Subgroup.mem_normalizer_iff.1 (hUn hm) y).1 hyU
-  have hvec := nv.vec_conj ⟨m, hm⟩ ⟨y, hyU⟩ hmy
-  have h0 : m * y * m⁻¹ * y⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
-    have : nv.vec (⟨m * y * m⁻¹, hmy⟩ * (⟨y, hyU⟩ : ↥(Uq M T L))⁻¹) = 0 := by
-      rw [nv.vec_mul, nv.vec_inv, hvec, hfix, add_neg_cancel]
-    exact (nv.vec_eq_zero_iff _).1 this
-  have := hlift m hm y hyU h0
-  calc m * y = m * y * m⁻¹ * m := by group
-    _ = y * m := by rw [this]
 
 theorem exists_xPoint_sup_le (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F a)
     {E Q : Subgroup G} (hET : E ≤ T) (hEQ : E ≤ Q) (hTQ : T ≤ Subgroup.normalizer (Q : Set G))
@@ -84,12 +71,12 @@ theorem exists_xPoint_sup_le (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F a)
     rw [show MSP.commSp (S5.imSp a E) = s from hcomm] at hvy
     rw [Subgroup.mem_centralizer_iff]
     intro t' ht'
-    exact commute_of_vec_fixed h hd nv hyU (h.le ht')
+    exact S5C.commute_of_vec_fixed h hd nv hyU (h.le ht')
       (hall _ hvy _ ⟨⟨t', h.le ht'⟩, Subgroup.mem_subgroupOf.2 ht', rfl⟩)
   set s' := s.map (Matrix.mulVecLin (MSP.mat (a t))) with hs'
   obtain ⟨xs, hxs, rfl⟩ := MSP.exists_eq_span_of_isPoint hs
-  have hs'eq : s' = F ∙ (MSP.mat (a t) *ᵥ xs) := map_span_mat (a t) xs
-  have hs'p : MSP.IsPoint s' := hs'eq ▸ MSP.isPoint_span (mat_mulVec_ne_zero (a t) hxs)
+  have hs'eq : s' = F ∙ (MSP.mat (a t) *ᵥ xs) := S5.map_span_eq (a t) xs
+  have hs'p : MSP.IsPoint s' := hs'eq ▸ MSP.isPoint_span (S59.mulVec_ne_zero (a t) hxs)
   have hEa : S5.imSp a E = MSP.xPoint (F ∙ xs) :=
     Subgroup.eq_of_le_of_card_ge hEs (by rw [MSP.card_xPoint hs, hNF]; exact hEc)
   refine ⟨F ∙ xs, s', hs, hs'p, fun he => hts he.symm, sup_le ?_ ?_⟩
@@ -118,31 +105,31 @@ theorem exists_xPoint_sup_le_gp (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F a
   have hLn := h.L_subgroupOf_normal
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
   have hEE : E = (E.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-    (map_conj_map_conj_inv E g).symm
+    (conj_inv_conj E g).symm
   have hQQ : Q = (Q.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-    (map_conj_map_conj_inv Q g).symm
+    (conj_inv_conj Q g).symm
   rw [hEE, hQQ] at hEQ
   rw [hEE] at hE hrel hEc hRT
   rw [hQQ] at hQ hTQ
   rw [PU.qv_smul, map_conj_le_map_conj_iff, puAmalgam.qv_baseB] at hE hQ
-  obtain ⟨E₀, hE₀T, hE₀M, hE₀⟩ := S5B.exists_eq_imM h.le hE
-  obtain ⟨Q₀, hQ₀T, hQ₀M, hQ₀⟩ := S5B.exists_eq_imM h.le hQ
+  obtain ⟨E₀, hE₀T, hE₀M, hE₀⟩ := S5.exists_eq_imM h.le hE
+  obtain ⟨Q₀, hQ₀T, hQ₀M, hQ₀⟩ := S5.exists_eq_imM h.le hQ
   rw [hE₀] at hrel hEc hRT hEQ
   rw [hQ₀] at hTQ hEQ ⊢
   rw [map_conj_le_map_conj_iff, imM_le_imM_iff h.le hE₀M] at hEQ
   have hTT : ((imM h.le T).map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom =
       imM h.le T := by
-    have := map_conj_map_conj_inv (imM h.le T) g⁻¹
+    have := conj_inv_conj (imM h.le T) g⁻¹
     rwa [inv_inv] at this
   rw [puAmalgam.qv_smul_baseB, le_normalizer_map_conj_iff, hTT] at hTQ
-  have hTQ₀ := S5C.le_normalizer_of_imM h.le h.le hQ₀M hTQ
-  rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, PU.centralizer_map_mulEquiv,
+  have hTQ₀ := S512T.le_normalizer_of_imM h.le h.le hQ₀M hTQ
+  rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, centralizer_map_mulEquiv_toMonoidHom,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
-    S5B.relIndex_centralizer_imM h.le hUM hE₀M] at hrel
+    relIndex_centralizer_imM_eq h.le hUM hE₀M] at hrel
   rw [PU.qv_smul, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
-    S5B.qv_baseA_eq h, S5B.relIndex_imM h.le hE₀M, ← hd.card_imSp h hE₀T] at hEc
+    S5.qv_baseA_eq h, S33.relIndex_imM h.le hE₀M, ← hd.card_imSp h hE₀T] at hEc
   rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, ← Subgroup.map_commutator,
-    puAmalgam.qv_smul_baseB, PU.centralizer_map_mulEquiv, map_conj_le_map_conj_iff,
+    puAmalgam.qv_smul_baseB, centralizer_map_mulEquiv_toMonoidHom, map_conj_le_map_conj_iff,
     ← imM_commutator h.le hUM hE₀M] at hRT
   have hRT₀ : ¬ ⁅Uq M T L, E₀⁆ ≤ Subgroup.centralizer (T : Set G) := by
     intro hle
@@ -270,7 +257,7 @@ theorem false_of_two (h32 : S32) (hd : S5.IsSp4Data M T L 1 F a)
   have hQmap : (Qv _ (P (2 * i + 2))).map (MulAut.conj g⁻¹).toMonoidHom =
       Qv _ (x • baseA (puAmalgam h.le)) := by
     rw [hQγ2]
-    have := map_conj_map_conj_inv (Qv _ (x • baseA (puAmalgam h.le))) g⁻¹
+    have := conj_inv_conj (Qv _ (x • baseA (puAmalgam h.le))) g⁻¹
     rwa [inv_inv] at this
   rw [hQmap] at hX
   exact false_of_base h (by omega) hd (h32 G M T L h).2.1 hXU hl hTl hJl hx hQα hQδ hidx' hcase0

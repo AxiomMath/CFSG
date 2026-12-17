@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1429SubCore
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcTwistedE6
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H1429SubRed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -130,7 +132,7 @@ theorem false_of_root {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finite K]
   have hα : orderOf α = 3 := by rw [hαdef, MulEquiv.orderOf_eq]; exact hβ
   have hout' : α ∉ CFSG.HardMathSupport.Solomon.LocalBalance.innerAut
       (graphFixedRootGroup TwistTag.E6 K σ.toRingHom) := fun hin =>
-    hout ((congr_mem_range_conj_iff θ β).1 hin)
+    hout ((congr_mem_range_iff θ β).1 hin)
   have hαp : α ^ 3 = 1 := by rw [← hα]; exact pow_orderOf_eq_one α
   have hK2f : Nat.card K = 3 ^ (2 * f) := by rw [hK, ← pow_mul, mul_comm]
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, hΘ, -, hker, -, hcube, -⟩, -, -, -, -, -⟩ :=
@@ -151,7 +153,7 @@ theorem false_of_root {f : ℕ} (hf : 1 ≤ f) (K : Type) [Field K] [Finite K]
   obtain ⟨fr, hfr, -⟩ := finite_field_automorphism_fixed_field_cardinality hℓ
     (by omega : 1 ≤ 2 * f) hK2f
   obtain ⟨κ, hκ⟩ : ∃ κ : K ≃+* K, ∀ c, κ c = c ^ 3 ^ (2 * d) :=
-    ⟨fr ^ (2 * d), fun c => ringAut_pow_apply_of_frobenius hfr (2 * d) c⟩
+    ⟨fr ^ (2 * d), fun c => pow_apply_eq_pow_of_frobenius hfr (2 * d) c⟩
   have hKdp : Nat.card K = 3 ^ (2 * d * 3) := by rw [hK2f, mul_assoc, hdp]
   have hσdp : ∀ c, σ c = c ^ 3 ^ (d * 3) := fun c => by rw [hσ, hdp]
   have hrsβ : (β ^ r) ^ s = β := by
@@ -194,7 +196,7 @@ theorem i1429SubTwE6_holds : I1429SubLieAt SubIsTwE6 := by
       CFSG.TauCetiBridge.Twisted.twistedBridge_twistedE6 q hv (by omega) (by decide) e⟩
   obtain ⟨K, _, _, σ, hcard, hσ, ⟨e'⟩⟩ := exists_mulEquiv_graphFixedRootGroup_E6 hchev
   rw [hq3] at hcard hσ
-  exact false_of_root q.exponent_pos K hcard σ hσ e' hord hout hI (I1431Z.card_eq_of_u4two hU)
+  exact false_of_root q.exponent_pos K hcard σ hσ e' hord hout hI (CatB.U48.card_of_isU4two hU)
 
 end CFSG.LocalAnalysis.GLTheoremA
 

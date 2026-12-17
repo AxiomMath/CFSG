@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Foote82.T66.CaseIIRefl
 import CFSG.CGT.Foote82.T66.Overgroup
 import CFSG.GroupTheory.PGroup.RankTwoCommute
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -29,13 +30,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
   {G L : Subgroup (GLV V)} {z : GLV V} {v : V} {H₁ : Subgroup (GLV V)}
   {ψ : ↥H₁ ≃* ↥(orthogonalMinus 2 (ZMod 2) 1 1)}
 
-theorem card_alternatingGroup_six : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  have h := two_mul_card_alternatingGroup (α := Fin 6)
-  rw [Fintype.card_perm, Fintype.card_fin] at h
-  rw [Nat.card_eq_fintype_card]
-  have : Nat.factorial 6 = 720 := by decide
-  omega
-
 @[expose] noncomputable def psiGL (ψ : ↥H₁ ≃* ↥(orthogonalMinus 2 (ZMod 2) 1 1)) :
     ↥H₁ →* GL I6 (ZMod 2) :=
   (orthogonalMinus 2 (ZMod 2) 1 1).subtype.comp ψ.toMonoidHom
@@ -57,11 +51,11 @@ theorem L_le_H₁ : L ≤ H₁ := c.data.L_le
 
 theorem isQuasisimple_L : CFSG.Open.IsQuasisimple ↥L := c.std.extremal.setup.component.2.2
 
-theorem L_perfect : ⁅L, L⁆ = L := commutator_eq_self_of_isQuasisimple c.isQuasisimple_L
+theorem L_perfect : ⁅L, L⁆ = L := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple c.isQuasisimple_L
 
 theorem card_L : Nat.card ↥L = 360 := by
   obtain ⟨e⟩ := c.data.L_iso
-  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_six]
+  rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 theorem mem_XL_iff {x : GL I6 (ZMod 2)} :
     x ∈ XL L ψ ↔ ∃ (ℓ : GLV V) (hℓ : ℓ ∈ L), psiGL ψ ⟨ℓ, c.L_le_H₁ hℓ⟩ = x := by

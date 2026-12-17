@@ -172,7 +172,7 @@ theorem exists_moving_of_not_centralizes_sylow {p : ℕ} [Fact p.Prime] {A L : S
       have : (⟨x, hx⟩ : X) ∈ B.subgroupOf X := by rw [h]; exact Subgroup.mem_top _
       exact this
     have : Group.IsNilpotent X := hXp.isNilpotent
-    obtain ⟨⟨g, hgX⟩, hgN, hgB⟩ := IsConcreteLE.exists_of_lt
+    obtain ⟨⟨g, hgX⟩, hgN, hgB⟩ := exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent (B.subgroupOf X) hBlt)
     apply hgB
     rw [Subgroup.mem_subgroupOf]

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.MS93.S33DSp
 public import CFSG.Quasithin.MS93.S33XMain
 public import CFSG.Quasithin.MS93.S5Q2V
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -400,7 +404,7 @@ theorem d_core [CharP F 2] {k : ℕ} (hk : 1 ≤ k) (hcard : Fintype.card F = 2 
         Subgroup.normalizer (Z' : Set G) := fun u hu =>
       CFSG.centralizer_le_normalizer Z' (Subgroup.mem_centralizer_iff.2 fun z hz =>
         xq_comm (hZ'Zq hz).1 (h.Uq_le_Xq hu.1))
-    obtain ⟨u, hu, z, hz, rfl⟩ := exists_mul_of_mem_sup_normalizer hZn (hAhi ha)
+    obtain ⟨u, hu, z, hz, rfl⟩ := mem_sup_of_normalizer hZn (hAhi ha)
     obtain ⟨w, hw⟩ := hψs ⟨u, hu.1⟩
     have hwu : ((ψ w : ↥(Uq M T L)) : G) = u := by rw [hw]
     refine ⟨w, hUt' w (hwu ▸ hu.2), fun y hy => ?_⟩
@@ -532,7 +536,7 @@ theorem d_main (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     have hle := (zm_le_xm _ h20 hb (hc.isMVtx_right _ h20)).trans
       (xm_le_qv_geo_one _ h20 hb hC hc)
     have hadj := adj_geo_one_of_isCritical _ hb hc
-    exact (isPGroup_qv _ h20 ((isMVtx_iff_of_adj _ hadj).1 (isMVtx_baseA _))).to_le hle
+    exact (isPGroup_qv _ h20 ((isMVtx_iff_of_adj _ hadj).1 (PU.isMVtx_baseA _))).to_le hle
   have hk2 : (2 ^ k) ^ 2 ≠ 2 ^ k := by
     have : 2 ≤ 2 ^ k := Nat.le_self_pow (by have := hd.1; omega) 2
     intro h'
@@ -557,7 +561,7 @@ theorem d_main (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
       exact absurd (le_antisymm (Nat.le_self_pow (by norm_num) _) h1).symm hk2
   obtain ⟨p₀, hp₀, rfl⟩ := MSP.exists_eq_span_of_isPoint hp
   set Y' := Y.map (MulAut.conj g⁻¹).toMonoidHom with hY'
-  have hYY : Y = Y'.map (MulAut.conj g).toMonoidHom := (map_conj_map_conj_inv Y g).symm
+  have hYY : Y = Y'.map (MulAut.conj g).toMonoidHom := (conj_inv_conj Y g).symm
   set A' := XM (puAmalgam h.le) (baseA _) ⊓ Qv _ μ with hA'
   have hAA : critA (puAmalgam h.le) (baseA _) α' = A'.map (MulAut.conj g).toMonoidHom := by
     rw [critA, hA', Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ← xm_smul, ← qv_smul, hgα,
@@ -571,7 +575,7 @@ theorem d_main (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
   have hY'R : Y' ≤ Subgroup.centralizer
       ((⁅ZM (puAmalgam h.le) μ, ZM (puAmalgam h.le) (baseA _)⁆ :
         Subgroup (puAmalgam h.le).Universal) : Set (puAmalgam h.le).Universal) := by
-    rw [← map_conj_le_map_conj_iff g, ← hYY, ← PU.centralizer_map_mulEquiv, ← hRR]
+    rw [← map_conj_le_map_conj_iff g, ← hYY, ← centralizer_map_mulEquiv_toMonoidHom, ← hRR]
     exact hYR
   have hY'M : Y' ≤ imM h.le M := hY'T.trans (imM_mono h.le h.le)
   have hXim : imM h.le (Xq M) = XM (puAmalgam h.le) (baseA _) := by
@@ -661,7 +665,7 @@ theorem d_main (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     have huQ := (hK21 hu).2
     refine (mem_pre_iff h.le ⟨u, huM⟩).2 ⟨?_, ?_⟩
     · rw [← hXim]
-      exact (ofA_mem_imM_iff h.le _).2 (h.Uq_le_Xq hu.1)
+      exact (S512N.ofA_mem_imM_iff h.le _).2 (h.Uq_le_Xq hu.1)
     · exact (mem_pre_iff h.le ⟨u, huM⟩).1 huQ
   have hMM : ⁅M, M⁆ ≤ M := commutator_le_left_of_le_normalizer Subgroup.le_normalizer
   have hAYqM : ⁅Aq, Yq⁆ ≤ M := (Subgroup.commutator_mono hAqM hYqM).trans hMM
@@ -721,7 +725,7 @@ theorem d_main (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     have hxX : x ∈ Xq M := by
       have := hx'.1
       rw [← hXim] at this
-      exact (ofA_mem_imM_iff h.le _).1 this
+      exact (S512N.ofA_mem_imM_iff h.le _).1 this
     have hxC : x ∈ Subgroup.centralizer (F₀ : Set G) :=
       hpreQ ((mem_pre_iff h.le ⟨x, hxM⟩).2 hx'.2)
     have hxUC : x ∈ Uq M T L ⊔ (Zq M L ⊓ Subgroup.centralizer (M : Set G)) := by
@@ -746,7 +750,7 @@ theorem d_main (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
         ((Zq M L ⊓ Subgroup.centralizer (M : Set G) : Subgroup G) : Set G) := fun u hu =>
       CFSG.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun z hz =>
         (Subgroup.mem_centralizer_iff.1 hz.2 u (Uq_le h.L_le hu)).symm)
-    obtain ⟨u, hu, z, hz, rfl⟩ := exists_mul_of_mem_sup_normalizer hZn hxUC
+    obtain ⟨u, hu, z, hz, rfl⟩ := mem_sup_of_normalizer hZn hxUC
     have hzC : z ∈ Subgroup.centralizer (F₀ : Set G) := Subgroup.mem_centralizer_iff.mpr
       fun f hf => (Subgroup.mem_centralizer_iff.mp hz.2 f (hF₀M hf))
     have huC : u ∈ Subgroup.centralizer (F₀ : Set G) := by

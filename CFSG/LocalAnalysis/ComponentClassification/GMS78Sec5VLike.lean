@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5VLikeField
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -52,13 +54,13 @@ theorem commMap_eq_of_commMap_eq {Λ : AddSubgroup K} {x y : K × K × K}
 @[expose] def lineHom (a : ℕ) (c : K) (x : K × K × K) : K →+ K where
   toFun r := commMap a c x (0, r, 0)
   map_zero' := by rw [commMap_snd]; simp
-  map_add' r r' := by rw [commMap_snd, commMap_snd, commMap_snd, mul_add, add_pow_two_pow]; ring
+  map_add' r r' := by rw [commMap_snd, commMap_snd, commMap_snd, mul_add, frob_add]; ring
 
 @[expose] def fstHom (a : ℕ) (c : K) (x : K × K × K) : K →+ K where
   toFun u := commMap a c x (u, 0, 0)
   map_zero' := by rw [commMap_fst]; simp
   map_add' u u' := by
-    rw [commMap_fst, commMap_fst, commMap_fst, add_mul, add_pow_two_pow, add_pow_two_pow]
+    rw [commMap_fst, commMap_fst, commMap_fst, add_mul, frob_add, frob_add]
     ring
 
 structure Hyp (a : ℕ) (c e : K) (Λ : AddSubgroup K) (E : AddSubgroup (K × K × K)) : Prop where
@@ -120,10 +122,6 @@ theorem two_pow_lt_card (h : Hyp a c e Λ E) : 2 ^ (a + 1) < (Finset.univ : Fins
   rw [Finset.card_univ, h.card]
   exact Nat.pow_lt_pow_right (by norm_num) (by have := h.one_le; omega)
 
-omit [Fintype K] in
-theorem eq_of_add_eq_zero' {x y : K} (h : x + y = 0) : x = y := by
-  rw [eq_neg_of_add_eq_zero_left h, CharTwo.neg_eq]
-
 theorem commMap_eq_mul_of_c_eq_zero (h : Hyp a 0 e Λ E) {x y : K × K × K} (hx : x ∈ E)
     (hy : y ∈ E) (hx0 : x ≠ 0) (hy0 : y ≠ 0) (hxs : x.2.2 ≠ 0) {z : K × K × K}
     (hz : z.2.2 ∈ Λ) : commMap a 0 y z = (y.2.2 / x.2.2) * commMap a 0 x z := by
@@ -160,7 +158,7 @@ theorem thd_eq_zero_of_c_eq_zero (h : Hyp a 0 e Λ E) : ∀ x ∈ E, x.2.2 = 0 :
       have hq := h.sq y hy
       simp only [sqMap, hy1, zero_mul, zero_pow (Nat.succ_ne_zero _), zero_add] at hq
       have h2 : e + y.2.2 = 0 := (mul_eq_zero.mp hq).resolve_right (h.snd_ne_zero hy hy0)
-      exact (eq_of_add_eq_zero' h2).symm
+      exact (char_two_cancel h2).symm
     exact hxs (h.eq_zero_of_const (fun z => z.2.2) (fun _ _ => rfl) fun y hy hy0 => by
       simp only [hse y hy hy0, hse x hx hx0])
   ·
@@ -205,7 +203,7 @@ theorem fst_eq_zero_of_c_eq_zero (h : Hyp a 0 e Λ E) : ∀ x ∈ E, x.1 = 0 := 
       exact hxu hv.1
     · have hfix : (y.1 / x.1) ^ 2 ^ (a + 1) = y.1 / x.1 := by
         rw [div_pow, div_eq_div_iff (pow_ne_zero _ hxu) hxu]
-        linear_combination (eq_of_add_eq_zero' hyx).symm
+        linear_combination (char_two_cancel hyx).symm
       rcases eq_zero_or_one_of_pow_two_pow_eq h.card (by have := h.one_le; omega)
         (coprime_a_succ a) hfix with h0 | h1
       · exact absurd (div_eq_zero_iff.mp h0) (by simp [hyu, hxu])
@@ -307,7 +305,7 @@ theorem fst_ne_zero_of_c_ne_zero (h : Hyp a c e Λ E) (hc : c ≠ 0) {x : K × K
       have hq := h.sq y hy0
       simp only [sqMap, hy y hy0 hy1, zero_mul, zero_pow (Nat.succ_ne_zero _), zero_pow hσ0,
         mul_zero, zero_add] at hq
-      exact (eq_of_add_eq_zero' ((mul_eq_zero.mp hq).resolve_right
+      exact (char_two_cancel ((mul_eq_zero.mp hq).resolve_right
         (h.snd_ne_zero hy0 hy1))).symm
     exact hxs (h.eq_zero_of_const (fun z => z.2.2) (fun _ _ => rfl) fun y hy hy0 => by
       simp only [hse y hy hy0, hse x hx hx0])
@@ -481,7 +479,7 @@ theorem false_of_c_ne_zero (h : Hyp a c e Λ E) (hc : c ≠ 0)
       by_cases hr0 : r = 0
       · exact Or.inl hr0
       · refine Or.inr (eq_of_pow_two_pow_mul_eq h.one_le h.card hr0 hω0' ?_)
-        have hr' : c * x.1 ^ 2 ^ a * r ^ 2 ^ a = x.2.2 * r := eq_of_add_eq_zero' (by
+        have hr' : c * x.1 ^ 2 ^ a * r ^ 2 ^ a = x.2.2 * r := char_two_cancel (by
           linear_combination hr)
         have hr'' : r ^ 2 ^ a = x.2.2 / (c * x.1 ^ 2 ^ a) * r := by
           rw [div_mul_eq_mul_div, eq_div_iff hcx]
@@ -529,7 +527,7 @@ theorem false_of_c_ne_zero (h : Hyp a c e Λ E) (hc : c ≠ 0)
       have hsy : y.2.2 = τ * x.2.2 := by
         refine mul_right_cancel₀ hω0' ?_
         have h1 : c * y.1 ^ 2 ^ a * ω ^ 2 ^ a = y.2.2 * ω :=
-          eq_of_add_eq_zero' (by linear_combination hyω)
+          char_two_cancel (by linear_combination hyω)
         rw [← hτx] at h1
         linear_combination -h1 + τ * hxω
       have hline : ∀ r, lineHom a c y r = τ * lineHom a c x r := by

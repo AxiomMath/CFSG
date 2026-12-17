@@ -133,7 +133,7 @@ theorem naOperators_comm [Nontrivial N]
       rw [map_mul]
       exact 𝒞.mul_mem ihx ihy
   let σh : Γ → ↥𝒞 →ₐ[K] ↥𝒞 := fun g =>
-    ((naActConj K g).toAlgHom.comp 𝒞.val).codRestrict 𝒞 (fun c => hconjmem g c c.2)
+    ((naActConj K g).toAlgHom.comp 𝒞.val).codRestrict 𝒞 (fun c => by exact hconjmem g c c.2)
   have hσh : ∀ (g : Γ) (c : ↥𝒞), ((σh g c : ↥𝒞) : Module.End K X) = naActConj K g c :=
     fun g c => rfl
   let σe : Γ → (↥𝒞 ≃ₐ[K] ↥𝒞) := fun g =>

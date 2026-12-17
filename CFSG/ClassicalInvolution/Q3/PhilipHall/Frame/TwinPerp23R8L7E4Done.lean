@@ -207,9 +207,9 @@ theorem p23_sec_coreT {n : ℕ} (hT : Thm4RTwinBelow 3 n)
   have hK₀ : tightCore R ∈ Om R := CoreAssembly.mem_conjClass_self _
   have hK'Ω : K' ∈ Om R := hc.std.hK'.1
   have hP₀X : P₀ ≤ rLayerSub (Om R) V :=
-    le_rLayerSub_of_mem (mem_RSet_of_isSylow2In hK₀ hP₀) hP₀C
+    F7C.le_rLayerSub (mem_RSet_of_isSylow2In hK₀ hP₀) hP₀C
   have hP₀'X : P₀' ≤ rLayerSub (Om R) V :=
-    le_rLayerSub_of_mem (mem_RSet_of_isSylow2In hK'Ω hP₀') hP₀'C
+    F7C.le_rLayerSub (mem_RSet_of_isSylow2In hK'Ω hP₀') hP₀'C
   obtain ⟨hKb, hKb', hne', ⟨zb, hzb, hzb'⟩, hperp, hperp'⟩ :=
     p23_twin_pair_of_sylow hc hL hP₀ hP₀' hP₀C hP₀'C
   have ha2 := mk_sq hZd hZd.he heX

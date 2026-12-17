@@ -10,10 +10,6 @@ open CFSG.RankThree.PartTwo.Sec21.FF79
 
 variable {G : Type} [Group G]
 
-theorem conjBy_zpowers (g b : G) :
-    conjBy g (Subgroup.zpowers b) = Subgroup.zpowers (g * b * g⁻¹) :=
-  MonoidHom.map_zpowers _ _
-
 theorem conjLines_eq [Finite G] {b : G} {L B : Subgroup G} {b₁ b₂ b₃ : G}
     (hB : FF81Basis b L B b₁ b₂ b₃) :
     ConjLines B b = {D | ∃ n ∈ Nor B, conjBy n (Subgroup.zpowers b) = D} := by
@@ -22,7 +18,7 @@ theorem conjLines_eq [Finite G] {b : G} {L B : Subgroup G} {b₁ b₂ b₃ : G}
   refine ⟨fun hD => hB.fus D hD, ?_⟩
   rintro ⟨n, hn, rfl⟩
   refine ⟨?_, n, rfl⟩
-  rw [conjBy_zpowers, Subgroup.zpowers_le]
+  rw [S36.conjBy_zp, Subgroup.zpowers_le]
   exact (Subgroup.mem_normalizer_iff.mp hn b).mp hbB
 
 theorem ff81_3_3 :
@@ -40,7 +36,7 @@ theorem ff81_3_3 :
       exact hsub n hn _ rfl
     · obtain ⟨c, hcN, hc0, hc1, hc2, hc3⟩ := hex.1.2.2.2.2
       have hmem : ∀ n ∈ Nor B, Subgroup.zpowers (n * b * n⁻¹) ∈ ConjLines B b := fun n hn => by
-        rw [hset, ← conjBy_zpowers]
+        rw [hset, ← S36.conjBy_zp]
         exact ⟨n, hn, rfl⟩
       intro D hD
       rcases hD with rfl | rfl | rfl | rfl

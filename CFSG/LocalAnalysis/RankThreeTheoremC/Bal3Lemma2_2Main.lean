@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Bal3Lemma2_1Main
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Bal3Lemma2_2Self
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Bal3Lemma2_1CaseA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,7 +22,7 @@ theorem ExtremalObstruction.isSylowOf_centralizer (hS : Setting G) (hD1 : Theore
     CFSG.ABGLocalTools.IsSylowOf p D (centralizer (D : Set G)) :=
   (hext.isSylowOf_centralizer_iff hS hD1 hp hPD hDab
     ((centralizer_le (Set.singleton_subset_iff.mpr hzD)).trans
-      ((centralizer_singleton_le_normalizer_zpowers z).trans hN₀M)) hzD hz1 hzc hN₀M).mpr
+      ((ggCentralizer_le_normalizer_zpowers z).trans hN₀M)) hzD hz1 hzc hN₀M).mpr
     (hext.inf_centralizer_le_self hS hD1 hp hPD hDab hzD hz1 hzc hN₀M)
 
 theorem bal3Residue_of_setting (hS : Setting G) (hD1 : TheoremD1 G) : Bal3Residue G :=

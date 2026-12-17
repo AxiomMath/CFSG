@@ -26,7 +26,7 @@ theorem conj_one_add_of_alt {N : Matrix ι ι K}
     (1 + polMat Q w w) * (1 + N) * (1 + polMat Q w w) = 1 + N + cTwoX Q (N *ᵥ w) w := by
   have hsq : (1 + polMat Q w w) * (1 + polMat Q w w) = 1 := by
     rw [Matrix.add_mul, Matrix.one_mul, Matrix.mul_add, Matrix.mul_one, polMat_self_mul_self,
-      add_zero, add_assoc, matrix_add_self, add_zero]
+      add_zero, add_assoc, matrix_add_self_wedge, add_zero]
   calc (1 + polMat Q w w) * (1 + N) * (1 + polMat Q w w)
       = (1 + polMat Q w w) * (1 + polMat Q w w) +
         (1 + polMat Q w w) * N * (1 + polMat Q w w) := by noncomm_ring
@@ -191,7 +191,7 @@ theorem commutant_typeC_orth [Finite K] (hQ : Q.polarBilin.Nondegenerate)
   have hinv : ∀ w : ι → K, (((sqZeroGL (polMat Q w w) (polMat_self_mul_self w))⁻¹ : GL ι K) :
       Matrix ι ι K) = 1 + polMat Q w w := fun w => by
     show 1 - polMat Q w w = 1 + polMat Q w w
-    rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (matrix_add_self _)]
+    rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (matrix_add_self_wedge _)]
   have hF1 : ∀ a, Q.polarBilin a z = 0 → Q a = 1 →
       (X : Matrix ι ι K) * cTwoX Q (N *ᵥ a) a = cTwoX Q (N *ᵥ a) a * X := by
     intro a haz ha
@@ -256,13 +256,13 @@ theorem commutant_typeC_orth [Finite K] (hQ : Q.polarBilin.Nondegenerate)
         exact even_rank_cTwoX hQ w k
     have hSi : ((S⁻¹ : GL ι K) : Matrix ι ι K) = 1 + cTwoX Q w k := by
       show 1 - cTwoX Q w k = 1 + cTwoX Q w k
-      rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (matrix_add_self _)]
+      rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (matrix_add_self_wedge _)]
     have hg : ((S * M * S⁻¹ : GL ι K) : Matrix ι ι K) = 1 + N +
         (cTwoX Q (N *ᵥ w) k + Q.polarBilin w (N *ᵥ w) • polMat Q k k) := by
       rw [Units.val_mul, Units.val_mul, hSi, hS, coe_sqZeroGL, hMN]
       have hsq : (1 + cTwoX Q w k) * (1 + cTwoX Q w k) = 1 := by
         rw [Matrix.add_mul, Matrix.one_mul, Matrix.mul_add, Matrix.mul_one, hXX, add_zero,
-          add_assoc, matrix_add_self, add_zero]
+          add_assoc, matrix_add_self_wedge, add_zero]
       calc (1 + cTwoX Q w k) * (1 + N) * (1 + cTwoX Q w k)
           = (1 + cTwoX Q w k) * (1 + cTwoX Q w k) +
             (1 + cTwoX Q w k) * N * (1 + cTwoX Q w k) := by noncomm_ring
@@ -280,7 +280,9 @@ theorem commutant_typeC_orth [Finite K] (hQ : Q.polarBilin.Nondegenerate)
   have hrk : N.rank = 2 ∨ 4 ≤ N.rank := by
     have hr0 : N.rank ≠ 0 := fun h => by
       have h1 : N *ᵥ x₁ ∈ LinearMap.range N.mulVecLin := ⟨x₁, rfl⟩
-      rw [Submodule.finrank_eq_zero.mp h] at h1
+      have h2 : Module.finrank K (LinearMap.range N.mulVecLin) = 0 := by
+        rw [Matrix.finrank_range_mulVecLin]; exact h
+      rw [Submodule.finrank_eq_zero.mp h2] at h1
       rw [hy₁, (Submodule.mem_bot K).mp h1, QuadraticMap.map_zero] at hQy₁
       exact zero_ne_one hQy₁
     obtain ⟨r, hr⟩ := hev'
@@ -408,7 +410,7 @@ theorem exists_conj_eq_betaT [Finite K] (hQ : Q.polarBilin.Nondegenerate)
       (d : Matrix ι ι K) * N * ((d⁻¹ : GL ι K) : Matrix ι ι K) = betaT Q.polarBilin N z l := by
   have hBs : ∀ a b, Q.polarBilin a b = Q.polarBilin b a := polarBilin_comm Q
   have hNE : N = TypeCData.e₁ Q N z y' + cTwoT Q (N *ᵥ y') z 1 := by
-    rw [TypeCData.e₁, add_assoc, matrix_add_self, add_zero]
+    rw [TypeCData.e₁, add_assoc, matrix_add_self_wedge, add_zero]
   have hTl : betaT Q.polarBilin N z l = l • TypeCData.e₁ Q N z y' + cTwoT Q (N *ᵥ y') z l := by
     have h1 := hd.factor hN hiso l
     rw [Matrix.add_mul, Matrix.one_mul, Matrix.mul_add, Matrix.mul_one, Matrix.smul_mul,

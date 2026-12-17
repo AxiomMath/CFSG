@@ -36,34 +36,15 @@ theorem mem_sup2 {H K : Subgroup Y} (hc : Commutes H K) {x : Y} (hx : x ∈ H �
     (fun k hk => ⟨1, H.one_mem, k, hk, by simp⟩)
   exact hle hx
 
-theorem commutes_sup {A B C : Subgroup Y} (hA : Commutes A C) (hB : Commutes B C) :
-    Commutes (A ⊔ B) C := by
-  intro x hx y hy
-  have : A ⊔ B ≤ Subgroup.centralizer (C : Set Y) := by
-    refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-    · rw [Subgroup.mem_centralizer_iff]; intro c hc; exact (hA a ha c hc).symm
-    · rw [Subgroup.mem_centralizer_iff]; intro c hc; exact (hB b hb c hc).symm
-  have h := Subgroup.mem_centralizer_iff.mp (this hx) y hy
-  exact h.symm
-
 theorem mem_sup4 {J₀ J₁ J₂ J₃ : Subgroup Y} (h01 : Commutes J₀ J₁) (h02 : Commutes J₀ J₂)
     (h03 : Commutes J₀ J₃) (h12 : Commutes J₁ J₂) (h13 : Commutes J₁ J₃) (h23 : Commutes J₂ J₃)
     {x : Y} (hx : x ∈ J₀ ⊔ J₁ ⊔ J₂ ⊔ J₃) :
     ∃ p₀ ∈ J₀, ∃ p₁ ∈ J₁, ∃ p₂ ∈ J₂, ∃ p₃ ∈ J₃, x = p₀ * p₁ * p₂ * p₃ := by
-  obtain ⟨u, hu, p₃, hp₃, rfl⟩ := mem_sup2 (commutes_sup (commutes_sup h03 h13) h23) hx
-  obtain ⟨v, hv, p₂, hp₂, rfl⟩ := mem_sup2 (commutes_sup h02 h12) hu
+  obtain ⟨u, hu, p₃, hp₃, rfl⟩ := mem_sup2 (RouteD.commutes_sup_of_both (RouteD.commutes_sup_of_both h03 h13) h23) hx
+  obtain ⟨v, hv, p₂, hp₂, rfl⟩ := mem_sup2 (RouteD.commutes_sup_of_both h02 h12) hu
   obtain ⟨p₀, hp₀, p₁, hp₁, rfl⟩ := mem_sup2 h01 hv
   exact ⟨p₀, hp₀, p₁, hp₁, p₂, hp₂, p₃, hp₃, rfl⟩
 
-
-theorem prod4_sq_comm {p q r u : Y} (hpq : Commute p q) (hpr : Commute p r) (hpu : Commute p u)
-    (hqr : Commute q r) (hqu : Commute q u) (hru : Commute r u) :
-    (p * q * r * u) * (p * q * r * u) = (p * p) * (q * q) * (r * r) * (u * u) := by
-  have h1 : Commute (p * q * r) u := (hpu.mul_left hqu).mul_left hru
-  have h2 : Commute (p * q) r := hpr.mul_left hqr
-  have := h1.mul_pow 2
-  rw [h2.mul_pow, hpq.mul_pow] at this
-  simpa [sq] using this
 
 theorem indep4 {s : Y} {J : Fin 4 → Subgroup Y} (hq : ∀ i, Q8Facts (J i) s)
     (hcom : ∀ i j, i ≠ j → Commutes (J i) (J j)) {g : Fin 4 → Y} (hg : ∀ i, g i ∈ J i)

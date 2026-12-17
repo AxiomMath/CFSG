@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLBstar
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -19,8 +26,8 @@ theorem ggInnerDiagBound_of_elt' [Finite R] (hp : p.Prime) {I : Set (MulAut R)}
     (hI : ∀ φ ∈ I, φ ^ p = 1 → φ ∈ Set.range (MulAut.conj : R →* MulAut R))
     (hZ : Subgroup.center R = ⊥) (h : TableBOrth.GGBstarElt p r R) : GGInnerDiagBound p r R I := by
   intro Eb Eh hEbI hEb hr h3 hle hEh hcard hnot
-  have := TableBSymp.finite_mulAut (R := R)
-  have hinj := OrthRest.conj_injective hZ
+  have := finite_mulAut_82 (G := R)
+  have hinj := conj_inj_of_center_bot hZ
   set E₀ := Eb.comap (MulAut.conj : R →* MulAut R) with hE₀
   have hmap : E₀.map (MulAut.conj : R →* MulAut R) = Eb := by
     rw [hE₀, Subgroup.map_comap_eq, inf_eq_right.mpr]
@@ -42,11 +49,11 @@ theorem ggInnerDiagBound_of_elt' [Finite R] (hp : p.Prime) {I : Set (MulAut R)}
     have hce : MulAut.conj e ∈ Eh := hle he
     have hcomm := TableB.IsElemAbelian.comm hEh hφEh hce
     apply hinj
-    rw [← TableBOrth.mulAut_mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
   obtain ⟨U, hU, hU2, hUE, hUφ⟩ := h E₀ hE₀e (hcardE₀ ▸ hr) (hcardE₀ ▸ h3) φ hφp hφfix
   have hM : Eb ⊔ Subgroup.zpowers φ = Eh := by
     refine CorFourTwoOpen.eq_of_lt_of_card_le_mul hp
-      (CorFourTwoOpen.isPGroup_of_elemAbelian hEh) ?_
+      (Open.IsElemAbelian.isPGroup hEh) ?_
       (sup_le hle (Subgroup.zpowers_le.mpr hφEh)) hcard
     refine lt_of_le_of_ne le_sup_left fun h' => hφEb ?_
     rw [h']
@@ -70,20 +77,6 @@ end GenericR
 
 section Diag
 
-
-theorem rootDiagUnit_conj_mem_posUnipotent {τ : Tag} {K : Type} [Field K]
-    (b : Fin τ.rank → Kˣ) {x : ModGL τ K} (hx : x ∈ posUnipotent τ K) :
-    rootDiagUnit τ b * x * (rootDiagUnit τ b)⁻¹ ∈ posUnipotent τ K := by
-  have hle : posUnipotent τ K ≤
-      (posUnipotent τ K).comap (MulAut.conj (rootDiagUnit τ b)).toMonoidHom := by
-    show rootSpan τ K {α | IsRoot τ α ∧ 0 < height α} ≤ _
-    refine iSup₂_le fun α hα => (Subgroup.closure_le _).2 ?_
-    rintro _ ⟨c, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-      rootDiagUnit_conj_pinnedX b hα.1]
-    exact (le_iSup₂ (f := fun β (_ : β ∈ {β : Fin τ.rank → ℤ | IsRoot τ β ∧ 0 < height β}) =>
-      rootSubgroup τ K β) α hα) (Subgroup.subset_closure ⟨_, rfl⟩)
-  exact hle hx
 
 theorem ggBstarElt_adjoint_of_nfDiag {τ : Tag} {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K - 1)
@@ -141,9 +134,9 @@ theorem ggBstarElt_adjoint_of_nfDiag {τ : Tag} {K : Type} [Field K] [Finite K] 
       · subst hij
         rw [Pi.mulSingle_eq_same, hζ]
       · rw [Pi.mulSingle_eq_of_ne hij, one_pow]
-    refine ⟨⟨_, CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup hH⟩,
+    refine ⟨⟨_, LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hH⟩,
       ExcFrames.mem_torusPow_iff_coe.mpr ⟨hH, ?_⟩, rfl⟩
-    rw [rootDiagUnit_pow', ← Pi.mulSingle_pow, hζ, Pi.mulSingle_one, rootDiagUnit_one]
+    rw [LieType.Chevalley.rootDiagUnit_pow, ← Pi.mulSingle_pow, hζ, Pi.mulSingle_one, rootDiagUnit_one]
   obtain ⟨h₀, hh₀, u₀, hu₀, hau⟩ := exists_eq_mul_of_commute_mulSingle hp2 hζo a.2 fun j => by
     obtain ⟨v, hv, hveq⟩ := hdV j
     have h1 := haV v hv
@@ -163,7 +156,7 @@ theorem ggBstarElt_adjoint_of_nfDiag {τ : Tag} {K : Type} [Field K] [Finite K] 
     rw [haσ u, hau]
     have hσu : Units.map (entrywiseHom σ.toRingHom) (u : ModGL τ K) ∈ posUnipotent τ K :=
       entrywise_mem_rootSpan hu
-    have hw := rootDiagUnit_conj_mem_posUnipotent b hσu
+    have hw := NoOffE6Three.rootDiagUnit_conj_mem_posUnipotent_of_rootSpan b hσu
     have h1 : u₀ * (rootDiagUnit τ b * Units.map (entrywiseHom σ.toRingHom) (u : ModGL τ K) *
         (rootDiagUnit τ b)⁻¹) * u₀⁻¹ ∈ posUnipotent τ K := mul_mem (mul_mem hu₀ hw) (inv_mem hu₀)
     have h2 := hHN h₀ hh₀ _ h1

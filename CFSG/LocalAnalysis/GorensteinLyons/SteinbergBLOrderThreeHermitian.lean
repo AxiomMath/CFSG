@@ -3,6 +3,8 @@ module
 public import CFSG.LinearAlgebra.FixedPointFreeOrderThreeField
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBLFourUnitaryScalarCentralizer
+import CFSG.Shared.LinearAlgebra.FixedPointFreeOrderThreeField
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_3
 
 public noncomputable section
 
@@ -53,25 +55,8 @@ namespace OrderThreeHermitian
 
 open FourUnitary
 
-theorem natCard_omegaField : Nat.card OmegaField = 4 := by
-  have : Module.Finite (ZMod 2) OmegaField := (AdjoinRoot.powerBasis' omegaPoly_monic).finite
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), finrank_omegaField, Nat.card_zmod]
-  norm_num
-
 theorem unitaryFieldData_omegaField : UnitaryFieldData 2 1 OmegaField :=
   ⟨Nat.prime_two, le_rfl, by rw [natCard_omegaField]; norm_num⟩
-
-theorem omega_ne_zero : omega ≠ 0 := by
-  intro h
-  have h2 := omega_sq
-  rw [h, zero_pow two_ne_zero, zero_add] at h2
-  exact zero_ne_one h2
-
-theorem omega_ne_one : omega ≠ 1 := by
-  intro h
-  have h2 := omega_sq
-  rw [h, one_pow, one_add_one_eq_two, omegaField_two_eq_zero] at h2
-  exact one_ne_zero h2
 
 theorem eq_one_or_omega (s : OmegaField) (hs : s ≠ 0) : s = 1 ∨ s = omega ∨ s = omega ^ 2 := by
   rcases eq_zero_or_one_or_of_ne unitaryFieldData_omegaField omega_ne_zero omega_ne_one s with

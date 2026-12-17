@@ -27,7 +27,7 @@ theorem exists_V (hc : centerOf L = ⊥) {x : G} (hx : x ∈ T) (hxS : x ∉ S) 
   set Z := lin2Z L (thompsonJ S) with hZdef
   have ha1 : a ≠ 1 := fun h => haR (by rw [h]; exact one_mem _)
   have haZg : a ∈ conjR Z g := mem_conjR_iff'.2 ⟨z, hz, hg⟩
-  have hRT : thompsonJ S ≤ T := (thompsonJ_le_self S).trans hcfg.S_le_T
+  have hRT : thompsonJ S ≤ T := (Setup.Campbell.thompsonJ_le_self' S).trans hcfg.S_le_T
   have hZR : Z ≤ thompsonJ S := (lin2Z_le_centerOf E.h16 hcfg hZdef).trans inf_le_left
   obtain ⟨hZel, hZcard, -⟩ := E.Zbasic hcfg hZdef
   have hTIZ := E.ZTI hcfg hZdef
@@ -40,7 +40,7 @@ theorem exists_V (hc : centerOf L = ⊥) {x : G} (hx : x ∈ T) (hxS : x ∉ S) 
   have hZN : Z ≤ Subgroup.normalizer (conjR Z g : Set G) := hCZ.trans hNP
   have hp2Z : IsPGroup 2 Z := hcfg.sylowT.isPGroup.to_le (hZR.trans hRT)
   have hp2Z' : IsPGroup 2 (conjR Z g) := (isPGroup_conjR_iff 2).2 hp2Z
-  have hsup : IsPGroup 2 ↥(Z ⊔ conjR Z g) := isPGroup_sup_of_le_normalizer hZN hp2Z hp2Z'
+  have hsup : IsPGroup 2 ↥(Z ⊔ conjR Z g) := H13.GM22.CaseA3.isPGroup_sup_two hZN hp2Z hp2Z'
   have hM : Subgroup.normalizer (Z : Set G) = M := E.N_Z_eq_M hcfg hZdef hc
   have hNV : conjR Z g ⊓ Subgroup.normalizer (Z : Set G) ≠ ⊥ := by
     intro hbot
@@ -67,7 +67,7 @@ theorem exists_V (hc : centerOf L = ⊥) {x : G} (hx : x ∈ T) (hxS : x ∉ S) 
     exact (commutatorElement_eq_one_iff_mul_comm.1 this).symm
   have hVel : IsElemAbelian 2 (Z ⊔ conjR Z g) := isElemAbelian_sup_commute hZel hZ'el hcommel
   have hVcard : Nat.card (Z ⊔ conjR Z g : Subgroup G) = Nat.card (blockU L) := by
-    have h := card_sup_mul_card_inf hZN
+    have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hZN
     rw [hinf, Subgroup.card_bot, mul_one, card_conjR, hZcard] at h
     rw [h, E.card_U' hcfg, hc, Subgroup.card_bot, mul_one, ← pow_add]
     congr 1

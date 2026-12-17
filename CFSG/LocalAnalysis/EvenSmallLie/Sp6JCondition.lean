@@ -8,7 +8,7 @@ public meta import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutCentral
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JConditionInputs
 public import Certificates.Certificate3088
 public import Certificates.Certificate2152
-public import Certificates.Certificate2161
+import Certificates.Kernel.LocalComp.Sp6J.Facts
 
 public section
 
@@ -29,30 +29,6 @@ theorem sp6_chain_check :
       siftA 36 (rawLevels 36 co3Sp36Arrs co3Sp36BaseArr) co3Sp36BaseArr 0
         (Array.ofFn fun i => (sp6B i : ℕ)) = true :=
   Certificates.certificate3088.1
-
-theorem sp6_cover_check :
-    repsOK 36 (listTables sp6Gens) (listTables (sp6Gens.map (·⁻¹)))
-      (cosetOrderTables sp6Q 1 2) (sp6InvReps.map toTable) 4000 = true ∧
-    repSizes 36 (listTables sp6Gens) (listTables (sp6Gens.map (·⁻¹)))
-      (sp6InvReps.map toTable) 4000 = [63, 315, 945, 3780] ∧
-    (sp6InvReps.map toTable).all (ordTest 36 2) = true :=
-  Certificates.certificate3088.2.1
-
-theorem sp6_cent_check₁ :
-    centCheck sp6CentQ1 23040 sp6CentGens1 sp6FourReps1 sp6Rep1 = true :=
-  Certificates.certificate3088.2.2.1
-
-theorem sp6_cent_check₂ :
-    centCheck sp6CentQ2 4608 sp6CentGens2 sp6FourReps2 sp6Rep2 = true :=
-  Certificates.certificate3088.2.2.2.1
-
-theorem sp6_cent_check₃ :
-    centCheck sp6CentQ3 1536 sp6CentGens3 sp6FourReps3 sp6Rep3 = true :=
-  Certificates.certificate3088.2.2.2.2.1
-
-theorem sp6_cent_check₄ :
-    centCheck sp6CentQ4 384 sp6CentGens4 sp6FourReps4 sp6Rep4 = true :=
-  Certificates.certificate3088.2.2.2.2.2
 
 theorem sp6Q_valid : ValidSchreier sp6Q := sp6_chain_check.1
 
@@ -85,7 +61,7 @@ theorem sp6InvReps_mem : ∀ r ∈ sp6InvReps, r ∈ sp6Q.originalSubgroup
   have hn : (36 : ℕ) < 2 ^ 32 := by norm_num
   intro r hr
   refine ⟨?_, (ordTest_iff perm_faithful (rep_toTable hn _) (by norm_num)).1
-    (List.all_eq_true.1 sp6_cover_check.2.2 _ (List.mem_map_of_mem hr))⟩
+    (List.all_eq_true.1 CertificateChecks.KernelLC.Sp6J.coverX.2.2 _ (List.mem_map_of_mem hr))⟩
   obtain ⟨w, -, rfl⟩ := List.mem_map.1 hr
   exact evalCodes_mem _ sp6Gens_mem w
 
@@ -98,7 +74,7 @@ theorem sp6_involution_cover :
   obtain ⟨hcov, hsz⟩ := exists_conj_of_repsOK hn sp6Q sp6Q_valid (listTables_spec hn sp6Gens_mem)
     1 (fun h hh => by rwa [inv_one, one_mul, mul_one]) (by norm_num) sp6InvReps
     (fun r hr => by rw [inv_one, one_mul]; exact sp6InvReps_mem r hr) 4000
-    sp6_cover_check.1
+    CertificateChecks.KernelLC.Sp6J.coverX.1
   exact ⟨fun u hu ho => hcov u (by rwa [inv_one, one_mul]) ho, hsz⟩
 
 theorem sp6_closure_sizes :
@@ -110,7 +86,7 @@ theorem sp6_closure_sizes :
       4000).1.size = 945 ∧
     (conjClosure 36 (listTables sp6Gens) (listTables (sp6Gens.map (·⁻¹))) (toTable sp6Rep4)
       4000).1.size = 3780 := by
-  have h := sp6_cover_check.2.1
+  have h := CertificateChecks.KernelLC.Sp6J.coverX.2.1
   rw [sp6InvReps_eq] at h
   simpa only [repSizes, List.map_cons, List.map_nil, List.cons.injEq, and_true] using h
 
@@ -156,7 +132,7 @@ theorem sp6_cent_spec₁ : centralizerIn sp6Q.originalSubgroup sp6Rep1
   centralizerIn_eq_of_centCheck
     (sp6_closure_sizes.1 ▸ sp6_involution_cover.2 _ (by rw [sp6InvReps_eq]; simp))
     (by norm_num) (gs := sp6CentGens1) evalCodes_map_mem
-    (by rw [sp6CentQ1, certificate_originalSubgroup]) exists_word_of_mem_map sp6_cent_check₁
+    (by rw [sp6CentQ1, certificate_originalSubgroup]) exists_word_of_mem_map CertificateChecks.KernelLC.Sp6J.cent1
 
 theorem sp6_cent_spec₂ : centralizerIn sp6Q.originalSubgroup sp6Rep2
     = sp6CentQ2.originalSubgroup ∧
@@ -164,7 +140,7 @@ theorem sp6_cent_spec₂ : centralizerIn sp6Q.originalSubgroup sp6Rep2
   centralizerIn_eq_of_centCheck
     (sp6_closure_sizes.2.1 ▸ sp6_involution_cover.2 _ (by rw [sp6InvReps_eq]; simp))
     (by norm_num) (gs := sp6CentGens2) evalCodes_map_mem
-    (by rw [sp6CentQ2, certificate_originalSubgroup]) exists_word_of_mem_map sp6_cent_check₂
+    (by rw [sp6CentQ2, certificate_originalSubgroup]) exists_word_of_mem_map CertificateChecks.KernelLC.Sp6J.cent2
 
 theorem sp6_cent_spec₃ : centralizerIn sp6Q.originalSubgroup sp6Rep3
     = sp6CentQ3.originalSubgroup ∧
@@ -172,7 +148,7 @@ theorem sp6_cent_spec₃ : centralizerIn sp6Q.originalSubgroup sp6Rep3
   centralizerIn_eq_of_centCheck
     (sp6_closure_sizes.2.2.1 ▸ sp6_involution_cover.2 _ (by rw [sp6InvReps_eq]; simp))
     (by norm_num) (gs := sp6CentGens3) evalCodes_map_mem
-    (by rw [sp6CentQ3, certificate_originalSubgroup]) exists_word_of_mem_map sp6_cent_check₃
+    (by rw [sp6CentQ3, certificate_originalSubgroup]) exists_word_of_mem_map CertificateChecks.KernelLC.Sp6J.cent3
 
 theorem sp6_cent_spec₄ : centralizerIn sp6Q.originalSubgroup sp6Rep4
     = sp6CentQ4.originalSubgroup ∧
@@ -180,7 +156,7 @@ theorem sp6_cent_spec₄ : centralizerIn sp6Q.originalSubgroup sp6Rep4
   centralizerIn_eq_of_centCheck
     (sp6_closure_sizes.2.2.2 ▸ sp6_involution_cover.2 _ (by rw [sp6InvReps_eq]; simp))
     (by norm_num) (gs := sp6CentGens4) evalCodes_map_mem
-    (by rw [sp6CentQ4, certificate_originalSubgroup]) exists_word_of_mem_map sp6_cent_check₄
+    (by rw [sp6CentQ4, certificate_originalSubgroup]) exists_word_of_mem_map CertificateChecks.KernelLC.Sp6J.cent4
 
 theorem co3X36_involution_centralizers :
     (∀ v ∈ co3X36, orderOf v = 2 →

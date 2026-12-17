@@ -1,22 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.SporCaseThreeDataAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.AGLEmbedding.ChevOuter.U38
 
 open CFSG.Open
-
-theorem map_conj_eq_of_normal' {G : Type*} [Group G] (N : Subgroup G) [N.Normal] (g : G) :
-    N.map (MulAut.conj g).toMonoidHom = N := by
-  apply le_antisymm
-  · rintro _ ⟨n, hn, rfl⟩
-    exact Subgroup.Normal.conj_mem (H := N) n hn g
-  · intro n hn
-    refine ⟨g⁻¹ * n * g, ?_, ?_⟩
-    · simpa using Subgroup.Normal.conj_mem (H := N) n hn g⁻¹
-    · simp [MulAut.conj_apply, mul_assoc]
 
 theorem normal_le_weakCore_sylow {X : Type} [Group X] [Finite X] (K : Subgroup X) [K.Normal]
     (E : Subgroup X) (hE : IsElemAbelian 3 E) (hK : K ≤ GLBWeakCore 3 E) (R : Sylow 3 X) :
@@ -35,7 +26,7 @@ theorem normal_le_weakCore_sylow {X : Type} [Group X] [Finite X] (K : Subgroup X
     (MulAut.conj g).injective (Q : Subgroup X)
   rw [← hRQ] at h2
   have h3 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) h1
-  rw [map_conj_eq_of_normal' K g] at h3
+  rw [QuasiDihedralFusion.map_conj_eq_of_normal K g] at h3
   exact h3.trans h2
 
 end CFSG.AGLEmbedding.ChevOuter.U38

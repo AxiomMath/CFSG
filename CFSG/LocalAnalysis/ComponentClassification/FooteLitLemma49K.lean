@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSzEightSylow
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB6Conj
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitEndThm3
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma411
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,7 +18,7 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
 theorem mem_normalizer_footeK {t x : G} (hx : x ∈ normalizer (footeB L t : Set G)) :
     x ∈ normalizer (footeK L t : Set G) := by
-  apply mem_normalizer_of_conjugate_eq
+  apply CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
   have h1 := GSThmB.Six.conjugate_layerIn (footeB L t) x
   rw [conjugate_eq_of_mem_normalizer hx] at h1
   exact h1
@@ -55,7 +56,7 @@ theorem exists_omega_of_isCoverOverTwo_sz_quotient {K R : Subgroup G} (hRK : IsS
       simpa using this)
     have h2 : orderOf x ∣ Nat.card (pPrimeCore 2 ↥K) := Subgroup.orderOf_dvd_natCard _ hx1
     have hcop : Nat.Coprime (2 ^ k) (Nat.card (pPrimeCore 2 ↥K)) :=
-      Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr (odd_card_pPrimeCore_two ↥K))
+      Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥K))
     exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
   set A' := A₀.comap ρ ⊓ (Q : Subgroup ↥K) with hA'
   have hinj : Function.Injective (ρ.comp A'.subtype) := by
@@ -120,7 +121,7 @@ theorem exists_isKleinFour_of_footeInCC (h : FooteSec4 G L) (h47 : FooteThm47Sta
   have hu2 : orderOf u = 2 := orderOf_eq_prime hu hu1
   have hup : IsPGroup 2 (zpowers u) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hu2, pow_one])
-  obtain ⟨S₀, hS₀, huS₀⟩ := exists_isSylowOf_ge_of_le (le_sup_right : zpowers u ≤ Z) hup
+  obtain ⟨S₀, hS₀, huS₀⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge (le_sup_right : zpowers u ≤ Z) hup
   set R' := S₀ ⊓ Y with hR'
   have hR'Y : IsSylowOf 2 R' Y := hS₀.inf_of_le_normalizer le_sup_left hZY
   have huR' : u ∈ normalizer (R' : Set G) := by

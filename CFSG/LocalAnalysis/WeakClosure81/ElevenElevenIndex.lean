@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.ElevenNineTwo
 public import CFSG.LocalAnalysis.WeakClosure81.ElevenElevenTransv
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -14,18 +18,6 @@ open scoped commutatorElement Pointwise
 open CFSG.QuasithinUnique.Lin2 (IsHallTwoPrimeOf ActsRegularlyOn nonIdentity)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (B : Set G)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have h1 := B2F.relIndex_sup_eq_of_le_normalizer' hA
-  have h2 := Subgroup.relIndex_mul_card B (A ⊔ B)
-  have h3 := Subgroup.relIndex_mul_card B A
-  have h4 : B ⊓ (A ⊔ B) = B := inf_of_le_left le_sup_right
-  rw [h4, h1] at h2
-  rw [← h2, ← h3, inf_comm]
-  ring
 
 theorem eleven11_comm_D_le {M V Q U L X : Subgroup G}
     (hd : Eleven11Data M V Q U L X) :
@@ -69,7 +61,7 @@ theorem eleven11_card_Q {M V Q U L X : Subgroup G}
     refine ⟨fun hh => key q hq h hh, fun hh => ?_⟩
     have := key q⁻¹ (Q.inv_mem hq) _ hh
     simpa [mul_assoc] using this
-  have hprod := card_sup_mul_card_inf_of_le_normalizer (inf_le_right.trans hQN : L ⊓ Q ≤ _)
+  have hprod := nfCard_sup_mul_card_inf (inf_le_right.trans hQN : L ⊓ Q ≤ _)
   have hsup : (L ⊓ Q) ⊔ (Q ⊓ centralizerModCore L) = Q := by
     refine le_antisymm (sup_le inf_le_right inf_le_left) ?_
     intro x hx
@@ -192,30 +184,6 @@ theorem eleven11_transvPair {M V Q U L X : Subgroup G}
     exact (Subgroup.mem_inf.1 hyD).2
 
 omit [Finite G] in
-private theorem mem_conj_smul_iff' {g x : G} {Y : Subgroup G} :
-    x ∈ MulAut.conj g • Y ↔ g⁻¹ * x * g ∈ Y := by
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv, MulAut.smul_def,
-    MulAut.conj_apply, inv_inv]
-
-omit [Finite G] in
-private theorem card_conj_smul' (g : G) (Y : Subgroup G) :
-    Nat.card ↥(MulAut.conj g • Y) = Nat.card Y :=
-  (Nat.card_congr (Subgroup.equivSMul (MulAut.conj g) Y).toEquiv).symm
-
-omit [Finite G] in
-private theorem mul_comm_conj_iff (x a b : G) :
-    (x⁻¹ * a * x) * (x⁻¹ * b * x) = (x⁻¹ * b * x) * (x⁻¹ * a * x) ↔ a * b = b * a := by
-  constructor
-  · intro h
-    have h2 : x * ((x⁻¹ * a * x) * (x⁻¹ * b * x)) * x⁻¹ =
-        x * ((x⁻¹ * b * x) * (x⁻¹ * a * x)) * x⁻¹ := by rw [h]
-    simpa [mul_assoc] using h2
-  · intro h
-    calc (x⁻¹ * a * x) * (x⁻¹ * b * x) = x⁻¹ * (a * b) * x := by group
-      _ = x⁻¹ * (b * a) * x := by rw [h]
-      _ = (x⁻¹ * b * x) * (x⁻¹ * a * x) := by group
-
-omit [Finite G] in
 theorem TransvPair.conj {Q W S : Subgroup G} (h : TransvPair Q W S) {x : G}
     (hx : x ∈ Subgroup.normalizer (Q : Set G)) :
     TransvPair Q (MulAut.conj x • W) (MulAut.conj x • S) := by
@@ -224,7 +192,7 @@ theorem TransvPair.conj {Q W S : Subgroup G} (h : TransvPair Q W S) {x : G}
   have hcent : ∀ y : G, y ∈ Subgroup.centralizer ((MulAut.conj x • W : Subgroup G) : Set G) ↔
       x⁻¹ * y * x ∈ Subgroup.centralizer (W : Set G) := by
     intro y
-    simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, mem_conj_smul_iff']
+    simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, H13.AS91.mem_conj_smul]
     constructor
     · intro hy w hw
       have h1 := hy (x * w * x⁻¹) (by rw [show x⁻¹ * (x * w * x⁻¹) * x = w by group]; exact hw)
@@ -235,29 +203,29 @@ theorem TransvPair.conj {Q W S : Subgroup G} (h : TransvPair Q W S) {x : G}
       exact (mul_comm_conj_iff x w' y).1 h1
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro y hy
-    exact (hxQ y).2 (h.le (mem_conj_smul_iff'.1 hy))
+    exact (hxQ y).2 (h.le (H13.AS91.mem_conj_smul.1 hy))
   · intro q hq w hw
-    rw [mem_conj_smul_iff'] at hw ⊢
+    rw [H13.AS91.mem_conj_smul] at hw ⊢
     have := h.normal (x⁻¹ * q * x) ((hxQ q).1 hq) _ hw
     simpa [mul_assoc] using this
   · intro w hw w' hw'
-    rw [mem_conj_smul_iff'] at hw hw'
+    rw [H13.AS91.mem_conj_smul] at hw hw'
     exact (mul_comm_conj_iff x w w').1 (h.comm _ hw _ hw')
   · exact (Subgroup.pointwise_smul_le_pointwise_smul_iff).2 h.le_W
   · have hset : Q ⊓ Subgroup.centralizer ((MulAut.conj x • W : Subgroup G) : Set G) =
         MulAut.conj x • (Q ⊓ Subgroup.centralizer (W : Set G)) := by
       ext y
-      rw [Subgroup.mem_inf, hcent, mem_conj_smul_iff', Subgroup.mem_inf, ← hxQ]
-    rw [hset, card_conj_smul']
+      rw [Subgroup.mem_inf, hcent, H13.AS91.mem_conj_smul, Subgroup.mem_inf, ← hxQ]
+    rw [hset, card_conj]
     exact h.card_index
-  · rw [card_conj_smul', card_conj_smul']
+  · rw [card_conj, card_conj]
     exact h.card_S
   · intro y hy hyC
     have hy' : x⁻¹ * y * x ∈ Q := (hxQ y).1 hy
     have hyC' : x⁻¹ * y * x ∉ Subgroup.centralizer (W : Set G) := fun hh => hyC ((hcent y).2 hh)
     have key := h.centralizer_eq _ hy' hyC'
     ext z
-    rw [Subgroup.mem_inf, mem_conj_smul_iff', mem_conj_smul_iff', ← key, Subgroup.mem_inf,
+    rw [Subgroup.mem_inf, H13.AS91.mem_conj_smul, H13.AS91.mem_conj_smul, ← key, Subgroup.mem_inf,
       Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
     refine and_congr Iff.rfl ?_
     exact (mul_comm_conj_iff x z y).symm

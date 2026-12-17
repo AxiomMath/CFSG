@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.S14Perfect
 public import CFSG.LargeExtraspecial.S14Early
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs_2
 
 public section
 
@@ -11,18 +14,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.LargeExtraspecial.S14
 
 open Subgroup CFSG.Open CFSG.LargeExtraspecial.S4
-
-theorem mulAut_comm_of_isCyclic {K : Type*} [Group K] [IsCyclic K] (f f' : MulAut K) :
-    f * f' = f' * f := by
-  obtain ⟨m, hm⟩ := MonoidHom.map_cyclic f.toMonoidHom
-  obtain ⟨m', hm'⟩ := MonoidHom.map_cyclic f'.toMonoidHom
-  ext x
-  change f (f' x) = f' (f x)
-  have e1 : f (f' x) = (x ^ m') ^ m := by
-    rw [show f (f' x) = f.toMonoidHom (f'.toMonoidHom x) from rfl, hm', hm]
-  have e2 : f' (f x) = (x ^ m) ^ m' := by
-    rw [show f' (f x) = f'.toMonoidHom (f.toMonoidHom x) from rfl, hm, hm']
-  rw [e1, e2, ← zpow_mul, ← zpow_mul, mul_comm]
 
 theorem centralizes_of_perfect_of_card_dvd_three {X : Type*} [Group X] {O R : Subgroup X}
     [O.Normal] (hO : Nat.card O ∣ 3) (hR : ⁅R, R⁆ = R) :
@@ -56,7 +47,7 @@ theorem oddCore_Mbar_eq_bot {g : G} {t : S.O} (hSt : Stage S g t)
   have hNo : NoA2 S g := noA2_of (hSt.noA2 g H.conj_mem H.conj_ne)
   have hn : 4 < S.width := by have := hSt.six_le_width; omega
   have h3 := S5.card_oddCore_dvd_three H hNo C hn
-  have hON : (timmesfeldOddCore S.Mbar).Normal := S5.timmesfeldOddCore_normal S.Mbar
+  have hON : (timmesfeldOddCore S.Mbar).Normal := GF2Type.Smith1979.W4O83.normal_timmesfeldOddCore S.Mbar
   have hcent := centralizes_of_perfect_of_card_dvd_three h3 (commutator_subgroupOf_Mbar hRp)
   by_contra hne
   set K := (timmesfeldOddCore S.Mbar).map S.Mbar.subtype with hKdef
@@ -65,7 +56,7 @@ theorem oddCore_Mbar_eq_bot {g : G} {t : S.O} (hSt : Stage S g t)
   have hK : K ≠ ⊥ := fun h => hne ((map_eq_bot_iff_of_injective _ S.Mbar.subtype_injective).mp h)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcyc : IsCyclic K := isCyclic_of_card_dvd_prime (hcardK ▸ h3)
-  have hodd : Odd (Nat.card K) := hcardK ▸ S5.odd_card_timmesfeldOddCore S.Mbar
+  have hodd : Odd (Nat.card K) := hcardK ▸ GF2Type.Smith1979.W4O83.odd_card_timmesfeldOddCore S.Mbar
   have hnorm : ∀ s ∈ S.Lbar g, ∀ x ∈ K, s * x * s⁻¹ ∈ K := fun s hs x hx => by
     obtain ⟨y, hy, rfl⟩ := hx
     exact ⟨⟨s, S.Lbar_le_Mbar g hs⟩ * y * (⟨s, S.Lbar_le_Mbar g hs⟩ : S.Mbar)⁻¹,

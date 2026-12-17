@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.D6ModelGen
 public import CFSG.ClassicalInvolution.Models.LinearPairs.Pairs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,9 +15,6 @@ open CFSG.SeitzReduction.OmegaPilot
 open CFSG.Timmesfeld (edgeD)
 open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
 open scoped MatrixGroups
-
-private theorem lin_injective : Function.Injective lin :=
-  (CFSG.ClassicalGroups.Orthogonal.toLinEquiv (Fin 6 ⊕ Fin 6) (ZMod 2)).injective
 
 private theorem lin_genGL_eq {a b c d : Fin 6} {P Q : Finset (Fin 6)}
     (hab : a ≠ b) (hcd : c ≠ d) (h : genMat a b P = genMat c d Q) :
@@ -34,26 +32,6 @@ private theorem commute_genGL {a b c d : Fin 6} {P Q : Finset (Fin 6)}
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_genGL, coe_genGL, h]
 
-private theorem closure_commute {G : Type*} [Group G] {S T : Set G}
-    (h : ∀ x ∈ S, ∀ y ∈ T, x * y = y * x)
-    {x y : G} (hx : x ∈ Subgroup.closure S) (hy : y ∈ Subgroup.closure T) :
-    x * y = y * x := by
-  have hT : Subgroup.closure T ≤ Subgroup.centralizer S := by
-    rw [Subgroup.closure_le]
-    intro y hy
-    change y ∈ Subgroup.centralizer S
-    rw [Subgroup.mem_centralizer_iff]
-    intro x hx
-    exact h x hx y hy
-  have hS : Subgroup.closure S ≤ Subgroup.centralizer (Subgroup.closure T : Set G) := by
-    rw [Subgroup.closure_le]
-    intro x hx
-    change x ∈ Subgroup.centralizer (Subgroup.closure T)
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    exact ((Subgroup.mem_centralizer_iff.1 (hT hy)) x hx).symm
-  exact ((Subgroup.mem_centralizer_iff.1 (hS hx)) y hy).symm
-
 private theorem rootL_commute {a b c d : Fin 6} {P Q : Finset (Fin 6)}
     (hab : a ≠ b) (hcd : c ≠ d)
     (h1 : genMat a b P * genMat c d Q = genMat c d Q * genMat a b P)
@@ -64,7 +42,7 @@ private theorem rootL_commute {a b c d : Fin 6} {P Q : Finset (Fin 6)}
     (hy : y ∈ rootL {c, d} Q) : x * y = y * x := by
   rw [rootL_eq_closure hab P] at hx
   rw [rootL_eq_closure hcd Q] at hy
-  refine closure_commute ?_ hx hy
+  refine QuasithinUnique.SteinbergBQ.RankOneSplit.commute_closure ?_ hx hy
   intro x hx y hy
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
   rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
@@ -81,39 +59,15 @@ private theorem rootL_swap_flip {a b : Fin 6} (hab : a ≠ b)
   have e2 : lin (genGL hab.symm {a}) = lin (genGL hab {b}) := lin_genGL_eq hab.symm hab h2
   rw [e1, e2, Set.pair_comm]
 
-private theorem node_zero : node 0 = rootL {0, 1} ∅ := by
-  rw [node, show plusNodeSet 6 0 = {0, 1} by decide,
-    show plusNodeFlip 6 0 = ∅ by decide]
-
-private theorem node_one : node 1 = rootL {1, 2} ∅ := by
-  rw [node, show plusNodeSet 6 1 = {1, 2} by decide,
-    show plusNodeFlip 6 1 = ∅ by decide]
-
-private theorem node_two : node 2 = rootL {2, 3} ∅ := by
-  rw [node, show plusNodeSet 6 2 = {2, 3} by decide,
-    show plusNodeFlip 6 2 = ∅ by decide]
-
-private theorem node_three : node 3 = rootL {3, 4} ∅ := by
-  rw [node, show plusNodeSet 6 3 = {3, 4} by decide,
-    show plusNodeFlip 6 3 = ∅ by decide]
-
-private theorem node_four : node 4 = rootL {4, 5} ∅ := by
-  rw [node, show plusNodeSet 6 4 = {4, 5} by decide,
-    show plusNodeFlip 6 4 = ∅ by decide]
-
-private theorem node_five : node 5 = rootL {4, 5} {5} := by
-  rw [node, show plusNodeSet 6 5 = {4, 5} by decide,
-    show plusNodeFlip 6 5 = {5} by decide]
-
 private theorem rootL_eq_of_disjoint {B P : Finset (Fin 6)} (h : Disjoint B P) :
     rootL B P = rootL B ∅ := by
-  rw [rootL, rootL, flipGL_empty, map_conj_one_eq,
+  rw [rootL, rootL, flipGL_empty, map_conj_one',
     map_flipGL_siegelBlockGL_of_disjoint (K := ZMod 2) h]
 
 private theorem rootL_empty_map_conj_flipGL (B Q : Finset (Fin 6)) :
     (rootL B ∅).map (MulAut.conj (lin (flipGL (ZMod 2) Q))).toMonoidHom = rootL B Q := by
   have hL : rootL B ∅ = (siegelBlockGL (ZMod 2) B).map lin := by
-    rw [rootL, flipGL_empty, map_conj_one_eq]
+    rw [rootL, flipGL_empty, map_conj_one']
   have hfun : (MulAut.conj (lin (flipGL (ZMod 2) Q))).toMonoidHom.comp lin =
       lin.comp (MulAut.conj (flipGL (ZMod 2) Q)).toMonoidHom := by
     ext x
@@ -167,8 +121,8 @@ theorem node_pair {i j : Fin 6} (h : edgeD 6 i j) :
   · rw [MonoidHom.range_comp]
   · rw [MonoidHom.ker_comp_of_injective θ lin lin_injective]
     exact hker
-  · rw [map_conj_one_inv_eq', ← Subgroup.map_map, h12, node_eq_map_siegelNode]
-  · rw [map_conj_one_inv_eq', ← Subgroup.map_map, h23, node_eq_map_siegelNode]
+  · rw [conjg_one, ← Subgroup.map_map, h12, node_eq_map_siegelNode]
+  · rw [conjg_one, ← Subgroup.map_map, h23, node_eq_map_siegelNode]
 
 private theorem flip0_eq_rootL : flip0 = rootL {0, 1} {0} := by
   rw [flip0]

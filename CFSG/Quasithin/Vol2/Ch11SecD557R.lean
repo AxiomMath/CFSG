@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Vol2.Ch11SecD557Q
 public import CFSG.Quasithin.Vol2.Ch11SecD557M
 public import CFSG.Quasithin.Vol2.Ch11SecD557P
 public import CFSG.Quasithin.Vol2.Ch11SecDFacts7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -58,7 +63,7 @@ theorem obl11_5_7SL3Small_of (hF1 : FactCase1NormL1) (hF2 : FactCase1GL8) (hTI :
     · exact absurd heq.symm hlt.ne'
     · exact Or.inl h2
     · exact Or.inr h3
-  have hKperf : ⁅K, K⁆ = K := conjClosure_perfect (perfectCore_perfect _)
+  have hKperf : ⁅K, K⁆ = K := L827X.LBCaseBGlue2.conjClosure_commutator_glue2 (perfectCore_perfect _)
   have hL₁SL2 := (h1110 G T L I n h).2.1 1 (Or.inl rfl) V₁ hV₁
   obtain ⟨h5one, h5two, h5three⟩ := stmt11_5_5_normalizer h1110 h1154 h1155 h hV₁ hSL3
   have hUcomm : ∀ a ∈ U, ∀ b ∈ U, a * b * a⁻¹ * b⁻¹ ∈ V₁ := fun a ha b hb =>
@@ -82,7 +87,7 @@ theorem obl11_5_7SL3Small_of (hF1 : FactCase1NormL1) (hF2 : FactCase1GL8) (hTI :
       have h1 := SecA.IsVi.relIndex_eq hV₁
       rw [inf_centralizer_eq_bot_of_natData St.D, Subgroup.relIndex_bot_left, mul_one] at h1
       exact h1
-    rw [hZeq, card_sup_of_commute (fun a ha b hb => hSc a (hV₁S ha) b (hCS hb)) hinf, hV₁card]
+    rw [hZeq, card_sup_eq_mul (fun a ha b hb => hSc a (hV₁S ha) b (hCS hb)) hinf, hV₁card]
   have hcardU := card_U St hx hy hV hS hSc hSV hCS
   have hrel : Zc.relIndex U = 2 ^ 8 := by
     have h1 := card_eq_mul_relIndex_le (inf_le_left : Zc ≤ U)
@@ -94,7 +99,7 @@ theorem obl11_5_7SL3Small_of (hF1 : FactCase1NormL1) (hF2 : FactCase1GL8) (hTI :
     rw [h2] at h1
     exact (Nat.eq_of_mul_eq_mul_left hpos h1).symm
   have hZnorm : G₁ ≤ Subgroup.normalizer (Zc : Set G) := fun g hg =>
-    mem_normalizer_inf_centralizer (hG₁U hg)
+    mem_normalizer_center (hG₁U hg)
   have hKC : K ≤ Subgroup.centralizer (Zc : Set G) := by
     have hL₁Z : L₁ ≤ Subgroup.centralizer (Zc : Set G) := by
       rw [Subgroup.le_centralizer_iff, hZeq]

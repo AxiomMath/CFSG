@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx7
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -10,11 +13,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
   CFSG.GH74.GLS.Stage1.Thm2.Recip
   CFSG.GH74.GLS.Stage1.Thm3.Sec4 CFSG.GH74.GLS.Stage1.Thm3.Sec5 CFSG.GH74.GLS.Stage1.Thm3.Sec6
 open scoped commutatorElement Pointwise
-
-theorem conj_eq_of_comm {G : Type} [Group G] {X c : G} (h : X * c = c * X) : X⁻¹ * c * X = c := by
-  calc X⁻¹ * c * X = X⁻¹ * (c * X) := by group
-    _ = X⁻¹ * (X * c) := by rw [← h]
-    _ = c := by group
 
 namespace Setup8
 
@@ -29,7 +27,7 @@ theorem V_pow (_hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) {k : ℕ} (hk : Nat
 theorem A_mem (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)
     (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) {x : G} (hx : x ∈ Aof S K₁ W₂ h) :
     ∃ a ∈ Vof S K₁ W₂, ∃ b ∈ conjugate (Vof S K₁ W₂) h, x = a * b :=
-  Basic.mem_sup_of_commute' (hs.V₁V_comm hII hq hrec) hx
+  HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (hs.V₁V_comm hII hq hrec) hx
 
 theorem cent_decomp (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)
     (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) {x : G} (hxS : x ∈ S)
@@ -102,7 +100,7 @@ theorem cent_mem_A (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_recipro
 
 omit [Finite G] in
 theorem mem_Vm {x : G} : x ∈ conjugate (Vof S K₁ W₂) h⁻¹ ↔ h⁻¹ * x * h ∈ Vof S K₁ W₂ := by
-  rw [mem_conjugate_iff, inv_inv]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, inv_inv]
 
 theorem Vm_le_W (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     conjugate (Vof S K₁ W₂) h⁻¹ ≤ Wsub S U := by
@@ -120,7 +118,7 @@ theorem Vm_comm_V₁ (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_recip
   intro a ha b hb
   have hc : h⁻¹ * b * h ∈ Vof S K₁ W₂ := mem_Vm.1 hb
   have hv : h⁻¹ * a * h ∈ conjugate (Vof S K₁ W₂) h := by
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : h * (h⁻¹ * a * h) * h⁻¹ = a := by group
     rw [e]; exact ha
   have key := hs.V₁V_comm hII hq hrec _ hc _ hv
@@ -134,12 +132,12 @@ theorem Vm_comm_V (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciproc
     ∀ b ∈ conjugate (Vof S K₁ W₂) h⁻¹, ∀ v ∈ conjugate (Vof S K₁ W₂) h, b * v = v * b := by
   intro b hb v hv
   have hc : h⁻¹ * b * h ∈ Vof S K₁ W₂ := mem_Vm.1 hb
-  have hc₁ : h * v * h⁻¹ ∈ Vof S K₁ W₂ := mem_conjugate_iff.1 hv
+  have hc₁ : h * v * h⁻¹ ∈ Vof S K₁ W₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hv
   have hcW : h⁻¹ * b * h ∈ Wsub S U := hs.V₁_le_W hII hq hc
   have h3 := hs.h_cube _ hcW
   rw [pow_three] at h3
   have hb' : h * b * h⁻¹ ∈ conjugate (Vof S K₁ W₂) h := by
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : h * (h * b * h⁻¹) * h⁻¹ =
         (h * (h * h)) * (h⁻¹ * b * h) * (h * (h * h))⁻¹ := by group
     have e2 : (h * (h * h)) * (h⁻¹ * b * h) * (h * (h * h))⁻¹ = h⁻¹ * b * h := by
@@ -182,22 +180,22 @@ theorem A_conj (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity
     rw [mem_Vm]
     have e : h⁻¹ * (h * a₁ * h⁻¹) * h = a₁ := by group
     rw [e]; exact ha₁
-  have p2 : h * a₂ * h⁻¹ ∈ Aof S K₁ W₂ h := Subgroup.mem_sup_left (mem_conjugate_iff.1 ha₂)
+  have p2 : h * a₂ * h⁻¹ ∈ Aof S K₁ W₂ h := Subgroup.mem_sup_left (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 ha₂)
   have p3 : h⁻¹ * a₁ * h ∈ Aof S K₁ W₂ h := by
     apply Subgroup.mem_sup_right
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : h * (h⁻¹ * a₁ * h) * h⁻¹ = a₁ := by group
     rw [e]; exact ha₁
   have p4 : h⁻¹ * a₂ * h ∈ Aof S K₁ W₂ h := by
     apply hVm
     rw [mem_Vm]
-    have hc : h * a₂ * h⁻¹ ∈ Vof S K₁ W₂ := mem_conjugate_iff.1 ha₂
+    have hc : h * a₂ * h⁻¹ ∈ Vof S K₁ W₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 ha₂
     have hcW : h * a₂ * h⁻¹ ∈ Wsub S U := hs.V₁_le_W hII hq hc
     have h3 := hs.h_cube _ hcW
     rw [pow_three] at h3
     have e : h⁻¹ * (h⁻¹ * a₂ * h) * h =
         (h * (h * h))⁻¹ * (h * a₂ * h⁻¹) * (h * (h * h)) := by group
-    rw [e, conj_eq_of_comm h3]
+    rw [e, conj_eq_of_commute h3]
     exact hc
   constructor
   · have e : h * (a₁ * a₂) * h⁻¹ = (h * a₁ * h⁻¹) * (h * a₂ * h⁻¹) := by group

@@ -249,8 +249,8 @@ theorem exists_omega_base_and_swap {L : Subgroup Q} [L.Normal] {p : ℕ} (hp : p
     rw [Subgroup.normalizer_eq_top_iff.mpr (inferInstance : L.Normal)]
     exact le_top
   have hTW : T ≤ Subgroup.normalizer (W : Set Q) :=
-    hTN.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := S) (K := Wsub))
+    hTN.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := S) (K := Wsub))
   let sm : Wreath (2 ^ n) := element (2 ^ n) 0 0 1
   have hsm_order : orderOf sm = 2 := by
     refine orderOf_eq_prime ?_ ?_

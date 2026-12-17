@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTWCoreDefs
 public import CFSG.LocalAnalysis.StandardType.GGTWPat1
 public import CFSG.LocalAnalysis.StandardType.GGTWPat2
 public import CFSG.LocalAnalysis.StandardType.GGResLeviLE3BridgeA
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -196,7 +198,7 @@ theorem ggTW_pat2_V {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (_hpN : p ∣ N)
       have h1c := hcast i j
       have h2c : ((CK' (Sum.inl j) (Sum.inl i) : ℤ) : ZMod p) =
           ((CartanMatrix.A (N - 1) i.1 j.1 : ℤ) : ZMod p) := by
-        rw [hcast j i, CFSG.ClassicalInvolution.ModelFacts.cartanA_symm (N - 1) j.1 i.1]
+        rw [hcast j i, cartanA_symm (N - 1) j.1 i.1]
       exact (ggTW_cast_cartan_pair hp hpair _hb h1c h2c).1
   obtain ⟨a₁, a₂, c, c₂, ha12, hpat2, hpair2, hp12, hp21, hp11, hp22⟩ :=
     ggTW_pattern2 hN5 pos hcard hWK' hCK' ⟨eK.trans ee.symm, hMK'⟩ hJ'

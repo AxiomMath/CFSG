@@ -65,7 +65,7 @@ theorem align_data
       (∀ a ∈ A, ρ' a ∈ D.diag.range) ∧
       (∀ (a : A) (l : L'), (γ⁻¹ * ρ' a * γ) (ψ₀ l) = ψ₀ ((a : MulAut L') l)) := by
   classical
-  have hZ : ψ₀.ker = Subgroup.center L' := BstarDesc.ker_eq_center hψ₀ hker hgood.center
+  have hZ : ψ₀.ker = Subgroup.center L' := ComponentClassification.RankTwoL3Four.ker_eq_center hψ₀ hker hgood.center
   let ρ : MulAut L' →* MulAut ↥(twistedE6RootGroup K σ) := BstarDesc.descAut hψ₀ hZ
   have hρ : ∀ a l, ρ a (ψ₀ l) = ψ₀ (a l) := fun a l => BstarDesc.descAut_apply hψ₀ hZ a l
   have hρinj : Function.Injective ρ := BstarDesc.descAut_injective hψ₀ hZ hperf

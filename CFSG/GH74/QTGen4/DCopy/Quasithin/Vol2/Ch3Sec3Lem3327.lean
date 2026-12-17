@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3StatementsB
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3327
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 namespace CFSG.Quasithin.H13
@@ -56,7 +57,7 @@ theorem stmt3_3_27_of_F4
           ∀ y ∈ oTwoUpper (L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)),
             x * y = y * x := by
         intro g hg x hx y hy
-        rw [A38.mem_map_conj, inv_inv] at hx
+        rw [burnsideJ27_mem_map_conj, inv_inv] at hx
         have hy' := (Subgroup.mem_normalizer_iff.mp hg y).mp hy
         have hc : g * y * g⁻¹ * (g * x * g⁻¹) = g * x * g⁻¹ * (g * y * g⁻¹) :=
           Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hx).2 _ (hXL hy')
@@ -89,9 +90,9 @@ theorem stmt3_3_27_of_F4
   · exact hcase d⁻¹ h3 h1
   · refine hcase d⁻¹⁻¹ ?_ h1'
     intro x hx
-    rw [A38.mem_map_conj, inv_inv] at hx
+    rw [burnsideJ27_mem_map_conj, inv_inv] at hx
     have := h3 hx
-    rw [CFSG.conjugate, A38.mem_map_conj, inv_inv] at this
+    rw [CFSG.conjugate, burnsideJ27_mem_map_conj, inv_inv] at this
     simpa [mul_assoc] using this
 
 end CFSG.Quasithin.H13

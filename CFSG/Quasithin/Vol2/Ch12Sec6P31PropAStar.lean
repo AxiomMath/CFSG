@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31Kl
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -89,7 +91,7 @@ theorem star_le_pCoreOf {N X : Subgroup G} (hNX : N ≤ X) (hXH : X ≤ H)
     (hN : IsPGroup 2 ↥N) (hXN : X ≤ Subgroup.normalizer (N : Set G)) :
     star H N ≤ pCoreOf 2 (star H X) := by
   have hNH : N ≤ H := hNX.trans hXH
-  refine le_pCoreOf_of_le_normalizer 2 (star_mono hNX) ?_ ?_
+  refine le_pCoreOf_of_le_normalizer 2 (L1233.star_mono hNX) ?_ ?_
   · exact S126P31.star_le_normalizer_star hNH hXH hXN
   · exact S126P31.isPGroup_star hN hNH
 
@@ -215,7 +217,7 @@ omit [Finite G] in
 theorem commutator_star_K_eq_top (F : Frame126 T L V)
     (h918 : HypF918 T V L F.V1 F.V5 H K) :
     commutator ↥(star H K) = ⊤ :=
-  S126P31.commutator_eq_top_of_perfect (commutator_star_K F h918)
+  Ch4.E443.F4411.commutator_eq_top_of_perfect (commutator_star_K F h918)
 
 theorem odd_card_center_star_K (F : Frame126 T L V)
     (h918 : HypF918 T V L F.V1 F.V5 H K) :
@@ -225,7 +227,7 @@ theorem odd_card_center_star_K (F : Frame126 T L V)
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card'
     (G := ↥(Subgroup.center ↥(star H K))) 2 (even_iff_two_dvd.mp heven)
   have hsub : (star H K).IsSubnormal :=
-    A3.subnormal_top_iff.mp (subnormal_of_mem_cComp (L1233.star_mem_cComp h918.K_cComp))
+    IsSubnormal.top_iff.mp (subnormal_of_mem_cComp (L1233.star_mem_cComp h918.K_cComp))
   have hO2 : ∀ N : Subgroup (HStar H), N.Normal → IsPGroup 2 N → N = ⊥ :=
     fun N hn hp => S126P31.eq_bot_of_isPGroup hn hp
   have hzpow : (z : ↥(star H K)) ^ 2 ^ 1 = 1 := by

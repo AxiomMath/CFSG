@@ -14,13 +14,6 @@ open Polynomial QuadraticMap CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KCPri
   CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordinator
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ CFSG.HardMathSupport.Dickson.Bal207.Uni
 
-theorem fixSubgroup_conj_eq_centralizer {G : Type*} [Group G] (t : G) :
-    Solomon.Coordinator.fixSubgroup (MulAut.conj t) = Subgroup.centralizer ({t} : Set G) := by
-  ext g
-  rw [Solomon.Coordinator.mem_fixSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V}
 
@@ -45,7 +38,7 @@ theorem su38_image_eq_componentImage {Y : Type} [Group Y] [Finite Y]
       primaryMultiplicity (x : V ≃ₗ[K] V).toLinearMap (X ^ 2 + X + 1) = 3 ∧
       (J.comap L.subtype).map (uniMap e) = componentImage Q (x : V ≃ₗ[K] V) (X ^ 2 + X + 1) := by
   obtain ⟨hcomp, hJc, -⟩ := uni_component e Nat.prime_three hL hZ ha (hax ▸ hlay) hJ
-  rw [hax, fixSubgroup_conj_eq_centralizer] at hJc
+  rw [hax, Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hJc
   have hJL : J ≤ L := hJ.1.trans inf_le_left
   obtain ⟨eq⟩ := LieComp.nonempty_centralQuotient_mulEquiv hcomp.2.2.1 (uniRestr e hJL)
     (uniRestr_surjective e hJL) (ker_uniRestr_le_center e hJL)

@@ -52,3 +52,15 @@ theorem fi22Chain_original_get (k : Fin fi22Chain.originalCount) :
 theorem fi22Chain_base : fi22Chain.base.toList.map Fin.val = fi22ChainBase := by decide
 
 end CFSG.Monster.B.Fischer
+
+namespace CertificateChecks.KernelW4F22
+open CFSG.Monster.B.Fischer
+open CFSG.Certificates
+set_option maxRecDepth 400000
+
+public theorem _root_.CertificateChecks.KernelSpor.Fi22Nine.pPerm_mem {k : ℕ} (hk : k < 2) : fi22GenPerm k ∈ fi22P := by
+  have hmem : fi22Chain.original.get ⟨k, hk⟩ ∈ fi22P :=
+    Subgroup.subset_closure (schreier_vector_get_mem_toList fi22Chain.original ⟨k, hk⟩)
+  rwa [fi22Chain_original_get] at hmem
+
+end CertificateChecks.KernelW4F22

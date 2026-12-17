@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLab6Main
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -62,7 +63,7 @@ theorem NoACentral.natural_of_moved (h : GoldHyp A B) (hA : NoACentral A B) {ω 
       exact (Subgroup.mem_centralizer_iff.mp hsZ.2 t ht).symm
     · refine Subgroup.mem_centralizer_iff.mpr fun u hu => ?_
       rw [Set.mem_singleton_iff.mp hu]
-      exact (mul_eq_of_conj_eq hsx).symm
+      exact (CFSG.commute_of_conj_eq hsx).symm
   have hsA : ∀ a ∈ A, a * (ω * ν) * a⁻¹ = ω * ν := by
     intro a ha
     have hax : a ∈ A ⊓ B ⊔ Subgroup.zpowers x := by rw [hsup]; exact ha

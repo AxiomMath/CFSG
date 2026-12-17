@@ -93,7 +93,7 @@ private theorem conjSub_component_eq {G : Type} [Group G] [Finite G] (S : Sylow 
     rw [h]
     exact A.mul_mem (A.inv_mem hyA) hcyA
   obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal S
-    (Components.mathlib_subnormal_of_chain hK.2.1 Subgroup.IsSubnormal.top)
+    (IsSubnormal.mathlib hK.2.1 Subgroup.IsSubnormal.top)
   have hTmem : ∀ x : K, x ∈ (T : Subgroup K) → (x : G) ∈ (S : Subgroup G) := by
     intro x hx
     have h : (x : G) ∈ (T : Subgroup K).map K.subtype := ⟨x, hx, rfl⟩

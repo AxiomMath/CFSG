@@ -261,7 +261,7 @@ theorem eq_ggG0_of_isComponentOf_of_exc_central {t : StatedLieTag} (ht : GGExcFo
     (hcentral : z ∈ Subgroup.centralizer (ggG0 p B x L D J : Set G)) :
     X = ggG0 p B x L D J := by
   have hG0 : CFSG.Assembly.IsQuasisimple (ggG0 p B x L D J) := by
-    have h := CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_range_of_ker_le_center
+    have h := GH74.Generic.S1.isQuasisimple_range_of_ker
       (isQuasisimple_exc ht n f) psi hpsi.2.1.2
     erw [hpsi.2.1.1] at h
     exact ⟨h.1.commutator_eq_top, h.2.1⟩

@@ -1,35 +1,15 @@
 module
 
 public import CFSG.HardMathSupport.Foote.E27.SporSylow
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.HardMathSupport.Foote.E27
 
 open Subgroup
-
-theorem card_centralizer_conj' {G : Type*} [Group G] (k x : G) :
-    Nat.card ↥(centralizer ({k * x * k⁻¹} : Set G)) = Nat.card ↥(centralizer ({x} : Set G)) := by
-  rw [← conj_map_centralizer k x]
-  exact Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj k))
-
-theorem card_centralizer_aut {G : Type*} [Group G] (φ : G ≃* G) (x : G) :
-    Nat.card ↥(centralizer ({φ x} : Set G)) = Nat.card ↥(centralizer ({x} : Set G)) := by
-  have h : (centralizer ({x} : Set G)).map φ.toMonoidHom = centralizer ({φ x} : Set G) := by
-    ext y
-    rw [mem_map, mem_centralizer_singleton_iff]
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      rw [mem_centralizer_singleton_iff] at hw
-      simpa using hw.map (φ : G →* G)
-    · intro hy
-      refine ⟨φ.symm y, ?_, by simp⟩
-      rw [mem_centralizer_singleton_iff]
-      apply φ.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hy
-  rw [← h]
-  exact Subgroup.card_map_of_injective φ.injective
 
 variable {X : Type} [Group X] [Finite X] {K R T : Subgroup X} {z : X}
 
@@ -60,7 +40,7 @@ theorem E27Config.not_dvd81_of_mem_diff (h : E27Config X K R T z) (hz : z ∈ K)
   have hrne : r ≠ 1 := fun e => hrT (e ▸ one_mem T)
   have hnrK : n * r * n⁻¹ ∈ K := h.normal.conj_mem r hrK n
   have hφr : φ ⟨r, hrK⟩ = ⟨n * r * n⁻¹, hnrK⟩ := rfl
-  rw [← card_centralizer_aut φ, hφr]
+  rw [← RichardWeiss.ExceptionalClosure.AutSym.card_centralizer_map φ, hφr]
   have hzne : z ≠ 1 := fun e => h.z_not_mem (e ▸ one_mem T)
   have hz3 : z ^ 3 = 1 := h.elem.2 z h.z_mem
   obtain ⟨i, hi⟩ := mem_zpowers_iff.mp hnr
@@ -108,7 +88,7 @@ theorem E27Config.not_dvd81_of_mem_diff (h : E27Config X K R T z) (hz : z ∈ K)
 theorem FusGood.dvd {G : Type*} [Group G] {S₀ : Subgroup G} {s : G} (hs : FusGood S₀ s) :
     81 ∣ Nat.card ↥(centralizer ({s} : Set G)) := by
   obtain ⟨σ, -, hdvd⟩ := hs
-  rw [← card_centralizer_aut σ s]
+  rw [← RichardWeiss.ExceptionalClosure.AutSym.card_centralizer_map σ s]
   exact hdvd.trans (Subgroup.card_dvd_of_le inf_le_right)
 
 theorem E27Config.false_of_fusion_kill (h : E27Config X K R T z) (hz : z ∈ K) (S₀ : Sylow 3 ↥K)
@@ -170,7 +150,7 @@ theorem E27Config.exists_E27_in_sylow (h : E27Config X K R T z) (hz : z ∈ K) (
     have := h.not_dvd81_of_mem_diff hz hyR hyT y.2
     have e : (MulAut.conj g) y = g * y * g⁻¹ := rfl
     show ¬ 81 ∣ Nat.card ↥(centralizer ({g * y * g⁻¹} : Set ↥K))
-    rw [card_centralizer_conj' g y]
+    rw [natCard_centralizer_conj g y]
     exact this
 
 theorem E27Config.false_of_fusion_gen (h : E27Config X K R T z) (hz : z ∈ K) (S₀ : Sylow 3 ↥K)

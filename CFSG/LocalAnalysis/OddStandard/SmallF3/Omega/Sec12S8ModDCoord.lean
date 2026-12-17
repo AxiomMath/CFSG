@@ -12,17 +12,11 @@ open Subgroup
 
 variable {G : Type} [Group G]
 
-private theorem s8d_permVec_add (σ : Equiv.Perm (Fin 5)) (v w : Fin 5 → ZMod 2) :
-    permVec σ (v + w) = permVec σ v + permVec σ w := rfl
-
-private theorem s8d_permVec_zero (σ : Equiv.Perm (Fin 5)) :
-    permVec σ (0 : Fin 5 → ZMod 2) = 0 := rfl
-
 private theorem s8d_permVec_conj (π σ : Equiv.Perm (Fin 5)) (v : Fin 5 → ZMod 2) :
     permVec (π * σ * π⁻¹) (permVec π v) = permVec π (permVec σ v) := by
-  rw [permVec_mul]
-  rw [← permVec_mul (π⁻¹) π v, inv_mul_cancel, permVec_one]
-  rw [permVec_mul]
+  rw [sec4F_permVec_mul]
+  rw [← sec4F_permVec_mul (π⁻¹) π v, inv_mul_cancel, permVec_one]
+  rw [sec4F_permVec_mul]
 
 private theorem s8d_permVec_conj' (π σ : Equiv.Perm (Fin 5)) (v : Fin 5 → ZMod 2) :
     permVec σ (permVec π v) = permVec π (permVec (π⁻¹ * σ * π) v) := by
@@ -37,7 +31,7 @@ private theorem s8d_act_unique {V1 X : Subgroup G} {φ : (Fin 5 → ZMod 2) → 
     σ = τ := by
   apply Subtype.ext
   refine permVec_injective_five fun v hv => ?_
-  exact (hc.eq_iff (sec127_isEvenVec_permVec _ hv) (sec127_isEvenVec_permVec _ hv)).mp
+  exact (hc.eq_iff (kl_even_perm _ hv) (kl_even_perm _ hv)).mp
     ((hσ v hv).symm.trans (hτ v hv))
 
 theorem s8d_natIso {V1 X : Subgroup G} {φ : (Fin 5 → ZMod 2) → G} (hc : Sec127NatCoord V1 X φ)
@@ -66,9 +60,9 @@ theorem s8d_natIso {V1 X : Subgroup G} {φ : (Fin 5 → ZMod 2) → G} (hc : Sec
           exact hs (a * b) v hv
         · intro v hv
           have hv' : IsEvenVec (permVec (s b : Equiv.Perm (Fin 5)) v) :=
-            sec127_isEvenVec_permVec _ hv
+            kl_even_perm _ hv
           rw [show ((s a * s b : ↥(alternatingGroup (Fin 5))) : Equiv.Perm (Fin 5)) =
-            (s a : Equiv.Perm (Fin 5)) * (s b : Equiv.Perm (Fin 5)) from rfl, permVec_mul]
+            (s a : Equiv.Perm (Fin 5)) * (s b : Equiv.Perm (Fin 5)) from rfl, sec4F_permVec_mul]
           calc (a : G) * (b : G) * φ v * ((a : G) * (b : G))⁻¹
               = (a : G) * ((b : G) * φ v * (b : G)⁻¹) * (a : G)⁻¹ := by group
             _ = (a : G) * φ (permVec (s b : Equiv.Perm (Fin 5)) v) * (a : G)⁻¹ := by
@@ -96,25 +90,25 @@ theorem s8d_natCoord_twist {V1 X : Subgroup G} {φ : (Fin 5 → ZMod 2) → G}
     Sec127NatCoord V1 X (fun v => φ (permVec π v)) := by
   refine ⟨hc.normalizes, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro v hv
-    exact hc.mem _ (sec127_isEvenVec_permVec π hv)
+    exact hc.mem _ (kl_even_perm π hv)
   · intro v w hv hw
     rw [s8d_permVec_add]
-    exact hc.mul _ _ (sec127_isEvenVec_permVec π hv) (sec127_isEvenVec_permVec π hw)
+    exact hc.mul _ _ (kl_even_perm π hv) (kl_even_perm π hw)
   · intro v hv h1
-    have h0 : permVec π v = 0 := hc.inj _ (sec127_isEvenVec_permVec π hv) h1
+    have h0 : permVec π v = 0 := hc.inj _ (kl_even_perm π hv) h1
     have h2 := congrArg (permVec π⁻¹) h0
-    rw [s8d_permVec_zero, ← permVec_mul, inv_mul_cancel, permVec_one] at h2
+    rw [s8d_permVec_zero, ← sec4F_permVec_mul, inv_mul_cancel, permVec_one] at h2
     exact h2
   · intro x hx
     obtain ⟨v, hv, hφv⟩ := hc.surj x hx
-    refine ⟨permVec π⁻¹ v, sec127_isEvenVec_permVec π⁻¹ hv, ?_⟩
+    refine ⟨permVec π⁻¹ v, kl_even_perm π⁻¹ hv, ?_⟩
     rw [show permVec π (permVec π⁻¹ v) = v from by
-      rw [← permVec_mul, mul_inv_cancel, permVec_one], hφv]
+      rw [← sec4F_permVec_mul, mul_inv_cancel, permVec_one], hφv]
   · intro h hh
     obtain ⟨σ, hσ, hσh⟩ := hc.act h hh
     refine ⟨π⁻¹ * σ * π,
       (inferInstance : (alternatingGroup (Fin 5)).Normal).conj_mem σ hσ π⁻¹, fun v hv => ?_⟩
-    have hv' := sec127_isEvenVec_permVec π hv
+    have hv' := kl_even_perm π hv
     have h1 := hσh (permVec π v) hv'
     rw [s8d_permVec_conj' π σ v] at h1
     exact h1
@@ -123,7 +117,7 @@ theorem s8d_natCoord_twist {V1 X : Subgroup G} {φ : (Fin 5 → ZMod 2) → G}
       hc.onto (π * σ * π⁻¹)
         ((inferInstance : (alternatingGroup (Fin 5)).Normal).conj_mem σ hσ π)
     refine ⟨h, hh, fun v hv => ?_⟩
-    have hv' := sec127_isEvenVec_permVec π hv
+    have hv' := kl_even_perm π hv
     have h1 := hhσ (permVec π v) hv'
     rw [s8d_permVec_conj π σ v] at h1
     exact h1
@@ -165,7 +159,7 @@ theorem s8d_coord {V X V1 V2 : Subgroup G} (hV : IsElemAb2 V 8) (hsup : V1 ⊔ V
       φ₂ (permVec π (permVec (σ₁ x : Equiv.Perm (Fin 5)) v)) =
         (x : G) * φ₂ (permVec π v) * (x : G)⁻¹ := by
     intro x v hv
-    have hv' : IsEvenVec (permVec π v) := sec127_isEvenVec_permVec π hv
+    have hv' : IsEvenVec (permVec π v) := kl_even_perm π hv
     have hb := hσ₂ x (permVec π v) hv'
     have h2 : permVec (σ₂ x : Equiv.Perm (Fin 5)) (permVec π v) =
         permVec π (permVec (σ₁ x : Equiv.Perm (Fin 5)) v) := by

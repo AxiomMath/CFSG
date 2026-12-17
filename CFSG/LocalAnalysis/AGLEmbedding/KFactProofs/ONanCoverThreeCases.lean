@@ -14,6 +14,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CoverWeakGenData
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CoverPointSound
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF3
 public import Certificates.Certificate9504
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -22,7 +24,6 @@ namespace CFSG.AGLEmbedding.KFactProofs.CoverThree
 open CFSG.Open TauCeti CFSG.ComponentClassification.OuterAutomorphisms CFSG.AGLEmbedding
 open CFSG.GH74.Generic (card_center_dvd_hopfMultiplier)
 open CFSG.RankThree.PartTwo.Sec4.Census (SporadicMultipliers sporadicMultiplierOrder)
-open CFSG.AGLEmbedding.KFactProofs.CoverFive (isQuasisimple_of_open)
 open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native CFSG.AGLEmbedding.R3
   CFSG.AGLEmbedding.R3.ONThree
 
@@ -43,7 +44,7 @@ theorem smallCover_alternating {K : Type} [Group K] [Finite K]
     (hZ : Subgroup.center K ≠ ⊥) {n : ℕ} (hn : 5 ≤ n) (h67 : n = 6 ∨ n = 7)
     (e : K ⧸ Subgroup.center K ≃* alternatingGroup (Fin n)) :
     KGenTwoModAb 3 K ∧ Nat.card (Subgroup.center K) = 3 ∧ KOutNormalSylow 3 K := by
-  have hdvd := card_center_dvd_hopfMultiplier (isQuasisimple_of_open hK) e
+  have hdvd := card_center_dvd_hopfMultiplier (Quasithin.E2.isQuasisimple_of_open hK) e
   rw [(CFSG.Alternating.Multipliers.schurAlternatingMultiplierInput n hn).2] at hdvd
   simp only [h67, ↓reduceIte] at hdvd
   rcases h67 with rfl | rfl
@@ -65,7 +66,7 @@ theorem smallCover_M22
     (hZp : IsPGroup 3 (Subgroup.center K)) (hZ : Subgroup.center K ≠ ⊥)
     (e : K ⧸ Subgroup.center K ≃* (CFSGIndex.sporadic .M22).Group) :
     KGenTwoModAb 3 K ∧ Nat.card (Subgroup.center K) = 3 ∧ KOutNormalSylow 3 K := by
-  have hdvd := card_center_dvd_hopfMultiplier (isQuasisimple_of_open hK) e
+  have hdvd := card_center_dvd_hopfMultiplier (Quasithin.E2.isQuasisimple_of_open hK) e
   rw [hSpor.1 .M22] at hdvd
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.M22.nonempty_mulEquiv
   have hcard : Nat.card (CFSGIndex.sporadic .M22).Group = 443520 := by
@@ -110,7 +111,7 @@ theorem onan_case
     (hZp : IsPGroup 3 (Subgroup.center K)) (hZc : IsCyclic (Subgroup.center K))
     (e : K ⧸ Subgroup.center K ≃* (CFSGIndex.sporadic .ONan).Group) (T : Sylow 3 K) :
     GLBWeakCore 3 (T : Subgroup K) = ⊤ ∧ 3 ≤ Open.pRank 3 (⊤ : Subgroup K) := by
-  have hdvd := card_center_dvd_hopfMultiplier (isQuasisimple_of_open hK) e
+  have hdvd := card_center_dvd_hopfMultiplier (Quasithin.E2.isQuasisimple_of_open hK) e
   rw [hSpor.1 .ONan] at hdvd
   have hZ3 := card_center_eq_three_of_dvd hZp hZ (m := sporadicMultiplierOrder .ONan) hdvd
     (by norm_num [sporadicMultiplierOrder])
@@ -122,7 +123,7 @@ theorem onan_case
   have hD : AbelianSylowDatum (NativeSporadic.Carrier .ONan) 3 := abelianSylowDatum_ON_three
   have h3 : 3 ^ 3 ∣ Nat.card (NativeSporadic.Carrier .ONan) := by
     show 3 ^ 3 ∣ Nat.card NativeSporadic.ON
-    rw [CFSG.Sporadic.ON.card_ON]
+    rw [CFSG.Sporadic.ON.card_ON_eq]
     norm_num
   exact weakCore_and_rank_of_data hK hZ hZp hZc hZ3 e' hcw hD h3 T
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC3M
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -79,7 +81,7 @@ theorem eq_one_of_sc_mem_img {c : Kˣ} (h : sc c ∈ img K) : c = 1 := by
   have hl1 : l = 1 := by
     have hdet := g.2
     rw [← hl, Matrix.scalar_apply, Matrix.det_diagonal, Fin.prod_univ_two] at hdet
-    exact eq_one_of_sq_eq_one hdet
+    exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hdet
   have hg1 : (g : Matrix (Fin 2) (Fin 2) K) = 1 := by
     rw [← hl, hl1]
     simp
@@ -88,7 +90,7 @@ theorem eq_one_of_sc_mem_img {c : Kˣ} (h : sc c ∈ img K) : c = 1 := by
   have hdet := k.2
   rw [← Matrix.det_transpose, hk, Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin,
     sq] at hdet
-  exact Units.ext (eq_one_of_sq_eq_one hdet)
+  exact Units.ext (RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hdet)
 
 theorem mem_img_of_mul_self {g : SL K × SL K} {y : Kˣ}
     (h : rho K g * sc y * (rho K g * sc y) = 1) : rho K g * sc y ∈ img K := by
@@ -101,7 +103,7 @@ theorem mem_img_of_mul_self {g : SL K × SL K} {y : Kˣ}
     rw [h1, ← map_inv]
     exact rho_mem_img _
   have hy : y * y = 1 := eq_one_of_sc_mem_img h2
-  have hy1 : y = 1 := Units.ext (eq_one_of_sq_eq_one (by
+  have hy1 : y = 1 := Units.ext (RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (by
     have := congrArg Units.val hy
     rwa [Units.val_mul, Units.val_one] at this))
   rw [hy1, sc_one, mul_one]

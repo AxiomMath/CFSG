@@ -14,13 +14,13 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ggKGSm_two_dvd_card_of_perfect_nontrivial {R : Type} [Group R] [Finite R]
+public theorem ggKGSm_two_dvd_card_of_perfect_nontrivial {R : Type} [Group R] [Finite R]
     [Nontrivial R] [Group.IsPerfect R] : 2 ∣ Nat.card R := by
   by_contra h2
   exact Group.IsPerfect.not_isSolvable R
     (CFSG.Milestones.odd_order_solvable (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h2)))
 
-private theorem ggKGSm_two_dvd_card_adjointGroup {τ : CFSG.Blueprint.Chevalley.Tag} {K : Type}
+public theorem ggKGSm_two_dvd_card_adjointGroup {τ : CFSG.Blueprint.Chevalley.Tag} {K : Type}
     [Field K] [CharP K 2]
     (i : Fin τ.rank) :
     2 ∣ Nat.card (CFSG.Blueprint.Chevalley.adjointGroup τ K) := by
@@ -46,11 +46,11 @@ theorem ggKGSm_two_dvd_card_sz {a : ℕ} {K : Type} [Field K] [Finite K]
     (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     2 ∣ Nat.card (LargeEvenCenterQuot (LargeEvenSzGroup a K)) := by
   have hZ : Subgroup.center (LargeEvenSzGroup a K) = ⊥ := by
-    rw [largeEvenSzGroup_eq]
-    exact CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK
+    rw [Assembly.largeEvenSzGroup_eq_suzukiGroup]
+    exact Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK
   let e : LargeEvenCenterQuot (LargeEvenSzGroup a K) ≃* LargeEvenSzGroup a K :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  rw [Nat.card_congr e.toEquiv, largeEvenSzGroup_eq]
+  rw [Nat.card_congr e.toEquiv, Assembly.largeEvenSzGroup_eq_suzukiGroup]
   let : Nontrivial (CFSG.Blueprint.suzukiGroup a K) :=
     (CFSG.LieType.Ree.suzuki_simple ha hK).2.1
   let : Group.IsPerfect (CFSG.Blueprint.suzukiGroup a K) :=

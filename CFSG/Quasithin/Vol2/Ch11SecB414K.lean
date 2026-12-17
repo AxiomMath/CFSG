@@ -5,6 +5,8 @@ public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.SetLike.Fintype
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.MeasureTheory.Constructions.SubmoduleQuotient
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,9 +28,6 @@ variable {U : Type} [AddCommGroup U] [Module (ZMod 2) U] (t : U →+ U)
     rw [map_neg, neg_sub_neg, ← neg_sub]
     exact B.neg_mem ha'
 
-theorem two_smul_eq (u : U) : u + u = 0 := by
-  rw [← two_smul (ZMod 2), show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem exists_fix_of_mem (ht : ∀ u, t (t (t u)) = u) {B A : AddSubgroup U}
     (hA : ∀ a ∈ A, t a ∈ A) (hB : ∀ b ∈ B, t b ∈ B) {a : U} (ha : a ∈ fixRel t B A) :
     ∃ c ∈ A, t c = c ∧ a - c ∈ B := by
@@ -39,7 +38,7 @@ theorem exists_fix_of_mem (ht : ∀ u, t (t (t u)) = u) {B A : AddSubgroup U}
   · have h1 : a - (a + t a + t (t a)) = -t (t a - a) - (a + a) - ((t a - a) + (t a - a)) := by
       rw [map_sub]
       abel
-    rw [h1, two_smul_eq, two_smul_eq, sub_zero, sub_zero]
+    rw [h1, add_self_V, add_self_V, sub_zero, sub_zero]
     exact B.neg_mem (hB _ hab)
 
 theorem card_fix_mul_card [Finite U] (ht : ∀ u, t (t (t u)) = u) {B A : AddSubgroup U}

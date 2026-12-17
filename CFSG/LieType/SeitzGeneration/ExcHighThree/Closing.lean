@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Solvable
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.Tactic.Linarith.Frontend
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -101,11 +102,6 @@ theorem map_conj_eq_iff_mem_normalizer (R : Subgroup G) (g : G) :
     rw [key]
     have := h (g⁻¹ * x * g)
     simpa [mul_assoc] using this
-
-theorem isSolvable_iff_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Group.IsSolvable A ↔ Group.IsSolvable B :=
-  ⟨fun h => by have := h; exact Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective,
-   fun h => by have := h; exact Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective⟩
 
 theorem isSolvable_map_iff {H : Type*} [Group H] (f : G →* H) (hf : Function.Injective f)
     (X : Subgroup G) : Group.IsSolvable ↥(X.map f) ↔ Group.IsSolvable ↥X :=

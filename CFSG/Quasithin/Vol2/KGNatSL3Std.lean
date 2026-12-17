@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.SL3Basic
+import CFSG.Mathlib.LinearAlgebra.FiniteSpan
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -39,19 +41,11 @@ theorem mem_stdPlane {x : Fin 3 → K} : x ∈ stdPlane K ↔ x 2 = 0 := Iff.rfl
 
 theorem stdLine_le_stdPlane : stdLine K ≤ stdPlane K := fun _ hx => hx.2
 
-omit [Field K] in
-theorem vec3_eq {x y : Fin 3 → K} (h0 : x 0 = y 0) (h1 : x 1 = y 1) (h2 : x 2 = y 2) : x = y := by
-  funext i
-  fin_cases i
-  · exact h0
-  · exact h1
-  · exact h2
-
 theorem card_stdLine [Finite K] : Nat.card (stdLine K) = Nat.card K := by
   refine (Nat.card_congr
     { toFun := fun x => (x : Fin 3 → K) 0
       invFun := fun c => ⟨![c, 0, 0], rfl, rfl⟩
-      left_inv := fun x => Subtype.ext (vec3_eq rfl x.2.1.symm x.2.2.symm)
+      left_inv := fun x => Subtype.ext (vec3_ext rfl x.2.1.symm x.2.2.symm)
       right_inv := fun c => rfl })
 
 theorem card_stdPlane [Finite K] : Nat.card (stdPlane K) = Nat.card K ^ 2 := by
@@ -59,12 +53,8 @@ theorem card_stdPlane [Finite K] : Nat.card (stdPlane K) = Nat.card K ^ 2 := by
   exact Nat.card_congr
     { toFun := fun x => ((x : Fin 3 → K) 0, (x : Fin 3 → K) 1)
       invFun := fun c => ⟨![c.1, c.2, 0], rfl⟩
-      left_inv := fun x => Subtype.ext (vec3_eq rfl rfl x.2.symm)
+      left_inv := fun x => Subtype.ext (vec3_ext rfl rfl x.2.symm)
       right_inv := fun c => rfl }
-
-theorem card_top3 [Finite K] : Nat.card (⊤ : Submodule K (Fin 3 → K)) = Nat.card K ^ 3 := by
-  rw [Nat.card_congr (Submodule.topEquiv (R := K) (M := Fin 3 → K)).toEquiv, Nat.card_fun,
-    Nat.card_fin]
 
 theorem uMat_mem_stdLine (a b c : K) {x : Fin 3 → K} (hx : x ∈ stdLine K) :
     uMat a b c *ᵥ x ∈ stdLine K := by
@@ -89,15 +79,15 @@ theorem eq_top_of_stable {S : Submodule K (Fin 3 → K)}
   have e1 : ![0, v 2, 0] ∈ S := by
     have := S.sub_mem (hS 0 0 1 v hv) hv
     rwa [uMat_mulVec, show ![v 0 + 0 * v 1 + 0 * v 2, v 1 + 1 * v 2, v 2] - v = ![0, v 2, 0] from
-      vec3_eq (by simp) (by simp) (by simp)] at this
+      vec3_ext (by simp) (by simp) (by simp)] at this
   have e0 : ![v 2, 0, 0] ∈ S := by
     have := S.sub_mem (hS 0 1 0 v hv) hv
     rwa [uMat_mulVec, show ![v 0 + 0 * v 1 + 1 * v 2, v 1 + 0 * v 2, v 2] - v = ![v 2, 0, 0] from
-      vec3_eq (by simp) (by simp) (by simp)] at this
+      vec3_ext (by simp) (by simp) (by simp)] at this
   refine eq_top_iff.mpr fun x _ => ?_
   have hx : x = ((x 0 - x 2 / v 2 * v 0) / v 2) • ![v 2, 0, 0] +
       ((x 1 - x 2 / v 2 * v 1) / v 2) • ![0, v 2, 0] + (x 2 / v 2) • v := by
-    refine vec3_eq ?_ ?_ ?_
+    refine vec3_ext ?_ ?_ ?_
     · simp
       field_simp
       ring
@@ -115,11 +105,11 @@ theorem stdPlane_le_of_stable {S : Submodule K (Fin 3 → K)}
   have e0 : ![v 1, 0, 0] ∈ S := by
     have := S.sub_mem (hS 1 0 0 v hv) hv
     rwa [uMat_mulVec, show ![v 0 + 1 * v 1 + 0 * v 2, v 1 + 0 * v 2, v 2] - v = ![v 1, 0, 0] from
-      vec3_eq (by simp) (by simp) (by simp)] at this
+      vec3_ext (by simp) (by simp) (by simp)] at this
   intro x hx
   have hx2 : x 2 = 0 := hx
   have hx' : x = ((x 0 - x 1 / v 1 * v 0) / v 1) • ![v 1, 0, 0] + (x 1 / v 1) • v := by
-    refine vec3_eq ?_ ?_ ?_
+    refine vec3_ext ?_ ?_ ?_
     · simp
       field_simp
       ring
@@ -142,7 +132,7 @@ theorem eq_std_of_stable [Finite K] {S : Submodule K (Fin 3 → K)}
   have hle2 : Nat.card S < Nat.card K ^ 3 → S ≤ stdPlane K := by
     intro hc v hv
     by_contra hv2
-    rw [eq_top_of_stable hS hv hv2, card_top3] at hc
+    rw [eq_top_of_stable hS hv hv2, card_top_vec] at hc
     exact lt_irrefl _ hc
   refine ⟨fun hc => ?_, fun hc => ?_, fun hc => ?_⟩
   · have hP := hle2 (by omega)
@@ -156,6 +146,6 @@ theorem eq_std_of_stable [Finite K] {S : Submodule K (Fin 3 → K)}
       omega
     exact eq_of_le_of_card_le hL (by rw [card_stdLine, hc])
   · exact eq_of_le_of_card_le (hle2 (by omega)) (by rw [card_stdPlane, hc])
-  · exact eq_of_le_of_card_le le_top (by rw [card_top3, hc])
+  · exact eq_of_le_of_card_le le_top (by rw [card_top_vec, hc])
 
 end CFSG.Quasithin.Vol2.KGNat

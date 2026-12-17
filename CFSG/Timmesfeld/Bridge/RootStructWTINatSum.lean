@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.RootStructR2Higman
+import CFSG.Mathlib.ModelTheory.Algebra.Field.Basic
 
 public section
 
@@ -561,10 +562,10 @@ theorem exists_isNaturalQuotient [Finite G] (h : Hyp X N N₀)
     rw [e, hmkθ', hequiv]
     abel
   · change fA (θ i ![s, 0]) * fB (θ i ![0, 0]) ∈ A
-    rw [show (![0, 0] : Fin 2 → K) = 0 from vec2_zero, map_zero]
+    rw [show (![0, 0] : Fin 2 → K) = 0 from vec_zero_two, map_zero]
     exact A.mul_mem (hfA _ (hcoord i s).1) (hN₀A hfB0)
   · change fA (θ i ![0, 0]) * fB (θ i ![0, s]) ∈ B
-    rw [show (![0, 0] : Fin 2 → K) = 0 from vec2_zero, map_zero]
+    rw [show (![0, 0] : Fin 2 → K) = 0 from vec_zero_two, map_zero]
     exact B.mul_mem (hN₀B hfA0) (hfB _ (hcoord i s).2)
   · refine le_antisymm (sup_le h.le (iSup_le fun i g hg => hg.1)) fun n hn => ?_
     set S := N₀ ⊔ ⨆ i, Nf i with hS

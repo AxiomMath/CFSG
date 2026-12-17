@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpOut2Setup
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpOutLie
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2421Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_2
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -248,8 +251,8 @@ theorem OutProps.card_spT {n : ℕ} (P : OutProps Φ ψ k₀) (hn : 1 ≤ n)
     (hF : Nat.card F = 2 ^ n) {V : Subgroup (antiSp F)}
     (hV : ∀ (k : ℕ) (x : antiSp F), (frobAut F ^ k) x ∈ V ↔ x ∈ V) :
     Nat.card (spT Φ ψ V) = Nat.card V * 2 ^ twoExp ψ := by
-  have h := CFSG.QuasithinUnique.Lin2.card_sup_mul_card_inf
-    (A := Subgroup.zpowers (psi2 ψ)) (B := V.map Φ) (P.zpowers_psi2_le_normalizer hV)
+  have h := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer
+    (H := Subgroup.zpowers (psi2 ψ)) (K := V.map Φ) (P.zpowers_psi2_le_normalizer hV)
   rw [P.zpowers_psi2_inf hn hF V, Subgroup.card_bot, mul_one, Nat.card_zpowers,
     orderOf_psi2] at h
   unfold spT
@@ -267,14 +270,14 @@ theorem OutProps.isSylowTwoOf_spT {n : ℕ} (P : OutProps Φ ψ k₀) (hn : 1 �
   have hp : IsPGroup 2 (spT Φ ψ U) := by
     unfold spT
     rw [sup_comm]
-    exact CFSG.QuasithinUnique.Lin2.isPGroup_sup_of_le_normalizer
+    exact GM22.CaseA3.isPGroup_sup_two
       (P.zpowers_psi2_le_normalizer hU) hpA hpB
   refine isSylowTwoOf_of_card_eq le_top hp ?_
   rw [P.card_spT hn hF hU, hUS.card_eq]
   unfold twoPart
   rw [Subgroup.card_top, Subgroup.card_top, P.card_eq hn hF,
     Nat.factorization_mul Nat.card_pos.ne' (orderOf_pos ψ).ne']
-  simp only [Finsupp.add_apply, pow_add]
+  simp only [add_apply, pow_add]
   rfl
 
 end Sylow
@@ -311,7 +314,7 @@ theorem mem_of_map_mem_pCoreOf (Φ : X →* H) (hΦ : Function.Injective Φ) {R 
     refine ⟨?_, ?_⟩
     · show Φ (n * y * n⁻¹) ∈ pCoreOf 2 N
       rw [map_mul, map_mul, map_inv]
-      exact pCoreOf_conj_mem (map_mem_normalizer_map Φ hn) hy.1
+      exact EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (map_mem_normalizer Φ hn) hy.1
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hn hy.2) (Subgroup.inv_mem _ hn)
   have hnormal : (V.subgroupOf (Subgroup.normalizer (R : Set X))).Normal := by
     refine Subgroup.normal_subgroupOf_of_le_normalizer ?_

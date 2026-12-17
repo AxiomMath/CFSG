@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA7Idem
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA7Proj
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA7Field
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA7Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -110,7 +112,7 @@ theorem kerConcl_of_block (P' : Subgroup (Matrix.SpecialLinearGroup (Fin 7) K))
       (g : Matrix (Fin 7) (Fin 7) K) * Dg K = Dg K * (g : Matrix (Fin 7) (Fin 7) K)) :
     CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.KerConcl (P'.map (piSL7 K)) := by
   refine ⟨F'.map (piSL7 K), Subgroup.map_mono hF'P, ?_, ?_⟩
-  · rw [card_map_eq_of_injOn (piSL7 K) F' (fun x hx h => piSL7_inj_pow3 (hP3 x (hF'P hx)) h)]
+  · rw [card_map_injOn (piSL7 K) F' (fun x hx h => piSL7_inj_pow3 (hP3 x (hF'P hx)) h)]
     exact hF'card
   · let H'' : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 7) K) :=
       (H0 (K := K)).map (piSL7 K)
@@ -159,8 +161,8 @@ theorem kerConcl_of_block (P' : Subgroup (Matrix.SpecialLinearGroup (Fin 7) K))
       refine ⟨c * n' * c⁻¹, hconj, ?_⟩
       rw [map_mul, map_mul, map_inv, hc', hn'eq]
       rfl
-    · exact CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.isQuasisimple_equiv ψ H0_isQuasisimple
-    · rw [← CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.card_quotient_center_equiv ψ]
+    · exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv ψ H0_isQuasisimple
+    · rw [← card_quot_center_congr ψ]
       exact H0_three_dvd
 
 def kerSub {G : Type} [Group G] {L : Type} [Field L] (c : G → L) (hcmul : ∀ x y, c (x * y) = c x * c y)

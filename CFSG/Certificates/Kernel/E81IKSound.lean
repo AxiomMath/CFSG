@@ -11,8 +11,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin
 
 variable {n w : ℕ}
 
-theorem eq_of_beq {a b : ℕ} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
 theorem pidn_comm (hsz : szOK n w = true) {s : ℕ} (hs : PP n w s) :
     pcomp n w (mask w) (pidn n w) s = pcomp n w (mask w) s (pidn n w) := by
   obtain ⟨hn, hw⟩ := szOK_facts' hsz
@@ -35,10 +33,10 @@ theorem covI_of {nd nh : ℕ} {ND : ℕ → ℕ} {DT : ℕ → ℕ → ℕ} {Z Z
   unfold covIK at h
   simp only [Bool.or_eq_true, Bool.and_eq_true] at h
   rcases h with (⟨-, (h | h) | h⟩ | ⟨⟨hc0, hcn⟩, hx⟩) | ⟨-, h⟩
-  · exact Or.inl (Or.inr (Or.inr (Or.inl (eq_of_beq h))))
+  · exact Or.inl (Or.inr (Or.inr (Or.inl (Nat.eq_of_beq_eq_true h))))
   · rw [hZ2]
-    exact Or.inl (Or.inr (Or.inr (Or.inr (eq_of_beq h))))
-  · exact Or.inl (Or.inr (Or.inl (eq_of_beq h)))
+    exact Or.inl (Or.inr (Or.inr (Or.inr (Nat.eq_of_beq_eq_true h))))
+  · exact Or.inl (Or.inr (Or.inl (Nat.eq_of_beq_eq_true h)))
   · left
     left
     intro e
@@ -59,9 +57,9 @@ theorem covI_of {nd nh : ℕ} {ND : ℕ → ℕ} {DT : ℕ → ℕ → ℕ} {Z Z
     have hz0' := Nat.blt_eq.mp hz0
     have hzl' := Nat.le_of_ble_eq_true hzl
     refine ⟨0, hnh, t, Nat.blt_eq.mp ht, j, Nat.blt_eq.mp hj, ZW t - 1, by omega, ?_, ?_⟩
-    · rw [hH, ← eq_of_beq hsd]
+    · rw [hH, ← Nat.eq_of_beq_eq_true hsd]
       exact pidn_comm hsz hs
-    · rw [hH, ← eq_of_beq hzd]
+    · rw [hH, ← Nat.eq_of_beq_eq_true hzd]
       exact pidn_comm hsz hZ
 
 end CFSG.KC.E81IK

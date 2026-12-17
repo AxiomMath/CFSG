@@ -136,7 +136,7 @@ theorem exists_mul_mem_cenSection (h : Hyp42 P D T M)
         commV D₀ ⊔ fixV (L ⊔ B) ≤ fixV D₀) hu
     have h2 : u ∈ fixV A := fixV_anti (le_sup_left : A ≤ A ⊔ B) huX
     have h3 : u ∈ fixV L := by
-      rw [← hsup, sup_comm, fixV_sup]
+      rw [← hsup, sup_comm, RankThree.S4Free.Stell.fixV_sup_eq_inf]
       exact ⟨h1, h2⟩
     rw [← d.fixV_AB_inf]
     exact ⟨huX, h3⟩
@@ -151,7 +151,7 @@ theorem exists_mul_mem_cenSection (h : Hyp42 P D T M)
     have h2 : (a⁻¹ * x) w₀ * w₀⁻¹ ∈ commV D₀ ⊔ fixV (L ⊔ B) :=
       mul_mem (hcω w₀ hw₀) (inv_mem hw₀)
     have h3 : (a⁻¹ * x) w₀ * w₀⁻¹ ∈ fixV (A ⊔ B) :=
-      (four_six d.hyp d.memA d.memB d.ne d.comm).2 (G6.mem_commV_of_mem hcAB w₀)
+      (four_six d.hyp d.memA d.memB d.ne d.comm).2 (AGLEmbeddingD2.GN.mem_commV_gen' hcAB w₀)
     exact hωX _ h2 h3
   exact ⟨hi, hii⟩
 

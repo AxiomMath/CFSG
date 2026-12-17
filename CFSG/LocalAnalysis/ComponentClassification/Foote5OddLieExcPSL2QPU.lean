@@ -57,7 +57,7 @@ theorem false_of_lieModel_psp_two_of_twistedG2 (hO : LieOrderFormulasInput) {M :
     · exact absurd ht (by decide)
     · exact absurd ht (by decide)
     · exact absurd ht (by decide)
-  have hZL := center_eq_bot_of_isQuasisimple_of_isSimpleGroup hLq hs
+  have hZL := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hLq hs
   have hinj : Function.Injective ((QuotientGroup.mk' (center M)).comp L.subtype) := by
     refine (injective_iff_map_eq_one _).mpr fun l hl => ?_
     have hlZ : (l : M) ∈ center M := (QuotientGroup.eq_one_iff (l : M)).1 hl
@@ -84,7 +84,7 @@ theorem cfQPUJExc_holds :
     (Subgroup.subgroupOfEquivOfLe hJle).symm
   have hJm' : LieModel (↥(J.subgroupOf (centralizer ({t} : Set M))) ⧸
       pPrimeCore 2 ↥(J.subgroupOf (centralizer ({t} : Set M)))) .PSL 2 p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv
+    LieModel.of_mulEquiv
       (QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ)) hJm
   rcases hexc with ⟨τ, r, e, hτ, hm⟩ | ⟨τ, r, e, hτ, hm⟩ | ⟨r, e, hm⟩
   ·

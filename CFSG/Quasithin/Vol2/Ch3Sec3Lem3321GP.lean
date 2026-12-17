@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321WH
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321GW
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -67,7 +70,7 @@ theorem exists_psiH [Finite G] (hα : Function.Surjective α) (hker : α.ker = C
     apply hout
     intro t ht
     obtain ⟨u, hu, k, hk⟩ := exists_xiHom_of_map_Ut _ (map_Ut_indAut hα hker hTL hU ht)
-    rcases mult_z2_cases k with rfl | rfl
+    rcases zmodTwo_cases k with rfl | rfl
     · rw [xiHom_mk, map_one, mul_one] at hk
       obtain ⟨y, hy⟩ := hα u
       refine ⟨y, y.2, fun x hx => ?_⟩
@@ -103,7 +106,7 @@ theorem exists_psiH [Finite G] (hα : Function.Surjective α) (hker : α.ker = C
     rw [indAut_of_mem, xiHom_mk, map_one, mul_one, hl]
   have hψs : Function.Surjective ψ := by
     intro w
-    rcases mult_z2_cases w.right with hw | hw
+    rcases zmodTwo_cases w.right with hw | hw
     · exact hbase w hw
     · have hr : (ψ ⟨t₀, ht₀H⟩).right = Multiplicative.ofAdd 1 := by
         rw [hψt₀, chiHom_mk, RegularWreathProduct.mul_right, RegularWreathProduct.right_inl,
@@ -255,7 +258,7 @@ theorem inf_le_pCoreOf : pCoreOf 2 (L ⊔ T) ⊓ L ≤ pCoreOf 2 L := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right (fun l hl => ?_)
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_inf_left
-  exact ChiefCount.mem_normalizer_inf
+  exact mem_normalizer_inf_of_mem
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ (Subgroup.mem_sup_left hl))
     (Subgroup.le_normalizer hl)
 

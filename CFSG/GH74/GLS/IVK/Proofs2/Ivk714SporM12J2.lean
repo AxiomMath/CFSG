@@ -49,7 +49,7 @@ theorem m12_fixed_card_aut
         Nat.card {x : NativeSporadic.M12 // α x = x} = 240 := by
   by_cases hin : α ∈ inner NativeSporadic.M12
   · obtain ⟨g, hg⟩ := hin
-    have hgord : orderOf g = 2 := orderOf_eq_two_of_conj m12_center hg hα
+    have hgord : orderOf g = 2 := orderOf_eq_two_of_conj CFSG.Sporadic.Schreier.m12_center_eq_bot' hg hα
     subst hg
     rw [card_fixed_conj]
     rcases CFSG.GH74.Generic.S45.LAlt.m12_involution_data g hgord with h | ⟨h, -⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Bg.Pu5.L294
 public import CFSG.GH74.GLS.Bg.Iii2.Statements
 public import CFSG.GH74.E2.TermLeaves
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,7 +27,7 @@ theorem central_involution_eq (hquat : II4_4_quat) (h44 : II4_44) (h43d : II4_43
     by_contra hn
     have hK' : IsRigidRankOneComp z (cmap g K₀) := isRigidRankOneComp_cmap hK₀ hgz
     have hne : K₀ ≠ cmap g K₀ := fun h => hn (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h.symm)
-    obtain ⟨n, hn3, hqd⟩ := hquat G hC.simple z hC.hz S K₀ hC.sylow (rr_pcomp hK₀) hK₀.2
+    obtain ⟨n, hn3, hqd⟩ := hquat G hC.simple z hC.hz S K₀ hC.sylow (IVK.Lifted.rigid_isPCompIn hK₀) hK₀.2
     obtain ⟨z₀, ψ, -, -, -, -, -, -, -, -, hnc⟩ := quat_data ⟨n, hn3, hqd⟩
     apply hnc
     intro x hx y hy
@@ -52,7 +53,7 @@ theorem central_involution_eq (hquat : II4_4_quat) (h44 : II4_44) (h43d : II4_43
     · exact hgc _ hC.tS
   have hzK : z ∈ cSec K₀ :=
     mem_cSec_of_mem_zStar h44 hquat hC.simple hC.gen4 hC.z_mem_zStar
-      (exists_two_pow_eq_one_of_orderOf hC.hz) hK₀
+      (two_power_of_orderOf hC.hz) hK₀
   have hzD : z ∈ centralizer ({z, t} : Set G) ⊓ cSec K₀ := by
     refine ⟨Subgroup.mem_centralizer_iff.2 ?_, hzK⟩
     rintro h (rfl | rfl)
@@ -78,7 +79,7 @@ theorem l297_of (hquat : II4_4_quat) (h44 : II4_44) (h43d : II4_43d) (h296 : L29
     have := hC.hz
     rw [h, orderOf_one] at this
     omega
-  obtain ⟨P, hP, hSP⟩ := exists_isSylowOf_ge' (K := (⊤ : Subgroup G)) (le_top : S ≤ ⊤)
+  obtain ⟨P, hP, hSP⟩ := Stage2.Local.P27.exists_isSylowOf_ge_of_le' (N := (⊤ : Subgroup G)) (le_top : S ≤ ⊤)
     hC.sylow.isPGroup
   have hPp : IsPGroup 2 ↥P := hP.isPGroup
   have hPS : P = S := by

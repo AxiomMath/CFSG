@@ -36,16 +36,11 @@ private abbrev rowsCNTM : Array (Array V4) :=
 private abbrev rowsCNITM : Array (Array V4) :=
   cniTab (rowsWJ 3) (rowsWJ 4) (rowsUI (rowsWJ 7)) (rowsWJ 5) (rowsWJ 6)
 
-private theorem check_spec :
-    checkR687011 () = true ∧ checkE687011 () = true ∧ checkN687011 () = true ∧
-      checkCE687011 () = true ∧ checkC687011 () = true ∧ checkA687011 () = true :=
-  Certificates.certificate687011
-
 private theorem check_R_sound :
     y₁ * x₁ = x₁ ^ 3 * y₁ ∧ ω₁ * y₁ = y₁ * x₁ * ω₁ ∧
       x₁ * x₂ = x₂ * x₁ ∧ x₁ * ω₂ = ω₂ * x₁ ∧
       ω₁ * x₂ = x₂ * ω₁ ∧ ω₁ * ω₂ = ω₂ * ω₁ := by
-  have h := check_spec.1
+  have h := Certificates.certificate687011.1
   simp only [checkR687011, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -89,7 +84,7 @@ private theorem e8_injective_of_check
       (congrArg Subtype.val hll)
 
 private theorem check_E_sound : e₀ * e₁ = e₁ * e₀ ∧ Function.Injective e8 := by
-  have h := check_spec.2.1
+  have h := Certificates.certificate687011.2.1
   simp only [checkE687011, Bool.and_eq_true] at h
   refine ⟨?_, e8_injective_of_check h.2⟩
   apply Subtype.ext
@@ -122,7 +117,7 @@ private theorem check_N_sound (i : Fin 5) :
     nE i * tLetter = tLetter * nE i ∧
       nE i * e₀ * (nE i)⁻¹ = e8 (![3, 4, 5, 6, 7] i) ∧
       nE i * e₁ * (nE i)⁻¹ = e8 (![5, 2, 3, 3, 2] i) := by
-  have h := check_spec.2.2.1
+  have h := Certificates.certificate687011.2.2.1
   simp only [checkN687011, List.all_eq_true, List.mem_finRange, true_implies] at h
   have hi := h i
   simp only [Bool.and_eq_true] at hi
@@ -160,7 +155,7 @@ private theorem check_N_sound (i : Fin 5) :
 private theorem check_C_spec :
     (∀ i : Fin 7, cE i * cEI i = 1 ∧ cE i * e₀ = e₀ * cE i) ∧
       (∀ j : Fin 6, cN j * cNI j = 1 ∧ cN j * e₀ = e₀ * cN j) := by
-  have h := check_spec.2.2.2.2.1
+  have h := Certificates.certificate687011.2.2.2.2.1
   simp only [checkC687011, List.all_eq_true, List.mem_finRange, true_implies,
     Bool.and_eq_true] at h
   refine ⟨fun i => ⟨?_, ?_⟩, fun j => ⟨?_, ?_⟩⟩
@@ -187,7 +182,7 @@ private theorem commR_of_commute {X Y : Array V4} {g h : J} (hX : IsRows X g)
     exact hY.mul hX
   exact (hX.mul hY).rows_eq hS
 
-private theorem check_CE_sound {q : ↥Max3.M} (hq : (q : J) ∈ Max3.Q)
+public theorem check_CE_sound {q : ↥Max3.M} (hq : (q : J) ∈ Max3.Q)
     (hqt : q * tLetter = tLetter * q) (a : Fin 18)
     (h₀ : pre a * q * e₀ = e₀ * (pre a * q))
     (h₁ : pre a * q * e₁ = e₁ * (pre a * q)) :
@@ -201,7 +196,7 @@ private theorem check_CE_sound {q : ↥Max3.M} (hq : (q : J) ∈ Max3.Q)
     simpa only [Subgroup.coe_mul] using congrArg Subtype.val hqt
   have hcommT : commR (rowsNfTab[k]!) (rowsWJ 6) = true :=
     commR_of_commute hnf isRows_tLetter hqtJ
-  have hCE := check_spec.2.2.2.1
+  have hCE := Certificates.certificate687011.2.2.2.1
   simp only [checkCE687011] at hCE
   have hkall := List.all_eq_true.mp hCE k (List.mem_finRange k)
   simp only [hcommT, Bool.not_true, Bool.false_or] at hkall
@@ -280,7 +275,7 @@ private theorem check_A_third {q : ↥Max3.M} {k : Fin 512}
   apply Subtype.ext
   simpa only [Subgroup.coe_mul, hcEIJ] using heqJ
 
-private theorem check_A_sound {q : ↥Max3.M} (hq : (q : J) ∈ Max3.Q)
+public theorem check_A_sound {q : ↥Max3.M} (hq : (q : J) ∈ Max3.Q)
     (h : q * e₀ = e₀ * q) :
     (∃ l : Fin 8, l.val < 4 ∧ q = e8 l) ∨
       (∃ j : Fin 6, cN j * q * (cN j)⁻¹ * q ≠ q * (cN j * q * (cN j)⁻¹)) ∨
@@ -294,7 +289,7 @@ private theorem check_A_sound {q : ↥Max3.M} (hq : (q : J) ∈ Max3.Q)
     simpa only [Subgroup.coe_mul] using congrArg Subtype.val h
   have hcommE0 : commR (rowsNfTab[k]!) rowsE0M = true :=
     commR_of_commute hnf isRows_e₀ hJ
-  have hA := check_spec.2.2.2.2.2
+  have hA := Certificates.certificate687011.2.2.2.2.2
   simp only [checkA687011] at hA
   have hkall := List.all_eq_true.mp hA k (List.mem_finRange k)
   simp only [hcommE0, Bool.not_true, Bool.false_or] at hkall
@@ -332,22 +327,10 @@ theorem nE_conj_e₁ (i : Fin 5) :
     nE i * e₁ * (nE i)⁻¹ = e8 (![5, 2, 3, 3, 2] i) :=
   (check_N_sound i).2.2
 
-theorem eq_e8_of_commute_pre_mul {q : ↥Max3.M} (hq : (q : J) ∈ Max3.Q)
-    (hqt : q * tLetter = tLetter * q) (a : Fin 18)
-    (h₀ : pre a * q * e₀ = e₀ * (pre a * q)) (h₁ : pre a * q * e₁ = e₁ * (pre a * q)) :
-    a = 0 ∧ ∃ l : Fin 8, q = e8 l :=
-  check_CE_sound hq hqt a h₀ h₁
-
 theorem cE_comm_e₀ (i : Fin 7) : cE i * e₀ = e₀ * cE i :=
   (check_C_spec.1 i).2
 
 theorem cN_comm_e₀ (j : Fin 6) : cN j * e₀ = e₀ * cN j :=
   (check_C_spec.2 j).2
-
-theorem of_commute_e₀ {q : ↥Max3.M} (hq : (q : J) ∈ Max3.Q) (h : q * e₀ = e₀ * q) :
-    (∃ l : Fin 8, l.val < 4 ∧ q = e8 l) ∨
-      (∃ j : Fin 6, cN j * q * (cN j)⁻¹ * q ≠ q * (cN j * q * (cN j)⁻¹)) ∨
-      ∃ (i : Fin 7) (l : Fin 8), l.val < 4 ∧ cE i * q * (cE i)⁻¹ = e₁ * e8 l :=
-  check_A_sound hq h
 
 end CFSG.Sporadic.Th.Recog.MFactsB

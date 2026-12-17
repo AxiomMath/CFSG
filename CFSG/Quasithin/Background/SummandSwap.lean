@@ -125,3 +125,20 @@ theorem rk_fix_sup (hAe : IsElemAbelian2 A) (haA : a ∈ A)
 end SummandSwap
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+open SummandSwap
+
+public theorem relIndex_le_two_of_cos {G : Type*} [Group G] {A S : Subgroup G} {a : G}
+    (haA : a ∈ A) (hcos : ∀ g ∈ A, g ∈ S ∨ a⁻¹ * g ∈ S) : (A ⊓ S).relIndex A ≤ 2 := by
+  refine relIndex_le_of_cover ![1, a] (fun m => ?_) (fun g hg => ?_)
+  · fin_cases m
+    · exact A.one_mem
+    · exact haA
+  · rcases hcos g hg with h | h
+    · exact ⟨0, by simpa using ⟨hg, h⟩⟩
+    · exact ⟨1, by simpa using ⟨A.mul_mem (A.inv_mem haA) hg, h⟩⟩
+
+end CFSG.Quasithin

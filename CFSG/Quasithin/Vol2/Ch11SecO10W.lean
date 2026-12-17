@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO10V
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

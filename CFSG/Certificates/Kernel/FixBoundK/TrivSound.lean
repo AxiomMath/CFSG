@@ -2,6 +2,11 @@ module
 
 public import Certificates.Data.Kernel.FixBoundK.TrivAut
 public import CFSG.Quasithin.Background.HMathieuMask
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Certificates.Kernel.Spor.PK.Basic
+import CFSG.Certificates.Kernel.SporSch.LyMatLemmas
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -12,33 +17,6 @@ namespace CFSG.KC.FixBoundK.TrivSound
 
 open CFSG.KLie.CT CFSG.KC.SortTree CFSG.KC.FixBoundK CFSG.KC.FixBoundK.Triv CFSG.KC.Loop
 open CFSG.Quasithin.H.Mathieu CFSG.Monster.Code
-
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem nIf_eq (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem nIf_beq (a b t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t (Nat.beq a b) = if a = b then t else e := by
-  by_cases h : a = b
-  · subst h
-    rw [ite_eq_left rfl, Nat.beq_refl]
-  · rw [ite_eq_right h, Bool.eq_false_iff.2 fun e => h (Nat.beq_eq ▸ e)]
-
-theorem orB_eq (a b : Bool) : CFSG.KLie.CT.orB a b = (a || b) := by cases a <;> rfl
-
-theorem andB_eq (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by cases a <;> rfl
-
-theorem notB_eq (a : Bool) : CFSG.KLie.CT.notB a = !a := by cases a <;> rfl
-
-theorem strictK_eq (y : Nat) (k : Nat → Bool) : strictK y k = k y := by cases y <;> rfl
-
-theorem lenS_eq {α : Type} (l : List α) : lenS l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons x l ih => change Nat.succ (lenS l) = _; rw [ih]; rfl
 
 theorem nthS_eq {α : Type} (d : α) (l : List α) (n : Nat) : nthS d l n = l.getD n d := by
   induction l generalizing n with
@@ -54,13 +32,13 @@ theorem allS_iff {α : Type} (f : α → Bool) (l : List α) :
   | nil => exact iff_of_true rfl (fun _ h => absurd h List.not_mem_nil)
   | cons x l ih =>
     change Bool.rec (motive := fun _ => Bool) false (allS f l) (f x) = true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, ih, List.forall_mem_cons]
+    rw [KS.PK.bAnd_eq, Bool.and_eq_true, ih, List.forall_mem_cons]
 
 theorem allN_iff (f : Nat → Bool) : ∀ n, allN n f = true ↔ ∀ i < n, f i = true
   | 0 => iff_of_true rfl fun i hi => absurd hi (Nat.not_lt_zero i)
   | n + 1 => by
     change CFSG.KLie.CT.andB (f n) (allN n f) = true ↔ _
-    rw [andB_eq, Bool.and_eq_true, allN_iff f n]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, allN_iff f n]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | rfl
@@ -69,60 +47,15 @@ theorem allN_iff (f : Nat → Bool) : ∀ n, allN n f = true ↔ ∀ i < n, f i 
     · intro h
       exact ⟨h n (Nat.lt_succ_self n), fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
 
-theorem sumBelow_eq (m hi : Nat) (f : Nat → Nat) (hm : m ≤ 64 * hi) :
-    sumBelow m hi f = ∑ i ∈ Finset.range m, f i := by
-  have rec_sum : ∀ (G : Nat → Nat) (k : Nat),
-      Nat.rec (motive := fun _ => Nat) 0 (fun l ih2 => Nat.add (G l) ih2) k =
-        ∑ l ∈ Finset.range k, G l := by
-    intro G k
-    induction k with
-    | zero =>
-      rw [Finset.sum_range_zero]
-      rfl
-    | succ k ih =>
-      rw [Finset.sum_range_succ, ← ih]
-      exact Nat.add_comm _ _
-  have hgen : ∀ h, sumBelow m h f =
-      ∑ i ∈ Finset.range (64 * h), if i < m then f i else 0 := by
-    intro h
-    induction h with
-    | zero =>
-      rw [Nat.mul_zero, Finset.sum_range_zero]
-      rfl
-    | succ h ih =>
-      change Nat.rec (motive := fun _ => Nat) 0 (fun l ih2 =>
-        Nat.add ((fun i => Bool.rec (motive := fun _ => Nat) 0 (f i) (Nat.blt i m))
-          (Nat.add (Nat.shiftLeft h 6) l)) ih2) 64 + sumBelow m h f = _
-      rw [rec_sum, ih, Nat.mul_succ, Finset.sum_range_add,
-        Nat.add_comm (Finset.sum (Finset.range 64) _)]
-      refine Nat.add_left_cancel_iff.2 (Finset.sum_congr rfl fun l _ => ?_)
-      have e : Nat.add (Nat.shiftLeft h 6) l = 64 * h + l := by
-        change h <<< 6 + l = 64 * h + l
-        rw [Nat.shiftLeft_eq, show (2 : Nat) ^ 6 = 64 from rfl]
-        omega
-      simp only [e, nIf_eq, Nat.blt_eq]
-  rw [hgen hi, show 64 * hi = m + (64 * hi - m) by omega, Finset.sum_range_add]
-  rw [Finset.sum_eq_zero (s := Finset.range (64 * hi - m)) (fun i _ => ite_eq_right (by omega)),
-    Nat.add_zero]
-  exact Finset.sum_congr rfl fun i hi => ite_eq_left (Finset.mem_range.1 hi)
-
 theorem sumBelow_card (m hi : Nat) (p : Nat → Bool) (hm : m ≤ 64 * hi) :
     sumBelow m hi (fun i => Bool.rec (motive := fun _ => Nat) 0 1 (p i)) =
       ((Finset.range m).filter fun i => p i = true).card := by
-  rw [sumBelow_eq m hi _ hm, Finset.card_filter]
+  rw [Co2HeavyK.sumBelow_eq_sum m hi _ hm, Finset.card_filter]
   exact Finset.sum_congr rfl fun i _ => nIf_eq (p i) 1 0
 
 theorem pw2_eq (w : Nat) : pw2 w = 2 ^ w := Nat.one_shiftLeft w
 
 theorem omK_eq : omK = 2 ^ 24 - 1 := by decide +kernel
-
-theorem bit_eq (X i : Nat) : bit X i = X.testBit i := by
-  change Nat.beq (Nat.land (Nat.shiftRight X i) 1) 1 = X.testBit i
-  have h : Nat.land (Nat.shiftRight X i) 1 = X / 2 ^ i % 2 := by
-    change (X >>> i) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rw [h, Nat.testBit_eq_decide_div_mod_eq]
-  exact Bool.eq_iff_iff.2 (by rw [Nat.beq_eq, decide_eq_true_iff])
 
 theorem actK_eq : ∀ (cs : List Nat) (m : Nat), actK cs m = actM cs m
   | [], _ => rfl
@@ -167,12 +100,6 @@ theorem actM_zeros : ∀ (cs : List Nat), (∀ c ∈ cs, c = 0) → ∀ m, actM 
       h c List.mem_cons_self]
     split_ifs <;> rfl
 
-theorem xor_xor_cancel (a b : Nat) : a ^^^ b ^^^ b = a := by
-  rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-
-theorem eq_of_xor_eq_zero {a b : Nat} (h : a ^^^ b = 0) : a = b := by
-  rw [← xor_xor_cancel a b, h, Nat.zero_xor]
-
 @[expose] def IsCw (x : Nat) : Prop := x < 2 ^ 24 ∧ synK x = 0
 
 theorem codeK_spec (h : codeK = true) :
@@ -182,7 +109,7 @@ theorem codeK_spec (h : codeK = true) :
       (Nat.beq (synK b) 0)) bmL)
     (Nat.beq (sumBelow 4096 64
       (fun m => Bool.rec (motive := fun _ => Nat) 0 1 (Nat.beq (cwK m) 0))) 1) = true at h
-  rw [bAnd_eq, Bool.and_eq_true, allS_iff, Nat.beq_eq,
+  rw [KS.PK.bAnd_eq, Bool.and_eq_true, allS_iff, Nat.beq_eq,
     sumBelow_card 4096 64 (fun m => Nat.beq (cwK m) 0) (by norm_num)] at h
   refine ⟨fun m hm hz => ?_, fun b hb => ?_⟩
   · obtain ⟨a, ha⟩ := Finset.card_eq_one.1 h.1
@@ -195,13 +122,13 @@ theorem codeK_spec (h : codeK = true) :
     rw [ha, Finset.mem_singleton] at h0 hm'
     rw [hm', h0]
   · have := h.2 b hb
-    rw [bAnd_eq, Bool.and_eq_true] at this
+    rw [KS.PK.bAnd_eq, Bool.and_eq_true] at this
     exact Nat.eq_of_beq_eq_true this.1
 
 theorem cwK_inj (hc : codeK = true) {a b : Nat} (ha : a < 4096) (hb : b < 4096)
     (h : cwK a = cwK b) : a = b := by
   have hx : cwK (a ^^^ b) = 0 := by rw [cwK_xor a b, h, Nat.xor_self]
-  exact eq_of_xor_eq_zero ((codeK_spec hc).1 _
+  exact Nat.eq_of_xor_eq_zero ((codeK_spec hc).1 _
     (Nat.xor_lt_two_pow (n := 12) ha hb) hx)
 
 theorem synK_cwK (hc : codeK = true) (m : Nat) : synK (cwK m) = 0 := by
@@ -219,7 +146,7 @@ theorem exists_cwK (hc : codeK = true) {x : Nat} (hx : IsCw x) : ∃ m < 4096, c
   set f : ℕ → C := fun m => ⟨bvec 24 (cwK m), hmem m⟩ with hf
   have hfinj : Set.InjOn f {m | m < 4096} := by
     intro a ha b hb h
-    exact cwK_inj hc ha hb (bvec_inj (cwK_lt a) (cwK_lt b) (congrArg Subtype.val h))
+    exact cwK_inj hc ha hb (BvecLoop.bvec_inj (cwK_lt a) (cwK_lt b) (congrArg Subtype.val h))
   have hcardimg : (f '' {m | m < 4096}).ncard = 4096 := by
     rw [hfinj.ncard_image]
     have hset : {m : ℕ | m < 4096} = ((Finset.range 4096 : Finset ℕ) : Set ℕ) := by
@@ -236,7 +163,7 @@ theorem exists_cwK (hc : codeK = true) {x : Nat} (hx : IsCw x) : ∃ m < 4096, c
   have hxC : bvec 24 x ∈ C := (bvec_mem_C_iff x).2 (by rw [← synK_eq]; exact hx.2)
   have hc' : (⟨bvec 24 x, hxC⟩ : C) ∈ f '' {m | m < 4096} := huniv ▸ Set.mem_univ _
   obtain ⟨m, hm, hfm⟩ := hc'
-  exact ⟨m, hm, bvec_inj (cwK_lt m) hx.1 (congrArg Subtype.val hfm)⟩
+  exact ⟨m, hm, BvecLoop.bvec_inj (cwK_lt m) hx.1 (congrArg Subtype.val hfm)⟩
 
 @[expose] def pmR (σ : Nat → Nat) (x : Nat) : Nat → Nat
   | 0 => 0
@@ -247,7 +174,7 @@ theorem pmK_rec (G x : Nat) : ∀ n, Nat.rec (motive := fun _ => Nat) 0
     pmR (fun j => fget G j 5) x n
   | 0 => rfl
   | n + 1 => by
-    rw [Nat.rec_add_one, pmK_rec G x n, pmR, bit_eq, pw2_eq, nIf_eq]
+    rw [Nat.rec_add_one, pmK_rec G x n, pmR, F2Mat.bit_eq_testBit, pw2_eq, nIf_eq]
     rfl
 
 theorem pmK_eq (G x : Nat) : pmK G x = pmR (fun j => fget G j 5) x 24 := pmK_rec G x 24
@@ -290,12 +217,12 @@ theorem permG_spec {G : Nat} (h : permG G = true) :
   rw [allN_iff] at h
   refine ⟨fun j hj => ?_, fun i j hij hj e => ?_⟩
   · have := h j hj
-    rw [andB_eq, Bool.and_eq_true, Nat.blt_eq] at this
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq] at this
     exact this.1
   · have := h j hj
-    rw [andB_eq, Bool.and_eq_true, allN_iff] at this
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, allN_iff] at this
     have h2 := this.2 i hij
-    rw [notB_eq, e, Nat.beq_refl] at h2
+    rw [O8.PA.ctNotB_eq, e, Nat.beq_refl] at h2
     exact Bool.false_ne_true h2
 
 section Perm
@@ -402,7 +329,7 @@ theorem pmK_inj {x y : Nat} (hx : x < 2 ^ 24) (hy : y < 2 ^ 24) (h : pmK G x = p
   intro j
   rcases Nat.lt_or_ge j 24 with hj | hj
   · rw [← testBit_pmK_sig hG x hj, ← testBit_pmK_sig hG y hj, h]
-  · rw [testBit_eq_false_of_lt_pow hx hj, testBit_eq_false_of_lt_pow hy hj]
+  · rw [testBit_ge hx hj, testBit_ge hy hj]
 
 end Perm
 
@@ -418,12 +345,12 @@ include hG
 
 theorem autG_perm : permG G = true := by
   have h := hG
-  rw [autG, andB_eq, Bool.and_eq_true] at h
+  rw [autG, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
   exact h.1
 
 theorem autG_basis : ∀ b ∈ bmL, synK (pmK G b) = 0 := by
   have h := hG
-  rw [autG, andB_eq, Bool.and_eq_true, allS_iff] at h
+  rw [autG, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, allS_iff] at h
   intro b hb
   exact Nat.eq_of_beq_eq_true (h.2 b hb)
 
@@ -480,13 +407,13 @@ theorem exclK_iff (a b : Nat) :
     exclK a b = true ↔ b = 0 ∨ b = omK ∨ b = a ∨ b = a ^^^ omK := by
   change CFSG.KLie.CT.orB (Nat.beq b 0) (CFSG.KLie.CT.orB (Nat.beq b omK) (CFSG.KLie.CT.orB (Nat.beq b a) (Nat.beq b (a ^^^ omK)))) =
     true ↔ _
-  simp only [orB_eq, Bool.or_eq_true, Nat.beq_eq]
+  simp only [HeAutK.oB_eq, Bool.or_eq_true, Nat.beq_eq]
 
 theorem spanK_iff (a b c : Nat) : spanK a b c = true ↔ exclK a c = true ∨ c = b ∨
     c = b ^^^ omK ∨ c = a ^^^ b ∨ c = a ^^^ b ^^^ omK := by
   change CFSG.KLie.CT.orB (exclK a c) (CFSG.KLie.CT.orB (Nat.beq c b) (CFSG.KLie.CT.orB (Nat.beq c (b ^^^ omK))
     (CFSG.KLie.CT.orB (Nat.beq c (a ^^^ b)) (Nat.beq c (a ^^^ b ^^^ omK))))) = true ↔ _
-  simp only [orB_eq, Bool.or_eq_true, Nat.beq_eq]
+  simp only [HeAutK.oB_eq, Bool.or_eq_true, Nat.beq_eq]
 
 @[expose] def Good (x₁ : Nat) : Prop :=
   ∀ x₂ x₃, IsCw x₂ → IsCw x₃ → compatK x₁ x₂ = true → compatK x₁ x₃ = true →
@@ -531,7 +458,7 @@ theorem and_xor_omK (a : Nat) {y : Nat} (hy : y < 2 ^ 24) : (a ^^^ omK) &&& y = 
   rcases Nat.lt_or_ge i 24 with hi | hi
   · rw [decide_eq_true hi]
     cases a.testBit i <;> cases y.testBit i <;> rfl
-  · rw [testBit_eq_false_of_lt_pow hy hi]
+  · rw [testBit_ge hy hi]
     simp
 
 theorem compatK_xor_omK (x : Nat) {y : Nat} (hy : IsCw y) :
@@ -540,13 +467,13 @@ theorem compatK_xor_omK (x : Nat) {y : Nat} (hy : IsCw y) :
     Nat.xor_zero]
 
 theorem exclK_xor_omK (a b : Nat) : exclK (a ^^^ omK) b = exclK a b := by
-  rw [Bool.eq_iff_iff, exclK_iff, exclK_iff, xor_xor_cancel]
+  rw [Bool.eq_iff_iff, exclK_iff, exclK_iff, Nat.xor_xor_cancel_right]
   tauto
 
 theorem spanK_xor_omK (a b c : Nat) : spanK (a ^^^ omK) b c = spanK a b c := by
   have e1 : a ^^^ omK ^^^ b = a ^^^ b ^^^ omK := by
     rw [Nat.xor_assoc, Nat.xor_comm omK b, ← Nat.xor_assoc]
-  rw [Bool.eq_iff_iff, spanK_iff, spanK_iff, exclK_xor_omK, e1, xor_xor_cancel]
+  rw [Bool.eq_iff_iff, spanK_iff, spanK_iff, exclK_xor_omK, e1, Nat.xor_xor_cancel_right]
   tauto
 
 theorem good_xor_omK {x₁ : Nat} (h : Good x₁) : Good (x₁ ^^^ omK) := by
@@ -563,7 +490,7 @@ theorem sortK_spec (x₁ : Nat) : ∀ (l : List Nat) (p : Nat), sortK x₁ l p =
     change Bool.rec (motive := fun _ => Bool) false (Bool.rec (motive := fun _ => Bool) false
       (Bool.rec (motive := fun _ => Bool) false (sortK x₁ l (Nat.succ m)) (compatK x₁ (cwK m)))
       (Nat.blt m 4096)) (Nat.ble p m) = true at h
-    rw [bAnd_eq, bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
+    rw [KS.PK.bAnd_eq, KS.PK.bAnd_eq, KS.PK.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
       Nat.ble_eq, Nat.blt_eq] at h
     obtain ⟨h1, h2, h3, h4⟩ := h
     obtain ⟨hnd, hl⟩ := sortK_spec x₁ l (Nat.succ m) h4
@@ -582,7 +509,7 @@ theorem trivRep_spec {x₁ : Nat} {k₁ : List Nat} (h : trivRep x₁ k₁ = tru
     exclK x₁ (cwK m₂) = true ∨ spanK x₁ (cwK m₂) (cwK m₃) = true := by
   classical
   unfold trivRep at h
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, lenS_eq,
+  rw [KS.PK.bAnd_eq, KS.PK.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, lenS_eq,
     sumBelow_card 4096 64 _ (by norm_num), allS_iff] at h
   obtain ⟨hs, hcnt, hall⟩ := h
   obtain ⟨hnd, hl⟩ := sortK_spec x₁ k₁ 0 hs
@@ -599,11 +526,11 @@ theorem trivRep_spec {x₁ : Nat} {k₁ : List Nat} (h : trivRep x₁ k₁ = tru
       exact Finset.mem_filter.2 ⟨Finset.mem_range.2 hm, hcm⟩
     exact List.mem_toFinset.1 this
   have h2 := hall m₂ (hin m₂ hm₂ c12)
-  rw [strictK_eq, orB_eq, Bool.or_eq_true, allS_iff] at h2
+  rw [strictK_eq, HeAutK.oB_eq, Bool.or_eq_true, allS_iff] at h2
   rcases h2 with h2 | h2
   · exact Or.inl h2
   · have h3 := h2 m₃ (hin m₃ hm₃ c13)
-    rw [strictK_eq, orB_eq, Bool.or_eq_true, notB_eq, c23] at h3
+    rw [strictK_eq, HeAutK.oB_eq, Bool.or_eq_true, O8.PA.ctNotB_eq, c23] at h3
     rcases h3 with h3 | h3
     · exact absurd h3 (by decide)
     · exact Or.inr h3
@@ -634,7 +561,7 @@ theorem entK_spec {GS GA : Nat} {reps : List Nat} {k : Nat} {e : Nat × List Nat
       (strictK (wordK GS GA e.2 (nthS 0 reps e.1)) fun y =>
         strictK (cwK (Nat.shiftLeft k 1)) fun c => CFSG.KLie.CT.orB (Nat.beq y c) (Nat.beq y (c ^^^ omK)))
       (allS (fun l => Nat.blt l 12) e.2)) (Nat.blt e.1 (lenS reps)) = true at h
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, strictK_eq, strictK_eq, orB_eq,
+  rw [KS.PK.bAnd_eq, KS.PK.bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, strictK_eq, strictK_eq, HeAutK.oB_eq,
     Bool.or_eq_true, Nat.beq_eq, Nat.beq_eq, Nat.blt_eq, lenS_eq, allS_iff, nthS_eq] at h
   have hk : Nat.shiftLeft k 1 = 2 * k := by
     change k <<< 1 = 2 * k
@@ -653,7 +580,7 @@ theorem run_spec {GS GA : Nat} {reps : List Nat} : ∀ (l : List (Nat × List Na
     change Bool.rec (motive := fun _ => Bool) false (List.rec (motive := fun _ => Nat → Bool)
       (fun _ => true) (fun e _ ih k => Bool.rec (motive := fun _ => Bool) false (ih (Nat.succ k))
         (entK GS GA reps k e)) l (Nat.succ k₀)) (entK GS GA reps k₀ e) = true at h
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [KS.PK.bAnd_eq, Bool.and_eq_true] at h
     cases j with
     | zero => exact h.1
     | succ j =>
@@ -677,7 +604,7 @@ theorem cover_of_wsAt {GS GA : Nat} {reps : List Nat} {ws : List (List (Nat × L
         (entK GS GA reps k e)) (nthS [] ws c) (Nat.succ (128 * c)))
     (Nat.beq (lenS (nthS [] ws c)) (Bool.rec (motive := fun _ => Nat) 128 (2047 - 128 * c)
       (Nat.blt (2047 - 128 * c) 128))) = true at h
-  rw [bAnd_eq, Bool.and_eq_true] at h
+  rw [KS.PK.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨hlen, hrun⟩ := h
   simp only [Nat.beq_eq, lenS_eq, nIf_eq, Nat.blt_eq] at hlen
   have hjl : j < (nthS [] ws c).length := by
@@ -709,7 +636,7 @@ theorem good_all {GS GA : Nat} {reps : List Nat} {k1s : List (List Nat)}
     rw [hm0, cwK_zero] at hcw
     rcases hcw with e | e
     · exact h0 e.symm
-    · exact hΩ (by rw [← xor_xor_cancel (cwK m) omK, ← e, Nat.zero_xor])
+    · exact hΩ (by rw [← Nat.xor_xor_cancel_right (cwK m) omK, ← e, Nat.zero_xor])
   obtain ⟨i, hi, w, hw, hword⟩ := cover_of_wsAt hws hk1 (by omega)
   have h2k : 2 * (m' / 2) = m' := by omega
   rw [h2k] at hword
@@ -720,11 +647,11 @@ theorem good_all {GS GA : Nat} {reps : List Nat} {k1s : List (List Nat)}
     rcases hword with e | e
     · rwa [e] at hg
     · have := good_xor_omK hg
-      rwa [e, xor_xor_cancel] at this
+      rwa [e, Nat.xor_xor_cancel_right] at this
   rcases hcw with e | e
   · rwa [e] at hgm'
   · have := good_xor_omK hgm'
-    rwa [e, xor_xor_cancel] at this
+    rwa [e, Nat.xor_xor_cancel_right] at this
 
 theorem triv_spec {GS GA : Nat} {reps : List Nat} {k1s : List (List Nat)}
     {ws : List (List (Nat × List Nat))} (hc : codeK = true) (ha : autK GS GA = true)

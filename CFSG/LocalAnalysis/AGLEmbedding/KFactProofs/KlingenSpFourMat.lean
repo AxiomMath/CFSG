@@ -190,11 +190,6 @@ theorem iotaSp_conj (g : SL(2, F)) (s t u : F) :
     simp [iotaMat, A2, C2, Matrix.mul_apply, Fin.sum_univ_two, Fintype.sum_sum_type] <;>
     first | ring1 | linear_combination (-s) * hdet | linear_combination (-t) * hdet
 
-theorem single_inl_mem_flag_two (j : Fin 2) :
-    (Pi.single (Sum.inl j) (1 : F) : Fin 2 ⊕ Fin 2 → F) ∈ flag 2 F 2 := by
-  rw [mem_flag_of_le le_rfl, mem_isoFlag]
-  exact ⟨fun k => by simp, fun k hk => absurd k.2 (not_lt.mpr hk)⟩
-
 theorem stabilizer_flag_entry_inr_inl {h : StatedSp 2 F} (hh : h ∈ stabilizer 2 F (flag 2 F 2))
     (i j : Fin 2) :
     ((h : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)

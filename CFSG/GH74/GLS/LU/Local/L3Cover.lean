@@ -8,6 +8,7 @@ public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 public import CFSG.Assembly.OrderReductions.LinearOrders
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -121,7 +122,7 @@ theorem exists_cover_psl_three {J : Type} [Group J] {F : Type} [Field F]
   have h1 : x ∈ ((e.symm.toMonoidHom.comp (QuotientGroup.mk' _)).comp φ.toMonoidHom).ker ↔
       φ x ∈ (e.symm.toMonoidHom.comp (QuotientGroup.mk'
         ((StatedScalars (Fin 3) F).subgroupOf (StatedSL 3 F)))).ker := Iff.rfl
-  rw [h1, CFSG.LieType.Steinberg.ker_comp_mk' _ e.symm, ← map_center_eq_statedScalars]
+  rw [h1, ker_mulEquiv_comp_mk _ e.symm, ← map_center_eq_statedScalars]
   exact ⟨fun ⟨y, hy, hxy⟩ => (φ.injective hxy) ▸ hy, fun hx => ⟨x, hx, rfl⟩⟩
 
 theorem exists_cover_psu_three {J : Type} [Group J] {q : ℕ} {F : Type} [Field F]
@@ -130,7 +131,7 @@ theorem exists_cover_psu_three {J : Type} [Group J] {q : ℕ} {F : Type} [Field 
       p₀.ker = (StatedScalars (Fin 3) F).subgroupOf (StatedSU 3 q F) :=
   ⟨e.symm.toMonoidHom.comp (QuotientGroup.mk' _),
     e.symm.surjective.comp (QuotientGroup.mk'_surjective _),
-    CFSG.LieType.Steinberg.ker_comp_mk' _ e.symm⟩
+    ker_mulEquiv_comp_mk _ e.symm⟩
 
 theorem card_scalars_statedSU_three {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) {F : Type} [Field F]
     (hF : Nat.card F = (p ^ n) ^ 2) :
@@ -157,7 +158,7 @@ theorem l3Cover (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllMo
       rw [hcardM]
       exact (Nat.gcd_pos_of_pos_left _ (by norm_num)).ne')
     have hS₀ : Group.IsPerfect SL(3, F) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+      ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
     refine exists_surjective_of_card_hopfMultiplier_le hS₀ hE p₀ hp₀ hk₀.le π hπ hker ?_
     rw [hcardM, hk₀, CFSG.OrderReductions.LinearOrders.card_specialLinear_center F 3 (by norm_num),
       hF]

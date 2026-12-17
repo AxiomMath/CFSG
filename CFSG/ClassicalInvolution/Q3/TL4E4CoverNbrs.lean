@@ -3,7 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4O8Two
 public import CFSG.ClassicalInvolution.Q3.TL4VtxE4All
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscExitE4Base
-public import Certificates.Certificate55115
+import Certificates.Kernel.OmegaEight.Quat125Cert
 
 public section
 
@@ -22,7 +22,7 @@ open CFSG.ClassicalInvolution.Q3.TL4.E4A CFSG.ClassicalInvolution.Q3.TL4.E4C
 theorem three_parts : edgeCheck L0P u0 v0 (rootP.getD 6 1) = true ∧
     norms L0P u0 v0 ((rootP.getD 0 1)⁻¹ * rootP.getD 6 1) = false ∧
     norms L0P u0 v0 ((rootP.getD 4 1)⁻¹ * rootP.getD 6 1) = false := by
-  have h : threeCheck () = true := Certificates.certificate55115
+  have h : threeCheck () = true := CertificateChecks.KernelO8.threeCheck_k
   unfold threeCheck at h
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.not_eq_true', Bool.not_eq_true'] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -31,23 +31,23 @@ theorem three_parts : edgeCheck L0P u0 v0 (rootP.getD 6 1) = true ∧
   have r6 := rep_getD forall₂_root 6
   refine ⟨?_, ?_, ?_⟩
   · rwa [edgeCheckA_eq forall₂_L0 u0_spec.1 v0_spec.1 r6] at h1
-  · rwa [normsA_eq forall₂_L0 u0_spec.1 v0_spec.1 (rep_compA (rep_inv r0) r6)] at h2
-  · rwa [normsA_eq forall₂_L0 u0_spec.1 v0_spec.1 (rep_compA (rep_inv r4) r6)] at h3
+  · rwa [normsA_eq forall₂_L0 u0_spec.1 v0_spec.1 (rep_compA (KS.Raw.rep_invCand r0) r6)] at h2
+  · rwa [normsA_eq forall₂_L0 u0_spec.1 v0_spec.1 (rep_compA (KS.Raw.rep_invCand r4) r6)] at h3
 
 theorem three_nbrs : conjSub (rootP.getD 6 1) K0 ≠ K0 ∧
     conjSub (rootP.getD 6 1) K0 ≤ Subgroup.normalizer (K0 : Set _) ∧
     conjSub (rootP.getD 0 1) K0 ≠ conjSub (rootP.getD 6 1) K0 ∧
     conjSub (rootP.getD 4 1) K0 ≠ conjSub (rootP.getD 6 1) K0 := by
   obtain ⟨h1, h2, h3⟩ := three_parts
-  obtain ⟨a1, a2⟩ := edge_of_edgeCheck mem_K0_iff h1
+  obtain ⟨a1, a2⟩ := edge_of_edgeCheck CertificateChecks.KernelO8.Q125.q125c_K0_iff h1
   refine ⟨a1, a2, fun e => ?_, fun e => ?_⟩
   · have he : conjSub ((rootP.getD 0 1)⁻¹ * rootP.getD 6 1) K0 = K0 := by
       rw [conjSub_mul, ← e, conjSub_inv_conjSub]
-    rw [norms_of_conjSub_eq mem_K0_iff he] at h2
+    rw [norms_of_conjSub_eq CertificateChecks.KernelO8.Q125.q125c_K0_iff he] at h2
     exact Bool.noConfusion h2
   · have he : conjSub ((rootP.getD 4 1)⁻¹ * rootP.getD 6 1) K0 = K0 := by
       rw [conjSub_mul, ← e, conjSub_inv_conjSub]
-    rw [norms_of_conjSub_eq mem_K0_iff he] at h3
+    rw [norms_of_conjSub_eq CertificateChecks.KernelO8.Q125.q125c_K0_iff he] at h3
     exact Bool.noConfusion h3
 
 end E4O8
@@ -94,7 +94,7 @@ theorem isPGroup_of_mem_conjClass (hq : Nonempty (↥K ≃* QuaternionGroup 2)) 
   have h8 : Nat.card ↥K = 8 := by
     rw [Nat.card_congr eK.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
   rintro _ ⟨g, rfl⟩
-  exact IsPGroup.of_card (n := 3) (by rw [Vtx.natCard_conjSub, h8]; norm_num)
+  exact IsPGroup.of_card (n := 3) (by rw [NDB.NDBG.card_conjSub, h8]; norm_num)
 
 theorem inf_eq_bot_of_mem_conjClass (hq : Nonempty (↥K ≃* QuaternionGroup 2))
     (hΩ : HypOmegaGen (CoreAssembly.conjClass K)) (hu : IsUniqueInvolution K u) (huN : u ∉ N) :

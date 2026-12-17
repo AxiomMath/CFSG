@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.AppendixH.H12.OvergroupsLat
 public import CFSG.Quasithin.AppendixH.H12.OvergroupsCover
 public import CFSG.Quasithin.AppendixH.H12.Vocab
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.Quasithin.AppendixH.H12
 open CFSG.Quasithin CFSG.QuasithinUnique.Vol2Native.A312L.M22Lat
 open CFSG.QuasithinUnique.Vol2Native.A312L.PermLat
 open CFSG.ASVolI.ChH (IsMaximalIn)
-
-private theorem exists_conj_map_eq_of_sylow {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] (P Q : Sylow p G) :
-    ∃ g : G, (Q : Subgroup G) = (P : Subgroup G).map (MulAut.conj g).toMonoidHom := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G P Q
-  exact ⟨g, by rw [← hg, Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]; rfl⟩
 
 private lemma isCoatom_subgroupOf_iff {G : Type*} [Group G] {L Y : Subgroup G} (hY : Y ≤ L) :
     IsCoatom (Y.subgroupOf L) ↔ IsMaximalIn Y L := by
@@ -95,7 +90,7 @@ theorem overgroups_of_isHat {Γ : Type} [Group Γ]
     rw [IsSylowIn.coe_toSylow, hcardLg] at h
     have hfac : (1330560 : ℕ).factorization 2 = 7 := by
       have h' : (1330560 : ℕ) = 2 ^ 7 * 10395 := by norm_num
-      rw [h', Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [h', Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 10395), add_zero,
         Nat.factorization_pow, Nat.Prime.factorization Nat.prime_two]
       simp
@@ -153,7 +148,7 @@ theorem overgroups_of_isHat {Γ : Type} [Group Γ]
     have h := Subgroup.card_mul_index Ugrp
     rw [card_Ugrp, hMgrp] at h; omega
   let Q : Sylow 2 ↥Mgrp := IsPGroup.toSylow (P := Ugrp) hPU (by rw [hidxU]; norm_num)
-  obtain ⟨g, hg⟩ := exists_conj_map_eq_of_sylow P Q
+  obtain ⟨g, hg⟩ := sylow_eq_map_conj P Q
   let π₂ : ↥L →* ↥Mgrp := (MulAut.conj g).toMonoidHom.comp π₁
   have hπ₂surj : Function.Surjective π₂ := (MulAut.conj g).surjective.comp hπ₁surj
   have hker2 : π₂.ker = Subgroup.center ↥L := by

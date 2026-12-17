@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Hering88LCStep0A
 public import CFSG.RankThree.PartTwo.Sec8.Hering88LCInner
 public import CFSG.RankThree.PartTwo.Sec8.Item84KFacts4ProofSp4
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -29,20 +31,12 @@ variable {Q M : Type*} [Group Q] [Group M]
   ∀ g : Q, g ^ 3 = 1 → g ≠ 1 → ∀ P : Subgroup Q, Group.IsPerfect P →
     P ≤ Subgroup.centralizer ({g} : Set Q) → ¬ 5 ∣ Nat.card P
 
-theorem map_le_centralizer (e : Q ≃* M) {g : Q} {P : Subgroup Q}
-    (hP : P ≤ Subgroup.centralizer ({g} : Set Q)) :
-    P.map e.toMonoidHom ≤ Subgroup.centralizer ({e g} : Set M) := by
-  rintro _ ⟨p, hp, rfl⟩
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  change e p * e g = e g * e p
-  rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_singleton_iff.mp (hP hp)]
-
 theorem CentExp.of_mulEquiv (e : Q ≃* M) {j : ℕ} (h : CentExp M j) : CentExp Q j := by
   intro g hg3 hg1 P hP hPg t ht ht2
   obtain ⟨k, hk⟩ := ht2
   have h1 := h (e g) (by rw [← map_pow, hg3, map_one])
     (fun h1 => hg1 (e.injective (h1.trans (map_one e).symm))) (P.map e.toMonoidHom)
-    (Hering88N.isPerfect_map _ hP) (map_le_centralizer e hPg) (e t) ⟨t, ht, rfl⟩
+    (Hering88N.isPerfect_map _ hP) (le_centralizer_map e hPg) (e t) ⟨t, ht, rfl⟩
     ⟨k, by rw [← map_pow, hk, map_one]⟩
   exact e.injective (by rw [map_pow, h1, map_one])
 
@@ -50,7 +44,7 @@ theorem CentFive.of_mulEquiv (e : Q ≃* M) (h : CentFive M) : CentFive Q := by
   intro g hg3 hg1 P hP hPg h5
   apply h (e g) (by rw [← map_pow, hg3, map_one])
     (fun h1 => hg1 (e.injective (h1.trans (map_one e).symm))) (P.map e.toMonoidHom)
-    (Hering88N.isPerfect_map _ hP) (map_le_centralizer e hPg)
+    (Hering88N.isPerfect_map _ hP) (le_centralizer_map e hPg)
   rwa [Subgroup.card_map_of_injective e.injective]
 
 theorem centFive_of_not_dvd [Finite Q] (h5 : ¬ 5 ∣ Nat.card Q) : CentFive Q :=
@@ -129,7 +123,7 @@ theorem centFive_reeGamma (hK : Nat.card K = 2 ^ (2 * a + 1)) :
   have hC : Nat.card (Subgroup.centralizer ({g} : Set (ReeTag.F4.reeGamma K a))) =
       (2 ^ (2 * a + 1)) ^ 3 * ((2 ^ (2 * a + 1)) ^ 2 - 1) * ((2 ^ (2 * a + 1)) ^ 3 + 1) := by
     rw [Nat.card_congr e.toEquiv]
-    exact KFacts.card_unitarySU_three hU
+    exact GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hU
   apply five_not_dvd_su3 (f := 2 * a + 1) (by exact odd_two_mul_add_one a)
   rw [← hC]
   exact h5.trans (Subgroup.card_dvd_of_le hPg)
@@ -171,7 +165,7 @@ theorem exists_inner_setup {Y W : Subgroup G} {w : G}
     exact map_one _
   have hπ : imageModTheta Y W ≤ barCentralizer (Subgroup.zpowers w) Y := by
     rw [← KFacts.imageModTheta_centralizer_eq hwN ⟨1, by simpa using hw3⟩]
-    exact Hering88F.imageModTheta_mono' (le_inf hWY hWw)
+    exact Item812Res11.imageModTheta_mono (le_inf hWY hWw)
   refine ⟨g, hg3, hg1, ?_, hWp.ofSurjective (f := Item87Proof.modThetaOnto hWY)
     (Item87Proof.modThetaOnto_surjective hWY)⟩
   rw [← barCentralizer_eq_centralizer hwN hg.symm]
@@ -252,7 +246,7 @@ theorem su3_facts {K : Type} [Field K] [Finite K] {m : ℕ} (hodd : Odd m)
     ⟨Nat.prime_two, by have := hodd.pos; omega, by rw [hK, ← pow_mul, mul_comm]⟩
   rw [show StatedSU 3 (2 ^ (3 * m)) K = CFSG.ClassicalGroups.UnitaryFlag.unitarySU 2 (3 * m) K 3
     from rfl,
-    KFacts.card_unitarySU_three hU]
+    GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hU]
   exact five_not_dvd_su3 (f := 3 * m) (Odd.mul (by decide) hodd)
 
 theorem false_of_su3 {G : Type} [Group G] [Finite G] {Y W : Subgroup G} (hWY : W ≤ Y) {m : ℕ}

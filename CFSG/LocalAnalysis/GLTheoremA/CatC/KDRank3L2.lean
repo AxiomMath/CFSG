@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KDRank3Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Unconstrained.Rank
 
 public section
 
@@ -143,37 +146,6 @@ theorem not_commute_of_orderOf {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) (hKp : 
   have h2 : p ∣ 1 := by exact_mod_cast h1
   exact hp.one_lt.ne' (Nat.dvd_one.1 h2)
 
-theorem card_le_four_of_sq (hK : IsOddPrimePower (Nat.card K)) (V : Subgroup (PSL2 K))
-    (hV : ∀ x ∈ V, x * x = 1) : Nat.card V ≤ 4 := by
-  by_cases hV1 : V = ⊥
-  · subst hV1; simp
-  obtain ⟨⟨v, hvV⟩, hv1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hV1
-  have hv1' : v ≠ 1 := fun h => hv1 (Subtype.ext h)
-  have hv2 : orderOf v = 2 := orderOf_eq_prime (by rw [sq]; exact hV v hvV) hv1'
-  obtain ⟨m, ε, hm0, hε1, hm2, ⟨e⟩⟩ := centralizer_involution hK hv2
-  have : NeZero m := ⟨hm0⟩
-  have hVC : V ≤ Subgroup.centralizer ({v} : Set (PSL2 K)) := by
-    intro x hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    show x * v = v * x
-    have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hV x hx)
-    have hvinv : v⁻¹ = v := inv_eq_of_mul_eq_one_right (hV v hvV)
-    have hxv : (x * v)⁻¹ = x * v := inv_eq_of_mul_eq_one_right (hV _ (V.mul_mem hx hvV))
-    rw [← hxv, mul_inv_rev, hvinv, hxinv]
-  set V' : Subgroup (DihedralGroup m) :=
-    (V.subgroupOf (Subgroup.centralizer ({v} : Set (PSL2 K)))).map e.toMonoidHom with hV'
-  have h2 : ∀ a ∈ V', a * a = 1 := by
-    rintro _ ⟨b, hb, rfl⟩
-    have hb' : (b : PSL2 K) * b = 1 := hV b hb
-    change e b * e b = 1
-    rw [← map_mul, show b * b = 1 from Subtype.ext hb', map_one]
-  have h4 := CFSG.QuasithinUnique.Setup.Family.dihedral_elemAbelian_card_le_four V' h2
-  calc Nat.card V = Nat.card (V.subgroupOf (Subgroup.centralizer ({v} : Set (PSL2 K)))) :=
-        (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVC).toEquiv).symm
-    _ = Nat.card V' := (Nat.card_congr (Subgroup.equivMapOfInjective _ e.toMonoidHom
-        e.injective).toEquiv)
-    _ ≤ 4 := h4
-
 theorem psl2_no_twoSubgroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hKp : p ∣ Nat.card K)
     (hK : IsOddPrimePower (Nat.card K)) {A T : Subgroup (PSL2 K)} (hA : IsElemAbelian p A)
     (hAc : Nat.card A = p ^ 2) (hT : IsPGroup 2 T)
@@ -234,7 +206,7 @@ theorem psl2_no_twoSubgroup {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hKp : p �
     calc (g : PSL2 K) * (u * x * u⁻¹) = u * ((u⁻¹ * g * u) * x) * u⁻¹ := by group
       _ = u * (x * (u⁻¹ * g * u)) * u⁻¹ := by rw [hc]
       _ = (u * x * u⁻¹) * g := by group
-  have hV4 : Nat.card V ≤ 4 := card_le_four_of_sq hK V fun x hx => hx.2
+  have hV4 : Nat.card V ≤ 4 := ComponentClassification.GSThmB.Catalog7Std.card_le_four_of_sq_eq_one_psl2 hK V fun x hx => hx.2
   have hAlt : Nat.card V < Nat.card A := by
     rw [hAc]
     have : 3 ≤ p := by have := hp.two_le; omega
@@ -293,19 +265,7 @@ theorem exists_elemAbelian_sixth {p f : ℕ} (hp : p.Prime) (hKcard : Nat.card K
   obtain ⟨P, hPcard, -, hPU⟩ := Sylow.exists_subgroup_card_pow_prime_le_le hp
     (H := ⊥) (L := psl2UpperUnipotentSubgroup K) (n := 6) (by simp)
     (by rw [psl2UpperUnipotentSubgroup_card, hKcard]; exact pow_dvd_pow p hf) bot_le
-  exact ⟨P, isElemAbelian_mono hU hPU, hPcard⟩
-
-theorem conj_injective_of_center_eq_bot {G : Type*} [Group G] (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  rw [MonoidHom.mem_ker] at hg
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro x
-  have := congrArg (fun β : MulAut G => β x) hg
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc x * g = g * x * g⁻¹ * g := by rw [this]
-    _ = g * x := by group
+  exact ⟨P, GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hU hPU, hPcard⟩
 
 theorem rank3Concl_psl2 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hKcard : Nat.card K = p ^ f)
     (hf : 6 ≤ f) (hZ : Subgroup.center (PSL2 K) = ⊥) {E : Subgroup (MulAut (PSL2 K))}
@@ -321,10 +281,10 @@ theorem rank3Concl_psl2 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hKcard : Nat
     le_of_commutator_eq_self (D := (pglAction K).range) psl2_comm_mem_range
       (fun x hx y hy hxI hyI => psl2_range_mul_mem_inner hK hx hy hxI hyI) hN hc
   have hconj : Function.Injective (MulAut.conj : PSL2 K →* MulAut (PSL2 K)) :=
-    conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   set conj : PSL2 K →* MulAut (PSL2 K) := MulAut.conj with hconjdef
   set E₀ : Subgroup (MulAut (PSL2 K)) := E ⊓ inner (PSL2 K) with hE₀
-  have hE₀el : IsElemAbelian p E₀ := isElemAbelian_mono hE inf_le_left
+  have hE₀el : IsElemAbelian p E₀ := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE inf_le_left
   have hE₀r : E₀ ≤ conj.range := inf_le_right
   set A : Subgroup (PSL2 K) := E₀.comap conj with hAdef
   have hAmap : A.map conj = E₀ := Subgroup.map_comap_eq_self hE₀r
@@ -334,7 +294,7 @@ theorem rank3Concl_psl2 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hKcard : Nat
     refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
     · apply hconj
       simp only [Subgroup.coe_mul, map_mul]
-      exact isElemAbelian_commute hE₀el (show conj (x : PSL2 K) ∈ E₀ from x.2)
+      exact RankThreeUC.S15.tiPair_comm hE₀el (show conj (x : PSL2 K) ∈ E₀ from x.2)
         (show conj (y : PSL2 K) ∈ E₀ from y.2)
     · apply hconj
       rw [map_pow, map_one]

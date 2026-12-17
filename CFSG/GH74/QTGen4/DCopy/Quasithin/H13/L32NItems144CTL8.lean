@@ -49,7 +49,7 @@ theorem isFaithfulLocal_K₀_F4 (h12213 : Stmt12_2_13_F4) (h13322 : Stmt13_3_2_t
   have htp : IsPGroup 2 ↥(Subgroup.zpowers t) :=
     S.hyp.fsu.sylow.1.to_le (Subgroup.zpowers_le.mpr htT)
   have hO : pCoreOf 2 (Subgroup.centralizer ({t} : Set G)) ≠ ⊥ := fun hb =>
-    ht1 (by have := mem_pCoreOf_centralizer htp; rwa [hb, Subgroup.mem_bot] at this)
+    ht1 (by have := Vol2.Ch10.SecB.mem_pCoreOf_centralizer htp; rwa [hb, Subgroup.mem_bot] at this)
   have hH : InH (P : Subgroup G) (Subgroup.centralizer ({t} : Set G)) := ⟨hP ▸ hTX, hO⟩
   have hchar := charTwo_of_inH S.hyp.fsu.qtke.2.1 P hH
   obtain ⟨-, -, hred⟩ := conjClosure_isTwoReducedIn_of_charTwo

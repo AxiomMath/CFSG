@@ -3,7 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56a3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56Irr
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Stmt
-public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35C56a2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S42GtGrp
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -35,7 +38,7 @@ theorem false_of_inter_le_Kb (hS : Sit H M S) (hI : CaseI H M) {β l : Geo H M}
   · have h16 := horth.relIndex_eq
     rw [← hC] at h16
     have hle : (CVQ β).relIndex (Vn β) ≤ 2 := by
-      refine relIndex_le_two fun u hu v hv huC hvC => ?_
+      refine relIndex_le_two_of fun u hu v hv huC hvC => ?_
       have hu1 : ⁅u, q0⁆ ≠ 1 := fun h =>
         huC (mem_CVQ_iff hS hβ hl hK hq0 hq0l hu (commutatorElement_eq_one_iff_mul_comm.mp h))
       have hv1 : ⁅v, q0⁆ ≠ 1 := fun h =>

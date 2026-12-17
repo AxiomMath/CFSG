@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S9RCPair
 public import CFSG.LargeExtraspecial.S9RBQPar
 public import CFSG.LargeExtraspecial.S6TwoD
 public import CFSG.LargeExtraspecial.S9FourC
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -36,7 +37,7 @@ theorem exists_spRho_pair_pgl25 (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
   have hka : resV haQ t ⟨S.ρ h, hh⟩ (aV ht) = bV hth :=
     Subtype.ext (by rw [coe_resV_apply]; exact ρ_cl_conj_z S h haQ)
   have hab := beta_aV_bV H C ht ht1 hVQ hh hb
-  have hba : beta H C ht ht1 hVQ (bV hth) (aV ht) = 1 := by rw [isAlt_symm hβ, hab]
+  have hba : beta H C ht ht1 hVQ (bV hth) (aV ht) = 1 := by rw [alt_comm hβ, hab]
   obtain ⟨e₀, he₀, he₀E⟩ := RB.exists_spRho_one_mem_LmodN_pgl25 H C ht ht1 hVQ hP
   have he : beta H C ht ht1 hVQ (aV ht)
       (e₀ + beta H C ht ht1 hVQ (bV hth) e₀ • aV ht) = 0 := by
@@ -44,7 +45,7 @@ theorem exists_spRho_pair_pgl25 (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
   have hbe : beta H C ht ht1 hVQ (bV hth)
       (e₀ + beta H C ht ht1 hVQ (bV hth) e₀ • aV ht) = 0 := by
     rw [map_add, map_smul, hba, smul_eq_mul, mul_one]
-    exact zmod2_add_self _
+    exact Quasithin.G11.g12_add_self _
   have heE : spRho hβ he 1 ∈ LmodN S g t := by
     rw [spRho_add_smul hβ he₀ 1 _ he]; exact he₀E
   obtain ⟨d, hd, hdA, hdE⟩ := hP.exists_typeA

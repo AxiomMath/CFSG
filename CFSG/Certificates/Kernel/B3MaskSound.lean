@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.B3Facts
 public import Certificates.Data.Kernel.B3Mask
 public import CFSG.Quasithin.Background.B3Q
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -91,9 +95,6 @@ structure ModOK (d : Dat) (k : Mod) : Prop where
   strong : caseOf d.n (mIdx k) ≠ 0 → ∀ j < d.nD, offOK d.n k d.DD (d.DL j) = true →
     (cntF d.n k [idT d.n] < Fval d.n k (d.DL j) ↔ ∀ t, t ∈ d.DL j ↔ t ∈ d.DL (d.ix (d.n / 2 - 1)))
 
-theorem tmBAnd (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
 theorem tmLetB (y : ℕ) (k : ℕ → Bool) : letB y k = k y := by
   cases y <;> rfl
 
@@ -103,7 +104,7 @@ theorem tmAllN {m : ℕ} {f : ℕ → Bool} : allN m f = true ↔ ∀ i < m, f i
   | succ m ih =>
     have e : allN (m + 1) f = (f m && allN m f) := by
       change Bool.rec (motive := fun _ => Bool) false (allN m f) (f m) = _
-      exact tmBAnd _ _
+      exact C690.gcBA _ _
     rw [e, Bool.and_eq_true, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
@@ -232,7 +233,7 @@ theorem tmIsTab {n a : ℕ} (h : isPerm n a = true) :
     isTab n ((List.range n).map (fun p => pt a p)) = true ∧ a < 2 ^ (3 * n) ∧
       ∀ p < n, pt a p < n := by
   unfold isPerm at h
-  rw [tmBAnd, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, tmOne] at h
+  rw [C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, tmOne] at h
   obtain ⟨ha, ho⟩ := h
   have hlt : ∀ p < n, pt a p < n := by
     intro p hp
@@ -290,7 +291,7 @@ theorem tmAllL {α : Type} {L : List α} {f : α → Bool} : allL L f = true ↔
   | nil => simp [allL]
   | cons x L ih =>
     change Bool.rec (motive := fun _ => Bool) false (allL L f) (f x) = true ↔ _
-    rw [tmBAnd, Bool.and_eq_true, ih, List.forall_mem_cons]
+    rw [C690.gcBA, Bool.and_eq_true, ih, List.forall_mem_cons]
 
 theorem tmAll2Aux {α β : Type} {dy : β} {f : ℕ → α → β → Bool} : ∀ (X : List α) (Y : List β) (i0 : ℕ),
     List.rec (motive := fun _ => ℕ → List β → Bool) (fun _ _ => true)
@@ -305,7 +306,7 @@ theorem tmAll2Aux {α β : Type} {dy : β} {f : ℕ → α → β → Bool} : �
     cases Y with
     | nil =>
       dsimp only at h
-      rw [tmBAnd, Bool.and_eq_true] at h
+      rw [C690.gcBA, Bool.and_eq_true] at h
       cases i with
       | zero => exact h.1
       | succ i =>
@@ -314,7 +315,7 @@ theorem tmAll2Aux {α β : Type} {dy : β} {f : ℕ → α → β → Bool} : �
         simpa [Nat.add_assoc] using this
     | cons y Y =>
       dsimp only at h
-      rw [tmBAnd, Bool.and_eq_true] at h
+      rw [C690.gcBA, Bool.and_eq_true] at h
       cases i with
       | zero => exact h.1
       | succ i =>
@@ -326,11 +327,6 @@ theorem tmAll2 {α β : Type} {X : List α} {Y : List β} {dy : β} {f : ℕ →
   have := tmAll2Aux X Y 0 h i hi
   rwa [Nat.zero_add] at this
 
-theorem tmBImp (c t : Bool) : Bool.rec (motive := fun _ => Bool) true t c = (!c || t) := by
-  cases c <;> rfl
-
-theorem tmMul (a b : ℕ) : Nat.mul a b = a * b := rfl
-
 theorem tmBit (X i : ℕ) : bit X i = X.testBit i := by
   rw [Bool.eq_iff_iff]
   change Nat.beq ((X >>> i) &&& 1) 1 = true ↔ _
@@ -338,24 +334,20 @@ theorem tmBit (X i : ℕ) : bit X i = X.testBit i := by
     rw [← Nat.testBit_zero, Nat.testBit_div_two_pow, Nat.zero_add]
   rw [Nat.beq_eq, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, e, decide_eq_true_iff]
 
-theorem tmNIf (c : Bool) (t e : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
 theorem tmTestBit_orN_nIf {m w : ℕ} {p : ℕ → Bool} :
     (orN m (fun x => Bool.rec (motive := fun _ => ℕ) 0 (one x) (p x))).testBit w = true ↔
       w < m ∧ p w = true := by
   rw [tmTestBit_orN]
   constructor
   · rintro ⟨x, hx, h⟩
-    rw [tmNIf] at h
+    rw [nIf_eq] at h
     split_ifs at h with hp
     · obtain rfl := tmTestBit_one.1 h
       exact ⟨hx, hp⟩
     · simp at h
   · rintro ⟨hw, hp⟩
     refine ⟨w, hw, ?_⟩
-    rw [tmNIf, ite_eq_left hp]
+    rw [nIf_eq, ite_eq_left hp]
     exact tmTestBit_one.2 rfl
 
 theorem tmInv_lt (d : Dat) {s : ℕ} (h : bit d.invM s = true) : s < d.nT := by
@@ -386,7 +378,7 @@ theorem tmBpT (hbp : chkBP = true) {y : ℕ} (hy : y < 256) :
   rw [Nat.beq_eq, tmSumN] at h1
   rw [h1]
   refine Finset.sum_congr rfl fun b _ => ?_
-  rw [tmNIf, tmBit]
+  rw [nIf_eq, tmBit]
 
 theorem tmPopc (hbp : chkBP = true) (nb X : ℕ) :
     popc nb X = ∑ i ∈ Finset.range (8 * nb), if X.testBit i = true then 1 else 0 := by
@@ -416,9 +408,6 @@ theorem tmTestBit_cntM (d : Dat) (k W w : ℕ) : ∀ b : List ℕ,
     refine e.trans ?_
     exact Bool.and_left_comm _ _ _
 
-theorem tmBeq (a b : ℕ) : Nat.beq a b = (a == b) := by
-  rw [Bool.eq_iff_iff, Nat.beq_eq, beq_iff_eq]
-
 theorem inW_eq (hbp : chkBP = true) {k : Mod} {n w : ℕ} (hn : n ≤ 8) (hw : w < 2 ^ n) :
     inW (mIdx k) w = inWk n k w := by
   have hw256 : w < 256 := lt_of_lt_of_le hw
@@ -433,7 +422,7 @@ theorem inW_eq (hbp : chkBP = true) {k : Mod} {n w : ℕ} (hn : n ≤ 8) (hw : w
       rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hw
         (Nat.pow_le_pow_right (by norm_num) (Finset.mem_Ico.1 hi).1))]
       rfl
-    rw [h1, tmBeq]
+    rw [h1, nbeq_eq]
   cases k
   · rfl
   · exact hpar
@@ -443,18 +432,18 @@ theorem inW_eq (hbp : chkBP = true) {k : Mod} {n w : ℕ} (hn : n ≤ 8) (hw : w
 theorem inN_eq {k : Mod} {n x : ℕ} (hx : x < 2 ^ n) : inN n (mIdx k) x = inNk n k x := by
   cases k
   · change Bool.rec (motive := fun _ => Bool) false true (Nat.beq x 0) = (x % 2 ^ n == 0)
-    rw [Nat.mod_eq_of_lt hx, ← tmBeq]
+    rw [Nat.mod_eq_of_lt hx, ← nbeq_eq]
     cases Nat.beq x 0 <;> rfl
   · change Bool.rec (motive := fun _ => Bool) false true (Nat.beq x 0) = (x % 2 ^ n == 0)
-    rw [Nat.mod_eq_of_lt hx, ← tmBeq]
+    rw [Nat.mod_eq_of_lt hx, ← nbeq_eq]
     cases Nat.beq x 0 <;> rfl
   · change Bool.rec (motive := fun _ => Bool) (Nat.beq x (ones n)) true (Nat.beq x 0) =
       (x % 2 ^ n == 0 || x % 2 ^ n == 2 ^ n - 1)
-    rw [Nat.mod_eq_of_lt hx, ← tmBeq, ← tmBeq, tmOnes]
+    rw [Nat.mod_eq_of_lt hx, ← nbeq_eq, ← nbeq_eq, tmOnes]
     cases Nat.beq x 0 <;> rfl
   · change Bool.rec (motive := fun _ => Bool) (Nat.beq x (ones n)) true (Nat.beq x 0) =
       (x % 2 ^ n == 0 || x % 2 ^ n == 2 ^ n - 1)
-    rw [Nat.mod_eq_of_lt hx, ← tmBeq, ← tmBeq, tmOnes]
+    rw [Nat.mod_eq_of_lt hx, ← nbeq_eq, ← nbeq_eq, tmOnes]
     cases Nat.beq x 0 <;> rfl
 
 theorem tmTestBit_actV {n t m q : ℕ} :
@@ -462,7 +451,7 @@ theorem tmTestBit_actV {n t m q : ℕ} :
   unfold actV
   rw [tmTestBit_orN]
   refine exists_congr fun i => and_congr_right fun _ => ?_
-  rw [tmNIf, tmBit]
+  rw [nIf_eq, tmBit]
   split_ifs with h
   · rw [tmTestBit_one]
     exact ⟨fun e => ⟨h, e⟩, fun e => e.2⟩
@@ -497,11 +486,6 @@ theorem actV_xor_lt {n t w : ℕ} (hg : isPerm n t = true) (hw : w < 2 ^ n) :
 
 @[expose] noncomputable def spanL (d : Dat) (b : List ℕ) : List Tab :=
   (List.range (2 ^ b.length)).map (fun x => d.tl (spanE d b x))
-
-theorem tmAdd (a b : ℕ) : Nat.add a b = a + b := rfl
-
-theorem tmStrictN (y : ℕ) (k : ℕ → ℕ) : Loop.strictN y k = k y := by
-  cases y <;> rfl
 
 theorem decT_length (n a : ℕ) : (decT n a).length = n := by simp [decT]
 
@@ -538,13 +522,13 @@ theorem decT_pswap {n a b : ℕ} (hn : n ≤ 8) (ha : a < n) (hb : b < n) :
     rw [getElem_tab]
     have hg : ∀ i < n, nIf(Nat.beq i a, b, nIf(Nat.beq i b, a, i)) < 8 := by
       intro i hi
-      simp only [tmNIf, Nat.beq_eq]
+      simp only [nIf_eq, Nat.beq_eq]
       split_ifs <;> omega
     have e : (decT n (pswap n a b))[p] = nIf(Nat.beq p a, b, nIf(Nat.beq p b, a, p)) := by
       simp only [decT, List.getElem_map, List.getElem_range]
       exact tmPt_pack (g := fun i => nIf(Nat.beq i a, b, nIf(Nat.beq i b, a, i))) hg hp
     rw [e]
-    simp only [tmNIf, Nat.beq_eq, Equiv.swap_apply_def]
+    simp only [nIf_eq, Nat.beq_eq, Equiv.swap_apply_def]
     split_ifs <;> simp_all [Fin.ext_iff]
 
 theorem mulT_idT {n : ℕ} {t : Tab} (h : t.length = n) : mulT t (idT n) = t := by
@@ -566,7 +550,7 @@ theorem supp_eq (n a : ℕ) : supp n a = suppCardT (decT n a) := by
   refine Finset.sum_congr rfl fun i hi => ?_
   rw [Finset.mem_range] at hi
   rw [decT_getD hi]
-  by_cases h : pt a i = i <;> simp [tmNIf, Nat.beq_eq, h]
+  by_cases h : pt a i = i <;> simp [nIf_eq, Nat.beq_eq, h]
 
 theorem evenP_eq (n a : ℕ) : evenP n a = isEvenT (decT n a) := by
   have e1 : sumN n (fun i => sumN i (fun j => nIf(Nat.blt (pt a i) (pt a j), 1, 0))) =
@@ -578,7 +562,7 @@ theorem evenP_eq (n a : ℕ) : evenP n a = isEvenT (decT n a) := by
       Finset.sum_eq_zero (s := Finset.Ico i n), add_zero]
     · refine Finset.sum_congr rfl fun j hj => ?_
       rw [Finset.mem_range] at hj
-      by_cases h : pt a i < pt a j <;> simp [tmNIf, Nat.blt_eq, h, hj]
+      by_cases h : pt a i < pt a j <;> simp [nIf_eq, Nat.blt_eq, h, hj]
     · intro j hj
       rw [Finset.mem_Ico] at hj
       have : ¬ j < i := by omega
@@ -598,7 +582,7 @@ theorem evenP_eq (n a : ℕ) : evenP n a = isEvenT (decT n a) := by
       ∑ i ∈ Finset.range n, ∑ j ∈ Finset.range n, if i < j ∧ pt a j < pt a i then 1 else 0 :=
     Finset.sum_comm
   unfold evenP isEvenT
-  rw [e1, e3, ← e2, tmBeq]
+  rw [e1, e3, ← e2, nbeq_eq]
   rfl
 
 theorem tmEnt_small {X w : ℕ} (hX : X < 2 ^ w) (i : ℕ) : ent X w i = if i = 0 then X else 0 := by
@@ -687,7 +671,7 @@ theorem tmSpanP_cons (d : Dat) (s : ℕ) (c : List ℕ) :
       (fun r => Loop.strictN (one (lenL c)) (fun z => Nat.lor P (Nat.shiftLeft
         (orN z (fun x => Nat.shiftLeft (ent r d.iw (ent P d.iw x)) (Nat.mul d.iw x)))
           (Nat.mul d.iw z))))) := rfl
-  rw [e, tmStrictN, tmStrictN, tmStrictN, tmOne, tmLenL]
+  rw [e, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, tmOne, tmLenL]
   rfl
 
 theorem tmSpan_lt (d : Dat) : ∀ b : List ℕ, d.spanP b < 2 ^ (d.iw * 2 ^ b.length)
@@ -833,7 +817,7 @@ theorem tmBit_spanM (d : Dat) (b : List ℕ) (y : ℕ) :
   rw [tmBit]
   change (Loop.strictN (d.spanP b) (fun P => orN (one (lenL b)) (fun x => one (ent P d.iw x)))).testBit
     y = true ↔ _
-  simp only [tmStrictN, tmTestBit_orN, tmTestBit_one]
+  simp only [KS.Ord.strictN_eqO, tmTestBit_orN, tmTestBit_one]
   simp only [tmOne, tmLenL]
   rfl
 
@@ -856,7 +840,7 @@ theorem tmAllIAux {α : Type} {f : ℕ → α → Bool} : ∀ (L : List α) (i0 
   | [], _, _, i, hi => absurd hi (Nat.not_lt_zero _)
   | x :: L, i0, h, i, hi => by
     dsimp only at h
-    rw [tmLetB, tmBAnd, Bool.and_eq_true] at h
+    rw [tmLetB, C690.gcBA, Bool.and_eq_true] at h
     cases i with
     | zero => exact h.1
     | succ i =>
@@ -885,7 +869,7 @@ theorem tmFacts (d : Dat) (hn8 : d.n ≤ 8) (h : chkTM d = true) :
     (∀ i < d.nT, ∀ j < d.nT, mulT (d.tl i) (d.tl j) = d.tl (d.mt i j)) ∧
     d.tl 0 = idT d.n ∧ (∀ i < d.nT, ∀ j < d.nT, d.tl i = d.tl j → i = j) := by
   unfold chkTM at h
-  simp only [tmBAnd, Bool.and_eq_true, Nat.beq_eq, tmAllN, tmLetB] at h
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.beq_eq, tmAllN, tmLetB] at h
   obtain ⟨hnT, -, -, h0, hall⟩ := h
   rw [tmOne] at hnT
   have hnT0 : 0 < d.nT := by
@@ -935,7 +919,7 @@ theorem chkTM_sound (d : Dat) (hn8 : d.n ≤ 8) (h : chkTM d = true) :
     subOK d.n d.TL = true ∧ d.TL.length = 2 ^ d.e ∧ d.n.factorial = 2 ^ d.e * d.m ∧
       d.m % 2 = 1 := by
   unfold chkTM at h
-  simp only [tmBAnd, Bool.and_eq_true, Nat.beq_eq, tmAllN, tmLetB] at h
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.beq_eq, tmAllN, tmLetB] at h
   obtain ⟨hnT, hfac, hm, h0, hall⟩ := h
   rw [tmOne] at hnT hfac
   have hnT0 : 0 < d.nT := by
@@ -1199,7 +1183,7 @@ omit hn8 hT in
 theorem eaInv_bit (s : ℕ) : bit d.invM s = true ↔ s < d.nT ∧ 0 < s ∧ d.mt s s = 0 := by
   rw [tmBit]
   unfold Dat.invM
-  rw [tmTestBit_orN_nIf, tmBAnd, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
+  rw [tmTestBit_orN_nIf, C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
 
 theorem eaM_facts (h : chkEAM d = true) {j : ℕ} (hj : j < d.nD) :
     (∀ s ∈ d.Db.getD j [], s < d.nT ∧ eaG d s * eaG d s = 1) ∧
@@ -1212,7 +1196,7 @@ theorem eaM_facts (h : chkEAM d = true) {j : ℕ} (hj : j < d.nD) :
         (bit (d.dm j) y = true ∨ ∃ y', eaSp d (d.Db.getD j []) y' ∧ d.mt u y' = y) := by
   obtain ⟨hnT, -, hmt, -⟩ := tmFacts d hn8 hT
   unfold chkEAM at h
-  simp only [tmLetB, tmBAnd, Bool.and_eq_true, Nat.beq_eq, tmLenL, tmAllN] at h
+  simp only [tmLetB, C690.gcBA, Bool.and_eq_true, Nat.beq_eq, tmLenL, tmAllN] at h
   obtain ⟨hcen, -, hDb, -, hea⟩ := h
   have hjD : j < d.Db.length := by omega
   have h1 := tmAll2 hea j hjD
@@ -1220,7 +1204,7 @@ theorem eaM_facts (h : chkEAM d = true) {j : ℕ} (hj : j < d.nD) :
   generalize d.Db.getD j [] = b at h1 ⊢
   generalize d.ext.getD j [] = w at h1
   unfold eaOK Dat.basisOK at h1
-  simp only [tmLetB, tmBAnd, Bool.and_eq_true, Nat.beq_eq, tmAllL, Nat.blt_eq, tmLenL] at h1
+  simp only [tmLetB, C690.gcBA, Bool.and_eq_true, Nat.beq_eq, tmAllL, Nat.blt_eq, tmLenL] at h1
   obtain ⟨hbas, hM, hpop, hQ, hw⟩ := h1
   have hcomm : ∀ s < d.nT, ∀ t < d.nT, (bit (d.cen s) t = true ↔ Commute (eaG d s) (eaG d t)) := by
     intro s hs t ht
@@ -1311,8 +1295,8 @@ theorem chkEAM_sound (d : Dat) (hn8 : d.n ≤ 8) (hbp : chkBP = true) (hT : chkT
   obtain ⟨hnT, hperm, hmt, hmul, hid, hinj⟩ := tmFacts d hn8 hT
   have hD : 0 < d.nD := by
     unfold chkNamedM at hN
-    simp only [tmBAnd, Bool.and_eq_true, Nat.beq_eq, tmLenL, tmLetB, tmAllL, Nat.blt_eq, tmAdd,
-      tmMul] at hN
+    simp only [C690.gcBA, Bool.and_eq_true, Nat.beq_eq, tmLenL, tmLetB, tmAllL, Nat.blt_eq, CFSG.r_add,
+      CFSG.r_mul] at hN
     obtain ⟨-, -, -, -, hnmwLen, hnmwD, -⟩ := hN
     obtain ⟨x, hx⟩ : ∃ x, x ∈ d.nmw := by
       rcases hl : d.nmw with _ | ⟨x, _⟩
@@ -1323,7 +1307,7 @@ theorem chkEAM_sound (d : Dat) (hn8 : d.n ≤ 8) (hbp : chkBP = true) (hT : chkT
   have hD0 : d.dm 0 = 1 := by
     have h' := h
     unfold chkEAM at h'
-    simp only [tmLetB, tmBAnd, Bool.and_eq_true, Nat.beq_eq, tmLenL, tmAllN] at h'
+    simp only [tmLetB, C690.gcBA, Bool.and_eq_true, Nat.beq_eq, tmLenL, tmAllN] at h'
     exact h'.2.1
   have hF := fun j (hj : j < d.nD) => eaM_facts d hn8 hT h hj
   have hbas : ∀ j, d.bas j = (d.Db.getD j []).map d.tl := fun j => by rw [Dat.bas, tmLget]
@@ -1491,8 +1475,8 @@ theorem chkNamedM_sound (d : Dat) (hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (_hbp : chk
   obtain ⟨hnT, hpermT, hmt, hmul, hid, hinj⟩ := tmFacts d hn8 hT
   have hh : d.h = d.n / 2 := rfl
   unfold chkNamedM at h
-  simp only [tmBAnd, Bool.and_eq_true, Nat.beq_eq, tmLenL, tmLetB, tmAllL, Nat.blt_eq, tmAdd,
-    tmMul] at h
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.beq_eq, tmLenL, tmLetB, tmAllL, Nat.blt_eq, CFSG.r_add,
+    CFSG.r_mul] at h
   obtain ⟨hAmLen, hAmTab, hA0Len, hA0Tab, hnmwLen, hnmwD, hAmSpan, hA0Span, -, hEven, hSupp,
     hDT, hdtw⟩ := h
   have hix : ∀ i < d.n / 2 + 2, d.ix i < d.nD := by
@@ -1545,7 +1529,7 @@ theorem chkNamedM_sound (d : Dat) (hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (_hbp : chk
       change decT d.n (d.tab d.A0[i]) = _
       rw [e]
       unfold a0gen
-      simp only [tmNIf, Nat.beq_eq, tmMul]
+      simp only [nIf_eq, Nat.beq_eq, CFSG.r_mul]
       have hpw : ∀ a b, a < d.n → b < d.n → ∀ p < d.n, pt (pswap d.n a b) p < d.n :=
         fun a b ha hb p hp => pt_lt_of_decT (decT_pswap hn8 ha hb) hp
       split_ifs with h0 h1
@@ -1596,7 +1580,7 @@ theorem chkNamedM_sound (d : Dat) (hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (_hbp : chk
       intro y
       rw [tmBit]
       unfold Dat.evenPart
-      rw [tmTestBit_orN_nIf, tmBAnd, Bool.and_eq_true, evenP_eq]
+      rw [tmTestBit_orN_nIf, C690.gcBA, Bool.and_eq_true, evenP_eq]
       rfl
     change t ∈ d.mL (d.nm (d.h + 1)) ↔ t ∈ d.mL d.dcM ∧ isEvenT t = true
     rw [← hEven, mem_mL, mem_mL]
@@ -1625,13 +1609,13 @@ theorem chkNamedM_sound (d : Dat) (hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (_hbp : chk
     have hinv : bit d.invM x = true := by
       rw [tmBit]
       unfold Dat.invM
-      rw [tmTestBit_orN_nIf, tmBAnd, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
+      rw [tmTestBit_orN_nIf, C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq]
       refine ⟨hx, Nat.pos_of_ne_zero hx0, hinj _ (hmt x hx x hx) 0 hnT ?_⟩
       rw [← hmul x hx x hx, hsq, hid]
     have hdtM : bit d.dtM x = true := by
       rw [tmBit]
       unfold Dat.dtM
-      rw [tmStrictN, tmTestBit_orN_nIf, tmBAnd, Bool.and_eq_true, Nat.beq_eq, supp_eq]
+      rw [KS.Ord.strictN_eqO, tmTestBit_orN_nIf, C690.gcBA, Bool.and_eq_true, Nat.beq_eq, supp_eq]
       exact ⟨hx, hinv, hs4⟩
     rw [tmBit, ← hDT, tmTestBit_orL] at hdtM
     obtain ⟨p, hp, hpx⟩ := hdtM
@@ -1667,29 +1651,29 @@ theorem chkModM_fv (d : Dat) (k : Mod) (hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (hbp :
   intro j hj
   have hperm : ∀ i < d.nT, isPerm d.n (d.tab i) = true := by
     unfold chkTM at hT
-    simp only [tmBAnd, Bool.and_eq_true, tmAllN, tmLetB] at hT
+    simp only [C690.gcBA, Bool.and_eq_true, tmAllN, tmLetB] at hT
     exact fun i hi => (hT.2.2.2.2 i hi).1
   unfold chkEAM at hEA
-  simp only [tmBAnd, Bool.and_eq_true, tmLetB, Nat.beq_eq, tmLenL] at hEA
+  simp only [C690.gcBA, Bool.and_eq_true, tmLetB, Nat.beq_eq, tmLenL] at hEA
   obtain ⟨-, -, hDb, -, hea⟩ := hEA
   unfold chkModM at h
-  simp only [tmBAnd, Bool.and_eq_true, tmLetB] at h
+  simp only [C690.gcBA, Bool.and_eq_true, tmLetB] at h
   obtain ⟨hrows, -, hfv, -⟩ := h
   have hjD : j < d.Db.length := by omega
   have hb : ∀ s ∈ d.Db[j], bit d.invM s = true := by
     have h1 := tmAll2 hea j hjD
     unfold eaOK Dat.basisOK at h1
-    simp only [tmLetB, tmBAnd, Bool.and_eq_true, tmAllL] at h1
+    simp only [tmLetB, C690.gcBA, Bool.and_eq_true, tmAllL] at h1
     exact fun s hs => (h1.1 s hs).1
   have h1 := tmAll2 hfv j hjD
   simp only [Bool.and_eq_true, Nat.beq_eq] at h1
-  rw [tmLget, h1.2, tmOne, tmLenL, tmMul]
+  rw [tmLget, h1.2, tmOne, tmLenL, r_mul]
   have hbas : d.bas j = d.Db[j].map d.tl := by
     rw [Dat.bas, tmLget, List.getD_eq_getElem _ _ hjD]
   rw [hbas, List.length_map]
   congr 1
   unfold Dat.rowsOK at hrows
-  simp only [tmBAnd, Bool.and_eq_true, Nat.beq_eq, tmAllN, tmBImp, tmLetB, Bool.or_eq_true,
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.beq_eq, tmAllN, tmBImp, tmLetB, Bool.or_eq_true,
     Bool.not_eq_true'] at hrows
   obtain ⟨hW, hF⟩ := hrows
   have h8 : 8 * d.vb = 2 ^ d.n := by
@@ -1711,12 +1695,6 @@ theorem chkModM_fv (d : Dat) (k : Mod) (hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (hbp :
     ← inN_eq (actV_xor_lt (hperm g hgT) hw)]
   simp only [hw, true_and]
   exact Iff.rfl
-
-theorem mmBOr (c e : Bool) : Bool.rec (motive := fun _ => Bool) e true c = (c || e) := by
-  cases c <;> rfl
-
-theorem mmBIfF (c e : Bool) : Bool.rec (motive := fun _ => Bool) e false c = (!c && e) := by
-  cases c <;> rfl
 
 theorem mmAnyN {m : ℕ} {f : ℕ → Bool} : anyN m f = true ↔ ∃ i < m, f i = true := by
   induction m with
@@ -1747,7 +1725,7 @@ theorem mmPackL (w : ℕ) :
     have hx : x < 2 ^ w := hL x List.mem_cons_self
     have e : packL w (x :: L) = Nat.lor x (Nat.shiftLeft (packL w L) (Nat.mul w 1)) := by
       change Nat.lor x (Nat.shiftLeft (packL w L) w) = _
-      rw [tmMul, Nat.mul_one]
+      rw [r_mul, Nat.mul_one]
     rw [e, tmEnt_lor_shift (by rwa [Nat.mul_one])]
     cases i with
     | zero =>
@@ -1919,7 +1897,7 @@ theorem mmOff (k : Mod) (h0 : ∀ j < d.nD, d.tl 0 ∈ d.DL j) {FVP : ℕ}
   rw [tmBit]
   unfold Dat.offM
   rw [tmTestBit_orN_nIf]
-  simp only [tmLetB, tmBAnd, mmBIfF, tmBImp, tmBeq, Bool.and_eq_true, Bool.and_true,
+  simp only [tmLetB, C690.gcBA, mmBIfF, tmBImp, nbeq_eq, Bool.and_eq_true, Bool.and_true,
     Bool.not_eq_true', beq_eq_false_iff_ne, tmAllN, Bool.or_eq_true, Nat.ble_eq, offOK,
     List.all_eq_true, decide_eq_true_eq, ne_eq]
   have hsub : ∀ i, subM (d.dm i) (d.dm j) = true ↔
@@ -1951,7 +1929,7 @@ theorem mmOff (k : Mod) (h0 : ∀ j < d.nD, d.tl 0 ∈ d.DL j) {FVP : ℕ}
 theorem mmE8 (hbp : chkBP = true) (hn : d.n = 8) {M : ℕ} (hM : M < 2 ^ d.nT) :
     d.e8 M = true ↔ isE8T d.n (d.mL M) = true := by
   unfold Dat.e8 isE8T regB
-  simp only [tmBAnd, tmBImp, Bool.and_eq_true, Nat.beq_eq, tmAllN, Bool.or_eq_true,
+  simp only [C690.gcBA, tmBImp, Bool.and_eq_true, Nat.beq_eq, tmAllN, Bool.or_eq_true,
     Bool.not_eq_true', beq_iff_eq, List.all_eq_true, List.any_eq_true, hn, true_and,
     List.mem_range]
   obtain ⟨-, hperm, -⟩ := tmFacts d hn8 hT
@@ -1964,7 +1942,7 @@ theorem mmE8 (hbp : chkBP = true) (hn : d.n = 8) {M : ℕ} (hM : M < 2 ^ d.nT) :
     intro q
     rw [tmTestBit_orN]
     refine exists_congr fun x => and_congr_right fun _ => ?_
-    rw [tmNIf]
+    rw [nIf_eq]
     split_ifs with h
     · rw [tmTestBit_one]
       exact ⟨fun e => ⟨h, e⟩, fun e => e.2⟩
@@ -2009,8 +1987,8 @@ theorem mmE8 (hbp : chkBP = true) (hn : d.n = 8) {M : ℕ} (hM : M < 2 ^ d.nT) :
 theorem mmRep (hbp : chkBP = true) (c j : ℕ) (hc : c = 2 → d.n = 8) :
     d.repP c (d.dm j) = true ↔ RepL d c (d.DL j) := by
   unfold Dat.repP
-  simp only [mmBOr, mmBIfF, tmBAnd, tmBeq, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true',
-    beq_iff_eq, beq_eq_false_iff_ne, ne_eq, mmAnyN, tmMul, tmAdd, and_true]
+  simp only [mmBOr, mmBIfF, C690.gcBA, nbeq_eq, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true',
+    beq_iff_eq, beq_eq_false_iff_ne, ne_eq, mmAnyN, CFSG.r_mul, CFSG.r_add, and_true]
   have hE : ∀ i, d.dm j = d.nm i ↔ ∀ t, t ∈ d.DL j ↔ t ∈ d.DL (d.ix i) :=
     fun i => mmEq d hn8 hT (tmEnt_lt _ _ _) (tmEnt_lt _ _ _)
   have hl : ∀ i, (d.DL i).length = popc d.nb (d.dm i) := fun i => mmLen d hbp (tmEnt_lt _ _ _)
@@ -2030,8 +2008,8 @@ theorem mmNamed (hbp : chkBP = true) (hN : chkNamedM d = true) :
     (∀ i < d.h + 2, d.ix i < d.nD) ∧ (∀ i < d.h, (d.DL (d.ix i)).length = 2 ^ (i + 1)) ∧
       (d.DL (d.ix d.h)).length = 2 ^ d.h := by
   unfold chkNamedM at hN
-  simp only [tmBAnd, Bool.and_eq_true, Nat.beq_eq, tmLenL, tmLetB, tmAllL, Nat.blt_eq, tmAdd,
-    tmMul] at hN
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.beq_eq, tmLenL, tmLetB, tmAllL, Nat.blt_eq, CFSG.r_add,
+    CFSG.r_mul] at hN
   obtain ⟨hAmLen, -, -, -, hnmwLen, hnmwD, hAmSpan, -, hA0pop, -⟩ := hN
   refine ⟨fun i hi => ?_, fun i hi => ?_, ?_⟩
   · unfold Dat.ix
@@ -2062,7 +2040,7 @@ theorem mmChain (S : List ℕ) (hS : ∀ s ∈ S, s < d.nT) (J : ℕ) (P : ℕ �
   | c :: ch, A, done, hA, h, hJ => by
     obtain ⟨-, -, hmt, hmul, -, -⟩ := tmFacts d hn8 hT
     dsimp only at h
-    rw [tmStrictN] at h
+    rw [KS.Ord.strictN_eqO] at h
     cases hc : (bit (orL S one) c.2.1 && (bit A c.2.2 && d.mt c.2.1 c.2.2 == c.1))
     · rw [hc] at h
       exact absurd h.symm hJ
@@ -2113,7 +2091,7 @@ theorem mmClos {S : List ℕ} {ch : List (ℕ × ℕ × ℕ)} {J : ℕ} (h : d.c
       (∀ t, t ∈ Sc ↔ t ∈ d.mL J) ∧ subOK d.n (d.mL J) = true ∧ ∀ s ∈ S, bit J s = true := by
   obtain ⟨hnT, hperm, hmt, hmul, hid, -⟩ := tmFacts d hn8 hT
   unfold Dat.closOK at h
-  simp only [tmBAnd, tmBImp, tmBeq, Bool.or_eq_true, Bool.and_eq_true,
+  simp only [C690.gcBA, tmBImp, nbeq_eq, Bool.or_eq_true, Bool.and_eq_true,
     Bool.not_eq_true', beq_iff_eq, tmAllN, tmLetB, tmAllL] at h
   obtain ⟨h0, hSJ, hcl, hch⟩ := h
   have hSJ' : ∀ s ∈ S, bit J s = true := by
@@ -2246,7 +2224,7 @@ end MM
 
 theorem mmCase2 {n k : ℕ} (h : caseOf n k = 2) : n = 8 := by
   unfold caseOf at h
-  simp only [mmBOr, tmBAnd, tmBeq] at h
+  simp only [mmBOr, C690.gcBA, nbeq_eq] at h
   cases hA : (Nat.mod n 2 == 1 || Nat.mod k 2 == 0) <;> rw [hA] at h
   · cases hB : (n == 8 && k == 3) <;> rw [hB] at h
     · exact absurd (h : 1 = 2) (by decide)
@@ -2295,17 +2273,17 @@ theorem chkModM_sound (d : Dat) (k : Mod) (_hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (h
   have hD0 : d.dm 0 = 1 := by
     have h' := hEA
     unfold chkEAM at h'
-    simp only [tmLetB, tmBAnd, Bool.and_eq_true, Nat.beq_eq, tmLenL, tmAllN] at h'
+    simp only [tmLetB, C690.gcBA, Bool.and_eq_true, Nat.beq_eq, tmLenL, tmAllN] at h'
     exact h'.2.1
   have hc2 : caseOf d.n (mIdx k) = 2 → d.n = 8 := mmCase2
   unfold chkModM at h
-  simp only [tmBAnd, Bool.and_eq_true, tmLetB] at h
+  simp only [C690.gcBA, Bool.and_eq_true, tmLetB] at h
   obtain ⟨-, hlen, hall, hRO, hcov, hJ, hrk, hq, hst⟩ := h
   rw [Nat.beq_eq, tmLenL] at hlen
   have hDbl : d.Db.length = d.nD := by
     have h' := hEA
     unfold chkEAM at h'
-    simp only [tmLetB, tmBAnd, Bool.and_eq_true, Nat.beq_eq, tmLenL, tmAllN] at h'
+    simp only [tmLetB, C690.gcBA, Bool.and_eq_true, Nat.beq_eq, tmLenL, tmAllN] at h'
     exact h'.2.2.1
   have hrow : ∀ i < d.nD, (lget d.FV (mIdx k) []).getD i 0 < 65536 ∧
       (lget d.FV (mIdx k) []).getD i 0 = Nat.mul (one (lenL (d.Db.getD i [])))
@@ -2345,7 +2323,7 @@ theorem chkModM_sound (d : Dat) (k : Mod) (_hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (h
       rw [hD0, mmML1 d hn8 hT, List.mem_singleton, hid])] at h1
     rw [h1]
     change popc d.vb (d.wM (mIdx k)) = Nat.mul 1 (popc d.vb (d.wM (mIdx k)))
-    rw [tmMul, one_mul]
+    rw [r_mul, one_mul]
   have hOM := mmOff d hn8 hT k h0 hFV
   have hRM : ∀ j, bit (orN d.nD fun j => Bool.rec (motive := fun _ => ℕ) 0 (one j)
       (d.repP (caseOf d.n (mIdx k)) (d.dm j))) j = true ↔
@@ -2358,11 +2336,11 @@ theorem chkModM_sound (d : Dat) (k : Mod) (_hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (h
     intro y
     rw [tmBit, tmTestBit_orN]
     refine exists_congr fun j => ⟨fun ⟨hj, e⟩ => ?_, fun ⟨hj, ho, e⟩ => ⟨hj, ?_⟩⟩
-    · rw [tmNIf] at e
+    · rw [nIf_eq] at e
       split_ifs at e with ho
       · exact ⟨hj, ((hOM j).1 ho).2, by rw [tmBit]; exact e⟩
       · simp at e
-    · rw [tmNIf, ite_eq_left ((hOM j).2 ⟨hj, ho⟩), ← tmBit]
+    · rw [nIf_eq, ite_eq_left ((hOM j).2 ⟨hj, ho⟩), ← tmBit]
       exact e
   have hcntL : ∀ j < d.nD, ∀ r s, (d.DL j).length = 2 ^ r →
       ent (packL 16 (lget d.FV (mIdx k) [])) 16 j * one s = one r * popc d.vb (d.wM (mIdx k)) →
@@ -2391,7 +2369,7 @@ theorem chkModM_sound (d : Dat) (k : Mod) (_hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (h
   ·
     intro j hj ho
     unfold Dat.covOK at hcov
-    simp only [tmBAnd, tmBeq, Bool.and_eq_true, beq_iff_eq, mmAnyN, tmLetB, tmAllL, tmLget] at hcov
+    simp only [C690.gcBA, nbeq_eq, Bool.and_eq_true, beq_iff_eq, mmAnyN, tmLetB, tmAllL, tmLget] at hcov
     obtain ⟨hcv, hcvs⟩ := hcov
     have hj' := (hOM j).2 ⟨hj, ho⟩
     rw [← hcv, tmBit, tmTestBit_orL] at hj'
@@ -2417,7 +2395,7 @@ theorem chkModM_sound (d : Dat) (k : Mod) (_hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (h
     exact (mem_mL d _ _).2 ⟨i, hi, hbit, rfl⟩
   ·
     unfold Dat.jOK at hJ
-    simp only [tmBAnd, tmBeq, Bool.and_eq_true, tmLetB, tmAllL, tmLget] at hJ
+    simp only [C690.gcBA, nbeq_eq, Bool.and_eq_true, tmLetB, tmAllL, tmLget] at hJ
     obtain ⟨hcl, hJSU, hUJ, hcase⟩ := hJ
     have hJS : ∀ s ∈ d.JS.getD (mIdx k) [], s < d.nT := by
       intro s hs
@@ -2467,7 +2445,7 @@ theorem chkModM_sound (d : Dat) (k : Mod) (_hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (h
         intro x
         rw [tmBit]
         unfold Dat.dtM
-        rw [tmStrictN, tmTestBit_orN_nIf, tmBAnd, Bool.and_eq_true, Nat.beq_eq, supp_eq]
+        rw [KS.Ord.strictN_eqO, tmTestBit_orN_nIf, C690.gcBA, Bool.and_eq_true, Nat.beq_eq, supp_eq]
         exact Iff.rfl
       have hS5lt : ∀ s ∈ d.S5, s < d.nT := by
         intro s hs
@@ -2502,7 +2480,7 @@ theorem chkModM_sound (d : Dat) (k : Mod) (_hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (h
   ·
     intro hc0 i hi
     unfold Dat.ranksOK at hrk
-    simp only [tmBAnd, tmBImp, tmBeq, tmLget, tmAdd, rkOK] at hrk
+    simp only [C690.gcBA, tmBImp, nbeq_eq, tmLget, CFSG.r_add, rkOK] at hrk
     simp only [(beq_iff_eq.2 hc0 : (caseOf d.n (mIdx k) == 0) = true), tmAllN] at hrk
     have h1 := beq_iff_eq.1 (hrk i hi)
     rw [hixe] at h1
@@ -2510,13 +2488,13 @@ theorem chkModM_sound (d : Dat) (k : Mod) (_hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (h
   ·
     intro hc0
     unfold Dat.ranksOK at hrk
-    simp only [tmBAnd, tmBImp, tmBeq, tmLget, tmAdd, rkOK] at hrk
+    simp only [C690.gcBA, tmBImp, nbeq_eq, tmLget, CFSG.r_add, rkOK] at hrk
     simp only [(beq_eq_false_iff_ne.2 hc0 : (caseOf d.n (mIdx k) == 0) = false),
       Bool.and_eq_true, tmAllN] at hrk
     obtain ⟨ha, hb', -⟩ := hrk
     refine ⟨fun i hi => ?_, ?_⟩
     · have h1 := beq_iff_eq.1 (ha i hi)
-      rw [hixe, tmNIf] at h1
+      rw [hixe, nIf_eq] at h1
       simp only [beq_iff_eq] at h1
       exact mmRankOK (hlA i hi) (hcntL _ (hix i (by omega)) _ _ (hlA i hi) h1)
     · have h1 := beq_iff_eq.1 hb'
@@ -2526,7 +2504,7 @@ theorem chkModM_sound (d : Dat) (k : Mod) (_hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (h
     intro hc j hj hE8
     have hn8' := hc2 hc
     unfold Dat.ranksOK at hrk
-    simp only [tmBAnd, tmBImp, tmBeq, tmLget, tmAdd, rkOK] at hrk
+    simp only [C690.gcBA, tmBImp, nbeq_eq, tmLget, CFSG.r_add, rkOK] at hrk
     have e0 : (caseOf d.n (mIdx k) == 0) = false := by
       rw [hc]
       rfl
@@ -2583,8 +2561,8 @@ theorem chkModM_sound (d : Dat) (k : Mod) (_hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (h
         ∃ j < d.nD, RepL d (caseOf d.n (mIdx k)) (d.DL j) ∧ qWit d.n k a b (d.DL j) = true := by
       intro a b hq
       unfold Dat.qOK at hq
-      simp only [tmBAnd, tmBImp, tmBeq, Bool.or_eq_true, Bool.and_eq_true,
-        Bool.not_eq_true', beq_iff_eq, mmAnyN, tmAllN, tmMul, tmAdd,
+      simp only [C690.gcBA, tmBImp, nbeq_eq, Bool.or_eq_true, Bool.and_eq_true,
+        Bool.not_eq_true', beq_iff_eq, mmAnyN, tmAllN, r_mul, CFSG.r_add,
         tmLetB, Nat.blt_eq, Nat.ble_eq, rkOK] at hq
       obtain ⟨hq1, j, hj, hRj, s, -, hrkj, hle⟩ := hq
       refine ⟨fun j' hj' hR => ?_, j, hj, ((hRM j).1 hRj).2, ?_⟩
@@ -2606,7 +2584,7 @@ theorem chkModM_sound (d : Dat) (k : Mod) (_hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (h
       rw [ite_eq_left hc0, ite_eq_left hc0]
       exact hqgen 1 1 hq
     · have e : Nat.beq (caseOf d.n (mIdx k)) 0 = false := by
-        rw [tmBeq]
+        rw [nbeq_eq]
         exact beq_eq_false_iff_ne.2 hc0
       simp only [e] at hq
       rw [ite_eq_right hc0, ite_eq_right hc0]
@@ -2614,7 +2592,7 @@ theorem chkModM_sound (d : Dat) (k : Mod) (_hn : 5 ≤ d.n) (hn8 : d.n ≤ 8) (h
   ·
     intro hc0 j hj ho
     have e : Nat.beq (caseOf d.n (mIdx k)) 0 = false := by
-      rw [tmBeq]
+      rw [nbeq_eq]
       exact beq_eq_false_iff_ne.2 hc0
     simp only [e] at hst
     unfold Dat.strongOK at hst
@@ -2803,7 +2781,7 @@ theorem q_valueD (hn : 5 ≤ n) (k : Mod) {D : List (List Tab)} {P : List Tab �
     (hsden : 0 < sden) (hle : snum ≤ sden) :
     qOf ((⊤ : Subgroup (Gp n)).map (Mod.act n k)) = (((snum : ℚ) / sden : ℚ) : WithTop ℚ) := by
   have hsd : (0 : ℚ) < sden := by exact_mod_cast hsden
-  refine qOf_eq_of_offenders (V_sq' k) ?_ ?_ ?_
+  refine qOf_eq_of_offenders (CFSG.Quasithin.B3.V_sq k) ?_ ?_ ?_
   · rw [div_le_one hsd]
     exact_mod_cast hle
   · intro B hB
@@ -2894,7 +2872,7 @@ theorem strong_iffT (hn : 5 ≤ n) (k : Mod) {T : List Tab} {D : List (List Tab)
     have hoffC : offOK n k D C = true := by
       rw [← isOffG_iff_offOK hn k hT hEA hC, ← hAeq]
       exact hA
-    have hlt' := (rAV_lt_one_iff (V_sq' k) hoff.isA2).1 hlt
+    have hlt' := (rAV_lt_one_iff (CFSG.Quasithin.B3.V_sq k) hoff.isA2).1 hlt
     have e1 := fval_eq hn k hCok (K := A) hAC
     have e2 := cntF_id (n := n) k
     have hlt2 : cntF n k [idT n] < Fval n k C := by
@@ -2942,7 +2920,7 @@ theorem isConj_iff_dt {T : List Tab} (hn : 4 ≤ n)
     {x : Gp n} (hx : tab x ∈ T) :
     IsConj (ti n 0 * ti n 1) x ↔ mulT (tab x) (tab x) = idT n ∧ suppCardT (tab x) = 4 := by
   have ht12 : CFSG.Quasithin.B3.t12 n = tab (ti n 0 * ti n 1) := rfl
-  have hsupp' : (ti n 0 * ti n 1).support.card = 4 := by
+  have hsupp' : (ti n 0 * ti n 1).supportFinset.card = 4 := by
     rw [← suppCardT_tab, ← ht12]
     exact hsupp
   constructor
@@ -2955,7 +2933,7 @@ theorem isConj_iff_dt {T : List Tab} (hn : 4 ≤ n)
       calc c * (ti n 0 * ti n 1) * c⁻¹ * (c * (ti n 0 * ti n 1) * c⁻¹)
           = c * ((ti n 0 * ti n 1) * (ti n 0 * ti n 1)) * c⁻¹ := by simp [mul_assoc]
         _ = 1 := by rw [t12_sq hn]; simp
-    · rw [suppCardT_tab, ← hc, Equiv.Perm.card_support_conj]
+    · rw [suppCardT_tab, ← hc, Equiv.Perm.card_supportFinset_conj]
       exact hsupp'
   · rintro ⟨hsq, hs⟩
     obtain ⟨g, hg, hcj⟩ := hdt _ hx hsq hs

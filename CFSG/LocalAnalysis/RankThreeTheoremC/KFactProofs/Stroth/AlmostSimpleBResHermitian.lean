@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResMatrix
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryTrace
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 

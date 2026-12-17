@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBOrthogonalEndNode
 public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerOmegaSpin
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergOmegaPlusFour
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -25,7 +26,7 @@ variable {K : Type} [Field K] {p : ℕ} {ζ : Kˣ} {m : ℕ}
 theorem isElemAbelian_range_spTorusGL (hζ : ζ ^ p = 1) :
     IsElemAbelian p (TableBSymp.spTorusGL (K := K) (m := m) hζ).range := by
   rw [MonoidHom.range_eq_map]
-  refine isElemAbelian_map _ ⟨⟨⟨fun a b => Subtype.ext (mul_comm _ _)⟩⟩, fun a _ => ?_⟩
+  refine ExcFrames.isElemAbelian_map_frame _ ⟨⟨⟨fun a b => Subtype.ext (mul_comm _ _)⟩⟩, fun a _ => ?_⟩
   exact TableBSymp.pow_card_eq_one_zmod a
 
 theorem spTorusGL_injective [NeZero p] (hζ : ζ ^ p = 1) (hζo : orderOf ζ = p) (hp : Odd p) :
@@ -42,8 +43,8 @@ theorem card_range_spTorusGL [NeZero p] (hζ : ζ ^ p = 1) (hζo : orderOf ζ = 
 
 theorem diagGL_pairedUnits_commute (t : Fin m → Kˣ) (hζ : ζ ^ p = 1)
     (a : Fin m → Multiplicative (ZMod p)) :
-    TauCeti.diagGL (TableBSymp.pairedUnits t) * TableBSymp.spTorusGL hζ a =
-      TableBSymp.spTorusGL hζ a * TauCeti.diagGL (TableBSymp.pairedUnits t) := by
+    Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits t) * TableBSymp.spTorusGL hζ a =
+      TableBSymp.spTorusGL hζ a * Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits t) := by
   rw [TableBSymp.spTorusGL_apply, ← map_mul, ← map_mul, mul_comm]
 
 end Torus
@@ -53,9 +54,6 @@ section Split
 open TableBOrth
 
 variable {n f : ℕ}
-
-theorem isElemAbelian_zpowers {H : Type*} [Group H] {p : ℕ} {x : H} (hx : x ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hx
 
 theorem exists_conj_mem_centralizer_split_plus {G : Type} [Group G] [Finite G] {p : ℕ}
     {Bs G₀ : Subgroup G} (hn : 3 ≤ n) {ψ : spinGroup (quadPlus n (GaloisField 2 f)) →* G}
@@ -101,11 +99,11 @@ theorem exists_conj_mem_centralizer_split_plus {G : Type} [Group G] [Finite G] {
     omega_le_orth _ (hjr ▸ ⟨u, rfl⟩)
   have hxp : j u ^ p = 1 := by rw [← map_pow, hup, map_one]
   obtain ⟨g, hgO, χ, hχ⟩ := exists_orth_conj_plus_le hp2 hζ (Subgroup.zpowers_le.mpr hxO)
-    (isElemAbelian_zpowers hxp)
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp)
   have hgx := hχ ⟨j u, Subgroup.mem_zpowers _⟩
   set T := (TableBSymp.spTorusGL (K := GaloisField 2 f) (m := n) hζp).range with hT
   set E := T.map (MulAut.conj g⁻¹).toMonoidHom with hE
-  have hEel : IsElemAbelian p E := isElemAbelian_map _ (isElemAbelian_range_spTorusGL hζp)
+  have hEel : IsElemAbelian p E := ExcFrames.isElemAbelian_map_frame _ (isElemAbelian_range_spTorusGL hζp)
   have hEcard : Nat.card E = p ^ n := by
     rw [hE, Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective,
       card_range_spTorusGL hζp hζ hodd]
@@ -114,7 +112,7 @@ theorem exists_conj_mem_centralizer_split_plus {G : Type} [Group G] [Finite G] {
     refine Subgroup.map_mono ?_
     rintro _ ⟨a, rfl⟩
     exact TableBSymp.spTorusGL_mem_omegaPlus hζp hodd a
-  set D := TauCeti.diagGL (TableBSymp.pairedUnits fun k =>
+  set D := Matrix.GeneralLinearGroup.diagonal (TableBSymp.pairedUnits fun k =>
     χ k ⟨j u, Subgroup.mem_zpowers _⟩) with hD
   have hu' : j u = g⁻¹ * D * g := by
     rw [← hgx]
@@ -147,7 +145,7 @@ theorem ggOrdPInnerConj_POmegaPlus_split : ∀ (G : Type) [Group G] [Finite G] (
       ∃ m ∈ Subgroup.normalizer (G₀ : Set G), m⁻¹ * y * m ∈ Subgroup.centralizer (Bs : Set G) := by
   intro G _ _ p Bs G₀ n f
   by_cases hn : 3 ≤ n
-  · rw [ggU_POmegaPlus_eq hn]
+  · rw [ggU_pOmegaPlus hn]
     intro ψ hS hp y _ hyo hy
     exact OrdPOm.exists_conj_mem_centralizer_split_plus hn hS hp (hyo ▸ pow_orderOf_eq_one y) hy
   · rw [show ggU .POmegaPlus n f = trivialUniversal from dite_eq_right hn]

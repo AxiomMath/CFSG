@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSocleCore
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporFi24
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -27,7 +28,7 @@ theorem exists_he_normal_of_fi24Prime (hb : LieOrderBridge) (hOrd : SporadicOrde
   have hcK : Nat.card ↥K = 1255205709190661721292800 :=
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Fi24.card_Fi24prime
   have hZ : Subgroup.center ↥K = ⊥ :=
-    SporCent.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)
+    ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcK]; norm_num)
   have hO : Nat.card (Outer ↥K) = 2 := by
     rw [Nat.card_congr (equivalence e).toEquiv]
     exact CFSG.Sporadic.Schreier.Fi24.card_outer_fi24prime

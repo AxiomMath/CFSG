@@ -2,32 +2,17 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L630.AutQ8D8
 
-theorem quaternion_central_eq :
-    ∀ q : QuaternionGroup 2, (∀ p : QuaternionGroup 2, p * q = q * p) →
-      q = 1 ∨ q = QuaternionGroup.a 2 := by
-  decide
-
-theorem dihedral_central_eq :
-    ∀ q : DihedralGroup 4, (∀ p : DihedralGroup 4, p * q = q * p) →
-      q = 1 ∨ q = DihedralGroup.r 2 := by
-  decide
-
 theorem exists_ne_one_of_natCard_eq_two {H : Type} [Group H] (h2 : Nat.card H = 2) :
     ∃ c : H, c ≠ 1 := by
   obtain ⟨y, hy, _⟩ := (Nat.card_eq_two_iff' (1 : H)).mp h2
   exact ⟨y, hy⟩
-
-theorem eq_one_or_eq_of_natCard_eq_two {H : Type} [Group H] (h2 : Nat.card H = 2) {c : H}
-    (hc : c ≠ 1) (d : H) : d = 1 ∨ d = c := by
-  obtain ⟨y, _, huniq⟩ := (Nat.card_eq_two_iff' (1 : H)).mp h2
-  by_cases hd : d = 1
-  · exact Or.inl hd
-  · exact Or.inr ((huniq d hd).trans (huniq c hc).symm)
 
 theorem central_transfer {H K : Type} [Group H] [Group K] (e : H ≃* K) (x : H)
     (hx : ∀ y : H, y * x = x * y) : ∀ p : K, p * e x = e x * p := by
@@ -129,11 +114,11 @@ theorem mem_inf_of_central_left {R : Type} [Group R] {A B : Subgroup R}
     Subtype.ext (hcomm (y : R) y.2 (c : R) hcB)
   have hacent : ∀ y : A, y * a' = a' * y := fun y => Subtype.ext (hac (y : R) y.2)
   have hc8 : eA c' = QuaternionGroup.a 2 := by
-    rcases quaternion_central_eq (eA c') (central_transfer eA c' hcent) with h | h
+    rcases q8_center (eA c') (central_transfer eA c' hcent) with h | h
     · have h1 : c' = 1 := eA.injective (by rw [h, map_one])
       exact absurd h1 hc'ne
     · exact h
-  rcases quaternion_central_eq (eA a') (central_transfer eA a' hacent) with h | h
+  rcases q8_center (eA a') (central_transfer eA a' hacent) with h | h
   · have h1 : a' = 1 := eA.injective (by rw [h, map_one])
     have h2 : a = 1 := congrArg Subtype.val h1
     rw [h2]
@@ -158,11 +143,11 @@ theorem mem_inf_of_central_right {R : Type} [Group R] {A B : Subgroup R}
     Subtype.ext (hcomm (c : R) hcA (y : R) y.2).symm
   have hbcent : ∀ y : B, y * b' = b' * y := fun y => Subtype.ext (hbc (y : R) y.2)
   have hc8 : eB c' = DihedralGroup.r 2 := by
-    rcases dihedral_central_eq (eB c') (central_transfer eB c' hcent) with h | h
+    rcases dihedral_center (eB c') (central_transfer eB c' hcent) with h | h
     · have h1 : c' = 1 := eB.injective (by rw [h, map_one])
       exact absurd h1 hc'ne
     · exact h
-  rcases dihedral_central_eq (eB b') (central_transfer eB b' hbcent) with h | h
+  rcases dihedral_center (eB b') (central_transfer eB b' hbcent) with h | h
   · have h1 : b' = 1 := eB.injective (by rw [h, map_one])
     have h2 : b = 1 := congrArg Subtype.val h1
     rw [h2]
@@ -221,23 +206,5 @@ theorem natCard_center {R : Type} [Group R] {A B : Subgroup R}
     (hAB : Nat.card (A ⊓ B : Subgroup R) = 2) : Nat.card (Subgroup.center R) = 2 := by
   rw [center_eq_inf eA eB hcomm hsup hAB]
   exact hAB
-
-theorem apply_eq_of_mem_center {R : Type} [Group R] (hcen : Nat.card (Subgroup.center R) = 2)
-    (q : MulAut R) {z : R} (hz : z ∈ Subgroup.center R) : q z = z := by
-  by_cases h1 : z = 1
-  · rw [h1, map_one]
-  · have hqz : q z ∈ Subgroup.center R := by
-      rw [Subgroup.mem_center_iff] at hz ⊢
-      intro g
-      obtain ⟨s, rfl⟩ := q.surjective g
-      rw [← map_mul, ← map_mul, hz s]
-    have hc1 : (⟨z, hz⟩ : Subgroup.center R) ≠ 1 := fun h => h1 (congrArg Subtype.val h)
-    rcases eq_one_or_eq_of_natCard_eq_two hcen hc1 ⟨q z, hqz⟩ with hd | hd
-    · exfalso
-      apply h1
-      apply q.injective
-      rw [map_one]
-      exact congrArg Subtype.val hd
-    · exact congrArg Subtype.val hd
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L630.AutQ8D8

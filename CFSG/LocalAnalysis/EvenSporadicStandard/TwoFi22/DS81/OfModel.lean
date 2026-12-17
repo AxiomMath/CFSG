@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Facts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Model
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.SylowTwo
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.DSFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,10 +16,6 @@ namespace CFSG.EvenSporadicStandard.TwoFi22.DS81
 open Subgroup CFSG.Quasithin CFSG.EvenSmallLie CFSG.EvenSmallLie.UnitarySix
 
 variable {G : Type} [Group G] {L : Subgroup G}
-
-theorem mem_map_subtype_iff {E' : Subgroup L} (y : L) :
-    (y : G) ∈ E'.map L.subtype ↔ y ∈ E' :=
-  Subgroup.mem_map_iff_mem L.subtype_injective
 
 theorem mem_normalizer_map_subtype_iff {E' : Subgroup L} (x : L) :
     (x : G) ∈ normalizer ((E'.map L.subtype : Subgroup G) : Set G) ↔
@@ -52,13 +49,6 @@ theorem mem_normalizer_map_subtype_iff {E' : Subgroup L} (x : L) :
         rw [this]
         exact mul_mem (mul_mem (inv_mem x.2) hL) x.2
       exact iff_of_false hy' hxy
-
-theorem normalizer_subgroupOf_map_subtype (E' : Subgroup L) :
-    (normalizer ((E'.map L.subtype : Subgroup G) : Set G)).subgroupOf L =
-      normalizer (E' : Set L) := by
-  ext x
-  rw [mem_subgroupOf]
-  exact mem_normalizer_map_subtype_iff x
 
 
 theorem rank_of_localModel [Finite G] {t : G} {E' : Subgroup L} (M : LocalModel L E')
@@ -152,7 +142,7 @@ theorem Facts.of_localModel [Finite G] (h : StdHyp G L) {t : G} (ht : orderOf t 
     simpa [Subgroup.orderOf_coe] using hy2
   · have : (normalizer ((E'.map L.subtype : Subgroup G) : Set G)).relIndex L =
         (normalizer (E' : Set L)).index := by
-      rw [Subgroup.relIndex, normalizer_subgroupOf_map_subtype]
+      rw [Subgroup.relIndex, normalizer_map_subtype_subgroupOf]
     rw [this]
     exact M.odd_index
   · intro B hB hBsq hBc

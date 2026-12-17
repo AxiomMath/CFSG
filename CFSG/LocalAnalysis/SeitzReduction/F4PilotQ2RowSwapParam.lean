@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2RowKinds
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2SwapParam
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplitLayer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,8 +39,8 @@ theorem exists_swapDecomposition_nonsplit_F4_two {t : G} (hw : F4Work L K t 1)
       centralizerPerfectCore (subgroupToG e X₀) ⊓ centralizer ({t} : Set G) =
         subgroupToG e (C3Levi K) := by
   have hK2 : Nat.card K = 2 := by rw [hw.card_eq, pow_one]
-  have := finite_of_natCard_eq_two_pow hw.card_eq
-  have := charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have htC := hw.mem_centralizer
   have htt : t * t = 1 := by rw [← sq, ← hw.orderOf_eq, pow_orderOf_eq_one]
   have hKt := hw.inf_eq
@@ -82,7 +85,7 @@ theorem exists_swapDecomposition_nonsplit_F4_two {t : G} (hw : F4Work L K t 1)
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans eK
   let eD' : C3Levi K ≃* D.subgroupOf H := eD.trans (subgroupOfEquivOfLe hDH).symm
   have hD'q : CFSG.Open.IsQuasisimple (D.subgroupOf H) :=
-    isQuasisimple_open_of_mulEquiv eD' isQuasisimple_open_C3Levi
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eD' isQuasisimple_open_C3Levi
   have hD'Z : center (D.subgroupOf H) = ⊥ := center_eq_bot_congr eD' center_C3Levi_eq_bot
   let eDb : D.subgroupOf H ≃* Db :=
     mapMkEquivOfInfEqBot (oddCore H) (D.subgroupOf H) (inf_oddCore_eq_bot hD'q hD'Z)
@@ -165,7 +168,7 @@ theorem exists_swapDecomposition_nonsplit_F4_two {t : G} (hw : F4Work L K t 1)
     exact ⟨hx.1, hdH' hx⟩
   have hKct : (Kh.map H.subtype).map (MulAut.conj t).toMonoidHom =
       (Kh.map (MulAut.conj t').toMonoidHom).map H.subtype :=
-    (map_subtype_map_conj Kh t').symm
+    (map_subtype_conj Kh t').symm
   have hc1 : (Kh.map H.subtype).map (MulAut.conj t).toMonoidHom ≤
       centralizer ((Kh.map H.subtype : Subgroup G) : Set G) := by
     rw [hKct]

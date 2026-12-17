@@ -3,17 +3,15 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33ReeTools
 public import CFSG.Sporadic.Schreier.TitsInter
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.ComponentClassification.HarrisLit.L33.Ree
 
 open CFSG Subgroup CFSG.Sporadic.Schreier.Tits
-
-theorem card_centralizer_of_isConj {G : Type*} [Group G] {x y : G} (h : IsConj x y) :
-    Nat.card (centralizer ({x} : Set G)) = Nat.card (centralizer ({y} : Set G)) := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc, ← map_conj_centralizer, card_map_of_injective (MulAut.conj c).injective]
 
 theorem ne_two_pow_of_odd_dvd {n m : ℕ} (hm : 3 ≤ m) (hmo : Odd m) (hmn : m ∣ n) (k : ℕ) :
     n ≠ 2 ^ k := by
@@ -37,18 +35,18 @@ theorem tits_not_isPGroup
   · exact hodd x hx2 _ inferInstance (Nat.coprime_two_left.mp pPrimeCore_coprime_card)
   · intro k
     rcases hcls x hx2 with hz | ht
-    · rw [← card_centralizer_of_isConj hz]
+    · rw [← natCard_centralizer_eq_of_isConj hz]
       have h1 : Nat.card (centralizer ({titsZD} : Set titsD)) = 10240 := by
         rw [← card_map_of_injective titsD.subtype_injective,
-          CFSG.Sporadic.Schreier.Tits.map_subtype_centralizer]
+          map_subtype_centralizer_eq]
         change Nat.card ↥(titsD ⊓ centralizer {titsZ}) = 10240
         rw [hH, hHc]
       rw [h1]
       exact ne_two_pow_of_odd_dvd (m := 5) (by norm_num) (by decide) (by norm_num) k
-    · rw [← card_centralizer_of_isConj ht]
+    · rw [← natCard_centralizer_eq_of_isConj ht]
       have h1 : Nat.card (centralizer ({titsTD} : Set titsD)) = 1536 := by
         rw [← card_map_of_injective titsD.subtype_injective,
-          CFSG.Sporadic.Schreier.Tits.map_subtype_centralizer]
+          map_subtype_centralizer_eq]
         change Nat.card ↥(titsD ⊓ centralizer {titsTInv}) = 1536
         rw [← hN, hNc]
       rw [h1]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 

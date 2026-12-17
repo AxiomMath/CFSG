@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.AS76Tools
 public import CFSG.RankThree.PartTwo.KFacts.KS21AutThreeL44
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofSquareZero
+import CFSG.Shared.Mathlib.Data.Matrix.Mul_2
 
 public noncomputable section
 
@@ -140,10 +141,6 @@ theorem transpose_mul_mul_eq_of_forall {M R : Matrix (Fin n) (Fin n) K}
     dotProduct_mulVec, vecMul_transpose]
   exact h u w
 
-theorem dotProduct_mulVec_comm {R : Matrix (Fin n) (Fin n) K} (hRs : Rᵀ = R) (u v : Fin n → K) :
-    u ⬝ᵥ (R *ᵥ v) = v ⬝ᵥ (R *ᵥ u) := by
-  rw [dotProduct_mulVec, dotProduct_comm, ← mulVec_transpose, hRs]
-
 @[expose] def symmForm (R : Matrix (Fin n) (Fin n) K) (hRs : Rᵀ = R) (hR : IsUnit R.det) :
     ReflForm K (Fin n → K) where
   σ := RingEquiv.refl K
@@ -270,22 +267,15 @@ end Perm
 
 open CFSG.RankThree.PartTwo.KFacts.KS21.L44 (F4 PL)
 
-theorem scalars_F4 : scalars 4 F4 = ⊥ := by
-  rw [scalars_eq_center]
-  exact CFSG.RankThree.PartTwo.KFacts.KS21.L44.center_M
-
-theorem proj_injective_F4 : Function.Injective (proj 4 F4) :=
-  (MonoidHom.ker_eq_bot_iff _).mp (by rw [ker_proj, scalars_F4])
-
 @[expose] def equivSL_PL : PL ≃* Matrix.SpecialLinearGroup (Fin 4) F4 :=
-  (QuotientGroup.quotientMulEquivOfEq scalars_F4).trans QuotientGroup.quotientBot
+  (QuotientGroup.quotientMulEquivOfEq EvenSporadicStandard.M24Std.L44Atlas.scalars_F4).trans QuotientGroup.quotientBot
 
 theorem invCentThree_PL : InvCentThree PL :=
   (invCentThree_SL (K := F4) (le_refl 4)).of_mulEquiv equivSL_PL.symm
 
 theorem orderOf_proj_p4 : orderOf (proj 4 F4 (p4 F4)) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [orderOf_injective _ proj_injective_F4]
+  rw [orderOf_injective _ EvenSporadicStandard.M24Std.L44Atlas.proj_injective_F4]
   exact orderOf_eq_prime p4_pow_three p4_ne_one
 
 theorem invFixThree_PL : InvFixThree PL := by
@@ -327,7 +317,7 @@ theorem invFixThree_PL : InvFixThree PL := by
         (Matrix.isUnit_iff_isUnit_det _).mp (A⁻¹).isUnit
       obtain ⟨g, hg3, hg1, hgR⟩ := exists_sl_symm_order_three (by norm_num) _ hRs hRu
       refine ⟨proj 4 F4 g, ?_, conjAut_dualAut_proj_of_transpose_mul_mul A g hgR⟩
-      rw [orderOf_injective _ proj_injective_F4]
+      rw [orderOf_injective _ EvenSporadicStandard.M24Std.L44Atlas.proj_injective_F4]
       exact orderOf_eq_prime hg3 hg1
     · obtain ⟨-, -, H, hH⟩ := odd_linear_graph_field_involution_conjugacy Nat.prime_two (f := 2)
         (by norm_num) hK (by norm_num) A σ hσ hα2

@@ -4,17 +4,14 @@ public import Certificates.Data.Kernel.WeylE8.Cent
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylCentData
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Certificates.Kernel.LocalCompE8Sound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
 namespace CFSG.KLC.E8
 
 open CFSG.EvenSmallLie.OmegaEight CFSG.EvenSmallLie.OmegaEight.Weyl
-
-theorem bit_eq (x k : Nat) : (x >>> k &&& 1) = if x.testBit k then 1 else 0 := by
-  rw [Nat.and_one_is_mod]
-  rcases Nat.mod_two_eq_zero_or_one (x >>> k) with h | h <;>
-    simp [Nat.testBit, Nat.one_and_eq_mod_two, h]
 
 theorem sumN_eq (n : Nat) (f : Nat → Nat) : sumN n f = ∑ j ∈ Finset.range n, f j := by
   induction n with
@@ -25,7 +22,7 @@ theorem sumN_eq (n : Nat) (f : Nat → Nat) : sumN n f = ∑ j ∈ Finset.range 
 
 theorem two_le_pop8 {x k l : Nat} (hk : k < 8) (hl : l < 8) (hkl : k ≠ l) (h1 : x.testBit k = true)
     (h2 : x.testBit l = true) : 2 ≤ pop8 x := by
-  have e : ∀ j, Nat.land (Nat.shiftRight x j) 1 = if x.testBit j then 1 else 0 := fun j => bit_eq x j
+  have e : ∀ j, Nat.land (Nat.shiftRight x j) 1 = if x.testBit j then 1 else 0 := fun j => and_one_bit x j
   rw [pop8, sumN_eq]
   simp only [e]
   have hsub : ({k, l} : Finset Nat) ⊆ Finset.range 8 := by
@@ -36,18 +33,12 @@ theorem two_le_pop8 {x k l : Nat} (hk : k < 8) (hl : l < 8) (hkl : k ≠ l) (h1 
         rw [Finset.sum_pair hkl, h1, h2]; rfl
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.zero_le _)
 
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem bIf_eq (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = (if c then t else e) := by
-  cases c <;> rfl
-
 theorem pair2K_spec (h : pair2K = true) : ∀ a < 256, pop8 a = 2 → ∀ b < 256, pop8 b = 2 →
     pop8 (a ^^^ b) = 2 → pop8 (a &&& b) ≤ 1 := by
   intro a ha hpa b hb hpb hpab
   have hpab' : pop8 (Nat.xor a b) = 2 := hpab
   have k := CFSG.KS.allN_spec h a ha
-  simp only [bIf_eq, Nat.beq_eq, hpa, ite_true] at k
+  simp only [KS.Raw.Orb.bIf_eq, Nat.beq_eq, hpa, ite_true] at k
   have k2 := CFSG.KS.allN_spec k b hb
   simp only [Nat.beq_eq, hpb, hpab', ite_true, Nat.ble_eq] at k2
   exact k2
@@ -63,7 +54,7 @@ theorem triple_spec (h : tripleK = true) : ∀ a < 256, pop8 a = 2 → ∀ b < 2
     Bool.eq_false_iff.2 (fun e => hne (Nat.eq_of_beq_eq_true e))
   have hn : notB' false = true := rfl
   have k := CFSG.KS.allN_spec h a ha
-  simp only [bIf_eq, Nat.beq_eq, hpa, ite_true] at k
+  simp only [KS.Raw.Orb.bIf_eq, Nat.beq_eq, hpa, ite_true] at k
   have k2 := CFSG.KS.allN_spec k b hb
   simp only [Nat.beq_eq, hpb, hpab', ite_true] at k2
   have k3 := CFSG.KS.allN_spec k2 c hc

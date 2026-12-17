@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFrameModelNum
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUCoord
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -43,7 +44,7 @@ private theorem frameAZ_card_range_coordDiffHom {i j : Fin d} (hij : i ≠ j) :
     rw [h2]
     show Multiplicative.ofAdd (2 : ZMod 3) ≠ Multiplicative.ofAdd 0
     rw [Ne, Multiplicative.ofAdd.injective.eq_iff]
-    exact SpCoord.coord_two_ne_zero Nat.prime_three (by decide)
+    exact two_ne_zero_zmod Nat.prime_three (by decide)
   have hmem : δ (rootV i j) ∈ δ.range := ⟨_, rfl⟩
   have hcard_target : Nat.card (Multiplicative (ZMod 3)) = 3 := by
     rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]

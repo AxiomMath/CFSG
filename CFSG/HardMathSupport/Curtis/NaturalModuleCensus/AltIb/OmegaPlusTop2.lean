@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltIb.Sp
 public import CFSG.ClassicalInvolution.Orders.OrthogonalCount
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -250,7 +251,7 @@ theorem jProd_mem_orthGroup (x : Matrix.SpecialLinearGroup (Fin 2) F ×
 theorem card_jProd_range [Finite F] [CharP F 2] :
     Nat.card ↥(jProd (F := F)).range = Nat.card F ^ 2 * (Nat.card F ^ 2 - 1) ^ 2 := by
   rw [← Nat.card_congr (MonoidHom.ofInjective jProd_injective).toEquiv, Nat.card_prod,
-    card_SL2_eq]
+    card_specialLinearGroup_two]
   ring
 
 theorem relIndex_jProd_range [Finite F] [CharP F 2] :
@@ -279,7 +280,7 @@ theorem map_mem_statedOmega_of_perfect [Finite F] (h4 : 4 ≤ Nat.card F)
     (hφ : ∀ A, φ A ∈ orthGroup (StatedQuadPlus 2 F)) (A : Matrix.SpecialLinearGroup (Fin 2) F) :
     φ A ∈ StatedOmega (StatedQuadPlus 2 F) := by
   have hperf : commutator (Matrix.SpecialLinearGroup (Fin 2) F) = ⊤ :=
-    Group.isPerfect_def.1 (LieType.HighestRoot.isQuasisimple_SL2_of_four_le h4).1
+    Group.isPerfect_def.1 (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4).1
   have hA : A ∈ ⁅(⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)),
       (⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F))⁆ := by
     rw [← commutator_def, hperf]; trivial

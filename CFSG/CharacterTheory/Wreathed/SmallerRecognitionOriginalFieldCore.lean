@@ -6,6 +6,7 @@ public import CFSG.CharacterTheory.Wreathed.ReducedCentralizerInclusion
 public import CFSG.CharacterTheory.Wreathed.FullCentralizerFromProjectiveModel
 public import CFSG.CharacterTheory.Wreathed.OddKernelSylowQuotient
 public import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
 
 public noncomputable section
 

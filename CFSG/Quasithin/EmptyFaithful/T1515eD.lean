@@ -6,6 +6,9 @@ public import CFSG.Sporadic.He
 public import CFSG.LieType.Simplicity.TrialityD4
 public import CFSG.Quasithin.EmptyFaithful.T1515M11U
 public import CFSG.Quasithin.EmptyFaithful.T1515M11D4
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.J2Local
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -37,7 +40,7 @@ theorem two_le_pRank_M11_1515e :
   have hyx : y ≠ x := by decide +kernel
   have hyx2 : y ≠ x ^ 2 := by decide +kernel
   have := Fact.mk Nat.prime_three
-  refine two_le_pRank_of_gens hx hy hxy hx1 fun n h => ?_
+  refine SectionRank.two_le_pRank_top_of_commute hx hy hxy hx1 fun n h => ?_
   rcases (by omega : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2) with h0 | h1 | h2
   · rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hx, one_pow, mul_one, h0, pow_zero] at h
     exact hy1 h.symm
@@ -58,7 +61,7 @@ theorem two_le_pRank_M22_1515e :
   have hyx : y ≠ x := by decide +kernel
   have hyx2 : y ≠ x ^ 2 := by decide +kernel
   have := Fact.mk Nat.prime_three
-  refine two_le_pRank_of_gens hx hy hxy hx1 fun n h => ?_
+  refine SectionRank.two_le_pRank_top_of_commute hx hy hxy hx1 fun n h => ?_
   rcases (by omega : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2) with h0 | h1 | h2
   · rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hx, one_pow, mul_one, h0, pow_zero] at h
     exact hy1 h.symm
@@ -79,7 +82,7 @@ theorem two_le_pRank_M23_1515e :
   have hyx : y ≠ x := by decide +kernel
   have hyx2 : y ≠ x ^ 2 := by decide +kernel
   have := Fact.mk Nat.prime_three
-  refine two_le_pRank_of_gens hx hy hxy hx1 fun n h => ?_
+  refine SectionRank.two_le_pRank_top_of_commute hx hy hxy hx1 fun n h => ?_
   rcases (by omega : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2) with h0 | h1 | h2
   · rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hx, one_pow, mul_one, h0, pow_zero] at h
     exact hy1 h.symm
@@ -102,13 +105,13 @@ theorem two_le_pRank_M24_1515e :
 
 theorem two_le_pRank_J2_1515e :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup NativeSporadic.J2) := by
-  obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := J2_sylow3_cubic_witness
+  obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := CertificateChecks.KernelLocalQT.j2_sylow3
   have := Fact.mk Nat.prime_three
   exact two_le_pRank_of_cubic (by norm_num) hxy hcard
 
 theorem two_le_pRank_He_1515e :
     2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup NativeSporadic.He) := by
-  obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := He_sylow3_cubic_witness
+  obtain ⟨x, y, -, -, -, hxy, -, -, hcard, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
   have := Fact.mk Nat.prime_three
   exact two_le_pRank_of_cubic (by norm_num) hxy hcard
 
@@ -159,7 +162,7 @@ theorem a318Exclusion_m23
   obtain ⟨hfin, -, hs⟩ := CFSG.Sporadic.Mathieu.fam_m23_simplicity
   have := hfin
   exact a318Exclusion_of_isSporadic1515e (s := .M23) hfin hs two_le_pRank_M23_1515e
-    card_nativeM23_1522 l3Free_10200960 h
+    Sporadic.Schreier.m23_card l3Free_10200960 h
 
 theorem a318Exclusion_tits
     {X : Type} [Group X] [Finite X] (h : IsTits X) : A318Exclusion X := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zNCtx
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -33,9 +34,9 @@ theorem secRho_surjective {Z U₁ L : Subgroup G} (hLZ : L ≤ Subgroup.normaliz
   have hge : 168 ≤ (centralizerMod Z L U₁).relIndex L := by
     have hd := Subgroup.relIndex_dvd_of_le_left L hC
     rw [h168] at hd
-    exact Nat.le_of_dvd (Nat.pos_of_ne_zero (relIndex_ne_zero_fin _ _)) hd
+    exact Nat.le_of_dvd (Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _)) hd
   have hAut : Nat.card (MulAut ↥(tildeOf Z U₁)) = 168 :=
-    card_mulAut_of_card_eight (fun a b => Subtype.ext (isElemAbelian_comm hel a.2 b.2))
+    card_mulAut_of_card_eight (fun a b => Subtype.ext (StandardType.a8nr_comm_of_mem hel a.2 b.2))
       (fun a => Subtype.ext (by simpa [pow_two] using isElemAbelian_pow_eq_one hel a.2)) h8
   have hrange : ρ.range = ⊤ := by
     refine Subgroup.eq_top_of_card_eq _ (le_antisymm (Subgroup.card_le_card_group _) ?_)

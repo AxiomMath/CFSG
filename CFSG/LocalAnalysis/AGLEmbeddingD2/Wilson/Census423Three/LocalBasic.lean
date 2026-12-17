@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census423Three.AlphaCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,15 +33,10 @@ omit [Finite X] in
 theorem qRes_conj {d : X} (g : X) {y : X} (hy : y ∈ qRes d) : g * y * g⁻¹ ∈ qRes (g * d * g⁻¹) := by
   have h : (qRes d).map (MulAut.conj g).toMonoidHom = qRes (g * d * g⁻¹) := by
     unfold qRes
-    rw [map_inSubgroup_perfectResidual (MulAut.conj g), map_centralizer_singleton]
+    rw [map_inSubgroup_perfectResidual (MulAut.conj g), Wreathed.TwoCommutingComponentCover.centralizer_map_equiv]
     rfl
   rw [← h]
   exact ⟨y, hy, rfl⟩
-
-theorem card_pow_three {E : Subgroup X} (hE : ∀ x ∈ E, x ^ 3 = 1) : ∃ n : ℕ, Nat.card E = 3 ^ n := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hp : IsPGroup 3 E := fun g => ⟨1, by simpa using Subtype.ext (hE g g.2)⟩
-  exact IsPGroup.iff_card.mp hp
 
 theorem not_rank2_of_three (hR : Rank2 X) {a b c : X} (hab : a * b = b * a) (hac : a * c = c * a)
     (hbc : b * c = c * b) (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hc : c ^ 3 = 1) (ha1 : a ≠ 1)
@@ -87,8 +83,8 @@ theorem not_rank2_of_three (hR : Rank2 X) {a b c : X} (hab : a * b = b * a) (hac
   have hlt2 : Subgroup.closure {a, b} < Subgroup.closure S :=
     lt_of_le_of_ne hle2 (fun h => hc' (h ▸ hcmem))
   have hE2e : ∀ x ∈ Subgroup.closure {a, b}, x ^ 3 = 1 := fun x hx => hEe x (hle2 hx)
-  obtain ⟨n₂, hn₂⟩ := card_pow_three hE2e
-  obtain ⟨n₃, hn₃⟩ := card_pow_three hEe
+  obtain ⟨n₂, hn₂⟩ := card_three_pow hE2e
+  obtain ⟨n₃, hn₃⟩ := card_three_pow hEe
   have hc1 : Nat.card (Subgroup.zpowers a) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime ha ha1]
   have h12 := Subgroup.card_lt_of_lt hlt1

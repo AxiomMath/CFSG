@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.GroupTits
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Lemmas
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3ConjGeneric
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.PSU3.Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporShape
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.Co3Shape
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo2Shape
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -91,7 +94,7 @@ theorem co3_centShapeRk_level :
         shape_y' (yPm := yPerm_mem)⟩
   obtain ⟨c', hc'val, hc'3, hshape⟩ := hrep
   have hshape' : ShapeRkAt 3 LevelTwo (fun _ _ => True) (c' ^ e) :=
-    ShapeRkAt.of_centralizer_eq (CFSG.Quasithin.Kleidman.centralizer_pow_eq hc'3 he).symm hshape
+    ShapeRkAt.of_centralizer_eq (centralizer_pow_eq_of_pow_three hc'3 he).symm hshape
   have hconj := ShapeRkAt.of_equiv Nat.prime_three levelTwo_of_equiv hRk
     (MulAut.conj (⟨h, hh⟩ : ↥co3P)) hshape'
   have hk : (MulAut.conj (⟨h, hh⟩ : ↥co3P)) (c' ^ e) = k := by
@@ -112,7 +115,7 @@ theorem kdSporRow_Co3_three
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.Co3.card_Co3
   have b : ↥co3P ≃* (TauCeti.CFSGIndex.sporadic .Co3).Group := e.symm.trans (hbr .Co3).some
   exact kdSporRow_of_centShape hOut b
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     Nat.prime_three (by norm_num) (CentShape.of_centShapeRk co3_centShapeRk_level)
     fun _ _ h _ => h
 
@@ -168,7 +171,7 @@ theorem co2_centShapeRk_level : CentShapeRk 3 LevelTwo (fun _ _ => True) ↥co2P
     · exact ⟨⟨co2XB, hXBm⟩, rfl, Subtype.ext (by simpa using hXB3), co2Shape_XB' (XBm := hXBm)⟩
   obtain ⟨c', hc'val, hc'3, hshape⟩ := hrep
   have hshape' : ShapeRkAt 3 LevelTwo (fun _ _ => True) (c' ^ e) :=
-    ShapeRkAt.of_centralizer_eq (CFSG.Quasithin.Kleidman.centralizer_pow_eq hc'3 he).symm hshape
+    ShapeRkAt.of_centralizer_eq (centralizer_pow_eq_of_pow_three hc'3 he).symm hshape
   have hconj := ShapeRkAt.of_equiv Nat.prime_three levelTwo_of_equiv hRk
     (MulAut.conj (⟨h, hh⟩ : ↥co2P)) hshape'
   have hk : (MulAut.conj (⟨h, hh⟩ : ↥co2P)) (c' ^ e) = k := by
@@ -189,7 +192,7 @@ theorem kdSporRow_Co2_three
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.Co2.card_Co2
   have b : ↥co2P ≃* (TauCeti.CFSGIndex.sporadic .Co2).Group := e.symm.trans (hbr .Co2).some
   exact kdSporRow_of_centShape hOut b
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (by rw [hc]; norm_num))
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hc]; norm_num))
     Nat.prime_three (by norm_num) (CentShape.of_centShapeRk co2_centShapeRk_level)
     fun _ _ h _ => h
 
@@ -231,7 +234,7 @@ open CFSG.Sporadic.Fi22 CFSG.HardMathSupport.Timmesfeld.SporadicBalance
 
 
 theorem shapeRkAt_xRep_three' : ShapeRkAt 3 LevelTwo (fun _ _ => True) (xRep 3) := by
-  have := finite_J_tab
+  have := CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J
   have hOP : OPrimeCoreTrivialAt 3 ↥fi22P :=
     @OPrimeCoreTrivialAt.of_mulEquiv 3 ↥fi22P _ ↥CFSG.Sporadic.Fi22.J inferInstance eJP.symm oPrimeCoreTrivialAt_Fi22J
   have hcore : GLAPPrimeCore 3 ↥(Subgroup.centralizer ({xP} : Set ↥fi22P)) = ⊥ :=
@@ -239,7 +242,7 @@ theorem shapeRkAt_xRep_three' : ShapeRkAt 3 LevelTwo (fun _ _ => True) (xRep 3) 
   have hshape := shapeRkAt_xP' hcore
   have hRk : ∀ (T T' : Type) [Group T] [Group T'], T ≃* T' → True → True := fun _ _ _ _ _ h => h
   have hJ := @ShapeRkAt.of_equiv ↥fi22P ↥CFSG.Sporadic.Fi22.J _ _ inferInstance 3 Nat.prime_three LevelTwo
-    (fun _ _ => True) levelTwo_of_equiv hRk finite_J_tab eJP.symm xP hshape
+    (fun _ _ => True) levelTwo_of_equiv hRk CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J eJP.symm xP hshape
   set t : CFSG.Sporadic.Fi22.J := eJP.symm xP with ht
   have hord : orderOf t = 3 := by rw [MulEquiv.orderOf_eq]; exact orderOf_xP
   have hiota : Fi22Copy.iotaJ t = xPerm := by
@@ -256,8 +259,8 @@ theorem shapeRkAt_xRep_three' : ShapeRkAt 3 LevelTwo (fun _ _ => True) (xRep 3) 
     simp only [fixN_eq_card] at hf
     interval_cases k <;> omega
   subst hk3
-  have h2 := @ShapeRkAt.of_equiv ↥CFSG.Sporadic.Fi22.J ↥CFSG.Sporadic.Fi22.J _ finite_J_tab inferInstance 3 Nat.prime_three
-    LevelTwo (fun _ _ => True) levelTwo_of_equiv hRk finite_J_tab (MulAut.conj c) t hJ
+  have h2 := @ShapeRkAt.of_equiv ↥CFSG.Sporadic.Fi22.J ↥CFSG.Sporadic.Fi22.J _ CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J inferInstance 3 Nat.prime_three
+    LevelTwo (fun _ _ => True) levelTwo_of_equiv hRk CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J (MulAut.conj c) t hJ
   rw [MulAut.conj_apply, hc] at h2
   exact h2
 
@@ -269,15 +272,15 @@ theorem shapeRkAt_xRep' {k : ℕ} (hk : k < 4) :
   · exact Or.inl (tabFi22_pConstrained_xRep (by omega))
 
 theorem centShapeRk_J_level : CentShapeRk 3 LevelTwo (fun _ _ => True) CFSG.Sporadic.Fi22.J := by
-  have := finite_J_tab
+  have := CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hRk : ∀ (T T' : Type) [Group T] [Group T'], T ≃* T' → True → True := fun _ _ _ _ _ h => h
   intro k hk1 hk3
   have hord : orderOf k = 3 := orderOf_eq_prime hk3 hk1
   obtain ⟨j, hj4, hconj⟩ := fi22_classify k hord
   obtain ⟨c, hc⟩ := isConj_iff.1 hconj
-  have h := @ShapeRkAt.of_equiv ↥CFSG.Sporadic.Fi22.J ↥CFSG.Sporadic.Fi22.J _ finite_J_tab inferInstance 3 Nat.prime_three
-    LevelTwo (fun _ _ => True) levelTwo_of_equiv hRk finite_J_tab (MulAut.conj c⁻¹) (xRep j)
+  have h := @ShapeRkAt.of_equiv ↥CFSG.Sporadic.Fi22.J ↥CFSG.Sporadic.Fi22.J _ CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J inferInstance 3 Nat.prime_three
+    LevelTwo (fun _ _ => True) levelTwo_of_equiv hRk CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J (MulAut.conj c⁻¹) (xRep j)
     (shapeRkAt_xRep' hj4)
   have hk : (MulAut.conj c⁻¹) (xRep j) = k := by
     rw [MulAut.conj_apply, ← hc]
@@ -290,14 +293,14 @@ theorem kdSporRow_Fi22_three
     (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo)
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
     KDSporRow .Fi22 3 := by
-  have hfin : Finite CFSG.Sporadic.Fi22.J := finite_J_tab
+  have hfin : Finite CFSG.Sporadic.Fi22.J := CFSG.HardMathSupport.Foote.E27.Fi22S0.finite_J
   have e : CFSG.Blueprint.NativeSporadic.Fi22 ≃* CFSG.Sporadic.Fi22.J := fi22EquivJ
   have hs : IsSimpleGroup CFSG.Sporadic.Fi22.J :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Fi22.isSimpleGroup_Fi22 e.symm
   have hc : Nat.card CFSG.Sporadic.Fi22.J = 64561751654400 := CFSG.Sporadic.Fi22.card_J
   have hpr : ¬ (Nat.card CFSG.Sporadic.Fi22.J).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : CFSG.Sporadic.Fi22.J, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple CFSG.Sporadic.Fi22.J _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card CFSG.Sporadic.Fi22.J _ hfin hs hpr
   have b : CFSG.Sporadic.Fi22.J ≃* (TauCeti.CFSGIndex.sporadic .Fi22).Group := e.symm.trans (hbr .Fi22).some
   exact @kdSporRow_of_centShape .Fi22 3 CFSG.Sporadic.Fi22.J _ hfin hs hOut b hnc Nat.prime_three (by norm_num)
     LevelTwo (@CentShape.of_centShapeRk 3 LevelTwo (fun _ _ => True) CFSG.Sporadic.Fi22.J _ centShapeRk_J_level)
@@ -321,7 +324,7 @@ theorem shapeRkAt_levelTwo_of_card {G : Type} [Group G] [Finite G] {Rk : ∀ (T 
   rcases h with hc | ⟨J, hJ, huniq, hg, hr⟩
   · exact Or.inl hc
   · refine Or.inr ⟨J, hJ, huniq, ?_, hr⟩
-    exact kLevel_le_two_of_leafType hg ((KDL227Rows.card_pSimple_dvd 3 J).trans
+    exact kLevel_le_two_of_leafType hg ((H1420.card_pSimple_dvd_card 3 J).trans
       (Subgroup.card_dvd_of_le hJ.1)) hN
 
 
@@ -364,7 +367,7 @@ theorem kdSporRow_Fi23_three
   have hc : Nat.card J = 4089470473293004800 := CFSG.Sporadic.Fi23.card_J
   have hpr : ¬ (Nat.card J).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : J, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple J _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card J _ hfin hs hpr
   have b : J ≃* (TauCeti.CFSGIndex.sporadic .Fi23).Group := e.symm.trans (hbr .Fi23).some
   exact @kdSporRow_of_centShape .Fi23 3 J _ hfin hs hOut b hnc Nat.prime_three (by norm_num)
     LevelTwo (@CentShape.of_centShapeRk 3 LevelTwo (fun _ _ => True) J _ centShapeRk_J23_level)
@@ -425,8 +428,8 @@ theorem constrained_or_card (k : ↥suzM) (hk1 : k ≠ 1) (hk3 : k ^ 3 = 1) :
     simp [g, MulAut.conj_apply]
   have hcent : (Subgroup.centralizer ({c'} : Set ↥suzM)).map (MulAut.conj g).toMonoidHom =
       Subgroup.centralizer ({k} : Set ↥suzM) := by
-    rw [← CFSG.Quasithin.Kleidman.centralizer_pow_eq hc'3 he,
-      CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv, hk]
+    rw [← centralizer_pow_eq_of_pow_three hc'3 he,
+      map_centralizer_singleton_eq, hk]
   rcases hcase with hcon' | hcard
   · left
     rw [← hcent]
@@ -442,7 +445,7 @@ theorem centShape_suzM_level : CentShape 3 LevelTwo ↥suzM := by
     rcases constrained_or_card k hk1 hk3 with hc | hN
     · exact (false_of_glaPComponent_of_pConstrained Nat.prime_three hc hJ).elim
     · rcases hg with hg | ⟨hg, -⟩
-      · exact kLevel_le_two_of_leafType hg ((KDL227Rows.card_pSimple_dvd 3 J).trans
+      · exact kLevel_le_two_of_leafType hg ((H1420.card_pSimple_dvd_card 3 J).trans
           (Subgroup.card_dvd_of_le hJ.1)) hN
       · exact (kLevel_le_one_of_A6 hg).trans (by norm_num)
 
@@ -460,7 +463,7 @@ theorem kdSporRow_Suz_three
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.Suz.card_Suz
   have hpr : ¬ (Nat.card ↥suzM).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥suzM, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥suzM _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥suzM _ hfin hs hpr
   have b : ↥suzM ≃* (TauCeti.CFSGIndex.sporadic .Suz).Group := e.symm.trans (hbr .Suz).some
   exact @kdSporRow_of_centShape .Suz 3 ↥suzM _ hfin hs hOut b hnc Nat.prime_three (by norm_num)
     LevelTwo centShape_suzM_level fun _ _ h _ => h

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P6bQuot
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P6bAbs
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -619,7 +620,7 @@ theorem E25_branch (M : MData Z B x t z h) (Wb : Subgroup ↥B) [Wb.Normal]
   have hdecomp : ∀ σ ∈ Jb, ∃ σ₁ ∈ K₁.comap ρ ⊓ Jb, ∃ σ₂ ∈ K₂.comap ρ ⊓ Jb, σ₁ * σ₂ = σ := by
     intro σ hσ
     have h1 : ρ σ ∈ K₁ ⊔ K₂ := by rw [hsup]; exact Subgroup.mem_map_of_mem _ hσ
-    obtain ⟨a, ha, b, hb, hab'⟩ := exists_mul_of_mem_sup_of_commute K₁ K₂
+    obtain ⟨a, ha, b, hb, hab'⟩ := hj_exists_mul_of_mem_sup K₁ K₂
       (fun a ha b hb => hab a (hK₁ ha) b (hK₂ hb)) h1
     obtain ⟨σ₁, hσ₁, rfl⟩ := hK₁ ha
     obtain ⟨σ₂, hσ₂, rfl⟩ := hK₂ hb

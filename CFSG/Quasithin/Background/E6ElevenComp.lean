@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E6ElevenTwo
 public import CFSG.Quasithin.Background.E6EightFacts
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma33
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,54 +42,6 @@ theorem isSylowTwoOf_inf_of_subnormal' {K L Q : Subgroup G} (hQ : IsSylowTwoOf Q
   change ¬ 2 ∣ (((P : Subgroup L).map L.subtype).comap L.subtype).index
   rw [Subgroup.comap_map_eq_self_of_injective L.subtype_injective]
   exact P.not_dvd_index
-
-omit [Finite G] in
-theorem mem_conjugate_iff' (Z : Subgroup G) (c y : G) :
-    y ∈ CFSG.conjugate Z c ↔ c * y * c⁻¹ ∈ Z := by
-  rw [CFSG.conjugate, Subgroup.mem_map]
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hh
-  · intro hh
-    refine ⟨c * y * c⁻¹, hh, ?_⟩
-    simp [mul_assoc]
-
-omit [Finite G] in
-theorem pPrimeCore_eq_bot_of_oddCoreIn' {H : Subgroup G} (hO : oddCoreIn H = ⊥) :
-    CFSG.pPrimeCore 2 ↥H = ⊥ := by
-  have h1 : fusionOddCore ↥H = ⊥ := by
-    unfold oddCoreIn at hO
-    exact (Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective).mp hO
-  rw [← h1]
-  unfold CFSG.pPrimeCore fusionOddCore
-  congr 1
-  ext K
-  show (K.Normal ∧ Nat.Coprime 2 (Nat.card K)) ↔ (K.Normal ∧ Odd (Nat.card K))
-  rw [Nat.coprime_two_left]
-
-theorem mem_twoPrimeResidual_of_pow' {H : Subgroup G} {x : G} (hx : x ∈ H) {k : ℕ}
-    (hk : x ^ 2 ^ k = 1) : x ∈ twoPrimeResidual H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP : IsPGroup 2 ↥(Subgroup.zpowers x) := by
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hk)
-    exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-  have hle : Subgroup.zpowers x ≤ H := Subgroup.zpowers_le.mpr hx
-  refine Subgroup.mem_iInf.mpr fun N => Subgroup.mem_iInf.mpr fun hN => ?_
-  exact B6.le_of_isPGroup_of_odd_relIndex hle hP hN.1 hN.2.1 hN.2.2 (Subgroup.mem_zpowers x)
-
-omit [Finite G] in
-theorem conj_mem_centralizer_of_mem_normalizer {L : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (L : Set G)) (hc : c ∈ Subgroup.centralizer (L : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  have hl' : g⁻¹ * l * g ∈ L := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) l).1 hl
-    simpa using this
-  have h1 := Subgroup.mem_centralizer_iff.1 hc _ hl'
-  calc l * (g * c * g⁻¹) = g * ((g⁻¹ * l * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * l * g)) * g⁻¹ := by rw [h1]
-    _ = g * c * g⁻¹ * l := by group
 
 omit [Finite G] in
 theorem mem_centralizer_of_odd {V U : Subgroup G} (hV : IsElemAbelian 2 V) (hUV : U ≤ V) {g : G}
@@ -183,7 +136,7 @@ theorem e611ComponentCase_of (hE68 : E68ComponentFacts) (hlist : Lemma115_3_List
   have hLq : CFSG.IsQuasisimple ↥L := BenderBranch.isQuasisimple_of_isComponentIn hL
   have hUV : U ≤ V := hU.1
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   have hLM : ¬ L ≤ M := fun hLM => DoubleA3.not_isComponentIn_of_charTwo (e6_6_one h hUV) L
     (BenderBranch.isComponentIn_of_le hL (le_inf hLM hLH) inf_le_right)
   have hUC : U ≤ V ⊓ Subgroup.centralizer (L : Set G) := le_inf hUV fun u hu =>
@@ -199,7 +152,7 @@ theorem e611ComponentCase_of (hE68 : E68ComponentFacts) (hlist : Lemma115_3_List
     rw [hCV]
     exact E3.relIndex_eq_two_pow hV2 U
   have hSL : IsSylowTwoOf (Q ⊓ L) L := isSylowTwoOf_inf_of_subnormal' hQH hLH hL.2.2
-  have hcoreH : CFSG.pPrimeCore 2 ↥H = ⊥ := pPrimeCore_eq_bot_of_oddCoreIn' hO
+  have hcoreH : CFSG.pPrimeCore 2 ↥H = ⊥ := c2aux_pPrimeCore_eq_bot hO
   have hQ2' : IsPGroup 2 (Q.subgroupOf H) :=
     hQH.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hQH.1).symm
   set P : Sylow 2 ↥H := hQ2'.toSylow hQH.2.2 with hPdef
@@ -258,10 +211,10 @@ theorem e611ComponentCase_of (hE68 : E68ComponentFacts) (hlist : Lemma115_3_List
       ⟨Subgroup.mem_zpowers z, hzT⟩
     rw [h0] at this
     exact this
-  have hNz := CT.charTwo_normalizer_of_inf_center h.qtke.2.1 hTsyl hZ2 hZT
+  have hNz := QuasithinUnique.charTwo_normalizer_of_inf_center h.qtke.2.1 hTsyl hZ2 hZT
   have hCz2 : CharTwo (Subgroup.centralizer ({z} : Set G)) := by
     rw [hCz]
-    exact CT.CharTwo.inf_centralizer hNz Subgroup.le_normalizer hZ2
+    exact CharTwo.inf_centralizer hNz Subgroup.le_normalizer hZ2
   have hzQ : z ∈ Q := hVQ hzV
   have hzC : z ∈ Subgroup.centralizer ({z} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 rfl
   have hUz : U ≤ pCoreOf 2 (H ⊓ Subgroup.centralizer ({z} : Set G)) := by
@@ -329,7 +282,7 @@ theorem e611ComponentCase_of (hE68 : E68ComponentFacts) (hlist : Lemma115_3_List
           exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hw))
         have hyM : y ∈ M := hmax _ hUW hWV hyW
         have hyR : y ∈ twoPrimeResidual (M ⊓ Subgroup.centralizer (U : Set G)) :=
-          mem_twoPrimeResidual_of_pow' ⟨hyM, hLH hyL⟩ hk
+          Vol2.Ch11.SecB.mem_twoPrimeResidual_of_pow ⟨hyM, hLH hyL⟩ hk
         exact (hU.2.2.2 hyR).2 }
   obtain ⟨x, hxL, hxodd, hxR, hximp⟩ := hE68 G L V R z hcases hE
   have : Fintype ↥Q := Fintype.ofFinite _
@@ -345,7 +298,7 @@ theorem e611ComponentCase_of (hE68 : E68ComponentFacts) (hlist : Lemma115_3_List
       exact ⟨⟨q, hq⟩, Finset.mem_univ _, rfl⟩
   have hLO : L ∈ O := (hmemO L).2 ⟨1, Q.one_mem, by
     ext y
-    rw [mem_conjugate_iff']
+    rw [OddStandard.SmallF3.Omega.mem_conjugate_iff]
     simp⟩
   have hcomp : ∀ K ∈ O, IsComponentIn K H := by
     intro K hK
@@ -365,7 +318,7 @@ theorem e611ComponentCase_of (hE68 : E68ComponentFacts) (hlist : Lemma115_3_List
     · refine ⟨1, fun _ => ⟨Q.one_mem, ?_, fun _ => rfl⟩⟩
       rw [hKL]
       ext y
-      rw [mem_conjugate_iff']
+      rw [OddStandard.SmallF3.Omega.mem_conjugate_iff]
       simp
     · by_cases hK : K ∈ O
       · obtain ⟨q, hq, hKq⟩ := (hmemO K).1 hK
@@ -374,7 +327,7 @@ theorem e611ComponentCase_of (hE68 : E68ComponentFacts) (hlist : Lemma115_3_List
   choose rep hrep using hrep
   have hmemconj : ∀ (q y : G), y ∈ CFSG.conjugate L q⁻¹ ↔ q⁻¹ * y * q ∈ L := by
     intro q y
-    rw [mem_conjugate_iff', inv_inv]
+    rw [OddStandard.SmallF3.Omega.mem_conjugate_iff, inv_inv]
   set f : Subgroup G → G := fun K => rep K * x * (rep K)⁻¹ with hfdef
   have hfK : ∀ K ∈ O, f K ∈ K := by
     intro K hK
@@ -426,7 +379,7 @@ theorem e611ComponentCase_of (hE68 : E68ComponentFacts) (hlist : Lemma115_3_List
     intro a b
     ext y
     have e1 : a⁻¹ * (b⁻¹ * y * b⁻¹⁻¹) * a = (b * a)⁻¹ * y * (b * a) := by group
-    rw [mem_conjugate_iff', hmemconj a, hmemconj (b * a), e1]
+    rw [OddStandard.SmallF3.Omega.mem_conjugate_iff, hmemconj a, hmemconj (b * a), e1]
   have hconjQ : ∀ q ∈ Q, q * x' * q⁻¹ * x'⁻¹ ∈ Q := by
     intro q hq
     let e : Subgroup G ≃ Subgroup G :=
@@ -435,12 +388,12 @@ theorem e611ComponentCase_of (hE68 : E68ComponentFacts) (hlist : Lemma115_3_List
         left_inv := fun K => by
           ext y
           show y ∈ CFSG.conjugate (CFSG.conjugate K q⁻¹) q ↔ y ∈ K
-          rw [mem_conjugate_iff', mem_conjugate_iff']
+          rw [OddStandard.SmallF3.Omega.mem_conjugate_iff, OddStandard.SmallF3.Omega.mem_conjugate_iff]
           constructor <;> intro hy <;> simpa [mul_assoc] using hy
         right_inv := fun K => by
           ext y
           show y ∈ CFSG.conjugate (CFSG.conjugate K q) q⁻¹ ↔ y ∈ K
-          rw [mem_conjugate_iff', mem_conjugate_iff']
+          rw [OddStandard.SmallF3.Omega.mem_conjugate_iff, OddStandard.SmallF3.Omega.mem_conjugate_iff]
           constructor <;> intro hy <;> simpa [mul_assoc] using hy }
     have he : ∀ K, e K = CFSG.conjugate K q⁻¹ := fun K => rfl
     have heO : ∀ K, K ∈ O ↔ e K ∈ O := by
@@ -559,7 +512,7 @@ theorem e611ComponentCase_of (hE68 : E68ComponentFacts) (hlist : Lemma115_3_List
   have hxNL : x ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer hxL
   have hVNL : ∀ a ∈ V, ∀ g ∈ Subgroup.centralizer (L : Set G),
       a * g * a⁻¹ ∈ Subgroup.centralizer (L : Set G) := fun a ha g hg =>
-    conj_mem_centralizer_of_mem_normalizer (hVN a ha) hg
+    EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hVN a ha) hg
   have hxV : ∀ a ∈ V, ∃ b ∈ V, x * a * x⁻¹ * b⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
     intro a ha
     refine ⟨x' * a * x'⁻¹, (Subgroup.mem_normalizer_iff.1 hx'V a).1 ha, ?_⟩
@@ -567,7 +520,7 @@ theorem e611ComponentCase_of (hE68 : E68ComponentFacts) (hlist : Lemma115_3_List
       rw [hx'c]
       group
     rw [e1]
-    exact conj_mem_centralizer_of_mem_normalizer hxNL
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hxNL
       (Subgroup.mul_mem _ (hVNL a ha c hcC) (Subgroup.inv_mem _ hcC))
   have hord := hximp hxV
   rw [hidx] at hord
@@ -583,7 +536,7 @@ theorem e611ComponentCase_of (hE68 : E68ComponentFacts) (hlist : Lemma115_3_List
       rw [hpow]
       group
     rw [e1]
-    exact conj_mem_centralizer_of_mem_normalizer (Subgroup.pow_mem _ hxNL j)
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.pow_mem _ hxNL j)
       (Subgroup.mul_mem _ (hcj j) (hVNL a ha _ (Subgroup.inv_mem _ (hcj j))))
   refine ⟨x', ⟨hx'M, hx'H⟩, fun j => ?_⟩
   rw [← hord j]

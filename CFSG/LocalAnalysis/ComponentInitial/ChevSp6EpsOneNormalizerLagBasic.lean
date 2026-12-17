@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerStatements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -77,7 +80,7 @@ variable {σ : ↥(normalizer ((radSub φ z e : Subgroup G) : Set G) ⊓ central
   GL (Fin 3) (ZMod 2)}
 
 theorem LagBase.zD₂ (h : LagBase he φ hzC hz D₂ C₂ E₂ ν₂ σ) : z ∈ D₂ :=
-  h.hRD₂ (mem_sup_right (mem_zpowers z))
+  h.hRD₂ (Subgroup.mem_sup_right (mem_zpowers z))
 
 theorem LagBase.C₂D₂ (h : LagBase he φ hzC hz D₂ C₂ E₂ ν₂ σ) : C₂ ≤ D₂ := by
   rw [h.hC₂]
@@ -127,7 +130,7 @@ theorem LagBase.nu_eq_zero_of_mem (h : LagBase he φ hzC hz D₂ C₂ E₂ ν₂
 
 theorem LagBase.z_conj_mem (h : LagBase he φ hzC hz D₂ C₂ E₂ ν₂ σ) {c : G} (hc : c ∈ C₂) :
     z * c * z⁻¹ ∈ C₂ :=
-  h.hC₂n z (le_normalizer (mem_sup_right (mem_zpowers z))) c hc
+  h.hC₂n z (le_normalizer (Subgroup.mem_sup_right (mem_zpowers z))) c hc
 
 theorem LagBase.mem_D₂_cases (h : LagBase he φ hzC hz D₂ C₂ E₂ ν₂ σ) {d : G} (hd : d ∈ D₂) :
     d ∈ C₂ ∨ z⁻¹ * d ∈ C₂ := by
@@ -151,7 +154,7 @@ theorem LagBase.mem_D₂_cases (h : LagBase he φ hzC hz D₂ C₂ E₂ ν₂ σ
 
 theorem LagBase.mul_mem_C₂_iff (h : LagBase he φ hzC hz D₂ C₂ E₂ ν₂ σ) {d d' : G} (hd : d ∈ D₂) (hd' : d' ∈ D₂) :
     d * d' ∈ C₂ ↔ (d ∈ C₂ ↔ d' ∈ C₂) := by
-  have hz2 : z * z = 1 := z_mul_self hz
+  have hz2 : z * z = 1 := mul_self_of_orderOf_eq_two hz
   by_cases hdC : d ∈ C₂
   · refine ⟨fun h2 => ⟨fun _ => ?_, fun _ => hdC⟩, fun h2 => mul_mem hdC (h2.1 hdC)⟩
     have := mul_mem (inv_mem hdC) h2
@@ -174,9 +177,6 @@ open Classical in
 @[expose] def kap (C₂ : Subgroup G) (ν₂ : G → ↥(binarySymMatrices 3)) (d : G) :
     ZMod 2 × (Fin 3 → ZMod 2) :=
   (if d ∈ C₂ then 0 else 1, symThreeDiag (ν₂ d : M₃))
-
-theorem symThreeDiag_add (A B : M₃) : symThreeDiag (A + B) = symThreeDiag A + symThreeDiag B :=
-  rfl
 
 section Kap
 
@@ -234,10 +234,10 @@ theorem LagBase.kap_zpow_mul (h : LagBase he φ hzC hz D₂ C₂ E₂ ν₂ σ) 
     kap C₂ ν₂ (z ^ s.val * c) = (s, symThreeDiag (ν₂ c : M₃)) := by
   have hzs : z ^ s.val ∈ D₂ := pow_mem h.zD₂ _
   rw [h.kap_mul hinf hzs (h.C₂D₂ hc)]
-  have hνz : ν₂ (z ^ s.val) = 0 := h.nu_eq_zero_of_mem hinf (pow_mem (mem_sup_right (mem_zpowers z)) _)
+  have hνz : ν₂ (z ^ s.val) = 0 := h.nu_eq_zero_of_mem hinf (pow_mem (Subgroup.mem_sup_right (mem_zpowers z)) _)
   refine Prod.ext ?_ ?_
   · rw [Prod.fst_add, kap_fst_of_mem hc, add_zero]
-    rcases zmod_two_eq_zero_or_eq_one s with rfl | rfl
+    rcases zmod2_cases s with rfl | rfl
     · exact kap_fst_of_mem (by rw [ZMod.val_zero, pow_zero]; exact one_mem _)
     · exact kap_fst_of_not_mem (by rw [ZMod.val_one, pow_one]; exact h.z_not_mem_C₂ hinf)
   · rw [Prod.snd_add, kap_snd, kap_snd, hνz, ZeroMemClass.coe_zero,
@@ -276,7 +276,7 @@ theorem LagBase.eq_E₂_of_le_D₂ [Finite G] (h : LagBase he φ hzC hz D₂ C�
       intro q hq
       obtain ⟨hqP, hqC⟩ := mem_inf.1 hq
       have hqE : q ∈ E₂ := (h.hinv q hqC).1 (hPsq q hqP)
-      have e1 : p * q = q * p := comm_of_sq_eq_one hPsq hpP hqP
+      have e1 : p * q = q * p := ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hPsq hpP hqP
       have e2 : (z⁻¹ * p) * q = q * (z⁻¹ * p) := (h.comm_E₂ hqE hc).symm
       have hqz : z * q = q * z := by
         calc z * q = z * (q * (z⁻¹ * p)) * (z⁻¹ * p)⁻¹ := by group

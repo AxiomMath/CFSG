@@ -22,9 +22,9 @@ theorem one_ne_of (cx : Ctx15350 T Mc M V₁ V₂ t) (h52 : Concl15352 cx) :
   refine lt_of_le_of_ne ((S153E.Z_le_ZS cx).trans (S153E.ZS_le_U cx)) fun h => ?_
   obtain ⟨a, ha, b, hb, hne⟩ := h52
   have hZe : IsElemAbelian 2 (quasithinOmegaOneCenter T) :=
-    isElemAbelian_of_card_eq_two (Z_card cx)
+    LocalAnalysis.WeakClosure81.isElemAbelian_of_card_two (Z_card cx)
   rw [← h] at ha hb
-  exact hne (B2F.isElemAbelian_comm hZe ha hb)
+  exact hne (LocalAnalysis.RankThreeTheoremC.parity_comm hZe ha hb)
 
 theorem one_irr_of (cx : Ctx15350 T Mc M V₁ V₂ t) (c : Chain15356 cx N₁ N₂ g s y t₁)
     (W : Subgroup G) (hZW : quasithinOmegaOneCenter T ≤ W) (hWU : W ≤ UH153 T M V₁ Mc)
@@ -61,17 +61,6 @@ theorem one_irr_of (cx : Ctx15350 T Mc M V₁ V₂ t) (c : Chain15356 cx N₁ N�
     have e : u = (w : G) * ((w⁻¹ * ⟨u, hu⟩ : ↥(UH153 T M V₁ Mc)) : G) := by simp
     rw [e]
     exact W.mul_mem hwW (hZW hZ)
-
-omit [Finite G] in
-theorem tildeOf_Z_eq_bot (Z : Subgroup G) : tildeOf Z Z = ⊥ := by
-  ext y
-  rw [Subgroup.mem_bot]
-  constructor
-  · intro hy
-    obtain ⟨x, hxZ, rfl⟩ := mem_secImg.1 hy
-    exact secMk_eq_one_iff.2 hxZ
-  · rintro rfl
-    exact one_mem _
 
 theorem card_tilde_eq (cx : Ctx15350 T Mc M V₁ V₂ t) :
     Nat.card ↥(tildeOf (quasithinOmegaOneCenter T) (UH153 T M V₁ Mc)) =

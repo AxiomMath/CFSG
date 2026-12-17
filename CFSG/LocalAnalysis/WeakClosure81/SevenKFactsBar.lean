@@ -21,29 +21,6 @@ theorem isElemAbelian_barSub {K A : Subgroup G} (hA : IsElemAbelian 2 A) {X : Ty
   exact CFSG.Open.IsElemAbelian.map (CFSG.Open.IsElemAbelian.comap hA K.subtype_injective) φ
 
 omit [Finite G] in
-theorem barSub_conjSubgroup {K : Subgroup G} {X : Type} [Group X] (φ : ↥K →* X)
-    (A : Subgroup G) (k : ↥K) :
-    barSub K φ (conjSubgroup A (k : G)) = conjSubgroup (barSub K φ A) (φ k) := by
-  ext x
-  rw [mem_conjSubgroup_iff, mem_barSub, mem_barSub]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨k * y * k⁻¹, ?_, ?_⟩
-    · have hy' : (k : G) * (y : G) * (k : G)⁻¹ ∈ A := (mem_conjSubgroup_iff.mp hy)
-      simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using hy'
-    · rw [map_mul, map_mul, map_inv]
-  · rintro ⟨a, ha, haφ⟩
-    refine ⟨k⁻¹ * a * k, ?_, ?_⟩
-    · rw [mem_conjSubgroup_iff]
-      have hco : (k : G) * ((k⁻¹ * a * k : ↥K) : G) * (k : G)⁻¹ = (a : G) := by
-        rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
-        group
-      rw [hco]
-      exact ha
-    · rw [map_mul, map_mul, map_inv, haφ]
-      group
-
-omit [Finite G] in
 theorem barSub_sup {K A B : Subgroup G} (hA : A ≤ K) (hB : B ≤ K) {X : Type} [Group X]
     (φ : ↥K →* X) : barSub K φ (A ⊔ B) = barSub K φ A ⊔ barSub K φ B := by
   change ((A ⊔ B).subgroupOf K).map φ =

@@ -1,6 +1,11 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.LargeExtraspecialAll
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -50,7 +55,7 @@ theorem mul_pow_dvd_card_sup {p a : ℕ} {w : G} (hw : orderOf w = p) {Q J A : S
     (hQJ : Q ≤ Subgroup.normalizer (J : Set G)) (hQA : Q ≤ A) (hJA : J ≤ A)
     (hinf : Q ⊓ J ≤ Subgroup.zpowers w) : Nat.card J * p ^ a ∣ Nat.card A := by
   have hQc := card_eq_pow_mul_of_relIndex hw hwQ hrel
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hQJ
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hQJ
   have hdvd : Nat.card ↥(J ⊓ Q) ∣ p := by
     have := Subgroup.card_dvd_of_le ((inf_comm J Q).le.trans hinf)
     rwa [Nat.card_zpowers, hw] at this
@@ -87,7 +92,7 @@ theorem pow_two_mul_dvd_card_sup {p a : ℕ} {w : G} (hw : orderOf w = p) {Q J C
   have hAC : J ⊔ C ≤ Subgroup.normalizer (C : Set G) := sup_le hJC' Subgroup.le_normalizer
   have hA1 := mul_pow_dvd_card_sup hw hwQ hrel (hQA.trans hAJ) hQA le_sup_left hQJ
   have hA2 := mul_pow_dvd_card_sup hw hwQ hrel (hQA.trans hAC) hQA le_sup_right hQC
-  have h3 := card_sup_mul_card_inf_of_le_normalizer hCJ
+  have h3 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hCJ
   obtain ⟨u, hu⟩ := hA1
   have hJpos : 0 < Nat.card J := Nat.card_pos
   have hC : Nat.card C = p ^ a * u * Nat.card ↥(J ⊓ C) := by
@@ -127,7 +132,7 @@ theorem component_cases (S : Setup G p w Q L X a b k m) {J : Subgroup G}
   have hQN : Q ≤ Subgroup.normalizer (J : Set G) := by
     set N : Subgroup G := Q ⊓ Subgroup.normalizer (J : Set G) with hN
     have hNnorm : ∀ g ∈ L, g ^ m ∈ Subgroup.normalizer (N : Set G) := fun g hg =>
-      mem_normalizer_inf (hLQm g hg) (Subgroup.le_normalizer (hfix g hg))
+      mem_normalizer_inf_of_mem (hLQm g hg) (Subgroup.le_normalizer (hfix g hg))
     rcases S.hdich N inf_le_left hNnorm with hNw | hNQ
     · exfalso
       have hcount := index_normalizer_le (S.hQX.trans Subgroup.le_normalizer) hJ hrd hrk
@@ -157,7 +162,7 @@ theorem component_cases (S : Setup G p w Q L X a b k m) {J : Subgroup G}
     not_dvd_card_of_perfect_le_centralizer S.prime S.order_w hwQ' hwJ hJQ S.hCQ hJ.2.2.1 hpJ
   have hQCJ : Q ⊓ Subgroup.centralizer (J : Set G) ≤ Subgroup.zpowers w := by
     rcases S.hdich (Q ⊓ Subgroup.centralizer (J : Set G)) inf_le_left
-      (fun g hg => mem_normalizer_inf (hLQm g hg) (mem_normalizer_centralizer (hfix g hg)))
+      (fun g hg => mem_normalizer_inf_of_mem (hLQm g hg) (mem_normalizer_centralizer_of_mem (hfix g hg)))
       with h | h
     · exact h
     · exfalso
@@ -166,15 +171,15 @@ theorem component_cases (S : Setup G p w Q L X a b k m) {J : Subgroup G}
       rw [← Subgroup.le_centralizer_iff]
       exact hQC
   have hD2 := S.hdich (Q ⊓ J) inf_le_left
-    (fun g hg => mem_normalizer_inf (hLQm g hg) (hfix g hg))
+    (fun g hg => mem_normalizer_inf_of_mem (hLQm g hg) (hfix g hg))
   set C : Subgroup G := X ⊓ Subgroup.centralizer (J : Set G) with hCdef
   set A : Subgroup G := J ⊔ C with hAdef
   have hCnorm : ∀ g ∈ L, g ^ m ∈ Subgroup.normalizer (C : Set G) := fun g hg =>
-    mem_normalizer_inf (hLXm g hg) (mem_normalizer_centralizer (hfix g hg))
+    mem_normalizer_inf_of_mem (hLXm g hg) (mem_normalizer_centralizer_of_mem (hfix g hg))
   have hAnorm : ∀ g ∈ L, g ^ m ∈ Subgroup.normalizer (A : Set G) := fun g hg =>
-    mem_normalizer_sup (hfix g hg) (hCnorm g hg)
+    conj_sup_mem (hfix g hg) (hCnorm g hg)
   have hD3 := S.hdich (Q ⊓ A) inf_le_left
-    (fun g hg => mem_normalizer_inf (hLQm g hg) (hAnorm g hg))
+    (fun g hg => mem_normalizer_inf_of_mem (hLQm g hg) (hAnorm g hg))
   by_cases hQJ : Q ≤ J
   · exact Or.inr hQJ
   left
@@ -196,10 +201,10 @@ theorem component_cases (S : Setup G p w Q L X a b k m) {J : Subgroup G}
       le_antisymm hQAw (le_inf (Subgroup.zpowers_le.2 S.hwQ) (Subgroup.zpowers_le.2 hwA))
     have hQNA : Q ≤ Subgroup.normalizer (A : Set G) := by
       intro q hq
-      refine mem_normalizer_sup (hQN hq) ?_
-      exact mem_normalizer_inf (Subgroup.le_normalizer (S.hQX hq))
-        (mem_normalizer_centralizer (hQN hq))
-    have hprod := card_sup_mul_card_inf_of_le_normalizer hQNA
+      refine conj_sup_mem (hQN hq) ?_
+      exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer (S.hQX hq))
+        (mem_normalizer_centralizer_of_mem (hQN hq))
+    have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hQNA
     have hQc := card_eq_pow_mul_of_relIndex S.order_w S.hwQ S.hrel
     have hAQ : A ⊓ Q = Subgroup.zpowers w := by rw [inf_comm]; exact hQAeq
     rw [hAQ, Nat.card_zpowers, S.order_w, hQc] at hprod
@@ -253,7 +258,7 @@ theorem beta2a_structure (S : Setup G p w Q L X a b k m) {J : Subgroup G}
   set C : Subgroup G := X ⊓ Subgroup.centralizer (J : Set G) with hCdef
   have hCX : C ≤ X := inf_le_left
   have hXC : X ≤ Subgroup.normalizer (C : Set G) := fun x hx =>
-    mem_normalizer_inf (Subgroup.le_normalizer hx) (mem_normalizer_centralizer (hXN hx))
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (mem_normalizer_centralizer_of_mem (hXN hx))
   have hwC : w ∈ C := Subgroup.mem_inf.2 ⟨S.hQX S.hwQ, by
     rw [Subgroup.mem_centralizer_iff]
     intro j hj

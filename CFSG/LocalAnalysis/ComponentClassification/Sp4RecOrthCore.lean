@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecOrthFact
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecPairTwo
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecSymp
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -10,27 +12,10 @@ namespace CFSG.ComponentClassification.Sp4Rec
 
 open CFSG Subgroup Module
 
-theorem isPComponent_map_of_injective_normal {X Y : Type*} [Group X] [Group Y] [Finite Y]
-    (φ : X →* Y) (hφ : Function.Injective φ) [φ.range.Normal] {L : Subgroup X}
-    (hL : IsPComponent 2 L) : IsPComponent 2 (L.map φ) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set e := MonoidHom.ofInjective hφ
-  have h1 := CatalogueBAlternating.pComponent_of_normal_subgroup 2 φ.range (L.map e.toMonoidHom)
-    (CatalogueBAlternating.pComponent_map_equiv 2 e L hL)
-  have h2 : (L.map e.toMonoidHom).map φ.range.subtype = L.map φ := by
-    rw [map_map]
-    rfl
-  rwa [h2] at h1
-
 theorem commutator_prod' {G G' : Type*} [Group G] [Group G'] :
     commutator (G × G') = (commutator G).prod (commutator G') := by
   rw [_root_.commutator_def, _root_.commutator_def, _root_.commutator_def, ← top_prod_top,
     commutator_prod_prod]
-
-theorem map_commutator_equiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') :
-    (commutator G).map e.toMonoidHom = commutator G' := by
-  rw [_root_.commutator_def, _root_.commutator_def, map_commutator,
-    map_top_of_surjective _ e.surjective]
 
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
 
@@ -64,13 +49,13 @@ theorem orth_left_false (hodd : Odd (Nat.card K)) {Q : QuadraticForm K V}
     (hleft : (M₁.map κ).map E.toMonoidHom =
       (((M₁.map κ).map E.toMonoidHom).map (MonoidHom.fst _ _)).prod ⊥) : False := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_natCard hodd
+  have h2 : (2 : K) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   set N₁ := (M₁.map κ).map E.toMonoidHom with hN₁def
   set N₂ := (M₂.map κ).map E.toMonoidHom with hN₂def
   have hN₁ : IsPComponent 2 N₁ := CatalogueBAlternating.pComponent_map_equiv 2 E _
-    (isPComponent_map_of_injective_normal κ hκ hM₁)
+    (GSThmB.QPUAlt.isPComponent_map_of_injective κ hκ hM₁)
   have hN₂ : IsPComponent 2 N₂ := CatalogueBAlternating.pComponent_map_equiv 2 E _
-    (isPComponent_map_of_injective_normal κ hκ hM₂)
+    (GSThmB.QPUAlt.isPComponent_map_of_injective κ hκ hM₂)
   have hNne : N₁ ≠ N₂ := fun h => hne (map_injective hκ (map_injective E.injective h))
   have hL₁ := isPComponent_fst hN₁ hleft
   set L₁ := N₁.map (MonoidHom.fst _ _) with hL₁def
@@ -85,7 +70,7 @@ theorem orth_left_false (hodd : Odd (Nat.card K)) {Q : QuadraticForm K V}
       rw [commutator_prod']
       exact ⟨h₁, h₂⟩
     have hY : E.symm (g₁, g₂) ∈ commutator Y := by
-      rw [← map_commutator_equiv E.symm]
+      rw [← sk_map_commutator E.symm]
       exact mem_map_of_mem _ hp
     obtain ⟨y, hy⟩ := hcomm hY
     exact ⟨y, by rw [hy, MulEquiv.apply_symm_apply]⟩

@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10PerfAlt
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyEndAlt
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyEndLn
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCfg2Fix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -40,14 +43,6 @@ theorem s16c13bc_sumOfNat_two {W : Type} [CommGroup W]
       · exact le_sup_right
     rw [hall, bot_sup_eq] at hsup
     exact hsup
-
-private theorem s16c13bc_isIrr_of_isIrrOn {W : Type} [CommGroup W] {A : Subgroup (MulAut W)}
-    {J : Subgroup W} (h : IsIrrOn A J ⊥) : XMod.IsIrr ↥A J := by
-  unfold IsIrrOn StableUnder at h
-  unfold XMod.IsIrr XMod.IsIrrSec XMod.IsInv
-  obtain ⟨hlt, hstab, -, hmin⟩ := h
-  exact ⟨fun a j hj => hstab a a.2 j hj, hlt,
-    fun J' hJ' _ hJ'J => hmin J' (fun a ha u hu => hJ' ⟨a, ha⟩ u hu) bot_le hJ'J⟩
 
 theorem s16c13bc_six_modules (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (h6 : Case168_6 D ⊥ V hV L) :
@@ -84,76 +79,6 @@ theorem s16c13bc_six_modules (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian
       s16c167_endUnits_ln (by norm_num) hN₀, s16c167_endUnits_ln (by norm_num) hN₁,
       s16c13bc_fix3_sl (by norm_num) hN₀⟩
 
-private theorem s16c13bc_stab_of_map_eq {T : Type*} [CommGroup T] {W : Subgroup T}
-    {e : MulAut T} (h : W.map e.toMonoidHom = W) : e ∈ stabSub W := by
-  intro u
-  constructor
-  · intro hu
-    have hu' : e u ∈ W.map e.toMonoidHom := by rw [h]; exact hu
-    obtain ⟨w, hw, hwu⟩ := Subgroup.mem_map.1 hu'
-    have : w = u := e.injective hwu
-    rw [← this]
-    exact hw
-  · intro hu
-    have hu' : e u ∈ W.map e.toMonoidHom := Subgroup.mem_map.2 ⟨u, hu, rfl⟩
-    rwa [h] at hu'
-
-private theorem s16c13bc_map_conj_eq_of_commute {Γ : Type*} [Group Γ] {A : Subgroup Γ} {z : Γ}
-    (h : ∀ l ∈ A, z * l = l * z) : A.map (MulAut.conj z).toMonoidHom = A := by
-  ext x
-  constructor
-  · rintro ⟨l, hl, rfl⟩
-    have h1 : z * l * z⁻¹ = l := by rw [h l hl]; group
-    show z * l * z⁻¹ ∈ A
-    rw [h1]
-    exact hl
-  · intro hx
-    refine ⟨x, hx, ?_⟩
-    show z * x * z⁻¹ = x
-    rw [h x hx]
-    group
-
-private theorem s16c13bc_mem_normalizer_of_map_eq {Γ : Type*} [Group Γ] {A : Subgroup Γ} {g : Γ}
-    (h : A.map (MulAut.conj g).toMonoidHom = A) : g ∈ Subgroup.normalizer (A : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h1 : g * x * g⁻¹ ∈ A.map (MulAut.conj g).toMonoidHom := ⟨x, hx, rfl⟩
-    rwa [h] at h1
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have hyx' : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-    have hxy : y = x := by simpa using hyx'
-    rwa [hxy] at hy
-
-private theorem s16c13bc_map_eq_of_mem_normalizer {Γ : Type*} [Group Γ] {A : Subgroup Γ} {g : Γ}
-    (h : g ∈ Subgroup.normalizer (A : Set Γ)) : A.map (MulAut.conj g).toMonoidHom = A := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 h y).1 hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, (Subgroup.mem_normalizer_iff''.1 h x).1 hx, ?_⟩
-    show g * (g⁻¹ * x * g) * g⁻¹ = x
-    group
-
-omit [Finite G] in
-private theorem s16c13bc_wTil_map_conj (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
-    (L : Subgroup G) (x : MulAut (Vtil V₀ V hV)) :
-    (wTil V₀ V hV L).map x.toMonoidHom =
-      commSub ⊤ ((lBar V₀ V hV L).map (MulAut.conj x).toMonoidHom) :=
-  (s15_Infra_commSub_top_map_conj (lBar V₀ V hV L) x).symm
-
-omit [Finite G] in
-private theorem s16c13bc_wTil_map_eq (V₀ V : Subgroup G) (hV : IsElemAbelian 2 V)
-    (L : Subgroup G) {x : MulAut (Vtil V₀ V hV)}
-    (h : (lBar V₀ V hV L).map (MulAut.conj x).toMonoidHom = lBar V₀ V hV L) :
-    (wTil V₀ V hV L).map x.toMonoidHom = wTil V₀ V hV L := by
-  rw [s16c13bc_wTil_map_conj, h]
-  rfl
-
 theorem s16c13bc_six_nonswap (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hc : Counterex16 D ⊥ V L hV)
     (hcomm : ⁅oddBar D.M ⊥ V hV, barSub ⊥ V hV (E3.wClos V D.k D.T)⁆ = ⊥)
@@ -169,7 +94,7 @@ theorem s16c13bc_six_nonswap (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian
   have hH : Hyp151 D ⊥ V L := hc.setting.hyp151
   have hW : wTil ⊥ V hV L ≠ ⊥ := fun h0 => hc.ne_bot (s15_Lin_eq_bot_of_commSub_top_eq_bot h0)
   have hst : barSub ⊥ V hV (E3.wClos V D.k D.T) ≤ stabSub (wTil ⊥ V hV L) := fun w hw =>
-    s16c13bc_stab_of_map_eq (s16c13bc_wTil_map_eq ⊥ V hV L (hall w hw))
+    s16n9b_mem_stabSub_of_map_eq (s16c13bc_wTil_map_eq ⊥ V hV L (hall w hw))
   obtain ⟨n, hnW, hn1, hnfix⟩ := s16c13bc_exists_fixed_in D h hW hst
   obtain ⟨g, hgM, -, hfix⟩ := s16c13bc_exists_other_conj D hV hH hs
   set B : Subgroup (MulAut (Vtil ⊥ V hV)) :=
@@ -217,8 +142,8 @@ theorem s16c13bc_swap_fixed {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W,
       ∀ ψ ∈ Lb, ψ a = a → ψ n = n := by
   classical
   have hinvt : Lb.map (MulAut.conj t⁻¹).toMonoidHom = Lb.map (MulAut.conj t).toMonoidHom := by
-    apply s16c13bc_map_conj_inj t
-    rw [← s16c13bc_map_conj_mul, ← s16c13bc_map_conj_mul, mul_inv_cancel, s16c13bc_map_conj_one,
+    apply szz_map_conj_inj t
+    rw [← map_conj_mul_eq, ← map_conj_mul_eq, mul_inv_cancel, map_conj_one',
       hsq]
   have hL'inv : ∀ l ∈ Lb, t⁻¹ * l * t ∈ Lb.map (MulAut.conj t).toMonoidHom := by
     intro l hl
@@ -236,15 +161,15 @@ theorem s16c13bc_swap_fixed {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W,
       _ = t x := by rw [h1]
   set N : Subgroup (MulAut W) := Wb ⊓ Subgroup.normalizer (Lb : Set (MulAut W)) with hN
   have hNmem : ∀ w ∈ Wb, Lb.map (MulAut.conj w).toMonoidHom = Lb → w ∈ N :=
-    fun w hw hn => ⟨hw, s16c13bc_mem_normalizer_of_map_eq hn⟩
+    fun w hw hn => ⟨hw, mem_normalizer_of_map_conj_eq' hn⟩
   have hNWb : ∀ w ∈ N, w ∈ Wb := fun w hw => (Subgroup.mem_inf.1 hw).1
   have hNmap : ∀ w ∈ N, Lb.map (MulAut.conj w).toMonoidHom = Lb :=
-    fun w hw => s16c13bc_map_eq_of_mem_normalizer (Subgroup.mem_inf.1 hw).2
+    fun w hw => map_conj_eq_of_mem_normalizer' (Subgroup.mem_inf.1 hw).2
   have hNtN : ∀ w ∈ N, t⁻¹ * w * t ∈ N := by
     intro w hw
     refine hNmem _ (Wb.mul_mem (Wb.mul_mem (Wb.inv_mem htW) (hNWb w hw)) htW) ?_
-    rw [s16c13bc_map_conj_mul, s16c13bc_map_conj_mul, hstable w (hNWb w hw) (hNmap w hw),
-      s16c13bc_map_conj_cancel]
+    rw [map_conj_mul_eq, map_conj_mul_eq, hstable w (hNWb w hw) (hNmap w hw),
+      conj_conj_inv]
   have htt : t * t ∈ N := hNmem _ (Wb.mul_mem htW htW) hsq
   obtain ⟨a, haJ, ha1, haN⟩ := s16_LemmaP_exists_fixed hW (hP2.to_le (inf_le_left : N ≤ Wb)) hJ₀
     (fun w hw x hx => by
@@ -289,7 +214,7 @@ theorem s16c13bc_swap_fixed {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W,
         (hpair w hw).resolve_left hwn
       have htw : t * w ∈ N := by
         refine hNmem _ (Wb.mul_mem htW hw) ?_
-        rw [s16c13bc_map_conj_mul, hwt, ← s16c13bc_map_conj_mul]
+        rw [map_conj_mul_eq, hwt, ← map_conj_mul_eq]
         exact hsq
       have h1 := hn_N (t * w) htw
       have h2 : t (w (a * t a)) = t (a * t a) := by
@@ -376,7 +301,7 @@ theorem s16c13bc_six_swap (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 
       l * (z : MulAut (Vtil ⊥ V hV)) := fun l hl => (hzL' l hl z z.2).symm
   have hzW : (J₀ ⊔ J₁).map (z : MulAut (Vtil ⊥ V hV)).toMonoidHom = J₀ ⊔ J₁ := by
     rw [hsup]
-    exact s16c13bc_wTil_map_eq ⊥ V hV L (s16c13bc_map_conj_eq_of_commute hzL)
+    exact s16c13bc_wTil_map_eq ⊥ V hV L (compT_map_conj_eq_self hzL)
   have hzne : ∃ u ∈ J₀ ⊔ J₁, (z : MulAut (Vtil ⊥ V hV)) u ≠ u := by
     by_contra hcon
     have hfixW : ∀ u ∈ wTil ⊥ V hV L, (z : MulAut (Vtil ⊥ V hV)) u = u := by
@@ -411,11 +336,11 @@ theorem s16c13bc_six_swap (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 
       rw [← h1]
       exact pow_orderOf_eq_one w
     exact s16c13bc_stab_of_cyclic hJ₀ hJ₁ hinf hE₀ hE₁ hz3 hzL hzW hzne
-      (s16c13bc_mem_normalizer_of_map_eq hwn)
+      (mem_normalizer_of_map_conj_eq' hwn)
       (by rw [hsup]; exact s16c13bc_wTil_map_eq ⊥ V hV L hwn) (hzw w hw).symm hwpow
   have hJW : J₀ ≤ wTil ⊥ V hV L := hsup ▸ le_sup_left
   obtain ⟨a, haJ, ha1, n, hn1, hnfix, hψn⟩ := s16c13bc_swap_fixed
-    (s15_Infra_vtil_sq_eq_one ⊥ V hV) hP2 htW
+    (s15_LP_vtil_sq_eq_one ⊥ V hV) hP2 htW
     (fun w hw => hpair w (hWM hw)) hsq
     (fun w hw hwn => s16c13bc_conj_pair_stable htM htne hM2 (hWM hw) hwn) hJW hJ₀.2.1.ne' hfixt
     hfix₀ hst

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEndField
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotGraphOmegaDickson
 public import CFSG.RankThree.PartOne.AUTSL.OmegaDickson
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -150,7 +152,7 @@ end Model
 
 theorem omegaPlusAutNormalFormInput_holds : OmegaPlusAutNormalFormInput := by
   intro F _ _ _ n hn
-  obtain ⟨g, hg, hFc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := F)
+  obtain ⟨g, hg, hFc⟩ := spFlag_card_eq_two_pow (K := F)
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus n F (by omega)
   have hE := CFSG.ComponentClassification.CatalogueBOrthogonalPointData.commutator_coordinateQuadPlus
     (K := F) (n := n) (by omega)

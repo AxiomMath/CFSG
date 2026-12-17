@@ -37,21 +37,15 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
 namespace CFSG.SignalizerFunctorTheorem.McBride.PSL2Three
 
-theorem three_pow_mod_eight {p : ℕ} (hp : Odd p) : 3 ^ p % 8 = 3 := by
-  obtain ⟨k, rfl⟩ := hp
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem three_pow_mod_four {p : ℕ} (hp : Odd p) : 3 ^ p % 4 = 3 := by
-  have := three_pow_mod_eight hp
+  have := three_pow_mod_eight_of_odd hp
   omega
-
-theorem odd_three_pow (p : ℕ) : Odd (3 ^ p) := Odd.pow (by decide)
 
 theorem le_three_pow {p : ℕ} (hp : 3 ≤ p) : 27 ≤ 3 ^ p := by
   calc 27 = 3 ^ 3 := by norm_num
@@ -102,7 +96,7 @@ theorem card_formula_eq (p : ℕ) :
     3 ^ p * ((3 ^ p) ^ 2 - 1) / 2 = 3 ^ p * ((3 ^ p - 1) / 2) * (3 ^ p + 1) := by
   have h1 : 1 ≤ 3 ^ p := Nat.one_le_pow _ _ (by norm_num)
   have h2 : 2 ∣ 3 ^ p - 1 := by
-    have := (odd_three_pow p)
+    have := (three_pow_odd p)
     obtain ⟨k, hk⟩ := this
     exact ⟨k, by omega⟩
   obtain ⟨c, hc⟩ := h2

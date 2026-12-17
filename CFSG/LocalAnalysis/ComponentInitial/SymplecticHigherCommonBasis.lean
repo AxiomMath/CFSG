@@ -71,7 +71,9 @@ theorem exists_common_basis_aux (m : ℕ) :
     have hcG := isPairCompatible_of_least hG hj1 hjN hej hfG
     set Z := B.orthogonal (span K {e, f}) with hZdef
     have hZ : finrank K Z = 2 * m := by
-      have h : finrank K Z + 2 = finrank K V := hB.finrank_orthogonal_span_pair_add_two hfe
+      have h : finrank K Z + 2 = finrank K V :=
+        hB.finrank_orthogonal_span_pair_add_two
+          (LinearMap.BilinForm.IsAlt.isUnit_apply_of_apply_eq_one hB hfe).ne_zero
       omega
     obtain ⟨c, hc, hcF', hcG'⟩ := ih (B.restrict Z) (fun z => hB.self_eq_zero z)
       (hB.restrict_nondegenerate_orthogonal_span_pair hfe hnd) hZ N _ N' _

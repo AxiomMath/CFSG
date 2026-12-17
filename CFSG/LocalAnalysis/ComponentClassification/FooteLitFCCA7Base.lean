@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitFCCBase
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitAut5A7Base
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 

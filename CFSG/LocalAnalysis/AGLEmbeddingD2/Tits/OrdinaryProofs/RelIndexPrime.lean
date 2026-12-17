@@ -9,16 +9,6 @@ namespace CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs
 
 variable {G : Type*} [Group G]
 
-theorem eq_or_eq_of_relIndex_prime {R S P : Subgroup G} (hRS : R ≤ S) (hSP : S ≤ P)
-    (hp : (R.relIndex P).Prime) : S = R ∨ S = P := by
-  have h : R.relIndex S * S.relIndex P = R.relIndex P := Subgroup.relIndex_mul_relIndex R S P hRS hSP
-  rcases (Nat.dvd_prime hp).1 (Dvd.intro _ h) with h1 | h1
-  · exact Or.inl (le_antisymm (Subgroup.relIndex_eq_one.mp h1) hRS)
-  · have hx : S.relIndex P = 1 := by
-      rw [h1] at h
-      exact Nat.eq_of_mul_eq_mul_left hp.pos (h.trans (mul_one _).symm)
-    exact Or.inr (le_antisymm hSP (Subgroup.relIndex_eq_one.mp hx))
-
 theorem relIndex_sup_eq_three_of_mul {R P : Subgroup G} (hP : Nat.card P = 3)
     (hinf : P ⊓ R = ⊥) (hPR : ∀ x ∈ P ⊔ R, ∃ p ∈ P, ∃ r ∈ R, x = p * r) :
     R.relIndex (P ⊔ R) = 3 := by

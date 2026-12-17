@@ -6,7 +6,6 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinRad
 public meta import CFSG.Sporadic.Schreier.M11
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_3FinRadM11Inputs
 public import Certificates.Certificate4054
-public import Certificates.Certificate2191
 public import Certificates.Certificate2192
 public import Certificates.Certificate3120
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
@@ -21,14 +20,10 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public meta import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public meta import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
-public meta import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public meta import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public meta import CFSG.LocalAnalysis.SectionRank.TitsCover
-public meta import CFSG.Quasithin.Background.A3Components
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public meta import CFSG.Quasithin.Background.A3ComponentsAmbient
 public meta import CFSG.Quasithin.Background.A3Structure38Basic
@@ -37,8 +32,6 @@ public import CFSG.Quasithin.Background.A3Structure39Aut
 public meta import CFSG.Quasithin.Background.A3Structure39Aut
 public import CFSG.Sporadic.J4.Simple
 public meta import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
-public meta import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public meta import CFSG.Sporadic.Mathieu.M12
 public meta import CFSG.Sporadic.Mathieu.M24
@@ -49,6 +42,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public meta import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
 public meta import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -110,7 +105,7 @@ theorem radData_of_equiv_m11 {Y : Type} [Group Y] [Finite Y]
     (CFSG.Sporadic.Mathieu.fam_m11_simplicity).2.2
   have hcard : Nat.card Y = 16 * 495 := by
     rw [Nat.card_congr e.toEquiv]
-    exact m11_card
+    exact CFSG.Sporadic.Mathieu.card_M11
   refine radData_of_listModel_equiv m11Model e e.isSimpleGroup (m := 495)
     (by decide) (by norm_num) hcard m11Invs m11Ord4 ?_ ?_ m11_hcenter m11_hodd m11_hquat m11_hcore
   · intro t

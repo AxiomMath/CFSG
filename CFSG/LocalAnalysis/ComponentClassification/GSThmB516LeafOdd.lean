@@ -9,7 +9,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36OddChar
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10SpCard
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.GLS.Classes
 public import CFSG.GH74.Generic.Shapes
 public import CFSG.GH74.Statements
@@ -18,7 +17,6 @@ public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OrdU2
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog516Pump
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeMax
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36MType
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitStatement412
@@ -33,16 +31,27 @@ public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SLTwo
 public import CFSG.LocalAnalysis.SectionRank.LargeReeCover
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.GorensteinHaradaSectionalRankFourMilestoneDefs
 public import CFSG.Open.QuasithinDefs
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.SmallOddCore.J2
 public import CFSG.Sporadic.SmallOddCore.J3Aut
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -52,21 +61,6 @@ open CFSG Subgroup CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 
 variable {S : Type} [Group S] [Finite S]
-
-omit [Finite S] in
-theorem orderOf_conj_eq_two (hZ : center S = ⊥) {t : S} (ht : orderOf t = 2) :
-    orderOf (MulAut.conj t) = 2 := by
-  have htt : t ^ 2 = 1 := ht ▸ pow_orderOf_eq_one t
-  refine orderOf_eq_prime (by rw [← map_pow, htt, map_one]) fun h1 => ?_
-  have ht1 : t ≠ 1 := by
-    rintro rfl
-    rw [orderOf_one] at ht
-    omega
-  refine ht1 (mem_bot.mp (hZ ▸ mem_center_iff.mpr fun g => ?_))
-  have h2 := congrArg (fun φ : MulAut S => φ g) h1
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h2
-  calc g * t = t * g * t⁻¹ * t := by rw [h2]
-    _ = t * g := by group
 
 theorem fixed_component_data (hQ : FixedTwoComponentsQuasisimple S) {α : MulAut S}
     (hα2 : α * α = 1) (hα1 : α ≠ 1) {M : Subgroup S} (hMα : M ≤ fixedSubgroup α)
@@ -86,7 +80,7 @@ theorem fixed_component_data (hQ : FixedTwoComponentsQuasisimple S) {α : MulAut
   let eO : Mt ⧸ pPrimeCore 2 Mt ≃* M ⧸ pPrimeCore 2 M :=
     CatalogueBAlternating.primeCoreQuotientEquiv 2 e
   have hs' : IsSimpleGroup (Mt ⧸ pPrimeCore 2 Mt) := eO.isSimpleGroup
-  have hZO := X10Rec.center_eq_pPrimeCore hq hs'
+  have hZO := QPUCl.center_eq_pPrimeCore_of_simple hq hs'
   refine ⟨⟨hq, hsub⟩, fun z hzL hzc hzz => ?_,
     ⟨(QuotientGroup.quotientMulEquivOfEq hZO).trans eO⟩⟩
   exact congrArg Subtype.val (CatLeafProof.X10Sp.eq_one_of_mem_center hZO (z := ⟨z, hzL⟩)
@@ -95,7 +89,7 @@ theorem fixed_component_data (hQ : FixedTwoComponentsQuasisimple S) {α : MulAut
 theorem lieModel_center_of_fixed {M : Type} [Group M] {Q : Type} [Group Q]
     (e : M ⧸ center M ≃* Q) {τ : StatedLieTag} {n p f : ℕ} (h : Blueprint.LieModel Q τ n p f) :
     Blueprint.LieModel (M ⧸ center M) τ n p f :=
-  OddQuot.lieModel_of_equiv e.symm h
+  Blueprint.LieModel.of_mulEquiv e.symm h
 
 theorem char_eq_of_psl_two_sq
     {X : Type} [Group X] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)

@@ -108,7 +108,7 @@ theorem exists_inner_of_twoA7 {G : Type} [Group G] [Finite G] {B : Subgroup G} {
     have : (⟨d, hdM⟩ : ↥M) * ⟨d, hdM⟩ = 1 := Subtype.ext (hDsq d hdD)
     rw [this, map_one]
   have hθco := CFSG.ClassicalInvolution.Balance.map_involutionOddCore_le θ hθs
-    (CFSG.ClassicalInvolution.Balance.isPGroup_zpowers_of_mul_self_eq_one hf2)
+    (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hf2)
     (Subgroup.mem_map_of_mem θ hco)
   by_contra hno
   push Not at hno

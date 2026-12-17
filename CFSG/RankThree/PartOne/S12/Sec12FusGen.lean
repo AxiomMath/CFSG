@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartOne.S12.Sec12Fus
 import CFSG.RankThree.PartOne.S12.Sec12FusSyl
 import CFSG.RankThree.PartOne.S11d.FiveClaimAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
+import CFSG.Shared.RankThree.PartOne.S12.Hyp
 
 public section
 
@@ -34,27 +38,6 @@ theorem card_le_of_isSylowOf [Finite G] {p : ℕ} (hp : p.Prime) {H S₀ T : Sub
     exact hcop.dvd_of_dvd_mul_left this
   rw [ha]
   exact Nat.le_of_dvd Nat.card_pos hdvd
-
-theorem conj_mem_zpowers_of_commute {c y : G} (hyc : y * c = c * y) {g : G}
-    (hg : g ∈ Subgroup.zpowers c) : y * g * y⁻¹ ∈ Subgroup.zpowers c := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  have : y * c ^ k * y⁻¹ = c ^ k := by
-    have h1 : Commute y (c ^ k) := Commute.zpow_right (show Commute y c from hyc) k
-    rw [mul_inv_eq_iff_eq_mul]
-    exact h1.eq
-  rw [this]
-  exact Subgroup.zpow_mem_zpowers c k
-
-theorem mem_cNormalizer_of_commute {c x : G} (hxc : x * c = c * x) : x ∈ cNormalizer c := by
-  unfold cNormalizer
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · exact conj_mem_zpowers_of_commute hxc
-  · intro hg
-    have hx' : x⁻¹ * c = c * x⁻¹ := (Commute.inv_left (show Commute x c from hxc)).eq
-    have := conj_mem_zpowers_of_commute hx' hg
-    simpa [mul_assoc] using this
 
 theorem conj_comm_iff (n x b : G) :
     (n⁻¹ * x * n) * b = b * (n⁻¹ * x * n) ↔ x * (n * b * n⁻¹) = (n * b * n⁻¹) * x := by
@@ -184,7 +167,7 @@ theorem node1215_core [Finite G] {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgr
           _ = g * (c * x) * g⁻¹ := by group
       exact mul_left_cancel (mul_right_cancel h3)
     have hP''H : conjBy g⁻¹ P ≤ cNormalizer c := fun x hx =>
-      Sec12Fus.mem_cNormalizer_of_commute (Subgroup.mem_centralizer_singleton_iff.1 (hP''C hx))
+      KFU.mem_cNormalizer_of_commute (Subgroup.mem_centralizer_singleton_iff.1 (hP''C hx))
     have hPp : IsPGroup p P := hC.P_sylow.1.2.1
     have hP''p : IsPGroup p (conjBy g⁻¹ P) := hPp.map (MulAut.conj g⁻¹).toMonoidHom
     have hcard : Nat.card ↥(conjBy g⁻¹ P) ≤ Nat.card ↥(P ⊓ cNormalizer c) :=
@@ -218,7 +201,7 @@ theorem node1215_core [Finite G] {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgr
     calc g' * c * g'⁻¹ = u⁻¹ * y * u := by rw [hg', hy]; group
       _ = c ^ k := h1
   have hg'H : g' ∈ cNormalizer c :=
-    Sec12Fus.mem_normalizer_zpowers_of_conj
+    mem_normalizer_zpowers_of_conj_mem
       (by rw [hg'c]; exact Subgroup.zpow_mem_zpowers c k)
   obtain ⟨n, ⟨⟨hnW, hnb⟩, hnc⟩, hncn'⟩ := hFrat g' hg'H
   have hnL : n ∈ Subgroup.normalizer (L : Set G) := ctx.facts.twoB ⟨hnc, hnW⟩

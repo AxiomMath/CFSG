@@ -92,3 +92,10 @@ theorem badTwoComponentSubgroup_eq_closure (X : Type*) [Group X] :
     exact le_sSup (s := {L : Subgroup X | IsPComponent 2 L ∧ ¬ IsQuasisimple L}) hL hxL
 
 end CFSG.ComponentClassification.CatalogueBPrimeJoin
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts
+open CFSG.Open
+
+end CFSG.ClassicalInvolution.ModelFacts

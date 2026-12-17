@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsSpTwo
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -27,7 +32,7 @@ omit [Finite G] in
 theorem le_normalizer_sup_of_centralizer {L A B : Subgroup G}
     (hA : L ≤ normalizer (A : Set G)) (hB : L ≤ centralizer (B : Set G)) :
     L ≤ normalizer ((A ⊔ B : Subgroup G) : Set G) := fun _ hg =>
-  ggRCST_mem_normalizer_sup (hA hg) (centralizer_le_normalizer _ (hB hg))
+  mem_normalizer_sup_of_mem (hA hg) (centralizer_le_normalizer _ (hB hg))
 
 omit [Finite G] in
 theorem le_centralizer_of_eq_or_bot {L B C : Subgroup G} (hB : B = L ∨ B = ⊥)
@@ -55,7 +60,7 @@ theorem piece_of_summand {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X V Q L : Sub
   have hYX : Q ⊔ L ≤ X := sup_le hQX hLX
   have hperfL : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp hLq.1
   refine Or.inl ⟨Q, hYX.trans hXV, ?_, ?_, ?_, le_sup_left, hQ2, hVQ, ?_⟩
-  · exact ggIsSubnormal_trans
+  · exact Assembly.IsSubnormal.trans
       (ggIsSubnormal_of_normal hYX ((Subgroup.normal_subgroupOf_iff_le_normalizer hYX).mpr hXN))
       hXsn
   · refine le_antisymm (CFSG.Quasithin.A3.commutator_self_le _) (sup_le hQL ?_)
@@ -199,24 +204,9 @@ variable {G : Type} [Group G]
 theorem ggRCSOmSummand_bot : GGRCSOmSummand (⊥ : Subgroup G) :=
   ⟨fun _ hx _ => mem_bot.mp hx, fun _ hN _ _ => le_bot_iff.mp hN⟩
 
-theorem eq_bot_of_subgroupOf_eq_bot {N L : Subgroup G} (hNL : N ≤ L)
-    (h : N.subgroupOf L = ⊥) : N = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : (⟨x, hNL hx⟩ : ↥L) ∈ N.subgroupOf L := mem_subgroupOf.mpr hx
-  rw [h, mem_bot] at hx'
-  exact mem_bot.mpr (congrArg Subtype.val hx')
-
-theorem eq_one_of_center_eq_bot {L : Subgroup G} (hZ : center L = ⊥) {x : G} (hx : x ∈ L)
-    (h : ∀ y ∈ L, x * y = y * x) : x = 1 := by
-  have hc : (⟨x, hx⟩ : ↥L) ∈ center L :=
-    mem_center_iff.mpr fun g => Subtype.ext (h g g.2).symm
-  rw [hZ, mem_bot] at hc
-  exact congrArg Subtype.val hc
-
 theorem ggRCSOmSummand_of_isQuasisimple [Finite G] {L : Subgroup G} (hq : CFSG.IsQuasisimple L)
     (hZ : center L = ⊥) : GGRCSOmSummand L := by
-  refine ⟨fun x hx h => eq_one_of_center_eq_bot hZ hx h, fun N hNL hN2 hLN => ?_⟩
+  refine ⟨fun x hx h => eq_one_of_comm_of_center hZ hx h, fun N hNL hN2 hLN => ?_⟩
   have hNn : (N.subgroupOf L).Normal := (normal_subgroupOf_iff_le_normalizer hNL).mpr hLN
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hNn with h | h
   · exfalso
@@ -228,10 +218,7 @@ theorem ggRCSOmSummand_of_isQuasisimple [Finite G] {L : Subgroup G} (hq : CFSG.I
     have : Group.IsPerfect ↥L := hq.1
     exact Group.IsPerfect.not_isNilpotent _ h2.isNilpotent
   · rw [hZ] at h
-    exact eq_bot_of_subgroupOf_eq_bot hNL (le_bot_iff.mp h)
-
-theorem perm_three_center : ∀ x : Equiv.Perm (Fin 3), (∀ y, x * y = y * x) → x = 1 := by
-  decide +kernel
+    exact ComponentClassification.Asc76.Sec4.eq_bot_of_subgroupOf_eq_bot hNL (le_bot_iff.mp h)
 
 theorem ggRCSOmSummand_of_perm {L : Subgroup G} (e : ↥L ≃* Equiv.Perm (Fin 3)) :
     GGRCSOmSummand L := by
@@ -246,7 +233,7 @@ theorem ggRCSOmSummand_of_perm {L : Subgroup G} (e : ↥L ≃* Equiv.Perm (Fin 3
     have h2 : IsPGroup 2 (N.subgroupOf L) := hN2.comap_of_injective L.subtype L.subtype_injective
     have hbot := ggRCSS_perm_three_normal_two ((N.subgroupOf L).map e.toMonoidHom)
       (hNn.map _ e.surjective) (h2.map _)
-    refine eq_bot_of_subgroupOf_eq_bot hNL ?_
+    refine ComponentClassification.Asc76.Sec4.eq_bot_of_subgroupOf_eq_bot hNL ?_
     rwa [Subgroup.map_eq_bot_iff_of_injective _ e.injective] at hbot
 
 theorem pCoreOf_eq_of_three_summands {X Q L₁ L₂ L₃ : Subgroup G}
@@ -292,9 +279,9 @@ theorem pCoreOf_eq_of_three_summands {X Q L₁ L₂ L₃ : Subgroup G}
   have hn1 := key L₁ hS₁ hL1 hM1 n hn
   have hn2 := key L₂ hS₂ hL2 hM2 n hn
   have hn3 := key L₃ hS₃ hL3 hM3 n hn
-  obtain ⟨a, ha, l₃, hl₃, hal⟩ := ggRCST_exists_of_mem_sup (A := L₁ ⊔ L₂) (Y := L₃)
+  obtain ⟨a, ha, l₃, hl₃, hal⟩ := CFSG.mem_sup_decomp (A := L₁ ⊔ L₂) (N := L₃)
     (sup_le (hcn h13) (hcn h23)) (hNM hn)
-  obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := ggRCST_exists_of_mem_sup (A := L₁) (Y := L₂) (hcn h12) ha
+  obtain ⟨l₁, hl₁, l₂, hl₂, rfl⟩ := CFSG.mem_sup_decomp (A := L₁) (N := L₂) (hcn h12) ha
   have c1 : ∀ x ∈ L₁, Commute l₂ x ∧ Commute l₃ x := fun x hx =>
     ⟨((mem_centralizer_iff.mp (h21 hl₂)) x hx).symm, ((mem_centralizer_iff.mp (h31 hl₃)) x hx).symm⟩
   have c2 : ∀ x ∈ L₂, Commute l₁ x ∧ Commute l₃ x := fun x hx =>
@@ -343,7 +330,7 @@ theorem perfectCore_sup_le_of_solvable [Finite G] {Q' S : Subgroup G}
       have hDk : (Subgroup.derivedSeries ↥S k).map S.subtype ≤ normalizer (Q' : Set G) :=
         (map_subtype_le _).trans hSQ
       refine (Subgroup.commutator_mono ih ih).trans
-        ((CFSG.SeitzReduction.SymplecticPilot.commutator_sup_le_sup_commutator_of_le_normalizer
+        ((commutator_sup_le_sup_commutator_of_le_normalizer
           hDk).trans ?_)
       rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator]
   obtain ⟨k, hk⟩ := hS.solvable
@@ -379,7 +366,7 @@ theorem ggRCSLayer_three_of_sThree [Finite G] {G₀ M : Subgroup G} (hG₀M : G�
   have hTS : T ≤ centralizer (S : Set G) := Subgroup.le_centralizer_iff.mp hST
   have hLQ : S ⊔ T ≤ normalizer (Q : Set G) := sup_le hSQ hTQ
   have hTcen : ∀ t ∈ T, (∀ t' ∈ T, t * t' = t' * t) → t = 1 := fun t ht h =>
-    eq_one_of_center_eq_bot hTZ ht h
+    eq_one_of_comm_of_center hTZ ht h
   have hQD : CFSG.Assembly.pCoreOf 2 D = Q := by
     rw [hD]
     refine ggRCST_pCoreOf_eq rfl hQ2 hTQ ?_
@@ -400,8 +387,8 @@ theorem ggRCSLayer_three_of_sThree [Finite G] {G₀ M : Subgroup G} (hG₀M : G�
   have hdec : ∀ x ∈ X, ∃ s ∈ S, ∃ t ∈ T, ∃ q ∈ Q, x = s * t * q := by
     intro x hx
     rw [hX, sup_comm] at hx
-    obtain ⟨l, hl, q, hq, rfl⟩ := ggRCST_exists_of_mem_sup hLQ hx
-    obtain ⟨s', hs', t, ht, rfl⟩ := ggRCST_exists_of_mem_sup hSTN hl
+    obtain ⟨l, hl, q, hq, rfl⟩ := CFSG.mem_sup_decomp hLQ hx
+    obtain ⟨s', hs', t, ht, rfl⟩ := CFSG.mem_sup_decomp hSTN hl
     exact ⟨s', hs', t, ht, q, hq, rfl⟩
   set φ := QuotientGroup.mk' (Q.subgroupOf X) with hφ
   have hφq : ∀ q (hq : q ∈ Q), φ ⟨q, hQX hq⟩ = 1 := fun q hq => by
@@ -422,10 +409,10 @@ theorem ggRCSLayer_three_of_sThree [Finite G] {G₀ M : Subgroup G} (hG₀M : G�
       have hdX := hDX hd
       rw [RCSTSp2.comm_mem_iff hxX hdX]
       rw [sup_comm] at hx
-      obtain ⟨s, hs, q, hq, rfl⟩ := ggRCST_exists_of_mem_sup hSQ hx
+      obtain ⟨s, hs, q, hq, rfl⟩ := CFSG.mem_sup_decomp hSQ hx
       rw [hD] at hd
       have hd' : d ∈ T ⊔ Q := by rwa [sup_comm] at hd
-      obtain ⟨t, ht, q', hq', rfl⟩ := ggRCST_exists_of_mem_sup hTQ hd'
+      obtain ⟨t, ht, q', hq', rfl⟩ := CFSG.mem_sup_decomp hTQ hd'
       have e1 : (⟨s * q, hxX⟩ : ↥X) = ⟨s, hSX hs⟩ * ⟨q, hQX hq⟩ := rfl
       have e2 : (⟨t * q', hdX⟩ : ↥X) = ⟨t, hTX ht⟩ * ⟨q', hQX hq'⟩ := rfl
       rw [e1, e2, map_mul, map_mul, hφq q hq, hφq q' hq', mul_one, mul_one]
@@ -454,7 +441,7 @@ theorem ggRCSLayer_three_of_sThree [Finite G] {G₀ M : Subgroup G} (hG₀M : G�
         calc t * t' = (t * t' * t⁻¹ * t'⁻¹) * (t' * t) := by group
           _ = t' * t := by rw [h5, one_mul]
       rw [ht1, mul_one]
-      exact mul_mem (mem_sup_right hs) (mem_sup_left hq)
+      exact mul_mem (Subgroup.mem_sup_right hs) (Subgroup.mem_sup_left hq)
   have hVR : V ≤ normalizer ((Q ⊔ S : Subgroup G) : Set G) := by
     have key : ∀ v ∈ V, ∀ x ∈ Q ⊔ S, v * x * v⁻¹ ∈ Q ⊔ S := by
       intro v hv x hx
@@ -502,15 +489,15 @@ theorem ggRCSLayer_three_of_sThree [Finite G] {G₀ M : Subgroup G} (hG₀M : G�
       rw [hφ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h1
       have h2 : s ^ 3 * t ^ 3 ∈ Q := by simpa using h1
       have h3 : s ^ 3 * t ^ 3 ∈ S ⊔ T :=
-        mul_mem (mem_sup_left (pow_mem hs 3)) (mem_sup_right (pow_mem ht 3))
+        mul_mem (Subgroup.mem_sup_left (pow_mem hs 3)) (Subgroup.mem_sup_right (pow_mem ht 3))
       have h4 := (Subgroup.disjoint_def.mp hdQL) h2 h3
       have h5 : s ^ 3 = (t ^ 3)⁻¹ := eq_inv_of_mul_eq_one_left h4
       have h6 : s ^ 3 ∈ T := h5 ▸ T.inv_mem (pow_mem ht 3)
       exact (Subgroup.disjoint_def.mp hdST) (pow_mem hs 3) h6
-    have hsSp : s ∈ Sp := hSpcov s (mem_sup_right hs) hs3
+    have hsSp : s ∈ Sp := hSpcov s (Subgroup.mem_sup_right hs) hs3
     have htqD : t * q ∈ D := by
       rw [hD]
-      exact mul_mem (mem_sup_right ht) (mem_sup_left hq)
+      exact mul_mem (Subgroup.mem_sup_right ht) (Subgroup.mem_sup_left hq)
     have hle₁ : Sp ≤ sSup ({D, Sp} : Set (Subgroup G)) := le_sSup (by simp)
     have hle₂ : D ≤ sSup ({D, Sp} : Set (Subgroup G)) := le_sSup (by simp)
     rw [mul_assoc]

@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.Generic.S3.JInIw
 public import CFSG.GH74.Generic.S3.FourGroup
 public import CFSG.GH74.Generic.S3.L3Cover
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,20 +18,6 @@ open scoped MatrixGroups
 section Move
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_map_conj' (J : Subgroup G) (s x : G) :
-    x ∈ J.map (MulAut.conj s).toMonoidHom ↔ s⁻¹ * x * s ∈ J := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
-omit [Finite G] in
-theorem map_conj_map_conj_inv (J : Subgroup G) (s : G) :
-    (J.map (MulAut.conj s⁻¹).toMonoidHom).map (MulAut.conj s).toMonoidHom = J := by
-  ext x
-  rw [mem_map_conj', mem_map_conj']
-  have : s⁻¹⁻¹ * (s⁻¹ * x * s) * s⁻¹ = x := by group
-  rw [this]
 
 theorem mem_V_cases {V : Subgroup G} {w : G} (hs : Count23Setup V w) {a b : G}
     (ha : a ∈ Vsharp V) (hb : b ∈ Vsharp V) (hab : a ≠ b) {x : G} (hx : x ∈ V) :
@@ -197,7 +187,7 @@ theorem layers_core {F : Type} [Field F] {t : StatedLieTag} {p f : ℕ} {v w : G
     rw [e1, e2] at h1
     have h2 := hU _ h1
     calc J = (J.map (MulAut.conj s⁻¹).toMonoidHom).map (MulAut.conj s).toMonoidHom :=
-          (map_conj_map_conj_inv J s).symm
+          (map_conj_cancel J s).symm
       _ = Iv.map (MulAut.conj s).toMonoidHom := by rw [h2]
   refine ⟨?_, ?_, ?_⟩
   · intro w₁ hw₁ e he
@@ -218,7 +208,7 @@ theorem layers_core {F : Type} [Field F] {t : StatedLieTag} {p f : ℕ} {v w : G
         _ = e := hsv
     obtain ⟨j, hjIv, hjn⟩ := hD0 _ he'' hne''
     have hjJ : s * j * s⁻¹ ∈ J := by
-      rw [hJeq, mem_map_conj']
+      rw [hJeq, gamma_le_of_le_lift_aux_mem_map_conj]
       have : s⁻¹ * (s * j * s⁻¹) * s = j := by group
       rw [this]
       exact hjIv
@@ -259,7 +249,7 @@ theorem sl2_unique_lin {F : Type} [Field F] [Finite F] (hF4 : 4 ≤ Nat.card F) 
     (e₁ : SL(2, F) ≃* J₁) (e₂ : SL(2, F) ≃* J₂) (c₁ : ∀ u ∈ J₁, u * v = v * u)
     (c₂ : ∀ u ∈ J₂, u * v = v * u) : J₁ = J₂ := by
   obtain ⟨z, hz2, hzv⟩ := CFSG.GH74.GLS.LU.exists_involution_lift α hker
-    CFSG.GH74.GLS.LU.center_pow_three hv hv2
+    center_pow_three hv hv2
   have hz1 : z ≠ 1 := fun h => hv1 (by rw [← hzv, h, map_one])
   obtain ⟨g, hg, -⟩ := CFSG.GH74.GLS.LU.isLongRootSL2_of_involution h2 hz2 hz1
   have u₁ := CFSG.GH74.GLS.LU.eq_map_longRootGroup hF4 h2 α hker hz2 hz1 (j := 0) (by omega) g hg h₁ e₁
@@ -345,7 +335,7 @@ theorem b_S3_layers_of_cover (hcov : B_L3_cover) : B_S3_layers := by
       C.prime.2.2 Iw C.comp_w.1.isQuasisimple C.odd_w C.model_w a b ha hb ha2 hb2 hab ha1 hb1 hne
   have hIvw : Iv ≤ centralizer ({w} : Set G) := fun i hi => C.comp_w.1.1 (C.le_w hi)
   obtain ⟨F', _, _, hF', ⟨eIv'⟩⟩ := C.iso_v
-  obtain ⟨σ⟩ := exists_ringEquiv_of_card_eq (K := F') (F := F) (by rw [hF, hF'])
+  obtain ⟨σ⟩ := nonempty_ringEquiv_of_card (F := F') (G := F) (by rw [hF, hF'])
   have eIv : SL(2, F) ≃* Iv :=
     (CFSG.ClassicalModels.specialLinearFieldEquiv σ (Fin 2)).symm.trans eIv'
   have hIvC : IsSL2Comp F w v Iv := IsSL2Comp.of_isCompC C.comp_v hIvw C.v_mem ⟨eIv⟩
@@ -363,7 +353,7 @@ theorem b_S3_layers_of_cover (hcov : B_L3_cover) : B_S3_layers := by
       C.comp_w.1.isQuasisimple C.odd_w).1 C.model_w F inferInstance inferInstance hF
     have hF4' : 4 ≤ Nat.card F := by rw [hF]; exact hF4
     have h2 : (2 : F) ≠ 0 :=
-      Ring.two_ne_zero (ringChar_ne_two_of_card_pow C.prime.1 C.prime.2.1 hF)
+      Ring.two_ne_zero (ringChar_ne_two_of_card C.prime.1 C.prime.2.1 hF)
     refine layers_core hcfg h4 hIvC (fun J hJ => ?_) (fun e he hev => ?_)
     · exact sl2_unique_lin hF4' h2 hker (by rw [hrange]; exact hvIw) hv2 hv1
         (by rw [hrange]; exact hJIw J hJ) (by rw [hrange]; exact C.le_w) (Classical.choice hJ.iso) eIv

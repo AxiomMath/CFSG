@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.U1aSetup
 public import CFSG.GH74.Uniqueness.Statements
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.FeitThompson.OddOrderTheorem
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -32,26 +35,6 @@ end Sets
 section Solvable
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isSolvable_normalizer_sylow_two (P : Sylow 2 G) :
-    Group.IsSolvable ↥(normalizer ((P : Subgroup G) : Set G)) := by
-  set N := normalizer ((P : Subgroup G) : Set G) with hN
-  have hPN : (P : Subgroup G) ≤ N := le_normalizer
-  have hP : Group.IsSolvable ↥(P : Subgroup G) := by
-    have := P.isPGroup.isNilpotent
-    infer_instance
-  have hT : Group.IsSolvable ↥((P : Subgroup G).subgroupOf N) :=
-    Group.isSolvable_of_isSolvable_injective (f := (subgroupOfEquivOfLe hPN).toMonoidHom)
-      (subgroupOfEquivOfLe hPN).injective
-  have hodd : Odd (Nat.card (↥N ⧸ (P : Subgroup G).subgroupOf N)) := by
-    change Odd ((P : Subgroup G).relIndex N)
-    refine Nat.not_even_iff_odd.1 fun he => P.not_dvd_index ?_
-    exact dvd_trans (even_iff_two_dvd.1 he) (relIndex_dvd_index_of_le hPN)
-  have hQ : Group.IsSolvable (↥N ⧸ (P : Subgroup G).subgroupOf N) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  exact Group.isSolvable_of_ker_le_range ((P : Subgroup G).subgroupOf N).subtype
-    (QuotientGroup.mk' ((P : Subgroup G).subgroupOf N))
-    (by rw [QuotientGroup.ker_mk', range_subtype])
 
 end Solvable
 
@@ -176,7 +159,7 @@ theorem pu1_false_of_normal_even_of_corZD
   obtain ⟨-, P, hP⟩ :=
     hCor G hG hnon (pu1Z W) M (pu1Z_invariant W)
       (pu1_productDisconnected_of_normal hMproper hWM hWnorm hWinv huniq)
-  exact hMns (by rw [hP]; exact isSolvable_normalizer_sylow_two P)
+  exact hMns (by rw [hP]; exact Generic.S1.isSolvable_normalizer_sylow P)
 
 
 theorem pu1_claimU (S : Setup M L N W Q T)

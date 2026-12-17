@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93M12Leaves
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -157,11 +159,6 @@ theorem exists_elemAbelian_alt (n : ℕ) (hn : n = 8 ∨ n = 9) :
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide) (by decide)
 
-theorem nat_card_alternatingGroup_fin (m : ℕ) (hm : 2 ≤ m) :
-    Nat.card (alternatingGroup (Fin m)) = m.factorial / 2 := by
-  have : Nontrivial (Fin m) := Fin.nontrivial_iff_two_le.2 hm
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-
 end Ivk93M12FAlt
 
 open Ivk93M12FAlt in
@@ -171,7 +168,7 @@ theorem ivk93m12_alt : ∀ m : ℕ, 7 ≤ m → m ≤ 11 →
   obtain ⟨e⟩ := hJ
   have hcard : Nat.card J = m.factorial / 2 := by
     rw [Nat.card_congr e.toEquiv]
-    exact nat_card_alternatingGroup_fin m (by omega)
+    exact Quasithin.Vol2.Ch10.SecA.card_alt m (by omega)
   interval_cases m
   · obtain ⟨E, -, -, hE2, hEc⟩ := hD.elemAbelian_cent
     have h2520 : Nat.card J = 2 ^ 3 * 315 := by

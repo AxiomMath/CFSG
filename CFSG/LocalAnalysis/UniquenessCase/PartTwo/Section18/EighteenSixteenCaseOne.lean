@@ -207,7 +207,7 @@ theorem rk_imgTil_le_case1 (D : Data G) (h61 : UC6.R6_1 D)
     · exact hSing x hxU hx0
   have hrk : rk ↥(imgTil V₀ V hV U) ≤ 4 * f :=
     rk_le_four_mul_of_singular_su4 (le_of_lt hf1) hFcard ψ _
-      (fun y _ => by simpa [sq] using s15_Infra_vtil_sq_eq_one V₀ V hV y) hWtSing
+      (fun y _ => by simpa [sq] using s15_LP_vtil_sq_eq_one V₀ V hV y) hWtSing
   rw [hnof]
   by_cases hV0 : V₀ = ⊥
   · subst hV0

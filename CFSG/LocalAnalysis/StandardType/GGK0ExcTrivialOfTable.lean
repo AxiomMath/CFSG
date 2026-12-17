@@ -10,6 +10,7 @@ public import CFSG.LieType.Simplicity.Exceptional
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.ExcOrder
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityQDickson
 public import CFSG.LieType.CurtisTits.Recognition
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -21,20 +22,6 @@ private abbrev ltrk0t2_P (lab : LargeEvenLabel) (p : ℕ) : LargeEvenRawCont :=
   fun R _ I _ => ∀ (L' : Type) [Group L'] [Finite L'] (ψ : L' →* R),
     Function.Surjective ψ → ψ.ker ≤ Subgroup.center L' → commutator L' = ⊤ →
     ∃ D : GGKacDatum, GGK0ExcCore lab p L' 1 D ∧ GGK0ExcCentre lab p I L' ψ 1 D
-
-private lemma ltrk0t2_center_top_eq_bot {R : Type} [Group R]
-    (hZ : Subgroup.center R = ⊥) : Subgroup.center (↥(⊤ : Subgroup R)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  have hxR : (x : R) ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro r
-    have h := (Subgroup.mem_center_iff.mp hx) ⟨r, Subgroup.mem_top r⟩
-    simpa using congrArg Subtype.val h
-  rw [hZ] at hxR
-  simpa using Subgroup.mem_bot.mp hxR
 
 private lemma ltrk0t2_topComponent {L' : Type} [Group L'] [Finite L']
     (hQ : CFSG.IsQuasisimple L') :
@@ -84,7 +71,7 @@ private lemma ltrk0t2_compBij {L' : Type} [Group L'] [Finite L'] {lab : LargeEve
       (↥(⊤ : Subgroup L') ⧸ Subgroup.center (↥(⊤ : Subgroup L'))) :=
     QuotientGroup.congr (Subgroup.center ↥J.1) (Subgroup.center (↥(⊤ : Subgroup L')))
       (MulEquiv.subgroupCongr hJ) (Subgroup.map_center_eq (MulEquiv.subgroupCongr hJ))
-  exact ggHasLabel_of_mulEquiv iso.symm hlabTop
+  exact ggTP_hasLabel_of_mulEquiv iso.symm hlabTop
 
 private lemma ltrk0t2_point {lab : LargeEvenLabel} {p : ℕ}
     (hΛ : LargeEvenInLambda2 lab) (hpair : GGKacExcPair lab p)
@@ -110,7 +97,7 @@ private lemma ltrk0t2_point {lab : LargeEvenLabel} {p : ℕ}
     (QuotientGroup.quotientMulEquivOfEq hker_eq.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)
   have hlabL : GGHasLabel lab (L' ⧸ Subgroup.center L') :=
-    ggHasLabel_of_mulEquiv e.symm hR
+    ggTP_hasLabel_of_mulEquiv e.symm hR
   have hperf' : Group.IsPerfect L' := by
     rw [Group.isPerfect_def]
     exact hperf
@@ -150,13 +137,13 @@ private lemma ltrk0t2_point {lab : LargeEvenLabel} {p : ℕ}
   have hdeg : markDeg lab = lab.n := by
     rcases htag with h | h | h | h | h <;> simp [markDeg, h]
   have hcenterTop : Subgroup.center (↥(⊤ : Subgroup R)) = ⊥ :=
-    ltrk0t2_center_top_eq_bot hZ
+    center_top_eq_bot hZ
   let e2 : (↥(⊤ : Subgroup R) ⧸ Subgroup.center (↥(⊤ : Subgroup R))) ≃* R :=
     (QuotientGroup.quotientMulEquivOfEq hcenterTop).trans
       (QuotientGroup.quotientBot.trans Subgroup.topEquiv)
   have hlabTopR : GGHasLabel lab
       (↥(⊤ : Subgroup R) ⧸ Subgroup.center (↥(⊤ : Subgroup R))) :=
-    ggHasLabel_of_mulEquiv e2.symm hR
+    ggTP_hasLabel_of_mulEquiv e2.symm hR
   have hmodelTop : MarkedModel lab
       (↥(⊤ : Subgroup R) ⧸ Subgroup.center (↥(⊤ : Subgroup R))) :=
     MarkedModel.of_mulEquiv e2.symm hM
@@ -219,7 +206,7 @@ private lemma ltrk0t2_excData {lab : LargeEvenLabel} {p : ℕ}
     · obtain ⟨K', _, _, _, ⟨e⟩⟩ :=
         (untwistedChevalleyModel_largeEven .E6 hKcard :
           CFSG.Blueprint.UntwistedChevalleyModel _ .E6 (2 ^ n))
-      exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv e
         (CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.center_adjointQuotient_eq_bot .E6 K')
     · dsimp only [GGHasLabel, LargeEvenRawDatum]
       exact ⟨K, hKf, hKfin, hKcard, ⟨MulEquiv.refl _⟩⟩
@@ -251,7 +238,7 @@ private lemma ltrk0t2_excData {lab : LargeEvenLabel} {p : ℕ}
           (CFSG.Blueprint.twistedFixedGroup .E6 K' σ)) = ⊥ :=
         CFSG.LieType.CurtisTits.center_quotient_center_eq_bot_of_isQuasisimple
           (CFSG.LieType.Simplicity.isQuasisimple_derived_twistedFixedGroup σ hθ h4)
-      exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e hZ
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv e hZ
     · dsimp only [GGHasLabel, LargeEvenRawDatum]
       exact ⟨K, hKf, hKfin, hKcard, ⟨MulEquiv.refl _⟩⟩
     · dsimp only [MarkedModel, markTag, markRank, markChar, markDeg]
@@ -265,7 +252,7 @@ private lemma ltrk0t2_excData {lab : LargeEvenLabel} {p : ℕ}
     · obtain ⟨K', _, _, _, ⟨e⟩⟩ :=
         (untwistedChevalleyModel_largeEven .E7 hKcard :
           CFSG.Blueprint.UntwistedChevalleyModel _ .E7 (2 ^ n))
-      exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv e
         (CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.center_adjointQuotient_eq_bot .E7 K')
     · dsimp only [GGHasLabel, LargeEvenRawDatum]
       exact ⟨K, hKf, hKfin, hKcard, ⟨MulEquiv.refl _⟩⟩
@@ -281,7 +268,7 @@ private lemma ltrk0t2_excData {lab : LargeEvenLabel} {p : ℕ}
     · obtain ⟨K', _, _, _, ⟨e⟩⟩ :=
         (untwistedChevalleyModel_largeEven .E8 hKcard :
           CFSG.Blueprint.UntwistedChevalleyModel _ .E8 (2 ^ n))
-      exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv e
         (CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.center_adjointQuotient_eq_bot .E8 K')
     · dsimp only [GGHasLabel, LargeEvenRawDatum]
       exact ⟨K, hKf, hKfin, hKcard, ⟨MulEquiv.refl _⟩⟩
@@ -297,7 +284,7 @@ private lemma ltrk0t2_excData {lab : LargeEvenLabel} {p : ℕ}
     · obtain ⟨K', _, _, _, ⟨e⟩⟩ :=
         (untwistedChevalleyModel_largeEven .F4 hKcard :
           CFSG.Blueprint.UntwistedChevalleyModel _ .F4 (2 ^ n))
-      exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e
+      exact GorensteinWalter.center_eq_bot_of_mulEquiv e
         (CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.center_adjointQuotient_eq_bot .F4 K')
     · dsimp only [GGHasLabel, LargeEvenRawDatum]
       exact ⟨K, hKf, hKfin, hKcard, ⟨MulEquiv.refl _⟩⟩

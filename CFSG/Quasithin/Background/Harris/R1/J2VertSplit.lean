@@ -2,8 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.Harris.R1.J2VertTab
 public import CFSG.Quasithin.Background.Harris.R1.J2VertHom
-public import CFSG.Quasithin.Background.Harris.R1.J2VertPres
-public import Certificates.Certificate300203
+import Certificates.Kernel.J2Vert.Split300203Facts
+public import CFSG.Quasithin.Background.Harris.R1.J2VertTables
+public import Certificates.Certificate300201
 
 public section
 
@@ -44,45 +45,41 @@ section Cert
 
 theorem sGen_relCheck :
     relCheck 64 sArrs (vRels false) = true :=
-  Certificates.certificate300203.1
+  CertificateChecks.KernelJ2Vert.Split.facts.1
 
 theorem sGen_tabLower :
     tabLower 64 sArrs tabS 3840 = true :=
-  Certificates.certificate300203.2.1
+  CertificateChecks.KernelJ2Vert.Split.facts.2.1
 
 theorem tsGen_tabMem :
     tabMem 64 sArrs tabS tsArrs 3 = true :=
-  Certificates.certificate300203.2.2.1
+  CertificateChecks.KernelJ2Vert.Split.facts.2.2.1
 
 theorem tsGen_tabLower :
     tabLower 64 tsArrs tabTs 256 = true :=
-  Certificates.certificate300203.2.2.2.1
+  CertificateChecks.KernelJ2Vert.Split.facts.2.2.2.1
 
 theorem tsGen_tabClosed :
     tabClosed 64 tsArrs 3 tabTs = true :=
-  Certificates.certificate300203.2.2.2.2.1
+  CertificateChecks.KernelJ2Vert.Split.facts.2.2.2.2.1
 
 theorem qsGen_tabClosed :
     tabClosed 64 (sArrs.extract 0 5) 5 tabQs = true :=
-  Certificates.certificate300203.2.2.2.2.2.1
-
-theorem normalLine_check :
-    normalLineCheck 64 sArrs tsArrs 3 (buildTab 64 (sArrs.extract 0 5) tabQs) = true :=
-  Certificates.certificate300203.2.2.2.2.2.2.1
+  CertificateChecks.KernelJ2Vert.Split.facts.2.2.2.2.2.1
 
 theorem root_count_z_check :
     rootCount 64 (buildTab 64 tsArrs tabTs) (sArrs.getD 1 (idA 64))
       (sArrs.getD 0 (idA 64)) = 28 :=
-  Certificates.certificate300203.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelJ2Vert.Split.facts.2.2.2.2.2.2.2.2.1
 
 theorem root_count_x_check :
     rootCount 64 (buildTab 64 tsArrs tabTs) (sArrs.getD 1 (idA 64)) (sArrs.getD 1 (idA 64)) = 12 :=
-  Certificates.certificate300203.2.2.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelJ2Vert.Split.facts.2.2.2.2.2.2.2.2.2.1
 
 theorem root_count_zx_check :
     rootCount 64 (buildTab 64 tsArrs tabTs) (sArrs.getD 1 (idA 64))
       (compA 64 (sArrs.getD 0 (idA 64)) (sArrs.getD 1 (idA 64))) = 12 :=
-  Certificates.certificate300203.2.2.2.2.2.2.2.2.2.2
+  CertificateChecks.KernelJ2Vert.Split.facts.2.2.2.2.2.2.2.2.2.2
 
 theorem rep_sGen (i : Fin 8) : Rep 64 (sArrs.getD i.val (idA 64)) (sGen i) :=
   (rep_permOfArr (genCheck_spec (genCheck_of_relCheck sGen_relCheck) i.val i.isLt)).1
@@ -111,10 +108,10 @@ theorem le_card_closure_sGen : 3840 ≤ Nat.card (Subgroup.closure (Set.range sG
   le_card_of_tabLower good_sGen sGen_tabLower
 
 theorem card_range_sHom : Nat.card sHom.range = 3840 :=
-  card_range_pgHom sGen_rels (card_PG_le false).1 (card_PG_le false).2 le_card_closure_sGen
+  card_range_pgHom sGen_rels (Certificates.certificate300201 false).1 (Certificates.certificate300201 false).2 le_card_closure_sGen
 
 theorem sHom_injective : Function.Injective sHom :=
-  pgHom_injective sGen_rels (card_PG_le false).1 (card_PG_le false).2 le_card_closure_sGen
+  pgHom_injective sGen_rels (Certificates.certificate300201 false).1 (Certificates.certificate300201 false).2 le_card_closure_sGen
 
 theorem tsGen_mem_range (j : Fin 3) : tsGen j ∈ sHom.range := by
   rw [range_sHom_eq]
@@ -190,7 +187,7 @@ theorem normalLine_Ts : ∀ v ∈ Qs, v * v = 1 → v ≠ 1 → v ≠ zs →
     (∀ g ∈ Ts, g * v * g⁻¹ = v ∨ g * v * g⁻¹ = zs * v) → v = x1s ∨ v = zs * x1s := by
   intro v hv hsq h1 hz hn
   obtain ⟨x, hx, rx⟩ := qsTab_complete v hv
-  have hall := normalLine_check
+  have hall := CertificateChecks.KernelJ2Vert.Split.line
   unfold normalLineCheck at hall
   simp only [List.all_eq_true] at hall
   have h := hall x hx

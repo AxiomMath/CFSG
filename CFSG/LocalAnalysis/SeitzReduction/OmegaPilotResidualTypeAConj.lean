@@ -20,7 +20,7 @@ theorem matrixRank_sub_one_eq_finrank_sNil (s : GL (Fin d) K) :
     LinearMap.ext fun v => by
       rw [Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sNil_apply,
         matrixLinearEquiv_apply]
-  rw [Matrix.rank, h]
+  rw [← Matrix.finrank_range_mulVecLin, h]
 
 theorem matrixLinearEquiv_mul_self {s : GL (Fin d) K} (hss : s * s = 1) :
     matrixLinearEquiv s * matrixLinearEquiv s = 1 := by

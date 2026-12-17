@@ -2,6 +2,11 @@ module
 
 public import Certificates.Data.Kernel.F2Orb24
 public import CFSG.Certificates.Kernel.F2Set24Sound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Init.Prelude
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -112,20 +117,6 @@ theorem mulC_eq (l : List ℕ) (v : ℕ) : mulC l v = vecMulN l.length l.toArray
   simp only [List.getElem?_toArray]
   rw [key l v 0, Nat.zero_xor]
 
-theorem land1 (v : ℕ) : Nat.land v 1 = v % 2 := Nat.and_one_is_mod v
-
-theorem shr1 (v : ℕ) : Nat.shiftRight v 1 = v / 2 := Nat.shiftRight_one v
-
-theorem brec_beq {α : Sort _} (a b : α) (x y : ℕ) :
-    Bool.rec (motive := fun _ => α) a b (Nat.beq x y) = if x = y then b else a := by
-  cases hb : Nat.beq x y
-  · exact (ite_eq_right (Nat.ne_of_beq_eq_false hb)).symm
-  · exact (ite_eq_left (Nat.eq_of_beq_eq_true hb)).symm
-
-theorem brec_bool {α : Sort _} (a b : α) (c : Bool) :
-    Bool.rec (motive := fun _ => α) a b c = if c = true then b else a := by
-  cases c <;> rfl
-
 theorem memK_eq : ∀ (d : ℕ) (t : BT) (v : ℕ), memK d t v = mem d v t
   | 0, .nil, _ => rfl
   | 0, .tip, _ => rfl
@@ -135,7 +126,7 @@ theorem memK_eq : ∀ (d : ℕ) (t : BT) (v : ℕ), memK d t v = mem d v t
   | d + 1, .node l r, v => by
     show Bool.rec (motive := fun _ => Bool) (memK d r (Nat.shiftRight v 1))
       (memK d l (Nat.shiftRight v 1)) (Nat.beq (Nat.land v 1) 0) = mem (d + 1) v (.node l r)
-    rw [land1, shr1, memK_eq d l, memK_eq d r, brec_beq]
+    rw [KC.SlpM.chk_land, KC.SlpM.chk_shr, memK_eq d l, memK_eq d r, brec_beq]
     simp only [mem]
 
 theorem insK_eq : ∀ (d v : ℕ) (t : BT), insK d v t = ins d v t
@@ -144,7 +135,7 @@ theorem insK_eq : ∀ (d v : ℕ) (t : BT), insK d v t = ins d v t
     show Bool.rec (motive := fun _ => BT) (BT.node (lftK t) (insK d (Nat.shiftRight v 1) (rgtK t)))
       (BT.node (insK d (Nat.shiftRight v 1) (lftK t)) (rgtK t)) (Nat.beq (Nat.land v 1) 0) =
       ins (d + 1) v t
-    rw [land1, shr1, insK_eq d, insK_eq d, brec_beq]
+    rw [KC.SlpM.chk_land, KC.SlpM.chk_shr, insK_eq d, insK_eq d, brec_beq]
     cases t <;> by_cases h : v % 2 = 0 <;> simp [h, ins, lftK, rgtK]
 
 theorem mulCK_eq : ∀ (l : List ℕ) (v : ℕ), mulCK l v = mulC l v
@@ -152,7 +143,7 @@ theorem mulCK_eq : ∀ (l : List ℕ) (v : ℕ), mulCK l v = mulC l v
   | c :: l, v => by
     show Nat.xor (Bool.rec (motive := fun _ => ℕ) 0 c (Nat.beq (Nat.land v 1) 1))
       (mulCK l (Nat.shiftRight v 1)) = mulC (c :: l) v
-    rw [land1, shr1, mulCK_eq l, brec_beq]
+    rw [KC.SlpM.chk_land, KC.SlpM.chk_shr, mulCK_eq l, brec_beq]
     rfl
 
 theorem bfsKK_eq (f g : ℕ → ℕ) : ∀ (es : List (ℕ × Bool)) (t : BT),
@@ -161,7 +152,7 @@ theorem bfsKK_eq (f g : ℕ → ℕ) : ∀ (es : List (ℕ × Bool)) (t : BT),
   | (v, b) :: es, t => by
     show Bool.rec (motive := fun _ => Option BT) none (bfsKK f g es (insK 24 v t))
       (stepOK v (Bool.rec (motive := fun _ => ℕ) (f v) (g v) b) t) = bfsK f g t ((v, b) :: es)
-    rw [bfsKK_eq f g es, insK_eq, brec_bool]
+    rw [bfsKK_eq f g es, insK_eq, bool_rec_eq]
     unfold stepOK
     rw [memK_eq, memK_eq]
     cases b <;> rfl

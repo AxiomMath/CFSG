@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Mathlib.RingTheory.Etale.Weakly
 public import Mathlib.RingTheory.TotallySplit
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.Algebra.Module.LinearMap.Prod
 
 public section
 
@@ -12,24 +15,6 @@ namespace CFSG.RankThree.PartOne.CTP
 open Polynomial
 
 section Orbit
-
-private theorem eq_one_of_mul_self_eq_one_charTwo {K : Type*} [Field K] [CharP K 2] {x : K}
-    (h : x * x = 1) : x = 1 := by
-  rcases mul_self_eq_one_iff.mp h with h1 | h1
-  · exact h1
-  · rw [h1, CharTwo.neg_eq]
-
-private theorem iterate_inv_apply {K : Type*} [Field K] (φ : K ≃+* K) (i : ℕ) (a : K) :
-    φ^[i] a⁻¹ = (φ^[i] a)⁻¹ := by
-  induction i with
-  | zero => rfl
-  | succ i ih => rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, map_inv₀]
-
-private theorem iterate_mem_of_stable {K : Type*} [Field K] (φ : K ≃+* K) (S : Finset K)
-    (hφS : ∀ s ∈ S, φ s ∈ S) (i : ℕ) {a : K} (ha : a ∈ S) : φ^[i] a ∈ S := by
-  induction i with
-  | zero => exact ha
-  | succ i ih => rw [Function.iterate_succ_apply']; exact hφS _ ih
 
 theorem fixes_of_stable_finset {K : Type*} [Field K] [CharP K 2] (φ : K ≃+* K) {p : ℕ}
     (hp : Odd p) (hφ : φ ^ p = 1) (S : Finset K) (hS : S.card ≤ 4)
@@ -67,7 +52,7 @@ theorem fixes_of_stable_finset {K : Type*} [Field K] [CharP K 2] (φ : K ≃+* K
     have hss : s * s = 1 := by
       calc s * s = s * s⁻¹ := by rw [← hj]
         _ = 1 := mul_inv_cancel₀ hs0
-    have hs1 : s = 1 := eq_one_of_mul_self_eq_one_charTwo hss
+    have hs1 : s = 1 := eq_one_of_mul_self_charTwo hss
     exact hne (by rw [hs1, map_one])
   · have hcase' : ∀ j : ℕ, φ^[j] s ≠ s⁻¹ := fun j hj => hcase ⟨j, hj⟩
     set d := Function.minimalPeriod φ s with hd_def

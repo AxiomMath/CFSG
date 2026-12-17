@@ -30,12 +30,6 @@ theorem s15_Eleven_n_le {V M : Subgroup G} {i : ℕ} {g : G} {A B : Subgroup G} 
   have h4 := hcfg.mQuot_B
   omega
 
-omit [Finite G] in
-theorem s15_Eleven_sq {V : Subgroup G} (hV : IsElemAbelian 2 V) {v : G} (hv : v ∈ V) :
-    v * v = 1 := by
-  have := hV.2 v hv
-  rwa [pow_two] at this
-
 theorem s15_Eleven_supp_card_ge (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V₀ V L)
     (hV : IsElemAbelian 2 V) (g : G) {S : Set (Subgroup G)}
     (hS : S ⊆ wConjG D.M V₀ V hV L g) {z : G} (hz : z ∈ sSup S) (hz1 : z ≠ 1)
@@ -114,7 +108,7 @@ theorem s15_Eleven_support_of_wClos (D : Data G) (h1217 : R1217 D)
   have hspan := s15_Glue3_wConjG_sSup D h1217 h.hyp151 hV hL g
   have hγ : ∀ X ∈ wConjG D.M V₀ V hV L g, rk ↥X = gamma15 D.M V₀ V hV L :=
     fun X hX => s15_Glue3_wConjG_rk D h.hyp151 hV hV1 g hX
-  have ht : v * v = 1 := s15_Eleven_sq hV hcfg.v_mem
+  have ht : v * v = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hV hcfg.v_mem
   have hperm : ∀ X ∈ wConjG D.M V₀ V hV L g, conjSubgroup X v ∈ wConjG D.M V₀ V hV L g :=
     fun X hX => s15_Glue3_wConjG_perm D hV hvg hX
   have hcard := s15_Support_ncard_act_le hY hind hspan hγ (two_le_gamma15 D h.hyp151 hV hL) ht hperm

@@ -49,12 +49,6 @@ theorem conj_mem_omegaCenter {Q : Subgroup G} {x g : G}
   · rw [conj_pow, hg2, mul_one, mul_inv_cancel]
 
 
-theorem five_le_of_prime_ne {r : ℕ} (hr : r.Prime) (h2 : r ≠ 2) (h3 : r ≠ 3) : 5 ≤ r := by
-  have := hr.two_le
-  by_contra h
-  interval_cases r <;> simp_all
-  norm_num at hr
-
 theorem isSolvable_of_le_normalizer [Finite G] (k : ℕ)
     (hE : ∀ E : Subgroup G, IsElemAbelian 2 E → Nat.card E ≤ 2 ^ k)
     (hr : ∀ r : ℕ, r.Prime → 5 ≤ r → r ∣ Nat.card G → ∀ d : ℕ, 1 ≤ d → d ≤ k →
@@ -70,7 +64,7 @@ theorem isSolvable_of_le_normalizer [Finite G] (k : ℕ)
     obtain ⟨hrp, hrd, -⟩ := Nat.mem_primeFactors.1 hr'
     by_contra hne
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hne
-    have h5 : 5 ≤ r := five_le_of_prime_ne hrp hne.1 hne.2
+    have h5 : 5 ≤ r := Nat.Prime.five_le_of_ne_two_of_ne_three hrp hne.1 hne.2
     have : Fact r.Prime := ⟨hrp⟩
     obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := H) r hrd
     have hxN : (x : G) ∈ Subgroup.normalizer (Q : Set G) := hHQ x.2

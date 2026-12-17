@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2PcC
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2LocH
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -86,7 +87,7 @@ theorem pCore_inf_qOf (h : Ctx T M g A t d x) (hf0 : Wp0 T d x) :
     pCoreOf 2 (Gw d x) ⊓ qOf T = Subgroup.zpowers (wOfX d x) := by
   refine le_antisymm ?_ fun e he => ⟨zpowers_w_le_pCore h he, ?_⟩
   · rintro e ⟨heP, heQ⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := CFSG.Quasithin.mem_sup_of_commute
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer'
       (zpowers_u0_le_centralizer_w h) (hf0.Bw_inf_Q ⟨pCore_le_Bw h hf0 heP, heQ⟩)
     have hbP := zpowers_w_le_pCore h hb
     have haP : a ∈ pCoreOf 2 (Gw d x) := by

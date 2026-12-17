@@ -11,6 +11,7 @@ import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.SpArith
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpDescent
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsC
 public import CFSG.Sporadic.Schreier.TitsIso
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -153,7 +154,7 @@ theorem w135c2_orderOf_ne_thirteen_of_mem_closure {V : Type*} [AddCommGroup V]
   have hdvd := CFSG.RankThree.GF2n.Stroth80.orderOf_card_dvd_finrank_range (K := ZMod 2)
     (by norm_num : Nat.Prime 13) (by norm_num) h13
   rw [Nat.card_zmod, Nat.cast_ofNat,
-    CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.orderOf_two_zmod_thirteen] at hdvd
+    orderOf_two_zmod_thirteen] at hdvd
   have hne : x ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at h13

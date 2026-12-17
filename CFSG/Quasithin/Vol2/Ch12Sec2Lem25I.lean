@@ -6,6 +6,7 @@ public import CFSG.Quasithin.H13.A7KLocal
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem24
 public import CFSG.Quasithin.Vol2.Ch12Sec5L11
 public import CFSG.Quasithin.Vol2.Ch3Sec1Thm311
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -65,8 +66,8 @@ theorem exists_complement_of_three [Finite G] (h1222 : Stmt12_2_2)
   have hTH : T ≤ H := hHs.1.1
   have hLV := le_normalizer_of_hyp1223 hH
   have hVe : IsElemAbelian 2 V := S125.isElemAbelian_of_hyp1223 hH
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hVe
-  have hU2 : IsPGroup 2 U := B2F.isPGroup_of_isElemAbelian hUe
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hVe
+  have hU2 : IsPGroup 2 U := G92.isPGroup_two_of_elem hUe
   have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hVe.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hUab : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb =>
@@ -125,7 +126,7 @@ theorem exists_complement_of_three [Finite G] (h1222 : Stmt12_2_2)
         exact Subgroup.mem_sup_left (Subgroup.mem_zpowers h)
       exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_oTwoUpper H (hTH ht)) h).mp h2
     rw [hK, hPh, sup_comm] at h1
-    obtain ⟨u, hu, q, hq, huq⟩ := Lem24.exists_mul_of_mem_sup_normal hPU h1
+    obtain ⟨u, hu, q, hq, huq⟩ := sixK_mem_sup_factor hPU h1
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
     have h3 : h ^ j = h ^ (j % 3) := by
       conv_lhs => rw [← zpow_mod_orderOf, hord]
@@ -179,7 +180,7 @@ theorem exists_complement_of_three [Finite G] (h1222 : Stmt12_2_2)
         exact U.mul_mem h2 hu₀
     have hVh : CFSG.conjugate V h ≤ U ⊔ V := by
       intro x hx
-      have hxv : h * x * h⁻¹ ∈ V := BlueprintB2.mem_conjugate_iff.mp hx
+      have hxv : h * x * h⁻¹ ∈ V := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hx
       have h1 := hcomm _ hxv
       have h2 : h⁻¹ * ((h * x * h⁻¹) * h * (h * x * h⁻¹)⁻¹ * h⁻¹) * h ∈ U := by
         have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hhU) _).mp h1
@@ -261,14 +262,14 @@ theorem exists_complement_of_three [Finite G] (h1222 : Stmt12_2_2)
     have hcV := hTV hc.1
     constructor
     · rintro ⟨hxU, hxV⟩
-      refine ⟨(Subgroup.mem_normalizer_iff.mp hcU x).mp hxU, BlueprintB2.mem_conjugate_iff.mpr ?_⟩
-      have hxv := BlueprintB2.mem_conjugate_iff.mp hxV
+      refine ⟨(Subgroup.mem_normalizer_iff.mp hcU x).mp hxU, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
+      have hxv := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hxV
       rw [show h * (c * x * c⁻¹) * h⁻¹ = c * (h * x * h⁻¹) * c⁻¹ by
         rw [show h * (c * x * c⁻¹) * h⁻¹ = (h * c) * x * (h * c)⁻¹ by group, ← hch]; group]
       exact (Subgroup.mem_normalizer_iff.mp hcV _).mp hxv
     · rintro ⟨hxU, hxV⟩
-      refine ⟨(Subgroup.mem_normalizer_iff.mp hcU x).mpr hxU, BlueprintB2.mem_conjugate_iff.mpr ?_⟩
-      have hxv := BlueprintB2.mem_conjugate_iff.mp hxV
+      refine ⟨(Subgroup.mem_normalizer_iff.mp hcU x).mpr hxU, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
+      have hxv := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hxV
       have : c * (h * x * h⁻¹) * c⁻¹ ∈ V := by
         rw [show c * (h * x * h⁻¹) * c⁻¹ = h * (c * x * c⁻¹) * h⁻¹ by
           rw [show h * (c * x * c⁻¹) * h⁻¹ = (h * c) * x * (h * c)⁻¹ by group, ← hch]; group]
@@ -283,7 +284,7 @@ theorem exists_complement_of_three [Finite G] (h1222 : Stmt12_2_2)
   have hCV : C ⊓ V = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxC, hxV⟩
-    obtain ⟨b, hb, c, hc, rfl⟩ := Lem24.exists_mul_of_mem_sup_normal hCPB hxC
+    obtain ⟨b, hb, c, hc, rfl⟩ := sixK_mem_sup_factor hCPB hxC
     rw [Subgroup.mem_bot]
     have hch : c * h = h * c := (Subgroup.mem_centralizer_iff.mp hc.2 h (by
       rw [hPh]; exact Subgroup.mem_zpowers h)).symm
@@ -324,7 +325,7 @@ theorem exists_complement_of_three [Finite G] (h1222 : Stmt12_2_2)
     · rintro x ⟨hxS, hxL⟩
       have hx : x ∈ V ⊔ C := by rw [sup_comm, hCVT]; exact hxS
       obtain ⟨v, hv, c, hc, rfl⟩ :=
-        Lem24.exists_mul_of_mem_sup_normal (fun y hy => hTV (hCT hy)) hx
+        sixK_mem_sup_factor (fun y hy => hTV (hCT hy)) hx
       have hcL : c ∈ L := by
         have := L.mul_mem (L.inv_mem (hVL hv)) hxL
         rwa [show v⁻¹ * (v * c) = c by group] at this

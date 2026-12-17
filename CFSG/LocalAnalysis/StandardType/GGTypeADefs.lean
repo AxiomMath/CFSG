@@ -19,20 +19,6 @@ open CFSG CFSG.Assembly
 @[expose] def GGTypeAExcRERK : Prop :=
   GGTablePKnownRK fun p n labJ labX => GGRegimeTypeA p n labJ labX ∧ GGKacRE labX p
 
-theorem ggKacRE_of_excPair_of_not_generic {lab : LargeEvenLabel} {p : ℕ}
-    (h : GGKacExcPair lab p) (hg : ¬ GGKacGeneric lab p) : GGKacRE lab p := by
-  obtain ⟨hp, hp2, hdiv, htag⟩ := h
-  refine ⟨hp, hp2, hdiv, ?_⟩
-  by_contra hn
-  apply hg
-  refine ⟨hp, hp2, hdiv, htag, ?_, ?_, ?_⟩
-  · rintro ⟨hF, hp3⟩
-    exact hn (Or.inl ⟨hF, hp3⟩)
-  · rintro ⟨hE, hp35⟩
-    exact hn (Or.inr (Or.inl ⟨hE, hp35⟩))
-  · rintro ⟨hE, hp357⟩
-    exact hn (Or.inr (Or.inr ⟨hE, hp357⟩))
-
 theorem ggTypeA_regime_not_rankOne {p n : ℕ} {labJ labX : LargeEvenLabel} (hp : p.Prime)
     (hp2 : p ≠ 2) (h : GGRegimeTypeA p n labJ labX) (lab : LargeEvenLabel)
     (hiso : GGLabelIso lab labJ) : ¬ GGTPNPRankOne p lab := by

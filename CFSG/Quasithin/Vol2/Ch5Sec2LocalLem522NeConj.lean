@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522NeLt
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522NeIndex
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -97,7 +99,7 @@ theorem false_of_simple_bender (hyp : Hyp5_2_2p G T M L V H B D L₂ Dp n p)
       have h2 : IsPGroup 2 ↥(L₂.subgroupOf K) :=
         (CFSG.pCore_isPGroup (p := 2) (G := ↥K)).to_le hle
       have h2' : IsPGroup 2 ↥L₂ := h2.of_equiv (Subgroup.subgroupOfEquivOfLe hL₂Kle)
-      exact hK₁.1 (Vol2Native.eq_bot_of_perfect_of_isPGroup L₂ h2' hK₁.2.1)
+      exact hK₁.1 (eq_bot_of_commutator_eq_self_of_isPGroup L₂ h2' hK₁.2.1)
     · have hle := Vol2.Ch11.SecS.le_sup_of_modO2Image_eq_top hL₂Kle h0
       have hOK : pCoreOf 2 K ≤ Subgroup.normalizer (L₂ : Set G) := (pCoreOf_le 2 K).trans hKN
       exact hL₂K.ne (le_antisymm hL₂Kle
@@ -127,7 +129,7 @@ theorem conjClosure_map_conj_eq (hyp : Hyp5_2_2p G T M L V H B D L₂ Dp n p)
     have hL₂c : L₂ ∈ cComp (oTwoUpper H) := cComp_mem_of_le hK₁ hL₂K.le (oTwoUpper_le H)
     have hx : L₂.map (MulAut.conj x).toMonoidHom ∈ cComp (oTwoUpper H) := by
       have := quasithinIsCComponent_map (MulAut.conj x) hL₂c
-      rwa [map_conj_eq_of_mem_normalizer_ch6 hxK] at this
+      rwa [map_conj_eq_self hxK] at this
     rcases tc.cK _ hx with h1 | h1
     · rw [h1, hKeq]
     · obtain ⟨t, ht, ht₂⟩ := tc.conj
@@ -214,7 +216,7 @@ theorem stmt5_2_2_ne_conj_of (h510 : Stmt5_1_10)
   have hST₀ : S ≤ T₀ := le_inf hST hyp.S_le
   have hT₀1 : T₀ ≠ ⊥ := by
     intro h0
-    apply pCoreOf_ne_bot_of_isTwoLocal h.maxTwoLocal.1
+    apply NQCore.pCoreOf_ne_bot_of_isTwoLocal h.maxTwoLocal.1
     exact le_bot_iff.mp (h0 ▸ hOMS.trans hST₀)
   have hTKN : T ≤ Subgroup.normalizer (K : Set G) :=
     hyp.hStar.1.1.trans (le_normalizer_oTwoUpper H)
@@ -273,7 +275,7 @@ theorem stmt5_2_2_ne_conj_of (h510 : Stmt5_1_10)
       · intro hx
         exact ⟨y⁻¹ * x * y, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
     have hyK : y ∈ Subgroup.normalizer (K : Set G) := (sup_le hTKN hT₁K) hyY
-    have hKy : K.map (MulAut.conj y).toMonoidHom = K := map_conj_eq_of_mem_normalizer_ch6 hyK
+    have hKy : K.map (MulAut.conj y).toMonoidHom = K := map_conj_eq_self hyK
     have hTKy : (T ⊓ K).map (MulAut.conj y).toMonoidHom = T₁ ⊓ K := by
       rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj y).injective, hT₁eq, hKy]
     have hTK₁ : T₁ ⊓ K = T ⊓ K := by

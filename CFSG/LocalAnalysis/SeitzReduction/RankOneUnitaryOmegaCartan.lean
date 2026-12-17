@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryOmegaBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -154,7 +155,7 @@ theorem ncard_u3Omega_of_even_of_card_sylow (h : U3Start G L f t T)
       obtain ⟨w₀, hw₀, r₀, hr₀, hyw⟩ := h.exists_mul_of_mem_normalizer_szR_of_card_sylow hS2 hR hy
       have hw₀A : w₀ ∉ szA₁ (szT₁ L T) := fun h1 => hyt (by
         rw [hyw]
-        exact mul_mem (mem_sup_left (mul_mem (hR.le h1) hr₀)) (mem_sup_right (mem_zpowers t)))
+        exact mul_mem (Subgroup.mem_sup_left (mul_mem (hR.le h1) hr₀)) (Subgroup.mem_sup_right (mem_zpowers t)))
       obtain ⟨d, -, hdt, -, hdA, hdw⟩ :=
         h.exists_cartan_conj_szT₁_of_card_sylow hS2 heven hw₀ hw₀A w.2 hwA
       have hdY := hNAR₁ hdA

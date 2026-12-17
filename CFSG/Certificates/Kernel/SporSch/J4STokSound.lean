@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.SporSch.J4STok
 public import CFSG.Sporadic.Schreier.PairText
 import CFSG.Certificates.Kernel.Spor.HexText
+import CFSG.Init.Control.Id
+import CFSG.Init.Prelude
 
 public section
 
@@ -21,24 +23,13 @@ private def stepT (st : Array Int × Nat × Bool × Bool) (c : Nat) : Array Int 
 private def finT (st : Array Int × Nat × Bool × Bool) : Array Int :=
   if st.2.2.2 = true then st.1.push (tokI st.2.2.1 st.2.1) else st.1
 
-private theorem ite_pure_yield' {β : Type} (c : Prop) [Decidable c] (a b : β) :
-    (if c then pure (ForInStep.yield a) else pure (ForInStep.yield b) : Id (ForInStep β)) =
-      pure (ForInStep.yield (if c then a else b)) := by
-  split <;> rfl
-
 private theorem tokens_eq (s : String) : CFSG.Sporadic.Schreier.PairText.tokens s =
     finT ((List.range' 0 s.toUTF8.size).foldl (fun st i => stepT st (s.toUTF8.get! i).toNat)
       (#[], 0, false, false)) := by
   simp only [CFSG.Sporadic.Schreier.PairText.tokens, Id.run, Std.Legacy.Range.forIn_eq_forIn_range',
-    Std.Legacy.Range.size, ite_pure_yield', List.forIn_pure_yield_eq_foldl,
+    Std.Legacy.Range.size, ite_pure_yield, List.forIn_pure_yield_eq_foldl,
     Nat.add_sub_cancel, Nat.div_one, Nat.sub_zero]
   rfl
-
-private theorem strictB_eqT (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem bAnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by
-  cases a <;> rfl
 
 private theorem bAnd_true {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
   cases a <;> cases b <;> simp_all
@@ -76,12 +67,6 @@ private theorem nilK_sound : ∀ {rem : List Int}, nilK rem = true → rem = []
   | [], _ => rfl
   | _ :: _, h => absurd h Bool.false_ne_true
 
-private theorem ble_eq' (a b : Nat) : Nat.ble a b = decide (a ≤ b) :=
-  Bool.eq_iff_iff.mpr (by rw [Nat.ble_eq, decide_eq_true_iff])
-
-private theorem beq_eq' (a b : Nat) : Nat.beq a b = (a == b) :=
-  Bool.eq_iff_iff.mpr (by rw [beq_iff_eq, Nat.beq_eq])
-
 private theorem tokRun_sound : ∀ (cs : List Char) (out : Array Int) (cur : Nat) (neg inTok : Bool)
     (rem : List Int), tokRun cs cur neg inTok rem = true →
     (∀ c ∈ cs, c.toNat < 128) ∧
@@ -105,10 +90,10 @@ private theorem tokRun_sound : ∀ (cs : List Char) (out : Array Int) (cur : Nat
         bIf(Nat.beq c (nat_lit 45), tokRun cs cur true inTok rem,
           bIf(inTok, emitK neg cur rem (fun r => tokRun cs (nat_lit 0) false false r),
             tokRun cs (nat_lit 0) false false rem))))) = true at h
-    simp only [strictB_eqT] at h
+    simp only [KC.C690.gcSB] at h
     obtain ⟨h128, h⟩ := bAnd_true h
     have hc : ch.toNat < 128 := Nat.blt_eq.mp h128
-    rw [bAnd_eq, ble_eq', ble_eq', beq_eq'] at h
+    rw [KC.C690.gcBA, ble_dec, ble_dec, nbeq_eq] at h
     rw [List.map_cons, List.foldl_cons]
     have hall : ∀ {P : Prop}, (∀ c ∈ cs, c.toNat < 128) ∧ P →
         (∀ c ∈ ch :: cs, c.toNat < 128) ∧ P :=

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Glue.L2Four
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GH74.GLS.IVK.Defs
+import CFSG.Shared.GH74.GLS.Stage1.Thm6.Glue.Dihedral
 
 public section
 
@@ -9,49 +12,8 @@ namespace CFSG.GH74.GLS.Stage1.Thm6.Glue
 open Subgroup CFSG CFSG.GH74.GLS.Stage1.Thm6 CFSG.GH74.GLS.Stage1.Thm6.Sec12
   CFSG.GH74.GLS.Stage1.Thm6.Sec12b
 
-theorem exists_three_cycle_action {Y : Type*} [Group Y] {W : Subgroup Y} (hW : Dihedral.IsEA W)
-    (hc : Nat.card W = 4)
-    (hY : Nonempty (Y ≃* alternatingGroup (Fin 4)) ∨ Nonempty (Y ≃* Equiv.Perm (Fin 4))) :
-    ∃ m : Y, m ^ 3 = 1 ∧ ∃ w ∈ W, m * w * m⁻¹ ≠ w := by
-  obtain ⟨a, ha, -, -, ha1, -, -⟩ := Dihedral.exists_two_ne_one W hc
-  have hcA : ∃ c : alternatingGroup (Fin 4), c ^ 3 = 1 ∧ ∀ w : alternatingGroup (Fin 4),
-      w * w = 1 → w ≠ 1 → c * w * c⁻¹ ≠ w := by
-    refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩, by decide, by decide⟩
-  have hcS : ∃ c : Equiv.Perm (Fin 4), c ^ 3 = 1 ∧ ∀ w : Equiv.Perm (Fin 4),
-      w * w = 1 → w ≠ 1 → c * w * c⁻¹ ≠ w := by
-    refine ⟨Equiv.swap 0 1 * Equiv.swap 1 2, by decide, by decide⟩
-  rcases hY with ⟨⟨e₂⟩⟩ | ⟨⟨e₂⟩⟩
-  · obtain ⟨c, hc3, hcw⟩ := hcA
-    refine ⟨e₂.symm c, by rw [← map_pow, hc3, map_one], a, ha, fun h => ?_⟩
-    apply hcw (e₂ a) (by rw [← map_mul, (hW a ha).1, map_one])
-      (fun h1 => ha1 (e₂.injective (by rw [h1, map_one])))
-    have := congrArg e₂ h
-    simpa using this
-  · obtain ⟨c, hc3, hcw⟩ := hcS
-    refine ⟨e₂.symm c, by rw [← map_pow, hc3, map_one], a, ha, fun h => ?_⟩
-    apply hcw (e₂ a) (by rw [← map_mul, (hW a ha).1, map_one])
-      (fun h1 => ha1 (e₂.injective (by rw [h1, map_one])))
-    have := congrArg e₂ h
-    simpa using this
-
 variable {G : Type} [Group G] [Finite G] {x : G} {Kb : Subgroup (CentralizerBar x)} [Kb.Normal]
   {F : Type} [Field F] [Finite F] {e : ↥Kb ≃* IVK.L2 F} {N : IVK.L2Notation e} {T : Subgroup G}
-
-omit [Finite G] in
-theorem mem_map_mk_iff {V : Subgroup G} {y : CentralizerBar x} :
-    y ∈ (V.subgroupOf (Cx x)).map (QuotientGroup.mk' (Ox x)) ↔ ∃ g ∈ V, ∃ hg : g ∈ Cx x,
-      (QuotientGroup.mk ⟨g, hg⟩ : CentralizerBar x) = y := by
-  constructor
-  · rintro ⟨g', hg', rfl⟩
-    exact ⟨g'.1, hg', g'.2, rfl⟩
-  · rintro ⟨g, hg, hgC, rfl⟩
-    exact ⟨⟨g, hgC⟩, Subgroup.mem_subgroupOf.2 hg, rfl⟩
-
-theorem isEA_subgroupOf' {X : Type*} [Group X] {H V : Subgroup X} (hV : Dihedral.IsEA V) :
-    Dihedral.IsEA (V.subgroupOf H) := by
-  intro a ha
-  have ha' : (a : X) ∈ V := ha
-  refine ⟨Subtype.ext ((hV _ ha').1), fun b hb => Subtype.ext ((hV _ ha').2 _ hb)⟩
 
 theorem mem_timgP_conj_iff (h : SitFacts x Kb e N T) {V : Subgroup G} (hVP : V ≤ Pg x Kb T)
     (y : ↥Kb) : MulAut.conj y ∈ timgP h V ↔ ∃ g ∈ V, pr x g = (y : CentralizerBar x) := by
@@ -74,7 +36,7 @@ theorem ip_f3 (h : SitFacts x Kb e N T) (h13fc : IVK.IVK_1_3f_c) : IP_f3 x (Pg x
   have hVC : ∀ g ∈ V, g ∈ Cx x := fun g hg => ((mem_Kg x Kb).1 (hVP hg).2).1
   have hconj := IVK.conj_injective_of_L2 e
   have hV4 : IVK.IsFourSubgroup (timgP h V) :=
-    isFourSubgroup_of_isEA (isEA_timgP h hVP hV.1) (by rw [card_timgP h hVP]; exact hV.2)
+    A7.isFourSubgroup_of_isEA (isEA_timgP h hVP hV.1) (by rw [card_timgP h hVP]; exact hV.2)
   have hVinn : timgP h V ≤ IVK.innAut ↥Kb := fun a ha => (NP_mem_iff.1 (timgP_le h V ha)).2
   have h3 := h13fc F h.hF ↥Kb e (timgP h V) hVinn hV4
   let M : Subgroup (MulAut ↥Kb) :=
@@ -82,8 +44,8 @@ theorem ip_f3 (h : SitFacts x Kb e N T) (h13fc : IVK.IVK_1_3f_c) : IP_f3 x (Pg x
   have hVM : timgP h V ≤ M := fun a ha => ⟨Subgroup.le_normalizer ha, hVinn ha⟩
   have hEA := isEA_timgP h hVP hV.1
   have hcard : Nat.card (timgP h V) = 4 := by rw [card_timgP h hVP]; exact hV.2
-  obtain ⟨mY, hmY3, w, hw, hmw⟩ := exists_three_cycle_action
-    (W := (timgP h V).subgroupOf M) (isEA_subgroupOf' hEA) (by rw [card_subgroupOf hVM]; exact hcard)
+  obtain ⟨mY, hmY3, w, hw, hmw⟩ := A7.exists_three_cycle_action
+    (W := (timgP h V).subgroupOf M) (A7.isEA_subgroupOf' hEA) (by rw [toAConfig_aux_card hVM]; exact hcard)
     h3
   have hmN : (mY : MulAut ↥Kb) ∈ Subgroup.normalizer ((timgP h V : Subgroup (MulAut ↥Kb)) :
       Set (MulAut ↥Kb)) := mY.2.1
@@ -114,7 +76,7 @@ theorem ip_f3 (h : SitFacts x Kb e N T) (h13fc : IVK.IVK_1_3f_c) : IP_f3 x (Pg x
   have hf : ∀ y : CentralizerBar x, y ∈ (V.subgroupOf (Cx x)).map (QuotientGroup.mk' (Ox x)) ↔
       fbar * y * fbar⁻¹ ∈ (V.subgroupOf (Cx x)).map (QuotientGroup.mk' (Ox x)) := by
     intro y
-    rw [mem_map_mk_iff, mem_map_mk_iff]
+    rw [A7.mem_map_mk_iff, A7.mem_map_mk_iff]
     have hprm : ∀ g : G, ∀ hg : g ∈ Cx x, (QuotientGroup.mk ⟨g, hg⟩ : CentralizerBar x) = pr x g :=
       fun g hg => (pr_of_mem x hg).symm
     constructor
@@ -136,7 +98,7 @@ theorem ip_f3 (h : SitFacts x Kb e N T) (h13fc : IVK.IVK_1_3f_c) : IP_f3 x (Pg x
         (mem_timgP_conj_iff h hVP _).2 ⟨g', hg', by rw [← hprm g' hg'C, hg'y]; simp [hfbar]⟩
       obtain ⟨g, hg, hgy⟩ := (mem_timgP_conj_iff h hVP _).1 ((hmem_iff _).2 h1)
       exact ⟨g, hg, hVC g hg, by rw [hprm]; exact hgy⟩
-  obtain ⟨n, hn1, hn2⟩ := exists_normalizing_lift (Ox x) (Ox_odd x) hE2 hEab hf
+  obtain ⟨n, hn1, hn2⟩ := exists_normalizing_lift (Ox x) (A7.Ox_odd x) hE2 hEab hf
   have hpow : ∀ j : ℕ, ∀ ee ∈ V.subgroupOf (Cx x),
       (QuotientGroup.mk (n ^ j * ee * (n ^ j)⁻¹) : CentralizerBar x) =
         fbar ^ j * QuotientGroup.mk ee * (fbar ^ j)⁻¹ := by

@@ -17,7 +17,7 @@ open CFSG.KC CFSG.KC.LceS CFSG.KC.HOrb CFSG.KC.Fi22K CFSG.KC.Fi22B.Cov CFSG.Cert
 theorem psi_mat (W n : ℕ) (h : ∀ q < n, wLet W q < 12) :
     ((psiX (bval gX W n) : GL4) : Matrix (Fin 27) (Fin 27) F4) =
       ((List.range n).map fun q => dec4 (CFSG.KD.Fi22KM.FIs (Nat.shiftRight (byte W q) 1))).prod := by
-  rw [bval_map]
+  rw [McLD.bval_map]
   unfold bval
   rw [← Units.coeHom_apply, map_list_prod, List.map_map]
   congr 1
@@ -38,7 +38,7 @@ theorem psi_mat (W n : ℕ) (h : ∀ q < n, wLet W q < 12) :
 theorem gX_ge {k : ℕ} (hk : ¬ k < 6) : gX k = 1 := by simp [gX, pgen, hk]
 
 theorem par_bval (W n : ℕ) (h : ∀ q < n, wLet W q < 12) : parX (bval gX W n) = one2 ^ n := by
-  rw [bval_map, bval_congr (gen' := fun k => if _h : k < 6 then one2 else 1) fun k => by
+  rw [McLD.bval_map, bval_congr (gen' := fun k => if _h : k < 6 then one2 else 1) fun k => by
     by_cases hk : k < 6
     · simp [parX_gX hk, hk]
     · simp [gX_ge hk, hk]]

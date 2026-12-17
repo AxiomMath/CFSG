@@ -106,7 +106,7 @@ theorem Env.Q1_eq_V (I : Inputs) (e : Env hc n t m X) {a : G} (ha : a ∈ hc.CN 
   have haM : a ∈ M := hc.Rt_le_M t haR
   have hQM : ∀ r ∈ Rt M (LB M Q B) t, ∀ x ∈ Q, r * x * r⁻¹ ∈ Q := fun r hr x hx =>
     (hc.conj_mem_Q_of_mem_M (hc.Rt_le_M t hr)).1 x hx
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hc1 : ∀ x ∈ Q, ⁅a, x⁆ ∈ Vt M (LB M Q B) B Z t := fun x hx => e.comm_mem_V I.h34 ha hx
   have hQQ : ∀ x ∈ Q, ∀ y ∈ Q, ⁅x, y⁆ ∈ Z := fun x hx y hy =>
@@ -230,7 +230,7 @@ theorem Env.fusion (I : Inputs) (e : Env hc n t m X) {x g : G} (hx : x ∈ hc.CN
       Q1_conj hc hginv hyM
     rw [show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x by group, hQ1x] at h2
     exact h1.trans h2.ge
-  obtain ⟨r, hrR, hr⟩ := e.conj_orbit I g⁻¹ hginv (sup_le hB' sec39_Z_le_Vt)
+  obtain ⟨r, hrR, hr⟩ := e.conj_orbit I g⁻¹ hginv (sup_le hB' aux_Z_le_Vt)
   have hrM : r ∈ M := hc.Rt_le_M t hrR
   have hkM : r⁻¹ * g⁻¹ ∈ M := M.mul_mem (M.inv_mem hrM) hginv
   have hkle : conjSubgroup (r⁻¹ * g⁻¹) B ≤ B ⊔ Z := by
@@ -242,14 +242,14 @@ theorem Env.fusion (I : Inputs) (e : Env hc n t m X) {x g : G} (hx : x ∈ hc.CN
       rw [← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
     have e2 : conjSubgroup r⁻¹ Z = Z := hc.conj_Z_eq (M.inv_mem hrM)
     rw [h0]
-    rw [hr, conjSubgroup_sup', e1, e2] at h1
+    rw [hr, Tim77.conjSubgroup_sup_t77, e1, e2] at h1
     exact h1
   have hkL : conjSubgroup (r⁻¹ * g⁻¹) (LB M Q B) = LB M Q B :=
     hc.conj_LB_eq_of_le_sup_Z hkM hkle
   have hkn : r⁻¹ * g⁻¹ ∈ Subgroup.normalizer (LB M Q B : Set G) :=
-    conjSubgroup_eq_self_iff.mp hkL
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hkL
   refine ⟨(r⁻¹ * g⁻¹)⁻¹, M.inv_mem hkM,
-    conjSubgroup_eq_self_iff.mpr ((Subgroup.normalizer _).inv_mem hkn), ?_⟩
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr ((Subgroup.normalizer _).inv_mem hkn), ?_⟩
   have hcom : ⁅r, x⁆ ∈ Q := e.N_central I.h34 r hrR x hx
   refine ⟨g * ⁅r, x⁆⁻¹ * g⁻¹, (hc.conj_mem_Q_of_mem_M hg).1 _ (Q.inv_mem hcom), ?_⟩
   simp only [commutatorElement_def]

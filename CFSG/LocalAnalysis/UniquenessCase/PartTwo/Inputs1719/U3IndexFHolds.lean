@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicRank.CoverLower
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AFix
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.CardOne
 public import CFSG.CGT.PushingUpLit.CGT6.EmbLayer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,7 +38,7 @@ theorem setting_map_centralizer {A : Type} [Group A] [Finite A] {L K C : Subgrou
       (CFSG.HardMathSupport.Solomon.Coordinator.isQuasisimple_quotient_center hq)
   have hZb : center ↥(L.map (QuotientGroup.mk' C)) = ⊥ := by
     rw [← Subgroup.map_center_eq η,
-      CFSG.HardMathSupport.Timmesfeld.SporadicRank.center_quotient_center_eq_bot hq,
+      GLTheoremA.Y10F.center_centerQuot_eq_bot hq,
       Subgroup.map_bot]
   refine ⟨Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective C), hqb, ?_, ?_, ?_, ?_⟩
   · exact CFSG.Blueprint.LieModel.of_mulEquiv
@@ -45,7 +46,7 @@ theorem setting_map_centralizer {A : Type} [Group A] [Finite A] {L K C : Subgrou
   · intro x hx
     obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective C x
     have hperf : ⁅L, L⁆ = L :=
-      CFSG.AGLEmbeddingD2.Tits.GN516.commutator_eq_self_of_isQuasisimple hq
+      QuasithinUnique.L246C127.MAbs.comm_eq_self hq
     have hNL : Subgroup.normalizer (L : Set A) = ⊤ :=
       Subgroup.normalizer_eq_top_iff.mpr inferInstance
     have haC : a ∈ C := by
@@ -65,7 +66,7 @@ theorem setting_map_centralizer {A : Type} [Group A] [Finite A] {L K C : Subgrou
   · rw [hZb, Subgroup.card_bot]
     exact odd_one
   · have h2 : IsPGroup 2 (A ⧸ L) :=
-      CFSG.CGT.PushingUpLit.CGT6.isPGroup_quotient_of_sup_eq_top hK hLK
+      isPGroup_quotient_of_sup_eq_top hK hLK
     intro x
     obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective C x
     obtain ⟨k, hk⟩ := h2 (a : A ⧸ L)

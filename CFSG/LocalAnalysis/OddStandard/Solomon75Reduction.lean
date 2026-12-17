@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBInputs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -20,23 +21,13 @@ open Subgroup CFSG CFSG.GH74.GLS
         IsDoubleCoverOfAlt
           (↥(centralizer ({z} : Set G)) ⧸ pPrimeCore 2 ↥(centralizer ({z} : Set G))) m
 
-theorem alternatingGroup_nontrivial {n : ℕ} (hn : 3 ≤ n) :
-    Nontrivial (alternatingGroup (Fin n)) := by
-  refine ⟨⟨⟨Equiv.swap ⟨0, by omega⟩ ⟨1, by omega⟩ * Equiv.swap ⟨1, by omega⟩ ⟨2, by omega⟩,
-    ?_⟩, 1, ?_⟩⟩
-  · simp [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul]
-  · intro h
-    have h2 := congrArg
-      (fun p : alternatingGroup (Fin n) => (p : Equiv.Perm (Fin n)) ⟨0, by omega⟩) h
-    simp [Equiv.swap_apply_def] at h2
-
 theorem nonabelian_of_quotient_alt {G : Type} [Group G] {L : Subgroup G} {n : ℕ} (hn : 3 ≤ n)
     (hquot : Nonempty ((L ⧸ pPrimeCore 2 L) ⧸ center (L ⧸ pPrimeCore 2 L) ≃*
       alternatingGroup (Fin n))) : ∃ a b : G, a * b ≠ b * a := by
   by_contra hcomm
   push Not at hcomm
   obtain ⟨e⟩ := hquot
-  have := alternatingGroup_nontrivial hn
+  have := nontrivial_alt hn
   obtain ⟨u, hu⟩ := exists_ne (1 : alternatingGroup (Fin n))
   obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (e.symm u)
   have hcen : ∀ y : L ⧸ pPrimeCore 2 L, y ∈ center (L ⧸ pPrimeCore 2 L) := by

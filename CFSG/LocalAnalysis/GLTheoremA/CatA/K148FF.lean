@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.K148FE
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K148FA
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K148FC
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -91,7 +92,7 @@ theorem i148five_of_facts (G : Type) [Group G] [Finite G] (hFB : K148FG2CompFact
   have hJK' : J ≤ K := hJ.1.trans (inf_le_left.trans hI'K)
   have hS'comp := k148f_comp_F hxN hx3 hI'
   have hG2S : catalogIs (PQuot 3 (barX 3 K I')) isG2Quot :=
-    k148f_cat_congr (CFSG.HardMathSupport.Solomon.Coordinator.l514t_coreQuotEquiv hI'K) hG2
+    I2018.catalogIs_congr' (CFSG.HardMathSupport.Solomon.Coordinator.l514t_coreQuotEquiv hI'K) hG2
   have hDC : I' ⊓ Subgroup.centralizer ({y} : Set G) ≤ K := inf_le_left.trans hI'K
   have hSJ0 := CFSG.LocalAnalysis.GLTheoremB.MovingAround.Prop115b.barX_glaPComponent_of_le hp3 hDC hJ
   rcases hLang (PQuot 3 K) q hq2 hP _ hτ3 hτout (barX 3 K I') hS'comp hG2S with
@@ -113,7 +114,7 @@ theorem i148five_of_facts (G : Type) [Group G] [Finite G] (hFB : K148FG2CompFact
     have hSJ1 := hSJ0
     rw [hbarX, hS'eq] at hSJ1
     have hcL2 : catalogIs (PSimple 3 (barX 3 K J)) (isL2n n) :=
-      k148f_cat_congr (k148f_psimple_congr (CFSG.HardMathSupport.Solomon.Coordinator.l514t_coreQuotEquiv hJK')) hL2
+      I2018.catalogIs_congr' (k148f_psimple_congr (CFSG.HardMathSupport.Solomon.Coordinator.l514t_coreQuotEquiv hJK')) hL2
     have hcN : c ∈ Subgroup.normalizer ((CFSG.RankThree.PartTwo.Sec4.autFix
         (CFSG.HardMathSupport.Solomon.LocalBalance.barAut 3 K ⟨x, hxN⟩) : Subgroup (PQuot 3 K)) : Set (PQuot 3 K)) :=
       k148f_normalizes_fix hτc
@@ -140,7 +141,7 @@ theorem i148five_of_facts (G : Type) [Group G] [Finite G] (hFB : K148FG2CompFact
     subst hbX
     have hcatJ : catalogIs (PSimple 3 J₀) (isL2n (3 * n)) := by
       rw [hn]
-      exact k148f_cat_congr (k148f_psimple_congr
+      exact I2018.catalogIs_congr' (k148f_psimple_congr
         (CFSG.HardMathSupport.Solomon.Coordinator.l514t_coreQuotEquiv hJ₀K)).symm hcatM
     have hxJ₀ : x ∈ Subgroup.normalizer (J₀ : Set G) := by
       have hxKy : x ∈ Subgroup.normalizer ((K ⊓ Subgroup.centralizer ({y} : Set G) : Subgroup G) : Set G) :=
@@ -164,7 +165,7 @@ theorem i148five_of_facts (G : Type) [Group G] [Finite G] (hFB : K148FG2CompFact
     have hSJ1 := hSJ0
     rw [hbarX] at hSJ1
     have hcL2 : catalogIs (PSimple 3 (barX 3 K J)) (isL2n n) :=
-      k148f_cat_congr (k148f_psimple_congr (CFSG.HardMathSupport.Solomon.Coordinator.l514t_coreQuotEquiv hJK')) hL2
+      I2018.catalogIs_congr' (k148f_psimple_congr (CFSG.HardMathSupport.Solomon.Coordinator.l514t_coreQuotEquiv hJK')) hL2
     exact hclass c hc3 hτc _ hS'comp (barX 3 K J) hSJ1 n hcL2
 
 end CFSG.LocalAnalysis.GLTheoremA.K148F

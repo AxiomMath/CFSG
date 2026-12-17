@@ -31,11 +31,11 @@ theorem burnsideF48d_modelFacts : burnsideF48d_ModelFacts where
   mem_P2 := burnsideF48d_mem_P2
   mem_T := burnsideF48d_mem_T
   B_eq_closure := burnsideF48d_B_eq_closure
-  card_P1 := burnsideF48d_card_P1
+  card_P1 := CertificateChecks.KernelD43.C7803.card_P1
   card_P2 := burnsideF48d_card_P2
   card_B := burnsideF48d_card_B
   card_U := burnsideF48d_card_U
-  card_T := burnsideF48d_card_T
+  card_T := CFSG.ASVolI.burnsideF48d_card_lvT
   U_le := burnsideF48d_U_le
   T_le := burnsideF48d_T_le
   U_normal := burnsideF48d_U_normal
@@ -99,7 +99,7 @@ theorem burnsideF48d_facts :
 theorem burnsideF48d_hconj' : ∀ K'' : Subgroup ↥burnsideF48d_X,
     K'' ≤ burnsideF48d_P1 ⊓ burnsideF48d_P2 → Nat.card ↥K'' = Nat.card ↥burnsideF48d_T →
       ∃ t ∈ burnsideF48d_P1 ⊓ burnsideF48d_P2, ∀ z, z ∈ K'' ↔ t * z * t⁻¹ ∈ burnsideF48d_T :=
-  fun K'' hle hc => burnsideF48d_hconj K'' hle (hc.trans burnsideF48d_card_T)
+  fun K'' hle hc => burnsideF48d_hconj K'' hle (hc.trans CFSG.ASVolI.burnsideF48d_card_lvT)
 
 end Model
 

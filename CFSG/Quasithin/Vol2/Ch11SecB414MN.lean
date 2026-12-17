@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecB414ML
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -60,7 +61,7 @@ theorem Model.natEig_Wp : IsNatEigSection L (γx : G) α₀ (m.pre ⊥) (m.pre W
 theorem Model.natEig_W3 :
     IsNatEigSection L (γx : G) α₀ (m.pre W2) (m.pre W3) (μ ^ (2 * k)) := by
   refine m.isNatEigSection_layer hF hLΓ hL (W := W2) (W' := W3) k2Hom (fun v => ?_)
-    (fun M hM => ?_) (fun A h10 h20 _ M hM => k2_cnj h10 h20 (pow_four_eq hF) hM.2.1 hM.2.2.1
+    (fun M hM => ?_) (fun A h10 h20 _ M hM => k2_cnj h10 h20 (pow_four_eq_self_of_card_four hF) hM.2.1 hM.2.2.1
       hM.2.2.2) α₀' α₀ hcomp T hT hγx
     (a := (c : F) ^ (2 * k)) (fun M _ => ?_) (tScalar_pow T hμ (2 * k))
   · refine ⟨!![0, 0, 0; 0, 0, v 1 ^ 2; 0, v 0 ^ 2, 0], ⟨?_, ?_, ?_, ?_⟩, ?_, ?_⟩
@@ -70,7 +71,7 @@ theorem Model.natEig_W3 :
     · rfl
     · simp [Matrix.trace_fin_three]
     · funext i
-      fin_cases i <;> simp [k2Hom_apply, k2, ← pow_mul, pow_four_eq hF]
+      fin_cases i <;> simp [k2Hom_apply, k2, ← pow_mul, pow_four_eq_self_of_card_four hF]
   · obtain ⟨h1, h2, h3, h4⟩ := hM
     rw [k2Hom_apply]
     constructor
@@ -85,7 +86,7 @@ theorem Model.natEig_W3 :
 
 theorem Model.natEig_Wsl :
     IsNatEigSection L (γx : G) α₀ (m.pre W4) (m.pre Wsl) (μ ^ (k + 2)) := by
-  have hc3 : (c : F) ^ 3 = 1 := pow_three_eq_one hF c.ne_zero
+  have hc3 : (c : F) ^ 3 = 1 := pow_three_eq_one_of_card_four hF c.ne_zero
   have hcinv : ((c⁻¹ : Fˣ) : F) = (c : F) ^ 2 := by
     rw [Units.val_inv_eq_inv_val, inv_eq_iff_eq_inv]
     exact eq_inv_of_mul_eq_one_left (by rw [← pow_succ']; exact hc3)

@@ -14,6 +14,8 @@ import CFSG.RankThree.PartTwo.Sec13.Naturality
 import CFSG.RankThree.PartTwo.Sec12.Item127
 import CFSG.RankThree.PartTwo.KFacts.KS12Moves
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -27,37 +29,13 @@ section Helpers
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem Holds134.isQuasisimple_of_isSimpleGroup_of_nonabelian {Q : Type*} [Group Q]
-    (hQ : IsSimpleGroup Q) (hnab : ∃ a b : Q, a * b ≠ b * a) : IsQuasisimple Q := by
-  have hc : Subgroup.center Q = ⊥ := by
-    rcases hQ.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
-  let e : Q ⧸ Subgroup.center Q ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  refine ⟨?_, @MulEquiv.isSimpleGroup _ _ _ _ hQ e, ?_⟩
-  · refine Group.isPerfect_def.mpr ?_
-    rcases hQ.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      have hmem : ⁅a, b⁆ ∈ commutator Q := Subgroup.commutator_mem_commutator
-        (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-      exact hab hmem
-    · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-
 theorem nonempty_thetaQuot_equiv_j2 (hJs : IsSimpleGroup CFSG.Blueprint.NativeSporadic.J2)
     (hspor : SporadicModels131) {K : Subgroup G}
     (hK : Nonempty (K ⧸ CFSG.pCore 2 K ≃* CFSG.Blueprint.NativeSporadic.J2)) :
     Nonempty (K ⧸ aschbacherSolvableCore 3 K ≃* CFSG.Blueprint.NativeSporadic.J2) := by
   obtain ⟨-, -, -, hJ2z⟩ := hspor
   obtain ⟨e⟩ := hK
-  have hc0 : Subgroup.center (K ⧸ CFSG.pCore 2 K) = ⊥ := center_eq_bot_of_mulEquiv e hJ2z
+  have hc0 : Subgroup.center (K ⧸ CFSG.pCore 2 K) = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hJ2z
   have hnab : ∃ a b : CFSG.Blueprint.NativeSporadic.J2, a * b ≠ b * a := by
     by_contra hall
     push Not at hall
@@ -68,7 +46,7 @@ theorem nonempty_thetaQuot_equiv_j2 (hJs : IsSimpleGroup CFSG.Blueprint.NativeSp
     exact hx ((Subgroup.mem_bot).mp (htop ▸ Subgroup.mem_top x))
   have hQs : IsSimpleGroup (K ⧸ CFSG.pCore 2 K) := @MulEquiv.isSimpleGroup _ _ _ _ hJs e
   have hq : IsQuasisimple (K ⧸ CFSG.pCore 2 K) := by
-    refine Holds134.isQuasisimple_of_isSimpleGroup_of_nonabelian hQs ?_
+    refine Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hQs ?_
     obtain ⟨a, b, hab⟩ := hnab
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
   exact ⟨(QuotientGroup.quotientMulEquivOfEq
@@ -81,7 +59,7 @@ theorem card_inf_eq_nine_of_j2 (h131 : Item131) (hspor : SporadicModels131) {A L
   have hspor' := hspor
   obtain ⟨-, -, -, hJ2z⟩ := hspor'
   obtain ⟨φ⟩ := hJ
-  have hcL : c ∉ L := not_mem_of_center_eq_bot h (center_eq_bot_of_mulEquiv φ hJ2z)
+  have hcL : c ∉ L := not_mem_of_center_eq_bot h (GorensteinWalter.center_eq_bot_of_mulEquiv φ hJ2z)
   refine ⟨hcL, ?_⟩
   obtain ⟨-, -, h9 | hPGL⟩ := facts_of_not_mem h131 hspor slTwoCenter h hcL
   · exact h9
@@ -189,7 +167,7 @@ theorem item134Arg128_of_sec12StdBar (h128 : Sec12.Item128BarAt) (h131 : Item131
     obtain ⟨w, hwN, -, rfl⟩ := Sec4.mem_autIn_iff.mp hg
     refine Holds134.conj_mem (fun y => ?_) hσ
     rw [Sec12.mem_zpowers_subtype_iff, Sec12.mem_zpowers_subtype_iff,
-      Sec4.normalizerMonoidHom_apply_coe]
+      StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact Subgroup.mem_normalizer_iff.mp (hW hwN) y
   have hO3 : oThreeWStar A = T := Holds134.oThreeWStar_eq_of_normal hTsyl hTn
   have horb : ∀ {x : G}, x ∈ A → x ∉ Subgroup.zpowers d →

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -100,8 +101,8 @@ theorem exists_elemAbelian_alt {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 
     rw [hk'] at h1
     rw [h1] at h2
     exact hi₀ (e₂.injective h2.symm)
-  refine ⟨zpowers a₁ ⊔ zpowers a₂, SU1.IsElemAbelian.sup (SU1.isElemAbelian_zpowers ha₁p)
-    (SU1.isElemAbelian_zpowers ha₂p) hcomm', ?_⟩
+  refine ⟨zpowers a₁ ⊔ zpowers a₂, IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha₁p)
+    (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha₂p) hcomm', ?_⟩
   have ha₁o : orderOf a₁ = p := by
     refine orderOf_eq_prime ha₁p fun h => ?_
     have : c₁ = 1 := by simpa [a₁] using congrArg Subtype.val h

@@ -12,6 +12,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76TwoComp
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Seven
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitOuterTools
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm32
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -23,40 +27,13 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_normalizer {N H : Subgroup G} (hH : H ≤ normalizer (N : Set G))
-    {y : G} (hy : y ∈ N ⊔ H) : ∃ n ∈ N, ∃ h ∈ H, y = n * h := by
-  have hy' : y ∈ ((N : Set G) * (H : Set G)) := by
-    rw [← coe_mul_of_right_le_normalizer_left N H hH]
-    exact hy
-  obtain ⟨n, hn, h, hh, rfl⟩ := hy'
-  exact ⟨n, hn, h, hh, rfl⟩
-
-omit [Finite G] in
-theorem le_normalizer_centralizer {A H : Subgroup G} (hH : H ≤ normalizer (A : Set G)) :
-    H ≤ normalizer (centralizer (A : Set G) : Set G) := by
-  refine le_normalizer_of_forall_conj_mem fun h hh x hx => ?_
-  rw [mem_centralizer_iff]
-  intro a ha
-  have ha' : h⁻¹ * a * h ∈ A := by
-    have := (mem_normalizer_iff.mp (hH (inv_mem hh)) a).mp ha
-    simpa using this
-  have h1 : h⁻¹ * a * h * x = x * (h⁻¹ * a * h) := (mem_centralizer_iff.mp hx) _ ha'
-  calc a * (h * x * h⁻¹) = h * (h⁻¹ * a * h * x) * h⁻¹ := by group
-    _ = h * (x * (h⁻¹ * a * h)) * h⁻¹ := by rw [h1]
-    _ = h * x * h⁻¹ * a := by group
-
 theorem le_normalizer_twoLayerIn (C : Subgroup G) : C ≤ normalizer (twoLayerIn C : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : (pLayer ↥C 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
-  refine le_normalizer_of_forall_conj_mem fun c hc x hx => ?_
+  refine LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun c hc x hx => ?_
   obtain ⟨y, hy, rfl⟩ := hx
   refine ⟨⟨c, hc⟩ * y * ⟨c, hc⟩⁻¹, (inferInstance : (pLayer ↥C 2).Normal).conj_mem y hy _, ?_⟩
   simp
-
-omit [Finite G] in
-theorem oddResidualIn_le (Y : Subgroup G) : oddResidualIn Y ≤ Y :=
-  (closure_le _).mpr fun _ hx => hx.1
 
 omit [Finite G] in
 theorem mem_of_eq_mul_of_odd {H N : Subgroup G} (hNH : N ≤ H) (hHN : H ≤ normalizer (N : Set G))
@@ -88,7 +65,7 @@ theorem isSolomonMember_of_isTwoComponentIn {T K : Subgroup G} (hT : T ≠ ⊥) 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hKC, hKp⟩ := hK
   set C := centralizer (T : Set G) with hC
-  refine ⟨UnbalancedCorr.commutator_eq_of_isPComponent hKC hKp, T, hT, hT2, fun t ht => ?_, ?_⟩
+  refine ⟨GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKC hKp, T, hT, hT2, fun t ht => ?_, ?_⟩
   · exact Sol78.mem_coreActionKernel_of_commute fun k hk =>
       ((mem_centralizer_iff.mp (hKC hk)) t ht).symm
   · rw [inf_eq_left.mpr hKC, Sol78.oddResidualIn_eq_oPrimeResidualOf]
@@ -103,7 +80,7 @@ theorem twoLayer_inf_centralizer_le_map_conj {L A : Subgroup G} {y : G}
       twoLayerIn (centralizer ((A.map (MulAut.conj y).toMonoidHom : Subgroup G) : Set G)) := by
   set φ := MulAut.conj y with hφ
   have hL : L.map φ.toMonoidHom = L := mem_normalizer_iff_map_conj_eq.mp hy
-  have hC := map_centralizer φ A
+  have hC := map_centralizer_subgroup φ A
   have h1 : L ⊓ centralizer ((A.map φ.toMonoidHom : Subgroup G) : Set G) =
       (L ⊓ centralizer (A : Set G)).map φ.toMonoidHom := by
     rw [map_inf_eq _ _ _ φ.injective, hL, hC]
@@ -119,7 +96,7 @@ theorem twoLayer_inf_centralizer_le_of_witness {L T : Subgroup G}
   obtain ⟨-, hLT, -, -⟩ := cover_facts hLq inf_le_left (inf_centralizer_sup_oddCoreIn_eq hT2 hTQ)
   rw [hLT]
   refine le_trans ?_ (le_twoLayerIn_of_isTwoComponentIn hK)
-  refine closure_mono fun x hx => ⟨mem_sup_right hx.1, hx.2⟩
+  refine closure_mono fun x hx => ⟨Subgroup.mem_sup_right hx.1, hx.2⟩
 
 theorem twoLayer_inf_centralizer_le_of_normalizes {L A B : Subgroup G}
     (hLq : IsQuasisimple (↥L ⧸ pPrimeCore 2 ↥L)) (hA2 : IsPGroup 2 A) (hB2 : IsPGroup 2 B)
@@ -135,7 +112,7 @@ theorem twoLayer_inf_centralizer_le_of_normalizes {L A B : Subgroup G}
   obtain ⟨-, hLB, hJBsup, -⟩ := cover_facts hLq inf_le_left
     (inf_centralizer_sup_oddCoreIn_eq hB2 hBQ)
   have hB' : twoLayerIn CB ≤ twoLayerIn CA := by
-    have h := GrSLit.pLayer_inf_centralizer_le_of_normalizes hB2 (le_normalizer_centralizer hBA)
+    have h := GrSLit.pLayer_inf_centralizer_le_of_normalizes hB2 (le_normalizer_centralizer_of_le hBA)
     rw [inf_eq_right.mpr hCBA] at h
     exact h
   have hLBE : oddResidualIn (L ⊓ CB) ≤ twoLayerIn CA := by
@@ -146,11 +123,11 @@ theorem twoLayer_inf_centralizer_le_of_normalizes {L A B : Subgroup G}
   rintro x ⟨hxY, k, hk⟩
   obtain ⟨hxL, hxC⟩ := mem_inf.mp hxY
   have hnorm : oddResidualIn (L ⊓ CB) ≤ normalizer (oddCoreIn L : Set G) :=
-    ((oddResidualIn_le _).trans inf_le_left).trans (le_normalizer_oddCoreIn L)
+    ((FooteLit.oddResidualIn_le _).trans inf_le_left).trans (le_normalizer_oddCoreIn L)
   have hx : x ∈ oddCoreIn L ⊔ oddResidualIn (L ⊓ CB) := by
     rw [sup_comm, hJBsup]; exact hxL
-  obtain ⟨o, ho, b, hb, rfl⟩ := exists_mul_of_mem_sup_normalizer hnorm hx
-  have hbC : b ∈ CA := hCBA ((mem_inf.mp ((oddResidualIn_le _) hb)).2)
+  obtain ⟨o, ho, b, hb, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hnorm hx
+  have hbC : b ∈ CA := hCBA ((mem_inf.mp ((FooteLit.oddResidualIn_le _) hb)).2)
   have hoC : o ∈ CA := by
     have : o = o * b * b⁻¹ := by group
     rw [this]; exact mul_mem hxC (inv_mem hbC)
@@ -178,14 +155,14 @@ theorem twoLayer_inf_centralizer_sup_zpowers {L A : Subgroup G} {s : G}
     have := IsPGroup.to_sup_of_normal_right' hs hA2 hzA
     rwa [sup_comm] at this
   have hBQ : B ≤ coreActionKernel L := sup_le hAQ (zpowers_le.mpr hsQ)
-  have hzCA : zpowers s ≤ normalizer (CA : Set G) := le_normalizer_centralizer hzA
+  have hzCA : zpowers s ≤ normalizer (CA : Set G) := le_normalizer_centralizer_of_le hzA
   have hCB : centralizer (B : Set G) = CA ⊓ Cs := by
     ext x
     constructor
     · intro hx
       refine mem_inf.mpr ⟨centralizer_le (le_sup_left : A ≤ B) hx, ?_⟩
       rw [hCs, mem_centralizer_singleton_iff]
-      exact ((mem_centralizer_iff.mp hx) s (mem_sup_right (mem_zpowers s))).symm
+      exact ((mem_centralizer_iff.mp hx) s (Subgroup.mem_sup_right (mem_zpowers s))).symm
     · intro hx
       obtain ⟨hxA, hxs⟩ := mem_inf.mp hx
       have hle : B ≤ centralizer ({x} : Set G) := by
@@ -218,7 +195,7 @@ theorem twoLayer_inf_centralizer_sup_zpowers {L A : Subgroup G} {s : G}
     exact (mem_inf.mp (mem_inf.mp hx1).2).2
   have hJp : ⁅J, J⁆ = J := by
     rw [hLB]
-    exact UnbalancedCorr.commutator_eq_of_isPComponent hJc.1 hJc.2
+    exact GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJc.1 hJc.2
   have hJq : IsQuasisimple (↥J ⧸ pPrimeCore 2 ↥J) := by
     rw [hLB]
     exact LocalCores.isQuasisimple_of_mulEquiv eJ.symm hLq
@@ -247,7 +224,7 @@ theorem twoLayer_inf_centralizer_sup_zpowers {L A : Subgroup G} {s : G}
     obtain ⟨e⟩ := nonempty_fusionZStar_equiv_of_reflTransGen heq.2
     rw [hJZ]
     exact (Nat.card_congr e.toEquiv).symm
-  have hsX : s ∈ X := mem_sup_right (mem_zpowers s)
+  have hsX : s ∈ X := Subgroup.mem_sup_right (mem_zpowers s)
   have hs2X : ∀ x ∈ X, s ^ 2 * x = x * s ^ 2 := by
     have hle : X ≤ centralizer ({s ^ 2} : Set G) := by
       refine sup_le (fun c hc => ?_) (zpowers_le.mpr ?_)
@@ -265,16 +242,16 @@ theorem twoLayer_inf_centralizer_sup_zpowers {L A : Subgroup G} {s : G}
   have hYQ : X ⊓ Cs ≤ (CA ⊓ Cs) ⊔ zpowers s := by
     intro y hy
     obtain ⟨hyX, hys⟩ := mem_inf.mp hy
-    obtain ⟨c, hc, t, ht, rfl⟩ := exists_mul_of_mem_sup_normalizer hzCA hyX
+    obtain ⟨c, hc, t, ht, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hzCA hyX
     have htC : t ∈ Cs := zpowers_le.mpr hsCs ht
     have hcC : c ∈ Cs := by
       have : c = c * t * t⁻¹ := by group
       rw [this]
       exact mul_mem hys (inv_mem htC)
-    exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hc, hcC⟩)) (mem_sup_right ht)
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hc, hcC⟩)) (Subgroup.mem_sup_right ht)
   have hzQ : zpowers s ≤ normalizer ((CA ⊓ Cs : Subgroup G) : Set G) := by
     rw [zpowers_le]
-    exact mem_normalizer_inf (hzCA (mem_zpowers s)) (le_normalizer hsCs)
+    exact mem_normalizer_inf_of_mem (hzCA (mem_zpowers s)) (le_normalizer hsCs)
   exact GrSLit.pLayer_map_le_of_le_sup hQY hYQ hs hzQ
 
 end CFSG.ComponentClassification.Sol76

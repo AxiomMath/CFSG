@@ -13,12 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
 
-omit [Finite G] in
-theorem ofA_mem_stab_baseA (hTM : T ≤ M) (m : ↥M) :
-    (puAmalgam hTM).ofA m ∈ stab (puAmalgam hTM) (baseA _) := by
-  rw [puAmalgam.stab_baseA hTM]
-  exact ⟨m, Subgroup.mem_subgroupOf.mpr m.2, rfl⟩
-
 @[expose] noncomputable def phiM (hTM : T ≤ M) : ↥M →* ↥(stab (puAmalgam hTM) (baseA _)) :=
   ((puAmalgam hTM).ofA).codRestrict _ (ofA_mem_stab_baseA hTM)
 

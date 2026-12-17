@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KF4.QPlusFrame
 public import CFSG.RankThree.PartOne.KLCE.FrameConj
 public import CFSG.RankThree.PartOne.K128.G2Syl
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public noncomputable section
 
@@ -13,10 +15,9 @@ open Subgroup CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
 open CFSG.RankThree.Chevalley CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KE
 open CFSG.RankThree.PartOne.KLCE CFSG.RankThree.PartOne.KF4
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-open CFSG.RankThree.Chevalley.SteinbergBT.TrialityPlane (rootChar_neg_vec)
 
 open CFSG.RankThree.PartOne.KE.CTE6
-open CFSG.RankThree.PartOne.K128 (sq_sub_one_eq factorization_ordG2)
+open CFSG.RankThree.PartOne.K128 (factorization_ordG2)
 
 open CFSG.Timmesfeld.ExceptionalOrders (card_adjointGroup_G2)
 
@@ -153,12 +154,12 @@ theorem g2_mem_fixedCharTuples_iff {τ : Tag} {Fr : L →+* L} {q : ℕ} (hFr : 
   constructor
   · intro h i
     have := h (Pi.single i 1)
-    rw [Matrix.neg_mulVec, Matrix.one_mulVec, rootChar_neg_vec, CTTorus.rootChar_single, hmap]
+    rw [Matrix.neg_mulVec, Matrix.one_mulVec, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, CTTorus.rootChar_single, hmap]
       at this
     rw [pow_succ]
     rw [← this, inv_mul_cancel]
   · intro h u
-    rw [Matrix.neg_mulVec, Matrix.one_mulVec, rootChar_neg_vec, hmap]
+    rw [Matrix.neg_mulVec, Matrix.one_mulVec, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hmap]
     have h1 : rootChar a u ^ (q + 1) = 1 := by
       rw [rootChar, ← Finset.prod_pow]
       refine Finset.prod_eq_one fun i _ => ?_
@@ -182,7 +183,7 @@ theorem g2_card_fixedCharTuples {τ : Tag} {Fr : L →+* L} {q : ℕ} (hFr : ∀
       right_inv := fun z => rfl }
   rw [Nat.card_congr e, Nat.card_pi, Finset.prod_const, Finset.card_univ,
     Fintype.card_fin]
-  simp only [qp_card_rootsOfUnity_of_odd (L := L) hodd]
+  simp only [card_rootsOfUnity_of_odd (L := L) hodd]
 
 end Torus
 
@@ -190,7 +191,7 @@ section Order
 
 
 theorem dvd_sq_sub_one_of_dvd_succ {p q : ℕ} (hq : 1 ≤ q) (h : p ∣ q + 1) : p ∣ q ^ 2 - 1 := by
-  rw [sq_sub_one_eq q hq]
+  rw [sq_sub_one q hq]
   exact Dvd.dvd.mul_left h _
 
 theorem g2QPlus_ordProj (K₀ : Type) [Field K₀] [Finite K₀] [CharP K₀ 2] {f₀ p : ℕ} (hp : p.Prime)
@@ -224,9 +225,9 @@ theorem g2QPlus_ordProj (K₀ : Type) [Field K₀] [Finite K₀] [CharP K₀ 2] 
     have := Nat.le_of_dvd (by norm_num) h2
     omega
   congr 1
-  rw [Nat.factorization_pow, sq_sub_one_eq _ (by omega), Nat.factorization_mul (by omega)
+  rw [Nat.factorization_pow, sq_sub_one _ (by omega), Nat.factorization_mul (by omega)
     (by omega)]
-  simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
+  simp only [add_apply, smul_apply, smul_eq_mul]
   rw [Nat.factorization_eq_zero_of_not_dvd hq1]
   ring
 

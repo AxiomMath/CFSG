@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Kleidman.SplitQ
 public import CFSG.Quasithin.Recognition.Kleidman.SplitCount
 public import CFSG.Quasithin.Recognition.J2RecSplit
 public import CFSG.Quasithin.Recognition.J2RecInvol
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -116,25 +117,6 @@ end QAt
 
 section Klein
 
-theorem klein_mul_mem {z t a b : G} (hz2 : z * z = 1) (ht2 : t * t = 1) (hzt : t * z = z * t)
-    (ha : a = 1 ∨ a = z ∨ a = t ∨ a = z * t) (hb : b = 1 ∨ b = z ∨ b = t ∨ b = z * t) :
-    a * b = 1 ∨ a * b = z ∨ a * b = t ∨ a * b = z * t := by
-  have e1 : z * (z * t) = t := by rw [← mul_assoc, hz2, one_mul]
-  have e2 : t * (z * t) = z := by rw [← mul_assoc, hzt, mul_assoc, ht2, mul_one]
-  have e3 : z * t * z = t := by rw [mul_assoc, hzt, ← mul_assoc, hz2, one_mul]
-  have e4 : z * t * t = z := by rw [mul_assoc, ht2, mul_one]
-  have e5 : z * t * (z * t) = 1 := by rw [← mul_assoc, e3, ht2]
-  rcases ha with rfl | rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl | rfl <;>
-    simp only [one_mul, mul_one, hz2, ht2, e1, e2, e3, e4, e5, hzt, true_or, or_true]
-
-theorem klein_sq {z t a : G} (hz2 : z * z = 1) (ht2 : t * t = 1) (hzt : t * z = z * t)
-    (ha : a = 1 ∨ a = z ∨ a = t ∨ a = z * t) : a * a = 1 := by
-  rcases ha with rfl | rfl | rfl | rfl
-  · exact mul_one 1
-  · exact hz2
-  · exact ht2
-  · rw [mul_assoc, ← mul_assoc t z t, hzt, mul_assoc, ht2, mul_one, hz2]
-
 end Klein
 
 namespace IsTypeH2
@@ -203,7 +185,7 @@ theorem exists_involution_not_mem_pCoreOf (h : IsTypeH2 G z) :
   have htz : t * z = z * t := hQcomm htQ
   have hztQ : z * t ∈ Q := mul_mem hzQ htQ
   have hVt : ∀ {a : G}, (a = 1 ∨ a = z ∨ a = t ∨ a = z * t) → a * a = 1 :=
-    fun ha => klein_sq hz2 ht2 htz ha
+    fun ha => E4_sq hz2 ht2 htz ha
   have hzt2 : z * t * (z * t) = 1 := hVt (Or.inr (Or.inr (Or.inr rfl)))
   have hzt1 : z * t ≠ 1 := fun h1 => hzt (by
     rw [← hzinv]; exact (eq_inv_of_mul_eq_one_right h1).symm)
@@ -275,7 +257,7 @@ theorem exists_involution_not_mem_pCoreOf (h : IsTypeH2 G z) :
       · exact Or.inr (Or.inl rfl)
       · exact Or.inr (Or.inr (Or.inl rfl))
     | one => exact Or.inl rfl
-    | mul a b _ _ ha hb => exact klein_mul_mem hz2 ht2 htz ha hb
+    | mul a b _ _ ha hb => exact E4_mul hz2 ht2 htz ha hb
     | inv a _ ha =>
       have : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hVt ha)
       rw [this]

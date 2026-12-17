@@ -62,3 +62,22 @@ open CFSG.Monster.B.Co2.Native
   return nbr
 
 end CFSG.Certificates.Native
+
+end
+
+namespace CertificateChecks.KernelSpor.SuzFamD
+open CFSG.Certificates.Native
+set_option maxRecDepth 400000
+
+public theorem strictIncr_of {L : List Nat} (h : L.Pairwise (· < ·)) : strictIncr L = true := by
+  induction L with
+  | nil => rfl
+  | cons a l ih =>
+    cases l with
+    | nil => rfl
+    | cons b l =>
+      have hab : a < b := List.rel_of_pairwise_cons h List.mem_cons_self
+      simp only [strictIncr, Bool.and_eq_true, decide_eq_true_eq]
+      exact ⟨hab, ih h.of_cons⟩
+
+end CertificateChecks.KernelSpor.SuzFamD

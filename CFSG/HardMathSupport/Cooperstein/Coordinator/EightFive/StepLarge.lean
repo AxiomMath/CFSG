@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ToolLarge
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ToolOrbit
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ToolFaith
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Perfect
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -107,7 +109,7 @@ theorem step_large (hV : ∀ v : V, v ^ 2 = 1) (hψ : Function.Injective ψ)
     refine (hi₀ j₀ (Finset.mem_univ _)).trans ?_
     have hsub : orbit ((A.subgroupOf H).map ψ) j₀ ⊆ Set.range ι := by
       intro y hy
-      obtain ⟨g, hg, rfl⟩ := mem_orbit_iff_perm.1 hy
+      obtain ⟨g, hg, rfl⟩ := mem_orbit_perm_iff.1 hy
       exact (hΓinv g hg j₀).2 hj₀
     have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
     rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq] at h1
@@ -198,7 +200,7 @@ theorem step_large (hV : ∀ v : V, v ^ 2 = 1) (hψ : Function.Injective ψ)
       push Not at h
       have hsub : orbit ((A.subgroupOf H).map ψ) (ι i) ⊆ {ι i} := by
         intro y hy
-        obtain ⟨g, hg, rfl⟩ := mem_orbit_iff_perm.1 hy
+        obtain ⟨g, hg, rfl⟩ := mem_orbit_perm_iff.1 hy
         exact h g hg
       have h2 := Set.ncard_le_ncard hsub (Set.finite_singleton _)
       rw [Set.ncard_singleton, ← Nat.card_coe_set_eq] at h2

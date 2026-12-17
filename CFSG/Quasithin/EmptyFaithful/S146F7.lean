@@ -59,8 +59,8 @@ variable {G : Type} [Group G] [Finite G] {T M H : Subgroup G} {p : ℕ} {H₀ H�
 omit [Finite G] in
 theorem isElemAbelian_conjSub' {A : Subgroup G} (hA : IsElemAbelian 2 A) (g : G) :
     IsElemAbelian 2 (conjSub g A) := by
-  refine isElemAbelian_iff.mpr ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
-  · have h1 := isElemAbelian_comm hA (mem_conjSub.mp hx) (mem_conjSub.mp hy)
+  refine EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mpr ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
+  · have h1 := StandardType.a8nr_comm_of_mem hA (mem_conjSub.mp hx) (mem_conjSub.mp hy)
     calc x * y = g * ((g⁻¹ * x * g) * (g⁻¹ * y * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * y * g) * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
       _ = y * x := by group
@@ -149,7 +149,7 @@ theorem IsDec12.not_case13Two (S : Setting146 G T M) (h5 : Stage1461Five) (h16 :
     apply hD.2
     intro x hx
     exact mem_centralizerMod.mpr ⟨hx, Subgroup.centralizer_le_normalizer _
-      (le_centralizer_quasithinOmegaOneCenter T (S.pCoreOf_le_T hH (hle hx))),
+      (H13.A5.T_le_centralizer_omegaOneCenter T (S.pCoreOf_le_T hH (hle hx))),
       fun u hu => S.comm_mem_Z hH hu (hle hx)⟩
   obtain ⟨z, hz, hz1⟩ := S.exists_ne_one_Z
   have hwA : (g : G) * z * (g : G)⁻¹ ∈ F8.A₁ (quasithinOmegaOneCenter T) (g : G) :=

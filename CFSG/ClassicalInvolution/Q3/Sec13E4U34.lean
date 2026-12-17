@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13E4Shult
 public import CFSG.Goldschmidt.Steps.G76U34
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,64 +16,6 @@ open scoped MatrixGroups commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 namespace U34
-
-private theorem mem_normalizer_of_conj_mem {M : Type*} [Group M] [Finite M] {H : Subgroup M}
-    {g : M} (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set M) := by
-  have hS : H.map (MulAut.conj g).toMonoidHom = H := by
-    refine Subgroup.eq_of_le_of_card_ge ?_
-      (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← hS] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hyx
-  have : x = y := by
-    have := congrArg (fun z => g⁻¹ * z * g) hyx
-    simpa [mul_assoc] using this.symm
-  rw [this]
-  exact hy
-
-private theorem exists_pow_sq_eq {M : Type*} [Group M] {y : M} (hy : Odd (orderOf y)) :
-    ∃ j : ℕ, (y ^ 2) ^ j = y := by
-  obtain ⟨j, hj⟩ := hy
-  refine ⟨j + 1, ?_⟩
-  rw [← pow_mul]
-  have h1 : y ^ (2 * (j + 1)) = y ^ orderOf y * y := by
-    rw [hj, ← pow_succ]
-    congr 1
-  rw [h1, pow_orderOf_eq_one, one_mul]
-
-private theorem exists_odd_lift {M N : Type*} [Group M] [Finite M] [Group N] (f : M →* N)
-    (hf : Function.Surjective f) {x : N} (hx : Odd (orderOf x)) :
-    ∃ y : M, f y = x ∧ Odd (orderOf y) := by
-  obtain ⟨y₀, rfl⟩ := hf x
-  have : Finite N := Finite.of_surjective f hf
-  set n := orderOf y₀ with hn
-  have hnpos : 0 < n := orderOf_pos y₀
-  set a := n.factorization 2 with ha
-  set d := n / 2 ^ a with hd
-  have hnd : 2 ^ a * d = n := Nat.ordProj_mul_ordCompl_eq_self n 2
-  have hdodd : Odd d := Nat.coprime_two_left.mp (Nat.coprime_ordCompl Nat.prime_two hnpos.ne')
-  set m := orderOf (f y₀) with hm
-  have hmpos : 0 < m := orderOf_pos _
-  have hcop : Nat.Coprime (2 ^ a) m :=
-    Nat.Coprime.pow_left a (Nat.coprime_two_left.mpr hx)
-  have ht1 : (2 ^ a) ^ m.totient ≡ 1 [MOD m] := Nat.ModEq.pow_totient hcop
-  have htdvd : 2 ^ a ∣ (2 ^ a) ^ m.totient :=
-    dvd_pow_self _ (Nat.totient_pos.mpr hmpos).ne'
-  obtain ⟨u, hu⟩ := htdvd
-  refine ⟨y₀ ^ ((2 ^ a) ^ m.totient), ?_, ?_⟩
-  · rw [map_pow]
-    have : (f y₀) ^ ((2 ^ a) ^ m.totient) = (f y₀) ^ 1 := pow_eq_pow_iff_modEq.mpr ht1
-    simpa using this
-  · refine Odd.of_dvd_nat hdodd ?_
-    apply orderOf_dvd_of_pow_eq_one
-    have h1 : (2 ^ a) ^ m.totient * d = n * u := by rw [hu, ← hnd]; ring
-    have h2 : y₀ ^ n = 1 := pow_orderOf_eq_one y₀
-    rw [← pow_mul, h1, pow_mul, h2, one_pow]
 
 private theorem exists_odd_part {L : Type*} [Group L] [Finite L] (P : Sylow 2 L) {r : L}
     (hr : r ∈ Subgroup.normalizer ((P : Subgroup L) : Set L)) :
@@ -124,7 +67,7 @@ private theorem exists_odd_part {L : Type*} [Group L] [Finite L] (P : Sylow 2 L)
 private theorem le_normalizer_commutator_left {M : Type*} [Group M] [Finite M]
     (A B : Subgroup M) : A ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup M) : Set M) := by
   intro c hc
-  apply mem_normalizer_of_conj_mem
+  apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
   intro x hx
   have h1 : ⁅A, B⁆ ≤ (⁅A, B⁆).comap (MulAut.conj c).toMonoidHom := by
     rw [Subgroup.commutator_le]
@@ -179,13 +122,13 @@ private theorem psu34_odd_part
   have hrP : ∀ x ∈ PP, r * x * r⁻¹ ∈ PP := fun x hx => (Subgroup.mem_normalizer_iff.mp hrN x).mp hx
   have hEN : PP ≤ Subgroup.normalizer (E : Set L) := by
     intro g hg
-    apply mem_normalizer_of_conj_mem
+    apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
     intro x hx
     refine hΩ _ (PP.mul_mem (PP.mul_mem hg (hEP hx)) (PP.inv_mem hg)) ?_
     calc (g * x * g⁻¹) ^ 2 = g * x ^ 2 * g⁻¹ := by simp only [pow_two]; group
       _ = 1 := by rw [hE2 x hx]; group
   have hrEN : r ∈ Subgroup.normalizer (E : Set L) := by
-    apply mem_normalizer_of_conj_mem
+    apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
     intro x hx
     refine hΩ _ (hrP x (hEP hx)) ?_
     calc (r * x * r⁻¹) ^ 2 = r * x ^ 2 * r⁻¹ := by simp only [pow_two]; group
@@ -232,14 +175,14 @@ private theorem psu34_odd_part
       have hZY : ZP ≤ Y := le_sup_left
       have hPY : PP ≤ Subgroup.normalizer (Y : Set L) := by
         intro g hg
-        apply mem_normalizer_of_conj_mem
+        apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
         intro x hx
         have h1 : ⁅g, x⁆ ∈ ZP := hcomm ▸ Subgroup.commutator_mem_commutator hg (hYP hx)
         have : g * x * g⁻¹ = ⁅g, x⁆ * x := by simp only [commutatorElement_def]; group
         rw [this]
         exact Y.mul_mem (hZY h1) hx
       have hyY : y ∈ Subgroup.normalizer (Y : Set L) := by
-        apply mem_normalizer_of_conj_mem
+        apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
         intro x hx
         have h1 : ⁅x, y⁆ ∈ ZP :=
           h1X (Subgroup.commutator_mem_commutator (hYP hx) (Subgroup.mem_zpowers y))
@@ -252,7 +195,7 @@ private theorem psu34_odd_part
       · exact hpZ (h2 (Subgroup.mem_sup_right (Subgroup.mem_zpowers p)))
       · have hpN : Subgroup.zpowers p ≤ Subgroup.normalizer (ZP : Set L) := by
           rw [Subgroup.zpowers_le]
-          apply mem_normalizer_of_conj_mem
+          apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
           intro x hx
           have h3 := Subgroup.mem_centralizer_iff.mp hx.2 p hpP
           rw [h3, mul_inv_cancel_right]
@@ -286,21 +229,6 @@ private theorem psu34_odd_part
         have : Nat.card ZP = 1 := by rw [hbot]; exact Subgroup.card_bot
         omega
     · exact h1X
-
-private theorem mul_self_eq_one_of_card_le_two {M : Type*} [Group M] [Finite M] {H : Subgroup M}
-    (hH : Nat.card H ≤ 2) {c : M} (hc : c ∈ H) : c * c = 1 := by
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  have hdvd : orderOf (⟨c, hc⟩ : H) ∣ 2 := by
-    have h1 : orderOf (⟨c, hc⟩ : H) ∣ Nat.card H := orderOf_dvd_natCard _
-    have h2 : Nat.card H = 1 ∨ Nat.card H = 2 := by omega
-    rcases h2 with h2 | h2
-    · rw [h2] at h1
-      exact h1.trans (one_dvd _)
-    · rw [h2] at h1
-      exact h1
-  have h4 : (⟨c, hc⟩ : H) ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.mp hdvd
-  have h5 := congrArg Subtype.val h4
-  simpa [pow_two] using h5
 
 end U34
 
@@ -415,7 +343,7 @@ private theorem u34_centralizes_of_odd {M : Subgroup G} (hM : M ∈ Ω) {y : G}
       rwa [hyM] at this
     have hcM : y * m * y⁻¹ * m⁻¹ ∈ M := M.mul_mem hym (M.inv_mem hm)
     have hc2 : (y * m * y⁻¹ * m⁻¹) * (y * m * y⁻¹ * m⁻¹) = 1 :=
-      U34.mul_self_eq_one_of_card_le_two hcard (show _ ∈ M ⊓ pCore 2 G from ⟨hcM, hc m hm⟩)
+      Quasithin.F7Two.mul_self_eq_one_of_card_le_two hcard (show _ ∈ M ⊓ pCore 2 G from ⟨hcM, hc m hm⟩)
     rcases hz.unique _ hcM hc2 with h1 | h1
     · have h2 : y * m * y⁻¹ = m := by
         calc y * m * y⁻¹ = (y * m * y⁻¹ * m⁻¹) * m := by group
@@ -457,7 +385,7 @@ theorem not_psu34
   have hbJ : bar J = bar K := (h.bar_eq_of_paired hp).symm
   obtain ⟨-, yb, hybodd, hybN, hybc, hybX⟩ := U34.psu34_odd_part e P (E := bar K) hΩb.1
     (h.card_bar hK) (h.isElemAbelian_bar hK).2 hΩb.2
-  obtain ⟨y, hyπ, hyodd⟩ := U34.exists_odd_lift π hπs hybodd
+  obtain ⟨y, hyπ, hyodd⟩ := exists_odd_orderOf_preimage π hπs hybodd
   set S : Subgroup G := Pb.comap π with hSdef
   have hSp : IsPGroup 2 S := by
     refine IsPGroup.comap_of_ker_isPGroup hPb.2.1 π ?_
@@ -553,7 +481,7 @@ theorem not_psu34
   · apply (QuotientGroup.eq_one_iff _).mp
     show π (c⁻¹ * k) = 1
     rw [map_mul, map_inv, hck, inv_mul_cancel]
-  · apply U34.mem_normalizer_of_conj_mem
+  · apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
     intro x hx
     rw [hqk x hx]
     exact K.mul_mem (K.mul_mem hk hx) (K.inv_mem hk)

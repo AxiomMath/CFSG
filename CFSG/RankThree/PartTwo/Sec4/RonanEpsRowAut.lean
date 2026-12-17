@@ -5,6 +5,11 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowL2
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowAlt
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowL52
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowRankTwo
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Assembly.OrderReductions.LinearOrders
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,7 +30,7 @@ theorem noCfgSEps_projSL_two {F : Type} [Field F] [Finite F]
   by_cases h4 : 4 ≤ Nat.card F ∧ ringChar F ≠ 3
   · exact noCfgSEps_of_autNoE27 ((autNoE27_psl2 h4.2 h4.1).of_mulEquiv e')
   · apply noCfgSEps_of_card_lt
-    have hc := RonanK432.card_psl2_mul_gcd F
+    have hc := Item434RowsProof.SeitzL2.card_psl2_mul_gcd F
     rw [← Nat.card_congr e'.toEquiv] at hc
     have hF : Nat.card F ≤ 9 := by
       rcases h with h | h
@@ -83,7 +88,7 @@ theorem rowSEpsOf_four_Sp (p : ℕ) [Fact p.Prime] (hp : 3 < p) :
   have hX : LieModel (projSp 2 (GaloisField p 1)) .PSp 2 p 1 :=
     Or.inl ⟨by decide, CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSp hadm (MulEquiv.refl _)⟩
   have hcen : Subgroup.center (projSp 2 (GaloisField p 1)) = ⊥ :=
-    center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_isSimpleGroup hs hna)
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_simple' hs hna)
   refine noCfgSEps_of_autNoE27 ((autNoE27_of_forall_inner (fun α hα =>
     mem_inner_of_outerFixedOrderBoundAt
       CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.outerFixedOrderBoundAt_PSp hadm hX
@@ -103,7 +108,7 @@ theorem rowSEpsOf_four_SL_of_mod_two (p : ℕ) [Fact p.Prime] (_hp : 3 < p) (hp3
   have hX : LieModel (projSL 4 (GaloisField p 1)) .PSL 4 p 1 :=
     Or.inl ⟨by decide, CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSL hadm (MulEquiv.refl _)⟩
   have hcen : Subgroup.center (projSL 4 (GaloisField p 1)) = ⊥ :=
-    center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_isSimpleGroup hs hna)
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_simple' hs hna)
   refine noCfgSEps_of_autNoE27 ((autNoE27_of_forall_inner (fun α hα =>
     mem_inner_of_outerFixedOrderBoundAt
       CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.outerFixedOrderBoundAt_PSL hadm hX
@@ -124,7 +129,7 @@ theorem rowSEpsOf_four_SU_of_mod_one (p : ℕ) [Fact p.Prime] (_hp : 3 < p) (hp3
   have hX : LieModel (projSU 4 p 1) .PSU 4 p 1 :=
     Or.inl ⟨by decide, CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSU hadm (MulEquiv.refl _)⟩
   have hcen : Subgroup.center (projSU 4 p 1) = ⊥ :=
-    center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_isSimpleGroup hs hna)
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_simple' hs hna)
   refine noCfgSEps_of_autNoE27 ((autNoE27_of_forall_inner (fun α hα =>
     mem_inner_of_outerFixedOrderBoundAt
       CFSG.HardMathSupport.Lang.Coordinator.outerFixedOrderBoundAt_PSU hadm hX
@@ -148,7 +153,7 @@ theorem rowSEpsOf_four_G2 :
       (Census.chevalleyExceptionalModel_G2_of_odd q hq (by omega))
     rwa [hqp, hqe] at h
   have hX : LieModel S .G2 0 p 1 := Or.inr (Or.inl ⟨rfl, by decide, hM⟩)
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hs hna
+  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hs hna
   exact noCfgSEps_of_autNoE27 (autNoE27_of_forall_inner (fun α hα =>
     mem_inner_of_outerFixedOrderBoundAt
       CFSG.HardMathSupport.Lang.E6Descent.outerFixedOrderBoundAt_G2 hM.1 hX
@@ -161,7 +166,7 @@ theorem rowSEpsOf_alternating_le_eight {n : ℕ} (hn5 : 5 ≤ n) (hn8 : n ≤ 8)
     RowSEpsOf (alternatingGroup (Fin n)) :=
   fun _ _ _ hs hna ⟨e⟩ => noCfgSEps_of_autNoE27 (autNoE27_of_mulEquiv_of_noE27 e hs hna
     (not_three_dvd_outer_alternatingGroup hn5)
-    (noE27_of_not_dvd (not_dvd_card_alternatingGroup_le_eight hn5 hn8)))
+    (noE27_of_not_dvd (not_dvd_card_alt hn5 hn8)))
 
 theorem rowSEpsOf_eight_SL5 : RowSEpsOf (projSL 5 (GaloisField 2 1)) :=
   fun _ _ _ hs hna ⟨e⟩ => noCfgSEps_of_autNoE27
@@ -252,7 +257,7 @@ theorem rowSEpsOf_seven_Tits : ∀ ht : TauCeti.LieTypeIndex.tits.Valid,
     CFSG.SectionRank.reeTitsModel_of_mulEquiv e (Census.bridgeExceptional46.tits ht)
   refine noCfgSEps_of_autNoE27 (autNoE27_of_noE27
     (CFSG.Quasithin.A318P.not_dvd_outer_tits hm Nat.prime_three (by norm_num))
-    (center_eq_bot_of_isSimpleGroup hs hna) fun D hD => ?_)
+    (center_eq_bot_of_simple' hs hna) fun D hD => ?_)
   refine CFSG.HardMathSupport.Timmesfeld.CrossChar.no_elemAbelian27_cat_tits ht
     (E := D.map e.toMonoidHom) ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩ ?_
   · obtain ⟨_, ⟨x, hx, rfl⟩⟩ := a

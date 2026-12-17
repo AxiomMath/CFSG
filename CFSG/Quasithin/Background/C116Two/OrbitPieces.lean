@@ -90,7 +90,7 @@ theorem card_fixed_orbitW_le {H T V L A : Subgroup G} (h : Ctx H T V L) (hAT : A
   have h2 := fixedPts_inf_centralizer_le h hAT
   have h3 := fixModZ_inf_eq (A := A) hL
   have hYK : ∀ y ∈ Y, ∀ k ∈ K, y * k = k * y := fun y hy k hk =>
-    Subgroup.mem_centralizer_iff.mp hk.2 y (blockU_le_left L hy.1)
+    Subgroup.mem_centralizer_iff.mp hk.2 y (HardMathSupport.Curtis.Proving.blockU_le_L L hy.1)
   have h4 := card_mul_le_of_le_sup hYK h1
   rw [h3] at h4
   have h5 : Nat.card ↥((orbitW A L ⊓ Subgroup.centralizer (A : Set G)) ⊓ K) ≤

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Basic
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.CentralLift
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Lemma126
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -26,7 +28,7 @@ theorem noncentralWitness_three {K : Type} [Group K] [Finite K] {q k : ℕ} (hq 
   obtain ⟨E', hE'card, -, hE'E⟩ :=
     Sylow.exists_subgroup_card_pow_prime_le_le hq (H := ⊥) (L := E) (n := 3)
       (by simp) hdvd bot_le
-  exact ⟨E', isElemAbelian_mono hE hE'E, hE'card, T, hT2, hTnc, hE'E.trans hET⟩
+  exact ⟨E', MovingAround.l1110_isElemAbelian_of_le hE hE'E, hE'card, T, hT2, hTnc, hE'E.trans hET⟩
 
 theorem exists_isLabel_of_hasLabel {K : Type} [Group K] (h : HasLabel K (fun _ => True)) :
     ∃ lab, Rk2IsLabel K lab := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Timmesfeld75.L2Swap
 public import CFSG.CGT.Timmesfeld75.L2Real
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,10 +13,6 @@ open scoped MatrixGroups
 open CFSG.Open
 
 section Generic
-
-theorem orderOf_conj_eq_orderOf {G : Type*} [Group G] (g z : G) :
-    orderOf (g * z * g⁻¹) = orderOf z :=
-  (SemiconjBy.orderOf_eq g (by unfold SemiconjBy; group)).symm
 
 end Generic
 
@@ -65,7 +63,7 @@ theorem exists_swap_orderOf_three_utri {s : F} (hs : s ≠ 0) {g : SL(2, F)} (hg
       exact inv_ne_zero hs'0
     have h3 := orderOf_utriElt_inv_mul_of_mul_self_eq_one ht₀ hc
     rw [h10, inv_inv] at h3
-    rw [e, orderOf_conj_eq_orderOf, h3]
+    rw [e, Monster.GMS.orderOf_conj_aux, h3]
 
 end Matrix
 

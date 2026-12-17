@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.E64
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Basic
 
 public section
 
@@ -39,12 +40,6 @@ theorem isAddPerm_of_mem_inducedGroup (hι : Function.Injective ι) {g : Equiv.P
     rw [← hn (x + y), coordElt_add, coordElt_add, ← hn x, ← hn y]
     group
   exact Multiplicative.ofAdd.injective (hι h1)
-
-private lemma coordElt_injective (hι : Function.Injective ι) :
-    Function.Injective (coordElt ι) := by
-  intro u v huv
-  have h : Multiplicative.ofAdd u = Multiplicative.ofAdd v := hι huv
-  simpa using congrArg Multiplicative.toAdd h
 
 private noncomputable def normalizerInducedPerm (hι : Function.Injective ι)
     (n : normalizer (ι.range : Set G)) : Equiv.Perm V6 :=

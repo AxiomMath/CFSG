@@ -399,15 +399,6 @@ private theorem s16t3_summand_one {N : Subgroup (MulAut W) → Subgroup W → Su
   exact (sup_eq_right.mpr (hZI 0)).symm.trans hsup'
 
 omit [Finite W] in
-private theorem s16t3_quasisimple_ne_bot {L : Subgroup (MulAut W)}
-    (hq : CFSG.Open.IsQuasisimple ↥L) : L ≠ ⊥ := by
-  intro hbot
-  have : Nontrivial (↥L ⧸ Subgroup.center ↥L) := hq.2.toNontrivial
-  have : Subsingleton ↥L := by rw [hbot]; infer_instance
-  have : Subsingleton (↥L ⧸ Subgroup.center ↥L) := Quot.Subsingleton
-  exact (not_subsingleton _) ‹Subsingleton _›
-
-omit [Finite W] in
 theorem SumOfNatShape.isIrrOn (hq : CFSG.Open.IsQuasisimple ↥L) (h : SumOfNatShape L U Z 1) :
     IsIrrOn L U Z := by
   rcases h with ⟨n, hSL | hSp | hOp | hOm | hAlt⟩
@@ -494,7 +485,7 @@ theorem SumOfNatShape.isIrrOn (hq : CFSG.Open.IsQuasisimple ↥L) (h : SumOfNatS
     obtain ⟨I, hZI, hIU, hN⟩ := s16t3_summand_one hsum
     subst U
     obtain ⟨π, hπ⟩ := hN
-    exact s16t3_isIrrOn_altDn (n := n) (by have := s16k_five_le_of_isAlt hq hIs; omega) hπ
+    exact s16t3_isIrrOn_altDn (n := n) (by have := s16h_five_le_of_isAlt hq hIs; omega) hπ
 
 omit [Finite W] in
 theorem SumOfNatShape.eq_one_of_trivial (hq : CFSG.Open.IsQuasisimple ↥L)
@@ -540,7 +531,7 @@ theorem SumOfNatShape.eq_one_of_trivial (hq : CFSG.Open.IsQuasisimple ↥L)
     subst U
     obtain ⟨π, hπ⟩ := hN
     exact s16t3_eq_one_of_trivial_of_model
-      (CFSG.Quasithin.FFC.altDn_faithful (n := n) (by have := s16k_five_le_of_isAlt hq hIs; omega))
+      (CFSG.Quasithin.FFC.altDn_faithful (n := n) (by have := s16h_five_le_of_isAlt hq hIs; omega))
       hπ hl htriv
 
 omit [Finite W] in
@@ -621,7 +612,7 @@ theorem SumOfNatShape.eight_mul_card_le (hq : CFSG.Open.IsQuasisimple ↥L)
     obtain ⟨I, hZI, hIU, hN⟩ := s16t3_summand_one hsum
     subst U
     obtain ⟨π, hπ⟩ := hN
-    have hn5 := s16k_five_le_of_isAlt hq hIs
+    have hn5 := s16h_five_le_of_isAlt hq hIs
     have hn0 : 0 < n := by omega
     obtain ⟨β', hβs, hβk, -⟩ := s16t3_alt_exists_beta hn0 hπ
     exact s16t3_card_of_quotient hβs hβk hZI (s16t3_card_altHeart hn5)

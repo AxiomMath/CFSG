@@ -11,6 +11,8 @@ import Mathlib.GroupTheory.IndexNormal
 import Mathlib.GroupTheory.IsSubnormal
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.Order.Preorder.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -262,15 +264,6 @@ public lemma CFSG.piCore_map_subtype_subgroupOf (π : Set Nat.Primes) (H : Subgr
       (H := piCore π ↥H) (f := H.subtype) H.subtype_injective
 
 omit [Finite G] in
-public lemma CFSG.le_centralizer_of_le_centralizer {A S : Subgroup G}
-    (hSC : S ≤ Subgroup.centralizer (A : Set G)) :
-    A ≤ Subgroup.centralizer (S : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_centralizer_iff]
-  intro s hs
-  exact (Subgroup.mem_centralizer_iff.mp (hSC hs) a ha).symm
-
-omit [Finite G] in
 public lemma CFSG.eq_bot_of_isPiSubgroup_map_of_isPiGroup
     {π : Set Nat.Primes} {G' : Type*} [Group G'] [Finite G']
     {K : Subgroup G} (hK : IsPiSubgroup (G := G) πᶜ K)
@@ -337,11 +330,11 @@ public lemma CFSG.le_section7K_of_le_centralizer_isPiSubgroup [IsMinCE G]
     refine ⟨⟨x, hSC hx⟩, ?_, rfl⟩
     exact Subgroup.le_normalClosure (H := Ssub) hx
   have hA_le_centS : A ≤ Subgroup.centralizer (S : Set G) :=
-    le_centralizer_of_le_centralizer hSC
+    CFSG.le_centralizer_comm hSC
   have hA_le_normS : A ≤ Subgroup.normalizer (S : Set G) :=
     hA_le_centS.trans (centralizer_le_normalizer S)
   have hA_le_centLmap : A ≤ Subgroup.centralizer (Lmap : Set G) :=
-    le_centralizer_of_le_centralizer hLmap_le_C
+    CFSG.le_centralizer_comm hLmap_le_C
   have hA_le_normLmap : A ≤ Subgroup.normalizer (Lmap : Set G) :=
     hA_le_centLmap.trans (centralizer_le_normalizer Lmap)
   have hA_le_Y : A ≤ Y := le_sup_left
@@ -732,5 +725,131 @@ public lemma CFSG.inf_le_piCoreIn_of_hypothesis
 public lemma CFSG.solvable_of_proper_subgroup [IsMinCE G] {H : Subgroup G} (hHproper : H ≠ ⊤) :
     Group.IsSolvable H :=
   IsMinCE.proper_subgroups_solvable H (lt_top_iff_ne_top.mpr hHproper)
+
+end
+
+section
+open CFSG
+open scoped Pointwise commutatorElement
+variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
+
+end
+
+section
+
+public theorem CFSG.le_normalizer_piCoreIn_of_le_normalizer
+    {G : Type*} [Group G] [Finite G] {π : Set Nat.Primes} {H P : Subgroup G}
+    (hPH : P ≤ Subgroup.normalizer (H : Set G)) :
+    P ≤ Subgroup.normalizer (piCoreIn π H : Set G) := by
+  have hpi_le_H : piCoreIn π H ≤ H := piCoreIn_le (G := G) π H
+  have hsub_eq : (piCoreIn π H).subgroupOf H = piCore π ↥H := by
+    simpa using piCore_map_subtype_subgroupOf (G := G) π H
+  have hsub_char : ((piCoreIn π H).subgroupOf H).Characteristic := by
+    rw [hsub_eq]
+    exact piCore_characteristic (G := ↥H) π
+  refine subgroup_le_normalizer_of_conj_mem (piCoreIn π H) P ?_
+  intro p x hx
+  let pH : Subgroup.normalizer (H : Set G) := ⟨p, hPH p.property⟩
+  let xH : H := ⟨x, hpi_le_H hx⟩
+  have hxH : xH ∈ (piCoreIn π H).subgroupOf H := by
+    change x ∈ piCoreIn π H
+    exact hx
+  have hfix :
+      Subgroup.comap (Subgroup.normalizerMonoidHom H pH).toMonoidHom ((piCoreIn π H).subgroupOf H) =
+        (piCoreIn π H).subgroupOf H :=
+    hsub_char.fixed (Subgroup.normalizerMonoidHom H pH)
+  have hxComap :
+      xH ∈
+        Subgroup.comap (Subgroup.normalizerMonoidHom H pH).toMonoidHom
+          ((piCoreIn π H).subgroupOf H) := by
+    rw [hfix]
+    exact hxH
+  have hxImage :
+      (Subgroup.normalizerMonoidHom H pH) xH ∈ (piCoreIn π H).subgroupOf H := hxComap
+  change (p : G) * x * (p : G)⁻¹ ∈ piCoreIn π H at hxImage
+  simpa [pH, xH, mul_assoc, Subgroup.normalizerMonoidHom_apply_apply_coe] using hxImage
+
+end
+
+section
+open CFSG
+open scoped Pointwise commutatorElement
+variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
+
+omit [Finite G] [IsMinCE G] in
+public theorem CFSG.section15_ambientDerived_subgroupOf_eq
+    {M : Subgroup G} :
+    (ambientDerivedSubgroup M).subgroupOf M = derivedSubgroup M := by
+  ext x
+  constructor
+  · intro hx
+    change (x : G) ∈ ambientDerivedSubgroup M at hx
+    rcases Subgroup.mem_map.mp hx with ⟨y, hy, hyx⟩
+    have hy_eq : y = x := by
+      apply Subtype.ext
+      simpa using hyx
+    simpa [hy_eq] using hy
+  · intro hx
+    change (x : G) ∈ ambientDerivedSubgroup M
+    exact Subgroup.mem_map_of_mem M.subtype hx
+
+end
+
+section
+open CFSG
+open scoped Pointwise commutatorElement
+variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
+
+omit [Group G] [Finite G] [IsMinCE G] in
+public theorem CFSG.section10_piCore_mono
+    {H : Type*} [Group H] [Finite H] {π ρ : Set Nat.Primes}
+    (hπρ : π ⊆ ρ) :
+    piCore π H ≤ piCore ρ H := by
+  have hπ : IsPiSubgroup (G := H) π (piCore π H) :=
+    piCore_isPiSubgroup (G := H) π
+  have hρ : IsPiSubgroup (G := H) ρ (piCore π H) := by
+    intro p hp
+    exact hπρ (hπ p hp)
+  have hmem :
+      piCore π H ∈
+        ({K : Subgroup H | K.Normal ∧ IsPiSubgroup (G := H) ρ K} : Set (Subgroup H)) :=
+    ⟨inferInstance, hρ⟩
+  exact le_sSup hmem
+
+end
+
+section
+open CFSG
+open scoped Pointwise commutatorElement
+variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
+
+omit [Finite G] [IsMinCE G] in
+public theorem CFSG.section15_ambientDerived_eq_bot_of_isMulCommutative
+    {M : Subgroup G} (hMcomm : IsMulCommutative M) :
+    ambientDerivedSubgroup M = ⊥ := by
+  classical
+  let : IsMulCommutative M := hMcomm
+  let : CommGroup M := IsMulCommutative.instCommGroup
+  have htop_le_cent :
+      (⊤ : Subgroup M) ≤ Subgroup.centralizer (((⊤ : Subgroup M) : Set M)) := by
+    intro x _hx
+    rw [Subgroup.mem_centralizer_iff]
+    intro y _hy
+    exact mul_comm y x
+  have htop_comm_bot : ⁅(⊤ : Subgroup M), (⊤ : Subgroup M)⁆ = ⊥ :=
+    (Subgroup.commutator_eq_bot_iff_le_centralizer).2 htop_le_cent
+  have hcomm_bot : _root_.commutator M = ⊥ := by
+    simpa [_root_.commutator_def] using htop_comm_bot
+  apply bot_unique
+  intro x hx
+  rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
+  have hycomm : y ∈ _root_.commutator M := by
+    change y ∈ Subgroup.derivedSeries M 1 at hy
+    rwa [Subgroup.derivedSeries_one] at hy
+  have hybot : y ∈ (⊥ : Subgroup M) := by
+    rwa [hcomm_bot] at hycomm
+  have hyone : y = 1 := by
+    simpa using hybot
+  simp [hyone]
 
 end

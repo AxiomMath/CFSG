@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.WeakClosure81.W183Br1ShapeAux1
 import CFSG.LocalAnalysis.WeakClosure81.W18T189FourBridge
 import CFSG.Adapters.StatedClassicalUnitaryOrders
 import CFSG.Goldschmidt.Steps.G63Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -33,50 +34,11 @@ private theorem w183_exists_mul_ne_of_isU3_two {X : Type} [Group X] (h : IsU3 X 
   rw [hcard] at hp
   norm_num at hp
 
-private theorem w183_quasisimple_of_simple {X : Type} [Group X]
-    (hs : IsSimpleGroup X) (hnab : ∃ a b : X, a * b ≠ b * a) :
-    CFSG.Open.IsQuasisimple X := by
-  have hcenter : Subgroup.center X = ⊥ := w183_center_eq_bot_of_simple hs hnab
-  refine ⟨?_, ?_⟩
-  · rcases hs.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      have := (commutator_eq_bot_iff X).mp h
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab (mul_comm a b)
-    · exact h
-  · have e : X ⧸ Subgroup.center X ≃* X :=
-      (QuotientGroup.quotientMulEquivOfEq hcenter).trans QuotientGroup.quotientBot
-    exact e.isSimpleGroup
-
-private theorem w183_component_cover_of_simple {W : Type} [Group W] {Y L : Subgroup W}
-    (hLY : L ≤ Y) (hLn : (L.subgroupOf Y).Normal)
-    (hsimple : IsSimpleGroup ↥L) (hnab : ∃ a b : ↥L, a * b ≠ b * a) :
-    CFSG.Open.IsComponentOf (L.subgroupOf Y) ⊤ ∧ CoverOf ↥(L.subgroupOf Y) ↥L := by
-  have := hsimple
-  have hqL : CFSG.Open.IsQuasisimple ↥L := w183_quasisimple_of_simple hsimple hnab
-  have hqL' : CFSG.Open.IsQuasisimple ↥(L.subgroupOf Y) :=
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLY) hqL
-  have hsimpleL' : IsSimpleGroup ↥(L.subgroupOf Y) :=
-    (Subgroup.subgroupOfEquivOfLe hLY).isSimpleGroup
-  have hnabL' : ∃ a b : ↥(L.subgroupOf Y), a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := hnab
-    refine ⟨(Subgroup.subgroupOfEquivOfLe hLY).symm a,
-      (Subgroup.subgroupOfEquivOfLe hLY).symm b, ?_⟩
-    intro h
-    exact hab (by simpa using congrArg (Subgroup.subgroupOfEquivOfLe hLY) h)
-  have hcenterL' : Subgroup.center ↥(L.subgroupOf Y) = ⊥ :=
-    w183_center_eq_bot_of_simple hsimpleL' hnabL'
-  refine ⟨⟨le_top, ?_, hqL'⟩, hqL', ⟨?_⟩⟩
-  · exact CFSG.Open.IsSubnormal.step le_top (hLn.subgroupOf ⊤)
-      (CFSG.Open.IsSubnormal.refl ⊤)
-  · exact ((QuotientGroup.quotientMulEquivOfEq hcenterL').trans
-      QuotientGroup.quotientBot).trans (Subgroup.subgroupOfEquivOfLe hLY)
-
 private theorem w183_exists_card_four_le_of_mem {X : Type} [Group X] [Finite X]
     {D : Subgroup X} (hel : IsElemAbelian 2 D) (h8 : 8 ≤ Nat.card D) {d : X} (hd : d ∈ D) :
     ∃ A : Subgroup X, A ≤ D ∧ Nat.card A = 4 ∧ d ∈ A := by
   by_cases hd1 : d = 1
-  · obtain ⟨B, hBD, hB4⟩ := exists_subgroup_card_four (A := D) hel.isPGroup (by omega)
+  · obtain ⟨B, hBD, hB4⟩ := exists_subgroup_card_four (B := D) hel.isPGroup (by omega)
     exact ⟨B, hBD, hB4, by rw [hd1]; exact B.one_mem⟩
   · have hd2 : d ^ 2 = 1 := hel.2 d hd
     have hcardd : Nat.card (Subgroup.zpowers d) = 2 := by
@@ -171,7 +133,7 @@ theorem br1_rank_false_one (hrk : FinRk2) (hU : FinRkU34) (h65f : Asch6_5Four)
         exact le_top
       have hodd : Odd (Nat.card ↥(Subgroup.center ↥(L.subgroupOf Y))) := by
         have hcenter : Subgroup.center ↥(L.subgroupOf Y) = ⊥ :=
-          w183_center_eq_bot_of_simple hsimple' hnab'
+          center_eq_bot_of_simple' hsimple' hnab'
         rw [hcenter, Subgroup.card_bot]
         norm_num
       have hinner := h65f ↥Y (Multiplicative V) (multiplicative_sq_eq_one (W := V)) (repOf Y)

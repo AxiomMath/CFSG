@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Constrained
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Closed
 public import CFSG.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,12 +19,6 @@ theorem eq_one_of_odd_orderOf_of_mem {Y : Type*} [Group Y] {P : Subgroup Y}
   have h2 : orderOf a ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h1
   have h3 : Nat.Coprime (orderOf a) (2 ^ k) := (Nat.coprime_two_right.mpr hao).pow_right k
   exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd h3 h2)
-
-theorem odd_orderOf_of_mem_odd {X : Type*} [Group X] [Finite X] {D : Subgroup X}
-    (hD : Odd (Nat.card D)) {d : X} (hd : d ∈ D) : Odd (orderOf d) := by
-  have h1 : orderOf (⟨d, hd⟩ : D) ∣ Nat.card D := orderOf_dvd_natCard _
-  rw [Subgroup.orderOf_mk] at h1
-  exact Odd.of_dvd_nat hD h1
 
 theorem odd_le_pPrimeCore_of_twoConstrained {X : Type} [Group X] [Finite X]
     (hAB : IG_11_7) (hX : IsTwoConstrained X) {D : Subgroup X} (hD : Odd (Nat.card D))
@@ -39,7 +35,7 @@ theorem odd_le_pPrimeCore_of_twoConstrained {X : Type} [Group X] [Finite X]
   have hz2 : z ^ 2 = 1 := by
     have := pow_orderOf_eq_one z
     rwa [hz] at this
-  have hDodd : ∀ d ∈ D, Odd (orderOf d) := fun d hd => odd_orderOf_of_mem_odd hD hd
+  have hDodd : ∀ d ∈ D, Odd (orderOf d) := fun d hd => ClassicalInvolution.Q3.PhilipHall.Frame.TwinExitPf12.odd_orderOf_of_mem_odd hD hd
   set A : Subgroup (X ⧸ O) := D.map π with hA
   set B : Subgroup (X ⧸ O) := zpowers (π z) with hB
   have hBp : IsPGroup 2 B := by
@@ -106,28 +102,6 @@ theorem odd_le_pPrimeCore_of_twoConstrained {X : Type} [Group X] [Finite X]
   have h2 : π d = 1 :=
     eq_one_of_odd_orderOf_of_mem hPp (Odd.of_dvd_nat (hDodd d hd) (orderOf_map_dvd π d)) h1
   exact (QuotientGroup.eq_one_iff d).mp h2
-
-theorem pPrimeCoreOf_norm {G : Type} [Group G] {H : Subgroup G} {m : G} (hm : m ∈ H) {x : G}
-    (hx : x ∈ pPrimeCoreOf 2 H) : m * x * m⁻¹ ∈ pPrimeCoreOf 2 H := by
-  obtain ⟨x', hx', rfl⟩ := hx
-  exact ⟨⟨m, hm⟩ * x' * ⟨m, hm⟩⁻¹, (pPrimeCore_normal (p := 2) (G := ↥H)).conj_mem x' hx' ⟨m, hm⟩,
-    by simp⟩
-
-theorem le_normalizer_pPrimeCoreOf {G : Type} [Group G] (H : Subgroup G) :
-    H ≤ normalizer (pPrimeCoreOf 2 H : Set G) := fun m hm => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  exact ⟨fun hy => pPrimeCoreOf_norm hm hy, fun hy => by
-    have := pPrimeCoreOf_norm (H.inv_mem hm) hy
-    simpa [mul_assoc] using this⟩
-
-theorem odd_card_pPrimeCoreOf' {G : Type} [Group G] [Finite G] (H : Subgroup G) :
-    Odd (Nat.card ↥(pPrimeCoreOf 2 H)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : Nat.card ↥(pPrimeCoreOf 2 H) = Nat.card ↥(pPrimeCore 2 ↥H) :=
-    Subgroup.card_map_of_injective H.subtype_injective
-  rw [h1]
-  exact Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := ↥H))
 
 theorem isTwoConstrained_of_pLayerOf_eq_bot {G : Type} [Group G] [Finite G] {M : Subgroup G}
     (h : pLayerOf 2 M = ⊥) : IsTwoConstrained ↥M := by

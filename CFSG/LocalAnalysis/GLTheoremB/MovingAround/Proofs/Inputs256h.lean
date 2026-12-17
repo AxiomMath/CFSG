@@ -151,6 +151,14 @@ import CFSG.RankThree.PartOne.S15K.FixedWitt
 import CFSG.RankThree.PartOne.S15K.LayerModel
 import CFSG.RankThree.PartOne.SEITZ2.OmegaSetup
 import Certificates.Certificate81002
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -221,7 +229,7 @@ theorem unitary_card_le_five {S : Type} [Group S] [Finite S] (r : ℕ) (q : TauC
   have hC : IsPrimeFormGram (1 : GL (Fin (r + 1)) F) := isPrimeFormGram_idGram
   have hβ' : MulAut.congr e' α ^ 3 = 1 := by rw [← map_pow, hα, map_one]
   have hK1 := InputsL33.isComponentOf_map_congr e' hK
-  have hL1 := Claims1110h.a5Center_map e' hL
+  have hL1 := a5Center_map e' hL
   obtain ⟨-, -, hker1, -, -, -, -, hkerD, -, -, -⟩ :=
     unitary_prime_form_full_semilinear_realization h hC hn3 hq'
   by_cases hσ : primeFormFieldFactor h hC hn3 hq' (MulAut.congr e' α) = 1
@@ -247,12 +255,12 @@ theorem unitary_card_le_five {S : Type} [Group S] [Finite S] (r : ℕ) (q : TauC
     have hσp : orderOf (primeFormFieldFactor h hC hn3 hq' (MulAut.congr e' α)) = 3 :=
       orderOf_eq_prime (by rw [← map_pow, hβ', map_one]) hσ
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
-      CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.unitary_prime_descent_char h hn3 hq' hp3
+      RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn3 hq' hp3
         (by norm_num) (MulAut.congr e' α) hord _ rfl hσp
     have hK2 := InputsL33.isComponentOf_map_congr
       ((primeFormConjHom h (idGram F (r + 1)) M)⁻¹ : MulAut _) hK1
-    rw [InputsL33.congr_self_eq, inv_inv, hM] at hK2
-    have hL2 := Claims1110h.a5Center_map
+    rw [mulAut_congr_eq, inv_inv, hM] at hK2
+    have hL2 := a5Center_map
       ((primeFormConjHom h (idGram F (r + 1)) M)⁻¹ : MulAut _) hL1
     obtain ⟨-, g, hg, hgk⟩ :=
       unitary_fieldAut_components h hn3 hC hp3 (by norm_num) hσp _ hK2
@@ -304,7 +312,7 @@ theorem not_a5_of_equiv_sl_two {E : Type} [Field E] [Finite E] (hE : 8 ≤ Nat.c
     {G : Type} [Group G] (e : Matrix.SpecialLinearGroup (Fin 2) E ≃* G) :
     ¬ Nonempty ((G ⧸ Subgroup.center G) ≃* alternatingGroup (Fin 5)) := fun hL => by
   have := (Claims1110h.sl_a5 le_rfl e.toMonoidHom e.surjective
-    (InputsL33c.ker_mulEquiv_le_center e) hL).2
+    (ker_mulEquiv_le_center e) hL).2
   omega
 
 theorem sp_a5_false {K : Type} [Field K] [Finite K] {s : ℕ} (hs : 2 ≤ s)
@@ -319,7 +327,7 @@ theorem sp_a5_false {K : Type} [Field K] [Finite K] {s : ℕ} (hs : 2 ≤ s)
     exact CFSG.LocalAnalysis.ComponentInitial.card_spScalars_eq_gcd K (by omega)
   have hcard : Nat.card (StatedSp s K) = 60 * Nat.gcd 2 (Nat.card K - 1) := by
     rw [(Subgroup.center (StatedSp s K)).card_eq_card_quotient_mul_card_subgroup,
-      Nat.card_congr (e.trans eA).toEquiv, Claims1110h.card_alt_five, hZ]
+      Nat.card_congr (e.trans eA).toEquiv, card_alternatingGroup_fin_five, hZ]
   have hdvd : Nat.card K ^ (s ^ 2) ∣ 60 * Nat.gcd 2 (Nat.card K - 1) := by
     rw [← hcard, CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp]
     exact Dvd.intro _ rfl
@@ -344,7 +352,7 @@ theorem not_a5_of_center_eq_bot {X : Type*} [Group X] (hZ : Subgroup.center X = 
     (hX : Nat.card X ≠ 60) : ¬ Nonempty ((X ⧸ Subgroup.center X) ≃* alternatingGroup (Fin 5)) :=
   fun ⟨e⟩ => hX (by
     rw [← Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
-      QuotientGroup.quotientBot).toEquiv, Nat.card_congr e.toEquiv, Claims1110h.card_alt_five])
+      QuotientGroup.quotientBot).toEquiv, Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five])
 
 theorem five_dvd_card_of_a5 {T : Type*} [Group T] [Finite T]
     (hA : Nonempty ((T ⧸ Subgroup.center T) ≃* alternatingGroup (Fin 5))) : 5 ∣ Nat.card T :=
@@ -436,13 +444,13 @@ theorem a5Good_statedSp {K : Type} [Field K] [Finite K] (hK8 : 8 ≤ Nat.card K)
       (CFSG.ClassicalInvolution.Models.SymplecticPairs.longBlockEquivOne K)
   · intro hL
     exact sp_a5_false hs2 hq (MulEquiv.refl _).toMonoidHom (MulEquiv.refl _).surjective
-      (InputsL33c.ker_mulEquiv_le_center _) hL
+      (ker_mulEquiv_le_center _) hL
 
 theorem a5Good_matrixGL {E : Type} [Field E] [Finite E] (h8 : 8 ≤ Nat.card E) (m : ℕ) :
     A5Good (Matrix.GeneralLinearGroup (Fin m) E) := by
   by_cases hm : 2 ≤ m
   · have h4' : ∃ s : Finset E, s.card = 4 :=
-      CFSG.RankThree.PartOne.KCSpIsotypic.exists_finset_card_four_of_card (by omega)
+      exists_finset_card_four_of_le (by omega)
     have hSL : CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin m) E) :=
       CFSG.RankThree.PartOne.KCUnitary.isQuasisimple_SL hm (Or.inr h4')
     let eK : Matrix.SpecialLinearGroup (Fin m) E ≃* ↥(Matrix.GeneralLinearGroup.det :
@@ -450,10 +458,10 @@ theorem a5Good_matrixGL {E : Type} [Field E] [Finite E] (h8 : 8 ≤ Nat.card E) 
     have hkq : CFSG.IsQuasisimple ↥(Matrix.GeneralLinearGroup.det :
         Matrix.GeneralLinearGroup (Fin m) E →* Eˣ).ker :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv eK hSL
-    refine a5Good_of_commutator_eq _ (InputsL33c.commutator_eq_ker_of_perfect _ hkq.1) hkq
+    refine a5Good_of_commutator_eq _ (commutator_eq_ker_of_perfect _ hkq.1) hkq
       fun hL => ?_
     have := (Claims1110h.sl_a5 hm eK.toMonoidHom eK.surjective
-      (InputsL33c.ker_mulEquiv_le_center eK) hL).2
+      (ker_mulEquiv_le_center eK) hL).2
     omega
   · right
     have hsub : Subsingleton (Fin m) := by
@@ -485,7 +493,7 @@ theorem a5Good_sesqUnitaryGroup {ℓ g : ℕ} {E : Type} [Field E] (hE : Unitary
     have hcomm : commutator ↥(sesqUnitaryGroup Hf) =
         (sesqSpecialUnitaryGroup Hf).subgroupOf (sesqUnitaryGroup Hf) := by
       rw [← hker]
-      exact InputsL33c.commutator_eq_ker_of_perfect (CFSG.LinearGroups.unitaryDet Hf)
+      exact commutator_eq_ker_of_perfect (CFSG.LinearGroups.unitaryDet Hf)
         (by rw [hker]; exact hNq.1)
     refine a5Good_of_commutator_eq _ hcomm hNq fun hL => ?_
     have : Fact ℓ.Prime := ⟨hE.prime⟩
@@ -505,7 +513,7 @@ theorem a5Good_sesqUnitaryGroup {ℓ g : ℕ} {E : Type} [Field E] (hE : Unitary
         (eN.trans φ).trans (MulEquiv.subgroupCongr
           (CFSG.ClassicalGroups.UnitaryFlag.unitarySU_eq_gramSU hE _).symm)
       exact Claims1110h.su_a5_false hE h3 e3.symm.toMonoidHom e3.symm.surjective
-        (InputsL33c.ker_mulEquiv_le_center e3.symm) hL
+        (ker_mulEquiv_le_center e3.symm) hL
   · right
     refine Group.isSolvable_of_comm fun a b => Subtype.ext (Units.ext ?_)
     have := (CFSG.RankThree.PartOne.KCUnitary.End_commute_of_finrank_le_one (E := E) (W := W)
@@ -672,7 +680,7 @@ theorem noA5_fieldAut_sp {r : ℕ} (hr : 2 ≤ r) {K : Type} [Field K] [Finite K
       · exact absurd (Subgroup.center_eq_top_iff.1 h) (Group.IsPerfect.not_isMulCommutative _)
     have h1 := Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans
       QuotientGroup.quotientBot).toEquiv
-    rw [Nat.card_congr eA.toEquiv, Claims1110h.card_alt_five,
+    rw [Nat.card_congr eA.toEquiv, card_alternatingGroup_fin_five,
       card_commutator_statedSp_two_two hk2] at h1
     norm_num at h1
   · obtain ⟨hfd, hcover⟩ :=
@@ -714,7 +722,7 @@ theorem noA5_psp {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     CFSG.RankThree.PartOne.KCSpComm.mem_of_odd_orderOf_of_index_dvd_two _ hO.index_dvd hodd
   have hK1 := InputsL33.isComponentOf_map_congr e' hK
   intro hL
-  have hL1 := Claims1110h.a5Center_map e' hL
+  have hL1 := a5Center_map e' hL
   by_cases hD : MulAut.congr e' α ∈ spLinearAutGroup r k
   ·
     have : (CFSG.ComponentClassification.OuterAutomorphisms.inner
@@ -727,9 +735,9 @@ theorem noA5_psp {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
       Nat.prime_three (by norm_num) hD hβ'
     have hαs : α = MulAut.conj (e'.symm t) := by
       apply (MulAut.congr e').injective
-      rw [← ht, InputsL33c.congr_conj_apply, MulEquiv.apply_symm_apply]
+      rw [← ht, congr_conj', MulEquiv.apply_symm_apply]
     have hs3 : (e'.symm t) ^ 3 = 1 :=
-      InputsL33c.pow_eq_one_of_conj_pow (InputsL33c.center_eq_bot_of_simple hna)
+      pow_eq_one_of_conj_pow_d4cls (center_eq_bot_of_nonabelian hna)
         (by rw [← hαs]; exact hα)
     have ht3 : t ^ 3 = 1 := by
       have := congrArg e' hs3
@@ -745,11 +753,11 @@ theorem noA5_psp {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     have hord : orderOf (MulAut.congr e' α) = 3 := orderOf_eq_prime hβ' hne1
     obtain ⟨-, σ, hσ, h, -, hβeq⟩ := hO.descent 3 Nat.prime_three _ hE hD hord
     have hβφ : MulAut.congr (h⁻¹ : MulAut _) (MulAut.congr e' α) = fieldAut r k σ := by
-      rw [InputsL33.congr_self_eq, hβeq]
+      rw [mulAut_congr_eq, hβeq]
       group
     have hK2 := InputsL33.isComponentOf_map_congr (h⁻¹ : MulAut _) hK1
     rw [hβφ] at hK2
-    have hL2 := Claims1110h.a5Center_map (h⁻¹ : MulAut _) hL1
+    have hL2 := a5Center_map (h⁻¹ : MulAut _) hL1
     have hσ3 : σ ^ 3 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ
     exact noA5_fieldAut_sp hr σ (by decide) hσ3 _ hK2 hL2
 
@@ -801,33 +809,6 @@ open CFSG.RankThree.PartOne.KCOrthogonal (reciprocalPolynomial)
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem eq_two_and_eq_one_of_pow_eq_two {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hq : ℓ ^ f = 2) :
-    ℓ = 2 ∧ f = 1 := by
-  have h1 : ℓ ≤ ℓ ^ f := Nat.le_self_pow (by omega) ℓ
-  have hℓ2 : ℓ = 2 := by
-    have := hℓ.two_le
-    omega
-  subst hℓ2
-  refine ⟨rfl, ?_⟩
-  by_contra h
-  have : 2 ^ 2 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) (by omega)
-  omega
-
-theorem isSolvable_of_card_two_three {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (h : Nat.card G = 2 ^ a * 3 ^ b) : Group.IsSolvable G := by
-  have := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card]; exact h)
-
-theorem exists_noncomm_of_simple_of_not_prime {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hp : ¬ (Nat.card Q).Prime) : ∃ a b : Q, a * b ≠ b * a := by
-  by_contra h
-  have hc : ∀ a b : Q, a * b = b * a := fun a b => by
-    by_contra hab
-    exact h ⟨a, b, hab⟩
-  have : IsMulCommutative Q := ⟨⟨hc⟩⟩
-  exact hp ((Group.is_simple_iff_prime_card (α := Q)).1 inferInstance)
-
 theorem a5Good_statedSp_two [Finite K] (hK : Nat.card K = 2) {s : ℕ} (hs : 1 ≤ s) :
     A5Good (StatedSp s K) := by
   rcases (show s = 1 ∨ s = 2 ∨ 3 ≤ s by omega) with rfl | rfl | hs3
@@ -835,7 +816,7 @@ theorem a5Good_statedSp_two [Finite K] (hK : Nat.card K = 2) {s : ℕ} (hs : 1 �
     have hc : Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = 2 ^ 1 * 3 ^ 1 := by
       rw [CFSG.OrderReductions.LinearOrders.card_specialLinear K 2 (by norm_num), hK]
       decide
-    have := isSolvable_of_card_two_three hc
+    have := QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three hc
     exact Group.isSolvable_of_surjective
       (f := (CFSG.ClassicalInvolution.Models.SymplecticPairs.longBlockEquivOne K).toMonoidHom)
       (CFSG.ClassicalInvolution.Models.SymplecticPairs.longBlockEquivOne K).surjective
@@ -852,7 +833,7 @@ theorem a5Good_statedSp_two [Finite K] (hK : Nat.card K = 2) {s : ℕ} (hs : 1 �
   · have hq := CFSG.LieType.Universal.Symplectic.isQuasisimple s K hs (Or.inr (Or.inr ⟨hK, hs3⟩))
     refine a5Good_of_isQuasisimple hq fun hL => ?_
     exact sp_a5_false (by omega) hq (MulEquiv.refl _).toMonoidHom (MulEquiv.refl _).surjective
-      (InputsL33c.ker_mulEquiv_le_center _) hL
+      (ker_mulEquiv_le_center _) hL
 
 theorem a5Good_sesqUnitaryGroup_two {ℓ g : ℕ} {E : Type} [Field E] (hE : UnitaryFieldData ℓ g E)
     (hq : ℓ ^ g = 2) {W : Type} [AddCommGroup W] [Module E W] [FiniteDimensional E W]
@@ -875,7 +856,7 @@ theorem a5Good_sesqUnitaryGroup_two {ℓ g : ℕ} {E : Type} [Field E] (hE : Uni
     have hcomm : commutator ↥(sesqUnitaryGroup Hf) =
         (sesqSpecialUnitaryGroup Hf).subgroupOf (sesqUnitaryGroup Hf) := by
       rw [← hker]
-      exact InputsL33c.commutator_eq_ker_of_perfect (CFSG.LinearGroups.unitaryDet Hf)
+      exact commutator_eq_ker_of_perfect (CFSG.LinearGroups.unitaryDet Hf)
         (by rw [hker]; exact hNq.1)
     refine a5Good_of_commutator_eq _ hcomm hNq fun hL => ?_
     have : Fact ℓ.Prime := ⟨hE.prime⟩
@@ -888,7 +869,7 @@ theorem a5Good_sesqUnitaryGroup_two {ℓ g : ℕ} {E : Type} [Field E] (hE : Uni
       (eN.trans φ).trans (MulEquiv.subgroupCongr
         (CFSG.ClassicalGroups.UnitaryFlag.unitarySU_eq_gramSU hE _).symm)
     exact Claims1110h.su_a5_false hE (by omega) e3.symm.toMonoidHom e3.symm.surjective
-      (InputsL33c.ker_mulEquiv_le_center e3.symm) hL
+      (ker_mulEquiv_le_center e3.symm) hL
   · right
     by_cases hm2 : 2 ≤ Module.finrank E W
     · have key : ∀ m : ℕ, Module.finrank E W = m → 1 ≤ m →
@@ -900,13 +881,13 @@ theorem a5Good_sesqUnitaryGroup_two {ℓ g : ℕ} {E : Type} [Field E] (hE : Uni
       · have h18 : (Nat.card ↥(sesqUnitaryGroup Hf) : ℤ) = 18 := by
           rw [key 2 h (by norm_num)]
           decide
-        exact isSolvable_of_card_two_three (a := 1) (b := 2) (by
+        exact QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 1) (b := 2) (by
           have : Nat.card ↥(sesqUnitaryGroup Hf) = 18 := by exact_mod_cast h18
           rw [this]; norm_num)
       · have h648 : (Nat.card ↥(sesqUnitaryGroup Hf) : ℤ) = 648 := by
           rw [key 3 h (by norm_num)]
           decide
-        exact isSolvable_of_card_two_three (a := 3) (b := 4) (by
+        exact QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three (a := 3) (b := 4) (by
           have : Nat.card ↥(sesqUnitaryGroup Hf) = 648 := by exact_mod_cast h648
           rw [this]; norm_num)
     · refine Group.isSolvable_of_comm fun a b => Subtype.ext (Units.ext ?_)
@@ -1036,14 +1017,14 @@ theorem noA5_psp_two {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
   obtain ⟨x, hx⟩ :=
     CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_spInnerLift_eq hk2 hr3 (MulAut.congr e' α)
   have hZ : Subgroup.center (StatedProj (StatedSp r k)) = ⊥ := by
-    rw [← Subgroup.map_center_eq e', InputsL33c.center_eq_bot_of_simple hna, Subgroup.map_bot]
-  have hinj := CFSG.SeitzReduction.mulAut_conj_injective_of_center_eq_bot hZ
+    rw [← Subgroup.map_center_eq e', center_eq_bot_of_nonabelian hna, Subgroup.map_bot]
+  have hinj := conj_injective_of_center_bot hZ
   have hιinj := CFSG.HardMathSupport.Timmesfeld.CrossChar.ker_spInnerLift_eq_bot hk2 hr3 hinj
   have hx3 : x ^ 3 = 1 := hιinj (by rw [map_pow, ← hx, ← map_pow, hα, map_one, map_one])
   have hK1 := InputsL33.isComponentOf_map_congr e' hK₀
   rw [hx, CFSG.RankThree.PartOne.KCSpFull.spInnerLift_apply] at hK1
   intro hL
-  exact noA5_conj_sp_two hk2 hr3 x hx3 _ hK1 (Claims1110h.a5Center_map e' hL)
+  exact noA5_conj_sp_two hk2 hr3 x hx3 _ hK1 (a5Center_map e' hL)
 
 theorem noA5Comp_symplectic_two :
     NoA5CompOn fun d => (∃ r q, d.1 = TauCeti.LieTypeIndex.B r q) ∧
@@ -1059,7 +1040,7 @@ theorem noA5Comp_symplectic_two :
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
   have hdf : Inputs256c.defField (TauCeti.LieTypeIndex.B r q) = q.card := rfl
   rw [hdf] at hf2
-  have hq2 : q.p = 2 := (eq_two_and_eq_one_of_pow_eq_two q.prime_p q.exponent_pos
+  have hq2 : q.p = 2 := (prime_pow_eq_two q.prime_p q.exponent_pos
     (by rw [← TauCeti.PrimePower.card_def]; exact hf2)).1
   have hr3 : 3 ≤ r := by
     by_contra h
@@ -1115,7 +1096,7 @@ theorem minpoly_dvd_X_pow_sub_C_of_pow_scalar {K : Type} [Field K] {n p : ℕ} {
   refine minpoly.dvd K _ ?_
   have h1 : ((Matrix.GeneralLinearGroup.toLin a : LinearMap.GeneralLinearGroup K (Fin n → K)) :
       Module.End K (Fin n → K)) = Matrix.toLin' (a : Matrix (Fin n) (Fin n) K) := rfl
-  rw [map_sub, map_pow, aeval_X, aeval_C, h1, ← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val,
+  rw [map_sub, map_pow, aeval_X, aeval_C, h1, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val,
     hap]
   ext v i
   by_cases hi : i = v <;> simp [hi]
@@ -1162,7 +1143,7 @@ theorem good_block_a5_two (hq : ℓ ^ f = 2) (H : UnitaryPrimaryData hK.bar B x)
       have : Finite hE.fixedField := inferInstance
       have hcardF : Nat.card hE.fixedField = 2 ^ (a : K[X]).natDegree := by
         rw [hE.card_fixedField, hpow]
-      have hφ := InputsL33.ker_comp_mulEquiv_le_center (e.trans e2).symm g hker
+      have hφ := central_kernel_comp (e.trans e2).symm g hker
       obtain ⟨-, h45⟩ := Claims1110h.sl_a5 le_rfl (g.comp (e.trans e2).symm.toMonoidHom)
         (hg.comp (e.trans e2).symm.surjective) hφ hL
       rw [hcardF] at h45
@@ -1185,14 +1166,14 @@ theorem good_block_a5_two (hq : ℓ ^ f = 2) (H : UnitaryPrimaryData hK.bar B x)
             (primaryComponent (x : Module.End K V) (a : K[X])))) (AdjoinRoot (a : K[X]))))
           (fun i j => by rw [hb i j, Matrix.one_apply])
       let e4 := (e.trans e3).trans (MulEquiv.subgroupCongr (unitarySU_eq_gramSU hE _).symm)
-      have hφ := InputsL33.ker_comp_mulEquiv_le_center e4.symm g hker
+      have hφ := central_kernel_comp e4.symm g hker
       exact Claims1110h.su_a5_false (m := primaryMultiplicity (x : Module.End K V) (a : K[X])) hE hm
         (g.comp e4.symm.toMonoidHom) (hg.comp e4.symm.surjective) hφ hL
   · obtain ⟨e⟩ := nonempty_specialBlock_mulEquiv_SL (pairedPrimaryBlock H a (Ne.symm hself))
     have hcard : Nat.card (AdjoinRoot (a : K[X])) = 2 ^ (2 * (a : K[X]).natDegree) := by
       rw [natCard_adjoinRoot hK, show 2 * (f * (a : K[X]).natDegree) =
         f * (2 * (a : K[X]).natDegree) by ring, hpow]
-    have hφ := InputsL33.ker_comp_mulEquiv_le_center e.symm g hker
+    have hφ := central_kernel_comp e.symm g hker
     obtain ⟨-, h45⟩ := Claims1110h.sl_a5 hm2 (g.comp e.symm.toMonoidHom)
       (hg.comp e.symm.surjective) hφ hL
     rw [hcard] at h45
@@ -1230,7 +1211,7 @@ theorem unitary_inner_a5_two (hq : ℓ ^ f = 2)
   classical
   have := h.finite
   have hq2 : 2 ≤ ℓ ^ f := by rw [hq]
-  have hℓ := (eq_two_and_eq_one_of_pow_eq_two h.prime h.one_le hq).1
+  have hℓ := (prime_pow_eq_two h.prime h.one_le hq).1
   have H := primaryData_toLin' h A.2 Nat.prime_three (by omega) hA
   have hmin := minpoly_dvd_X_pow_sub_C_of_pow_scalar hA
   obtain ⟨a, ha⟩ := exists_good_primaryFactor_of_component hq2 A rfl H T hT
@@ -1288,7 +1269,7 @@ theorem unitary_noA5_two {S : Type} [Group S] [Finite S] (r : ℕ) (q : TauCeti.
   have hC : IsPrimeFormGram (1 : GL (Fin (r + 1)) F) := isPrimeFormGram_idGram
   have hβ' : MulAut.congr e' α ^ 3 = 1 := by rw [← map_pow, hα, map_one]
   have hK1 := InputsL33.isComponentOf_map_congr e' hK₀
-  have hL1 := Claims1110h.a5Center_map e' hL
+  have hL1 := a5Center_map e' hL
   obtain ⟨-, -, hker1, -, -, -, -, hkerD, -, -, -⟩ :=
     unitary_prime_form_full_semilinear_realization h hC hn3 hq'
   by_cases hσ : primeFormFieldFactor h hC hn3 hq' (MulAut.congr e' α) = 1
@@ -1309,12 +1290,12 @@ theorem unitary_noA5_two {S : Type} [Group S] [Finite S] (r : ℕ) (q : TauCeti.
     have hσp : orderOf (primeFormFieldFactor h hC hn3 hq' (MulAut.congr e' α)) = 3 :=
       orderOf_eq_prime (by rw [← map_pow, hβ', map_one]) hσ
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
-      CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.unitary_prime_descent_char h hn3 hq' hp3
+      RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn3 hq' hp3
         (by norm_num) (MulAut.congr e' α) hord _ rfl hσp
     have hK2 := InputsL33.isComponentOf_map_congr
       ((primeFormConjHom h (idGram F (r + 1)) M)⁻¹ : MulAut _) hK1
-    rw [InputsL33.congr_self_eq, inv_inv, hM] at hK2
-    have hL2 := Claims1110h.a5Center_map
+    rw [mulAut_congr_eq, inv_inv, hM] at hK2
+    have hL2 := a5Center_map
       ((primeFormConjHom h (idGram F (r + 1)) M)⁻¹ : MulAut _) hL1
     obtain ⟨-, g, hg, hgk⟩ :=
       unitary_fieldAut_components h hn3 hC hp3 (by norm_num) hσp _ hK2
@@ -1360,7 +1341,7 @@ theorem not_a5_of_range {G : Type} [Group G] {L : Subgroup G} (hL : CFSG.IsQuasi
     rw [MulEquiv.map_eq_one_iff]
     exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
   have hker : f.ker ≤ Subgroup.center S := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hSq
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hSq
       (MonoidHom.normal_ker ψ).isSubnormal with h | h
     · exfalso
       apply hnt
@@ -1408,7 +1389,7 @@ theorem large_noA5 (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
   have := OmegaAux.finite_orthDerived Q
   set O := TauCeti.QuadraticMap.orthogonalGroup Q with hO
   have h60 : Nat.card (↥(orthDerived Q) ⧸ Subgroup.center ↥(orthDerived Q)) = 60 := by
-    rw [Nat.card_congr e.toEquiv, Claims1110h.card_alt_five]
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   have hmul := (Subgroup.center ↥(orthDerived Q)).card_eq_card_quotient_mul_card_subgroup
   rw [h60] at hmul
   have hz2 : Nat.card ↥(Subgroup.center ↥(orthDerived Q)) ≤ 2 := by rw [hcenter]; exact hZ2
@@ -1499,7 +1480,7 @@ theorem large_noA5 (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
       have hev := CFSG.ComponentClassification.UnbalancedCatalog.even_finrank_of_charTwo Q hQ
       rw [hm] at hev
       exact (Nat.not_even_iff_odd.2 ⟨m, rfl⟩) hev
-    have hqo : Odd (Nat.card K) := CFSG.GroupTheory.WeirSylow.odd_card_of_ringChar_ne_two h2
+    have hqo : Odd (Nat.card K) := odd_natCard_of_ringChar_ne_two h2
     have hq3 : 3 ≤ Nat.card K := by
       obtain ⟨t, ht⟩ := hqo
       omega
@@ -1598,7 +1579,7 @@ theorem noA5_six_split [CharP K 2] (hQ : (QuadraticMap.polarBilin Q).Nondegenera
   refine not_a5_of_orthDerived_equiv e.symm hSq ?_ L hLn hL
   intro hA
   have := (Claims1110h.sl_a5 (m := 4) (by norm_num) (MulEquiv.refl _).toMonoidHom
-    (MulEquiv.refl _).surjective (InputsL33c.ker_mulEquiv_le_center _) hA).1
+    (MulEquiv.refl _).surjective (ker_mulEquiv_le_center _) hA).1
   omega
 
 theorem noA5_six_nonsplit [CharP K 2] (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
@@ -1640,7 +1621,7 @@ theorem noA5_six_nonsplit [CharP K 2] (hQ : (QuadraticMap.polarBilin Q).Nondegen
   refine not_a5_of_orthDerived_equiv e5 hSq ?_ L hLn hL
   intro hA
   exact Claims1110h.su_a5_false hU (by norm_num) (MulEquiv.refl _).toMonoidHom
-    (MulEquiv.refl _).surjective (InputsL33c.ker_mulEquiv_le_center _) hA
+    (MulEquiv.refl _).surjective (ker_mulEquiv_le_center _) hA
 
 theorem omega_noA5 [CharP K 2] (hK8 : 8 ≤ Nat.card K)
     (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
@@ -1697,7 +1678,7 @@ theorem omega_a5_two [CharP K 2] (hK2 : Nat.card K = 2)
       have : Finite (V ≃ₗ[K] V) := Finite.of_injective (fun e : V ≃ₗ[K] V => (e : V → V))
         fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
       infer_instance
-    have := isSolvable_of_card_two_three h72
+    have := QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three h72
     have : Group.IsSolvable ↥(orthDerived Q) :=
       Group.isSolvable_of_isSolvable_injective (OmegaAux.ιO_injective Q)
     have : Group.IsSolvable ↥L :=
@@ -1731,14 +1712,14 @@ theorem OrthA5.of_surj {H H' : Type} [Group H] [Group H'] (h : OrthA5 H)
   refine ⟨X, inferInstance, inferInstance, φ.comp f, hX, hφ.comp hf, ?_, hA⟩
   intro x hx
   have h1 : f x ∈ Subgroup.center H := hk hx
-  rw [← comap_center_of_surjective hX f hf hfk]
+  rw [← StandardType.u3main_comap_center_of_surjective hX f hf hfk]
   exact h1
 
 theorem OrthA5.of_quasisimple {H : Type} [Group H] [Finite H]
     (hq : CFSG.IsQuasisimple H)
     (hno : ¬ Nonempty ((H ⧸ Subgroup.center H) ≃* alternatingGroup (Fin 5))) : OrthA5 H :=
   ⟨H, inferInstance, inferInstance, (MulEquiv.refl H).toMonoidHom, hq.1.commutator_eq_top,
-    (MulEquiv.refl H).surjective, InputsL33c.ker_mulEquiv_le_center _, hno⟩
+    (MulEquiv.refl H).surjective, ker_mulEquiv_le_center _, hno⟩
 
 theorem OrthA5.not_a5 {H : Type} [Group H] (h : OrthA5 H) :
     ¬ Nonempty ((H ⧸ Subgroup.center H) ≃* alternatingGroup (Fin 5)) := by
@@ -1771,7 +1752,7 @@ theorem orthA5_specialBlock_paired {p : ℕ} {K : Type} [Field K] [Finite K]
     by_contra hlt
     have hpos := hx.primaryMultiplicity_pos hh
     have h1 : primaryMultiplicity x.toLinearMap h = 1 := by omega
-    exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
+    exact RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
   have h8 : 8 ≤ Nat.card (AdjoinRoot h) :=
     hK8.trans (Nat.card_le_card_of_injective _ (algebraMap K (AdjoinRoot h)).injective)
   let b : Module.Basis (Fin (primaryMultiplicity x.toLinearMap h)) (AdjoinRoot h)
@@ -1784,7 +1765,7 @@ theorem orthA5_specialBlock_paired {p : ℕ} {K : Type} [Field K] [Finite K]
   have hfin : Finite ↥(specialBlock Q x h) := Finite.of_equiv _ e₁.symm.toEquiv
   refine OrthA5.of_quasisimple hq fun hL => ?_
   have := (Claims1110h.sl_a5 hm e₁.symm.toMonoidHom e₁.symm.surjective
-    (InputsL33c.ker_mulEquiv_le_center _) hL).2
+    (ker_mulEquiv_le_center _) hL).2
   omega
 
 theorem orthA5_specialBlock_selfDual {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Type}
@@ -1846,7 +1827,7 @@ theorem orthA5_specialBlock_selfDual {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K
     by_contra hlt
     have hpos := hx.primaryMultiplicity_pos hh
     have h1 : primaryMultiplicity x.toLinearMap h = 1 := by omega
-    exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
+    exact RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
   have hfinV : Finite ↥(sesqSpecialUnitaryGroup B) := by
     have : Finite V := Module.finite_of_finite K
     have : Finite (V ≃ₗ[K] V) := Finite.of_injective (fun e : V ≃ₗ[K] V => (e : V → V))
@@ -1878,7 +1859,7 @@ theorem orthA5_specialBlock_selfDual {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K
       (e₂.trans (MulEquiv.subgroupCongr hS)).symm
     let e₄ := e₃.trans e₁.symm
     exact Claims1110h.su_a5_false hU hm3 e₄.toMonoidHom e₄.surjective
-      (InputsL33c.ker_mulEquiv_le_center _) hL
+      (ker_mulEquiv_le_center _) hL
 
 theorem orthA5_fixedFactor {p : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK8 : 8 ≤ Nat.card K) {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
@@ -2078,12 +2059,12 @@ theorem noA5_conj_omega {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {t : StatedLieT
   have hJ' : CFSG.Open.IsComponentOf (J.map (e : G →* ProjOrthDerived Q))
       (Subgroup.centralizer ({e a} : Set (ProjOrthDerived Q))) := by
     have h1 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hJ
-    rw [← hfix, congr_conj, fixSubgroup_conj_eq_centralizer] at h1
+    rw [← hfix, congr_conj_eq, HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at h1
     exact h1
   have hJL := orthA5_component hp hp2 hK8 hQ hT (by rw [hring]; omega) (e a)
     (by rw [← map_pow, ha, map_one]) _ hJ'
   intro hL
-  exact hJL.not_a5 (Claims1110h.a5Center_map e hL)
+  exact hJL.not_a5 (a5Center_map e hL)
 
 end OrthInner
 
@@ -2122,7 +2103,7 @@ theorem orthA5_specialBlock_paired_two {K : Type} [Field K] [Finite K]
     by_contra hlt
     have hpos := hx.primaryMultiplicity_pos hh
     have h1 : primaryMultiplicity x.toLinearMap h = 1 := by omega
-    exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
+    exact RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
   let b : Module.Basis (Fin (primaryMultiplicity x.toLinearMap h)) (AdjoinRoot h)
       (primaryComponent x.toLinearMap h) := Module.finBasisOfFinrankEq _ _ rfl
   let e₁ : ↥(specialBlock Q x h) ≃*
@@ -2133,7 +2114,7 @@ theorem orthA5_specialBlock_paired_two {K : Type} [Field K] [Finite K]
   have hfin : Finite ↥(specialBlock Q x h) := Finite.of_equiv _ e₁.symm.toEquiv
   refine OrthA5.of_quasisimple hq fun hL => ?_
   have h45 := (Claims1110h.sl_a5 hm e₁.symm.toMonoidHom e₁.symm.surjective
-    (InputsL33c.ker_mulEquiv_le_center _) hL).2
+    (ker_mulEquiv_le_center _) hL).2
   have hirr := irreducible_of_mem_primaryFactors hh
   have hcardE : Nat.card (AdjoinRoot h) = 2 ^ h.natDegree := by
     have hmod : Module.Finite K (AdjoinRoot h) := (AdjoinRoot.powerBasis hirr.ne_zero).finite
@@ -2213,7 +2194,7 @@ theorem orthA5_specialBlock_selfDual_two {K : Type} [Field K] [Finite K] (hK2 : 
     by_contra hlt
     have hpos := hx.primaryMultiplicity_pos hh
     have h1 : primaryMultiplicity x.toLinearMap h = 1 := by omega
-    exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
+    exact RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
   have hfinV : Finite ↥(sesqSpecialUnitaryGroup B) := by
     have : Finite V := Module.finite_of_finite K
     have : Finite (V ≃ₗ[K] V) := Finite.of_injective (fun e : V ≃ₗ[K] V => (e : V → V))
@@ -2231,7 +2212,7 @@ theorem orthA5_specialBlock_selfDual_two {K : Type} [Field K] [Finite K] (hK2 : 
     have : Finite ↥hU.fixedField := inferInstance
     have hcardF : Nat.card ↥hU.fixedField = 2 := by rw [hU.card_fixedField, hqd]
     have h45 := (Claims1110h.sl_a5 le_rfl (e₁.trans φ).symm.toMonoidHom (e₁.trans φ).symm.surjective
-      (InputsL33c.ker_mulEquiv_le_center _) hL).2
+      (ker_mulEquiv_le_center _) hL).2
     rw [hcardF] at h45
     omega
   ·
@@ -2249,7 +2230,7 @@ theorem orthA5_specialBlock_selfDual_two {K : Type} [Field K] [Finite K] (hK2 : 
       (e₂.trans (MulEquiv.subgroupCongr hS)).symm
     let e₄ := e₃.trans e₁.symm
     exact Claims1110h.su_a5_false hU hm3 e₄.toMonoidHom e₄.surjective
-      (InputsL33c.ker_mulEquiv_le_center _) hL
+      (ker_mulEquiv_le_center _) hL
 
 theorem orthA5_fixedFactor_two {p : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK2 : Nat.card K = 2) {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
@@ -2517,12 +2498,12 @@ theorem noA5_conj_projOrth_two {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
   have hJ' : CFSG.Open.IsComponentOf (J.map (e : G →* ProjOrthDerived Q))
       (Subgroup.centralizer ({e a} : Set (ProjOrthDerived Q))) := by
     have h1 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hJ
-    rw [← hfix, congr_conj, fixSubgroup_conj_eq_centralizer] at h1
+    rw [← hfix, congr_conj_eq, HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at h1
     exact h1
   intro hL
   rcases orthA5_component_two (K := ZMod 2) (Nat.card_zmod 2) hQ hT (e a)
       (by rw [← map_pow, ha, map_one]) _ hJ' with hJL | ⟨x, -, hx, h4, hns⟩
-  · exact hJL.not_a5 (Claims1110h.a5Center_map e hL)
+  · exact hJL.not_a5 (a5Center_map e hL)
   · exact hPi (hasFixedPointFreeOrder_of_fixedSpace_four hQ hstd hN hx.mem hx.pow_eq_one
       (fun v => mem_fixedSpace) h4 hns)
 
@@ -2575,7 +2556,7 @@ theorem noA5_omega_outer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {t : StatedLie
   rw [he] at hJ1
   have hJeq := hK _ hJ1
   intro hL
-  have hL1 := Claims1110h.a5Center_map e hL
+  have hL1 := a5Center_map e hL
   rw [hJeq] at hL1
   have : Finite k := Finite.of_injective (algebraMap k K) (algebraMap k K).injective
   let : Fintype k := Fintype.ofFinite k
@@ -2597,7 +2578,7 @@ theorem noA5_omega (hD4 : NoA5D4Outer) {S : Type} [Group S] [Finite S] [IsSimple
   by_cases hin : ∃ a : S, MulAut.conj a = α
   · obtain ⟨a, rfl⟩ := hin
     exact noA5_conj_omega Nat.prime_three (by norm_num) (Or.inr ht) hG hf8 a
-      (InputsL33c.pow_eq_one_of_conj_pow (InputsL33c.center_eq_bot_of_simple hna) hα) K hK
+      (pow_eq_one_of_conj_pow_d4cls (center_eq_bot_of_nonabelian hna) hα) K hK
   · have hout : ∀ a : S, MulAut.conj a ≠ α := fun a h => hin ⟨a, h⟩
     by_cases hd4 : t = .POmegaPlus ∧ n = 4
     · obtain ⟨rfl, rfl⟩ := hd4

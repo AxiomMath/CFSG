@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312ExtShapesBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermExt
 public import CFSG.Quasithin.Background.A312SporGen
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -34,8 +37,8 @@ theorem normal_card_three_le_center {Q : Type} [Group Q] [Finite Q] (hQ : commut
 theorem isHat_of_central_cover {Q : Type} [Group Q] [Finite Q] (hQ : commutator Q = ⊤)
     (σ : Q →* alternatingGroup (Fin 6)) (hσ : Function.Surjective σ) (hker : Nat.card σ.ker = 3) :
     IsHat Q (alternatingGroup (Fin 6)) := by
-  have hsimple := Seven.alt6_simple
-  obtain ⟨a, b, hab⟩ := Seven.alt6_nonabelian
+  have hsimple := isSimpleGroup_alt6
+  obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
   have hKle : σ.ker ≤ Subgroup.center Q := normal_card_three_le_center hQ σ.ker hker
   have hcen : Subgroup.center Q = σ.ker := by
     refine le_antisymm (fun z hz => ?_) hKle
@@ -90,7 +93,7 @@ theorem isExt_e2_hat6 {A : Type} [Group A] [Finite A] (hA : commutator A = ⊤) 
         rw [← hcardA, hcardA', hker]
       _ = Nat.card (alternatingGroup (Fin 6)) * Nat.card V * 3 := by ring
   have hE2 : IsE2 6 ↥V :=
-    PermLat.isElemAbelianOfRank_of_card (fun a b => Subtype.ext (hVc a.1 a.2 b.1 b.2))
+    LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinStabS_isElemAbelianOfRank_of_card (fun a b => Subtype.ext (hVc a.1 a.2 b.1 b.2))
       (fun a => Subtype.ext (hVsq a.1 a.2)) hVcard
   exact ⟨V, inferInstance, hE2, isHat_of_central_cover hperf σ hσ hkerσ⟩
 
@@ -101,7 +104,7 @@ theorem isExt_e2_hat6_of_lFamily {G : Type} [Group G] [Finite G] {T B Z A : Subg
     (hVcard : Nat.card V = 2 ^ 6) (π : ↥A →* alternatingGroup (Fin 6))
     (hπ : Function.Surjective π) (hVπ : V ≤ π.ker) (hker : Nat.card π.ker = 3 * Nat.card V) :
     IsExt ↥B (fun V _ => IsE2 6 V) (fun Y _ => IsHat Y (alternatingGroup (Fin 6))) := by
-  have := Seven.alt6_simple
+  have := isSimpleGroup_alt6
   have hAperf : commutator ↥A = ⊤ :=
     Group.isPerfect_def.mp (Subgroup.isPerfect_iff.mpr hperf)
   have hsolv : Group.IsSolvable π.ker := by
@@ -110,7 +113,7 @@ theorem isExt_e2_hat6_of_lFamily {G : Type} [Group G] [Finite G] {T B Z A : Subg
     rw [hker, hVcard]
     norm_num
   exact isExt_of_eq_subgroup
-    (eq_of_perfect_simple_quotient hB hZ hAZ hcomm hperf Seven.alt6_nonabelian π hπ hsolv).symm
+    (eq_of_perfect_simple_quotient hB hZ hAZ hcomm hperf LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian π hπ hsolv).symm
     (fun V W _ _ e h => IsE2.of_mulEquiv e h) (fun V W _ _ e h => IsHat.of_mulEquiv e h)
     (isExt_e2_hat6 hAperf V hVc hVsq hVcard π hπ hVπ hker)
 

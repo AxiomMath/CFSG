@@ -19,14 +19,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
 variable {ℓ f : ℕ} {K : Type} [Field K] [Finite K]
 
-omit [Finite K] in
-theorem two_ne_zero_of_char (h : UnitaryFieldData ℓ f K) (hℓ : ℓ ≠ 2) : (2 : K) ≠ 0 := by
-  have : CharP K ℓ := h.charP
-  intro h0
-  have : ((2 : ℕ) : K) = 0 := by exact_mod_cast h0
-  rw [CharP.cast_eq_zero_iff K ℓ] at this
-  exact hℓ ((Nat.prime_dvd_prime_iff_eq h.prime Nat.prime_two).1 this)
-
 theorem le_normalizer_zpowers_of_comm {G : Type*} [Group G] {x : G} {R : Subgroup G}
     (hR : ∀ s ∈ R, s * x = x * s) : R ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
   intro s hs
@@ -96,7 +88,7 @@ theorem z1AutData_fieldAut (h : UnitaryFieldData ℓ f K) (hℓ : ℓ ≠ 2) {p 
     refine sup_le (Subgroup.zpowers_le.2 ?_) (Subgroup.zpowers_le.2 ?_) <;>
       rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul] <;>
       exact congrArg _ diagU_mul_comm
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_char h hℓ
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hℓ
   refine ⟨RU h hlamn hζn, hRel, hRcard, fun s hs => RU_le_fixSubgroup hlamσ hζσ hs,
     projU h (tOne h hlamn),
     (le_sup_left : Subgroup.zpowers _ ≤ RU h hlamn hζn) (Subgroup.mem_zpowers _),

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem11Stmts
 public import CFSG.Quasithin.Vol2.Ch12Sec2E22BorelLiftLie
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,37 +14,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique
 open scoped Pointwise
 
 namespace Lem11Borel
-
-theorem exists_prime_gt_three_dvd {n : ℕ} (hn : 3 ≤ n) :
-    ∃ p : ℕ, p.Prime ∧ 3 < p ∧ p ∣ 2 ^ n - 1 := by
-  have h8 : 2 ^ n = 8 * 2 ^ (n - 3) := by
-    rw [show (8 : ℕ) = 2 ^ 3 by norm_num, ← pow_add]
-    congr 1
-    omega
-  have hpos : 1 ≤ 2 ^ (n - 3) := Nat.one_le_two_pow
-  have hmod : (2 ^ n - 1) % 8 = 7 := by omega
-  have hne : 2 ^ n - 1 ≠ 0 := by omega
-  by_contra hcon
-  push Not at hcon
-  have h3 : ∀ {d : ℕ}, d.Prime → d ∣ 2 ^ n - 1 → d = 3 := by
-    intro d hd hdv
-    have hd3 : d ≤ 3 := by
-      by_contra h
-      exact hcon d hd (by omega) hdv
-    have hd2 : d ≠ 2 := by
-      rintro rfl
-      omega
-    have := hd.two_le
-    omega
-  have heq := Nat.eq_prime_pow_of_unique_prime_dvd hne h3
-  have hpow : ∀ k : ℕ, 3 ^ k % 8 = 1 ∨ 3 ^ k % 8 = 3 := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ, Nat.mul_mod]
-      rcases ih with h | h <;> rw [h] <;> norm_num
-  rcases hpow (2 ^ n - 1).primeFactorsList.length with h | h <;> rw [← heq] at h <;> omega
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -65,7 +37,7 @@ theorem omegaSub_mul_comm {C R T X : Subgroup G} (hC : ∀ x ∈ C, ∀ y ∈ C,
       (T : Set G) * (omegaSub C hC p : Set G) := by
   set A := omegaSub C hC p with hA
   have hAC : A ≤ C := omegaSub_le hC p
-  have hCR0 : C ⊓ R = ⊥ := E2.BorelLift.inf_eq_bot_of_odd hCodd hR
+  have hCR0 : C ⊓ R = ⊥ := LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hCodd hR
   have hCN : C ≤ Subgroup.normalizer (R : Set G) := hCX.trans hXR
   have hAN : A ≤ Subgroup.normalizer (R : Set G) := hAC.trans hCN
   have hXAR : X ≤ Subgroup.normalizer ((A ⊔ R : Subgroup G) : Set G) := by
@@ -160,7 +132,7 @@ theorem lem12211Borel_of (hE : E2.E22StatementC)
     · have hn3 : 3 ≤ n := by
         have : (2 : ℕ∞) < n := lt_of_lt_of_le h hnH
         exact_mod_cast Order.add_one_le_of_lt this
-      obtain ⟨p, hp, hp3, hpd⟩ := exists_prime_gt_three_dvd hn3
+      obtain ⟨p, hp, hp3, hpd⟩ := exists_prime_gt_three_dvd_two_pow_sub_one hn3
       exact ⟨p, hp, hp3, hpd.trans hYdvd⟩
     · by_contra hcon
       push Not at hcon

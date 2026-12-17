@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -10,19 +12,7 @@ open Subgroup
 
 variable {M : Type*} [Group M]
 
-private theorem card_comap_mk (O : Subgroup M) [O.Normal] (K : Subgroup (M ⧸ O)) :
-    Nat.card (K.comap (QuotientGroup.mk' O)) = Nat.card O * Nat.card K :=
-  QuotientGroup.card_preimage_mk O (K : Set (M ⧸ O))
-
-private theorem le_normalizer_of_forward {H K : Subgroup M}
-    (h : ∀ x ∈ K, ∀ y ∈ H, x * y * x⁻¹ ∈ H) : K ≤ normalizer (H : Set M) := by
-  intro x hx
-  rw [mem_normalizer_iff]
-  refine fun y => ⟨fun hy => h x hx y hy, fun hy => ?_⟩
-  have := h x⁻¹ (inv_mem hx) _ hy
-  simpa [mul_assoc] using this
-
-private theorem exists_normalized_two_sylow [Finite M] {p : ℕ} (hp : p.Prime) {V K : Subgroup M}
+public theorem exists_normalized_two_sylow [Finite M] {p : ℕ} (hp : p.Prime) {V K : Subgroup M}
     (hK : K ≤ normalizer (V : Set M)) (hKp : IsPGroup p K) (hnd : ¬ p ∣ Nat.card V)
     (hV2 : 2 ∣ Nat.card V) :
     ∃ S : Subgroup M, S ≠ ⊥ ∧ IsPGroup 2 S ∧ K ≤ normalizer (S : Set M) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalAlmostSimple
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -38,10 +39,6 @@ theorem le_centralPreimage {L : Type*} [Group L] (R : Subgroup L) [R.Normal] :
   rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff r).mpr hr]
   exact one_mem _
 
-theorem map_mulAut_eq_of_characteristic {L : Type*} [Group L] (Z : Subgroup L)
-    [Z.Characteristic] (φ : MulAut L) : Z.map (φ : L →* L) = Z :=
-  characteristic_iff_map_eq.mp inferInstance φ
-
 instance centralPreimage_characteristic {L : Type*} [Group L] (R : Subgroup L)
     [R.Characteristic] : (centralPreimage R).Characteristic :=
   Characteristic.comap_quotient_mk inferInstance
@@ -49,7 +46,7 @@ instance centralPreimage_characteristic {L : Type*} [Group L] (R : Subgroup L)
 @[expose] def conjQuotAction (L : Subgroup A) [L.Normal] (Z : Subgroup L) [Z.Characteristic] :
     A →* MulAut (L ⧸ Z) where
   toFun a := QuotientGroup.congr Z Z (MulAut.conjNormal a)
-    (map_mulAut_eq_of_characteristic Z (MulAut.conjNormal a))
+    (characteristic_map_equiv_eq Z (MulAut.conjNormal a))
   map_one' := by
     refine MulEquiv.ext fun q => ?_
     induction q using QuotientGroup.induction_on with
@@ -156,7 +153,7 @@ theorem normal_quasisimple_section_automorphism_image [Finite A] (L : Subgroup A
   have hnonab : ∃ s t : L ⧸ Z, s * t ≠ t * s :=
     ⟨e s, e t, fun h => hst (e.injective (by rw [map_mul, map_mul, h]))⟩
   have hZS : center (L ⧸ Z) = ⊥ := (LocalCores.isQuasisimple_of_isSimpleGroup hnonab).2
-  have hinj := SmallLocal.mulAut_conj_injective hZS
+  have hinj := conj_injective_of_center_bot hZS
   have hαL : L.map α = (MulAut.conj : L ⧸ Z →* MulAut (L ⧸ Z)).range := by
     ext φ
     constructor
@@ -202,3 +199,15 @@ theorem normal_quasisimple_section_automorphism_image [Finite A] (L : Subgroup A
     rw [MonoidHom.map_zpowers, hαa, zpowers_one_eq_bot]
 
 end CFSG.ComponentClassification.UnbalancingLocal
+
+end
+
+namespace CFSG.StandardType
+variable {L' : Type} [Group L']
+
+public theorem exists_center_of_conj_eq {x y : L'} (h : MulAut.conj x = MulAut.conj y) :
+    ∃ z ∈ Subgroup.center L', x = y * z :=
+  ⟨y⁻¹ * x, ii4_mem_center_of_conj_eq_one (by rw [map_mul, map_inv, h, inv_mul_cancel]),
+    by group⟩
+
+end CFSG.StandardType

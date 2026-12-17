@@ -96,7 +96,7 @@ theorem cube_one {Ê : Subgroup M6} {d : Fin 6 → F4} {_l : F4} {i1 _i2 : Fin 6
   have hc0 : (c : F4) ≠ 0 := Units.ne_zero c
   have ha0 : mM6 h i1 i1 ≠ 0 := by
     intro h0; apply hc0; rw [← ha, h0]; ring
-  have hc1 : (c : F4) = 1 := by rw [← ha, f4_cube _ ha0]
+  have hc1 : (c : F4) = 1 := by rw [← ha, Monster.B.Classical.ThreePlane.cube_eq_one _ ha0]
   refine ⟨?_, by rw [ha, hc1]⟩
   rw [← Subgroup.coe_pow, hc]
   have : c = 1 := Units.ext hc1

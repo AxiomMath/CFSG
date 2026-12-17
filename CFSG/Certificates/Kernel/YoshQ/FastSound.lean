@@ -8,16 +8,13 @@ namespace CFSG.KC.YoshQ
 
 open CFSG.KC.Enum CFSG.KS CFSG.EvenSporadicStandard.M12Std.Yosh
 
-private theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem testBit_hmaskF (P : Nat) (L : List Nat) (M j : Nat) :
     (hmaskF P L M).testBit j = (M.testBit j || L.any fun x => hN P x == j) := by
   induction L generalizing M with
   | nil => simp [hmaskF]
   | cons x L ih =>
     rw [show hmaskF P (x :: L) M = strictN (M ||| (1 <<< hN P x)) (hmaskF P L) from rfl,
-      strictN_eq', ih, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, List.any_cons]
+      QMdlK.strictN_q, ih, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, List.any_cons]
     by_cases e : hN P x = j
     · subst e
       simp

@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySixNineCountRank
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySixNineCountLift
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySixNineCountSection
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySixNineCountGroup
+import CFSG.Mathlib.Algebra.BigOperators.RingEquiv
+import CFSG.Mathlib.Algebra.Group.Hom.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -219,7 +223,7 @@ theorem rankCountInput_holds : SixNineRank.RankCountInput := by
   have hεsum : ∑ i ∈ Finset.range (orderOf ε), ((εb : AddMonoid.End (Sec U R))) ^ i = 0 := by
     have hpow' : (εb : AddMonoid.End (Sec U R)) ^ orderOf ε = 1 := by
       rw [← Units.val_pow_eq_pow_val, hεp1, Units.val_one]
-    have hfix := mul_geom_sum_eq_of_pow_eq_one hpow'
+    have hfix := self_mul_geom_sum hpow'
     ext w
     have h1 := fixed_eq_zero_of_free (hNU := hNU) (hNR := hNR) εN hεfree
       ((∑ i ∈ Finset.range (orderOf ε), (εb : AddMonoid.End (Sec U R)) ^ i) w)
@@ -244,7 +248,7 @@ theorem rankCountInput_holds : SixNineRank.RankCountInput := by
     exact h1
   obtain ⟨hlow, hhigh⟩ := hirr x hxK hxt hxodd hxnt hxε
   set B := Subgroup.closure ((Hb : Set (AddMonoid.End (Sec U R))ˣ) ∪ {εb}) with hB
-  have hBcomm : ∀ g ∈ B, ∀ h ∈ B, g * h = h * g := closure_comm (by
+  have hBcomm : ∀ g ∈ B, ∀ h ∈ B, g * h = h * g := GroupTheory.TwoWeights.closure_comm (by
     rintro a (ha | ha) b (hb | hb)
     · exact hHcomm a ha b hb
     · rw [Set.mem_singleton_iff.mp hb]; exact (hεcomm a ha).symm

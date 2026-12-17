@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront11
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S22a
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

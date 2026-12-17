@@ -32,7 +32,7 @@ theorem sz5e1_irreducible_subrep {F : Type} [Field F] (hF : ringChar F ≠ 2)
   let e : A →ₗ[F] A := n⁻¹ • ∑ r : R, (ρ (r : K) : A →ₗ[F] A)
   have he_apply : ∀ v : A, e v = n⁻¹ • ∑ r : R, ρ (r : K) v := by
     intro v
-    simp only [e, LinearMap.smul_apply, LinearMap.sum_apply, LinearEquiv.coe_coe]
+    simp only [e, LinearMap.smul_apply, LinearMap.sum_apply, LinearEquiv.coe_toLinearMap]
   have hleft : ∀ r : R, ∀ v : A, ρ (r : K) (e v) = e v := by
     intro r v
     rw [he_apply, map_smul, map_sum]

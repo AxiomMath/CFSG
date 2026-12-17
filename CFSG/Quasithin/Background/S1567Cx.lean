@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.S1567Xe
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -14,38 +17,6 @@ namespace S1567
 section General
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_commutator_left (X J : Subgroup G) :
-    X ≤ Subgroup.normalizer ((⁅X, J⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.commutator_def]
-  refine le_normalizer_closure_of_conj fun g hg x hx => ?_
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx
-  have h1 : ⁅g * a, b⁆ ∈ Subgroup.closure {g | ∃ g₁ ∈ X, ∃ g₂ ∈ J, ⁅g₁, g₂⁆ = g} :=
-    Subgroup.subset_closure ⟨g * a, X.mul_mem hg ha, b, hb, rfl⟩
-  have h2 : ⁅g, b⁆ ∈ Subgroup.closure {g | ∃ g₁ ∈ X, ∃ g₂ ∈ J, ⁅g₁, g₂⁆ = g} :=
-    Subgroup.subset_closure ⟨g, hg, b, hb, rfl⟩
-  have e : g * ⁅a, b⁆ * g⁻¹ = ⁅g * a, b⁆ * ⁅g, b⁆⁻¹ := by
-    simp only [commutatorElement_def]; group
-  rw [e]
-  exact Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ h2)
-
-theorem commutator_le_of_le_normalizer {X J : Subgroup G}
-    (hJ : J ≤ Subgroup.normalizer (X : Set G)) : ⁅X, J⁆ ≤ X := by
-  rw [Subgroup.commutator_le]
-  intro x hx j hj
-  have h1 : j * x⁻¹ * j⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp (hJ hj) x⁻¹).mp (X.inv_mem hx)
-  have e : ⁅x, j⁆ = x * (j * x⁻¹ * j⁻¹) := by simp only [commutatorElement_def]; group
-  rw [e]
-  exact X.mul_mem hx h1
-
-theorem le_normalizer_conjClosure_of_le {Z H K : Subgroup G}
-    (hZ : K ≤ Subgroup.normalizer (Z : Set G)) (hH : K ≤ Subgroup.normalizer (H : Set G)) :
-    K ≤ Subgroup.normalizer (conjClosure Z H : Set G) := by
-  refine le_normalizer_closure_of_conj fun g hg x hx => ?_
-  obtain ⟨h, hh, z, hz, rfl⟩ := hx
-  refine Subgroup.subset_closure ⟨g * h * g⁻¹, ?_, g * z * g⁻¹, ?_, by group⟩
-  · exact (Subgroup.mem_normalizer_iff.mp (hH hg) h).mp hh
-  · exact (Subgroup.mem_normalizer_iff.mp (hZ hg) z).mp hz
 
 end General
 
@@ -98,11 +69,11 @@ theorem not_commutator_le_pCore_XE {J : Subgroup G} (k : Ctx67 G T Mc M V₁ V�
   have hGEI' : Subgroup.normalizer (E : Set G) ≤ Subgroup.normalizer (I' : Set G) := by
     rw [k.r66.GE_eq]
     refine sup_le (sup_le ?_ ?_) (le_normalizer_conjClosure _ _)
-    · refine le_normalizer_conjClosure_of_le (K := YE153 Mc M E) (fun y hy => hYJ ?_)
+    · refine le_normalizer_conjClosure_of_le15129 (K := YE153 Mc M E) (fun y hy => hYJ ?_)
         (fun y hy => normalizer_le_normalizer_CE E
           ((oTwoUpper_le _).trans inf_le_right hy))
       exact ((oTwoUpper_le _).trans inf_le_left) hy
-    · exact le_normalizer_conjClosure_of_le (hTJ) (fun y hy => normalizer_le_normalizer_CE E hy.2)
+    · exact le_normalizer_conjClosure_of_le15129 (hTJ) (fun y hy => normalizer_le_normalizer_CE E hy.2)
   have hI'GE : I' ≤ Subgroup.normalizer (E : Set G) := hI'TE.trans inf_le_right
   have hsyl : IsSylowTwoOf (TE153 T E ⊓ I') I' := A4.isSylowTwoOf_inf_normal k.r2.sylow_GE hI'GE hGEI'
   have hJI' : J ≤ I' := le_conjClosure J _
@@ -126,9 +97,9 @@ theorem XE_eq_commutator_of {J : Subgroup G} (k : Ctx67 G T Mc M V₁ V₂ E t)
     Subgroup.centralizer_le_normalizer _
   have hJGE : J ≤ Subgroup.normalizer (E : Set G) := hJTE.trans inf_le_right
   have hJXE : J ≤ Subgroup.normalizer (XE153 E : Set G) := hJGE.trans (XE_normal_153 E)
-  have hN_le : ⁅XE153 E, J⁆ ≤ XE153 E := commutator_le_of_le_normalizer hJXE
+  have hN_le : ⁅XE153 E, J⁆ ≤ XE153 E := commutator_le_left_of_le_normalizer hJXE
   have hN_norm : XE153 E ≤ Subgroup.normalizer ((⁅XE153 E, J⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_left _ _
+    le_normalizer_commutator_left' _ _
   have hnot := not_commutator_le_pCore_XE k hidx hJTE hTJ hYJ hPJ hNJM
   have hcard : Nat.card (OTwoQuot (XE153 E)) = 3 := by
     obtain ⟨e⟩ := XE_quot_153 k hidx
@@ -156,12 +127,12 @@ theorem XE_eq_commutator_of {J : Subgroup G} (k : Ctx67 G T Mc M V₁ V₂ E t)
       rw [← hmulN]; exact hXU hx
     obtain ⟨n, hn, p, hp, rfl⟩ := Set.mem_mul.mp hx'
     obtain ⟨j, hj⟩ := pCoreOf_isPGroup 2 (XE153 E) ⟨p, hp⟩
-    obtain ⟨n', hn', hnp⟩ := A4.exists_pow_mul_eq hn (hP₂N hp) (2 ^ j)
+    obtain ⟨n', hn', hnp⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hn (hP₂N hp) (2 ^ j)
     refine ⟨j, ?_⟩
     have hp1 : p ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
     rw [hnp, hp1, mul_one]
     exact hn'
-  have hXX : oTwoUpper (XE153 E) = XE153 E := oTwoUpper_oTwoUpper _
+  have hXX : oTwoUpper (XE153 E) = XE153 E := S15221.oTwoUpper_idem_eq _
   have hO2' : XE153 E ≤ ⁅XE153 E, J⁆ := by
     calc XE153 E = oTwoUpper (XE153 E) := hXX.symm
       _ ≤ ⁅XE153 E, J⁆ := hO2

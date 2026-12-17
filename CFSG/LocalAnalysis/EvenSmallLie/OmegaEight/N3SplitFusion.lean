@@ -1,6 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.N3SplitExtremal
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -13,7 +22,7 @@ variable {G : Type*} [Group G]
 theorem inf_centralizer_conj {T : Subgroup G} {x : G} (hx : x ∈ normalizer (T : Set G)) (t : G) :
     T ⊓ centralizer ({x * t * x⁻¹} : Set G) =
       (T ⊓ centralizer ({t} : Set G)).map (MulAut.conj x).toMonoidHom := by
-  rw [centralizer_conj]
+  rw [Assembly.Dichotomy.centralizer_conj_eq]
   ext y
   simp only [mem_inf, mem_map, MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass,
     MulAut.conj_apply]
@@ -52,8 +61,8 @@ theorem conj_mem_sup {W : Subgroup G} (hWc : ∀ a ∈ W, ∀ b ∈ W, a * b = b
   have hcu' : c * u = u * c := by
     calc c * u = u * c * u⁻¹ * u := by rw [hcu]
       _ = u * c := by group
-  exact mul_mem (mem_sup_right (mem_zpowers u))
-    (mem_sup_left ⟨hcW, mem_centralizer_singleton_iff.2 hcu'⟩)
+  exact mul_mem (Subgroup.mem_sup_right (mem_zpowers u))
+    (Subgroup.mem_sup_left ⟨hcW, mem_centralizer_singleton_iff.2 hcu'⟩)
 
 section Hyp
 
@@ -65,7 +74,7 @@ theorem eq_W_of_offender [Finite G] (h : Stage2Hyp M t TH W φ) {B : Subgroup G}
     {S' : Subgroup GL12} (hBS : rhoImg W φ B ≤ S')
     (hoff : ∀ A : Subgroup GL12, A ≤ S' → (∀ x ∈ A, x * x = 1) → A ≠ ⊥ →
       Nat.card A * Nat.card ↥(Set.univ ∩ fixV A) ≤ 2 ^ 11) : B = W := by
-  have hB2 : IsPGroup 2 B := isPGroup_of_sq_eq_one hsq
+  have hB2 : IsPGroup 2 B := isPGroup_of_mul_self hsq
   by_cases hbot : rhoImg W φ B = ⊥
   · have hBC : B ≤ centralizer (W : Set G) := by
       intro b hb
@@ -78,7 +87,7 @@ theorem eq_W_of_offender [Finite G] (h : Stage2Hyp M t TH W φ) {B : Subgroup G}
     have hc := card_eq_card_rhoImg_mul (φ := φ) hBN
     have hAW := inf_centralizer_le_W (W := W) hB2 h.sylow_W
     have hk := card_inf_centralizer_le (φ := φ) hBN hAW
-      (fun x hx y hy => commute_of_sq_eq_one hsq hx hy) (Z := Set.univ) (fun _ _ => trivial)
+      (fun x hx y hy => comm_of_sq hsq hx hy) (Z := Set.univ) (fun _ _ => trivial)
     have hsq' : ∀ y ∈ rhoImg W φ B, y * y = 1 := by
       intro y hy
       obtain ⟨b, hb, rfl⟩ := (mem_rhoImg hBN).1 hy
@@ -105,66 +114,6 @@ theorem card_E₁ [Finite G] (h : Stage2Hyp M t TH W φ) (hF : SplitFacts M) :
   rw [card_sup_zpowers h.t_mul_t h1 h2, card_inf_centralizer_W φ h.t_mem_NW, h.rho_t,
     hF.card_fixM_tbar]
   norm_num
-
-theorem map_conj_map_conj_inv (X : Subgroup G) (x : G) :
-    (X.map (MulAut.conj x⁻¹).toMonoidHom).map (MulAut.conj x).toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  ext y
-  simp [mul_assoc]
-
-theorem mem_normalizer_sup [Finite G] {X : Subgroup G} {u w : G}
-    (hX : ∀ y ∈ X, w * y * w⁻¹ ∈ X ⊔ zpowers u) (hu : w * u * w⁻¹ ∈ X ⊔ zpowers u) :
-    w ∈ normalizer ((X ⊔ zpowers u : Subgroup G) : Set G) := by
-  set F := X ⊔ zpowers u with hF
-  have hle : F.map (MulAut.conj w).toMonoidHom ≤ F := by
-    rw [hF, Subgroup.map_sup]
-    refine sup_le ?_ ?_
-    · rintro _ ⟨y, hy, rfl⟩
-      exact hX y hy
-    · rw [MonoidHom.map_zpowers, zpowers_le]
-      exact hu
-  have heq : F.map (MulAut.conj w).toMonoidHom = F :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj w).injective])
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have : (MulAut.conj w).toMonoidHom y ∈ F.map (MulAut.conj w).toMonoidHom := mem_map_of_mem _ hy
-    rw [heq] at this
-    simpa using this
-  · intro hy
-    rw [← heq] at hy
-    obtain ⟨z, hz, e⟩ := hy
-    simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, MulAut.conj_apply] at e
-    have : z = y := by
-      have e' : w * z * w⁻¹ = w * y * w⁻¹ := e
-      simpa using e'
-    rw [← this]
-    exact hz
-
-theorem centralizer_map_conj (X : Subgroup G) (x : G) :
-    centralizer ((X.map (MulAut.conj x).toMonoidHom : Subgroup G) : Set G) =
-      (centralizer (X : Set G)).map (MulAut.conj x).toMonoidHom := by
-  ext y
-  simp only [mem_map, MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, MulAut.conj_apply]
-  constructor
-  · intro hy
-    refine ⟨x⁻¹ * y * x, mem_centralizer_iff.2 fun z hz => ?_, by group⟩
-    have := mem_centralizer_iff.1 hy (x * z * x⁻¹) ⟨z, hz, rfl⟩
-    have e : x * (z * (x⁻¹ * y * x)) * x⁻¹ = x * ((x⁻¹ * y * x) * z) * x⁻¹ := by
-      calc x * (z * (x⁻¹ * y * x)) * x⁻¹ = x * z * x⁻¹ * y := by group
-        _ = y * (x * z * x⁻¹) := this
-        _ = x * ((x⁻¹ * y * x) * z) * x⁻¹ := by group
-    simpa using e
-  · rintro ⟨c, hc, rfl⟩
-    refine mem_centralizer_iff.2 ?_
-    rintro _ ⟨z, hz, rfl⟩
-    have := mem_centralizer_iff.1 hc z hz
-    simp only [MonoidHom.coe_ofClass, MulAut.conj_apply]
-    calc x * z * x⁻¹ * (x * c * x⁻¹) = x * (z * c) * x⁻¹ := by group
-      _ = x * (c * z) * x⁻¹ := by rw [this]
-      _ = x * c * x⁻¹ * (x * z * x⁻¹) := by group
 
 theorem rhoImg_inf_CC [Finite G] (h : Stage2Hyp M t TH W φ) (hF : SplitFacts M)
     {T : Subgroup G} (hTN : T ≤ NW W) (hT2 : IsPGroup 2 T) (hTHT : TH ≤ T) :
@@ -284,7 +233,7 @@ theorem mem_NW_of_fusion [Finite G] (h : Stage2Hyp M t TH W φ) (hF : SplitFacts
     refine ⟨(mem_normalizer_iff.1 (hTN hp.1) w).1 hw.1, mem_centralizer_singleton_iff.2 ?_⟩
     have hpu : p * u = u * p := mem_centralizer_singleton_iff.1 hp.2
     have hwu : w * u = u * w := mem_centralizer_singleton_iff.1 hw.2
-    have hpu' : p⁻¹ * u = u * p⁻¹ := commute_inv_of_commute hpu
+    have hpu' : p⁻¹ * u = u * p⁻¹ := inv_comm_of hpu
     calc p * w * p⁻¹ * u = p * w * (u * p⁻¹) := by rw [mul_assoc, hpu']
       _ = p * (w * u) * p⁻¹ := by group
       _ = p * (u * w) * p⁻¹ := by rw [hwu]
@@ -314,7 +263,7 @@ theorem mem_NW_of_fusion [Finite G] (h : Stage2Hyp M t TH W φ) (hF : SplitFacts
     rw [this]
     exact hw.1
   have hcardC : Nat.card ↥(TH ⊓ centralizer (A : Set G)) = 128 := by
-    rw [hTHeq, hAdef, centralizer_map_conj, ← Subgroup.map_inf_eq _ _ _
+    rw [hTHeq, hAdef, centralizer_map_conj_eq_map_centralizer, ← Subgroup.map_inf_eq _ _ _
       (MulAut.conj x⁻¹).injective, card_map_of_injective (MulAut.conj x⁻¹).injective]
     exact hcardB
   have hAE := hX.nsc A hATH hAn hAsq hcardA htA hcardC
@@ -324,11 +273,11 @@ theorem mem_NW_of_fusion [Finite G] (h : Stage2Hyp M t TH W φ) (hF : SplitFacts
     rw [card_E₁ h hF, card_sup_zpowers h.t_mul_t htA
       (fun z hz => mem_centralizer_singleton_iff.1 (h.TH_le (hATH hz))), hcardA]
   have hxE : E₁.map (MulAut.conj x).toMonoidHom = A' ⊔ zpowers u := by
-    rw [← hAt, Subgroup.map_sup, hAdef, map_conj_map_conj_inv, MonoidHom.map_zpowers]
+    rw [← hAt, Subgroup.map_sup, hAdef, conj_inv_conj, MonoidHom.map_zpowers]
     rfl
   have hWN : ∀ w ∈ W, w ∈ normalizer ((A' ⊔ zpowers u : Subgroup G) : Set G) := by
     intro w hw
-    refine mem_normalizer_sup (fun y hy => mem_sup_left ?_) ?_
+    refine mem_normalizer_sup (fun y hy => Subgroup.mem_sup_left ?_) ?_
     · rw [hWcomm w hw y hy.1, mul_inv_cancel_right]
       exact hy
     · exact conj_mem_sup hWcomm (fun z hz => W_mem_sq φ hz) huN hu2 hw
@@ -362,11 +311,11 @@ theorem mem_NW_of_fusion [Finite G] (h : Stage2Hyp M t TH W φ) (hF : SplitFacts
     intro c hc
     obtain ⟨y, hy, rfl⟩ := (mem_rhoImg (hFT.trans hTN)).1 hc
     have hyN := hTN (hFT hy)
-    have htE : t ∈ E₁ := mem_sup_right (mem_zpowers t)
+    have htE : t ∈ E₁ := Subgroup.mem_sup_right (mem_zpowers t)
     have hyt := hFE y hy t htE
     have hcomm : ∀ z ∈ W ⊓ centralizer ({t} : Set G), z * t = t * z :=
       fun z hz => mem_centralizer_singleton_iff.1 hz.2
-    obtain ⟨z, hz, e | e⟩ := (mem_sup_zpowers_iff h.t_mul_t hcomm).1 hyt
+    obtain ⟨z, hz, e | e⟩ := (EvenSporadicStandard.HSStd.Zassenhaus.I2.mem_sup_zpowers_iff h.t_mul_t hcomm).1 hyt
     · exfalso
       have h1 : rhoG W φ (y * t * y⁻¹) = 1 := by rw [e]; exact rhoG_W hz.1
       rw [rhoG_mul (mul_mem hyN h.t_mem_NW) (inv_mem hyN), rhoG_mul hyN h.t_mem_NW,
@@ -398,7 +347,7 @@ theorem mem_NW_of_fusion [Finite G] (h : Stage2Hyp M t TH W φ) (hF : SplitFacts
   constructor
   · intro hw
     have h1 : x * w * x⁻¹ ∈ F.map (MulAut.conj x).toMonoidHom := ⟨w, hFW ▸ hw, rfl⟩
-    rw [hFdef, map_conj_map_conj_inv] at h1
+    rw [hFdef, conj_inv_conj] at h1
     exact h1
   · intro hw
     have h1 : x⁻¹ * (x * w * x⁻¹) * x⁻¹⁻¹ ∈ F := ⟨x * w * x⁻¹, hw, rfl⟩

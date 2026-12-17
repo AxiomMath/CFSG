@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7End2
 public import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7S2i
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -26,7 +30,7 @@ theorem fixY_mul {x x' : X} (hx : x ∈ C.S₂) (hx' : x' ∈ C.S₂) :
   rw [e]
   rcases C.S₂_y hx' with h' | h' <;> rw [h']
   · simp
-  · rw [conj_mul_eq, C.S₂_z hx]
+  · rw [conj_mul_eq_mul_conj, C.S₂_z hx]
     rcases C.S₂_y hx with h | h <;> rw [h]
     · simp [hzy]
     · rw [← mul_assoc, zz S, one_mul]
@@ -40,7 +44,7 @@ theorem fixV_mul {x x' : X} (hx : x ∈ C.S₂) (hx' : x' ∈ C.S₂) :
   rw [e]
   rcases C.S₂_v' hx' with h' | h' <;> rw [h']
   · simp
-  · rw [conj_mul_eq, C.S₂_k hx]
+  · rw [conj_mul_eq_mul_conj, C.S₂_k hx]
     rcases C.S₂_v' hx with h | h <;> rw [h]
     · simp [hkv]
     · rw [← mul_assoc, C.kk, one_mul]
@@ -115,7 +119,7 @@ theorem V_eq : C.V = C.Q₂₀ ⊔ zpowers C.tau := by
   · intro x hx
     obtain ⟨hxS, hxe⟩ := C.mem_V.mp hx
     by_cases hy : x * C.F.yF * x⁻¹ = C.F.yF
-    · exact mem_sup_left (C.mem_Q₂₀_of hxS hy (hxe.mp hy))
+    · exact Subgroup.mem_sup_left (C.mem_Q₂₀_of hxS hy (hxe.mp hy))
     · have hv : ¬ x * C.v' * x⁻¹ = C.v' := fun h => hy (hxe.mpr h)
       have hxt : x * C.tau⁻¹ ∈ C.S₂ := mul_mem hxS (inv_mem C.tau_mem)
       have hy' : (x * C.tau⁻¹) * C.F.yF * (x * C.tau⁻¹)⁻¹ = C.F.yF := by
@@ -125,14 +129,14 @@ theorem V_eq : C.V = C.Q₂₀ ⊔ zpowers C.tau := by
         rw [C.fixV_mul hxS (inv_mem C.tau_mem), C.fixV_inv]
         exact iff_of_false hv C.tau_not_fixV
       rw [show x = x * C.tau⁻¹ * C.tau by group]
-      exact mul_mem (mem_sup_left (C.mem_Q₂₀_of hxt hy' hv')) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (C.mem_Q₂₀_of hxt hy' hv')) (Subgroup.mem_sup_right (mem_zpowers _))
   · refine sup_le (fun x hx => C.mem_V.mpr ⟨hx.1, ?_⟩) (zpowers_le.mpr ?_)
-    · exact iff_of_true (C.Q₂₀_F hx (mem_sup_left C.y_mem_E0))
-        (C.Q₂₀_F hx (mem_sup_right (mem_zpowers _)))
+    · exact iff_of_true (C.Q₂₀_F hx (Subgroup.mem_sup_left C.y_mem_E0))
+        (C.Q₂₀_F hx (Subgroup.mem_sup_right (mem_zpowers _)))
     · exact C.mem_V.mpr ⟨C.tau_mem, iff_of_false C.tau_not_fixY C.tau_not_fixV⟩
 
 theorem tau_not_mem_Q₂₀ : C.tau ∉ C.Q₂₀ := fun h =>
-  C.tau_not_fixY (C.Q₂₀_F h (mem_sup_left C.y_mem_E0))
+  C.tau_not_fixY (C.Q₂₀_F h (Subgroup.mem_sup_left C.y_mem_E0))
 
 theorem card_V : Nat.card C.V = 512 := by
   rw [C.V_eq, card_sup_zpowers_eq (C.S₂_le_normalizer_Q₂₀ C.tau_mem)
@@ -217,10 +221,10 @@ theorem false_of_exc [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a) : F
     apply le_antisymm
     · intro p hp
       by_cases hpS : p ∈ C.S₂
-      · exact mem_sup_left hpS
+      · exact Subgroup.mem_sup_left hpS
       · have := C.mem_S₂_of_two hP2 hSP hgP hgN hgS hp (hPN hp) hpS
         rw [show p = g * (g⁻¹ * p) by group]
-        exact mul_mem (mem_sup_right (mem_zpowers g)) (mem_sup_left this)
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers g)) (Subgroup.mem_sup_left this)
     · exact sup_le hSP (zpowers_le.mpr hgP)
   have hcardP : Nat.card (P : Subgroup X) = 2048 := by
     rw [hPeq, card_sup_zpowers_eq hgN hg2S hgS, C.card_S₂']

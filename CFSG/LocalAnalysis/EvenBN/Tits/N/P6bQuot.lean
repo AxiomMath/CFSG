@@ -122,8 +122,8 @@ theorem liftAdd_sup (U U' : AddSubgroup (Additive (V ⧸ Z))) :
     rw [cls_eq_iff] at h1
     have h2 : v = a' * b' * ((a' * b')⁻¹ * v) := by group
     rw [h2]
-    exact mul_mem (mul_mem (mem_sup_left ha) (mem_sup_right hb))
-      (mem_sup_left (le_liftAdd Z U h1))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb))
+      (Subgroup.mem_sup_left (le_liftAdd Z U h1))
   · exact sup_le (liftAdd_le_iff Z |>.2 le_sup_left) (liftAdd_le_iff Z |>.2 le_sup_right)
 
 theorem exists_eq_liftAdd (A : Subgroup V) (hA : Z ≤ A) :
@@ -260,29 +260,6 @@ theorem relIndex_liftAdd {V : Type*} [CommGroup V] [Finite V] (Z : Subgroup V)
 end Bridge
 
 section GenericSup
-
-theorem exists_mul_of_mem_sup_of_commute {Γ : Type*} [Group Γ] (K₁ K₂ : Subgroup Γ)
-    (hc : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a) {x : Γ} (hx : x ∈ K₁ ⊔ K₂) :
-    ∃ a ∈ K₁, ∃ b ∈ K₂, a * b = x := by
-  let P : Subgroup Γ :=
-    { carrier := {g | ∃ a ∈ K₁, ∃ b ∈ K₂, a * b = g}
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, mul_mem ha₁ ha₂, b₁ * b₂, mul_mem hb₁ hb₂, ?_⟩
-        have := hc a₂ ha₂ b₁ hb₁
-        calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
-          _ = a₁ * (b₁ * a₂) * b₂ := by rw [this]
-          _ = a₁ * b₁ * (a₂ * b₂) := by group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        have := hc a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)
-        calc a⁻¹ * b⁻¹ = b⁻¹ * a⁻¹ := this
-          _ = (a * b)⁻¹ := by group }
-  have h1 : K₁ ≤ P := fun a ha => ⟨a, ha, 1, one_mem _, by simp⟩
-  have h2 : K₂ ≤ P := fun b hb => ⟨1, one_mem _, b, hb, by simp⟩
-  exact sup_le h1 h2 hx
 
 end GenericSup
 

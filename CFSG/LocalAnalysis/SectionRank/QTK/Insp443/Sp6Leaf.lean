@@ -4,7 +4,8 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.Sp6Seven
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.Char2Rank3
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.CoverUnique
 public import CFSG.RankThree.PartTwo.Sec21.HeringFFLKE9
-public import Certificates.Certificate725107
+import Certificates.Kernel.Sp6Insp443.Final7
+import Certificates.Kernel.Sp6Insp443.OrbFacts
 
 public section
 
@@ -15,13 +16,13 @@ open Equiv CFSG.Open CFSG.Quasithin CFSG.Quasithin.KGC31 CFSG.Sporadic.Th CFSG.S
 
 
 theorem exists_x7_of_cert : ∃ x : co3X36, Rep 36 x7T (x : Perm (Fin 36)) ∧ orderOf x = 7 :=
-  exists_x7 Certificates.certificate725105
+  exists_x7 CertificateChecks.KernelS6I.chkOrb_true
 
 theorem conclK_seven_of_cert {L V MK : Subgroup co3X36} (h : KConfig co3X36 L V MK) {x : co3X36}
     (hxT : Rep 36 x7T (x : Perm (Fin 36))) (hx : orderOf x = 7) {y t : co3X36} (hy : y ∈ L)
     (hyx : y ∈ Subgroup.zpowers x) (ht : t ∈ V) (hyt : y * t * y⁻¹ ≠ t) :
     ConclK co3X36 L V MK :=
-  conclK_seven Certificates.certificate725105 Certificates.certificate725107 h hxT hx
+  conclK_seven CertificateChecks.KernelS6I.chkOrb_true CertificateChecks.KernelS6I.chkP7_true h hxT hx
     hy hyx ht hyt
 
 theorem conclK_sp6 {L V MK : Subgroup co3X36} (h : KConfig co3X36 L V MK) :

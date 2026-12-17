@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.ThLocal.Defs
 public import CFSG.Open.LocalVocabulary
 import CFSG.Certificates.Kernel.Th.Spec.DceMat
 public import CFSG.Certificates.Kernel.ThCensus.Sound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Basic.Finite.Defs
 
 public section
 
@@ -15,32 +18,6 @@ open CFSG.KC.Th CFSG.KC.Th.BigS CFSG.KC.Th.Spec CFSG.KC.ThCensus CFSG.KC.ThCensu
 section Group
 
 variable {G : Type*} [Group G]
-
-theorem isElemAbelian_closure_comm {p : ℕ} {S : Set G}
-    (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) (hp : ∀ a ∈ S, a ^ p = 1) :
-    CFSG.Open.IsElemAbelian p (Subgroup.closure S) := by
-  have hcomm : ∀ x ∈ Subgroup.closure S, ∀ y ∈ Subgroup.closure S, x * y = y * x := by
-    intro x hx y hy
-    induction hx using Subgroup.closure_induction with
-    | mem a ha =>
-      induction hy using Subgroup.closure_induction with
-      | mem b hb => exact hS a ha b hb
-      | one => simp
-      | mul b c _ _ hb hc => rw [← mul_assoc, hb, mul_assoc, hc, mul_assoc]
-      | inv b _ hb => exact (Commute.inv_right (show Commute a b from hb)).eq
-    | one => simp
-    | mul a b _ _ ha hb => rw [mul_assoc, hb, ← mul_assoc, ha, mul_assoc]
-    | inv a _ ha => exact (Commute.inv_left (show Commute a y from ha)).eq
-  refine ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem a ha => exact hp a ha
-  | one => simp
-  | mul a b ha hb ha' hb' =>
-    rw [(show Commute a b from hcomm a ha b hb).mul_pow, ha', hb', one_mul]
-  | inv a _ ha' => rw [inv_pow, ha', inv_one]
-
-theorem pow_mod_three {x : G} (hx : x ^ 3 = 1) (n : ℕ) : x ^ n = x ^ (n % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hx, one_pow, mul_one]
 
 @[expose] def pairP (x y : G) (ij : Fin 3 × Fin 3) : G := x ^ ij.1.val * y ^ ij.2.val
 
@@ -151,7 +128,7 @@ theorem e9_facts {t x y Z : G} (hxt : x * t = t * x) (hyt : y * t = t * y) (hxy 
     rcases hw with rfl | rfl
     · exact Subgroup.mem_centralizer_singleton_iff.2 hxt
     · exact Subgroup.mem_centralizer_singleton_iff.2 hyt
-  · refine isElemAbelian_closure_comm ?_ ?_
+  · refine Open.IsElemAbelian.closure_of_commute ?_ ?_
     · intro a ha b hb
       rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
       · rfl
@@ -179,15 +156,6 @@ theorem e9_facts {t x y Z : G} (hxt : x * t = t * x) (hyt : y * t = t * y) (hxy 
     rintro rfl
     exact hw1 (by simp [pairP])
 
-omit [Group G] in
-theorem surj_of_mapsTo' [Finite G] {T : Set G} (f : G → G) (hf : Function.Injective f)
-    (hm : ∀ y ∈ T, f y ∈ T) : ∀ y ∈ T, ∃ z ∈ T, f z = y := by
-  intro y hy
-  let F : T → T := fun z => ⟨f z, hm z z.2⟩
-  have hF : Function.Injective F := fun a b e => Subtype.ext (hf (congrArg Subtype.val e))
-  obtain ⟨z, hz⟩ := (Finite.injective_iff_surjective.1 hF) ⟨y, hy⟩
-  exact ⟨z, z.2, congrArg Subtype.val hz⟩
-
 theorem card_inf_centralizer_ge [Finite G] (g : ℕ → G) {t : G} {S : Set G} (hS : S.Finite)
     (hS27 : S.ncard ≤ 27) (ht : t ∈ S) (htQ : t ∈ SylowPc.pcSub g 10 0)
     (hQ : Nat.card (SylowPc.pcSub g 10 0) = 3 ^ 10)
@@ -211,7 +179,7 @@ theorem card_inf_centralizer_ge [Finite G] (g : ℕ → G) {t : G} {S : Set G} (
       exact ha _ (hb y hy)
     | inv a _ ha =>
       intro y hy
-      obtain ⟨z, hz, e⟩ := surj_of_mapsTo' (fun z => a * z * a⁻¹)
+      obtain ⟨z, hz, e⟩ := surj_of_mapsTo (fun z => a * z * a⁻¹)
         (fun u v e => by simpa using e) ha y hy
       have e2 : a⁻¹ * y * a⁻¹⁻¹ = z := by
         rw [← e]
@@ -306,7 +274,7 @@ theorem iterW_spec (n : ℕ) : ∀ a p, p < 243 → iterW TT n a p < 243 ∧
     intro p hp
     have e : iterW TT n (a + 1) p = iterW TT n a (permWalk TT p n) := by
       change CFSG.KC.Loop.strictN (permWalk TT p n) (iterW TT n a) = _
-      rw [strictN_eq]
+      rw [CFSG.KC.F2W.strictN_eq]
     obtain ⟨h1, h2⟩ := permWalk_spec hstep hp n
     obtain ⟨h3, h4⟩ := ih _ h1
     rw [e]
@@ -331,8 +299,8 @@ theorem key3_spec {c n r : ℕ} (h : key3 TT o0 o1 o2 c n r = true) :
     nfFrom g 10 0 c * nfFrom g 10 0 n = nfFrom g 10 0 r * nfFrom g 10 0 c := by
   have h' : bAnd(permKeyAt TT o0 c n r, bAnd(permKeyAt TT o1 c n r, permKeyAt TT o2 c n r)) =
       true := h
-  obtain ⟨k0, h''⟩ := rec_and h'
-  obtain ⟨k1, k2⟩ := rec_and h''
+  obtain ⟨k0, h''⟩ := KS.SporSch.Pf.band_t h'
+  obtain ⟨k1, k2⟩ := KS.SporSch.Pf.band_t h''
   have key : ∀ o < 243, permKeyAt TT o c n r = true →
       Matrix.vecMul (vec o) (φ (nfFrom g 10 0 c * nfFrom g 10 0 n)) =
         Matrix.vecMul (vec o) (φ (nfFrom g 10 0 r * nfFrom g 10 0 c)) := by
@@ -350,8 +318,8 @@ theorem key3_spec {c n r : ℕ} (h : key3 TT o0 o1 o2 c n r = true) :
 
 theorem cube3_spec {n : ℕ} (h : cube3 TT o0 o1 o2 n = true) : nfFrom g 10 0 n ^ 3 = 1 := by
   have h' : bAnd(permCubeFix TT o0 n, bAnd(permCubeFix TT o1 n, permCubeFix TT o2 n)) = true := h
-  obtain ⟨k0, h''⟩ := rec_and h'
-  obtain ⟨k1, k2⟩ := rec_and h''
+  obtain ⟨k0, h''⟩ := KS.SporSch.Pf.band_t h'
+  obtain ⟨k1, k2⟩ := KS.SporSch.Pf.band_t h''
   have key : ∀ o < 243, permCubeFix TT o n = true →
       Matrix.vecMul (vec o) (φ (nfFrom g 10 0 n ^ 3)) = Matrix.vecMul (vec o) (φ 1) := by
     intro o ho hk
@@ -405,8 +373,8 @@ theorem clsRow_spec {TT o0 o1 o2 : ℕ} {L : List (List ℕ)} {s : ℕ} :
   | s' :: l, k, h, i, hi => by
     have h' : bAnd(memH s' L, bAnd(key3 TT o0 o1 o2 (Nat.pow 3 k) s s',
         clsRowOK TT o0 o1 o2 L s l (Nat.succ k))) = true := h
-    obtain ⟨hm, h2⟩ := rec_and h'
-    obtain ⟨hk, h3⟩ := rec_and h2
+    obtain ⟨hm, h2⟩ := KS.SporSch.Pf.band_t h'
+    obtain ⟨hk, h3⟩ := KS.SporSch.Pf.band_t h2
     rcases i with _ | i
     · exact ⟨hm, hk⟩
     · have ih := clsRow_spec l (k + 1) h3 i (by simpa using hi)
@@ -423,8 +391,8 @@ theorem clsRows_spec {TT o0 o1 o2 : ℕ} {L : List (List ℕ)} :
   | x :: M, h, e, he => by
     have h' : bAnd(Nat.beq (lenN x) 11, bAnd(clsRowOK TT o0 o1 o2 L (headN x) (tailN x) 0,
         clsRowsOK TT o0 o1 o2 L M)) = true := h
-    obtain ⟨h1, h2⟩ := rec_and h'
-    obtain ⟨h3, h4⟩ := rec_and h2
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h'
+    obtain ⟨h3, h4⟩ := KS.SporSch.Pf.band_t h2
     rcases List.mem_cons.1 he with rfl | he
     · exact ⟨Nat.eq_of_beq_eq_true h1, h3⟩
     · exact clsRows_spec M h4 e he
@@ -435,7 +403,7 @@ variable {TT o0 o1 o2 : ℕ} {reps tgts fus : List (List ℕ)}
 
 theorem zcOK_dec (h : zcOK TT o0 o1 o2 = true) :
     ∀ k < 10, key3 TT o0 o1 o2 (3 ^ k) 19683 19683 = true :=
-  rec_all (fun k => key3 TT o0 o1 o2 (Nat.pow 3 k) 19683 19683) 10 h
+  recAnd (fun k => key3 TT o0 o1 o2 (Nat.pow 3 k) 19683 19683) 10 h
 
 theorem tgtLocOK_dec {j : ℕ} {L : List (List ℕ)} {E : List ℕ}
     (h : tgtLocOK TT o0 o1 o2 reps tgts fus j L E = true) :
@@ -445,9 +413,9 @@ theorem tgtLocOK_dec {j : ℕ} {L : List (List ℕ)} {E : List ℕ}
   have h' : bAnd(Nat.beq (headN (headL L)) (permNfNum (tgts.getD j [])),
       bAnd(Nat.ble (lenN L) 27, bAnd(clsOK TT o0 o1 o2 L,
         e9OK TT o0 o1 o2 reps tgts fus (permNfNum (tgts.getD j [])) E))) = true := h
-  obtain ⟨t1, h2⟩ := rec_and h'
-  obtain ⟨t2, h3⟩ := rec_and h2
-  obtain ⟨t3, t4⟩ := rec_and h3
+  obtain ⟨t1, h2⟩ := KS.SporSch.Pf.band_t h'
+  obtain ⟨t2, h3⟩ := KS.SporSch.Pf.band_t h2
+  obtain ⟨t3, t4⟩ := KS.SporSch.Pf.band_t h3
   exact ⟨t1, t2, t3, t4⟩
 
 theorem e9OK_dec {t : ℕ} {E : List ℕ} (h : e9OK TT o0 o1 o2 reps tgts fus t E = true) :
@@ -459,17 +427,17 @@ theorem e9OK_dec {t : ℕ} {E : List ℕ} (h : e9OK TT o0 o1 o2 reps tgts fus t 
       bAnd(key3 TT o0 o1 o2 (E.getD 0 0) (E.getD 1 0) (E.getD 1 0),
         bAnd(cube3 TT o0 o1 o2 (E.getD 0 0), bAnd(cube3 TT o0 o1 o2 (E.getD 1 0),
           e9RecsOK TT o0 o1 o2 reps tgts fus E (E.getD 0 0) (E.getD 1 0)))))) = true := h
-  obtain ⟨u1, t5⟩ := rec_and h'
-  obtain ⟨u2, t6⟩ := rec_and t5
-  obtain ⟨u3, t7⟩ := rec_and t6
-  obtain ⟨u4, t8⟩ := rec_and t7
-  obtain ⟨u5, u6⟩ := rec_and t8
+  obtain ⟨u1, t5⟩ := KS.SporSch.Pf.band_t h'
+  obtain ⟨u2, t6⟩ := KS.SporSch.Pf.band_t t5
+  obtain ⟨u3, t7⟩ := KS.SporSch.Pf.band_t t6
+  obtain ⟨u4, t8⟩ := KS.SporSch.Pf.band_t t7
+  obtain ⟨u5, u6⟩ := KS.SporSch.Pf.band_t t8
   exact ⟨u1, u2, u3, u4, u5, u6⟩
 
 theorem e9RecsOK_dec {E : List ℕ} {e1 e2 : ℕ} (h : e9RecsOK TT o0 o1 o2 reps tgts fus E e1 e2 = true) :
     ∀ i < 8, e9RecOK TT o0 o1 o2 reps tgts fus e1 e2 ((i + 1) / 3) ((i + 1) % 3)
       (E.getD (2 + 2 * i) 0) (E.getD (3 + 2 * i) 0) = true :=
-  rec_all (fun i => e9RecOK TT o0 o1 o2 reps tgts fus e1 e2 (Nat.div (Nat.succ i) 3)
+  recAnd (fun i => e9RecOK TT o0 o1 o2 reps tgts fus e1 e2 (Nat.div (Nat.succ i) 3)
     (Nat.mod (Nat.succ i) 3) (E.getD (Nat.add 2 (Nat.mul 2 i)) 0)
     (E.getD (Nat.add 3 (Nat.mul 2 i)) 0)) 8 h
 
@@ -481,16 +449,16 @@ theorem e9RecOK_dec {e1 e2 a b c f : ℕ}
   have h' : bAnd(zRepOK tgts fus f, bAnd(e9KeyAt TT o0 e1 e2 a b c (zRep reps fus f),
       bAnd(e9KeyAt TT o1 e1 e2 a b c (zRep reps fus f),
         e9KeyAt TT o2 e1 e2 a b c (zRep reps fus f)))) = true := h
-  obtain ⟨hz, hk2⟩ := rec_and h'
-  obtain ⟨k0, hk3⟩ := rec_and hk2
-  obtain ⟨k1, k2⟩ := rec_and hk3
+  obtain ⟨hz, hk2⟩ := KS.SporSch.Pf.band_t h'
+  obtain ⟨k0, hk3⟩ := KS.SporSch.Pf.band_t hk2
+  obtain ⟨k1, k2⟩ := KS.SporSch.Pf.band_t hk3
   exact ⟨hz, k0, k1, k2⟩
 
 theorem zRepOK_dec {f : ℕ} (h : zRepOK tgts fus f = true) :
     f < 52 ∧ (50 ≤ f ∨ isZ (permNfNum (tgts.getD ((fus.getD f []).getD 1 0) [])) = true) := by
   have h' : bAnd(Nat.blt f 52, orB (Nat.ble 50 f)
       (isZ (permNfNum (tgts.getD ((fus.getD f []).getD 1 0) [])))) = true := h
-  obtain ⟨h1, h2⟩ := rec_and h'
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h'
   refine ⟨Nat.blt_eq.mp h1, ?_⟩
   rcases Dce.orB_iff.1 h2 with h3 | h3
   · exact Or.inl (Nat.le_of_ble_eq_true h3)
@@ -526,8 +494,8 @@ theorem invOK_dec {RB : ℕ → ℕ} {c rm ONE r2 r3 rz n w : ℕ}
       bAnd(notB (Nat.beq (mulB c rm (wordR RB c rm 1 2 r2 r3 n w ONE) ONE) ONE),
         Nat.beq (mulB c rm (wordR RB c rm 1 2 r2 r3 n w ONE) (RB rz))
           (mulB c rm (RB rz) (wordR RB c rm 1 2 r2 r3 n w ONE)))) = true := h
-  obtain ⟨v1, h2⟩ := rec_and h'
-  obtain ⟨v2, v3⟩ := rec_and h2
+  obtain ⟨v1, h2⟩ := KS.SporSch.Pf.band_t h'
+  obtain ⟨v2, v3⟩ := KS.SporSch.Pf.band_t h2
   exact ⟨v1, v2, v3⟩
 
 theorem coverOK_dec {reps tgts F : List (List ℕ)} {nr : ℕ} (h : coverOK reps tgts F nr = true) :

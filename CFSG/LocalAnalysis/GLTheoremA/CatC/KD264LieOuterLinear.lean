@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.InnAutDerivedOdd
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLinOuter
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.AOne
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzOuter.PSLnTwo
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LayerCentralFix_4
 
 public section
 
@@ -175,7 +177,7 @@ theorem lieOuterPLayer_linear (p : ℕ) : p.Prime → p ≠ 2 → LieOuterPLayer
       have hnExc' : ¬ (p = 3 ∧ q.card = 8) := by
         simpa [outerPLayerExc] using hnExc
       have h4q : 4 ≤ q.card := by
-        have h7 := CFSG.HardMathSupport.Curtis.Coordinator.SeitzOuter.seven_le_card_of_valid_A_one hd
+        have h7 := seven_le_card_of_valid_A_one hd
         omega
       have h4F : 4 ≤ Nat.card F := by rw [hFcard]; exact h4q
       have hF8 : p = 3 → Nat.card F ≠ 8 := by

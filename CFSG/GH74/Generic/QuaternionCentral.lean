@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.Certificates
 public import CFSG.GH74.Filter.ClassicalOdd.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -300,18 +302,6 @@ section Counting
 
 variable {C : Type*} [Group C]
 
-private theorem q8_a_two_ne_one : (QuaternionGroup.a 2 : Q8) ≠ 1 := by decide
-
-private theorem q8Frattini_a_two_aux : q8Frattini (QuaternionGroup.a 2) = 1 := by decide
-
-private theorem q8Frattini_eq_one_of_central_aux (g : Q8) (hg : ∀ x, g * x = x * g) :
-    q8Frattini g = 1 := by
-  rcases quaternion_center g hg with rfl | rfl
-  · exact map_one _
-  · exact q8Frattini_a_two_aux
-
-private theorem V4_sq_aux : ∀ a : V4, a ^ 2 = 1 := by decide
-
 theorem q8q8_central_of_commute {φ : Q8 × Q8 →* C}
     (hφ : ∀ g, φ g = 1 → g = 1 ∨ g = (QuaternionGroup.a 2, QuaternionGroup.a 2))
     {g : Q8 × Q8} (hg : ∀ a : Q8 × Q8, φ a * φ g = φ g * φ a) :
@@ -326,7 +316,7 @@ theorem q8q8_central_of_commute {φ : Q8 × Q8 →* C}
       exact (mul_inv_eq_one.1 h2).symm
     · have h2 := congrArg Prod.snd h
       simp at h2
-      exact absurd h2.symm q8_a_two_ne_one
+      exact absurd h2.symm q8_ne
   · intro x
     have h1 : φ ((1, x) * g * (g * (1, x))⁻¹) = 1 := by
       rw [map_mul, map_inv, map_mul, map_mul, hg (1, x)]
@@ -336,7 +326,7 @@ theorem q8q8_central_of_commute {φ : Q8 × Q8 →* C}
       exact (mul_inv_eq_one.1 h2).symm
     · have h2 := congrArg Prod.fst h
       simp at h2
-      exact absurd h2.symm q8_a_two_ne_one
+      exact absurd h2.symm q8_ne
 
 theorem q8q8_commuting_two_subgroup_le_range' [Finite C] (hC : Gen4 C) (φ : Q8 × Q8 →* C)
     (hφ : ∀ g, φ g = 1 → g = 1 ∨ g = (QuaternionGroup.a 2, QuaternionGroup.a 2))
@@ -396,7 +386,7 @@ theorem q8q8_commuting_two_subgroup_le_range' [Finite C] (hC : Gen4 C) (φ : Q8 
   · intro a b
     exact Prod.ext (Prod.ext (mul_comm _ _) (mul_comm _ _)) (mul_comm _ _)
   · intro a
-    exact Prod.ext (Prod.ext (V4_sq_aux _) (V4_sq_aux _)) (hEsq _)
+    exact Prod.ext (Prod.ext (L5U5.V4_sq _) (L5U5.V4_sq _)) (hEsq _)
   · rw [Nat.card_prod, Nat.card_prod, card_V4, hEcard]
     norm_num
   · rintro ⟨g, t⟩ hgt
@@ -415,8 +405,8 @@ theorem q8q8_commuting_two_subgroup_le_range' [Finite C] (hC : Gen4 C) (φ : Q8 
       exact hcomm a (φ g) hgT
     obtain ⟨hg1, hg2⟩ := q8q8_central_of_commute hφ hcent
     change ((q8Frattini g.1, q8Frattini g.2), τ t) = 1
-    refine Prod.ext (Prod.ext (q8Frattini_eq_one_of_central_aux _ hg1)
-      (q8Frattini_eq_one_of_central_aux _ hg2)) ?_
+    refine Prod.ext (Prod.ext (L5U5.q8Frattini_eq_one_of_central _ hg1)
+      (L5U5.q8Frattini_eq_one_of_central _ hg2)) ?_
     change τ t = 1
     have : (QuotientGroup.mk' M) t = 1 := (QuotientGroup.eq_one_iff t).2 htM
     change (QuotientGroup.mk' H) ((QuotientGroup.mk' M) t) = 1
@@ -463,10 +453,10 @@ theorem qq_commuting_two_subgroup_le_center [Finite C] (hC : Gen4 C) {j : ℕ} (
   intro t ht
   obtain ⟨g, hg, hgc⟩ :=
     q8q8_commuting_two_subgroup_le' hC ψ hψ T hT (fun a t ht => hcomm _ t ht) t ht
-  have h1 : g.1 = 1 ∨ g.1 = QuaternionGroup.a 2 := quaternion_center g.1 (fun x => by
+  have h1 : g.1 = 1 ∨ g.1 = QuaternionGroup.a 2 := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g.1 (fun x => by
     have := congrArg Prod.fst (hgc (x, 1))
     simpa using this)
-  have h2 : g.2 = 1 ∨ g.2 = QuaternionGroup.a 2 := quaternion_center g.2 (fun x => by
+  have h2 : g.2 = 1 ∨ g.2 = QuaternionGroup.a 2 := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g.2 (fun x => by
     have := congrArg Prod.snd (hgc (1, x))
     simpa using this)
   refine ⟨(ι g.1, ι g.2), hg, ?_, ?_⟩
@@ -512,7 +502,7 @@ theorem rankCertified_of_qq {j : ℕ} (hj : 1 ≤ j) (φ : Qgen j × Qgen j →*
   have h : ¬ SectionalTwoRankLE ((Qgen j × Qgen j) ⧸ φ.ker) 3 :=
     not_sectionalTwoRankLE_of_surjection 3 (QuotientGroup.mk' φ.ker) β hβ
       (fun a b => Prod.ext (mul_comm _ _) (mul_comm _ _))
-      (fun a => Prod.ext (V4_sq_aux _) (V4_sq_aux _))
+      (fun a => Prod.ext (L5U5.V4_sq _) (L5U5.V4_sq _))
       (by rw [Nat.card_prod, card_V4]; norm_num) hker
   exact (rankCertified_of_not_sectionalTwoRankLE h).of_injective (QuotientGroup.kerLift φ)
     (QuotientGroup.kerLift_injective φ)

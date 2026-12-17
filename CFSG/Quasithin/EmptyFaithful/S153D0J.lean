@@ -19,7 +19,7 @@ variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp : Subgroup G} {t :
 theorem VZ_le_Sgp153 (h : Hyp15310 G T Mc M V₁ V₂ Yp t) : VZ T M ≤ Sgp153 T V₁ :=
   le_inf h.hyp.VZ_le_T fun _ hv =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun _ hw =>
-      B2F.isElemAbelian_comm h.hyp.elemAbelian (h.decomp.le₁ hw) hv)
+      LocalAnalysis.RankThreeTheoremC.parity_comm h.hyp.elemAbelian (h.decomp.le₁ hw) hv)
 
 theorem le_of_thompsonJ_le_of_centralizes (h11 : StageLemma14111)
     (h : Hyp15310 G T Mc M V₁ V₂ Yp t) {I : Subgroup G} (hsyl : IsSylowTwoOf (Sgp153 T V₁) I)
@@ -46,3 +46,23 @@ theorem le_of_thompsonJ_le_of_centralizes (h11 : StageLemma14111)
 end S153D
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.A38c5
+open CFSG.Open
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {Mc : Subgroup G} {M : Subgroup G} {V₁ : Subgroup G} {V₂ : Subgroup G} {Yp : Subgroup G} {t : G}
+
+public theorem _root_.CFSG.Quasithin.SBc5.omegaOneCenter_le_Sgp (h : Hyp15310 G T Mc M V₁ V₂ Yp t) :
+    quasithinOmegaOneCenter T ≤ quasithinOmegaOneCenter (Sgp153 T V₁) := by
+  unfold quasithinOmegaOneCenter
+  refine Subgroup.closure_mono fun z hz => ?_
+  have hzV : z ∈ VZ T M := le_conjClosure _ _ (Subgroup.subset_closure hz)
+  have hSsub : (Sgp153 T V₁ : Set G) ⊆ (T : Set G) := fun _ hx => hx.1
+  have hzcent : z ∈ Subgroup.centralizer (Sgp153 T V₁ : Set G) :=
+    Subgroup.centralizer_le hSsub hz.1.2
+  exact ⟨⟨S153D.VZ_le_Sgp153 h hzV, hzcent⟩, hz.2⟩
+
+end CFSG.Quasithin.A38c5

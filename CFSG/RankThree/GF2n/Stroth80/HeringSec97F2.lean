@@ -52,7 +52,7 @@ theorem conj_E_eq_of_normalizes_LB {X : Subgroup G} (h2 : TwoConcl M Q B X) {n :
     have hmem : n * (n⁻¹ * y * n) * n⁻¹ ∈ LB M Q B := by rw [e]; exact hyL
     have := h2 _ hx n hn hmem
     rwa [e] at this
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])
 
 theorem isTIMod_of_line (hc : Ctx M Q Z B) {t : G} {X Y : Subgroup G}
     (hsplit : Split95 M Q Z B t X Y) (h2 : TwoConcl M Q B X) {h : G} (hh : h ∈ M)
@@ -98,7 +98,7 @@ theorem isTIMod_of_line (hc : Ctx M Q Z B) {t : G} {X Y : Subgroup G}
         exact heQ
       rwa [hQ _ hεh] at this
     have hεE : conjSubgroup ε (LB M Q B ⊓ X) = LB M Q B ⊓ X :=
-      conj_E_eq_of_normalizes_LB h2 hεM (conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hε))
+      conj_E_eq_of_normalizes_LB h2 hεM (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hε))
     have hy' : ε⁻¹ * y * ε ∈ LB M Q B ⊓ X := by
       have : y ∈ conjSubgroup ε (LB M Q B ⊓ X) := by rw [hεE]; exact hyE
       exact mem_conjSubgroup.mp this

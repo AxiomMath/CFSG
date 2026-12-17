@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1FiveLeaf
 public import CFSG.Sporadic.Schreier.Co1Chain
 public import Certificates.Data.TabCo1Kit
+import Certificates.Kernel.SporSch.Co1.Full2135Base
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_7
 
 public section
 
@@ -93,7 +95,7 @@ theorem toVecD_slotN (hB : ∀ a v, B a *ᵥ toVecD 24 v = toVecD 24 (vecMulN 24
 
 theorem slotN_lt (hlt : ∀ (a j : ℕ), (cs.getD a #[])[j]?.getD 0 < 2 ^ 24) (base : List ℕ)
     (s : ℕ × ℕ) : slotN cs base s < 2 ^ 24 :=
-  CFSG.Sporadic.Co1.Module.vecMulN_lt _ (hlt s.2) _
+  KC.Co1Orb.vecMulN_lt24 _ (hlt s.2) _
 
 theorem fN_lt (hlt : ∀ (a j : ℕ), (cs.getD a #[])[j]?.getD 0 < 2 ^ 24) (base : List ℕ)
     (F : List (ℕ × ℕ)) : fN cs base F < 2 ^ 24 := by
@@ -117,7 +119,7 @@ theorem combN_lt (hlt : ∀ (a j : ℕ), (cs.getD a #[])[j]?.getD 0 < 2 ^ 24) (S
     | cons a S ih =>
       intro acc h
       rw [List.foldl_cons]
-      exact ih _ (Nat.xor_lt_two_pow h (CFSG.Sporadic.Co1.Module.vecMulN_lt _ (hlt a) _))
+      exact ih _ (Nat.xor_lt_two_pow h (KC.Co1Orb.vecMulN_lt24 _ (hlt a) _))
   exact this F hF
 
 theorem fN_fixed (hB : ∀ a v, B a *ᵥ toVecD 24 v = toVecD 24 (vecMulN 24 (cs.getD a #[]) v))
@@ -199,17 +201,12 @@ theorem typN_eq {v : ℕ} (hv : v < 2 ^ 24) : typN (xsSet ()) v = typV (toVecD 2
         fun h => hm (contains_xs.1 h)
       rw [ite_eq_right h3, ite_eq_right (fun h => hm ((mem_certX_iff hv).1 h))]
 
-theorem inv_mulVec_mulVec (g : GL24) (w : Vec24) :
-    ((g⁻¹ : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ
-      (((g : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ w) = w := by
-  rw [Matrix.mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
-
 theorem typV_mulVec {g : GL24} (hg : g ∈ GA) (w : Vec24) :
     typV (((g : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ w) = typV w := by
   have h0 : ((g : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ w = 0 ↔ w = 0 := by
     constructor
     · intro h
-      rw [← inv_mulVec_mulVec g w, h, Matrix.mulVec_zero]
+      rw [← CertificateChecks.KernelSporSch.Co1Full2135.inv_left g w, h, Matrix.mulVec_zero]
     · intro h
       rw [h, Matrix.mulVec_zero]
   have h1 : ((g : GL24) : Matrix (Fin 24) (Fin 24) (ZMod 2)) *ᵥ w ∈
@@ -217,7 +214,7 @@ theorem typV_mulVec {g : GL24} (hg : g ∈ GA) (w : Vec24) :
     constructor
     · intro h
       have := mulVec_mem_certX (Subgroup.inv_mem _ hg) h
-      rwa [inv_mulVec_mulVec] at this
+      rwa [CertificateChecks.KernelSporSch.Co1Full2135.inv_left] at this
     · exact mulVec_mem_certX hg
   unfold typV
   by_cases hw : w = 0
@@ -347,15 +344,6 @@ theorem fixed_vecMulN {M : Matrix (Fin 24) (Fin 24) (ZMod 2)} (R : Array ℕ)
       · rw [toVecD_xor, Matrix.mulVec_add, h, hR j (hl j List.mem_cons_self)]
       · exact h
   exact key _ (fun j hj => List.mem_range.1 hj) 0 (by rw [toVecD_zero, Matrix.mulVec_zero])
-
-theorem toVecD_shiftLeft24 (i : Fin 24) : toVecD 24 (1 <<< (i : ℕ)) = Pi.single i 1 := by
-  funext j
-  rw [toVecD_apply, Nat.one_shiftLeft, Nat.testBit_two_pow, Pi.single_apply]
-  by_cases h : j = i
-  · subst h
-    simp
-  · have h' : (i : ℕ) ≠ j := fun e => h (Fin.ext e.symm)
-    simp [h, h']
 
 theorem getD_slot_array (span : List (ℕ × ℕ)) (f : ℕ × ℕ → ℕ) {k : ℕ} (hk : k < span.length) :
     (span.map f).toArray[k]?.getD 0 = f span[k] := by
@@ -527,5 +515,33 @@ theorem card_centralizer_le_of_powBound {k : GL24} {kR : Native.Rows} (rk : MRep
   exact card_le_of_listBound hr inf_le_right hcomm hlen h
 
 end Final
+
+end CFSG.HardMathSupport.Dickson.I271.TabCo1
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.I271.TabCo1
+open CFSG.Sporadic.Co1Schreier
+open Matrix
+
+public theorem card_cent_le_of_powBoundN {k : GL24} {kR : Native.Rows} (rk : MRep kR k) (n : ℕ)
+    {base : List ℕ} {conds : List (List Cond)} {cnts : List ℕ} {span : List (ℕ × ℕ)}
+    {comb : List ℕ}
+    (h : boundOK (colsOf (powList kR n)) n base conds cnts span comb = true) :
+    Nat.card ↥(Subgroup.centralizer ({k} : Set GL24) ⊓ GA) ≤ cnts.prod := by
+  have hr : List.Forall₂ MRep (powList kR n) ((List.range n).map fun a => k ^ a) := by
+    unfold powList
+    rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
+    refine List.forall₂_same.2 fun a _ => ?_
+    exact rk.pow a
+  have hlen : (powList kR n).length = n := by simp [powList]
+  have hcomm : ∀ g ∈ Subgroup.centralizer ({k} : Set GL24) ⊓ GA,
+      ∀ β ∈ (List.range n).map (fun a => k ^ a), g * β = β * g := by
+    intro g hg β hβ
+    obtain ⟨a, -, rfl⟩ := List.mem_map.1 hβ
+    have h0 := (Subgroup.mem_inf.1 hg).1
+    have h1 := Subgroup.mem_centralizer_singleton_iff.1 h0
+    exact comm_pow_aux h1 a
+  exact card_le_of_listBound hr inf_le_right hcomm hlen h
 
 end CFSG.HardMathSupport.Dickson.I271.TabCo1

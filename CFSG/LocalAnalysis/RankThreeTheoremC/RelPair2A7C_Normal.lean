@@ -67,11 +67,6 @@ theorem a7n_isPerfect {H Y₁ : Subgroup G} (hY : Group.IsPerfect Y₁) :
     exact commutator_mono (a7n_map_conj_le_a7J H Y₁ hh) (a7n_map_conj_le_a7J H Y₁ hh)
 
 omit [Finite G] in
-theorem a7n_le_normalizer_a7K (H : Subgroup G) : H ≤ normalizer (a7K H : Set G) := by
-  have h := Subgroup.le_normalizer_map (H := primeComplementCore (G := H) 3) H.subtype
-  rwa [normalizer_eq_top_iff.mpr inferInstance, ← MonoidHom.range_eq_map, range_subtype] at h
-
-omit [Finite G] in
 theorem a7n_mem_a7K_iff {H : Subgroup G} (h : ↥H) :
     (h : G) ∈ a7K H ↔ h ∈ primeComplementCore (G := H) 3 :=
   Subgroup.mem_map_iff_mem H.subtype_injective

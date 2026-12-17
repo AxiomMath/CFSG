@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3R27TwoEsc
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WNoncycD
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3R27NoncycFF
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3R27NoncycN
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -121,7 +123,7 @@ private theorem D2L34R27.comm_of_factorization
   have hW₂p : IsPGroup 3 W₂ := hW'p.to_le hW₂W'
   have hW₂cyc : IsCyclic ↥W₂ := by
     by_contra hnc
-    obtain ⟨R₀, hR₀W₂, hR₀el, hR₀9⟩ := exists_E9_le_of_not_isCyclic hW₂p hnc
+    obtain ⟨R₀, hR₀W₂, hR₀el, hR₀9⟩ := SmallRankE3.p622_exists_elemAbelian_nine hW₂p hnc
     have hR₀W' : R₀ ≤ W' := hR₀W₂.trans hW₂W'
     have hR₀M : R₀ ≤ M := hR₀W'.trans hW'M
     have hR₀X : R₀ ≤ Subgroup.normalizer (X₂ : Set G) := hR₀W₂.trans (hW₂B.trans hBX)
@@ -203,14 +205,14 @@ theorem center3_of_noncyclic27
     intro h
     apply twoLocal_pCoreOf_ne_bot hc.esc.maxTwoLocal_M.1
     rw [eq_bot_iff, ← h]
-    exact CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT
   set Z := quasithinOmegaOneCenter T with hZdef
   set V := CFSG.Quasithin.conjClosure Z M with hVdef
   have hMV : M ≤ Subgroup.normalizer (V : Set G) := CFSG.Quasithin.le_normalizer_conjClosure Z M
   have hZ1 : Z ≠ ⊥ := Setup.omegaOneCenterOf_ne_bot hT.2.1 hT1
   have hZ2 : IsPGroup 2 Z := hT.2.1.to_le (Setup.omegaOneCenterOf_le T)
   have hZT : Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (Z : Set G) :=
-    CFSG.AGLEmbeddingD2.Tits.MsidePrelim.normalizer_le_normalizer_quasithinOmegaOneCenter T
+    Quasithin.normalizer_le_normalizer_quasithinOmegaOneCenter T
   have hZloc : IsTwoLocal (Subgroup.normalizer (Z : Set G)) := ⟨Z, hZ1, hZ2, rfl⟩
   have hZM : ¬ Subgroup.normalizer (Z : Set G) ≤ M := fun h => c.not_normalizer_le (hZT.trans h)
   obtain ⟨hU, -⟩ := B2_15 hF hT

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.S81TDefs
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -29,7 +30,7 @@ omit [CharP K 2] in
 theorem Pσ_sum {β : Rt} (hβ : IsRoot .E7 β) (v : V K) :
     Pσ K β (-1) v + Pσ K β 0 v + Pσ K β 1 v = v := by
   ext b
-  simp only [Finsupp.add_apply, Pσ_apply]
+  simp only [add_apply, Pσ_apply]
   rcases pr_mem hβ b with h | h | h <;> simp [h]
 
 theorem Pσ_rootOp_of_ne {β : Rt} (hβ : IsRoot .E7 β) {ε : ℤ} (hε : ε ≠ 1) (v : V K) :
@@ -75,7 +76,7 @@ theorem rootOp_Pσ_neg_one {β : Rt} (hβ : IsRoot .E7 β) (v : V K) :
 theorem rootOp_neg_rootOp {β : Rt} (hβ : IsRoot .E7 β) (v : V K) :
     e7Data.rootOp K (-β) (e7Data.rootOp K β v) = Pσ K β (-1) v := by
   ext b
-  rw [rootOp_apply (isRoot_neg hβ), Pσ_apply]
+  rw [rootOp_apply (GF2Type.SmithTypeE.E8.F.isRoot_neg hβ), Pσ_apply]
   by_cases h1 : pr b β = -1
   · have h2 : pr b (-β) = 1 := by rw [pr_neg, h1]; norm_num
     rw [ite_eq_left h2, ite_eq_left h1, rootOp_apply hβ, neg_neg]
@@ -91,7 +92,7 @@ theorem rootOp_rootOp_neg {β : Rt} (hβ : IsRoot .E7 β) (v : V K) :
   by_cases h1 : pr b β = 1
   · have h2 : pr (shift (-β) b) β = -1 := pr_shift_neg hβ h1
     have h3 : pr (shift (-β) b) (-β) = 1 := by rw [pr_neg, h2]; norm_num
-    rw [ite_eq_left h1, ite_eq_left h1, rootOp_apply (isRoot_neg hβ), ite_eq_left h3, neg_neg, shift_shift_neg hβ h1]
+    rw [ite_eq_left h1, ite_eq_left h1, rootOp_apply (GF2Type.SmithTypeE.E8.F.isRoot_neg hβ), ite_eq_left h3, neg_neg, shift_shift_neg hβ h1]
   · rw [ite_eq_right h1, ite_eq_right h1]
 
 end SigmaBeta
@@ -114,7 +115,7 @@ theorem pr_shift_neg_orth {γ β : Rt} (hγ : IsRoot .E7 γ) (hortho : ipR γ β
     {b : Fin e7Data.d} (h : pr b γ = 1) : pr (shift (-γ) b) β = pr b β := by
   have h1 : pr b (-γ) = -1 := by rw [pr_neg, h]
   have h0 : MinData.toWeight γ ⬝ᵥ β = 0 := hortho
-  rw [pr_shift (isRoot_neg hγ) h1 β, MinData.toWeight_neg, neg_dotProduct, h0, neg_zero, add_zero]
+  rw [pr_shift (GF2Type.SmithTypeE.E8.F.isRoot_neg hγ) h1 β, MinData.toWeight_neg, neg_dotProduct, h0, neg_zero, add_zero]
 
 theorem neg_eq_self_V (x : V K) : -x = x :=
   neg_eq_of_add_eq_zero_right (add_self_eq_zero_of_charTwo (K := K) x)
@@ -140,7 +141,7 @@ theorem ker_NOp_le_aux : ∀ (S : List Rt), SOrth S → ∀ c : V K, NOp K S c =
     have hEc : ∀ v : V K, e7Data.rootOp K β (tOp K S v) = tOp K S (e7Data.rootOp K β v) :=
       rootOp_tOp_apply (K := K) hβ hSr (fun γ hγ => (hS.head_orth hγ).ge)
     have hLc : ∀ v : V K, e7Data.rootOp K (-β) (tOp K S v) = tOp K S (e7Data.rootOp K (-β) v) :=
-      rootOp_tOp_apply (K := K) (isRoot_neg hβ) hSr
+      rootOp_tOp_apply (K := K) (GF2Type.SmithTypeE.E8.F.isRoot_neg hβ) hSr
         (fun γ hγ => by rw [ipR_neg_left, hS.head_orth hγ]; norm_num)
     have hPc : ∀ (ε : ℤ) (v : V K), Pσ K β ε (tOp K S v) = tOp K S (Pσ K β ε v) := fun ε v =>
       projP_tOp_apply (K := K) hSr (fun b => pr b β = ε)
@@ -234,7 +235,7 @@ theorem tOp_apply_of_no_top {S : List Rt} (hS : ∀ β ∈ S, IsRoot .E7 β) (v 
     have hS' : ∀ γ ∈ S, IsRoot .E7 γ := fun γ hγ => hS γ (List.mem_cons_of_mem _ hγ)
     have hνβ : pr ν β ≠ 1 := h β (List.mem_cons_self ..)
     have h' : ∀ γ ∈ S, pr ν γ ≠ 1 := fun γ hγ => h γ (List.mem_cons_of_mem _ hγ)
-    rw [tOp_cons, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, Finsupp.add_apply,
+    rw [tOp_cons, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, add_apply,
       rootOp_apply hβ, ite_eq_right hνβ, add_zero]
     exact ih hS' h'
 
@@ -249,7 +250,7 @@ theorem tOp_apply_of_one_top {S : List Rt} (hS : SOrth S) (v : V K) (ν : Fin e7
     have hβS : β ∉ S := by
       obtain ⟨-, hnd, -⟩ := hS
       exact (List.nodup_cons.1 hnd).1
-    rw [tOp_cons, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, Finsupp.add_apply,
+    rw [tOp_cons, mul_apply_eq_comp, LinearMap.add_apply, one_apply_eq_self, add_apply,
       rootOp_apply hβ]
     rcases List.mem_cons.1 hi with hiβ | hiS
     · rw [hiβ] at h1 ⊢
@@ -262,7 +263,7 @@ theorem tOp_apply_of_one_top {S : List Rt} (hS : SOrth S) (v : V K) (ν : Fin e7
       have hpsh : ∀ γ ∈ S, pr (shift (-β) ν) γ ≠ 1 := by
         intro γ hγ
         have hor : MinData.toWeight β ⬝ᵥ γ = 0 := hS.head_orth hγ
-        have hsh := pr_shift (isRoot_neg hβ) hneg γ
+        have hsh := pr_shift (GF2Type.SmithTypeE.E8.F.isRoot_neg hβ) hneg γ
         rw [MinData.toWeight_neg, neg_dotProduct, hor, neg_zero, add_zero] at hsh
         rw [hsh]
         exact hνS γ hγ
@@ -282,7 +283,7 @@ private theorem aux_range_pr_shift_orth {i β : Rt} {ν : Fin e7Data.d} (hi : Is
     (h1 : pr ν i = 1) (hiβ : ipR i β = 0) : pr (shift (-i) ν) β = pr ν β := by
   have h1' : pr ν (-i) = -1 := by rw [pr_neg, h1]
   have h0 : MinData.toWeight i ⬝ᵥ β = 0 := hiβ
-  rw [pr_shift (isRoot_neg hi) h1' β, MinData.toWeight_neg, neg_dotProduct, h0, neg_zero, add_zero]
+  rw [pr_shift (GF2Type.SmithTypeE.E8.F.isRoot_neg hi) h1' β, MinData.toWeight_neg, neg_dotProduct, h0, neg_zero, add_zero]
 
 private theorem aux_range_rootOp_kill {i β : Rt} {ν : Fin e7Data.d} (hi : IsRoot .E7 i)
     (h1 : pr ν i = 1) (hβ : IsRoot .E7 β) (hiβ : ipR i β = 0) (hν : pr ν β ≠ -1) :

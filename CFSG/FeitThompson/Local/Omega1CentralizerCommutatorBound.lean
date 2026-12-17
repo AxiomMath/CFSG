@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Local.ClassTwoPrimeTorsionCharacteristic
 public import CFSG.FeitThompson.Local.AutomorphismsFixingSubgroupQuotientCommute
 import CFSG.FeitThompson.Local.DisplacementOddPrimeOrderAutomorphism
 public import Mathlib.Algebra.Module.Torsion.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -75,19 +76,6 @@ theorem commute_of_pow_eq_one_of_fix_prime_torsion (hp : p.Prime) (hodd : Odd p)
 end Aut
 
 variable {P : Type*} [Group P] {p n : ℕ}
-
-theorem conjNormal_ker (B : Subgroup P) [B.Normal] :
-    (MulAut.conjNormal (G := P) (H := B)).ker = centralizer (B : Set P) := by
-  ext x
-  simp only [MonoidHom.mem_ker, mem_centralizer_iff]
-  refine ⟨fun h a ha => ?_, fun h => ?_⟩
-  · have h2 := congrArg (fun f => (f (⟨a, ha⟩ : ↥B) : P)) h
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h2
-    nth_rewrite 1 [← h2]; group
-  · ext a
-    rw [MulAut.conjNormal_apply]
-    simp only [MulAut.one_apply]
-    rw [← h a a.2]; group
 
 theorem coe_map_omega1_subtype (K : Subgroup P) :
     ((omega1 p ↥K).map K.subtype : Subgroup P) = closure {x : P | x ∈ K ∧ x ^ p = 1} := by
@@ -167,7 +155,7 @@ theorem commutator_omega1Centralizer_le (hp : p.Prime) (hodd : Odd p)
   have hbot : map φ ⁅omega1Centralizer p B, omega1Centralizer p B⁆ = ⊥ := by
     rw [map_commutator]
     exact commutator_self_eq_bot_iff.2 himgcomm
-  rwa [Subgroup.map_eq_bot_iff, conjNormal_ker, hcent] at hbot
+  rwa [Subgroup.map_eq_bot_iff, CFSG.ker_conjNormal, hcent] at hbot
 
 theorem isMulCommutative_commutator_omega1Centralizer (hp : p.Prime) (hodd : Odd p)
     (hcard : Nat.card P = p ^ n) (hcent : centralizer (B : Set P) = B) :

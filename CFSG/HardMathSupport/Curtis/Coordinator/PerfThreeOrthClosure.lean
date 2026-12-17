@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -20,11 +23,8 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticFor
 theorem two_smul_eq_zero' [CharP K 2] (v : V) : (2 : K) • v = 0 := by
   rw [CharTwo.two_eq_zero (R := K), zero_smul]
 
-theorem add_self_eq_zero' [CharP K 2] (v : V) : v + v = 0 := by
-  rw [← two_smul K v, two_smul_eq_zero' (K := K)]
-
 theorem eq_of_add_eq_zero' [CharP K 2] {x y : V} (h : x + y = 0) : x = y :=
-  add_right_cancel (h.trans (add_self_eq_zero' (K := K) y).symm)
+  add_right_cancel (h.trans (LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := K) y).symm)
 
 theorem Good.map {J : Subgroup (V ≃ₗ[K] V)} (hJ : J ≤ TauCeti.QuadraticMap.orthogonalGroup Q)
     {e w : V} (hw : Good Q J e w) {g : V ≃ₗ[K] V} (hg : g ∈ J) (hge : g e = e) :
@@ -102,7 +102,7 @@ theorem Good.of_partner [CharP K 2] {J : Subgroup (V ≃ₗ[K] V)}
   have hgw : eichler Q w₂ (w + w') w = w' := by
     rw [eichler_apply hQ2 hy, polar_add_right, polar_self_eq_zero hw.2.2.1, hww₂,
       QuadraticMap.map_add Q w w', hw.2.2.1, h3, zero_add, zero_add, zero_add, one_smul, mul_one]
-    have hh : polar Q w w' + polar Q w w' = 0 := add_self_eq_zero' (K := K) (V := K) _
+    have hh : polar Q w w' + polar Q w w' = 0 := LocalAnalysis.RankFourTheoremC.PEmpty.KFAE.OLThreeAdic.add_self_eq_zero_of_charTwo (F := K) (V := K) _
     rw [hh, zero_smul]
     linear_combination (norm := module) (1 : K) • two_smul_eq_zero' (K := K) w
   have := Good.map hJ hw hgJ (hfix _ hgJ)

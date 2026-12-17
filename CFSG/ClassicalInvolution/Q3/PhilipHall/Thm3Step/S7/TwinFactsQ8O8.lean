@@ -1,7 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7.TwinFactsQ8Spec
-public import Certificates.Certificate517202
+import Certificates.Kernel.O8Twin.Facts
+public import Certificates.Data.S7TwinO8
 
 public section
 
@@ -24,28 +25,17 @@ abbrev S : Subgroup (Equiv.Perm (Fin 120)) := (sylQ ()).originalSubgroup
 
 theorem degree_lt : (120 : ℕ) < 2 ^ 32 := by norm_num
 
-theorem rep_permOfInv {n : ℕ} {t r : Array ℕ} (h : invPairB n t r = true) :
-    CFSG.Monster.B.Co2.Rep n t (permOfInv n t r) := by
-  intro x
-  unfold permOfInv
-  rw [dite_eq_left h]
-  rfl
-
 section Cert
 
 
-theorem parts : o8TwinGens () = true ∧ o8TwinSylow () = true ∧ o8TwinReps () = true ∧
-    o8TwinK0 () = true ∧ o8TwinPairs () = true :=
-  Certificates.certificate517202
-
 theorem gens1c_eq {i : ℕ} (hi : i < 8) :
     permOfInv 120 (genArr i) (invCand 120 (genArr i)) = gen1 i := by
-  have h := parts.1
+  have h := CertificateChecks.KernelO8Twin.facts517202.1
   simp only [o8TwinGens, List.all_eq_true, List.mem_range] at h
   have h1 : CFSG.Monster.B.Co2.Rep 120 (genArr i) (gen1 i) := by
     unfold genArr
     exact rep_gen1 hi
-  exact CFSG.Monster.B.Co2.Rep.unique (rep_permOfInv (h i hi)) h1
+  exact CFSG.Monster.B.Co2.Rep.unique (Frame.TwinPerpV3.A6S.rep_permOfInv (h i hi)) h1
 
 theorem gens1c_mem : ∀ g ∈ gens1c (), g ∈ H := by
   intro g hg
@@ -75,12 +65,12 @@ theorem S_le : S ≤ H := by
   exact fun g hg => sylGens_mem g hg
 
 theorem sylQ_valid : ValidSchreier (sylQ ()) := by
-  have h := parts.2.1
+  have h := CertificateChecks.KernelO8Twin.facts517202.2.1
   simp only [o8TwinSylow, Bool.and_eq_true] at h
   exact h.1
 
 theorem o8_card_syl : Nat.card S = 4096 := by
-  have h := parts.2.1
+  have h := CertificateChecks.KernelO8Twin.facts517202.2.1
   simp only [o8TwinSylow, Bool.and_eq_true, beq_iff_eq] at h
   rw [← (sylQ ()).orderCertificate_eq_card sylQ_valid, h.2]
 
@@ -95,7 +85,7 @@ theorem S_index : ¬ 2 ∣ (S.subgroupOf H).index := by
   decide
 
 theorem fourReps_mem : ∀ r ∈ fourReps (), r ∈ S ∧ orderOf r = 4 := by
-  have h := parts.2.2.1
+  have h := CertificateChecks.KernelO8Twin.facts517202.2.2.1
   simp only [o8TwinReps, Bool.and_eq_true, List.all_eq_true] at h
   intro r hr
   refine ⟨?_, (ordTest_iff perm_faithful (rep_toTable degree_lt r) (by norm_num)).1
@@ -105,7 +95,7 @@ theorem fourReps_mem : ∀ r ∈ fourReps (), r ∈ S ∧ orderOf r = 4 := by
   exact evalCodes_mem _ sylGens_mem_S w
 
 theorem o8_cov : ∀ u ∈ S, orderOf u = 4 → ∃ r ∈ fourReps (), ∃ s ∈ S, u = s * r * s⁻¹ := by
-  have h := parts.2.2.1
+  have h := CertificateChecks.KernelO8Twin.facts517202.2.2.1
   simp only [o8TwinReps, Bool.and_eq_true, decide_eq_true_eq] at h
   exact h.1
 
@@ -114,7 +104,7 @@ theorem x0_mem : x0 () ∈ S := evalCodes_mem _ sylGens_mem_S _
 theorem y0_mem : y0 () ∈ S := evalCodes_mem _ sylGens_mem_S _
 
 theorem o8_K0 : Q8Rel (x0 ()) (y0 ()) := by
-  have h := parts.2.2.2.1
+  have h := CertificateChecks.KernelO8Twin.facts517202.2.2.2.1
   have hn := degree_lt
   exact q8RelT_spec hn (rep_toTable hn _) (rep_toTable hn _) (rep_toTable hn _)
     (rep_toTable hn _) h
@@ -130,7 +120,7 @@ theorem repCands_spec :
 
 theorem o8_wit : ∀ r ∈ fourReps (), ∀ y ∈ S, Q8Rel r y →
     ∃ c ∈ H, PairWit (x0 ()) (y0 ()) r y c := by
-  have h := parts.2.2.2.2
+  have h := CertificateChecks.KernelO8Twin.facts517202.2.2.2.2
   have hn := degree_lt
   refine pairsOK_spec hn (sylQ ()) sylQ_valid
     (forall₂_spanT hn (rep_toTable hn _) (rep_toTable hn _) (rep_toTable hn _) (rep_toTable hn _))

@@ -11,10 +11,6 @@ open CFSG.HardMathSupport.Lang.Triality CFSG.HardMathSupport.Lang.E27Lie
 namespace CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
 
 
-private theorem d4_height_four_check : ∀ l ∈ TwistTag.D4.tag.artifactRoots, 4 ≤ l.sum →
-    l = [1, 1, 1, 1] ∨ l = [1, 1, 2, 1] := by
-  decide
-
 private theorem isRoot_height_ge_four_iff
     {γ : Fin TwistTag.D4.tag.rank → ℤ} :
     (IsRoot TwistTag.D4.tag γ ∧ 0 < height γ ∧ (4 : ℤ) ≤ height γ) ↔ γ = rootC ∨ γ = rootD := by

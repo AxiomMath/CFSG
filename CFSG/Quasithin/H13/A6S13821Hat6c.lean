@@ -117,7 +117,7 @@ theorem mem_QH_of_sigOf_eq_one (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.Hz
     have h1 := congrArg (fun α : MulAut (Kq K) => α (QuotientGroup.mk ⟨k, hk⟩))
       ((hmemC hg).mp hgC)
     simp only [MulAut.one_apply] at h1
-    rw [A6L24.quotConj_mk, QuotientGroup.eq_iff_div_mem, A6L24.mem_pCore_iff'] at h1
+    rw [A6L24.quotConj_mk, QuotientGroup.eq_iff_div_mem, szN4_mem_pCore_iff] at h1
     simpa [div_eq_mul_inv] using h1
   have hrH : r ∈ H := ((pCoreOf_le 2 _).trans hLTH) hrR
   have hrC : r ∈ C := by

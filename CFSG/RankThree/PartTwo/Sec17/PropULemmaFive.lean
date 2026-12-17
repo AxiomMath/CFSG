@@ -7,6 +7,8 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Arith
 public import CFSG.RankThree.OddKernel.FixedPlaneKernel
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJBasic
 public import CFSG.Sporadic.J2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,21 +33,6 @@ theorem pu_E1_mem_center_of_pow {K : Type} [Group K] [Finite K] {k : ℕ} (g : K
   rw [Nat.Coprime.gcd_eq_one hcop] at h7
   have h8 : (g : K ⧸ Subgroup.center K) = 1 := orderOf_eq_one_iff.mp (Nat.dvd_one.mp h7)
   exact (QuotientGroup.eq_one_iff g).mp h8
-
-theorem pu_E1_conj_eq_one_iff {K : Type} [Group K] (g : K) :
-    (MulAut.conj g : MulAut K) = 1 ↔ g ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have hx : g * x * g⁻¹ = x := by
-      have := congrArg (fun f : MulAut K => f x) h
-      simpa using this
-    exact (mul_inv_eq_iff_eq_mul.mp hx).symm
-  · intro h
-    ext x
-    show g * x * g⁻¹ = x
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (h x).symm
 
 theorem eq_one_of_out_abelian {X : Type} [Group X] [Finite X]
     (hX3 : oPrimeResidual 3 X = ⊤) (hXJ : Nonempty (X ⧸ CFSG.pCore 2 X ≃* J2)) {K : Type}
@@ -93,10 +80,10 @@ theorem eq_one_of_out_abelian {X : Type} [Group X] [Finite X]
       rw [← map_pow φ x (3 ^ k), hk, map_one]
     have h2 : (MulAut.conj (g ^ (3 ^ k)) : MulAut K) = 1 := by
       rw [map_pow (MulAut.conj : K →* MulAut K) g (3 ^ k), hg, h1]
-    have h3 : g ^ (3 ^ k) ∈ Subgroup.center K := (pu_E1_conj_eq_one_iff _).mp h2
+    have h3 : g ^ (3 ^ k) ∈ Subgroup.center K := (mulAut_conj_eq_one_iff _).mp h2
     have h4 : g ∈ Subgroup.center K := pu_E1_mem_center_of_pow g h3K h3
     rw [← hg]
-    exact (pu_E1_conj_eq_one_iff g).mpr h4
+    exact (mulAut_conj_eq_one_iff g).mpr h4
   rw [hX3] at hker
   have hall : ∀ x : X, φ x = 1 := fun x => MonoidHom.mem_ker.mp (hker (Subgroup.mem_top x))
   refine MonoidHom.ext fun x => ?_
@@ -350,18 +337,8 @@ theorem component_facts
   have h5Q : 5 ∣ Nat.card (↥K ⧸ Subgroup.center ↥K) := by
     rw [hcardQ]
     exact dvd_mul_of_dvd_right
-      (CFSG.SignalizerFunctorTheorem.McBride.SzModel.five_dvd_sq_add_one a) _
+      (five_dvd_phi4 a) _
   exact ⟨hperf, h3Q, h5Q, h2K, hout⟩
-
-theorem pu_comm_of_ne {N : Type} [Group N] [Finite N] {K L : Subgroup N}
-    (hK : CFSG.IsComponent K) (hL : CFSG.IsComponent L) (hne : K ≠ L) :
-    ∀ a ∈ K, ∀ b ∈ L, a * b = b * a := by
-  rcases CFSG.LocalCores.distinct_components_commute hK hL with h | h
-  · exact absurd h hne
-  · intro a ha b hb
-    have hle : K ≤ Subgroup.centralizer (L : Set N) :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-    exact (Subgroup.mem_centralizer_iff.mp (hle ha) b hb).symm
 
 theorem false_of_four_components {N : Type} [Group N] [Finite N]
     (hrank : ∀ t : N, orderOf t = 2 → ∀ E : Subgroup N, E ≤ Subgroup.centralizer {t} →
@@ -373,12 +350,12 @@ theorem false_of_four_components {N : Type} [Group N] [Finite N]
     (f₄ : 5 ∣ Nat.card (↥K₄ ⧸ Subgroup.center ↥K₄)) : False := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have m₂₃ := pu_comm_of_ne c₂ c₃ h23
-  have m₂₄ := pu_comm_of_ne c₂ c₄ h24
-  have m₃₄ := pu_comm_of_ne c₃ c₄ h34
-  have hc₁₂ := pu_comm_of_ne c₁ c₂ h12
-  have hc₁₃ := pu_comm_of_ne c₁ c₃ h13
-  have hc₁₄ := pu_comm_of_ne c₁ c₄ h14
+  have m₂₃ := GF2n.Stroth80.comm_of_ne_component c₂ c₃ h23
+  have m₂₄ := GF2n.Stroth80.comm_of_ne_component c₂ c₄ h24
+  have m₃₄ := GF2n.Stroth80.comm_of_ne_component c₃ c₄ h34
+  have hc₁₂ := GF2n.Stroth80.comm_of_ne_component c₁ c₂ h12
+  have hc₁₃ := GF2n.Stroth80.comm_of_ne_component c₁ c₃ h13
+  have hc₁₄ := GF2n.Stroth80.comm_of_ne_component c₁ c₄ h14
   obtain ⟨x₂, hx₂p, hx₂i⟩ := exists_pElement_lift 5 f₂
   obtain ⟨x₃, hx₃p, hx₃i⟩ := exists_pElement_lift 5 f₃
   obtain ⟨x₄, hx₄p, hx₄i⟩ := exists_pElement_lift 5 f₄

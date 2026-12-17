@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RT
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73O
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,8 +29,8 @@ include hp hp2 hK
 theorem det_transportHom_spinCent_odd
     (c : centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K)))) :
     QuadraticMap.orthogonalDet (detQ (K := K))
-      (transportHom (two_ne_zero_spin hp hp2 hK) (spinCent K c)) = 1 := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+      (transportHom (two_ne_zero_of_card_eq hp hp2 hK) (spinCent K c)) = 1 := by
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   set g := spinAction (quadOdd 3 K) (c : spinGroup (quadOdd 3 K)) with hg
   have hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup (quadOdd 3 K) :=
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr (map_spinAction _ _)
@@ -61,7 +62,7 @@ theorem det_transportHom_spinCent_odd
 theorem card_centralizer_tSeven_le_odd :
     Nat.card (centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K)))) ≤
       Nat.card K ^ 3 * (Nat.card K ^ 2 - 1) ^ 3 := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have : Invertible (2 : K) := invertibleOfNonzero h2
   have := finite_spinSeven h2
   set C := centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K))) with hC
@@ -144,7 +145,7 @@ theorem spinE_le_ker_spinNormC_odd [Invertible (2 : K)] :
 theorem index_spinE_eq_two_odd :
     ((spinE K).subgroupOf (centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K))))).index =
       2 := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have : Invertible (2 : K) := invertibleOfNonzero h2
   have := finite_spinSeven h2
   obtain ⟨ν, hν0, hνs⟩ := exists_nonsquare_spin hp hp2 hK
@@ -175,7 +176,7 @@ theorem index_spinE_eq_two_odd :
 theorem card_centralizer_tSeven_odd :
     Nat.card (centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K)))) =
       Nat.card K ^ 3 * (Nat.card K ^ 2 - 1) ^ 3 := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have hE := card_spinE_odd hp hp2 hK
   have hEC := card_mul_index ((spinE K).subgroupOf
     (centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K)))))
@@ -185,7 +186,7 @@ theorem card_centralizer_tSeven_odd :
 
 theorem ker_spinNormC_odd [Invertible (2 : K)] :
     (spinNormC K).ker = (spinE K).subgroupOf (centralizer {tSeven K}) := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   obtain ⟨ν, hν0, hνs⟩ := exists_nonsquare_spin hp hp2 hK
   have hτC := spinTau_mem_centralizer ν hν0
   have hle := spinE_le_ker_spinNormC_odd hp hp2 hK

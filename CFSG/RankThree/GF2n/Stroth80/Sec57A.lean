@@ -31,13 +31,6 @@ theorem caseA_conj_eq_inv_mul (t y : G) : y * t * y⁻¹ = ⁅t, y⁆⁻¹ * t :
   group
 
 omit [Finite G] in
-theorem caseA_conj_of_mem_H0 {r : G} (hr : r ∈ H0 M Z) {z : G} (hz : z ∈ Z) :
-    r * z * r⁻¹ = z := by
-  have h := Subgroup.mem_centralizer_iff.mp hr.2 z hz
-  rw [← h]
-  group
-
-omit [Finite G] in
 theorem caseA_conj_pair {t a₁ a₂ w₁ w₂ : G} {Z Q : Subgroup G}
     (hcen : ∀ x ∈ Q, ∀ z ∈ Z, x * z = z * x) (hZQ : ∀ z ∈ Z, z ∈ Q)
     (htc : ∀ z ∈ Z, t * z = z * t) (hw₁ : w₁ ∈ Q) (_hw₂ : w₂ ∈ Q)
@@ -111,9 +104,9 @@ theorem caseA_conj (hc : Ctx M Q Z B) {n : ℕ} {t : G} (h : Sec5Hyp hc n t) (hA
       _ = z * t := by rw [htZ z hz]
   have hrM : r ∈ M := hc.Rt_le_M t hr
   have hrH : r ∈ H0 M Z := hc.Rt_le_H0 t hr
-  have hrZ : ∀ z ∈ Z, r * z * r⁻¹ = z := fun z hz => caseA_conj_of_mem_H0 hrH hz
+  have hrZ : ∀ z ∈ Z, r * z * r⁻¹ = z := fun z hz => n12l3_conj_eq_of_H0 hrH hz
   have hrZ' : ∀ z ∈ Z, r⁻¹ * z * r = z := fun z hz => by
-    have h1 := caseA_conj_of_mem_H0 ((H0 M Z).inv_mem hrH) hz
+    have h1 := n12l3_conj_eq_of_H0 ((H0 M Z).inv_mem hrH) hz
     simpa using h1
   have hd : ⁅r, t⁆ ∈ Q := hc.Rt_comm_mem_Q hr
   obtain ⟨u, hu_def⟩ : ∃ u : G, u = t⁻¹ * ⁅r, t⁆ * t := ⟨_, rfl⟩
@@ -181,7 +174,7 @@ theorem caseA_conj (hc : Ctx M Q Z B) {n : ℕ} {t : G} (h : Sec5Hyp hc n t) (hA
   obtain ⟨x, hx⟩ := LinearMap.mem_range.mp hF1
   obtain ⟨y₀, hy₀Q, hxy⟩ := M₀.π_surj x
   rw [← hxy] at hx
-  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe] at hx
+  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap] at hx
   have hc0Q : ⁅t, y₀⁆ ∈ Q := by
     rw [commutatorElement_def]
     exact Q.mul_mem (hQt.1 y₀ hy₀Q) (Q.inv_mem hy₀Q)
@@ -378,7 +371,7 @@ theorem caseA_cover (hc : Ctx M Q Z B) {n : ℕ} {t : G} (h : Sec5Hyp hc n t) (h
     calc t * z = t * z * t⁻¹ * t := by group
       _ = z * t := by rw [this]
   have hQR : Q ≤ Rt M (LB M Q B) t := by
-    have h1 := conjSubgroup_le_Rt (M := M) (L := LB M Q B) (t := t) (m := 1) M.one_mem
+    have h1 := aux_le_Rt (M := M) (L := LB M Q B) (t := t) (m := 1) M.one_mem
       (by rw [conjSubgroup_one]; exact h.mem)
     rw [conjSubgroup_one] at h1
     exact le_trans (le_sup_left : Q ≤ LB M Q B) h1
@@ -391,7 +384,7 @@ theorem caseA_cover (hc : Ctx M Q Z B) {n : ℕ} {t : G} (h : Sec5Hyp hc n t) (h
       exact Subgroup.mem_subgroupOf.mpr hyCN
     exact MonoidHom.mem_ker.mp hker
   have hcR : ∀ c : ↥(Rt M (LB M Q B) t), ∀ z ∈ Z, (c : G) * z * (c : G)⁻¹ = z :=
-    fun c z hz => caseA_conj_of_mem_H0 (hc.Rt_le_H0 t c.2) hz
+    fun c z hz => n12l3_conj_eq_of_H0 (hc.Rt_le_H0 t c.2) hz
   have hred : ∀ r : ↥(Rt M (LB M Q B) t), ∃ c : ↥(Rt M (LB M Q B) t),
       (∃ w ∈ Z, (c : G) * t * (c : G)⁻¹ = t * w) ∧ φ c = φ r := by
     intro r
@@ -451,7 +444,7 @@ theorem stroth_5_7_caseA (hc : Ctx M Q Z B) {n : ℕ} {t : G} (h : Sec5Hyp hc n 
     push Not at hcon
     obtain ⟨g, hg⟩ := hc.conj
     exact hc.ne (Subgroup.eq_of_le_of_card_ge (fun x hx => hcon x hx)
-      (by rw [hg, card_conjSubgroup]))
+      (by rw [hg, natCard_conjSubgroup]))
   obtain ⟨b, hbB, hbZ⟩ := hBZ
   have hbV : b ∈ Vt M (LB M Q B) B Z t := hc.B_le_Vt h.mem hbB
   have hbP : b ∈ Q ⊓ QB (Subgroup.zpowers t) := ⟨hc.le hbB, hBt hbB⟩

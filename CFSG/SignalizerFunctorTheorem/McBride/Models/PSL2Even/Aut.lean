@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -69,7 +71,7 @@ theorem toPGL_surjective (K : Type*) [Field K] [Finite K] [CharP K 2] :
     Finite.of_surjective (Matrix.ProjGenLinGroup.mk : GL (Fin 2) K → PGL(2, K))
       Matrix.ProjGenLinGroup.mk_surjective
   have hcard : Nat.card PGL(2, K) ≤ Nat.card PSL(2, K) := by
-    rw [card_pgl2_eq_mul K, CFSG.Walter.sl2_center_eq_bot_of_charTwo, Subgroup.card_bot, mul_one]
+    rw [card_pgl2_eq_mul K, ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.card_bot, mul_one]
   exact (Matrix.ProjectiveSpecialLinearGroup.toPGL_injective.bijective_of_nat_card_le hcard).2
 
 theorem exists_conj_of_coprime_orderOf {p : ℕ} (hp : p.Prime)

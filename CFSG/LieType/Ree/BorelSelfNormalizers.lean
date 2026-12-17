@@ -65,14 +65,14 @@ theorem map_conj_reeFixedPosUnipotent :
   rw [image_smul_posRoots_of_reversesSigns (reversesSigns_of_forall_length_le hw₀)] at hU
   rw [reeFixedPosUnipotent, Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective]
   change (posUnipotent t.tag K).map _ ⊓ _ = negUnipotent t.tag K ⊓ _
-  rw [posUnipotent, hU, map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)]
+  rw [posUnipotent, hU, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)]
   rfl
 
 theorem map_conj_reeFixedTorus :
     (t.reeFixedTorus K a).map
         (MulAut.conj (canonicalRep (coxeterSystem t.tag) K w₀)).toMonoidHom =
       t.reeFixedTorus K a :=
-  map_conj_eq_of_mem_normalizer (Subgroup.inf_normalizer_le_normalizer_inf (Subgroup.mem_inf.2
+  LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.inf_normalizer_le_normalizer_inf (Subgroup.mem_inf.2
     ⟨(canonical_weyl_root_transport t.tag K).2.2 w₀,
       Subgroup.le_normalizer (canonicalRep_longest_mem_reeFixedMonomial (K := K) (a := a) hw₀).2⟩))
 

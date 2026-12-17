@@ -1,8 +1,13 @@
 module
 
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.SylowCentre
 public meta import Lean.Meta.Tactic.NormCast
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.Tactic.ContinuousFunctionalCalculus
+public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -56,7 +61,7 @@ theorem commutator_eq_inf_centralizer_of_card {X : Type*} [Group X] [Finite X] {
       = (⁅(⊤ : Subgroup H), (⊤ : Subgroup H)⁆).map H.subtype := by
         rw [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
     _ = (Subgroup.center H).map H.subtype := by rw [key]
-    _ = H ⊓ Subgroup.centralizer (H : Set X) := (inf_centralizer_eq_center_map H).symm
+    _ = H ⊓ Subgroup.centralizer (H : Set X) := (inf_centralizer_self_eq H).symm
 
 end CFSG.AGLEmbeddingD2.Wilson.Proving
 

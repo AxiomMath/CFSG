@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch6Conj
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalL2Two
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522NeSteps
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,8 +22,8 @@ theorem Hyp5_1_8.conj_of_mem {T M L H : Subgroup G} {n : ℕ} (h : Hyp5_1_8 G T 
     Hyp5_1_8 G (T.map (MulAut.conj m).toMonoidHom) M L (H.map (MulAut.conj m).toMonoidHom) n := by
   set φ : G ≃* G := MulAut.conj m with hφ
   have hM : M.map φ.toMonoidHom = M :=
-    map_conj_eq_of_mem_normalizer_ch6 (Subgroup.le_normalizer hmM)
-  have hL : L.map φ.toMonoidHom = L := map_conj_eq_of_mem_normalizer_ch6 (h.normal hmM)
+    map_conj_eq_self (Subgroup.le_normalizer hmM)
+  have hL : L.map φ.toMonoidHom = L := map_conj_eq_self (h.normal hmM)
   have hloc := quasithinIsLocal_map φ h.maximal.1
   rw [hL] at hloc
   refine
@@ -55,7 +57,7 @@ theorem IsCh5Module.conj_of_mem {T L V : Subgroup G} (hV : IsCh5Module T L V) {m
     (hmL : m ∈ Subgroup.normalizer (L : Set G)) :
     IsCh5Module (T.map (MulAut.conj m).toMonoidHom) L (V.map (MulAut.conj m).toMonoidHom) := by
   set φ : G ≃* G := MulAut.conj m with hφ
-  have hL : L.map φ.toMonoidHom = L := map_conj_eq_of_mem_normalizer_ch6 hmL
+  have hL : L.map φ.toMonoidHom = L := map_conj_eq_self hmL
   have hLT : (L ⊔ T).map φ.toMonoidHom = L ⊔ T.map φ.toMonoidHom := by
     rw [Subgroup.map_sup, hL]
   refine ⟨?_, ?_, ?_⟩
@@ -136,7 +138,7 @@ theorem false_of_lieModel_PSL2 (hyp : Hyp5_2_2p G T M L V H B D L₂ Dp n p)
         exact hx'
       have h2 : IsPGroup 2 ↥(L₂.subgroupOf K) := (CFSG.pCore_isPGroup (p := 2) (G := ↥K)).to_le hle
       have h2' : IsPGroup 2 ↥L₂ := h2.of_equiv (Subgroup.subgroupOfEquivOfLe hL₂Kle)
-      exact hK₁.1 (Vol2Native.eq_bot_of_perfect_of_isPGroup L₂ h2' hK₁.2.1)
+      exact hK₁.1 (eq_bot_of_commutator_eq_self_of_isPGroup L₂ h2' hK₁.2.1)
     ·
       have hle := Vol2.Ch11.SecS.le_sup_of_modO2Image_eq_top hL₂Kle h0
       have hOK : pCoreOf 2 K ≤ Subgroup.normalizer (L₂ : Set G) := (pCoreOf_le 2 K).trans hKN
@@ -187,7 +189,7 @@ theorem stmt5_2_2_ne_lt_of (h510 : Stmt5_1_10) (h331 : Stmt3_3_1) (hR : L2RankOn
     exact le_normalizer_conjClosure L₂ T₁
   have hyM : y ∈ M := (sup_le h.T_le hT₁M) hyY
   have hyK : K.map (MulAut.conj y).toMonoidHom = K :=
-    map_conj_eq_of_mem_normalizer_ch6 ((sup_le hTKN hT₁KN) hyY)
+    map_conj_eq_self ((sup_le hTKN hT₁KN) hyY)
   set H₀ := H.map (MulAut.conj y).toMonoidHom with hH₀def
   have hyp₁ : Hyp5_1_8 G T₁ M L H₀ n := hT₁eq ▸ hyp.toHyp5_1_8.conj_of_mem hyM
   have hKH₀ : oTwoUpper H₀ = K := by rw [hH₀def, oTwoUpper_map, ← hKdef, hyK]
@@ -204,7 +206,7 @@ theorem stmt5_2_2_ne_lt_of (h510 : Stmt5_1_10) (h331 : Stmt3_3_1) (hR : L2RankOn
     have hcard : Nat.card ↥(T₁ ⊓ L) = Nat.card ↥(T ⊓ L) := by
       have e : (T ⊓ L).map (MulAut.conj y).toMonoidHom = T₁ ⊓ L := by
         rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj y).injective, hT₁eq,
-          map_conj_eq_of_mem_normalizer_ch6 hyL]
+          map_conj_eq_self hyL]
       rw [← e, Subgroup.card_map_of_injective (MulAut.conj y).injective]
     exact (Subgroup.eq_of_le_of_card_ge hle hcard.le).symm
   have hD₁ : Lin2.IsHallTwoPrimeOf D (borelL T₁ L) := by

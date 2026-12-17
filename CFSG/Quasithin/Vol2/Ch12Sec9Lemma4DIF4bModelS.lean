@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF4bModel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
 
 public section
 
@@ -51,13 +53,6 @@ theorem mulVec_ex (M : Matrix (Fin 3) (Fin 3) (ZMod 2)) (j i : Fin 3) :
 theorem dot_ex_left (i : Fin 3) (v : Fin 3 → ZMod 2) : dotProduct (ex i) v = v i := by
   simp [dotProduct, ex, Pi.single_apply]
 
-theorem mat_eq_of_mulVec {M N : Matrix (Fin 3) (Fin 3) (ZMod 2)}
-    (h : ∀ x, Matrix.mulVec M x = Matrix.mulVec N x) : M = N := by
-  ext i j
-  have := congrFun (h (ex j)) i
-  rw [mulVec_ex, mulVec_ex] at this
-  exact this
-
 theorem yp_mkV_zero (x : Fin 3 → ZMod 2) : yp (mkV x 0) = 0 := by
   funext i
   rfl
@@ -69,8 +64,6 @@ theorem xp_mkV_zero_left (y : Fin 3 → ZMod 2) : xp (mkV 0 y) = 0 := by
 theorem dot_mulVec_ex (M : Matrix (Fin 3) (Fin 3) (ZMod 2)) (i j : Fin 3) :
     dotProduct (Matrix.mulVec M (ex i)) (ex j) = M j i := by
   rw [dotProduct_comm, dot_ex_left, mulVec_ex]
-
-theorem zmod2_sum_zero_eq : ∀ a b : ZMod 2, a + b = 0 → a = b := by decide
 
 theorem f_mkV_of_fix {f : VM ≃ₗ[ZMod 2] VM} (hfix : ∀ x, f (mkV x 0) = mkV x 0)
     (x y : Fin 3 → ZMod 2) :
@@ -120,7 +113,7 @@ theorem GM_fix_Sm {f : VM ≃ₗ[ZMod 2] VM} (hf : f ∈ GM) (hfix : ∀ x, f (m
     have hi := hBii i
     have hj := hBii j
     rw [hi, hj, zero_add, add_zero] at h
-    exact (zmod2_sum_zero_eq _ _ h).symm
+    exact (zmod_two_eq_of_add _ _ h).symm
   have hAlt : IsAlt (repB f) :=
     ⟨hBii 0, hBii 1, hBii 2, hsym 0 1, hsym 0 2, hsym 1 2⟩
   refine ⟨repB f, hAlt, LinearEquiv.ext fun v => ?_⟩
@@ -166,11 +159,11 @@ theorem stab_decomp {h : VM ≃ₗ[ZMod 2] VM} (hG : h ∈ GM) (hS : h ∈ stabM
     have := congrArg xp e
     simpa using this
   have hAA' : repA h * repA h⁻¹ = 1 := by
-    apply mat_eq_of_mulVec
+    apply matrix_ext
     intro x
     rw [← Matrix.mulVec_mulVec, hxx, Matrix.one_mulVec]
   have hA'A : repA h⁻¹ * repA h = 1 := by
-    apply mat_eq_of_mulVec
+    apply matrix_ext
     intro x
     rw [← Matrix.mulVec_mulVec, hyy, Matrix.one_mulVec]
   let u : GL3 := ⟨repA h, repA h⁻¹, hAA', hA'A⟩
@@ -250,7 +243,7 @@ theorem mat_eq_of_mulVec_ex {M N : Matrix (Fin 3) (Fin 3) (ZMod 2)}
 theorem psiMap_injective : Function.Injective psiMap := by
   rintro ⟨u, B, hB⟩ ⟨u', B', hB'⟩ h
   have hu : (u : Matrix (Fin 3) (Fin 3) (ZMod 2)) = (u' : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
-    apply mat_eq_of_mulVec
+    apply matrix_ext
     intro x
     have e := congrArg (fun f : VM ≃ₗ[ZMod 2] VM => f (mkV x 0)) h
     simp only [psiMap, mul_apply_eq_comp] at e

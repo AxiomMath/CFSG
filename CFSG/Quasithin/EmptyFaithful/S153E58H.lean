@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E58B
 public import CFSG.Quasithin.EmptyFaithful.S153E58A
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -17,19 +19,6 @@ open S153E57
 section Solvable
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-theorem zpowers_involution_cases {G' : Type*} [Group G'] {a : G'} (ha2 : a ^ 2 = 1) {x : G'}
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    have : k = 2 * (k / 2) := by omega
-    rw [this, zpow_mul]
-    simp [ha2]
-  · right
-    have : k = 2 * (k / 2) + 1 := by omega
-    rw [this, zpow_add, zpow_mul]
-    simp [ha2]
 
 omit [Finite W] in
 theorem commV_stable_of_commute {a h : MulAut W} (hch : h * a = a * h) :
@@ -114,7 +103,7 @@ theorem false_of_L_five {H K D : Subgroup (MulAut W)} {a : MulAut W} (haH : a �
   set L : Subgroup (MulAut W) := ⁅K, Subgroup.zpowers a⁆ with hL
   have hgen : ∀ k ∈ K, ∀ b ∈ Subgroup.zpowers a, ⁅k, b⁆ ∈ K ∧ a * ⁅k, b⁆ * a⁻¹ = ⁅k, b⁆⁻¹ := by
     intro k hk b hb
-    rcases zpowers_involution_cases ha2 hb with hb1 | hba
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one ha2 hb with hb1 | hba
     · rw [hb1]
       simp
     · rw [hba]
@@ -180,7 +169,7 @@ theorem false_of_L_five {H K D : Subgroup (MulAut W)} {a : MulAut W} (haH : a �
       rw [this]
       exact L.inv_mem ih
   have hDL : D ≤ Subgroup.normalizer (L : Set (MulAut W)) := fun d hd =>
-    mem_normalizer_of_forall' (hLD d hd)
+    mem_normalizer_of_forall (hLD d hd)
   have hcyc : IsCyclic ↥L := by
     have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     exact isCyclic_of_prime_card (p := 5) h5

@@ -7,6 +7,7 @@ public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.Certificates.SchreierStabilizerGenerators
 public import CFSG.Sporadic.Th.OrbitSpec
 public import CFSG.Sporadic.HN.F5PackedSpec
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -45,7 +46,7 @@ noncomputable abbrev J : Subgroup (GL (Fin D.d) (ZMod 5)) := Subgroup.closure {g
   ⟨gB D, Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)⟩
 
 theorem closure_ab : Subgroup.closure ({a D, b D} : Set (J D)) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({gA D, gB D} : Set (GL (Fin D.d) (ZMod 5)))
   convert h using 2
   ext x
@@ -307,3 +308,38 @@ theorem faithful : FaithfulSMul (J D) (Fin D.n) := by
 end Action
 
 end CFSG.Sporadic.F5
+
+end
+
+namespace CertificateChecks.KernelHN
+open CFSG.Sporadic.F5
+open Matrix
+set_option maxRecDepth 400000
+
+public theorem scalar_of_rows {n : Type*} [Fintype n] [DecidableEq n] {R Ri M : Matrix n n (ZMod 5)}
+    {c : ZMod 5} (hR : R * Ri = 1) (hRM : R * Mᵀ = c • R) : M = c • 1 := by
+  have hRi := mul_eq_one_comm.mp hR
+  have hT : Mᵀ = c • 1 := by
+    calc Mᵀ = Ri * R * Mᵀ := by rw [hRi, Matrix.one_mul]
+      _ = c • 1 := by rw [Matrix.mul_assoc, hRM, Matrix.mul_smul, hRi]
+  have := congrArg Matrix.transpose hT
+  rwa [Matrix.transpose_transpose, Matrix.transpose_smul, Matrix.transpose_one] at this
+
+end CertificateChecks.KernelHN
+
+namespace CertificateChecks.KernelHN25550
+
+public theorem mul_comm_of_one {d : ℕ} {A B : Matrix (Fin d) (Fin d) (ZMod 5)} (h : A * B = 1) :
+    B * A = 1 :=
+  mul_eq_one_comm.mp h
+
+end CertificateChecks.KernelHN25550
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic
+
+public theorem orderOf_two_zmod_five_mcl : orderOf (2 : ZMod 5) = 4 := by
+  rw [orderOf_eq_iff (by norm_num)]
+  refine ⟨by decide, fun m hm hm0 => ?_⟩
+  interval_cases m <;> decide
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic

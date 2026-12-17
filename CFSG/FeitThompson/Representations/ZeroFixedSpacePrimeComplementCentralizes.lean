@@ -10,6 +10,8 @@ public import CFSG.FeitThompson.Representations.ExtraspecialOddCentreFixedVector
 public import CFSG.FeitThompson.Representations.SchurLemmaAlgebraicallyClosed
 import CFSG.FeitThompson.Local.PrimeOrderFixedFreeKernelCoprime
 import CFSG.FeitThompson.Local.FittingModuleFaithfulAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -29,7 +31,7 @@ theorem natCard_eq_pow_factorization_of_isComplement' [Finite G] {r : ℕ} (hr :
     Nat.card R = r ^ (Nat.card G).factorization r := by
   have hG : Nat.card G = Nat.card K * r := by rw [← hR, hKR.card_mul_card]
   have hfac : (Nat.card G).factorization r = 1 := by
-    rw [hG, Nat.factorization_mul Nat.card_pos.ne' hr.pos.ne', Finsupp.add_apply,
+    rw [hG, Nat.factorization_mul Nat.card_pos.ne' hr.pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hK, hr.factorization_self]
   rw [hR, hfac, pow_one]
 
@@ -190,7 +192,7 @@ theorem natCard_map_mk_of_inf_eq_bot {N : Subgroup G} [N.Normal] (h : N ⊓ R = 
   have hinj : Function.Injective ((QuotientGroup.mk' N).comp R.subtype) :=
     (MonoidHom.ker_eq_bot_iff _).1 hker
   have hrange : ((QuotientGroup.mk' N).comp R.subtype).range = R.map (QuotientGroup.mk' N) := by
-    ext y; simp [MonoidHom.mem_range, Subgroup.mem_map]
+    ext y; simp [Subgroup.mem_map]
   rw [← hrange]
   exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
 
@@ -737,7 +739,7 @@ private theorem eq_one_of_mem_commutator_of_invariants_eq_bot_aux {k : Type u}
     have hUdvd : Nat.card (L ⊔ R : Subgroup G) ∣ Nat.card G := Subgroup.card_subgroup_dvd_card _
     have hUlt : Nat.card (L ⊔ R : Subgroup G) ≤ n := by
       have hUcard : Nat.card (L ⊔ R : Subgroup G) = Nat.card L * Nat.card R :=
-        natCard_sup_eq_mul_of_le_normalizer hLnorm hLR
+        inv_card_sup hLnorm hLR
       have hlt : Nat.card (L ⊔ R : Subgroup G) < Nat.card G := by
         rw [hUcard, ← hKR.card_mul_card]
         exact Nat.mul_lt_mul_of_lt_of_le (natCard_lt_of_le_of_ne hLK hLne) le_rfl Nat.card_pos

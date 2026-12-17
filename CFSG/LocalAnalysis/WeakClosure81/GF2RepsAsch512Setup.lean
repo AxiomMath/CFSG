@@ -32,22 +32,6 @@ theorem isCompositionFactor_self_of_normal {Y : Type} [Group Y] (E : Subgroup Y)
   CFSG.Quasithin.H13.L829N.isCompositionFactor_of_subnormal_surjection
     (inferInstance : E.Normal).isSubnormal hE (MonoidHom.id ↥E) Function.surjective_id
 
-theorem one_le_pRank_three_of_three_dvd {X : Type} [Group X] [Finite X]
-    (h : 3 ∣ Nat.card X) : 1 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := X) 3 h
-  have hE : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers x) := by
-    refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-    · obtain ⟨_, i, rfl⟩ := a
-      obtain ⟨_, j, rfl⟩ := b
-      exact Subtype.ext (zpow_mul_comm x i j)
-    · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ← hx,
-        pow_orderOf_eq_one, one_zpow]
-  have hc : Nat.card (Subgroup.zpowers x) = 3 := by rw [Nat.card_zpowers, hx]
-  exact CFSG.AGLEmbeddingD2.le_pRank_of_isElemAbelian_of_pow_le_card Nat.prime_three hE le_top
-    (by rw [hc]; norm_num)
-
 theorem isSylowIn_top_map {H T : Subgroup G} {Y : Type} [Group Y] (π : ↥H →* Y)
     (hπ : Function.Surjective π) (hT : IsSylowIn 2 T H) :
     IsSylowIn 2 ((T.subgroupOf H).map π) ⊤ := by

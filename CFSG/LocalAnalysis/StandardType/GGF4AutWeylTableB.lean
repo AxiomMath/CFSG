@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrTableBExcInduced
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcWeylGenRefl
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerF4
 public import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -161,17 +163,13 @@ theorem card_eq_pow_four_of_le
     {E : Subgroup (adjointGroup .F4 K)} (hE : IsElemAbelian p E) (hr : p ^ 4 ≤ Nat.card E) :
     Nat.card E = p ^ 4 := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 (TableB.isPGroup_of_isElemAbelian hE)
+  obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have h4m : 4 ≤ m := (Nat.pow_le_pow_iff_right hp.one_lt).1 (hm ▸ hr)
   obtain ⟨E₀, hE₀card, -, hE₀E⟩ := Sylow.exists_subgroup_card_pow_prime_le_le hp
     (H := ⊥) (L := E) (n := 4) (by rw [Subgroup.card_bot]; exact one_dvd _)
     (by rw [hm]; exact pow_dvd_pow p h4m) bot_le
-  have hq2 := dvd_card_sq_sub_one_of_card_F4 hp hp2 (TableB.isElemAbelian_mono hE hE₀E) hE₀card
+  have hq2 := dvd_card_sq_sub_one_of_card_F4 hp hp2 (RankThree.PartTwo.Sec5.isElemAbelian_of_le hE hE₀E) hE₀card
   exact le_antisymm (ExcFieldAutCentRankF4.card_le_pow_four hp hp2 hq2 hE) hr
-
-private theorem coordCongr_apply {M N : Type} [Group M] [Group N] (θ : M ≃* N) (φ : MulAut N)
-    (f : M) : MulAut.congr θ.symm φ f = θ.symm (φ (θ f)) :=
-  rfl
 
 theorem congr_symm_of_isReflection {R : Type} [Group R] {p k : ℕ}
     (τ : Multiplicative (Fin k → ZMod p) →* R) {E : Subgroup R}
@@ -300,7 +298,7 @@ theorem ggTorusWeylGenElt_adjointF4_all
     have hcan : canonicalRep (coxeterSystem .F4) L (simple .F4 i) = weylElt .F4 L i 1 := by
       rw [show simple .F4 i = (coxeterSystem .F4).wordProd [i] from
           (CoxeterSystem.wordProd_singleton _ i).symm,
-        EvenF4QPlus.canonicalRep_wordProd_of_charTwo, List.map_cons, List.map_nil,
+        RankThree.PartOne.KE.qplus_canonicalRep_wordProd, List.map_cons, List.map_nil,
         List.prod_cons, List.prod_nil, mul_one]
     apply Subtype.ext
     have hψn : ((ψ (n i) : adjointGroup .F4 L) : ModGL .F4 L) =

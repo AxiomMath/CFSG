@@ -5,6 +5,9 @@ import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.LocalQTPermSound
 public import CFSG.GH74.KGroups.U33Inputs
 public import Certificates.Data.Kernel.Misc.KGrp
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Kernel.LocalQTPermSound
 
 set_option maxRecDepth 400000
 
@@ -19,32 +22,13 @@ noncomputable def upSqT (n c : Nat) : Bool := allN n fun i => Nat.beq (img c (im
 
 noncomputable def upOrd2T (n c : Nat) : Bool := andB (notB (isOne n c)) (upSqT n c)
 
-theorem upImgLt (s j : Nat) : img s j < 32 := by
-  rw [img_eq]
-  exact Nat.mod_lt _ (by norm_num)
-
-theorem upBeqOfFn {n : Nat} {f g : Nat → Nat} (hf : ∀ i < n, f i < 32) (hg : ∀ i < n, g i < 32) :
-    Nat.beq (ofFn n f) (ofFn n g) = allN n fun i => Nat.beq (f i) (g i) := by
-  refine Bool.eq_iff_iff.2 ?_
-  rw [CFSG.KC.LQT.P.beq_iff, allN_iff, ofFn_eq, ofFn_eq]
-  constructor
-  · intro h i hi
-    rw [CFSG.KC.LQT.P.beq_iff, ← E_digit hf hi, ← E_digit hg hi, h]
-  · exact fun h => E_congr fun i hi => CFSG.KC.LQT.P.beq_iff.1 (h i hi)
-
 theorem upComm_eq (n x y : Nat) : comm n x y = upCommT n x y :=
-  upBeqOfFn (fun _ _ => upImgLt _ _) (fun _ _ => upImgLt _ _)
-
-theorem upIsOneMul (n a b : Nat) (hn : n ≤ 32) :
-    isOne n (mul n a b) = allN n fun i => Nat.beq (img a (img b i)) i :=
-  upBeqOfFn (fun _ _ => upImgLt _ _) (fun _ hi => lt_of_lt_of_le hi hn)
+  uaBeqOfFn (fun _ _ => CFSG.KC.LQT.M.GrpP.img_lt32 _ _) (fun _ _ => CFSG.KC.LQT.M.GrpP.img_lt32 _ _)
 
 theorem upOrdTwo (n c : Nat) (hn : n ≤ 32) : ordK n c 2 = upOrd2T n c := by
   change letB c (fun a => andB (notB (isOne n a)) (isOne n (mul n a c))) = _
-  rw [letB_eq, upIsOneMul n c c hn]
+  rw [CFSG.KC.Misc.E6Std.letB_eq', uaIsOneMul n c c hn]
   rfl
-
-theorem upH28 : (28 : Nat) ≤ 32 := by norm_num
 
 noncomputable def upGuard (n j v : Nat) : Nat :=
   Bool.rec (motive := fun _ => Nat) (nat_lit 0) v (Nat.blt j n)
@@ -63,14 +47,14 @@ theorem upImgOfFn {n : Nat} {g : Nat → Nat} (h : ∀ i < n, g i < 32) (j : Nat
     img (ofFn n g) j = upGuard n j (g j) := by
   rw [img_eq, ofFn_eq, upGuard]
   by_cases hj : j < n
-  · rw [E_digit h hj, (blt_iff (a := j) (b := n)).2 hj]
-  · have hb : Nat.blt j n = false := Bool.eq_false_iff.2 fun e => hj (blt_iff.1 e)
+  · rw [E_digit h hj, (CFSG.blt_eq_true (a := j) (b := n)).2 hj]
+  · have hb : Nat.blt j n = false := Bool.eq_false_iff.2 fun e => hj (CFSG.blt_eq_true.1 e)
     have hl : E g n < 32 ^ j :=
       lt_of_lt_of_le (E_lt h) (Nat.pow_le_pow_right (by norm_num) (by omega))
     rw [Nat.div_eq_of_lt hl, hb]
 
 theorem upImgMul (n s t j : Nat) : img (mul n s t) j = upGuard n j (img s (img t j)) :=
-  upImgOfFn (fun _ _ => upImgLt _ _) j
+  upImgOfFn (fun _ _ => CFSG.KC.LQT.M.GrpP.img_lt32 _ _) j
 
 theorem upIterM_succ (n c k acc : Nat) :
     upIterM n c (k + 1) acc = mul n (upIterM n c k acc) c := by
@@ -92,7 +76,7 @@ theorem upOrdGo_one (n c k : Nat) :
   | succ k ih =>
     intro acc h
     change letB acc (fun a => andB (notB (isOne n a)) (ordGo n c k (mul n a c))) = true at h
-    rw [letB_eq] at h
+    rw [CFSG.KC.Misc.E6Std.letB_eq'] at h
     cases hb : notB (isOne n acc)
     · rw [hb] at h
       exact absurd h Bool.false_ne_true
@@ -104,7 +88,7 @@ theorem upOrdGo_eq (n c k acc : Nat) (hn : n ≤ 32) :
   cases h : ordGo n c (k + 1) acc
   · cases upPowT n c k acc <;> rfl
   · have h1 := upOrdGo_one n c (k + 1) acc h
-    rw [upIterM_succ, upIsOneMul n _ _ hn] at h1
+    rw [upIterM_succ, uaIsOneMul n _ _ hn] at h1
     simp only [upImgIter] at h1
     have h2 : upPowT n c k acc = true := h1
     rw [h2]
@@ -121,7 +105,7 @@ noncomputable def upFibT (n : Nat) (E : Nat → Nat) (a k : Nat) : Bool :=
 theorem upFib_eq (n : Nat) (E : Nat → Nat) (a : Nat) (hn : n ≤ 32) :
     fibAt n E a 7 CFSG.GH74.KGroups.U33.wsU = upFibT n E a := by
   funext k
-  rw [fibAt, upFibT, letB_eq, letB_eq, letB_eq]
+  rw [fibAt, upFibT, CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq', CFSG.KC.Misc.E6Std.letB_eq']
   have h7 : ordK n (E k) 7 = andB (upPowT n (E k) 5 (E k)) (ordK n (E k) 7) := upOrdK n (E k) 5 hn
   have h6 : ordK n (evalWK n a (E k) [false, true]) 6 = andB (upPowT n
       (evalWK n a (E k) [false, true]) 4 (evalWK n a (E k) [false, true]))
@@ -160,10 +144,10 @@ theorem memB : andB (inP (UG 0)) (andB (inP (UG 1)) (andB (inP (P.conj 28 (AG 2)
 theorem wordB : allN 2 (fun j => andB (lettersK 2 (WAB j))
     (Nat.beq (wordK 28 UG 2 (WAB j)) (AG j))) = true := by quickRfl
 theorem c2PB : Nat.beq (cntN 6048 fun k => ordK 28 (EP k) 2) 63 = true := by
-  simp only [upOrdTwo _ _ upH28]
+  simp only [upOrdTwo _ _ CFSG.KC.Misc.U33B.hn28]
   quickRfl
 theorem fibPB : Nat.beq (cntN 6048 (fibAt 28 EP (UG 0) 7 wsU)) 192 = true := by
-  rw [upFib_eq _ _ _ upH28]
+  rw [upFib_eq _ _ _ CFSG.KC.Misc.U33B.hn28]
   quickRfl
 theorem cPuB : Nat.beq (cntN 6048 fun k => comm 28 (EP k) (UG 0)) 96 = true := by
   simp only [upComm_eq]

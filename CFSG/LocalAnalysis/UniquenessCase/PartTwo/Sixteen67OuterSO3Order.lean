@@ -47,7 +47,7 @@ theorem orderOf_le_card_add_one_of_isometry_three {F : Type} [Field F] [Finite F
   have : Finite (ProjGenLinGroup (Fin 2) F) :=
     Finite.of_surjective ProjGenLinGroup.mk ProjGenLinGroup.mk_surjective
   have hodd : Odd (Nat.card F) :=
-    CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two F hF
+    Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic F hF
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hF
   have hdim : Module.finrank F (Fin 3 → F) = 3 := Module.finrank_fin_fun F
   set Q : QuadraticForm F (Fin 3 → F) :=

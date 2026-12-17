@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.KP14McLaughlin
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -67,25 +69,12 @@ theorem pow_three_eq_one_of_isTransvectionGL {n : ℕ} {t : GL (Fin n) (ZMod 3)}
   rw [this, h3, h2']
   simp
 
-theorem isPGroup_zpowers_of_pow_three {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers x) := by
-  rw [IsPGroup.iff_orderOf]
-  rintro ⟨g, hg⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  have h1 : (⟨x ^ k, hg⟩ : Subgroup.zpowers x) ^ 3 = 1 := by
-    apply Subtype.ext
-    rw [SubmonoidClass.coe_pow, Subgroup.coe_one, ← zpow_natCast, ← _root_.zpow_mul, mul_comm,
-      _root_.zpow_mul, zpow_natCast, hx, _root_.one_zpow]
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp
-    (orderOf_dvd_of_pow_eq_one (by rw [show (3 : ℕ) = 3 ^ 1 by norm_num] at h1; exact h1))
-  exact ⟨i, hi⟩
-
 theorem sylowTransvectionGL43_holds : SylowTransvectionGL43 := by
   intro W _ ⟨t, htW, ht⟩ P
   have h3 : t ^ 3 = 1 := pow_three_eq_one_of_isTransvectionGL ht
   set t' : W := ⟨t, htW⟩ with ht'
   have ht'3 : t' ^ 3 = 1 := Subtype.ext (by simpa [ht'] using h3)
-  have hp : IsPGroup 3 (Subgroup.zpowers t') := isPGroup_zpowers_of_pow_three ht'3
+  have hp : IsPGroup 3 (Subgroup.zpowers t') := LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three ht'3
   obtain ⟨Q, hQ⟩ := hp.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq W Q P
   refine ⟨g * t' * g⁻¹, ?_, ?_⟩

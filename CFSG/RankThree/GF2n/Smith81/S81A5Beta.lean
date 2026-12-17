@@ -112,7 +112,7 @@ theorem beta_ιMulti (v w : Fin 3 → Fin 6 → K) :
     intro u
     rw [Module.Basis.det_apply, ← Matrix.det_transpose (Matrix.of u)]
     congr 1
-  rw [beta, LinearMap.compr₂_apply, hwedge, LinearEquiv.coe_coe,
+  rw [beta, LinearMap.compr₂_apply, hwedge, LinearEquiv.coe_toLinearMap,
     Module.Basis.exteriorPowerTopEquiv_apply_ιMulti]
   exact hdet _
 

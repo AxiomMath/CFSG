@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.FixedFieldData
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,50 +34,6 @@ theorem exists_pow_eq_of_pow_div_eq_one {G : Type*} [CommGroup G] [Finite G] [Is
   obtain ⟨j, rfl⟩ : m ∣ i := Nat.dvd_of_mul_dvd_mul_right hcpos hx
   exact ⟨g ^ j, by rw [← pow_mul, mul_comm]⟩
 
-theorem exists_pow_eq_of_pow_three_eq_one {Γ : Type*} [Group Γ] [Finite Γ] [IsCyclic Γ]
-    {σ δ : Γ} (hσ : orderOf σ = 3) (hδ : δ ^ 3 = 1) : ∃ j : ℕ, j < 3 ∧ δ = σ ^ j := by
-  classical
-  have := Fintype.ofFinite Γ
-  set S := Finset.univ.filter (fun x : Γ => x ^ 3 = 1) with hS
-  have hle : S.card ≤ 3 := IsCyclic.card_pow_eq_one_le (by norm_num)
-  have hσ3 : σ ^ 3 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ
-  set T : Finset Γ := {1, σ, σ ^ 2} with hT
-  have hσ1 : σ ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hσ; norm_num at hσ
-  have hσ2 : σ ^ 2 ≠ 1 := fun h1 => by
-    have := orderOf_dvd_of_pow_eq_one h1
-    rw [hσ] at this
-    norm_num at this
-  have hσσ : σ ≠ σ ^ 2 := fun h1 => by
-    apply hσ1
-    have h2 : σ * σ = σ * 1 := by rw [← sq, ← h1, mul_one]
-    exact mul_left_cancel h2
-  have hTc : T.card = 3 := by
-    rw [hT, Finset.card_insert_of_notMem, Finset.card_pair hσσ]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm hσ1, Ne.symm hσ2⟩
-  have hTS : T ⊆ S := by
-    intro x hx
-    simp only [hT, Finset.mem_insert, Finset.mem_singleton] at hx
-    simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hx with rfl | rfl | rfl
-    · exact one_pow 3
-    · exact hσ3
-    · rw [← pow_mul, show 2 * 3 = 3 * 2 from rfl, pow_mul, hσ3, one_pow]
-  have hST : S = T := (Finset.eq_of_subset_of_card_le hTS (by rw [hTc]; exact hle)).symm
-  have hδS : δ ∈ S := by simp [hS, hδ]
-  rw [hST] at hδS
-  simp only [hT, Finset.mem_insert, Finset.mem_singleton] at hδS
-  rcases hδS with rfl | rfl | rfl
-  · exact ⟨0, by norm_num, by rw [pow_zero]⟩
-  · exact ⟨1, by norm_num, by rw [pow_one]⟩
-  · exact ⟨2, by norm_num, rfl⟩
-
-theorem ringAut_pow_apply {K : Type*} [Field K] {p : ℕ} {φ : K ≃+* K} (hφ : ∀ c, φ c = c ^ p)
-    (n : ℕ) (c : K) : (φ ^ n) c = c ^ (p ^ n) := by
-  induction n with
-  | zero => rw [pow_zero, RingAut.one_apply, pow_zero, pow_one]
-  | succ n ih => rw [pow_succ', RingAut.mul_apply, ih, hφ, ← pow_mul, ← pow_succ]
-
 theorem exists_frobenius_rep {k : Type} [Field k] [Finite k] {τ : k ≃+* k}
     (hτ : orderOf τ = 3) :
     ∃ r i : ℕ, r ^ 3 = Nat.card k ∧ (i = 1 ∨ i = 2) ∧ ∀ x : k, (τ ^ i) x = x ^ r := by
@@ -102,7 +60,7 @@ theorem exists_frobenius_rep {k : Type} [Field k] [Finite k] {τ : k ≃+* k}
   have hτ3 : τ ^ 3 = 1 := by rw [← hτ]; exact pow_orderOf_eq_one τ
   obtain ⟨j, hj, hτj⟩ := exists_pow_eq_of_pow_three_eq_one hgord hτ3
   have hg3 : (fr ^ m) ^ 3 = 1 := by rw [← hgord]; exact pow_orderOf_eq_one _
-  have hgx : ∀ x : k, (fr ^ m) x = x ^ (p ^ m) := ringAut_pow_apply hfr m
+  have hgx : ∀ x : k, (fr ^ m) x = x ^ (p ^ m) := frob_pow_apply hfr m
   have hrr : (p ^ m) ^ 3 = Nat.card k := by rw [← pow_mul, hcard, hm, mul_comm]
   interval_cases j
   · exfalso

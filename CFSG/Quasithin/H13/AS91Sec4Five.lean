@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec4Three
 public import Certificates.Certificate89404
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -18,30 +20,8 @@ open scoped Pointwise
 
 namespace Two
 
-theorem testBit_or_one_shiftLeft (acc k y : ℕ) :
-    (acc ||| 1 <<< k).testBit y = (acc.testBit y || decide (k = y)) := by
-  rw [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-
-theorem testBit_foldl_or (L : List ℕ) (acc y : ℕ) :
-    (L.foldl (fun acc x => acc ||| 1 <<< x) acc).testBit y = true ↔
-      acc.testBit y = true ∨ y ∈ L := by
-  induction L generalizing acc with
-  | nil => simp
-  | cons x L ih =>
-    rw [List.foldl_cons, ih, testBit_or_one_shiftLeft, Bool.or_eq_true, decide_eq_true_eq,
-      List.mem_cons]
-    constructor
-    · rintro ((h | rfl) | h)
-      · exact Or.inl h
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr h)
-    · rintro (h | rfl | h)
-      · exact Or.inl (Or.inl h)
-      · exact Or.inl (Or.inr rfl)
-      · exact Or.inr h
-
 theorem testBit_maskOf (L : List ℕ) (y : ℕ) : (maskOf L).testBit y = true ↔ y ∈ L := by
-  rw [maskOf, testBit_foldl_or]
+  rw [maskOf, testBit_foldl_mask]
   simp
 
 theorem testBit_foldl_img (g : Array ℕ) (m : ℕ) (L : List ℕ) (acc y : ℕ) :

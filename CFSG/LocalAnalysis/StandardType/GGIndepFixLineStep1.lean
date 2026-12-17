@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwoNodeKFixLineDefs
 public import CFSG.LocalAnalysis.StandardType.GGDepAPerm
 public import CFSG.LocalAnalysis.StandardType.GGResTwoNodeIndepFrame
 public import CFSG.LocalAnalysis.StandardType.GGResKnownGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -106,11 +107,6 @@ theorem ggFixLine_finite {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [M
     Module.Finite.iff_fg.mpr htop
   exact Module.Finite.equiv (Submodule.topEquiv)
 
-private theorem l6f1_cartanA_entry (m : ℕ) (i j : Fin m) :
-    CartanMatrix.A m i j =
-      if i = j then 2 else if i.val + 1 = j.val ∨ j.val + 1 = i.val then -1 else 0 :=
-  rfl
-
 private lemma l6f1_exists_neighbor (m : ℕ) (hm : 2 ≤ m) (i : Fin m) :
     ∃ j : Fin m, j ≠ i ∧ CartanMatrix.A m j i = -1 := by
   by_cases h : (i : ℕ) + 1 < m
@@ -119,7 +115,7 @@ private lemma l6f1_exists_neighbor (m : ℕ) (hm : 2 ≤ m) (i : Fin m) :
       have := congrArg Fin.val hji
       simp only at this
       omega
-    · rw [l6f1_cartanA_entry]
+    · rw [pks_cartanA_entry]
       rw [ite_eq_right (by intro hji; have := congrArg Fin.val hji; simp only at this; omega),
           ite_eq_left (Or.inr rfl)]
   · have hi : (i : ℕ) + 1 = m := by omega
@@ -129,7 +125,7 @@ private lemma l6f1_exists_neighbor (m : ℕ) (hm : 2 ≤ m) (i : Fin m) :
       have := congrArg Fin.val hji
       simp only at this
       omega
-    · rw [l6f1_cartanA_entry]
+    · rw [pks_cartanA_entry]
       rw [ite_eq_right (by intro hji; have := congrArg Fin.val hji; simp only at this; omega),
           ite_eq_left (Or.inl (by simp only; omega))]
 

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84C7Fus
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Z2A5L128
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.XbarGen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Inputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,7 +71,7 @@ theorem asc82Lemma810K_of (F : Sec8T84Base) (h89 : Asc82Lemma89)
     have hW' : C10.WreathMod H ⊥ M1 M2 (κ ⟨t, B89.t_mem_X hE⟩) := by
       rw [hu, hPbot] at hW
       exact hW
-    exact C10.sec8X_of_wreathMod t E κ (C10.kappa_eq_one_iff E) (B89.t_mem_X hE) H M1 M2
+    exact C10.sec8X_of_wreathMod t E κ (ggL45_rhoK_eq_one_iff E) (B89.t_mem_X hE) H M1 M2
       rfl hW'
 
 end CFSG.OddStandard.SmallF3.Omega

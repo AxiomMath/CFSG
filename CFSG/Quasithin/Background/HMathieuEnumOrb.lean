@@ -109,7 +109,7 @@ theorem covers_succ [DecidableEq P] {Rinv : List P} (hconjR : ∀ (g : P), ∀ x
     | cons _ _ h2 h1 hc hn _ =>
       have hxr : IndepList (MulAut.conj g x :: r) :=
         IndepList.cons _ r h2 h1
-          (fun y hy => commute_subprods hc y ((hs y).2 (mem_subprods_of_mem hy)))
+          (fun y hy => KC.LQT.Syl.Pf.commute_subprods hc y ((hs y).2 (mem_subprods_of_mem hy)))
           (fun hm => hn ((hs _).2 hm)) hri
       obtain ⟨h, r', hr', hri', hrl', hs'⟩ :=
         hext r hr _ (hconjR g x (hlR x List.mem_cons_self)) hxr

@@ -22,7 +22,7 @@ theorem exists_sylow_le_normalizer_of_mem_WSet {G : Type} [Group G] [Finite G]
     ∃ S : Sylow 2 G, (S : Subgroup G) ≤ Subgroup.normalizer (W : Set G) := by
   obtain ⟨η, ⟨S, -, hS⟩, hWη⟩ := hW
   rw [hWη]
-  exact ⟨S, CFSG.ClassicalInvolution.Asc77.Thompson.le_normalizer_biSup_of_acts hS⟩
+  exact ⟨S, RouteD.TWT4.le_normalizer_iSup_of_forall hS⟩
 
 section Key
 
@@ -90,7 +90,7 @@ theorem ct_hsyl (hT : Thm4RTwinBelow 3 n) (hP : TL4.TightBelowRPlus 3 n)
   obtain ⟨S₂, hS₂⟩ := exists_sylow_le_normalizer_of_mem_WSet hc.std.hW
   have hS₂e : (S₂ : Subgroup Y) ≤ Subgroup.centralizer ({e} : Set Y) :=
     hS₂.trans (normalizer_le_centralizer_e hc.data)
-  obtain ⟨y, -, hy⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In
+  obtain ⟨y, -, hy⟩ := Thompson.exists_conj_of_isSylow2In
     (CFSG.ClassicalInvolution.Asc77.T8.isSylow2In_of_sylow_le S₂ (le_top : (S₂ : Subgroup Y) ≤ ⊤)) hS'
   have hPe' : ∀ x ∈ P₀, x * (y * e * y⁻¹) = (y * e * y⁻¹) * x := by
     intro x hx

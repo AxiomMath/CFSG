@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.QuasiDihedralFusion.Basic
 public import CFSG.LocalAnalysis.OddStandard.ThmCCoreOdd
 public import CFSG.LocalAnalysis.OddStandard.ThmCCoreQuot
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -66,16 +67,6 @@ theorem exists_mul_A_B {G : Type*} [Group G] {S Z A B : Subgroup G} (hS : IsT S)
   · have : (⟨t, ht⟩ : S) = e.symm α * e.symm β := by
       rw [← map_mul, ← hxαβ, hx, e.symm_apply_apply]
     exact congrArg Subtype.val this
-
-theorem eq_top_of_solvable_quotient {Y : Type*} [Group Y] [Group.IsPerfect Y] {N : Subgroup Y}
-    [N.Normal] (h : Group.IsSolvable (Y ⧸ N)) : N = ⊤ := by
-  by_contra hne
-  obtain ⟨g, hg⟩ : ∃ g, g ∉ N := by
-    by_contra hall
-    exact hne (eq_top_iff.2 fun g _ => by_contra fun hg => hall ⟨g, hg⟩)
-  have : Nontrivial (Y ⧸ N) :=
-    ⟨⟨QuotientGroup.mk g, 1, fun h' => hg ((QuotientGroup.eq_one_iff g).1 h')⟩⟩
-  exact Group.IsPerfect.not_isSolvable (Y ⧸ N) h
 
 theorem eq_top_of_pGroup_quotient {Y : Type*} [Group Y] [Finite Y] [Group.IsPerfect Y]
     {N : Subgroup Y} [N.Normal] (h : IsPGroup 2 (Y ⧸ N)) : N = ⊤ := by

@@ -4,6 +4,9 @@ public import CFSG.Walter.Cited.HuppertBasic
 public import CFSG.Walter.Cited.HuppertPlane
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.theorem_4_12_c
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -14,55 +17,11 @@ open scoped Pointwise commutatorElement
 variable {X : Type*} [Group X] [Finite X] {p : ℕ} [hp : Fact p.Prime]
 
 omit [Finite X] hp in
-theorem mem_normalizer_sup {A B : Subgroup X} {g : X} (hA : g ∈ Subgroup.normalizer (A : Set X))
-    (hB : g ∈ Subgroup.normalizer (B : Set X)) : g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup X) :
-      Set X) := by
-  have hmap : ∀ {H : Subgroup X}, g ∈ Subgroup.normalizer (H : Set X) →
-      H.map (MulAut.conj g).toMonoidHom = H := by
-    intro H hH
-    ext x
-    rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-    rw [Subgroup.mem_normalizer_iff''] at hH
-    exact (hH x).symm
-  have hsup : (A ⊔ B).map (MulAut.conj g).toMonoidHom = A ⊔ B := by
-    rw [Subgroup.map_sup, hmap hA, hmap hB]
-  rw [Subgroup.mem_normalizer_iff'']
-  intro x
-  have := congrArg (fun H : Subgroup X => x ∈ H) hsup
-  simp only [Subgroup.mem_map_equiv, MulAut.conj_symm_apply] at this
-  exact (Iff.of_eq this).symm
-
-omit [Finite X] hp in
-theorem normalizer_le_normalizer_centralizer (Q : Subgroup X) :
-    Subgroup.normalizer (Q : Set X) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (Q : Set X) : Subgroup X) : Set X) := by
-  have key : ∀ {g c : X}, g ∈ Subgroup.normalizer (Q : Set X) →
-      c ∈ Subgroup.centralizer (Q : Set X) → g * c * g⁻¹ ∈ Subgroup.centralizer (Q : Set X) := by
-    intro g c hg hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro q hq
-    have hq' : g⁻¹ * q * g ∈ Q := by
-      have := (Subgroup.mem_normalizer_iff''.mp hg q).mp hq
-      exact this
-    have h := hc _ hq'
-    calc q * (g * c * g⁻¹) = g * ((g⁻¹ * q * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * q * g)) * g⁻¹ := by rw [h]
-      _ = g * c * g⁻¹ * q := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · exact key hg
-  · intro h
-    have := key (Subgroup.inv_mem _ hg) h
-    simpa [mul_assoc] using this
-
-omit [Finite X] hp in
 theorem mem_of_mem_sup_centralizer {Q P : Subgroup X} (hQP : Q ≤ P)
     (hcen : Subgroup.centralizer (Q : Set X) ⊓ P ≤ Q) {x : X} (hxP : x ∈ P)
     (hx : x ∈ Q ⊔ Subgroup.centralizer (Q : Set X)) : x ∈ Q := by
   have hQC : Q ≤ Subgroup.normalizer ((Subgroup.centralizer (Q : Set X) : Subgroup X) : Set X) :=
-    Subgroup.le_normalizer.trans (normalizer_le_normalizer_centralizer Q)
+    Subgroup.le_normalizer.trans (normalizer_le_centralizer_normalizer Q)
   have hx' : x ∈ ((Q ⊔ Subgroup.centralizer (Q : Set X) : Subgroup X) : Set X) := hx
   rw [Subgroup.coe_mul_of_left_le_normalizer_right Q _ hQC] at hx'
   obtain ⟨q, hq, c, hc, rfl⟩ := hx'
@@ -71,17 +30,6 @@ theorem mem_of_mem_sup_centralizer {Q P : Subgroup X} (hQP : Q ≤ P)
     rw [this]
     exact P.mul_mem (P.inv_mem (hQP hq)) hxP
   exact Q.mul_mem hq (hcen ⟨hc, hcP⟩)
-
-theorem exists_mem_normalizer_not_mem {Q P : Subgroup X} (hP : IsPGroup p P) (hQP : Q ≤ P)
-    (hne : Q ≠ P) : ∃ t ∈ P, t ∈ Subgroup.normalizer (Q : Set X) ∧ t ∉ Q := by
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt : Q.subgroupOf P < ⊤ := by
-    refine lt_of_le_of_ne le_top fun h => hne ?_
-    exact le_antisymm hQP (Subgroup.subgroupOf_eq_top.mp h)
-  have hgrow := Group.normalizerCondition_of_isNilpotent (G := P) _ hlt
-  obtain ⟨t, htN, htQ⟩ := IsConcreteLE.exists_of_lt hgrow
-  rw [← Subgroup.subgroupOf_normalizer_eq hQP, Subgroup.mem_subgroupOf] at htN
-  exact ⟨t, t.2, htN, fun h => htQ (Subgroup.mem_subgroupOf.mpr h)⟩
 
 theorem exists_conj_eq {R T T₂ : Subgroup X} (hTR : T ≤ R) (hT₂R : T₂ ≤ R) (hT : IsPGroup p T)
     (hT₂ : IsPGroup p T₂) (hidx : ¬ p ∣ T.relIndex R) (hcard : Nat.card T₂ = Nat.card T) :
@@ -192,7 +140,7 @@ theorem eq_sup_of_radical {Q : Subgroup X}
     refine ⟨fun x hx g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     have hg : (g : X) ∈ Subgroup.normalizer (K : Set X) :=
-      mem_normalizer_sup (h2 g.2) (normalizer_le_normalizer_centralizer Q (h2 g.2))
+      mem_normalizer_sup' (h2 g.2) (normalizer_le_centralizer_normalizer Q (h2 g.2))
     simpa using (Subgroup.mem_normalizer_iff.mp hg x).mp hx
   have hpg : IsPGroup p (R ⧸ K.subgroupOf R) := by
     intro v

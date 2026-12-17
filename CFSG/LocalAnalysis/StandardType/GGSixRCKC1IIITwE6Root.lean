@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKK1IIISUActAux
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagTwisted
 public import CFSG.LocalAnalysis.StandardType.SUCenterOdd
 import CFSG.GroupTheory.PCore.PCoreOfMulEquiv
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -19,13 +20,7 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Exceptional CFSG.ComponentClassification
 
 theorem rckSU_suσ_toRingHom_apply (c : SUF) : SUσ.toRingHom c = c ^ (2 ^ 1) := by
-  simpa using rckSUc_sigma_apply c
-
-private theorem rckMap_le_centralizer_map {G H : Type*} [Group G] [Group H] (f : G →* H)
-    {A X : Subgroup G} (hA : A ≤ Subgroup.centralizer (X : Set G)) :
-    A.map f ≤ Subgroup.centralizer ((X.map f : Subgroup H) : Set H) := by
-  rw [Subgroup.coe_map]
-  exact (Subgroup.map_mono hA).trans (Subgroup.map_centralizer_le_centralizer_image _ f)
+  simpa using RCKK1IIISU.su_sigma_apply c
 
 section Root
 
@@ -181,7 +176,7 @@ private theorem rckMapK2Bound {G : Type*} [Group G] (ψ : MulAut G) {Y V : Subgr
     rw [show ψ.toMonoidHom u' = r from hψu]
   have hcore' : pCoreOf 2 (Subgroup.centralizer ({r} : Set G)) =
       (pCoreOf 2 (Subgroup.centralizer ({u'} : Set G))).map ψ.toMonoidHom := by
-    rw [← hcent, GGRootNorm.pCoreOf_map_mulEquiv]
+    rw [← hcent, SporadicShape.l937z_rd_pCoreOf_map_mulEquiv]
   have hψY : (Subgroup.centralizer (Y : Set G)).map ψ.toMonoidHom =
       Subgroup.centralizer (V : Set G) := by
     have himg : ψ.toMonoidHom '' (Y : Set G) = (V : Set G) := by
@@ -240,7 +235,7 @@ private theorem rckTwE6_pCoreOf_centralizer_le_of_mem
         Set ↥(twistedE6RootGroup SUF SUσ)) := by
   subst hπ
   exact (rckTwE6_map_pCoreOf_centralizer (rckTwE6X_orderOf hxX hx1)).symm.le.trans
-    (rckMap_le_centralizer_map _ (rckLemmaHTwE6_suσ x hxX hx1))
+    (map_le_centralizer_map_of_le _ (rckLemmaHTwE6_suσ x hxX hx1))
 
 private theorem rckTwE6_pCoreOf_centralizer_suR_le :
     pCoreOf 2 (Subgroup.centralizer

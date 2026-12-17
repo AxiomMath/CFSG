@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.ExoticD4GenSpin
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -110,7 +111,7 @@ theorem D4Facts.generate_of_comm (hF : D4Facts F)
   classical
   have h2 := hF.two_ne_zero
   have : Invertible (2 : F) := invertibleOfNonzero h2
-  have hdim := finrank_quadPlus_four (F := F)
+  have hdim := Q3.TL4.finrank_d4 (F := F)
   have hn3 : 3 ≤ 4 := by norm_num
   have : Group.IsPerfect (spinGroup (quadPlus 4 F)) := isPerfect_spinGroup_quadPlus hn3
   obtain ⟨fr, hfr⟩ := hF.exists_frame hR

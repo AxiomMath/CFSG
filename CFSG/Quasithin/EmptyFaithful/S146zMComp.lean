@@ -14,42 +14,6 @@ section Aux
 
 variable {X : Type*} [Group X]
 
-theorem zmQuasisimple_normal_le_center_or_eq_top (hq : CFSG.IsQuasisimple X) (N : Subgroup X)
-    [N.Normal] : N ≤ Subgroup.center X ∨ N = ⊤ := by
-  let π := QuotientGroup.mk' (Subgroup.center X)
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := hq.2.1
-  have hnormal : (N.map π).Normal :=
-    Subgroup.Normal.map inferInstance π (QuotientGroup.mk'_surjective _)
-  rcases hnormal.eq_bot_or_eq_top with hbot | htop
-  · left
-    have hker : N ≤ π.ker := N.map_eq_bot_iff.mp hbot
-    simpa only [π, QuotientGroup.ker_mk'] using hker
-  · right
-    have hsup : N ⊔ Subgroup.center X = ⊤ := by
-      have hcomap := Subgroup.comap_map_eq π N
-      rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at hcomap
-      exact hcomap.symm
-    have hderived : commutator X ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top (H := Subgroup.center X) hsup
-    rw [hq.1.commutator_eq_top] at hderived
-    exact top_unique hderived
-
-theorem le_center_of_quasisimple (hq : CFSG.IsQuasisimple X) (D : Subgroup X) [D.Normal]
-    (hDs : Group.IsSolvable D) : D ≤ Subgroup.center X := by
-  rcases zmQuasisimple_normal_le_center_or_eq_top hq D with h | h
-  · exact h
-  · exfalso
-    have e : ↥D ≃* X := (MulEquiv.subgroupCongr h).trans Subgroup.topEquiv
-    have hsolv : Group.IsSolvable X :=
-      Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
-    obtain ⟨a, b, hab⟩ := hq.2.2
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-    have hne : x * y ≠ y * x := fun h' => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h'])
-    have : Nontrivial X := ⟨⟨x * y, y * x, hne⟩⟩
-    have := hq.1
-    exact Group.IsPerfect.not_isSolvable X hsolv
-
 omit [Group X] in
 theorem zmInf_eq_bot_of_two_three {Y : Type*} [Group Y] [Finite Y] {D F : Subgroup Y}
     (hD : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ Nat.card D → ℓ = 2 ∨ ℓ = 3)
@@ -79,7 +43,7 @@ theorem le_center_of_coprime_fitting (hq : CFSG.IsQuasisimple (X ⧸ CFSG.fittin
     Subgroup.Normal.map inferInstance π (QuotientGroup.mk'_surjective _)
   have hDmaps : Group.IsSolvable ↥(D.map π) :=
     Group.isSolvable_of_surjective (f := π.subgroupMap D) (π.subgroupMap_surjective D)
-  have hc := le_center_of_quasisimple hq (D.map π) hDmaps
+  have hc := H13.NQBlock.le_center_of_isSolvable_of_isQuasisimple hq (D.map π) hDmaps
   intro d hd
   rw [Subgroup.mem_center_iff]
   intro g
@@ -138,8 +102,8 @@ theorem cComp_inf_central {J : Subgroup Q} (hA : A36StrongCat J) {K : Subgroup Q
     hK ℓ hℓ (hd.trans (Subgroup.card_dvd_of_injective φ hφ))
   have hDc : D ≤ Subgroup.center ↥J := by
     rcases hA.1 with ⟨hc, -, -⟩ | ⟨hc, -, -⟩ | h3 | h4
-    · exact le_center_of_quasisimple hc.1 D hDs
-    · exact le_center_of_quasisimple hc.1 D hDs
+    · exact H13.NQBlock.le_center_of_isSolvable_of_isQuasisimple hc.1 D hDs
+    · exact H13.NQBlock.le_center_of_isSolvable_of_isQuasisimple hc.1 D hDs
     · obtain ⟨p, hp, hp3, -, hel, -⟩ := h3
       refine le_center_of_coprime_fitting hA.2.1.2.1 (fun ℓ hℓ hd => ?_) D hDs hD23
       obtain ⟨e⟩ := hel

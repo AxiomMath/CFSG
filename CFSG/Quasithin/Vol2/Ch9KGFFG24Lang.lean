@@ -110,13 +110,6 @@ theorem fixCond_map (ρ : K ≃+* L) (a b c d e f : K) :
   unfold FixCond
   simp only [← map_pow, ρ.injective.eq_iff]
 
-theorem nonempty_ringEquiv_F4 (hK : Nat.card K = 4) : Nonempty (K ≃+* CFSG.Fischer.F4) := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  let : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = Fintype.card CFSG.Fischer.F4 := by
-    rw [CFSG.Fischer.F4.card, ← Nat.card_eq_fintype_card, hK]
-  exact ⟨FiniteField.ringEquivOfCardEq hc⟩
-
 @[expose] def prod6 {α β : Type} (e : α ≃ β) :
     α × α × α × α × α × α ≃ β × β × β × β × β × β :=
   e.prodCongr (e.prodCongr (e.prodCongr (e.prodCongr (e.prodCongr e))))
@@ -124,7 +117,7 @@ theorem nonempty_ringEquiv_F4 (hK : Nat.card K = 4) : Nonempty (K ≃+* CFSG.Fis
 theorem card_langCond (hK : Nat.card K = 4) :
     Nat.card {t : K × K × K × K × K × K //
       LangCond t.1 t.2.1 t.2.2.1 t.2.2.2.1 t.2.2.2.2.1 t.2.2.2.2.2} = 64 := by
-  obtain ⟨ρ⟩ := nonempty_ringEquiv_F4 hK
+  obtain ⟨ρ⟩ := EvenSporadicStandard.Induction.nonempty_ringEquiv_F4' hK
   have e : {t : K × K × K × K × K × K //
       LangCond t.1 t.2.1 t.2.2.1 t.2.2.2.1 t.2.2.2.2.1 t.2.2.2.2.2} ≃
       {t : CFSG.Fischer.F4 × CFSG.Fischer.F4 × CFSG.Fischer.F4 × CFSG.Fischer.F4 ×
@@ -137,7 +130,7 @@ theorem card_langCond (hK : Nat.card K = 4) :
 theorem card_fixCond (hK : Nat.card K = 4) :
     Nat.card {t : K × K × K × K × K × K //
       FixCond t.1 t.2.1 t.2.2.1 t.2.2.2.1 t.2.2.2.2.1 t.2.2.2.2.2} = 64 := by
-  obtain ⟨ρ⟩ := nonempty_ringEquiv_F4 hK
+  obtain ⟨ρ⟩ := EvenSporadicStandard.Induction.nonempty_ringEquiv_F4' hK
   have e : {t : K × K × K × K × K × K //
       FixCond t.1 t.2.1 t.2.2.1 t.2.2.2.1 t.2.2.2.2.1 t.2.2.2.2.2} ≃
       {t : CFSG.Fischer.F4 × CFSG.Fischer.F4 × CFSG.Fischer.F4 × CFSG.Fischer.F4 ×
@@ -148,7 +141,7 @@ theorem card_fixCond (hK : Nat.card K = 4) :
   exact card_fixCond_F4
 
 theorem card_sq_eq_self (hK : Nat.card K = 4) : Nat.card {c : K // c ^ 2 = c} = 2 := by
-  obtain ⟨ρ⟩ := nonempty_ringEquiv_F4 hK
+  obtain ⟨ρ⟩ := EvenSporadicStandard.Induction.nonempty_ringEquiv_F4' hK
   have e : {c : K // c ^ 2 = c} ≃ {c : CFSG.Fischer.F4 // c ^ 2 = c} :=
     ρ.toEquiv.subtypeEquiv fun c => by
       change c ^ 2 = c ↔ ρ c ^ 2 = ρ c

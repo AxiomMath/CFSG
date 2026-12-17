@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Determinant
 
 public section
 
@@ -43,13 +44,13 @@ variable (k X) in
 private lemma shearE_add_aux (φ ψ : E →ₗ[k] E) :
     shearE X (φ + ψ) = shearE X φ * shearE X ψ := by
   ext v <;> simp [shearE]; abel
-private lemma rootEquiv_add_aux (s t : E) :
+public lemma rootEquiv_add_aux (s t : E) :
     rootEquiv k X (s + t) = rootEquiv k X s * rootEquiv k X t := by
   simp only [rootEquiv]
   have h : LinearMap.mulLeft k (s + t) = LinearMap.mulLeft k s + LinearMap.mulLeft k t := by
     ext x; simp [LinearMap.mulLeft_apply, add_mul]
   rw [h, shearE_add_aux]
-private lemma unipElt_mul_aux (φ φ' : X →ₗ[k] E) (χ χ' : E →ₗ[k] X) (ψ ψ' : E →ₗ[k] E) :
+public lemma unipElt_mul_aux (φ φ' : X →ₗ[k] E) (χ χ' : E →ₗ[k] X) (ψ ψ' : E →ₗ[k] E) :
     unipElt φ χ ψ * unipElt φ' χ' ψ' =
       unipElt (φ + φ') (χ + χ') (ψ + ψ' + φ ∘ₗ χ') := by
   ext v <;> simp [unipElt, map_add] <;> abel
@@ -62,14 +63,6 @@ private def prodShear {A B : Type} [AddCommGroup A] [Module k A]
   map_smul' c v := by ext <;> simp [smul_add]
   left_inv v := by ext <;> simp
   right_inv v := by ext <;> simp
-
-private lemma det_prodCongr {A B : Type} [AddCommGroup A] [Module k A] [Module.Finite k A]
-    [AddCommGroup B] [Module k B] [Module.Finite k B]
-    (e₁ : A ≃ₗ[k] A) (e₂ : B ≃ₗ[k] B) :
-    LinearEquiv.det (e₁.prodCongr e₂) = LinearEquiv.det e₁ * LinearEquiv.det e₂ := by
-  apply Units.ext
-  simp only [LinearEquiv.coe_det, LinearEquiv.coe_prodCongr, Units.val_mul,
-    LinearMap.det_prodMap]
 
 private lemma det_prodShear {A B : Type} [AddCommGroup A] [Module k A] [Module.Finite k A]
     [AddCommGroup B] [Module k B] [Module.Finite k B] (L : B →ₗ[k] A) :
@@ -188,10 +181,6 @@ variable (k E X) in
 @[expose] def QK : Subgroup (SpecialLinearGroup k (DSpace E X)) :=
   (unipRad k E X).comap SpecialLinearGroup.toLinearEquiv
 
-theorem rootEquiv_add (s t : E) :
-    rootEquiv k X (s + t) = rootEquiv k X s * rootEquiv k X t :=
-  rootEquiv_add_aux s t
-
 theorem shearE_injective : Function.Injective (shearE (k := k) (E := E) X) := by
   intro φ ψ h
   ext b
@@ -232,11 +221,6 @@ theorem det_blockDiag (a : E ≃ₗ[k] E) (g : X ≃ₗ[k] X) (b : E ≃ₗ[k] E
     LinearEquiv.det (blockDiag a g b) =
       LinearEquiv.det a * LinearEquiv.det g * LinearEquiv.det b := by
   rw [blockDiag, det_prodCongr, det_prodCongr, mul_assoc]
-
-theorem unipElt_mul (φ φ' : X →ₗ[k] E) (χ χ' : E →ₗ[k] X) (ψ ψ' : E →ₗ[k] E) :
-    unipElt φ χ ψ * unipElt φ' χ' ψ' =
-      unipElt (φ + φ') (χ + χ') (ψ + ψ' + φ ∘ₗ χ') :=
-  unipElt_mul_aux φ φ' χ χ' ψ ψ'
 
 theorem shearE_eq_unipElt (φ : E →ₗ[k] E) : shearE X φ = unipElt 0 0 φ := by
   ext v <;> simp [shearE, unipElt]
@@ -374,3 +358,47 @@ theorem unipElt_zero : unipElt (0 : X →ₗ[k] E) (0 : E →ₗ[k] X) (0 : E �
   ext v <;> simp [unipElt]
 
 end CFSG.LinearAlgebra.RootGroupSL
+
+end
+
+namespace CFSG.LinearAlgebra.RootGroupSL.UCasesStep
+variable {k : Type} {E : Type} [Field k] [Field E] [Algebra k E] [Finite k] [Finite E] [CharP k 2]
+
+omit [Finite k] [Finite E] [CharP k 2] in
+public lemma mulLeftEquiv_toLinearMap (s : Eˣ) :
+    (mulLeftEquiv k s : E →ₗ[k] E) = LinearMap.mulLeft k (s : E) := by
+  ext x
+  simp [mulLeftEquiv_apply]
+
+end CFSG.LinearAlgebra.RootGroupSL.UCasesStep
+
+namespace CFSG.LinearAlgebra.RootGroupSL
+variable {k : Type} {E : Type} {X : Type} [Field k] [Field E] [Algebra k E] [AddCommGroup X] [Module k X] [Finite k] [Finite E] [Module.Finite k X] [CharP k 2]
+
+omit [Finite k] [Finite E] [Module.Finite k X] [CharP k 2] in
+public lemma flagK_coord (v : DSpace E X) :
+    v ∈ flagK k E X ↔ v.2.2 = 0 := by
+  simp [flagK]
+
+end CFSG.LinearAlgebra.RootGroupSL
+
+namespace CFSG.LinearAlgebra.RootGroupSL
+variable {k : Type} {E : Type} {X : Type} [Field k] [Field E] [Algebra k E] [AddCommGroup X] [Module k X] [Finite k] [Finite E] [Module.Finite k X] [CharP k 2]
+
+omit [Finite k] [Finite E] [Module.Finite k X] [CharP k 2] in
+public lemma flagW_coord (v : DSpace E X) :
+    v ∈ flagW k E X ↔ v.2.1 = 0 ∧ v.2.2 = 0 := by
+  simp [flagW, Prod.ext_iff]
+
+end CFSG.LinearAlgebra.RootGroupSL
+
+namespace CFSG.LinearAlgebra.RootGroupSL.UCasesStep
+variable {k : Type} {E : Type} [Field k] [Field E] [Algebra k E] [Finite k] [Finite E] [CharP k 2]
+
+omit [Finite k] [Finite E] [CharP k 2] in
+public lemma mulLeftEquiv_symm_toLinearMap (s : Eˣ) :
+    ((mulLeftEquiv k s).symm : E →ₗ[k] E) = LinearMap.mulLeft k ((s⁻¹ : Eˣ) : E) := by
+  rw [show (mulLeftEquiv k s).symm = mulLeftEquiv k (s⁻¹) from rfl]
+  exact mulLeftEquiv_toLinearMap (s⁻¹)
+
+end CFSG.LinearAlgebra.RootGroupSL.UCasesStep

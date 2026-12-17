@@ -1,8 +1,10 @@
 module
 
 public import CFSG.RankThree.PartOne.KS.RuFiveCentralizers
-public import Certificates.Certificate24940
-public import Certificates.Certificate24941
+import Certificates.Kernel.Misc.RuFive.LinesFacts
+import Certificates.Kernel.Misc.RuFive.Q8Facts
+import Certificates.Kernel.RuFive.Facts0
+public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.RuFiveInputs
 
 public section
 
@@ -48,14 +50,14 @@ theorem signedWordP_mem {n : ℕ} {gs : Array (Array ℕ)} :
 
 theorem ruFiveLine_comm_zero_one :
     ruFiveLine 0 * ruFiveLine 1 = ruFiveLine 1 * ruFiveLine 0 := by
-  have h := Certificates.certificate24940
+  have h := CertificateChecks.KernelMisc.RuFive.lines
   simp only [ruFiveLinesCheck, Bool.and_eq_true] at h
   exact (commA_iff (rep_ruFiveLine 0) (rep_ruFiveLine 1)).1 h.1
 
 theorem ruFiveLines_unique
     (j : Fin 31) (hrec : (ruFiveRecordOf j : ℕ) = 0)
     (hc : ruFiveLine j * ruFiveLine 1 = ruFiveLine 1 * ruFiveLine j) : j = 0 := by
-  have h := Certificates.certificate24940
+  have h := CertificateChecks.KernelMisc.RuFive.lines
   simp only [ruFiveLinesCheck, Bool.and_eq_true] at h
   have hj := allLt_spec h.2 j.2
   simp only [Bool.or_eq_true, bne_iff_ne, ne_eq, Bool.not_eq_true', beq_iff_eq] at hj
@@ -71,11 +73,11 @@ theorem ruFiveLines_unique
 theorem ruFiveQ8_exists :
     ∃ i j : Equiv.Perm (Fin 4060), i ∈ ruFiveC0 ∧ j ∈ ruFiveC0 ∧ i ^ 4 = 1 ∧ i ^ 2 ≠ 1 ∧
       j ^ 2 = i ^ 2 ∧ j * i * j⁻¹ = i⁻¹ := by
-  have h := Certificates.certificate24941
+  have h := CertificateChecks.KernelMisc.RuFive.q8
   simp only [ruFiveQ8Check, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨hvI, hvJ⟩, h4⟩, h2⟩, hj2⟩, hconj⟩ := h
   have hv : ∀ k < ruFiveC0Gens.size, validA 4060 ruFiveC0Gens[k]! = true :=
-    fun k hk => enumOK_gens_valid ruFiveC0_enum hk
+    fun k hk => enumOK_gens_valid CertificateChecks.KernelRuFive.c_enum hk
   have hsz : ruFiveC0Gens.size = 3 := by simp [ruFiveC0Gens]
   have hwI : ∀ l ∈ q8WordI, l.1 < ruFiveC0Gens.size := by
     intro l hl

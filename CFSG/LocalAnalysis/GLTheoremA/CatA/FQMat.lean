@@ -176,18 +176,6 @@ theorem mem_closure_iff_of_mul_closed {G : Type*} [Group G] [Finite G] (S : Set 
 
 section Scalars
 
-theorem scalars_subgroupOf_le_center (H : Subgroup (GL ι K)) :
-    (CFSG.Open.StatedScalars ι K).subgroupOf H ≤ Subgroup.center H := by
-  intro z hz
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have hz' : (z : GL ι K) ∈ (Matrix.GeneralLinearGroup.scalar ι : Kˣ →* GL ι K).range := hz
-  obtain ⟨c, hc⟩ := hz'
-  apply Subtype.ext
-  show (g : GL ι K) * (z : GL ι K) = (z : GL ι K) * (g : GL ι K)
-  rw [← hc]
-  exact (Matrix.GeneralLinearGroup.scalar_commute c (g : GL ι K)).symm
-
 theorem scalars_subgroupOf_odd [Finite K] {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ m)
     (H : Subgroup (GL ι K)) :
     Odd (Nat.card ((CFSG.Open.StatedScalars ι K).subgroupOf H)) := by
@@ -224,7 +212,7 @@ theorem stOrderBody_of_matrix [Finite K] {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card
   intro f hf hord
   obtain ⟨σ, hσ⟩ := matField_spec H hH hf
   exact stOrder_core_red hm hK ((CFSG.Open.StatedScalars ι K).subgroupOf H)
-    (scalars_subgroupOf_le_center H) (scalars_subgroupOf_odd hm hK H) (matAct H hH) good hgood hu hv
+    (Open.StatedAPI.statedScalars_subgroupOf_le_center H) (scalars_subgroupOf_odd hm hK H) (matAct H hH) good hgood hu hv
     hordH (fun σ hσ e he => by rw [fixNum_matAct]; exact hfix σ hσ e he) hp hred f σ hσ hord
 
 end Mat

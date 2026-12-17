@@ -267,7 +267,7 @@ theorem layer5Sq_of_hom {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Y : Type} [Gro
   have he : e ≠ 0 := by
     rintro rfl
     simp at h3
-  have h2 := two_ne_zero_gf (p := p) e hp2
+  have h2 := ModelFacts.two_ne_zero_galoisField (p := p) e hp2
   have h4 : Nat.card (GaloisField p e) = 3 := by
     rw [GaloisField.card p e he]
     exact h3
@@ -539,8 +539,8 @@ theorem psp4_model_cent [Finite F] (h2 : (2 : F) ≠ 0) (h4 : Nat.card F = 3) {Y
     (β : MulAut Y) (hβ : ∀ y ∈ R.map ψ, β y = y) (hβ' : ∀ y ∈ R'.map ψ, β y = y) :
     β = 1 ∨ ∀ y, β y = z' * y * z'⁻¹ := by
   have hk := ker_eq_spScalars h2 ψ hker hR hR' hne hz hz'
-  have hψi := psp4_map_inv_eq h2 ψ hker hR hz
-  have hψi' := psp4_map_inv_eq h2 ψ hker hR' hz'
+  have hψi := C5O.M.map_inv_eq h2 ψ hker hR hz
+  have hψi' := C5O.M.map_inv_eq h2 ψ hker hR' hz'
   have hcen : Subgroup.center (StatedSp 2 F) = spScalars 2 F :=
     CFSG.LieType.Universal.Symplectic.center_eq 2 F
   set e := projEquiv ψ hsurj hk with he
@@ -621,7 +621,7 @@ theorem cent5_of_hom {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Y : Type} [Group 
   have he : e ≠ 0 := by
     rintro rfl
     simp at h3
-  have h2 := two_ne_zero_gf (p := p) e hp2
+  have h2 := ModelFacts.two_ne_zero_galoisField (p := p) e hp2
   have h4 : Nat.card (GaloisField p e) = 3 := by
     rw [GaloisField.card p e he]
     exact h3
@@ -797,7 +797,7 @@ theorem layer5_facts_of_hom {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Y : Type} 
   have he : e ≠ 0 := by
     rintro rfl
     simp at h3
-  have h2 := C25W.two_ne_zero_gf (p := p) e hp2
+  have h2 := ModelFacts.two_ne_zero_galoisField (p := p) e hp2
   have h4 : Nat.card (GaloisField p e) = 3 := by
     rw [GaloisField.card p e he]
     exact h3

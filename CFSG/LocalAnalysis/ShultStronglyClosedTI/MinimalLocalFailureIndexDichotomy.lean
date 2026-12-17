@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFinalChainCountBasic
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureIndexDichotomyBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -23,9 +24,6 @@ theorem conjSet_conjSet (S : Set G) (g h : G) :
   funext x
   group
 
-theorem conjSet_one (S : Set G) : conjSet S 1 = S := by
-  simp [conjSet]
-
 theorem le_normalizer_of_le_of_normal {H A S : Subgroup G} (hAH : A ≤ H)
     (hAn : (A.subgroupOf H).Normal) (hSH : S ≤ H) : S ≤ Subgroup.normalizer (A : Set G) :=
   hSH.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer hAH).mp hAn)
@@ -42,29 +40,6 @@ theorem inf_sup_le_sup_inf {A B M : Subgroup G} (hAM : A ≤ M)
     have h := M.mul_mem (M.inv_mem (hAM ha)) hxM
     rwa [inv_mul_cancel_left] at h
   exact Subgroup.mul_mem_sup ha ⟨hbM, hb⟩
-
-theorem card_sup_eq_mul {A J : Subgroup G} (hJA : J ≤ Subgroup.normalizer (A : Set G))
-    (hAJ : A ⊓ J = ⊥) : Nat.card (A ⊔ J : Subgroup G) = Nat.card A * Nat.card J := by
-  rw [← Nat.card_prod]
-  symm
-  refine Nat.card_eq_of_bijective
-    (fun p : A × J => (⟨p.1 * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : (A ⊔ J : Subgroup G)))
-    ⟨?_, ?_⟩
-  · rintro ⟨a, j⟩ ⟨a', j'⟩ h
-    have h' : (a : G) * j = a' * j' := congrArg Subtype.val h
-    have hmem : (a' : G)⁻¹ * a ∈ A ⊓ J := by
-      refine ⟨A.mul_mem (A.inv_mem a'.2) a.2, ?_⟩
-      have heq : (a' : G)⁻¹ * a = j' * (j : G)⁻¹ := by
-        rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← h', mul_inv_cancel_right]
-      rw [heq]
-      exact J.mul_mem j'.2 (J.inv_mem j.2)
-    rw [hAJ, Subgroup.mem_bot, inv_mul_eq_one] at hmem
-    rw [hmem] at h'
-    exact Prod.ext (Subtype.ext hmem.symm) (Subtype.ext (mul_left_cancel h'))
-  · rintro ⟨x, hx⟩
-    rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left A J hJA] at hx
-    obtain ⟨a, ha, j, hj, rfl⟩ := Set.mem_mul.mp hx
-    exact ⟨(⟨a, ha⟩, ⟨j, hj⟩), rfl⟩
 
 theorem conj_mem_of_fixes_conjugates {H Q A B M J : Subgroup G} {u : G}
     (hN : {h : G | h ∈ H ∧ conjSet (involutionCoset Q u) h = involutionCoset Q u} =
@@ -84,7 +59,7 @@ theorem conj_mem_of_fixes_conjugates {H Q A B M J : Subgroup G} {u : G}
   have hstab : h⁻¹ * r * h ∈
       {g : G | g ∈ H ∧ conjSet (involutionCoset Q u) g = involutionCoset Q u} := by
     refine ⟨hMH hcM, ?_⟩
-    rw [← conjSet_conjSet, h1, conjSet_conjSet, inv_mul_cancel, conjSet_one]
+    rw [← conjSet_conjSet, h1, conjSet_conjSet, inv_mul_cancel, FourSection.conjSet_one]
   rw [hN] at hstab
   have := inf_sup_le_sup_inf hAM hBA ⟨hcM, hstab⟩
   rwa [hMB] at this
@@ -208,7 +183,7 @@ theorem index_dichotomy_of_conclusions
   have hRH : A ⊔ J ≤ H := hRM.trans hMH
   have hR2 : IsPGroup 2 (A ⊔ J : Subgroup G) := hM2.to_le hRM
   have hRcard : Nat.card (A ⊔ J : Subgroup G) = 2 * q ^ 2 := by
-    rw [IndexDichotomy.card_sup_eq_mul hJA hAJ, hAcard, hJcard, mul_comm]
+    rw [ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hJA hAJ, hAcard, hJcard, mul_comm]
   have hRn : ∀ g ∈ H, ∀ r ∈ A ⊔ J, g * r * g⁻¹ ∈ A ⊔ J := by
     intro g hg r hr
     have := IndexDichotomy.conj_mem_of_fixes_conjugates hNΔ hfixθ hMH hMn hAM hJM hMB hBA
@@ -236,7 +211,7 @@ theorem index_dichotomy_of_conclusions
     by_cases hMR : M ≤ A ⊔ J
     · exact Or.inl (Subgroup.relIndex_eq_one.mpr hMR)
     · right
-      obtain ⟨m, hmM, hmR⟩ := IsConcreteLE.not_le_iff_exists.mp hMR
+      obtain ⟨m, hmM, hmR⟩ := not_le_iff_exists_mem_notMem.mp hMR
       have := (IndexDichotomy.card_add_one_le_relIndex_of_not_mem hRM hMn' hR2 hRn hXH hXodd
         hCX hmM hmR).1
       omega

@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec13.F135LastKF135
 public import CFSG.HardMathSupport.Solomon.Coordinator.Generation228
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR5Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,16 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open scoped commutatorElement
-
-theorem r5e_mem_normalizer_of_conj {G : Type*} [Group G] {g : G} {H : Subgroup G}
-    (h1 : ∀ y ∈ H, g * y * g⁻¹ ∈ H) (h2 : ∀ y ∈ H, g⁻¹ * y * g ∈ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨h1 h, fun hh => ?_⟩
-  have e : g⁻¹ * (g * h * g⁻¹) * g = h := by group
-  have h3 := h2 _ hh
-  rwa [e] at h3
 
 theorem r5e_isPGroup_of_exp {G : Type*} [Group G] {p : ℕ} (H : Subgroup G)
     (h : ∀ x ∈ H, x ^ p = 1) : IsPGroup p H := by
@@ -178,7 +171,7 @@ theorem r5e_xV {M' : Type} [Group M'] [Finite M'] (J : Subgroup M') (hperf : Gro
       Subgroup.normalizer (V₀ : Set (MulAut (J ⧸ Subgroup.center J))) :=
     Subgroup.zpowers_le.mpr hxN
   have hVsub : ⁅V₀, Subgroup.zpowers (actS J nf)⁆ ≤ V₀ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.Generation228.comm_le_of_le_normalizer hzp
+    comm_le_of_le_normalizer hzp
   have hzpP : IsPGroup p (Subgroup.zpowers (actS J nf)) :=
     IsPGroup.of_card ((Nat.card_zpowers (actS J nf)).trans (hxorder.trans (pow_one p).symm))
   have hVx : ⁅⁅V₀, Subgroup.zpowers (actS J nf)⁆, Subgroup.zpowers (actS J nf)⁆ =
@@ -195,7 +188,7 @@ theorem r5e_xV {M' : Type} [Group M'] [Finite M'] (J : Subgroup M') (hperf : Gro
   have hxV : ∀ v ∈ (⁅V₀, Subgroup.zpowers (actS J nf)⁆ : Subgroup (MulAut (J ⧸ Subgroup.center J))),
       actS J nf * v * (actS J nf)⁻¹ ∈ ⁅V₀, Subgroup.zpowers (actS J nf)⁆ := by
     intro v hv
-    refine r5gl_commutator_conj (g := actS J nf) ?_ ?_ hv
+    refine conj_mem_commutator_VL (x := actS J nf) ?_ ?_ hv
     · intro y hy
       exact (Subgroup.mem_normalizer_iff.mp hxN y).mp hy
     · intro y hy

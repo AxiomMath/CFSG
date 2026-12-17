@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.RankReduction
 public import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -101,20 +103,6 @@ theorem zpowers_mem_E1 {p : ℕ} (hp : p.Prime) {A : Subgroup G} (hA : IsElemAbe
   rw [Nat.card_zpowers, pow_one]
   exact orderOf_eq_prime (hA.2 a ha) ha1
 
-theorem eq_zpowers_of_card_eq_prime {p : ℕ} (hp : p.Prime) {S : Subgroup G}
-    (hS : Nat.card S = p) {a : G} (ha : a ∈ S) (ha1 : a ≠ 1) : Subgroup.zpowers a = S := by
-  refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr ha) ?_
-  rw [hS, Nat.card_zpowers]
-  have hdvd : orderOf a ∣ p := hS ▸ Subgroup.orderOf_dvd_natCard S ha
-  rcases (Nat.dvd_prime hp).mp hdvd with h | h
-  · exact absurd (orderOf_eq_one_iff.mp h) ha1
-  · exact h.ge
-
-omit [Finite G] in
-theorem centralizer_zpowers (a : G) :
-    Subgroup.centralizer (Subgroup.zpowers a : Set G) = Subgroup.centralizer {a} := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 omit [Finite G] in
 theorem theta_le_of_mem_zpowers {p : ℕ} {A : Subgroup G} {θ : G → Subgroup G}
     (hθ : IsSolvableSignalizerFunctor p A θ) {a b : G} (ha : a ∈ A) (ha1 : a ≠ 1) (hb : b ∈ A)
@@ -122,7 +110,7 @@ theorem theta_le_of_mem_zpowers {p : ℕ} {A : Subgroup G} {θ : G → Subgroup 
   intro x hx
   refine hθ.balance b hb hb1 a ha ha1 ⟨hx, ?_⟩
   have hxb : x ∈ Subgroup.centralizer (Subgroup.zpowers b : Set G) := by
-    rw [centralizer_zpowers]
+    rw [centralizer_zpowers']
     exact hθ.le_centralizer b hb hb1 hx
   exact Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hab) hxb
 
@@ -133,7 +121,7 @@ theorem elementValues_eq {p : ℕ} (hp : p.Prime) {A : Subgroup G} {θ : G → S
   have hScard : Nat.card S = p := by rw [hS.2, pow_one]
   apply le_antisymm
   · refine iSup_le fun b => iSup_le fun hb => iSup_le fun hb1 => ?_
-    have hzb := eq_zpowers_of_card_eq_prime hp hScard hb hb1
+    have hzb := zpowers_eq_of_card_prime hp hScard hb hb1
     exact theta_le_of_mem_zpowers hθ (hS.1 ha) ha1 (hS.1 hb) hb1 (hzb ▸ ha)
   · exact le_iSup_of_le a (le_iSup_of_le ha (le_iSup_of_le ha1 le_rfl))
 
@@ -172,12 +160,12 @@ theorem isSignalizerFunctor_elementValues {p : ℕ} (hp : p.Prime) {A : Subgroup
       Subgroup.zpowers a = S ∧ elementValues θ S = θ a := by
     intro S hS
     obtain ⟨a, ha, ha1⟩ := exists_ne_one_of_mem_E1 hp hS
-    exact ⟨a, hS.1 ha, ha1, eq_zpowers_of_card_eq_prime hp (by rw [hS.2, pow_one]) ha ha1,
+    exact ⟨a, hS.1 ha, ha1, zpowers_eq_of_card_prime hp (by rw [hS.2, pow_one]) ha ha1,
       elementValues_eq hp hθ hS ha ha1⟩
   refine ⟨⟨fun S hS => ?_, fun S hS => ?_, fun S hS => ?_, fun S hS S' hS' => ?_⟩,
     fun S hS => ?_⟩
   · obtain ⟨a, ha, ha1, rfl, heq⟩ := key S hS
-    rw [heq, centralizer_zpowers]
+    rw [heq, centralizer_zpowers']
     exact hθ.le_centralizer a ha ha1
   · obtain ⟨a, ha, ha1, -, heq⟩ := key S hS
     rw [heq]
@@ -187,7 +175,7 @@ theorem isSignalizerFunctor_elementValues {p : ℕ} (hp : p.Prime) {A : Subgroup
     exact le_normalizer_of_map_conj (hθ.invariant a ha ha1)
   · obtain ⟨a, ha, ha1, -, heq⟩ := key S hS
     obtain ⟨b, hb, hb1, rfl, heq'⟩ := key S' hS'
-    rw [heq, heq', centralizer_zpowers]
+    rw [heq, heq', centralizer_zpowers']
     exact hθ.balance a ha ha1 b hb hb1
   · obtain ⟨a, ha, ha1, -, heq⟩ := key S hS
     rw [heq]
@@ -223,7 +211,7 @@ theorem glauberman_of_solvableRankOneAt
   rw [hW] at hcop hWsol hcent
   refine ⟨hcop, hWsol, fun a ha ha1 => ?_⟩
   have hz := zpowers_mem_E1 hp hElem ha ha1
-  rw [← centralizer_zpowers, hcent _ hz, elementValues_eq hp hθ hz (Subgroup.mem_zpowers a) ha1]
+  rw [← centralizer_zpowers', hcent _ hz, elementValues_eq hp hθ hz (Subgroup.mem_zpowers a) ha1]
 
 theorem glauberman_of_solvableRankOne (hSol : SolvableRankOneTheorem)
     (G : Type) [Group G] [Finite G]

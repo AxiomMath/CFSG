@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcTitsTests
 public import CFSG.Sporadic.Schreier.TitsComponent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -161,7 +162,7 @@ theorem hasCommWitness_of_conj {x y : titsD} (h : IsConj y x) (hy : HasCommWitne
   obtain ⟨g, hg⟩ := isConj_iff.1 h
   obtain ⟨P, hP2, hPC, hyP⟩ := hy
   have hmap : (cD y).map (MulAut.conj g).toMonoidHom = cD x := by
-    rw [map_conj_centralizer, hg]
+    rw [map_conj_cen, hg]
   refine ⟨P.map (MulAut.conj g).toMonoidHom, hP2.map _, ?_, ?_⟩
   · rw [← hmap, ← map_commutator]
     exact map_mono hPC
@@ -173,7 +174,7 @@ theorem hasCentreInv_of_conj {x y : titsD} (h : IsConj y x) (hy : HasCentreInv y
   obtain ⟨g, hg⟩ := isConj_iff.1 h
   intro w hw hcomm hw2
   have hmap : (cD y).map (MulAut.conj g).toMonoidHom = cD x := by
-    rw [map_conj_centralizer, hg]
+    rw [map_conj_cen, hg]
   have hw' : g⁻¹ * w * g ∈ cD y := by
     rw [← hmap] at hw
     obtain ⟨v, hv, rfl⟩ := hw
@@ -200,12 +201,12 @@ theorem hasCentreInv_of_conj {x y : titsD} (h : IsConj y x) (hy : HasCentreInv y
 
 theorem map_cD_z
     : (cD titsZD).map titsD.subtype = titsH := by
-  rw [map_subtype_centralizer]
+  rw [map_subtype_centralizer_eq]
   exact titsD_centralizer_z
 
 theorem map_cD_t
     : (cD titsTD).map titsD.subtype = titsCt := by
-  rw [map_subtype_centralizer]
+  rw [map_subtype_centralizer_eq]
   exact titsD_centralizer_t.1.symm
 
 theorem mem_cD_iff {x w : titsD} {X : Subgroup (Equiv.Perm (Fin 1755))}

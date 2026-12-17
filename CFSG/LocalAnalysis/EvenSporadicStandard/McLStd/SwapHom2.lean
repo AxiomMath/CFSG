@@ -33,7 +33,7 @@ theorem exists_hom_of_swappedPair_corefree {L : Subgroup G} {t u : G} (ht2 : ord
     (isComponent_iff_open _).2 (TwoComponents.ordinary_of_corefree hcore hA)
   have hAt : conjSub t' A = CFSG.conjugate A t' := (I32.conjugate_eq_map_conj ht't' A).symm
   have hA'map : (CFSG.conjugate A t').map H.subtype = CFSG.conjugate J t := by
-    have h1 := I32.map_conjugate H.subtype A t'
+    have h1 := Quasithin.H13.NQRigid.map_conjugate_hom H.subtype A t'
     rw [hAmap] at h1
     exact h1
   have hne : conjSub t' A ≠ A := by

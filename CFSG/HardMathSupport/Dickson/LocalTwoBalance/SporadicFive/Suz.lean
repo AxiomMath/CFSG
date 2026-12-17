@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I19_10Red
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalTwoFrontier
 public import CFSG.RankThree.Native.SuzFiveCentralizers
 public import CFSG.Sporadic.SuzOddCore.SmallAut
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Sporadic.SuzOddCore.SmallAut
 
 public section
 
@@ -12,19 +14,6 @@ namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance
 open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Timmesfeld.Coordinator CFSG.HardMathSupport.Timmesfeld.SporadicBalance
   CFSG.RankThree.Native CFSG.Sporadic.SuzOddCore CFSG.Sporadic.SmallOddCore
-
-private theorem suz_autModel :
-    AutModel suzM suzT where
-  le := suzM_le_suzT
-  conj_mem := fun _ hx _ hp => suzT_conj_mem_suzM hx hp
-  surj := fun α => by
-    obtain ⟨t, rfl⟩ := suzConjT_bijective.2 α
-    exact ⟨(t : Equiv.Perm (Fin 1782)), t.2, fun p => suzConjT_apply t p⟩
-  inj := fun x _ hc => by
-    have hxc : x ∈ Subgroup.centralizer (suzM : Set (Equiv.Perm (Fin 1782))) :=
-      Subgroup.mem_centralizer_iff.2 fun p hp => (hc p hp).symm
-    rw [suzM_centralizer, Subgroup.mem_bot] at hxc
-    exact hxc
 
 private theorem suz_card_mulAut :
     Nat.card (MulAut suzM) = 2 * Nat.card suzM := by
@@ -64,7 +53,7 @@ private theorem suz_witness :
       (IsPGroup.of_card (n := 1) (by rw [pow_one, hD, hcentEq]; exact hcard5))
   have hf5 : (Nat.card suzM).factorization 5 = 2 := by
     rw [suzM_card, show (448345497600 : ℕ) = 5 ^ 2 * 17933819904 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hEMle : E.map suzM.subtype ≤ suzM := by
@@ -72,7 +61,7 @@ private theorem suz_witness :
     exact y.2
   have hEMcard : Nat.card (E.map suzM.subtype) = 5 ^ (Nat.card suzM).factorization 5 := by
     rw [hf5, Subgroup.card_map_of_injective suzM.subtype_injective, hEc]
-  obtain ⟨g, hgM, hgE⟩ := Co3T.exists_conj_mem_of_full hEMle hEMcard hx0M hx0o
+  obtain ⟨g, hgM, hgE⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card hEMle hEMcard hx0M hx0o
   obtain ⟨d, hdE, hd⟩ := Subgroup.mem_map.1 hgE
   have hdv : (d : Equiv.Perm (Fin 1782)) = g⁻¹ * suzFiveLine 0 * g := hd
   refine ⟨d, hdE, ?_, ?_⟩
@@ -103,7 +92,7 @@ theorem sporadicTwoBalanceFive_Suz :
   rintro S _ _ hsimple hnab ⟨e⟩
   obtain ⟨e'⟩ := CFSG.Sporadic.Bridge.Suz.nonempty_mulEquiv
   let θ : S ≃* suzM := (e.trans e'.symm).trans suzEquivM
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hcard : Nat.card (MulAut S) = 2 * Nat.card S := by
     rw [Nat.card_congr (MulAut.congr θ).toEquiv, suz_card_mulAut, Nat.card_congr θ.toEquiv]
   have hout : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) ≤ 2 :=

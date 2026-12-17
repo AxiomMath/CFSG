@@ -1,14 +1,13 @@
 module
 
 public import CFSG.Permutation.FinPackInv
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.Quasithin.F6.GoldAmS.Pack
 
 open Equiv Finset CFSG.Permutation.FinPack
-
-theorem h6 : (6 : ℕ) ≤ 16 := by norm_num
 
 @[expose] def oneS : ℕ := 5517840
 
@@ -18,10 +17,10 @@ theorem enc_oneS : enc (1 : Perm (Fin 6)) = oneS := by decide +kernel
 
 theorem cent_iff {g e : Perm (Fin 6)} {x : ℕ} (hx : enc e = x) :
     g * e = e * g ↔ gK x (enc g) = true := by
-  rw [gK, ← hx, ← enc_mul h6, ← enc_mul h6, beq_enc_iff h6]
+  rw [gK, ← hx, ← enc_mul six_le, ← enc_mul six_le, beq_enc_iff six_le]
 
 theorem enc_eq_iff {g p : Perm (Fin 6)} : enc g = enc p ↔ g = p :=
-  ⟨enc_inj h6, congrArg enc⟩
+  ⟨enc_inj six_le, congrArg enc⟩
 
 theorem mem4_iff {g p q r : Perm (Fin 6)} {a b c : ℕ} (ha : enc p = a) (hb : enc q = b)
     (hc : enc r = c) : (g = 1 ∨ g = p ∨ g = q ∨ g = r) ↔ memK (enc g) [oneS, a, b, c] = true := by
@@ -39,7 +38,7 @@ theorem mem4_iff {g p q r : Perm (Fin 6)} {a b c : ℕ} (ha : enc p = a) (hb : e
 @[expose] noncomputable def conjK6 (cg cx : ℕ) : ℕ := mulK 6 (mulK 6 cg cx) (invCK 6 cg)
 
 theorem enc_conj6 (g x : Perm (Fin 6)) : enc (g * x * g⁻¹) = conjK6 (enc g) (enc x) := by
-  rw [conjK6, enc_mul h6, enc_mul h6, enc_inv_invCK h6]
+  rw [conjK6, enc_mul six_le, enc_mul six_le, enc_inv_invCK six_le]
 
 theorem n1_mul_ok : allK (fun a => allK (fun b => memK (mulK 6 a b)
     [oneS, 5513985, 5509170, 5505315]) [oneS, 5513985, 5509170, 5505315])

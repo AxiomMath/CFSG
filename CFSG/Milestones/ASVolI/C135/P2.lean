@@ -3,6 +3,8 @@ module
 public import CFSG.Milestones.ASVolI.C1
 public import CFSG.Quasithin.Vol2.Ch4Sec3C135H1
 public import CFSG.Quasithin.MS93.ASC134
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -71,11 +73,11 @@ theorem burnsideC135_eq_top_of_stab_invariant {x : Fin 3 → F} (hx : x ≠ 0)
     intro i j hij hj0 b v hv
     have hfix : ((Matrix.SpecialLinearGroup.transvection hij b :
         Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ e₀ = e₀ := by
-      rw [CFSG.Quasithin.H13.Ch4.transvection_mulVec]
+      rw [transvection_mulVec_hom]
       have : e₀ j = 0 := by fin_cases j <;> simp_all
       rw [this, mul_zero, Pi.single_zero, add_zero]
     have := hY'inv _ hfix v hv
-    rwa [CFSG.Quasithin.H13.Ch4.transvection_mulVec] at this
+    rwa [transvection_mulVec_hom] at this
   have hsingle : ∀ (i j : Fin 3) (hij : i ≠ j), j ≠ 0 → ∀ v ∈ Y', v j ≠ 0 →
       ∀ a : F, Pi.single i a ∈ Y' := by
     intro i j hij hj0 v hv hvj a
@@ -193,11 +195,6 @@ theorem burnsideC135_βU_injective
     (hD : burnsideC135_DSG Q L W₁ W₂ α βU β₁ β₂) : Function.Injective βU := by
   rw [← MonoidHom.ker_eq_bot_iff]
   exact hD.natU_ker
-
-omit [Finite G] in
-theorem burnsideC135_U_comm {u x : G} (hu : u ∈ centerOf (Q)) (hx : x ∈ Q) :
-    u * x = x * u :=
-  (Subgroup.mem_centralizer_iff.mp hu.2 x hx).symm
 
 omit [Finite G] [Fintype F] in
 theorem burnsideC135_U_sq (hD : burnsideC135_DSG Q L W₁ W₂ α βU β₁ β₂) {u : G}
@@ -323,16 +320,6 @@ theorem burnsideC135_W_sq (hD : burnsideC135_DSG Q L W₁ W₂ α βU β₁ β�
       hD.dual₁_act hw,
     fun _ hw => burnsideC135_dual_sq hD hD.le₂ hD.le_Q₂ hD.norm₂ hD.dual₂_onto hD.dual₂_ker
       hD.dual₂_act hw⟩
-
-omit [Finite G] in
-theorem burnsideC135_comm_of_sq {W : Subgroup G} (h : ∀ w ∈ W, w * w = 1) {x y : G}
-    (hx : x ∈ W) (hy : y ∈ W) : x * y = y * x := by
-  have h1 := h _ (W.mul_mem hx hy)
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (h x hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (h y hy)
-  calc x * y = (y⁻¹ * x⁻¹) := (eq_inv_of_mul_eq_one_left (by rw [← mul_assoc] at h1 ⊢; exact
-        (by simpa [mul_assoc] using h1))).trans (by group)
-    _ = y * x := by rw [hx', hy']
 
 omit [Finite G] in
 theorem burnsideC135_commutator_mul_central {a b u u' : G} (hub : u * b = b * u)
@@ -505,7 +492,7 @@ theorem burnsideC135_commute_iff (hD : burnsideC135_DSG Q L W₁ W₂ α βU β�
     have hcW₁ : W₁ ≤ Subgroup.centralizer ({(w : G)} : Set G) := by
       intro a ha
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact burnsideC135_comm_of_sq hsq₁ ha w.2
+      exact four_comm hsq₁ ha w.2
     have hcQ : Q ≤ Subgroup.centralizer ({(w : G)} : Set G) := by
       rw [← hD.join]
       exact sup_le hcW₁ hcW₂
@@ -557,9 +544,9 @@ theorem burnsideC135_isE2_W (hD : burnsideC135_DSG Q L W₁ W₂ α βU β₁ β
   have hc : ∀ q : ℕ, q = Fintype.card F → q ^ 6 = 2 ^ (6 * n) := by
     intro q hq
     rw [hq, hF, ← pow_mul, mul_comm]
-  refine ⟨MS93.isE2_of_card (fun a b => Subtype.ext (burnsideC135_comm_of_sq hsq₁ a.2 b.2))
+  refine ⟨MS93.isE2_of_card (fun a b => Subtype.ext (four_comm hsq₁ a.2 b.2))
     (fun a => Subtype.ext (hsq₁ _ a.2)) ?_,
-    MS93.isE2_of_card (fun a b => Subtype.ext (burnsideC135_comm_of_sq hsq₂ a.2 b.2))
+    MS93.isE2_of_card (fun a b => Subtype.ext (four_comm hsq₂ a.2 b.2))
     (fun a => Subtype.ext (hsq₂ _ a.2)) ?_⟩
   · rw [burnsideC135_card_dual hD hD.le₁ hD.dual₁_onto hD.dual₁_ker, hc _ rfl]
   · rw [burnsideC135_card_dual hD hD.le₂ hD.dual₂_onto hD.dual₂_ker, hc _ rfl]
@@ -591,7 +578,7 @@ theorem burnsideC135_relIndex (hD : burnsideC135_DSG Q L W₁ W₂ α βU β₁ 
   set Y := W₂ ⊓ Subgroup.centralizer ({(w : G)} : Set G) with hY
   set C := Q ⊓ Subgroup.centralizer ({(w : G)} : Set G) with hC
   have hW₁C : W₁ ≤ C := fun a ha =>
-    ⟨hD.le_Q₁ ha, Subgroup.mem_centralizer_singleton_iff.mpr (burnsideC135_comm_of_sq hsq₁ ha w.2)⟩
+    ⟨hD.le_Q₁ ha, Subgroup.mem_centralizer_singleton_iff.mpr (four_comm hsq₁ ha w.2)⟩
   have hQN := burnsideC135_le_normalizer_W₁ hD hcomm
   have hYN : Y ≤ Subgroup.normalizer (W₁ : Set G) := fun y hy => hQN (hD.le_Q₂ hy.1)
   have hCY : C = Y ⊔ W₁ := by
@@ -607,7 +594,7 @@ theorem burnsideC135_relIndex (hD : burnsideC135_DSG Q L W₁ W₂ α βU β₁ 
       show b ∈ Subgroup.centralizer ({(w : G)} : Set G)
       have h1 : (b * a : G) ∈ Subgroup.centralizer ({(w : G)} : Set G) := hc.2
       rw [Subgroup.mem_centralizer_singleton_iff] at h1 ⊢
-      have h2 : a * (w : G) = w * a := burnsideC135_comm_of_sq hsq₁ ha w.2
+      have h2 : a * (w : G) = w * a := four_comm hsq₁ ha w.2
       calc b * (w : G) = b * a * w * a⁻¹ := by
             rw [mul_assoc b a, h2]; group
         _ = w * (b * a) * a⁻¹ := by rw [h1]
@@ -672,7 +659,7 @@ theorem burnsideC135_relIndex (hD : burnsideC135_DSG Q L W₁ W₂ α βU β₁ 
     have hUY : centerOf (Q) ≤ Y := hW₁Y ▸ inf_le_right
     rw [hβYk, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hUY).toEquiv, hrange] at h1
     exact h1.symm
-  rw [hCY, CFSG.Quasithin.B6.relIndex_sup_eq_of_le_normalizer hYN]
+  rw [hCY, relIndex_sup_of_le_normalizer_ctl hYN]
   have h1 := Subgroup.relIndex_mul_card W₁ Y
   rw [hW₁Y, hYcard] at h1
   have hU0 : 0 < Nat.card ↥(centerOf (Q)) := Nat.card_pos

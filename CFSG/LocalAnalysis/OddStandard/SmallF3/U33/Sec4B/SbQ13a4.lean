@@ -13,12 +13,8 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
 
 omit [Finite G] in
-private theorem conj_eq_of_comm {g x : G} (h : g * x = x * g) : g * x * g⁻¹ = x := by
-  rw [h, mul_assoc, mul_inv_cancel, mul_one]
-
-omit [Finite G] in
 private theorem conj_inv_eq {g x : G} (h : g * x = x * g) : g * x⁻¹ * g⁻¹ = x⁻¹ := by
-  have hx : g * x * g⁻¹ = x := conj_eq_of_comm h
+  have hx : g * x * g⁻¹ = x := ClassicalInvolution.Q3.TL4.Z2W.conj_eq_of_comm h
   calc g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
     _ = x⁻¹ := by rw [hx]
 
@@ -29,24 +25,9 @@ private theorem q13a_tau_centralizes_A (_h : Q13Om t L S x₁ x₂ lam rho tau o
     Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp ha).2
   rw [← hcomm, mul_assoc, mul_inv_cancel, mul_one]
 
-private theorem q13a_om_t_aux (h : Q13Om t L S x₁ x₂ lam rho tau om) :
-    om * t = t * tau * om := by
-  have hom_inv : om⁻¹ = om := inv_eq_of_mul_eq_one_right h.om_sq
-  have h1 : om * t * om = t * tau := by simpa [hom_inv] using h.t_om
-  have h2 : (om * t * om) * om = om * t := by rw [mul_assoc, h.om_sq, mul_one]
-  rw [← h2, h1]
-
-private theorem q13a_tom_sq_aux (h : Q13Om t L S x₁ x₂ lam rho tau om) :
-    (t * om) * (t * om) = tau := by
-  have ht2 : t * t = 1 := q13a_t_mul_self h
-  calc (t * om) * (t * om) = t * (om * t) * om := by group
-    _ = t * (t * tau * om) * om := by rw [q13a_om_t_aux h]
-    _ = (t * t) * tau * (om * om) := by group
-    _ = tau := by rw [ht2, h.om_sq]; group
-
 private theorem q13a_tom_cube_aux (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     (t * om) * (t * om) * (t * om) = t * om * tau := by
-  have hsq : (t * om) * (t * om) = tau := q13a_tom_sq_aux h
+  have hsq : (t * om) * (t * om) = tau := q13a_tom_sq h
   have hcomm : tau * (t * om) = (t * om) * tau := by
     have htτ : t * tau = tau * t := (q13a_t_comm h).2.2
     have homτ : om * tau = tau * om := (q13a_om_comm h).1
@@ -77,14 +58,14 @@ theorem q13a_t_inv_A (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     have htr : t * rho = rho * t := (q13a_t_comm h).2.1
     have hfac : t * (rho * a * rho⁻¹) * t⁻¹
         = (t * rho * t⁻¹) * (t * a * t⁻¹) * (t * rho⁻¹ * t⁻¹) := by group
-    rw [hfac, conj_eq_of_comm htr, conj_inv_eq htr]
+    rw [hfac, ClassicalInvolution.Q3.TL4.Z2W.conj_eq_of_comm htr, conj_inv_eq htr]
   have hpl : ∀ a ∈ q13A t tau x₁ x₂ rho,
       t * (lam * a * lam⁻¹) * t⁻¹ = lam * (t * a * t⁻¹) * lam⁻¹ := by
     intro a ha
     have htl : t * lam = lam * t := (q13a_t_comm h).1
     have hfac : t * (lam * a * lam⁻¹) * t⁻¹
         = (t * lam * t⁻¹) * (t * a * t⁻¹) * (t * lam⁻¹ * t⁻¹) := by group
-    rw [hfac, conj_eq_of_comm htl, conj_inv_eq htl]
+    rw [hfac, ClassicalInvolution.Q3.TL4.Z2W.conj_eq_of_comm htl, conj_inv_eq htl]
   rcases s3_dichotomy (A := q13A t tau x₁ x₂ rho) hA hr hl hp (q13a_rho_cube h) hfpf
     h.c11.lam_rho hpr hpl with hid | hinv
   · exfalso
@@ -124,7 +105,7 @@ theorem q13a_om_dich (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     have homr : om * rho = rho * om := (q13a_om_comm h).2.1
     have hfac : om * (rho * a * rho⁻¹) * om⁻¹
         = (om * rho * om⁻¹) * (om * a * om⁻¹) * (om * rho⁻¹ * om⁻¹) := by group
-    rw [hfac, conj_eq_of_comm homr, conj_inv_eq homr]
+    rw [hfac, ClassicalInvolution.Q3.TL4.Z2W.conj_eq_of_comm homr, conj_inv_eq homr]
   have hpl : ∀ a ∈ q13A t tau x₁ x₂ rho,
       om * (lam * a * lam⁻¹) * om⁻¹ = lam * (om * a * om⁻¹) * lam⁻¹ := by
     intro a ha
@@ -180,7 +161,7 @@ theorem q13a_A_dich (h : Q13Om t L S x₁ x₂ lam rho tau om) :
         zpowers (t * om) := by
   set A : Subgroup G := q13A t tau x₁ x₂ rho with hA
   have ha0 : x₁ * (om * x₁ * om⁻¹) ∈ A := by rw [hA]; exact q13a_elt_mem_A h
-  have htsq : (t * om) * (t * om) = tau := q13a_tom_sq_aux h
+  have htsq : (t * om) * (t * om) = tau := q13a_tom_sq h
   have htcube : (t * om) * (t * om) * (t * om) = t * om * tau := q13a_tom_cube_aux h
   have htom_mem : t * om ∈ zpowers (t * om) := Subgroup.mem_zpowers _
   have htau_mem_z : tau ∈ zpowers (t * om) := by
@@ -194,7 +175,7 @@ theorem q13a_A_dich (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     · intro g hg
       have hgcl : g ∈ closure {t, om} := hg.1
       have hgcent : g ∈ centralizer ((A : Subgroup G) : Set G) := hg.2
-      rcases q13a_D8_cases h hgcl with h1 | h1 | h1 | h1 | h1 | h1 | h1 | h1
+      rcases q13a_D8_aux h hgcl with h1 | h1 | h1 | h1 | h1 | h1 | h1 | h1
       · rw [h1]; exact one_mem _
       · rw [h1]; exact Subgroup.subset_closure (by simp)
       · exact (q13a_not_cent_a0 h (by rw [h1]; exact q13a_conj_t_a0 h) hgcent).elim
@@ -251,7 +232,7 @@ theorem q13a_A_dich (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     · intro g hg
       have hgcl : g ∈ closure {t, om} := hg.1
       have hgcent : g ∈ centralizer ((A : Subgroup G) : Set G) := hg.2
-      rcases q13a_D8_cases h hgcl with h1 | h1 | h1 | h1 | h1 | h1 | h1 | h1
+      rcases q13a_D8_aux h hgcl with h1 | h1 | h1 | h1 | h1 | h1 | h1 | h1
       · rw [h1]; exact one_mem _
       · rw [h1]; exact htau_mem_z
       · exact (q13a_not_cent_a0 h (by rw [h1]; exact q13a_conj_t_a0 h) hgcent).elim

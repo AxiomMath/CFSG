@@ -231,7 +231,7 @@ theorem FNI_type_p_inner_action_faithful
     have hA : CFSG.FeitThompson.Prep03.IsAmbient G :=
       ⟨hG.odd_natCard, hG.isSimpleGroup, hG.not_isMulCommutative, hG.isSolvable_of_ne_top⟩
     obtain ⟨ψ, hψIrr, hψ1, β, -, -, lam, -, hlam, hlamIrr, -, -, hker⟩ :=
-      FNI_type_p_fitting_induced_witness.{u} h₂ G hG M U W₁ W₂ hM hc q uu rfl rfl hCne
+      FNI_type_p_fitting_induced_witness_aux.{u} h₂ G hG M U W₁ W₂ hM hc q uu rfl rfl hCne
     have hratio := h₁ G hA M U W₁ W₂ ⟨hA, hM, hc⟩ p q uu c rfl rfl rfl rfl
       (1 - 1 / ((q : ℚ) - 1) - ((q : ℚ) - 1) / (q : ℚ) ^ p
         + 1 / (((q : ℚ) - 1) * (q : ℚ) ^ p)) rfl
@@ -271,3 +271,13 @@ theorem FNI_type_p_inner_action_faithful
 end
 
 end CFSG.FeitThompson.Proofs
+
+namespace CFSG.FeitThompson.OrderedFieldPairEstimates
+open Subgroup
+open CFSG.FeitThompson.Prep05
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+universe u
+variable {G : Type u} [Group G]
+
+end CFSG.FeitThompson.OrderedFieldPairEstimates

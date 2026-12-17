@@ -18,16 +18,6 @@ open CFSG.BenderSuzuki.PFAppendixIII CFSG.BenderSuzuki.PFchapter1section1
     InvolutionPointLocalEmbedding H z → InvolutionPointCentralSylow z →
       fusionStronglyEmbedded (H.subgroupOf (involutionPointHull z))
 
-theorem fusionStronglyEmbedded_of_subgroupOf_top {X : Type*} [Group X] [Finite X]
-    {H : Subgroup X} (h : fusionStronglyEmbedded (H.subgroupOf (⊤ : Subgroup X))) :
-    fusionStronglyEmbedded H := by
-  have hmap := h.map_mulEquiv (Subgroup.topEquiv : (⊤ : Subgroup X) ≃* X)
-  have himage : (H.subgroupOf (⊤ : Subgroup X)).map
-      (Subgroup.topEquiv : (⊤ : Subgroup X) ≃* X).toMonoidHom = H := by
-    change (H.subgroupOf (⊤ : Subgroup X)).map (⊤ : Subgroup X).subtype = H
-    rw [Subgroup.subgroupOf_map_subtype, inf_top_eq]
-  rwa [himage] at hmap
-
 variable {G : Type} [Group G] {D : Set G}
 
 section Class
@@ -59,7 +49,7 @@ theorem mem_rightConjugate_compStab_iff (hN : IsNormalSet D) (hD : IsInvolutionS
     (hodd : OddAcross D) {z : G} (hz : z ∈ D) (g : G) :
     z ∈ rightConjugate (compStab hN z) g ↔ g ∈ compStab hN z := by
   rw [rightConjugate, Subgroup.conjBy]
-  exact mem_map_conj_inv_iff.trans (conj_mem_compStab_iff hN hD hodd hz g)
+  exact mem_conjMap.trans (conj_mem_compStab_iff hN hD hodd hz g)
 
 section Restrict
 
@@ -98,7 +88,7 @@ theorem fusionStronglyEmbedded_local [Finite G] (hN : IsNormalSet D) (hD : IsInv
     fusionStronglyEmbedded ((compStab hN z).subgroupOf (localInvolutionPointHull z u)) := by
   rw [localInvolutionPointHull_eq hN hD hodd hdisc hz]
   set K := Subgroup.centralizer ({u} : Set G) with hK
-  obtain ⟨g, hgK, hgH⟩ := IsConcreteLE.not_le_iff_exists.1 hCu
+  obtain ⟨g, hgK, hgH⟩ := not_le_iff_exists_mem_notMem.1 hCu
   have hzK : z ∈ K := Subgroup.mem_centralizer_singleton_iff.2 huz.eq.symm
   have hw : g * z * g⁻¹ ∈ D := hN g z hz
   have hwK : g * z * g⁻¹ ∈ K := K.mul_mem (K.mul_mem hgK hzK) (K.inv_mem hgK)
@@ -152,7 +142,7 @@ theorem asc73For_of_smaller (h2 : TheoremTwoStatement) (hS : SchurNarrowInput) [
     exact ⟨S, hzS, Subgroup.mem_center_iff.2 fun s => Subtype.ext (hSz s s.2).eq⟩
   have h := h2 G (compStab hN z) z hloc hcs
   rw [involutionPointHull_eq_top hN hD hodd hdisc hgen hz] at h
-  exact (fusionStronglyEmbedded_iff _).1 (fusionStronglyEmbedded_of_subgroupOf_top h)
+  exact (fusionStronglyEmbedded_iff _).1 (CGT.PushingUpLit.SEC.fusionStronglyEmbedded_of_subgroupOf_top' h)
 
 theorem asc73For_of (h2 : TheoremTwoStatement) (hS : SchurNarrowInput) (G : Type) [Group G]
     [Finite G] : Asc73For G := by

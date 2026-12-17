@@ -35,7 +35,7 @@ theorem range_smul_one_sub (c : FieldFour) (hc : c ≠ 1) :
   refine ⟨(c - 1)⁻¹ • v, ?_⟩
   have h1 : c * (c - 1)⁻¹ - (c - 1)⁻¹ = 1 := by
     field_simp
-  rw [LinearMap.sub_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec,
+  rw [LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec,
     LinearMap.id_apply, smul_smul, ← sub_smul, h1, one_smul]
 
 theorem finrank_range_sub_ne_one (g : ↥hatM22Γ₀) :
@@ -55,7 +55,7 @@ theorem finrank_range_sub_ne_one (g : ↥hatM22Γ₀) :
         rw [hN]
         apply LinearMap.ext
         intro x
-        rw [LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply, LinearMap.zero_apply]
+        rw [LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply, LinearMap.zero_apply]
         rw [show mat 1 = 1 from rfl, Matrix.one_mulVec, sub_self]
       rw [this, LinearMap.range_zero, finrank_bot] at h1
       exact zero_ne_one h1
@@ -76,7 +76,7 @@ theorem finrank_range_sub_ne_one (g : ↥hatM22Γ₀) :
       intro k
       have hk : (fun l => hatM22B j l k) ∈ hatM22U j :=
         ⟨Pi.single k 1, by
-          rw [Matrix.toLin'_apply, Matrix.mulVec_single_one]
+          rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_single_one]
           rfl⟩
       rw [← hmov] at hk
       obtain ⟨x, hx, hxk⟩ := hk

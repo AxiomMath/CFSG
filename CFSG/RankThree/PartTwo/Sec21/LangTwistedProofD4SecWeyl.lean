@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.LangTwistedProofD4SecUnip
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public noncomputable section
 
@@ -172,16 +173,6 @@ theorem secElt_conj_secOrbitX (h2 : (2 : L) = 0) {μ : Lˣ} (hμ3 : μ ^ 3 = 1) 
   have e2 : secKappa μ j * (secKappa μ j * a) = secKappa μ j ^ 2 * a := by ring
   rw [e1, e2]
 
-theorem prod_three_mul {G : Type*} [Group G] {a₀ a₁ a₂ b₀ b₁ b₂ : G}
-    (h10 : Commute a₁ b₀) (h20 : Commute a₂ b₀) (h21 : Commute a₂ b₁) :
-    a₀ * a₁ * a₂ * (b₀ * b₁ * b₂) = (a₀ * b₀) * (a₁ * b₁) * (a₂ * b₂) := by
-  have c : Commute (a₁ * a₂) b₀ := h10.mul_left h20
-  calc a₀ * a₁ * a₂ * (b₀ * b₁ * b₂) = a₀ * ((a₁ * a₂) * b₀) * b₁ * b₂ := by group
-    _ = a₀ * (b₀ * (a₁ * a₂)) * b₁ * b₂ := by rw [c.eq]
-    _ = a₀ * b₀ * a₁ * (a₂ * b₁) * b₂ := by group
-    _ = a₀ * b₀ * a₁ * (b₁ * a₂) * b₂ := by rw [h21.eq]
-    _ = _ := by group
-
 theorem secOrbitX_add (μ : Lˣ) (j : Fin 3) (a a' : L) :
     secOrbitX μ j (a + a') = secOrbitX μ j a * secOrbitX μ j a' := by
   have hc := fun (i k : Fin 3) (hik : i ≠ k) (x y : L) =>
@@ -296,8 +287,8 @@ theorem canonicalRep_conj_weylElt (h2 : (2 : L) = 0) (w : WeylGroup TwistTag.D4.
             (canonicalRep (coxeterSystem TwistTag.D4.tag) L w)⁻¹) *
           (canonicalRep (coxeterSystem TwistTag.D4.tag) L w * c *
             (canonicalRep (coxeterSystem TwistTag.D4.tag) L w)⁻¹) := fun a b c => by group
-  rw [e, canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single _ i),
-    canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (IsRoot.neg (isRoot_single _ i)), smul_neg]
+  rw [e, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (isRoot_single _ i),
+    StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w (IsRoot.neg (isRoot_single _ i)), smul_neg]
 
 @[expose] def secLift (μ : Lˣ) (j : Fin 3) : ModGL TwistTag.D4.tag L :=
   secOrbitX μ j 1 * secOrbitY μ j 1 * secOrbitX μ j 1

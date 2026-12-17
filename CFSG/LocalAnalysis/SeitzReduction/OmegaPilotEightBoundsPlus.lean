@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightBounds
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -89,7 +92,7 @@ theorem factorization_two_card_mulAut_coordinatePlus_four {f : ℕ} (hf : 1 ≤ 
       (Qc := coordinateQuadPlus 4 K) rfl
       (coordinate_model_intrinsic_plus hmod K hK (MulEquiv.refl _)).1
   have hout := h2 rfl
-  rw [CFSG.LocalAnalysis.ComponentInitial.ordProj_two_eq_one_of_odd
+  rw [ordProj_two_of_odd
     (odd_index_matrixProjectiveImage_plus_four hf hK), mul_one] at hout
   have := factorization_two_card_mulAut_le
     (conj_injective_coordinatePlus (K := K) (by norm_num : 3 ≤ 4)) hout
@@ -166,17 +169,17 @@ theorem swapPairExclusion_coordinatePlus_four (hf : 2 ≤ f) (hK : Nat.card K = 
 
 theorem omegaPlusLinearInvolutionInput_four : OmegaPlusLinearInvolutionInput 4 := by
   intro K F _ _ _ _ _ _ hFK s hss hdvd
-  obtain ⟨f, hf, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   have hF : Nat.card F = 2 ^ (2 * f) := by rw [hFK, hK, ← pow_mul, mul_comm]
   have := finite_mulAut_matrixProjectiveDerived (coordinateQuadPlus 4 K)
   have hAut := factorization_two_card_mulAut_coordinatePlus_four hf hK
   have h2A := factorization_two_two_mul_le
     (Nat.card (MulAut (matrixProjectiveDerived (coordinateQuadPlus 4 K))))
   have hvf : f.factorization 2 < f := Nat.factorization_lt 2 (by omega)
-  have hle := factorization_two_le_of_dvd_ne_zero hdvd (mul_ne_zero two_ne_zero Nat.card_pos.ne')
+  have hle := factorization_two_le_of_dvd hdvd (mul_ne_zero two_ne_zero Nat.card_pos.ne')
   by_cases hs1 : s = 1
   · subst hs1
-    rw [map_one, map_one, fixedSubgroup_one_eq_top, Subgroup.card_top,
+    rw [map_one, map_one, Sporadic.ONOddCore.fixedSubgroup_one, Subgroup.card_top,
       card_coordinatePlus (by omega) hF le_rfl, factorization_two_ordD (by omega) (by norm_num)]
       at hle
     omega

@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 import CFSG.RankThree.PartTwo.Sec15.Sylow155CDK3
 import CFSG.RankThree.PartTwo.Sec15.Sylow155NOQ
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddNormalizerOrderThreeCentralizes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -18,16 +19,6 @@ private theorem mem_centralizer_of_odd {F : Subgroup Q} (hF : Nat.card F = 3) {g
     (Subgroup.zpowers g) F (by rwa [Nat.card_zpowers]) hF (Subgroup.zpowers_le.2 hgF)
     (Subgroup.mem_zpowers g)
 
-omit [Finite Q] in
-private theorem mem_normalizer_inf {J₁ J₂ : Subgroup Q} {g : Q}
-    (h₁ : g ∈ Subgroup.normalizer (J₁ : Set Q)) (h₂ : g ∈ Subgroup.normalizer (J₂ : Set Q)) :
-    g ∈ Subgroup.normalizer ((J₁ ⊓ J₂ : Subgroup Q) : Set Q) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => ⟨?_, ?_⟩, fun hx => ⟨?_, ?_⟩⟩
-  · exact (Subgroup.mem_normalizer_iff.mp h₁ x).mp hx.1
-  · exact (Subgroup.mem_normalizer_iff.mp h₂ x).mp hx.2
-  · exact (Subgroup.mem_normalizer_iff.mp h₁ x).mpr hx.1
-  · exact (Subgroup.mem_normalizer_iff.mp h₂ x).mpr hx.2
-
 private theorem normalizes_of_odd {J₁ J₂ : Subgroup Q} (hJ : ⁅J₁, J₂⁆ = ⊥)
     (h3 : Nat.card ↥(J₁ ⊓ J₂) = 3) (hT₁ : Sec4.IsTripleCover ↥J₁ (alternatingGroup (Fin 6)))
     (hT₂ : Sec4.IsTripleCover ↥J₂ (alternatingGroup (Fin 6))) {g : Q}
@@ -41,9 +32,9 @@ private theorem normalizes_of_odd {J₁ J₂ : Subgroup Q} (hJ : ⁅J₁, J₂�
     rw [h, inf_idem, hc₂] at h3
     norm_num at h3
   have hm₁ := Sylow155NO.map_conj_eq_or_eq hJ h3 hT₁ hT₂ hgY (J := J₁) le_sup_left
-    (Sylow155NO.sup_le_normalizer_left hJ) hc₁
+    (Sylow155NO.sup_le_normalizer_left_aux hJ) hc₁
   have hm₂ := Sylow155NO.map_conj_eq_or_eq hJ h3 hT₁ hT₂ hgY (J := J₂) le_sup_right
-    (by rw [sup_comm]; exact Sylow155NO.sup_le_normalizer_left hJ') hc₂
+    (by rw [sup_comm]; exact Sylow155NO.sup_le_normalizer_left_aux hJ') hc₂
   have hinj : ∀ W W' : Subgroup Q, W.map (MulAut.conj g).toMonoidHom =
       W'.map (MulAut.conj g).toMonoidHom → W = W' :=
     fun W W' h => Subgroup.map_injective (MulAut.conj g).injective h
@@ -130,7 +121,7 @@ theorem mem_centralizer_of_commute {Ā J₁ J₂ : Subgroup Q}
   have hperf₂ := Sylow155NO.commutator_eq_top_of_elemAbelian hĀc hĀ3 hĀ27 hĀC hĀJ₂ hĀJ₁ hJ' h3'
     hT₂ hT₁
   obtain ⟨hg₁, hg₂⟩ := normalizes_of_odd hJ h3 hT₁ hT₂ hgY hgodd
-  have hgF := mem_centralizer_of_odd h3 (mem_normalizer_inf hg₁ hg₂) hgodd
+  have hgF := mem_centralizer_of_odd h3 (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hg₁ hg₂) hgodd
   have hgZ : ∀ z ∈ J₁ ⊓ J₂, g * z * g⁻¹ = z := fun z hz => by
     rw [← Subgroup.mem_centralizer_iff.1 hgF z hz, mul_inv_cancel_right]
   have hZ₁ := Sec14.Item148PtRes.inf_eq_centerIn_left hJ h3 hT₁.1

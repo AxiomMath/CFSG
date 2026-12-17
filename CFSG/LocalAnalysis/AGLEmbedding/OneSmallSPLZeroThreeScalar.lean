@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.AltFiveRankTools
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNFGroup
 import CFSG.LocalAnalysis.ComponentInitial.GroupComponents
 import CFSG.LocalAnalysis.AGLEmbedding.ConjPowInjective
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 namespace CFSG.AGLEmbedding
@@ -75,7 +77,7 @@ theorem D1PhaseThree.false_of_three_blocks_scalar (h3 : D1PhaseThree p P M H R)
     eq_one_of_mem_center_component_of_pCore hOp (hLbC i) hw hwC hwp
   set Xb := barM M X with hXb
   have hXM : X ≤ M := hXK.trans inf_le_right
-  have hXbel : IsElemAbelian p Xb := isElemAbelian_barM_of hXel
+  have hXbel : IsElemAbelian p Xb := isElemAbelian_barM_of_isElemAbelian hXel
   have hXbcard : Nat.card Xb = p ^ 2 := (card_barM_of_elem hp hp2 hXM hXel).trans hXcard
   have hzbp : zb ^ p = 1 := by
     rw [hzb, ← map_pow]
@@ -88,7 +90,7 @@ theorem D1PhaseThree.false_of_three_blocks_scalar (h3 : D1PhaseThree p P M H R)
     exact Subtype.ext
       (Subgroup.mem_centralizer_singleton_iff.mp (hXz (Subgroup.mem_subgroupOf.mp hxX))).eq
   have hzbC : zb ∈ Subgroup.centralizer (Xb : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    CFSG.LocalAnalysis.ComponentInitial.mem_centralizer_of_le_centralizer_singleton hXbz
+    cKind_mem_centralizer hXbz
   have hzbX : zb ∉ Xb := mk_not_mem_barM_of_commute hp hp2 hXel.2 hzM hzp hzX hXz
   have hzb1 : zb ≠ 1 := fun h => hzbX (h ▸ Xb.one_mem)
   have hzbord : orderOf zb = p := orderOf_eq_prime hzbp hzb1
@@ -103,12 +105,12 @@ theorem D1PhaseThree.false_of_three_blocks_scalar (h3 : D1PhaseThree p P M H R)
   have hE3 : 3 ≤ CFSG.Open.pRank p E :=
     hX2.trans_lt (Nat.lt_of_lt_of_le (Nat.lt_succ_self _)
       (CFSG.AGLEmbeddingD2.pRank_succ_le_sup_zpowers Xb hzbp hzb1 hzbC
-        (zpowers_inf_eq_bot_of_not_mem' hp hzbord hzbX)))
+        (zpowers_inf_eq_bot_of_notMem hp hzbord hzbX)))
   have hEB : E ≤ B := sup_le (barM_mono hXK)
     (Subgroup.zpowers_le.mpr (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hzK)))
   have hEL : ∀ i, E ≤ Subgroup.normalizer (Lb i : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun i =>
     sup_le (barM_le_normalizer_barM (hXL _ (hLg i)))
-      (Subgroup.zpowers_le.mpr (mem_normalizer_barM hzM (hzL _ (hLg i))))
+      (Subgroup.zpowers_le.mpr (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hzM (hzL _ (hLg i))))
   have hzLb : ∀ i, zb ∉ Subgroup.centralizer (Lb i : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := fun i =>
     not_mem_centralizer_of_perfect hZ (hLbC i)
   have hy : ∀ i, ∃ y ∈ E, y ∈ Lb i ∧ y ≠ 1 ∧ y ^ p = 1 := by
@@ -121,7 +123,7 @@ theorem D1PhaseThree.false_of_three_blocks_scalar (h3 : D1PhaseThree p P M H R)
   set u := mk ⟨t ^ 3, M.pow_mem htM 3⟩ with hu
   have huL : ∀ i, u ∈ Subgroup.normalizer (Lb i : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     intro i
-    refine mem_normalizer_barM (M.pow_mem htM 3) ?_
+    refine LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM (M.pow_mem htM 3) ?_
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change (L.map (MulAut.conj (t ^ (i : ℕ))).toMonoidHom).map (MulAut.conj (t ^ 3)).toMonoidHom =
       L.map (MulAut.conj (t ^ (i : ℕ))).toMonoidHom

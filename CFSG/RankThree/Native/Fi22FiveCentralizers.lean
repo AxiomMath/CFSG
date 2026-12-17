@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.RankThree.F2Perm
 public import Certificates.Certificate8124
 public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Shared.RankThree.Native.Fi22FiveArrays
 
 public noncomputable section
 
@@ -12,13 +13,6 @@ namespace CFSG.RankThree.Native
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Monster.B.Fischer
 open scoped commutatorElement
-
-theorem fi22FiveKeyPts_lt : ∀ p ∈ fi22FiveKeyPts, p < 3510 := by decide
-
-theorem mem_fi22P_of_sift {g : Array ℕ} {G : Equiv.Perm (Fin 3510)} (hG : Rep 3510 g G)
-    (h : siftA 3510 (rawLevels 3510 fi22StrongArrs fi22BaseArr) fi22BaseArr 0 g = true) :
-    G ∈ fi22P :=
-  (siftA_iff_mem_originalSubgroup fi22ChainArrays (by norm_num) fi22Order_check.1 hG).1 h
 
 theorem not_mem_fi22P_of_sift {g : Array ℕ} {G : Equiv.Perm (Fin 3510)} (hG : Rep 3510 g G)
     (h : siftA 3510 (rawLevels 3510 fi22StrongArrs fi22BaseArr) fi22BaseArr 0 g = false) :
@@ -39,7 +33,7 @@ theorem card_fi22FiveQ : Nat.card fi22FiveQ = 25 :=
 
 theorem factorization_card_fi22P_five : (Nat.card fi22P).factorization 5 = 2 := by
   rw [card_fi22P, show (64561751654400 : ℕ) = 5 ^ 2 * 2582470066176 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -156,18 +150,8 @@ theorem fi22FiveCGenArrs_zero (j : ℕ) : (fi22FiveCGenArrs j)[0]! = fi22FiveLin
 theorem fi22FiveCGenArrs_three (j : ℕ) : (fi22FiveCGenArrs j)[3]! = fi22FiveWArr := by
   simp [fi22FiveCGenArrs]
 
-theorem fi22FiveDGenArrs_zero (j : ℕ) :
-    (fi22FiveDGenArrs j)[0]! =
-      commutatorA 3510 (fi22FiveCGenArrs j)[1]! (fi22FiveCGenArrs j)[2]! := by
-  rw [fi22FiveDGenArrs]
-  simp
-
 theorem fi22FiveDGenArrs_size (j : ℕ) : (fi22FiveDGenArrs j).size = 2 := by
   simp [fi22FiveDGenArrs]
-
-theorem fi22FiveDGenArrs_one (j : ℕ) : (fi22FiveDGenArrs j)[1]! = (fi22FiveCGenArrs j)[2]! := by
-  rw [fi22FiveDGenArrs]
-  simp
 
 section Record
 
@@ -182,10 +166,10 @@ theorem valid_cgen {k : ℕ} (hk : k < 4) : validA 3510 (fi22FiveCGenArrs i)[k]!
 
 theorem valid_dgen {l : ℕ} (hl : l < 2) : validA 3510 (fi22FiveDGenArrs i)[l]! = true := by
   obtain rfl | rfl : l = 0 ∨ l = 1 := by omega
-  · rw [fi22FiveDGenArrs_zero]
+  · rw [CertificateChecks.KernelI242.dgen0]
     exact F2.validA_of_rep
       (rep_commutatorA (valid_cgen i (by norm_num)) (valid_cgen i (by norm_num)))
-  · rw [fi22FiveDGenArrs_one]
+  · rw [CertificateChecks.KernelI242.dgen1]
     exact valid_cgen i (by norm_num)
 
 theorem rep_dgen {l : ℕ} (hl : l < 2) :
@@ -276,9 +260,6 @@ theorem fi22FiveCentDP_eq :
       Subgroup.zpowers (fi22FiveLine i) :=
   (Certificates.certificate8124.1.2.2.2 i).2.2.2.2.2.2.2.2.2.2.2.2.2
 
-theorem fi22FiveD_eq : fi22FiveD i = Subgroup.closure (permsA 3510 (fi22FiveDGenArrs i)) :=
-  (Certificates.certificate8124.2.2.2 i).2.2
-
 theorem fi22FiveH_mem_P : permOfArr 3510 (fi22FiveHArr i) ∈ fi22P :=
   (Certificates.certificate8124.2.1 i).1
 
@@ -311,13 +292,13 @@ theorem fi22FiveW_comm_line : fi22FiveW * fi22FiveLine i = fi22FiveLine i * fi22
 
 theorem dgen_zero : permOfArr 3510 (fi22FiveDGenArrs i)[0]! =
     ⁅permOfArr 3510 (fi22FiveCGenArrs i)[1]!, permOfArr 3510 (fi22FiveCGenArrs i)[2]!⁆ := by
-  rw [fi22FiveDGenArrs_zero]
+  rw [CertificateChecks.KernelI242.dgen0]
   exact permOfArr_eq_of_rep (rep_commutatorA (valid_cgen i (by norm_num))
     (valid_cgen i (by norm_num)))
 
 theorem dgen_one : permOfArr 3510 (fi22FiveDGenArrs i)[1]! =
     permOfArr 3510 (fi22FiveCGenArrs i)[2]! := by
-  rw [fi22FiveDGenArrs_one]
+  rw [CertificateChecks.KernelI242.dgen1]
 
 theorem fi22FiveD_le_C : fi22FiveD i ≤ fi22FiveC i := by
   rw [fi22FiveD, Subgroup.commutator_le]

@@ -26,7 +26,7 @@ theorem card_cen_t_five (hc : Config G L t) (h5 : RuFiveFacts L) {h : G} (hht : 
     · intro x hx
       obtain ⟨hxt, hxh⟩ := mem_inf.mp hx
       rcases hc.mem_cases hxt with hxL | ⟨l, hl, rfl⟩
-      · exact mem_sup_left ⟨hxL, hxh⟩
+      · exact Subgroup.mem_sup_left ⟨hxL, hxh⟩
       · have hlh : l ∈ centralizer ({h} : Set G) := by
           rw [mem_centralizer_singleton_iff] at hxh ⊢
           have : t * (l * h) = t * (h * l) := by
@@ -35,7 +35,7 @@ theorem card_cen_t_five (hc : Config G L t) (h5 : RuFiveFacts L) {h : G} (hht : 
               _ = t * h * l := by rw [← mul_assoc, hht]
               _ = t * (h * l) := by group
           exact mul_left_cancel this
-        exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left ⟨hl, hlh⟩)
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left ⟨hl, hlh⟩)
     · apply sup_le
       · exact le_inf (inf_le_left.trans hc.le_centralizer) inf_le_right
       · rw [zpowers_le]

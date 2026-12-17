@@ -1,15 +1,16 @@
 module
 
-public import Certificates.Certificate21168
-public import Certificates.Certificate21169
-public import Certificates.Certificate21245
-public import Certificates.Certificate21246
-public import Certificates.Certificate21247
-public import Certificates.Certificate21248
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.List.Basic
+import Certificates.Kernel.Co2Smith.NJ1
+import Certificates.Kernel.Co2Smith.NJ2
+import Certificates.Kernel.Co2Smith.NJ3
+import Certificates.Kernel.Co2Smith.NJ4
+import Certificates.Kernel.Co2Smith.NJFix
+public import CFSG.Sporadic.Co2Smith.GlNJInputs
 
 public section
 
@@ -18,33 +19,11 @@ namespace CFSG.Sporadic.Co2Smith
 open CFSG.Sporadic.SmallF2.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Certificates.Native
 
-theorem glNJ1_check : Native.glNJ1OK = true :=
-  Certificates.certificate21168
-
-theorem glNJ2_check : Native.glNJ2OK = true :=
-  Certificates.certificate21169
-
-theorem glNJ3_check : Native.glNJ3OK = true :=
-  Certificates.certificate21245
-
-theorem glNJChain_check : Native.glNJChainOK = true :=
-  Certificates.certificate21246
-
-theorem glNJ4_check : Native.glNJ4OK = true :=
-  Certificates.certificate21247
-
-theorem glNJFix_check : Native.glNJFixOK = true :=
-  Certificates.certificate21248
-
-theorem list_getElem!_mem {l : List ℕ} {k : ℕ} (hk : k < l.length) : l[k]! ∈ l := by
-  rw [getElem!_pos l k hk]
-  exact List.getElem_mem hk
-
 section One
 
 theorem glNJ1_parts : Native.glNJGenOK = true ∧ Native.glNJInjOK = true ∧
     Native.glNJOmOK = true := by
-  have h := glNJ1_check
+  have h := CertificateChecks.KernelCo2Smith.nj1_ok
   simp only [Native.glNJ1OK, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -88,7 +67,7 @@ end One
 
 theorem glNJFix_spec {m : ℕ} (hm : m < 1024) (h0 : m ≠ 0)
     (hmem : m ∉ Native.glNJOm) : Native.glNJFixR (Native.glJcR m) ≠ 284 := by
-  have h := glNJFix_check
+  have h := CertificateChecks.KernelCo2Smith.njFix_ok
   simp only [Native.glNJFixOK, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq,
     bne_iff_ne, ne_eq, List.contains_iff_mem] at h
   exact (h m hm).resolve_left (by rintro (e | e); exacts [h0 e, hmem e])
@@ -106,7 +85,7 @@ section Two
 
 theorem glNJ2_parts : Native.glNJPtOK Native.glNJJT = true ∧
     Native.glNJO77OK Native.glNJJT = true := by
-  have h := glNJ2_check
+  have h := CertificateChecks.KernelCo2Smith.nj2_ok
   simp only [Native.glNJ2OK, Bool.and_eq_true] at h
   exact h
 
@@ -176,7 +155,7 @@ theorem glNJ3_spec : Native.glNJNbr.size = 77 ∧
       Native.glNJBounds[s]!) ∧
     (Native.glNJColour Native.glNJNbr 8).size = 77 ∧
     (Native.glNJColour Native.glNJNbr 8).toList.Nodup := by
-  have h := glNJ3_check
+  have h := CertificateChecks.KernelCo2Smith.nj3_ok
   simp only [Native.glNJ3OK, Native.glNJRefOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     List.mem_range, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
@@ -185,7 +164,7 @@ theorem glNJ3_spec : Native.glNJNbr.size = 77 ∧
 section Four
 
 theorem glNJ4_parts : Native.glNJH1OK = true ∧ Native.glNJFusOK = true := by
-  have h := glNJ4_check
+  have h := CertificateChecks.KernelCo2Smith.nj4_ok
   simp only [Native.glNJ4OK, Bool.and_eq_true] at h
   exact h
 

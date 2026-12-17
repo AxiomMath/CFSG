@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.TwoRankLowerBound.PrimePrimaryFactorization
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Blocks.PrimaryUniqueness
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Blocks.CosetConstantKernel
 public import Mathlib.LinearAlgebra.PID
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,13 +18,6 @@ open CFSG.TwoRankLowerBound.Helpers
 section GroupTheory
 
 variable {M : Type*} [Group M]
-
-theorem eq_one_of_mem_of_pow_two_pow_eq_one {O : Subgroup M} (hO : Odd (Nat.card O)) {w : M}
-    (hw : w ∈ O) {k : ℕ} (hk : w ^ 2 ^ k = 1) : w = 1 := by
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card O) := (Nat.coprime_two_left.mpr hO).pow_left k
-  have h1 : Nat.Coprime (orderOf w) (Nat.card O) :=
-    Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one hk) hcop
-  exact orderOf_eq_one_iff.mp (h1.eq_one_of_dvd (O.orderOf_dvd_natCard hw))
 
 theorem mem_zpowers_zpow_of_odd {w : M} {a : ℕ} (hw : w ^ 2 ^ a = 1) {h : ℤ} (hh : Odd h) :
     w ∈ Subgroup.zpowers (w ^ h) := by
@@ -43,7 +38,7 @@ theorem orderOf_mk_eq_of_pow_two_pow_eq_one {O : Subgroup M} [O.Normal] (hO : Od
     {w : M} {k : ℕ} (hw : w ^ 2 ^ k = 1) : orderOf (w : M ⧸ O) = orderOf w := by
   apply Nat.dvd_antisymm (orderOf_map_dvd (QuotientGroup.mk' O) w)
   apply orderOf_dvd_of_pow_eq_one
-  apply eq_one_of_mem_of_pow_two_pow_eq_one hO (k := k)
+  apply eq_one_of_mem_odd hO (a := k)
   · rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]
     exact pow_orderOf_eq_one (QuotientGroup.mk' O w)
   · rw [← pow_mul, mul_comm, pow_mul, hw, one_pow]
@@ -105,7 +100,7 @@ theorem exists_conj_eq_zpow_mul_of_mk_eq [Finite M] {O : Subgroup M} [O.Normal]
   have hfker : ∀ e : E, f e = 1 → ∀ k : ℕ, e ^ 2 ^ k = 1 → e = 1 := by
     intro e he k hk
     apply Subtype.ext
-    exact eq_one_of_mem_of_pow_two_pow_eq_one hO ((QuotientGroup.eq_one_iff _).mp he)
+    exact eq_one_of_mem_odd hO ((QuotientGroup.eq_one_iff _).mp he)
       (by simpa using congrArg Subtype.val hk)
   have hcardS : Nat.card (Subgroup.zpowers yb) = 2 ^ a := by rw [Nat.card_zpowers, hordyb]
   let yE : E := ⟨y, hyE⟩
@@ -143,7 +138,7 @@ theorem exists_conj_eq_zpow_mul_of_mk_eq [Finite M] {O : Subgroup M} [O.Normal]
       change f e * yb ^ h * (f e)⁻¹ = yb ^ h
       rw [hαe.eq, mul_assoc, mul_inv_cancel, mul_one]
     have h2 : (y ^ h)⁻¹ * y ^ k = 1 := by
-      apply eq_one_of_mem_of_pow_two_pow_eq_one hO (k := a)
+      apply eq_one_of_mem_odd hO (a := a)
       · rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_inv, h1,
           QuotientGroup.mk_zpow, inv_mul_cancel]
       · rw [← zpow_neg, ← zpow_add, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast,

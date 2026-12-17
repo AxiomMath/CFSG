@@ -25,7 +25,7 @@ theorem noL2Layer_entrywise_e6 (hO : ComponentClassification.CatLeaf.LieOrderFor
   have hZ : Subgroup.center ↥(adjointGroup Tag.E6 ↥(fixSubfield σ)) = ⊥ :=
     center_adjointGroup_eq_bot
   exact noL2Layer_entrywise_of_model hO (by decide) (by decide) σ
-    (Or.inr (Or.inl ⟨rfl, by decide, hM⟩)) hsimp (exists_noncomm_of_center_bot hZ) hZ
+    (Or.inr (Or.inl ⟨rfl, by decide, hM⟩)) hsimp (exists_ne_comm_of_center_eq_bot hZ) hZ
 
 theorem noL2Layer_of_not_mem_e6Inndiag (hO : ComponentClassification.CatLeaf.LieOrderFormulasInput)
     {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]

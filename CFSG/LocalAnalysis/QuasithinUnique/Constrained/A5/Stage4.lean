@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Stage4M1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Inputs314
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Statements
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -100,7 +101,7 @@ theorem TC_eq_bot (h314 : A314A5Excluded) (C : StdCfg T M H S L) (h5 : IsAltType
     refine CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 (blockTC T S L) Cc
       hTCC ?_ ?_
     · rw [Subgroup.normal_subgroupOf_iff_le_normalizer hTCC]
-      refine C5.le_normalizer_of_commute ?_
+      refine shift_le_normalizer_of_comm ?_
       intro c hc a ha
       rcases hsmall a ha with rfl | rfl
       · simp

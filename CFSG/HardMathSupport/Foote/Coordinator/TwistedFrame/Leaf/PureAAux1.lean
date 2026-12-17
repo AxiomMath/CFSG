@@ -124,7 +124,7 @@ theorem comm_mem_Qθ {p : ModGL τ K} (hp : p ∈ Pθ τ K) {β : Fin τ.rank �
   have hQconj : ∀ q ∈ Qθ τ K, p * q * p⁻¹ ∈ Qθ τ K := fun q hq =>
     (Subgroup.mem_normalizer_iff.1 (Pθ_le_normalizer_Qθ τ K hp) q).1 hq
   rw [hcc]
-  exact hQconj _ (pinnedX_mem_Qθ_of_mem_Deg1 (⟨hβ2, hdeg⟩ : highRoot τ + β ∈ Deg1 τ) w)
+  exact hQconj _ (IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 (⟨hβ2, hdeg⟩ : highRoot τ + β ∈ Deg1 τ) w)
 
 theorem exists_swap :
     ∃ m₀ ∈ Uθ τ K ⊔ Heis.Uneg τ K, conjSub m₀ (Uθ τ K) = Heis.Uneg τ K := by
@@ -182,7 +182,7 @@ theorem exists_swap :
       exact mem_rootSubgroup.2 ⟨c, hc.symm⟩
   refine ⟨m₀, ?_, hconj⟩
   have : m₀ ∈ (rootSL2 τ K (highRoot τ)).range := ⟨_, rfl⟩
-  rwa [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (isRoot_highRoot τ)] at this
+  rwa [ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_highRoot τ)] at this
 
 theorem theta_dichotomy {D : Subgroup (ModGL τ K)} (hD : IsLongRootSubgroup τ K D) :
     (∀ u ∈ Uθ τ K, ∀ d ∈ D, ⁅u, d⁆ ∈ Qθ τ K) ∨

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerC3Core
 public import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -19,24 +20,10 @@ variable {K V Γ : Type} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensio
   [Group Γ] [Fintype Γ] {ρ : Γ →* Module.End K V}
 
 omit [FiniteDimensional K V] in
-theorem right_mul_av {D : Subgroup Γ} {g : Γ} (hg : g ∈ D) : av ρ D * ρ g = av ρ D := by
-  unfold av
-  rw [smul_mul_assoc, sum_right_mul ρ hg]
-
-omit [FiniteDimensional K V] in
-theorem commute_av_of (D : Subgroup Γ) (Y : Module.End K V)
-    (hY : ∀ g ∈ D, Y * ρ g = ρ g * Y) : Y * av ρ D = av ρ D * Y := by
-  unfold av
-  rw [mul_smul_comm, smul_mul_assoc, Finset.mul_sum, Finset.sum_mul]
-  congr 1
-  refine Finset.sum_congr rfl fun g hg => ?_
-  exact hY g ((mem_subEl D g).1 hg)
-
-omit [FiniteDimensional K V] in
 theorem commute_Qf (hcomm : ∀ g h : Γ, g * h = h * g) (o : Option (Subgroup Γ)) (γ : Γ) :
     ρ γ * Qf ρ o = Qf ρ o * ρ γ := by
   have key : ∀ D : Subgroup Γ, ρ γ * av ρ D = av ρ D * ρ γ := fun D =>
-    commute_av_of D (ρ γ) (fun g _ => by rw [← map_mul, ← map_mul, hcomm])
+    KC3.commute_av D (ρ γ) (fun g _ => by rw [← map_mul, ← map_mul, hcomm])
   cases o with
   | none => exact key ⊤
   | some F =>
@@ -139,7 +126,7 @@ theorem sq_add_self_add_one (h3 : (3 : K) ≠ 0) (hΓ : Nat.card Γ = 27) (hexp 
   have h1 : av ρ ⊤ y = y := av_top_apply_of_fixed h3 hΓ hfix
   have hrt : ∀ z : V, av ρ ⊤ (ρ g z) = av ρ ⊤ z := by
     intro z
-    have := congrArg (fun f : Module.End K V => f z) (right_mul_av (ρ := ρ) (Subgroup.mem_top g))
+    have := congrArg (fun f : Module.End K V => f z) (KC3.right_mul_av (ρ := ρ) (Subgroup.mem_top g))
     simpa [mul_apply_eq_comp] using this
   have h2 : av ρ ⊤ y = 0 := by
     rw [hy, map_add, map_add, hrt, hrt, hxT]
@@ -151,10 +138,6 @@ end Decomp
 section Even
 
 variable {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-
-theorem polar_map_of_isometry {Q : QuadraticForm K V} {T : V →ₗ[K] V}
-    (hTQ : ∀ x, Q (T x) = Q x) (a b : V) : polar Q (T a) (T b) = polar Q a b := by
-  simp only [polar, ← map_add, hTQ]
 
 theorem polar_self_map {Q : QuadraticForm K V} {T : V →ₗ[K] V} (hTQ : ∀ x, Q (T x) = Q x)
     {x : V} (hx : T (T x) + T x + x = 0) : polar Q x (T x) = - Q x := by
@@ -199,9 +182,9 @@ theorem even_finrank_of_cube {Q : QuadraticForm K V} {W : Submodule K V} [Finite
   have hskew : ∀ u ∈ W, ∀ v ∈ W, polar Q (A u) v = - polar Q u (A v) := by
     intro u hu v hv
     have e1 : polar Q (T u) v = polar Q (T (T u)) (T v) :=
-      (polar_map_of_isometry hTQ (T u) v).symm
+      (polar_map_invol hTQ (T u) v).symm
     have e2 : polar Q (T (T u)) (T v) = polar Q (T (T (T u))) (T (T v)) :=
-      (polar_map_of_isometry hTQ (T (T u)) (T v)).symm
+      (polar_map_invol hTQ (T (T u)) (T v)).symm
     have e3 : polar Q (T u) v = polar Q u (T (T v)) := by rw [e1, e2, hT3 u hu]
     rw [hAapp, hAapp, QuadraticMap.polar_add_left, QuadraticMap.polar_smul_left,
       QuadraticMap.polar_add_right, QuadraticMap.polar_smul_right, e3, hT2 v hv,

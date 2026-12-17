@@ -30,7 +30,7 @@ theorem sylowShape_of_injective {p e : ℕ} (hp : p.Prime) {Γ : Type*} [Group �
       hcard, Nat.Prime.factorization_pow hp] at h2
     have h3 : 1 ≤ Ψ.range.index.factorization p :=
       (hp.dvd_iff_one_le_factorization hidx0).1 hdvd
-    simp only [Finsupp.add_apply, Finsupp.single_eq_same] at h2
+    simp only [add_apply, Finsupp.single_eq_same] at h2
     omega
   exact SylowShape.of_witness hp hS hidx (MonoidHom.ofInjective hΨ).symm
 
@@ -139,12 +139,6 @@ theorem pRank_le_one_of_cyclic_sylow {T : Type*} [Group T] [Finite T] {p : ℕ} 
   obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
   have : IsCyclic (Q : Subgroup T) := h Q
   exact Subgroup.isCyclic_of_le hQ
-
-theorem charP_two_of_card_eq_two_pow {K : Type} [Field K] [Finite K] {f : ℕ}
-    (h : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card]; exact h)
 
 theorem exists_injective_units {K : Type} [Field K] [Finite K] {d : ℕ} (hd : d ∣ Nat.card K - 1) :
     ∃ ι : Multiplicative (ZMod d) →* Kˣ, Function.Injective ι := by

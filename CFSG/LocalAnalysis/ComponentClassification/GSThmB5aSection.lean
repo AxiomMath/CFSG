@@ -15,13 +15,6 @@ namespace B5a
 
 variable (h : Hyp52 H)
 
-theorem conj_mem_P {s y : H} (hs : s ∈ h.S) (hy : y ∈ h.P) : s * y * s⁻¹ ∈ h.P := by
-  obtain ⟨hyS, hyC⟩ := mem_inf.mp hy
-  have hsJ : s⁻¹ ∈ normalizer (h.J : Set H) := (mem_inf.mp (h.S_le (inv_mem hs))).2
-  have h1 := conj_mem_coreActionKernel hsJ hyC
-  rw [inv_inv] at h1
-  exact mem_inf.mpr ⟨mul_mem (mul_mem hs hyS) (inv_mem hs), h1⟩
-
 theorem a_mem_S : h.a ∈ h.S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨R, hR⟩ := h.S_sylow
@@ -74,7 +67,7 @@ variable (h : Hyp52 H)
 theorem exists_isX0 (hBP : ¬ h.P ≤ normalizer (h.B : Set H)) : ∃ y, h.IsX0 y := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS2 := B5a.isPGroup_S h
+  have hS2 := isPGroup_S_aux h
   have : Group.IsNilpotent h.S := hS2.isNilpotent
   set Y : ℕ → Subgroup H := fun i =>
     (Subgroup.upperCentralSeries h.S i).map h.S.subtype ⊓ h.P with hY
@@ -130,7 +123,7 @@ theorem exists_isX0 (hBP : ¬ h.P ≤ normalizer (h.B : Set H)) : ∃ y, h.IsX0 
       rfl
     · rw [commutatorElement_def, show y ^ 2 ^ k * s * (y ^ 2 ^ k)⁻¹ * s⁻¹ =
         y ^ 2 ^ k * (s * (y ^ 2 ^ k)⁻¹ * s⁻¹) by group]
-      exact mul_mem hzP (B5a.conj_mem_P h hs (inv_mem hzP))
+      exact mul_mem hzP (conj_mem_P' h hs (inv_mem hzP))
 
 noncomputable def x0 : H := by
   classical
@@ -187,7 +180,7 @@ theorem mem_normalizer_conjugate {g : H} (hg : h.x0 * g * h.x0⁻¹ ∈ normaliz
     g ∈ normalizer (conjugate h.B h.x0 : Set H) := by
   rw [mem_normalizer_iff]
   intro y
-  rw [mem_conjugate_iff, mem_conjugate_iff,
+  rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj,
     show h.x0 * (g * y * g⁻¹) * h.x0⁻¹ =
       (h.x0 * g * h.x0⁻¹) * (h.x0 * y * h.x0⁻¹) * (h.x0 * g * h.x0⁻¹)⁻¹ by group]
   exact mem_normalizer_iff.mp hg _
@@ -203,7 +196,7 @@ theorem x0_mem_G0 : h.x0 ∈ h.G0 := by
   have hx2 : h.x0 ^ 2 ∈ normalizer (h.B : Set H) := (mem_inf.mp (mem_inf.mp h.x0_sq_mem_T).1).2
   rw [mem_normalizer_iff]
   intro y
-  rw [B0, mem_inf, mem_inf, mem_conjugate_iff, mem_conjugate_iff]
+  rw [B0, mem_inf, mem_inf, SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj]
   constructor
   · rintro ⟨hy1, hy2⟩
     refine ⟨hy2, ?_⟩
@@ -225,7 +218,7 @@ theorem conj_x0_mem (hBP : ¬ h.P ≤ normalizer (h.B : Set H)) {g : H} (hg : g 
     group
   refine ⟨?_, fun hgT => ?_, fun hgQ => ?_⟩
   · rw [heq]
-    exact mul_mem (mem_sup_left hc) (mem_sup_right (mem_zpowers g))
+    exact mul_mem (Subgroup.mem_sup_left hc) (Subgroup.mem_sup_right (mem_zpowers g))
   · rw [heq]
     exact mul_mem hc hgT
   · rw [heq]
@@ -238,7 +231,7 @@ theorem B_le_G0 : h.B ≤ h.G0 := by
     rw [h.B0_eq_bot hBP, normalizer_eq_top]
     exact mem_top _
   · refine h.mem_G0_of (le_normalizer hb) (h.mem_normalizer_conjugate ?_)
-    have hbT : b ∈ h.T := B5a.B_le_T h hb
+    have hbT : b ∈ h.T := B_le_T' h hb
     exact (mem_inf.mp (mem_inf.mp ((h.conj_x0_mem hBP hbT.1.1).2.1 hbT)).1).2
 
 theorem a_mem_S0 : h.a ∈ h.S0 :=

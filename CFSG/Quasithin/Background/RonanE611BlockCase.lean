@@ -82,7 +82,7 @@ theorem block_case (hC129 : ∀ (G : Type) [Group G] [Finite G], ASC129Statement
   have hHMN : H ⊓ M ≤ Subgroup.normalizer (V : Set G) := (e6_5_three h hU).2
   have hCVM : Subgroup.centralizer (V : Set G) ≤ M := h.centralizer_le
   have hNH : ∀ g ∈ Subgroup.normalizer (U : Set G), g ∈ Subgroup.normalizer (H : Set G) :=
-    fun g hg => B2F.le_normalizer_centralizer le_rfl hg
+    fun g hg => B6.le_normalizer_centralizer le_rfl hg
   have hCV : ∀ L : Subgroup G, L ≤ H → ¬ L ≤ M → V ⊓ Subgroup.centralizer (L : Set G) = U := by
     intro L hLH hLM
     have hUC : U ≤ V ⊓ Subgroup.centralizer (L : Set G) := le_inf hUV fun u hu =>
@@ -174,7 +174,7 @@ theorem block_case (hC129 : ∀ (G : Type) [Group G] [Finite G], ASC129Statement
       by_cases he : CFSG.conjugate L g = L
       · exact Or.inl he
       · exact Or.inr (distinctBlocksCommuteStatement H L (CFSG.conjugate L g) hH hL
-          (isBlock2_conjugate_of_mem_normalizer hL hg) (Ne.symm he))
+          (E6.isBlock2_conjugate_of_normalizer hL hg) (Ne.symm he))
     have hNL : ∀ g ∈ M ⊓ Subgroup.normalizer (V : Set G),
         g ∈ Subgroup.normalizer (U : Set G) → g ∈ Subgroup.normalizer (L : Set G) :=
       fun g hg hgU => mem_normalizer_of_eq_or_commute hCVM hLH hiM (hVXL L hVN) hsup hg.1 hgU

@@ -84,7 +84,7 @@ theorem mem_cComp_of_quasisimple {X Y : Subgroup G} (hne : X ≠ ⊥) (hperf : �
       have : (x : ↥X ⧸ P.subgroupOf X) = 1 := Subsingleton.elim _ _
       exact (QuotientGroup.eq_one_iff x).mp this
     exact hPX.ne (le_antisymm hPX' (Subgroup.subgroupOf_eq_top.mp htopP))
-  · have hZ := le_center_of_normal_ne_top hQ htop
+  · have hZ := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ htop
     have := isSolvable_of_map_le_center (P.subgroupOf X) hZ
     have : Group.IsSolvable ↥P := Group.isSolvable_of_isSolvable_injective
       (f := (Subgroup.subgroupOfEquivOfLe hPX.le).symm.toMonoidHom)

@@ -66,10 +66,6 @@ theorem mem_bar {S : Subgroup G} (y : ↥M ⧸ Q.subgroupOf M) :
 theorem piM_mem_bar {S : Subgroup G} {g : G} (hgS : g ∈ S) (hgM : g ∈ M) :
     piM M Q g ∈ bar M Q S := (mem_bar _).mpr ⟨g, hgS, hgM, rfl⟩
 
-theorem bar_mono {S T : Subgroup G} (h : S ≤ T) : bar M Q S ≤ bar M Q T := fun y hy => by
-  obtain ⟨g, hg, hgM, rfl⟩ := (mem_bar y).mp hy
-  exact piM_mem_bar (h hg) hgM
-
 theorem bar_eq_bot_of_le {S : Subgroup G} (hSQ : S ≤ Q) (_hSM : S ≤ M) : bar M Q S = ⊥ := by
   rw [eq_bot_iff]
   intro y hy
@@ -105,7 +101,7 @@ theorem piM_comm_of_comm_mem {g h : G} (hg : g ∈ M) (hh : h ∈ M) (hc : ⁅g,
 theorem bar_inf {S T : Subgroup G} (_hQS : Q ≤ S) (hQT : Q ≤ T) :
     bar M Q (S ⊓ T) = bar M Q S ⊓ bar M Q T := by
   apply le_antisymm
-  · exact le_inf (bar_mono inf_le_left) (bar_mono inf_le_right)
+  · exact le_inf (Smith81.Smith23E1.B8.bar_mono_le inf_le_left) (Smith81.Smith23E1.B8.bar_mono_le inf_le_right)
   · intro y hy
     obtain ⟨g, hgS, hgM, rfl⟩ := (mem_bar y).mp hy.1
     exact piM_mem_bar ⟨hgS, (piM_mem_bar_iff hQT hgM).mp hy.2⟩ hgM
@@ -156,7 +152,7 @@ theorem exists_lift_normalizer (hQM : Q ≤ M) (hQn : ∀ x ∈ Q, ∀ k ∈ M, 
     ∃ h ∈ M, piM M Q h = ĥ ∧ conjSubgroup h L = L := by
   obtain ⟨h, hM, rfl⟩ := exists_piM ĥ
   refine ⟨h, hM, rfl, ?_⟩
-  have h1 : conjSubgroup (piM M Q h) (bar M Q L) = bar M Q L := conjSubgroup_eq_self_iff.mpr hĥ
+  have h1 : conjSubgroup (piM M Q h) (bar M Q L) = bar M Q L := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hĥ
   rw [conj_bar hQM hM] at h1
   refine bar_injective ?_ hQL ?_ hLM h1
   · intro x hx
@@ -173,40 +169,7 @@ theorem exists_lift_normalizer (hQM : Q ≤ M) (hQn : ∀ x ∈ Q, ∀ k ∈ M, 
 theorem piM_mem_normalizer (hQM : Q ≤ M) {L : Subgroup G} {h : G} (hM : h ∈ M)
     (hL : conjSubgroup h L = L) :
     piM M Q h ∈ Subgroup.normalizer ((bar M Q L : Subgroup _) : Set _) := by
-  rw [← conjSubgroup_eq_self_iff, conj_bar hQM hM, hL]
-
-theorem card_bar_mul {S : Subgroup G} (hQS : Q ≤ S) (hSM : S ≤ M) :
-    Nat.card (bar M Q S) * Nat.card Q = Nat.card S := by
-  let f : ↥S →* bar M Q S :=
-    ((QuotientGroup.mk' (Q.subgroupOf M)).comp (Subgroup.inclusion hSM)).codRestrict (bar M Q S)
-      (fun s => ⟨Subgroup.inclusion hSM s, Subgroup.mem_subgroupOf.mpr s.2, rfl⟩)
-  have hf : Function.Surjective f := by
-    rintro ⟨y, hy⟩
-    obtain ⟨g, hgS, hgM, rfl⟩ := (mem_bar y).mp hy
-    exact ⟨⟨g, hgS⟩, Subtype.ext (by
-      show QuotientGroup.mk (Subgroup.inclusion hSM ⟨g, hgS⟩) = piM M Q g
-      rw [piM_of_mem hgM]; rfl)⟩
-  have hker : f.ker = Q.subgroupOf S := by
-    ext s
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    constructor
-    · intro h
-      have h1 : QuotientGroup.mk (Subgroup.inclusion hSM s) = (1 : ↥M ⧸ Q.subgroupOf M) :=
-        congrArg Subtype.val h
-      have := (QuotientGroup.eq_one_iff _).mp h1
-      exact Subgroup.mem_subgroupOf.mp this
-    · intro h
-      apply Subtype.ext
-      show QuotientGroup.mk (Subgroup.inclusion hSM s) = (1 : ↥M ⧸ Q.subgroupOf M)
-      exact (QuotientGroup.eq_one_iff _).mpr (Subgroup.mem_subgroupOf.mpr h)
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (Q.subgroupOf S)
-  have h3 : Nat.card (↥S ⧸ Q.subgroupOf S) = Nat.card (bar M Q S) := by
-    rw [← hker]
-    exact Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv
-  have h2 : Nat.card (Q.subgroupOf S) = Nat.card Q :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQS).toEquiv
-  rw [h3, h2] at h1
-  exact h1.symm
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conj_bar hQM hM, hL]
 
 end Bar
 

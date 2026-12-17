@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.LyDce.Defs
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 

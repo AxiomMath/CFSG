@@ -8,6 +8,11 @@ import CFSG.RankThree.PartTwo.Source.OrderThreeMinimalTwoGroup
 import CFSG.RankThree.PartTwo.Source.PiecesContradiction
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Late.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,22 +25,9 @@ universe u
 variable {G : Type u} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem isKleinFour_of_isElemAbelian {T : Subgroup G} (hT : CFSG.Assembly.IsElemAbelian 2 T)
-    (hT4 : Nat.card T = 4) : IsKleinFour T := by
-  refine ⟨hT4, ?_⟩
-  have hdvd : Monoid.exponent T ∣ 2 := Monoid.exponent_dvd_of_forall_pow_eq_one fun t =>
-    Subtype.ext (by rw [Subgroup.coe_pow]; exact hT.2 t t.2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exfalso
-    have : Subsingleton T := Monoid.exp_eq_one_iff.mp h
-    have := Finite.card_le_one_iff_subsingleton.mpr this
-    omega
-  · exact h
-
-omit [Finite G] in
 theorem not_isCyclic_of_isElemAbelian_two {T : Subgroup G}
     (hT : CFSG.Assembly.IsElemAbelian 2 T) (hT4 : Nat.card T = 4) : ¬ IsCyclic T := by
-  have := isKleinFour_of_isElemAbelian hT hT4
+  have := Sec5.isKleinFour_of_isElemAbelian hT hT4
   exact IsKleinFour.not_isCyclic
 
 theorem card_inf_centralizer_of_mem_fourGroupsMinus {A T : Subgroup G} (hA : Late.IsE27 A)
@@ -44,7 +36,7 @@ theorem card_inf_centralizer_of_mem_fourGroupsMinus {A T : Subgroup G} (hA : Lat
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hTU, hTeq⟩ := hT
   obtain ⟨hAT, hTab, hT4⟩ := mem_fourGroups_iff.mp hTU
-  have hK4 := isKleinFour_of_isElemAbelian hTab hT4
+  have hK4 := Sec5.isKleinFour_of_isElemAbelian hTab hT4
   have hcop : Nat.Coprime 3 (Nat.card T) := by rw [hT4]; norm_num
   obtain ⟨H, hHA, hH9, v, hv, hv1⟩ : ∃ H : Subgroup G, H ≤ A ∧ Nat.card H = 3 ^ 2 ∧
       ∃ v ∈ T ⊓ Subgroup.centralizer (H : Set G), v ≠ 1 := by
@@ -87,19 +79,6 @@ section Transport
 variable {X : Subgroup G}
 
 omit [Finite G] in
-theorem map_subgroupOf_inf_centralizer {K L : Subgroup G} (hK : K ≤ X) (hL : L ≤ X) :
-    (K.subgroupOf X ⊓ Subgroup.centralizer ((L.subgroupOf X : Subgroup X) : Set X)).map
-        X.subtype = K ⊓ Subgroup.centralizer (L : Set G) := by
-  ext g
-  constructor
-  · rintro ⟨y, ⟨hyK, hyC⟩, rfl⟩
-    refine ⟨hyK, Subgroup.mem_centralizer_iff.mpr fun l hl => ?_⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hyC ⟨l, hL hl⟩ hl)
-  · rintro ⟨hgK, hgC⟩
-    refine ⟨⟨g, hK hgK⟩, ⟨hgK, Subgroup.mem_centralizer_iff.mpr fun l hl => ?_⟩, rfl⟩
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hgC l hl)
-
-omit [Finite G] in
 theorem subgroupOf_le_normalizer_subgroupOf {A S : Subgroup G}
     (hAS : A ≤ Subgroup.normalizer (S : Set G)) :
     A.subgroupOf X ≤ Subgroup.normalizer ((S.subgroupOf X : Subgroup X) : Set X) := by
@@ -111,11 +90,6 @@ theorem subgroupOf_le_normalizer_subgroupOf {A S : Subgroup G}
 omit [Finite G] in
 theorem isElemAbelian_subgroupOf {p : ℕ} {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian p A) :
     CFSG.Assembly.IsElemAbelian p (A.subgroupOf X) := CFSG.Open.IsElemAbelian.subgroupOf hA X
-
-omit [Finite G] in
-theorem card_subgroupOf_of_le {K : Subgroup G} (hK : K ≤ X) :
-    Nat.card (K.subgroupOf X) = Nat.card K :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK).toEquiv
 
 end Transport
 
@@ -138,7 +112,7 @@ theorem statement51_ambient (he : CFSG.Assembly.evenRank G = 3)
   have hPn : (P.subgroupOf X).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hPX).mpr hXP
   have hyp : SectionFiveHyp (A.subgroupOf X) (S.subgroupOf X) := by
-    refine ⟨isElemAbelian_subgroupOf hA.1, by rw [card_subgroupOf_of_le hAX, hA.2], ?_, ?_, ?_⟩
+    refine ⟨isElemAbelian_subgroupOf hA.1, by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAX, hA.2], ?_, ?_, ?_⟩
     · rw [mem_invariantPiSubgroups_piOf_iff Nat.prime_two]
       exact ⟨le_top, hS.comap_of_injective X.subtype X.subtype_injective,
         subgroupOf_le_normalizer_subgroupOf hAS⟩
@@ -152,7 +126,7 @@ theorem statement51_ambient (he : CFSG.Assembly.evenRank G = 3)
       have := congrArg (Subgroup.map X.subtype) hle
       rwa [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hPX,
         Subgroup.map_subgroupOf_eq_of_le hSX, Subgroup.map_bot] at this
-    · apply le_antisymm ((evenRank_subgroup_le X).trans he.le)
+    · apply le_antisymm ((PartOne.Sec9A.evenRank_subgroup_le X).trans he.le)
       have hT' : T.subgroupOf X ≠ ⊥ := by
         intro h
         apply hT
@@ -163,18 +137,18 @@ theorem statement51_ambient (he : CFSG.Assembly.evenRank G = 3)
           (hS.to_le hTS).comap_of_injective X.subtype X.subtype_injective, rfl⟩
       have h3 : 3 ≤ CFSG.Open.pRank 3
           (Subgroup.normalizer ((T.subgroupOf X : Subgroup X) : Set X)) :=
-        le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three _)
+        le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three _)
           ⟨A.subgroupOf X, subgroupOf_le_normalizer_subgroupOf hAT,
-            isElemAbelian_subgroupOf hA.1, by rw [card_subgroupOf_of_le hAX, hA.2]; norm_num⟩
+            isElemAbelian_subgroupOf hA.1, by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAX, hA.2]; norm_num⟩
       exact h3.trans (CFSG.RankThreeEvenClassification.Helpers.pRank_le_evenRank 3
         Nat.prime_three (by norm_num) _ hloc)
   rcases (Sec5.rank3II_5_1 hyp : Sec5.Statement51 _ _) with ⟨h1, h2, -⟩ | h2
   · left
     refine ⟨?_, ?_⟩
-    · rw [← map_subgroupOf_inf_centralizer hAX hSX,
+    · rw [← lift_map_centralizer_A hAX hSX,
         Subgroup.card_map_of_injective X.subtype_injective]
       exact h1
-    · rw [← map_subgroupOf_inf_centralizer hSX hAX, h2, Subgroup.map_bot]
+    · rw [← lift_map_centralizer_A hSX hAX, h2, Subgroup.map_bot]
   · right
     intro W hWS hAW hWc
     have hWX : W ≤ X := hWS.trans hSX
@@ -306,7 +280,7 @@ theorem rank3II_6_4_3_of_charTwo (hchar : CFSG.Assembly.IsCharTwoType G) {A : Su
             _ = 1 := mul_inv_cancel r
         rw [pow_three]
         exact h'
-      have hc1 : c = 1 := Source.eq_one_of_pow_three_eq_one hR2 hcR hc3
+      have hc1 : c = 1 := S4Free.eq_one_of_pow_three hR2 hcR hc3
       calc r * b = c⁻¹ * (b * r * b⁻¹) * b := by rw [hbrb]; group
         _ = b * r := by rw [hc1]; group
     have hBR' : B ≤ R := (le_inf hBN hBR).trans (hchar N hNl)
@@ -316,7 +290,7 @@ theorem rank3II_6_4_3_of_charTwo (hchar : CFSG.Assembly.IsCharTwoType G) {A : Su
       rwa [inf_eq_left.mpr hBR'] at this
     rw [hbot, Subgroup.card_bot] at hB9
     norm_num at hB9
-  have hBe : CFSG.Assembly.IsElemAbelian 3 B := Source.isElemAbelian_of_le hA.1 inf_le_left
+  have hBe : CFSG.Assembly.IsElemAbelian 3 B := Open.IsElemAbelian.mono hA.1 inf_le_left
   have hcopQ : Nat.Coprime 3 (Nat.card Q) := by
     obtain ⟨k, hk⟩ := hQ2.exists_card_eq
     rw [hk]

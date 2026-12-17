@@ -32,7 +32,7 @@ variable {g z b l : G} (C : Ctx G T L V V₂ g z b l) (D : HatModelU (fsuU T V))
 include C
 
 theorem conj_V1_le : CFSG.conjugate (fsuV1 T V) g ≤ V₂ :=
-  (conjugate_mono C.plane.2 g).trans (conjugate_eq_self (g_mem_normalizer C.plane C.gP)).le
+  (GH74.GLS.C3.Layer1.Back.conjugate_le_conjugate' C.plane.2 g).trans (CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (g_mem_normalizer C.plane C.gP)).le
 
 theorem eq_one_of_rho (h14325 : Lemma14325One) (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13)
     (h12810 : Lemma12_8_10) (h12813 : Lemma12_8_13) {x : G}
@@ -41,7 +41,7 @@ theorem eq_one_of_rho (h14325 : Lemma14325One) (h1222 : Stmt12_2_2) (h12213 : St
   have hxH : x ∈ l32nH T V := L14332.conj_zU_le h12813 C.setting C.gP C.gN hx.1
   have hmod : ∀ {Y : Subgroup G}, x ∈ Y →
       x ∈ Y ⊓ centralizerMod (centerOf (fsuU T V)) (l32nH T V) (fsuU T V) := fun hY =>
-    ⟨hY, hxH, L14332.normalizer_le_normalizer_centerOf _ hxN,
+    ⟨hY, hxH, normalizer_le_normalizer_centerOf_self _ hxN,
       (L128A.HatU.rho_eq_one_iff D ⟨x, hxN⟩).mp h1⟩
   obtain ⟨-, -, -, -, -, h6⟩ := h12810 G T L V 3 (fsuV1 T V) V₂ C.setting g C.gP C.gN
   obtain ⟨e1, e2, e3, e4, e5, -⟩ := h6
@@ -64,7 +64,7 @@ theorem eq_one_of_rho (h14325 : Lemma14325One) (h1222 : Stmt12_2_2) (h12213 : St
       exact one_mem _
     · rw [show y = k * (k⁻¹ * y * k) * k⁻¹ by group, h, hkz]
       exact (hmem' _).mpr (Or.inr (Or.inr (Or.inl rfl)))
-  have hxU : x ∈ fsuU T V := sup_le inf_le_left (C.plane.1.1.trans V_le_U) (hle1 hx1)
+  have hxU : x ∈ fsuU T V := sup_le inf_le_left (C.plane.1.1.trans L1447.V_le_U) (hle1 hx1)
   have hπ : D.π x = 0 := by
     rcases C.pi_sup_V2 D (hle1 hx1) with h | h
     · exact h

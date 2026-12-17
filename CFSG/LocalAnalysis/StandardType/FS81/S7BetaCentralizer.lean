@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.StandardType.FS81.S7CentralOdd
 import CFSG.LocalAnalysis.StandardType.FS81.S7FixedPointSylow
 import CFSG.LocalAnalysis.StandardType.FS81.S7Coprime
 import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,31 +36,6 @@ private theorem normalizer_le_normalizer_centralizer {G : Type} [Group G] {P : S
   rw [Subgroup.mem_normalizer_iff]
   intro c
   exact ⟨key a ha c, fun h => by simpa [mul_assoc] using key a⁻¹ (inv_mem ha) _ h⟩
-
-private theorem mem_normalizer_centralizer_singleton {G : Type} [Group G] {β a : G}
-    (ha : a * β = β * a) :
-    a ∈ Subgroup.normalizer (Subgroup.centralizer ({β} : Set G) : Set G) := by
-  have key : ∀ g : G, g * β = β * g → ∀ c ∈ Subgroup.centralizer ({β} : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer ({β} : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_singleton_iff] at hc ⊢
-    have hgc : Commute g β := hg
-    calc g * c * g⁻¹ * β = g * c * (g⁻¹ * β) := by group
-      _ = g * c * (β * g⁻¹) := by rw [hgc.inv_left.eq]
-      _ = g * (c * β) * g⁻¹ := by group
-      _ = g * (β * c) * g⁻¹ := by rw [hc]
-      _ = g * β * c * g⁻¹ := by group
-      _ = β * g * c * g⁻¹ := by rw [hg]
-      _ = β * (g * c * g⁻¹) := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key a ha c, fun h => ?_⟩
-  have hainv : a⁻¹ * β = β * a⁻¹ := (show Commute a β from ha).inv_left.eq
-  simpa [mul_assoc] using key a⁻¹ hainv (a * c * a⁻¹) h
-
-private theorem orderOf_conj_eq {G : Type} [Group G] (a x : G) :
-    orderOf (a * x * a⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq a (SemiconjBy.conj_mk a x)).symm
 
 private theorem eq_one_of_mem_zpowers_of_order_two_of_pow {G : Type} [Group G] {σ l : G}
     (hσ : orderOf σ = 2) (hl : l ∈ Subgroup.zpowers σ)
@@ -177,7 +154,7 @@ theorem centralizer_le_of_betaData {G : Type} [Group G] [Finite G] {Y L A : Subg
     ⟨h.A_le ha, Subgroup.mem_centralizer_singleton_iff.mpr (h.A_cent a ha)⟩
   have hAnormΓ : A ≤ Subgroup.normalizer
       (Subgroup.centralizer ({β} : Set G) : Set G) := fun a ha =>
-    mem_normalizer_centralizer_singleton (h.L_cent a (h.A_le ha))
+    LocalAnalysis.GLTheoremA.S11.cfC_mem_normalizer_centralizer (h.L_cent a (h.A_le ha))
   have hAnormP : A ≤ Subgroup.normalizer (P : Set G) :=
     hAinf.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf (r := 2)
       (L ⊓ Subgroup.centralizer ({σ} : Set G)))
@@ -231,7 +208,7 @@ theorem centralizer_le_of_betaData {G : Type} [Group G] [Finite G] {Y L A : Subg
     by_cases hxZ : x ∈ Z
     · have haxZ : a * x * a⁻¹ ∈ Z :=
         (Subgroup.mem_normalizer_iff.mp (hAZ ha) x).mp hxZ
-      simp only [hKmem x hxZ, hKmem (a * x * a⁻¹) haxZ, orderOf_conj_eq]
+      simp only [hKmem x hxZ, hKmem (a * x * a⁻¹) haxZ, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
     · have haxZ : a * x * a⁻¹ ∉ Z := fun hx =>
         hxZ ((Subgroup.mem_normalizer_iff.mp (hAZ ha) x).mpr hx)
       simp only [show ¬x ∈ K from fun hx => hxZ (hKZ hx),

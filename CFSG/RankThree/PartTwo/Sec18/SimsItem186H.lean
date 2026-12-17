@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec18.Item189StepMKNormalizer
 import CFSG.RankThree.PartTwo.Sec18.SimsAlt2Normalizer
 import CFSG.RankThree.PartTwo.Sec18.SimsItem186Local
 import CFSG.RankThree.PartTwo.Sec18.SylowPlane
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +20,7 @@ theorem centralizer_le_normalizer_of_hyp187 (hT : NormalizerLeN189OfO2Trivial)
     {A M H : Subgroup G} {c : G} (hH : Sec18H G A M H c) (h7 : Hyp187 A M H c) :
     Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (inSubgroup perfectResidual H : Set G) := by
-  refine (Rem187QProof.centralizer_le_normalizer_zpowers c).trans ?_
+  refine (ggCentralizer_le_normalizer_zpowers c).trans ?_
   by_cases hO : CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({c} : Set G)) = ⊥
   · exact hT G A M H c hH h7.1 h7.2.1 hO
   · exact h7.2.2 hO

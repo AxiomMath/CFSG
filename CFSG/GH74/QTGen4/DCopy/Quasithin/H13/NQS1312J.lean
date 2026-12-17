@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.NQS1312J
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.NQS1312H
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Quasithin.Vol2.KGFactC31Red
 
 public section
 
@@ -59,13 +61,13 @@ theorem exists_sylow_lineH_F4
   have hSN : S ≤ normalizer (V : Set G) := hSMH.trans hHM
   have hSQ : S ⊓ centralizer (V : Set G) = Q := by
     refine le_antisymm ?_ (le_inf hQS hQC)
-    exact (eq_of_isSylowTwoOf_le (isSylowTwoOf_Q hH hF) (le_inf hQS hQC)
+    exact (KGC31.eq_of_isSylowTwoOf_le (isSylowTwoOf_Q hH hF) (le_inf hQS hQC)
       (inf_le_inf_right _ (hSMH.trans inf_le_left)) (hSp.to_le inf_le_left)).le
   have hSnQ : S ≤ normalizer (Q : Set G) := by
     intro s hs
     rw [← hSQ]
     exact inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hs,
-      normalizer_le_normalizer_centralizer V (hSN hs)⟩
+      normalizer_le_normalizer_CE V (hSN hs)⟩
 
   have hact : ∀ a (ha : a ∈ S), ∃ κ : GL (Fin 6) (ZMod 2), tau Φ ⟨a, hSN ha⟩ = κ ∧ ∃ e ∈ c6List,
       (κ : Matrix (Fin 6) (Fin 6) (ZMod 2)) = colMat e := by
@@ -133,11 +135,11 @@ theorem exists_sylow_lineH_F4
   have hJeq : thompsonJ Q = thompsonJ S := GammaExtra.thompsonJ_eq_of_le hJ hQS
 
   have hJ1 : thompsonJ Q ≠ ⊥ := by
-    obtain ⟨A, hA⟩ := GammaExtra.exists_isMaxElemAbelian Q
+    obtain ⟨A, hA⟩ := exists_isMaxElemAbelian Q
     have h1 := hA.2.2 V hVQ hVe'
     rw [hV64] at h1
     intro h0
-    have hA0 : A = ⊥ := le_bot_iff.1 (h0 ▸ GammaExtra.le_thompsonJ hA)
+    have hA0 : A = ⊥ := le_bot_iff.1 (h0 ▸ B6.le_thompsonJ hA)
     rw [hA0, card_bot] at h1
     omega
   have hNJ : normalizer (thompsonJ Q : Set G) ≤ M :=

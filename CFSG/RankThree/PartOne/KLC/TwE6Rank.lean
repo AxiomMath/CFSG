@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KLC.TwistedTorusRank
 public import CFSG.RankThree.PartOne.KE.CTTwisted
+import CFSG.Mathlib.RingTheory.Coprime.Basic
+import CFSG.Mathlib.Data.Int.ModEq
 
 public noncomputable section
 
@@ -43,10 +45,10 @@ theorem eigTuple_mem_fixedCharTuples {τ : Tag} {Fr : L →+* L} {q : ℕ} (hFr 
     Units.ext (by rw [Units.coe_map, Units.val_pow_eq_pow_val]; exact hFr _)
   rw [map_mul, hFru, hFru, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul]
   congr 1
-  · refine zpow_eq_zpow_of_modEq' h₁ ?_
+  · refine zpow_eq_zpow_of_modEq h₁ ?_
     rw [mul_comm]
     exact key 0
-  · refine zpow_eq_zpow_of_modEq' h₂ ?_
+  · refine zpow_eq_zpow_of_modEq h₂ ?_
     rw [mul_comm]
     exact key 1
 
@@ -129,8 +131,8 @@ theorem exists_hom_twistedE6_of_eigen {Fr : L →+* L} {q : ℕ} (hFr : ∀ c, F
       have : U 1 i * U 0 j - U 1 j * U 0 i = -(U 0 i * U 1 j - U 0 j * U 1 i) := by ring
       rw [this, zpow_neg, inv_eq_one] at h2
       exact h2
-    have e1 := zpow_eq_one_of_coprime' hm1 h1 hdet
-    have e2 := zpow_eq_one_of_coprime' hm2' h2' hdet
+    have e1 := zpow_eq_one_of_coprime hm1 h1 hdet
+    have e2 := zpow_eq_one_of_coprime hm2' h2' hdet
     exact Prod.ext (Subtype.ext e1) (Subtype.ext e2)
   · rintro _ ⟨z, rfl⟩
     rw [hT]

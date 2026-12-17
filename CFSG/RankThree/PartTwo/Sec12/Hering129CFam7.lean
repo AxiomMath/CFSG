@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec4.RonanK432RowL52
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherU54
 import CFSG.RankThree.PartTwo.Sec4.Item417Res4ProofSp62
 import CFSG.RankThree.PartTwo.Sec4.RonanK429RowESp6
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item413Orders
 
 public section
 
@@ -21,10 +22,6 @@ theorem not_twentySeven_dvd_card_projSL_five_two :
   rw [← Nat.card_congr Sec4.Res417Four.gl5EquivProjSL.toEquiv]
   exact Sec4.RonanK432.not_27_dvd_card_gl5
 
-theorem not_twentySeven_dvd_card_projSU_five_four : ¬ 27 ∣ Nat.card (projSU 5 2 2) := by
-  rw [Sec4.Item434SmallTwoOther.U54.card_U54]
-  norm_num
-
 theorem kFCensus46Seven_L52_U54 : KFCensusOn (fun Q _ =>
     Nonempty (Q ≃* projSL 5 (GaloisField 2 1)) ∨ Nonempty (Q ≃* projSU 5 2 2)) := by
   intro Q Lb _ _ _ c a I X f hQ hD
@@ -34,7 +31,7 @@ theorem kFCensus46Seven_L52_U54 : KFCensusOn (fun Q _ =>
   · rw [Nat.card_congr e.toEquiv]
     exact not_twentySeven_dvd_card_projSL_five_two
   · rw [Nat.card_congr e.toEquiv]
-    exact not_twentySeven_dvd_card_projSU_five_four
+    exact Sec21.not_twentySeven_dvd_card_projSU_five_four
 
 theorem kFCensus46Seven_Sp62 :
     KFCensusOn (fun Q _ => Nonempty (Q ≃* projSp 3 (GaloisField 2 1))) := by

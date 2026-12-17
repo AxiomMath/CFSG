@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec4.Notation
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -24,7 +26,7 @@ theorem theta_eq_bot_of_center_three {Y : Type*} [Group Y] [Finite Y] (hY : IsQu
   have hnorm : θ.Normal := inferInstance
   obtain ⟨-, hsimple, hna⟩ := hY
   have := hsimple
-  have : Group.IsPerfect (Y ⧸ center Y) := isPerfect_of_simple_nonabelian hna
+  have : Group.IsPerfect (Y ⧸ center Y) := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hna
   have hmapnorm : (θ.map (QuotientGroup.mk' (center Y))).Normal :=
     hnorm.map _ (QuotientGroup.mk'_surjective _)
   have hle : θ ≤ center Y := by

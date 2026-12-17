@@ -55,7 +55,7 @@ theorem mem_Lbar_of_centralizes_w4 (hCE : CentralExtInput.{0}) (hw : S.width = 4
   rw [← hE] at hφL
   obtain ⟨l, hl, hφl⟩ := mem_LmodN.mp hφL
   have hxM : l⁻¹ * c ∈ S.Mbar := mul_mem (inv_mem (S.Lbar_le_Mbar g hl)) hcM
-  have hlt : Commute l t := Lbar_comm S H.conj_mem hl ht
+  have hlt : Commute l t := Setting.Lbar_comm S H.conj_mem hl ht
   have hxt : (l⁻¹ * c) * t = t * (l⁻¹ * c) := by
     calc l⁻¹ * c * t = l⁻¹ * (c * t) := by group
       _ = l⁻¹ * (t * c) := by rw [hct]

@@ -1,10 +1,10 @@
 module
 
-public import CFSG.Dihedral.DisconnectedInvolutionGraph.FixedPairTransitivity
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.CoprimeSylow
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -129,12 +129,12 @@ theorem coprime_pgroup_invariant_sylows_conjugate [Finite G]
   have hconjugate : ∃ element : G,
       conjugateImage (source : Subgroup G) element = (target : Subgroup G) := by
     refine ⟨base, ?_⟩
-    rw [conjugateImage, ← sylow_smul_subgroup_eq_map, hbase]
+    rw [conjugateImage, ← sylow_smul_subgroup_eq, hbase]
   obtain ⟨element, hfixed, htransports⟩ := coprime_pgroup_fixed_conjugator actorPrime hpgroup
     hcoprime (source : Subgroup G) (target : Subgroup G) hsource htarget hconjugate
   refine ⟨element, hfixed, ?_⟩
   apply Sylow.ext
-  rw [sylow_smul_subgroup_eq_map]
+  rw [sylow_smul_subgroup_eq]
   exact htransports
 
 end CFSG.DisconnectedInvolutionGraph.Helpers

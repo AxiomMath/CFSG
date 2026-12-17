@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13KCharU
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13KInv
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbL34Aux
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbDefs
 
 public section
 
@@ -17,9 +18,9 @@ theorem c13K_conj_R (hc : Ctx13M t L S x₁ x₂ lam rho tau om) {g : G}
     (hg : g ∈ normalizer ((ctxU t tau x₁ x₂ lam : Subgroup G) : Set G)) :
     ∀ r ∈ ctxR t tau x₁ x₂, g * r * g⁻¹ ∈ ctxR t tau x₁ x₂ := by
   have hR := (c13K_lemma4_12a hc).2.2.2.2.1
-  have hQ := L34.conj_mem_of_charIn (c13K_charIn_Q_U hc).1 hg
-  have hQt := L34.conj_mem_of_charIn (c13K_charIn_Q_U hc).2 hg
-  have hO := L34.conj_mem_of_charIn (c13K_charIn_O_U hc) hg
+  have hQ := charIn_conj_mem (c13K_charIn_Q_U hc).1 hg
+  have hQt := charIn_conj_mem (c13K_charIn_Q_U hc).2 hg
+  have hO := charIn_conj_mem (c13K_charIn_O_U hc) hg
   have hQR : ctxQ t tau x₁ x₂ rho ≤ ctxR t tau x₁ x₂ := by
     rw [hR]
     exact le_sup_left

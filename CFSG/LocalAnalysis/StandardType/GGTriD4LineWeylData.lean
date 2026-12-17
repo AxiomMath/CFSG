@@ -74,3 +74,33 @@ theorem ggTriD4LineWeylStrong_iff (n : ℕ) (K : Type) [Field K] :
   Iff.rfl
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public lemma triD4Line_alpha_inv_mem_centralizer {n : ℕ} {K : Type} [Field K] {k : Type}
+    [Field k] [Algebra k K] (D : TriD4LineKGXData n K k) (y : GGTriD4R n K)
+    (hy : y ∈ Subgroup.centralizer {D.z₀}) :
+    D.α⁻¹ y ∈ Subgroup.centralizer {D.z₀} := by
+  rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
+  apply D.α.injective
+  rw [map_mul, map_mul, D.α_z₀]
+  have hαinv : D.α (D.α⁻¹ y) = y := by simp [MulAut.inv_apply]
+  rw [hαinv]
+  exact hy
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma triD4Line_alpha_mem_centralizer {n : ℕ} {K : Type} [Field K] {k : Type} [Field k]
+    [Algebra k K] (D : TriD4LineKGXData n K k) (y : GGTriD4R n K)
+    (hy : y ∈ Subgroup.centralizer {D.z₀}) :
+    D.α y ∈ Subgroup.centralizer {D.z₀} := by
+  rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
+  calc D.α y * D.z₀ = D.α (y * D.z₀) := by rw [map_mul, D.α_z₀]
+    _ = D.α (D.z₀ * y) := by rw [hy]
+    _ = D.z₀ * D.α y := by rw [map_mul, D.α_z₀]
+
+end CFSG.StandardType

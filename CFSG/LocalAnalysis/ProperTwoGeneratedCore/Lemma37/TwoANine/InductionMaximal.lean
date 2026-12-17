@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.InductionLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -51,7 +54,7 @@ theorem IsCandidate.normalizer_ne_top {S : Sylow 2 X} {t : X} {p : ℕ} [Fact p.
     (hp2 : p ≠ 2) : normalizer (P : Set X) ≠ ⊤ := by
   intro htop
   have hle := le_pPrimeCore_of_normal (Subgroup.normalizer_eq_top_iff.mp htop)
-    (odd_card_of_isPGroup hp2 hP.isPGroup)
+    (odd_natCard_of_isPGroup hp2 hP.isPGroup)
   rw [hX.oddCore_eq_bot, le_bot_iff] at hle
   exact hP.ne_bot hle
 
@@ -60,7 +63,7 @@ theorem conj_mem_map_conj_of_mem_centralizer {t : X} {P₀ : Subgroup X}
     (hP₀ : ∀ x ∈ P₀, t * x * t⁻¹ ∈ P₀) {n : X} (hn : n ∈ centralizer ({t} : Set X)) :
     ∀ x ∈ P₀.map (MulAut.conj n).toMonoidHom, t * x * t⁻¹ ∈ P₀.map (MulAut.conj n).toMonoidHom :=
   fun x hx => by
-    rw [mem_map_conj_iff] at hx ⊢
+    rw [mem_map_conj_iff'] at hx ⊢
     have hnt : n⁻¹ * t * n = t := by
       rw [mul_assoc, ← Subgroup.mem_centralizer_singleton_iff.mp hn, inv_mul_cancel_left]
     have h := hP₀ _ hx
@@ -84,7 +87,7 @@ theorem card_le_of_le_oddCoreOf {Q : Subgroup X} (hQ : IsPGroup p Q)
     hP.le_normalizer.trans (le_normalizer_oddCoreOf H)
   obtain ⟨P₀, hP₀, hSP₀⟩ := exists_isSylowOf_le_normalizer (p := p) hKodd S.isPGroup hSK
   have hPK : P ≤ K :=
-    le_oddCoreOf Subgroup.le_normalizer le_rfl (odd_card_of_isPGroup hp2 hP.isPGroup)
+    le_oddCoreOf Subgroup.le_normalizer le_rfl (odd_natCard_of_isPGroup hp2 hP.isPGroup)
   have hPP₀ : P ≤ P₀ := le_isSylowOf_of_le_normalizer hP₀ hP.isPGroup hPK (oddCoreOf_le H)
   have htS := hX.central.1
   have hinv₀ : ∀ x ∈ P₀, t * x * t⁻¹ ∈ P₀ := fun x hx =>
@@ -106,7 +109,7 @@ theorem card_le_of_le_oddCoreOf {Q : Subgroup X} (hQ : IsPGroup p Q)
   have hcO : c ∈ oddCentralizer t := hX.oddCoreOf_inf_centralizer_le hP.covered ⟨hcK, hcC⟩
   have hN : n₁⁻¹ * c ∈ normalizer (P₀ : Set X) := Subgroup.mem_normalizer_iff.mpr fun y =>
     (hc y).trans (by
-      rw [mem_map_conj_iff, show n₁⁻¹ * (c * y * c⁻¹) * n₁ = n₁⁻¹ * c * y * (n₁⁻¹ * c)⁻¹ by
+      rw [mem_map_conj_iff', show n₁⁻¹ * (c * y * c⁻¹) * n₁ = n₁⁻¹ * c * y * (n₁⁻¹ * c)⁻¹ by
         group])
   refine ⟨c⁻¹ * n₁, by simpa using (normalizer (P₀ : Set X)).inv_mem hN,
     (centralizer {t}).mul_mem ((centralizer {t}).inv_mem hcC) hn₁t, ?_⟩
@@ -125,12 +128,12 @@ theorem eq_of_le_of_isPGroup {R : Subgroup X} (hR : IsPGroup p R) (hPR : P ≤ R
   have hbar : ((R ⊓ H).subgroupOf H).map (QuotientGroup.mk' (CFSG.pPrimeCore 2 H)) = ⊥ := by
     refine hQ.eq_bot_of_odd_of_sylow_le_normalizer
       ((S.subtype hSH).mapSurjective (QuotientGroup.mk'_surjective _)) ?_ ?_
-    · exact (odd_card_of_isPGroup hp2 (hR.to_le inf_le_left)).of_dvd_nat
+    · exact (odd_natCard_of_isPGroup hp2 (hR.to_le inf_le_left)).of_dvd_nat
         ((Subgroup.card_map_dvd _ _).trans
           (Subgroup.card_comap_dvd_of_injective _ _ H.subtype_injective))
     · rw [Sylow.coe_mapSurjective, Sylow.coe_subtype]
-      refine (Subgroup.map_mono fun s hs => mem_normalizer_subgroupOf_of_mem
-        (inf_mem_normalizer (hSR (Subgroup.mem_subgroupOf.mp hs))
+      refine (Subgroup.map_mono fun s hs => aor_mem_normalizer_subgroupOf_of_mem
+        (mem_normalizer_inf_of_mem (hSR (Subgroup.mem_subgroupOf.mp hs))
           (Subgroup.le_normalizer s.2))).trans (Subgroup.le_normalizer_map _)
   rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbar
   have hR₀K : R ⊓ H ≤ oddCoreOf H := by
@@ -139,7 +142,7 @@ theorem eq_of_le_of_isPGroup {R : Subgroup X} (hR : IsPGroup p R) (hPR : P ≤ R
   have hR₀ : P = R ⊓ H := Subgroup.eq_of_le_of_card_ge hPR₀
     (hX.card_le_of_le_oddCoreOf hp2 hP hmax (hR.to_le inf_le_left) hR₀K)
   by_contra hne
-  have h := lt_inf_normalizer_of_lt hR (lt_of_le_of_ne hPR (Ne.symm hne))
+  have h := GroupTheory.FT63ChII.lt_inf_normalizer_of_lt hR (lt_of_le_of_ne hPR (Ne.symm hne))
   rw [← hR₀] at h
   exact lt_irrefl _ h
 

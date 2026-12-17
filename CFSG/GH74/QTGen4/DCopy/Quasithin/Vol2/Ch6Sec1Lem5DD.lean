@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5DD
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +29,7 @@ theorem false_of_closure_ch615_F4 (h432 : Stmt4_3_2_F4) (c : Cx615C G T M L V H 
   have hT2 : IsPGroup 2 T := h.sylow.1
   have hconj : ∀ g : G, (∀ y ∈ s, g * y * g⁻¹ ∈ Y) → g ∈ Subgroup.normalizer (Y : Set G) := by
     intro g hg
-    apply mem_normalizer_of_conj_mem_ch6
+    apply mem_normalizer_of_forall_conj_mem
     intro x hx
     induction hx using Subgroup.closure_induction with
     | mem x hx => exact hg x hx

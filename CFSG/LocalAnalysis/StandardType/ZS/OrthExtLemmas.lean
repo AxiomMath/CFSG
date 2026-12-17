@@ -8,6 +8,11 @@ import CFSG.GroupTheory.TwoReflections
 import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
 import CFSG.LocalAnalysis.StandardType.ZS.ReflAxis
 import CFSG.GroupTheory.CommutingProductFixedSubgroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -123,9 +128,6 @@ theorem exists_eq_smul_of_absIrred [Module.Finite (ZMod p) U] {A : Subgroup (U �
   rw [LinearMap.smul_apply]
   exact h.symm
 
-private theorem two_ne_zero_of_ne_two (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 :=
-  Ring.two_ne_zero (by rw [ZMod.ringChar_zmod_n]; exact hp)
-
 private theorem span_pair_inf_ker_add_one_le_span_sub {K : Type*} [Field K] {E : Type*}
     [AddCommGroup E] [Module K E] (h2 : (2 : K) ≠ 0) {y : E ≃ₗ[K] E} (hy : y * y = 1)
     (v : E) :
@@ -224,40 +226,12 @@ private theorem pow_apply_sub_pow_apply_mem_of_sub_mem {K : Type*} [Field K] {E 
       rw [heq]
       exact W.add_mem h1 h2
 
-private theorem pow_eq_one_of_even_of_mul_self {G : Type*} [Monoid G] {y : G}
-    (hy : y * y = 1) {n : ℕ} (hn : Even n) : y ^ n = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_add, ← pow_two, (pow_mul y k 2).symm, show k * 2 = 2 * k by omega,
-    pow_mul y 2 k, pow_two, hy, one_pow]
-
-private theorem pow_eq_self_of_odd_of_mul_self {G : Type*} [Monoid G] {y : G}
-    (hy : y * y = 1) {n : ℕ} (hn : Odd n) : y ^ n = y := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, show 2 * k = k + k by omega,
-    pow_eq_one_of_even_of_mul_self hy (show Even (k + k) from ⟨k, rfl⟩), one_mul]
-
-private theorem movedSpace_eq_span_of_reflection_root (hp : p ≠ 2) {a : U ≃ₗ[ZMod p] U}
-    (ha : IsRefl p a) {v : U} (hv : a v = -v) (hv0 : v ≠ 0) :
-    HardMathSupport.Kantor79.movedSpace a = Submodule.span (ZMod p) ({v} : Set U) := by
-  have h2' : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
-  have hv_mem : v ∈ HardMathSupport.Kantor79.movedSpace a := by
-    refine ⟨-((2 : ZMod p)⁻¹) • v, ?_⟩
-    have hc : (2 : ZMod p)⁻¹ + (2 : ZMod p)⁻¹ = 1 := by
-      rw [← two_mul, mul_inv_cancel₀ h2']
-    calc a (-((2 : ZMod p)⁻¹) • v) - (-((2 : ZMod p)⁻¹) • v)
-        = (2 : ZMod p)⁻¹ • v + (2 : ZMod p)⁻¹ • v := by
-          rw [map_smul, hv]
-          module
-      _ = ((2 : ZMod p)⁻¹ + (2 : ZMod p)⁻¹) • v := by rw [add_smul]
-      _ = v := by rw [hc, one_smul]
-  exact eq_span_singleton_of_mem_of_finrank_eq_one ha.2 hv_mem hv0
-
 private theorem pow_apply_sub_pow_apply_mem_span_pair (hp : p ≠ 2) {a y : U ≃ₗ[ZMod p] U}
     (ha : IsRefl p a) (hy : y * y = 1) {v : U} (hv : a v = -v) (hv0 : v ≠ 0) :
     ∀ (k : ℕ) (u : U), (((a * y) ^ k) u - (y ^ k) u) ∈
       Submodule.span (ZMod p) ({v, y v} : Set U) := by
   let W : Submodule (ZMod p) U := Submodule.span (ZMod p) ({v, y v} : Set U)
-  have hroot := movedSpace_eq_span_of_reflection_root hp ha hv hv0
+  have hroot := IsRefl.movedSpace_eq_span hp ha hv hv0
   have hyy : y (y v) = v := by
     simpa [mul_apply_eq_comp] using congrArg (fun e : U ≃ₗ[ZMod p] U => e v) hy
   have haW : ∀ w ∈ W, a w ∈ W := by
@@ -307,7 +281,7 @@ private theorem even_orderOf_mul_of_isRefl [Finite (U ≃ₗ[ZMod p] U)]
     Even (orderOf (a * y)) := by
   by_contra hne
   have hodd : Odd (orderOf (a * y)) := Nat.not_even_iff_odd.mp hne
-  have hy_m : y ^ orderOf (a * y) = y := pow_eq_self_of_odd_of_mul_self hy hodd
+  have hy_m : y ^ orderOf (a * y) = y := cbtPow_odd hy hodd
   have hlen : ∀ u, u - y u ∈ Submodule.span (ZMod p) ({v, y v} : Set U) := by
     intro u
     have h := hpow (orderOf (a * y)) u
@@ -525,7 +499,7 @@ private theorem movedSpace_eq_span_pair_of_finrank_two [Module.Finite (ZMod p) U
       Submodule.span (ZMod p) ({v, y v} : Set U) := by
   have hWfin : Module.finrank (ZMod p)
       (Submodule.span (ZMod p) ({v, y v} : Set U)) ≤ 2 :=
-    CFSG.HardMathSupport.Kantor79.finrank_span_pair_le_two v (y v)
+    finrank_span_pair_le v (y v)
   have hWdim : Module.finrank (ZMod p)
       (Submodule.span (ZMod p) ({v, y v} : Set U)) = 2 := by
     have hmono := Submodule.finrank_mono hxW
@@ -541,7 +515,7 @@ private theorem yv_mem_span_of_movedSpace_eq_span_pair (hp : p ≠ 2) [Module.Fi
     y v ∈ Submodule.span (ZMod p) ({v} : Set U) := by
   have h2' : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp
   have hxker := movedSpace_eq_ker_add_one_of_mul_self h2' hx2
-  have hroot := movedSpace_eq_span_of_reflection_root hp ha hav hv0
+  have hroot := IsRefl.movedSpace_eq_span hp ha hav hv0
   have hker_a : LinearMap.ker ((a : U →ₗ[ZMod p] U) + 1) =
       Submodule.span (ZMod p) ({v} : Set U) := by
     rw [← movedSpace_eq_ker_add_one_of_mul_self h2' ha.1, hroot]
@@ -618,7 +592,7 @@ private theorem isRefl_of_le_span_pair (hp : p ≠ 2) [Module.Finite (ZMod p) U]
     Submodule.one_le_finrank_iff.2 hne
   have hle2 : Module.finrank (ZMod p) (HardMathSupport.Kantor79.movedSpace x) ≤ 2 :=
     (Submodule.finrank_mono hxW).trans
-      (CFSG.HardMathSupport.Kantor79.finrank_span_pair_le_two v (y v))
+      (finrank_span_pair_le v (y v))
   have hne2 := movedSpace_ne_span_pair_of_le hp ha hy hav hv0 hta hxdef hx2 hxW
   have hdim : Module.finrank (ZMod p) (HardMathSupport.Kantor79.movedSpace x) = 1 := by
     omega
@@ -745,7 +719,7 @@ private theorem exists_pairInvolution_odd (hp : p ≠ 2) [Module.Finite (ZMod p)
       (Odd (orderOf (a * y * a * y)) → IsRefl p x) := by
   have hty : t * y = y * t := htcentral y (Subgroup.subset_closure (by simp))
   have hta : a * t = t * a := (htcentral a (Subgroup.subset_closure (by simp))).symm
-  have hyr : y ^ r = y := pow_eq_self_of_odd_of_mul_self hy hro
+  have hyr : y ^ r = y := cbtPow_odd hy hro
   have hxW : ∀ u, (t * y) u - u ∈ Submodule.span (ZMod p) ({v, y v} : Set U) := by
     intro u
     have h := hpow r (y u)
@@ -822,24 +796,6 @@ theorem IsCaseCRefl.conj {H : Subgroup (U ≃ₗ[ZMod p] U)} {z τ g : U ≃ₗ[
     rw [movedSpace_conj g τ, movedSpace_conj g z] at hle
     exact hτnot (Submodule.map_le_map_iff_of_injective (f := (g : U →ₗ[ZMod p] U))
       g.injective _ _ |>.mp hle)
-
-private theorem ker_conj_sub_one (g t : U ≃ₗ[ZMod p] U) :
-    LinearMap.ker (((g * t * g⁻¹ : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) - 1) =
-      (LinearMap.ker ((t : U →ₗ[ZMod p] U) - 1)).map (g : U →ₗ[ZMod p] U) := by
-  ext x
-  constructor
-  · intro hx
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero] at hx
-    refine Submodule.mem_map.mpr ⟨g⁻¹ x, ?_, by simp⟩
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero]
-    have h := congrArg (fun y => g⁻¹ y) hx
-    simpa [mul_apply_eq_comp] using h
-  · rintro ⟨y, hy, hxy⟩
-    have hy0 : ((t : U →ₗ[ZMod p] U) - 1) y = 0 := hy
-    have hyt : t y = y := by
-      simpa [LinearMap.sub_apply] using sub_eq_zero.mp hy0
-    rw [← hxy, LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero]
-    simp [hyt]
 
 theorem IsCaseDPair.conj {H : Subgroup (U ≃ₗ[ZMod p] U)} {z τ h' g : U ≃ₗ[ZMod p] U}
     (hD : IsCaseDPair p H z τ h') (hg : g ∈ H) :

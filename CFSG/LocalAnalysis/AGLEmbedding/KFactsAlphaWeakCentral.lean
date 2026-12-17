@@ -34,7 +34,7 @@ theorem outTwo_of_mem_of_kFactAlphaW (h : ReducedNongeneration p X R X₀)
   have : Fact p.Prime := ⟨hp⟩
   have hnc := h.not_isCyclic_inf_of_mem hz hzp hK hzK
   obtain ⟨T, hT⟩ := Walter.exists_sylow_map_eq_inf_of_isSubnormal R
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   refine ⟨h.mem_zpowers_of_mem_inf_centralizer hz hzp hK hKn hzK, ?_⟩
   rcases hKF K hK.2.2 (hX.isCatalogGroup_center_quotient hK) p hp h.ne_two

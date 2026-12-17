@@ -48,52 +48,6 @@ universe u
                       (ζ (Fin.succ i) 1 * ζ (Fin.succ j) 1) /
                         ((H.relIndex L : ℂ) * (Nat.card H : ℂ)))
 
-/-- Peterfalvi `(7.8)(a)`. -/
-
-
-private theorem scalarProduct_add_right_pf77
-    {G : Type*} [Group G] [Finite G]
-    (φ ψ η : Section1.ClassFunction G) :
-    Section1.scalarProduct G φ (ψ + η) =
-      Section1.scalarProduct G φ ψ + Section1.scalarProduct G φ η := by
-  simp [Section1.scalarProduct, mul_add, Finset.sum_add_distrib]
-
-private theorem scalarProduct_sub_right_pf77
-    {G : Type*} [Group G] [Finite G]
-    (φ ψ η : Section1.ClassFunction G) :
-    Section1.scalarProduct G φ (ψ - η) =
-      Section1.scalarProduct G φ ψ - Section1.scalarProduct G φ η := by
-  rw [sub_eq_add_neg, scalarProduct_add_right_pf77]
-  have hneg : Section1.scalarProduct G φ (-η) = -Section1.scalarProduct G φ η := by
-    simp [Section1.scalarProduct, Finset.sum_neg_distrib]
-  rw [hneg]
-  ring
-
-private theorem dadeProjectionOn_CFon_pf77
-    {G : Type u} [Group G] [Finite G]
-    {A : Set G} {L : Subgroup G} {H : G → Subgroup G}
-    (h : Section2.Hypothesis2 A L H) (hAL : ∀ a ∈ A, a ∈ L)
-    (χ : Section1.ClassFunction G) (hχclass : Section1.IsClassFunction χ) :
-    Section2.CFOn L A (dadeProjectionOn A L H χ) := by
-  constructor
-  · intro x a
-    have hxAiff : ((x * a * x⁻¹ : L) : G) ∈ A ↔ (a : G) ∈ A := by
-      have hxAiff' := h.L_le_normalizer x.2 (a : G)
-      change (↑x * ↑a * (↑x)⁻¹ : G) ∈ A ↔ (↑a : G) ∈ A at hxAiff'
-      exact hxAiff'
-    by_cases ha : (a : G) ∈ A
-    · have hxa : ((x * a * x⁻¹ : L) : G) ∈ A := hxAiff.2 ha
-      have hxa' : (↑x * ↑a * (↑x)⁻¹ : G) ∈ A := by
-        simpa using hxa
-      simp [dadeProjectionOn, hxa', ha, dadeProjection]
-      exact Section2.dadeAveragingFunction_isClassFunction_on_A A L H h hAL χ hχclass a ha x
-    · have hxa : ((x * a * x⁻¹ : L) : G) ∉ A := fun hmem => ha (hxAiff.1 hmem)
-      have hxa' : (↑x * ↑a * (↑x)⁻¹ : G) ∉ A := by
-        simpa using hxa
-      simp [dadeProjectionOn, hxa', ha]
-  · intro a ha
-    simp [dadeProjectionOn, ha]
-
 public theorem inducedFamilyEnumeration_induced_irreducible_pf77
     {G : Type u} [Group G] [Finite G]
     {A : Set G} {L H : Subgroup G} {K : G → Subgroup G}
@@ -176,11 +130,11 @@ public theorem projectionBasisPackage_CFon_of_inducedFamilyEnumeration_pf77
         exact hlH hl
       have hζi_zero : ζ (Fin.succ i) l = 0 := by
         rw [hζi]
-        exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+        exact Section1.inducedClassFunction_eq_zero_of_not_mem
           (H.subgroupOf L) θi hlHsub
       have hζ0_zero : ζ 0 l = 0 := by
         rw [hζ0]
-        exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+        exact Section1.inducedClassFunction_eq_zero_of_not_mem
           (H.subgroupOf L) θ0 hlHsub
       simp [Pi.sub_apply, hζi_zero, hζ0_zero]
 
@@ -332,7 +286,7 @@ public theorem projectionBasisPackage_diagonal_of_inducedFamilyEnumeration_pf77
     have hval : 0 = j.val + 1 := by
       simpa using congrArg Fin.val h
     omega
-  rw [Section5.scalarProduct_sub_left, Section1.scalarProduct_smul_left, h0j,
+  rw [Section5.scalarProduct_sub_left_pf53, Section1.scalarProduct_smul_left, h0j,
     mul_zero, sub_zero]
   by_cases hij : i = j
   · subst j
@@ -689,7 +643,7 @@ public theorem CFOn_eq_inv_relIndex_smul_induced_restriction_source_bridge_pf77
     have hind0 :
         Section1.inducedCF (H.subgroupOf L)
           (Section1.subgroupRestriction (H.subgroupOf L) φ) y = 0 := by
-      exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+      exact Section1.inducedClassFunction_eq_zero_of_not_mem
         (H.subgroupOf L) (Section1.subgroupRestriction (H.subgroupOf L) φ) hyH
     simp [hφy, hind0]
 
@@ -862,13 +816,6 @@ public theorem projectionBasisPackage_detection_of_inducedFamilyEnumeration_sour
       (ζ := ζ) (d := d) h76orig henum φA ⟨hφA_class, hφA_supp⟩ horthA x hxA
   simpa [φA, hxA] using hzeroA
 
-private theorem scalarProduct_self_eq_cfNormSq_pf77
-    {G : Type*} [Group G] [Finite G]
-    (φ : Section1.ClassFunction G) :
-    Section1.scalarProduct G φ φ = (Section5.cfNormSq φ : ℂ) := by
-  unfold Section5.cfNormSq Section1.scalarProduct
-  simp [Complex.mul_conj]
-
 private theorem character_value_one_star_pf77
     {G : Type u} [Group G] [Finite G]
     {χ : Section1.ClassFunction G} (hχ : Section1.IsCharacter χ) :
@@ -977,7 +924,7 @@ private theorem double_sum_sub_inv_mul_pf77
   intro j _hj
   ring
 
-private theorem projectionBasisPackage_normExpansion_of_inducedFamilyEnumeration_pf77
+public theorem projectionBasisPackage_normExpansion_of_inducedFamilyEnumeration_pf77
     {G : Type u} [Group G] [Finite G]
     {A : Set G} {L H : Subgroup G} {K : G → Subgroup G}
     {T : Finset (Section1.ClassFunction L)} {n : ℕ}
@@ -1032,7 +979,7 @@ private theorem projectionBasisPackage_normExpansion_of_inducedFamilyEnumeration
       exact hxH hx
     dsimp [ζtail]
     rw [hζ]
-    exact Section1.inducedClassFunction_eq_zero_of_not_mem_of_normal
+    exact Section1.inducedClassFunction_eq_zero_of_not_mem
       (H.subgroupOf L) θ hxHsub
   have hζone : ∀ j : Fin n, star (ζtail j 1) = ζtail j 1 := by
     intro j
@@ -1071,7 +1018,7 @@ private theorem projectionBasisPackage_normExpansion_of_inducedFamilyEnumeration
   have hidentity := weighted_sum_identity_term_pf77 b ζtail hζone
   calc
     (Section5.cfNormSq f : ℂ) = Section1.scalarProduct L f f := by
-      rw [scalarProduct_self_eq_cfNormSq_pf77]
+      rw [Section5.scalarProduct_self_eq_cfNormSq]
     _ = Section1.scalarProduct L approx approx -
           (Nat.card L : ℂ)⁻¹ * (approx 1 * star (approx 1)) := hrestrict
     _ = (∑ i : Fin n, ∑ j : Fin n,
@@ -1116,32 +1063,6 @@ private theorem projectionBasisPackage_normExpansion_of_inducedFamilyEnumeration
                 intro j _hj
                 simp [D, ζtail, b, div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm]
 
-public theorem projectionBasisPackage_normExpansion_of_inducedFamilyEnumeration_source_bridge
-    {G : Type u} [Group G] [Finite G]
-    {A : Set G} {L H : Subgroup G} {K : G → Subgroup G}
-    {T : Finset (Section1.ClassFunction L)} {n : ℕ}
-    {ζ : Fin (n + 1) → Section1.ClassFunction L} {d : Fin n → ℂ}
-    (h76 : hypothesis_7_6_statement A L H K T)
-    (henum : inducedFamilyEnumeration T ζ d) :
-    ∀ c : Fin n → ℂ,
-      (Section5.cfNormSq
-          ((by
-            classical
-            exact fun x : L =>
-              if (x : G) ∈ A then
-                ∑ i : Fin n,
-                  (star (c i) / (Section5.cfNormSq (ζ (Fin.succ i)) : ℂ)) *
-                    ζ (Fin.succ i) x
-              else 0) : Section1.ClassFunction L) : ℂ) =
-        ∑ i : Fin n, ∑ j : Fin n,
-          (star (c i) * c j) /
-            ((Section5.cfNormSq (ζ (Fin.succ i)) : ℂ) *
-              (Section5.cfNormSq (ζ (Fin.succ j)) : ℂ)) *
-            (Section1.scalarProduct L (ζ (Fin.succ i)) (ζ (Fin.succ j)) -
-              (ζ (Fin.succ i) 1 * ζ (Fin.succ j) 1) /
-                ((H.relIndex L : ℂ) * (Nat.card H : ℂ))) := by
-  exact projectionBasisPackage_normExpansion_of_inducedFamilyEnumeration_pf77 h76 henum
-
 public theorem projectionBasisPackage_tail_of_inducedFamilyEnumeration_source_bridge
     {G : Type u} [Group G] [Finite G]
     {A : Set G} {L H : Subgroup G} {K : G → Subgroup G}
@@ -1173,7 +1094,7 @@ public theorem projectionBasisPackage_tail_of_inducedFamilyEnumeration_source_br
                 ((H.relIndex L : ℂ) * (Nat.card H : ℂ)))) := by
   exact ⟨
     projectionBasisPackage_detection_of_inducedFamilyEnumeration_source_bridge h76 henum,
-    projectionBasisPackage_normExpansion_of_inducedFamilyEnumeration_source_bridge h76 henum⟩
+    projectionBasisPackage_normExpansion_of_inducedFamilyEnumeration_pf77 h76 henum⟩
 
 public theorem projectionBasisPackage_of_inducedFamilyEnumeration_source_bridge
     {G : Type u} [Group G] [Finite G]
@@ -1219,7 +1140,7 @@ public theorem theorem_7_7
   let approx : Section1.ClassFunction L :=
     ∑ i : Fin n, b i • ζ (Fin.succ i)
   have hρCF : Section2.CFOn L A ρ :=
-    dadeProjectionOn_CFon_pf77 h71 hAL χ hχclass
+    dadeProjectionOn_CFon_pf72 h71 hAL χ hχclass
   have hcoeffL :
       ∀ i : Fin n, c i = Section1.scalarProduct L (ψ i) ρ := by
     intro i
@@ -1295,7 +1216,7 @@ public theorem theorem_7_7
   have horthDiff :
       ∀ j : Fin n, Section1.scalarProduct L (ψ j) (ρ - approx) = 0 := by
     intro j
-    rw [scalarProduct_sub_right_pf77, ← hcoeffL j, hspApprox j]
+    rw [Section12.scalarProduct_sub_right_pf12, ← hcoeffL j, hspApprox j]
     simp
   have hpointOn : ∀ x : L, (x : G) ∈ A → ρ x = approx x := by
     intro x hx

@@ -8,15 +8,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
 
 open CFSG.Open
 
-theorem isComponent_subgroupOf_of_isComponentOf' {S : Type*} [Group S] {C L : Subgroup S}
-    (h : IsComponentOf L C) : CFSG.IsComponent (L.subgroupOf C) := by
-  rw [CFSG.isComponent_iff_open]
-  refine ⟨le_top, ?_, ?_⟩
-  · have h1 := h.2.1.comap C.subtype
-    rwa [show C.comap C.subtype = ⊤ from Subgroup.subgroupOf_self (H := C)] at h1
-  · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
-      (Subgroup.subgroupOfEquivOfLe h.1).symm h.2.2
-
 theorem glaLayer_le_map_layer {S : Type*} [Group S] (C : Subgroup S) :
     GLALayer C ≤ (CFSG.layer ↥C).map C.subtype := by
   refine sSup_le fun L hL => ?_
@@ -24,7 +15,7 @@ theorem glaLayer_le_map_layer {S : Type*} [Group S] (C : Subgroup S) :
   rw [← Subgroup.map_subgroupOf_eq_of_le hLC]
   refine Subgroup.map_mono ?_
   rw [CFSG.layer.eq_sSup]
-  exact le_sSup (isComponent_subgroupOf_of_isComponentOf' hL)
+  exact le_sSup (Dickson.Sec6.SsOrth.isComponent_subgroupOf_of_open hL)
 
 theorem map_layer_le_layer_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
     (CFSG.layer A).map (e : A →* B) ≤ CFSG.layer B := by

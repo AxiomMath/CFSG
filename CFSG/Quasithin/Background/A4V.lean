@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A4Aut
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,24 +14,15 @@ variable {G : Type*} [Group G]
 
 namespace A4
 
-theorem centerOf_le (R : Subgroup G) : centerOf R ≤ R := inf_le_left
-
 theorem centerOf_le_centralizer (R : Subgroup G) :
     centerOf R ≤ Subgroup.centralizer (R : Set G) := inf_le_right
 
-theorem omegaOneCenterOf_le_centerOf (R : Subgroup G) : omegaOneCenterOf R ≤ centerOf R :=
-  (Subgroup.closure_le _).mpr fun _ hx => hx.1
-
 theorem omegaOneCenterOf_le (R : Subgroup G) : omegaOneCenterOf R ≤ R :=
-  (omegaOneCenterOf_le_centerOf R).trans (centerOf_le R)
-
-theorem sq_eq_one_of_mem_omegaOneCenterOf {R : Subgroup G} {z : G} (hz : z ∈ omegaOneCenterOf R) :
-    z ^ 2 = 1 :=
-  sq_eq_one_of_mem_omegaOneCenter R hz
+  (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le R).trans (centerOf_le R)
 
 theorem mul_comm_of_mem_omegaOneCenterOf {R : Subgroup G} {x y : G}
     (hx : x ∈ omegaOneCenterOf R) (hy : y ∈ omegaOneCenterOf R) : x * y = y * x :=
-  (Subgroup.mem_centralizer_iff.mp (centerOf_le_centralizer R (omegaOneCenterOf_le_centerOf R hx))
+  (Subgroup.mem_centralizer_iff.mp (centerOf_le_centralizer R (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le R hx))
     y (omegaOneCenterOf_le R hy)).symm
 
 theorem normalizer_le_normalizer_centerOf (R : Subgroup G) :
@@ -165,7 +157,7 @@ theorem pCoreOf_le_centralizer_VY (X : Subgroup G) :
     pCoreOf 2 X ≤ Subgroup.centralizer (VY X : Set G) := by
   have h1 : VY X ≤ Subgroup.centralizer (pCoreOf 2 X : Set G) :=
     ((VYR_le_omegaOneCenterOf (isSignalizer_pCoreOf X)).trans
-      (omegaOneCenterOf_le_centerOf _)).trans (centerOf_le_centralizer _)
+      (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _)).trans (centerOf_le_centralizer _)
   exact Subgroup.le_centralizer_iff.mp h1
 
 end A4
@@ -202,7 +194,7 @@ theorem a4_8_3 (h : A48Hyp X M R S) :
   have hVS_le := VYR_le_inf hSN
   have hVR_le := VYR_le_inf hRN
   have hΩS_cent : omegaOneCenterOf S ≤ Subgroup.centralizer (S : Set G) :=
-    (omegaOneCenterOf_le_centerOf S).trans (centerOf_le_centralizer S)
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le S).trans (centerOf_le_centralizer S)
   have hVS_R : VYR X S ≤ omegaOneCenterOf R := by
     intro v hv
     have hvS := (hVS_le hv).2
@@ -228,7 +220,7 @@ theorem a4_8_4 (h : A48Hyp X M R S) :
   have hXX := h.xclass.2.1
   have hSN := isSignalizer_normalizer hXX h.subnormal h.signalizerS
   have hO2 : IsSignalizer M X (pCoreOf 2 X) :=
-    ⟨(pCoreOf_le 2 X).trans (subnormal_le h.subnormal), pCoreOf_isPGroup 2 X,
+    ⟨(pCoreOf_le 2 X).trans (IsSubnormal.le h.subnormal), pCoreOf_isPGroup 2 X,
       le_normalizer_pCoreOf 2 X⟩
   have hVS : VYR X S ≤ pCoreOf 2 X :=
     calc VYR X S = ⁅VYR X S, X⁆ := VYR_eq_commutator hXX hSN
@@ -260,7 +252,7 @@ theorem a4_8_5 (h : A48Hyp X M R S) : VYR X S ≠ ⊥ ↔ VY X ≠ ⊥ := by
       exact ⟨k, by rw [show s ^ 2 ^ k = 1 from congrArg Subtype.val hk]; exact Subgroup.one_mem _⟩
     have hXV := thompson_axb ((pCoreOf_isPGroup 2 X).to_le (VY_le_pCoreOf X)) hXX
       (normalizer_VY X)
-      (fun s hs => mem_normalizer_commutator
+      (fun s hs => mem_normalizer_commutator'
         (normalizer_le_normalizer_omegaOneCenterOf _
           (normalizer_le_normalizer_pCoreOf 2 X (hSN.1 hs))) (hSN.1 hs))
       hS2 ((a4_2_3 hXX h.subnormal h.signalizerS).trans (pCoreOf_le_centralizer_VY X)) hfix
@@ -271,7 +263,7 @@ theorem a4_8_5 (h : A48Hyp X M R S) : VYR X S ≠ ⊥ ↔ VY X ≠ ⊥ := by
 theorem a4_9 (hXc : IsXClass X) (hXM : IsSubnormal X M) :
     ⁅omegaOneCenterOf (pCoreOf 2 M), X⁆ ≠ ⊥ ↔ ⁅omegaOneCenterOf (pCoreOf 2 X), X⁆ ≠ ⊥ := by
   have hS : IsSignalizer M X (pCoreOf 2 M) :=
-    ⟨pCoreOf_le 2 M, pCoreOf_isPGroup 2 M, (subnormal_le hXM).trans (le_normalizer_pCoreOf 2 M)⟩
+    ⟨pCoreOf_le 2 M, pCoreOf_isPGroup 2 M, (IsSubnormal.le hXM).trans (le_normalizer_pCoreOf 2 M)⟩
   exact a4_8_5 (A48Hyp.of_self hXc hXM hS (pCoreOf_le_of_subnormal 2 hXM))
 
 namespace A4
@@ -311,7 +303,7 @@ theorem a4_10_1 {X Y T : Subgroup G} (h : A410Hyp X Y T) :
     IsMaxSignalizer ((Y ⊔ T) ⊓ Subgroup.normalizer (X : Set G)) X
       (centralizerSection T X (pCoreOf 2 X)) := by
   have hXM : IsSubnormal X ((Y ⊔ T) ⊓ Subgroup.normalizer (X : Set G)) :=
-    subnormal_of_normal (le_inf (h.xy.trans le_sup_left) Subgroup.le_normalizer)
+    A3.subnormal_of_normal (le_inf (h.xy.trans le_sup_left) Subgroup.le_normalizer)
       (Subgroup.normal_subgroupOf_of_le_normalizer inf_le_right)
   rw [A4.centralizerSection_eq_inf (le_sup_right : T ≤ Y ⊔ T)]
   refine (a4_2_4 h.xclass.2.1 hXM _).mpr ?_
@@ -365,13 +357,13 @@ theorem a4_10_3 {X Y T : Subgroup G} (h : A410Hyp X Y T) (hf : IsXf X) : IsXf Y 
   set P := pCoreOf 2 K with hP
   have hmax := a4_10_1 h
   have hXM : IsSubnormal X ((Y ⊔ T) ⊓ Subgroup.normalizer (X : Set G)) :=
-    subnormal_of_normal (le_inf (h.xy.trans le_sup_left) Subgroup.le_normalizer)
+    A3.subnormal_of_normal (le_inf (h.xy.trans le_sup_left) Subgroup.le_normalizer)
       (Subgroup.normal_subgroupOf_of_le_normalizer inf_le_right)
   have hVS : VYR X S ≠ ⊥ :=
     (a4_8_5 (A48Hyp.of_self h.xclass hXM hmax.1
       (pCoreOf_le_of_isMaxSignalizer_of_subnormal h.xclass.2.1 hXM hmax))).mpr hf.2
   have hYK : IsSubnormal Y K :=
-    subnormal_of_normal le_sup_left
+    A3.subnormal_of_normal le_sup_left
       (Subgroup.normal_subgroupOf_of_le_normalizer
         (sup_le Subgroup.le_normalizer h.normalizes))
   have hPsig : IsSignalizer K Y P :=
@@ -389,3 +381,29 @@ theorem a4_10_3 {X Y T : Subgroup G} (h : A410Hyp X Y T) (hf : IsXf X) : IsXf Y 
 end Finite
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.SmithC27
+open CFSG.Open
+open CFSG.LieType.BorelTits
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem le_normalizer_omegaOneCenterOf_pCoreOf (X : Subgroup G) :
+    X ≤ Subgroup.normalizer (omegaOneCenterOf (pCoreOf 2 X) : Set G) :=
+  (le_normalizer_pCoreOf 2 X).trans (A4.normalizer_le_normalizer_omegaOneCenterOf _)
+
+end CFSG.Quasithin.SmithC27
+
+namespace CFSG.Quasithin.S153D
+open CFSG.Open
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {I : Subgroup G}
+
+omit [Finite G] in
+public theorem charTwo_of_le {I X : Subgroup G} (hI : CharTwo I) (hXI : X ≤ I) (hOX : pCoreOf 2 I ≤ X) :
+    CharTwo X := CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hI hXI hOX
+
+end CFSG.Quasithin.S153D

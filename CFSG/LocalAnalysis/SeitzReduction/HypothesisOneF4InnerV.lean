@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneF4InnerVBasic
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneF4Inner
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -93,7 +95,7 @@ theorem f4_row_of [Finite K] [CharP K 2] (L : List ℕ) (c : ℕ → K) {v : ℕ
     (E.map fun m => c m.1 ^ m.2.1 * v m.2.2.1 ^ m.2.2.2).sum = 0 := by
   rw [Bool.and_eq_true, beq_iff_eq] at hok
   rw [← hok.2]
-  rw [← list_prod_map_filter_of_eq_one f4PosList (fun i => decide (i ∉ L.take n)) _
+  rw [← classDescent_prod_map_filter f4PosList (fun i => decide (i ∉ L.take n)) _
     (fun i _ hi => by
       simp only [decide_eq_false_iff_not, not_not] at hi
       rw [hD i hi, f4x_zero])] at hcomm
@@ -210,7 +212,7 @@ theorem sq_eq_one_of_commute_classV [Finite K] [CharP K 2] {z : ModGL .F4 K}
       (24 ≤ i ∧ i ≤ 47) ∧ (24 ≤ j ∧ j ≤ 47) ∧
         (i ≠ j → (f4OddCommutatorFactors.lookup (i, j)).getD [] = []) := by
     decide +kernel
-  rw [← list_prod_map_filter_of_eq_one f4PosList
+  rw [← classDescent_prod_map_filter f4PosList
     (fun i => decide (i ∈ ([41, 43, 44, 45, 46, 47] : List ℕ))) _
     (fun i hi hne => by rw [h0 i (hcover i hi hne), f4x_zero]),
     show f4PosList.filter (fun i => decide (i ∈ ([41, 43, 44, 45, 46, 47] : List ℕ))) =
@@ -343,7 +345,7 @@ theorem innerCentralizerCriterion_F4_v_of_le {f : ℕ} (hf : 1 ≤ f) [Finite K]
         (pinnedX_mem_adjointGroup _ _)⟩ : adjointGroup .F4 K) := by
   have : CharP K ReeTag.F4.prime := ‹CharP K 2›
   refine innerCentralizerCriterion_of_pointwise
-    (CFSG.ComponentClassification.UnbalancedCatalog.conj_injective center_adjointGroup_eq_bot)
+    (conj_injective_of_center_bot center_adjointGroup_eq_bot)
     (V := (heightSeries .F4 K 3).subgroupOf (adjointGroup .F4 K))
     (fun x hx => hodd x (Subgroup.mem_subgroupOf.1 hx)) fun β hβ => ?_
   obtain ⟨-, hnf, -⟩ := even_F4_exact_automorphism_normal_form hf K hK

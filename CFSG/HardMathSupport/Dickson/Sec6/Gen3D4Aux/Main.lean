@@ -5,6 +5,9 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Gen3D4Aux.Build
 public import CFSG.HardMathSupport.Dickson.Sec6.Gen3D4Aux.SylowSpec
 public import CFSG.HardMathSupport.Dickson.Sec6.Gen3D4Aux.GenSpec
 public import CFSG.HardMathSupport.Dickson.Sec6.Gen3D4Aux.Cover
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -37,28 +40,6 @@ theorem exists_pow_four_ne {k : Type} [Field k] [Finite k] (hk : Nat.card k = 4 
     simp [p, Polynomial.coeff_X_pow, Polynomial.coeff_X]
   rw [hp] at h4
   simp at h4
-
-theorem eq_one_of_conj_eq_one' {C : Type*} [Group C] (hZ : Subgroup.center C = ⊥) {g : C}
-    (h : (MulAut.conj g : MulAut C) = 1) : g = 1 := by
-  have hc : g ∈ Subgroup.center C := Subgroup.mem_center_iff.2 fun y => by
-    have := congrArg (fun φ : MulAut C => φ y) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.1 this).symm
-  rw [hZ] at hc
-  exact hc
-
-theorem isElemAbelian_map {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (_hf : Function.Injective f) {p : ℕ} {B : Subgroup G} (hB : IsElemAbelian p B) :
-    IsElemAbelian p (B.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨z, hz, hzb⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    have h := congrArg Subtype.val (hB.1.is_comm.comm ⟨x, hx⟩ ⟨z, hz⟩)
-    simp only [Subgroup.coe_mul] at h ⊢
-    rw [← hxa, ← hzb, ← map_mul, ← map_mul, h]
-  · obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hy
-    rw [← map_pow, hB.2 x hx, map_one]
 
 theorem exists_conj_le_sylow {X : Type*} [Group X] [Finite X] (P0 : Sylow 3 X) (A : Subgroup X)
     (hA : IsElemAbelian 3 A) : ∃ g : X, A.map (MulAut.conj g).toMonoidHom ≤ (P0 : Subgroup X) := by
@@ -122,12 +103,12 @@ theorem genBelow_C0 {kf : Type} [Field kf] [Finite kf] [CharP kf 2] (σ : kf ≃
     subst hj0
     refine ⟨rfl, ?_⟩
     rw [pow_zero, mul_one] at h
-    exact eq_one_of_conj_eq_one' hZC h
+    exact eq_one_of_conj_eq_one hZC h
   have hconjinj : Function.Injective
       (MulAut.conj : ↥(graphFixedRootGroup TwistTag.D4 kf σ.toRingHom) →* _) := by
     rw [injective_iff_map_eq_one]
     intro g hg
-    exact eq_one_of_conj_eq_one' hZC hg
+    exact eq_one_of_conj_eq_one hZC hg
   have hψCinj : Function.Injective (psiC σ e hC0) := by
     rw [← MonoidHom.ker_eq_bot_iff]
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (psiC σ e hC0).ker with h | h
@@ -146,7 +127,7 @@ theorem genBelow_C0 {kf : Type} [Field kf] [Finite kf] [CharP kf 2] (σ : kf ≃
     intro g
     have h1 := psiC_fieldActor σ hk hσ e hC0 σ g
     show (psiC σ e hC0 (fieldActor (t := TwistTag.D4) σ σ g) : Matrix (Fin 8) (Fin 8) GF64) = _
-    rw [h1, CFSG.AGLEmbedding.ChevOuterD48.coe_map_gl]
+    rw [h1, coe_map_gl]
     congr 1
     funext x
     show e (σ (e.symm x)) = frobF x
@@ -186,8 +167,8 @@ theorem genBelow_C0 {kf : Type} [Field kf] [Finite kf] [CharP kf 2] (σ : kf ≃
     rw [← hmapH] at hc
     obtain ⟨c', hc', hcc⟩ := hc
     exact (hψCinj hcc) ▸ hc'
-  have hI := gen_checkI
-  have hII := gen_checkII
+  have hI := Certificates.certificate17201
+  have hII := Certificates.certificate17202
   simp only [genCheckI, genCheckII, Bool.and_eq_true] at hI hII
   have hgen : ∀ c, c < 4 → GenBelow (R.Eg c) := by
     intro c hc
@@ -253,7 +234,7 @@ theorem genBelow_C0 {kf : Type} [Field kf] [Finite kf] [CharP kf 2] (σ : kf ≃
   have hv : (Nat.card (MulAut ↥(graphFixedRootGroup TwistTag.D4 kf σ.toRingHom))).factorization 3
       = 5 := by
     rw [hXcard, Nat.factorization_mul Nat.card_pos.ne' (by norm_num)]
-    simp only [Finsupp.add_apply, hv3]
+    simp only [add_apply, hv3]
     have h6 : (6 : ℕ).factorization 3 = 1 := by
       rw [show (6 : ℕ) = 2 * 3 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num)]
       simp [Nat.Prime.factorization Nat.prime_two, Nat.Prime.factorization Nat.prime_three]
@@ -265,7 +246,7 @@ theorem genBelow_C0 {kf : Type} [Field kf] [Finite kf] [CharP kf 2] (σ : kf ≃
   · intro A hA
     obtain ⟨g, hle⟩ := exists_conj_le_sylow P0 A hA
     have hEA : IsElemAbelian 3 (A.map (MulAut.conj g).toMonoidHom) :=
-      isElemAbelian_map _ (MulAut.conj g).injective hA
+      LocalAnalysis.UniquenessCase.UC22.uc22p20d_isElemAbelian_map _ (MulAut.conj g).injective hA
     obtain ⟨c, hc, g', hg'⟩ := hcover _ hle hEA
     refine ⟨R.Eg c, ⟨⟨c, hc⟩, rfl⟩, g' * g, ?_⟩
     rintro _ ⟨a, ha, rfl⟩

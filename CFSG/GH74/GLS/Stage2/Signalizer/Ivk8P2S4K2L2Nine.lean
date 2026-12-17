@@ -105,7 +105,7 @@ theorem kaL2_no_hyp_nine (hF : L2Field F) (e : K ≃* L2 F) (σ₀ : F ≃+* F)
   have hinn : ∀ e' ∈ P, e' ∈ innAut K := by
     intro e' he'
     obtain ⟨g, τ, hdec, hτord⟩ := kaL2_aut_decomp e e'
-    have hodd' := ka_odd_of_mem_pGroup hp hp2 hPp he'
+    have hodd' := odd_orderOf_of_isPGroup hp hp2 hPp he'
     have hτ1 : τ = 1 := kaL2_aut_nine h9 τ (Odd.of_dvd_nat hodd' hτord)
     have hmem : e' ∈ innDiagSub e := by
       rw [hdec, hτ1, map_one, mul_one]

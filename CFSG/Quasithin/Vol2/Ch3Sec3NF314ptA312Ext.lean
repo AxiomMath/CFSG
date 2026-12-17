@@ -14,14 +14,6 @@ namespace CFSG.Quasithin.H13.NF314ptA312
 open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Assembly.LowTwoRank CFSG.Quasithin.H13.InspA312
 open scoped Pointwise
 
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem surj_of_cover {Q : Type} [Group Q] {B L : Subgroup Q} (hBL : B ≤ L) (N : Subgroup ↥L)
     [N.Normal] (hcov : ∀ x : ↥L, ∃ b : ↥B, ∃ o ∈ N, x = Subgroup.inclusion hBL b * o) :
     Function.Surjective ((QuotientGroup.mk' N).comp (Subgroup.inclusion hBL) : ↥B →* ↥L ⧸ N) := by

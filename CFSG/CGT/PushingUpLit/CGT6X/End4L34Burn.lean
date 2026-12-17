@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6M.FiveYSide
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -132,9 +134,6 @@ theorem fixSub_inv (x : MulAut V) : fixSub x⁻¹ = fixSub x := by
 omit [Finite V] in
 theorem card_fixSub_inv (x : MulAut V) : Nat.card ↥(fixSub x⁻¹) = Nat.card ↥(fixSub x) := by
   rw [fixSub_inv]
-
-theorem pow_two_eq_inv {K : Type*} [Group K] {x : K} (h : x ^ 3 = 1) : x ^ 2 = x⁻¹ :=
-  eq_inv_of_mul_eq_one_left (by rw [← pow_succ]; exact h)
 
 theorem false_of_l34_config (hV : ∀ v : V, v ^ 2 = 1) {α β f₁ f₂ f₃ : MulAut V}
     (hα3 : α ^ 3 = 1) (hβ3 : β ^ 3 = 1) (hαβ : Commute α β)

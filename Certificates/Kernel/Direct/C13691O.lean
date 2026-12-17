@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeCharDataE8
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -237,7 +238,7 @@ theorem orbitCond3_of_treeAux3 {reps : List (List ℕ)} {E : List ℕ}
     set m := reflIdx3 ((negCartanRows τ).getD i []) (n / 3 ^ i % 3) n
     obtain ⟨hl, h3, h1⟩ := rowsOk3_spec hrows hi
     have hd : ∀ k, digits3 τ k = digR3 τ.rank k := fun k => digits3_eq_digR3 _ _
-    have hdi : (digits3 τ n).getD i 0 = n / 3 ^ i % 3 := getD_range_map' _ _ hi
+    have hdi : (digits3 τ n).getD i 0 = n / 3 ^ i % 3 := CFSG.getD_map_range _ _ hi
     have hdm : digits3 τ m = reflL (negCartanRows τ) i (digits3 τ n) := by
       rw [reflL, hdi, hd, hd, ← hl]
       exact digR3_reflIdx3 _ _ _

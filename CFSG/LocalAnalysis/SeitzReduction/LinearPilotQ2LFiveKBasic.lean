@@ -6,6 +6,8 @@ import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2Small
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 
@@ -19,21 +21,9 @@ open CFSG.SeitzReduction.RankOne (normal_of_isComponent_of_twoSmall card_le_two_
   quotientCenterAutHom quotientCenterAutHom_injective card_le_of_isPGroup_of_card_dvd
   card_eq_card_inf_centralizer_mul_card_range)
 
-theorem card_of_lieModel_PSL_three_two {X : Type} [Group X] (hX : LieModel X .PSL 3 2 1) :
-    Nat.card X = 168 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two (hX.statedClassicalModel (by decide))
-
-theorem nonempty_equiv_GL32_of_lieModel {X : Type} [Group X] (h : LieModel X .PSL 3 2 1) :
-    Nonempty (X ≃* CFSG.QuasithinUnique.Setup.Family.GL32) := by
-  rcases h with ⟨-, hc⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
-  · obtain ⟨-, K, hK, hKf, hcard, ⟨e⟩⟩ := hc
-    exact ⟨e.trans ((CFSG.QuasithinUnique.Setup.Family.statedProjSL_equiv_of_card_two 3 K
-      (by rw [hcard]; norm_num)).trans (CFSG.QuasithinUnique.Setup.Family.slEquivGL 3))⟩
-  all_goals exact absurd h0 (by norm_num)
-
 theorem card_mulAut_of_lieModel_PSL_three_two {X : Type} [Group X] (hX : LieModel X .PSL 3 2 1) :
     Nat.card (MulAut X) = 336 := by
-  obtain ⟨e⟩ := nonempty_equiv_GL32_of_lieModel hX
+  obtain ⟨e⟩ := LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hX
   rw [Nat.card_congr (MulAut.congr e).toEquiv, CFSG.LieType.SteinbergBR.AutGL32.card_mulAut_GL32]
 
 theorem fixedCentralizerTwoSmall_of_twoFree' {S : Type} [Group S] {σ : MulAut S}
@@ -87,19 +77,12 @@ theorem not_sixtyFour_dvd_card_fixedSubgroup_lThree {J : Type} [Group J] [Finite
   rw [hQ] at h1
   norm_num at h1
 
-theorem commutator_eq_self_of_isPerfect {G : Type*} [Group G] {D : Subgroup G}
-    (hD : Group.IsPerfect D) : ⁅D, D⁆ = D := by
-  have h2 := Subgroup.map_commutator (⊤ : Subgroup ↥D) ⊤ D.subtype
-  rw [← commutator_def, Group.IsPerfect.commutator_eq_top, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h2
-  exact h2.symm
-
 theorem le_of_isPerfect_of_index_dvd_two {G : Type*} [Group G] {D H : Subgroup G}
     (hD : Group.IsPerfect D) (hH : H.index ∣ 2) : D ≤ H := by
   rcases (Nat.dvd_prime Nat.prime_two).1 hH with h1 | h2
   · rw [Subgroup.index_eq_one.1 h1]
     exact le_top
-  · rw [← commutator_eq_self_of_isPerfect hD, Subgroup.commutator_le]
+  · rw [← RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hD, Subgroup.commutator_le]
     intro x _ y _
     have hx := Subgroup.mul_self_mem_of_index_two h2 x
     have hxy := Subgroup.mul_self_mem_of_index_two h2 (x⁻¹ * y)
@@ -162,27 +145,6 @@ theorem false_of_lThree_of_centralizer_eq_bot {C : Type} [Group C] [Finite C] {D
   rw [hcen, mem_bot] at haC
   rw [haC, orderOf_one] at ha
   exact absurd ha (by norm_num)
-
-theorem eq_commutator_of_isComponent_of_isQuasisimple {G : Type*} [Group G] [Finite G]
-    {B : Subgroup G} (hB : IsComponent B) (hq : IsQuasisimple (commutator G)) :
-    B = commutator G := by
-  have hc : IsComponent (commutator G) := ⟨hq, Subgroup.Normal.isSubnormal inferInstance⟩
-  rcases CFSG.LocalCores.distinct_components_commute hB hc with h | h
-  · exact h
-  · exfalso
-    have hBB : ⁅B, B⁆ = B := commutator_eq_self_of_isPerfect hB.1.1
-    have hBQ : B ≤ commutator G := by
-      rw [← hBB, _root_.commutator_def]
-      exact Subgroup.commutator_mono le_top le_top
-    have hBC : B ≤ centralizer (B : Set G) :=
-      (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h).trans (Subgroup.centralizer_le hBQ)
-    have hbot : B = ⊥ := by
-      rw [← hBB]
-      exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hBC
-    have hnt := CFSG.LocalCores.isQuasisimple_nontrivial hB.1
-    rw [hbot] at hnt
-    obtain ⟨x, y, hxy⟩ := hnt
-    exact hxy (Subsingleton.elim x y)
 
 noncomputable def commutatorSubgroupEquiv {G : Type*} [Group G] (H : Subgroup G) :
     commutator H ≃* (⁅H, H⁆ : Subgroup G) :=

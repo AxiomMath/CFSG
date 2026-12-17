@@ -20,59 +20,53 @@ namespace CertificateChecks.Batch5071
 
 set_option maxRecDepth 100000
 
-private theorem fam0_card_0 : fam0.card = 4 := by decide +kernel
+public theorem fam0_card_0 : fam0.card = 4 := by decide +kernel
 
-private theorem fam1_card_1 : fam1.card = 4 := by decide +kernel
+public theorem fam1_card_1 : fam1.card = 4 := by decide +kernel
 
-private theorem one_mem_n24L_2 : (1 : Perm (Fin 16)) ∈ n24L := by decide +kernel
+public theorem one_mem_n24L_2 : (1 : Perm (Fin 16)) ∈ n24L := by decide +kernel
 
-private theorem n24L_mul_chk_3 : mulClosedChkP n24L = true := by
-  rw [← map_cOf_ev n24L, mulClosedChkP_map_ev]
+public theorem n24L_mul_chk_3 : mulClosedChkP n24L = true := by
+  rw [← Gs03.map_ev_cOf n24L, mulClosedChkP_map_ev]
   decide +kernel
 
-private theorem n24L_inv_chk_4 : invClosedChkP n24L = true := by
-  rw [← map_cOf_ev n24L, invClosedChkP_map_ev]
+public theorem n24L_inv_chk_4 : invClosedChkP n24L = true := by
+  rw [← Gs03.map_ev_cOf n24L, invClosedChkP_map_ev]
   decide +kernel
 
-private theorem n24L_nodup_5 : n24L.Nodup := by
-  rw [← map_cOf_ev n24L, nodup_map_ev]
+public theorem n24L_nodup_5 : n24L.Nodup := by
+  rw [← Gs03.map_ev_cOf n24L, nodup_map_ev]
   decide +kernel
-
-private theorem n24L_length_6 : n24L.length = 24 := by decide +kernel
 
 private theorem one_mem_d8L_7 : (1 : Perm (Fin 16)) ∈ d8L := by decide +kernel
 
 private theorem d8L_mul_chk_8 : mulClosedChkP d8L = true := by
-  rw [← map_cOf_ev d8L, mulClosedChkP_map_ev]
+  rw [← Gs03.map_ev_cOf d8L, mulClosedChkP_map_ev]
   decide +kernel
 
 private theorem d8L_inv_chk_9 : invClosedChkP d8L = true := by
-  rw [← map_cOf_ev d8L, invClosedChkP_map_ev]
+  rw [← Gs03.map_ev_cOf d8L, invClosedChkP_map_ev]
   decide +kernel
 
 private theorem d8L_nodup_10 : d8L.Nodup := by
-  rw [← map_cOf_ev d8L, nodup_map_ev]
+  rw [← Gs03.map_ev_cOf d8L, nodup_map_ev]
   decide +kernel
 
-private theorem d8L_length_11 : d8L.length = 8 := by decide +kernel
-
-private theorem yHat_mem_n24L_12 : yHat ∈ n24L := by decide +kernel
-
-private theorem wHat_mem_n24L_13 : wHat ∈ n24L := by decide +kernel
+public theorem wHat_mem_n24L_13 : wHat ∈ n24L := by decide +kernel
 
 private theorem yHat_mem_d8L_14 : yHat ∈ d8L := by decide +kernel
 
-private theorem d8L_sub_n24L_chk_15 : d8L.all (fun d => decide (d ∈ n24L)) = true := by
+public theorem d8L_sub_n24L_chk_15 : d8L.all (fun d => decide (d ∈ n24L)) = true := by
   decide +kernel
 
-private theorem v4L_sub_d8L_chk_16 : v4L.all (fun v => decide (v ∈ d8L)) = true := by
+public theorem v4L_sub_d8L_chk_16 : v4L.all (fun v => decide (v ∈ d8L)) = true := by
   decide +kernel
 
-private theorem v4L_normal_chk_17 :
+public theorem v4L_normal_chk_17 :
     n24L.all (fun m => v4L.all fun v => decide (m * v * m⁻¹ ∈ v4L)) = true := by
   decide +kernel
 
-private theorem cHat_v4L_chk_18 : v4L.all (fun v => decide (cHat * v * cHat⁻¹ ∈ v4L)) = true := by
+public theorem cHat_v4L_chk_18 : v4L.all (fun v => decide (cHat * v * cHat⁻¹ ∈ v4L)) = true := by
   decide +kernel
 
 private theorem cHat_not_mem_n24L_19 : cHat ∉ n24L := by decide +kernel
@@ -99,7 +93,7 @@ private theorem actF_gTw_chk_28 :
     (List.finRange 16).all (fun i => decide (actF gTw i = twPerm i)) = true := by
   decide +kernel
 
-private theorem n24_enum_29 : allQ2 gN n24Entry = true := by
+public theorem n24_enum_29 : allQ2 gN n24Entry = true := by
   rw [allQ2_eq]
   simp only [n24Entry_ev G72TabK G72K]
   obtain ⟨hG, hM⟩ := g72Pin G72PinK
@@ -141,36 +135,36 @@ private theorem n24_gen_hyps_fam1_31 : ∃ m : Perm (Fin 16), IsLin16 m ∧ Qpl.
   exact ⟨twPerm * n24L.getD 6 1 * twPerm⁻¹, isLin16_of_chk (by decide +kernel), by decide +kernel,
     by decide +kernel, by decide +kernel, fun V hV => ⟨hy V hV, hw V hV, hm V hV⟩⟩
 
-private theorem Qpl_mem_fam0_36 : Qpl ∈ fam0 := by decide +kernel
+public theorem Qpl_mem_fam0_36 : Qpl ∈ fam0 := by decide +kernel
 
-private theorem Qpl_mem_fam1_37 : Qpl ∈ fam1 := by decide +kernel
+public theorem Qpl_mem_fam1_37 : Qpl ∈ fam1 := by decide +kernel
 
-private theorem G72L_length_38 : G72L.length = 72 := by
+public theorem G72L_length_38 : G72L.length = 72 := by
   rw [G72L_eq, List.length_map]
   exact (G72tab_facts G72TabK).1
 
-private theorem G72L_nodup_39 : G72L.Nodup := by
+public theorem G72L_nodup_39 : G72L.Nodup := by
   rw [G72L_eq, nodup_map_ev]
   exact (G72tab_facts G72TabK).2.1
 
-private theorem one_mem_G72L_40 : (1 : Perm (Fin 16)) ∈ G72L := by
+public theorem one_mem_G72L_40 : (1 : Perm (Fin 16)) ∈ G72L := by
   rw [G72L_eq, one_eq_ev, mem_map_ev]
   exact (G72tab_facts G72TabK).2.2.1
 
-private theorem G72L_mul_chk_41 : mulClosedChkP G72L = true := by
+public theorem G72L_mul_chk_41 : mulClosedChkP G72L = true := by
   rw [G72L_eq, mulClosedChkP_map_ev]
   exact G72C_mul G72TabK
 
-private theorem G72L_inv_chk_42 : invClosedChkP G72L = true := by
+public theorem G72L_inv_chk_42 : invClosedChkP G72L = true := by
   rw [G72L_eq, invClosedChkP_map_ev]
   exact (G72chk_facts G72K).1
 
-private theorem G72L_facts_43 : G72L.all (fun m => linChk m && fam0Chk m) = true := by
+public theorem G72L_facts_43 : G72L.all (fun m => linChk m && fam0Chk m) = true := by
   rw [G72L_eq, List.all_map]
   simp only [Function.comp_def, linChk_ev, fam0Chk_ev]
   exact G72LinK
 
-private theorem fam_enum_44 : allQ2 gFam (famEntry G72L) = true := by
+public theorem fam_enum_44 : allQ2 gFam (famEntry G72L) = true := by
   rw [allQ2_eq]
   simp only [famEntry_eq G72TabK G72K]
   obtain ⟨hG, hM⟩ := g72Pin G72PinK
@@ -193,11 +187,11 @@ private theorem cHat_mem_G72L_46 : cHat ∈ G72L := by
   rw [G72L_eq, e, mem_map_ev]
   exact (G72chk_facts G72K).2.2.2.2.1
 
-private theorem n24g_mem_47 : n24L.getD 6 1 ∈ n24L := by decide +kernel
+public theorem n24g_mem_47 : n24L.getD 6 1 ∈ n24L := by decide +kernel
 
-private theorem yHat_ne_one_48 : yHat ≠ 1 := by decide +kernel
+public theorem yHat_ne_one_48 : yHat ≠ 1 := by decide +kernel
 
-private theorem d8_enum_49 : n24L.all (fun b => n24L.all fun c => d8Chk b c) = true :=
+public theorem d8_enum_49 : n24L.all (fun b => n24L.all fun c => d8Chk b c) = true :=
   d8_enum_of n24TabK d8K
 
 end CertificateChecks.Batch5071

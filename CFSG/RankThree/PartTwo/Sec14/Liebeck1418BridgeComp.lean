@@ -9,6 +9,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LieType.Ree.SuzukiOrder
 public import CFSG.RankThree.PartTwo.Setup
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 
 public section
 
@@ -18,8 +19,7 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open CFSG.LocalCores (ComponentIndex)
 open CFSG.SignalizerFunctorTheorem.Nonsolvable (exists_perfect_isSubnormal_map_eq
   isPerfect_perfectResidual_map isSubnormal_perfectResidual_map map_perfectResidual_map
-  perfectResidual_map_eq_of_isPerfect isSolvable_solvableRadical solvableRadical_quotient
-  le_solvableRadical)
+  perfectResidual_map_eq_of_isPerfect isSolvable_solvableRadical solvableRadical_quotient)
 
 section Inner
 
@@ -28,9 +28,9 @@ variable {Q : Type} [Group Q] [Finite Q] {P : Type} [Group P]
 private noncomputable def compPerm (e : MulAut Q) : Equiv.Perm (ComponentIndex Q) where
   toFun K := ⟨K.1.map e.toMonoidHom, CFSG.LocalCores.isComponent_map_mulEquiv e K.2⟩
   invFun K := ⟨K.1.map e.symm.toMonoidHom, CFSG.LocalCores.isComponent_map_mulEquiv e.symm K.2⟩
-  left_inv K := Subtype.ext (CFSG.LocalCores.map_map_symm e K.1)
+  left_inv K := Subtype.ext (LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv e K.1)
   right_inv K := Subtype.ext (by
-    simpa only [MulEquiv.symm_symm] using CFSG.LocalCores.map_map_symm e.symm K.1)
+    simpa only [MulEquiv.symm_symm] using LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv e.symm K.1)
 
 private noncomputable def compPermHom : MulAut Q →* Equiv.Perm (ComponentIndex Q) where
   toFun := compPerm
@@ -135,7 +135,7 @@ private theorem exists_conj_of_perfect_action
         _ = y := by group
     calc y * z = z * (z⁻¹ * y * z) := by group
       _ = z * y := by rw [h2]
-  have hz1 := CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup Q hzc
+  have hz1 := Quasithin.G8.centralizer_generalizedFitting_le_fitting Q hzc
   rw [hF, Subgroup.mem_bot] at hz1
   have hxw : x = e⁻¹ * a * e := mul_inv_eq_one.mp hz1
   rw [MulAut.conj_apply]
@@ -147,17 +147,6 @@ end Inner
 section Components
 
 open CFSG.Blueprint
-
-private theorem five_dvd_card_of_suzukiModel {H : Type} [Group H]
-    {p f : ℕ} (h : SuzukiModel H p f) : 5 ∣ Nat.card H := by
-  obtain ⟨-, a, -, K, _, _, rfl, hcard, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hcard]
-  refine Dvd.dvd.mul_left ?_ _
-  have h1 : ((2 : ℕ) ^ (2 * a + 1)) ^ 2 = 4 * 16 ^ a := by
-    rw [← pow_mul, show (2 * a + 1) * 2 = 2 + 4 * a by ring, pow_add, pow_mul]
-    norm_num
-  rw [h1, Nat.dvd_iff_mod_eq_zero, Nat.add_mod, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 private theorem component_suzukiModel {X : Type} [Group X] [Finite X] (hX : SectionFourHyp X)
     (hSz : KFacts.KPSz) {D : Subgroup X} (hD3 : ¬ 3 ∣ Nat.card D)
@@ -199,7 +188,7 @@ private theorem card_componentIndex_le_three {X : Type} [Group X]
   refine hFour D (CFSG.solvableRadical ↥D) (fun i => (e i).1) (fun i => (e i).2)
     (fun i j h => e.injective (Subtype.ext h)) (fun i => (hdata i).1) (fun i => ?_) (fun i => ?_)
   · obtain ⟨-, -, f, hf⟩ := hdata i
-    exact five_dvd_card_of_suzukiModel hf
+    exact Sec16.KSL3PiNoSzProof.five_dvd_card_of_suzukiModel hf
   · obtain ⟨hs, -, f, hf⟩ := hdata i
     have := hs
     exact KFacts.two_dvd_card_of_suzukiModel hf
@@ -300,7 +289,7 @@ private theorem mem_radical_of_act_eq_one [Finite X] (K D : Subgroup X)
     calc g * q = (q * g * q⁻¹) * q := by rw [this]
       _ = q * g := by group
   have hz := hz _ _ h
-  have hle := le_solvableRadical
+  have hle := Timmesfeld.Bridge.le_solvableRadical'
     (inferInstance : (Subgroup.center (↥D ⧸ CFSG.solvableRadical ↥D)).Normal) inferInstance
   rw [solvableRadical_quotient] at hle
   exact (QuotientGroup.eq_one_iff d).mp (Subgroup.mem_bot.mp (hle hz))

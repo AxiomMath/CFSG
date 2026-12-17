@@ -5,7 +5,6 @@ public import CFSG.Open.StatedDefs
 import CFSG.ClassicalGroups.UnitaryFlag.SU3L2Subgroup
 import CFSG.ClassicalGroups.UnitaryFlag.StatedBridge
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts

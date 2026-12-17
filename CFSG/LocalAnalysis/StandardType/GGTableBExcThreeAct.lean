@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSylow
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -222,7 +224,7 @@ theorem ggExcToralRankInput_of_noOffender [Finite K] {p : ℕ} (hp : p.Prime)
   intro E hE hcard
   have : Finite (adjointGroup τ K) := generated_group_finite τ K
   obtain ⟨g, hg⟩ := TableBF4.exists_conj_le_of_not_dvd_index hp hidx
-    (TableB.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hcard' : Nat.card (E.map (MulAut.conj g).toMonoidHom) = Nat.card E :=
     Subgroup.card_map_of_injective (MulAut.conj g).injective
   refine ⟨g, ?_⟩
@@ -238,3 +240,58 @@ end Count
 end TableBExc
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.ExcFrames
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem torusAct_simple (τ : Tag) {p : ℕ} [NeZero p] (i : Fin τ.rank) (x : Fin τ.rank → ZMod p) :
+    TableBExc.torusAct τ p (simple τ i) x =
+      x - (∑ j, ((τ.cartan i j : ℤ) : ZMod p) * x j) • Pi.single i 1 := by
+  funext k
+  simp only [TableBExc.torusAct, simple_smul, reflect, TableBExc.redMod, TableBExc.liftMod,
+    Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  push_cast
+  simp only [ZMod.natCast_zmod_val]
+  congr 2
+  by_cases h : k = i
+  · subst h; simp
+  · simp [h]
+
+end CFSG.StandardType.ExcFrames
+
+namespace CFSG.StandardType.NoTvAut
+open CFSG.Blueprint.Chevalley
+variable {τ : Tag} {p : ℕ}
+
+public theorem redMod_add (v v' : Fin τ.rank → ℤ) :
+    TableBExc.redMod τ p (v + v') = TableBExc.redMod τ p v + TableBExc.redMod τ p v' := by
+  funext i
+  simp [TableBExc.redMod]
+
+end CFSG.StandardType.NoTvAut
+
+namespace CFSG.StandardType.TwE6SplitRootGen
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem torusAct_simple_eq {p : ℕ} [NeZero p] (i : Fin Tag.F4.rank)
+    (x : Fin Tag.F4.rank → ZMod p) :
+    TableBExc.torusAct .F4 p (simple Tag.F4 i) x =
+      x - (∑ j, ((Tag.F4.cartan i j : ℤ) : ZMod p) * x j) • Pi.single i 1 := by
+  funext k
+  simp only [TableBExc.torusAct, simple_smul, reflect, TableBExc.redMod, TableBExc.liftMod,
+    Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+  push_cast
+  simp only [ZMod.natCast_zmod_val]
+  congr 2
+  by_cases h : k = i
+  · subst h; simp
+  · simp [h]
+
+end CFSG.StandardType.TwE6SplitRootGen

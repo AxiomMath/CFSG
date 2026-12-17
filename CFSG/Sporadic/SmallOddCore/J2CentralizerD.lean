@@ -1,16 +1,14 @@
 module
 
-public import CFSG.Sporadic.SmallOddCore.J2LocalCheck
 public import CFSG.Sporadic.SmallOddCore.LocalSpec
 public import CFSG.Sporadic.Schreier.PairChain
 public import CFSG.Sporadic.Schreier.PairJ2Pairs
-public meta import CFSG.Sporadic.SmallOddCore.J2LocalCheck
 public meta import CFSG.Sporadic.Schreier.PairJ2Check
-public import Certificates.Certificate2233
 public import Certificates.Certificate2234
 public import CFSG.Sporadic.SmallOddCore.J2CentralizerDInputs
-public import Certificates.Certificate2277
-public import Certificates.Certificate2280
+import Certificates.Kernel.SporSch.Pair.J2Fib
+import Certificates.Kernel.Sporadic.OddCore.J2D2277
+import Certificates.Kernel.Sporadic.OddCore.J2LocF
 
 public section
 
@@ -21,18 +19,14 @@ open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.PairNative CFSG.Certificates
 open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 
 theorem j2_C1Gens_perm : ∀ g ∈ j2C1Gens, permOK 315 g = true := by
-  have := j2_DOK
+  have := CertificateChecks.KernelSpor.J2Loc.dok
   simp only [j2DOK, Bool.and_eq_true, List.all_eq_true] at this
   exact this.1.1.1.1.1.1.2
 
 theorem j2_DGens_perm : ∀ g ∈ j2DGens, permOK 315 g = true := by
-  have := j2_DOK
+  have := CertificateChecks.KernelSpor.J2Loc.dok
   simp only [j2DOK, Bool.and_eq_true, List.all_eq_true] at this
   exact this.1.1.1.1.1.2
-
-theorem j2_countCD :
-    countW (commW 315 (j2DGens.map natArr)) PairJ2.blocks [] = 12 :=
-  Certificates.certificate2277
 
 theorem commW_iff {n : ℕ} {gs : List (Array ℕ)} {ds : List (Equiv.Perm (Fin n))}
     (hgs : List.Forall₂ (CFSG.Monster.B.Co2.Rep n) gs ds) {w : List (Array ℕ)}
@@ -73,10 +67,10 @@ theorem j2_card_centralizer_D :
     exact List.forall₂_same.2 fun g hg =>
       co2Rep_natArr_iff.2 (rep_tp (hDp g hg))
   have hcount := card_eq_countW (f := commW 315 (j2DGens.map natArr))
-    (Pr := fun g => ∀ d ∈ j2DGens.map (tp 315), g * d = d * g) j2ChainArrays (by norm_num)
+    (Pr := fun g => ∀ d ∈ j2DGens.map (tp 315), g * d = d * g) CertificateChecks.KernelSporSch.PJ2Fib.arrs (by norm_num)
     PairJ2.chain_check.1 j2_groups (fun w g hw _ => commW_iff hgs hw)
   rw [show blocksOf 315 (rawLevels 315 j2StrongArrs PairJ2.baseArr) PairJ2.groups =
-    PairJ2.blocks from rfl, j2_countCD, ← j2P_eq_original] at hcount
+    PairJ2.blocks from rfl, CertificateChecks.KernelSpor.J2DCnt.facts2277, ← j2P_eq_original] at hcount
   have hcent : ∀ y : Equiv.Perm (Fin 315),
       y ∈ centralizer (genOf 315 j2DGens : Set (Equiv.Perm (Fin 315))) ↔
         ∀ d ∈ j2DGens.map (tp 315), y * d = d * y := by

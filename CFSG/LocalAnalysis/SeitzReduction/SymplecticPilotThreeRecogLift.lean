@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeRecogMain
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -19,41 +21,6 @@ section Generic
 theorem mul_inv_comm_of_central {E : Type*} [Group E] {b c : E} (hb : ∀ g, g * b = b * g) :
     b * c⁻¹ = c⁻¹ * b :=
   (hb c⁻¹).symm
-
-theorem commutatorElement_mul_of_central {E : Type*} [Group E] (c d a b : E)
-    (ha : ∀ g, g * a = a * g) (hb : ∀ g, g * b = b * g) : ⁅c * a, d * b⁆ = ⁅c, d⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc c * a * (d * b) * (c * a)⁻¹ * (d * b)⁻¹
-      = c * (a * (d * b * a⁻¹)) * c⁻¹ * (b⁻¹ * d⁻¹) := by group
-    _ = c * (d * b * a⁻¹ * a) * c⁻¹ * (b⁻¹ * d⁻¹) := by rw [← ha (d * b * a⁻¹)]
-    _ = c * d * (b * c⁻¹) * b⁻¹ * d⁻¹ := by group
-    _ = c * d * (c⁻¹ * b) * b⁻¹ * d⁻¹ := by rw [mul_inv_comm_of_central hb]
-    _ = c * d * c⁻¹ * d⁻¹ := by group
-
-theorem injective_of_section_of_isPerfect {E P : Type*} [Group E] [Group P] [Group.IsPerfect E]
-    (ρ : E →* P) (hker : ρ.ker ≤ center E) (s : P →* E) (hs : ∀ g, ρ (s g) = g) :
-    Function.Injective ρ := by
-  have hdec : ∀ x : E, (s (ρ x))⁻¹ * x ∈ center E := fun x => hker (by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, hs, inv_mul_cancel])
-  have hcomm : commutator E ≤ s.range := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    refine ⟨⁅ρ x, ρ y⁆, ?_⟩
-    set a := (s (ρ x))⁻¹ * x with ha
-    set b := (s (ρ y))⁻¹ * y with hb
-    have hx : x = s (ρ x) * a := by rw [ha, mul_inv_cancel_left]
-    have hy : y = s (ρ y) * b := by rw [hb, mul_inv_cancel_left]
-    have e1 : ∀ g, g * a = a * g := fun g => mem_center_iff.1 (hdec x) g
-    have e2 : ∀ g, g * b = b * g := fun g => mem_center_iff.1 (hdec y) g
-    calc s ⁅ρ x, ρ y⁆ = ⁅s (ρ x), s (ρ y)⁆ := map_commutatorElement s _ _
-      _ = ⁅s (ρ x) * a, s (ρ y) * b⁆ := (commutatorElement_mul_of_central _ _ _ _ e1 e2).symm
-      _ = ⁅x, y⁆ := by rw [← hx, ← hy]
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxs : x ∈ s.range := hcomm (by rw [Group.IsPerfect.commutator_eq_top]; exact mem_top x)
-  obtain ⟨p, rfl⟩ := hxs
-  rw [hs] at hx
-  rw [hx, map_one]
 
 end Generic
 
@@ -105,7 +72,7 @@ theorem exists_mulEquiv_of_spThreeLinearNormalized {e : L ≃* StatedSp 3 K} {t 
       (fun h' => absurd h'.1 (by norm_num)) (fun h' => hF3 h'.2)
   obtain ⟨s, hs⟩ := CFSG.LieType.Steinberg.CentralExt.SLClosed.sl_exists_section_of_separating
     (m := 3) (F := F) (by norm_num) hsep (π := ρ') hρ's hker'
-  have hinj : Function.Injective ρ' := injective_of_section_of_isPerfect ρ' hker' s hs
+  have hinj : Function.Injective ρ' := F4Pilot.injective_of_section_of_perfect ρ' hker' s hs
   set Φ := (MulEquiv.ofBijective ρ' ⟨hinj, hρ's⟩).symm with hΦ
   have hΦρ : ∀ y : centralizerPerfectCore (modelToG e (rootTorusSp K k)), Φ (ρ' y) = y :=
     fun y => by

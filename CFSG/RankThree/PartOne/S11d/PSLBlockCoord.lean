@@ -134,7 +134,8 @@ theorem mulVec_commutantUnitsToGL {n : ℕ} {K : Type} [Field K] (x : Module.End
   have h1 : Matrix.toLinAlgEquiv' (Matrix.toLinAlgEquiv'.symm (u : commutant x) :
       Matrix (Fin n) (Fin n) K) = ((u : commutant x) : Module.End K (Fin n → K)) :=
     AlgEquiv.apply_symm_apply _ _
-  rw [← Matrix.toLin'_apply, ← toLinAlgEquiv'_eq_toLin']
+  rw [← Matrix.mulVecLin_apply, ← Matrix.toLin'_apply', ← toLinAlgEquiv'_eq_toLin']
+
   exact congrArg (fun f : Module.End K (Fin n → K) => f v) h1
 
 theorem eq_one_of_apply_primary {n : ℕ} {K : Type} [Field K] [Finite K]

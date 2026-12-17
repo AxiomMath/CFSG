@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.AscEightFive
 public import CFSG.CGT.PushingUpLit.BHS.BlockStatements
 import CFSG.CGT.PushingUpLit.Glue.CStarBridge
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 

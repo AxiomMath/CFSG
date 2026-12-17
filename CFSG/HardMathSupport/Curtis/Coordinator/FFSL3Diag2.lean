@@ -40,27 +40,6 @@ theorem bm_dg (M : Matrix (Fin 2) (Fin 2) F) (g : GL (Fin 3) F) (w : (Fin 3 → 
     bm M (dg g w) = dg g (bm M w) :=
   blockSmul_dg _ _ _ _ g w
 
-theorem conj_mem_statedSL (g : GL (Fin 3) F) {γ : GL (Fin 3) F} (hγ : γ ∈ StatedSL 3 F) :
-    g * γ * g⁻¹ ∈ StatedSL 3 F := by
-  unfold StatedSL at hγ ⊢
-  induction hγ using Subgroup.closure_induction with
-  | mem x hx =>
-    apply Subgroup.subset_closure
-    have hx' : Matrix.GeneralLinearGroup.det x = 1 := Units.ext hx
-    have : Matrix.GeneralLinearGroup.det (g * x * g⁻¹) = 1 := by
-      rw [map_mul, map_mul, map_inv, hx', mul_one]
-      exact mul_inv_cancel _
-    exact congrArg Units.val this
-  | one => simp
-  | mul a b _ _ ha hb =>
-    have : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ ha hb
-  | inv a _ ha =>
-    have : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ ha
-
 theorem eq_zero_of_mulVec_eq_zero (h : GL (Fin 3) F) {x : Fin 3 → F}
     (hx : (h : Matrix (Fin 3) (Fin 3) F) *ᵥ x = 0) : x = 0 := by
   have := congrArg (fun y => ((h⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *ᵥ y) hx
@@ -120,10 +99,6 @@ theorem rep2_inv {p : MulAut V} {g : GL (Fin 3) F} {M : GL (Fin 2) F}
 
 end Coord
 
-theorem map_mem_commV_of_normalizes {K : Subgroup (MulAut V)} {p : MulAut V}
-    (hp : ∀ k ∈ K, p * k * p⁻¹ ∈ K) {u : V} (hu : u ∈ commV K) : p u ∈ commV K :=
-  CFSG.Quasithin.commV_apply_mem_of_normalizes hp hu
-
 theorem Coord.exists_rep2 (c : Coord K π) (hπ : Function.Surjective π) {p : MulAut V}
     {g : GL (Fin 3) F}
     (hconj : ∀ γ γ' : ↥(StatedSL 3 F), (γ' : GL (Fin 3) F) = g * (γ : GL (Fin 3) F) * g⁻¹ →
@@ -142,7 +117,7 @@ theorem Coord.exists_rep2 (c : Coord K π) (hπ : Function.Surjective π) {p : M
     rw [show p * k * p⁻¹ = (π γ' : MulAut V) from h1]
     exact (π γ').2
   have hmem : ∀ w, p (c.T w) ∈ commV K := fun w =>
-    map_mem_commV_of_normalizes hnorm (c.mem w)
+    CGT.PushingUpLit.CGT6.commV_invariant_norm hnorm (c.mem w)
   choose D hD using fun w => c.surj _ (hmem w)
   let D' : ((Fin 3 → F) × (Fin 3 → F)) →+ ((Fin 3 → F) × (Fin 3 → F)) :=
     AddMonoidHom.mk' D fun w w' => c.inj (by

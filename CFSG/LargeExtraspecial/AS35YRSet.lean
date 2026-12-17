@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.AS35YRFrameE
 public import CFSG.LargeExtraspecial.AS35YLSIrrA
 public import CFSG.LargeExtraspecial.AS35TMain
 public import CFSG.LargeExtraspecial.AS35YRFrameY
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
 
 public section
 
@@ -14,11 +15,6 @@ namespace CFSG.LargeExtraspecial
 
 open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
   CFSG.ClassicalGroups.Orthogonal AS35YR
-
-theorem AS35YR.finite_linearEquiv_YR {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    [Finite V] : Finite (V ≃ₗ[ZMod 2] V) :=
-  Finite.of_injective (fun e : V ≃ₗ[ZMod 2] V => (e : V → V))
-    (fun _ _ h => LinearEquiv.ext (congrFun h))
 
 namespace Setting
 
@@ -43,7 +39,7 @@ theorem exists_frame_YR (hS : S.SixHyp) {g : G} (ht : g * S.z * g⁻¹ ∈ S.DSe
     have h1 := finrank_span_singleton (K := ZMod 2) ha0
     rw [h, hA.2.2.2.1] at h1
     exact absurd h1 (by norm_num)
-  obtain ⟨b, hbℓ, hbn⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨b, hbℓ, hbn⟩ := exists_mem_notMem_of_lt hlt
   have hb0 : b ≠ 0 := fun h => hbn (h ▸ Submodule.zero_mem _)
   have hab : a ≠ b := fun h => hbn (h ▸ Submodule.mem_span_singleton_self a)
   have hspan := AS35YL.span_pair_eq_YL hA.2.2.2.1 haℓ hbℓ ha0 hb0 hab
@@ -60,13 +56,13 @@ theorem mem_LbarAsc_of_even_YR (hS : S.SixHyp) (hidx : Nat.card S.LbarAsc * 2 = 
     rw [← Module.finrank_pos_iff (R := ZMod 2), S.finrank_Qt_eq_two_mul_width]
     have := hS.three_le_width
     omega
-  have : Finite (S.Qt ≃ₗ[ZMod 2] S.Qt) := finite_linearEquiv_YR
+  have : Finite (S.Qt ≃ₗ[ZMod 2] S.Qt) := O62.finite_linearEquiv
   set Ω : Subgroup S.O := (omegaGroup S.q S.q_nondegenerate).subgroupOf S.O with hΩ
   have hle : S.LbarAsc ≤ Ω := by
     show closure S.DbarAsc ≤ Ω
     rw [closure_le]
     intro d hd
-    have hdA := isTypeA_of_mem_DbarAsc_YL hS hd
+    have hdA := AS35V.isTypeA_of_mem_DbarAsc hS hd
     rw [SetLike.mem_coe, hΩ, mem_subgroupOf, mem_omegaGroup]
     exact ⟨d.2, by rw [hdA.2.2.2.1]; exact even_two⟩
   have hidxΩ : Ω.index = 2 := relIndex_omegaGroup S.q S.q_nondegenerate

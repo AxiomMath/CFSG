@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.Bender.FrameDefs
 public import CFSG.LinearAlgebra.OddSolvableUnitary.LowDegreeScalar
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -23,10 +24,6 @@ theorem pow_three_eq_trace_smul_sub (M : Matrix (Fin 3) (Fin 3) E) :
   fin_cases i <;> fin_cases j <;>
     simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_three, Matrix.trace_fin_three,
       Matrix.adjugate_fin_three, Matrix.det_fin_three] <;> ring
-
-theorem eq_zero_of_eq_mul_of_ne_one {μ a : E} (hμ : μ ≠ 1) (h : a = μ * a) : a = 0 := by
-  have : (μ - 1) * a = 0 := by rw [sub_mul, ← h, one_mul, sub_self]
-  exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hμ)
 
 theorem pow_three_eq_one_of_mul_eq_smul {x y : GL (Fin 3) E} {μ : E} (hμ : μ ≠ 1)
     (hxy : (x : Matrix (Fin 3) (Fin 3) E) * y = μ • ((y : Matrix (Fin 3) (Fin 3) E) * x))

@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Timmesfeld.Torality.F4Block
 public import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeCharCentralizer
 public import CFSG.LieType.Chevalley.OrthogonalSemilinearFixedUnipotent
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsLeaf
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -19,19 +22,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Stei
 set_option linter.unusedSectionVars false
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem two_eq_zero_of_card_four (hK : Nat.card K = 4) : (2 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have h4 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
-  rw [← Nat.card_eq_fintype_card, hK] at h4
-  have h22 : (2 : K) * 2 = 0 := by
-    have : ((4 : ℕ) : K) = 2 * 2 := by norm_num
-    rw [← this]
-    exact h4
-  exact mul_self_eq_zero.1 h22
-
-theorem charP_two_of_card_four (hK : Nat.card K = 4) : CharP K 2 :=
-  (CharP.charP_iff_prime_eq_zero Nat.prime_two).2 (by exact_mod_cast two_eq_zero_of_card_four hK)
 
 theorem exists_eq_map_pow_of_pow_three {L : Type} [Field L] (ι : K →+* L)
     {ω : Kˣ} (hω : orderOf ω = 3) {v : Lˣ} (hv : v ^ 3 = 1) :
@@ -93,7 +83,7 @@ theorem exists_conj_dV_of_pow_three (hK : Nat.card K = 4) {ω : Kˣ} (hω : orde
         y ∈ (adjointGroup τ K).map (baseChangeGL (algebraMap K (AlgebraicClosure K))))
     {s : ModGL τ K} (hs : s ∈ adjointGroup τ K) (hs3 : s ^ 3 = 1) :
     ∃ c ∈ adjointGroup τ K, ∃ x : Fin τ.rank → ZMod 3, c * s * c⁻¹ = dV ω x := by
-  have : CharP K 2 := charP_two_of_card_four hK
+  have : CharP K 2 := FieldFourCover.charP_two_of_card hK
   set L := AlgebraicClosure K
   have : CharP L 2 := charP_of_injective_algebraMap (algebraMap K L).injective 2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -111,7 +101,7 @@ theorem exists_conj_dV_of_pow_three (hK : Nat.card K = 4) {ω : Kˣ} (hω : orde
     rw [Subgroup.zpowers_le]
     exact hsLG
   obtain ⟨c₁, hc₁, hc₁m⟩ := exists_conj_le_monomial_bar (ℓ := 2) (p := 3)
-    (by norm_num) (isAlgebraic_zmod_algebraicClosure_of_finite K 2) hzle hfin hexp
+    (by norm_num) (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) hzle hfin hexp
   have hn := hc₁m sL (Subgroup.mem_zpowers sL)
   have hn3 : (c₁ * sL * c₁⁻¹) ^ 3 = 1 := by
     rw [conj_pow, hsL3, mul_one, mul_inv_cancel]
@@ -131,7 +121,7 @@ theorem exists_conj_dV_of_pow_three (hK : Nat.card K = 4) {ω : Kˣ} (hω : orde
       rw [map_pow, map_one]
       change (rootDiagUnit τ a) ^ 3 = 1
       rw [← hta, ht3]
-    have h2 := rootDiagUnit_injective (τ := τ) (K := L) h1
+    have h2 := C14W1.rootDiagUnit_injective' (τ := τ) (K := L) h1
     intro i
     have := congrFun h2 i
     simpa using this
@@ -191,7 +181,7 @@ theorem exists_conj_dV_of_pow_three (hK : Nat.card K = 4) {ω : Kˣ} (hω : orde
     conv_rhs => rw [← Nat.mod_add_div (m i) 3]
     rw [pow_add, pow_mul, h3, one_pow, mul_one]
   have htx : t = baseChangeGL ι (dV ω x) := by
-    rw [dV, baseChangeGL_rootDiagUnit, hax, hta]
+    rw [dV, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hax, hta]
   refine ⟨u'⁻¹, inv_mem hu'G, x, baseChangeGL_injective (τ := τ) ι ?_⟩
   rw [map_mul, map_mul, map_inv, inv_inv, hu', ← hsL, ← htx, ← hut]
   group

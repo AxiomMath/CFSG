@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.NormalizerConj
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

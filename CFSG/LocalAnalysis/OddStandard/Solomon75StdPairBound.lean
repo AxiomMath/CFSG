@@ -85,7 +85,7 @@ theorem StdPair.bound_ii (M : AhatModel G n L) (M' : AhatModel G n L')
   have hsupp := card_support_eq_two_mul_transCount hσ2
   generalize hσg : M.perm a P.a_mem_norm = σ at hσ2 hind hm2 hf hn1 hsupp ⊢
   obtain ⟨r, hr⟩ := exists_isPairLift M.C hσ2 hsupp hm2
-  have hf4 : σ.support.card + 4 ≤ n := by omega
+  have hf4 : σ.supportFinset.card + 4 ≤ n := by omega
   have hEfix := altFixOf_comap_le_fixSub M.C hn hind hf4
   have hzE : P.setup.zK M ∈ (altFixOf σ).comap M.C.ρ :=
     center_le_altFixOf_comap M.C σ (P.setup.zK_mem_center M)

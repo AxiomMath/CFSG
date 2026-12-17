@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzHyperGoodIn
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,7 +20,7 @@ private theorem range_conj_eq_top_adjointGroup_G2 {q : ℕ} (hq : q.Prime) (hq2 
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; exact hq.ne_zero)
   have : Fact q.Prime := ⟨hq⟩
   have hsub : Subsingleton (K ≃+* K) :=
-    CFSG.RankThree.PartOne.CTP.subsingleton_ringEquiv_of_card_eq_prime hK
+    subsingleton_ringEquiv_of_card_eq_prime hK
   obtain ⟨hNF, Θ, hΘ, -, hker, -⟩ :=
     odd_F4_and_nonexceptional_G2_automorphism_normal_form hq hq2 (f := 1) le_rfl K
       (by rw [hK, pow_one]) ReeTag.G2.tag (Or.inr ⟨rfl, hq3⟩)

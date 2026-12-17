@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Recognition.GoldschmidtTripleQuotient
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -14,31 +15,6 @@ open CFSG.Open CFSG.LieType.BorelTits
 namespace F6
 
 variable {D E : Type*} [Group D] [Group E] {G₁ G₂ : Subgroup D}
-
-theorem isSolvable_perm_three : Group.IsSolvable (Equiv.Perm (Fin 3)) := by
-  have hc : ∀ a b : ↥(alternatingGroup (Fin 3)), a * b = b * a := by
-    have key : ∀ u v : Equiv.Perm (Fin 3), (Equiv.Perm.sign u = 1 ∧ Equiv.Perm.sign v = 1) →
-        u * v = v * u := by
-      decide +kernel
-    intro a b
-    exact Subtype.ext (key _ _ ⟨Equiv.Perm.mem_alternatingGroup.mp a.2,
-      Equiv.Perm.mem_alternatingGroup.mp b.2⟩)
-  have : Group.IsSolvable ↥(alternatingGroup (Fin 3)) := Group.isSolvable_of_comm hc
-  have hq : Nat.card (Equiv.Perm (Fin 3) ⧸ alternatingGroup (Fin 3)) = 2 := by
-    have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (alternatingGroup (Fin 3))
-    have hS : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-      rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-      rfl
-    have hA : Nat.card ↥(alternatingGroup (Fin 3)) = 3 := by
-      rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-      rfl
-    rw [hS, hA] at h1
-    omega
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : IsCyclic (Equiv.Perm (Fin 3) ⧸ alternatingGroup (Fin 3)) := isCyclic_of_prime_card hq
-  have : Group.IsSolvable (Equiv.Perm (Fin 3) ⧸ alternatingGroup (Fin 3)) :=
-    Group.isSolvable_of_comm fun a b => IsCyclic.isMulCommutative.is_comm.comm a b
-  exact Group.isSolvable_of_subgroup_quotient (alternatingGroup (Fin 3))
 
 theorem isSolvable_of_quotient_pCore {H : Type*} [Group H] [Finite H]
     (e : H ⧸ Open.pCore 2 H ≃* Equiv.Perm (Fin 3)) : Group.IsSolvable H := by

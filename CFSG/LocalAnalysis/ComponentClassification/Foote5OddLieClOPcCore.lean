@@ -55,7 +55,7 @@ theorem ClO.pc_core (hK : ringChar K ≠ 2) (hn : 3 ≤ n) {c : K} (hc : c ≠ 0
   have hRs : (R : Matrix (Fin (2 * n)) (Fin (2 * n)) K)ᵀ = R := by
     rw [hR, blkDiag_transpose, wMat_transpose]
   have hA2 : (g.val.left : Matrix (Fin (2 * n)) (Fin (2 * n)) K) * g.val.left = c • 1 := by
-    rw [hgA, blkDiag_mul, jMat_mul_self, blkDiag_smul, blkDiag_one']
+    rw [hgA, blkDiag_mul, jMat_mul_self, blkDiag_smul, Burgoyne.O.blkDiag_one]
   have hmem : ∀ X : GL (Fin n) K, (X : Matrix (Fin n) (Fin n) K)ᵀ * X = 1 →
       kronGL K n X ∈ isoCent R g.val.left := fun X hX =>
     kronGL_mem_isoCent_blkDiag hR hgA hX
@@ -85,7 +85,7 @@ theorem ClO.pc_core (hK : ringChar K ≠ 2) (hn : 3 ≤ n) {c : K} (hc : c ≠ 0
     rw [← blkDiag_mul, ← blkDiag_mul, ← hblk, ← hgA]
     exact hDA
   refine ⟨hτ1, D₀ 0 0, D₀ 1 0, ?_⟩
-  rw [hblk, eq_of_commute_jMat hc hD₀j, blkDiag_add, blkDiag_smul, blkDiag_smul, blkDiag_one']
+  rw [hblk, eq_of_commute_jMat hc hD₀j, blkDiag_add, blkDiag_smul, blkDiag_smul, Burgoyne.O.blkDiag_one]
   congr 2 <;> rw [← eq_of_commute_jMat hc hD₀j]
 
 end CFSG.ComponentClassification.Foote5.OddLieCore

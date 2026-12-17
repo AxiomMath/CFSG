@@ -6,6 +6,12 @@ public import CFSG.Quasithin.Background.SmithB42G2Id
 import CFSG.Quasithin.Background.FFC2G2
 import CFSG.LieType.Chevalley.NoncentralNormalSolvable
 import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -117,14 +123,14 @@ theorem g2Y_e2_eq : (g2Y ![0, 0, 1] : ↥(cayleyGroup (ZMod 2))) = sA := by
     rw [g2A_mul_g2Y]
     congr 2
     rw [show ((tv 1 2 (by decide) (1 : ZMod 2) : SL3 (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) =
-      Matrix.transvection 1 2 1 from rfl, adj_transvection_two (by decide : (1 : Fin 3) ≠ 2)]
+      Matrix.transvection 1 2 1 from rfl, certificate8953 (by decide : (1 : Fin 3) ≠ 2)]
     decide
   have h2 : g2A (tv 2 1 (by decide) (1 : ZMod 2)) * g2Y ![0, 1, 1] =
       g2Y ![0, 0, 1] * g2A (tv 2 1 (by decide) (1 : ZMod 2)) := by
     rw [g2A_mul_g2Y]
     congr 2
     rw [show ((tv 2 1 (by decide) (1 : ZMod 2) : SL3 (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) =
-      Matrix.transvection 2 1 1 from rfl, adj_transvection_two (by decide : (2 : Fin 3) ≠ 1)]
+      Matrix.transvection 2 1 1 from rfl, certificate8953 (by decide : (2 : Fin 3) ≠ 1)]
     decide
   have e1 := eq_mul_inv_of_mul_eq h1.symm
   have e2 := eq_mul_inv_of_mul_eq h2.symm
@@ -133,17 +139,6 @@ theorem g2Y_e2_eq : (g2Y ![0, 0, 1] : ↥(cayleyGroup (ZMod 2))) = sA := by
   simp only [wordEval, gens8_one, gens8_five, gens8_seven, mul_one, mul_assoc]
 
 end Words
-
-theorem eq_zero_or_one_of_card_two {k : Type} [Field k] [Finite k] (hk : Nat.card k = 2)
-    (c : k) : c = 0 ∨ c = 1 := by
-  classical
-  have : Fintype k := Fintype.ofFinite k
-  have hF : Fintype.card k = 2 := by rw [← Nat.card_eq_fintype_card, hk]
-  let ε : k ≃+* ZMod 2 := (ZMod.ringEquivOfPrime k Nat.prime_two hF).symm
-  have h2 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-  rcases h2 (ε c) with h | h
-  · exact Or.inl (ε.injective (by rw [h, map_zero]))
-  · exact Or.inr (ε.injective (by rw [h, map_one]))
 
 theorem g2e0_eq_hexRoot : (g2e0 : Fin 2 → ℤ) = CFSG.Timmesfeld.RankTwo.hexRoot 5 := by
   funext j
@@ -174,7 +169,7 @@ section Iso
 theorem injective_of_surjective_cayley {k : Type} [Field k] [Finite k] (hk : Nat.card k = 2)
     (ψ : adjointGroup .G2 k →* ↥(cayleyGroup k)) (hsurj : Function.Surjective ψ) :
     Function.Injective ψ := by
-  have : CharP k 2 := charP_two_of_card (f := 1) (by rw [hk, pow_one])
+  have : CharP k 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hk, pow_one])
   have hQC := CFSG.Quasithin.G11.P3G2.quasithinG2_eq_cayleyGroup (K := k)
   obtain ⟨hs, ⟨a, b, hab⟩, -⟩ := CFSG.Quasithin.FFC.commutator_data_g2 hk
     (MulEquiv.refl ↥(CFSG.Open.quasithinG2 k))
@@ -207,7 +202,7 @@ theorem exists_mulEquiv_cayley_two {k : Type} [Field k] [Finite k] (hk : Nat.car
       φ (xPar (rootOperatorFamily .G2) g2δ 1) = sA ∧
       φ (xPar (rootOperatorFamily .G2) (-g2δ) 1) = sB := by
   classical
-  have : CharP k 2 := charP_two_of_card (f := 1) (by rw [hk, pow_one])
+  have : CharP k 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hk, pow_one])
   have : Fintype k := Fintype.ofFinite k
   have hF : Fintype.card k = 2 := by rw [← Nat.card_eq_fintype_card, hk]
   let ε : k ≃+* ZMod 2 := (ZMod.ringEquivOfPrime k Nat.prime_two hF).symm
@@ -384,7 +379,7 @@ theorem g2TwoLongCentThree_holds :
       h1 h2 hz
   have hφ3 : φ z ^ 3 = 1 := by rw [← map_pow, hz3, map_one]
   have hφ1 : φ z ≠ 1 := fun h => hz1 (φ.injective (by rw [h, map_one]))
-  rw [← card_centralizer_mulEquiv φ z]
+  rw [← card_centralizer_map_equiv φ z]
   rcases eq_m0_of_mem hmem hφ3 hφ1 with h | h
   · rw [h]
     exact factorization_card_centralizer_m0 hcard
@@ -404,7 +399,7 @@ theorem g2TwoShortCentThree_holds :
       (CFSG.LieType.Chevalley.IsRoot.neg isRoot_g2δ) h3 h4 hz
   have hφ3 : φ z ^ 3 = 1 := by rw [← map_pow, hz3, map_one]
   have hφ1 : φ z ≠ 1 := fun h => hz1 (φ.injective (by rw [h, map_one]))
-  rw [← card_centralizer_mulEquiv φ z]
+  rw [← card_centralizer_map_equiv φ z]
   rcases eq_s0_of_mem hmem hφ3 hφ1 with h | h
   · rw [h]
     exact factorization_card_centralizer_s0 hcard

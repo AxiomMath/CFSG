@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesSplit
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6RankOuter
 public import CFSG.LocalAnalysis.StandardType.GGTorusF4Split
 public import CFSG.LocalAnalysis.StandardType.GGTBTorRel
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -180,7 +181,7 @@ theorem ggTorusTorW_recipe_twE6_relative {K : Type} [Field K] [Finite K]
     rw [hn1] at hple
     norm_num at hple
     omega
-  obtain ⟨l⟩ := F4SplitTorus.exists_unitValue_equiv (K := fixField σ.toRingHom)
+  obtain ⟨l⟩ := exists_unitValue_equiv (K := fixField σ.toRingHom)
   rw [hfixcard] at l
   let φ := E6RelativeTorus.coordHom σ.toRingHom hσσ
   let S := E6RelativeTorus.fullTorus σ.toRingHom

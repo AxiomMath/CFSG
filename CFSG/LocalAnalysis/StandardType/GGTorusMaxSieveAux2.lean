@@ -1,29 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTorusMaxSieveAux
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.StandardType.FrameRoute
 
 open CFSG.EvenSmallLie.CatalogOrders CFSG.Open
-
-theorem tmSieve_mem_of_prime_dvd_prod_pow {p : ℕ} (hp : p.Prime) :
-    ∀ l : List (ℕ × ℕ), (∀ x ∈ l, x.1.Prime) → p ∣ (l.map fun x => x.1 ^ x.2).prod →
-      p ∈ l.map Prod.fst
-  | [], _, h => absurd (Nat.dvd_one.mp h) hp.one_lt.ne'
-  | (q, e) :: l, hl, h => by
-    rw [List.map_cons, List.prod_cons] at h
-    rw [List.map_cons, List.mem_cons]
-    rcases (Nat.Prime.dvd_mul hp).1 h with h1 | h1
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp (hl _ (by simp))).1
-        (hp.dvd_of_dvd_pow h1))
-    · exact Or.inr (tmSieve_mem_of_prime_dvd_prod_pow hp l (fun x hx => hl x (by simp [hx])) h1)
-
-theorem tmSieve_mem_of_prime_dvd {p N : ℕ} (l : List (ℕ × ℕ)) (hl : ∀ x ∈ l, x.1.Prime)
-    (hN : (l.map fun x => x.1 ^ x.2).prod = N) (hp : p.Prime) (h : p ∣ N) :
-    p ∈ l.map Prod.fst :=
-  tmSieve_mem_of_prime_dvd_prod_pow hp l hl (hN ▸ h)
 
 @[expose] def tmFac7 : List (ℕ × ℕ) :=
   [(2, 63), (3, 11), (5, 2), (7, 3), (11, 1), (13, 1), (17, 1), (19, 1), (31, 1), (43, 1),
@@ -44,10 +28,10 @@ theorem tmFac8_prod : (tmFac8.map fun x => x.1 ^ x.2).prod = orderE8 2 := by
   norm_num [tmFac8, orderE8]
 
 theorem tmSieve_hps7 : ∀ p : ℕ, p.Prime → p ∣ orderE7 2 → p ∈ tmPs7 :=
-  fun p hp h => tmSieve_mem_of_prime_dvd tmFac7 (by decide +kernel) tmFac7_prod hp h
+  fun p hp h => EvenSmallLie.CatalogOrders.mem_of_prime_dvd tmFac7 (by decide +kernel) tmFac7_prod hp h
 
 theorem tmSieve_hps8 : ∀ p : ℕ, p.Prime → p ∣ orderE8 2 → p ∈ tmPs8 :=
-  fun p hp h => tmSieve_mem_of_prime_dvd tmFac8 (by decide +kernel) tmFac8_prod hp h
+  fun p hp h => EvenSmallLie.CatalogOrders.mem_of_prime_dvd tmFac8 (by decide +kernel) tmFac8_prod hp h
 
 @[expose] def tmC7 : StatedLieTag → ℕ → ℕ → ℕ → ℕ → Bool :=
   fun t n p f o =>

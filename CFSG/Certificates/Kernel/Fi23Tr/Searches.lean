@@ -6,6 +6,9 @@ import CFSG.Certificates.Kernel.Fi22LH.Loops
 import CFSG.Certificates.Kernel.Fi22LH.TreeSpec
 import CFSG.Certificates.Kernel.Fi23Tr.TrBFS
 import Mathlib.Data.Finset.Card
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -233,18 +236,6 @@ theorem cFold_inv {O : WOrbit} {D bi : Table} {S : Array Nat} (hS : ∀ y ∈ S,
       (by omega) (fun k hk => by rw [g2 k (by omega), h2 k hk])
     rw [List.append_assoc, List.singleton_append] at this
     exact this
-
-theorem le_of_inj' {m n : Nat} {f : Nat → Nat} (hf : ∀ k < m, f k < n)
-    (hinj : ∀ i < m, ∀ j < m, f i = f j → i = j) : m ≤ n := by
-  have h := Finset.card_le_card_of_injOn f (s := Finset.range m) (t := Finset.range n)
-    (by
-      intro a ha
-      have ha' : a < m := by simpa using ha
-      simpa using hf a ha')
-    (by
-      intro a ha b hb e
-      exact hinj a (by simpa using ha) b (by simpa using hb) e)
-  simpa using h
 
 theorem size_le_of_mem {S ord : Array Nat} (hmem : ∀ k < ord.size, ord[k]! ∈ S)
     (hinj : ∀ i < ord.size, ∀ j < ord.size, ord[i]! = ord[j]! → i = j) : ord.size ≤ S.size := by

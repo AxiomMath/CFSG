@@ -20,10 +20,6 @@ namespace CFSG.Sporadic.ThSchreier
 
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Th.Max3 Pointwise
 
-theorem zmod2_sub_eq_add (x y : ZMod 2) : x - y = x + y := by revert x y; decide
-
-theorem zmod2_neg_eq (x : ZMod 2) : -x = x := by revert x; decide
-
 def matD120 : Matrix (Fin 248) (Fin 248) (ZMod 2) :=
   Matrix.diagonal fun i => if i.val < 120 then 1 else 0
 

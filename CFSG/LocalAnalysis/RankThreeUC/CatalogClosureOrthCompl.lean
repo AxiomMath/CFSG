@@ -4,6 +4,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.RankThreeUC.Basic
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
 
 public section
 
@@ -66,11 +67,6 @@ theorem sumFormG_smul (f : E) (x y : V) :
   simp [mul_smul]
 
 end Average
-
-theorem eq_of_pair_eq {B : LinearMap.BilinForm K V} (hnd : B.Nondegenerate) {u u' : V}
-    (h : ∀ y, B u y = B u' y) : u = u' := by
-  have := hnd.1 (u - u') (fun y => by rw [map_sub, LinearMap.sub_apply, h y, sub_self])
-  exact sub_eq_zero.1 this
 
 section Complement
 
@@ -154,7 +150,7 @@ theorem exists_singular_compl (Q : QuadraticForm K V) (hnd : (polarBilin Q).Nond
     refine LinearMap.BilinForm.mem_orthogonal_iff.2 (fun a ha => ?_)
     rw [hBsymm, hBN, hπ_Y a ha, map_zero]
   have hN_smul : ∀ e ∈ E, ∀ x, N (e • x) = e • N x := fun e he x => by
-    refine eq_of_pair_eq hnd (fun y => ?_)
+    refine eq_of_B_eq hnd (fun y => ?_)
     have h1 : B (e • N x) y = B (N x) (e⁻¹ • y) := by
       simpa using hBinv' e⁻¹ (N x) y
     rw [hBN, h1, hBN, hπ_smul e⁻¹ (E.inv_mem he), ← hβ_inv e he x (e⁻¹ • π y), smul_inv_smul]

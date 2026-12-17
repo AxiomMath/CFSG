@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.Klein
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.HbarFacts
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -94,7 +96,7 @@ theorem ys_key (h : Hyp2813 X K R P) {b : A} (hb : b ∈ normalizer (X : Set A))
     dbar_mem_normalizer X ψ h.P_le hd₀P
   have hxn : ψ ⟨x₀, hx₀'⟩ ∈ normalizer (Hbar X ψ (pCoreOf 2 P) : Set GL32) :=
     (Subgroup.zpowers_le.2 hdn) hzp
-  have hsX : s ∈ X := h.P_le (pCoreOf_le_self P hs)
+  have hsX : s ∈ X := h.P_le (UniquenessCase.UC22.uc22p20b_pCoreOf_le P hs)
   have hty : (x₀ * c)⁻¹ * s * (x₀ * c) ∈ X := (mem_normalizer_iff''.1 hyN s).1 hsX
   have hψt := ys_conj_psi h hψk hb hbK hx₀' hc' hsX hty
   have hmem : ψ ⟨s, hsX⟩ ∈ Hbar X ψ (pCoreOf 2 P) :=
@@ -159,15 +161,15 @@ theorem yd_not_mem_X (h : Hyp2813 X K R P) {b : A} (hb3 : b ^ 3 = 1)
     intro g
     obtain ⟨x, rfl⟩ := hψs g
     obtain ⟨k, hk, o, ho, hxko⟩ := h.mem_X_iff.1 x.2
-    have hx : x = ⟨k, h.K_le hk⟩ * ⟨o, pCoreOf_le_self X ho⟩ := Subtype.ext hxko
-    rw [hx, map_mul, hker_mem (pCoreOf_le_self X ho) ho, mul_one]
+    have hx : x = ⟨k, h.K_le hk⟩ * ⟨o, UniquenessCase.UC22.uc22p20b_pCoreOf_le X ho⟩ := Subtype.ext hxko
+    rw [hx, map_mul, hker_mem (UniquenessCase.UC22.uc22p20b_pCoreOf_le X ho) ho, mul_one]
     exact (hker k hk).symm
-  rw [CFSG.QuasithinUnique.Setup.Family.center_GL32, Subgroup.mem_bot] at hcen
+  rw [Campbell.lie2_center_GL32, Subgroup.mem_bot] at hcen
   have hbQ : b ∈ pCoreOf 2 X := by
     have : (⟨b, hbX⟩ : ↥X) ∈ ψ.ker := hcen
     rw [hψk, Subgroup.mem_subgroupOf] at this
     exact this
-  obtain ⟨n, hn⟩ := isPGroup_pCoreOf X ⟨b, hbQ⟩
+  obtain ⟨n, hn⟩ := Quasithin.H13.I1277.pcore_isPGroup X ⟨b, hbQ⟩
   have hbn : b ^ 2 ^ n = 1 := by
     have := congrArg Subtype.val hn
     simpa using this
@@ -187,7 +189,7 @@ theorem yd_card_sup {b : A} (hb : b ∈ normalizer (X : Set A)) (hb3 : b ^ 3 = 1
   have hord : orderOf b = 3 := orderOf_eq_prime hb3 hb1
   have hzc : Nat.card ↥(zpowers b) = 3 := by rw [Nat.card_zpowers, hord]
   have hnorm : zpowers b ≤ normalizer (X : Set A) := Subgroup.zpowers_le.2 hb
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hnorm
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   have hinf : Nat.card ↥(X ⊓ zpowers b) = 1 := by
     have hdvd : Nat.card ↥(X ⊓ zpowers b) ∣ Nat.card ↥(zpowers b) :=
       Subgroup.card_dvd_of_le inf_le_right
@@ -210,7 +212,7 @@ theorem yd_card_B (h : Hyp2813 X K R P) {B' : Subgroup A} {b : A}
     (hB'le : B' ≤ X ⊔ zpowers b) (hB'3 : IsPGroup 3 B')
     (hB'i : ¬ 3 ∣ (B'.subgroupOf (X ⊔ zpowers b)).index) : Nat.card ↥B' = 9 := by
   have hY := yd_card_sup hb hb3 hbX
-  obtain ⟨m, hm⟩ := (IsPGroup.iff_card).1 (isPGroup_pCoreOf X)
+  obtain ⟨m, hm⟩ := (IsPGroup.iff_card).1 (Quasithin.H13.I1277.pcore_isPGroup X)
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hB'3
   have hX := h.card_X
   have hidx := Subgroup.card_mul_index (B'.subgroupOf (X ⊔ zpowers b))

@@ -293,3 +293,64 @@ theorem oddRootGroup_neg_single (k : Fin n) :
 end Odd
 
 end CFSG.LieType.Universal.Spin
+
+end
+
+namespace CFSG.LieType.Steinberg.SpinOdd
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Spin
+variable {n : ℕ}
+
+public theorem sgn_mul_single (k i : Fin n) (s : Bool) (a : Fin n) :
+    (if a = k then -1 else 1) * (Pi.single i (boolSign s) : Fin n → ℤ) a =
+      (Pi.single i (boolSign (shortWeylBool k i s)) : Fin n → ℤ) a := by
+  by_cases ha : a = i
+  · subst ha
+    by_cases hk : a = k
+    · simp [shortWeylBool, hk]
+    · simp [shortWeylBool, hk]
+  · simp [ha]
+
+end CFSG.LieType.Steinberg.SpinOdd
+
+namespace CFSG.LieType.Steinberg.SpinFrame
+open CFSG.LieType.Universal.Spin
+
+public theorem boolSign_mul_self (s : Bool) : boolSign s * boolSign s = 1 := by
+  cases s <;> rfl
+
+end CFSG.LieType.Steinberg.SpinFrame
+
+namespace CFSG.LieType.Universal.Spin
+open CliffordAlgebra
+variable {n : ℕ} {K : Type} [Field K]
+
+public theorem exists_oddRootGroup_eq {γ : Fin n → ℤ}
+    (hγ : γ ∈ RootSystem.roots (isFiniteType_cartanB n) ∅) :
+    (∃ (i j : Fin n) (hij : i ≠ j) (s t : Bool),
+        toStdB n γ = Pi.single i (boolSign s) + Pi.single j (boolSign t) ∧
+          oddRootGroup n K γ = ((oddFrame n K).longRoot hij s t).range) ∨
+      ∃ (i : Fin n) (s : Bool), toStdB n γ = Pi.single i (boolSign s) ∧
+        oddRootGroup n K γ = ((oddFrame n K).shortRoot i s).range := by
+  rw [rootsB_eq] at hγ
+  rcases hγ with ⟨i, j, s, t, hij, hs, ht, h⟩ | ⟨i, s, hs, h⟩
+  · obtain ⟨s', rfl⟩ := exists_boolSign_eq hs
+    obtain ⟨t', rfl⟩ := exists_boolSign_eq ht
+    exact Or.inl ⟨i, j, hij, s', t', h, oddRootGroup_eq_long hij s' t' h⟩
+  · obtain ⟨s', rfl⟩ := exists_boolSign_eq hs
+    exact Or.inr ⟨i, s', h, oddRootGroup_eq_short i s' h⟩
+
+end CFSG.LieType.Universal.Spin
+
+namespace CFSG.LieType.Universal.Spin
+variable {n : ℕ}
+
+public theorem sum_longCoroot (k i j : Fin n) (t : Bool) :
+    ∑ m ∈ Finset.univ.filter (fun m : Fin n => m.val ≤ k.val), longCoroot i j true t m true =
+      (if i.val ≤ k.val then 1 else 0) + (if j.val ≤ k.val then boolSign t else 0) := by
+  simp only [longCoroot, Finset.sum_add_distrib]
+  rw [Finset.sum_ite_eq', Finset.sum_ite_eq']
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  cases t <;> simp
+
+end CFSG.LieType.Universal.Spin

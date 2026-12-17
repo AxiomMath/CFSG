@@ -104,7 +104,7 @@ theorem eq_plane_of_le (hNC : normalizer (R : Set G) ⊓ centralizer (gmsA L T :
       have hyR := hYR hy
       have hy'R := hYR hy'
       rw [← hM.ker _ (mul_mem (inv_mem hyR) hy'R), hM.mul _ (inv_mem hyR) _ hy'R, hM.μ_inv hyR]
-      exact ⟨fun h => by rw [h]; exact Nat.xor_self _, RuQCode.nat_eq_of_xor_eq_zero⟩)
+      exact ⟨fun h => by rw [h]; exact Nat.xor_self _, Nat.eq_of_xor_eq_zero⟩)
   rw [hY, hM.card_gmsA] at hcard
   have hl4 : l.length = 4 := by omega
   have hYX : Y ≤ X := by

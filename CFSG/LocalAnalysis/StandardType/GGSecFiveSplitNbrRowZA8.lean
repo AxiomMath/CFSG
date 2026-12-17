@@ -37,7 +37,7 @@ theorem ggDetAt_A8 : GGDetAt 7 ⟨.A, 8, 1⟩ := by
   intro Q hQ
   obtain ⟨K, _, _, hK, hQ'⟩ := hQ
   refine ⟨K, inferInstance, inferInstance, hK, hQ', 3,
-    TypeA.ggTorusLift_of_mulEquiv (ggSL9RecipeEquiv hK) ggTorusLift_ggSL9, ?_⟩
+    TableBF4.ggTorusLift_of_mulEquiv (ggSL9RecipeEquiv hK) ggTorusLift_ggSL9, ?_⟩
   intro L' _ _ ψ A hA
   exact NbrFrameDet.ggTorusDetElt_of_elt (by norm_num) subset_rfl center_ggSL9_eq_bot
     (ggCenterPrime_ggSL9 (by norm_num)) ggTorusDetEltElt_ggSL9 L'

@@ -23,7 +23,7 @@ theorem s0Check_spec :
     (orbitTabs s0Tabs f1Tabs x8Tab).length = 8 ∧
     ((s0Outer.filter fun l => decide (tmul l l = idTab)).length = 36 ∧
       (s0Outer.filter fun l => decide (tmul l l = tTab)).length = 20) := by
-  have h := Certificates.certificate24800
+  have h := CertificateChecks.Batch24800.s0Check_0
   simp only [s0Check, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecC8Claim
 public import CFSG.Quasithin.Vol2.Ch10SecC8T1
 public import CFSG.Quasithin.Vol2.Ch10SecC8Coord
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -79,7 +80,7 @@ theorem omegaOne_T1_eq (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
         Subgroup.centralizer (fsuL0 T L : Set G))) : Set G) :=
     le_sup_centralizer_fsuL0 h37 h38 hyp h1011 h1012 h1027 h484 h3210 h3 hne hxX
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _
-    (le_normalizer_of_comm hXc (fsuVM_le_omegaOneCenterOf hyp) inf_le_left)] at h1
+    (le_normalizer_of_le_of_abelian hXc (fsuVM_le_omegaOneCenterOf hyp) inf_le_left)] at h1
   obtain ⟨v, hv, c, hc, hvc⟩ := h1
   have hvc' : v * c = x := hvc
   have hcT1 := omegaOne_Q_inf_le_omegaOne_T1 h37 h38 hyp h1011 h3 hc
@@ -87,7 +88,7 @@ theorem omegaOne_T1_eq (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     have e : v = x * c⁻¹ := by rw [← hvc']; group
     rw [e]
     exact Subgroup.mul_mem _ hx (Subgroup.inv_mem _ hcT1)
-  have hvC := (A4.omegaOneCenterOf_le_centerOf _ hvT1).2
+  have hvC := (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hvT1).2
   have hvL0 := (fsuVM_inf_centralizer_T1_le h37 h38 hyp h1011 h484 h3 hne ⟨hv, hvC⟩).2
   rw [← hvc']
   exact Subgroup.mul_mem _ hvL0 hc.2

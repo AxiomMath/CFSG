@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K36Frame
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K36Cent
 import CFSG.LocalAnalysis.UniquenessCase.UC6K36Comp
 public import CFSG.Walter.AStar.Subnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem dvd_card_component {L : Subgroup G} (hL : CFSG.IsComponent L) (hne : ⁅
   have hLX : L ≤ relPPrimeCore p (⊤ : Subgroup G) := by
     have h1 : CFSG.pPrimeCore p L = ⊤ :=
       top_unique (le_sSup ⟨inferInstance, by rw [Subgroup.card_top]; exact hcop⟩)
-    have h2 := map_pPrimeCore_le_of_isSubnormal_of_prime (s := p) hL.2
+    have h2 := RankThree.PartTwo.Sec16.ProofDeltaSz166.map_pPrimeCore_le_pPrimeCore_of_isSubnormal (p := p) hL.2
     rw [h1, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h2
     refine h2.trans ?_
     exact le_sSup (s := {N : Subgroup G | N ≤ ⊤ ∧ (N.subgroupOf ⊤).Normal ∧
@@ -67,7 +68,7 @@ theorem pCoreOf_le_normalizer {L : Subgroup G} (hL : CFSG.IsComponent L) {P : Sy
   refine hxy0 ?_
   set L' : Subgroup G := L.map (MulAut.conj q).toMonoidHom with hL'
   have hcL' : CFSG.IsComponent L' := CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj q) hL
-  have hne' : L ≠ L' := fun heq => hqN (mem_normalizer_of_map_conj_eq heq.symm)
+  have hne' : L ≠ L' := fun heq => hqN (mem_normalizer_of_map_conj_eq' heq.symm)
   have hcomm : ⁅L, L'⁆ = ⊥ := (CFSG.LocalCores.distinct_components_commute hL hcL').resolve_left hne'
   have hLc : L ≤ centralizer (L' : Set G) := Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcomm
   have hQM : pCoreOf 2 M ≤ M := CFSG.openPCoreOf_le 2 M
@@ -129,7 +130,7 @@ theorem le_normalizer_of_component {L : Subgroup G} (hL : CFSG.IsComponent L)
       CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj (e ^ i)) hL
     have hne' : L ≠ Li := by
       intro heq
-      have hi : e ^ i ∈ normalizer (L : Set G) := mem_normalizer_of_map_conj_eq heq.symm
+      have hi : e ^ i ∈ normalizer (L : Set G) := mem_normalizer_of_map_conj_eq' heq.symm
       have hcop : Nat.Coprime i (orderOf e) := by
         rw [hord]
         exact ((Nat.Prime.coprime_iff_not_dvd h.prime).2 (Nat.not_dvd_of_pos_of_lt hi0 hip)).symm

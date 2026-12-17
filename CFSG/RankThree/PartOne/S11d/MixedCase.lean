@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.Sec109Common
 public import CFSG.RankThree.PartOne.S11d.FactsNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -53,13 +54,13 @@ theorem mixedCaseImpossible_of (hOut : FieldAutNormalizerPower) : MixedCaseImpos
     rw [hxbs, hxdt, ← hst, hconj_c] at e1
     rw [← hst]
     exact e1
-  have hxd : x * d * x⁻¹ ∈ A := S11d.conj_mem_of_mem_normalizer hxA hdA
+  have hxd : x * d * x⁻¹ ∈ A := conj_mem_of_mem_normalizer' hxA hdA
   by_cases hKK : conjBy x K = K
   ·
     have hxK : x ∈ normalizer (K : Set G) := by
       rw [mem_normalizer_iff_map_conj_eq]
       exact hKK
-    have hd'K : x * d * x⁻¹ ∈ K := S11d.conj_mem_of_mem_normalizer hxK hdK'
+    have hd'K : x * d * x⁻¹ ∈ K := conj_mem_of_mem_normalizer' hxK hdK'
     obtain ⟨m, hm⟩ := mem_zpowers_iff.mp (hdK ▸ (mem_inf.mpr ⟨hxd, hd'K⟩) : x * d * x⁻¹ ∈ zpowers d)
     have h2 : b ^ s * d ^ t = b ^ (lam * s) * d ^ (m * t) := by
       rw [h1, ← hm, ← zpow_mul]
@@ -175,7 +176,7 @@ theorem mixedCaseImpossible_of (hOut : FieldAutNormalizerPower) : MixedCaseImpos
       rw [e]
       exact S11d.commutator_mem_theta_of_ne hp hK'θ hKθ hKK _ huK' k hk
     have hvc : (⟨d ^ t, hvK⟩ : K) ∈ Subgroup.center K := by
-      apply S11d.mem_center_of_commutators_mem_center hq
+      apply GH74.GLS.Stage2.Local.P34.mem_center_of_commutators_central hq
       intro k'
       have h2 := hcomm k' k'.2
       have h3 : (d ^ t * (k' : G) * (d ^ t)⁻¹ * (k' : G)⁻¹) ∈ K :=

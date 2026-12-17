@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.XInnerSpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.XCentAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -65,7 +66,7 @@ theorem central_of_Z (F : XNFacts) {z : Equiv.Perm (Fin 1408)}
     (h1 : z * elemW xC1 = elemW xC1 * z) (h2 : z * elemW xC2 = elemW xC2 * z) :
     ∀ x ∈ derivedOf XP, z * x = x * z := by
   intro x hx
-  refine (commute_of_mem_closure (s := {elemW xC1, elemW xC2}) (a := z) ?_ (F.der_le hx)).symm
+  refine (mul_comm_of_mem_closure (s := {elemW xC1, elemW xC2}) (a := z) ?_ (F.der_le hx)).symm
   intro y hy
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
   rcases hy with rfl | rfl

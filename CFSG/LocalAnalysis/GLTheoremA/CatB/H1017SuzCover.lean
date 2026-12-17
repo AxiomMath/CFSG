@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Fi24Rank
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF3
 public import Certificates.Certificate9594
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -76,7 +77,7 @@ theorem i1017SuzCoverRank_holds : I1017SuzCoverRank := by
   obtain ⟨i, hi, ⟨e⟩⟩ := hcat
   simp only [S8.sporIs] at hi
   subst hi
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Suz
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Suz
   let ψ0 : NativeSporadic.Carrier .Suz ≃*
       (certMonoid 3 64 NativeSporadic.SuzSeed1 NativeSporadic.SuzSeed2)ˣ := MulEquiv.refl _
   have ψ : (certMonoid 3 64 NativeSporadic.SuzSeed1 NativeSporadic.SuzSeed2)ˣ ≃*

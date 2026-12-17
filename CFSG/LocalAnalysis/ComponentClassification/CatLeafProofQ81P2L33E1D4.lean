@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33E1Base
 public import CFSG.RankThree.Chevalley.SteinbergBTTrialityCanonicalField
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public noncomputable section
 
@@ -16,7 +17,7 @@ theorem not_isPGroup_of_conj_eq {C : Type} [Group C] [Finite C] {ψ β γ : MulA
     (h : ¬ IsPGroup 2 (↥(fixedSubgroup γ) ⧸ pPrimeCore 2 ↥(fixedSubgroup γ))) :
     ¬ IsPGroup 2 (↥(fixedSubgroup β) ⧸ pPrimeCore 2 ↥(fixedSubgroup β)) := by
   have hc : MulAut.congr ψ β = ψ * β * ψ⁻¹ := MulEquiv.ext fun _ => rfl
-  have hfix := ExcSelector.fixedSubgroup_congr ψ β
+  have hfix := CatFC.fixedSubgroup_congr_eq ψ β
   rw [hc, hψ] at hfix
   exact not_isPGroup_of_mulEquiv ((Subgroup.equivMapOfInjective _ ψ.toMonoidHom
     ψ.injective).trans (MulEquiv.subgroupCongr hfix.symm)) h
@@ -51,7 +52,7 @@ theorem not_isPGroup_triality_field
     exact pow_orderOf_eq_one _
   set b : Fin TwistTag.D4.foldedTag.rank := ⟨0, by decide⟩
   refine not_isPGroup_of_sl2
-    (ExcSelector.ringChar_subfield_ne_two (ringChar_fixSubfield_ne_two hK2 δ) _)
+    (ringChar_subfield_ne_two (ringChar_fixSubfield_ne_two hK2 δ) _)
     ((baseChangeGL (fixSubfield δ).subtype).comp
       (orbitRankOneHom TwistTag.D4 (fixSubfield δ) (fixSubfieldRestrict σ δ).toRingHom b))
     ((baseChangeGL_injective _).comp (orbitRankOneHom_injective_D4 hσ₀ b)) ?_

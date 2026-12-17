@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddTwelveSwap
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddTwelveFin
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddTwelveH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -36,7 +37,7 @@ theorem Data.ψ_mem_That (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit4
   have hσ := (mem_S5Syl_iff _).mp (D'.ψ_mem_S5Syl (d.Qv_le_edge hA ha.2))
   obtain ⟨h1, h2, h3⟩ := (isSwap_iff _).mp hsw'
   have hW := isElemAbelian_Wn_of_five hA hs hb5
-  have hcomm : a * z₁ = z₁ * a := comm_of_elemAbelian hW ha.1 (hs.Zv_le_Wn hA h26 hz₁.1)
+  have hcomm : a * z₁ = z₁ * a := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hW ha.1 (hs.Zv_le_Wn hA h26 hz₁.1)
   refine mem_S5ThatF_of_commute _ ht h1 h2 h3 _ hσ ?_
   rw [← map_mul, ← map_mul]
   congr 1
@@ -173,7 +174,7 @@ theorem Data.Hcomm_eq_bot_of_swap (hA : F53Amalgam H M S) (h26 : Hss26AAt H M)
     d.comm_Zv_le_inf hA h26 hs ho hb5 hL hκ hdκ hθ hdθ hB
       (Subgroup.commutator_mem_commutator hv₀ hz₁)
   exact hau (d.comm_eq_one_of_eq hA h26 hs hb5 D' hz₁ hsw' hu.1 hcu ha hv₀
-    (eq_of_card_le_two hI h1 h2 hau hne))
+    (CFSG.eq_of_card_le_two hI h1 h2 hau hne))
 
 theorem Data.secIdx_le_two_of_swap (hA : F53Amalgam H M S) (h26 : Hss26AAt H M)
     (hs : Sit43 α) (ho : Odd (bMin H M)) (hb5 : 5 ≤ bMin H M)
@@ -183,7 +184,7 @@ theorem Data.secIdx_le_two_of_swap (hA : F53Amalgam H M S) (h26 : Hss26AAt H M)
     (hu : u ∈ Zv l ⊓ Qv β) (huQ : u ∉ Qv α) (hsw : (D.ψ ⟨u, d.Qv_beta_le hA hu.2⟩).IsSwap) :
     secIdx (Subgroup.zpowers u) (Zv α) (Wn α) ≤ 2 := by
   obtain ⟨z₁, hz₁, v₀, hv₀, hne⟩ := d.exists_z₁ hA h26 hs ho (by omega)
-  obtain ⟨D'⟩ := (hs.of_vtype_false (d.vtypes hA hs ho).2.1).exists_dict5 hA (nbrs_symm d.hl)
+  obtain ⟨D'⟩ := (hs.of_vtype_false (d.vtypes hA hs ho).2.1).exists_dict5 hA (S42B1.nbrs_symm d.hl)
   have hsw' := d.ψ_isSwap hA h26 hs ho (by omega) D hu huQ hsw D' hz₁ hv₀ hne
   have hcu : z₁ * u = u * z₁ := d.commute_of_swap hA h26 hs ho (by omega) D hu huQ hsw hz₁
   have key := d.secIdx_le hA h26 hs ho hb5 hL hκ hdκ hθ hdθ hu

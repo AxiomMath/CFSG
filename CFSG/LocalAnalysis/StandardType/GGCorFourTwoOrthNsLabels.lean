@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOrthNsTorus
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpenOrth
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpen
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -67,8 +69,8 @@ theorem ggNoInvariantLineSC_of_evenSignedEltSC [Finite R] (hp : p.Prime) (hp2 : 
     (hI : I ⊆ Set.range (MulAut.conj : R →* MulAut R)) (hZ : Subgroup.center R = ⊥)
     (h : GGTorusEvenSignedEltSC p R) : CorFourTwoOpen.GGNoInvariantLineSC p R I := by
   intro Eh hEhI hEhA h3 hscR Λ hΛ hΛp
-  have := TableBSymp.finite_mulAut (R := R)
-  have hinj := OrthRest.conj_injective hZ
+  have := finite_mulAut_82 (G := R)
+  have hinj := conj_inj_of_center_bot hZ
   set E := Eh.comap (MulAut.conj : R →* MulAut R) with hE
   have hmap : E.map (MulAut.conj : R →* MulAut R) = Eh := by
     rw [hE, Subgroup.map_comap_eq, inf_eq_right.mpr]
@@ -113,7 +115,7 @@ theorem ggNoInvariantLineSC_of_evenSignedEltSC [Finite R] (hp : p.Prime) (hp2 : 
   have hinv : ∀ w : R, (∀ f, ∃ f', w * τ f * w⁻¹ = τ f') → ∀ e ∈ Λ', w * e * w⁻¹ ∈ Λ' := by
     intro w hw e he
     have hwN : MulAut.conj w ∈ Subgroup.normalizer (Eh : Set (MulAut R)) := by
-      refine NbrLang.mem_normalizer_of_conj_mem fun b hb => ?_
+      refine mem_normalizer_of_forall fun b hb => ?_
       obtain ⟨y, rfl⟩ := hI (hEhI hb)
       have hy : y ∈ E := hb
       rw [← hτE] at hy

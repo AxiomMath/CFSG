@@ -30,7 +30,7 @@ theorem false_of_pCore_eq [IsSimpleGroup X]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨W, hW, hUW⟩ := hs.exists_W
   set β := w ^ (orderOf w / 2) * t ^ i * z ^ j with hβ
-  have htW : t ∈ W := hUW (hs.beta.lt.le (mem_sup_left (mem_sup_left (mem_zpowers t))))
+  have htW : t ∈ W := hUW (hs.beta.lt.le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))))
   have hTW : zpowers t ⊔ (S ⊓ L) ⊔ zpowers w ≤ W := hs.beta.lt.le.trans hUW
   obtain ⟨hβZ, -⟩ := Standing.Setup42.center_W hKC hs.setup hs.sylow_V hs.le_V hs.beta hW hUW
   have hβW : β ∈ W := (mem_inf.mp hβZ).1
@@ -54,7 +54,7 @@ theorem false_of_pCore_eq [IsSimpleGroup X]
   have hβt : β * t = t * β :=
     (mem_centralizer_singleton_iff.mp (hs.setup.t_mem_centralizer_beta i j)).symm
   have hW₁N : W ⊔ zpowers y ≤ normalizer (W : Set X) :=
-    sup_le le_normalizer_self (zpowers_le.mpr hyN)
+    sup_le Subgroup.le_normalizer (zpowers_le.mpr hyN)
   have hlN := hW₁N hlW₁
   have hlz' : l * z = z * l := by
     calc l * z = (l * z * l⁻¹) * l := by group
@@ -121,7 +121,7 @@ theorem false_of_pCore_eq [IsSimpleGroup X]
       · right
         rw [e2, h, hzc v hvW]
     exact false_of_x0 hs hTW le_sup_left hy2grp hV₀W hβW hβc hzc hβ2 hz2 hβt hdec
-      (mul_mem hlW₁ (mem_sup_left huW)) (fun h => hlW (by simpa using mul_mem h (inv_mem huW)))
+      (mul_mem hlW₁ (Subgroup.mem_sup_left huW)) (fun h => hlW (by simpa using mul_mem h (inv_mem huW)))
       hx₀t' hx₀z hx₀b hx₀2 fun v hv hvt => MZ.mul_left hz2 hlz' (hlV v hv) (huMZ v hv hvt)
 
 end EndB.JLayer

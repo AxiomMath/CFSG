@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Steinberg.CentralExt.GriessAllModels
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -14,32 +15,10 @@ section Rows
 
 variable {X : Type} [Group X]
 
-theorem admissible_of_lieModel {t : StatedLieTag} {n p f : ℕ}
-    (h : CFSG.Blueprint.LieModel X t n p f) : StatedLieAdmissible t n p f :=
-  CFSG.Blueprint.LieModel.admissible h
-
-theorem classical_of_lieModel {t : StatedLieTag} {n p f : ℕ}
-    (h : CFSG.Blueprint.LieModel X t n p f) (ht : t ∈ classicalTags) :
-    StatedClassicalModel X t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h ht
-
-theorem models_lieModel_of_classical {t : StatedLieTag} {n p f : ℕ}
-    (h : StatedClassicalModel X t n p f) : CFSG.Models.LieModel X t n p f :=
-  ⟨h.1, Or.inl h⟩
-
 theorem chevalley_of_lieModel {t : StatedLieTag} {n p f : ℕ}
     (h : CFSG.Blueprint.LieModel X t n p f) (ht : t ∈ chevalleyExceptionalTags) :
     n = 0 ∧ ChevalleyExceptionalModel X t p f :=
   (CFSG.Blueprint.LieModel.chevalleyExceptional_iff ht).1 h
-
-theorem reeTits_of_lieModel {t : StatedLieTag} {n p f : ℕ}
-    (h : CFSG.Blueprint.LieModel X t n p f) (ht : t ∈ reeTitsTags) :
-    n = 0 ∧ ReeTitsModel X t p f :=
-  CFSG.Blueprint.LieModel.reeTitsModel h ht
-
-theorem suzuki_of_lieModel {n p f : ℕ} (h : CFSG.Blueprint.LieModel X .twistedB2 n p f) :
-    n = 0 ∧ SuzukiModel X p f :=
-  CFSG.Blueprint.LieModel.suzukiModel h
 
 theorem charP_two_of_card {K : Type} [Field K] {p f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = p ^ f)
     (hp : p = 2) : CharP K 2 :=
@@ -50,7 +29,7 @@ theorem twistedB2_row
     {p f : ℕ}
     (hmodel : CFSG.Blueprint.LieModel X .twistedB2 0 p f) :
     GriessAll.GriessRow X .twistedB2 0 p f := by
-  obtain ⟨-, rfl, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := suzuki_of_lieModel hmodel
+  obtain ⟨-, rfl, a, ha, K, _, _, rfl, hK, ⟨e⟩⟩ := LieModel.suzukiModel hmodel
   rcases (show a = 1 ∨ 2 ≤ a by omega) with rfl | ha2
   · obtain ⟨hX, ⟨eM⟩⟩ := CFSG.LieType.Multipliers.Sz8.multiplier_Sz_eight X hmodel
     let _ : Unique (Multiplicative (ZMod 1) × Multiplicative (ZMod 1)) := Unique.mk' _
@@ -91,7 +70,7 @@ theorem f4_row
       Subsingleton (CFSG.Open.griessHopfMultiplier (AdjointQuotient .F4 K)) := by
     rcases (show p ^ f = 3 ∨ p ^ f = 4 ∨ 5 ≤ p ^ f by omega) with h3 | h4 | h5
     · exact FieldThree.f4_three_hopfMultiplier (hK.trans h3)
-    · have := charP_two_of_card hf hK (GriessAll.eq_of_pow_eq_four hp h4).1
+    · have := charP_two_of_card hf hK (LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434.Cl.prime_pow_eq_four hp h4).1
       exact FieldFour.f4_four_hopfMultiplier (hK.trans (h4.trans (by norm_num)))
     · exact AdjointClosed.f4_hopfMultiplier (by rw [hK]; exact h5)
   refine GriessClassical.of_mulEquiv e (GriessExceptional.row_of_subsingleton rfl ?_ hM)
@@ -217,7 +196,7 @@ theorem twistedF4_row
     {p f : ℕ}
     (hmodel : CFSG.Blueprint.LieModel X .twistedF4 0 p f) :
     GriessAll.GriessRow X .twistedF4 0 p f := by
-  obtain ⟨-, ⟨-, -, -, rfl, -, hf3⟩, a, rfl, -⟩ := reeTits_of_lieModel hmodel (by decide)
+  obtain ⟨-, ⟨-, -, -, rfl, -, hf3⟩, a, rfl, -⟩ := LieModel.reeTitsModel hmodel (by decide)
   refine GriessExceptional.row_of_subsingleton rfl ?_
     (GriessExceptional.reeF4_hopfMultiplier (by omega) hmodel)
   unfold exceptionalOrders
@@ -226,7 +205,7 @@ theorem twistedF4_row
 theorem tits_row
     {p f : ℕ}
     (hmodel : CFSG.Blueprint.LieModel X .Tits 0 p f) : GriessAll.GriessRow X .Tits 0 p f := by
-  obtain ⟨-, ⟨-, -, -, rfl, rfl⟩, -⟩ := reeTits_of_lieModel hmodel (by decide)
+  obtain ⟨-, ⟨-, -, -, rfl, rfl⟩, -⟩ := LieModel.reeTitsModel hmodel (by decide)
   obtain ⟨hX, ⟨eM⟩⟩ := CFSG.LieType.Multipliers.Tits.multiplier_Tits X hmodel
   refine GriessExceptional.row_of_subsingleton rfl ?_ ⟨hX, eM.toEquiv.subsingleton⟩
   unfold exceptionalOrders
@@ -250,14 +229,14 @@ theorem griess_native_models_of_remaining
     {X : Type} [Group X] (t : StatedLieTag) (n p f : ℕ)
     (hmodel : CFSG.Blueprint.LieModel X t n p f) :
     GriessAll.GriessRow X t n p f := by
-  have hadm := admissible_of_lieModel hmodel
+  have hadm := LieModel.admissible hmodel
   have hp : p.Prime := hadm.1
   have hf : 1 ≤ f := hadm.2.1
   have hq2 : 2 ≤ p ^ f := le_trans hp.two_le (Nat.le_self_pow (by omega) p)
   cases t with
-  | PSL => exact GriessClassical.psl_row (classical_of_lieModel hmodel (by decide))
+  | PSL => exact GriessClassical.psl_row (LieModel.statedClassicalModel hmodel (by decide))
   | PSU =>
-    have hcl := classical_of_lieModel hmodel (by decide)
+    have hcl := LieModel.statedClassicalModel hmodel (by decide)
     have hn : 3 ≤ n := hadm.2.2.1
     by_cases he : Even n
     · by_cases hq : 4 ≤ p ^ f ∨ (p ^ f = 2 ∧ 8 ≤ n) ∨ (p ^ f = 3 ∧ 6 ≤ n)
@@ -265,58 +244,58 @@ theorem griess_native_models_of_remaining
       · have hq' : p ^ f = 2 ∨ p ^ f = 3 := by omega
         obtain ⟨k, hk⟩ := he
         rcases hq' with h2 | h3
-        · obtain ⟨rfl, rfl⟩ := GriessAll.eq_of_pow_eq_prime hp Nat.prime_two h2
+        · obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_prime hp Nat.prime_two h2
           have : n = 4 ∨ n = 6 := by omega
           rcases this with rfl | rfl
-          · exact GriessClassical.psu_four_two_row (models_lieModel_of_classical hcl)
-          · exact GriessClassical.psu_six_two_row (models_lieModel_of_classical hcl)
-        · obtain ⟨rfl, rfl⟩ := GriessAll.eq_of_pow_eq_prime hp Nat.prime_three h3
+          · exact GriessClassical.psu_four_two_row (Quasithin.B69K.OddCovers.lieModel_of_stated hcl)
+          · exact GriessClassical.psu_six_two_row (Quasithin.B69K.OddCovers.lieModel_of_stated hcl)
+        · obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_prime hp Nat.prime_three h3
           have : n = 4 := by omega
           subst this
-          exact GriessClassical.psu_four_three_row (models_lieModel_of_classical hcl)
+          exact GriessClassical.psu_four_three_row (Quasithin.B69K.OddCovers.lieModel_of_stated hcl)
     · exact GriessClassical.psu_odd_row hcl he
   | PSp =>
-    have hcl := classical_of_lieModel hmodel (by decide)
+    have hcl := LieModel.statedClassicalModel hmodel (by decide)
     have hn : 2 ≤ n := hadm.2.2.1
     by_cases hq : 5 ≤ p ^ f ∨ p ^ f = 4 ∨ (p ^ f = 2 ∧ 4 ≤ n) ∨ (p ^ f = 3 ∧ 3 ≤ n)
     · exact GriessClassical.psp_row hcl hq
     · have hq' : p ^ f = 2 ∨ p ^ f = 3 := by omega
       rcases hq' with h2 | h3
-      · obtain ⟨rfl, rfl⟩ := GriessAll.eq_of_pow_eq_prime hp Nat.prime_two h2
+      · obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_prime hp Nat.prime_two h2
         have hn3 : n = 2 ∨ n = 3 := by omega
         rcases hn3 with rfl | rfl
         · exact absurd rfl hadm.2.2.2
-        · exact GriessClassical.psp_three_two_row (models_lieModel_of_classical hcl)
-      · obtain ⟨rfl, rfl⟩ := GriessAll.eq_of_pow_eq_prime hp Nat.prime_three h3
+        · exact GriessClassical.psp_three_two_row (Quasithin.B69K.OddCovers.lieModel_of_stated hcl)
+      · obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_prime hp Nat.prime_three h3
         have : n = 2 := by omega
         subst this
-        exact GriessClassical.psp_four_three_row (models_lieModel_of_classical hcl)
+        exact GriessClassical.psp_four_three_row (Quasithin.B69K.OddCovers.lieModel_of_stated hcl)
   | POmegaOdd =>
-    have hcl := classical_of_lieModel hmodel (by decide)
+    have hcl := LieModel.statedClassicalModel hmodel (by decide)
     have hn : 3 ≤ n := hadm.2.2.1
     have hp2 : p ≠ 2 := hadm.2.2.2
     by_cases hq : 5 ≤ p ^ f ∨ (p ^ f = 3 ∧ 4 ≤ n)
     · exact GriessClassical.pomegaOdd_row hcl hq
     · have hq' : p ^ f = 3 ∨ p ^ f = 4 ∨ p ^ f = 2 := by omega
       rcases hq' with h3 | h4 | h2
-      · obtain ⟨rfl, rfl⟩ := GriessAll.eq_of_pow_eq_prime hp Nat.prime_three h3
+      · obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_prime hp Nat.prime_three h3
         have : n = 3 := by omega
         subst this
-        exact GriessClassical.pomegaOdd_three_three_row (models_lieModel_of_classical hcl)
-      · exact absurd (GriessAll.eq_of_pow_eq_four hp h4).1 hp2
-      · exact absurd (GriessAll.eq_of_pow_eq_prime hp Nat.prime_two h2).1 hp2
+        exact GriessClassical.pomegaOdd_three_three_row (Quasithin.B69K.OddCovers.lieModel_of_stated hcl)
+      · exact absurd (LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434.Cl.prime_pow_eq_four hp h4).1 hp2
+      · exact absurd (eq_of_pow_eq_prime hp Nat.prime_two h2).1 hp2
   | POmegaPlus =>
-    have hcl := classical_of_lieModel hmodel (by decide)
+    have hcl := LieModel.statedClassicalModel hmodel (by decide)
     have hn : 4 ≤ n := hadm.2.2
     by_cases hq : 3 ≤ p ^ f ∨ (p ^ f = 2 ∧ 5 ≤ n)
     · exact GriessClassical.pomegaPlus_row hcl hq
     · have h2 : p ^ f = 2 := by omega
-      obtain ⟨rfl, rfl⟩ := GriessAll.eq_of_pow_eq_prime hp Nat.prime_two h2
+      obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_prime hp Nat.prime_two h2
       have : n = 4 := by omega
       subst this
-      exact GriessClassical.pomegaPlus_four_two_row (models_lieModel_of_classical hcl)
+      exact GriessClassical.pomegaPlus_four_two_row (Quasithin.B69K.OddCovers.lieModel_of_stated hcl)
   | POmegaMinus =>
-    exact GriessClassical.pomegaMinus_row (classical_of_lieModel hmodel (by decide))
+    exact GriessClassical.pomegaMinus_row (LieModel.statedClassicalModel hmodel (by decide))
   | G2 =>
     obtain ⟨rfl, hce⟩ := chevalley_of_lieModel hmodel (by decide)
     have hq3 : 3 ≤ p ^ f := hadm.2.2.2
@@ -324,16 +303,16 @@ theorem griess_native_models_of_remaining
     · exact g2_row hce hq
     · have hq' : p ^ f = 3 ∨ p ^ f = 4 := by omega
       rcases hq' with h3 | h4
-      · obtain ⟨rfl, rfl⟩ := GriessAll.eq_of_pow_eq_prime hp Nat.prime_three h3
+      · obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_prime hp Nat.prime_three h3
         exact hG23 X hmodel
-      · obtain ⟨rfl, rfl⟩ := GriessAll.eq_of_pow_eq_four hp h4
+      · obtain ⟨rfl, rfl⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434.Cl.prime_pow_eq_four hp h4
         exact hG24 X hmodel
   | F4 =>
     obtain ⟨rfl, hce⟩ := chevalley_of_lieModel hmodel (by decide)
     by_cases hq : 3 ≤ p ^ f
     · exact f4_row hce hq
     · have h2 : p ^ f = 2 := by omega
-      obtain ⟨rfl, rfl⟩ := GriessAll.eq_of_pow_eq_prime hp Nat.prime_two h2
+      obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_prime hp Nat.prime_two h2
       exact hF42 X hmodel
   | E6 =>
     obtain ⟨rfl, hce⟩ := chevalley_of_lieModel hmodel (by decide)
@@ -349,22 +328,22 @@ theorem griess_native_models_of_remaining
     by_cases hq : 3 ≤ p ^ f
     · exact twistedE6_row hce hq
     · have h2 : p ^ f = 2 := by omega
-      obtain ⟨rfl, rfl⟩ := GriessAll.eq_of_pow_eq_prime hp Nat.prime_two h2
+      obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_prime hp Nat.prime_two h2
       exact h2E62 X hmodel
   | trialityD4 =>
     obtain ⟨rfl, hce⟩ := chevalley_of_lieModel hmodel (by decide)
     exact trialityD4_row hce
   | twistedB2 =>
-    obtain ⟨rfl, -⟩ := suzuki_of_lieModel hmodel
+    obtain ⟨rfl, -⟩ := LieModel.suzukiModel hmodel
     exact twistedB2_row hmodel
   | twistedG2 =>
-    obtain ⟨rfl, hR⟩ := reeTits_of_lieModel hmodel (by decide)
+    obtain ⟨rfl, hR⟩ := LieModel.reeTitsModel hmodel (by decide)
     exact twistedG2_row hR
   | twistedF4 =>
-    obtain ⟨rfl, -⟩ := reeTits_of_lieModel hmodel (by decide)
+    obtain ⟨rfl, -⟩ := LieModel.reeTitsModel hmodel (by decide)
     exact twistedF4_row hmodel
   | Tits =>
-    obtain ⟨rfl, -⟩ := reeTits_of_lieModel hmodel (by decide)
+    obtain ⟨rfl, -⟩ := LieModel.reeTitsModel hmodel (by decide)
     exact tits_row hmodel
 
 end Table

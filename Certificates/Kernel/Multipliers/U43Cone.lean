@@ -22,7 +22,7 @@ theorem runLabZ_append (WT LB TG : Nat → Nat) (BIAS Q HIGH TOP : Nat) :
         (LabZ.runLabZ WT LB TG BIAS Q HIGH TOP (List.append l1 l2)) =
       LabZ.runLabZ WT LB TG BIAS Q HIGH TOP l2
         (strictN (LabZ.labChunk WT LB TG BIAS Q HIGH TOP C x) (LabZ.runLabZ WT LB TG BIAS Q HIGH TOP l1))
-    rw [strictN_eq, strictN_eq, runLabZ_append WT LB TG BIAS Q HIGH TOP l1 l2]
+    rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO, runLabZ_append WT LB TG BIAS Q HIGH TOP l1 l2]
 
 theorem runIds_append (WT : Nat → Nat) (m : Nat) :
     ∀ l1 l2 x, LceSR.runIds WT m (List.append l1 l2) x =
@@ -31,7 +31,7 @@ theorem runIds_append (WT : Nat → Nat) (m : Nat) :
   | C :: l1, l2, x => by
     change strictN (LceSR.idsChunk WT m C x) (LceSR.runIds WT m (List.append l1 l2)) =
       LceSR.runIds WT m l2 (strictN (LceSR.idsChunk WT m C x) (LceSR.runIds WT m l1))
-    rw [strictN_eq, strictN_eq, runIds_append WT m l1 l2]
+    rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO, runIds_append WT m l1 l2]
 
 #kc_join_range Cfacts CertificateChecks.KernelCo2.runFacts_append CFSG.KD.U43C "sW" 0 13
 #kc_join_range Clab CertificateChecks.KernelU43.runLabZ_append CFSG.KD.U43C "sL" 0 13

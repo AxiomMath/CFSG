@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ1Facts
 public import CFSG.Quasithin.Background.SmithD37Main
 public import CFSG.Quasithin.Background.SmithD36THolds
 public import CFSG.Quasithin.Background.SmithB45Holds
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -20,7 +21,7 @@ theorem d36c_holds :
 
 theorem d38Top_holds :
     D38Top :=
-  H13.d38Top_of Vol2.Ch10.SecA.a38ForSQTKCat_proved H13.d35_proved d36c_holds d37_holds
+  H13.d38Top_of H13.A7.a38ForSQTKCat_holds H13.d35_proved d36c_holds d37_holds
     asB45_holds asA21SQTKSection Vol2.Ch10.SecA.facts10_1_holds
 
 end CFSG.Quasithin.SmithD39Two

@@ -100,58 +100,6 @@ theorem false_of_sign_of_quasisimple (hK3 : Nat.card K = 3) (hker : OKer (oQ (di
 
 end Diag
 
-theorem exists_pc_model {K : Type} [Field K] [Finite K] (hK : ringChar K ≠ 2) {n : ℕ}
-    {R : GL (Fin (2 * n)) K} (hR : (R : Matrix (Fin (2 * n)) (Fin (2 * n)) K)ᵀ = R)
-    {T : GL (Fin (2 * n)) K} (hT : T ∈ matrixDerived (oQ R))
-    (hT2 : (T : Matrix (Fin (2 * n)) (Fin (2 * n)) K) * T = -1) :
-    ∃ (R₁ : GL (Fin (2 * n)) K) (A : matrixDerived (oQ R₁))
-      (θ : StatedProj (matrixDerived (oQ R)) ≃* StatedProj (matrixDerived (oQ R₁))),
-      (R₁ : Matrix (Fin (2 * n)) (Fin (2 * n)) K) = blkDiag n (wMat 1 (-(-1 : K))) ∧
-      ((A : GL (Fin (2 * n)) K) : Matrix (Fin (2 * n)) (Fin (2 * n)) K) =
-        blkDiag n (jMat (-1 : K)) ∧
-      θ (projH _ ⟨T, hT⟩) = projH _ A := by
-  have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
-  have hTiso : T ∈ matrixIsometries (oQ R) := matrixDerived_le_isometries _ hT
-  set Tm := (T : Matrix (Fin (2 * n)) (Fin (2 * n)) K) with hTm
-  set Rm := (R : Matrix (Fin (2 * n)) (Fin (2 * n)) K) with hRm
-  have hiso : Tmᵀ * Rm * Tm = Rm := (CatalogueBGraphForm.mem_isometryGroup _ _ _ _).1
-    ((mem_matrixIsometries_oQ h2 R hR T).1 hTiso)
-  have hTT' : Tm * (-Tm) = 1 := by rw [Matrix.mul_neg, hT2, neg_neg]
-  have hε : Tmᵀ * Rm = (-1 : K) • (Rm * Tm) := by
-    calc Tmᵀ * Rm = Tmᵀ * Rm * (Tm * (-Tm)) := by rw [hTT', Matrix.mul_one]
-      _ = Tmᵀ * Rm * Tm * (-Tm) := by rw [Matrix.mul_assoc (Tmᵀ * Rm)]
-      _ = Rm * (-Tm) := by rw [hiso]
-      _ = (-1 : K) • (Rm * Tm) := by rw [Matrix.mul_neg, neg_one_smul]
-  have hS2 : Tm * Tm = (-1 : K) • 1 := by rw [neg_one_smul]; exact hT2
-  have hc0 : (-1 : K) ≠ 0 := neg_ne_zero.mpr one_ne_zero
-  obtain ⟨H₁, hgram₁, hAH₁⟩ := exists_pc_basis hK hR hc0 hS2 hε (fun _ => 1)
-    (fun _ => one_ne_zero)
-  obtain ⟨R₁, hR₁⟩ : ∃ R₁, R₁ = CatalogueBGraphForm.glTranspose (2 * n) K H₁ * R * H₁ :=
-    ⟨_, rfl⟩
-  have hgramR₁ : (H₁ : Matrix (Fin (2 * n)) (Fin (2 * n)) K)ᵀ * R * H₁ = R₁ := by
-    rw [hR₁]
-    simp only [Units.val_mul, CatalogueBGraphForm.glTranspose_matrix]
-  have hR₁m : (R₁ : Matrix (Fin (2 * n)) (Fin (2 * n)) K) = blkDiag n (wMat 1 (-(-1 : K))) := by
-    rw [← hgramR₁, hgram₁]
-    simp only [one_smul]
-    rfl
-  obtain ⟨hS, -, -⟩ := exists_transport_of_gram hgramR₁ (g := linPair T hTiso)
-    (linPair_right T hTiso)
-  set A := derivedTransport H₁⁻¹ 1 hS ⟨T, hT⟩ with hAdef
-  have hAm : ((A : GL (Fin (2 * n)) K) : Matrix (Fin (2 * n)) (Fin (2 * n)) K) =
-      blkDiag n (jMat (-1 : K)) := by
-    rw [hAdef, coe_derivedTransport, Units.val_mul, Units.val_mul, inv_inv]
-    calc ((H₁⁻¹ : GL (Fin (2 * n)) K) : Matrix (Fin (2 * n)) (Fin (2 * n)) K) * Tm * H₁ =
-        ((H₁⁻¹ : GL (Fin (2 * n)) K) : Matrix (Fin (2 * n)) (Fin (2 * n)) K) * (Tm * H₁) := by
-          rw [Matrix.mul_assoc]
-      _ = ((H₁⁻¹ : GL (Fin (2 * n)) K) : Matrix (Fin (2 * n)) (Fin (2 * n)) K) *
-          ((H₁ : Matrix (Fin (2 * n)) (Fin (2 * n)) K) * blkDiag n (jMat (-1 : K))) := by
-          rw [hAH₁]
-      _ = blkDiag n (jMat (-1 : K)) := by
-          rw [← Matrix.mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-            Matrix.one_mul]
-  exact ⟨R₁, A, oTransport H₁⁻¹ 1 hS, hR₁m, hAm, oTransport_proj _ _ _ _⟩
-
 theorem false_of_typeD_three {X : Type} [Group X] [Finite X] (hO : pPrimeCore 2 X = ⊥)
     {K : Type} [Field K] [Finite K] (hK3 : Nat.card K = 3) {n : ℕ} (hn5 : 5 ≤ n)
     {R : GL (Fin (2 * n)) K} (hR : (R : Matrix (Fin (2 * n)) (Fin (2 * n)) K)ᵀ = R)
@@ -176,7 +124,7 @@ theorem false_of_typeD_three {X : Type} [Group X] [Finite X] (hO : pPrimeCore 2 
     rwa [ht2, pow_two] at h
   have hxx : π₀ t * π₀ t = 1 := by rw [← map_mul, htt, map_one]
   have hx1 : π₀ t ≠ 1 := fun h => htZ (hπ₀k ▸ MonoidHom.mem_ker.mpr h)
-  obtain ⟨T, hT, hxT, hT2 | hT2⟩ := P51e.Orth.exists_lift_sq h2 (by omega) hR hxx
+  obtain ⟨T, hT, hxT, hT2 | hT2⟩ := GSThmB.QPUCl.exists_lift_sq h2 (by omega) hR hxx
   ·
     obtain ⟨w, hw, J, hJ, θ', hker', hJne, hJc, hNF, hθ'T, -⟩ :=
       P58b3.exists_sign_frame_rank_ker hK hR hker hT hT2 (by rw [← hxT]; exact hx1)
@@ -213,7 +161,7 @@ theorem false_of_typeD_three {X : Type} [Group X] [Finite X] (hO : pPrimeCore 2 
       (P58b3.isQuasisimple_blockP_of_five_le hw hK h5I hIc) hIcev hR₁x hR₁s hR₁solv hR₁odd hr hr3
       hr1 hnc
   ·
-    obtain ⟨R₁, A, θ₂, hR₁m, hAm, hθ₂T⟩ := exists_pc_model hK hR hT hT2
+    obtain ⟨R₁, A, θ₂, hR₁m, hAm, hθ₂T⟩ := P51Q.exists_pc_model hK hR hT hT2
     set π : X →* StatedProj (matrixDerived (oQ R₁)) := θ₂.toMonoidHom.comp π₀ with hπ
     have hπs : Function.Surjective π := θ₂.surjective.comp hπ₀s
     have hπk : π.ker = center X := by

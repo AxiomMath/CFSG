@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -37,14 +38,8 @@ theorem mem_fixOf {g : MulAut V} {v : V} : v ∈ fixOf g ↔ g v = v := Iff.rfl
 
 theorem normOf_apply (g : MulAut V) (v : V) : normOf g v = v * g v * g (g v) := rfl
 
-theorem apply_cube_c4 {g : MulAut V} (hg : g ^ 3 = 1) (v : V) : g (g (g v)) = v := by
-  have h3 : g * (g * g) = 1 := by
-    have : g ^ 3 = g * (g * g) := by rw [pow_succ, pow_succ, pow_one, mul_assoc]
-    rwa [this] at hg
-  exact congrArg (fun φ : MulAut V => φ v) h3
-
 theorem normOf_mem_fixOf {g : MulAut V} (hg : g ^ 3 = 1) (v : V) : normOf g v ∈ fixOf g := by
-  rw [mem_fixOf, normOf_apply, map_mul, map_mul, apply_cube_c4 hg]
+  rw [mem_fixOf, normOf_apply, map_mul, map_mul, apply_three hg]
   ac_rfl
 
 theorem normOf_apply_of_mem {g : MulAut V} (hsq : ∀ v : V, v * v = 1) {w : V} (hw : w ∈ fixOf g) :
@@ -75,7 +70,7 @@ theorem fixOf_sup_ker {g : MulAut V} (hg : g ^ 3 = 1) (hsq : ∀ v : V, v * v = 
     show normOf g (g v * g (g v)) = 1
     rw [normOf_apply]
     simp only [map_mul]
-    rw [apply_cube_c4 hg v]
+    rw [apply_three hg v]
     calc g v * g (g v) * (g (g v) * v) * (v * g v) = (v * v) * (g v * g v) * (g (g v) * g (g v)) := by
           ac_rfl
       _ = 1 := by rw [hsq v, hsq (g v), hsq (g (g v)), one_mul, one_mul]
@@ -419,3 +414,29 @@ theorem exists_pair [Finite V] {P : Subgroup (MulAut V)} (hP9 : Nat.card P = 9)
 end FourMod
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
+open CFSG.Quasithin
+open Subgroup
+variable {W : Type} [CommGroup W] [Finite W]
+
+public lemma map_normalizerMonoidHom_subgroupOf_inf (T L : Subgroup (MulAut W)) (t : MulAut W)
+    (ht : t ∈ T) (htN : t ∈ Subgroup.normalizer (L : Set (MulAut W))) :
+    ((T ⊓ L).subgroupOf L).map (L.normalizerMonoidHom ⟨t, htN⟩).toMonoidHom =
+      (T ⊓ L).subgroupOf L := by
+  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
+  · rintro _ ⟨x, hx, rfl⟩
+    have hx' : (x : MulAut W) ∈ T ⊓ L := Subgroup.mem_subgroupOf.mp hx
+    have hval : ((L.normalizerMonoidHom ⟨t, htN⟩ x : ↥L) : MulAut W) =
+        t * (x : MulAut W) * t⁻¹ :=
+      Subgroup.normalizerMonoidHom_apply_apply_coe L ⟨t, htN⟩ x
+    show (L.normalizerMonoidHom ⟨t, htN⟩ x : ↥L) ∈ (T ⊓ L).subgroupOf L
+    rw [Subgroup.mem_subgroupOf, hval]
+    exact ⟨T.mul_mem (T.mul_mem ht hx'.1) (T.inv_mem ht),
+      (Subgroup.mem_normalizer_iff.mp htN (x : MulAut W)).mp x.2⟩
+  · exact (Subgroup.card_map_of_injective
+      (f := (L.normalizerMonoidHom ⟨t, htN⟩).toMonoidHom) (MulEquiv.injective _)).ge
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

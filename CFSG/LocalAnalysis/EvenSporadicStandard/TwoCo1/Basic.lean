@@ -50,27 +50,6 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem mem_map_conj {K : Subgroup G} {g a : G} :
-    a ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * a * g ∈ K := by
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    simpa [mul_assoc] using hb
-  · intro h
-    exact ⟨g⁻¹ * a * g, h, by simp [mul_assoc]⟩
-
-theorem map_centralizer_singleton (e : G ≃* G) (a : G) :
-    (centralizer ({a} : Set G)).map e.toMonoidHom = centralizer ({e a} : Set G) := by
-  ext b
-  simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    rw [Commute, SemiconjBy, ← map_mul, ← map_mul, hc]
-  · intro hb
-    refine ⟨e.symm b, ?_, by simp⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hb
-
 theorem card_conjOrbit_dvd (N : Subgroup G) (z : G) :
     Nat.card {t : G | ∃ n ∈ N, t = n * z * n⁻¹} ∣ Nat.card N := by
   let : MulAction N G := MulAction.compHom G (ConjAct.toConjAct.toMonoidHom.comp N.subtype)

@@ -26,7 +26,7 @@ theorem k105SporAt_of_index {s : TauCeti.SporadicName} {Γ : Type} [Group Γ] [F
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let e₁ : X ≃* Γ := e₀.trans e
   obtain ⟨hp, hi⟩ := CFSG.QuasithinUnique.K1.isSylowTwoOf_top_iff.mp
-    (CFSG.QuasithinUnique.Ch1.SporLat.isSylowTwoOf_map e₁ hS)
+    (AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e₁ hS)
   obtain ⟨hp₀, hi₀⟩ := CFSG.QuasithinUnique.K1.isSylowTwoOf_top_iff.mp hS₀
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)
   have hST : S₀ = (S.map e₁.toMonoidHom).map (MulAut.conj g).toMonoidHom :=

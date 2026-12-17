@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBTwo
 public import CFSG.Sporadic.Schreier.RuElemAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,7 +18,7 @@ theorem s16n9b_map_conj_pow_fixed (X : Subgroup (MulAut T)) {x : MulAut T}
     (hx : X.map (MulAut.conj x).toMonoidHom = X) (k : ℕ) :
     X.map (MulAut.conj (x ^ k)).toMonoidHom = X := by
   induction k with
-  | zero => rw [pow_zero]; exact s16n9b_map_conj_one X
+  | zero => rw [pow_zero]; exact map_conj_one_mulAut X
   | succ k ih => rw [pow_succ', ← s16n9b_map_conj_map_conj X (x ^ k) x, ih, hx]
 
 theorem s16n9b_two_normalizes_of_odd {M A : Subgroup (MulAut T)} {g : MulAut T}
@@ -29,7 +30,7 @@ theorem s16n9b_two_normalizes_of_odd {M A : Subgroup (MulAut T)} {g : MulAut T}
     (h.conj e he).resolve_left hne
   have hone : A.map (MulAut.conj (e ^ n)).toMonoidHom = A := by
     rw [hen]
-    exact s16n9b_map_conj_one A
+    exact map_conj_one_mulAut A
   have hBe : (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj e).toMonoidHom =
       A.map (MulAut.conj (e * g)).toMonoidHom := s16n9b_map_conj_map_conj A g e
   rcases h.conj (e * g) (M.mul_mem he h.mem) with h1 | h1
@@ -71,7 +72,7 @@ theorem s16n9b_two_normalizes_conj {M A : Subgroup (MulAut T)} {g : MulAut T}
     apply h.ne
     have h2 : A.map (MulAut.conj φ⁻¹).toMonoidHom = A := by
       have := congrArg (fun X : Subgroup (MulAut T) => X.map (MulAut.conj φ⁻¹).toMonoidHom) hA
-      simp only [s16n9b_map_conj_map_conj, inv_mul_cancel, s16n9b_map_conj_one] at this
+      simp only [s16n9b_map_conj_map_conj, inv_mul_cancel, map_conj_one_mulAut] at this
       exact this.symm
     calc A.map (MulAut.conj g).toMonoidHom
         = (A.map (MulAut.conj (φ * g)).toMonoidHom).map (MulAut.conj φ⁻¹).toMonoidHom := by
@@ -170,7 +171,7 @@ theorem s16n9b_case11_pRank_lt (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgro
   push Not at hge
   obtain ⟨E, hEM, hE, hEcard⟩ :=
     CFSG.SectionRank.exists_pRank (p := 7) (by norm_num) (Mbar D.M V₀ V hV)
-  have h49 := s16n9b_card_le_forty_nine (s15_Infra_vtil_sq_eq_one V₀ V hV) hg h11.2.1 hEM hE.2
+  have h49 := s16n9b_card_le_forty_nine (s15_LP_vtil_sq_eq_one V₀ V hV) hg h11.2.1 hEM hE.2
     hEcard
   have h343 : 343 ≤ Nat.card E := by
     rw [hEcard]

@@ -26,11 +26,11 @@ theorem signedSwap_apply (x : L →₀ R) (a : L) :
   induction x using Finsupp.induction_linear with
   | zero => simp
   | add x y hx hy =>
-    rw [map_add, Finsupp.add_apply, hx, hy, Finsupp.add_apply]
+    rw [map_add, add_apply, hx, hy, add_apply]
     split_ifs <;> ring
   | single b r =>
-    rw [← Finsupp.smul_single_one, map_smul, signedSwap_single, Finsupp.smul_apply,
-      Finsupp.smul_apply, smul_eq_mul, smul_eq_mul]
+    rw [← Finsupp.smul_single_one, map_smul, signedSwap_single, smul_apply,
+      smul_apply, smul_eq_mul, smul_eq_mul]
     by_cases hb : σ b = a
     · subst hb
       simp only [Equiv.symm_apply_apply, Finsupp.single_eq_same, mul_one]
@@ -48,11 +48,11 @@ theorem ker_signedSwap (hu : ∀ b, IsUnit (u b)) :
   · intro h b hb
     have := DFunLike.congr_fun h (σ b)
     rw [signedSwap_apply, Equiv.symm_apply_apply, ite_eq_right (show ¬p b from hb),
-      Finsupp.coe_zero, Pi.zero_apply] at this
+      FunLike.coe_zero, Pi.zero_apply] at this
     exact (hu b).mul_right_eq_zero.1 this
   · intro h
     ext a
-    rw [signedSwap_apply, Finsupp.coe_zero, Pi.zero_apply]
+    rw [signedSwap_apply, FunLike.coe_zero, Pi.zero_apply]
     split_ifs with ha
     · rfl
     · rw [h _ (show σ.symm a ∉ {b | p b} from ha), mul_zero]

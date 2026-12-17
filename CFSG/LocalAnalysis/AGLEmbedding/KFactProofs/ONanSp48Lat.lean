@@ -254,6 +254,7 @@ theorem dichAll (D : LatData G) (H : Subgroup G) (hH : D.N ≤ H)
       exact D.N.mul_mem (D.N.mul_mem hn this) (D.N.inv_mem hn)
     · exact absurd h hII
 
+set_option maxRecDepth 100000 in
 theorem caseN (D : LatData G) (H : Subgroup G) (hH : D.N ≤ H)
     (hC : ∀ e ∈ D.T0, e ^ 3 = 1 → e ≠ 1 → ∀ g ∈ H, g * e = e * g → g ∈ D.N) : H = D.N := by
   have hNM : D.N ≤ D.M1 := D.N_le_M1
@@ -290,6 +291,7 @@ theorem caseN (D : LatData G) (H : Subgroup G) (hH : D.N ≤ H)
     exact key _ hle hdvd hmod
   exact le_antisymm (Subgroup.relIndex_eq_one.1 hr) hH
 
+set_option maxRecDepth 100000 in
 theorem caseM (D : LatData G) (M' H : Subgroup G) (hcard : Nat.card M' = 508032) (hNM : D.N ≤ M')
     (hMH : M' ≤ H)
     (hC : ∀ e ∈ D.T0, e ^ 3 = 1 → e ≠ 1 → ∀ g ∈ H, g * e = e * g → g ∈ M') : H = M' := by
@@ -329,6 +331,7 @@ theorem inter_eq_N (D : LatData G) : D.M1 ⊓ D.M2 = D.N := by
     obtain ⟨g, hg, hgM⟩ := D.wit
     exact hgM (hII g hg).1
 
+set_option maxRecDepth 100000 in
 theorem lattice (D : LatData G) (H : Subgroup G) (hH : D.N ≤ H) :
     H = D.N ∨ H = D.M1 ∨ H = D.M2 ∨ H = ⊤ := by
   by_cases hI : ∀ g : G, g * D.zI = D.zI * g → g ∈ H <;>

@@ -87,7 +87,7 @@ theorem ggTorusLiftFix_of_fixData {p r : ℕ} {R : Type} [Group R] {I F : Set (M
   have hxp : x ^ p = 1 := by
     ext r
     obtain ⟨l, rfl⟩ := hψ r
-    rw [ggInduced_pow ψ hxψ p l, hfp]
+    rw [induced_pow ψ hxψ p l, hfp]
     rfl
   obtain ⟨R₀, _, I₀, θ₀, hs, hna, -, hlift, -⟩ := hfix x hx hxI hxp
   obtain ⟨ψ'', -, hsurj, hker', hkerc, hperf''⟩ :=

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitAut5Transport
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -76,16 +77,6 @@ theorem commute_of_mem_oddCore_mulAut (hn : 5 ≤ n) (hn6 : n ≠ 6)
     exact congrArg Subtype.val key
   exact Subtype.ext (f.injective h1)
 
-theorem sign_eq_one_of_odd {α : Type*} [DecidableEq α] [Fintype α] {σ : Perm α}
-    (h : Odd (orderOf σ)) : Perm.sign σ = 1 := by
-  obtain ⟨k, hk⟩ := h
-  have h1 : Perm.sign σ ^ (2 * k + 1) = 1 := by
-    rw [← map_pow, ← hk, pow_orderOf_eq_one, map_one]
-  rcases Int.units_eq_one_or (Perm.sign σ) with h2 | h2
-  · exact h2
-  · rw [h2, pow_succ, pow_mul] at h1
-    simp at h1
-
 theorem oddOuterInner_alternating (hn : 5 ≤ n) (hn6 : n ≠ 6)
     (e : S ≃* alternatingGroup (Fin n)) : OddOuterInner S := by
   intro σ hσ
@@ -94,7 +85,7 @@ theorem oddOuterInner_alternating (hn : 5 ≤ n) (hn6 : n ≠ 6)
   have hmem : Φ σ ∈ alternatingGroup (Fin n) := Perm.mem_alternatingGroup.mpr hsign
   refine ⟨e.symm ⟨Φ σ, hmem⟩, ?_⟩
   apply (MulAut.congr e).injective
-  rw [Aut5.congr_conj, MulEquiv.apply_symm_apply]
+  rw [congr_conj', MulEquiv.apply_symm_apply]
   ext y
   have h1 : MulAut.congr e σ = MulAut.conjNormal (H := alternatingGroup (Fin n)) (Φ σ) := by
     rw [hΦ, autPermN]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverExternalConjugacy
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverTransferDihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -222,18 +224,6 @@ theorem conj_mem_centralizer {G : Type*} [Group G] {t p v : G} (htH : t ∈ cent
 
 end Conjugator
 
-theorem center_eq_bot_of_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    (h : center G' = ⊥) : center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e z ∈ center G' := by
-    rw [mem_center_iff] at hz ⊢
-    intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hz x]
-  rw [h, mem_bot, MulEquiv.map_eq_one_iff] at hz'
-  exact mem_bot.2 hz'
-
 end CFSG.ComponentClassification.J2Cover.External
 
 namespace CFSG.ComponentClassification.J2Cover
@@ -312,7 +302,7 @@ theorem ctss_j2_actual_double_cover_external_conjugacy_and_exact_fixed_section_o
   have he' : ∀ a, (e' a : P) = π a := fun a => he a
   refine ⟨card_fixSub_conj_beta g, by rw [hD]; exact fixD_map_conj_perfect g,
     by rw [hD]; exact card_fixD_map_conj g, hbot, hsup, hinf, htZ, ⟨e', he'⟩, hperf,
-    by rw [Nat.card_congr e.toEquiv, card_fixD_map_conj], center_eq_bot_of_mulEquiv e
+    by rw [Nat.card_congr e.toEquiv, card_fixD_map_conj], GorensteinWalter.center_eq_bot_of_mulEquiv e
     (center_fixD_map_conj g), by
       rw [Nat.card_congr (equivalence e).toEquiv]
       exact card_outer_fixD_map_conj g,

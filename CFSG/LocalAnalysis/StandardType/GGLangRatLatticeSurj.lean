@@ -169,13 +169,6 @@ private theorem langRatLS_toMul_sum {ι : Type*} [Fintype ι] {G : Type*} [CommG
   | insert a s ha ih =>
       rw [Finset.sum_insert ha, Finset.prod_insert ha, toMul_add, ih]
 
-private theorem langRatLS_rootChar_zsmul {τ : Tag} {K : Type} [Field K]
-    (b : Fin τ.rank → Kˣ) (c : ℤ) (v : Fin τ.rank → ℤ) :
-    rootChar b (c • v) = (rootChar b v) ^ c := by
-  simp only [rootChar, Pi.smul_apply, smul_eq_mul]
-  rw [← Finset.prod_zpow]
-  exact Finset.prod_congr rfl fun i _ => zpow_mul' (b i) c (v i)
-
 private theorem langRatLS_rootChar_prod {τ : Tag} {K : Type} [Field K]
     {ι : Type*} [Fintype ι] (f : ι → Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
     rootChar (∏ i, f i) v = ∏ i, rootChar (f i) v := by
@@ -201,7 +194,7 @@ private noncomputable def langRatLS_charLin {τ : Tag} {L : Type} [Field L]
       = c • Additive.ofMul (rootChar b ((x : ↥(Submodule.span ℤ Ψ)) : Fin τ.rank → ℤ))
     rw [show ((c • x : ↥(Submodule.span ℤ Ψ)) : Fin τ.rank → ℤ)
         = c • (x : Fin τ.rank → ℤ) from rfl,
-      langRatLS_rootChar_zsmul, ofMul_zpow]
+      HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, ofMul_zpow]
 
 theorem langRatLift_exists_preimage
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] (Ψ : Set (Fin τ.rank → ℤ))

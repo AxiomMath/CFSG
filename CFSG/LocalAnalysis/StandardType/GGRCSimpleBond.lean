@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -76,24 +77,23 @@ private lemma l05nK43s_reindex_exists {Λ : Type} [Fintype Λ] [DecidableEq Λ]
     simpa using hM
 
 private lemma l05nK43s_gD_of (n : ℕ) (i j : Fin n) (hij : i ≠ j)
-    (hD : CartanMatrix.D n i j = -1) : ggCoxeterMatrixD n i j = 3 := by
-  rw [ggCoxeterMatrixD_apply, ite_eq_right hij, ite_eq_right (by rw [hD]; omega)]
+    (hD : (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j = -1) : ggCoxeterMatrixD n i j = 3 := by
+  rw [ggCoxeterMatrixD_apply, ite_eq_right hij,
+    ite_eq_right (by rw [show CartanMatrix.D n _ _ = -1 from hD]; omega)]
 
 private lemma l05nK43s_D01 (n : ℕ) (hn : 8 ≤ n) :
     ggCoxeterMatrixD n (⟨0, by omega⟩ : Fin n) (⟨1, by omega⟩ : Fin n) = 3 := by
   refine l05nK43s_gD_of n _ _ (by simp [Fin.ext_iff]) ?_
-  simp only [CartanMatrix.D, Matrix.of_apply]
-  rw [ite_eq_right (by simp [Fin.ext_iff] : ¬ ((⟨0, by omega⟩ : Fin n) = ⟨1, by omega⟩))]
-  rw [ite_eq_right (by omega : ¬ n ≤ 2)]
-  rw [ite_eq_left (show True ∧ 1 + 2 < n from ⟨trivial, by omega⟩)]
+  rw [D_apply']
+  dsimp only
+  split_ifs <;> omega
 
 private lemma l05nK43s_D23 (n : ℕ) (hn : 8 ≤ n) :
     ggCoxeterMatrixD n (⟨2, by omega⟩ : Fin n) (⟨3, by omega⟩ : Fin n) = 3 := by
   refine l05nK43s_gD_of n _ _ (by simp [Fin.ext_iff]) ?_
-  simp only [CartanMatrix.D, Matrix.of_apply]
-  rw [ite_eq_right (by simp [Fin.ext_iff] : ¬ ((⟨2, by omega⟩ : Fin n) = ⟨3, by omega⟩))]
-  rw [ite_eq_right (by omega : ¬ n ≤ 2)]
-  rw [ite_eq_left (show True ∧ 3 + 2 < n from ⟨trivial, by omega⟩)]
+  rw [D_apply']
+  dsimp only
+  split_ifs <;> omega
 
 private lemma l05nK43s_E8_key :
     ∀ b' : Fin 8, ∃ i i' : Fin 8, i ≠ b' ∧ i' ≠ b' ∧ i ≠ i' ∧ CoxeterMatrix.E₈.M i i' = 3 := by

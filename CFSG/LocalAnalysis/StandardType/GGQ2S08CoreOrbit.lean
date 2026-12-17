@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08CoreDefs
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -12,15 +13,6 @@ private noncomputable def ggQ2s08k1_spanB {V : Type} [AddCommGroup V] [Module (Z
     (b : Module.Basis (Fin N) (ZMod 3) V) (T : Set (Fin N)) : Submodule (ZMod 3) V :=
   Submodule.span (ZMod 3) (b '' T)
 
-private lemma ggQ2s08k1_coord_self {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {N : ℕ}
-    (b : Module.Basis (Fin N) (ZMod 3) V) (i : Fin N) : b.coord i (b i) = 1 := by
-  rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_eq_same]
-
-private lemma ggQ2s08k1_coord_of_ne {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {N : ℕ}
-    (b : Module.Basis (Fin N) (ZMod 3) V) {i j : Fin N} (h : i ≠ j) : b.coord i (b j) = 0 := by
-  rw [Module.Basis.coord_apply, Module.Basis.repr_self]
-  exact Finsupp.single_eq_of_ne h
-
 private lemma ggQ2s08k1_repr_self {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {N : ℕ}
     (b : Module.Basis (Fin N) (ZMod 3) V) (i : Fin N) : b.repr (b i) i = 1 := by
   rw [Module.Basis.repr_self, Finsupp.single_eq_same]
@@ -30,7 +22,7 @@ private lemma ggQ2s08k1_repr_of_ne {V : Type} [AddCommGroup V] [Module (ZMod 3) 
   rw [Module.Basis.repr_self]
   exact Finsupp.single_eq_of_ne h
 
-private lemma ggQ2s08k1_coord_mono {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {N : ℕ}
+public lemma ggQ2s08k1_coord_mono {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {N : ℕ}
     (b : Module.Basis (Fin N) (ZMod 3) V) {w : V ≃ₗ[ZMod 3] V} {σ : Equiv.Perm (Fin N)}
     {ε : Fin N → ZMod 3} (hw : ∀ i, w (b i) = ε i • b (σ i)) (v : V) (i : Fin N) :
     b.coord (σ i) (w v) = ε i * b.coord i v := by
@@ -41,14 +33,14 @@ private lemma ggQ2s08k1_coord_mono {V : Type} [AddCommGroup V] [Module (ZMod 3) 
       map_smul, smul_eq_mul]
     by_cases hji : j = i
     · subst hji
-      rw [ggQ2s08k1_coord_self, ggQ2s08k1_coord_self]
+      rw [ggQ2s08am_coord_self, ggQ2s08am_coord_self]
       ring
     · have hσ : σ j ≠ σ i := fun h => hji (σ.injective h)
-      rw [ggQ2s08k1_coord_of_ne b (Ne.symm hσ), ggQ2s08k1_coord_of_ne b (Ne.symm hji)]
+      rw [ggQ2s08am_coord_of_ne b (Ne.symm hσ), ggQ2s08am_coord_of_ne b (Ne.symm hji)]
       ring
   exact congrArg (fun f : V →ₗ[ZMod 3] ZMod 3 => f v) hmap
 
-private lemma ggQ2s08k1_repr_mono {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {N : ℕ}
+public lemma ggQ2s08k1_repr_mono {V : Type} [AddCommGroup V] [Module (ZMod 3) V] {N : ℕ}
     (b : Module.Basis (Fin N) (ZMod 3) V) {w : V ≃ₗ[ZMod 3] V} {σ : Equiv.Perm (Fin N)}
     {ε : Fin N → ZMod 3} (hw : ∀ i, w (b i) = ε i • b (σ i)) (v : V) (i : Fin N) :
     b.repr (w v) (σ i) = ε i * b.repr v i := by
@@ -62,7 +54,7 @@ private lemma ggQ2s08k1_repr_eq_zero_of_mem_spanB {V : Type} [AddCommGroup V] [M
     rw [ggQ2s08k1_spanB, Submodule.span_le]
     rintro _ ⟨t, ht, rfl⟩
     simp only [SetLike.mem_coe, LinearMap.mem_ker]
-    exact ggQ2s08k1_coord_of_ne b (fun h => hi (h ▸ ht))
+    exact ggQ2s08am_coord_of_ne b (fun h => hi (h ▸ ht))
   have h := LinearMap.mem_ker.mp (hle hv)
   simpa only [Module.Basis.coord_apply] using h
 
@@ -92,11 +84,11 @@ private lemma ggQ2s08k1_orbit_all {V : Type} [AddCommGroup V] [Module (ZMod 3) V
     rw [map_smul, Module.Basis.repr_self]
   have hycoord : ∀ l, b.repr y l = if l ∈ O then b.repr xv l else 0 := by
     intro l
-    rw [hyrepr, Finsupp.finsetSum_apply]
+    rw [hyrepr, sum_apply]
     have hterm : ∀ k ∈ O, (b.repr xv k • (Finsupp.single k 1 : Fin N →₀ ZMod 3)) l
         = (if l = k then b.repr xv l else 0) := by
       intro k hk
-      rw [Finsupp.smul_apply, smul_eq_mul]
+      rw [smul_apply, smul_eq_mul]
       by_cases hlk : l = k
       · rw [ite_eq_left hlk, hlk, Finsupp.single_eq_same, mul_one]
       · rw [ite_eq_right hlk, Finsupp.single_eq_of_ne hlk, mul_zero]
@@ -166,13 +158,13 @@ private lemma ggQ2s08k1_orbit_all {V : Type} [AddCommGroup V] [Module (ZMod 3) V
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hy_mem
   have hc1 : c = 1 := by
     have h := congrArg (fun v => b.repr v i) hc
-    rw [map_smul, Finsupp.smul_apply, smul_eq_mul, hycoord_mem i hiO] at h
+    rw [map_smul, smul_apply, smul_eq_mul, hycoord_mem i hiO] at h
     exact mul_right_cancel₀ (hAllNe i) (by rw [one_mul]; exact h)
   intro j
   have hjO : j ∈ O := by
     by_contra hjO
     have h := congrArg (fun v => b.repr v j) hc
-    rw [map_smul, Finsupp.smul_apply, smul_eq_mul, hc1, one_mul, hycoord_not j hjO] at h
+    rw [map_smul, smul_apply, smul_eq_mul, hc1, one_mul, hycoord_not j hjO] at h
     exact hAllNe j h
   exact (hO_mem j).mp hjO
 
@@ -212,10 +204,10 @@ private lemma ggQ2s08k1_orbit_off {V : Type} [AddCommGroup V] [Module (ZMod 3) V
     have hσ : σ i = i₀ := by
       by_contra hne
       have h0 : b.repr (δ i • b (σ i)) i₀ = 0 := by
-        rw [map_smul, Finsupp.smul_apply, smul_eq_mul, ggQ2s08k1_repr_of_ne b (Ne.symm hne),
+        rw [map_smul, smul_apply, smul_eq_mul, ggQ2s08k1_repr_of_ne b (Ne.symm hne),
           mul_zero]
       have h1 : b.repr (ε • b i₀) i₀ = 0 := by rw [← hEq]; exact h0
-      rw [map_smul, Finsupp.smul_apply, smul_eq_mul, ggQ2s08k1_repr_self b i₀, mul_one] at h1
+      rw [map_smul, smul_apply, smul_eq_mul, ggQ2s08k1_repr_self b i₀, mul_one] at h1
       exact hε h1
     have hxrel := ggQ2s08k1_repr_mono b hwσ xv i
     rw [hwxv, hσ, hx0 i hi, mul_zero] at hxrel
@@ -269,7 +261,7 @@ private lemma ggQ2s08k1_orbit_off {V : Type} [AddCommGroup V] [Module (ZMod 3) V
         Submodule.zero_mem _, by simp⟩
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hbi
     have h := congrArg (fun v => b.repr v i) hc
-    rw [map_smul, Finsupp.smul_apply, smul_eq_mul, hx0 i hi, mul_zero] at h
+    rw [map_smul, smul_apply, smul_eq_mul, hx0 i hi, mul_zero] at h
     rw [ggQ2s08k1_repr_self b i] at h
     exact zero_ne_one h
   have hUtop : U' = ⊤ := by
@@ -359,11 +351,11 @@ theorem ggQ2s08core_orbit_dichotomy {V : Type} [AddCommGroup V] [Module (ZMod 3)
       have hc0 : c = 0 := by
         by_contra hcne
         have h := congrArg (fun v => b.repr v i₀) hc
-        rw [map_smul, Finsupp.smul_apply, smul_eq_mul, ggQ2s08k1_repr_of_ne b (Ne.symm hi)] at h
+        rw [map_smul, smul_apply, smul_eq_mul, ggQ2s08k1_repr_of_ne b (Ne.symm hi)] at h
         exact mul_ne_zero hcne hi₀ne h
       have h1 : b.repr (b i) i = 1 := ggQ2s08k1_repr_self b i
       have h2 := congrArg (fun v => b.repr v i) hc
-      rw [map_smul, Finsupp.smul_apply, smul_eq_mul, hc0, zero_mul] at h2
+      rw [map_smul, smul_apply, smul_eq_mul, hc0, zero_mul] at h2
       rw [h1] at h2
       exact zero_ne_one h2
     exact Or.inl ⟨i₀, hx0, fun i j hi hj =>

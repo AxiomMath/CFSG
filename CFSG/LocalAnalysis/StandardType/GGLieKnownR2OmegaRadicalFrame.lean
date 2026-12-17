@@ -54,7 +54,7 @@ structure SpinOmegaData {K V : Type} [Field K] [AddCommGroup V] [Module K V]
   range_eq : (spinAction Q).range = elementaryGroup Q
   nondeg : (polarBilin Q).Nondegenerate
 
-private theorem frame_movedSpace_eq {K V : Type} [Field K] [AddCommGroup V] [Module K V]
+public theorem frame_movedSpace_eq {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') :
     Submodule.span K {w : V | ∃ g ∈ siegelGroup Q P.e P'.e, ∃ v : V, g v - v = w} =
       siegelY K P.e P'.e := by
@@ -226,11 +226,5 @@ theorem stab_le_normalizer_siegelRoot {K V : Type} [Field K] [AddCommGroup V] [M
   refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨hforward g hg x, fun hx => ?_⟩
   have h := hforward g⁻¹ hginv (g * x * g⁻¹) hx
   rwa [show g⁻¹ * (g * x * g⁻¹) * (g⁻¹)⁻¹ = x by group] at h
-
-theorem siegelMovedSpace_eq {K V : Type} [Field K] [AddCommGroup V] [Module K V]
-    {Q : QuadraticForm K V} {P P' : HypPair Q} (h : P.Orth P') :
-    Submodule.span K {w : V | ∃ g ∈ siegelGroup Q P.e P'.e, ∃ v : V, g v - v = w} =
-      siegelY K P.e P'.e :=
-  frame_movedSpace_eq h
 
 end CFSG.StandardType.LieKnownR2.POmega.Radical

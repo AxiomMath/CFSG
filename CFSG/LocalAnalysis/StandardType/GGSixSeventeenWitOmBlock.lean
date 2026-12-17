@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalComponentFacts
 public import CFSG.RankThree.PartOne.KC.OrthogonalFixedDerived
 public import CFSG.RankThree.PartOne.KC.OrthogonalBlockProduct
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarFixed
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -42,9 +43,6 @@ theorem isQuasisimple_specialBlock_paired (hx : OddOrderIsometry Q p x) (hp : p.
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv
     ((Matrix.SpecialLinearGroup.toLin_equiv b).trans e₁.symm)
     (CFSG.RankThree.CALinearPlane.isQuasisimple_SL_of_two_le hm h4)
-
-theorem card_primeFactors_gu {n : ℕ} (hn : n = 18 ∨ n = 648) : n.primeFactors.card ≤ 2 :=
-  LayerCores.card_primeFactors_small hn
 
 theorem isQuasisimple_or_isSolvable_specialBlock_selfDual (hx : OddOrderIsometry Q p x)
     (hp : p.Prime) (hp2 : p ≠ 2) {h : K[X]} [Fact (Irreducible h)]
@@ -133,7 +131,7 @@ theorem isQuasisimple_or_isSolvable_specialBlock_selfDual (hx : OddOrderIsometry
         exact_mod_cast h1.trans e
     have : Finite (sesqUnitaryGroup B) := Nat.finite_of_card_ne_zero (by omega)
     have hsU : Group.IsSolvable ↥(sesqUnitaryGroup B) :=
-      isSolvable_of_card_primeFactors_le_two (card_primeFactors_gu hcardU)
+      isSolvable_of_card_primeFactors_le_two (CFSG.StandardType.LayerCores.card_primeFactors_small hcardU)
     have hsSU : Group.IsSolvable ↥(sesqSpecialUnitaryGroup B) :=
       Group.isSolvable_of_isSolvable_injective
         (Subgroup.inclusion_injective (sesqSpecialUnitaryGroup_le B))
@@ -256,7 +254,7 @@ theorem splitFour_conj_mem (hR : (QuadraticMap.polarBilin R).Nondegenerate) (hsp
   obtain ⟨T₁, T₂, hsup, hn₁, hn₂, -, hc₁, hc₂, -, -, hodd⟩ :=
     splitFour_factors hR hsp (by omega) (by omega)
   have hTA : CFSG.Assembly.IsComponentOf T (TauCeti.QuadraticMap.orthogonalGroup R) :=
-    ⟨ggSubnormal_le hTs, hTs,
+    ⟨Assembly.IsSubnormal.le hTs, hTs,
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hTq⟩
   have hgc := hodd g hg hgo
   rcases isComponentOf_eq_or_commute hTA hc₁ with h1 | h1
@@ -268,8 +266,8 @@ theorem splitFour_conj_mem (hR : (QuadraticMap.polarBilin R).Nondegenerate) (hsp
   exfalso
   have hTc : T ≤ ⁅TauCeti.QuadraticMap.orthogonalGroup R,
       TauCeti.QuadraticMap.orthogonalGroup R⁆ := by
-    rw [← ggCommutator_eq_of_isQuasisimple hTq]
-    exact Subgroup.commutator_mono (ggSubnormal_le hTs) (ggSubnormal_le hTs)
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hTq]
+    exact Subgroup.commutator_mono (Assembly.IsSubnormal.le hTs) (Assembly.IsSubnormal.le hTs)
   rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer] at h1 h2
   have h5 : ⁅TauCeti.QuadraticMap.orthogonalGroup R, TauCeti.QuadraticMap.orthogonalGroup R⁆ ≤
       Subgroup.centralizer (T : Set (W ≃ₗ[K] W)) := by
@@ -294,11 +292,11 @@ theorem isComponentOf_isometryCentralizer {L : Subgroup (V ≃ₗ[K] V)}
   obtain ⟨hle, hsn, hq⟩ := hL
   have hle' : orthDerived Q ⊓ Subgroup.centralizer {a} ≤ isometryCentralizer Q a :=
     inf_le_inf_right _ orthDerived_le_orthogonalGroup
-  refine ⟨hle.trans hle', ggIsSubnormal_trans hsn (ggSubnormal_of_normal hle' ?_), hq⟩
+  refine ⟨hle.trans hle', Assembly.IsSubnormal.trans hsn (ggSubnormal_of_normal hle' ?_), hq⟩
   intro u hu s hs
   have hu1 : u ∈ Subgroup.centralizer ({a} : Set (V ≃ₗ[K] V)) := (Subgroup.mem_inf.mp hu).2
   have hs1 : s ∈ Subgroup.centralizer ({a} : Set (V ≃ₗ[K] V)) := (Subgroup.mem_inf.mp hs).2
-  exact Subgroup.mem_inf.mpr ⟨LayerPDiv.conj_mem_commutator_self _ (Subgroup.mem_inf.mp hu).1
+  exact Subgroup.mem_inf.mpr ⟨layer_conj_mem _ (Subgroup.mem_inf.mp hu).1
     (Subgroup.mem_inf.mp hs).1, Subgroup.mul_mem _ (Subgroup.mul_mem _ hu1 hs1)
       (Subgroup.inv_mem _ hu1)⟩
 
@@ -409,7 +407,7 @@ theorem fixed_case (hx : OddOrderIsometry Q p a) (hp : p.Prime) (hp2 : p ≠ 2)
         ((L.subgroupOf F).equivMapOfInjective ρ hρinj)) hLq
   have hTs : CFSG.Assembly.IsSubnormal T OW := by
     have h1 : CFSG.Assembly.IsSubnormal L F :=
-      ggSubnormal_mono hL.2.1 hLF (supportedBlock_le_isometryCentralizer _)
+      ggIsSubnormal_of_le_of_le hL.2.1 hLF (supportedBlock_le_isometryCentralizer _)
     have h2 := ggSubnormal_comap F.subtype h1
     rw [show F.comap F.subtype = ⊤ from Subgroup.subgroupOf_self F] at h2
     have h3 := ggSubnormal_map ρ h2
@@ -432,7 +430,7 @@ theorem fixed_case (hx : OddOrderIsometry Q p a) (hp : p.Prime) (hp2 : p ≠ 2)
       refine hmemT _ hcg ?_
       rw [show (⟨c * g * c⁻¹, hcg⟩ : ↥F) = ⟨c * (⟨g, hLF hg⟩ : ↥F).1 * c⁻¹,
           conj_mem_supportedBlock hc (hLF hg)⟩ from rfl, hρ, fixRho_conj hx hc, ← hρ, hTc]
-      exact LayerPDiv.conj_mem_commutator_self OW (hres c hc) (hTc ▸ hTmem g hg)
+      exact layer_conj_mem OW (hres c hc) (hTc ▸ hTmem g hg)
     · rw [hTc]
       have hOW : ρ ⟨u, hu⟩ ∈ OW := (fixedBlockEquiv hx ⟨u, hu⟩).2
       have h1 : ρ ⟨u, hu⟩ ^ p = 1 := by
@@ -497,7 +495,7 @@ theorem free_case (hx : OddOrderIsometry Q p a) (hp : p.Prime) (hp2 : p ≠ 2) {
   have hLq : CFSG.IsQuasisimple L :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native L).1 hL.2.2
   have hLP : L ≤ specialBlock Q a h := by
-    rw [← ggCommutator_eq_of_isQuasisimple hLq]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hLq]
     exact (Subgroup.commutator_mono hLF hLF).trans (commutator_le_specialBlock h)
   have hm : 2 ≤ primaryMultiplicity a.toLinearMap h := by
     by_contra hm
@@ -509,7 +507,7 @@ theorem free_case (hx : OddOrderIsometry Q p a) (hp : p.Prime) (hp2 : p ≠ 2) {
       exact Module.finrank_pos
     have h1 := hx.specialBlock_eq_bot_of_finrank_eq_one hh (by omega)
     rw [h1] at hLP
-    obtain ⟨u, u', huu⟩ := exists_mul_ne_of_isQuasisimple hLq
+    obtain ⟨u, u', huu⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hLq
     have hu : u = 1 := Subtype.ext (Subgroup.mem_bot.mp (hLP u.2))
     have hu' : u' = 1 := Subtype.ext (Subgroup.mem_bot.mp (hLP u'.2))
     exact huu (by rw [hu, hu'])

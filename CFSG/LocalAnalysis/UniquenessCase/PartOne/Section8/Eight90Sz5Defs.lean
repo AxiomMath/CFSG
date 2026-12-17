@@ -10,8 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Sz5
 open Subgroup CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped IsMulCommutative commutatorElement
 
-instance fact_prime_five : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-
 @[expose] def fixSpaceOf {F V : Type} [Field F] [AddCommGroup V] [Module F V]
     (g : V ≃ₗ[F] V) : Submodule F V :=
   LinearMap.ker ((g : V →ₗ[F] V) - LinearMap.id)

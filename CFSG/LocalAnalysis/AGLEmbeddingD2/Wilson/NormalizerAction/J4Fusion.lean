@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.Involuti
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4JSNotConj
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4JSCentral
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4StrongFinal
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -56,7 +58,7 @@ theorem exists_centralized_noncentral {t : J} (htN : t ∈ Subgroup.normalizer (
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hker
   have hk' : qz ^ k = t * q * t⁻¹ * (q : J)⁻¹ := by
     have := congrArg Subtype.val hk
-    simpa [normalizerMonoidHom_coe] using this
+    simpa [CFSG.kgLangS1AUniCompAux_normalizerMonoidHom_coe] using this
   have hqc : (q : J) * qz = qz * q := qz_commute_of_mem q.2
   have htk : t * q * t⁻¹ = q * qz ^ k := by
     have h1 : t * q * t⁻¹ = qz ^ k * q := by

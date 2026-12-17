@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Co2InvS
 public import CFSG.Certificates.Kernel.Co1BMulSound
 public import CFSG.Sporadic.Co2InvCheckInputs
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 set_option exponentiation.threshold 600
 
@@ -12,44 +14,6 @@ namespace CFSG.KC.Co2InvS
 
 open CFSG.KC.Loop CFSG.KC.F2W CFSG.KLie.CT CFSG.KC.M1F2 CFSG.Sporadic.SmallF2.Native
   CFSG.Sporadic.Co2Inv CFSG.KC.Co1F2
-
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem letB_eq (y : Nat) (k : Nat → Bool) : letB y k = k y := by
-  cases y <;> rfl
-
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem bIf_eq' (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = if c then t else e := by
-  cases c <;> rfl
-
-theorem nIf_eq' (c : Bool) (t e : Nat) : Bool.rec (motive := fun _ => Nat) e t c =
-    if c then t else e := by
-  cases c <;> rfl
-
-theorem notK_eq (b : Bool) : notK b = !b := by
-  cases b <;> rfl
-
-theorem blt_iff {a b : Nat} : Nat.blt a b = true ↔ a < b := by rw [Nat.blt_eq]
-
-theorem blt_false {a b : Nat} (h : ¬ a < b) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · exact absurd (blt_iff.1 e) h
-
-theorem beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
-theorem iteT {α : Type} {c : Prop} [Decidable c] {a b : α} (h : c) : (if c then a else b) = a := by
-  simp [h]
-
-theorem iteF {α : Type} {c : Prop} [Decidable c] {a b : α} (h : ¬ c) :
-    (if c then a else b) = b := by
-  simp [h]
 
 theorem mulV_eq_mulW (A B : Nat) : mulV A B = mulW 22 A B := by
   unfold mulV
@@ -113,9 +77,6 @@ theorem wfRows_unpack (M : Nat) : wfRows (unpackR 22 M) = true := by
   simp only [unpackR, Array.getElem_ofFn]
   exact Nat.mod_lt _ (by norm_num)
 
-theorem andK_eq (a b : Bool) : andK a b = (a && b) := by
-  cases a <;> rfl
-
 theorem implK_eq (a b : Bool) : implK a b = (if a then b else true) := by
   cases a <;> rfl
 
@@ -129,7 +90,7 @@ theorem oddE_eq (e : Nat) : oddE e = (decide (0 < e) && e % 2 == 1) := by
   have h1 : Nat.blt 0 e = decide (0 < e) := by
     by_cases h : 0 < e
     · rw [decide_eq_true h]
-      exact blt_iff.2 h
+      exact blt_eq_true.2 h
     · rw [decide_eq_false h]
       cases e
       · rfl
@@ -157,14 +118,14 @@ theorem fip_unpack {Q : Nat} (hQ : Q < 2 ^ 484) : ∀ (fuel P e : Nat), P < 2 ^ 
   | fuel + 1, P, e, hP, he => by
     have h1 : fipK Q (fuel + 1) P e = if Nat.beq P IDP then e else fipK Q fuel (mulV P Q) (e + 1) := by
       change selN (Nat.beq P IDP) e (strictN (mulV P Q) fun P' => fipK Q fuel P' (e + 1)) = _
-      rw [selN_eq, strictN_eq']
+      rw [selN_eq, CFSG.KC.F2W.strictN_eq]
     rw [firstIdPow, h1, idRows_eq, unpack_beq hP IDP_lt]
     cases Nat.beq P IDP
     · simp only [Bool.false_eq_true, ↓reduceIte]
       rw [mulRows_unpack]
       exact fip_unpack hQ fuel _ _ (mulV_lt P Q) (by omega)
     · simp only [↓reduceIte]
-      rw [iteF (by omega)]
+      rw [KS.PF.iteF (by omega)]
 
 theorem oddPowOK_unpack {Q : Nat} (hQ : Q < 2 ^ 484) :
     oddPowOK (unpackR 22 Q) = oddK Q := by
@@ -176,7 +137,7 @@ theorem oddPowOK_unpack {Q : Nat} (hQ : Q < 2 ^ 484) :
   by_cases h : e = 0
   · subst h
     rfl
-  · rw [iteF h]
+  · rw [KS.PF.iteF h]
     dsimp only
     rw [decide_eq_true (by omega : 0 < e), Bool.true_and]
 

@@ -193,7 +193,7 @@ theorem le_L_of_sumNatDual (h : B51Hyp G L) (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ
         have hmap : ∀ u ∈ U₁, a u ∈ U₁ := fun u hu => by
           rw [← heq]
           exact ⟨u, hu, rfl⟩
-        refine mem_stabSub_of_inv hmap ?_
+        refine LocalAnalysis.RankThreeUC.mem_stabSub_of_inv hmap ?_
         rw [hainv]
         exact hmap
       obtain ⟨l, hl, hinner⟩ := hR1.exists_inner (Or.inl rfl) (by omega) ha₁ ha₁' hstab
@@ -277,7 +277,7 @@ theorem le_L_of_sumNatDual (h : B51Hyp G L) (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ
   have hc₁1 : finrank (ZMod 2) (fixN (pre π A₀)) = 1 := by omega
   have hA₀ne : A₀ ≠ ⊥ := by
     intro h0
-    have : U₁ ⊓ fixV A₀ = U₁ := by rw [h0, B1.fixV_bot, inf_top_eq]
+    have : U₁ ⊓ fixV A₀ = U₁ := by rw [h0, S146zU.UF0.fixV_bot, inf_top_eq]
     rw [this, hrkU₁] at hc₁
     omega
   have hcommB : ∀ x ∈ pre π A₀, ∀ y ∈ pre π A₀, x * y = y * x := by

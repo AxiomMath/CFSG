@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQS1345A
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6Inputs13_3
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Adapters.LieModelSmallOrders
 
 public section
 
@@ -33,7 +34,7 @@ theorem not_le_of_mem_cComp_F4 (h1332 : Stmt13_3_2_F4) (h1338 : A6.Stmt13_3_8_F4
     have h23 := (h1338 G T L L H (conjClosure K H) S.h13 S.h13.faithful hH hHM
       (oTwoRes_conjClosure (perfect_of_mem_cComp hK)) hYH (le_normalizer_conjClosure K H)
       hYM).2
-    exact ne_bot_of_mem_cComp hK (eq_bot_of_perfect_of_le (A5.isSolvable_of_isTwoThreeGroup h23)
+    exact ne_bot_of_mem_cComp hK (A6.A6O2F.eq_bot_of_perfect_le (A5.isSolvable_of_isTwoThreeGroup h23)
       (perfect_of_mem_cComp hK) (le_conjClosure K H))
   · push Not at hall
     obtain ⟨h, hh, k, hk, hkM⟩ := hall
@@ -55,7 +56,7 @@ theorem not_lieModel_PSU_F4 (h1332 : Stmt13_3_2_F4) (h13316 : Stmt13_3_16_F4)
   have hnA5 : ¬ quasithinO2QuotientIso K (alternatingGroup (Fin 5)) := by
     rw [quasithinO2QuotientIso_iff]
     rintro ⟨e⟩
-    have h1 := card_of_lieModel_PSU_three_three hU
+    have h1 := LieModel.card_psu_three_three hU
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup,
       Fintype.card_fin] at h1
     exact absurd h1 (by decide)

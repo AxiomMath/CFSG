@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4ModIsoAct
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4ModIsoMap
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -17,18 +19,6 @@ namespace ModIso
 
 variable {G : Type} [Group G] [Finite G] {L Q : Subgroup G} {n : ℕ}
   {θ : L ≃* alternatingGroup (Fin n)} {z : G}
-
-theorem mulVec_conj (P g : GL (Fin 3) (ZMod 2)) (v : Fin 3 → ZMod 2) :
-    ((P * g * P⁻¹ : GL (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ
-        ((P : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ v) =
-      (P : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ
-        ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ v) := by
-  rw [mulVec_mulVec, mulVec_mulVec, ← Units.val_mul, ← Units.val_mul, inv_mul_cancel_right]
-
-theorem mulVec_inv_mulVec' (P : GL (Fin 3) (ZMod 2)) (v : Fin 3 → ZMod 2) :
-    (P : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ
-        (((P⁻¹ : GL (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ v) = v := by
-  rw [mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mulVec]
 
 theorem exists_psi (c : Config G L Q n θ z) {T S₀ D : Subgroup G} (g1 : G1Data c T S₀ D) :
     ∃ Ψ : T10 →* G, Function.Injective Ψ ∧ Qm.map Ψ = T ∧ Ψ tm = z ∧ Mm.map Ψ = MB T D ∧
@@ -55,7 +45,7 @@ theorem exists_psi (c : Config G L Q n θ z) {T S₀ D : Subgroup G} (g1 : G1Dat
         refine ⟨((P⁻¹ : GL (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ v,
           ((P⁻¹ : GL (Fin 3) (ZMod 2)) : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ w, ?_⟩
         show cT (Pm *ᵥ _) (Pm *ᵥ _) = cT v w
-        rw [hPm, mulVec_inv_mulVec', mulVec_inv_mulVec']
+        rw [hPm, LocalAnalysis.SteinbergBV.SelfExtension.mulVec_inv_mulVec, LocalAnalysis.SteinbergBV.SelfExtension.mulVec_inv_mulVec]
       inj := fun v w h => by
         obtain ⟨hv, hw⟩ := hcT.inj _ _ h
         exact ⟨hPinj v hv, hPinj w hw⟩

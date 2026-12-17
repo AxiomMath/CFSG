@@ -74,7 +74,7 @@ theorem Cfg1616.exists_fam16Q_of_forall_le {M V₀ V U S H : Subgroup G}
       rwa [pow_two] at this
   refine ⟨normalizer (elemCenterIn 2 (qSub16 V₀ V S H) : Set G), fam16Q_normalizer ?_ hUE ?_ ?_
     c.conjClosure_le_centralizer c.not_conjClosure_le⟩
-  · exact (CFSG.Quasithin.BlueprintB2.isElementaryAbelian_iff.1
+  · exact (RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.1
       (elemCenterIn_isElementaryAbelian 2 (qSub16 V₀ V S H))).1
   · exact (Cex16.le_normalizer_tSub16 c.one c.std c.cex hR.isPGroup hR.le hSR).trans
       (normalizer_le_normalizer_elemCenterIn_of_forall_le 2 hQT hA)

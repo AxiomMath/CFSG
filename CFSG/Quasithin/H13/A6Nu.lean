@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.Data.Nat.Totient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,25 +23,6 @@ theorem mem_cfix {c : G} {X : Subgroup G} {x : G} :
 
 @[expose] noncomputable def nu (c : G) (X : Subgroup G) : ℕ := (cfix c X).relIndex X
 
-theorem card_sup_mul_card_inf' {X N : Subgroup G} (hXN : X ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (X ⊔ N : Subgroup G) * Nat.card (X ⊓ N : Subgroup G) = Nat.card X * Nat.card N := by
-  have : (N.subgroupOf (X ⊔ N)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_right).mpr
-      (sup_le hXN Subgroup.le_normalizer)
-  have : (N.subgroupOf X).Normal := ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using (Subgroup.mem_normalizer_iff.mp (hXN g.2) n).mp hn⟩
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X N hXN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf X)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (X ⊔ N))
-  have h3 : Nat.card (N.subgroupOf X) = Nat.card (X ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (X ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
 theorem nu_mul [Finite G] (c : G) {X Y : Subgroup G} (hYX : Y ≤ X)
     (hN : cfix c X ≤ Subgroup.normalizer (Y : Set G)) :
     nu c X = (cfix c X ⊔ Y).relIndex X * nu c Y := by
@@ -55,7 +37,7 @@ theorem nu_mul [Finite G] (c : G) {X Y : Subgroup G} (hYX : Y ≤ X)
     constructor
     · rintro ⟨⟨-, hc⟩, hy⟩; exact ⟨hy, hc⟩
     · rintro ⟨hy, hc⟩; exact ⟨⟨hYX hy, hc⟩, hy⟩
-  have hp := card_sup_mul_card_inf' hN
+  have hp := card_sup_mul_card_inf_of_normalizes hN
   have r1 := Subgroup.relIndex_mul_card (cfix c X) (cfix c X ⊔ Y)
   have r2 := Subgroup.relIndex_mul_card (cfix c Y) Y
   rw [inf_eq_left.2 h1] at r1

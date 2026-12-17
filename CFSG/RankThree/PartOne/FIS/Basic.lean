@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,7 +17,7 @@ theorem tt_conj_mem (hD : IsThreeTranspositions D) {x : G} (hx : x ∈ D) (g : G
   hD.1.1 g x hx
 
 theorem tt_mul_self (hD : IsThreeTranspositions D) {x : G} (hx : x ∈ D) : x * x = 1 :=
-  mul_self_eq_one_of_orderOf_eq_two (hD.1.2.1 x hx)
+  mul_self_of_orderOf_eq_two (hD.1.2.1 x hx)
 
 theorem tt_inv_eq (hD : IsThreeTranspositions D) {x : G} (hx : x ∈ D) : x⁻¹ = x :=
   inv_eq_of_mul_eq_one_right (tt_mul_self hD hx)
@@ -59,20 +60,6 @@ theorem tt_braid [Finite G] (hD : IsThreeTranspositions D) {x y : G} (hx : x ∈
   have := eq_inv_of_mul_eq_one_left h6
   rw [mul_inv_rev, mul_inv_rev, tt_inv_eq hD hx, tt_inv_eq hD hy] at this
   simpa only [mul_assoc] using this
-
-theorem conj_comm_iff (g a b : G) :
-    (g * a * g⁻¹) * (g * b * g⁻¹) = (g * b * g⁻¹) * (g * a * g⁻¹) ↔ a * b = b * a := by
-  constructor
-  · intro h
-    have h1 : g * (a * b) * g⁻¹ = g * (b * a) * g⁻¹ := by
-      calc g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-        _ = (g * b * g⁻¹) * (g * a * g⁻¹) := h
-        _ = g * (b * a) * g⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h1)
-  · intro h
-    calc (g * a * g⁻¹) * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-      _ = g * (b * a) * g⁻¹ := by rw [h]
-      _ = (g * b * g⁻¹) * (g * a * g⁻¹) := by group
 
 theorem tt_conj_eq_of_noncomm [Finite G] (hD : IsThreeTranspositions D) {a d : G}
     (ha : a ∈ D) (hd : d ∈ D)

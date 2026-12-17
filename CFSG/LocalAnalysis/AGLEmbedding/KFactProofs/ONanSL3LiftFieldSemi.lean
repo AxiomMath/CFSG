@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftFieldAut
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftFieldFrame
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaSL3LiftInnerElt
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public section
 
@@ -74,24 +76,6 @@ theorem isConjBy_apply_eq {σ : MulAut (Matrix.SpecialLinearGroup (Fin 3) k)}
   rw [h t, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, ← map_inv]
   rfl
 
-theorem GL_ne_zero (g : GL (Fin 3) k) : (g : Matrix (Fin 3) (Fin 3) k) ≠ 0 := fun h =>
-  Matrix.GeneralLinearGroup.det_ne_zero g (by rw [h]; simp)
-
-theorem commute_conj_of_commute_aux {R : Type*} [Ring R] {P Q M D T : R} (h1 : P * Q = 1)
-    (h2 : Q * P = 1) (hD : Q * M * P = D) (hDT : D * T = T * D) :
-    M * (P * T * Q) = (P * T * Q) * M := by
-  have hM : M = P * D * Q := by
-    rw [← hD]
-    calc M = (P * Q) * M * (P * Q) := by rw [h1]; simp
-      _ = P * (Q * M * P) * Q := by simp only [mul_assoc]
-  have e1 : P * D * Q * (P * T * Q) = P * (D * T) * Q := by
-    calc _ = P * D * (Q * P) * T * Q := by simp only [mul_assoc]
-      _ = _ := by rw [h2, mul_one]; simp only [mul_assoc]
-  have e2 : P * T * Q * (P * D * Q) = P * (T * D) * Q := by
-    calc _ = P * T * (Q * P) * D * Q := by simp only [mul_assoc]
-      _ = _ := by rw [h2, mul_one]; simp only [mul_assoc]
-  rw [hM, e1, e2, hDT]
-
 theorem slFieldAut_conj_transvection (τ : k ≃+* k) {P : GL (Fin 3) k}
     (hP : Matrix.GeneralLinearGroup.map (τ : k →+* k) P = P) {a b : Fin 3} (hab : a ≠ b) :
     slFieldAut (Fin 3) k τ (slConjugation 3 k P (Matrix.SpecialLinearGroup.transvection hab 1)) =
@@ -137,7 +121,7 @@ theorem exists_fixed_conj (F : FrobData k) {β : MulAut (Matrix.SpecialLinearGro
     rw [Units.val_mul, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
       ← Matrix.smul_eq_mul_diagonal] at this
     exact this
-  obtain ⟨m, hm⟩ := F.exists_unit_smul_fixed _ (GL_ne_zero g) l hl'
+  obtain ⟨m, hm⟩ := F.exists_unit_smul_fixed _ (gl_ne_zero g) l hl'
   refine ⟨GeneralLinearGroup.scalar (Fin 3) m * g, isConjBy_scalar_mul hg m, fun i j => ?_⟩
   have hy : ((GeneralLinearGroup.scalar (Fin 3) m * g : GL (Fin 3) k) :
       Matrix (Fin 3) (Fin 3) k) = (m : k) • (g : Matrix (Fin 3) (Fin 3) k) := by
@@ -186,7 +170,7 @@ theorem closure_fixed_eq_top_semi (F : FrobData k)
         1 := Units.mul_inv P
     have hQP : ((P⁻¹ : GL (Fin 3) k) : Matrix (Fin 3) (Fin 3) k) * (P : Matrix (Fin 3) (Fin 3) k) =
         1 := Units.inv_mul P
-    refine commute_conj_of_commute_aux hPQ hQP hPu ?_
+    refine commute_conj_of_commute hPQ hQP hPu ?_
     change Matrix.diagonal u * Matrix.diagonal (fun i => (d i : k)) =
       Matrix.diagonal (fun i => (d i : k)) * Matrix.diagonal u
     rw [Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]

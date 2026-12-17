@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.CentralTransferSplitting
 public import CFSG.CharacterTheory.Semidihedral.OddFieldSL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,16 +20,6 @@ theorem conj_zpow_of_conj_eq (hα : α ∈ Subgroup.center F) (hyx : y * x * y�
     (i : ℤ) : y * x ^ i * y⁻¹ = x ^ (-i) * α ^ i := by
   have hc : Commute x⁻¹ α := Subgroup.mem_center_iff.1 hα x⁻¹
   rw [← conj_zpow, hyx, hc.mul_zpow, inv_zpow']
-
-theorem commutatorElement_mul_center {u v z w : F} (hz : z ∈ Subgroup.center F)
-    (hw : w ∈ Subgroup.center F) : ⁅u * z, v * w⁆ = ⁅u, v⁆ := by
-  have hz' : ∀ g, g * z = z * g := Subgroup.mem_center_iff.1 hz
-  have hw' : ∀ g, g * w = w * g := Subgroup.mem_center_iff.1 hw
-  simp only [commutatorElement_def]
-  calc u * z * (v * w) * (u * z)⁻¹ * (v * w)⁻¹
-      = u * (z * (v * w) * z⁻¹) * u⁻¹ * (v * w)⁻¹ := by group
-    _ = u * v * (w * (u⁻¹ * w⁻¹)) * v⁻¹ := by rw [← hz', mul_inv_cancel_right]; group
-    _ = u * v * u⁻¹ * v⁻¹ := by rw [← hw']; group
 
 theorem commutatorElement_zpow_zpow (i k : ℤ) : ⁅x ^ i, x ^ k⁆ = 1 := by
   simp only [commutatorElement_def]
@@ -133,11 +125,6 @@ end Relations
 section QuaternionCoordinates
 
 variable {N : ℕ}
-
-theorem quaternion_conj : (xa 0 : QuaternionGroup N) * a 1 * (xa 0)⁻¹ = (a 1)⁻¹ := by
-  have h : (a 1 : QuaternionGroup N)⁻¹ = a (-1) := inv_eq_of_mul_eq_one_right (by simp)
-  rw [h, mul_inv_eq_iff_eq_mul]
-  simp
 
 theorem quaternion_sq : (xa 0 : QuaternionGroup N) ^ 2 = a 1 ^ N := by
   rw [xa_sq, a_one_pow]

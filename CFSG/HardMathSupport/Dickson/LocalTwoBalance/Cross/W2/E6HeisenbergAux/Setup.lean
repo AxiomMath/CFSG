@@ -9,6 +9,8 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialOuterT
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.ComponentsExcTorus
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerTorus
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.SubnormalTorus
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.HardMathSupport.Timmesfeld.CrossChar.TwCompSUAll
 
 public section
 
@@ -46,7 +48,7 @@ theorem balance_of_setup {L : Type} [Field L] [IsAlgClosed L] (S : LangSetup .E6
     MulEquiv.ext fun y => by
       simp [hψdef, MulAut.congr_apply, MulAut.conj_apply]
   have hinjΓ : Function.Injective (MulAut.conj : S.Γ →* MulAut S.Γ) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_mulEquiv φ.symm hCc
+    conj_injective_of_mulEquiv φ.symm hCc
   have := S.finite_Γ
   have hH' : innerAut S.Γ ≤ H.map ψ.toMonoidHom := by
     rintro _ ⟨y, rfl⟩

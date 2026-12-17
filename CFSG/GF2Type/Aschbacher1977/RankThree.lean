@@ -120,7 +120,7 @@ private theorem false_of_unitary_sylow (S : Setting G) (hw : S.width = 2) {P : S
   have ht_zpow : t ∈ Subgroup.zpowers S.z := by
     rw [← S.map_center_eq_zpowers P.isPGroup hQP]
     exact ⟨tP, htZ, rfl⟩
-  rcases (CFSG.LargeExtraspecial.Setting.mem_zpowers_iff_of_mul_self S.z_mul_z).mp ht_zpow with
+  rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq S.z_mul_z).mp ht_zpow with
     h | h
   · exact ht1 h
   · exact htz h

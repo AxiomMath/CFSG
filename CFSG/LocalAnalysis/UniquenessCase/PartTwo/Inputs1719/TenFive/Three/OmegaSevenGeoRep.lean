@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three
 import CFSG.ClassicalInvolution.ModelFacts.OrthAutSim
 import CFSG.RankThree.Classical.SteinbergBJOrthogonalDerivedCentralizer
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1PU1Iso
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 set_option linter.unusedSectionVars false
 
@@ -17,20 +19,6 @@ open CFSG.LieType.Universal.Spin CFSG.ClassicalGroups.Orthogonal CFSG.Open Quadr
 private theorem omSevenGR_card_idx : Fintype.card OmegaSevenIdx = 7 := by
   simp [OmegaSevenIdx, Fintype.card_sum, Fintype.card_fin]
 
-private theorem omSevenGR_ringEquiv_eq_one {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3)
-    (φ : K ≃+* K) : φ = 1 := by
-  let : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hcardF : Fintype.card K = 3 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have hcard : Fintype.card K = Fintype.card (ZMod 3) := by rw [hcardF, ZMod.card]
-  let e : K ≃+* ZMod 3 := FiniteField.ringEquivOfCardEq hcard
-  have hψ : e.symm.trans (φ.trans e) = 1 := Subsingleton.elim _ _
-  apply RingEquiv.ext
-  intro x
-  have h := congrArg (fun g : ZMod 3 ≃+* ZMod 3 => g (e x)) hψ
-  simp only [RingEquiv.trans_apply, RingEquiv.symm_apply_apply] at h
-  exact e.injective h
-
 private theorem omSevenGR_det_conj {K : Type} [Field K]
     (B x : Matrix.GeneralLinearGroup OmegaSevenIdx K) :
     Matrix.det ((B * x * B⁻¹ : Matrix.GeneralLinearGroup OmegaSevenIdx K) :
@@ -39,19 +27,6 @@ private theorem omSevenGR_det_conj {K : Type} [Field K]
   have h := Matrix.det_units_conj (B : (Matrix OmegaSevenIdx OmegaSevenIdx K)ˣ)
     (x : Matrix OmegaSevenIdx OmegaSevenIdx K)
   simpa using h
-
-private theorem omSevenGR_two_ne_zero {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3) :
-    (2 : K) ≠ 0 := by
-  let : Fintype K := Fintype.ofFinite K
-  intro hc
-  have hdvd : ringChar K ∣ 2 := ringChar.dvd hc
-  have hc2 : ringChar K = 2 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
-    · exact absurd h CharP.ringChar_ne_one
-    · exact h
-  have heven := FiniteField.even_card_of_char_two (F := K) hc2
-  rw [Fintype.card_eq_nat_card, hK] at heven
-  norm_num at heven
 
 theorem exists_isometry_of_involution {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3)
     (σ : MulAut (StatedProj (StatedOmega (StatedQuadOdd 3 K)))) (hσ : orderOf σ = 2) :
@@ -65,12 +40,12 @@ theorem exists_isometry_of_involution {K : Type} [Field K] [Finite K] (hK : Nat.
   classical
   let : Fintype K := Fintype.ofFinite K
   have hcardF : Fintype.card K = 3 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have h2 : (2 : K) ≠ 0 := omSevenGR_two_ne_zero hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three hK
   have hadm : StatedLieAdmissible .POmegaOdd 3 3 1 :=
     ⟨Nat.prime_three, le_rfl, le_rfl, by norm_num⟩
   obtain ⟨A, φ, μ, hQ, hσA⟩ :=
     CFSG.ClassicalInvolution.ModelFacts.OrthAut.exists_similarity_odd hadm (by simpa using hK) σ
-  have hφ : φ = 1 := omSevenGR_ringEquiv_eq_one hK φ
+  have hφ : φ = 1 := ringEquiv_eq_one hK φ
   have hglφ : glFieldEquiv (K := K) (F := K) OmegaSevenIdx φ = 1 := by
     rw [hφ]; rfl
   have hQ1 : ∀ v : OmegaSevenIdx → K, quadOdd 3 K (A.val.mulVec v) = μ * quadOdd 3 K v := by

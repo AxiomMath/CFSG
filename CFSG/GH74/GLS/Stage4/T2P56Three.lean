@@ -3,6 +3,8 @@ module
 import CFSG.GroupTheory.NormalOddInversion
 
 public import CFSG.GH74.GLS.Stage4.T2P56Red
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,7 +29,7 @@ theorem l3CoverAt_three (hGA : CFSG.ComponentClassification.TBLit.GriessMultipli
       rw [hcardM]
       exact (Nat.gcd_pos_of_pos_left _ (by norm_num)).ne')
     have hS₀ : Group.IsPerfect SL(3, F) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+      ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
     refine LU.Local.exists_surjective_of_card_hopfMultiplier_le hS₀ hE p₀ hp₀ hk₀.le π hπ hker ?_
     rw [hcardM, hk₀, CFSG.OrderReductions.LinearOrders.card_specialLinear_center F 3 (by norm_num),
       hF]
@@ -71,7 +73,7 @@ theorem invol_mem_core (N : Subgroup Y) [N.Normal] (hNodd : Odd (Nat.card N))
     Odd.of_dvd_nat hNodd (Subgroup.card_dvd_of_surjective (ρ.subgroupMap_surjective N))
   have hmem : ρ u ∈ N.map ρ := ⟨n, hn, hρu.symm⟩
   have h2 : ρ u * ρ u = 1 := by rw [← map_mul, hu2, map_one]
-  have := eq_one_of_sq_eq_one_of_odd hmapodd hmem h2
+  have := eq_one_of_mul_self_of_odd hmapodd hmem h2
   exact (QuotientGroup.eq_one_iff u).1 this
 
 omit [Finite Y] in
@@ -212,7 +214,7 @@ theorem exists_J_three
   have hSL₂ : HasSL2Model ↥N.K₂ (fun q => q = p ^ n) :=
     ⟨F₂, inferInstance, hSet.finite₂, hSet.card₂.trans hn,
       ⟨e₂.trans (specialLinearGroupEquivStatedSL 2 F₂)⟩⟩
-  have hK' := hasSL2Model_subgroupOf hK₂X hSL₂
+  have hK' := hasSL2Model_subgroupOf' hK₂X hSL₂
   have hCK' : ∀ c : ↥X, c * z' = z' * c → ∀ k ∈ N.K₂.subgroupOf X, c * k * c⁻¹ ∈ N.K₂.subgroupOf X :=
     fun c hc k hk => (t2Ctx_all_normK hSet hRem hLoc rfl rfl rfl rfl rfl (congrArg Subtype.val hc)).2
       (k : G) hk

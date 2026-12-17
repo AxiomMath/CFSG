@@ -21,7 +21,7 @@ theorem U_le_A (hII : II4_4_4_center) (hq : II4_4_quat) (_hrec : Bg.B_reciprocit
   have hz1 : z ∈ Vof S K₁ W₂ := hs.z_mem_V₁ hII hq hk2 hk
   have hzA : z ∈ Aof S K₁ W₂ h := Subgroup.mem_sup_left hz1
   have hz' : h⁻¹ * z * h ∈ conjugate (Vof S K₁ W₂) h := by
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have e : h * (h⁻¹ * z * h) * h⁻¹ = z := by group
     rw [e]; exact hz1
   have hz'A : h⁻¹ * z * h ∈ Aof S K₁ W₂ h := Subgroup.mem_sup_right hz'

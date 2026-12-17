@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesDes
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 import CFSG.Quasithin.Background.Harris.L2.Numerics
 import CFSG.Quasithin.Background.Harris.L2.Setup
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -50,7 +51,7 @@ theorem uc22p22r_rank8_rep_irr [Finite Vmod] {L : Subgroup H} {W : Submodule (ZM
     (uc22p22r_rank8_rep ρ h.1 e).IsIrreducible := by
   have h2 : Nat.card ↥(⊥ : Submodule (ZMod 2) Vmod) = 1 := Nat.card_unique
   obtain ⟨hinv, -, -, hcard, hsimple⟩ := h
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff]
   refine ⟨?_, fun U hU => ?_⟩
   · apply Finite.one_lt_card_iff_nontrivial.mp
     rw [hcard, h2, mul_one]
@@ -66,22 +67,6 @@ theorem uc22p22r_rank8_rep_irr [Finite Vmod] {L : Subgroup H} {W : Submodule (ZM
     · exact Or.inr (Submodule.map_injective_of_injective W.injective_subtype
         (h0.trans (Submodule.map_subtype_top W).symm))
 
-theorem uc22p22r_rank8_cent_mem {L : Subgroup H} {c : H} (hc : c ∈ Subgroup.centralizer (L : Set H))
-    {w : Vmod} (hw : w ∈ commOn ρ L ⊤) : ρ c w ∈ commOn ρ L ⊤ := by
-  have hL : L.map (MulAut.conj c).toMonoidHom = L := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      show c * y * c⁻¹ ∈ L
-      rw [← Subgroup.mem_centralizer_iff.1 hc y hy, mul_inv_cancel_right]
-      exact hy
-    · intro hx
-      refine ⟨x, hx, ?_⟩
-      show c * x * c⁻¹ = x
-      rw [← Subgroup.mem_centralizer_iff.1 hc x hx, mul_inv_cancel_right]
-  have := uc22p22d_apply_commOn_le ρ L c hw
-  rwa [hL] at this
-
 end Rep
 
 section Modules
@@ -92,7 +77,7 @@ theorem uc22p22r_rank8_exists_ne_one {G W : Type*} [Monoid G] [AddCommGroup W] [
     (σ : Representation (ZMod 2) G W) (hσ : σ.IsIrreducible) (hW : 2 < Nat.card W) : ∃ g, σ g ≠ 1 := by
   by_contra h
   push Not at h
-  obtain ⟨-, hirr⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff σ).1 hσ
+  obtain ⟨-, hirr⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff σ).1 hσ
   have hW1 : Nontrivial W := Finite.one_lt_card_iff_nontrivial.mp (by omega)
   obtain ⟨w₀, hw₀⟩ := exists_ne (0 : W)
   rcases hirr (Submodule.span (ZMod 2) {w₀}) (fun g u hu => by simpa [h g] using hu) with h0 | h0

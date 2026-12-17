@@ -5,32 +5,14 @@ import CFSG.Timmesfeld.Orders.BangField
 import CFSG.LieType.Steinberg.CentralExt.SUThreeOrder
 import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
 import CFSG.LinearAlgebra.PrimeOrderFixedPoints
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LieType.Universal.Unitary.Clause0
 
 public section
 
 namespace CFSG.LieType.Universal.Unitary
 
 open CFSG.LieType.BorelTits CFSG.Timmesfeld CFSG.Open
-
-private lemma three_pair_ne_of_two_le {f : ℕ} (hf : 2 ≤ f) : ((3 : ℕ), 2 ^ f) ≠ (3, 2) := by
-  intro h
-  have h2 : 2 ^ f = 2 ^ 1 := congrArg Prod.snd h
-  have := Nat.pow_right_injective (le_refl 2) h2
-  omega
-
-private lemma card_center_SU_three_of_card {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
-    (hF : Nat.card F = (2 ^ f) ^ 2) (hf : 2 ≤ f) :
-    Nat.card (Subgroup.center (SU (unitaryInvolution F 2 f) 3)) =
-      Nat.gcd 3 (2 ^ f + 1) := by
-  have hpair := three_pair_ne_of_two_le hf
-  have hcenterStated : Nat.card (Subgroup.center (StatedSU 3 (2 ^ f) F)) =
-      Nat.gcd 3 (2 ^ f + 1) := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    rw [(isQuasisimple_statedSU_of_card (p := 2) (f := f) hF (n := 3) le_rfl hpair).2]
-    exact (CFSG.LinearGroups.unitary_scalar_kernel (p := 2) (f := f) Nat.prime_two hF
-      (n := 3) (by norm_num)).2.2
-  rw [← hcenterStated, ← Subgroup.map_center_eq (equivStatedSU (p := 2) (f := f) hF 3),
-    Subgroup.card_map_of_injective (equivStatedSU (p := 2) (f := f) hF 3).injective]
 
 private lemma exists_primitivePrimeDivisor_dvd_card_SU_three {F : Type} [Field F] [Finite F]
     [CharP F 2] {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2) (hf : 2 ≤ f) :
@@ -90,8 +72,8 @@ theorem pow_six_le_natCard_of_SU_three {F : Type} [Field F] [Finite F] [CharP F 
     exact congrArg (fun f : W →ₗ[ZMod 2] W => f w)
       (MonoidHom.mem_ker.mp (htop ▸ Subgroup.mem_top x))
   have hker_le : ρ.ker ≤ Subgroup.center (SU (unitaryInvolution F 2 f) 3) := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple
-      (isQuasisimple_SU (p := 2) (f := f) hF le_rfl (three_pair_ne_of_two_le hf)) ρ.ker with
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy
+      (isQuasisimple_SU (p := 2) (f := f) hF le_rfl (three_pair_ne hf)) ρ.ker with
       h | h
     · exact h
     · exact absurd h hker_ne_top

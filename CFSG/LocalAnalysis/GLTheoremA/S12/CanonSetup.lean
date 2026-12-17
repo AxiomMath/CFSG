@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9.Count
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Common
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.GLTheoremA.Lemma44
 
 public section
 
@@ -27,40 +30,6 @@ end Vocabulary
 section Rank
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_sup_zpowers_of_card {p : ℕ} (hp : p.Prime) {E : Subgroup G}
-    (hE : IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) {z : G} (hzp : z ^ p = 1)
-    (hzE : z ∉ E) (hz : ∀ e ∈ E, e * z = z * e) :
-    IsElemAbelian p (E ⊔ Subgroup.zpowers z) ∧
-      Nat.card (E ⊔ Subgroup.zpowers z : Subgroup G) = p ^ (k + 1) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hz1 : z ≠ 1 := fun h => hzE (h ▸ E.one_mem)
-  have hcardz : Nat.card (Subgroup.zpowers z) = p := by
-    rw [Nat.card_zpowers, orderOf_eq_prime hzp hz1]
-  have hnorm : Subgroup.zpowers z ≤ Subgroup.normalizer (E : Set G) := by
-    rw [Subgroup.zpowers_le]
-    exact Subgroup.centralizer_le_normalizer (E : Set G) (Subgroup.mem_centralizer_iff.mpr hz)
-  have hdisj : Disjoint E (Subgroup.zpowers z) := by
-    rw [Subgroup.disjoint_def]
-    intro g hgE hgz
-    have : Fact (Nat.card (Subgroup.zpowers z)).Prime := ⟨by rw [hcardz]; exact hp⟩
-    rcases Subgroup.eq_bot_or_eq_top_of_prime_card (E.subgroupOf (Subgroup.zpowers z)) with h | h
-    · have hg : (⟨g, hgz⟩ : Subgroup.zpowers z) ∈ E.subgroupOf (Subgroup.zpowers z) := hgE
-      rw [h] at hg
-      exact congrArg Subtype.val (Subgroup.mem_bot.1 hg)
-    · exfalso
-      have hf : (⟨z, Subgroup.mem_zpowers z⟩ : Subgroup.zpowers z) ∈
-          E.subgroupOf (Subgroup.zpowers z) := by
-        rw [h]
-        trivial
-      exact hzE hf
-  refine ⟨CFSG.Open.IsElemAbelian.sup_of_commute hE (CFSG.Open.isElemAbelian_zpowers hzp) ?_, ?_⟩
-  · intro a ha b hb
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-    exact (Commute.zpow_right (hz a ha) n).eq
-  · rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer E _ hnorm hdisj, hk,
-      hcardz, pow_succ]
 
 theorem card_mul_le_of_normalizes {p : ℕ} (hp : p.Prime) {x : G} {L E U : Subgroup G} (hx1 : x ≠ 1)
     (hxp : x ^ p = 1) (hxL : L ≤ Subgroup.centralizer ({x} : Set G)) (hEL : E ≤ L) (hU : U ≠ ⊥)
@@ -242,13 +211,6 @@ theorem x_notMem_centralizer_J (hp : p.Prime) (h : CanonCfg G p B x L D K y J) :
   exact h.x_notMem_zpowers_y hp this
 
 omit [Finite G] in
-theorem mem_centralizer_of_le_centralizer {a : G} {M : Subgroup G}
-    (hM : M ≤ Subgroup.centralizer ({a} : Set G)) : a ∈ Subgroup.centralizer (M : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro m hm
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hM hm)
-
-omit [Finite G] in
 theorem card_le_of_isCyclic_exp {S : Subgroup G} (hp : 0 < p) (hc : IsCyclic S)
     (he : ∀ y ∈ S, y ^ p = 1) : Nat.card S ≤ p := by
   obtain ⟨e, he'⟩ := hc.exists_generator
@@ -331,7 +293,7 @@ theorem B_le_normalizer_K (h : CanonCfg G p B x L D K y J) :
     exact (CFSG.Open.IsElemAbelian.comm h.elem (h.DB hd) hb)
   have hBX : B ≤ Subgroup.normalizer ((L ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) := by
     intro b hb
-    refine S12.mem_normalizer_inf' (h.BNL hb) ?_
+    refine WeakClosure81.seven_twelve_root_mem_normalizer_inf (h.BNL hb) ?_
     have hbD : b ∈ Subgroup.normalizer (D : Set G) := Subgroup.centralizer_le_normalizer _ (hbcs b hb)
     rw [mem_normalizer_iff_gLBConj_eq] at hbD ⊢
     rw [gLBConj_centralizer, hbD]

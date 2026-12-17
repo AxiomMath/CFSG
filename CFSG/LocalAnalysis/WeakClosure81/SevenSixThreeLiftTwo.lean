@@ -11,18 +11,14 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem s763T_map_subtype_commutator (Q : Subgroup G) :
-    Subgroup.map Q.subtype (commutator ↥Q) = ⁅Q, Q⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-
 theorem relIndex_commutator_self_eq_index (Q : Subgroup G) :
     (⁅Q, Q⁆ : Subgroup G).relIndex Q = (commutator Q).index := by
-  rw [← s763T_map_subtype_commutator Q, Subgroup.relIndex, Subgroup.subgroupOf,
+  rw [← Subgroup.map_subtype_commutator Q, Subgroup.relIndex, Subgroup.subgroupOf,
     Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective Q)]
 
 theorem card_commutator_self_eq (Q : Subgroup G) :
     Nat.card (⁅Q, Q⁆ : Subgroup G) = Nat.card (commutator Q) := by
-  rw [← s763T_map_subtype_commutator Q]
+  rw [← Subgroup.map_subtype_commutator Q]
   exact Subgroup.card_map_of_injective (Subgroup.subtype_injective Q)
 
 theorem PInvol.eq_bot_of_relIndex [Finite G] {p : ℕ} {Q : Subgroup G} {u : G}

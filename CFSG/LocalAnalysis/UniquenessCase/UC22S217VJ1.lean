@@ -15,24 +15,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem uc22s217v_not_sq_dvd {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : ¬ p ^ 2 ∣ 175560 := by
-  intro h
-  have hd : p ∣ 2 ^ 3 * (3 * (5 * (7 * (11 * 19)))) := by
-    norm_num; exact (dvd_pow_self p two_ne_zero).trans h
-  have key : ∀ q : ℕ, q.Prime → p ∣ q → p = q := fun q hq hpq =>
-    (Nat.prime_dvd_prime_iff_eq hp hq).1 hpq
-  rcases hp.dvd_mul.1 hd with h2 | hd
-  · exact hp2 (key 2 Nat.prime_two (hp.dvd_of_dvd_pow h2))
-  rcases hp.dvd_mul.1 hd with h3 | hd
-  · rw [key 3 Nat.prime_three h3] at h; norm_num at h
-  rcases hp.dvd_mul.1 hd with h5 | hd
-  · rw [key 5 (by norm_num) h5] at h; norm_num at h
-  rcases hp.dvd_mul.1 hd with h7 | hd
-  · rw [key 7 (by norm_num) h7] at h; norm_num at h
-  rcases hp.dvd_mul.1 hd with h11 | h19
-  · rw [key 11 (by norm_num) h11] at h; norm_num at h
-  · rw [key 19 (by norm_num) h19] at h; norm_num at h
-
 theorem uc22s217v_centralizesBar_of_isJ1 {L : Subgroup G} {r : ℕ} (hJ1 : IsJ1 (Bar2 L))
     (hr : r.Prime) (hrJ : ¬ r ∣ 175560) {a : G} (ha : a ∈ normalizer (L : Set G))
     (har : a ^ r = 1) : CentralizesBar a L := by
@@ -66,9 +48,9 @@ theorem uc22s217v_exists_ne {M L : Subgroup G} (hL : L ∈ calC M)
     (hnN : ¬ (L.subgroupOf M).Normal) : ∃ K ∈ conjSetOf M L, K ≠ L := by
   have hnN' : ¬ M ≤ normalizer (L : Set G) := fun h =>
     hnN ((Subgroup.normal_subgroupOf_iff_le_normalizer hL.1.le).2 h)
-  obtain ⟨m, hmM, hmN⟩ := IsConcreteLE.not_le_iff_exists.1 hnN'
+  obtain ⟨m, hmM, hmN⟩ := not_le_iff_exists_mem_notMem.1 hnN'
   exact ⟨L.map (MulAut.conj m).toMonoidHom, ⟨m, hmM, rfl⟩, fun he =>
-    hmN (UC6S846.mem_normalizer_iff_map_conj.2 he)⟩
+    hmN (sz32b_mem_normalizer_iff_map.2 he)⟩
 
 theorem uc22s217v_mem_uniqueSet (D : Data G) (h8107 : F08.R8107 D) {L K : Subgroup G}
     (hL : L ∈ calC D.M) (hK : K ∈ calC D.M) (hLK : L ≠ K) (hJL : IsJ1 (Bar2 L))

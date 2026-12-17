@@ -23,11 +23,9 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.Asc83Table.Automizer
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
@@ -44,13 +42,16 @@ public import CFSG.RankThree.PartTwo.Sec21.SylowThree
 public import CFSG.RankThree.PartTwo.Sec4.StatementsCensus
 public import CFSG.RankThree.PartTwo.Sec4.StatementsGraphField
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -132,7 +133,7 @@ theorem u4_torusAt (hb : 0 < b) (hbe : Even b) (hF : Nat.card F = (2 ^ b) ^ 2) :
     simpa using hEab.2 (x : GL (Fin 4) F) (Subgroup.mem_subgroupOf.mp hx)
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartOne.KFU.exists_conj_into_d8Tor_su (n := 4)
     (Or.inl rfl) CFSG.RankThree.PartOne.KFU.d8Comb_four hF Nat.prime_three (by norm_num)
-    (CFSG.RankThree.PartTwo.Sec21.three_dvd_two_pow_sub_one hbe)
+    (three_dvd_two_pow_sub_one_of_even hbe)
     (E.subgroupOf (SU (unitaryInvolution F 2 b) 4)) hexp
   have hle : CFSG.RankThree.PartTwo.Sec21.U4Lines.mapL (MulAut.conj g) E ≤ d8Tor 3 F 4 := by
     rw [CFSG.RankThree.PartTwo.Sec21.U4Lines.mapL_conj g hE]

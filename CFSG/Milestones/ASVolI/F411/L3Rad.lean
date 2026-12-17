@@ -132,28 +132,6 @@ theorem burnsideF411_mem_l3R2 {g : SpecialLinearGroup (Fin 3) K} :
   · intro h i j hj
     exact burnsideF411_col_iff.mpr (h j hj) i
 
-theorem burnsideF411_mem_flag1 {w : Fin 3 → K} : w ∈ flagSpace 3 K 1 ↔ w 1 = 0 ∧ w 2 = 0 := by
-  rw [mem_flagSpace]
-  constructor
-  · intro h
-    exact ⟨h 1 le_rfl, h 2 (by decide)⟩
-  · rintro ⟨h1, h2⟩ j hj
-    fin_cases j
-    · simp at hj
-    · exact h1
-    · exact h2
-
-theorem burnsideF411_mem_flag2 {w : Fin 3 → K} : w ∈ flagSpace 3 K 2 ↔ w 2 = 0 := by
-  rw [mem_flagSpace]
-  constructor
-  · intro h
-    exact h 2 le_rfl
-  · intro h2 j hj
-    fin_cases j
-    · simp at hj
-    · simp at hj
-    · exact h2
-
 theorem burnsideF411_mem_l3R1_iff {g : SpecialLinearGroup (Fin 3) K} :
     g ∈ burnsideF411_l3R1 K ↔ ∀ v : Fin 3 → K,
       (g : Matrix (Fin 3) (Fin 3) K) *ᵥ v - v ∈ flagSpace 3 K 1 := by
@@ -279,13 +257,6 @@ end Radicals
 section PCore
 
 variable {K : Type} [Field K]
-
-theorem burnsideF411_l3_stab_mulVec {W : Submodule K (Fin 3 → K)} {s : SpecialLinearGroup (Fin 3) K}
-    (hs : s ∈ stabilizer W) {w : Fin 3 → K} (hw : w ∈ W) :
-    (s : Matrix (Fin 3) (Fin 3) K) *ᵥ w ∈ W := by
-  have : (s : Matrix (Fin 3) (Fin 3) K) *ᵥ w ∈ W.map (mulVecLin (s : Matrix (Fin 3) (Fin 3) K)) :=
-    ⟨w, hw, rfl⟩
-  rwa [mem_stabilizer.mp hs] at this
 
 theorem burnsideF411_l3R1_le_stab : burnsideF411_l3R1 K ≤ stabilizer (flagSpace 3 K 1) := by
   intro g hg

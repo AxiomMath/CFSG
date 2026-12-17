@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Sylow1523ONFrob
 public import CFSG.RankThree.Native.ONSevenKernel
 public import CFSG.LocalAnalysis.SectionRank.AlternatingCover
 import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -12,23 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Sylow1523Theta
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.LocalRank CFSG.Blueprint
 open scoped commutatorElement
-
-theorem le_center_of_commutator_le_center {E : Type*} [Group E] [Group.IsPerfect E]
-    {N : Subgroup E} (h : ⁅N, ⊤⁆ ≤ Subgroup.center E) : N ≤ Subgroup.center E := by
-  have h1 : ⁅⁅N, (⊤ : Subgroup E)⁆, (⊤ : Subgroup E)⁆ = ⊥ := by
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-    exact h.trans (Subgroup.center_le_centralizer _)
-  have h2 : ⁅⁅(⊤ : Subgroup E), (⊤ : Subgroup E)⁆, N⁆ = ⊥ := by
-    apply Subgroup.commutator_commutator_eq_bot_of_rotate
-    · rw [Subgroup.commutator_comm (⊤ : Subgroup E) N]
-      exact h1
-    · exact h1
-  rw [← _root_.commutator_def, Group.IsPerfect.commutator_eq_top,
-    Subgroup.commutator_eq_bot_iff_le_centralizer] at h2
-  intro n hn
-  rw [Subgroup.mem_center_iff]
-  intro g
-  exact (Subgroup.mem_centralizer_iff.mp (h2 (Subgroup.mem_top g)) n hn).symm
 
 theorem not_sq_dvd_card_ON {r : ℕ} (hr : r.Prime) (h2 : r ≠ 2) (h3 : r ≠ 3) (h7 : r ≠ 7) :
     ¬ r ^ 2 ∣ 460815505920 := by
@@ -130,7 +114,7 @@ theorem pCore_two_eq_of_frob_cover {S : Type*} [Group S] [Finite S] [IsSimpleGro
         exact (Subgroup.mem_center_iff.mp hz _).symm
       exact ⟨⁅h, h'⁆, (QuotientGroup.eq_one_iff _).mp h1, map_commutatorElement π h h'⟩
     have hcentral : φ.ker ≤ Subgroup.center (H ⧸ R) :=
-      le_center_of_commutator_le_center (hcomm.trans hc)
+      le_center_of_commutator_le (hcomm.trans hc)
     have hΘbot : Θ = ⊥ := by
       rw [← Subgroup.card_eq_one]
       by_contra hne

@@ -143,18 +143,6 @@ theorem facts3147 :
       (by norm_num)),
     by rw [rawOrbitSizesTK_sound binds6 Fi22R6.head Fi22R6.tl, orbits6]⟩, Fi22G.orders⟩
 
-open CFSG.Certificates.Native CFSG.Monster.B.Fischer CFSG.Monster.B.Co2.Native in
-theorem certificate3147_of :
- (rawChainOK 3510 fi22OrigArrs fi22StrongArrs fi22BaseArr fi22WordArrs 4 = true ∧
-       rawOrbitSizes 3510 fi22StrongArrs fi22BaseArr = [3510, 2816, 567, 720, 8, 2])
-    ∧ (eqA 3510 (powA 3510 (fi22ChainGen 0) 2) (idA 3510) = true ∧
-       eqA 3510 (fi22ChainGen 0) (idA 3510) = false ∧
-       eqA 3510 (powA 3510 (fi22ChainGen 1) 13) (idA 3510) = true ∧
-       eqA 3510 (fi22ChainGen 1) (idA 3510) = false ∧
-       eqA 3510 (powA 3510 (compA 3510 (fi22ChainGen 0) (fi22ChainGen 1)) 11) (idA 3510) = true ∧
-       eqA 3510 (compA 3510 (fi22ChainGen 0) (fi22ChainGen 1)) (idA 3510) = false) :=
-  facts3147
-
 end CertificateChecks.KernelSpor.Fi22C3147
 
 end

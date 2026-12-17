@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3E8Facts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.ClassicalInvolution.Q3.Q3TY10
 
 public section
 
@@ -29,7 +31,7 @@ theorem layerGeom_lift_E7_3 {X : Type} [Group X]
   have hY := yData3_E7 (⟨Nat.prime_three, le_rfl, rfl⟩ : StatedLieAdmissible .E7 0 3 1)
   have hfin : Finite (modelUniv .E7 0 3 1 Nat.prime_three).K :=
     CFSG.ClassicalInvolution.ModelFacts.ChevAut.finite_minGroup _ _
-  exact exists_lin_of_map3 (not_three_dvd_card_center hY.cop) ψ hψ (hY.pow3 R₁ h₁)
+  exact Q3TC.exists_lin_of_map_pow3 (not_three_dvd_card_center hY.cop) ψ hψ (hY.pow3 R₁ h₁)
     (hY.pow3 R₂ h₂) hl
 
 theorem e8LayerGeom3_of_signPerp (h : E7SignPerp3) : E8LayerGeom3 :=

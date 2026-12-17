@@ -5,6 +5,10 @@ public import CFSG.LieType.SeitzGeneration.HyperLeaf
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LargeExtraspecial.S45QSylow
 public import CFSG.LieType.SeitzGeneration.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Data.Finite.Perm
 
 public section
 
@@ -57,10 +61,6 @@ theorem hyperGen_of_closure_hset {A : Type*} [Group A] {K E : Subgroup A} {f : �
     · rintro _ ⟨y, hy, rfl⟩
       exact congrArg Subtype.val (hcomm y hy)
   exact hle hk'
-
-theorem card_subgroupOf {A : Type*} [Group A] {K E : Subgroup A} (hEK : E ≤ K) :
-    Nat.card (E.subgroupOf K) = Nat.card E :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEK).toEquiv
 
 theorem closure_hset_eq_top_of_seitz (hS : KFactSeitzRankTwo) {G : Type*} [Group G]
     (d : TauCeti.ValidLieTypeIndex) (e : G ≃* Cat d) (hZ : Subgroup.center G = ⊥) {f : ℕ}
@@ -117,7 +117,7 @@ theorem hyperGen_of_seitz (hS : KFactSeitzRankTwo) {A : Type*} [Group A] {K E : 
     (hex : ¬ IsD2SeitzException f d.1) (hEK : E ≤ K) (hE : IsElemAbelian f E)
     (hc : Nat.card E = f ^ 2) : HyperGen f K E :=
   hyperGen_of_closure_hset hEK (closure_hset_eq_top_of_seitz hS d e hZ hf hf2 hpd hex
-    (hE.subgroupOf K) (by rw [card_subgroupOf hEK]; exact hc))
+    (hE.subgroupOf K) (by rw [UniquenessCase.PartTwo.card_subgroupOf_of_le hEK]; exact hc))
 
 theorem exists_overgroup_of_holds {G : Type*} [Group G] (hBT : CFSG.LieType.BorelTits.Holds G 2)
     {E U : Subgroup G} (hU : IsPGroup 2 U) (hU0 : U ≠ ⊥)
@@ -132,14 +132,6 @@ theorem subgroupOf_le_normalizer {A : Type*} [Group A] {K E U : Subgroup A} (hUK
   intro x hx
   rw [← Subgroup.subgroupOf_normalizer_eq hUK]
   exact hEU hx
-
-theorem subgroupOf_ne_bot {A : Type*} [Group A] {K U : Subgroup A} (hUK : U ≤ K) (hU0 : U ≠ ⊥) :
-    U.subgroupOf K ≠ ⊥ := by
-  intro hbot
-  apply hU0
-  have hmap := Subgroup.subgroupOf_map_subtype U K
-  rw [hbot, Subgroup.map_bot, inf_eq_left.mpr hUK] at hmap
-  exact hmap.symm
 
 theorem card_mem_of_overgroups {G G' : Type*} [Group G] [Group G'] [Finite G] [Finite G']
     (φ : G ≃* G')
@@ -221,29 +213,9 @@ theorem false_of_card_three_sixty {G : Type*} [Group G] [Finite G] [IsSimpleGrou
     omega
   rcases (Nat.dvd_prime Nat.prime_five).mp (Dvd.intro_left m hmi) with h1 | h5
   · exact hP (Subgroup.index_eq_one.mp h1)
-  · have := CFSG.LargeExtraspecial.S45Q.card_dvd_factorial_index hP
+  · have := EvenSporadicStandard.Induction.Balance.card_dvd_factorial_index hP
     rw [h5, hG] at this
     norm_num [Nat.factorial] at this
-
-theorem not_sq_dvd_sixty {f : ℕ} (hf : f.Prime) (hf2 : f ≠ 2) : ¬ f ^ 2 ∣ 60 := by
-  intro h
-  have hle : f ≤ 7 := by nlinarith [Nat.le_of_dvd (by norm_num) h]
-  interval_cases f <;> first | omega | (exfalso; norm_num at hf)
-
-theorem not_sq_dvd_168 {f : ℕ} (hf : f.Prime) (hf2 : f ≠ 2) : ¬ f ^ 2 ∣ 168 := by
-  intro h
-  have hle : f ≤ 13 := by nlinarith [Nat.le_of_dvd (by norm_num) h]
-  interval_cases f <;> first | omega | (exfalso; norm_num at hf)
-
-theorem eq_three_of_sq_dvd_360 {f : ℕ} (hf : f.Prime) (hf2 : f ≠ 2) (h : f ^ 2 ∣ 360) :
-    f = 3 := by
-  have hle : f ≤ 18 := by nlinarith [Nat.le_of_dvd (by norm_num) h]
-  interval_cases f <;> first | omega | (exfalso; norm_num at hf)
-
-theorem eq_three_of_sq_dvd_20160 {f : ℕ} (hf : f.Prime) (hf2 : f ≠ 2) (h : f ^ 2 ∣ 20160) :
-    f = 3 := by
-  have hle : f ≤ 141 := by nlinarith [Nat.le_of_dvd (by norm_num) h]
-  interval_cases f <;> first | omega | (exfalso; norm_num at hf)
 
 theorem center_eq_bot_of_simple {K : Type*} [Group K] [Finite K] [IsSimpleGroup K] {f : ℕ}
     (hf : f.Prime) (hf2 : f ≠ 2) {E U : Subgroup K} (hc : Nat.card E = f ^ 2)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen5
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.L287
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -65,7 +68,7 @@ theorem FailB.sq_mem_normalizer (hyN : y ∈ normalizer (L : Set G)) (h : FailB 
     a * a ∈ normalizer (L : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨m, hm2, hm, -⟩ := h.exists_pow
-  have hy1 := mul_self_eq_one_of_orderOf_eq_two h.cfg.hy
+  have hy1 := mul_self_of_orderOf_eq_two h.cfg.hy
   by_contra hna
   have hdvd : 2 ∣ orderOf a := by
     rw [hm]
@@ -74,7 +77,7 @@ theorem FailB.sq_mem_normalizer (hyN : y ∈ normalizer (L : Set G)) (h : FailB 
     rw [← pow_two, orderOf_pow_of_dvd (by norm_num) hdvd]
     exact Nat.div_lt_self (orderOf_pos a) (by norm_num)
   by_cases hbyz : a * a ∈ zpowers y
-  · rcases eq_one_or_eq_of_mem_zpowers hy1 hbyz with h1 | h1
+  · rcases mem_zpowers_involution hy1 hbyz with h1 | h1
     · have h2 : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h1)
       have h3 : orderOf a ≤ 2 := Nat.le_of_dvd (by norm_num) h2
       have h4 : 4 ≤ orderOf a := by
@@ -109,7 +112,7 @@ theorem exists_setup (hBal : IG_balance_fAut) (h44 : II4_44) (hAut : II4_Aut) (h
     (h : FailB G x y L J a) : ∃ (Py P : Subgroup G) (w : G), Setup G x y L J a Py P w := by
   have hyN := lemma_28_7 hBal h44 hAut h327 G x y L J h.cfg h.hxJ
   obtain ⟨hfx, hfy⟩ := h.not_fAut hBal
-  have hy1 := mul_self_eq_one_of_orderOf_eq_two h.cfg.hy
+  have hy1 := mul_self_of_orderOf_eq_two h.cfg.hy
   have haW : a ∈ centralizer ({x} : Set G) ⊓ centralizer ({y} : Set G) :=
     ⟨mem_centralizer_singleton_iff.mpr h.hax, h.cfg.hJ.1.1 h.ha⟩
   obtain ⟨Py, hPy, hAPy⟩ := exists_isSylow2In_of_le h.ha2 (zpowers_le.mpr haW)
@@ -121,7 +124,7 @@ theorem exists_setup (hBal : IG_balance_fAut) (h44 : II4_44) (hAut : II4_Aut) (h
   have hyPy : y ∈ Py := mem_of_isSylow2In_of_central hPy hyW
     (fun g hg => (mem_centralizer_singleton_iff.mp hg.2).symm) hy1
   have hE₀ : pLayerOf 2 (centralizer ({x} : Set G)) ≤ centralizer ({x} : Set G) :=
-    TwoThin.pLayerOf_le 2 _
+    Stage2.Local.P27.pLayerOf_le_P27 2 _
   have hLE : L ≤ pLayerOf 2 (centralizer ({x} : Set G)) := le_sSup h.cfg.hL.1
   have hS1 := isSylow2In_inf_normal hP hE₀ (fun g hg => mem_normalizer_pLayerOf hg)
   have hS2 := isSylow2In_inf_normal hS1 hLE (fun g hg => pLayerOf_le_normalizer h.cfg.hL.1 hg)

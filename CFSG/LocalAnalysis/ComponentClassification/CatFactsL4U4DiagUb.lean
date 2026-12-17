@@ -27,7 +27,7 @@ theorem mul_map_eq_of_fix_U (hp2 : p ≠ 2) (P : GL (Fin 4) K)
     (hfx : α (thU p f K (hypSU h P hP U hU hd)) = thU p f K (hypSU h P hP U hU hd)) :
     ((P⁻¹ * A * glAut φ P : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) * U.map φ =
       U * ((P⁻¹ * A * glAut φ P : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) := by
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have h4 : (4 : K) ≠ 0 := by
     rw [show (4 : K) = 2 * 2 by norm_num]
     exact mul_ne_zero h2K h2K
@@ -144,7 +144,7 @@ theorem blk_of_fix (hp2 : p ≠ 2) (P : GL (Fin 4) K)
 
 theorem uStar_hypBasisMat (hp2 : p ≠ 2) {u : K} (hu : h.bar u * u = -1) :
     uStar h (hypBasisMat u) * hypBasisMat u = stdG := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hb2 : h.bar (2⁻¹ : K) = 2⁻¹ := by rw [map_inv₀, map_ofNat]
   ext i j
   fin_cases i <;> fin_cases j <;>

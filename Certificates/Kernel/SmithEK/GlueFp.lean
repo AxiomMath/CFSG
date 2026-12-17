@@ -4,6 +4,8 @@ public import Certificates.Kernel.SmithEK.ChecksFp
 public import Certificates.Kernel.SmithEK.GlueCd
 public import CFSG.Certificates.Kernel.SmithEK.FpSound
 public import CFSG.LargeExtraspecial.S14SMKTransFrame
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -18,28 +20,11 @@ open CFSG.SmithE CFSG.SmithE.K CFSG.F4.Native CFSG.Fischer CFSG.Fischer.Native C
 
 attribute [local irreducible] CFSG.F4.Native.uPts CFSG.F4.Native.uPos perpTab uaPts
 
-theorem fp_div_two_pow_xor (a b : ℕ) : ∀ n, (a ^^^ b) / 2 ^ n = a / 2 ^ n ^^^ b / 2 ^ n
-  | 0 => by simp
-  | n + 1 => by
-    rw [pow_succ, ← Nat.div_div_eq_div_mul, ← Nat.div_div_eq_div_mul, ← Nat.div_div_eq_div_mul,
-      fp_div_two_pow_xor a b n, cd_div_two_xor]
-
-theorem fp_coord_xor (a b i : ℕ) : coord (a ^^^ b) i = coord a i ^^^ coord b i := by
-  unfold coord
-  have e : (4 : ℕ) ^ i = 2 ^ (2 * i) := by rw [pow_mul]; norm_num
-  rw [e, fp_div_two_pow_xor, show (4 : ℕ) = 2 ^ 2 from rfl, cd_xor_mod]
-
 theorem fp_vecOfCode_xor (a b : ℕ) : vecOfCode (a ^^^ b) = vecOfCode a + vecOfCode b := by
   funext i
-  apply code_inj
-  rw [Pi.add_apply, code_add]
-  exact fp_coord_xor a b i.val
-
-theorem fp_vecOfCode_zero : vecOfCode 0 = 0 := by
-  funext i
-  apply code_inj
-  change coord 0 i.val = (0 : F4).code.val
-  simp [coord, code_zero]
+  apply CFSG.Quasithin.H.L34Z.f4_eq_of_code
+  rw [Pi.add_apply, CFSG.Quasithin.H13.Ch9.L34Q.code_val_add]
+  exact K.coord_xor a b i.val
 
 theorem fp_vecOfCode_fpScale {l : ℕ} (hl : l < 4) (c : ℕ) :
     vecOfCode (fpScale l c) = (⟨⟨l, hl⟩⟩ : F4) • vecOfCode c := by
@@ -58,7 +43,7 @@ theorem fp_vecOfCode_fpScale {l : ℕ} (hl : l < 4) (c : ℕ) :
 theorem fp_vecOfCode_four_pow (t : Fin 6) :
     vecOfCode (4 ^ t.val) = fun j => if t = j then 1 else 0 := by
   funext j
-  apply code_inj
+  apply CFSG.Quasithin.H.L34Z.f4_eq_of_code
   have e : coord (4 ^ t.val) j.val = if t = j then 1 else 0 := by
     fin_cases t <;> fin_cases j <;> decide
   change coord (4 ^ t.val) j.val = _
@@ -74,7 +59,7 @@ theorem fp_ne_zero {l : ℕ} (hl : l < 4) (h0 : 0 < l) : (⟨⟨l, hl⟩⟩ : F4
 
 theorem fp_uVec {x : ℕ} : uVec x = vecOfCode (pts.L.getD x 0) := by
   unfold uVec
-  rw [uPts_eq, cd_toArray_get]
+  rw [uPts_eq, CFSG.arr_get]
 
 variable
   {A : CFSG.LargeExtraspecial.SMod20.V ≃ₗ[ZMod 2] CFSG.LargeExtraspecial.SMod20.V} {π : Equiv.Perm (Fin 693)}
@@ -137,7 +122,7 @@ theorem fp_of_rec {j : ℕ} (hj : j < 5) {PI PJ UM BS BM FX FC FE FL : List ℕ}
       (hu : u < 693), Q u → Q (tvP ⟨g, hg⟩ ⟨u, hu⟩).val) → ∀ v ∈ FX, Q v := by
     intro Q h0 hs
     refine fpTree_induct htree Q h0 fun g hg u hu hQ => ?_
-    have hgm : FX.getD g 0 ∈ FX := getD_mem hg
+    have hgm : FX.getD g 0 ∈ FX := CFSG.getD_mem hg
     have hg' := (hall _ hgm).1
     have hu' := (hall _ hu).1
     rw [← (ap_tvTabs_TP hg' hu').1]
@@ -159,7 +144,7 @@ theorem fp_of_rec {j : ℕ} (hj : j < 5) {PI PJ UM BS BM FX FC FE FL : List ℕ}
       | nil =>
         intro _
         change vecOfCode 0 ∈ _
-        rw [fp_vecOfCode_zero]
+        rw [CFSG.Sporadic.Fi22.vecOfCode_zero]
         exact Submodule.zero_mem _
       | cons e S ih =>
         intro hS
@@ -168,7 +153,7 @@ theorem fp_of_rec {j : ℕ} (hj : j < 5) {PI PJ UM BS BM FX FC FE FL : List ℕ}
         rw [fp_vecOfCode_xor, fp_vecOfCode_fpScale he2]
         refine Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span ?_))
           (ih fun e' he' => hS e' (List.mem_cons_of_mem _ he'))
-        exact ⟨FX.getD (e % 64) 0, getD_mem (by omega), (hvec _ (by omega)).symm⟩
+        exact ⟨FX.getD (e % 64) 0, CFSG.getD_mem (by omega), (hvec _ (by omega)).symm⟩
     refine eq_one_of_frame hρ (fun x hx => (hall x hx).1) hnd hne
       (fun x hx => hfix x _ hx) (fun k hk => ?_) (fun y => ?_)
     · obtain ⟨m, hm, n, hn, l, u, hl0, hl4, hu0, hu4, e⟩ := hFLk k (by omega)

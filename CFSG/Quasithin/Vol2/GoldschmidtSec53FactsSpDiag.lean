@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.SteinbergBSSymplecticRoots
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinSp4
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -55,17 +56,11 @@ theorem glMat_diag_of_mem_U {x : antiSp F} (hx : x ∈ antiUnipotent F) (i : Fin
     glMat (x : GL (Fin 4) F) i i = 1 :=
   ((mem_antiUnipotent_iff_upper x).mp hx).2 i
 
-theorem eq_one_of_pow_two_pow_eq_one {y : F} {a : ℕ} (h : y ^ 2 ^ a = 1) : y = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : (y - 1) ^ 2 ^ a = 0 := by
-    rw [sub_pow_char_pow, h, one_pow, sub_self]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (pow_ne_zero a two_ne_zero) |>.mp h1)
-
 theorem mem_U_of_pow_eq_one {x : antiSp F} (hx : x ∈ bor F) {a : ℕ} (h : x ^ 2 ^ a = 1) :
     x ∈ antiUnipotent F := by
   have hpow : (⟨x, hx⟩ : ↥(bor F)) ^ 2 ^ a = 1 := Subtype.ext (by simpa using h)
   have key : ∀ i : Fin 4, glMat (x : GL (Fin 4) F) i i = 1 := fun i => by
-    refine eq_one_of_pow_two_pow_eq_one (a := a) ?_
+    refine eq_one_of_pow_two_pow (n := a) ?_
     have := congrArg (dgHom F i) hpow
     rwa [map_pow, map_one] at this
   exact mem_U_of_dg_eq_one hx (key 0) (key 1)

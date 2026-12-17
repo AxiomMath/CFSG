@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.E6.CoxeterSquareEisensteinLines
 public import CFSG.RankThree.Chevalley.G2CyclotomicTori
 public import CFSG.LocalAnalysis.ComponentInitial.LinearMonomial
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -196,8 +197,6 @@ theorem phi3V_smul (x : Fin Tag.E6.rank → ℤ) :
   rw [← weylMatrix_mulVec, weylMatrix_phi3V, permLattice_eq_mulVec, ← weylMatrix_mulVec,
     weylMatrix_e6CoxeterSq, Matrix.mulVec_mulVec, Matrix.neg_mulVec]
 
-theorem e6Rho_symm : e6Rho.symm = e6Rho := by decide
-
 theorem det_scalar_add_coxeterSqMatrix (q : ℤ) :
     (Matrix.scalar (Fin Tag.E6.rank) q + coxeterSqMatrix).det =
       (q ^ 2 + q + 1) ^ 2 * (q ^ 2 - q + 1) := by
@@ -248,7 +247,7 @@ theorem mem_ker_monomialHom_iff (M : Matrix (Fin r) (Fin r) ℤ) (t : Fin r → 
   · rintro h _ ⟨n, rfl⟩
     have hbasis : ∀ i, Matrix.toLin' Mᵀ (Pi.single i 1) ∈ (latticeChar t).ker := by
       intro i
-      rw [AddMonoidHom.mem_ker, latticeChar_apply, Matrix.toLin'_apply]
+      rw [AddMonoidHom.mem_ker, latticeChar_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       simp only [e]
       have hi := congrFun h i
       rw [monomialHom_apply, Pi.one_apply] at hi
@@ -265,7 +264,7 @@ theorem mem_ker_monomialHom_iff (M : Matrix (Fin r) (Fin r) ℤ) (t : Fin r → 
     funext i
     have hi := h (show Matrix.toLin' Mᵀ (Pi.single i 1) ∈
       (LinearMap.range (Matrix.toLin' Mᵀ)).toAddSubgroup from ⟨_, rfl⟩)
-    rw [AddMonoidHom.mem_ker, latticeChar_apply, Matrix.toLin'_apply] at hi
+    rw [AddMonoidHom.mem_ker, latticeChar_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hi
     rw [monomialHom_apply, Pi.one_apply]
     simp only [e] at hi
     exact hi
@@ -373,10 +372,6 @@ theorem twistE6_rootDiagUnit (b : Fin Tag.E6.rank → Ωˣ) :
       rootDiagUnit Tag.E6 (fun i => Units.map Fr.toMonoidHom (b (e6Rho.symm i))) :=
   twistHom_rootDiagUnit_eq (t := TwistTag.E6) b
 
-theorem rootChar_neg' {τ : Tag} (b : Fin τ.rank → Ωˣ) (x : Fin τ.rank → ℤ) :
-    rootChar b (-x) = (rootChar b x)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, ← rootChar_add, neg_add_cancel, rootChar_zero]
-
 theorem rootChar_phi3Matrix_mulVec (q : ℕ) (b : Fin Tag.E6.rank → Ωˣ)
     (μ : Fin Tag.E6.rank → ℤ) :
     rootChar b (phi3Matrix q *ᵥ μ) = rootChar b (e6CoxeterSq • μ) * rootChar b μ ^ q := by
@@ -386,7 +381,7 @@ theorem rootChar_phi3Matrix_mulVec (q : ℕ) (b : Fin Tag.E6.rank → Ωˣ)
   have : (Matrix.scalar (Fin Tag.E6.rank) (q : ℤ)) *ᵥ μ = (q : ℤ) • μ := by
     ext i
     rw [Matrix.scalar_apply, Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
-  rw [this, rootChar_zsmul, zpow_natCast]
+  rw [this, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast]
 
 theorem mem_ker_monomialHom_phi3_iff (q : ℕ) (b : Fin Tag.E6.rank → Ωˣ) :
     b ∈ (monomialHom (G := Ωˣ) (phi3Matrix q)ᵀ).ker ↔
@@ -404,7 +399,7 @@ theorem mem_ker_monomialHom_phi3_iff (q : ℕ) (b : Fin Tag.E6.rank → Ωˣ) :
       simp [Finset.sum_apply, Pi.single_apply]
     rw [hμ, Matrix.mulVec_sum, rootChar_sum]
     refine Finset.prod_eq_one fun j _ => ?_
-    rw [Matrix.mulVec_smul, rootChar_zsmul, hcol, h, Pi.one_apply, one_zpow]
+    rw [Matrix.mulVec_smul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hcol, h, Pi.one_apply, one_zpow]
   · intro h
     funext j
     rw [← hcol, h, Pi.one_apply]
@@ -433,18 +428,13 @@ theorem phi3Theta_rootDiagUnit_eq_iff {q : ℕ} (hFr : ∀ c, Fr c = c ^ q)
   constructor
   · intro h μ
     have h1 := h (permLattice e6Rho μ)
-    rw [phi3V_smul, hrr, hchar, hrr, rootChar_neg'] at h1
+    rw [phi3V_smul, hrr, hchar, hrr, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg] at h1
     rw [rootChar_phi3Matrix_mulVec, ← h1, mul_inv_cancel]
   · intro h v
-    rw [phi3V_smul, hchar, rootChar_neg', inv_eq_iff_mul_eq_one]
+    rw [phi3V_smul, hchar, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, inv_eq_iff_mul_eq_one]
     have h1 := h (permLattice e6Rho v)
     rw [rootChar_phi3Matrix_mulVec] at h1
     exact h1
-
-theorem torusGroup_le_adjointGroup_E6 : torusGroup Tag.E6 Ω ≤ adjointGroup Tag.E6 Ω := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨i, t⟩, rfl⟩
-  exact torusElt_mem_adjointGroup i t
 
 theorem odd_phi3_order (q : ℕ) : Odd ((q ^ 2 + q + 1) ^ 2 * (q ^ 2 - q + 1)) := by
   have h1 : Odd (q ^ 2 + q + 1) := by
@@ -594,7 +584,7 @@ theorem zetaPow_mem_ker_monomialHom_iff {p : ℕ} [NeZero p] {ζ : Ωˣ} (hζ : 
   refine forall_congr' fun j => ?_
   have hprod : monomialHom (G := Ωˣ) M (fun i => ζ ^ (z i).val) j =
       ζ ^ (∑ i, ((z i).val : ℤ) * M j i) := by
-    rw [monomialHom_apply, zpow_finsetSum]
+    rw [monomialHom_apply, zpow_finset_sum]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [← zpow_natCast, ← zpow_mul]
   rw [hprod, Pi.one_apply, Pi.zero_apply, hζ.zpow_eq_one_iff_dvd,
@@ -726,7 +716,7 @@ theorem le_centralizer_of_isSolvable_normal {P V : Subgroup D} [P.Normal] [V.Nor
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
     exact hab (by rw [Subsingleton.elim x y])
   have hVP : V.subgroupOf P ≤ Subgroup.center P := by
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hP (V.subgroupOf P) with
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hP (V.subgroupOf P) with
       h | h
     · exact h
     · exfalso

@@ -113,11 +113,11 @@ theorem ggLayerExcThreeOddIndexAtTwoTwE6_holds :
   set β := twistedE6InndiagConj (GaloisField 2 (2 * 1)) (frobQEquiv hf) hg with hβdef
   have hfixχ : (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup β).map χ =
       χ.range ⊓ Subgroup.centralizer {y} :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.map_fixSubgroup_eq_of_conj χ hχinj β y hαχ
+    LocalAnalysis.GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding χ hχinj β y hαχ
   have hCr : C ≤ χ.range := hχrange ▸ (hC.1.trans inf_le_left)
   rw [← hχrange, ← hfixχ] at hC
   have hJ := CFSG.StandardType.TagsExc.isComponentOf_comap χ hχinj hC
-  have hTame := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime S
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S
     Nat.prime_three h3L (fun h' => absurd h' (by decide)) hT hap h1
   obtain ⟨i, hqs, hJR⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.components_of_langSetup
     S Nat.prime_three ι hinj hιrange β hconj hT hap h1 hTame
@@ -139,7 +139,7 @@ theorem ggLayerExcThreeOddIndexAtTwoTwE6_holds :
     · rw [← hχrange, ← hfixχ] at hr
       obtain ⟨c, hc, rfl⟩ := hr
       have hc2 : c ^ 2 = 1 := hχinj (by rw [map_pow, hr2, map_one])
-      have hιfix := CFSG.HardMathSupport.Solomon.Coordinator.LieComp.map_fixSubgroup_eq_of_conj
+      have hιfix := LocalAnalysis.GLTheoremA.S267.Gen.map_fixSubgroup_eq_of_embedding
         ι hinj β _ hconj
       have hmem : ι c ∈ S.Γ ⊓ Subgroup.centralizer {rootDiagUnit Tag.E6 a} := by
         rw [← hιrange, ← hιfix]

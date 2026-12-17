@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7SecRank
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aRankTwo
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerPlaneAux
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -18,18 +19,6 @@ open CFSG.QuasithinUnique.Setup.Offender CFSG.QuasithinUnique.Setup.Layer
 section Elem
 
 variable {N : Type*} [Group N] {A : Subgroup N}
-
-theorem sq_of_mem [CFSG.IsElementaryAbelian 2 ↥A] {a : N} (ha : a ∈ A) : a * a = 1 := by
-  rw [← pow_two]
-  exact CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) a ha
-
-theorem comm_of_mem [CFSG.IsElementaryAbelian 2 ↥A] {a b : N} (ha : a ∈ A) (hb : b ∈ A) :
-    a * b = b * a :=
-  congrArg Subtype.val ((inferInstance : IsMulCommutative A).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
-theorem isElementaryAbelian_two_of_forall' {X : Type*} [Group X] (H : Subgroup X)
-    (hc : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x) (hs : ∀ x ∈ H, x * x = 1) :
-    CFSG.IsElementaryAbelian 2 ↥H := CFSG.IsElementaryAbelian.two_of_forall_mul_self hc hs
 
 end Elem
 
@@ -232,9 +221,9 @@ theorem false_of_dual_pair {f : ℕ} (hf : 2 ≤ f) (hF : Fintype.card F = 2 ^ f
     have : Finite (↥U₁ ≃ₗ[ZMod 2] ↥U₁) := finite_linearEquiv
     set G₁ : Subgroup (↥U₁ ≃ₗ[ZMod 2] ↥U₁) := A₁.map (resHom τ U₁ h1τ) with hG₁
     have hG₁ea : CFSG.IsElementaryAbelian 2 ↥G₁ := by
-      refine isElementaryAbelian_two_of_forall' G₁ ?_ ?_
+      refine GH74.GLS.C3.Layer2.L5.isElementaryAbelian_of_comm_sq G₁ ?_ ?_
       · rintro _ ⟨a, -, rfl⟩ _ ⟨c, -, rfl⟩
-        rw [← map_mul, ← map_mul, show a * c = c * a from Subtype.ext (comm_of_mem a.2 c.2)]
+        rw [← map_mul, ← map_mul, show a * c = c * a from Subtype.ext (LargeExtraspecial.DW.MaxEA.comm_of_mem a.2 c.2)]
       · rintro _ ⟨a, -, rfl⟩
         rw [← map_mul, show a * a = 1 from Subtype.ext (sq_of_mem a.2), map_one]
     have := hG₁ea
@@ -269,7 +258,7 @@ theorem false_of_dual_pair {f : ℕ} (hf : 2 ≤ f) (hF : Fintype.card F = 2 ^ f
       refine LinearMap.ext fun u => Subtype.ext ?_
       have h2 := hquad c c.2 a a.2 (u : V)
       simp only [LinearMap.comp_apply, LinearMap.sub_apply, one_apply_eq_self,
-        LinearMap.zero_apply, Submodule.coe_sub, Submodule.coe_zero, LinearEquiv.coe_coe,
+        LinearMap.zero_apply, Submodule.coe_sub, Submodule.coe_zero, LinearEquiv.coe_toLinearMap,
         coe_resHom_apply]
       rw [map_sub, sub_eq_zero]
       rw [map_sub] at h2

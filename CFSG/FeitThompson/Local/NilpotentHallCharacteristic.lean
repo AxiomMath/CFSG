@@ -143,13 +143,12 @@ theorem natCard_sylowPiPart (π : Set ℕ) (X : Type*) [Group X] [Finite X] [Gro
   refine Nat.eq_of_factorization_eq Nat.card_pos.ne' (Finset.prod_ne_zero_iff.2 ?_) fun q => ?_
   · exact fun p hp => pow_ne_zero _ (prime_of_mem_piPrimeFactors hp).pos.ne'
   · rw [Nat.factorization_prod fun p hp => pow_ne_zero _ (prime_of_mem_piPrimeFactors hp).pos.ne']
-    simp only [Finsupp.finsetSum_apply]
+    simp only [sum_apply]
     have h1 : ∀ p ∈ piPrimeFactors π X,
         ((p ^ (Nat.card X).factorization p).factorization) q
           = if q = p then (Nat.card X).factorization p else 0 := by
       intro p hp
       rw [(prime_of_mem_piPrimeFactors hp).factorization_pow, Finsupp.single_apply]
-      simp [eq_comm]
     rw [Finset.sum_congr rfl h1, Finset.sum_ite_eq]
     by_cases hq : q ∈ piPrimeFactors π X
     · simp only [hq, ite_true]

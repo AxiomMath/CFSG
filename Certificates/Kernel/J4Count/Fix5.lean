@@ -6,6 +6,7 @@ public import Certificates.Kernel.J4Count.Fix5Base1
 public import Certificates.Kernel.J4Count.FiveM24
 public import Certificates.Kernel.J4Count.Fix11
 public import CFSG.Sporadic.J4.Struct.FixNormalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,10 +54,10 @@ theorem card_S1 :
     have hgX := (Subgroup.mem_inf.1 hg).1
     have hgv : g • v = v := (Subgroup.mem_inf.1 hg).2
     change g • q1Row ∈ ((x0PtSet.erase v).erase qA : Set Row)
-    obtain ⟨g₁, hg₁, hq⟩ := exists_of_mem_pts hM5 q1_mem_pts
+    obtain ⟨g₁, hg₁, hq⟩ := exists_of_mem_pts CertificateChecks.KernelJ4Q.matFacts q1_mem_pts
     have hmem : g • q1Row ∈ x0PtSet := by
       rw [← hq, smul_smul]
-      exact smul_mem_pts hM5 (X0Sub.mul_mem hgX hg₁)
+      exact smul_mem_pts CertificateChecks.KernelJ4Q.matFacts (X0Sub.mul_mem hgX hg₁)
     rw [Finset.coe_erase, Finset.coe_erase]
     refine ⟨⟨hmem, fun h => ?_⟩, fun h => ?_⟩
     · apply q1_ne_w₀
@@ -69,7 +70,7 @@ theorem card_S1 :
   have hcard : (orbit S0 q1Row).ncard ≤ 12 := by
     refine (Set.ncard_le_ncard horb (Finset.finite_toSet _)).trans ?_
     rw [Set.ncard_coe_finset]
-    have hv : v ∈ x0PtSet := by rw [v_eq_root]; exact w₀_mem_pts hM5
+    have hv : v ∈ x0PtSet := by rw [v_eq_root]; exact w₀_mem_pts CertificateChecks.KernelJ4Q.matFacts
     have hqA : qA ∈ x0PtSet.erase v := Finset.mem_erase.2 ⟨qA_ne_v, qA_mem_pts⟩
     rw [Finset.card_erase_of_mem hqA, Finset.card_erase_of_mem hv, card_x0PtSet]
   have hS1 : Nat.card (stabilizer S0 q1Row) = Nat.card S1 := by
@@ -120,9 +121,9 @@ theorem card_centralizer_H_five :
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨centJ_iff.2 (coe_comm' ((mem_cent_iff' (G := ↥H)).1 hy)).symm, y.2⟩
+      exact ⟨centJ_iff.2 (coe_comm' ((CFSG.mem_cent_iff' (G := ↥H)).1 hy)).symm, y.2⟩
     · rintro ⟨hx, hxH⟩
-      refine ⟨⟨x, hxH⟩, (mem_cent_iff' (G := ↥H)).2 (Subtype.ext ?_), rfl⟩
+      refine ⟨⟨x, hxH⟩, (CFSG.mem_cent_iff' (G := ↥H)).2 (Subtype.ext ?_), rfl⟩
       exact (centJ_iff.1 hx).symm
   have key := card_centralizer_fiveElt_Hj_le
   rw [← hmap, Subgroup.card_map_of_injective H.subtype_injective] at key
@@ -144,12 +145,12 @@ theorem fix_orbit_le {q : Row} {s : ℕ} (hs : (orbit H q).ncard = s) (hs0 : 0 <
   let nH : H := ⟨nElt, by rw [← stabilizer_v]; exact nElt_fix_v⟩
   have hxo : orderOf xH = 5 := by
     rw [← Subgroup.orderOf_coe]
-    exact orderOf_fiveElt hM5
+    exact orderOf_fiveElt CertificateChecks.KernelJ4Q.matFacts
   have hr : nH * xH * nH⁻¹ = xH ^ 2 := conj_sq_of_coe nElt_conj'
   have hc : Nat.card K ≤ Nat.card ↥(Subgroup.centralizer ({xH} : Set H) ⊓ stabilizer H q) := by
     refine Nat.card_le_card_of_injective (fun k => (⟨⟨k, hKH k.2⟩, ?_⟩ :
       ↥(Subgroup.centralizer ({xH} : Set H) ⊓ stabilizer H q))) ?_
-    · refine Subgroup.mem_inf.2 ⟨(mem_cent_iff' (G := ↥H)).2 (Subtype.ext ?_), hKq k k.2⟩
+    · refine Subgroup.mem_inf.2 ⟨(CFSG.mem_cent_iff' (G := ↥H)).2 (Subtype.ext ?_), hKq k k.2⟩
       exact (centJ_iff.1 (hKc k.2)).symm
     · intro a b e
       exact Subtype.ext (congrArg (fun z : ↥(Subgroup.centralizer ({xH} : Set H) ⊓
@@ -166,20 +167,20 @@ theorem fix_orbit_le {q : Row} {s : ℕ} (hs : (orbit H q).ncard = s) (hs0 : 0 <
 theorem card_fix_fiveElt_le :
     Nat.card {w : Row // w ∈ orbit J v ∧ fiveElt • w = w} ≤ 14 := by
   classical
-  have hqA := fiveElt_smul_pts hM5 qA_mem_pts
-  have hq1 := fiveElt_smul_pts hM5 q1_mem_pts
+  have hqA := fiveElt_smul_pts CertificateChecks.KernelJ4Q.matFacts qA_mem_pts
+  have hq1 := fiveElt_smul_pts CertificateChecks.KernelJ4Q.matFacts q1_mem_pts
   have hA : Nat.card {x : Row // x ∈ orbit H qA ∧ fiveElt • x = x} ≤ 1 := by
     have h := fix_orbit_le ncard_orbit_qA (by norm_num) (by norm_num) hqA nElt_fix_qA S0
       (fun g hg => by rw [← stabilizer_v]; exact (Subgroup.mem_inf.1 hg).2)
       (fun g hg => S0_fix_qA hg)
-      (fun g hg => X0Sub_le_centralizer hM5 (Subgroup.mem_inf.1 hg).1)
+      (fun g hg => X0Sub_le_centralizer CertificateChecks.KernelJ4Q.matFacts (Subgroup.mem_inf.1 hg).1)
     rw [card_S0] at h
     omega
   have h1 : Nat.card {x : Row // x ∈ orbit H q1Row ∧ fiveElt • x = x} ≤ 12 := by
     have h := fix_orbit_le ncard_orbit_q1 (by norm_num) (by norm_num) hq1 nElt_fix_q1 S1
       (fun g hg => by rw [← stabilizer_v]; exact (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hg).1).2)
       (fun g hg => (Subgroup.mem_inf.1 hg).2)
-      (fun g hg => X0Sub_le_centralizer hM5 (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hg).1).1)
+      (fun g hg => X0Sub_le_centralizer CertificateChecks.KernelJ4Q.matFacts (Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hg).1).1)
     have h40 := card_S1
     by_contra hlt
     have : 13 * 40 ≤ Nat.card {x : Row // x ∈ orbit H q1Row ∧ fiveElt • x = x} * Nat.card S1 :=
@@ -190,7 +191,7 @@ theorem card_fix_fiveElt_le :
   set F1 : Set Row := {x | x ∈ orbit H q1Row ∧ fiveElt • x = x}
   have hsub : F ⊆ {v} ∪ FA ∪ F1 := by
     rintro w ⟨hw, hf⟩
-    rcases fix_cases5 fiveElt_mem_H (orderOf_fiveElt hM5) hw hf with rfl | hs | hs
+    rcases fix_cases5 fiveElt_mem_H (orderOf_fiveElt CertificateChecks.KernelJ4Q.matFacts) hw hf with rfl | hs | hs
     · exact Or.inl (Or.inl rfl)
     · exact Or.inl (Or.inr ⟨mem_orbit_of_ncard qA_mem hw (hs.trans ncard_orbit_qA.symm), hf⟩)
     · exact Or.inr ⟨mem_orbit_of_ncard q1_mem hw (hs.trans ncard_orbit_q1.symm), hf⟩
@@ -250,12 +251,6 @@ theorem card_centralizer_fiveElt_le :
   rw [← h1]
   calc Nat.card (stabilizer C v) * (orbit C v).ncard ≤ 480 * 14 := Nat.mul_le_mul hS hO
     _ = 6720 := rfl
-
-theorem centralizer_fiveElt_eq' : Subgroup.centralizer ({fiveElt} : Set J) = X0Sub := by
-  have : Finite J := KernelJ4Hub.finite_J
-  refine (Subgroup.eq_of_le_of_card_ge (X0Sub_le_centralizer hM5) ?_).symm
-  rw [card_X0Sub hM5]
-  exact card_centralizer_fiveElt_le
 
 end Bound
 

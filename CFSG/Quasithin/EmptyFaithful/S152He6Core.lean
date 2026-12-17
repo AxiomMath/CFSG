@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He6Pair
 public import CFSG.Quasithin.EmptyFaithful.S152He6Rank
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,30 +15,6 @@ open scoped MatrixGroups
 section Prod
 
 variable {G : Type*} [Group G]
-
-theorem mem_sup_of_commute {A B : Subgroup G} (h : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) {z : G}
-    (hz : z ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, z = a * b := by
-  let S : Subgroup G :=
-    { carrier := {z | ∃ a ∈ A, ∃ b ∈ B, z = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-        have := h a₂ ha₂ b₁ hb₁
-        calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-          _ = a₁ * (a₂ * b₁) * b₂ := by rw [this]
-          _ = a₁ * a₂ * (b₁ * b₂) := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have := h a⁻¹ (A.inv_mem ha) b hb
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-          _ = a⁻¹ * b⁻¹ := by
-            have h2 := h a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)
-            exact h2.symm }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hz
 
 end Prod
 
@@ -74,14 +52,6 @@ theorem restrHom_injective {A : Subgroup (MulAut W)} (hA : IsSimpleGroup ↥A) {
     apply hne
     have := congrArg (fun m : MulAut ↥U => ((m ⟨u, hu⟩ : ↥U) : W)) h1
     exact this
-
-omit [CommGroup W] in
-theorem ne_bot_of_simple {G : Type*} [Group G] {A : Subgroup G} (hA : IsSimpleGroup ↥A) : A ≠ ⊥ := by
-  intro h
-  obtain ⟨x, hx⟩ := exists_ne (1 : ↥A)
-  apply hx
-  have : (x : G) ∈ (⊥ : Subgroup G) := h ▸ x.2
-  exact Subtype.ext (Subgroup.mem_bot.1 this)
 
 theorem index_restr_eq (U : Subgroup W) (g : MulAut W) (h1 : ∀ u ∈ U, g u ∈ U)
     (h2 : ∀ u ∈ U, g⁻¹ u ∈ U) :
@@ -188,7 +158,7 @@ theorem exists_pair_of_inf_ne_bot {Tb Vb : Subgroup (MulAut W)} {τ : MulAut W}
     intro h
     rw [h, orderOf_one] at hz2
     omega
-  obtain ⟨a, ha, a'', ha'', hzaa⟩ := mem_sup_of_commute P.comm hzK
+  obtain ⟨a, ha, a'', ha'', hzaa⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm P.comm hzK
   have hcomm : a'' * a = a * a'' := (P.comm a ha a'' ha'').symm
   have hsq : (a * a) * (a'' * a'') = 1 := by
     have : z * z = (a * a) * (a'' * a'') := by

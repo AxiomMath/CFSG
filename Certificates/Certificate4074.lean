@@ -14,7 +14,6 @@ import Certificates.Kernel.LocalQT.Core.C4074c2
 import Certificates.Kernel.LocalQT.Core.C4074c3
 import Certificates.Kernel.LocalQT.Core.C4074a0
 import Certificates.Kernel.LocalQT.Core.C4074a1
-import CFSG.Certificates.Kernel.LocalQTCoreCSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Certificates.Kernel.Sporadic.ON.Gen
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -22,7 +21,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldAction
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Delta5Fin
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Inputs
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Cover
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Fix
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCCases
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Basic
@@ -33,10 +31,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3StructureBasic
 public import CFSG.Quasithin.Background.B1Basic
@@ -44,7 +40,6 @@ public import CFSG.Quasithin.Background.C1GNInputs
 public import CFSG.Quasithin.Background.C1GNNotation
 public import CFSG.Quasithin.EmptyFaithful.QTKELocal
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
@@ -67,7 +62,6 @@ import CFSG.Monster.Code.Weights
 import CFSG.Quasithin.Background.A3Structure318Red
 import CFSG.Quasithin.Background.A3Structure36A
 import CFSG.Quasithin.Background.A3Structure36BAction
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BCase3Base
 import CFSG.Quasithin.Background.A3Structure36BCasesBase
 import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -81,13 +75,17 @@ import CFSG.Quasithin.Background.A3Structure38Part3
 import CFSG.Quasithin.Background.B1MoreElevenE
 import CFSG.Quasithin.Background.B1MoreNineG
 import CFSG.Quasithin.Background.C2Basic
-import CFSG.Quasithin.Background.E1
 import CFSG.Quasithin.Background.E1Sec4
 import CFSG.Quasithin.Background.E1Sec5
 import CFSG.Quasithin.Background.E1Sec8
 import CFSG.Quasithin.Background.E1Solv
 import CFSG.Quasithin.Background.E1Twelve
 import CFSG.Quasithin.Background.E3Cent
+import CFSG.Certificates.Kernel.LocalQTCoreCSnd.Core
+import CFSG.Certificates.Kernel.LocalQTCoreCSnd.HypA
+public import Certificates.Certificate17030
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 set_option maxRecDepth 100000
 
@@ -117,7 +115,7 @@ theorem certificate4074 : (heptad.coreCheckT gR 10200960 = true)
   have hcl : ∀ j < 23, chainChunk 23 C clP j = true := clAll
   have hA : ∀ j < 23, chainChunk 23 C hyP j = true := hyAll
   have k1 : heptad.coreCheckT CFSG.QuasithinUnique.A5.Kc3M23.gR 10200960 = true := by
-    refine coreC_sound _ hGL heptad 10200960 C W ?_ hC injH ?_ ?_ ?_ ?_ ?_ ?_
+    refine CoreSnd.coreC_snd _ hGL heptad 10200960 C W ?_ hC injH ?_ ?_ ?_ ?_ ?_ ?_
     · rw [e1]; exact hE
     · rw [e2]; exact hg
     · rw [e2, e5]; exact hw
@@ -126,7 +124,7 @@ theorem certificate4074 : (heptad.coreCheckT gR 10200960 = true)
     · rw [e1, e2]; exact hN
     · rw [e1, e3, e4]; exact hO
   have k3 : heptad.hypACheck CFSG.QuasithinUnique.A5.Kc3M23.gR = true := by
-    refine hypAC_sound _ hGL heptad C W ?_ hC ?_ ?_ ?_ ?_ (by rw [e4]) ?_
+    refine CoreSnd.hypAC_snd _ hGL heptad C W ?_ hC ?_ ?_ ?_ ?_ (by rw [e4]) ?_
     · rw [e1]; exact hE
     · rw [e2]; exact hg
     · rw [e2, e5]; exact hw
@@ -143,7 +141,7 @@ theorem certificate4074 : (heptad.coreCheckT gR 10200960 = true)
   have sA : ∀ j < 23, chainChunk 23 CFSG.KD.LQT.C4074s.C CFSG.KD.LQT.C4074s.hyP j = true :=
     CFSG.KD.LQT.C4074s.hyAll
   have k2 : scalar.coreCheckT CFSG.QuasithinUnique.A5.Kc3M23.gR 10200960 = true := by
-    refine coreC_sound _ hGLs scalar 10200960 CFSG.KD.LQT.C4074s.C CFSG.KD.LQT.C4074s.W ?_
+    refine CoreSnd.coreC_snd _ hGLs scalar 10200960 CFSG.KD.LQT.C4074s.C CFSG.KD.LQT.C4074s.W ?_
       CFSG.KD.LQT.C4074s.hC injS ?_ ?_ ?_ ?_ ?_ ?_
     · rw [s1]; exact CFSG.KD.LQT.C4074s.hE
     · rw [s2]; exact CFSG.KD.LQT.C4074s.hg
@@ -153,7 +151,7 @@ theorem certificate4074 : (heptad.coreCheckT gR 10200960 = true)
     · rw [s1, s2]; exact CFSG.KD.LQT.C4074s.hN
     · rw [s1, s3, s4]; exact CFSG.KD.LQT.C4074s.hO
   have k4 : scalar.hypACheck CFSG.QuasithinUnique.A5.Kc3M23.gR = true := by
-    refine hypAC_sound _ hGLs scalar CFSG.KD.LQT.C4074s.C CFSG.KD.LQT.C4074s.W ?_
+    refine CoreSnd.hypAC_snd _ hGLs scalar CFSG.KD.LQT.C4074s.C CFSG.KD.LQT.C4074s.W ?_
       CFSG.KD.LQT.C4074s.hC ?_ ?_ ?_ ?_ (by rw [s4]) ?_
     · rw [s1]; exact CFSG.KD.LQT.C4074s.hE
     · rw [s2]; exact CFSG.KD.LQT.C4074s.hg

@@ -55,7 +55,7 @@ theorem tightE3S3Sec163_of {n : ℕ} (hZ : TightE3S3Sec163Z n) (hM : Model163)
       rw [hZ0, le_bot_iff] at h1
       exact (Subgroup.map_eq_bot_iff_of_injective _ (genFittingFStar _).subtype_injective).mp h1
     have hs : IsSimpleGroup ↥(genFittingFStar (SecQ R u)) :=
-      (isSimpleGroup_of_quasisimple_of_center_eq_bot hFq hZF).1
+      (LocalAnalysis.UniquenessCase.UC22.uc22p22th_simple hFq hZF).1
     rcases hF.plus.thm6 (SecQ R u) hF.card_secQ_lt (secR R u) Sq (E3.secT htu ht) hdq
         (tightClsR_three_iff.mpr hcq) hnE2 hFq hedge with hg | hX
     · exact absurd (acts3_of_good hg) h3

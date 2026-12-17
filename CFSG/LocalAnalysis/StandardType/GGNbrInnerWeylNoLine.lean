@@ -74,16 +74,6 @@ section Config
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem not_mem_centralizer_of_nbr {p : ℕ} {B : Subgroup G} {x : G} {D J : Subgroup G} {y : G}
-    {K : Subgroup G} (hnb : GGNbr p B x D J y K) : x ∉ Subgroup.centralizer (K : Set G) := by
-  intro h
-  apply hnb.2.2.2
-  have h3 : Subgroup.zpowers x ≤ Subgroup.centralizer (K : Set G) := (Subgroup.zpowers_le).mpr h
-  have h4 : (⁅Subgroup.zpowers x, K⁆ : Subgroup G) = ⊥ :=
-    (Subgroup.commutator_eq_bot_iff_le_centralizer).mpr h3
-  rw [Subgroup.commutator_comm, h4]
-  exact bot_le
-
 theorem pow_three_le_card_range_ggGamma_bstar {p : ℕ} {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} (hcfg : GGConfig p B Bs x L D J) {y : G} {K : Subgroup G}
     (hnb : GGNbr p B x D J y K) (hN : Bs ≤ Subgroup.normalizer (K : Set G)) :

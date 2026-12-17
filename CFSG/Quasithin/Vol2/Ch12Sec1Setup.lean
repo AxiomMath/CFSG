@@ -81,37 +81,14 @@ public import Certificates.Certificate116
 public import Certificates.Certificate117
 public import Certificates.Certificate120
 public import Certificates.Certificate123
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3084
-public import Certificates.Certificate3086
-public import Certificates.Certificate3119
 public import Certificates.Certificate3120
-public import Certificates.Certificate3139
-public import Certificates.Certificate3167
-public import Certificates.Certificate3168
-public import Certificates.Certificate3172
 public import Certificates.Certificate7022
-public import Certificates.Certificate8010
-public import Certificates.Certificate8011
-public import Certificates.Certificate8012
-public import Certificates.Certificate8013
-public import Certificates.Certificate8014
-public import Certificates.Certificate8015
-public import Certificates.Certificate8016
-public import Certificates.Certificate8017
 public import Certificates.Certificate8018
 public import Certificates.Certificate8019
 public import Certificates.Certificate8020
-public import Certificates.Certificate8022
 public import Certificates.Certificate8024
-public import Certificates.Certificate8025
-public import Certificates.Certificate8026
-public import Certificates.Certificate8027
-public import Certificates.Certificate8028
 public import Certificates.Certificate8029
-public import Certificates.Certificate8030
-public import Certificates.Certificate8031
 public import Certificates.Certificate8032
 public import Certificates.Certificate8033
 public import Certificates.Certificate7067
@@ -120,7 +97,6 @@ public import CFSG.Dihedral.OriginalCentralizerOddCore
 public import CFSG.Fischer.Pairs
 public import CFSG.Quasithin.Background.A3Structure312Facts
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.Background.B1More13Defs
@@ -136,9 +112,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Action
 public import CFSG.Quasithin.Vol2.Ch12Sec2Statements
 public import CFSG.Quasithin.Vol2.Ch3Sec3StatementsB
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -203,13 +178,13 @@ theorem setup_of_linear
   have : IsMulCommutative ↥W := isMulCommutative_conjugate V₀ t
   have hnatW : BinaryNaturalSL (V := ↥W) (autOn L W) ⊤ ⊥ n 1 :=
     binaryNaturalSL_conjugate htL hL₀ hnat₀
-  have hirrW := irr_conjugate htL hirr₀
+  have hirrW := Vol2.Ch11.SecA.irr_conjugate htL hirr₀
   have hWne : W ≠ ⊥ := by
     intro h
     apply hV₀ne
     rw [eq_bot_iff]
     intro v hv
-    have h1 : t⁻¹ * v * t ∈ W := mem_conjugate_iff.mpr (by
+    have h1 : t⁻¹ * v * t ∈ W := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by
       rw [show t * (t⁻¹ * v * t) * t⁻¹ = v by group]
       exact hv)
     rw [h, Subgroup.mem_bot] at h1
@@ -253,17 +228,17 @@ theorem setup_of_linear
   have hne : autOn L V ≠ autOn M V := by
     intro h
     have htM : conjAct V ⟨t, hTV ht⟩ ∈ autOn M V :=
-      Setup.mem_autOn_iff.mpr ⟨⟨t, hTV ht⟩, htL, rfl⟩
+      CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨t, hTV ht⟩, htL, rfl⟩
     rw [← h] at htM
-    obtain ⟨g, hgL, hg⟩ := Setup.mem_autOn_iff.mp htM
+    obtain ⟨g, hgL, hg⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp htM
     have hgt : ∀ v ∈ V, t * v * t⁻¹ = (g : G) * v * (g : G)⁻¹ := fun v hv => by
       have := congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : G)) hg
-      simp only [Setup.coe_conjAct_apply] at this
+      simp only [F95gens_conjAct_apply] at this
       exact this.symm
     have hgt' : ∀ v ∈ V, t⁻¹ * v * t = (g : G)⁻¹ * v * g := fun v hv => by
       have hg' : conjAct V g⁻¹ = conjAct V ⟨t, hTV ht⟩⁻¹ := by rw [map_inv, map_inv, hg]
       have := congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : G)) hg'
-      simp only [Setup.coe_conjAct_apply, Subgroup.coe_inv, inv_inv] at this
+      simp only [F95gens_conjAct_apply, Subgroup.coe_inv, inv_inv] at this
       exact this.symm
     apply htN
     rw [Subgroup.mem_normalizer_iff]
@@ -322,7 +297,7 @@ theorem stmt12_1_setup_of
         (h ▸ le_conjClosure V₀ T))
       have hV2 : IsPGroup 2 ↥(fsuV T V₀) := fun x => ⟨1, Subtype.ext (by
         simpa using hVel.2 x x.2)⟩
-      obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+      obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
         (⟨fsuV T V₀, hVne, hV2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (fsuV T V₀ : Set G)))
       have hM'eq := huniq M' hM' (hN.trans hle)
       rw [hM'eq] at hle

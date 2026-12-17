@@ -2,18 +2,13 @@ module
 
 public import CFSG.RankThree.PartOne.S12.ReflectionFacts
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.RankThree.PartOne.Q1327T
 
 open CFSG CFSG.RankThree.PartOne
-
-theorem eq_one_of_sq_eq_one_of_pow_eq_one {M : Type*} [Group M] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {x : M} (hx2 : x ^ 2 = 1) (hxp : x ^ p = 1) : x = 1 := by
-  obtain ⟨k, hk⟩ := hp.odd_of_ne_two hp2
-  rw [hk, pow_succ, pow_mul, hx2, one_pow, one_mul] at hxp
-  exact hxp
 
 theorem exists_eq_sq_pow_of_pow_eq_one {M : Type*} [Group M] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {x : M} (hxp : x ^ p = 1) : ∃ m : ℕ, x = (x ^ 2) ^ m := by
@@ -52,7 +47,7 @@ theorem zs_mul_u_eq_inv {p : ℕ} {E : Subgroup G} (hd : RefFacts.ElemData p E) 
       rw [sq]
       nth_rewrite 1 [← hzx]
       exact inv_mul_cancel _
-    exact eq_one_of_sq_eq_one_of_pow_eq_one hp hp2 h2 (hd.pow _)
+    exact eq_one_of_pow_two_of_pow_prime hp hp2 h2 (hd.pow _)
   have hν : ∀ x : E, zs (u x) = x → x = 1 := by
     intro x hx
     have hux : u x = zs x := by
@@ -79,7 +74,7 @@ theorem zs_mul_u_eq_inv {p : ℕ} {E : Subgroup G} (hd : RefFacts.ElemData p E) 
     have hx2' : x ^ 2 = 1 := by
       rw [sq]
       exact mul_eq_one_iff_eq_inv.2 hxx
-    exact eq_one_of_sq_eq_one_of_pow_eq_one hp hp2 hx2' (hd.pow x)
+    exact eq_one_of_pow_two_of_pow_prime hp hp2 hx2' (hd.pow x)
   intro e
   have hνν : ∀ x : E, zs (u (zs (u x))) = x := fun x => by
     have h1 : u (zs (u x)) = zs (u (u x)) := (hzu (u x)).symm

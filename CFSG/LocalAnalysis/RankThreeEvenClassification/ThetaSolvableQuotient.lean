@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaPlaneQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -8,22 +9,13 @@ namespace CFSG.RankThreeEvenClassification.Helpers
 
 universe u v
 
-theorem card_eq_card_target_mul_card_kernel_of_surjective
-    {G : Type u} {H : Type v} [Group G] [Group H]
-    (homomorphism : G →* H) (hsurjective : Function.Surjective homomorphism) :
-    Nat.card G = Nat.card H * Nat.card homomorphism.ker := by
-  have hcard := homomorphism.ker.card_eq_card_quotient_mul_card_subgroup
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective homomorphism hsurjective).toEquiv]
-    at hcard
-  exact hcard
-
 theorem prime_complement_of_prime_complement_kernel_target
     {G : Type u} {H : Type v} [Group G] [Group H]
     (prime : ℕ) (hprime : prime.Prime) (homomorphism : G →* H)
     (hsurjective : Function.Surjective homomorphism)
     (hkernel : ¬prime ∣ Nat.card homomorphism.ker) (htarget : ¬prime ∣ Nat.card H) :
     ¬prime ∣ Nat.card G := by
-  rw [card_eq_card_target_mul_card_kernel_of_surjective homomorphism hsurjective]
+  rw [card_eq_mul_card_ker homomorphism hsurjective]
   exact fun hdiv => (hprime.dvd_mul.mp hdiv).elim htarget hkernel
 
 theorem solvablePrimeComplementCore_covers_solvable_prime_complement_kernel

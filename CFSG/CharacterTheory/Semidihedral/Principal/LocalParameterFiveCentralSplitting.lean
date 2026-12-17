@@ -1,8 +1,12 @@
 module
 
-public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveCentralSplittingSupport
 public import CFSG.CharacterTheory.Semidihedral.Local.SplitActualLayer
 public import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveSylowSeven
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -11,7 +15,6 @@ open scoped Classical Pointwise
 namespace CFSG.Semidihedral.Principal
 
 open CFSG.TwoRankLowerBound.Helpers CFSG.Semidihedral.ActualSimpleLayerLocalPackage CFSG.Open
-  LocalParameterFiveCentralSplitting
 
 theorem simple_local_parameter_five_central_odd_core_and_actual_centralizer_splitting
     {G : Type} [Group G] [Fintype G] [IsSimpleGroup G] (hGnonab : ∃ a b : G, a * b ≠ b * a)
@@ -53,7 +56,7 @@ theorem simple_local_parameter_five_central_odd_core_and_actual_centralizer_spli
               (Θ (MatrixCoverData.inclusion F a (-1)) : C t) = tInC t ∧
               (Θ (MatrixCoverData.u F a) : C t) = sC := by
   intro T₀ Y CY J₀
-  have : Group.IsPerfect G := isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := RotationCongruence.index_ne_two_of_isPerfect
   obtain ⟨-, ht2, -, hsC, hs2, hst⟩ := supplied_t_s_facts hn fS ht
   set s₀ : C t := ⟨(fS (s n) : G), hsC⟩ with hs₀def
@@ -123,7 +126,7 @@ theorem simple_local_parameter_five_central_odd_core_and_actual_centralizer_spli
   have hs₀Y : s₀ ∉ Y := by
     rw [hYK]
     exact actual_noncentral_involution_not_mem_K n hn S fS hG t ht2 s₀ hs₀2 hs₀t
-  have hCY : Y ⊔ Subgroup.zpowers s₀ = ⊤ := sup_zpowers_eq_top_of_index_eq_two hYidx hs₀Y
+  have hCY : Y ⊔ Subgroup.zpowers s₀ = ⊤ := sup_zpowers_eq_top_of_index_two hYidx hs₀Y
   have hNcomm : ∀ a ∈ N t, ∀ b ∈ N t, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val ((IsCyclic.isMulCommutative (α := N t)).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hYJN' : Y = Subgroup.normalClosure {c} ⊔ N t := hYJN
@@ -188,7 +191,7 @@ theorem simple_local_parameter_five_central_odd_core_and_actual_centralizer_spli
     rw [eq_bot_iff]
     rintro x ⟨hxH, hxN⟩
     obtain ⟨j, hj, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hxH
-    rcases eq_one_or_eq_of_mem_zpowers hs₀sq hz with rfl | rfl
+    rcases mem_zpowers_of_sq hs₀sq hz with rfl | rfl
     · rw [mul_one] at hxN ⊢
       have hjE : j ∈ J₀ ⊓ N t := ⟨hj, hxN⟩
       rw [hE] at hjE
@@ -211,7 +214,7 @@ theorem simple_local_parameter_five_central_odd_core_and_actual_centralizer_spli
     have hT₀le : T₀ ≤ Hs.map (nu t) := by
       rw [← hJ₀T]
       exact Subgroup.map_mono le_sup_left
-    have htop := sup_zpowers_eq_top_of_index_eq_two hT₀idx (hs₀Y : nu t s₀ ∉ T₀)
+    have htop := sup_zpowers_eq_top_of_index_two hT₀idx (hs₀Y : nu t s₀ ∉ T₀)
     rw [eq_top_iff, ← htop]
     exact sup_le hT₀le (Subgroup.zpowers_le.mpr
       (Subgroup.mem_map_of_mem _ (Subgroup.mem_sup_right (Subgroup.mem_zpowers s₀))))

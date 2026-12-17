@@ -71,8 +71,8 @@ theorem _root_.CFSG.CGT.Timmesfeld75.Sec4Hyp.le_normalizer_of_F
     · rw [hy1]; exact one_mem _
     have hyT₂ : y ∈ T₂ := normIn_le _ _ hy
     have hyN : y ∈ N := normIn_le_sec4N_right hy
-    have hff : f * f = 1 := elemAbelian_mul_self hFab hf
-    have hyy : y * y = 1 := elemAbelian_mul_self hT₂WC.1 hyT₂
+    have hff : f * f = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hFab hf
+    have hyy : y * y = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT₂WC.1 hyT₂
     have hfi : f⁻¹ = f := inv_eq_of_mul_eq_one_right hff
     have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hyy
     have hc := hFc f hf y hyN

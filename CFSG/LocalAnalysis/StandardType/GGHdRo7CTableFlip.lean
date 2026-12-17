@@ -118,6 +118,7 @@ private lemma hdRo7CFlipAux_coord_basis {p : ℕ} {V : Type} [AddCommGroup V] [M
     {n : ℕ} (b : Module.Basis (Fin (n + 1)) (ZMod p) V) (i k : Fin (n + 1)) :
     b.coord k (b i) = if i = k then 1 else 0 := by
   rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 private lemma hdRo7CFlipAux_coord_proj {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {n : ℕ} (b : Module.Basis (Fin (n + 1)) (ZMod p) V) (F : Finset (Fin (n + 1))) (u : V)

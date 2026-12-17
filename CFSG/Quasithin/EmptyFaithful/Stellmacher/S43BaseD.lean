@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseB
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseModD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -33,19 +35,15 @@ theorem Vn_le_Qv (hs : Sit43 α) {δ : Geo H M} (hδ : δ ∈ nbrs α) :
   refine iSup₂_le fun l hl => ?_
   have hlv : vtype l = false := vtype_false_of_adj hδv hl
   refine hs.Zv_le_Qv_of_dist_lt_false hlv ?_
-  rw [dist_eq_one_iff_adj.mpr (nbrs_symm hl)]
+  rw [dist_eq_one_iff_adj.mpr (S42B1.nbrs_symm hl)]
   exact hs.b1
-
-omit [Finite G] in
-theorem Zv_le_Vn {δ : Geo H M} (hδ : δ ∈ nbrs α) : Zv α ≤ Vn δ :=
-  le_iSup₂_of_le (f := fun (m : Geo H M) (_ : m ∈ nbrs δ) => Zv m) α (nbrs_symm hδ) le_rfl
 
 theorem S13 (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α) {δ : Geo H M}
     (hδ : δ ∈ nbrs α) {N : Subgroup G} (hN : stab α ≤ Subgroup.normalizer (N : Set G))
     (hZN : Zv α ≤ N) (hNV : N ≤ Vn δ) : N = Zv α := by
   obtain ⟨D⟩ := hs.exists_dict hA hδ
   have hδv : vtype δ = true := vtype_true_of_adj hs.vα hδ
-  have hαδ : α ∈ nbrs δ := nbrs_symm hδ
+  have hαδ : α ∈ nbrs δ := S42B1.nbrs_symm hδ
   have hNQ : N ≤ Qv δ := hNV.trans (hs.Vn_le_Qv hδ)
   have hNX : N ≤ stab α := hNQ.trans (Qv_le_stab_of_mem_nbrs hA hαδ)
   have hN2 : IsPGroup 2 N := (pCoreOf_isPGroup (r := 2) (stab δ)).to_le hNQ
@@ -77,29 +75,19 @@ theorem S13 (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α) {δ : G
     have h2 : x = ⟨q, hqX⟩ * ⟨a, hQs ha⟩ := Subtype.ext hqa
     rw [← hxψ, h2, map_mul, h1, one_mul]
   exact D.eq_of_normalised_comm
-    (fun a ha b hb => comm_of_mem_isElemAbelian (isElemAbelian_Zv hA α) ha hb)
+    (fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (isElemAbelian_Zv hA α) ha hb)
     (fun q hq z hz => (Subgroup.mem_centralizer_iff.mp (Qv_le_centralizer_Zv hA α hq) z hz).symm)
     (stab_le_normalizer_Zv hA α) (hs.card_Zv_false hs.vα) hN hNX hN2 hZN hcen hKN hKodd
     (hs.card_Yv hA h26 hδv) (fun n hn t ht => hs.comm_Vn_Qst hA h26 hδv hαδ ▸
       Subgroup.commutator_mem_commutator (hNV hn) (Qv_inf_Qv_le_Qst hA hαδ ht))
     (hs.relIndex_Qv_Qv hA h26 hs.vα hδ)
 
-omit [Finite G] in
-theorem le_normalizer_of_conj_mem {L N : Subgroup G} (h : ∀ l ∈ L, ∀ n ∈ N, l * n * l⁻¹ ∈ N) :
-    L ≤ Subgroup.normalizer (N : Set G) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h l hl x hx, fun hx => ?_⟩
-  have := h l⁻¹ (L.inv_mem hl) _ hx
-  simpa [mul_assoc] using this
-
 theorem S13' (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α) {E : Subgroup G}
     (hE : stab α ≤ Subgroup.normalizer (E : Set G)) (hZE : Zv α ≤ E)
     (hEL : ⁅E, Lres α⁆ ≤ Zv α) {δ : Geo H M} (hδ : δ ∈ nbrs α) : Vn δ ⊓ E = Zv α := by
-  have hZN : Zv α ≤ Vn δ ⊓ E := le_inf (Zv_le_Vn hδ) hZE
+  have hZN : Zv α ≤ Vn δ ⊓ E := le_inf (F53B3.O2.Zv_mu_le_Vn hδ) hZE
   have hLn : Lres α ≤ Subgroup.normalizer ((Vn δ ⊓ E : Subgroup G) : Set G) := by
-    refine le_normalizer_of_conj_mem fun l hl n hn => ?_
+    refine CFSG.le_normalizer_of_conj fun l hl n hn => ?_
     have hz : l * n * l⁻¹ * n⁻¹ ∈ Zv α := by
       have h1 := (Zv α).inv_mem (hEL (Subgroup.commutator_mem_commutator hn.2 hl))
       have e : ⁅n, l⁆⁻¹ = l * n * l⁻¹ * n⁻¹ := by simp only [commutatorElement_def]; group

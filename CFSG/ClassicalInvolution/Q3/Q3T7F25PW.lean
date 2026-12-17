@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7F25M5
 public import CFSG.ClassicalInvolution.Asc77.AscT7DRCoord
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -212,7 +213,7 @@ theorem c25_20_of_ex_at (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) (h11 : (S :
         · exact Subgroup.subset_closure (Or.inl hyR)
         · have hs1 : s⁻¹ ∉ R ⊔ R' := fun h1 => hsn (by simpa using (R ⊔ R').inv_mem h1)
           have hmem : s⁻¹ * y ∈ R ⊔ R' :=
-            (mul_mem_iff_of_relIndex_two hidx ((Nsub S R).inv_mem hsN) hy).mpr
+            (mul_mem_iff_relIndex_two hidx ((Nsub S R).inv_mem hsN) hy).mpr
               (iff_of_false hs1 hyR)
           have e : y = s * (s⁻¹ * y) := by group
           rw [e]

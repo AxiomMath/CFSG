@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLL34a
 public import CFSG.GH74.GLS.SP.Local.SPLCoprime
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,7 +66,7 @@ theorem comm_eq_Y₁ (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (hc 
     hVodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard V hv)
   have hzV : ∀ v ∈ V, D.z * v * D.z⁻¹ ∈ V := fun v hv => hVn D.z (z_mem_C₁ D hs h3) v hv
   have htV : ∀ v ∈ V, D.t * v * D.t⁻¹ ∈ V := fun v hv =>
-    hVall _ (t_conj_C₁ D hs h3 (hVC hv)) (by rw [orderOf_conj']; exact hVel v hv)
+    hVall _ (t_conj_C₁ D hs h3 (hVC hv)) (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hVel v hv)
   have hXodd : ∀ x ∈ D.X, Odd (orderOf x) := fun x hx =>
     hpodd.of_dvd_nat (orderOf_dvd_of_pow_eq_one (X_exp D hs h3 x hx))
   have hXV : D.X ≤ V := fun x hx => hVall x (X_le_C₁ D hs h3 hx) (hXodd x hx)

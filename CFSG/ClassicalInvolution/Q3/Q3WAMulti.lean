@@ -59,7 +59,7 @@ theorem false_of_involution_relation3 (hMFZ : RouteD.Gaps.FundNoncentral 3) {K :
   have hP1 := hc.hP1
   have hO3 := hc.hO3
   have hK : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
-  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hK, isSubnormal_le hc.hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hK, Open.IsSubnormal.le hc.hz.subnormal⟩
   have hzY : z ∈ locLayer (conjClass3 K) z := le_centralizingLayer hKz hc.hz.mem
   have hw₁Y : w₁ ∈ locLayer (conjClass3 K) z := le_centralizingLayer h₁ hw₁.mem
   have hw₂Y : w₂ ∈ locLayer (conjClass3 K) z := le_centralizingLayer h₂ hw₂.mem
@@ -71,7 +71,7 @@ theorem false_of_involution_relation3 (hMFZ : RouteD.Gaps.FundNoncentral 3) {K :
       locElt (conjClass3 K) z z hzY * locElt (conjClass3 K) z w₁ hw₁Y *
         locElt (conjClass3 K) z w₂ hw₂Y := by
     rw [locElt_mul, locElt_mul]
-  obtain ⟨i₃, hi₃⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨a₃, h₃, rfl⟩)
+  obtain ⟨i₃, hi₃⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨a₃, h₃, rfl⟩)
   have hm₃ : locElt (conjClass3 K) z (z * w₁ * w₂) hw₃Y ∈ (D.hom i₃).range :=
     hi₃ (locElt_mem_locImg (le_centralizingLayer h₃) hw₃.mem)
   have hm₁ : locElt (conjClass3 K) z w₁ hw₁Y ∈ (D.hom i₁).range :=
@@ -111,7 +111,7 @@ theorem multiPiece3_of_star (h3 : OddThreeFreeInput) (hstar : MultiStar3) :
   have hex := hc.hex
   have hP1 := hc.hP1
   have hK : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
-  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hK, isSubnormal_le hR.cls.subnormal⟩
+  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hK, Open.IsSubnormal.le hR.cls.subnormal⟩
   obtain ⟨w₁, hw₁⟩ := hΩ.classical a₁ ha₁.1.1
   obtain ⟨w₂, hw₂⟩ := hΩ.classical a₂ ha₂.1.1
   have hcomm : ∀ {a : Subgroup G} {i : ι}, a ∈ compMembers3 (conjClass3 K) z D i →

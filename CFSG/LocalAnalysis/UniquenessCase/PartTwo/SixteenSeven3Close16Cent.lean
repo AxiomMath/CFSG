@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16Sub
 public import CFSG.LocalAnalysis.UniquenessCase.UC9R96Defs
 public import CFSG.LocalAnalysis.WeakClosure81.Eleven
 public import CFSG.LocalAnalysis.WeakClosure81.ThreeOneMap
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -22,11 +25,11 @@ theorem close16_isL2Odd_seven {X : Type} [Group X]
   CFSG.LocalAnalysis.ComponentInitial.PSL3_two_PSL2_seven_paired_isomorphism X
     (CFSG.LocalAnalysis.WeakClosure81.ThreeOne.isL3_of_mulEquiv e)
 
-private theorem close16_prime_dvd_of_quot {Z : Subgroup G}
+public theorem close16_prime_dvd_of_quot {Z : Subgroup G}
     {Ψ : ↥Z →* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)}
     (h : Close16Quot3 Z (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) Ψ) {q : ℕ} (hq : q.Prime)
     (hq2 : q ≠ 2) (hqZ : q ∣ Nat.card ↥Z) : q = 3 ∨ q = 7 := by
-  rw [h.card_eq, close16_card_sl_three_two] at hqZ
+  rw [h.card_eq, E9P2.FinL3.card_sl3] at hqZ
   rcases (Nat.Prime.dvd_mul hq).1 hqZ with hk | h168
   · exfalso
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2) (G := ↥Ψ.ker)).1 h.ker_two
@@ -40,7 +43,7 @@ private theorem close16_prime_dvd_of_quot {Z : Subgroup G}
       · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).1 h3)
     · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).1 h7)
 
-private theorem close16_exists_card_three_opp {Z : Subgroup G}
+public theorem close16_exists_card_three_opp {Z : Subgroup G}
     {Ψ : ↥Z →* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)}
     (h : Close16Quot3 Z (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) Ψ) :
     ∃ D₃ : Subgroup G, D₃ ≤ Opp 3 Z ∧ Nat.card D₃ = 3 := by
@@ -48,7 +51,7 @@ private theorem close16_exists_card_three_opp {Z : Subgroup G}
     (Ψ.subgroupMap_surjective ((Opp 3 Z).subgroupOf Z))
   have hsurj := h.opp_surjective
   rw [hsurj, Subgroup.card_top,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (close16_opp_le 3 Z)).toEquiv] at hdvd
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (F09.opp_le_self 3 Z)).toEquiv] at hdvd
   have h3 : 3 ∣ Nat.card ↥(Opp 3 Z) := h.three_dvd.trans hdvd
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥(Opp 3 Z)) 3 h3
   refine ⟨(Subgroup.zpowers x).map (Opp 3 Z).subtype, ?_, ?_⟩
@@ -67,7 +70,7 @@ theorem close16_centralizer_le (hS : Close16Setting D V L hV)
   have hZM : Z ≤ D.M := inf_le_left.trans hY.le
   have hzV : z ∈ V := (Subgroup.mem_inf.1 hz).1
   have hcen : centralizer ({z} : Set G) ≤ normalizer (Subgroup.zpowers z : Set G) :=
-    CFSG.RankThree.PartOne.StrongP.centralizer_singleton_le_normalizer_zpowers z
+    ggSix_centralizer_le_normalizer_zpowers z
   have hz2 : z ^ 2 = 1 := hV.2 z hzV
   have hzord : orderOf z = 2 := orderOf_eq_prime hz2 hz1
   have hzp : IsPGroup 2 ↥(Subgroup.zpowers z) :=
@@ -103,7 +106,7 @@ theorem close16_centralizer_le (hS : Close16Setting D V L hV)
     have hnorm : ∀ A : Subgroup G, A ≤ Opp 3 Z → (Nat.card A).Prime → Odd (Nat.card A) →
         normalizer (A : Set G) ≤ D.M := by
       intro A hAX hAp hAodd
-      have hAZ : A ≤ Z := hAX.trans (close16_opp_le 3 Z)
+      have hAZ : A ≤ Z := hAX.trans (F09.opp_le_self 3 Z)
       have hAne2 : Nat.card A ≠ 2 := fun h => by
         rw [h] at hAodd
         exact absurd hAodd (by decide)

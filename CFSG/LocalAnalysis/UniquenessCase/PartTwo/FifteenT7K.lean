@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.Quasithin.Background.E3Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -71,23 +72,6 @@ theorem s15_T7_fixV_eq_bot (hW : ∀ w : W, w ^ 2 = 1) {E : Subgroup (MulAut W)}
   have := CFSG.Quasithin.EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW hodd
   rwa [hc, inf_top_eq] at this
 
-omit [Finite W] in
-theorem s15_T7_commSub_stable {X : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : ∀ θ ∈ X, g * θ * g⁻¹ ∈ X) {r : W} (hr : r ∈ commSub (⊤ : Subgroup W) X) :
-    g r ∈ commSub (⊤ : Subgroup W) X := by
-  induction hr using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨θ, hθ, w, -, rfl⟩ := hx
-    refine Subgroup.subset_closure ⟨g * θ * g⁻¹, hg θ hθ, g w, Subgroup.mem_top _, ?_⟩
-    simp [MulAut.mul_apply]
-  | one => simp
-  | mul x y _ _ hx hy =>
-    rw [map_mul]
-    exact mul_mem hx hy
-  | inv x _ hx =>
-    rw [map_inv]
-    exact inv_mem hx
-
 theorem s15_T7_not_centralize (hW : ∀ w : W, w ^ 2 = 1) {E : Subgroup (MulAut W)}
     (hE : IsElemAbelian 3 E) (hc : commSub (⊤ : Subgroup W) E = ⊤) {Hy : Subgroup W}
     (hHy : E3.mQuot ⊤ Hy ≤ 1) {q : MulAut W} (hq : ∀ h ∈ Hy, q h = h) (hq1 : q ≠ 1) :
@@ -120,7 +104,7 @@ omit [Finite W] in
 theorem s15_T7_commSub_zpowers_stable {e g : MulAut W} (hg : g * e * g⁻¹ ∈ Subgroup.zpowers e)
     {r : W} (hr : r ∈ commSub (⊤ : Subgroup W) (Subgroup.zpowers e)) :
     g r ∈ commSub (⊤ : Subgroup W) (Subgroup.zpowers e) := by
-  refine s15_T7_commSub_stable (fun θ hθ => ?_) hr
+  refine s15_Three_commSub_top_stable (fun θ hθ => ?_) hr
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hθ
   rw [← conj_zpow]
   exact Subgroup.zpow_mem _ hg k
@@ -228,22 +212,6 @@ theorem s15_T7_transv_comm (hW : ∀ w : W, w ^ 2 = 1) {Hy : Subgroup W}
     show q (q' w) = q' (q w)
     rw [h1, h2, mul_right_comm]
 
-theorem s15_T7_conj_invol_mul {A : Type*} [Group A] {q : A} (hqq : q * q = 1) (x y : A) :
-    q * (x * y) * q = (q * x * q) * (q * y * q) := by
-  calc q * (x * y) * q = q * x * (q * q) * y * q := by rw [hqq]; group
-    _ = (q * x * q) * (q * y * q) := by group
-
-theorem s15_T7_conj_invol_inv {A : Type*} [Group A] {q : A} (hqq : q * q = 1) (x : A) :
-    q * x⁻¹ * q = (q * x * q)⁻¹ := by
-  have hqi : q⁻¹ = q := inv_eq_of_mul_eq_one_right hqq
-  rw [mul_inv_rev, mul_inv_rev, hqi]
-  group
-
-theorem s15_T7_conj_invol_invol {A : Type*} [Group A] {q : A} (hqq : q * q = 1) (x : A) :
-    q * (q * x * q) * q = x := by
-  calc q * (q * x * q) * q = (q * q) * x * (q * q) := by group
-    _ = x := by rw [hqq]; group
-
 theorem s15_T7_no_two_transvections (hW : ∀ w : W, w ^ 2 = 1) {E : Subgroup (MulAut W)}
     (hE : IsElemAbelian 3 E) (hc : commSub (⊤ : Subgroup W) E = ⊤) {Hy : Subgroup W}
     (hHy : E3.mQuot ⊤ Hy ≤ 1) {q q' : MulAut W} (hqN : q ∈ normalizer (E : Set (MulAut W)))
@@ -267,24 +235,24 @@ theorem s15_T7_no_two_transvections (hW : ∀ w : W, w ^ 2 = 1) {E : Subgroup (M
   rw [hqi] at hne₀
   obtain ⟨e₁, he₁⟩ : ∃ x : MulAut W, x = q * e₀ * q := ⟨_, rfl⟩
   have he₁E : e₁ ∈ E := he₁ ▸ hqE e₀ he₀
-  have hqe₁ : q * e₁ * q = e₀ := by rw [he₁, s15_T7_conj_invol_invol hqq]
+  have hqe₁ : q * e₁ * q = e₀ := by rw [he₁, invol_conj_invol hqq]
   obtain ⟨e, hedef⟩ : ∃ x : MulAut W, x = e₀ * e₁⁻¹ := ⟨_, rfl⟩
   have heE : e ∈ E := hedef ▸ mul_mem he₀ (inv_mem he₁E)
   have he1 : e ≠ 1 := fun h => hne₀ (by
     rw [hedef, mul_inv_eq_one] at h
     rw [← he₁, h])
   have heq : q * e * q = e⁻¹ := by
-    rw [hedef, s15_T7_conj_invol_mul hqq, s15_T7_conj_invol_inv hqq, hqe₁, ← he₁]
+    rw [hedef, xi_mul_conj hqq, xi_inv_conj hqq, hqe₁, ← he₁]
     simp
   obtain ⟨f, hfdef⟩ : ∃ x : MulAut W, x = q' * e * q' := ⟨_, rfl⟩
   have hfE : f ∈ E := hfdef ▸ hq'E e heE
-  have hq'f : q' * f * q' = e := by rw [hfdef, s15_T7_conj_invol_invol hq'q']
+  have hq'f : q' * f * q' = e := by rw [hfdef, invol_conj_invol hq'q']
   have hqf : q * f * q = f⁻¹ := by
     rw [hfdef]
     calc q * (q' * e * q') * q = (q * q') * e * (q' * q) := by group
       _ = (q' * q) * e * (q * q') := by rw [hcomm]
       _ = q' * (q * e * q) * q' := by group
-      _ = (q' * e * q')⁻¹ := by rw [heq, s15_T7_conj_invol_inv hq'q']
+      _ = (q' * e * q')⁻¹ := by rw [heq, xi_inv_conj hq'q']
   have hef : e * f = f * e := hEc e heE f hfE
   have hprod : (e * f) * (e * f⁻¹) = e * e := by
     calc (e * f) * (e * f⁻¹) = e * (f * e) * f⁻¹ := by group
@@ -302,15 +270,15 @@ theorem s15_T7_no_two_transvections (hW : ∀ w : W, w ^ 2 = 1) {E : Subgroup (M
   ·
     refine s15_T7_no_mixed hW hHy (a := q') (b := q) hq' hq1' hq (e := e * f) h'
       (hE3 _ (mul_mem heE hfE)) ?_ ?_
-    · rw [hq'i, s15_T7_conj_invol_mul hq'q', ← hfdef, hq'f, hef]
-    · rw [hqi, s15_T7_conj_invol_mul hqq, heq, hqf, ← mul_inv_rev, ← hef]
+    · rw [hq'i, xi_mul_conj hq'q', ← hfdef, hq'f, hef]
+    · rw [hqi, xi_mul_conj hqq, heq, hqf, ← mul_inv_rev, ← hef]
   ·
     have h'' : e * f⁻¹ ≠ 1 := fun h => hesq (by rw [← hprod, h', h]; simp)
     have hq'2 : q' * (e * f⁻¹) * q' = (e * f⁻¹)⁻¹ := by
-      rw [s15_T7_conj_invol_mul hq'q', s15_T7_conj_invol_inv hq'q', ← hfdef, hq'f]
+      rw [xi_mul_conj hq'q', xi_inv_conj hq'q', ← hfdef, hq'f]
       simp
     have hq2 : q * (e * f⁻¹) * q = (e * f⁻¹)⁻¹ := by
-      rw [s15_T7_conj_invol_mul hqq, s15_T7_conj_invol_inv hqq, heq, hqf]
+      rw [xi_mul_conj hqq, xi_inv_conj hqq, heq, hqf]
       simp only [inv_inv, mul_inv_rev]
       exact hEc _ (inv_mem heE) _ hfE
     refine s15_T7_no_mixed hW hHy (a := q * q') (b := q) (fun h hh => ?_) ?_ hq
@@ -321,7 +289,7 @@ theorem s15_T7_no_two_transvections (hW : ∀ w : W, w ^ 2 = 1) {E : Subgroup (M
     · rw [mul_inv_rev, hqi, hq'i]
       calc q * q' * (e * f⁻¹) * (q' * q) = q * (q' * (e * f⁻¹) * q') * q := by group
         _ = q * (e * f⁻¹)⁻¹ * q := by rw [hq'2]
-        _ = (q * (e * f⁻¹) * q)⁻¹ := s15_T7_conj_invol_inv hqq _
+        _ = (q * (e * f⁻¹) * q)⁻¹ := xi_inv_conj hqq _
         _ = e * f⁻¹ := by rw [hq2, inv_inv]
     · rw [hqi, hq2]
 
@@ -367,14 +335,5 @@ theorem s15_T7_mQuot_top_subgroupOf {A : Type*} [Group A] (U B : Subgroup A) :
   unfold E3.mQuot
   rw [Subgroup.relIndex_top_right]
   rfl
-
-theorem s15_T7_rk_le_one_of_card_le_two {X : Type*} [Group X] [Finite X]
-    (h : Nat.card X ≤ 2) : rk X ≤ 1 := by
-  have h1 : 0 < Nat.card X := Nat.card_pos
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  unfold rk
-  interval_cases hX : Nat.card X
-  · simp [Nat.padicValNat_def]
-  · simp [Nat.padicValNat_def, Nat.multiplicity_self (by norm_num : 1 < 2)]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

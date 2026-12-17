@@ -147,7 +147,7 @@ theorem isSolvable_ggFix_b2der (hK : Nat.card K = 2)
   obtain ⟨e⟩ := nonempty_largeEvenSpGroup_equiv_sympFour hK
   exact isSolvable_ggFix_matConj_of_perm
     (e.trans (MulEquiv.ofBijective omegaPerm ⟨omegaPerm_injective, omegaPerm_surjective⟩))
-    (LayerFacts.ggCommutator_self_le _)
+    (Subgroup.commutator_le_self _)
     (fun B hB h hh => (Subgroup.mem_normalizer_iff.mp (mem_normalizer_commutator hB) h).mp hh)
     (TwoThree.largeEvenScalars_eq_bot hK) (fun _ hA => mem_largeEvenSpGroup_of_gsp hK hA) hφI
     hφ1 hφ3
@@ -241,7 +241,7 @@ theorem largeEvenLabelAll_fixSolvable_G2der
   obtain ⟨e⟩ := TableBExcSmallRest.nonempty_g2der_equiv_su3 K hK
   have := CFSG.Monster.Existence.Compat.subsingleton_units_of_card_two hK
   exact isSolvable_ggFix_of_subset_inn e TableBExcSmallRest.center_su3_eq_bot hSU
-    (chevIDImage_subset_inn_of_subsingleton (A := LargeEvenCartanG2)
+    (GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two (A := LargeEvenCartanG2)
       (LargeEvenChevH LargeEvenCartanG2 K true)) hφ hφ1 hφ3
 
 section Tits
@@ -265,7 +265,7 @@ theorem largeEvenLabelAll_fixSolvable_twF4der (hT : GGTitsThreeCentInput) {lab :
   obtain ⟨e⟩ := CFSG.Sporadic.Schreier.Tits.titsModelEquiv _ 2 1 hm
   have := CFSG.Monster.Existence.Compat.subsingleton_units_of_card_two hK2
   exact isSolvable_ggFix_of_subset_inn e CFSG.Sporadic.Schreier.Tits.titsD_center hT
-    (chevIDImage_subset_inn_of_subsingleton (A := LargeEvenCartanF4) (LargeEvenTwF4H 0 K)) hφ
+    (GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two (A := LargeEvenCartanF4) (LargeEvenTwF4H 0 K)) hφ
     hφ1 hφ3
 
 

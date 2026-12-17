@@ -18,7 +18,6 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrTableForms
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveNonWeylOfKnown
 public import CFSG.Quasithin.Background.F2Inner
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialPoly
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterField
@@ -475,7 +474,7 @@ private theorem ker_comp_subtype_mem_center_and_not_le {G : Type} [Group G]
     refine ⟨⟨fun a b => ?_⟩⟩
     apply Subtype.ext
     exact (Subgroup.mem_center_iff.mp (hleZ a.2) (b : ↥M)).symm
-  exact not_isMulCommutative_of_quasisimple hJqM hcomm
+  exact LocalAnalysis.GLTheoremA.S265F3.not_comm_of_quasisimple hJqM hcomm
 
 private theorem map_top_comp_subtype {G : Type} [Group G] {L : Subgroup G}
     {M : Subgroup ↥L}
@@ -563,7 +562,7 @@ private theorem ggHasLabel_of_mulEquiv_centralQuotient {G : Type} [Group G]
       (Subgroup.center ((J.subgroupOf L).subgroupOf M))
       (Subgroup.subgroupOfEquivOfLe hJLM).symm
       (Subgroup.map_center_eq (Subgroup.subgroupOfEquivOfLe hJLM).symm)
-  exact ggHasLabel_of_mulEquiv (eJLq.trans (eMq.trans eψ)).symm hlabel
+  exact ggTP_hasLabel_of_mulEquiv (eJLq.trans (eMq.trans eψ)).symm hlabel
 
 variable {G : Type} [Group G] [Finite G] {K : Type} [Field K] [Finite K]
 

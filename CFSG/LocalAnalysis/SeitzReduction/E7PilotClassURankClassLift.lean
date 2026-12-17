@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassURankClass
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassUF3Core
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviHom
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotClassURankLevi
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -94,29 +97,6 @@ theorem eq_one_of_sq_eq_one_of_pow_odd {G : Type*} [Monoid G] {x : G} (h2 : x ^ 
   rw [pow_succ, pow_mul, h2, one_pow, one_mul] at hxm
   exact hxm
 
-theorem pow_odd_eq_self_of_sq_eq_one {G : Type*} [Monoid G] {x : G} (h2 : x ^ 2 = 1) {m : ℕ}
-    (hm : Odd m) : x ^ m = x := by
-  obtain ⟨k, rfl⟩ := hm
-  rw [pow_succ, pow_mul, h2, one_pow, one_mul]
-
-theorem odd_card_sub_one [Finite K] [CharP K 2] : Odd (Nat.card K - 1) :=
-  (Nat.coprime_two_left).1 coprime_two_card_sub_one
-
-theorem mul_pow_mul_inv_mem {G : Type*} [Group G] {N H : Subgroup G}
-    (hHN : H ≤ normalizer (N : Set G)) {n h : G} (hn : n ∈ N) (hh : h ∈ H) (m : ℕ) :
-    (n * h) ^ m * (h ^ m)⁻¹ ∈ N := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have hconj : h ^ m * n * (h ^ m)⁻¹ ∈ N :=
-      (mem_normalizer_iff.1 (hHN (pow_mem hh m)) n).1 hn
-    have e : (n * h) ^ (m + 1) * (h ^ (m + 1))⁻¹ =
-        ((n * h) ^ m * (h ^ m)⁻¹) * (h ^ m * n * (h ^ m)⁻¹) := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact mul_mem ih hconj
-
 theorem mem_e6Levi_of_mem_parabolicLevi [Finite K] [CharP K 2] {a : adjointGroup .E7 K}
     (ha : (a : ModGL .E7 K) ∈ parabolicLevi .E7 K uNodes) (ha2 : a ^ 2 = 1) : a ∈ e6Levi K := by
   have hle := parabolicLevi_le_rootSpan_parabolicRoots_sup_torusGroup (K := K) uNodes ha
@@ -126,7 +106,7 @@ theorem mem_e6Levi_of_mem_parabolicLevi [Finite K] [CharP K 2] {a : adjointGroup
   rw [← SetLike.mem_coe, coe_mul_of_right_le_normalizer_left _ _ hHN] at hle
   obtain ⟨n, hn, h, hh, hnh⟩ := hle
   have hnh' : n * h = (a : ModGL .E7 K) := hnh
-  have hpow := mul_pow_mul_inv_mem hHN hn hh (Nat.card K - 1)
+  have hpow := mul_pow_mul_inv_pow_mem hHN hn hh (Nat.card K - 1)
   rw [pow_card_sub_one_eq_one_of_mem_diagonalGroup (torusGroup_le_diagonalGroup hh), inv_one,
     mul_one, hnh', ← Subgroup.coe_pow, pow_odd_eq_self_of_sq_eq_one ha2 odd_card_sub_one] at hpow
   exact mem_subgroupOf.2 hpow

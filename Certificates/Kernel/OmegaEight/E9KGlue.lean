@@ -7,7 +7,8 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporE81Local
 import CFSG.Certificates.Kernel.BfsPinBaseSound
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Common.Harness
-import CFSG.Certificates.Kernel.BfsPinSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -18,12 +19,8 @@ namespace CertificateChecks.KernelO8.E9K
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.Misc.ArrEnum CFSG.KC.PGrp
 open CFSG.Monster.B.Co2.Native CFSG.Monster.B.Co2 CFSG.RankThree.Native CFSG.Monster.B.Fischer
 open CFSG.RankThree.PartTwo.Sec4.Item434O8pE9
-open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 (posWord getElem!_map')
+open CFSG.RankThree.PartTwo.Sec4.Item434SporE81 (posWord)
 open CertificateChecks.KernelO8
-
-theorem hw9 : szOK 360 9 = true := by quickRfl
-
-theorem hn : (360 : ℕ) < 2 ^ 32 := by norm_num
 
 theorem psLt : ∀ p ∈ ps, p < 360 := by decide
 
@@ -41,9 +38,7 @@ theorem nums' : E9Q.ng = 3 ∧ E9Q.N = 243 ∧ E9D.ng = 4 ∧ E9D.N = 81 := by
 
 theorem idKey_eq : CFSG.KC.BfsPin.keyK 360 9 ps (pidn 360 9) = idKey := Nat.eq_of_beq_eq_true idK
 
-theorem permId : permB 360 9 (pidn 360 9) = true := permB_of_pp (PP.id hw9)
-
-theorem strictB_eq' (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
+theorem permId : permB 360 9 (pidn 360 9) = true := permB_of_pp (PP.id CFSG.KD.D42.hn360)
 
 theorem map_get {W : Array (List ℕ)} {f : List ℕ → ℕ} {G : ℕ → ℕ} {m : ℕ}
     (h : W.toList.map f = (List.range m).map G) : W.size = m ∧ ∀ k < m, f W[k]! = G k := by
@@ -55,14 +50,6 @@ theorem map_get {W : Array (List ℕ)} {f : List ℕ → ℕ} {G : ℕ → ℕ} 
   rw [getElem!_pos W k (by omega)]
   exact e
 
-theorem letters_of_toList {W : Array (List ℕ)} {m : ℕ}
-    (h : (W.toList.all fun w => w.all fun l => decide (l < m)) = true) :
-    ∀ k < W.size, ∀ l ∈ W[k]!, l < m := by
-  intro k hk l hl
-  rw [List.all_eq_true] at h
-  have h1 := h W[k]! (by rw [getElem!_pos W k hk]; exact Array.getElem_mem_toList hk)
-  simpa using List.all_eq_true.1 h1 l hl
-
 theorem permS : ∀ j < 8, permB 360 9 (OmP.S j) = true := allN_spec perm
 
 theorem pgS : o8pE9.pg.size = 8 ∧ ∀ j < 8, o8pE9.pg[j]! = unpack 360 9 (OmP.S j) := genOm
@@ -70,10 +57,10 @@ theorem pgS : o8pE9.pg.size = 8 ∧ ∀ j < 8, o8pE9.pg[j]! = unpack 360 9 (OmP.
 theorem qgen {k : ℕ} (hk : k < 3) :
     (qGens o8pE9)[k]! = unpack 360 9 (E9Q.G k) ∧ permB 360 9 (E9Q.G k) = true := by
   have hk' : k < o8pE9.qW.size := by rw [(map_get wordsQ).1]; exact hk
-  obtain ⟨e, p⟩ := posWord_unpack hw9 pgS.2 permS (letters_of_toList lettersQ k hk')
+  obtain ⟨e, p⟩ := posWord_unpack CFSG.KD.D42.hn360 pgS.2 permS (CFSG.letters_of_toList lettersQ k hk')
   rw [(map_get wordsQ).2 k hk] at e p
   refine ⟨?_, p⟩
-  rw [qGens, getElem!_map' _ _ hk', n_eq]
+  rw [qGens, CFSG.getElem!_map_arr _ _ hk', n_eq]
   exact e
 
 theorem qsize : (qGens o8pE9).size = 3 := by rw [qGens, Array.size_map, (map_get wordsQ).1]
@@ -81,11 +68,11 @@ theorem qsize : (qGens o8pE9).size = 3 := by rw [qGens, Array.size_map, (map_get
 theorem dgen {k : ℕ} (hk : k < 4) :
     (dGens o8pE9)[k]! = unpack 360 9 (E9D.G k) ∧ permB 360 9 (E9D.G k) = true := by
   have hk' : k < o8pE9.dW.size := by rw [(map_get wordsD).1]; exact hk
-  obtain ⟨e, p⟩ := posWord_unpack hw9 (fun l hl => (qgen hl).1) (fun l hl => (qgen hl).2)
-    (letters_of_toList lettersD k hk')
+  obtain ⟨e, p⟩ := posWord_unpack CFSG.KD.D42.hn360 (fun l hl => (qgen hl).1) (fun l hl => (qgen hl).2)
+    (CFSG.letters_of_toList lettersD k hk')
   rw [(map_get wordsD).2 k hk] at e p
   refine ⟨?_, p⟩
-  rw [dGens, getElem!_map' _ _ hk', n_eq]
+  rw [dGens, CFSG.getElem!_map_arr _ _ hk', n_eq]
   exact e
 
 theorem dsize : (dGens o8pE9).size = 4 := by rw [dGens, Array.size_map, (map_get wordsD).1]
@@ -93,10 +80,10 @@ theorem dsize : (dGens o8pE9).size = 4 := by rw [dGens, Array.size_map, (map_get
 theorem hgen {k : ℕ} (hk : k < 4) :
     (hArrs o8pE9)[k]! = unpack 360 9 (E9H k) ∧ permB 360 9 (E9H k) = true := by
   have hk' : k < o8pE9.hW.size := by rw [(map_get wordsH).1]; exact hk
-  obtain ⟨e, p⟩ := posWord_unpack hw9 pgS.2 permS (letters_of_toList lettersH k hk')
+  obtain ⟨e, p⟩ := posWord_unpack CFSG.KD.D42.hn360 pgS.2 permS (CFSG.letters_of_toList lettersH k hk')
   rw [(map_get wordsH).2 k hk] at e p
   refine ⟨?_, p⟩
-  rw [hArrs, getElem!_map' _ _ hk', n_eq]
+  rw [hArrs, CFSG.getElem!_map_arr _ _ hk', n_eq]
   exact e
 
 theorem hsize : (hArrs o8pE9).size = 4 := by rw [hArrs, Array.size_map, (map_get wordsH).1]
@@ -164,29 +151,29 @@ theorem memQ {i : ℕ} (hi : i < 243) :
 theorem keyC3_eq (P : ℕ) :
     CFSG.KC.BfsPin.keyK 360 9 ps (pcomp 360 9 (mask 9) P (pcomp 360 9 (mask 9) P P)) =
       keyC3 P := by
-  rw [keyK_pcomp hn P _ psLt]
-  have h0 := PF.pg_pcomp (w := 9) (p := P) (q := P) hn (show (0 : ℕ) < 360 by norm_num)
-  have h1 := PF.pg_pcomp (w := 9) (p := P) (q := P) hn (show (1 : ℕ) < 360 by norm_num)
-  have h2 := PF.pg_pcomp (w := 9) (p := P) (q := P) hn (show (2 : ℕ) < 360 by norm_num)
+  rw [keyK_pcomp CFSG.n360_lt P _ psLt]
+  have h0 := PF.pg_pcomp (w := 9) (p := P) (q := P) CFSG.n360_lt (show (0 : ℕ) < 360 by norm_num)
+  have h1 := PF.pg_pcomp (w := 9) (p := P) (q := P) CFSG.n360_lt (show (1 : ℕ) < 360 by norm_num)
+  have h2 := PF.pg_pcomp (w := 9) (p := P) (q := P) CFSG.n360_lt (show (2 : ℕ) < 360 by norm_num)
   simp only [keyCK, keyC3, ps]
   rw [h0, h1, h2]
 
 theorem cb_eq {a : ℕ} (ha : a < 243) : (cubeOne 360 (qCert o8pE9))[a]! = cubeK a := by
   have pa := permQ ha
-  have p2 := permB_pcomp hw9 pa pa
-  have p3 := permB_pcomp hw9 pa p2
+  have p2 := CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pa pa
+  have p3 := CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pa p2
   unfold cubeOne
-  rw [getElem!_map' (qCert o8pE9).pts _ (k := a) (by rw [q_size]; exact ha)]
-  rw [q_get a ha, comp_unpack' hw9 pa pa, comp_unpack' hw9 pa p2, idA_eq hw9,
-    eqA_unpack' hw9 p3 permId,
-    beq_iff_keyK hw9 psLt q_enum p3 permId
-      (mem_mul hw9 pa p2 (memQ ha) (mem_mul hw9 pa pa (memQ ha) (memQ ha))) (mem_id hw9),
+  rw [CFSG.getElem!_map_arr (qCert o8pE9).pts _ (j := a) (by rw [q_size]; exact ha)]
+  rw [q_get a ha, comp_unpack' CFSG.KD.D42.hn360 pa pa, comp_unpack' CFSG.KD.D42.hn360 pa p2, idA_eq CFSG.KD.D42.hn360,
+    eqA_unpack' CFSG.KD.D42.hn360 p3 permId,
+    beq_iff_keyK CFSG.KD.D42.hn360 psLt q_enum p3 permId
+      (mem_mul CFSG.KD.D42.hn360 pa p2 (memQ ha) (mem_mul CFSG.KD.D42.hn360 pa pa (memQ ha) (memQ ha))) (mem_id CFSG.KD.D42.hn360),
     keyC3_eq, idKey_eq]
   rfl
 
 theorem one_eq {a : ℕ} (ha : a < 243) : eqA 360 (qCert o8pE9).pts[a]! (idA 360) = oneK a := by
-  rw [q_get a ha, idA_eq hw9, eqA_unpack' hw9 (permQ ha) permId,
-    beq_iff_keyK hw9 psLt q_enum (permQ ha) permId (memQ ha) (mem_id hw9), idKey_eq]
+  rw [q_get a ha, idA_eq CFSG.KD.D42.hn360, eqA_unpack' CFSG.KD.D42.hn360 (permQ ha) permId,
+    beq_iff_keyK CFSG.KD.D42.hn360 psLt q_enum (permQ ha) permId (memQ ha) (mem_id CFSG.KD.D42.hn360), idKey_eq]
   rfl
 
 theorem comm_eq {a b : ℕ} (ha : a < 243) (hb : b < 243) :
@@ -194,18 +181,18 @@ theorem comm_eq {a b : ℕ} (ha : a < 243) (hb : b < 243) :
         (compA 360 (qCert o8pE9).pts[b]! (qCert o8pE9).pts[a]!) =
       Nat.beq (keyCK 360 9 ps (E9Q.T a) (E9Q.T b)) (keyCK 360 9 ps (E9Q.T b) (E9Q.T a)) := by
   rw [q_get a ha, q_get b hb]
-  exact eqA_keyCK hw9 psLt q_enum (permQ ha) (permQ hb) (permQ hb) (permQ ha) (memQ ha) (memQ hb)
+  exact eqA_keyCK CFSG.KD.D42.hn360 psLt q_enum (permQ ha) (permQ hb) (permQ hb) (permQ ha) (memQ ha) (memQ hb)
     (memQ hb) (memQ ha)
 
 theorem sq_eq {a b : ℕ} (ha : a < 243) (hb : b < 243) :
     eqA 360 (qCert o8pE9).pts[b]! (compA 360 (qCert o8pE9).pts[a]! (qCert o8pE9).pts[a]!) =
       Nat.beq (CFSG.KC.BfsPin.keyK 360 9 ps (E9Q.T b)) (keyCK 360 9 ps (E9Q.T a) (E9Q.T a)) := by
   have pa := permQ ha
-  rw [q_get a ha, q_get b hb, comp_unpack' hw9 pa pa,
-    eqA_unpack' hw9 (permQ hb) (permB_pcomp hw9 pa pa),
-    beq_iff_keyK hw9 psLt q_enum (permQ hb) (permB_pcomp hw9 pa pa) (memQ hb)
-      (mem_mul hw9 pa pa (memQ ha) (memQ ha)),
-    keyK_pcomp hn _ _ psLt]
+  rw [q_get a ha, q_get b hb, comp_unpack' CFSG.KD.D42.hn360 pa pa,
+    eqA_unpack' CFSG.KD.D42.hn360 (permQ hb) (CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pa pa),
+    beq_iff_keyK CFSG.KD.D42.hn360 psLt q_enum (permQ hb) (CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pa pa) (memQ hb)
+      (mem_mul CFSG.KD.D42.hn360 pa pa (memQ ha) (memQ ha)),
+    keyK_pcomp CFSG.n360_lt _ _ psLt]
 
 theorem self_eq {a : ℕ} (ha : a < 243) :
     eqA 360 (qCert o8pE9).pts[a]! (qCert o8pE9).pts[a]! = true := by
@@ -223,7 +210,7 @@ theorem cov_eq {i a : ℕ} (hi : i < 4) (ha : a < 243) (hc : cvK i a = true) :
     change (243 * i + a) % 243 = a
     omega
   unfold cwOK at hcw
-  simp only [strictB_eq'] at hcw
+  simp only [CFSG.KS.PF.strictB_eqP] at hcw
   rw [e1, e2] at hcw
   change Nat.blt 0 (E9CW (243 * i + a)) = true at hc
   generalize E9CW (243 * i + a) = j at hcw hc
@@ -237,9 +224,9 @@ theorem cov_eq {i a : ℕ} (hi : i < 4) (ha : a < 243) (hc : cvK i a = true) :
     omega
   have hmul := Nat.eq_of_beq_eq_true hcw.2
   obtain ⟨eh, ph⟩ := hgen hi
-  rw [getElem!_map' (hArrs o8pE9) _ (k := i) (by rw [hsize]; exact hi)]
+  rw [CFSG.getElem!_map_arr (hArrs o8pE9) _ (j := i) (by rw [hsize]; exact hi)]
   unfold covRow
-  rw [getElem!_map' (qCert o8pE9).pts _ (k := a) (by rw [q_size]; exact ha)]
+  rw [CFSG.getElem!_map_arr (qCert o8pE9).pts _ (j := a) (by rw [q_size]; exact ha)]
   rw [eh, q_get a ha, List.any_eq_true]
   have hj' : j - 1 < (dCert o8pE9).pts.size := by rw [d_size]; exact hj
   refine ⟨(dCert o8pE9).pts[j - 1]!, ?_, ?_⟩
@@ -251,7 +238,7 @@ theorem cov_eq {i a : ℕ} (hi : i < 4) (ha : a < 243) (hc : cvK i a = true) :
     have vD := validA_unpack (permD hj)
     have e3 : compA 360 (unpack 360 9 (E9H i)) (unpack 360 9 (E9Q.T a)) =
         compA 360 (unpack 360 9 (E9D.T (j - 1))) (unpack 360 9 (E9H i)) := by
-      rw [comp_unpack' hw9 ph (permQ ha), comp_unpack' hw9 (permD hj) ph]
+      rw [comp_unpack' CFSG.KD.D42.hn360 ph (permQ ha), comp_unpack' CFSG.KD.D42.hn360 (permD hj) ph]
       exact congrArg _ hmul
     have r1 := rep_compA (rep_of_validA vH) (rep_of_validA vQ)
     have r2 := rep_compA (rep_of_validA vD) (rep_of_validA vH)
@@ -307,15 +294,15 @@ theorem elem' :
   rw [Bool.and_eq_true] at hr ⊢
   obtain ⟨ea, pa⟩ := dgen ha
   refine ⟨?_, ?_⟩
-  · rw [ea, comp_unpack' hw9 pa pa, comp_unpack' hw9 pa (permB_pcomp hw9 pa pa), idA_eq hw9,
-      eqA_unpack' hw9 (permB_pcomp hw9 pa (permB_pcomp hw9 pa pa)) permId]
+  · rw [ea, comp_unpack' CFSG.KD.D42.hn360 pa pa, comp_unpack' CFSG.KD.D42.hn360 pa (CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pa pa), idA_eq CFSG.KD.D42.hn360,
+      eqA_unpack' CFSG.KD.D42.hn360 (CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pa (CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pa pa)) permId]
     exact hr.1
   · rw [allLt_iff]
     intro b hb
     rw [dsize] at hb
     obtain ⟨eb, pb⟩ := dgen hb
-    rw [ea, eb, comp_unpack' hw9 pa pb, comp_unpack' hw9 pb pa,
-      eqA_unpack' hw9 (permB_pcomp hw9 pa pb) (permB_pcomp hw9 pb pa)]
+    rw [ea, eb, comp_unpack' CFSG.KD.D42.hn360 pa pb, comp_unpack' CFSG.KD.D42.hn360 pb pa,
+      eqA_unpack' CFSG.KD.D42.hn360 (CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pa pb) (CFSG.KC.Wit3.permB_mul CFSG.KD.D42.hn360 pb pa)]
     exact allN_spec hr.2 b hb
 
 theorem e9Check_true : e9Check o8pE9 = true := by

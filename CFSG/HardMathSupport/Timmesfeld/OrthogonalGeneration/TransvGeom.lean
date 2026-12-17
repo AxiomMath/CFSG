@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.TransvPre
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.HyperEichler
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,12 +37,6 @@ omit [Module.Finite (ZMod 2) V] in
 theorem fixSub_anti {A A' : Subgroup (V ≃ₗ[ZMod 2] V)} (h : A ≤ A') : fixSub A' ≤ fixSub A :=
   fun _ hv g hg => hv g (h hg)
 
-private theorem natCast_ne_zero_zmod_two' {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    (p : ZMod 2) ≠ 0 := by
-  rw [Ne, ZMod.natCast_eq_zero_iff]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 h).symm
-
 theorem polarNondegOn_fixSub_zpowers (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (hodd : Odd p)
     {a : V ≃ₗ[ZMod 2] V} (ha : a ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hap : a ^ p = 1) :
     PolarNondegOn Q (fixSub (Subgroup.zpowers a)) := by
@@ -65,7 +60,7 @@ theorem elementaryGroup_le_iSup_orthJ {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have := finite_linearEquiv (K := ZMod 2) (V := V)
     infer_instance
   have hodd : Odd p := hp.odd_of_ne_two hp2
-  have hpK := natCast_ne_zero_zmod_two' hp hp2
+  have hpK := natCast_ne_zero_zmod_two hp hp2
   have hgen := Coordinator.elementaryGroup_le_closure_hyperEichlerSet (Q := Q) hp hpK hQ hAO hcomm
     hexp P hPe hPf
   set S := Coordinator.hyperEichlerSet Q p A with hS

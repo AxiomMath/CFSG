@@ -11,6 +11,11 @@ import CFSG.Adapters.LieModelSimple
 import CFSG.RankThree.PartOne.N143.Inspect613Even
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDBridge
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -57,8 +62,8 @@ theorem bad1517_iff {p : ℕ} {S : Type} [Group S] :
       ⟨Q, rfl, hQc, hp7⟩ | ⟨Q, rfl, hQc, hp7⟩
     · exact Or.inr (Or.inl ⟨Q, hQ, hdvd, ⟨.B 3 Q, hv⟩, rfl, he⟩)
     · exact Or.inr (Or.inr ⟨Q, hQ, hdvd, ⟨.twistedD 4 Q, hv⟩, rfl, he⟩)
-    · exact Or.inl ⟨Or.inl ⟨Q, (KOutLin_aux_card_two hQc).1, hQc, ⟨.A 5 Q, hv⟩, rfl, he⟩, hp7⟩
-    · exact Or.inl ⟨Or.inr ⟨Q, (KOutLin_aux_card_two hQc).1, hQc, ⟨.A 6 Q, hv⟩, rfl, he⟩, hp7⟩
+    · exact Or.inl ⟨Or.inl ⟨Q, (primePower_card_two hQc).1, hQc, ⟨.A 5 Q, hv⟩, rfl, he⟩, hp7⟩
+    · exact Or.inl ⟨Or.inr ⟨Q, (primePower_card_two hQc).1, hQc, ⟨.A 6 Q, hv⟩, rfl, he⟩, hp7⟩
 
 theorem bad1517_of_equiv {p : ℕ} {S S' : Type} [Group S] [Group S'] (e : S ≃* S')
     (h : Bad1517 p S) : Bad1517 p S' := by
@@ -79,38 +84,12 @@ theorem isClassicalTwoOrG2_of_bad {p : ℕ} {S : Type} [Group S] (h : Bad1517 p 
     ⟨Q, hd', hQc, -⟩
   · rw [hd']; exact hQ
   · rw [hd']; exact hQ
-  · rw [hd']; exact (KOutLin_aux_card_two hQc).1
-  · rw [hd']; exact (KOutLin_aux_card_two hQc).1
+  · rw [hd']; exact (primePower_card_two hQc).1
+  · rw [hd']; exact (primePower_card_two hQc).1
 
 end BadIndex
 
 section BadSimple
-
-theorem bad1517_aux_center_eq_bot {S : Type} [Group S] [IsSimpleGroup S]
-    (h : ∃ a b : S, a * b ≠ b * a) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with hb | ht
-  · exact hb
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have ha : a ∈ Subgroup.center S := by
-      rw [ht]
-      exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
-
-theorem bad1517_aux_isQuasisimple {S : Type} [Group S] [IsSimpleGroup S]
-    (h : ∃ a b : S, a * b ≠ b * a) : CFSG.Open.IsQuasisimple S := by
-  have hc := bad1517_aux_center_eq_bot h
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with hb | ht
-    · exfalso
-      obtain ⟨a, b, hab⟩ := h
-      have hmem : ⁅a, b⁆ ∈ commutator S :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [hb, Subgroup.mem_bot, commutatorElement_def, mul_inv_eq_one,
-        mul_inv_eq_iff_eq_mul] at hmem
-      exact hab hmem
-    · exact ht
-  · exact ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).isSimpleGroup
 
 theorem bad1517_aux_transfer {S P : Type} [Group S] [Group P] (f : S ≃* P) [IsSimpleGroup P]
     (h : ∃ a b : P, a * b ≠ b * a) : IsSimpleGroup S ∧ ∃ a b : S, a * b ≠ b * a := by
@@ -137,18 +116,12 @@ theorem bad1517_aux_field {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 1 ≤ 
       (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h4)
     exact ⟨s, hs⟩
 
-theorem bad1517_aux_nonabelian_of_perfect {G : Type} [Group G] [Nontrivial G]
-    (h : Group.IsPerfect G) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  exact Group.IsPerfect.not_isSolvable (G := G) (Group.isSolvable_of_comm hcon)
-
 theorem bad1517_aux_typeA {S : Type} [Group S] {r : ℕ} {Q : TauCeti.PrimePower} (hr : 2 ≤ r)
     (hv : (TauCeti.LieTypeIndex.A r Q).Valid)
     (e : S ≃* (TauCeti.CFSGIndex.lie ⟨.A r Q, hv⟩).Group) :
     IsSimpleGroup S ∧ ∃ a b : S, a * b ≠ b * a := by
-  have hmod := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
-  have hsS := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmod
+  have hmod := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
+  have hsS := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmod
   obtain ⟨-, K, hF, hfin, -, ⟨eK⟩⟩ := hmod
   let f : S ≃* Matrix.ProjectiveSpecialLinearGroup (Fin (r + 1)) K :=
     eK.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj (r + 1) K).symm
@@ -165,7 +138,7 @@ theorem bad1517_aux_simple_nonabelian {p : ℕ} {S : Type} [Group S] (h : Bad151
     ⟨Q, rfl, hQc, -⟩
   · have hmod := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even 3 Q hv hQ le_rfl
       (MulEquiv.refl _)
-    have hsL := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmod
+    have hsL := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmod
     obtain ⟨-, K, hF, hfin, hK, ⟨eK⟩⟩ := hmod
     have := hsL
     have : IsSimpleGroup (StatedProj (StatedSp 3 K)) := eK.symm.isSimpleGroup
@@ -179,7 +152,7 @@ theorem bad1517_aux_simple_nonabelian {p : ℕ} {S : Type} [Group S] (h : Bad151
       (CFSG.LieType.Universal.Spin.exists_mul_ne_mul_statedProj (H := StatedSp 3 K))
   · have hmod := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even 4 Q hv hQ
       (MulEquiv.refl _)
-    have hsL := CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmod
+    have hsL := OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmod
     obtain ⟨-, K, hF, hfin, -, b, c, hirr, ⟨eK⟩⟩ := hmod
     have := hsL
     have : IsSimpleGroup (StatedProj (StatedOmega (StatedQuadMinus 4 K b c))) :=
@@ -198,20 +171,6 @@ section LiftLevel
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem lift_centre_trivial_of_bad_aux1 {K S : Type*} [Group K] [Group S] (f : K →* S)
-    (hf : Function.Surjective f) (hker : f.ker ≤ Subgroup.center K)
-    (hS : Subgroup.center S = ⊥) : f.ker = Subgroup.center K := by
-  refine le_antisymm hker ?_
-  intro z hz
-  rw [MonoidHom.mem_ker]
-  have h : f z ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro s
-    obtain ⟨k, rfl⟩ := hf s
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz k]
-  rw [hS, Subgroup.mem_bot] at h
-  exact h
-
 theorem lift_centre_trivial_of_bad_aux2 {p : ℕ} {d : TauCeti.LieTypeIndex} (h : BadIdx1517 p d) :
     In1512 d ∧ (∀ Q, d ≠ .A 2 Q) ∧ (∀ Q, d ≠ .twistedA 3 Q) ∧ (∀ Q, d ≠ .twistedA 4 Q) := by
   rcases bad1517_iff_aux_cases h with ⟨Q, rfl, hQ, -⟩ | ⟨Q, rfl, hQ, -⟩ | ⟨Q, rfl, hQc, -⟩ |
@@ -228,11 +187,11 @@ theorem lift_centre_trivial_of_bad (hKSM : KSMOdd) {T L : Subgroup X} {Ls : Subg
   obtain ⟨d, hd, ⟨e⟩⟩ := bad1517_iff.1 hbad
   obtain ⟨hsimple, hnab⟩ := bad1517_aux_simple_nonabelian hbad
   have := hsimple
-  have hZLs : Subgroup.center ↥Ls = ⊥ := bad1517_aux_center_eq_bot hnab
+  have hZLs : Subgroup.center ↥Ls = ⊥ := center_eq_bot_of_nonabelian hnab
   obtain ⟨f, hf, hker⟩ := barO2_centralExt hX hLs hL
   have hK : CFSG.Open.IsQuasisimple ↥(barO2 L) := hL.1.component.2.2
   have hker_eq : f.ker = Subgroup.center ↥(barO2 L) :=
-    lift_centre_trivial_of_bad_aux1 f hf hker hZLs
+    ker_eq_center_of_surjective f hf hker hZLs
   let eK : (↥(barO2 L) ⧸ Subgroup.center ↥(barO2 L)) ≃* (TauCeti.CFSGIndex.lie d).Group :=
     ((QuotientGroup.quotientMulEquivOfEq hker_eq.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective f hf)).trans e
@@ -248,9 +207,9 @@ theorem pRank_lift_three_of_bad_aux1 {p : ℕ} {d : TauCeti.LieTypeIndex} (h : B
     ⟨Q, rfl, hQc, -⟩
   · exact ⟨hQ, ⟨hQ, by norm_num⟩, trivial⟩
   · exact ⟨hQ, ⟨hQ, by norm_num⟩, trivial⟩
-  · obtain ⟨hp2, he⟩ := KOutLin_aux_card_two hQc
+  · obtain ⟨hp2, he⟩ := primePower_card_two hQc
     exact ⟨hp2, ⟨hp2, by norm_num⟩, by show Odd Q.exponent; rw [he]; exact odd_one⟩
-  · obtain ⟨hp2, he⟩ := KOutLin_aux_card_two hQc
+  · obtain ⟨hp2, he⟩ := primePower_card_two hQc
     exact ⟨hp2, ⟨hp2, by norm_num⟩, by show Odd Q.exponent; rw [he]; exact odd_one⟩
 
 theorem pRank_lift_three_of_bad (hRank : LieOddRankChev) {T L : Subgroup X}
@@ -260,7 +219,7 @@ theorem pRank_lift_three_of_bad (hRank : LieOddRankChev) {T L : Subgroup X}
   obtain ⟨hcl, hrk2, hlist⟩ := pRank_lift_three_of_bad_aux1 hd
   obtain ⟨hsimple, hnab⟩ := bad1517_aux_simple_nonabelian hbad
   have := hsimple
-  have hZLs : Subgroup.center ↥Ls = ⊥ := bad1517_aux_center_eq_bot hnab
+  have hZLs : Subgroup.center ↥Ls = ⊥ := center_eq_bot_of_nonabelian hnab
   obtain ⟨⟨eQ⟩, -, -⟩ := centre_of_lift hX hLs hL
   have hK : CFSG.Open.IsQuasisimple ↥(barO2 L) := hL.1.component.2.2
   let eQ' : (↥Ls ⧸ Subgroup.center ↥Ls) ≃* (TauCeti.CFSGIndex.lie d).Group :=
@@ -329,8 +288,8 @@ theorem bad_pRank_or_out_aux3 (hRank : LieOddRankChev) {S : Type} [Group S] [Fin
     CFSG.Open.pRank p (⊤ : Subgroup S) = 3 := by
   obtain ⟨hsimple, hnab⟩ := bad1517_aux_simple_nonabelian hbad
   have := hsimple
-  have hq := bad1517_aux_isQuasisimple hnab
-  have hZ := bad1517_aux_center_eq_bot hnab
+  have hq := UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab
+  have hZ := center_eq_bot_of_nonabelian hnab
   have hp2 : p ≠ 2 := bad_pRank_or_out_aux1 hQ hdvd
   have hcl : IsClassicalOrG2Index d.1 := by
     rcases hd with hd | hd <;> (rw [hd]; exact hQ)

@@ -7,6 +7,8 @@ import CFSG.RankThree.PartOne.S11.SecTenSeven
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.PartOne.S10.SectionTenFiveNormalPCoreWitness
 import CFSG.RankThree.PartOne.S10.SelectedPrimeNormalizeThetaComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -41,7 +43,7 @@ theorem inSec10FivePlus_of_inspections
   have he : evenRank G ≤ 3 := (sectionTenSetup_evenRank_eq hS).le
   obtain ⟨hsimple, hnonab, hKP, -, -, -, hAe, hAcard, -, -⟩ := id hS
   obtain ⟨b, hbA, hbna, Q, hQ2, hAQ, hQC, hQA, hQne, hker⟩ :=
-    section_ten_five_normal_p_core_two_group_witness_frontier G p A hS a haA ha1
+    CFSG.RankThree.PartOne.section_ten_five_normal_p_core_two_group_witness_frontier_of G p A hS a haA ha1
   have hb1 : b ≠ 1 := fun h => hbna (h ▸ Subgroup.one_mem _)
   set C := Subgroup.centralizer ({b} : Set G) with hC
   have hAC : A ≤ C := by
@@ -72,7 +74,7 @@ theorem inSec10FivePlus_of_inspections
       le_normalizer_theta_of_le_normalizer hp (hAC.trans Subgroup.le_normalizer)
     have h := vanishing_centralizes_invariant_two_subgroups hp (sectionTenSetup_vanishing hS) hAe
       hAcard hbA hb1 (U := Q ⊓ inSubgroup (aschbacherSolvableCore p) C) inf_le_right
-      (hQ2.to_le inf_le_left) (le_normalizer_inf_of_le_normalizer hAQ hAθ)
+      (hQ2.to_le inf_le_left) (le_normalizer_inf_of_le hAQ hAθ)
     rw [Subgroup.commutator_comm]
     exact h
   have haC : a ∈ C := hAC haA
@@ -86,7 +88,7 @@ theorem inSec10FivePlus_of_inspections
     have h2 := congrArg (Subgroup.map C.subtype) h
     rw [Subgroup.map_commutator, hmapQ, hz, Subgroup.map_bot] at h2
     exact h2
-  have hCtop : C ≠ ⊤ := centralizer_singleton_ne_top_of_simple hnonab hb1
+  have hCtop : C ≠ ⊤ := centralizer_ne_top hnonab hb1
   have hcat : ∀ L ∈ thetaComponents p ↥C, Catalog ((L ⧸ aschbacherSolvableCore p L) ⧸
       Subgroup.center (L ⧸ aschbacherSolvableCore p L)) := by
     intro L hL

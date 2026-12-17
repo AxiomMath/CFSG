@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64S
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,7 +30,7 @@ theorem Rstar_inf_le_X {Rstar : Subgroup G} (hRs : IsSylow2In Rstar (conjSub (r 
   obtain ⟨hwR, hwj⟩ := Subgroup.mem_inf.mp hw
   have hwK := hRs.1 hwR
   have hwz : w ∈ Subgroup.centralizer ({z} : Set G) :=
-    le_centralizer_of_isUniqueInvolution d.isUniqueInvolution_J' hwK
+    Q3.PhilipHall.Frame.le_centralizer_of_unique d.isUniqueInvolution_J' hwK
   have hwN := d.c.normalizer_UV_le (hRsN hwR)
   have hρN := d.c.normalizer_UV_le d.rho_mem_normalizer
   have hw'J : (r * t) * w * (r * t)⁻¹ ∈ J := by

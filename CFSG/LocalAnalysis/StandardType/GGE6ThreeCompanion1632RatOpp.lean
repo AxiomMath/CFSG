@@ -51,7 +51,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure38Part3
@@ -65,7 +64,6 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -82,7 +80,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.SLnShape
 public import CFSG.RankThree.PartOne.KE6.Phi3Arith
 public import CFSG.RankThree.PartOne.KE6.Phi6Arith
@@ -92,10 +89,9 @@ public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
 public import CFSG.RankThree.PartOne.S11d.OutExceptional
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import Certificates.Certificate7014
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -118,34 +114,6 @@ private lemma ltrb1r1_kacRow_type_of_tag {lab : LargeEvenLabel} {p : ℕ} (row :
   rw [htag] at h
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   exact ⟨h.1.symm, h.2.symm⟩
-
-private lemma ltrb1r1_kacRow_type_of_tag_tw {lab : LargeEvenLabel} {p : ℕ} (row : KacRow lab p)
-    (htag : lab.tag = .twE6) : row.T = .E6 ∧ row.tw = true := by
-  have h := row.type_eq
-  unfold ggKacTypeOfLabel at h
-  rw [htag] at h
-  simp only [Option.some.injEq, Prod.mk.injEq] at h
-  exact ⟨h.1.symm, h.2.symm⟩
-
-private lemma ltrb1r1_not_dvd_sub_one_of_dvd_add_one {n : ℕ} (h : 3 ∣ 2 ^ n + 1) :
-    ¬ 3 ∣ 2 ^ n - 1 := by
-  intro h'
-  have hpos : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have h2 : 3 ∣ (2 ^ n + 1) - (2 ^ n - 1) := Nat.dvd_sub h h'
-  have heq : (2 ^ n + 1) - (2 ^ n - 1) = 2 := by omega
-  rw [heq] at h2
-  obtain ⟨c, hc⟩ := h2
-  omega
-
-private lemma ltrb1r1_not_dvd_add_one_of_dvd_sub_one {n : ℕ} (h : 3 ∣ 2 ^ n - 1) :
-    ¬ 3 ∣ 2 ^ n + 1 := by
-  intro h'
-  have hpos : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have h2 : 3 ∣ (2 ^ n + 1) - (2 ^ n - 1) := Nat.dvd_sub h' h
-  have heq : (2 ^ n + 1) - (2 ^ n - 1) = 2 := by omega
-  rw [heq] at h2
-  obtain ⟨c, hc⟩ := h2
-  omega
 
 private lemma ltrb1r1_closure_rootDiagUnit_e6 (Omega : Type) [Field Omega] [IsAlgClosed Omega]
     [CharP Omega 2] :
@@ -196,7 +164,7 @@ private lemma ltrb1r1_mem_connectedCentralizer
   · have htw : row.tw = false := (ltrb1r1_kacRow_type_of_tag row htagE6).2
     have hq3 : ¬ 3 ∣ setup.D.q - 1 := by
       rw [q_eq]
-      exact ltrb1r1_not_dvd_sub_one_of_dvd_add_one h3sum
+      exact not_three_dvd_two_pow_sub_one_of_add_one h3sum
     have huntw : ∃ Fr : Omega →+* Omega, (∀ c, Fr c = c ^ setup.D.q) ∧
         setup.D.Φ = Units.map (entrywiseHom Fr) := by
       refine ⟨fr, ?_, ?_⟩
@@ -213,7 +181,7 @@ private lemma ltrb1r1_mem_connectedCentralizer
   · have htw : row.tw = true := (ltrb1r1_kacRow_type_of_tag_tw row htagTw).2
     have hq3 : ¬ 3 ∣ setup.D.q + 1 := by
       rw [q_eq]
-      exact ltrb1r1_not_dvd_add_one_of_dvd_sub_one h3sub
+      exact tw3m_not_three_dvd_add_one h3sub
     have htwisted : ∃ Fr : Omega →+* Omega, (∀ c, Fr c = c ^ setup.D.q) ∧
         setup.D.Φ = twistHom TwistTag.E6 Omega Fr := by
       refine ⟨fr, ?_, ?_⟩

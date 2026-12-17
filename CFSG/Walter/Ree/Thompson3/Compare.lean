@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.Ree.Thompson3.FixK
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -214,7 +215,7 @@ theorem pp_neg_mul_Y3 (x : k) : pp σ 0 (-x) 1 * tY σ d ^ 3 = pp σ 0 (-x) (-1)
   rw [tY_cube]
   simp only [pp]
   rw [ThompsonN.mul_P]
-  have h3 := three_eq_zero' (k := k)
+  have h3 := Hopkins.three_eq_zero (k := k)
   ext
   · rfl
   · simp

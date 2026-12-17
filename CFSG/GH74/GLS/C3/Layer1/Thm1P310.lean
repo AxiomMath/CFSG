@@ -7,6 +7,8 @@ public import CFSG.GH74.GLS.C3.Layer1.Thm1End
 public import CFSG.GH74.GLS.C3.Layer1.Thm1Notation
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P310Two
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,15 +34,15 @@ theorem secD_eq_inf_cmk {G : Type} [Group G] {K V : Subgroup G} {f : G}
 
 theorem mul_self_eq_one_of_mem_klein {G : Type} [Group G] {x f d : G} (hx : x * x = 1)
     (hf : f * f = 1) (hxf : x * f = f * x) (hd : d ∈ zpowers x ⊔ zpowers f) : d * d = 1 := by
-  obtain ⟨u, hu, w, hw, rfl⟩ := Thm1P310.exists_mul_of_mem_sup (P := zpowers x) (D := zpowers f)
+  obtain ⟨u, hu, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_comm (A := zpowers x) (B := zpowers f)
     (fun u hu w hw => by
       obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hu
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hw
       exact (Commute.zpow_zpow (show Commute x f from hxf) i j).eq) hd
   have hc : ∀ i j : ℤ, x ^ i * f ^ j = f ^ j * x ^ i := fun i j =>
     (Commute.zpow_zpow (show Commute x f from hxf) i j).eq
-  rcases Thm1P310.eq_one_or_eq_of_mem_zpowers hx hu with h1 | h1 <;>
-    rcases Thm1P310.eq_one_or_eq_of_mem_zpowers hf hw with h2 | h2 <;> rw [h1, h2]
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hx hu with h1 | h1 <;>
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hf hw with h2 | h2 <;> rw [h1, h2]
   · simp
   · simpa using hf
   · simpa using hx

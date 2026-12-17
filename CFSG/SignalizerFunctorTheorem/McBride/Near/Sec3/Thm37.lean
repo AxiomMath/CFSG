@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm33Transport
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm36
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm37Aux2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -38,7 +39,7 @@ theorem thm37'
     have hinf : (X₁ ⊔ Y) ⊓ dsub A θ = Y := by
       refine le_antisymm (fun x hx => ?_) (le_inf le_sup_right hYD)
       obtain ⟨hxS, hxD⟩ := Subgroup.mem_inf.mp hx
-      obtain ⟨a, ha, y, hy, rfl⟩ := (Thm32.mem_sup_iff_mul (hYD.trans hDn₁)).mp hxS
+      obtain ⟨a, ha, y, hy, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer' (hYD.trans hDn₁)).mp hxS
       have haD : a ∈ dsub A θ := by
         have := mul_mem hxD (inv_mem (hYD hy))
         simpa using this
@@ -76,7 +77,7 @@ theorem thm37'
     have e₁ : (X₁ ⊔ dsub A θ) ⊓ thetaM p A θ Y X = X₁ ⊔ Y := by
       refine le_antisymm (fun x hx => ?_) (le_inf (sup_le_sup_left hYD X₁) hZM)
       obtain ⟨hxS, hxM⟩ := Subgroup.mem_inf.mp hx
-      obtain ⟨a, ha, d, hd, rfl⟩ := (Thm32.mem_sup_iff_mul hDn₁).mp hxS
+      obtain ⟨a, ha, d, hd, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer' hDn₁).mp hxS
       have haM : a ∈ thetaM p A θ Y X := hZM (Subgroup.mem_sup_left ha)
       have hdM : d ∈ thetaM p A θ Y X := by
         have := mul_mem (inv_mem haM) hxM
@@ -85,7 +86,7 @@ theorem thm37'
     have e₂ : (X₂ ⊔ dsub A θ) ⊓ thetaL p A θ Y X = X₂ ⊔ Y := by
       refine le_antisymm (fun x hx => ?_) (le_inf (sup_le_sup_left hYD X₂) hZL)
       obtain ⟨hxS, hxL⟩ := Subgroup.mem_inf.mp hx
-      obtain ⟨a, ha, d, hd, rfl⟩ := (Thm32.mem_sup_iff_mul hDn₂).mp hxS
+      obtain ⟨a, ha, d, hd, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer' hDn₂).mp hxS
       have haL : a ∈ thetaL p A θ Y X := hZL (Subgroup.mem_sup_left ha)
       have hdL : d ∈ thetaL p A θ Y X := by
         have := mul_mem (inv_mem haL) hxL

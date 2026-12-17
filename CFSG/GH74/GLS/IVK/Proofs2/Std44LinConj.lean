@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Std44
 public import CFSG.RankThree.SubgroupLists.SL3Involutions
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -66,10 +68,6 @@ section SL
 
 variable {F : Type} [Field F]
 
-theorem linConj_mem_statedSL {n : ℕ} (A : GL (Fin n) F) :
-    A ∈ StatedSL n F ↔ (A : Matrix (Fin n) (Fin n) F).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
-
 theorem linConj_ker_pow_three (z : StatedSL 3 F)
     (hz : z ∈ (statedProjMk (StatedSL 3 F)).ker) : z ^ 3 = 1 := by
   rw [QuotientGroup.ker_mk', Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range] at hz
@@ -90,28 +88,12 @@ section Eigen
 
 variable {F : Type} [Field F]
 
-theorem linConj_exists_mulVec_ne_zero {N : Matrix (Fin 3) (Fin 3) F} (hN : N ≠ 0) :
-    ∃ x : Fin 3 → F, N *ᵥ x ≠ 0 := by
-  by_contra h
-  push Not at h
-  apply hN
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using this
-
-theorem linConj_four_ne_zero (h2 : (2 : F) ≠ 0) : (4 : F) ≠ 0 := by
-  have := mul_ne_zero h2 h2
-  intro h
-  apply this
-  rw [show (2 : F) * 2 = 4 by norm_num]
-  exact h
-
 theorem linConj_eigenbasis {A B : Matrix (Fin 3) (Fin 3) F} (h2 : (2 : F) ≠ 0)
     (hA : A * A = 1) (hB : B * B = 1) (hAB : A * B = B * A)
     (htA : A.trace = -1) (htB : B.trace = -1) (htAB : (A * B).trace = -1) :
     ∃ M : Matrix (Fin 3) (Fin 3) F, M.det ≠ 0 ∧
       A * M = M * diagonal ![-1, -1, 1] ∧ B * M = M * diagonal ![-1, 1, -1] := by
-  have h4 := linConj_four_ne_zero h2
+  have h4 := four_ne_zero_of h2
   have hBA : B * A = A * B := hAB.symm
   have hA0 : A * ((1 - A) * (1 - B)) = -((1 - A) * (1 - B)) := by
     calc A * ((1 - A) * (1 - B)) = (A - A * A) * (1 - B) := by noncomm_ring

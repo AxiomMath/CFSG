@@ -14,7 +14,6 @@ import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrHom
@@ -77,16 +76,17 @@ public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import CFSG.LieType.Chevalley.EvenRootCommutatorF4
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -125,13 +125,6 @@ local notation "A₅" => alternatingGroup (Fin 5)
 
 theorem coprime_of_not_dvd {k : ℕ} (h : ¬ 3 ∣ k) : Nat.Coprime 3 k :=
   (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h
-
-theorem two_pow_ne_three (f : ℕ) : 2 ^ f ≠ 3 := by
-  intro h
-  have := congrArg (· % 2) h
-  rcases f with _ | f
-  · simp at h
-  · simp [pow_succ] at this
 
 
 theorem three_le_pRank_of_classical (hTL : TripleCoverLie) (hSp : SquareSpFamily)
@@ -241,8 +234,8 @@ theorem three_le_pRank_of_classical (hTL : TripleCoverLie) (hSp : SquareSpFamily
     rcases hdd with ⟨q, hq7, hdq⟩ | ⟨q, hq3, hdq⟩
     · change d = .A 1 q at hdq
       subst hdq
-      obtain ⟨hp, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_seven hq7
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq7
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       rw [hp, hf] at h
       obtain ⟨-, F, hF, hFfin, hcard, ⟨e'⟩⟩ := h
       have := Fintype.ofFinite F
@@ -250,7 +243,7 @@ theorem three_le_pRank_of_classical (hTL : TripleCoverLie) (hSp : SquareSpFamily
         (not_dvd_card_GL_two_seven (by rw [← Nat.card_eq_fintype_card, hcard]; norm_num)))
     · change d = .twistedA 2 q at hdq
       subst hdq
-      obtain ⟨hp, hf⟩ := CFSG.AGLEmbedding.ParabHub.primePower_eq_of_card_eq Nat.prime_three hq3
+      obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq3
       have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
       rw [hp, hf] at h
       obtain ⟨-, F, hF, hFfin, hcard, ⟨e'⟩⟩ := h

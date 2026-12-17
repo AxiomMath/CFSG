@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Generic.BProg.B2.Defs
 public import CFSG.GH74.Orders.LieType
 public import CFSG.Sporadic.J1
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
 
 public section
 
@@ -13,34 +16,10 @@ open CFSG.Open (ordA ordTwistedA ordRee)
 
 namespace ShapeOrders
 
-theorem prime_cases {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : p = 3 ∨ p = 5 ∨ 7 ≤ p := by
-  have h2 := hp.two_le
-  by_contra hc
-  simp only [not_or, not_le] at hc
-  obtain ⟨h3, h5, h7⟩ := hc
-  interval_cases p
-  · exact absurd rfl hp2
-  · exact h3 rfl
-  · exact absurd hp (by decide)
-  · exact h5 rfl
-  · exact absurd hp (by decide)
-
-theorem prod_Icc_two_three {M : Type*} [CommMonoid M] (f : ℕ → M) :
-    ∏ i ∈ Finset.Icc 2 3, f i = f 2 * f 3 := by
-  rw [show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)]
-
 theorem prod_Icc_two_four {M : Type*} [CommMonoid M] (f : ℕ → M) :
     ∏ i ∈ Finset.Icc 2 4, f i = f 2 * f 3 * f 4 := by
   rw [show Finset.Icc 2 4 = {2, 3, 4} by decide]
   simp [Finset.prod_insert, mul_assoc]
-
-theorem exists_prime_pow_card (F : Type) [Field F] [Finite F] :
-    ∃ p f : ℕ, p.Prime ∧ 1 ≤ f ∧ Nat.card F = p ^ f := by
-  have := Fintype.ofFinite F
-  obtain ⟨p, hp⟩ := CharP.exists F
-  have hpp : Fact p.Prime := ⟨CharP.char_is_prime F p⟩
-  obtain ⟨n, hn, hcard⟩ := FiniteField.card F p
-  exact ⟨p, n, hn, n.pos, by rw [Nat.card_eq_fintype_card, hcard]⟩
 
 theorem card_statedSL4 {F : Type} [Field F] [Finite F] :
     Nat.card (StatedSL 4 F) =
@@ -49,14 +28,6 @@ theorem card_statedSL4 {F : Type} [Field F] [Finite F] :
     CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num : 1 ≤ 4),
     show Finset.Icc 2 4 = {2, 3, 4} by decide]
   simp [Finset.prod_insert, mul_assoc]
-
-theorem toNat_pow_sub_neg_one_pow (q i : ℕ) (hq : 1 ≤ q) (hi : Even i) :
-    (((q : ℕ) : ℤ) ^ i - (-1) ^ i).toNat = q ^ i - 1 := by
-  have h1 : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq
-  rw [hi.neg_one_pow]
-  have : ((q : ℤ) ^ i - 1) = ((q ^ i - 1 : ℕ) : ℤ) := by
-    rw [Nat.cast_sub h1]; push_cast; ring
-  rw [this, Int.toNat_natCast]
 
 theorem pow_six_dvd_psu4 (q : ℕ) (hq : 1 ≤ q) :
     q ^ 6 ∣ q ^ (4 * (4 - 1) / 2) * ((((q : ℕ) : ℤ) ^ 2 - (-1) ^ 2).toNat *
@@ -78,7 +49,7 @@ theorem pow_six_dvd_psu4 (q : ℕ) (hq : 1 ≤ q) :
 
 theorem pow_three_dvd_ordA (q : ℕ) : q ^ 3 ∣ ordA 2 q := by
   unfold ordA
-  rw [prod_Icc_two_three]
+  rw [SD2.SDOrders.prod_Icc_two_three]
   have hg : Nat.gcd (2 + 1) (q - 1) ∣ (q ^ 2 - 1) * (q ^ 3 - 1) := by
     have h1 : Nat.gcd (2 + 1) (q - 1) ∣ q - 1 := Nat.gcd_dvd_right _ _
     have h2 : q - 1 ∣ q ^ 3 - 1 := by
@@ -89,7 +60,7 @@ theorem pow_three_dvd_ordA (q : ℕ) : q ^ 3 ∣ ordA 2 q := by
 
 theorem pow_three_dvd_ordTwistedA (q : ℕ) : q ^ 3 ∣ ordTwistedA 2 q := by
   unfold ordTwistedA
-  rw [prod_Icc_two_three]
+  rw [SD2.SDOrders.prod_Icc_two_three]
   have hg : Nat.gcd (2 + 1) (q + 1) ∣
       ((q ^ 2 - (-1 : ℤ) ^ 2).toNat * (q ^ 3 - (-1 : ℤ) ^ 3).toNat) := by
     have h1 : Nat.gcd (2 + 1) (q + 1) ∣ q + 1 := Nat.gcd_dvd_right _ _
@@ -292,3 +263,15 @@ theorem not_alt_of_shapeInCent {N : Type} [Group N] [Finite N] {H : Subgroup N} 
 end Certified
 
 end CFSG.GH74.Generic.BProg.B2
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B2.PumpupTableEven
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.Generic
+open CFSG.GH74.Generic.BProg.B2.ShapeOrders (SmallOrder NotJ1Order)
+
+public theorem notJ1Order_of_not_dvd {m : ℕ} (h : ¬ 19 ∣ m) : NotJ1Order m := fun h' => h h'.2
+
+end CFSG.GH74.Generic.BProg.B2.PumpupTableEven

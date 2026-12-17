@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Filter.Lie.OddSeries
 public import CFSG.LieType.Chevalley.OddRootPairSL2
 public import CFSG.LocalAnalysis.SectionRank.ExceptionalModels
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,37 +12,6 @@ namespace CFSG.GH74.Filter.Lie
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Open CFSG.SectionRank CFSG.LieType.Chevalley
   CFSG.LieType.BorelTits CFSG.LieType.Steinberg.Adjoint CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices
-
-theorem sl2_vSL_eq_conj {K : Type} [Field K] (c : K) : vSL c = WSL * uSL (-c) * WSL⁻¹ := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    Matrix.SpecialLinearGroup.coe_inv]
-  change !![1, 0; c, 1] = !![0, 1; -1, 0] * !![1, -c; 0, 1] * Matrix.adjugate !![0, 1; -1, 0]
-  rw [Matrix.adjugate_fin_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem sl2_map_uSL {R S : Type} [Field R] [Field S] (f : R →+* S) (c : R) :
-    Matrix.SpecialLinearGroup.map f (uSL c) = uSL (f c) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [uSL]
-
-theorem sl2_map_WSL {R S : Type} [Field R] [Field S] (f : R →+* S) :
-    Matrix.SpecialLinearGroup.map f (WSL : SL2 R) = WSL := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [WSL]
-
-theorem sl2_map_injective {R S : Type} [Field R] [Field S] (f : R →+* S) :
-    Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin 2) f) := by
-  intro A B h
-  apply Subtype.ext
-  ext i j
-  have := congrArg (fun M : SL2 S => (M : Matrix (Fin 2) (Fin 2) S) i j) h
-  simpa [Matrix.SpecialLinearGroup.map] using f.injective this
 
 section Prime
 
@@ -59,7 +29,7 @@ theorem primeRootSL2_uSL
     primeRootSL2 (K := K) p (uSL c) = xElement e6Fix (ZMod.castHom (dvd_refl p) K c) := by
   apply Subtype.ext
   change simpleRootSL2 _ K e6Fix (Matrix.SpecialLinearGroup.map _ (uSL c)) = _
-  rw [sl2_map_uSL, simpleRootSL2_uSL]
+  rw [LieType.Chevalley.map_uSL, simpleRootSL2_uSL]
   rfl
 
 theorem primeRootSL2_WSL
@@ -67,7 +37,7 @@ theorem primeRootSL2_WSL
     primeRootSL2 (K := K) p WSL = weylElement TwistTag.E6.tag K e6Fix := by
   apply Subtype.ext
   change simpleRootSL2 _ K e6Fix (Matrix.SpecialLinearGroup.map _ WSL) = _
-  rw [sl2_map_WSL, simpleRootSL2_WSL]
+  rw [LieType.Chevalley.map_WSL, simpleRootSL2_WSL]
   rfl
 
 theorem primeRootSL2_injective
@@ -85,7 +55,7 @@ theorem primeRootSL2_mem_twistDerived
   have hn : weylElement TwistTag.E6.tag K e6Fix ∈ twistFixed .E6 K σ := by
     rw [mem_twistFixed, twistC_weylElement, e6Fix_perm]
   have hv : ∀ c, primeRootSL2 (K := K) p (vSL c) ∈ twistDerived .E6 K σ := fun c => by
-    rw [sl2_vSL_eq_conj, map_mul, map_mul, map_inv, primeRootSL2_WSL]
+    rw [LieType.SeitzGeneration.ExcHighThree.TwE6Two.vSL_eq_conj, map_mul, map_mul, map_inv, primeRootSL2_WSL]
     exact conj_mem_twistDerived hn (hu (-c))
   have hle : (⊤ : Subgroup (SL2 (ZMod p))) ≤
       (twistDerived .E6 K σ).comap (primeRootSL2 (K := K) p) := by
@@ -113,7 +83,7 @@ theorem e6w_fixed
 theorem e6w_smul
     (k : Fin 4) :
     e6w k • (Pi.single e6Fix 1 : Fin TwistTag.E6.tag.rank → ℤ) = e6Vec k := by
-  rw [e6w, wordProd_smul]
+  rw [e6w, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
 
 noncomputable def q8E6
     {p : ℕ} [Fact p.Prime] [CharP K p] {a b : ZMod p}

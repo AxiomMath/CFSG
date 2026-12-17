@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.RowLink
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Even
 public import CFSG.RankThree.PartTwo.Census.Sporadic.Centralizer
 public import CFSG.Sporadic.HN.Local.Main
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Blueprint.NativeSporadic_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -31,11 +35,6 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStan
 section HNLink
 
 
-theorem card_centralizer_singleton_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    Nat.card ↥(centralizer ({a} : Set A)) = Nat.card ↥(centralizer ({e a} : Set B)) := by
-  rw [← map_centralizer_singleton e a]
-  exact (Subgroup.card_map_of_injective e.injective).symm
-
 theorem hn_native_involution_centralizer_le (g : CFSG.Blueprint.NativeSporadic.HN)
     (hg : orderOf g = 2) :
     Nat.card ↥(centralizer ({g} : Set CFSG.Blueprint.NativeSporadic.HN)) ≤ 177408000 := by
@@ -45,16 +44,16 @@ theorem hn_native_involution_centralizer_le (g : CFSG.Blueprint.NativeSporadic.H
     rw [h1, orderOf_one] at hg
     omega
   rcases CFSG.Sporadic.HN.Local.hn_involution_cover g hg2 hg1 with h | h
-  · rw [← CFSG.RankThree.PartTwo.Census.card_centralizer_of_isConj h,
+  · rw [← natCard_centralizer_eq_of_isConj h,
       CFSG.Sporadic.HN.Local.hn_card_centralizer_t2]
-  · rw [← CFSG.RankThree.PartTwo.Census.card_centralizer_of_isConj h,
+  · rw [← natCard_centralizer_eq_of_isConj h,
       CFSG.Sporadic.HN.Local.hn_card_centralizer_t4]
     norm_num
 
 theorem hn_involution_centralizer_le {Y : Type} [Group Y] (hY : IsSporadic Y .HN) {a : Y}
     (ha : orderOf a = 2) : Nat.card ↥(centralizer ({a} : Set Y)) ≤ 177408000 := by
   obtain ⟨e⟩ := hY
-  rw [card_centralizer_singleton_mulEquiv e a]
+  rw [card_centralizer_mulEquiv_ex e a]
   have hord : orderOf (e a) = 2 := by rw [MulEquiv.orderOf_eq]; exact ha
   exact hn_native_involution_centralizer_le (e a) hord
 
@@ -81,7 +80,7 @@ theorem hn_link_pair (hmult : OddMultTrivial .HN) (hout : HNOuterInvCent)
     (hcov : OddCover .HN L) (h : Sol78Link5bData K₁ L T s) (hK : CFSG.IsQuasisimple ↥K₁)
     (hIsK : IsKHN (↥K₁ ⧸ CFSG.oddCore ↥K₁)) :
     ∃ ℓ : G, PairShape (· = 88704000) G L K₁ ℓ ∧ CFSG.oddCore ↥K₁ = ⊥ := by
-  have hfin : Finite (Carrier .HN) := CFSG.Sporadic.finite_carrier_of_ne_M .HN (by decide)
+  have hfin : Finite (Carrier .HN) := Sporadic.Catalog.finite_carrier_of_ne_M .HN (by decide)
   have hL : IsSporadic ↥L .HN := oddCover_isSporadic hfin hmult hcov
   have hZL : center ↥L = ⊥ := hmult ↥L hcov.1 hcov.2.1 hcov.2.2
   obtain ⟨-, -, -, hc⟩ := isKHN_data hIsK
@@ -89,7 +88,7 @@ theorem hn_link_pair (hmult : OddMultTrivial .HN) (hout : HNOuterInvCent)
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.oddCore ↥K₁)
     rw [hc] at h1
     exact h1
-  have hodd : Odd (Nat.card ↥(CFSG.oddCore ↥K₁)) := odd_card_oddCore' ↥K₁
+  have hodd : Odd (Nat.card ↥(CFSG.oddCore ↥K₁)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥K₁
   have hcardL : Nat.card ↥L = 273030912000000 := hn_pinned_card ↥L hL
   have hne : K₁ ≠ L := by
     intro hKL

@@ -39,11 +39,6 @@ theorem charTwo (h : Hyp183 D V₀ V H i) : CFSG.QuasithinUnique.CharTwo H := by
   rw [← hF']
   exact ⟨_, this, rfl⟩
 
-omit [Finite G] in
-theorem pCoreOf_le_self (H : Subgroup G) : pCoreOf 2 H ≤ H := by
-  rintro _ ⟨x, -, rfl⟩
-  exact x.2
-
 theorem isElemAbelian_eOmegaZ (h : Hyp183 D V₀ V H i) : IsElemAbelian 2 (eOmegaZ H D.T) :=
   omegaOneCenter_conjClosure_isElemAbelian h.charTwo h.isSylowIn_T
 

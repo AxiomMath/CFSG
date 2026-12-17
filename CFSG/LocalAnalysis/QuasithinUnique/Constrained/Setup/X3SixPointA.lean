@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3A6Orbits
 public import CFSG.GH74.Exceptional.LinearFourTwo
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -37,7 +40,7 @@ theorem exists_mem_movedPoints (φ : Γ →* Perm (Fin 8)) (hφ : Function.Injec
     (e : Γ ≃* alternatingGroup (Fin 6)) : ∃ x, x ∈ movedPoints φ := by
   have hfin : Finite Γ := finite_of_equiv_alt6 e
   have hnt : Nontrivial Γ := by
-    rw [← Finite.one_lt_card_iff_nontrivial, card_of_equiv_alt6 e]
+    rw [← Finite.one_lt_card_iff_nontrivial, card_six e]
     norm_num
   obtain ⟨g, hg⟩ := exists_ne (1 : Γ)
   have hφg : φ g ≠ 1 := fun h => hg (hφ (by rw [h, map_one]))
@@ -131,19 +134,19 @@ theorem moveHom_injective (hπ : Function.Injective π) (hsign : ∀ g, Perm.sig
     have := Set.ncard_add_ncard_compl (movedPoints (π.comp L.subtype))
     have h8 : Nat.card (Fin 8) = 8 := by simp
     omega
-  have hsub : ((π n.1).support : Set (Fin 8)) ⊆ (movedPoints (π.comp L.subtype))ᶜ := by
+  have hsub : ((π n.1).supportFinset : Set (Fin 8)) ⊆ (movedPoints (π.comp L.subtype))ᶜ := by
     intro x hx
-    simp only [Finset.mem_coe, Perm.mem_support] at hx
+    simp only [Finset.mem_coe, Perm.mem_supportFinset_iff] at hx
     intro hxm
     exact hx (hfix x hxm)
-  have hle : (π n.1).support.card ≤ 2 := by
+  have hle : (π n.1).supportFinset.card ≤ 2 := by
     have := Set.ncard_le_ncard hsub
     rw [Set.ncard_coe_finset] at this
     omega
-  have hne0 : (π n.1).support.card ≠ 0 := by rwa [Ne, Perm.card_support_eq_zero]
-  have hne1 := Perm.card_support_ne_one (π n.1)
-  have h2 : (π n.1).support.card = 2 := by omega
-  have hswap := Perm.card_support_eq_two.mp h2
+  have hne0 : (π n.1).supportFinset.card ≠ 0 := by rwa [Ne, Perm.card_supportFinset_eq_zero]
+  have hne1 := Perm.card_supportFinset_ne_one (π n.1)
+  have h2 : (π n.1).supportFinset.card = 2 := by omega
+  have hswap := Perm.card_supportFinset_eq_two.mp h2
   have := hswap.sign_eq
   rw [hsign] at this
   exact absurd this (by decide)
@@ -159,7 +162,7 @@ theorem moveHom_image (hπ : Function.Injective π) (hsign : ∀ g, Perm.sign (�
     (Subgroup.subgroupOfEquivOfLe hLN).trans eL
   have hfin : Finite (L.subgroupOf (normalizer (L : Set G))) := finite_of_equiv_alt6 eLN
   have hsimple : IsSimpleGroup (L.subgroupOf (normalizer (L : Set G))) :=
-    isSimpleGroup_of_equiv_alt6 eLN
+    isSimpleGroup_of_alt6 eLN
   have hinj := moveHom_injective π L hπ hsign eL
   let sg : L.subgroupOf (normalizer (L : Set G)) →* ℤˣ :=
     Perm.sign.comp ((moveHom π L).comp (L.subgroupOf (normalizer (L : Set G))).subtype)
@@ -168,7 +171,7 @@ theorem moveHom_image (hπ : Function.Injective π) (hsign : ∀ g, Perm.sign (�
     · exfalso
       have hsginj : Function.Injective sg := (MonoidHom.ker_eq_bot_iff sg).mp h
       have hle := Nat.card_le_card_of_injective sg hsginj
-      rw [card_of_equiv_alt6 eLN, Nat.card_eq_fintype_card, Fintype.card_units_int] at hle
+      rw [card_six eLN, Nat.card_eq_fintype_card, Fintype.card_units_int] at hle
       omega
     · exact h
   have hle : (L.subgroupOf (normalizer (L : Set G))).map (moveHom π L) ≤
@@ -186,7 +189,7 @@ theorem moveHom_image (hπ : Function.Injective π) (hsign : ∀ g, Perm.sign (�
   have h1 := two_mul_nat_card_alternatingGroup (α := movedPoints (π.comp L.subtype))
   rw [Nat.card_perm, hcard] at h1
   rw [Subgroup.card_map_of_injective hinj]
-  have h2 : Nat.card (L.subgroupOf (normalizer (L : Set G))) = 360 := card_of_equiv_alt6 eLN
+  have h2 : Nat.card (L.subgroupOf (normalizer (L : Set G))) = 360 := card_six eLN
   rw [h2]
   have h3 : Nat.card (alternatingGroup (movedPoints (π.comp L.subtype))) = 360 := by
     have h720 : (6 : ℕ).factorial = 720 := by decide
@@ -276,7 +279,7 @@ theorem four_binary_normalizer_six_point {V : Type*} [AddCommGroup V] [Module (Z
   have hd2 : Nat.card R ∣ Nat.card (Perm (Fin 6)) := Subgroup.card_subgroup_dvd_card R
   have hperm : Nat.card (Perm (Fin 6)) = 720 := by
     rw [Nat.card_perm]; simp [Nat.factorial]
-  rw [card_alt6] at hd1
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hd1
   rw [hperm] at hd2
   have hKequiv : K ≃* R :=
     (Subgroup.subgroupOfEquivOfLe hKN).symm.trans (Subgroup.equivMapOfInjective _ θ hθinj)
@@ -288,7 +291,7 @@ theorem four_binary_normalizer_six_point {V : Type*} [AddCommGroup V] [Module (Z
   · left
     have hcard : Nat.card R = 360 := by omega
     have heq : alternatingGroup (Fin 6) = R :=
-      Subgroup.eq_of_le_of_card_ge hge (by rw [hcard, card_alt6])
+      Subgroup.eq_of_le_of_card_ge hge (by rw [hcard, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six])
     exact ⟨hKequiv.trans (MulEquiv.subgroupCongr heq.symm)⟩
   · right
     have hcard : Nat.card R = Nat.card (Perm (Fin 6)) := by omega

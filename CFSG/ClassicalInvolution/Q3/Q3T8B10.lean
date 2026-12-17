@@ -146,7 +146,7 @@ theorem cfb_of_leaves (L : CFBLeaves) : CFB := by
     exact hstd.hJ.2.1 (hnt K hstd.stand.mem J ⟨hstd.hJ.1, z, hstd.hz, this⟩)
   have hz2 := hstd.hz.sq
   have ht2 := hstd.ht.sq
-  have helem := T8T.isElemAbelian_closure_three hz2 ht2 hs.sq hzt hs.comm_z hs.comm_t
+  have helem := ConnectedA2.isElemAbelian_closure_triple hz2 ht2 hs.sq hzt hs.comm_z hs.comm_t
   have hcard := T8T.natCard_closure_three hz2 ht2 hs.sq hzt hs.comm_z hs.comm_t
     hstd.hz.ne_one hstd.ht.ne_one hne hs.ne_one hs.indep
   have hvert : ∀ c ∈ Subgroup.closure ({z, t, s} : Set G), c ≠ 1 →

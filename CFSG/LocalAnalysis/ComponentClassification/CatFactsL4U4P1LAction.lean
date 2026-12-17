@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4P1LPoints
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,12 +12,8 @@ theorem lead_smul {t : ZMod 3} (ht : t ≠ 0) (v : V) : lead (t • v) = t * lea
   simp only [lead, Pi.smul_apply, smul_eq_mul, ne_eq, mul_eq_zero, ht, false_or]
   split_ifs <;> rfl
 
-theorem sq_eq_one {t : ZMod 3} (ht : t ≠ 0) : t * t = 1 := by
-  revert t
-  decide
-
 theorem normalize_smul {t : ZMod 3} (ht : t ≠ 0) (v : V) : normalize (t • v) = normalize v := by
-  rw [normalize, normalize, lead_smul ht, smul_smul, mul_comm t, mul_assoc, sq_eq_one ht, mul_one]
+  rw [normalize, normalize, lead_smul ht, smul_smul, mul_comm t, mul_assoc, sign_sq ht, mul_one]
 
 theorem ptIndex_smul {t : ZMod 3} (ht : t ≠ 0) (v : V) : ptIndex (t • v) = ptIndex v := by
   rw [ptIndex, ptIndex, normalize_smul ht]

@@ -38,13 +38,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG in
-open CFSG.GH74 in
-open CFSG.GH74.GLS in
-open CFSG.GH74.GLS.C3 in
-open CFSG.GH74.GLS.C3.Layer2 in
-open CFSG.GH74.GLS.C3.Layer2.L5 in
-open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2 CFSG.GH74.GLS.C3.Layer2.Model in
-theorem certificate5058 : e16Chk Sh1L RhatL1 = true := CertificateChecks.Batch5058.e16Chk_true
-
 end Certificates

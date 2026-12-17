@@ -12,6 +12,7 @@ import CFSG.RankThree.PartTwo.Census.Classical.EvenHyperbolic
 import CFSG.RankThree.PartTwo.Census.Classical.EvenLinear
 import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -177,7 +178,7 @@ theorem item433Case_twistedA_even (r : ℕ) (q : TauCeti.PrimePower)
         (le_localRank_statedSU_torus (k := 2) h hs hsd (by norm_num)
           (Or.inl (by norm_num)))).item433Case
   ·
-    obtain ⟨s, hs, hs2, hsd⟩ := exists_odd_prime_dvd_two_pow_add_one hf
+    obtain ⟨s, hs, hs2, hsd⟩ := StandardType.ggK1Dl_odd_prime_dvd hf
     exact (excluded433_twistedA_of_four_le r _ hv hs hs2
       (le_localRank_statedSU_torus (k := 3) h hs hsd (by omega)
         (Or.inl (by omega)))).item433Case
@@ -185,7 +186,7 @@ theorem item433Case_twistedA_even (r : ℕ) (q : TauCeti.PrimePower)
 theorem item433Case_B2_even (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.B 2 q).Valid)
     (hq : q.p = 2) : Item433Case (.lie ⟨.B 2 q, hv⟩) := by
   set K := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩)
-  have : Finite K := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite K := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card K = 2 ^ q.exponent := by
     rw [TauCeti.ValidLieTypeIndex.card_fixedField]
     simp [TauCeti.ValidLieTypeIndex.fieldOrder, hq]

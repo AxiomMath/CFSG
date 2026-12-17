@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.CGT.T75I.CenFacts
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,7 +19,7 @@ theorem exists_coords (hc : Sec6Ctx T T₁ 2 2) :
   have hTab := hc.hy.pair.wc.1
   exact nonempty_mulEquiv_of_elementary (p := 2) (n := 4)
     (fun a b => Subtype.ext (elemAbelian_mul_comm hTab a.2 b.2))
-    (fun a => Subtype.ext (by simpa [pow_two] using elemAbelian_mul_self hTab a.2))
+    (fun a => Subtype.ext (by simpa [pow_two] using Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab a.2))
     (by rw [ctx_card_T hc]; norm_num)
 
 @[expose] noncomputable def actGL (e : ↥T ≃* Multiplicative (Fin 4 → ZMod 2)) :
@@ -108,7 +109,7 @@ theorem exists_conj_mul_eq_of_card_four [Finite G] (hTab : IsElemAbelian 2 T)
     constructor
     · intro h
       have h1 : (n⁻¹ * (t : G) * n) * t = 1 := by rw [← hβ, h]; rfl
-      have ht2 : (t : G) * t = 1 := elemAbelian_mul_self hTab t.2
+      have ht2 : (t : G) * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab t.2
       refine ⟨t.2, ?_⟩
       have h2 : n⁻¹ * (t : G) * n = (t : G) := by
         have : n⁻¹ * (t : G) * n = (t : G)⁻¹ := eq_inv_of_mul_eq_one_left h1
@@ -121,7 +122,7 @@ theorem exists_conj_mul_eq_of_card_four [Finite G] (hTab : IsElemAbelian 2 T)
       have h2 : n⁻¹ * (t : G) * n = (t : G) := by
         calc n⁻¹ * (t : G) * n = n⁻¹ * ((n : G) * t) := by rw [← h]; group
           _ = t := by group
-      rw [h2, elemAbelian_mul_self hTab t.2]
+      rw [h2, Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab t.2]
       rfl
   have hkcard : Nat.card β.ker = 4 := by
     rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv, hc4]
@@ -171,6 +172,6 @@ theorem exists_involution_of_card_four [Finite G] (hTab : IsElemAbelian 2 T)
   refine ⟨t, htT, ?_⟩
   calc (n * t) * (n * t) = (n * n) * ((n⁻¹ * t * n) * t) := by group
     _ = (n * n) * (n * n) := by rw [ht]
-    _ = 1 := elemAbelian_mul_self hTab hn2
+    _ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab hn2
 
 end CFSG.CGT.T75I

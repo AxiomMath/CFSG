@@ -179,7 +179,7 @@ theorem spTwoAToralAt_one_of_four_le (hN4 : 4 ≤ N) : SpTwoAToralAt N 1 := by
     show (c : StatedSp N K) ∈ T ⊔ Q
     have e : (c : StatedSp N K) = ((c : StatedSp N K) * (L c)⁻¹) * L c := by group
     rw [e]
-    exact mul_mem (mem_sup_right (hLQ c)) (mem_sup_left hcT)
+    exact mul_mem (Subgroup.mem_sup_right (hLQ c)) (Subgroup.mem_sup_left hcT)
   obtain ⟨u, hu, hle⟩ := F4Pilot.exists_mem_map_conj_le_of_le_sup (isPGroup_wRadical hp) hTN hQT
     hST (by rw [hScard]; decide)
   have huC : u ∈ C := wRadical_le_centralizer_twoCentralElt 0 1 hu

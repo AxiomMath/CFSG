@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.E7.IdGram
 public import CFSG.GF2Type.SmithTypeE.E7.UwOrb
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -19,20 +20,6 @@ variable {G : Type} [Group G] [Finite G] {S : Setting G}
 
 section Distances
 
-
-theorem ncard_filter_range (p : ℕ → Bool) (n : ℕ) :
-    ({d : ℕ | d < n ∧ p d = true} : Set ℕ).ncard = ((List.range n).filter p).length := by
-  have e : ({d : ℕ | d < n ∧ p d = true} : Set ℕ) =
-      ↑((Finset.range n).filter fun d => p d = true) := by
-    ext d
-    simp
-  rw [e, Set.ncard_coe_finset]
-  simp only [Finset.card, Finset.filter_val, Finset.range_val, Multiset.range, Multiset.filter_coe,
-    Multiset.coe_card]
-  apply congrArg List.length
-  apply List.filter_congr
-  intro x _
-  simp
 
 theorem meetCnt_eq_card {i j : ℕ} (hi : i < 75735) (hj : j < 75735) :
     meetCnt i j = Nat.card ↥(planeSub i ⊓ planeSub j) := by
@@ -66,7 +53,7 @@ theorem meetCnt_eq_card {i j : ℕ} (hi : i < 75735) (hj : j < 75735) :
     have h0 : xorComb pbArr[i]! (d ^^^ e) = 0 := by
       rw [xorComb_xor, hc, Nat.xor_self]
     rcases Fi.indep (d ^^^ e) (by norm_num at hlt; exact hlt) with h1 | h1
-    · exact nat_xor_eq_zero.mp h1
+    · exact Nat.xor_eq_zero_iff.mp h1
     · exact absurd h0 h1
   have hcard : Nat.card ↥(planeSub i ⊓ planeSub j) =
       ((planeSub i ⊓ planeSub j : Submodule (ZMod 2) V12) : Set V12).ncard :=

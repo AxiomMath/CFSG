@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Sp43K
 public import CFSG.LocalAnalysis.AGL81I.Section3.Sp43.CodeSound
+import CFSG.Shared.LocalAnalysis.AGL81I.Section3.Sp43.CodeSound
 
 public section
 
@@ -116,9 +117,6 @@ theorem testBit_mulT_high (a b n : ℕ) : (mulT a b).testBit (n + 16) = (s3M a b
   rw [mulT, Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftLeft, e,
     Nat.testBit_two_pow_sub_one]
   simp
-
-private theorem ix_lt' (a : Fin 2 ⊕ Fin 2) : ix a < 4 := by
-  rcases a with i | i <;> simp only [ix] <;> omega
 
 theorem toMT_mulT {a b : ℕ} (ha : ExT a) (hb : ExT b) : toMT (mulT a b) = toMT a * toMT b := by
   ext x y

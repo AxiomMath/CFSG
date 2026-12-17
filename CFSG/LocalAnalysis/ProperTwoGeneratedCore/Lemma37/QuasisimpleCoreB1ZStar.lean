@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreB1Closure
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -176,7 +177,7 @@ theorem isElementaryAbelian_b1A (hb : CaseB1 Q B T L M) : IsElementaryAbelian 2 
       (dihedralTwoTorsion_commute (Subgroup.mem_prod.mp hw).2 (Subgroup.mem_prod.mp hw').2))
   have hsq : ∀ a ∈ hb.b1A, a * a = 1 := by
     rintro _ ⟨w, hw, rfl⟩
-    rw [← map_mul, show w * w = 1 from Prod.ext (dihedralGroup_two_mul_self _)
+    rw [← map_mul, show w * w = 1 from Prod.ext (dihedral_two_mul_self _)
       (dihedralTwoTorsion_mul_self (Subgroup.mem_prod.mp hw).2), map_one]
   exact { is_comm := ⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩
           exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a =>

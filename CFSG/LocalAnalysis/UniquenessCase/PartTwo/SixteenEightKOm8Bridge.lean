@@ -207,6 +207,6 @@ theorem om8_center_eq_bot {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) 
 theorem om8_card_mulAut {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2) : Nat.card (MulAut (Om8 K)) = 6 * Nat.card (Om8 K) := by
   rw [CFSG.EvenSmallLie.OmegaEight.card_mulAut_of_lieModel (lieModel_om8 hK),
-    CFSG.EvenSmallLie.OmegaEight.card_of_lieModel (lieModel_om8 hK)]
+    EvenSporadicStandard.Co3Std.CentT.o8_card (lieModel_om8 hK)]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

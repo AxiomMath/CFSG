@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.Skeleton
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -149,20 +150,6 @@ theorem radRigidInner_of_normal {Γ : Type} [Group Γ] [Finite Γ] (T : Subgroup
       _ = y * s := by rw [hsy]
   have hs1 : s = 1 := h R₁ hrad s (fun r hr => hcomm r hr) hsodd
   exact Subtype.ext hs1
-
-theorem conj_injective_of_center_bot {K : Type*} [Group K] (hZ : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  intro a b hab
-  have hmem : b⁻¹ * a ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have hx : a * x * a⁻¹ = b * x * b⁻¹ := by
-      simpa using DFunLike.congr_fun hab x
-    calc x * (b⁻¹ * a) = b⁻¹ * (b * x * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * x * a⁻¹) * a := by rw [hx]
-      _ = b⁻¹ * a * x := by group
-  rw [hZ, Subgroup.mem_bot, inv_mul_eq_one] at hmem
-  exact hmem.symm
 
 theorem radRigid_two_of_inner {T : Type} [Group T] (hZ : Subgroup.center T = ⊥)
     (hinner : ∀ α : MulAut T, Odd (orderOf α) → α ∈ (MulAut.conj : T →* MulAut T).range)

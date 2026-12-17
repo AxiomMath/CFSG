@@ -3,6 +3,9 @@ module
 public import CFSG.CharacterTheory.Semidihedral.FusionTypes
 public import CFSG.CharacterTheory.Semidihedral.FocalTransfer
 public import CFSG.CharacterTheory.Semidihedral.StructureTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -48,7 +51,7 @@ theorem r_sq_mem_fusionClosure (n : ℕ) (hn : 4 ≤ n)
 theorem conjugate_pair_order (n : ℕ) (ι : SemidihedralGroup n →* G)
     (hι : Function.Injective ι) {x y : SemidihedralGroup n}
     (hxy : IsConj (ι x) (ι y)) : orderOf x = orderOf y := by
-  have ho := conjugate_orderOf_eq hxy
+  have ho := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxy
   simpa only [orderOf_injective ι hι] using ho
 
 theorem rotation_exterior_fusion (n : ℕ) (hn : 4 ≤ n)
@@ -109,7 +112,7 @@ theorem conjugate_difference_mem (n : ℕ) (hn : 4 ≤ n)
   change IsConj (ι (element n (by omega) i e)) (ι (element n (by omega) j d)) at hxy
   change (element n (by omega) i e)⁻¹ * element n (by omega) j d ∈ H
   have hR : Subgroup.zpowers (r n ^ 2) ≤ H := Subgroup.zpowers_le.mpr hr
-  rcases exponent_cases e with rfl | rfl <;> rcases exponent_cases d with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl <;> rcases zmod2_cases d with rfl | rfl
   · exact hR (same_parity_difference_mem n (by omega) i j 0
       (rotation_order_parity n hn i j (conjugate_pair_order n ι hι hxy)))
   · exact rotation_exterior_difference_mem n hn ι hι H hr hs hq i j hxy

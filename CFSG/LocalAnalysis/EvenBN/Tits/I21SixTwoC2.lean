@@ -56,41 +56,9 @@ theorem pow_eq_pow_iff_of_orderOf_four {y : G} (hy : orderOf y = 4) {i j : ℕ} 
     y ^ i = y ^ j ↔ i % 4 = j % 4 := by
   rw [pow_eq_pow_iff_modEq, hy]; rfl
 
-theorem inv_eq_pow_three {y : G} (hy : y ^ 4 = 1) : y⁻¹ = y ^ 3 := by
-  rw [inv_eq_iff_mul_eq_one, ← pow_succ', hy]
-
-theorem commute_of_mem_closure {S : Set G} {c : G} (h : ∀ s ∈ S, c * s = s * c) {g : G}
-    (hg : g ∈ closure S) : c * g = g * c := by
-  have : closure S ≤ centralizer {c} := by
-    rw [closure_le]
-    intro s hs
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    exact (h s hs).symm
-  exact ((mem_centralizer_singleton_iff).mp (this hg)).symm
-
-theorem comm_of_mem_closure_pair {y v a b : G} (hyv : y * v = v * y)
-    (ha : a ∈ closure ({y, v} : Set G)) (hb : b ∈ closure ({y, v} : Set G)) :
-    a * b = b * a := by
-  have hpw : ({y, v} : Set G).Pairwise Commute := by
-    intro a ha b hb _
-    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;>
-      first | exact Commute.refl _ | exact hyv | exact hyv.symm
-  have := Subgroup.isMulCommutative_closure hpw
-  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : closure ({y, v} : Set G)) ⟨b, hb⟩)
-
-theorem pow_eq_one_or_self {z : G} (hz : z ^ 2 = 1) (n : ℕ) : z ^ n = 1 ∨ z ^ n = z := by
-  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
-  · left; rw [← two_mul, pow_mul, hz, one_pow]
-  · right; rw [pow_succ, pow_mul, hz, one_pow, one_mul]
-
 theorem mul_mem_iff_of_relIndex_two {H K : Subgroup G} (h : H.relIndex K = 2) {a b : G}
     (ha : a ∈ K) (hb : b ∈ K) : a * b ∈ H ↔ (a ∈ H ↔ b ∈ H) := by
   have := Subgroup.mul_mem_iff_of_index_two (H := H.subgroupOf K) h (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
-  simpa [Subgroup.mem_subgroupOf] using this
-
-theorem sq_mem_of_relIndex_two {H K : Subgroup G} (h : H.relIndex K = 2) {a : G} (ha : a ∈ K) :
-    a ^ 2 ∈ H := by
-  have := Subgroup.sq_mem_of_index_two (H := H.subgroupOf K) h ⟨a, ha⟩
   simpa [Subgroup.mem_subgroupOf] using this
 
 structure T0 (y w : G) : Prop where

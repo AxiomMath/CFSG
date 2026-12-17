@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.TimTI.Quot
 public import CFSG.RankThree.GF2n.Tim79aTINotWC
 public import CFSG.RankThree.GF2n.Tim79aSec23Degenerate
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,7 +36,7 @@ theorem false_of_le_rootGroup (h : Hyp X S)
     hH.conj_mem g he₁
   have h4 : orderOf (d * (g * e₁ * g⁻¹)) = 4 := by
     rw [← hg, show g * d₁ * g⁻¹ * (g * e₁ * g⁻¹) = g * (d₁ * e₁) * g⁻¹ by group,
-      CFSG.Timmesfeld.orderOf_conj_eq, h41]
+      Monster.GMS.orderOf_conj_aux, h41]
   obtain ⟨y, hy⟩ := isConj_iff.mp (hH.isConj hd he₂)
   have hpair : IsPGroup 2 ↥(CFSG.Timmesfeld.rootGroup
         (QuotientGroup.mk' (Subgroup.center X) '' dSet S) d ⊔

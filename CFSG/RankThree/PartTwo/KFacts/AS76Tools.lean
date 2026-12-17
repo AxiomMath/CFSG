@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.BorelTits.FormFlag
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -106,18 +107,12 @@ theorem end_two_eq_zero {K V : Type*} [Field K] [CharP K 2] [AddCommGroup V] [Mo
   rw [← one_add_one_eq_two, LinearMap.add_apply, one_apply_eq_self, LinearMap.zero_apply,
     ← two_smul K v, CharTwo.two_eq_zero, zero_smul]
 
-theorem eq_one_of_mul_self {K : Type*} [Field K] [CharP K 2] {d : K} (h : d * d = 1) : d = 1 := by
-  have h0 : (d + 1) * (d + 1) = 0 := by
-    linear_combination h + (d + 1) * CharTwo.two_eq_zero (R := K)
-  have h1 := mul_self_eq_zero.mp h0
-  linear_combination h1 - CharTwo.two_eq_zero (R := K)
-
 theorem det_one_add_mul_one_add {K V : Type*} [Field K] [CharP K 2] [AddCommGroup V]
     [Module K V] {X X' : Module.End K V} (hX : X * X = 0) (hX' : X' * X' = 0) :
     LinearMap.det ((1 + X) * (1 + X')) = 1 := by
   have h2 : (2 : Module.End K V) = 0 := end_two_eq_zero
   have hd : ∀ Z : Module.End K V, Z * Z = 0 → LinearMap.det (1 + Z) = 1 := fun Z hZ =>
-    eq_one_of_mul_self (by rw [← map_mul, one_add_mul_self h2 hZ, map_one])
+    eq_one_of_mul_self_charTwo (by rw [← map_mul, one_add_mul_self h2 hZ, map_one])
   rw [map_mul, hd X hX, hd X' hX', one_mul]
 
 end Ring
@@ -221,7 +216,7 @@ theorem bE_apply (b : Basis ι K V) (a c : ι) (v : V) : bE b a c v = b.coord c 
 theorem bE_basis [DecidableEq ι] (b : Basis ι K V) (a c k : ι) :
     bE b a c (b k) = if k = c then b a else 0 := by
   rw [bE_apply, Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
-  split_ifs <;> simp
+  split_ifs <;> simp_all
 
 theorem bE_mul_bE [DecidableEq ι] (b : Basis ι K V) (a c c' d : ι) :
     bE b a c * bE b c' d = if c' = c then bE b a d else 0 := by

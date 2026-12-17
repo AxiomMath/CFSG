@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Layer13
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214d
 import CFSG.Milestones.ASVolI.A3Aut.L2
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -14,23 +16,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open Subgroup
 open scoped commutatorElement
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner inner_normal equivalence)
-
-theorem uc22s13d_conjNormal_eq_one_iff {Q : Type*} [Group Q] {J : Subgroup Q} [J.Normal]
-    {q : Q} : MulAut.conjNormal (H := J) q = 1 ↔ q ∈ centralizer (J : Set Q) := by
-  constructor
-  · intro h
-    rw [mem_centralizer_iff]
-    intro j hj
-    have h1 : q * j * q⁻¹ = j := by
-      simpa using congrArg (fun f : MulAut ↥J => (f ⟨j, hj⟩ : Q)) h
-    calc j * q = q * j * q⁻¹ * q := by rw [h1]
-      _ = q * j := inv_mul_cancel_right _ _
-  · intro h
-    refine MulEquiv.ext fun j => Subtype.ext ?_
-    rw [MulAut.conjNormal_apply, MulAut.one_apply]
-    have h1 : (j : Q) * q = q * j := mem_centralizer_iff.1 h j j.2
-    calc q * j * q⁻¹ = j * q * q⁻¹ := by rw [h1]
-      _ = j := mul_inv_cancel_right _ _
 
 theorem uc22s13d_commutator_le_centralizer {Q : Type} [Group Q] [Finite Q] (J : Subgroup Q)
     [J.Normal] (hOut : ∀ σ τ : MulAut ↥J, ∃ y : ↥J, σ * τ * σ⁻¹ * τ⁻¹ = MulAut.conj y)
@@ -112,20 +97,6 @@ theorem uc22s13d_mem_centralizer_of_two {Q : Type*} [Group Q] (J : Subgroup Q) [
   have hj₀1 : j₀ = 1 := Subtype.ext (hC2 _ j₀.2 hj₀x k hj₀k)
   rw [← hj₀, hj₀1, map_one]
 
-theorem uc22s13d_center {Q : Type*} [Group Q] {J : Subgroup Q} (hs : IsSimpleGroup ↥J)
-    (hna : ∃ a b : ↥J, a * b ≠ b * a) : ∀ z ∈ J, (∀ j ∈ J, z * j = j * z) → z = 1 := by
-  intro z hz hzc
-  have hc : Subgroup.center ↥J = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center ↥J) with h | h
-    · exact h
-    · obtain ⟨a, b, hab⟩ := hna
-      have ha : a ∈ Subgroup.center ↥J := by rw [h]; exact mem_top a
-      exact absurd ((mem_center_iff.1 ha b).symm) hab
-  have hzc' : (⟨z, hz⟩ : ↥J) ∈ Subgroup.center ↥J :=
-    mem_center_iff.2 fun j => Subtype.ext (hzc j j.2).symm
-  rw [hc, mem_bot] at hzc'
-  exact congrArg Subtype.val hzc'
-
 theorem uc22s13d_out_mem_of_mem_sup {Y H : Type*} [Group Y] [Group H] (φ : H →* MulAut Y)
     (hI : (MulAut.conj : Y →* MulAut Y).range ⊓ φ.range = ⊥) {m : ℕ}
     (hm : Nat.Coprime m (Nat.card H)) {α : MulAut Y}
@@ -175,7 +146,7 @@ theorem uc22s13d_inner_of_two {T : Type} [Group T] {n : ℕ}
     Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hm)
   rcases hT with hL2 | hSz
   · obtain ⟨-, F, _, _, hF, _, ⟨e⟩⟩ := uc22p22g_isL2_psl hL2
-    refine uc22p2214_out_mem_of_congr e (uc22s13d_out_mem_of_mem_sup
+    refine mem_range_conj_of_congr e (uc22s13d_out_mem_of_mem_sup
       (CFSG.GorensteinWalter.psl2FieldAut F) CFSG.ASVolI.burnsideAut_psl2_inn_inf_field ?_
       (CFSG.ASVolI.burnsideAut_psl2_aut_mem _) (by rw [← map_pow, hβ, map_one]))
     rw [(CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic Nat.prime_two F hF).1]

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionComponen
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionMetacyclic
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -16,17 +18,6 @@ section CentralizerQuotient
 
 variable {Y : Type*} [Group Y] (L : Subgroup Y) [L.Normal]
 
-omit [L.Normal] in
-theorem inf_centralizer_eq_bot (hZ : center L = ⊥) : L ⊓ centralizer (L : Set Y) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro g ⟨hgL, hgC⟩
-  have : (⟨g, hgL⟩ : L) ∈ center L := by
-    rw [mem_center_iff]
-    intro l
-    exact Subtype.ext (mem_centralizer_iff.mp hgC l l.2)
-  rw [hZ, mem_bot] at this
-  exact (mem_bot).mpr (congrArg Subtype.val this)
-
 theorem injective_restrict_centralizer (hZ : center L = ⊥) :
     Function.Injective ((QuotientGroup.mk' (centralizer (L : Set Y))).comp L.subtype) := by
   rw [injective_iff_map_eq_one]
@@ -34,7 +25,7 @@ theorem injective_restrict_centralizer (hZ : center L = ⊥) :
   have hgC : (g : Y) ∈ centralizer (L : Set Y) :=
     (QuotientGroup.eq_one_iff (N := centralizer (L : Set Y)) (g : Y)).mp hg
   have h2 : (g : Y) ∈ L ⊓ centralizer (L : Set Y) := ⟨g.2, hgC⟩
-  rw [inf_centralizer_eq_bot L hZ, mem_bot] at h2
+  rw [GH74.Uniqueness.inf_centralizer_eq_bot_of_center L hZ, mem_bot] at h2
   exact Subtype.ext h2
 
 noncomputable def mulEquivMapCentralizer (hZ : center L = ⊥) :
@@ -64,7 +55,7 @@ theorem centralizer_map_centralizer_eq_bot (hZ : center L = ⊥) :
       rw [← this]
       exact L.mul_mem hl (‹L.Normal›.conj_mem _ (L.inv_mem hl) y)
     have h2 : l * y * l⁻¹ * y⁻¹ ∈ L ⊓ centralizer (L : Set Y) := ⟨hL, hker⟩
-    rw [inf_centralizer_eq_bot L hZ, mem_bot] at h2
+    rw [GH74.Uniqueness.inf_centralizer_eq_bot_of_center L hZ, mem_bot] at h2
     have : l * y = y * l := by
       have h3 : l * y * l⁻¹ = y := mul_inv_eq_one.mp h2
       calc l * y = (l * y * l⁻¹) * l := by group
@@ -141,16 +132,6 @@ theorem centralizer_le (h : GenericShadow p S z Γ)
       exact (mem_centralizer_iff.mp hc x hxL).symm
   exact (le_centralizer_iff.mp hDC).trans
     ((centralizer_le_normalizer _).trans (h.normalizer_le _ hDS h2))
-
-omit [Finite Y] in
-theorem map_ne_top_of_centralizer_le {L : Subgroup Y} [L.Normal]
-    (hΓ : Γ ≠ ⊤) (hC : centralizer (L : Set Y) ≤ Γ) :
-    Γ.map (QuotientGroup.mk' (centralizer (L : Set Y))) ≠ ⊤ := by
-  intro htop
-  apply hΓ
-  have hcomap := Subgroup.comap_map_eq (QuotientGroup.mk' (centralizer (L : Set Y))) Γ
-  rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk', sup_eq_left.mpr hC] at hcomap
-  exact hcomap.symm
 
 theorem exists_isElemAbelian_map (h : GenericShadow p S z Γ) {L : Subgroup Y}
     (hL : IsComponentOf L ⊤) [L.Normal] :

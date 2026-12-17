@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Fischer.Classification.Orthogonal2.SpModel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -11,22 +13,18 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 
 open Module CFSG.LargeExtraspecial CFSG.Open Matrix
 
-private theorem zmod2_cases' (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 variable {m : ℕ} {b : LinearMap.BilinForm (ZMod 2) (Fin (2 * m) → ZMod 2)}
 
 theorem eq_one_or_eq_conj_of_fix_commute {G : Type} [Group G] {D : Set G}
     (hgen : Subgroup.closure D = ⊤) (halt : ∀ x, b x x = 0)
-    (hnd : ∀ x, (∀ y, b x y = 0) → x = 0) (Φ : G ≃* LinearMap.BilinForm.isometryGroup b)
+    (hnd : ∀ x, (∀ y, b x y = 0) → x = 0) (Φ : G ≃* LinearMap.isometryGroup b)
     (hΦ : ∀ g, g ∈ D ↔ ∃ v, v ≠ 0 ∧ Φ g = spT (f := b) halt v)
     {d₀ : G} (hd₀ : d₀ ∈ D) (ψ : MulAut G) (hψ : ∀ g ∈ D, ψ g ∈ D)
     (hfix : ∀ g ∈ D, g * d₀ = d₀ * g → ψ g = g) :
     ψ = 1 ∨ ψ = MulAut.conj d₀ := by
   have hb : b.IsAlt := halt
   have hbn : b.Nondegenerate := nondegenerate_of_isAlt halt hnd
-  have hsymm : ∀ x y, b x y = b y x := OrthoF2.isAlt_symm hb
+  have hsymm : ∀ x y, b x y = b y x := alt_comm hb
   have hz : ∀ x : Fin (2 * m) → ZMod 2, x + x = 0 := fun x => by
     rw [← two_smul (ZMod 2) x, show (2 : ZMod 2) = 0 from rfl, zero_smul]
   obtain ⟨u, hu0, hu⟩ := (hΦ d₀).mp hd₀
@@ -58,10 +56,10 @@ theorem eq_one_or_eq_conj_of_fix_commute {G : Type} [Group G] {D : Set G}
         exact ψ.injective.eq_iff
       have key : (b v z = 0 ↔ b w z = 0) := e1.symm.trans (e3.symm.trans e2)
       rw [map_add, hsymm z v, hsymm z w]
-      rcases zmod2_cases' (b v z) with h0 | h1
+      rcases zmod2_cases (b v z) with h0 | h1
       · rw [h0, key.mp h0, add_zero]
       · have : b w z ≠ 0 := fun h => by rw [key.mpr h] at h1; exact zero_ne_one h1
-        rcases zmod2_cases' (b w z) with h0' | h1'
+        rcases zmod2_cases (b w z) with h0' | h1'
         · exact absurd h0' this
         · rw [h1, h1']; rfl
     rcases eq_zero_or_eq_of_forall_perp hb hbn hperp with h0 | h1
@@ -97,7 +95,7 @@ theorem eq_one_or_eq_conj_of_fix_commute {G : Type} [Group G] {D : Set G}
     obtain ⟨v₀, hv₀, hgv₀⟩ := (hΦ g₀).mp hg₀D
     obtain ⟨w₀, hw₀, hgw₀⟩ := (hΦ _).mp (hψ g₀ hg₀D)
     have hg₀u : b v₀ u = 1 := by
-      rcases zmod2_cases' (b v₀ u) with h0 | h1
+      rcases zmod2_cases (b v₀ u) with h0 | h1
       · exact absurd (hfix g₀ hg₀D ((hcomm hv₀ hu0 hgv₀ hu).mpr h0)) hg₀
       · exact h1
     have hw₀eq : w₀ = v₀ + u := by
@@ -109,7 +107,7 @@ theorem eq_one_or_eq_conj_of_fix_commute {G : Type} [Group G] {D : Set G}
       · exact h
     refine hext ψ (MulAut.conj d₀) fun g hg => ?_
     obtain ⟨v, hv, hgv⟩ := (hΦ g).mp hg
-    rcases zmod2_cases' (b v u) with h0 | h1
+    rcases zmod2_cases (b v u) with h0 | h1
     ·
       have hgd : g * d₀ = d₀ * g := (hcomm hv hu0 hgv hu).mpr h0
       rw [hfix g hg hgd, MulAut.conj_apply, ← hgd, mul_inv_cancel_right]
@@ -132,7 +130,7 @@ theorem eq_one_or_eq_conj_of_fix_commute {G : Type} [Group G] {D : Set G}
           exact ψ.injective.eq_iff
         have key : (b v v₀ = 0 ↔ b v (v₀ + u) = 0) := e1.symm.trans (e3.symm.trans e2)
         rw [map_add, h1] at key
-        rcases zmod2_cases' (b v v₀) with h0' | h1'
+        rcases zmod2_cases (b v v₀) with h0' | h1'
         · rw [h0', zero_add] at key
           exact one_ne_zero (key.mp rfl)
         · rw [h1'] at key

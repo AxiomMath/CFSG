@@ -7,6 +7,8 @@ public import CFSG.RankThree.GF2n.Smith81.OrthTensorNormSylow
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -238,7 +240,7 @@ theorem mem_omegaGroup_iff_exists_swEquiv {qU : QuadraticForm K (ι → K)}
     exact swEquiv_mem_omega hnd hμ h4 h k
   have hcardP : Nat.card (swHom μ).range = Nat.card K ^ 2 * (Nat.card K ^ 2 - 1) ^ 2 := by
     rw [← Nat.card_congr (MonoidHom.ofInjective (swHom_injective μ)).toEquiv, Nat.card_prod,
-      card_sl2]
+      card_specialLinear_two]
     have hq : 1 ≤ Nat.card K := Nat.one_le_iff_ne_zero.mpr Finite.card_pos.ne'
     ring
   have hidx := relIndex_omegaGroup qU hnd
@@ -258,12 +260,6 @@ end Omega
 section Normalize
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-omit [Finite K] in
-theorem eq_one_of_sq_eq_one {a : K} (h : a ^ 2 = 1) : a = 1 := by
-  have h2K : (2 : K) = 0 := CharTwo.two_eq_zero
-  have h3 : (a - 1) * (a - 1) = 0 := by linear_combination h + (1 - a) * h2K
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp h3)
 
 theorem exists_sqrt_det (h : Fin 3 → Mat2 K) (hu : ∀ i, IsUnit (h i).det) :
     ∃ r : Fin 3 → K, (∀ i, r i ≠ 0) ∧ ∀ i, (h i).det = r i * r i := by
@@ -315,13 +311,13 @@ theorem exists_sl_of_involution (h : Fin 3 → Mat2 K) (hu : ∀ i, IsUnit (h i)
     have h1 : (∏ i, (h i).det) ^ 2 = 1 := by
       rw [← Finset.prod_pow, Finset.prod_congr rfl fun i _ => hdet2 i, Finset.prod_pow, hprod,
         one_pow]
-    exact eq_one_of_sq_eq_one h1
+    exact CFSG.eq_one_of_sq_eq_one h1
   obtain ⟨r, hr0, hr⟩ := exists_sqrt_det h hu
   have hrprod : (∏ i, r i) = 1 := by
     have h1 : (∏ i, r i) ^ 2 = 1 := by
       rw [pow_two, ← Finset.prod_mul_distrib]
       simpa [← hr] using hdprod
-    exact eq_one_of_sq_eq_one h1
+    exact CFSG.eq_one_of_sq_eq_one h1
   refine ⟨fun i => (r i)⁻¹ • h i, fun i => ?_, ?_⟩
   · rw [det_inv_smul (hr0 i), hr i]
     field_simp [hr0 i]

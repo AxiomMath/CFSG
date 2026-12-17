@@ -77,23 +77,9 @@ private theorem reflectionWordProd_map_eq_of_mem
     have haO : a ∈ O := Finset.mem_toList.1 ha
     have hbO : b ∈ O := Finset.mem_toList.1 hb
     have hne : a ≠ b := fun e => hxy (by rw [e])
-    exact rootReflection_commute_of_iform_eq_zero (hθΦ a (hOroot a haO))
+    exact LieType.Chevalley.rootReflection_commute (hθΦ a (hOroot a haO))
       (hθΦ b (hOroot b hbO)) (by rw [hθ]; exact hOorth a haO b hbO hne)
   exact list_prod_map_eq_of_mem_iff hnd₁ hnd₂ hmem rootReflection hcomm
-
-private theorem corootPair_neg_left
-    {τ : Tag} {β : Fin τ.rank → ℤ}
-    (hβ : IsRoot τ β) (v : Fin τ.rank → ℤ) :
-    corootPair (-β) v = -corootPair β v := by
-  have h1 := corootPair_mul hβ v
-  have h2 := corootPair_mul (IsRoot.neg hβ) v
-  have hn : iform (-β) v = -iform β v := by
-    simp only [iform, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
-  have hnn : iform (-β) (-β) = iform β β := by
-    simp only [iform, Pi.neg_apply, neg_mul, mul_neg, neg_neg]
-  apply mul_right_cancel₀ (iform_self_pos_of_isRoot hβ).ne'
-  rw [neg_mul, h1, ← hnn, h2, hn]
-  ring
 
 theorem reflectionWordProd_mem_unionWeylGroup_of_mem
     {τ : Tag} {M : Type*} [CommGroup M]
@@ -204,7 +190,7 @@ theorem rootDiagUnit_coordTuple_mem_closure_of_orthogonal
       rw [Finset.prod_image (fun y _ z _ h => π.injective h)]
       refine Finset.prod_congr rfl fun β hβ => ?_
       rw [AddEquiv.symm_apply_apply, hπ_apply, hwneg β hβ,
-        corootPair_neg_left (hOroot β hβ) (Pi.single i 1), zpow_neg, inv_zpow]
+        StandardType.LayerCycCoroot.corootPair_neg_root (hOroot β hβ) (Pi.single i 1), zpow_neg, inv_zpow]
     have hd_inv : rootDiagUnit τ (coordTuple O (fun β => (c β)⁻¹)) = d⁻¹ := by
       rw [show d = rootDiagUnit τ (coordTuple O c) from rfl, rootDiagUnit_inv]
       congr 1

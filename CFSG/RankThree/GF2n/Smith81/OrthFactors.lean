@@ -252,7 +252,7 @@ theorem card_statedSL_two_lt_omega_minus_of_two_le {K : Type} [Field K] [Finite 
     (hq : 4 ≤ Nat.card K) :
     Nat.card K * (Nat.card K ^ 2 - 1) < Nat.card ↥(StatedOmega (StatedQuadMinus m K b c)) := by
   rcases (show m = 2 ∨ 3 ≤ m by omega) with rfl | h3
-  · have h := card_statedOmega_minus_eq_of_two_le (K := K) (m := 2) le_rfl hirr
+  · have h := Stroth80.endgK_card (K := K) (m := 2) le_rfl hirr
     have hQ : (4 : ℤ) ≤ (Nat.card K : ℤ) := by exact_mod_cast hq
     have hsub : ((Nat.card K ^ 2 - 1 : ℕ) : ℤ) = (Nat.card K : ℤ) ^ 2 - 1 := by
       have : 1 ≤ Nat.card K ^ 2 := Nat.one_le_pow _ _ (by omega)

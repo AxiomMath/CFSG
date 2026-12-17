@@ -9,6 +9,9 @@ public import CFSG.FeitThompson.Representations.VirtualCharacterIntegerCoefficie
 public import CFSG.FeitThompson.Representations.NormalInducedCharactersOrthogonal
 public import CFSG.FeitThompson.Representations.CentralLayerDegreeSquareDivisor
 public import CFSG.FeitThompson.Local.NormalComplementDerivedIntersection
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 

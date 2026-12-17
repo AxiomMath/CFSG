@@ -28,7 +28,7 @@ theorem bnFamily_PSU4_of_simple (h : SimpleStatement) :
     · exact (hodd (by rw [hk]; exact Nat.even_pow.2 ⟨even_two, by omega⟩)).elim
   let e : L ≃* L ⧸ center L :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
-  have hmL : LieModel L .PSU 4 2 f := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm
+  have hmL : LieModel L .PSU 4 2 f := LieModel.of_mulEquiv e.symm hm
   exact h G hnonab L f hf hL hZ hcore S hS hmL
 
 end CFSG.LocalAnalysis.EvenBN.U4

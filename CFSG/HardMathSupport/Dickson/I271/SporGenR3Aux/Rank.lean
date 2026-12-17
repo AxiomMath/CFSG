@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9.Elem
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -93,7 +94,7 @@ theorem sq_le_autOrderIn_of_rkAut {p : ℕ} (hp : p.Prime) {J B : Subgroup Y}
     calc x * (e' : Y) = x * e' * x⁻¹ * x := by group
       _ = e' * x := by rw [h3]
   have hsup : IsElemAbelian p (B ⊔ E') :=
-    GL83.PiGen.isElemAbelian_sup hBel hE'el (fun b hb z hz => hcomm b hb z hz)
+    IsElemAbelian.sup_of_commute hBel hE'el (fun b hb z hz => hcomm b hb z hz)
   have hBE : B ⊔ E' = B := hB.2.2 _ le_top hsup le_sup_left
   have hE'B : E' ≤ B := le_sup_right.trans hBE.le
   have h1 := Subgroup.relIndex_mul_card (H := Subgroup.centralizer (J : Set Y)) (K := E')

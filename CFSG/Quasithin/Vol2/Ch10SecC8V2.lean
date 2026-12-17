@@ -45,7 +45,7 @@ omit [Finite G] in
 theorem mem_V2_iff {t : G} (ht : t ∈ T) (x : G) :
     x ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ ↔ t * x * t⁻¹ ∈ fsuUL T L I := by
   rw [← SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht)]
-  exact SecA.mem_conjugate_iff
+  exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate
 
 theorem exists_V2_data (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     (h38 : QuasithinUnique.Vol2Native.A38ForSQTKCat) (hyp : Hyp10 G T L I) (h1011 : Stmt10_1_1)
@@ -74,7 +74,7 @@ theorem exists_V2_data (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
         A ≤ autOn (CFSG.conjugate L t) (⁅fsuVM T L I, CFSG.conjugate L t⁆) →
           IsElemAbelian2 A → Nat.card A ≤ 4) := by
   have hW := mem_V2_iff (L := L) (I := I) ht
-  have hX : ∀ x, x ∈ CFSG.conjugate L t ↔ t * x * t⁻¹ ∈ L := fun x => SecA.mem_conjugate_iff
+  have hX : ∀ x, x ∈ CFSG.conjugate L t ↔ t * x * t⁻¹ ∈ L := fun x => ASVolI.ChIJK.burnsideI2BN_mem_conjugate
   have hXT : ∀ x, x ∈ T ⊓ CFSG.conjugate L t ↔ t * x * t⁻¹ ∈ T ⊓ L := by
     intro x
     rw [Subgroup.mem_inf, Subgroup.mem_inf, hX]
@@ -115,7 +115,7 @@ theorem exists_V2_data (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
   refine ⟨D₂, fun γ => ?_, ?_, ?_, fun a ha ha1 ha2 => ?_, fun A hA hAel => ?_⟩
   · rw [hD₂ γ, hGT, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
     exact hD γ
-  · rw [hG, fixV_map_congr, hfix1, hZmap]
+  · rw [hG, H11P.fixV_map_congr, hfix1, hZmap]
   · rw [hZmap, Subgroup.card_map_of_injective e.injective, hZc1]
   · rw [hG] at ha
     obtain ⟨a', ha', rfl⟩ := ha
@@ -127,7 +127,7 @@ theorem exists_V2_data (h37 : QuasithinUnique.Vol2Native.A37ForSQTKCat)
     have hz : Subgroup.zpowers ((MulAut.congr e).toMonoidHom a') =
         (Subgroup.zpowers a').map (MulAut.congr e).toMonoidHom :=
       (MonoidHom.map_zpowers _ _).symm
-    rw [hz, commV_map_congr, fixV_map_congr, h1]
+    rw [hz, H13.commV_map_congr, H11P.fixV_map_congr, h1]
     refine ⟨rfl, ?_⟩
     rw [Subgroup.card_map_of_injective e.injective, h2]
   · have hA' : A.map (MulAut.congr e).symm.toMonoidHom ≤ autOn L (fsuUL T L I) := by

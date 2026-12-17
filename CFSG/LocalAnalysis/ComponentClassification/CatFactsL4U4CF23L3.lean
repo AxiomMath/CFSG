@@ -196,7 +196,7 @@ theorem cf23InnerFusionFor_PSL3 :
   obtain ⟨p, f, hp, hp2, hf, hM⟩ := hτ
   have := hN
   obtain ⟨-, K, _, _, hK, ⟨φ₀⟩⟩ :=
-    LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hM
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hM
   let φ : N ≃* projectiveSL 3 K :=
     φ₀.trans ((projectiveSpecialLinearGroupEquivStatedProj 3 K).symm.trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 K))
@@ -211,7 +211,7 @@ theorem cf23InnerFusionFor_PSL3 :
       Nonempty (↥J ⧸ center ↥J ≃* alternatingGroup (Fin 7)) := by
     rcases hsm with ⟨p', f', -, hp'2, -, -, hm⟩ | h7
     · exact Or.inl ⟨p', f', hp'2,
-        LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hm⟩
+        HarrisLit.T1.F3FG.lieModel_classical (by decide) hm⟩
     · exact Or.inr h7
   obtain ⟨B, hB, hρa⟩ := l3_graph_form hα hp hp2 hf hK hinj hL₁ hsrc hZ
   exact concl_of_coset hα hJN hJα hZ (l3_coset_fusion hk2 φ hinj hρW hB hρa)

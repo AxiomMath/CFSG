@@ -2,6 +2,8 @@ module
 
 public import CFSG.Open.Defs
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95NonAbFactors
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,36 +15,6 @@ open scoped commutatorElement
 section Lift
 
 variable {A B : Type*} [Group A] [Group B]
-
-theorem comm_le_of_le {G : Type*} [Group G] {X P R : Subgroup G} (hP : P ≤ X) (hR : R ≤ X) :
-    ⁅P, R⁆ ≤ X := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have := X.mul_mem (X.mul_mem (X.mul_mem (hP ha) (hR hb)) (X.inv_mem (hP ha))) (X.inv_mem (hR hb))
-  simpa [commutatorElement_def] using this
-
-theorem commutator_self_eq_of_simple (Sg : Subgroup B) [IsSimpleGroup Sg]
-    (hnab : ∃ a b : Sg, a * b ≠ b * a) : ⁅Sg, Sg⁆ = Sg := by
-  have hle : ⁅Sg, Sg⁆ ≤ Sg := comm_le_of_le le_rfl le_rfl
-  have hn : Sg ≤ normalizer ((⁅Sg, Sg⁆ : Subgroup B) : Set B) := normalizer_commutator_ge_left Sg Sg
-  rcases eq_bot_or_eq_of_simple (N := Sg) (T := Sg) (A := ⁅Sg, Sg⁆) hle le_rfl hn with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have : ⁅(a : B), (b : B)⁆ ∈ ⁅Sg, Sg⁆ := Subgroup.commutator_mem_commutator a.2 b.2
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-    exact Subtype.ext this
-  · exact h
-
-theorem center_eq_bot_of_simple {T : Type*} [Group T] [IsSimpleGroup T]
-    (hnab : ∃ a b : T, a * b ≠ b * a) : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    apply hab
-    have ha : a ∈ Subgroup.center T := by rw [h]; trivial
-    exact ((Subgroup.mem_center_iff.1 ha) b).symm
 
 theorem mem_normalizer_commutator_self {G : Type*} [Group G] {g : G} {K : Subgroup G}
     (hg : g ∈ normalizer (K : Set G)) : g ∈ normalizer ((⁅K, K⁆ : Subgroup G) : Set G) := by
@@ -108,7 +80,7 @@ theorem exists_component_lift (π : A →* B) (hπ : Function.Surjective π) (Γ
     rcases eq_bot_or_eq_of_simple (N := Sg) (T := Sg) (A := ⁅Γ.map π, Sg⁆) hle le_rfl hn with h | h
     · exact absurd h hΓS
     · exact h
-  have hSperf : ⁅Sg, Sg⁆ = Sg := commutator_self_eq_of_simple Sg hnab
+  have hSperf : ⁅Sg, Sg⁆ = Sg := Quasithin.H13.F431.TwoF4.commutator_eq_self_of_simple Sg hnab
   let P : Subgroup A → Prop := fun K =>
     K ≤ A₁ ∧ Γ ≤ normalizer (K : Set A) ∧ W₁ ≤ normalizer (K : Set A) ∧ K.map π = Sg
   have hP₀ : P A₁ := by
@@ -118,7 +90,7 @@ theorem exists_component_lift (π : A →* B) (hπ : Function.Surjective π) (Γ
     ⟨A₁, hP₀⟩
   have hKcent : ∀ k ∈ K, ∀ z ∈ Z, k * z = z * k := fun k hk z hz => hA₁cent k (hKA₁ hk) z hz
   have hKperf : ⁅K, K⁆ = K := by
-    have hle : ⁅K, K⁆ ≤ K := comm_le_of_le le_rfl le_rfl
+    have hle : ⁅K, K⁆ ≤ K := Subgroup.commutator_le_of_le le_rfl le_rfl
     refine le_antisymm hle (hKmin (y := ⁅K, K⁆) ⟨hle.trans hKA₁, ?_, ?_, ?_⟩ hle)
     · exact fun g hg => mem_normalizer_commutator_self (hKΓ hg)
     · exact fun g hg => mem_normalizer_commutator_self (hKW₁ hg)
@@ -165,7 +137,7 @@ theorem exists_component_lift (π : A →* B) (hπ : Function.Surjective π) (Γ
             rw [this]
           _ = ⁅l₁, l₂⁆ := by group
       rw [this]
-      exact (comm_le_of_le (X := ⁅Γ, K⁆) le_rfl le_rfl) (Subgroup.commutator_mem_commutator hl₁ hl₂)
+      exact (Subgroup.commutator_le_of_le (K := ⁅Γ, K⁆) le_rfl le_rfl) (Subgroup.commutator_mem_commutator hl₁ hl₂)
     rw [hKperf] at hKK
     exact hKK
   have hKW₁' : K ≤ W₁ := hKA₁.trans hA₁W₁
@@ -205,7 +177,7 @@ theorem exists_component_lift (π : A →* B) (hπ : Function.Surjective π) (Γ
         intro s
         obtain ⟨k', rfl⟩ := hρsurj s
         rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.1 hk) k']
-      rw [center_eq_bot_of_simple hnab, Subgroup.mem_bot] at hc
+      rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab, Subgroup.mem_bot] at hc
       exact hc
   let e : (↥K ⧸ Subgroup.center ↥K) ≃* ↥Sg :=
     (QuotientGroup.quotientMulEquivOfEq hρker).symm.trans

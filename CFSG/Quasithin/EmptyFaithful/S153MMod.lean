@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Background.F918P3
 public import CFSG.Quasithin.Background.F9Eighteen
 public import CFSG.Quasithin.Background.InternalSecISec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,26 +21,6 @@ section Mod
 attribute [local instance] commGroupOfFact
 
 variable {G : Type} [Group G]
-
-theorem modMk_eq_one_iff {W U : Subgroup G} (hUW : U ≤ Subgroup.normalizer (W : Set G)) {a : G}
-    (ha : a ∈ U) : modMk hUW a ha = 1 ↔ a ∈ W := by
-  constructor
-  · intro h
-    have h1 : secMk (Subgroup.normalizer (W : Set G)) W ⟨a, hUW ha⟩ = 1 :=
-      congrArg Subtype.val h
-    exact secMk_eq_one_iff.mp h1
-  · intro h
-    exact Subtype.ext (secMk_eq_one_iff.mpr h)
-
-theorem modMk_eq_modMk_iff {W U : Subgroup G} (hUW : U ≤ Subgroup.normalizer (W : Set G)) {a b : G}
-    (ha : a ∈ U) (hb : b ∈ U) : modMk hUW a ha = modMk hUW b hb ↔ a⁻¹ * b ∈ W := by
-  constructor
-  · intro h
-    have h1 : secMk (Subgroup.normalizer (W : Set G)) W ⟨a, hUW ha⟩ =
-        secMk (Subgroup.normalizer (W : Set G)) W ⟨b, hUW hb⟩ := congrArg Subtype.val h
-    exact secMk_eq_secMk_iff.mp h1
-  · intro h
-    exact Subtype.ext (secMk_eq_secMk_iff.mpr h)
 
 theorem modMk_conj_eq_iff {W U : Subgroup G} (hUW : U ≤ Subgroup.normalizer (W : Set G)) {x u : G}
     (hu : u ∈ U) (hxu : x * u * x⁻¹ ∈ U) :
@@ -111,7 +93,7 @@ theorem isQuasisimple_subgroupOf {H K : Subgroup G} (hKH : K ≤ H)
   let e : ↥(K.subgroupOf H) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKH
   have h1 : (CFSG.pCore 2 ↥(K.subgroupOf H)).map e.toMonoidHom = (pCoreOf 2 K).subgroupOf K := by
     rw [CFSG.LieType.BorelTits.map_pCore_mulEquiv (r := 2) e]
-    exact (map_subtype_subgroupOf' (CFSG.Open.pCore 2 K)).symm
+    exact (map_subtype_subgroupOf_eq (CFSG.Open.pCore 2 K)).symm
   have hn : ((pCoreOf 2 K).subgroupOf K).Normal := inferInstance
   let f := QuotientGroup.congr (CFSG.pCore 2 ↥(K.subgroupOf H)) ((pCoreOf 2 K).subgroupOf K) e h1
   exact CFSG.LocalCores.isQuasisimple_of_mulEquiv f.symm hq
@@ -136,11 +118,6 @@ theorem exists_two_pow_mem {H K T : Subgroup G} (hH : H = K ⊔ T) (hT : IsPGrou
   intro y
   obtain ⟨e, he⟩ := InternalSec.two_of_sup hT hTK (y : G) (hH ▸ y.2)
   exact ⟨e, Subgroup.mem_subgroupOf.mpr (by simpa using he)⟩
-
-omit [Finite G] in
-theorem normal_subgroupOf_of_le {H K : Subgroup G} (hKH : K ≤ H)
-    (hHK : H ≤ Subgroup.normalizer (K : Set G)) : (K.subgroupOf H).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).2 hHK
 
 omit [Finite G] in
 theorem not_forall_comm_of_ne {W : Subgroup G}

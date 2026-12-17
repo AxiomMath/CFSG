@@ -8,6 +8,8 @@ public import CFSG.ClassicalInvolution.AschTight.S19QF2b
 public import CFSG.ClassicalInvolution.AschTight.S1911P3e
 public import CFSG.ClassicalInvolution.AschTight.S1911P3h
 public import CFSG.ClassicalInvolution.Asc77.AscT7XFin
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -73,7 +75,7 @@ theorem not_layer_g2d4 [IsSimpleGroup G]
     ⟨hzK₀, C.hs.hz.ne_one, C.hs.hz.sq, fun y hy hy2 =>
       eq_one_or_eq_of_mem_exactCore C.K_classical hp hq hy hy2⟩
   have hKbuniq : IsUniqueInvolution Kb (mk zY) :=
-    Disconnected.AschTight.S1911.isUniqueInvolution_map_mk
+    Q3.TL4.isUniqueInvolution_map_mk
       (CFSG.ComponentClassification.OddCore.odd_card _)
       (Disconnected.AschTight.S1911.isUniqueInvolution_subgroupOf hK₀uniq hK₀Y)
   obtain ⟨F₁, hF₁, hF₁fin, hF₁odd, ⟨e₁⟩⟩ :=
@@ -127,7 +129,7 @@ theorem not_layer_g2d4 [IsSimpleGroup G]
     rw [Subgroup.mem_center_iff]
     intro y
     exact hall y x
-  have hconjinj := Disconnected.AschTight.S19Q.conj_injective_of_simple hnab
+  have hconjinj := conj_injective_of_nonab hnab
   obtain ⟨-, -, hFGiii⟩ := Disconnected.AschTight.S19G.factFG0 p f hp hq (↥Y ⧸ O) _ (D.tag i)
     (D.rank i) (D.exp i) ht'' ⟨M⟩ Kb hKbΦ (mk zY) hKbuniq
   obtain ⟨F, hF, hFt, ⟨eC⟩⟩ := Disconnected.AschTight.S19G.factFG0C p f hp hq (↥Y ⧸ O) _
@@ -148,7 +150,7 @@ theorem not_layer_g2d4 [IsSimpleGroup G]
     obtain ⟨k, hk⟩ := C.D.F.ρ'.hRK.2.1 ⟨C.D.x₂, hx₂R⟩
     exact ⟨k, congrArg Subtype.val hk⟩
   have hφ2 : IsPGroup 2 (Subgroup.zpowers φ) := by
-    rw [Disconnected.AschTight.S19Q.isPGroup_zpowers_iff_exists_pow]
+    rw [isPGroup_zpowers_iff]
     refine ⟨n₂, ?_⟩
     have h1 : (⟨C.D.x₂, hx₂N⟩ : ↥(Subgroup.normalizer (Y : Set G))) ^ 2 ^ n₂ = 1 :=
       Subtype.ext (by simpa using hn₂)
@@ -334,7 +336,7 @@ theorem not_layer_g2d4 [IsSimpleGroup G]
   set dd := dEl C.D C.c with hdd
   have hdW : dd ∈ W := dEl_mem C.D C.c
   have hd2 : IsPGroup 2 (Subgroup.zpowers dd) := by
-    rw [Disconnected.AschTight.S19Q.isPGroup_zpowers_iff_exists_pow]
+    rw [isPGroup_zpowers_iff]
     refine ⟨2, ?_⟩
     have h1 := dEl_sq C.D C.hc hZ
     rw [C.hz] at h1

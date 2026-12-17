@@ -10,6 +10,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.Sec14.Concrete
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.RankThree.PartTwo.KFacts.KS14Orders
 
 public section
 
@@ -73,49 +75,6 @@ private theorem res1B203_isSimpleGroup {X : Type} [Group X]
       CFSG.Sporadic.Mathieu.fam_m22_simplicity.2.2
     exact e.isSimpleGroup
 
-private theorem res1B203_card {X : Type} [Group X]
-    (hQ : Nonempty (X ≃* alternatingGroup (Fin 7)) ∨
-      Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.M22)) :
-    Nat.card X = 2520 ∨ Nat.card X = 443520 := by
-  rcases hQ with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
-  · left
-    rw [Nat.card_congr e.toEquiv]
-    exact KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1
-  · right
-    rw [Nat.card_congr e.toEquiv]
-    exact KFacts.KS14.card_nativeM22
-
-private theorem res1B203_not_isoLThreePi {X : Type} [Group X]
-    (hQ : Nonempty (X ≃* alternatingGroup (Fin 7)) ∨
-      Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.M22)) (p e : ℕ) [Fact p.Prime] :
-    ¬ Sec4.IsoLThreePi X p e := by
-  rcases res1B203_card hQ with h | h
-  · exact Proof1514.not_isoLThreePi_of_card_2520 h p e
-  · exact KFacts.KS14.not_isoLThreePi_of_card h
-      (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) KFacts.KS14.checkSL_m22)
-      (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) KFacts.KS14.checkSU_m22) p e
-
-private theorem res1B203_not_isLThreeEpsAt {X : Type} [Group X]
-    (hQ : Nonempty (X ≃* alternatingGroup (Fin 7)) ∨
-      Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.M22)) (p f : ℕ) [Fact p.Prime] :
-    ¬ IsLThreeEpsAt X p f := by
-  rcases res1B203_card hQ with h | h
-  · exact KFacts.KS14.not_isLThreeEpsAt_of_card h
-      (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) Proof1514.checkSL_a7)
-      (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) Proof1514.checkSU_a7) p f
-  · exact KFacts.KS14.not_isLThreeEpsAt_of_card h
-      (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) KFacts.KS14.checkSL_m22)
-      (KFacts.KS14.forall_of_forall_lt (by norm_num) (by norm_num) KFacts.KS14.checkSU_m22) p f
-
-private theorem res1B203_not_j2 {X : Type} [Group X]
-    (hQ : Nonempty (X ≃* alternatingGroup (Fin 7)) ∨
-      Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.M22)) :
-    ¬ Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2) := by
-  rintro ⟨e⟩
-  have h := Nat.card_congr e.toEquiv
-  rw [KFacts.KS14.card_nativeJ2] at h
-  rcases res1B203_card hQ with h' | h' <;> omega
-
 end Types
 
 theorem res1_b155_eq_bot
@@ -133,7 +92,7 @@ theorem res1_b155_eq_bot
   have hD0 := hR.toSec13Data
   have h3L : 3 ∣ Nat.card L := by
     refine Proof1515.three_dvd_card_of_thetaQuot ?_
-    rcases res1B203_card hQ with hc | hc <;> rw [hc] <;> norm_num
+    rcases Sylow155R1.res1340_card hQ with hc | hc <;> rw [hc] <;> norm_num
   have hQ' : ∀ {c' : G} {L' : Subgroup G}, Subgroup.zpowers c' ∈ omegaA A → L' ∈ lA A c' →
       Nonempty (↥L' ⧸ aschbacherSolvableCore 3 ↥L' ≃* alternatingGroup (Fin 7)) ∨
         Nonempty (↥L' ⧸ aschbacherSolvableCore 3 ↥L' ≃* CFSG.Blueprint.NativeSporadic.M22) := by
@@ -189,26 +148,26 @@ theorem res1_b155_eq_bot
       · exact φ.isSimpleGroup
       · exact φ.isSimpleGroup
       · have := hp
-        exact (res1B203_not_isoLThreePi (hQ' hc' hL') p (f * e') hiso).elim
-      · exact (res1B203_not_j2 (hQ' hc' hL') ⟨φ⟩).elim
+        exact (Sylow155R1.res1340_not_isoLThreePi (hQ' hc' hL') p (f * e') hiso).elim
+      · exact (Sylow155R1.res1340_not_j2 (hQ' hc' hL') ⟨φ⟩).elim
     ·
       obtain ⟨c', d, L', hc', hL', ⟨φ⟩, -⟩ := h3
-      exact (res1B203_not_j2 (hQ' hc' hL') ⟨φ⟩).elim
+      exact (Sylow155R1.res1340_not_j2 (hQ' hc' hL') ⟨φ⟩).elim
     ·
       obtain ⟨-, -, hW⟩ := h4
       exact (Proof1511Point.not_wStarS4_of_le_normalizer hR.isE27 hD0.mem_A hD0.ne_one hN
         hW).elim
     ·
       obtain ⟨c', hcA, L', n, m, hc', hL', -, -, -, -, -, -, hε, -⟩ := h5
-      exact (res1B203_not_isLThreeEpsAt (hQ' hc' hL') 2 (n * m) hε).elim
+      exact (Sylow155R1.res1340_not_isLThreeEpsAt (hQ' hc' hL') 2 (n * m) hε).elim
     ·
       obtain ⟨-, ⟨c', L', hc', hL', ⟨φ⟩⟩, -⟩ := h6
-      exact (res1B203_not_j2 (hQ' hc' hL') ⟨φ⟩).elim
+      exact (Sylow155R1.res1340_not_j2 (hQ' hc' hL') ⟨φ⟩).elim
     ·
       obtain ⟨a₁, a₂, L₁, L₂, J₁, J₂, p₁, f₁, e₁, p₂, f₂, e₂, hp₁, hp₂, hΩ₁, -, hL₁, -, -, -, -,
         -, -, -, -, -, -, -, -, hiso, -⟩ := h7
       have := hp₁
-      exact (res1B203_not_isoLThreePi (hQ' hΩ₁ hL₁) p₁ (f₁ * e₁) hiso).elim
+      exact (Sylow155R1.res1340_not_isoLThreePi (hQ' hΩ₁ hL₁) p₁ (f₁ * e₁) hiso).elim
   have hO2M : CFSG.Open.pCoreOf 2 X ≤ pPrimeCoreOf 3 M := by
     refine Sec14.le_pPrimeCoreOf ?_ ?_ ?_
     · exact (CFSG.LieType.BorelTits.pCoreOf_le 2 X).trans hXM
@@ -250,7 +209,7 @@ theorem res1_b155_eq_bot
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp
       (Sec14.coprime_card_pPrimeCoreOf 3 M) (h3.trans (Subgroup.card_dvd_of_le hBle))
   have hB1 : oPrimeResidualOf 3 (b155 A M X) = ⊥ :=
-    Sec16.oPrimeResidualOf_three_eq_bot_of_not_dvd hB3
+    Sec17.Proof176Steps.oPrimeResidualOf_eq_bot hB3
   have hBB : oPrimeResidualOf 3 (b155 A M X) = b155 A M X :=
     Sec14.oPrimeResidualOf_eq_of_le (Sec14.oPrimeResidualOf_le_self 3 _) fun x hx k hk => by
       show x ∈ oPrimeResidualOf 3 (u155 A M X)

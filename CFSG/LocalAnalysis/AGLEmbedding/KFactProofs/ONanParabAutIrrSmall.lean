@@ -7,6 +7,9 @@ public import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FU3Card
 import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.LinModelAut
+import CFSG.Adapters.StatedPSLTwoSeven
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -176,12 +179,6 @@ section Unitary
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   CFSG.ClassicalGroups.UnitaryFlag
 
-theorem exists_equiv_primeFormP_gen {Y : Type} [Group Y] {n p f : ℕ}
-    (h : StatedClassicalModel Y .PSU n p f) :
-    ∃ (K : Type) (_ : Field K) (hU : UnitaryFieldData p f K), ¬(n = 3 ∧ p ^ f = 2) ∧
-      3 ≤ n ∧ Nonempty (Y ≃* primeFormP hU ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) :=
-  CFSG.HardMathSupport.Timmesfeld.Tables.T1b.exists_mulEquiv_primeFormP h
-
 theorem card_unitaryPSU_three_mul_gcd {p f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData p f K) :
     Nat.card (unitaryPSU h 3) * Nat.gcd 3 (p ^ f + 1) =
@@ -198,7 +195,7 @@ theorem false_of_psu_three_three {Y : Type} [Group Y] [Finite Y]
     (hyU : y ∈ Subgroup.normalizer (U : Set (MulAut Y))) (hyr : ∃ a : ℕ, y ^ r ^ a = 1) :
     False := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨K, _, hU3, hq, hn3, ⟨e⟩⟩ := exists_equiv_primeFormP_gen h
+  obtain ⟨K, _, hU3, hq, hn3, ⟨e⟩⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_mulEquiv_primeFormP h
   obtain ⟨⟨eP⟩, -, -, hOutT, -⟩ := unitary_full_diagonal_outer_order hU3 hn3 hq
   have hOut : Nat.card (Outer Y) = 2 := by
     obtain ⟨⟨e', -⟩, -⟩ := (CFSG.LocalAnalysis.ComponentInitial.outer_isomorphism e)
@@ -303,14 +300,6 @@ end Unitary
 
 section Final
 
-theorem five_le_of_prime {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (hr3 : r ≠ 3) : 5 ≤ r := by
-  have h2 := hr.two_le
-  by_contra hlt
-  interval_cases r
-  · exact hr2 rfl
-  · exact hr3 rfl
-  · exact absurd hr (by norm_num)
-
 theorem yLevelIrrOn_small : YLevelIrrOn IsSmallTwo := by
   intro Y _ _ hC hinj p r hp hp2 hr hr2 hr3 hrp S₀ J hJ hcyc U Z y hU hZ hirr hrel hpow hyU hUJ
     hyJ hyr
@@ -319,14 +308,14 @@ theorem yLevelIrrOn_small : YLevelIrrOn IsSmallTwo := by
   · rcases hd with ⟨q, hq7, hd1⟩ | ⟨q, hq3, hd1⟩
     ·
       obtain rfl : idx = .A 1 q := hd1
-      have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+      have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       have hpe : q.p = 7 ∧ q.exponent = 1 := by
         have h7 : q.p ^ q.exponent = 7 := by rw [← TauCeti.PrimePower.card_def]; exact hq7
         exact (Nat.Prime.pow_eq_iff (by norm_num)).1 h7
       rw [hpe.1, hpe.2] at h
       have h2 : StatedClassicalModel Y .PSL 3 2 1 :=
-        CFSG.QuasithinUnique.Vol2Native.L239.statedClassicalModel_psl_three_two_of_psl_two_seven h
-      exact false_of_two hinj (twoHub_of_model_psl h2) hp hr (five_le_of_prime hr hr2 hr3)
+        Open.StatedAPI.statedClassicalModel_psl_three_two_of_psl_two_seven h
+      exact false_of_two hinj (twoHub_of_model_psl h2) hp hr (Nat.Prime.five_le_of_ne_two_of_ne_three hr hr2 hr3)
         (outPTwoGen_psl h2 hp hp2) (outPInner_psl_two h2 hr hr2) S₀ hJ hcyc hU hZ hirr hrel hpow
         hyU hUJ hyJ hyr
     ·

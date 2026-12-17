@@ -15,10 +15,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 section Gen
 
-theorem omegaGen_oddQuotientFamily3 {Y : Type} [Group Y] {Λ : Set (Subgroup Y)}
-    (hgen : omegaGen Λ = ⊤) : omegaGen (oddQuotientFamily Λ) = ⊤ :=
-  CFSG.ClassicalInvolution.Asc77.omegaGen_oddQuotientFamily hgen
-
 end Gen
 
 section Convert
@@ -50,7 +46,7 @@ variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G
 
 theorem omegaGen_layerFam3 (hs : AscStand3 Ω K) (hc2 : IsPGroup 2 (Subgroup.zpowers c))
     (hne : (tqMembers3 Ω c).Nonempty) : omegaGen (layerFam3 Ω c) = ⊤ :=
-  omegaGen_oddQuotientFamily3 (Λ := exactPair3 Ω c)
+  Asc77.omegaGen_oddQuotientFamily (Λ := exactPair3 Ω c)
     (inClass3_exactPair3 (inClass3_of_stand3 hs) hc2 hne).generated
 
 theorem layerTransSect3 (hs : AscStand3 Ω K) (hc2 : IsPGroup 2 (Subgroup.zpowers c))

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.Od
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddReeOuterJT
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddReeOuterFix
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddReeOuterTools
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -11,33 +13,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven
 
 open Subgroup
 open scoped commutatorElement
-
-private lemma conjNormal_not_mem_inner {A : Type} [Group A] {L : Subgroup A} [L.Normal]
-    (hCL : centralizer (L : Set A) = ⊥) {d : A} (hdL : d ∉ L) :
-    (MulAut.conjNormal d : MulAut ↥L) ∉
-      CFSG.ComponentClassification.OuterAutomorphisms.inner ↥L := by
-  rintro ⟨y, hy⟩
-  have hcomm : ∀ x : ↥L, (x : A) * ((y : A)⁻¹ * d) = ((y : A)⁻¹ * d) * (x : A) := by
-    intro x
-    have h := congrArg (fun (f : MulAut ↥L) => ((f x : ↥L) : A)) hy
-    simp only [MulAut.conj_apply, MulAut.conjNormal_apply, Subgroup.coe_mul,
-      Subgroup.coe_inv] at h
-    calc (x : A) * ((y : A)⁻¹ * d)
-        = (y : A)⁻¹ * ((y : A) * (x : A) * (y : A)⁻¹) * d := by group
-      _ = (y : A)⁻¹ * (d * (x : A) * d⁻¹) * d := by rw [h]
-      _ = ((y : A)⁻¹ * d) * (x : A) := by group
-  have hz : ((y : A)⁻¹ * d) ∈ centralizer (L : Set A) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    exact hcomm ⟨w, hw⟩
-  rw [hCL, Subgroup.mem_bot] at hz
-  apply hdL
-  have hd : d = (y : A) := by
-    calc d = (y : A) * ((y : A)⁻¹ * d) := by group
-      _ = (y : A) * 1 := by rw [hz]
-      _ = (y : A) := mul_one _
-  rw [hd]
-  exact y.2
 
 private lemma eq_or_eq_seven_mul {d e f : ℕ} (hd : 3 ≤ d) (hf : f = 7 * d)
     (hde : d ∣ e) (hef : e ∣ f) : e = d ∨ e = 7 * d := by
@@ -144,7 +119,7 @@ theorem uc2_10_7OddReeSevenOuter_holds :
     rw [hKdef]
     show (M.subgroupOf L).index = M.index
     rw [show (M.subgroupOf L).index = M.relIndex L from rfl,
-      ← CFSG.AGLEmbedding.relIndex_sup_left_eq_of_normal L M, hLM,
+      ← ABGLocalTools.relIndex_sup_eq_relIndex_of_normal L M, hLM,
       Subgroup.relIndex_top_right]
   have hM7 : ¬ 7 ∣ M.index := by
     have hBpg : IsPGroup 7 B := IsPGroup.of_card (n := 1) (by simpa using hB7)

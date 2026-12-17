@@ -37,6 +37,7 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.StatementsGraphField
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -84,7 +85,7 @@ theorem ggSmallThreeRank_not_small_of_elemAbelian
       Subgroup.map_bot]
   have hconj : Function.Injective (MulAut.conj : R →* MulAut R) := by
     exact (MonoidHom.ker_eq_bot_iff _).mp (by
-      rw [CFSG.GroupTheory.ker_conj_eq_center, hZR])
+      rw [LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, hZR])
   have hρ : Function.Injective ρ := by
     intro x y hxy
     exact e.injective (hconj (show MulAut.conj (e x) = MulAut.conj (e y) from hxy))
@@ -123,7 +124,7 @@ theorem not_ggHasLabel_of_elemAbelian_of_labelAll_bound
       Subgroup.map_bot]
   have hconj : Function.Injective (MulAut.conj : R →* MulAut R) := by
     exact (MonoidHom.ker_eq_bot_iff _).mp (by
-      rw [CFSG.GroupTheory.ker_conj_eq_center, hZR])
+      rw [LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, hZR])
   have hρ : Function.Injective ρ := by
     intro x y hxy
     exact e.injective (hconj (show MulAut.conj (e x) = MulAut.conj (e y) from hxy))
@@ -218,7 +219,7 @@ theorem ggSmallThreeRank_linear_rank_three_of_elemAbelian
     have hconj : Function.Injective
         (MulAut.conj : unitaryPSU hU 3 →* MulAut (unitaryPSU hU 3)) := by
       exact (MonoidHom.ker_eq_bot_iff _).mp (by
-        rw [CFSG.GroupTheory.ker_conj_eq_center, hZ])
+        rw [LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, hZ])
     have hcardF : Nat.card F = Nat.card E := by
       rw [show Nat.card F = Nat.card A from Subgroup.card_map_of_injective
         (K := A) (f := (MulAut.conj : unitaryPSU hU 3 →* MulAut (unitaryPSU hU 3))) hconj]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog516CL4Tool
 public import CFSG.LieType.Steinberg.CentralExt.Model
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorAut
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorBasic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -49,11 +50,6 @@ theorem frameHom_fixed {G : Type*} [Group G] (e : Y ⧸ center Y ≃* projective
       (D : Matrix (Fin 4) (Fin 4) K) = (D : Matrix (Fin 4) (Fin 4) K) * (φ g)) :
     ∀ g, barAut α (frameHom e P φ g) = frameHom e P φ g := fun g =>
   barAut_symm_fixed e α hα' (fixed_of_frame hAP (φ g) (hφ g))
-
-theorem range_perfect {G H : Type*} [Group G] [Group H] [Group.IsPerfect G] (ρ : G →* H) :
-    ⁅ρ.range, ρ.range⁆ = ρ.range := by
-  rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← commutator_def,
-    Group.IsPerfect.commutator_eq_top]
 
 theorem z4z2_of_iso {L₁ L₂ : Type*} [Group L₁] [Group L₂] [Finite L₂] (τ : L₁ ≃* L₂)
     {G : Type*} [Group G] (ρ : G →* L₂) {x w : L₁} {gx gw : G} (hx : ρ gx = τ x)

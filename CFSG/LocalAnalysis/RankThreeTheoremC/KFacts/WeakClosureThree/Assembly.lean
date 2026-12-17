@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.Center
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.Nonabelian
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3KFacts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.FamilyTools
+import CFSG.Shared.Open.LocalVocabulary_9
 
 public section
 
@@ -52,7 +53,7 @@ theorem kFactWeakClosureOmega3_of_dich (hWC : KFactWeakClosure) (hI : GL83.I_7_1
   obtain ⟨S, hS⟩ := exists_sylow_map_subtype K Q hKQ
   have hSmem := mem_sylow_iff K (Q : Subgroup X) (S : Subgroup ↥K) hS
   have h3 : 3 ≤ CFSG.Open.pRank 3 (Q : Subgroup X) :=
-    le_pRank_of_elemAbelian (by norm_num) hEQ hEab hEcard
+    le_pRank_of_isElemAbelian' (by norm_num) hEQ hEab hEcard
   have h2 : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup ↥K) :=
     two_le_pRank_of_I713 hI Nat.prime_three (by norm_num) K hKs hKnab hKcat hKc h3
   by_cases hab : IsMulCommutative (S : Subgroup ↥K)

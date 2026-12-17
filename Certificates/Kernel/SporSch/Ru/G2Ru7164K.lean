@@ -7,6 +7,8 @@ import CFSG.Certificates.Kernel.Common.Harness
 meta import CFSG.Quasithin.Vol2.KGFactG2RuInputs
 import CFSG.Certificates.Kernel.Common.Eval
 meta import CFSG.Certificates.Kernel.Common.Eval
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_3
 
 namespace CertificateChecks.KernelSporSch.G2Ru7164
 
@@ -149,28 +151,6 @@ theorem eq_of_all {n : Nat} {f g : Nat → Nat} (h : (List.range n).all (fun k =
     {k : Nat} (hk : k < n) : f k = g k :=
   Nat.eq_of_beq_eq_true (List.all_eq_true.1 h k (List.mem_range.2 hk))
 
-theorem all_congr' {n : Nat} {f g : Nat → Bool} (h : ∀ k < n, f k = g k) :
-    (List.range n).all f = (List.range n).all g := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
-  constructor
-  · intro H k hk
-    rw [← h k (List.mem_range.1 hk)]
-    exact H k hk
-  · intro H k hk
-    rw [h k (List.mem_range.1 hk)]
-    exact H k hk
-
-theorem any_congr' {n : Nat} {f g : Nat → Bool} (h : ∀ k < n, f k = g k) :
-    (List.range n).any f = (List.range n).any g := by
-  rw [Bool.eq_iff_iff, List.any_eq_true, List.any_eq_true]
-  constructor
-  · rintro ⟨k, hk, H⟩
-    rw [h k (List.mem_range.1 hk)] at H
-    exact ⟨k, hk, H⟩
-  · rintro ⟨k, hk, H⟩
-    rw [← h k (List.mem_range.1 hk)] at H
-    exact ⟨k, hk, H⟩
-
 theorem WG_eq {k : Nat} (hk : k < 6) : WG k = WL k := eq_of_all (f := WG) (g := WL) kWL hk
 theorem VG_eq {k : Nat} (hk : k < 3) : VG k = VL k := eq_of_all (f := VG) (g := VL) kVL hk
 theorem AAk_eq {i : Nat} (hi : i < 3) : AAk i = AL i := eq_of_all (f := AAk) (g := AL) kAL hi
@@ -205,43 +185,43 @@ theorem APk_eq (e : Nat) : APk e = APL e := by
 
 theorem inWK_eq (T : Nat) : inWK T = inWT T := by
   unfold inWK inWT
-  apply any_congr'
+  apply KernelS63.P4237.any_congr'
   intro e he
   rw [WPk_eq he]
 
 theorem inVK_eq (T : Nat) : inVK T = inVT T := by
   unfold inVK inVT
-  apply any_congr'
+  apply KernelS63.P4237.any_congr'
   intro e he
   rw [VPk_eq he]
 
 theorem normWK_eq (t : Nat) : normWK t = normWT t := by
   unfold normWK normWT
-  apply all_congr'
+  apply CFSG.all_range_congr
   intro k hk
   rw [WG_eq hk, inWK_eq]
 
 theorem normVK_eq (t : Nat) : normVK t = normVT t := by
   unfold normVK normVT
-  apply all_congr'
+  apply CFSG.all_range_congr
   intro k hk
   rw [VG_eq hk, inVK_eq]
 
 theorem centWK_eq (t : Nat) : centWK t = centWT t := by
   unfold centWK centWT
-  apply all_congr'
+  apply CFSG.all_range_congr
   intro k hk
   rw [WG_eq hk]
 
 theorem centVK_eq (t : Nat) : centVK t = centVT t := by
   unfold centVK centVT
-  apply all_congr'
+  apply CFSG.all_range_congr
   intro k hk
   rw [VG_eq hk]
 
 theorem sameWK_eq (t u : Nat) : sameWK t u = sameWT t u := by
   unfold sameWK sameWT
-  apply all_congr'
+  apply CFSG.all_range_congr
   intro k hk
   rw [WG_eq hk]
 

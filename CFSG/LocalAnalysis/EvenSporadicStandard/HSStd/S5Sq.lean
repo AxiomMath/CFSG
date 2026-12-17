@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Count
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Rho2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -36,7 +40,7 @@ theorem exists_outer_involution
   set C : Subgroup G := centralizer ({t} : Set G) with hCdef
   set N' : Subgroup G := L ⊔ zpowers t with hN'def
   have htC : t ∈ C := mem_centralizer_singleton_iff.2 rfl
-  have hLC : L ≤ C := le_centralizer_of_mem_centralizer hL
+  have hLC : L ≤ C := le_centralizer_singleton_of_mem hL
   have hcomm : ∀ β ∈ L, Commute β t := fun β hβ => mem_centralizer_iff.1 hL β hβ
   have ht1 : t ≠ 1 := fun h => htL (h ▸ L.one_mem)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -49,7 +53,7 @@ theorem exists_outer_involution
   have hzp : ∀ a : G, a ∈ zpowers t → a = 1 ∨ a = t := by
     intro a ha
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 ha
-    exact zpow_eq_one_or_self ht2 j
+    exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht2 j
   obtain ⟨y₀, hy₀C, hy₀N⟩ : ∃ y ∈ C, y ∉ N' := by
     by_contra h
     push Not at h

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem9
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -120,7 +122,7 @@ theorem ringEquiv_eq_of_mul_self_eq_one (hF : 2 ∣ Nat.card F) {σ₁ σ₂ : F
     have := RingHom.ext_zmod (σ.toRingHom.comp (algebraMap (ZMod 2) F)) (algebraMap (ZMod 2) F)
     exact congrArg (fun f => f x) this
   let τ : (F ≃+* F) →* (F ≃ₐ[ZMod 2] F) :=
-    { toFun := fun σ => AlgEquiv.ofRingEquiv (f := σ) (hcomm σ)
+    { toFun := fun σ => AlgEquiv.ofCommutes (e := σ) (hcomm σ)
       map_one' := by ext; rfl
       map_mul' := by intro a b; ext; rfl }
   have hτ : Function.Injective τ := by
@@ -163,7 +165,7 @@ theorem conj_E_eq_of_commute (m : Subgroup.normalizer (V : Set G)) (z : ↥V)
     D.conj m (Multiplicative.toAdd (D.E z)) = Multiplicative.toAdd (D.E z) := by
   have hc : conjAct V m z = z := by
     apply Subtype.ext
-    rw [conjAct_apply_coe, hz]
+    rw [Ch4.G2Ru.conjAct_apply_coe, hz]
     group
   rw [D.conj_apply, hc]
 
@@ -187,7 +189,7 @@ theorem exists_conj_eq_smul_of_mem_T (h : Hyp611Nat G T M L V n) {v : Fin 2 → 
   have hz : (z : G) ∈ ch6ZS T L V :=
     (h.mem_ZS_iff_line hv hle z).mpr ⟨1, by rw [hEz, one_smul]⟩
   have hz' : ((conjAct V m z : ↥V) : G) ∈ ch6ZS T L V := by
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     exact (Subgroup.mem_normalizer_iff.mp (h.T_le_normalizer_ZS ht) z).mp hz
   obtain ⟨μ, hμ⟩ := (h.mem_ZS_iff_line hv hle (conjAct V m z)).mp hz'
   refine ⟨μ, ?_⟩
@@ -231,7 +233,7 @@ theorem mem_centralizer_ZS_of_linear (h : Hyp611Nat G T M L V n) {v : Fin 2 → 
     rw [hc, hlin, hμ, hμ1, one_smul]
   rw [h.data.conj_apply] at h1
   have h2 := congrArg Subtype.val (h.data.E.injective (Multiplicative.toAdd.injective h1))
-  rw [conjAct_apply_coe] at h2
+  rw [Ch4.G2Ru.conjAct_apply_coe] at h2
   have h3 : t * z * t⁻¹ = z := h2
   calc z * t = (t * z * t⁻¹) * t := by rw [h3]
     _ = t * z := by group
@@ -396,7 +398,7 @@ theorem card_inf_ZS_le (h : Hyp611Nat G T M L V n) {A : Subgroup G} (hAT : A ≤
   have hrange : ∀ x : ↥A₁, σ₀ (cf x) * κ₀ = β' * cf x := by
     intro x
     have hcomm : m₀ * mx x = mx x * m₀ :=
-      Subtype.ext (B2F.isElemAbelian_comm hA ha₀A x.2.1)
+      Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hA ha₀A x.2.1)
     have h1 : h.data.conj (m₀ * mx x) w₀ = h.data.conj (mx x * m₀) w₀ := by rw [hcomm]
     rw [h.data.conj_mul, h.data.conj_mul, hcf x, map_add, hσ₀, hκ₀, hαβ, map_add, hlinx,
       hlinx, hfixv, hcf x, smul_smul] at h1
@@ -597,22 +599,22 @@ theorem le_S_of_card (h : Hyp611Nat G T M L V n) {A : Subgroup G} (hAT : A ≤ T
   omega
 
 theorem thompsonJ_le_S (h : Hyp611Nat G T M L V n) : thompsonJ T ≤ ch6S T L V := by
-  refine GammaExtra.thompsonJ_le fun A hA => h.le_S_of_card hA.1 hA.2.1 ?_
+  refine Setup.Campbell.thompsonJ_le_of_forall fun A hA => h.le_S_of_card hA.1 hA.2.1 ?_
   have hV := h.toHyp611.isElemAbelian
   have hcomm : ∀ a ∈ A ⊓ Subgroup.centralizer (V : Set G), ∀ b ∈ V, a * b = b * a :=
     fun a ha b hb => (Subgroup.mem_centralizer_iff.mp ha.2 b hb).symm
   have hDe : IsElemAbelian 2 ((A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V) :=
-    B2F.isElemAbelian_sup_of_commute (B2F.isElemAbelian_mono inf_le_left hA.2.1) hV hcomm
+    B2F.isElemAbelian_sup_of_commute (Fan86.Sigma3.elem_mono inf_le_left hA.2.1) hV hcomm
   have hDT : (A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V ≤ T :=
     sup_le (inf_le_left.trans hA.1) h.toHyp611.le_T
   have hDA : Nat.card ↥((A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V) ≤ Nat.card A :=
     hA.2.2 _ hDT hDe
-  have hcard := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hcard := card_sup_mul_card_inf_of_comm hcomm
   have hinf : Nat.card ↥((A ⊓ Subgroup.centralizer (V : Set G)) ⊓ V) ≤
       Nat.card ↥(V ⊓ Subgroup.centralizer (A : Set G)) := by
     refine Subgroup.card_le_of_le fun x hx => ⟨hx.2, Subgroup.mem_centralizer_iff.mpr ?_⟩
     intro a ha
-    exact B2F.isElemAbelian_comm hA.2.1 ha hx.1.1
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 ha hx.1.1
   calc Nat.card V * Nat.card ↥(A ⊓ Subgroup.centralizer (V : Set G)) =
       Nat.card ↥(A ⊓ Subgroup.centralizer (V : Set G)) * Nat.card V := mul_comm _ _
     _ = Nat.card ↥((A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V) *
@@ -625,12 +627,12 @@ theorem thompsonJ_eq (h : Hyp611Nat G T M L V n) : thompsonJ T = thompsonJ (ch6S
 theorem ZS_le_omegaOneCenter_thompsonJ (h : Hyp611Nat G T M L V n) :
     ch6ZS T L V ≤ omegaOneCenterOf (thompsonJ T) := by
   have hJS := h.thompsonJ_le_S
-  obtain ⟨A, hA⟩ := GammaExtra.exists_isMaxElemAbelian T
-  have hAJ : A ≤ thompsonJ T := GammaExtra.le_thompsonJ hA
+  obtain ⟨A, hA⟩ := exists_isMaxElemAbelian T
+  have hAJ : A ≤ thompsonJ T := B6.le_thompsonJ hA
   have hcomm : ∀ a ∈ A, ∀ z ∈ ch6ZS T L V, a * z = z * a := fun a ha z hz =>
     (Subgroup.mem_centralizer_iff.mp (hJS (hAJ ha)).2 z hz).symm
   have hZe : IsElemAbelian 2 (ch6ZS T L V) :=
-    B2F.isElemAbelian_mono h.ZS_le h.toHyp611.isElemAbelian
+    Fan86.Sigma3.elem_mono h.ZS_le h.toHyp611.isElemAbelian
   have hAZ : IsElemAbelian 2 (A ⊔ ch6ZS T L V) :=
     B2F.isElemAbelian_sup_of_commute hA.2.1 hZe hcomm
   have hAZT : A ⊔ ch6ZS T L V ≤ T := sup_le hA.1 (h.ZS_le.trans h.toHyp611.le_T)

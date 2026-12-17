@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -89,13 +90,6 @@ theorem conj_restrHom (n g : setStab O) :
     rw [restrHom_apply_of_not_mem g hnx, restrHom_apply_of_not_mem _ hx]
     exact (n : Perm α).apply_symm_apply x
 
-theorem le_normalizer_of_conj_mem {G : Type*} [Group G] {N D : Subgroup G}
-    (h : ∀ n ∈ N, ∀ d ∈ D, n * d * n⁻¹ ∈ D) : N ≤ normalizer (D : Set G) := by
-  intro n hn
-  refine mem_normalizer_iff.mpr fun d => ⟨h n hn d, fun hd => ?_⟩
-  have := h n⁻¹ (inv_mem hn) _ hd
-  rwa [show n⁻¹ * (n * d * n⁻¹) * n⁻¹⁻¹ = d by group] at this
-
 theorem le_of_inf_normalizer_le_of_isPGroup {G : Type*} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] {H D : Subgroup G} (hD : IsPGroup p D) (hHD : H ≤ D)
     (hN : D ⊓ normalizer (H : Set G) ≤ H) : D ≤ H := by
@@ -156,7 +150,7 @@ private theorem map_conj_le_restrSub {H : Subgroup (Perm α)} {n : Perm α}
 omit [Fintype α] [DecidableEq α] in
 private theorem restrSub_le_normalizer_compl (H : Subgroup (Perm α)) :
     restrSub O H ≤ normalizer (restrSub Oᶜ H : Set (Perm α)) := by
-  refine le_normalizer_of_conj_mem fun n hn d hd => ?_
+  refine le_normalizer_of_forall_conj fun n hn d hd => ?_
   obtain ⟨a, -, rfl⟩ := hn
   obtain ⟨b, hb, rfl⟩ := hd
   rw [(restrHom_commute_compl a b).eq, mul_assoc, mul_inv_cancel, mul_one]
@@ -178,18 +172,18 @@ theorem restrHom_mem {p : ℕ} [Fact p.Prime] {H : Subgroup (Perm α)} (hH : IsP
         restrHom Oᶜ ⟨x, (setStab_compl O).symm ▸ hO (le_normalizer hx)⟩ = x :=
       restrHom_mul_restrHom_compl (⟨x, hO (le_normalizer hx)⟩ : setStab O)
     rw [← e]
-    exact mul_mem (mem_sup_left (restrHom_mem_restrSub hx))
-      (mem_sup_right (restrHom_mem_restrSub (O := Oᶜ) hx))
+    exact mul_mem (Subgroup.mem_sup_left (restrHom_mem_restrSub hx))
+      (Subgroup.mem_sup_right (restrHom_mem_restrSub (O := Oᶜ) hx))
   have hND : ∀ n ∈ N, ∀ d ∈ D, n * d * n⁻¹ ∈ D := fun n hn d hd => by
     have hmap : D.map (MulAut.conj n).toMonoidHom ≤ D := by
       rw [hDdef, Subgroup.map_sup]
       exact sup_le_sup (map_conj_le_restrSub hn (hO hn)) (map_conj_le_restrSub hn (hOc hn))
     exact hmap ⟨d, hd, rfl⟩
   have hNP : N ≤ normalizer ((D ⊓ N : Subgroup (Perm α)) : Set (Perm α)) :=
-    le_normalizer_of_conj_mem fun n hn d hd => mem_inf.mpr
+    le_normalizer_of_forall_conj fun n hn d hd => mem_inf.mpr
       ⟨hND n hn d (mem_inf.mp hd).1, mul_mem (mul_mem hn (mem_inf.mp hd).2) (inv_mem hn)⟩
   have hPH := hrad (D ⊓ N) (hDp.to_le inf_le_left) inf_le_right hNP
   exact le_of_inf_normalizer_le_of_isPGroup hDp hHD hPH
-    (mem_sup_left (restrHom_mem_restrSub hh))
+    (Subgroup.mem_sup_left (restrHom_mem_restrSub hh))
 
 end CFSG.GroupTheory.AltCore

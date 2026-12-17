@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7TClique
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -27,14 +28,6 @@ theorem commOrEq_map_conj' {F : Type} [Group F] {L M : Subgroup F} (h : CommOrEq
     calc g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
       _ = g * (b * a) * g⁻¹ := by rw [this]
       _ = g * b * g⁻¹ * (g * a * g⁻¹) := by group
-
-theorem map_conj_one' (L : Subgroup F) : L.map (MulAut.conj (1 : F)).toMonoidHom = L := by
-  ext x
-  simp
-
-theorem map_conj_map_conj_inv (L : Subgroup F) (g : F) :
-    (L.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = L := by
-  rw [map_map_conj, inv_mul_cancel, map_conj_one']
 
 variable (hZ : CenterTrivial F) (IH : ClassicalCommuteBelow F)
 
@@ -72,7 +65,7 @@ theorem mem_normalizer_of_commOrEq {K : Subgroup F} (hK : IsMember K) {g : F}
   have hg' : (cliqueGrp K).map (MulAut.conj g⁻¹).toMonoidHom ≤ cliqueGrp K := by
     have h' : CommOrEq K (K.map (MulAut.conj g⁻¹).toMonoidHom) := by
       have h2 := commOrEq_map_conj' h g⁻¹
-      rw [map_map_conj, inv_mul_cancel, map_conj_one'] at h2
+      rw [Subgroup.map_conj_map_conj, inv_mul_cancel, conj_map_one] at h2
       exact h2.symm
     rintro _ ⟨x, hx, rfl⟩
     have key : ∀ y ∈ cliqueGrp K, g⁻¹ * y * g⁻¹⁻¹ ∈ cliqueGrp K := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTits
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabHub
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -120,9 +121,9 @@ theorem exists_quasisimple_lift {Y : Type} [Group Y] [Finite Y] {L J : Subgroup 
     show ((x : ↥L) : Y) ∈ J
     rw [hxe]
     exact J.mul_mem hlJ (hJZ _ hz)
-  · exact Components.quasisimple_of_equiv
+  · exact Open.IsQuasisimple.of_mulEquiv
       (Subgroup.equivMapOfInjective (commutator ↥W) ι hιinj).symm hq0
-  · have hmap : (commutator ↥W).map q = ⊤ := CentralExtensions.derived_map_eq_top q hqs
+  · have hmap : (commutator ↥W).map q = ⊤ := derived_map_eq_top q hqs
     have h1 : Nat.card ↥V ∣ Nat.card ↥(commutator ↥W) := by
       have := Subgroup.card_map_dvd (commutator ↥W) q
       rwa [hmap, Subgroup.card_top] at this

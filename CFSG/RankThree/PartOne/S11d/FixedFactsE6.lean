@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.S11d.FixedFactsExc
 public import CFSG.LieType.Chevalley.OrdinaryEAlgebraicTorusCartanIndex
 public import CFSG.RankThree.PartOne.S11c.Sec66E6
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -12,7 +14,6 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.RankThree.PartOne CFSG.RankThree.PartOne.Sec66T CFSG.RankThree.Chevalley SteinbergBT
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
 open CFSG.SignalizerFunctorTheorem.CatalogBridge (NonLocalized)
-open CFSG.LieType.CurtisTits (lieModel_of_mulEquiv)
 
 theorem tagFixedFacts_E6
     (hNL : ChevalleySubfieldNonLocalized) : TagFixedFacts .E6 := by
@@ -71,7 +72,7 @@ theorem tagFixedFacts_E6
     push Not at hnc
     exact hnc
   have hNperf : Group.IsPerfect ↥N :=
-    have : Group.IsPerfect ↥(fixedFieldImage Tag.E6 σ₀) := isPerfect_of_simple_nonabelian hnc'
+    have : Group.IsPerfect ↥(fixedFieldImage Tag.E6 σ₀) := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc'
     Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hJC).symm.toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hJC).symm.surjective
   have hZk : Subgroup.center (adjointGroup Tag.E6 (fixSubfield σ₀)) = ⊥ :=
@@ -106,6 +107,6 @@ theorem tagFixedFacts_E6
   have hΓφ : fixSub (MulAut.congr φ α) = Γ := by rw [hφα, hfix_eq]
   exact fixedFacts_of_iso_of_eq φ α hM hf₀ Γ N hΓφ hNΓ hNnormal hNperf hsolv
     (hNL .E6 (Or.inr (Or.inr (Or.inl rfl))) σ₀) (hPq p hp (by omega))
-    (Or.inl (hPq 2 Nat.prime_two (by norm_num))) (Or.inl (lieModel_of_mulEquiv eN.symm hXmodel))
+    (Or.inl (hPq 2 Nat.prime_two (by norm_num))) (Or.inl (LieModel.of_mulEquiv eN.symm hXmodel))
 
 end CFSG.RankThree.PartOne.FieldFix

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticEndNode
 public import CFSG.LocalAnalysis.StandardType.GGTableB
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,14 +20,6 @@ theorem recipeSymplectic_tableB {l n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp
   exact ⟨K, inferInstance, inferInstance, hK, hQ, l,
     ggTorusLift_symplectic hp hp2 hpq (by omega), ggBstarBound_symplectic hp hp2 hpq (by omega),
     ggEndNode_symplectic hp hp2 hpq hl⟩
-
-theorem ne_two_of_dvd_two_pow_sub_one {p n : ℕ} (hn : 1 ≤ n) (hpn : p ∣ 2 ^ n - 1) : p ≠ 2 := by
-  rintro rfl
-  have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have : 2 ∣ 2 ^ n - (2 ^ n - 1) := Nat.dvd_sub h2 hpn
-  rw [Nat.sub_sub_self h1] at this
-  omega
 
 theorem largeEvenLabelAll_tableB_symplectic {lab : LargeEvenLabel}
     (htag : lab.tag = .B ∨ lab.tag = .C) (hlab : LargeEvenInLambda2 lab) {p : ℕ} (hp : p.Prime)

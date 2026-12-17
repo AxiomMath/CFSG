@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A512
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A510
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A512P
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -50,7 +51,7 @@ theorem lemma14_5_12_F4 (h4 : Lemma14_7_4_two_three_F4) (hQ : pCoreOf 2 (hY T L 
     refine le_trans (le_sup_right.trans le_sup_left) (hH.trans ?_)
     refine sup_le (sup_le (le_sup_left.trans Subgroup.le_normalizer) fun t ht => ?_)
       (le_sup_right.trans Subgroup.le_normalizer)
-    exact F6.mem_normalizer_sup (C.T_le_normalizer_xL_F4 ht)
+    exact mem_normalizer_sup' (C.T_le_normalizer_xL_F4 ht)
       (hCn ((le_sup_right : T ≤ hY T L V₂ Y) ht))
   have hne : pCoreOf 2 (xL L V₂ ⊔ T) ≠ pCoreOf 2 (Y ⊔ T) := hcase hA
   refine ⟨hne, ?_⟩
@@ -70,9 +71,9 @@ theorem lemma14_5_12_F4 (h4 : Lemma14_7_4_two_three_F4) (hQ : pCoreOf 2 (hY T L 
       pCoreOf_eq_of_map_eq_bot (sup_le (le_sup_right.trans le_sup_left) le_sup_right)
         (hQT.trans le_sup_right) hS hc1.2.2.1]
   · exact hc2
-  · exact (CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hK.1
+  · exact (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hK.1
       inferInstance).elim
-  · exact (CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hqs
+  · exact (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hqs
       inferInstance).elim
 
 end Ctx_F4

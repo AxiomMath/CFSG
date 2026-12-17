@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNi
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNA6DataPGL
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.A6AutOrder8Holds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNA6Gen
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -62,7 +63,7 @@ theorem Ks_gens : ∀ D ∈ PGLData.Ks, ∀ c ∈ D.K.gc,
 
 theorem sylow : IsSylowIn 2 T₀ A6Models.pgl29 :=
   isSylowIn_of_card_eq inf_le_right (by
-    rw [Out21.A6.card_Qp, Out21.A6.card_pgl29, Out21.A6.factorization_720]
+    rw [Out21.A6.card_Qp, Out21.A6.card_pgl29, factorization_720]
     norm_num)
 
 theorem sup_eq : A6Models.psl29 ⊔ T₀ = A6Models.pgl29 :=
@@ -75,7 +76,7 @@ theorem sq_mem : ∀ x ∈ A6Models.pgl29, x * x ∈ A6Models.psl29 :=
       simp only [Out21.A6.pglReps, List.mem_cons, List.not_mem_nil, or_false] at hr
       rcases hr with rfl | rfl
       · exact ⟨one_mem _, by simp⟩
-      · exact ⟨Out21.A6.tMul_mem_autA6, Out21.A6.tMul_sq_mem⟩)
+      · exact ⟨DoubleA3.tMul_mem, Out21.A6.tMul_sq_mem⟩)
     fun x hx => (Out21.A6.mem_pgl29_iff x).mp hx
 
 theorem T_max : ∀ H : Subgroup P10, T₀ ≤ H → H ≤ A6Models.pgl29 → H = T₀ ∨ H = A6Models.pgl29 :=

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.TransLocal
 import CFSG.CharacterTheory.BlockBasics.Sections
 import CFSG.CharacterTheory.Semidihedral.Principal.LocalParameterFiveTrivialCoreSupport
 import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,7 +52,7 @@ theorem isCyclic_of_le_of_isoLie_sz32
   have hTC : T ⊓ Subgroup.centralizer (Subgroup.zpowers z : Set X) = ⊥ :=
     (IsPGroup.disjoint_of_ne 2 5 (by norm_num) _ _ (hT.to_le inf_le_left)
       R.isPGroup).eq_bot_of_le ((le_inf (inf_le_left.trans hTN') (inf_le_right.trans
-        (CFSG.BlockBasics.centralizer_zpowers_eq_centralizer_singleton z).le)).trans hzC)
+        (centralizer_zpowers_om z).le)).trans hzC)
   exact CFSG.Semidihedral.Principal.isCyclic_of_le_normalizer_of_inf_centralizer
     Nat.prime_five (Subgroup.zpowers z) T
     (by rw [Nat.card_zpowers, hzord]) (hTN'.trans hnormz) hTC

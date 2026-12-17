@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPrimeCompatibility
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -76,7 +77,7 @@ theorem oppRadical_inf_graphFixedRootGroup_eq_map_conj (σ : K ≃+* K)
     graphFixedRootGroup_le _ _ _ hnC
   have hΓmap : (twistedFixedGroup TwistTag.D4 K σ.toRingHom).map
       (MulAut.conj n).toMonoidHom = twistedFixedGroup TwistTag.D4 K σ.toRingHom :=
-    GGTwoSig.map_conj_eq (Subgroup.le_normalizer hnΓ)
+    map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hnΓ)
   have hmapinf : (parabolicRadical TwistTag.D4.tag K (TwistTag.D4.orbitUnion J) ⊓
         twistedFixedGroup TwistTag.D4 K σ.toRingHom).map (MulAut.conj n).toMonoidHom =
       (parabolicRadical TwistTag.D4.tag K (TwistTag.D4.orbitUnion J)).map
@@ -106,7 +107,7 @@ theorem oppTri_eq_map_conj (σ : K ≃+* K) (J : Set (Fin TwistTag.D4.foldedTag.
     oppTri σ J = (radTri K σ J).map (MulAut.conj (n0Tri σ)).toMonoidHom := by
   have hle := graphFixedParabolicRadical_le_graphFixedRootGroup (t := TwistTag.D4) K
     σ.toRingHom J
-  rw [oppTri, radTri, map_conj_subgroupOf hle (n0Tri σ)]
+  rw [oppTri, radTri, Timmesfeld.Bridge.map_conj_subgroupOf_eq hle (n0Tri σ)]
   exact congrArg (fun H => H.subgroupOf (graphFixedRootGroup TwistTag.D4 K σ.toRingHom))
     (oppRadical_inf_graphFixedRootGroup_eq_map_conj σ J)
 
@@ -347,7 +348,7 @@ theorem seitzCubeTri_hcore (σ : K ≃+* K) {f : ℕ} (hf : 1 ≤ f)
   · have hyQrad : (⟨y, hyC⟩ : ↥C) ∈ radTri K σ J := Subgroup.mem_subgroupOf.2 hyQ
     have hQconj : (radTri K σ J).map (MulAut.conj (⟨y, hyC⟩ : ↥C)).toMonoidHom =
         radTri K σ J :=
-      GGTwoSig.map_conj_eq (Subgroup.le_normalizer hyQrad)
+      map_conj_eq_of_mem_normalizer' (Subgroup.le_normalizer hyQrad)
     have hVconj : ((oppTri σ J).map (MulAut.conj (⟨y, hyC⟩ : ↥C)⁻¹).toMonoidHom).map
         (MulAut.conj (⟨y, hyC⟩ : ↥C)).toMonoidHom = oppTri σ J := by
       rw [Subgroup.map_map]

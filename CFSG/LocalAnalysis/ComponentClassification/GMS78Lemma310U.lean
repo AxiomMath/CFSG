@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Facts
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -57,18 +60,18 @@ theorem u3Facts (h : Sec3 G L T)
     (mem_normalizer_iff.mp (h.mem_normalizer_T₁ hx) p).mp hp
   have hcT₀ : ∀ x ∈ T, ∀ p ∈ T₀, x * p * x⁻¹ ∈ T₀ := fun x hx p hp => h.conj_mem_T₀ hx hp
   have hdec : ∀ x ∈ W, ∃ x₁ ∈ T₁, ∃ x₀ ∈ T₀, x₁ * x₀ = x := fun x hx =>
-    CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hT₁N hx
+    gmh_exists_mul_of_mem_sup hT₁N hx
   have hW_LK : ∀ x ∈ T, x ∈ L ⊔ K → x ∈ W := fun x hx hLK => by
     rw [hWdef, ← h.inf_sup_eq]
     exact mem_inf.mpr ⟨hx, hLK⟩
   have hWcard : Nat.card W = (2 ^ f) ^ 3 * Nat.card T₀ := by
-    have h1 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hT₁N
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hT₁N
     rw [show T₀ ⊓ T₁ = ⊥ by rw [inf_comm]; exact hinf, card_bot, mul_one, sup_comm,
       hT₁card] at h1
     rw [hWdef, h1, mul_comm]
   have hA₁N : A₁ ≤ normalizer (T₀ : Set G) := hA₁T₁.trans hT₁N
   have hVcard : Nat.card V = 2 ^ f * Nat.card T₀ := by
-    have h1 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hA₁N
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hA₁N
     have hbot : T₀ ⊓ A₁ = ⊥ := le_bot_iff.mp (fun x hx => by
       rw [← hinf]
       exact mem_inf.mpr ⟨hA₁T₁ (mem_inf.mp hx).2, (mem_inf.mp hx).1⟩)
@@ -77,7 +80,7 @@ theorem u3Facts (h : Sec3 G L T)
   have hA₁el : IsElemAbelian 2 A₁ := ⟨⟨⟨fun a b => Subtype.ext
     (show (a : G) * b = b * a from mem_centralizer_iff.mp (mem_inf.mp b.2).2 a (hA₁T₁ a.2))⟩⟩,
     hA₁sq⟩
-  have hVel : IsElemAbelian 2 V := isElemAbelian_sup hA₁el hT₀el hT₀CA
+  have hVel : IsElemAbelian 2 V := LocalAnalysis.WeakClosure81.b15_S4A_isElemAbelian_sup hA₁el hT₀el hT₀CA
   have hVW : V ≤ W := sup_le (hA₁T₁.trans le_sup_left) le_sup_right
   have hVC : V ≤ centralizer (W : Set G) := by
     have hT₀T₀ : T₀ ≤ centralizer (T₀ : Set G) :=
@@ -93,7 +96,7 @@ theorem u3Facts (h : Sec3 G L T)
     have hx₁2 : x₁ ^ 2 = 1 := by
       rw [Commute.mul_pow hc 2, hT₀el.2 x₀ hx₀, mul_one] at hx2
       exact hx2
-    exact mul_mem (mem_sup_left (hinvA x₁ hx₁ hx₁2)) (mem_sup_right hx₀)
+    exact mul_mem (Subgroup.mem_sup_left (hinvA x₁ hx₁ hx₁2)) (Subgroup.mem_sup_right hx₀)
   have hCW : ∀ w ∈ T, (∀ x ∈ T₁, w * x = x * w → x ∈ A₁) →
       ∀ x ∈ W, w * x = x * w → x ∈ V := by
     intro w hw hfix x hx hwx
@@ -119,7 +122,7 @@ theorem u3Facts (h : Sec3 G L T)
     have h6 : w * x₁ = x₁ * w := by
       calc w * x₁ = w * x₁ * w⁻¹ * w := by group
         _ = x₁ * w := by rw [h5]
-    exact mul_mem (mem_sup_left (hfix x₁ hx₁ h6)) (mem_sup_right hx₀)
+    exact mul_mem (Subgroup.mem_sup_left (hfix x₁ hx₁ h6)) (Subgroup.mem_sup_right hx₀)
   set E := T ⊓ centralizer (A₁ : Set G) with hEdef
   have hEcard : Nat.card E ≤ 2 * Nat.card W := by
     have hpair : ∀ x₁ ∈ E, ∀ x₂ ∈ E, x₁ ∉ E ⊓ W → x₂ ∉ E ⊓ W → x₁ * x₂ ∈ E ⊓ W := by
@@ -153,7 +156,7 @@ theorem map_eq_of_map_le_of_psu3
   by_contra hne
   have hnle : ¬ (gmsV L T).map c ≤ gmsV L T := fun hle =>
     hne (eq_of_le_of_card_ge hle (by rw [hcard]))
-  obtain ⟨w, hwV', hwV⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨w, hwV', hwV⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hwT : w ∈ T := hz (map_mono hVW hwV')
   have hww : w * w = 1 := by rw [← sq]; exact (isElemAbelian_map c hVel).2 w hwV'
   have hwW : w ∉ gmsW L T := fun hwW => hwV (hΩ w hwW (by rw [sq]; exact hww))

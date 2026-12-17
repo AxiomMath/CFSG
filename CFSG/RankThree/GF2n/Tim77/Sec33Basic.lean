@@ -6,6 +6,9 @@ public import CFSG.RankThree.GF2n.Tim77.Sec3Conj
 import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
 public import CFSG.RankThree.GF2n.Tim77.Sec32a
 public import CFSG.RankThree.GF2n.Tim77.Sec41
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -14,21 +17,6 @@ namespace CFSG.RankThree.GF2n.Tim77
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Timmesfeld.RootInvolutions Subgroup
 
 variable {G : Type} [Group G]
-
-theorem sec33_A0_le_N {A Abar : Subgroup G} {s : G} :
-    Section3.A0 A Abar ≤ Section3.N A Abar s := by
-  unfold Section3.N
-  exact le_sup_left.trans le_sup_left
-
-theorem sec33_Abar0_le_N {A Abar : Subgroup G} {s : G} :
-    Section3.Abar0 A Abar ≤ Section3.N A Abar s := by
-  unfold Section3.N
-  exact le_sup_right.trans le_sup_left
-
-theorem sec33_conj_Abar0_le_N {A Abar : Subgroup G} {s : G} :
-    conjSubgroup s (Section3.Abar0 A Abar) ≤ Section3.N A Abar s := by
-  unfold Section3.N
-  exact le_sup_right
 
 theorem sec33_sq_Abar0 [Finite G] {A Abar S₀ B : Subgroup G} (h : Sec3Ctx A Abar S₀ B) {x : G}
     (hx : x ∈ Section3.Abar0 A Abar) : x * x = 1 :=
@@ -52,14 +40,14 @@ theorem sec33_sq_mem_N [Finite G] {A Abar S₀ B : Subgroup G} {s : G} (h : Sec3
         _ = 1 := hs4
     rcases sec34_closure_pair hxx hbb hsx with ⟨i, hi⟩ | ⟨i, hi⟩
     · have hxs : x * s * x = s⁻¹ := by
-        rw [hi, sec34_conj_zpow hxx hbb i, zpow_neg]
+        rw [hi, OddStandard.SmallF3.Omega.sec11c_dih_conj' hxx hbb i, zpow_neg]
       have key : s * s = x * (s * x * s⁻¹) := by
         calc s * s = (s * s)⁻¹ := (inv_eq_of_mul_eq_one_right hsq).symm
           _ = s⁻¹ * s⁻¹ := by group
           _ = (x * s * x) * s⁻¹ := by rw [hxs]
           _ = x * (s * x * s⁻¹) := by group
       rw [key]
-      refine Subgroup.mul_mem _ (sec33_Abar0_le_N hx) (sec33_conj_Abar0_le_N ?_)
+      refine Subgroup.mul_mem _ (sa_Abar0_le_N hx) (sa_conj_Abar0_le_N ?_)
       exact (mem_conjSubgroup_conj_t77 s x _).2 hx
     · exfalso
       have hs' : s = (x * b) ^ i * x := by
@@ -68,7 +56,7 @@ theorem sec33_sq_mem_N [Finite G] {A Abar S₀ B : Subgroup G} {s : G} (h : Sec3
         rw [hs']
         calc (x * b) ^ i * x * ((x * b) ^ i * x)
             = (x * b) ^ i * (x * (x * b) ^ i * x) := by group
-          _ = (x * b) ^ i * (x * b) ^ (-i) := by rw [sec34_conj_zpow hxx hbb i]
+          _ = (x * b) ^ i * (x * b) ^ (-i) := by rw [OddStandard.SmallF3.Omega.sec11c_dih_conj' hxx hbb i]
           _ = 1 := by rw [← zpow_add, add_neg_cancel, zpow_zero]
       have h2 : s ^ 2 = 1 := by rw [sq]; exact h1
       have h3 := orderOf_dvd_of_pow_eq_one h2
@@ -98,20 +86,20 @@ theorem sec33_conj_mem_N [Finite G] {A Abar S₀ B : Subgroup G} {s : G} (h : Se
     refine sup_le (sup_le ?_ ?_) ?_
     · intro x hx
       show s * x * s⁻¹ ∈ Section3.N A Abar s
-      rw [sec32a_conj_eq_of_comm (hsA x (h.setup.L_le hx))]
-      exact sec33_A0_le_N hx
+      rw [conj_of_comm (hsA x (h.setup.L_le hx))]
+      exact sa_A0_le_N hx
     · intro x hx
-      exact sec33_conj_Abar0_le_N ((mem_conjSubgroup_conj_t77 s x _).2 hx)
+      exact sa_conj_Abar0_le_N ((mem_conjSubgroup_conj_t77 s x _).2 hx)
     · intro x hx
       obtain ⟨y, hy, rfl⟩ := (mem_conjSubgroup_exists_t77 s _ x).1 hx
-      have hcm := hNc (s * s) hsq y (sec33_Abar0_le_N hy)
+      have hcm := hNc (s * s) hsq y (sa_Abar0_le_N hy)
       have e : s * (s * y * s⁻¹) * s⁻¹ = y := by
         calc s * (s * y * s⁻¹) * s⁻¹ = (s * s) * y * (s * s)⁻¹ := by group
           _ = (y * (s * s)) * (s * s)⁻¹ := by rw [hcm]
           _ = y := by group
       show s * (s * y * s⁻¹) * s⁻¹ ∈ Section3.N A Abar s
       rw [e]
-      exact sec33_Abar0_le_N hy
+      exact sa_Abar0_le_N hy
   intro n hn
   exact hle hn
 
@@ -126,7 +114,7 @@ theorem sec33_fixed_comm [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
   have hsq : s * s ∈ Section3.N A Abar s := sec33_sq_mem_N h hs
   have hcomm1 : ∀ m ∈ Section3.A0 A Abar ⊔ Section3.Abar0 A Abar,
       ∀ w ∈ conjSubgroup s (Section3.Abar0 A Abar), m * w = w * m := fun m hm w hw =>
-    hNc m (sup_le sec33_A0_le_N sec33_Abar0_le_N hm) w (sec33_conj_Abar0_le_N hw)
+    hNc m (sup_le sa_A0_le_N sa_Abar0_le_N hm) w (sa_conj_Abar0_le_N hw)
   have hz' : z ∈ (Section3.A0 A Abar ⊔ Section3.Abar0 A Abar) ⊔
       conjSubgroup s (Section3.Abar0 A Abar) := hz
   obtain ⟨m, hm, w, hw, rfl⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hcomm1 hz'
@@ -134,11 +122,11 @@ theorem sec33_fixed_comm [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
     (fun l hl y hy => h.setup.comm_L_Lb hl hy) hm
   obtain ⟨y', hy', rfl⟩ : ∃ y' ∈ Section3.Abar0 A Abar, w = s * y' * s⁻¹ :=
     ⟨s⁻¹ * w * s, mem_conjSubgroup.mp hw, by group⟩
-  have hyN : y ∈ Section3.N A Abar s := sec33_Abar0_le_N hy
-  have hy'N : y' ∈ Section3.N A Abar s := sec33_Abar0_le_N hy'
-  have hPN : s * y * s⁻¹ ∈ Section3.N A Abar s := sec33_conj_Abar0_le_N
+  have hyN : y ∈ Section3.N A Abar s := sa_Abar0_le_N hy
+  have hy'N : y' ∈ Section3.N A Abar s := sa_Abar0_le_N hy'
+  have hPN : s * y * s⁻¹ ∈ Section3.N A Abar s := sa_conj_Abar0_le_N
     ((mem_conjSubgroup_conj_t77 s y _).2 hy)
-  have hQN : s * y' * s⁻¹ ∈ Section3.N A Abar s := sec33_conj_Abar0_le_N
+  have hQN : s * y' * s⁻¹ ∈ Section3.N A Abar s := sa_conj_Abar0_le_N
     ((mem_conjSubgroup_conj_t77 s y' _).2 hy')
   have ha₀A : a₀ ∈ A := h.setup.L_le ha₀
   have hQQ : s * (s * y' * s⁻¹) * s⁻¹ = y' := by
@@ -149,7 +137,7 @@ theorem sec33_fixed_comm [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
   have hlhs : s * (a₀ * y * (s * y' * s⁻¹)) * s⁻¹ = a₀ * (s * y * s⁻¹) * y' := by
     calc s * (a₀ * y * (s * y' * s⁻¹)) * s⁻¹
         = (s * a₀ * s⁻¹) * (s * y * s⁻¹) * (s * (s * y' * s⁻¹) * s⁻¹) := by group
-      _ = a₀ * (s * y * s⁻¹) * y' := by rw [sec32a_conj_eq_of_comm (hsA a₀ ha₀A), hQQ]
+      _ = a₀ * (s * y * s⁻¹) * y' := by rw [conj_of_comm (hsA a₀ ha₀A), hQQ]
   have hfix : a₀ * (s * y * s⁻¹) * y' = a₀ * y * (s * y' * s⁻¹) := by
     rw [← hlhs]
     exact hsz
@@ -189,7 +177,7 @@ theorem sec33_fixed_comm [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
           rw [haa₀, sec33_conj_comm (hsA a ha), hay]
       _ = a₀ * (c * y) * (c * (s * y * s⁻¹)) := by
           rw [show s * (c * y) * s⁻¹ = (s * c * s⁻¹) * (s * y * s⁻¹) by group,
-            sec32a_conj_eq_of_comm (hsA c hcA)]
+            conj_of_comm (hsA c hcA)]
       _ = a₀ * (c * (y * c)) * (s * y * s⁻¹) := by group
       _ = a₀ * (c * (c * y)) * (s * y * s⁻¹) := by rw [← hcy]
       _ = a₀ * ((c * c) * y) * (s * y * s⁻¹) := by group
@@ -222,11 +210,11 @@ theorem sec33_comm_of_fixed [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
   have hNc : ∀ x ∈ Section3.N A Abar s, ∀ w ∈ Section3.N A Abar s, x * w = w * x :=
     fun x hx w hw => congrArg Subtype.val (hNab.1.is_comm.comm ⟨x, hx⟩ ⟨w, hw⟩)
   have hsA : ∀ a ∈ A, s * a = a * s := (sec32a_s_facts h hs).2
-  obtain ⟨a₀, ha₀, ha₀1⟩ := sec32a_exists_mem_ne_one h.a0_ne_bot
-  have ha₀N : a₀ ∈ Section3.N A Abar s := sec33_A0_le_N ha₀
+  obtain ⟨a₀, ha₀, ha₀1⟩ := LocalAnalysis.GLTheoremA.S3.exists_ne_one_of_ne_bot h.a0_ne_bot
+  have ha₀N : a₀ ∈ Section3.N A Abar s := sa_A0_le_N ha₀
   have hzN : k * a₀ * k⁻¹ ∈ Section3.N A Abar s :=
     (Subgroup.mem_normalizer_iff.mp (hYN k hk) a₀).mp ha₀N
-  have hsa₀ : s * a₀ * s⁻¹ = a₀ := sec32a_conj_eq_of_comm (hsA a₀ (h.setup.L_le ha₀))
+  have hsa₀ : s * a₀ * s⁻¹ = a₀ := conj_of_comm (hsA a₀ (h.setup.L_le ha₀))
   have hna : n * a₀ * n⁻¹ = a₀ := by
     rw [hNc n hn a₀ ha₀N]
     group
@@ -244,13 +232,13 @@ theorem sec33_comm_of_fixed [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
     (mem_conjSubgroup_conj_t77 k a₀ _).2 ha₀
   have hzM : k * a₀ * k⁻¹ ∈ Section3.A0 A Abar ⊔ conjSubgroup k (Section3.A0 A Abar) :=
     S.Lb_le_M hzLb
-  obtain ⟨t, htA, htL⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne h.setup.L_le h.a0_ne)
+  obtain ⟨t, htA, htL⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne h.setup.L_le h.a0_ne)
   have hcomm : t * (k * a₀ * k⁻¹) = (k * a₀ * k⁻¹) * t :=
     sec33_fixed_comm h hs hne hzN hsz htA
   have hzL : k * a₀ * k⁻¹ ∈ Section3.A0 A Abar := S.mem_L_of_commute_M htA htL hzM hcomm
   have hz1 : k * a₀ * k⁻¹ ∈ A ⊓ conjSubgroup k A :=
     Subgroup.mem_inf.mpr ⟨h.setup.L_le hzL, S.Lb_le hzLb⟩
   rw [S.inf_eq_bot, Subgroup.mem_bot] at hz1
-  exact ha₀1 ((conj_eq_one_iff_t77 k a₀).1 hz1)
+  exact ha₀1 ((conj_eq_one_iff' k a₀).1 hz1)
 
 end CFSG.RankThree.GF2n.Tim77

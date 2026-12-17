@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.FFC11D
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -64,13 +65,13 @@ theorem sectionData (hA21 : AsA21SQTKSection) (hV : ∀ v : V, v ^ 2 = 1)
   have hAW := a_stab_irr hV hA hLq hLA hW
   have hAZ : ∀ b ∈ A, ∀ w ∈ W ⊓ fixV L, b w ∈ W ⊓ fixV L :=
     isInv_inf hAW (B1Red.fixV_inv_of_normalizes hAn)
-  have hAWs : A ≤ stabSub W := B1.le_stabSub_of_invariant hAW
-  have hAZs : A ≤ stabSub (W ⊓ fixV L) := B1.le_stabSub_of_invariant hAZ
+  have hAWs : A ≤ stabSub W := le_stabSub_of_forall hAW
+  have hAZs : A ≤ stabSub (W ⊓ fixV L) := le_stabSub_of_forall hAZ
   have hMW : L ⊔ A ≤ stabSub W := sup_le hLW hAWs
   have hMZ : L ⊔ A ≤ stabSub (W ⊓ fixV L) := sup_le hLZ hAZs
   have hsupn : ∀ y ∈ L ⊔ A, ∀ l ∈ L, y * l * y⁻¹ ∈ L := by
     intro y hy l hl
-    obtain ⟨l', hl', a, ha, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hAnL).1 hy
+    obtain ⟨l', hl', a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hAnL).1 hy
     have e : l' * a * l * (l' * a)⁻¹ = l' * (a * l * a⁻¹) * l'⁻¹ := by group
     rw [e]
     exact L.mul_mem (L.mul_mem hl' (hAn a ha l hl)) (L.inv_mem hl')
@@ -119,7 +120,7 @@ theorem sectionData (hA21 : AsA21SQTKSection) (hV : ∀ v : V, v ^ 2 = 1)
   have hO2G : pCoreOf 2 (autSec (L ⊔ A) W (W ⊓ fixV L)) = ⊥ := n1_pCoreOf_eq_bot hS2 hLG hIrr
   have hFstar : quasithinGenFitting (autSec (L ⊔ A) W (W ⊓ fixV L)) =
       autSec L W (W ⊓ fixV L) :=
-    B1Red.quasithinGenFitting_eq_of_two_quot hLG hLbn (B1Red.isQuasisimple_to_open hLbq) hHb2 hO2G
+    B1Red.quasithinGenFitting_eq_of_two_quot hLG hLbn (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLbq) hHb2 hO2G
   have hSQL : SQTKGroup ↥L := sqtk_subgroup hA21 ⟨hsq, hkg⟩ φ hφ hLX (B1Red.isQuasisimple_of_open hLq)
   have hSQLt : SQTKGroup ↥(autSec L W (W ⊓ fixV L)) := by
     let π : ↥(⊤ : Subgroup ↥L) →* ↥(autSec L W (W ⊓ fixV L)) := ℓ.comp (⊤ : Subgroup ↥L).subtype
@@ -195,7 +196,7 @@ theorem wtL_eq_alt {S : Type} [CommGroup S] {G Lt J : Subgroup (MulAut S)} {n : 
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     exact ⟨hJn g (hLG g.2) x hx.1, hLn g (hLG g.2) x hx.2⟩⟩
   have hLJ : Lt ≤ J := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hLq
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hLq
       ((J ⊓ Lt).subgroupOf Lt) with hc | htop
     · exfalso
       apply alt_not_comm hn

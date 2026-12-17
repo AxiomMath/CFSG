@@ -34,13 +34,6 @@ private theorem ggLieLang_cartan_perm_zpow (t : TwistTag) (j : ℤ) (i i' : Fin 
   · rw [zpow_neg, zpow_natCast]
     exact cartan_perm_symm (t.cartan_perm_pow n) i i'
 
-private theorem ggLieLang_conj_diagramMap_rootDiagUnit
-    {L : Type} [Field L] (t : TwistTag)
-    (b : Fin t.tag.rank → Lˣ) :
-    diagramMap t L * rootDiagUnit t.tag b * (diagramMap t L)⁻¹ =
-      rootDiagUnit t.tag (fun i => b (t.perm.symm i)) := by
-  rw [diagramMap_mul_rootDiagUnit, mul_assoc, mul_inv_cancel, mul_one]
-
 private theorem ggLieLang_conj_diagramMap_pow_rootDiagUnit
     {L : Type} [Field L] (t : TwistTag) (n : ℕ) :
     ∀ b : Fin t.tag.rank → Lˣ,

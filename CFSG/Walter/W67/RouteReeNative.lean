@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.W67.RCyc
 public import CFSG.Walter.Ree.Cyclic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -15,17 +16,6 @@ open CFSG.LieType.Ree
     ∃ (a : ℕ) (K : Type) (_ : Field K) (_ : Finite K) (_ : CharP K ReeTag.G2.prime),
       1 ≤ a ∧ Nat.card K = 3 ^ (2 * a + 1) ∧ h.q = Nat.card K ∧
       Nonempty (G ≃* ReeTag.G2.reeGamma K a)
-
-theorem isCyclic_sylow_of_mulEquiv {G H : Type*} [Group G] [Group H] [Finite G] {p : ℕ}
-    [Fact p.Prime] (e : G ≃* H) (h : ∀ Q : Sylow p H, IsCyclic (Q : Subgroup H))
-    (P : Sylow p G) : IsCyclic (P : Subgroup G) := by
-  have hs : Function.Surjective e.toMonoidHom := e.surjective
-  have hQ := h (P.mapSurjective hs)
-  have hmap : ((P.mapSurjective hs : Sylow p H) : Subgroup H) =
-      (P : Subgroup G).map e.toMonoidHom := rfl
-  rw [hmap] at hQ
-  let iso := Subgroup.equivMapOfInjective (P : Subgroup G) e.toMonoidHom e.injective
-  exact isCyclic_of_surjective iso.symm.toMonoidHom iso.symm.surjective
 
 theorem hall_of_reeIdentNative
     (hR : ReeIdentNative) :

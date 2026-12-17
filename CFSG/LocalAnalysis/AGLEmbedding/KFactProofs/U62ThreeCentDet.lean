@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Charpoly.BaseChange
 import Mathlib.Algebra.Polynomial.SpecificDegree
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.AGLEmbedding.U62ThreeCent
 open Polynomial Module
 
 variable {K : Type*} [Field K] {c : K}
-
-theorem irreducible_X_pow_three_sub_C (hc : ∀ x : K, x ^ 3 ≠ c) :
-    Irreducible (X ^ 3 - C c : K[X]) := by
-  refine irreducible_of_degree_le_three_of_not_isRoot ?_ ?_
-  · rw [natDegree_X_pow_sub_C]
-    simp
-  · intro x hx
-    apply hc x
-    simpa [IsRoot, sub_eq_zero] using hx
 
 theorem monic_X_pow_three_sub_C : (X ^ 3 - C c : K[X]).Monic :=
   monic_X_pow_sub_C c (by norm_num)
@@ -120,7 +112,7 @@ theorem det_eq_sq (hc : ∀ x : K, x ^ 3 ≠ c) {A : Matrix (Fin 6) (Fin 6) K} (
     A.det = c ^ 2 := by
   have hf : (Matrix.toLinAlgEquiv' A) ^ 3 = c • 1 := by
     rw [← map_pow, hA, map_smul, map_one]
-  have hdet : LinearMap.det (Matrix.toLinAlgEquiv' A) = A.det := LinearMap.det_toLin' A
+  have hdet : LinearMap.det (Matrix.toLinAlgEquiv' A) = A.det := Matrix.det_mulVecLin A
   rw [← hdet]
   exact det_eq_sq_of_finrank_six hc hf (by simp)
 

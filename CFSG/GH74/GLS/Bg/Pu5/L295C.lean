@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Bg.Pu5.L295Basic
 public import CFSG.GH74.GLS.Bg.Pu5.II4Pack43a
 public import CFSG.GH74.GLS.Bg.Pu5.Assembly
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.BalanceSolv
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,7 +39,7 @@ theorem phi_comm_of_comm {L : Subgroup G} {x y : G} (hx : x ∈ normalizer (L : 
 theorem hatOK_of_rigid (h44 : II4_44) (hG : IsKProperSimple G) {t : G} {L : Subgroup G}
     (hL : IsRigidRankOneComp t L) : HatOK (Hat L) := by
   have ht : orderOf t = 2 := rr_ord hL
-  have hLc := rr_pcomp hL
+  have hLc := IVK.Lifted.rigid_isPCompIn hL
   exact ⟨TwoThin.isQuasisimple_hat hLc, isKGroupNative_hat hG ht hLc.1,
     (pRank_hat L).trans hL.2, h44 G hG t ht L hLc hL.2⟩
 
@@ -49,7 +50,7 @@ theorem l295c_of (hP0 : P0S) (hTP : L292TP) (h293 : L293) (h2A7 : II4_2A7) (h44 
   intro G _ _ z t S K U hcfg hN hnf L hL u hu huz hind
   have hG : IsKProperSimple G := hcfg.cfg.simple
   have hz2 : orderOf z = 2 := hcfg.cfg.hz
-  have hzz : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
+  have hzz : z * z = 1 := mul_self_of_orderOf_eq_two hz2
   have hzU : z ∈ U := hcfg.hzU
   have hu1 : u ≠ 1 := by
     intro h
@@ -57,7 +58,7 @@ theorem l295c_of (hP0 : P0S) (hTP : L292TP) (h293 : L293) (h2A7 : II4_2A7) (h44 
     rw [h]
     exact one_mem _
   have hu2 : orderOf u = 2 := hcfg.hU.orderOf_eq_two hu hu1
-  have huu : u * u = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
+  have huu : u * u = 1 := mul_self_of_orderOf_eq_two hu2
   have hzu : z * u = u * z := hcfg.hU.mul_comm' hzU hu
   have hzuU : z * u ∈ U := mul_mem hzU hu
   have hzu1 : z * u ≠ 1 := by
@@ -154,7 +155,7 @@ theorem l295c_of (hP0 : P0S) (hTP : L292TP) (h293 : L293) (h2A7 : II4_2A7) (h44 
   have ht'Cu : c ^ n ∈ centralizer ({u} : Set G) := by
     rw [mem_centralizer_singleton_iff]
     exact ((Commute.pow_left (show Commute c u from hcu.symm) n).eq)
-  have ht'Ct : c ^ n ∈ centralizer ({t} : Set G) := (rr_pcomp hL).1 ht'L
+  have ht'Ct : c ^ n ∈ centralizer ({t} : Set G) := (IVK.Lifted.rigid_isPCompIn hL).1 ht'L
   have hZ : z ∈ zStar (rigidProduct u) := hP0 G z t S K U hcfg u hu hu2
   have hvN : v ∈ normalizer ((zStar (rigidProduct u) : Subgroup G) : Set G) :=
     normalizes_zStar_rigidProduct (z := u) (c := v) (mem_centralizer_singleton_iff.2 hvu.symm)

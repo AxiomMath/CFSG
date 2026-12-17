@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotSwapBLift
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotFieldCoverBLift
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -109,8 +112,8 @@ theorem exists_swapDecomposition_high {t : G} {f : ℕ} (hw : F4Work L K t f) (h
       Kc ⊔ Kc.map (MulAut.conj t).toMonoidHom = neighbourCore e .high ∧ ⁅Kc, Kc⁆ = Kc ∧
       ∀ s ∈ centralizer (rootTorusG e : Set G), Odd (orderOf s) →
         s ∈ normalizer (Kc : Set G) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hw.card_eq
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hw.card_eq
+  have := finite_of_card_eq_two_pow hw.card_eq
+  have := charTwo_of_natCard_eq_two_pow hw.card_eq
   have hq : 4 ≤ Nat.card K := by
     rw [hw.card_eq]
     calc 4 = 2 ^ 2 := by norm_num
@@ -152,8 +155,8 @@ theorem exists_swapDecomposition_high {t : G} {f : ℕ} (hw : F4Work L K t f) (h
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans eK
   let eD' : a5Levi K ≃* D.subgroupOf H := (a5LeviMapEquiv e).trans (subgroupOfEquivOfLe hDH).symm
   have hD'q : CFSG.Open.IsQuasisimple (D.subgroupOf H) :=
-    F4Pilot.isQuasisimple_open_of_mulEquiv eD' isQuasisimple_open_a5Levi
-  have hD'Z : center (D.subgroupOf H) = ⊥ := F4Pilot.center_eq_bot_congr eD' center_a5Levi_eq_bot
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eD' isQuasisimple_open_a5Levi
+  have hD'Z : center (D.subgroupOf H) = ⊥ := center_eq_bot_congr eD' center_a5Levi_eq_bot
   let eDb : D.subgroupOf H ≃* Db :=
     F4Pilot.mapMkEquivOfInfEqBot (oddCore H) (D.subgroupOf H) (F4Pilot.inf_oddCore_eq_bot hD'q hD'Z)
   let eKC : Kb ≃* a5Levi K := eKD.trans (eDb.symm.trans eD'.symm)
@@ -163,7 +166,7 @@ theorem exists_swapDecomposition_high {t : G} {f : ℕ} (hw : F4Work L K t f) (h
   set Kh := oddCoreLift Kb with hKhdef
   have hKct : (Kh.map H.subtype).map (MulAut.conj t).toMonoidHom =
       (Kh.map (MulAut.conj t').toMonoidHom).map H.subtype :=
-    (F4Pilot.map_subtype_map_conj Kh t').symm
+    (map_subtype_conj Kh t').symm
   have hc1 : (Kh.map H.subtype).map (MulAut.conj t).toMonoidHom ≤
       centralizer ((Kh.map H.subtype : Subgroup G) : Set G) := by
     rw [hKct]
@@ -193,7 +196,7 @@ theorem exists_swapDecomposition_high {t : G} {f : ℕ} (hw : F4Work L K t f) (h
   rw [mem_normalizer_iff_map_conj_eq] at hKs ⊢
   calc (Kh.map H.subtype).map (MulAut.conj s).toMonoidHom =
       (Kh.map (MulAut.conj s').toMonoidHom).map H.subtype :=
-        (F4Pilot.map_subtype_map_conj Kh s').symm
+        (map_subtype_conj Kh s').symm
     _ = Kh.map H.subtype := congrArg (Subgroup.map H.subtype) hKs
 
 end Root

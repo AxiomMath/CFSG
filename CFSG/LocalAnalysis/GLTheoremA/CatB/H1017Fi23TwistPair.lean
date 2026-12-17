@@ -12,12 +12,6 @@ open CFSG.Open CFSG.Sporadic.Fi23 CFSG.Blueprint.Fischer CFSG.Sporadic.FischerOd
 
 private theorem d1_ne_d : d1 ≠ d := d1_mem_localClass.2.1
 
-private theorem c39_ne_d : c39 ≠ d := by
-  have h := conjPt_ne (i := 39) (j := 0) (by norm_num) (by norm_num) (by norm_num)
-  rwa [conjPt_zero] at h
-
-private theorem c39_ne_d1 : c39 ≠ d1 := conjPt_ne (by norm_num) (by norm_num) (by norm_num)
-
 private theorem mem_centralizer_of_conj {x u : J} (h : x * u * x⁻¹ = u) :
     x ∈ Subgroup.centralizer ({u} : Set J) :=
   (Subgroup.mem_centralizer_singleton_iff (G := J)).2 (mul_inv_eq_iff_eq_mul.1 h)
@@ -58,15 +52,15 @@ private theorem fix_of_fix_d
     (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ (Set.mem_singleton _)))
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h1 h2
   rcases h2 with h2 | h2 | h2
-  · exact absurd (inj (h2.trans hd.symm)) c39_ne_d
+  · exact absurd (inj (h2.trans hd.symm)) Sporadic.Fi23.c39_ne_d
   · rcases h1 with h1 | h1 | h1
     · exact absurd (inj (h1.trans hd.symm)) d1_ne_d
-    · exact absurd (inj (h2.trans h1.symm)) c39_ne_d1
-    · exact (not_swap hx3 c39_ne_d1.symm h1 h2).elim
+    · exact absurd (inj (h2.trans h1.symm)) Sporadic.Fi23.c39_ne_d1
+    · exact (not_swap hx3 Sporadic.Fi23.c39_ne_d1.symm h1 h2).elim
   · rcases h1 with h1 | h1 | h1
     · exact absurd (inj (h1.trans hd.symm)) d1_ne_d
     · exact ⟨h1, h2⟩
-    · exact absurd (inj (h2.trans h1.symm)) c39_ne_d1
+    · exact absurd (inj (h2.trans h1.symm)) Sporadic.Fi23.c39_ne_d1
 
 private theorem orbit_root_subset
     {P : Subgroup J}
@@ -105,10 +99,10 @@ private theorem card_lt_of_le_cdc (hB : FactB) {S : Subgroup J}
     fun h => mul_left_cancel (mul_right_cancel h)
   have hk0 : i.val ≠ 0 := fun h0 => by
     rw [h0, conjPt_zero, ← hgd] at hk
-    exact c39_ne_d (inj hk).symm
+    exact Sporadic.Fi23.c39_ne_d (inj hk).symm
   have hk1 : i.val ≠ 1 := fun h1 => by
     rw [h1, show conjPt 1 = d1 from rfl, ← hgd1] at hk
-    exact c39_ne_d1 (inj hk).symm
+    exact Sporadic.Fi23.c39_ne_d1 (inj hk).symm
   have hle : S.map (MulAut.conj g).toMonoidHom ≤
       Q ⊓ Subgroup.centralizer ({conjPt i.val} : Set J) := by
     refine le_inf hg ?_
@@ -177,10 +171,10 @@ theorem closed_of_twoC
   have h5 := factorization_centralizer_t2 hB hC
   obtain ⟨Q, hQ, hQc, hcl⟩ := hC
   obtain ⟨h, rfl⟩ := isConj_iff.1 hz
-  have hD' := isElemAbelian_map' (MulAut.conj h⁻¹).toMonoidHom hD
+  have hD' := HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map (MulAut.conj h⁻¹).toMonoidHom hD
   obtain ⟨g, -, hg⟩ := exists_conj_into_of_card hQ (by rw [hQc, h5]; norm_num)
     (map_conj_inv_le hDz) (isPGroup_of_elem hD')
   exact pElemsClosed_of_map_conj h⁻¹ (pElemsClosed_of_map_conj g
-    (hcl _ hg (isElemAbelian_map' _ hD') (by rw [card_map_conj, card_map_conj, hc])))
+    (hcl _ hg (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hD') (by rw [card_map_conj, card_map_conj, hc])))
 
 end CFSG.LocalAnalysis.GLTheoremA.H1017.Fi23Twist

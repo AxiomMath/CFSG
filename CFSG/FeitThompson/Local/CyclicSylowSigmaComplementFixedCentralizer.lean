@@ -53,7 +53,7 @@ theorem FTS_cyclic_sylow_complement_fixed_centralizer
       (Nat.mem_primeFactors.2 ⟨hp, hd, Nat.card_pos.ne'⟩))
   have hcardM : Nat.card ↥M = Nat.card ↥(sigmaCore M) * Nat.card ↥E := hsd.natCard_eq_mul
   have hfac : (Nat.card ↥P).factorization p = (Nat.card ↥M).factorization p := by
-    rw [hcardP, hcardM, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hcardP, hcardM, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hnotdvdS, zero_add, hp.factorization_pow,
       Finsupp.single_eq_same]
   have hrankP : elementaryAbelianPRank p ↥P ≤ 1 := by

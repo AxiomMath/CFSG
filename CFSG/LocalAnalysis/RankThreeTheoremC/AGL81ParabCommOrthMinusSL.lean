@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -9,18 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.OrthMinus
 open Matrix
 
 variable {K : Type} [Field K]
-
-theorem transvection_mulVec {k : ℕ} {i j : Fin k} (hij : i ≠ j) (t : K) (v : Fin k → K) :
-    ((SpecialLinearGroup.transvection hij t : SpecialLinearGroup (Fin k) K) :
-      Matrix (Fin k) (Fin k) K) *ᵥ v = v + Pi.single i (t * v j) := by
-  rw [SpecialLinearGroup.transvection_coe, Matrix.add_mulVec, Matrix.one_mulVec,
-    Matrix.single_mulVec_eq]
-  congr 1
-  ext l
-  by_cases h : l = i
-  · subst h
-    simp
-  · simp [h]
 
 theorem sl_schur {k : ℕ} (hk : 2 ≤ k) (σ : K ≃+* K) (φ : (Fin k → K) → (Fin k → K))
     (hadd : ∀ u v, φ (u + v) = φ u + φ v)
@@ -43,7 +33,7 @@ theorem sl_schur {k : ℕ} (hk : 2 ≤ k) (σ : K ≃+* K) (φ : (Fin k → K) �
       σ (t * u j) • φ (Pi.single i 1) = Pi.single i (t * φ u j) := by
     intro i j hij t u
     have h1 := hcomm (SpecialLinearGroup.transvection hij t) u
-    rw [transvection_mulVec, transvection_mulVec, hadd, hsingle i (t * u j), hsm] at h1
+    rw [X_mulVec, X_mulVec, hadd, hsingle i (t * u j), hsm] at h1
     exact add_left_cancel h1
   let o : Fin k := ⟨0, by omega⟩
   let o' : Fin k := ⟨1, by omega⟩

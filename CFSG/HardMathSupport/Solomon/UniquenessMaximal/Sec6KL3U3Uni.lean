@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KL3U3Red
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KL3U3Syl
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryTransport
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -42,7 +43,7 @@ theorem not_hasElemSection3_four_primeFormP [Finite K] (h : UnitaryFieldData p f
       (by norm_num) hq
   set F := primeFormFieldFactor h (isPrimeFormGram_one (n := 3) (K := K)) (by norm_num) hq
   have hcycK : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have hcyc : ∀ H ≤ P, ∃ x ∈ H, ∀ y ∈ H, ∃ k : ℤ, x ^ k * y⁻¹ ∈
       primeFormD h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
     intro H hHP

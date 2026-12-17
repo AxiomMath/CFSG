@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.Core
 public import Mathlib.NumberTheory.Multiplicity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -146,9 +151,6 @@ theorem A5.commutator_pow_eq_one {G : Type*} [Group G] [Finite G] {p : ℕ} (hp 
         ring
     rwa [inv_pow, inv_eq_one] at h1
 
-theorem A5.orderOf_conj {G : Type*} [Group G] (g y : G) : orderOf (g * y * g⁻¹) = orderOf y := by
-  simpa using orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective y
-
 theorem A5.metacyclic_plane {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {C : Subgroup G} (hC : IsCyclic C) (hCp : IsPGroup p C) {x y w : G} (hxC : x ∈ C)
     (hx : orderOf x = p) (hy : orderOf y = p) (hyC : y ∈ normalizer (C : Set G))
@@ -169,7 +171,7 @@ theorem A5.metacyclic_plane {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.P
       _ = y * w := by rw [← hd, h, one_mul]
   have hdo : orderOf d = p := orderOf_eq_prime hdp hd1
   have hzp : ∀ a ∈ C, orderOf a = p → zpowers a = zpowers x := fun a ha hao =>
-    Bender.eq_of_card_eq_of_cyclic hC (zpowers_le.mpr ha) (zpowers_le.mpr hxC)
+    eq_of_le_of_isCyclic hC (zpowers_le.mpr ha) (zpowers_le.mpr hxC)
       (by rw [Nat.card_zpowers, Nat.card_zpowers, hao, hx])
   have hdx : zpowers d = zpowers x := hzp d hdC hdo
   have hCcomm : ∀ a ∈ C, ∀ b ∈ C, a * b = b * a := by
@@ -215,7 +217,7 @@ theorem A5.metacyclic_plane {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.P
     have : y ∈ zpowers v := h2 ▸ mem_zpowers y
     exact zpowers_le.mpr hvx this
   have hcard : Nat.card ↥(zpowers x ⊔ zpowers y) = p ^ 2 := by
-    rw [Bender.card_sup_eq_mul_of_commute hcommU hinf, Nat.card_zpowers, Nat.card_zpowers, hx,
+    rw [reduce_card_sup hcommU hinf, Nat.card_zpowers, Nat.card_zpowers, hx,
       hy, sq]
   have hexp1 : ∀ v ∈ zpowers x, v ^ p = 1 := fun v hv =>
     orderOf_dvd_iff_pow_eq_one.mp (hx ▸ orderOf_dvd_of_mem_zpowers hv)
@@ -223,11 +225,11 @@ theorem A5.metacyclic_plane {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.P
     orderOf_dvd_iff_pow_eq_one.mp (hy ▸ orderOf_dvd_of_mem_zpowers hv)
   have hexp : ∀ u ∈ zpowers x ⊔ zpowers y, u ^ p = 1 := by
     intro u hu
-    obtain ⟨a, ha, b, hb, rfl⟩ := Bender.exists_mul_of_mem_sup_of_commute hcommU hu
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommU hu
     rw [(show Commute a b from hcommU a ha b hb).mul_pow, hexp1 a ha, hexp2 b hb, one_mul]
   refine ⟨hcard, hexp, fun u hu hu1 => ?_⟩
   have huo : orderOf u = p := orderOf_eq_prime (hexp u hu) hu1
-  obtain ⟨a, ha, b, hb, rfl⟩ := Bender.exists_mul_of_mem_sup_of_commute hcommU hu
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommU hu
   obtain ⟨α, rfl⟩ := (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr ha)
   obtain ⟨β, rfl⟩ := (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hb)
   by_cases hβ : p ∣ β
@@ -251,6 +253,6 @@ theorem A5.metacyclic_plane {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.P
     rw [← hconj]
     symm
     apply Subgroup.eq_of_le_of_card_ge hle
-    rw [Nat.card_zpowers, Nat.card_zpowers, hconj, A5.orderOf_conj, hy, huo]
+    rw [Nat.card_zpowers, Nat.card_zpowers, hconj, Monster.GMS.orderOf_conj_aux, hy, huo]
 
 end CFSG.GH74.Uniqueness

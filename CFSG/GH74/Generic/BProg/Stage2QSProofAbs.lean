@@ -122,7 +122,7 @@ theorem isQuasisimple_of_isPComponent_of_noncomm {X : Type*} [Group X] [Finite X
     rw [map_mul, map_mul, map_inv, hkg, hdn]
     rfl
   have hQ : IsQuasisimple ↥(K₀.map π) := hKbc.1
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hQ hNnorm with
+  rcases LocalCores.quasisimple_normal_subgroups hQ hNnorm with
     htop | hcen
   · have hle : K₀.map π ≤ D.map π := fun a ha => by
       have : (⟨a, ha⟩ : ↥(K₀.map π)) ∈ (D.map π).subgroupOf (K₀.map π) := by
@@ -181,8 +181,5 @@ theorem exists_noncomm_two_elements_of_perfect {M : Type*} [Group M] [Finite M]
   have hcomm : IsMulCommutative M :=
     ⟨⟨fun a b => (Subgroup.mem_center_iff.1 (h3 (Subgroup.mem_top a)) b).symm⟩⟩
   exact Group.IsPerfect.not_isMulCommutative M hcomm
-
-theorem exists_noncomm_sl23 : ∃ s t : SL(2, ZMod 3), s ^ 4 = 1 ∧ t ^ 4 = 1 ∧ s * t ≠ t * s := by
-  refine ⟨⟨!![0, 1; 2, 0], by decide⟩, ⟨!![1, 1; 1, 2], by decide⟩, ?_, ?_, ?_⟩ <;> decide
 
 end CFSG.GH74.Generic.BProg

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiEndingBasic
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarGroups
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryCharBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -21,7 +22,7 @@ theorem exists_eq_or_eq_mul_t_of_mem_sup_zpowers {H : Subgroup G} {t : G} (ht2 :
   have hx' : x ∈ ((H ⊔ zpowers t : Subgroup G) : Set G) := hx
   rw [coe_mul_of_right_le_normalizer_left _ _ hzN] at hx'
   obtain ⟨h, hh, z, hz, rfl⟩ := Set.mem_mul.mp hx'
-  rcases mem_zpowers_involution_eq_one_or_eq ht2 hz with rfl | rfl
+  rcases mem_zpowers_of_sq ht2 hz with rfl | rfl
   · exact ⟨h, hh, Or.inl (mul_one h)⟩
   · exact ⟨h, hh, Or.inr rfl⟩
 
@@ -92,7 +93,7 @@ theorem conj_t_not_mem_centralizer_of_card {G : Type*} [Group G] [Finite G] {t :
         calc y * (r * x) = r * y * x := by rw [h1, mul_assoc]
           _ = r * x * y := by rw [mul_assoc, h2, ← mul_assoc]
     have hR₂B : R₂ ≤ B := le_sup_left
-    have hxB : x ∈ B := mem_sup_right (mem_zpowers x)
+    have hxB : x ∈ B := Subgroup.mem_sup_right (mem_zpowers x)
     have hcardB : 2 * q ^ 2 ≤ Nat.card B := by
       obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hR₂B
       have hpos : 0 < Nat.card B := Nat.card_pos

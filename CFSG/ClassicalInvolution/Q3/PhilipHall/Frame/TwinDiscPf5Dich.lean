@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinSep
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,20 +20,6 @@ namespace TwinDisc
 section Dich
 
 variable {X : Type} [Group X] [Finite X] {Δ : Set (Subgroup X)}
-
-theorem dstarAdj_of_commutes_gen (hΔ : HypOmegaGen Δ) {K J : Subgroup X} (hJ : J ∈ Δ) (hne : J ≠ K)
-    (hc : Commutes J K) : dstarAdj Δ K J := by
-  obtain ⟨R, hR, -⟩ := IsSylow2In.exists_ge (isPGroup_two_bot (G := X)) (bot_le : ⊥ ≤ J)
-  have hRset : R ∈ RSet Δ := mem_RSet_of_isSylow2In hJ hR
-  obtain ⟨U, hUR, hUc, hcard⟩ := (Sec6Gen.isQuatSub_of_mem_RSet hΔ hRset).exists_cyclic_index_two
-  have hrel : U.relIndex R = 2 := by
-    have h1 := Subgroup.relIndex_mul_card U R
-    rw [inf_eq_left.mpr hUR, hcard] at h1
-    have hU0 : 0 < Nat.card U := Nat.card_pos
-    exact Nat.eq_of_mul_eq_mul_right hU0 h1
-  have hUJ : U ≤ J := hUR.trans hR.1
-  exact ⟨hJ, Or.inl ⟨hJ, hne, U, ⟨R, hRset, hUR, hUc, hrel⟩, hUJ, fun u hu =>
-    mem_normalizer_iff_conjSub_eq.mpr (conjSub_eq_of_mem_of_commutes (hUJ hu) hc)⟩⟩
 
 theorem dichotomy_of_thm4RTwin {n : ℕ} (h4 : Thm4RTwinBelow 3 n) (hlt : Nat.card X < n)
     (hΔ : HypOmegaGen Δ) (h2 : ∀ J ∈ Δ, IsPGroup 2 (↥J ⧸ classicalInvolutionOddCore ↥J))

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLFourFourThreeMarking
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

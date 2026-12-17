@@ -140,3 +140,22 @@ theorem dc_mul (g g' : ↥(U0 b c)) : dc (g * g') = dc g + dc g' + da g * db g' 
 end Choose
 
 end CFSG.RankThree.PartOne.KF1514B
+
+end
+
+namespace CFSG.RankThree.PartOne.AUTSL.Four
+open CFSG.RankThree.PartOne.KF1514B
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] [Finite K] [CharP K 2] {b : K} {c : K} [AnisoPair b c]
+
+include c in
+public theorem b_ne_zero : b ≠ 0 := by
+  intro hb
+  have hK : ringChar K = 2 := ringChar.eq K 2
+  obtain ⟨s, hs⟩ := FiniteField.isSquare_of_char_two hK c
+  apply AnisoPair.hirr (b := b) (c := c) s
+  rw [hb, hs]
+  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
+  linear_combination s * s * h2
+
+end CFSG.RankThree.PartOne.AUTSL.Four

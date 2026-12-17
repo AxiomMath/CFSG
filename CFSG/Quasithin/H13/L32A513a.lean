@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.F6SQTK
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,32 +11,8 @@ namespace CFSG.Quasithin.H13.L32A.T53
 open CFSG.Open CFSG.LieType.BorelTits
 open scoped commutatorElement
 
-theorem s3_sq_or_cube : ∀ a : Equiv.Perm (Fin 3), a ^ 2 = 1 ∨ a ^ 3 = 1 := by decide
-
-theorem s3_cube_of_odd {a : Equiv.Perm (Fin 3)} (ha : Odd (orderOf a)) : a ^ 3 = 1 := by
-  rcases s3_sq_or_cube a with h | h
-  · have h1 : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one h
-    have h2 : orderOf a = 1 := by
-      rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h3 | h3
-      · exact h3
-      · rw [h3] at ha
-        exact absurd ha (by decide)
-    rw [orderOf_eq_one_iff.mp h2, one_pow]
-  · exact h
-
 theorem s3_mem_powers : ∀ a b : Equiv.Perm (Fin 3), a ^ 3 = 1 → b ^ 3 = 1 → a ≠ 1 →
     b = 1 ∨ b = a ∨ b = a ^ 2 := by decide
-
-theorem s3_comm : ∀ a b : Equiv.Perm (Fin 3), a ^ 3 = 1 → b ^ 3 = 1 → a * b = b * a := by
-  decide
-
-theorem s3s3_comm (a b : Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)) (ha : a ^ 3 = 1)
-    (hb : b ^ 3 = 1) : a * b = b * a := by
-  have ha1 : a.1 ^ 3 = 1 := by rw [← Prod.pow_fst, ha, Prod.fst_one]
-  have ha2 : a.2 ^ 3 = 1 := by rw [← Prod.pow_snd, ha, Prod.snd_one]
-  have hb1 : b.1 ^ 3 = 1 := by rw [← Prod.pow_fst, hb, Prod.fst_one]
-  have hb2 : b.2 ^ 3 = 1 := by rw [← Prod.pow_snd, hb, Prod.snd_one]
-  exact Prod.ext (s3_comm _ _ ha1 hb1) (s3_comm _ _ ha2 hb2)
 
 variable {G : Type*} [Group G] [Finite G]
 
@@ -46,7 +24,7 @@ theorem cube_of_odd {K : Subgroup G} (hK : quasithinO2QuotientIso K (Equiv.Perm 
     Odd.of_dvd_nat (by rwa [Subgroup.orderOf_mk]) (orderOf_map_dvd φ _)
   have h2 : (⟨k, hk⟩ : ↥K) ^ 3 ∈ φ.ker := by
     rw [MonoidHom.mem_ker, map_pow]
-    exact s3_cube_of_odd h1
+    exact perm_three_pow_three_eq_one_of_odd h1
   rw [hφk] at h2
   obtain ⟨n, hn⟩ := LieType.BorelTits.pCore_isPGroup (r := 2) (G := ↥K) ⟨_, h2⟩
   have h3 : (k ^ 3) ^ 2 ^ n = 1 := by
@@ -135,7 +113,7 @@ theorem f618Two_cube {D : Type*} [Group D] [Finite D] (h : F6.IsF618CaseTwo D) {
     have hab : a * b = b * a := by
       apply e.injective
       rw [map_mul, map_mul]
-      exact s3s3_comm _ _ (by rw [← map_pow, ha, map_one]) (by rw [← map_pow, hb, map_one])
+      exact L1444.s33Three_comm _ _ (by rw [← map_pow, ha, map_one]) (by rw [← map_pow, hb, map_one])
     have hc : ⁅a, b⁆ = 1 := by
       rw [commutatorElement_def, hab, mul_inv_cancel_right, mul_inv_cancel]
     refine ⟨?_, ?_, ?_, ?_, fun g => Or.inl ?_⟩

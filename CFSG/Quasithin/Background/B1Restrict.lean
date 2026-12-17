@@ -78,21 +78,8 @@ theorem card_inf_fixV_eq [Finite V] {X A B : Subgroup (MulAut V)} (hA : IsFFStar
       (W ⊓ fixV B) ⊔ fixV A = fixV B :=
   (card_inf_fixV_aux hA hBA W).2 heq
 
-theorem le_stabSub_of_invariant {A : Subgroup (MulAut V)} {W : Subgroup V}
-    (h : ∀ a ∈ A, ∀ w ∈ W, a w ∈ W) : A ≤ stabSub W := by
-  intro a ha u
-  constructor
-  · intro hu
-    have := h a⁻¹ (A.inv_mem ha) (a u) hu
-    simpa using this
-  · exact fun hu => h a ha u hu
-
 theorem sq_eq_one_sub (hV : ∀ v : V, v ^ 2 = 1) (W : Subgroup V) : ∀ w : W, w ^ 2 = 1 :=
   fun w => Subtype.ext (by simpa using hV w)
-
-theorem autSub_bot (W : Subgroup V) : autSub (⊥ : Subgroup (MulAut V)) W = ⊥ := by
-  unfold autSub
-  rw [Subgroup.bot_subgroupOf, Subgroup.map_bot]
 
 theorem autSub_eq_bot_iff {A : Subgroup (MulAut V)} {W : Subgroup V} (hA : A ≤ stabSub W) :
     autSub A W = ⊥ ↔ W ≤ fixV A := by
@@ -200,7 +187,7 @@ end B1
 theorem B7_1_1 [Finite V] {X A : Subgroup (MulAut V)} (hA : IsFFStarOffender X A)
     {W : Subgroup V} (hW : ∀ a ∈ A, ∀ w ∈ W, a w ∈ W) (hWA : commSub W A ≠ ⊥) :
     IsFFStarOffender (autSub X W) (autSub A W) := by
-  have hst : A ≤ stabSub W := B1.le_stabSub_of_invariant hW
+  have hst : A ≤ stabSub W := le_stabSub_of_forall hW
   have hne : ¬ W ≤ fixV A := fun h => hWA (commSub_eq_bot_iff.2 h)
   refine isFFStarOffender_iff.2 ⟨B1.isA2_autSub hA.isA2 hst hne, fun D hD => ?_⟩
   have h1 := B1.card_transfer hst hD
@@ -265,7 +252,7 @@ theorem B7_1_3 [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)
     (hWA : commSub W A ≠ ⊥) (hm : rk (autSub A W) = rkIdx (fixV (autSub A W))) :
     (A ⊓ centSub W = ⊥ ∧ W ⊔ fixV A = ⊤) ∨
       (IsFFStarOffender X (A ⊓ centSub W) ∧ FFLe X (A ⊓ centSub W) A) := by
-  have hst : A ≤ stabSub W := B1.le_stabSub_of_invariant hW
+  have hst : A ≤ stabSub W := le_stabSub_of_forall hW
   have hAut := B7_1_1 hA hW hWA
   have hW2 := B1.sq_eq_one_sub hV W
   have hcardW : Nat.card W = Nat.card (autSub A W) * Nat.card (fixV (autSub A W)) :=
@@ -281,7 +268,7 @@ theorem B7_1_3 [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)
   by_cases hbot : A ⊓ centSub W = ⊥
   · left
     refine ⟨hbot, ?_⟩
-    have hfT : fixV (A ⊓ centSub W) = ⊤ := by rw [hbot, B1.fixV_bot]
+    have hfT : fixV (A ⊓ centSub W) = ⊤ := by rw [hbot, S146zU.UF0.fixV_bot]
     rw [hfix, hfT] at h2
     exact h2
   · right
@@ -292,7 +279,7 @@ theorem B7_1_3 [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)
 theorem B7_1_2_min [Finite V] {X A : Subgroup (MulAut V)} (hA : IsFFStarMin X A) {W : Subgroup V}
     (hW : ∀ a ∈ A, ∀ w ∈ W, a w ∈ W) (hWA : commSub W A ≠ ⊥) :
     IsFFStarMin (autSub X W) (autSub A W) := by
-  have hst : A ≤ stabSub W := B1.le_stabSub_of_invariant hW
+  have hst : A ≤ stabSub W := le_stabSub_of_forall hW
   refine ⟨B7_1_1 hA.1 hW hWA, fun E hE hEle => ?_⟩
   have hEA : E ≤ autSub A W := hEle.2.2.1
   have hB := B1.card_transfer hst hEA
@@ -335,11 +322,6 @@ theorem B7_1_2_of_not_strong [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgr
   exact B7_1_2_faithful hV hA hW hWA
     (B1.rk_eq_rkIdx_of_rAV_eq_one hAut.isA2 (le_antisymm hr1 (not_lt.1 hr2)))
 
-theorem B1_5_1 [Finite V] {X A : Subgroup (MulAut V)} (hA : IsFFStarOffender X A) {W : Subgroup V}
-    (hW : ∀ a ∈ A, ∀ w ∈ W, a w ∈ W) (hWA : commSub W A ≠ ⊥) :
-    IsFFStarOffender (autSub X W) (autSub A W) :=
-  B7_1_1 hA hW hWA
-
 theorem B1_5_2 [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)} (hA : IsFFStarMin X A)
     {W : Subgroup V} (hW : ∀ a ∈ A, ∀ w ∈ W, a w ∈ W) (hWA : commSub W A ≠ ⊥) :
     IsFFStarMin (autSub X W) (autSub A W) ∧
@@ -371,7 +353,7 @@ theorem B1_5_7 [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)
     (hA : IsFFStarOffender X A) {W : Subgroup V} (hW : ∀ a ∈ A, ∀ w ∈ W, a w ∈ W)
     (hWA : commSub W A ≠ ⊥) (hfaith : A ⊓ centSub W = ⊥)
     (hq : qOf (autSub X W) = 1) : W ⊔ fixV A = ⊤ ∧ commV A ≤ W := by
-  have hst : A ≤ stabSub W := B1.le_stabSub_of_invariant hW
+  have hst : A ≤ stabSub W := le_stabSub_of_forall hW
   have hAut := B7_1_1 hA hW hWA
   have hW2 := B1.sq_eq_one_sub hV W
   have hr := rAV_eq_one_of_one_le_qOf hW2 (hq ▸ le_rfl : (1 : WithTop ℚ) ≤ qOf (autSub X W)) hAut

@@ -29,7 +29,7 @@ theorem bnFamily_of_hyp_kProper_false
     · exact (hodd (by rw [hk]; exact Nat.even_pow.2 ⟨even_two, by omega⟩)).elim
   let e : L ≃* L ⧸ center L :=
     QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
-  have hmL : LieModel L .PSL 3 2 f := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm
+  have hmL : LieModel L .PSL 3 2 f := LieModel.of_mulEquiv e.symm hm
   exact h G L f ⟨inferInstance, hnonab, hL, hZ, isCyclic_of_isCyclic_sylow S hS, hcore, hf, hmL⟩ hK
 
 @[expose] def CaseAExclusion : Prop :=

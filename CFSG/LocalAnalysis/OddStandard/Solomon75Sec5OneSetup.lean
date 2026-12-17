@@ -186,7 +186,7 @@ theorem exists_inv_lift {A : Subgroup X} {s : X} [Finite X]
     have e : ⁅(b : X), s⁆ = (b : X) * ((s * (b : X) * s⁻¹)⁻¹ * (b : X)) * (b : X)⁻¹ := by
       simp only [commutatorElement_def]; group
     rw [e]
-    exact (Subgroup.mem_normalizer_iff.1 (mem_normalizer_pPrimeCoreOf_of_mem hyA) _).1 hu
+    exact (Subgroup.mem_normalizer_iff.1 (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hyA) _).1 hu
   have hb2 : (b : X) ^ (2 ^ 1) = 1 := by
     have := congrArg Subtype.val hbb
     simpa [sq] using this
@@ -234,7 +234,7 @@ theorem Sec5S.mk_of_hyps (hF : Solomon75Frac53) (hN : Solomon75NoSwap)
     (hs : IsSec5Inv X Z s) : Sec5S X n z Z S s where
   data := h
   inv := hs
-  norm A hA := mem_normalizer_of_map_conj_eq (hN X n z Z S h s hs A hA)
+  norm A hA := Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (hN X n z Z S h s hs A hA)
   frac := (hF X n z Z S h s hs).1
   l54 := h54 X n z Z S h hk s hs
 

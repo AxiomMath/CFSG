@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Sec29D5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -32,42 +35,6 @@ omit [Finite G] in
 theorem mem_normalizer_Oy {y g : G} (hg : g ∈ centralizer ({y} : Set G)) :
     g ∈ normalizer ((Oy y : Subgroup G) : Set G) :=
   TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hg)
-
-theorem coprime_card_pPrimeCoreOf (X : Subgroup G) :
-    Nat.Coprime 2 (Nat.card ↥(pPrimeCoreOf 2 X)) := by
-  rw [pPrimeCoreOf, Subgroup.card_map_of_injective X.subtype_injective]
-  exact pPrimeCore_coprime_card
-
-omit [Finite G] in
-theorem mem_normalizer_sup {H H' : Subgroup G} {g : G} (hH : g ∈ normalizer (H : Set G))
-    (hH' : g ∈ normalizer (H' : Set G)) : g ∈ normalizer ((H ⊔ H' : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hH' ⊢
-  rw [Subgroup.map_sup, hH, hH']
-
-omit [Finite G] in
-theorem le_pPrimeCoreOf_of_odd {N X : Subgroup G} (hNX : N ≤ X)
-    (hXN : X ≤ normalizer (N : Set G)) (hodd : Nat.Coprime 2 (Nat.card ↥N)) :
-    N ≤ pPrimeCoreOf 2 X := by
-  have hnormal : (N.subgroupOf X).Normal := by
-    refine ⟨fun a ha h => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at ha ⊢
-    simpa using (Subgroup.mem_normalizer_iff.mp (hXN h.2) a).mp ha
-  have hcop : Nat.Coprime 2 (Nat.card (N.subgroupOf X)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNX).toEquiv]
-  have hle : N.subgroupOf X ≤ pPrimeCore 2 ↥X := le_sSup ⟨hnormal, hcop⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hNX]
-  exact Subgroup.map_mono hle
-
-omit [Finite G] in
-theorem odd_card_sup {H N : Subgroup G} (hHN : H ≤ normalizer (N : Set G)) (hH : Odd (Nat.card H))
-    (hN : Odd (Nat.card N)) : Odd (Nat.card (H ⊔ N : Subgroup G)) := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N)),
-    ← Nat.card_congr e.toEquiv,
-    Nat.card_congr (subgroupOfEquivOfLe (le_sup_right : N ≤ H ⊔ N)).toEquiv]
-  exact (Odd.of_dvd_nat hH (Subgroup.card_quotient_dvd_card _)).mul hN
 
 omit [Finite G] in
 theorem comm_mem_sup {X Y O : Subgroup G} {g : G} (hXO : X ≤ normalizer (O : Set G))
@@ -104,8 +71,8 @@ theorem comm_mem_Oy {y k g : G} (hk : k ∈ Oy y) (hg : g ∈ centralizer ({y} :
   exact mul_mem hk h1
 
 theorem Oy_le_pPrimeCoreOf_L1 (K : Subgroup G) (y : G) : Oy y ≤ pPrimeCoreOf 2 (L1 K y) :=
-  le_pPrimeCoreOf_of_odd le_sup_right (fun _ hg => mem_normalizer_Oy (L1_le_centralizer K y hg))
-    (coprime_card_pPrimeCoreOf _)
+  LU.Local.le_pPrimeCoreOf_odd le_sup_right (fun _ hg => mem_normalizer_Oy (L1_le_centralizer K y hg))
+    (EvenCore.coprime_card_pPrimeCoreOf_two _)
 
 theorem pPrimeCoreOf_Ly_le_L1 (K : Subgroup G) (y : G) :
     pPrimeCoreOf 2 (Ly29 K y) ≤ pPrimeCoreOf 2 (L1 K y) := by
@@ -113,20 +80,20 @@ theorem pPrimeCoreOf_Ly_le_L1 (K : Subgroup G) (y : G) :
   have hOL : pPrimeCoreOf 2 (Ly29 K y) ≤ Ly29 K y := Subgroup.map_subtype_le _
   have hPL : P ≤ L1 K y := sup_le_sup_right hOL _
   have hPy : P ≤ centralizer ({y} : Set G) := hPL.trans (L1_le_centralizer K y)
-  have hodd : Odd (Nat.card ↥P) := odd_card_sup
+  have hodd : Odd (Nat.card ↥P) := odd_card_sup_of_le_normalizer'
     (fun _ hg => mem_normalizer_Oy (hPy (le_sup_left (b := Oy y) hg)))
-    (Nat.coprime_two_left.mp (coprime_card_pPrimeCoreOf _))
-    (Nat.coprime_two_left.mp (coprime_card_pPrimeCoreOf _))
+    (Nat.coprime_two_left.mp (EvenCore.coprime_card_pPrimeCoreOf_two _))
+    (Nat.coprime_two_left.mp (EvenCore.coprime_card_pPrimeCoreOf_two _))
   have hN : L1 K y ≤ normalizer (P : Set G) := by
-    refine sup_le (fun l hl => mem_normalizer_sup ?_ ?_) (le_sup_right.trans Subgroup.le_normalizer)
+    refine sup_le (fun l hl => mem_normalizer_sup_of_mem ?_ ?_) (le_sup_right.trans Subgroup.le_normalizer)
     · exact TwoThin.mem_normalizer_pPrimeCoreOf (Subgroup.le_normalizer hl)
     · exact mem_normalizer_Oy (Ly_le_centralizer K y hl)
-  exact le_sup_left.trans (le_pPrimeCoreOf_of_odd hPL hN (Nat.coprime_two_left.mpr hodd))
+  exact le_sup_left.trans (LU.Local.le_pPrimeCoreOf_odd hPL hN (Nat.coprime_two_left.mpr hodd))
 
 theorem mem_normalizer_L1 {K : Subgroup G} {y g : G} (hgy : g ∈ centralizer ({y} : Set G))
     (hgL : g ∈ normalizer ((Ly29 K y : Subgroup G) : Set G)) :
     g ∈ normalizer ((L1 K y : Subgroup G) : Set G) :=
-  mem_normalizer_sup hgL (mem_normalizer_Oy hgy)
+  mem_normalizer_sup_of_mem hgL (mem_normalizer_Oy hgy)
 
 theorem L1_le_normalizer_pPrimeCoreOf (K : Subgroup G) (y : G) :
     L1 K y ≤ normalizer (pPrimeCoreOf 2 (L1 K y) : Set G) := fun _ hk =>
@@ -175,11 +142,11 @@ theorem mem_cSec_Ly_of_L1 {K : Subgroup G} {y g : G}
   refine ⟨hgN, TwoThin.mem_normalizer_pPrimeCoreOf hgN, fun l hl => ?_⟩
   set N := Ly29 K y ⊓ pPrimeCoreOf 2 (L1 K y) with hNdef
   have hNle : N ≤ pPrimeCoreOf 2 (Ly29 K y) := by
-    refine le_pPrimeCoreOf_of_odd inf_le_left (fun k hk => TwoThin.mem_normalizer_inf
+    refine LU.Local.le_pPrimeCoreOf_odd inf_le_left (fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
       (Subgroup.le_normalizer hk)
       (L1_le_normalizer_pPrimeCoreOf K y (le_sup_left (b := Oy y) hk))) ?_
     exact Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right)
-      (coprime_card_pPrimeCoreOf _)
+      (EvenCore.coprime_card_pPrimeCoreOf_two _)
   have h1 : ⁅l, g⁆ ∈ Ly29 K y := by
     have h2 : g * l⁻¹ * g⁻¹ ∈ Ly29 K y := (Subgroup.mem_normalizer_iff.mp hgN _).mp (inv_mem hl)
     have h3 : ⁅l, g⁆ = l * (g * l⁻¹ * g⁻¹) := by simp only [commutatorElement_def]; group

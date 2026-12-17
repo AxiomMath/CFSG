@@ -42,7 +42,7 @@ theorem dih_cyc_index {M : Type} [Group M] [Finite M]
   let ψ : ↥D ≃* ↥H :=
     (Subgroup.subgroupOfEquivOfLe hDS).symm.trans (Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective)
   have hcard : Nat.card D = Nat.card H := Nat.card_congr ψ.toEquiv
-  rcases CFSG.GorensteinWalter.subgroups_dihedral_twoGroup_cyclic_or_dihedral hm1 H with hc | ⟨k, hk, ⟨f⟩⟩
+  rcases GorensteinWalter.isCyclic_or_dihedral_of_subgroup_dihedral_two_group hm1 H with hc | ⟨k, hk, ⟨f⟩⟩
   · obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := ↥H)
     refine ⟨((ψ.symm g : ↥D) : M), (ψ.symm g).2, ?_⟩
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, hg, hcard]

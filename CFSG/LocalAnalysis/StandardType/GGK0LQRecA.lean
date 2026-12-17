@@ -30,22 +30,13 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroup
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus
 
-private lemma lk0xlqreca_mul_succ_injective :
-    Function.Injective (fun n : ℕ => n * (n + 1)) := by
-  have hmono : StrictMono (fun n : ℕ => n * (n + 1)) := by
-    intro a b hab
-    calc a * (a + 1) < (a + 1) * (a + 1) :=
-          Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self a) (Nat.succ_pos a)
-      _ ≤ b * (b + 1) := Nat.mul_le_mul (by omega) (by omega)
-  exact hmono.injective
-
-private lemma lk0xlqreca_frame_dim {ν r : ℕ} (hν : 3 ≤ ν) (h : ν * (ν - 1) = r * (r + 1)) :
+public lemma lk0xlqreca_frame_dim {ν r : ℕ} (hν : 3 ≤ ν) (h : ν * (ν - 1) = r * (r + 1)) :
     ν = r + 1 := by
   have h1 : (ν - 1) * ((ν - 1) + 1) = r * (r + 1) := by
     have h2 : (ν - 1) * ((ν - 1) + 1) = ν * (ν - 1) := by
       rw [Nat.sub_add_cancel (by omega : 1 ≤ ν), Nat.mul_comm]
     rw [h2, h]
-  have h3 : ν - 1 = r := lk0xlqreca_mul_succ_injective h1
+  have h3 : ν - 1 = r := mul_succ_injective h1
   omega
 
 theorem lq_rec_A1
@@ -168,7 +159,7 @@ theorem lq_rec_SU
     CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_frame_of_typeA_tag_T_of_prime
       CFSG.HardMathSupport.Timmesfeld.CrossChar.g2LongA2Frame_proved S hp hpL hTp i h2 hn
   obtain ⟨π, hπ⟩ :=
-    CFSG.HardMathSupport.Dickson.Sec6.ssexc_suN_perm S hT i hk hν hψ hκ hnorm hΨ
+    HardMathSupport.Dickson.Sec6.Up34Exc.two_suN_perm S hT i hk hν hψ hκ hnorm hΨ
   obtain ⟨hs0, -, -⟩ := outer_componentOrbitLength_spec S hT i
   set s := componentOrbitLength S.ρ (componentRoots (rootCharHom a) i) with hsdef
   obtain ⟨r, e, hr, hchar, he, hq⟩ := exists_char_pow S

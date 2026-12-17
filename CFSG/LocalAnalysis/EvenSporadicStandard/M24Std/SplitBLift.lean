@@ -15,8 +15,8 @@ variable {G : Type} [Group G]
 theorem liftDataB_of_type
     {L B : Subgroup G} (h : OctadType L B) : LiftDataB L B := by
   obtain ⟨hBL, e, he⟩ := h
-  obtain ⟨hf, hinj, -, -, -⟩ := Certificates.certificate24856
-  obtain ⟨hnS, hnT, hS, hT, hST, hA1, hA2⟩ := Certificates.certificate24857
+  obtain ⟨hf, hinj, -, -, -⟩ := CertificateChecks.Batch24856.basisData_0
+  obtain ⟨hnS, hnT, hS, hT, hST, hA1, hA2⟩ := CertificateChecks.Batch24857.liftBData_0
   refine ⟨fun i => iotaE e (fB i), iotaE e liftS, iotaE e liftT,
     fun i => (iotaE_mem_B_iff he _).2 (hf i), ?_, iotaE_mem_egNL hBL he hnS,
     iotaE_mem_egNL hBL he hnT, ?_, ?_, ?_, ?_, ?_⟩

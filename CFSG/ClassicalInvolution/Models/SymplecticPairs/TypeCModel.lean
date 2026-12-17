@@ -42,7 +42,7 @@ theorem mem_fundamentalSubgroups_PSp_iff {m f : ℕ}
       · exact absurd h (by decide)
     obtain ⟨h, hh⟩ := exists_conj_of_isLongestRoot .PSp m p f hp.out trivial hadm hlong hγ'
     have key := (congrArg (fun H => H.map (MulAut.conj g).toMonoidHom) hh.symm).trans
-      ((map_conj_map_conj _ _ _).trans
+      ((Subgroup.map_conj_map_conj _ _ _).trans
         (congrArg (fun H => H.map (MulAut.conj (g * h)).toMonoidHom) e0))
     exact (exists_conj_longBlock_iff k₀ _).1 ⟨g * h, key⟩
   · intro hP

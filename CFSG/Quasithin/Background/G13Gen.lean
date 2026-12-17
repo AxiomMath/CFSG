@@ -83,17 +83,6 @@ section Pair
 variable {U : Type*} [AddCommGroup U]
   [DistribMulAction (Matrix.SpecialLinearGroup (Fin n) F) U]
 
-theorem embSL_e12 (hij : i ≠ j) (c : F) :
-    embSL hij (e12 c) = Matrix.SpecialLinearGroup.transvection hij c := by
-  apply Subtype.ext
-  rw [embSL_coe, Matrix.SpecialLinearGroup.transvection_coe]
-  have h := emb_transvection hij 0 1 zero_ne_one c
-  have he : (e12 c : Matrix (Fin 2) (Fin 2) F) = Matrix.transvection 0 1 c := by
-    ext a b
-    fin_cases a <;> fin_cases b <;> simp [Matrix.transvection]
-  rw [he, h]
-  simp [Matrix.transvection]
-
 theorem actSub_embSL_of_lower_left_zero (hij : i ≠ j) {B : Matrix.SpecialLinearGroup (Fin 2) F}
     (hB : B.1 1 0 = 0) : actSub (embSL hij B) (Vi F n i) = Vi F n i := by
   have hle : actSub (embSL hij B) (Vi F n i) ≤ Vi F n i := by
@@ -131,10 +120,10 @@ theorem G13Hyp.pre (hφ : G13Hyp F n U φ) (hij : i ≠ j) :
     rw [hg]
     exact ⟨y, hy, rfl⟩
   · show embSL hij (e12 c) • y = y
-    rw [embSL_e12]
+    rw [G13Fam.embSL_e12]
     exact root_smul_of_ne hφ hij hij (T_mem_Rij hij c) hy
   · show embSL hij (e12 c) • u - u ∈ φ (Vi F n i)
-    rw [embSL_e12]
+    rw [G13Fam.embSL_e12]
     exact hφ.commU_le _ _ (isFlag_Vi_Vhat hij)
       (AddSubgroup.subset_closure ⟨_, T_mem_Rij hij c, u, rfl⟩)
   · have h1 := phi_Vi_eq hφ hij
@@ -157,7 +146,7 @@ theorem exists_module (hφ : G13Hyp F n U φ) (hsq : ∀ u : U, u + u = 0) (hij 
   refine ⟨hpre.module hsq, fun c y => ?_⟩
   show th c (y : U) = _
   show embSL hij (e12 c) • embSL hij (wmat F) • (y : U) - embSL hij (wmat F) • (y : U) = _
-  rw [embSL_e12]
+  rw [G13Fam.embSL_e12]
   rfl
 
 end Pair

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Co1CenterInputs
 public import CFSG.Sporadic.Co1Block.CentQ
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -11,16 +12,6 @@ namespace CFSG.EvenSporadicStandard.Solomon78
 
 open CFSG.Sporadic.Co1Schreier CFSG.Sporadic.Co1Block CFSG.Sporadic.Co1Schreier.Native
   CFSG.Sporadic.Co1.InvNative CFSG.Sporadic.Co1.TwoBNative
-
-theorem forall₂_mem_right {α β : Type*} {P : α → β → Prop} {rs : List α} {gs : List β}
-    (h : List.Forall₂ P rs gs) {r : α} (hr : r ∈ rs) : ∃ g ∈ gs, P r g := by
-  induction h with
-  | nil => simp at hr
-  | cons hab _ ih =>
-    rcases List.mem_cons.1 hr with rfl | hr
-    · exact ⟨_, List.mem_cons_self .., hab⟩
-    · obtain ⟨g, hg, hP⟩ := ih hr
-      exact ⟨g, List.mem_cons_of_mem _ hg, hP⟩
 
 theorem eq_one_or_of_centerFilter {tR : Rows} {t : GL24} (ht : MRep tR t) {B : List Rows}
     {BG : List GL24} (hB : List.Forall₂ MRep B BG) {pts : Array Rows}
@@ -35,7 +26,7 @@ theorem eq_one_or_of_centerFilter {tR : Rows} {t : GL24} (ht : MRep tR t) {B : L
     unfold commutesWithAll
     rw [List.all_eq_true]
     intro g hg
-    obtain ⟨G, hG, hgG⟩ := forall₂_mem_right hB hg
+    obtain ⟨G, hG, hgG⟩ := exists_of_forall₂ hB hg
     have e1 : MRep (mul pts[i]! g) (z * G) := hz.mul hgG
     have e2 : MRep (mul g pts[i]!) (G * z) := hgG.mul hz
     rw [hc G hG] at e1

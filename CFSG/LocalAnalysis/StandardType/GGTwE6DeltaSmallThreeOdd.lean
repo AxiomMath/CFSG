@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6DeltaThreePure
 import CFSG.LocalAnalysis.StandardType.GGTwE6DD2Cover
 import CFSG.LocalAnalysis.StandardType.GGTwE6LangThree
 import CFSG.LocalAnalysis.StandardType.GGTwE6DeltaThreeInn
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -36,7 +37,7 @@ theorem ggStdSubTwoTorusDeltaSmall_three_of_odd {r : ℕ} {R : Type} [Group R]
     hAb ?_ (by rw [hcard]; exact hr) (by rw [hcard]; exact h3)
     (USixTwo.ggDeltaAdm_descent hperf hA hadm) _ ⟨a, ha, rfl⟩ ?_
     (USixTwo.isComponentOf_layer_down USixTwo.qmk_surjective USixTwo.qmk_ker_le_center
-      (USixTwo.qAutHom_compat a) hcomp) ?_ (USixTwo.smallHyp_down hperf hA ha hsm))
+      (USixTwo.qAutHom_mk a) hcomp) ?_ (USixTwo.smallHyp_down hperf hA ha hsm))
   · rintro _ ⟨a', ha', rfl⟩
     obtain ⟨φ, hφ, hφa⟩ := hAI a' ha'
     exact ⟨φ, hφ, USixTwo.qLift_qAut hZ2 a' φ hφa⟩
@@ -75,7 +76,7 @@ theorem card_center_eq_one_or_three (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 
     (hodd : Odd (Nat.card ψ.ker)) :
     Nat.card (Subgroup.center L') = 1 ∨ Nat.card (Subgroup.center L') = 3 := by
   obtain ⟨hexp, hcyc⟩ := TwE6DD2.center_facts hn hK hψ hker hperf
-  rw [BstarDesc.ker_eq_center hψ hker (TwE6Delta.center_recipeR_eq_bot hn hK)] at hodd
+  rw [ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker (TwE6Delta.center_recipeR_eq_bot hn hK)] at hodd
   have hcop : (Nat.card (Subgroup.center L')).Coprime (4 ^ Nat.card L') := by
     have h2 : (Nat.card (Subgroup.center L')).Coprime 2 := Nat.coprime_two_right.mpr hodd
     have h4 : (Nat.card (Subgroup.center L')).Coprime 4 := by
@@ -156,7 +157,7 @@ theorem exists_fixed (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) (h3 : 3 ∣ 
       obtain ⟨y, hy, hya⟩ := hAY a ha
       have he' : MulAut.conj (ψ e) ∈ Y := he
       have hfix : y (ψ e) = ψ e := hcinj (by
-        rw [TwE6D3.conj_apply_aut, hY.comm hy he', mul_inv_cancel_right])
+        rw [conj_apply_mulAut, hY.comm hy he', mul_inv_cancel_right])
       exact hψinj (by rw [← hya, hfix])
   ·
     obtain ⟨E, hE, hEc, hEfix⟩ :=

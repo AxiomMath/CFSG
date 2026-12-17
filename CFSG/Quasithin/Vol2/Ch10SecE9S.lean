@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecE9H
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -82,18 +85,6 @@ theorem mod_twelve_of_pair {X T : Subgroup G}
   have hSY₁ := C10P34.map_le_normalizer_map ((MonoidHom.fst _ _).comp φ) hSX hXK
   exact mod_twelve_of_normalizes h8 e₁ (isKleinFour_of_sylow h8 e₁ hSyl₁) hY₁ hSY₁
 
-omit [Finite G] in
-theorem pow_eq_one_of_conj_pow {Q : Type} [Group Q] (hZ : Subgroup.center Q = ⊥) {a : Q}
-    {m : ℕ} (h : (MulAut.conj a) ^ m = 1) : a ^ m = 1 := by
-  have h1 : MulAut.conj (a ^ m) = 1 := by rw [map_pow]; exact h
-  have h2 : a ^ m ∈ Subgroup.center Q := Subgroup.mem_center_iff.mpr fun y => by
-    have h3 := congrArg (fun f : MulAut Q => f y) h1
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h3
-    calc y * a ^ m = a ^ m * y * (a ^ m)⁻¹ * a ^ m := by rw [h3]
-      _ = a ^ m * y := by group
-  rw [hZ] at h2
-  exact Subgroup.mem_bot.mp h2
-
 theorem mem_normalizer_of_coprime {X T T₁ : Subgroup G}
     (hc : C10P34.PairCtx H K₁ K₂ φ) {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)
     (h8 : p % 8 = 3 ∨ p % 8 = 5) (e₁ : ↥K₁ ⧸ CFSG.pCore 2 ↥K₁ ≃* PSL(2, ZMod p))
@@ -131,20 +122,20 @@ theorem mem_normalizer_of_coprime {X T T₁ : Subgroup G}
   obtain ⟨hSyl₁, hSyl₂, -⟩ := map_sylow_eq_prod hc.surj hS
   have hnS : ∀ w ∈ T ⊓ (K₁ ⊔ K₂), n * w * n⁻¹ ∈ T ⊓ (K₁ ⊔ K₂) := fun w hw =>
     ⟨hT₁T ((Subgroup.mem_normalizer_iff.mp hnT₁ w).mp (hST₁ hw)),
-      conj_mem_of_mem_normalizer hnK hw.2⟩
+      conj_mem_of_mem_normalizer' hnK hw.2⟩
   have ha₁S : a₁ ∈ Subgroup.normalizer
       (((((T ⊓ (K₁ ⊔ K₂)).subgroupOf (K₁ ⊔ K₂)).map ((MonoidHom.fst _ _).comp φ)) :
-        Subgroup _) : Set _) := C10P34.mem_normalizer_of_forall_conj_mem fun u hu => by
+        Subgroup _) : Set _) := mem_normalizer_of_forall fun u hu => by
     obtain ⟨⟨w, hwK⟩, hw, hwu⟩ := hu
-    have hw' := conj_mem_of_mem_normalizer hnK hwK
+    have hw' := conj_mem_of_mem_normalizer' hnK hwK
     refine ⟨⟨n * w * n⁻¹, hw'⟩, hnS w (Subgroup.mem_subgroupOf.mp hw), ?_⟩
     rw [MonoidHom.comp_apply, hconj w hwK hw', ← hwu]
     simp
   have ha₂S : a₂ ∈ Subgroup.normalizer
       (((((T ⊓ (K₁ ⊔ K₂)).subgroupOf (K₁ ⊔ K₂)).map ((MonoidHom.snd _ _).comp φ)) :
-        Subgroup _) : Set _) := C10P34.mem_normalizer_of_forall_conj_mem fun u hu => by
+        Subgroup _) : Set _) := mem_normalizer_of_forall fun u hu => by
     obtain ⟨⟨w, hwK⟩, hw, hwu⟩ := hu
-    have hw' := conj_mem_of_mem_normalizer hnK hwK
+    have hw' := conj_mem_of_mem_normalizer' hnK hwK
     refine ⟨⟨n * w * n⁻¹, hw'⟩, hnS w (Subgroup.mem_subgroupOf.mp hw), ?_⟩
     rw [MonoidHom.comp_apply, hconj w hwK hw', ← hwu]
     simp

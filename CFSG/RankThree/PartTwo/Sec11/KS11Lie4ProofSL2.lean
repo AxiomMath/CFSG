@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.RankOneGaussian
 public import Mathlib.GroupTheory.Sylow
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -33,17 +34,6 @@ theorem HSLHom_injective : Function.Injective (HSLHom K) := by
   simp only [HSLHom_apply, coe_HSL] at h1
   exact Units.ext (by simpa using h1)
 
-theorem exists_conj_le_sylow' {G : Type*} [Group G] [Finite G] {p : ℕ}
-    [Fact p.Prime] (Q : Sylow p G) (E : Subgroup G) (hE : IsPGroup p E) :
-    ∃ y : G, E.map (MulAut.conj y).toMonoidHom ≤ Q := by
-  obtain ⟨S, hES⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S Q
-  refine ⟨g, ?_⟩
-  have hgS : (g • S : Sylow p G).toSubgroup = S.toSubgroup.map (MulAut.conj g).toMonoidHom := rfl
-  rw [hg] at hgS
-  rw [hgS]
-  exact Subgroup.map_mono hES
-
 theorem factorization_three_sl2 [Finite K] (h3 : 3 ∣ Nat.card K - 1) :
     (Nat.card (SL2 K)).factorization 3 = (Nat.card K - 1).factorization 3 := by
   have hq : 1 < Nat.card K := Finite.one_lt_card
@@ -60,7 +50,7 @@ theorem factorization_three_sl2 [Finite K] (h3 : 3 ∣ Nat.card K - 1) :
   rw [hsq, Nat.factorization_mul h0 (mul_ne_zero h1 h2), Nat.factorization_mul h1 h2]
   have hn0 : ¬ 3 ∣ Nat.card K := by omega
   have hn2 : ¬ 3 ∣ Nat.card K + 1 := by omega
-  simp only [Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hn0,
+  simp only [add_apply, Nat.factorization_eq_zero_of_not_dvd hn0,
     Nat.factorization_eq_zero_of_not_dvd hn2, zero_add, add_zero]
 
 theorem exists_conj_HSL_of_three [Finite K] (h3 : 3 ∣ Nat.card K - 1) (A : SL2 K)
@@ -82,7 +72,7 @@ theorem exists_conj_HSL_of_three [Finite K] (h3 : 3 ∣ Nat.card K - 1) (A : SL2
     refine ⟨k, Subtype.ext ?_⟩
     simp only [Subgroup.coe_pow, Subgroup.coe_one]
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
-  obtain ⟨y, hy⟩ := exists_conj_le_sylow' Q _ hE
+  obtain ⟨y, hy⟩ := exists_conj_le_sylow_of_isPGroup Q _ hE
   have hmem : y * A * y⁻¹ ∈ D := by
     have h1 : y * A * y⁻¹ ∈ (Subgroup.zpowers A).map (MulAut.conj y).toMonoidHom :=
       ⟨A, Subgroup.mem_zpowers A, rfl⟩

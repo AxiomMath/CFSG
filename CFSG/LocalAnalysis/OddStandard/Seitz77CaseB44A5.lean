@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,16 +15,8 @@ open scoped commutatorElement
 
 namespace A5SylowAux
 
-private theorem card_eq_sixty : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
 private def kfin (p : Fin 5) : Finset (alternatingGroup (Fin 5)) :=
   Finset.univ.filter fun g => g.1 p = p ∧ g * g = 1
-
-private theorem mul_self_eq_one_of_pow_four :
-    ∀ g : alternatingGroup (Fin 5), g ^ 4 = 1 → g * g = 1 := by
-  decide +kernel
 
 private theorem card_kfin_le : ∀ p : Fin 5, (kfin p).card ≤ 4 := by
   decide +kernel
@@ -72,13 +65,13 @@ theorem a5_perfect_eq_top (H : Subgroup (alternatingGroup (Fin 5))) (hH : ⁅H, 
     (hne : H ≠ ⊥) : H = ⊤ := by
   by_contra htop
   have hdvd : Nat.card H ∣ 60 := by
-    rw [← A5SylowAux.card_eq_sixty]
+    rw [← GH74.E2.card_alt_five]
     exact Subgroup.card_subgroup_dvd_card H
   have hperf : Group.IsPerfect H := Subgroup.isPerfect_iff.mpr hH
   have hnt : Nontrivial H := (Subgroup.nontrivial_iff_ne_bot H).mpr hne
   have hne60 : Nat.card H ≠ 60 := by
     intro h
-    exact htop (Subgroup.eq_top_of_card_eq H (by rw [h, A5SylowAux.card_eq_sixty]))
+    exact htop (Subgroup.eq_top_of_card_eq H (by rw [h, GH74.E2.card_alt_five]))
   have h30 : Nat.card H = 30 := by
     by_contra h30
     have hle : (Nat.card H).primeFactors.card ≤ 2 := by
@@ -90,7 +83,7 @@ theorem a5_perfect_eq_top (H : Subgroup (alternatingGroup (Fin 5))) (hH : ⁅H, 
       (CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two hle)
   have hidx : H.index = 2 := by
     have := Subgroup.card_mul_index H
-    rw [h30, A5SylowAux.card_eq_sixty] at this
+    rw [h30, GH74.E2.card_alt_five] at this
     omega
   have hn : H.Normal := Subgroup.normal_of_index_eq_two hidx
   have hsimple : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
@@ -127,10 +120,10 @@ theorem a5_eq_top_of_two_sylow {V V' H : Subgroup (alternatingGroup (Fin 5))}
     hdiv (H.mul_mem (h1 (hmemV x' hx')) (h2 (hmemV' y' hy'))) h5 h51
   have h4d : 4 ∣ Nat.card H := hV ▸ Subgroup.card_dvd_of_le h1
   have h60 : Nat.card H ∣ 60 := by
-    rw [← A5SylowAux.card_eq_sixty]
+    rw [← GH74.E2.card_alt_five]
     exact Subgroup.card_subgroup_dvd_card H
   have hle : Nat.card H ≤ 60 := Nat.le_of_dvd (by norm_num) h60
   have hpos : 0 < Nat.card H := Nat.card_pos
-  exact Subgroup.eq_top_of_card_eq H (by rw [A5SylowAux.card_eq_sixty]; omega)
+  exact Subgroup.eq_top_of_card_eq H (by rw [GH74.E2.card_alt_five]; omega)
 
 end CFSG.OddStandard.Seitz77

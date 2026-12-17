@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.BurnsideNormalComplement
 public import CFSG.GroupTheory.CyclicSylowNormalOddComplement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,14 +17,6 @@ theorem eq_one_of_orderOf_dvd_two_pow_of_dvd_odd {x : G} {k m : ℕ} (hm : Odd m
   rw [← orderOf_eq_one_iff]
   exact Nat.Coprime.eq_one_of_dvd
     (Nat.Coprime.coprime_dvd_left h2 ((Nat.coprime_two_left.mpr hm).pow_left k)) hodd
-
-theorem eq_bot_of_isPGroup_two_of_odd [Finite G] {H : Subgroup G} (h2 : IsPGroup 2 H)
-    (hodd : Odd (Nat.card H)) : H = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := h2.exists_card_eq
-  rcases k with _ | k
-  · exact Subgroup.card_eq_one.mp (by rw [hk, pow_zero])
-  · exact absurd (hk ▸ dvd_pow_self 2 (Nat.succ_ne_zero k)) hodd.not_two_dvd_nat
 
 theorem exists_normal_odd_two_power_index_of_odd_commutator [Finite G]
     (hodd : Odd (Nat.card (commutator G))) :
@@ -64,7 +57,7 @@ theorem cyclic_normal_odd_derived_quotient_normal_hall_odd {M : Type*} [Group M]
     have hle : (S : Subgroup P).map ((QuotientGroup.mk' D).comp P.subtype) ≤ Q₀ := by
       rintro _ ⟨x, -, rfl⟩
       exact x.2
-    have hbot := eq_bot_of_isPGroup_two_of_odd (S.isPGroup.map _)
+    have hbot := ASVolI.burnsideKB_eq_bot_of_isPGroup_two_of_odd (S.isPGroup.map _)
       (Odd.of_dvd_nat hQ₀odd (Subgroup.card_dvd_of_le hle))
     rintro _ ⟨x, hx, rfl⟩
     have hmem : (QuotientGroup.mk' D).comp P.subtype x ∈

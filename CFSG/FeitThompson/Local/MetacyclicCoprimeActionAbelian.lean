@@ -4,6 +4,9 @@ public import CFSG.FeitThompson.Local.MetacyclicOddGroupUniqueTorsionPlane
 public import CFSG.FeitThompson.Local.QuadraticActionsDescendSections
 import CFSG.FeitThompson.Local.FrattiniQuotientAutomorphismKernelPGroup
 import CFSG.FeitThompson.Local.InvariantCyclicComplementPrimeLine
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.FeitThompson.Local.QuadraticActionsDescendSections
 
 namespace CFSG.FeitThompson
 
@@ -16,21 +19,6 @@ open Subgroup
 
 variable {p : ℕ} {R A : Type*} [Group R] [Group A]
 
-theorem commute_mulAut_of_isCyclic (S : Type*) [Group S] [IsCyclic S] (a b : MulAut S) :
-    a * b = b * a :=
-  (IsCyclic.mulAutMulEquiv (G := S)).injective (by rw [map_mul, map_mul, mul_comm])
-
-private theorem isInvariantSubgroup_of_forall {ρ : A →* MulAut R} {N : Subgroup R}
-    (h : ∀ b : A, ∀ v ∈ N, ρ b v ∈ N) : IsInvariantSubgroup ρ N := by
-  rw [isInvariantSubgroup_iff_forall_map_eq]
-  refine fun b => le_antisymm ?_ ?_
-  · rintro x ⟨v, hv, rfl⟩
-    exact h b v hv
-  · intro v hv
-    refine ⟨ρ b⁻¹ v, h b⁻¹ v hv, ?_⟩
-    change ρ b (ρ b⁻¹ v) = v
-    rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
-
 theorem exists_invariant_isCompl_of_pow_eq_one_of_isMulCommutative {C : Type*} [Group C]
     [IsMulCommutative C] (hp : p.Prime) (hexp : ∀ x : C, x ^ p = 1) {B : Type*} [Group B]
     [Finite B] (β : B →* MulAut C) (hB : ¬ p ∣ Nat.card B) {S : Subgroup C}
@@ -38,23 +26,6 @@ theorem exists_invariant_isCompl_of_pow_eq_one_of_isMulCommutative {C : Type*} [
     ∃ T : Subgroup C, (∀ b : B, ∀ x ∈ T, β b x ∈ T) ∧ IsCompl S T :=
   letI : CommGroup C := IsMulCommutative.instCommGroup
   exists_invariant_isCompl_of_pow_eq_one hp hexp β hB hS
-
-theorem card_map_mul_card_inf_ker {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H)
-    (K : Subgroup G) : Nat.card (K.map f) * Nat.card (K ⊓ f.ker : Subgroup G) = Nat.card K := by
-  set g : K →* H := f.comp K.subtype with hg
-  have hrange : g.range = K.map f := by
-    ext y
-    simp only [MonoidHom.mem_range, Subgroup.mem_map, hg, MonoidHom.coe_comp, Function.comp_apply,
-      Subgroup.coe_subtype]
-    exact ⟨fun ⟨x, hx⟩ => ⟨x, x.2, hx⟩, fun ⟨x, hx, hxy⟩ => ⟨⟨x, hx⟩, hxy⟩⟩
-  have hker : Nat.card g.ker = Nat.card (K ⊓ f.ker : Subgroup G) := by
-    have h1 : g.ker = (f.ker).subgroupOf K := by
-      ext x; simp [hg, MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    rw [h1, ← Subgroup.card_map_of_injective (K := (f.ker).subgroupOf K)
-      (f := K.subtype) K.subtype_injective, Subgroup.subgroupOf_map_subtype, inf_comm]
-  have h2 := Subgroup.card_mul_index g.ker
-  rw [Subgroup.index_ker g, hrange, hker] at h2
-  rw [← h2]; ring
 
 theorem natCard_omega1_inf_eq_prime [Finite R] (hp : p.Prime) (hR : IsPGroup p R)
     (hΩ : (omega1 p R : Set R) = {x : R | x ^ p = 1}) {S : Subgroup R} [IsCyclic S]
@@ -176,7 +147,7 @@ theorem natCard_omega1_quotient_eq_prime [Finite R] [Finite A] (hp : p.Prime) (h
   have hcardinf : Nat.card ((omega1 p R) ⊓ S : Subgroup R) = p :=
     natCard_omega1_inf_eq_prime hp hR hΩR
   have hcardW' : Nat.card W' = p := by
-    have h := card_map_mul_card_inf_ker (QuotientGroup.mk' S) (omega1 p R)
+    have h := l2cr_su5t_card_map_mul_card_inf_ker (QuotientGroup.mk' S) (omega1 p R)
     rw [QuotientGroup.ker_mk', hcardinf, hcardΩR, show p ^ 2 = p * p from by ring] at h
     exact Nat.eq_of_mul_eq_mul_right hp.pos h
   set σ : A →* MulAut (R ⧸ S) := hSinv.quotientAut with hσ
@@ -184,7 +155,7 @@ theorem natCard_omega1_quotient_eq_prime [Finite R] [Finite A] (hp : p.Prime) (h
   have hmkσ : ∀ (b : A) (x : R), σ b (QuotientGroup.mk' S x) = QuotientGroup.mk' S (ρ b x) := by
     intro b x
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, hσ, hSinv.quotientAut_mk]
-  have hW'inv : IsInvariantSubgroup σ W' := isInvariantSubgroup_of_forall (by
+  have hW'inv : IsInvariantSubgroup σ W' := isInvariantSubgroup_of_forall_apply_mem (by
     rintro b y ⟨x, hx, rfl⟩
     exact ⟨ρ b x, (isInvariantSubgroup_of_characteristic ρ (omega1 p R)).apply_mem b hx,
       (hmkσ b x).symm⟩)
@@ -196,7 +167,7 @@ theorem natCard_omega1_quotient_eq_prime [Finite R] [Finite A] (hp : p.Prime) (h
       rw [Subgroup.mem_subgroupOf] at hx ⊢
       simpa using hW'inv.apply_mem b hx)
   set T' : Subgroup (R ⧸ S) := T.map Ω.subtype
-  have hT'inv : IsInvariantSubgroup σ T' := isInvariantSubgroup_of_forall (by
+  have hT'inv : IsInvariantSubgroup σ T' := isInvariantSubgroup_of_forall_apply_mem (by
     rintro b y ⟨t, ht, rfl⟩
     exact ⟨hΩinv.restrictAut b t, hTinv b t ht, hΩinv.coe_restrictAut_apply b t⟩)
   have hinf : ∀ y : R ⧸ S, y ∈ W' → y ∈ T' → y = 1 := by
@@ -211,7 +182,7 @@ theorem natCard_omega1_quotient_eq_prime [Finite R] [Finite A] (hp : p.Prime) (h
     have h : (QuotientGroup.mk' S) x = 1 := (QuotientGroup.eq_one_iff x).mpr hx
     rw [hXdef, Subgroup.mem_comap, h]
     exact one_mem _
-  have hXinv : IsInvariantSubgroup ρ X := isInvariantSubgroup_of_forall (by
+  have hXinv : IsInvariantSubgroup ρ X := isInvariantSubgroup_of_forall_apply_mem (by
     intro b x hx
     rw [hXdef, Subgroup.mem_comap] at hx ⊢
     rw [← hmkσ b x]

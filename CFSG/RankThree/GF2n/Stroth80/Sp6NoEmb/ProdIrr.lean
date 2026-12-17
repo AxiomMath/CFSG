@@ -27,7 +27,7 @@ theorem eq_zero_of_forall_lTensor {t : X ⊗[k] Y}
   apply (TensorProduct.equivFinsuppOfBasisRight b).injective
   rw [map_zero]
   ext i
-  rw [TensorProduct.equivFinsuppOfBasisRight_apply, Finsupp.zero_apply]
+  rw [TensorProduct.equivFinsuppOfBasisRight_apply, zero_apply]
   exact h (b.coord i)
 
 theorem tmul_ne_zero_of_ne_zero {x : X} {y : Y} (hx : x ≠ 0) (hy : y ≠ 0) : x ⊗ₜ[k] y ≠ 0 := by
@@ -51,7 +51,7 @@ theorem exists_ne_zero_of_tensor (π : Representation k G V) (ρ : Representatio
     exact hv (eq_zero_of_forall_lTensor hcon)
   refine ⟨(TensorProduct.rid k X).toLinearMap ∘ₗ LinearMap.lTensor X φ ∘ₗ f, fun g w => ?_,
     fun h0 => hφ (LinearMap.congr_fun h0 v)⟩
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, hf]
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, hf]
   generalize f w = t
   induction t with
   | tmul a c =>
@@ -74,10 +74,10 @@ theorem nonempty_equiv_of_tensorEquiv {E : Type*} [AddCommGroup E] [Module k E]
     (he : ∀ g v, e (τ g v) = TensorProduct.map (ρ g) LinearMap.id (e v)) (f : E →ₗ[k] V)
     (hf : ∀ g v, f (σ g v) = τ g (f v)) (hne : f ≠ 0) : Nonempty (σ.Equiv ρ) := by
   refine nonempty_equiv_of_tensor hσ hρ (e.toLinearMap ∘ₗ f) (fun g v => ?_) fun h0 => hne ?_
-  · simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, hf, he]
+  · simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, hf, he]
   · ext v
     have h1 := LinearMap.congr_fun h0 v
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.zero_apply, LinearEquiv.map_eq_zero_iff] at h1
     rw [h1, LinearMap.zero_apply]
 

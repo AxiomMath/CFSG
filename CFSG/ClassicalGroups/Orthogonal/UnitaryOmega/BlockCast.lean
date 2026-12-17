@@ -86,6 +86,7 @@ public import TauCeti.LinearAlgebra.Dimension.DirectSum
 public import TauCeti.Algebra.Module.Equiv.AutCongr
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Equivalence
 public import TauCeti.LinearAlgebra.RootSystem.RootLength
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -453,7 +454,7 @@ private theorem mem_range_normOmegaCast_of_mem_supportedDerived {k n : ℕ} (h :
   intro v
   rw [normOmegaCast_apply]
   obtain ⟨a, ha, b, hb, hab⟩ :=
-    suppExists_add_of_isCompl (isCompl_castSupport E h) v
+    exists_add_eq_of_isCompl (isCompl_castSupport E h) v
   rw [← hab, map_add, map_add]
   congr 1
   · have hlin :
@@ -587,7 +588,7 @@ private theorem castHom_eq_orthExtend_castEquivCoord {k n : ℕ} (h : k ≤ n) :
     (orthExtend (isCompl_castSupport E h)
       ((LinearEquiv.autCongr (castEquivCoord E h)).toMonoidHom g)) v
   obtain ⟨a, ha, b, hb, hab⟩ :=
-    suppExists_add_of_isCompl (isCompl_castSupport E h) v
+    exists_add_eq_of_isCompl (isCompl_castSupport E h) v
   rw [← hab, map_add]
   rw [show a + b = ((⟨a, ha⟩ : castSupport E h) : (F × F) × (Fin n → K)) +
       ((⟨b, hb⟩ : suppPerp (normHypForm E n) (castSupport E h)) :

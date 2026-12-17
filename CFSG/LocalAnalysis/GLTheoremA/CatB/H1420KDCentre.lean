@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Final
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.OddFull
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420KDCentreBalance
 import CFSG.LocalAnalysis.GLTheoremA.CatB.H1420KDCentreL227
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -50,12 +52,6 @@ private theorem kdc_exists_central_order_three {G : Type} [Group G] [Finite G]
   · exact congrArg Subtype.val (Subgroup.mem_center_iff.1 w.2 ⟨j, hj⟩)
   · rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hw]
 
-private theorem kdc_mem_normalizer_zpowers {G : Type*} [Group G] {w y : G}
-    (h : w * y = y * w) : y ∈ Subgroup.normalizer ((Subgroup.zpowers w : Subgroup G) : Set G) :=
-  Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun x hx => by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 (SetLike.mem_coe.1 hx)
-    exact (Commute.zpow_left h k).eq)
-
 end KDCentre
 
 section Main
@@ -63,8 +59,6 @@ section Main
 open KDCentre
 open CFSG.HardMathSupport.Dickson.DefCharOuter.Export
   (outerCentAll_holds kdOutCoreFree_holds orderOf_eq_of_pow_eq_one_of_not_inner)
-open CFSG.HardMathSupport.Dickson.DefCharOuter.Export.SuzukiReeTits
-  (conj_injective_of_center_eq_bot)
 open CFSG.HardMathSupport.Dickson.I271 (conj_mem_centralizer_iff)
 
 
@@ -114,7 +108,7 @@ theorem kdOutChevCentre_holds : KDOutChevCentre := by
   have h1 : GLAPComponent 3 M J :=
     CFSG.LocalAnalysis.GLTheoremB.glaPComponent_of_le Nat.prime_three hJ hJM hMF
   have hker : Nat.Coprime 3 (Nat.card ↥(M ⊓ (MulAut.conj : S →* MulAut S).ker)) := by
-    rw [(MonoidHom.ker_eq_bot_iff _).2 fun a b h => conj_injective_of_center_eq_bot hZ h,
+    rw [(MonoidHom.ker_eq_bot_iff _).2 fun a b h => conj_eq_conj_of_center_eq_bot hZ h,
       inf_bot_eq, Subgroup.card_bot]
     exact Nat.coprime_one_right 3
   have h2 := CFSG.LocalAnalysis.GLTheoremB.glaPComponent_map Nat.prime_three

@@ -72,10 +72,10 @@ theorem uc22s218k_exists_sl2_commute {K : Type} [Field K] [CharP K 2] (t : Fin 2
         Matrix.SpecialLinearGroup.toGL_injective, fun A => ?_⟩
     rw [e]
     have hdiag : Commute (Matrix.SpecialLinearGroup.toGL A)
-        (TauCeti.diagGL (fun _ : Fin 2 => t 0)) := by
+        (Matrix.GeneralLinearGroup.diagonal (fun _ : Fin 2 => t 0)) := by
       apply Units.ext
       rw [Units.val_mul, Units.val_mul, Matrix.SpecialLinearGroup.coe_GL_coe_matrix,
-        TauCeti.diagGL_coe]
+        Matrix.GeneralLinearGroup.coe_diagonal_apply]
       ext i j
       simp [Matrix.mul_diagonal, Matrix.diagonal_mul, mul_comm]
     exact hdiag.map (leviSp (r := 2) (k := K))
@@ -95,7 +95,7 @@ theorem uc22s218k_even_model {K : Type} [Field K] [Finite K] [CharP K 2] {p : �
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rw [Nat.card_units]; exact h3)
   obtain ⟨B, hB⟩ := CFSG.SeitzReduction.F4Pilot.exists_orderOf_eq_natCard_add_one (K := K)
-  have hπ := CFSG.RankThree.PartTwo.KFacts.proj_injective_of_charTwo (F := K)
+  have hπ := Quasithin.Sp4.proj_injective (F := K)
   let f : (Fin 2 → ↥(zpowers ζ)) →* StatedProj (StatedSp 2 K) :=
     (proj 2 K).comp (torusHom.comp ((zpowers ζ).subtype.compLeft (Fin 2)))
   have hf : Function.Injective f := by
@@ -127,7 +127,7 @@ theorem uc22s218k_even_sp4 {X : Type} [Group X] {n p : ℕ} (hX : IsSp4 X n)
     ∃ E : Subgroup X, IsElemAbelian 3 E ∧ Nat.card E = 3 ^ 2 ∧
       ∀ x ∈ E, ∃ z : X, Commute z x ∧ orderOf z = p := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨E, hEel, hEc, hz⟩ :=
     uc22s218k_even_model (K := K) (p := p) (by rw [hK]; exact hpn) (by rw [hK]; exact h3n)
   refine ⟨E.map e.symm.toMonoidHom, hEel.map _, ?_, ?_⟩
@@ -147,7 +147,7 @@ theorem uc22s218k_even {L M : Subgroup G} {n p : ℕ} (hLM : L ≤ M)
   obtain ⟨Eb, hEbel, hEbc, hzb⟩ := uc22s218k_even_sp4 hX h3n hpn
   obtain ⟨E₀, Q₀, hEQ, hQp, hEmap, -, hEel, hEc⟩ :=
     uc22s218k_exists_lift hEbel hEbc hEbel.isPGroup le_rfl
-  obtain ⟨R, hR, hER⟩ := UC6.exists_isSylowOf_ge ((map_subtype_le E₀).trans hLM) hEel.isPGroup
+  obtain ⟨R, hR, hER⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge ((map_subtype_le E₀).trans hLM) hEel.isPGroup
   refine ⟨E₀.map L.subtype, R, map_subtype_le _, hEel, hEc, hR, hER,
     uc22p218s_le_centralizer hX Nat.prime_three (by norm_num) h3n hML hR hER (map_subtype_le _)
       hEel.2, ?_⟩

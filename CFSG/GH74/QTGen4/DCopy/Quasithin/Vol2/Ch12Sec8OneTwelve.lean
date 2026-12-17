@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneTwelve
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneAbsInst
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneHat
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -62,8 +64,8 @@ theorem four_lt_relIndex_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4) {T
     (Subgroup.mem_centralizer_iff.mp hz.2 v (hVU hv)).symm
   apply hs.nonabelian
   refine ⟨⟨fun x y => Subtype.ext ?_⟩⟩
-  obtain ⟨z, hz, v, hv, hzv⟩ := exists_eq_mul_of_mem_sup_of_forall_commute hcomm (hUZV x.2)
-  obtain ⟨z', hz', v', hv', hzv'⟩ := exists_eq_mul_of_mem_sup_of_forall_commute hcomm (hUZV y.2)
+  obtain ⟨z, hz, v, hv, hzv⟩ := exists_mul_of_mem_sup' hcomm (hUZV x.2)
+  obtain ⟨z', hz', v', hv', hzv'⟩ := exists_mul_of_mem_sup' hcomm (hUZV y.2)
   show (x : G) * y = y * x
   rw [← hzv, ← hzv']
   have h1 : z * z' = z' * z := Subgroup.mem_centralizer_iff.mp hz'.2 z hz.1
@@ -86,7 +88,7 @@ theorem T_le_normalizer_w128_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4
   have hTU : T ≤ Subgroup.normalizer (u128 V V₁ : Set G) := hA.G22_three.2
   refine ⟨fun t ht => ?_, hTU.trans (normalizer_le_normalizer_centerOf _)⟩
   have h1 : t ∈ Subgroup.normalizer (Subgroup.centralizer (V₂ : Set G) : Set G) :=
-    normalizer_le_normalizer_centralizer'' _ (hs.v2.2.2 ht)
+    normalizer_le_centralizer_normalizer _ (hs.v2.2.2 ht)
   exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hTU ht, h1⟩
 
 end L128P

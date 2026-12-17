@@ -63,25 +63,12 @@ theorem recipeTwF4_of_reeTitsRelationModel {a : ℕ}
   obtain ⟨e'⟩ := centerQuot_twF4H_equiv K a
   exact ⟨K, inferInstance, inferInstance, hK, ⟨e.trans e'.symm⟩⟩
 
-theorem center_eq_bot_of_mulEquiv_of_center_eq_bot {S T : Type*} [Group S] [Group T]
-    (e : S ≃* T) (hZ : Subgroup.center S = ⊥) : Subgroup.center T = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e.symm z ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact Subgroup.mem_center_iff.mp hz (e g)
-  rw [hZ, Subgroup.mem_bot] at hz'
-  rw [Subgroup.mem_bot, ← e.apply_symm_apply z, hz', map_one]
-
 theorem recipeSuzuki_of_mulEquiv {a : ℕ} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ (2 * a + 1)) (e : S ≃* suzukiGroup a K)
     (hZ : Subgroup.center S = ⊥) :
     LargeEvenRecipeSuzuki a fun R _ _ _ => Nonempty (S ≃* R) := by
-  obtain ⟨e₁⟩ := nonempty_centerQuot_congr (largeEvenSzGroup_eq a K)
-  have hZ' := center_eq_bot_of_mulEquiv_of_center_eq_bot e hZ
+  obtain ⟨e₁⟩ := nonempty_centerQuot_congr (Assembly.largeEvenSzGroup_eq_suzukiGroup a K)
+  have hZ' := center_eq_bot_congr e hZ
   let e₂ : LargeEvenCenterQuot (suzukiGroup a K) ≃* suzukiGroup a K :=
     (QuotientGroup.quotientMulEquivOfEq hZ').trans QuotientGroup.quotientBot
   exact ⟨K, inferInstance, inferInstance, hK, ⟨e.trans (e₁.trans e₂).symm⟩⟩

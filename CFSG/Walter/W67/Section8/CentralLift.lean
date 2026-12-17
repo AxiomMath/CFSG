@@ -40,6 +40,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -227,20 +228,6 @@ theorem eq_of_isPGroup_le_comap [Finite G] (hker : π.ker = Z) (hZc : Z ≤ Subg
     exact hw
   exact Subgroup.eq_of_le_of_card_ge hle' (by rw [hcard])
 
-theorem commutatorElement_mul_central_left {a b z : G} (hz : ∀ g : G, g * z = z * g) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  simp only [commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [hz b]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_central_right {a b z : G} (hz : ∀ g : G, g * z = z * g) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  simp only [commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [hz a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem commutator_sup_eq (hZc : Z ≤ Subgroup.center G) [Z.Normal] (X : Subgroup G) :
     ⁅X ⊔ Z, X ⊔ Z⁆ = ⁅X, X⁆ := by
   apply le_antisymm
@@ -248,8 +235,8 @@ theorem commutator_sup_eq (hZc : Z ≤ Subgroup.center G) [Z.Normal] (X : Subgro
     intro a ha b hb
     obtain ⟨x, hx, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp ha
     obtain ⟨y, hy, z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hb
-    rw [commutatorElement_mul_central_left (Subgroup.mem_center_iff.mp (hZc hz)),
-      commutatorElement_mul_central_right (Subgroup.mem_center_iff.mp (hZc hz'))]
+    rw [lemma102_comm_mul_central_left (Subgroup.mem_center_iff.mp (hZc hz)),
+      lemma102_comm_mul_central_right (Subgroup.mem_center_iff.mp (hZc hz'))]
     exact Subgroup.commutator_mem_commutator hx hy
   · exact Subgroup.commutator_mono le_sup_left le_sup_left
 

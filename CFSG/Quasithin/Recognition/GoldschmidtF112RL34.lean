@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431L3LieModel
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.L34ParabE
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.Lin2OfNatural
 public import CFSG.Quasithin.Background.C1GNBlockLemmas
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Shared.Quasithin.Recognition.GoldschmidtF112RY9
 
 public section
 
@@ -93,7 +95,7 @@ theorem l34_vertex {H : Type} [Group H] {N : Subgroup H} {L P : Subgroup G} (hL 
   have hP960 : Nat.card P = 960 := (Nat.card_congr ψ.toEquiv).trans hN960
   have hP16 : Nat.card (pCoreOf 2 P) = 16 := (card_pCoreOf_of_mulEquiv ψ 2).trans hN16
   have hPnat : NatSec P ⊥ (pCoreOf 2 P) := natSec_of_mulEquiv ψ hNnat
-  have hc := card_eq_of_VA5 hL
+  have hc := St84.f112sa_card_L2 hL
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ↥L) 3
     (by rw [hc]; exact Dvd.dvd.mul_right (by norm_num) _)
   set x : G := (y : G) with hx
@@ -146,7 +148,7 @@ theorem l34_vertex {H : Type} [Group H] {N : Subgroup H} {L P : Subgroup G} (hL 
   apply C1GN.isShort2_perfect_of_perfect_quotient hshort
   have h60 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 60 := by
     have e : OTwoQuot L ≃* (↥L ⧸ CFSG.pCore 2 ↥L) :=
-      QuotientGroup.quotientMulEquivOfEq (A3.pCore_eq_openCore 2 ↥L).symm
+      QuotientGroup.quotientMulEquivOfEq (Open.pCore_eq_pCore 2 ↥L).symm
     rw [← Nat.card_congr e.toEquiv]
     have : Nat.card (oTwoQuot ↥L) = 60 := by
       rw [IsL2Quot.card (by norm_num) hL]

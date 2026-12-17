@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.L32A755i
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A755e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ARuOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -63,7 +64,7 @@ theorem exists_hz_of_V_F4 (C : Ctx753 T L V K) (h13322 : Stmt13_3_2_two_F4) (hMo
   · calc g * l * z * (g * l)⁻¹ = g * (l * z * l⁻¹) * g⁻¹ := by group
       _ = z := by rw [hlz]; group
   · have hlV : conjSub l V = V :=
-      conjSub_eq_self_iff.2 ((le_sup_left : L ≤ L ⊔ T).trans hLTV hlL)
+      ASVolI.burnsideF437_conjSub_eq_iff.2 ((le_sup_left : L ≤ L ⊔ T).trans hLTV hlL)
     rw [conjSub_mul, hlV]
 
 theorem exists_hz_of_V2_F4 (C : Ctx753 T L V K) (h13322 : Stmt13_3_2_two_F4) (hMod : StmtL32NModule_F4)
@@ -108,15 +109,15 @@ theorem exists_hz_of_V2_F4 (C : Ctx753 T L V K) (h13322 : Stmt13_3_2_two_F4) (hM
       have := hVe.1
       exact setLike_mul_comm hu hv
     have haV1 : a ∉ fsuV1 T V := fun h => by
-      rcases M755.eq_one_or_eq_of_card_two hV1 hz1 hzne h with h' | h'
+      rcases eq_one_or_eq_of_mem_of_card_eq_two hV1 hz1 hzne h with h' | h'
       · exact ha1 h'
       · exact haz h'
     by_cases hxV1 : x ∈ fsuV1 T V
-    · rcases M755.eq_one_or_eq_of_card_two hV1 hz1 hzne hxV1 with h' | h'
+    · rcases eq_one_or_eq_of_mem_of_card_eq_two hV1 hz1 hzne hxV1 with h' | h'
       · exact Or.inl h'
       · exact Or.inr (Or.inl h')
     · have hax := inv_mul_mem_of_two hV₁V₂ (by rw [hV1, hV₂4]) haV₂ hx haV1 hxV1
-      rcases M755.eq_one_or_eq_of_card_two hV1 hz1 hzne hax with h' | h'
+      rcases eq_one_or_eq_of_mem_of_card_eq_two hV1 hz1 hzne hax with h' | h'
       · right; right; left
         rw [inv_mul_eq_one] at h'
         exact h'.symm

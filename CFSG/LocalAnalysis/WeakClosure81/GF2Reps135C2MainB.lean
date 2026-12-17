@@ -43,25 +43,6 @@ open scoped commutatorElement Pointwise
 variable {W : Type} [CommGroup W] [Finite W] {Y L : Subgroup (MulAut W)} {t : MulAut W}
 
 omit [Finite W] in
-private theorem w135c2_hnab_of_ctx (hctx : Is135Context Y L) :
-    ∃ a ∈ L, ∃ b ∈ L, a * b ≠ b * a := by
-  have hq : IsQuasisimple ↥L := hctx.2.2.2.2.1
-  obtain ⟨x, y, hxy⟩ := hq.2.2
-  obtain ⟨x', rfl⟩ := QuotientGroup.mk_surjective x
-  obtain ⟨y', rfl⟩ := QuotientGroup.mk_surjective y
-  refine ⟨x', x'.2, y', y'.2, fun h => hxy ?_⟩
-  have hL : (x' * y' : ↥L) = y' * x' := Subtype.ext h
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hL]
-
-omit [Finite W] in
-private theorem w135c2_ne_bot_of_ctx (hctx : Is135Context Y L) : L ≠ ⊥ := by
-  intro hbot
-  obtain ⟨a, ha, b, hb, hab⟩ := w135c2_hnab_of_ctx hctx
-  rw [hbot] at ha hb
-  rw [Subgroup.mem_bot.mp ha, Subgroup.mem_bot.mp hb] at hab
-  exact hab rfl
-
-omit [Finite W] in
 private theorem w135c2_conj_mem_of_ctx (hctx : Is135Context Y L) (htY : t ∈ Y) :
     ∀ g ∈ L, t * g * t⁻¹ ∈ L := by
   intro g hg
@@ -141,8 +122,8 @@ theorem w135c2_branch_psl
   · obtain ⟨rfl, rfl⟩ := h41
     have hq : IsQuasisimple ↥L := hctx.2.2.2.2.1
     have hirr : IsIrrOn L ⊤ ⊥ := hctx.2.2.2.2.2
-    have hnab := w135c2_hnab_of_ctx hctx
-    have hL := w135c2_ne_bot_of_ctx hctx
+    have hnab := w183_classA_hnab_of_ctx hctx
+    have hL := w183_classA_ne_bot_of_ctx hctx
     have htN := w135c2_conj_mem_of_ctx hctx htY
     have hA3 : 3 ≤ gs03Bound .PSL 4 1 := w135c2_three_le_gs03Bound hlie
     obtain ⟨T, hTcard, hTconj, hTgen⟩ :=
@@ -154,7 +135,7 @@ theorem w135c2_branch_psl
     · exact w135c2_natural hctx htY ht2 hW hnat
     · exact w135c2_concl_of_item3 hitem
     · exfalso
-      have hcard : Nat.card W = 2 ^ (k * d) := by rw [w135_card_eq_two_pow_rk hW, hrk]
+      have hcard : Nat.card W = 2 ^ (k * d) := by rw [SmithD37.natCard_eq_two_pow_rk hW, hrk]
       have h4 := w135c2_rows_of_idx hRows hrow W hW Y L t hctx htY ht2 hlie hcard
       omega
   · exact w135c2_psl_outer hRows hW hctx htY htL ht2 hm h41 hlie
@@ -190,7 +171,7 @@ theorem w135c2_branch_a6 (hGS : ∀ (G : Type) [Group G] [Finite G] (S : Subgrou
   have hA6 := a6SmallModules_holds
   have hq : IsQuasisimple ↥L := hctx.2.2.2.2.1
   have hirr : IsIrrOn L ⊤ ⊥ := hctx.2.2.2.2.2
-  have hL := w135c2_ne_bot_of_ctx hctx
+  have hL := w183_classA_ne_bot_of_ctx hctx
   have hcenter : Subgroup.center ↥L = ⊥ := by
     by_contra hne
     exact hZ hne hS
@@ -218,7 +199,7 @@ theorem w135c2_branch_u33 (hGS : ∀ (G : Type) [Group G] [Finite G] (S : Subgro
     (hlie : LieModel (↥L ⧸ Subgroup.center ↥L) .PSU 3 3 1) : W4Lem13_5Concl W Y L t := by
   have hq : IsQuasisimple ↥L := hctx.2.2.2.2.1
   have hirr : IsIrrOn L ⊤ ⊥ := hctx.2.2.2.2.2
-  have hL := w135c2_ne_bot_of_ctx hctx
+  have hL := w183_classA_ne_bot_of_ctx hctx
   have hA : AlphaCase (↥L ⧸ Subgroup.center ↥L) 4 := Or.inr ⟨hlie, rfl⟩
   obtain ⟨T, hTcard, hTconj, hTgen⟩ := w135c2_gen_of_alpha hGS hctx htY ht2 hA
   have hgen : rk W ≤ 4 * E3.mQuot ⊤ (fixV (Subgroup.zpowers t)) :=

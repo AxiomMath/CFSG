@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9GrpOne
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -114,18 +115,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem odd_orderOf_of_isPGroup_five_e9 {Y : Subgroup G} (hY : IsPGroup 5 Y) :
-    ∀ y ∈ Y, Odd (orderOf y) := by
-  intro y hy
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hY) ⟨y, hy⟩
-  have h1 : orderOf y = 5 ^ k := by
-    rw [← Subgroup.orderOf_coe (⟨y, hy⟩ : ↥Y)] at hk
-    exact hk
-  rw [h1]
-  exact Odd.pow (by decide)
-
 theorem factor_of_e9 {T Mc M Z₁ Z₂ V₁ V₂ Y : Subgroup G}
     (hq : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M) (hCE : IsCE1513 T M)
     (hE : E9Pre T Mc M Z₁ Z₂ V₁ V₂)
@@ -159,7 +148,7 @@ theorem factor_of_e9 {T Mc M Z₁ Z₂ V₁ V₂ Y : Subgroup G}
   have hYa : ∀ y ∈ Y, ∃ hN : y ∈ Subgroup.normalizer (V154 T Mc M : Set G),
       convI hVe ⟨y, hN⟩ ∈ Subgroup.zpowers d.S.a₂ := by
     intro y hy
-    obtain ⟨hN, hC⟩ := key y (hYM hy) (odd_orderOf_of_isPGroup_five_e9 hY5 y hy)
+    obtain ⟨hN, hC⟩ := key y (hYM hy) (odd_orderOf_of_isPGroup_five hY5 y hy)
     refine ⟨hN, ?_⟩
     obtain ⟨m, hm⟩ := hY5 ⟨y, hy⟩
     have hym : y ^ 5 ^ m = 1 := by simpa using congrArg Subtype.val hm

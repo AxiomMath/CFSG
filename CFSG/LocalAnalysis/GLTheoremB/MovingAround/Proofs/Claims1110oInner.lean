@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcInner
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcEmb
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110o
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.LieType.AlgebraicGroups CFSG.HardMathSupport.Dickson.Sec6.Up34Exc
-
-theorem two_pow_dvd_d4Two {n : ℕ} (h : 2 ^ n ∣ 174182400) : n ≤ 12 := by
-  have h1 : 2 ^ n ∣ 2 ^ 12 * 42525 := by
-    simpa using h
-  have h2 : 2 ^ n ∣ 2 ^ 12 :=
-    Nat.Coprime.dvd_of_dvd_mul_right
-      (Nat.Coprime.pow_left n (by norm_num : Nat.Coprime 2 42525)) h1
-  exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).1 h2
 
 section CardNe
 
@@ -86,7 +79,7 @@ theorem inner_big_card_ne (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8
   have hΨ := isRootComponent_componentRoots (χ := rootCharHom a) i
   have hfin : (componentRoots (rootCharHom a) i).Finite :=
     (finite_setOf_isRoot τ).subset fun γ hγ => hΨ.isRoot γ hγ
-  have h2N := ncard_eq_two_mul_ncard_posRoots hΨ hfin
+  have h2N := StandardType.LangRat.ncard_eq_two_mul_posRoots hΨ hfin
   have hN : 13 ≤ (posRoots (componentRoots (rootCharHom a) i)).ncard := by omega
   have hK2 : 2 ≤ Nat.card (fixSubfield D.σ) := Finite.one_lt_card
   calc 4096 < 2 ^ 13 := by norm_num

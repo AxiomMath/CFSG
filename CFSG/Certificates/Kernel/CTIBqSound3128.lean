@@ -28,10 +28,10 @@ theorem sound3128 (gL a6 a8 q1 q2 : List Nat) (GR A6 A8 Q1 Q2 : Nat)
     fgG gL.toArray a6 = true := by
   obtain ⟨⟨hg, hGR⟩, ⟨ha6, hA6⟩, -⟩ := bindsL_spec hb
   have q : ∀ a b, a < 2 ^ 23 → b < 2 ^ 23 → qmulK (tbOf GR) a b = qmul gL.toArray a b :=
-    fun a b ha hb => qmulK_eq hg hGR ha hb
+    fun a b ha hb => CFSG.KC.CTIBq.Aux.qmulK_eq hg hGR ha hb
   have ap : ∀ n, n < 2 ^ 23 → autApplyK (tbOf GR) A6 n = autApply gL.toArray a6.toArray n :=
     fun n hn => autApplyK_eq hg ha6 hGR hA6 hn
-  simp only [fgK, Aux.strictB_eq, fgPairK, Aux.andB_eq, Bool.and_eq_true, Nat.beq_eq, and_assoc] at hk
+  simp only [fgK, Aux.strictB_eq, fgPairK, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.beq_eq, and_assoc] at hk
   simp (disch := first | decide | exact autApply_lt _ | exact qmul_lt _ _) only [ap, q] at hk
   simp only [fgG, fgPairG, Bool.and_eq_true, beq_iff_eq, and_assoc]
   exact hk

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146xU1Sec
 public import CFSG.Quasithin.EmptyFaithful.S146xU1Fix
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -48,7 +50,7 @@ theorem Setting146.u1_normal (S : Setting146 G T M) (c19 : Conc14619 T M)
     intro hu
     apply hunc
     exact (Subgroup.commutator_mono (Subgroup.zpowers_le.mpr hu) le_rfl).trans
-      (S145.commutator_le_of_le_normalizer hSec.KZ)
+      (commutator_le_left_of_le_normalizer hSec.KZ)
   have huG : u ∈ mcOf T := S.mem_mcOf_of_mem_conjClosure hG (hU₁U huU)
   have hUZ : uOfL22 T M ≤ Subgroup.normalizer (Zz : Set G) := S.conjClosure_le_normalizer_Z hG
   have hTZ : T ≤ Subgroup.normalizer (Zz : Set G) := fun t ht => S.normalizer_Z.ge (hTH ht)
@@ -63,7 +65,7 @@ theorem Setting146.u1_normal (S : Setting146 G T M) (c19 : Conc14619 T M)
   have hsu : s * u * s⁻¹ ∈ uOfL22 T M := by
     have hsU : s ∈ Subgroup.normalizer (uOfL22 T M : Set G) := hTU hdec.mem.1
     have h1 : s * u * s⁻¹ ∈ conjSub s (uOfL22 T M) := mul_mem_conjSub huU'
-    rwa [F7.conjSub_eq_of_mem_normalizer hsU] at h1
+    rwa [SzVB.OddAux.conjSub_eq_of_mem_normalizer' hsU] at h1
   have hsuu : u * (s * u * s⁻¹) ∈ uOfL22 T M := (uOfL22 T M).mul_mem huU' hsu
   set ω : ↥(tildeOf Zz (uOfL22 T M)) := tildeElt hUZ u huU' with hω
   set ω' : ↥(tildeOf Zz (uOfL22 T M)) := tildeElt hUZ (s * u * s⁻¹) hsu with hω'

@@ -12,14 +12,10 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeThreeReducedCent
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeThreeModelRegularity
 public import CFSG.CharacterTheory.Semidihedral.Local.OddKernelLocalParameter
 public import CFSG.CharacterTheory.Semidihedral.SameParameterInheritance
-public import CFSG.CharacterTheory.Semidihedral.ProperSubgroupRegularityInputs
 public import Certificates.Certificate8046
-public import CFSG.CharacterTheory.Semidihedral.ProperSubgroupRegularityCoordInputs
 public import Certificates.Certificate8048
 public import Certificates.Certificate8049
 public import Certificates.Certificate3120
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -72,41 +68,21 @@ open CFSG.TwoRankLowerBound.Helpers
 open CFSG.Semidihedral.SameParameterQuotientTransport
 open CFSG.Semidihedral.SameParameterInheritance
 
-theorem m11_two_coordinates_closed :
-    (∃ x, m11TwoCoordinates x = 1) ∧
-      (∀ x y, ∃ z, m11TwoCoordinates x * m11TwoCoordinates y = m11TwoCoordinates z) ∧
-      (∀ x, ∃ y, (m11TwoCoordinates x)⁻¹ = m11TwoCoordinates y) :=
-  Certificates.certificate8046.1
-
-theorem m11_two_coordinates_injective :
-    Function.Injective m11TwoCoordinates :=
-  Certificates.certificate8046.2.1
-
-theorem m11_two_coordinates_involution_fusion :
-    ∀ x, m11TwoCoordinates x ≠ 1 → m11TwoCoordinates x ^ 2 = 1 →
-      ∃ i : Fin 5, m11InvolutionConjugator i * m11TwoCoordinates x *
-        (m11InvolutionConjugator i)⁻¹ = m11a :=
-  Certificates.certificate8046.2.2.1
-
-theorem m11_centralizer_coordinates_injective :
-    Function.Injective m11CentralizerCoordinates :=
-  Certificates.certificate8046.2.2.2.1
-
 @[expose] def m11TwoSubgroup : Subgroup NativeSporadic.M11 where
   carrier := Set.range m11TwoCoordinates
-  one_mem' := m11_two_coordinates_closed.1
+  one_mem' := CertificateChecks.Batch8046.m11_two_coordinates_closed_0.1
   mul_mem' := by
     rintro _ _ ⟨x, rfl⟩ ⟨y, rfl⟩
-    obtain ⟨z, hz⟩ := m11_two_coordinates_closed.2.1 x y
+    obtain ⟨z, hz⟩ := CertificateChecks.Batch8046.m11_two_coordinates_closed_0.2.1 x y
     exact ⟨z, hz.symm⟩
   inv_mem' := by
     rintro _ ⟨x, rfl⟩
-    obtain ⟨y, hy⟩ := m11_two_coordinates_closed.2.2 x
+    obtain ⟨y, hy⟩ := CertificateChecks.Batch8046.m11_two_coordinates_closed_0.2.2 x
     exact ⟨y, hy.symm⟩
 
 theorem card_m11TwoSubgroup : Nat.card m11TwoSubgroup = 16 := by
   change Nat.card (Set.range m11TwoCoordinates) = 16
-  rw [Nat.card_range_of_injective m11_two_coordinates_injective]
+  rw [Nat.card_range_of_injective CertificateChecks.Batch8046.m11_two_coordinates_injective_1]
   norm_num [Nat.card_prod]
 
 @[expose] def m11BaseFour : Fin 4 ↪ Fin 11 where
@@ -180,26 +156,16 @@ theorem m11_four_point_determination
   rw [hki]
   exact heq i
 
-theorem card_M11CentralizerImages :
-    Nat.card M11CentralizerImages = 48 :=
-  Certificates.certificate8046.2.2.2.2.2.2
-
-theorem m11_centralizer_base_facts :
-    Function.Injective m11CentralizerBase ∧
-    (∀ i : Fin 3, m11gA (m11CentralizerBase i.castSucc) = m11CentralizerBase i.castSucc) ∧
-    m11gA (m11CentralizerBase 3) ≠ m11CentralizerBase 3 :=
-  Certificates.certificate8046.2.2.2.2.1
-
 @[expose] def m11CentralizerImage
     (g : C m11a) : M11CentralizerImages :=
   ⟨fun i => (g.val.val : Equiv.Perm (Fin 11)) (m11CentralizerBase i), by
-    refine ⟨g.val.val.injective.comp m11_centralizer_base_facts.1, ?_, ?_⟩
+    refine ⟨g.val.val.injective.comp CertificateChecks.Batch8046.m11_centralizer_base_facts_4.1, ?_, ?_⟩
     · intro i
       have hc := congrArg (fun k : NativeSporadic.M11 => k.val (m11CentralizerBase i.castSucc))
         (Subgroup.mem_centralizer_singleton_iff.mp g.property)
       change g.val.val (m11gA (m11CentralizerBase i.castSucc)) =
         m11gA (g.val.val (m11CentralizerBase i.castSucc)) at hc
-      rw [m11_centralizer_base_facts.2.1 i] at hc
+      rw [CertificateChecks.Batch8046.m11_centralizer_base_facts_4.2.1 i] at hc
       exact hc.symm
     · intro hfix
       have hc := congrArg (fun k : NativeSporadic.M11 => k.val (m11CentralizerBase 3))
@@ -207,13 +173,13 @@ theorem m11_centralizer_base_facts :
       change g.val.val (m11gA (m11CentralizerBase 3)) =
         m11gA (g.val.val (m11CentralizerBase 3)) at hc
       rw [hfix] at hc
-      exact m11_centralizer_base_facts.2.2 (g.val.val.injective hc)⟩
+      exact CertificateChecks.Batch8046.m11_centralizer_base_facts_4.2.2 (g.val.val.injective hc)⟩
 
 theorem m11_centralizer_image_injective :
     Function.Injective m11CentralizerImage := by
   intro g h heq
   apply Subtype.ext
-  apply m11_four_point_determination m11CentralizerBase m11_centralizer_base_facts.1
+  apply m11_four_point_determination m11CentralizerBase CertificateChecks.Batch8046.m11_centralizer_base_facts_4.1
   intro i
   exact congrFun (congrArg Subtype.val heq) i
 
@@ -222,13 +188,13 @@ theorem card_m11_generator_centralizer :
   apply le_antisymm
   · have h := Nat.card_le_card_of_injective m11CentralizerImage
       m11_centralizer_image_injective
-    rwa [card_M11CentralizerImages] at h
+    rwa [CertificateChecks.Batch8046.card_M11CentralizerImages_7] at h
   · let F : (Fin 8 × Fin 2) × Fin 3 → C m11a := fun x =>
       ⟨m11CentralizerCoordinates x,
-        Subgroup.mem_centralizer_singleton_iff.mpr (m11_centralizer_coordinates_commute x)⟩
+        Subgroup.mem_centralizer_singleton_iff.mpr (CertificateChecks.Batch8048.m11_centralizer_coordinates_commute_0 x)⟩
     have hF : Function.Injective F := by
       intro x y h
-      exact m11_centralizer_coordinates_injective (congrArg Subtype.val h)
+      exact CertificateChecks.Batch8046.m11_centralizer_coordinates_injective_3 (congrArg Subtype.val h)
     have h := Nat.card_le_card_of_injective F hF
     norm_num [Nat.card_prod] at h
     exact h
@@ -273,7 +239,7 @@ theorem m11_involution_conjugate
   have hxpow : m11TwoCoordinates x ^ 2 = 1 := by
     rw [hx, ← hzord]
     exact pow_orderOf_eq_one z
-  obtain ⟨i, hi⟩ := m11_two_coordinates_involution_fusion x hxne hxpow
+  obtain ⟨i, hi⟩ := CertificateChecks.Batch8046.m11_two_coordinates_involution_fusion_2 x hxne hxpow
   refine ⟨m11InvolutionConjugator i * g, ?_⟩
   rw [hx] at hi
   simpa only [z, MulAut.conj_apply, mul_inv_rev, mul_assoc] using hi
@@ -283,22 +249,9 @@ theorem m11_centralizer_coordinates_surjective :
   apply ((Nat.bijective_iff_injective_and_card m11CentralizerCoordinate).mpr ?_).surjective
   refine ⟨?_, ?_⟩
   · intro x y h
-    exact m11_centralizer_coordinates_injective (congrArg Subtype.val h)
+    exact CertificateChecks.Batch8046.m11_centralizer_coordinates_injective_3 (congrArg Subtype.val h)
   · rw [card_m11_generator_centralizer]
     norm_num [Nat.card_prod]
-
-theorem m11_local_three_obstruction_facts
-    :
-    m11LocalThreeC ≠ 1 ∧ m11LocalThreeC ^ 3 = 1 ∧
-      (m11LocalThreeC * (m11ReflectionC * m11LocalThreeC * m11ReflectionC⁻¹)) ^ 2 ≠ 1 ∧
-      (m11LocalThreeC * (m11ReflectionC * m11LocalThreeC * m11ReflectionC⁻¹)) ^ 4 = 1 :=
-  Certificates.certificate8049
-
-theorem m11_centralizer_three_fusion :
-    ∀ x, m11CentralizerCoordinates x ≠ 1 → m11CentralizerCoordinates x ^ 3 = 1 →
-      ∃ y, m11CentralizerCoordinates y * m11CentralizerCoordinates x *
-        (m11CentralizerCoordinates y)⁻¹ = m11LocalThree :=
-  Certificates.certificate8046.2.2.2.2.2.1
 
 theorem m11_generator_centralizer_odd_core :
     N m11a = ⊥ := by
@@ -329,7 +282,7 @@ theorem m11_generator_centralizer_odd_core :
       have h := congrArg Subtype.val (hxord ▸ pow_orderOf_eq_one (x : C m11a))
       rw [← hz] at h
       exact h
-    obtain ⟨y, hy⟩ := m11_centralizer_three_fusion z hzne hzpow
+    obtain ⟨y, hy⟩ := CertificateChecks.Batch8046.m11_centralizer_three_fusion_6 z hzne hzpow
     have hthree : m11LocalThreeC ∈ K := by
       have hmem := (inferInstance : K.Normal).conj_mem
         (x : C m11a) x.property (m11CentralizerCoordinate y)
@@ -344,8 +297,8 @@ theorem m11_generator_centralizer_odd_core :
     have hwmem : w ∈ K := K.mul_mem hthree
       ((inferInstance : K.Normal).conj_mem m11LocalThreeC hthree m11ReflectionC)
     have hword : orderOf w = 4 := orderOf_eq_prime_pow
-      (p := 2) (n := 1) m11_local_three_obstruction_facts.2.2.1
-        m11_local_three_obstruction_facts.2.2.2
+      (p := 2) (n := 1) CertificateChecks.Batch8049.m11_local_three_obstruction_facts_0.2.2.1
+        CertificateChecks.Batch8049.m11_local_three_obstruction_facts_0.2.2.2
     have hdvd : 4 ∣ Nat.card K := by
       rw [← hword, ← Subgroup.orderOf_mk w hwmem]
       exact orderOf_dvd_natCard (⟨w, hwmem⟩ : K)
@@ -385,7 +338,7 @@ theorem stated_m11_involution_centralizer_card_and_core
     (t : G) (ht : orderOf t = 2) : Nat.card (C t) = 48 ∧ N t = ⊥ := by
   obtain ⟨e⟩ := hmodel
   let theta := e.trans (MulEquiv.subgroupCongr
-    CFSG.Semidihedral.GL2Recognition.lowTwoRankStatedM11_eq_nativeM11)
+    GL2Recognition.statedM11_eq_nativeM11)
   have ht' : orderOf (theta t) = 2 :=
     (orderOf_injective theta.toMonoidHom theta.injective t).trans ht
   obtain ⟨hc, hN⟩ := m11_involution_centralizer_card_and_odd_core (theta t) ht'
@@ -433,7 +386,7 @@ theorem psl_three_three_involution_centralizer_card_and_core (G : Type) [Group G
   have hcore : N (e t) = ⊥ := by
     apply Subgroup.card_eq_one.mp
     change Nat.card (CFSG.pPrimeCore 2 (C (e t))) = 1
-    rw [← CFSG.Wreathed.weakClosure_oddCore_eq_pPrimeCore]
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     rw [hn, hF, hDcard, Nat.div_one]
     exact Nat.ordCompl_self_pow (p := 2) (k := 1) Nat.prime_two
   apply centralizer_card_and_core_of_equiv e t _ hcore
@@ -715,3 +668,19 @@ theorem smaller_simple_recognition_produces_proper_subgroup_regularity
     hH n hn S fS t ht hnonab hcentral hnc p f hp hpodd hf hq hmodel ideal
 
 end CFSG.Semidihedral.ProperSubgroupRegularity
+
+end
+
+namespace CFSG.EvenSporadicStandard.Induction.Fi
+
+public theorem u62Cov_oddCore_map_le {K : Type} [Group K] [Finite K] (α : MulAut K) :
+    (CFSG.oddCore K).map α.toMonoidHom ≤ CFSG.oddCore K := by
+  have hN : ((CFSG.oddCore K).map α.toMonoidHom).Normal :=
+    (inferInstance : (CFSG.oddCore K).Normal).map α.toMonoidHom α.surjective
+  have hodd' : Odd (Nat.card ((CFSG.oddCore K).map α.toMonoidHom)) := by
+    rw [Subgroup.card_map_of_injective (f := α.toMonoidHom) α.injective]
+    exact CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd (G := K)
+  exact le_sSup (show (CFSG.oddCore K).map α.toMonoidHom ∈
+    {N : Subgroup K | N.Normal ∧ Odd (Nat.card N)} from ⟨hN, hodd'⟩)
+
+end CFSG.EvenSporadicStandard.Induction.Fi

@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec20.SimsAscBridgeL2OddGroup
 public import CFSG.Quasithin.Vol2.Ch4Sec4F4411D
 public import CFSG.ClassicalGroups.PCoreSection
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I1416Small
+import CFSG.GH74.KGroups.L28
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -77,7 +80,7 @@ private theorem eq_bot_pCoreOf_inf_of_pgl2 [Finite K] {H N : Subgroup (MulAut K)
   have hbot : P.subgroupOf N = ⊥ := by
     have := hPsm
     exact CFSG.Quasithin.H13.Ch4.E443.F4411.eq_bot_of_mulEquiv_pgl2
-      (CFSG.GH74.GLS.IVK.isOddPrimePower_of_odd_card hodd) h3 eN hPp
+      (ABGLocalTools.isOddPrimePower_card hodd) h3 eN hPp
   exact (Subgroup.subgroupOf_eq_bot.mp hbot).eq_bot_of_le hPN
 
 private theorem le_centralizer_of_le_pCoreOf {A : Subgroup (MulAut K)} {a : MulAut K}
@@ -191,7 +194,7 @@ theorem card_le_eight_of_isElemAbelian_eight (hF : Nat.card F = 8) (e : K ≃* L
     Or.inl ⟨by simp [CFSG.Blueprint.classicalTags],
       ⟨hAdm, F, inferInstance, inferInstance, hF, ⟨e⟩⟩⟩
   have hcard : Nat.card (MulAut K) = 1512 :=
-    CFSG.LocalAnalysis.GLTheoremA.small_card_psl28 hLM
+    GH74.KGroups.L28.card_mulAut hLM
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp hA.isPGroup
   have hdvd : 2 ^ k ∣ 1512 := by
     rw [← hk, ← hcard]

@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Basic
 public import CFSG.Quasithin.H13.A5S1327d
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 namespace CFSG.Quasithin.H13.A5

@@ -25,7 +25,7 @@ theorem lem1214_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (hStep : Lem1214Step)
   intro G _ _ T L V V₁ V₂ n hyp hn v hv
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hTL, -⟩ := Sec121Thm.normalizer_eq_of_hyp121 h1001 h331 hyp
-  have hVe := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have := hVe.1
   set T₁ := T ⊓ Subgroup.normalizer (V₁ : Set G) with hT₁
   have hvmem : v ∈ V₁ ⊓ Subgroup.centralizer (T₁ : Set G) := hv ▸ Subgroup.mem_zpowers v
@@ -40,7 +40,7 @@ theorem lem1214_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (hStep : Lem1214Step)
   obtain ⟨hcardT, hSylT₁⟩ := isSylowTwoOf_inf_normalizer hyp hTL
   have hSylM : IsSylowTwoOf T₁
       (Subgroup.centralizer ({v} : Set G) ⊓ Subgroup.normalizer (L : Set G)) :=
-    isSylowTwoOf_of_le_of_le hSylT₁ (le_inf hT₁v (inf_le_left.trans hTL))
+    ya7_isSylowTwoOf_restrict hSylT₁ (le_inf hT₁v (inf_le_left.trans hTL))
       (fun m hm => ⟨hm.2, mem_normalizer_of_mem_centralizer hyp hvmem.1 hv1 hm.2 hm.1⟩)
   rw [A4.isSylowTwoOf_iff_maximal] at hSylM ⊢
   refine ⟨hT₁v, hSylM.2.1, fun P hPK hP hT₁P => ?_⟩
@@ -56,7 +56,7 @@ theorem lem1214_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (hStep : Lem1214Step)
       exact Subgroup.mem_subgroupOf.mp this
     have : Group.IsNilpotent P := hP.isNilpotent
     have hnc : NormalizerCondition P := Group.normalizerCondition_of_isNilpotent (G := P)
-    obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt')
+    obtain ⟨x, hxN, hxnot⟩ := exists_mem_notMem_of_lt (hnc _ hlt')
     have hxNorm : (x : G) ∈ Subgroup.normalizer (T₁ : Set G) := by
       have hxsub : x ∈ (Subgroup.normalizer (T₁ : Set G)).subgroupOf P := by
         rw [Subgroup.subgroupOf_normalizer_eq hT₁P]

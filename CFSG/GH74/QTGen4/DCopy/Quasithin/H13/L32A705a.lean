@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32A705a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A515a
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -56,7 +58,7 @@ theorem H_le_N_l1_F4 (S : Setting147 G T L V H) (h1332 : Stmt13_3_2_F4)
       exact hN.conj_mem _ (mem_modO2Image'.mpr ⟨⟨l, hlH⟩, hl, rfl⟩) _
     obtain ⟨l', hl', he⟩ := mem_modO2Image'.mp hlstar
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      ← pCoreOf_subgroupOf', Subgroup.mem_subgroupOf] at he
+      ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at he
     have hq' : h * q * h⁻¹ ∈ pCoreOf 2 H :=
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 H hh) q).mp hq
     have e : h * (l * q) * h⁻¹ = (l' : G) * (((l' : G))⁻¹ * (h * l * h⁻¹)) * (h * q * h⁻¹) := by
@@ -67,9 +69,9 @@ theorem H_le_N_l1_F4 (S : Setting147 G T L V H) (h1332 : Stmt13_3_2_F4)
     simpa using he
 
   have hO : oTwoUpper (l1 T L V ⊔ pCoreOf 2 H) = l1 T L V :=
-    le_antisymm (oTwoUpper_sup_le_two' (pCoreOf_isPGroup 2 H)
+    le_antisymm (oTwoUpper_sup_le_of_two (pCoreOf_isPGroup 2 H)
       (hQT.trans (Setting147.T_le_N_l1_F4 S h1332)))
-      (calc l1 T L V = oTwoUpper (l1 T L V) := (oTwoUpper_oTwoUpper _).symm
+      (calc l1 T L V = oTwoUpper (l1 T L V) := (S15221.oTwoUpper_idem_eq _).symm
         _ ≤ _ := oTwoUpper_mono le_sup_left)
   rw [← hO]
   exact hLQ.trans (normalizer_le_normalizer_oTwoUpper _)
@@ -235,7 +237,7 @@ theorem R1_star_eq_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) (h1332 
         QuotientGroup.mk' (CFSG.pCore 2 ↥H) a * QuotientGroup.mk' (CFSG.pCore 2 ↥H) b := by
     intro a b hab
     rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      ← pCoreOf_subgroupOf', Subgroup.mem_subgroupOf]
+      ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
     have e : (((b * a)⁻¹ * (a * b) : ↥H) : G) =
         ((b : G) * a)⁻¹ * ((a : G) * b * (a : G)⁻¹ * (b : G)⁻¹) * ((b : G) * a)⁻¹⁻¹ := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -249,7 +251,7 @@ theorem R1_star_eq_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) (h1332 
       (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ ∈ pCoreOf 2 H := by
     intro a b hab
     rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      ← pCoreOf_subgroupOf', Subgroup.mem_subgroupOf] at hab
+      ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf] at hab
     have e : (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ =
         ((b : G) * a) * ((((b * a)⁻¹ * (a * b) : ↥H) : G)) * ((b : G) * a)⁻¹ := by
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Struct
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Struct
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements
 
 public section
 
@@ -16,14 +17,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-theorem sec5_t_mem_centerIn [Finite G] (h52b : Asc82Lemma52b) {t : G} {L : Subgroup G}
-    (h : Sec5Setting G t L) : t ∈ centerIn L := by
-  obtain ⟨htL, -⟩ := h52b G t L h
-  rw [sec5_mem_centerIn_iff]
-  refine ⟨htL, fun y hy => ?_⟩
-  have hyC : y ∈ centralizer ({t} : Set G) := h.component.le hy
-  exact (Subgroup.mem_centralizer_singleton_iff.mp hyC).symm
 
 theorem sec5_t_not_conj_z [Finite G] (h37 : Asc82Lemma37) {t : G} {L S : Subgroup G} {z : G}
     (h : Sec5Ctx G t L S z) : ∀ g : G, g⁻¹ * z * g ≠ t := by

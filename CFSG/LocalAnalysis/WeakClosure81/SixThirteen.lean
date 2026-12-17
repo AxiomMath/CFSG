@@ -244,7 +244,7 @@ theorem six_ten_calABar_of_ne_bot {M V₀ V : Subgroup G} (h : Hyp62 M V₀ V) {
       obtain ⟨gb, hgb, rfl⟩ := (mem_barSub V₀ V h.isElemAbelian B b).1 hb
       rw [← map_mul, ← map_mul]
       congr 1
-      exact Subtype.ext (B2F.isElemAbelian_comm
+      exact Subtype.ext (RankThreeTheoremC.parity_comm
         (E3.isElemAbelian_conjSubgroup h.isElemAbelian g) (hBleVg hga) (hBleVg hgb))
     · intro a ha
       obtain ⟨ga, hga, rfl⟩ := (mem_barSub V₀ V h.isElemAbelian B a).1 ha
@@ -292,7 +292,7 @@ theorem commutator_eq_bot_of_mem_calABar_two {M V₀ V : Subgroup G} (hV : IsEle
       have h2 := hXnorm m⁻¹ ((Mbar M V₀ V hV).inv_mem hm) (m * x * m⁻¹) hx
       rwa [h1] at h2
   have hXo : X ≤ CFSG.QuasithinUnique.oddCoreIn (Mbar M V₀ V hV) :=
-    E6.le_oddCoreIn_of_odd hX hnorm hXodd
+    QuasithinUnique.Out21.le_oddCoreIn' hX hnorm hXodd
   have hcent : B ≤ Subgroup.centralizer
       (CFSG.QuasithinUnique.oddCoreIn (Mbar M V₀ V hV) : Set (MulAut (Vtil V₀ V hV))) :=
     E3.e3_40 (Vtil_pow_two hV) hB

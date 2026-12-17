@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCore
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -124,19 +125,6 @@ theorem pRank_three_le_one_of_isCyclic {K : Type} [Group K] [Finite K] (H : Subg
   have : 3 ^ k ≤ 3 ^ 1 := by simpa using h
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp this
 
-theorem le_pRank_three_of_card {K : Type} [Group K] [Finite K] {H E : Subgroup K}
-    (hEH : E ≤ H) (hE : IsElemAbelian 3 E) {m : ℕ} (hm : Nat.card E = 3 ^ m) :
-    m ≤ CFSG.Open.pRank 3 H := by
-  unfold CFSG.Open.pRank
-  have hbdd : BddAbove {k : ℕ | ∃ E' : Subgroup K, E' ≤ H ∧ IsElemAbelian 3 E' ∧
-      Nat.card E' = 3 ^ k} := by
-    refine ⟨Nat.card K, ?_⟩
-    rintro k ⟨E', _, _, hk⟩
-    have h1 : Nat.card E' ≤ Nat.card K := Subgroup.card_le_card_group E'
-    have h2 : k < 3 ^ k := Nat.lt_pow_self (by norm_num)
-    omega
-  exact le_csSup hbdd ⟨E, hEH, hE, hm⟩
-
 theorem exists_card_pRank_three {K : Type} [Group K] [Finite K] (H : Subgroup K) :
     ∃ E : Subgroup K, E ≤ H ∧ IsElemAbelian 3 E ∧ Nat.card E = 3 ^ CFSG.Open.pRank 3 H := by
   have hbdd : BddAbove {k : ℕ | ∃ E' : Subgroup K, E' ≤ H ∧ IsElemAbelian 3 E' ∧
@@ -161,41 +149,10 @@ theorem isElemAbelian_map {L K : Type} [Group L] [Group K] {E : Subgroup L}
     obtain ⟨b', hb', hb⟩ := b.2
     apply Subtype.ext
     show (a : K) * b = b * a
-    rw [← ha, ← hb, ← map_mul, ← map_mul, isElemAbelian_commute hE ha' hb']
+    rw [← ha, ← hb, ← map_mul, ← map_mul, RankThreeUC.S15.tiPair_comm hE ha' hb']
   · intro x hx
     obtain ⟨a', ha', ha⟩ := hx
     rw [← ha, ← map_pow, hE.2 a' ha', map_one]
-
-theorem card_map_mul_card_inf_ker {L K : Type} [Group L] [Group K] [Finite L] (π : L →* K)
-    (E : Subgroup L) : Nat.card ↥(E.map π) * Nat.card ↥(E ⊓ π.ker) = Nat.card ↥E := by
-  have h := Subgroup.card_ker_mul_card_range (π.comp E.subtype)
-  have h1 : (π.comp E.subtype).range = E.map π := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have h2 : Nat.card ↥(π.comp E.subtype).ker = Nat.card ↥(E ⊓ π.ker) := by
-    apply Nat.card_congr
-    exact
-      { toFun := fun x => ⟨x.1.1, by
-          have hx := x.2
-          rw [MonoidHom.mem_ker] at hx
-          exact Subgroup.mem_inf.mpr ⟨x.1.2, (MonoidHom.mem_ker).mpr hx⟩⟩
-        invFun := fun y => ⟨⟨y.1, (Subgroup.mem_inf.mp y.2).1⟩, by
-          rw [MonoidHom.mem_ker]
-          exact (MonoidHom.mem_ker.mp (Subgroup.mem_inf.mp y.2).2)⟩
-        left_inv := fun x => by
-          apply Subtype.ext
-          apply Subtype.ext
-          rfl
-        right_inv := fun y => by
-          apply Subtype.ext
-          rfl }
-  rw [← h2, ← h1, mul_comm]
-  exact h
-
-theorem pow_three_eq_one_of_mem_zpowers {K : Type} [Group K] {z w : K} (hz3 : z ^ 3 = 1)
-    (hw : w ∈ Subgroup.zpowers z) : w ^ 3 = 1 := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  simp [hz3]
 
 theorem isElemAbelian_sup_zpowers {K : Type} [Group K] {E : Subgroup K}
     (hE : IsElemAbelian 3 E) {z : K} (hz : z ∈ Subgroup.center K) (hz3 : z ^ 3 = 1) :
@@ -214,7 +171,7 @@ theorem isElemAbelian_sup_zpowers {K : Type} [Group K] {E : Subgroup K}
     rw [Subgroup.mem_sup_of_normal_right] at ha hb
     obtain ⟨y1, hy1, z1, hz1, rfl⟩ := ha
     obtain ⟨y2, hy2, z2, hz2, rfl⟩ := hb
-    have e1 : y1 * y2 = y2 * y1 := isElemAbelian_commute hE hy1 hy2
+    have e1 : y1 * y2 = y2 * y1 := RankThreeUC.S15.tiPair_comm hE hy1 hy2
     have h1 : z1 * y2 = y2 * z1 := (hzc z1 hz1 y2).symm
     have h2 : z2 * y1 = y1 * z2 := (hzc z2 hz2 y1).symm
     have h3 : z1 * z2 = z2 * z1 := (hzc z1 hz1 z2).symm
@@ -229,36 +186,7 @@ theorem isElemAbelian_sup_zpowers {K : Type} [Group K] {E : Subgroup K}
   rw [Subgroup.mem_sup_of_normal_right] at hx
   obtain ⟨y, hy, w, hw, rfl⟩ := hx
   have hyw : Commute y w := (hzc w hw y)
-  rw [hyw.mul_pow, hE.2 y hy, pow_three_eq_one_of_mem_zpowers hz3 hw, one_mul]
-
-theorem isElemAbelian_zpowers_of_pow {K : Type} [Group K] {g : K} (hg : g ^ 3 = 1) :
-    IsElemAbelian 3 (Subgroup.zpowers g) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp a.2
-    obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp b.2
-    apply Subtype.ext
-    show (a : K) * b = b * a
-    rw [← hm, ← hn]
-    exact Commute.zpow_zpow_self g m n
-  · intro x hx
-    exact pow_three_eq_one_of_mem_zpowers hg hx
-
-theorem one_le_pRank_three_of_three_dvd {K : Type} [Group K] [Finite K] (H : Subgroup K)
-    (h : 3 ∣ Nat.card H) : 1 ≤ CFSG.Open.pRank 3 H := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fintype H := Fintype.ofFinite H
-  obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card (G := H) 3 (by
-    rw [← Nat.card_eq_fintype_card]; exact h)
-  have hw3 : (w : K) ^ 3 = 1 := by
-    have h1 : w ^ 3 = 1 := by rw [← hw]; exact pow_orderOf_eq_one w
-    simpa using congrArg Subtype.val h1
-  have hEH : Subgroup.zpowers (w : K) ≤ H := by
-    rw [Subgroup.zpowers_le]
-    exact w.2
-  have hcard : Nat.card (Subgroup.zpowers (w : K)) = 3 := by
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe, hw]
-  exact le_pRank_three_of_card hEH (isElemAbelian_zpowers_of_pow hw3) (m := 1)
-    (by rw [hcard]; norm_num)
+  rw [hyw.mul_pow, hE.2 y hy, pow_three_of_mem_zpowers hz3 hw, one_mul]
 
 theorem apply_eq_self_of_orderOf_three {K : Type} [Group K] [Finite K]
     [IsCyclic (Subgroup.center K)] (β : MulAut K) (hβ : β ^ 3 = 1) {z : K}
@@ -277,7 +205,7 @@ theorem apply_eq_self_of_orderOf_three {K : Type} [Group K] [Finite K]
   have hcardF : Nat.card (Subgroup.zpowers z) = 3 := by rw [Nat.card_zpowers, hz3]
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp
     (mem_of_three_torsion_le (H := Subgroup.center K) (F := Subgroup.zpowers z) hzF
-      (isElemAbelian_zpowers_of_pow hzpow3) hcardF hβz hβz3)
+      (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hzpow3) hcardF hβz hβz3)
   have h3 : ∀ x : K, β (β (β x)) = x := by
     intro x
     have := congrArg (fun f : MulAut K => f x) hβ

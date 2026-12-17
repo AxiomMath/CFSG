@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec15.Item156StepsProofD
 public import CFSG.RankThree.PartTwo.Sec15.Item156StepsProofCQ
 import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 import CFSG.RankThree.PartTwo.Sec15.Item152GenProofTheta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -43,16 +46,6 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace Proof156
 
-theorem thetaQuotMulAut_eq_conj {L : Subgroup G} {y : G} (hy : y ∈ L) :
-    Sec4.thetaQuotMulAut ↥L (L.normalizerMonoidHom ⟨y, Subgroup.le_normalizer hy⟩) =
-      MulAut.conj (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L) ⟨y, hy⟩) := by
-  ext q
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (aschbacherSolvableCore 3 ↥L) q
-  rw [MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
-  change ((L.normalizerMonoidHom ⟨y, Subgroup.le_normalizer hy⟩ x : ↥L) :
-    ↥L ⧸ aschbacherSolvableCore 3 ↥L) = _
-  congr 1
-
 theorem exists_cover_eq_centralizer_of_six
     {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
     (hJ : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2))
@@ -89,7 +82,7 @@ theorem exists_cover_eq_centralizer_of_six
   have hd3 : d ^ 3 = 1 := hA.1.2 d hdA
   obtain ⟨hdL, S3, hdS3, hS3d⟩ := hd3c
   have hdXL : d ∈ Subgroup.normalizer ((X ⊓ L : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hAX hS13.le_normalizer hdA
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAX hS13.le_normalizer hdA
   have hW := map_subgroupOf_eq_top_of_le_sup inf_le_left hcov
   have hW' := map_inf_centralizer_eq_top inf_le_left hdXL hd3 hdC hW
   obtain ⟨D', hD'W, hD'p, hD'top⟩ := exists_isPerfect_cover hXq.1 hW'
@@ -138,7 +131,7 @@ theorem exists_cover_eq_centralizer_of_six
           Nat.card (↥X ⧸ CFSG.pCore 2 ↥X) :=
         Nat.card_congr (QuotientGroup.quotientMulEquivOfEq
           (theta_eq_pCore_two_of_type hq2 htype)).toEquiv
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_five, h1] at h2
+      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five, h1] at h2
       norm_num at h2
     · exact h6'
   have hdvd := card_dvd_card_map_of_cover hXq (isPGroup_center_of_type hXq (Or.inr h6'))
@@ -184,7 +177,7 @@ theorem step156CQPoint_of
     exists_cover_eq_centralizer_of_six hf hJf (h142 G A f Lf hf) hX4 h6 hfsc
   have hCF : Subgroup.centralizer (F : Set G) = Subgroup.centralizer ({f} : Set G) := by
     rw [hFf]
-    exact KFacts.KS14.centralizer_zpowers_eq f
+    exact centralizer_zpowers' f
   have hCN : Subgroup.centralizer (F : Set G) ≤ Subgroup.normalizer (Lf : Set G) :=
     hCF ▸ centralizer_le_normalizer_of_j2 hf hJf
   set U := CFSG.Open.pCoreOf 2 M ⊓ Subgroup.centralizer (F : Set G) with hU
@@ -204,7 +197,7 @@ theorem step156CQPoint_of
   have hRN : (Subgroup.centralizer ({z} : Set (↥Lf ⧸ aschbacherSolvableCore 3 ↥Lf))).map
       (MulAut.conj : (↥Lf ⧸ aschbacherSolvableCore 3 ↥Lf) →* MulAut _) ≤
       Subgroup.normalizer (R : Set (MulAut (↥Lf ⧸ aschbacherSolvableCore 3 ↥Lf))) := by
-    refine Sec6.le_normalizer_of_forall_conj_mem fun a ha r hr => ?_
+    refine le_normalizer_of_forall_conj fun a ha r hr => ?_
     obtain ⟨g, hg, rfl⟩ := ha
     rw [← hD'img] at hg
     obtain ⟨y, hy, rfl⟩ := hg
@@ -214,7 +207,7 @@ theorem step156CQPoint_of
     have hyX : (y : G) ∈ X₁ := (hD'XL hyD).1
     have hyN : (y : G) ∈ Subgroup.normalizer (Lf : Set G) := Subgroup.le_normalizer hyL
     have hφy : φ ⟨y, hyN⟩ = MulAut.conj (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥Lf) y) :=
-      thetaQuotMulAut_eq_conj hyL
+      Proof142Res.thetaQuotMulAut_of_mem hyL
     have hqU : (q : G) ∈ U := Subgroup.mem_subgroupOf.mp hq
     have hyqU : (y : G) * q * (y : G)⁻¹ ∈ U := by
       have hyC : (y : G) ∈ Subgroup.centralizer (F : Set G) := by

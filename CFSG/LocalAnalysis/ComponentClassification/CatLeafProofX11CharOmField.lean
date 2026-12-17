@@ -24,8 +24,8 @@ theorem psp_mem_orthTuples {d e f : ℕ} (h : (StatedLieTag.PSp, 2, e) ∈ orthT
 
 theorem lieModel_center_psp4_three {L : Type} [Group L] [Finite L] (hq : IsQuasisimple L)
     (h : LieModel (L ⧸ pPrimeCore 2 L) .PSp 2 3 1) : LieModel (L ⧸ center L) .PSp 2 3 1 :=
-  LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq
-    (GSThmB.X10Rec.center_eq_pPrimeCore hq (isSimpleGroup_of_lieModel_psp4_three h))).symm h
+  LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq
+    (GSThmB.QPUCl.center_eq_pPrimeCore_of_simple hq (isSimpleGroup_of_lieModel_psp4_three h))).symm h
 
 theorem eq_one_of_kConf_pomegaMinus {G : Type} [Group G] [Finite G] {N : Subgroup G}
     (hconf : GSThmB.X11.KConf G N) {f : ℕ} (hM : LieModel ↥N .POmegaMinus 4 3 f) : f = 1 := by
@@ -33,7 +33,7 @@ theorem eq_one_of_kConf_pomegaMinus {G : Type} [Group G] [Finite G] {N : Subgrou
   have : N.Normal := hNn
   have hp : Nat.Prime 3 := Nat.prime_three
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have hf1 : 1 ≤ f := (GH74.statedClassicalModel_of_lieModel (by norm_num) hM).1.2.1
+  have hf1 : 1 ≤ f := (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hM).1.2.1
   obtain ⟨k, _, _, β, γ, hirr, Θ, hk, hinv⟩ := exists_model_of_normal hC hp hp2 hf1 hM
   obtain ⟨Db⟩ := hinv b hb
   have hnd := (regular_coordinateQuadMinus 4 k β γ le_rfl hirr).1
@@ -56,7 +56,7 @@ theorem eq_one_of_kConf_pomegaMinus {G : Type} [Group G] [Finite G] {N : Subgrou
       left_normal_form Db ι hcompl hnd₁ hnd₂ hι M hMε
     have hLc := isComponent_of_pComponent hodd hndU hL
     obtain ⟨hKq, ⟨eK⟩⟩ := quotient_of_left Db ψ M L hLc.1 hML
-    have hY := LieType.CurtisTits.lieModel_of_mulEquiv eK (lieModel_center_psp4_three hKq hKm)
+    have hY := LieModel.of_mulEquiv eK (lieModel_center_psp4_three hKq hKm)
     have hU3 : 3 ≤ finrank k U := by
       by_contra h
       exact CatalogueBOrthogonal.orthogonal_small_no_pComponent _ h2 hndU (by omega) 2 L hL
@@ -72,9 +72,9 @@ theorem eq_one_of_kConf_pomegaMinus {G : Type} [Group G] [Finite G] {N : Subgrou
     subst hMK
     obtain ⟨hq, hLM⟩ := hT _ hMε
     obtain ⟨hqK, ⟨eK⟩⟩ := centerQuotient_equiv Db ι M hq
-    have hY := LieType.CurtisTits.lieModel_of_mulEquiv eK (lieModel_center_psp4_three hqK hKm)
+    have hY := LieModel.of_mulEquiv eK (lieModel_center_psp4_three hqK hKm)
     obtain ⟨h1, -⟩ := eq_psp4_of_two_lieModels hp hp2 le_rfl (Or.inl rfl)
-      (GH74.statedClassicalModel_of_lieModel (by norm_num) hLM).1 hLM hY
+      (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hLM).1 hLM hY
     exact absurd h1 (by decide)
 
 end CFSG.ComponentClassification.CatLeafProof.X11Char

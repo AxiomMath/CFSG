@@ -36,7 +36,7 @@ theorem cTilde_not_le_centralizer {M V₀ V : Subgroup G} (h : InCalV0 M V₀ V)
   intro hle
   obtain ⟨⟨_, _, hMV₀, _⟩, ⟨_, hVM, hMV, hV⟩, hV₀V, hTI₀, hTI, hclos, hnr⟩ := h
   have hne : V₀ ≠ V := fun h' => hTI (h' ▸ hTI₀)
-  obtain ⟨v, hvV, hv0⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hV₀V hne)
+  obtain ⟨v, hvV, hv0⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hV₀V hne)
   have hnr' : ∃ K : Subgroup G, K ≤ M ∧ M ≤ normalizer (K : Set G) ∧
       M ⊓ centralizer (V : Set G) ≤ K ∧
       (∃ n : ℕ, ((centralizer (V : Set G)).subgroupOf K).index = 2 ^ n) ∧

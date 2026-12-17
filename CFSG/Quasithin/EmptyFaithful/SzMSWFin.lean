@@ -29,7 +29,7 @@ theorem s45W_of (h43 : S43) (h44 : S44) (h14 : MS14AS) (hSQ : SQTKQuot) (hQ2a : 
     · exact c.hZV_of_ne_two hq
   obtain ⟨p, hp⟩ := c.exists_isGoodPath_of_ctx 28
   have hα := c.isMVtx_of_isGoodPath hp (k := 34) (by omega) (by decide)
-  obtain ⟨g, hg⟩ := exists_smul_eq_of_isMVtx _ hα (isMVtx_baseA _)
+  obtain ⟨g, hg⟩ := exists_smul_eq_of_isMVtx _ hα (PU.isMVtx_baseA _)
   obtain ⟨W, h₁, h₂, h₃, h₄, h₅⟩ :=
     exists_W_of_isGoodPath c h14 hSQ hZV (hp.smul g) (by omega) hg
   exact caseW_of_baseA h h₁ h₂ ((ltil_le_stab h _).trans h₃) h₄ h₅

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsOuterDiag
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSylowModel
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKG
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 

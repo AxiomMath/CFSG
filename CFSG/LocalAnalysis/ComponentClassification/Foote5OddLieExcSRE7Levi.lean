@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2E7Row
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7Cent
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7Inner
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7Layer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public noncomputable section
 
@@ -115,7 +116,7 @@ theorem mem_torusGroup_of_centralizes_e7LeviE6 {p : ℕ} [Fact p.Prime] {K : Typ
     have h := congrArg Subtype.val (hg _ (simpleRootSL2_mem_e7LeviE6 K k B))
     have h' := congrArg (baseChangeGL (algebraMap K L)) h
     simp only [Subgroup.coe_mul, map_mul] at h'
-    rw [TwE7.rootSL2_single, ← baseChangeGL_simpleRootSL2]
+    rw [RankThree.PartOne.KD4T.rootSL2_single_apply', ← baseChangeGL_simpleRootSL2]
     exact h'
   have hroot : ∀ y ∈ leviGamma, IsRoot .E7 y.1 := fun y hy => by
     obtain ⟨k, hk⟩ := leviGamma_mem y hy
@@ -145,7 +146,7 @@ theorem outerCoreAt_t7 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Type} [Fi
       (Subgroup.map_id _) hle
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hle).2
         (fixedSubgroup_le_normalizer_e7LeviE6 hK2)).isSubnormal
-      (HarrisLit.L33.SR.E1.gw_isQuasisimple_of_isQuasisimple (isQuasisimple_e7LeviE6 hp hp2 hK))
+      (Quasithin.SBc3.gwQuasisimple (isQuasisimple_e7LeviE6 hp hp2 hK))
     rw [Subgroup.comap_id] at h
     exact h.1
   refine outerCoreAt_of_component (center_adjointGroup_eq_bot_field .E7 K) hX

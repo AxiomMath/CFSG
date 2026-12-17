@@ -135,3 +135,79 @@ theorem card_cj_S5Syl (g : Perm (Fin 5)) : Nat.card (cj g S5Syl) = 8 := by
   rw [card_cj]; exact card_S5Syl
 
 end CFSG.Quasithin.F53.Stellmacher.S35.Fin
+
+end
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.Fin
+open Equiv
+open CFSG.Quasithin
+
+public theorem cj_cj_inv (g : Perm (Fin 5)) (B : Subgroup (Perm (Fin 5))) : cj g (cj g⁻¹ B) = B := by
+  ext x
+  rw [mem_cj, mem_cj]
+  simp [mul_assoc]
+
+end CFSG.Quasithin.F53.Stellmacher.S35.Fin
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.B5
+open Equiv
+open S35.Fin
+
+public theorem cj_top (g : Perm (Fin 5)) : cj g (⊤ : Subgroup (Perm (Fin 5))) = ⊤ := by
+  ext x
+  rw [mem_cj]
+  simp
+
+end CFSG.Quasithin.F53.Stellmacher.S35.B5
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.At
+open Equiv
+open CFSG.Quasithin
+open CFSG.Quasithin.F53.Stellmacher.S35.Fin
+
+public theorem cj_le_cj_iff (g : Perm (Fin 5)) {A B : Subgroup (Perm (Fin 5))} :
+    cj g A ≤ cj g B ↔ A ≤ B :=
+  Subgroup.map_le_map_iff_of_injective (MulEquiv.injective _)
+
+end CFSG.Quasithin.F53.Stellmacher.S35.At
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.Ch
+open scoped commutatorElement
+open F53
+open Equiv
+open S35.Fin
+
+public theorem cj_ptStab (g : Perm (Fin 5)) (p : Fin 5) : cj g (ptStab p) = ptStab (g p) := by
+  ext σ
+  rw [mem_cj, mem_ptStab, mem_ptStab]
+  simp only [Perm.mul_apply]
+  constructor
+  · intro h
+    have := congrArg g h
+    simpa using this
+  · intro h
+    rw [Equiv.Perm.inv_def]
+    simp [h]
+
+end CFSG.Quasithin.F53.Stellmacher.S35.Ch
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.B5
+open Equiv
+open S35.Fin
+
+public theorem cj_mul (g h : Perm (Fin 5)) (B : Subgroup (Perm (Fin 5))) :
+    cj (g * h) B = cj g (cj h B) := by
+  ext x
+  rw [mem_cj, mem_cj, mem_cj]
+  simp [mul_assoc]
+
+end CFSG.Quasithin.F53.Stellmacher.S35.B5
+
+namespace CFSG.Quasithin.F53.Stellmacher.S35.B5
+open Equiv
+open S35.Fin
+
+public theorem cj_sup (g : Perm (Fin 5)) (B C : Subgroup (Perm (Fin 5))) :
+    cj g (B ⊔ C) = cj g B ⊔ cj g C := Subgroup.map_sup _ _ _
+
+end CFSG.Quasithin.F53.Stellmacher.S35.B5

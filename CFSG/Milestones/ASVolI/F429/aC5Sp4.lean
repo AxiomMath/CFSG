@@ -6,6 +6,7 @@ public import CFSG.Milestones.ASVolI.F429.aC3
 public import CFSG.Milestones.ASVolI.F429.aC4Gen
 public import CFSG.Milestones.ASVolI.F429.aOddGen
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsSpAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -170,8 +171,8 @@ theorem burnsideF429a_Sp4_setup5 {f : ℕ} {E : Type} [Group E] [Finite E] {Gp M
   have hφ : Function.Injective φ := Gp.subtype_injective.comp e.symm.injective
   have hB : (M₁ ⊓ M₂).subgroupOf Gp = (Subgroup.normalizer (R 0 : Set (antiSp F)) ⊓
       Subgroup.normalizer (R 1 : Set (antiSp F))).map e.symm.toMonoidHom := by
-    rw [burnsideF429a_subgroupOf_inf, h₁, h₂, Subgroup.map_inf_eq _ _ _ e.symm.injective]
-  have hGB := burnsideF429_inf_eq_map e.symm hB
+    rw [inf_subgroupOf', h₁, h₂, Subgroup.map_inf_eq _ _ _ e.symm.injective]
+  have hGB := burnsideF4m_inf_eq_map e.symm hB
   have hSG : ChF.IsSylowOf 2 (pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂))) Gp := by
     have htop : (⊤ : Subgroup (antiSp F)).map φ = Gp := by
       ext x
@@ -212,15 +213,15 @@ theorem burnsideF429a_Sp4_key_of_setup {E : Type} [Group E] [Finite E] {Gp M₁ 
   have hφ : Function.Injective φ := Gp.subtype_injective.comp e.symm.injective
   have hB : (M₁ ⊓ M₂).subgroupOf Gp = (Subgroup.normalizer (R 0 : Set (antiSp F)) ⊓
       Subgroup.normalizer (R 1 : Set (antiSp F))).map e.symm.toMonoidHom := by
-    rw [burnsideF429a_subgroupOf_inf, h₁, h₂, Subgroup.map_inf_eq _ _ _ e.symm.injective]
-  have hGB := burnsideF429_inf_eq_map e.symm hB
+    rw [inf_subgroupOf', h₁, h₂, Subgroup.map_inf_eq _ _ _ e.symm.injective]
+  have hGB := burnsideF4m_inf_eq_map e.symm hB
   have hS : pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) = (antiUnipotent F).map φ := by
     rw [hGB, CFSG.Quasithin.H13.U4Par.pCoreOf_map_of_inj hφ, hU]
   have hGM : Gp ⊓ M = (Subgroup.normalizer (R j : Set (antiSp F))).map φ :=
-    burnsideF429_inf_eq_map e.symm hMj
+    burnsideF4m_inf_eq_map e.symm hMj
   have hL : oPPrime 2 (Gp ⊓ M) =
       (perfectCore (Subgroup.normalizer (R j : Set (antiSp F)))).map φ := by
-    rw [hLM, hGM, burnsideF429_perfectCore_map φ hφ]
+    rw [hLM, hGM, burnsideF4m_perfectCore_map φ hφ]
   obtain ⟨j', hRj'⟩ := hj'
   obtain ⟨x, i, hxL, hxB, hxi⟩ := burnsideF429a_Sp_torus_family hf hFcard j'
   refine burnsideF429a_mem_of_model₂ hc e.symm h₁ h₂ hr (fun β hβ₁ hβ₂ hβr => ?_)

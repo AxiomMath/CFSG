@@ -1,26 +1,13 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec21
 
 open CFSG.Open (IsElemAbelian)
-
-private theorem card_comap_mk_lift {X : Type} [Group X] [Finite X] (Z : Subgroup X) [Z.Normal]
-    (K : Subgroup (X ⧸ Z)) :
-    Nat.card (K.comap (QuotientGroup.mk' Z)) = Nat.card K * Nat.card Z := by
-  have h1 : (K.comap (QuotientGroup.mk' Z)).index = K.index :=
-    Subgroup.index_comap_of_surjective K (QuotientGroup.mk'_surjective Z)
-  have h2 := Subgroup.card_mul_index (K.comap (QuotientGroup.mk' Z))
-  have h3 := Subgroup.card_mul_index K
-  have h4 := Subgroup.card_eq_card_quotient_mul_card_subgroup Z
-  have hpos : 0 < K.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  rw [h1] at h2
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  rw [h2, h4, ← h3]
-  ring
 
 theorem exists_elemAbelian_of_quotient {X : Type} [Group X] [Finite X] (Z : Subgroup X) [Z.Normal]
     {p : ℕ} [Fact p.Prime] (hZp : ¬ p ∣ Nat.card Z) {E : Subgroup (X ⧸ Z)}
@@ -36,7 +23,7 @@ theorem exists_elemAbelian_of_quotient {X : Type} [Group X] [Finite X] (Z : Subg
   have memK : ∀ x : X, x ∈ K ↔ QuotientGroup.mk' Z x ∈ E := fun x => by
     rw [hK, Subgroup.mem_comap]
   have hcardK : Nat.card K = p ^ n * Nat.card Z := by
-    rw [hK, card_comap_mk_lift Z E, hn]
+    rw [hK, card_comap_quot Z E, hn]
   obtain ⟨Q, hQK, hQcard⟩ : ∃ Q : Subgroup X, Q ≤ K ∧ Nat.card Q = p ^ n := by
     have hdvd : p ^ n ∣ Nat.card K := ⟨Nat.card Z, hcardK⟩
     obtain ⟨P, hP⟩ := Sylow.exists_subgroup_card_pow_prime p hdvd

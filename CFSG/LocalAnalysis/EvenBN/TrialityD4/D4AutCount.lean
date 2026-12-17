@@ -40,12 +40,6 @@ theorem card_le_of_sq_eq_one_of_lieModel_trialityD4
   calc Nat.card E ≤ (2 ^ x) ^ 5 := (d.card_le_of_isElemAbelian_aut rfl ⟨hcomm, hE⟩).1
     _ = 2 ^ (5 * x) := (pow_mul' 2 5 x).symm
 
-theorem isSimpleGroup_of_lieModel_trialityD4
-    {X : Type} [Group X] {m x : ℕ} (hX : CFSG.Blueprint.LieModel X .trialityD4 m 2 x) :
-    IsSimpleGroup X :=
-  (CFSG.LieType.Simplicity.fam_3d4_simplicity X 2 x
-    (hX.chevalleyExceptionalModel (by decide))).2
-
 theorem exists_prime_dvd_card_of_lieModel_trialityD4
     {X : Type} [Group X] {m x : ℕ} (hX : CFSG.Blueprint.LieModel X .trialityD4 m 2 x) :
     ∃ ℓ : ℕ, ℓ.Prime ∧ ℓ ∣ Nat.card X ∧ orderOf (2 : ZMod ℓ) = 12 * x := by

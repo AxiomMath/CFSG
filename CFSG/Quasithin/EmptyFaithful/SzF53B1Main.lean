@@ -64,7 +64,7 @@ theorem commutator_Qa_oTwoUpper_le (h : B1Hyp H M S) :
     intro g hg
     refine ⟨pCoreOf_le 2 H hg, fun q hq => ?_⟩
     have : ⁅q, g⁆ = 1 :=
-      commutatorElement_eq_one_iff_mul_comm.mpr (F7.isElemAbelian_comm h.isElemAbelian_Qa hq hg)
+      commutatorElement_eq_one_iff_mul_comm.mpr (StandardType.a8nr_comm_of_mem h.isElemAbelian_Qa hq hg)
     rw [this]
     exact (VZ S H).one_mem
   have hTN : pCoreOf 2 H ⊓ conjSub x (pCoreOf 2 H) ≤ Subgroup.normalizer (VZ S H : Set G) :=
@@ -96,14 +96,14 @@ theorem commutator_Qa_oTwoUpper_le (h : B1Hyp H M S) :
     ι.toMonoidHom.comp (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥H))
   have hπ : Function.Surjective π := ι.surjective.comp (QuotientGroup.mk'_surjective _)
   have hker : π.ker = (pCoreOf 2 H).subgroupOf H := by
-    rw [pCoreOf_subgroupOf]
+    rw [KGC31.Hex.pCoreOf_subgroupOf']
     ext y
     simp only [MonoidHom.mem_ker, π, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       QuotientGroup.mk'_apply, MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff]
   have hCn' : (C.subgroupOf H).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hCn
   have hCbar : ((C.subgroupOf H).map π).Normal := Subgroup.Normal.map hCn' π hπ
   have hnt : Nontrivial ↥((C.subgroupOf H).map π) := by
-    obtain ⟨g, hgHa, hgQ⟩ := IsConcreteLE.not_le_iff_exists.mp (h.not_Ha2_le_Qa hx hxH)
+    obtain ⟨g, hgHa, hgQ⟩ := not_le_iff_exists_mem_notMem.mp (h.not_Ha2_le_Qa hx hxH)
     have hgH : g ∈ H := h.S_le_H (h.Qb_le_S hgHa.2)
     have hgC : (⟨g, hgH⟩ : ↥H) ∈ C.subgroupOf H := hHaC hgHa
     have hπg : π ⟨g, hgH⟩ ≠ 1 := by

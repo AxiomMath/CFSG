@@ -68,7 +68,7 @@ theorem inv_label {l : Nat} (hl : l < nL) :
   exact invAt_sound h hl
 
 theorem orb_parts : Nat.beq (mvC tc td gC root) l0 = true ∧ orbOK tc td uC ents [l0] = true :=
-  cp3_andB ly6110_cp3orb
+  CFSG.KS.Fi24FreeK.and_t ly6110_cp3orb
 
 theorem cdW_u {j : Nat} (hj : j < 4) : CdW (Ly0.uWords.getD j []) := by
   intro z hz

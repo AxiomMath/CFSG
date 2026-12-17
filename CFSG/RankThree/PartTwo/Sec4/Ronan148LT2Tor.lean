@@ -9,6 +9,8 @@ public import CFSG.LieType.Steinberg.CentralExt.GriessUnitaryOdd
 public import CFSG.HardMathSupport.Solomon.Coordinator.I10_21Hopf
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Export
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1A11
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item47Bridges
 
 public section
 
@@ -26,7 +28,7 @@ theorem E27Move.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h :
     E27Move X := by
   intro E hE s hs hs1
   obtain ⟨n, hn, hns⟩ := h (E.map e.toMonoidHom)
-    ⟨isElemAbelian_map _ hE.1, by rw [Subgroup.card_map_of_injective e.injective, hE.2]⟩ (e s)
+    ⟨LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE.1, by rw [Subgroup.card_map_of_injective e.injective, hE.2]⟩ (e s)
     ⟨s, hs, rfl⟩ (by rw [Ne, map_eq_one_iff _ e.injective]; exact hs1)
   rw [← Subgroup.map_equiv_normalizer_eq] at hn
   obtain ⟨m, hm, rfl⟩ := hn
@@ -79,9 +81,6 @@ theorem noThreeCover_of_hopf {X A : Type} [Group X] [Group A] [Finite A]
   rw [hker] at hd
   exact h3 (h3Y.trans hd)
 
-theorem card_multiplicative_zmod (n : ℕ) : Nat.card (Multiplicative (ZMod n)) = n := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod n) ≃ ZMod n), Nat.card_zmod]
-
 theorem noThreeCover_of_table {X : Type} [Group X] {t : CFSG.Open.StatedLieTag} {n p f : ℕ}
     (hg : genericOrders t n p f = (1, 1)) (he : exceptionalOrders t n p f = (1, 1))
     (h : Nonempty (CFSG.Open.griessHopfMultiplier X ≃* generic t n p f × exceptional t n p f)) :
@@ -129,7 +128,7 @@ theorem exists_e81_projSU :
     KFacts.KS21.DFT.tau9_injective hζ9 hζ
       (KFacts.KS21.U58.emb5_injective (congrArg Subtype.val h))
   refine ⟨(KFacts.KS21.torusOmega τ₂).map KFacts.KS21.U58.equivSUI.symm.toMonoidHom,
-    isElemAbelian_map _ (KFacts.KS21.isElemAbelian_torusOmega τ₂), ?_⟩
+    LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (KFacts.KS21.isElemAbelian_torusOmega τ₂), ?_⟩
   rw [Subgroup.card_map_of_injective KFacts.KS21.U58.equivSUI.symm.injective,
     KFacts.KS21.card_torusOmega hτ₂, KFacts.KS21.card_V9_three]
   norm_num
@@ -142,7 +141,7 @@ theorem kT2_eight_SU5_8 : RowOf425 (projSU 5 2 3) := fun S _ _ _ _ ⟨e⟩ => by
   exact row425_of_e81
     (HardMathSupport.Solomon.Coordinator.LieComp.NoThreeCover.of_mulEquiv e
       noThreeCover_projSU_five_eight)
-    ⟨E.map e.symm.toMonoidHom, isElemAbelian_map _ hE, by
+    ⟨E.map e.symm.toMonoidHom, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE, by
       rw [Subgroup.card_map_of_injective e.symm.injective, hE81]⟩
 
 end U58Row
@@ -214,7 +213,7 @@ theorem noThreeCover_projSL_four_four : NoThreeCover (projSL 4 (GaloisField 2 2)
   have e₀ : projSL 4 (GaloisField 2 2) ≃* StatedProj (StatedSL 4 (GaloisField 2 2)) :=
     ((Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
       (MulEquiv.subgroupCongr
-        (CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL 4 (GaloisField 2 2)))).symm
+        (PGLModel.projImage_statedSL 4 (GaloisField 2 2)))).symm
   have hSL : StatedClassicalModel (projSL 4 (GaloisField 2 2)) .PSL 4 2 2 :=
     ⟨⟨Nat.prime_two, by norm_num, by norm_num, by decide, by decide⟩, GaloisField 2 2,
       inferInstance, inferInstance, GaloisField.card 2 2 (by norm_num), ⟨e₀⟩⟩
@@ -229,7 +228,7 @@ theorem kT2_eight_SL4 : RowOf425 (projSL 4 (GaloisField 2 2)) := fun S _ _ _ _ �
       noThreeCover_projSL_four_four)
     (cubeInner_of_mulEquiv e (cubeInner_of_not_three_dvd_card_outer
       RonanK432.not_three_dvd_card_outer_projSL4))
-    ⟨E.map φ.symm.toMonoidHom, isElemAbelian_map _ hE.1, by
+    ⟨E.map φ.symm.toMonoidHom, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE.1, by
       rw [Subgroup.card_map_of_injective φ.symm.injective, hE.2]⟩
     (e27Move_M.of_mulEquiv φ)
 
@@ -327,7 +326,7 @@ theorem noThreeCover_projSp_three_four : NoThreeCover (projSp 3 (GaloisField 2 2
   have e₀ : projSp 3 (GaloisField 2 2) ≃* StatedProj (StatedSp 3 (GaloisField 2 2)) :=
     ((Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
       (MulEquiv.subgroupCongr
-        (CFSG.RankThree.PartOne.projImage_statedSp_eq_projSp 3 (GaloisField 2 2)))).symm
+        (PGLModel.projImage_statedSp 3 (GaloisField 2 2)))).symm
   have hSp : StatedClassicalModel (projSp 3 (GaloisField 2 2)) .PSp 3 2 2 :=
     ⟨⟨Nat.prime_two, by norm_num, by norm_num, by decide⟩, GaloisField 2 2,
       inferInstance, inferInstance, GaloisField.card 2 2 (by norm_num), ⟨e₀⟩⟩
@@ -342,7 +341,7 @@ theorem kT2_eight_Sp6_4 : RowOf425 (projSp 3 (GaloisField 2 2)) := fun S _ _ _ _
       noThreeCover_projSp_three_four)
     (cubeInner_of_mulEquiv e (cubeInner_of_not_three_dvd_card_outer
       RonanK432.not_three_dvd_card_outer_projSp6))
-    ⟨E.map φ.symm.toMonoidHom, isElemAbelian_map _ hE.1, by
+    ⟨E.map φ.symm.toMonoidHom, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE.1, by
       rw [Subgroup.card_map_of_injective φ.symm.injective, hE.2]⟩
     (e27Move_Sp.of_mulEquiv φ)
 

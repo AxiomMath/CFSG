@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -94,11 +95,6 @@ theorem map_derivedPreimage_of_perfect {π : 𝒢 →* P} (hπ : Function.Surjec
     rw [← h2, this, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   exact h
 
-theorem isSubnormal_subgroupOf_of_le' {E Y X : Subgroup 𝒢} (hYX : Y ≤ X)
-    (h : (E.subgroupOf X).IsSubnormal) : (E.subgroupOf Y).IsSubnormal := by
-  have := h.comap (Subgroup.inclusion hYX)
-  rwa [Subgroup.comap_inclusion_subgroupOf] at this
-
 theorem isSubnormal_derivedPreimage {π : 𝒢 →* P} (hker : π.ker ≤ Subgroup.center 𝒢) {A : 𝒢}
     {D : Subgroup P} (hcent : D ≤ Subgroup.centralizer ({π A} : Set P))
     (hsub : (D.subgroupOf (Subgroup.centralizer ({π A} : Set P))).IsSubnormal) :
@@ -149,7 +145,7 @@ theorem isSubnormal_derivedPreimage {π : 𝒢 →* P} (hker : π.ker ≤ Subgro
       exact Subgroup.mem_subgroupOf.mpr (by simpa [mul_assoc] using this)
   have hD'N : (D'.subgroupOf N).IsSubnormal :=
     Subgroup.IsSubnormal.trans hD1H hnormal.isSubnormal hHsub
-  exact isSubnormal_subgroupOf_of_le' hCN hD'N
+  exact subgroupOf_isSubnormal_of_le hCN hD'N
 
 theorem exists_lift_component {π : 𝒢 →* P} (hπ : Function.Surjective π)
     (hker : π.ker ≤ Subgroup.center 𝒢) {A : 𝒢} {D : Subgroup P}

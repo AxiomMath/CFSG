@@ -12,8 +12,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 private theorem zmod5_cases (q : ZMod 5) : q = 0 ∨ q = 1 ∨ q = 2 ∨ q = 3 ∨ q = 4 := by
   revert q; decide
 
-private theorem zmod5_five_eq_zero : (5 : ZMod 5) = 0 := by decide
-
 private theorem zmod5_neg_five_eq_zero : (-5 : ZMod 5) = 0 := by decide
 
 private theorem zmod5_sixteen_eq_one : (16 : ZMod 5) = 1 := by decide
@@ -22,9 +20,9 @@ private theorem zmod5_neg_four_eq_one : (-(2 * 2) : ZMod 5) = 1 := by decide
 
 private theorem zmod5_one_ne_zero : (1 : ZMod 5) ≠ 0 := by decide
 
-private theorem zmod5_two_ne_zero : (2 : ZMod 5) ≠ 0 := by decide
+public theorem zmod5_two_ne_zero : (2 : ZMod 5) ≠ 0 := by decide
 
-private theorem zmod5_neg_two_ne_zero : (-2 : ZMod 5) ≠ 0 := by decide
+public theorem zmod5_neg_two_ne_zero : (-2 : ZMod 5) ≠ 0 := by decide
 
 private theorem exists_singular_orth_a
     (f : LinearMap.BilinForm (ZMod 5) (Fin 4 → ZMod 5)) (a : Fin 4 → ZMod 5) :
@@ -48,7 +46,7 @@ private theorem exists_hyperbolic_partner_orth_a
         simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
           smul_eq_mul, ha]
         ring_nf
-        rw [zmod5_five_eq_zero]
+        rw [OddTranspositions.PartFour.ListFive.five_eq_zero]
         simp)
       (fun x => by
         simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
@@ -184,7 +182,7 @@ private theorem span_of_dual
       simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul,
         ha, hba, mul_zero, sub_zero]
       ring_nf
-      rw [zmod5_five_eq_zero]
+      rw [OddTranspositions.PartFour.ListFive.five_eq_zero]
       simp
     · simp [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul,
         hab, hbb]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RHProd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RHarada
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,28 +12,6 @@ namespace CFSG.EvenSporadicStandard.Fin76b
 open Subgroup CFSG.Open Pointwise
 
 variable {G : Type} [Group G]
-
-theorem exists_mul_of_mem_sup_sigma' {A : Subgroup G} {σ : G} (hσ2 : σ * σ = 1)
-    (hσA : ∀ a ∈ A, σ * a * σ⁻¹ ∈ A) {x : G} (hx : x ∈ A ⊔ zpowers σ) :
-    ∃ a ∈ A, x = a ∨ x = a * σ := by
-  have hσi : σ⁻¹ = σ := inv_eq_of_mul_eq_one_right hσ2
-  have hnorm : σ ∈ normalizer (A : Set G) := by
-    rw [mem_normalizer_iff]
-    intro a
-    refine ⟨fun ha => hσA a ha, fun ha => ?_⟩
-    have h1 := hσA _ ha
-    have h2 : σ * (σ * a * σ⁻¹) * σ⁻¹ = a := by
-      calc σ * (σ * a * σ⁻¹) * σ⁻¹ = (σ * σ) * a * (σ⁻¹ * σ⁻¹) := by group
-        _ = a := by rw [hσ2, hσi, hσ2]; group
-    rwa [h2] at h1
-  have hle : zpowers σ ≤ normalizer (A : Set G) := zpowers_le.2 hnorm
-  have h := Subgroup.coe_mul_of_right_le_normalizer_left A (zpowers σ) hle
-  have hx' : x ∈ ((A : Set G) * (zpowers σ : Set G)) := by
-    rw [← h]; exact hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  rcases mem_zpowers_sq_eq_one hσ2 hb with rfl | rfl
-  · exact ⟨a, ha, Or.inl (mul_one a)⟩
-  · exact ⟨a, ha, Or.inr rfl⟩
 
 theorem sq_comm_sup {S E F : Subgroup G} (hSE : S ≤ centralizer (E : Set G))
     (hS2 : ∀ d ∈ S, d * d ∈ F) (hE2 : ∀ c ∈ E, c * c ∈ F)
@@ -76,8 +56,8 @@ theorem card_closure_pair [Finite G] {a b : G} (ha2 : a * a = 1) (hb2 : b * b = 
     apply le_antisymm
     · rw [Subgroup.closure_le]
       rintro y (rfl | rfl)
-      · exact mem_sup_left (mem_zpowers _)
-      · exact mem_sup_right (mem_zpowers _)
+      · exact Subgroup.mem_sup_left (mem_zpowers _)
+      · exact Subgroup.mem_sup_right (mem_zpowers _)
     · refine sup_le (zpowers_le.2 (subset_closure (by simp))) (zpowers_le.2 (subset_closure (by simp)))
   have hzK : zpowers a ≤ centralizer ((zpowers b : Subgroup G) : Set G) := by
     rw [zpowers_le]
@@ -86,10 +66,10 @@ theorem card_closure_pair [Finite G] {a b : G} (ha2 : a * a = 1) (hb2 : b * b = 
     exact ((Commute.zpow_left (show Commute b a from hab.symm) k)).eq
   have hdisj : ∀ x ∈ zpowers a, x ∈ zpowers b → x = 1 := by
     intro x hx hxb
-    rcases mem_zpowers_sq_eq_one ha2 hx with h | h
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ha2 hx with h | h
     · exact h
     · exfalso
-      rcases mem_zpowers_sq_eq_one hb2 hxb with h' | h'
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hb2 hxb with h' | h'
       · exact ha1 (h ▸ h')
       · exact hne (h ▸ h')
   have hcard : ∀ {x : G}, x * x = 1 → x ≠ 1 → Nat.card ↥(zpowers x) = 2 := by

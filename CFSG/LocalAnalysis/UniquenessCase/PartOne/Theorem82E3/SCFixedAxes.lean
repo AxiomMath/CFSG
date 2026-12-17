@@ -16,6 +16,8 @@ import CFSG.GroupTheory.ABGLocalTools.SylowNormalizerGrows
 import CFSG.LocalAnalysis.StronglyEmbedded.OfCentralizers
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorSupLeOfCommutatorLeAndNormalize
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoData
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -283,7 +285,7 @@ theorem not_dvd_card_centralizer_AA_of_fixed_factors
   have he1 : e ≠ 1 := by intro h; rw [h, orderOf_one] at heOrder; exact hp.ne_one heOrder.symm
   have heP : IsPGroup p (Subgroup.zpowers e) := by
     apply CFSG.Open.IsElemAbelian.isPGroup
-    exact CFSG.Open.isElemAbelian_zpowers (by rw [← heOrder]; exact pow_orderOf_eq_one e)
+    exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← heOrder]; exact pow_orderOf_eq_one e)
   have heN : ∀ i, e ∈ Subgroup.normalizer (d.Lf i : Set G) := fun i =>
     d.le_normalizer_Lf_of_isPGroup (c.five_le_of_mem_sigma hSC.1) hinj
       (hdM.symm ▸ hperm) (hdM.symm ▸ heM.1) heP i

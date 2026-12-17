@@ -33,7 +33,6 @@ public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -99,9 +98,11 @@ public import CFSG.RankThree.PartTwo.Sec17.RouteProvers
 public import CFSG.RankThree.PartTwo.Sec17.RouteProvers142
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 public import CFSG.RankThree.S4Free.SuzukiEight
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate8166
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -142,10 +143,10 @@ theorem fixAlt_of_fixSub_g2 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {R : Type} 
       CFSG.ClassicalGroups.Unitary.isPerfect_statedSU (p := 3) (f := 1) hK₃ le_rfl (by decide)
     have : Group.IsPerfect (StatedProj (StatedSU 3 (3 ^ 1) K₃)) :=
       Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-    obtain ⟨a, b, hab⟩ := exists_mul_ne_of_isPerfect (StatedProj (StatedSU 3 (3 ^ 1) K₃))
+    obtain ⟨a, b, hab⟩ := exists_mul_ne_mul_of_perfect_nontrivial (StatedProj (StatedSU 3 (3 ^ 1) K₃))
     have hnaX : ∃ a b : ↥⁅adjointGroup Tag.G2 k, adjointGroup Tag.G2 k⁆, a * b ≠ b * a :=
       ⟨eU.symm a, eU.symm b, fun h => hab (by simpa using congrArg eU h)⟩
-    have hZX := center_eq_bot_of_simple_noncomm hnaX
+    have hZX := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnaX
     have hsimp : IsSimpleGroup
         (LargeEvenCenterQuot ⁅adjointGroup Tag.G2 k, adjointGroup Tag.G2 k⁆) :=
       (centerQuotEquivOfBot hZX).isSimpleGroup
@@ -213,7 +214,7 @@ theorem geomBody_td4_three {n : ℕ} (hn : 1 ≤ n) (K : Type) [Field K] [Finite
   intro hS hna
   refine ⟨fun h => absurd ⟨rfl, rfl⟩ h, fun _ _ x hx3 hxni h2 => ?_⟩
   have := hS
-  have hZ := center_eq_bot_of_simple_noncomm hna
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hI : ∀ φ ∈ GGTriD4ID n K, φ ^ 3 = 1 →
       φ ∈ Set.range (MulAut.conj : GGTriD4R n K →* MulAut (GGTriD4R n K)) := by
     intro φ hφ _

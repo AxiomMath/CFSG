@@ -6,6 +6,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationElevenT2
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,25 +14,6 @@ namespace CFSG.Quasithin.A10
 
 open CFSG.Open CFSG.Quasithin CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin.CT
 open CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem mem_normalizer_centralizer_of_mem {G : Type*} [Group G] {S : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (S : Set G), ∀ c ∈ Subgroup.centralizer (S : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro r hr
-    have hr' : g⁻¹ * r * g ∈ S := (Subgroup.mem_normalizer_iff''.mp hg r).mp hr
-    have h1 := Subgroup.mem_centralizer_iff.mp hc _ hr'
-    calc r * (g * c * g⁻¹) = g * ((g⁻¹ * r * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * r * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * r := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key g hg x hx, fun hx => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hx
-  simpa [mul_assoc] using this
 
 variable {G : Type*} [Group G]
 

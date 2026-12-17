@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Plane
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627ClauseB
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankCase
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -89,26 +90,6 @@ theorem map_inf_centralizer_zpowers {T : Subgroup G} {g : G} (hgT : g ∈ normal
         _ = g⁻¹ * ((g * x * g⁻¹) * w) * g := by rw [this]
         _ = x * (g⁻¹ * w * g) := by group
 
-theorem exists_zpowers_eq_of_card_eq_three {Y : Subgroup G} (hY : Nat.card Y = 3) :
-    ∃ y : G, y ∈ Y ∧ y ≠ 1 ∧ y ^ 3 = 1 ∧ zpowers y = Y := by
-  have hnt : ∃ y ∈ Y, y ≠ 1 := by
-    by_contra hcon
-    push Not at hcon
-    have hbot : Y = ⊥ := eq_bot_iff.mpr fun a ha => by simpa using hcon a ha
-    rw [hbot, Subgroup.card_bot] at hY
-    omega
-  obtain ⟨y, hyY, hy1⟩ := hnt
-  have hdvd : orderOf y ∣ 3 := by
-    rw [← hY]
-    simpa [Subgroup.orderOf_coe] using orderOf_dvd_natCard (⟨y, hyY⟩ : Y)
-  have hord : orderOf y = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-    · exact absurd (orderOf_eq_one_iff.mp h) hy1
-    · exact h
-  refine ⟨y, hyY, hy1, by rw [← hord]; exact pow_orderOf_eq_one y, ?_⟩
-  refine Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hyY) ?_
-  rw [Nat.card_zpowers, hord, hY]
-
 theorem smallQ8_of_prop627 (hS : Setting G) (hU0 : FullCoreLocal G) (hD2 : TheoremD2 G)
     (h627 : GL83SmallRankProp627 G) (h614 : GL83SmallRankProp614 G) : GL83SmallRankQ8 G := by
   intro h3 P M hM hΓ hempty hsolv he Y hYP hY3 hYJ
@@ -121,7 +102,7 @@ theorem smallQ8_of_prop627 (hS : Setting G) (hU0 : FullCoreLocal G) (hD2 : Theor
     obtain ⟨T, hT⟩ := exists_smallRankSylowTwo hS h3 hM
     obtain ⟨x, hx⟩ := exists_smallRankPoint hS hU0 h3 hM hΓ hempty
     obtain ⟨⟨n, hn⟩, -, -⟩ := smallRankCaseTwo_of_prop627 hS hU0 hD2 h627 h614 hsit hsolv e hx hT
-    obtain ⟨y, hyY, hy1, hy3, hyY'⟩ := exists_zpowers_eq_of_card_eq_three hY3
+    obtain ⟨y, hyY, hy1, hy3, hyY'⟩ := exists_gen_of_card_three hY3
     have hyJ : y ∉ thompsonSubgroup (P : Subgroup G) := fun hy =>
       hYJ (hyY' ▸ zpowers_le.mpr hy)
     have hxJ := not_mem_thompsonSubgroup_of_not_centralizer_le h3 hS hM hempty e hx.mem

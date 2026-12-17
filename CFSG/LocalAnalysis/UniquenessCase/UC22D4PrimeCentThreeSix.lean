@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22D4PrimeCentRank
 public import CFSG.RankThree.Chevalley.SteinbergCDTrialityThreeSixLocalCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -87,7 +88,7 @@ theorem uc22d4_centShape_threeSix {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ 
     have hCy : (centralizer ({y} : Set ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom))).map
         (MulAut.conj c⁻¹).toMonoidHom =
         centralizer ({x} : Set ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) := by
-      rw [map_conj_centralizer_singleton_eq, hyx]
+      rw [map_conj_cen, hyx]
     have hle : CFSG.Open.pRank ℓ
         (centralizer ({y} : Set ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom))) ≤
         CFSG.Open.pRank ℓ

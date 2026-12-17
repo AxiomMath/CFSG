@@ -2,7 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.Gen11.Gen
 public import CFSG.RankThree.PartOne.CTP.FusionSound
-public import Certificates.Certificate125502
+import Certificates.Kernel.KDenseP.Norton
+public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON11_13.ElevenCheckDefs
+public import CFSG.YGroups.DCE.MaximalB
+public import CFSG.YGroups.Y443.Native.CosetData
+public import CFSG.YGroups.Y443.Native.Image
 
 public section
 
@@ -37,17 +41,6 @@ theorem fusionGenerationOf_of_commuting_pair {p : ℕ} (hp : p.Prime) {n : ℕ} 
 
 end Algebra
 
-private theorem gw_powL (k : ℕ) (w : List Native.Gen) : gw (powL k w) = gw w ^ k :=
-  Subtype.ext (by simpa using wordLin_powL k w)
-
-private theorem gw_eq_of_agreeC
-    {w₁ w₂ : List Native.Gen}
-    (h : agreeC (Native.mkCtx ()) (aV ()) (bV ()) (wV ()) w₁ w₂ = true) : gw w₁ = gw w₂ :=
-  agree_sound (by rwa [agreeC_eq] at h)
-
-theorem eleven_eligible_check : elevenEligibleCheck () = true :=
-  Certificates.certificate125502
-
 theorem eleven_gw_facts :
     gw gen11W0 ^ 11 = 1 ∧ gw gen11W1 ^ 11 = 1 ∧ gw gen11W0 * gw gen11W1 = gw gen11W1 * gw gen11W0 ∧
     gw gen11W0 ≠ 1 ∧
@@ -55,7 +48,7 @@ theorem eleven_gw_facts :
     gw gen11W3 * gw gen11W0 = gw gen11W1 ^ 4 * gw gen11W3 ∧
     gw gen11W4 * gw gen11W0 = gw gen11W0 ^ 3 * gw gen11W4 ∧
     gw thirteenT0 * gw gen11W0 = gw gen11W0 * gw thirteenT0 := by
-  have h := eleven_eligible_check
+  have h := CertificateChecks.KernelKDenseP.Norton.c125502
   simp only [elevenEligibleCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
   have hx : gw gen11W0 ^ 11 = 1 := by

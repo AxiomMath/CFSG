@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1979.CaseIIA1
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,7 +51,7 @@ theorem conj {k : S.O} (hk : IsK t k) (c : ↥(centralizer ({t} : Set S.O))) :
           rw [← mul_assoc (c : S.O) t k, hc]
           group
   · have hu' : (((c : S.O)⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) u ∈
-        commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) := apply_mem_commSpace_of_commute hc' hu
+        commSpace (t : S.Qt ≃ₗ[ZMod 2] S.Qt) := S7.apply_mem_commSpace_of_comm hc' hu
     rw [coe_mul_apply, coe_mul_apply, hk.fix _ hu']
     exact apply_inv_apply_O c u
 
@@ -221,7 +222,7 @@ theorem K1 {k : S.O} (hk : IsK t k)
       rw [key, h, D.alphaK_mul hk D.isK_t, D.alphaK_t, one_mul]
       rfl
   obtain ⟨c, hc⟩ := Sp.IsGamma.invariant_form D.isGamma D.spData (alphaK t k) (D.alphaK_alt hk) hinv
-  rcases Sp.zmod2_cases c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · left
     refine D.eq_one_of_alphaK_eq_zero hk (LinearMap.ext fun u => LinearMap.ext fun v => ?_)
     rw [hc u v, zero_mul]
@@ -232,7 +233,7 @@ theorem K1 {k : S.O} (hk : IsK t k)
       rw [D.alphaK_mul hk D.isK_t, D.alphaK_t]
       refine LinearMap.ext fun u => LinearMap.ext fun v => ?_
       rw [LinearMap.add_apply, LinearMap.add_apply, hc u v, one_mul]
-      exact Sp.zmod2_add_self _
+      exact two_add_self _
     have h1 := D.eq_one_of_alphaK_eq_zero hkt h0
     have htt : t * t = 1 := mul_self_of_mem_Lbar S D.H.conj_mem D.ht
     calc k = k * (t * t) := by rw [htt, mul_one]

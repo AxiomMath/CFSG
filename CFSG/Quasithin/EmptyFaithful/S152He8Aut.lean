@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,20 +13,6 @@ section Abstract
 
 variable {Λ : Type} [Group Λ]
 
-theorem conj_injective_of_center_bot (hZ : Subgroup.center Λ = ⊥) :
-    Function.Injective (MulAut.conj : Λ →* MulAut Λ) := by
-  intro a b hab
-  have hc : b⁻¹ * a ∈ Subgroup.center Λ := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h := congrArg (fun φ : MulAut Λ => φ g) hab
-    simp only [MulAut.conj_apply] at h
-    calc g * (b⁻¹ * a) = b⁻¹ * (b * g * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * g * a⁻¹) * a := by rw [h]
-      _ = (b⁻¹ * a) * g := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.mp hc).symm
-
 variable {R : Type} [Group R]
 
 theorem quot_equiv_of_normal_image [Finite R] [Finite Λ] (hs : IsSimpleGroup Λ)
@@ -33,7 +20,7 @@ theorem quot_equiv_of_normal_image [Finite R] [Finite Λ] (hs : IsSimpleGroup Λ
     (α : R →* MulAut Λ) (hnorm : α.range.Normal) (h2 : IsPGroup 2 α.ker) :
     Nonempty ((R ⧸ CFSG.pCore 2 R) ≃* Λ) := by
   classical
-  have hinj := conj_injective_of_center_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hinner : ∀ r : R, ∃ l : Λ, α r = MulAut.conj l := perfect_action_inner α
   choose β hβ using hinner
   let βh : R →* Λ :=

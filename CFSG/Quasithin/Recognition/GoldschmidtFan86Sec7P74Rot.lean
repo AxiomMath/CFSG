@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec7P74Cen2
+import CFSG.Mathlib.Algebra.Group.Action.Defs
 
 public section
 
@@ -11,13 +12,6 @@ namespace P74
 open SimpleGraph CFSG.Quasithin.F6.GoldAmL3T
 
 variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
-
-theorem zpow_smul_of_smul_eq {x : G} {α : V} (hxα : x • α = α) (n : ℤ) : (x ^ n) • α = α := by
-  have hxiα : x⁻¹ • α = α := by rw [inv_smul_eq_iff]; exact hxα.symm
-  induction n using Int.induction_on with
-  | zero => simp
-  | succ i ih => rw [zpow_add_one, mul_smul, hxα, ih]
-  | pred i ih => rw [zpow_sub_one, mul_smul, hxiα, ih]
 
 theorem exists_zpow_smul_eq (F : FanTree Γ G) (h65 : Fan65 F) {α : V} (hα : valence Γ α = 5)
     {x : G} (hx : x ∈ MulAction.stabilizer G α) (hx5 : orderOf x = 5) {u v : V}
@@ -58,7 +52,7 @@ theorem exists_zpow_smul_eq (F : FanTree Γ G) (h65 : Fan65 F) {α : V} (hα : v
     rintro _ ⟨⟨h, hh⟩, rfl⟩
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
     show Γ.Adj α ((x ^ n) • u)
-    have hfix : (x ^ n) • α = α := zpow_smul_of_smul_eq hxα n
+    have hfix : (x ^ n) • α = α := eZpow_fix hxα n
     have := (F.adj_smul (x ^ n) α u).2 hu
     rwa [hfix] at this
   have hvcard : valence Γ α = Nat.card (Γ.neighborSet α) := rfl

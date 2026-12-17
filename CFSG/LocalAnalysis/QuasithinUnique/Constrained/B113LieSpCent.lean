@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B113LieLinCent
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LieType.BorelTits.Symplectic
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherParabolicData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -103,23 +104,6 @@ theorem eq_one_of_mem_sprad_of_mem_spScalars {W : Submodule K (Fin r ⊕ Fin r �
   refine LinearMap.ext fun u => ?_
   rw [hmul, hc1, one_smul, map_one, one_apply_eq_self]
 
-theorem map_le_normalizer_map {G G' : Type*} [Group G] [Group G'] (π : G →* G')
-    {Q R : Subgroup G} (hQ : Q ≤ Subgroup.normalizer (R : Set G)) :
-    Q.map π ≤ Subgroup.normalizer ((R.map π : Subgroup G') : Set G') := by
-  rintro _ ⟨q, hq, rfl⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have hq' := Subgroup.mem_normalizer_iff.1 (hQ hq)
-  constructor
-  · rintro ⟨r, hr, rfl⟩
-    exact ⟨q * r * q⁻¹, (hq' r).1 hr, by simp [map_mul, map_inv]⟩
-  · rintro ⟨r, hr, hry⟩
-    refine ⟨q⁻¹ * r * q, ?_, ?_⟩
-    · exact (hq' (q⁻¹ * r * q)).2 (by simpa [mul_assoc] using hr)
-    · have h1 : π r = π q * y * (π q)⁻¹ := hry
-      calc π (q⁻¹ * r * q) = (π q)⁻¹ * π r * π q := by simp [map_mul, map_inv]
-        _ = y := by rw [h1]; group
-
 theorem charTwo_projStabilizer_of_cent [Finite K] [CharP K 2]
     {W : Submodule K (Fin r ⊕ Fin r → K)} (hW0 : W ≠ ⊥) (hW : (spForm r K).IsTotallyIsotropic W)
     (hcent : ∀ g : StatedSp r K, (∀ q ∈ sprad W hW, g * q = q * g) → g ∈ sprad W hW) :
@@ -128,7 +112,7 @@ theorem charTwo_projStabilizer_of_cent [Finite K] [CharP K 2]
   have : Finite (StatedProj (StatedSp r K)) := inferInstance
   refine Lin.charTwo_of_core (R := (sprad W hW).map (SymplecticFlag.proj r K)) ?_ ?_ ?_ ?_
   · exact Subgroup.map_mono sprad_le_stabilizer
-  · exact map_le_normalizer_map _ stabilizer_le_normalizer_sprad
+  · exact transfer_normalizer _ stabilizer_le_normalizer_sprad
   · exact (rad_isPGroup (isIsometric_natRep_statedSp r K) (natRep_injective _) 2 hW).map
       (SymplecticFlag.proj r K)
   · rintro x ⟨hxP, hxC⟩
@@ -200,3 +184,11 @@ theorem two_dvd_card_statedProj [Finite K] [CharP K 2] {e : Fin r ⊕ Fin r → 
   · exact h.trans (Subgroup.card_subgroup_dvd_card _)
 
 end CFSG.QuasithinUnique.B113Lie.Sp
+
+end
+
+namespace CFSG.Quasithin.LieOver
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LieType.BorelTits
+
+end CFSG.Quasithin.LieOver

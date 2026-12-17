@@ -1,35 +1,13 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Notation
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Late.KFParSp6
 
 open CFSG Equiv
-
-theorem sp6_oTwoP_solvable (Y : Type) [Group Y] [Finite Y] :
-    Group.IsSolvable ↥(Sec4.oTwoP 3 Y) := by
-  have : Group.IsNilpotent ↥(CFSG.pCore 2 Y) := CFSG.pCore_isNilpotent
-  have : Group.IsNilpotent ↥(CFSG.pCore 3 (Y ⧸ CFSG.pCore 2 Y)) := CFSG.pCore_isNilpotent
-  refine Group.isSolvable_of_ker_le_range (Subgroup.inclusion (Sec4.pCore_two_le_oTwoP 3 Y))
-    (((QuotientGroup.mk' (CFSG.pCore 2 Y)).comp (Sec4.oTwoP 3 Y).subtype).codRestrict
-      (CFSG.pCore 3 (Y ⧸ CFSG.pCore 2 Y)) (fun x => Subgroup.mem_comap.1 x.2)) ?_
-  intro x hx
-  have hx1 : QuotientGroup.mk' (CFSG.pCore 2 Y) (x : Y) = 1 :=
-    congrArg Subtype.val (MonoidHom.mem_ker.1 hx)
-  exact MonoidHom.mem_range.2 ⟨⟨x.1, (QuotientGroup.eq_one_iff (x : Y)).1 hx1⟩, Subtype.ext rfl⟩
-
-theorem sp6_alt6_not_solvable : ¬ Group.IsSolvable (alternatingGroup (Fin 6)) := by
-  intro h
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  have hc := (IsSimpleGroup.comm_iff_isSolvable (G := alternatingGroup (Fin 6))).2 h
-  let g1 : alternatingGroup (Fin 6) :=
-    ⟨Equiv.swap 0 1 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-  let g2 : alternatingGroup (Fin 6) :=
-    ⟨Equiv.swap 1 2 * Equiv.swap 3 4, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-  have hne : g1 * g2 ≠ g2 * g1 := by decide +kernel
-  exact hne (hc g1 g2)
 
 theorem sp6_units_eq_of_iff (u v : ℤˣ) (h : u = 1 ↔ v = 1) : u = v := by
   rcases Int.units_eq_one_or u with hu | hu <;> rcases Int.units_eq_one_or v with hv | hv
@@ -67,7 +45,7 @@ theorem sp6_card_le_two_of_normal_solvable_perm (N : Subgroup (Perm (Fin 6))) [N
         exact Subgroup.mem_top _
       exact (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 hmem)).1
     exact absurd (Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hAN)
-      (Subgroup.inclusion_injective hAN)) sp6_alt6_not_solvable
+      (Subgroup.inclusion_injective hAN)) not_isSolvable_alt_six
 
 theorem sp6_card_le_two_of_normal_solvable {G : Type} [Group G] (ψ : G ≃* Perm (Fin 6))
     (N : Subgroup G) [N.Normal] [Group.IsSolvable N] : Nat.card N ≤ 2 := by

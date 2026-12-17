@@ -33,11 +33,7 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.Schreier.J4SFrattini
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
-public import Certificates.Certificate2201
-public import Certificates.Certificate2202
 public import Certificates.Certificate2326
-public import Certificates.Certificate3171
-public import Certificates.Certificate3171Base
 public import Certificates.Certificate43
 public import Certificates.Certificate8166
 public import Certificates.Certificate8169
@@ -45,6 +41,20 @@ import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+public import CFSG.Sporadic.Schreier.M22
+public meta import CFSG.Sporadic.Schreier.M22
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public import Certificates.Data.CFSGNative.ON.Certificate
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -57,14 +67,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 namespace Proof1413Res2
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_zpowers_of_conj_mem {g x : G} (h : g * x * g⁻¹ ∈ Subgroup.zpowers x) :
-    g ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-  have hle : (Subgroup.zpowers x).map (MulAut.conj g).toMonoidHom ≤ Subgroup.zpowers x := by
-    rw [MonoidHom.map_zpowers]
-    exact Subgroup.zpowers_le.mpr h
-  exact mem_normalizer_of_map_conj_eq (Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj g).injective).symm.le)
 
 theorem not_le_normalizer_zpowers_of_irreducible {A B K : Subgroup G} {a f : G}
     (hA : CFSG.Assembly.IsElemAbelian 3 A) (haA : a ∈ A) (hAa : A = Subgroup.zpowers a ⊔ B)
@@ -98,7 +100,7 @@ theorem not_le_normalizer_zpowers_of_irreducible {A B K : Subgroup G} {a f : G}
     exact orderOf_eq_prime (hA.2 b hbA) hb1
   have hKb : K ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
     intro l hl
-    apply mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     have hla : l * a * l⁻¹ = a := by
       rw [Subgroup.mem_centralizer_singleton_iff.mp (hKa hl), mul_inv_cancel_right]
     have hlai : l * a ^ i * l⁻¹ = a ^ i := by
@@ -209,8 +211,8 @@ theorem eq_of_eq_map_conj_of_le_normalizer {A F F₀ : Subgroup G} {w : G}
     (hw : w ∈ Subgroup.normalizer (A : Set G)) (h : F₀ = F.map (MulAut.conj w).toMonoidHom) :
     F = F₀ := by
   have hwinv : w⁻¹ ∈ Subgroup.normalizer (F₀ : Set G) := hW (inv_mem hw)
-  rw [← Late.map_conj_eq_of_mem_normalizer hwinv, h, map_conj_map_conj, inv_mul_cancel,
-    map_conj_one]
+  rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hwinv, h, map_conj_map_conj, inv_mul_cancel,
+    LieType.Steinberg.map_conj_one]
 
 theorem false_of_two_m22
     (h131 : Item131) (h133 : Item133) {A L : Subgroup G} {c : G}
@@ -365,8 +367,8 @@ theorem irreducible_of_cases131
 omit [Finite G] in
 theorem mem_normalizer_xA {A : Subgroup G} {w : G} (hw : w ∈ Subgroup.normalizer (A : Set G)) :
     w ∈ Subgroup.normalizer (xA A : Set G) := by
-  refine normalizer_le_normalizer_pPrimeCoreOf 3 _ (mem_normalizer_of_map_conj_eq ?_)
-  rw [map_conj_centralizer, Late.map_conj_eq_of_mem_normalizer hw]
+  refine normalizer_le_normalizer_pPrimeCoreOf 3 _ (mem_normalizer_of_map_conj_eq_self ?_)
+  rw [burnsideMag568_map_conj_centralizer, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hw]
 
 theorem map_conj_mem_scriptQPi_map {A Y Q : Subgroup G} {π : Set Nat.Primes} {w : G}
     (hw : w ∈ Subgroup.normalizer (A : Set G)) (hQ : Q ∈ scriptQPi A (lB A) Y π) :
@@ -382,12 +384,12 @@ theorem map_conj_mem_scriptQPiStar_map {A Y Q : Subgroup G} {π : Set Nat.Primes
       scriptQPiStar A (lB A) (Y.map (MulAut.conj w).toMonoidHom) π := by
   refine ⟨map_conj_mem_scriptQPi_map hw hQ.prop, fun V hV hle => ?_⟩
   have hV' := map_conj_mem_scriptQPi_map (inv_mem hw) hV
-  rw [map_conj_map_conj, inv_mul_cancel, map_conj_one] at hV'
+  rw [map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one] at hV'
   have hle' : Q ≤ V.map (MulAut.conj w⁻¹).toMonoidHom := by
     have h := Subgroup.map_mono (f := (MulAut.conj w⁻¹).toMonoidHom) hle
-    rwa [map_conj_map_conj, inv_mul_cancel, map_conj_one] at h
+    rwa [map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one] at h
   have h := Subgroup.map_mono (f := (MulAut.conj w).toMonoidHom) (hQ.2 hV' hle')
-  rwa [map_conj_map_conj, mul_inv_cancel, map_conj_one] at h
+  rwa [map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one] at h
 
 theorem map_conj_mem_gammaA {A F : Subgroup G} {w : G}
     (hw : w ∈ Subgroup.normalizer (A : Set G)) (hF : F ∈ gammaA A (lB A)) :
@@ -404,15 +406,15 @@ theorem map_conj_mem_gammaA {A F : Subgroup G} {w : G}
   refine ⟨w⁻¹ * y * w, Subgroup.mem_inf.mpr ⟨?_, ?_⟩, ?_⟩
   · have h1 := (Subgroup.mem_normalizer_iff.mp (inv_mem (mem_normalizer_xA hw)) y).mp hyX
     simpa using h1
-  · refine mem_normalizer_of_map_conj_eq ?_
+  · refine mem_normalizer_of_map_conj_eq_self ?_
     have h2 : F.map (MulAut.conj (w⁻¹ * y * w)).toMonoidHom =
         ((F.map (MulAut.conj w).toMonoidHom).map (MulAut.conj y).toMonoidHom).map
           (MulAut.conj w⁻¹).toMonoidHom := by
       rw [map_conj_map_conj, map_conj_map_conj]
-    rw [h2, Late.map_conj_eq_of_mem_normalizer hyN, map_conj_map_conj, inv_mul_cancel,
-      map_conj_one]
+    rw [h2, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hyN, map_conj_map_conj, inv_mul_cancel,
+      LieType.Steinberg.map_conj_one]
   · have h3 := congrArg (Subgroup.map (MulAut.conj w⁻¹).toMonoidHom) hyT
-    simp only [map_conj_map_conj, inv_mul_cancel, map_conj_one] at h3
+    simp only [map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one] at h3
     rw [h3, mul_assoc]
 
 theorem exists_mem_scriptQPiStar (A Y : Subgroup G) (LB : Subgroup G → Subgroup G)

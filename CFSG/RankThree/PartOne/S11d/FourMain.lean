@@ -145,18 +145,18 @@ theorem four_main (hS : SchreierFor InCatalog) (h112 : InSec11Two)
   have hsetK : FieldAutSetting p K₀ c :=
     ⟨hp, hp5, hq₀, hEvenK, (Sec9A.evenRank_subgroup_le (K₀ ⊔ zpowers c)).trans he, hndvdK,
       hcfield⟩
-  have hEL : E ≤ L := (inSubgroup_perfectResidual_le _).trans inf_le_left
+  have hEL : E ≤ L := (FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hEc : E ≤ centralizer ({c} : Set G) := hEL.trans sit.L_le_centralizer
   have hEp : Group.IsPerfect ↥E := EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hEE₂ : E ≤ inSubgroup perfectResidual (K₀ ⊓ centralizer ({c} : Set G)) :=
-    EmbeddingTransport.le_inSubgroup_perfectResidual_of_isPerfect (le_inf hEK₀ hEc) hEp
+    U4F.le_inSubgroup_perfectResidual_of_perfect (le_inf hEK₀ hEc) hEp
   have hE₂X : inSubgroup perfectResidual (K₀ ⊓ centralizer ({c} : Set G)) ≤
       centralizer ({c} : Set G) ⊓ centralizer ({f} : Set G) := fun g hg =>
-    have h1 := inSubgroup_perfectResidual_le _ hg
+    have h1 := FieldFix.inSubgroup_perfectResidual_le_self _ hg
     ⟨h1.2, hK₀C h1.1⟩
   have hq₂ := fixedRes_isQuasisimple hcfield
   have hsn := fixedRes_subnormal (f := f) sit.L_mem.2
-  have hEne : E ≠ ⊥ := Sec125.ne_bot_of_isQuasisimple hEq
+  have hEne : E ≠ ⊥ := Quasithin.S152V.ne_bot_of_quasisimple hEq
   have hE₂E := le_of_isSubnormal_of_quasisimple hq₂ hEE₂ hE₂X hsn hEp hEne
   have hEeq : inSubgroup perfectResidual (L ⊓ centralizer ({f} : Set G)) =
       inSubgroup perfectResidual (K₀ ⊓ centralizer ({c} : Set G)) := le_antisymm hEE₂ hE₂E

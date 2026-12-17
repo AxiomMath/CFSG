@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma29Tools
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma29Comp
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma29Order3
 public import CFSG.LocalAnalysis.GL83PartI.I_33
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -92,12 +94,12 @@ theorem exists_extension [Finite G] {X : Subgroup G} (S : Finset (Subgroup G))
       exact mem_centralizerQuot_of_ne Nat.prime_three hJ (hS J' (Finset.mem_insert_of_mem hJ'))
         hne hg
     obtain ⟨x, hxJ, hx3, hxnot, hxc⟩ :=
-      exists_centralizing_order_three hJ (GL83.isPGroup_of_isElemAbelian hBel) hBc
+      exists_centralizing_order_three hJ (IsElemAbelian.isPGroup hBel) hBc
     have hxB : x ∉ B'' := fun hx =>
       hxnot (mem_oPrimePOf_of_forall_commutator_mem Nat.prime_three hxJ fun y hy => by
         have := (GLAPPrimeCoreOf 3 J).inv_mem ((hBc hx).2.2 y hy)
         simpa [mul_assoc] using this)
-    have hcard := card_sup_zpowers_of_pow_three_eq_one hx3 hxB (fun h hh => hxc h hh)
+    have hcard := card_sup_zpowers_three hx3 hxB (fun h hh => hxc h hh)
     refine ⟨B'' ⊔ Subgroup.zpowers x, hAB.trans le_sup_left,
       sup_le hBX (Subgroup.zpowers_le.2 (hJ.1 hxJ)), ?_,
       isElemAbelian_sup_zpowers hBel hx3 hxc, ?_, ?_, ?_⟩

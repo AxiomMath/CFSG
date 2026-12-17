@@ -229,7 +229,7 @@ private theorem isSubnormal_hinf_of_barImage (D : Data G) {L : Subgroup G}
     CFSG.Open.IsSubnormal (Hinf (D.M ⊓ L)) D.M := by
   let K : Subgroup G := Hinf (D.M ⊓ L)
   have hKleML : K ≤ D.M ⊓ L := by
-    simpa [K] using uc22p21c_Hinf_le (D.M ⊓ L)
+    simpa [K] using uc22s209_hinf_le (D.M ⊓ L)
   have hKleM : K ≤ D.M := hKleML.trans inf_le_left
   have hQ_le_NK : CFSG.Open.pCoreOf 2 D.M ≤ Subgroup.normalizer (K : Set G) := by
     simpa [K] using pCoreOf_le_normalizer_hinf D hTL
@@ -251,10 +251,6 @@ private theorem isSubnormal_hinf_of_barImage (D : Data G) {L : Subgroup G}
     rwa [hpre] at hPre
   exact CFSG.Open.IsSubnormal.step le_sup_left hKnormal hmid
 
-private theorem isQuasisimple_open_of_isQuasisimple {Q : Type} [Group Q]
-    (h : CFSG.IsQuasisimple Q) : CFSG.Open.IsQuasisimple Q :=
-  ⟨Group.isPerfect_def.1 h.1, h.2.1⟩
-
 theorem s23_9_C0_of {D : Data G} {Ch : Choice2011 G} :
     H1930 D → ∀ c : Ctx23L D Ch,
       let K : Subgroup G := Hinf (D.M ⊓ c.L)
@@ -267,7 +263,7 @@ theorem s23_9_C0_of {D : Data G} {Ch : Choice2011 G} :
     uc22p21c_Hinf_perfect (D.M ⊓ c.L)
   have hKsubM : CFSG.Open.IsSubnormal (Hinf (D.M ⊓ c.L)) D.M :=
     isSubnormal_hinf_of_barImage D c.hL.1.1 hKsub
-  exact ⟨hKsubM, hKperf, isQuasisimple_open_of_isQuasisimple hKq⟩
+  exact ⟨hKsubM, hKperf, LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hKq⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22
 

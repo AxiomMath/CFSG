@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S3L
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S3Catalog
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S3Shape
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Toolbox
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -15,61 +20,12 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem s3l_mem_Vsub_iff {t u : G} (ht : t * t = 1) (hu : u * u = 1) (htu : t * u = u * t) {y : G} :
-    y ∈ Vsub t u ↔ y = 1 ∨ y = t ∨ y = u ∨ y = t * u := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-  have hut : u * t = t * u := htu.symm
-  have e1 : t * (t * u) = u := by rw [← mul_assoc, ht, one_mul]
-  have e2 : u * (t * u) = t := by rw [← mul_assoc, hut, mul_assoc, hu, mul_one]
-  have e3 : t * u * t = u := by rw [mul_assoc, hut, ← mul_assoc, ht, one_mul]
-  have e4 : t * u * u = t := by rw [mul_assoc, hu, mul_one]
-  have e5 : t * u * (t * u) = 1 := by rw [← mul_assoc, e3, hu]
-  constructor
-  · intro hy
-    let M : Subgroup G :=
-      { carrier := {y | y = 1 ∨ y = t ∨ y = u ∨ y = t * u}
-        one_mem' := Or.inl rfl
-        mul_mem' := by
-          rintro x y (rfl | rfl | rfl | rfl) (rfl | rfl | rfl | rfl) <;>
-            simp [ht, hu, hut, e1, e2, e3, e4, e5]
-        inv_mem' := by
-          rintro x (rfl | rfl | rfl | rfl)
-          · simp
-          · simp [hti]
-          · simp [hui]
-          · simp [mul_inv_rev, hti, hui, hut] }
-    have hle : Vsub t u ≤ M :=
-      sup_le ((zpowers_le).2 (Or.inr (Or.inl rfl))) ((zpowers_le).2 (Or.inr (Or.inr (Or.inl rfl))))
-    exact hle hy
-  · rintro (h | h | h | h) <;> subst h
-    · exact one_mem _
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
-
-theorem s3l_commute_Vsub {t u c : G} (h1 : c * t = t * c) (h2 : c * u = u * c) :
-    ∀ y ∈ Vsub t u, c * y = y * c := by
-  have hle : Vsub t u ≤ Cen c :=
-    sup_le ((zpowers_le).2 (mem_Cen.2 h1.symm)) ((zpowers_le).2 (mem_Cen.2 h2.symm))
-  intro y hy
-  exact (mem_Cen.1 (hle hy)).symm
-
-theorem s3l_mem_centralizer_Vsub {t u c : G} :
-    c ∈ centralizer ((Vsub t u : Subgroup G) : Set G) ↔ c * t = t * c ∧ c * u = u * c := by
-  constructor
-  · intro hc
-    exact ⟨(mem_centralizer_iff.1 hc t (mem_sup_left (mem_zpowers t))).symm,
-      (mem_centralizer_iff.1 hc u (mem_sup_right (mem_zpowers u))).symm⟩
-  · rintro ⟨h1, h2⟩
-    exact mem_centralizer_iff.2 fun y hy => (s3l_commute_Vsub h1 h2 y hy).symm
-
 theorem s3l_mem_normalizer_Vsub [Finite G] {t u g : G} (ht : t * t = 1) (hu : u * u = 1)
     (htu : t * u = u * t) (h1 : g * t * g⁻¹ ∈ Vsub t u) (h2 : g * u * g⁻¹ ∈ Vsub t u) :
     g ∈ normalizer ((Vsub t u : Subgroup G) : Set G) := by
   have hmap : ∀ y ∈ Vsub t u, g * y * g⁻¹ ∈ Vsub t u := by
     intro y hy
-    rcases (s3l_mem_Vsub_iff ht hu htu).1 hy with h | h | h | h <;> rw [h]
+    rcases (mem_Vsub_iff ht hu htu).1 hy with h | h | h | h <;> rw [h]
     · simp
     · exact h1
     · exact h2
@@ -116,14 +72,14 @@ theorem S3lSetup.t_ne (S : S3lSetup G L A t u) : t ≠ 1 := fun h =>
   S.t_nmem (h ▸ one_mem L)
 
 theorem S3lSetup.t_mem_V (_ : S3lSetup G L A t u) : t ∈ Vsub t u :=
-  mem_sup_left (mem_zpowers t)
+  Subgroup.mem_sup_left (mem_zpowers t)
 
 theorem S3lSetup.u_mem_V (_ : S3lSetup G L A t u) : u ∈ Vsub t u :=
-  mem_sup_right (mem_zpowers u)
+  Subgroup.mem_sup_right (mem_zpowers u)
 
 theorem S3lSetup.V_inf_A (S : S3lSetup G L A t u) {y : G} (hy : y ∈ Vsub t u) (hA : y ∈ A) :
     y = 1 := by
-  rcases (s3l_mem_Vsub_iff S.t_sq S.u_sq S.tu).1 hy with h | h | h | h
+  rcases (mem_Vsub_iff S.t_sq S.u_sq S.tu).1 hy with h | h | h | h
   · exact h
   · rw [h] at hA
     exact absurd (S.A_le hA) S.t_nmem
@@ -146,7 +102,7 @@ theorem S3lSetup.L_u_decomp (S : S3lSetup G L A t u) {l : G} (hl : l ∈ L)
 theorem S3lSetup.cent_V_decomp (S : S3lSetup G L A t u) {c : G}
     (hc : c ∈ centralizer ((Vsub t u : Subgroup G) : Set G)) :
     ∃ v ∈ Vsub t u, ∃ a ∈ A, c = v * a := by
-  obtain ⟨hct, hcu⟩ := s3l_mem_centralizer_Vsub.1 hc
+  obtain ⟨hct, hcu⟩ := mem_centralizer_Vsub.1 hc
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right S.t_sq
   have hc' : c ∈ L ⊔ zpowers t := by
     rw [← S.cent_t]
@@ -184,10 +140,6 @@ theorem s3l_card_centralizer_subtype {G : Type*} [Group G] (H : Subgroup G) (h :
       exact mem_centralizer_singleton_iff.2 (Subtype.ext (mem_centralizer_singleton_iff.1 hgc))
   rw [← heq]
   exact (Subgroup.card_map_of_injective Subtype.coe_injective).symm
-
-theorem s3l_conj_of_comm {G : Type*} [Group G] {c x : G} (h : c * x = x * c) :
-    c⁻¹ * x * c = x := by
-  rw [mul_assoc, ← h, inv_mul_cancel_left]
 
 section Main
 
@@ -295,7 +247,7 @@ theorem l34_false (hc : HarrisContra) (hF : FusionA) {G : Type}
   have htwV : t * w ∈ Vsub t u := mul_mem htV hwV
   have hVmem : ∀ y, y ∈ Vsub t u → y = 1 ∨ y = t ∨ y = w ∨ y = t * w := by
     intro y hy
-    rcases (s3l_mem_Vsub_iff ht2 hu2 htu).1 hy with h | h | h | h
+    rcases (mem_Vsub_iff ht2 hu2 htu).1 hy with h | h | h | h
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
     · rcases hVw with h' | h'
@@ -348,11 +300,11 @@ theorem l34_false (hc : HarrisContra) (hF : FusionA) {G : Type}
     have hg't : g' * t * g'⁻¹ = t * w := by
       have : g' * t * g'⁻¹ = ab⁻¹ * (g * t * g⁻¹) * ab := by rw [hg'eq]; group
       rw [this, hg]
-      exact s3l_conj_of_comm (hAtw ab hab)
+      exact inv_conj_eq_self_of_commute (hAtw ab hab)
     have hg'w : g' * w * g'⁻¹ = w := by
       have : g' * w * g'⁻¹ = ab⁻¹ * (g * w * g⁻¹) * ab := by rw [hg'eq]; group
       rw [this, hgw']
-      exact s3l_conj_of_comm (hAw ab hab)
+      exact inv_conj_eq_self_of_commute (hAw ab hab)
     have hg'y : g' * a.y = a.y * g' := (mem_centralizer_iff.1 hg'.1 a.y hyJ).symm
     have hg'w' : g' * w = w * g' := by
       calc g' * w = (g' * w * g'⁻¹) * g' := by group
@@ -375,7 +327,7 @@ theorem l34_false (hc : HarrisContra) (hF : FusionA) {G : Type}
   have hw2' : w' * w' = 1 := Subtype.ext (by rw [Subgroup.coe_mul, hw'v]; exact hw2)
   have hw1' : w' ≠ 1 := fun h => hw1 (by rw [← hw'v, h]; rfl)
   have ht2' : t' * t' = 1 := Subtype.ext (by rw [Subgroup.coe_mul, ht'v]; exact ht2)
-  have hnorm : (zpowers w').Normal := s3l_normal_zpowers hcw
+  have hnorm : (zpowers w').Normal := zpowers_normal_of_central hcw
   have hword : orderOf w = 2 := orderOf_eq_prime (by rw [pow_two]; exact hw2) hw1
   have hbot : Open.fusionOddCore ↥(Cen w) = ⊥ :=
     (fusionOddCore_eq_standardComponentOddCore _).trans (hb.setting.1.oddCore w hword)
@@ -404,7 +356,7 @@ theorem l34_false (hc : HarrisContra) (hF : FusionA) {G : Type}
             _ = t * (g * w) := by rw [mul_assoc]
             _ = t * (w * g) := by rw [hgw]
             _ = (t * w) * g := by rw [mul_assoc]
-      obtain ⟨v, hv, ab, hab, hgeq⟩ := S.cent_V_decomp (s3l_mem_centralizer_Vsub.2 ⟨hgt, hgu⟩)
+      obtain ⟨v, hv, ab, hab, hgeq⟩ := S.cent_V_decomp (mem_centralizer_Vsub.2 ⟨hgt, hgu⟩)
       have hab' : ab ∈ Cen w := hAle hab
       have hxA : (⟨ab, hab'⟩ : ↥(Cen w)) ∈ Ab.subgroupOf (Cen w) := hab
       rcases hVmem v hv with h | h | h | h
@@ -432,7 +384,7 @@ theorem l34_false (hc : HarrisContra) (hF : FusionA) {G : Type}
   have hs1 : ((t' : ↥(Cen w)) : ↥(Cen w) ⧸ zpowers w') ≠ 1 := by
     intro h
     rw [QuotientGroup.eq_one_iff] at h
-    rcases s3l_mem_zpowers_two hw2' h with h1 | h1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hw2' h with h1 | h1
     · apply S.t_ne
       have h2 := congrArg Subtype.val h1
       rw [ht'v] at h2
@@ -452,7 +404,7 @@ theorem l34_false (hc : HarrisContra) (hF : FusionA) {G : Type}
   have hyb1 : ((y' : ↥(Cen w)) : ↥(Cen w) ⧸ zpowers w') ≠ 1 := by
     intro h
     rw [QuotientGroup.eq_one_iff] at h
-    rcases s3l_mem_zpowers_two hw2' h with h1 | h1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hw2' h with h1 | h1
     · have : a.y = 1 := by
         have h2 := congrArg Subtype.val h1
         rw [hy'v] at h2
@@ -470,7 +422,7 @@ theorem l34_false (hc : HarrisContra) (hF : FusionA) {G : Type}
     orderOf_eq_prime hyb3 hyb1
   have h7' : 7 ∣ Nat.card ↥(centralizer ({y'} : Set ↥(Cen w))) := by
     have hOodd : Odd (Nat.card (Open.fusionOddCore ↥(Cen a.y))) :=
-      s3l_natCard_fusionOddCore_odd _
+      CGT.Timmesfeld75.odd_card_fusionOddCore _
     have hw''2 : (⟨w, hwy⟩ : ↥(Cen a.y)) * ⟨w, hwy⟩ = 1 := Subtype.ext hw2
     have hT2 := map_centralizer_eq_of_odd (G := ↥(Cen a.y)) (Open.fusionOddCore ↥(Cen a.y))
       hOodd hw''2
@@ -499,7 +451,7 @@ theorem l34_false (hc : HarrisContra) (hF : FusionA) {G : Type}
       centralizer ({y'} : Set ↥(Cen w)) := Subgroup.comap_map_eq_self hkerP
   have hcardP : Nat.card ↥(centralizer ({y'} : Set ↥(Cen w))) =
       2 * Nat.card ↥((centralizer ({y'} : Set ↥(Cen w))).map π) := by
-    have := s3l_natCard_comap_of_surjective π hπ ((centralizer ({y'} : Set ↥(Cen w))).map π)
+    have := natCard_comap_eq_card_ker_mul π hπ ((centralizer ({y'} : Set ↥(Cen w))).map π)
     rw [hcomap, hkerπ, hcardw'] at this
     exact this
   have h7Q : 7 ∣ Nat.card ↥((centralizer ({y'} : Set ↥(Cen w))).map π) := by

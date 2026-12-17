@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscThmABasic
 public import CFSG.ClassicalInvolution.Asc77.WP1Section17
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 

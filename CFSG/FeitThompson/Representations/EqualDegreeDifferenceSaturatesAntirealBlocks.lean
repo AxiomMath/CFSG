@@ -7,6 +7,7 @@ import CFSG.FeitThompson.Representations.CharacterMultiplicitiesIrreducibility
 import CFSG.FeitThompson.Representations.DisjointAntirealBlocksOrthogonal
 import CFSG.FeitThompson.Representations.EqualDegreeZeroLatticeBasis
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionInnerProductNorms_2
 
 public section
 
@@ -16,10 +17,6 @@ set_option maxSynthPendingDepth 3
 namespace CFSG.FeitThompson
 
 open CategoryTheory
-
-theorem charInner_eq_cfInner {X : Type*} [Fintype X] (f h : X → ℂ) :
-    charInner f h = cfInner f h := by
-  rw [charInner_def, cfInner_def, Nat.card_eq_fintype_card]
 
 theorem isIrreducible_of_simple {G : Type*} [Group G] [Finite G] (V : FDRep ℂ G) [Simple V] :
     Representation.IsIrreducible V.ρ := by
@@ -72,10 +69,10 @@ theorem cfInner_tau_sub_self (hc : IsSubcoherent S tau R) {χ ψ : L → ℂ}
     (hχ : χ ∈ S) (hψ : ψ ∈ S) (hne : ψ ≠ χ) (hdeg : χ 1 = ψ 1) :
     cfInner (tau (χ - ψ)) (tau (χ - ψ)) = cfInner χ χ + cfInner ψ ψ := by
   have hmem := hc.sub_mem_of_apply_one_eq hχ hψ hdeg
-  rw [← charInner_eq_cfInner, hc.charInner_tau_tau _ hmem _ hmem,
+  rw [← CoherentAntirealBlock.charInner_eq_cfInner, hc.charInner_tau_tau _ hmem _ hmem,
     charInner_sub_left, charInner_sub_right, charInner_sub_right,
     hc.charInner_eq_zero χ hχ ψ hψ (Ne.symm hne), hc.charInner_eq_zero ψ hψ χ hχ hne,
-    charInner_eq_cfInner, charInner_eq_cfInner]
+    CoherentAntirealBlock.charInner_eq_cfInner, CoherentAntirealBlock.charInner_eq_cfInner]
   ring
 
 theorem sum_cfInner_tau_sub_R (hc : IsSubcoherent S tau R) {χ ψ : L → ℂ}
@@ -83,12 +80,12 @@ theorem sum_cfInner_tau_sub_R (hc : IsSubcoherent S tau R) {χ ψ : L → ℂ}
     ∑ r ∈ R χ, cfInner (tau (χ - ψ)) r = cfInner χ χ := by
   have hmem := hc.sub_mem_of_apply_one_eq hχ hψ hdeg
   have hsχ : star χ ∈ S := hc.star_mem χ hχ
-  rw [← cfInner_sum_right, ← hc.tau_sub_star χ hχ, ← charInner_eq_cfInner,
+  rw [← cfInner_sum_right, ← hc.tau_sub_star χ hχ, ← CoherentAntirealBlock.charInner_eq_cfInner,
     hc.charInner_tau_tau _ hmem _ (hc.sub_star_mem hχ),
     charInner_sub_left, charInner_sub_right, charInner_sub_right,
     hc.charInner_eq_zero χ hχ _ hsχ (Ne.symm (hc.star_ne χ hχ)),
     hc.charInner_eq_zero ψ hψ χ hχ hne, hc.charInner_eq_zero ψ hψ _ hsχ hne',
-    charInner_eq_cfInner]
+    CoherentAntirealBlock.charInner_eq_cfInner]
   ring
 
 theorem tau_mem_span_Irr (hc : IsSubcoherent S tau R) {f : L → ℂ}
@@ -101,16 +98,16 @@ theorem R_subset_span_Irr (hc : IsSubcoherent S tau R) {χ : L → ℂ} (hχ : �
 
 theorem cfInner_R_self (hc : IsSubcoherent S tau R) {χ : L → ℂ} (hχ : χ ∈ S) :
     ∀ r ∈ R χ, cfInner r r = 1 := fun r hr => by
-  rw [← charInner_eq_cfInner]; exact hc.charInner_R_self χ hχ r hr
+  rw [← CoherentAntirealBlock.charInner_eq_cfInner]; exact hc.charInner_R_self χ hχ r hr
 
 theorem cfInner_R_of_ne (hc : IsSubcoherent S tau R) {χ : L → ℂ} (hχ : χ ∈ S) :
     ∀ r ∈ R χ, ∀ s ∈ R χ, r ≠ s → cfInner r s = 0 := fun r hr s hs hne => by
-  rw [← charInner_eq_cfInner]; exact hc.charInner_R_of_ne χ hχ r hr s hs hne
+  rw [← CoherentAntirealBlock.charInner_eq_cfInner]; exact hc.charInner_R_of_ne χ hχ r hr s hs hne
 
 theorem cfInner_R_R (hc : IsSubcoherent S tau R) {χ ψ : L → ℂ} (hχ : χ ∈ S) (hψ : ψ ∈ S)
     (h₁ : ψ ≠ χ) (h₂ : ψ ≠ star χ) : ∀ r ∈ R χ, ∀ s ∈ R ψ, cfInner r s = 0 :=
   fun r hr s hs => by
-  rw [← charInner_eq_cfInner]; exact hc.charInner_R_R χ hχ ψ hψ h₁ h₂ r hr s hs
+  rw [← CoherentAntirealBlock.charInner_eq_cfInner]; exact hc.charInner_R_R χ hχ ψ hψ h₁ h₂ r hr s hs
 
 open IntegralBlockProjection in
 theorem coeff_eq_zero_or_one_and_tau_sub_eq (hc : IsSubcoherent S tau R) {χ ψ : L → ℂ}
@@ -215,11 +212,11 @@ theorem exists_subset_sum_sub_sum_eq_tau_sub (hc : IsSubcoherent S tau R) {χ ψ
   obtain ⟨F, hF, hFcard, hFsum⟩ :=
     exists_subset_sum_eq_of_cfInner_eq_zero_or_one hψ01 hsumψ
   refine ⟨E, hE, F, hF, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hEcard, charInner_eq_cfInner]
-  · rw [hFcard, charInner_eq_cfInner]
+  · rw [hEcard, CoherentAntirealBlock.charInner_eq_cfInner]
+  · rw [hFcard, CoherentAntirealBlock.charInner_eq_cfInner]
   · rw [← hEsum, ← hFsum]; exact hsplit
-  · simp only [charInner_eq_cfInner]; exact hEsum.symm
-  · simp only [charInner_eq_cfInner]; exact hFsum.symm
+  · simp only [CoherentAntirealBlock.charInner_eq_cfInner]; exact hEsum.symm
+  · simp only [CoherentAntirealBlock.charInner_eq_cfInner]; exact hFsum.symm
 
 theorem eq_of_sum_sub_sum_eq (hc : IsSubcoherent S tau R) {χ ψ : L → ℂ}
     (hχ : χ ∈ S) (hψ : ψ ∈ S) (h₁ : ψ ≠ χ) (h₂ : ψ ≠ star χ)

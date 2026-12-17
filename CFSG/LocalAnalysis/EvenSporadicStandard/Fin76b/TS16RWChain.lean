@@ -1,8 +1,9 @@
 module
 
-public import Certificates.Certificate27820
 public import CFSG.Sporadic.Schreier.PairChain
 public import CFSG.Certificates.NativeSchreierCard
+import Certificates.Kernel.Census.Pg.Facts
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RWCheck
 
 public section
 
@@ -30,13 +31,13 @@ theorem baseArr_eq : (baseList.map Fin.val).toArray = baseArr := by decide
 
 theorem chain_check :
     rawChainOK 128 (sgsArr.extract 0 36) sgsArr baseArr wordsArr 4 = true := by
-  have h := Certificates.certificate27820.2.2.1
+  have h := CertificateChecks.KernelPg.cert27820.2.2.1
   simp only [chainCheck, Bool.and_eq_true] at h
   exact h.1
 
 theorem orbit_prod :
     (rawOrbitSizes 128 sgsArr baseArr).prod = 3317760 := by
-  have h := Certificates.certificate27820.2.2.1
+  have h := CertificateChecks.KernelPg.cert27820.2.2.1
   simp only [chainCheck, Bool.and_eq_true, beq_iff_eq] at h
   exact h.2
 
@@ -60,5 +61,20 @@ theorem card_eq_countW_Pg {f : List (Array ℕ) → Bool}
     (hfP : ∀ w g, RepW 128 w g → g ∈ Pg → (f w = true ↔ Pr g)) :
     Nat.card {x : Pg // Pr x} = countW f blocksPg [] :=
   card_eq_countW chainArrays (by norm_num) chain_check groupsPg_flatten hfP
+
+end CFSG.EvenSporadicStandard.Fin76b.W16
+
+end
+
+namespace CFSG.EvenSporadicStandard.Fin76b.W16
+open CFSG.Certificates
+open CFSG.Certificates.Native
+open CFSG.Monster.B.Co2
+open scoped Pointwise
+set_option linter.unusedSectionVars false
+
+public theorem rep_gen {gi : ℕ} (hgi : gi < 36) : Rep 128 sgsArr[gi]! (permOfArr 128 sgsArr[gi]!) := by
+  have hs : sgsArr.size = 36 := by decide
+  exact (rep_permOfArr ((chainCheckFacts chain_check).strong_inv gi (hgi.trans_eq hs.symm))).1
 
 end CFSG.EvenSporadicStandard.Fin76b.W16

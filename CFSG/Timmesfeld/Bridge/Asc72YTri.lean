@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.Asc72XQuot
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -59,7 +60,7 @@ theorem involution_cases {t : X} (htt : t * t ∈ Subgroup.zpowers z) :
   have hZ := zStar_eq_center_of_pCore_eq_bot hO2'
   set Xb := X ⧸ Subgroup.zpowers z with hXb
   have hB : CFSG.BenderSuzuki.IsBenderGroup (Xb ⧸ Subgroup.center Xb) :=
-    isBenderGroup_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZ.symm) hB'
+    CGT.Timmesfeld75.isBenderGroup_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZ.symm) hB'
   set φ := QuotientGroup.mk' (Subgroup.center Xb) with hφdef
   have hinv : ∀ x : X, x ∉ Subgroup.zpowers z → x * x ∈ Subgroup.zpowers z →
       orderOf (φ (mk z x)) = 2 := by
@@ -75,7 +76,7 @@ theorem involution_cases {t : X} (htt : t * t ∈ Subgroup.zpowers z) :
       exact hx ((QuotientGroup.eq_one_iff x).mp h2)
   have haz : a ∉ Subgroup.zpowers z := by
     intro h
-    rcases (mem_zpowers_of_mul_self hzz).mp h with h1 | h1
+    rcases (mem_zpowers_sq hzz).mp h with h1 | h1
     · exact hS.oddT.ne_one ha h1
     · exact hzE (h1 ▸ ha)
   obtain ⟨c, hcj⟩ := isConj_iff.mp (IsBenderGroup.isConj_of_orderOf_eq_two hB
@@ -108,7 +109,7 @@ theorem involution_cases {t : X} (htt : t * t ∈ Subgroup.zpowers z) :
     rw [hmdef, inv_mul_eq_one, hydef] at hm1
     exact QuotientGroup.eq.mp (show ((h * t * h⁻¹ : X) : Xb) = (a : Xb) from hm1)
   have hzh : Commute h z := Subgroup.mem_center_iff.mp hzc h
-  rcases (mem_zpowers_of_mul_self hzz).mp hq with h1 | h1
+  rcases (mem_zpowers_sq hzz).mp hq with h1 | h1
   ·
     left
     have h2 : h * t * h⁻¹ = a := inv_mul_eq_one.mp h1

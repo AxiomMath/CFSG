@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.Q1327.ThetaM
 public import CFSG.RankThree.PartOne.Q1327.ThetaLemmas
 public import CFSG.RankThree.PartOne.Q1327.BridgeConn
 public import CFSG.RankThree.PartOne.Q1327.Lines
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,7 +51,7 @@ theorem centralizer_R_ne_top (H : Hyp G p A c L E f r R s s' zs) :
   obtain ⟨⟨x, hx⟩, hx1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hR
   have hx1' : x ≠ 1 := fun h1 => hx1 (Subtype.ext h1)
   intro htop
-  apply EmbeddingFixedResidual.centralizer_ne_top_of_simple h.setup.2.1 hx1'
+  apply HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple h.setup.2.1 hx1'
   rw [eq_top_iff, ← htop]
   exact Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hx)
 
@@ -91,7 +92,7 @@ theorem exists_J_of_class (hS : SchreierFor InCatalog) (H : Hyp G p A c L E f r 
   have hD : autFixedInG E t ≤ Subgroup.centralizer (R : Set G) :=
     (Subgroup.map_subtype_le _).trans (E_le_centralizer_R H)
   have hDel : IsElementaryAbelian p ↥(autFixedInG E t) :=
-    isElementaryAbelian_of_le' h.E_elem (Subgroup.map_subtype_le _)
+    AlphaTheory.isElementaryAbelian_of_le_alpha h.E_elem (Subgroup.map_subtype_le _)
   exact exists_thetaComponent_ge hp h.three_lt hS hKM h.evenRank_eq.le
     (Nat.card ↥(autFixedInG E t)) (autFixedInG E t) hD rfl hDel (kZero p E t)
     (le_inf hKtM (kZero_le_centralizer_fixed p E t))
@@ -236,7 +237,7 @@ theorem exists_Jc (hGA : CFSG.Open.GriessAllModelsStatement)
   have ht4 : g₀ * a' * g₀⁻¹ ∈ clsOf p E a :=
     ⟨g₀ * h₁, Subgroup.mul_mem _ hg₀X hh₁X, by rw [← hh₁]; group⟩
   have hEle : E ≤ J₀.map (Subgroup.centralizer (R : Set G)).subtype :=
-    E_le_of_lines hd hcE (RefFacts.mul_self_eq_one ha.1) (RefFacts.mul_self_eq_one ha'.1) hcomm
+    E_le_of_lines hd hcE (S15K.ReflCtx.mul_self_eq_one_of ha.1) (S15K.ReflCtx.mul_self_eq_one_of ha'.1) hcomm
       (hucen b hbL) (hfixc b hbL hcE) hfixu hg₀W hg₀ H.hmov
       (hlines a (mem_clsOf_self p E a)) (hlines a' ha'cls) (hlines _ ht3) (hlines _ ht4)
   have hmoves : ∃ t ∈ clsOf p E s, c ∉ autFixedInG E t := by

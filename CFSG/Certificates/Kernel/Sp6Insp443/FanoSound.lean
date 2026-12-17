@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Sp6Insp443.CentSound
 public import CFSG.Certificates.Kernel.Sp6Insp443.SixSound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -32,27 +34,19 @@ theorem of_mem_closure_finite [Finite Γ] {Q : Γ → Prop} (h1 : Q 1)
     rw [e]
     exact hpow x hx _
 
-theorem mem_map_conj_inv_iff {g x : Γ} {K : Subgroup Γ} :
-    x ∈ K.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * x * g⁻¹ ∈ K := by
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hk
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
 @[expose] def FanoP (A : Subgroup Γ) (K H : Nat → Subgroup Γ) (g : Γ) : Prop :=
   A.map (MulAut.conj g).toMonoidHom = A ∧ ∀ p, 0 < p → p < 8 → ∃ q, 0 < q ∧ q < 8 ∧
     (K p).map (MulAut.conj g).toMonoidHom = K q ∧ (H p).map (MulAut.conj g).toMonoidHom = H q
 
 theorem fanoP_one {A : Subgroup Γ} {K H : Nat → Subgroup Γ} : FanoP A K H 1 :=
-  ⟨map_conj_one A, fun p hp hp8 => ⟨p, hp, hp8, map_conj_one _, map_conj_one _⟩⟩
+  ⟨map_conj_one' A, fun p hp hp8 => ⟨p, hp, hp8, map_conj_one' _, map_conj_one' _⟩⟩
 
 theorem fanoP_mul {A : Subgroup Γ} {K H : Nat → Subgroup Γ} {x y : Γ} (hx : FanoP A K H x)
     (hy : FanoP A K H y) : FanoP A K H (x * y) := by
-  refine ⟨by rw [map_conj_mul', hy.1, hx.1], fun p hp hp8 => ?_⟩
+  refine ⟨by rw [LieType.Chevalley.map_conj_mul, hy.1, hx.1], fun p hp hp8 => ?_⟩
   obtain ⟨q, hq, hq8, hk, hh⟩ := hy.2 p hp hp8
   obtain ⟨r, hr, hr8, hk', hh'⟩ := hx.2 q hq hq8
-  exact ⟨r, hr, hr8, by rw [map_conj_mul', hk, hk'], by rw [map_conj_mul', hh, hh']⟩
+  exact ⟨r, hr, hr8, by rw [LieType.Chevalley.map_conj_mul, hk, hk'], by rw [LieType.Chevalley.map_conj_mul, hh, hh']⟩
 
 theorem bool_eq_of_iff_false {b c : Bool} (h : b = false ↔ c = false) : b = c := by
   cases b <;> cases c <;> simp_all
@@ -126,41 +120,41 @@ theorem fanoTestS_false_of_gens (hn : n < 2 ^ 32) {x a : Nat → Equiv.Perm (Fin
       have hm : g * a i * g⁻¹ ∈ Subgroup.closure (Set.range fun i : Fin 3 => a i) := by
         rw [← hP.1]
         exact ⟨a i, Subgroup.subset_closure ⟨i, rfl⟩, rfl⟩
-      obtain ⟨c, hc⟩ := exists_eElt_of_mem_closure (fun i => hasq i i.2)
+      obtain ⟨c, hc⟩ := GroupTheory.eElt_of_mem_closure (fun i => hasq i i.2)
         (fun i j => hac i i.2 j j.2) hm
       exact ⟨c, hc.symm⟩
     · unfold fanoEqOK
-      rw [hlenA, hwl, hlenW, allIn_eq_true]
+      rw [hlenA, hwl, hlenW, PK.mth_allIn_iff]
       intro d0 _ hd0
       rw [Bool.or_eq_true, Bool.not_eq_true']
       by_cases c0 : compEqN n T (as.getD 0 #[]) ((spanTabs n as).getD d0 #[]) = true
       swap
       · exact Or.inl (Bool.eq_false_iff.2 c0)
       right
-      rw [allIn_eq_true]
+      rw [PK.mth_allIn_iff]
       intro d1 _ hd1
       rw [Bool.or_eq_true, Bool.not_eq_true']
       by_cases c1 : compEqN n T (as.getD 1 #[]) ((spanTabs n as).getD d1 #[]) = true
       swap
       · exact Or.inl (Bool.eq_false_iff.2 c1)
       right
-      rw [allIn_eq_true]
+      rw [PK.mth_allIn_iff]
       intro d2 _ hd2
       rw [Bool.or_eq_true, Bool.not_eq_true']
       by_cases c2 : compEqN n T (as.getD 2 #[]) ((spanTabs n as).getD d2 #[]) = true
       swap
       · exact Or.inl (Bool.eq_false_iff.2 c2)
       right
-      rw [allIn_eq_true]
+      rw [PK.mth_allIn_iff]
       intro j _ hj
-      rw [allIn_eq_true]
+      rw [PK.mth_allIn_iff]
       intro m _ hm
       rw [Bool.or_eq_true, Bool.not_eq_true']
       by_cases cm : compEqN n T (ws.getD j #[]) ((spanTabs n ws).getD m #[]) = true
       swap
       · exact Or.inl (Bool.eq_false_iff.2 cm)
       right
-      rw [allIn_eq_true]
+      rw [PK.mth_allIn_iff]
       intro p hp1 hp8
       have hp : 0 < p := by omega
       obtain ⟨q, hq, hq8, hkq, hhq⟩ := hPi.2 p hp hp8
@@ -173,7 +167,7 @@ theorem fanoTestS_false_of_gens (hn : n < 2 ^ 32) {x a : Nat → Equiv.Perm (Fin
           dot3 d p = dot3 (Nat.shiftLeft 1 i) q := by
         intro i hi d hd he
         refine bool_eq_of_iff_false ?_
-        rw [← hKd d hd p hp hp8, ← hKa i hi q hq hq8, ← hkq, mem_map_conj_inv_iff, he]
+        rw [← hKd d hd p hp hp8, ← hKa i hi q hq hq8, ← hkq, LocalAnalysis.ComponentInitial.GL3TwoFixedModel.mem_map_conj_inv, he]
       have e0 := hconj (har 0 (by omega)) (rep_spanTabs hn has hd0) c0
       have e1 := hconj (har 1 (by omega)) (rep_spanTabs hn has hd1) c1
       have e2 := hconj (har 2 (by omega)) (rep_spanTabs hn has hd2) c2
@@ -182,7 +176,7 @@ theorem fanoTestS_false_of_gens (hn : n < 2 ^ 32) {x a : Nat → Equiv.Perm (Fin
         (hbit 2 (by norm_num) hd2 e2)
       have hrow : bsum rows m p = (rows.getD j 0).testBit q := by
         refine bool_eq_of_iff_false ?_
-        rw [← hHm m hm p hp hp8, ← hHw j hj q hq hq8, ← hhq, mem_map_conj_inv_iff, em]
+        rw [← hHm m hm p hp hp8, ← hHw j hj q hq hq8, ← hhq, LocalAnalysis.ComponentInitial.GL3TwoFixedModel.mem_map_conj_inv, em]
       rw [hmtp, hrow, beq_self_eq_true]
   · left
     exact Bool.eq_false_iff.mpr hN

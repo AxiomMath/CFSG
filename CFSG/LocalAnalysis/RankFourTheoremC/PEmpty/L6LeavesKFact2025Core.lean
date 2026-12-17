@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFact2025Pent
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -397,7 +398,7 @@ theorem Min32.eq_of_commutator_eq [FiniteDimensional k V] (h2 : (2 : k) ≠ 0)
   have huW : ∀ w ∈ W, u * w * u⁻¹ ∈ W := by
     rintro _ ⟨r, hr, z, hz, rfl⟩
     refine ⟨u * r * u⁻¹, (Subgroup.mem_normalizer_iff.mp h.norm r).mp hr, z, hz, ?_⟩
-    rw [conj_mul, hZu z hz]
+    rw [aux_conj_mul, hZu z hz]
   have hnormW : u ∈ Subgroup.normalizer (W : Set (Module.End k V)ˣ) :=
     mem_normalizer_of_five hu5 huW
   have hWinv : ∀ w ∈ W, u⁻¹ * w * u ∈ W := by

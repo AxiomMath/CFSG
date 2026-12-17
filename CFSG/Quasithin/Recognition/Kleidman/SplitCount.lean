@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzI47J2NoA4Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -29,16 +30,6 @@ theorem ncard_sqSet_le {R : Subgroup G} [Finite R] {ρ v w : G}
     (fun r hr => conj_mem_sqSet hρR hw hr) ?_ hfin
   intro a _ b _ hab
   simpa using hab
-
-theorem mem_normalizer_of_pow_three {R : Subgroup G} {σ : G} (hσ3 : σ ^ 3 = 1)
-    (hσR : ∀ r ∈ R, σ * r * σ⁻¹ ∈ R) : σ ∈ Subgroup.normalizer (R : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun h => ⟨fun hh => hσR h hh, fun hh => ?_⟩
-  have h1 := hσR _ (hσR _ hh)
-  have h2 : σ * (σ * (σ * h * σ⁻¹) * σ⁻¹) * σ⁻¹ = h := by
-    have : σ * (σ * (σ * h * σ⁻¹) * σ⁻¹) * σ⁻¹ = (σ * σ * σ) * h * (σ * σ * σ)⁻¹ := by group
-    rw [this, ← pow_three', hσ3]
-    group
-  rwa [h2] at h1
 
 theorem false_of_klein_squares {R : Subgroup G} [Finite R] {z t ρ σ : G}
     (hz : z ∈ R) (ht : t ∈ R) (hz2 : z * z = 1) (ht2 : t * t = 1) (hz1 : z ≠ 1) (ht1 : t ≠ 1)

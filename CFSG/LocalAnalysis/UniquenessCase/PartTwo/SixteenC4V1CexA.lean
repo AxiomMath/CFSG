@@ -48,7 +48,7 @@ theorem s16c4v1_cxh_card_barSub (S : s16c4v1_Sit D V L hV) (h1217 : R1217 D)
       (Subgroup.centralizer (V : Set G)).relIndex A := by
   have hVn := S.sect.setting.hyp16.hyp125.pairFacts.le_normalizer
   have hV1n : D.M ≤ Subgroup.normalizer (v1Sub D.M ⊥ V hV L : Set G) :=
-    s15_Infra_le_normalizer_v1Sub S.sect.setting.hyp16.hyp125 hV
+    s15_LP_le_normalizer_v1Sub S.sect.setting.hyp16.hyp125 hV
   rw [CFSG.LocalAnalysis.WeakClosure81.card_barSub_eq_relIndex hV hVn hV1n hA]
   have hCT : A ⊓ F11.CTilde D.M (v1Sub D.M ⊥ V hV L) V =
       A ⊓ Subgroup.centralizer (V : Set G) := by

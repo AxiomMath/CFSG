@@ -17,7 +17,7 @@ theorem sup_conj_perfect [Finite G] (_h : ModData t B₀ ψ) {L₁ : Subgroup G}
     ⁅L₁ ⊔ L₁.map (MulAut.conj t).toMonoidHom, L₁ ⊔ L₁.map (MulAut.conj t).toMonoidHom⁆ =
         L₁ ⊔ L₁.map (MulAut.conj t).toMonoidHom ∧
       L₁ ⊔ L₁.map (MulAut.conj t).toMonoidHom ≠ ⊥ := by
-  have hL₂ : IsComponent (L₁.map (MulAut.conj t).toMonoidHom) := isComponent_conj hL₁ t
+  have hL₂ : IsComponent (L₁.map (MulAut.conj t).toMonoidHom) := CGT.PushingUpLit.CGT6.isComponent_map_conj hL₁ t
   refine ⟨le_antisymm (Subgroup.commutator_le_self _) (sup_le ?_ ?_), ?_⟩
   · calc L₁ = ⁅L₁, L₁⁆ := (Subgroup.isPerfect_iff.mp hL₁.1.1).symm
       _ ≤ ⁅L₁ ⊔ L₁.map (MulAut.conj t).toMonoidHom,
@@ -46,7 +46,7 @@ theorem rest_eq_bot_mod [Finite G] (h : ModData t B₀ ψ) (hF : CFSG.fittingSub
   have hz := h.t_sq
   obtain ⟨L₂, hL₂def⟩ : ∃ L₂ : Subgroup G, L₂ = L₁.map (MulAut.conj t).toMonoidHom := ⟨_, rfl⟩
   rw [← hL₂def]
-  have hL₂ : IsComponent L₂ := by rw [hL₂def]; exact isComponent_conj hL₁ t
+  have hL₂ : IsComponent L₂ := by rw [hL₂def]; exact CGT.PushingUpLit.CGT6.isComponent_map_conj hL₁ t
   obtain ⟨N, hNdef⟩ : ∃ N : Subgroup G, N = L₁ ⊔ L₂ := ⟨_, rfl⟩
   obtain ⟨R, hRdef⟩ : ∃ R : Subgroup G, R = Rest G L₁ L₂ := ⟨_, rfl⟩
   rw [← hRdef]

@@ -40,38 +40,38 @@ open scoped Pointwise
 
 set_option maxRecDepth 100000
 
-private theorem D9list_mul_chk_0 : D9list.all (fun a => D9list.all fun b => decide (a * b ∈ D9list)) = true := by
+public theorem D9list_mul_chk_0 : D9list.all (fun a => D9list.all fun b => decide (a * b ∈ D9list)) = true := by
   decide +kernel
 
-private theorem D9list_inv_chk_1 : D9list.all (fun a => decide (a⁻¹ ∈ D9list)) = true := by
+public theorem D9list_inv_chk_1 : D9list.all (fun a => decide (a⁻¹ ∈ D9list)) = true := by
   decide +kernel
 
-private theorem D9list_nodup_2 : D9list.Nodup := by
+public theorem D9list_nodup_2 : D9list.Nodup := by
   decide +kernel
 
-private theorem D9list_length_3 : D9list.length = 24 := by
+public theorem D9list_length_3 : D9list.length = 24 := by
   decide +kernel
 
-private theorem D9_comm_yS_chk_4 : D9list.all (fun d => decide (d * yS = yS * d)) = true := by
+public theorem D9_comm_yS_chk_4 : D9list.all (fun d => decide (d * yS = yS * d)) = true := by
   decide +kernel
 
-private theorem D9_even_chk_5 : D9list.all (fun d => decide (sign d = 1)) = true := by
+public theorem D9_even_chk_5 : D9list.all (fun d => decide (sign d = 1)) = true := by
   decide +kernel
 
-private theorem D9_inter_E9_chk_6 : D9list.all (fun d => imp (decide (d ∈ E9l)) (decide (d = 1))) = true := by
+public theorem D9_inter_E9_chk_6 : D9list.all (fun d => imp (decide (d ∈ E9l)) (decide (d = 1))) = true := by
   decide +kernel
 
-private theorem D9_norm_E9_chk_7 : D9list.all (fun d => E9l.all fun e => decide (d * e * d⁻¹ ∈ E9l)) = true := by
+public theorem D9_norm_E9_chk_7 : D9list.all (fun d => E9l.all fun e => decide (d * e * d⁻¹ ∈ E9l)) = true := by
   decide +kernel
 
-private theorem D9_faithful_chk_8 : D9list.all (fun d => imp (E9l.all fun e => decide (d * e = e * d))
+public theorem D9_faithful_chk_8 : D9list.all (fun d => imp (E9l.all fun e => decide (d * e = e * d))
     (decide (d = 1))) = true := by
   decide +kernel
 
-private theorem E9_comm_yS_chk_9 : E9l.all (fun e => decide (e * yS = yS * e)) = true := by
+public theorem E9_comm_yS_chk_9 : E9l.all (fun e => decide (e * yS = yS * e)) = true := by
   decide +kernel
 
-private theorem E9_even_chk_10 : E9l.all (fun e => decide (sign e = 1)) = true := by
+public theorem E9_even_chk_10 : E9l.all (fun e => decide (sign e = 1)) = true := by
   decide +kernel
 
 private theorem swap01_comm_yS_11 : swap (0 : Fin 9) 1 * yS = yS * swap 0 1 := by

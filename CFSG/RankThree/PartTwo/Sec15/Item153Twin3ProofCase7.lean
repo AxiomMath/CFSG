@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec18.Components
 import CFSG.RankThree.PartTwo.Late.GammaZero
 public import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -35,13 +38,13 @@ theorem hasFaithfulE9_of_quot_pPrimeCore {Y : Subgroup G} {T : Type*} [Group T]
     have hmap := Subgroup.map_center_eq φ
     rw [hZ] at hmap
     exact (Subgroup.map_eq_bot_iff_of_injective _ φ.injective).mp hmap
-  obtain ⟨E', hE', h9'⟩ := exists_e9_of_mulEquiv φ hE
+  obtain ⟨E', hE', h9'⟩ := Sylow155R1.res1Cent_exists_e9_of_mulEquiv φ hE
   have hP3 : ¬ 3 ∣ Nat.card (CFSG.pPrimeCore 3 ↥Y) := fun h =>
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card h
   have h2 : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (↥Y ⧸ CFSG.pPrimeCore 3 ↥Y)) :=
     CFSG.SectionRank.le_pRank (by norm_num) le_top hE' (by rw [h9']; norm_num)
   rw [CFSG.SectionRank.pRank_quotient_eq _ hP3] at h2
-  obtain ⟨E₀, -, hE₀, hcard⟩ := Late.exists_elemAbelian_le_of_le_pRank_three h2
+  obtain ⟨E₀, -, hE₀, hcard⟩ := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.d4r_exists_elem h2
   refine ⟨E₀.map Y.subtype, Subgroup.map_subtype_le _,
     CFSG.SectionRank.isElemAbelian_map hE₀ _, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective Y.subtype_injective, hcard]
@@ -71,7 +74,7 @@ theorem hasFaithfulE9_of_quot_pPrimeCore {Y : Subgroup G} {T : Type*} [Group T]
     exact h2.symm
   rw [hZQ, Subgroup.mem_bot] at hcen
   have hêP : ê ∈ CFSG.pPrimeCore 3 ↥Y := (QuotientGroup.eq_one_iff _).mp hcen
-  have hê1 : ê = 1 := eq_one_of_mem_of_pow_three hP3 hêP (hE₀.2 ê hê)
+  have hê1 : ê = 1 := eq_one_of_pow_three_of_not_dvd hP3 hêP (hE₀.2 ê hê)
   rw [hê1]
   rfl
 
@@ -80,11 +83,6 @@ end Faithful
 section Abstract
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
-
-theorem center_eq_bot_of_mulEquiv {X T : Type*} [Group X] [Group T] (e : X ≃* T)
-    (hT : Subgroup.center T = ⊥) : Subgroup.center X = ⊥ := by
-  refine Subgroup.eq_bot_of_card_eq _ ?_
-  rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv, hT, Subgroup.card_bot]
 
 theorem le_or_le_of_isQuasisimple {D J₁ J₂ : Subgroup Γ} (hJ : J₁ ⊔ J₂ = D)
     (hc : ⁅J₁, J₂⁆ = ⊥) {U : Subgroup ↥D} (hU : U.IsSubnormal) (hUq : IsQuasisimple ↥U) :
@@ -239,8 +237,8 @@ theorem center_eq_bot_and_e9_of_le_factor {D B J : Subgroup Γ} (hBc : IsMulComm
         have hx' : (⟨x, hx⟩ : ↥Cg) ∈ U'.subgroupOf Cg := ht ▸ Subgroup.mem_top _
         exact Subgroup.mem_subgroupOf.mp hx'
     set e : ↥U ≃* ↥S := (eU.trans (MulEquiv.subgroupCongr hU'eq)).trans eS with he
-    exact ⟨center_eq_bot_of_mulEquiv e (Sec13.center_projImage_slPi hK hq hq2),
-      exists_e9_of_mulEquiv e (Sec13.exists_elemAbelian_nine_projImage_slPi hK hq)⟩
+    exact ⟨GorensteinWalter.center_eq_bot_of_mulEquiv e (Sec13.center_projImage_slPi hK hq hq2),
+      Sylow155R1.res1Cent_exists_e9_of_mulEquiv e (Sec13.exists_elemAbelian_nine_projImage_slPi hK hq)⟩
 
 end Abstract
 
@@ -266,8 +264,8 @@ theorem claim153TwinCase7_of (h149 : Sec16.Item149S14) (h152 : Item152R) :
     Sec14.img148_le_normalizer (Sec16.le_normalizer_deltaZero (A := A) (LB := lB A) M)
   have hJ₁M : J₁ ≤ M ⊔ A := hJ₁.trans (inf_le_right.trans le_sup_left)
   have hJ₂M : J₂ ≤ M ⊔ A := hJ₂.trans (inf_le_right.trans le_sup_left)
-  rw [img148_sup hJ₁M le_sup_right] at hP₁
-  rw [img148_sup hJ₂M le_sup_right] at hP₂
+  rw [Sec14.img148_sup hJ₁M le_sup_right] at hP₁
+  rw [Sec14.img148_sup hJ₂M le_sup_right] at hP₂
   have hJ₁D : img148 A M J₁ ≤ img148 A M (deltaZero A (lB A) M) := hsup ▸ le_sup_left
   have hJ₂D : img148 A M J₂ ≤ img148 A M (deltaZero A (lB A) M) := hsup ▸ le_sup_right
   obtain ⟨hZ, hE9⟩ : Subgroup.center ↥U = ⊥ ∧

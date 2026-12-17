@@ -47,7 +47,7 @@ theorem card_le_four_of_clique (hd : TightDatum R S t) (hc : TightCls Y R S t)
     k ≤ 4 := by
   choose α h b hlab using fun i => hlabel (B i) (hB i)
   have hED : ∀ i j, i ≠ j → α i = α j ∨ Disjoint (α i) (α j) := fun i j hij => by
-    obtain ⟨u, hu⟩ := AlphaFr.E2A.exists_isUniqueInvolution hd (hB i)
+    obtain ⟨u, hu⟩ := TightDatum.exists_isUniqueInvolution_member hd (hB i)
     exact AlphaFr.E2A.eq_or_disjoint_of_commutes hd hc hO2 hm φ (hB i)
       (AlphaFr.E2A.commutes_of_mem_omegaNbr hd hc hO2 (hB i) (hadj i j hij)) (hlab i) (hlab j) hu
   have hlinj : ∀ i j, α i = α j → b i = b j → i = j := fun i j hα hb => by

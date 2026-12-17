@@ -62,9 +62,9 @@ theorem sec10T_pocket_dichotomy [Finite G] (hP5 : Asc82FactPockets5) (hb : Asc82
       · exact absurd (hinj (h1.trans h2.symm)) hctx.ne
       · exact Or.inr ⟨h1, hphi2.resolve_right h2⟩
   rcases hgoal with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact Or.inl ⟨fun x hx => mem_conjugate_iff'.mp (h1.symm ▸ hx),
-      fun x hx => mem_conjugate_iff'.mp (h2.symm ▸ hx)⟩
-  · exact Or.inr ⟨fun x hx => mem_conjugate_iff'.mp (h2.symm ▸ hx),
-      fun x hx => mem_conjugate_iff'.mp (h1.symm ▸ hx)⟩
+  · exact Or.inl ⟨fun x hx => ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (h1.symm ▸ hx),
+      fun x hx => ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (h2.symm ▸ hx)⟩
+  · exact Or.inr ⟨fun x hx => ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (h2.symm ▸ hx),
+      fun x hx => ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp (h1.symm ▸ hx)⟩
 
 end CFSG.OddStandard.SmallF3.Omega

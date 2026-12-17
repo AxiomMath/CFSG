@@ -8,6 +8,7 @@ import CFSG.GroupTheory.OddOrderLift
 import CFSG.RankThree.GF2n.Stroth78.Sec2Seventeen
 import CFSG.RankThree.GF2n.Stroth78.Sec3Three
 import CFSG.RankThree.GF2n.Stroth78.Sec4ThreeZQ
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -228,7 +229,7 @@ theorem le_CH_of_oddOrderClosure {a : G} (haQ : a ∈ Q z) {P : Subgroup (Hbar z
   obtain ⟨φ, hφ⟩ := exists_monoidHom_preimage_commutator (P := P) hPZ hmemZ
   have hyoddP : Odd (orderOf (⟨y, hyP⟩ : ↥P)) := by
     rwa [Subgroup.orderOf_mk]
-  obtain ⟨x, hx, hxodd⟩ := CFSG.GroupTheory.exists_odd_orderOf_preimage g hg hyoddP
+  obtain ⟨x, hx, hxodd⟩ := exists_odd_orderOf_preimage g hg hyoddP
   have hoddφ : Odd (orderOf (φ x)) := hxodd.of_dvd_nat (orderOf_map_dvd φ x)
   have hsq : φ x * φ x = 1 := ZQ_mul_self S (φ x)
   have hdvd : orderOf (φ x) ∣ 2 :=

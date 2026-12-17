@@ -6,6 +6,9 @@ public import CFSG.Sporadic.GLQ.HNTwoRank
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.PartOne.Mult.PPart
 public import CFSG.Sporadic.NativeFinite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Blueprint.NativeSporadic_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -22,7 +25,7 @@ section Proved
 theorem hnPair_eq : HNPair = PairShape (· = 88704000) := rfl
 
 theorem hnPinnedFacts : PinnedFacts .HN (· = 88704000) 44352000 273030912000000 where
-  finite := CFSG.Sporadic.finite_carrier_of_ne_M .HN (by decide)
+  finite := Sporadic.Catalog.finite_carrier_of_ne_M .HN (by decide)
   simple := hn_isSimpleGroup_of_isSporadic (X := Carrier .HN) ⟨MulEquiv.refl _⟩
   nonabelian := hn_exists_not_commute (X := Carrier .HN) ⟨MulEquiv.refl _⟩
   card := by
@@ -34,14 +37,14 @@ theorem hnPinnedFacts : PinnedFacts .HN (· = 88704000) 44352000 273030912000000
     omega
   outTwo := hn_outTwo_of_isSporadic (Y := Carrier .HN) ⟨MulEquiv.refl _⟩
   pair := fun u K hQ => by
-    have : Finite (Carrier .HN) := CFSG.Sporadic.finite_carrier_of_ne_M .HN (by decide)
+    have : Finite (Carrier .HN) := Sporadic.Catalog.finite_carrier_of_ne_M .HN (by decide)
     obtain ⟨huL, hu2, hKL, hKu, hcard⟩ := hQ
     obtain ⟨hcov, -⟩ := hn_pair_cover (G := Carrier .HN) (L := ⊤) ⟨Subgroup.topEquiv⟩ huL hu2
       hKL hKu hcard
     have hKC : K ≤ ⊤ ⊓ centralizer ({u} : Set (Carrier .HN)) := fun k hk =>
       ⟨mem_top _, mem_centralizer_singleton_iff.2 (hKu k hk)⟩
     refine ⟨?_, hcard.trans (by norm_num)⟩
-    rw [← card_center_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe hKC)]
+    rw [← card_center_congr (Subgroup.subgroupOfEquivOfLe hKC)]
     exact hcov.card_center
   two_le := by norm_num
   even_N := ⟨22176000, by norm_num⟩
@@ -65,7 +68,7 @@ theorem hn_fit (G : Type) [Group G] [Finite G] (L K : Subgroup G) (_ : IsSporadi
     (hK : IsKPinned .HN (· = 88704000) (↥K ⧸ CFSG.oddCore ↥K)) :
     Nat.card ↥K = 88704000 := by
   obtain ⟨u', K', hQ', ⟨f⟩⟩ := hK
-  have : Finite (Carrier .HN) := CFSG.Sporadic.finite_carrier_of_ne_M .HN (by decide)
+  have : Finite (Carrier .HN) := Sporadic.Catalog.finite_carrier_of_ne_M .HN (by decide)
   have : Group.IsPerfect ↥K := hKq.1
   obtain ⟨huL, hu2, hKL, hKu, hcard⟩ := hQ'
   obtain ⟨hcov, -⟩ := hn_pair_cover (G := Carrier .HN) (L := ⊤) ⟨Subgroup.topEquiv⟩ huL hu2

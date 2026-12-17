@@ -13,26 +13,10 @@ theorem isComponentOf_map_of_injective {G H : Type*} [Group G] [Group H] {K C : 
     CFSG.Assembly.IsComponentOf (K.map φ) (C.map φ) := by
   obtain ⟨hKC, hs, hq⟩ := hK
   refine ⟨Subgroup.map_mono hKC, ?_, ?_⟩
-  · have := Components.chain_map φ ((AssemblyBPredicates.isSubnormal_iff_open K C).1 hs)
+  · have := GLTheoremA.I142N.isSubnormal_map φ ((AssemblyBPredicates.isSubnormal_iff_open K C).1 hs)
     exact (AssemblyBPredicates.isSubnormal_iff_open _ _).2 this
   · rw [AssemblyBPredicates.isQuasisimple_iff_native] at hq ⊢
     exact (isQuasisimple_congr (K.equivMapOfInjective φ hφ)).1 hq
-
-theorem map_centralizer_singleton_mulEquiv {G H : Type*} [Group G] [Group H] (f : G ≃* H)
-    (u : G) : (centralizer ({u} : Set G)).map f.toMonoidHom = centralizer ({f u} : Set H) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff] at hy
-    rw [mem_centralizer_singleton_iff]
-    change f y * f u = f u * f y
-    rw [← map_mul, hy, map_mul]
-  · intro hx
-    refine ⟨f.symm x, ?_, by simp⟩
-    rw [mem_centralizer_singleton_iff] at hx
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    apply f.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hx]
 
 theorem card_quotient_center_eq_of_surjective {P Q : Type*} [Group P] [Group Q]
     (hP : Group.IsPerfect P) (f : P →* Q) (hf : Function.Surjective f)

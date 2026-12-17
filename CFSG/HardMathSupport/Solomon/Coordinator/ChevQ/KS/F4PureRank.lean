@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.F4PureStruct
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.F4PureGrp
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
 public import CFSG.LargeExtraspecial.S5Comp
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -17,21 +18,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 set_option linter.unusedSectionVars false
 
 section Helpers
-
-theorem card_inf_centralizer_eq {K : Type*} [Group K] (A : Subgroup K) :
-    Nat.card ↥(A ⊓ Subgroup.centralizer (A : Set K)) = Nat.card ↥(Subgroup.center ↥A) := by
-  refine Nat.card_congr
-    { toFun := fun x => ⟨⟨x.1, (Subgroup.mem_inf.1 x.2).1⟩, ?_⟩
-      invFun := fun z => ⟨z.1.1, Subgroup.mem_inf.2 ⟨z.1.2, ?_⟩⟩
-      left_inv := fun x => rfl
-      right_inv := fun z => rfl }
-  · rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 x.2).2 g.1 g.2)
-  · rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    have := Subgroup.mem_center_iff.1 z.2 ⟨h, hh⟩
-    exact congrArg Subtype.val this
 
 theorem center_eq_zpowers {J : Type*} [Group J] [Finite J] {z : J} (hz : z ∈ Subgroup.center J)
     (hz3 : orderOf z = 3) (hc : Nat.card (Subgroup.center J) ∣ 3) :
@@ -81,9 +67,9 @@ theorem card_center_dvd_three {J : Type} [Group J] [Finite J] (hq : CFSG.Open.Is
   have hm := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv φ
   rw [hp2, he3] at hm
   have hm' : StatedClassicalModel (J ⧸ Subgroup.center J) .PSU 3 2 3 := hm
-  have hLM := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical hm'
-  have h1 := center_dvd_table CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
-    (F4InnerExAux.isQuasisimple_of_open hq) (MulEquiv.refl (J ⧸ Subgroup.center J)) hLM
+  have hLM := Quasithin.B69K.OddCovers.lieModel_of_stated hm'
+  have h1 := center_dvd_table CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
+    (Quasithin.B1Red.isQuasisimple_of_open hq) (MulEquiv.refl (J ⧸ Subgroup.center J)) hLM
   have h2 : (CFSG.Blueprint.Multiplier.genericOrders .PSU 3 2 3).1 *
       (CFSG.Blueprint.Multiplier.genericOrders .PSU 3 2 3).2 *
       ((CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 3 2 3).1 *
@@ -227,7 +213,7 @@ theorem f4EightPureRank_of_struct (hS : F4EightStruct) : F4EightPureRank := by
           obtain ⟨eX⟩ := KSF4SU3.nonempty_equiv_projSU_of_isLieQuot hXU
           obtain ⟨eJ⟩ := KSF4SU3.nonempty_equiv_projSU_of_isLieQuot hJU
           exact Nat.card_congr (eX.trans eJ.symm).toEquiv
-        rw [card_inf_centralizer_eq,
+        rw [card_inf_centralizer_eq_card_center,
           Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥X), hXn]
   obtain ⟨hAZ, hAcard⟩ := hmember A hAmem
   obtain ⟨hBZ, hBcard⟩ := hmember B hBmem

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenNineBTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -25,7 +26,7 @@ theorem s16t_twoConj_of_odd (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup 
   obtain ⟨x, y, hxy, hSxy⟩ := Set.ncard_eq_two.1 hS
   have hAS : barSub V₀ V hV L ∈ {X : Subgroup (MulAut (Vtil V₀ V hV)) |
       ∃ φ ∈ Mbar D.M V₀ V hV, X = (barSub V₀ V hV L).map (MulAut.conj φ).toMonoidHom} :=
-    ⟨1, (Mbar D.M V₀ V hV).one_mem, (s16n9b_map_conj_one _).symm⟩
+    ⟨1, (Mbar D.M V₀ V hV).one_mem, (map_conj_one_mulAut _).symm⟩
   rw [hSxy] at hAS
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hAS
   obtain ⟨B, hBA, hSAB⟩ : ∃ B : Subgroup (MulAut (Vtil V₀ V hV)), B ≠ barSub V₀ V hV L ∧
@@ -107,7 +108,7 @@ theorem s16t_twoConj_of_odd (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup 
   ·
     rw [hWB]
     have hcop := (coprime_decomp (P := barSub V₀ V hV L) hodd
-      (s15_Infra_vtil_sq_eq_one V₀ V hV) (W := ⊤) (fun _ _ _ _ => Subgroup.mem_top _)).2
+      (s15_LP_vtil_sq_eq_one V₀ V hV) (W := ⊤) (fun _ _ _ _ => Subgroup.mem_top _)).2
     rw [eq_bot_iff]
     intro x hx
     have hxfix : x ∈ fixV (barSub V₀ V hV L) := mem_fixV.2 fun a ha => hfixA a ha x hx.2

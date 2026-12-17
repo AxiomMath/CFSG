@@ -197,9 +197,9 @@ theorem IsLagrangian.finrank_inf_flip [FiniteDimensional K V] {n : ℕ}
       finrank K ↥(X ⊓ (Y ⊓ Y')) < finrank K ↥(X ⊓ Y')) := by
     rintro ⟨h1, h2⟩
     obtain ⟨y, hy, hyI⟩ :=
-      IsConcreteLE.exists_of_lt (Submodule.lt_of_le_of_finrank_lt_finrank hsub1 h1)
+      exists_mem_notMem_of_lt (Submodule.lt_of_le_of_finrank_lt_finrank hsub1 h1)
     obtain ⟨y', hy', hy'I⟩ :=
-      IsConcreteLE.exists_of_lt (Submodule.lt_of_le_of_finrank_lt_finrank hsub2 h2)
+      exists_mem_notMem_of_lt (Submodule.lt_of_le_of_finrank_lt_finrank hsub2 h2)
     rw [Submodule.mem_inf] at hy hy'
     have hyY' : y ∈ Y' := hY'.mem_of_mem_perp inf_le_right (by omega) hy'.2
       (fun h => hy'I (Submodule.mem_inf.mpr ⟨hy'.1, h⟩))
@@ -216,7 +216,7 @@ theorem IsLagrangian.finrank_inf_flip [FiniteDimensional K V] {n : ℕ}
     rw [inf_comm (Y ⊓ Y') X] at hA
     have hlt : X ⊓ (Y ⊓ Y') < X ⊓ Φ.polar.perp (Y ⊓ Y') :=
       Submodule.lt_of_le_of_finrank_lt_finrank (inf_le_inf_left X hIiso) (by omega)
-    obtain ⟨w, hw, hwI⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨w, hw, hwI⟩ := exists_mem_notMem_of_lt hlt
     rw [Submodule.mem_inf] at hw
     have hperp : Y ⊔ Y' = Φ.polar.perp (Y ⊓ Y') := by
       refine Submodule.eq_of_le_of_finrank_eq
@@ -319,7 +319,7 @@ theorem exists_isLagrangian_pair [FiniteDimensional K V] {n : ℕ} (hn : finrank
   have hYperp : Y ≤ Φ.polar.perp I :=
     hY.1.isTotallyIsotropic.trans (Φ.polar.perp_antitone hIY)
   obtain ⟨w, hw, hwY⟩ : ∃ w ∈ Φ.polar.perp I, w ∉ Y := by
-    refine IsConcreteLE.exists_of_lt (Submodule.lt_of_le_of_finrank_lt_finrank hYperp ?_)
+    refine exists_mem_notMem_of_lt (Submodule.lt_of_le_of_finrank_lt_finrank hYperp ?_)
     have := Φ.polar.finrank_perp I
     omega
   obtain ⟨y, hy, hyw⟩ : ∃ y ∈ Y, Φ.polar.β y w ≠ 0 := by
@@ -654,7 +654,7 @@ theorem even_finrank_sub_finrank_inf_of_mem_statedOmega (Φ : QuadForm K (ι →
     map_eq_one_of_mem_statedOmega (Φ.orthDicksonHom hX) hg
   have he : natRep (orthGroup Φ.Q) ⟨g, statedOmega_le_orthGroup Φ.Q hg⟩ =
       Matrix.toLin' (g : Matrix ι ι K) :=
-    LinearMap.ext fun v => by rw [natRep_apply, Matrix.toLin'_apply]
+    LinearMap.ext fun v => by rw [natRep_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   rw [ofAdd_eq_one, he, dicksonInvariant, ZMod.natCast_eq_zero_iff_even] at h
   exact h
 

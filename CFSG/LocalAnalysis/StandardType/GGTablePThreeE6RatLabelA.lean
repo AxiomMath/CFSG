@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62AuxComp
 import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
 public import CFSG.LieType.SeitzGeneration.SeitzStatus
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -33,26 +34,9 @@ open CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.GLTheoremA.RationalModel
   CFSG.LocalAnalysis.GLTheoremA CFSG.HardMathSupport.Solomon.Coordinator.LieComp
   CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
 
-private theorem mul_succ_injective : Function.Injective (fun n : ℕ => n * (n + 1)) := by
-  intro a b h
-  have hmono : ∀ x y : ℕ, x < y → x * (x + 1) < y * (y + 1) := by
-    intro x y hxy
-    have h1 : x * (x + 1) < y * (x + 1) := Nat.mul_lt_mul_of_pos_right hxy (by omega)
-    have h2 : y * (x + 1) ≤ y * (y + 1) := Nat.mul_le_mul_left y (by omega)
-    exact lt_of_lt_of_le h1 h2
-  rcases lt_trichotomy a b with hlt | heq | hgt
-  · exact absurd h (ne_of_lt (hmono a b hlt))
-  · exact heq
-  · exact absurd h.symm (ne_of_lt (hmono b a hgt))
-
 private theorem largeEvenInLambda2_A (r f : ℕ) (hr : 1 ≤ r) (hf1 : 1 ≤ f)
     (hf2 : r = 1 → 2 ≤ f) :
     LargeEvenInLambda2 (⟨.A, r, f⟩ : LargeEvenLabel) :=
-  ⟨hf1, hr, hf2⟩
-
-private theorem largeEvenInLambda2_twA (r f : ℕ) (hr : 2 ≤ r) (hf1 : 1 ≤ f)
-    (hf2 : r = 2 → 2 ≤ f) :
-    LargeEvenInLambda2 (⟨.twA, r, f⟩ : LargeEvenLabel) :=
   ⟨hf1, hr, hf2⟩
 
 private theorem ggHasLabel_A {X : Type} [Group X] (r f : ℕ)
@@ -60,12 +44,6 @@ private theorem ggHasLabel_A {X : Type} [Group X] (r f : ℕ)
     GGHasLabel (⟨.A, r, f⟩ : LargeEvenLabel) X := by
   show LargeEvenRecipeLinear (r + 1) (2 ^ f) (fun R _ _ _ => Nonempty (X ≃* R))
   exact recipeLinear_of_statedClassicalModel h
-
-private theorem ggHasLabel_twA {X : Type} [Group X] (r f : ℕ)
-    (h : StatedClassicalModel X .PSU (r + 1) 2 f) :
-    GGHasLabel (⟨.twA, r, f⟩ : LargeEvenLabel) X := by
-  show LargeEvenRecipeUnitary (r + 1) (2 ^ f) (fun R _ _ _ => Nonempty (X ≃* R))
-  exact recipeUnitary_of_statedClassicalModel h
 
 theorem twistInner_of_splitFrame
     {τ : Tag} {L : Type} [Field L] {ν : ℕ}
@@ -301,7 +279,7 @@ private theorem label_twA_unitaryFrame
     rw [← h2, hfeq]
   refine ⟨⟨.twA, compRank (componentRoots (rootCharHom a) i), f⟩, rfl, rfl, h2f, ?_, ?_⟩
   · rw [hcr]
-    refine largeEvenInLambda2_twA (ν - 1) f (by omega) hf1 ?_
+    refine KG.kgt_largeEvenInLambda2_twA (ν - 1) f (by omega) hf1 ?_
     intro h
     have hν3 : ν = 3 := by omega
     have hf_ne1 : f ≠ 1 := by
@@ -316,7 +294,7 @@ private theorem label_twA_unitaryFrame
         .PSU (compRank (componentRoots (rootCharHom a) i) + 1) 2 f := by
       rw [hcr, Nat.sub_add_cancel (by omega : 1 ≤ ν)]
       exact hmodel
-    exact ggHasLabel_twA (compRank (componentRoots (rootCharHom a) i)) f hmodel'
+    exact KG.kgt_ggHasLabel_twA (compRank (componentRoots (rootCharHom a) i)) f hmodel'
 
 private theorem frameCases_tracked
     {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ} (S : LangSetup τ L p₀)
@@ -347,8 +325,8 @@ private theorem frameCases_tracked
   by_cases hr1 : compRank (componentRoots (rootCharHom a) i) = 1
   · exact Or.inl ⟨hr1, by rw [hA.2, hr1]⟩
   · have h2 : 2 ≤ compRank (componentRoots (rootCharHom a) i) := by omega
-    have hTp := rootDiagUnit_pow_eq_one_of_forall hap
-    have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
+    have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
+    have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
     obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ :=
       exists_frame_of_typeA_tag_T_of_prime g2LongA2Frame_proved S hp hpL hTp i h2 hA.2
     obtain ⟨hs0, hs, -⟩ := outer_componentOrbitLength_spec S hT i

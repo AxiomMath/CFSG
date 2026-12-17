@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.ParabolicRadicalSelfCentralizing
 public import CFSG.LieType.Chevalley.GraphFixedParabolicLevi
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -58,10 +59,6 @@ theorem fst_coords_eq_of_eq_mul
   have := congrFun hcc (Fin.castAdd k i)
   simpa only [Fin.append_left] using this
 
-theorem conj_mul_eq_mul_conj {G : Type*} [Group G] (d x y : G) :
-    d * (x * y) * d⁻¹ = (d * x * d⁻¹) * (d * y * d⁻¹) := by
-  group
-
 theorem rootDiagUnit_conj_list_prod
     {m : ℕ} (l : Fin τ.rank → Kˣ) (β : Fin m → Fin τ.rank → ℤ)
     (hβ : ∀ i, IsRoot τ (β i)) (c : Fin m → K) :
@@ -91,7 +88,7 @@ theorem permLattice_mem_parabolicRadicalRootsGe
     {J : Set (Fin t.foldedTag.rank)} {h : ℤ}
     {α : Fin t.tag.rank → ℤ} (hα : α ∈ parabolicRadicalRootsGe t.tag (t.orbitUnion J) h) :
     permLattice t.perm α ∈ parabolicRadicalRootsGe t.tag (t.orbitUnion J) h :=
-  ⟨permLattice_mem_parabolicRadicalRoots hα.1, by rw [height_permLattice]; exact hα.2⟩
+  ⟨permLattice_mem_parabolicRadicalRoots hα.1, by rw [ToralSign.height_permLattice]; exact hα.2⟩
 
 theorem mem_borelGroup_of_centralizes_graphFixed
     (σ : K ≃+* K) {J : Set (Fin t.foldedTag.rank)}
@@ -320,7 +317,7 @@ theorem torus_eq_one_of_centralizes_graphFixed
     have hy' : y = (List.ofFn fun i => pinnedX t.tag K (γ₁ i)
           ((rootChar l (γ₁ i) : K) * c₁ i)).prod *
         (List.ofFn fun i => pinnedX t.tag K (γ₂ i) ((rootChar l (γ₂ i) : K) * c₂ i)).prod := by
-      rw [hy, hz', conj_mul_eq_mul_conj, hd, rootDiagUnit_conj_list_prod l γ₁ hγ₁r,
+      rw [hy, hz', aux_conj_mul, hd, rootDiagUnit_conj_list_prod l γ₁ hγ₁r,
         rootDiagUnit_conj_list_prod l γ₂ hγ₂r]
     have heq := fst_coords_eq_of_eq_mul hT hTc γ₁ γ₂ hγ₂ hβinj hβpos c₁
       (fun i => (rootChar l (γ₁ i) : K) * c₁ i) c₂ (fun i => (rootChar l (γ₂ i) : K) * c₂ i) hnT
@@ -351,7 +348,7 @@ theorem torus_eq_one_of_centralizes_graphFixed
   have hl : l = 1 := funext fun i => by
     have h1 : φ (Pi.single i 1) = 0 := hle (Submodule.mem_top (x := Pi.single i 1))
     change Additive.ofMul (rootChar l (Pi.single i 1)) = 0 at h1
-    rw [rootChar_single] at h1
+    rw [RankThree.PartOne.KE.CTTorus.rootChar_single] at h1
     exact h1
   rw [hl, rootDiagUnit_one]
 

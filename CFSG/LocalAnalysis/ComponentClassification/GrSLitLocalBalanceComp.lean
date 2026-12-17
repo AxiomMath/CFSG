@@ -42,20 +42,7 @@ theorem subgroupOf_oddCore_centralizer_le (C : Subgroup G) (e : C) :
   · have h1 : Nat.card (O.subgroupOf C) ∣ Nat.card O := by
       rw [← Subgroup.card_map_of_injective C.subtype_injective, subgroupOf_map_subtype]
       exact Subgroup.card_dvd_of_le inf_le_left
-    exact (odd_card_map_pPrimeCore _).of_dvd_nat h1
-
-theorem eq_one_of_mul_self_of_mem_pPrimeCore {H : Type*} [Group H] [Finite H] {x : H}
-    (hx2 : x * x = 1) (hxO : x ∈ pPrimeCore 2 H) : x = 1 := by
-  have hdvd : orderOf x ∣ Nat.card (pPrimeCore 2 H) := by
-    rw [← Subgroup.orderOf_mk x hxO]
-    exact orderOf_dvd_natCard _
-  have hodd : Odd (orderOf x) :=
-    Nat.coprime_two_left.mp ((pPrimeCore_coprime_card (p := 2) (G := H)).coprime_dvd_right hdvd)
-  have h2 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two, hx2])
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
+    exact (UnbalancedGS.odd_card_map_pPrimeCore_two _).of_dvd_nat h1
 
 omit [Finite G] in
 theorem conjSub_map {H : Type*} [Group H] (φ : G →* H) (g : G) (L : Subgroup G) :
@@ -110,7 +97,7 @@ theorem commutator_deltaCore_le_of_isLocallyTwoBalanced {a : G} {J E : Subgroup 
   rw [← hJK'] at hK'
   set K : Subgroup (C ⧸ pPrimeCore 2 C) := JC.map π with hK
   have hinj : ∀ x ∈ EC, π x = 1 → x = 1 := fun x hx h1 =>
-    eq_one_of_mul_self_of_mem_pPrimeCore (hEC2 x hx) ((QuotientGroup.eq_one_iff x).mp h1)
+    GH74.GLS.Th2.Bal.eq_one_of_sq_of_mem_pPrimeCore (hEC2 x hx) ((QuotientGroup.eq_one_iff x).mp h1)
   have hF4 : Nat.card F = 4 := by
     have hbij : Function.Bijective (π.subgroupMap EC) := by
       refine ⟨?_, π.subgroupMap_surjective EC⟩

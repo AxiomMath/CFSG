@@ -6,6 +6,9 @@ public import CFSG.Quasithin.H13.NQBlockNormalizedCore
 public import CFSG.Quasithin.H13.NQRigidWitness
 public import CFSG.RankThree.GroupTheory.SteinbergBYAlphaTransport
 public import CFSG.LieType.SteinbergBRParabolicResidualImage
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -35,19 +38,6 @@ theorem exists_frattini_subgroupOf_equiv {H X : Subgroup G} (hXH : X ≤ H)
   obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective w
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective v
   rfl
-
-theorem characteristic_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    {C : Subgroup A} (hC : C.Characteristic) : (C.map e.toMonoidHom).Characteristic := by
-  rw [characteristic_iff_map_eq]
-  intro φ
-  have h := characteristic_iff_map_eq.mp hC ((e.trans φ).trans e.symm)
-  calc (C.map e.toMonoidHom).map φ.toMonoidHom
-      = ((C.map ((e.trans φ).trans e.symm).toMonoidHom).map e.toMonoidHom) := by
-        rw [Subgroup.map_map, Subgroup.map_map]
-        congr 1
-        ext x
-        simp
-    _ = C.map e.toMonoidHom := by rw [h]
 
 theorem pCoreOf_map_subtype {H : Subgroup G} (K : Subgroup H) :
     (CFSG.Open.pCoreOf 2 K).map H.subtype = CFSG.Open.pCoreOf 2 (K.map H.subtype) := by
@@ -99,7 +89,7 @@ theorem characteristic_normalizer_facts [IsSimpleGroup G] (hnab : ∃ a b : G, a
   have hCmap : (C.subgroupOf (pCoreOf 2 (X ⊔ T))).map (pCoreOf 2 (X ⊔ T)).subtype = C :=
     map_subgroupOf_eq_of_le hCR
   have hRC : normalizer (pCoreOf 2 (X ⊔ T) : Set G) ≤ normalizer (C : Set G) := by
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (C.subgroupOf (pCoreOf 2 (X ⊔ T)))
     rwa [hCmap] at h
   have hTN : T ≤ normalizer (C : Set G) := hTR.trans hRC
@@ -144,7 +134,7 @@ theorem coe_mem_normalizer_of_mem_normalizer_subgroupOf {K X : Subgroup G} (hXK 
     (k : normalizer ((X.subgroupOf K : Subgroup K) : Set K)) :
     ((k : K) : G) ∈ normalizer (X : Set G) := by
   have h := Subgroup.mem_map_of_mem K.subtype k.2
-  rw [map_subtype_normalizer_eq, map_subgroupOf_eq_of_le hXK] at h
+  rw [subgroup_normalizer_map, map_subgroupOf_eq_of_le hXK] at h
   exact h.2
 
 omit [Finite G] in
@@ -305,13 +295,13 @@ theorem char_normalizer_residual_in_G {T H L : Subgroup G}
         mem_subgroupOf]
       rfl
     rw [hmap]
-    exact characteristic_map_mulEquiv ψR.symm hCc
+    exact characteristic_map_equiv ψR.symm hCc
   obtain ⟨-, -, -, -, -, hXY', hXleY', hYA', -, -, -, -, -, hψ3, -, hAq', hAloc', -⟩ :=
     key (C.subgroupOf H) hC'R hC'c hC'1
   have hBmap : (L.subgroupOf H ⊓ normalizer ((C.subgroupOf H : Subgroup H) : Set H)).map
       H.subtype = L ⊓ normalizer (C : Set G) := by
     rw [Subgroup.map_inf _ _ _ H.subtype_injective, map_subgroupOf_eq_of_le hLH,
-      map_subtype_normalizer_eq, map_subgroupOf_eq_of_le hCH, ← inf_assoc,
+      subgroup_normalizer_map, map_subgroupOf_eq_of_le hCH, ← inf_assoc,
       inf_eq_left.mpr hLH]
   have hAmap : ((CFSG.perfectResidual ↥(L.subgroupOf H ⊓
       normalizer ((C.subgroupOf H : Subgroup H) : Set H))).map
@@ -320,7 +310,7 @@ theorem char_normalizer_residual_in_G {T H L : Subgroup G}
       (CFSG.perfectResidual ↥(L ⊓ normalizer (C : Set G))).map
         (L ⊓ normalizer (C : Set G)).subtype := by
     rw [CFSG.LieType.SteinbergBR.BlockPar.map_perfectResidual_subgroup]
-    exact CFSG.LieType.SteinbergBR.BlockPar.perfectResidual_map_subtype_congr hBmap
+    exact ComponentClassification.HarrisLit.perfectResidual_map_subtype_eq hBmap
   have hTmap : (T' : Subgroup H).map H.subtype = T := map_subgroupOf_eq_of_le hTH
   have hRH : CFSG.Open.pCoreOf 2 (X ⊔ T) ≤ H :=
     (Subgroup.map_subtype_le _).trans (sup_le hXH hTH)
@@ -334,7 +324,7 @@ theorem char_normalizer_residual_in_G {T H L : Subgroup G}
         Set H)).map H.subtype =
       L ⊓ normalizer (CFSG.Open.pCoreOf 2 (X ⊔ T) : Set G) := by
     rw [hRmap, Subgroup.map_inf _ _ _ H.subtype_injective, map_subgroupOf_eq_of_le hLH,
-      map_subtype_normalizer_eq, map_subgroupOf_eq_of_le hRH, ← inf_assoc,
+      subgroup_normalizer_map, map_subgroupOf_eq_of_le hRH, ← inf_assoc,
       inf_eq_left.mpr hLH]
   have hYmap : ((CFSG.perfectResidual ↥(L.subgroupOf H ⊓ normalizer
       (((CFSG.pCore 2 ↥(X.subgroupOf H ⊔ (T' : Subgroup H))).map
@@ -343,7 +333,7 @@ theorem char_normalizer_residual_in_G {T H L : Subgroup G}
             (T' : Subgroup H))).map (X.subgroupOf H ⊔ (T' : Subgroup H)).subtype :
               Subgroup H) : Set H)).subtype).map H.subtype = Y := by
     rw [CFSG.LieType.SteinbergBR.BlockPar.map_perfectResidual_subgroup]
-    exact CFSG.LieType.SteinbergBR.BlockPar.perfectResidual_map_subtype_congr hBYmap
+    exact ComponentClassification.HarrisLit.perfectResidual_map_subtype_eq hBYmap
   have hXmap : (X.subgroupOf H).map H.subtype = X := map_subgroupOf_eq_of_le hXH
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · have h1 := quasithinIsLocal_map_subtype hAloc'
@@ -400,7 +390,7 @@ theorem le_pCore_of_normal_of_isQuasisimple {K : Type*} [Group K] [Finite K]
   have hπ : Function.Surjective (QuotientGroup.mk' (CFSG.pCore 2 K)) :=
     QuotientGroup.mk'_surjective _
   have : (X.map (QuotientGroup.mk' (CFSG.pCore 2 K))).Normal := hXn.map _ hπ
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq
       (X.map (QuotientGroup.mk' (CFSG.pCore 2 K))) with hZ | hT
   · have h2 : ⁅X.map (QuotientGroup.mk' (CFSG.pCore 2 K)),
         Y.map (QuotientGroup.mk' (CFSG.pCore 2 K))⁆ = ⊥ :=
@@ -427,19 +417,10 @@ theorem le_pCore_of_normal_of_isQuasisimple {K : Type*} [Group K] [Finite K]
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_normalizer_subgroupOf_of_mem {K X : Subgroup G} {k : K}
-    (hk : (k : G) ∈ normalizer (X : Set G)) :
-    k ∈ normalizer ((X.subgroupOf K : Subgroup K) : Set K) := by
-  rw [mem_normalizer_iff] at hk ⊢
-  intro x
-  have h := hk x
-  simpa [mem_subgroupOf] using h
-
-omit [Finite G] in
 theorem le_normalizer_of_characteristic_subgroupOf {N K X : Subgroup G} (hKN : K ≤ N)
     (hKn : (K.subgroupOf N).Normal) (hXK : X ≤ K) (hXc : (X.subgroupOf K).Characteristic) :
     N ≤ normalizer (X : Set G) := by
-  have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
     (X.subgroupOf K)
   rw [map_subgroupOf_eq_of_le hXK] at h1
   exact ((Subgroup.normal_subgroupOf_iff_le_normalizer hKN).mp hKn).trans h1
@@ -500,7 +481,7 @@ theorem escaping_characteristic_normalizer_core (h39 : SQTKCLayerPerfectResidual
       have h2 := mem_normalizer_iff.mp (Subgroup.le_normalizer (hTN ht)) n
       simp only [mem_inf] at h1 h2 ⊢
       exact and_congr h1 h2
-    have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.perfectResidual ↥(L ⊓ NC))
     rw [hA]
     exact hTB.trans h
@@ -509,7 +490,7 @@ theorem escaping_characteristic_normalizer_core (h39 : SQTKCLayerPerfectResidual
   have hAl : A ∈ lFamily T := hAloc.2.1
   obtain ⟨KC, ⟨hKC, hAK⟩, huniq⟩ := existsUnique_cComp_of_lFamily h39 hloc hO2 hTs hANC hAl
   have hKn : (KC.subgroupOf NC).Normal := Vol2Native.lemma_1_2_4_normal hloc
-    Vol2Native.a37ForSQTKCat_proved Vol2.Ch10.SecA.a38ForSQTKCat_proved hO2 hTs hAl hAK hKC hTA
+    Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds hO2 hTs hAl hAK hKC hTA
   have hKNC : KC ≤ NC := le_of_mem_cComp hKC
   have hOKO : pCoreOf 2 KC ≤ pCoreOf 2 NC :=
     A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hKC)
@@ -518,7 +499,7 @@ theorem escaping_characteristic_normalizer_core (h39 : SQTKCLayerPerfectResidual
   have hXK : X ≤ KC := hXleY.trans hYK
   have hYX : Y ≤ normalizer (X : Set G) := (hYA.trans hAL).trans (hLH.trans hHX)
   have hYX' : Y.subgroupOf KC ≤ normalizer ((X.subgroupOf KC : Subgroup KC) : Set KC) :=
-    fun y hy => mem_normalizer_subgroupOf_of_mem (hYX (mem_subgroupOf.mp hy))
+    fun y hy => uc22pwex_mem_normalizer_subgroupOf (hYX (mem_subgroupOf.mp hy))
   let e₁ : X.subgroupOf KC ≃* X := subgroupOfEquivOfLe hXK
   let e₂ : X.subgroupOf KC ⧸ CFSG.pCore 2 (X.subgroupOf KC) ≃* X ⧸ CFSG.pCore 2 X :=
     QuotientGroup.congr _ _ e₁ (CFSG.pCore_map_iso 2 e₁)
@@ -543,7 +524,7 @@ theorem escaping_characteristic_normalizer_core (h39 : SQTKCLayerPerfectResidual
     have hexp' : Monoid.exponent (X.subgroupOf KC ⧸ CFSG.pCore 2 (X.subgroupOf KC)) = p :=
       (Monoid.exponent_eq_of_mulEquiv e₂).trans hexp
     have hrank' : CFSG.pRank p (X.subgroupOf KC ⧸ CFSG.pCore 2 (X.subgroupOf KC)) = 2 :=
-      (CFSG.QuasithinUnique.Setup.Campbell.pRank_eq_of_mulEquiv e₂ p).trans hrank
+      (pRank_congr_of_mulEquiv e₂ p).trans hrank
     obtain ⟨Θ, hΘ⟩ := exists_residual_subgroupOf_equiv hXK
     have hW' : Nat.card ((X.subgroupOf KC ⧸ CFSG.pCore 2 (X.subgroupOf KC)) ⧸
         frattini (X.subgroupOf KC ⧸ CFSG.pCore 2 (X.subgroupOf KC))) = p ^ 2 :=
@@ -588,7 +569,7 @@ theorem escaping_characteristic_normalizer_core (h39 : SQTKCLayerPerfectResidual
         exact hu'
     have hNX' : CFSG.pCore 2 ↥KC ≤ normalizer ((X.subgroupOf KC : Subgroup KC) : Set KC) := by
       intro k hk
-      apply mem_normalizer_subgroupOf_of_mem
+      apply uc22pwex_mem_normalizer_subgroupOf
       apply hOKX
       exact Subgroup.mem_map_of_mem KC.subtype hk
     obtain ⟨-, -, -, -, -, -, -, hXc, -⟩ :=

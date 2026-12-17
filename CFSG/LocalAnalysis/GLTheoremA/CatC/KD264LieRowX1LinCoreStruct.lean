@@ -10,18 +10,6 @@ open CFSG.Open
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
 
-theorem card_eq_pow_three {G : Type*} [Group G] [Finite G] {E : Subgroup G}
-    (hE : IsElemAbelian 3 E) :
-    ∃ k : ℕ, Nat.card E = 3 ^ k := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have hP : IsPGroup 3 E := by
-    intro g
-    refine ⟨1, ?_⟩
-    apply Subtype.ext
-    rw [pow_one]
-    exact hE.2 g.1 g.2
-  exact hP.exists_card_eq
-
 instance finite_linearEquiv_struct : Finite (V ≃ₗ[ZMod 2] V) := by
   have : Finite V := Module.finite_of_finite (ZMod 2)
   exact Finite.of_injective (fun e : V ≃ₗ[ZMod 2] V => (e : V → V))
@@ -40,7 +28,7 @@ theorem exists_struct (E : Subgroup (V ≃ₗ[ZMod 2] V)) [Fintype E] (hE : IsEl
       ∀ p : {i // Module.finrank (ZMod 2) (X i) = 2}, ∃ e ∈ E, ∀ q : {i // Module.finrank (ZMod 2) (X i) = 2},
         expo ρf X q.1 e = if q = p then 1 else 0 := by
   classical
-  obtain ⟨kE, hkE⟩ := card_eq_pow_three hE
+  obtain ⟨kE, hkE⟩ := HardMathSupport.Timmesfeld.Tables.T1b.exists_card_pow_of_isElemAbelian hE
   have hodd : Odd (Fintype.card E) := by
     rw [← Nat.card_eq_fintype_card, hkE]
     exact Odd.pow (by decide)

@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S136ab2
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S136ab6
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S136ab7
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S136abR
+import CFSG.Shared.Timmesfeld.Orders.Exceptional
 
 public section
 
@@ -76,7 +77,7 @@ theorem false_of_lie_simple_F4
   rcases ConfAB.three_dvd_or_isSz_of_a38Types ht with h3' | ⟨n, hSzn⟩
   · exact h3 h3'
   rcases hsimp with ⟨⟨ψ₀⟩⟩ | h3'
-  · exact hSz G T L V S hab K hK hn ⟨n, suzukiModel_of_mulEquiv ψ₀.symm hSzn⟩ hinner
+  · exact hSz G T L V S hab K hK hn ⟨n, EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv ψ₀.symm hSzn⟩ hinner
   · exact h3 h3'
 
 end Setting
@@ -107,7 +108,7 @@ theorem elim1366AB_of_F4
     have hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ := by
       have : IsSimpleGroup ↥K := hsimp
       have hs : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := ψ₀.isSimpleGroup
-      exact ConfAB.center_eq_bot_of_simple hq hs
+      exact GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hq hs
     have htwo : CaseABTwoList ↥K → False := fun h2 => by
       obtain ⟨X, Q, y, hconf⟩ := S.exists_conf1366_F4 h1222 h517 h37 h38 hK hinner
       exact not_conf1366_of_two hEven hD4 hTits hqs hsimp h2 hconf
@@ -166,14 +167,14 @@ theorem elim1366AB_of_F4
     have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hqs.2.1
     have hs : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := eZ.symm.isSimpleGroup
     have hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) :=
-      CFSG.LocalCores.isQuasisimple_of_mulEquiv eZ (isQuasisimple_of_simple hqs.2.2)
-    have hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ := ConfAB.center_eq_bot_of_simple hq hs
+      CFSG.LocalCores.isQuasisimple_of_mulEquiv eZ (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hqs.2.2)
+    have hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hq hs
     rcases hL34 with h | h
     · refine hlie hinner hq hZ (Or.inl (Or.inl ⟨2, Or.inr (Or.inl ⟨by norm_num, h⟩)⟩))
         ⟨2, Or.inr (Or.inl ⟨le_rfl, h⟩)⟩ (Or.inr (F134.three_dvd_card_of_statedPSL_three h))
     · refine hlie hinner hq hZ
         (Or.inl (Or.inl ⟨2, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨le_rfl, h⟩))))⟩))
         ⟨2, Or.inr (Or.inr (Or.inr (Or.inl ⟨le_rfl, h⟩)))⟩
-        (Or.inr (F134.three_dvd_card_of_g2_two h))
+        (Or.inr (F918V3T3.three_dvd_card_of_G2 h))
 
 end CFSG.Quasithin.H13.A5

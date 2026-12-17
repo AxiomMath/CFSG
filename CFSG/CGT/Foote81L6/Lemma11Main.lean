@@ -24,11 +24,11 @@ theorem exists_conj_Frep01_of_fix_d₁ {F : Subgroup G} (hF : IsE64 T F) {d₁ y
   obtain ⟨α, hα, r₀, hr₀, r₁, hr₁, rfl⟩ := (D.mem_E64_iff hF).1 hy
   rw [D.conj_decomp_B₁ hd₁ (mem_inf.1 hα).2 (mem_inf.1 hr₀).2] at hfix
   have hr₁' := D.eq_one_or_b₁_of_fix_E64 hF hd₁ hmove hr₁ (mul_left_cancel (mul_left_cancel hfix))
-  refine D.exists_conj_Frep01_of_mem rfl (mul_mem (mem_sup_left (mem_inf.1 hα).2)
-    (mem_sup_right (mul_mem (mem_sup_left (mem_inf.1 hr₀).2) ?_))) (hF.mul_self _ hy)
+  refine D.exists_conj_Frep01_of_mem rfl (mul_mem (Subgroup.mem_sup_left (mem_inf.1 hα).2)
+    (Subgroup.mem_sup_right (mul_mem (Subgroup.mem_sup_left (mem_inf.1 hr₀).2) ?_))) (hF.mul_self _ hy)
   rcases hr₁' with rfl | rfl
-  · exact mem_sup_right (one_mem _)
-  · exact mem_sup_right (mem_zpowers _)
+  · exact Subgroup.mem_sup_right (one_mem _)
+  · exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem exists_conj_Frep01_of_fix_d₀ {F : Subgroup G} (hF : IsE64 T F) {d₀ y : G}
     (hd₀ : d₀ ∈ D.B₀) (hmove : ∃ v ∈ F, d₀ * v * d₀⁻¹ ≠ v) (hy : y ∈ F)
@@ -50,8 +50,8 @@ theorem exists_conj_Frep01_of_fix_d₀ {F : Subgroup G} (hF : IsE64 T F) {d₀ y
       _ = α * ((D.s * r₁ * D.s⁻¹) * (D.s * r₀ * D.s⁻¹)) := by rw [hsA, hc]
   have hxmem : x ∈ D.A ⊔ (D.B₀ ⊔ zpowers D.b₁) := by
     rw [hxeq]
-    refine mul_mem (mem_sup_left hαA) (mem_sup_right (mul_mem (mem_sup_left
-      (D.conj_s_mem_B₀ hr₁B)) (mem_sup_right ?_)))
+    refine mul_mem (Subgroup.mem_sup_left hαA) (Subgroup.mem_sup_right (mul_mem (Subgroup.mem_sup_left
+      (D.conj_s_mem_B₀ hr₁B)) (Subgroup.mem_sup_right ?_)))
     rcases hr₀' with h' | h'
     · rw [h', mul_one, mul_inv_cancel]; exact one_mem _
     · rw [h', D.conj_s_b₀]; exact mem_zpowers _
@@ -147,7 +147,7 @@ theorem lemma11_of (hL3 : ∀ y ∈ D.Zab, IsConj D.a y → y = D.a)
     intro x F hF hxF hxa
     obtain ⟨n', hn'N, h, hhT, -, hn'eq⟩ := exists_normalizer_conj (T.subtype hTC)
       (Sylow.coe_subtype T hTC) le_rfl (IsPGroup.of_card hF.2.2)
-      (fun u hu v hv => TStruct.comm_of_mul_self hF.mul_self hu hv) hxF (hL5 F hF)
+      (fun u hu v hv => comm_of_sq hF.mul_self hu hv) hxF (hL5 F hF)
     have hha : h⁻¹ * D.a * h = D.a := by
       rw [mul_assoc, ← D.a_comm_T hhT, ← mul_assoc, inv_mul_cancel, one_mul]
     rw [hha] at hn'eq
@@ -160,7 +160,7 @@ theorem lemma11_of (hL3 : ∀ y ∈ D.Zab, IsConj D.a y → y = D.a)
         ((∃ h ∈ (T : Subgroup G), F = (D.Frep 0 1).map (MulAut.conj h).toMonoidHom) → False) := by
     intro x F hF hxN hxF hxa
     have : IsMulCommutative ↥F :=
-      ⟨⟨fun u v => Subtype.ext (TStruct.comm_of_mul_self hF.mul_self u.2 v.2)⟩⟩
+      ⟨⟨fun u v => Subtype.ext (comm_of_sq hF.mul_self u.2 v.2)⟩⟩
     have haF : D.a ∈ F := D.a_mem_E64 hF
     have hval : ∀ (gN : ↥(normalizer (F : Set G))) (v : ↥F),
         ((NBar.ρ F (NBar.π F gN) v : ↥F) : G) = gN * v * (gN : G)⁻¹ := NBar.ρ_π F
@@ -291,7 +291,7 @@ theorem lemma11_of (hL3 : ∀ y ∈ D.Zab, IsConj D.a y → y = D.a)
             h11s)
     ·
       refine ⟨?_, fun ⟨h, hh, hFh⟩ => hnF₂ h hh hFh⟩
-      obtain ⟨x₀, -, hx₀c, hx₀m⟩ := hSig w (mem_sup_left D.a_mem) ⟨_, hxmove⟩
+      obtain ⟨x₀, -, hx₀c, hx₀m⟩ := hSig w (Subgroup.mem_sup_left D.a_mem) ⟨_, hxmove⟩
       exact hnew₁ x₀ hx₀c hx₀m
   obtain ⟨x, hxT₁, hxa⟩ : ∃ x : G, x * D.a * x⁻¹ ∈ D.T₁ ∧ x * D.a * x⁻¹ ≠ D.a := by
     by_cases h : x * D.a * x⁻¹ ∈ D.T₁
@@ -356,7 +356,7 @@ theorem finalHalf_of (hcen : D.a ∈ center G)
         x' * a₁ * x'⁻¹ ∉ D.A := by
     intro x F hF hxF hxA
     obtain ⟨n', hn'N, h, hhT, hhF, hn'eq⟩ := exists_normalizer_conj SK hSK D.T₀_le_T
-      (IsPGroup.of_card hF.2.2) (fun u hu v hv => TStruct.comm_of_mul_self hF.mul_self hu hv)
+      (IsPGroup.of_card hF.2.2) (fun u hu v hv => comm_of_sq hF.mul_self hu hv)
       hxF (hL5 F hF)
     have hhA : h⁻¹ * a₁ * h ∈ D.A := by
       have := (mem_normalizer_iff.1 (D.T_le_normalizer_A (inv_mem hhT)) a₁).1 ha₁
@@ -397,7 +397,7 @@ theorem finalHalf_of (hcen : D.a ∈ center G)
           D.Astar = oddCent F) := by
     intro x F hF hxN hxF hxA
     have : IsMulCommutative ↥F :=
-      ⟨⟨fun u v => Subtype.ext (TStruct.comm_of_mul_self hF.mul_self u.2 v.2)⟩⟩
+      ⟨⟨fun u v => Subtype.ext (comm_of_sq hF.mul_self u.2 v.2)⟩⟩
     have hAF : D.A ≤ F := D.A_le_E64 rfl hF
     have haF : D.a ∈ F := hAF D.a_mem
     have hval : ∀ (gN : ↥(normalizer (F : Set G))) (v : ↥F),
@@ -522,13 +522,13 @@ theorem finalHalf_of (hcen : D.a ∈ center G)
         rw [hcore]
         exact sup_le (zpowers_le.2 ((hmemSt x₀).2 hcon.1)) (zpowers_le.2 ((hmemSt x₁).2 hcon.2))
       have hne : pPrimeCore 2 (NBar.Q F) ≠ ⊥ := fun h' => hOmove (h' ▸ bot_le)
-      have hx₀O : x₀ ∈ pPrimeCore 2 (NBar.Q F) := by rw [hcore]; exact mem_sup_left (mem_zpowers _)
+      have hx₀O : x₀ ∈ pPrimeCore 2 (NBar.Q F) := by rw [hcore]; exact Subgroup.mem_sup_left (mem_zpowers _)
       have hx₁O : x₁ ∈ pPrimeCore 2 (NBar.Q F) := by
-        rw [hcore]; exact mem_sup_right (mem_zpowers _)
+        rw [hcore]; exact Subgroup.mem_sup_right (mem_zpowers _)
       refine ⟨?_, fun hF₂ => ?_⟩
       · rcases hx01 with h₀ | h₁
-        · exact hnew x₀ (Normalizer.odd_orderOf_of_mem_pPrimeCore hx₀O) h₀ (Or.inl hc₀.symm)
-        · exact hnew x₁ (Normalizer.odd_orderOf_of_mem_pPrimeCore hx₁O) h₁ (Or.inr hc₁.symm)
+        · exact hnew x₀ (ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core hx₀O) h₀ (Or.inl hc₀.symm)
+        · exact hnew x₁ (ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core hx₁O) h₁ (Or.inr hc₁.symm)
       · obtain ⟨t', ht'N, ht'2, ht'T₁⟩ := D.exists_tprime rfl hF₂
         have h11 := hL11 hne t' ht'N ht'2 ht'T₁
         have ht'N' := (mem_inf.1 ht'N).2
@@ -560,7 +560,7 @@ theorem finalHalf_of (hcen : D.a ∈ center G)
           exact this.symm
     ·
       refine ⟨?_, fun ⟨h, hh, hFh⟩ => absurd hFh (hnF₂ h hh)⟩
-      obtain ⟨x₀, hx₀3, hx₀c, hx₀m⟩ := hSig w₁ (mem_sup_left ha₁) ⟨_, hxmove⟩
+      obtain ⟨x₀, hx₀3, hx₀c, hx₀m⟩ := hSig w₁ (Subgroup.mem_sup_left ha₁) ⟨_, hxmove⟩
       exact hnew x₀ (by rw [hx₀3]; decide) hx₀m (Or.inl hx₀c)
   have hx2 : g * a₁ * g⁻¹ * (g * a₁ * g⁻¹) = 1 := by
     calc g * a₁ * g⁻¹ * (g * a₁ * g⁻¹) = g * (a₁ * a₁) * g⁻¹ := by group

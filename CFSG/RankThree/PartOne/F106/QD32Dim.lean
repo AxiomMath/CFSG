@@ -12,10 +12,6 @@ open scoped commutatorElement
 
 attribute [local instance] qdFintypeD
 
-theorem qd32_Z_mul_self : qd32Z * qd32Z = 1 := by
-  have : qd32Z ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.mp (by rw [orderOf_qd32Z])
-  rwa [pow_two] at this
-
 theorem qd32_V_mul_self : qd32V * qd32V = 1 := by
   rw [qd32V, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_one, qd32_mk_eq_mk_iff]
   decide
@@ -248,7 +244,7 @@ theorem card_ge_pow_four_of_qd32 {V : Type} [Group V] [Finite V] {q : ℕ} (hq :
     by rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp qd32Z_mem_center g]
   refine card_ge_pow_four_of_relations hq hq2 hcomm hexp (f qd32Z) (f qd32V) (f (qd32U * qd32V))
     (f qd32I) (f qd32J) hZ1 ?_ ?_ (hc _) (hc _) (hc _) (hc _) ?_ ?_ ?_ ?_
-  · rw [← map_mul, qd32_Z_mul_self, map_one]
+  · rw [← map_mul, QD32Facts.qd32Z_mul_self, map_one]
   · rw [← map_mul, qd32_V_mul_self, map_one]
   · simpa only [map_mul] using congrArg f qd32_V_UV
   · simpa only [map_mul] using congrArg f qd32_I_J

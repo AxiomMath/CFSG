@@ -98,7 +98,7 @@ theorem solvRad_eq_map_solvableRadical [Finite G] (X : Subgroup G) :
     solvRad X = (CFSG.solvableRadical ↥X).map X.subtype := by
   apply le_antisymm
   · have h1 : (solvRad X).subgroupOf X ≤ CFSG.solvableRadical ↥X := by
-      refine A3.le_solvableRadical (solvRad_normal X) ?_
+      refine Timmesfeld.Bridge.le_solvableRadical' (solvRad_normal X) ?_
       have := solvRad_isSolvable X
       exact Group.isSolvable_of_isSolvable_injective
         (f := (Subgroup.subgroupOfEquivOfLe (solvRad_le X)).toMonoidHom)
@@ -177,3 +177,59 @@ theorem cComp_commutator_dichotomy_of_le [Finite G] {Y L X : Subgroup G} (hL : L
     rw [← hcomm, ← hconj, h2]
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem uc22p20e_comm_le_solvRad {X C C' : Subgroup G} (hC : C ∈ CFSG.Quasithin.cComp X)
+    (hC' : C' ∈ CFSG.Quasithin.cComp X) (hne : C ≠ C') :
+    ⁅C, C'⁆ ≤ CFSG.Quasithin.solvRad X := by
+  have hnormC' : CFSG.Quasithin.cCompSpan X ≤ normalizer (C' : Set G) :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer
+      (CFSG.Quasithin.cComp_normal_span_of_le hC').1).1
+      (CFSG.Quasithin.cComp_normal_span_of_le hC').2
+  rcases CFSG.Quasithin.cComp_commutator_dichotomy_of_le hC
+      (CFSG.Quasithin.le_of_mem_cComp hC') with ⟨h1, -⟩ | h2
+  · exact h1
+  · exfalso
+    have hle : ⁅C, C'⁆ ≤ C' := by
+      refine Subgroup.commutator_le.mpr fun c' hc' k' hk' => ?_
+      have hc'N := hnormC' (CFSG.Quasithin.le_cCompSpan hC hc')
+      have : c' * k' * c'⁻¹ ∈ C' := (Subgroup.mem_normalizer_iff.1 hc'N k').1 hk'
+      exact C'.mul_mem this (C'.inv_mem hk')
+    have hCle' : C ≤ C' := (CFSG.Quasithin.le_conjClosure C C').trans (h2 ▸ hle)
+    rcases eq_or_lt_of_le hCle' with heq | hlt
+    · exact hne heq
+    · exact CFSG.Quasithin.not_subnormal_of_mem_cComp hC' hlt
+        (CFSG.Quasithin.ne_bot_of_mem_cComp hC) (CFSG.Quasithin.perfect_of_mem_cComp hC)
+        (CFSG.Quasithin.subnormal_of_mem_cComp hC)
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.Quasithin.H13.NQTerm
+
+public theorem map_mem_cComp_of_isSolvable_ker {G G' : Type*} [Group G] [Group G'] [Finite G] [Finite G']
+    (η : G →* G') (hker : Group.IsSolvable η.ker) {X L : Subgroup G} (hL : L ∈ cComp X) :
+    L.map η ∈ cComp (X.map η) := by
+  have hLX : L ≤ X := le_of_mem_cComp hL
+  have hφk : Group.IsSolvable (η.subgroupMap X).ker := by
+    refine Group.isSolvable_of_isSolvable_injective (f := ((X.subtype.comp
+      (η.subgroupMap X).ker.subtype).codRestrict η.ker fun x =>
+        congrArg Subtype.val (MonoidHom.mem_ker.mp x.2))) fun x y hxy => ?_
+    have := congrArg Subtype.val hxy
+    exact Subtype.ext (Subtype.ext this)
+  have h2 := map_mem_cComp_top (η.subgroupMap X) (η.subgroupMap_surjective X) hφk
+    (subgroupOf_mem_cComp hL)
+  have h3 := map_subtype_mem_cComp h2
+  have heq : ((L.subgroupOf X).map (η.subgroupMap X)).map (X.map η).subtype = L.map η := by
+    rw [Subgroup.map_map]
+    have hc : (X.map η).subtype.comp (η.subgroupMap X) = η.comp X.subtype :=
+      MonoidHom.ext fun _ => rfl
+    rw [hc, ← Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le hLX]
+  rwa [heq] at h3
+
+end CFSG.Quasithin.H13.NQTerm

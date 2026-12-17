@@ -19,7 +19,7 @@ theorem k_SU3MinDegree_holds : K_SU3MinDegree := by
   obtain ⟨f, hf⟩ :=
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17.exists_nontrivial_repr_dMinDeg X
   have hker : f.ker ≤ Subgroup.center X := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hX.1
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hX.1
       f.ker with h | h
     · exact h
     · exfalso

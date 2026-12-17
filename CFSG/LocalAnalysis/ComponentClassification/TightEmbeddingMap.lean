@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,16 +14,6 @@ open Subgroup
 section OddKernel
 
 variable {H Q : Type*} [Group H] [Group Q] [Finite H] (f : H →* Q)
-
-omit [Finite H] in
-theorem card_map_mul_card_inf_ker (A : Subgroup H) :
-    Nat.card (A.map f) * Nat.card (f.ker ⊓ A : Subgroup H) = Nat.card A := by
-  rw [← relIndex_ker, relIndex, mul_comm]
-  have h := index_mul_card (f.ker.subgroupOf A)
-  have h2 : Nat.card (f.ker.subgroupOf A) = Nat.card (f.ker ⊓ A : Subgroup H) := by
-    rw [← card_map_of_injective A.subtype_injective, subgroupOf_map_subtype]
-  rw [← h2, mul_comm]
-  exact h
 
 omit [Finite H] in
 theorem eq_one_of_two_element_of_ker (hk : Odd (Nat.card f.ker)) {x : H} {k : ℕ}
@@ -62,16 +55,12 @@ open Subgroup CFSG.ComponentClassification.AschbacherTightEmbedding
 
 variable {H Q : Type*} [Group H] [Group Q] [Finite H] (f : H →* Q)
 
-theorem inf_eq_bot_of_isPGroup_of_odd {P K : Subgroup H} (hP : IsPGroup 2 P)
-    (hK : Odd (Nat.card K)) : P ⊓ K = ⊥ :=
-  two_subgroup_of_odd_eq_bot (P ⊓ K) K hP.to_inf_left hK inf_le_right
-
 theorem card_map_of_isPGroup (hk : Odd (Nat.card f.ker)) {P : Subgroup H} (hP : IsPGroup 2 P) :
     Nat.card (P.map f) = Nat.card P := by
-  have h := Asc76X.card_map_mul_card_inf_ker f P
+  have h := card_map_mul_card_ker_inf f P
   have hbot : f.ker ⊓ P = ⊥ := by
     rw [inf_comm]
-    exact inf_eq_bot_of_isPGroup_of_odd hP hk
+    exact RankThree.OddKernel.inf_eq_bot_of_odd hP hk
   rw [hbot, card_bot, mul_one] at h
   exact h
 
@@ -91,7 +80,7 @@ theorem tightlyEmbedded_map_of_odd_ker (hf : Function.Surjective f)
   have : Finite Q := Finite.of_surjective f hf
   refine ⟨?_, fun q hq => ?_⟩
   ·
-    have h := Asc76X.card_map_mul_card_inf_ker f X
+    have h := card_map_mul_card_ker_inf f X
     have hodd : Odd (Nat.card (f.ker ⊓ X : Subgroup H)) :=
       hk.of_dvd_nat (card_dvd_of_le inf_le_left)
     have heven := hX.1

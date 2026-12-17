@@ -8,6 +8,8 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.Loops
 import Mathlib.Tactic.IntervalCases
 public import Certificates.Data.CFSGNative.Fi22.Nfp
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -24,9 +26,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.PEnum CFSG.KS.TBfs CFSG.KS.PC CFSG.KS.TW
   CFSG.KS.Fi22S CFSG.KS.Fi22Cent CFSG.KS.Fi22N CFSG.Sporadic.Fi22.Native
   CFSG.Sporadic.Th.Native CFSG.Perm.Native
   CertificateChecks.KernelFi22S CertificateChecks.KernelFi22Cent
-
-theorem beq_nat (a b : Nat) : (a == b) = Nat.beq a b := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]
 
 theorem nfpBase_size : nfpBase.size = 6 := rfl
 
@@ -143,7 +142,7 @@ theorem foldr_countP (p : Nat → Bool) : ∀ l : List Nat,
 theorem relKey_eq {c v : Nat} {C : Table} (hC : ∀ x < 3510, ap C x = cK c x) (hv : v < 3510) :
     relKey c C v = relK c v := by
   unfold relKey relK
-  rw [Raw.Orb.nIf_eq, Raw.Orb.nIf_eq, hC v hv, beq_nat, beq_nat]
+  rw [CFSG.KC.SlpM.chk_nIf, CFSG.KC.SlpM.chk_nIf, hC v hv, CFSG.KC.NatBuckets.beqN, CFSG.KC.NatBuckets.beqN]
 
 theorem cand_eq {i : Nat} (hi1 : 1 ≤ i) (hi : i < 6) :
     candCount orbL tbN i = cntC i := by
@@ -185,7 +184,7 @@ theorem cand_eq {i : Nat} (hi1 : 1 ≤ i) (hi : i < 6) :
       rw [← ap_pts hk, ap, getElem!_pos _ k (by simp [tbfsRec]; exact hk)]
     rw [e]
     exact tabOf_ap hp hx
-  rw [ap_pts hk, Raw.Orb.strictB_eq, relKey_eq hcs hv', relKey_eq hcs hb.2, beq_nat]
+  rw [ap_pts hk, Raw.Orb.strictB_eq, relKey_eq hcs hv', relKey_eq hcs hb.2, CFSG.KC.NatBuckets.beqN]
 
 theorem candNAll (i : Nat) (hi1 : 1 ≤ i) (hi : i < 6) : candN i = true := by
   interval_cases i
@@ -353,8 +352,6 @@ theorem U_ap {i : Nat} (hi : i < 3510) :
   rw [(clos_eq (i := 6) (by norm_num) (by norm_num)).1]
   exact recon_ap i hi
 
-theorem compT_size (P Q : Table) : (compT 3510 P Q).size = 3510 := by simp [compT]
-
 theorem uConj_get {j : Nat} (hj : j < 6) {x : Nat} (hx : x < 3510) :
     UK (cK (NB j) (UK x)) = cK (UI j) x := by
   have h := Raw.Orb.allN_iff.1 (uConjAll j hj) x hx
@@ -366,7 +363,7 @@ theorem conj_tab {j : Nat} (hj : j < 6) :
       (compT 3510 tbN[j]! (reconTab (closTree tbN 6) tcN uImg[0]!)) = tcN[j]! := by
   have hT1 : TR 3510 (compT 3510 (reconTab (closTree tbN 6) tcN uImg[0]!)
       (compT 3510 tbN[j]! (reconTab (closTree tbN 6) tcN uImg[0]!))) (cK (UI j)) := by
-    refine ⟨compT_size _ _, fun x hx => ?_⟩
+    refine ⟨CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22Three.compT_size _ _, fun x hx => ?_⟩
     have u1 := uk_facts hx
     have hc := cK_lt (NB j) u1.1
     rw [ap_compT' _ _ hx, ap_compT' _ _ hx, U_ap hx, tb_get hj _ u1.1, LC, U_ap hc,
@@ -436,7 +433,7 @@ theorem invFix_of {f F : Nat → Nat} (hf : ∀ x < 3510, f x = F x) (hF : ∀ x
     refine Or.inl (not_allIn hq' ?_)
     rw [hf q hq', hf _ (hF q hq')]
     unfold KernelFi22S.sq at hne
-    rw [Raw.Orb.strictN_eq] at hne
+    rw [QMdlK.strictN_q] at hne
     simpa using hne
   · obtain ⟨x, hx, e⟩ := hasFix_spec h
     refine Or.inr (not_allIn hx ?_)
@@ -460,7 +457,7 @@ theorem ab_eq {k j : Nat} (hk : k < 1024) (hj : j < 128) :
   have t1 := (tab_TR (i := 1) (by norm_num) (by rw [c1]; exact hj)).2 x hx
   rw [t1.1, ((tab_TR (i := 0) (by norm_num) (by rw [c0]; exact hk)).2 _ t1.2).1]
   unfold gK
-  rw [Raw.Orb.strictN_eq]
+  rw [QMdlK.strictN_q]
 
 theorem leafNfp_ok {k j : Nat} (hk : k < 1024) (hj : j < 128) :
     leafNfp (tabK 0)[k]! (tabK 1)[j]! (reconTab (closTree tbN 6) tcN uImg[0]!) = true := by
@@ -470,7 +467,7 @@ theorem leafNfp_ok {k j : Nat} (hk : k < 1024) (hj : j < 128) :
   unfold nfpLeafK at hl
   simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at hl
   obtain ⟨l1, l2, l3⟩ := hl
-  have hGU : ∀ x < 3510, gU k j x = gK k j (UK x) := fun x _ => Raw.Orb.strictN_eq _ _
+  have hGU : ∀ x < 3510, gU k j x = gK k j (UK x) := fun x _ => QMdlK.strictN_q _ _
   have hGUlt : ∀ x < 3510, gU k j x < 3510 := fun x hx => by
     rw [hGU x hx]
     exact hG.lt (uk_facts hx).1
@@ -492,12 +489,12 @@ theorem nfp_ok : nfpChecks orbL 3 = true := by
   unfold nfpChecks
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-  · rw [CFSG.Sporadic.Th.allIn_eq_true]
+  · rw [PK.mth_allIn_iff]
     intro i hi1 hi
     exact (clos_eq hi1 hi).2
   · rw [(clos_eq (i := 6) (by norm_num) (by norm_num)).1]
     simp [tbfsRec, c6]
-  · rw [CFSG.Sporadic.Th.allIn_eq_true]
+  · rw [PK.mth_allIn_iff]
     intro i hi1 hi
     rw [beq_iff_eq, cand_eq hi1 hi, bounds_get hi]
     have h := candNAll i hi1 hi
@@ -523,7 +520,7 @@ theorem nfp_ok : nfpChecks orbL 3 = true := by
   · rw [TW.allIn_iff]
     intro j hj
     exact sift_ok (j := j) hj
-  · apply parAll_of
+  · apply CFSG.KC.VecK.parAll_of
     intro k hk
     change k < (tabK 0).size at hk
     rw [tabK_size (by norm_num), c0] at hk

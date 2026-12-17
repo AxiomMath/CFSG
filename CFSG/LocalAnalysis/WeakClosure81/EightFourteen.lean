@@ -19,7 +19,7 @@ theorem Sit813.commute_oTwoMod_uGrp {V H T A L K : Subgroup G} {i : ℕ}
     (h : Sit813 V H T i A L K) (hNV : oTwoMod (cGrp H T) K ≤ centralizer (V : Set G))
     {n u : G} (hn : n ∈ oTwoMod (cGrp H T) K) (hu : u ∈ uGrp V K) : n * u = u * n := by
   have hKN : K ≤ normalizer (oTwoMod (cGrp H T) K : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer oTwoMod_le_self).mp h.oTwoMod_normal
+    (Subgroup.normal_subgroupOf_iff_le_normalizer oTwoMod_le).mp h.oTwoMod_normal
   have hle : uGrp V K ≤ centralizer ({n} : Set G) := by
     refine conjClosure_le fun k hk x hx => ?_
     rw [Subgroup.mem_centralizer_iff]
@@ -40,7 +40,7 @@ theorem Sit813.commute_oTwoMod_u1Grp {V H T A L K : Subgroup G} {i : ℕ}
     (hNV1 : oTwoMod (cGrp H T) K ≤ centralizer (v1Grp V H T A K : Set G))
     {n u : G} (hn : n ∈ oTwoMod (cGrp H T) K) (hu : u ∈ u1Grp V H T A K) : n * u = u * n := by
   have hKN : K ≤ normalizer (oTwoMod (cGrp H T) K : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer oTwoMod_le_self).mp h.oTwoMod_normal
+    (Subgroup.normal_subgroupOf_iff_le_normalizer oTwoMod_le).mp h.oTwoMod_normal
   have hle : u1Grp V H T A K ≤ centralizer ({n} : Set G) := by
     refine conjClosure_le fun k hk x hx => ?_
     rw [Subgroup.mem_centralizer_iff]
@@ -70,7 +70,7 @@ theorem Sit813.rGrp_le_centralizer_u1Grp {V H T A L K : Subgroup G} {i : ℕ}
     (hNV1 : oTwoMod (cGrp H T) K ≤ centralizer (v1Grp V H T A K : Set G)) :
     rGrp H T K ≤ centralizer (u1Grp V H T A K : Set G) := by
   intro t ht
-  obtain ⟨-, -, htN⟩ := Sit813.mem_rGrp_iff.mp ht
+  obtain ⟨-, -, htN⟩ := mem_rGrp_iff.mp ht
   have htS : t ∈ sGrp H T A K := (le_sup_left : rGrp H T K ≤ sGrp H T A K) ht
   have hle : u1Grp V H T A K ≤ centralizer ({t} : Set G) := by
     refine conjClosure_le fun k hk x hx => ?_
@@ -196,7 +196,7 @@ private theorem Sit813.v1Grp_ne_bot {V H T A L K : Subgroup G} {i : ℕ}
 private theorem Sit813.cenTMod_mem_rGrp {V H T A L K : Subgroup G} {i : ℕ}
     (h : Sit813 V H T i A L K) {t : G} (ht : t ∈ cenTMod (cGrp H T) L T) :
     t ∈ rGrp H T K := by
-  refine Sit813.mem_rGrp_iff.mpr ⟨ht.1, ?_, ?_⟩
+  refine mem_rGrp_iff.mpr ⟨ht.1, ?_, ?_⟩
   · refine Subgroup.mem_normalizer_fintype fun k hk => ?_
     have h1 : t * k * t⁻¹ * k⁻¹ ∈ cGrp H T := ht.2 k (h.concl813.sub_L hk)
     have h2 : (t * k * t⁻¹ * k⁻¹) * k ∈ K := K.mul_mem (h.concl813.ge_C h1) hk
@@ -204,17 +204,7 @@ private theorem Sit813.cenTMod_mem_rGrp {V H T A L K : Subgroup G} {i : ℕ}
     rw [h3]
     exact h2
   · intro k hk
-    exact le_oTwoMod_self h.concl813.ge_C h.cGrp_normal (ht.2 k (h.concl813.sub_L hk))
-
-private theorem Sit813.exists_decomp_not_mem_oTwoMod {V H T A L K : Subgroup G} {i : ℕ}
-    (h : Sit813 V H T i A L K) :
-    ∃ x₀ ∈ A, ∃ k₀ ∈ K, ∃ t ∈ cenTMod (cGrp H T) L T,
-      (k₀ * t)⁻¹ * x₀ ∈ cGrp H T ∧ k₀ ∉ oTwoMod (cGrp H T) K := by
-  have hb := h.concl813.b_not_le
-  push Not at hb
-  obtain ⟨x₀, hx₀, hx₀'⟩ := hb
-  obtain ⟨k₀, hk₀, t, ht, hc⟩ := h.concl813.a_le x₀ hx₀
-  exact ⟨x₀, hx₀, k₀, hk₀, t, ht, hc, fun hk₀N => hx₀' k₀ hk₀N t ht hc⟩
+    exact le_oTwoMod h.concl813.ge_C h.cGrp_normal (ht.2 k (h.concl813.sub_L hk))
 
 private theorem Sit813.inf_centralizer_u1Grp_eq_oTwoMod {V H T A L K : Subgroup G} {i : ℕ}
     (h : Sit813 V H T i A L K)
@@ -223,7 +213,7 @@ private theorem Sit813.inf_centralizer_u1Grp_eq_oTwoMod {V H T A L K : Subgroup 
   set E : Subgroup G := u1Grp V H T A K with hEdef
   set D : Subgroup G := K ⊓ centralizer (E : Set G) with hDdef
   have hND : oTwoMod (cGrp H T) K ≤ D :=
-    le_inf oTwoMod_le_self (h.oTwoMod_le_centralizer_u1Grp hNV1)
+    le_inf oTwoMod_le (h.oTwoMod_le_centralizer_u1Grp hNV1)
   have hDK : D ≤ K := inf_le_left
   have key : ∀ k ∈ K, ∀ x ∈ centralizer (E : Set G), k * x * k⁻¹ ∈ centralizer (E : Set G) := by
     intro k hk x hx
@@ -281,7 +271,7 @@ private theorem Sit813.centralizer_A_u1Grp_eq_bot {V H T A L K : Subgroup G} {i 
     intro e he
     have htE : t ∈ centralizer (E : Set G) := h.rGrp_le_centralizer_u1Grp hNV1 htR
     have hcE : (k₀ * t)⁻¹ * x₀ ∈ centralizer (E : Set G) :=
-      (h.oTwoMod_le_centralizer_u1Grp hNV1) (le_oTwoMod_self h.concl813.ge_C h.cGrp_normal hcC)
+      (h.oTwoMod_le_centralizer_u1Grp hNV1) (le_oTwoMod h.concl813.ge_C h.cGrp_normal hcC)
     have ht' : t * e * t⁻¹ = e := by
       rw [show t * e = e * t from (Subgroup.mem_centralizer_iff.mp htE e he).symm]; group
     have hc' : ((k₀ * t)⁻¹ * x₀) * e * ((k₀ * t)⁻¹ * x₀)⁻¹ = e := by
@@ -631,7 +621,7 @@ theorem Sit813.exists_klein_setting {V H T A L K : Subgroup G} {i : ℕ} (h : Si
     have hstar : ∀ t ∈ rGrp H T K, ∀ k ∈ K, ∀ x ∈ V1,
         t * (k * x * k⁻¹) * t⁻¹ = k * (t * x * t⁻¹) * k⁻¹ := by
       intro t ht k hk x hx
-      obtain ⟨-, -, htN⟩ := Sit813.mem_rGrp_iff.mp ht
+      obtain ⟨-, -, htN⟩ := mem_rGrp_iff.mp ht
       have htS : t ∈ sGrp H T A K := (le_sup_left : rGrp H T K ≤ sGrp H T A K) ht
       have hxt : t * x * t⁻¹ = x := by
         rw [Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hx).2 t htS]; group

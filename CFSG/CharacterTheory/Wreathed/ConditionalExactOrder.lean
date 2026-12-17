@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.ConditionalExactOrderPrincipal
 public import CFSG.CharacterTheory.Wreathed.ConditionalExplicitPrincipalOrder
 public import CFSG.LocalAnalysis.RankTwoShapes.Homocyclic.ExponentTwo
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -101,11 +102,11 @@ theorem conditional_exact_group_order_with_original_odd_factors_of_localHyp
     positivity
   obtain ⟨ideal, hmax, hchar⟩ := CFSG.RankTwoShapes.exists_maximal_ideal_residue_two
   obtain ⟨basisG⟩ := finiteIrreducibleCharacterBasis_exists (G := G)
-  obtain ⟨principalG, hprincipalG⟩ := finiteIrreducibleCharacterBasis_exists_principal_label basisG
+  obtain ⟨principalG, hprincipalG⟩ := FiveKernel.exists_principal_label basisG
   obtain ⟨basisH⟩ := finiteIrreducibleCharacterBasis_exists (G := centralizerOddCoreQuotient n S e)
-  obtain ⟨principalH, hprincipalH⟩ := finiteIrreducibleCharacterBasis_exists_principal_label basisH
+  obtain ⟨principalH, hprincipalH⟩ := FiveKernel.exists_principal_label basisH
   obtain ⟨basisN⟩ := finiteIrreducibleCharacterBasis_exists (G := involutionCentralizer n S e)
-  obtain ⟨principalN, hprincipalN⟩ := finiteIrreducibleCharacterBasis_exists_principal_label basisN
+  obtain ⟨principalN, hprincipalN⟩ := FiveKernel.exists_principal_label basisN
   let _ : Fintype F := Fintype.ofFinite F
   obtain ⟨-, hyex, hyall⟩ := (conditional_explicit_global_principal_order_identity_of_localHyp n hn
     S e p f hp hpodd hf hloc ideal basisG principalG hprincipalG basisH principalH hprincipalH

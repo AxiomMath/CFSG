@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.GLnTwoSplitting.CanonicalLift
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -106,7 +108,7 @@ theorem IsCanonical.conj {e₀ : E} {ψ : Dual (ZMod 2) E} {hψ : ψ e₀ = 0} {
           exact hh')
       (fun w => by
         have := hgψ (X.π h w)
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
           at this
         rw [map_mul, map_mul, map_inv, mul_apply_eq_comp, mul_apply_eq_comp]
         exact this)
@@ -155,7 +157,7 @@ theorem IsCanonical.mul_self_eq (hE : 6 ≤ finrank (ZMod 2) E) {e₀ : E} {ψ �
     rw [hh, ← hσψ]
     rfl
   have hc := (ha.conj hhe₀ (by
-    rw [LinearMap.comp_apply, LinearEquiv.coe_coe, (LinearEquiv.symm_apply_eq _).2 hhe₀.symm,
+    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, (LinearEquiv.symm_apply_eq _).2 hhe₀.symm,
       hψ])).congr hform hψ'
   obtain ⟨w, hw, hbw⟩ := hb.eqMod (by omega) hc
   obtain ⟨w₁, hw₁, ha₁⟩ := X.sq_mem_of_π_eq_transvection (by omega) hψ ha.1
@@ -211,7 +213,7 @@ theorem IsCanonical.mul_self (hE : 6 ≤ finrank (ZMod 2) E) {e₀ : E} (he₀ :
     {ψ : Dual (ZMod 2) E} {hψ : ψ e₀ = 0} (hψ0 : ψ ≠ 0) {a : G} (ha : X.IsCanonical hψ a) :
     a * a = 1 := by
   obtain ⟨w, hw, haw⟩ := X.sq_mem_of_π_eq_transvection (by omega) hψ ha.1
-  obtain hw0 | hwe := mem_span_singleton_iff_two.1 hw
+  obtain hw0 | hwe := mem_span_singleton_iff.1 hw
   · rw [haw, hw0, X.ι_zero]
   exfalso
   rw [hwe] at haw
@@ -271,7 +273,7 @@ theorem transvection_ne_one {e₀ : E} (he₀ : e₀ ≠ 0) {ψ : Dual (ZMod 2) 
     by_contra! h'
     exact hψ0 (LinearMap.ext h')
   have := congrArg (fun σ : E ≃ₗ[ZMod 2] E => σ u) h
-  simp only [transvection_apply, zmod_two_eq_one_of_ne_zero hu, one_smul] at this
+  simp only [transvection_apply, zmod_two_eq_one hu, one_smul] at this
   exact he₀ (by simpa using this)
 
 variable (X) in
@@ -334,7 +336,7 @@ theorem conj_mem_canonicalGroup {h g : G} (hh : X.π h e₀ = e₀)
   rcases hg with ⟨w, hw, rfl⟩ | ⟨ψ, hψ, hψ0, hg⟩
   · exact Or.inl ⟨w, hw, by rw [one_mul, X.conj, apply_eq_of_mem_span hh hw]⟩
   · have hψ' : (ψ ∘ₗ ((X.π h).symm : E →ₗ[ZMod 2] E)) e₀ = 0 := by
-      rw [LinearMap.comp_apply, LinearEquiv.coe_coe, (LinearEquiv.symm_apply_eq _).2 hh.symm, hψ]
+      rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, (LinearEquiv.symm_apply_eq _).2 hh.symm, hψ]
     refine Or.inr ⟨_, hψ', fun h0 => hψ0 (LinearMap.ext fun w => ?_), hg.conj hh hψ'⟩
     have := congrArg (fun φ : Dual (ZMod 2) E => φ (X.π h w)) h0
     simpa using this

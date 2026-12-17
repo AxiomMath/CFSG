@@ -22,11 +22,6 @@ namespace E6Gen
     !RootOps.isRootB Tag.E6 (γ + -β)
 
 
-theorem not_isRoot_of_isRootB {v : Fin Tag.E6.rank → ℤ} (h : RootOps.isRootB Tag.E6 v = false) :
-    ¬ IsRoot Tag.E6 v := fun hr => by
-  rw [← RootOps.isRootB_iff, h] at hr
-  exact Bool.false_ne_true hr
-
 theorem commute_of_orthB (F : Type) [Field F] {γ β : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ)
     (hβ : IsRoot Tag.E6 β) (h : orthB γ β = true) :
     ∀ x ∈ rootSubgroup Tag.E6 F γ,
@@ -74,7 +69,7 @@ theorem exists_inverter_data_adjoint_mem (F : Type) [Field F] [Finite F] (h3 : (
   · rw [mul_inv_eq_iff_eq_mul]
     exact (hcomm i j hij u e).eq
   · obtain ⟨hroot, -⟩ := fourRootsCheck
-    rw [hψ, ← range_rootSL2_of_isRoot (RootOps.isRootB_iff.1 (hroot i))]
+    rw [hψ, ← ComponentClassification.ExcSelector.range_rootSL2_eq (RootOps.isRootB_iff.1 (hroot i))]
     exact MonoidHom.mem_range.2 ⟨e, rfl⟩
 
 theorem mem_pairCentralizing_of_orthB (F : Type) [Field F]

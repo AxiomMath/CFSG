@@ -35,7 +35,7 @@ theorem d4_fixedData_graphOne {K : Type} [Field K] [Finite K] [CharP K 3]
   have hchar : CharP K₃ 3 :=
     charP_of_injective_algebraMap (algebraMap K K₃).injective 3
   have : Finite (graphFixedRootGroup TwistTag.D4 K₃ Fr.toRingHom) :=
-    finite_graphFixedRootGroup_D4 Fr
+    Bal207.Fam3D42.finite_graphFixedRootGroup Fr
   have hφfix : FixedData3 (fixSubgroup φ) :=
     fixedData3_trialityD4_three hf hK₃ Fr hFr φ hφ3 hφo
   have hinjA : Function.Injective (baseChangeAdj (algebraMap K K₃)) := fun u u' h =>
@@ -60,6 +60,6 @@ theorem d4_fixedData_graphOne {K : Type} [Field K] [Finite K] [CharP K 3]
   refine FixedData3.of_map_injective ι' hι' ?_
   rw [hmap]
   exact FixedData3.map_injective (graphFixedInclusion K₃ Fr)
-    (graphFixedInclusion_injective' K₃ Fr) hφfix
+    (LocalTwoBalance.Cross.graphFixedInclusion_injective K₃ Fr) hφfix
 
 end CFSG.HardMathSupport.Dickson.DefCharOuter.Export

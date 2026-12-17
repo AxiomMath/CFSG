@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.AS62SemData
 public import Mathlib.GroupTheory.FreeGroup.Basic
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -77,11 +79,6 @@ theorem app_permCode_lt (p : Equiv.Perm (Fin 5)) (i : ℕ) (hi : i < 4) :
   simp only at this
   rw [this]
   exact (p _).isLt
-
-theorem lift_mk_cons {α H : Type*} [Group H] (f : α → H) (a : α × Bool) (w : List (α × Bool)) :
-    FreeGroup.lift f (FreeGroup.mk (a :: w)) =
-      cond a.2 (f a.1) (f a.1)⁻¹ * FreeGroup.lift f (FreeGroup.mk w) := by
-  simp only [FreeGroup.lift_mk, List.map_cons, List.prod_cons]
 
 end Sem
 
@@ -221,7 +218,7 @@ theorem exists_vOf {v : G} (hv : v ∈ F.V) : ∃ c, c < 16 ∧ F.vOf c = v := b
   | mul x y _ _ hx hy =>
     obtain ⟨c, hc, rfl⟩ := hx
     obtain ⟨d, hd, rfl⟩ := hy
-    exact ⟨c ^^^ d, xor_lt_16 hc hd, (F.vOf_mul hc d).symm⟩
+    exact ⟨c ^^^ d, xor_lt_sixteen hc hd, (F.vOf_mul hc d).symm⟩
   | inv x _ hx =>
     obtain ⟨c, hc, rfl⟩ := hx
     exact ⟨c, hc, (F.vOf_inv hc).symm⟩
@@ -285,7 +282,7 @@ theorem rep_mul {h₁ h₂ : G} {d₁ d₂ : ℕ × ℕ} (h1 : F.Rep h₁ d₁) 
   obtain ⟨hc₁, a₁, rfl, rfl⟩ := h1
   obtain ⟨hc₂, a₂, rfl, rfl⟩ := h2
   have hlt : actN (permCode (F.σ a₁)) c₂ < 16 := actN_lt (app_permCode_lt _) _
-  refine ⟨xor_lt_16 hc₁ hlt, a₁ * a₂, by rw [map_mul, ← compN_permCode]; rfl, ?_⟩
+  refine ⟨xor_lt_sixteen hc₁ hlt, a₁ * a₂, by rw [map_mul, ← compN_permCode]; rfl, ?_⟩
   show F.vOf c₁ * a₁ * (F.vOf c₂ * a₂) = F.vOf (c₁ ^^^ actN (permCode (F.σ a₁)) c₂) * ↑(a₁ * a₂)
   rw [← F.vOf_mul hc₁, ← F.conj_vOf, Subgroup.coe_mul]
   group
@@ -359,7 +356,7 @@ theorem rep_lift {n : ℕ} {gens : Fin n → G} {gd : Fin n → ℕ × ℕ}
     rw [show FreeGroup.mk ([] : List (Fin n × Bool)) = 1 from rfl, map_one]
     exact F.rep_one
   | cons a w ih =>
-    rw [Sem.lift_mk_cons, semEval_cons]
+    rw [lift_mk_cons, semEval_cons]
     obtain ⟨i, b⟩ := a
     cases b
     · exact F.rep_mul (F.rep_inv (hg i)) ih

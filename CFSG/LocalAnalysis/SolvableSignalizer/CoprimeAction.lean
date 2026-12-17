@@ -186,7 +186,7 @@ theorem iInf_invariant_isHallSubgroup_largest
       simpa [conjugate] using hP.map_mulAut (MulAut.conj c⁻¹)
     have hk' : k ∈ conjugate P c :=
       (memR k).mp hk _ hP'hall (hPi.map_conj fun a => by rw [map_inv, hcC a])
-    rwa [mem_conjugate_iff] at hk'
+    rwa [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hk'
   · intro U hUi hUπ hUnorm x hx
     obtain ⟨P, hPhall, hPi, hUP⟩ :=
       exists_isHallSubgroup_isInvariant_le p hp hA α hcop hsol π hpπ U hUi hUπ
@@ -197,10 +197,10 @@ theorem iInf_invariant_isHallSubgroup_largest
         hPi hQinv
     have hUc_eq : conjugate U c = U := by
       refine le_antisymm (fun y hy => ?_) fun y hy => ?_
-      · rw [mem_conjugate_iff] at hy
+      · rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hy
         have h := Subgroup.le_normalizer_iff.mp hUnorm c⁻¹ (inv_mem hcC) (c * y * c⁻¹) hy
         simpa [mul_assoc] using h
-      · rw [mem_conjugate_iff]
+      · rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
         exact Subgroup.le_normalizer_iff.mp hUnorm c hcC y hy
     have hle : U ≤ Q := by
       rw [← hUc_eq, ← hcQ]

@@ -39,7 +39,7 @@ theorem finRotate_pow_self : finRotate p ^ p = 1 := by
   · show finRotate 1 ^ 1 = 1
     exact Subsingleton.elim _ _
   · have h := (isCycle_finRotate (n := n)).orderOf
-    rw [support_finRotate, Finset.card_univ, Fintype.card_fin] at h
+    rw [supportFinset_finRotate, Finset.card_univ, Fintype.card_fin] at h
     have h1 := pow_orderOf_eq_one (finRotate (n + 2))
     rwa [h] at h1
 

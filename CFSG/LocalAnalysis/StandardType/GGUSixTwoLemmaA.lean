@@ -5,6 +5,8 @@ public import CFSG.Open.LocalVocabulary
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.ClassicalGroups.PCoreSection
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -431,20 +433,6 @@ theorem normal_sup_of_le_normalizer {G : Type*} [Group G] [Finite G] {p : ℕ}
   rw [Subgroup.comap_map_eq, hπ, QuotientGroup.ker_mk', sup_comm] at hfinal
   exact hfinal
 
-theorem mul_conj_commute {G : Type*} [Group G] {x y e : G}
-    (hx : x * e = e * x) (hy : y * e = e * y) :
-    (x * y * x⁻¹) * e = e * (x * y * x⁻¹) := by
-  have hx' : x⁻¹ * e = e * x⁻¹ := by
-    have h := congrArg (fun z => x⁻¹ * z * x⁻¹) hx
-    simpa [mul_assoc] using h.symm
-  calc x * y * x⁻¹ * e = x * y * (x⁻¹ * e) := by group
-    _ = x * y * (e * x⁻¹) := by rw [hx']
-    _ = x * (y * e) * x⁻¹ := by group
-    _ = x * (e * y) * x⁻¹ := by rw [hy]
-    _ = x * e * y * x⁻¹ := by group
-    _ = e * x * y * x⁻¹ := by rw [hx]
-    _ = e * (x * y * x⁻¹) := by group
-
 theorem odd_card_of_le_centralizer_threeA {G : Type*} [Group G] [Finite G]
     (hG : IsCharTwoType G) [Finite K] (hK : Nat.card K = 4) {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
     {L : Subgroup G} (φ : L →* LargeEvenProj (LargeEvenSUGroup (Fin 6) K (2 ^ 1)))
@@ -630,7 +618,7 @@ theorem odd_card_of_le_centralizer_threeA {G : Type*} [Group G] [Finite G]
     exact le_sup_left.trans (le_of_eq heq)
   have hYQ : pCoreOf 2 (Subgroup.normalizer (X : Set G)) ⊓ Subgroup.centralizer {e} ≤
       pCoreOf 2 (Subgroup.centralizer {e} ⊓ Subgroup.normalizer (X : Set G)) := by
-    refine CFSG.ClassicalGroups.PCoreSection.le_pCoreOf ?_ ?_ ?_
+    refine ASVolI.ChH.le_pCoreOf_of_isPGroup_normal ?_ ?_ ?_
     · intro y hy
       exact Subgroup.mem_inf.mpr ⟨hy.2, pCoreOf_le 2 _ hy.1⟩
     · intro x hx y hy
@@ -677,7 +665,7 @@ theorem odd_card_of_le_centralizer_threeA {G : Type*} [Group G] [Finite G]
   have hYXle : pCoreOf 2 (Subgroup.normalizer (X : Set G)) ≤ X :=
     le_of_centralizer_le_of_threeA_of_surjective hK hω φ hφ hker he3 heL he hLX hLY hYX hY3 hYCeX
   have hXleY : X ≤ pCoreOf 2 (Subgroup.normalizer (X : Set G)) := by
-    refine CFSG.ClassicalGroups.PCoreSection.le_pCoreOf ?_ ?_ hX2
+    refine ASVolI.ChH.le_pCoreOf_of_isPGroup_normal ?_ ?_ hX2
     · exact Subgroup.le_normalizer
     · intro x hx y hy
       exact (Subgroup.mem_normalizer_iff.mp hx y).mp hy

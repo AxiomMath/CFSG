@@ -3,6 +3,8 @@ module
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -33,35 +35,33 @@ section CharTwo
 
 variable [CharP K 2] (s : K)
 
-theorem two_eq_zero' : (2 : K) = 0 := CharP.cast_eq_zero K 2
-
 theorem cc : fc ⬝ᵥ fc = (1 : K) := by
-  have h2 := two_eq_zero' (K := K)
+  have h2 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := K)
   simp [fc, dotProduct, Fin.sum_univ_three]
   linear_combination h2
 
 theorem cu : fc ⬝ᵥ fu s = 0 := by
-  have h2 := two_eq_zero' (K := K)
+  have h2 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := K)
   simp [fc, fu, dotProduct, Fin.sum_univ_three]
   linear_combination (1 + s) * h2
 
 theorem cv : fc ⬝ᵥ fv s = 0 := by
-  have h2 := two_eq_zero' (K := K)
+  have h2 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := K)
   simp [fc, fv, dotProduct, Fin.sum_univ_three]
   linear_combination (1 + s) * h2
 
 theorem uu : fu s ⬝ᵥ fu s = 0 := by
-  have h2 := two_eq_zero' (K := K)
+  have h2 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := K)
   simp [fu, dotProduct, Fin.sum_univ_three]
   linear_combination (1 + s + s ^ 2) * h2
 
 theorem vv : fv s ⬝ᵥ fv s = 0 := by
-  have h2 := two_eq_zero' (K := K)
+  have h2 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := K)
   simp [fv, dotProduct, Fin.sum_univ_three]
   linear_combination (1 + s + s ^ 2) * h2
 
 theorem uv : fu s ⬝ᵥ fv s = 1 := by
-  have h2 := two_eq_zero' (K := K)
+  have h2 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := K)
   simp [fu, fv, dotProduct, Fin.sum_univ_three]
   linear_combination (s + s ^ 2) * h2
 
@@ -72,7 +72,7 @@ theorem uc : fu s ⬝ᵥ fc = 0 := by rw [dotProduct_comm]; exact cu s
 theorem vu : fv s ⬝ᵥ fu s = 1 := by rw [dotProduct_comm]; exact uv s
 
 theorem complete : e0 + e1 s + e2 s = (1 : Matrix (Fin 3) (Fin 3) K) := by
-  have h2 := two_eq_zero' (K := K)
+  have h2 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := K)
   ext i j
   fin_cases i <;> fin_cases j <;> simp [e0, e1, e2, fc, fu, fv] <;>
     first | linear_combination h2 | linear_combination (1 + s) * h2 |
@@ -166,7 +166,7 @@ theorem wm_sq : wm s * wm s = (1 : Matrix (Fin 3) (Fin 3) K) := by
 
 theorem tm_map (σ : K →+* K) (hσ : σ s = 1 + s) (x y z : K) :
     (tm s x y z).map σ = tm s (σ x) (σ z) (σ y) := by
-  have h2 := two_eq_zero' (K := K)
+  have h2 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := K)
   have hs2 : (1 : K) + (1 + s) = s := by linear_combination h2
   ext i j
   fin_cases i <;> fin_cases j <;> simp [tm, e0, e1, e2, fc, fu, fv, hσ, hs2] <;> ring

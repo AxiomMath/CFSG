@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.I22_7Rk
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -19,9 +21,9 @@ theorem eq_bot_of_centralizes {K : Type} [Group K] [Finite K] {q : ℕ} (hq : q.
     obtain ⟨-, hsub, hqs⟩ := (CFSG.isComponent_iff_open L).mp hL
     have hJsub : CFSG.Open.IsSubnormal (L.map W.subtype) ⊤ := by
       have hWn : W.Normal := by rw [hW]; infer_instance
-      have h1 := i227rk_isSubnormal_map W.subtype hsub
+      have h1 := IsSubnormal.map W.subtype hsub
       rw [Subgroup.map_top, Subgroup.range_subtype] at h1
-      exact i227rk_isSubnormal_trans h1
+      exact IsSubnormal.trans h1
         (CFSG.Open.IsSubnormal.step le_top inferInstance (CFSG.Open.IsSubnormal.refl ⊤))
     exact hnc _ (Subgroup.map_subtype_le L) hJsub
       (i227rk_isQuasisimple_map W.subtype W.subtype_injective hqs)
@@ -59,7 +61,7 @@ theorem coreIn_eq_top_of_rank_three {K : Type} [Group K] [Finite K] {q : ℕ} (h
     coreIn q 3 Q ⊤ = ⊤ ∧ 3 ≤ CFSG.Open.pRank q (Q ⊓ W) := by
   have : Fact q.Prime := ⟨hq⟩
   set V : Subgroup K := (CFSG.pCore q ↥W).map W.subtype with hV
-  have hVn : V.Normal := i227rk_normal_map W (CFSG.pCore q ↥W)
+  have hVn : V.Normal := normal_map_subtype_of_characteristic W (CFSG.pCore q ↥W)
   have hVp : IsPGroup q V :=
     (CFSG.pCore_isPGroup (p := q) (G := W)).of_equiv
       ((CFSG.pCore q ↥W).equivMapOfInjective W.subtype W.subtype_injective)

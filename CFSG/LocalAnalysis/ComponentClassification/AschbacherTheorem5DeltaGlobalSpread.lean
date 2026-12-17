@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalBasic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalFiveStar
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -85,7 +86,7 @@ theorem le_rightConjugate_of_spread (hC : Counterexample G D r Abar)
       _ = 1 := by rw [h]; group
   have hnotX : ∀ y₁ ∈ Y₁, ∀ y ∈ Y, y ≠ 1 → y₁⁻¹ * y * y₁ ∉ X := by
     intro y₁ hy₁ y hy hy1 hX
-    have h1 := hasType_unique hC (twoElt_of_mem hK2 (hmemK y₁ hy₁ y hy)) (hne1 y₁ y hy1)
+    have h1 := hasType_unique hC (Quasithin.St84.Setup.exists_pow_two_of_mem hK2 (hmemK y₁ hy₁ y hy)) (hne1 y₁ y hy1)
       (htype y₁ hy₁ y hy hy1) (htX _ hX (hne1 y₁ y hy1))
     exact hdistX y₁ hy₁ h1
   let Φ : Y₁ × {y : Y // y ≠ 1} → {k : K // (k : G) ∉ X} := fun p =>
@@ -100,7 +101,7 @@ theorem le_rightConjugate_of_spread (hC : Counterexample G D r Abar)
     have h1 := htype y₁ y₁.2 y y.2 hy1
     have h2 := htype y₁' y₁'.2 y' y'.2 hy1'
     rw [← heq'] at h2
-    have h3 := hasType_unique hC (twoElt_of_mem hK2 (hmemK y₁ y₁.2 y y.2)) (hne1 _ _ hy1) h1 h2
+    have h3 := hasType_unique hC (Quasithin.St84.Setup.exists_pow_two_of_mem hK2 (hmemK y₁ y₁.2 y y.2)) (hne1 _ _ hy1) h1 h2
     have h4 : y₁ = y₁' := Subtype.ext (hdist y₁ y₁.2 y₁' y₁'.2 h3)
     subst h4
     have h5 : (y : G) = y' := by
@@ -137,7 +138,7 @@ theorem le_rightConjugate_of_spread (hC : Counterexample G D r Abar)
   have hτ₀ : κY * y₁₀ * κZ⁻¹ ∈ Subgroup.normalizer (D : Set G) := by
     have h1 := htype y₁₀ y₁₀.2 y₀ y₀.2 hy₀1
     rw [hz₀eq] at h1
-    exact hasType_unique hC (twoElt_of_mem hK2 (hZK hz₀)) hz₀1' h1 (htZ z₀ hz₀ hz₀1')
+    exact hasType_unique hC (Quasithin.St84.Setup.exists_pow_two_of_mem hK2 (hZK hz₀)) hz₀1' h1 (htZ z₀ hz₀ hz₀1')
   refine ⟨y₁₀, y₁₀.2, fun z hz => ?_⟩
   by_cases hz1 : z = 1
   · rw [hz1]
@@ -149,7 +150,7 @@ theorem le_rightConjugate_of_spread (hC : Counterexample G D r Abar)
   have hτ : κY * y₁ * κZ⁻¹ ∈ Subgroup.normalizer (D : Set G) := by
     have h1 := htype y₁ y₁.2 y y.2 hy1
     rw [hzeq] at h1
-    exact hasType_unique hC (twoElt_of_mem hK2 (hZK hz)) hz1 h1 (htZ z hz hz1)
+    exact hasType_unique hC (Quasithin.St84.Setup.exists_pow_two_of_mem hK2 (hZK hz)) hz1 h1 (htZ z hz hz1)
   have hy₁eq : y₁ = y₁₀ := by
     refine Subtype.ext (hdist y₁ y₁.2 y₁₀ y₁₀.2 ?_)
     have : κY * y₁ * (κY * y₁₀)⁻¹ = (κY * y₁ * κZ⁻¹) * (κY * y₁₀ * κZ⁻¹)⁻¹ := by group

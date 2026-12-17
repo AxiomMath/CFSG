@@ -6,6 +6,7 @@ import CFSG.GroupTheory.SylowIntersectionControl.AltCore.TransitiveCase
 import CFSG.GroupTheory.SylowIntersectionControl.IsolatedCore
 import CFSG.GroupTheory.SylowIntersectionControl.IsolatedTransfer
 public import CFSG.GroupTheory.SylowIntersectionControl.AltCore.PartBAlt
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -65,7 +66,7 @@ theorem exists_goodY_alt_of_isRadical (hn : 7 ≤ n) (hn2 : ∀ m : ℕ, n ≠ 2
     obtain ⟨Y, hY, hMY, hHY⟩ := exists_goodY_alt_of_not_mem_fixSet hn hn2 hH hrad hHL hiso he hx₀
     obtain ⟨hMN, hNM, x, hxM, hxH, hx2⟩ := restrSub_section_alt hH hrad he
     refine ⟨Y, hY, _, le_sup_right, sup_le hMN hHN, ?_, two_dvd_relIndex_of_sq_mem le_sup_right
-      (sup_le (hMN.trans inf_le_left) le_normalizer) (mem_sup_left hxM) hxH hx2, sup_le hMY hHY⟩
+      (sup_le (hMN.trans inf_le_left) le_normalizer) (Subgroup.mem_sup_left hxM) hxH hx2, sup_le hMY hHY⟩
     exact ((normal_subgroupOf_iff_le_normalizer (sup_le hMN hHN)).mpr
       (le_normalizer_sup' hNM inf_le_left)).isSubnormal
   · push Not at hex
@@ -135,10 +136,10 @@ theorem exists_goodY_alt_of_not_isRadical (hn : 7 ≤ n) (hn2 : ∀ m : ℕ, n �
       normalizer (H : Set (Perm (Fin n))) := by
     refine le_antisymm (sup_le inf_le_left hKN) fun g hg => ?_
     by_cases hgL : g ∈ alternatingGroup (Fin n)
-    · exact mem_sup_left (mem_inf.mpr ⟨hg, hgL⟩)
+    · exact Subgroup.mem_sup_left (mem_inf.mpr ⟨hg, hgL⟩)
     · have hgk : g * k⁻¹ ∈ normalizer (H : Set (Perm (Fin n))) ⊓ alternatingGroup (Fin n) :=
         mem_inf.mpr ⟨mul_mem hg (inv_mem (hKN hkK)), mul_inv_mem_alternatingGroup hgL hkL⟩
-      simpa using mul_mem (mem_sup_left hgk) (mem_sup_right hkK)
+      simpa using mul_mem (Subgroup.mem_sup_left hgk) (Subgroup.mem_sup_right hkK)
   have hinf : (normalizer (H : Set (Perm (Fin n))) ⊓ alternatingGroup (Fin n)) ⊓ (P ⊔ H) = H := by
     rw [inf_comm, ← inf_assoc, inf_eq_left.mpr hKN, hKL]
   have hiso' : IsPIsolatedOver 2 (normalizer ((P ⊔ H : Subgroup (Perm (Fin n))) :
@@ -147,7 +148,7 @@ theorem exists_goodY_alt_of_not_isRadical (hn : 7 ≤ n) (hn2 : ∀ m : ℕ, n �
     exact (isPIsolatedOver_sup_iff hK (inf_le_left.trans (hNK ▸ le_rfl))).mpr
       (by rw [hinf]; exact hiso)
   obtain ⟨Y, hY, hYa⟩ := exists_goodY_sym hn hn2 hK hiso'
-  exact ⟨Y, hY, fun a ha ha2 => hYa a (hNK ▸ (mem_inf.mp ha).1) (mem_sup_right ha2)⟩
+  exact ⟨Y, hY, fun a ha ha2 => hYa a (hNK ▸ (mem_inf.mp ha).1) (Subgroup.mem_sup_right ha2)⟩
 
 theorem exists_goodY_alt (hn : 7 ≤ n) (hn2 : ∀ m : ℕ, n ≠ 2 ^ m + 1) (hH : IsPGroup 2 H)
     (hHL : H ≤ alternatingGroup (Fin n))

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.KLC.TwF4Torus
 public import CFSG.RankThree.PartOne.KLC.TwistedTorusRank
+import CFSG.Mathlib.RingTheory.Coprime.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -105,7 +108,7 @@ omit [CharP L 2] [IsAlgClosed L] in
 theorem rootChar_expTuple1 (ξ : Lˣ) (U v : Fin ReeTag.F4.tag.rank → ℤ) :
     rootChar (expTuple1 ξ U) v = ξ ^ (∑ i, U i * v i) := by
   simp only [rootChar, expTuple1, ← zpow_mul]
-  rw [KLR.prod_zpow_eq_zpow_sum]
+  rw [prodZpowSum]
 
 theorem exists_hom_twisted_rank1_aux (hF : IsReeFrob a F) (w : WeylGroup ReeTag.F4.tag) {m : ℕ}
     (Wm : Matrix (Fin ReeTag.F4.tag.rank) (Fin ReeTag.F4.tag.rank) ℤ)

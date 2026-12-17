@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 import CFSG.Walter.AStar.Basic
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverDihedral
 import CFSG.Adapters.SpecialLinearPerfect
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -61,7 +62,7 @@ theorem r95_char_seven_of_section {Q : Type} [Group Q] [Finite Q]
     have hge : 4 ≤ 2 ^ (m - 1) := by
       have hm2 : 2 ≤ m - 1 := by omega
       calc 4 = 2 ^ 2 := by norm_num
-        _ ≤ 2 ^ (m - 1) := pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 2) hm2
+        _ ≤ 2 ^ (m - 1) := pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 2) hm2
     omega
   ·
     have hpodd : Odd p := hp.odd_of_ne_two h2

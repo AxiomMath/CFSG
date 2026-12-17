@@ -19,10 +19,10 @@ theorem a6Safe_of_eq_map {G H S : Type*} [Group G] [Group H] [Group S] {M : Subg
     (e : G ≃* H) (hS : IsQuasisimple S) (f : S →* H) (hq : IsQuasisimple f.range)
     (hM : M = f.range.map e.symm.toMonoidHom) (h : A6Safe S) : A6Safe M := by
   have hker : f.ker ≤ center S := by
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hS
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hS
       (Subgroup.Normal.isSubnormal (MonoidHom.normal_ker f)) with h' | h'
     · exfalso
-      apply ne_bot_of_isQuasisimple hq
+      apply LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq
       rw [eq_bot_iff]
       rintro _ ⟨x, rfl⟩
       exact Subgroup.mem_bot.mpr (MonoidHom.mem_ker.mp (h' ▸ Subgroup.mem_top x))
@@ -40,7 +40,7 @@ theorem a6Safe_of_quotient_lieModel
   rintro ⟨eA⟩
   exfalso
   obtain ⟨h1, h2, -⟩ := lieModel_of_a6 ⟨eA⟩ hadm hp2
-    (LieType.CurtisTits.lieModel_of_mulEquiv eTot.symm hY)
+    (Blueprint.LieModel.of_mulEquiv eTot.symm hY)
   exact hne ⟨h1, h2⟩
 
 open LocalAnalysis.ComponentInitial CatalogueBOrthogonal in
@@ -75,7 +75,7 @@ theorem orthogonal_split_four_component_a6 {K W : Type} [Field K] [Finite K]
   have hodd : Odd (Nat.card K) := by rw [hK]; exact (hp.eq_two_or_odd'.resolve_left hp2).pow
   have hK2 : Nat.card K ≠ 2 := fun h => absurd (h ▸ hodd) (by decide)
   by_cases hK3 : Nat.card K = 3
-  · have := ((CatalogueBOrthogonalLowDimensionFrontiers.orthogonal_four_split_p_components_frontier
+  · have := ((CatalogueBOrthogonalFourSplitComponents.orthogonal_four_split_actual_p_component_verification
       hodd Q hQ hdim hS).2 hK3).1
     exact (not_isComponent_of_isSolvable hM).elim
   obtain ⟨-, e', -, -, hsup, hq₁, hq₂, hn₁, hn₂, -, hperf, -⟩ :=

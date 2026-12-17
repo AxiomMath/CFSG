@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.E27.SporE81Sound
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Core
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -35,7 +36,7 @@ theorem dvd_card_centralizer_of_e81Check (D : E81Data) (hD : e81Check D = true)
     rw [← Sylow.coe_smul, hg] at h2
     have h3 : g * s * g⁻¹ ∈ T := by simpa [MulAut.conj_apply] using h2
     exact h3
-  rw [← card_centralizer_conj g s]
+  rw [← natCard_centralizer_conj g s]
   set s' := g * s * g⁻¹ with hs'def
   have hs'o : orderOf s' = 3 := by
     have := (MulAut.conj g : J ≃* J).orderOf_eq s

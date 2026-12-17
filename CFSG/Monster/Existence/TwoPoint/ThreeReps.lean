@@ -21,8 +21,6 @@ public import CFSG.Monster.B.TwoA.Par3.MainBase
 public import CFSG.Monster.B.TwoA.Sp8.GenActionHom
 public meta import CFSG.Open.MonsterY443Defs
 public import CFSG.Open.MonsterY443Defs
-public import CFSG.Sporadic.Co1Base
-public meta import CFSG.Sporadic.Co1Base
 public import CFSG.Sporadic.Th.F2Spec
 public meta import CFSG.Sporadic.Th.F2Spec
 
@@ -111,13 +109,10 @@ theorem check_cubeA :
     wordLin (wordMonoA ++ wordMonoA ++ wordMonoA) = 1 :=
   Certificates.certificate6091.2.2.1
 
-theorem check_traceA : permTraceCheck permMonoA 783 = true :=
-  Certificates.certificate6091.2.2.2.1
-
 theorem trace_wordMonoA :
     LinearMap.trace ℚ SpaceB
       ((wordLin wordMonoA : SpaceB ≃ₗ[ℚ] SpaceB) : SpaceB →ₗ[ℚ] SpaceB) = 783 := by
-  have h := trace_wordLin_perm valid_permMonoA check_traceA
+  have h := trace_wordLin_perm valid_permMonoA CertificateChecks.Batch6091.traceA
   exact_mod_cast h
 
 theorem conj_relA :
@@ -158,13 +153,10 @@ theorem check_cubeC :
     wordLin (wordMonoC ++ wordMonoC ++ wordMonoC) = 1 :=
   Certificates.certificate6091.2.2.2.2.2.2.1
 
-theorem check_traceC : permTraceCheck permMonoC 0 = true :=
-  Certificates.certificate6091.2.2.2.2.2.2.2
-
 theorem trace_wordMonoC :
     LinearMap.trace ℚ SpaceB
       ((wordLin wordMonoC : SpaceB ≃ₗ[ℚ] SpaceB) : SpaceB →ₗ[ℚ] SpaceB) = 0 := by
-  have h := trace_wordLin_perm valid_permMonoC check_traceC
+  have h := trace_wordLin_perm valid_permMonoC CertificateChecks.Batch6091.traceC
   exact_mod_cast h
 
 theorem conj_relC :

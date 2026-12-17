@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearSplit
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135Ctx
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,43 +16,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 open CFSG.Blueprint (LieModel)
 open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement Pointwise
-
-private theorem w183_commutator_mul_center {G : Type} [Group G] {z z' a b : G}
-    (hz : z ∈ Subgroup.center G) (hz' : z' ∈ Subgroup.center G) :
-    ⁅a * z, b * z'⁆ = ⁅a, b⁆ := by
-  have hz1 : ⁅z, b * z'⁆ = 1 :=
-    Commute.commutator_eq ((Subgroup.mem_center_iff.mp hz (b * z')).symm)
-  have hz2 : ⁅a, z'⁆ = 1 :=
-    Commute.commutator_eq (Subgroup.mem_center_iff.mp hz' a)
-  rw [commutatorElement_mul_left_eq_conj_mul, hz1,
-    commutatorElement_mul_right_eq_mul_conj, hz2]
-  group
-
-private theorem w183_center_specialLinear_four_eq_bot {K : Type} [Field K] [Fintype K]
-    (hK : Fintype.card K = 4) :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 4) K) = ⊥ := by
-  classical
-  rw [Subgroup.eq_bot_iff_forall]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have hr0 : r ≠ 0 := by
-    intro h0
-    rw [h0, zero_pow (by norm_num : (4 : ℕ) ≠ 0)] at hr
-    exact zero_ne_one hr
-  have hr3 : r ^ 3 = 1 := by
-    have h := FiniteField.pow_card_sub_one_eq_one r hr0
-    rwa [hK] at h
-  have hr1 : r = 1 := by
-    have h : r ^ 4 = r := by
-      calc r ^ 4 = r ^ 3 * r := by ring
-        _ = 1 * r := by rw [hr3]
-        _ = r := one_mul r
-    rw [hr] at h
-    exact h.symm
-  apply Subtype.ext
-  rw [← hrA, hr1]
-  simp
 
 theorem exists_mulEquiv_specialLinear_four_of_lieModel
     {W : Type} [CommGroup W]
@@ -75,7 +40,7 @@ theorem exists_mulEquiv_specialLinear_four_of_lieModel
   have : CharP K 2 := charP_of_card_eq_prime_pow (p := 2) (f := 2) (by
     rw [← Nat.card_eq_fintype_card, hKcard])
   have hcenter : Subgroup.center (Matrix.SpecialLinearGroup (Fin 4) K) = ⊥ :=
-    w183_center_specialLinear_four_eq_bot hK4
+    center_specialLinear_eq_bot_of_card_four hK4
   have hScalSub : (StatedScalars (Fin 4) K).subgroupOf (StatedSL 4 K) = ⊥ := by
     rw [← map_center_eq_statedScalars 4 K, hcenter, Subgroup.map_bot]
   have ebot : StatedProj (StatedSL 4 K) ≃* ↥(StatedSL 4 K) :=
@@ -128,10 +93,5 @@ theorem exists_mulEquiv_specialLinear_four_of_lieModel
     hsurj.comp (specialLinearGroupEquivStatedSL 4 K).surjective
   exact ⟨K, hKfield, Fintype.ofFinite K, inferInstance, hK4,
     ⟨MulEquiv.ofBijective s' ⟨hinj, hsurj'⟩⟩⟩
-
-theorem center_specialLinear_eq_bot_of_card_four {K : Type} [Field K] [Fintype K]
-    (hK : Fintype.card K = 4) :
-    Subgroup.center (Matrix.SpecialLinearGroup (Fin 4) K) = ⊥ :=
-  w183_center_specialLinear_four_eq_bot hK
 
 end CFSG.LocalAnalysis.WeakClosure81

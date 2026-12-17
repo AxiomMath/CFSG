@@ -1,13 +1,14 @@
 
 module
 
-public import Certificates.Certificate8024Base
 
 public import Certificates.Data.CFSGNative.SectionRank.J4Local
 public import CFSG.Blueprint.NativeSporadic
 import CFSG.Certificates.Kernel.OpsF2KCubQSound
 import Certificates.Kernel.LocalComp.J4CubQ
 import all CFSG.Blueprint.NativeSporadic
+public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
+public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF2
 
 public section
 

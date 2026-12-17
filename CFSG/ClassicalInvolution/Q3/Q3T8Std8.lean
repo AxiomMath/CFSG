@@ -135,7 +135,7 @@ theorem c27_setup_proved : C27_setup := by
   intro G _ _ _ Ω K hs hnt _ z hz J hJ t ht
   have hΩ : HypOmegaMod Ω := hs.hyp
   obtain ⟨S, R, T, W, hR, hT, hW⟩ := CFSG.ClassicalInvolution.Asc77.c27_setupE hs.mem hJ
-    (fun hM hR hRM => Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hM hR hRM)
+    (fun hM hR hRM => AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hM hR hRM)
     (fun S => (l6_9_proved G Ω hΩ S).1)
   exact ⟨S, R, T, W,
     { stand := hs, noTwins := hnt, hz := hz, hJ := hJ, ht := ht, hR := hR, hT := hT, hW := hW }⟩
@@ -144,3 +144,26 @@ end Asc77
 end
 
 end CFSG.ClassicalInvolution.Q3.Q3T8
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.LY4
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Disconnected
+open CFSG.ClassicalInvolution.Asc77
+open scoped commutatorElement
+set_option autoImplicit false
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G} {J : Subgroup G} {S : Sylow 2 G} {R : Subgroup G} {T : Subgroup G} {W : Subgroup G} {z : G} {t : G}
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.Q3AM.layerCentralizer_conjSub_eq (hs : Std8 Ω K J S R T W z t) {M : Subgroup G} {a : G}
+    (hM : M ∈ Ω) (ha : IsUniqueInvolution M a) :
+    ∀ g ∈ Subgroup.centralizer ({a} : Set G), conjSub g M = M := by
+  have hΩ : HypOmegaMod Ω := hs.stand.hyp
+  have hnt : ∀ M ∈ Ω, ∀ M' ∈ twinSet Ω M, M' = M := fun M hM =>
+    T8.noTwins_of_mem hΩ.conjInvariant hs.stand.trans hs.noTwins hM
+  exact fun g hg => mem_normalizer_iff_conjSub_eq.mp
+    (T8.centralizer_le_normalizer_of_noTwins hΩ.conjInvariant hM (hnt M hM) ha hg)
+
+end CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.LY4

@@ -3,6 +3,11 @@ module
 public import CFSG.CharacterTheory.Wreathed.CyclingAbelianQuotientOddControlSupport
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -58,7 +63,7 @@ theorem four_group_cycling_with_abelian_centralizer_quotient_controls_odd_subgro
     commutator_mem_of_cycling T hxT hx1 (hTA.trans (hAH.trans hHR₀)) (hHA hgH) (hHR₀ hgH) hgT
       (hg x hxT hx1) hxcomm
   have hTA2 : IsPGroup 2 (T.subgroupOf A) := IsPGroup.of_card (n := 2) (by
-    rw [Semidihedral.Local.card_subgroupOf_eq, inf_eq_left.mpr hTA, hT4]; norm_num)
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hTA, hT4]; norm_num)
   have hAcop : ¬ 2 ∣ Nat.card (pPrimeCore 2 A) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp pPrimeCore_coprime_card
   have hcentA : (Subgroup.centralizer ((T.subgroupOf A : Subgroup A) : Set A)).map
@@ -82,7 +87,7 @@ theorem four_group_cycling_with_abelian_centralizer_quotient_controls_odd_subgro
       (Subgroup.centralizer ((T.subgroupOf A : Subgroup A) : Set A))
     rw [hcentA, Subgroup.comap_top, QuotientGroup.ker_mk'] at h
     have h2 := congrArg (Subgroup.map A.subtype) h
-    rw [Subgroup.map_sup, Semidihedral.Local.centralizer_subgroupOf_eq hTA,
+    rw [Subgroup.map_sup, StandardSubgroupAPI.centralizer_subgroupOf hTA,
       Subgroup.subgroupOf_map_subtype, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h2
     rw [sup_comm]
     exact h2.symm
@@ -94,16 +99,16 @@ theorem four_group_cycling_with_abelian_centralizer_quotient_controls_odd_subgro
       (Subgroup.centralizer (T : Set G)).subtype).subgroupOf A ≤ pPrimeCore 2 A :=
     subgroupOf_le_pPrimeCore_of_sup_eq 2 (M := Subgroup.centralizer (T : Set G) ⊓ A)
       inf_le_right le_rfl hAB
-      (fun m hm => Semidihedral.Local.mem_normalizer_map_of_normal _ hm.1) hDcop
+      (fun m hm => mem_normalizer_map_of_normal _ hm.1) hDcop
   have hTC : T ≤ Subgroup.centralizer (T : Set G) := fun t ht =>
     Subgroup.mem_centralizer_iff.mpr fun s hs => Semidihedral.Local.kleinFour_mul_comm T hs ht
   have hTC2 : IsPGroup 2 (T.subgroupOf (Subgroup.centralizer (T : Set G))) :=
     IsPGroup.of_card (n := 2) (by
-      rw [Semidihedral.Local.card_subgroupOf_eq, inf_eq_left.mpr hTC, hT4]; norm_num)
+      rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hTC, hT4]; norm_num)
   have hThat4 : Nat.card ((T.subgroupOf (Subgroup.centralizer (T : Set G))).map
       (QuotientGroup.mk' (pPrimeCore 2 (Subgroup.centralizer (T : Set G))))) = 4 := by
     rw [← Nat.card_congr (mapMkPPrimeCoreEquiv 2 _ hTC2).toEquiv,
-      Semidihedral.Local.card_subgroupOf_eq, inf_eq_left.mpr hTC, hT4]
+      Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hTC, hT4]
   have hThat2 : ∀ r ∈ (T.subgroupOf (Subgroup.centralizer (T : Set G))).map
       (QuotientGroup.mk' (pPrimeCore 2 (Subgroup.centralizer (T : Set G)))), r ^ 2 = 1 := by
     intro r hr
@@ -163,7 +168,7 @@ theorem four_group_cycling_with_abelian_centralizer_quotient_controls_odd_subgro
     exact (T ⊔ R₀).mul_mem (Subgroup.mem_sup_right hr) hcTR
   have hTR₀H : T ⊔ R₀ ≤ H := sup_le hTH hR₀H
   have hHTR : H ≤ Subgroup.normalizer ((T ⊔ R₀ : Subgroup G) : Set G) :=
-    le_normalizer_of_conj_mem fun h hh z hz =>
+    le_normalizer_of_forall_conj fun h hh z hz =>
       conj_mem_sup (hconjT h hh) (fun w hw => Subgroup.mem_sup_right
         ((Subgroup.mem_normalizer_iff.mp (hHR₀ hh) w).mp hw)) hz
   have hTRn : ((T ⊔ R₀).subgroupOf H).Normal :=
@@ -174,7 +179,7 @@ theorem four_group_cycling_with_abelian_centralizer_quotient_controls_odd_subgro
   have hR₀odd : ¬ 2 ∣ Nat.card R₀ := (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mp hR₀cop
   have hfac : Nat.card T = 2 ^ (Nat.card (R₀ ⊔ T : Subgroup G)).factorization 2 := by
     rw [GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer R₀ T (hTH.trans hHR₀)
-      hdisj, hT4, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Finsupp.add_apply,
+      hdisj, hT4, Nat.factorization_mul Nat.card_pos.ne' (by norm_num), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hR₀odd, show (4 : ℕ) = 2 ^ 2 by norm_num,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same, zero_add]
   have hRTn : ((R₀ ⊔ T).subgroupOf H).Normal := by
@@ -188,7 +193,7 @@ theorem four_group_cycling_with_abelian_centralizer_quotient_controls_odd_subgro
       (Subgroup.centralizer (T : Set G)).subtype).subgroupOf H ≤ pPrimeCore 2 H :=
     subgroupOf_le_pPrimeCore_of_sup_eq 2 (M := H ⊓ Subgroup.normalizer (T : Set G))
       inf_le_left hR₀R hH (fun m hm => Semidihedral.Local.mem_normalizer_map_pPrimeCore 2
-        (GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup T hm.2)) hDcop
+        (normalizer_le_centralizer_normalizer T hm.2)) hDcop
   have hR₀ker : R₀.subgroupOf H ≤ pPrimeCore 2 H := by
     intro z hz
     obtain ⟨w, hw, hwz⟩ := hR₀R (Subgroup.mem_subgroupOf.mp hz)
@@ -202,7 +207,7 @@ theorem four_group_cycling_with_abelian_centralizer_quotient_controls_odd_subgro
     rw [← hbarTR]
     exact hTRn.map _ (QuotientGroup.mk'_surjective _)
   have hTH2 : IsPGroup 2 (T.subgroupOf H) := IsPGroup.of_card (n := 2) (by
-    rw [Semidihedral.Local.card_subgroupOf_eq, inf_eq_left.mpr hTH, hT4]; norm_num)
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hTH, hT4]; norm_num)
   have hbarK : IsKleinFour barT := Semidihedral.Local.isKleinFour_of_mulEquiv
     ((Subgroup.subgroupOfEquivOfLe hTH).symm.trans (mapMkPPrimeCoreEquiv 2 _ hTH2))
   have hHcop : ¬ 2 ∣ Nat.card (pPrimeCore 2 H) :=
@@ -216,7 +221,7 @@ theorem four_group_cycling_with_abelian_centralizer_quotient_controls_odd_subgro
     intro w
     obtain ⟨y', hy'⟩ := w
     obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.mp hy'
-    rw [Semidihedral.Local.centralizer_subgroupOf_eq hTH, Subgroup.mem_subgroupOf] at hc
+    rw [StandardSubgroupAPI.centralizer_subgroupOf hTH, Subgroup.mem_subgroupOf] at hc
     obtain ⟨k, hk⟩ := hCD2 (QuotientGroup.mk' (pPrimeCore 2 (Subgroup.centralizer (T : Set G)))
       ⟨c, hc⟩)
     rw [← map_pow] at hk
@@ -234,7 +239,7 @@ theorem four_group_cycling_with_abelian_centralizer_quotient_controls_odd_subgro
       (QuotientGroup.mk' (pPrimeCore 2 H)))) 2 := by
     refine Nat.Coprime.coprime_dvd_left ((Subgroup.card_map_dvd _ _).trans ?_)
       (Nat.coprime_two_right.mpr hXodd)
-    rw [Semidihedral.Local.card_subgroupOf_eq, inf_eq_left.mpr hXH]
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hXH]
   have hTXH : T.subgroupOf H ≤ Subgroup.normalizer ((X.subgroupOf H : Subgroup H) : Set H) := by
     rw [Semidihedral.Local.normalizer_subgroupOf_eq hXH]
     exact fun t ht => Subgroup.mem_subgroupOf.mpr (hTX (Subgroup.mem_subgroupOf.mp ht))

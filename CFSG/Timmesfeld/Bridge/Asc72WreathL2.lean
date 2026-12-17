@@ -3,6 +3,11 @@ module
 public import CFSG.Timmesfeld.Bridge.Asc72WreathDefs
 public import CFSG.Timmesfeld.Bridge.Asc72Bender
 public import CFSG.Timmesfeld.Bridge.Asc72NoPolar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,38 +18,6 @@ open CFSG.Open
 namespace WreathL2
 
 variable {K : Type*} [Group K]
-
-theorem mul_comm_of_forall_mul_self {P : Subgroup K} (hexp : ∀ a ∈ P, a * a = 1) {a b : K}
-    (ha : a ∈ P) (hb : b ∈ P) : a * b = b * a := by
-  have h := inv_eq_of_mul_eq_one_right (hexp _ (P.mul_mem ha hb))
-  rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (hexp b hb),
-    inv_eq_of_mul_eq_one_right (hexp a ha)] at h
-  exact h.symm
-
-theorem not_quaternion_of_mul_self {P : Subgroup K} (hexp : ∀ a ∈ P, a * a = 1) {n : ℕ}
-    [NeZero n] (e : P ≃* QuaternionGroup n) : False := by
-  have h4 := QuaternionGroup.orderOf_xa (n := n) 0
-  rw [← e.symm.orderOf_eq] at h4
-  have h2 : orderOf (e.symm (QuaternionGroup.xa 0)) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by
-      simpa [pow_two] using hexp _ (e.symm (QuaternionGroup.xa 0)).2))
-  rw [h4] at h2
-  norm_num at h2
-
-theorem isPGroup_of_mul_self {P : Subgroup K} (hexp : ∀ a ∈ P, a * a = 1) : IsPGroup 2 P :=
-  fun a => ⟨1, Subtype.ext (by simpa [pow_one, pow_two] using hexp a a.2)⟩
-
-theorem mem_sylow_of_mem_normalizer (P : Sylow 2 K) {x : K}
-    (hx : x ∈ Subgroup.normalizer ((P : Subgroup K) : Set K)) (hx2 : x * x = 1) :
-    x ∈ (P : Subgroup K) := by
-  have hdvd : orderOf x ∣ 2 ^ 1 := orderOf_dvd_of_pow_eq_one (by rw [pow_one, pow_two, hx2])
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hp : IsPGroup 2 (Subgroup.zpowers x) := IsPGroup.of_card (by rw [Nat.card_zpowers, hk])
-  have hmax := P.maximal_isPGroup.eq_of_ge (IsPGroup.to_sup_of_normal_right' hp P.isPGroup
-    (Subgroup.zpowers_le.2 hx)) le_sup_right
-  have hmem : x ∈ Subgroup.zpowers x ⊔ (P : Subgroup K) :=
-    Subgroup.mem_sup_left (Subgroup.mem_zpowers x)
-  rwa [hmax] at hmem
 
 variable [Finite K]
 
@@ -66,13 +39,13 @@ theorem fusionStronglyEmbedded_normalizer_of_isTI (P : Sylow 2 K)
     intro h
     rw [h, orderOf_one] at hxo
     omega
-  have hxP : (x : K) ∈ (P : Subgroup K) := mem_sylow_of_mem_normalizer P x.2.1 hx2
-  have hgx := CFSG.Timmesfeld.Bridge.mem_map_conj_inv_iff.1 x.2.2
+  have hxP : (x : K) ∈ (P : Subgroup K) := mem_sylow_of_mem_normalizer_of_mul_self P x.2.1 hx2
+  have hgx := mem_conjMap.1 x.2.2
   have hgx2 : g * x * g⁻¹ * (g * x * g⁻¹) = 1 := by
     rw [show g * x * g⁻¹ * (g * x * g⁻¹) = g * (x * x) * g⁻¹ by group, hx2, mul_one,
       mul_inv_cancel]
   have hxP' : (x : K) ∈ (P : Subgroup K).map (MulAut.conj g⁻¹).toMonoidHom :=
-    CFSG.Timmesfeld.Bridge.mem_map_conj_inv_iff.2 (mem_sylow_of_mem_normalizer P hgx hgx2)
+    mem_conjMap.2 (mem_sylow_of_mem_normalizer_of_mul_self P hgx hgx2)
   have hfix : (P : Subgroup K).map (MulAut.conj g⁻¹).toMonoidHom = P := by
     by_contra hne'
     have hmem : (x : K) ∈
@@ -113,7 +86,7 @@ theorem exists_psl2_of_forall_commute [IsSimpleGroup K] (hnab : ∃ a b : K, a *
     (congrArg Subtype.val (Subgroup.mem_center_iff.mp z.2 ⟨y, hy⟩)).symm
   have hexp : ∀ x ∈ (P : Subgroup K), x * x = 1 := fun x hx => hA t x ht1 ht2 (htc x hx)
   have hcomm : ∀ x ∈ (P : Subgroup K), ∀ y ∈ (P : Subgroup K), x * y = y * x :=
-    fun x hx y hy => mul_comm_of_forall_mul_self hexp hx hy
+    fun x hx y hy => comm_of_sq hexp hx hy
   have hcent : ∀ x ∈ (P : Subgroup K), x ≠ 1 → Subgroup.centralizer {x} = P := by
     intro x hx hx1
     refine P.maximal_isPGroup.eq_of_ge (isPGroup_of_mul_self fun y hy => hA x y hx1 (hexp x hx) ?_) ?_
@@ -170,7 +143,7 @@ theorem exists_psl2_of_forall_commute [IsSimpleGroup K] (hnab : ∃ a b : K, a *
   let e₁ : K ≃* N := (Subgroup.topEquiv.symm).trans (MulEquiv.subgroupCongr hNtop.symm)
   let e₂ : N ≃* N ⧸ M₀.subgroupOf N :=
     (QuotientGroup.quotientBot.symm).trans (QuotientGroup.quotientMulEquivOfEq hsub.symm)
-  have hK : CFSG.BenderSuzuki.IsBenderGroup K := isBenderGroup_of_mulEquiv (e₁.trans e₂)
+  have hK : CFSG.BenderSuzuki.IsBenderGroup K := CGT.Timmesfeld75.isBenderGroup_of_mulEquiv (e₁.trans e₂)
     (CFSG.Timmesfeld.Bridge.isBenderGroup_of_fusionIsBenderGroup hB)
   exact IsBenderGroup.exists_psl2_of_commute hK P fun x hx y hy => hcomm x hx y hy
 

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma43
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma29
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -56,12 +57,6 @@ theorem exists_fixed_sylow_of_action {M : Type*} [Group M] [Finite M] {p : ℕ} 
       rw [← h2]
       exact Subgroup.smul_mem_pointwise_smul _ _ _ ht
     exact ⟨_, h3, rfl⟩
-
-private theorem eq_one_of_orderOf_dvd_coprime {H : Type*} [Group H] {x : H} {m n : ℕ}
-    (hmn : Nat.Coprime m n) (h1 : orderOf x ∣ m) (h2 : orderOf x ∣ n) : x = 1 := by
-  have h : Nat.Coprime (orderOf x) (orderOf x) :=
-    Nat.Coprime.coprime_dvd_left h1 (Nat.Coprime.coprime_dvd_right h2 hmn)
-  exact orderOf_eq_one_iff.1 (Nat.coprime_self _ |>.1 h)
 
 theorem exists_fixed_section_of_inner {M : Type*} [Group M] [Finite M] {p : ℕ} (hp : p.Prime)
     (P : Subgroup M) [P.Normal] (hP : Nat.Coprime p (Nat.card P))
@@ -135,10 +130,10 @@ theorem exists_fixed_section_of_inner {M : Type*} [Group M] [Finite M] {p : ℕ}
   have hPpos : Nat.card P ≠ 0 := Nat.card_pos.ne'
   have hSQ : Nat.card S = Nat.card (Q : Subgroup (M ⧸ P)) := by
     rw [hScard, hHcard, hKQ, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hPpos,
-      Finsupp.add_apply, Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hPnd, add_zero]
   have hSP : ∀ s ∈ S, s ∈ P → s = 1 := fun s hs hsP => by
-    refine eq_one_of_orderOf_dvd_coprime (m := Nat.card S) (n := Nat.card P) ?_
+    refine GroupTheory.FrobeniusNormalComplement.orderOf_eq_one_of_dvd (a := Nat.card S) (b := Nat.card P) ?_
       (Subgroup.orderOf_dvd_natCard S hs) (Subgroup.orderOf_dvd_natCard P hsP)
     rw [hSQ, hKQ]
     exact hP.pow_left _
@@ -242,10 +237,6 @@ private theorem mem_centralizerQuot_iff {p : ℕ} {L : Subgroup G} {g : G}
       simp [hσ]
       group
 
-private theorem isElemAbelian_sup_of_commute' {p : ℕ} {E F : Subgroup G} (hE : IsElemAbelian p E)
-    (hF : IsElemAbelian p F) (hc : ∀ e ∈ E, ∀ f ∈ F, e * f = f * e) :
-    IsElemAbelian p (E ⊔ F) := CFSG.Open.IsElemAbelian.sup_of_commute hE hF hc
-
 theorem lemma43_one_core [Finite G] {p : ℕ} (hp : p.Prime) {B L : Subgroup G}
     (hBmax : IsSCp p ⊤ B) (hBN : B ≤ Subgroup.normalizer (L : Set G))
     (hZ : Subgroup.center (barOf p L) = ⊥)
@@ -284,7 +275,7 @@ theorem lemma43_one_core [Finite G] {p : ℕ} (hp : p.Prime) {B L : Subgroup G}
     rintro _ ⟨t, ht, rfl⟩
     exact congrArg Subtype.val (hSel.2 t ht)
   have hsup : IsElemAbelian p (B ⊔ S') :=
-    isElemAbelian_sup_of_commute' hBmax.2.1 hS'el hS'comm
+    IsElemAbelian.sup_of_commute hBmax.2.1 hS'el hS'comm
   have hS'B : S' ≤ B := le_sup_right.trans (hBmax.2.2 _ le_top hsup le_sup_left).le
   have hext : ∀ β ∈ B, ∃ f ∈ S', β * f⁻¹ ∈ cBarB p B L := by
     intro β hβ
@@ -321,7 +312,7 @@ theorem lemma43_one_core [Finite G] {p : ℕ} (hp : p.Prime) {B L : Subgroup G}
     rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hxc
     have hxp : (⟨a, haL⟩ : ↥L) ^ p = 1 := Subtype.ext (by simpa using hBmax.2.1.2 a haB)
     have hx1 : (⟨a, haL⟩ : ↥L) = 1 :=
-      eq_one_of_orderOf_dvd_coprime hP (orderOf_dvd_of_pow_eq_one hxp)
+      GroupTheory.FrobeniusNormalComplement.orderOf_eq_one_of_dvd hP (orderOf_dvd_of_pow_eq_one hxp)
         (Subgroup.orderOf_dvd_natCard _ hxc)
     exact congrArg Subtype.val hx1
   have hc : B ⊓ L = S' := by
@@ -343,7 +334,7 @@ theorem lemma43_one_core [Finite G] {p : ℕ} (hp : p.Prime) {B L : Subgroup G}
   · rw [hc]; exact hS'el
   · rw [hc, Subgroup.card_map_of_injective L.subtype_injective, hScard,
       Subgroup.card_eq_card_quotient_mul_card_subgroup (GLAPPrimeCore p ↥L),
-      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+      Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hPnd, add_zero]
 
 @[expose] def Fi22Facts : Prop :=
@@ -363,7 +354,7 @@ theorem lemma43_i_of_facts (hF : Fi22Facts) (h112 : Input11_2) (h23 : Lemma23) {
   have : Fact (Nat.Prime 5) := ⟨hp⟩
   have hBsc : IsSCp 5 ⊤ B := h23 G m 5 hS B hB
   have hBel : IsElemAbelian 5 B := hB.1.1
-  have hBC : B ≤ Subgroup.centralizer ({b} : Set G) := le_centralizer_of_mem hBel hb
+  have hBC : B ≤ Subgroup.centralizer ({b} : Set G) := LocalAnalysis.GLTheoremA.isElemAbelian_le_centralizer hBel hb
   have hBN : B ≤ Subgroup.normalizer (L : Set G) := by
     by_contra hn
     have hrk : GLATwoLocalRank 5 ↥(Subgroup.centralizer ({b} : Set G)) ≤ CFSG.Open.pRank 5 B :=
@@ -388,7 +379,7 @@ theorem lemma43_i_of_facts (hF : Fi22Facts) (h112 : Input11_2) (h23 : Lemma23) {
   have hLcard : Nat.card L = Nat.card (barOf 5 L) * Nat.card (GLAPPrimeCore 5 ↥L) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup (GLAPPrimeCore 5 ↥L)
   have hfac : (Nat.card L).factorization 5 = 2 := by
-    rw [hLcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hv,
+    rw [hLcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hv,
       Nat.factorization_eq_zero_of_not_dvd
         ((hp.coprime_iff_not_dvd).1 (coprime_card_gLAPPrimeCore_aux 5 ↥L))]
   refine ⟨h1, h2, ⟨h3, ?_⟩, h4⟩

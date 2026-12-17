@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.Quasithin.Vol2.Ch11SecA11Cases1
 public import CFSG.Sporadic.J4
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -50,7 +51,7 @@ theorem false_of_dvd_gl9
   have hsp : ∀ {s : TauCeti.SporadicName} {N : ℕ}, Nat.card (NativeSporadic.Carrier s) = N →
       IsSporadic s X → Nat.card X = N := fun hN ⟨e⟩ => (Nat.card_congr e.toEquiv).trans hN
   rcases hX with hX | ⟨p, hp, hp5, hp8, hX⟩ | hX | hX
-  · rw [card_of_isPSL (by norm_num) hX] at h
+  · rw [Ch4.L4314Row.card_of_isPSL (by norm_num) hX] at h
     exact absurd h (by decide)
   · have h2 := two_mul_card_of_isPSL_two hp (by omega) hX
     have hpX : p ∣ Nat.card X := by

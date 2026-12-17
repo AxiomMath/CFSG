@@ -14,18 +14,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_conj_le_sylow_two {X : Type*} [Group X] [Finite X] {E : Subgroup X}
-    (hE : IsPGroup 2 E) (P : Sylow 2 X) :
-    ∃ g : X, E.map (MulAut.conj g).toMonoidHom ≤ P := by
-  obtain ⟨Q, hQ⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X Q P
-  refine ⟨g, ?_⟩
-  rintro _ ⟨y, hy, rfl⟩
-  have h1 : MulAut.conj g • y ∈ MulAut.conj g • (Q : Subgroup X) :=
-    Subgroup.smul_mem_pointwise_smul y (MulAut.conj g) (Q : Subgroup X) (hQ hy)
-  rw [← Sylow.coe_subgroup_smul, hg] at h1
-  exact h1
-
 theorem prop92 {M : Subgroup G} (h2 : Stage2Concl2 M) {y₁ y₂ : G}
     (hconj : ∃ g : G, g * y₁ * g⁻¹ = y₂) {B : Subgroup G} (hB : InU0 M B)
     (hBy : ∀ b ∈ B, b * y₁ = y₁ * b) {S : Subgroup G}
@@ -47,7 +35,7 @@ theorem prop92 {M : Subgroup G} (h2 : Stage2Concl2 M) {y₁ y₂ : G}
   have hHp : IsPGroup 2 H := hBp.map _
   obtain ⟨Q, hQ⟩ := hS
   have hH' : IsPGroup 2 (H.subgroupOf C) := hHp.comap_subtype
-  obtain ⟨c, hc⟩ := exists_conj_le_sylow_two hH' Q
+  obtain ⟨c, hc⟩ := B2.T3Sect13Aux.exists_conj_le_sylow hH' Q
   have hcg : ∀ b ∈ B, ((c : G) * (g * b * g⁻¹) * (c : G)⁻¹) ∈ S := by
     intro b hb
     have hmem : (⟨g * b * g⁻¹, hHC ⟨b, hb, rfl⟩⟩ : C) ∈ H.subgroupOf C :=
@@ -349,7 +337,7 @@ theorem stage2Cor2_proved : Stage2Cor2Stmt := by
       let ψ : ↥M →* Mbar M := QuotientGroup.mk' (pPrimeCore 2 ↥M)
       have hinv : ∀ m : ↥M, L₁.map (MulAut.conj (ψ m)).toMonoidHom = L₁ ∨
           L₁.map (MulAut.conj (ψ m)).toMonoidHom = L₂ := fun m =>
-        hcomp _ (CFSG.LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent
+        hcomp _ (LocalCores.isComponent_map_mulEquiv
           (MulAut.conj (ψ m)) hL₁)
       have hnot : (⟨x, hxM⟩ : ↥M) ∉ commutator ↥M :=
         not_mem_commutator_of_swap ψ L₁ L₂ hinv hne (x := ⟨x, hxM⟩) hswap

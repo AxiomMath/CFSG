@@ -2,6 +2,13 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.Torus1
 public import CFSG.GH74.GLS.LU.Local.ActBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,23 +54,13 @@ theorem invol_nontriv {q : ℕ} (hc : LUComps G q z K₁ K₂) (hs : LUSyl G z S
 variable {p f : ℕ} {ε : ℤ}
 
 omit [Finite G] in
-theorem orderOf_conj' (h a : G) : orderOf (h * a * h⁻¹) = orderOf a := by
-  have := orderOf_injective (MulAut.conj h).toMonoidHom (MulAut.conj h).injective a
-  simpa using this
-
-omit [Finite G] in
 theorem conj_mul_mul (h a b : G) : (h * a * h⁻¹) * (h * b * h⁻¹) = h * (a * b) * h⁻¹ := by group
-
-omit [Finite G] in
-theorem conj_comm_conj {h a b : G} (hab : a * b = b * a) :
-    (h * a * h⁻¹) * (h * b * h⁻¹) = (h * b * h⁻¹) * (h * a * h⁻¹) := by
-  rw [conj_mul_mul, conj_mul_mul, hab]
 
 omit [Finite G] in
 theorem conj_comm_z {h₀ w : G} (hh₀ : h₀⁻¹ * z * h₀ = u) (hwu : w * u = u * w) :
     (h₀ * w * h₀⁻¹) * z = z * (h₀ * w * h₀⁻¹) := by
   have hz' : h₀ * u * h₀⁻¹ = z := by rw [← hh₀]; group
-  have := conj_comm_conj (h := h₀) hwu
+  have := RankThree.PartTwo.Sec21.FF81.conj_commute (g := h₀) hwu
   rw [hz'] at this
   exact this
 
@@ -75,8 +72,8 @@ theorem exists_b {q r : ℕ} (hc : LUComps G q z K₁ K₂) (hs : LUSyl G z S K�
   have ht2 : t * t = 1 := hs.t_sq
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
   set a₂ : G := t * a₁ * t⁻¹ with ha₂
-  have ha₂K : a₂ ∈ K₂ := LUComps.mem_of_map hs.t_swap ha₁K
-  have ha₂ord : orderOf a₂ = r := by rw [ha₂, orderOf_conj', hord]
+  have ha₂K : a₂ ∈ K₂ := mem_of_map hs.t_swap ha₁K
+  have ha₂ord : orderOf a₂ = r := by rw [ha₂, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hord]
   have h12 : a₁ * a₂ = a₂ * a₁ := hc.comm a₁ ha₁K a₂ ha₂K
   have ha₂u : a₂ * u = u * a₂ := by
     have hut : u * t = t * u := hs.ut
@@ -148,7 +145,7 @@ theorem norm₂_of_norm₁ {q : ℕ} (hc : LUComps G q z K₁ K₂) {w : G} (hwC
 omit [Finite G] in
 theorem t_ne_one (hs : LUSyl G z S K₁ K₂ t u) : t ≠ 1 := by
   intro h
-  have h1 := orderOf_eq_of_isConj hs.t_conj
+  have h1 := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hs.t_conj
   rw [h, orderOf_one, hs.z_inv] at h1
   omega
 
@@ -158,9 +155,9 @@ theorem z_norm_L (X : LUCtx G p f z S K₁ K₂ t u ε) {h₀ : G}
   have hs := X.syl
   refine normalizes_L X hh₀ hs.zu_comm hs.z_sq (g := 1) (by simp) ?_ ?_ hs.u_ne
   · intro k hk
-    simpa using conj_mem_of_mem_normalizer hs.u_norm hk
+    simpa using conj_mem_of_normalizer hs.u_norm hk
   · intro k hk
-    simpa using conj_mem_of_mem_normalizer (u_norm₂ hc hs) hk
+    simpa using conj_mem_of_normalizer (u_norm₂ hc hs) hk
 
 theorem t_norm_L (X : LUCtx G p f z S K₁ K₂ t u ε) {h₀ : G}
     (hh₀ : h₀⁻¹ * z * h₀ = u) : t ∈ normalizer ((cj K₁ h₀ : Subgroup G) : Set G) := by
@@ -224,9 +221,9 @@ theorem exists_a0_of (X : LUCtx G p f z S K₁ K₂ t u ε) {r : ℕ} (hr : Good
   have hbcn₂ := norm₂_of_norm₁ hc hbcC hbcn
   have hzc2 : zc * zc = 1 := by rw [hzc, conj_mul_mul, hz2]; group
   have htc2 : tc * tc = 1 := by rw [htc, conj_mul_mul, ht2]; group
-  have h12 : zc * tc = tc * zc := conj_comm_conj hs.zt_comm
-  have hy1 : bc * zc = zc * bc := conj_comm_conj hbz
-  have hy2 : bc * tc = tc * bc := conj_comm_conj hbt
+  have h12 : zc * tc = tc * zc := RankThree.PartTwo.Sec21.FF81.conj_commute hs.zt_comm
+  have hy1 : bc * zc = zc * bc := RankThree.PartTwo.Sec21.FF81.conj_commute hbz
+  have hy2 : bc * tc = tc * bc := RankThree.PartTwo.Sec21.FF81.conj_commute hbt
   have hzctc2 : (zc * tc) * (zc * tc) = 1 := by
     calc (zc * tc) * (zc * tc) = (zc * zc) * (tc * tc) := by
           calc (zc * tc) * (zc * tc) = zc * (tc * zc) * tc := by group
@@ -239,7 +236,7 @@ theorem exists_a0_of (X : LUCtx G p f z S K₁ K₂ t u ε) {r : ℕ} (hr : Good
     rw [this]; group
   have hzcz : zc ∉ zpowers z := by
     intro hmem
-    rcases eq_one_or_eq_of_mem_zpowers hz2 hmem with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hmem with h | h
     · apply hs.z_ne_one
       calc z = h₀⁻¹ * zc * h₀ := by rw [hzc]; group
         _ = 1 := by rw [h]; group
@@ -249,7 +246,7 @@ theorem exists_a0_of (X : LUCtx G p f z S K₁ K₂ t u ε) {r : ℕ} (hr : Good
         _ = z := by rw [hzc]; group
   have htcz : tc ∉ zpowers z := by
     intro hmem
-    rcases eq_one_or_eq_of_mem_zpowers hz2 hmem with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hmem with h | h
     · apply t_ne_one hs
       calc t = h₀⁻¹ * tc * h₀ := by rw [htc]; group
         _ = 1 := by rw [h]; group
@@ -261,7 +258,7 @@ theorem exists_a0_of (X : LUCtx G p f z S K₁ K₂ t u ε) {r : ℕ} (hr : Good
       rw [this]; exact hs.u_norm
   have hzctcz : zc * tc ∉ zpowers z := by
     intro hmem
-    rcases eq_one_or_eq_of_mem_zpowers hz2 hmem with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hmem with h | h
     · apply hs.t_ne_z hc
       have h1 : z * t = 1 := by
         calc z * t = h₀⁻¹ * (zc * tc) * h₀ := by rw [hzc, htc]; group
@@ -311,7 +308,7 @@ theorem exists_a0_of (X : LUCtx G p f z S K₁ K₂ t u ε) {r : ℕ} (hr : Good
         (invol_nontriv hc hs hq (Or.inr rfl) htcC htc2 htcz))
   have hbcCCK : bc ∈ CCK z K₁ K₂ := by
     refine mem_CCK.mpr ⟨hbcC, fun k hk => ?_⟩
-    obtain ⟨a, ha, b', hb', rfl⟩ := mem_sup_of_commute hc.comm hk
+    obtain ⟨a, ha, b', hb', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.comm hk
     have e1 := hK₁ a ha
     have e2 := hK₂ b' hb'
     calc bc * (a * b') = (bc * a) * b' := by group
@@ -319,7 +316,7 @@ theorem exists_a0_of (X : LUCtx G p f z S K₁ K₂ t u ε) {r : ℕ} (hr : Good
       _ = a * (bc * b') := by group
       _ = a * (b' * bc) := by rw [e2]
       _ = (a * b') * bc := by group
-  have hodd : Odd (orderOf bc) := by rw [hbc, orderOf_conj', hbord]; exact hrp.odd_of_ne_two hr2
-  exact ⟨bc, odd_mem_A0_of_centralizes hs hc hbcCCK hodd, by rw [hbc, orderOf_conj', hbord]⟩
+  have hodd : Odd (orderOf bc) := by rw [hbc, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hbord]; exact hrp.odd_of_ne_two hr2
+  exact ⟨bc, odd_mem_A0_of_centralizes hs hc hbcCCK hodd, by rw [hbc, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hbord]⟩
 
 end CFSG.GH74.GLS.LU.Local

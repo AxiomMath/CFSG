@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173ODefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OSpThreeLin
 public import CFSG.LieType.SeitzGeneration.SpFourMix
 public import CFSG.HardMathSupport.Curtis.Coordinator.PerfThreeGLCore
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.RankThree.PartOne.CTP.SeitzSpClosure
 
 public section
 
@@ -17,12 +20,6 @@ open Polynomial Module
 open scoped commutatorElement
 
 variable {F : Type} [Field F] [Finite F] {ℓ : ℕ}
-
-omit [Finite F] in
-theorem three_ne_zero_of_charP_two [CharP F 2] : (3 : F) ≠ 0 := by
-  intro h
-  have h2 : (2 : ℕ) ∣ 3 := (CharP.cast_eq_zero_iff F 2 3).mp h
-  norm_num at h2
 
 omit [Finite F] in
 private theorem add_smul_add_smul_add_smul [CharP F 2] {V : Type} [AddCommGroup V]
@@ -167,9 +164,9 @@ private theorem nondegenerate_primary [CharP F 2] {d : ↥(StatedSp ℓ F)} (hd3
     ((spForm ℓ F).restrict (primaryComponent (spEnd d) f)).Nondegenerate := by
   rcases hf with rfl | rfl
   · rw [primaryComponent_sub_one_eq_fixSub]
-    exact nondegenerate_fixSub (three_ne_zero_of_charP_two) hd3
+    exact nondegenerate_fixSub (three_ne_zero_char_two) hd3
   · rw [primaryComponent_quad_eq_normKer]
-    exact nondegenerate_normKer (three_ne_zero_of_charP_two) hd3
+    exact nondegenerate_normKer (three_ne_zero_char_two) hd3
 
 omit [Finite F] in
 theorem exists_spForm_eq_one_of_mem_primary [CharP F 2] (_hF : Nat.card F = 2)
@@ -269,9 +266,9 @@ private lemma unitTransv_mem_aux [CharP F 2] (hF : Nat.card F = 2) {d : ↥(Stat
     have hu3 : u ∈ CFSG.LieType.SeitzGeneration.normKer d := by
       rwa [← primaryComponent_quad_eq_normKer]
     have hdu3 : spEnd d u ∈ CFSG.LieType.SeitzGeneration.normKer d := spEnd_mem_normKer hd3 hu3
-    have hvu : spForm ℓ F v u = 0 := spForm_fixSub_normKer (three_ne_zero_of_charP_two) d hv1 hu3
+    have hvu : spForm ℓ F v u = 0 := spForm_fixSub_normKer (three_ne_zero_char_two) d hv1 hu3
     have hvd : spForm ℓ F v (spEnd d u) = 0 :=
-      spForm_fixSub_normKer (three_ne_zero_of_charP_two) d hv1 hdu3
+      spForm_fixSub_normKer (three_ne_zero_char_two) d hv1 hdu3
     rw [spEnd_unitTransv hd3 hu hQ v, hvu, hvd, zero_smul, zero_smul, add_zero, add_zero]
   rw [mem_spSupported]
   exact ⟨hcomm, hfix⟩
@@ -298,7 +295,7 @@ private lemma unitTransv_ratio_of_eq_one [CharP F 2] (hF : Nat.card F = 2)
     push Not at h
     exact hu0 (spForm_nondegenerate.2 u fun v => h v)
   have hvu : spForm ℓ F v u = 1 := by
-    rcases CFSG.HardMathSupport.Curtis.Coordinator.eq_zero_or_eq_one_of_card_eq_two hF
+    rcases eq_zero_or_one_of_card_two hF
       (spForm ℓ F v u) with h0 | h0
     · exact absurd h0 hv
     · exact h0
@@ -331,13 +328,13 @@ private lemma unitTransv_ne_one [CharP F 2] (hF : Nat.card F = 2) {d : ↥(State
     (hQ : spForm ℓ F u (spEnd d u) = 0) (hu0 : u ≠ 0) : unitTransv d u ≠ 1 := by
   intro h1
   obtain ⟨c, hdu, hc0⟩ := unitTransv_ratio_of_eq_one hF hd3 hu hQ hu0 h1
-  rcases CFSG.HardMathSupport.Curtis.Coordinator.eq_zero_or_eq_one_of_card_eq_two hF c with
+  rcases eq_zero_or_one_of_card_two hF c with
     hc0' | hc0'
   · rw [hc0'] at hc0
     norm_num at hc0
   · rw [hc0'] at hc0
     norm_num at hc0
-    exact three_ne_zero_of_charP_two hc0
+    exact three_ne_zero_char_two hc0
 
 theorem unitTransv_mem [CharP F 2] (hF : Nat.card F = 2) {d : ↥(StatedSp ℓ F)}
     (hd3 : d ^ 3 = 1) {u : Fin ℓ ⊕ Fin ℓ → F}
@@ -435,11 +432,6 @@ theorem commute_unitTransv [CharP F 2] {d : ↥(StatedSp ℓ F)} (hd3 : d ^ 3 = 
   exact mul_inv_eq_iff_eq_mul.mp hconj
 
 omit [Finite F] in
-private theorem eq_of_spEnd_eq_of_apply {g h : ↥(StatedSp ℓ F)}
-    (hgh : ∀ v, spEnd g v = spEnd h v) : g = h :=
-  spLin_injective (Units.ext (LinearMap.ext hgh))
-
-omit [Finite F] in
 private theorem char_two_rotation_vector [CharP F 2] {V : Type} [AddCommGroup V] [Module F V]
     (a b : F) (z w dw : V) :
     z + a • dw + (a + b) • (w + dw) = z + (a + b) • w + b • dw := by
@@ -531,9 +523,9 @@ private lemma rotation_fix_other [CharP F 2] (hF : Nat.card F = 2) {d : ↥(Stat
     have hdw3 : spEnd d w ∈ CFSG.LieType.SeitzGeneration.normKer d :=
       spEnd_mem_normKer hd3 hw3
     have hvw : spForm ℓ F v w = 0 :=
-      spForm_fixSub_normKer (three_ne_zero_of_charP_two) d hv1 hw3
+      spForm_fixSub_normKer (three_ne_zero_char_two) d hv1 hw3
     have hvdw : spForm ℓ F v (spEnd d w) = 0 :=
-      spForm_fixSub_normKer (three_ne_zero_of_charP_two) d hv1 hdw3
+      spForm_fixSub_normKer (three_ne_zero_char_two) d hv1 hdw3
     rw [hy v, hvw, hvdw]
     simp
 

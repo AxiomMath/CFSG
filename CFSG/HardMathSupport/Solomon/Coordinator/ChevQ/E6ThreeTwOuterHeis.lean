@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwPlaneStmt
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwPlanePair
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwPlaneLift
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res6ProofSeitzExactCore
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -44,11 +45,11 @@ theorem twOuterHeisPlane_holds :
   have hx3 : (((γ₁ : GL (Fin 3) K) ^ 3 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       (α : K) • 1 := by
     have h1 : (γ₁ : GL (Fin 3) K) ^ 3 = GeneralLinearGroup.scalar (Fin 3) α := hα
-    rw [h1, twPlane_coe_scalar]
+    rw [h1, coe_scalar_smul]
   have hy3 : (((γ₂ : GL (Fin 3) K) ^ 3 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       (β : K) • 1 := by
     have h1 : (γ₂ : GL (Fin 3) K) ^ 3 = GeneralLinearGroup.scalar (Fin 3) β := hβ
-    rw [h1, twPlane_coe_scalar]
+    rw [h1, coe_scalar_smul]
   have : Finite K := h.finite
   have hq' : ℓ ^ f % 3 = 2 := by omega
   have hpos : 0 < ℓ ^ f := pow_pos h.prime.pos f

@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.C124YLStab
 public import CFSG.Quasithin.Background.C124B2102
 public import CFSG.Quasithin.Background.C124InterfaceDefs
 public import CFSG.Quasithin.Background.C124L2MP
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 set_option linter.unusedSectionVars false
 
@@ -30,27 +32,12 @@ theorem isPGroup_autI {R : Subgroup G} {V : Subgroup G} (hV : IsElemAbelian 2 V)
     exact Subgroup.one_mem _)
   simpa [map_pow] using h2
 
-theorem two_elt_of_isPGroup {Γ : Type*} [Group Γ] {P : Subgroup Γ} (hP : IsPGroup 2 P) {x : Γ}
-    (hx : x ∈ P) : ∃ k : ℕ, x ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  exact ⟨k, congrArg Subtype.val hk⟩
-
 theorem conjAut_conjAut {W : Type*} [CommGroup W] (a b : MulAut W) (K : Subgroup (MulAut W)) :
     B1.conjAut a (B1.conjAut b K) = B1.conjAut (a * b) K := by
   ext y
   rw [B1.mem_conjAut, B1.mem_conjAut, B1.mem_conjAut]
   have : b⁻¹ * (a⁻¹ * y * a) * b = (a * b)⁻¹ * y * (a * b) := by group
   rw [this]
-
-theorem mem_normalizer_of_conjAut {W : Type*} [CommGroup W] {x : MulAut W}
-    {K : Subgroup (MulAut W)} (h : B1.conjAut x K = K) :
-    x ∈ Subgroup.normalizer (K : Set (MulAut W)) := by
-  refine Subgroup.mem_normalizer_iff.2 fun k => ?_
-  have h1 : x * k * x⁻¹ ∈ B1.conjAut x K ↔ k ∈ K := by
-    rw [B1.mem_conjAut]
-    simp [mul_assoc]
-  rw [h] at h1
-  exact h1.symm
 
 theorem gen_of_class {W : Type*} [CommGroup W] {Xs Ls Y N : Subgroup (MulAut W)}
     (hLX : Ls ≤ Xs) (hY : Y ≤ Ls) (hgen : Ls = Y ⊔ (Ls ⊓ N))
@@ -139,7 +126,7 @@ theorem starL2_of_package {X T V L R : Subgroup G} {m : ℕ} {hV : IsElemAbelian
         have := jst_normalizes hV hxR
         rw [hJ] at this
         exact mem_normalizer_of_conjAut this
-      refine hpk.cent x (hRPk hxR) (two_elt_of_isPGroup hR2 hxR) hxN fun u hu => ?_
+      refine hpk.cent x (hRPk hxR) (exists_pow_two_pow_eq_one hR2 hxR) hxN fun u hu => ?_
       have hu' : u ∈ U ⊓ fixV K1 := htight ▸ hu
       have hfix : u ∈ fixV (autI hV (thompsonJ R)) := by
         rw [hJ]

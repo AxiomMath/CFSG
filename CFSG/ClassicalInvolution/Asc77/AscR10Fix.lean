@@ -98,41 +98,4 @@ theorem r_exists_conj_centralizes_of_odd {Y : Type} [Group Y] [Finite Y] {N : Su
 
 
 
-theorem r_exists_lift_pgroup {Y : Type} [Group Y] [Finite Y] {N : Subgroup Y} [N.Normal]
-    (hN : Odd (Nat.card N)) {K : Subgroup Y} {P : Subgroup (Y ⧸ N)} (hP : IsPGroup 2 P)
-    (hPK : P ≤ K.map (QuotientGroup.mk' N)) :
-    ∃ Q : Subgroup Y, Q ≤ K ∧ IsPGroup 2 Q ∧ Q.map (QuotientGroup.mk' N) = P := by
-  set H : Subgroup Y := K ⊓ P.comap (QuotientGroup.mk' N) with hH
-  let f : ↥H →* ↥P := ((QuotientGroup.mk' N).comp H.subtype).codRestrict P (fun x => x.2.2)
-  have hfy : ∀ x : ↥H, ((f x : ↥P) : Y ⧸ N) = QuotientGroup.mk' N (x : Y) := fun x => rfl
-  have hsurj : Function.Surjective f := by
-    rintro ⟨y, hy⟩
-    obtain ⟨k, hk, hky⟩ := hPK hy
-    exact ⟨⟨k, hk, by show QuotientGroup.mk' N k ∈ P; rw [hky]; exact hy⟩, Subtype.ext hky⟩
-  have hker : Odd (Nat.card f.ker) := by
-    have h1 : f.ker.map H.subtype ≤ N := by
-      rintro _ ⟨x, hx, rfl⟩
-      have : QuotientGroup.mk' N (x : Y) = 1 := by
-        have := congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
-        simpa [hfy] using this
-      exact (QuotientGroup.eq_one_iff _).mp this
-    have h2 : Nat.card ↥(f.ker.map H.subtype) = Nat.card f.ker :=
-      (Nat.card_congr (Subgroup.equivMapOfInjective f.ker H.subtype
-        H.subtype_injective).toEquiv).symm
-    rw [← h2]
-    exact hN.of_dvd_nat (Subgroup.card_dvd_of_le h1)
-  obtain ⟨T, hT2, hTb⟩ := exists_pGroup_bijective f hsurj hker hP
-  refine ⟨T.map H.subtype, ?_, hT2.map _, ?_⟩
-  · rintro _ ⟨x, -, rfl⟩
-    exact x.2.1
-  · ext y
-    constructor
-    · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
-      exact (f x).2
-    · intro hy
-      obtain ⟨⟨x, hx⟩, hxy⟩ := hTb.2 ⟨y, hy⟩
-      refine ⟨(x : Y), ⟨x, hx, rfl⟩, ?_⟩
-      have := congrArg Subtype.val hxy
-      simpa [hfy] using this
-
 end CFSG.ClassicalInvolution.Asc77.R10

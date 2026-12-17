@@ -28,7 +28,7 @@ theorem mem_centralizer_of_conj_eq (g : Subgroup.normalizer (V : Set G))
   have h2 : conjAct V g ⟨v, hv⟩ = ⟨v, hv⟩ :=
     D.E.injective (Multiplicative.toAdd.injective h1)
   have h3 := congrArg Subtype.val h2
-  rw [conjAct_apply_coe] at h3
+  rw [Ch4.G2Ru.conjAct_apply_coe] at h3
   calc v * (g : G) = ((g : G) * v * (g : G)⁻¹) * g := by rw [h3]
     _ = g * v := by group
 
@@ -39,7 +39,7 @@ theorem conj_eq_of_mem_centralizer (g : Subgroup.normalizer (V : Set G))
   rw [← D.toAdd_E_conj]
   congr 2
   apply Subtype.ext
-  rw [conjAct_apply_coe]
+  rw [Ch4.G2Ru.conjAct_apply_coe]
   have := Subgroup.mem_centralizer_iff.mp hg v v.2
   calc (g : G) * v * (g : G)⁻¹ = v * g * (g : G)⁻¹ := by rw [this]
     _ = v := by group
@@ -204,14 +204,14 @@ theorem IsNatModCh5.le_centralizer_of_normal_two (h : IsNatModCh5 L V n) [Finite
   let Pbar : Subgroup (MulAut ↥V) := autOn P V
   have hPbar : IsPGroup 2 ↥Pbar := by
     rintro ⟨φ, hφ⟩
-    obtain ⟨g, hgP, rfl⟩ := mem_autOn_iff.mp hφ
+    obtain ⟨g, hgP, rfl⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp hφ
     obtain ⟨k, hk⟩ := hP2 g hgP
     refine ⟨k, Subtype.ext ?_⟩
     show (conjAct V g) ^ 2 ^ k = 1
     rw [← map_pow]
     refine MulEquiv.ext fun v => Subtype.ext ?_
     have hc := Subgroup.mem_centralizer_iff.mp hk (v : G) v.2
-    rw [MulAut.one_apply, conjAct_apply_coe]
+    rw [MulAut.one_apply, Ch4.G2Ru.conjAct_apply_coe]
     simp only [Subgroup.coe_pow]
     calc (g : G) ^ 2 ^ k * (v : G) * ((g : G) ^ 2 ^ k)⁻¹ =
           (v : G) * (g : G) ^ 2 ^ k * ((g : G) ^ 2 ^ k)⁻¹ := by rw [hc]
@@ -243,9 +243,9 @@ theorem IsNatModCh5.le_centralizer_of_normal_two (h : IsNatModCh5 L V n) [Finite
   have hbW : ((b : ↥V) : G) ∈ W := by
     refine ⟨b.2, Subgroup.mem_centralizer_iff.mpr fun g hg => ?_⟩
     have hgN : g ∈ Subgroup.normalizer (V : Set G) := hLV (hPL hg)
-    have := hb ⟨conjAct V ⟨g, hgN⟩, mem_autOn_iff.mpr ⟨⟨g, hgN⟩, hg, rfl⟩⟩
+    have := hb ⟨conjAct V ⟨g, hgN⟩, Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨g, hgN⟩, hg, rfl⟩⟩
     have h3 : ((conjAct V ⟨g, hgN⟩ b : ↥V) : G) = (b : G) := congrArg Subtype.val this
-    rw [conjAct_apply_coe] at h3
+    rw [Ch4.G2Ru.conjAct_apply_coe] at h3
     calc g * (b : G) = (g * (b : G) * g⁻¹) * g := by group
       _ = (b : G) * g := by rw [h3]
   rcases h.irreducible W hWV hLW with h0 | h0
@@ -303,7 +303,7 @@ variable (D : NatL2Data L V n)
     rw [← D.toAdd_E_conj]
     congr 2
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     have := Subgroup.mem_centralizer_iff.mp v.2.2 (m : G) rfl
     calc (m : G) * v * (m : G)⁻¹ = v * m * (m : G)⁻¹ := by rw [this]
       _ = v := by group⟩
@@ -317,7 +317,7 @@ variable (D : NatL2Data L V n)
       simpa using hw
     rw [D.conj_apply] at h1
     have h2 := congrArg Subtype.val (D.E.injective (Multiplicative.toAdd.injective h1))
-    rw [conjAct_apply_coe] at h2
+    rw [Ch4.G2Ru.conjAct_apply_coe] at h2
     calc (m : G) * (D.E.symm (Multiplicative.ofAdd w.1) : G) =
         ((m : G) * (D.E.symm (Multiplicative.ofAdd w.1) : G) * (m : G)⁻¹) * m := by group
       _ = (D.E.symm (Multiplicative.ofAdd w.1) : G) * m := by rw [h2]⟩

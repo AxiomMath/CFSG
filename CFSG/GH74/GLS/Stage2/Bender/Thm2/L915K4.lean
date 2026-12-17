@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.L46EAutCPar
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL3Char
 public import CFSG.GH74.GLS.Stage2.Signalizer.Stmt41
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -37,7 +40,7 @@ theorem k4_conj_radM {a b a' b' : F} (h : ¬ (a = 0 ∧ b = 0)) (h' : ¬ (a' = 0
     h ⟨by simpa using congrFun hz 0, by simpa using congrFun hz 1⟩
   have hx : (![a', b'] : Fin 2 → F) ≠ 0 := fun hz =>
     h' ⟨by simpa using congrFun hz 0, by simpa using congrFun hz 1⟩
-  obtain ⟨A, hA⟩ := exists_sl2_mulVec hu hx
+  obtain ⟨A, hA⟩ := exists_sl2_mulVec_eq hu hx
   have h0 := congrFun hA 0
   have h1 := congrFun hA 1
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] at h0 h1
@@ -131,13 +134,6 @@ section Center
 
 variable {G : Type*} [Group G]
 
-theorem k4_mulAut_mem_center (e : MulAut G) {z : G} (hz : z ∈ Subgroup.center G) :
-    e z ∈ Subgroup.center G := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro g
-  obtain ⟨g', rfl⟩ := e.surjective g
-  rw [← map_mul, ← map_mul, hz g']
-
 end Center
 
 section Main
@@ -151,7 +147,7 @@ theorem c43c_transitive {Q : Type} [Group Q] [Finite Q] {z : Q} {p : ℕ} {X : S
   have hXK : X ≤ ncl X := (le_sup_left : X ≤ X ⊔ zpowers z).trans hXz
   have hKn : (ncl X).Normal := Subgroup.normalClosure_normal
   obtain ⟨F, iF, fF, hFcard, ⟨ι⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hLie
+    LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hLie
   have hpF : p ∣ Nat.card F := by
     rw [hFcard]
     exact dvd_pow_self p (by omega)
@@ -180,7 +176,7 @@ theorem c43c_transitive {Q : Type} [Group Q] [Finite Q] {z : Q} {p : ℕ} {X : S
       (Subgroup.subgroupOfEquivOfLe hXK).injective
   have hPnorm : P ≤ normalizer (X : Set Q) := by
     rw [hOp]
-    exact le_normalizer_Op p P
+    exact le_normalizer_Op' p P
   have hXP : P.subgroupOf K ≤ normalizer (X₀ : Set ↥K) := by
     intro k hk
     have hkP : (k : Q) ∈ P := hk
@@ -200,7 +196,7 @@ theorem c43c_transitive {Q : Type} [Group Q] [Finite Q] {z : Q} {p : ℕ} {X : S
     set Zc : Subgroup Q := (Subgroup.center ↥K).map K.subtype
     have hZn : Zc.Normal := ⟨fun n hn g => by
       obtain ⟨z₀, hz₀, rfl⟩ := hn
-      refine ⟨MulAut.conjNormal g z₀, k4_mulAut_mem_center (MulAut.conjNormal g) hz₀, ?_⟩
+      refine ⟨MulAut.conjNormal g z₀, mulAut_mem_center (MulAut.conjNormal g) hz₀, ?_⟩
       exact MulAut.conjNormal_apply g z₀⟩
     have hXZ : (X : Set Q) ⊆ Zc := by
       intro x hx

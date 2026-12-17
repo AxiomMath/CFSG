@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec16.KL3SubProofElat
 import CFSG.HardMathSupport.Solomon.Coordinator.BGLSL2Witness
 import CFSG.Walter.PSL2Facts.OddMaximal
 import CFSG.GH74.Uniqueness.Bender.Dickson
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -242,7 +244,7 @@ theorem factorization_two_psl2 {m : ℕ} (hm : 1 ≤ m) :
           _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
       nlinarith
     omega
-  rw [Nat.factorization_mul (by positivity) hne, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) hne, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd, add_zero, Nat.Prime.factorization_pow Nat.prime_two]
   simp
 
@@ -252,7 +254,7 @@ theorem block_two [Finite F] [CharP F 2]
     ∃ K₁ : Subfield F, (∀ x y, u2 x ∈ Y → l2 y ∈ Y → x * y ∈ K₁) ∧
       Nat.card {x : F | u2 x ∈ Y} = Nat.card K₁ ∧ Nat.card {y : F | l2 y ∈ Y} = Nat.card K₁ := by
   classical
-  obtain ⟨f, hf1, hF⟩ := exists_card_eq_two_pow F
+  obtain ⟨f, hf1, hF⟩ := spHomTriv_card F
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hinj := mkPSL_injective (F := F)
   set H : Subgroup (PSL2MatrixGroup F) := Y.map (mkPSL F) with hHdef
@@ -345,7 +347,7 @@ theorem block_two [Finite F] [CharP F 2]
         have h1 := congrArg Subtype.val hk
         rw [Subgroup.coe_pow, Subgroup.coe_one, ← map_pow] at h1
         exact hinj (by rw [h1, map_one])
-      rcases CFSG.Walter.alternatingGroup_five_pow_eq_one (e ⟨mkPSL F (u2 x * l2 y), hgH⟩) with
+      rcases alt_five_orders (e ⟨mkPSL F (u2 x * l2 y), hgH⟩) with
         h | h | h
       · exact Or.inl (htr 2 h)
       · exact Or.inr (Or.inl (htr 3 h))
@@ -357,7 +359,7 @@ theorem block_two [Finite F] [CharP F 2]
       decide
     have hf60 : (Nat.card Y).factorization 2 = 2 := by
       rw [h60, show (60 : ℕ) = 2 ^ 2 * 15 by norm_num, Nat.factorization_mul (by norm_num)
-        (by norm_num), Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+        (by norm_num), add_apply, Nat.Prime.factorization_pow Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 15 by norm_num)]
       simp
     rw [hf60]

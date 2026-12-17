@@ -158,7 +158,7 @@ theorem centerSmall_of_one {T₀ : Subgroup G} (hT₀ : IsSylowTwoOf T₀ ⊤)
     (h : ∀ x y : G, x ∈ T₀ → y ∈ T₀ → (∀ t ∈ T₀, x * t = t * x) → (∀ t ∈ T₀, y * t = t * y) →
       x = 1 ∨ y = 1 ∨ x = y) : CenterSmall G := by
   intro T hT x y hx hy hxc hyc
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top hT₀ hT
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hT₀ hT
   have hmem : ∀ u : G, u ∈ T ↔ g⁻¹ * u * g ∈ T₀ := by
     intro u
     rw [← hg]
@@ -279,3 +279,37 @@ theorem centerSmall_of_dataOK (hmul : ∀ x y, c (x * y) = comp (c x) (c y)) (ho
 end Closure
 
 end CFSG.Quasithin.ModH
+
+end
+
+namespace CFSG.Quasithin.ModH.M24b
+open CFSG.Quasithin.ModG (allL allL_iff ev ev_mem ev_append ev_invW ev_nil ev_cons invW)
+open CFSG.Quasithin
+
+public theorem dataOK_facts {comp : ℕ → ℕ → ℕ} {kId : ℕ} {gC K : List ℕ} {j z : ℕ}
+    (h : dataOK comp kId gC K (buckets K j) j z = true) :
+    K.Nodup ∧ kId ∈ K ∧ (∀ k ∈ K, ∀ g ∈ gC, comp k g ∈ K) := by
+  simp only [dataOK, Bool.and_eq_true] at h
+  obtain ⟨⟨⟨hnd, h1⟩, hcl⟩, -⟩ := h
+  refine ⟨nodup_of_buckets K j hnd, (memBk_iff K j kId).1 h1, fun k hk g hg => ?_⟩
+  exact (memBk_iff K j _).1 (allL_iff.1 (allL_iff.1 hcl k hk) g hg)
+
+end CFSG.Quasithin.ModH.M24b
+
+namespace CFSG.Quasithin.ModH.M24c
+open CFSG.Quasithin.ModG (ev ev_mem ev_append ev_invW ev_nil ev_cons invW)
+open CFSG.Quasithin
+
+public theorem map_c_inv_evg {H : Type*} [Group H] (c : H → ℕ) (comp : ℕ → ℕ → ℕ) (kId : ℕ)
+    (hmul : ∀ x y, c (x * y) = comp (c x) (c y)) (hone : c 1 = kId) (A : List H) (r : ℕ)
+    (hA : ∀ l < r, A.getD (l + r) 1 = (A.getD l 1)⁻¹) (ws : List (List ℕ))
+    (hw : ∀ w ∈ ws, ∀ l ∈ w, l < 2 * r) :
+    ((ws.map (ev A)).map fun x => x⁻¹).map c = ws.map fun w => evcg comp kId (A.map c) (invW r w) := by
+  rw [List.map_map, List.map_map]
+  apply List.map_congr_left
+  intro w hw'
+  simp only [Function.comp]
+  rw [← ev_invW hA w (hw w hw')]
+  exact c_evg c comp kId hmul hone A _
+
+end CFSG.Quasithin.ModH.M24c

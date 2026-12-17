@@ -61,16 +61,12 @@ theorem odd_order_aut_eq_conj_mul_field {K : Type} [Field K] [Finite K] [CharP K
     rw [hδ]
     exact mul_mem (inv_mem hlin) (inv_mem hfld)
 
-theorem aut_eq_conj_mul_field_two {K : Type} [Field K] [Finite K] (α : MulAut (projectiveSL 2 K)) :
-    ∃ (A : GL (Fin 2) K) (σ : K ≃+* K), α = conjAut 2 K A * fieldAut 2 K σ :=
-  CFSG.HardMathSupport.Dickson.DefCharOuter.Export.exists_conjAut_fieldAut_two α
-
 theorem odd_order_aut_eq_conj_mul_field' {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ}
     (hd : 2 ≤ d) {p : ℕ} (hp : Odd p) (α : MulAut (projectiveSL d K)) (hα : α ^ p = 1) :
     ∃ (A : GL (Fin d) K) (σ : K ≃+* K), α = conjAut d K A * fieldAut d K σ := by
   rcases Nat.lt_or_ge d 3 with h | h
   · obtain rfl : d = 2 := by omega
-    obtain ⟨A, σ, hA⟩ := aut_eq_conj_mul_field_two (K := K) α
+    obtain ⟨A, σ, hA⟩ := HardMathSupport.Dickson.DefCharOuter.Export.exists_conjAut_fieldAut_two (K := K) α
     exact ⟨A, σ, hA⟩
   · exact odd_order_aut_eq_conj_mul_field h hp α hα
 

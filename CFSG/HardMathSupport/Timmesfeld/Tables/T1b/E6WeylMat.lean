@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6WeylCheck
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.WeylTorusAct
 public import CFSG.Timmesfeld.Orders.ExceptionalWeyl
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaWordSound
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -32,7 +33,7 @@ theorem e6WeylEntry_one (k j : Fin 6) :
 theorem e6WeylEntry_mul (w w' : WeylGroup Tag.E6) (k j : Fin 6) :
     e6WeylEntry (w * w') k j = ∑ l : Fin 6, e6WeylEntry w k l * e6WeylEntry w' l j := by
   simp only [e6WeylEntry, mul_inv_rev, mul_smul]
-  rw [smul_eq_sum_single w'⁻¹ (w⁻¹ • Pi.single (e6Idx k) 1)]
+  rw [LieType.Chevalley.smul_eq_sum_smul_single w'⁻¹ (w⁻¹ • Pi.single (e6Idx k) 1)]
   simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Int.cast_sum, Int.cast_mul]
   exact (Fintype.sum_equiv e6Idx _ _ fun l => rfl).symm
 
@@ -139,18 +140,6 @@ theorem cubeTuple_injective {ζ : Kˣ} (hζ : orderOf ζ = 3) : Function.Injecti
     unfold Nat.ModEq at h1
     rwa [Nat.mod_eq_of_lt (by assumption), Nat.mod_eq_of_lt (by assumption)] at h1
   exact ZMod.val_injective _ h2
-
-theorem mem_zpowers_of_pow_three' [Finite K] {ζ : Kˣ} (hζ : orderOf ζ = 3)
-    (h3 : 3 ∣ Nat.card K - 1) {y : Kˣ} (hy : y ^ 3 = 1) : y ∈ Subgroup.zpowers ζ := by
-  have hle : Subgroup.zpowers ζ ≤ (powMonoidHom 3 : Kˣ →* Kˣ).ker := by
-    rw [Subgroup.zpowers_le, MonoidHom.mem_ker, powMonoidHom_apply, ← hζ]
-    exact pow_orderOf_eq_one ζ
-  have hcard : Nat.card (powMonoidHom 3 : Kˣ →* Kˣ).ker ≤ Nat.card (Subgroup.zpowers ζ) := by
-    rw [IsCyclic.card_powMonoidHom_ker, Nat.card_units, Nat.gcd_eq_right h3,
-      Nat.card_zpowers, hζ]
-  have := Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [this, MonoidHom.mem_ker, powMonoidHom_apply]
-  exact hy
 
 theorem exists_cubeTuple [Finite K] {ζ : Kˣ} (hζ : orderOf ζ = 3) (h3 : 3 ∣ Nat.card K - 1)
     {a : Fin Tag.E6.rank → Kˣ} (ha : ∀ i, a i ^ 3 = 1) : ∃ v, a = cubeTuple ζ v := by

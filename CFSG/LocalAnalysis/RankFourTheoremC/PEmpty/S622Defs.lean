@@ -62,3 +62,51 @@ open CFSG.LocalAnalysis.RankThreeTheoremC (SmallRankSylowTwo)
           M ⊓ centralizer ({x} : Set G) ≤ normalizer (L : Set G) → False
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesNS
+
+public theorem s622IsSimpleSection_map {Y A : Type} [Group Y] [Group A] (f : Y →* A)
+    (hf : Function.Injective f) {L D : Subgroup Y} (h : S622IsSimpleSection L D) :
+    S622IsSimpleSection (L.map f) (D.map f) := by
+  obtain ⟨hDL, hDn, hDne, hmin, hnab⟩ := h
+  have hDn' := (Subgroup.normal_subgroupOf_iff hDL).1 hDn
+  refine ⟨Subgroup.map_mono hDL, ?_, fun h => hDne (Subgroup.map_injective hf h), ?_, ?_⟩
+  · rw [Subgroup.normal_subgroupOf_iff (Subgroup.map_mono hDL)]
+    rintro _ _ ⟨d, hd, rfl⟩ ⟨l, hl, rfl⟩
+    exact ⟨l * d * l⁻¹, hDn' d l hd hl, by simp⟩
+  · intro N hDN hNL hNn
+    have hNL' : N ≤ L.map f := hNL
+    set N₀ : Subgroup Y := N.comap f with hN₀
+    have hDN₀ : D ≤ N₀ := fun d hd => hDN ⟨d, hd, rfl⟩
+    have hN₀L : N₀ ≤ L := by
+      intro n hn
+      obtain ⟨l, hl, hln⟩ := hNL' hn
+      rw [← hf hln]
+      exact hl
+    have hN₀n : (N₀.subgroupOf L).Normal := by
+      rw [Subgroup.normal_subgroupOf_iff hN₀L]
+      intro n l hn hl
+      have := (Subgroup.normal_subgroupOf_iff hNL').1 hNn (f n) (f l) hn ⟨l, hl, rfl⟩
+      show f (l * n * l⁻¹) ∈ N
+      rw [map_mul, map_mul, map_inv]
+      exact this
+    have hNeq : N = N₀.map f := by
+      refine le_antisymm (fun n hn => ?_) (Subgroup.map_comap_le f N)
+      obtain ⟨l, hl, rfl⟩ := hNL' hn
+      exact ⟨l, hn, rfl⟩
+    rcases hmin N₀ hDN₀ hN₀L hN₀n with h1 | h1
+    · left
+      rw [hNeq, h1]
+    · right
+      rw [hNeq, h1]
+  · intro hall
+    apply hnab
+    intro a ha b hb
+    obtain ⟨d, hd, hdeq⟩ := hall (f a) ⟨a, ha, rfl⟩ (f b) ⟨b, hb, rfl⟩
+    have : d = a * b * a⁻¹ * b⁻¹ := hf (by rw [hdeq]; simp)
+    rw [← this]
+    exact hd
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesNS

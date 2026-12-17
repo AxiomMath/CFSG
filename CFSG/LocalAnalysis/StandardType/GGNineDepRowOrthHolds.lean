@@ -443,12 +443,6 @@ section Weyl
 open CFSG.LieType.Chevalley CFSG.LieType.RootSystem CFSG.Blueprint.Chevalley
   CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisExc
 
-theorem wordProd_smul_E8 (l : List (Fin Tag.E8.rank)) (v : Fin Tag.E8.rank → ℤ) :
-    (coxeterSystem .E8).wordProd l • v = l.foldr (reflect .E8) v := by
-  induction l with
-  | nil => rw [CoxeterSystem.wordProd_nil, one_smul, List.foldr_nil]
-  | cons i l ih => rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul, List.foldr_cons]
-
 theorem exists_central_involution_weylE8 :
     ∃ z : WeylGroup .E8, z ≠ 1 ∧ z * z = 1 ∧ ∀ w, z * w = w * z := by
   set w₀ := (coxeterSystem .E8).wordProd e8W0Word
@@ -456,7 +450,7 @@ theorem exists_central_involution_weylE8 :
     have h : weylAction (isFiniteType_cartan .E8) w₀ = -LinearMap.id := by
       refine LinearMap.pi_ext fun i c => ?_
       rw [← mul_one c, ← smul_eq_mul, Pi.single_smul, map_smul, map_smul, ← smul_def,
-        wordProd_smul_E8, e8W0_single]
+        HardMathSupport.Timmesfeld.CrossChar.wordProd_smul_E8, e8W0_single]
       simp
     intro v
     rw [smul_def, h]

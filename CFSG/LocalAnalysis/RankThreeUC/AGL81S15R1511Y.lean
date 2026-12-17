@@ -11,7 +11,6 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K3DvdL3
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
 import CFSG.CharacterTheory.Wreathed.SmallerRecognitionOriginalFieldQuaternionConjugation
-import CFSG.ClassicalGroups
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorCyclic
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122AProved
 import CFSG.Open.SplitBNPair
@@ -57,6 +56,16 @@ import CFSG.RankThree.Asc83Table.PermTables
 import CFSG.Sporadic.Schreier.J4SSylow
 import CFSG.Sporadic.Schreier.M11
 import CFSG.Sporadic.Schreier.M22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -104,22 +113,6 @@ theorem exists_Y_O2form_aux_residual {G Z : Type} [Group G] [Finite G] [Group Z]
   obtain ⟨n, hn⟩ := hstab
   exact ⟨a n, hle n, (hsucc n).symm.trans hn, hmap n, fun hHn => hnorm hHn n⟩
 
-theorem exists_Y_O2form_aux_comm_top {Y : Type*} [Group Y] {H : Subgroup Y} (h : ⁅H, H⁆ = H) :
-    commutator ↥H = ⊤ :=
-  Group.isPerfect_def.1 (Subgroup.isPerfect_iff.2 h)
-
-theorem exists_Y_O2form_aux_perfect_of_simple {S : Type*} [Group S] [IsSimpleGroup S]
-    (h : ∃ a b : S, a * b ≠ b * a) : commutator S = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h' | h'
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    apply hab
-    have h1 : ⁅a, b⁆ = 1 := by
-      rw [← Subgroup.mem_bot, ← h']
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    exact commutatorElement_eq_one_iff_mul_comm.mp h1
-  · exact h'
-
 open KFactsPair in
 theorem exists_Y_O2form_aux_core {Y : Type} [Group Y] [Finite Y] {A : Subgroup Y}
     (h : HasLThreeCore A) :
@@ -135,7 +128,7 @@ theorem exists_Y_O2form_aux_core {Y : Type} [Group Y] [Finite Y] {A : Subgroup Y
   have hnc : ∃ a b : ↥W, a * b ≠ b * a :=
     R1511C.exists_noncomm_of_simple_of_dvd (K3DvdL3_holds _ h2) R1511C.closure_two_elements_eq_top
   have hWperf : ⁅W, W⁆ = W :=
-    Subgroup.isPerfect_iff.1 (Group.isPerfect_def.2 (exists_Y_O2form_aux_perfect_of_simple hnc))
+    Subgroup.isPerfect_iff.1 (Group.isPerfect_def.2 (CFSG.commutator_eq_top_of_simple hnc))
   have hmapA : (W.comap π).map π = W :=
     Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _) W
   obtain ⟨E, hEA, hEperf, hEmap, hEnorm⟩ :=
@@ -229,17 +222,6 @@ theorem exists_Y_O2form_aux_eq_top {G : Type} [Group G] [Finite G] (hperf : comm
   have : Group.IsNilpotent (G ⧸ M) := hQ.isNilpotent
   exact Group.IsPerfect.not_isNilpotent (G ⧸ M) inferInstance
 
-theorem exists_Y_O2form_aux_odd_two {P : Type*} [Group P] {K : Subgroup P}
-    (hodd : Odd (Nat.card K)) {z : P} (hz : z ∈ K) {k : ℕ} (hk : z ^ 2 ^ k = 1) : z = 1 := by
-  have h1 : orderOf z ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf z ∣ Nat.card K := by
-    rw [← Subgroup.orderOf_mk z hz]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card K) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hodd)
-  have h3 : orderOf z = 1 := Nat.dvd_one.1 (hcop.gcd_eq_one ▸ Nat.dvd_gcd h1 h2)
-  exact orderOf_eq_one_iff.1 h3
-
 theorem exists_Y_O2form_aux_split {P A : Type} [Group P] [Finite P] [Group A] [Finite A]
     (f : P →* A) (hker : f.ker ≤ Subgroup.center P) (hodd : Odd (Nat.card f.ker))
     {O : Subgroup A} [O.Normal] (hO : IsPGroup 2 O) :
@@ -298,7 +280,7 @@ theorem exists_Y_O2form_aux_split {P A : Type} [Group P] [Finite P] [Group A] [F
       rw [← hyP, hcomm.mul_pow] at h2
       have h4 : (h' : P) ^ 2 ^ b = 1 := by simpa using congrArg Subtype.val (hHpow h' hh')
       rwa [h4, mul_one] at h2
-    have hn1 : (n : P) = 1 := exists_Y_O2form_aux_odd_two hodd hnker h1
+    have hn1 : (n : P) = 1 := eq_one_of_mem_odd hodd hnker h1
     refine ⟨h', hh', ?_⟩
     rw [hn1, one_mul] at hyP
     exact hyP
@@ -349,7 +331,7 @@ theorem exists_Y_O2form_aux_central {P A : Type} [Group P] [Finite P] [Group A] 
     obtain ⟨y', rfl⟩ := QuotientGroup.mk_surjective y
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, Subgroup.mem_center_iff.1 (hker hz) y']
   have hZ : fb.ker = Subgroup.center (P ⧸ R) := by
-    refine lift_inf_gnC_le_pCore_of_U4_aux1 fb hfb hcen ?_
+    refine ker_eq_center_of_surjective fb hfb hcen ?_
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (A ⧸ O)) with h | h
     · exact h
     · exfalso
@@ -384,7 +366,7 @@ theorem exists_Y_O2form_aux_central {P A : Type} [Group P] [Finite P] [Group A] 
     exact (QuotientGroup.eq_one_iff z).1 hzfb
   obtain ⟨k, hk⟩ := hR2 ⟨z, hzR⟩
   exact Subgroup.mem_bot.2
-    (exists_Y_O2form_aux_odd_two hodd hz (by simpa using congrArg Subtype.val hk))
+    (eq_one_of_mem_odd hodd hz (by simpa using congrArg Subtype.val hk))
 
 theorem exists_Y_O2form_aux_pCore_equiv {Y A : Type} [Group Y] [Finite Y] [Group A] [Finite A]
     (g : Y →* A) (hg : Function.Surjective g) (hk : IsPGroup 2 g.ker) :
@@ -407,28 +389,12 @@ theorem exists_Y_O2form_aux_pCore_equiv {Y A : Type} [Group Y] [Finite Y] [Group
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)⟩
 
-theorem exists_Y_O2form_aux_mem_normalizer {X : Type} [Group X] {L : Subgroup X} {x : X}
-    (h : L.map (MulAut.conj x).toMonoidHom = L) : x ∈ Subgroup.normalizer (L : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    rw [← h]
-    exact ⟨z, hz, by simp [MulAut.conj_apply]⟩
-  · intro hz
-    rw [← h] at hz
-    obtain ⟨w, hw, hwz⟩ := hz
-    have : w = z := by
-      have h1 : x * w * x⁻¹ = x * z * x⁻¹ := by simpa [MulAut.conj_apply] using hwz
-      simpa using h1
-    exact this ▸ hw
-
 theorem exists_Y_O2form_aux_pElement_mem {X : Type} [Group X] [Finite X] {L C : Subgroup X}
     [C.Normal]
     (hCL : ∀ c ∈ C, c ∈ Subgroup.normalizer (L : Set X)) (hC : ¬ 3 ∣ Nat.card C) {x : X}
     (hx : x ∈ L ⊔ C) {k : ℕ} (hk : orderOf x = 3 ^ k) : x ∈ L := by
   obtain ⟨l, hl, c, hc, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hx
-  obtain ⟨l', hl', hpow⟩ := isC2_eq_of_barO2_eq_aux1 hl (hCL c hc) (Nat.card C)
+  obtain ⟨l', hl', hpow⟩ := exists_pow_eq_mul hl (hCL c hc) (Nat.card C)
   have hcn : c ^ Nat.card C = 1 := by
     have h1 := pow_card_eq_one' (x := (⟨c, hc⟩ : ↥C))
     have h2 := congrArg Subtype.val h1
@@ -476,7 +442,7 @@ theorem exists_Y_O2form_aux_cover {X : Type} [Group X] [Finite X] {T L Ti : Subg
     rw [← hcomap]
     exact hA₀Ls hb.2
   have hconj : ∀ x : X, toStar T x ∈ Ls → x ∈ Subgroup.normalizer (L : Set X) := fun x hx =>
-    exists_Y_O2form_aux_mem_normalizer (liftOf_conj hX hLs hL x (Subgroup.le_normalizer hx))
+    mem_normalizer_of_map_conj_eq_self (liftOf_conj hX hLs hL x (Subgroup.le_normalizer hx))
   have hCnorm : ∀ c ∈ gnC T, c ∈ Subgroup.normalizer (L : Set X) := by
     intro c hc
     apply hconj
@@ -508,7 +474,7 @@ theorem exists_Y_O2form_aux_cover {X : Type} [Group X] [Finite X] {T L Ti : Subg
     have hba : toStar T (b : X) = a := congrArg Subtype.val hbψ
     exact ⟨b, ⟨b.2, hbL⟩, hba⟩
   have hMtop : N₁.subgroupOf A₀ = ⊤ :=
-    exists_Y_O2form_aux_eq_top (exists_Y_O2form_aux_comm_top hperf) hS h3 _ hM3
+    exists_Y_O2form_aux_eq_top (Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hperf) hS h3 _ hM3
   have hN₁eq : N₁ = A₀ := by
     refine le_antisymm hN₁A (fun a ha => ?_)
     have : (⟨a, ha⟩ : ↥A₀) ∈ N₁.subgroupOf A₀ := by
@@ -549,7 +515,7 @@ theorem exists_Y_O2form_aux_equiv {X : Type} [Group X] [Finite X] {T L : Subgrou
     obtain ⟨y, hy, rfl⟩ := ha
     exact ⟨⟨πb y, y, hy, rfl⟩, rfl⟩
   have hP : commutator ↥Yb = ⊤ :=
-    exists_Y_O2form_aux_comm_top (by rw [hYb, ← Subgroup.map_commutator, hYperf])
+    Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect (by rw [hYb, ← Subgroup.map_commutator, hYperf])
   have hcentral := (liftOf_central_ext hX hLs hL).1
   have hkerL : ∀ k ∈ f.ker, Subgroup.inclusion hYbL k ∈ Subgroup.center ↥(barO2 L) := by
     intro k hk

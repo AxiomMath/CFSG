@@ -5,6 +5,8 @@ import CFSG.Certificates.Kernel.M24G.FixOctSound
 import CFSG.Certificates.Kernel.M24G.KzeroSound
 import CFSG.Certificates.Kernel.M24G.OrbitsSound
 import Mathlib.Algebra.Order.Ring.Nat
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.GetElem
 
 public section
 
@@ -53,7 +55,7 @@ theorem kzDeriv_sound {hs : List (Array Nat × Array Nat)} {K : List (Array Nat)
       fun j hj => by rw [kzToArr_get _ (by simpa using hj)]
     have hgetD : ∀ b (hb : b < es.length + 1),
         ((e :: es).getD b default).1 = ((e :: es)[b]'(by simpa using hb)).1 :=
-      fun b hb => by rw [duad_getD_lt _ _ (by simpa using hb)]
+      fun b hb => by rw [getD_lt _ _ (by simpa using hb)]
     refine ⟨kzToArr (e :: es), ?_, ?_⟩
     · unfold Native.kzeroDerivValid
       simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, allLt_iff', Bool.or_eq_true]

@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec18.Item183OneProofRem
 import CFSG.RankThree.PartTwo.Sec18.SylowFusion
 import CFSG.RankThree.PartTwo.Sec19.Step1910Proof
 public import CFSG.RankThree.PartTwo.Sec18.Item183OneProofRemTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 
 public section
 
@@ -58,7 +60,7 @@ theorem normalizerLeN189OfO2Trivial_of_alt1C (h1812 : Item181_2) (hAlt : Item182
   have hAC : A ≤ C := fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr
     (congrArg Subtype.val (hA.1.1.is_comm.comm ⟨a, ha⟩ ⟨c, hcA⟩))
   have hCZ : C ≤ Subgroup.normalizer (Z : Set G) :=
-    Rem187QProof.centralizer_le_normalizer_zpowers c
+    ggCentralizer_le_normalizer_zpowers c
   set Lc := lc H c with hLcdef
   have hLc₀ : Lc = inSubgroup perfectResidual (L ⊓ C) := by
     rw [hLcdef]
@@ -98,7 +100,7 @@ theorem normalizerLeN189OfO2Trivial_of_alt1C (h1812 : Item181_2) (hAlt : Item182
     le_iSup₂ (f := fun H' (_ : H' ∈ 𝓕) => CFSG.Open.pCoreOf 2 H') H hH𝓕
   have hR1 : R ≠ ⊥ := fun hb => hO2H (le_bot_iff.mp (hb ▸ hO2HR))
   have hMtop : M ≠ ⊤ :=
-    ne_top_of_pCoreOf_ne_bot h.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal h.mem_scriptM.1)
+    QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple h.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal h.mem_scriptM.1)
   have hXtop : X ≠ ⊤ := by
     intro htop
     have hRn : R.Normal := Subgroup.normalizer_eq_top_iff.mp htop
@@ -147,7 +149,7 @@ theorem normalizerLeN189OfO2Trivial_of_alt1C (h1812 : Item181_2) (hAlt : Item182
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   have hLg := map_conj_mem_oTwoComponentsIn hLX (hNZX hg)
   have hLcg : Lc ≤ L.map (MulAut.conj g).toMonoidHom := by
-    rw [← Late.map_conj_eq_of_mem_normalizer (hNZLc hg)]
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hNZLc hg)]
     exact Subgroup.map_mono hLcL
   exact (eq_of_mem_oTwoComponentsIn_of_isPerfect_le hLX hLg hLcp hLc1 hLcL hLcg).symm
 

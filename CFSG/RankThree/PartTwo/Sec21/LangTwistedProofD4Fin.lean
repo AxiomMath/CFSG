@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.LangTwistedProofD4Rot
 public import CFSG.RankThree.PartTwo.Sec21.LangTwistedProofD4Weyl
 public import CFSG.LieType.AlgebraicGroups.ToralTwistPinningSemilinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -71,29 +72,18 @@ section TorusRot
 
 variable {G : Type*} [Group G]
 
-theorem pow_conj_mem {T : Subgroup G} {m : G} (hmT : ∀ t ∈ T, m * t * m⁻¹ ∈ T) (j : ℕ) {t : G}
-    (ht : t ∈ T) : m ^ j * t * (m ^ j)⁻¹ ∈ T := by
-  induction j generalizing t with
-  | zero => simpa using ht
-  | succ j ih =>
-    have e : m ^ (j + 1) * t * (m ^ (j + 1))⁻¹ = m ^ j * (m * t * m⁻¹) * (m ^ j)⁻¹ := by
-      rw [pow_succ]
-      group
-    rw [e]
-    exact ih (hmT t ht)
-
 @[expose] def torusRotSubgroup (T : Subgroup G) (m : G) (hm3 : m ^ 3 = 1)
     (hmT : ∀ t ∈ T, m * t * m⁻¹ ∈ T) : Subgroup G where
   carrier := {g | ∃ t ∈ T, ∃ j : ℕ, g = t * m ^ j}
   mul_mem' := by
     rintro _ _ ⟨t, ht, j, rfl⟩ ⟨t', ht', k, rfl⟩
-    refine ⟨t * (m ^ j * t' * (m ^ j)⁻¹), mul_mem ht (pow_conj_mem hmT j ht'), j + k, ?_⟩
+    refine ⟨t * (m ^ j * t' * (m ^ j)⁻¹), mul_mem ht (pow_mul_mul_inv_pow_mem hmT j ht'), j + k, ?_⟩
     rw [pow_add]
     group
   one_mem' := ⟨1, T.one_mem, 0, by simp⟩
   inv_mem' := by
     rintro _ ⟨t, ht, j, rfl⟩
-    refine ⟨m ^ (2 * j) * t⁻¹ * (m ^ (2 * j))⁻¹, pow_conj_mem hmT (2 * j) (inv_mem ht), 2 * j,
+    refine ⟨m ^ (2 * j) * t⁻¹ * (m ^ (2 * j))⁻¹, pow_mul_mul_inv_pow_mem hmT (2 * j) (inv_mem ht), 2 * j,
       ?_⟩
     have hmj : (m ^ j)⁻¹ = m ^ (2 * j) := by
       rw [inv_eq_iff_mul_eq_one, ← pow_add, show j + 2 * j = 3 * j by ring, pow_mul, hm3,

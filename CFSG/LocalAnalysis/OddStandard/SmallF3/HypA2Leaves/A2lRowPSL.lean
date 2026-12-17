@@ -22,12 +22,6 @@ theorem a2l_coe_blockSL (X : SL(k, K)) :
       diagBlock (X : Matrix (Fin k) (Fin k) K) 1 :=
   rfl
 
-theorem a2l_blockSL_injective : Function.Injective (blockSL K k m) := by
-  intro X Y h
-  have h' := congrArg (fun A : SL(k + m, K) => (A : Matrix (Fin (k + m)) (Fin (k + m)) K)) h
-  simp only [a2l_coe_blockSL] at h'
-  exact Subtype.ext (diagBlock_injective h').1
-
 theorem a2l_blockSL_mem_center_iff (hk : 1 ≤ k) (hm : 1 ≤ m) (X : SL(k, K)) :
     blockSL K k m X ∈ center (SL(k + m, K)) ↔ X = 1 := by
   constructor
@@ -83,7 +77,7 @@ theorem a2lDatum_psl_block {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0) 
     (hq : CFSG.IsQuasisimple SL(k, K)) (hTU : TypU ↥(blockSL K k m).range) :
     a2lDatum (ProjectiveSpecialLinearGroup (Fin (k + m)) K) := by
   have hφ' : Function.Injective ((blockSL K k m).comp φ) :=
-    a2l_blockSL_injective.comp hφ
+    RankThree.PartOne.KGD.blockSL_injective'.comp hφ
   have hφ1 : φ (a2lNegOne F) ≠ 1 := by
     intro h1
     have h0 : (φ (a2lNegOne F) : Matrix (Fin k) (Fin k) K) = 1 := by rw [h1]; rfl
@@ -113,7 +107,7 @@ theorem a2lDatum_psl_block {K : Type} [Field K] [Finite K] (h2 : (2 : K) ≠ 0) 
   · rintro g hg _ ⟨X, rfl⟩
     exact a2l_conj_mem_range_blockSL h2 hφT (mem_centralizer_singleton_iff.1 hg) X
   · exact CFSG.IsQuasisimple.of_mulEquiv
-      (MonoidHom.ofInjective (a2l_blockSL_injective (K := K) (k := k) (m := m))).symm hq
+      (MonoidHom.ofInjective (RankThree.PartOne.KGD.blockSL_injective' (K := K) (a := k) (m := m))).symm hq
   · rintro _ ⟨X, rfl⟩ hx
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
       a2l_blockSL_mem_center_iff hk hm] at hx
@@ -137,7 +131,7 @@ theorem a2l_rowPSL_two {X : Type} [Group X] [Finite X] {n f : ℕ} (hn : 3 ≤ n
   have hq : CFSG.IsQuasisimple SL(2, F) := CFSG.RankThree.Classical.isQuasisimple_SL2 ⟨s, hs⟩
   have hN : HarrisLit.IsSLTwoOver (3 ^ f) ↥(blockSL F 2 m).range :=
     ⟨F, inferInstance, inferInstance, hFc,
-      ⟨(MonoidHom.ofInjective a2l_blockSL_injective).symm⟩⟩
+      ⟨(MonoidHom.ofInjective RankThree.PartOne.KGD.blockSL_injective').symm⟩⟩
   have hd := a2lDatum_psl_block h2 (k := 2) (m := m) (by norm_num)
     (by omega) hodd (by omega) hFc (MonoidHom.id SL(2, F)) Function.injective_id rfl hq
     (a2l_typU_of_isSLTwoOver hodd h9 hN)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphTorusLift
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -42,7 +43,7 @@ theorem exists_mulAut_comp_eq_conj_of_closed [Group.IsPerfect M]
 omit [Finite M] in
 theorem mulAut_eq_of_comp_eq_of_perfect [Group.IsPerfect M] (Φ : M →* G) (hker : Φ.ker ≤ center M)
     {γ₁ γ₂ : MulAut M} (h : ∀ g, Φ (γ₁ g) = Φ (γ₂ g)) : γ₁ = γ₂ := by
-  refine graphTorus_mulAut_eq_of_inv_mul_mem_center fun g => hker ?_
+  refine eq_of_forall_inv_mul_mem_center fun g => hker ?_
   rw [MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
 
 omit [Finite M] in
@@ -74,7 +75,7 @@ variable {M : Type} [Group M] {Kb : Type} [Group Kb]
       intro k
       obtain ⟨y, rfl⟩ := hχ k
       rw [← map_mul, ← map_mul, mem_center_iff.mp hx y]
-    · exact CFSG.ComponentClassification.OddSelector.mem_center_of_map_mem_center χ hker)).trans
+    · exact mem_center_of_map_mem_center χ hker)).trans
     (QuotientGroup.quotientKerEquivOfSurjective _
       ((QuotientGroup.mk'_surjective (center Kb)).comp hχ))
 
@@ -110,7 +111,7 @@ theorem mem_range_conj_of_centerQuotientAut [Group.IsPerfect M] (χ : M →* Kb)
   obtain ⟨x, hx⟩ := h
   obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (center M) x
   have hβ : β = MulAut.conj g := by
-    refine (graphTorus_mulAut_eq_of_inv_mul_mem_center fun y => ?_).symm
+    refine (eq_of_forall_inv_mul_mem_center fun y => ?_).symm
     have h1 := congrArg (fun α : MulAut (M ⧸ center M) => α (QuotientGroup.mk' (center M) y)) hx
     simp only [MulAut.conj_apply, centerQuotientAut_mk] at h1
     rw [← map_mul, ← map_inv, ← map_mul, eq_comm, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
@@ -174,7 +175,7 @@ theorem exists_graphLift_of_closed_X {t : G} {f : ℕ} (hw : F4Work L K t f) (hf
   set χ : M →* Kb := qh.comp Φ'
   have hχs : Function.Surjective χ := hqs.comp hΦ's
   have hχker : χ.ker ≤ center M := fun g hg =>
-    CFSG.ComponentClassification.OddSelector.mem_center_of_map_mem_center Φ' hΦ'ker (hqker hg)
+    mem_center_of_map_mem_center Φ' hΦ'ker (hqker hg)
   have hχβ : ∀ g, χ (β g) = τ (χ g) := by
     intro g
     have hy : t * ((Φ' g : neighbourCore e .X) : G) * t⁻¹ ∈ neighbourCore e .X := by
@@ -188,7 +189,7 @@ theorem exists_graphLift_of_closed_X {t : G} {f : ℕ} (hw : F4Work L K t f) (hf
   refine ⟨β, hβ, hββ, by rw [← centerQuotientAut_mul, hββ, centerQuotientAut_one],
     fun hin => hτo (mem_range_conj_of_centerQuotientAut χ hχs hχβ hin), ?_⟩
   obtain ⟨ε⟩ := nonempty_fixedSubgroup_centerQuotientAut_equiv χ hχs hχker hχβ
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv ε.symm hτfix
+  exact LieModel.of_mulEquiv ε.symm hτfix
 
 end Setting
 

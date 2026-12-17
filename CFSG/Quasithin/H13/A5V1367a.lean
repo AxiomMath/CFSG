@@ -13,7 +13,6 @@ public import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphism
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeOrderSylowColumn
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementCharacterSpace
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
 public import CFSG.Fischer.Pairs
@@ -50,14 +49,11 @@ public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B4Dual
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.B6Example
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
@@ -73,7 +69,6 @@ public import CFSG.Quasithin.Background.InternalSecRealB
 public import CFSG.Quasithin.Background.ThreePrimeGroup
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.EmptyFaithful.S153D44
 public import CFSG.Quasithin.EmptyFaithful.S153Nine
@@ -109,15 +104,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -129,9 +119,11 @@ public import Certificates.Certificate8
 public import Certificates.Certificate9
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -147,34 +139,9 @@ section Matrix
 
 variable {K : Type} [Field K] [CharP K 2]
 
-theorem sl2_mul_self_of_fix {M : Matrix (Fin 2) (Fin 2) K} (hdet : M.det = 1) {v : Fin 2 → K}
-    (hv : v ≠ 0) (hMv : M *ᵥ v = v) : M * M = 1 := by
-  have h0 : (M - 1) *ᵥ v = 0 := by
-    rw [Matrix.sub_mulVec, hMv, Matrix.one_mulVec, sub_self]
-  have hd : (M - 1).det = 0 := Matrix.exists_mulVec_eq_zero_iff.mp ⟨v, hv, h0⟩
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  rw [Matrix.det_fin_two] at hdet hd
-  simp only [Matrix.sub_apply, Matrix.one_apply_eq] at hd
-  have h01 : (1 : Matrix (Fin 2) (Fin 2) K) 0 1 = 0 := Matrix.one_apply_ne (by decide)
-  have h10 : (1 : Matrix (Fin 2) (Fin 2) K) 1 0 = 0 := Matrix.one_apply_ne (by decide)
-  rw [h01, h10, sub_zero, sub_zero] at hd
-  have htr : M 0 0 + M 1 1 = 0 := by linear_combination hdet - hd + h2
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two]
-  · linear_combination M 0 0 * htr - hdet - h2
-  · linear_combination M 0 1 * htr
-  · linear_combination M 1 0 * htr
-  · linear_combination M 1 1 * htr - hdet - h2
-
-omit [CharP K 2] in
-theorem det_of_mem_statedSL {n : ℕ} (γ : ↥(StSL n K)) :
-    ((γ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL γ.2
-
 theorem statedSL2_mul_self_of_fix (γ : ↥(StSL 2 K)) {v : Fin 2 → K} (hv : v ≠ 0)
     (hγv : ((γ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *ᵥ v = v) : γ * γ = 1 := by
-  have h := sl2_mul_self_of_fix (det_of_mem_statedSL γ) hv hγv
+  have h := sl2_mul_self_of_fix (A7.det_of_mem_statedSL γ) hv hγv
   apply Subtype.ext
   apply Units.ext
   rw [Subgroup.coe_mul, Units.val_mul, h, Subgroup.coe_one, Units.val_one]
@@ -235,15 +202,6 @@ theorem exists_orderOf_four_statedSL3 : ∃ γ : ↥(StSL 3 K), orderOf γ = 4 :
     (by simpa using (u3_pow_four (K := K)))
 
 end Matrix
-
-theorem orderOf_cycle4 :
-    orderOf (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 2 * Equiv.swap 2 3) = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : ¬ (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 2 * Equiv.swap 2 3) ^ 2 ^ 1 = 1 := by
-    decide
-  have h2 : (Equiv.swap (0 : Fin 5) 1 * Equiv.swap 1 2 * Equiv.swap 2 3) ^ 2 ^ (1 + 1) = 1 := by
-    decide
-  exact orderOf_eq_prime_pow h1 h2
 
 theorem mul_self_eq_one_of_fix_natural {V : Type*} [CommGroup V] {H : Subgroup (MulAut V)}
     {W C : Subgroup V} {K : Type} [Field K] [CharP K 2]
@@ -335,7 +293,7 @@ theorem exists_odd_normalizer_sl2 {X : Type} [Group X] [Finite X] {F : Type} [Fi
     [Finite F] {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) (e : X ≃* ↥(StSL 2 F))
     {P : Subgroup X} (hP : IsSylowTwoOf P ⊤) :
     ∃ x ∈ Subgroup.normalizer (P : Set X), Odd (orderOf x) ∧ x ≠ 1 := by
-  have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hF
+  have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   set φ₀ : X ≃* Matrix.SpecialLinearGroup (Fin 2) F := e.trans (statedSLEquivSL 2 F) with hφ₀
   have hP' : IsSylowTwoOf (P.map φ₀.toMonoidHom) ⊤ := by
     refine ⟨le_top, hP.2.1.map _, ?_⟩

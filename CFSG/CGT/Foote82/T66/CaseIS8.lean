@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Foote82.T66.CaseIEnd
 public import CFSG.CGT.Foote82.T66.CaseIS8Perm
 import CFSG.GH74.Uniqueness.SU.SU10Fusion
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -329,7 +331,7 @@ theorem SBad.false_of_ge (h : Hyp G L z v H₁ m ψ) (hS : SBad G L z ψ S) (hm 
     obtain ⟨k, hk⟩ := hS.isP s
     have hk' : φ s ^ (2 ^ k) = 1 := by rw [← map_pow, hk, map_one]
     exact fixes_support_of_commute_isThreeCycle (h3 σ hσ3) (hcommB s σ) hk'
-      (Perm.mem_support.2 hσp)
+      (Perm.mem_supportFinset_iff.2 hσp)
   obtain ⟨p₀, hp₀⟩ := exists_regular_of_unique_involution hQ2 hz2 huniq
   have hp₀D : p₀ ∉ D := by
     intro hp
@@ -350,7 +352,7 @@ theorem SBad.false_of_ge (h : Hyp G L z v H₁ m ψ) (hS : SBad G L z ψ S) (hm 
       intro s₁ s₂ he
       have he' : φ s₁ p₀ = φ s₂ p₀ := congrArg Subtype.val he
       have h1 : φ (s₂⁻¹ * s₁) p₀ = p₀ := by
-        rw [map_mul, map_inv, Perm.mul_apply, he', perm_inv_apply]
+        rw [map_mul, map_inv, Perm.mul_apply, he', ComponentClassification.SolMax.NFOrb.perm_inv_apply]
       have h2 := hp₀ _ ⟨_, rfl⟩ h1
       have h3 : s₂⁻¹ * s₁ = 1 := hφ (h2.trans (map_one φ).symm)
       exact (inv_mul_eq_one.1 h3).symm
@@ -362,12 +364,12 @@ theorem SBad.false_of_ge (h : Hyp G L z v H₁ m ψ) (hS : SBad G L z ψ S) (hm 
   have hsign : sign (φ ⟨s, hsS⟩) = -1 := by
     apply sign_eq_neg_one_of_orderOf_eq_four
     · rw [orderOf_injective φ hφ, Subgroup.orderOf_mk, hs4]
-    · have hsub : (φ ⟨s, hsS⟩).support ⊆ Dᶜ.toFinset := by
+    · have hsub : (φ ⟨s, hsS⟩).supportFinset ⊆ Dᶜ.toFinset := by
         intro x hx
         rw [Set.mem_toFinset]
         intro hxD
-        exact (Perm.mem_support.1 hx) (hfixD _ x hxD)
-      calc (φ ⟨s, hsS⟩).support.card ≤ Dᶜ.toFinset.card := Finset.card_le_card hsub
+        exact (Perm.mem_supportFinset_iff.1 hx) (hfixD _ x hxD)
+      calc (φ ⟨s, hsS⟩).supportFinset.card ≤ Dᶜ.toFinset.card := Finset.card_le_card hsub
         _ = Dᶜ.ncard := (Set.ncard_eq_toFinset_card' _).symm
         _ ≤ 4 := hD4
   obtain ⟨c, hcK, hct, hcomm⟩ := hS.exists_comm_conj h h4 hθ hθ1 hθ3 hhG hht

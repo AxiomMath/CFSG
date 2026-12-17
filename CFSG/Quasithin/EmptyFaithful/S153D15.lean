@@ -19,15 +19,9 @@ namespace S153D
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
 
 omit [Finite G] in
-theorem normalizer_le_CGS {R C : Subgroup G} (hC : C ≤ R) (hC1 : C ≠ ⊥)
-    (hchar : (C.subgroupOf R).Characteristic) : Subgroup.normalizer (C : Set G) ≤ CGS R := by
-  unfold CGS
-  exact le_iSup_of_le C (le_iSup_of_le hC (le_iSup_of_le hC1 (le_iSup_of_le hchar le_rfl)))
-
-omit [Finite G] in
 theorem cgsIn_le_of_CGS_le {R : Subgroup G} (h : CGS R ≤ M) : cgsIn I R ≤ M ⊓ I := by
   refine iSup_le fun C => iSup_le fun hC => iSup_le fun hC1 => iSup_le fun hchar => ?_
-  exact le_inf (inf_le_right.trans ((normalizer_le_CGS hC hC1 hchar).trans h)) inf_le_left
+  exact le_inf (inf_le_right.trans ((S152Y.normalizer_le_CGS' hC hC1 hchar).trans h)) inf_le_left
 
 theorem lemma_15_3_15_one (h : Hyp15310 G T Mc M V₁ V₂ Yp t)
     (hI : IsHPlus Yp (Sgp153 T V₁) M I) (hF : Facts15311 T M V₁ Yp I) :
@@ -41,7 +35,7 @@ theorem lemma_15_3_15_one (h : Hyp15310 G T Mc M V₁ V₂ Yp t)
 
 omit [Finite G] in
 theorem isSubnormal_thompsonJ (I : Subgroup G) : IsSubnormal (thompsonJ I) I :=
-  A4.subnormal_of_normal (thompsonJ_le_self I)
+  A3.subnormal_of_normal (thompsonJ_le_self I)
     ((Subgroup.normal_subgroupOf_iff_le_normalizer (thompsonJ_le_self I)).mpr fun _ hg =>
       GammaExtra.normalizer_le_normalizer_thompsonJ I (Subgroup.le_normalizer hg))
 
@@ -66,7 +60,7 @@ theorem comm_eq_of_quasisimple (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hlt : ⁅L, Yp⁆ < L := lt_of_le_of_ne hKL hne
   have hKn : (⁅L, Yp⁆.subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKL).mpr (Subgroup.normalizer_commutator_ge_left L Yp)
-  have hKsub : IsSubnormal ⁅L, Yp⁆ L := A4.subnormal_of_normal hKL hKn
+  have hKsub : IsSubnormal ⁅L, Yp⁆ L := A3.subnormal_of_normal hKL hKn
   have hKrad : ⁅L, Yp⁆ ≤ solvRad L := le_solvRad_of_subnormal_lt hLI hKsub hlt
   have : Group.IsSolvable ↥(solvRad L) := solvRad_isSolvable L
   have hKsolv : Group.IsSolvable ↥⁅L, Yp⁆ :=
@@ -74,7 +68,7 @@ theorem comm_eq_of_quasisimple (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   set A : Subgroup (MulAut ↥(UI153 T I)) := autOn L (UI153 T I) with hA
   set B : Subgroup (MulAut ↥(UI153 T I)) := autOn Yp (UI153 T I) with hB
   have hBA : B ≤ Subgroup.normalizer (A : Set (MulAut ↥(UI153 T I))) :=
-    autOn_le_normalizer_autOn hYU hLU hYL
+    Setup.Lift.autOn_le_normalizer_autOn hYU hLU hYL
   have hcomm : ⁅A, B⁆ = autOn ⁅L, Yp⁆ (UI153 T I) := (autOn_commutator hLU hYU).symm
   have hABA : ⁅A, B⁆ ≤ A := Subgroup.le_normalizer_iff_commutator_le_left.mp hBA
   have hNn : (⁅A, B⁆.subgroupOf A).Normal :=
@@ -85,7 +79,7 @@ theorem comm_eq_of_quasisimple (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hLq hNn with htop | hcen
   ·
     have hAle : A ≤ ⁅A, B⁆ := Subgroup.subgroupOf_eq_top.mp htop
-    exact not_isSolvable_of_isQuasisimple hLq
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hLq
       (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hAle))
   · have hcent : ⁅A, B⁆ ≤ Subgroup.centralizer (A : Set (MulAut ↥(UI153 T I))) := by
       intro x hx
@@ -102,10 +96,6 @@ theorem comm_eq_of_quasisimple (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       rw [← hF.star_norm]
       exact le_inf ((hAB.trans (Subgroup.centralizer_le_normalizer _))) hAI
     exact hLn (le_of_autOn_le hUN hLle inf_le_right hF.cent_le hAMI)
-
-omit [Finite G] in
-theorem charTwo_of_le {I X : Subgroup G} (hI : CharTwo I) (hXI : X ≤ I) (hOX : pCoreOf 2 I ≤ X) :
-    CharTwo X := CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hI hXI hOX
 
 theorem pCoreOf_le_Sgp153 (hF : Facts15311 T M V₁ Yp I) : pCoreOf 2 I ≤ Sgp153 T V₁ := by
   have hp : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -146,8 +136,8 @@ theorem isSolvable_Yp (hF : Facts15311 T M V₁ Yp I) : Group.IsSolvable ↥Yp :
 theorem isSolvable_Yp_sup (h : Hyp15310 G T Mc M V₁ V₂ Yp t)
     (hI : IsHPlus Yp (Sgp153 T V₁) M I) (hF : Facts15311 T M V₁ Yp I) :
     Group.IsSolvable ↥(Yp ⊔ Sgp153 T V₁) := by
-  have hSs : Group.IsSolvable ↥(Sgp153 T V₁) := F1.isSolvable_of_isPGroup_two hF.sylow.2.1
-  exact F1.isSolvable_sup_of_le_normalizer (isSolvable_Yp hF) hSs
+  have hSs : Group.IsSolvable ↥(Sgp153 T V₁) := H13.S126T2.isSolvable_of_isPGroup hF.sylow.2.1
+  exact AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer (isSolvable_Yp hF) hSs
     (le_sup_right.trans (sup_Sgp153_le_normalizer_Yp h hI hF))
 
 theorem lemma_15_3_15_two (hin : Input15315Two) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
@@ -170,15 +160,70 @@ theorem lemma_15_3_15_three (hin : Input15315Two) (c : Ctx15313 T Mc M V₁ V₂
   have hFH : Facts15311 T M V₁ Yp H := hFall H hctx.inH
   obtain ⟨L, hLc, -, -, hLq, -⟩ := hin G T Mc M V₁ V₂ Yp H t hctx hFH
   have hHs : Group.IsSolvable ↥H :=
-    F1.isSolvable_sup_of_le_normalizer hXs (isSolvable_Yp_sup c.hyp c.inH hF) hXn
+    AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer hXs (isSolvable_Yp_sup c.hyp c.inH hF) hXn
   have hLH : L ≤ H := (le_of_mem_cComp hLc).trans (thompsonJ_le_self H)
   have hHU : H ≤ Subgroup.normalizer (UI153 T H : Set G) := le_normalizer_conjClosure _ H
   have hAs : Group.IsSolvable ↥(autOn H (UI153 T H)) := isSolvable_autOn hHU hHs
   have hAL : Group.IsSolvable ↥(autOn L (UI153 T H)) :=
     Group.isSolvable_of_isSolvable_injective
       (Subgroup.inclusion_injective (autOn_le_autOn (UI153 T H) hLH))
-  exact not_isSolvable_of_isQuasisimple hLq hAL
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hLq hAL
 
 end S153D
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S153F
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {V₁ : Subgroup G} {Yp : Subgroup G} {I : Subgroup G}
+
+public theorem isPGroup_three_OTwoQuot_Yp (hF : Facts15311 T M V₁ Yp I) : IsPGroup 3 (OTwoQuot Yp) := by
+  rcases hF.struct_Yp with he | ⟨-, hcard, -⟩
+  · obtain ⟨e⟩ := he
+    have h3 : ∀ m : Multiplicative (Fin 2 → ZMod 3), m ^ 3 ^ 1 = 1 := by
+      intro m
+      apply Multiplicative.toAdd.injective
+      funext i
+      have h1 : ∀ a : ZMod 3, 3 • a = 0 := by decide
+      simpa [toAdd_pow] using h1 (Multiplicative.toAdd m i)
+    intro x
+    refine ⟨1, ?_⟩
+    apply e.injective
+    rw [map_pow, map_one]
+    exact h3 _
+  · exact IsPGroup.of_card (n := 3) hcard
+
+end CFSG.Quasithin.S153F
+
+namespace CFSG.Quasithin.S153F
+open CFSG.LieType.BorelTits
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {V₁ : Subgroup G} {Yp : Subgroup G} {I : Subgroup G}
+
+public theorem exists_orderOf_eq_three_pow (hF : Facts15311 T M V₁ Yp I) {x : G} (hx : x ∈ Yp)
+    (hodd : Odd (orderOf x)) : ∃ k : ℕ, orderOf x = 3 ^ k := by
+  have hP := isPGroup_three_OTwoQuot_Yp hF
+  let y : ↥Yp := ⟨x, hx⟩
+  obtain ⟨k, hk⟩ := hP (QuotientGroup.mk y : OTwoQuot Yp)
+  have hmem : y ^ 3 ^ k ∈ CFSG.Open.pCore 2 ↥Yp := by
+    have : (QuotientGroup.mk (y ^ 3 ^ k) : OTwoQuot Yp) = 1 := by
+      rw [QuotientGroup.mk_pow]
+      exact hk
+    exact (QuotientGroup.eq_one_iff _).mp this
+  obtain ⟨j, hj⟩ := (CFSG.LieType.BorelTits.pCore_isPGroup 2 :
+    IsPGroup 2 (CFSG.Open.pCore 2 ↥Yp)) ⟨y ^ 3 ^ k, hmem⟩
+  have hpow : y ^ (3 ^ k * 2 ^ j) = 1 := by
+    have := congrArg Subtype.val hj
+    simpa [pow_mul] using this
+  have hord : orderOf y ∣ 3 ^ k * 2 ^ j := orderOf_dvd_of_pow_eq_one hpow
+  have hx' : orderOf y = orderOf x := Subgroup.orderOf_mk x hx
+  have hodd' : Odd (orderOf y) := hx' ▸ hodd
+  have hcop : Nat.Coprime (orderOf y) (2 ^ j) :=
+    Nat.Coprime.pow_right j (Nat.coprime_two_right.mpr hodd')
+  have h3 : orderOf y ∣ 3 ^ k := hcop.dvd_of_dvd_mul_right hord
+  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp h3
+  exact ⟨i, hx' ▸ hi⟩
+
+end CFSG.Quasithin.S153F

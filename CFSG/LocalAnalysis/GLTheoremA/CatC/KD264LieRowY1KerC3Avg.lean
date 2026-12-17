@@ -267,3 +267,26 @@ end
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.KC3
 
 end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie.KC3
+
+public theorem commute_av {K V Γ : Type} [Field K] [AddCommGroup V] [Module K V] [Group Γ]
+    [Fintype Γ] {ρ : Γ →* Module.End K V} (D : Subgroup Γ) (Y : Module.End K V)
+    (hY : ∀ g ∈ D, Y * ρ g = ρ g * Y) : Y * av ρ D = av ρ D * Y := by
+  unfold av
+  rw [mul_smul_comm, smul_mul_assoc, Finset.mul_sum, Finset.sum_mul]
+  congr 1
+  refine Finset.sum_congr rfl fun g hg => ?_
+  exact hY g ((mem_subEl D g).1 hg)
+
+end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.KC3
+
+namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie.KC3
+
+public theorem right_mul_av {K V Γ : Type} [Field K] [AddCommGroup V] [Module K V] [Group Γ]
+    [Fintype Γ] {ρ : Γ →* Module.End K V} {D : Subgroup Γ} {g : Γ} (hg : g ∈ D) :
+    av ρ D * ρ g = av ρ D := by
+  unfold av
+  rw [smul_mul_assoc, sum_right_mul ρ hg]
+
+end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.KC3

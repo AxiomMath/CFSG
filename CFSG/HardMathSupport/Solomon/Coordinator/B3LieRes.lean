@@ -50,39 +50,12 @@ open scoped commutatorElement
 
 section Elementary
 
-theorem b3Lie_isQuasisimple_of_simple {L : Type*} [Group L] [IsSimpleGroup L]
-    (hL : ∃ a b : L, a * b ≠ b * a) : CFSG.Open.IsQuasisimple L := by
-  have hZ : Subgroup.center L = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hL
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator L) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hL
-      have : ⁅a, b⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      exact hab (commutatorElement_eq_one_iff_mul_comm.mp this)
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup
-
-theorem b3Lie_center_eq_bot {L : Type*} [Group L] [IsSimpleGroup L]
-    (hL : ∃ a b : L, a * b ≠ b * a) : Subgroup.center L = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hL
-    exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-
 theorem perfectInLayer_one {S : Type} [Group S] [IsSimpleGroup S] (hS : ∃ a b : S, a * b ≠ b * a) :
     PerfectInLayer (1 : MulAut S) := by
   have hfix : fixSubgroup (1 : MulAut S) = ⊤ :=
     eq_top_iff.2 fun x _ => rfl
   have hq : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup S) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       Subgroup.topEquiv.symm (b3Lie_isQuasisimple_of_simple hS)
   intro P hP _
   rw [hfix]
@@ -220,3 +193,15 @@ theorem b3SimpleLie_of_residuals (h134 : LieUnipotentNormalizer) (hss : LieSemis
   b3SimpleLie_of_unipotentCore (lieUnipotentCore_of_normalizer h134) hss hout
 
 end CFSG.HardMathSupport.Solomon.Coordinator
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+
+public theorem perfectInLayer_of_fix_eq {S : Type*} [Group S] {β β' : MulAut S}
+    (h : fixSubgroup β = fixSubgroup β') (hβ : PerfectInLayer β) : PerfectInLayer β' := by
+  intro P hP hPP
+  rw [← h] at hP ⊢
+  exact hβ P hP hPP
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple

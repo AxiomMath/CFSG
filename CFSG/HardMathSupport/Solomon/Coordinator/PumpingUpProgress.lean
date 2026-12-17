@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SymplecticOrthogo
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SuzukiReeTitsComps
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Main
 public import CFSG.Yardstones.M67c2c3e09a6b.Definitions
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -16,7 +17,7 @@ theorem input14_20_7_of_open (hBM : NoOrderSixtyFiveBM) (hSS : Fi22LieSSC) (hUn 
     (hOut : Fi22LieOuterC) : CFSG.HardMathSupport.Solomon.LocalBalance.Input14_20_7 := by
   have hbr : ∀ s : TauCeti.SporadicName,
       Nonempty (CFSG.Blueprint.NativeSporadic.Carrier s ≃* (TauCeti.CFSGIndex.sporadic s).Group) :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOutS := CFSG.AGLEmbedding.not_dvd_card_outer_sporadic_of hbr
     CFSG.Milestones.fam_m_simplicity
   exact input14_20_7_of_comp_BM hbr hOutS hBM lieOrderBridge_holds hSS hUn hOut

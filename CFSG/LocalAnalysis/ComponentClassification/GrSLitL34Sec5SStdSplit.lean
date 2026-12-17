@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Cor211
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdCatL3Holds
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdCatSuzHolds
 public import CFSG.RankThree.PartOne.SPOR.Final
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -64,7 +66,7 @@ theorem false_of_solomonMaximal_of_standardExclusion (hS : SchreierFor Blueprint
     Sol76.maximalTwoComponentSimple_at_of_solomonMaximal hCI hGA hsF hnF hoF h13 hK hJw
       (by omega) (not_psp4_of_suzONanFieldType hJtype) hJsol ht hJt
   have hZ : ∀ g : G, g ≠ 1 → g ∉ center G := fun g hg hgZ =>
-    hg (by rwa [CatLeaf.center_eq_bot_of_simple hna, mem_bot] at hgZ)
+    hg (by rwa [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna, mem_bot] at hgZ)
   obtain ⟨hst, hO⟩ := GrS5.isStandardSubgroup_of_cor211 hS hK hZ hc hJc hJcp
     (fun t ht hJt => (hT9 t ht hJt).1) ((hT9 c hc hJc).2 hJrank) hcore
   exact hstd G hG c J hc hJc hJcp hJtype hst hO

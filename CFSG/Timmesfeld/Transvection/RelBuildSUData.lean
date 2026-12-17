@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Transvection.RelBuildBasic
 public import CFSG.Timmesfeld.Transvection.RelBuildField
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,16 +24,6 @@ structure PreSURelations (r : ℕ) {F : Type*} [Field F] (σ : F ≃+* F) (G : T
         ⁅ξ (.inl j) (.inr i) s, ξ (.inl k) (.inr j) (c * t)⁆ = ξ (.inl k) (.inr i) (c * u)
 
 namespace RelBuild
-
-theorem comm_mul_left {G : Type*} [Group G] (a b c : G) :
-    ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ := by
-  simp only [commutatorElement_def]
-  group
-
-theorem comm_mul_right {G : Type*} [Group G] (a b c : G) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) := by
-  simp only [commutatorElement_def]
-  group
 
 theorem tetra {G : Type*} [Group G] {x u y : G} (hxy : x * y = y * x)
     (h₁ : ⁅u, y⁆ * ⁅x, u⁆ = ⁅x, u⁆ * ⁅u, y⁆)
@@ -75,7 +66,7 @@ theorem shortRel_of_pattern {i j k : Fin r} (hij : i ≠ j) (hjk : j ≠ k) (hik
     (fun k Q hQ h1 h2 h3 s t => by
       simp only [Function.comp_apply, RelBuild.idx_flip] at h1 h2 h3 ⊢
       have h := congrArg (fun g => P.w k * g * (P.w k)⁻¹) (hQ h1 h2 h3 s t)
-      simp only [RelBuild.conj_commutatorElement] at h
+      simp only [conj_commutatorElement_eq] at h
       rwa [P.weyl k _ _ h1, P.weyl k _ _ (by rwa [idx_swap]), P.weyl k _ _ h3,
         RelBuild.flip_swap] at h)
     (P := ![a₀, b₀, d₀]) (P' := ![a, b, d])
@@ -175,7 +166,7 @@ theorem μ_add_left {i j k : Fin r} (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠
       (by simpa using hik.symm) (by simpa using hij) (by simp) s _)
   apply D.inj _ _ hki
   have e1 := D.hμ i j k hij hjk hik (s + s') t
-  rw [D.add _ _ hji, RelBuild.comm_mul_left, D.hμ i j k hij hjk hik s' t,
+  rw [D.add _ _ hji, commutatorElement_mul_left_eq_conj_mul, D.hμ i j k hij hjk hik s' t,
     D.hμ i j k hij hjk hik s t] at e1
   rw [← e1, add_comm (D.μ i j k s t), D.add _ _ hki, hc]
   group
@@ -190,7 +181,7 @@ theorem μ_add_right {i j k : Fin r} (hij : i ≠ j) (hjk : j ≠ k) (hik : i �
       (by simpa using hjk.symm) (by simpa using hik) (by simp) t _)
   apply D.inj _ _ hki
   have e1 := D.hμ i j k hij hjk hik s (t + t')
-  rw [D.add _ _ hkj, RelBuild.comm_mul_right, D.hμ i j k hij hjk hik s t,
+  rw [D.add _ _ hkj, commutatorElement_mul_right', D.hμ i j k hij hjk hik s t,
     D.hμ i j k hij hjk hik s t'] at e1
   rw [← e1, D.add _ _ hki, hc]
   group

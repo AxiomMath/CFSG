@@ -31,9 +31,6 @@ instance (A : Subgroup G) (t : G) : GraphAction G (cosetGraph A t) where
         · rw [MulAction.Quotient.smul_mk, smul_eq_mul, mul_assoc]
     exact ⟨fun h => by simpa using key g⁻¹ _ _ h, key g u v⟩
 
-theorem stabilizer_mk_one (A : Subgroup G) : stabilizer G ((1 : G) : G ⧸ A) = A :=
-  MulAction.stabilizer_quotient A
-
 theorem cosetGraph_adj_mk {A : Subgroup G} {t : G} (htA : t ∉ A) :
     (cosetGraph A t).Adj ((1 : G) : G ⧸ A) (t : G ⧸ A) := by
   refine ⟨fun h => htA ?_, Or.inl ⟨1, rfl, by rw [one_mul]⟩⟩
@@ -78,10 +75,10 @@ theorem cosetSystem_isUniquenessSystem {A I : Subgroup G} {t : G} (htI : t ∈ I
         · rw [← h1, ← h2]; exact h'.symm
   · exact stdSubgraph_verts_eq hadj htI htx
   · exact stdSubgraph_edgeSet_eq hadj
-  · rw [stabilizer_mk_one]; exact hgen
-  · rw [stabilizer_mk_one]
+  · rw [MulAction.stabilizer_quotient]; exact hgen
+  · rw [MulAction.stabilizer_quotient]
     exact le_antisymm hA (sup_le inf_le_left inf_le_right)
-  · rw [stabilizer_mk_one]
+  · rw [MulAction.stabilizer_quotient]
     refine le_antisymm (hI.trans (sup_le_sup_left ?_ _)) (sup_le inf_le_left inf_le_left)
     rw [Subgroup.zpowers_le]
     refine Subgroup.mem_inf.mpr ⟨htI, ?_⟩

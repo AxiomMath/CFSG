@@ -10,9 +10,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg.Adjoint
 
 variable {τ : Tag}
 
-private theorem iform_zero_right (x : Fin τ.rank → ℤ) : iform x 0 = 0 := by
-  simp [iform]
-
 theorem iform_list_sum_right (x : Fin τ.rank → ℤ) (l : List (Fin τ.rank → ℤ)) :
     iform x l.sum = (l.map (iform x)).sum := by
   induction l with

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Uniform.U4Quot
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,25 +12,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped commutatorElement
 
 variable {F : Type} [Group F] [Finite F]
-
-omit [Finite F] in
-theorem inv_comm_of_comm {v z : F} (hvz : v * z = z * v) : v⁻¹ * z = z * v⁻¹ := by
-  calc v⁻¹ * z = v⁻¹ * (z * v) * v⁻¹ := by group
-    _ = v⁻¹ * (v * z) * v⁻¹ := by rw [hvz]
-    _ = z * v⁻¹ := by group
-
-omit [Finite F] in
-theorem conj_eq_of_comm {v z : F} (hvz : v * z = z * v) : v⁻¹ * z * v = z := by
-  calc v⁻¹ * z * v = v⁻¹ * (z * v) := by rw [mul_assoc]
-    _ = v⁻¹ * (v * z) := by rw [hvz]
-    _ = z := by group
-
-omit [Finite F] in
-theorem conjSub_inv_ne {K : Subgroup F} {v : F} (hv : v ∉ Subgroup.normalizer (K : Set F)) :
-    conjSub v⁻¹ K ≠ K := fun h =>
-  hv (by
-    have := (Subgroup.normalizer (K : Set F)).inv_mem (AscHypOmega.mem_normalizer_of_conjSub_eq h)
-    simpa using this)
 
 theorem exists_twin_sylow {K : Subgroup F} {z v : F} (hK : Mem3 K z)
     (hv2 : IsPGroup 2 (Subgroup.zpowers v)) (hvz : v * z = z * v)
@@ -48,7 +30,7 @@ theorem exists_twin_sylow {K : Subgroup F} {z v : F} (hK : Mem3 K z)
   have hMN : M ≤ Subgroup.normalizer (K : Set F) := sup_le Subgroup.le_normalizer hK'N
   have hMN' : M ≤ Subgroup.normalizer (K' : Set F) := sup_le hKN' Subgroup.le_normalizer
   have hvM : v ∈ Subgroup.normalizer (M : Set F) := by
-    apply AscHypOmega.mem_normalizer_of_conjSub_eq (n := v)
+    apply Asc77.ih8_mem_normalizer_of_conjSub_eq (n := v)
     have h1 : conjSub v M = conjSub v K ⊔ conjSub v K' := by
       rw [hM, conjSub, Subgroup.map_sup]
       rfl
@@ -66,12 +48,12 @@ theorem exists_twin_sylow {K : Subgroup F} {z v : F} (hK : Mem3 K z)
   obtain ⟨R, hRX, hvR⟩ := IsSylow2In.exists_ge hv2 (le_sup_right : Subgroup.zpowers v ≤ X)
   have hR2 : IsPGroup 2 R := hRX.2.1
   have hvR' : v ∈ R := hvR (Subgroup.mem_zpowers v)
-  have hRM : IsSylow2In (R ⊓ M) M := isSylow2In_inf_of_le_normalizer hRX le_sup_left hXN
+  have hRM : IsSylow2In (R ⊓ M) M := Disconnected.AschTight.Sec7.isSylow2In_inf_of_normal hRX le_sup_left hXN
   have hRK : IsSylow2In (R ⊓ K) K := by
-    have := isSylow2In_inf_of_le_normalizer hRM hKM hMN
+    have := Disconnected.AschTight.Sec7.isSylow2In_inf_of_normal hRM hKM hMN
     rwa [inf_assoc, inf_eq_right.mpr hKM] at this
   have hRK' : IsSylow2In (R ⊓ K') K' := by
-    have := isSylow2In_inf_of_le_normalizer hRM hK'M hMN'
+    have := Disconnected.AschTight.Sec7.isSylow2In_inf_of_normal hRM hK'M hMN'
     rwa [inf_assoc, inf_eq_right.mpr hK'M] at this
   refine ⟨R, hR2, hvR', hRM, hRK, hRK', ?_, ?_⟩
   · intro q hq q' hq'
@@ -100,7 +82,7 @@ theorem exists_kappa {K : Subgroup F} {z v : F} (hK : Mem3 K z)
     rw [Nat.card_zpowers, hv4]
     norm_num
   obtain ⟨R, hR2, hvR, -, hRK, -, hcomm, hinv⟩ :=
-    exists_twin_sylow hK hv2 hvz (conjSub_inv_ne hvK) hn
+    exists_twin_sylow hK hv2 hvz (A7Core.conjSub_inv_ne hvK) hn
   have hn2 : (v * v) * (v * v) = 1 := by
     have : v ^ 4 = 1 := by rw [← hv4]; exact pow_orderOf_eq_one v
     calc (v * v) * (v * v) = v ^ 4 := by simp [pow_succ, mul_assoc]

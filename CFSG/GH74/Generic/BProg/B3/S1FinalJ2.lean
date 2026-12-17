@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B3.S1FinalJ1
 public import CFSG.GH74.Generic.BProg.B3.S3L3KGroup
 public import CFSG.GH74.Generic.BProg.B3.S1FinalLift
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -143,7 +144,7 @@ theorem subnormal_J₂_W (H : JSetup x K A a D J J₁ J₂) :
   have h3 : (J₂.subgroupOf (K ⊓ centralizer ({a} : Set G))).IsSubnormal :=
     B1.isSubnormal_of_isPCompIn H.hS.comp₂
   have h4 : (J₂.subgroupOf (centralizer ({x} : Set G) ⊓ centralizer ({a} : Set G))).IsSubnormal :=
-    B1.isSubnormal_subgroupOf_trans H.hJ₂Hg (inf_le_inf_right _ H.hKC) h3 h2
+    fj_isSubnormal_subgroupOf_trans H.hJ₂Hg (inf_le_inf_right _ H.hKC) h3 h2
   have h5 := B1.isSubnormal_subgroupOf_inf (S := J) h4
   rwa [inf_eq_left.2 H.hJ₂] at h5
 
@@ -214,7 +215,7 @@ theorem exists_identification (hL : B1.QShape3SD (J0 a J)) (H : JSetup x K A a D
     have h := B1.isSubnormal_subgroupOf_inf (S := S) (subnormal_range_sigma2 H hodd)
     rwa [inf_eq_left.2 hQS, inf_eq_right.2 hSC] at h
   have hSQ : S ≤ Q := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hqS hsubS with htop | hcen
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hqS hsubS with htop | hcen
     · intro s hs
       have : (⟨s, hs⟩ : ↥S) ∈ Q.subgroupOf S := by rw [htop]; trivial
       exact Subgroup.mem_subgroupOf.1 this

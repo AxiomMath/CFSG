@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisPerfect
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -29,11 +30,6 @@ theorem minorAut_uElt_radA2 [Finite K] (a b c : K) :
   rw [glMat_minorAut, glMat_uElt, minorMap_uMat, glMat_uElt]
   simp
 
-theorem exists_sq_eq [Finite K] (x : K) : ∃ y : K, y ^ 2 = x := by
-  have hinj : Function.Injective (frobenius K 2) := frobenius_inj K 2
-  obtain ⟨y, hy⟩ := Finite.injective_iff_surjective.mp hinj x
-  exact ⟨y, by simpa [frobenius_def] using hy⟩
-
 theorem rootU₁_eq_map [Finite K] :
     rootU₁ K = (rootU₂ K).map (minorAut K).toMonoidHom := by
   ext z
@@ -48,8 +44,8 @@ theorem radA1_eq_map [Finite K] :
   ext z
   constructor
   · rintro ⟨B, C, D, rfl⟩
-    obtain ⟨a, ha⟩ := exists_sq_eq D
-    obtain ⟨b, hb⟩ := exists_sq_eq C
+    obtain ⟨a, ha⟩ := exists_sq_K D
+    obtain ⟨b, hb⟩ := exists_sq_K C
     refine ⟨uElt a b (B + a * b) 0, ⟨a, b, B + a * b, rfl⟩, ?_⟩
     have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
     show minorAut K (uElt a b (B + a * b) 0) = _
@@ -185,3 +181,98 @@ theorem even_symplectic_four_root_axis_centralizer_structure [Finite K] {n : ℕ
 end KCRootAxis
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.Quasithin.RonanE611.Sp4X
+open Matrix
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open CFSG.QuasithinUnique.Setup.X7b
+open CFSG.RankThree.PartOne.KCRootAxis
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] in
+public theorem rootCoord_injective (i : Axis) : Function.Injective (rootCoord K i) := by
+  cases i
+  · intro x y h
+    exact (uElt_inj h).2.1
+  · intro x y h
+    exact (uElt_inj h).2.2.1
+
+end CFSG.Quasithin.RonanE611.Sp4X
+
+namespace CFSG.LocalAnalysis.SymplecticFourStandard.OneAxisRadical
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open CFSG.QuasithinUnique.Setup.X7b
+open CFSG.RankThree.PartOne.KCRootAxis
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem rootU_inf_eq_bot : rootU K Axis.one ⊓ rootU K Axis.two = ⊥ := by
+  rw [eq_bot_iff]
+  rintro _ ⟨⟨b, rfl⟩, ⟨c, h⟩⟩
+  obtain ⟨-, hb, -, -⟩ := uElt_inj h
+  rw [hb, EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one]
+  exact one_mem _
+
+end CFSG.LocalAnalysis.SymplecticFourStandard.OneAxisRadical
+
+namespace CFSG.LocalAnalysis.SymplecticFourStandard.FullCenter
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open CFSG.QuasithinUnique.Setup.X7b
+open CFSG.RankThree.PartOne.KCRootAxis
+open scoped Matrix
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem rootA_mul_self (i : Axis) {x : antiSp K} (hx : x ∈ rootA K i) : x * x = 1 := by
+  cases i
+  · exact mul_self_of_mem_radA1 hx
+  · exact mul_self_of_mem_radA2 hx
+
+end CFSG.LocalAnalysis.SymplecticFourStandard.FullCenter
+
+namespace CFSG.LocalAnalysis.SymplecticFourStandard.FullCenter
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open CFSG.QuasithinUnique.Setup.X7b
+open CFSG.RankThree.PartOne.KCRootAxis
+open scoped Matrix
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem rootA_le_antiUnipotent (i : Axis) : rootA K i ≤ antiUnipotent K := by
+  cases i
+  · exact radA1_le_antiUnipotent
+  · exact radA2_le_antiUnipotent
+
+end CFSG.LocalAnalysis.SymplecticFourStandard.FullCenter
+
+namespace CFSG.LocalAnalysis.SymplecticFourStandard.FullCenter
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open CFSG.QuasithinUnique.Setup.X7b
+open CFSG.RankThree.PartOne.KCRootAxis
+open scoped Matrix
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem center_le_rootA (i : Axis) : antiUnipotentCenter K ≤ rootA K i := by
+  cases i
+  · exact antiUnipotentCenter_le_radA1
+  · exact antiUnipotentCenter_le_radA2
+
+end CFSG.LocalAnalysis.SymplecticFourStandard.FullCenter
+
+namespace CFSG.LocalAnalysis.SymplecticFourStandard.OneAxisRadical
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open CFSG.RankThree.PartOne.KCRootAxis
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem rootU_le_center (i : Axis) : rootU K i ≤ antiUnipotentCenter K := by
+  cases i
+  · rintro _ ⟨b, rfl⟩
+    exact ⟨b, 0, rfl⟩
+  · rintro _ ⟨c, rfl⟩
+    exact ⟨0, c, rfl⟩
+
+end CFSG.LocalAnalysis.SymplecticFourStandard.OneAxisRadical

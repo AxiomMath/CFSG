@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bOrders
 public import CFSG.GH74.GLS.Stage2.Final.ModelArith
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -52,7 +55,7 @@ theorem lt_of_le_sq {Q Q' : ℕ} (hQ : 5 ≤ Q) (hQ' : Q' ≤ (Q + 1) ^ 2) :
 theorem le_sq_of_dvd {R p' f' : ℕ} (hp' : p'.Prime) (hp2' : p' ≠ 2) (hf' : 1 ≤ f')
     (hd : p' ^ f' ∣ (R * (R + 2)) * (R * (R + 2) * ((R + 1) ^ 2 + 1))) (hR : 1 ≤ R) :
     p' ^ f' ≤ (R + 2) ^ 2 := by
-  have n2 := GH74.GLS.Stage2.Final.ModelArith.not_dvd_two hp' hp2'
+  have n2 := not_dvd_two hp' hp2'
   have hM : (R * (R + 2)) * (R * (R + 2) * ((R + 1) ^ 2 + 1)) =
       R ^ 2 * ((R + 2) ^ 2 * ((R + 1) ^ 2 + 1)) := by ring
   rw [hM] at hd
@@ -199,34 +202,18 @@ theorem ne_two_mul_card_He {Q : ℕ} (hQ : 5 ≤ Q) :
       Nat.mul_le_mul h4 (Nat.mul_le_mul (by omega) (by omega))
     omega
 
-theorem two_mul_ordA_one {q : ℕ} (hq : Odd q) : 2 * Open.ordA 1 q = q * (q ^ 2 - 1) := by
-  have hg : Nat.gcd (1 + 1) (q - 1) = 2 := by
-    obtain ⟨k, rfl⟩ := hq
-    rw [show 2 * k + 1 - 1 = 2 * k by omega]
-    exact Nat.gcd_eq_left (dvd_mul_right 2 k)
-  have hev : 2 ∣ q * (q ^ 2 - 1) :=
-    (even_iff_two_dvd.1 (Nat.Odd.sub_odd hq.pow odd_one)).mul_left _
-  unfold Open.ordA
-  rw [hg, show 1 * (1 + 1) / 2 = 1 by rfl, pow_one, show Finset.Icc 2 (1 + 1) = {2} by rfl,
-    Finset.prod_singleton]
-  exact Nat.mul_div_cancel' hev
-
 theorem two_mul_card_psp {Y : Type} [Group Y] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h : Blueprint.LieModel Y .PSp 2 p f) :
     2 * Nat.card Y = (p ^ f) ^ 4 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 4 - 1)) := by
   rw [(ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-    (statedClassicalModel_of_lieModel_ne_zero (by norm_num) h)).2.2.1 rfl]
+    (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)).2.2.1 rfl]
   exact GH74.GLS.Stage2.Final.ModelArith.two_mul_ordBC_two (hp.odd_of_ne_two hp2).pow
 
 theorem two_mul_card_psl_two {Y : Type} [Group Y] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (h : Blueprint.LieModel Y .PSL 2 p f) : 2 * Nat.card Y = p ^ f * ((p ^ f) ^ 2 - 1) := by
   rw [(ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2
-    (statedClassicalModel_of_lieModel_ne_zero (by norm_num) h)).1 rfl]
-  exact two_mul_ordA_one (hp.odd_of_ne_two hp2).pow
-
-theorem card_psl_three_four {Y : Type} [Group Y] (h : Blueprint.LieModel Y .PSL 3 2 2) :
-    Nat.card Y = 20160 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four (h.statedClassicalModel (by decide))
+    (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) h)).1 rfl]
+  exact CatFactsL4U4.two_mul_ordA_one (hp.odd_of_ne_two hp2).pow
 
 theorem false_of_unbalancingTriple_psp
     (hTB : GSLit.ThompsonBurgoyneInput) (hSA : SolAltLit.SolomonAlternatingOddInput)
@@ -244,7 +231,7 @@ theorem false_of_unbalancingTriple_psp
       (h7 | ⟨p', f', hp', hp2', hf', -, hL'⟩) | (hHe | hL34)
   · exact hSA X hnonab hK hz hU ⟨w, L, n, hT.1, hn, h9, hT.2.2.2.1, hT.2.2.2.2.1, he⟩
   · obtain ⟨e⟩ := h7
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_seven] at hc
+    rw [Nat.card_congr e.toEquiv, card_alt7] at hc
     omega
   · exact ne_of_prime_pow hp hf h5 hp' hp2' hf'
       ((two_mul_card_psl_two hp' hp2' hL').symm.trans hc)
@@ -252,7 +239,7 @@ theorem false_of_unbalancingTriple_psp
     rw [Nat.card_congr e.toEquiv, Sporadic.He.card_He] at hc
     exact ne_two_mul_card_He h5 hc.symm
   · have h1 : Nat.card (L ⧸ pPrimeCore 2 L) = 20160 :=
-      (card_zStarBar_of_center_eq_bot hZ).symm.trans (card_psl_three_four hL34)
+      (card_zStarBar_of_center_eq_bot hZ).symm.trans (Blueprint.LieModel.card_psl_three_four hL34)
     rw [h1] at hc
     omega
 

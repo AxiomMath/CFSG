@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S512GFrame
 public import CFSG.Quasithin.MS93.S512FAlt
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -51,7 +52,7 @@ theorem twoAlt2_holds (h14 : MS14AS) (hSQ : SQTKQuot)
   obtain ⟨-, ⟨c, hc1, hc2, hc3⟩, hcμ₂⟩ := hch.2.2.2.2.2.2
   rw [hmid] at hc3 hcμ₂
   have hγM : IsMVtx _ (geo _ (baseA (puAmalgam h.le)) α' 2) :=
-    (isMVtx_iff_of_adj _ hβγ.symm).2 (not_isMVtx_baseB _)
+    (isMVtx_iff_of_adj _ hβγ.symm).2 (PU.not_isMVtx_baseB _)
   have hyα : y • baseA (puAmalgam h.le) = baseA _ := (mem_stab _).1 hy
   have hαρ : (puAmalgam h.le).treeGraph.Adj (baseA _) (y • baseB (puAmalgam h.le)) := by
     have := (adj_smul _ y _ _).2 (adj_baseA_baseB (puAmalgam h.le))
@@ -101,7 +102,7 @@ theorem twoAlt2_holds (h14 : MS14AS) (hSQ : SQTKQuot)
         S5.jOff h.le L (2 ^ k) (geo _ (baseA (puAmalgam h.le)) α' 2) (baseB _) ⊓
           S5.jOff h.le L (2 ^ k) (baseA _) (baseB _) :=
       le_inf hQγ (hQγ.trans hJ.symm.le)
-    have hfin : Finite ↥(Qv (puAmalgam h.le) (baseB _)) := finite_qv _ hyp (not_isMVtx_baseB _)
+    have hfin : Finite ↥(Qv (puAmalgam h.le) (baseB _)) := finite_qv _ hyp (PU.not_isMVtx_baseB _)
     have hJfin : Finite ↥(S5.jOff h.le L (2 ^ k) (geo _ (baseA (puAmalgam h.le)) α' 2)
         (baseB _) ⊓ S5.jOff h.le L (2 ^ k) (baseA _) (baseB _)) :=
       Finite.of_injective _ (Subgroup.inclusion_injective

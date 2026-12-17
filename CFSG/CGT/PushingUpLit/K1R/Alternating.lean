@@ -2,13 +2,19 @@ module
 
 public import CFSG.CGT.PushingUpLit.K1R.Defs
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatAlternating
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.K1R
 
 open Equiv Subgroup CFSG.LocalAnalysis.EvenBN.GMSK CFSG.LocalAnalysis.EvenBN.GMSK.Alternating
-open CFSG.LocalAnalysis.SteinbergBT (swap_mul_swap_comm_of_ne mul_comm_of_conj_eq)
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.ComponentClassification in
 theorem alternating_inner_noFour_false {n m : ℕ} (hn : 2 ≤ n) (K : Type*) [Field K]
@@ -30,7 +36,7 @@ theorem alternating_inner_noFour_false {n m : ℕ} (hn : 2 ≤ n) (K : Type*) [F
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn)
     exact φ.isSimpleGroup
   have hSnab : ∃ a b : S, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := sl2_exists_mul_ne (K := K)
+    obtain ⟨a, b, hab⟩ := exists_mul_ne_SL_two (k := K)
     exact ⟨φ.symm a, φ.symm b, fun h => hab (by
       have h1 := congrArg φ h
       rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at h1)⟩
@@ -38,7 +44,7 @@ theorem alternating_inner_noFour_false {n m : ℕ} (hn : 2 ≤ n) (K : Type*) [F
   have hmemC : ∀ d, d ∈ α.toMonoidHom.eqLocus (MonoidHom.id D) ↔ α d = d := fun d => Iff.rfl
   let β : MulAut (alternatingGroup (Fin m)) := η.symm.trans (α.trans η)
   have hβ : ∀ g, β g = η (α (η.symm g)) := fun g => rfl
-  obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation hm' β
+  obtain ⟨σ, hσ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le hm' β
   have hσ' : ∀ g : alternatingGroup (Fin m), (η (α (η.symm g)) : Perm (Fin m)) = σ * g * σ⁻¹ :=
     fun g => hσ g
   have hinj := Quasithin.SteinbergCB.conjPerm_injective (n := m) (by omega)
@@ -87,7 +93,7 @@ theorem alternating_inner_noFour_false {n m : ℕ} (hn : 2 ≤ n) (K : Type*) [F
     constructor
     · intro hd
       rw [hd] at h
-      exact (mul_comm_of_conj_eq h.symm)
+      exact (commute_of_conj_eq h.symm)
     · intro hd
       apply η.injective
       apply Subtype.ext
@@ -137,12 +143,12 @@ theorem alternating_inner_noFour_false {n m : ℕ} (hn : 2 ≤ n) (K : Type*) [F
       (CFSG.Assembly.IsSubnormal.step inf_le_right hMN (CFSG.Assembly.IsSubnormal.refl _)),
       hS'q⟩
   obtain ⟨-, hS'eq⟩ := ordinary_permutation_local_component_fixed_support (T := ⊤) le_top
-    Nat.prime_two le_top (isPGroup_zpowers_of_orderOf_eq_two hσ2) hcomp
+    Nat.prime_two le_top (isPGroup_zpowers_of_orderOf_two hσ2) hcomp
   have hS'mem : ∀ g, g ∈ S' ↔ (∀ x, ¬ σ x = x → g x = x) ∧ Perm.sign g = 1 := by
     intro g
     classical
     rw [hS'eq, SymmetricLocal.mem_map_ofSubtype_alternatingGroup_iff]
-    simp only [mem_fixedPoints_zpowers_iff]
+    simp only [mem_fixedPoints_zpowers]
   obtain ⟨a, ha⟩ : ∃ a, σ a ≠ a := by
     by_contra h
     push Not at h
@@ -161,16 +167,16 @@ theorem alternating_inner_noFour_false {n m : ℕ} (hn : 2 ≤ n) (K : Type*) [F
       rw [Perm.mem_alternatingGroup, map_mul, Perm.sign_swap hca.symm, Perm.sign_swap hdb.symm]
       decide
     have hxσ : σ * (swap a (σ a) * swap c (σ c)) = swap a (σ a) * swap c (σ c) * σ := by
-      refine mul_comm_of_conj_eq ?_
+      refine commute_of_conj_eq ?_
       rw [show σ * (swap a (σ a) * swap c (σ c)) * σ⁻¹ =
           (σ * swap a (σ a) * σ⁻¹) * (σ * swap c (σ c) * σ⁻¹) by group,
         ← swap_apply_apply, ← swap_apply_apply, hσinv, hσinv, swap_comm (σ a), swap_comm (σ c)]
     have hyσ : σ * (swap a c * swap (σ a) (σ c)) = swap a c * swap (σ a) (σ c) * σ := by
-      refine mul_comm_of_conj_eq ?_
+      refine commute_of_conj_eq ?_
       rw [show σ * (swap a c * swap (σ a) (σ c)) * σ⁻¹ =
           (σ * swap a c * σ⁻¹) * (σ * swap (σ a) (σ c) * σ⁻¹) by group,
         ← swap_apply_apply, ← swap_apply_apply, hσinv, hσinv]
-      exact swap_mul_swap_comm_of_ne ha hcb.symm hda hdc
+      exact Permutation.SymmetricCoxeter.swap_mul_swap_comm ha hcb.symm hda hdc
     have hfixF : ∀ z, σ z = z → z ≠ a ∧ z ≠ σ a ∧ z ≠ c ∧ z ≠ σ c := by
       intro z hz
       refine ⟨fun h => ha (h ▸ hz), fun h => ?_, fun h => hc (h ▸ hz), fun h => ?_⟩
@@ -223,10 +229,10 @@ theorem alternating_inner_noFour_false {n m : ℕ} (hn : 2 ≤ n) (K : Type*) [F
         swap_apply_of_ne_of_ne hab hda.symm, swap_apply_left] at h1
       exact hcb h1.symm
     have hxx : (swap a (σ a) * swap c (σ c)) * (swap a (σ a) * swap c (σ c)) = 1 :=
-      mul_mul_self_of_commute (swap_mul_swap_comm_of_ne hca.symm hda.symm hcb.symm hdb.symm)
+      z4j_mul_sq_of_comm (Permutation.SymmetricCoxeter.swap_mul_swap_comm hca.symm hda.symm hcb.symm hdb.symm)
         (swap_mul_self _ _) (swap_mul_self _ _)
     have hyy : (swap a c * swap (σ a) (σ c)) * (swap a c * swap (σ a) (σ c)) = 1 :=
-      mul_mul_self_of_commute (swap_mul_swap_comm_of_ne hab hda.symm hcb hdc.symm)
+      z4j_mul_sq_of_comm (Permutation.SymmetricCoxeter.swap_mul_swap_comm hab hda.symm hcb hdc.symm)
         (swap_mul_self _ _) (swap_mul_self _ _)
     have hxa : (swap a (σ a) * swap c (σ c)) a = σ a := by
       rw [Perm.mul_apply, swap_apply_of_ne_of_ne hca.symm hda.symm, swap_apply_left]
@@ -238,13 +244,13 @@ theorem alternating_inner_noFour_false {n m : ℕ} (hn : 2 ≤ n) (K : Type*) [F
       rw [Perm.mul_apply, swap_apply_right, swap_apply_of_ne_of_ne hca hcb]
     have hxyc : (swap a (σ a) * swap c (σ c)) * (swap a c * swap (σ a) (σ c)) =
         (swap a c * swap (σ a) (σ c)) * (swap a (σ a) * swap c (σ c)) := by
-      refine mul_comm_of_conj_eq ?_
+      refine commute_of_conj_eq ?_
       rw [show (swap a (σ a) * swap c (σ c)) * (swap a c * swap (σ a) (σ c)) *
           (swap a (σ a) * swap c (σ c))⁻¹ =
           ((swap a (σ a) * swap c (σ c)) * swap a c * (swap a (σ a) * swap c (σ c))⁻¹) *
           ((swap a (σ a) * swap c (σ c)) * swap (σ a) (σ c) * (swap a (σ a) * swap c (σ c))⁻¹)
           by group, ← swap_apply_apply, ← swap_apply_apply, hxa, hxc, hxb, hxd]
-      exact swap_mul_swap_comm_of_ne ha hcb.symm hda hdc
+      exact Permutation.SymmetricCoxeter.swap_mul_swap_comm ha hcb.symm hda hdc
     have hιpre : ∀ w (hw : w ∈ alternatingGroup (Fin m)), ι (η.symm ⟨w, hw⟩) = w := fun w hw => by
       change ((η (η.symm ⟨w, hw⟩) : alternatingGroup (Fin m)) : Perm (Fin m)) = w
       rw [MulEquiv.apply_symm_apply]

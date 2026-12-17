@@ -89,7 +89,7 @@ theorem card_mulAut_q8_ge : 24 ≤ Nat.card (MulAut (QuaternionGroup 2)) := by
         rw [Nat.card_eq_fintype_card, Fintype.card_coe, card_q8GenPairs]
     _ ≤ Nat.card (MulAut (QuaternionGroup 2)) := Nat.card_le_card_of_injective g hg
 
-private theorem card_mulAut_q8_0 : Nat.card (MulAut (QuaternionGroup 2)) = 24 :=
+public theorem card_mulAut_q8_0 : Nat.card (MulAut (QuaternionGroup 2)) = 24 :=
   le_antisymm card_mulAut_q8_le' card_mulAut_q8_ge
 
 end CertificateChecks.Batch5014

@@ -6,9 +6,9 @@ public import CFSG.GH74.KGroups.Checks3
 public meta import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3A8
 public meta import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3Gen
 public meta import CFSG.GH74.KGroups.Checks3
-public import Certificates.Certificate2007
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3A8DataInputs
-public import Certificates.Certificate2014
+import Certificates.Kernel.Census.CatFacts.C2014
+import Certificates.Kernel.Census.CatFacts.C2014K
 
 public section
 
@@ -18,28 +18,19 @@ open CFSG.GH74.KGroups CFSG.Certificates CFSG.Sporadic.Schreier Subgroup
 
 local notation "P8" => Equiv.Perm (Fin 8)
 
-theorem adm_ok : admCheck (elemsT QS8) QA8 five8 s8 admConj = true :=
-  Certificates.certificate2014.1
-
 theorem admConj_mem : ∀ k ∈ admConj, k ∈ QS8.originalSubgroup := by
   intro k _
   rw [QS8_eq]
   exact mem_top k
 
-theorem QL8_valid : QL8.check = true ∧ QL8.orderCertificate = 360 :=
-  Certificates.certificate2014.2.1
-
-theorem QL8_ok : ValidSchreier QL8 := QL8_valid.1
+theorem QL8_ok : ValidSchreier QL8 := CertificateChecks.KernelCatFacts.ql8_2014K.1
 
 theorem card_QL8 : Nat.card QL8.originalSubgroup = 360 := by
-  rw [card_group QL8 QL8_ok, QL8_valid.2]
-
-theorem oddNormal_ok : oddNormalCheck (elemsT QL8) 45 = true :=
-  Certificates.certificate2014.2.2.1
+  rw [card_group QL8 QL8_ok, CertificateChecks.KernelCatFacts.ql8_2014K.2]
 
 theorem card_C0 : Nat.card ↥(QA8.originalSubgroup ⊓ centralizer ({s8} : Set P8)) = 720 := by
   rw [card_inf_centralizer QA8 QA8_ok]
-  exact Certificates.certificate2014.2.2.2.1
+  exact CertificateChecks.KernelCatFacts.facts2014.2.2.2.1
 
 theorem mem_C0 {x : P8} (hx : Equiv.Perm.sign x = 1) (hc : x * s8 = s8 * x) :
     x ∈ QA8.originalSubgroup ⊓ centralizer ({s8} : Set P8) :=
@@ -78,24 +69,21 @@ theorem commutator_C0 :
 theorem L_oddNormal (N : Subgroup P8) (hN : N ≤ QL8.originalSubgroup)
     (hnorm : ∀ x ∈ QL8.originalSubgroup, ∀ y ∈ N, x * y * x⁻¹ ∈ N) (hodd : Odd (Nat.card N)) :
     N = ⊥ := by
-  refine oddNormal_of_check QL8 QL8_ok (fun d hd hdo => ?_) oddNormal_ok N hN hnorm hodd
+  refine oddNormal_of_check QL8 QL8_ok (fun d hd hdo => ?_) CertificateChecks.KernelCatFacts.oddNormal2014 N hN hnorm hodd
   rw [card_QL8] at hd
   have hc : Nat.Coprime d 8 := Nat.Coprime.pow_right 3 (Odd.coprime_two_right hdo)
   exact hc.dvd_of_dvd_mul_left (by simpa [mul_comm] using hd)
 
-theorem QQ8_valid : QQ8.check = true ∧ QQ8.orderCertificate = 32 :=
-  Certificates.certificate2014.2.2.2.2.1
-
-theorem QQ8_ok : ValidSchreier QQ8 := QQ8_valid.1
+theorem QQ8_ok : ValidSchreier QQ8 := CertificateChecks.KernelCatFacts.qq8_2014K.1
 
 theorem g08_facts : (elemsT QQ8).all (fun q => QQ8.sift (g08 * q * g08⁻¹) 0) = true ∧
     QQ8.sift g08 0 = false ∧ QQ8.sift (g08 * g08) 0 = true :=
-  Certificates.certificate2014.2.2.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2014.2.2.2.2.2.1
 
 theorem card_CA0 : Nat.card ↥(QS8.originalSubgroup ⊓ centralizer ({s8} : Set P8)) =
     2 ^ 5 * 45 := by
   rw [card_inf_centralizer QS8 QS8_ok]
-  exact Certificates.certificate2014.2.2.2.2.2.2
+  exact CertificateChecks.KernelCatFacts.facts2014.2.2.2.2.2.2
 
 theorem QQ8_le : QQ8.originalSubgroup ≤ QS8.originalSubgroup ⊓ centralizer ({s8} : Set P8) := by
   rw [QQ8, certificate_originalSubgroup, closure_le]
@@ -125,7 +113,7 @@ theorem g08_sq : g08 * g08 ∈ QQ8.originalSubgroup := by
   exact g08_facts.2.2
 
 theorem card_QQ8 : Nat.card QQ8.originalSubgroup = 2 ^ 5 := by
-  rw [card_group QQ8 QQ8_ok, QQ8_valid.2]
+  rw [card_group QQ8 QQ8_ok, CertificateChecks.KernelCatFacts.qq8_2014K.2]
   norm_num
 
 end CFSG.ComponentClassification.CatFactsSmall.A8

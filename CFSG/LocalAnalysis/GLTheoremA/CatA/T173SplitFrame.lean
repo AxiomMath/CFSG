@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthogonalDiag
 import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightSwapGen
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165OmTorus
+import CFSG.Shared.RankThree.Classical.SteinbergBJOrthogonalDerivedCentralizer
 
 public section
 
@@ -58,7 +59,7 @@ omit [Finite F] [CharP F 2] in
 theorem finrank_le_wittRank (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {l : ℕ}
     (hdim : finrank F V = 2 * l) {T : Submodule F V} (hT : ∀ w ∈ T, Q w = 0) :
     finrank F T ≤ wittRank Q l := by
-  have h2 := two_mul_finrank_le_of_singular hQ hT
+  have h2 := Blueprint.EvenSource.two_mul_finrank_le_of_singular hQ hT
   unfold wittRank
   split_ifs with hplus
   · omega
@@ -631,7 +632,7 @@ private theorem exists_isPGroup_two_normalized_by_torsionTorus_aux1
       rw [← heq, finrank_span_singleton he0]
     rw [h1] at hdim
     omega
-  obtain ⟨w, hwL, hwE⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨w, hwL, hwE⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hwL' : QuadraticMap.polar Q (e i₀) w = 0 := by
     simpa [LinearMap.mem_ker, QuadraticMap.polarBilin_apply_apply] using hwL
   obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := Fˣ) p (by rwa [Nat.card_units])

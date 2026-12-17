@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.W67.Section6.Core64D
 public import CFSG.Walter.W67.Section5.P56K3c
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,7 +26,7 @@ theorem card_three_le
     (hQ : IsPGroup 3 Q) (hQC : Q ≤ Subgroup.centralizer ({g} : Set G)) : Nat.card Q ≤ 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hQN : Q ≤ Subgroup.normalizer (s.fr.E : Set G) := by
-    rw [normalizer_eq_centralizer, ← hgen, Sec52.centralizer_zpowers_eq]
+    rw [normalizer_eq_centralizer, ← hgen, centralizer_zpowers']
     exact hQC
   have hdvd := Subgroup.card_dvd_of_le hQN
   rw [σ.card_normalizer_E] at hdvd
@@ -197,7 +199,7 @@ theorem factorization_centralizer
   have hT'eq : T' = s.fr.E := by
     by_contra hne
     have hlt : s.fr.E < T' := lt_of_le_of_ne hET' (Ne.symm hne)
-    obtain ⟨w, hwT, hwE, hwN⟩ := Sec56.exists_mem_normalizer_of_lt hT'r hlt
+    obtain ⟨w, hwT, hwE, hwN⟩ := LocalAnalysis.UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup hT'r hlt
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hT'r) ⟨w, hwT⟩
     rw [Subgroup.orderOf_mk] at hk
     obtain ⟨l, hl, e, he, rfl, hle⟩ := decomp hwN
@@ -237,7 +239,7 @@ theorem factorization_centralizer
   rw [hT'eq, σ.E7] at hcard
   have h := congrArg (fun n => n.factorization 7) hcard
   simp only [Nat.Prime.factorization_self (by norm_num : Nat.Prime 7),
-    Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, mul_one] at h
+    Nat.factorization_pow, smul_apply, smul_eq_mul, mul_one] at h
   exact h.symm
 
 theorem exists_cj_P₁
@@ -275,7 +277,7 @@ theorem centralizer_three
     apply orderOf_eq_prime _ hx1
     simpa [σ.p3] using f5.P₁_pow x hx
   have hxN : x ∈ Subgroup.normalizer (s.fr.E : Set G) := by
-    rw [normalizer_eq_centralizer, ← hgen, Sec52.centralizer_zpowers_eq]
+    rw [normalizer_eq_centralizer, ← hgen, centralizer_zpowers']
     exact Subgroup.mem_centralizer_singleton_iff.mpr hxg
   have hxL := σ.mem_L_of_coprime hxN (by rw [hx3]; norm_num)
   have hfac := σ.factorization_centralizer hxL hx3

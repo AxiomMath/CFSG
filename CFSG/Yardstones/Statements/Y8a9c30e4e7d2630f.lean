@@ -2,12 +2,11 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Induction
 meta import CFSG.YardstoneContract
-public import CFSG.LieType.Universal.Spin.Roots
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearDescentFixedBasis
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 import CFSG.YardstoneContract
+public import CFSG.LieType.Universal.Unitary.Clause0
 
 public section
 

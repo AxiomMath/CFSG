@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLInne
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearOuterOrder
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -100,24 +101,11 @@ theorem aut_three_inner_primeFormP {ℓ f n : ℕ} {K : Type} [Field K]
   rw [hy, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at hy1
   exact hy1
 
-theorem primePower_card_three {q : PrimePower} (hq : q.card = 3) : q.p = 3 ∧ q.exponent = 1 := by
-  have h1 : q.p ∣ 3 := by
-    rw [← hq, PrimePower.card_def]
-    exact dvd_pow_self _ q.exponent_pos.ne'
-  have hp : q.p = 3 := (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_three).mp h1
-  refine ⟨hp, ?_⟩
-  have h2 : 3 ^ q.exponent = 3 ^ 1 := by
-    have h3 := hq
-    rw [PrimePower.card_def, hp] at h3
-    rw [h3]
-    norm_num
-  exact Nat.pow_right_injective (by norm_num : 2 ≤ 3) h2
-
 theorem aut_three_inner_of_A_two {G : Type} [Group G] {q : PrimePower}
     (hv : (LieTypeIndex.A 2 q).Valid) (hq : q.card = 3)
     (e : G ≃* ValidLieTypeIndex.Group ⟨.A 2 q, hv⟩) (ψ : MulAut G) (hψ : ψ ^ 3 = 1) :
     ∃ a : G, ψ = MulAut.conj a := by
-  obtain ⟨hp, he⟩ := primePower_card_three hq
+  obtain ⟨hp, he⟩ := primePower_eq_three hq
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   let e' : G ≃* LinearFlag.projectiveSL (2 + 1) (GaloisField q.p q.exponent) :=
     e.trans ((CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 2 q hv).trans
@@ -137,7 +125,7 @@ theorem aut_three_inner_of_twistedA_two {G : Type} [Group G] {q : PrimePower}
     (hv : (LieTypeIndex.twistedA 2 q).Valid) (hq : q.card = 3)
     (e : G ≃* ValidLieTypeIndex.Group ⟨.twistedA 2 q, hv⟩) (ψ : MulAut G) (hψ : ψ ^ 3 = 1) :
     ∃ a : G, ψ = MulAut.conj a := by
-  obtain ⟨hp, he⟩ := primePower_card_three hq
+  obtain ⟨hp, he⟩ := primePower_eq_three hq
   have hm := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
   obtain ⟨⟨hℓ, hf, hn, hq'⟩, K, _, _, hK, ⟨eT⟩⟩ := hm
   have h : UnitaryFieldData q.p q.exponent K := ⟨hℓ, hf, by rw [hK, ← pow_mul, mul_comm]⟩
@@ -197,7 +185,7 @@ theorem false_of_A_two_setup {L : Subgroup X} {x : X} (h : T29Setup X L x)
     rw [hC, Subgroup.mem_bot] at hc
     rw [hc, mul_one]
     exact hl
-  obtain ⟨hp, he⟩ := primePower_card_three hq
+  obtain ⟨hp, he⟩ := primePower_eq_three hq
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have hK : Nat.card (GaloisField q.p q.exponent) = 3 := by
     rw [GaloisField.card _ _ q.exponent_pos.ne', hp, he]
@@ -226,7 +214,7 @@ theorem false_of_twistedA_two_setup {L : Subgroup X} {x : X} (h : T29Setup X L x
     rw [hC, Subgroup.mem_bot] at hc
     rw [hc, mul_one]
     exact hl
-  obtain ⟨hp, he⟩ := primePower_card_three hq
+  obtain ⟨hp, he⟩ := primePower_eq_three hq
   have hm := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv
     (MulEquiv.refl (ValidLieTypeIndex.Group ⟨.twistedA 2 q, hv⟩))
   obtain ⟨⟨hℓ, hf, hn, hq'⟩, K, _, _, hK, ⟨eT⟩⟩ := hm

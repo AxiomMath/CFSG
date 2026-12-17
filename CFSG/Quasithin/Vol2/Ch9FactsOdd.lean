@@ -35,7 +35,7 @@ theorem exists_le_normalizer_card_eq {Y X : Type} [Group Y] [Finite Y] [Group X]
     (e : Y ≃* X) {U₀ : Subgroup X} (hU₀ : IsSylowTwoOf U₀ ⊤) {E : Subgroup X}
     (hE : E ≤ Subgroup.normalizer (U₀ : Set X)) {S : Subgroup Y} (hS : IsSylowTwoOf S ⊤) :
     ∃ E' : Subgroup Y, E' ≤ Subgroup.normalizer (S : Set Y) ∧ Nat.card E' = Nat.card E := by
-  obtain ⟨g, hg⟩ := Vol2Native.A312L.exists_conj_of_isSylowTwoOf
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq
     (CFSG.Quasithin.A312.isSylowTwoOf_top_map e.toMonoidHom e.surjective hS) hU₀
   set e₂ : Y ≃* X := e.trans (MulAut.conj g) with he₂
   have hS₂ : S.map e₂.toMonoidHom = U₀ := by
@@ -317,7 +317,7 @@ theorem factBorelOddLarge_holds : FactBorelOddLarge := by
     obtain ⟨P, hP⟩ := CFSG.LocalAnalysis.ComponentInitial.LinearFlag.exists_sylow_projUnitriangular
       (K := K) 2 (n := 3) (by norm_num)
     have hU₀ : IsSylowTwoOf (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projUnitriangular 3 K)
-        ⊤ := hP ▸ isSylowTwoOf_top_of_sylow P
+        ⊤ := hP ▸ L32A.C.SkPf.isSylowTwoOf_sylow P
     have h8 : 8 ≤ Nat.card K := by
       rw [hK]
       calc 8 = 2 ^ 3 := by norm_num
@@ -335,7 +335,7 @@ theorem factBorelOddLarge_holds : FactBorelOddLarge := by
       CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.exists_sylow_projUnipotent
         (K := K) 2 (r := 2) (by norm_num)
     have hU₀ : IsSylowTwoOf (CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.projUnipotent 2 K)
-        ⊤ := hP ▸ isSylowTwoOf_top_of_sylow P
+        ⊤ := hP ▸ L32A.C.SkPf.isSylowTwoOf_sylow P
     have h4 : 4 ≤ Nat.card K := by
       rw [hK]
       calc 4 = 2 ^ 2 := by norm_num

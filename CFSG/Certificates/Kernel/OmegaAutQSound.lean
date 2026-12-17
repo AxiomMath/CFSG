@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.OmegaAutQ
 public import Certificates.Data.Kernel.OmegaAutQ.Poly
+import Batteries.Data.List.Pairwise
 
 public section
 

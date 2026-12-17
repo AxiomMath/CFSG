@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma24
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma23
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -118,11 +122,11 @@ theorem exists_mul_mem_normalizer {J O R : Subgroup G}
       Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hO)
     rw [mem_bot]
     exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-  have hprod := card_sup_mul_card_inf hRO
+  have hprod := card_sup_mul_card_inf_of_normalizes hRO
   rw [hinf, card_bot, mul_one] at hprod
   obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hR
   have hfac : (Nat.card M).factorization 2 = a := by
-    rw [hM, hprod, ha, Nat.factorization_mul (by positivity) hO.pos.ne', Finsupp.add_apply,
+    rw [hM, hprod, ha, Nat.factorization_mul (by positivity) hO.pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hO.not_two_dvd_nat, add_zero,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
   have hRM : IsSylowOf 2 R M := isSylowOf_iff_card.mpr ⟨le_sup_left, by rw [hfac, ha]⟩
@@ -134,7 +138,7 @@ theorem exists_mul_mem_normalizer {J O R : Subgroup G}
       rw [commutatorElement_def]
       group
     rw [hx']
-    exact mul_mem (mem_sup_right hc) (mem_sup_left hx)
+    exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left hx)
   have hRjsyl : IsSylowOf 2 (rightConjugate R j⁻¹) M :=
     isSylowOf_iff_card.mpr ⟨hRjM, by rw [rightConjugate_card, hfac, ha]⟩
   obtain ⟨m, hmM, hm⟩ := exists_conj_of_isSylowOf hRM hRjsyl
@@ -150,12 +154,6 @@ theorem exists_mul_mem_normalizer {J O R : Subgroup G}
   refine ⟨o, ho, ?_⟩
   have h3 := inv_mem ((rightConjugate_eq_self_iff R _).mp h2)
   rwa [mul_inv_rev, inv_inv, inv_inv] at h3
-
-omit [Finite G] in
-theorem exists_isSylowOf_le {p : ℕ} [Fact p.Prime] {M P : Subgroup G} (hPM : P ≤ M)
-    (hP : IsPGroup p P) : ∃ S : Subgroup G, IsSylowOf p S M ∧ P ≤ S := by
-  obtain ⟨Q, hQ⟩ := (hP.comap_of_injective M.subtype M.subtype_injective).exists_le_sylow
-  refine ⟨_, ⟨Q, rfl⟩, fun x hx => ⟨⟨x, hPM hx⟩, hQ hx, rfl⟩⟩
 
 theorem isSylowOf_of_le {p : ℕ} [Fact p.Prime] {P A B : Subgroup G} (hPA : P ≤ A) (hAB : A ≤ B)
     (hP : IsSylowOf p P B) : IsSylowOf p P A := by
@@ -175,7 +173,7 @@ theorem isSylowOf_inf {p : ℕ} [Fact p.Prime] {M N S : Subgroup G} (hNM : N ≤
   rw [isSylowOf_iff_card] at hS ⊢
   refine ⟨inf_le_right, ?_⟩
   have hSN : S ≤ normalizer (N : Set G) := hS.1.trans hMN
-  have hprod := card_sup_mul_card_inf hSN
+  have hprod := card_sup_mul_card_inf_of_normalizes hSN
   have hSp : IsPGroup p S := IsPGroup.of_card hS.2
   obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp (hSp.to_le (inf_le_left : S ⊓ N ≤ S))
   set a := (Nat.card M).factorization p
@@ -188,25 +186,12 @@ theorem isSylowOf_inf {p : ℕ} [Fact p.Prime] {M N S : Subgroup G} (hNM : N ≤
       exact (Nat.Prime.pow_dvd_iff_le_factorization Fact.out Nat.card_pos.ne').mp h
   have h2 := congrArg (fun n => n.factorization p) hprod
   rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
-    Finsupp.add_apply, h1, hS.2, hb, Nat.Prime.factorization_pow Fact.out,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
+    add_apply, h1, hS.2, hb, Nat.Prime.factorization_pow Fact.out,
     Nat.Prime.factorization_pow Fact.out, Finsupp.single_eq_same, Finsupp.single_eq_same] at h2
   rw [hb]
   congr 1
   omega
-
-theorem oddCore_map_mulEquiv' {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
-    (e : X ≃* Y) : (CFSG.oddCore X).map e.toMonoidHom = CFSG.oddCore Y := by
-  apply le_antisymm
-  · exact le_sSup ⟨(CFSG.oddCore_normal X).map _ e.surjective,
-      by rw [card_map_of_injective e.injective]
-         exact CFSG.ComponentClassification.OddCore.odd_card X⟩
-  · have hle : (CFSG.oddCore Y).map e.symm.toMonoidHom ≤ CFSG.oddCore X :=
-      le_sSup ⟨(CFSG.oddCore_normal Y).map _ e.symm.surjective,
-        by rw [card_map_of_injective e.symm.injective]
-           exact CFSG.ComponentClassification.OddCore.odd_card Y⟩
-    intro y hy
-    exact ⟨e.symm y, hle ⟨y, hy, rfl⟩, by simp⟩
 
 theorem normalizer_le_normalizer_oddCoreIn (X : Subgroup G) :
     normalizer (X : Set G) ≤ normalizer ((oddCoreIn X : Subgroup G) : Set G) := by
@@ -221,7 +206,7 @@ theorem normalizer_le_normalizer_oddCoreIn (X : Subgroup G) :
       rfl
     have h1 : oddCoreIn (rightConjugate X g) = rightConjugate (oddCoreIn X) g := by
       change (CFSG.oddCore _).map _ = _
-      rw [← oddCore_map_mulEquiv' e, Subgroup.map_map, hcomm, rightConjugate, oddCoreIn,
+      rw [← ABGTheoremB.Setting.oddCore_map_mulEquiv_aux e, Subgroup.map_map, hcomm, rightConjugate, oddCoreIn,
         Subgroup.map_map]
       rfl
     rw [← h1, (rightConjugate_eq_self_iff X g).mpr hg]
@@ -280,28 +265,6 @@ theorem sylow_ne_bot (hΩ : Sec3Setting Ω) {K R : Subgroup G} (hK : K ∈ Ω)
   rw [h]
   exact ⟨⟨⟨fun a b => Subsingleton.elim _ _⟩⟩, fun x hx => by rw [(mem_bot).mp hx, one_pow]⟩
 
-theorem exists_sylow_normalized {K T : Subgroup G} (hT : IsPGroup 2 T)
-    (hTK : T ≤ normalizer (K : Set G)) :
-    ∃ R : Subgroup G, IsSylowOf 2 R K ∧ T ≤ normalizer (R : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hY : K ⊔ T ≤ normalizer (K : Set G) := sup_le le_normalizer hTK
-  obtain ⟨S, hS, hTS⟩ := exists_isSylowOf_le (le_sup_right : T ≤ K ⊔ T) hT
-  refine ⟨S ⊓ K, isSylowOf_inf le_sup_left hY hS, fun t ht => ?_⟩
-  have htS : t ∈ S := hTS ht
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    obtain ⟨hxS, hxK⟩ := mem_inf.mp hx
-    exact mem_inf.mpr ⟨S.mul_mem (S.mul_mem htS hxS) (S.inv_mem htS),
-      (mem_normalizer_iff.mp (hTK ht) x).mp hxK⟩
-  · intro hx
-    obtain ⟨hxS, hxK⟩ := mem_inf.mp hx
-    refine mem_inf.mpr ⟨?_, (mem_normalizer_iff.mp (hTK ht) x).mpr hxK⟩
-    have : x = t⁻¹ * (t * x * t⁻¹) * t := by group
-    rw [this]
-    exact S.mul_mem (S.mul_mem (S.inv_mem htS) hxS) htS
-
 theorem even_inf_normalizer_symm (hΩ : Sec3Setting Ω) {K J : Subgroup G} (hK : K ∈ Ω)
     (hJ : J ∈ Ω) (hne : J ≠ K) (h : Even (Nat.card (J ⊓ normalizer (K : Set G) : Subgroup G))) :
     Even (Nat.card (K ⊓ normalizer (J : Set G) : Subgroup G)) := by
@@ -310,13 +273,13 @@ theorem even_inf_normalizer_symm (hΩ : Sec3Setting Ω) {K J : Subgroup G} (hK :
   have hT1 := hΩ.sylow_ne_bot hJ hT
   have hT2 : IsPGroup 2 T := IsPGroup.of_card (isSylowOf_iff_card.mp hT).2
   have hTJ : T ≤ J := (isSylowOf_iff_card.mp hT).1
-  obtain ⟨R, hR, hTR⟩ := exists_sylow_normalized hT2 hTK
+  obtain ⟨R, hR, hTR⟩ := Foote47L216.d8lift_exists_invariant_sylow hT2 hTK
   have hR2 : IsPGroup 2 R := IsPGroup.of_card (isSylowOf_iff_card.mp hR).2
   have hRK : R ≤ K := (isSylowOf_iff_card.mp hR).1
   have hR1 := hΩ.sylow_ne_bot hK hR
   have hP : IsPGroup 2 ↥(T ⊔ R) := hT2.to_sup_of_normal_right' hR2 hTR
   have hPN : T ⊔ R ≤ normalizer (R : Set G) := sup_le hTR le_normalizer
-  have hc := inf_center_ne_bot' hP le_sup_right hPN hR1
+  have hc := inf_center_ne_bot hP le_sup_right hPN hR1
   obtain ⟨⟨r, hr⟩, hr1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hc
   obtain ⟨hrR, hrP⟩ := mem_inf.mp hr
   have hrC := (mem_inf.mp hrP).2
@@ -324,7 +287,7 @@ theorem even_inf_normalizer_symm (hΩ : Sec3Setting Ω) {K J : Subgroup G} (hK :
   have hrJ : r ∈ normalizer (J : Set G) := by
     have hJr := hΩ.eq_of_pGroup_le hJ (hΩ.conj_mem J hJ r) hT2 hT1 hTJ (fun t ht => by
       rw [mem_rightConjugate_iff]
-      have hc := mem_centralizer_iff.mp hrC t (mem_sup_left ht)
+      have hc := mem_centralizer_iff.mp hrC t (Subgroup.mem_sup_left ht)
       rw [← hc, mul_inv_cancel_right]
       exact hTJ ht)
     exact (rightConjugate_eq_self_iff J r).mp hJr.symm
@@ -338,7 +301,7 @@ theorem commutator_sylow_le (hΩ : Sec3Setting Ω) (h22 : Lemma22Four) {K J T : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hT2 : IsPGroup 2 T := IsPGroup.of_card (isSylowOf_iff_card.mp hT).2
   have hTJ : T ≤ J := (isSylowOf_iff_card.mp hT).1
-  obtain ⟨R, hR, hTR⟩ := exists_sylow_normalized hT2 hTK
+  obtain ⟨R, hR, hTR⟩ := Foote47L216.d8lift_exists_invariant_sylow hT2 hTK
   obtain ⟨EK, hEK, hEKe, hEK4⟩ := hΩ.exists_fourGroup hK
   obtain ⟨EJ, hEJ, hEJe, hEJ4⟩ := hΩ.exists_fourGroup hJ
   have h := h22 G K J T R (hΩ.tightlyEmbedded hK) (hΩ.tightlyEmbedded hJ)
@@ -362,7 +325,7 @@ theorem lemma35 (hΩ : Sec3Setting Ω) (h22 : Lemma22Four) {K J : Subgroup G} (h
       exact hΩ.commutator_sylow_le h22 hJ hK (Ne.symm hne) hR hRJ
     have hRO : R ≤ normalizer ((oddCoreIn J : Subgroup G) : Set G) :=
       hRJ.trans (normalizer_le_normalizer_oddCoreIn J)
-    obtain ⟨E, hER, hE, hE4⟩ := exists_fourGroup_le (hΩ.rank K hK R hR).1
+    obtain ⟨E, hER, hE, hE4⟩ := AS76b.exists_elemAbelian_four (hΩ.rank K hK R hR).1
     have hOK : oddCoreIn J ≤ normalizer (K : Set G) :=
       hΩ.le_normalizer_of_fourGroup hK (hER.trans hRK) hE hE4 (odd_card_oddCoreIn J)
         (hER.trans hRO)
@@ -378,8 +341,8 @@ theorem lemma35 (hΩ : Sec3Setting Ω) (h22 : Lemma22Four) {K J : Subgroup G} (h
     rw [← hΩ.perfect J hJ]
     refine (closure_le _).mpr fun x hx => ?_
     obtain ⟨hxJ, k, hxk⟩ := hx
-    obtain ⟨T, hT, hxT⟩ := exists_isSylowOf_le ((zpowers_le).mpr hxJ)
-      (isPGroup_zpowers_of_two_element hxk)
+    obtain ⟨T, hT, hxT⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge ((zpowers_le).mpr hxJ)
+      (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hxk)
     have hTJ : T ≤ J := (isSylowOf_iff_card.mp hT).1
     have hc := hΩ.commutator_sylow_le h22 hK hJ hne hT (hTJ.trans hJN)
     refine ⟨hJN hxJ, fun y hy => hc (commutator_mem_commutator (hxT (mem_zpowers x)) hy)⟩

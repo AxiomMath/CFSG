@@ -9,10 +9,6 @@ namespace CFSG.ClassicalInvolution.Q3.Q3V
 
 open CFSG.LieType CFSG.LieType.Universal CFSG.Blueprint CFSG.Assembly.LowTwoRank
 
-private theorem statedLieAdmissible_psp_three {n : ℕ} (hn : 2 ≤ n) :
-    StatedLieAdmissible .PSp n 3 1 :=
-  ⟨Nat.prime_three, le_rfl, hn, fun h => by simp at h⟩
-
 theorem weakCT_symplectic_of_spFrame {n p f : ℕ} (hadm : StatedLieAdmissible .PSp n p f)
     (hn : 3 ≤ n) {F : Type} [Field F] [Finite F] (hF : Nat.card F = p ^ f)
     {X : Type} [Group X] (U : Fin n → Subgroup X) (hgen : ⨆ k, U k = ⊤)
@@ -49,7 +45,7 @@ theorem weakCT3_of_spFrame3 {n : ℕ} (hn : 3 ≤ n) {X : Type} [Group X] (U : F
       LieModel (X ⧸ Subgroup.center X) .PSp n 3 1 ∧
       ∀ k, (CurtisTits.rankOne (Symplectic.rootDatum n (GaloisField 3 1)).rootGroup k).map Ψ =
         U k :=
-  weakCT_symplectic_of_spFrame (statedLieAdmissible_psp_three (by omega)) hn
+  weakCT_symplectic_of_spFrame (statedLieAdmissible_psp_rank (by omega)) hn
     (Q3Z.natCard_galoisField_three.trans (pow_one 3).symm) U hgen hcomm fr
 
 theorem weakCT3_of_spFrame3_subgroup {n : ℕ} (hn : 3 ≤ n) {G : Type} [Group G]
@@ -62,7 +58,7 @@ theorem weakCT3_of_spFrame3_subgroup {n : ℕ} (hn : 3 ≤ n) {G : Type} [Group 
       LieModel (↥(⨆ k, U k) ⧸ Subgroup.center ↥(⨆ k, U k)) .PSp n 3 1 ∧
       ∀ k, (CurtisTits.rankOne (Symplectic.rootDatum n (GaloisField 3 1)).rootGroup k).map Ψ =
         U k :=
-  weakCT_symplectic_subgroup_of_spFrame (statedLieAdmissible_psp_three (by omega)) hn
+  weakCT_symplectic_subgroup_of_spFrame (statedLieAdmissible_psp_rank (by omega)) hn
     (Q3Z.natCard_galoisField_three.trans (pow_one 3).symm) U hcomm fr
 
 theorem weakCT3_symplectic (hC : Q3Z.V6Collapse) {n : ℕ} (hn : 3 ≤ n) {X : Type} [Group X]

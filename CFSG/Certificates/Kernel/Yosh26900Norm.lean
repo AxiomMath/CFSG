@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Group.End
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.KC.Yosh26900
 theorem pow_mod_two {K : Type*} [Group K] {x : K} (h2 : x ^ 2 = 1) (n : ℕ) :
     x ^ n = x ^ (n % 2) := by
   conv_lhs => rw [← Nat.div_add_mod n 2, pow_add, pow_mul, h2, one_pow, one_mul]
-
-theorem conj_pow_eq {K : Type*} [Group K] {h x y : K} (hxy : h * x = y * h) (n : ℕ) :
-    h * x ^ n = y ^ n * h := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc h * x ^ (n + 1) = h * x ^ n * x := by rw [pow_succ, mul_assoc]
-      _ = y ^ n * (h * x) := by rw [ih, mul_assoc]
-      _ = y ^ n * (y * h) := by rw [hxy]
-      _ = y ^ (n + 1) * h := by rw [pow_succ, mul_assoc]
 
 theorem conj_central {K : Type*} [Group K] {q : K} (hq : ∀ y, q * y = y * q) (h t : K) :
     h * (q * t) * h⁻¹ = q * (h * t * h⁻¹) := by
@@ -79,7 +70,7 @@ theorem norm_swap {K : Type*} [Group K] (e c s : K) (he2 : e ^ 2 = 1) (hc2 : c ^
       group
     rw [this, hz]
     group
-  have hpsr : ∀ n : ℕ, h2 * ψ s ^ n = s ^ n * h2 := conj_pow_eq hh2
+  have hpsr : ∀ n : ℕ, h2 * ψ s ^ n = s ^ n * h2 := conj_pow_of hh2
   have hpsr' : h2 * ψ s ^ r * h2⁻¹ = s ^ r := by rw [hpsr]; group
   have hQ : ∀ y, e ^ a * c ^ a * c ^ b * y = y * (e ^ a * c ^ a * c ^ b) := by
     intro y

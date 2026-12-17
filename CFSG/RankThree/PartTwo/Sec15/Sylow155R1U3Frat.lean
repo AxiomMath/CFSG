@@ -12,33 +12,6 @@ open CFSG.Assembly.RankThreeEven (projSL)
 open CFSG.RankThree.PartTwo.Sec11.LSSolvableProof (card_projSL_two_even isSimpleGroup_projSL)
 open scoped commutatorElement
 
-private theorem res1_le_sup_inf_normalizer {P : Type*} [Group P] [Finite P] {p : ℕ}
-    [Fact p.Prime] {H Y S : Subgroup P} (hYH : Y ≤ H) (hn : H ≤ Subgroup.normalizer (Y : Set P))
-    (hS : CFSG.ABGLocalTools.IsSylowOf p S Y) :
-    H ≤ Y ⊔ (H ⊓ Subgroup.normalizer (S : Set P)) := by
-  intro x hx
-  have hxY : x ∈ Subgroup.normalizer (Y : Set P) := hn hx
-  have hS' : CFSG.ABGLocalTools.IsSylowOf p (S.map (MulAut.conj x).toMonoidHom) Y := by
-    refine CFSG.ABGLocalTools.isSylowOf_of_card ?_ ?_
-    · rintro _ ⟨s, hs, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.1 hxY s).1 (hS.le hs)
-    · rw [Subgroup.card_map_of_injective (MulAut.conj x).injective, hS.card_eq]
-  obtain ⟨k, hk, hconj⟩ := hS.exists_mem_conj hS'
-  have hkx : k⁻¹ * x ∈ Subgroup.normalizer (S : Set P) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro s
-    have e1 : x * s * x⁻¹ ∈ S.map (MulAut.conj x).toMonoidHom ↔ s ∈ S := by
-      constructor
-      · rintro ⟨t, ht, hts⟩
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hts
-        exact mul_left_cancel (mul_right_cancel hts) ▸ ht
-      · exact fun hs => ⟨s, hs, rfl⟩
-    have e2 := hconj (x * s * x⁻¹)
-    rw [e1, show k⁻¹ * (x * s * x⁻¹) * k = (k⁻¹ * x) * s * (k⁻¹ * x)⁻¹ by group] at e2
-    exact e2
-  rw [show x = k * (k⁻¹ * x) by group]
-  exact Subgroup.mul_mem_sup hk ⟨H.mul_mem (H.inv_mem (hYH hk)) hx, hkx⟩
-
 theorem exists_perfect_cover_act_sylow_of_centralizer {P Q : Type*} [Group P] [Finite P]
     [Group Q] (ρ : P →* Q) {p : ℕ} [Fact p.Prime] {j : P} (hj : IsPGroup p (Subgroup.zpowers j))
     {S B : Subgroup Q} (hS : ⁅S, S⁆ = S) (hS1 : S ≠ ⊥)

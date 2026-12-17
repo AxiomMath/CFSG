@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129Y
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129W2
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma116
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -120,7 +122,7 @@ theorem bc_not_normalizes (h121 : Prop121_corStatement) (h : Cex127 G m p B M E 
   refine hnb (hweak _ (isElemAbelian_autBar hAK (A_el h)) ?_)
   have hFA := hs.F_le_A
   calc p ^ 2 ≤ p ^ CFSG.Open.pRank p F := Nat.pow_le_pow_right hp.pos hs.hr
-    _ = Nat.card F := (card_eq_pow_pRank hp ((A_el h).mono hFA)).symm
+    _ = Nat.card F := (Claims1116.card_eq_pow_pRank' hp ((A_el h).mono hFA)).symm
     _ = Nat.card (autBar p F K) := (card_autBar p hs.hFK hs.hFc).symm
     _ ≤ Nat.card (autBar p A K) := Subgroup.card_le_of_le (autBar_mono p hFA)
 
@@ -131,8 +133,8 @@ theorem bc_inf_normalizer (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S 
   have hp := prime_of h
   have : Fact p.Prime := ⟨hp⟩
   have hFA := hs.F_le_A
-  have hAcard := card_eq_pow_pRank hp (A_el h)
-  have hFcard := card_eq_pow_pRank hp ((A_el h).mono hFA)
+  have hAcard := Claims1116.card_eq_pow_pRank' hp (A_el h)
+  have hFcard := Claims1116.card_eq_pow_pRank' hp ((A_el h).mono hFA)
   rw [hA3] at hAcard
   rw [hr2] at hFcard
   set C := A ⊓ Subgroup.normalizer (K : Set G) with hC
@@ -161,8 +163,8 @@ theorem bc_props_of_not_mem (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p 
   have hp := prime_of h
   have : Fact p.Prime := ⟨hp⟩
   have hFA := hs.F_le_A
-  have hAcard := card_eq_pow_pRank hp (A_el h)
-  have hFcard := card_eq_pow_pRank hp ((A_el h).mono hFA)
+  have hAcard := Claims1116.card_eq_pow_pRank' hp (A_el h)
+  have hFcard := Claims1116.card_eq_pow_pRank' hp ((A_el h).mono hFA)
   rw [hA3] at hAcard
   rw [hr2] at hFcard
   have haF : a ∉ F := fun haF => haK (hs.hFK haF)
@@ -376,22 +378,6 @@ section Card
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_sup_of_commute_disjoint {H K : Subgroup G} (hc : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a)
-    (hd : H ⊓ K = ⊥) : Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  have hcomm : ∀ (m : ↥H) (n : ↥K), Commute (H.subtype m) (K.subtype n) :=
-    fun m n => hc m m.2 n n.2
-  have hinj : Function.Injective (MonoidHom.noncommCoprod H.subtype K.subtype hcomm) :=
-    (MonoidHom.noncommCoprod_injective _ _ _).2 ⟨H.subtype_injective, K.subtype_injective, by
-      rw [Subgroup.range_subtype, Subgroup.range_subtype]
-      exact disjoint_iff.2 hd⟩
-  have hrange : (MonoidHom.noncommCoprod H.subtype K.subtype hcomm).range = H ⊔ K := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  calc Nat.card ↥(H ⊔ K)
-      = Nat.card (MonoidHom.noncommCoprod H.subtype K.subtype hcomm).range := by rw [hrange]
-    _ = Nat.card (↥H × ↥K) := (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-    _ = Nat.card H * Nat.card K := Nat.card_prod _ _
-
 end Card
 
 section A0Wrap
@@ -455,7 +441,7 @@ theorem exists_a_in_A0 (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F K
       QuotientGroup.mk' (GLAPPrimeCore p ↥N) ⟨a₀, ha₀N⟩ * f := by
     rintro _ ⟨⟨f, hfN⟩, hfF, rfl⟩
     have hfF' : f ∈ F := (Subgroup.mem_subgroupOf).1 hfF
-    have hc := elemAbelian_comm (A_el h) (hFA hfF') ha₀A
+    have hc := StandardType.a8nr_comm_of_mem (A_el h) (hFA hfF') ha₀A
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hc
@@ -498,7 +484,7 @@ theorem exists_a_in_A0 (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F K
     have h1 := card_barX_of_isPGroup hp hPN hPp
     have h2 := card_barX_of_isPGroup hp hFN hFp
     rw [hPbar, hXcard, h2] at h1
-    rw [← h1, card_eq_pow_pRank hp ((A_el h).mono hFA)]
+    rw [← h1, Claims1116.card_eq_pow_pRank' hp ((A_el h).mono hFA)]
   have hP2 : 2 ≤ CFSG.Open.pRank p P :=
     hs.hr.trans (CFSG.SectionRank.le_pRank hp.one_lt le_rfl hPel hPcard)
   have hWcomm : ∀ x ∈ E ⊓ A, ∀ y ∈ P, x * y = y * x := fun x hx y hy =>
@@ -521,9 +507,9 @@ theorem exists_a_in_A0 (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F K
     rw [hs.hFc] at hx1
     exact hx1
   have hrankW : CFSG.Open.pRank p F + 2 ≤ CFSG.Open.pRank p ((E ⊓ A) ⊔ P) := by
-    have h1 := card_eq_pow_pRank hp hWel
+    have h1 := Claims1116.card_eq_pow_pRank' hp hWel
     have h2 : p ^ (CFSG.Open.pRank p F + 2) ≤ Nat.card ↥((E ⊓ A) ⊔ P) := by
-      rw [card_sup_of_commute_disjoint hWcomm hdisj, hPcard, card_eq_pow_pRank hp hA0el]
+      rw [card_sup_eq_mul hWcomm hdisj, hPcard, Claims1116.card_eq_pow_pRank' hp hA0el]
       calc p ^ (CFSG.Open.pRank p F + 2) = p ^ 2 * p ^ CFSG.Open.pRank p F := by ring
         _ ≤ p ^ CFSG.Open.pRank p (E ⊓ A) * p ^ CFSG.Open.pRank p F :=
           Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hp.pos (two_le_rank_inf h))
@@ -629,17 +615,6 @@ section BarXGen
 
 variable {G : Type} [Group G]
 
-theorem barX_iSup_eq {p : ℕ} {C : Subgroup G} {ι : Sort*} (X : ι → Subgroup G)
-    (hX : ∀ i, X i ≤ C) : barX p C (⨆ i, X i) = ⨆ i, barX p C (X i) := by
-  have h1 : (⨆ i, X i).subgroupOf C = ⨆ i, (X i).subgroupOf C := by
-    apply Subgroup.map_injective C.subtype_injective
-    rw [Subgroup.map_iSup]
-    simp only [Subgroup.subgroupOf, Subgroup.map_comap_eq, Subgroup.range_subtype]
-    rw [inf_eq_right.2 (iSup_le hX)]
-    exact iSup_congr fun i => (inf_eq_right.2 (hX i)).symm
-  unfold barX
-  rw [h1, Subgroup.map_iSup]
-
 theorem barX_zpowers {p : ℕ} {N : Subgroup G} {a : G} (haN : a ∈ N) :
     barX p N (Subgroup.zpowers a) =
       Subgroup.zpowers (QuotientGroup.mk' (GLAPPrimeCore p ↥N) ⟨a, haN⟩) := by
@@ -703,11 +678,6 @@ section BarXSup
 
 variable {G : Type} [Group G]
 
-theorem barX_sup_eq {p : ℕ} {C X Y : Subgroup G} (hX : X ≤ C) (hY : Y ≤ C) :
-    barX p C (X ⊔ Y) = barX p C X ⊔ barX p C Y := by
-  unfold barX
-  rw [Subgroup.subgroupOf_sup hX hY, Subgroup.map_sup]
-
 end BarXSup
 
 section Assembly
@@ -732,15 +702,15 @@ theorem bc_conj_le_kstar (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F
   have hp := prime_of h
   have hAN := A_le_N h
   have hFa : ∀ f ∈ F, f * a = a * f := fun f hf =>
-    elemAbelian_comm (A_el h) (hs.F_le_A hf) haA
+    StandardType.a8nr_comm_of_mem (A_el h) (hs.F_le_A hf) haA
   obtain ⟨f, hfF, j, rfl⟩ := exists_mul_pow_of_mem_sup hp.pos hap hFa (hAeq ▸ hx)
   have hxN : f * a ^ j ∈ N := hAN hx
-  rw [← barX_gLBConj_eq p hxN K]
+  rw [← HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p hxN K]
   have hconj : GLBConj (f * a ^ j) K = GLBConj (a ^ j) K := by
     rw [← gLBConj_gLBConj (a ^ j) f K, gLBConj_eq_of_mem_normalizer (hs.hFK hfF)]
   rw [hconj]
   have haN : a ^ j ∈ N := N.pow_mem (hAN haA) j
-  rw [barX_gLBConj_eq p haN K, mk_pow (hAN haA) j]
+  rw [HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p haN K, mk_pow (hAN haA) j]
   exact gLBConj_pow_le_kstar hp.pos (mk_pow_eq_one (hAN haA) hap) j
 
 theorem bc_centralizer_kstar (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F K)
@@ -770,11 +740,11 @@ theorem bc_barX_layer_eq (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F
     have := gLBConj_mono g hKN
     rwa [gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer (hAN hg))] at this
   apply le_antisymm
-  · rw [barX_iSup_eq (fun g => ⨆ (_ : g ∈ A), GLBConj g K) (fun g => iSup_le fun hg => hle g hg)]
+  · rw [Claims139b.barX_iSup' (fun g => ⨆ (_ : g ∈ A), GLBConj g K) (fun g => iSup_le fun hg => hle g hg)]
     refine iSup_le fun g => ?_
-    rw [barX_iSup_eq (fun _ : g ∈ A => GLBConj g K) (fun hg => hle g hg)]
+    rw [Claims139b.barX_iSup' (fun _ : g ∈ A => GLBConj g K) (fun hg => hle g hg)]
     refine iSup_le fun hg => ?_
-    rw [barX_gLBConj_eq p (hAN hg) K]
+    rw [HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p (hAN hg) K]
     exact bc_conj_le_kstar h hs haA hap hAeq hg
   · refine iSup_le fun i => ?_
     have hai : (a ^ (i : ℕ))⁻¹ ∈ A := A.inv_mem (A.pow_mem haA _)
@@ -785,7 +755,7 @@ theorem bc_barX_layer_eq (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F
       rfl
     have e1 : Lemma129W.kconj (QuotientGroup.mk' (GLAPPrimeCore p ↥N) ⟨a, hAN haA⟩) (barX p N K) i =
         barX p N (GLBConj (a ^ (i : ℕ))⁻¹ K) := by
-      rw [kconj_eq_gLBConj, barX_gLBConj_eq p haiN K, e2]
+      rw [kconj_eq_gLBConj, HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p haiN K, e2]
     rw [e1]
     exact barX_mono129 (le_iSup₂_of_le _ hai le_rfl)
 
@@ -806,7 +776,7 @@ theorem bc_barX_F_le_kstar (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S
   exact Lemma129W2.mem_kstar_of_inner (barX p N K) _
     (kconj_comm hKb (bc_hcap hp hs.hK (hAN haA) hcapG))
     (bc_centralizer_kstar h hs hCF haA hap hAeq)
-    (mk_comm_of_comm hfN (hAN haA) (elemAbelian_comm (A_el h) (hs.F_le_A hfF') haA)) hk hgk
+    (mk_comm_of_comm hfN (hAN haA) (StandardType.a8nr_comm_of_mem (A_el h) (hs.F_le_A hfF') haA)) hk hgk
 
 theorem bc_layer (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F K)
     (hCF : A ⊓ Subgroup.normalizer (K : Set G) = F) :
@@ -826,7 +796,7 @@ theorem bc_layer (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F K)
     have hgA' : g ∈ A := (Subgroup.mem_subgroupOf).1 hgA
     have hL'' : L = GLBConj g K := by
       refine glaPComponent_unique hL' (hconjcomp g hgA') ?_
-      rw [barX_gLBConj_eq p hgN K]
+      rw [HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p hgN K]
       exact hLg
     rw [hL'']
     exact le_iSup₂_of_le g hgA' le_rfl
@@ -879,7 +849,7 @@ theorem lemma129_bc (h121 : Prop121_corStatement) (h : Cex127 G m p B M E A N D)
     le_antisymm (c104_rank_inf_le_two_of_DD hp h.pair (Or.inr hA3)) (two_le_rank_inf h)
   refine ⟨⟨hs.hK, ⟨hA3, hA0⟩, hs.hnc, ⟨bc_layer h hs hCF, hpcore⟩⟩, htype, ?_⟩
   have hFel : IsElemAbelian p F := (A_el h).mono hFA
-  have hEk : IsEkIn p 2 A F := ⟨hFA, hFel, by rw [card_eq_pow_pRank hp hFel, hr2]⟩
+  have hEk : IsEkIn p 2 A F := ⟨hFA, hFel, by rw [Claims1116.card_eq_pow_pRank' hp hFel, hr2]⟩
   have hza : Subgroup.zpowers a ≤ N := Subgroup.zpowers_le.2 haN
   have hmemA : QuotientGroup.mk' (GLAPPrimeCore p ↥N) ⟨a, haN⟩ ∈ barX p N A :=
     ⟨⟨a, haN⟩, (Subgroup.mem_subgroupOf).2 haA, rfl⟩

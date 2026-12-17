@@ -8,7 +8,6 @@ import CFSG.RankThree.PartTwo.Sec21.KS21U4TorusLines
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102KTypesCore
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102KTypesU5
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -23,11 +22,9 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Quasithin.Background.A1bGroups
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.PartOne.KF.R7Final
@@ -38,7 +35,6 @@ public import CFSG.RankThree.PartOne.S12.InputsKF2
 public import CFSG.RankThree.PartOne.S12.Sec1322Inputs
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
@@ -66,6 +62,10 @@ import CFSG.RankThree.PartTwo.Sec4.StatementsCensus
 import CFSG.RankThree.PartTwo.Sec4.StatementsGraphField
 import CFSG.StronglyEmbedded.ParityCriterion
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -116,7 +116,7 @@ private theorem not_notationB_of_conj_bA6 (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ : 
   have hmap : Subgroup.zpowers (suQ 5 hK x) =
       (Subgroup.zpowers (suQ 5 hK (bA6 (unitaryInvolution K 2 2) ζ hζ))).map
         (MulAut.conj (suQ 5 hK g)).toMonoidHom := by
-    rw [← hx, map_mul, map_mul, map_inv, CFSG.GroupTheory.map_conj_zpowers]
+    rw [← hx, map_mul, map_mul, map_inv, map_conj_zpowers]
   have hB' : F08.NotationB8103 ⊤ ⊤ 2
       ((Subgroup.zpowers (suQ 5 hK (bA6 (unitaryInvolution K 2 2) ζ hζ))).map
         (MulAut.conj (suQ 5 hK g)).toMonoidHom) := hmap ▸ hB
@@ -360,7 +360,7 @@ private theorem notationB_torus_four (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ : Kˣ} 
     rw [hx₃, hx₄, permGL_swap13_conj_dvec5]
   have hℓ : Subgroup.zpowers (suQ 5 hK x₄) =
       (Subgroup.zpowers (suQ 5 hK x₃)).map (MulAut.conj (suQ 5 hK w)).toMonoidHom := by
-    rw [← hw, map_mul, map_mul, map_inv, CFSG.GroupTheory.map_conj_zpowers]
+    rw [← hw, map_mul, map_mul, map_inv, map_conj_zpowers]
   have hBtop : F08.NotationB8103 (⊤ : Subgroup (StatedProj (StatedSU 5 (2 ^ 2) K))) ⊤ 2
       (Subgroup.zpowers (suQ 5 hK x₄)) := by
     rw [hℓ]
@@ -551,7 +551,7 @@ private theorem line_three_le_kOf_line_four (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ 
     rw [← map_mul, hww, map_one]
   have hℓ : Subgroup.zpowers (suQ 5 hK x₄) =
       (Subgroup.zpowers (suQ 5 hK x₃)).map (MulAut.conj qw).toMonoidHom := by
-    rw [← hw, map_mul, map_mul, map_inv, CFSG.GroupTheory.map_conj_zpowers]
+    rw [← hw, map_mul, map_mul, map_inv, map_conj_zpowers]
   have hKconj : F08.KOf8103 ⊤ (Subgroup.zpowers (suQ 5 hK x₄)) =
       (F08.KOf8103 ⊤ (Subgroup.zpowers (suQ 5 hK x₃))).map
         (MulAut.conj qw).toMonoidHom := by
@@ -561,7 +561,7 @@ private theorem line_three_le_kOf_line_four (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ 
       (CFSG.RankThree.PartTwo.Sec21.U4Lines.perfectResidual_conj (Y := ⊤)
         (Subgroup.mem_top qw) (Subgroup.zpowers (suQ 5 hK x₃)))
   have hmap := Subgroup.map_mono (f := (MulAut.conj qw).toMonoidHom) hfirst
-  rw [hℓ, CFSG.GroupTheory.map_conj_map_conj, hqw2] at hmap
+  rw [hℓ, ct2_map_map, hqw2] at hmap
   rw [← hKconj] at hmap
   refine le_trans ?_ hmap
   intro x hx

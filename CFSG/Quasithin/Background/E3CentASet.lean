@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.E3Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -20,7 +21,7 @@ theorem autI_mem_aSet_of_mem_gammaSet_of_add_lt (hV : IsElemAbelian 2 V)
     (hA1 : autI hU A ≠ ⊥) : autI hU A ∈ aSet (n + 1) (autI hU H) := by
   obtain ⟨hAS, g, hAg, hm⟩ := hA
   have hVg : IsElemAbelian 2 (conjSubgroup V g) := isElemAbelian_conjSubgroup hV g
-  have hAel : IsElemAbelian 2 A := B2F.isElemAbelian_mono hAg hVg
+  have hAel : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAg hVg
   have hAN : A ≤ Subgroup.normalizer (U : Set G) := hAS.trans (hSH.trans hUn)
   refine ⟨autI_mono hU (hAS.trans hSH), hA1, isElemAbelian2_autI hU hAel hAN, ?_⟩
   intro B' hB' hlt
@@ -32,7 +33,7 @@ theorem autI_mem_aSet_of_mem_gammaSet_of_add_lt (hV : IsElemAbelian 2 V)
   have hlt2 : mQuot (conjSubgroup V g) (preI hU A hAN B') < sParam hVg := by
     rw [sParam_conj hV g hVg]
     omega
-  have hCB := (e3_6 hVg hBA hAg hlt2 (B2F.isPGroup_of_isElemAbelian hU)).1
+  have hCB := (e3_6 hVg hBA hAg hlt2 (G92.isPGroup_two_of_elem hU)).1
   have hpre : autI hU (preI hU A hAN B') = B' := autI_preI hU hB'
   have hBN : preI hU A hAN B' ≤ Subgroup.normalizer (U : Set G) := hBA.trans hAN
   ext v

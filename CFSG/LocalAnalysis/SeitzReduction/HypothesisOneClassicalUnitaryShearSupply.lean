@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalUnitaryShearCalculus
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalUnitaryShearReflection
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalShearHermGram
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,16 +16,6 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 namespace UnitaryShear
 
 variable {f : ℕ} {K : Type} [Field K] {n : ℕ}
-
-theorem gl_mulVec_inv_mulVec (g : GL (Fin n) K) (v : Fin n → K) :
-    (g : Matrix (Fin n) (Fin n) K) *ᵥ (((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v) =
-      v := by
-  rw [mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mulVec]
-
-theorem gl_inv_mulVec_mulVec (g : GL (Fin n) K) (v : Fin n → K) :
-    ((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ ((g : Matrix (Fin n) (Fin n) K) *ᵥ v) =
-      v := by
-  rw [mulVec_mulVec, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mulVec]
 
 theorem mem_ker_sub_one {S : Matrix (Fin n) (Fin n) K} {v : Fin n → K} :
     v ∈ LinearMap.ker (S - 1).mulVecLin ↔ S *ᵥ v = v := by
@@ -68,8 +60,8 @@ theorem isShear_commutator_of_fix (hWL : W ≤ L) (hL : L = W.orthogonalBilin B)
     (hYu : (Y : Matrix (Fin n) (Fin n) K) *ᵥ u ∈ L) :
     IsShear B W L w (u - (Y : Matrix (Fin n) (Fin n) K) *ᵥ u)
       (((R * Y * R⁻¹ * Y⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ ·) := by
-  have h1 := hR.inverse hWL hL hW hw hu (gl_mulVec_inv_mulVec R) (gl_inv_mulVec_mulVec R)
-  have h2 := h1.conj (Y : Matrix (Fin n) (Fin n) K).mulVecLin hY hYW (gl_mulVec_inv_mulVec Y)
+  have h1 := hR.inverse hWL hL hW hw hu (mulVec_inv_mulVec R) (gl_inv_mulVec_mulVec R)
+  have h2 := h1.conj (Y : Matrix (Fin n) (Fin n) K).mulVecLin hY hYW (mulVec_inv_mulVec Y)
     hY'L
   simp only [Matrix.mulVecLin_apply, mulVec_neg, hYw] at h2
   have h3 := hR.comp_left hWL hL hW hw hu (L.neg_mem hYu) h2.neg_right
@@ -92,8 +84,8 @@ theorem isShear_commutator_of_sub_mem (hWL : W ≤ L) (hL : L = W.orthogonalBili
     (hYu : (Y : Matrix (Fin n) (Fin n) K) *ᵥ u - u ∈ W) :
     IsShear B W L (w - (Y : Matrix (Fin n) (Fin n) K) *ᵥ w) u
       (((R * Y * R⁻¹ * Y⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ ·) := by
-  have h1 := hR.inverse hWL hL hW hw hu (gl_mulVec_inv_mulVec R) (gl_inv_mulVec_mulVec R)
-  have h2 := h1.conj (Y : Matrix (Fin n) (Fin n) K).mulVecLin hY hYW (gl_mulVec_inv_mulVec Y)
+  have h1 := hR.inverse hWL hL hW hw hu (mulVec_inv_mulVec R) (gl_inv_mulVec_mulVec R)
+  have h2 := h1.conj (Y : Matrix (Fin n) (Fin n) K).mulVecLin hY hYW (mulVec_inv_mulVec Y)
     hY'L
   simp only [Matrix.mulVecLin_apply, mulVec_neg] at h2
   have h3 := h2.of_sub_mem hL (u' := u) (by
@@ -274,7 +266,7 @@ theorem mul_eichlerMatrix_comm {S : Matrix (Fin n) (Fin n) K}
     (hS : ∀ x y, gramForm h G (S *ᵥ x) (S *ᵥ y) = gramForm h G x y) {w u : Fin n → K}
     (hSw : S *ᵥ w = w) (hSu : S *ᵥ u = u) (c : K) :
     S * eichlerMatrix h G w u c = eichlerMatrix h G w u c * S := by
-  refine matrix_ext_mulVec fun v => ?_
+  refine matrix_eq_of_mulVec_eq fun v => ?_
   have h1 : gramForm h G w (S *ᵥ v) = gramForm h G w v := by
     calc gramForm h G w (S *ᵥ v) = gramForm h G (S *ᵥ w) (S *ᵥ v) := by rw [hSw]
       _ = gramForm h G w v := hS w v
@@ -283,10 +275,6 @@ theorem mul_eichlerMatrix_comm {S : Matrix (Fin n) (Fin n) K}
       _ = gramForm h G u v := hS u v
   rw [← mulVec_mulVec, ← mulVec_mulVec, eichlerMatrix_mulVec, eichlerMatrix_mulVec, h1, h2,
     mulVec_add, mulVec_sub, mulVec_add, mulVec_smul, mulVec_smul, mulVec_smul, hSw, hSu]
-
-theorem exists_add_bar_eq {d : K} (hd : h.bar d = d) : ∃ t : K, t + h.bar t = d := by
-  obtain ⟨t, ht⟩ := h.traceLin_surjective ⟨d, hd⟩
-  exact ⟨t, congrArg Subtype.val ht⟩
 
 include hH in
 theorem exists_eichler {s : GL (Fin n) K} (hs : s ∈ gramSU h G) {W L : Submodule K (Fin n → K)}
@@ -304,7 +292,7 @@ theorem exists_eichler {s : GL (Fin n) K} (hs : s ∈ gramSU h G) {W L : Submodu
     have hu' := hu
     rw [hL] at hu'
     exact hu' w hw
-  obtain ⟨c, hc⟩ := exists_add_bar_eq h (d := -gramForm h G u u)
+  obtain ⟨c, hc⟩ := UnitaryPilot.exists_add_bar_eq h (t := -gramForm h G u u)
     (by rw [map_neg, hH.eq u u])
   refine ⟨⟨_, eichlerGL_mem hH hww hwu hc⟩, Units.ext ?_, ?_⟩
   · have hSw : (s : Matrix (Fin n) (Fin n) K) *ᵥ w = w := by
@@ -410,7 +398,7 @@ theorem exists_commutator_shear_left {s : GL (Fin n) K} (hs : s ∈ gramSU h G) 
       LinearMap.sub_apply, ← hSiso (Sm *ᵥ x) y, hSS]
   obtain ⟨e₁, e₂, hNe₁, h11, h22, h12, h12', h1N, h2N⟩ :=
     exists_adjusted_pair (B := gramForm h G) (fun x y => hH.eq x y)
-      (fun d hd => exists_add_bar_eq h hd) hN2 hNB he he' hee'
+      (fun d hd => UnitaryPilot.exists_add_bar_eq h hd) hN2 hNB he he' hee'
   simp only [Matrix.mulVecLin_apply] at hNe₁ h11 h22 h12' h1N h2N
   have hS11 : gramForm h G e₁ (Sm *ᵥ e₁) = 0 := by
     rw [show Sm *ᵥ e₁ = e₁ + (Sm - 1) *ᵥ e₁ by rw [hNv]; abel, map_add]

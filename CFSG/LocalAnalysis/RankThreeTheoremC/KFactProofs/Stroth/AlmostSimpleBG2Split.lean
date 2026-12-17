@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBG2Comp
 public import CFSG.RankThree.Chevalley.SteinbergCEG2EvenSplitPrime
 public import CFSG.RankThree.Chevalley.SteinbergCFOddG2SplitInnerActor
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -104,7 +105,7 @@ theorem oddPCoreInClosure_centralizer_split_large (K : Type) [Field K] [Finite K
   have hPx : IsPGroup p (Subgroup.zpowers x) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
   obtain ⟨g, hg⟩ :=
-    exists_conj_map_le_of_not_dvd_index (not_dvd_index_torusGroup_G2 hp hp3 hpq) hPx
+    exists_conj_map_le (not_dvd_index_torusGroup_G2 hp hp3 hpq) hPx
   have hgx : g * x * g⁻¹ ∈ (torusGroup .G2 K).subgroupOf (adjointGroup .G2 K) :=
     hg ⟨x, Subgroup.mem_zpowers x, rfl⟩
   obtain ⟨a, ha⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hgx

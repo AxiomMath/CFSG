@@ -6,6 +6,11 @@ public import CFSG.RankThree.PartTwo.Sec8.Item87ProofGamma
 import CFSG.RankThree.PartTwo.Sec8.Item86Res2ProofIndep
 import CFSG.RankThree.PartTwo.Sec8.Item87ProofOrders
 import CFSG.RankThree.PartTwo.Sec8.Item82OneProofCases
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -41,7 +46,7 @@ theorem two_dvd_card_psl2_of_charTwo (F : Type*) [Field F] [Finite F] [CharP F 2
     (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) with hπ
   have hinj : Function.Injective π := by
     rw [← MonoidHom.ker_eq_bot_iff, hπ, QuotientGroup.ker_mk',
-      center_specialLinearGroup_two_eq_bot]
+      ShultStronglyClosedTI.linearCover_sl_center_eq_bot]
   have hot : orderOf (π t) = 2 := by
     rw [orderOf_injective π hinj]
     exact orderOf_eq_prime ht2 ht1
@@ -204,7 +209,7 @@ theorem nonempty_quot_mulEquiv_psl2 {L : Subgroup G} {d : G} {n : ℕ} (hn : 1 �
         aschbacherSolvableCore 3 (inSubgroup perfectResidual (L ⊓ Subgroup.centralizer {d})) ≃*
       Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 (3 * n))) := by
   have hKL : inSubgroup perfectResidual (L ⊓ Subgroup.centralizer {d}) ≤ L :=
-    (Item87Proof.residual_le _).trans inf_le_left
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   obtain ⟨ψ⟩ := Item87Proof.nonempty_quot_mulEquiv_imageModTheta hKL
     (Item87Proof.NoThetaNormal.of_mulEquiv eK (Item87Proof.noThetaNormal_projSL_two (by omega)))
   exact ⟨(ψ.trans eK).trans (Sec4.projSLEquivPSL _)⟩
@@ -216,7 +221,7 @@ theorem isoSUThree_quot {L : Subgroup G} {d : G} {n : ℕ} (hn : 1 ≤ n)
         aschbacherSolvableCore 3 (inSubgroup perfectResidual (L ⊓ Subgroup.centralizer {d})))
       (2 ^ (3 * n)) := by
   have hKL : inSubgroup perfectResidual (L ⊓ Subgroup.centralizer {d}) ≤ L :=
-    (Item87Proof.residual_le _).trans inf_le_left
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   obtain ⟨F, hF, hFf, hFc, ⟨φ⟩⟩ := hK
   obtain ⟨ψ⟩ := Item87Proof.nonempty_quot_mulEquiv_imageModTheta hKL
     (Item87Proof.NoThetaNormal.of_mulEquiv φ (Item87Proof.noThetaNormal_statedSU hFc (by omega)))
@@ -375,7 +380,7 @@ theorem exists_pow_three_noncentral_of (hO : KF84OuterL2) (hR : KF84FieldReeStd)
       obtain ⟨F, _, _, hF, ⟨φ⟩⟩ :=
         KFacts.isoSUThree_barCentralizer_of_inducesStdKind hd.odd (isoSUThree_quot hn1 hSU) ha3 hf
       obtain ⟨D, P, hD3, hDP⟩ := exists_noncentral_pow_three_statedSU hF
-        (Item82OneProof.three_dvd_two_pow_add_one_of_odd hd.odd)
+        (three_dvd_two_pow_add_one hd.odd)
       refine ⟨KFacts.InducesStdKind.inducesOuterTheta K hf (by decide),
         ((φ.symm D : barCentralizer _ K) :
         K ⧸ aschbacherSolvableCore 3 K), (φ.symm D).2, ?_, ?_⟩
@@ -416,7 +421,7 @@ theorem exists_pow_three_noncentral_of (hO : KF84OuterL2) (hR : KF84FieldReeStd)
     exact h5
   · intro h1
     apply hzc
-    have hmem := Item82OneProof.mem_zpowers_pow_of_not_three_dvd hz3 hr3
+    have hmem := mem_zpowers_pow hz3 hr3
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
     rw [← hk, map_zpow]
     have h1' : MulAut.conj ((QuotientGroup.mk' (aschbacherSolvableCore 3 K)) y₁ ^ r) = 1 := by
@@ -427,7 +432,7 @@ theorem exists_pow_three_noncentral_of (hO : KF84OuterL2) (hR : KF84FieldReeStd)
 theorem kF83KBarEven_of (hO : KF84OuterL2) (hR : KF84FieldReeStd) : KF83KBarEven := by
   intro G _ _ A c L a A₀ d n h hA hd
   have hKL : inSubgroup perfectResidual (L ⊓ Subgroup.centralizer {d}) ≤ L :=
-    (Item87Proof.residual_le _).trans inf_le_left
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   exact (two_dvd_card_barCentralizer_of hO hR h hA hd).trans
     (card_barCentralizer_dvd_card_inf hKL (mem_normalizer_residual_of_data83 h hd)
       h.a_mem_normalizer ⟨1, by rw [pow_one]; exact pow_three_of_data83 hd⟩)

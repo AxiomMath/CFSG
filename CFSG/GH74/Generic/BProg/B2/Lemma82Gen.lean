@@ -33,7 +33,7 @@ theorem le_iSup_centralizer_hyperplanes [Finite G] {B Y : Subgroup G}
   refine iSup_le fun S => iSup_le fun hS => ?_
   obtain ⟨hSB, hScard⟩ := hS
   have hSel : CFSG.IsElementaryAbelian 2 ↥S :=
-    CFSG.GH74.GLS.C3.Layer1.Back.isElementaryAbelian_of_forall
+    GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall
       (fun u hu v hv => hab u (hSB hu) v (hSB hv)) (fun u hu => hsq u (hSB hu))
   have hrank : pRank 2 ↥S = pRank 2 ↥B - 1 := CFSG.pRank_eq_of_card_eq_pow one_lt_two hScard
   exact le_iSup_of_le S (le_iSup_of_le hSB (le_iSup_of_le hrank.ge le_rfl))

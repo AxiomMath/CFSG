@@ -78,7 +78,7 @@ section Assembly
 
 variable {V : Type} [CommGroup V] {H : Subgroup (MulAut V)} {U Z : Subgroup V}
 
-private theorem commutator_le_self' (H : Subgroup (MulAut V)) : ⁅H, H⁆ ≤ H := by
+public theorem commutator_le_self' (H : Subgroup (MulAut V)) : ⁅H, H⁆ ≤ H := by
   rw [Subgroup.commutator_le]
   intro a ha b hb
   exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)

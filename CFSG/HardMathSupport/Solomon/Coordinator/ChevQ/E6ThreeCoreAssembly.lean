@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen
 public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.FixPlaneUntw
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiag
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -21,44 +23,12 @@ section Transport
 
 variable {X : Type*} [Group X]
 
-theorem seitzHyperGamma_congr_le_map {p : ℕ} (c : MulAut X) (E : Subgroup (MulAut X)) :
-    seitzHyperGamma p (E.map (MulAut.congr c).toMonoidHom) ≤
-      (seitzHyperGamma p E).map c.toMonoidHom := by
-  have hinj : Function.Injective (MulAut.congr c).toMonoidHom := (MulAut.congr c).injective
-  refine iSup₂_le fun F' hF' => ?_
-  obtain ⟨hF'E, hF'p⟩ := hF'
-  set F := F'.comap (MulAut.congr c).toMonoidHom with hF
-  have hFE : F ≤ E := by
-    intro a ha
-    obtain ⟨a', ha', hfa⟩ := hF'E ha
-    rw [← hinj hfa]
-    exact ha'
-  have hmap : F.map (MulAut.congr c).toMonoidHom = F' := by
-    rw [hF, Subgroup.map_comap_eq, inf_of_le_right (hF'E.trans (Subgroup.map_le_range _ E))]
-  have hFp : F.relIndex E = p := by
-    rw [← Subgroup.relIndex_map_map_of_injective F E hinj, hmap]
-    exact hF'p
-  intro y hy
-  refine ⟨c⁻¹ y, ?_, by simp⟩
-  refine (le_iSup₂_of_le F ⟨hFE, hFp⟩ le_rfl : fixedPoints F ≤ seitzHyperGamma p E) ?_
-  rw [mem_fixedPoints]
-  intro a ha
-  have h1 := (mem_fixedPoints.1 hy) ((MulAut.congr c).toMonoidHom a)
-    (hmap ▸ Subgroup.mem_map_of_mem _ ha)
-  have h2 : c (a (c⁻¹ y)) = y := by simpa [MulAut.congr_apply] using h1
-  have h3 := congrArg (c⁻¹ : MulAut X) h2
-  rwa [MulAut.inv_apply_self] at h3
-
 theorem mem_seitzHyperGamma_of_congr {p : ℕ} {c : MulAut X} {E : Subgroup (MulAut X)} {y : X}
     (hy : c y ∈ seitzHyperGamma p (E.map (MulAut.congr c).toMonoidHom)) :
     y ∈ seitzHyperGamma p E := by
   obtain ⟨z, hz, hzy⟩ := seitzHyperGamma_congr_le_map c E hy
   have hzy' : z = y := c.injective (by simpa using hzy)
   rwa [← hzy']
-
-theorem congr_toMonoidHom_apply (c ε : MulAut X) :
-    (MulAut.congr c).toMonoidHom ε = c * ε * c⁻¹ :=
-  MulEquiv.ext fun _ => rfl
 
 end Transport
 
@@ -147,7 +117,7 @@ theorem e6DiagNonParCubes_of_core (hS : AGLEmbeddingD2.KFactSeitzRankTwo)
   by_cases hA : E6InnerAll24 K E
   swap
   · exact hNotAll24 K hK3 hK hK4 E hE hEc hED hEi hER hA
-  obtain ⟨ω, h3, h1⟩ := e6Line_exists_cube_root_unit hK
+  obtain ⟨ω, h3, h1⟩ := exists_prim_three hK
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨n, hℓ, hn⟩ := FiniteField.card K (ringChar K)
   let q : TauCeti.PrimePower := ⟨ringChar K, n, hℓ, n.pos⟩

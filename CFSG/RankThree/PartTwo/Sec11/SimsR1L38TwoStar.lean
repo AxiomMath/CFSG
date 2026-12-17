@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.SimsR1L38TwoStarA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -28,11 +30,11 @@ theorem pCore_d_inf_thetaQuotCentralizer_le (h45 : Sec4.Item4_5)
     TwoStarProof.centralizer_le_normalizer_of_config h45 h hT
   have hdL := TwoStarProof.d_mem_L h
   have hd3 : d ^ 3 = 1 := h.mem_partTwoF.1.2 d h.d_mem
-  have hP2 : IsPGroup 2 P := SteinbergBY.isPGroup_inSubgroup_pCore 2 _
+  have hP2 : IsPGroup 2 P := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _
   have hPC : P ≤ C ⊓ Subgroup.centralizer ({d} : Set G) := SteinbergBY.inSubgroup_pCore_le 2 _
   refine TwoStarProof.le_theta_of_commutator_mem hLC hCL hdL hd3 (hP2.to_le inf_le_left)
-    (inf_le_left.trans hPC) (fun x hx => SteinbergBY.mem_normalizer_inf
-      (SteinbergBY.le_normalizer_inSubgroup_pCore 2 _ hx)
+    (inf_le_left.trans hPC) (fun x hx => mem_normalizer_inf_of_mem
+      (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _ hx)
       (mem_normalizer_thetaQuotCentralizer (hCL hx.1))) ?_
   intro q hq l hl
   have hqN : q ∈ Subgroup.normalizer (L : Set G) := hCL (hPC hq.1).1
@@ -54,11 +56,11 @@ theorem commutator_pCore_d_le_theta (hAut : SimsR1L38AutFacts) (h45 : Sec4.Item4
   have hdL := TwoStarProof.d_mem_L h
   have hd3 : d ^ 3 = 1 := hAe.2 d h.d_mem
   have hAC : A ≤ C := fun u hu => Subgroup.mem_centralizer_singleton_iff.mpr (hAc u hu c h.mem_A)
-  have hP2 : IsPGroup 2 P := SteinbergBY.isPGroup_inSubgroup_pCore 2 _
+  have hP2 : IsPGroup 2 P := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _
   have hPC : P ≤ C ⊓ Subgroup.centralizer ({d} : Set G) := SteinbergBY.inSubgroup_pCore_le 2 _
   have hPN : P ≤ N := (hPC.trans inf_le_left).trans hCL
   have hAN : A ≤ Subgroup.normalizer (P : Set G) := fun u hu =>
-    SteinbergBY.le_normalizer_inSubgroup_pCore 2 _
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _
       ⟨hAC hu, Subgroup.mem_centralizer_singleton_iff.mpr (hAc u hu d h.d_mem)⟩
   set Qh : Subgroup (MulAut (L ⧸ aschbacherSolvableCore 3 L)) := (P.subgroupOf N).map ψ with hQh
   have hQh2 : IsPGroup 2 Qh :=
@@ -173,7 +175,7 @@ theorem mem_theta_of_mem_pCore_all (hAut : SimsR1L38AutFacts) (h45 : Sec4.Item4_
   have hne : σ ≠ 1 := fun h1 => hnot (by rw [h1]; exact Subgroup.one_mem _)
   have hord : orderOf σ = 3 := orderOf_eq_prime hσ3 hne
   have hτ2 : ∃ k : ℕ, ψ ⟨u, huN⟩ ^ 2 ^ k = 1 := by
-    obtain ⟨k, hk⟩ := SteinbergBY.isPGroup_inSubgroup_pCore 2
+    obtain ⟨k, hk⟩ := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2
       (C ⊓ Subgroup.centralizer ({d} : Set G)) ⟨u, hud⟩
     refine ⟨k, ?_⟩
     rw [← map_pow]
@@ -188,7 +190,7 @@ theorem mem_theta_of_mem_pCore_all (hAut : SimsR1L38AutFacts) (h45 : Sec4.Item4_
     have hrP : u * (z : G) * u⁻¹ * (z : G)⁻¹ ∈
         inSubgroup (CFSG.pCore 2) (C ⊓ Subgroup.centralizer ({a} : Set G)) := by
       have h1 := (Subgroup.mem_normalizer_iff.mp
-        (SteinbergBY.le_normalizer_inSubgroup_pCore 2 _ hzC) u⁻¹).mp (Subgroup.inv_mem _ hua)
+        (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _ hzC) u⁻¹).mp (Subgroup.inv_mem _ hua)
       have e : u * (z : G) * u⁻¹ * (z : G)⁻¹ = u * ((z : G) * u⁻¹ * (z : G)⁻¹) := by group
       rw [e]
       exact Subgroup.mul_mem _ hua h1
@@ -280,8 +282,8 @@ theorem twoStarConditionAt_c_L38_of_lf (hAut : SimsR1L38AutFacts) (h45 : Sec4.It
         h.not_mem_zpowers hyA hyc hyB
       have hCy : Subgroup.centralizer ({c} : Set G) ⊓ Subgroup.centralizer ({y} : Set G) =
           Subgroup.centralizer ({c} : Set G) ⊓ Subgroup.centralizer ({d} : Set G) := by
-        rw [← CFSG.RankThreeEvenClassification.Helpers.centralizer_join_zpowers,
-          ← CFSG.RankThreeEvenClassification.Helpers.centralizer_join_zpowers, hplane]
+        rw [← centralizer_zpowers_sup_zpowers,
+          ← centralizer_zpowers_sup_zpowers, hplane]
       rw [hCy]
       exact L38TwoStar.commutator_pCore_d_le_theta hAut h45 h hT hL
     · exact L38TwoStar.commutator_pCore_le_theta_of_outer hAut h45 h hT hL hyA hyB

@@ -11,19 +11,6 @@ open CFSG.RankThree.PartOne.KCPrimary
 open CFSG.RankThree.PartOne.KCOrthogonal (OddOrderIsometry reciprocalPolynomial)
 open CFSG.RankThree.Classical (IsReciprocalTransversal)
 
-private lemma ggK1Dl_odd_prime_dvd {nf : ℕ} (hnf : 1 ≤ nf) :
-    ∃ p' : ℕ, p'.Prime ∧ p' ≠ 2 ∧ p' ∣ 2 ^ nf + 1 := by
-  have hN1 : 2 ^ nf + 1 ≠ 1 := by
-    have h2 : 1 < 2 ^ nf :=
-      Nat.one_lt_pow (by omega : nf ≠ 0) (by norm_num : (1 : ℕ) < 2)
-    omega
-  obtain ⟨p', hp'prime, hp'dvd⟩ := Nat.exists_prime_and_dvd hN1
-  refine ⟨p', hp'prime, ?_, hp'dvd⟩
-  have hodd : Odd (2 ^ nf + 1) :=
-    ((Nat.even_pow' (by omega : nf ≠ 0)).mpr even_two).add_one
-  rintro rfl
-  exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hp'dvd)
-
 theorem ggK1D_exists_lift_plus {p nf r : ℕ} {K : Type} [Field K] [Finite K]
     (hnf : 1 ≤ nf) (hK : Nat.card K = 2 ^ nf) (h2 : 2 ≤ r)
     (φ : MulAut (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K r))))
@@ -31,7 +18,7 @@ theorem ggK1D_exists_lift_plus {p nf r : ℕ} {K : Type} [Field K] [Finite K]
     (hφp : φ ^ p = 1) :
     ∃ x : ↥(LargeEvenOmega (LargeEvenQPlus K r)),
       x ^ p = 1 ∧ MulAut.conj (LargeEvenProjMk (LargeEvenOmega (LargeEvenQPlus K r)) x) = φ := by
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨p', hp'prime, hp'2, hp'dvd⟩ := ggK1Dl_odd_prime_dvd hnf
   have hZ : Subgroup.center (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K r))) = ⊥ :=
     ggK1D_centreless_plus (p := p') hp'prime hp'2 (Or.inr hp'dvd) hnf hK h2
@@ -84,7 +71,7 @@ theorem ggK1D_exists_lift_minus {p nf r : ℕ} {K : Type} [Field K] [Finite K]
     ∃ x : ↥(LargeEvenOmega (LargeEvenQMinus (r - 1) b c)),
       x ^ p = 1 ∧
         MulAut.conj (LargeEvenProjMk (LargeEvenOmega (LargeEvenQMinus (r - 1) b c)) x) = φ := by
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨p', hp'prime, hp'2, hp'dvd⟩ := ggK1Dl_odd_prime_dvd hnf
   have hZ : Subgroup.center
       (LargeEvenProj (LargeEvenOmega (LargeEvenQMinus (r - 1) b c))) = ⊥ :=

@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item1411StepsProofTools
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.RankThree.PartTwo.Sec14.Std
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -51,7 +53,7 @@ theorem commutatorElement_mem_of_pow_three {Y V N : Subgroup G} {x y : G} (hVY :
   have h2 : π dY ^ 2 ^ m = 1 := by
     have : dY ^ 2 ^ m = 1 := Subtype.ext (by simpa [hdY] using congrArg Subtype.val hm)
     rw [← map_pow, this, map_one]
-  exact (hker dY).mp (CFSG.RankThree.PartTwo.Sec16.Step163Alt.eq_one_of_two_three h2 h3)
+  exact (hker dY).mp (Quasithin.He9.WrH.eq_one_of_pow_two_three h2 h3)
 
 omit [Finite G] in
 theorem commutator_zpowers_le {Y V : Subgroup G} {x : G} (hVY : V ≤ Y)
@@ -62,7 +64,7 @@ theorem commutator_zpowers_le {Y V : Subgroup G} {x : G} (hVY : V ≤ Y)
   have hNV : N ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hYV
   have hNY : N ≤ Y := hNV.trans hVY
   have hYN : Y ≤ Subgroup.normalizer (N : Set G) :=
-    le_normalizer_commutator (A := Y) hYV Subgroup.le_normalizer
+    le_normalizer_commutator_of (H := Y) hYV Subgroup.le_normalizer
   have hxs : Subgroup.zpowers x ≤ commutatorInSubgroup Y V :=
     Subgroup.zpowers_le.mpr (mem_commutatorInSubgroup.mpr ⟨hxV, hYx⟩)
   have hYT : Y ≤ commutatorInSubgroup (Subgroup.zpowers x) N := by
@@ -145,7 +147,7 @@ theorem commutator_pCoreOf_mem_scriptQ_of_le (hA : IsE27 A) (h146 : Item146 A (l
       _ ≤ _ := h147
   have hAV : A ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 Y : Set G) :=
     hAY.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y)
-  exact mem_scriptQ_of_le (delta_mem_scriptQ hA h146 hK) hle (le_normalizer_commutator hAV hAY)
+  exact mem_scriptQ_of_le (delta_mem_scriptQ hA h146 hK) hle (le_normalizer_commutator_of hAV hAY)
 
 theorem commutator_pCoreOf_mem_scriptQ (hA : IsE27 A) (h1444 : Item1444 A (lB A))
     (h146 : Item146 A (lB A)) (hbot : ∃ B, IsHyperplane A B ∧ lB A B = ⊥) {Y : Subgroup G}
@@ -170,10 +172,10 @@ theorem inf_centralizer_mem_scriptQ_of_concl142 (hA : IsE27 A) (h142 : Concl142 
       (congrArg Subtype.val (hA.1.1.is_comm.comm ⟨a, ha⟩ ⟨c, hcA⟩))
   have hAXc : A ≤ Subgroup.normalizer
       ((X ⊓ Subgroup.centralizer ({c} : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf hAX (hAc.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAX (hAc.trans Subgroup.le_normalizer)
   have hmem : X ⊓ Subgroup.centralizer ({c} : Set G) ∈
       invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers c : Set G)) A (piCompl 3) :=
-    ⟨inf_le_right.trans (centralizer_singleton_le_normalizer_zpowers c),
+    ⟨inf_le_right.trans (ggCentralizer_le_normalizer_zpowers c),
       isPiSubgroup_piCompl_of_le hX3 inf_le_left, hAXc⟩
   obtain ⟨Q, hQ, hle⟩ := exists_le_mem_maxInvariantPiSubgroups hmem
   exact mem_scriptQ_of_le (h142 c hc Q hQ).1 hle hAXc
@@ -201,7 +203,7 @@ theorem pCoreOf_mem_scriptQ_of_le (hA : IsE27 A) (h146 : Item146 A (lB A)) {Y : 
   have hCN : V ⊓ Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer ((⁅V, Y⁆ : Subgroup G) : Set G) :=
     (inf_le_left.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 Y)).trans
-      (le_normalizer_commutator (A := Y) (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y)
+      (le_normalizer_commutator_of (H := Y) (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y)
         Subgroup.le_normalizer)
   have hsup := sup_mem_scriptQ_of_item146 hA h146 hC hN hCN
   refine mem_scriptQ_of_le hsup ?_ hAV

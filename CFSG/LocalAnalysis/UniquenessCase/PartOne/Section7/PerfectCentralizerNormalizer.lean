@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight70Layer
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section8.AltTen
 public import CFSG.RankThree.PartTwo.Sec12.Hering129HBasic
 import CFSG.LocalAnalysis.UniquenessCase.UC6S9
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -29,7 +30,7 @@ theorem normalizer_zpowers_le_of_perfect_centralizer
   classical
   let H : Subgroup G := Subgroup.normalizer (Subgroup.zpowers b : Set G)
   have hXH : X ≤ H :=
-    hXC.trans (CFSG.GorensteinWalter.centralizer_singleton_le_normalizer_zpowers b)
+    hXC.trans (ggSix_centralizer_le_normalizer_zpowers b)
   have hHne : H ≠ ⊤ := by
     change Subgroup.normalizer (Subgroup.zpowers b : Set G) ≠ ⊤
     exact CFSG.LocalAnalysis.UniquenessCase.UC6.normalizer_ne_top_of_card_prime_uc6

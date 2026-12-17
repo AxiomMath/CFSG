@@ -14,11 +14,7 @@ namespace CFSG.GH74.Filter
 
 open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
 
-theorem hn_secCheck :
-    (opsP 5 133).secCheck hnSec = true :=
-  Certificates.certificate5030
-
 theorem not_gen4_HN : ¬ Gen4 NativeSporadic.HN :=
-  (specP 5 133).not_gen4_of_secCheck hnSec hn_secCheck (by decide)
+  (specP 5 133).not_gen4_of_secCheck hnSec Certificates.certificate5030 (by decide)
 
 end CFSG.GH74.Filter

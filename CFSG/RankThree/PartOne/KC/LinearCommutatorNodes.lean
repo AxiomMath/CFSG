@@ -66,12 +66,12 @@ theorem nonsplit_linear_inner_actor_local_core_commutators_odd {p ℓ f n : ℕ}
     intro x hxp
     have hsq : Squarefree (minpoly K (Matrix.toLin' (x : Matrix (Fin n) (Fin n) K))) := by
       refine KCLinComm.squarefree_minpoly_of_pow_eq_one hpK ?_
-      rw [← Matrix.toLin'_pow, ← Matrix.SpecialLinearGroup.coe_pow, hxp,
-        Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one]
+      rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Matrix.SpecialLinearGroup.coe_pow, hxp,
+        Matrix.SpecialLinearGroup.coe_one, Matrix.mulVecLin_one]
       rfl
     have hxp' : (Matrix.toLin' (x : Matrix (Fin n) (Fin n) K)) ^ p = 1 := by
-      rw [← Matrix.toLin'_pow, ← Matrix.SpecialLinearGroup.coe_pow, hxp,
-        Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one]
+      rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Matrix.SpecialLinearGroup.coe_pow, hxp,
+        Matrix.SpecialLinearGroup.coe_one, Matrix.mulVecLin_one]
       rfl
     have := KCLinComm.card_primaryFactors_le hp hsq hxp' hpq'
     rwa [hK] at this
@@ -110,8 +110,8 @@ theorem linear_below_prime_inner_actor_local_core_commutators_odd {p ℓ f n : �
       Nat.card (primaryFactors (Matrix.toLin' (x : Matrix (Fin n) (Fin n) K))) < p := by
     intro x hxp
     have hxp' : (Matrix.toLin' (x : Matrix (Fin n) (Fin n) K)) ^ p = 1 := by
-      rw [← Matrix.toLin'_pow, ← Matrix.SpecialLinearGroup.coe_pow, hxp,
-        Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one]
+      rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Matrix.SpecialLinearGroup.coe_pow, hxp,
+        Matrix.SpecialLinearGroup.coe_one, Matrix.mulVecLin_one]
       rfl
     have hsq := KCLinComm.squarefree_minpoly_of_pow_eq_one hpK hxp'
     have := KCLinComm.card_primaryFactors_le_finrank hsq

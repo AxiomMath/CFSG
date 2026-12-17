@@ -361,11 +361,15 @@ public import CFSG.RankThree.PartOne.KF.F128Count
 public import CFSG.RankThree.PartOne.KLAY.Frames
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Basic
-public import Certificates.Certificate17254
 public import Certificates.Certificate214101
 public import Certificates.Certificate214103
 public import Certificates.Certificate214108
-public import Certificates.Certificate214109
+public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E8NonToralDefs
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal_2
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -457,18 +461,18 @@ theorem movingAroundLeaves_of_inputs
       CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
       (CFSG.HardMathSupport.Dickson.I271.TabCo1.crow_Co1_five
         CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-        CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+        RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
         CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds)
       (CFSG.LocalAnalysis.GLTheoremA.Chev2Rows.crow_Th_five
         CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-        CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group)
+        RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group)
       (CFSG.HardMathSupport.Dickson.I271.Chev2HN.crow_HN_five
         CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-        CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+        RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
         CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds)
-      (SporTables.sporTypes_B_five CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+      (SporTables.sporTypes_B_five RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
         CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds)
-      (SporTables.sporTypes_M_five_of_kGroup CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+      (SporTables.sporTypes_M_five_of_kGroup RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
         CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds)
       ⟨CFSG.LocalAnalysis.GLTheoremA.KD264Lie.lieCompIdx_triality,
         CFSG.LocalAnalysis.GLTheoremA.KD264Lie.lieCompIdx_excUntwisted,
@@ -476,7 +480,7 @@ theorem movingAroundLeaves_of_inputs
       Claims1110o.e8TwoNoD4Comp_holds
   have hI2711dRes : Inputs2711d.SporPairsResidual2 :=
     Inputs2711e.sporPairsResidual2_holds Inputs273b.sporadicMultipliers_holds
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hRes3r4 : InputsSeitz10.Input23_19ExcThreeRest4 := SeitzRest10.input23_19ExcThreeRest4_of_rest6 hRes7 hRes3r6
   have hSeitz4j : SeitzRest8.SeitzThm4Rest10 := SeitzRest9.seitzThm4Rest10_of_rest11 hSeitz4k
   have hSeitzLow17 : SeitzYS09Bridge13.SeitzLowRest17 := SeitzYS09Bridge14.seitzLowRest17_of_rest18 hSeitzLow18
@@ -509,16 +513,16 @@ theorem movingAroundLeaves_of_inputs
     Claims1110p.inputD4UpRankBarK_of_chev2SporK Inputs1315.input14_4_1_holds
       CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
       CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group hD4ClassK
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group hD4ClassK
   have hSeitzLow13 : SeitzYS09Bridge9.SeitzLowRest13 := SeitzYS09Bridge10.seitzLowRest13_of_rest14 hSeitzLow14
   have hSeitz4g : SeitzRest5.SeitzThm4Rest7 := SeitzRest6.seitzThm4Rest7_of_rest8 hSeitz4h
   have hSeitzLow12 : SeitzYS09Bridge8.SeitzLowRest12 := SeitzYS09Bridge9.seitzLowRest12_of_rest13 hSeitzLow13
   have hI2711cRes : Inputs2711c.SporPairsResidual :=
-    Inputs2711d.sporPairsResidual_of_rest2 CFSG.LocalAnalysis.GLTheoremA.input18_3_4_holds
+    Inputs2711d.sporPairsResidual_of_rest2 HardMathSupport.Solomon.Coordinator.input18_3_4_holds
       Inputs273b.sporadicMultipliers_holds
       CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
       CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
       (CFSG.LocalAnalysis.GLTheoremA.kdChevInner_of Nat.prime_three (by norm_num)
         (CFSG.HardMathSupport.Dickson.KD.kdCharP_holds Nat.prime_three (by norm_num))
         (CFSG.LocalAnalysis.GLTheoremA.kdAmbSolv_holds Nat.prime_three (by norm_num)
@@ -559,7 +563,7 @@ theorem movingAroundLeaves_of_inputs
   have hI295dRest3 : Inputs295d.Input29_5'LieRest3 := Inputs295e.input29_5'LieRest3_of_rest4 Inputs295f.input29_5'LieRest4_holds
   have hSeitzLow4 : SeitzYS09Bridge.SeitzLowRest4 := SeitzYS09Bridge2.seitzLowRest4_of_rest5 hSeitzLow5
   have hRes3 : InputsSeitz6.Input23_19ExcThree :=
-    InputsSeitz7.input23_19ExcThree_of_rest CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+    InputsSeitz7.input23_19ExcThree_of_rest CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
       CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds
       CFSG.HardMathSupport.Timmesfeld.Coordinator.tables112_holds
       CFSG.HardMathSupport.Timmesfeld.Tables.Census.tableL2_unconditional
@@ -608,11 +612,11 @@ theorem movingAroundLeaves_of_inputs
   have hI256cRest2 : Inputs256c.Input25_6A5Rest2 :=
     Inputs256d.input25_6A5Rest2_of_rest3 CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds hI256dRest3
   have hI2711bRest : Inputs2711b.InputI2711Rest :=
-    Inputs2711c.inputI2711Rest_of_residual CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
-      CFSG.LocalAnalysis.GLTheoremA.input18_3_4_holds Inputs273b.sporadicMultipliers_holds
+    Inputs2711c.inputI2711Rest_of_residual CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
+      HardMathSupport.Solomon.Coordinator.input18_3_4_holds Inputs273b.sporadicMultipliers_holds
       CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
       CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
       (CFSG.HardMathSupport.Dickson.I271.mcl_constrainedShape_three
         CFSG.HardMathSupport.Timmesfeld.SporadicBalance.oPrimeCoreTrivialAt_McL)
       (CFSG.LocalAnalysis.GLTheoremA.kdChevInner_of Nat.prime_three (by norm_num)
@@ -670,7 +674,7 @@ theorem movingAroundLeaves_of_inputs
   have hI1415cOpenAtRest : Inputs1415c.OpenAtRest := SporTables.openAtRest_of_rest2 hSTOpenAtRest2
   have hI245cU43 : Inputs245c.U43CoverX0 := Inputs245d.u43CoverX0_holds
   have hI27Input27_3Core : Inputs27.Input27_3Core :=
-    Inputs273b.input27_3Core_of_residuals Inputs273c.input27_3AltRegularTwo_holds Inputs273c.sporOneBalanceCube_holds
+    Inputs273b.input27_3Core_of_residuals CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs273c.input27_3AltRegularTwo_of_conj Inputs273c.sporOneBalanceCube_holds
       hChevQ34.1
   have hI27Input27_4Core : Inputs27.Input27_4Core :=
     SporK3.input27_4Core_of_residualsK Inputs273c.sporOneBalanceCube_holds SporK3.input27_4SporDownK_holds
@@ -678,7 +682,7 @@ theorem movingAroundLeaves_of_inputs
   have hIL33Rest : InputsL33.NoL33CompRest := InputsL33c.noL33CompRest_of_exc hIL33Exc
   have hM8Input29_5'Rest : InputsMisc8.Input29_5'Rest :=
     Inputs295.input29_5'Rest_of_residuals CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-      CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+      RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
       CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
       CFSG.HardMathSupport.Solomon.Coordinator.inputD4_holds hI295LieRest.1 hI295LieRest.2
   have hSz2Input25_6A5NonAlt : SporK.Input25_6A5NonAltK :=
@@ -713,7 +717,7 @@ theorem movingAroundLeaves_of_inputs
   have hC1116bInputSporDownChev : SporK.InputSporDownChevK := SporK.inputSporDownChevK_holds hM11
   have hCo1ThreeA : CFSG.HardMathSupport.Dickson.I271.TabCo1.Co1ThreeAShape :=
     CFSG.HardMathSupport.Dickson.I271.TabCo1.co1ThreeAShape_holds
-      CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+      CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hInput14_15_3 : Prop126.Input14_15_3 := Inputs1415b.input14_15_3_holds hCo1ThreeA
   have hC136bInput14_15A7 : Claims136b.Input14_15A7 := Inputs1415b.input14_15A7_holds hCo1ThreeA
   have hInput14_15 : SporK.Input14_15K := SporK.input14_15K_holds hSTMElevenNoSeven
@@ -848,7 +852,7 @@ theorem movingAroundLeaves_of_inputs
   have hI18_2One : CFSG.HardMathSupport.Solomon.LocalBalance.Input18_2One :=
     CFSG.HardMathSupport.Solomon.Coordinator.input18_2One_holds
   have hP95 : Prop95 := CFSG.LocalAnalysis.GLTheoremB.Prop95Parts.prop95_holds
-  have f_lemma113_ii_pieceA : Lemma113_ii_pieceAStatement := lemma113_ii_pieceA_holds'
+  have f_lemma113_ii_pieceA : Lemma113_ii_pieceAStatement := CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma113Claims.pieceA_holds
   have f_lemma113_ii_pieceB : Lemma113_ii_pieceBStatement := lemma113_ii_pieceB_holds'
   have f_lemma113_ii_pieceC : Lemma113_ii_pieceCStatement := lemma113_ii_pieceC_of_inputs'
   have f_lemma113_ii_pieceD : Lemma113_ii_pieceDStatement := lemma113_ii_pieceD_of_inputs'
@@ -882,7 +886,7 @@ theorem movingAroundLeaves_of_inputs
       CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
       CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement Claims1314.exc5Orders_holds
       Claims1110h.inputA5UpLn_holds
-      (Claims1110i.step6K1Claim_of_inputs f_lemma119 CFSG.LocalAnalysis.GLTheoremA.input18_3_4_holds
+      (Claims1110i.step6K1Claim_of_inputs f_lemma119 HardMathSupport.Solomon.Coordinator.input18_3_4_holds
         (CFSG.HardMathSupport.Solomon.LocalBalance.input11_2_of_full Bridges1.input11_2Full_holds)
         hStep6D4.1 hStep6D4.2.1 hStep6D4.2.2 Claims1110i.inputFi22GammaThree_holds)
   have f_lemma1110 : Lemma1110Statement :=
@@ -910,9 +914,9 @@ theorem movingAroundLeaves_of_inputs
             HardMathSupport.Dickson.Sec6.up34AltLeaf_holds
             (CFSG.HardMathSupport.Dickson.Sec6.up34SporLeaf_of_rest
                 ⟨CFSG.HardMathSupport.Dickson.Sec6.sporL34Free_of_down
-                    (CFSG.HardMathSupport.Solomon.Coordinator.YS08.sporL3DownInner_Fi24 CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group),
+                    (CFSG.HardMathSupport.Solomon.Coordinator.YS08.sporL3DownInner_Fi24 RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group),
                     CFSG.HardMathSupport.Dickson.Sec6.sporL34Free_of_down
-                    (CFSG.HardMathSupport.Dickson.Sec6.BM.sporL3DownInner_B_of_leaf CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+                    (CFSG.HardMathSupport.Dickson.Sec6.BM.sporL3DownInner_B_of_leaf RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
                         (HardMathSupport.Dickson.Sec6.BM.b3BLeaf_of_rep
                             CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocal.bThreeB_seven_free)),
                     CFSG.HardMathSupport.Dickson.Sec6.sporL34Free_of_down
@@ -951,7 +955,7 @@ theorem movingAroundLeaves_of_inputs
       (prop1116_alt_of_inputs hInputAltNotLie hInputSchurAltComp hInput14_4_AltDown f_lemma116)
   have f_prop1116 : Prop1116Statement := prop1116_of_strong f_prop1116_strong
   have f_prop1117 : Prop1117Statement :=
-    Input1919.prop1117_of_inputs_noAlt' f_prop112 f_prop115 f_prop117_cex_false hInputPiCenter
+    CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input1919.prop1117_of_inputs_fixed' f_prop112 f_prop115 f_prop117_cex_false hInputPiCenter
       input22_3_2_holds input18_3_diag_holds Prop1116.InputNotL27Pi_holds Prop1116.InputOmegaDvd_holds
       hInputOmegaGen Prop1116.InputSchurAlt_holds
   have f_lemma122_i_ii : Lemma122_i_iiStatement := Claims122.lemma122_i_ii_holds
@@ -962,7 +966,7 @@ theorem movingAroundLeaves_of_inputs
       hI123bInputCyclicCentre
       (Inputs123a.input19_6_4_of CFSG.HardMathSupport.Solomon.Coordinator.defCharInnerCoreFree_holds
         hI123aInput19_6_4Outer hI123aInput19_6_4Amb)
-      (Inputs123a.input19_17_1c_of_schur hInputSchurAltP) hI123bInput23_4Q hInputSchurAltP
+      (CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs123a.input19_17_1c_of hInputSchurAltP) hI123bInput23_4Q hInputSchurAltP
       Prop1116.InputNotL27Pi_holds (Inputs123a.input19_17_2_of hI123aInput19_17_2S) hI123bInput23_24Q hInputSchurFi22
       CFSG.LieType.ChevTwo.chev2CoreCent_of_leaves
       (CFSG.LieType.ChevTwo.chev2KDOut_of_outTwoNilp CFSG.LieType.ChevTwo.chev2OutTwoNilp_of_leaves)
@@ -988,12 +992,12 @@ theorem movingAroundLeaves_of_inputs
   have hVxClaim : Lemma1245.VxClaim := Inputs141.vxClaim_of_coreCyc hSch hKSch hC1245cInput14_17 hI141CoreCyc
   have hKxClaim : Lemma1245.KxClaim :=
     Claims1245c.kxClaim_of_inputs f_lemma123 f_prop117_cex_false hInput7_L34
-      CFSG.LocalAnalysis.GLTheoremA.input18_3_4_holds hL129Input19_1_two hInput19_16_two hC1245cInput14_17
+      HardMathSupport.Solomon.Coordinator.input18_3_4_holds hL129Input19_1_two hInput19_16_two hC1245cInput14_17
       hNormClaim hVxClaim
   have hSClaim : Lemma1245.SClaim :=
     Claims1245b.sClaim_of_inputs f_prop117_cex_false hL129Input19_1_two hC1245bInput27_5 hC1245bInput31_10ab
   have hJstarClaim : Lemma1245.JstarClaim :=
-    Claims1245b.jstarClaim_of_inputs f_prop111 CFSG.LocalAnalysis.GLTheoremA.input18_3_4_holds
+    Claims1245b.jstarClaim_of_inputs f_prop111 HardMathSupport.Solomon.Coordinator.input18_3_4_holds
       CFSG.Milestones.cl_lit_gorenstein_walter_l_balance
       (CFSG.HardMathSupport.Solomon.UniquenessMaximal.GenL3.input25_2_of_narrow
         CFSG.HardMathSupport.Solomon.Coordinator.YS08.lThreeFourComponentFacts_holds.input25_2)

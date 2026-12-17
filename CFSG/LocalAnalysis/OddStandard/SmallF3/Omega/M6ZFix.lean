@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Basic
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310Conj
 import CFSG.ClassicalInvolution.Asc77.AscP1SevenBurnside
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -59,7 +60,7 @@ theorem m6z_exists_fixed_mem_sylow [Finite G] {C S : Subgroup G} (hS : IsSylow2O
     rw [Nat.card_coe_set_eq]
     exact hodd
   obtain ⟨z, hzZ, hfix⟩ :=
-    CFSG.ClassicalInvolution.Asc77.Thompson.exists_fixed_mem_of_odd hS.2.1 hZS hodd'
+    exists_fixed_mem_of_odd hS.2.1 hZS hodd'
   have hcomm : ∀ s ∈ S, s * z = z * s := fun s hs => by
     calc s * z = (s * z * s⁻¹) * s := by group
       _ = z * s := by rw [hfix s hs]

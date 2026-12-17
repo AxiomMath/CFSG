@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S8A5E0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem conjSubgroup_normalizer (g : Γ) (T : Subgroup Γ) :
 
 theorem conjSubgroup_inv_Epair (A : Subgroup Γ) (x : Γ) :
     conjSubgroup x⁻¹ (Epair A x) = Epair A x⁻¹ := by
-  rw [Epair, Epair, conjSubgroup_sup, conjSubgroup_inf, conjSubgroup_inf,
+  rw [Epair, Epair, CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, RankThree.GF2n.conjSubgroup_inf, RankThree.GF2n.conjSubgroup_inf,
     conjSubgroup_normalizer, conjSubgroup_normalizer, conjSubgroup_inv_conj, sup_comm]
 
 theorem conj_mem_Epair_inv {A : Subgroup Γ} {x e : Γ} (he : e ∈ Epair A x) :
@@ -52,7 +53,7 @@ theorem comm_of_hP1E {M B B₁ : Subgroup Γ} {T : Set Γ} {u : Γ} (huu : u * u
     have h2 : f * c * f⁻¹ = c := by
       calc f * c * f⁻¹ = (f * (f * b * f⁻¹) * f⁻¹) * (f * b * f⁻¹)⁻¹ := by rw [hc]; group
         _ = b * (f * b * f⁻¹) := by rw [h1, hinv₁ _ hb']
-        _ = (f * b * f⁻¹) * b := S9.TIX.comm_of_sq hsq₁ hb hb'
+        _ = (f * b * f⁻¹) * b := comm_of_sq hsq₁ hb hb'
         _ = c := by rw [hc, hinv₁ b hb]
     calc f * c = f * c * f⁻¹ * f := by group
       _ = c * f := by rw [h2]
@@ -199,12 +200,12 @@ theorem σ_mem_F₁ : x * t * x⁻¹ ∈ conjSubgroup x A ⊓ normalizer (A : Se
 
 theorem mul_t_mem_Epair {e : Γ} (he : e ∈ conjSubgroup x A) (het : t * e = e * t) :
     e * t ∈ Epair A x :=
-  mul_mem (mem_sup_right ⟨he, (P.mem_normalizer_iff_comm he).mpr het.symm⟩)
-    (mem_sup_left P.t_mem_F)
+  mul_mem (Subgroup.mem_sup_right ⟨he, (P.mem_normalizer_iff_comm he).mpr het.symm⟩)
+    (Subgroup.mem_sup_left P.t_mem_F)
 
 theorem mul_σ_mem_Epair {e : Γ} (he : e ∈ A) (het : x * t * x⁻¹ * e = e * (x * t * x⁻¹)) :
     e * (x * t * x⁻¹) ∈ Epair A x :=
-  mul_mem (mem_sup_left ⟨he, (P.hF e he).mpr het.symm⟩) (mem_sup_right P.σ_mem_F₁)
+  mul_mem (Subgroup.mem_sup_left ⟨he, (P.hF e he).mpr het.symm⟩) (Subgroup.mem_sup_right P.σ_mem_F₁)
 
 theorem hP1σ : ∀ y ∈ M, y * (x * t * x⁻¹) * y⁻¹ * (x * t * x⁻¹) =
     (x * t * x⁻¹) * (y * (x * t * x⁻¹) * y⁻¹) → y * (x * t * x⁻¹) * y⁻¹ ≠ x * t * x⁻¹ →
@@ -224,13 +225,13 @@ theorem hP1σ : ∀ y ∈ M, y * (x * t * x⁻¹) * y⁻¹ * (x * t * x⁻¹) =
     calc y * (x * t * x⁻¹) * y⁻¹ = x * (x⁻¹ * y * x * t * (x⁻¹ * y * x)⁻¹) * x⁻¹ := by group
       _ = x * t * x⁻¹ := by rw [h]) (Or.inr (by rw [e1]; exact conj_mem_Epair_inv hE))
   have h2 := congrArg (conjSubgroup x) h1
-  rw [conjSubgroup_inf, ← S9.TIX.conjSubgroup_mul, show x * (x⁻¹ * y * x) = y * x by group,
+  rw [RankThree.GF2n.conjSubgroup_inf, ← S9.TIX.conjSubgroup_mul, show x * (x⁻¹ * y * x) = y * x by group,
     S9.TIX.conjSubgroup_mul] at h2
   rw [h2]
   exact conjSubgroup_eq_bot_iff.mpr rfl
 
 theorem inf_eq_bot : A ⊓ conjSubgroup x A = ⊥ :=
-  P.hP1 x P.hxM P.hσt P.hσ1 (Or.inl (mem_sup_right P.σ_mem_F₁))
+  P.hP1 x P.hxM P.hσt P.hσ1 (Or.inl (Subgroup.mem_sup_right P.σ_mem_F₁))
 
 end PairDataE
 

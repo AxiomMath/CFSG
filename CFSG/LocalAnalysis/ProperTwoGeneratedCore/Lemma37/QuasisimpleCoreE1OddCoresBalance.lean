@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1CentULabels
 public import CFSG.Assembly.BalancedOddCoreCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -14,7 +16,7 @@ open CFSG.Assembly.Dichotomy Equiv Equiv.Perm CFSG.Sporadic.Th.Max3
 private instance instDecEqPermFinFiveE1Odd : DecidableEq (Perm (Fin 5)) := fun a b =>
   decidable_of_iff (∀ i : Fin 5, a i = b i) ⟨Equiv.ext, fun h i => congrArg (fun e => e i) h⟩
 
-theorem perm5_pow_four_of_commute : ∀ τ ρ : Perm (Fin 5), τ * τ = 1 → 4 ≤ τ.support.card →
+theorem perm5_pow_four_of_commute : ∀ τ ρ : Perm (Fin 5), τ * τ = 1 → 4 ≤ τ.supportFinset.card →
     ρ * τ = τ * ρ → ρ ^ 4 = 1 := by
   decide +kernel
 
@@ -26,25 +28,6 @@ omit [Finite X] in
 theorem involutionOddCore_eq_map_pPrimeCore (a : X) : involutionOddCore a =
     (CFSG.pPrimeCore 2 (Subgroup.centralizer {a})).map (Subgroup.centralizer {a}).subtype := by
   rw [involutionOddCore, oddCore_eq_pPrimeCore]
-
-omit [Finite X] in
-theorem involutionOddCore_le_centralizer (a : X) :
-    involutionOddCore a ≤ Subgroup.centralizer {a} :=
-  Subgroup.map_subtype_le _
-
-omit [Finite X] in
-theorem conj_mem_involutionOddCore {a g c : X} (hg : g ∈ Subgroup.centralizer {a})
-    (hc : c ∈ involutionOddCore a) : g * c * g⁻¹ ∈ involutionOddCore a := by
-  rw [involutionOddCore_eq_map_pPrimeCore] at hc ⊢
-  exact conj_mem_map_subtype hg hc
-
-omit [Finite X] in
-theorem isPGroup_zpowers_of_mul_self {a : X} (haa : a * a = 1) :
-    IsPGroup 2 (Subgroup.zpowers a) := by
-  have hdvd : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact haa)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
 
 theorem involutionOddCore_inf_le_of_isCharacteristicP {a b : X} (haa : a * a = 1)
     (hab : a * b = b * a) (hchar : CFSG.IsCharacteristicP 2
@@ -64,8 +47,8 @@ theorem involutionOddCore_inf_le_of_isCharacteristicP {a b : X} (haa : a * a = 1
       (CFSG.pPrimeCore 2 I).map I.subtype := by
     refine le_map_pPrimeCore_of_odd (N := I) (fun g hg => ⟨1, Subgroup.one_mem _, g, hg,
       one_mul g⟩) le_rfl (le_inf inf_le_right (inf_le_left.trans
-        (involutionOddCore_le_centralizer a))) (fun g hg => ?_) ?_
-    · refine mem_normalizer_of_forall_conj_mem fun c hc => ⟨conj_mem_involutionOddCore hg.2 hc.1,
+        (ClassicalInvolution.ModelFacts.Orth15.involutionOddCore_le_centralizer' a))) (fun g hg => ?_) ?_
+    · refine mem_normalizer_of_forall_conj_mem fun c hc => ⟨GH74.GLS.Prop27.conj_mem_involutionOddCore' hg.2 hc.1,
         Subgroup.mul_mem _ (Subgroup.mul_mem _ hg.1 hc.2) (Subgroup.inv_mem _ hg.1)⟩
     · exact (odd_card_involutionOddCore a).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left)
   rw [key] at hY
@@ -102,8 +85,8 @@ theorem mem_involutionOddCore_self {v g : J ⧸ Subgroup.center J}
   have h8 := Equiv.Perm.sum_cycleType ((d.phiU s : alternatingGroup (Fin 9)) : Perm (Fin 9))
   rw [d.cycleType_phiU_of_genuine hs1 hgen, d.coe_phiU, card_support_permNine] at h8
   dsimp only at h8
-  have h4le : (d.rho4C s).support.card ≤ 4 := Finset.card_le_univ _
-  have hτ : 4 ≤ (d.rho5C s).support.card := by
+  have h4le : (d.rho4C s).supportFinset.card ≤ 4 := Finset.card_le_univ _
+  have hτ : 4 ≤ (d.rho5C s).supportFinset.card := by
     have h8' : ({2, 2, 2, 2} : Multiset ℕ).sum = 8 := rfl
     omega
   have hss : s * s = 1 := Subtype.ext (by

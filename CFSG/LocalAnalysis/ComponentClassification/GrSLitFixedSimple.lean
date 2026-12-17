@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitTypeClosure
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrKernelTools
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -119,27 +120,6 @@ theorem nonempty_fusionZStar_equiv_of_surjective' {X Y : Type*} [Group X] [Group
     rw [hφ, ← MonoidHom.comap_ker, QuotientGroup.ker_mk',
       comap_fusionZStar_of_surjective' f hf hX hY]
   exact ⟨QuotientGroup.liftEquiv _ hφs hφk⟩
-
-theorem eq_top_of_sup_center_eq_top {Q : Type*} [Group Q] (hQ : commutator Q = ⊤)
-    {H : Subgroup Q} (h : H ⊔ center Q = ⊤) : H = ⊤ := by
-  rw [eq_top_iff, ← hQ, commutator_def, commutator_le]
-  intro g₁ _ g₂ _
-  have h₁ : g₁ ∈ H ⊔ center Q := h ▸ mem_top g₁
-  have h₂ : g₂ ∈ H ⊔ center Q := h ▸ mem_top g₂
-  obtain ⟨x₁, hx₁, z₁, hz₁, rfl⟩ := mem_sup_of_normal_right.mp h₁
-  obtain ⟨x₂, hx₂, z₂, hz₂, rfl⟩ := mem_sup_of_normal_right.mp h₂
-  have hc : ⁅x₁ * z₁, x₂ * z₂⁆ = ⁅x₁, x₂⁆ := by
-    have e1 := mem_center_iff.mp hz₁
-    have e2 := mem_center_iff.mp hz₂
-    rw [commutatorElement_def, commutatorElement_def]
-    calc x₁ * z₁ * (x₂ * z₂) * (x₁ * z₁)⁻¹ * (x₂ * z₂)⁻¹
-        = x₁ * (z₁ * (x₂ * z₂)) * (z₁⁻¹ * x₁⁻¹) * (z₂⁻¹ * x₂⁻¹) := by group
-      _ = x₁ * ((x₂ * z₂) * z₁) * (z₁⁻¹ * x₁⁻¹) * (z₂⁻¹ * x₂⁻¹) := by rw [e1]
-      _ = x₁ * x₂ * (z₂ * x₁⁻¹) * z₂⁻¹ * x₂⁻¹ := by group
-      _ = x₁ * x₂ * (x₁⁻¹ * z₂) * z₂⁻¹ * x₂⁻¹ := by rw [(mem_center_iff.mp hz₂ x₁⁻¹)]
-      _ = x₁ * x₂ * x₁⁻¹ * x₂⁻¹ := by group
-  rw [hc, commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hx₁ hx₂) (inv_mem hx₁)) (inv_mem hx₂)
 
 theorem index_pPrimeCore_le_of_map_eq_top {A : Type*} [Group A] [Finite A] {T : Subgroup A}
     (hT : T.map (QuotientGroup.mk' (pPrimeCore 2 A)) = ⊤) :
@@ -313,8 +293,8 @@ theorem exists_simple_fixed_component_image {A : Type*} [Group A] [Finite A]
       have hz : t⁻¹ * y ∈ Z := (QuotientGroup.eq (s := Z)).mp hty
       have : y = t * (t⁻¹ * y) := by group
       rw [this]
-      exact mul_mem (mem_sup_left ht) (mem_sup_right hz)
-    have hT' : Tbar = ⊤ := eq_top_of_sup_center_eq_top hA.1.commutator_eq_top hsup
+      exact mul_mem (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right hz)
+    have hT' : Tbar = ⊤ := eq_top_of_sup_center hA.1.commutator_eq_top hsup
     exact absurd (index_pPrimeCore_le_of_map_eq_top hT') (not_le.mpr hlt)
   obtain ⟨-, -, hTq⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 T C hTC).mp hT
   obtain ⟨-, -, hPq⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 P F hPF).mp hP
@@ -360,7 +340,7 @@ theorem exists_simple_fixed_component {A : Type*} [Group A] [Finite A]
 
 theorem nonempty_quotient_center_equiv_fusionZStar (A : Type*) [Group A] :
     Nonempty ((A ⧸ pPrimeCore 2 A) ⧸ center (A ⧸ pPrimeCore 2 A) ≃* A ⧸ Open.fusionZStar A) := by
-  have hO := UnbalancingLocal.fusionOddCore_eq_pPrimeCore A
+  have hO := EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore A
   let e₁ : A ⧸ Open.fusionOddCore A ≃* A ⧸ pPrimeCore 2 A := QuotientGroup.quotientMulEquivOfEq hO
   have hc : (center (A ⧸ pPrimeCore 2 A)).map e₁.symm.toMonoidHom =
       center (A ⧸ Open.fusionOddCore A) := by
@@ -400,7 +380,7 @@ theorem properFixedComponents_of_simple {τ ρ : ∀ (K : Type) [Group K], Prop}
   have haN : a ∈ normalizer (M : Set G) := by
     rw [mem_normalizer_iff]
     intro y
-    rw [← UnbalancedLayer.mem_conjugate_iff, hMa]
+    rw [← SolAltLit.mem_conjugate_iff_conj, hMa]
   set c : MulAut M := M.normalizerMonoidHom ⟨a, haN⟩ with hcdef
   have hcapp : ∀ x : M, ((c x : M) : G) = a * x * a⁻¹ := fun x => rfl
   have hc : ∀ x, c (c x) = x := by
@@ -411,7 +391,7 @@ theorem properFixedComponents_of_simple {τ ρ : ∀ (K : Type) [Group K], Prop}
       _ = x := by rw [haa]; group
   have hfixC : fixedSubgroup c = (M ⊓ centralizer ({a} : Set G)).subgroupOf M := by
     ext x
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, mem_inf,
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, mem_inf,
       mem_centralizer_singleton_iff]
     constructor
     · intro hx

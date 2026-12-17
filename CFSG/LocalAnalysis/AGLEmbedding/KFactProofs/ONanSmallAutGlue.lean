@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallLocal
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -9,26 +11,6 @@ namespace CFSG.AGLEmbedding.KFactProofs.SmallIdent
 section Simple
 
 variable {K : Type} [Group K]
-
-theorem center_eq_bot_of_simple (hs : IsSimpleGroup K) (hnab : ∃ a b : K, a * b ≠ b * a) :
-    Subgroup.center K = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have : a ∈ Subgroup.center K := by rw [h]; exact Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.1 this b).symm)
-
-theorem normalizer_ne_top_of_simple (hs : IsSimpleGroup K) {T : Subgroup K} (h1 : T ≠ ⊥)
-    (h2 : T ≠ ⊤) : Subgroup.normalizer (T : Set K) ≠ ⊤ := by
-  intro htop
-  have hnorm : T.Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    have hg : g ∈ Subgroup.normalizer (T : Set K) := by rw [htop]; exact trivial
-    exact (Subgroup.mem_normalizer_iff.1 hg n).1 hn
-  rcases hs.eq_bot_or_eq_top_of_normal T with h | h
-  · exact h1 h
-  · exact h2 h
 
 theorem isCoatom_of_overgroups {N : Subgroup K} (hne : N ≠ ⊤)
     (hmax : ∀ Y : Subgroup K, N ≤ Y → Y = N ∨ Y = ⊤) : IsCoatom N := by
@@ -106,57 +88,16 @@ section Aut
 
 variable {K : Type} [Group K]
 
-theorem conj_injective_of_center_bot (hcen : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have : g ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have := congrArg (fun f : MulAut K => f x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    have h : g * x = x * g := by
-      calc g * x = (g * x * g⁻¹) * g := by group
-        _ = x * g := by rw [this]
-    exact h.symm
-  rw [hcen] at this
-  exact Subgroup.mem_bot.1 this
-
-theorem aut_mul_conj_mul_inv (f : MulAut K) (g : K) :
-    f * MulAut.conj g * f⁻¹ = MulAut.conj (f g) := by
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem innerRange_normal : ((MulAut.conj : K →* MulAut K).range).Normal := by
-  refine ⟨fun n hn f => ?_⟩
-  obtain ⟨g, rfl⟩ := hn
-  exact ⟨f g, (aut_mul_conj_mul_inv f g).symm⟩
-
-theorem centralizer_innerRange (hcen : Subgroup.center K = ⊥) :
-    Subgroup.centralizer (((MulAut.conj : K →* MulAut K).range : Subgroup (MulAut K)) :
-      Set (MulAut K)) = ⊥ := by
-  have hinj := conj_injective_of_center_bot hcen
-  rw [eq_bot_iff]
-  intro f hf
-  rw [Subgroup.mem_bot]
-  ext x
-  have h1 : MulAut.conj x * f = f * MulAut.conj x :=
-    Subgroup.mem_centralizer_iff.1 hf _ ⟨x, rfl⟩
-  have h2 : f * MulAut.conj x * f⁻¹ = MulAut.conj x := by
-    rw [← h1]; group
-  rw [aut_mul_conj_mul_inv] at h2
-  exact hinj h2
-
 noncomputable def innerEquiv (hcen : Subgroup.center K = ⊥) :
     K ≃* ((MulAut.conj : K →* MulAut K).range) :=
-  MonoidHom.ofInjective (conj_injective_of_center_bot hcen)
+  MonoidHom.ofInjective (conj_inj_of_center_bot hcen)
 
 theorem autFixInner_of_centralizer {p k : ℕ} [Fact p.Prime] [Finite K]
     (hcen : Subgroup.center K = ⊥) (T : Sylow p K) (hT : Nat.card (T : Subgroup K) = p ^ k)
     (hX : ∀ R : Sylow p (MulAut K), Nat.card (R : Subgroup (MulAut K)) = p ^ k ∧
       Subgroup.centralizer (R : Set (MulAut K)) ≤ (R : Subgroup (MulAut K))) :
     AutFixInner p K T := by
-  have hinj := conj_injective_of_center_bot hcen
+  have hinj := conj_inj_of_center_bot hcen
   intro f hf
   let Tφ : Subgroup (MulAut K) := (T : Subgroup K).map (MulAut.conj : K →* MulAut K)
   have hTφcard : Nat.card Tφ = p ^ k := by
@@ -171,7 +112,7 @@ theorem autFixInner_of_centralizer {p k : ℕ} [Fact p.Prime] [Finite K]
     intro r hr
     rw [← hRT] at hr
     obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.1 hr
-    have h1 := aut_mul_conj_mul_inv f t
+    have h1 := CFSG.mul_conj_mul_inv f t
     rw [hf t ht] at h1
     show MulAut.conj t * f = f * MulAut.conj t
     rw [mul_inv_eq_iff_eq_mul] at h1

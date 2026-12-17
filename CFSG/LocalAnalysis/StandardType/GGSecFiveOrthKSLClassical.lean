@@ -64,7 +64,7 @@ theorem ggSecFiveOrthKSLOn_RA :
       (by omega) hNq hK he3 hφI hJ' with
     ⟨m, hΛ, hh⟩ | ⟨hΛ, hh⟩ | ⟨-, hΛ, hh⟩ | ⟨hΛ, hh⟩ <;>
   rcases ggLabelIso_typeA_cases ggLabelRigidInput_holds (by norm_num : 2 ≤ 3) hΛ
-      (largeEvenInLambda2_typeA hJf) (ggHasLabel_of_mulEquiv eJ hh) (ggHasLabel_typeA hJf)
+      (largeEvenInLambda2_typeA hJf) (ggTP_hasLabel_of_mulEquiv eJ hh) (ggHasLabel_typeA hJf)
     with h | ⟨-, h⟩ <;> simp at h
 
 theorem ggSecFiveOrthKSLOn_classical : GGSecFiveOrthKSLOn GGKSLClassicalTag :=

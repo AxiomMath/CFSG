@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -58,11 +59,6 @@ theorem not_nonempty_quotient_iso_of_pCore_ne_bot {p : ℕ} (hQ : CFSG.pCore p Q
   rw [CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot] at h1
   exact Subgroup.map_injective (f := f.symm.toMonoidHom) f.symm.injective
     (h1.trans (Subgroup.map_bot _).symm)
-
-theorem le_pCore_of_normal_pGroup' {G : Type*} [Group G] {p : ℕ} {K : Subgroup G}
-    (hK : K.Normal) (hp : IsPGroup p K) : K ≤ CFSG.pCore p G := by
-  unfold CFSG.pCore
-  exact le_sSup (show K ∈ {K : Subgroup G | K.Normal ∧ IsPGroup p K} from ⟨hK, hp⟩)
 
 end Rigid
 
@@ -106,12 +102,9 @@ theorem swap_mul_swap_mem_kleinFour :
   show swap (0 : Fin 4) 1 * swap 2 3 ∈ kleinFourFinset
   decide
 
-theorem swap_mul_swap_ne_one : swap (0 : Fin 4) 1 * swap 2 3 ≠ 1 := by
-  decide
-
 theorem pCore_two_perm_four_ne_bot : CFSG.pCore 2 (Perm (Fin 4)) ≠ ⊥ := by
   intro h
-  have hle := le_pCore_of_normal_pGroup' (p := 2) kleinFour_normal kleinFour_isPGroup
+  have hle := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (p := 2) kleinFour_normal kleinFour_isPGroup
   rw [h] at hle
   exact swap_mul_swap_ne_one (Subgroup.mem_bot.mp (hle swap_mul_swap_mem_kleinFour))
 
@@ -145,7 +138,7 @@ theorem pCore_two_prod_ne_bot {A B : Type*} [Group A] [Group B] (N : Subgroup A)
     (hN : N.Normal) (hN2 : IsPGroup 2 N) (hN1 : N ≠ ⊥) :
     CFSG.pCore 2 (A × B) ≠ ⊥ := by
   intro h
-  have hle := le_pCore_of_normal_pGroup' (p := 2) (prod_bot_normal N hN)
+  have hle := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (p := 2) (prod_bot_normal N hN)
     (prod_bot_isPGroup (B := B) N hN2)
   rw [h] at hle
   apply hN1
@@ -163,7 +156,7 @@ theorem top_isPGroup_perm_two : IsPGroup 2 (⊤ : Subgroup (Perm (Fin 2))) :=
 
 theorem pCore_two_perm_two_ne_bot : CFSG.pCore 2 (Perm (Fin 2)) ≠ ⊥ := by
   intro h
-  have hle := le_pCore_of_normal_pGroup' (p := 2) (K := (⊤ : Subgroup (Perm (Fin 2))))
+  have hle := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (p := 2) (N := (⊤ : Subgroup (Perm (Fin 2))))
     inferInstance (top_isPGroup_perm_two)
   rw [h] at hle
   exact (by decide : swap (0 : Fin 2) 1 ≠ 1)

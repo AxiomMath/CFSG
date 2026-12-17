@@ -13,6 +13,7 @@ import CFSG.RankThree.GF2n.Stroth78.Sec4PSUEndInv
 import CFSG.RankThree.GF2n.Stroth78.Sec4PSUEndPlane
 import CFSG.RankThree.GF2n.Stroth78.Sec4PlusFixedSq
 public import CFSG.Fischer.Classification.PartIII.U4.Points
+import CFSG.Shared.GH74.Exceptional.UnitaryFourTwo
 
 public section
 

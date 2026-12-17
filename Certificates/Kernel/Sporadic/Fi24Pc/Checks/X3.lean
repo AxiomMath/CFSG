@@ -4,74 +4,11 @@ public import Certificates.Kernel.Sporadic.Fi24Pc.Data
 import Certificates.Kernel.Sporadic.Fi24Net.PTabSound
 import Certificates.Kernel.Sporadic.Fi24Pc.PTabSound
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.Sporadic.Fi24Pc.PTabSound
 
 namespace CFSG.KD.Fi24Pc.Ck
 
 open CFSG.KC CFSG.KC.Loop CFSG.KC.Fi24Pc CFSG.KC.Fi24NetPt CFSG.KD.Fi24Pc
-
-theorem xone_of {l v0 v1 v2 v3 v4 v5 : Nat} (hg : Nat.blt (nth J.tgt l) 5 = true)
-    (hn : nwOK (f32 J.RP l) = true)
-    (a0 : apP CFSG.KD.Fi24Net.letPT (nthL J.tw (nth J.tgt l))
-      (apP CFSG.KD.Fi24Net.letPT (nthL J.trans l) 0) = v0)
-    (b0 : apP CFSG.KD.Fi24Net.letPT (nthL J.trans l)
-      (apP CFSG.KD.Fi24Pc.letPX (nwL (f32 J.RP l)) 0) = v0)
-    (a1 : apP CFSG.KD.Fi24Net.letPT (nthL J.tw (nth J.tgt l))
-      (apP CFSG.KD.Fi24Net.letPT (nthL J.trans l) 305530) = v1)
-    (b1 : apP CFSG.KD.Fi24Net.letPT (nthL J.trans l)
-      (apP CFSG.KD.Fi24Pc.letPX (nwL (f32 J.RP l)) 305530) = v1)
-    (a2 : apP CFSG.KD.Fi24Net.letPT (nthL J.tw (nth J.tgt l))
-      (apP CFSG.KD.Fi24Net.letPT (nthL J.trans l) 5604) = v2)
-    (b2 : apP CFSG.KD.Fi24Net.letPT (nthL J.trans l)
-      (apP CFSG.KD.Fi24Pc.letPX (nwL (f32 J.RP l)) 5604) = v2)
-    (a3 : apP CFSG.KD.Fi24Net.letPT (nthL J.tw (nth J.tgt l))
-      (apP CFSG.KD.Fi24Net.letPT (nthL J.trans l) 221549) = v3)
-    (b3 : apP CFSG.KD.Fi24Net.letPT (nthL J.trans l)
-      (apP CFSG.KD.Fi24Pc.letPX (nwL (f32 J.RP l)) 221549) = v3)
-    (a4 : apP CFSG.KD.Fi24Net.letPT (nthL J.tw (nth J.tgt l))
-      (apP CFSG.KD.Fi24Net.letPT (nthL J.trans l) 266275) = v4)
-    (b4 : apP CFSG.KD.Fi24Net.letPT (nthL J.trans l)
-      (apP CFSG.KD.Fi24Pc.letPX (nwL (f32 J.RP l)) 266275) = v4)
-    (a5 : apP CFSG.KD.Fi24Net.letPT (nthL J.tw (nth J.tgt l))
-      (apP CFSG.KD.Fi24Net.letPT (nthL J.trans l) 186844) = v5)
-    (b5 : apP CFSG.KD.Fi24Net.letPT (nthL J.trans l)
-      (apP CFSG.KD.Fi24Pc.letPX (nwL (f32 J.RP l)) 186844) = v5) :
-    xone l = true := by
-  unfold xone transOK cb
-  rw [hg, hn, ← CFSG.KD.Fi24Net.letPT_eq, ← CFSG.KD.Fi24Pc.letPX_eq]
-  dsimp only
-  rw [a0, b0, a1, b1, a2, b2, a3, b3, a4, b4, a5, b5]
-  simp only [Nat.beq_refl]
-  rfl
-
-theorem xck_of {g : Nat}
-    (h0 : xone (Nat.add (Nat.mul 8 g) 0) = true)
-    (c0 : Nat.blt (Nat.add (Nat.mul 8 g) 0) 824 = true)
-    (h1 : xone (Nat.add (Nat.mul 8 g) 1) = true)
-    (c1 : Nat.blt (Nat.add (Nat.mul 8 g) 1) 824 = true)
-    (h2 : xone (Nat.add (Nat.mul 8 g) 2) = true)
-    (c2 : Nat.blt (Nat.add (Nat.mul 8 g) 2) 824 = true)
-    (h3 : xone (Nat.add (Nat.mul 8 g) 3) = true)
-    (c3 : Nat.blt (Nat.add (Nat.mul 8 g) 3) 824 = true)
-    (h4 : xone (Nat.add (Nat.mul 8 g) 4) = true)
-    (c4 : Nat.blt (Nat.add (Nat.mul 8 g) 4) 824 = true)
-    (h5 : xone (Nat.add (Nat.mul 8 g) 5) = true)
-    (c5 : Nat.blt (Nat.add (Nat.mul 8 g) 5) 824 = true)
-    (h6 : xone (Nat.add (Nat.mul 8 g) 6) = true)
-    (c6 : Nat.blt (Nat.add (Nat.mul 8 g) 6) 824 = true)
-    (h7 : xone (Nat.add (Nat.mul 8 g) 7) = true)
-    (c7 : Nat.blt (Nat.add (Nat.mul 8 g) 7) 824 = true) :
-    xck g = true := by
-  unfold xck
-  change bAnd(bIf(Nat.blt (Nat.add (Nat.mul 8 g) 7) 824, xone (Nat.add (Nat.mul 8 g) 7), true),
-    bAnd(bIf(Nat.blt (Nat.add (Nat.mul 8 g) 6) 824, xone (Nat.add (Nat.mul 8 g) 6), true),
-    bAnd(bIf(Nat.blt (Nat.add (Nat.mul 8 g) 5) 824, xone (Nat.add (Nat.mul 8 g) 5), true),
-    bAnd(bIf(Nat.blt (Nat.add (Nat.mul 8 g) 4) 824, xone (Nat.add (Nat.mul 8 g) 4), true),
-    bAnd(bIf(Nat.blt (Nat.add (Nat.mul 8 g) 3) 824, xone (Nat.add (Nat.mul 8 g) 3), true),
-    bAnd(bIf(Nat.blt (Nat.add (Nat.mul 8 g) 2) 824, xone (Nat.add (Nat.mul 8 g) 2), true),
-    bAnd(bIf(Nat.blt (Nat.add (Nat.mul 8 g) 1) 824, xone (Nat.add (Nat.mul 8 g) 1), true),
-    bAnd(bIf(Nat.blt (Nat.add (Nat.mul 8 g) 0) 824, xone (Nat.add (Nat.mul 8 g) 0), true),
-    true)))))))) = true
-  rw [c0, h0, c1, h1, c2, h2, c3, h3, c4, h4, c5, h5, c6, h6, c7, h7]
 
 theorem a624_0 : apP CFSG.KD.Fi24Net.letPT (nthL J.tw (nth J.tgt 624))
     (apP CFSG.KD.Fi24Net.letPT (nthL J.trans 624) 0) = 182783 :=

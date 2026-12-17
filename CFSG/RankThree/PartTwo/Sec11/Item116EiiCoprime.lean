@@ -7,6 +7,7 @@ import CFSG.Goldschmidt.Steps.Sec8Tools
 import CFSG.Goldschmidt.Steps.Sec84b
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.RankThree.GroupTheory.SteinbergBYAlphaTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -44,9 +45,9 @@ omit [Finite G] in
 theorem le_normalizer_oddCoreOf {N : Subgroup G} :
     Subgroup.normalizer (N : Set G) ≤ Subgroup.normalizer (oddCoreOf N : Set G) := by
   intro g hg
-  refine RankThree.GroupTheory.SteinbergBY.mem_normalizer_of_map_conj_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [← Sec8.oddCoreOf_map_conj',
-    RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer hg]
+    map_conj_eq_of_mem_normalizer' hg]
 
 omit [Finite G] in
 theorem le_normalizer_oddCoreOf_self (N : Subgroup G) :
@@ -86,7 +87,7 @@ theorem mem_preOf_pCore_of_commutator_mem {N : Subgroup G} (hNs : Group.IsSolvab
   set π := QuotientGroup.mk' (goldschmidtOddCore N) with hπ
   have hQs : Group.IsSolvable (N ⧸ goldschmidtOddCore N) := inferInstance
   have hcore : pPrimeCore 2 (N ⧸ goldschmidtOddCore N) = ⊥ := by
-    rw [← goldschmidtOddCore_eq_pPrimeCore]
+    rw [← EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
     exact goldschmidtOddCore_quotient_eq_bot N
   have hcent : π ⟨x, hx⟩ ∈ Subgroup.centralizer
       (pCore 2 (N ⧸ goldschmidtOddCore N) : Set (N ⧸ goldschmidtOddCore N)) := by
@@ -148,7 +149,7 @@ theorem commutator_eq_bot_of_le_of_sylow {A M S T : Subgroup G} (hA : IsPGroup 3
   obtain ⟨g, hg, rfl⟩ := G310.exists_conj_of_invariant_sylows Nat.prime_three Nat.prime_two hA
     hM3 hAM hS hS' hAS hAS'
   have hAg : A.map (MulAut.conj g).toMonoidHom = A :=
-    RankThree.GroupTheory.SteinbergBY.map_conj_eq_of_mem_normalizer
+    map_conj_eq_of_mem_normalizer'
       (Subgroup.centralizer_le_normalizer _ (Subgroup.mem_inf.mp hg).2)
   rw [eq_bot_iff]
   calc ⁅T, A⁆ ≤ ⁅S.map (MulAut.conj g).toMonoidHom, A⁆ := Subgroup.commutator_mono hTS' le_rfl

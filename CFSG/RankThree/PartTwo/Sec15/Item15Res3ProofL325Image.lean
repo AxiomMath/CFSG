@@ -56,9 +56,9 @@ theorem map_mk_map_conj_eq {L X : Subgroup G} {x : G}
 theorem le_normalizer_inSubgroup_theta {Γ : Type*} [Group Γ] [Finite Γ] (C : Subgroup Γ) :
     C ≤ Subgroup.normalizer (inSubgroup (aschbacherSolvableCore 3) C : Set Γ) := by
   have : (aschbacherSolvableCore 3 ↥C).Characteristic :=
-    Sec4.aschbacherSolvableCore_characteristic _
+    Ronan148B.PS.theta_characteristic _
   exact Subgroup.le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (aschbacherSolvableCore 3 ↥C))
 
 end Proof15Res3L325Image
@@ -128,14 +128,14 @@ theorem step1515L325Image_of
     Proof1515Res.le_normalizer_map_comap_of h hAeq hAbN
   have hRc : R ≤ Subgroup.centralizer ({c} : Set G) := hRL.trans hD.le_centralizer
   have hRq := Proof15Res3W.mem_scriptQ_of_le_centralizer h142 h hR2 hAR hRc
-  have hRH : R ≤ H := hRc.trans (centralizer_singleton_le_normalizer_zpowers c)
+  have hRH : R ≤ H := hRc.trans (ggCentralizer_le_normalizer_zpowers c)
   have hRmem : R ∈ scriptQPi A (lB A) H (piOf 2) :=
     ⟨⟨hRq, hRH⟩, (isPiSubgroup_piOf_iff Nat.prime_two R).mpr hR2⟩
   obtain ⟨S₀, hRS₀, hS₀⟩ := Finite.exists_le_maximal
     (p := (· ∈ scriptQPi A (lB A) H (piOf 2))) hRmem
   have hcY : Subgroup.zpowers c ∈ scriptY A := by
     refine ⟨fun htop => ?_,
-      hD.A_le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)⟩
+      hD.A_le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)⟩
     obtain ⟨u, v, huv⟩ := h.nonabelian
     apply huv
     have hu : u ∈ Subgroup.zpowers c := htop ▸ Subgroup.mem_top u

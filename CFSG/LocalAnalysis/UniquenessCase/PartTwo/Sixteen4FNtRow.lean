@@ -15,22 +15,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {W : Type} [CommGroup W]
 
-theorem s16nt_one_le_of_card {K : Type} [Field K] [Finite K] {a : ℕ} (hK : Nat.card K = 2 ^ a) :
-    1 ≤ a := by
-  by_contra h0
-  have h0' : a = 0 := by omega
-  subst h0'
-  have h1 : 1 < Nat.card K := Finite.one_lt_card
-  omega
-
-theorem s16nt_rk_le_of_card_le {Z : Subgroup W} {c : ℕ} (h : Nat.card ↥Z ≤ 2 ^ c) :
-    rk ↥Z ≤ c := by
-  change padicValNat 2 (Nat.card ↥Z) ≤ c
-  calc padicValNat 2 (Nat.card ↥Z) ≤ Nat.log 2 (Nat.card ↥Z) :=
-        Nat.padicValNat_def (p := 2) (n := Nat.card ↥Z) ▸ multiplicity_le_nat_log _
-    _ ≤ Nat.log 2 (2 ^ c) := Nat.log_mono_right h
-    _ = c := Nat.log_pow (by norm_num) c
-
 private theorem w183_rk_eq_of_realizes [Finite W] {D : FFModel} {d : ℕ}
     (hmod : Nat.card D.Mod = 2 ^ d) {L : Subgroup (MulAut W)} {I Z : Subgroup W}
     (h : D.Realizes L I Z) : rk ↥I = rk ↥Z + d := by

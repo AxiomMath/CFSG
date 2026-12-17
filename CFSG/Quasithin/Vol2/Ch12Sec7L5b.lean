@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5a
 public import CFSG.Quasithin.Background.SmithC27OTwoZ
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -205,7 +206,7 @@ theorem pCoreOf_autOn_eq_bot (hTV : T ≤ Subgroup.normalizer (V : Set G)) :
   have hLA : autOn (Lt L t) V ≤ autOn A V :=
     Subgroup.map_mono fun x hx => le_sup_left (a := Lt L t) hx
   have hAL : autOn A V ≤ Subgroup.normalizer (autOn (Lt L t) V : Set (MulAut ↥V)) :=
-    autOn_le_normalizer_autOn hLtN hAN hALt
+    autOn_le_normalizer hLtN hAN hALt
   have hpres : ∀ φ ∈ autOn A V, ∀ v : ↥V, (v : G) ∈ Vt L t → ((φ v : ↥V) : G) ∈ Vt L t := by
     intro φ hφ v hv
     obtain ⟨a, rfl⟩ := (A4.mem_autOn_iff hAN).1 hφ

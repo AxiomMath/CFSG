@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4UnPol
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -14,8 +16,6 @@ variable {X : Type*} [Group X] (D : RankTwoSystem X 3)
 
 section Aux
 
-private theorem intList_one_three' : intList 1 ((3 : ℕ) : ℤ) = [1, 2, 3] := by decide
-
 private def oppConj (τ : X ≃* X) (w : X) : X ≃* X := τ.trans (MulAut.conj w⁻¹)
 
 private theorem oppConj_apply (τ : X ≃* X) (w x : X) : oppConj τ w x = w⁻¹ * τ x * w := by
@@ -27,19 +27,7 @@ private theorem theta_eq (τ : X ≃* X) (w g x : X) :
   simp only [MulEquiv.trans_apply, MulAut.conj_apply]
   group
 
-private theorem w₀_eq_mul : D.w₀ = D.w₁ * D.w₂ * D.w₁ := by
-  simp only [w₀, altWord, one_mul]
-
-private theorem w₀_inv_eq : D.w₀⁻¹ = D.w₀ := by
-  have h1 : D.w₁⁻¹ = D.w₁ := inv_eq_of_mul_eq_one_right D.w₁_mul_self
-  have h2 : D.w₂⁻¹ = D.w₂ := inv_eq_of_mul_eq_one_right D.w₂_mul_self
-  rw [w₀_eq_mul, mul_inv_rev, mul_inv_rev, h1, h2, mul_assoc]
-
 variable {D}
-
-private theorem mk_inv_w₀ {w : D.N} (hw : (w : D.Weyl) = D.w₀) :
-    ((w⁻¹ : D.N) : D.Weyl) = D.w₀ := by
-  rw [QuotientGroup.mk_inv, hw, D.w₀_inv_eq]
 
 private theorem oppConj_root {τ : X ≃* X} (hτ : D.IsOpposition τ) {w : D.N}
     (hw : (w : D.Weyl) = D.w₀) {k q : ℤ} (hk : IsRoot 3 k) (hq : Rt 3 q = -k) {x : X}
@@ -76,7 +64,7 @@ private theorem exists_decomp {u : X} (hu : u ∈ D.U) :
   have hu' : u ∈ chainProd D.root (intList 1 ((3 : ℕ) : ℤ)) := by
     rw [← D.roots.carrier_eq]
     exact hu
-  rw [intList_one_three', chainProd_cons, chainProd_cons, chainProd_singleton] at hu'
+  rw [intList_one_three, chainProd_cons, chainProd_cons, chainProd_singleton] at hu'
   obtain ⟨a, ha, y, hy, rfl⟩ := Set.mem_mul.1 hu'
   obtain ⟨b, hb, c, hc, rfl⟩ := Set.mem_mul.1 hy
   exact ⟨a, ha, b, hb, c, hc, rfl⟩
@@ -91,19 +79,19 @@ private theorem mem_root₂_of_mem_mul {z : X} (h₁₂ : z ∈ (D.root 1 : Set 
   replace hd : d ∈ D.root 3 := hd
   have key := D.roots.unique (fun k => if k = 1 then a else if k = 2 then b else 1)
     (fun k => if k = 1 then 1 else if k = 2 then c else d) ?_ ?_ ?_ 1
-    (by rw [intList_one_three']; decide)
+    (by rw [intList_one_three]; decide)
   · have h1 : a = 1 := by simpa using key
     rw [h1, one_mul]
     exact hb
   · intro k hk
-    rw [intList_one_three'] at hk
+    rw [intList_one_three] at hk
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
     rcases hk with rfl | rfl | rfl <;> simp [ha, hb]
   · intro k hk
-    rw [intList_one_three'] at hk
+    rw [intList_one_three] at hk
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
     rcases hk with rfl | rfl | rfl <;> simp [hc, hd]
-  · rw [intList_one_three']
+  · rw [intList_one_three]
     simp
     exact e.symm
 
@@ -166,10 +154,6 @@ private theorem conj_mem_root₂_aux {u y : X} (hu : u ∈ D.U) (hy : y ∈ D.ro
   obtain ⟨V₁, V₂, -, -, -, n₁, n₂, -, l₂₁, l₂₂, -, inter⟩ := D.exists_layers
   have huB : u ∈ D.B := D.U_le_B hu
   exact inter _ (n₁ u huB y (l₂₁ hy)) (n₂ u huB y (l₂₂ hy))
-
-private theorem comm_iff_of_group {Q : Type*} [Group Q] (a b : Q) :
-    a * b * a⁻¹ * b⁻¹ = 1 ↔ a * b = b * a :=
-  commutatorElement_eq_one_iff_mul_comm
 
 private theorem mk_mul_comm_iff {G : Type*} [Group G] (N : Subgroup G) [N.Normal] (x y : G) :
     x * y * x⁻¹ * y⁻¹ ∈ N ↔ (x : G ⧸ N) * y = y * x := by

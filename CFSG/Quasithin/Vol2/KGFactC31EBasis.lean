@@ -1,6 +1,11 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -26,12 +31,6 @@ theorem commute_eElt {v : Fin n → Γ} {x : Γ} (hx : ∀ i, Commute x (v i))
   obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hy
   exact (hx i).pow_right _
 
-theorem pow_val_add_of_sq {x : Γ} (hx : x * x = 1) (a b : ZMod 2) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  have h2 : ∀ m : ℕ, x ^ (m % 2) = x ^ m := fun m => by
-    conv_rhs => rw [← Nat.mod_add_div m 2, pow_add, pow_mul, sq, hx, one_pow, mul_one]
-  rw [ZMod.val_add, h2, pow_add]
-
 theorem eElt_add : ∀ {n : ℕ} {v : Fin n → Γ}, (∀ i, v i * v i = 1) →
     (∀ i j, Commute (v i) (v j)) → ∀ c d : Fin n → ZMod 2,
       eElt v (c + d) = eElt v c * eElt v d
@@ -43,7 +42,7 @@ theorem eElt_add : ∀ {n : ℕ} {v : Fin n → Γ}, (∀ i, v i * v i = 1) →
     have e : ((fun i : Fin n => c i.succ) + fun i : Fin n => d i.succ) =
         fun i : Fin n => (c + d) i.succ := rfl
     rw [e] at ih
-    rw [ih, Pi.add_apply, pow_val_add_of_sq (hs 0)]
+    rw [ih, Pi.add_apply, zpow_val_add (hs 0)]
     have hcomm : Commute (v 0 ^ (d 0).val) (eElt (fun i => v i.succ) fun i => c i.succ) :=
       commute_eElt (fun i => (hc 0 i.succ).pow_left _) _
     simp only [mul_assoc]
@@ -56,17 +55,10 @@ structure EBasis (v : Fin n → Γ) : Prop where
 
 variable {v : Fin n → Γ}
 
-theorem add_self_zmod2 (x : Fin n → ZMod 2) : x + x = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  generalize x i = a
-  revert a
-  decide
-
 theorem eElt_injective (h : EBasis v) : Function.Injective (eElt v) := by
   intro c d hcd
   have hcc : eElt v c * eElt v c = 1 := by
-    rw [← eElt_add h.sq h.comm, add_self_zmod2, eElt_zero]
+    rw [← eElt_add h.sq h.comm, inv_add_self_fin, eElt_zero]
   have h1 : eElt v (c + d) = 1 := by rw [eElt_add h.sq h.comm, ← hcd, hcc]
   have h2 := h.ne_one _ h1
   funext i
@@ -182,7 +174,7 @@ theorem eSub_comm (x y : Γ) (hx : x ∈ eSub h) (hy : y ∈ eSub h) : x * y = y
 
 theorem eSub_sq (x : Γ) (hx : x ∈ eSub h) : x * x = 1 := by
   obtain ⟨c, rfl⟩ := (mem_eSub_iff h x).mp hx
-  rw [← eElt_add h.sq h.comm, add_self_zmod2, eElt_zero]
+  rw [← eElt_add h.sq h.comm, inv_add_self_fin, eElt_zero]
 
 abbrev eNorm : Subgroup Γ := Subgroup.normalizer (eSub h : Set Γ)
 
@@ -245,17 +237,12 @@ theorem eMat_mulVec (g : ↥(eNorm h)) (c : Fin n → ZMod 2) : eMat h g *ᵥ c 
   change _ = (eCo h g (c i • Pi.single i 1)) r
   rw [eCo_smul, Pi.smul_apply, smul_eq_mul, mul_comm]
 
-theorem matrix_ext_mulVec {M N : Matrix (Fin n) (Fin n) (ZMod 2)} (hMN : ∀ c, M *ᵥ c = N *ᵥ c) :
-    M = N :=
-  Matrix.toLin'.injective (LinearMap.ext fun c => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hMN])
-
 theorem eMat_mul (g k : ↥(eNorm h)) : eMat h (g * k) = eMat h g * eMat h k :=
-  matrix_ext_mulVec fun c => by
+  mat_ext_mulVec fun c => by
     rw [eMat_mulVec, eCo_mul, ← Matrix.mulVec_mulVec, eMat_mulVec, eMat_mulVec]
 
 theorem eMat_one : eMat h 1 = 1 :=
-  matrix_ext_mulVec fun c => by rw [eMat_mulVec, eCo_one, Matrix.one_mulVec]
+  mat_ext_mulVec fun c => by rw [eMat_mulVec, eCo_one, Matrix.one_mulVec]
 
 @[expose] noncomputable def eGL : ↥(eNorm h) →* Matrix.GeneralLinearGroup (Fin n) (ZMod 2) where
   toFun g := ⟨eMat h g, eMat h g⁻¹, by rw [← eMat_mul, mul_inv_cancel, eMat_one],
@@ -272,7 +259,7 @@ theorem conj_eq_eElt_mulVec (g : ↥(eNorm h)) (c : Fin n → ZMod 2) :
 
 theorem eMat_eq (g : ↥(eNorm h)) (M : Matrix (Fin n) (Fin n) (ZMod 2))
     (hM : ∀ i, (g : Γ) * v i * (g : Γ)⁻¹ = eElt v fun r => M r i) : eMat h g = M := by
-  apply matrix_ext_mulVec
+  apply mat_ext_mulVec
   intro c
   rw [eMat_mulVec]
   apply eCo_eq
@@ -334,3 +321,77 @@ theorem eSub_map {B : Type*} [Group B] {f : Γ →* B} (hf : Function.Injective 
 end CFSG.Quasithin.KGC31
 
 end
+
+namespace CFSG.GroupTheory
+open CFSG.Quasithin.KGC31 (eElt eElt_zero eElt_single eElt_add eElt_injective EBasis eSub eSub_eq_closure commute_eElt)
+open scoped commutatorElement Matrix
+variable {G : Type*} [Group G]
+
+public theorem eElt_of_mem_closure {d : ℕ} {z : Fin d → G}
+    (hz2 : ∀ t, z t * z t = 1) (hzz : ∀ t s, Commute (z t) (z s)) {x : G}
+    (hx : x ∈ Subgroup.closure (Set.range z)) : ∃ u, eElt z u = x := by
+  induction hx using Subgroup.closure_induction with
+  | mem y hy =>
+    obtain ⟨t, rfl⟩ := hy
+    exact ⟨Pi.single t 1, eElt_single z t⟩
+  | one => exact ⟨0, eElt_zero z⟩
+  | mul a b _ _ ha hb =>
+    obtain ⟨u, rfl⟩ := ha
+    obtain ⟨v, rfl⟩ := hb
+    exact ⟨u + v, eElt_add hz2 hzz u v⟩
+  | inv a _ ha =>
+    obtain ⟨u, rfl⟩ := ha
+    refine ⟨u, ?_⟩
+    have h2 : eElt z u * eElt z u = 1 := by
+      rw [← eElt_add hz2 hzz u u, inv_add_self_fin, eElt_zero]
+    exact (inv_eq_of_mul_eq_one_right h2).symm
+
+end CFSG.GroupTheory
+
+namespace CFSG.Quasithin.KGC31.M22
+
+public theorem mem_eNorm_iff {Γ : Type*} [Group Γ] [Finite Γ] {n : ℕ} {v : Fin n → Γ} (hv : EBasis v)
+    (x : Γ) : x ∈ eNorm hv ↔ ∀ i, ∃ c, x * v i * x⁻¹ = eElt v c := by
+  constructor
+  · intro hx i
+    obtain ⟨c, hc⟩ := (mem_eSub_iff hv _).mp
+      ((Subgroup.mem_normalizer_iff.mp hx _).mp (mem_eSub hv i))
+    exact ⟨c, hc.symm⟩
+  · intro h
+    choose cs hcs using h
+    exact mem_eNorm hv (Matrix.of fun r i => cs i r) fun i => by rw [hcs i]; rfl
+
+end CFSG.Quasithin.KGC31.M22
+
+namespace CFSG.KC.L52I
+
+public theorem hn31 : 31 < 2 ^ 32 := by norm_num
+
+end CFSG.KC.L52I
+
+namespace CFSG.Quasithin.KGC31
+
+public theorem mem_eNorm_of_cent {Γ : Type*} [Group Γ] {n : ℕ} {v : Fin n → Γ} (hv : EBasis v) {r : Γ}
+    (hr : r ∈ Subgroup.centralizer (eSub hv : Set Γ)) : r ∈ eNorm hv :=
+  Subgroup.centralizer_le_normalizer _ hr
+
+end CFSG.Quasithin.KGC31
+
+namespace CFSG.SectionRank.QTK.Insp443
+open CFSG.Quasithin
+open CFSG.Quasithin.KGC31
+open scoped IsMulCommutative Matrix
+
+public theorem eElt_append {Γ : Type*} [Group Γ] {m k : ℕ} (v : Fin m → Γ) (w : Fin k → Γ)
+    (c : Fin m → ZMod 2) (d : Fin k → ZMod 2) :
+    eElt (Fin.append v w) (Fin.append c d) = eElt v c * eElt w d := by
+  unfold eElt
+  have h : (fun i => Fin.append v w i ^ (Fin.append c d i).val) =
+      Fin.append (fun i => v i ^ (c i).val) (fun i => w i ^ (d i).val) := by
+    funext i
+    refine Fin.addCases (fun j => ?_) (fun j => ?_) i
+    · rw [Fin.append_left, Fin.append_left, Fin.append_left]
+    · rw [Fin.append_right, Fin.append_right, Fin.append_right]
+  rw [h, List.ofFn_fin_append, List.prod_append]
+
+end CFSG.SectionRank.QTK.Insp443

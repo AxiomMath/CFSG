@@ -1,16 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
 namespace CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP
 
 variable {G α : Type*} [Group G] [MulAction G α]
-
-theorem card_orbit_mul_card_stabilizer (x : α) :
-    Nat.card (MulAction.orbit G x) * Nat.card (MulAction.stabilizer G x) = Nat.card G := by
-  rw [Nat.card_coe_set_eq, ← MulAction.index_stabilizer, Subgroup.index_mul_card]
 
 theorem card_le_mul_card_stabilizer {x : α} {S : Set α} (hS : S.Finite)
     (h : MulAction.orbit G x ⊆ S) :

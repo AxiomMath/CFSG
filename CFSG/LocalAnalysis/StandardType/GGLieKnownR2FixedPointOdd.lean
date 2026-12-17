@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2Filtration
 public import CFSG.GroupTheory.CoprimeCosetFixed
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -16,7 +17,7 @@ theorem noCentral_of_fixedPoint_odd {X : Type} [Group X] [Finite X] {K R : Subgr
     GGRootNoCentralAt K R := by
   intro A B' hRA hAB hBp hNA hNB hcomm b hb
   have hA2 : IsPGroup 2 A :=
-    ((GGRootNorm.isPGroup_pCoreOf (K ⊓ Subgroup.normalizer (R : Set X))).to_le
+    ((ASVolI.burnsideI23x_pCoreOf_isPGroup (K ⊓ Subgroup.normalizer (R : Set X))).to_le
       (hAB.trans hBp))
   obtain ⟨k, hk⟩ := hA2.exists_card_eq
   have hcop : Nat.Coprime (orderOf h) (Nat.card A) := by
@@ -27,7 +28,7 @@ theorem noCentral_of_fixedPoint_odd {X : Type} [Group X] [Finite X] {K R : Subgr
     · exact (Nat.coprime_pow_right_iff hkpos _ _).mpr hodd.coprime_two_right
   have hbh : ⁅b, h⁆ ∈ A := hcomm (Subgroup.commutator_mem_commutator hb hhN)
   have hbN : b ∈ K ⊓ Subgroup.normalizer (R : Set X) :=
-    GGRootNorm.pCoreOf_le _ (hBp hb)
+    RCKC1.rckGL1_pCoreOf_le _ (hBp hb)
   have hhnorm : h ∈ Subgroup.normalizer (A : Set X) := hNA hhN
   have hbnorm : b⁻¹ ∈ Subgroup.normalizer (A : Set X) := inv_mem (hNA hbN)
   have hN : ∀ n ∈ A, h * n * h⁻¹ ∈ A := fun n hn =>

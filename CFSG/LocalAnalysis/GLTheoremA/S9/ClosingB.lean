@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S9.ClosingA
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -39,7 +40,7 @@ theorem eq_sup_zpowers_of_card {D : Subgroup G} (hD : IsElemAbelian 3 D) (hDc : 
   have hoe : orderOf e = 3 := orderOf_eq_prime (hD.2 e heD) he1
   have hcomm : Subgroup.zpowers a ≤ Subgroup.centralizer (Subgroup.zpowers e : Set G) := by
     rw [Subgroup.zpowers_le, S3.centralizer_zpowers, Subgroup.mem_centralizer_singleton_iff]
-    exact isElemAbelian_commute hD haD heD
+    exact RankThreeUC.S15.tiPair_comm hD haD heD
   have hnorm : Subgroup.zpowers e ≤ Subgroup.normalizer (Subgroup.zpowers a : Set G) :=
     (Subgroup.le_centralizer_iff.1 hcomm).trans (Subgroup.centralizer_le_normalizer _)
   have hinf : Nat.card (Subgroup.zpowers a ⊓ Subgroup.zpowers e : Subgroup G) = 1 := by
@@ -59,7 +60,7 @@ theorem eq_sup_zpowers_of_card {D : Subgroup G} (hD : IsElemAbelian 3 D) (hDc : 
         exact Subgroup.mem_zpowers e
       exact this.1
   have hsup : Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers e : Subgroup G) = 3 ^ 2 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hnorm
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
     rw [hinf, mul_one, Nat.card_zpowers, Nat.card_zpowers, hoa, hoe] at h
     rw [h]
     norm_num
@@ -153,21 +154,6 @@ theorem exists_a_S (hc : S9Ctx G 3) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {x 
     exact commutator_core_eq_bot hq hq2 hZM hZO
   refine ⟨a, haD, ha1, eq_sup_zpowers_of_card hD hDc hxD hx1 haD hax, hax, hAcomm⟩
 
-theorem twoLocalRank_le_pRank_cl {p : ℕ} (hp : p.Prime) {B X : Subgroup G} (hB : GLAIsBmax p B)
-    (_hBX : B ≤ X) : GLATwoLocalRank p ↥X ≤ CFSG.Open.pRank p B := by
-  refine le_trans ?_ (CFSG.SectionRank.le_pRank hp.one_lt le_rfl hB.1 hB.2.1)
-  unfold GLATwoLocalRank CFSG.Open.twoLocalPrimeRank
-  refine csSup_le' ?_
-  rintro k ⟨H, ⟨P, hP1, hP2, rfl⟩, rfl⟩
-  have hPG1 : P.map X.subtype ≠ ⊥ := fun h =>
-    hP1 ((Subgroup.map_eq_bot_iff_of_injective P X.subtype_injective).1 h)
-  have hPG2 : IsPGroup 2 (P.map X.subtype) := hP2.map X.subtype
-  have hle : (Subgroup.normalizer (P : Set ↥X)).map X.subtype ≤
-      Subgroup.normalizer ((P.map X.subtype : Subgroup G) : Set G) :=
-    Subgroup.le_normalizer_map _
-  exact (CFSG.SectionRank.pRank_le_map hp.one_lt X.subtype X.subtype_injective _).trans
-    ((CFSG.SectionRank.pRank_mono hp.one_lt hle).trans (pRank_normalizer_le hp.one_lt hPG1 hPG2))
-
 theorem orbit_contra_cl (hc : S9Ctx G 3) (h112 : I112RkAt G) {Bs D J J₁ : Subgroup G} {a e : G}
     (hBs : GLAIsBmax 3 Bs) (hDBs : D ≤ Bs) (hD : IsElemAbelian 3 D) (hDc : Nat.card D = 3 ^ 2)
     (haD : a ∈ D) (ha1 : a ≠ 1) (heD : e ∈ D)
@@ -205,14 +191,6 @@ theorem orbit_contra_cl (hc : S9Ctx G 3) (h112 : I112RkAt G) {Bs D J J₁ : Subg
   have : 3 ^ 3 ≤ 3 ^ 2 := hE3.trans hw
   norm_num at this
 
-omit [Finite G] in
-theorem le_closureIn_self (J H : Subgroup G) : J ≤ closureIn J H := by
-  have h : J = J.map (MulAut.conj (1 : G)).toMonoidHom := by
-    rw [map_one]
-    exact (Subgroup.map_id J).symm
-  conv_lhs => rw [h]
-  exact le_iSup₂_of_le (1 : G) (Subgroup.one_mem _) le_rfl
-
 theorem ja_single_cl (hc : S9Ctx G 3) (h183 : Input18_3_4) (h112 : I112RkAt G) {Bs D J : Subgroup G}
     {a : G} (hBs : GLAIsBmax 3 Bs) (hDBs : D ≤ Bs) (hD : IsElemAbelian 3 D) (hDc : Nat.card D = 3 ^ 2)
     (haD : a ∈ D) (ha1 : a ≠ 1) (hJ : GLAPComponent 3 (Subgroup.centralizer (D : Set G)) J)
@@ -227,7 +205,7 @@ theorem ja_single_cl (hc : S9Ctx G 3) (h183 : Input18_3_4) (h112 : I112RkAt G) {
   have hJa : closureIn J (GLAPLayer 3 (cx a)) = ⨆ L' ∈ 𝒞, L' := by
     rw [h𝒞sup]
     exact closureIn_eq_iSup_gLBConj _ _
-  have hIJ : J ≤ closureIn J (GLAPLayer 3 (cx a)) := le_closureIn_self _ _
+  have hIJ : J ≤ closureIn J (GLAPLayer 3 (cx a)) := T173S.le_closureIn_self _ _
   obtain ⟨L₁, hL₁⟩ : 𝒞.Nonempty := by
     by_contra hne
     rw [Set.not_nonempty_iff_eq_empty] at hne
@@ -264,7 +242,7 @@ theorem odd_core_ca (hc : S9Ctx G 3) (hrank : GLATwoLocalRank 3 G = 4) {x y z : 
   have hmax := isMaxRankIn_of_covers hp hp2 hcfg.bs_bmax hN hcov
   have hE₀D : E₀ ≤ Subgroup.centralizer (D : Set G) :=
     hcfg.E₀_le.trans (Subgroup.le_centralizer_iff.1 hcfg.D_cJ)
-  have hel : IsElemAbelian 3 (E₀ ⊔ D) := isElemAbelian_sup_of_commute hcfg.E₀_el hcfg.D_el hE₀D
+  have hel : IsElemAbelian 3 (E₀ ⊔ D) := AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hcfg.E₀_el hcfg.D_el hE₀D
   have hle : E₀ ⊔ D ≤ cx a :=
     sup_le (hE₀D.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.2 haD)))
       (isElemAbelian_le_centralizer hcfg.D_el haD)
@@ -274,7 +252,7 @@ theorem odd_core_ca (hc : S9Ctx G 3) (hrank : GLATwoLocalRank 3 G = 4) {x y z : 
     have hinf : E₀ ⊓ D = ⊥ := by
       rw [eq_bot_iff, ← hcfg.DJ]
       exact le_inf inf_le_right (inf_le_left.trans hcfg.E₀_le)
-    have h := card_sup_mul_card_inf_of_le_normalizer hDn
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hDn
     rw [hinf, Subgroup.card_bot, mul_one, hcfg.E₀_card, hcfg.D_card] at h
     rw [h]
     norm_num

@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.Sec5BTools
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Lemma84Tools
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Lemma82
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -21,24 +23,8 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem normalizer_map_subtype_subgroupOf {L : Subgroup G} (T : Subgroup ↥L) :
-    (Subgroup.normalizer ((T.map L.subtype : Subgroup G) : Set G)).subgroupOf L =
-      Subgroup.normalizer (T : Set ↥L) := by
-  apply le_antisymm
-  · have h := Subgroup.le_normalizer_comap (H := T.map L.subtype) L.subtype
-    rwa [Subgroup.comap_map_eq_self_of_injective L.subtype_injective] at h
-  · intro g hg
-    exact Subgroup.le_normalizer_map L.subtype ⟨g, hg, rfl⟩
-
 theorem card_of_equiv_alt9 {S : Type} [Group S] (e : S ≃* alternatingGroup (Fin 9)) :
     Nat.card S = 181440 := by
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
-  rfl
-
-theorem card_of_equiv_alt8 {S : Type} [Group S] (e : S ≃* alternatingGroup (Fin 8)) :
-    Nat.card S = 20160 := by
   rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
     Fintype.card_fin]
   rfl
@@ -52,7 +38,7 @@ theorem nonempty_pquot_equiv_HN {X L : Subgroup G} (hL : GLAPComponent 3 X L)
   subst hi
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.HN.nonempty_mulEquiv
   let eS : PSimple 3 L ≃* CFSG.Blueprint.NativeSporadic.Carrier .HN := e.trans b.symm
-  have hq := L84.cfsgQuasisimple_of_open (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hL)
+  have hq := ClassicalInvolution.ModelFacts.native_isQuasisimple (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hL)
   have h := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier hq
     (X := CFSG.Blueprint.NativeSporadic.Carrier .HN) eS
   have hM : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier
@@ -96,7 +82,7 @@ theorem i1423At_holds (G : Type) [Group G] [Finite G] : S8.L83.I1423At G := by
       congr 1
       exact Subtype.ext (Subgroup.mem_centralizer_singleton_iff.1 (hxL k.2))
     rw [hZ, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hcen
-    have h1 : x = 1 := CFSG.LocalAnalysis.GLTheoremA.S8.L84.eq_one_of_mem_core hp3 ⟨_, hcen, rfl⟩ hx3
+    have h1 : x = 1 := eq_one_of_mem_glaPPrimeCoreOf' hp3 ⟨_, hcen, rfl⟩ hx3
     rw [h1, orderOf_one] at hx
     norm_num at hx
   obtain ⟨-, hDc⟩ := Prop53.isElemAbelian_card_sup_zpowers hp3 hxy hx3 hy3 hyne hna
@@ -179,8 +165,8 @@ theorem i1423At_holds (G : Type) [Group G] [Finite G] : S8.L83.I1423At G := by
     exact Nat.Coprime.coprime_dvd_right hd
       ((Nat.Prime.coprime_iff_not_dvd hp3).2 (not_dvd_card_glaPPrimeCoreOf hp3 L))
   refine ⟨y', T, J, I, hyL, hyo, hDc, hTL, ?_, hT2'.map _, hDN,
-    (CFSG.LocalAnalysis.GLTheoremA.S8.L84.glaPLayer_eq_of_uniq hJu.1 hJu.2).symm, hJu.1, ⟨eJ9⟩,
-    (CFSG.LocalAnalysis.GLTheoremA.S8.L84.glaPLayer_eq_of_uniq hIu.1 hIu.2).symm, hIu.1, hIJ, ⟨eI8⟩⟩
+    (HardMathSupport.Solomon.UniquenessMaximal.ia_layer_eq hJu.1 hJu.2).symm, hJu.1, ⟨eJ9⟩,
+    (HardMathSupport.Solomon.UniquenessMaximal.ia_layer_eq hIu.1 hIu.2).symm, hIu.1, hIJ, ⟨eI8⟩⟩
   intro h
   exact hT1' ((Subgroup.map_eq_bot_iff_of_injective _ L.subtype_injective).1 h)
 

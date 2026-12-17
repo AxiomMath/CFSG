@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Source.NormalizedElementarySubgroup
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
 import CFSG.GroupTheory.LocalCores.Layer
 import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -34,7 +35,7 @@ theorem mem_of_mem_centralizer_of_gamma_le {A M : Subgroup G} (hA : Late.IsE27 A
   have hNM : Subgroup.normalizer (A : Set G) ≤ M :=
     (normalizer_le_gamma le_rfl (by rw [hA.pRank_eq]; norm_num)).trans hM
   have h4 : 4 ≤ CFSG.Open.pRank 3 M :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three M)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three M)
       ⟨A ⊔ Subgroup.zpowers x, hBN.trans hNM, ⟨hBc, hBexp⟩, by rw [hBcard, hA.2]; norm_num⟩
   omega
 
@@ -243,9 +244,9 @@ theorem card_inf_centralizer_layer_le {G : Type} [Group G] [Finite G] {A M Q : S
   have hB9 : Nat.card B = 3 ^ 2 := by
     rw [hB, Subgroup.card_map_of_injective D.subtype_injective, hK]
   have hBA : B ≤ A := hBD.trans inf_le_left
-  have hBe : CFSG.Assembly.IsElemAbelian 3 B := Source.isElemAbelian_of_le h.isE27.1 hBA
+  have hBe : CFSG.Assembly.IsElemAbelian 3 B := Open.IsElemAbelian.mono h.isE27.1 hBA
   have hB2 : 2 ≤ CFSG.Open.pRank 3 B :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three B)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three B)
       ⟨B, le_rfl, hBe, hB9⟩
   apply h.not_le
   have hLB : layer G ≤ Subgroup.centralizer (B : Set G) :=

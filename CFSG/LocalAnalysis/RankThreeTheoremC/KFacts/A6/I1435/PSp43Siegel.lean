@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Exceptional.UnitaryFourTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -66,7 +67,7 @@ theorem uPSp_injective : Function.Injective uPSp := by
   have hc' : (Matrix.GeneralLinearGroup.scalar (Fin 2 ⊕ Fin 2) c :
       Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) (ZMod 3)) = uMat (Multiplicative.toAdd s) :=
     congrArg Units.val hc
-  rcases units_zmod_three c with rfl | rfl
+  rcases units_three c with rfl | rfl
   · rw [map_one, Units.val_one] at hc'
     have h1 := congrFun (congrFun hc' (.inl 0)) (.inr 0)
     have h2 := congrFun (congrFun hc' (.inl 0)) (.inr 1)

@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4313
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4314R
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -16,13 +17,6 @@ open CFSG.ClassicalInvolution.ModelFacts.OddCover (uMat uSL coe_uSL)
 open scoped MatrixGroups Matrix Pointwise
 
 namespace SL3Pt
-
-theorem eq_one_of_pow_two_pow_eq_one {F : Type} [Field F] [CharP F 2] {c : F} {k : ℕ}
-    (h : c ^ 2 ^ k = 1) : c = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := sub_pow_char_pow (p := 2) c 1 k
-  rw [h, one_pow, sub_self] at h1
-  exact sub_eq_zero.mp ((pow_eq_zero_iff (pow_ne_zero k two_ne_zero)).mp h1)
 
 end SL3Pt
 
@@ -78,7 +72,7 @@ theorem S_inf_K_le_centralizer_ZS : T ⊓ H ⊓ K ≤ Subgroup.centralizer (ZS :
     rw [hAa, Matrix.one_mulVec] at h4
     have h5 := congrFun h4 0
     simpa using h5.symm
-  rw [← h1, SL3Pt.eq_one_of_pow_two_pow_eq_one hc1, one_smul]
+  rw [← h1, eq_one_of_pow_two_pow hc1, one_smul]
 
 theorem isSylowTwoOf_S_inf_K (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six)
     (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK) : IsSylowTwoOf (T ⊓ H ⊓ K) K :=
@@ -96,7 +90,7 @@ theorem R₂_le_S_inf_K (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : Lem
       have h1 := Subgroup.relIndex_mul_relIndex (T ⊓ H) (K₂ ⊔ T ⊓ H) H le_sup_right hKSH
       exact h2.trans (Dvd.intro _ h1)
     rw [s.R₂_eq]
-    exact pCoreOf_two_le_of_isSylowTwoOf hS
+    exact F53Push.pCoreOf_le_of_sylow hS
   · rw [s.R₂_eq_P₀ h135 hR hC h37 h38 h39]
     exact s.P₀_le.trans inf_le_left
 

@@ -120,7 +120,7 @@ theorem oTwoPTwo_eq_top_of_unique_max {Q : Type*} [Group Q] [Finite Q] {p : ℕ}
         (QuotientGroup.mk' Φ x) hxUq
     exact (QuotientGroup.eq_one_iff (N := Φ) (x ^ r)).mp h1
   have hUq_ne_bot : F.map (QuotientGroup.mk' Φ) ≠ ⊥ := by
-    obtain ⟨x, hxF, hxnotΦ⟩ := _root_.IsConcreteLE.exists_of_lt hΦltF
+    obtain ⟨x, hxF, hxnotΦ⟩ := _root_.exists_mem_notMem_of_lt hΦltF
     intro hbot
     have hxUq : QuotientGroup.mk' Φ x ∈ F.map (QuotientGroup.mk' Φ) :=
       Subgroup.mem_map_of_mem _ hxF
@@ -173,7 +173,7 @@ theorem oTwoPTwo_eq_top_of_unique_max {Q : Type*} [Group Q] [Finite Q] {p : ℕ}
       inf_eq_left.mpr inf_le_right] at h
     exact h
   have hTleNorm : T ≤ Subgroup.normalizer ((T ⊓ Φ : Subgroup Q) : Set Q) :=
-    E1.le_normalizer_inf_of_le_normalizer (K := T) (N := Φ) (by
+    le_normalizer_inf_self (J := T) (X := Φ) (by
       rw [Subgroup.normalizer_eq_top_iff.mpr hΦnorm]
       exact le_top)
   have hDnorm : (T ⊓ Φ).Normal := by

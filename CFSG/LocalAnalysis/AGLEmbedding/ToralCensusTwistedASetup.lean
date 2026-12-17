@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusUnitaryCover
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHub
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusBase
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,17 +55,6 @@ section Lift
 variable {Y : Type} [Group Y] [Finite Y] {L J : Subgroup Y} {G : Type*} [Group G] [Finite G]
   {ρ : G →* ↥L} {Z : Subgroup G}
 
-theorem le_normalizer_centralizer_twistedA (L : Subgroup Y) :
-    L ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set Y) : Set Y) := by
-  intro l hl
-  refine Subgroup.mem_normalizer_fintype fun c hc => ?_
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff] at hc ⊢
-  intro x hx
-  have h1 := hc (l⁻¹ * x * l) (L.mul_mem (L.mul_mem (L.inv_mem hl) hx) hl)
-  calc x * (l * c * l⁻¹) = l * ((l⁻¹ * x * l) * c) * l⁻¹ := by group
-    _ = l * (c * (l⁻¹ * x * l)) * l⁻¹ := by rw [h1]
-    _ = l * c * l⁻¹ * x := by group
-
 theorem exists_mul_of_mem_sup_centralizer_of_le {H : Subgroup Y} (hHL : H ≤ L) {u : Y}
     (hu : u ∈ H ⊔ Subgroup.centralizer (L : Set Y)) :
     ∃ x ∈ H, ∃ c ∈ Subgroup.centralizer (L : Set Y), x * c = u := by
@@ -71,11 +62,6 @@ theorem exists_mul_of_mem_sup_centralizer_of_le {H : Subgroup Y} (hHL : H ≤ L)
     (hHL.trans (le_normalizer_centralizer_twistedA L))] at hu
   obtain ⟨x, hx, c, hc, rfl⟩ := hu
   exact ⟨x, hx, c, hc, rfl⟩
-
-omit [Finite Y] in
-theorem mem_center_of_mem_centralizer_twistedA {x : ↥L}
-    (hx : (x : Y) ∈ Subgroup.centralizer (L : Set Y)) : x ∈ Subgroup.center ↥L :=
-  Subgroup.mem_center_iff.mpr fun y => Subtype.ext (Subgroup.mem_centralizer_iff.mp hx y y.2)
 
 variable (hρ : Function.Surjective ρ) (hZ : ∀ g, ρ g ∈ Subgroup.center ↥L ↔ g ∈ Z)
 include hρ

@@ -7,6 +7,9 @@ public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4G
 public import CFSG.Quasithin.Vol2.Ch11G2Q8CartanW
 public import CFSG.Quasithin.Vol2.Ch11SecA11Setup
 public import CFSG.Quasithin.Vol2.Ch11SecDSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -18,17 +21,10 @@ open scoped IsMulCommutative
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_normalizer_sup' {A B : Subgroup G} {x : G} (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-omit [Finite G] in
 theorem T_le_normalizer_TL {T L : Subgroup G} (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
     T ≤ Subgroup.normalizer (TL T L : Set G) := fun _ ht =>
-  SecD.mem_normalizer_inf (Subgroup.le_normalizer ht)
-    (mem_normalizer_sup' (hTL ht)
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer ht)
+    (mem_normalizer_sup_of_mem (hTL ht)
       ((le_sup_right.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T))) ht))
 
 theorem rOf_eq_pCoreOf_sup {T L I : Subgroup G} {n : ℕ} (h : Hyp11 G T L I n) {U : Subgroup G}
@@ -37,7 +33,7 @@ theorem rOf_eq_pCoreOf_sup {T L I : Subgroup G} {n : ℕ} (h : Hyp11 G T L I n) 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hle : LOf L U ⊔ TL T L ≤ LOf L U ⊔ T := sup_le_sup_left inf_le_left _
   have hTN : T ≤ Subgroup.normalizer ((LOf L U ⊔ TL T L : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_sup' (SecA.T_le_normalizer_lOf h.normal hTU ht) (T_le_normalizer_TL h.normal ht)
+    mem_normalizer_sup_of_mem (SecA.T_le_normalizer_lOf h.normal hTU ht) (T_le_normalizer_TL h.normal ht)
   refine le_antisymm ?_ ?_
   · exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hR.trans le_sup_right)
       (hle.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _))
@@ -55,7 +51,7 @@ theorem cartan_le_normalizer_rOf_of_le (hN : SecA.NatFacts) (h1102 : Stmt11_0_2)
   rw [rOf_eq_pCoreOf_sup h (SecA.IsVi.le_normalizer hU) hR]
   intro x hx
   exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _
-    (mem_normalizer_sup' (SecS.cartan_le_normalizer_lOf hN h1102 h hi hU hX hx) (hX.1 hx).2)
+    (mem_normalizer_sup_of_mem (SecS.cartan_le_normalizer_lOf hN h1102 h hi hU hX hx) (hX.1 hx).2)
 
 theorem card_xOne_two (hN : SecA.NatFacts) (h1102 : Stmt11_0_2) {T L I : Subgroup G} {n : ℕ}
     (h : Hyp11 G T L I n) {V₁ V₂ X : Subgroup G} (hV₁ : IsVi T L I n 1 V₁)

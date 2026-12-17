@@ -172,104 +172,6 @@ private theorem s15_Three_commSub_fix_trivial {A : Type*} [CommGroup A] (hA : �
   rw [h2] at hNc
   exact hNc
 
-private theorem s15_Three_centralizes_v1 (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V)
-    (hV0 : V₀ = ⊥) : ∀ k ∈ L, ∀ x ∈ v1Sub D.M V₀ V hV L, k * x * k⁻¹ = x := by
-  have hMs : D.M ≤ stabTil V₀ V :=
-    le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
-  have hV0mem : ∀ e : G, e ∈ V₀ → e = 1 := by
-    intro e he
-    rw [hV0] at he
-    exact Subgroup.mem_bot.mp he
-  intro k hk x hx
-  set W : Subgroup G := wSub V₀ V hV L ⊓ centralizer (L : Set G) with hW
-  have hV1 : v1Sub D.M V₀ V hV L = ⨆ m : D.M, conjSubgroup W (m : G) := by
-    rw [v1Sub_of_eq_bot D.M V₀ V hV L hV0, ← hW]
-  rw [hV1] at hx
-  rw [Subgroup.iSup_eq_closure] at hx
-  have hbase : ∀ (m : G) (hm : m ∈ D.M) (w : G), w ∈ W →
-      (m * k * m⁻¹) * w * (m * k * m⁻¹)⁻¹ = w := by
-    intro m hm w hw
-    have hwV : w ∈ V := preTil_le V₀ V hV (wTil V₀ V hV L) hw.1
-    set c : G := m * k * m⁻¹ with hc
-    have hcM : c ∈ D.M := D.M.mul_mem (D.M.mul_mem hm (h.le hk)) (D.M.inv_mem hm)
-    have hcstab : c ∈ stabTil V₀ V := hMs hcM
-    by_cases hmn : m ∈ nBar D.M V₀ V hV L
-    · obtain ⟨-, hst, hnorm⟩ := (s15_Three_mem_nBar (D := D) (V₀ := V₀) (V := V) (L := L)
-        hV).1 hmn
-      have hkbar : actTil V₀ V hV ⟨k, hMs (h.le hk)⟩ ∈ barSub V₀ V hV L :=
-        actTil_mem_barSub V₀ V hV hk (hMs (h.le hk))
-      have hmem : actTil V₀ V hV ⟨c, hcstab⟩ ∈ barSub V₀ V hV L := by
-        have hsub : (⟨c, hcstab⟩ : stabTil V₀ V) =
-            (⟨m, hst⟩ : stabTil V₀ V) * ⟨k, hMs (h.le hk)⟩ *
-              (⟨m, hst⟩ : stabTil V₀ V)⁻¹ := by
-          apply Subtype.ext
-          show c = m * k * m⁻¹
-          rfl
-        rw [hsub, map_mul, map_mul, map_inv]
-        exact (Subgroup.mem_normalizer_iff.mp hnorm
-          (actTil V₀ V hV ⟨k, hMs (h.le hk)⟩)).mp hkbar
-      obtain ⟨l', hl'L, hl'eq⟩ := (mem_barSub V₀ V hV L _).1 hmem
-      have hg1 : actTil V₀ V hV ((⟨c, hcstab⟩ : stabTil V₀ V) * l'⁻¹) = 1 := by
-        rw [map_mul, map_inv, hl'eq, mul_inv_cancel]
-      have hl'w : (l' : G) * w * (l' : G)⁻¹ = w := by
-        have hcl := Subgroup.mem_centralizer_iff.mp hw.2 (l' : G) hl'L
-        calc (l' : G) * w * (l' : G)⁻¹ = (w * (l' : G)) * (l' : G)⁻¹ := by rw [hcl]
-          _ = w := by group
-      have hfixc : (c * (l' : G)⁻¹) * w * (c * (l' : G)⁻¹)⁻¹ = w := by
-        have h0 := (actTil_eq_one_iff V₀ V hV
-          ((⟨c, hcstab⟩ : stabTil V₀ V) * l'⁻¹)).1 hg1 w hwV
-        have h0' : (↑((⟨c, hcstab⟩ : stabTil V₀ V) * l'⁻¹) * w *
-            (↑((⟨c, hcstab⟩ : stabTil V₀ V) * l'⁻¹))⁻¹) * w⁻¹ = 1 := hV0mem _ h0
-        have h0'' : ↑((⟨c, hcstab⟩ : stabTil V₀ V) * l'⁻¹) * w *
-            (↑((⟨c, hcstab⟩ : stabTil V₀ V) * l'⁻¹))⁻¹ = w := mul_inv_eq_one.mp h0'
-        simpa using h0''
-      have hdecomp : c = (c * (l' : G)⁻¹) * (l' : G) := by group
-      rw [hdecomp]
-      calc ((c * (l' : G)⁻¹) * (l' : G)) * w * ((c * (l' : G)⁻¹) * (l' : G))⁻¹
-          = (c * (l' : G)⁻¹) * ((l' : G) * w * (l' : G)⁻¹) *
-              (c * (l' : G)⁻¹)⁻¹ := by group
-        _ = (c * (l' : G)⁻¹) * w * (c * (l' : G)⁻¹)⁻¹ := by rw [hl'w]
-        _ = w := hfixc
-    · have hmn' : m⁻¹ ∉ nBar D.M V₀ V hV L := by
-        intro hmem
-        exact hmn (by simpa using (nBar D.M V₀ V hV L).inv_mem hmem)
-      have hcomm := (h.commute m⁻¹ (D.M.inv_mem hm) hmn').2
-      have hc_conj : c ∈ conjSubgroup L m⁻¹ := by
-        rw [mem_conjSubgroup_iff]
-        rw [show (m⁻¹) * c * (m⁻¹)⁻¹ = k by rw [hc]; group]
-        exact hk
-      have hcbar : actTil V₀ V hV ⟨c, hcstab⟩ ∈ barSub V₀ V hV (conjSubgroup L m⁻¹) :=
-        actTil_mem_barSub V₀ V hV hc_conj hcstab
-      have hwt : mkTil V₀ V hV (IntMod.mk hV ⟨w, hwV⟩) ∈ wTil V₀ V hV L :=
-        (mem_preTil_iff_of_mem V₀ V hV (wTil V₀ V hV L) hwV).1 hw.1
-      have hfix := ((commSub_eq_bot_iff.mp hcomm) hwt)
-        (actTil V₀ V hV ⟨c, hcstab⟩) hcbar
-      rw [actTil_mk] at hfix
-      rw [mkTil_eq_iff] at hfix
-      have hfix' : (actStab V₀ V hV ⟨c, hcstab⟩ (IntMod.mk hV ⟨w, hwV⟩)).val *
-          (IntMod.mk hV ⟨w, hwV⟩).val⁻¹ = 1 := hV0mem _ hfix
-      rw [mul_inv_eq_one, actStab_apply_val] at hfix'
-      exact hfix'
-  have hgen : ∀ y ∈ ⋃ m : D.M, (conjSubgroup W (m : G) : Set G), k * y * k⁻¹ = y := by
-    intro y hy
-    obtain ⟨m, hy⟩ := Set.mem_iUnion.mp hy
-    have hm : (m : G) ∈ D.M := m.2
-    have hw : (m : G) * y * (m : G)⁻¹ ∈ W := mem_conjSubgroup_iff.mp hy
-    calc k * y * k⁻¹
-        = (m : G)⁻¹ * (((m : G) * k * (m : G)⁻¹) * ((m : G) * y * (m : G)⁻¹)
-            * ((m : G) * k * (m : G)⁻¹)⁻¹) * (m : G) := by group
-      _ = (m : G)⁻¹ * ((m : G) * y * (m : G)⁻¹) * (m : G) := by
-            rw [hbase (m : G) hm ((m : G) * y * (m : G)⁻¹) hw]
-      _ = y := by group
-  refine Subgroup.closure_induction hgen ?_ ?_ ?_ hx
-  · group
-  · intro y z hy hz ihy ihz
-    calc k * (y * z) * k⁻¹ = (k * y * k⁻¹) * (k * z * k⁻¹) := by group
-      _ = y * z := by rw [ihy, ihz]
-  · intro y hy ihy
-    calc k * y⁻¹ * k⁻¹ = (k * y * k⁻¹)⁻¹ := by group
-      _ = y⁻¹ := by rw [ihy]
-
 private theorem s15_Three_equiv_star (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
     (hV : IsElemAbelian 2 V) (hK : K₀ ≤ D.M) (hV0 : V₀ = ⊥) :
     ∃ (f : Vtil V₀ V hV →* Vtil (v1Sub D.M V₀ V hV L) V hV)
@@ -284,7 +186,7 @@ private theorem s15_Three_equiv_star (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
     le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
   have hMs1 : D.M ≤ stabTil (v1Sub D.M V₀ V hV L) V :=
     le_stabTil h.hyp125.pairFacts.le_normalizer
-      (s15_Infra_le_normalizer_v1Sub (L := L) h.hyp125 hV)
+      (s15_LP_le_normalizer_v1Sub (L := L) h.hyp125 hV)
   have hle : V₀ ≤ v1Sub D.M V₀ V hV L := by rw [hV0]; exact bot_le
   let f : Vtil V₀ V hV →* Vtil (v1Sub D.M V₀ V hV L) V hV :=
     QuotientGroup.map (modNull V₀ V hV) (modNull (v1Sub D.M V₀ V hV L) V hV)
@@ -467,7 +369,7 @@ private theorem s15_Three_Z3_inj (h : Hyp151 D V₀ V L) (hV : IsElemAbelian 2 V
       s15_Three_centralizes_v1 h hV hV0 (c : G) (hshape.1 hcK) x.val hxV₁, mul_inv_cancel]
   have hu' : mkTil V₀ V hV x ∈ commSub ⊤ (Subgroup.zpowers t) := by
     rw [← hgen]; exact hu
-  exact s15_Three_commSub_fix_trivial (s15_Infra_vtil_sq_eq_one V₀ V hV) t ht3
+  exact s15_Three_commSub_fix_trivial (s15_LP_vtil_sq_eq_one V₀ V hV) t ht3
     (mkTil V₀ V hV x) hu' htu
 
 private theorem s15_Three_Z3_natural_bot_gap (h1217 : R1217 D) (h : Hyp151 D V₀ V L)
@@ -517,28 +419,6 @@ theorem s15_Three_Z3_natural (h1217 : R1217 D) (h : Hyp151 D V₀ V L) (hV : IsE
     rw [e] at hnat
     exact hnat
 
-private theorem s15_Three_le_stabTilZ3 {D : Data G} {V₀ V L : Subgroup G}
-    (h : Hyp151 D V₀ V L) : D.M ≤ stabTil V₀ V :=
-  le_stabTil h.hyp125.pairFacts.le_normalizer h.hyp125.pairFacts.le_normalizer₀
-
-private theorem s15_Three_closure_elemAbelian {A : Type*} [Group A] {k : Set A} {p : ℕ}
-    (hpair : k.Pairwise Commute) (hexp : ∀ x ∈ k, x ^ p = 1) :
-    IsElemAbelian p (Subgroup.closure k) := by
-  have : IsMulCommutative ↥(Subgroup.closure k) := Subgroup.isMulCommutative_closure hpair
-  refine ⟨inferInstance, ?_⟩
-  have hcomm : ∀ x ∈ Subgroup.closure k, ∀ y ∈ Subgroup.closure k, x * y = y * x :=
-    fun x hx y hy =>
-      congrArg Subtype.val (IsMulCommutative.is_comm.comm
-        (⟨x, hx⟩ : ↥(Subgroup.closure k)) ⟨y, hy⟩)
-  intro x hx
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-  · exact fun y hy => hexp y hy
-  · simp
-  · intro y z hy hz ihy ihz
-    rw [Commute.mul_pow (hcomm y hy z hz), ihy, ihz, one_mul]
-  · intro y hy ihy
-    rw [inv_pow, ihy, inv_one]
-
 private theorem s15_Three_barSub_elemAbelian_three {_D : Data G} {V₀ V K₀ : Subgroup G}
     {hV : IsElemAbelian 2 V} (hZ : IsCyclicOrd ↥(barSub V₀ V hV K₀) 3) :
     IsElemAbelian 3 (barSub V₀ V hV K₀) := by
@@ -558,7 +438,7 @@ private theorem s15_Three_conjElemAbelian {D : Data G} {V₀ V L K₀ : Subgroup
     (hshape : s15Shape D V₀ V hV L K₀) (hZ : IsCyclicOrd ↥(barSub V₀ V hV K₀) 3)
     {m : G} (hm : m ∈ D.M) :
     IsElemAbelian 3 (barSub V₀ V hV (conjSubgroup K₀ m)) := by
-  rw [s15_Three_barSub_conj_eq hV (s15_Three_le_stabTilZ3 h) (hshape.1.trans h.le) hm]
+  rw [s15_Three_barSub_conj_eq hV (s16h_le_stabTil h) (hshape.1.trans h.le) hm]
   exact (s15_Three_barSub_elemAbelian_three (_D := D) (V₀ := V₀) (V := V) (K₀ := K₀) hZ).map _
 
 private theorem s15_Three_xbar_elemAbelian {D : Data G} {V₀ V L K₀ : Subgroup G}
@@ -580,7 +460,7 @@ private theorem s15_Three_xbar_elemAbelian {D : Data G} {V₀ V L K₀ : Subgrou
       obtain ⟨m, hm, hxm⟩ := Set.mem_iUnion₂.mp hx
       exact Subgroup.mem_iSup_of_mem m (Subgroup.mem_iSup_of_mem hm hxm)
   rw [hXeq]
-  refine s15_Three_closure_elemAbelian ?_ ?_
+  refine GLTheoremA.H1431c.altS_isElemAbelian_closure ?_ ?_
   · intro a ha b hb _
     rw [hT] at ha hb
     obtain ⟨m₁, hm₁, ha₁⟩ := Set.mem_iUnion₂.mp ha
@@ -614,14 +494,14 @@ private theorem s15_Three_xbar_le_der {D : Data G} {V₀ V L K₀ : Subgroup G}
   have hleNorm : Mbar D.M V₀ V hV ≤ normalizer (C : Set (MulAut (Vtil V₀ V hV))) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hCle).1 hnorm
   refine iSup₂_le fun m hm => ?_
-  rw [s15_Three_barSub_conj_eq hV (s15_Three_le_stabTilZ3 h) (hshape.1.trans h.le) hm]
+  rw [s15_Three_barSub_conj_eq hV (s16h_le_stabTil h) (hshape.1.trans h.le) hm]
   refine Subgroup.map_le_iff_le_comap.2 fun x hx => ?_
-  have hφ : actTil V₀ V hV ⟨m⁻¹, s15_Three_le_stabTilZ3 h (D.M.inv_mem hm)⟩ ∈
+  have hφ : actTil V₀ V hV ⟨m⁻¹, s16h_le_stabTil h (D.M.inv_mem hm)⟩ ∈
       normalizer (C : Set (MulAut (Vtil V₀ V hV))) :=
     hleNorm (actTil_mem_barSub V₀ V hV (D.M.inv_mem hm)
-      (s15_Three_le_stabTilZ3 h (D.M.inv_mem hm)))
+      (s16h_le_stabTil h (D.M.inv_mem hm)))
   rw [Subgroup.mem_comap]
-  change (MulAut.conj (actTil V₀ V hV ⟨m⁻¹, s15_Three_le_stabTilZ3 h (D.M.inv_mem hm)⟩)) x ∈ C
+  change (MulAut.conj (actTil V₀ V hV ⟨m⁻¹, s16h_le_stabTil h (D.M.inv_mem hm)⟩)) x ∈ C
   rw [MulAut.conj_apply]
   exact (Subgroup.mem_normalizer_iff.1 hφ x).1 (hshape.2.1 hx)
 
@@ -631,7 +511,7 @@ private theorem s15_Three_Xbar_transport (hTen : RTenP153 D) (h127 : R127 D) (h 
     (hN : (Xb.subgroupOf (Mbar D.M V₀ V hV)).Normal) (hE : IsElemAbelian p Xb)
     (hcard : Nat.card Xb = p ^ n)
     (hder : Xb ≤ ⁅Mbar D.M V₀ V hV, Mbar D.M V₀ V hV⁆) : Nat.card V₀ < 8 := by
-  have hMs := s15_Three_le_stabTilZ3 h
+  have hMs := s16h_le_stabTil h
   have hH11 : F11.Hyp11 D V₀ V := Hyp125.hyp11 h127 h.hyp125
   have : ((F11.CTilde D.M V₀ V).subgroupOf D.M).Normal :=
     s15_Three_cTilde_normal (D := D) hV hMs
@@ -740,40 +620,11 @@ theorem s15_Three_Z3_rs_one (hTen : RTenP153 D) (h127 : R127 D) (h : Hyp151 D V�
     rw [hsetL, Set.ncard_singleton]
   exact (s15_Three_rs_eq_one_iff D V₀ V hV L K₀).2 ⟨hr, hs⟩
 
-theorem s15_Three_card_coreMod_three : Nat.card (G6.coreMod 3) = 4 := by
-  show Nat.card {x : G6.PermMod 3 // ∑ i, Multiplicative.toAdd x i = 0} = 4
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
-theorem s15_Three_altDn3_ker : (FFModel.altDn 3).ker = ⊥ := by
-  show Subgroup.zpowers (G6.allOnes 3) ⊓ G6.coreMod 3 = ⊥
-  rw [eq_bot_iff]
-  rintro z ⟨hz1, hz2⟩
-  rw [Subgroup.mem_bot]
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz1
-  have hsq : G6.allOnes 3 * G6.allOnes 3 = 1 := by decide +kernel
-  have hnot : G6.allOnes 3 ∉ G6.coreMod 3 := by
-    rw [G6.mem_coreMod]
-    decide +kernel
-  have hord : orderOf (G6.allOnes 3) = 2 := by
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact orderOf_eq_prime (by rw [pow_two]; exact hsq) (by decide +kernel)
-  have hmod := zpow_mod_orderOf (G6.allOnes 3) k
-  rw [hord] at hmod
-  simp only [Nat.cast_ofNat] at hmod
-  rw [← hmod]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · rw [h, zpow_zero]
-  · exfalso
-    apply hnot
-    rw [← hmod, h, zpow_one] at hz2
-    exact hz2
-
 theorem s15_Three_natural_card_Z3 {W : Type} [CommGroup W] {K : Subgroup (MulAut W)}
     {U : Subgroup W} (hnat : AlternatingNatural K U ⊥ 3) : Nat.card U = 4 := by
   obtain ⟨π, -, -, -, -, -, -, -, β, hβs, hβk, -⟩ := hnat
   have hker : (FFModel.altDn 3).ker.subgroupOf (FFModel.altDn 3).sec = ⊥ := by
-    rw [s15_Three_altDn3_ker, Subgroup.bot_subgroupOf]
+    rw [s15k_jp_s3_altDn_three_ker, Subgroup.bot_subgroupOf]
   have hinj : Function.Injective β := by
     rw [injective_iff_map_eq_one]
     intro u hu
@@ -786,7 +637,7 @@ theorem s15_Three_natural_card_Z3 {W : Type} [CommGroup W] {K : Subgroup (MulAut
   have hN1 : Nat.card ↥((FFModel.altDn 3).ker.subgroupOf (FFModel.altDn 3).sec) = 1 := by
     rw [hker]
     exact Subgroup.card_bot
-  have h4 : Nat.card ↥(FFModel.altDn 3).sec = 4 := s15_Three_card_coreMod_three
+  have h4 : Nat.card ↥(FFModel.altDn 3).sec = 4 := s15k_jp_core_card_three
   rw [h4, hN1, mul_one] at hcard2
   rw [hcard1]
   exact hcard2.symm

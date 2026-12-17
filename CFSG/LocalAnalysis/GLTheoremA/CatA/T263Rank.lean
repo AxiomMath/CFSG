@@ -26,16 +26,9 @@ theorem bdd_elemAbelian (p : ℕ) [Fact p.Prime] (H : Subgroup G) :
     BddAbove {k | ∃ E : Subgroup G, E ≤ H ∧ CFSG.Open.IsElemAbelian p E ∧ Nat.card E = p ^ k} :=
   ⟨Nat.card G, fun _ hk => exp_le_card_of_mem hk⟩
 
-theorem pRank_le_card (p : ℕ) [Fact p.Prime] (H : Subgroup G) : CFSG.Open.pRank p H ≤ Nat.card G :=
-  csSup_le' fun _ hk => exp_le_card_of_mem hk
-
 theorem twoLocal_bdd (p : ℕ) [Fact p.Prime] :
     BddAbove {k | ∃ H : Subgroup G, CFSG.Open.IsTwoLocal H ∧ CFSG.Open.pRank p H = k} :=
-  ⟨Nat.card G, by rintro _ ⟨H, -, rfl⟩; exact pRank_le_card p H⟩
-
-theorem le_pRank {p : ℕ} [Fact p.Prime] {H E : Subgroup G} {k : ℕ} (hEH : E ≤ H) (hE : CFSG.Open.IsElemAbelian p E)
-    (hk : Nat.card E = p ^ k) : k ≤ CFSG.Open.pRank p H :=
-  le_csSup (bdd_elemAbelian p H) ⟨E, hEH, hE, hk⟩
+  ⟨Nat.card G, by rintro _ ⟨H, -, rfl⟩; exact HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoAux.pRank_le_card p H⟩
 
 theorem le_twoLocal_of_pRank {p : ℕ} [Fact p.Prime] {K : Subgroup G} {k : ℕ} (hK : CFSG.Open.IsTwoLocal K)
     (hk : k ≤ CFSG.Open.pRank p K) : k ≤ CFSG.Open.twoLocalPrimeRank p G :=
@@ -48,8 +41,8 @@ theorem pRank_normalizer_le {p : ℕ} [Fact p.Prime] {T : Subgroup G} (hT : T �
 theorem card_le_of_normalizes {p : ℕ} [Fact p.Prime] {T E : Subgroup G} (hT : T ≠ ⊥) (hT2 : IsPGroup 2 T)
     (hE : CFSG.Open.IsElemAbelian p E) (hEN : E ≤ Subgroup.normalizer (T : Set G)) :
     Nat.card E ≤ p ^ CFSG.Open.twoLocalPrimeRank p G := by
-  obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hE).exists_card_eq
-  have h1 : k ≤ CFSG.Open.pRank p (Subgroup.normalizer (T : Set G)) := le_pRank hEN hE hk
+  obtain ⟨k, hk⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE).exists_card_eq
+  have h1 : k ≤ CFSG.Open.pRank p (Subgroup.normalizer (T : Set G)) := RankThreeTheoremC.le_pRank_of_elemAbelian_card hEN hE hk
   have h2 := h1.trans (pRank_normalizer_le hT hT2)
   rw [hk]
   exact Nat.pow_le_pow_right (Fact.out : p.Prime).pos h2
@@ -71,7 +64,7 @@ theorem lift_normalizing {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (N : Subgroup 
     rw [hSmap]
     exact hEN
   obtain ⟨T, hT2, hSN, hTmap, -, -⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.S267.exists_twoGroup_lift hp hp2 N hN hP2 (isPGroup_of_isElemAbelian hSel) hEN'
+    CFSG.LocalAnalysis.GLTheoremA.S267.exists_twoGroup_lift hp hp2 N hN hP2 (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hSel) hEN'
   refine ⟨T, S, ?_, hT2, hSel, hScard, hSN⟩
   intro hT0
   apply hP
@@ -101,7 +94,7 @@ theorem twoLocalPrimeRank_quot_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (H : 
       rw [Subgroup.card_map_of_injective H.subtype_injective, hEcard, hj]
     have hENG : E.map H.subtype ≤ Subgroup.normalizer ((T.map H.subtype : Subgroup G) : Set G) :=
       (Subgroup.map_mono hEN).trans (Subgroup.le_normalizer_map _)
-    exact le_pRank hENG hEG hEGcard |>.trans (pRank_normalizer_le hTG hTG2)
+    exact RankThreeTheoremC.le_pRank_of_elemAbelian_card hENG hEG hEGcard |>.trans (pRank_normalizer_le hTG hTG2)
   exact hK
 end Quot
 

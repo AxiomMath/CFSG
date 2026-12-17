@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C58Pairs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Commutation
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Natural
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -162,12 +163,6 @@ theorem IsA4Block.mul_conj_mem [Finite G] {L U : Subgroup G} (h : IsA4Block L U)
   have := mul_mem (mul_mem (hzpow i) hcvi) hv
   simpa [mul_assoc] using this
 
-theorem IsA4Block.le_normalizer_U {L U : Subgroup G} (h : IsA4Block L U) :
-    L ≤ normalizer (U : Set G) := by
-  obtain ⟨c, -, -, hcN, -, hLc⟩ := h.exists_c
-  rw [hLc]
-  exact sup_le Subgroup.le_normalizer (zpowers_le.mpr hcN)
-
 theorem IsA4Block.isPGroup_U [Finite G] {L U : Subgroup G} (h : IsA4Block L U) :
     IsPGroup 2 U := by
   refine IsPGroup.of_card (n := 2) ?_
@@ -276,7 +271,7 @@ theorem IsA4Block.le_sup_conj [Finite G] {L U B : Subgroup G} (h : IsA4Block L U
   have hQc : conjSubgroup Q c = Q := conjSubgroup_eq_iff_mem_normalizer.mpr (hLQ hcL)
   have hQΛ : Q ≤ normalizer (Λ : Set G) := by
     intro q hq
-    refine C1.mem_normalizer_sup ?_ ?_
+    refine mem_normalizer_sup' ?_ ?_
     · exact hBUy hq.1
     · have h1 : Q ≤ normalizer ((conjSubgroup U y : Subgroup G) : Set G) :=
         inf_le_left.trans hBUy
@@ -285,7 +280,7 @@ theorem IsA4Block.le_sup_conj [Finite G] {L U B : Subgroup G} (h : IsA4Block L U
       exact h2 hq
   have hUQ : U ≤ Q := le_inf hUB (fun u hu => mem_centralizer_iff.mpr fun v hv =>
     (h.comm_U u hu v hv).symm)
-  obtain ⟨a, haUy, hna⟩ := IsConcreteLE.not_le_iff_exists.mp hyU
+  obtain ⟨a, haUy, hna⟩ := not_le_iff_exists_mem_notMem.mp hyU
   have haB : a ∈ B := hUyB haUy
   have ha2 : a ^ 2 = 1 := by
     rw [mem_conjSubgroup_iff] at haUy
@@ -298,7 +293,7 @@ theorem IsA4Block.le_sup_conj [Finite G] {L U B : Subgroup G} (h : IsA4Block L U
   set w := a * c * a⁻¹ * c with hwdef
   have hainv : a⁻¹ = a := by rw [inv_eq_iff_mul_eq_one, ← pow_two, ha2]
   have hp : a * (c⁻¹ * a * c) ∈ Λ := by
-    refine mul_mem (mem_sup_left haUy) (mem_sup_right ?_)
+    refine mul_mem (Subgroup.mem_sup_left haUy) (Subgroup.mem_sup_right ?_)
     rw [mem_conjSubgroup_iff]
     simpa [mul_assoc] using haUy
   have ep : a * (c⁻¹ * a * c) = c * w⁻¹ * c := by
@@ -308,7 +303,7 @@ theorem IsA4Block.le_sup_conj [Finite G] {L U B : Subgroup G} (h : IsA4Block L U
   have hc2 : c ^ 2 ∈ Λ ⊔ Q := by
     have e : c ^ 2 = (c * w⁻¹ * c) * (c⁻¹ * w * c) := by simp [pow_two]; group
     rw [e]
-    refine mul_mem (mem_sup_left (ep ▸ hp)) (mem_sup_right (hUQ ?_))
+    refine mul_mem (Subgroup.mem_sup_left (ep ▸ hp)) (Subgroup.mem_sup_right (hUQ ?_))
     have := (mem_normalizer_iff.mp (inv_mem (IsA4Block.le_normalizer_U h hcL)) w).mp hw
     simpa using this
   have hc : c ∈ Λ ⊔ Q := by

@@ -67,7 +67,7 @@ theorem f4_exists_weyl_highRoot_or_dualRoot {α : Fin Tag.F4.rank → ℤ}
     (hα : IsRoot Tag.F4 α) :
     ∃ (β : Fin Tag.F4.rank → ℤ) (u : WeylGroup Tag.F4),
       (β = highRoot Tag.F4 ∨ β = deltaF4) ∧ u • β = α := by
-  rcases iform_self_eq_two_or_four hα with h2 | h4
+  rcases LieType.SeitzGeneration.ExcHighThree.f4_iform_self hα with h2 | h4
   · obtain ⟨u, hu⟩ := ggG5_orbit_F4 isRoot_dualRoot_highRoot hα
       (by rw [iform_dualRoot_highRoot_self, h2])
     exact ⟨deltaF4, u, Or.inr rfl, hu⟩

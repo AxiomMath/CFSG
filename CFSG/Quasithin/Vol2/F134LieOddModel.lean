@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.LocalAnalysis.SectionRank.OddCover.ThreeRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -44,12 +45,6 @@ theorem proj_eq_proj_iff {x y : H} : proj H x = proj H y ↔ x⁻¹ * y ∈ scal
 
 theorem proj_surjective : Function.Surjective (proj H) := QuotientGroup.mk'_surjective _
 
-theorem det_scalar (c : Kˣ) :
-    ((Matrix.GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) :
-      Matrix (Fin 3) (Fin 3) K).det = (c : K) ^ 3 := by
-  rw [GeneralLinearGroup.coe_scalar, scalar_apply, det_diagonal, Finset.prod_const,
-    Finset.card_univ, Fintype.card_fin]
-
 namespace OddModel
 
 variable (h : OddModel H M)
@@ -61,7 +56,7 @@ theorem det_eq_one (x : H) : ((x : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det
 theorem cube_eq_one_of_scalar {x : H} {c : Kˣ}
     (hc : (x : GL (Fin 3) K) = Matrix.GeneralLinearGroup.scalar (Fin 3) c) : c ^ 3 = 1 := by
   have := h.det_eq_one x
-  rw [hc, det_scalar] at this
+  rw [hc, det_scalar_val] at this
   exact Units.ext (by rw [Units.val_pow_eq_pow_val, this, Units.val_one])
 
 theorem scalar_mem {c : Kˣ} (hc : c ^ 3 = 1) :
@@ -81,7 +76,7 @@ theorem mem_scal_commute {x : H} (hx : x ∈ scal H) (y : H) : x * y = y * x := 
   obtain ⟨c, hc⟩ := mem_scal_iff.1 hx
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, hc]
-  exact (scalar_commute c y).eq
+  exact (commute_scalar_left c y).eq
 
 namespace OddModel
 

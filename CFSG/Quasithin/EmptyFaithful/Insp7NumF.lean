@@ -49,8 +49,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Alt
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115OddL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Adapters.StatedPSLTwoSeven
 
 public section
 
@@ -82,7 +81,7 @@ theorem numFactAt_of_cover {F G H : ∀ (L : Type) [Group L], Prop}
 theorem numFactAt_psl32 : NumFactAt (fun L _ => StatedClassicalModel L .PSL 3 2 1) :=
   numFactAt_of_cover (G := OddL2Fam) (H := OddL2Fam)
     (fun _ _ h => Or.inl ⟨7, ⟨by norm_num, Or.inr ⟨3, by norm_num, by norm_num⟩⟩,
-      CFSG.QuasithinUnique.Id2519.psl2_seven_of_psl3_two h⟩) numFactAt_oddL2 numFactAt_oddL2
+      Open.StatedAPI.statedClassicalModel_psl_two_seven_of_psl_three_two h⟩) numFactAt_oddL2 numFactAt_oddL2
 
 theorem numFactAt_smallLie (hS : NumFactAt SmallRest) : NumFactAt SmallLie :=
   numFactAt_of_cover (G := EvenL2Fam)

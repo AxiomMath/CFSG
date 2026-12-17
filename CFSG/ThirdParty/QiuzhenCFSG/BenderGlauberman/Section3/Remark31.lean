@@ -567,7 +567,7 @@ public theorem exists_lam_constituent_of_scalarProduct_one (c : Hyp11 G) (h12 : 
     exact Classical.choose_spec (Classical.choose_spec
       (exists_extensionChar_of_isIrreducible c hSC (hξ := hirr i)))
   have hres : ∀ i (u : ↥c.U), χs i ⟨(u : G),
-      _root_.IsConcreteLE.le_iff.mp (show c.U ≤ extensionSubgroup c from le_sup_right) u.2⟩ = (αi i).1 u := by
+      _root_.IsMemLE.le_iff_mem_imp_mem.mp (show c.U ≤ extensionSubgroup c from le_sup_right) u.2⟩ = (αi i).1 u := by
     intro i u
     rw [hχeq i]
     simpa using extensionChar_restrict c hSC (αi i) (lam i) u
@@ -577,13 +577,13 @@ public theorem exists_lam_constituent_of_scalarProduct_one (c : Hyp11 G) (h12 : 
     ext u
     calc
       ψU u = μ.1 ⟨(u : G), (h12.U_normal_in_H0).1 u.2⟩ := rfl
-      _ = ψX ⟨(u : G), _root_.IsConcreteLE.le_iff.mp (show c.U ≤ extensionSubgroup c from le_sup_right) u.2⟩ := by
+      _ = ψX ⟨(u : G), _root_.IsMemLE.le_iff_mem_imp_mem.mp (show c.U ≤ extensionSubgroup c from le_sup_right) u.2⟩ := by
             rw [hψXeq]
       _ = (∑ i, (ms i : ℂ) • χs i) ⟨(u : G),
-          _root_.IsConcreteLE.le_iff.mp (show c.U ≤ extensionSubgroup c from le_sup_right) u.2⟩ := by
+          _root_.IsMemLE.le_iff_mem_imp_mem.mp (show c.U ≤ extensionSubgroup c from le_sup_right) u.2⟩ := by
             rw [hψXsum]
       _ = ∑ i, (ms i : ℂ) • (χs i ⟨(u : G),
-          _root_.IsConcreteLE.le_iff.mp (show c.U ≤ extensionSubgroup c from le_sup_right) u.2⟩) := by
+          _root_.IsMemLE.le_iff_mem_imp_mem.mp (show c.U ≤ extensionSubgroup c from le_sup_right) u.2⟩) := by
             simp
       _ = (∑ i, (ms i : ℂ) • (αi i).1) u := by
             simp_rw [hres]
@@ -793,7 +793,7 @@ public lemma stabilizer_fixed_constituent_eq_one (c : Hyp11 G) (h12 : Hyp12 c)
     intro s
     apply Units.ext
     let x : ↥c.H0 := ⟨(s : G), SPrimeMulU_le_H0 c
-      (_root_.IsConcreteLE.le_iff.mp (show SPrime c ≤ extensionSubgroup c from le_sup_left) s.2)⟩
+      (_root_.IsMemLE.le_iff_mem_imp_mem.mp (show SPrime c ≤ extensionSubgroup c from le_sup_left) s.2)⟩
     have hval : (l.1 x : ℂ) * p x = p x := by
       have h' := congrFun hl x
       simpa [LambdaChar] using h'
@@ -804,9 +804,9 @@ public lemma stabilizer_fixed_constituent_eq_one (c : Hyp11 G) (h12 : Hyp12 c)
       norm_num
     have hpx : p x = α.1 1 := by
       have hX := extensionChar_ind_constituent_on_X_of_fixed c hSC h12 α 1 hfix hσp hσpin
-        ⟨(s : G), _root_.IsConcreteLE.le_iff.mp (show SPrime c ≤ extensionSubgroup c from le_sup_left) s.2⟩
+        ⟨(s : G), _root_.IsMemLE.le_iff_mem_imp_mem.mp (show SPrime c ≤ extensionSubgroup c from le_sup_left) s.2⟩
       have hE : extensionChar c hSC α 1 ⟨(s : G),
-          _root_.IsConcreteLE.le_iff.mp (show SPrime c ≤ extensionSubgroup c from le_sup_left) s.2⟩ = α.1 1 := by
+          _root_.IsMemLE.le_iff_mem_imp_mem.mp (show SPrime c ≤ extensionSubgroup c from le_sup_left) s.2⟩ = α.1 1 := by
         simpa using extensionChar_mul c hSC α 1 (1 : ↥c.U) s
       rw [hX, hE]
     have hcancel : (l.1 x : ℂ) = 1 := by
@@ -848,14 +848,14 @@ public lemma stabilizer_ind_not_fixed_eq_pair (c : Hyp11 G) (h12 : Hyp12 c)
       intro s
       apply Units.ext
       let x : ↥c.H0 := ⟨(s : G), SPrimeMulU_le_H0 c
-        (_root_.IsConcreteLE.le_iff.mp (show SPrime c ≤ extensionSubgroup c from le_sup_left) s.2)⟩
+        (_root_.IsMemLE.le_iff_mem_imp_mem.mp (show SPrime c ≤ extensionSubgroup c from le_sup_left) s.2)⟩
       have hval : (l.1 x : ℂ) * extensionChar_ind c hSC α 1 x =
           extensionChar_ind c hSC α 1 x := by
         have h' := congrFun hl x
         simpa [LambdaChar] using h'
       have hInd : extensionChar_ind c hSC α 1 x = 2 * α.1 1 := by
         have hxX : (x : G) ∈ extensionSubgroup c :=
-          _root_.IsConcreteLE.le_iff.mp (show SPrime c ≤ extensionSubgroup c from le_sup_left) s.2
+          _root_.IsMemLE.le_iff_mem_imp_mem.mp (show SPrime c ≤ extensionSubgroup c from le_sup_left) s.2
         have hsh : (S0_generator c) * (x : G) * (S0_generator c)⁻¹ ∈ extensionSubgroup c :=
           S0_generator_normalizes_extensionSubgroup c hSC ⟨(x : G), hxX⟩
         have hmain := inducedFromSub_eq_add_conj_index_two (extensionSubgroup c) c.H0
@@ -1152,7 +1152,7 @@ public theorem orbitOfAlpha_degree_sum (c : Hyp11 G) (h12 : Hyp12 c) (hSC : Sect
         (extensionChar c hSC α 1)
         (isCharacter_isClassFunction (extensionChar_isCharacter c hSC α 1)) hxX hsh
       have h1 : extensionChar c hSC α 1
-          ⟨(1 : G), _root_.IsConcreteLE.le_iff.mp (show c.U ≤ extensionSubgroup c from le_sup_right)
+          ⟨(1 : G), _root_.IsMemLE.le_iff_mem_imp_mem.mp (show c.U ≤ extensionSubgroup c from le_sup_right)
             (1 : ↥c.U).2⟩ = α.1 1 :=
         extensionChar_restrict c hSC α 1 (1 : ↥c.U)
       have h2 : extensionChar c hSC α 1
@@ -1241,7 +1241,7 @@ public theorem orbitOfAlpha_degree_sum (c : Hyp11 G) (h12 : Hyp12 c) (hSC : Sect
             rw [hdiv]
 
 /-- `α` lies in its own `S0`-orbit. -/
-private lemma s0Orbit_self_mem (c : Hyp11 G) (α : Irr (↥c.U)) :
+public lemma s0Orbit_self_mem (c : Hyp11 G) (α : Irr (↥c.U)) :
     α ∈ s0Orbit c α := by
   refine Finset.mem_image.mpr ⟨(1 : ↥(c.S0 : Subgroup G)), Finset.mem_univ _, ?_⟩
   exact conjIrrS_one c α
@@ -1527,7 +1527,7 @@ private lemma sα_mem_s0Orbit_of_stabilizerS_not_le_S0 (c : Hyp11 G)
   exact hmain.symm
 
 /-- An `S0`-orbit is determined by any one of its members. -/
-private lemma s0Orbit_eq_of_mem (c : Hyp11 G) {α β : Irr (↥c.U)}
+public lemma s0Orbit_eq_of_mem (c : Hyp11 G) {α β : Irr (↥c.U)}
     (hβ : β ∈ s0Orbit c α) : s0Orbit c β = s0Orbit c α := by
   classical
   rcases Finset.mem_image.mp hβ with ⟨r, hr, rfl⟩
@@ -1732,15 +1732,15 @@ private lemma sup_zpowers_eq_of_reflection {K : Subgroup G} {t x : G}
     · rw [Subgroup.zpowers_le]
       rw [hx]
       exact (K ⊔ Subgroup.zpowers t).mul_mem
-        (_root_.IsConcreteLE.le_iff.mp le_sup_right (Subgroup.mem_zpowers t))
-        (_root_.IsConcreteLE.le_iff.mp le_sup_left htx)
+        (_root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (Subgroup.mem_zpowers t))
+        (_root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_left htx)
   · refine sup_le ?_ ?_
     · exact le_sup_left
     · rw [Subgroup.zpowers_le]
       rw [ht]
       exact (K ⊔ Subgroup.zpowers x).mul_mem
-        (_root_.IsConcreteLE.le_iff.mp le_sup_right (Subgroup.mem_zpowers x))
-        (_root_.IsConcreteLE.le_iff.mp le_sup_left (K.inv_mem htx))
+        (_root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (Subgroup.mem_zpowers x))
+        (_root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_left (K.inv_mem htx))
 
 /-- An element of `S \ S0` lies in one of the two subgroups
 `S'⟨t1⟩`, `S'⟨t2⟩`. -/
@@ -1780,8 +1780,8 @@ private lemma outside_mem_sup_t1_or_t2 (c : Hyp11 G) {x : G}
     · simpa [r] using hrSP
     · have hmem : c.t1 * (r : G) ∈ SPrime c ⊔ Subgroup.zpowers c.t1 :=
         (SPrime c ⊔ Subgroup.zpowers c.t1).mul_mem
-          (_root_.IsConcreteLE.le_iff.mp le_sup_right (Subgroup.mem_zpowers c.t1))
-          (_root_.IsConcreteLE.le_iff.mp le_sup_left hrSP)
+          (_root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (Subgroup.mem_zpowers c.t1))
+          (_root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_left hrSP)
       simpa [hxeq] using hmem
   · right
     have hrev : c.t2 * c.t1 = (S0_generator c)⁻¹ := by
@@ -1820,10 +1820,10 @@ private lemma outside_mem_sup_t1_or_t2 (c : Hyp11 G) {x : G}
             _ = x := by rw [ht2]; simp
         exact hxx.symm
       have hmemSup : c.t2 * x ∈ SPrime c ⊔ Subgroup.zpowers c.t2 :=
-        _root_.IsConcreteLE.le_iff.mp le_sup_left hmem
+        _root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_left hmem
       have hfinal : c.t2 * (c.t2 * x) ∈ SPrime c ⊔ Subgroup.zpowers c.t2 :=
         (SPrime c ⊔ Subgroup.zpowers c.t2).mul_mem
-          (_root_.IsConcreteLE.le_iff.mp le_sup_right (Subgroup.mem_zpowers c.t2)) hmemSup
+          (_root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (Subgroup.mem_zpowers c.t2)) hmemSup
       rw [hx2]
       exact hfinal
 
@@ -1862,7 +1862,7 @@ private lemma stabilizerS_eq_sup_of_outside (c : Hyp11 G) (hSC : Section3Hyp c)
           Subgroup.mem_inf.mpr ⟨hgStab, hgS0⟩
         rw [hinter] at hmem
         exact hmem
-      exact _root_.IsConcreteLE.le_iff.mp le_sup_left hgSP
+      exact _root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_left hgSP
     · have habK : a * b ∈ K := by
         rw [hiff]
         simp [haK, hbK]
@@ -1875,12 +1875,12 @@ private lemma stabilizerS_eq_sup_of_outside (c : Hyp11 G) (hSC : Section3Hyp c)
         rw [hinter] at hmem
         exact hmem
       have hxInvSup : x⁻¹ ∈ SPrime c ⊔ Subgroup.zpowers x :=
-        _root_.IsConcreteLE.le_iff.mp le_sup_right
+        _root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_right
           ((Subgroup.zpowers x).inv_mem (Subgroup.mem_zpowers x))
       have hprod : x⁻¹ * (x * g) = g := by group
       have hmemSup : x⁻¹ * (x * g) ∈ SPrime c ⊔ Subgroup.zpowers x :=
         (SPrime c ⊔ Subgroup.zpowers x).mul_mem hxInvSup
-          (_root_.IsConcreteLE.le_iff.mp le_sup_left habSP)
+          (_root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_left habSP)
       simpa [hprod] using hmemSup
   · exact hle
 
@@ -1949,12 +1949,12 @@ public theorem stabilizerS_not_le_S0_iff (c : Hyp11 G) (_h12 : Hyp12 c) (hSC : S
       · intro hle
         have ht1S0 : c.t1 ∈ (c.S0 : Subgroup G) := hle (by
           rw [hEq1]
-          exact _root_.IsConcreteLE.le_iff.mp le_sup_right (Subgroup.mem_zpowers c.t1))
+          exact _root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (Subgroup.mem_zpowers c.t1))
         exact c.t1_not_mem_S0 ht1S0
       · intro hle
         have ht2S0 : c.t2 ∈ (c.S0 : Subgroup G) := hle (by
           rw [hEq2]
-          exact _root_.IsConcreteLE.le_iff.mp le_sup_right (Subgroup.mem_zpowers c.t2))
+          exact _root_.IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (Subgroup.mem_zpowers c.t2))
         exact c.t2_not_mem_S0 ht2S0
 
 /-- Every `Λ`-orbit is of the form `Λ(α)` for some `α ∈ Irr(U)`. -/
@@ -2001,5 +2001,44 @@ public theorem remark_3_1 (c : Hyp11 G) (h12 : Hyp12 c) (hSC : Section3Hyp c)
     orbit_is_orbitOfAlpha c h12 hSC⟩
 
 end Section3
+
+end CFSG.BenderGlauberman
+
+end
+
+namespace CFSG.BenderGlauberman
+open CFSG
+open scoped BigOperators
+open scoped commutatorElement
+open scoped Pointwise
+universe u
+variable {G : Type u} [Group G] [Fintype G] (c : Hyp11 G)
+
+public lemma s0Orbit_eq_singleton_of_card_one (c : Hyp11 G) (α : Irr (↥c.U))
+    (hcard : (s0Orbit c α).card = 1) : s0Orbit c α = {α} := by
+  classical
+  rcases Finset.card_eq_one.mp hcard with ⟨β, hβ⟩
+  have hαmem : α ∈ s0Orbit c α := s0Orbit_self_mem c α
+  have hαβ : α = β := by
+    rw [hβ] at hαmem
+    simpa using hαmem
+  rw [hβ, hαβ]
+
+end CFSG.BenderGlauberman
+
+namespace CFSG.BenderGlauberman
+open CFSG
+open scoped BigOperators
+open scoped commutatorElement
+open scoped Pointwise
+open Theory.Character
+universe u
+variable {G : Type u} [Group G] [Fintype G] (c : Hyp11 G)
+
+public lemma sum_s0Orbit_eq_α_of_card_one (c : Hyp11 G) (α : Irr (↥c.U))
+    (hcard : (s0Orbit c α).card = 1) :
+    (∑ α' ∈ s0Orbit c α, α'.1) = α.1 := by
+  rw [s0Orbit_eq_singleton_of_card_one c α hcard]
+  simp
 
 end CFSG.BenderGlauberman

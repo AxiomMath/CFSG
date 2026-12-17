@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,20 +22,6 @@ private lemma closure_image_Iio_le_centralizer (Q : ℕ → Subgroup G) (s : ℕ
   rw [closure_le]
   rintro _ ⟨j, hj, rfl⟩
   exact mem_centralizer_iff.2 fun y hy => (hcomm j hj _ (hs j hj) y hy).symm
-
-private lemma two_mul_card_le_of_lt {H K : Subgroup G} (h : H < K) :
-    2 * Nat.card H ≤ Nat.card K := by
-  obtain ⟨c, hc⟩ := card_dvd_of_le h.le
-  have hpos : 0 < Nat.card K := Nat.card_pos
-  have hc0 : c ≠ 0 := by
-    rintro rfl
-    omega
-  have hc1 : c ≠ 1 := by
-    rintro rfl
-    exact h.ne (eq_of_le_of_card_ge h.le (by omega))
-  have h2 : 2 ≤ c := by omega
-  calc 2 * Nat.card H ≤ c * Nat.card H := Nat.mul_le_mul_right _ h2
-    _ = Nat.card K := by rw [hc, mul_comm]
 
 theorem two_pow_le_card_closure_of_noncomm (Q : ℕ → Subgroup G) (s : ℕ → G) (n : ℕ)
     (hs : ∀ j < n, s j ∈ Q j)

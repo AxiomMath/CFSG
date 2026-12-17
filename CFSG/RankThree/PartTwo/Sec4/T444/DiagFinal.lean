@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.DiagI05core
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagN05
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagN06
 public import CFSG.RankThree.PartTwo.Sec4.T444.DiagMovedComponent
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -47,7 +48,7 @@ theorem ys03_I04a_not_Z3L34 {G : Type} [Group G] [Finite G] {A M H : Subgroup G}
   have hAJ3 := ys03_I04a3_card_inf_le h.mem h.three_dvd hJ h3J hJL hA3 hC3
   obtain ⟨E, hEJ, hEab, hEcard⟩ :=
     Sec5.exists_elemAbelian_le_of_le_pRank Nat.prime_three (show 2 ≤ CFSG.Open.pRank 3 J from hrk)
-  obtain ⟨j, hjJ, hjT⟩ := hconj E hEJ (Sec5.isPGroup_of_isElemAbelian hEab)
+  obtain ⟨j, hjJ, hjT⟩ := hconj E hEJ (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEab)
   have hEab' : CFSG.Assembly.IsElemAbelian 3 (E.map (MulAut.conj j).toMonoidHom) :=
     CFSG.Open.IsElemAbelian.map hEab _
   have hE9 : 9 ≤ Nat.card (E.map (MulAut.conj j).toMonoidHom) := by
@@ -80,7 +81,7 @@ theorem ys03_I05_center_le {G : Type} [Group G] [Finite G] {A M H : Subgroup G} 
   have hLJ : ∀ x ∈ L.map (starQuot G), ∀ y ∈ J.map (starQuot G), Commute x y := by
     rcases CFSG.LocalCores.distinct_components_commute hLc hJc with hEq | hc
     · exact absurd (le_of_eq hEq.symm) hJL
-    · exact ys03_I22_commute_of_bot hc
+    · exact i2_commute_of_bot hc
   exact ys03_I05core (A' := A.map (starQuot G)) hLJ
     ((Subgroup.map_mono hAJ).trans (Subgroup.le_normalizer_map (starQuot G)))
     (Subgroup.map_mono le_sup_left) (Subgroup.map_mono le_sup_right)

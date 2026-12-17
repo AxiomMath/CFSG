@@ -65,7 +65,8 @@ theorem ggQ2InL_selD6_of_raw (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput) {
   have hZ := ggQ2_fixedZK_of_K1 hnb hK1 hy real.coord hfix
   have hW : GGIsWeylMatrix (ggCoxeterMatrixD 6) :=
     Or.inl ⟨6, Equiv.refl _, by norm_num, Or.inr (Or.inr ⟨by norm_num, qe7f_reindex_D6⟩)⟩
-  let N := inLNbrDatum real hkadm hkcomp e ε (ggCoxeterMatrixD 6) (CartanMatrix.D 6) hW
+  let N := inLNbrDatum real hkadm hkcomp e ε (ggCoxeterMatrixD 6)
+    ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev) hW
     (ggIntCartan_D 6) hpair hnormk hZ
   have hfork : N.IsD6Fork b := ⟨Equiv.refl _, qe7f_reindex_D6, hb⟩
   refine ⟨N, b, hfork, ?_, Or.inr ?_,

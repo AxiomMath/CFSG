@@ -34,7 +34,7 @@ theorem wp3_eq : CFSG.KBRoute.XGRuP3.T1.words =
 
 theorem card_relsP3 : Finite (PG sub3.length relsP3) ∧
     Nat.card (PG sub3.length relsP3) ≤ 189 * 4096 := by
-  have t := CertificateChecks.KernelMiscCoset.XGRuP3.t1
+  have t := CFSG.KBRoute.XGRuP3.t1
   unfold CFSG.KBRoute.XGRuP3.T1.ok at t
   obtain ⟨fi, ix⟩ := genSub_index_le_of_tableOk _ p3_eq t (by decide) CFSG.KBRoute.XGRuP3.top _
     wp3_eq
@@ -47,7 +47,7 @@ theorem wpi7_eq : CFSG.KBRoute.XGRuPi7.T1.words =
     (subsetOf 7 pi7Sub).map fun x => [(x.val, true)] := by rfl
 
 theorem card_pi7 : Finite (PG 7 pi7Rels) ∧ Nat.card (PG 7 pi7Rels) ≤ 145926144000 := by
-  have t := CertificateChecks.KernelMiscCoset.XGRuPi7.t1
+  have t := CFSG.KBRoute.XGRuPi7.t1
   unfold CFSG.KBRoute.XGRuPi7.T1.ok at t
   obtain ⟨fi, ix⟩ := genSub_index_le_of_tableOk _ pi7_eq t (by decide) CFSG.KBRoute.XGRuPi7.top _
     wpi7_eq

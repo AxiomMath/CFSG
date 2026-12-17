@@ -32,9 +32,6 @@ theorem injOn_core_of_pgroup (hC3 : ¬ 3 ∣ Nat.card N₀.normalCore) {E : Subg
   have := inj_core_of_pgroup hC3 hE (E.mul_mem (E.inv_mem hx) hy) this
   rwa [inv_mul_eq_one] at this
 
-theorem isElemAbelian_map {G H : Type*} [Group G] [Group H] (f : G →* H) {E : Subgroup G}
-    (hE : IsElemAbelian 3 E) : IsElemAbelian 3 (E.map f) := CFSG.Open.IsElemAbelian.map hE _
-
 omit [Finite N] in
 theorem card_map_core (hC3 : ¬ 3 ∣ Nat.card N₀.normalCore) {E : Subgroup N}
     (hE : IsPGroup 3 E) : Nat.card (E.map (coreMk N₀)) = Nat.card E := by

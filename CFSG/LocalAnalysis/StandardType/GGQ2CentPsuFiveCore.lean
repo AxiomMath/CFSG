@@ -30,24 +30,6 @@ private theorem pow_three_of_mem_diagSU {K : Type} [Field K] {d : ℕ}
   rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_succ]
   exact h1
 
-private theorem conjN_eq_self_of_diag {d n : ℕ} {K : Type} [Field K]
-    (D : GL (Fin d) K)
-    (hD : D ∈ Subgroup.normalizer (unitarySU 2 n K d : Set (GL (Fin d) K)))
-    {t v : Fin d → K}
-    (hDt : (D : Matrix (Fin d) (Fin d) K) = diagonal t)
-    (s : ↥(unitarySU 2 n K d))
-    (hs : ((s : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v) :
-    conjN D hD s = s := by
-  refine Subtype.ext ?_
-  rw [coe_conjN]
-  have hcomm : D * (s : GL (Fin d) K) = (s : GL (Fin d) K) * D := by
-    refine Units.ext ?_
-    simp only [Units.val_mul]
-    rw [hDt, hs]
-    exact Matrix.commute_diagonal t v
-  rw [hcomm]
-  group
-
 theorem model_comp_of_ker_le_center {L0 R : Type} [Group L0] [Group R] {K : Type} [Field K]
     {n d : ℕ} (hd : 4 ≤ d) {ψ : ↥(unitarySU 2 n K d) →* L0} (hψ : UnitTB.Model ψ)
     {r0 : L0 →* R} (hr0 : Function.Surjective r0) (hker : r0.ker ≤ Subgroup.center L0) :
@@ -253,7 +235,7 @@ theorem toralAt_internalAt_of_quotModel
         rw [ggBeta_eq, ggLAut_of_mem θ u (hN hu)]
       exact ⟨hA, ⟨q u, rfl⟩⟩
     · rintro a ⟨haA, ⟨r, rfl⟩⟩
-      have hZ : Subgroup.center R = ⊥ := ggQ2Cent_center_eq_bot hLperf θ
+      have hZ : Subgroup.center R = ⊥ := center_eq_bot_of_marking hLperf θ
       have hfix : ∀ b ∈ (ggBeta L θ hN).range, b r = r := by
         intro b hb
         have hconj : MulAut.conj (b r) = b * MulAut.conj r * b⁻¹ := by
@@ -262,7 +244,7 @@ theorem toralAt_internalAt_of_quotModel
         have h1 : MulAut.conj (b r) = MulAut.conj r := by
           rw [hconj, hAcomm b (MulAut.conj r) hb haA]
           group
-        exact ggQ2Cent_eq_of_conj_eq hZ h1
+        exact eq_of_conj_eq_conj hZ h1
       obtain ⟨s₀, hs₀, hΦs₀⟩ :=
         mem_diagImage_of_commute_pTorsion hΦ hd Nat.prime_three (by norm_num) r
           (hcommOf r hfix)

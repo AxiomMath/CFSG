@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81LThreeFourAutDefs
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
 import CFSG.RankThree.PartTwo.KFacts.L34Automizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,15 +17,9 @@ section Transport
 
 variable {G H : Type} [Group G] [Group H]
 
-private theorem mem_normalizer_map (e : G ≃* H) {E : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (E : Set G)) :
-    e n ∈ Subgroup.normalizer ((E.map e.toMonoidHom : Subgroup H) : Set H) := by
-  rw [← Subgroup.map_equiv_normalizer_eq]
-  exact Subgroup.mem_map_of_mem _ hn
-
 private theorem twoLocal_map (e : G ≃* H) (h : LThreeFourTwoLocal G) : LThreeFourTwoLocal H := by
   obtain ⟨E, hE, y, hy, hy5, x, hx, hxy⟩ := h
-  refine ⟨E.map e.toMonoidHom, hE.map _, e y, mem_normalizer_map e hy, ?_, e x,
+  refine ⟨E.map e.toMonoidHom, hE.map _, e y, s9g2_normalizer_map e hy, ?_, e x,
     Subgroup.mem_map_of_mem _ hx, ?_⟩
   · rw [← hy5]
     exact orderOf_injective e.toMonoidHom e.injective y
@@ -33,7 +30,7 @@ private theorem threeLocal_map (e : G ≃* H) (h : LThreeFourThreeLocal G) :
     LThreeFourThreeLocal H := by
   obtain ⟨E, hE, hc, a, ha, b, hb, hab⟩ := h
   refine ⟨E.map e.toMonoidHom, hE.map _, Subgroup.map_isMulCommutative _ _, e a,
-    mem_normalizer_map e ha, e b, mem_normalizer_map e hb, ?_⟩
+    s9g2_normalizer_map e ha, e b, s9g2_normalizer_map e hb, ?_⟩
   intro g' hg'
   obtain ⟨g, hg, rfl⟩ : ∃ g ∈ ({a, b, a * b} : Set G), e g = g' := by
     rcases hg' with rfl | rfl | rfl
@@ -223,7 +220,7 @@ private theorem threeLocal_projectiveSL {k : Type} [Field k] (hk : Nat.card k = 
     simp
   have hf₂ : fP hk hu * E.b * (fP hk hu)⁻¹ = E.a ^ 2 * E.b ^ 0 := by
     change fP hk hu * bP * (fP hk hu)⁻¹ = aP u ^ 2 * bP ^ 0
-    rw [fP_conj_bP hk hu, sq_eq_inv_of_pow_three ha3]
+    rw [fP_conj_bP hk hu, pow_two_eq_inv ha3]
     simp
   have hg₁ : (fP hk hu)⁻¹ * jP hk hu * E.a * ((fP hk hu)⁻¹ * jP hk hu)⁻¹ =
       E.a ^ 1 * E.b ^ 1 := by
@@ -252,10 +249,6 @@ private theorem threeLocal_projectiveSL {k : Type} [Field k] (hk : Nat.card k = 
     exact conj_pow_of_rhoE E _ hρ (by decide) (by decide)
 
 end ThreeLocal
-
-private theorem card_galoisField_two_two : Nat.card (GaloisField 2 2) = 4 := by
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
 
 theorem lThreeFourTwoLocal_of {K : Type} [Group K] (hK : CFSG.AGLEmbedding.IsLinThreeFour K) :
     LThreeFourTwoLocal K := by

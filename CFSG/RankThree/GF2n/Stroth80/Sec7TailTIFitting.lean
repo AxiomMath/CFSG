@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailTIConfig
 public import CFSG.GroupTheory.Fitting.MulEquiv
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -39,7 +40,7 @@ theorem pCore_normalizer_eq {Y : Type*} [Group Y] [Finite Y] {V N : Subgroup Y}
     have hPnorm : ∀ k ∈ NormIn ⊤ V, k ∈ normalizer (P : Set Y) := by
       intro k hk
       have hkK : k ∈ K := (mem_NormIn.1 hk).2
-      refine TIConfig.mem_normalizer_of_conj_mem ?_
+      refine mem_normalizer_of_forall ?_
       rintro z ⟨w, hw, rfl⟩
       refine Subgroup.mem_map.mpr ⟨(⟨k, hkK⟩ : ↥K) * w * (⟨k, hkK⟩ : ↥K)⁻¹, ?_, rfl⟩
       exact (CFSG.pCore_normal (p := 2) (G := ↥K)).conj_mem w hw ⟨k, hkK⟩

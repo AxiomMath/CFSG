@@ -56,16 +56,6 @@ theorem IsCTFrame.nslFrame {K : Type} [Group K] {D : UniversalRootDatum K} [hc :
   exact ⟨NSLFrameData.mk K D nw T hct hext hdiv i₀ htype hpg Ψ hsurj hker (by rw [h₁]; exact hX)
     (by rw [h₁, h₂]; exact hXY) hcomm hc⟩
 
-theorem isPGroup_rootGroup_f4Datum (K : Type) [Field K] [CharP K 2]
-    {γ : Fin (Adjoint.f4Datum K).rank → ℤ} (hγ : γ ∈ (Adjoint.f4Datum K).roots) :
-    IsPGroup 2 ((Adjoint.f4Datum K).rootGroup γ) := by
-  intro x
-  refine ⟨1, Subtype.ext ?_⟩
-  obtain ⟨c, hc⟩ := (Adjoint.mem_rootGroup_iff (Adjoint.mem_adjDatum_roots.1 hγ) x.1).1 x.2
-  rw [pow_one, Subgroup.coe_pow, ← hc, sq, ← Adjoint.xPar_add, CharTwo.add_self_eq_zero,
-    Adjoint.xPar_zero]
-  rfl
-
 theorem isPGroup_rootGroup_twistedE6Datum {k : Type*} [Field k] [CharP k 2] (θ : k →+* k)
     {β : Fin (TwistedE6.twistedDatum k θ).rank → ℤ}
     (hβ : β ∈ (TwistedE6.twistedDatum k θ).roots) :
@@ -100,10 +90,6 @@ theorem isPGroup_rootGroup_twistedE6Datum {k : Type*} [Field k] [CharP k 2] (θ 
   have hx := (TwistedE6.mem_twistedRootGroup_iff θ hα hp x.1).1 x.2
   simpa [pow_one] using key _ hx
 
-private theorem cartan_F4_ne_cartanC : CFSG.Blueprint.Chevalley.Tag.cartan .F4 ≠
-    Symplectic.cartanC (CFSG.Blueprint.Chevalley.Tag.rank .F4) :=
-  fun h => absurd (congrFun (congrFun h ⟨2, by decide⟩) ⟨1, by decide⟩) (by decide)
-
 theorem IsCTFrame.nslFrame_f4 {G : Type} [Group G] {R : Set (Subgroup G)} {f : ℕ} (hf : 1 ≤ f)
     {ψ : ∀ γ, (Adjoint.f4Datum (GaloisField 2 f)).rootGroup γ → G}
     (h : IsCTFrame (Adjoint.f4Datum (GaloisField 2 f)) G ψ)
@@ -115,7 +101,7 @@ theorem IsCTFrame.nslFrame_f4 {G : Type} [Group G] {R : Set (Subgroup G)} {f : �
   have hadm : StatedLieAdmissible .F4 0 2 f := ⟨Nat.prime_two, hf, rfl⟩
   h.nslFrame (CurtisTits.curtisTitsConclusion_f4 2 f hadm) (leviConePresented_f4 _)
     (Adjoint.f4_isCTGroupDatum _) (Adjoint.f4_steinbergExtras _) rfl (NSLType.f4Datum _ i₀ hi₀)
-    (fun _ hγ => isPGroup_rootGroup_f4Datum _ hγ) (fun hC => absurd hC cartan_F4_ne_cartanC) hX
+    (fun _ hγ => StandardType.LieKnownR2.Short.isPGroup_two_rootGroup_F4 _ hγ) (fun hC => absurd hC cartan_F4_ne_cartanC) hX
     hXψ hYψ hXY
 
 theorem IsCTFrame.nslFrame_twistedE6 {G : Type} [Group G] {R : Set (Subgroup G)} {f : ℕ}

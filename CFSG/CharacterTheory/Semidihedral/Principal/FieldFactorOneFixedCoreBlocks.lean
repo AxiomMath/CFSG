@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.FreeSixCharacterDefect
 public import CFSG.CharacterTheory.Semidihedral.Principal.TwoLinearLocalBlocks
 public import CFSG.CharacterTheory.Semidihedral.Principal.DefectKleinFourExactOrder
 public import CFSG.CharacterTheory.Semidihedral.StationaryOddLocalization
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -116,7 +117,7 @@ theorem card_centralizer_cT (t s : G) (hs : s ∈ cT t) :
     · rintro ⟨hxt, hxs⟩
       refine ⟨⟨x, ?_⟩, Subtype.ext hxs, rfl⟩
       show x ∈ Subgroup.centralizer ((Subgroup.zpowers t : Subgroup G) : Set G)
-      rw [StationaryOddLocalization.centralizer_zpowers_eq]
+      rw [centralizer_zpowers_om]
       exact Subgroup.mem_centralizer_singleton_iff.mpr hxt
   rw [← hmap, Subgroup.card_map_of_injective (cT t).subtype_injective]
 
@@ -125,16 +126,6 @@ theorem blocksIrr_comp_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
   obtain ⟨W, hW, hM, hF, ρ, hirr, rfl⟩ := hχ
   exact ⟨W, hW, hM, hF, ρ.comp e.toMonoidHom,
     CFSG.LyonsUnitaryFour.isIrreducible_comp_surjective e.toMonoidHom e.surjective ρ hirr, rfl⟩
-
-theorem eq_one_or_eq_of_mem_zpowers_involution {g x : G} (hg : orderOf g = 2)
-    (hx : x ∈ Subgroup.zpowers g) : x = 1 ∨ x = g := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hg]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    simp only [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    simp only [Nat.cast_ofNat, h, zpow_one]
 
 theorem exists_block_four_characters [Fintype G] {V E : Subgroup G} (hV : IsKleinFour V)
     {t s y : G} (htV : t ∈ V) (hsV : s ∈ V) (hsC : s ∈ cT t) (hs2 : orderOf s = 2)
@@ -212,8 +203,8 @@ theorem exists_block_four_characters [Fintype G] {V E : Subgroup G} (hV : IsKlei
       map_mul' := fun _ _ => rfl }
   let ν₀ := ν.comp cHom
   let ν₁ := (ν.comp (dConj hyM)).comp cHom
-  obtain ⟨n₀, hn₀⟩ := exists_label_of_hom basisCs ν₀
-  obtain ⟨n₁, hn₁⟩ := exists_label_of_hom basisCs ν₁
+  obtain ⟨n₀, hn₀⟩ := Wreathed.CompatibleFamily.exists_linear_label basisCs ν₀
+  obtain ⟨n₁, hn₁⟩ := Wreathed.CompatibleFamily.exists_linear_label basisCs ν₁
   have hVmem : ∀ v : cT t,
       v ∈ Subgroup.closure ({(⟨t, element_mem_centralizer_zpowers t⟩ : cT t),
         (⟨s, hsC⟩ : cT t)} : Set (cT t)) ↔ (v : G) ∈ V := by
@@ -423,7 +414,7 @@ theorem three_local_blocks_valuation [Fintype G] {V E : Subgroup G} (hV : IsKlei
     rw [Nat.card_zpowers, hs2', pow_one]
   have hsJ : ((⟨s, hsC⟩ : cT t) : G) ∉ Subgroup.zpowers t := by
     intro h
-    rcases eq_one_or_eq_of_mem_zpowers_involution ht2 h with h' | h'
+    rcases eq_one_or_eq_of_mem_zpowers_two ht2 h with h' | h'
     · change s = 1 at h'
       rw [h', orderOf_one] at hs2
       exact absurd hs2 (by norm_num)

@@ -169,7 +169,7 @@ theorem card_U_inf_B_ne_four (h : Cfg1667Ne M V₀ V W₁ W₂) (hs : InCalOStar
   have hNsup : Nat.card (N ⊔ conjSubgroup V₀ g : Subgroup G) = 4 * Nat.card V₀ := by
     have hcard := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute N
       (conjSubgroup V₀ g) hNcomm).1
-    rw [hNbot, Subgroup.card_bot, mul_one, hN4, E3.card_conjSubgroup V₀ g] at hcard
+    rw [hNbot, Subgroup.card_bot, mul_one, hN4, S153E.card_conjSubgroup153 V₀ g] at hcard
     exact hcard
   have hBC : B ⊓ C = N ⊔ conjSubgroup V₀ g := by
     rw [hBdef, hCdef, hNdef]
@@ -223,7 +223,7 @@ theorem card_U_inf_B_ne_four (h : Cfg1667Ne M V₀ V W₁ W₂) (hs : InCalOStar
       intro c hc
       have hcC : c ∈ C := hc.2
       have hcw : c * w * c⁻¹ * w⁻¹ ∈ V₀ :=
-        (CFSG.LocalAnalysis.WeakClosure81.FourteenTwo.mem_cTilde_iff_comm.1 hcC).2.2 w hwV
+        (c23ne_mem_cTilde_iff.1 hcC).2.2 w hwV
       have hceq : ⁅w, c⁆ = (c * w * c⁻¹ * w⁻¹)⁻¹ := by
         rw [commutatorElement_def]; group
       rw [hceq]
@@ -316,7 +316,7 @@ theorem relIndex_cTilde_B (h : Cfg1667Ne M V₀ V W₁ W₂) (hs : InCalOStar 1 
   have hNsup : Nat.card (N ⊔ conjSubgroup V₀ g : Subgroup G) = 2 * Nat.card V₀ := by
     have hcard := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute N
       (conjSubgroup V₀ g) hNcomm).1
-    rw [hNbot, Subgroup.card_bot, mul_one, hNcard, E3.card_conjSubgroup V₀ g] at hcard
+    rw [hNbot, Subgroup.card_bot, mul_one, hNcard, S153E.card_conjSubgroup153 V₀ g] at hcard
     exact hcard
   have hBC : B ⊓ C = N ⊔ conjSubgroup V₀ g := by
     rw [hBdef, hCdef, hNdef]

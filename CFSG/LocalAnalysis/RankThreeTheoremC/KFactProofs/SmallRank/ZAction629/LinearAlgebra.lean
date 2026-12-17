@@ -11,22 +11,13 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SmallRank.ZA629
 
 section
-theorem linAlg_two_ne {f : ℕ} (hf : f.Prime) (hf2 : f ≠ 2) : (2 : ZMod f) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod f) = 0 := by exact_mod_cast h
-  have hd : f ∣ 2 := (CharP.cast_eq_zero_iff (ZMod f) f 2).mp h'
-  exact hf2 ((Nat.prime_dvd_prime_iff_eq hf Nat.prime_two).mp hd)
-
-theorem linAlg_neg_one_ne {f : ℕ} (hf : f.Prime) (hf2 : f ≠ 2) : (-1 : ZMod f) ≠ 1 := by
-  intro h
-  apply linAlg_two_ne hf hf2
-  linear_combination (-1 : ZMod f) * h
 
 theorem linAlg_sq_apply {k V : Type} [Field k] [AddCommGroup V] [Module k V]
     {x : Module.End k V} (hx : x * x = -1) (w : V) : x (x w) = -w := by
@@ -212,7 +203,7 @@ theorem la_even {f : ℕ} (hf : f.Prime) (hf2 : f ≠ 2) : LAEven f := by
 theorem la_scalar {f : ℕ} (hf : f.Prime) (hf2 : f ≠ 2) : LAScalar f := by
   intro V _ _ _ hfin x y c hx hy hyx hcx hcy
   have : Fact f.Prime := ⟨hf⟩
-  have h2 : (2 : ZMod f) ≠ 0 := linAlg_two_ne hf hf2
+  have h2 : (2 : ZMod f) ≠ 0 := two_ne_zero_zmod hf hf2
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (by rw [hfin]; norm_num)
   obtain ⟨v, hv⟩ := exists_ne (0 : V)
   rcases linAlg_li_or h2 hx hy hyx hv with hli | hli

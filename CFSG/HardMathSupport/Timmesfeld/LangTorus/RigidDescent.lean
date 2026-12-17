@@ -6,6 +6,7 @@ public import CFSG.RankThree.Chevalley.G2F4FiniteFieldFixedMatrices
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtUntw
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -118,7 +119,7 @@ theorem LangSetup.descends_of_exact (hτ : τ = .G2 ∨ τ = .F4)
   · rw [hfixr]
     exact Finite.of_surjective ι.rangeRestrict ι.rangeRestrict_surjective
   · rw [hfixr, hrange, ← Subgroup.map_commutator,
-      commutator_self_eq_of_commutator_top (hperf K)]
+      commutator_self_eq_of_commutator_eq_top (hperf K)]
 
 theorem LangSetup.descends_of_untw (d : ℕ)
     (hτ : (τ = .E6 ∧ d = 3) ∨ (τ = .E7 ∧ d = 2) ∨ (τ = .E8 ∧ d = 1)) (hp3 : 3 < p)

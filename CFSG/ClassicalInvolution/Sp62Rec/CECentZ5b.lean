@@ -74,7 +74,7 @@ theorem I1Six.centralizer_eq_zpowers_of_Z5b (P : I1Six z e E B)
       simpa [mul_assoc] using this
   have hoddY : oddCoreIn Y = ⊥ := by
     have hsub : IsSubnormal Y Ce :=
-      isSubnormal_of_normal_subgroupOf hYCe
+      Quasithin.A3.subnormal_of_normal hYCe
         ((Subgroup.normal_subgroupOf_iff_le_normalizer hYCe).mpr hCeN)
     have h1 := oddCoreIn_le_of_isSubnormal hsub
     rw [hodd] at h1

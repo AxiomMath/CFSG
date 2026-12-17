@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Omega7ThreeLocalFrame
 import CFSG.ClassicalGroups.Orthogonal.Omega7ThreeLocalRootOrder
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -59,7 +61,7 @@ private theorem signChangeR2_eq_inv_smul {a s t : K} (ha : a ≠ 0) :
 private theorem signChangeR2num_mul_planeRot {s t : K} (k : ZMod 3) :
     signChangeR2num (s ^ 2 - s * t + t ^ 2) s t * planeRot K k =
       planeRot K (-k) * signChangeR2num (s ^ 2 - s * t + t ^ 2) s t := by
-  rcases zmod3_cases k with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases k with rfl | rfl | rfl
   · rw [show (-(0 : ZMod 3)) = 0 from by decide]; simp [planeRot_zero]
   · rw [show (-1 : ZMod 3) = 2 from by decide]
     ext p q

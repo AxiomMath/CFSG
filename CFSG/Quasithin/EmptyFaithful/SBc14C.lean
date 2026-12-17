@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBc14Pair
 public import CFSG.Quasithin.EmptyFaithful.SBc13C
 public import CFSG.Quasithin.EmptyFaithful.S146P14
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -43,12 +45,12 @@ theorem Z_le_pCoreOf_K₂ (S : Setting146 G T M) (h5 : Stage1461Five) {PQ : Subg
     rw [commutatorElement_def]
     exact K₂.mul_mem h1 (K₂.inv_mem hk)
   have hWU : ⁅conjClosure (VZ T M) (mcOf T), K₂⁆ ≤ conjClosure (VZ T M) (mcOf T) :=
-    S145.commutator_le_of_le_normalizer (hK₂G.trans (le_normalizer_conjClosure _ _))
+    commutator_le_left_of_le_normalizer (hK₂G.trans (le_normalizer_conjClosure _ _))
   have hW2 : IsPGroup 2 ↥(⁅conjClosure (VZ T M) (mcOf T), K₂⁆ : Subgroup G) :=
     ((pCoreOf_isPGroup 2 (mcOf T)).to_le hUQ).to_le hWU
   have hKN : K₂ ≤ Subgroup.normalizer
       ((⁅conjClosure (VZ T M) (mcOf T), K₂⁆ : Subgroup G) : Set G) := fun k hk =>
-    mem_normalizer_commutator_P14 ((le_normalizer_conjClosure _ _) (hK₂G hk))
+    mem_normalizer_commutator_of_mem ((le_normalizer_conjClosure _ _) (hK₂G hk))
       (Subgroup.le_normalizer hk)
   exact hZW.trans (le_pCoreOf_of_le_normalizer 2 hWK hKN hW2)
 
@@ -108,7 +110,7 @@ theorem hypC23_of_ctx (S : Setting146 G T M) (h5 : Stage1461Five) {PQ : Subgroup
     norm_num
   · intro hle
     have hX : oTwoFstarIn (g2_14615 K₂) ≤ g2_14615 K₂ ⊓ mcOf T :=
-      le_inf (oTwoFstarIn_le _) (hle.trans inf_le_left)
+      le_inf (C2ThirteenStep.oTwoFstarIn_le _) (hle.trans inf_le_left)
     have h1 : pCoreOf 2 (g2_14615 K₂ ⊓ mcOf T) = pCoreOf 2 (g2_14615 K₂) :=
       a4_4_1 (pCoreOf_le_oTwoFstarIn _) hX (a44Hyp_oTwoFstarIn _)
     have h2 : pCoreOf 2 (g2_14615 K₂) = pCoreOf 2 (mcOf T) := by

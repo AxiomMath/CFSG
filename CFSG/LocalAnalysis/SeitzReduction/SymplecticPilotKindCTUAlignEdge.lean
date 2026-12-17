@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignLevi
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTAlign
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignRigid
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -24,10 +26,6 @@ variable {G : Type*} [Group G] {L : Subgroup G} {K : Type} [Field K] [CharP K 2]
 
 theorem card_compl_singleton_ctua (k : Fin N) : ({k} : Finset (Fin N))ᶜ.card = N - 1 := by
   rw [Finset.card_compl, Finset.card_singleton, Fintype.card_fin]
-
-theorem card_compl_pair_ctua {k l : Fin N} (hkl : k ≠ l) :
-    ({k, l} : Finset (Fin N))ᶜ.card = N - 2 := by
-  rw [Finset.card_compl, Finset.card_pair hkl, Fintype.card_fin]
 
 theorem CtuParam.injOn_ctuBlock (hF : Nat.card F = (2 ^ f) ^ 2) (hN : 3 ≤ N) {k l : Fin N}
     (hkl : k ≠ l) (P : CtuParam ε hε (unitaryInvolution F 2 f) ι hι e k)
@@ -77,7 +75,7 @@ theorem CtuParam.map_overlap_eq [Finite G] [Finite K] (hF : Nat.card F = (2 ^ f)
     ((ctuBlock (unitaryInvolution F 2 f) ε ({k, l} : Finset (Fin N))).subgroupOf
       (ctuBlock (unitaryInvolution F 2 f) ε ({k} : Finset (Fin N)))).map P.Φ =
         centralizerPerfectCore (modelToG e (rootTorusSp K k) ⊔ modelToG e (rootTorusSp K l)) := by
-  have hc := card_compl_pair_ctua hkl
+  have hc := card_compl_pair hkl
   rw [F4Pilot.centralizerPerfectCore_sup,
     show centralizerPerfectCore (modelToG e (rootTorusSp K k)) = neighbourCore e k from rfl,
     ← P.range_eq, ← P.map_rootTorus_eq hkl,
@@ -172,8 +170,8 @@ theorem CtuParam.exists_twist_of_overlap (hKc : Nat.card K = 2 ^ f)
         P.Φ ⟨x, ctuBlock_pair_le_left _ k l hx⟩ =
           Q.Φ ⟨ctuaTwist hε (unitaryInvolution F 2 f) (unitaryInvolution_involutive hF) ν hν b x,
             ctuBlock_pair_le_right _ k l ((ctuaTwist_mem_ctuBlock_iff hν b _ x).2 hx)⟩ := by
-  have hK : 4 ≤ Nat.card K := hKc ▸ CFSG.SeitzReduction.SymplecticPilot.four_le_two_pow hf
-  have hc := card_compl_pair_ctua hkl
+  have hK : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
+  have hc := card_compl_pair hkl
   set φP : ctuBlock (unitaryInvolution F 2 f) ε ({k, l} : Finset (Fin N)) →* G :=
     P.Φ.comp (Subgroup.inclusion (ctuBlock_pair_le_left _ k l)) with hφP
   set φQ : ctuBlock (unitaryInvolution F 2 f) ε ({k, l} : Finset (Fin N)) →* G :=

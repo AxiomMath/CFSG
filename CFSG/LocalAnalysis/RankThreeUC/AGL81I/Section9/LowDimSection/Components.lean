@@ -13,6 +13,8 @@ public import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -73,6 +75,7 @@ theorem finrank_le_of_isReduced {K : Type} [Field K] [Finite K] {ι : Type} [Fin
   have := Fintype.ofFinite (MaximalSpectrum S)
   obtain ⟨w, hw⟩ := exists_mulVec_idempotent_ne_zero S
   set φ := IsArtinianRing.equivPi S
+  let : SMul S ((I : MaximalSpectrum S) → S ⧸ I.asIdeal) := Algebra.toSMul
   let f : S →ₗ[K] (ι → K) :=
     { toFun := fun s => (s : Matrix ι ι K) *ᵥ w
       map_add' := fun s t => by simp [Matrix.add_mulVec]
@@ -201,21 +204,6 @@ private theorem false_of_four_components {K : Type} [Field K] [Finite K] {ι : T
   simp only [Finset.card_univ, Fintype.card_fin] at h2
   omega
 
-private theorem mem_map_conj {G : Type*} [Group G] (Q : Subgroup G) (g x : G) :
-    x ∈ Q.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ Q := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
-private theorem inv_mul_mem_normalizer {G : Type*} [Group G] {Q : Subgroup G} {g h : G}
-    (hgh : Q.map (MulAut.conj g).toMonoidHom = Q.map (MulAut.conj h).toMonoidHom) :
-    g⁻¹ * h ∈ Subgroup.normalizer (Q : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  calc z ∈ Q ↔ h⁻¹ * (h * z * h⁻¹) * h ∈ Q := by rw [show h⁻¹ * (h * z * h⁻¹) * h = z by group]
-    _ ↔ h * z * h⁻¹ ∈ Q.map (MulAut.conj h).toMonoidHom := (mem_map_conj _ _ _).symm
-    _ ↔ g⁻¹ * (h * z * h⁻¹) * g ∈ Q := by rw [← hgh, mem_map_conj]
-    _ ↔ g⁻¹ * h * z * (g⁻¹ * h)⁻¹ ∈ Q := by
-      rw [show g⁻¹ * (h * z * h⁻¹) * g = g⁻¹ * h * z * (g⁻¹ * h)⁻¹ by group]
-
 private theorem card_quotient_normalizer_le {K : Type} [Field K] [Finite K] {ι : Type}
     [Fintype ι] [DecidableEq ι] (hι : Fintype.card ι ≤ 4) {Y : Subgroup (GL ι K)}
     {Q : Subgroup Y} (hQ : CFSG.IsComponent Q) :
@@ -229,7 +217,7 @@ private theorem card_quotient_normalizer_le {K : Type} [Field K] [Finite K] {ι 
     (P := fun i => Q.map (MulAut.conj (c i).out).toMonoidHom)
     (fun i => CFSG.LocalCores.isComponent_map_mulEquiv _ hQ) fun i j hij => hc ?_
   rw [← QuotientGroup.out_eq' (c i), ← QuotientGroup.out_eq' (c j), QuotientGroup.eq]
-  exact inv_mul_mem_normalizer hij
+  exact inv_mul_mem_normalizer_of_map_conjHom_eq hij
 
 theorem normal_of_isComponent {K : Type} [Field K] [Finite K] {ι : Type} [Fintype ι]
     [DecidableEq ι] (hι : Fintype.card ι ≤ 4) {Y : Subgroup (GL ι K)} (hY : Group.IsPerfect Y)
@@ -237,7 +225,7 @@ theorem normal_of_isComponent {K : Type} [Field K] [Finite K] {ι : Type} [Finty
   have : Group.IsPerfect Y := hY
   rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]
   intro g _
-  have h := CFSG.ClassicalInvolution.RouteD.Gaps.perfect_smul_eq_of_card_le_four
+  have h := perfect_smul_eq_of_card_le_four
     ((card_quotient_normalizer_le hι hQ).trans (by norm_num)) g
     (QuotientGroup.mk 1 : Y ⧸ Subgroup.normalizer (Q : Set Y))
   rw [MulAction.Quotient.smul_mk, smul_eq_mul, mul_one, QuotientGroup.eq, mul_one] at h

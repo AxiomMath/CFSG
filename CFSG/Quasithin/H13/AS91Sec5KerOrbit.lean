@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.AS91Sec5Eker
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -18,7 +19,7 @@ private theorem E_fix_line_of_mem {e : G} (he : e ∈ c.E) {m : G ⧸ c.G2} (hm 
   have hc : (h : G)⁻¹ * e * (h : G) ∈ c.E := by
     have h1 := (Subgroup.mem_normalizer_iff.mp (inv_mem h.2) e).mp he
     rwa [inv_inv] at h1
-  have hstab : stabilizer G c.l0 = c.G2 := stabilizer_mk_one c.G2
+  have hstab : stabilizer G c.l0 = c.G2 := MulAction.stabilizer_quotient c.G2
   have hfix : ((h : G)⁻¹ * e * (h : G)) • c.l0 = c.l0 := by
     rw [← mem_stabilizer_iff, hstab]
     exact c.E_le_G2 hc
@@ -57,14 +58,6 @@ private theorem orbit_card_mul_inf {m n : G ⧸ c.G2} (hm : c.OnL c.x0 m) (hn : 
   rw [← h1, inf_comm (stabilizer G p) (c.Eker m), hHS, c.card_Eker hm] at h2
   exact h2
 
-private theorem exists_pair_of_ncard_eq_two {α : Type*} {s : Set α} {p : α} (h2 : s.ncard = 2)
-    (hp : p ∈ s) : ∃ q, q ≠ p ∧ s = {p, q} := by
-  obtain ⟨x, y, hxy, rfl⟩ := Set.ncard_eq_two.mp h2
-  rcases Set.mem_insert_iff.mp hp with rfl | h
-  · exact ⟨y, fun h => hxy h.symm, rfl⟩
-  · obtain rfl := Set.mem_singleton_iff.mp h
-    exact ⟨x, hxy, Set.pair_comm _ _⟩
-
 theorem smul_of_card_inf_eq {m n : G ⧸ c.G2} (hm : c.OnL c.x0 m) (hn : c.OnL c.x0 n)
     (hcard : Nat.card ↥(c.Eker m ⊓ c.Eker n) = 2 ^ 7) {p q : G ⧸ c.G1} (hp : c.OnL p n)
     (hpx : p ≠ c.x0) (hq : c.OnL q n) (hqx : q ≠ c.x0) : ∃ e ∈ c.Eker m, e • p = q := by
@@ -92,7 +85,7 @@ theorem orbit_of_card_inf_eq {m n : G ⧸ c.G2} (hm : c.OnL c.x0 m) (hn : c.OnL 
   have h2 : (MulAction.orbit ↥(c.Eker m) p).ncard = 2 := by
     norm_num at hk
     omega
-  obtain ⟨q, hqp, horb⟩ := exists_pair_of_ncard_eq_two h2 (MulAction.mem_orbit_self p)
+  obtain ⟨q, hqp, horb⟩ := eq_pair_of_ncard_eq_two h2 (MulAction.mem_orbit_self p)
   have hqo : q ∈ MulAction.orbit ↥(c.Eker m) p := by
     rw [horb]
     exact Set.mem_insert_of_mem _ rfl

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma313
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -17,12 +18,6 @@ variable {G : Type} [Group G]
 
 @[expose] def orb (X P : Subgroup G) : Set (Subgroup G) :=
   {Q | ∃ x ∈ X, Q = rightConjugate P x}
-
-theorem rightConjugate_injective (g : G) :
-    Function.Injective (rightConjugate · g : Subgroup G → Subgroup G) := by
-  intro J L h
-  have h' := congrArg (rightConjugate · g⁻¹) h
-  simpa only [rightConjugate_mul, mul_inv_cancel, rightConjugate_one] using h'
 
 theorem image_rightConjugate_image (s : Set (Subgroup G)) (g h : G) :
     (rightConjugate · h) '' ((rightConjugate · g) '' s) = (rightConjugate · (g * h)) '' s := by
@@ -201,7 +196,7 @@ theorem OrbitData.mem_of_le (hΩ : Sec3Setting Ω) {K : Subgroup G} {π : Set (S
   have hT' := isSylowOf_iff_card.mp hT
   have hU' := isSylowOf_iff_card.mp hU
   have hU2 : IsPGroup 2 U := IsPGroup.of_card hU'.2
-  obtain ⟨P, hP, hUP⟩ := exists_isSylowOf_le (le_top : bar A U ≤ ⊤) (isPGroup_bar hU2)
+  obtain ⟨P, hP, hUP⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (le_top : bar A U ≤ ⊤) (isPGroup_bar hU2)
   obtain ⟨q, -, hq⟩ := exists_conj_of_isSylowOf (hsyl J hJ T hT) hP
   obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.oddCore A) q
   have hJa := hπ.conj_mem J hJ a a.2
@@ -271,7 +266,7 @@ theorem OrbitData.exists_fix_conj (hΩ : Sec3Setting Ω) (hB : BenderFacts) {K :
     rw [show ((t : G)⁻¹) = ((t⁻¹ : A) : G) from rfl, e, map_inv, htr, hrS']
   have hQt : rightConjugate Q (t : G)⁻¹ ∈ π := hπ.conj_mem Q hQ _ (inv_mem t.2)
   have hUt : IsSylowOf 2 (rightConjugate U (t : G)⁻¹) (rightConjugate Q (t : G)⁻¹) :=
-    isSylowOf_rightConjugate hU _
+    RankTwoSporadic.J2End.isSylowOf_conj hU _
   have hUt' := isSylowOf_iff_card.mp hUt
   exact hΩ.eq_of_bar_le (hπ.adj_of_mem _ hQt).1 hQ'Ω (le_sSup hQt) hQ'A hUt'.1
     (IsPGroup.of_card hUt'.2) (hΩ.sylow_ne_bot (hπ.adj_of_mem _ hQt).1 hUt)

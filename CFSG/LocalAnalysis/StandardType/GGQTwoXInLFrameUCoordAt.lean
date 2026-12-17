@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoXInLFrameUPerm
 public import CFSG.LocalAnalysis.StandardType.GGQTwoXInLFrameUOnto
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,35 +13,17 @@ open CFSG.SectionRank.OddCover (diagHom coe_diagHom det_diagHom diagHom_injectiv
 
 variable {G : Type} [Group G] [Finite G] {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
 
-private theorem ggQTUca_card_units {K : Type} [Field K]
-    (hK : UnitaryFieldData 2 1 K) : Nat.card Kˣ = 3 := by
-  have hcard : Nat.card K = 4 := by
-    rw [hK.card]
-    norm_num
-  rw [Nat.card_units, hcard]
-
 private theorem ggQTUca_pow_three_eq_one {K : Type} [Field K] [Finite K]
     (hK : UnitaryFieldData 2 1 K) (u : Kˣ) : u ^ 3 = 1 := by
   have : Fintype Kˣ := Fintype.ofFinite Kˣ
   have hcard : Fintype.card Kˣ = 3 := by
-    rw [← Nat.card_eq_fintype_card, ggQTUca_card_units hK]
+    rw [← Nat.card_eq_fintype_card, HardMathSupport.Dickson.Bal207.u62lb_card_units hK]
   have h := pow_card_eq_one (x := u)
   rwa [hcard] at h
 
 private theorem ggQTUca_orderOf {K : Type} [Field K] [Finite K]
     (hK : UnitaryFieldData 2 1 K) {u : Kˣ} (hu : u ≠ 1) : orderOf u = 3 := by
   exact orderOf_eq_prime (ggQTUca_pow_three_eq_one hK u) hu
-
-private theorem ggQTUca_pow_add {K : Type} [Field K] {ω : Kˣ}
-    (hω : orderOf ω = 3) (a b : ZMod 3) :
-    ω ^ (a + b).val = ω ^ a.val * ω ^ b.val := by
-  have hcong : (a + b).val ≡ a.val + b.val [MOD 3] := by
-    rw [ZMod.val_add]
-    exact Nat.mod_modEq _ _
-  have h1 : ω ^ (a + b).val = ω ^ (a.val + b.val) := by
-    rw [pow_eq_pow_iff_modEq, hω]
-    exact hcong
-  rw [h1, pow_add]
 
 private theorem ggQTUca_pow_injective {K : Type} [Field K] {ω : Kˣ}
     (hω : orderOf ω = 3) : Function.Injective (fun e : ZMod 3 => ω ^ e.val) := by
@@ -59,7 +42,7 @@ private theorem ggQTUca_pow_surjective {K : Type} [Field K] [Finite K]
   have : Fintype Kˣ := Fintype.ofFinite Kˣ
   have hinj := ggQTUca_pow_injective hω
   have hcardK : Fintype.card Kˣ = 3 := by
-    rw [← Nat.card_eq_fintype_card, ggQTUca_card_units hK]
+    rw [← Nat.card_eq_fintype_card, HardMathSupport.Dickson.Bal207.u62lb_card_units hK]
   have hcardZ : Fintype.card (ZMod 3) = 3 := by
     rw [← Nat.card_eq_fintype_card, Nat.card_zmod]
   have himage : Finset.image (fun e : ZMod 3 => ω ^ e.val) Finset.univ = Finset.univ := by

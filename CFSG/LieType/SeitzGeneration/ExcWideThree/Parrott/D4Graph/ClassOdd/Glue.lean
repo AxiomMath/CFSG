@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.ClassOdd
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.Defs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Duality
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.ClassOdd.Defs
+import CFSG.Shared.HardMathSupport.Lang.D4Three.NormalForm
 
 public section
 
@@ -30,7 +31,7 @@ theorem normalForm_cube_eq_one (g : ↥(adjointGroup Tag.D4 K)) (a : Fin Tag.D4.
   have h := D4Dual.graphType_cube_eq_one ι _ hα3 g a ε hx
     (fun u => D4Dual.graphType_baseChange_normalForm_one ι g a ε u)
   apply baseChangeGL_injective ι
-  rw [map_pow, map_one, map_mul, map_pow, D4Dual.graphType_baseChangeGL_d4P]
+  rw [map_pow, map_one, map_mul, map_pow, HardMathSupport.Dickson.DefCharOuter.TrialityChar3.GraphCorrespondence.baseChangeGL_d4P]
   exact h
 
 omit [Finite K] in

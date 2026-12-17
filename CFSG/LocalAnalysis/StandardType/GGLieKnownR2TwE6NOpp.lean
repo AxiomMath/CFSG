@@ -86,12 +86,6 @@ private theorem teOpp_level_smul_add
   simp only [Pi.add_apply, Pi.smul_apply]
   rw [nsmul_eq_mul, nsmul_eq_mul]
 
-private theorem teOpp_two_smul_notMem
-    {k : Type} [Field k] (θ : k →+* k) {γ : Fin (twistedDatum k θ).rank → ℤ}
-    (hγ : γ ∈ (twistedDatum k θ).roots) : 2 • γ ∉ (twistedDatum k θ).roots :=
-  two_smul_notMem_roots (twistedDatum k θ).isFiniteType
-    (show (twistedDatum k θ).divisible = ∅ from rfl) hγ
-
 private theorem teOpp_mem_roots
     {k : Type} [Field k] (θ : k →+* k) {γ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .F4 γ) :
     γ ∈ (twistedDatum k θ).roots := by
@@ -139,7 +133,7 @@ private theorem teOpp_conj_mem_rad_gen
           ⁅(twistedDatum k θ).rootGroup δ, (twistedDatum k θ).rootGroup δ⁆ :=
         Subgroup.commutator_mem_commutator hx hy
       rw [(twistedDatum_rootGroupCommutators θ).commutator_eq_bot δ hδ
-        (teOpp_two_smul_notMem θ hδ), Subgroup.mem_bot] at hmem
+        (teRad_two_smul_notMem θ hδ), Subgroup.mem_bot] at hmem
       exact commutatorElement_eq_one_iff_commute.1 hmem
     have e : x * y * x⁻¹ = y := by rw [hcomm.eq]; group
     rw [e]
@@ -151,11 +145,11 @@ private theorem teOpp_conj_mem_rad_gen
       · exact heq h'
       · have : δ (teOpp_last θ) = -γ (teOpp_last θ) := by rw [h']; rfl
         omega
-      · exact absurd (h' ▸ hδ) (teOpp_two_smul_notMem θ hγ)
+      · exact absurd (h' ▸ hδ) (teRad_two_smul_notMem θ hγ)
       · have : δ (teOpp_last θ) = -2 * γ (teOpp_last θ) := by
           rw [h']; simp only [Pi.neg_apply, Pi.smul_apply]; ring
         omega
-      · exact absurd (h' ▸ hγ) (teOpp_two_smul_notMem θ hδ)
+      · exact absurd (h' ▸ hγ) (teRad_two_smul_notMem θ hδ)
       · have : γ (teOpp_last θ) = -2 * δ (teOpp_last θ) := by
           rw [h']; simp only [Pi.neg_apply, Pi.smul_apply]; ring
         omega
@@ -429,11 +423,11 @@ private theorem teOpp_opposition_core
   · obtain ⟨c, hc, c', hc', hprod'⟩ := hprod b' hb'
     set x : fixedGroup k θ := l₁ * b * c with hx
     have hbU : Subgroup.map (MulAut.conj b).toMonoidHom U = U :=
-      mem_normalizer_iff_map_conj.1 (hBU hb)
+      sz32b_mem_normalizer_iff_map.1 (hBU hb)
     have hcU : Subgroup.map (MulAut.conj c).toMonoidHom U = U :=
-      mem_normalizer_iff_map_conj.1 (hBU hc)
+      sz32b_mem_normalizer_iff_map.1 (hBU hc)
     have hc'U : Subgroup.map (MulAut.conj c').toMonoidHom U = U :=
-      mem_normalizer_iff_map_conj.1 (hBU hc')
+      sz32b_mem_normalizer_iff_map.1 (hBU hc')
     have hxU : twE6Cj l₁ U = twE6Cj x U := by
       rw [hx]
       change Subgroup.map (MulAut.conj l₁).toMonoidHom U =
@@ -453,7 +447,7 @@ private theorem teOpp_opposition_core
           (Subgroup.map (MulAut.conj n₀).toMonoidHom U)
       rw [map_conj_mul (x * n₀) c' U, hc'U, map_conj_mul x n₀ U]
     have hxQ : twE6Cj x Q = Q := by
-      apply mem_normalizer_iff_map_conj.1
+      apply sz32b_mem_normalizer_iff_map.1
       rw [hx]
       exact mul_mem (mul_mem (hLQ h₁) (hBQ hb)) (hBQ hc)
     rw [hxU, hnv, ← Subgroup.map_inf U (twE6Cj n₀ U) (MulAut.conj x).toMonoidHom

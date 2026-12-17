@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Final19B
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -87,30 +88,6 @@ theorem two_elem_mem_of_pmod (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (K : Subgr
   have h3 : orderOf (QuotientGroup.mk' K x) = 1 := Nat.eq_one_of_dvd_coprimes hcop h1 h2
   exact (QuotientGroup.eq_one_iff _).mp (orderOf_eq_one_iff.mp h3)
 
-omit [Finite Γ] in
-theorem commutator_top_normal (A : Subgroup Γ) : (⁅(⊤ : Subgroup Γ), A⁆).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  have hx' : x ∈ Subgroup.closure {y : Γ | ∃ g₁ ∈ (⊤ : Subgroup Γ), ∃ g₂ ∈ A, ⁅g₁, g₂⁆ = y} := hx
-  clear hx
-  induction hx' using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨m, -, c, hc, rfl⟩ := hy
-    have h1 : g * ⁅m, c⁆ * g⁻¹ = ⁅g * m, c⁆ * (⁅g, c⁆)⁻¹ := by
-      simp only [commutatorElement_def]
-      group
-    rw [h1]
-    exact Subgroup.mul_mem _ (Subgroup.commutator_mem_commutator trivial hc)
-      (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator trivial hc))
-  | one => simp
-  | mul y₁ y₂ _ _ h₁ h₂ =>
-    have : g * (y₁ * y₂) * g⁻¹ = (g * y₁ * g⁻¹) * (g * y₂ * g⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ h₁ h₂
-  | inv y _ h₁ =>
-    have : g * y⁻¹ * g⁻¹ = (g * y * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ h₁
-
 end PMod
 
 section GLevel
@@ -140,7 +117,7 @@ theorem part_B (hS : CFSG.ABGLocalTools.IsSylowOf 2 S (Cen z)) (h26 : Lemma26 z 
   let ι := {t : G // t ∈ S ∧ IsConj z t}
   let B : ι → Subgroup ↥(Cen z) := fun t =>
     ⁅(⊤ : Subgroup ↥(Cen z)), Subgroup.zpowers (⟨t.1, hSC t.2.1⟩ : ↥(Cen z))⁆
-  have hBn : ∀ i, (B i).Normal := fun i => commutator_top_normal _
+  have hBn : ∀ i, (B i).Normal := fun i => normal_commutator_top _
   have hBmap : ∀ i : ι, (B i).map (Cen z).subtype = ⁅Cen z, zpowers i.1⁆ := by
     intro i
     change (⁅(⊤ : Subgroup ↥(Cen z)), Subgroup.zpowers (⟨i.1, hSC i.2.1⟩ : ↥(Cen z))⁆).map (Cen z).subtype = _
@@ -179,13 +156,13 @@ theorem part_B (hS : CFSG.ABGLocalTools.IsSylowOf 2 S (Cen z)) (h26 : Lemma26 z 
     exact (congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hy f hf)).symm
   refine ⟨?_, ?_⟩
   · intro x hx f hf
-    rw [pLayerOf_eq_map] at hx
+    rw [P34.pLayerOf_eq_map_P34] at hx
     obtain ⟨y, hy, rfl⟩ := hx
     have hperf : Group.IsPerfect ↥(pLayer ↥(Cen z) 2) :=
       Subgroup.isPerfect_iff.mpr (CFSG.ComponentClassification.UnbalancedCorr.pLayer_two_isPerfect _)
     have hle : pLayer ↥(Cen z) 2 ≤ K := by
       refine perfect_le_of_pmod p K hperf fun y hy => hjoin y (hmem y ?_)
-      rw [pLayerOf_eq_map] at *
+      rw [P34.pLayerOf_eq_map_P34] at *
       exact Subgroup.mem_sup_left ⟨y, hy, rfl⟩
     exact hcentK y (hle hy) f hf
   · rintro x ⟨hxS, hxW⟩ f hf

@@ -5,6 +5,10 @@ import CFSG.RankThree.PartTwo.Sec21.Item223PrintProofU4
 import CFSG.RankThree.PartTwo.Sec4.Item462ProofCent
 public import CFSG.RankThree.PartTwo.Sec21.Item211Res2ProofLie
 import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -71,12 +75,6 @@ theorem comap_conj_le_normalizer {X : Type*} [Group X] {D T : Subgroup (MulAut X
   rw [← Subgroup.comap_normalizer_eq_of_le_range hT]
   exact Subgroup.comap_mono hDT
 
-theorem map_le_normalizer_map {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    {D T : Subgroup X} (hDT : D ≤ Subgroup.normalizer (T : Set X)) :
-    D.map e.toMonoidHom ≤ Subgroup.normalizer ((T.map e.toMonoidHom : Subgroup Y) : Set Y) := by
-  rw [← Subgroup.map_equiv_normalizer_eq]
-  exact Subgroup.map_mono hDT
-
 theorem le_centralizer_of_map {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     {D T : Subgroup X}
     (hC : D.map e.toMonoidHom ≤ Subgroup.centralizer ((T.map e.toMonoidHom : Subgroup Y) : Set Y)) :
@@ -97,13 +95,13 @@ theorem le_centralizer_of_ks211U42 (hK : KS211U42FourGroup) {X : Type} [Group X]
     D ≤ Subgroup.centralizer (T : Set (MulAut X)) := by
   have : IsSimpleGroup (projSU 4 2 1) := isSimpleGroup_projSU le_rfl le_rfl
   have hZ : Subgroup.center X = ⊥ := Sec4.center_eq_bot_of_mulEquiv_isSimpleGroup hq e₀
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   set D₀ := D.comap (MulAut.conj : X →* MulAut X) with hD₀
   set T₀ := T.comap (MulAut.conj : X →* MulAut X) with hT₀
   refine le_centralizer_of_comap_conj hD hT (le_centralizer_of_map e₀ ?_)
-  refine hK _ _ (Sec4.Item462Proof.isElemAbelian_map' _ (isElemAbelian_comap_of_injective hinj hDe))
-    ?_ (Sec4.Item462Proof.isElemAbelian_map' _ (isElemAbelian_comap_of_injective hinj hTe)) ?_
-    (map_le_normalizer_map e₀ (comap_conj_le_normalizer hT hDT))
+  refine hK _ _ (StandardType.ExcFrames.isElemAbelian_map_frame _ (AGLEmbedding.isElemAbelian_comap_of_injective hinj hDe))
+    ?_ (StandardType.ExcFrames.isElemAbelian_map_frame _ (AGLEmbedding.isElemAbelian_comap_of_injective hinj hTe)) ?_
+    (map_le_normalizer_map_of_le e₀ (comap_conj_le_normalizer hT hDT))
   · rw [Subgroup.card_map_of_injective e₀.injective, card_comap_conj hZ hD, hD9]
   · rw [Subgroup.card_map_of_injective e₀.injective, card_comap_conj hZ hT, hT4]
 
@@ -174,7 +172,7 @@ theorem barImage_U_comm_O3 (hS : A ∈ partTwoS G) (hst : PartTwoStanding G)
     refine CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_pCore 3 C₀
       (Subgroup.mem_normalizer_fintype fun x hx => Subgroup.mem_inf.mpr ⟨?_, ?_⟩)
     · obtain ⟨y, hy⟩ := (Subgroup.mem_inf.mp hx).1
-      rw [← hy, KFacts.mul_mulAutConj_mul_inv]
+      rw [← hy, Fischer.mul_conj_mul_inv]
       exact ⟨_, rfl⟩
     · rw [Subgroup.mem_centralizer_iff]
       intro d hd
@@ -212,12 +210,12 @@ theorem barImage_U_comm_O3 (hS : A ∈ partTwoS G) (hst : PartTwoStanding G)
           (mem_barImage_iff.mpr ⟨e, heN, he, rfl⟩)
         rw [← hz] at h1
         have h2 : MulAut.conj (barAct L ⟨e, heN⟩ z) = MulAut.conj z := by
-          rw [← KFacts.mul_mulAutConj_mul_inv, h1]
+          rw [← Fischer.mul_conj_mul_inv, h1]
           group
-        exact conj_injective_of_center_eq_bot hZ h2
+        exact conj_injective_of_center_bot hZ h2
       obtain ⟨w, hwL, hwE, hwz⟩ := exists_lift_fixed h hfix
       have hwβ : barAct L ⟨w, Subgroup.le_normalizer hwL⟩ = r := by
-        rw [barAct_of_mem hwL, hwz hwL, hz]
+        rw [Hering214Even.barAct_of_mem_split hwL, hwz hwL, hz]
       refine mem_barImage_iff.mpr ⟨w, Subgroup.le_normalizer hwL, ?_, hwβ⟩
       exact (hmemP w _).mpr ⟨hwL, hwE, hwβ ▸ hr⟩
   set θ := inSubgroup (aschbacherSolvableCore 3) L with hθ
@@ -241,7 +239,7 @@ theorem barImage_U_comm_O3 (hS : A ∈ partTwoS G) (hst : PartTwoStanding G)
     · rintro ⟨hyP, hyK⟩
       exact ⟨hyP, mem_theta_of_mem_thetaQuotCentralizer hZ (hPL hyP) hyK⟩
     · rintro ⟨hyP, hyθ⟩
-      exact ⟨hyP, theta_le_thetaQuotCentralizer L hyθ⟩
+      exact ⟨hyP, Sec13.RonanStep131b.s1gen_theta_le_quot L hyθ⟩
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hR3
   have hcardP : Nat.card P = Nat.card K * 3 ^ m := by
     have h1 := card_barImage_mul hPN

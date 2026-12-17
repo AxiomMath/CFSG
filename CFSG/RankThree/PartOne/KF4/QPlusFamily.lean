@@ -112,12 +112,12 @@ theorem qp_factor_connected (f : ℕ) [Finite (qpK L f)] (h4 : 4 ≤ Nat.card (q
 theorem simpleRootSL2_mem_subsystemGroup {K : Type} [Field K] {J : Set (Fin Tag.F4.rank)}
     {i : Fin Tag.F4.rank} (hi : i ∈ J) (Y : SL2 K) :
     simpleRootSL2 Tag.F4 K i Y ∈ subsystemGroup Tag.F4 K J := by
-  rw [subsystemGroup_eq_rootSpan, ← rootSL2_single_eq_simple]
+  rw [subsystemGroup_eq_rootSpan, ← Chevalley.rootSL2_single_apply]
   have h : rootSL2 Tag.F4 K (Pi.single i 1) Y ∈ (rootSL2 Tag.F4 K (Pi.single i 1)).range :=
     ⟨Y, rfl⟩
-  rw [range_rootSL2_of_isRoot (isRoot_single Tag.F4 i)] at h
-  exact sup_le (rootSubgroup_le_rootSpan (single_mem_parabolicRoots_F4 hi))
-    (rootSubgroup_le_rootSpan (neg_mem_parabolicRoots (single_mem_parabolicRoots_F4 hi))) h
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_single Tag.F4 i)] at h
+  exact sup_le (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (single_mem_parabolicRoots_F4 hi))
+    (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (neg_mem_parabolicRoots (single_mem_parabolicRoots_F4 hi))) h
 
 theorem qpFix_rootSL2_mem (f : ℕ) {J : Set (Fin Tag.F4.rank)} {i : Fin Tag.F4.rank} (hi : i ∈ J)
     (g : ModGL Tag.F4 L) (Y : SL2 (qpK L f)) :

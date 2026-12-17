@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5SecBridge
 public import CFSG.Quasithin.Background.F918J3
 public import CFSG.RankThree.PartOne.TCP.AlModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -33,7 +34,7 @@ theorem s16h_H5_row_SL2_eight_lieModel {A L : Subgroup (MulAut W)} {t : MulAut W
   let e : ↥L ≃* Matrix.SpecialLinearGroup (Fin 2) K := e2.trans e3
   have hcenter : Subgroup.center ↥L = ⊥ := by
     have h : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ :=
-      CFSG.RankThree.PartOne.center_SL2_eq_bot'
+      center_SL2_eq_bot'
     rw [← Subgroup.map_center_eq e] at h
     exact (Subgroup.map_eq_bot_iff_of_injective
       (f := (e : ↥L →* Matrix.SpecialLinearGroup (Fin 2) K)) _ e.injective).1 h
@@ -46,7 +47,7 @@ theorem s16h_H5_row_SL2_eight_lieModel {A L : Subgroup (MulAut W)} {t : MulAut W
     exact hg'
   have hLU : L ≤ stabSub U := by
     intro g hg
-    exact mem_stabSub_commSub (Y := ⊤) (X := L)
+    exact Quasithin.d321h_stab_commSub (Y := ⊤) (X := L)
       (by rw [mem_stabSub]; intro u; simp) (Subgroup.le_normalizer hg)
   let e1 : ↥L ≃* ↥(autSub L U) := autSubEquivOfFaithful hLU hfaith
   have hLieQuot : CFSG.Blueprint.LieModel (↥L ⧸ Subgroup.center ↥L) .PSL 2 2 3 :=

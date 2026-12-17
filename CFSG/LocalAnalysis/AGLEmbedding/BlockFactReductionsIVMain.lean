@@ -254,7 +254,7 @@ theorem card_le_of_blockThreeOneOrbit (hPS : KFactParabolicThreeSylowSmall)
     obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hU3
     rw [hm]
     exact Nat.pow_le_pow_right (by norm_num)
-      ((le_pRank_of_elemAbelian_le (by norm_num) hU hE hm).trans hrank)
+      ((SectionRank.le_pRank (by norm_num) hU hE hm).trans hrank)
   · exact (card_le_nine_of_blockPL_rest hTPL hA7PL hK hA hL hX hS hr hperf hU hU3).trans
       (by norm_num)
 

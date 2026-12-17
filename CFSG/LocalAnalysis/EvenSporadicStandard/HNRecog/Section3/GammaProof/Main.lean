@@ -20,27 +20,27 @@ theorem gamma_of_hyps (h27 : Segev27) (hU : U35Facts) {G : Type} [Group G] [Fini
   refine ⟨?_, ?_, ?_, ?_, ?_, gamma_connected H, ?_⟩
   · intro x y t hx _ _ ht hy
     exact gamma_inv_one (H.at hx)
-      (by simpa only [gamma_orb2A_eq hx, gamma_orb2B_eq hx, gamma_orb4A_eq hx,
-        gamma_orb4B_eq hx, gamma_orb5A_eq hx] using hy)
-      (by simpa only [gamma_orb2A_eq hx] using ht)
+      (by simpa only [AutGamma.orb2A_rep hx, gamma_orb2B_eq hx, gamma_orb4A_eq hx,
+        gamma_orb4B_eq hx, AutGamma.orb5A_rep hx] using hy)
+      (by simpa only [AutGamma.orb2A_rep hx] using ht)
   · intro x y t b hx _ _ ht hy hb htb
     exact gamma_inv_two_i (H.at hx)
-      (by simpa only [gamma_orb3A_eq hx, gamma_orb6A_eq hx] using hy)
-      (by simpa only [gamma_orb2A_eq hx] using hb) (by simpa only [gamma_orb2A_eq hx] using ht)
-      (by simpa only [gamma_orb2A_eq hx, gamma_orb2B_eq hx, gamma_orb3A_eq hx,
+      (by simpa only [AutGamma.orb3A_rep hx, gamma_orb6A_eq hx] using hy)
+      (by simpa only [AutGamma.orb2A_rep hx] using hb) (by simpa only [AutGamma.orb2A_rep hx] using ht)
+      (by simpa only [AutGamma.orb2A_rep hx, gamma_orb2B_eq hx, AutGamma.orb3A_rep hx,
         gamma_orb4B_eq hx, gamma_orb6A_eq hx] using htb)
   · intro x y t b hx _ _ ht _ hb htb
-    exact gamma_inv_two_ii (H.at hx) (by simpa only [gamma_orb2A_eq hx] using hb.1)
+    exact gamma_inv_two_ii (H.at hx) (by simpa only [AutGamma.orb2A_rep hx] using hb.1)
       (hx.symm.trans ht.1) (by simpa only [gamma_orb4A_eq hx] using htb)
   · intro x y t hx _ _ ht hy
     obtain ⟨y₁, hy₁, hty₁⟩ := gamma_five_E (H.at hx)
-      (by simpa only [gamma_orb5E_eq hx] using hy) (by simpa only [gamma_orb2A_eq hx] using ht)
-    exact ⟨y₁, by simpa only [gamma_orb2A_eq hx, gamma_orb2B_eq hx, gamma_orb4A_eq hx,
+      (by simpa only [AutGamma.orb5E_rep hx] using hy) (by simpa only [AutGamma.orb2A_rep hx] using ht)
+    exact ⟨y₁, by simpa only [AutGamma.orb2A_rep hx, gamma_orb2B_eq hx, gamma_orb4A_eq hx,
       gamma_orb4B_eq hx, gamma_orb6A_eq hx] using hy₁,
-      by simpa only [gamma_orb2A_eq hx] using hty₁⟩
+      by simpa only [AutGamma.orb2A_rep hx] using hty₁⟩
   · intro x y t hx _ hyx ht
     have hmem := gamma_mem_gamma (H.at hx) (by simpa only [gamma_gammaSet_eq hx] using hyx)
-      (by simpa only [gamma_orb2A_eq hx] using ht)
+      (by simpa only [AutGamma.orb2A_rep hx] using ht)
     simpa only [gamma_gammaSet_eq hx] using hmem
   · intro x y hx hy
     simpa only [gamma_gammaSet_eq hx] using gamma_eq_gamma (H.at hx) (hx.symm.trans hy)

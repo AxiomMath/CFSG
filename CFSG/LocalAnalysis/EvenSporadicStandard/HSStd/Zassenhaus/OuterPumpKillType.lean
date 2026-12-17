@@ -19,10 +19,6 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.EvenSporadicStan
   ∀ (K : Type) [Group K] [Finite K], CFSG.IsQuasisimple K → IsPGroup 2 (center K) →
     ∀ i : ℕ, 1 ≤ i → LieModel (K ⧸ center K) .PSL 4 2 (2 ^ i) → center K = ⊥
 
-theorem two_pow_twelve_dvd_card_psl_four {Y : Type} [Group Y] {i : ℕ} (hi : 1 ≤ i)
-    (h : LieModel Y .PSL 4 2 (2 ^ i)) : 2 ^ 12 ∣ Nat.card Y :=
-  CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer.two_pow_twelve_dvd_card_lieModel_T hi h
-
 section Cases
 
 variable {G : Type} [Group G] [Finite G] {M : Subgroup G}

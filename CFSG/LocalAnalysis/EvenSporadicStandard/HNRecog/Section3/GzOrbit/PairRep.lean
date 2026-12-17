@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion2.Cover
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.NotConj
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -57,7 +58,7 @@ theorem exists_pair_reps (hI : TwoHSInterface) {G : Type} [Group G] {a z : G} (h
     rw [hw'ord] at this
     exact absurd this (by norm_num : (2 : ℕ) ≠ 1)
   have hw'Gx : w' ∈ Gx a := mem_Gx.mpr hcomm
-  have hnot : ¬ IsConj a z := not_isConj_of_isF5Type hI h
+  have hnot : ¬ IsConj a z := not_isConj_of_isF5Type' hI h
   rcases exists_conj_rep hF hw'Gx hw'2 hw'1 with
     hwa | ⟨k, hk, hkt⟩ | ⟨k, hk, hkt⟩ | ⟨k, hk, hkt⟩ | ⟨k, hk, hkt⟩
   ·

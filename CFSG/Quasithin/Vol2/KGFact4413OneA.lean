@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFact4413Inv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,7 +20,7 @@ theorem invOut_rel [Finite Y] {L S D : Subgroup Y} (h : CartanInv ↥L) (hSL : I
   set D' : Subgroup L := D.subgroupOf L with hD'
   have hnorm : ∀ k : ↥L, k ∈ Subgroup.normalizer (S' : Set ↥L) ↔
       (k : Y) ∈ Subgroup.normalizer (S : Set Y) :=
-    E2.BorelLift.mem_normalizer_subgroupOf_iff hSL.1
+    mem_normalizer_subgroupOf_iff' hSL.1
   have hS'syl : IsSylowTwoOf S' ⊤ := by
     refine ⟨le_top, hSL.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hSL.1).symm, ?_⟩
     rw [← Subgroup.relIndex, Subgroup.relIndex_top_right]

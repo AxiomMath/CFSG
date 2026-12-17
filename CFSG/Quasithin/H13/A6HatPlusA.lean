@@ -24,12 +24,6 @@ section Quot
 
 variable {X O : Subgroup G}
 
-theorem subgroupOf_normal_of (hXO : X ≤ Subgroup.normalizer (O : Set G)) :
-    (O.subgroupOf X).Normal :=
-  ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact (Subgroup.mem_normalizer_iff.mp (hXO g.2) n).mp hn⟩
-
 theorem conj_mod_trivial_of_two_pow (hXO : X ≤ Subgroup.normalizer (O : Set G))
     {Zc : Subgroup G} (hZX : Zc ≤ X)
     (hZ3 : ∀ z ∈ Zc, z ^ 3 ∈ O) {s : G} (hsX : s ∈ Subgroup.normalizer (X : Set G))
@@ -37,7 +31,7 @@ theorem conj_mod_trivial_of_two_pow (hXO : X ≤ Subgroup.normalizer (O : Set G)
     {m : ℕ} (hs2 : s ^ 2 ^ m = 1)
     (hd : ∀ a ∈ X, ∃ z ∈ Zc, (s * a * s⁻¹ * a⁻¹) * z⁻¹ ∈ O) :
     ∀ a ∈ X, s * a * s⁻¹ * a⁻¹ ∈ O := by
-  have := subgroupOf_normal_of hXO
+  have := Subgroup.normal_subgroupOf_of_le_normalizer hXO
   set N := O.subgroupOf X with hN
   set E := ↥X ⧸ N
   let mk : ↥X →* E := QuotientGroup.mk' N
@@ -138,7 +132,7 @@ theorem commutator_inf_le_of_acts (hXO : X ≤ Subgroup.normalizer (O : Set G))
     (ht2 : ∀ a ∈ X, (t * t) * a * (t * t)⁻¹ * a⁻¹ ∈ O)
     (htZ : ∀ z ∈ Zc, t * z * t⁻¹ * z⁻¹ ∈ O) :
     ⁅X, S⁆ ⊓ Zc ≤ O := by
-  have := subgroupOf_normal_of hXO
+  have := Subgroup.normal_subgroupOf_of_le_normalizer hXO
   set N := O.subgroupOf X with hN
   set E := ↥X ⧸ N
   let mk : ↥X →* E := QuotientGroup.mk' N
@@ -254,7 +248,7 @@ theorem comm_mod_of_gen (hXO : X ≤ Subgroup.normalizer (O : Set G)) {N : Subgr
     (hNX : N ≤ X) (hcX : c ∈ X) (hN : ∀ n ∈ N, ∀ a ∈ X, n * a * n⁻¹ * a⁻¹ ∈ O)
     (hgen : ∀ a ∈ X, a ∈ N ∨ a * c⁻¹ ∈ N ∨ a * c ∈ N) :
     ∀ a ∈ X, ∀ b ∈ X, a * b * a⁻¹ * b⁻¹ ∈ O := by
-  have := subgroupOf_normal_of hXO
+  have := Subgroup.normal_subgroupOf_of_le_normalizer hXO
   set E := ↥X ⧸ O.subgroupOf X
   let mk : ↥X →* E := QuotientGroup.mk' _
   have hmk1 : ∀ a : ↥X, mk a = 1 ↔ (a : G) ∈ O := by

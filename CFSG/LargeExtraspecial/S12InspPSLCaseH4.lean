@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S12InspPSLCaseH3
 public import CFSG.LargeExtraspecial.S12InspPSLCaseG
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 

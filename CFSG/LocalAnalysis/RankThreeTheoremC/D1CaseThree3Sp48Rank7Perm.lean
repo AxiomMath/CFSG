@@ -40,19 +40,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC
-
-theorem exists_surjective_range_of_ker_le {A Q Y : Type*} [Group A] [Group Q] [Group Y]
-    (f : A →* Q) (ψ : A →* Y) (hψ : Function.Surjective ψ) (hker : f.ker ≤ ψ.ker) :
-    ∃ ψ' : f.range →* Y, Function.Surjective ψ' := by
-  have hf : Function.Surjective f.rangeRestrict := f.rangeRestrict_surjective
-  have hker' : f.rangeRestrict.ker ≤ ψ.ker := by rwa [MonoidHom.ker_rangeRestrict]
-  refine ⟨MonoidHom.liftOfSurjective f.rangeRestrict hf ⟨ψ, hker'⟩, fun y => ?_⟩
-  obtain ⟨a, rfl⟩ := hψ y
-  exact ⟨f.rangeRestrict a, MonoidHom.liftOfRightInverse_comp_apply _ _ _ ⟨ψ, hker'⟩ a⟩
 
 theorem not_isPGroup_two_of_card_504 {Y : Type*} [Group Y] (hcard : Nat.card Y = 504) :
     ¬ IsPGroup 2 Y := by

@@ -14,23 +14,6 @@ open Subgroup
 open CFSG.ComponentClassification.AS81.Sec2 (conjSetStab conjPermHom)
 open scoped MatrixGroups
 
-private lemma mulAut_zpow_apply_eq_self {X : Type} [Group X] {β : MulAut X} {x : X}
-    (hβ : β x = x) : ∀ z : ℤ, (β ^ z) x = x := by
-  have hpow : ∀ n : ℕ, (β ^ n) x = x := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih => rw [pow_succ, MulAut.mul_apply, hβ, ih]
-  have hinv : ∀ γ : MulAut X, γ x = x → (γ⁻¹) x = x := by
-    intro γ hγ
-    have h := congrArg (fun y => (γ⁻¹) y) hγ
-    simpa using h.symm
-  intro z
-  obtain ⟨n, hn | hn⟩ := Int.eq_nat_or_neg z
-  · rw [hn]; simpa using hpow n
-  · rw [hn, zpow_neg, zpow_natCast]
-    exact hinv _ (hpow n)
-
 theorem normSylowIn_of_odd {X : Type} [Group X] [Finite X] {D : Subgroup (MulAut X)} {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2)
     (h : ∀ S : Subgroup X, CFSG.ABGLocalTools.IsSylowOf 2 S ⊤ → ∀ α ∈ D, Odd (orderOf α) →
@@ -89,8 +72,8 @@ theorem normSylowIn_of_odd {X : Type} [Group X] [Finite X] {D : Subgroup (MulAut
       (α ^ p) ^ (Nat.gcdB (2 ^ a) p : ℤ) := by
     rw [h1, h2, ← zpow_add, hu, zpow_one]
   rw [hαeq, MulAut.mul_apply,
-    mulAut_zpow_apply_eq_self (hαp x hx),
-    mulAut_zpow_apply_eq_self (hα'fix x hx)]
+    zpow_fix_of (hαp x hx),
+    zpow_fix_of (hα'fix x hx)]
 
 private lemma subgroup_map_inv_map_conj_map {X : Type} [Group X] (K : Subgroup X) (s : X)
     (θ : MulAut X) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Four
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312U3Dick
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -141,17 +142,6 @@ theorem exists_quatPair_sl2 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
       Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [c, d, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem blockGL3_injective {K : Type} [Field K] :
-    Function.Injective (blockGL3 : GL (Fin 2) K →* GL (Fin 3) K) := by
-  rw [injective_iff_map_eq_one]
-  intro A hA
-  apply Units.ext
-  have h := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K)) hA
-  simp only [coe_blockGL3, Units.val_one] at h
-  ext i j
-  have := congrFun (congrFun h (Fin.castSucc i)) (Fin.castSucc j)
-  fin_cases i <;> fin_cases j <;> simpa [leviMat, Matrix.one_apply] using this
 
 theorem exists_quatPair_su3 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = p ^ 2) : ∃ c d : ↥(StatedSU 3 (p ^ 1) F), QuatPair c d := by

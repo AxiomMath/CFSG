@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S1422Recog
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -11,15 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.F7
 section Cards
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem card_eq_card_mul_relIndex {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card K = Nat.card H * H.relIndex K := by
-  have h1 := Subgroup.card_mul_index H
-  have h2 := Subgroup.card_mul_index K
-  have h3 := Subgroup.relIndex_mul_index h
-  have hK : K.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hK)
-  rw [h2, mul_assoc, h3, h1]
 
 omit [Finite G] in
 theorem odd_relIndex_of_le {T H K : Subgroup G} (hTH : T ≤ H) (hHK : H ≤ K)
@@ -51,22 +44,6 @@ theorem T_le_Mc (S : Setting1422 T M Y H) :
   S.T_le_H.trans S.H_le_centralizer
 
 omit [Finite G] in
-theorem le_normalizer_of_forall_conj_mem {L K : Subgroup G}
-    (h : ∀ g ∈ L, ∀ x ∈ K, g * x * g⁻¹ ∈ K) : L ≤ Subgroup.normalizer (K : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h g hg x hx, fun hx => ?_⟩
-  have := h g⁻¹ (L.inv_mem hg) _ hx
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem omegaOneCenter_comm {a b : G} (ha : a ∈ quasithinOmegaOneCenter T)
-    (hb : b ∈ quasithinOmegaOneCenter T) : a * b = b * a :=
-  (Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_center T ha).2 b
-    (quasithinOmegaOneCenter_le_center T hb).1).symm
-
-omit [Finite G] in
 theorem mem_Mc_comm {z c : G} (hz : z ∈ quasithinOmegaOneCenter T)
     (hc : c ∈ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) : c * z = z * c :=
   (Subgroup.mem_centralizer_iff.mp hc z hz).symm
@@ -74,7 +51,7 @@ theorem mem_Mc_comm {z c : G} (hz : z ∈ quasithinOmegaOneCenter T)
 omit [Finite G] in
 theorem mem_Mc_of_mem {z : G} (hz : z ∈ quasithinOmegaOneCenter T) :
     z ∈ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-  Subgroup.mem_centralizer_iff.mpr fun _ hw => (omegaOneCenter_comm hz hw).symm
+  Subgroup.mem_centralizer_iff.mpr fun _ hw => (H13.U3.s1347_Z_comm hz hw).symm
 
 omit [Finite G] in
 theorem mem_pCoreOf_Mc {z : G} (hz : z ∈ quasithinOmegaOneCenter T) (hz1 : z ≠ 1)
@@ -84,7 +61,7 @@ theorem mem_pCoreOf_Mc {z : G} (hz : z ∈ quasithinOmegaOneCenter T) (hz1 : z �
     Subgroup.zpowers_le.mpr (mem_Mc_of_mem hz)
   have hnorm : Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun g hg c hc => ?_
+    refine CFSG.le_normalizer_of_conj fun g hg c hc => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
     have hgz : g * z * g⁻¹ = z := by
       have := mem_Mc_comm hz hg
@@ -160,7 +137,7 @@ omit [Finite G] in
 theorem Mc_le_normalizer_centralizerModZ (T : Subgroup G) :
     Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ≤
       Subgroup.normalizer (centralizerModZ T : Set G) := by
-  refine le_normalizer_of_forall_conj_mem fun g hg x hx => ?_
+  refine CFSG.le_normalizer_of_conj fun g hg x hx => ?_
   obtain ⟨hxM, hxc⟩ := hx
   refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hxM) (Subgroup.inv_mem _ hg), fun q hq => ?_⟩
   have hq' : g⁻¹ * q * g ∈ pCoreOf 2 (Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) := by

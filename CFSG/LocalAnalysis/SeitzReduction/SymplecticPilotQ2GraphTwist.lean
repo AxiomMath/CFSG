@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGenera
 public import CFSG.LocalAnalysis.ComponentInitial.InvolutionFixedFourGroupTransport
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphModel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2Torus
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -20,12 +22,6 @@ variable {K : Type} [Field K]
 
 section Out
 
-theorem q2RingEquiv_eq_one (hK : Nat.card K = 2) (σ : K ≃+* K) : σ = 1 := by
-  ext x
-  rcases eq_zero_or_eq_one_of_natCard_two hK x with rfl | rfl
-  · simp
-  · simp
-
 theorem mem_inner_or_mul_dualAut_mem_inner (hK : Nat.card K = 2) {n : ℕ} (hn : 3 ≤ n)
     (α : MulAut (LinearFlag.projectiveSL n K)) :
     α ∈ (MulAut.conj : LinearFlag.projectiveSL n K →* MulAut _).range ∨
@@ -33,7 +29,7 @@ theorem mem_inner_or_mul_dualAut_mem_inner (hK : Nat.card K = 2) {n : ℕ} (hn :
         (MulAut.conj : LinearFlag.projectiveSL n K →* MulAut _).range := by
   have : Finite K := Nat.finite_of_card_ne_zero (by omega)
   obtain ⟨A, σ, ε', hε', hα⟩ := (LinearFlag.automorphism_generation (K := K) hn).2 α
-  rw [q2RingEquiv_eq_one hK σ, map_one, mul_one] at hα
+  rw [StandardType.ggOmW6dB_ringEquiv_eq_one hK σ, map_one, mul_one] at hα
   set g : SpecialLinearGroup (Fin n) K :=
     ⟨(A : Matrix (Fin n) (Fin n) K), det_eq_one_of_card_two hK A⟩ with hg
   have hgA : SpecialLinearGroup.toGL g = A := Units.ext rfl
@@ -57,11 +53,11 @@ theorem mul_inv_mem_inner_of_not_mem (hK : Nat.card K = 2) {n : ℕ} (hn : 3 ≤
         (MulAut.conj : LinearFlag.projectiveSL n K →* MulAut _).range := by
     intro γ hγ
     rcases mem_inner_or_mul_dualAut_mem_inner hK hn (MulAut.congr χ γ) with h | h
-    · exact absurd ((FixedFourGroup.congr_mem_inner_iff χ γ).1 h) hγ
+    · exact absurd ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv χ γ).1 h) hγ
     · exact h
   obtain ⟨a, ha⟩ := key α hα
   obtain ⟨b, hb⟩ := key β hβ
-  refine (FixedFourGroup.congr_mem_inner_iff χ _).1 ⟨a * b⁻¹, ?_⟩
+  refine (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv χ _).1 ⟨a * b⁻¹, ?_⟩
   rw [map_mul, map_inv, map_mul, map_inv, ha, hb]
   group
 

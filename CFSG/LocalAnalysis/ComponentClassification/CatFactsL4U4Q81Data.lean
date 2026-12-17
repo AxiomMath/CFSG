@@ -24,7 +24,7 @@ theorem Lemma47.ofType_of_isLemma46d {p f k : ℕ} (hp2 : p ≠ 2) {β : X} {tb 
   · exfalso
     have hc21 : K₂ ≤ centralizer (K₁ : Set (MBar β)) := le_centralizer_iff.mp hc12
     have hK₁c : IsComponent K₁ :=
-      Lemma47.isComponent_of_sup (GSThmB.OddQuot.lieModel_of_equiv e₁.symm hmK) hc21
+      Lemma47.isComponent_of_sup (Blueprint.LieModel.of_mulEquiv e₁.symm hmK) hc21
         (h12 ▸ hEn.isSubnormal)
     have hEc : IsComponent (layer (MBar β)) := ⟨hE, hEn.isSubnormal⟩
     have hK₁E : K₁ ≤ layer (MBar β) := h12 ▸ le_sup_left
@@ -33,7 +33,7 @@ theorem Lemma47.ofType_of_isLemma46d {p f k : ℕ} (hp2 : p ≠ 2) {β : X} {tb 
       exact Lemma47.not_four_of_mulEquiv_psl_two hp2 e₁ hmK hm
     · have hc : K₁ ≤ centralizer (K₁ : Set (MBar β)) :=
         (commutator_eq_bot_iff_le_centralizer.mp h1).trans (centralizer_le hK₁E)
-      exact Lemma47.ne_bot_of_isQuasisimple hK₁c.1
+      exact LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hK₁c.1
         (Lemma47.eq_bot_of_le_centralizer_self hK₁c.1.1 hc)
 
 namespace Standing.Setup42

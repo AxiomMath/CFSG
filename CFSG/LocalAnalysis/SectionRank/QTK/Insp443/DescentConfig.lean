@@ -304,7 +304,7 @@ theorem KConf.kConfig_bar (h : KConf K L V MK) :
           have hmem := Subgroup.mem_map_of_mem σb.symm.toMonoidHom hy
           rwa [hσbinv] at hmem
       have hQσ : Q.map σ.toMonoidHom = Q := by
-        have hmap := CFSG.Quasithin.H13.F431.AG.pCoreOf_map_injective σ.toMonoidHom
+        have hmap := ASVolI.burnsideB46_pCoreOf_map σ.toMonoidHom
           σ.injective (Qb.comap π)
         rw [hcomapσ] at hmap
         exact hmap.symm

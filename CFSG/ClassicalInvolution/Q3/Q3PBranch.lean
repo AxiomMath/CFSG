@@ -29,7 +29,7 @@ theorem IndepTriple3.bootData3 {Ω : Set (Subgroup G)} (h : IndepTriple3 Ω) : B
   obtain ⟨K, z, hmem, hcomm, hA, hcard⟩ := h
   refine ⟨K 0, z 0, Subgroup.closure (Set.range z), (hmem 0).1, (hmem 0).2, hA, hcard,
     Subgroup.subset_closure ⟨0, rfl⟩, ?_⟩
-  have h0 : K 0 ≤ Subgroup.centralizer ({z 0} : Set G) := isSubnormal_le (hmem 0).2.subnormal
+  have h0 : K 0 ≤ Subgroup.centralizer ({z 0} : Set G) := IsSubnormal.le (hmem 0).2.subnormal
   have hz : ∀ i, z i ∈ Subgroup.centralizer (K 0 : Set G) := by
     intro i
     rw [Subgroup.mem_centralizer_iff]
@@ -155,3 +155,15 @@ theorem cit3LargeWeak_of_pieces (hd : SmallDisconnected3) (hb3 : BootTriple3)
 end Branches
 
 end CFSG.ClassicalInvolution.Q3
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3V.Chain3
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G]
+
+public theorem conjInvariant_conjClass3 (K₀ : Subgroup G) : ConjInvariant (conjClass3 K₀) := by
+  rintro n _ ⟨g, rfl⟩
+  exact ⟨n * g, conjSub_mul n g K₀⟩
+
+end CFSG.ClassicalInvolution.Q3.Q3V.Chain3

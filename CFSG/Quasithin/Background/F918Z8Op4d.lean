@@ -24,16 +24,6 @@ theorem opq4d_exists_mulEquiv_suzukiMatrixGroup {X : Type} [Group X] {n : ℕ} (
     (CFSG.LieType.BorelTits.suzukiGroup_eq_glaSzGroup a K)).trans
       ((glaSzEquivNative a ha hK).trans (suzukiCoverNativeEquiv a)))⟩⟩
 
-theorem opq4d_card_suzukiMatrixGroup {m : ℕ} (hm : 0 < m) :
-    Nat.card (SuzukiMatrixGroup m) =
-      ((2 ^ (2 * m + 1)) ^ 2 + 1) * (2 ^ (2 * m + 1)) ^ 2 * (2 ^ (2 * m + 1) - 1) := by
-  let K := BinaryGaloisField (2 * m + 1)
-  let pi : K ≃+* K := iterateFrobeniusEquiv K 2 (m + 1)
-  have hpi : ∀ x : K, pi x = x ^ (2 ^ (m + 1)) := fun x =>
-    iterateFrobeniusEquiv_def K 2 (m + 1) x
-  rcases External.huppert_blackburn_XI_3_3 m hm pi hpi with ⟨_, _, _, _, _, _, hcard, _⟩
-  exact hcard
-
 theorem opq4d_ppd {q p : ℕ} (hq : 1 ≤ q) (hp : p.Prime) (hp2 : p ≠ 2) (h : p ∣ q ^ 2 + 1) :
     p ∣ q ^ 4 - 1 ∧ ∀ k, 0 < k → k < 4 → ¬ p ∣ q ^ k - 1 := by
   have hsq : (q : ZMod p) ^ 2 + 1 = 0 := by

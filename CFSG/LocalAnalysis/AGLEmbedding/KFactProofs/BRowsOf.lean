@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SporCaseThreeGen
 public import CFSG.RankThree.OddKernel.SporadicKernelRestrictionB
 public import CFSG.RankThree.PartOne.SPOR.OuterB
 public import CFSG.Foundations.FactPrime
+import CFSG.Shared.Monster.Existence.DLevelRank
 
 public section
 
@@ -22,10 +23,10 @@ section
 
 theorem card_B_carrier :
     Nat.card (NativeSporadic.Carrier .B) = 4154781481226426191177580544000000 :=
-  CFSG.RankThree.OddKernel.card_B_eq
+  ComponentClassification.CatLeaf.card_nativeB'
 
 theorem card_B_pos : 2 < Nat.card NativeSporadic.B := by
-  rw [CFSG.RankThree.OddKernel.card_B_eq]
+  rw [ComponentClassification.CatLeaf.card_nativeB']
   norm_num
 
 local instance finite_carrier_B_rows : Finite (NativeSporadic.Carrier .B) :=

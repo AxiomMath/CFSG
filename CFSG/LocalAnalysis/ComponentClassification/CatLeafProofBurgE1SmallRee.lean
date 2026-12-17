@@ -20,7 +20,7 @@ theorem trace_conj_units_map_entrywiseHom
         ((g * Units.map (entrywiseHom σ.toRingHom) y * g⁻¹ : ModGL τ L) :
           Module.End L (RootModule τ L)) =
       σ (LinearMap.trace L (RootModule τ L) (y : Module.End L (RootModule τ L))) := by
-  rw [Units.val_mul, Units.val_mul, LinearMap.trace_conj, units_map_entrywiseHom_eq_baseChangeGL,
+  rw [Units.val_mul, Units.val_mul, LinearMap.trace_conj, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     RankThree.Chevalley.trace_baseChangeGL]
   rfl
 
@@ -134,7 +134,7 @@ theorem eq_one_of_fixes_fixedSubgroup_conj_smallReeH
     exact h1.symm
   have hle : Subgroup.zpowers (⟨g, hgC⟩ : fixedSubgroup (MulAut.conj h₀)) ≤
       pPrimeCore 2 (fixedSubgroup (MulAut.conj h₀)) :=
-    le_pPrimeCore_of_normal_coprime (Subgroup.normal_of_le_center (Subgroup.zpowers_le.2 hgZ))
+    LocalAnalysis.ComponentInitial.le_pPrimeCore (Subgroup.normal_of_le_center (Subgroup.zpowers_le.2 hgZ))
       (by rw [Nat.card_zpowers]; exact Nat.coprime_two_left.2 hgodd)
   rw [hO, le_bot_iff, Subgroup.zpowers_eq_bot] at hle
   have hg1 : g = 1 := by

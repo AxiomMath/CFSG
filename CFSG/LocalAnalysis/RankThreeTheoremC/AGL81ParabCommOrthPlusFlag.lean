@@ -164,9 +164,9 @@ theorem exists_stab_X_not_stab_Xstar (hr : 3 ≤ r) :
   refine ⟨rpElt (Sum.inl i₀) (Sum.inl j₀) (1 : K), eichler_mem_elementaryGroup _ _ _, ?_, ?_⟩
   · have hle : ∀ v ∈ flag r K r, rpElt (Sum.inl i₀) (Sum.inl j₀) (1 : K) v ∈ flag r K r := by
       intro v hv
-      obtain ⟨hv1, -⟩ := mem_flag_iff_coord.1 hv
+      obtain ⟨hv1, -⟩ := OrthogonalSplit.mem_flag.1 hv
       rw [rpElt_apply hij]
-      refine mem_flag_iff_coord.2 ⟨fun k => ?_, fun k hk => absurd k.2 (by omega)⟩
+      refine OrthogonalSplit.mem_flag.2 ⟨fun k => ?_, fun k hk => absurd k.2 (by omega)⟩
       simp [hv1 k, hv1 i₀]
     refine Submodule.eq_of_le_of_finrank_eq ?_ ?_
     · rintro _ ⟨v, hv, rfl⟩
@@ -232,7 +232,7 @@ theorem flag_top_ne_Xstar (hr : 3 ≤ r) :
     have : (Sum.inr k : Fin r ⊕ Fin r) ≠ Sum.inr (⟨r - 1, by omega⟩ : Fin r) := by simpa using hk
     simp [Pi.single_eq_of_ne this]
   rw [← h] at hf
-  have := (mem_flag_iff_coord.1 hf).1 ⟨r - 1, by omega⟩
+  have := (OrthogonalSplit.mem_flag.1 hf).1 ⟨r - 1, by omega⟩
   simp at this
 
 theorem smul_flag_eq (hr : 3 ≤ r) {D : Finset ℕ} (hD : ∀ d ∈ D, 1 ≤ d ∧ d ≤ r)

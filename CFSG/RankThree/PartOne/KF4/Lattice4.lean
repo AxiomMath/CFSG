@@ -24,7 +24,7 @@ theorem f4W4_eq_wordProd : f4W4 = (coxeterSystem Tag.F4).wordProd
 
 theorem weylMatrix_f4W4 : weylMatrix f4W4 = f4W4Mat := by
   rw [f4W4_eq_wordProd]
-  exact weylMatrix_wordProd_of' (by decide +kernel)
+  exact Lattice.weylMatrix_wordProd_of (by decide +kernel)
 
 theorem f4W4_smul (x : Fin Tag.F4.rank → ℤ) : f4W4 • x = f4W4Mat *ᵥ x := by
   rw [← weylMatrix_mulVec, weylMatrix_f4W4]

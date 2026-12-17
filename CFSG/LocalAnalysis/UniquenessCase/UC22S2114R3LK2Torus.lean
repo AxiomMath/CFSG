@@ -12,6 +12,9 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SigmaRankThree13
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section21.ProofsNine
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightPrelim
 import CFSG.ClassicalGroups.SpecialLinear.DiagonalTorusRank
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -47,8 +50,8 @@ theorem exists_mulEquiv_sl4_of_isL4 (hGA : CFSG.Open.GriessAllModelsStatement) {
     ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = 2 ^ n ∧
       Nonempty (Bar2 L ≃* SpecialLinearGroup (Fin 4) K) := by
   obtain ⟨eI⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 (center_bar2_eq_bot_of_isL4 hGA hL hX hn)
-  obtain ⟨K, _, _, hK, ⟨e₁⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hX
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  obtain ⟨K, _, _, hK, ⟨e₁⟩⟩ := ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hX
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   exact ⟨K, inferInstance, inferInstance, hK,
     ⟨eI.symm.trans (e₁.trans (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSLFourEquivSL K))⟩⟩
 
@@ -63,12 +66,12 @@ theorem s21_14R3LK2_dataOfSetup_of_datum
   exfalso
   set D := PartTwo.Three.dataOfSetup hS S with hD
   obtain ⟨K, _, _, hK, ⟨e₀⟩⟩ := exists_mulEquiv_sl4_of_isL4 hGA hL hX (by omega)
-  have : CharP K 2 := uc22pwlie_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h1 : 2 ^ f - 1 ≠ 1 := by
     have : 2 ^ 3 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf3
     omega
   obtain ⟨s, hs, hsd⟩ := Nat.exists_prime_and_dvd h1
-  have hs7 : 7 ≤ s := uc22s218u_seven_le hfo hs hsd
+  have hs7 : 7 ≤ s := seven_le_of_prime_dvd_two_pow_sub_one hfo hs hsd
   have hs2 : s ≠ 2 := by omega
   have hLM : L ≤ D.M := hL.1.le
   have hrank : 3 ≤ CFSG.Open.pRank s D.M := by
@@ -89,7 +92,7 @@ theorem s21_14R3LK2_dataOfSetup_of_datum
   have hTL : D.T ≤ normalizer (L : Set G) := D.sylowM.le.trans hML
   have hTS : IsSylowOf 2 (D.T ⊓ L) L := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact uc22p2214_isSylowOf_inf D.sylowM hL.1
+    exact ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1
   obtain ⟨P, hP⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.LinearFlag.exists_sylow_unitriangular (K := K) 2 (n := 4)
       (by norm_num)

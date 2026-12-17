@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.Mason73.Fusion42
 public import CFSG.LocalAnalysis.Mason73.Model43
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -72,7 +73,7 @@ theorem mem_T1T_of_mem_commutator [IsSimpleGroup G] (hn : 3 ≤ n) {ι : L4Model
     g ∈ T1T (n := n) (by omega) := by
   have hS' : IsSylowOf 2 ι.range ⊤ := by
     rw [hS]
-    exact GHarris.isSylowOf_top S
+    exact CGT.Higman76.isSylowOf_coe_sylow S
   have key : ∀ a : L4Model n, a⁻¹ * g ∈ T1T (n := n) (by omega) →
       ι a ∈
         ⁅centralizer {ι (zT (n := n) (by omega))}, centralizer {ι (zT (n := n) (by omega))}⁆ := by
@@ -138,14 +139,14 @@ theorem w1T_not_mem_commutator_commutator [IsSimpleGroup G] (hn : 3 ≤ n) {ι :
         ⁅centralizer {ι (zT (n := n) (by omega))}, centralizer {ι (zT (n := n) (by omega))}⁆⁆ := by
   have hS' : IsSylowOf 2 ι.range ⊤ := by
     rw [hS]
-    exact GHarris.isSylowOf_top S
+    exact CGT.Higman76.isSylowOf_coe_sylow S
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set C := centralizer {ι (zT (n := n) (by omega))} with hCdef
   have hw := (fusionPattern hn hι S hS).2.2.2.2.2
   have hsyl : IsSylowOf 2 ((T1T (n := n) (by omega)).map ι) ⁅C, C⁆ := by
     refine isSylowOf_map_of_mem_iff hn hS' (commutator_le_self C) ?_ (lemma43_one hn hι S hS)
     have h := le_normalizer_map_subtype_derivedSeries C 1
-    rwa [Subgroup.derivedSeries_one, map_subtype_commutator] at h
+    rwa [Subgroup.derivedSeries_one, map_commutator_subtype] at h
   have hindex : Nat.Coprime 2 (((T1T (n := n) (by omega)).map ι).relIndex ⁅C, C⁆) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 (isSylowOf_iff.1 hsyl).2.2
   refine CFSG.Quasithin.generalized_thompson_transfer_two_subgroup
@@ -177,7 +178,7 @@ theorem T2T_le_comap_derivedSeries [IsSimpleGroup G] (hn : 3 ≤ n) {ι : L4Mode
       (centralizer {ι (zT (n := n) (by omega))}).subtype).comap ι := by
   have hS' : IsSylowOf 2 ι.range ⊤ := by
     rw [hS]
-    exact GHarris.isSylowOf_top S
+    exact CGT.Higman76.isSylowOf_coe_sylow S
   set C := centralizer {ι (zT (n := n) (by omega))} with hCdef
   have hC : ι.range ≤ C := range_le_centralizer_zT (by omega) ι
   obtain ⟨hzx, -⟩ := fusionPattern hn hι S hS
@@ -265,7 +266,7 @@ theorem isSylowOf_T2T [IsSimpleGroup G] (hn : 3 ≤ n) {ι : L4Model n →* G}
         (centralizer {ι (zT (n := n) (by omega))}).subtype) := by
   have hS' : IsSylowOf 2 ι.range ⊤ := by
     rw [hS]
-    exact GHarris.isSylowOf_top S
+    exact CGT.Higman76.isSylowOf_coe_sylow S
   exact isSylowOf_map_of_mem_iff hn hS' (map_subtype_le _)
     (le_normalizer_map_subtype_derivedSeries _ m) (lemma43 hn hι S hS hu hm)
 

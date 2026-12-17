@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S8Gamma
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -22,8 +23,8 @@ theorem PA5.comm_mem_J (hb : PAB G L t E W z) (a : PA5 L t E z) {c c' : G} (h1 :
   obtain ⟨v, hv, x, hx, rfl⟩ := PA5.cent_decomp hb a h1 h2
   obtain ⟨v', hv', x', hx', rfl⟩ := PA5.cent_decomp hb a h1' h2'
   have hcx : ∀ y ∈ Vsub t a.ub, ∀ x ∈ a.Abar, y * x = x * y := fun y hy x hx =>
-    (commute_Vsub (PA5.Abar_comm_t hb a hx) (PA5.Abar_comm_ub hb a hx) y hy).symm
-  rw [comm_mul_mul (hcx v hv x hx) (hcx v hv x' hx') (hcx v' hv' x hx) (hcx v' hv' x' hx')]
+    (commute_Vsub (PA5.Abar_comm_t hb a hx) (s6_Abar_comm_ub hb a hx) y hy).symm
+  rw [commutatorElement_mul_mul_eq_mul (hcx v hv x hx) (hcx v hv x' hx') (hcx v' hv' x hx) (hcx v' hv' x' hx')]
   have h1 : ⁅v, v'⁆ = 1 := by
     rw [commutatorElement_eq_one_iff_mul_comm]
     exact Vsub_comm (PA5.t_ub a hb) hv hv'

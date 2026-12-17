@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.J3Local.Check
 public import CFSG.Certificates.Kernel.J3LocalSound
 public import Certificates.Kernel.Sporadic.J3K.Final
+import CFSG.Shared.Certificates.Kernel.J3Local.Seeds
 
 public section
 
@@ -12,14 +13,6 @@ namespace CertificateChecks.KernelJ3L
 
 open CFSG.KC.J3Loc CFSG.SectionRank.Native CFSG.RankThree.Asc83Table.Native CFSG.Blueprint
 open CertificateChecks.KernelSpor.J3K
-
-theorem j3A : (ops2 80).decode NativeSporadic.J3Seed1 = CFSG.KC.Co1F2.unpackR 80 JA.M := by
-  rw [JA.eq]
-  exact CFSG.KC.Co1F2.bind_sound JA.bind
-
-theorem j3B : (ops2 80).decode NativeSporadic.J3Seed2 = CFSG.KC.Co1F2.unpackR 80 JB.M := by
-  rw [JB.eq]
-  exact CFSG.KC.Co1F2.bind_sound JB.bind
 
 theorem pts_eq : (CFSG.Sporadic.J3.Native.j3Data ()).pts = PTS := by
   unfold CFSG.Sporadic.J3.Native.Data.pts CFSG.Sporadic.J3.Native.Data.colsA

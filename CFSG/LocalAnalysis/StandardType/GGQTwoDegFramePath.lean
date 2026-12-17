@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.SwapCommute
 import CFSG.ClassicalInvolution.Generic.TypeA
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -97,7 +99,7 @@ private theorem qTwoDegFrame_path_aux {Ω : Type*} [DecidableEq Ω] :
             exact Equiv.swap_apply_of_ne_of_ne hx hx2
       exact hnc hdisj'.commute
     have htne : t j = Equiv.swap (p j) (t j (p j)) :=
-      CFSG.ClassicalInvolution.Generic.swap_eq_swap_of_moved htj_swap htpj
+      HardMathSupport.RichardWeiss.ExceptionalClosure.AutSym.eq_swap_of_isSwap htj_swap htpj
     let d : Ω := t j (p j)
     let p' : ℕ → Ω := Function.update p (j + 1) d
     have hp'_d : p' (j + 1) = d := by simp [p']

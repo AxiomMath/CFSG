@@ -5,6 +5,8 @@ public import CFSG.Sporadic.Co2Schreier.FullAut
 public import CFSG.Sporadic.Co1.Module.TwoB
 public import CFSG.Sporadic.Schreier.Co1OddInner
 public import CFSG.Sporadic.Schreier.Co1OddTransport
+import Certificates.Kernel.Co1M.R10070
+import CFSG.Shared.Sporadic.Co1.Module.InvAssemble
 
 public section
 
@@ -35,18 +37,12 @@ theorem co1_rows1520_ne_one :
   rw [h3] at h4
   norm_num at h4
 
-theorem not_isPGroup_centralizer_of_odd {G : Type*} [Group G] {t s : G} (hc : s * t = t * s)
-    {m : ℕ} (hm : Odd m) (hs : s ^ m = 1) (h1 : s ≠ 1) :
-    ¬ IsPGroup 2 ↥(centralizer ({t} : Set G)) :=
-  not_isPGroup_of_pow (g := (⟨s, mem_centralizer_singleton_iff.mpr hc⟩ : centralizer {t})) hm
-    (Subtype.ext (by simp [hs])) (fun h => h1 (congrArg Subtype.val h))
-
 theorem co1_cent_aCo1_not_isPGroup
     : ¬ IsPGroup 2 ↥(centralizer ({aCo1} : Set NativeSporadic.Co1)) := by
   have hs : matHom (co1GAEquiv.symm ⟨((OddAC.acElt 8 : stabH) : GL24),
       stabH_le_GA (OddAC.acElt 8).2⟩) = rowsMatrix 24 (Native.oddReg Native.oddACRegs 8) :=
     (matHom_symm _).trans (OddAC.coe_acElt 8)
-  refine not_isPGroup_centralizer_of_odd
+  refine E2.not_isPGroup_of_odd_commute
     (commute_of_rows matHom_injective hs matHom_aCo1 OddAC.ac_facts.2.2.2.2.1) (m := 15)
     (by decide) (pow_eq_one_of_rows matHom_injective hs OddAC.ac_facts.2.2.2.2.2.1) ?_
   intro h
@@ -61,12 +57,12 @@ theorem co1_cent_cCo1_not_isPGroup
       stabH_le_GA (OddAC.acElt 20).2⟩) = rowsMatrix 24 (Native.oddReg Native.oddACRegs 20) :=
     (matHom_symm _).trans (OddAC.coe_acElt 20)
   rcases co1_rows1520_ne_one with h15 | h20
-  · refine not_isPGroup_centralizer_of_odd (commute_of_rows matHom_injective hs15 matHom_cCo1
+  · refine E2.not_isPGroup_of_odd_commute (commute_of_rows matHom_injective hs15 matHom_cCo1
       OddAC.ac_facts.2.2.2.2.2.2.2.2.1) (m := 3) (by decide)
       (pow_eq_one_of_rows matHom_injective hs15 OddAC.ac_facts.2.2.2.2.2.2.2.2.2.2.1) ?_
     intro h
     exact h15 (by rw [← hs15, h, map_one])
-  · refine not_isPGroup_centralizer_of_odd (commute_of_rows matHom_injective hs20 matHom_cCo1
+  · refine E2.not_isPGroup_of_odd_commute (commute_of_rows matHom_injective hs20 matHom_cCo1
       OddAC.ac_facts.2.2.2.2.2.2.2.2.2.1) (m := 3) (by decide)
       (pow_eq_one_of_rows matHom_injective hs20 OddAC.ac_facts.2.2.2.2.2.2.2.2.2.2.2) ?_
     intro h
@@ -78,14 +74,14 @@ theorem co1_cent_sBc_not_isPGroup
     intro h
     apply OddB.prod_pow_ne (i := 9) (j := 19) (by simp) (by simp) OddB.b_facts.2.2.2.2.2.2.1
     rw [h, one_mul, show (15 : ℕ) = 3 * 5 by norm_num, pow_mul, OddB.bElt_nineteen_pow, one_pow]
-  exact not_isPGroup_centralizer_of_odd
+  exact E2.not_isPGroup_of_odd_commute
     (mem_centralizer_singleton_iff.mp (OddB.bElt_mem_cent (by simp))) (m := 3) (by decide)
     OddB.bElt_nine_pow hne
 
 theorem co1_centralizer_not_isPGroup
     : ∀ x : NativeSporadic.Co1, orderOf x = 2 →
       ¬ IsPGroup 2 ↥(centralizer ({x} : Set NativeSporadic.Co1)) := by
-  obtain ⟨sA, sB, sC, hrep, hcls⟩ := CFSG.Monster.GMS.co1_involution_classes
+  obtain ⟨sA, sB, sC, hrep, hcls⟩ := Monster.GMS.S365.co1_classes
   obtain ⟨-, -, -, hfA, hfB, hfC, -, hqB, hqC, -⟩ := hrep
   have hinv := @CFSG.Monster.GMS.co1Inv_isConj_invariants
   have fixEq : ∀ s : NativeSporadic.Co1,
@@ -115,7 +111,7 @@ theorem co1_centralizer_not_isPGroup
     · exact h
   have hB : IsConj TwoB.sBc sB := by
     have ho : orderOf TwoB.sBc = 2 := by
-      obtain ⟨-, -, ho, -⟩ := repOK_facts repOK_B
+      obtain ⟨-, -, ho, -⟩ := repOK_facts CertificateChecks.KernelCo1M.repOK_B70
       exact orderOf_eq_of_orderIs TwoB.matHom_sBc (by norm_num) ho
     rcases hcls TwoB.sBc ho with h | h | h
     · exfalso

@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
 public import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.LocalAnalysis.RankThreeEvenClassification.InvolutionLocal
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -92,9 +94,9 @@ theorem exists_elemAbelian_le_centralizer [Finite Y] (hφ : Function.Surjective 
   have hcent : ∀ x ∈ Fp, x * u = u * x := by
     intro x hx
     have hc : ⁅u, x⁆ ∈ Subgroup.center Y :=
-      hker (commutatorElement_mem_ker φ (huD _ hx.1))
+      hker (commutator_mem_ker φ (huD _ hx.1))
     have hc2 : ⁅u, x⁆ ^ 2 = 1 := by
-      have h := CFSG.SectionRank.OddCover.commutatorElement_mul_left_of_mem_center
+      have h := commutatorElement_mul_left_of_mem_center
         (a := u) hc
       rw [← pow_two, hu, commutatorElement_one_left] at h
       rw [pow_two]
@@ -104,11 +106,11 @@ theorem exists_elemAbelian_le_centralizer [Finite Y] (hφ : Function.Surjective 
       induction j with
       | zero => rw [pow_zero, pow_zero, commutatorElement_one_right]
       | succ j ih =>
-        rw [pow_succ, CFSG.SectionRank.OddCover.commutatorElement_mul_right_of_mem_center hc,
+        rw [pow_succ, commutatorElement_mul_right_of_mem_center hc,
           ih, pow_succ]
     have hcp : ⁅u, x⁆ ^ p = 1 := by
       rw [← hcpow p, hx.2, commutatorElement_one_right]
-    have h1 := eq_one_of_sq_eq_one_of_pow_eq_one (hp.odd_of_ne_two hp2) hc2 hcp
+    have h1 := StandardType.TableBExc.eq_one_of_sq_of_pow_odd (hp.odd_of_ne_two hp2) hc2 hcp
     exact (commutatorElement_eq_one_iff_mul_comm.mp h1).symm
   refine ⟨V, hVFp.trans hFpF, ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => (hVFp hx).2⟩, ?_, ?_⟩
   · exact hF _ (hFpF (hVFp a.2)) _ (hFpF (hVFp b.2))

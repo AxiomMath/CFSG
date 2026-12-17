@@ -19,7 +19,7 @@ theorem commV_conjClosure_eq_top (hV : ∀ v : V, v ^ 2 = 1) (cfg : EndCfg4 G T 
   · exfalso
     apply hne
     rw [eq_bot_iff, ← h]
-    exact CGT6.commV_mono CGT6.le_conjClosure
+    exact GroupTheory.commV_mono_g7m CGT6.le_conjClosure
   · exact h
 
 theorem fix_conjClosure_trivial (hV : ∀ v : V, v ^ 2 = 1) (cfg : EndCfg4 G T Y) :
@@ -35,7 +35,7 @@ theorem fix_conjClosure_trivial (hV : ∀ v : V, v ^ 2 = 1) (cfg : EndCfg4 G T Y
   · exfalso
     apply hne
     rw [eq_bot_iff]
-    refine (CGT6.commV_mono (CGT6.le_conjClosure (Y := Y) (Xt := G))).trans ?_
+    refine (GroupTheory.commV_mono_g7m (CGT6.le_conjClosure (Y := Y) (Xt := G))).trans ?_
     refine (Subgroup.closure_le _).mpr ?_
     rintro _ ⟨x, hx, v, rfl⟩
     have hv : v ∈ fixV (CGT6.conjClosure Y G) := by rw [h]; exact Subgroup.mem_top v

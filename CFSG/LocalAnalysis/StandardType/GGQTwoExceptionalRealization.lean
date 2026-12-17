@@ -35,7 +35,7 @@ theorem exceptionalImage_facts {G : Type} [Group G] {Bs L : Subgroup G} {p : ℕ
   let E := (ggBeta L θ hN).range
   let c : adjointGroup τ K →* MulAut (adjointGroup τ K) := MulAut.conj
   have hc : Function.Injective c :=
-    mulAut_conj_injective (CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
+    conj_injective_of_center_bot (CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
       (τ := τ) (K := K))
   have hE : IsElemAbelian p E :=
     isElemAbelian_range (fun a b => hBs.1.is_comm.comm a b)
@@ -191,7 +191,7 @@ theorem actual_beta_image_of_marking {G : Type} [Group G] [Finite G] {p : ℕ}
     CFSG.LocalAnalysis.GLTheoremA.K155X.excUntw_chev_transport
       (Q := fun (R : Type) [Group R] (I _ : Set (MulAut R)) =>
         I ⊆ (MulAut.conj : R →* MulAut R).range)
-      (chevIDImage_subset_inn_of_subsingleton (A := τ.cartan) (K := K)
+      (GGQ2Frame.ExcPlacement.chevIDImage_subset_inn_of_field_two (A := τ.cartan) (K := K)
         (LargeEvenChevH τ.cartan K false))
   let eR := centerQuotEquivOfBot (center_adjointGroup_eq_bot (τ := τ) (K := K))
   let θadj : L ⧸ Subgroup.center L ≃* adjointGroup τ K := θ.trans eR

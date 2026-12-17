@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -174,7 +175,7 @@ theorem exists_conj_eq_of_mem_plane
       h₀ * a₀ * h₀⁻¹ ∉ gmsA L T := by
     by_contra hall
     push Not at hall
-    exact hnot fun h hh => mem_normalizer_of_conj_mem_of_finite fun a ha => hall h hh a ha
+    exact hnot fun h hh => mem_normalizer_of_forall_conj_mem fun a ha => hall h hh a ha
   have hh₀f : h₀ * f * h₀⁻¹ = f := by
     rw [mem_centralizer_singleton_iff.mp hh₀]
     group
@@ -214,7 +215,7 @@ theorem card_R : Nat.card R = 2 ^ 11 := by
       exact ⟨x, hx, hxc⟩)
     (fun a ha b hb => by
       rw [← hM.ker _ (mul_mem (inv_mem ha) hb), hM.mul _ (inv_mem ha) _ hb, hM.μ_inv ha]
-      exact ⟨fun h => by rw [h]; exact Nat.xor_self _, RuQCode.nat_eq_of_xor_eq_zero⟩)
+      exact ⟨fun h => by rw [h]; exact Nat.xor_self _, Nat.eq_of_xor_eq_zero⟩)
   rw [List.length_range, hM.card_gmsA] at h
   rw [h]
   norm_num
@@ -266,7 +267,7 @@ theorem card_centralizer_inf_eq
     obtain ⟨hgf, hgf₁⟩ := mem_inf.mp hg
     have hcf : g * f * g⁻¹ = f := by rw [mem_centralizer_singleton_iff.mp hgf]; group
     have hcf₁ : g * f₁ * g⁻¹ = f₁ := by rw [mem_centralizer_singleton_iff.mp hgf₁]; group
-    refine mem_normalizer_of_conj_mem_of_finite fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨hxA, hxl⟩ := (hF₁ x).mp hx
     have hcases : x = 1 ∨ x = f ∨ x = f₁ ∨ x = f * f₁ := by
       simp only [hl, List.mem_cons, List.not_mem_nil, or_false] at hxl
@@ -431,7 +432,7 @@ theorem mem_J_iff_of_mem_centralizer
   · rintro ⟨-, hc⟩
     refine (hJ h).mpr ⟨?_, hc⟩
     have hhA : h ∈ normalizer (gmsA L T : Set G) := by
-      refine mem_normalizer_of_conj_mem_of_finite fun a ha => ?_
+      refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
       rcases hc a (hAX ha) with h1 | h1
       · rw [show h * a * h⁻¹ = (h * a * h⁻¹ * a⁻¹) * a by group, h1, one_mul]
         exact ha

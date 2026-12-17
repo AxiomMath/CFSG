@@ -48,20 +48,6 @@ theorem eq_of_isSubnormal_of_isSimpleGroup {F I : Subgroup G} [IsSimpleGroup ↥
 
 variable [Finite G]
 
-theorem not_coprime_card_of_glaPComponent {p : ℕ} (hp : p.Prime) {X J : Subgroup G}
-    (hJ : GLAPComponent p X J) : ¬ Nat.Coprime p (Nat.card J) := by
-  intro hcop
-  have hnt : Nontrivial (PQuot p J) :=
-    isQuasisimple_nontrivial (isQuasisimple_pQuot_of_glaPComponent hp hJ)
-  have htop : GLAPPrimeCore p ↥J = ⊤ := by
-    refine eq_top_iff.2 (le_sSup ⟨inferInstance, ?_⟩)
-    rwa [Subgroup.card_top]
-  have hss : Subsingleton (PQuot p J) := by
-    unfold PQuot
-    rw [QuotientGroup.subsingleton_iff]
-    exact htop
-  exact (not_subsingleton_iff_nontrivial.2 hnt) hss
-
 theorem nontrivial_of_glaPComponent {p : ℕ} (hp : p.Prime) {X J : Subgroup G}
     (hJ : GLAPComponent p X J) : Nontrivial ↥J := by
   by_contra h
@@ -75,7 +61,7 @@ theorem nonempty_pSimple_equiv {p : ℕ} (hp : p.Prime) {X J : Subgroup G}
     (hS : Subgroup.center S = ⊥) (e : ↥J ≃* S) : Nonempty (PSimple p J ≃* S) := by
   have : IsSimpleGroup ↥J := e.isSimpleGroup
   have hnt : Nontrivial (PQuot p J) :=
-    isQuasisimple_nontrivial (isQuasisimple_pQuot_of_glaPComponent hp hJ)
+    ComponentClassification.Quasisimple.nontrivial (isQuasisimple_pQuot_of_glaPComponent hp hJ)
   have hcore : GLAPPrimeCore p ↥J = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (GLAPPrimeCore p ↥J) with h | h
     · exact h

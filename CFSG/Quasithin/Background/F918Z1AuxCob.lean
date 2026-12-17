@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F918Z1Aux
 public import CFSG.Quasithin.Background.F918Z1AuxMat
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
 
 public section
 

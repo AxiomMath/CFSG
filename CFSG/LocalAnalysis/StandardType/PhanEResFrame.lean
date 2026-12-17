@@ -319,7 +319,7 @@ theorem exists_frame (_hred : D.divisible = ∅)
       iSup₂_le fun i hi => rankOne_le_leviM (hIJ hi)
     have hmm : k • ((g : K) : K ⧸ borel D H) ∈ residue (cs) (stdδ hct) J a := by
       rw [hk_eq]
-      exact hres0 ▸ mk_mul_mem_residue_of_mem_leviM hct hext g (hleviM_mono hm')
+      exact hres0 ▸ hmbRP_mem_residue_of_mem_leviM hct hext g (hleviM_mono hm')
     have hresJ : residue (cs) (stdδ hct) J (k • ((g : K) : K ⧸ borel D H)) =
         residue (cs) (stdδ hct) J a := residue_eq_of_mem hB hmm
     have hresproj_k : resProj (cs) (stdδ hct) J a (k • y) =

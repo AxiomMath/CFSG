@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotCatCovers
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatOdd
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -42,7 +44,7 @@ section Orders
 theorem card_of_lieModel_E7_two_bounds {D : Type} [Group D] {n f : ℕ}
     (h : LieModel D .E7 n 2 f) : 1 ≤ f ∧ ∃ A : ℕ, 1 ≤ A ∧ A < (2 ^ f) ^ 70 ∧
       Nat.card D = (2 ^ f) ^ 63 * A := by
-  have hf : 1 ≤ f := (F4Pilot.statedLieAdmissible_of_lieModel h).2.1
+  have hf : 1 ≤ f := (LieModel.admissible h).2.1
   refine ⟨hf, _, ?_, ?_, (card_of_lieModel_E7_two h).trans (ordE7_two_pow_eq hf)⟩
   all_goals
     set q := 2 ^ f with hq
@@ -127,7 +129,7 @@ theorem catE7Alternating : CatE7Alternating := by
     rw [hσ1, orderOf_one] at hσ
     exact absurd hσ (by norm_num)
   have hPC : ProperFixedComponent σ P :=
-    ⟨hσσ, hPF, hPsub ▸ LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD, hPne⟩
+    ⟨hσσ, hPF, hPsub ▸ GH74.E2.isPComponent_two_of_component hD, hPne⟩
   have hcardP : Nat.card P = Nat.card D :=
     card_map_of_injective (fixedSubgroup σ).subtype_injective
   have hdvdS : Nat.card D ∣ Nat.card S := hcardP ▸ card_subgroup_dvd_card P
@@ -147,7 +149,7 @@ theorem catE7Alternating : CatE7Alternating := by
     have hsD : IsSimpleGroup D := isSimpleGroup_of_lieModel_E7 hD7
     have hsL : IsSimpleGroup L := eLD.isSimpleGroup
     have hqL : IsQuasisimple L := (LocalAnalysis.ComponentInitial.isQuasisimple_congr eLD).2 hD.1
-    have hZL : center L = ⊥ := F4Pilot.center_eq_bot_of_isQuasisimple hqL hsL
+    have hZL : center L = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hqL hsL
     obtain ⟨-, ⟨eZ⟩⟩ := hPC.fusionZStar_equiv_of_quasisimple hqL
     let eP : P ⧸ Open.fusionZStar P ≃* D :=
       (eZ.trans ((QuotientGroup.quotientMulEquivOfEq hZL).trans QuotientGroup.quotientBot)).trans
@@ -170,7 +172,7 @@ theorem catE7OddLie_of_inputs (hGLS : GLS3OddLieAutComponentsInput) (hX : E7NotO
   have hZD : center D = ⊥ := center_eq_bot_of_lieModel_E7 hD.1 hD7
   rcases hGLS S t n p e hp hp2 hadm hm σ hσ D hD with ⟨τ', n', f', hadm', hm'⟩ | ⟨-, -, -, hL⟩
   · exact hX D f hD7 ⟨τ', n', p, f', hp, hp2, hadm',
-      LieType.CurtisTits.lieModel_of_mulEquiv (F4Pilot.mulEquivCenterQuotient hZD) hm'⟩
+      LieModel.of_mulEquiv (F4Pilot.mulEquivCenterQuotient hZD) hm'⟩
   · have h1 := F4Pilot.card_of_lieModel_PSL_two_two_three hL
     have h2 := two_pow_le_card_of_lieModel_E7_two hD7
     rw [h1] at h2

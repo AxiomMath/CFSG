@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.A5Setting
 public import CFSG.Quasithin.Background.A4Reduced
 public import CFSG.Quasithin.Background.F9Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -118,38 +121,10 @@ theorem mem_of_odd_of_mem_sup {Y P : Subgroup G} (hP : IsPGroup 2 P)
   exact h1
 
 omit [Finite G] in
-theorem card_conjSub' (g : G) (X : Subgroup G) : Nat.card (conjSub g X) = Nat.card X :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-omit [Finite G] in
-theorem conj_mem_centralizer_of_mem_normalizer {V : Subgroup G} {l y : G}
-    (hl : l ∈ Subgroup.normalizer (V : Set G)) (hy : y ∈ Subgroup.centralizer (V : Set G)) :
-    l * y * l⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hy ⊢
-  intro v hv
-  have hv' : l⁻¹ * v * l ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hl) v).mp hv
-    simpa using this
-  have key := hy _ hv'
-  calc v * (l * y * l⁻¹) = l * ((l⁻¹ * v * l) * y) * l⁻¹ := by group
-    _ = l * (y * (l⁻¹ * v * l)) * l⁻¹ := by rw [key]
-    _ = l * y * l⁻¹ * v := by group
-
-omit [Finite G] in
-theorem le_normalizer_of_forall_conj_mem {X Y : Subgroup G}
-    (h : ∀ l ∈ X, ∀ y ∈ Y, l * y * l⁻¹ ∈ Y) : X ≤ Subgroup.normalizer (Y : Set G) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h l hl y, fun hy => ?_⟩
-  have := h l⁻¹ (X.inv_mem hl) _ hy
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
 theorem le_normalizer_oTwoRes_of_gen {X K : Subgroup G}
     (h : ∀ l ∈ X, ∀ y ∈ K, (∃ m : ℕ, Odd m ∧ y ^ m = 1) → l * y * l⁻¹ ∈ oTwoRes K) :
     X ≤ Subgroup.normalizer (oTwoRes K : Set G) := by
-  refine le_normalizer_of_forall_conj_mem fun l hl y hy => ?_
+  refine CFSG.le_normalizer_of_conj fun l hl y hy => ?_
   induction hy using Subgroup.closure_induction with
   | mem y hy => exact h l hl y hy.1 hy.2
   | one => simp
@@ -169,15 +144,6 @@ theorem le_normalizer_oTwoRes_of_le_normalizer {H K : Subgroup G}
   refine Subgroup.subset_closure ⟨(Subgroup.mem_normalizer_iff.mp (h hl) y).mp hy, m, hm, ?_⟩
   rw [conj_pow, hym]
   group
-
-omit [Finite G] in
-theorem conjSub_self_of_mem {X : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    conjSub g X = X := by
-  ext x
-  rw [mem_conjSub]
-  have := Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) x
-  rw [inv_inv] at this
-  exact this.symm
 
 end General
 
@@ -216,7 +182,7 @@ theorem o2_eq_bot_of_not_le {X : Subgroup G} (hLT : L ⊔ T ≤ X)
   by_contra h
   have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 X : Set G)) :=
     ⟨pCoreOf 2 X, h, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hXM' : X ≤ M' := (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X).trans hle
   have := S.uniqueM.2 M' ⟨hM', hLT.trans hXM'⟩
   exact hX (this ▸ hXM')
@@ -259,7 +225,7 @@ theorem coreIn_le_pCoreOf (h1323 : Input1323Two) {H : Subgroup G} (hH : H ∈ S.
       calc y * c * y⁻¹ = c * y * y⁻¹ := by rw [this]
         _ = c := by group
     have := conj_eq_of_odd_of_comm (U := S.V3) (V₁ := S.V1)
-      (F7.isElemAbelian_mono S.elemAbelian_V S.V3_le_V) S.V1_le_V3 hm hym hyz hyC.2.2 hu
+      (RankThree.PartTwo.Sec5.isElemAbelian_of_le S.elemAbelian_V S.V3_le_V) S.V1_le_V3 hm hym hyz hyC.2.2 hu
     calc u * y = y * u * y⁻¹ * y := by rw [this]
       _ = y * u := by group
   have hgenV : ∀ y ∈ K, (∃ m : ℕ, Odd m ∧ y ^ m = 1) → y ∈ Subgroup.centralizer (V : Set G) := by
@@ -287,7 +253,7 @@ theorem coreIn_le_pCoreOf (h1323 : Input1323Two) {H : Subgroup G} (hH : H ∈ S.
         exact L.mul_mem hl this
       · have hlN : l ∈ Subgroup.normalizer (V : Set G) := S.frame.L_le hl
         have h1 : l * y * l⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-          conj_mem_centralizer_of_mem_normalizer hlN hyCV
+          EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hlN hyCV
         exact (Subgroup.centralizer (V : Set G)).mul_mem h1
           ((Subgroup.centralizer (V : Set G)).inv_mem hyCV)
     have hmem : l * y * l⁻¹ ∈ oTwoRes K ⊔ pCoreOf 2 (L ⊔ T) := by
@@ -320,7 +286,7 @@ theorem coreIn_le_pCoreOf (h1323 : Input1323Two) {H : Subgroup G} (hH : H ∈ S.
     have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 (oTwoRes K) : Set G)) :=
       ⟨_, hO2, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _, rfl⟩
     have hN := CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (oTwoRes K)
-    obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hLTM' : L ⊔ T ≤ M' := sup_le (hLY.trans (hN.trans hle))
       ((hTH.trans hYH).trans (hN.trans hle))
     have := S.uniqueM.2 M' ⟨hM', hLTM'⟩
@@ -506,9 +472,9 @@ theorem weak_e {g : G} (hg : g ∈ S.G1) (h1 : ⁅V, conjSub g⁻¹ V⁆ ≤ V �
   have h2' : ⁅S.V3, conjSub g⁻¹⁻¹ V⁆ ≤ S.V1 := by
     rw [inv_inv]
     have := conjSub_mono g h3
-    rwa [← conjSub_commutator, conjSub_inv_conjSub, conjSub_self_of_mem hgN1] at this
+    rwa [← conjSub_commutator, conjSub_inv_conjSub, zl_conjSub_eq hgN1] at this
   have hcardV : Nat.card (conjSub g V) = 16 := by
-    rw [card_conjSub', S.card_V]
+    rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub, S.card_V]
   have hF1 := S.weak_e_card hginv h1' h2'
   rw [inv_inv, hcardV] at hF1
   have htrans : Nat.card ↥(conjSub g V ⊓ Subgroup.centralizer (V : Set G)) =
@@ -516,7 +482,7 @@ theorem weak_e {g : G} (hg : g ∈ S.G1) (h1 : ⁅V, conjSub g⁻¹ V⁆ ≤ V �
     have e : conjSub g⁻¹ (conjSub g V ⊓ Subgroup.centralizer (V : Set G)) =
         V ⊓ Subgroup.centralizer (conjSub g⁻¹ V : Set G) := by
       rw [conjSub_inf, conjSub_conjSub_inv, conjSub_centralizer]
-    rw [← e, card_conjSub']
+    rw [← e, GH74.QTGen4.DSGen4.dsa6_card_conjSub]
   rw [htrans] at hF1
   obtain ⟨hN, σ, ⟨hσK4, hσ1⟩, hσ⟩ := S.weak_e_two hg h1 h2
   have hall : ∀ (a : G) (ha : a ∈ conjSub g⁻¹ V), S.frame.ρ ⟨a, hN ha⟩ = 1 := by
@@ -570,3 +536,17 @@ theorem hypF91 (h1323 : Input1323Two) {H : Subgroup G} (hH : H ∈ S.Hz) :
 end Setting
 
 end CFSG.Quasithin.H13.A5
+
+end
+
+namespace CFSG.Quasithin.H13
+open scoped IsMulCommutative commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem conjSub_centralizer' (g : G) (X : Subgroup G) :
+    conjSub g (Subgroup.centralizer (X : Set G)) =
+      Subgroup.centralizer (conjSub g X : Set G) :=
+  (centralizer_map_conj_eq X g).symm
+
+end CFSG.Quasithin.H13

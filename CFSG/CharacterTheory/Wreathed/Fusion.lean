@@ -4,6 +4,8 @@ public import CFSG.CharacterTheory.Wreathed.CentricClassification
 public import CFSG.Dihedral.DihedralFusionChains
 import all CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.X.ConjugationFamily
 public import CFSG.Dihedral.DihedralFusionDecomposition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -37,16 +39,6 @@ theorem ambientWreathSubgroup_transport (S U : Subgroup G) (hUS : U ≤ S) {m : 
     rw [Subgroup.map_map, hid, Subgroup.map_id]
   rw [hinner]
   exact Subgroup.map_subgroupOf_eq_of_le hUS
-
-theorem fusion_map_conj {A : Type*} [Group A] (P : Subgroup A)
-    (f : A →* G) (a : A) :
-    (P.map (MulAut.conj a).toMonoidHom).map f =
-      (P.map f).map (MulAut.conj (f a)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    map_mul, map_inv]
 
 theorem ambientWreathSubgroup_conj (S : Subgroup G) {m : ℕ}
     (e : S ≃* Wreath m) (P : Subgroup (Wreath m)) (w : Wreath m) :
@@ -104,7 +96,7 @@ theorem extremal_two_group_step_replacement [Finite G]
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨Q, hQ⟩ := hUext.exists_sylow_normalizer
   let N := Subgroup.normalizer (U : Set G)
-  obtain ⟨q, hq, hqeq⟩ := GorensteinWalter.hom_to_pGroup_image_on_sylow hAut
+  obtain ⟨q, hq, hqeq⟩ := image_on_sylow_of_pGroup hAut
     U.normalizerMonoidHom Q (⟨h, hh⟩ : N)
   have hqS : (q : G) ∈ (S : Subgroup G) := by
     have hmem : (q : G) ∈ (Q : Subgroup N).map N.subtype :=

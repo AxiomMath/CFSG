@@ -98,7 +98,7 @@ theorem m6e8_two_group {T K : Subgroup G} {y r : G} (hT : IsPGroup 2 T)
         Nat.card ↥(T ⊓ centralizer ({y} : Set G)) := by rw [heq]
     rw [hKR, hR8] at this
     omega
-  obtain ⟨c, hcR, hcKR⟩ := (IsConcreteLE.lt_iff_le_and_exists.mp hltKR).2
+  obtain ⟨c, hcR, hcKR⟩ := (lt_iff_le_and_exists_mem_notMem.mp hltKR).2
   have hcK : c ∉ K := fun hc => hcKR ⟨hc, hcR⟩
   have hcr : c * r = r * c := hRcomm c hcR r hrR
   have hcC : c ∈ T ⊓ centralizer ({r} : Set G) :=

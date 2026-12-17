@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Tim79aSec25
 public import CFSG.RankThree.GF2n.Tim79aSec23MinGrp
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -45,7 +47,7 @@ theorem not_isPGroup_barOf_sup_of_case_one
       have := orderOf_dvd_natCard (⟨o, ho⟩ : ↥(oddCoreX V H))
       rw [Subgroup.orderOf_mk] at this
       exact (odd_card_oddCoreX V H).of_dvd_nat this
-    have ho1 : o = 1 := Tim78.eq_one_of_odd_of_isPGroup h2 hoK hodd
+    have ho1 : o = 1 := Quasithin.F53Push.eq_one_of_odd_of_mem h2 hoK hodd
     rw [ho1, one_mul]
     exact hu
   have hconj : conjSubgroup (piBar V H ⟨g, hg⟩) (barOf V H V) =
@@ -73,7 +75,7 @@ theorem isPGroup_barOf_sup_of_le_normalizer {g : G} (hg : g ∈ H)
   have hVB : IsPGroup 2 ↥(V ⊔ conjSubgroup g V) :=
     IsPGroup.to_sup_of_normal_right' hc.isPGroup_V hB2 hVN
   have hW2 : IsPGroup 2 ↥(wOf V H) :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hc.wOf_isElemAbelian
+    Quasithin.G92.isPGroup_two_of_elem hc.wOf_isElemAbelian
   have hVBH : V ⊔ conjSubgroup g V ≤ H := sup_le hc.V_le_H (hBX.trans hXH)
   have hVBW : IsPGroup 2 ↥(V ⊔ conjSubgroup g V ⊔ wOf V H) :=
     IsPGroup.to_sup_of_normal_right' hVB hW2 (fun y hy => H_le_normalizer_wOf V H (hVBH hy))
@@ -190,9 +192,9 @@ theorem wOf_eq_mul_of_case_one
     rintro _ ⟨w, hw, x, hx, rfl⟩
     exact (hHT (hXH hx)).2.2 w hw
   have hBN : B ⊓ W ≤ Subgroup.normalizer ((P ⊓ W : Subgroup G) : Set G) :=
-    le_normalizer_of_comm fun x hx y hy => hc.wOf_isElemAbelian.comm hx.2 hy.2
+    shift_le_normalizer_of_comm fun x hx y hy => hc.wOf_isElemAbelian.comm hx.2 hy.2
   refine ⟨fun w hw => ?_, ?_⟩
-  · obtain ⟨e, he, b, hb, hwe⟩ := exists_mul_of_mem_sup hBN (hWK hw)
+  · obtain ⟨e, he, b, hb, hwe⟩ := exists_mul_of_sup hBN (hWK hw)
     exact ⟨e, he, b, hb, hwe⟩
   ·
     rw [eq_bot_iff]

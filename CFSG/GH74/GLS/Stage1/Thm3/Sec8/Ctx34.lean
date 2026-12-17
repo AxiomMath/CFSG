@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx33
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx32
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -34,7 +38,7 @@ theorem exists_q₂ (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_recipr
     (hy₁V : y₁ ∉ Vof S K₁ W₂) :
     ∃ q₂ ∈ W₂, W₂ = zpowers q₂ ∧ orderOf q₂ = 8 ∧ y₁ * q₂ * y₁⁻¹ = q₂⁻¹ ∧ y₂ * q₂ * y₂⁻¹ = q₂ := by
   obtain ⟨hQ16, hW8⟩ := hs.card_Q₂_W₂_e2 hII hq hrec he hP8
-  obtain ⟨q₂, hq₂W, hgen⟩ := Basic.exists_generator_of_cyclic hs.W₂_max.2.1
+  obtain ⟨q₂, hq₂W, hgen⟩ := exists_eq_zpowers_of_isCyclic hs.W₂_max.2.1
   have hq₂o : orderOf q₂ = 8 := by
     have h := hW8
     rw [hgen, Nat.card_zpowers] at h
@@ -77,18 +81,18 @@ theorem exists_invol_outside_e2 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec :
   have hq₂A : q₂ ∉ Aof S K₁ W₂ h := by
     intro hA
     have h4 : q₂ ^ 4 = 1 := by
-      rw [Basic.pow_four_eq]
+      rw [pow_four_eq]
       exact hs.A_pow_four hII hq hrec hk hA
     have h5 := orderOf_dvd_of_pow_eq_one h4
     rw [hq₂o] at h5
     have := Nat.le_of_dvd (by norm_num) h5
     omega
   have hcV : ∀ c ∈ Vof S K₁ W₂, q₂ * c = c * q₂ := fun c hc =>
-    Basic.cyclic_comm hs.W₂_max.2.1 q₂ hq₂W c hc.1
+    commute_of_isCyclic hs.W₂_max.2.1 q₂ hq₂W c hc.1
   have hcard : Nat.card ↥(Wsub S U ⊓ S1 S K₁) ≤ 4 * Nat.card ↥(Aof S K₁ W₂ h) := by
     have hr2 := hs.relIndex_W₀_S1 hII hq hy₁P hy₁inv
     have hmul : Nat.card ↥(Wsub S U ⊓ S1 S K₁) * (Wsub S U ⊓ S1 S K₁).relIndex (S1 S K₁) =
-        Nat.card ↥(S1 S K₁) := Basic.card_mul_relIndex_of_le inf_le_right
+        Nat.card ↥(S1 S K₁) := ComponentClassification.AutL2Facts.card_mul_relIndex inf_le_right
     rw [hr2] at hmul
     obtain ⟨-, hS1c⟩ := hs.card_S1 hII
     rw [he] at hS1c

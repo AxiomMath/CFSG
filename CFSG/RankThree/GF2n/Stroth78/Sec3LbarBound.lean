@@ -91,7 +91,7 @@ theorem rhoLin_apply_eq_of_mem_fixSpace_of_normalizes (S : Setting z E F) {a : G
       rw [← CFSG.LargeExtraspecial.AS35QCo.fixSpace_conj]
       rcases hconj with hconj | hconj
       · rw [hconj]
-      · rw [hconj, CFSG.LargeExtraspecial.AS35QCo.fixSpace_inv]
+      · rw [hconj, LargeExtraspecial.DW.Insp.fixSpace_inv]
     have hmem : rhoLin S ℓ u ∈ (fixSpace (rhoLin S ω)).map
         (rhoLin S ℓ : Additive (QbarOf S) →ₗ[ZMod 2] Additive (QbarOf S)) :=
       Submodule.mem_map_of_mem hu

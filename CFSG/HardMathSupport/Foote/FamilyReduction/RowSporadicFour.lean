@@ -43,13 +43,9 @@ theorem isComponentOf_map_subtype {X : Type} [Group X] {C : Subgroup X} {B : Sub
     Subgroup.comap_map_eq_self_of_injective C.subtype_injective B
   rwa [this]
 
-theorem card_sl5 {K : Type} [Group K] (e : Matrix.SpecialLinearGroup (Fin 2) (ZMod 5) ≃* K) :
-    Nat.card K = 120 :=
-  CFSG.GH74.GLS.LU.Local.Five.sl2_five_card e
-
 theorem card_map_subtype_sl5 {X : Type} [Group X] {C : Subgroup X} {B : Subgroup C}
     (eB : B ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)) : Nat.card (B.map C.subtype) = 120 := by
-  rw [Subgroup.card_map_of_injective C.subtype_injective, card_sl5 eB.symm]
+  rw [Subgroup.card_map_of_injective C.subtype_injective, GH74.GLS.LU.Local.Five.sl2_five_card eB.symm]
 
 theorem exists_order_four_sl5 :
     ∃ g : Matrix.SpecialLinearGroup (Fin 2) (ZMod 5), ¬ g ^ 2 = 1 ∧ g ^ 4 = 1 := by
@@ -150,7 +146,7 @@ theorem not_comp5_J3 {Q : Type} [Group Q] [Finite Q] [IsSimpleGroup Q]
   obtain ⟨hperf, hcard⟩ := CFSG.ComponentClassification.FooteLit.KG.centralizer_perfect_card_of_J3
     (G := Q) ⟨e⟩ t ht
   have : Group.IsPerfect (centralizer ({t} : Set Q)) := hperf
-  have hB120 : Nat.card B = 120 := card_sl5 eB.symm
+  have hB120 : Nat.card B = 120 := GH74.GLS.LU.Local.Five.sl2_five_card eB.symm
   exact no_sl5_component_of_perfect hB eB.symm (by rw [hcard, hB120]; norm_num) (j := 4)
     (by norm_num) (by rw [hcard, hB120]; norm_num)
 
@@ -169,7 +165,7 @@ theorem j2P_no_comp_card_120 {τ : Equiv.Perm (Fin 315)} (hτP : τ ∈ j2P) (h�
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, -, -, hrows, hcover, -, -, -⟩ :=
     ctuc_j2_all_involution_fixed_subgroups_odd_core_trivial
-  obtain ⟨r, hr, g, hg, rfl⟩ := hcover τ (j2P_le_j2R hτP) hτ
+  obtain ⟨r, hr, g, hg, rfl⟩ := hcover τ (GH74.GLS.Stage2.Signalizer.Ivk8.BT.FinJ2.le_j2R hτP) hτ
   set f := (MulAut.conj g⁻¹).toMonoidHom
   have hfinj : Function.Injective f := (MulAut.conj g⁻¹).injective
   have hBr : CFSG.Assembly.IsComponentOf (B.map f)
@@ -195,7 +191,7 @@ theorem j2P_no_comp_card_120 {τ : Equiv.Perm (Fin 315)} (hτP : τ ∈ j2P) (h�
       exact h
     dsimp only at hBr
     rw [← hC1] at hBr
-    rcases isComponentOf_le_or_commute hBr hDC1 hC1D with hle | hcomm
+    rcases LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.comp_le_or_commute_aux hBr hDC1 hC1D with hle | hcomm
     · have := Subgroup.card_le_of_le hle
       rw [hcardB, hDcard] at this
       omega
@@ -220,7 +216,7 @@ theorem j2P_no_comp_card_120 {τ : Equiv.Perm (Fin 315)} (hτP : τ ∈ j2P) (h�
       exact h
     dsimp only at hBr
     rw [← hC2] at hBr
-    rcases isComponentOf_le_or_commute hBr hQC2 hC2Q with hle | hcomm
+    rcases LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.comp_le_or_commute_aux hBr hQC2 hC2Q with hle | hcomm
     · have := Subgroup.card_le_of_le hle
       rw [hcardB, hQcard] at this
       omega
@@ -320,7 +316,7 @@ theorem not_comp5_M12_inner {Q : Type} [Group Q] (e : Q ≃* NativeSporadic.M12)
     isComponentOf_map_subtype hB
   have hM120 : Nat.card M = 120 := by
     rw [hMdef, Subgroup.card_map_of_injective (centralizer ({x₀} : Set _)).subtype_injective,
-      Subgroup.card_map_of_injective φ.injective, card_sl5 eB.symm]
+      Subgroup.card_map_of_injective φ.injective, GH74.GLS.LU.Local.Five.sl2_five_card eB.symm]
   have eM : M ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 5) :=
     ((B₀.map φ.toMonoidHom).equivMapOfInjective _
       (centralizer ({x₀} : Set NativeSporadic.M12)).subtype_injective).symm.trans

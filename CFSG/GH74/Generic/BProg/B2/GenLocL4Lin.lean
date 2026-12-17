@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4Inner
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4Lift
 public import CFSG.GH74.Generic.BProg.B2.GenLocBasicIso4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -22,13 +24,6 @@ namespace GenLocL4Lin
             ((x⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)) →
       SectionalTwoRankLE ↥(innJoin α) 4 → gammaAct α = ⊤
 
-theorem ringChar_ne_two {F : Type} [Field F] [Finite F] (hF4 : Nat.card F % 4 = 3) :
-    ringChar F ≠ 2 := fun h => by
-  have := Fintype.ofFinite F
-  have hr := FiniteField.even_card_of_char_two h
-  rw [← Nat.card_eq_fintype_card] at hr
-  omega
-
 end GenLocL4Lin
 
 section Lin
@@ -39,7 +34,7 @@ theorem gammaAct_sl4_lin_of_classes (hF4 : Nat.card F % 4 = 3) (h7 : 7 ≤ Nat.c
     (hQuat : GenLocL4Inner.Sl4QuatStmt F) (hOut : GenLocL4Lin.Sl4OuterStmt F)
     {A : Type} [Group A] [Finite A] (α : A →* MulAut (Matrix.SpecialLinearGroup (Fin 4) F))
     (hA : IsRank23 A) (hsect : SectionalTwoRankLE ↥(innJoin α) 4) : gammaAct α = ⊤ := by
-  have hF := GenLocL4Lin.ringChar_ne_two hF4
+  have hF := ringChar_ne_two_of_card_mod hF4
   by_cases hin : ∀ c : A, ∃ x : GL (Fin 4) F, ∀ g : Matrix.SpecialLinearGroup (Fin 4) F,
       ((α c g : Matrix.SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) =
         (x : Matrix (Fin 4) (Fin 4) F) * (g : Matrix (Fin 4) (Fin 4) F) *
@@ -63,7 +58,7 @@ theorem genLoc4_l4_lin_of_classes {J : Type} [Group J] {p f : ℕ} (hJ : LieMode
     (hq4 : p ^ f % 4 = 3) (hq7 : 7 ≤ p ^ f)
     (hQuat : ∀ (F : Type) [Field F] [Finite F], GenLocL4Inner.Sl4QuatStmt F)
     (hOut : ∀ (F : Type) [Field F] [Finite F], GenLocL4Lin.Sl4OuterStmt F) : GenLoc4 J := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hJ
+  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hJ
   have hF4 : Nat.card F % 4 = 3 := by rw [hF]; exact hq4
   have h7 : 7 ≤ Nat.card F := by rw [hF]; exact hq7
   exact GenLoc4.of_mulEquiv e.symm (GenLocL4Lift.genLoc4_projectiveSL4

@@ -37,7 +37,7 @@ theorem nParam_le_of_psl3_of_twisted {T : Subgroup G}
   have pkg := (Rk2.rank2Pkg_proj3 hK hn).map e'.symm
   rw [show (unitriangular 3 K).map (proj 3 K) = projUnitriangular 3 K from rfl, hUe] at pkg
   set D := Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) with hD
-  have hTD : T ≤ D := SecE3.le_normalizer_inf
+  have hTD : T ≤ D := LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal
   have hDs : Group.IsSolvable ↥D := by
     set P01 := (fun j : Fin 2 => ((Q3 K j).map (proj 3 K)).map e'.symm.toMonoidHom) 0 ⊓
       (fun j : Fin 2 => ((Q3 K j).map (proj 3 K)).map e'.symm.toMonoidHom) 1 with hP01

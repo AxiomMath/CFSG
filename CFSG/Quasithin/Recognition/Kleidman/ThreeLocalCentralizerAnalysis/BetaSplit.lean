@@ -1,6 +1,8 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Gaschutz
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,16 +11,6 @@ namespace CFSG.Quasithin.Kleidman.ThreeLocal
 open Subgroup
 
 variable {Γ : Type*} [Group Γ]
-
-theorem normal_zpowers_of_mem_center {y : Γ} (hy : y ∈ center Γ) : (zpowers y).Normal :=
-  Subgroup.normal_of_le_center ((zpowers_le).mpr hy)
-
-theorem factorization_seventytwo_three : (72 : ℕ).factorization 3 = 2 := by
-  have h : (72 : ℕ) = 3 ^ 2 * 8 := by norm_num
-  have h3 : (8 : ℕ).factorization 3 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num),
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.add_apply, h3]
-  simp
 
 theorem card_sylow_three_of_card_seventytwo [Finite Γ] (hcard : Nat.card Γ = 72)
     (P : Sylow 3 Γ) : Nat.card P = 9 := by
@@ -42,7 +34,7 @@ theorem exists_complement_of_central_three [Finite Γ] {y : Γ} (hy : y ∈ cent
     rw [hZcard] at this
     have h9' : Nat.card (P : Subgroup Γ) = 9 := hPcard
     omega
-  obtain ⟨x, hxP, hxZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨x, hxP, hxZ⟩ := not_le_iff_exists_mem_notMem.mp hnle
   have hord : orderOf x = 3 := by
     have hdvd : orderOf x ∣ 9 := by
       have := Subgroup.orderOf_dvd_natCard (P : Subgroup Γ) hxP

@@ -37,29 +37,6 @@ namespace FanTree
 variable (F : FanTree Γ G)
 include F
 
-theorem exists_local_involution {v a : V} (hva : Γ.Adj v a) :
-    ∃ e ∈ MulAction.stabilizer G v ⊓ MulAction.stabilizer G a, e ∉ nbrStab Γ G v ∧
-      e * e ∈ nbrStab Γ G v := by
-  obtain ⟨φ, key, -⟩ := F.exists_edge_char hva
-  obtain ⟨g, hg, hga, c, hc, hgc⟩ := F.frobenius_nonreg v a hva
-  let g' : ↥(MulAction.stabilizer G v ⊓ MulAction.stabilizer G a) :=
-    ⟨g, hg, MulAction.mem_stabilizer_iff.2 hga⟩
-  have hφ : φ g' ≠ 1 := fun h => hgc (mem_nbrStab.1 ((key g').2 h) c hc)
-  have hp : Fan86.valence Γ v = 3 ∨ Fan86.valence Γ v = 5 := F.valence v
-  rcases hp with h3 | h5
-  · have hsq : φ g' * φ g' = 1 := by
-      by_contra hne
-      have := units_three h3 (φ g') (φ g' * φ g') hφ hne
-      exact hφ (mul_eq_left.1 this.symm)
-    exact ⟨g, g'.2, fun hK => hφ ((key g').1 hK), (key (g' * g')).2 (by rw [map_mul]; exact hsq)⟩
-  · obtain ⟨j, hj2, hj1⟩ := units_exists_involution h5 (φ g') hφ
-    let e : ↥(MulAction.stabilizer G v ⊓ MulAction.stabilizer G a) := g' ^ (j : ℕ)
-    refine ⟨(e : G), e.2, fun hK => hj1 ?_, (key (e * e)).2 ?_⟩
-    · rw [← map_pow]
-      exact (key e).1 hK
-    · rw [map_mul, ← pow_two, map_pow]
-      exact hj2
-
 theorem exists_involutive_moving {β α : V} (hβα : Γ.Adj β α) :
     ∃ y ∈ MulAction.stabilizer G β, y • α ≠ α ∧ (y * y) • α = α := by
   obtain ⟨a, haβ, hne⟩ := F.exists_adj_ne β α

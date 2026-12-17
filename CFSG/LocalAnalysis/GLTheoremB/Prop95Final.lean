@@ -24,8 +24,8 @@ theorem prop95_holds : Prop95 :=
   have h2810 : Input28_10 := I2810.input28_10_of_leaves
     (chev2OutTwoRank_of_leaves fun _ _ _ h =>
       CFSG.HardMathSupport.Cooperstein.StructureLie.outTwoRank_of_isClassicalTwoOrG2 h)
-    chev2RankTwoInverts omegaTwoAutTwoPart
-  have hiv := prop95Iv_of lemma96_holds (input19_20_2_of_catalogue hKD hCore)
+    CFSG.LieType.ChevTwo.chev2RankTwoInverts_of_certs omegaTwoAutTwoPart
+  have hiv := prop95Iv_of lemma96_holds (CFSG.LocalAnalysis.GLTheoremB.Prop95I1920.input19_20_2_of_kdout_corecent hKD hCore)
     (input19_20_3_of_leaves hKD hCore omegaTwoAutTwoPart omegaTwoAutInduced
       omegaPlusEightInvolutions orthOddCentCore)
     Prop95I1921.input19_21_1_proof Prop95I1921.input19_21_2_proof h2810

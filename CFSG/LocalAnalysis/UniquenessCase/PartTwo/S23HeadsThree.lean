@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22S218K
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.NoL2SzSectionHolds
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.R846Three
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21r899E3
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_s23Inputs_dataOfSetup_of_rest
   have hSE3 :=
     PartOne.Section7.StronglyEmbeddedThree_of_KIB
       RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small
         RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
         PartOne.Section7.KIB3Small_holds)
@@ -74,7 +75,7 @@ theorem tiStage1930_of_rest
     CFSG.Yardstones.Me2c15c2c995a.AscSectionTwentyThree := by
   have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    AGLEmbedding.kFactCatalogSchreier
     (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   have hK36 : UCK.K36 := UCK.k36_of_eqlStar
       (UCK.k36EqlStar_of_catalog CFSG.LieType.SeitzGeneration.kFactSeitzRankTwo_holds

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ2.SL2Line
 public import CFSG.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -89,15 +91,6 @@ theorem trace_pow_sq_eq_four {A : SpecialLinearGroup (Fin 2) F} {n : ℕ}
 theorem mkPSL_pow_eq_one_iff {A : SpecialLinearGroup (Fin 2) F} {n : ℕ} :
     (mkPSL F A) ^ n = 1 ↔ A ^ n ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F) := by
   rw [← map_pow, mkPSL, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-
-theorem center_sq_eq_one {z : SpecialLinearGroup (Fin 2) F}
-    (hz : z ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F)) : z * z = 1 := by
-  rw [Matrix.SpecialLinearGroup.mem_center_iff] at hz
-  obtain ⟨r, hr, hA⟩ := hz
-  rw [Fintype.card_fin] at hr
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← hA]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.scalar_apply] <;> linear_combination hr
 
 theorem mkPSL_u2_l2_comm_ne {a : F} (ha : a ≠ 0) :
     mkPSL F (u2 1) * mkPSL F (l2 a) ≠ mkPSL F (l2 a) * mkPSL F (u2 1) := by
@@ -353,7 +346,7 @@ theorem eq_top_of_map_mkPSL_eq_top (h2 : (2 : F) ≠ 0) {M : Subgroup (SpecialLi
       calc m * z * (m * z) = m * (z * m) * z := by group
         _ = m * (m * z) * z := by rw [hcomm]
         _ = (m * m) * (z * z) := by group
-    rw [this, center_sq_eq_one hz, mul_one]
+    rw [this, center_mul_self hz, mul_one]
     exact M.mul_mem hmM hmM
   have hu : ∀ c : F, u2 c ∈ M := fun c => by
     have := hsq (u2 (c / 2))
@@ -624,7 +617,7 @@ theorem sl2_eq_top_of_root_lines_odd {F : Type} [Field F] [Finite F] {r : ℕ} [
       have hg : u2 (1 : F) * l2 a ∈ M := M.mul_mem hxM hyM
       have hT : Matrix.trace ((u2 1 * l2 a : SpecialLinearGroup (Fin 2) F) :
           Matrix (Fin 2) (Fin 2) F) = 2 + a := by rw [trace_u2_mul_l2_odd, one_mul]
-      rcases CFSG.RankThree.PartOne.SEITZ2.alternating_five_orders
+      rcases alt_five_orders
           (e ⟨mkPSL F (u2 1 * l2 a), Subgroup.mem_map_of_mem _ hg⟩) with h | h | h
       · exact false_of_pow_central_three hd2 hK ha hT (Or.inl (pow_central_of_equiv e hg h))
       · exact false_of_pow_central_three hd2 hK ha hT
@@ -659,7 +652,7 @@ theorem sl2_eq_top_of_root_lines_odd {F : Type} [Field F] [Finite F] {r : ℕ} [
         simpa [gH] using congrArg Subtype.val h1
       exact mkPSL_pow_eq_one_iff.1 h2
     obtain ⟨n, hn⟩ := exists_int_of_pow_central hT (by
-      rcases CFSG.RankThree.PartOne.SEITZ2.alternating_five_orders (e gH) with h | h | h
+      rcases alt_five_orders (e gH) with h | h | h
       · exact Or.inl (hcen 2 h)
       · exact Or.inr (Or.inl (hcen 3 h))
       · exact Or.inr (Or.inr (hcen 5 h)))

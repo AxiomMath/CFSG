@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.GLRLinGL
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -60,9 +61,9 @@ theorem mem_of_siegel_invariant (h : Pair S X A B) {a b : S.Qt} (ha : a ∈ A) (
       rw [this]
       exact Submodule.sub_mem _ (Submodule.span_mono (by simp) hm)
         (Submodule.subset_span (by simp)))
-    rcases zmod2_eq_zero_or_one (polar S.q w₁ b) with e₁ | e₁
+    rcases zmod2_cases (polar S.q w₁ b) with e₁ | e₁
     · exact ⟨w₁, hw₁, hw₁n, e₁⟩
-    rcases zmod2_eq_zero_or_one (polar S.q w₂ b) with e₂ | e₂
+    rcases zmod2_cases (polar S.q w₂ b) with e₂ | e₂
     · exact ⟨w₂, hw₂, fun hm => hw₂n (Submodule.span_mono (by simp) hm), e₂⟩
     · refine ⟨w₁ + w₂, W.add_mem hw₁ hw₂, h12, ?_⟩
       rw [polar_add_left, e₁, e₂]
@@ -82,7 +83,7 @@ theorem mem_of_siegel_invariant (h : Pair S X A B) {a b : S.Qt} (ha : a ∈ A) (
     have hmB : ws - c • b ∈ B := B.sub_mem hws (B.smul_mem c hb)
     by_cases hmb : ws - c • b ∈ Submodule.span (ZMod 2) {b}
     · obtain ⟨d, hd⟩ := Submodule.mem_span_singleton.mp hmb
-      rcases zmod2_eq_zero_or_one d with rfl | rfl
+      rcases zmod2_cases d with rfl | rfl
       · exfalso
         apply hwn
         rw [zero_smul] at hd
@@ -117,7 +118,7 @@ theorem exists_polar_eq_one_eq_one (h : Pair S X A B) {a a' : S.Qt} (ha : a ∈ 
   have hnot : ∀ {u u' : S.Qt}, u ≠ 0 → u ≠ u' → u ∉ Submodule.span (ZMod 2) {u'} :=
     fun hu hne hm => by
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hm
-      rcases zmod2_eq_zero_or_one c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · exact hu (by rw [← hc, zero_smul])
       · exact hne (by rw [← hc, one_smul])
   obtain ⟨c₁, hc₁B, hc₁U, hc₁⟩ := h.exists_polar_sep

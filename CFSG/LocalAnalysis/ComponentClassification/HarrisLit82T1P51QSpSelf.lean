@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QOGen
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpSelf
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public noncomputable section
 
@@ -12,8 +13,7 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.Sym
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl (statedSp_ext mem_statedSp_iff)
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (eigenPlus eigenMinus invSMulOp
-  exists_bilin_split_equiv eigen_ne_bot isCompl_ker_sub_one_ker_add_one invSMulOp_mul_self
-  bilin_eq_zero_swap)
+  exists_bilin_split_equiv eigen_ne_bot invSMulOp_mul_self bilin_eq_zero_swap)
 open CFSG.ComponentClassification.Burgoyne.Sp
 
 variable {r : ℕ} {K : Type} [Field K]
@@ -57,7 +57,7 @@ theorem lift_cases_self (hK : ringChar K ≠ 2) (hK3 : Nat.card K ≠ 3) (hr : 2
   have : Fintype K := Fintype.ofFinite K
   have : NeZero r := ⟨by omega⟩
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero hK
-  have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+  have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
   set A : gsp r K := ⟨(a : GL (Fin r ⊕ Fin r) K), statedSp_le_gsp a.2⟩ with hAdef
   set M := ((A : GL (Fin r ⊕ Fin r) K) : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) with hM
   have hl0 : (1 : K) ≠ 0 := one_ne_zero
@@ -74,7 +74,7 @@ theorem lift_cases_self (hK : ringChar K ≠ 2) (hK3 : Nat.card K ≠ 3) (hr : 2
     intro v w
     simp only [invSMulOp, LinearMap.smul_apply, linA_apply, map_smul, LinearMap.smul_apply,
       smul_eq_mul]
-    rw [form_similitude hJ]
+    rw [SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ]
     field_simp
   have hAns' : ∀ c : K, ((linA A : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
       Module.End K (Fin r ⊕ Fin r → K)) ≠ c • 1 :=
@@ -164,7 +164,7 @@ theorem lift_cases_self (hK : ringChar K ≠ 2) (hK3 : Nat.card K ≠ 3) (hr : 2
   have hsqb : b₀ ^ 2 = 1 := by
     rw [← multiplier_eq_sq_of_smul (D := ⟨(g' : GL (Fin r ⊕ Fin r) K), statedSp_le_gsp g'.2⟩)
       hMne hndM hb₀, multiplier_eq_one_of_mem]
-  have hc := isCompl_ker_sub_one_ker_add_one h2 (invSMulOp_mul_self hl0 hAA')
+  have hc := isCompl_ker_sq_one h2 (invSMulOp_mul_self hl0 hAA')
   have hDx : ∀ x : Fin r ⊕ Fin r → K, ∃ x₁ ∈ VPl A 1, ∃ x₂ ∈ VMl A 1, x = x₁ + x₂ ∧
       Dm *ᵥ x = a₀ • x₁ + b₀ • x₂ ∧ M *ᵥ x = x₁ - x₂ := by
     intro x
@@ -183,7 +183,7 @@ theorem lift_cases_self (hK : ringChar K ≠ 2) (hK3 : Nat.card K ≠ 3) (hr : 2
       apply Matrix.toLin'.injective
       refine LinearMap.ext fun x => ?_
       obtain ⟨x₁, -, x₂, -, rfl, hD, -⟩ := hDx x
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hD, hab, smul_mulVec, one_mulVec, smul_add]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hD, hab, smul_mulVec, one_mulVec, smul_add]
     rcases hsq1 hsqa with h | h
     · left
       rw [hDs, h, one_smul]
@@ -194,7 +194,7 @@ theorem lift_cases_self (hK : ringChar K ≠ 2) (hK3 : Nat.card K ≠ 3) (hr : 2
       apply Matrix.toLin'.injective
       refine LinearMap.ext fun x => ?_
       obtain ⟨x₁, -, x₂, -, -, hD, hMx⟩ := hDx x
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hD, smul_mulVec, hMx, hab]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hD, smul_mulVec, hMx, hab]
       module
     rcases hsq1 hsqa with h | h
     · right; right; left

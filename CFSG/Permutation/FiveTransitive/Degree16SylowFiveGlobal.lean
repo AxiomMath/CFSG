@@ -3,6 +3,7 @@ module
 public import CFSG.Permutation.FiveTransitive.Degree16DoubleFiveCentralizer
 public import CFSG.Permutation.FiveTransitive.Degree15FourTuples
 public import Mathlib.Algebra.Group.Equiv.Finite
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 
@@ -128,12 +129,12 @@ private theorem sylow_five_normalizer_card_le_seven_thousand_two_hundred
           (MulAction.fixedBy X ((r.1 a.1 : S) : P)) =
           Fintype.card X -
             (((r.1 a.1 : S) : P) :
-              Equiv.Perm X).support.card :=
+              Equiv.Perm X).supportFinset.card :=
         Degree15.card_fixedBy_subgroup_perm P _
       _ = Fintype.card X -
             (((a.1 : S) : P) :
-              Equiv.Perm X).support.card := by
-        rw [hconjPerm, Equiv.Perm.card_support_conj]
+              Equiv.Perm X).supportFinset.card := by
+        rw [hconjPerm, Equiv.Perm.card_supportFinset_conj]
       _ = Fintype.card
           (MulAction.fixedBy X ((a.1 : S) : P)) :=
         (Degree15.card_fixedBy_subgroup_perm P _).symm
@@ -237,11 +238,11 @@ theorem five_transitive_order_ninety_four_million_impossible
     rw [S.card_eq_multiplicity, hPcard]
     rw [show 94348800 = 5 * (5 * 3773952) by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 5 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply,
+      add_apply,
       (show Nat.Prime 5 by norm_num).factorization,
       Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]

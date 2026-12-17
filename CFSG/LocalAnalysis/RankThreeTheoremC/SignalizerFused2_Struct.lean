@@ -63,11 +63,6 @@ theorem ReducedStructure3.zpowers_le_E (hrs : ReducedStructure3 p R X₀ z E C e
   rw [← hrs.center_eq]
   exact Subgroup.map_subtype_le _
 
-omit [Fact p.Prime] in
-theorem fusedPCore_le_sylow (R : Sylow p X) : CFSG.pCore p X ≤ (R : Subgroup X) := by
-  have hQn : (CFSG.pCore p X).Normal := CFSG.pCore_normal
-  exact (CFSG.pCore_isPGroup (p := p) (G := X)).le_sylow_of_normal R
-
 theorem ReducedStructure3.omega (hrs : ReducedStructure3 p R X₀ z E C e) {y : X}
     (hy : y ∈ CFSG.pCore p X) (hyp : y ^ p = 1) : y ∈ E := by
   rw [← hrs.sup_eq] at hy

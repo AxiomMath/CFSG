@@ -32,7 +32,7 @@ theorem map_Hinf_inf_ne_bot (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V) (hK : K
     ((Hinf (D.M ⊓ c.L)).subgroupOf c.L).map (c.phiL hV) ≠ ⊥ := by
   let K : Subgroup G := Hinf (D.M ⊓ c.L)
   have hKL : K ≤ c.L :=
-    (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_right
+    (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_right
   intro hbot
   have hKle : K ≤ ((c.phiL hV).ker).map c.L.subtype := by
     intro x hx

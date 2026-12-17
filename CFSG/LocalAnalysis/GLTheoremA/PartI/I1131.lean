@@ -44,7 +44,7 @@ theorem i1131At_of_tables (T : Tables112) (TL : TableL2) (TT : Tables112Types)
       (K.subgroupOf X) (glaPComponent_top_subgroupOf hp hK)
       (fun h => hnK ((le_normalizer_subgroupOf_iff hKX hBX).1 h))
       ((relIndex_normalizer_subgroupOf hKX hBX).trans hrel)
-      (isL2TwoPowOdd_of_mulEquiv (pQuotSubgroupOfEquiv 3 hKX).symm
+      (HardMathSupport.Timmesfeld.ComponentBalance.i113g_isL2_of_equiv (pQuotSubgroupOfEquiv 3 hKX).symm
         (isL2TwoPowOdd_of_isLTwoOddPow hL2))
   rcases htype with h | h | h | h | h | h | h
   · exact absurd h hnL2

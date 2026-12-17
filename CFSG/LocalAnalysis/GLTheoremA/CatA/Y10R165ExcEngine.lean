@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Concl
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2711
 public import CFSG.GroupTheory.CentralizerSup
 public import CFSG.GF2Type.Smith1979W3.Cert690.Census.Conj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -141,7 +142,7 @@ theorem concl165Avoid_of_mulEquiv {K R : Type} [Group K] [Finite K] [Group R] [F
       ((D.map e.symm.toMonoidHom : Subgroup K) : Set K) =
       (Subgroup.centralizer (D : Set R)).map e.symm.toMonoidHom := by
     rw [hcoe D]
-    exact CFSG.GF2Type.Smith1979W3.Cert690.map_centralizer_mulEquiv e.symm (D : Set R)
+    exact centralizer_image_mulEquiv e.symm (D : Set R)
   have hk : e.symm.toMonoidHom.ker = ⊥ :=
     (MonoidHom.ker_eq_bot_iff e.symm.toMonoidHom).mpr e.symm.injective
   have hJ' : GLAPComponent p
@@ -157,7 +158,7 @@ theorem concl165Avoid_of_mulEquiv {K R : Type} [Group K] [Finite K] [Group R] [F
       ((E.map e.symm.toMonoidHom : Subgroup K) : Set K) =
       (Subgroup.centralizer (E : Set R)).map e.symm.toMonoidHom := by
     rw [hcoe E]
-    exact CFSG.GF2Type.Smith1979W3.Cert690.map_centralizer_mulEquiv e.symm (E : Set R)
+    exact centralizer_image_mulEquiv e.symm (E : Set R)
   have hinf : J.map e.symm.toMonoidHom ⊓
       Subgroup.centralizer ((E.map e.symm.toMonoidHom : Subgroup K) : Set K) =
       (J ⊓ Subgroup.centralizer (E : Set R)).map e.symm.toMonoidHom := by

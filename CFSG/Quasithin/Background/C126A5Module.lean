@@ -15,9 +15,6 @@ variable {W : Type*} [CommGroup W] {L : Subgroup (MulAut W)}
 @[expose] def vec (β : ↥(commV L) ≃* Multiplicative (evenWeight 5)) (u : ↥(commV L)) :
     Fin 5 → ZMod 2 := ((Multiplicative.toAdd (β u) : evenWeight 5) : Fin 5 → ZMod 2)
 
-theorem mem_commV_gen {x : MulAut W} (hx : x ∈ L) (v : W) : x v * v⁻¹ ∈ commV L :=
-  Subgroup.subset_closure ⟨x, hx, v, rfl⟩
-
 theorem act_mem_commV {h : MulAut W} (hh : h ∈ L) {u : W} (hu : u ∈ commV L) :
     h u ∈ commV L :=
   CFSG.Quasithin.commV_apply_mem_of_mem hh hu

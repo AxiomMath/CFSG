@@ -4,6 +4,8 @@ import CFSG.RankThree.PartTwo.KFacts.K412TripleCover
 import CFSG.RankThree.PartTwo.KFacts.KS14HJCentralizer
 public import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
 public import CFSG.RankThree.PartTwo.Sec6.Item612Basic
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -42,7 +44,7 @@ theorem card_of_type {Q : Type*} [Group Q] [Finite Q]
   rcases htype with he | h6
   · obtain ⟨e⟩ := he
     left
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_five]
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
   · right
     rw [card_of_isTripleCover h6, card_alternatingGroup_six]
 
@@ -56,7 +58,7 @@ theorem three_dvd_card_quot_center_of_type {Q : Type*} [Group Q] [Finite Q]
     have hZ1 : Nat.card (Subgroup.center Q) = 1 := by
       rw [center_eq_bot_of_mulEquiv_five hq e, Subgroup.card_bot]
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Q)
-    rw [hZ1, mul_one, Nat.card_congr e.toEquiv, card_alternatingGroup_five] at h
+    rw [hZ1, mul_one, Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at h
     rw [← h]
     norm_num
   · obtain ⟨-, ⟨e⟩⟩ := h6
@@ -165,31 +167,6 @@ theorem exists_isPerfect_map_eq_top {P Q : Type*} [Group P] [Finite P] [Group Q]
   rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype,
     hcomm]
 
-theorem isPerfect_alternatingGroup_five : Group.IsPerfect (alternatingGroup (Fin 5)) := by
-  have hs : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (alternatingGroup (Fin 5))) with
-    h | h
-  · exfalso
-    let a : alternatingGroup (Fin 5) :=
-      ⟨Equiv.swap 0 1 * Equiv.swap 2 3, by
-        rw [Equiv.Perm.mem_alternatingGroup]; simp [Equiv.Perm.sign_mul]⟩
-    let b : alternatingGroup (Fin 5) :=
-      ⟨Equiv.swap 1 2 * Equiv.swap 3 4, by
-        rw [Equiv.Perm.mem_alternatingGroup]; simp [Equiv.Perm.sign_mul]⟩
-    have hab : a * b ≠ b * a := by
-      intro hh
-      have := congrArg Subtype.val hh
-      revert this
-      decide
-    apply hab
-    have hmem : a * b * a⁻¹ * b⁻¹ ∈ commutator (alternatingGroup (Fin 5)) :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at hmem
-    calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-      _ = b * a := by rw [hmem, one_mul]
-  · exact h
-
 theorem exists_isPerfect_card_sixty_alternating_six :
     ∃ K : Subgroup (alternatingGroup (Fin 6)), Group.IsPerfect K ∧ Nat.card K = 60 := by
   set φ : Equiv.Perm (Fin 5) →* Equiv.Perm (Fin 6) :=
@@ -211,7 +188,7 @@ theorem exists_isPerfect_card_sixty_alternating_six :
   · have := isPerfect_alternatingGroup_five
     rw [MonoidHom.range_eq_map]
     exact Group.IsPerfect.map _
-  · rw [← Nat.card_congr (MonoidHom.ofInjective hψ).toEquiv, card_alternatingGroup_five]
+  · rw [← Nat.card_congr (MonoidHom.ofInjective hψ).toEquiv, card_alternatingGroup_fin_five]
 
 theorem exists_isPerfect_card_sixty_of_quotient_six {C : Type*} [Group C] [Finite C]
     (Z : Subgroup C) [Z.Normal] (hZc : Z ≤ Subgroup.center C) (hZ3 : Nat.card Z = 3)

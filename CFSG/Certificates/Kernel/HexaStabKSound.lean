@@ -113,7 +113,7 @@ theorem hexaStabK_sound {w : Nat} {gT gR gM gM2 : List (Array ℕ)} {oval : List
       rw [← Nat.div_div_eq_div_mul, Nat.div_add_mod', Nat.div_add_mod']
     have hb := hst _ hi
     unfold stabBlockK at hb
-    rw [strictB_eq'] at hb
+    rw [CFSG.KS.PF.strictB_eqP] at hb
     have hb' := List.all_eq_true.1 (List.all_eq_true.1 hb _ (List.mem_range.2 hj)) _
       (List.mem_range.2 hk)
     change candOK w oval NM TM W ((c / (L * L) * L + c / L % L) * L + c % L) _ = true at hb'
@@ -134,7 +134,7 @@ theorem hexaStabK_sound {w : Nat} {gT gR gM gM2 : List (Array ℕ)} {oval : List
         eqA 64 (linA (candImgs _ _ _)) ((List.range NM).map fun i => unpack 64 w (TM i))[
           stabIdx W c]!) = true
     unfold candOK at hb'
-    rw [orB_eq, notB_eq, andB_eq, strictB_eq', strictB_eq', strictB_eq', andB_eq,
+    rw [HeAutK.oB_eq, O8.PA.ctNotB_eq, CertificateChecks.KernelCo1B.andB_eq_and, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CertificateChecks.KernelCo1B.andB_eq_and,
       presL_eq hw hov himgs] at hb'
     rw [Bool.or_eq_true, Bool.not_eq_true', Bool.and_eq_false_iff] at hb' ⊢
     rcases hb' with hb' | hb'

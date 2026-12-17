@@ -13,29 +13,20 @@ section Layer
 
 variable {G : Type*} [Group G]
 
-theorem componentLayerOf_subgroupOf_normal (C : Subgroup G) :
-    ((GorensteinWalter.componentLayerOf C).subgroupOf C).Normal :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer
-    (GorensteinWalter.componentLayerOf_isNormalIn C).1).mpr
-    (GorensteinWalter.le_normalizer_of_isNormalIn (GorensteinWalter.componentLayerOf_isNormalIn C))
-
 theorem isSubnormal_of_isSubnormal_inf_layer {C J : Subgroup G}
     (hJ : CFSG.Open.IsSubnormal J
       (C ⊓ Subgroup.centralizer (GorensteinWalter.componentLayerOf C : Set G))) :
     CFSG.Open.IsSubnormal J C :=
   isSubnormal_of_inf_centralizer (GorensteinWalter.componentLayerOf_isNormalIn C).1
-    (componentLayerOf_subgroupOf_normal C) hJ
-
-theorem le_of_isSubnormal {A B : Subgroup G} (h : CFSG.Open.IsSubnormal A B) : A ≤ B :=
-  h.le
+    (GorensteinWalter.componentLayer_subgroupOf_normal C) hJ
 
 theorem isComponentOf_of_open {A C : Subgroup G} (h : CFSG.Open.IsComponentOf A C) :
     GorensteinWalter.IsComponentOf A C := by
   obtain ⟨hAC, hsub, hperf, hsimple⟩ := h
-  have h2 := CFSG.ClassicalInvolution.isSubnormal_subgroupOf hsub C
+  have h2 := ComponentClassification.LBalance.subnormal_subgroupOf hsub C
   rw [Subgroup.subgroupOf_self] at h2
   have : IsSimpleGroup (↥A ⧸ Subgroup.center ↥A) := hsimple
-  refine ⟨hAC, CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain h2
+  refine ⟨hAC, IsSubnormal.mathlib h2
     Subgroup.IsSubnormal.top, ?_, hperf, hsimple⟩
   exact (QuotientGroup.mk'_surjective (Subgroup.center ↥A)).nontrivial
 
@@ -132,7 +123,7 @@ theorem le_centralizer_of_isSubnormal (h : TightDatum R S t) {A : Subgroup G}
     (hAC : CFSG.Open.IsSubnormal A (Subgroup.centralizer ({t} : Set G)))
     (hA : CFSG.Open.IsQuasisimple ↥A) : R ≤ Subgroup.centralizer (A : Set G) := by
   exact h.le_centralizer_isComponentOf
-    (isComponentOf_of_open ⟨le_of_isSubnormal hAC, hAC, hA⟩)
+    (isComponentOf_of_open ⟨IsSubnormal.le hAC, hAC, hA⟩)
 
 end TightDatum
 

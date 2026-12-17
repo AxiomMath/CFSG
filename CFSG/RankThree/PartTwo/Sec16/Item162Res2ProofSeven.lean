@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorizatio
 public import CFSG.RankThree.PartTwo.Sec16.Item163Proof
 public import CFSG.RankThree.PartTwo.Sec16.Item164Proof
 public import CFSG.RankThree.PartTwo.Sec17.RouteWire14
+import CFSG.Shared.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 
 public section
 
@@ -137,7 +138,7 @@ theorem eq_top_of_seven {A : Subgroup G} {c : G} {L Y₂ : Subgroup G}
       have : (k : G) ∈ Subgroup.centralizer ({c} : Set G) :=
         Subgroup.mem_centralizer_singleton_iff.mpr
           (Subgroup.mem_centralizer_iff.mp hkc c (Subgroup.mem_zpowers c)).symm
-      exact centralizer_singleton_le_normalizer_zpowers c this
+      exact ggCentralizer_le_normalizer_zpowers c this
     have hkdk : (k : G) * d * (k : G)⁻¹ ∈ D := by
       refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
       · exact (Subgroup.mem_normalizer_iff.mp (hNL hkC) _).mp (Subgroup.mem_inf.mp hdD).1
@@ -156,7 +157,7 @@ theorem eq_top_of_seven {A : Subgroup G} {c : G} {L Y₂ : Subgroup G}
         have hxY : x ∈ Y₂ := (hXLY hx).2
         have hxN : π ⟨x, hxY⟩ ∈ N := ⟨⟨x, hxY⟩, Subgroup.mem_subgroupOf.mpr (hXLY hx), rfl⟩
         rw [hbot, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-          Step163Alt.mem_pCore_two_iff] at hxN
+          Quasithin.szN4_mem_pCore_iff] at hxN
         exact hxN
       have hO2 : IsPGroup 2 X :=
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup (r := 2) Y₂).to_le hXO
@@ -198,7 +199,7 @@ theorem theta_le_pCoreOf_of_seven {L Y : Subgroup G} (hLY : L ≤ Y)
   intro t ht
   have h1 : g₁ t ∈ θ.map g₁ := Subgroup.mem_map_of_mem g₁ ht
   rw [hbot', Subgroup.mem_bot, hg₁, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
-    QuotientGroup.eq_one_iff, Step163Alt.mem_pCore_two_iff] at h1
+    QuotientGroup.eq_one_iff, Quasithin.szN4_mem_pCore_iff] at h1
   exact h1
 
 theorem exists_mem_inf_of_seven {A : Subgroup G} {c : G} {L Y₂ : Subgroup G}

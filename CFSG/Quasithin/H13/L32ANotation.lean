@@ -58,3 +58,20 @@ abbrev m1 (T L V : Subgroup G) : Subgroup G := hz T V ⊓ Subgroup.normalizer (L
 end L32A
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.L32A
+open CFSG.Open
+open CFSG.LieType.BorelTits
+open scoped MatrixGroups commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem pCoreOf_kz_le_QH {T V : Subgroup G} :
+    pCoreOf 2 (kz T V) ≤ pCoreOf 2 (hz T V) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  exact le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 _).trans (oTwoUpper_le _))
+    ((le_normalizer_oTwoUpper (hz T V)).trans (normalizer_le_normalizer_pCoreOf 2 _))
+    (pCoreOf_isPGroup 2 _)
+
+end CFSG.Quasithin.H13.L32A

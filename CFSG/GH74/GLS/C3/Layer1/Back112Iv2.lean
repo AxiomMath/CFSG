@@ -20,7 +20,7 @@ theorem exists_mem_conjugate_le_of_isSylowOf [Finite G] {p : ℕ} [Fact p.Prime]
   obtain ⟨Q', hQ'⟩ := (hR.comap_subtype (K := K)).exists_le_sylow
   obtain ⟨c, rfl⟩ := MulAction.exists_smul_eq K Q Q'
   refine ⟨c, c.2, fun y hy => ?_⟩
-  have hy1 : (c : G) * y * (c : G)⁻¹ ∈ R := mem_conjugate_iff'.1 hy
+  have hy1 : (c : G) * y * (c : G)⁻¹ ∈ R := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hy
   have hy' : (⟨(c : G) * y * (c : G)⁻¹, hRK hy1⟩ : K) ∈ ((c • Q : Sylow p K) : Subgroup K) :=
     hQ' hy1
   rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hy'
@@ -31,12 +31,12 @@ theorem exists_mem_conjugate_le_of_isSylowOf [Finite G] {p : ℕ} [Fact p.Prime]
 theorem isSylowOf_conjugate [Finite G] {p : ℕ} [Fact p.Prime] {P K : Subgroup G}
     (h : IsSylowOf p P K) (g : G) : IsSylowOf p (conjugate P g) (conjugate K g) :=
   isSylowOf_of_card (conjugate_le_conjugate' h.le g)
-    (by rw [card_conjugate', card_conjugate', h.card_eq])
+    (by rw [Stage1.Thm3.Sec8.conjugate_card, Stage1.Thm3.Sec8.conjugate_card, h.card_eq])
 
 theorem conjugate_centralizer_singleton (x g : G) :
     conjugate (centralizer ({x} : Set G)) g = centralizer ({g⁻¹ * x * g} : Set G) := by
   ext z
-  rw [mem_conjugate_iff', mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor
   · intro h
     calc z * (g⁻¹ * x * g) = g⁻¹ * ((g * z * g⁻¹) * x) * g := by group
@@ -64,13 +64,13 @@ theorem iv2_3_2 {G : Type} [Group G] [Finite G] {x : G} {T W : Subgroup G}
   have hle : conjugate W (c * g⁻¹) ≤ T := by
     rw [conjugate_mul']
     have h := conjugate_le_conjugate' hcW g⁻¹
-    rwa [conjugate_inv_conjugate'] at h
+    rwa [Quasithin.H13.conjugate_conjugate_inv'] at h
   have heq : conjugate W (c * g⁻¹) = W := hwc _ hle
   have hm : c * g⁻¹ ∈ normalizer (W : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro w
     have h1 : w ∈ conjugate W (c * g⁻¹) ↔ w ∈ W := by rw [heq]
-    rw [mem_conjugate_iff'] at h1
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at h1
     exact h1.symm
   refine ⟨(c * g⁻¹)⁻¹, (normalizer (W : Set G)).inv_mem hm, ?_⟩
   have hcy : c * y = y * c := mem_centralizer_singleton_iff.1 hc

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalL2Two
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem522
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLocalNormal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

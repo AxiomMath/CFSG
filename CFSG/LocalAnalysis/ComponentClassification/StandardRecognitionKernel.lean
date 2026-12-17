@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicSylowComplement
 public import CFSG.GroupTheory.PCore.Defs
 public import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -55,17 +56,6 @@ section Kernel
 
 variable {G : Type*} [Group G] [Finite G]
 
-private theorem eq_of_orderOf_eq_two_of_isCyclic {Z : Type*} [Group Z] [Finite Z] [IsCyclic Z]
-    {x y : Z} (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  have := Fintype.ofFinite Z
-  have h := IsCyclic.card_orderOf_eq_totient (hx ▸ orderOf_dvd_card : 2 ∣ Fintype.card Z)
-  rw [Nat.totient_two] at h
-  obtain ⟨a, ha⟩ := Finset.card_eq_one.mp h
-  have hxa : x ∈ ({a} : Finset Z) := ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩
-  have hya : y ∈ ({a} : Finset Z) := ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩
-  rw [Finset.mem_singleton] at hxa hya
-  rw [hxa, hya]
-
 theorem standard_cyclic_sylow_unique_involution {L : Subgroup G}
     (hL : CFSG.Assembly.ComponentType.IsStandardSubgroup L)
     (S : Sylow 2 (centralizer (L : Set G)))
@@ -76,7 +66,7 @@ theorem standard_cyclic_sylow_unique_involution {L : Subgroup G}
   obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' 2 (S.dvd_card_of_dvd_card h2)
   refine ⟨S.ne_bot_of_dvd_card h2, u, u.2, by rwa [orderOf_coe], fun x hx hx2 => ?_⟩
   exact congrArg Subtype.val
-    (eq_of_orderOf_eq_two_of_isCyclic (x := ⟨x, hx⟩) (by rwa [orderOf_mk]) hu)
+    (eq_of_orderOf_two_of_isCyclic (x := ⟨x, hx⟩) (by rwa [orderOf_mk]) hu)
 
 theorem standard_cyclic_local_centralizer_kernel {L : Subgroup G}
     (hL : CFSG.Assembly.ComponentType.IsStandardSubgroup L)
@@ -134,7 +124,7 @@ theorem standard_cyclic_local_centralizer_kernel {L : Subgroup G}
     rw [h1, orderOf_one] at ht
     exact absurd ht (by decide)
   ·
-    exact congrArg Subtype.val (eq_of_orderOf_eq_two_of_isCyclic (x := ⟨x, hx⟩)
+    exact congrArg Subtype.val (eq_of_orderOf_two_of_isCyclic (x := ⟨x, hx⟩)
       (y := ⟨t, htS⟩) (by rwa [orderOf_mk]) (by rwa [orderOf_mk]))
   ·
     ext x

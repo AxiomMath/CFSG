@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item426A6Proof
 public import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.Models.PGLOrders
 public import CFSG.Sporadic.ON
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -33,10 +34,10 @@ theorem center_eq_bot_of_card {L : Type} [Group L] [Finite L]
       simp at h1
     exact dvd_pow_self 3 hn0
   have hA6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-    rw [CFSG.RankThree.PartTwo.KFacts.KS14.card_alternatingGroup_fin (n := 6) (by norm_num)]
+    rw [card_altGroup (m := 6) (by norm_num)]
     decide
   have hA7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-    rw [CFSG.RankThree.PartTwo.KFacts.KS14.card_alternatingGroup_fin (n := 7) (by norm_num)]
+    rw [card_altGroup (m := 7) (by norm_num)]
     decide
   rcases diag_item43_holds L hS hL h3 with
     hI | hSix | hSeven | hG2 | hU43 | hM22' | hJ3' | hMcL' | hON'
@@ -59,6 +60,6 @@ theorem center_eq_bot_of_card {L : Type} [Group L] [Finite L]
   · obtain ⟨φ⟩ := hMcL'
     exact hMcL (hN.symm.trans ((Nat.card_congr φ.toEquiv).trans CFSG.Sporadic.McL.card_McL))
   · obtain ⟨φ⟩ := hON'
-    exact hON (hN.symm.trans ((Nat.card_congr φ.toEquiv).trans CFSG.Sporadic.ON.card_ON))
+    exact hON (hN.symm.trans ((Nat.card_congr φ.toEquiv).trans CFSG.Sporadic.ON.card_ON_eq))
 
 end CFSG.RankThree.PartTwo.Sec4.Ronan148S

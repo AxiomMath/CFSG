@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.KFacts.K72List
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonPSL2Partition
 public import CFSG.RankThree.PartTwo.KFacts.KS116ProofFactZ
 public import CFSG.RankThree.PartTwo.KFacts.KS116ProofTorus
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,24 +23,6 @@ namespace TwoStarProof
 section MulAut
 
 variable {X : Type*} [Group X]
-
-theorem mulAut_mul_conj_mul_inv (φ : MulAut X) (x : X) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem map_centralizer_singleton_eq {Y : Type*} [Group Y] (e : X ≃* Y) (s : X) :
-    (Subgroup.centralizer ({s} : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ({e s} : Set Y) := by
-  ext z
-  simp only [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact hx.map e.toMonoidHom
-  · intro hz
-    refine ⟨e.symm z, ?_, e.apply_symm_apply z⟩
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hz.eq]
 
 theorem eq_one_of_mem_of_conj_odd {Q : Subgroup (MulAut X)} (hQ : IsPGroup 2 Q)
     {D : Subgroup X} [Finite D] (hD : Odd (Nat.card D)) {z : X} (hz : z ∈ D)
@@ -65,20 +51,6 @@ theorem center_projSL_eq_bot : Subgroup.center (projSL 2 F) = ⊥ :=
 theorem center_eq_bot_of_projSL {X : Type*} [Group X] (e : X ≃* projSL 2 F) :
     Subgroup.center X = ⊥ :=
   CFSG.GorensteinWalter.center_eq_bot_of_mulEquiv e center_projSL_eq_bot
-
-theorem conj_injective_of_center_eq_bot {X : Type*} [Group X] (h : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro a b hab
-  have hc : b⁻¹ * a ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg := congrArg (fun φ : MulAut X => φ g) hab
-    simp only [MulAut.conj_apply] at hg
-    calc g * (b⁻¹ * a) = b⁻¹ * (b * g * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * g * a⁻¹) * a := by rw [hg]
-      _ = b⁻¹ * a * g := by group
-  rw [h, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.mp hc).symm
 
 end Models
 
@@ -144,7 +116,7 @@ theorem centralizer_isCyclic_card {f : ℕ} (hf : 2 ≤ f) {X : Type*} [Group X]
   have hx₀ : κ.symm x ≠ 1 := fun h => hx1 (by rw [← κ.apply_symm_apply x, h, map_one])
   have hCle : Nat.card (Subgroup.centralizer ({x} : Set P)) ≤ 2 ^ f + 1 := by
     have h1 := KFacts.KS116Proof.card_centralizer_le hx₀
-    have h2 := map_centralizer_singleton_eq κ (κ.symm x)
+    have h2 := Wreathed.TwoCommutingComponentCover.centralizer_map_equiv κ (κ.symm x)
     rw [MulEquiv.apply_symm_apply] at h2
     rw [← h2, Subgroup.card_map_of_injective κ.injective]
     rw [← Nat.card_eq_fintype_card, hK] at h1
@@ -164,7 +136,7 @@ theorem centralizer_isCyclic_card {f : ℕ} (hf : 2 ≤ f) {X : Type*} [Group X]
         rw [hj]
         exact Nat.mul_le_mul_left _ hj2
       rcases hTcard with h | h <;> rw [h] at h1 <;> omega
-  have hmap := map_centralizer_singleton_eq ε s
+  have hmap := Wreathed.TwoCommutingComponentCover.centralizer_map_equiv ε s
   rw [← hx, hCT] at hmap
   set ι := (Subgroup.centralizer ({s} : Set X)).equivMapOfInjective ε.toMonoidHom ε.injective
   have hcard : Nat.card (Subgroup.centralizer ({s} : Set X)) = Nat.card T := by
@@ -181,12 +153,12 @@ theorem twoStar_component_L2Field {X : Type} [Group X] {m : ℕ} (hm : 2 ≤ m)
     Q = ⊥ := by
   have : Finite X := Finite.of_equiv _ (e.trans (Sec4.projSLEquivPSL _)).symm.toEquiv
   have hZ : Subgroup.center X = ⊥ := center_eq_bot_of_projSL e
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hkey : ∀ φ ∈ Q, ∀ x : X, y x = x → MulAut.conj (x * (φ x)⁻¹) ∈ Q := by
     intro φ hφ x hx
     have h1 := Q.mul_mem (hQn x hx φ hφ) (Q.inv_mem hφ)
     have e1 : MulAut.conj x * φ * (MulAut.conj x)⁻¹ * φ⁻¹ = MulAut.conj (x * (φ x)⁻¹) := by
-      rw [map_mul, map_inv, ← mulAut_mul_conj_mul_inv φ x]
+      rw [map_mul, map_inv, ← Fischer.mul_conj_mul_inv φ x]
       group
     rwa [e1] at h1
   have hfix : ∀ φ ∈ Q, ∀ x : X, y x = x → y (φ x) = φ x := by

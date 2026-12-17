@@ -17,7 +17,7 @@ theorem card_sup_eq_mul {Y Q : Subgroup G} (hcop : Nat.Coprime (Nat.card Y) (Nat
     Nat.card ↥(Y ⊔ Q) = Nat.card Y * Nat.card Q := by
   have hbot : Y ⊓ Q = ⊥ := (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop))
   let f : Y × Q → ↥(Y ⊔ Q) := fun x =>
-    ⟨(x.1 : G) * (x.2 : G), mul_mem (mem_sup_left x.1.2) (mem_sup_right x.2.2)⟩
+    ⟨(x.1 : G) * (x.2 : G), mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)⟩
   have hf : Function.Bijective f := by
     constructor
     · rintro ⟨y, q⟩ ⟨y', q'⟩ h
@@ -86,7 +86,7 @@ theorem exists_mul_of_factorization {Y Q N₁ N₂ : Subgroup G}
     (hfac : ∀ w ∈ Y ⊔ Q, ∃ a ∈ N₁, ∃ b ∈ N₂, w = a * b) :
     ∀ q ∈ Q, ∃ a ∈ Q ⊓ N₁, ∃ b ∈ Q ⊓ N₂, q = a * b := by
   intro q hq
-  obtain ⟨a₁, ha₁, b₁, hb₁, hq1⟩ := hfac q (mem_sup_right hq)
+  obtain ⟨a₁, ha₁, b₁, hb₁, hq1⟩ := hfac q (Subgroup.mem_sup_right hq)
   obtain ⟨y, hy, q', hq', hya⟩ := hperm a₁⁻¹ (hN₁ (inv_mem ha₁))
   have hq'N : q' ∈ N₁ := by
     have : q' = y⁻¹ * a₁⁻¹ := by rw [hya]; group

@@ -8,6 +8,7 @@ import CFSG.Adapters.LieModelSimple
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KNotLarge23.Parts
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KSub23.LargeArith
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsNineB23
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -55,7 +56,7 @@ private theorem statedSL_scalars_card {K : Type} [Field K] [Finite K] :
     (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 K).injective).toEquiv]
   rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity'
     (⟨0, by norm_num⟩ : Fin 3)).toEquiv,
-    CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd,
+    natCard_rootsOfUnity_eq_gcd,
     Fintype.card_fin, Nat.gcd_comm]
 
 private theorem sl3_top_false {K : Type} [Field K] {H : Type} [Group H] [Nontrivial H]
@@ -108,7 +109,7 @@ private theorem sl3_core {K : Type} [Field K] [Finite K] {H : Type} [Group H]
     ⟨⟨Nat.prime_two, hm, by norm_num, hne1, hne2⟩, K, inferInstance, inferInstance,
       hK, ⟨MulEquiv.refl _⟩⟩
   have hsimple : IsSimpleGroup (StatedProj (StatedSL 3 K)) :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hmodel
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hmodel
   have hNm : (N.map (QuotientGroup.mk' Z)).Normal :=
     Subgroup.Normal.map inferInstance _ (QuotientGroup.mk'_surjective Z)
   have : IsSimpleGroup (StatedProj (StatedSL 3 K)) := hsimple

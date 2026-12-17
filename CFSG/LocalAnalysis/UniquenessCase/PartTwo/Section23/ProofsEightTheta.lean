@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightBorel
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightLift
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S2115N
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -42,8 +44,8 @@ theorem exists_sylow_normalized {D : Data G} {Ch : Choice2011 G}
     hshape.elim (fun h => Or.inl (lieModel_xbar_of_lieModel_bar2 hq hc h))
       (fun h => Or.inr (lieModel_xbar_of_lieModel_bar2 hq hc h))
   have hZ : Subgroup.center (xbar K) = ⊥ := by
-    obtain ⟨e⟩ := uc22p21k_quotCenter_equiv (center_barInf_eq_bot hq)
-    exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e (center_barInf_eq_bot hq)
+    obtain ⟨e⟩ := nonempty_quotCenter_mulEquiv (center_barInf_eq_bot hq)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e (center_barInf_eq_bot hq)
   have hP3 := Ctx23L.inducedQuotInfAut_mem_sylow (D := D) (Ch := Ch) hBor h215 h1930
     c hK hZ ⟨a, hLx.elim (fun h => Or.inl h) (fun h => Or.inr (Or.inl h))⟩ hb hbN
   obtain ⟨-, hSKp, hSKidx⟩ := CFSG.ABGLocalTools.isSylowOf_iff.mp

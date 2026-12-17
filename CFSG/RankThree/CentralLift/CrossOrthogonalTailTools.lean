@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.CentralLift.CrossOrthogonalSplit
 public import CFSG.RankThree.CentralLiftSO.TailWeyl
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailSubspaceCount
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -12,8 +13,8 @@ open QuadraticMap CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Universal.Spin
 open CFSG.LocalAnalysis.ComponentInitial (orthElementaryGroup orthogonal_elementary_perfect)
 open CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail
 open CFSG.LocalAnalysis.ComponentInitial.NormTail
-open CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit (eps flag mem_flag_iff_coord coordWt
-  coordWt_inl signedPermAut signedPermAut_eps posRoots)
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit (eps flag coordWt coordWt_inl signedPermAut
+  signedPermAut_eps posRoots)
 open CFSG.RankThree.CentralLiftSO.TailO (TailHyp liftWeyl weylHom apply_hypVec_weylHom
   weylHom_surjective map_conj_tailRootGroup_weylHom)
 
@@ -33,7 +34,7 @@ theorem weylHom_eq_one_of_mem_tailBorel {E : Type*} [Group E] [Finite E] {π : E
         (hypVec K L (Sum.inl j)) ∈ tailFlag K L r (j + 1) := by
       rw [← hflag (j + 1) (by omega) (by have := j.isLt; omega)]
       exact Submodule.mem_map_of_mem (Submodule.subset_span ⟨j, Nat.lt_succ_self _, rfl⟩)
-    rw [hgc, mem_tailFlag_iff, mem_flag_iff_coord] at hmem
+    rw [hgc, mem_tailFlag_iff, LocalAnalysis.ComponentInitial.OrthogonalSplit.mem_flag] at hmem
     rcases c' with m | m
     · refine ⟨m, ?_, ?_⟩
       · by_contra hlt
@@ -130,9 +131,9 @@ theorem isPerfect_G0 [FiniteDimensional K L] (hr : 3 ≤ r)
 
 theorem nondegenerate_polarBilin_normForm_of_two_ne_zero (h2 : (2 : K) ≠ 0) :
     (polarBilin (normForm T)).Nondegenerate :=
-  nondegenerate_polarBilin_of_forall fun z hz => by
+  nondegenerate_polarBilin fun z hz => by
     have h := hz z
-    rw [polar_self_eq_two_mul] at h
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at h
     exact normForm_anisotropic T z ((mul_eq_zero.1 h).resolve_left h2)
 
 end CFSG.RankThree.CentralLift

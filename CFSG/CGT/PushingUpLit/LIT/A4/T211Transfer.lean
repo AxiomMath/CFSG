@@ -4,6 +4,10 @@ public import CFSG.CGT.PushingUpLit.LIT.A4.T211Endgame
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.GroupAction.Quotient
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Quotient
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -97,7 +101,7 @@ theorem orderOf_le_of_ext_ne_one [Finite G] {M S : Subgroup G} (hSM : S ≤ M) (
     rw [ext_conj μ y.2 hm2M, hext]
   have hle := hmin _ hyS (by rw [hext2]; exact hm)
   have hconj : orderOf ((y : G) * m ^ k * (y : G)⁻¹) = orderOf (m ^ k) := by
-    simpa using CFSG.RankThree.Transfer.orderOf_conj (y : G)⁻¹ (m ^ k)
+    simpa using orderOf_conj_inv (y : G)⁻¹ (m ^ k)
   rw [hconj, hord2] at hle
   calc orderOf x ≤ 2 ^ e := hle
     _ ≤ 2 ^ e * k := Nat.le_mul_of_pos_right _ hk.pos
@@ -213,7 +217,7 @@ theorem fixed_odd_iff {M : Subgroup G} (μ : M →* Z2) (x g : G) :
     (x • ((g : G) : G ⧸ M) = (g : G ⧸ M) ∧
       CFSG.RankThree.Transfer.cosetValue μ x (g : G ⧸ M) ≠ 1) ↔ ext μ (g⁻¹ * x * g) ≠ 1 := by
   have hfix : x • ((g : G) : G ⧸ M) = (g : G ⧸ M) ↔ g⁻¹ * x * g ∈ M :=
-    CFSG.RankThree.Transfer.smul_coe_eq_iff
+    smul_coe_eq_iff
   by_cases hm : g⁻¹ * x * g ∈ M
   · rw [hfix, CFSG.RankThree.Transfer.cosetValue_coe μ hm, ext_of_mem μ hm]
     exact ⟨fun h => h.2, fun h => ⟨hm, h⟩⟩
@@ -382,7 +386,7 @@ theorem harada_transfer_211
   let R : Subgroup G := A ⊔ zpowers x
   have hRS : R ≤ S := sup_le hAS (zpowers_le.mpr hxS)
   have hRM : R ≤ M := hRS.trans hSM
-  have hxR : x ∈ R := mem_sup_right (mem_zpowers x)
+  have hxR : x ∈ R := Subgroup.mem_sup_right (mem_zpowers x)
   have hAR : A ≤ R := le_sup_left
   have hb₀F : ((1 : G) : G ⧸ M) ∈ F := (hFmem 1).mpr (by simpa using hxe)
   have hb₀fix : ∀ r : R, r • ((1 : G) : G ⧸ M) = ((1 : G) : G ⧸ M) := by
@@ -423,7 +427,7 @@ theorem harada_transfer_211
       by_contra hm
       exact hne (by simp [ext, hm])) : h⁻¹ * (t : G) * h ∈ M) hne
     have hord : orderOf (h⁻¹ * (t : G) * h) = orderOf t := by
-      rw [CFSG.RankThree.Transfer.orderOf_conj, Subgroup.orderOf_coe]
+      rw [orderOf_conj_inv, Subgroup.orderOf_coe]
     have hordx : orderOf xR = orderOf x := Subgroup.orderOf_mk x hxR
     rw [hord] at hle
     rw [hordx] at hlt

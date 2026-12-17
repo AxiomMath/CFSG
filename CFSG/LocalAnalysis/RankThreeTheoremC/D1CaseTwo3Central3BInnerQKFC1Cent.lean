@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.ReducedQuotient
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieReduced
 import CFSG.GH74.GLS.Stage1.Main.BrPairSwap
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -101,7 +102,7 @@ theorem centralizer_isPGroup_isCyclic {T : Sylow 3 X} {X₀ : Subgroup X} {x : X
     intro L hL
     exfalso
     have hL' := (CFSG.isComponent_iff_open _).mp
-      (CFSG.GH74.GLS.Stage1.Main.isComponent_map_subtype_of_normal inferInstance hL)
+      (RankThree.PartTwo.Sec3.isComponent_map_of_normal inferInstance hL)
     have := hred.eq_of_isComponentOf_of_center hxZ hxo hL' hK
     exact hKC (this ▸ map_subtype_le L)
   have hchar : IsCharacteristicP 3 C :=
@@ -147,17 +148,12 @@ theorem centralizer_isPGroup_isCyclic {T : Sylow 3 X} {X₀ : Subgroup X} {x : X
   exact ⟨hp, hred.isCyclic_of_le_centralizer hK hKX₀ hp le_rfl⟩
 
 omit [Finite X] in
-theorem conjNormal_apply_coe {K : Subgroup X} [K.Normal] (y : X) (k : K) :
-    ((MulAut.conjNormal y k : K) : X) = y * k * y⁻¹ :=
-  MulAut.conjNormal_apply y k
-
-omit [Finite X] in
 theorem mul_inv_mem_centralizer {K : Subgroup X} [K.Normal] {y : X} {t : K}
     (h : (MulAut.conjNormal y : MulAut K) = MulAut.conj t) :
     y * (t : X)⁻¹ ∈ centralizer (K : Set X) := by
   have hconj : ∀ k ∈ K, y * k * y⁻¹ = t * k * (t : X)⁻¹ := fun k hk => by
     have := congrArg (fun f : MulAut K => ((f ⟨k, hk⟩ : K) : X)) h
-    simpa [conjNormal_apply_coe, MulAut.conj_apply] using this
+    simpa [CFSG.coe_conjNormal, MulAut.conj_apply] using this
   rw [mem_centralizer_iff]
   intro k hk
   have hk' : (t : X)⁻¹ * k * t ∈ K := mul_mem (mul_mem (inv_mem t.2) hk) t.2
@@ -174,14 +170,14 @@ theorem exists_sq {K B : Subgroup X} [K.Normal] (hBK : B ≤ K)
     ∃ t : K, (t : X) ∈ B ∧ (t : X) ∈ centralizer (B : Set X) ∧
       (MulAut.conjNormal (y ^ 2) : MulAut K) = MulAut.conj t := by
   obtain ⟨t, htB, ht⟩ := hsq (MulAut.conjNormal y) fun b hb => Subtype.ext (by
-    rw [conjNormal_apply_coe, (mem_centralizer_iff.mp hy b hb).symm]
+    rw [coe_conjNormal, (mem_centralizer_iff.mp hy b hb).symm]
     simp)
   have ht' : (MulAut.conjNormal (y ^ 2) : MulAut K) = MulAut.conj t := by rw [map_pow, ht]
   refine ⟨t, htB, ?_, ht'⟩
   rw [mem_centralizer_iff]
   intro b hb
   have h1 := congrArg (fun f : MulAut K => ((f ⟨b, hBK hb⟩ : K) : X)) ht'
-  simp only [conjNormal_apply_coe, MulAut.conj_apply, coe_mul, coe_inv] at h1
+  simp only [coe_conjNormal, MulAut.conj_apply, coe_mul, coe_inv] at h1
   have hyb : y ^ 2 * b * (y ^ 2)⁻¹ = b := by
     rw [(Commute.pow_left (mem_centralizer_iff.mp hy b hb).symm 2).eq]
     group

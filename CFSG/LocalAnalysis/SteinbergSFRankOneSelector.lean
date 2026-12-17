@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.SteinbergSFRankOneSelectorSmall
 public import CFSG.LocalAnalysis.EvenBN.GMSK.FixedRootDatum
 public import CFSG.LocalAnalysis.EvenBN.GMSK.LayerRankOne
 public import CFSG.LocalAnalysis.SteinbergSFLinearUnitaryThreeBaseField
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -16,32 +23,13 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel StatedProj StatedSL)
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 open CFSG.ClassicalGroups.UnitaryFlag (unitaryPSUEquiv)
-open PrincipalLayers (statedProjEquivProjectiveSL statedProjSLTwoEquiv charP_two_of_card)
-
-theorem card_le_of_card_eq {D : Type*} [Group D] [Finite D] {k m : ℕ} (hm : Odd m)
-    (hD : Nat.card D = 2 ^ k * m) {P : Subgroup D} (hP : IsPGroup 2 P) : Nat.card P ≤ 2 ^ k := by
-  refine card_le_of_not_dvd ?_ hP
-  rw [hD, pow_succ]
-  intro h
-  have h2 := Nat.dvd_of_mul_dvd_mul_left (by positivity) h
-  exact (Nat.not_even_iff_odd.2 hm) (even_iff_two_dvd.2 h2)
-
-theorem odd_sq_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd ((2 ^ k) ^ 2 - 1) := by
-  have h1 : 2 ≤ 2 ^ k := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-  have he : Even ((2 ^ k) ^ 2) :=
-    (Nat.even_pow.2 ⟨Nat.even_pow.2 ⟨even_two, by omega⟩, by norm_num⟩)
-  obtain ⟨r, hr⟩ := he
-  refine ⟨r - 1, ?_⟩
-  have : 1 ≤ r := by nlinarith
-  omega
+open PrincipalLayers (statedProjEquivProjectiveSL statedProjSLTwoEquiv)
 
 theorem card_le_of_SL_two {F : Type} [Field F] [Finite F] {k : ℕ} (hk : 1 ≤ k)
     (hF : Nat.card F = 2 ^ k) {P : Subgroup (Matrix.SpecialLinearGroup (Fin 2) F)}
     (hP : IsPGroup 2 P) : Nat.card P ≤ 2 ^ k :=
-  card_le_of_card_eq (odd_sq_sub_one hk)
-    (by rw [LinearUnitaryThree.card_SL_two, hF]) hP
+  card_le_of_card_eq (StandardType.l02qu6_odd_card_sub_one hk)
+    (by rw [card_specialLinear_two, hF]) hP
 
 theorem select_simple (hSel : FixedRootSelector fun D _ => Catalog D)
     {D : Type} [Group D] [Finite D] [IsSimpleGroup D] (hnab : ∃ a b : D, a * b ≠ b * a)
@@ -56,7 +44,7 @@ theorem select_simple (hSel : FixedRootSelector fun D _ => Catalog D)
       ((∀ x ∈ V, ∀ y ∈ V, x * y = y * x) → (∀ x ∈ V, x * x = 1) → Nat.card V = (2 ^ n) ^ 2 →
         StatedClassicalModel D .PSL 2 2 (2 * n)) := by
   have hKn : Nat.card K = 2 ^ n := by rw [Nat.card_eq_fintype_card, hK]
-  have : CharP K 2 := charP_two_of_card hKn
+  have : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hKn
   have hK4 : 4 ≤ Nat.card K := by
     rw [hKn]
     calc 4 = 2 ^ 2 := by norm_num
@@ -64,10 +52,10 @@ theorem select_simple (hSel : FixedRootSelector fun D _ => Catalog D)
   have := LinearUnitaryThree.isSimpleGroup_SL_two (k := K) hK4
   have : IsSimpleGroup S := κ.isSimpleGroup
   have hSnab : ∃ a b : S, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := LinearUnitaryThree.exists_mul_ne_SL_two (k := K)
+    obtain ⟨a, b, hab⟩ := exists_mul_ne_SL_two (k := K)
     exact ⟨κ.symm a, κ.symm b, fun h => hab (κ.symm.injective (by rw [map_mul, map_mul, h]))⟩
   have hScard : Nat.card S = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-    rw [Nat.card_congr κ.toEquiv, LinearUnitaryThree.card_SL_two, hKn]
+    rw [Nat.card_congr κ.toEquiv, card_specialLinear_two, hKn]
   have hclass : ∀ {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {d p f : ℕ}, d ≠ 0 →
       LieModel D t d p f → StatedClassicalModel D t d p f := by
     intro t d p f hd h
@@ -84,7 +72,7 @@ theorem select_simple (hSel : FixedRootSelector fun D _ => Catalog D)
     have hm := hclass (by norm_num) h
     refine ⟨fun h3 => ?_, fun _ _ _ => hm⟩
     obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := hm
-    have : CharP F 2 := charP_two_of_card hF
+    have : CharP F 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hF
     let η := e.trans (statedProjSLTwoEquiv F)
     have h1 := card_le_of_SL_two (by omega) hF (hV.map η.toMonoidHom)
     rw [Subgroup.card_map_of_injective η.injective] at h1
@@ -99,7 +87,7 @@ theorem select_simple (hSel : FixedRootSelector fun D _ => Catalog D)
     let η := e.trans (unitaryPSUEquiv hu (n := 3) (by norm_num)).symm
     obtain ⟨-, -, -, -, -, hel, -⟩ :=
       LinearUnitaryThree.unitary_three_fixed_normal_SL_two hKn hn hu η α hα S hSα hSn κ
-    have := hel V (isElementaryAbelian_of hc hs)
+    have := hel V (IsElementaryAbelian.two_of_forall_mul_self hc hs)
     omega
   ·
     have hm := hclass (by norm_num) h
@@ -108,7 +96,7 @@ theorem select_simple (hSel : FixedRootSelector fun D _ => Catalog D)
     let η := e.trans (statedProjEquivProjectiveSL 3 F)
     obtain ⟨-, -, -, -, -, hel, -⟩ :=
       LinearUnitaryThree.linear_three_fixed_normal_SL_two hKn hn hF η α hα S hSα hSn κ
-    exact (hel V (isElementaryAbelian_of hc hs) h2 hαV).elim
+    exact (hel V (IsElementaryAbelian.two_of_forall_mul_self hc hs) h2 hαV).elim
   ·
     refine ⟨fun h3 => ?_, fun hc hs h2 => ?_⟩
     · exact (false_of_small_survivor hnab hn hα hSα hSnab hScard hr hV hαV hCV (Or.inl h)
@@ -159,7 +147,7 @@ theorem rankOne_layer_select (hSel : FixedRootSelector fun D _ => Catalog D)
   have hn := hA.1
   obtain ⟨-, -, -, k, _, _, hk, ⟨φ⟩⟩ := hA
   have hkn : Nat.card k = 2 ^ n := by rw [Nat.card_eq_fintype_card, hk]
-  have : CharP k 2 := charP_two_of_card hkn
+  have : CharP k 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hkn
   have hAD : A ≤ D := le_normalClosure
   set V' := V.subgroupOf D with hV'
   have hV'card : Nat.card V' = Nat.card V := Nat.card_congr (subgroupOfEquivOfLe hVD).toEquiv
@@ -196,11 +184,11 @@ theorem rankOne_layer_select (hSel : FixedRootSelector fun D _ => Catalog D)
       (by rw [hV'card, h2'])
   ·
     have hAcard : Nat.card A = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-      rw [Nat.card_congr φ.toEquiv, LinearUnitaryThree.card_SL_two, hkn]
+      rw [Nat.card_congr φ.toEquiv, card_specialLinear_two, hkn]
     have hDcard : Nat.card D = 2 ^ (2 * n) * ((2 ^ n) ^ 2 - 1) ^ 2 := by
       rw [Nat.card_congr ψ.toEquiv, Nat.card_prod, hAcard]
       ring
-    have hodd : Odd (((2 ^ n) ^ 2 - 1) ^ 2) := (odd_sq_sub_one (by omega)).pow
+    have hodd : Odd (((2 ^ n) ^ 2 - 1) ^ 2) := (StandardType.l02qu6_odd_card_sub_one (by omega)).pow
     refine ⟨fun h3 => ?_, fun _ _ _ hDs => ?_⟩
     · have := card_le_of_card_eq hodd hDcard hV'2
       omega

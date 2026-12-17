@@ -15,43 +15,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem l05nUO_sup_eq {G : Type} [Group G] {Bs L K : Subgroup G}
-    {Λ Λa : Type} {b₁ b₂ : Λ} (φ : Λ ⊕ Λa → MulAut ↥Bs)
-    (hAL : ggAutomizer L Bs = Subgroup.closure (Set.range fun i : Λ => φ (Sum.inl i)))
-    (hAK : ggAutomizer K Bs = Subgroup.closure
-      (Set.range (fun j : {j : Λ // j ≠ b₁ ∧ j ≠ b₂} => φ (Sum.inl j.1)) ∪
-        Set.range fun a : Λa => φ (Sum.inr a))) :
-    ggAutomizer L Bs ⊔ ggAutomizer K Bs = Subgroup.closure (Set.range φ) := by
-  rw [hAL, hAK, ← Subgroup.closure_union]
-  congr 1
-  ext γ
-  constructor
-  · rintro (⟨i, rfl⟩ | ⟨j, rfl⟩ | ⟨a, rfl⟩)
-    · exact ⟨Sum.inl i, rfl⟩
-    · exact ⟨Sum.inl j.1, rfl⟩
-    · exact ⟨Sum.inr a, rfl⟩
-  · rintro ⟨o, rfl⟩
-    cases o with
-    | inl i => exact Or.inl ⟨i, rfl⟩
-    | inr a => exact Or.inr (Or.inr ⟨a, rfl⟩)
-
-theorem l05nUO_exists_psi {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    (ι : Additive ↥Bs ≃+ V) {Λ Λa : Type} (φ : Λ ⊕ Λa → MulAut ↥Bs) :
-    ∀ g ∈ Subgroup.closure (Set.range fun o : Λ ⊕ Λa => ggLin (p := p) ι (φ o)),
-      ∃ ψ ∈ Subgroup.closure (Set.range φ), ggLin (p := p) ι ψ = g := by
-  intro g hg
-  have himg : Set.range (fun o : Λ ⊕ Λa => ggLin (p := p) ι (φ o)) =
-      (ggLin (p := p) ι) '' Set.range φ := by
-    ext z
-    constructor
-    · rintro ⟨o, rfl⟩
-      exact ⟨φ o, ⟨o, rfl⟩, rfl⟩
-    · rintro ⟨ψ, ⟨o, rfl⟩, rfl⟩
-      exact ⟨o, rfl⟩
-  rw [himg, ← MonoidHom.map_closure] at hg
-  exact Subgroup.mem_map.mp hg
-
 theorem ggTWUpCfg_of_aligned (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput)
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} {y : G} {K : Subgroup G} (hH : GGResHyp p B Bs x L D J y K)
@@ -117,9 +80,9 @@ theorem ggTWUpCfg_of_aligned (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput)
   refine ⟨⟨hb12, hcardΛa, hpos, hMKweyl, hCKcartan, hk2, hform, hframe, hpairK, ?_, ?_, ?_,
     hAJ⟩, hfinrank⟩
   · intro g hg
-    obtain ⟨ψ, hψ, hψg⟩ := l05nUO_exists_psi (p := p) ι φ g hg
+    obtain ⟨ψ, hψ, hψg⟩ := l05nEU_exists_psi (p := p) ι φ g hg
     rw [← hψg]
-    exact ggTT_nt_sup hH ι (by rw [l05nUO_sup_eq φ hAL hAK]; exact hψ)
+    exact ggTT_nt_sup hH ι (by rw [l05nEU_sup_eq φ hAL hAK]; exact hψ)
   · by_contra hno
     push Not at hno
     have hfixgen : ∀ o : {j : Λ // j ≠ b₁ ∧ j ≠ b₂} ⊕ Λa, ΦK o ⟨x, hx⟩ = ⟨x, hx⟩ := by
@@ -137,7 +100,7 @@ theorem ggTWUpCfg_of_aligned (hFix : GGTBFixInput) (hFixK : GGTBFixNbrInput)
       rw [hAK'] at hψ
       exact ggFixed_of_mem_closure ΦK (⟨x, hx⟩ : ↥Bs) hfixgen ψ hψ
     exact ggTT_not_fixed hFixK hH hx hfix
-  · exact l05nUO_sup_eq φ hAL hAK
+  · exact l05nEU_sup_eq φ hAL hAK
 
 end CFSG.StandardType
 

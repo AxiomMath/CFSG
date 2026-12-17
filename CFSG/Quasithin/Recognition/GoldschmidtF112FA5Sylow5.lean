@@ -22,7 +22,7 @@ theorem exists_mul_of_pow_five {y : G} (hy : y ∈ L1) (hy5 : y ^ 5 ∈ pCoreOf 
     intro l
     show QuotientGroup.mk' (CFSG.Open.pCore 2 ↥L1) l = 1 ↔ _
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact F1.mem_pCore_iff_coe l
+    exact A38c8.mem_pCore_iff_coe' l
   have h5 : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hXcyc : IsCyclic X := isCyclic_of_prime_card (p := 5) F.X_card
   obtain ⟨⟨x0, hx0⟩, hgen⟩ := hXcyc.exists_generator

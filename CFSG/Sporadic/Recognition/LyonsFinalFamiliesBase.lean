@@ -3,6 +3,7 @@ module
 
 public import CFSG.Sporadic.Recognition.LyonsFinalFamilyInputs
 public import CFSG.Sporadic.Recognition.LyonsAmalgamGlueFacts
+import CFSG.Mathlib.Data.Array
 
 @[expose] public section
 
@@ -10,10 +11,6 @@ namespace CFSG.Sporadic.Recognition.LyonsSims.LyFinal
 
 open Equiv Equiv.Perm Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.SmallOddCore
   CFSG.Sporadic.Schreier.Native CFSG.Sporadic.Recognition.McLMultiplier CFSG.CosetTable
-
-theorem getElem!_ofFn' {α : Type*} [Inhabited α] {n : ℕ} (f : Fin n → α) {i : ℕ} (hi : i < n) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
 
 theorem lift_mk_single {G : Type*} [Group G] {m : ℕ} (g : Fin m → G) (l : Fin m × Bool) :
     FreeGroup.lift g (FreeGroup.mk [l]) = if l.2 then g l.1 else (g l.1)⁻¹ := by
@@ -77,7 +74,7 @@ noncomputable def gBs (i : Fin 6) : Ly0.B0 := ⟨gB i, gB_mem i⟩
 theorem rep_genTabsB (h : Ly0.tabCheck = true) (i : Fin 6) :
     Rep Ly0.deg genTabsB[i.val]! (gB i) := by
   unfold genTabsB
-  rw [getElem!_ofFn' _ i.isLt]
+  rw [getElem!_ofFn_lt _ i.isLt]
   exact Ly0.rep_word0 h _ (genZ_mem i)
 
 theorem rep_genInvTabsB (h : Ly0.tabCheck = true) (i : Fin 6) :
@@ -87,7 +84,7 @@ theorem rep_genInvTabsB (h : Ly0.tabCheck = true) (i : Fin 6) :
     rw [Ly0.wG_invW Ly0.gens0 (fun l hl => (genZ_mem i l hl).1)]
   rw [e]
   unfold genInvTabsB
-  rw [getElem!_ofFn' _ i.isLt]
+  rw [getElem!_ofFn_lt _ i.isLt]
   exact Ly0.rep_word0 h _ (invW_mem (genZ_mem i))
 
 theorem rep_letterTabB (h : Ly0.tabCheck = true) (l : Fin 6 × Bool) :
@@ -178,14 +175,6 @@ theorem map_wordG_wordLetter {H K : Type*} [Group H] [Group K] (ψ : H →* K) (
     · rfl
     · rw [map_inv]
 
-theorem wordG_append' {X : Type*} [Group X] (f : ℤ → X) (u v : List ℤ) :
-    wordG f (u ++ v) = wordG f u * wordG f v := by
-  simp [wordG]
-
-theorem wordG_cons' {X : Type*} [Group X] (f : ℤ → X) (l : ℤ) (w : List ℤ) :
-    wordG f (l :: w) = f l * wordG f w := by
-  simp [wordG]
-
 theorem wordLetter_neg {X : Type*} [Group X] (u : ℕ → X) {l : ℤ} (hl : l ≠ 0) :
     wordLetter u (-l) = (wordLetter u l)⁻¹ := by
   rcases lt_trichotomy l 0 with h | h | h
@@ -214,7 +203,7 @@ theorem wordG_invW {X : Type*} [Group X] (u : ℕ → X) {w : List ℤ} (hw : �
     have hinv : invW (l :: w) = invW w ++ [-l] := by simp [invW]
     have e1 : wordG (wordLetter u) [-l] = (wordLetter u l)⁻¹ := by
       simp [wordG, wordLetter_neg u hl]
-    rw [hinv, wordG_append', ih', e1, wordG_cons', mul_inv_rev]
+    rw [hinv, EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.planeWordG_append, ih', e1, KS.Fi24F4.wordG_cons', mul_inv_rev]
 
 theorem wordG_flatMap_subst {X : Type*} [Group X] (u : ℕ → X) (E : ℕ → List ℤ)
     (hE : ∀ j < 4, ∀ l ∈ E j, l ≠ 0) (Ut : List ℤ) (hUt : ∀ l ∈ Ut, l ≠ 0 ∧ l.natAbs ≤ 4) :
@@ -226,7 +215,7 @@ theorem wordG_flatMap_subst {X : Type*} [Group X] (u : ℕ → X) (E : ℕ → L
   | cons l Ut ih =>
     have hl := hUt l List.mem_cons_self
     have ih' := ih fun l' hl' => hUt l' (List.mem_cons_of_mem _ hl')
-    rw [List.flatMap_cons, wordG_append', ih', wordG_cons']
+    rw [List.flatMap_cons, EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.planeWordG_append, ih', KS.Fi24F4.wordG_cons']
     congr 1
     by_cases h : 0 < l
     · rw [ite_eq_left h, wordLetter_of_pos _ h]
@@ -243,7 +232,7 @@ theorem wordG_wordLetter_congr {X : Type*} [Group X] (f g : ℕ → X) (hfg : �
   | nil => rfl
   | cons l w ih =>
     have hl := hw l List.mem_cons_self
-    rw [wordG_cons', wordG_cons', ih fun l' hl' => hw l' (List.mem_cons_of_mem _ hl')]
+    rw [KS.Fi24F4.wordG_cons', KS.Fi24F4.wordG_cons', ih fun l' hl' => hw l' (List.mem_cons_of_mem _ hl')]
     congr 1
     by_cases h : 0 < l
     · rw [wordLetter_of_pos _ h, wordLetter_of_pos _ h, hfg _ (by omega)]
@@ -288,7 +277,7 @@ theorem eEvHolds_of_eCheck (hY : Ly1080.YOK) (hM : Ly0.tabCheck = true) {ev : EE
       (wordG (wordLetter Ly0.uG) (substW Ut)) :=
     Rep.wordT hn _ fun l hl => Glue.rep_uLetB hM (substW_range hY hUt' l hl)
   exact ⟨hUt', (isBWord_iff U).1 hU, (isBWord_iff V).1 hV,
-    (tblEq_iff_eq (rep_wordTabB hM U) hrepU).1 hE1,
+    (KS.Tbl.tblEq_iff_eq (rep_wordTabB hM U) hrepU).1 hE1,
     (tblEq_idT_iff hn (Rep.compT hrepS (rep_wordTabB hM V))).1 hE2⟩
 
 theorem lift_gOf_erel_of_holds {x₁ x₂ x₃ : G} (φ : ↥(NormX x₁) ≃* Ly0.B0)
@@ -449,7 +438,7 @@ theorem trSegHolds_of_segCheck (hM : Ly0.tabCheck = true) {sg : TrSeg} (h : segC
   obtain ⟨s, t⟩ := sg
   simp only [segCheck, Bool.and_eq_true] at h
   obtain ⟨⟨hs, ht⟩, hE⟩ := h
-  refine ⟨(isBWord_iff s).1 hs, ?_, (tblEq_iff_eq (rep_wordTabB hM s) (rep_txWordTab hM ht)).1 hE⟩
+  refine ⟨(isBWord_iff s).1 hs, ?_, (KS.Tbl.tblEq_iff_eq (rep_wordTabB hM s) (rep_txWordTab hM ht)).1 hE⟩
   intro l hl
   simp only [isTxWord, List.all_eq_true, decide_eq_true_eq] at ht
   exact ht l hl

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Residual
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Functor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -11,10 +13,6 @@ namespace CFSG.ComponentClassification.Sol78
 open CFSG Subgroup CFSG.GH74.GLS
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem le_pPrimeCore_of_odd {Q : Type*} [Group Q] {N : Subgroup Q} (hN : N.Normal)
-    (hodd : Nat.Coprime 2 (Nat.card N)) : N ≤ pPrimeCore 2 Q :=
-  le_sSup ⟨hN, hodd⟩
 
 theorem isAltTwoComponent_oPrimeResidualOf {t u : X} {J : Subgroup X} {n : ℕ} (hn : 5 ≤ n)
     (hu : orderOf u = 2) (hJ : SolAltLit.IsAltTwoComponent t J n)
@@ -37,7 +35,7 @@ theorem isAltTwoComponent_oPrimeResidualOf {t u : X} {J : Subgroup X} {n : ℕ} 
   have hJres : CatalogueBPrimeJoin.primeResidual 2 J = ⊤ :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 J _ hJt).mp hJc).2.1
   have hJJ₁ : J ≤ J₁ := le_oPrimeResidualOf le_sup_right hJres
-  have hCO : C ≤ normalizer (O : Set X) := le_normalizer_map_subtype (pPrimeCore 2 C)
+  have hCO : C ≤ normalizer (O : Set X) := LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 C)
   have hOodd : Nat.Coprime 2 (Nat.card O) := by
     rw [hO, pPrimeCoreOf, Subgroup.card_map_of_injective C.subtype_injective]
     exact pPrimeCore_coprime_card
@@ -47,7 +45,7 @@ theorem isAltTwoComponent_oPrimeResidualOf {t u : X} {J : Subgroup X} {n : ℕ} 
   set φ : J →* J₁ ⧸ pPrimeCore 2 J₁ :=
     (QuotientGroup.mk' (pPrimeCore 2 J₁)).comp (inclusion hJJ₁) with hφ
   have hOJ₁ : (O ⊓ J₁).subgroupOf J₁ ≤ pPrimeCore 2 J₁ := by
-    apply le_pPrimeCore_of_odd
+    apply CatFactsSmall.A10.le_pPrimeCore_of_coprime
     · rw [normal_subgroupOf_iff_le_normalizer inf_le_right]
       intro c hc
       rw [mem_normalizer_iff]
@@ -91,7 +89,7 @@ theorem isAltTwoComponent_oPrimeResidualOf {t u : X} {J : Subgroup X} {n : ℕ} 
     exact (mem_normalizer_iff.mp (hCO (hJu (inv_mem hj))) o).mp ho
   have hker : φ.ker = pPrimeCore 2 J := by
     apply le_antisymm
-    · apply le_pPrimeCore_of_odd (MonoidHom.normal_ker φ)
+    · apply CatFactsSmall.A10.le_pPrimeCore_of_coprime (MonoidHom.normal_ker φ)
       have hle : (φ.ker).map (inclusion hJJ₁) ≤ pPrimeCore 2 J₁ := by
         rintro _ ⟨k, hk, rfl⟩
         have hk' : φ k = 1 := hk
@@ -102,7 +100,7 @@ theorem isAltTwoComponent_oPrimeResidualOf {t u : X} {J : Subgroup X} {n : ℕ} 
       rw [Subgroup.card_map_of_injective (inclusion_injective hJJ₁)] at h1
       exact Nat.Coprime.coprime_dvd_right h1 pPrimeCore_coprime_card
     · have hmap : (pPrimeCore 2 J).map φ ≤ pPrimeCore 2 (J₁ ⧸ pPrimeCore 2 J₁) := by
-        apply le_pPrimeCore_of_odd ((pPrimeCore_normal (p := 2) (G := J)).map φ hφs)
+        apply CatFactsSmall.A10.le_pPrimeCore_of_coprime ((pPrimeCore_normal (p := 2) (G := J)).map φ hφs)
         exact Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd _ φ) pPrimeCore_coprime_card
       rw [pPrimeCore_quotient_pPrimeCore_eq_bot, le_bot_iff, Subgroup.map_eq_bot_iff] at hmap
       exact hmap
@@ -114,7 +112,7 @@ theorem isAltTwoComponent_oPrimeResidualOf {t u : X} {J : Subgroup X} {n : ℕ} 
     alternatingGroup.isSimpleGroup (by simp; omega)
   have hsimp : IsSimpleGroup (J₁ ⧸ pPrimeCore 2 J₁) := e₁.isSimpleGroup
   have hnonab : ∃ a b : J₁ ⧸ pPrimeCore 2 J₁, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := alt_nonabelian (m := n) (by omega)
+    obtain ⟨a, b, hab⟩ := alternatingGroup_nonabelian (n := n) (by omega)
     exact ⟨e₁.symm a, e₁.symm b, fun h => hab (by simpa using congrArg e₁ h)⟩
   have hq : IsQuasisimple (J₁ ⧸ pPrimeCore 2 J₁) :=
     (LocalCores.isQuasisimple_of_isSimpleGroup hnonab).1

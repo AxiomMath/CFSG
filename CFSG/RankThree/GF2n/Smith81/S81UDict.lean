@@ -101,8 +101,8 @@ theorem eq_top_of_rho_frame_cubeBasis_mem (Sf : GL (Fin 6) F) (X : Submodule F (
   rw [eq_top_iff]
   intro η _
   have hη : rho F Sf (rho F Sf⁻¹ η) = η := by
-    have h1 := A5Cube.rho_mul_apply Sf Sf⁻¹ η
-    rw [mul_inv_cancel, A5Cube.rho_one, one_apply_eq_self] at h1
+    have h1 := A5Cube.m5a_rho_mul_apply Sf Sf⁻¹ η
+    rw [mul_inv_cancel, A5Cube.rho_one_scr, one_apply_eq_self] at h1
     exact h1.symm
   have hζ : rho F Sf⁻¹ η =
       ∑ I : Set.powersetCard (Fin 6) 3, coord F (rho F Sf⁻¹ η) I • cubeBasis F I :=

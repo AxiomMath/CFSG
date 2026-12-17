@@ -82,7 +82,7 @@ theorem UCtx3.exists_hexagon_closure {ι : Type} (c : UCtx3 3 Ω K z) (nd : UNod
       have := (commutes_conjSub_iff g₀⁻¹).mpr h
       rwa [hg₀, conjSub_inv_conjSub] at this
   have hnK₁ : ¬ Commutes K (conjSub g₀⁻¹ β) := fun h =>
-    hfirst (Gaps.commutes_symm ((hKiff β).mp h))
+    hfirst (Commutes.symm ((hKiff β).mp h))
   have hnK₂ : ¬ Commutes K (conjSub g₀⁻¹ N) := fun h => hn03 ((hKiff N).mp h)
   have attach₁ := fun (M : Subgroup G) (hM : M ∈ Ω) (hMK : Commutes M K) =>
     c.commutes_partner_iff hMFZ D hsingle hβ' hwβ' hnK₁ hM hMK
@@ -97,7 +97,7 @@ theorem UCtx3.exists_hexagon_closure {ι : Type} (c : UCtx3 3 Ω K z) (nd : UNod
     (fun h => nd.ne_K 2 (by omega) (conjSub_injective g₀⁻¹ h)) hR₀ hR₁ hJR hKR
   have hR01 : Commutes R₀ R₁ :=
     (c.commutes_iff_root hJm hKm hR₀ hJR hKR).mp
-      ((commutes_conjSub_iff g₀⁻¹).mpr (Gaps.commutes_symm (nd.commK 2 (by omega))))
+      ((commutes_conjSub_iff g₀⁻¹).mpr (Commutes.symm (nd.commK 2 (by omega))))
   obtain ⟨g, hRg0, hRg1⟩ :=
     exists_chart_of_commuting_roots card_gf9 (by norm_num) hR₀ hR₁ hne hR01
   obtain ⟨θ, hθ⟩ : ∃ θ : Su (GaloisField 3 2) 3 1 (3 + 1) →* locQuot Ω z,
@@ -105,10 +105,10 @@ theorem UCtx3.exists_hexagon_closure {ι : Type} (c : UCtx3 3 Ω K z) (nd : UNod
   have hθapp : ∀ x, θ x = c.d.ψ (g * x * g⁻¹) := fun x => by rw [hθ]; rfl
   have hker : θ.ker ≤ Subgroup.center (Su (GaloisField 3 2) 3 1 (3 + 1)) := by
     rw [hθ]
-    exact ker_comp_conj_le_center c.d.ψ c.d.ker_le g
+    exact ker_conj_comp_le_center c.d.ψ c.d.ker_le g
   have hrange : θ.range = c.d.ψ.range := by
     rw [hθ]
-    exact range_comp_conj c.d.ψ g
+    exact lfc_range_comp_conj c.d.ψ g
   have hblk2 : ∀ A : Su (GaloisField 3 2) 3 1 2,
       θ (blockEmb2 (GaloisField 3 2) 3 1 3 ⟨2, by omega⟩ A) ∈
         locImg Ω z (conjSub g₀⁻¹ (nd.j 2)) := by
@@ -143,9 +143,9 @@ theorem UCtx3.exists_hexagon_closure {ι : Type} (c : UCtx3 3 Ω K z) (nd : UNod
     obtain ⟨A, rfl⟩ := hx
     exact ⟨A, (hθapp _).symm⟩
   have hJK : Commutes (conjSub g₀⁻¹ (nd.j 2)) K :=
-    Gaps.commutes_symm (commutes_K_of_neU3 c.hm hΩ hex c.hK c.hz c.hP1 c.hO3 c.d hJm hJne)
+    Commutes.symm (commutes_K_of_neU3 c.hm hΩ hex c.hK c.hz c.hP1 c.hO3 c.d hJm hJne)
   have hKK : Commutes (conjSub g₀⁻¹ K) K :=
-    Gaps.commutes_symm (commutes_K_of_neU3 c.hm hΩ hex c.hK c.hz c.hP1 c.hO3 c.d hKm hKne)
+    Commutes.symm (commutes_K_of_neU3 c.hm hΩ hex c.hK c.hz c.hP1 c.hO3 c.d hKm hKne)
   have hσ₁ := locAut_locAut hconj ht'z (mul_self_of_isClassicalMember3 hwβ')
   have hstab₁ : ∀ x, locAut hconj ht'z (θ x) ∈ θ.range := by
     intro x
@@ -153,7 +153,7 @@ theorem UCtx3.exists_hexagon_closure {ι : Type} (c : UCtx3 3 Ω K z) (nd : UNod
     exact c.locAut_stab nd ht'z _
   have hJle₁ : conjSub g₀⁻¹ (nd.j 2) ≤ Subgroup.centralizer ({g₀⁻¹ * t * g₀} : Set G) :=
     (attach₁ _ hJm.1 hJK).mp
-      ((commutes_conjSub_iff g₀⁻¹).mpr (Gaps.commutes_symm hlast))
+      ((commutes_conjSub_iff g₀⁻¹).mpr (Commutes.symm hlast))
   have hfix₁ : ∀ A : Su (GaloisField 3 2) 3 1 2,
       locAut hconj ht'z (θ (blockEmb2 (GaloisField 3 2) 3 1 3 ⟨2, by omega⟩ A)) =
         θ (blockEmb2 (GaloisField 3 2) 3 1 3 ⟨2, by omega⟩ A) := fun A =>
@@ -192,7 +192,7 @@ theorem UCtx3.exists_hexagon_closure {ι : Type} (c : UCtx3 3 Ω K z) (nd : UNod
       obtain ⟨A, rfl⟩ := hloc2 a ha
       exact hcon A
     have hle := (locAut_fixed_iff3 hΩ hex c.hP1 c.hO3 htN'z hJm).mpr hfx
-    exact hn32 (Gaps.commutes_symm
+    exact hn32 (Commutes.symm
       ((commutes_conjSub_iff g₀⁻¹).mp ((attach₂ _ hJm.1 hJK).mpr hle)))
   obtain ⟨h, hh⟩ := unitary_two_partner_chart3 card_gf9 (by norm_num) le_rfl
     su2_pow_three_mem_commutator (fun x hx => center_orderOf_not_dvd_three_su3 (by omega) hx)
@@ -220,13 +220,13 @@ theorem UCtx3.exists_hexagon_closure {ι : Type} (c : UCtx3 3 Ω K z) (nd : UNod
   have hle₁ := (locAut_fixed_iff3 hΩ hex c.hP1 c.hO3 ht'z hH'm).mpr fun a ha => (hfixH a ha).1
   have hle₂ := (locAut_fixed_iff3 hΩ hex c.hP1 c.hO3 htN'z hH'm).mpr fun a ha => (hfixH a ha).2
   have hHβ' : Commutes H' (conjSub g₀⁻¹ β) :=
-    (attach₁ H' hH'm.1 (Gaps.commutes_symm hHK)).mpr hle₁
+    (attach₁ H' hH'm.1 (Commutes.symm hHK)).mpr hle₁
   have hHN' : Commutes H' (conjSub g₀⁻¹ N) :=
-    (attach₂ H' hH'm.1 (Gaps.commutes_symm hHK)).mpr hle₂
+    (attach₂ H' hH'm.1 (Commutes.symm hHK)).mpr hle₂
   refine ⟨conjSub g₀ H', hconj g₀ H' hH'm.1, ?_, ?_, ?_⟩
   · have := (commutes_conjSub_iff g₀).mpr hHβ'
     rwa [conjSub_conjSub_inv] at this
-  · have := (commutes_conjSub_iff g₀).mpr (Gaps.commutes_symm hHK)
+  · have := (commutes_conjSub_iff g₀).mpr (Commutes.symm hHK)
     rwa [← hg₀] at this
   · have := (commutes_conjSub_iff g₀).mpr hHN'
     rwa [conjSub_conjSub_inv] at this

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Classical.OddQuadraticFrame
 public import CFSG.ClassicalGroups.Orthogonal.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -16,11 +18,6 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 @[expose] def GoodPair (Q : QuadraticForm K V) (g : V ≃ₗ[K] V) (x y : V) : Prop :=
   Q x = Q y ∧ polar Q x y = Q y ∧ Q y ≠ 0 ∧
     ((g x = x ∧ g y = y) ∨ (g x = -y ∧ g y = x - y))
-
-theorem apply_apply_apply_of_pow_three {g : V ≃ₗ[K] V} (hg3 : g ^ 3 = 1) (v : V) :
-    g (g (g v)) = v := by
-  have h := congrArg (fun f : V ≃ₗ[K] V => f v) hg3
-  simpa [pow_succ, mul_apply_eq_comp] using h
 
 theorem exists_goodPair_of_fixed [Finite K] (hK : Odd (Nat.card K)) (h3 : (3 : K) ≠ 0)
     [FiniteDimensional K V] {Q : QuadraticForm K V} (hQ : (polarBilin Q).Nondegenerate)
@@ -65,7 +62,7 @@ theorem exists_goodPair_of_fixed [Finite K] (hK : Odd (Nat.card K)) (h3 : (3 : K
   refine ⟨(2 : K) • a, a + b, ?_, ?_, ?_, Or.inl ⟨hg _, hg _⟩⟩
   · rw [map_smul_eq_sq, hQy, e0]
     norm_num
-  · rw [polar_smul_left_eq, polar_add_right, polar_self_eq_two_mul, hab, e0, hQy]
+  · rw [polar_smul_left_eq, polar_add_right, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hab, e0, hQy]
     norm_num
   · rw [hQy]
     exact h4
@@ -139,12 +136,6 @@ theorem exists_nonsingular_of_moved (h3 : (3 : K) ≠ 0) {Q : QuadraticForm K V}
   have hvsplit : v = v₁ + v₂ := by rw [hv₂]; abel
   rw [hvsplit, polar_add_right, hp₁, hp₂, add_zero]
 
-theorem two_ne_zero_of_odd_card [Finite K] (hK : Odd (Nat.card K)) : (2 : K) ≠ 0 := by
-  have := Fintype.ofFinite K
-  refine two_ne_zero_of_card_odd ?_
-  rw [← Nat.card_eq_fintype_card]
-  exact Nat.odd_iff.mp hK
-
 theorem goodPair_of_torsion (h2 : (2 : K) ≠ 0) {Q : QuadraticForm K V} {g : V ≃ₗ[K] V}
     (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) (hg3 : g ^ 3 = 1) {u : V}
     (hu : u + g u + g (g u) = 0) (hQu : Q u ≠ 0) : GoodPair Q g (u + g u) u := by
@@ -154,14 +145,14 @@ theorem goodPair_of_torsion (h2 : (2 : K) ≠ 0) {Q : QuadraticForm K V} {g : V 
     have h1 : polar Q (g u) u = polar Q u (g (g u)) := by
       have := polar_map_of_mem hg u (g (g u))
       rwa [hg3' u] at this
-    rw [polar_comm Q (g u) u, hgg, polar_neg_right, polar_add_right, polar_self_eq_two_mul] at h1
+    rw [polar_comm Q (g u) u, hgg, polar_neg_right, polar_add_right, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at h1
     apply mul_left_cancel₀ h2
     linear_combination h1
   have hQg : Q (g u) = Q u := map_of_mem hg u
   refine ⟨?_, ?_, hQu, Or.inr ⟨?_, ?_⟩⟩
   · rw [QuadraticMap.map_add Q, hQg, hd]
     ring
-  · rw [polar_add_left, polar_comm Q (g u) u, hd, polar_self_eq_two_mul]
+  · rw [polar_add_left, polar_comm Q (g u) u, hd, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     ring
   · rw [map_add, hgg]
     abel
@@ -177,7 +168,7 @@ theorem exists_goodPair [Finite K] (hK : Odd (Nat.card K)) (h3 : (3 : K) ≠ 0)
   · push Not at h1
     obtain ⟨w, hw⟩ := h1
     obtain ⟨u, hu, hQu⟩ := exists_nonsingular_of_moved h3 hQ hg hg3 hw
-    exact ⟨_, _, goodPair_of_torsion (two_ne_zero_of_odd_card hK) hg hg3 hu hQu⟩
+    exact ⟨_, _, goodPair_of_torsion (nb_two_ne_zero_of_odd_card hK) hg hg3 hu hQu⟩
 
 end OmSeven
 

@@ -11,6 +11,8 @@ public import CFSG.Quasithin.Background.G64NatSec
 public import CFSG.Quasithin.Background.JonesParshallG2Derived
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -24,12 +26,9 @@ namespace B42R
 
 variable {W : Type} [CommGroup W] [Finite W] {G₁ K₁ : Subgroup (MulAut W)}
 
-theorem finite_mulAut : Finite (MulAut W) :=
-  Finite.of_injective (fun σ : MulAut W => (σ : W → W)) DFunLike.coe_injective
-
 theorem two_le_pRank_of_le (h2 : ∀ y ∈ G₁, ∃ e : ℕ, y ^ 2 ^ e ∈ K₁) {Y : Subgroup (MulAut W)}
     (hY : Y ≤ G₁) (hr : 2 ≤ CFSG.Open.pRank 3 Y) : 2 ≤ CFSG.Open.pRank 3 K₁ := by
-  have : Finite (MulAut W) := finite_mulAut
+  have : Finite (MulAut W) := instFiniteMulAut_cFSG
   obtain ⟨E, hEY, hE, hcard⟩ := CFSG.SectionRank.exists_pRank (by norm_num : 1 < 3) Y
   have hEK : E ≤ K₁ := by
     intro y hy
@@ -48,7 +47,7 @@ theorem two_le_pRank_of_le (h2 : ∀ y ∈ G₁, ∃ e : ℕ, y ^ 2 ^ e ∈ K₁
 theorem two_le_pRank_range {Γ : Type*} [Group Γ] [Finite Γ] (f : Γ →* MulAut W)
     (hf : Function.Injective f) (hΓ : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Γ)) :
     2 ≤ CFSG.Open.pRank 3 f.range := by
-  have : Finite (MulAut W) := finite_mulAut
+  have : Finite (MulAut W) := instFiniteMulAut_cFSG
   rw [MonoidHom.range_eq_map]
   exact hΓ.trans (CFSG.SectionRank.pRank_le_map (by norm_num) f hf ⊤)
 

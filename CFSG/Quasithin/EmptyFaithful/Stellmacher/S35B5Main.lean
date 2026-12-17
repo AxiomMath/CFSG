@@ -60,8 +60,8 @@ theorem claim13_core (hC : Ch.Ctx H M S) (h10 : Claim10 H M) (h11 : Claim11 H M)
   obtain ⟨m, γ, hm, hγm, h1, h2⟩ := exists_geodesic hS hp.dist_eq
   have hback : Back H M β α' m γ := ⟨hm, hγm, h1, h2⟩
   have hd4 : dist β α' = 4 := by have := hp.dist_eq; omega
-  have hvm : vtype m = true := vtype_nbr_S5 hp.vδ' hm
-  have hvγ : vtype γ = false := vtype_nbr_S3 hvm hγm
+  have hvm : vtype m = true := S34.cii_vtype_true hp.vδ' hm
+  have hvγ : vtype γ = false := Kleidman.F204.vtype_nbr_false hvm hγm
   have hdγ : dist γ β = 2 := by rw [CosetGeom.dist_comm]; omega
   obtain ⟨l0, hl0, hγl0, hγne⟩ := dist_eq_two_iff.mp hdγ
   have hdα : dist α' γ = 2 := by

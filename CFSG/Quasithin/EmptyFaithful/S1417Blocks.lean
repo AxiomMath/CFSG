@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.StabSubBasics
 public import CFSG.Quasithin.EmptyFaithful.S1417Natural
 public import CFSG.Quasithin.Background.B1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -14,43 +17,11 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem exists_mul_of_mem_sup_of_commute {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  have hA : A ≤ Subgroup.normalizer (B : Set G) := by
-    intro a ha
-    exact Subgroup.centralizer_le_normalizer (s := (B : Set G))
-      (Subgroup.mem_centralizer_iff.mpr fun b hb => (hc a ha b hb).symm)
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right A B hA] at hx
-  obtain ⟨a, ha, b, hb, h⟩ := Set.mem_mul.mp hx
-  exact ⟨a, ha, b, hb, h⟩
-
-theorem eq_of_mul_eq_of_inf_eq_bot {A B : Subgroup G} (hAB : A ⊓ B = ⊥) {a a' b b' : G}
-    (ha : a ∈ A) (ha' : a' ∈ A) (hb : b ∈ B) (hb' : b' ∈ B) (h : a * b = a' * b') :
-    a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have h2 : a'⁻¹ * a ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem ha') ha, by rw [h1]; exact B.mul_mem hb' (B.inv_mem hb)⟩
-  rw [hAB, Subgroup.mem_bot] at h2
-  have h3 : a = a' := by
-    calc a = a' * (a'⁻¹ * a) := by group
-      _ = a' := by rw [h2, mul_one]
-  refine ⟨h3, ?_⟩
-  rw [h3] at h
-  exact mul_left_cancel h
-
 end General
 
 section Conj
 
 variable {W : Type*} [CommGroup W]
-
-theorem conjAut_mul (g h : MulAut W) (A : Subgroup (MulAut W)) :
-    B1.conjAut (g * h) A = B1.conjAut g (B1.conjAut h A) := by
-  ext x
-  simp [B1.mem_conjAut, mul_assoc]
 
 theorem conjAut_eq_of_mem {a : MulAut W} {L : Subgroup (MulAut W)} (ha : a ∈ L) :
     B1.conjAut a L = L := by
@@ -84,10 +55,6 @@ theorem conjAut_eq_of_commute {a : MulAut W} {L : Subgroup (MulAut W)}
         _ = x := by group
     rw [h2]
     exact h
-
-theorem mem_stabSub_of_map_eq {U : Subgroup W} {g : MulAut W} (h : U.map g.toMonoidHom = U) :
-    g ∈ stabSub U :=
-  CFSG.Quasithin.StabLat.mem_stabSub_of_map_eq h
 
 end Conj
 
@@ -144,8 +111,8 @@ theorem mem_sup_of_fix {X : Subgroup (MulAut W)} (hN₁ : ActsAsNaturalL2 L₁ (
     (hcv₁ : ∀ g ∈ X, (commV L₁).map g.toMonoidHom = commV (B1.conjAut g L₁))
     (hcv₂ : ∀ g ∈ X, (commV L₂).map g.toMonoidHom = commV (B1.conjAut g L₂)) {g : MulAut W}
     (hg : g ∈ X) (h₁ : B1.conjAut g L₁ = L₁) (h₂ : B1.conjAut g L₂ = L₂) : g ∈ L₁ ⊔ L₂ := by
-  have hs₁ : g ∈ stabSub (commV L₁) := mem_stabSub_of_map_eq (by rw [hcv₁ g hg, h₁])
-  have hs₂ : g ∈ stabSub (commV L₂) := mem_stabSub_of_map_eq (by rw [hcv₂ g hg, h₂])
+  have hs₁ : g ∈ stabSub (commV L₁) := LocalAnalysis.UniquenessCase.PartTwo.s16n9b_mem_stabSub_of_map_eq (by rw [hcv₁ g hg, h₁])
+  have hs₂ : g ∈ stabSub (commV L₂) := LocalAnalysis.UniquenessCase.PartTwo.s16n9b_mem_stabSub_of_map_eq (by rw [hcv₂ g hg, h₂])
   obtain ⟨y, hy, hgy⟩ := exists_mem_sup_apply_eq hN₁ hN₂ hc hinf hs₁ hs₂
   have : g = y := MulEquiv.ext fun w => hgy w (by rw [hUtop]; exact Subgroup.mem_top w)
   rw [this]
@@ -185,8 +152,8 @@ theorem eq_sup_or_exists_swap {X : Subgroup (MulAut W)} (hN₁ : ActsAsNaturalL2
       · exact h
     have hss : s * s ∈ L₁ ⊔ L₂ := by
       refine hfix (s * s) (X.mul_mem hsX hsX) ?_
-      rw [conjAut_mul, hs₁, hs₂]
-    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute hc hss
+      rw [H13.A6.A6Tv.conjAut_mul', hs₁, hs₂]
+    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm hc hss
     have hcab : a * b = b * a := hc a ha b hb
     have hsa : s * a * s⁻¹ ∈ L₂ := by
       have : s * a * s⁻¹ ∈ B1.conjAut s L₁ := by
@@ -204,7 +171,7 @@ theorem eq_sup_or_exists_swap {X : Subgroup (MulAut W)} (hN₁ : ActsAsNaturalL2
         _ = s * (s * s) * s⁻¹ := by rw [hab]
         _ = s * s := by group
         _ = a * b := hab.symm
-    obtain ⟨-, hsab⟩ := eq_of_mul_eq_of_inf_eq_bot hLinf hsb ha hsa hb hprod
+    obtain ⟨-, hsab⟩ := eq_of_mul_eq_mul hLinf hsb ha hsa hb hprod
     refine ⟨s * a⁻¹, X.mul_mem hsX (X.inv_mem (hL₁X ha)), ?_, ?_, ?_, ?_, ?_⟩
     · have h1 : s * a⁻¹ * s⁻¹ = b⁻¹ := by
         have := congrArg (fun z => z⁻¹) hsab
@@ -215,21 +182,21 @@ theorem eq_sup_or_exists_swap {X : Subgroup (MulAut W)} (hN₁ : ActsAsNaturalL2
         _ = 1 := by rw [hcab]; group
     · intro h
       have h1 : B1.conjAut (s * a⁻¹) L₁ = B1.conjAut 1 L₁ := by rw [h]
-      rw [conjAut_mul, conjAut_eq_of_mem (L₁.inv_mem ha), hs₁] at h1
+      rw [H13.A6.A6Tv.conjAut_mul', conjAut_eq_of_mem (L₁.inv_mem ha), hs₁] at h1
       have h2 : B1.conjAut 1 L₁ = L₁ := by ext x; simp [B1.mem_conjAut]
       rw [h2] at h1
       exact hL₁ne h1.symm
-    · rw [conjAut_mul, conjAut_eq_of_mem (L₁.inv_mem ha), hs₁]
+    · rw [H13.A6.A6Tv.conjAut_mul', conjAut_eq_of_mem (L₁.inv_mem ha), hs₁]
     · have hcomm : ∀ y ∈ L₂, a⁻¹ * y = y * a⁻¹ := fun y hy =>
         (Commute.inv_left (show Commute a y from hc a ha y hy)).eq
-      rw [conjAut_mul, conjAut_eq_of_commute hcomm, hs₂]
+      rw [H13.A6.A6Tv.conjAut_mul', conjAut_eq_of_commute hcomm, hs₂]
     · apply le_antisymm
       · intro g hg
         rcases hperm g hg with ⟨h₁, -⟩ | ⟨h₁, h₂⟩
         · exact Subgroup.mem_sup_left (hfix g hg h₁)
         · have hgt : g * (s * a⁻¹) ∈ L₁ ⊔ L₂ := by
             refine hfix _ (X.mul_mem hg (X.mul_mem hsX (X.inv_mem (hL₁X ha)))) ?_
-            rw [conjAut_mul, conjAut_mul, conjAut_eq_of_mem (L₁.inv_mem ha), hs₁, h₂]
+            rw [H13.A6.A6Tv.conjAut_mul', H13.A6.A6Tv.conjAut_mul', conjAut_eq_of_mem (L₁.inv_mem ha), hs₁, h₂]
           have : g = (g * (s * a⁻¹)) * (s * a⁻¹)⁻¹ := by group
           rw [this]
           refine Subgroup.mul_mem _ (Subgroup.mem_sup_left hgt) (Subgroup.mem_sup_right ?_)

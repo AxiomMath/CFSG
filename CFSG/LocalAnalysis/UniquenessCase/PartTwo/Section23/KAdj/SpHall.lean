@@ -19,13 +19,6 @@ private theorem diagHom_torusHom_C02 {K : Type} [Field K] {r : ℕ} (s : Fin r �
   rw [SymplecticFlag.coe_diagHom_apply]
   simp [SymplecticTorusWeyl.coe_torusHom]
 
-private theorem isPGroup_unipotent_C02 {K : Type} [Field K] [Finite K] [CharP K 2] (r : ℕ) :
-    IsPGroup 2 (SymplecticFlag.unipotent r K) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := SymplecticFlag.exists_sylow_unipotent (K := K) 2 r
-  rw [← hP]
-  exact P.isPGroup
-
 private theorem not_two_dvd_card_units_C02 {K : Type} [Field K] [Finite K] [CharP K 2] :
     ¬ 2 ∣ Nat.card Kˣ := by
   intro h

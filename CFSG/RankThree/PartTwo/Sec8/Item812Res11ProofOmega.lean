@@ -101,7 +101,7 @@ theorem exists_fixed_involution_of_g2 (hG2 : KFG2Ord3Inv) {A : Subgroup G}
       _ ≤ 2 ^ (3 * m) := Nat.pow_le_pow_right (by norm_num) (by omega)
   have hK3 : ringChar K ≠ 3 := by rw [hchar]; decide
   have hZ : Subgroup.center (Le ⧸ aschbacherSolvableCore 3 Le) = ⊥ :=
-    KFacts.center_eq_bot_of_mulEquiv_fwd E.symm center_adjointGroup_eq_bot
+    center_eq_bot_congr E.symm center_adjointGroup_eq_bot
   have htri : ∀ γ ∈ ρ.range, IsInnerAut γ ∨ IsInnerAut (γ * α⁻¹) ∨ IsInnerAut (γ * α) := by
     intro γ hγ
     have hα3' : MulAut.congr E α ^ 3 = 1 := by rw [← map_pow, h3 α ⟨_, rfl⟩, map_one]

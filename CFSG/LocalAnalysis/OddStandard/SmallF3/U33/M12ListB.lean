@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.DihedralRec
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.M12Model
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.M12Model
 
 public section
 
@@ -37,25 +38,6 @@ private lemma map_mem_zpowers_iff {M H : Type*} [Group M] [Group H]
     rw [Subgroup.mem_zpowers_iff] at hm ⊢
     obtain ⟨n, hn⟩ := hm
     exact ⟨n, by rw [← map_zpow, hn]⟩
-
-private lemma range_inf_eq_map_comap (φ : M12Mod →* G) (K : Subgroup G) :
-    φ.range ⊓ K = (K.comap φ).map φ := by
-  rw [← Subgroup.map_comap_eq_self (f := φ) (H := φ.range ⊓ K) inf_le_left]
-  rw [Subgroup.comap_inf, MonoidHom.comap_range_self, top_inf_eq]
-
-private lemma comap_centralizer_singleton (φ : M12Mod →* G) (hφ : Function.Injective φ)
-    (m : M12Mod) :
-    (Subgroup.centralizer ({φ m} : Set G)).comap φ =
-      Subgroup.centralizer ({m} : Set M12Mod) := by
-  ext x
-  simp only [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    apply hφ
-    rw [map_mul, map_mul]
-    exact h
-  · intro h
-    simpa using h.map φ
 
 private lemma centralizer_range_inf (φ : M12Mod →* G) (hφ : Function.Injective φ)
     (m : M12Mod) :

@@ -4,6 +4,15 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3NatMod
 public import CFSG.Quasithin.Vol2.Ch4Sec3NatFix
 public import CFSG.Quasithin.Vol2.Ch4Sec3L439
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Hypotheses
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,20 +26,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem sl3Order_lt {a b : ℕ} (ha : 2 ≤ a) (hab : a < b) :
-    a ^ 3 * ((a ^ 2 - 1) * (a ^ 3 - 1)) < b ^ 3 * ((b ^ 2 - 1) * (b ^ 3 - 1)) := by
-  have h1 : a ^ 3 < b ^ 3 := Nat.pow_lt_pow_left hab (by norm_num)
-  have h2 : a ^ 2 < b ^ 2 := Nat.pow_lt_pow_left hab (by norm_num)
-  have ha2 : 1 ≤ a ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have ha3 : 1 ≤ a ^ 3 := Nat.one_le_pow _ _ (by omega)
-  have ha2' : 0 < a ^ 2 - 1 := by
-    have : 4 ≤ a ^ 2 := by nlinarith
-    omega
-  have h3 : a ^ 2 - 1 < b ^ 2 - 1 := by omega
-  have h4 : a ^ 3 - 1 < b ^ 3 - 1 := by omega
-  exact Nat.mul_lt_mul'' h1 (Nat.mul_lt_mul'' h3 h4)
-
-omit [Finite G] in
 theorem card_eq_of_card_statedSL_eq {F F₂ : Type} [Field F] [Fintype F] [Field F₂] [Fintype F₂]
     (h : Nat.card ↥(StatedSL 3 F) = Nat.card ↥(StatedSL 3 F₂)) :
     Fintype.card F = Fintype.card F₂ := by
@@ -38,16 +33,16 @@ theorem card_eq_of_card_statedSL_eq {F F₂ : Type} [Field F] [Fintype F] [Field
   have ha : 2 ≤ Fintype.card F := Fintype.one_lt_card
   have hb : 2 ≤ Fintype.card F₂ := Fintype.one_lt_card
   rcases lt_trichotomy (Fintype.card F) (Fintype.card F₂) with hlt | heq | hgt
-  · exact absurd h (sl3Order_lt ha hlt).ne
+  · exact absurd h (S_lt ha hlt).ne
   · exact heq
-  · exact absurd h (sl3Order_lt hb hgt).ne'
+  · exact absurd h (S_lt hb hgt).ne'
 
 omit [Finite G] in
 theorem exists_good_scalar {F : Type} [Field F] [Fintype F] {m : ℕ} (hm : 2 ≤ m)
     (hF : Fintype.card F = 2 ^ m) : ∃ c : F, c ≠ 0 ∧ c ≠ 1 ∧ c * c ≠ 1 := by
   classical
   have h2 : (2 : F) = 0 := by
-    have h := FiniteField.cast_card_eq_zero F
+    have h := Nat.cast_card_eq_zero F
     rw [hF, Nat.cast_pow] at h
     exact pow_eq_zero_iff (by omega) |>.mp h
   obtain ⟨c, hc0, hc1⟩ : ∃ c : F, c ≠ 0 ∧ c ≠ 1 := by
@@ -95,8 +90,8 @@ theorem commutator_mem_pCoreOf_of_involution (hKG : SL3ParabolicAutFact) {K L : 
     have hle : α.ker.map (conjOn K x hxN).toMonoidHom ≤ α.ker := by
       rintro _ ⟨y, hy, rfl⟩
       rw [hkerα] at hy ⊢
-      have hy' := (mem_pCoreOf_iff' y).mpr hy
-      apply (mem_pCoreOf_iff' _).mp
+      have hy' := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 y).mpr hy
+      apply (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp
       show x * (y : G) * x⁻¹ ∈ pCoreOf 2 K
       exact (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_pCoreOf 2 K hxN) y).mp hy'
     exact Subgroup.eq_of_le_of_card_ge hle
@@ -116,14 +111,14 @@ theorem commutator_mem_pCoreOf_of_involution (hKG : SL3ParabolicAutFact) {K L : 
     rw [hσapp]
     have hcomm : ⁅x, (l : G)⁆ ∈ pCoreOf 2 K := hxL l hl
     rw [← mul_inv_eq_one, ← map_inv, ← map_mul, ← MonoidHom.mem_ker, hkerα,
-      ← mem_pCoreOf_iff']
+      ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
     simpa [conjOn_apply, commutatorElement_def, mul_assoc] using hcomm
   have hσ1 := hKG F m hm hF W' hW' _ hY₀ne hY₀perf hstab₀ hPnorm _ hσσ hσY
   have h1 := hσapp ⟨k, hk⟩
   rw [hσ1, MulAut.one_apply] at h1
   have h2 : α (conjOn K x hxN ⟨k, hk⟩ * (⟨k, hk⟩ : ↥K)⁻¹) = 1 := by
     rw [map_mul, map_inv, ← h1, mul_inv_cancel]
-  rw [← MonoidHom.mem_ker, hkerα, ← mem_pCoreOf_iff'] at h2
+  rw [← MonoidHom.mem_ker, hkerα, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at h2
   have e : ⁅x, k⁆ = ((conjOn K x hxN ⟨k, hk⟩ * (⟨k, hk⟩ : ↥K)⁻¹ : ↥K) : G) := by
     rw [commutatorElement_def]
     rfl
@@ -193,19 +188,19 @@ theorem exists_parabolicData {V : Subgroup G} (hc3 : C41Case3 H (pCoreOf 2 I) (H
   have hY₀ne : Y₀ ≠ ⊥ := by
     intro hbot
     apply hyp501_L_ne_bot sk.base.hyp
-    apply eq_bot_of_perfect_of_isPGroup_two sk.base.hyp.commutator_eq
+    apply eq_bot_of_perfect_two sk.base.hyp.commutator_eq
     refine (pCoreOf_isPGroup 2 K).to_le ?_
     intro l hl
     have h1 : α ⟨l, hLK hl⟩ ∈ Y₀ := ⟨⟨l, hLK hl⟩, hl, rfl⟩
     rw [hbot, Subgroup.mem_bot] at h1
     have h2 : (⟨l, hLK hl⟩ : ↥K) ∈ α.ker := h1
     rw [hkerα] at h2
-    exact (mem_pCoreOf_iff' _).mpr h2
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h2
   refine ⟨hY₀ne, hY₀perf, hstab₀, ?_⟩
   intro g hg
   obtain ⟨k', rfl⟩ := hα g
   have hk'V : (k' : G) ∈ Subgroup.normalizer (V₁ : Set G) := by
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rintro _ ⟨v, hv, rfl⟩
     have hvW : v ∈ W := hV1W hv
     let vW : ↥W := ⟨v, hvW⟩
@@ -270,9 +265,9 @@ theorem omegaOneCenter_inf_centralizer_le (hR : L2RankOneSylowFact) (hC : LemmaC
       ((_root_.sup_le (fun x hx => Subgroup.le_normalizer hx) hRK).trans
         (normalizer_le_normalizer_pCoreOf 2 K)) (pCoreOf_isPGroup 2 K)
   have hKQ : K ≤ Subgroup.normalizer (Q : Set G) := fun k hk =>
-    mem_normalizer_commutator (hKO hk) (Subgroup.le_normalizer hk)
+    mem_normalizer_commutator' (hKO hk) (Subgroup.le_normalizer hk)
   have hKCQ : K ≤ Subgroup.normalizer (Subgroup.centralizer (Q : Set G) : Set G) :=
-    fun k hk => mem_normalizer_centralizer_of_mem (hKQ hk)
+    fun k hk => mem_normalizer_centralizer_of_mem_normalizer (hKQ hk)
   have hcommC : ∀ X : Subgroup G, X ≤ Subgroup.centralizer (Q : Set G) →
       ⁅X, K⁆ ≤ Subgroup.centralizer (Q : Set G) := by
     intro X hX
@@ -298,7 +293,7 @@ theorem omegaOneCenter_inf_centralizer_le (hR : L2RankOneSylowFact) (hC : LemmaC
     have h2 := (pCoreOf 2 K).inv_mem h1
     have e : (k * g * k⁻¹ * g⁻¹)⁻¹ = ⁅g, k⁆ := by simp only [commutatorElement_def]; group
     rwa [e] at h2
-  have hZzKK : ⁅Zz, K⁆ = ⁅⁅Zz, K⁆, K⁆ := commutator_eq_commutator_commutator_of_perfect' hperf hZzN
+  have hZzKK : ⁅Zz, K⁆ = ⁅⁅Zz, K⁆, K⁆ := CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.commutator_eq_commutator_commutator_k334 hperf hZzN
   have hZzQ : ⁅Zz, K⁆ ≤ Q := by
     rw [hZzKK]
     exact (Subgroup.commutator_mono hZzK le_rfl).trans (Subgroup.commutator_mono hOO le_rfl)
@@ -307,13 +302,13 @@ theorem omegaOneCenter_inf_centralizer_le (hR : L2RankOneSylowFact) (hC : LemmaC
   have hZzCQ : ⁅Zz, K⁆ ≤ Subgroup.centralizer (Q : Set G) :=
     hcommC Zz (Subgroup.zpowers_le.mpr hzCQ)
   set A := omegaOneCenterOf (pCoreOf 2 (K ⊔ R)) with hA
-  have hAO : A ≤ pCoreOf 2 (K ⊔ R) := omegaOneCenterOf_le _
+  have hAO : A ≤ pCoreOf 2 (K ⊔ R) := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _
   have hAC : A ≤ Subgroup.centralizer (Q : Set G) := fun a ha =>
     Subgroup.mem_centralizer_iff.mpr fun q hq =>
       Subgroup.mem_centralizer_iff.mp (mem_quasithinOmegaOneCenter_iff.mp ha).2.1 q (hQOKR hq)
   have hAN : A ≤ Subgroup.normalizer (K : Set G) :=
     hAO.trans ((pCoreOf_le 2 _).trans (_root_.sup_le (fun x hx => Subgroup.le_normalizer hx) hRK))
-  have hAK : ⁅A, K⁆ = ⁅⁅A, K⁆, K⁆ := commutator_eq_commutator_commutator_of_perfect' hperf hAN
+  have hAK : ⁅A, K⁆ = ⁅⁅A, K⁆, K⁆ := CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC49.commutator_eq_commutator_commutator_k334 hperf hAN
   have hAQ : ⁅A, K⁆ ≤ Q := Subgroup.commutator_mono hAO le_rfl
   have hACQ : ⁅A, K⁆ ≤ Subgroup.centralizer (Q : Set G) := hcommC A hAC
   have hfp' : ∀ v : Fin 3 → F, (∀ l : ↥K, (l : G) ∈ L →
@@ -334,7 +329,7 @@ theorem omegaOneCenter_inf_centralizer_le (hR : L2RankOneSylowFact) (hC : LemmaC
       intro a ha
       have h1 : a ∈ α.ker := ha
       rw [hαm.2] at h1
-      exact hzO a (hOS ((mem_pCoreOf_iff' a).mpr h1))
+      exact hzO a (hOS ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 a).mpr h1))
     have hxK : ∀ g ∈ K, z⁻¹ * (g * z * g⁻¹) ∈ N₀ := by
       intro g hg
       apply hZN

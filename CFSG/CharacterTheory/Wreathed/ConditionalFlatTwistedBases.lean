@@ -154,14 +154,14 @@ theorem conditional_flat_local_twisted_regular_bases
   intro x N E T y IsExtension
   let _ : Fintype (centralizerOddCoreQuotient n S e) := Fintype.ofFinite _
   obtain ⟨basisH⟩ := finiteIrreducibleCharacterBasis_exists (G := centralizerOddCoreQuotient n S e)
-  obtain ⟨principalH, hprincipalH⟩ := finiteIrreducibleCharacterBasis_exists_principal_label basisH
+  obtain ⟨principalH, hprincipalH⟩ := FiveKernel.exists_principal_label basisH
   have hpower := fun (basisN : FiniteIrreducibleCharacterBasis N) (principalN : basisN.index)
       (hprincipalN : (basisN.representation principalN).character = 1) =>
     conditional_actual_central_power_principal_regular_integral_bases.{0} hnonab n hn S e hfour p f
       hp hpodd hf hmodel ideal basisH principalH hprincipalH basisN principalN hprincipalN
   obtain ⟨basisN₀⟩ := finiteIrreducibleCharacterBasis_exists (G := N)
   obtain ⟨principalN₀, hprincipalN₀⟩ :=
-    finiteIrreducibleCharacterBasis_exists_principal_label basisN₀
+    FiveKernel.exists_principal_label basisN₀
   obtain ⟨d, hd⟩ :=
     (BaseFourCentralizerStructure.sylow_and_base_four_group_centralizer_structure n hn S
       e).centralizer_direct
@@ -196,7 +196,7 @@ theorem conditional_flat_local_twisted_regular_bases
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro basisN ℓ hℓ
       obtain ⟨principalN, hprincipalN⟩ :=
-        finiteIrreducibleCharacterBasis_exists_principal_label basisN
+        FiveKernel.exists_principal_label basisN
       obtain ⟨-, hNdata, -, -⟩ :=
         (hpower basisN principalN hprincipalN).2 F sigmaGroup ρ hcard hodd hρ hlayer hrange
       exact ⟨fun principal hprincipal => CompatibleFamily.linear_block_eq_twist_principal basisN
@@ -204,7 +204,7 @@ theorem conditional_flat_local_twisted_regular_bases
         ideal lam ℓ principalN hℓ hprincipalN hNdata⟩
     · intro j hj basisC ℓ hℓ
       obtain ⟨principalC, hprincipalC⟩ :=
-        finiteIrreducibleCharacterBasis_exists_principal_label basisC
+        FiveKernel.exists_principal_label basisC
       obtain ⟨-, -, -, hpowers⟩ :=
         (hpower basisN₀ principalN₀ hprincipalN₀).2 F sigmaGroup ρ hcard hodd hρ hlayer hrange
       obtain ⟨-, hCdata, -⟩ := hpowers j hj basisC principalC hprincipalC

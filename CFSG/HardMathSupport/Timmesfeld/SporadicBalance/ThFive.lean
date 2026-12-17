@@ -21,14 +21,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
@@ -37,13 +29,8 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.FischerOddCore.Basic
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.LyFixedSet
@@ -53,15 +40,15 @@ public import CFSG.Sporadic.SmallOddCore.CentSpec
 public import CFSG.Sporadic.ThSchreier.ThSchreierCase
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9124
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -87,8 +74,6 @@ local notation "C5" =>
 local notation "c5" => R5 94 * R5 105 * R5 94 ^ 4 * R5 105 ^ 4
 
 theorem prog5_lt : prog5.all (Op.lt 118) = true := by decide +kernel
-
-theorem thFive_facts : ThList.ThFiveFacts := Certificates.certificate16949
 
 theorem rowsMatrix_regs5 : (regs5).size = 118 ∧ ∀ r < 118, rowsMatrix regs5[r]! = matJ (R5 r) :=
   rowsMatrix_slpRows rowsMatrix_seedA rowsMatrix_seedB prog5_lt
@@ -128,11 +113,11 @@ theorem exists_conj_of_cube {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fac
   have hQfull : Nat.card (Subgroup.closure ({x, y} : Set G)) =
       p ^ (Nat.card (⊤ : Subgroup G)).factorization p := by
     rw [hQ, Subgroup.card_top, hfac]
-  obtain ⟨g, -, hgQ⟩ := Co3T.exists_conj_mem_of_full le_top hQfull (Subgroup.mem_top s) hs
+  obtain ⟨g, -, hgQ⟩ := RankThree.PartTwo.KFacts.K426.exists_conj_mem_of_card le_top hQfull (Subgroup.mem_top s) hs
   obtain ⟨i, j, k, hi, hj, hk, hw⟩ :=
     CFSG.SectionRank.LocalWitness.mem_closure_normalForm hp0 hx hy hzx hzy hgQ
   rw [hxy] at hw
-  have hwo : orderOf (g⁻¹ * s * g) = p := by rw [orderOf_inv_mul_mul, hs]
+  have hwo : orderOf (g⁻¹ * s * g) = p := by rw [Semidihedral.Principal.FivePowerColumn.orderOf_conj, hs]
   have hijk : i + j + k ≠ 0 := by
     intro h0
     have hi0 : i = 0 := by omega
@@ -150,11 +135,11 @@ theorem exists_conj_of_cube {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fac
 theorem exists_conj_c5 {s : J} (hs : orderOf s = 5) : ∃ g : J, g * s * g⁻¹ = c5 := by
   have : Finite J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Th.Max3.natCard_J]; norm_num)
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  refine exists_conj_of_cube (c := c5) thFive_facts.x_pow thFive_facts.y_pow rfl thFive_facts.cx
-    thFive_facts.cy thFive_facts.inj ?_ thFive_facts.conj hs
+  refine exists_conj_of_cube (c := c5) Certificates.certificate16949.x_pow Certificates.certificate16949.y_pow rfl Certificates.certificate16949.cx
+    Certificates.certificate16949.cy Certificates.certificate16949.inj ?_ Certificates.certificate16949.conj hs
   rw [CFSG.Sporadic.Th.Max3.natCard_J,
     show (90745943887872000 : ℕ) = 5 ^ 3 * 725967551102976 by norm_num,
-    factorization_pow_mul Nat.prime_five 3 _ (by norm_num)]
+    factorization_pow_mul' Nat.prime_five 3 _ (by norm_num)]
 
 theorem card_centralizer_c5_le : Nat.card (Subgroup.centralizer ({c5} : Set J)) ≤ 3000 := by
   obtain ⟨w, hw, hc⟩ := exists_cent5_kernel
@@ -166,31 +151,31 @@ set_option maxRecDepth 100000 in
 theorem thFive_mem : ∀ i < 3000, ThList.el5 i ∈ Subgroup.centralizer ({c5} : Set J) := by
   intro i hi
   rw [Subgroup.mem_centralizer_singleton_iff]
-  exact thFive_facts.list_comm i hi
+  exact Certificates.certificate16949.list_comm i hi
 
 set_option maxRecDepth 100000 in
 theorem thFive_complete :
     (∀ g ∈ Subgroup.centralizer ({c5} : Set J), ∃ i < 3000, ThList.el5 i = g) ∧
       Nat.card (Subgroup.centralizer ({c5} : Set J)) = 3000 := by
   have : Finite J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Th.Max3.natCard_J]; norm_num)
-  exact list_complete ThList.el5 thFive_mem thFive_facts.list_ne card_centralizer_c5_le
+  exact list_complete ThList.el5 thFive_mem Certificates.certificate16949.list_ne card_centralizer_c5_le
 
 set_option maxRecDepth 100000 in
 theorem gLAPPrimeCoreOf_c5_eq_bot :
     GLAPPrimeCoreOf 5 (Subgroup.centralizer ({c5} : Set J)) = ⊥ := by
   have : Finite J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Th.Max3.natCard_J]; norm_num)
   exact gLAPPrimeCoreOf_eq_bot_of_list Nat.prime_five (k := 3) (by decide) ThList.el5
-    thFive_mem thFive_facts.list_ne card_centralizer_c5_le (fun i => list5.wit[i]!)
-    ThList.wit5_lt thFive_facts.list_wit
+    thFive_mem Certificates.certificate16949.list_ne card_centralizer_c5_le (fun i => list5.wit[i]!)
+    ThList.wit5_lt Certificates.certificate16949.list_wit
 
 theorem oPrimeCoreTrivialAt_Th_five : OPrimeCoreTrivialAt 5 J := by
   have : Finite J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Th.Max3.natCard_J]; norm_num)
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  refine oPrimeCoreTrivialAt_of_cube (c := c5) thFive_facts.x_pow thFive_facts.y_pow rfl thFive_facts.cx
-    thFive_facts.cy thFive_facts.inj ?_ thFive_facts.conj gLAPPrimeCoreOf_c5_eq_bot
+  refine oPrimeCoreTrivialAt_of_cube (c := c5) Certificates.certificate16949.x_pow Certificates.certificate16949.y_pow rfl Certificates.certificate16949.cx
+    Certificates.certificate16949.cy Certificates.certificate16949.inj ?_ Certificates.certificate16949.conj gLAPPrimeCoreOf_c5_eq_bot
   rw [CFSG.Sporadic.Th.Max3.natCard_J,
     show (90745943887872000 : ℕ) = 5 ^ 3 * 725967551102976 by norm_num,
-    factorization_pow_mul Nat.prime_five 3 _ (by norm_num)]
+    factorization_pow_mul' Nat.prime_five 3 _ (by norm_num)]
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThFive
 

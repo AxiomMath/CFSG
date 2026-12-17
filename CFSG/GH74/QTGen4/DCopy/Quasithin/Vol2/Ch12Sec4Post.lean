@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4Statements
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.Stmt331F4
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma8
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.LieModelSmallOrders
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -44,9 +47,9 @@ theorem post1244_core_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (hpre : P
         rw [Nat.card_congr e5.toEquiv, card_sl_five_zmod_two]
       rcases hq with he | hU
       · obtain ⟨e⟩ := he
-        rw [Nat.card_congr e.toEquiv, card_sl_three_zmod_two] at h5
+        rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3] at h5
         norm_num at h5
-      · rw [card_of_lieModel_psu_three_three hU] at h5
+      · rw [LieModel.card_psu_three_three hU] at h5
         norm_num at h5
   obtain ⟨z, hzVZ, hz2, hGz, hzeq, -⟩ := hpre G T L V hcx
   have hzeq := hzeq hq

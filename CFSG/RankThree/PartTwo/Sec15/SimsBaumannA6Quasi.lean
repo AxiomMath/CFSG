@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.SimsBaumannQuot
 public import CFSG.RankThree.PartTwo.Sec15.Item153Push2ProofA6
 import CFSG.RankThree.PartTwo.KFacts.KS12Moves
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -17,7 +18,7 @@ omit [Finite X] in
 private theorem sba6q_mem_of_max {A : Subgroup X} (hA : CFSG.Assembly.IsElemAbelian 3 A)
     (hAmax : ∀ B : Subgroup X, CFSG.Assembly.IsElemAbelian 3 B → A ≤ B → B = A) {a : X}
     (ha3 : a ^ 3 = 1) (haE : A ≤ Subgroup.centralizer ({a} : Set X)) : a ∈ A := by
-  have hsup := isElemAbelian_sup_zpowers hA ha3 fun e he =>
+  have hsup := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hA ha3 fun e he =>
     Subgroup.mem_centralizer_singleton_iff.mp (haE he)
   rw [← hAmax _ hsup le_sup_left]
   exact (le_sup_right : Subgroup.zpowers a ≤ A ⊔ Subgroup.zpowers a) (Subgroup.mem_zpowers a)
@@ -397,14 +398,6 @@ private theorem sba6q_ker_le
   rw [hkyz]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hyQ) (Subgroup.mem_sup_left hzL)
 
-private theorem sba6q_isTripleCover_of_mulEquiv {A B Y : Type*} [Group A] [Group B] [Group Y]
-    (e : A ≃* B) (h : Sec4.IsTripleCover A Y) : Sec4.IsTripleCover B Y := by
-  obtain ⟨hc, ⟨f⟩⟩ := h
-  have hcen : (Subgroup.center A).map (e : A →* B) = Subgroup.center B :=
-    Subgroup.map_center_eq e
-  refine ⟨by rw [← hcen, Subgroup.card_map_of_injective e.injective, hc], ⟨?_⟩⟩
-  exact (QuotientGroup.congr _ _ e hcen).symm.trans f
-
 theorem le_sup_of_isTripleCover
     {A S : Subgroup X} (hA : CFSG.Assembly.IsElemAbelian 3 A)
     (hAmax : ∀ B : Subgroup X, CFSG.Assembly.IsElemAbelian 3 B → A ≤ B → B = A)
@@ -418,12 +411,12 @@ theorem le_sup_of_isTripleCover
   have hq' : CFSG.IsQuasisimple (Push153B.Ybar (oResidual 2 X)) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv ψ.symm hq
   have hT' : Sec4.IsTripleCover (Push153B.Ybar (oResidual 2 X)) (alternatingGroup (Fin 6)) :=
-    sba6q_isTripleCover_of_mulEquiv ψ.symm hT
+    KFacts.KS14.isTripleCover_congr ψ.symm hT
   have hperf : commutator (Push153B.Ybar (oResidual 2 X)) = ⊤ := by
     have h1 := hq'.1
     rwa [Group.isPerfect_def] at h1
   have hcard : Nat.card (Push153B.Ybar (oResidual 2 X)) = 1080 := by
-    rw [KFacts.card_of_isTripleCover hT', DoubleA3.card_alt6']
+    rw [card_of_isTripleCover hT', CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   obtain ⟨hZ, ⟨e6⟩⟩ := hT'
   obtain ⟨ψ0, -⟩ := DoubleA3.exists_psl_equiv
   set ψ6 : Push153B.Ybar (oResidual 2 X) ⧸ Subgroup.center (Push153B.Ybar (oResidual 2 X)) ≃*

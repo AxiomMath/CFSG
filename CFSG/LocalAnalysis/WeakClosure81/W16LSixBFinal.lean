@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W16LSixBEightC
 public import CFSG.LocalAnalysis.WeakClosure81.W16LSixBEightD
 public import CFSG.LocalAnalysis.WeakClosure81.W16LBShape
 import CFSG.CGT.Timmesfeld75.Sec4CaseIIIRel
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -35,7 +36,7 @@ theorem BarConf.centralInSylow {X : Type} [Group X] [Finite X] {B P : Subgroup X
     calc s = p⁻¹ * (p * s * p⁻¹) * p := by group
       _ = 1 := by rw [h1]; group
   have h_eq : p * s * p⁻¹ = s :=
-    CFSG.CGT.Timmesfeld75.eq_of_card_two_subgroup hB hconj hs hconj_ne hs1
+    eq_of_card_two hB hconj hs hconj_ne hs1
   calc s * p = (p * s * p⁻¹) * p := by rw [h_eq]
     _ = p * s := by group
 
@@ -83,7 +84,7 @@ theorem IsMinFam16.hatShape_img (hTim : TimmesfeldTIRootInput)
       have hz : E3.mQuot V (V ⊓ iSub16 V H) = 0 := by
         unfold E3.mQuot at hn ⊢
         rwa [inf_comm, Subgroup.inf_relIndex_right]
-      have hVeq := (E3.mQuot_eq_zero_iff (B2F.isPGroup_of_isElemAbelian h.hyp.h6.elemAbelian)
+      have hVeq := (E3.mQuot_eq_zero_iff (G92.isPGroup_two_of_elem h.hyp.h6.elemAbelian)
         (inf_le_left : V ⊓ iSub16 V H ≤ V)).1 hz
       calc V = V ⊓ iSub16 V H := hVeq.symm
         _ ≤ iSub16 V H := inf_le_right

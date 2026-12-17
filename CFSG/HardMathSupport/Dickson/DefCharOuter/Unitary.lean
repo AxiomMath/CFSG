@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.B3LieRes
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.UnitaryAut
 import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderPSU
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,11 +13,6 @@ namespace CFSG.HardMathSupport.Dickson.DefCharOuter
 open CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   CFSG.ClassicalGroups.UnitaryFlag CFSG.RankThree.PartOne.KCUnitaryModel
-
-private theorem mulAut_congr_conj {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext x
-  simp [MulAut.conj_apply]
 
 private theorem perfectInLayer_primeFormP_outer {ℓ f n : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData ℓ f K) (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ ℓ ^ f = 2)) {p : ℕ} (hp : p.Prime)
@@ -40,7 +36,7 @@ private theorem perfectInLayer_primeFormP_outer {ℓ f n : ℕ} {K : Type} [Fiel
     have hσp : orderOf (primeFormFieldFactor h hC hn hq β) = p :=
       orderOf_eq_prime (by rw [← map_pow, hβ, map_one]) hσ
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
-      CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h hn hq hp hp2
+      RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hq hp hp2
         β hord _ rfl hσp
     have hβeq : β = primeFormConjHom h _ M *
         primeFormFieldHom h hC (primeFormFieldFactor h hC hn hq β) *
@@ -80,7 +76,7 @@ theorem perfectInLayer_twistedA_outer (r : ℕ) (q : TauCeti.PrimePower)
     intro a ha
     apply hout (e'.symm a)
     apply (MulAut.congr e').injective
-    rw [mulAut_congr_conj, e'.apply_symm_apply]
+    rw [congr_conj_eq, e'.apply_symm_apply]
     exact ha
   exact perfectInLayer_primeFormP_outer h hn3 hq' hp hp2 hg _ hβ' hout'
 

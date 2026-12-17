@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321D
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321Three
 public import CFSG.Quasithin.Vol2.Ch3Sec3Ln2B
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -18,9 +21,6 @@ variable {G : Type} [Group G]
 theorem thetaOf_le_self (X : Subgroup G) : thetaOf X ≤ X :=
   (Subgroup.closure_le _).2 fun _ hx => hx.1
 
-theorem thetaOf_mono {X Y : Subgroup G} (h : X ≤ Y) : thetaOf X ≤ thetaOf Y :=
-  Subgroup.closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
-
 theorem mem_normalizer_thetaOf {X : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (X : Set G)) :
     g ∈ Subgroup.normalizer (thetaOf X : Set G) := by
@@ -35,27 +35,6 @@ theorem mem_normalizer_thetaOf {X : Subgroup G} {g : G}
   intro x
   refine ⟨key g hg x, fun hx => ?_⟩
   have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hx
-  simpa [mul_assoc] using this
-
-theorem mem_normalizer_centralizer {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (X : Set G), ∀ c ∈ Subgroup.centralizer (X : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (X : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro x hx
-    have hx' : g⁻¹ * x * g ∈ X := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) x).mp hx
-      simpa using this
-    have h1 := hc _ hx'
-    calc x * (g * c * g⁻¹) = g * ((g⁻¹ * x * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * x := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun hc => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hc
   simpa [mul_assoc] using this
 
 @[expose] def matU3 : Fin 3 → Matrix (Fin 4) (Fin 4) (ZMod 2)
@@ -195,7 +174,7 @@ theorem step3_3_21e_of (h5 : Stmt3_3_5) (h14 : Stmt3_3_14) (hGA : GriessAllModel
   obtain ⟨⟨z, hzZ, hzL⟩, hz1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hne
   have hz1 : z ≠ 1 := fun h1 => hz1' (Subtype.ext h1)
   have hz2 : IsPGroup 2 (Subgroup.zpowers (z : G)) := by
-    have hzT : (z : G) ∈ T := L3317.omegaOneCenter_le T hzZ
+    have hzT : (z : G) ∈ T := quasithinOmegaOneCenter_le_self T hzZ
     exact h.sylow.1.to_le ((Subgroup.zpowers_le).2 hzT)
   have hzc : ∀ g ∈ Subgroup.centralizer ({(z : G)} : Set G),
       g ∈ Subgroup.normalizer (Subgroup.zpowers (z : G) : Set G) := by
@@ -229,7 +208,7 @@ theorem step3_3_21e_of (h5 : Stmt3_3_5) (h14 : Stmt3_3_14) (hGA : GriessAllModel
     (by norm_num) hα₀s hα₀k
   have hθ : thetaOf (Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) =
       thetaOf (L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) := by
-    refine le_antisymm ((Subgroup.closure_le _).2 ?_) (thetaOf_mono inf_le_right)
+    refine le_antisymm ((Subgroup.closure_le _).2 ?_) (S153D.thetaOf_mono inf_le_right)
     rintro x ⟨hx, hx3⟩
     have hxL : x ∈ L := mem_of_orderOf_three hαs hαk h.maxM.1 h.LM h.qtke.2.2 (hCM hx)
       (hMN (hCM hx)) hx3
@@ -239,7 +218,7 @@ theorem step3_3_21e_of (h5 : Stmt3_3_5) (h14 : Stmt3_3_14) (hGA : GriessAllModel
     rw [← A7.pCoreOf_eq_map_cfsgPCore]
     exact h1.trans inf_le_left
   have hTX : T ⊓ L ≤ L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-    fun t ht => ⟨ht.2, CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T ht.1⟩
+    fun t ht => ⟨ht.2, A5.T_le_centralizer_omegaOneCenter T ht.1⟩
   have hsup : L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ⊔ T =
       thetaOf (L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) ⊔ T :=
     le_antisymm (sup_le (le_thetaOf_sup hαk hαU hOT inf_le_left hTX) le_sup_right)
@@ -252,12 +231,12 @@ theorem step3_3_21e_of (h5 : Stmt3_3_5) (h14 : Stmt3_3_14) (hGA : GriessAllModel
       A4.normalizer_le_normalizer_omegaOneCenterOf T hdT
     have hdC : d ∈ Subgroup.normalizer
         (Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) : Set G) :=
-      mem_normalizer_centralizer hdZ
+      mem_normalizer_centralizer_of_mem_normalizer hdZ
     have hdθ := mem_normalizer_thetaOf hdC
     rw [hθ] at hdθ
     rw [hsup]
     exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _
-      (L3312.mem_normalizer_sup' hdθ hdT)
+      (mem_normalizer_sup_of_mem hdθ hdT)
   exact Hyp331.not_D_le h (hDR.trans (hd G T M L D h ⟨e⟩ hmod))
 
 end L3321

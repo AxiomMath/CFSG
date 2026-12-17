@@ -5,6 +5,7 @@ public import CFSG.Open.StatedAPI
 public import CFSG.ClassicalGroups.Symplectic.ComponentCartanRank
 public import CFSG.LocalAnalysis.StandardType.UnitaryCenterScalar
 public import CFSG.ClassicalGroups.Symplectic.DiagonalTorusRank
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -119,7 +120,7 @@ private theorem rckRPgf_eq_one_of_center_SU_two {g : ℕ} (_hg : 1 ≤ g)
     rw [hzscalar] at e
     simpa [Matrix.scalar_apply, Matrix.diagonal_mul_diagonal] using e
   have hp1 : (((z : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 0 0) = 1 :=
-    CFSG.LieType.Chevalley.eq_one_of_mul_self_eq_one_of_two_eq_zero
+    eq_one_of_mul_self_eq_one_char_two
       (CharP.cast_eq_zero F 2) hp2
   have hzmat1 : ((z : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = 1 := by
     rw [hzscalar, hp1, Matrix.scalar_apply, Matrix.diagonal_one]
@@ -169,7 +170,7 @@ theorem eq_one_of_mem_center_SU_of_mul_self {n g : ℕ} (hg : 1 ≤ g)
         Matrix.diagonal_mul_diagonal] at e
       simpa using e
     have hc1 : (c : F) = 1 :=
-      CFSG.LieType.Chevalley.eq_one_of_mul_self_eq_one_of_two_eq_zero
+      eq_one_of_mul_self_eq_one_char_two
         (CharP.cast_eq_zero F 2) hcc
     have hzmat1 : ((z : GL (Fin n) F) : Matrix (Fin n) (Fin n) F) = 1 := by
       rw [hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, hc1,
@@ -186,7 +187,7 @@ private theorem rckRPgf_mul_self_of_range_le_ker {ι F : Type} [Fintype ι] [Dec
     apply Matrix.toLin'.injective
     have hzero : Matrix.toLin' (0 : Matrix ι ι F) = 0 := by
       rw [Matrix.toLin'_apply', Matrix.mulVecLin_zero]
-    rw [Matrix.toLin'_mul, hzero]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, hzero]
     exact hA2
   have e : X * X = 1 + ((X - 1) + (X - 1)) + (X - 1) * (X - 1) := by
     noncomm_ring
@@ -210,7 +211,7 @@ theorem eq_one_of_mem_center_SL_of_mul_self {n F : Type} [Fintype n] [DecidableE
     rw [← hr, Matrix.scalar_apply, Matrix.diagonal_mul_diagonal] at e
     simpa using e
   have hr1 : r = 1 :=
-    CFSG.LieType.Chevalley.eq_one_of_mul_self_eq_one_of_two_eq_zero (CharP.cast_eq_zero F 2) hrr
+    eq_one_of_mul_self_eq_one_char_two (CharP.cast_eq_zero F 2) hrr
   apply Subtype.ext
   rw [← hr, hr1, map_one, Matrix.SpecialLinearGroup.coe_one]
 
@@ -271,8 +272,8 @@ theorem ggRootPosFlag_of_glGeoFlag_PSp {X : Type} [Group X] {n f : ℕ} (hf : 1 
       rcases i with i | i <;> exact i.elim0
     exact hv1
   · have hcenter : Subgroup.center ↥(CFSG.Open.StatedSp n F) = ⊥ :=
-      CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two
-        (m := n) (F := F) hn
+      Timmesfeld.Transvection.center_statedSp_eq_bot
+        (n := n) (K := F) hn
     rwa [hcenter, Subgroup.mem_bot] at hc
 
 private abbrev rckRPgfF (g : ℕ) : Type := GaloisField 2 (2 * g)
@@ -343,8 +344,10 @@ theorem glGeoFlag_map_conj {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
   let e : (ι → F) ≃ₗ[F] (ι → F) :=
     LinearEquiv.ofLinearMap (Matrix.toLin' Y) (Matrix.toLin' Z)
-      (by rw [← Matrix.toLin'_mul, hYZ, Matrix.toLin'_one])
-      (by rw [← Matrix.toLin'_mul, hZY, Matrix.toLin'_one])
+      (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hYZ,
+        Matrix.mulVecLin_one])
+      (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hZY,
+        Matrix.mulVecLin_one])
   have he : e.toLinearMap = Matrix.toLin' Y := rfl
   have he' : e.symm.toLinearMap = Matrix.toLin' Z := rfl
   have hstep : ∀ x : GL ι F,
@@ -369,7 +372,8 @@ theorem glGeoFlag_map_conj {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
         ((((MulEquiv.toMonoidHom (MulAut.conj y)) x : GL ι F) : Matrix ι ι F) - 1) =
         e.toLinearMap.comp
           ((Matrix.toLin' (((x : GL ι F) : Matrix ι ι F) - 1)).comp e.symm.toLinearMap) := by
-      rw [hstep x, Matrix.toLin'_mul, Matrix.toLin'_mul, he, he', LinearMap.comp_assoc]
+      rw [hstep x, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, he, he', LinearMap.comp_assoc]
+      rfl
     constructor
     · rw [hlin, rckRPgf_range_comp_conj, hW]
     · rw [hlin, rckRPgf_ker_comp_conj, hH]
@@ -409,7 +413,7 @@ theorem glGeoFlag_polar_of_isotropic {ι F : Type} [Fintype ι] [DecidableEq ι]
     simp [QuadraticMap.polar]
   · have hmem : ((x : Matrix ι ι F) - 1).mulVec m ∈ W := by
       rw [← (hflag x hx hx1).1]
-      exact ⟨m, by rw [Matrix.toLin'_apply]⟩
+      exact ⟨m, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]⟩
     have hQv : Q (((x : Matrix ι ι F) - 1).mulVec m) = 0 := hW _ hmem
     have hxm : m + ((x : Matrix ι ι F) - 1).mulVec m = (x : Matrix ι ι F).mulVec m := by
       rw [Matrix.sub_mulVec, Matrix.one_mulVec]
@@ -437,5 +441,23 @@ theorem spForm_isometry (n : ℕ) (F : Type) [Field F] (y : GL (Fin n ⊕ Fin n)
     exact (CFSG.Open.StatedAPI.mem_statedSp_iff.mp hy)
   rw [Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.vecMul_transpose,
     Matrix.vecMul_vecMul, hJ, ← Matrix.dotProduct_mulVec]
+
+end CFSG.StandardType.RCKRP
+
+end
+
+namespace CFSG.StandardType.RCKRP
+
+public theorem rckRPb2_isometry (n f : ℕ) :
+    ∀ y : ↥(CFSG.Open.StatedSp n (GaloisField 2 f)),
+      ∀ b ∈ spForm n (GaloisField 2 f), ∀ m m' : (Fin n ⊕ Fin n) → GaloisField 2 f,
+        b (((y : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) :
+              Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)).mulVec m)
+          (((y : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) :
+              Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)).mulVec m') =
+          b m m' :=
+  fun y b hb m m' =>
+    spForm_isometry n (GaloisField 2 f) (y : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) y.2
+      b hb m m'
 
 end CFSG.StandardType.RCKRP

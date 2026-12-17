@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Defs
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -59,14 +61,7 @@ theorem rquad_hyp {m p : ℕ} (hsf : StageFacts G m) {B : Subgroup G} {x : G} {L
   exact ⟨hmu, hS.1.1.1.1, hS.1.1.1.2.1.1, hS.1.1.1.2.1.2.1, hS.1.1.1.2.2, hS.1.2.2,
     h5.2.1 B x L hS.1, (h9.1 B x L hS).1, hid⟩
 
-theorem pRank_eq_of_card {p : ℕ} (hp : p.Prime) {A : Subgroup G} (hA : IsElemAbelian p A) {k : ℕ}
-    (hk : Nat.card A = p ^ k) : CFSG.Open.pRank p A = k := by
-  refine le_antisymm ?_ (CFSG.SectionRank.le_pRank hp.one_lt le_rfl hA hk)
-  refine CFSG.SectionRank.pRank_le hp.one_lt fun E hE hEA => ?_
-  rw [← hk]
-  exact Nat.le_of_dvd Nat.card_pos (Subgroup.card_dvd_of_le hE)
-
-private theorem basic_bddAbove_twoLocal_pRank {q : ℕ} (hq : 1 < q) (K : Type) [Group K] [Finite K] :
+public theorem basic_bddAbove_twoLocal_pRank {q : ℕ} (hq : 1 < q) (K : Type) [Group K] [Finite K] :
     BddAbove {k | ∃ H : Subgroup K, IsTwoLocal H ∧ CFSG.Open.pRank q H = k} := by
   refine ⟨Nat.card K, ?_⟩
   rintro k ⟨H, -, rfl⟩
@@ -271,7 +266,7 @@ theorem isSC_of_le_M {p : ℕ} (hp : p.Prime) {B M : Subgroup G} (hB : GLAIsBmax
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact ((show Commute a g from Subgroup.mem_centralizer_iff.1 hg a ha).zpow_right n).eq
   have hE : IsElemAbelian p (B ⊔ Subgroup.zpowers g) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute hB.1 (CFSG.Open.isElemAbelian_zpowers hgpow) hcomm
+    CFSG.Open.IsElemAbelian.sup_of_commute hB.1 (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hgpow) hcomm
   have hle : B ⊔ Subgroup.zpowers g ≤ M := sup_le hBM (Subgroup.zpowers_le.2 hgM)
   have hcard : Nat.card ↥(B ⊔ Subgroup.zpowers g) ≤ Nat.card B := by
     rw [hB.2.1]
@@ -300,25 +295,6 @@ private theorem basic_eq_one_of_central_pow {p : ℕ} (hp : p.Prime) {L : Subgro
   have h := pow_gcd_eq_one.2 ⟨hzp, basic_pow_natCard_center hzL hz⟩
   rwa [hcop.gcd_eq_one, pow_one] at h
 
-omit [Finite G] in
-private theorem basic_mem_glaPPrimeCoreOf {p : ℕ} {L : Subgroup G} {g : G} :
-    g ∈ GLAPPrimeCoreOf p L ↔ ∃ h : g ∈ L, (⟨g, h⟩ : ↥L) ∈ GLAPPrimeCore p ↥L := by
-  unfold GLAPPrimeCoreOf
-  simp [Subgroup.mem_map]
-
-private theorem basic_glaPPrimeCore_ne_top {p : ℕ} (hp : p.Prime) {X L : Subgroup G}
-    (hL : GLAPComponent p X L) : GLAPPrimeCore p ↥L ≠ ⊤ := by
-  intro htop
-  have hPQ := isQuasisimple_pQuot_of_glaPComponent hp hL
-  have hsub : Subsingleton (↥L ⧸ GLAPPrimeCore p ↥L) := by
-    rw [htop]
-    exact QuotientGroup.subsingleton_quotient_top
-  have hsub2 : Subsingleton ((↥L ⧸ GLAPPrimeCore p ↥L) ⧸
-      Subgroup.center (↥L ⧸ GLAPPrimeCore p ↥L)) :=
-    (QuotientGroup.mk'_surjective _).subsingleton
-  have := hPQ.2
-  exact not_subsingleton _ hsub2
-
 theorem exists_pElement_lift {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) {X L : Subgroup G} (hL : GLAPComponent p X L)
     (hqs : CFSG.Open.IsQuasisimple ↥L)
     (hnoZ : ¬ p ∣ Nat.card (Subgroup.center ↥L)) {b : G} (hbp : b ^ p = 1)
@@ -326,7 +302,7 @@ theorem exists_pElement_lift {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) {X L : Su
     ∃ a ∈ L, a ^ p = 1 ∧ ∀ y ∈ L, a⁻¹ * y * a = b⁻¹ * y * b := by
   obtain ⟨l, hl, hO⟩ := hin
   have hZ : GLAPPrimeCore p ↥L ≤ Subgroup.center ↥L :=
-    le_center_of_normal_of_isQuasisimple hqs inferInstance (basic_glaPPrimeCore_ne_top hp hL)
+    le_center_of_normal_of_isQuasisimple hqs inferInstance (Y10F.glaPPrimeCore_ne_top hp hL)
   have hcen : ∀ g ∈ GLAPPrimeCoreOf p L, g ∈ L ∧ ∀ z ∈ L, z * g = g * z := by
     intro g hg
     obtain ⟨hgL, hmem⟩ := basic_mem_glaPPrimeCoreOf.1 hg
@@ -526,7 +502,7 @@ theorem exists_lift_hom {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X L B : Subgro
   have hmulA : ∀ b₁ ∈ B, ∀ b₂ ∈ B, A (b₁ * b₂) = A b₁ * A b₂ := by
     intro b₁ h₁ b₂ h₂
     have hcomm := basic_mul_comm_of_act hp hnoZ (hAL b₁ h₁) (hAL b₂ h₂) (hAp b₁ h₁)
-      (hnorm h₁) (hnorm h₂) (hAact b₁ h₁) (hAact b₂ h₂) (isElemAbelian_commute hB h₁ h₂)
+      (hnorm h₁) (hnorm h₂) (hAact b₁ h₁) (hAact b₂ h₂) (RankThreeUC.S15.tiPair_comm hB h₁ h₂)
     refine basic_eq_of_same_action hp hnoZ (hAL _ (B.mul_mem h₁ h₂))
       (L.mul_mem (hAL b₁ h₁) (hAL b₂ h₂)) (hAp _ (B.mul_mem h₁ h₂)) ?_ ?_
     · rw [Commute.mul_pow (show Commute (A b₁) (A b₂) from hcomm) p, hAp b₁ h₁, hAp b₂ h₂,
@@ -561,15 +537,6 @@ theorem exists_lift_hom {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X L B : Subgro
       ((β : G) * ((A (β : G))⁻¹ * (β : G))⁻¹) ^ p = 1
     rw [e]
     exact ⟨hAL _ β.2, hAp _ β.2⟩
-
-omit [Finite G] in
-private theorem basic_isPGroup_zpowers_of_pow {p : ℕ} {t : G} {v : ℕ} (h : t ^ (p ^ v) = 1) :
-    IsPGroup p (Subgroup.zpowers t) := by
-  intro g
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨v, Subtype.ext ?_⟩
-  rw [Subgroup.coe_pow, Subgroup.coe_one, ← hi, ← zpow_natCast, ← zpow_mul, mul_comm,
-    zpow_mul, zpow_natCast, h, one_zpow]
 
 private theorem basic_exists_pPart_pow {p : ℕ} (hp : p.Prime) (g : G) :
     ∃ m : ℕ, ¬ p ∣ m ∧ ∃ v : ℕ, (g ^ m) ^ (p ^ v) = 1 := by
@@ -705,9 +672,9 @@ theorem bdecomp_of_cyc {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) {X L B : Subgro
   have hxL' : x ∉ L := basic_not_mem_of_centralizes hp hx1 hxp hxL hnoZ
   have hxcL : ∀ l ∈ L, x * l = l * x := fun l hl =>
     Subgroup.mem_centralizer_iff.1 (hxL hl) x (Set.mem_singleton x)
-  have hcommx : ∀ b ∈ B, x * b = b * x := fun b hb => isElemAbelian_commute hB hxB hb
+  have hcommx : ∀ b ∈ B, x * b = b * x := fun b hb => RankThreeUC.S15.tiPair_comm hB hxB hb
   have hxW : x ∈ centModSubgroup p L := by
-    refine centMod_iff.1 (centMod_of_mem_centralizer ?_)
+    refine centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer ?_)
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     exact (hxcL l hl).symm
@@ -763,7 +730,7 @@ theorem bdecomp_of_cyc {p : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2) {X L B : Subgro
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
       exact (hxt.zpow_left n).eq
     have hpx : IsPGroup p (Subgroup.zpowers x) :=
-      basic_isPGroup_zpowers_of_pow (v := 1) (by rw [pow_one]; exact hxp)
+      basic_isPGroup_zpowers_of_pow (a := 1) (by rw [pow_one]; exact hxp)
     have hpt : IsPGroup p (Subgroup.zpowers t) := basic_isPGroup_zpowers_of_pow htpv
     have hSeq : Subgroup.closure ({x, t} : Set G) = Subgroup.zpowers x ⊔ Subgroup.zpowers t := by
       rw [Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure, ← Subgroup.closure_union,
@@ -872,7 +839,7 @@ theorem bdecomp_of_sc {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X L B : Subgroup
   have hxL' : x ∉ L := basic_not_mem_of_centralizes hp hx1 hxp hxL hnoZ
   have hcom : ∀ β β' : ↥B, c β * c β' = c β' * c β := by
     intro β β'
-    have hbb : β * β' = β' * β := Subtype.ext (isElemAbelian_commute hB.1 β.2 β'.2)
+    have hbb : β * β' = β' * β := Subtype.ext (RankThreeUC.S15.tiPair_comm hB.1 β.2 β'.2)
     rw [← map_mul, ← map_mul, hbb]
   have hcB : ∀ β β' : ↥B, c β * (β' : G) = (β' : G) * c β := by
     intro β β'
@@ -898,7 +865,7 @@ theorem bdecomp_of_sc {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X L B : Subgroup
       · rw [hg1]
         exact B.one_mem
       · exact hB.2 (c β) hgcent (orderOf_eq_prime hgp hg1)
-    have hgCM : CentMod p L (c β) := centMod_of_mem_centralizer (hcC β)
+    have hgCM : CentMod p L (c β) := Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (hcC β)
     obtain ⟨e, he⟩ := Subgroup.mem_zpowers_iff.1 ((hcent (c β) hgB).1 hgCM)
     refine ⟨e, ?_⟩
     have hba : (β : G) * (c β)⁻¹ ∈ L := (hcL β).1
@@ -943,13 +910,13 @@ theorem card_inf_of_direct {p : ℕ} (hp : p.Prime) {B L : Subgroup G} {x : G} (
   have : Fact p.Prime := ⟨hp⟩
   have hcomm : B ⊓ L ≤ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
     intro g hg
-    have hc : x * g = g * x := (isElemAbelian_commute hB hg.1 hxB).symm
+    have hc : x * g = g * x := (RankThreeUC.S15.tiPair_comm hB hg.1 hxB).symm
     refine Subgroup.centralizer_le_normalizer _ ?_
     rw [Subgroup.mem_centralizer_iff]
     intro h hh
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
     exact (Commute.zpow_left (show Commute x g from hc) n).eq
-  have h1 := CFSG.LocalAnalysis.GLTheoremA.card_sup_mul_card_inf_of_le_normalizer hcomm
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hcomm
   rw [← hd.1, hd.2, Subgroup.card_bot, Nat.card_zpowers] at h1
   rw [orderOf_eq_prime (hB.2 x hxB) hx1] at h1
   linarith

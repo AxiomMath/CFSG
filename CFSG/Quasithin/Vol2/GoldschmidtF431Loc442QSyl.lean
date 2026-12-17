@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Syl
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,22 +15,6 @@ universe u v
 section Basic
 
 variable {G : Type*} [Group G]
-
-theorem exists_sylowTwo_ge [Finite G] {P H : Subgroup G} (hPH : P ≤ H) (hP : IsPGroup 2 P) :
-    ∃ S : Subgroup G, IsSylowTwoOf S H ∧ P ≤ S := by
-  have hP' : IsPGroup 2 (P.subgroupOf H) := hP.of_equiv (Subgroup.subgroupOfEquivOfLe hPH).symm
-  obtain ⟨Q, hQ⟩ := hP'.exists_le_sylow
-  have hQS : (Q : Subgroup H).map H.subtype ≤ H := Subgroup.map_subtype_le _
-  refine ⟨(Q : Subgroup H).map H.subtype, ⟨hQS, Q.isPGroup.map H.subtype, ?_⟩, ?_⟩
-  · change ¬ 2 ∣ (Subgroup.comap H.subtype ((Q : Subgroup H).map H.subtype)).index
-    rw [Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-    exact Sylow.not_dvd_index Q
-  · intro x hx
-    have := hQ (show (⟨x, hPH hx⟩ : H) ∈ P.subgroupOf H from hx)
-    exact ⟨_, this, rfl⟩
-
-theorem card_conjSub_eq (g : G) (H : Subgroup G) : Nat.card (conjSub g H) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj g))
 
 theorem card_le_of_isSylowTwoOf [Finite G] {S K H : Subgroup G} (hS : IsSylowTwoOf S K)
     (hHK : H ≤ K) (hH : IsPGroup 2 H) : Nat.card H ≤ Nat.card S := by
@@ -82,12 +68,6 @@ section Sylow
 variable {Mb : Type u} [Group Mb] [Finite Mb] {M : Type v} [Group M] [Finite M]
   {T M1 M2 : Subgroup Mb} {I : Finset Mb} {z t : Mb} {b1 : M1 →* M} {b2 : M2 →* M}
 
-omit [Finite Mb] [Finite M] in
-theorem orderOf_phi_of_mem₁ (C : F431Comp M1 M2 b1 b2) {i : Mb} (hi : i ∈ M1) :
-    orderOf (amalgamMap b1 b2 i) = orderOf i := by
-  rw [amalgamMap_of_mem₁ b1 b2 hi, orderOf_injective b1 C.inj₁]
-  exact (Subgroup.orderOf_coe (⟨i, hi⟩ : M1)).symm
-
 theorem loc442Q_sylow (D : F431LieK T M1 M2 I z) (C : F431Comp M1 M2 b1 b2)
     (hnfI : ∀ i ∈ I, ∀ j ∈ I, i ≠ j →
       ¬ IsConj (amalgamMap b1 b2 i) (amalgamMap b1 b2 j))
@@ -117,7 +97,7 @@ theorem loc442Q_sylow (D : F431LieK T M1 M2 I z) (C : F431Comp M1 M2 b1 b2)
   have hconj : IsConj tM (x⁻¹ * tM * x) := isConj_iff.mpr ⟨x⁻¹, by simp⟩
   have huo : orderOf (u : Mb) = 2 := by
     rw [Subgroup.orderOf_coe, ← orderOf_injective b1 C.inj₁ u, hu,
-      ← CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hconj, hto]
+      ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj, hto]
   have hφu : amalgamMap b1 b2 (u : Mb) = b1 u := amalgamMap_of_mem₁ b1 b2 u.2
   have hconjt : IsConj t (u : Mb) := by
     refine (D.lemma_F435 C hnfI hTt huT (D.order_two t ht) huo).mpr ?_
@@ -177,7 +157,7 @@ theorem loc442Q_exists_conj (D : F431LieK T M1 M2 I z) (C : F431Comp M1 M2 b1 b2
     ∃ m ∈ Subgroup.centralizer ({amalgamMap b1 b2 t} : Set M),
       m⁻¹ * c * m ∈ timg T b1 ⊓ Subgroup.centralizer ({amalgamMap b1 b2 t} : Set M) := by
   have hco : orderOf c = 2 := by
-    rw [← CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hc,
+    rw [← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hc,
       orderOf_phi_of_mem₁ C (D.T_le₁ (D.mem_T z D.z_mem))]
     exact D.order_two z D.z_mem
   exact exists_conj_mem_of_isSylowTwoOf_involution (loc442Q_sylow D C hnfI ht hSylt hb)

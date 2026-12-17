@@ -49,28 +49,6 @@ theorem exists_transvectionWith {V : Type*} [CommGroup V] [Finite V] (t : MulAut
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-omit [Finite G] in
-theorem conjAct_coe_apply (V : Subgroup G) (g : Subgroup.normalizer (V : Set G)) (x : V) :
-    ((CFSG.Quasithin.conjAct V g x : V) : G) = g * x * (g : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe V (Subgroup.inclusion le_rfl g) x
-
-omit [Finite G] in
-theorem conjAct_eq_one_iff' {V : Subgroup G} {g : Subgroup.normalizer (V : Set G)} :
-    CFSG.Quasithin.conjAct V g = 1 ↔ (g : G) ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h z hz
-    have := congrArg (fun f : MulAut V => ((f ⟨z, hz⟩ : V) : G)) h
-    simp only [conjAct_coe_apply, MulAut.one_apply] at this
-    calc z * g = (g * z * (g : G)⁻¹) * g := by rw [this]
-      _ = g * z := by group
-  · intro h
-    refine MulEquiv.ext fun v => Subtype.ext ?_
-    rw [conjAct_coe_apply]
-    have := h v v.2
-    calc (g : G) * v * (g : G)⁻¹ = (v * g) * (g : G)⁻¹ := by rw [this]
-      _ = v := by group
-
 theorem false_of_inverted {n : ℕ} {X P Z : Subgroup G} (hPH : PushHyp X P Z)
     (φ : ↥X →* Perm (Fin n)) (hφ1 : ∀ u : ↥X, φ u = 1 ↔ (u : G) ∈ pCoreOf 2 X)
     (hJ : ¬ thompsonJ P ≤ pCoreOf 2 X) {x : ↥X} {y : Perm (Fin n)} (hxy : φ x = y)
@@ -84,10 +62,10 @@ theorem false_of_inverted {n : ℕ} {X P Z : Subgroup G} (hPH : PushHyp X P Z)
     intro u
     rw [hφ1]
     change CFSG.Quasithin.conjAct Z (Subgroup.inclusion hXN u) = 1 ↔ _
-    rw [conjAct_eq_one_iff']
+    rw [s14118_conjAct_eq_one_iff]
     exact ⟨fun hc => hPH.mem_core_of_centralizes u.2 hc, fun hc => hPH.core_le_centralizer hc⟩
   have hρcoe : ∀ (u : ↥X) (z : ↥Z), ((ρ u z : ↥Z) : G) = u * z * (u : G)⁻¹ := fun u z =>
-    conjAct_coe_apply Z (Subgroup.inclusion hXN u) z
+    H13.M22F.conjAct_apply_m22f Z (Subgroup.inclusion hXN u) z
   obtain ⟨A, hA, hAR⟩ := exists_offender hJ
   have hAX : A ≤ X := hA.1.trans hPH.le_self
   obtain ⟨a, haA, haR⟩ : ∃ a ∈ A, a ∉ pCoreOf 2 X := by

@@ -10,15 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec8.Hering418
 open CFSG CFSG.LocalCores
 open scoped commutatorElement
 
-theorem normal_subgroupOf_of_commutator_le {G : Type*} [Group G] {C N : Subgroup G}
-    (h : ⁅C, C⁆ ≤ N) : (N.subgroupOf C).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  have h1 : ((g * n * g⁻¹ : C) : G) = ⁅(g : G), (n : G)⁆ * (n : G) := by
-    simp [commutatorElement_def, mul_assoc]
-  rw [h1]
-  exact N.mul_mem (h (Subgroup.commutator_mem_commutator g.2 n.2)) hn
-
 @[expose] def BlockData {G : Type*} [Group G] (C : Subgroup G) (y : G) : Prop :=
   ∃ N₁ N₂ : Subgroup G, N₁ ≤ C ∧ N₂ ≤ C ∧ ⁅C, C⁆ ≤ N₁ ⊔ N₂ ∧
     (N₁.subgroupOf C).Normal ∧ (N₂.subgroupOf C).Normal ∧ IsQuasisimple N₁ ∧ IsQuasisimple N₂ ∧

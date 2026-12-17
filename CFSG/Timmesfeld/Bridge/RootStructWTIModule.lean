@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructWTIModBasic
 public import CFSG.Timmesfeld.Bridge.RootStructWTINatSum
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -154,7 +155,7 @@ theorem card_nCore_inf_eq (ha : a ∈ D) (hd : d ∈ D) (had : Commute a d)
   have hBnorm : ∀ k ∈ B, k ∈ Subgroup.normalizer (rootGroup D a : Set G) := fun k hk =>
     centralizer_le_normalizer_rootGroup hclass a hk.2
   have hBT : ∀ k ∈ B, T.map (MulAut.conj k).toMonoidHom = T := fun k hk =>
-    map_conj_eq_of_forall_commute fun t ht => hL.commute_of_mem_nCore_inf' ha hd had hadD hdT hk ht
+    map_conj_eq_self_of_commute fun t ht => hL.commute_of_mem_nCore_inf' ha hd had hadD hdT hk ht
   have hM : ∀ k ∈ nCore D a, L₀.map (MulAut.conj k).toMonoidHom = L₀ := fun k hk =>
     hL.map_conj_eq_of_mem_closure ha (nCore_le_closure_commute D a hk) hL₀mem
   let f : B → {L : Subgroup G // L ∈ rootLines D a ∧ L ≠ T} := fun k =>
@@ -243,7 +244,7 @@ theorem rootLinesPowerStep : RootLinesPowerStep := by
   obtain ⟨y, hy, hdy, hdyD, hay⟩ := exists_special_of_not_mem_line hL.hyp hc hL.special
     hL.lineCentralizerEq ha hd had hadD hdT hTI hx hax haxD hxTa hxT
   have hyT : y ∉ rootGroup D a ⊔ rootGroup D d := fun h =>
-    not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one ha) (hD.mul_self_eq_one hy) hay
+    Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one ha) (hD.mul_self_eq_one hy) hay
       (commute_of_mem_sup_rootGroup ha hd had (left_mem_line ha) h)
   obtain ⟨hyx, hodd⟩ := opposite_of_not_mem_line hclass hD hc hL.special hL.commLambda
     hL.lineCentralizerEq ha hd had hadD hdT hTI hy hdy hdyD hay hx hax haxD hxT

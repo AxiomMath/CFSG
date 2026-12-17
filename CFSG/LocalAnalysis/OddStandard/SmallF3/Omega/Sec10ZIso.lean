@@ -111,7 +111,7 @@ theorem sec10Z_isolated [Finite G] {S : Subgroup G} {t z : G} (hS : IsSylow2Of S
     · exact hHt
     · exact hHu
     · exact hHz
-  obtain ⟨Q, hQ, hEQ⟩ := exists_isSylow2Of_ge hE2 hE_le_H
+  obtain ⟨Q, hQ, hEQ⟩ := sec68_exists_sylow_ge hE2 hE_le_H
   obtain ⟨a, ha, hconj⟩ := hSH.exists_conj_mem hQ
   have htE : t ∈ E := Subgroup.subset_closure (k := ({t, u, z} : Set G)) (by simp)
   have huE : u ∈ E := Subgroup.subset_closure (k := ({t, u, z} : Set G)) (by simp)

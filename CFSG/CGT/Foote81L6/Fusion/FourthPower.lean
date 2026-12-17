@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Foote81L6.Fusion.Squares
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -75,16 +76,6 @@ theorem isConj_mul_b_of_pow_four [Finite G] (hL3b : ∀ y ∈ D.Zab, IsConj D.b 
   have h2 : IsConj (g * a₀ * g⁻¹ * D.b) (a₀ * D.b) := isConj_iff.2 ⟨c * g⁻¹, hkub⟩
   exact h1.trans (hub.trans h2)
 
-private theorem eq_one_or_eq_of_mem_zpowers {H : Type*} [Group H] {z x : H} (hz : z ^ 2 = 1)
-    (hx : x ∈ zpowers z) : x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  rw [zpow_eq_zpow_emod' k hz]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_zero]
-  · right
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_one]
-
 theorem exists_pow_four_eq_b_CBt : ∃ q ∈ D.B ⊓ centralizer ({D.t} : Set G), q ^ 4 = D.b := by
   obtain ⟨e⟩ := D.CBt_iso
   have hn := D.three_le_n
@@ -99,7 +90,7 @@ theorem exists_pow_four_eq_b_CBt : ∃ q ∈ D.B ⊓ centralizer ({D.t} : Set G)
   rw [CFSG.Semidihedral.center_eq_zpowers (n + 1) (by omega)] at hcen
   have hz2 : CFSG.Semidihedral.z (n + 1) ^ 2 = 1 := CFSG.Semidihedral.z_sq (n + 1) (by omega)
   have hbz : e ⟨D.b, hbH⟩ = CFSG.Semidihedral.z (n + 1) := by
-    rcases eq_one_or_eq_of_mem_zpowers hz2 hcen with h | h
+    rcases mem_zpowers_of_sq hz2 hcen with h | h
     · exact absurd (congrArg Subtype.val (e.injective (h.trans e.map_one.symm))) D.b_ne_one
     · exact h
   refine ⟨(e.symm (CFSG.Semidihedral.r (n + 1) ^ 2 ^ (n - 3)) : G), (e.symm _).2, ?_⟩
@@ -158,7 +149,7 @@ theorem exists_pow_four_eq_b_sDiag (hn : 4 ≤ n) :
   obtain ⟨x, hx, hx4⟩ := D.exists_pow_four_eq_b₀ hn
   refine ⟨D.sDiag ⟨x, hx⟩, ?_, D.sDiag_comm_s _, ?_⟩
   · rw [sDiag_apply]
-    exact mul_mem (mem_sup_left hx) (mem_sup_right (D.conj_s_mem_B₁ hx))
+    exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (D.conj_s_mem_B₁ hx))
   · rw [← map_pow, show (⟨x, hx⟩ : D.B₀) ^ 4 = ⟨D.b₀, D.b₀_mem⟩ from Subtype.ext hx4, sDiag_apply]
     show D.b₀ * (D.s * D.b₀ * D.s⁻¹) = D.b₀ * D.b₁
     rw [D.conj_s_b₀]

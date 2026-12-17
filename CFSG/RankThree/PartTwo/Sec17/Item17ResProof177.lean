@@ -78,7 +78,7 @@ theorem pPrimeCoreOf_centralizer_hyperplane_mem_scriptQ {A : Subgroup G}
     have hle : O ⊓ Subgroup.centralizer (A : Set G) ≤
         pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) :=
       le_pPrimeCoreOf inf_le_right
-        (Late.le_normalizer_inf (hCAB.trans hON) Subgroup.le_normalizer)
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hCAB.trans hON) Subgroup.le_normalizer)
         (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hcop)
     exact (le_inf inf_le_left hCA |>.trans hle).trans (le_sup_right.trans le_sup_left)
 
@@ -123,7 +123,7 @@ theorem inf_pPrimeCoreOf_le {B U : Subgroup G} {b : G} (hb : b ∈ B)
   have hle : pPrimeCoreOf 3 (Subgroup.centralizer ({b} : Set G)) ⊓
       Subgroup.centralizer (B : Set G) ≤ pPrimeCoreOf 3 (Subgroup.centralizer (B : Set G)) :=
     le_pPrimeCoreOf inf_le_right
-      (Late.le_normalizer_inf (hBb.trans (le_normalizer_pPrimeCoreOf 3 _)) Subgroup.le_normalizer)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hBb.trans (le_normalizer_pPrimeCoreOf 3 _)) Subgroup.le_normalizer)
       (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
         (coprime_card_pPrimeCoreOf 3 _))
   exact fun x hx => ⟨hx.1, hle ⟨hx.2, hU hx.1⟩⟩
@@ -164,12 +164,12 @@ theorem step177MainB_of_M (hM : Step177MainM) : Step177MainB := by
     have hvc : v * c * v⁻¹ ∈ X := Subgroup.subset_closure ⟨v, hVC hv, rfl⟩
     rw [commutatorElement_def, show v * c ^ k * v⁻¹ = (v * c * v⁻¹) ^ k by rw [conj_zpow]]
     exact mul_mem (zpow_mem hvc k) (inv_mem (zpow_mem hcX k))
-  have hV2 : IsPGroup 2 V := Sec5.isPGroup_of_isElemAbelian hVab
+  have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab
   have hVO : V ≤ CFSG.Open.pCoreOf 2 M :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVM hMV hV2
   have hle : X ⊓ CFSG.Open.pCoreOf 2 M ≤ CFSG.Open.pCoreOf 2 X :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (le_normalizer_inf Subgroup.le_normalizer
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
         (hXM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M)))
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).to_le inf_le_right)
   have hUO : U ≤ CFSG.Open.pCoreOf 2 X := fun u hu => hle ⟨hUX hu, hVO (hUV hu)⟩
@@ -253,12 +253,12 @@ theorem rank3II_17_7_of_B {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (h : Se
         pPrimeCoreOf 3 (Subgroup.centralizer ((A ⊓ L : Subgroup G) : Set G)) with hWdef
       have hcA : c ∈ A := h.c_mem
       have hAc : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun a ha =>
-        centralizer_singleton_le_normalizer_zpowers c (Subgroup.mem_centralizer_singleton_iff.mpr
+        ggCentralizer_le_normalizer_zpowers c (Subgroup.mem_centralizer_singleton_iff.mpr
           (h.commute_of_mem ha hcA))
       have hOQ : pPrimeCoreOf 3 (Subgroup.centralizer ((A ⊓ L : Subgroup G) : Set G)) ∈
           scriptQ A (lB A) := pPrimeCoreOf_centralizer_hyperplane_mem_scriptQ hA hB
       have hAW : A ≤ Subgroup.normalizer (W : Set G) :=
-        le_normalizer_inf (le_normalizer_commutator hAV hAc) hOQ.1.2.2
+        LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_normalizer_commutator_of hAV hAc) hOQ.1.2.2
       have hWV : W ≤ V :=
         inf_le_left.trans (Subgroup.le_normalizer_iff_commutator_le_left.mp
           (Subgroup.zpowers_le.mpr (hAV hcA)))
@@ -266,7 +266,7 @@ theorem rank3II_17_7_of_B {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (h : Se
       refine hget W hWV hW fun hWA => hU ?_
       have hWC : W ≤ Subgroup.centralizer (A : Set G) :=
         Subgroup.commutator_eq_bot_iff_le_centralizer.mp hWA
-      have hV2 : IsPGroup 2 V := Sec5.isPGroup_of_isElemAbelian hVab
+      have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab
       have hcop : Nat.Coprime (Nat.card (Subgroup.zpowers c)) (Nat.card V) := by
         obtain ⟨k, hk⟩ := hV2.exists_card_eq
         rw [h.toSec13Data.card_zpowers, hk]

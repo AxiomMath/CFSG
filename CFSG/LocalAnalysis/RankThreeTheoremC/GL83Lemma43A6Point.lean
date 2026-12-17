@@ -18,33 +18,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem a6l43_mem_of_normalizer_sylow {Y : Type*} [Group Y] [Finite Y] {p : ℕ}
-    [Fact p.Prime] {S K : Subgroup Y} (hS : IsSylowOf p S K) {n : Y} (hnK : n ∈ K)
-    (hnS : n ∈ normalizer (S : Set Y)) {k : ℕ} (hnk : n ^ p ^ k = 1) : n ∈ S := by
-  set N : Subgroup Y := K ⊓ normalizer (S : Set Y) with hN
-  have hSN : S ≤ N := le_inf hS.le Subgroup.le_normalizer
-  have hNK : N ≤ K := inf_le_left
-  have hnN : n ∈ N := ⟨hnK, hnS⟩
-  have hSN' : IsSylowOf p S N := hS.of_le hSN hNK
-  have hnorm : (S.subgroupOf N).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hSN).mpr inf_le_right
-  have hidx : ¬ p ∣ S.relIndex N := (isSylowOf_iff.mp hSN').2.2
-  have hcop : Nat.Coprime (p ^ k) (S.relIndex N) :=
-    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Fact.out).mpr hidx)
-  set q : ↥N →* ↥N ⧸ S.subgroupOf N := QuotientGroup.mk' (S.subgroupOf N) with hq
-  have h1 : orderOf (q ⟨n, hnN⟩) ∣ p ^ k := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [← map_pow]
-    have : (⟨n, hnN⟩ : ↥N) ^ p ^ k = 1 :=
-      Subtype.ext (by rw [SubgroupClass.coe_pow, OneMemClass.coe_one]; exact hnk)
-    rw [this, map_one]
-  have h2 : orderOf (q ⟨n, hnN⟩) ∣ S.relIndex N := by
-    have := orderOf_dvd_natCard (q ⟨n, hnN⟩)
-    rwa [← Subgroup.index_eq_card] at this
-  have h3 : orderOf (q ⟨n, hnN⟩) = 1 := Nat.eq_one_of_dvd_coprimes hcop h1 h2
-  have h4 : q ⟨n, hnN⟩ = 1 := orderOf_eq_one_iff.mp h3
-  exact Subgroup.mem_subgroupOf.mp ((QuotientGroup.eq_one_iff (⟨n, hnN⟩ : ↥N)).mp h4)
-
 theorem a6l43_point_facts (hS : Setting G) (hU0 : FullCoreLocal G) (hA1 : A6SylowData)
     (hp : 3 ∈ rankThreeSigmaA G) {P : Sylow 3 G} {M : Subgroup G} (hM : IsCoreMaxLocal 3 P M)
     {x : G} (hgen : IsGenericPoint 3 P M x) {J : Subgroup G} (hJ : IsA6Normal M x J) :
@@ -182,7 +155,7 @@ theorem a6l43_point_facts (hS : Setting G) (hU0 : FullCoreLocal G) (hA1 : A6Sylo
         rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
         change (g * s * g⁻¹) ^ 3 ^ k = 1
         rw [conj_pow, hk', mul_one, mul_inv_cancel])
-    have hmemS := a6l43_mem_of_normalizer_sylow hSsyl (Subgroup.mem_top _) hnorm hk3
+    have hmemS := m11_mem_of_normalizer_sylow hSsyl (Subgroup.mem_top _) hnorm hk3
     rw [← hSmap]
     exact ⟨_, hmemS, rfl⟩
   have hOxn : ∀ c ∈ C, ∀ o ∈ GLBPrimeCore 3 C, c * o * c⁻¹ ∈ GLBPrimeCore 3 C :=

@@ -5,6 +5,7 @@ public import CFSG.Foundations.Basic
 import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.GH74.GLS.Stage1.Thm4.Pure
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -41,12 +42,6 @@ theorem K0_le_commutator : K0 x Lc ≤ commutator X := by
   calc K0 x Lc = ⁅K0 x Lc, K0 x Lc⁆ := h.symm
     _ ≤ ⁅(⊤ : Subgroup X), ⊤⁆ := Subgroup.commutator_mono le_top le_top
 
-theorem derivedSeries_top_of_perfect {A : Type*} [Group A] [Group.IsPerfect A] (n : ℕ) :
-    Subgroup.derivedSeries A n = ⊤ := by
-  induction n with
-  | zero => exact Subgroup.derivedSeries_zero A
-  | succ n ih => rw [Subgroup.derivedSeries_succ, ih]; exact Group.IsPerfect.commutator_eq_top
-
 theorem K0_map [Group.IsPerfect ↥Lc] : (K0 x Lc).map (piH x) = Lc := by
   let N : Subgroup X := Lc.comap (piH x)
   let f : ↥N →* ↥Lc := ((piH x).comp N.subtype).codRestrict Lc (fun n => n.2)
@@ -56,7 +51,7 @@ theorem K0_map [Group.IsPerfect ↥Lc] : (K0 x Lc).map (piH x) = Lc := by
     exact ⟨⟨g, by rw [Subgroup.mem_comap, hg]; exact l.2⟩, Subtype.ext hg⟩
   obtain ⟨n₁, hn₁, -⟩ := exists_perfectResidual_eq_derivedSeries (G := ↥N)
   have h1 : (perfectResidual ↥N).map f = ⊤ := by
-    rw [hn₁, Subgroup.map_derivedSeries_eq hf, derivedSeries_top_of_perfect]
+    rw [hn₁, Subgroup.map_derivedSeries_eq hf, derivedSeries_eq_top_of_isPerfect]
   have hcomp : (piH x).comp N.subtype = Lc.subtype.comp f := by ext g; rfl
   show ((perfectResidual ↥N).map N.subtype).map (piH x) = Lc
   rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, h1, Subgroup.map_top, Subgroup.range_subtype]
@@ -66,7 +61,7 @@ theorem odd_orderOf_of_mem_O {o : X} (ho : o ∈ pPrimeCore 2 X) [Finite X] : Od
   have hd : orderOf o ∣ Nat.card (pPrimeCore 2 X) := by
     have := orderOf_dvd_natCard (⟨o, ho⟩ : pPrimeCore 2 X)
     rwa [Subgroup.orderOf_mk] at this
-  exact Odd.of_dvd_nat (odd_card_pPrimeCore X) hd
+  exact Odd.of_dvd_nat (OddStandard.ThmC.O2.A8.oc_odd_card X) hd
 
 theorem ker_inf_le {K₀ : Subgroup X} (hxK : x ∉ K₀) : K₀ ⊓ (piH x).ker ≤ pPrimeCore 2 X := by
   rintro k ⟨hk, hker⟩
@@ -115,7 +110,7 @@ theorem two_elt_K0 [Lc.Normal] [Group.IsPerfect ↥Lc] {g : X} (hg : g ∈ Lc.co
   rcases CentralInv.mem_zpowers hs with hs1 | hs1
   · left
     rw [hs1, mul_one] at hg'
-    exact Stage1.Thm4.mem_of_mem_sup_odd (odd_card_pPrimeCore X) hgm
+    exact Stage1.Thm4.mem_of_mem_sup_odd (OddStandard.ThmC.O2.A8.oc_odd_card X) hgm
       (hg' ▸ Subgroup.mul_mem_sup hk ho)
   · right
     rw [hs1] at hg'
@@ -128,7 +123,7 @@ theorem two_elt_K0 [Lc.Normal] [Group.IsPerfect ↥Lc] {g : X} (hg : g ∈ Lc.co
       rw [pow_succ', pow_mul, pow_two, CentralInv.sq (x := x), one_pow]
     have hg2 : (g * x) ^ (2 ^ (m + 1)) = 1 := by
       rw [hcx.mul_pow, hxx, mul_one, pow_succ, pow_mul, hgm, one_pow]
-    exact Stage1.Thm4.mem_of_mem_sup_odd (odd_card_pPrimeCore X) hg2
+    exact Stage1.Thm4.mem_of_mem_sup_odd (OddStandard.ThmC.O2.A8.oc_odd_card X) hg2
       (hgx ▸ Subgroup.mul_mem_sup hk ho)
 
 omit [Finite X] in
@@ -167,7 +162,7 @@ theorem le_of_subnormal {K : Subgroup X} (hKp : Group.IsPerfect ↥K) {J : Subgr
         refine Subgroup.card_dvd_of_injective ι fun a b hab => ?_
         have := congrArg Subtype.val hab
         exact Subtype.ext (Subtype.ext this)
-      exact Odd.of_dvd_nat (odd_card_pPrimeCore X) (h1.trans h2)
+      exact Odd.of_dvd_nat (OddStandard.ThmC.O2.A8.oc_odd_card X) (h1.trans h2)
     have hsolv : Group.IsSolvable ↥ψ.range := isSolvable_of_odd_card hoddA
     have hsolv2 : Group.IsSolvable ↥φ.range :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)

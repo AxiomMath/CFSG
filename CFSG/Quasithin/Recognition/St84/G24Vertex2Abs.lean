@@ -7,6 +7,7 @@ import CFSG.GroupTheory.AlternatingFive.SmallImage
 import CFSG.Quasithin.Background.SpecialPGroupCenter
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5ClassifySylow
 public import CFSG.Quasithin.Recognition.St84.G24Vertex2Frame
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,11 +20,6 @@ open scoped commutatorElement Matrix
 
 variable {G : Type} [Group G]
 variable {L1 L2 S : Subgroup G}
-
-private theorem commutator_conj_left (g x l : G) :
-    ⁅g * x * g⁻¹, l⁆ = g * ⁅x, g⁻¹ * l * g⁆ * g⁻¹ := by
-  simp only [commutatorElement_def]
-  group
 
 private def frameW (L1 L2 S : Subgroup G) : Subgroup G where
   carrier := {x | x ∈ dsQ L2 L1 S ∧ ∀ l ∈ L2, ⁅x, l⁆ ∈ centerOf (dsQ L2 L1 S)}
@@ -231,7 +227,7 @@ private theorem exists_frameW_model [Finite G]
   have hWQ2 : W ≤ Q2 := fun x hx => (mem_frameW.mp hx).1
   have hL2NW : L2 ≤ Subgroup.normalizer (W : Set G) :=
     (le_sup_left : L2 ≤ P2).trans (P2_le_normalizer_frameW hF)
-  have heq := A5Model.eq_or_eq_of_normalizes a5Facts a5Facts.groupN hpre0 M0
+  have heq := A5Model.eq_or_eq_of_normalizes Certificates.certificate320030 Certificates.certificate320030.groupN hpre0 M0
     hW0W hWQ2 hL2NW
   rcases heq with hWW0 | hWQ2eq
   · exact exists_frameW_model_of_eq hF h2 hD hZ2W0 hW0card hW0nat
@@ -504,7 +500,7 @@ private theorem exists_center_frame [Finite G]
     (fixFree_iff MZ.F hP2NZ2 bP).mp
       (hD.natZ_right (bP : G) hbLN (orderOf_eq_prime hb3 hb1))
   obtain ⟨g, hga, hgb⟩ :=
-    CFSG.GH74.QTGen4.DSGen4.Lin2B.exists_natural_conj a5Facts
+    CFSG.GH74.QTGen4.DSGen4.Lin2B.exists_natural_conj Certificates.certificate320030
       (MZ.F.M aP) (MZ.F.M bP) ha ha1 hb hab hff
   refine ⟨MZ.F.conj g, ?_, ?_, ?_⟩
   · rw [ElemFrame.conj_M]
@@ -546,11 +542,11 @@ theorem exists_g24Frame2 [Finite G]
     G24Vertex2.card_inf_L2_of_complement hF h2 hD hAP2 hAcard hdecomp
   obtain ⟨W, hmemW, hWcard, ⟨MN⟩⟩ := exists_frameW_model hF h2 hD
   have hgl_one := gl_one_of_model (A := A) (W := W) (MN := MN) hQ2eq hAinf
-  obtain ⟨aL, haL, haM⟩ := MN.surjL aN a5Facts.gens.1
+  obtain ⟨aL, haL, haM⟩ := MN.surjL aN Certificates.certificate320030.gens.1
   obtain ⟨aP, haA', haLN, haN, haQ⟩ :=
     exists_lift_mem_A_inf_L2 hAP2 hQ2L2 hAinf hdecomp aL haL aN haM
       (by decide : aN ≠ 1)
-  obtain ⟨bL, hbL, hbM⟩ := MN.surjL bN a5Facts.gens.2.1
+  obtain ⟨bL, hbL, hbM⟩ := MN.surjL bN Certificates.certificate320030.gens.2.1
   obtain ⟨bP, hbA', hbLN, hbN, hbQ⟩ :=
     exists_lift_mem_A_inf_L2 hAP2 hQ2L2 hAinf hdecomp bL hbL bN hbM
       (by decide : bN ≠ 1)

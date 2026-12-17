@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.Misc.Sp6SR.FactsR
 import CFSG.Certificates.Kernel.Misc.PermClosProof
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -13,23 +15,18 @@ open CFSG.KC.Misc.Sp6Transv CFSG.KC.Misc.Clos CFSG.KD.Sp62 CFSG.KC.Sp62 CFSG.KC.
 open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two CFSG.Quasithin.G2U
 open CFSG.RankThree.PartTwo.Sec21.FF81.Sp6SR CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII
 open CertificateChecks.KernelMisc.Sp6SR
-open CertificateChecks.KernelMisc.Sp6Transv.Facts (orB_true commF_iff)
+open CertificateChecks.KernelMisc.Sp6Transv.Facts (commF_iff)
 open CFSG.KC.LQT.P (letB)
 open CFSG.KC.Ord (andB orB)
 
 variable {z : Fin 3 → H6} {s : H6}
 
 theorem comm_of_commF {g h : H6} (e : commF (enc6 g) (enc6 h) = true) : g * h = h * g :=
-  eq_of_enc (by rw [emul, emul]; exact Nat.eq_of_beq_eq_true e)
-
-theorem ne_of_not_beq {a b : ℕ} (h : Bool.not (Nat.beq a b) = true) : a ≠ b := by
-  intro e
-  rw [e, Nat.beq_refl] at h
-  exact absurd h (by decide)
+  CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (by rw [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, CertificateChecks.KernelMisc.Sp6Transv.Facts.emul]; exact Nat.eq_of_beq_eq_true e)
 
 theorem commF_of_comm {g h : H6} (e : g * h = h * g) : commF (enc6 g) (enc6 h) = true := by
   unfold commF
-  rw [Nat.beq_eq, ← emul, ← emul, e]
+  rw [Nat.beq_eq, ← CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, ← CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, e]
 
 theorem pow4 (v : H6) : v ^ 4 = v * v * (v * v) := by
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
@@ -66,7 +63,7 @@ theorem Hyp.eq_cen_of (H : Hyp z s) {L : Subgroup H6} {x : H6} {N n : ℕ}
   have hc' := conj_tree_mem (g := fun l => KY (Nat.add 13 l)) (gi := fun l => KY (Nat.add 15 l))
     (fun l hl => (enc_cgl l hl).1) (fun l hl => (enc_cgl l hl).2) (fun l _ => H.cgl_mem l) ht
   choose! h hh eh using hc'
-  have hd := sort_distinct_proved hs
+  have hd := CFSG.KC.Misc.Clos.sort_distinct hs
   have hle := card_cen_inf_mul_le (S := Subgroup.centralizer ({s} : Set H6)) (x := x)
     (fun k : Fin n => h k) (fun k => hh k k.2) (by
       intro a b e
@@ -83,7 +80,7 @@ theorem Hyp.pair_mem (H : Hyp z s) {r : ℕ} (hr : r < 4608) :
     ∃ g ∈ Subgroup.centralizer ({s} : Set H6), enc6 g = pairE TE EZ r := by
   obtain ⟨a, ha, ea⟩ := T_facts.1 (r % 512) (Nat.mod_lt _ (by norm_num))
   obtain ⟨b, hb, eb⟩ := H.E9_facts.1 (r / 512) (by omega)
-  exact ⟨a * b, mul_mem (H.T_le ha) (H.E9_le hb), by rw [emul, ea, eb]; rfl⟩
+  exact ⟨a * b, mul_mem (H.T_le ha) (H.E9_le hb), by rw [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, ea, eb]; rfl⟩
 
 theorem k_parts :
     (∀ l < 2, KG l < 4608 ∧ commF (pairE TE EZ (KG l)) (KY 1) = true) ∧
@@ -95,17 +92,17 @@ theorem k_parts :
     (∀ i < 32, sortAt 32 ZE ZS i = true) := by
   have h : kB 0 = true := chK.all 0 (by norm_num)
   unfold kB at h
-  rw [letB_eq] at h
-  obtain ⟨h1, h⟩ := andB_eq_true h
-  obtain ⟨h2, h⟩ := andB_eq_true h
-  obtain ⟨h3, h⟩ := andB_eq_true h
-  obtain ⟨h4, h⟩ := andB_eq_true h
-  obtain ⟨h5, h⟩ := andB_eq_true h
-  obtain ⟨h6, h7⟩ := andB_eq_true h
+  rw [CFSG.KC.Misc.E6Std.letB_eq'] at h
+  obtain ⟨h1, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h2, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h3, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h4, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h5, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h6, h7⟩ := CFSG.KS.Mat3.andB_true3 h
   refine ⟨fun l hl => ?_, rall h2, rall h3, rall h4, fun k hk => ?_, rall h6, rall h7⟩
-  · obtain ⟨e1, e2⟩ := andB_eq_true ((allN_iff _ _).1 h1 l hl)
+  · obtain ⟨e1, e2⟩ := CFSG.KS.Mat3.andB_true3 ((allN_iff _ _).1 h1 l hl)
     exact ⟨Nat.blt_eq.mp e1, e2⟩
-  · obtain ⟨e1, e2⟩ := andB_eq_true ((allN_iff _ _).1 h5 k hk)
+  · obtain ⟨e1, e2⟩ := CFSG.KS.Mat3.andB_true3 ((allN_iff _ _).1 h5 k hk)
     exact ⟨Nat.blt_eq.mp e1, Nat.eq_of_beq_eq_true e2⟩
 
 @[expose] noncomputable def kgens : List H6 :=
@@ -130,7 +127,7 @@ theorem Hyp.K_facts (H : Hyp z s) :
     have e : kgens.getD j 1 = eltOf (pairE TE EZ (KG j)) := getD_map_range _ hj'
     rw [e, (H.kgens_mem j hj').2]
   obtain ⟨-, h2, h3, h4, -⟩ := k_parts
-  obtain ⟨e1, -, e3⟩ := clos_card_proved enc6_enc kgens hG (by norm_num) h2 h3
+  obtain ⟨e1, -, e3⟩ := CFSG.KC.Misc.Clos.clos_card enc6_enc kgens hG (by norm_num) h2 h3
   obtain ⟨e4, e5⟩ := e3 h4
   exact ⟨e1, e4, e5⟩
 
@@ -163,7 +160,7 @@ theorem Hyp.K_inv (H : Hyp z s) {g : H6} (_hg : g ∈ KSub) {k : ℕ} (hk : k < 
 
 theorem conjF_of {g x : H6} {a b c : ℕ} (ha : enc6 g = a) (hb : enc6 g⁻¹ = b) (hc : enc6 x = c) :
     conjF a b c = enc6 (g * x * g⁻¹) := by
-  rw [← ha, ← hb, ← hc, conjF, emul, emul]
+  rw [← ha, ← hb, ← hc, conjF, CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, CertificateChecks.KernelMisc.Sp6Transv.Facts.emul]
 
 theorem y_parts :
     (∀ l < 2, YG l < 4608 ∧ commF (pairE TE EZ (YG l)) (KY 6) = true) ∧
@@ -174,14 +171,14 @@ theorem y_parts :
     (∀ i < 64, sortAt 64 XE XS i = true) := by
   have h : yB 0 = true := chY.all 0 (by norm_num)
   unfold yB at h
-  rw [letB_eq] at h
-  obtain ⟨h1, h⟩ := andB_eq_true h
-  obtain ⟨h2, h⟩ := andB_eq_true h
-  obtain ⟨h3, h⟩ := andB_eq_true h
-  obtain ⟨h4, h⟩ := andB_eq_true h
-  obtain ⟨h6, h7⟩ := andB_eq_true h
+  rw [CFSG.KC.Misc.E6Std.letB_eq'] at h
+  obtain ⟨h1, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h2, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h3, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h4, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h6, h7⟩ := CFSG.KS.Mat3.andB_true3 h
   refine ⟨fun l hl => ?_, rall h2, rall h3, rall h4, rall h6, rall h7⟩
-  obtain ⟨e1, e2⟩ := andB_eq_true ((allN_iff _ _).1 h1 l hl)
+  obtain ⟨e1, e2⟩ := CFSG.KS.Mat3.andB_true3 ((allN_iff _ _).1 h1 l hl)
   exact ⟨Nat.blt_eq.mp e1, e2⟩
 
 @[expose] noncomputable def ygens : List H6 :=
@@ -206,7 +203,7 @@ theorem Hyp.Y_facts (H : Hyp z s) :
     have e : ygens.getD j 1 = eltOf (pairE TE EZ (YG j)) := getD_map_range _ hj'
     rw [e, (H.ygens_mem j hj').2]
   obtain ⟨-, h2, h3, h4, -⟩ := y_parts
-  obtain ⟨e1, -, e3⟩ := clos_card_proved enc6_enc ygens hG (by norm_num) h2 h3
+  obtain ⟨e1, -, e3⟩ := CFSG.KC.Misc.Clos.clos_card enc6_enc ygens hG (by norm_num) h2 h3
   obtain ⟨e4, e5⟩ := e3 h4
   exact ⟨e1, e4, e5⟩
 
@@ -237,17 +234,17 @@ theorem w_parts : WI 0 < 72 ∧ MULF (MULF (YE (WI 0)) (YE (WI 0))) (MULF (YE (W
     ∀ k < 144, commF (conjF (KE k) (KE (KI k)) (KE (WI 1))) (KE (WI 1)) = true := by
   have h : wB 0 = true := chW.all 0 (by norm_num)
   unfold wB at h
-  simp only [letB_eq] at h
-  obtain ⟨h1, h⟩ := andB_eq_true h
-  obtain ⟨h2, h⟩ := andB_eq_true h
-  obtain ⟨h3, h⟩ := andB_eq_true h
-  obtain ⟨h4, h⟩ := andB_eq_true h
-  obtain ⟨h5, h⟩ := andB_eq_true h
-  obtain ⟨h6, h⟩ := andB_eq_true h
-  obtain ⟨h7, h⟩ := andB_eq_true h
-  obtain ⟨h8, h9⟩ := andB_eq_true h
-  exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2, ne_of_not_beq h3, ne_of_not_beq h4,
-    Nat.blt_eq.mp h5, Nat.eq_of_beq_eq_true h6, ne_of_not_beq h7, ne_of_not_beq h8,
+  simp only [CFSG.KC.Misc.E6Std.letB_eq'] at h
+  obtain ⟨h1, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h2, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h3, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h4, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h5, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h6, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h7, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h8, h9⟩ := CFSG.KS.Mat3.andB_true3 h
+  exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2, CFSG.ne_of_not_beq h3, CFSG.ne_of_not_beq h4,
+    Nat.blt_eq.mp h5, Nat.eq_of_beq_eq_true h6, CFSG.ne_of_not_beq h7, CFSG.ne_of_not_beq h8,
     (allN_iff _ _).1 h9⟩
 
 theorem Hyp.clause_i (H : Hyp z s) :
@@ -255,8 +252,8 @@ theorem Hyp.clause_i (H : Hyp z s) :
       Subgroup.centralizer ({z 0 * (z 1 * z 2)} : Set H6), v ^ 4 = 1 ∧ v ≠ 1 ∧ v ≠ s := by
   obtain ⟨w1, w2, w3, w4, -⟩ := w_parts
   obtain ⟨v, hv, ev⟩ := H.Y_facts.1 _ w1
-  refine ⟨v, H.Y_le hv, eq_of_enc ?_, ne_of_enc ev enc_one w3, ne_of_enc ev H.es w4⟩
-  rw [pow4, emul, emul, ev, enc_one, w2]
+  refine ⟨v, H.Y_le hv, CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc ?_, ne_of_enc ev CertificateChecks.KernelMisc.Sp6Transv.Facts.enc_one w3, ne_of_enc ev H.es w4⟩
+  rw [pow4, CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, ev, CertificateChecks.KernelMisc.Sp6Transv.Facts.enc_one, w2]
 
 theorem Hyp.clause_ii (H : Hyp z s) :
     ∃ v ∈ Subgroup.centralizer ({s} : Set H6) ⊓ Subgroup.centralizer ({z 0} : Set H6),
@@ -265,8 +262,8 @@ theorem Hyp.clause_ii (H : Hyp z s) :
       v ≠ 1 ∧ v ≠ s := by
   obtain ⟨-, -, -, -, w5, w6, w7, w8, w9⟩ := w_parts
   obtain ⟨v, hv, ev⟩ := H.K_facts.1 _ w5
-  refine ⟨v, H.K_le hv, eq_of_enc (by rw [emul, ev, enc_one, w6]), fun g hg => ?_,
-    ne_of_enc ev enc_one w7, ne_of_enc ev H.es w8⟩
+  refine ⟨v, H.K_le hv, CertificateChecks.KernelMisc.Sp6Transv.Facts.eq_of_enc (by rw [CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, ev, CertificateChecks.KernelMisc.Sp6Transv.Facts.enc_one, w6]), fun g hg => ?_,
+    ne_of_enc ev CertificateChecks.KernelMisc.Sp6Transv.Facts.enc_one w7, ne_of_enc ev H.es w8⟩
   rw [← H.K_eq] at hg
   obtain ⟨k, hk, ek⟩ := H.K_facts.2.2 g hg
   have h := w9 k hk
@@ -298,11 +295,11 @@ theorem Hyp.clause_8 (H : Hyp z s) :
   rw [← H.Y_eq] at hv
   obtain ⟨i, hi, ei⟩ := H.Y_facts.2.2 v hv
   have h := (allN_iff _ _).1 (ch8.all 0 (by norm_num)) i hi
-  simp only [letB_eq] at h
+  simp only [CFSG.KC.Misc.E6Std.letB_eq'] at h
   have hp : Nat.beq (MULF (MULF (YE i) (YE i)) (MULF (YE i) (YE i))) ONE = true := by
-    rw [Nat.beq_eq, ← ei, ← emul, ← emul, ← pow4, h4, enc_one]
+    rw [Nat.beq_eq, ← ei, ← CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, ← CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, ← pow4, h4, CertificateChecks.KernelMisc.Sp6Transv.Facts.enc_one]
   rw [hp] at h
-  rcases orB_true h with h | h
+  rcases CFSG.KC.Hall82K.orB_eq_true82 h with h | h
   · exact absurd h (by decide)
   refine H.mem_cenS_of (by norm_num) fun l hl => ?_
   rw [ei]
@@ -317,17 +314,17 @@ theorem Hyp.clause_32 (H : Hyp z s) :
   rw [← H.K_eq] at hv hcomm
   obtain ⟨k, hk, ek⟩ := H.K_facts.2.2 v hv
   have h := (allN_iff _ _).1 (ch32.all 0 (by norm_num)) k hk
-  simp only [letB_eq] at h
+  simp only [CFSG.KC.Misc.E6Std.letB_eq'] at h
   have hp : Nat.beq (MULF (KE k) (KE k)) ONE = true := by
-    rw [Nat.beq_eq, ← ek, ← emul, hsq, enc_one]
+    rw [Nat.beq_eq, ← ek, ← CertificateChecks.KernelMisc.Sp6Transv.Facts.emul, hsq, CertificateChecks.KernelMisc.Sp6Transv.Facts.enc_one]
   rw [hp] at h
-  rcases orB_true h with h | h
+  rcases CFSG.KC.Hall82K.orB_eq_true82 h with h | h
   · exact absurd h (by decide)
-  rcases orB_true h with h | h
+  rcases CFSG.KC.Hall82K.orB_eq_true82 h with h | h
   · refine H.mem_cenS_of (by norm_num) fun l hl => ?_
     rw [ek]
     exact (allN_iff _ _).1 h l hl
-  · obtain ⟨h1, h2⟩ := andB_eq_true h
+  · obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 h
     obtain ⟨g, hg, eg⟩ := H.K_facts.1 _ (Nat.blt_eq.mp h1)
     rw [conjF_of eg (H.K_inv hg (Nat.blt_eq.mp h1) eg) ek, ← ek] at h2
     rw [commF_of_comm (hcomm g hg)] at h2
@@ -345,14 +342,14 @@ theorem cnt_parts : cntT 0 (KY 1) = 8 ∧ cntT 0 (KY 6) = 2 ∧ cntT 0 (KY 4) = 
     cntT 2 (KY 1) = 8 ∧ cntT 2 (KY 6) = 8 ∧ cntT 2 (KY 4) = 2 := by
   have h : cntB 0 = true := chCnt.all 0 (by norm_num)
   unfold cntB at h
-  obtain ⟨h1, h⟩ := andB_eq_true h
-  obtain ⟨h2, h⟩ := andB_eq_true h
-  obtain ⟨h3, h⟩ := andB_eq_true h
-  obtain ⟨h4, h⟩ := andB_eq_true h
-  obtain ⟨h5, h⟩ := andB_eq_true h
-  obtain ⟨h6, h⟩ := andB_eq_true h
-  obtain ⟨h7, h⟩ := andB_eq_true h
-  obtain ⟨h8, h9⟩ := andB_eq_true h
+  obtain ⟨h1, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h2, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h3, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h4, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h5, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h6, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h7, h⟩ := CFSG.KS.Mat3.andB_true3 h
+  obtain ⟨h8, h9⟩ := CFSG.KS.Mat3.andB_true3 h
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3,
     Nat.eq_of_beq_eq_true h4, Nat.eq_of_beq_eq_true h5, Nat.eq_of_beq_eq_true h6,
     Nat.eq_of_beq_eq_true h7, Nat.eq_of_beq_eq_true h8, Nat.eq_of_beq_eq_true h9⟩

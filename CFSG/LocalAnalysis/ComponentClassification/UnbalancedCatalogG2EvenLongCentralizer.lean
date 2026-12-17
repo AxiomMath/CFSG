@@ -653,3 +653,19 @@ theorem even_G2_highest_long_root_centralizer (K : Type) [Field K] [Finite K] [C
     exact mul_mem (hQC hq) (hLC hl)
 
 end CFSG.ComponentClassification.UnbalancedCatalog
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoExceptional
+open CFSG.Blueprint.Chevalley
+open CFSG.ComponentClassification.UnbalancedCatalog
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] in
+public theorem g2N_v_split
+    (D E F : K) :
+    g2N 0 0 0 D E F = pinnedX .G2 K g2v D * g2N 0 0 0 0 E F := by
+  rw [pinnedX_v_eq_g2N, g2N_zero_mul_g2N_zero]
+  exact g2N_eq_g2N rfl (by ring) (by ring) (by ring) (by ring) (by ring)
+
+end CFSG.ComponentClassification.RankTwoExceptional

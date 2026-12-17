@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 import CFSG.LocalAnalysis.AGLEmbeddingD2.EscapeMaxTools
 import CFSG.Holt.PermFactsInvolutions
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKGDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -75,31 +76,6 @@ theorem relIndex_pre [hDn : (D.subgroupOf H).Normal] {N Y : Subgroup (QA H D)} :
   unfold pre
   rw [Subgroup.relIndex_map_map_of_injective _ _ H.subtype_injective, Subgroup.relIndex_comap,
     Subgroup.map_comap_eq_self_of_surjective qmk_surjective]
-
-omit [Finite G] in
-theorem mem_normalizer_map_subtype {H : Subgroup G} {P : Subgroup ↥H} {n : ↥H}
-    (hn : n ∈ normalizer (P : Set ↥H)) :
-    (n : G) ∈ normalizer ((P.map H.subtype : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hn ⊢
-  intro g
-  constructor
-  · intro hg
-    obtain ⟨u, hu, rfl⟩ := hg
-    exact ⟨n * u * n⁻¹, (hn u).mp hu, rfl⟩
-  · intro hg
-    obtain ⟨w, hw, hwg⟩ := hg
-    have hwg' : (w : G) = (n : G) * g * (n : G)⁻¹ := hwg
-    have hgH : g ∈ H := by
-      have : g = (n : G)⁻¹ * (w : G) * n := by
-        rw [hwg']
-        group
-      rw [this]
-      exact H.mul_mem (H.mul_mem (H.inv_mem n.2) w.2) n.2
-    refine ⟨⟨g, hgH⟩, ?_, rfl⟩
-    refine (hn _).mpr ?_
-    have e : n * ⟨g, hgH⟩ * n⁻¹ = w := Subtype.ext hwg'.symm
-    rw [e]
-    exact hw
 
 namespace KGData
 
@@ -232,7 +208,7 @@ theorem strong_img (hs : KGStrongEmb p M z) :
     have : (h : G) ∈ pre H D (img H D M) := mem_pre.mpr ⟨h, rfl, hYM hmem⟩
     exact ((mem_pre_img d.D_le_M).mp this).1
   have hsE := d.stronglyEmbedded_of_img hs hf hf2 hfp hYM hzY hsec hrel
-  obtain ⟨P, -, hP, hPmap⟩ := CFSG.Holt.exists_isPGroup_le_map_eq (p := f) (qmk H D)
+  obtain ⟨P, -, hP, hPmap⟩ := exists_isPGroup_map_eq_of_le_map (p := f) (qmk H D)
     (K := ⊤) hF (fun x _ => by
       obtain ⟨h, rfl⟩ := qmk_surjective x
       exact ⟨h, Subgroup.mem_top _, rfl⟩)
@@ -301,7 +277,7 @@ theorem strong_img (hs : KGStrongEmb p M z) :
     rw [this]
     exact hx
   obtain ⟨y, hy, n, hn, hyn⟩ := Subgroup.mem_sup_of_normal_left.mp (hfr ha)
-  have hnM : (n : G) ∈ M := hNM (mem_normalizer_map_subtype hn)
+  have hnM : (n : G) ∈ M := hNM (Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn)
   have hyM : (y : G) ∈ M := d.D_le_M hy
   refine mem_img.mpr ⟨a, ?_, rfl⟩
   rw [← hyn]
@@ -323,7 +299,7 @@ theorem strongEmb_img (hs : KGStrongEmb p M z) :
   have hxo : orderOf (x : QA H D) = f := by rw [Subgroup.orderOf_coe]; exact hx
   have hF : IsPGroup f (zpowers (x : QA H D)) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hxo, pow_one])
-  obtain ⟨P, -, hP, hPmap⟩ := CFSG.Holt.exists_isPGroup_le_map_eq (p := f) (qmk H D)
+  obtain ⟨P, -, hP, hPmap⟩ := exists_isPGroup_map_eq_of_le_map (p := f) (qmk H D)
     (K := ⊤) hF (fun y _ => by
       obtain ⟨h', rfl⟩ := qmk_surjective y
       exact ⟨h', Subgroup.mem_top _, rfl⟩)

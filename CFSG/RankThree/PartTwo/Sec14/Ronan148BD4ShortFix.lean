@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Timmesfeld75.L2Aut
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.Hilbert90
 import CFSG.Quasithin.Vol2.Ch6Sec1Lem14Stab
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,19 +15,6 @@ open scoped MatrixGroups
 namespace Res148BD4
 
 variable {F : Type} [Field F]
-
-theorem sl2_eq_one_of_commute [CharP F 2] {M : SL(2, F)} (hM : ∀ x : SL(2, F), M * x = x * M) :
-    M = 1 := by
-  have hc : M ∈ Subgroup.center SL(2, F) := Subgroup.mem_center_iff.2 fun x => (hM x).symm
-  obtain ⟨r, hr, hrM⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hc
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have hr1 : r = 1 := by
-    have : (r - 1) * (r - 1) = 0 := by
-      linear_combination hr - r * h2 + h2
-    exact sub_eq_zero.mp (mul_self_eq_zero.mp this)
-  apply Subtype.ext
-  rw [← hrM, hr1, map_one, Matrix.SpecialLinearGroup.coe_one]
 
 theorem eq_refl_of_conj_sl2FieldAut [CharP F 2] {g : SL(2, F)} {σ : F ≃+* F}
     (h : ∀ x, g * sl2FieldAut σ x * g⁻¹ = x) : σ = RingEquiv.refl F := by
@@ -109,7 +97,7 @@ theorem orderOf_wThree (E : Type) [Field E] [CharP E 2] : orderOf (wThree E) = 3
 theorem eq_bot_of_normal_coprime_sl2 {E : Type} [Field E] [Finite E] [CharP E 2]
     (h4 : 4 ≤ Nat.card E) (N : Subgroup SL(2, E)) (hN : N.Normal)
     (hN3 : Nat.Coprime 3 (Nat.card N)) : N = ⊥ := by
-  have hs := CFSG.Quasithin.H13.isSimpleGroup_sl2_of_charTwo h4
+  have hs := isSimpleGroup_SL_two_of_charTwo h4
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
   · exact h
   · exfalso

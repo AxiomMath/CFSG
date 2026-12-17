@@ -1,7 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Co1PairGeneric
-public import Certificates.Certificate27202
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Co1B.C27202
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Co1PairData
 
 public section
 
@@ -43,7 +45,7 @@ theorem cpWordG_mem {g : ℕ → GL24} {H : Subgroup GL24} {w : List ℕ} (h : �
 theorem cpOK_parts :
     cpSsRead.1.size = 5 ∧ (∀ w ∈ cpSsRead.1, ∀ l ∈ w, l < 2) ∧ cpLevelOK 0 = true ∧
       cpLevelOK 1 = true ∧ cpLevelOK 2 = true := by
-  have h := Certificates.certificate27202
+  have h := CertificateChecks.KernelCo1B.Pair27202.c27202
   simp only [cpOK, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true', List.all_eq_true,
     decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨h5, hw⟩, h0⟩, h1⟩, h2⟩ := h
@@ -86,13 +88,6 @@ theorem getElem!_mem' {α : Type*} [Inhabited α] (a : Array α) (j : ℕ) (hj :
   rw [getElem!_pos a j hj]
   exact Array.getElem_mem hj
 
-theorem arr2_get {α : Type*} [Inhabited α] (a b : α) :
-    (#[a, b] : Array α)[0]! = a ∧ (#[a, b] : Array α)[1]! = b := ⟨rfl, rfl⟩
-
-theorem arr3_get {α : Type*} [Inhabited α] (a b c : α) :
-    (#[a, b, c] : Array α)[0]! = a ∧ (#[a, b, c] : Array α)[1]! = b ∧
-      (#[a, b, c] : Array α)[2]! = c := ⟨rfl, rfl, rfl⟩
-
 @[expose] def gXY (X Y : GL24) (l : ℕ) : GL24 := if l = 0 then X else Y
 
 @[expose] def sG (X Y : GL24) (j : ℕ) : GL24 :=
@@ -101,18 +96,15 @@ theorem arr3_get {α : Type*} [Inhabited α] (a b c : α) :
 @[expose] def tG (X Y : GL24) (i k : ℕ) : GL24 :=
   if i < 3 then cpWordG (sG X Y) ((cpTw i)[k]!) else 1
 
-theorem cpN_pos (i : ℕ) : 0 < cpN i := by
-  rcases i with _ | _ | _ | _ | _ | i <;> simp [cpN]
-
 theorem cpF_mono (i : ℕ) : cpF i ≤ cpF (i + 1) := by
   rcases i with _ | _ | _ | i <;> simp [cpF]
 
 theorem rep_gXY {X Y : GL24} (hX : MRep cpX X) (hY : MRep cpY Y) {l : ℕ} (hl : l < 2) :
     MRep (#[cpX, cpY] : Array Native.Rows)[l]! (gXY X Y l) := by
   interval_cases l
-  · rw [(arr2_get cpX cpY).1]
+  · rw [(getElem!_pair cpX cpY).1]
     exact hX
-  · rw [(arr2_get cpX cpY).2]
+  · rw [(getElem!_pair cpX cpY).2]
     exact hY
 
 theorem rep_cpSs {X Y : GL24} (hX : MRep cpX X) (hY : MRep cpY Y)
@@ -185,17 +177,17 @@ theorem cp_relations {X Y : GL24} (hX : MRep cpX X)
       (cpTMget (i + 1) (p / cpN i % cpN (i + 1))) (cpTMget (i + 2) (p / cpN i / cpN (i + 1)))))
       (tG X Y i (p % cpN i) * (tG X Y (i + 1) (p / cpN i % cpN (i + 1)) *
         tG X Y (i + 2) (p / cpN i / cpN (i + 1)))) :=
-    (rep_cpTM hX hY fun _ => Nat.mod_lt _ (cpN_pos _)).mul
-      ((rep_cpTM hX hY fun _ => Nat.mod_lt _ (cpN_pos _)).mul (rep_cpTM hX hY fun _ => hlt))
+    (rep_cpTM hX hY fun _ => Nat.mod_lt _ (CertificateChecks.KernelCo1B.Pair27202.cpN_pos _)).mul
+      ((rep_cpTM hX hY fun _ => Nat.mod_lt _ (CertificateChecks.KernelCo1B.Pair27202.cpN_pos _)).mul (rep_cpTM hX hY fun _ => hlt))
   rw [heq] at r1
-  exact ⟨p % cpN i, Nat.mod_lt _ (cpN_pos _), p / cpN i % cpN (i + 1), Nat.mod_lt _ (cpN_pos _),
+  exact ⟨p % cpN i, Nat.mod_lt _ (CertificateChecks.KernelCo1B.Pair27202.cpN_pos _), p / cpN i % cpN (i + 1), Nat.mod_lt _ (CertificateChecks.KernelCo1B.Pair27202.cpN_pos _),
     p / cpN i / cpN (i + 1), hlt, r1.eq r2⟩
 
 theorem cpChain_bound {X Y : GL24} (hX : MRep cpX X)
     (hY : MRep cpY Y) : Nat.card (Subgroup.closure ({X, Y} : Set GL24)) ≤ 251596800 := by
   have h := card_closure_le_chain (sG X Y) cpF cpN (tG X Y) cpF_mono
     (fun i hi k => by simp [tG, not_lt.2 hi])
-    (fun i hi => ⟨0, cpN_pos i, by
+    (fun i hi => ⟨0, CertificateChecks.KernelCo1B.Pair27202.cpN_pos i, by
       obtain ⟨-, h0, -⟩ := cpLevelOK_parts (cpLevelOK_of_lt hi)
       simp [tG, hi, h0, cpWordG]⟩)
     (fun i hi k hk => by

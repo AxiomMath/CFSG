@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddReeSeven
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven.OddReePhi6Tools
+import CFSG.Shared.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Arith
 
 public section
 
@@ -14,17 +15,6 @@ private lemma two_dvd_three_pow_sq_sub_one (n : ℕ) : 2 ∣ (3 ^ n) ^ 2 - 1 := 
   have h1 : (3 : ℕ) ^ n % 2 = 1 := Nat.odd_iff.mp (Odd.pow (n := n) (by norm_num : Odd 3))
   have h2 : (3 ^ n) ^ 2 % 2 = 1 := by rw [Nat.pow_mod, h1]
   omega
-
-private lemma three_pow_dvd_three_pow_card (n : ℕ) :
-    3 ^ n ∣ 3 ^ n * ((3 ^ n) ^ 2 - 1) / 2 := by
-  have h2 : 2 ∣ 3 ^ n * ((3 ^ n) ^ 2 - 1) := dvd_mul_of_dvd_right (two_dvd_three_pow_sq_sub_one n) _
-  have hdouble : 2 * (3 ^ n * ((3 ^ n) ^ 2 - 1) / 2) = 3 ^ n * ((3 ^ n) ^ 2 - 1) :=
-    Nat.mul_div_cancel' h2
-  have hodd : Odd (3 ^ n) := Odd.pow (n := n) (by norm_num : Odd 3)
-  have hcop : Nat.Coprime (3 ^ n) 2 := hodd.coprime_two_right
-  refine hcop.dvd_of_dvd_mul_right ?_
-  rw [mul_comm, hdouble]
-  exact dvd_mul_right _ _
 
 private lemma three_pow_succ_not_dvd_three_pow_card {n : ℕ} (hn : 1 ≤ n) :
     ¬ 3 ^ (n + 1) ∣ 3 ^ n * ((3 ^ n) ^ 2 - 1) / 2 := by
@@ -54,7 +44,7 @@ private lemma three_pow_card_injective {d m : ℕ} (hd : 1 ≤ d) (hm : 1 ≤ m)
   rcases Nat.lt_trichotomy d m with hlt | heq | hgt
   · exfalso
     have h1 : 3 ^ (d + 1) ∣ 3 ^ m := Nat.pow_dvd_pow 3 (by omega)
-    have h2 : 3 ^ m ∣ 3 ^ m * ((3 ^ m) ^ 2 - 1) / 2 := three_pow_dvd_three_pow_card m
+    have h2 : 3 ^ m ∣ 3 ^ m * ((3 ^ m) ^ 2 - 1) / 2 := SignalizerFunctorTheorem.McBride.NearSolvable.three_pow_dvd_psl2_three m
     have h3 : 3 ^ (d + 1) ∣ 3 ^ d * ((3 ^ d) ^ 2 - 1) / 2 := by
       rw [h]
       exact h1.trans h2
@@ -62,14 +52,14 @@ private lemma three_pow_card_injective {d m : ℕ} (hd : 1 ≤ d) (hm : 1 ≤ m)
   · exact heq
   · exfalso
     have h1 : 3 ^ (m + 1) ∣ 3 ^ d := Nat.pow_dvd_pow 3 (by omega)
-    have h2 : 3 ^ d ∣ 3 ^ d * ((3 ^ d) ^ 2 - 1) / 2 := three_pow_dvd_three_pow_card d
+    have h2 : 3 ^ d ∣ 3 ^ d * ((3 ^ d) ^ 2 - 1) / 2 := SignalizerFunctorTheorem.McBride.NearSolvable.three_pow_dvd_psl2_three d
     have h3 : 3 ^ (m + 1) ∣ 3 ^ m * ((3 ^ m) ^ 2 - 1) / 2 := by
       rw [← h]
       exact h1.trans h2
     exact three_pow_succ_not_dvd_three_pow_card hm h3
 
 private lemma eight_dvd_three_pow_sq_sub_one (n : ℕ) : 8 ∣ (3 ^ n) ^ 2 - 1 :=
-  CFSG.Walter.Suzuki.eight_dvd_sq_sub_one (Odd.pow (n := n) (by norm_num : Odd 3))
+  Nat.eight_dvd_sq_sub_one_of_odd (Odd.pow (n := n) (by norm_num : Odd 3))
 
 private lemma four_dvd_three_pow_sq_sub_one_div_two (n : ℕ) : 4 ∣ ((3 ^ n) ^ 2 - 1) / 2 := by
   obtain ⟨t, ht⟩ := eight_dvd_three_pow_sq_sub_one n

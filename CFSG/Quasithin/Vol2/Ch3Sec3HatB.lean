@@ -27,7 +27,7 @@ theorem vPlus_eq_qL_of_hat [Finite G]
   have hZL : blockZ L = ⊥ := ThreeL32.blockZ_eq_bot h hTL hH.1 hTC
   have hQe : IsElemAbelian 2 (qL L T) := ThreeL32.isElemAbelian_qL h38 h39 h hH.1 hTL hTC
   have hQc : ∀ a ∈ qL L T, ∀ b ∈ qL L T, a * b = b * a := fun a ha b hb =>
-    ThreeL32.comm_of_isElemAbelian hQe ha hb
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hQe ha hb
   have hQLU : ⁅qL L T, L⁆ ≤ blockU L := Hyp331.commutator_qL_le_blockU hH.1 hTL
   have hOQ : pCoreOf 2 L ≤ qL L T := ThreeL32.pCoreOf_le_qL hTL
   have hOU : pCoreOf 2 L ≤ Subgroup.centralizer (blockU L : Set G) := by

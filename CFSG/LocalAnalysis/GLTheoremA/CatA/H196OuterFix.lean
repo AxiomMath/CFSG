@@ -8,34 +8,11 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.HardMathSupport.Solomon.LocalBalance
 
-private theorem h196_ker_conj (K : Type) [Group K] :
-    (MulAut.conj : K →* MulAut K).ker = Subgroup.center K := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have hx : g * x * g⁻¹ = x := by
-      have := congrArg (fun φ : MulAut K => φ x) h
-      simpa [MulAut.conj_apply] using this
-    exact ((mul_inv_eq_iff_eq_mul).mp hx).symm
-  · intro h
-    ext x
-    show g * x * g⁻¹ = x
-    rw [← h x, mul_inv_cancel_right]
-
 private theorem h196_card_inn (K : Type) [Group K] :
     Nat.card (innerAut K) = Nat.card (K ⧸ Subgroup.center K) := by
-  rw [← h196_ker_conj K]
+  rw [← qtwoDB40_ker_conj K]
   exact (Nat.card_congr
     (QuotientGroup.quotientKerEquivRange (MulAut.conj : K →* MulAut K)).toEquiv).symm
-
-private theorem h196_innerAut_normal (K : Type) [Group K] : (innerAut K).Normal := by
-  unfold innerAut
-  refine ⟨?_⟩
-  rintro _ ⟨k, rfl⟩ φ
-  refine ⟨φ k, ?_⟩
-  ext y
-  simp [MulAut.conj_apply]
 
 private theorem h196_isPGroup_of_elemAbelian {K : Type} [Group K] {p : ℕ}
     {D : Subgroup (MulAut K)} (hD : CFSG.Open.IsElemAbelian p D) : IsPGroup p D := by
@@ -43,10 +20,6 @@ private theorem h196_isPGroup_of_elemAbelian {K : Type} [Group K] {p : ℕ}
   obtain ⟨-, hpow⟩ := hD
   intro g
   exact ⟨1, Subtype.ext (by simpa [pow_one] using hpow _ g.2)⟩
-
-private theorem h196_characteristic_prime (d : TauCeti.LieTypeIndex) :
-    d.characteristic.Prime :=
-  TauCeti.LieTypeIndex.characteristic_prime d
 
 private theorem h196_prime_of_ambiguous_lie {p : ℕ} (d : TauCeti.LieTypeIndex) (hv : d.Valid)
     (hi : ambiguousChev p (TauCeti.CFSGIndex.lie ⟨d, hv⟩)) : p.Prime := by
@@ -79,7 +52,7 @@ private theorem h196_prime_of_chevSimple {p : ℕ} {S : Type} [Group S]
     | lie d =>
       have hc : d.1.characteristic = p := hi
       rw [← hc]
-      exact h196_characteristic_prime d.1
+      exact TauCeti.LieTypeIndex.characteristic_prime d.1
     | sporadic s => exact (show False from hi).elim
   · cases i with
     | cyclic r hr => exact (show False from hi).elim
@@ -170,7 +143,7 @@ theorem i196OuterFix_holds
   have hp : p.Prime := h196_prime_of_chevSimple hchev
   have : Fact p.Prime := ⟨hp⟩
   have : Finite (MulAut K) := inferInstance
-  have : (innerAut K).Normal := h196_innerAut_normal K
+  have : (innerAut K).Normal := ys03_innerAut_normal K
   have hcard : p ∣ Nat.card (K ⧸ Subgroup.center K) :=
     I196ChevCard_holds p hp (K ⧸ Subgroup.center K) hK.2 hchev
   have hpA : p ∣ Nat.card (innerAut K) := by

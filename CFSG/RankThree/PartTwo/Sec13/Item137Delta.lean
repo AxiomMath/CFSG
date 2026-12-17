@@ -12,6 +12,12 @@ import CFSG.RankThree.PartTwo.Sec13.Item13SLTwo
 import CFSG.RankThree.PartTwo.Sec13.Item131Transport
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.Asc83Table.GL23
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -23,31 +29,6 @@ open scoped commutatorElement
 section Four
 
 variable {α : Type*}
-
-theorem ne_of_ncard_eq_four {a b c d : α} (h : ({a, b, c, d} : Set α).ncard = 4) :
-    a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d := by
-  have h3 : ∀ x y z : α, ({x, y, z} : Set α).ncard ≤ 3 := fun x y z =>
-    (Set.ncard_insert_le _ _).trans (Nat.succ_le_succ ((Set.ncard_insert_le _ _).trans
-      (by rw [Set.ncard_singleton])))
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro heq <;> subst heq
-  · have := h3 a c d
-    rw [Set.insert_eq_of_mem (by simp)] at h
-    omega
-  · have := h3 a b d
-    rw [show ({a, b, a, d} : Set α) = {a, b, d} by ext; simp; tauto] at h
-    omega
-  · have := h3 a b c
-    rw [show ({a, b, c, a} : Set α) = {a, b, c} by ext; simp; tauto] at h
-    omega
-  · have := h3 a b d
-    rw [show ({a, b, b, d} : Set α) = {a, b, d} by ext; simp] at h
-    omega
-  · have := h3 a b c
-    rw [show ({a, b, c, b} : Set α) = {a, b, c} by ext; simp; tauto] at h
-    omega
-  · have := h3 a b c
-    rw [show ({a, b, c, c} : Set α) = {a, b, c} by ext; simp] at h
-    omega
 
 end Four
 
@@ -63,7 +44,7 @@ theorem facts_of_m12 (h131 : Item131) (hspor : SporadicModels131) (h : Sec13Data
   have hspor' := hspor
   obtain ⟨-, ⟨-, hM12z⟩, -⟩ := hspor'
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    center_eq_bot_of_mulEquiv φ hM12z
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ hM12z
   have hnotL3 : ¬ IsLThreePi (L ⧸ aschbacherSolvableCore 3 L) := by
     rintro ⟨p, e, hp, -, hiso⟩
     apply KFacts.KS14.not_isoLThreePi_M12 p e
@@ -106,10 +87,6 @@ end Chain
 
 
 section Bar
-
-theorem conjugate_one' {X : Type*} [Group X] (H : Subgroup X) : conjugate H 1 = H := by
-  ext x
-  simp [conjugate]
 
 theorem exists_bar_config (h414 : Sec4.Item4_14_local)
     (hM12D : ∀ (X : Type) [Group X], Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.M12) →
@@ -175,8 +152,8 @@ theorem exists_bar_config (h414 : Sec4.Item4_14_local)
   · rw [hN] at ht₁
     obtain ⟨t, ht, htt⟩ := ht₁
     have hconj : conjugate (B.map π) (π t⁻¹) = A := by
-      rw [hAt, map_inv, htt, KFacts.KS14.conjugate_conjugate_eq_mul, mul_inv_cancel,
-        conjugate_one']
+      rw [hAt, map_inv, htt, GF2Type.CenterFour.cj_conj_conj, mul_inv_cancel,
+        ComponentClassification.LiteratureLocal.conjugate_one']
     have hset : ({E, F, B.map π, conjugate (B.map π) (π t⁻¹)} :
         Set (Subgroup (Λ ⧸ aschbacherSolvableCore 3 Λ))) = {E, F, A, conjugate A t₁} := by
       rw [hconj, hAt]
@@ -218,17 +195,6 @@ theorem setOf_le_map_subtype_card_eq (K : Subgroup G) (T : Subgroup K) (n : ℕ)
   · rintro ⟨Y', ⟨hY'T, hY'n⟩, rfl⟩
     exact ⟨Subgroup.map_mono hY'T, by rw [Subgroup.card_map_of_injective K.subtype_injective,
       hY'n]⟩
-
-omit [Finite G] in
-theorem mem_normalizer_map_subtype {K : Subgroup G} {T : Subgroup K} {t : K}
-    (ht : t ∈ Subgroup.normalizer (T : Set K)) :
-    (t : G) ∈ Subgroup.normalizer ((T.map K.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at ht ⊢
-  have h : (T.map K.subtype).map (MulAut.conj (t : G) : G →* G) =
-      (T.map (MulAut.conj t : K →* K)).map K.subtype := by
-    rw [Subgroup.map_map, Subgroup.map_map]
-    congr 1
-  rw [h, ht]
 
 omit [Finite G] in
 theorem conjugate_zpowers_sup {c t : G} (hct : t * c = c * t) (Y : Subgroup G) :
@@ -285,7 +251,7 @@ theorem liftSup_conjugate (hLc : ∀ l ∈ L, l * c = c * l) {S : Subgroup L} (h
     (ht : t ∈ Subgroup.normalizer (S : Set L)) :
     liftSup L c S (conjugate Y (QuotientGroup.mk' (aschbacherSolvableCore 3 L) t)) =
       conjugate (liftSup L c S Y) (t : G) := by
-  rw [liftSup, liftSup, liftIn_conjugate hS3 hY ht, map_conjugate_hom,
+  rw [liftSup, liftSup, liftIn_conjugate hS3 hY ht, GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate',
     conjugate_zpowers_sup (hLc t t.2)]
   rfl
 
@@ -313,9 +279,9 @@ theorem facts_of_isHeisThree_map {S : Subgroup L} (hS3 : IsPGroup 3 S)
   refine ⟨?_, ?_, fun s hs => ?_⟩
   · rw [Nat.card_congr ψ.toEquiv]
     exact hHeis.2.1
-  · rw [← Sec14.map_subtype_center_eq,
+  · rw [← map_center,
       Subgroup.card_map_of_injective (Subgroup.subtype_injective _),
-      ← Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective, map_center_mulEquiv ψ]
+      ← Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective, center_map_mulEquiv ψ]
     exact hHeis.1.2.2.2
   · have := pow_three_eq_one_of_mulEquiv ψ hHeis.2.2 ⟨s, hs⟩
     simpa using congrArg Subtype.val this
@@ -394,7 +360,7 @@ theorem mem_normalizer_zpowers_sup (hLc : ∀ l ∈ L, l * c = c * l) {S : Subgr
     (ht : t ∈ Subgroup.normalizer (S : Set L)) :
     (t : G) ∈ Subgroup.normalizer
       ((Subgroup.zpowers c ⊔ S.map L.subtype : Subgroup G) : Set G) := by
-  have htS := mem_normalizer_map_subtype ht
+  have htS := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map ht
   rw [Subgroup.mem_normalizer_iff_map_conj_eq] at htS ⊢
   rw [Subgroup.map_sup, htS, MonoidHom.map_zpowers]
   congr 2
@@ -429,7 +395,7 @@ theorem inv_of_mem_commutator (hLc : ∀ l ∈ L, l * c = c * l) {S : Subgroup L
           rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
             Subgroup.range_subtype]
       _ = (Subgroup.center ↥(S.map π)).map (S.map π).subtype := by rw [hHeis.1.2.1]
-      _ = _ := Sec14.map_subtype_center_eq _
+      _ = _ := map_center _
   have hπz : π z' ∈ S.map π ⊓ Subgroup.centralizer ((S.map π : Subgroup _) : Set _) := by
     rw [← h2, ← Subgroup.map_commutator]
     exact Subgroup.mem_map_of_mem π hz'S
@@ -503,7 +469,7 @@ theorem item137Delta_of (h131 : Item131) (hspor : SporadicModels131) (h414 : Sec
     rw [Set.image_insert_eq, Set.image_insert_eq, Set.image_insert_eq, Set.image_singleton, hΦB,
       hΦBt, hncard] at this
     exact this
-  obtain ⟨hEF, hEA, hEAt, hFA, hFAt, hAAt⟩ := ne_of_ncard_eq_four hncardG
+  obtain ⟨hEF, hEA, hEAt, hFA, hFAt, hAAt⟩ := ne_of_ncard_four hncardG
   have hP81 := card_zpowers_sup_map hc3 hcL hLc hS27
   have hAP : A ≤ Subgroup.zpowers c ⊔ (S : Subgroup L).map L.subtype :=
     hAB ▸ sup_le_sup_left (hB'map ▸ Subgroup.map_mono hBS) _

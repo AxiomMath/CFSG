@@ -19,7 +19,7 @@ theorem sylow_abelian_and_index_bound [Finite G] {θ : MulAut G} (hθ : θ * θ 
   classical
   obtain ⟨θ', hθ', hcard, hPS⟩ := exists_inverting_automorphism_of_sylow hθ hS hp P
   have habel : ∀ a ∈ (P : Subgroup G), ∀ b ∈ (P : Subgroup G), a * b = b * a :=
-    mul_comm_of_apply_eq_inv hPS
+    commute_of_aut_inv hPS
   refine ⟨habel, ?_⟩
   have hbound := card_inverted_bound (θ := θ') P.isPGroup hPS
   rw [hcard] at hbound

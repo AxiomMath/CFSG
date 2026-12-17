@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20Facts
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.TightEmbedding
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_18Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -128,21 +132,10 @@ section Ambient
 
 variable {G : Type} [Group G]
 
-theorem isSylowTwoOf_subgroupOf_top {P K : Subgroup G} (hP : IsSylowTwoOf P K) :
-    IsSylowTwoOf (P.subgroupOf K) ⊤ := by
-  refine ⟨le_top, hP.isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe hP.le).symm, ?_⟩
-  have h : ((P.subgroupOf K).subgroupOf (⊤ : Subgroup K)).index = (P.subgroupOf K).index :=
-    Subgroup.relIndex_top_right (P.subgroupOf K)
-  rw [h]
-  exact hP.2.2
-
 theorem orderOf_conjAct_dvd (K : Subgroup G) {g : G} (hg : g ∈ Subgroup.normalizer (K : Set G)) :
     orderOf (conjAct K ⟨g, hg⟩) ∣ orderOf g := by
   have := orderOf_map_dvd (conjAct K) (⟨g, hg⟩ : Subgroup.normalizer (K : Set G))
   rwa [Subgroup.orderOf_mk] at this
-
-theorem conjAct_apply'' (V : Subgroup G) (g : Subgroup.normalizer (V : Set G)) (x : ↥V) :
-    ((conjAct V g x : ↥V) : G) = (g : G) * x * (g : G)⁻¹ := rfl
 
 theorem L2pAmb.of_data [Finite G] (K : Subgroup G) (h : L2pData ↥K) : L2pAmb K := by
   have hdvd3 : ∀ {g : G} (hg : g ∈ Subgroup.normalizer (K : Set G)),
@@ -173,13 +166,13 @@ theorem L2pAmb.of_data [Finite G] (K : Subgroup G) (h : L2pData ↥K) : L2pAmb K
     obtain ⟨k, hk⟩ := h.inner_three (conjAct K ⟨g, hg⟩) (hdvd3 hg h3)
     refine ⟨k, k.2, fun x hx => ?_⟩
     have := congrArg Subtype.val (hk ⟨x, hx⟩)
-    simpa [conjAct_apply''] using this
+    simpa [CFSG.Quasithin.H13.M22F.conjAct_apply_m22f] using this
   · intro g hg h3 i hi hio hfix x hx
     have hα := h.eq_one_of_fix (hdvd3 hg h3) (i := ⟨i, hi⟩)
       (by rw [Subgroup.orderOf_mk]; exact hio)
-      (Subtype.ext (by simpa [conjAct_apply''] using hfix))
+      (Subtype.ext (by simpa [CFSG.Quasithin.H13.M22F.conjAct_apply_m22f] using hfix))
     have := congrArg Subtype.val (DFunLike.congr_fun hα ⟨x, hx⟩)
-    simpa [conjAct_apply''] using this
+    simpa [CFSG.Quasithin.H13.M22F.conjAct_apply_m22f] using this
   · obtain ⟨V, hV1, hV2, hV3, hV4⟩ := h.a4
     have hVK : V.map K.subtype ≤ K := Subgroup.map_subtype_le V
     have hsub : (V.map K.subtype).subgroupOf K = V :=
@@ -202,26 +195,21 @@ theorem L2pAmb.of_data [Finite G] (K : Subgroup G) (h : L2pData ↥K) : L2pAmb K
         exact Subtype.ext (hxc _ hy')) (Subtype.ext (by simpa using hx3))
       simp [this]
   · intro P hP
-    obtain ⟨y, hy, hy2⟩ := h.nonab _ (isSylowTwoOf_subgroupOf_top hP)
+    obtain ⟨y, hy, hy2⟩ := h.nonab _ (Quasithin.isSylowTwoOf_top_subgroupOf hP)
     refine ⟨y, hy, fun e => hy2 (Subtype.ext ?_)⟩
     simpa using e
   · intro P hP g hg hfix x hx
-    have hS := isSylowTwoOf_subgroupOf_top hP
+    have hS := Quasithin.isSylowTwoOf_top_subgroupOf hP
     have := h.aut_two _ hS (conjAct K ⟨g, hg⟩) (fun y hy => Subtype.ext (by
-      simpa [conjAct_apply''] using hfix y hy)) ⟨x, hx⟩
+      simpa [CFSG.Quasithin.H13.M22F.conjAct_apply_m22f] using hfix y hy)) ⟨x, hx⟩
     have h2 := congrArg Subtype.val this
-    simpa [conjAct_apply''] using h2
+    simpa [CFSG.Quasithin.H13.M22F.conjAct_apply_m22f] using h2
 
 end Ambient
 
 section Pair
 
 variable {G : Type} [Group G]
-
-theorem commutator_eq_bot_of_commute' {H₁ H₂ : Subgroup G}
-    (h : ∀ a ∈ H₁, ∀ b ∈ H₂, a * b = b * a) : ⁅H₁, H₂⁆ = ⊥ :=
-  Subgroup.commutator_eq_bot_iff_le_centralizer.mpr fun a ha =>
-    Subgroup.mem_centralizer_iff.mpr fun b hb => (h a ha b hb).symm
 
 theorem pCoreOf_centralizer_ne_bot [Finite G] {i : G} (hi : orderOf i = 2) :
     pCoreOf 2 (Subgroup.centralizer ({i} : Set G)) ≠ ⊥ := by
@@ -234,7 +222,7 @@ theorem pCoreOf_centralizer_ne_bot [Finite G] {i : G} (hi : orderOf i = 2) :
       rw [Set.mem_singleton_iff] at hh; rw [hh]
   have hnorm : Subgroup.centralizer ({i} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers i : Set G) := fun g hg =>
-    Tight.mem_normalizer_zpowers_of_commute
+    normalizer_zpowers_of_commute
       ((Subgroup.mem_centralizer_iff.mp hg i (Set.mem_singleton i)).symm)
   have := CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _ hle
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr hnorm) hzp
@@ -317,11 +305,11 @@ theorem three_elt_mem [Finite G] (he : CFSG.Assembly.evenRank G ≤ 2) {A B : Su
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
       exact ((Commute.zpow_left (show Commute c y from (hcommA y hy).symm) k)).eq
     have h12 : ⁅A, B ⊓ Subgroup.normalizer (V : Set G)⁆ = ⊥ :=
-      commutator_eq_bot_of_commute' fun a ha b hb => hAB a ha b hb.1
+      commutator_eq_bot_of_commute fun a ha b hb => hAB a ha b hb.1
     have h13 : ⁅A, Subgroup.zpowers c⁆ = ⊥ :=
-      commutator_eq_bot_of_commute' fun a ha b hb => (hcza b hb a ha).symm
+      commutator_eq_bot_of_commute fun a ha b hb => (hcza b hb a ha).symm
     have h23 : ⁅B ⊓ Subgroup.normalizer (V : Set G), Subgroup.zpowers c⁆ = ⊥ :=
-      commutator_eq_bot_of_commute' fun a ha b hb => (hcz b hb a ha.1).symm
+      commutator_eq_bot_of_commute fun a ha b hb => (hcz b hb a ha.1).symm
     obtain ⟨E, hEle, hE, hEcard⟩ := Unc25G2.exists_elemAbelian_card_cube_of_commuting
       Nat.prime_three h12 h13 h23
       (fun x hx hxc _ => hA.center_trivial x hx hxc) hV4 hA.three_dvd hV3
@@ -346,10 +334,6 @@ theorem three_elt_mem [Finite G] (he : CFSG.Assembly.evenRank G ≤ 2) {A B : Su
   rw [hg_eq, hc1, mul_one]
   exact haA
 
-theorem orderOf_conj_mul (h y : G) : orderOf (h * y * h⁻¹) = orderOf y := by
-  simpa [MulAut.conj_apply] using
-    orderOf_injective (MulAut.conj h).toMonoidHom (MulAut.conj h).injective y
-
 theorem normalizer_le_of_involution [Finite G] (he : CFSG.Assembly.evenRank G ≤ 2)
     {A B : Subgroup G} (hA : L2pAmb A) (hB : L2pAmb B)
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {i : G} (hiB : i ∈ B) (hi : orderOf i = 2)
@@ -357,7 +341,7 @@ theorem normalizer_le_of_involution [Finite G] (he : CFSG.Assembly.evenRank G �
     Subgroup.normalizer (B : Set G) ≤ Subgroup.normalizer (A : Set G) := by
   intro g hg
   have hgiB : g * i * g⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp hg i).mp hiB
-  have hgio : orderOf (g * i * g⁻¹) = 2 := by rw [orderOf_conj_mul]; exact hi
+  have hgio : orderOf (g * i * g⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hi
   obtain ⟨k, hkB, hk⟩ := hB.single_class i hiB (g * i * g⁻¹) hgiB hi hgio
   set h : G := k⁻¹ * g with hh
   have hhi : h * i * h⁻¹ = i := by
@@ -373,7 +357,7 @@ theorem normalizer_le_of_involution [Finite G] (he : CFSG.Assembly.evenRank G �
   have hAle : A ≤ CFSG.conjugate A h := by
     apply hA.gen_three
     intro y hyA h3
-    rw [BenderBranch.mem_conjugate_iff]
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     refine three_elt_mem he hA hB hAB hiB hi hcomp (g := h * y * h⁻¹) ?_ ?_ ?_
     · rw [Subgroup.mem_centralizer_iff]
       intro x hx
@@ -389,11 +373,11 @@ theorem normalizer_le_of_involution [Finite G] (he : CFSG.Assembly.evenRank G �
         ((Subgroup.normalizer (B : Set G)).mul_mem hhB (hAN y hyA))
         ((Subgroup.normalizer (B : Set G)).inv_mem hhB)
     · obtain ⟨n, hn⟩ := h3
-      exact ⟨n, by rw [orderOf_conj_mul]; exact hn⟩
+      exact ⟨n, by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hn⟩
   have hcard : A = CFSG.conjugate A h :=
-    Subgroup.eq_of_le_of_card_ge hAle (BenderBranch.card_conjugate A _).le
+    Subgroup.eq_of_le_of_card_ge hAle (LocalAnalysis.GorensteinLyons.card_conjugate_wc A _).le
   have hhA : h ∈ Subgroup.normalizer (A : Set G) :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mp hcard.symm
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp hcard.symm
   have hkA : k ∈ Subgroup.normalizer (A : Set G) :=
     Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun a ha => hAB a ha k hkB)
@@ -433,11 +417,11 @@ theorem mem_normalizer_of_conj [Finite G] (he : CFSG.Assembly.evenRank G ≤ 2) 
     (hcompAB : ∀ i ∈ B, orderOf i = 2 → IsComponentIn A (Subgroup.centralizer ({i} : Set G)))
     {g i : G} (hiB : i ∈ B) (hi : orderOf i = 2) (hgi : g * i * g⁻¹ ∈ B) :
     g ∈ Subgroup.normalizer (B : Set G) := by
-  have hj : orderOf (g * i * g⁻¹) = 2 := by rw [orderOf_conj_mul]; exact hi
+  have hj : orderOf (g * i * g⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hi
   have hAle : A ≤ CFSG.conjugate A g := by
     apply hA.gen_three
     intro y hyA h3
-    rw [BenderBranch.mem_conjugate_iff]
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
     refine three_elt_centralizer he hA hB hAB heq hgi hj (hcompAB _ hgi hj) ?_ ?_
     · rw [Subgroup.mem_centralizer_iff]
       intro x hx
@@ -448,11 +432,11 @@ theorem mem_normalizer_of_conj [Finite G] (he : CFSG.Assembly.evenRank G ≤ 2) 
         _ = g * (y * i) * g⁻¹ := by rw [hyi]
         _ = (g * y * g⁻¹) * (g * i * g⁻¹) := by group
     · obtain ⟨n, hn⟩ := h3
-      exact ⟨n, by rw [orderOf_conj_mul]; exact hn⟩
+      exact ⟨n, by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hn⟩
   have hcard : A = CFSG.conjugate A g :=
-    Subgroup.eq_of_le_of_card_ge hAle (BenderBranch.card_conjugate A _).le
+    Subgroup.eq_of_le_of_card_ge hAle (LocalAnalysis.GorensteinLyons.card_conjugate_wc A _).le
   have hgA : g ∈ Subgroup.normalizer (A : Set G) :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mp hcard.symm
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp hcard.symm
   rw [← heq]; exact hgA
 
 theorem tightlyEmbedded_of_pair [Finite G] (he : CFSG.Assembly.evenRank G ≤ 2) {A B : Subgroup G}
@@ -492,7 +476,7 @@ theorem isComponentIn_of_conj_into_sylow [Finite G] {A B S : Subgroup G}
   obtain ⟨j, hj, hji⟩ := hiQ'
   have hji' : h * j * h⁻¹ = i := by simpa [MulAut.conj_apply] using hji
   have hjo : orderOf j = 2 := by
-    rw [← hi, ← hji', orderOf_conj_mul]
+    rw [← hi, ← hji', ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
   have hcomp := BenderBranch.isComponentIn_map (MulAut.conj h) (hS j hj hjo)
   have hA : A.map (MulAut.conj h).toMonoidHom = A := by
     ext x

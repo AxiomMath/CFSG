@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.IndexTwoBlockUniqueness
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -20,12 +21,6 @@ variable {Ω : Type*} [DecidableEq Ω]
 @[expose] def IsCell (ω : Perm Ω) (E : Subgroup (Perm Ω)) (F : Finset Ω) : Prop :=
   F.card = 4 ∧ (∀ z ∈ F, ω z ∈ F) ∧ (∀ e ∈ E, ∀ z ∈ F, e z ∈ F) ∧
     (∀ e ∈ E, ∀ z, z ∉ F → e z = z ∨ e z = ω z) ∧ ∃ e ∈ E, ∃ z ∈ F, e z ≠ z ∧ e z ≠ ω z
-
-theorem card_four {a b c d : Ω} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) (hcd : c ≠ d) : ({a, b, c, d} : Finset Ω).card = 4 := by
-  rw [Finset.card_insert_of_notMem (by simp [hab, hac, had]),
-    Finset.card_insert_of_notMem (by simp [hbc, hbd]),
-    Finset.card_insert_of_notMem (by simp [hcd]), Finset.card_singleton]
 
 section Cells
 
@@ -54,7 +49,7 @@ theorem cross_all_of_cross (hωω : ∀ x, ω (ω x) = x) (hmatch : ∀ x, ω x 
     · intro t ht
       simp only [Finset.mem_insert, Finset.mem_singleton] at ht
       rcases ht with rfl | rfl | rfl | rfl <;> assumption
-    · rw [hcard, card_four (Ne.symm (hmatch z1)) hwz1.symm hωwz1.symm hwωz1.symm
+    · rw [hcard, pos_card_four (Ne.symm (hmatch z1)) hwz1.symm hωwz1.symm hwωz1.symm
         hωwωz1.symm (hmatch w).symm]
   have hew : e w ≠ w := by
     intro h'
@@ -97,7 +92,7 @@ theorem cell_eq_of_mem (hωω : ∀ x, ω (ω x) = x) (hmatch : ∀ x, ω x ≠ 
     · exact hωF _ hx
     · exact heF _ hx
     · exact hωF _ (heF _ hx)
-  · rw [hcard, card_four (hmatch x).symm hc.1.symm
+  · rw [hcard, pos_card_four (hmatch x).symm hc.1.symm
       (fun h => hc.2 (by have := congrArg ω h; rw [hωω] at this; exact this.symm)) (fun h => hc.2 h.symm)
       (fun h => hc.1 (hωinj h).symm) (hmatch (e x)).symm]
 

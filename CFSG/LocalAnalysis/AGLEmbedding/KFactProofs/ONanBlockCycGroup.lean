@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -20,27 +21,12 @@ section Elem
 
 variable {A B : Type*} [Group A] [Group B] {p : ℕ}
 
-theorem isElemAbelian_map (f : A →* B) {E : Subgroup A} (h : IsElemAbelian p E) :
-    IsElemAbelian p (E.map f) := CFSG.Open.IsElemAbelian.map h _
-
-theorem not_isCyclic_of_isElemAbelian_sq {E : Subgroup A} (hE : IsElemAbelian 3 E)
-    (hc : Nat.card E = 3 ^ 2) : ¬ IsCyclic E := by
-  intro hcyc
-  obtain ⟨g, hg⟩ := hcyc.exists_generator
-  have h1 : orderOf g = 3 ^ 2 := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, hc]
-  have h3 : (g : A) ^ 3 = 1 := hE.2 g g.2
-  have h4 : g ^ 3 = 1 := Subtype.ext h3
-  have := orderOf_dvd_of_pow_eq_one h4
-  rw [h1] at this
-  omega
-
 end Elem
 
 theorem hasE9_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (h : HasE9 X) :
     HasE9 Y := by
   obtain ⟨E, hE, hc⟩ := h
-  exact ⟨E.map e.toMonoidHom, isElemAbelian_map _ hE,
+  exact ⟨E.map e.toMonoidHom, StandardType.ExcFrames.isElemAbelian_map_frame _ hE,
     by rw [Subgroup.card_map_of_injective e.injective, hc]⟩
 
 section Rank
@@ -169,16 +155,6 @@ end Rank
 
 section Alt
 
-theorem mem_alternatingGroup_of_pow_three {N : ℕ} {g : Equiv.Perm (Fin N)} (h : g ^ 3 = 1) :
-    g ∈ alternatingGroup (Fin N) := by
-  rw [Equiv.Perm.mem_alternatingGroup]
-  have h1 : Equiv.Perm.sign g ^ 3 = 1 := by
-    rw [← map_pow, h, map_one]
-  rcases Int.units_eq_one_or (Equiv.Perm.sign g) with h2 | h2
-  · exact h2
-  · rw [h2] at h1
-    exact absurd h1 (by decide)
-
 theorem hasE9_alternatingGroup {N : ℕ} (hN : 6 ≤ N) : HasE9 (alternatingGroup (Fin N)) := by
   let ι : Fin 6 ↪ Fin N := Fin.castLEEmb hN
   let f : Equiv.Perm (Fin 6) →* Equiv.Perm (Fin N) := Equiv.Perm.viaEmbeddingHom ι
@@ -193,8 +169,8 @@ theorem hasE9_alternatingGroup {N : ℕ} (hN : 6 ≤ N) : HasE9 (alternatingGrou
     rw [← map_pow]
     have : b₀ ^ 3 = 1 := by decide
     rw [this, map_one]
-  let a : alternatingGroup (Fin N) := ⟨f a₀, mem_alternatingGroup_of_pow_three ha3⟩
-  let b : alternatingGroup (Fin N) := ⟨f b₀, mem_alternatingGroup_of_pow_three hb3⟩
+  let a : alternatingGroup (Fin N) := ⟨f a₀, mem_alt_of_pow_three ha3⟩
+  let b : alternatingGroup (Fin N) := ⟨f b₀, mem_alt_of_pow_three hb3⟩
   refine hasE9_of_two_elements (e₁ := a) (e₂ := b) ?_ ?_ ?_ ?_
   · apply Subtype.ext
     show f a₀ * f b₀ = f b₀ * f a₀
@@ -219,7 +195,7 @@ theorem aut5Le_of_center_quotient {Q : Type*} [Group Q] [Group.IsPerfect Q]
   intro W hW
   have hinj := CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective Q
   have h1 := h (W.map (CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom Q))
-    (isElemAbelian_map _ hW)
+    (StandardType.ExcFrames.isElemAbelian_map_frame _ hW)
   rwa [Subgroup.card_map_of_injective hinj] at h1
 
 theorem relIndex_le_five_of_aut5Le {A : Type*} [Group A] {Q V : Subgroup A}

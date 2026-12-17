@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec18.Item183OneProofRemTools
 public import CFSG.RankThree.PartTwo.Sec18.Claim184LcProof
 import CFSG.RankThree.PartTwo.Sec18.Item183NMProofCb
 import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -30,7 +32,7 @@ theorem mk_mem_centralizer {H : Subgroup G} {c : G} (hcH : c ∈ H)
   have h2 : c * (x : G) * c⁻¹ * (x : G)⁻¹ ∈ CFSG.Open.pCoreOf 2 H :=
     pCoreOf_perfectResidual_le H (hcL _ hxL)
   have h3 : (⟨c, hcH⟩ * x * ⟨c, hcH⟩⁻¹ * x⁻¹ : H) ∈ CFSG.pCore 2 H :=
-    (mem_pCore_iff_mem_pCoreOf _).mpr (by simpa using h2)
+    (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mpr (by simpa using h2)
   have h4 : π (⟨c, hcH⟩ * x * ⟨c, hcH⟩⁻¹ * x⁻¹) = 1 := by
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
     exact h3
@@ -79,7 +81,7 @@ theorem exists_mem_scriptH_le_centralizer {A M H : Subgroup G} (h : Sec18Std G A
   have hLcH : Lc ≤ H := hLcHC.trans inf_le_left
   have hLcp : ⁅Lc, Lc⁆ = Lc := commutator_inSubgroup_perfectResidual _
   have hLcN : H ⊓ C ≤ Subgroup.normalizer (Lc : Set G) :=
-    le_normalizer_inSubgroup_perfectResidual _
+    Sec6.le_normalizer_residual _
   have hLcimg : (Lc.subgroupOf H).map π = Lb :=
     Claim184LcProof.map_perfectResidual_inf_centralizer hcH hc3 (mk_mem_centralizer hcH hcL)
   have hLcO : CFSG.Open.pCoreOf 2 Lc ≤ CFSG.Open.pCoreOf 2 H :=
@@ -130,7 +132,7 @@ theorem mem_of_mk_mem {H : Subgroup G} {c : G} (hcH : c ∈ H) (hc3 : c ^ 3 = 1)
   set Lc := inSubgroup perfectResidual (H ⊓ C) with hLcdef
   have hLcHC : Lc ≤ H ⊓ C := Subgroup.map_subtype_le _
   have hLcN : H ⊓ C ≤ Subgroup.normalizer (Lc : Set G) :=
-    le_normalizer_inSubgroup_perfectResidual _
+    Sec6.le_normalizer_residual _
   have hLcimg := Claim184LcProof.map_perfectResidual_inf_centralizer hcH hc3
     (mk_mem_centralizer hcH hcL)
   rw [← hLcimg] at hmem
@@ -138,7 +140,7 @@ theorem mem_of_mk_mem {H : Subgroup G} {c : G} (hcH : c ∈ H) (hc3 : c ^ 3 = 1)
   have hlLc : (l : G) ∈ Lc := Subgroup.mem_subgroupOf.mp hl
   have hr : (l : G)⁻¹ * a ∈ CFSG.Open.pCoreOf 2 H := by
     have h1 : π (l⁻¹ * ⟨a, haH⟩) = 1 := by rw [map_mul, map_inv, hla, inv_mul_cancel]
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at h1
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at h1
     simpa using h1
   obtain ⟨n, hn⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) ⟨_, hr⟩
   have hn' : ((l : G)⁻¹ * a) ^ (2 ^ n) = 1 := by
@@ -178,7 +180,7 @@ theorem card_inf_ge_and_not_mem {A M H : Subgroup G} (h : Sec18Std G A M)
   have hc3 : c ^ 3 = 1 := hA.1.2 c hcA
   have hmemR : ∀ x : H, π x = 1 ↔ (x : G) ∈ R := by
     intro x
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, hQ, mem_pCore_iff_mem_pCoreOf]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, hQ, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
   have hS2 : IsPGroup 2 (CFSG.Open.pCoreOf 2 (H ⊓ M)) :=
     CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have ht2 : IsPGroup 2 (Subgroup.zpowers (π ⟨s, hsH⟩)) := by
@@ -232,17 +234,17 @@ theorem card_inf_ge_and_not_mem {A M H : Subgroup G} (h : Sec18Std G A M)
       rw [hLbeq (by rw [hXX, hVmp]), hXX]
     have hVcard : Nat.card (V.map X.subtype) = 60480 := by
       rw [Subgroup.card_map_of_injective X.subtype_injective, Nat.card_congr eV.toEquiv,
-        KFacts.KS14.card_SL_three_four]
+        Sec4.RonanK429F.card_SL3_gf4]
     rw [← hLbV, hLbcard] at hVcard
     norm_num at hVcard
   obtain ⟨e⟩ := he
-  have hk : Nat.card (GaloisField 2 2) = 4 := KFacts.L34.card_galoisField_two_two
+  have hk : Nat.card (GaloisField 2 2) = 4 := card_galoisField_two_two
   set e' := e.trans (MulEquiv.prodCongr (MulEquiv.refl _)
     (KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 2))) with he'
   have hcomm := KFacts.KS18.commutator_eq_range e'
   have hrp : ⁅(KFacts.KS18.inrY e').range, (KFacts.KS18.inrY e').range⁆ =
       (KFacts.KS18.inrY e').range := by
-    have := KFacts.KS18.isPerfect_projectiveSL (GaloisField 2 2)
+    have := GH74.GLS.Stage2.Signalizer.Odd87.isPerfect_projectiveSL3 (GaloisField 2 2)
     rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← _root_.commutator_def,
       Group.IsPerfect.commutator_eq_top]
   have hLbr : Lb = (KFacts.KS18.inrY e').range := by
@@ -272,7 +274,7 @@ theorem card_inf_ge_and_not_mem {A M H : Subgroup G} (h : Sec18Std G A M)
       have hc := CFSG.perfect_residual_characterization (G := H)
       have : (perfectResidual H).Characteristic := hc.2.1
       exact (inferInstance : (perfectResidual H).Normal).map π (QuotientGroup.mk'_surjective Q)
-    have h1 := Sec6.card_sup_mul_card_inf (X := Ab) (N := Lb)
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := Ab) (N := Lb)
       (fun x _ => (Subgroup.normalizer_eq_top_iff.mpr hLbn).symm ▸ Subgroup.mem_top x)
     have hLbX : Lb ≤ X := by rw [hLbr]; exact KFacts.KS18.range_inrY_le e'
     have h2 : Nat.card (Ab ⊔ Lb : Subgroup (H ⧸ Q)) ≤ Nat.card X :=

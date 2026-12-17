@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.MB3.OddOutExceptional
 public import CFSG.ClassicalInvolution.Orders.Twisted
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -65,27 +66,6 @@ theorem outPChain_of_cyclic_subgroup {X : Type*} [Group X] [Finite X] {p : ℕ} 
       refine ⟨m, (QuotientGroup.eq_one_iff _).1 ?_⟩
       have := congrArg Subtype.val hm
       simpa [x, y] using this
-
-theorem torusCoordHom_eq_rootDiagUnit' {τ : Tag} {K : Type} [Field K]
-    (c : Fin τ.rank → Kˣ) :
-    ((torusCoordHom τ K c : torusGroup τ K) : ModGL τ K) =
-      rootDiagUnit τ (zpowMatrix (G := Kˣ) τ.cartan c) := by
-  refine Units.ext (rootModule_end_ext (fun j => ?_) fun α hα => ?_)
-  · change _ = rootDiag (zpowMatrix (G := Kˣ) τ.cartan c) (hVec τ K j)
-    rw [rootDiag_hVec, coe_torusCoordHom, list_ofFn_torusElt, list_prod_torusElt_hVec]
-  · change _ = rootDiag (zpowMatrix (G := Kˣ) τ.cartan c) (rootVec τ K α)
-    rw [rootDiag_rootVec _ hα, coe_torusCoordHom, list_ofFn_torusElt,
-      list_prod_torusElt_rootVec hα, List.map_ofFn, List.prod_ofFn]
-    congr 2
-    simp only [Function.comp]
-    unfold rootChar
-    have hz : ∀ i, (zpowMatrix τ.cartan) c i ^ α i = ∏ j, c j ^ (τ.cartan j i * α i) := by
-      intro i
-      rw [zpowMatrix_apply, ← Finset.prod_zpow]
-      exact Finset.prod_congr rfl fun j _ => (zpow_mul _ _ _).symm
-    simp only [hz]
-    rw [Finset.prod_comm]
-    exact Finset.prod_congr rfl fun j _ => by rw [Finset.prod_zpow_eq_zpow_sum]
 
 theorem eq_one_of_pElement_not_dvd_card {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
     (hnd : ¬ p ∣ Nat.card G) (y : G) (hy : ∃ k : ℕ, y ^ (p ^ k) = 1) : y = 1 := by
@@ -203,23 +183,13 @@ theorem t1b_compatDiagAutHom_mem_inner_of_cartan
   rw [coe_compatDiagAutHom]
   simp only [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_inv]
 
-theorem t1b_zpowMatrix_cartan_mem_compat' (σ : K ≃+* K)
-    {c : Fin TwistTag.E6.tag.rank → Kˣ} (hc : c ∈ compatSubgroup (t := TwistTag.E6) σ.toRingHom) :
-    zpowMatrix (G := Kˣ) TwistTag.E6.tag.cartan c ∈
-      compatSubgroup (t := TwistTag.E6) σ.toRingHom := by
-  intro j
-  simp only [zpowMatrix_apply, map_prod, map_zpow]
-  rw [← Equiv.prod_comp TwistTag.E6.perm]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [hc i, TwistTag.cartan_perm]
-
 noncomputable def t1b_e6CartanHom (σ : K ≃+* K) :
     compatSubgroup (t := TwistTag.E6) σ.toRingHom →*
       compatSubgroup (t := TwistTag.E6) σ.toRingHom :=
   ((zpowMatrix (G := Kˣ) TwistTag.E6.tag.cartan).domRestrict
     (compatSubgroup (t := TwistTag.E6) σ.toRingHom)).codRestrict
       (compatSubgroup (t := TwistTag.E6) σ.toRingHom)
-      (fun c => t1b_zpowMatrix_cartan_mem_compat' σ c.2)
+      (fun c => DefChar.lot_zpowMatrix_cartan_mem_compat' σ c.2)
 
 theorem t1b_card_range_diag_outer_le_gcd [Finite K]
     {q : ℕ}
@@ -282,7 +252,7 @@ theorem outPChain_twistedE6_three
   obtain ⟨K, _, _, hcard, σ, hσ, ⟨e⟩⟩ := hm
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields .E6 hrp hf1 K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, -, -, hker, -, -, -⟩, -, -, -, ⟨E⟩, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form hrp hf1 K hcard σ' hσ'

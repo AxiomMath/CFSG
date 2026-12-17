@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
 import CFSG.RankThree.PartTwo.Sec19.Step1911EndProof
 import CFSG.RankThree.CentralCover.FourGroupWitness
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
+import CFSG.Shared.RankThree.PartTwo.Sec21.Item229Orders
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -58,8 +62,8 @@ theorem card_mul_card_range_dvd_of_faithful {K E Y : Subgroup G} (hEY : E ≤ Y)
     obtain ⟨hy, hyE⟩ := Subgroup.mem_inf.mp hyy
     rw [Subgroup.mem_bot]
     exact Subtype.ext (hfaith y (Subgroup.mem_subgroupOf.mp hyE) hy)
-  have hsup := CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer
-    (N := ρ.ker) (H := E.subgroupOf Y)
+  have hsup := inv_card_sup
+    (R := ρ.ker) (V := E.subgroupOf Y)
     (by rw [Subgroup.normalizer_eq_top_iff.mpr (MonoidHom.normal_ker ρ)]; exact le_top) hdisj
   have hEY' : Nat.card (E.subgroupOf Y) = Nat.card E :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEY).toEquiv
@@ -119,11 +123,11 @@ theorem center_eq_bot_of_faithful
       have h2 : (f : J ⧸ CFSG.pCore 2 J) = z := hfz
       rw [h2, ← hzc]
       group
-    rw [QuotientGroup.eq_one_iff, Step1911EndProof.mem_pCore_iff] at h1
+    rw [QuotientGroup.eq_one_iff, Quasithin.szN4_mem_pCore_iff] at h1
     exact Sec18.pCoreOf_le_pCoreOf_of_mem_oTwoComponentsIn hJM (by simpa using h1)
   set V := Fs ⊔ Subgroup.zpowers z with hVdef
   have hV27 : Nat.card V = 27 := by
-    rw [hVdef, Step1919NarrowRank.card_sup_zpowers_of_orderOf Fs hzo hzF (fun w _ => hzc w),
+    rw [hVdef, Sec20.Res7.card_sup_zpowers Fs hzo hzF (fun w _ => hzc w),
       hFs9]
   have hzN : Subgroup.zpowers z ≤ Subgroup.normalizer (Fs : Set (J ⧸ CFSG.pCore 2 J)) :=
     fun w hw => by
@@ -161,7 +165,7 @@ theorem center_eq_bot_of_faithful
   have h3 : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (J ⧸ CFSG.pCore 2 J)) :=
     CFSG.SectionRank.le_pRank (by norm_num) le_top hV (by rw [hV27]; norm_num)
   have h2 := Step1919EndProof.pRank_three_SL_le (F := GaloisField 2 n)
-    Step1919EndProof.three_ne_zero_of_charTwo
+    three_ne_zero_char_two
   rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) ψ] at h2
   omega
 
@@ -184,7 +188,7 @@ theorem step1919CoreSplit_of
   set F := E ⊓ L with hFdef
   have hFE : F ≤ E := inf_le_left
   have hFN : Subgroup.normalizer (F : Set G) ≤ M :=
-    (normalizer_le_gamma hFE (two_le_pRank_of_elemAbelian (isElemAbelian_of_le hE.1 hFE)
+    (normalizer_le_gamma hFE (two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hE.1 hFE)
       h9.ge)).trans hctx.mem_scriptM.2
   have hJM : J ∈ oTwoComponentsIn M := hJ.1
   obtain ⟨hlist, hpar⟩ := hJall J hJ
@@ -246,7 +250,7 @@ theorem step1919CoreSplit_of
     obtain ⟨j', hj', hact⟩ := Step1910Proof.quotAct_mk hYJ g ⟨k, hk⟩
     rw [hg, MulAut.one_apply] at hact
     have h1 : (⟨k, hk⟩ : J)⁻¹ * j' ∈ CFSG.pCore 2 J := QuotientGroup.eq.mp hact
-    rw [Step1911EndProof.mem_pCore_iff] at h1
+    rw [Quasithin.szN4_mem_pCore_iff] at h1
     have h2 : k⁻¹ * ((g : G) * k * (g : G)⁻¹) ∈ CFSG.Open.pCoreOf 2 J := by
       simpa [hj'] using h1
     have h3 : (g : G) * k * (g : G)⁻¹ * k⁻¹ ∈ CFSG.Open.pCoreOf 2 J := by
@@ -298,7 +302,7 @@ theorem step1919CoreSplit_of
   have hFJ : F ≤ J := by
     rw [← hEJF]
     exact inf_le_right
-  have hZ := center_eq_bot_of_faithful hJM hlist hFJ (isElemAbelian_of_le hE.1 hFE) h9
+  have hZ := center_eq_bot_of_faithful hJM hlist hFJ (Sec5.isElemAbelian_of_le hE.1 hFE) h9
     fun f hf hf1 => hfaithE f (hFE hf) hf1
   refine hlie G A c L E M hctx hLM h9 hX H hH hHM hJall hEN hcJ J hJ hP3 hpp hfaithE h729 hZ ?_
     hEJF

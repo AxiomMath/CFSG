@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.Q1327T.Item7D4W
 public import CFSG.RankThree.PartOne.K128.ReeShape
 import CFSG.RankThree.Chevalley.SteinbergBTTrialitySplitPrimePlane
 public import CFSG.RankThree.PartOne.Q1327T.Item7Basic
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -17,11 +18,6 @@ section Frame
 
 variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime] {a : ℕ}
   {L : Type} [Field L] [Algebra K L] [IsAlgClosure K L] [CharP L 2]
-
-theorem weyl_mul_comm_of_neg {τ : Tag} {w₀ : WeylGroup τ} (hw₀ : ∀ v : Fin τ.rank → ℤ, w₀ • v = -v)
-    (w : WeylGroup τ) : w * w₀ = w₀ * w := by
-  refine ext_single fun i => ?_
-  rw [mul_smul, mul_smul, hw₀, hw₀, smul_neg]
 
 omit [IsAlgClosure K L] in
 theorem canonicalRep_longest_mem_twistedFixed (D : ReeFrameData K L a)
@@ -46,7 +42,7 @@ theorem canonicalRep_longest_mem_twistedFixed (D : ReeFrameData K L a)
       canonicalRep (coxeterSystem ReeTag.F4.tag) L w₀ =
       canonicalRep (coxeterSystem ReeTag.F4.tag) L w₀ *
         canonicalRep (coxeterSystem ReeTag.F4.tag) L w := by
-    rw [← canonicalRep_mul_charTwo, ← canonicalRep_mul_charTwo, weyl_mul_comm_of_neg hneg]
+    rw [← canonicalRep_mul_charTwo, ← canonicalRep_mul_charTwo, StandardType.pnx_mul_comm_of_neg hneg]
   rw [hcomm, mul_assoc, mul_inv_cancel, mul_one]
 
 theorem exists_hom_reeGamma_inv (D : ReeFrameData K L a) (w : WeylGroup ReeTag.F4.tag)
@@ -158,7 +154,7 @@ theorem exists_inv_reeGamma_phi1 (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (
   have hodd : Odd (p ^ (2 ^ (2 * a + 1) - 1).factorization p) :=
     (hp.odd_of_ne_two (by omega)).pow
   have hmM : ((p ^ (2 ^ (2 * a + 1) - 1).factorization p : ℕ) : ℤ) ∣ 2 ^ (2 * a + 1) - 1 := by
-    have := int_dvd_sub_one' hq1 (Nat.ordProj_dvd (2 ^ (2 * a + 1) - 1) p)
+    have := int_dvd_sub_one hq1 (Nat.ordProj_dvd (2 ^ (2 * a + 1) - 1) p)
     exact_mod_cast this
   obtain ⟨Φ, hΦ, hΦT, hΦF⟩ := torus_hom_m_phi1 (L := AlgebraicClosure K) D.isFrob hodd hmM
   obtain ⟨Ψ, hΨ, z, hz⟩ := exists_hom_reeGamma_inv D wPhi1 Φ hΦ hΦT hΦF
@@ -225,7 +221,7 @@ theorem exists_inv_reeGamma_phi4 (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (
       exact (Nat.Coprime.pow_left e ((Nat.Prime.coprime_iff_not_dvd hp).2 hnd)).dvd_of_dvd_mul_left
         h1
     have hmM : ((p ^ e : ℕ) : ℤ) ∣ 2 ^ (2 * a + 1) - 2 ^ (a + 1) + 1 := by
-      exact int_dvd_sub_add_one' hle hdiv |> fun h => by exact_mod_cast h
+      exact int_dvd_sub_add_one hle hdiv |> fun h => by exact_mod_cast h
     obtain ⟨Φ, hΦ, hΦT, hΦF⟩ := torus_hom_m_phi4m (L := AlgebraicClosure K) D.isFrob hodd hmM
     obtain ⟨Ψ, hΨ, z, hz⟩ := exists_hom_reeGamma_inv D wPhi4m Φ hΦ hΦT hΦF
     exact exists_inv_of_rootsOfUnity_pi hp hpL Ψ hΨ hLE z hz hE

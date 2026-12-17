@@ -91,10 +91,6 @@ theorem thompson_transfer_index_two [Finite X] (P : Sylow 2 X) {Q : Subgroup X}
     · intro h
       exact (QuotientGroup.eq_one_iff _).2 (Subgroup.mem_subgroupOf.2 h)
 
-theorem card_map_subtype {G : Type*} [Group G] (X : Subgroup G) (W : Subgroup X) :
-    Nat.card (W.map X.subtype) = Nat.card W :=
-  (Nat.card_congr (Subgroup.equivMapOfInjective W X.subtype X.subtype_injective)).symm
-
 @[expose] def sylowOfMaximal {G : Type*} [Group G] [Finite G] (X S : Subgroup G) (hSX : S ≤ X)
     (hSp : IsPGroup 2 S) (hSmax : ∀ R : Subgroup G, R ≤ X → IsPGroup 2 R → S ≤ R → R = S) :
     Sylow 2 X where
@@ -108,7 +104,7 @@ theorem card_map_subtype {G : Type*} [Group G] (X : Subgroup G) (W : Subgroup X)
     have hRp : IsPGroup 2 (R.map X.subtype) := by
       obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hR
       refine (IsPGroup.iff_card).2 ⟨n, ?_⟩
-      rw [card_map_subtype, hn]
+      rw [Subgroup.card_subtype, hn]
     have hle' : S ≤ R.map X.subtype := fun s hs =>
       ⟨⟨s, hSX hs⟩, hle (Subgroup.mem_subgroupOf.2 hs), rfl⟩
     have heq := hSmax _ (Subgroup.map_subtype_le _) hRp hle'
@@ -132,7 +128,7 @@ theorem thompson_transfer_index_two_sub {G : Type*} [Group G] [Finite G] (X S Q 
         (g ∈ X₀ ↔ g ∈ Q) := by
   classical
   have hmapcard : ∀ W : Subgroup X, Nat.card (W.map X.subtype) = Nat.card W :=
-    fun W => card_map_subtype X W
+    fun W => Subgroup.card_subtype X W
   let P : Sylow 2 X := sylowOfMaximal X S hSX hSp hSmax
   obtain ⟨X₁, hX₁n, hX₁i, hu1, hcrit⟩ := thompson_transfer_index_two P (Q := Q.subgroupOf X)
     ((Subgroup.relIndex_subgroupOf hSX).trans hindex) (u := (⟨u, hSX huS⟩ : X))

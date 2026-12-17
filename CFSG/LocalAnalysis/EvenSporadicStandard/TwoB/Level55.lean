@@ -17,7 +17,7 @@ theorem mem_centPair_iff {z t g : G} : g ∈ centPair z t ↔ z * g = g * z ∧ 
   constructor
   · intro hg
     have hg' := mem_centralizer_iff.1 hg
-    exact ⟨hg' z (mem_sup_left (mem_zpowers z)), hg' t (mem_sup_right (mem_zpowers t))⟩
+    exact ⟨hg' z (Subgroup.mem_sup_left (mem_zpowers z)), hg' t (Subgroup.mem_sup_right (mem_zpowers t))⟩
   · rintro ⟨hz, ht⟩
     rw [mem_centralizer_iff]
     intro h hh
@@ -36,9 +36,9 @@ theorem centPair_eq_inf (z t : G) : centPair z t = centZ z ⊓ centralizer ({t} 
   · rintro ⟨h1, h2⟩
     exact ⟨h1.symm, h2.symm⟩
 
-theorem z_mem_pair (z t : G) : z ∈ pair z t := mem_sup_left (mem_zpowers z)
+theorem z_mem_pair (z t : G) : z ∈ pair z t := Subgroup.mem_sup_left (mem_zpowers z)
 
-theorem t_mem_pair (z t : G) : t ∈ pair z t := mem_sup_right (mem_zpowers t)
+theorem t_mem_pair (z t : G) : t ∈ pair z t := Subgroup.mem_sup_right (mem_zpowers t)
 
 structure Level55 (G : Type) [Group G] [Finite G] (t z : G) where
   R0 : Subgroup G
@@ -218,7 +218,7 @@ theorem Setting.exists_level55 (h : Setting G L t) (hc : CentralPair G L t z)
     refine ⟨r.2, mem_centralizer_singleton_iff.2 ?_⟩
     have := mem_centralizer_singleton_iff.1 (hR₀le hr)
     exact congrArg Subtype.val this
-  · exact RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+  · exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (R₀.equivMapOfInjective L.subtype L.subtype_injective) hR₀ext
   · rw [Subgroup.card_map_of_injective L.subtype_injective]; exact hR₀card
   · have := RankThree.PartOne.Torsion37.inSubgroup_center_map L.subtype L.subtype_injective R₀

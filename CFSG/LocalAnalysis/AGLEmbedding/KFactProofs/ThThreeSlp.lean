@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ThThreeEquiv
 public import CFSG.RankThree.Asc83Table.MatCert
 public import CFSG.Sporadic.Th.Max3.Maximal
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -93,7 +95,7 @@ theorem th_closure_eq_top
     rw [← ht, MulEquiv.orderOf_eq] at h
     exact h
   have h2' : orderOf (g * t * g⁻¹) = 2 :=
-    (orderOf_eq_of_isConj (isConj_iff.2 ⟨g, rfl⟩ : IsConj t (g * t * g⁻¹))).symm.trans h2
+    (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.2 ⟨g, rfl⟩ : IsConj t (g * t * g⁻¹))).symm.trans h2
   exact closure_eq_top_of_centralizers (centralizer_eq_closure ht hx hy)
     (th_sup_centralizer_eq_top t (g * t * g⁻¹) h2 h2' hne.symm) hxS hyS hxS' hyS'
 

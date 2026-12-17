@@ -6,6 +6,7 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYAschCoreConjugacy
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -14,18 +15,6 @@ namespace CFSG.Quasithin.SBd19F
 open CFSG CFSG.LocalCores
 
 variable {H : Type*} [Group H] [Finite H]
-
-theorem layer_le_sup_centralizer {C : Subgroup H} (hC : IsComponent C) :
-    layer H ≤ C ⊔ Subgroup.centralizer (C : Set H) := by
-  refine sSup_le fun K hK => ?_
-  rcases distinct_components_commute hK hC with rfl | h
-  · exact le_sup_left
-  · exact le_sup_of_le_right (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h)
-
-omit [Finite H] in
-theorem isComponent_conj {K : Subgroup H} (hK : IsComponent K) (g : H) :
-    IsComponent (K.map (MulAut.conj g).toMonoidHom) :=
-  ((component_isomorphism (MulAut.conj g)).1 K).1 hK
 
 theorem commutator_eq_bot_of_not_three_dvd {Q C : Subgroup H} (hQ : IsQuasisimple ↥Q)
     (hQE : Q ≤ layer H) (hC : IsComponent C) (h3 : 3 ∣ (Subgroup.center ↥Q).index)
@@ -53,7 +42,7 @@ theorem commutator_eq_bot_of_not_three_dvd {Q C : Subgroup H} (hQ : IsQuasisimpl
     have hrange : φ.range ≤ (MulAut.conj : ↥C →* MulAut ↥C).range := by
       rintro _ ⟨g, rfl⟩
       have hg : (g : H) ∈ C ⊔ Subgroup.centralizer (C : Set H) :=
-        layer_le_sup_centralizer hC (hQE g.2)
+        HardMathSupport.Dickson.ElementCaseBp.layer_le_sup_centralizer hC (hQE g.2)
       rw [sup_comm] at hg
       have hset := Subgroup.coe_mul_of_left_le_normalizer_right (Subgroup.centralizer (C : Set H)) C
         (Subgroup.centralizer_le_normalizer (C : Set H) |> fun h => by simpa using h)
@@ -78,18 +67,6 @@ theorem commutator_eq_bot_of_not_three_dvd {Q C : Subgroup H} (hQ : IsQuasisimpl
     exact hC3 (((h3.trans hidx).trans hdvd1).trans hdvd2)
 
 omit [Finite H] in
-theorem isPGroup_zpowers_of_cube {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers x) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp
-    (show orderOf x ∣ 3 ^ 1 by rw [pow_one]; exact orderOf_dvd_of_pow_eq_one hx)
-  exact IsPGroup.of_card (n := i) (by rw [Nat.card_zpowers, hi])
-
-omit [Finite H] in
-theorem isElemAbelian_zpowers_of_cube {G : Type*} [Group G] {a : G} (ha : a ^ 3 = 1) :
-    CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers a) := CFSG.Open.isElemAbelian_zpowers ha
-
-omit [Finite H] in
 theorem pRank_map_conj [Finite H] (K : Subgroup H) (g : H) :
     CFSG.Open.pRank 3 (K.map (MulAut.conj g).toMonoidHom) = CFSG.Open.pRank 3 K :=
   CFSG.RankThree.GroupTheory.SteinbergBY.assembly_pRank_map_mulEquiv (by norm_num)
@@ -106,7 +83,7 @@ theorem not_three_dvd_card_of_pRank_eq_zero [Finite H] {C : Subgroup H}
     rw [hx] at this
     simpa using congrArg Subtype.val this
   have h1 : 1 ≤ CFSG.Open.pRank 3 C :=
-    CFSG.RankThree.PartTwo.Sec5.le_pRank_of_elemAbelian Nat.prime_three
+    HardMathSupport.Solomon.Proving.le_pRank_of Nat.prime_three
       (Subgroup.zpowers_le.mpr x.2) (isElemAbelian_zpowers_of_cube hx3) (k := 1) (by
         rw [Nat.card_zpowers, Subgroup.orderOf_coe, hx, pow_one])
   omega

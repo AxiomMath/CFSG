@@ -3,18 +3,17 @@ module
 public import Certificates.Data.Kernel.FrameE78K
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 import CFSG.Certificates.Kernel.Spor.PK.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
 namespace CFSG.KC.FrameE78
 
 open CFSG.KC.Enum CFSG.KC.OrbRow CFSG.KS.PK
-
-theorem beqT {a b : ℕ} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-theorem bltT {a b : ℕ} : Nat.blt a b = true ↔ a < b := by
-  rw [Nat.blt_eq]
 
 theorem orB_eq (a b : Bool) : orB a b = (a || b) := by
   cases a <;> rfl
@@ -24,16 +23,7 @@ theorem notB_eq (b : Bool) : notB b = !b := by
 
 theorem bitB_eq (M i : ℕ) : bitB M i = M.testBit i := hasBit_eq M i
 
-private theorem land3 (x : ℕ) : x &&& 3 = x % 4 := Nat.and_two_pow_sub_one_eq_mod x 2
-
 private theorem shr2 (x : ℕ) : x >>> 2 = x / 4 := Nat.shiftRight_eq_div_pow x 2
-
-private theorem lt_pow_of {c k i : ℕ} (hc : c < 2 ^ k) (h : k ≤ i) : c < 2 ^ i :=
-  lt_of_lt_of_le hc (Nat.pow_le_pow_right (by decide) h)
-
-private theorem four_pow (n : ℕ) : (4 : ℕ) ^ n = 2 ^ (2 * n) := by
-  rw [pow_mul]
-  rfl
 
 @[expose] def VOK (n x : ℕ) : Prop := x < 4 ^ n ∧ ∀ q < n, ln x q ≤ 2
 
@@ -102,7 +92,7 @@ theorem ln_shl {v : ℕ} (hv : v < 4) (k q : ℕ) :
     rw [e0, e1, Bool.and_false, Bool.and_false]
     rfl
 
-private theorem ln_zero_val (q : ℕ) : ln 0 q = 0 := by
+public theorem ln_zero_val (q : ℕ) : ln 0 q = 0 := by
   rw [ln_eq, Nat.zero_div]
 
 theorem ln_pack (g : ℕ → ℕ) : ∀ k q, ln (Nat.rec (motive := fun _ => ℕ) 0
@@ -167,9 +157,9 @@ theorem validV_sound {n x : ℕ} (hn : n ≤ 8) (h : validV n x = true) : VOK n 
   obtain ⟨h1, h2⟩ := h
   refine ⟨?_, fun q hq => ?_⟩
   · rw [four_pow]
-    exact (shiftRight_eq_zero_iff x (2 * n)).1 (beqT.1 h1)
+    exact (shiftRight_eq_zero_iff x (2 * n)).1 (beq_eq_true.1 h1)
   · have h3 : ((x &&& x >>> 1) &&& 21845).testBit (2 * q) = false := by
-      have h2' : (x &&& x >>> 1 &&& 21845) = 0 := beqT.1 h2
+      have h2' : (x &&& x >>> 1 &&& 21845) = 0 := beq_eq_true.1 h2
       rw [h2']
       exact Nat.zero_testBit _
     rw [Nat.testBit_and, Nat.testBit_and, Nat.testBit_shiftRight, bits21845 q (by omega),
@@ -208,7 +198,7 @@ theorem ln_negL {y q : ℕ} (hq : q < 8) (hy : ln y q ≤ 2) :
 theorem normV_ite (n x : ℕ) : normV n x = if lead n x = 2 then negL x else x := by
   change Bool.rec (motive := fun _ => ℕ) x (negL x) (Nat.beq (lead n x) 2) = _
   rw [nIf_eq]
-  simp only [beqT]
+  simp only [beq_eq_true]
 
 theorem normV_eq (n x : ℕ) : normV n x = x ∨ normV n x = negL x := by
   rw [normV_ite]
@@ -222,8 +212,8 @@ theorem lead_succ (n x : ℕ) :
     lead (n + 1) x = if x % 4 = 0 then lead n (x / 4) else x % 4 := by
   change strictN (x &&& 3)
     (fun a => Bool.rec (motive := fun _ => ℕ) a (lead n (x >>> 2)) (Nat.beq a 0)) = _
-  rw [strictN_eq, nIf_eq, land3, shr2]
-  simp only [beqT]
+  rw [strictN_eq, nIf_eq, GMS.Snd.land3, shr2]
+  simp only [beq_eq_true]
 
 theorem lead_spec : ∀ (n x : ℕ), (lead n x = 0 ∧ ∀ q < n, ln x q = 0) ∨
     ∃ q0 < n, lead n x = ln x q0 ∧ ln x q0 ≠ 0 ∧ ∀ q < q0, ln x q = 0
@@ -340,9 +330,9 @@ theorem ln_sV {n C j x p : ℕ} (hp : p < n) (hx : ln x p ≤ 2) :
     x (Nat.beq xj 0)) p = _
   rw [strictN_eq, nIf_eq]
   by_cases h0 : ln x j = 0
-  · rw [ite_eq_left (beqT.2 h0), h0, Nat.zero_mul, Nat.mul_zero, Nat.add_zero]
+  · rw [ite_eq_left (beq_eq_true.2 h0), h0, Nat.zero_mul, Nat.mul_zero, Nat.add_zero]
     omega
-  · rw [ite_eq_right (fun h => h0 (beqT.1 h)), ln_pack (fun p => ln x p + 2 * (ln x j * cij C p j)) n p,
+  · rw [ite_eq_right (fun h => h0 (beq_eq_true.1 h)), ln_pack (fun p => ln x p + 2 * (ln x j * cij C p j)) n p,
       ite_eq_left hp]
 
 theorem pack_lt (g : ℕ → ℕ) : ∀ k, Nat.rec (motive := fun _ => ℕ) 0
@@ -417,14 +407,14 @@ theorem ptsOK_sound {n N V : ℕ} (hn : n ≤ 8) (h : ptsOK n N V = true) :
   unfold ptsOK at h
   rw [bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
-  refine ⟨beqT.1 h1, fun i hi => ?_⟩
+  refine ⟨beq_eq_true.1 h1, fun i hi => ?_⟩
   have h3 := allN_iff.1 h2 i hi
   rw [strictB_eq, bAnd_eq, Bool.and_eq_true, bAnd_eq, Bool.and_eq_true] at h3
   obtain ⟨hv, hl, hs⟩ := h3
   rw [bIf_eq] at hs
-  refine ⟨validV_sound hn hv, beqT.1 hl, fun hi1 => ?_⟩
-  rw [ite_eq_left (bltT.2 hi1)] at hs
-  exact bltT.1 hs
+  refine ⟨validV_sound hn hv, beq_eq_true.1 hl, fun hi1 => ?_⟩
+  rw [ite_eq_left (blt_eq_true.2 hi1)] at hs
+  exact blt_eq_true.1 hs
 
 theorem ptsOK_lt {n N V : ℕ} (hn : n ≤ 8) (h : ptsOK n N V = true) :
     ∀ i j, i < j → j < N → vget V i < vget V j := by
@@ -480,7 +470,7 @@ theorem genJ_sound {n C N : ℕ} {S : List ℕ} {V j : ℕ} (h : genJ n C N S V 
   rw [strictB_eq] at h
   have h1 := allN_iff.1 h q hq
   rw [strictB_eq, bAnd_eq, Bool.and_eq_true] at h1
-  exact ⟨bltT.1 h1.1, beqT.1 h1.2⟩
+  exact ⟨blt_eq_true.1 h1.1, beq_eq_true.1 h1.2⟩
 
 private theorem shr16_or {c z : ℕ} (hc : c < 2 ^ 16) : (c ||| z <<< 16) >>> 16 = z := by
   apply Nat.eq_of_testBit_eq
@@ -501,13 +491,13 @@ theorem rootOK_sound {n C m RP : ℕ} (hn : n ≤ 8) (h : rootOK n C m RP = true
   have hV := validV_sound hn hv
   have hc : rc RP a < 2 ^ 16 :=
     lt_of_lt_of_le hV.1 (by rw [four_pow]; exact Nat.pow_le_pow_right (by decide) (by omega))
-  refine ⟨hV, ?_, beqT.1 hd⟩
+  refine ⟨hV, ?_, beq_eq_true.1 hd⟩
   change rget RP a >>> 16 = _
-  rw [beqT.1 hr]
+  rw [beq_eq_true.1 hr]
   exact shr16_or hc
 
 theorem simpleOK_sound {n RP : ℕ} (h : simpleOK n RP = true) :
-    ∀ i < n, rc RP i = 1 <<< (2 * i) := fun i hi => beqT.1 (allN_iff.1 h i hi)
+    ∀ i < n, rc RP i = 1 <<< (2 * i) := fun i hi => beq_eq_true.1 (allN_iff.1 h i hi)
 
 theorem closOK_sound {n m RP CL : ℕ} (h : closOK n m RP CL = true) :
     ∀ a < m, ∀ i < n, clget CL a i < m ∧
@@ -515,9 +505,9 @@ theorem closOK_sound {n m RP CL : ℕ} (h : closOK n m RP CL = true) :
         sRt (rc RP a) (rC RP a) i = negL (rc RP (clget CL a i))) := by
   intro a ha i hi
   have h1 := allN_iff.1 (allN_iff.1 h a ha) i hi
-  rw [strictB_eq, strictB_eq, bAnd_eq, orB_eq, Bool.and_eq_true, Bool.or_eq_true, beqT,
-    beqT] at h1
-  exact ⟨bltT.1 h1.1, h1.2⟩
+  rw [strictB_eq, strictB_eq, bAnd_eq, orB_eq, Bool.and_eq_true, Bool.or_eq_true, beq_eq_true,
+    beq_eq_true] at h1
+  exact ⟨blt_eq_true.1 h1.1, h1.2⟩
 
 theorem parOK_sound {n m CL PT : ℕ} (h : parOK n m CL PT = true) :
     ∀ a, n ≤ a → a < m → ∃ p < a, ∃ i < n, clget CL p i = a := by
@@ -532,7 +522,7 @@ theorem parOK_sound {n m CL PT : ℕ} (h : parOK n m CL PT = true) :
   rw [strictB_eq, e, strictB_eq, strictB_eq, strictB_eq] at h1
   simp only [bAnd_eq, Bool.and_eq_true] at h1
   obtain ⟨hp, hi, he⟩ := h1
-  exact ⟨_, bltT.1 hp, _, bltT.1 hi, beqT.1 he⟩
+  exact ⟨_, blt_eq_true.1 hp, _, blt_eq_true.1 hi, beq_eq_true.1 he⟩
 
 theorem distOK_sound {m RP : ℕ} (h : distOK m RP = true) :
     ∀ a < m, ∀ b < a, rc RP a ≠ rc RP b ∧ rc RP a ≠ negL (rc RP b) := by
@@ -553,20 +543,9 @@ theorem coverOK_sound {N k : ℕ} {D : List ℕ} (h : coverOK N k D = true) :
   by_contra hc
   push Not at hc
   have h2 : allN k (fun t => Nat.beq (depD (getS D t) p) 255) = true :=
-    allN_iff.2 fun t ht => beqT.2 (hc t ht)
+    allN_iff.2 fun t ht => beq_eq_true.2 (hc t ht)
   rw [h1] at h2
   exact Bool.noConfusion h2
-
-private theorem foldr_cnt (f : ℕ → Bool) : ∀ (l : List ℕ) (s : ℕ),
-    l.foldr (fun i s => Bool.rec (motive := fun _ => ℕ) s (Nat.succ s) (f i)) s =
-      s + (l.filter f).length
-  | [], s => rfl
-  | x :: l, s => by
-    rw [List.foldr_cons, foldr_cnt f l, List.filter_cons]
-    cases f x
-    · rfl
-    · rw [ite_eq_left rfl, List.length_cons]
-      rfl
 
 theorem cntN_eq (m : ℕ) (f : ℕ → Bool) :
     cntN m f = ((Finset.range m).filter fun i => f i = true).card := by
@@ -587,13 +566,13 @@ theorem txOK_sound {n m RP x Tm : ℕ} (h : txOK n m RP x Tm = true) :
     Tm < 2 ^ m ∧ ∀ a < m, (Tm.testBit a = true ↔ dot3 n (rc RP a) x = 0) := by
   unfold txOK at h
   rw [bAnd_eq, Bool.and_eq_true] at h
-  refine ⟨(shiftRight_eq_zero_iff Tm m).1 (beqT.1 h.1), fun a ha => ?_⟩
+  refine ⟨(shiftRight_eq_zero_iff Tm m).1 (beq_eq_true.1 h.1), fun a ha => ?_⟩
   have h1 := allN_iff.1 h.2 a ha
   rw [bIf_eq, bitB_eq, notB_eq] at h1
   by_cases hd : dot3 n (rc RP a) x = 0
-  · rw [ite_eq_left (beqT.2 hd)] at h1
+  · rw [ite_eq_left (beq_eq_true.2 hd)] at h1
     exact ⟨fun _ => hd, fun _ => h1⟩
-  · rw [ite_eq_right (fun e => hd (beqT.1 e)), Bool.not_eq_true'] at h1
+  · rw [ite_eq_right (fun e => hd (beq_eq_true.1 e)), Bool.not_eq_true'] at h1
     exact ⟨fun e => absurd (h1 ▸ e) Bool.false_ne_true, fun e => absurd e hd⟩
 
 theorem unifK_sound {n m RP Tm t d : ℕ} (h : unifK n m RP Tm t d = true) :
@@ -603,11 +582,11 @@ theorem unifK_sound {n m RP Tm t d : ℕ} (h : unifK n m RP Tm t d = true) :
   unfold unifK at h
   rw [bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2⟩ := h
-  rw [beqT, cntN_eq] at h1
+  rw [beq_eq_true, cntN_eq] at h1
   simp only [bitB_eq] at h1
   refine ⟨h1, fun a ha hT => ?_⟩
   have h3 := allN_iff.1 h2 a ha
-  rw [bIf_eq, bitB_eq, ite_eq_left hT, beqT, cntN_eq] at h3
+  rw [bIf_eq, bitB_eq, ite_eq_left hT, beq_eq_true, cntN_eq] at h3
   rw [← h3]
   congr 1
   apply Finset.filter_congr
@@ -618,10 +597,10 @@ theorem unifK_sound {n m RP Tm t d : ℕ} (h : unifK n m RP Tm t d = true) :
     refine ⟨h4, ?_, ?_⟩
     · cases e : Nat.beq b a
       · rfl
-      · exact absurd (beqT.1 e) h5
+      · exact absurd (beq_eq_true.1 e) h5
     · cases e : Nat.beq (bf n RP a b) 0
       · rfl
-      · exact absurd (beqT.1 e) h6
+      · exact absurd (beq_eq_true.1 e) h6
   · rintro ⟨h4, h5, h6⟩
     exact ⟨h4, fun e => by rw [e, Nat.beq_refl] at h5; exact Bool.noConfusion h5,
       fun e => by rw [e] at h6; exact Bool.noConfusion h6⟩
@@ -630,7 +609,7 @@ theorem alwK_sound {n t d : ℕ} (h : alwK n t d = true) :
     (n = 7 ∧ (t = 21 ∧ d = 10 ∨ t = 30 ∧ d = 16 ∨ t = 36 ∧ d = 20)) ∨
       (n = 8 ∧ (t = 36 ∧ d = 14 ∨ t = 42 ∧ d = 20 ∨ t = 63 ∧ d = 32)) := by
   unfold alwK at h
-  simp only [orB_eq, bAnd_eq, Bool.or_eq_true, Bool.and_eq_true, beqT] at h
+  simp only [orB_eq, bAnd_eq, Bool.or_eq_true, Bool.and_eq_true, beq_eq_true] at h
   exact h
 
 theorem splitK_sound {n m RP Tm P : ℕ} (h : splitK n m RP Tm P = true) :
@@ -641,7 +620,7 @@ theorem splitK_sound {n m RP Tm P : ℕ} (h : splitK n m RP Tm P = true) :
   simp only [bAnd_eq, notB_eq, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨h1, h2, h3, h4⟩ := h
   rw [strictB_eq] at h4
-  have hPT := beqT.1 h1
+  have hPT := beq_eq_true.1 h1
   refine ⟨fun a ha => ?_, fun e => ?_, fun e => ?_, fun a ha b hb hPa hTb hPb => ?_⟩
   · have e : (P &&& Tm).testBit a = P.testBit a := by rw [show (P &&& Tm) = P from hPT]
     rw [Nat.testBit_and, ha, Bool.true_and] at e
@@ -659,7 +638,7 @@ theorem splitK_sound {n m RP Tm P : ℕ} (h : splitK n m RP Tm P = true) :
       rw [Nat.testBit_xor, hTb, hPb]
       rfl
     rw [bIf_eq, ite_eq_left hx] at h6
-    exact beqT.1 h6
+    exact beq_eq_true.1 h6
 
 theorem repK_sound {n m RP V b : ℕ} {Q : List ℕ} (h : repK n m RP V b Q = true) :
     txOK n m RP (vget V b) (getS Q 0) = true ∧
@@ -671,10 +650,10 @@ theorem repK_sound {n m RP V b : ℕ} {Q : List ℕ} (h : repK n m RP V b Q = tr
   obtain ⟨h1, h2⟩ := h
   refine ⟨h1, ?_⟩
   by_cases hk : getS Q 1 = 0
-  · rw [ite_eq_left (beqT.2 hk), strictB_eq, bAnd_eq, Bool.and_eq_true] at h2
+  · rw [ite_eq_left (beq_eq_true.2 hk), strictB_eq, bAnd_eq, Bool.and_eq_true] at h2
     exact Or.inl ⟨hk, h2⟩
-  · rw [ite_eq_right (fun e => hk (beqT.1 e)), bAnd_eq, Bool.and_eq_true] at h2
-    exact Or.inr ⟨beqT.1 h2.1, h2.2⟩
+  · rw [ite_eq_right (fun e => hk (beq_eq_true.1 e)), bAnd_eq, Bool.and_eq_true] at h2
+    exact Or.inr ⟨beq_eq_true.1 h2.1, h2.2⟩
 
 end CFSG.KC.FrameE78
 

@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.PSU3.Sylow
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Index
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case1Misc
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -38,7 +39,7 @@ theorem hh_centralizes (hd : Module.finrank F W + 2 ≤ p)
   have hGn : G ≤ normalizer (N : Set (LinearMap.GeneralLinearGroup F W)) :=
     sup_le le_normalizer hzN
   have hNG : N ≤ G := le_sup_left
-  have hxG : x ∈ G := mem_sup_right (mem_zpowers x)
+  have hxG : x ∈ G := Subgroup.mem_sup_right (mem_zpowers x)
   have hzcard : Nat.card (zpowers x) = p := by rw [Nat.card_zpowers, hord]
   have hzfin : Finite (zpowers x) :=
     Nat.finite_of_card_ne_zero (by rw [hzcard]; exact hp.out.ne_zero)
@@ -86,7 +87,7 @@ theorem hh_centralizes (hd : Module.finrank F W + 2 ≤ p)
   have hNx : N ⊓ zpowers x = ⊥ :=
     disjoint_iff.1 (Subgroup.disjoint_of_coprime_natCard (by rw [hzcard]; exact hN.symm))
   have hGcard : Nat.card G = Nat.card N * p := by
-    have h := card_sup_mul_card_inf_of_le_normalizer hzN
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hzN
     rw [hNx, card_bot, mul_one, hzcard] at h
     exact h
   have hSyl : CFSG.ABGLocalTools.IsSylowOf p (zpowers x) G := by

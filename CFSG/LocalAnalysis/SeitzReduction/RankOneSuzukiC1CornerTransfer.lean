@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiC1LevelS
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -70,7 +71,7 @@ theorem pow_four_eq_one_of_mem_T
     rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul]
     exact hc.sq_eq_one_of_mem_szA₁ h.ha hK' (hc.sq_mem_szA₁ h.ha hK' hy)
   rw [h.start.facts.1] at hx
-  rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers h.t_mul_self
+  rcases diag_mem_sup_zpowers h.t_mul_self
     h.t_mem_normalizer_T₁ hx with hy | hy
   · exact hy4 x hy
   · have e : x = (x * t) * t := by rw [mul_assoc, h.t_mul_self, mul_one]

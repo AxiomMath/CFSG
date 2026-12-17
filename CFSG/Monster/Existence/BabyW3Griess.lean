@@ -100,7 +100,7 @@ theorem cosetRep_one_mul_rhoGvis_zQ_mem_class_four :
   have hcard : (qmatClass (classRep k)).ncard = 256 := by
     rw [← qmatClass_eq_of_mem hfk, qmatClass_mul_zQ,
       Set.ncard_image_of_injective _ (fun a b h => mul_right_cancel h),
-      ncard_qmatClass_h1]
+      CTIB.ncard_qmatClass_cosetRep_one]
   rw [ncard_qmatClass_classRep hk, classSize_eq k hk] at hcard
   have hk04 : k = 0 ∨ k = 4 := by
     by_contra hne
@@ -109,7 +109,7 @@ theorem cosetRep_one_mul_rhoGvis_zQ_mem_class_four :
     omega
   rcases hk04 with rfl | rfl
   · exfalso
-    rw [classRep_zero_eq] at hfk
+    rw [eb_classRep_zero] at hfk
     have h1 := mem_qmatClass_trVis hfk
     have h2 : trVis (cosetRep 1 * rhoGvis zQ) = 276 := trace_cosetRep_one_mul_xmat
     rw [h2, trVis_cosetRep_one] at h1

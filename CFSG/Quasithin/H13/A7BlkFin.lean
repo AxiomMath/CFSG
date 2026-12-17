@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -227,16 +228,12 @@ theorem eq_univ_of_closed : ∀ s : Finset (Fin 7), 6 ∈ s → (∃ j ∈ s, j 
     (∀ x ∈ s, pi3 x ∈ s) → s = Finset.univ := by
   decide +kernel
 
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem card_le_eight {H : Subgroup (Perm (Fin 7))} (hH : H ≤ alternatingGroup (Fin 7))
     (h2 : IsPGroup 2 H) : Nat.card H ≤ 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h2
   have hdvd : Nat.card H ∣ 2520 := by
-    rw [← card_alternatingGroup_seven]
+    rw [← card_alt7]
     exact Subgroup.card_dvd_of_le hH
   rw [hk] at hdvd ⊢
   have hk3 : k ≤ 3 := by
@@ -245,22 +242,6 @@ theorem card_le_eight {H : Subgroup (Perm (Fin 7))} (hH : H ≤ alternatingGroup
     exact absurd h16 (by decide)
   calc 2 ^ k ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) hk3
     _ = 8 := by norm_num
-
-theorem pow_sixteen {R : Subgroup (Perm (Fin 7))} (h2 : IsPGroup 2 R) {g : Perm (Fin 7)}
-    (hg : g ∈ R) : g ^ 16 = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp h2 ⟨g, hg⟩
-  rw [Subgroup.orderOf_mk] at hk
-  have hdvd : orderOf g ∣ 5040 := by
-    have := orderOf_dvd_card (G := Perm (Fin 7)) (x := g)
-    rwa [Fintype.card_perm, Fintype.card_fin] at this
-  rw [hk] at hdvd
-  have hk4 : k ≤ 4 := by
-    by_contra hk4
-    have h32 : 2 ^ 5 ∣ 5040 := dvd_trans (Nat.pow_dvd_pow 2 (by omega)) hdvd
-    exact absurd h32 (by decide)
-  rw [← orderOf_dvd_iff_pow_eq_one, hk]
-  exact Nat.pow_dvd_pow 2 hk4
 
 end CFSG.Quasithin.H13.A7Blk
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1015Holds
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1015E6Cen
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1015E6Cover
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.OuterE6
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -33,7 +34,7 @@ theorem field_data_of_card {k : Type} [Field k] [Finite k] [CharP k 2] {n : ℕ}
   have : Fintype k := Fintype.ofFinite k
   have hK : Fintype.card k = 2 ^ n * 2 ^ n := by
     rw [← Nat.card_eq_fintype_card, hk, sq]
-  obtain ⟨c, hc⟩ := three_dvd_two_pow_add_one hn
+  obtain ⟨c, hc⟩ := CFSG.three_dvd_two_pow_add_one hn
   have h2n : 2 ^ n = 3 * (c - 1) + 2 := by
     generalize 2 ^ n = m at hc ⊢
     omega

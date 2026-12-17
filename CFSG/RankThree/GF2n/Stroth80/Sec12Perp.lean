@@ -44,7 +44,7 @@ omit [Finite G] in
 theorem Ctx.PerpB_le_centralizer_B (_hc : Ctx M Q Z B) :
     PerpB M Q B ≤ Subgroup.centralizer (B : Set G) := fun _x hx =>
   Subgroup.mem_centralizer_iff.mpr fun b hb =>
-    Subgroup.mem_centralizer_iff.mp hx.2 b (le_Lgen_self M B hb)
+    Subgroup.mem_centralizer_iff.mp hx.2 b (Smith81.le_Lgen_aux M B hb)
 
 theorem Ctx.PerpB_inf_sup_le (hc : Ctx M Q Z B) {x : G} (hx : x ∈ PerpB M Q B)
     (hxs : x ∈ Lgen M B ⊔ Z) : x ∈ Z := by
@@ -54,7 +54,7 @@ theorem Ctx.PerpB_inf_sup_le (hc : Ctx M Q Z B) {x : G} (hx : x ∈ PerpB M Q B)
 
 theorem Ctx.PerpB_inf_B_le (hc : Ctx M Q Z B) {x : G} (hx : x ∈ PerpB M Q B) (hxB : x ∈ B) :
     x = 1 := by
-  have h1 : x ∈ Z := hc.PerpB_inf_sup_le hx (Subgroup.mem_sup_left (le_Lgen_self M B hxB))
+  have h1 : x ∈ Z := hc.PerpB_inf_sup_le hx (Subgroup.mem_sup_left (Smith81.le_Lgen_aux M B hxB))
   have h2 : x ∈ Z ⊓ B := ⟨h1, hxB⟩
   rw [hc.inf_eq_bot, Subgroup.mem_bot] at h2
   exact h2
@@ -131,7 +131,7 @@ theorem Ctx.conj_PerpB_le_Spure (hc : Ctx M Q Z B) {ω : G} (h1 : conjSubgroup �
       have : z ∈ conjSubgroup ω B := h4 ▸ hz
       exact mem_conjSubgroup.mp this
     have hcomm : (ω⁻¹ * z * ω) * c = c * (ω⁻¹ * z * ω) :=
-      Subgroup.mem_centralizer_iff.mp htc.2 _ (le_Lgen_self M B hzB)
+      Subgroup.mem_centralizer_iff.mp htc.2 _ (Smith81.le_Lgen_aux M B hzB)
     calc z * t = ω * ((ω⁻¹ * z * ω) * c) * ω⁻¹ := by rw [ht']; group
       _ = ω * (c * (ω⁻¹ * z * ω)) * ω⁻¹ := by rw [hcomm]
       _ = t * z := by rw [ht']; group

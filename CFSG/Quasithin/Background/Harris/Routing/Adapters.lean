@@ -72,7 +72,7 @@ theorem oneCompFor_famSz_of_false
     OneCompFor FamSz :=
   oneCompFor_of_simple_quot (P := fun X _ => ∃ f, Odd f ∧ 3 ≤ f ∧ SuzukiModel X 2 f)
     (fun _ _ _ _ e ⟨f, hf, hf3, hm⟩ =>
-      ⟨f, hf, hf3, CFSG.SectionRank.suzukiModel_of_mulEquiv e hm⟩)
+      ⟨f, hf, hf3, EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e hm⟩)
     (fun _ _ ⟨hs, h⟩ => ⟨hs, h⟩)
     (fun V _ _ _ Γ A L m hG ⟨f, hf, hf3, hP⟩ => (h V f hf hf3 Γ A L m hG hP).elim)
 

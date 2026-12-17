@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwModel
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwReduction
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerF4
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -112,7 +113,7 @@ theorem isInnerLocallyBalanced_adjointF4_of_dvd_add_one (h : F4TwistedResidual) 
   rw [hmap]
   have hK0 : ((Nat.card K : ℕ) : L) = 0 := by
     have : Fintype K := Fintype.ofFinite K
-    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, FiniteField.cast_card_eq_zero K,
+    rw [← map_natCast (algebraMap K L), Nat.card_eq_fintype_card, Nat.cast_card_eq_zero K,
       map_zero]
   have : NeZero ((p : ℕ) : L) := ⟨by
     obtain ⟨m, hm⟩ := hpq
@@ -152,7 +153,7 @@ theorem isInnerLocallyBalanced_adjointF4_of_dvd_add_one (h : F4TwistedResidual) 
 theorem f4InnerResidual_of_twisted (hTw : F4TwistedResidual) (h3 : F4InnerResidualThree) :
     F4InnerResidual := by
   intro K _ _ p hp hp2 hpK D hD hcard hDin hcase H hH hDH
-  rcases eq_three_or_five_le hp hp2 with rfl | h5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | h5
   · exact h3 K hpK D hD hcard hDin (hcase.imp id fun h => h.2) H hH hDH
   · rcases hcase with h1 | ⟨rfl, -⟩
     · exact isInnerLocallyBalanced_adjointF4_of_dvd_add_one hTw K hp h5 h1 D hD hcard hDin H hH hDH

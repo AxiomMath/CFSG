@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7Orbit
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7Omega
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7Syl
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -61,7 +67,7 @@ theorem alpha_mem {x : X} (hx : x ∈ C.D₁.Q₁) : alpha S x ∈ C.E₀ :=
   (C.mem_Tma.mp (C.Q₁_le_Tma_t hx)).2
 
 theorem alpha_of_mem_E0 {e : X} (he : e ∈ C.E₀) : alpha S e = 1 := by
-  rw [alpha, conj_eq_of_comm (C.t_comm_E0 he).symm, inv_mul_cancel]
+  rw [alpha, conj_of_comm (C.t_comm_E0 he).symm, inv_mul_cancel]
 
 theorem alpha_v' : alpha S C.v' = C.F.kF := by rw [alpha, C.v'_t, inv_mul_cancel_left]
 
@@ -82,7 +88,7 @@ theorem alpha_eq_of_sup_eq {a b : X} (ha : a ∈ C.D₁.Q₁) (hb : b ∈ C.D₁
     rintro _ ⟨e, he, rfl⟩
     show b * e * b⁻¹ ∈ C.E₀
     rw [C.conj_eq_of_mem_Q₁ hb he]; exact he)
-  have haS : a ∈ C.E₀ ⊔ zpowers b := h ▸ mem_sup_right (mem_zpowers a)
+  have haS : a ∈ C.E₀ ⊔ zpowers b := h ▸ Subgroup.mem_sup_right (mem_zpowers a)
   rcases mem_or_of_mem_sup_zpowers hbN hb2 haS with h1 | h1
   · exact absurd h1 ha0
   · exact C.alpha_eq_of_coset ha hb h1
@@ -163,7 +169,7 @@ theorem exists_D₁₁_moves {r : X} (hrQ : r ∈ C.D₁.Q₁) (hr2 : r ^ 2 = 1)
   have hinv : ∀ δ ∈ C.D₁.D₁₁, ∀ x : X, x * r⁻¹ ∈ C.E₀ → δ * x * δ⁻¹ * r⁻¹ ∈ C.E₀ := by
     intro δ hδ x hx
     have hδr : δ * r * δ⁻¹ ∈ C.E₀ ⊔ zpowers r := by
-      rw [← hall δ hδ]; exact ⟨r, mem_sup_right (mem_zpowers r), rfl⟩
+      rw [← hall δ hδ]; exact ⟨r, Subgroup.mem_sup_right (mem_zpowers r), rfl⟩
     have hδr0 : δ * r * δ⁻¹ ∉ C.E₀ := fun h => hr0 (by
       have := C.conj_E0_of_mem_normalizer (inv_mem (C.D₁₁_le_normalizer hδ)) h
       rwa [show δ⁻¹ * (δ * r * δ⁻¹) * δ⁻¹⁻¹ = r by group] at this)
@@ -222,7 +228,7 @@ theorem conj₁_def {A : Subgroup X} : C.Conj₁ A ↔
 theorem conj₁_map {A : Subgroup X} (hA : C.Conj₁ A) {n : X}
     (hn : n ∈ normalizer (C.D₁.Q₁ : Set X)) : C.Conj₁ (A.map (MulAut.conj n).toMonoidHom) := by
   obtain ⟨m, hm, rfl⟩ := hA
-  exact ⟨n * m, mul_mem hn hm, by rw [map_conj_map]⟩
+  exact ⟨n * m, mul_mem hn hm, by rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul]⟩
 
 theorem map_sup_zpowers {n : X} (hn : n ∈ normalizer (C.D₁.Q₁ : Set X)) (r : X) :
     (C.E₀ ⊔ zpowers r).map (MulAut.conj n).toMonoidHom = C.E₀ ⊔ zpowers (n * r * n⁻¹) := by
@@ -314,12 +320,12 @@ theorem conj_mem_Q₁ {n x : X} (hn : n ∈ normalizer (C.D₁.Q₁ : Set X)) (h
 
 theorem u_G₂ : C.G₂.map (MulAut.conj C.D₁.u).toMonoidHom = C.G₃ := by
   rw [C.map_sup_zpowers C.u_normalizes]
-  have hut : C.D₁.u * S.t * C.D₁.u⁻¹ = S.t := conj_eq_of_comm (C.u_comm_B t_mem_B)
+  have hut : C.D₁.u * S.t * C.D₁.u⁻¹ = S.t := conj_of_comm (C.u_comm_B t_mem_B)
   have hxQ := C.conj_mem_Q₁ C.u_normalizes C.r₂_mem
   have hx2 := conj_sq_one (n := C.D₁.u) C.r₂_sq
   have hα : alpha S (C.D₁.u * (S.t * C.v' * C.D₁.w₂) * C.D₁.u⁻¹) =
       C.F.kF * S.z * C.F.yF := by
-    rw [alpha_conj S hut, C.alpha_r₂, conj_mul_eq, conj_eq_of_comm (C.u_comm_B (kF_mem_B C.F)),
+    rw [alpha_conj S hut, C.alpha_r₂, conj_mul_eq_mul_conj, conj_of_comm (C.u_comm_B (kF_mem_B C.F)),
       C.u_y, mul_assoc]
   have hx0 := C.not_mem_E0_of_alpha (by rw [hα]; exact C.kzy_ne_one)
   rcases C.sup_eq_of_alpha hxQ hx2 hx0 (by rw [hα]; exact C.kzy_ne_one)
@@ -329,7 +335,7 @@ theorem u_G₂ : C.G₂.map (MulAut.conj C.D₁.u).toMonoidHom = C.G₃ := by
   · exact h
 
 theorem u_G₃ : C.G₃.map (MulAut.conj C.D₁.u).toMonoidHom = C.G₂ := by
-  rw [← C.u_G₂, map_conj_map, C.u_mul_u]
+  rw [← C.u_G₂, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, C.u_mul_u]
   ext x
   simp
 
@@ -368,7 +374,7 @@ theorem conj₁_cases : (C.Conj₁ C.G₁ ∧ C.Conj₁ C.G₂ ∧ C.Conj₁ C.G
   have hα1 : alpha S (S.t * C.v' * C.w₁') ∉ zpowers C.F.kF := by
     rw [C.alpha_r₁]
     intro h
-    rcases eq_one_or_eq_of_mem_zpowers C.F.kF_sq h with h' | h'
+    rcases mem_zpowers_of_sq C.F.kF_sq h with h' | h'
     · exact C.kz_ne_one h'
     · exact C.kz_ne_k h'
   obtain ⟨δ, hδ, hmove⟩ := C.exists_D₁₁_moves C.r₁_mem C.r₁_sq hα1
@@ -416,7 +422,7 @@ theorem conj₁_all : C.Conj₁ C.G₁ ∧ C.Conj₁ C.G₂ ∧ C.Conj₁ C.G₃
   · exfalso
     refine C.false_of_normalizer_le fun n hn => ?_
     rcases C.conj_E₁_cases hn with h | h | h | h | h
-    · exact mem_normalizer_of_map_eq h
+    · exact mem_normalizer_of_map_conj_eq_self h
     · exact absurd h (C.map_ne_Fv n)
     · exact absurd ⟨n, hn, h⟩ h1
     · exact absurd ⟨n, hn, h⟩ h2

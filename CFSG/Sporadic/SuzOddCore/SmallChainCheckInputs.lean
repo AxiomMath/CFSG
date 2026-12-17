@@ -1,9 +1,9 @@
 module
 
-public import CFSG.Sporadic.SuzOddCore.ArraysCheck
 public import Certificates.Data.CFSGNative.Schreier.Check
-public meta import CFSG.Sporadic.SuzOddCore.ArraysCheck
 public meta import Certificates.Data.CFSGNative.Schreier.Check
+public import Certificates.Certificate2289
+public meta import Certificates.Certificate2289
 
 public section
 

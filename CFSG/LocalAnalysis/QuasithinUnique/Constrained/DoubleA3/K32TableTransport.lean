@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableFam
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A4Transport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.QuasithinUnique.DoubleA3
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 section Transport
-
-theorem k32_congr_conj {K K' : Type} [Group K] [Group K'] (e : K ≃* K') (k : K) :
-    MulAut.congr e (MulAut.conj k) = MulAut.conj (e k) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 theorem k32_isSylowTwoOf_map_mulEquiv {Γ Γ' : Type} [Group Γ] [Group Γ'] [Finite Γ] [Finite Γ']
     (g : Γ ≃* Γ') {S X : Subgroup Γ} (h : IsSylowTwoOf S X) :
@@ -65,7 +61,7 @@ theorem K32Datum.of_mulEquiv {X P R A V : Subgroup (MulAut K)} (e : K ≃* K')
     rintro _ ⟨k', rfl⟩
     refine ⟨MulAut.conj (e.symm k'), h.inn_le ⟨e.symm k', rfl⟩, ?_⟩
     show MulAut.congr e (MulAut.conj (e.symm k')) = MulAut.conj k'
-    rw [k32_congr_conj]
+    rw [congr_conj']
     simp
   · exact IsA4Block.map_of_injective h.a4 f.toMonoidHom f.injective
   · rw [Subgroup.relIndex_map_map_of_injective R P f.injective]

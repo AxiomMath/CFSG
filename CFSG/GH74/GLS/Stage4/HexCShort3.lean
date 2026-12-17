@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage4.HexCShort2
 public import CFSG.GH74.GLS.Stage4.HexCQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,15 +14,6 @@ namespace CFSG.GH74.GLS.Stage4.Hex
 variable {G : Type} [Group G] {H : Subgroup G} {r₁ r₂ : G} {U : Subgroup G}
   {root : ℤ → Subgroup G}
 
-theorem mem_normalizer_of_conj {N : Subgroup G} {g : G} (h1 : ∀ n ∈ N, g * n * g⁻¹ ∈ N)
-    (h2 : ∀ n ∈ N, g⁻¹ * n * g⁻¹⁻¹ ∈ N) : g ∈ Subgroup.normalizer (N : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨fun hn => h1 n hn, fun hn => ?_⟩
-  have := h2 _ hn
-  have e : g⁻¹ * (g * n * g⁻¹) * g⁻¹⁻¹ = n := by group
-  rwa [e] at this
-
 theorem V15_norm (R : RGD2 6 H r₁ r₂ U root) {q : G} (hq : q ∈ Vsub root 1 5) {n : G}
     (hn : n ∈ Vsub root 2 4) : q * n * q⁻¹ ∈ Vsub root 2 4 := by
   have key : Vsub root 1 5 ≤ Subgroup.normalizer ((Vsub root 2 4 : Subgroup G) : Set G) := by
@@ -30,12 +22,12 @@ theorem V15_norm (R : RGD2 6 H r₁ r₂ U root) {q : G} (hq : q ∈ Vsub root 1
     intro x hx
     have hcase : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 := by omega
     rcases hcase with rfl | rfl | rfl | rfl | rfl
-    · exact mem_normalizer_of_conj (fun n hn => root1_norm R hx hn)
+    · exact keyRR_mem_normalizer_of (fun n hn => root1_norm R hx hn)
         (fun n hn => root1_norm R ((root 1).inv_mem hx) hn)
     · exact Subgroup.le_normalizer (root_le_Vsub (by norm_num) (by norm_num) hx)
     · exact Subgroup.le_normalizer (root_le_Vsub (by norm_num) (by norm_num) hx)
     · exact Subgroup.le_normalizer (root_le_Vsub (by norm_num) (by norm_num) hx)
-    · exact mem_normalizer_of_conj (fun n hn => root5_norm R hx hn)
+    · exact keyRR_mem_normalizer_of (fun n hn => root5_norm R hx hn)
         (fun n hn => root5_norm R ((root 5).inv_mem hx) hn)
   exact (Subgroup.mem_normalizer_iff.1 (key hq) n).1 hn
 

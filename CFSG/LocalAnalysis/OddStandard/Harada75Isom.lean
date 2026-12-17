@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,8 +51,6 @@ abbrev W₀ : Type := ZMod 2 × ZMod 2 × ZMod 2 × ZMod 2
 @[expose] def q₀ (w : W₀) : ZMod 2 := w.1 * w.2.2.1 + w.2.1 * w.2.2.2
 
 theorem q₀_add : ∀ a b : W₀, q₀ (a + b) = q₀ a + q₀ b + b₀ a b := by decide
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
 
 structure IsIsom (σ : W₀ → W₀) : Prop where
   add : ∀ a b, σ (a + b) = σ a + σ b

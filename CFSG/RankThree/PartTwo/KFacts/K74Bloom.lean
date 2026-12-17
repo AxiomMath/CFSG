@@ -5,13 +5,13 @@ public import CFSG.RankThree.PartTwo.Toolkit.Bloom
 public import Certificates.Certificate8171
 public import Certificates.Certificate8172
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.RankThree.PartTwo.NotationBlocks
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -82,10 +82,6 @@ theorem normal_zpowers_neg_one : (Subgroup.zpowers (-1 : GL (Fin 3) (ZMod 3))).N
 theorem card_zpowers_neg_one : Nat.card (Subgroup.zpowers (-1 : GL (Fin 3) (ZMod 3))) = 2 := by
   rw [Nat.card_zpowers]
   exact orderOf_eq_prime (by rw [neg_one_sq]) neg_one_ne_one_GL
-
-theorem card_three_torsion_alternating :
-    (Finset.univ.filter fun y : alternatingGroup (Fin 4) => y ^ 3 = 1).card = 9 := by
-  decide
 
 theorem closure_three_torsion_alternating :
     Subgroup.closure {y : alternatingGroup (Fin 4) | y ^ 3 = 1} = ⊤ := by
@@ -350,11 +346,12 @@ theorem rank3II_13_2_bloom {G : Type} [Group G] {A : Subgroup G} [Finite A]
           Matrix (Fin 3) (Fin 3) (ZMod 3)) =
             (g : (Fin 3 → ZMod 3) →ₗ[ZMod 3] (Fin 3 → ZMod 3)) := by
         refine LinearMap.ext fun v => ?_
-        rw [Matrix.toLin'_apply, ← glEquiv_apply, MulEquiv.apply_symm_apply]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← glEquiv_apply, MulEquiv.apply_symm_apply]
         rfl
       have hdet : ((glEquiv.symm g : GL (Fin 3) (ZMod 3)) :
           Matrix (Fin 3) (Fin 3) (ZMod 3)).det = 1 := by
-        rw [← LinearMap.det_toLin', hlin]
+        rw [← Matrix.det_mulVecLin, ← Matrix.toLin'_apply', hlin]
+
         exact hg
       obtain ⟨σ, hσ, hσg⟩ := hle (Subgroup.subset_closure hdet)
       refine ⟨σ, hσ, ?_⟩

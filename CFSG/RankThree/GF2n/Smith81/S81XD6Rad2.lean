@@ -14,11 +14,6 @@ open CFSG.LieType.Steinberg.Minuscule CFSG.Blueprint.Chevalley CFSG.LieType.Stei
 
 variable {K : Type} [Field K] [CharP K 2]
 
-omit [CharP K 2] in
-private theorem d6rad2_prodX_cons (γ : Fin (Tag.rank .E7) → ℤ) (L : List (Fin (Tag.rank .E7) → ℤ))
-    (c : (Fin (Tag.rank .E7) → ℤ) → K) : prodX (γ :: L) c = xE γ (c γ) * prodX L c := by
-  simp only [prodX, List.map_cons, List.prod_cons]
-
 private theorem d6rad2_factor {γ : Fin (Tag.rank .E7) → ℤ} (hγ : γ ∈ Phi b0) {e : K}
     (he : γ ∉ Perp → e = 0) : ∃ x ∈ rootRad0 K, IndW (xE γ e) x := by
   by_cases hp : γ ∈ Perp
@@ -51,7 +46,7 @@ theorem indW_prodX_mem {c : (Fin (Tag.rank .E7) → ℤ) → K} :
       (fun δ hδ hnp => hc δ (by simp [hδ]) hnp)
     obtain ⟨y, hy, hyI⟩ := d6rad2_factor (hL γ (by simp)) (e := c γ) (fun hnp => hc γ (by simp) hnp)
     refine ⟨y * x, mul_mem hy hx, ?_⟩
-    rw [d6rad2_prodX_cons]
+    rw [E7X.pf_prodX_cons]
     exact hyI.mul hxI
 
 theorem mem_rootRad0_iff {x : W K ≃ₗ[K] W K} :

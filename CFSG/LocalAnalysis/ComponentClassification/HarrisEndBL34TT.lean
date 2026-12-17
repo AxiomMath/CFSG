@@ -43,7 +43,7 @@ theorem EndB.exists_conj_le_T (hs : Setting46e t L p f S w z V i j) (hw2 : order
     rintro _ ⟨r, hr, rfl⟩
     have := hRt r hr
     simpa [MulAut.conj_apply] using this
-  obtain ⟨S', hS', hPS'⟩ := exists_isSylowOf_ge (hRp.map _) hPH
+  obtain ⟨S', hS', hPS'⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge (hRp.map _) hPH
   obtain ⟨h₁, hh₁H, hh₁S⟩ := hs.sylow.exists_mem_conj hS'
   have hdS : ∀ r ∈ R, (c * h₁)⁻¹ * r * (c * h₁) ∈ S := by
     intro r hr

@@ -34,23 +34,6 @@ theorem rootSubgroup_le_unipotent {α : Fin r → ℤ} (hα : α ∈ posRoots r)
   rw [mem_unipotent_iff_isFlagUpper]
   exact ⟨isFlagUpper_pairRootMat hab' _, fun x => pairRootMat_apply_diag hab _ x⟩
 
-theorem exists_unipotent_mul_torus {b : StatedSp r K} (hb : b ∈ borelSubgroup r K) :
-    ∃ u ∈ unipotent r K, ∃ t ∈ torus r K, b = u * t := by
-  set s : Fin r → Kˣ := diagHom r K ⟨b, hb⟩ with hs
-  have hT : torusHom s ∈ borelSubgroup r K := torus_le_borelSubgroup ⟨s, rfl⟩
-  have hdt : diagHom r K ⟨torusHom s, hT⟩ = s := by
-    funext i
-    apply Units.ext
-    simp [diagHom, diagEntry, coe_torusHom]
-  have hker : (⟨b * (torusHom s)⁻¹, (borelSubgroup r K).mul_mem hb
-      ((borelSubgroup r K).inv_mem hT)⟩ : borelSubgroup r K) ∈ (diagHom r K).ker := by
-    rw [MonoidHom.mem_ker]
-    have : (⟨b * (torusHom s)⁻¹, (borelSubgroup r K).mul_mem hb ((borelSubgroup r K).inv_mem hT)⟩
-        : borelSubgroup r K) = ⟨b, hb⟩ * ⟨torusHom s, hT⟩⁻¹ := rfl
-    rw [this, map_mul, map_inv, hdt, ← hs, mul_inv_cancel]
-  rw [ker_diagHom] at hker
-  exact ⟨b * (torusHom s)⁻¹, hker, torusHom s, ⟨s, rfl⟩, (inv_mul_cancel_right b _).symm⟩
-
 theorem weylRep_mem_of_monomial {A : Subgroup (StatedSp r K)} (hU : unipotent r K ≤ A)
     {w : signedPermGroup r} {z : StatedSp r K} (hzA : z ∈ A)
     (hz : IsLinePerm (w : Equiv.Perm (Fin r ⊕ Fin r))
@@ -110,8 +93,8 @@ theorem le_flagStabilizer_borelCuts (M : Subgroup (StatedSp r K)) (hU : unipoten
   intro g hg
   obtain ⟨w, hw⟩ := (symplectic_bruhat (K := K)).1 g
   obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := hw
-  obtain ⟨u₁, hu₁, t₁, ht₁, rfl⟩ := exists_unipotent_mul_torus hb₁
-  obtain ⟨u', hu', t', ht', hb₂'⟩ := exists_unipotent_mul_torus ((borelSubgroup r K).inv_mem hb₂)
+  obtain ⟨u₁, hu₁, t₁, ht₁, rfl⟩ := LocalAnalysis.RankThreeUC.S15.exists_unipotent_mul_torus hb₁
+  obtain ⟨u', hu', t', ht', hb₂'⟩ := LocalAnalysis.RankThreeUC.S15.exists_unipotent_mul_torus ((borelSubgroup r K).inv_mem hb₂)
   have hb₂eq : b₂ = t'⁻¹ * u'⁻¹ := by
     rw [← _root_.mul_inv_rev, ← hb₂', inv_inv]
   set z : StatedSp r K := t₁ * dotW K w * t'⁻¹ with hz
@@ -234,7 +217,7 @@ theorem eq_top_of_borelCuts_eq_empty (M : Subgroup (StatedSp r K)) (hU : unipote
         exact hlam i _
     exact ht
   have hB : borelSubgroup r K ≤ M := fun b hb => by
-    obtain ⟨u, hu, t, ht, rfl⟩ := exists_unipotent_mul_torus hb
+    obtain ⟨u, hu, t, ht, rfl⟩ := LocalAnalysis.RankThreeUC.S15.exists_unipotent_mul_torus hb
     exact mul_mem (hU hu) (hT ht)
   have hgen := (subflag_generation (r := r) (K := K) (∅ : Set ℕ) (by simp)).1
   rw [flagStabilizer_empty] at hgen
@@ -265,7 +248,7 @@ theorem symplectic_unitriangular_overgroup_subflag_containment :
       have : g ∈ M := hMt ▸ Subgroup.mem_top g
       exact this
     have hne : borelCuts K M ≠ ∅ := fun he => hMtop (eq_top_of_borelCuts_eq_empty M hUM he)
-    obtain ⟨i, hi⟩ := Set.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨i, hi⟩ := Set.ne_empty_iff_nonempty.mp hne
     obtain ⟨k, rfl, hnot⟩ := hi
     refine ⟨(k : ℕ) + 1, by omega, k.2, fun p hp => ?_⟩
     obtain ⟨g, rfl⟩ := proj_surjective (r := r) (K := K) p

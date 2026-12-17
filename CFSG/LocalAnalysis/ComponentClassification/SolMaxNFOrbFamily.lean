@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxNFOrbAlt
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -63,9 +64,6 @@ end Family
 
 theorem perm_apply_inv {α : Type*} (f : Perm α) (x : α) : f (f⁻¹ x) = x :=
   Equiv.apply_symm_apply f x
-
-theorem perm_inv_apply {α : Type*} (f : Perm α) (x : α) : f⁻¹ (f x) = x :=
-  Equiv.symm_apply_apply f x
 
 theorem pair_fix_conj {π : Perm Ω} {τ : Perm ι} (hπ : ∀ c d, π * t c d * π⁻¹ = t (τ c) (τ d))
     (c d : ι) (ω : Ω) : t (τ c) (τ d) (π ω) = π ω ↔ t c d ω = ω := by

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.LocalTwinBWeakNodes
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -60,7 +63,7 @@ theorem exists_plane_of_mem [Finite G] (hΩ : InClass p f Ω) (hP1 : LocalOddCen
   · exfalso
     have h1 : locImg Ω x M ≤ (Λ.D.hom i).range := hMR ▸ Subgroup.map_le_range _ _
     have h2 : ∀ w ∈ locImg Ω x M, w ∈ Subgroup.center (locQuot Ω x) := fun w hw =>
-      range_inf_le_center Λ.D hi ⟨h1 hw, hMi hw⟩
+      Balance.Bootstrap.range_inf_range_le_center Λ.D hi ⟨h1 hw, hMi hw⟩
     have hc : Commutes (locImg Ω x M) (locImg Ω x M) := fun u hu v _ =>
       (Subgroup.mem_center_iff.mp (h2 u hu) v).symm
     obtain ⟨z, hz⟩ := hΩ.classical M hM.1
@@ -120,7 +123,7 @@ theorem exists_shortNode [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : In
     exact MonoidHom.range_eq_top.mpr (MulAut.conj g).surjective
   obtain ⟨W, hW⟩ : ∃ W, SymplecticBlockPair (GaloisField p f) W (locImg Ω x M)
       (locImg Ω x Us) := ⟨_, by rw [hMUs, hUsimg]; exact hpairX⟩
-  refine ⟨Us, hUsY, le_antisymm (commutator_self_le _) hUsperf, hUsrange, ?_, ?_, ?_⟩
+  refine ⟨Us, hUsY, le_antisymm (Subgroup.commutator_le_self _) hUsperf, hUsrange, ?_, ?_, ?_⟩
   · exact symplecticBlockPair_of_locImg_perfect hp2 hq hP1 hMY hUsY hMperf hUsperf hW
   · intro N hN j hj hNj
     have hNY : N ≤ Yl := le_centralizingLayer hN
@@ -158,7 +161,7 @@ theorem exists_other_of_self [Finite G] (h5 : 5 ≤ p ^ f) {K : Subgroup G} (hK 
       exact Subgroup.mem_centralizer_singleton_iff.mp
         (centralizingLayer_le_centralizer Ω {x} w'.2)
     have hrc : r ∈ Subgroup.center (StatedSp 2 (GaloisField p f)) := by
-      refine Models.SymplecticPairs.mem_center_of_forall_commutator_mem_center
+      refine comm_central_mem_center
         (Models.SymplecticPairs.isPerfect_statedSp_of_four_le (four_le_natCard_galoisField h5))
         fun s => Λ.ψ_ker ?_
       rw [MonoidHom.mem_ker, map_commutatorElement, hr]
@@ -195,7 +198,7 @@ theorem layer_le_sup [Finite G] (ha : a = 0) (hΩ : InClass p f Ω) (hP1 : Local
     exact (commutator_eq_of_isClassicalMember hz).ge.trans
       (Subgroup.commutator_mono (le_centralizingLayer hL) (le_centralizingLayer hL))
   have hperfT : (⊤ : Subgroup ↥Y) ≤ ⁅(⊤ : Subgroup ↥Y), ⊤⁆ := by
-    have := perfect_subgroupOf (le_refl Y) hperfY
+    have := typeU_perfect_subgroupOf (le_refl Y) hperfY
     rwa [Subgroup.subgroupOf_self] at this
   set O := classicalInvolutionOddCore ↥Y with hO
   set N' : Subgroup ↥Y := M.subgroupOf Y ⊔ Us.subgroupOf Y with hN'

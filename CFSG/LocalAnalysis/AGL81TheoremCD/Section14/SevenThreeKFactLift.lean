@@ -4,46 +4,15 @@ import CFSG.GroupTheory.Frattini.PSubgroupLift
 import TauCeti.GroupTheory.Sylow.Basic
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section14.A9Lin
 
 variable {X G : Type*} [Group X] [Finite X] [Group G]
-
-private theorem isPGroup_closure_pair_of_pow_three {a b : G} (ha : a ^ 3 = 1)
-    (hb : b ^ 3 = 1) (hab : Commute a b) :
-    IsPGroup 3 (Subgroup.closure ({a, b} : Set G)) := by
-  classical
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  set P : Subgroup G := Subgroup.closure ({a, b} : Set G)
-  have haP : a ∈ P := Subgroup.subset_closure (Set.mem_insert _ _)
-  have hbP : b ∈ P :=
-    Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))
-  have hpair : ({a, b} : Set G).Pairwise Commute := by
-    rw [Set.pairwise_pair]
-    exact fun _ => ⟨hab, hab.symm⟩
-  have : IsMulCommutative P := Subgroup.isMulCommutative_closure hpair
-  let : CommGroup P := IsMulCommutative.instCommGroup
-  let a' : P := ⟨a, haP⟩
-  let b' : P := ⟨b, hbP⟩
-  have ha' : a' ^ 3 = 1 := by ext; simpa using ha
-  have hb' : b' ^ 3 = 1 := by ext; simpa using hb
-  let Q : Subgroup P := Subgroup.closure ({a', b'} : Set P)
-  have hQ : Q = ⊤ := by
-    apply Subgroup.map_injective P.subtype_injective
-    simp [Q, a', b', MonoidHom.map_closure, Subgroup.map_top, Subgroup.range_subtype, P]
-  intro z
-  have hz3 : z ^ 3 = 1 := by
-    have hzQ : z ∈ Q := by rw [hQ]; exact Subgroup.mem_top z
-    obtain ⟨m, n, hmn⟩ := (Subgroup.mem_closure_pair (x := a') (y := b') (z := z)).mp hzQ
-    have hma : (a' ^ m) ^ 3 = 1 := by
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha', one_zpow]
-    have hnb : (b' ^ n) ^ 3 = 1 := by
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb', one_zpow]
-    rw [← hmn, (Commute.all (a' ^ m) (b' ^ n)).mul_pow, hma, hnb, mul_one]
-  refine ⟨1, ?_⟩
-  simpa using hz3
 
 omit [Finite X] in
 private theorem pow_three_eq_one_of_mem_of_inf_ker_eq_bot {ψ : X →* G} {A : Subgroup X}
@@ -54,15 +23,6 @@ private theorem pow_three_eq_one_of_mem_of_inf_ker_eq_bot {ψ : X →* G} {A : S
     exact hu3
   rw [hdisj, Subgroup.mem_bot] at hmem
   exact hmem
-
-omit [Finite X] in
-private theorem eq_of_mem_of_map_eq_of_inf_ker_eq_bot {ψ : X →* G} {A : Subgroup X}
-    (hdisj : A ⊓ ψ.ker = ⊥) {u v : X} (hu : u ∈ A) (hv : v ∈ A) (h : ψ u = ψ v) : u = v := by
-  have hmem : u * v⁻¹ ∈ A ⊓ ψ.ker := by
-    refine Subgroup.mem_inf.mpr ⟨A.mul_mem hu (A.inv_mem hv), ?_⟩
-    rw [MonoidHom.mem_ker, map_mul, map_inv, h, mul_inv_cancel]
-  rw [hdisj, Subgroup.mem_bot] at hmem
-  exact mul_inv_eq_one.mp hmem
 
 omit [Finite X] in
 private theorem eq_one_of_mem_ker_of_pow_three {ψ : X →* G}
@@ -123,7 +83,7 @@ private theorem isConj_of_map_eq_of_pow_three (ψ : X →* G) (hψ : Function.Su
     have hxMord : orderOf (⟨x, hxM⟩ : M) = 3 := by rw [Subgroup.orderOf_mk, hxord]
     have hyMord : orderOf (⟨y, hyM⟩ : M) = 3 := by rw [Subgroup.orderOf_mk, hyord]
     have hMcard : Nat.card M = Nat.card ψ.ker * 3 := by
-      rw [CFSG.GroupTheory.card_comap_eq_card_ker_mul_card ψ hψ (Subgroup.zpowers a),
+      rw [Semidihedral.FixedFieldCentralizer.preimage_card ψ hψ (Subgroup.zpowers a),
         Nat.card_zpowers, haord]
     have h9 : ¬ 3 ^ 2 ∣ Nat.card M := by
       rw [hMcard]
@@ -162,7 +122,7 @@ theorem exists_lift_commute_of_pow_three (ψ : X →* G) (hψ : Function.Surject
   have haP : a ∈ P := Subgroup.subset_closure (Set.mem_insert _ _)
   have hbP : b ∈ P :=
     Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))
-  have hP3 : IsPGroup 3 P := isPGroup_closure_pair_of_pow_three ha hb hab
+  have hP3 : IsPGroup 3 P := isPGroup_three_closure_pair ha hb hab
   obtain ⟨A, -, -, hAmap, hAdisj⟩ :=
     CFSG.GroupTheory.exists_pSubgroup_map_eq_of_coprime_ker (p := 3) ψ hψ h3 hP3
   obtain ⟨x, hxA, hxa⟩ := Subgroup.mem_map.mp (hAmap ▸ haP)
@@ -173,7 +133,7 @@ theorem exists_lift_commute_of_pow_three (ψ : X →* G) (hψ : Function.Surject
     pow_three_eq_one_of_mem_of_inf_ker_eq_bot hAdisj hyA (by rw [hyb, hb])
   have hxy : Commute x y := by
     show x * y = y * x
-    refine eq_of_mem_of_map_eq_of_inf_ker_eq_bot hAdisj
+    refine eq_of_inf_ker hAdisj
       (A.mul_mem hxA hyA) (A.mul_mem hyA hxA) ?_
     rw [map_mul, map_mul, hxa, hyb, hab.eq]
   exact ⟨x, y, hxa, hyb, hx3, hy3, hxy⟩

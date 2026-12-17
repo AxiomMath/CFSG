@@ -46,14 +46,14 @@ theorem inv_mul_mem_centralizer_of_act_eq {x y : G} (hx : x ∈ normalizer (L : 
     (normalizer (L : Set G)).mul_mem ((normalizer (L : Set G)).inv_mem hx) hy
   have h1 : L.normalizerMonoidHom ⟨x⁻¹ * y, hxy⟩ = 1 := by
     rw [act_mul ((normalizer (L : Set G)).inv_mem hx) hy hxy, ← act_inv' hx, h, inv_mul_cancel]
-  exact (act_eq_one_iff hxy).1 h1
+  exact (StandardType.normalizerMonoidHom_eq_one_iff hxy).1 h1
 
 theorem act_eq_of_inv_mul_mem {x y : G} (hx : x ∈ normalizer (L : Set G))
     (hy : y ∈ normalizer (L : Set G)) (h : x⁻¹ * y ∈ centralizer (L : Set G)) :
     L.normalizerMonoidHom ⟨y, hy⟩ = L.normalizerMonoidHom ⟨x, hx⟩ := by
   have hxy : x⁻¹ * y ∈ normalizer (L : Set G) :=
     (normalizer (L : Set G)).mul_mem ((normalizer (L : Set G)).inv_mem hx) hy
-  have h1 := (act_eq_one_iff hxy).2 h
+  have h1 := (StandardType.normalizerMonoidHom_eq_one_iff hxy).2 h
   rw [act_mul ((normalizer (L : Set G)).inv_mem hx) hy hxy, ← act_inv' hx] at h1
   exact (inv_mul_eq_one.1 h1).symm
 
@@ -72,7 +72,7 @@ theorem OuterSub.of_table (hT : OuterTable ↥L) : OuterSub L where
       have h1 := (act_fix_iff hr c).1 hτc
       exact (act_fix_iff hy c).2 (hfix c c.2 hc3' h1.symm))
     rcases key with h | h
-    · exact Or.inl ((act_eq_one_iff hy).1 h)
+    · exact Or.inl ((StandardType.normalizerMonoidHom_eq_one_iff hy).1 h)
     · exact Or.inr (inv_mul_mem_centralizer_of_act_eq hr hy h)
   bang := by
     intro r hr hr2 hrout
@@ -117,7 +117,7 @@ theorem OuterSub.of_table (hT : OuterTable ↥L) : OuterSub L where
     · rcases key.1 with h | h
       · left
         rw [hsq] at h
-        exact (act_eq_one_iff y2N).1 h
+        exact (StandardType.normalizerMonoidHom_eq_one_iff y2N).1 h
       · right
         rw [hsq, hconj] at h
         exact inv_mul_mem_centralizer_of_act_eq hvN y2N h
@@ -125,9 +125,9 @@ theorem OuterSub.of_table (hT : OuterTable ↥L) : OuterSub L where
       have hinn' : IsInn (L.normalizerMonoidHom ⟨y, hy⟩) := (act_isInn_iff hy).2 hinn
       have hψ2 : (L.normalizerMonoidHom ⟨y, hy⟩) ^ 2 = 1 := by
         rw [hsq]
-        exact (act_eq_one_iff y2N).2 hy2
+        exact (StandardType.normalizerMonoidHom_eq_one_iff y2N).2 hy2
       rcases key.2 hinn' hψ2 with h | h
-      · exact Or.inl ((act_eq_one_iff hy).1 h)
+      · exact Or.inl ((StandardType.normalizerMonoidHom_eq_one_iff hy).1 h)
       · right
         rw [hconj] at h
         exact inv_mul_mem_centralizer_of_act_eq hvN hy h
@@ -229,7 +229,7 @@ theorem OuterCyc.of_table (hT : OuterCycTable ↥L) : OuterCyc L := by
     have h1 : f a = f b := congrArg Subtype.val hab
     have h2 : f (a⁻¹ * b) = 1 := by rw [map_mul, map_inv, h1, inv_mul_cancel]
     have h3 : ((a⁻¹ * b : ↥R) : G) ∈ centralizer (L : Set G) := by
-      have := (act_eq_one_iff (hRN (a⁻¹ * b).2)).1 (by rw [← hf]; exact h2)
+      have := (StandardType.normalizerMonoidHom_eq_one_iff (hRN (a⁻¹ * b).2)).1 (by rw [← hf]; exact h2)
       exact this
     have h4 : ((a⁻¹ * b : ↥R) : G) ∈ R ⊓ centralizer (L : Set G) := ⟨(a⁻¹ * b).2, h3⟩
     rw [hRD, Subgroup.mem_bot] at h4

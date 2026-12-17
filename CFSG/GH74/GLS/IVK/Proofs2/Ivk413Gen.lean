@@ -6,6 +6,7 @@ import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvShape
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,14 +39,10 @@ theorem centralizer_inf_eq_map {z : H} (hz : z ∈ K) :
   (Subgroup.equivMapOfInjective _ K.subtype K.subtype_injective).trans
     (MulEquiv.subgroupCongr (centralizer_inf_eq_map K hz).symm)
 
-theorem layer_map_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.layer A).map e.toMonoidHom = CFSG.layer B :=
-  CFSG.WholeGroup.layer_map_mulEquiv e
-
 theorem layer_centralizer_inf {z : H} (hz : z ∈ K) :
     (layer ↥(centralizer ({z} : Set H) ⊓ K)).map (centralizer ({z} : Set H) ⊓ K).subtype =
       (IVK.Ez (⟨z, hz⟩ : ↥K)).map K.subtype := by
-  have h := layer_map_mulEquiv' (eqCK K hz)
+  have h := Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer (eqCK K hz)
   rw [← h, IVK.Ez, Subgroup.map_map, Subgroup.map_map]
   rfl
 
@@ -66,33 +63,11 @@ section PCoreOf
 
 variable {G : Type*} [Group G]
 
-theorem pPrimeCoreOf_map_injective {A B : Type*} [Group A] [Group B] (f : A →* B)
-    (hf : Function.Injective f) (X : Subgroup A) :
-    pPrimeCoreOf 2 (X.map f) = (pPrimeCoreOf 2 X).map f := by
-  let e : ↥X ≃* ↥(X.map f) := Subgroup.equivMapOfInjective X f hf
-  have h1 := pPrimeCore_map_iso 2 e
-  unfold pPrimeCoreOf
-  rw [← h1, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-theorem le_pPrimeCoreOf_of_normal_odd {X N : Subgroup G} (hNX : N ≤ X)
-    (hn : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hodd : Odd (Nat.card N)) :
-    N ≤ pPrimeCoreOf 2 X := by
-  have hnorm : (N.subgroupOf X).Normal := ⟨fun a ha g => by
-    rw [mem_subgroupOf] at ha ⊢
-    simpa using hn g g.2 a ha⟩
-  have hcop : Nat.Coprime 2 (Nat.card (N.subgroupOf X)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNX).toEquiv]
-    exact Nat.coprime_two_left.2 hodd
-  have hle := le_pPrimeCore_of_normal_coprime hnorm hcop
-  intro n hn'
-  exact ⟨⟨n, hNX hn'⟩, hle (by rw [mem_subgroupOf]; exact hn'), rfl⟩
-
 theorem conj_mem_pPrimeCoreOf [Finite G] {X : Subgroup G} {c : G}
     (hc : ∀ x ∈ X, c * x * c⁻¹ ∈ X) (hc' : ∀ x ∈ X, c⁻¹ * x * c ∈ X) {y : G}
     (hy : y ∈ pPrimeCoreOf 2 X) : c * y * c⁻¹ ∈ pPrimeCoreOf 2 X := by
   have hle : ((pPrimeCoreOf 2 X).map (MulAut.conj c).toMonoidHom) ≤ pPrimeCoreOf 2 X := by
-    refine le_pPrimeCoreOf_of_normal_odd ?_ ?_ ?_
+    refine SP.Local.fitK2_le_pPrimeCoreOf ?_ ?_ ?_
     · rintro _ ⟨w, hw, rfl⟩
       exact hc w (pPrimeCoreOf_le X hw)
     · rintro x hx _ ⟨w, hw, rfl⟩
@@ -106,13 +81,6 @@ theorem conj_mem_pPrimeCoreOf [Finite G] {X : Subgroup G} {c : G}
     · rw [Subgroup.card_map_of_injective (MulAut.conj c).injective]
       exact odd_card_pPrimeCoreOf X
   exact hle ⟨y, hy, rfl⟩
-
-theorem eq_one_of_sq_eq_one_of_odd {n : G} (h : n * n = 1) (hodd : Odd (orderOf n)) : n = 1 := by
-  have hdvd : orderOf n ∣ 2 := orderOf_dvd_of_pow_eq_one (by simpa [sq] using h)
-  rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h1 | h1
-  · exact orderOf_eq_one_iff.1 h1
-  · rw [h1] at hodd
-    exact absurd hodd (by decide)
 
 end PCoreOf
 
@@ -144,8 +112,8 @@ theorem pPrimeCore_shape_eq_bot (S : Shape Y F₁ F₂)
     (hodd₁ : Odd (Nat.card F₁)) (h3₁ : 3 ≤ Nat.card F₁)
     (hodd₂ : Odd (Nat.card F₂)) (h3₂ : 3 ≤ Nat.card F₂) :
     pPrimeCore 2 Y = ⊥ := by
-  have := normal_I₁ S
-  have := normal_I₂ S
+  have := Shape.normal₁ S
+  have := Shape.normal₂ S
   rw [pPrimeCore_eq_bot_iff]
   intro N hN hcop
   have hNodd : Odd (Nat.card N) := Nat.coprime_two_left.1 hcop
@@ -236,7 +204,7 @@ theorem pPrimeCore_shape_eq_bot (S : Shape Y F₁ F₂)
       _ = a * (a * b) * b := by rw [← S.comm a ha b hb]
       _ = (a * a) * (b * b) := by group
       _ = 1 := by rw [haa, hbb, one_mul]
-  exact eq_one_of_sq_eq_one_of_odd hnn (hord n hn)
+  exact eq_one_of_odd_orderOf_of_mul_self hnn (hord n hn)
 
 end ShapeCore
 

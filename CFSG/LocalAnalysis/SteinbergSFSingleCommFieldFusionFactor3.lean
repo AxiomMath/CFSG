@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommFieldFusionBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -53,7 +54,7 @@ theorem sixFF_ff8_factor3 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ 
       rw [hw1, one_mul]
       exact hu
     · intro u hu
-      exact ⟨FullCenterTorus.ZP_le_Fi hFC i.swap (pull_mono φ (rootU_le_center i) hu),
+      exact ⟨FullCenterTorus.ZP_le_Fi hFC i.swap (pull_mono φ (OneAxisRadical.rootU_le_center i) hu),
         FullCenterTorus.U_le_W hFC i hu⟩
   have hF : ∃ c : G → K, ScalarLayer μ (F φ t) (F φ t ⊓ D φ t i.swap) c := by
     refine ScalarLayer.of_sup (Y := Wk φ t i) (cY := fun x => c₁ (t⁻¹ * (x⁻¹ * t * x)))
@@ -62,7 +63,7 @@ theorem sixFF_ff8_factor3 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ 
     · have hx' : x ∈ Wk φ t i ⊔ Wk φ t i.swap := by
         rw [← RootStandard.F_eq_W_sup_W hFC i]
         exact hx
-      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute (fun x hx y hy =>
+      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm (fun x hx y hy =>
         hFcomm x (FullCenterTorus.W_le_F i hx) y (FullCenterTorus.W_le_F i.swap hy))).mp hx'
       exact ⟨b, FullCenterTorus.W_le_Fi hFC i.swap hb, a, ha,
         hFcomm a (FullCenterTorus.W_le_F i ha) b (FullCenterTorus.W_le_F i.swap hb)⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25Y3
 public import CFSG.ClassicalInvolution.Asc77.AscC25Y2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -22,42 +23,6 @@ section Four
 
 variable {G : Type} [Group G]
 
-theorem mem_closure_pair {a z : G} (ha2 : a * a = 1) (hz2 : z * z = 1) (haz : a * z = z * a)
-    {b : G} (hb : b ∈ Subgroup.closure ({a, z} : Set G)) :
-    b = 1 ∨ b = a ∨ b = z ∨ b = a * z := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2
-  have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz2
-  have h1 : z * a = a * z := haz.symm
-  have h2 : a * (a * z) = z := by rw [← mul_assoc, ha2, one_mul]
-  have h5 : (a * z) * z = a := by rw [mul_assoc, hz2, mul_one]
-  have h3 : z * (a * z) = a := by
-    calc z * (a * z) = (z * a) * z := (mul_assoc z a z).symm
-      _ = (a * z) * z := by rw [h1]
-      _ = a := h5
-  have h4 : (a * z) * a = z := by rw [haz, mul_assoc, ha2, mul_one]
-  have h6 : (a * z) * (a * z) = 1 := by
-    calc (a * z) * (a * z) = a * (z * a) * z := by group
-      _ = a * (a * z) * z := by rw [h1]
-      _ = (a * a) * (z * z) := by group
-      _ = 1 := by rw [ha2, hz2, one_mul]
-  induction hb using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | hx
-    · exact Or.inr (Or.inl rfl)
-    · rw [Set.mem_singleton_iff] at hx
-      exact Or.inr (Or.inr (Or.inl hx))
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with hx | hx | hx | hx <;> rcases hy with hy | hy | hy | hy <;> rw [hx, hy] <;>
-      simp [ha2, hz2, h1, h2, h3, h4, h5, h6]
-  | inv x _ hx =>
-    rcases hx with hx | hx | hx | hx <;> rw [hx]
-    · simp
-    · simp [hai]
-    · simp [hzi]
-    · right; right; right
-      rw [mul_inv_rev, hai, hzi, h1]
-
 theorem eq_four_of_card_le_four [Finite G] {A : Subgroup G} {a z : G}
     (hcard : Nat.card A ≤ 4) (ha2 : a * a = 1) (hz2 : z * z = 1) (ha1 : a ≠ 1) (hz1 : z ≠ 1)
     (haz : a ≠ z) (hcomm : a * z = z * a) (haA : a ∈ A) (hzA : z ∈ A) :
@@ -75,7 +40,7 @@ theorem eq_four_of_card_le_four [Finite G] {A : Subgroup G} {a z : G}
   have heq := Subgroup.eq_of_le_of_card_ge hle (by rw [hc]; exact hcard)
   intro b hb
   rw [← heq] at hb
-  exact mem_closure_pair ha2 hz2 hcomm hb
+  exact mem_closure_pair_of_comm ha2 hz2 hcomm hb
 
 end Four
 

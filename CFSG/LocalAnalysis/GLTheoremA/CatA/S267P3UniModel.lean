@@ -271,13 +271,6 @@ theorem exists_norm_one_sq_ne_one (hK : Nat.card K = (p ^ f) ^ 2) (hq : 3 ≤ p 
     zify [h4, (by omega : 1 ≤ p ^ f)] at h3
     nlinarith
 
-theorem exists_norm_eq_of_fixed (hK : Nat.card K = (p ^ f) ^ 2) {c : K}
-    (hc : unitaryInvolution K p f c = c) (hc0 : c ≠ 0) :
-    ∃ b : K, unitaryInvolution K p f b * b = c := by
-  obtain ⟨b, hb⟩ := CFSG.LocalAnalysis.UniquenessCase.UCK.Insp.exists_norm_eq hK
-    (by rw [← unitaryInvolution_apply]; exact hc) hc0
-  exact ⟨b, by rw [unitaryInvolution_apply]; exact hb⟩
-
 end Field
 
 section Model
@@ -313,7 +306,7 @@ theorem isQuasisimple_suOn (hK : Nat.card K = (p ^ f) ^ 2) (h5 : 5 ≤ p ^ f) {�
   have h' : CFSG.Open.IsQuasisimple
       (CFSG.ClassicalInvolution.Phan.Su K p f (Fintype.card ι)) :=
     ⟨Group.isPerfect_def.1 h.1, h.2.1⟩
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     (suOnEquiv (Fintype.equivFin ι)) h'
 
 theorem noThree_uniData (hK : Nat.card K = (p ^ f) ^ 2) (ν : Type) [Fintype ν]

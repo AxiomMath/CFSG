@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.T2KR.Fus613Basis
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -12,11 +14,6 @@ open scoped commutatorElement
 open MData (QM)
 
 variable {G : Type} [Group G] [Finite G] {L M : Subgroup G} {n : ℕ}
-
-theorem card_SL2_of_card_four {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = 60 := by
-  rw [Matrix.card_SL_field, hF, Fin.prod_univ_two]
-  norm_num
 
 section Counts
 
@@ -34,7 +31,7 @@ theorem Cfg.card_L : Nat.card ↥L = 960 := by
   have hV : Nat.card (H.D.φ.ker) = 16 := by
     rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (blockU_le L)).toEquiv]
     exact c.card_V
-  rw [hrange, Subgroup.card_top, card_SL2_of_card_four hF, hV] at h1
+  rw [hrange, Subgroup.card_top, card_sl2_of_card_four hF, hV] at h1
   omega
 
 include c in
@@ -149,7 +146,7 @@ theorem Cfg.isTv_of_mem_N0 (bs : Basis H r b e₁ e₂ ω) {m : G} (hm : m ∈ T
     have h2 : (q ^ 2 ^ k - 1) • e₁ = 0 := by
       rw [sub_smul, ← this, one_smul, sub_self]
     have h3 : q ^ 2 ^ k = 1 := sub_eq_zero.1 ((smul_eq_zero.1 h2).resolve_right bs.e₁_ne)
-    exact eq_one_of_pow_two_pow_eq_one h3
+    exact eq_one_of_pow_two_pow h3
   subst hq1
   refine ⟨p, ?_, ?_⟩
   · rw [h1, one_smul]

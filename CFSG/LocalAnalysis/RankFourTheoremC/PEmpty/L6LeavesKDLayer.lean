@@ -24,9 +24,6 @@ theorem exists_component_of_cores {X : Type} [Group X] [Finite X] [Nontrivial X]
   apply hF
   rw [generalizedFitting.eq_sup, hL, sup_bot_eq, fitting_eq_bot_of_cores h2 hodd]
 
-theorem layer_normal_of_group (X : Type) [Group X] : (layer X).Normal :=
-  @Subgroup.normal_of_characteristic X _ (layer X) (LocalCores.layer_characteristic (G := X))
-
 theorem center_component_eq_bot {X : Type} [Group X] [Finite X]
     (h2 : pCore 2 X = ⊥) (hodd : oddCore X = ⊥) {K : Subgroup X} (hK : IsComponent K) :
     Subgroup.center ↥K = ⊥ := by

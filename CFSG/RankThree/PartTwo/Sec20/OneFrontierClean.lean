@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec20.Item204OneProof
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.Background.B6Sections
+import CFSG.Shared.RankThree.PartTwo.Sec20.OneTools
 
 public section
 

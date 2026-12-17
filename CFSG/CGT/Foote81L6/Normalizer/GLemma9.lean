@@ -234,7 +234,7 @@ theorem fix_of_sym_four {Q : Sylow 2 ↥(normalizer (F : Set G))}
   intro g hg v hv
   have hvZ : (v : G) ∈ D.A ⊔ (zpowers D.b₀ ⊔ zpowers D.b₁) := by
     refine sup_le le_sup_left (zpowers_le.2 ?_) hv
-    exact mem_sup_right (mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _)))
+    exact Subgroup.mem_sup_right (mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _)))
   obtain ⟨h0, h1⟩ := (fix_iff_mem_Z D hF hd₀ hd₀F hd₁ hd₁F v).2 hvZ
   refine hfix' g hg v ((fix_mul_iff hV htv₀ htv₁ hd₁1 hb hcomm₀₁ v).2 ⟨h0, h1⟩) ?_
   rw [ρ_π_eq_self_iff, hu₀c v hv, mul_inv_cancel_right]

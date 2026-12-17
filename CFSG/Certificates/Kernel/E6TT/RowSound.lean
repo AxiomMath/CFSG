@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.E6TT.Row
 public import CFSG.Certificates.Kernel.E6TT.WeylSound
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoTableTRank
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoTableTCoset
+import CFSG.RankThree.Lattice.SteinbergBIE6EvenRoots
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,28 +18,9 @@ open Certificates.Data.E6TableT (Vec dot iform cartan roots reps classes kerRoot
 open Certificates.Data.E6TableTTwo (cosetW orbitLen inOrbit rankOf)
 open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.AlgebraicGroups CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Timmesfeld.LangTorus (twistInner compRank componentOrbitLength)
-open CFSG.StandardType.TablePThreeKG (classSet E6Admissible repZ vecZ bList act_bList_ofFn
-  e6Two_classes_facts)
+open CFSG.StandardType.TablePThreeKG (classSet E6Admissible repZ vecZ bList act_bList_ofFn)
 
 local notation "ip" => CFSG.LieType.Steinberg.Adjoint.iform (τ := Tag.E6)
-
-theorem rho_sum (ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ)) (hadd : ∀ x y, ρ (x + y) = ρ x + ρ y)
-    (x : Fin Tag.E6.rank → ℤ) : ρ x = ∑ i, x i • ρ (Pi.single i 1) := by
-  let ρA : (Fin Tag.E6.rank → ℤ) ≃+ (Fin Tag.E6.rank → ℤ) :=
-    { toFun := ρ, invFun := ρ.symm, left_inv := ρ.left_inv, right_inv := ρ.right_inv,
-      map_add' := hadd }
-  have hx : x = ∑ i, x i • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) := by
-    funext j
-    rw [Finset.sum_apply, Finset.sum_eq_single j]
-    · simp
-    · intro b _ hbj
-      simp [Pi.single_eq_of_ne (Ne.symm hbj)]
-    · intro hj
-      exact absurd (Finset.mem_univ j) hj
-  conv_lhs => rw [hx]
-  change ρA (∑ i, x i • (Pi.single i 1)) = ∑ i, x i • ρA (Pi.single i 1)
-  rw [map_sum]
-  exact Finset.sum_congr rfl fun i _ => map_zsmul ρA (x i) (Pi.single i 1)
 
 theorem ip_sum_sum (a c : Fin Tag.E6.rank → ℤ) (u w : Fin Tag.E6.rank → (Fin Tag.E6.rank → ℤ)) :
     ip (∑ i, a i • u i) (∑ j, c j • w j) = ∑ i, ∑ j, a i * c j * ip (u i) (w j) := by
@@ -84,10 +68,6 @@ theorem chi_rho (k : Fin 5) (ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ))
         exact Finset.sum_congr rfl fun m _ => by ring
     _ = 2 * (((x i : ℤ) : ZMod 3) * repZ k i) := by rw [h]; ring
 
-theorem emod3_iff (z : ℤ) : (z % 3 == 0) = true ↔ ((z : ZMod 3) = 0) := by
-  rw [beq_iff_eq, ZMod.intCast_zmod_eq_zero_iff_dvd, Int.dvd_iff_emod_eq_zero]
-  norm_num
-
 theorem ofFn_mem_ker (k : Fin 5) (γ : Fin Tag.E6.rank → ℤ) :
     List.ofFn γ ∈ kerRoots (reps.getD k []) ↔ IsRoot Tag.E6 γ ∧ chiK k γ = 0 := by
   rw [kerRoots, kerRootsOf, List.mem_filter, ← CFSG.StandardType.TablePThreeKG.isRoot_iff_mem_roots, emod3_iff, dot_ofFnE]
@@ -120,11 +100,6 @@ theorem exists_ip_ne {S : Set (Fin Tag.E6.rank → ℤ)} {z y : Fin Tag.E6.rank 
     have e : ip z (-a) = ip z ((-1 : ℤ) • a) := by rw [neg_one_smul]
     rw [e, CFSG.LieType.Steinberg.Adjoint.iform_smul_right, ha, mul_zero]
 
-theorem ip_self_root {γ : Fin Tag.E6.rank → ℤ} (h : IsRoot Tag.E6 γ) : ip γ γ = 2 := by
-  obtain ⟨j, hj⟩ := CFSG.LieType.Steinberg.Adjoint.iform_self_of_isRoot h
-  rw [hj]
-  simp [CFSG.Blueprint.Chevalley.Tag.symmetrizer]
-
 theorem meet_of_mem {l : List Vec} (hroot : ∀ x ∈ l, x ∈ roots ()) {H : List Nat}
     {O : List (List Nat)} (hc : classK l H O = true) {x : Vec} (hx : x ∈ l) (h6 : x.length = 6) :
     meetK H x = true := by
@@ -137,7 +112,7 @@ theorem meet_of_mem {l : List Vec} (hroot : ∀ x ∈ l, x ∈ roots ()) {H : Li
   have hr : IsRoot Tag.E6 (toV x) := by
     rw [CFSG.StandardType.TablePThreeKG.isRoot_iff_mem_roots, ofFn_toV h6]
     exact hroot x hx
-  obtain ⟨_, ⟨δ, hδ, rfl⟩, hne⟩ := exists_ip_ne hmem (by rw [ip_self_root hr]; decide)
+  obtain ⟨_, ⟨δ, hδ, rfl⟩, hne⟩ := exists_ip_ne hmem (by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hr]; decide)
   unfold meetK
   refine List.any_eq_true.2 ⟨δ, hδ, ?_⟩
   rw [iform_eq_ip h6 (hΔ6 δ hδ)]
@@ -147,12 +122,12 @@ theorem mem_of_meet (k : Fin 5) {l : List Vec} (hl : l ∈ classes (reps.getD k 
     {O : List (List Nat)} (hc : classK l H O = true) {x : Vec}
     (hx : x ∈ kerRoots (reps.getD k [])) (h : meetK H x = true) : x ∈ l := by
   obtain ⟨hΔl, -, -, -⟩ := classK_spec hc
-  obtain ⟨-, hlen, -, -, hclos⟩ := (e6Two_classes_facts k).1 l hl
+  obtain ⟨-, hlen, -, -, hclos⟩ := (StandardType.TablePThreeKG.classes_facts k).1 l hl
   obtain ⟨δ, hδ, hne⟩ := List.any_eq_true.1 h
   have hδl := hΔl δ hδ
   have hx6 : x.length = 6 := by
-    obtain ⟨l', hl', hxl'⟩ := (e6Two_classes_facts k).2 x hx
-    exact ((e6Two_classes_facts k).1 l' hl').2.1 x hxl'
+    obtain ⟨l', hl', hxl'⟩ := (StandardType.TablePThreeKG.classes_facts k).2 x hx
+    exact ((StandardType.TablePThreeKG.classes_facts k).1 l' hl').2.1 x hxl'
   refine hclos δ hδl x hx ?_
   rw [iform_eq_ip (hlen δ hδl) hx6, CFSG.LieType.Steinberg.Adjoint.iform_comm,
     ← iform_eq_ip hx6 (hlen δ hδl)]
@@ -166,7 +141,7 @@ theorem idxK_spec (x : Vec) : ∀ (Hs : List (List Nat)) (i : Nat),
     exact ⟨le_rfl, fun h => absurd h (by simp)⟩
   | H :: Hs, i => by
     have e : idxK x (H :: Hs) i = if meetK H x = true then i else idxK x Hs (i + 1) :=
-      nIf_eqE _ _ _
+      nIf_eq _ _ _
     rw [e]
     by_cases hm : meetK H x = true
     · rw [ite_eq_left hm]
@@ -186,7 +161,7 @@ theorem act_toV (ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ)) (hadd : ∀ x y, ρ 
 
 theorem class_ker (k : Fin 5) {l : List Vec} (hl : l ∈ classes (reps.getD k [])) {x : Vec}
     (hx : x ∈ l) : x ∈ kerRoots (reps.getD k []) ∧ x.length = 6 :=
-  ⟨((e6Two_classes_facts k).1 l hl).2.2.2.1 x hx, ((e6Two_classes_facts k).1 l hl).2.1 x hx⟩
+  ⟨((StandardType.TablePThreeKG.classes_facts k).1 l hl).2.2.2.1 x hx, ((StandardType.TablePThreeKG.classes_facts k).1 l hl).2.1 x hx⟩
 
 theorem classSub (k : Fin 5) (ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ))
     (hadd : ∀ x y, ρ (x + y) = ρ x + ρ y) (hroot : ∀ γ, IsRoot Tag.E6 γ → IsRoot Tag.E6 (ρ γ))
@@ -198,7 +173,7 @@ theorem classSub (k : Fin 5) (ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ))
     ∀ x ∈ l, act (bList fun i => ρ (Pi.single i 1)) x ∈ l' := by
   set b := bList fun i => ρ (Pi.single i 1) with hb
   obtain ⟨hΔl, hlin, -, -⟩ := classK_spec hc
-  obtain ⟨-, -, -, -, hclos'⟩ := (e6Two_classes_facts k).1 l' hl'
+  obtain ⟨-, -, -, -, hclos'⟩ := (StandardType.TablePThreeKG.classes_facts k).1 l' hl'
   have hΔ6 : ∀ δ ∈ dK H, δ.length = 6 := length_of_mem_vecs _ _
   have hiso := ip_rho ρ hadd (fun i j => hadm.2.1 i j)
   have hkerI : ∀ x ∈ l, act b x ∈ kerRoots (reps.getD k []) := by
@@ -211,7 +186,7 @@ theorem classSub (k : Fin 5) (ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ))
     intro x hx y hy
     have hx6 := (class_ker k hl hx).2
     have hy6 := (class_ker k hl hy).2
-    rw [act_toV ρ hadd hx6, act_toV ρ hadd hy6, iform_eq_ip (length_ofFn6 _) (length_ofFn6 _),
+    rw [act_toV ρ hadd hx6, act_toV ρ hadd hy6, iform_eq_ip (StandardType.TablePThreeKG.length_ofFn_six _) (StandardType.TablePThreeKG.length_ofFn_six _),
       toV_ofFn, toV_ofFn, hiso, ← iform_eq_ip hx6 hy6]
   have hstep : ∀ x ∈ l, ∀ y ∈ l, act b x ∈ l' → iform x y ≠ 0 → act b y ∈ l' := by
     intro x hx y hy hxl' hne
@@ -263,13 +238,13 @@ theorem classSub (k : Fin 5) (ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ))
   have hrx : IsRoot Tag.E6 (ρ (toV x)) :=
     hroot _ ((ofFn_mem_ker k _).1 (by rw [ofFn_toV hx6]; exact hxK)).1
   obtain ⟨_, ⟨_, ⟨δ, hδ, rfl⟩, rfl⟩, hne⟩ :=
-    exists_ip_ne hmemρ (by rw [ip_self_root hrx]; decide)
+    exists_ip_ne hmemρ (by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hrx]; decide)
   obtain ⟨t, ht, rfl⟩ := List.getElem_of_mem (hδ : δ ∈ dK H)
   have hδl' := hsimple t ht
   rw [List.getD_eq_getElem _ _ ht] at hδl'
   have hδ6 := hΔ6 _ (List.getElem_mem ht)
   refine hclos' _ hδl' _ (hkerI x hx) ?_
-  rw [act_toV ρ hadd hδ6, act_toV ρ hadd hx6, iform_eq_ip (length_ofFn6 _) (length_ofFn6 _),
+  rw [act_toV ρ hadd hδ6, act_toV ρ hadd hx6, iform_eq_ip (StandardType.TablePThreeKG.length_ofFn_six _) (StandardType.TablePThreeKG.length_ofFn_six _),
     toV_ofFn, toV_ofFn, CFSG.LieType.Steinberg.Adjoint.iform_comm]
   exact hne
 
@@ -346,9 +321,6 @@ theorem eq_of_le_permK {n : ℕ} (p : Fin n → Fin n) (a : Fin n → ℕ)
   have hAeq : a ((p^[0]) i) = a ((p^[1]) i) := le_antisymm (hmono 0) (h16.trans_eq h60)
   simpa using hAeq
 
-theorem classSet_finiteK (l : List Vec) : (classSet l).Finite :=
-  (List.finite_toSet l).preimage (List.ofFn_injective.injOn)
-
 theorem classes_len_leK (k : Fin 5) : (classes (reps.getD k [])).length ≤ 3 := by
   have hmem : (classes (reps.getD k [])).map List.length ∈
       (List.range 5).map (fun k => (classes (reps.getD k [])).map List.length) :=
@@ -407,11 +379,11 @@ theorem classPermK (k : Fin 5) (ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ)) (π :
           = (ρ '' classSet (cl.getD i.val [])).ncard :=
             (Set.ncard_image_of_injective _ ρ.injective).symm
         _ ≤ (classSet (cl.getD (p i).val [])).ncard :=
-            Set.ncard_le_ncard (hsub_image i) (classSet_finiteK _))
+            Set.ncard_le_ncard (hsub_image i) (StandardType.TablePThreeKG.finite_classSet _))
   have himage : ∀ i : Fin cl.length, ρ '' classSet (cl.getD i.val []) =
       classSet (cl.getD (p i).val []) := by
     intro i
-    refine Set.eq_of_subset_of_ncard_le (hsub_image i) ?_ (classSet_finiteK _)
+    refine Set.eq_of_subset_of_ncard_le (hsub_image i) ?_ (StandardType.TablePThreeKG.finite_classSet _)
     rw [← hcard_all i, Set.ncard_image_of_injective _ ρ.injective]
   let jj : Fin cl.length := ⟨j, hj⟩
   have hiter : ∀ m : ℕ, (ρ : (Fin Tag.E6.rank → ℤ) → (Fin Tag.E6.rank → ℤ))^[m] ''

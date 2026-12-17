@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGF4A3ReflectionPairData
 public import CFSG.LocalAnalysis.StandardType.GGF4OrigRep
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -112,13 +114,13 @@ theorem classifyA3 {R : F4Rep W} {a : Fin 3 → W} (ha : ∀ i, R.IsRefl (a i))
   obtain ⟨g1, T, hT, e1⟩ := R.stage1_conj (ha 1)
   have o01' : orderOf (g1 * a 0 * g1⁻¹ * R.s T) = 3 := by
     rw [← e1, show g1 * a 0 * g1⁻¹ * (g1 * a 1 * g1⁻¹) = g1 * (a 0 * a 1) * g1⁻¹ by
-      group, F4Rep.orderOf_conj_eq, o01]
+      group, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, o01]
   have o12' : orderOf (R.s T * (g1 * a 2 * g1⁻¹)) = 3 := by
     rw [← e1, show g1 * a 1 * g1⁻¹ * (g1 * a 2 * g1⁻¹) = g1 * (a 1 * a 2) * g1⁻¹ by
-      group, F4Rep.orderOf_conj_eq, o12]
+      group, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, o12]
   have o02' : orderOf (g1 * a 0 * g1⁻¹ * (g1 * a 2 * g1⁻¹)) = 2 := by
     rw [show g1 * a 0 * g1⁻¹ * (g1 * a 2 * g1⁻¹) = g1 * (a 0 * a 2) * g1⁻¹ by
-      group, F4Rep.orderOf_conj_eq, o02]
+      group, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, o02]
   rcases hT with rfl | rfl
   · obtain ⟨g2, c0, c1, c2⟩ :=
       stage2A1_conj (R := R) (ha 0 |>.conj g1) (ha 2 |>.conj g1) o01' o12' o02'

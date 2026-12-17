@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Tim79aCase1End
 public import CFSG.RankThree.GF2n.Tim79aCentralizer
 public import CFSG.RankThree.GF2n.Tim79aIdentNormalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -79,7 +81,7 @@ theorem exists_xOf_mul_cPbar (hc : MinCex M V Q P H) (hX : xOf V H ⊔ cPbar V H
   have hxs : x ∈ xOf V H ⊔ cPbar V H P := by
     rw [hX]
     exact hc.PleH hx
-  exact exists_mul_of_mem_sup hle hxs
+  exact exists_mul_of_sup hle hxs
 
 theorem sq_mem_wOf_of_mul_self_eq_one (hc : MinCex M V Q P H) {x y c : G} (hy : y ∈ xOf V H)
     (hcC : c ∈ cPbar V H P) (hxyc : x = y * c) (hxx : x * x = 1) : y * y ∈ wOf V H := by
@@ -211,11 +213,11 @@ theorem mem_P_of_commute_of_dec (hc : MinCex M V Q P H) {g : G}
   intro v hv hvW w hw hvw
   have hBN : conjSubgroup g V ⊓ wOf V H ≤
       Subgroup.normalizer ((P ⊓ wOf V H : Subgroup G) : Set G) :=
-    le_normalizer_of_comm fun x hx y hy => hc.wOf_isElemAbelian.comm hx.2 hy.2
+    shift_le_normalizer_of_comm fun x hx y hy => hc.wOf_isElemAbelian.comm hx.2 hy.2
   have hw' : w ∈ (P ⊓ wOf V H) ⊔ (conjSubgroup g V ⊓ wOf V H) := by
     rw [hdec]
     exact hw
-  obtain ⟨e, he, b, hb, rfl⟩ := exists_mul_of_mem_sup hBN hw'
+  obtain ⟨e, he, b, hb, rfl⟩ := exists_mul_of_sup hBN hw'
   have heP : e ∈ P := (Subgroup.mem_inf.mp he).1
   have hve : v * e = e * v := hc.commute_of_mem_P heP hv
   have hvb : v * b = b * v := by
@@ -252,7 +254,7 @@ theorem sq_mem_wOf_of_pCap_le (hc : MinCex M V Q P H) (hPW : P ⊓ wOf V H ≤ V
   obtain ⟨k, hk⟩ := hc.isPGroup_P ⟨x, hxP⟩
   have hxk : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
   have hcent := Tim78.tim78_2_1 hc.wOf_isElemAbelian.1
-    (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hc.wOf_isElemAbelian)
+    (Quasithin.G92.isPGroup_two_of_elem hc.wOf_isElemAbelian)
     (H_le_normalizer_wOf V H (hc.PleH hxP)) ⟨k, hxk⟩ hC
   have hxC : x ∈ cPbar V H P := by
     rw [hc.cPbar_eq_inf_centralizer]

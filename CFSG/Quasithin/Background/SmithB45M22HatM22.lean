@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Outer
+import Certificates.Kernel.SporSch.Mathieu.M22Facts
 
 public section
 
@@ -9,8 +10,6 @@ namespace CFSG.Quasithin.HatM22
 open CFSG.Sporadic.Schreier CFSG.Sporadic.Mathieu CFSG.Blueprint CFSG.Certificates
 open CFSG.Sporadic.Th CFSG.Sporadic.Schreier.Native
 open CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem m22gA_mem : m22gA ∈ NativeSporadic.M22 := m22a.2
 
 theorem m22gB_mem : m22gB ∈ NativeSporadic.M22 := m22b.2
 
@@ -27,7 +26,7 @@ theorem m22_inv_conj
     ∃ c ∈ NativeSporadic.M22, u = c * m22gA * c⁻¹ := by
   have hn : (22 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m22Certificate := m22Certificate_check
-  obtain ⟨hok, -, -⟩ := m22_oddcore_cover
+  obtain ⟨hok, -, -⟩ := CertificateChecks.KernelSporSch.M22OC.cover
   obtain ⟨hr1, hro1, -, -, -⟩ := m22_rep_data1
   have hA : m22gA ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
   have hB : m22gB ∈ m22Certificate.originalSubgroup := m22_gens_mem _ (by simp)
@@ -232,6 +231,6 @@ theorem m22_outer_eq_conj
     ∃ g ∈ NativeSporadic.M22, ∀ h : ↥NativeSporadic.M22,
       (α h : Equiv.Perm (Fin 22)) = g * m22Delta * h * (g * m22Delta)⁻¹ :=
   exists_eq_conj_of_outer NativeSporadic.M22 m22Delta m22_delta_normalizes m22_delta_sq
-    m22_center_eq_bot' m22_delta_outer m22_mulAut_card α hα
+    H13.J4.center_M22 m22_delta_outer m22_mulAut_card α hα
 
 end CFSG.Quasithin.HatM22

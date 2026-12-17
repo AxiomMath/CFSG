@@ -4,6 +4,7 @@ public import CFSG.GF2Type.SmithTypeE.L6Ident.StabOrbit
 public import CFSG.GF2Type.SmithTypeE.L6.Compat
 public import CFSG.GF2Type.SmithTypeE.E6Order
 public import CFSG.LargeExtraspecial.S14SMHLevi
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,27 +41,6 @@ theorem card_stabilizer_T6 (k : Fin 1953) :
 end T6Card
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_eq_two_of_isPGroup {K : Type} [Group K] [Finite K] [IsSimpleGroup K]
-    (hp : IsPGroup 2 K) : Nat.card K = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent K := hp.isNilpotent
-  let : CommGroup K := instCommGroupOfIsSimpleGroupOfIsNilpotent
-  have hpr : (Nat.card K).Prime := IsSimpleGroup.prime_card
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := 2)).mp hp
-  rw [hn] at hpr ⊢
-  rcases n with _ | n
-  · exact absurd hpr (by norm_num)
-  · rcases n with _ | n
-    · rfl
-    · exfalso
-      have hd : 2 ∣ 2 ^ (n + 1 + 1) := dvd_pow_self 2 (by omega)
-      rcases hpr.eq_one_or_self_of_dvd 2 hd with h | h
-      · norm_num at h
-      · have : 4 ≤ 2 ^ (n + 1 + 1) := by
-          calc 4 = 2 ^ 2 := by norm_num
-            _ ≤ 2 ^ (n + 1 + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-        omega
 
 theorem toMbar_injective_of_simple (S : Setting G) (hw : S.width = 10)
     (hU : Nonempty (Mbar0 S ≃* PSL(6, ZMod 2))) {K : Subgroup G} (hKM : K ≤ S.M)

@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Background.F6NQShapes
 public import CFSG.Quasithin.Recognition.M12AmalFacts
 public import CFSG.Quasithin.Recognition.F112RShapes
 public import CFSG.Quasithin.Recognition.M12AmalClass
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,16 +19,8 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.M12Amal CFSG.Sporadic.Bridge
 
 namespace F6
 
-theorem IsExtensionOf.of_mulEquiv {X Y A N : Type*} [Group X] [Group Y] [Group A] [Group N]
-    (e : X ≃* Y) (h : IsExtensionOf Y A N) : IsExtensionOf X A N := by
-  obtain ⟨φ, hφ, ⟨eN⟩⟩ := h
-  refine ⟨φ.comp e.toMonoidHom, hφ.comp e.surjective, ⟨?_⟩⟩
-  have hker : (φ.comp e.toMonoidHom).ker.map e.toMonoidHom = φ.ker := by
-    rw [← MonoidHom.comap_ker, Subgroup.map_comap_eq_self_of_surjective e.surjective]
-  exact ((e.subgroupMap _).trans (MulEquiv.subgroupCongr hker)).trans eN
-
 instance isKleinFour_z2_sq : IsKleinFour (Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) :=
-  isKleinFour_of_card_four_of_mul_self (by rw [Nat.card_eq_fintype_card]; rfl) (by decide)
+  ABGTheoremB.isKleinFour_of_card_four' (by rw [Nat.card_eq_fintype_card]; rfl) (by decide)
 
 namespace M12Shape
 
@@ -110,8 +106,6 @@ theorem sq_mem_N {t : M12G} (ht : t ∈ m12Data.T) : t * t ∈ N := by
   obtain ⟨i, rfl⟩ := (m12Data.mem_T_iff t).mp ht
   exact mem_N_of_reprG (reprG_mul (reprG_tel i i.2) (reprG_tel i i.2)) (T_sq_chk i i.2)
 
-theorem card_T : Nat.card ↥m12Data.T = 64 := m12_card_T
-
 theorem T_shape : IsExtensionOf ↥m12Data.T (Multiplicative (ZMod 2) × Multiplicative (ZMod 2))
     (Multiplicative (ZMod 4) × Multiplicative (ZMod 4)) := by
   have := normal_subgroupOf_T
@@ -120,10 +114,10 @@ theorem T_shape : IsExtensionOf ↥m12Data.T (Multiplicative (ZMod 2) × Multipl
     rw [hN', Nat.card_congr (Subgroup.subgroupOfEquivOfLe N_le_T).toEquiv, card_N]
   have hQ4 : Nat.card (↥m12Data.T ⧸ N') = 4 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup N'
-    rw [card_T, hN'card] at h1
+    rw [CFSG.Quasithin.M12Amal.m12_card_T, hN'card] at h1
     omega
   have hK : IsKleinFour (↥m12Data.T ⧸ N') := by
-    refine isKleinFour_of_card_four_of_mul_self hQ4 fun q => ?_
+    refine ABGTheoremB.isKleinFour_of_card_four' hQ4 fun q => ?_
     obtain ⟨t, rfl⟩ := QuotientGroup.mk_surjective q
     rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff, hN', Subgroup.mem_subgroupOf]
     exact sq_mem_N t.2
@@ -245,7 +239,7 @@ theorem exists_conj {K₁ K₂ : Subgroup M12G} (hK₁ : IsMaximalTwoLocal K₁)
   let φ : M12G ≃* M12G := (MulAut.conj k).symm
   have hTφ : (K₁ ⊓ K₂).map φ.toMonoidHom = m12Data.T := by
     rw [hTmap]
-    exact map_map_symm_eq (MulAut.conj k) m12Data.T
+    exact map_symm_map_mulEquiv (MulAut.conj k) m12Data.T
   have hT₁ : m12Data.T ≤ K₁.map φ.toMonoidHom := hTφ ▸ Subgroup.map_mono inf_le_left
   have hT₂ : m12Data.T ≤ K₂.map φ.toMonoidHom := hTφ ▸ Subgroup.map_mono inf_le_right
   have hne' : K₁.map φ.toMonoidHom ≠ K₂.map φ.toMonoidHom :=
@@ -271,7 +265,7 @@ theorem m12AmalgamShapeFact_holds : M12AmalgamShapeFact := by
   obtain ⟨ε⟩ := nonempty_mulEquiv_quasithinM12_of_isM12 hW
   have hS' : IsSylowTwoOf (K₁.map ε.toMonoidHom ⊓ K₂.map ε.toMonoidHom) ⊤ := by
     rw [← Subgroup.map_inf _ _ _ ε.injective, ← hS]
-    exact isSylowTwoOf_top_map ε (isSylowTwoOf_top_of_sylow S)
+    exact H13.F431.U42.isSylowTwoOf_top_map' ε (H13.L32A.C.SkPf.isSylowTwoOf_sylow S)
   obtain ⟨φ, hφ⟩ := M12Shape.exists_conj (isMaximalTwoLocal_map ε hK₁)
     (isMaximalTwoLocal_map ε hK₂) (fun h => hne (Subgroup.map_injective ε.injective h)) hS'
   have hmap : ∀ K : Subgroup W,
@@ -295,8 +289,8 @@ theorem m12AmalgamShapeFact_holds : M12AmalgamShapeFact := by
           K₂.subtype_injective).toEquiv
       rw [h1, Nat.card_congr e₂.toEquiv, h3, Nat.card_perm, Nat.card_fin]
       rfl
-    exact ⟨IsExtensionOf.of_mulEquiv eT M12Shape.T_shape,
-      IsExtensionOf.of_mulEquiv eK₂ (M12Shape.B_shape hB192)⟩
+    exact ⟨isExtensionOf_of_mulEquiv eT M12Shape.T_shape,
+      isExtensionOf_of_mulEquiv eK₂ (M12Shape.B_shape hB192)⟩
   ·
     exfalso
     obtain ⟨eK₁⟩ := mulEquiv_of_map_eq (ε.trans φ) ((hmap K₁).trans hB)

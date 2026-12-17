@@ -5,7 +5,6 @@ public import CFSG.Sporadic.Recognition.RuMultiplierTablesBase
 public import Certificates.Kernel.CosetJ.RuTabChk
 public import Certificates.Kernel.GMS78.W
 public import Certificates.Kernel.LocalComp.SurjGen
-public import CFSG.Certificates.Kernel.SurjKSound
 public import CFSG.Certificates.Kernel.Spor.NatWordsTxt
 import all Init.Data.List.SplitOn.Basic
 import all Init.Data.Nat.ToString
@@ -23,6 +22,7 @@ public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.Open.Defs
 public import CFSG.Sporadic.Bridge.RuSurjBase
+public import Certificates.Data.Kernel.SurjK
 
 public section
 

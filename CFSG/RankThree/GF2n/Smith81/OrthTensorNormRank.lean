@@ -155,7 +155,7 @@ private theorem rank_permMap_swap_le_two [CharP K 2] {a b x : Fin 3} (hab : a �
     refine range_le_of_single_mem _ _ fun y => ?_
     have hg : g (Pi.single y 1) = Pi.single (y ∘ σ) 1 - Pi.single y 1 := by
       simp only [g]
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, permMap_single, Equiv.symm_swap,
+      rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, permMap_single, Equiv.symm_swap,
         LinearMap.id_apply]
     rw [hg]
     rcases swapOrbitPt_cases a b x hab hax hbx y with h | ⟨c, hy | hy⟩

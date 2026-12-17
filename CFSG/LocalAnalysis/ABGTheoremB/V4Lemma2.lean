@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Basic
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Inputs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LocalAnalysis.ABGTheoremB.TotallyInverted.Data
 
 public section
 
@@ -21,16 +23,11 @@ theorem isPiSubgroup_primesNe {K : Type*} [Group K] {p : ℕ} {U : Subgroup K}
   rw [hqp] at hq
   exact hU hq
 
-omit [Finite G] in
-theorem commutator_mul_right (a b c : G) :
-    a * (b * c) * a⁻¹ * (b * c)⁻¹ = (a * b * a⁻¹ * b⁻¹) * (b * (a * c * a⁻¹ * c⁻¹) * b⁻¹) := by
-  group
-
 theorem commutator_mem_pCore_of_mem_C_inf_L₀ (hσ : σ.IsValid) (hJ : σ.IsV21Layer J)
     (h31 : LemmaV31Input σ J) (hW : W ∈ σ.familyW J) {w z : G} (hw : w ∈ W) (hzC : z ∈ σ.C)
     (hzL : z ∈ σ.L₀) : w * z * w⁻¹ * z⁻¹ ∈ pCoreIn σ.p σ.N := by
   obtain ⟨j, hj, o, ho, rfl⟩ := exists_mul_eq_of_mem_C_inf_L₀ hσ hJ hzC hzL
-  rw [commutator_mul_right]
+  rw [comm_mul_eq]
   have hwJ : w ∈ J := hW.1 hw
   have hwC : w ∈ σ.C := W_le_C hσ hJ hW hw
   refine Subgroup.mul_mem _ (h31.comm w ⟨hwC, hwJ⟩ j hj) ?_
@@ -67,7 +64,7 @@ theorem lemmaV42 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
   have hXp : ¬ σ.p ∣ Nat.card X := hcardX ▸ not_dvd_card_of_isHallSubgroup hσ.p_prime hX₀
   have hXOp : X ⊓ pCoreIn σ.p σ.N = ⊥ := by
     apply (Subgroup.disjoint_of_coprime_natCard _).eq_bot
-    obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (DataConstruction.isPGroup_pCoreIn σ.p σ.N)
+    obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (Conjugacy.isPGroup_pCoreIn σ.p σ.N)
     rw [ha]
     exact (Nat.Coprime.pow_left a ((Nat.Prime.coprime_iff_not_dvd hσ.p_prime).mpr hXp)).symm
   set Y : Subgroup G := X ⊓ Subgroup.centralizer ((⁅X, X⁆ : Subgroup G) : Set G) with hYdef
@@ -99,10 +96,10 @@ theorem lemmaV42 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
   obtain ⟨g, hgT, hgi⟩ := exists_conj_x_eq_xs hσ hII i
   have hgOC : conjSub g OC = OC := conjSub_oddCoreIn_C hgT
   set X₁ : Subgroup OC := (conjSub g X).subgroupOf OC with hX₁
-  have hgXOC : conjSub g X ≤ OC := hgOC ▸ DataConstruction.conjSub_mono hXOC
+  have hgXOC : conjSub g X ≤ OC := hgOC ▸ Conjugacy.conjSub_mono hXOC
   have hcardX₁ : Nat.card X₁ = Nat.card X₀ := by
     rw [hX₁, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hgXOC).toEquiv,
-      DataConstruction.card_conjSub, hcardX]
+      Conjugacy.card_conjSub, hcardX]
   have hX₁hall : CFSG.IsHallSubgroup (primesNe σ.p) X₁ := by
     refine ⟨fun q hq => ?_, fun q hq => ?_⟩
     · rw [hcardX₁] at hq
@@ -135,11 +132,11 @@ theorem lemmaV42 (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21Laye
   have hmX : conjSub m X = X := by
     rw [hmdef, ← DataConstruction.conjSub_conjSub, hgc, DataConstruction.conjSub_inv_conjSub]
   have hmY : conjSub m Y = Y := by
-    rw [hYdef, DataConstruction.conjSub_inf, DataConstruction.conjSub_centralizer, hmX,
+    rw [hYdef, Conjugacy.conjSub_inf, DataConstruction.conjSub_centralizer, hmX,
       TotallyInverted.conjSub, Subgroup.map_commutator, ← TotallyInverted.conjSub, hmX]
   refine ⟨m, hmT, hmx, ?_⟩
   calc W ≤ Y := hWY
     _ = conjSub m Y := hmY.symm
-    _ ≤ conjSub m σ.L := DataConstruction.conjSub_mono hYL
+    _ ≤ conjSub m σ.L := Conjugacy.conjSub_mono hYL
 
 end CFSG.ABGTheoremB.V4

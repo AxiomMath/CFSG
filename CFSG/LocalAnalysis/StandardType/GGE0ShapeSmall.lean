@@ -6,7 +6,6 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ2
 public import CFSG.LieType.Chevalley.KernelComponentRoots
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigid
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialPoly
-public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ3T
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterField
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidField
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
@@ -51,24 +50,16 @@ private theorem orbitRoots_eq_componentRoots {τ : Tag} {M : Type*} [CommGroup M
   · intro hγ
     exact ⟨0, γ, hγ, rfl⟩
 
-private theorem e6_symmetrizer_one (i : Fin Tag.E6.rank) : Tag.E6.symmetrizer i i = 1 := by
-  simp [Tag.symmetrizer]
-
-private theorem iform_self_eq_two_E6
-    {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot .E6 α) :
-    iform α α = 2 :=
-  SimplyLacedCover.iform_self_eq_two e6_symmetrizer_one hα
-
 private theorem ncard_a2roots_E6
     {α β : Fin Tag.E6.rank → ℤ} (hα : IsRoot .E6 α)
     (hβ : IsRoot .E6 β) (h : iform α β = -1) : (a2roots α β).ncard = 6 := by
   classical
-  have hαα : iform α α = 2 := iform_self_eq_two_E6 hα
-  have hββ : iform β β = 2 := iform_self_eq_two_E6 hβ
+  have hαα : iform α α = 2 := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hα
+  have hββ : iform β β = 2 := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hβ
   have hcomm : iform β α = iform α β := iform_comm β α
   let φ : (Fin Tag.E6.rank → ℤ) → ℤ × ℤ := fun v => (iform v α, iform v β)
   have hφ : [φ α, φ β, φ (α + β), φ (-α), φ (-β), φ (-(α + β))].Nodup := by
-    simp only [φ, iform_add_left, SimplyLacedCover.iform_neg_left, hcomm, hαα, hββ, h]
+    simp only [φ, iform_add_left, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, hcomm, hαα, hββ, h]
     simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, List.nodup_nil,
       Prod.mk.injEq, not_or, and_true, not_and, not_false_eq_true]
     omega
@@ -87,11 +78,11 @@ private theorem a2roots_subset_of_isRootComponent_E6
     a2roots α β ⊆ Ψ := by
   have hαr : IsRoot .E6 α := hΨ.isRoot α hα
   have hβr : IsRoot .E6 β := hΨ.isRoot β hβ
-  have hββ : iform β β = 2 := iform_self_eq_two_E6 hβr
+  have hββ : iform β β = 2 := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hβr
   have hne : α ≠ -β := by
     intro heq
     have h1 : iform α β = iform (-β) β := congrArg (fun v => iform v β) heq
-    rw [SimplyLacedCover.iform_neg_left, hββ, h] at h1
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, hββ, h] at h1
     norm_num at h1
   have hlt : iform α β < 0 := by omega
   have hsum : α + β ∈ Ψ :=
@@ -133,7 +124,7 @@ private theorem small_component_classification
   have hxne : x ≠ -x := by
     intro heq
     have h1 : iform x x = iform x (-x) := congrArg (fun v => iform x v) heq
-    rw [SimplyLacedCover.iform_neg_right, iform_self_eq_two_E6 hxroot] at h1
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hxroot] at h1
     norm_num at h1
   by_cases h2 : Ψ.ncard ≤ 2
   · left
@@ -157,7 +148,7 @@ private theorem small_component_classification
     have hδroot : IsRoot .E6 δ := hδ.1.1
     have hβroot : IsRoot .E6 (-δ) := IsRoot.neg hδroot
     have hxβ : iform x (-δ) = -1 := by
-      rw [SimplyLacedCover.iform_neg_right, hxδ]
+      rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hxδ]
     have hβmem : -δ ∈ Ψ := hcomp.neg_mem δ hδ
     have hsubA2 : a2roots x (-δ) ⊆ Ψ :=
       a2roots_subset_of_isRootComponent_E6 hcomp hx hβmem hxβ

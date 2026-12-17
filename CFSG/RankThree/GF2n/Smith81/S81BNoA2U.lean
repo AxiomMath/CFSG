@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Smith81.S81BLane
 import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.UnitOrder
 import CFSG.Adapters.StatedClassicalOrders
 public import CFSG.RankThree.GF2n.Stroth80.Sec1111NotTI
+import CFSG.Shared.Open.StatedAPI_2
 
 public section
 

@@ -84,12 +84,12 @@ theorem mem_DSet_of_le_sylow (hs : Std8 Ω K J S R T W z t) {X : Subgroup G}
 @[expose] noncomputable def stdRepK (hs : Std8 Ω K J S R T W z t) : Rep Ω W :=
   Hat2A7P1.T8.mkRep (partIHyp_of_std8 hs) hs.hW.1 hs.stand.mem (mem_DSet_of_le_sylow hs hs.hR.1
       hs.hR.2.2)
-    (Q3.Q3CL.T3.isSylow2In_of_mem_RSet_of_le hs.stand.hyp hs.stand.mem hs.hR.1 hs.hR.2.1)
+    (AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hs.stand.hyp hs.stand.mem hs.hR.1 hs.hR.2.1)
 
 @[expose] noncomputable def stdRepJ (hs : Std8 Ω K J S R T W z t) : Rep Ω W :=
   Hat2A7P1.T8.mkRep (partIHyp_of_std8 hs) hs.hW.1 hs.hJ.1
     (mem_DSet_of_le_sylow hs hs.hT.1 hs.hT.2.2)
-    (Q3.Q3CL.T3.isSylow2In_of_mem_RSet_of_le hs.stand.hyp hs.hJ.1 hs.hT.1 hs.hT.2.1)
+    (AschTight.Sec6Gen.isSylow2In_of_mem_RSet_of_le hs.stand.hyp hs.hJ.1 hs.hT.1 hs.hT.2.1)
 
 theorem le_centralizer_mul (hs : Std8 Ω K J S R T W z t) :
     R ≤ Subgroup.centralizer ({z * t} : Set G) :=
@@ -123,10 +123,6 @@ open CFSG.ClassicalInvolution.Asc77.T8R
 section Cert
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K J : Subgroup G} {S : Sylow 2 G} {R T W : Subgroup G} {z t : G}
-
-theorem eq_of_isSylow2In_of_le_sylow {M P Q : Subgroup G} (hP : IsSylow2In P M)
-    (hQ : IsSylow2In Q M) (hPS : P ≤ (S : Subgroup G)) (hQS : Q ≤ (S : Subgroup G)) : P = Q :=
-  Q3.Q3CL.Frame.T8R.eq_of_isSylow2In_of_le_sylow hP hQ hPS hQS
 
 theorem R_ne_T (hs : Std8 Ω K J S R T W z t) : R ≠ T :=
   Q3.Q3CL.Frame.T8R.R_ne_T hs.toFrame

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,39 +10,6 @@ namespace CFSG.ComponentClassification.Foote5
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem harE16_card_mul_card_le [Finite G] {H K L : Subgroup G} (hH : H ≤ L) (hK : K ≤ L) :
-    Nat.card H * Nat.card K ≤ Nat.card L * Nat.card ↥(H ⊓ K) := by
-  have h1 := relIndex_mul_card H L
-  have h2 := relIndex_mul_card K L
-  have h3 := relIndex_mul_card (H ⊓ K) L
-  have h4 : (H ⊓ K).relIndex L ≤ H.relIndex L * K.relIndex L := relIndex_inf_le
-  rw [inf_eq_left.mpr hH] at h1
-  rw [inf_eq_left.mpr hK] at h2
-  rw [inf_eq_left.mpr (inf_le_left.trans hH)] at h3
-  have hpos : 0 < (H ⊓ K).relIndex L := by
-    rcases Nat.eq_zero_or_pos ((H ⊓ K).relIndex L) with h0 | h0
-    · rw [h0, zero_mul] at h3
-      exact absurd h3.symm Nat.card_pos.ne'
-    · exact h0
-  refine Nat.le_of_mul_le_mul_left ?_ hpos
-  calc (H ⊓ K).relIndex L * (Nat.card H * Nat.card K)
-      ≤ (H.relIndex L * K.relIndex L) * (Nat.card H * Nat.card K) := Nat.mul_le_mul_right _ h4
-    _ = (H.relIndex L * Nat.card H) * (K.relIndex L * Nat.card K) := by ring
-    _ = Nat.card L * Nat.card L := by rw [h1, h2]
-    _ = (H ⊓ K).relIndex L * Nat.card ↥(H ⊓ K) * Nat.card L := by rw [h3]
-    _ = (H ⊓ K).relIndex L * (Nat.card L * Nat.card ↥(H ⊓ K)) := by ring
-
-theorem harE16_le_or_le {H K₁ K₂ : Subgroup G} (h : ∀ x ∈ H, x ∈ K₁ ∨ x ∈ K₂) :
-    H ≤ K₁ ∨ H ≤ K₂ := by
-  by_contra hne
-  obtain ⟨a, ha, ha1⟩ := IsConcreteLE.not_le_iff_exists.mp fun h1 => hne (Or.inl h1)
-  obtain ⟨b, hb, hb2⟩ := IsConcreteLE.not_le_iff_exists.mp fun h2 => hne (Or.inr h2)
-  have ha2 : a ∈ K₂ := (h a ha).resolve_left ha1
-  have hb1 : b ∈ K₁ := (h b hb).resolve_right hb2
-  rcases h (a * b) (H.mul_mem ha hb) with hab | hab
-  · exact ha1 (by simpa using K₁.mul_mem hab (K₁.inv_mem hb1))
-  · exact hb2 (by simpa using K₂.mul_mem (K₂.inv_mem ha2) hab)
 
 theorem harE16_exists_mem_normalizer [Finite G] {P K : Subgroup G} (hPK : P ≤ K)
     (hK : IsPGroup 2 K) (hne : P ≠ K) : ∃ y ∈ K, y ∉ P ∧ y ∈ normalizer (P : Set G) := by
@@ -55,7 +23,7 @@ theorem harE16_exists_mem_normalizer [Finite G] {P K : Subgroup G} (hPK : P ≤ 
     intro x hx
     have : (⟨x, hx⟩ : ↥K) ∈ P.subgroupOf K := by rw [htop]; trivial
     exact this
-  obtain ⟨y, hyN, hyP⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨y, hyN, hyP⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent (G := ↥K) (P.subgroupOf K) hlt)
   refine ⟨y, y.2, fun h => hyP h, ?_⟩
   rw [mem_normalizer_iff]
@@ -100,9 +68,6 @@ theorem harE16_exists_mem_mul [Finite G] {H K L : Subgroup G} (hHL : H ≤ L) (h
   rw [mem_subgroupOf] at h2
   simpa using h2
 
-theorem harE16_comm_eq_one_iff {s y : G} : s * y * s⁻¹ * y⁻¹ = 1 ↔ s * y = y * s := by
-  rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
-
 @[expose] def harE16CommHom {T : Subgroup G} (hTab : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a)
     {s : G} (hs : s ∈ normalizer (T : Set G)) : ↥T →* ↥T where
   toFun x := ⟨s * x * s⁻¹ * (x : G)⁻¹,
@@ -126,7 +91,7 @@ theorem harE16CommHom_apply {T : Subgroup G} (hTab : ∀ a ∈ T, ∀ b ∈ T, a
 theorem harE16CommHom_eq_one_iff {T : Subgroup G} (hTab : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a)
     {s : G} (hs : s ∈ normalizer (T : Set G)) (x : ↥T) :
     harE16CommHom hTab hs x = 1 ↔ s * (x : G) = x * s := by
-  rw [← harE16_comm_eq_one_iff, ← harE16CommHom_apply hTab hs x, ← OneMemClass.coe_one T,
+  rw [← cmt_eq_one_iff, ← harE16CommHom_apply hTab hs x, ← OneMemClass.coe_one T,
     Subtype.ext_iff]
 
 theorem harE16_exists_central_mod [Finite G] {R T : Subgroup G} (hR : IsPGroup 2 R)
@@ -167,22 +132,6 @@ theorem harE16_exists_central_mod [Finite G] {R T : Subgroup G} (hR : IsPGroup 2
   · rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
       QuotientGroup.mk_inv, ha, mem_center_iff.mp z.2, mul_assoc, mul_inv_cancel, mul_one,
       inv_mul_cancel]
-
-theorem harE16_exists_mem_center [Finite G] {R C : Subgroup G} (hR : IsPGroup 2 R) (hCR : C ≤ R)
-    (hRN : R ≤ normalizer (C : Set G)) (hC : C ≠ ⊥) :
-    ∃ c ∈ C, c ≠ 1 ∧ ∀ r ∈ R, r * c = c * r := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥R := hR.isNilpotent
-  have : (C.subgroupOf R).Normal := normal_subgroupOf_of_le_normalizer hRN
-  have hne : C.subgroupOf R ≠ ⊥ := by
-    intro h
-    apply hC
-    rw [← map_subgroupOf_eq_of_le hCR, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  refine ⟨y, (mem_inf.mp hy).1, fun h => hy1 (Subtype.ext (Subtype.ext h)), fun r hr => ?_⟩
-  have h1 := mem_center_iff.mp (mem_inf.mp hy).2 ⟨r, hr⟩
-  exact congrArg Subtype.val h1
 
 theorem harE16_card_le_of_conj [Finite G] {R T C : Subgroup G} (hTR : T ≤ R) (hCR : C ≤ R)
     {x : G} (hxR : x ∈ R) (hstab : ∀ r ∈ R, r * x = x * r → r ∈ T)

@@ -82,15 +82,6 @@ theorem exists_card_eq_sz_of_model {K : Type} [Group K] {s : ℕ}
       CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_sz]
     ring
 
-theorem card_nativeM23
-    : Nat.card CFSG.Blueprint.NativeSporadic.M23 = 10200960 := by
-  rw [CFSG.Sporadic.Mathieu.nativeM23_eq]
-  exact (Nat.card_eq_fintype_card (α := CFSG.M23.M23Group.H0)).trans CFSG.M23.M23Group.card_M23
-
-theorem isPrimitivePrimeDivisor_eleven : CFSG.Timmesfeld.IsPrimitivePrimeDivisor 11 10 := by
-  refine ⟨by norm_num, by norm_num, fun j hj0 hj => ?_⟩
-  interval_cases j <;> norm_num
-
 theorem isPrimitivePrimeDivisor_twentythree : CFSG.Timmesfeld.IsPrimitivePrimeDivisor 23 11 := by
   refine ⟨by norm_num, by norm_num, fun j hj0 hj => ?_⟩
   interval_cases j <;> norm_num
@@ -168,7 +159,7 @@ theorem ident59_of_listGroup
       hM 11 10 isPrimitivePrimeDivisor_eleven (by norm_num) (by
         have hK : Nat.card (Y ⧸ Subgroup.center Y) = 10200960 := by
           rw [Nat.card_congr e.toEquiv]
-          exact card_nativeM23
+          exact Sporadic.Schreier.m23_card
         rw [hK]
         norm_num) hE
   ·
@@ -246,7 +237,7 @@ theorem ident59_abstract
     rcases hsimple.eq_bot_or_eq_top_of_normal (Subgroup.zpowers t) with h | h
     · exact ht1' (by simpa [h] using (Subgroup.mem_zpowers t))
     · have hord : orderOf t = 2 := by
-        refine orderOf_eq_prime (by simpa [sq] using elemAbelian_mul_self hĒwc.1 ht) ht1'
+        refine orderOf_eq_prime (by simpa [sq] using Sporadic.Co2Heavy.mul_self_of_isElemAbelian hĒwc.1 ht) ht1'
       have h1 : Nat.card (Subgroup.zpowers t) = Nat.card (Y ⧸ Subgroup.center Y) := by
         rw [h, Subgroup.card_top]
       have h2 := Subgroup.card_le_card_group Ē

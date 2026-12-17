@@ -16,13 +16,13 @@ theorem card_le_of_twoLocalRank_le {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp
     (hr : GLATwoLocalRank p Y ≤ CFSG.Open.pRank p B)
     (hF : IsElemAbelian p F) (hFW : F ≤ Subgroup.normalizer (W : Set Y)) (hW : W ≠ ⊥)
     (hWp : IsPGroup 2 W) : Nat.card F ≤ Nat.card B := by
-  obtain ⟨m, hm⟩ := exists_card_eq_pow_of_isElemAbelian hp hF
+  obtain ⟨m, hm⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hF
   have hk : m ≤ CFSG.Open.pRank p (Subgroup.normalizer (W : Set Y)) :=
     CFSG.SectionRank.le_pRank hp.one_lt hFW hF hm
   have hN : CFSG.Open.pRank p (Subgroup.normalizer (W : Set Y)) ≤ GLATwoLocalRank p Y := by
     unfold GLATwoLocalRank CFSG.Open.twoLocalPrimeRank
     exact le_csSup (bddAbove_twoLocalPRanks hp.one_lt) ⟨_, ⟨W, hW, hWp, rfl⟩, rfl⟩
-  obtain ⟨mB, hmB⟩ := exists_card_eq_pow_of_isElemAbelian hp hB
+  obtain ⟨mB, hmB⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hB
   have hBr : CFSG.Open.pRank p B ≤ mB := by
     refine CFSG.SectionRank.pRank_le hp.one_lt (fun E hEB _ => ?_)
     rw [← hmB]
@@ -41,26 +41,17 @@ theorem hmax_of_rank {Y : Type} [Group Y] [Finite Y] {p : ℕ} (hp : p.Prime) {B
 theorem card_le_nine_of_pRank_le_two {M : Type} [Group M] [Finite M] {H : Subgroup M}
     (hr : CFSG.Open.pRank 3 (⊤ : Subgroup M) ≤ 2) (hH : IsElemAbelian 3 H) :
     Nat.card H ≤ 9 := by
-  obtain ⟨m, hm⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hH
+  obtain ⟨m, hm⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three hH
   have hk : m ≤ CFSG.Open.pRank 3 (⊤ : Subgroup M) :=
     CFSG.SectionRank.le_pRank (by norm_num) le_top hH hm
   rw [hm]
   calc 3 ^ m ≤ 3 ^ 2 := Nat.pow_le_pow_right (by norm_num) (hk.trans hr)
     _ = 9 := by norm_num
 
-theorem card_center_of_mulEquiv {A C : Type} [Group A] [Group C] (e : A ≃* C) :
-    Nat.card (Subgroup.center A) = Nat.card (Subgroup.center C) := by
-  rw [← Subgroup.map_center_eq e, Subgroup.card_map_of_injective e.injective]
-
-theorem catalogIs_of_mulEquiv {A C : Type} [Group A] [Group C] {Q : TauCeti.CFSGIndex → Prop}
-    (e : A ≃* C) (h : catalogIs A Q) : catalogIs C Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
 theorem catalogIs_center_quot_of_mulEquiv {A C : Type} [Group A] [Group C]
     {Q : TauCeti.CFSGIndex → Prop} (e : A ≃* C)
     (h : catalogIs (A ⧸ Subgroup.center A) Q) : catalogIs (C ⧸ Subgroup.center C) Q :=
-  catalogIs_of_mulEquiv
+  I2018.catalogIs_congr'
     (QuotientGroup.congr (Subgroup.center A) (Subgroup.center C) e (Subgroup.map_center_eq e)) h
 
 theorem elemCommute_cj_of_mem {Y : Type} [Group Y] [Finite Y] {B K : Subgroup Y}

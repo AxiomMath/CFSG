@@ -5,6 +5,13 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofLin
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofTools
 import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThreeComplement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,50 +26,6 @@ open CritProof
 section General
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA h, hB h]
-
-omit [Finite G] in
-theorem eq_one_of_two_of_odd {S V : Subgroup G} (hS : IsPGroup 2 S) (hV : Odd (Nat.card V))
-    {x : G} (hxS : x ∈ S) (hxV : x ∈ V) : x = 1 := by
-  obtain ⟨k, hk⟩ := hS ⟨x, hxS⟩
-  have h1 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  have h2 : orderOf x ∣ Nat.card V := by
-    rw [← Subgroup.orderOf_mk x hxV]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card V) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hV)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
-
-omit [Finite G] in
-theorem eq_of_ne_one_of_card_le_two {H : Type*} [Group H] [Finite H] (hH : Nat.card H ≤ 2)
-    {u v : H} (hu : u ≠ 1) (hv : v ≠ 1) : u = v := by
-  classical
-  by_contra huv
-  have : Fintype H := Fintype.ofFinite H
-  have h3 : ({1, u, v} : Finset H).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair huv]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm hu, Ne.symm hv⟩
-  have := Finset.card_le_univ ({1, u, v} : Finset H)
-  rw [Nat.card_eq_fintype_card] at hH
-  omega
-
-omit [Finite G] in
-theorem center_eq_bot_of_simple {T : Type*} [Group T] [IsSimpleGroup T]
-    (hab : ∃ a b : T, a * b ≠ b * a) : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hab
-    have hb : b ∈ Subgroup.center T := h ▸ Subgroup.mem_top b
-    exact hab ((Subgroup.mem_center_iff.mp hb a))
 
 end General
 
@@ -147,12 +110,12 @@ theorem false_of_crit {G : Type} [Group G] [Finite G]
   set OG := O.map L.subtype with hOG
   have hOGodd : Odd (Nat.card OG) := by
     rw [hOG, Subgroup.card_map_of_injective L.subtype_injective]
-    exact CFSG.ABGDGroups.odd_card_oddCore L
-  have : O.Characteristic := oddCore_characteristic' L
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore L
+  have : O.Characteristic := ClassicalInvolution.Q3.oddCore_characteristic_of_finite L
   have hKO : K ≤ Subgroup.normalizer (OG : Set G) := hKcrit.le_normalizer_left.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic O)
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map O)
   have hLO : L ≤ Subgroup.normalizer (OG : Set G) := Subgroup.le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic O)
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map O)
   have hOGL : OG ≤ L := Subgroup.map_subtype_le O
   have hcommKL : ∀ k ∈ K, ∀ l ∈ L, k * l * k⁻¹ * l⁻¹ ∈ OG := by
     intro k hk l hl
@@ -191,16 +154,16 @@ theorem false_of_crit {G : Type} [Group G] [Finite G]
     have hne : ∀ z : L, (z : G) ∈ S → z ≠ 1 → (QuotientGroup.mk' O z : Q) ≠ 1 := by
       intro z hzS hz1 h1
       have h2 : z ∈ O := (QuotientGroup.eq_one_iff _).mp h1
-      exact hz1 (Subtype.ext (eq_one_of_two_of_odd hS hOGodd hzS ((hmemOG z).mpr h2)))
+      exact hz1 (Subtype.ext (eq_one_of_two_odd hS hOGodd hzS ((hmemOG z).mpr h2)))
     have heq := eq_of_ne_one_of_card_le_two hodd.card_center_le
-      (u := ⟨_, hψx⟩) (v := ⟨_, hψy⟩)
+      (a := ⟨_, hψx⟩) (b := ⟨_, hψy⟩)
       (fun h => hne x hxS hx1 (congrArg Subtype.val h))
       (fun h => hne y hyS hy1 (congrArg Subtype.val h))
     have h1 := congrArg Subtype.val heq
     simp only at h1
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at h1
     have h2 : ((x⁻¹ * y : L) : G) ∈ OG := (hmemOG _).mpr h1
-    have h3 := eq_one_of_two_of_odd hS hOGodd
+    have h3 := eq_one_of_two_odd hS hOGodd
       (show ((x⁻¹ * y : L) : G) ∈ S from by
         rw [Subgroup.coe_mul, Subgroup.coe_inv]
         exact mul_mem (inv_mem hxS) hyS) h2
@@ -238,7 +201,7 @@ theorem false_of_crit {G : Type} [Group G] [Finite G]
             (ψK k * ψK ⟨w, hwK⟩) := by rw [h3, one_mul]
         _ = ψK ⟨w, hwK⟩ * ψK k := by group
     have := altTarget_six.simple
-    rw [center_eq_bot_of_simple altTarget_six.exists_ne_comm] at hc
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative altTarget_six.exists_ne_comm] at hc
     exact hc
   have hfixK : ∀ {U : Subgroup G}, IsPGroup 2 U → U ≤ L → ∀ k : K, ∃ k' : K,
       (k' : G) ∈ Subgroup.centralizer (U : Set G) ∧ ψK k' = ψK k := by
@@ -248,8 +211,8 @@ theorem false_of_crit {G : Type} [Group G] [Finite G]
       rw [← even_iff_two_dvd]
       exact Nat.not_even_iff_odd.mpr (hOGodd.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right))
     obtain ⟨v, hv, hfix⟩ := PartOne.Sec159.exists_fixed_in_coset hU hV2
-      (fun u hu => mem_normalizer_inf (hKcrit.le_normalizer_right (hUL hu)) (hLO (hUL hu)))
-      (mem_normalizer_inf (Subgroup.le_normalizer k.2) (hKO k.2))
+      (fun u hu => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKcrit.le_normalizer_right (hUL hu)) (hLO (hUL hu)))
+      (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer k.2) (hKO k.2))
       (fun u hu => by
         refine Subgroup.mem_inf.mpr ⟨?_, hcommLK u (hUL hu) k k.2⟩
         have h1 : u * k * u⁻¹ ∈ K :=
@@ -401,7 +364,7 @@ theorem false_of_crit {G : Type} [Group G] [Finite G]
     (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp x.2).2 f hf).symm
   have hYK' : ∀ x : Y, (x : G) ∈ K := fun x => (Subgroup.mem_inf.mp x.2).1
   have hy₀o : orderOf (y₀ : G) = 2 := by rw [Subgroup.orderOf_coe]; exact hy₀
-  have hy₀2 : (y₀ : G) * y₀ = 1 := mul_self_eq_one_of_orderOf hy₀o
+  have hy₀2 : (y₀ : G) * y₀ = 1 := sq_of_order_two hy₀o
   have hw2G : (w : G) * w = 1 := by rw [← Subgroup.coe_mul, hw2, OneMemClass.coe_one]
   by_cases hB1 : (y₀ : G) ≠ w
   ·

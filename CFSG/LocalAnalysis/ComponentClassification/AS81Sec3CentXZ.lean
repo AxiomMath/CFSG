@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3CentZOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -41,12 +43,12 @@ theorem odd_card_centralizer_sec3B :
   have hxB : x ∈ centerIn (sec3B A₁ x) := by rw [hS.B_center]; exact mem_zpowers x
   have htz : (t : G) * z = z * t := (mem_centralizer_iff.mp t.2 z hzB).symm
   have ht2 : IsPGroup 2 (zpowers (t : G)) := by
-    refine AS76b.isPGroup_zpowers_of_pow_eq_one (n := 1) ?_
+    refine GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) ?_
     have h := pow_orderOf_eq_one t
     rw [ht] at h
     simpa using congrArg Subtype.val h
   have hz2 : IsPGroup 2 (zpowers z) := by
-    refine AS76b.isPGroup_zpowers_of_pow_eq_one (n := 1) ?_
+    refine GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) ?_
     rw [pow_one, pow_two]
     exact H.xsub.z_mul_z
   have htN : zpowers (t : G) ≤ normalizer ((zpowers z : Subgroup G) : Set G) := by
@@ -68,7 +70,7 @@ theorem odd_card_centralizer_sec3B :
     rw [Nat.card_zpowers, Subgroup.orderOf_coe, ht]
   have hSeq : zpowers (t : G) ⊔ zpowers z = zpowers (t : G) :=
     (Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [htc]; exact hcard)).symm
-  have hzS : z ∈ zpowers (t : G) := hSeq ▸ mem_sup_right (mem_zpowers z)
+  have hzS : z ∈ zpowers (t : G) := hSeq ▸ Subgroup.mem_sup_right (mem_zpowers z)
   exact H.z_not_mem_centralizer_sec3B (zpowers_le.mpr t.2 hzS)
 
 theorem centralizer_sec3B_le_normalizer
@@ -83,7 +85,7 @@ theorem centralizer_sec3B_le_normalizer
     hS.setting.frame.E_le.trans (sup_le (le_sec3B (A₁_le_centralizer hS.setting.toSec3Pre))
       hS.R_le)
   have hBW : sec3B A₁ x ≤ normalizer (W : Set G) := fun b hb =>
-    AS81.mem_normalizer_centralizer (le_normalizer hb)
+    mem_normalizer_centralizer_of_mem_normalizer (le_normalizer hb)
   have hWX := H.le_zpowers_sup_of_odd h17 H.odd_card_centralizer_sec3B (hEB.trans hBW)
     (hBW hxB.1)
   obtain ⟨Kf, _, _, _, -, f, -, l, -, hDf, hQ₀⟩ := exists_sec3Model_Q₀ hQ
@@ -95,7 +97,7 @@ theorem centralizer_sec3B_le_normalizer
     rw [hD.D_eq]
     exact (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_left
   have hOK : AS76b.oddCoreIn (centralizer (A : Set G)) ≤ centralizer (A : Set G) :=
-    AS76b.oddCoreIn_le _
+    Asc76X.oddCoreIn_le _
   have hWQ₀ : W ≤ normalizer (Q₀ : Set G) := hWX.trans (sup_le (zpowers_le.mpr hQ.x_Q₀)
     (hOK.trans ((centralizer_le (SetLike.coe_subset_coe.mpr (hQ₀D.trans hDA))).trans
       (centralizer_le_normalizer _))))

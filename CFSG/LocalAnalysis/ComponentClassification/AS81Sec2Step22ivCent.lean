@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivAb
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -232,7 +235,7 @@ theorem eq_sec2W_of_le {y : G} (hyA : y ∈ A) (hyE : y ∈ normalizer (E : Set 
       _ = w⁻¹ * ((v * w) * r) := by group
       _ = w⁻¹ * ((w * v) * r) := by rw [h2]
       _ = v * r := by group
-  have hprod := card_sup_mul_card_inf_of_le_normalizer_left (X := X) (N := sec2W A E y)
+  have hprod := nfCard_sup_mul_card_inf (A := X) (B := sec2W A E y)
     (hXP.trans hPW)
   have h1 : Nat.card (X ⊔ sec2W A E y : Subgroup G) ≤ 1024 :=
     (card_le_of_le (sup_le hXP hWP)).trans hP.le
@@ -249,7 +252,7 @@ theorem normalizer_sec2P_le_normalizer_sec2W {y : G} (hyA : y ∈ A)
   obtain ⟨-, -, hWP, -⟩ := sec2W_facts h11 hE16 hF hL hodd hyA hyE hyU hy3
   have hWc : ∀ x ∈ sec2W A E y, ∀ x' ∈ sec2W A E y, x * x' = x' * x := fun x hx x' hx' =>
     congrArg Subtype.val (hW.1.is_comm.comm ⟨x, hx⟩ ⟨x', hx'⟩)
-  refine AS76b.mem_normalizer_of_map_conj_le (le_of_eq ?_)
+  refine mem_normalizer_of_map_le (le_of_eq ?_)
   refine eq_sec2W_of_le h11 hE16 hF hL hodd hyA hyE hyU hy3 hW ?_ ?_ ?_
   · rintro _ ⟨w, hw, rfl⟩
     exact (mem_normalizer_iff.mp hn w).mp (hWP hw)
@@ -300,7 +303,7 @@ theorem normalizer_sec2P_le_normalizer {y : G} (hyA : y ∈ A) (hyE : y ∈ norm
     · have he2 : e * e = 1 := by rw [← sq]; exact hF.elemE.2 e he
       calc n * e * n⁻¹ * (n * e * n⁻¹) = n * (e * e) * n⁻¹ := by group
         _ = 1 := by rw [he2]; group
-  refine AS76b.mem_normalizer_of_map_conj_le ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨e, he, rfl⟩
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   by_cases heU : e ∈ E ⊓ A

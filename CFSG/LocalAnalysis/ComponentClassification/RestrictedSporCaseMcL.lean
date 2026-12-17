@@ -23,7 +23,7 @@ theorem not_small_of_mclX {Y : Type} [Group Y] (h : Nonempty (Y ⧸ center Y ≃
   · rw [Nat.card_congr e7.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup,
       Fintype.card_fin] at hcard
     norm_num [Nat.factorial] at hcard
-  · have hst := statedClassicalModel_of_lieModel_ne_zero (by norm_num) h34
+  · have hst := LieModel.statedClassicalModel_of_ne_zero (by norm_num) h34
     obtain ⟨-, h64, -⟩ := PSL3Four.excludes_alternating_models_stated.{0} _ hst
     obtain ⟨z, hzX, hz6⟩ := mclX_order_six
     set z' : mclX := ⟨z, hzX⟩

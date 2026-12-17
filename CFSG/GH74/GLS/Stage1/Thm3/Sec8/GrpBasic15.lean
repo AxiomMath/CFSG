@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic
 public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -119,33 +121,6 @@ section Transport
 
 variable {G : Type*} [Group G]
 
-theorem normal15 (W A : Subgroup G) (hAn : ∀ w ∈ W, ∀ a ∈ A, w * a * w⁻¹ ∈ A) :
-    (A.subgroupOf W).Normal :=
-  ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using hAn g g.2 n hn⟩
-
-theorem exists_conjQ15 (W A : Subgroup G) [(A.subgroupOf W).Normal] (c d : G) (hcd : c * d = 1)
-    (hW : ∀ w ∈ W, c * w * d ∈ W) (hA : ∀ a ∈ A, c * a * d ∈ A) :
-    ∃ f : (↥W ⧸ A.subgroupOf W) →* (↥W ⧸ A.subgroupOf W),
-      ∀ w w' : ↥W, (w' : G) = c * w * d →
-        f (QuotientGroup.mk w) = QuotientGroup.mk w' := by
-  obtain ⟨σ, hσ⟩ : ∃ σ : ↥W →* ↥W, ∀ w : ↥W, ((σ w : ↥W) : G) = c * w * d := by
-    have hd : d = c⁻¹ := eq_inv_of_mul_eq_one_right hcd
-    refine ⟨{ toFun := fun w => ⟨c * w * d, hW w w.2⟩
-              map_one' := Subtype.ext (by simpa using hcd)
-              map_mul' := fun a b => Subtype.ext (by
-                subst hd
-                simp only [Subgroup.coe_mul]
-                group) }, fun w => rfl⟩
-  refine ⟨QuotientGroup.map _ _ σ (fun a ha => ?_), fun w w' hw' => ?_⟩
-  · show ((σ a : ↥W) : G) ∈ A
-    rw [hσ]
-    exact hA a ha
-  · have : w' = σ w := Subtype.ext (by rw [hσ]; exact hw')
-    rw [this]
-    rfl
-
 theorem card_quot15 [Finite G] (W A : Subgroup G) [(A.subgroupOf W).Normal] (hAW : A ≤ W) :
     Nat.card (↥W ⧸ A.subgroupOf W) * Nat.card A = Nat.card W := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf W)
@@ -162,7 +137,7 @@ theorem exists_setup15 {Y U : Subgroup G} {d : G} [(U.subgroupOf Y).Normal]
       (∀ r : ↥Y ⧸ U.subgroupOf Y, sg (sg r) = r) ∧
       ∀ (y : G) (hy : y ∈ Y), sg (QuotientGroup.mk ⟨y, hy⟩) =
         (QuotientGroup.mk ⟨d * y * d⁻¹, hdN y hy⟩ : ↥Y ⧸ U.subgroupOf Y) := by
-  obtain ⟨sg, hsg⟩ := exists_conjQ15 Y U d d⁻¹ (mul_inv_cancel d) hdN hdU
+  obtain ⟨sg, hsg⟩ := exists_conjQ Y U d d⁻¹ (mul_inv_cancel d) hdN hdU
   have hsgW : ∀ (y : G) (hy : y ∈ Y), sg (QuotientGroup.mk ⟨y, hy⟩) =
       (QuotientGroup.mk ⟨d * y * d⁻¹, hdN y hy⟩ : ↥Y ⧸ U.subgroupOf Y) :=
     fun y hy => hsg ⟨y, hy⟩ _ rfl
@@ -267,17 +242,6 @@ section Quot
 
 variable {G : Type*} [Group G] {Y U : Subgroup G} {d : G} [(U.subgroupOf Y).Normal]
 
-omit [(U.subgroupOf Y).Normal] in
-theorem mk_eq_mk_iff15 {y y' : G} (hy : y ∈ Y) (hy' : y' ∈ Y) :
-    (QuotientGroup.mk ⟨y, hy⟩ : ↥Y ⧸ U.subgroupOf Y) = QuotientGroup.mk ⟨y', hy'⟩ ↔
-      y⁻¹ * y' ∈ U := by
-  rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-  rfl
-
-theorem mk_eq_one_iff15 {y : G} (hy : y ∈ Y) :
-    (QuotientGroup.mk ⟨y, hy⟩ : ↥Y ⧸ U.subgroupOf Y) = 1 ↔ y ∈ U := by
-  rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-
 theorem twistNorm15_mk {hc : ∀ a b : ↥Y ⧸ U.subgroupOf Y, a * b = b * a}
     {sg : (↥Y ⧸ U.subgroupOf Y) →* (↥Y ⧸ U.subgroupOf Y)} (hdN : ∀ y ∈ Y, d * y * d⁻¹ ∈ Y)
     (hsgW : ∀ (y : G) (hy : y ∈ Y), sg (QuotientGroup.mk ⟨y, hy⟩) =
@@ -294,7 +258,7 @@ theorem twistNorm15_mk_eq_one_iff {hc : ∀ a b : ↥Y ⧸ U.subgroupOf Y, a * b
       (QuotientGroup.mk ⟨d * y * d⁻¹, hdN y hy⟩ : ↥Y ⧸ U.subgroupOf Y))
     (y : G) (hy : y ∈ Y) :
     twistNorm15 hc sg (QuotientGroup.mk ⟨y, hy⟩) = 1 ↔ y * (d * y * d⁻¹) ∈ U := by
-  rw [twistNorm15_mk hdN hsgW y hy, mk_eq_one_iff15]
+  rw [twistNorm15_mk hdN hsgW y hy, qmk_eq_one_iff]
 
 end Quot
 
@@ -435,7 +399,7 @@ theorem exists_conj_into_U {G : Type*} [Group G] [Finite G] {Y U : Subgroup G} {
     have : w * a * w⁻¹ = a := by rw [← h]; group
     rw [this]
     exact ha
-  have hN : (U.subgroupOf Y).Normal := normal15 Y U hUn
+  have hN : (U.subgroupOf Y).Normal := subgroupOf_normal_of_conj_mem Y U hUn
   have hdU' : ∀ c ∈ U, d * c * d⁻¹ ∈ U := fun c hc => by rw [hdU c hc]; exact hc
   have S : Setup15 Y U d := ⟨hUY, hUc, hcomm, hsq, hdN, hd2, hdU'⟩
   obtain ⟨sg, hc, h2, hs, hsgW⟩ := exists_setup15 hcomm hsq hdN hd2 hdU'
@@ -482,7 +446,7 @@ theorem exists_conj_into_U {G : Type*} [Group G] [Finite G] {Y U : Subgroup G} {
         rw [this]
         exact inv_mem hwU
       have hk : (QuotientGroup.mk (g k₁) : ↥Y ⧸ U.subgroupOf Y) = QuotientGroup.mk (g k₂) :=
-        (mk_eq_mk_iff15 hy₁ hy₂).2 hy12
+        (qmk_eq_iff hy₁ hy₂).2 hy12
       rw [hg k₁, hg k₂] at hk
       exact Subtype.ext hk
     calc Nat.card (twistNorm15 hc sg).ker ≤ Nat.card U := Nat.card_le_card_of_injective f hf
@@ -501,7 +465,7 @@ theorem exists_conj_into_U {G : Type*} [Group G] [Finite G] {Y U : Subgroup G} {
   obtain ⟨m, rfl⟩ := QuotientGroup.mk_surjective r
   have hm : (m : G) ∈ Y := m.2
   rw [show (QuotientGroup.mk m : ↥Y ⧸ U.subgroupOf Y) = QuotientGroup.mk ⟨(m : G), hm⟩ from rfl,
-    twistNorm15_mk hdN hsgW m hm, mk_eq_mk_iff15] at hr
+    twistNorm15_mk hdN hsgW m hm, qmk_eq_iff] at hr
   refine ⟨m, hm, ?_⟩
   set w : G := ((m : G) * (d * m * d⁻¹))⁻¹ * y with hw
   have hwU : w ∈ U := hr
@@ -550,7 +514,7 @@ theorem card_cent_ge_eight {G : Type*} [Group G] [Finite G] {Y U : Subgroup G} {
     have : w * a * w⁻¹ = a := by rw [← h]; group
     rw [this]
     exact ha
-  have hN : (U.subgroupOf Y).Normal := normal15 Y U hUn
+  have hN : (U.subgroupOf Y).Normal := subgroupOf_normal_of_conj_mem Y U hUn
   have S : Setup15 Y U d := ⟨hUY, hUc, hcomm, hsq, hdN, hd2, hdU'⟩
   obtain ⟨sg, hc, h2, hs, hsgW⟩ := exists_setup15 hcomm hsq hdN hd2 hdU'
   have h16 : Nat.card (↥Y ⧸ U.subgroupOf Y) = 16 := by
@@ -571,7 +535,7 @@ theorem card_cent_ge_eight {G : Type*} [Group G] [Finite G] {Y U : Subgroup G} {
     rintro y hy ⟨y', hy', hdy', hyy'⟩
     refine ⟨⟨y', (hmemC y').2 ⟨hy', hdy'⟩⟩, ?_⟩
     rw [hψ]
-    exact (mk_eq_mk_iff15 hy' hy).2 (by simpa using inv_mem hyy')
+    exact (qmk_eq_iff hy' hy).2 (by simpa using inv_mem hyy')
   have hLN : ∀ r, twistNorm15 hc sg r ∈ L := by
     intro r
     obtain ⟨m, rfl⟩ := QuotientGroup.mk_surjective r
@@ -623,7 +587,7 @@ theorem card_cent_ge_eight {G : Type*} [Group G] [Finite G] {Y U : Subgroup G} {
       intro hbot
       have hmem : (⟨z, hzC⟩ : ↥C) ∈ ψ.ker := by
         rw [MonoidHom.mem_ker, hψ]
-        exact (mk_eq_one_iff15 _).2 hzU
+        exact (qmk_eq_one_iff _).2 hzU
       rw [hbot, Subgroup.mem_bot] at hmem
       exact hz1 (congrArg Subtype.val hmem)
     have := (Subgroup.one_lt_card_iff_ne_bot ψ.ker).2 hne

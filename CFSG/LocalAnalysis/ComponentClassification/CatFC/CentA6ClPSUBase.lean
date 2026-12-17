@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6Witness
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -59,7 +61,7 @@ theorem A6Hyp.psu_commuting_pair_false (h : A6Hyp σ D) {Q₁ Q₂ : Type} [Grou
   have e₁ := h.psu_range_eq_of_central_quotient φ₁ h₁ hk₁ hc₁
   have e₂ := h.psu_range_eq_of_central_quotient φ₂ h₂ hk₂ hc₂
   obtain ⟨eA⟩ := h.2.1
-  obtain ⟨a, b, hab⟩ := a6sq_nonab
+  obtain ⟨a, b, hab⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
   have hd₁ : (eA.symm a : ↥(fixedSubgroup σ)) ∈ φ₁.range := by rw [e₁]; exact (eA.symm a).2
   have hd₂ : (eA.symm b : ↥(fixedSubgroup σ)) ∈ φ₂.range := by rw [e₂]; exact (eA.symm b).2
   obtain ⟨x, hx⟩ := hd₁
@@ -98,15 +100,6 @@ theorem PSUHasPair360.of_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H
     e.injective.comp hj₁, e.injective.comp hj₂, hQ₁, hQ₂, hc₁, hc₂, fun x y => ?_⟩
   change e (j₁ x) * e (j₂ y) = e (j₂ y) * e (j₁ x)
   rw [← map_mul, ← map_mul, hcomm]
-
-theorem psu_dvd_27_of_lieModel (hO : LieOrderFormulasInput) {Y : Type} [Group Y] {τ : StatedLieTag}
-    {n f : ℕ} (hadm : StatedLieAdmissible τ n 3 f) (hm : LieModel Y τ n 3 f)
-    (h3 : 3 ≤ lieSylowExponent τ n * f) : 27 ∣ Nat.card Y := by
-  obtain ⟨-, -, hfac⟩ := hO Y τ n 3 f hadm hm
-  have : 3 ^ (lieSylowExponent τ n * f) ∣ Nat.card Y := by
-    rw [← hfac]
-    exact Nat.ordProj_dvd (Nat.card Y) 3
-  exact (pow_dvd_pow 3 h3).trans this
 
 theorem PSUHas27Sub.of_lieModel (hO : LieOrderFormulasInput) {G : Type} [Group G] (M : Subgroup G)
     (hM : Group.IsPerfect M) {τ : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissible τ n 3 f)

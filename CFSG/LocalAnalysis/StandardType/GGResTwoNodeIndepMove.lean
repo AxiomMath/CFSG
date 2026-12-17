@@ -11,42 +11,6 @@ namespace CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem l6aR_fix_closure {E : Type*} [Group E] {S : Set (MulAut E)} {b : E}
-    (hb : ∀ ψ ∈ S, ψ b = b) : ∀ ψ ∈ Subgroup.closure S, ψ b = b := by
-  intro ψ hψ
-  have hle : Subgroup.closure S ≤ MulAction.stabilizer (MulAut E) b := by
-    rw [Subgroup.closure_le]
-    exact hb
-  exact hle hψ
-
-private theorem l6aR_x_ne_one {G : Type} [Group G] [Finite G] {p : ℕ}
-    {B Bs L D J : Subgroup G} {x : G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) : x ≠ 1 := by
-  intro hx1
-  have hp : p.Prime := hH.1.tableB_facts.1
-  have hpre := hH.1.2.2.1
-  have hDcard : Nat.card D = p ^ 2 := hpre.2.2.1
-  have hDea := hpre.2.1
-  have hxD : x ∈ D := hpre.2.2.2.1
-  have hDgen : D = Subgroup.closure ({x, y} : Set G) := hH.2.2.2.2.1.2.1
-  have hyD : y ∈ D := by rw [hDgen]; exact Subgroup.subset_closure (by simp)
-  have hyp : y ^ p = 1 := hDea.2 y hyD
-  have hDle : D ≤ Subgroup.zpowers y := by
-    rw [hDgen, hx1, Subgroup.closure_le]
-    intro a ha
-    have ha' : a = 1 ∨ a = y := by simpa using ha
-    rcases ha' with h | h
-    · rw [h]; exact Subgroup.one_mem _
-    · rw [h]; exact Subgroup.mem_zpowers y
-  have hyle : Nat.card (Subgroup.zpowers y) ≤ p := by
-    rw [Nat.card_zpowers]
-    exact orderOf_le_of_pow_eq_one hp.pos hyp
-  have hcon : p ^ 2 ≤ p := by
-    calc p ^ 2 = Nat.card D := hDcard.symm
-      _ ≤ Nat.card (Subgroup.zpowers y) := Subgroup.card_le_of_le hDle
-      _ ≤ p := hyle
-  nlinarith [hcon, hp.two_le]
-
 
 private theorem l6aR_disj {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {x y : G}
     {D : Subgroup G}
@@ -88,33 +52,6 @@ private theorem l6aR_disj {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prim
   nlinarith [hcon, hp.two_le]
 
 
-
-private theorem l6aR_y_ne_one {G : Type} [Group G] [Finite G] {p : ℕ}
-    {B Bs L D J : Subgroup G} {x : G} {y : G} {K : Subgroup G}
-    (hH : GGResHyp p B Bs x L D J y K) : y ≠ 1 := by
-  intro hy1
-  have hp : p.Prime := hH.1.tableB_facts.1
-  have hpre := hH.1.2.2.1
-  have hDcard : Nat.card D = p ^ 2 := hpre.2.2.1
-  have hDea := hpre.2.1
-  have hxD : x ∈ D := hpre.2.2.2.1
-  have hDgen : D = Subgroup.closure ({x, y} : Set G) := hH.2.2.2.2.1.2.1
-  have hxp : x ^ p = 1 := hDea.2 x hxD
-  have hDle : D ≤ Subgroup.zpowers x := by
-    rw [hDgen, hy1, Subgroup.closure_le]
-    intro a ha
-    have ha' : a = x ∨ a = 1 := by simpa using ha
-    rcases ha' with h | h
-    · rw [h]; exact Subgroup.mem_zpowers x
-    · rw [h]; exact Subgroup.one_mem _
-  have hxle : Nat.card (Subgroup.zpowers x) ≤ p := by
-    rw [Nat.card_zpowers]
-    exact orderOf_le_of_pow_eq_one hp.pos hxp
-  have hcon : p ^ 2 ≤ p := by
-    calc p ^ 2 = Nat.card D := hDcard.symm
-      _ ≤ Nat.card (Subgroup.zpowers x) := Subgroup.card_le_of_le hDle
-      _ ≤ p := hxle
-  nlinarith [hcon, hp.two_le]
 
 private theorem l6aR_moving {G : Type} [Group G] {p : ℕ} {Bs : Subgroup G}
     {A : Subgroup (MulAut ↥Bs)} (hA : GGReflGenerated p A) {z : G} (hz : z ∈ Bs) {w : G}
@@ -158,7 +95,7 @@ theorem ggIndep_moving_K (hFixK : GGTBFixNbrInput) {G : Type} [Group G] [Finite 
     ∃ t ∈ ggAutomizer K Bs, GGIsReflection p t ∧ t ⟨x, hx⟩ ≠ ⟨x, hx⟩ :=
   l6aR_moving_wA hH.2.2.2.2.2.1 hx (fun b hbx hb =>
     ggTBFixNbrInput_wA hFixK G p B Bs x L D J hH.1 hH.2.1 hH.2.2.1 hH.2.2.2.1 y K hH.2.2.2.2.1
-      hH.2.2.2.2.2.1 hH.2.2.2.2.2.2 b hbx hb) (l6aR_x_ne_one hH)
+      hH.2.2.2.2.2.1 hH.2.2.2.2.2.2 b hbx hb) (l6aF_x_ne_one hH)
 
 theorem ggIndep_moving_K_of_fixedLine {G : Type} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] {B Bs L D J K : Subgroup G} {x y : G}
@@ -167,7 +104,7 @@ theorem ggIndep_moving_K_of_fixedLine {G : Type} [Group G] [Finite G] {p : ℕ}
       (b : G) ∈ Subgroup.zpowers y) :
     ∃ t ∈ ggAutomizer K Bs, GGIsReflection p t ∧ t ⟨x, hx⟩ ≠ ⟨x, hx⟩ := by
   have hpre := hH.1.2.2.1
-  refine l6aR_moving hH.2.2.2.2.2.1 hx (w := y) hfixK ?_ (l6aR_x_ne_one hH)
+  refine l6aR_moving hH.2.2.2.2.2.1 hx (w := y) hfixK ?_ (l6aF_x_ne_one hH)
   intro g hgx hgy
   exact l6aR_disj hpre.2.2.1 hpre.2.1.2 hpre.2.2.2.1 hH.2.2.2.2.1.2.1 g hgx hgy
 
@@ -177,7 +114,7 @@ theorem ggIndep_moving_L (hFix : GGTBFixInput) {G : Type} [Group G] [Finite G] {
     (hLrefl : GGReflGenerated p (ggAutomizer L Bs)) :
     ∃ t ∈ ggAutomizer L Bs, GGIsReflection p t ∧ t ⟨y, hy⟩ ≠ ⟨y, hy⟩ := by
   have hpre := hH.1.2.2.1
-  refine l6aR_moving hLrefl hy (w := x) (fun b hb => ?_) ?_ (l6aR_y_ne_one hH)
+  refine l6aR_moving hLrefl hy (w := x) (fun b hb => ?_) ?_ (ggRC_y_ne_one hH)
   · exact hFix G p B Bs x L D J hH.1 hH.2.1 hH.2.2.1 hH.2.2.2.1 y K hH.2.2.2.2.1
       hH.2.2.2.2.2.1 hH.2.2.2.2.2.2 b hb
   · intro g hgy hgx

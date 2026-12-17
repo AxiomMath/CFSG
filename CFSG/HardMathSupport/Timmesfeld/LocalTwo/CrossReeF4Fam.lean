@@ -58,7 +58,7 @@ theorem innerPlaneBalance_reeGamma_F4_of_not_dvd {a : ℕ} {K : Type} [Field K] 
     · exact CFSG.RankThree.PartOne.K128.pRank_le_one_ree_phi12 hK hp hp5 h
   have hinj : Function.Injective
       (MulAut.conj : ReeTag.F4.reeGamma K a →* MulAut (ReeTag.F4.reeGamma K a)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
       (ReeTag.large_Ree_fixed_group_center_trivial a K hK)
   intro E hEin hE hEc H hH
   refine (CFSG.LieType.SeitzGeneration.false_of_inner_plane_of_no_plane hinj

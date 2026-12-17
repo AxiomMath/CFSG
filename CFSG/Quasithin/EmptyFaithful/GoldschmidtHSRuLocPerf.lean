@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,28 +12,6 @@ open CFSG.Open CFSG.LieType.BorelTits
 open scoped commutatorElement
 
 variable {H : Type} [Group H]
-
-theorem pCoreOf_le_of_normal_in [Finite H] {N K : Subgroup H} (hNK : N ≤ K)
-    (hn : (N.subgroupOf K).Normal) : pCoreOf 2 N ≤ pCoreOf 2 K := by
-  have hK : K ≤ Subgroup.normalizer (N : Set H) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNK).mp hn
-  exact le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 N).trans hNK)
-    (hK.trans (normalizer_le_normalizer_pCoreOf 2 N)) (pCoreOf_isPGroup 2 N)
-
-theorem comm_eq_of_commutator_eq_top (K : Subgroup H) (h : commutator ↥K = ⊤) : ⁅K, K⁆ = K := by
-  have h1 : (commutator ↥K).map K.subtype = ⁅K, K⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-  rw [← h1, h, Subgroup.map_top, Subgroup.range_subtype]
-
-theorem subgroupOf_map_subtype_eq (K : Subgroup H) (M : Subgroup ↥K) :
-    (M.map K.subtype).subgroupOf K = M := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    exact (Subtype.ext hyx : y = x) ▸ hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
 
 theorem mem_of_two_pow_of_quotient_odd_prime {G : Type} [Group G] (M : Subgroup G) [M.Normal]
     {y : G} {n : ℕ} (hy : y ^ 2 ^ n = 1) {p : ℕ} (hp : p = 3 ∨ p = 7)
@@ -95,7 +75,7 @@ theorem hsru_perfect {P K : Subgroup H} (hPK : P ≤ K) (hP2 : IsPGroup 2 ↥P)
     have hMhK : Mh ≤ K := Subgroup.map_subtype_le M
     have hMhcard : Nat.card Mh = Nat.card M := Subgroup.card_map_of_injective K.subtype_injective
     have hMhn : (Mh.subgroupOf K).Normal := by
-      rw [hMh, subgroupOf_map_subtype_eq]
+      rw [hMh, TS16RYPG_subgroupOf_map]
       exact hMn
     have hPMh : P ≤ Mh := by
       intro x hx

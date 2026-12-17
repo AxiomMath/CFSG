@@ -1,7 +1,12 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23ONOutK1Sigma
-public import Certificates.Certificate22232
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Certificates.Kernel.ONOut.RowsSound
+import Certificates.Kernel.ONOut.Out2
+import Certificates.Kernel.Sporadic.ONVec.CertForm
+public import Certificates.Data.GrSLitL34FactsCF23ONOutK2Data
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -9,22 +14,6 @@ namespace CFSG.ComponentClassification.SolMax.ONOut
 
 open CFSG.F3.Native CFSG.Sporadic.ON CFSG.Sporadic.ON.Native CFSG.ONSchreier
 open scoped Matrix
-
-theorem kernel_check :
-    (okRows rRows && (mulVecRow wRows vVec).beq V.zero &&
-      eqM 154 (addM (mul 154 rRows wRows) (outerRows vVec uVec)) (idM 154)) = true :=
-  Certificates.certificate22232.1
-
-theorem spin_check :
-    (spinRows.size == 154 && spinRows[0]!.beq vVec &&
-      (List.range 153).all (fun t => decide (spinPar[t + 1]! < t + 1) &&
-        decide (spinLab[t + 1]! < 2) &&
-        spinRows[t + 1]!.beq (mulVecRow (spinGen spinLab[t + 1]!) spinRows[spinPar[t + 1]!]!)) &&
-      okRows spinInvRows && eqM 154 (mul 154 spinInvRows spinRows) (idM 154)) = true :=
-  Certificates.certificate22232.2.1
-
-theorem sq_neg_check : eqM 154 n0SqRows negIdRows = true :=
-  Certificates.certificate22232.2.2
 
 @[expose] def vecOf (x : V) : Fin 154 → ZMod 3 := fun j => x.val j
 
@@ -39,13 +28,6 @@ theorem rowsWF_addM {X Y : Array V} (hX : RowsWF X) (hY : RowsWF Y) : RowsWF (ad
     exact V.wf_add (hX j) (hY j)
   · rw [getElem!_neg _ j (by simpa using hj)]
     exact V.wf_zero
-
-theorem toMat_addM {X Y : Array V} (hX : RowsWF X) (hY : RowsWF Y) :
-    toMat 154 (addM X Y) = toMat 154 X + toMat 154 Y := by
-  ext i j
-  rw [Matrix.add_apply, toMat_apply, toMat_apply, toMat_apply, addM,
-    getElem!_pos _ _ (by simp), Array.getElem_ofFn]
-  exact V.val_add (hX i) (hY i) j
 
 theorem rowsWF_negM {X : Array V} (hX : RowsWF X) : RowsWF (negM X) := by
   intro j
@@ -83,28 +65,7 @@ theorem vecOf_mulVecRow {M : Array V} {x : V} (hx : x.wf = true) :
 theorem wf_mulVecRow (M : Array V) {x : V} (hx : x.wf = true) : (mulVecRow M x).wf = true :=
   V.wf_comb 154 _ x (rowsWF_transpose' M) hx
 
-theorem V.get_lt_three (a : V) (j : ℕ) : a.get j < 3 := by
-  unfold V.get
-  split_ifs <;> norm_num
-
 theorem V.val_eq_get (a : V) (j : ℕ) : a.val j = (a.get j : ZMod 3) := rfl
-
-theorem toMat_outerRows {v u : V} (hu : u.wf = true) (i j : Fin 154) :
-    toMat 154 (outerRows v u) i j = v.val i * u.val j := by
-  rw [toMat_apply, outerRows, getElem!_pos _ _ (by simp), Array.getElem_ofFn, V.val_eq_get v i]
-  have hlt := V.get_lt_three v i
-  by_cases h1 : v.get i = 1
-  · rw [ite_eq_left h1, h1]
-    simp
-  · rw [ite_eq_right h1]
-    by_cases h2 : v.get i = 2
-    · rw [ite_eq_left h2, h2, V.val_neg u j hu]
-      have h3 : ((2 : ℕ) : ZMod 3) = -1 := by decide
-      rw [h3]
-      exact (neg_one_mul _).symm
-
-    · rw [ite_eq_right h2, V.val_zero, show v.get i = 0 by omega]
-      simp
 
 theorem wf_vecOfCode (s : String) : (vecOfCode s).wf = true := V.wf_ofFn _ _
 
@@ -114,20 +75,20 @@ theorem rowsWF_wRows : RowsWF wRows :=
 
 theorem toMat_wRows : toMat 154 wRows = 1 + mA * mB + -(mA * mB * mB) := by
   have hAB := RowsWF.mul rowsA 154 rowsWF_rowsA rowsWF_rowsB
-  rw [wRows, toMat_addM (rowsWF_addM (RowsWF.idM 154) hAB)
+  rw [wRows, KS.ONOut.toMat_addM' (rowsWF_addM (RowsWF.idM 154) hAB)
     (rowsWF_negM (RowsWF.mul _ 154 hAB rowsWF_rowsB)),
-    toMat_addM (RowsWF.idM 154) hAB, toMat_idM,
-    toMat_negM (RowsWF.mul _ 154 hAB rowsWF_rowsB) (by rw [size_mul, size_mul, rowsA_size']),
-    toMat_mul' (by rw [size_mul, rowsA_size']) hAB rowsWF_rowsB,
-    toMat_mul' rowsA_size' rowsWF_rowsA rowsWF_rowsB, toMat_rowsA, toMat_rowsB]
+    KS.ONOut.toMat_addM' (RowsWF.idM 154) hAB, toMat_idM,
+    toMat_negM (RowsWF.mul _ 154 hAB rowsWF_rowsB) (by rw [size_mul, size_mul, CFSG.Sporadic.ON.rowsA_size]),
+    toMat_mul' (by rw [size_mul, CFSG.Sporadic.ON.rowsA_size]) hAB rowsWF_rowsB,
+    toMat_mul' CFSG.Sporadic.ON.rowsA_size rowsWF_rowsA rowsWF_rowsB, toMat_rowsA, toMat_rowsB]
 
 theorem kernel_spec {x : Fin 154 → ZMod 3}
     (hx : toMat 154 wRows *ᵥ x = 0) : x = (vecOf uVec ⬝ᵥ x) • vecOf vVec := by
-  have hc := kernel_check
+  have hc := CertificateChecks.KernelONOut.kernel_check
   simp only [Bool.and_eq_true] at hc
   obtain ⟨⟨hR, -⟩, hRW⟩ := hc
   have hmat := toMat_eq_of_eqM hRW
-  rw [toMat_addM (RowsWF.mul _ 154 (rowsWF_of_okRows hR) rowsWF_wRows)
+  rw [KS.ONOut.toMat_addM' (RowsWF.mul _ 154 (rowsWF_of_okRows hR) rowsWF_wRows)
       (fun j => by
         unfold outerRows
         by_cases hj : j < 154
@@ -146,7 +107,7 @@ theorem kernel_spec {x : Fin 154 → ZMod 3}
   funext i
   rw [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul, dotProduct, Finset.sum_mul]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [toMat_outerRows (v := vVec) (u := uVec) (wf_vecOfCode uCode) i j, vecOf, vecOf]
+  rw [KS.ONOut.toMat_outerRows (v := vVec) (u := uVec) (wf_vecOfCode uCode) i j, vecOf, vecOf]
   ring
 
 @[expose] def spinVec (t : ℕ) : Fin 154 → ZMod 3 := vecOf spinRows[t]!
@@ -162,7 +123,7 @@ theorem spin_facts :
       (∀ t, 1 ≤ t → t < 154 → spinPar[t]! < t ∧
         (spinVec t = mA *ᵥ spinVec spinPar[t]! ∨ spinVec t = mB *ᵥ spinVec spinPar[t]!)) ∧
       toMat 154 spinInvRows * toMat 154 spinRows = 1 := by
-  have hc := spin_check
+  have hc := CertificateChecks.KernelONOut.spin_check
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     decide_eq_true_eq] at hc
   obtain ⟨⟨⟨⟨hsz, h0⟩, hall⟩, hok⟩, heq⟩ := hc
@@ -219,7 +180,7 @@ theorem commutant_scalar {Y : Matrix (Fin 154) (Fin 154) (ZMod 3)}
     rw [toMat_wRows]
     exact comm_peak hA hB
   have hWv : toMat 154 wRows *ᵥ v = 0 := by
-    have hc := kernel_check
+    have hc := CertificateChecks.KernelONOut.kernel_check
     simp only [Bool.and_eq_true] at hc
     have e := vecOf_eq_of_beq hc.1.2
     rw [vecOf_mulVecRow (x := vVec) (wf_vecOfCode vCode)] at e
@@ -252,12 +213,10 @@ theorem commutant_scalar {Y : Matrix (Fin 154) (Fin 154) (ZMod 3)}
 theorem toMat_n0Sq :
     toMat 154 n0Rows * toMat 154 n0Rows = -1 := by
   obtain ⟨h1, h2, -⟩ := n0_facts
-  have e := toMat_eq_of_eqM sq_neg_check
+  have e := toMat_eq_of_eqM CertificateChecks.KernelONOut.sq_neg_check
   rw [n0SqRows, toMat_mul' h1 h2 h2, negIdRows,
-    toMat_negM (RowsWF.idM 154) size_idM, toMat_idM] at e
+    toMat_negM (RowsWF.idM 154) CertificateChecks.KernelSpor.ONVec.idM_size, toMat_idM] at e
   exact e
-
-theorem zmod3_sq_eq_one : ∀ μ : ZMod 3, μ ≠ 0 → μ * μ = 1 := by decide
 
 theorem comm_of_conj_eq {R : Type*} [Ring R] {N Ninv G Ginv X : R} (hN : Ninv * N = 1)
     (hG : Ginv * G = 1) (h : N * X * Ninv = G * X * Ginv) : Ginv * N * X = X * (Ginv * N) := by

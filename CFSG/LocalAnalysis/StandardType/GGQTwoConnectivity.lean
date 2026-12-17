@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoInvForm
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -10,22 +11,18 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module QTwoLin
 
-private lemma ggQ2x_rootPair_self (D : GGQ2Lin 3) (γ : ↥D.rootPairs) :
+public lemma ggQ2x_rootPair_self (D : GGQ2Lin 3) (γ : ↥D.rootPairs) :
     γ.1.1 γ.1.2 = 2 := by
   obtain ⟨k, w, _, hq2, hq1⟩ := γ.2
   rw [hq2, hq1]
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   rw [LinearEquiv.symm_apply_apply, D.root_coroot_self]
 
-private lemma ggQ2x_simplePair_mem (D : GGQ2Lin 3) (k : D.ι) :
+public lemma ggQ2x_simplePair_mem (D : GGQ2Lin 3) (k : D.ι) :
     (D.root k, D.coroot k) ∈ D.rootPairs :=
   ⟨k, 1, D.weyl.one_mem, rfl, by
     change D.root k = (D.root k).comp (LinearMap.id : D.V →ₗ[ZMod 3] D.V)
     rw [LinearMap.comp_id]⟩
-
-private lemma ggQ2x_simpleRefl_mem_weyl (D : GGQ2Lin 3) (k : D.ι) :
-    D.simpleRefl k ∈ D.weyl :=
-  Subgroup.subset_closure ⟨k, trivial, rfl⟩
 
 private lemma ggQ2x_rootPairs_weyl (D : GGQ2Lin 3) (γ : ↥D.rootPairs)
     (u : D.V ≃ₗ[ZMod 3] D.V) (hu : u ∈ D.weyl) :
@@ -52,7 +49,7 @@ private lemma ggQ2x_rootRefl_mem_weyl (D : GGQ2Lin 3) (γ : ↥D.rootPairs) :
       Module.reflection_apply (w.symm v) (D.root_coroot_self k)]
     rw [map_sub, map_smul, LinearEquiv.apply_symm_apply]
     rw [hq1, hq2]
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
   rw [heq]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hw (ggQ2x_simpleRefl_mem_weyl D k))
     (Subgroup.inv_mem _ hw)

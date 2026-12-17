@@ -24,6 +24,7 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.RankThree.PartOne.KE.A1Centralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -45,14 +46,14 @@ variable {K : Type} [Field K]
 theorem mem_g2ShortSL2_of_rootSL2 {y : adjointGroup .G2 K} {A : SL2 K}
     (h : (y : ModGL .G2 K) = rootSL2 .G2 K g2v A) : y ∈ KS11Lie4Proof.g2ShortSL2 K := by
   show (y : ModGL .G2 K) ∈ rootSubgroup .G2 K g2δ ⊔ rootSubgroup .G2 K (-g2δ)
-  rw [show (g2δ : Fin Tag.G2.rank → ℤ) = g2v from rfl, ← range_rootSL2_of_isRoot isRoot_g2v, h]
+  rw [show (g2δ : Fin Tag.G2.rank → ℤ) = g2v from rfl, ← ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_g2v, h]
   exact ⟨A, rfl⟩
 
 theorem mem_g2LongSL2_of_rootSL2 {y : adjointGroup .G2 K} {A : SL2 K}
     (h : (y : ModGL .G2 K) = rootSL2 .G2 K g2a A) : y ∈ KS11Lie4Proof.g2LongSL2 K := by
   show (y : ModGL .G2 K) ∈ rootSubgroup .G2 K g2e0 ⊔ rootSubgroup .G2 K (-g2e0)
   rw [show (g2e0 : Fin Tag.G2.rank → ℤ) = g2a from g2a_eq_single.symm,
-    ← range_rootSL2_of_isRoot isRoot_g2a, h]
+    ← ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_g2a, h]
   exact ⟨A, rfl⟩
 
 end Pinned
@@ -162,7 +163,7 @@ theorem exists_conj_short_or_long
     refine ⟨1, Subtype.ext ?_⟩
     simp only [Subgroup.coe_pow, Subgroup.coe_one, pow_one]
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz3, one_zpow]
-  obtain ⟨x₁, hx₁⟩ := KS11Lie4Proof.exists_conj_le_sylow' P₀ _ hzp
+  obtain ⟨x₁, hx₁⟩ := exists_conj_le_sylow_of_isPGroup P₀ _ hzp
   set z₁ := x₁ * z * x₁⁻¹ with hz₁
   have hz₁P : z₁ ∈ P₀ := hx₁ ⟨z, Subgroup.mem_zpowers z, rfl⟩
   have hz₁1 : z₁ ≠ 1 := fun h => hz1 (by simpa [hz₁] using h)

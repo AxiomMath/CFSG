@@ -1,6 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.RegularWreathProduct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -12,34 +19,9 @@ section Conj
 
 variable {X : Type} [Group X]
 
-theorem mem_map_conj {K : Subgroup X} {x z : X} :
-    z ∈ K.map (MulAut.conj x).toMonoidHom ↔ x⁻¹ * z * x ∈ K := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
-theorem map_conj_mul (x y : X) (K : Subgroup X) :
-    K.map (MulAut.conj (x * y)).toMonoidHom =
-      (K.map (MulAut.conj y).toMonoidHom).map (MulAut.conj x).toMonoidHom := by
-  ext z
-  simp only [mem_map_conj]
-  have h : (x * y)⁻¹ * z * (x * y) = y⁻¹ * (x⁻¹ * z * x) * y := by group
-  rw [h]
-
-theorem map_conj_injective (x : X) {K L : Subgroup X}
-    (h : K.map (MulAut.conj x).toMonoidHom = L.map (MulAut.conj x).toMonoidHom) : K = L :=
-  Subgroup.map_injective (MulAut.conj x).injective h
-
 end Conj
 
 section Z2
-
-theorem Z2_cases (z : Multiplicative (ZMod 2)) : z = 1 ∨ z = Multiplicative.ofAdd 1 := by
-  revert z
-  decide
-
-theorem Z2_gen_ne_one : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := by decide
-
-theorem Z2_gen_mul_self :
-    (Multiplicative.ofAdd (1 : ZMod 2)) * Multiplicative.ofAdd 1 = 1 := by decide
 
 end Z2
 
@@ -67,7 +49,7 @@ theorem sgnFun_eq_one_iff {N₁ : Subgroup X} {x : X} :
   · rw [sgnFun_of_eq h]
     exact ⟨fun _ => h, fun _ => rfl⟩
   · rw [sgnFun_of_ne h]
-    exact ⟨fun h' => absurd h' Z2_gen_ne_one, fun h' => absurd h' h⟩
+    exact ⟨fun h' => absurd h' ofAdd_one_ne_one, fun h' => absurd h' h⟩
 
 variable {N₁ N₂ : Subgroup X} {s : X}
 
@@ -76,7 +58,7 @@ theorem conj_N₂_cases (hs : N₂ = N₁.map (MulAut.conj s).toMonoidHom)
       N₁.map (MulAut.conj x).toMonoidHom = N₂) (x : X) :
     N₂.map (MulAut.conj x).toMonoidHom = N₁ ∨ N₂.map (MulAut.conj x).toMonoidHom = N₂ := by
   have h : N₂.map (MulAut.conj x).toMonoidHom = N₁.map (MulAut.conj (x * s)).toMonoidHom := by
-    rw [map_conj_mul, ← hs]
+    rw [swap_map_conj_mul, ← hs]
   rw [h]
   exact hperm (x * s)
 
@@ -88,34 +70,34 @@ theorem sgnFun_mul (hs : N₂ = N₁.map (MulAut.conj s).toMonoidHom) (hne : N�
       N₂.map (MulAut.conj x).toMonoidHom = N₂ := by
     intro x hx
     rcases conj_N₂_cases hs hperm x with h | h
-    · exact absurd (map_conj_injective x (hx.trans h.symm)) hne
+    · exact absurd (LocalAnalysis.WeakClosure81.NGM.map_conj_injective x (hx.trans h.symm)) hne
     · exact h
   have hswap : ∀ x : X, N₁.map (MulAut.conj x).toMonoidHom = N₂ →
       N₂.map (MulAut.conj x).toMonoidHom = N₁ := by
     intro x hx
     rcases conj_N₂_cases hs hperm x with h | h
     · exact h
-    · exact absurd (map_conj_injective x (hx.trans h.symm)) hne
+    · exact absurd (LocalAnalysis.WeakClosure81.NGM.map_conj_injective x (hx.trans h.symm)) hne
   by_cases hx : N₁.map (MulAut.conj x).toMonoidHom = N₁
   · by_cases hy : N₁.map (MulAut.conj y).toMonoidHom = N₁
     · have hxy : N₁.map (MulAut.conj (x * y)).toMonoidHom = N₁ := by
-        rw [map_conj_mul, hy, hx]
+        rw [swap_map_conj_mul, hy, hx]
       rw [sgnFun_of_eq hxy, sgnFun_of_eq hx, sgnFun_of_eq hy, mul_one]
     · have hy2 : N₁.map (MulAut.conj y).toMonoidHom = N₂ := (hperm y).resolve_left hy
       have hxy : N₁.map (MulAut.conj (x * y)).toMonoidHom ≠ N₁ := by
-        rw [map_conj_mul, hy2, hfix x hx]
+        rw [swap_map_conj_mul, hy2, hfix x hx]
         exact hne.symm
       rw [sgnFun_of_ne hxy, sgnFun_of_eq hx, sgnFun_of_ne hy, one_mul]
   · have hx2 : N₁.map (MulAut.conj x).toMonoidHom = N₂ := (hperm x).resolve_left hx
     by_cases hy : N₁.map (MulAut.conj y).toMonoidHom = N₁
     · have hxy : N₁.map (MulAut.conj (x * y)).toMonoidHom ≠ N₁ := by
-        rw [map_conj_mul, hy, hx2]
+        rw [swap_map_conj_mul, hy, hx2]
         exact hne.symm
       rw [sgnFun_of_ne hxy, sgnFun_of_ne hx, sgnFun_of_eq hy, mul_one]
     · have hy2 : N₁.map (MulAut.conj y).toMonoidHom = N₂ := (hperm y).resolve_left hy
       have hxy : N₁.map (MulAut.conj (x * y)).toMonoidHom = N₁ := by
-        rw [map_conj_mul, hy2, hswap x hx2]
-      rw [sgnFun_of_eq hxy, sgnFun_of_ne hx, sgnFun_of_ne hy, Z2_gen_mul_self]
+        rw [swap_map_conj_mul, hy2, hswap x hx2]
+      rw [sgnFun_of_eq hxy, sgnFun_of_ne hx, sgnFun_of_ne hy, ofAdd_one_mul_self]
 
 theorem exists_sigma (hs : N₂ = N₁.map (MulAut.conj s).toMonoidHom) (hne : N₁ ≠ N₂)
     (hperm : ∀ x : X, N₁.map (MulAut.conj x).toMonoidHom = N₁ ∨
@@ -175,13 +157,13 @@ theorem sp_one (s : X) : sp s 1 = 1 := by
 
 theorem sp_gen (s : X) : sp s (Multiplicative.ofAdd 1) = s := by
   unfold sp
-  rw [ite_eq_right Z2_gen_ne_one]
+  rw [ite_eq_right ofAdd_one_ne_one]
 
 variable (σ : X →* Multiplicative (ZMod 2)) (s : X)
 
 theorem sigma_sp (hσs : σ s = Multiplicative.ofAdd 1) (z : Multiplicative (ZMod 2)) :
     σ (sp s z) = z := by
-  rcases Z2_cases z with rfl | rfl
+  rcases zmodTwo_cases z with rfl | rfl
   · rw [sp_one, map_one]
   · rw [sp_gen, hσs]
 
@@ -252,7 +234,7 @@ theorem injective_of_acts (hs : N₂ = N₁.map (MulAut.conj s).toMonoidHom)
     intro m hm
     have hn : s⁻¹ * m * s ∈ N₁ := by
       rw [hs] at hm
-      exact mem_map_conj.mp hm
+      exact mem_conj_map.mp hm
     have h := h2 _ hn
     have h' : x * m * x⁻¹ = m := calc
       x * m * x⁻¹ = s * (s⁻¹ * x * s * (s⁻¹ * m * s) * (s⁻¹ * x * s)⁻¹) * s⁻¹ := by group
@@ -307,7 +289,7 @@ theorem injective_of_acts (hs : N₂ = N₁.map (MulAut.conj s).toMonoidHom)
   have hb' : s⁻¹ * x * s ∈ N₁ := by
     rw [hxb]
     rw [hs] at hb
-    exact mem_map_conj.mp hb
+    exact mem_conj_map.mp hb
   have hy1 : s⁻¹ * x * s = 1 :=
     hZ _ hb' fun m hm => mul_inv_eq_iff_eq_mul.mp (h2 m hm)
   calc x = s * (s⁻¹ * x * s) * s⁻¹ := by group

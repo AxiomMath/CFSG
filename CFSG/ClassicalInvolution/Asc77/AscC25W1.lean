@@ -23,33 +23,6 @@ section ZStar
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_zStarOf_iff (H : Subgroup G) {x : G} :
-    x ∈ zStarOf H ↔ x ∈ H ∧ ∀ y ∈ H, x⁻¹ * y⁻¹ * x * y ∈ oddCoreOf H := by
-  unfold zStarOf
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    refine ⟨h.2, fun y hy => ?_⟩
-    rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_center_iff] at hh
-    have h1 := hh (QuotientGroup.mk (⟨y, hy⟩ : ↥H))
-    rw [← QuotientGroup.mk'_apply (classicalInvolutionOddCore ↥H) (⟨y, hy⟩ : ↥H), ← map_mul,
-      ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at h1
-    exact Subgroup.mem_map.mpr ⟨_, h1, by simp [mul_assoc]⟩
-  · rintro ⟨hx, hc⟩
-    refine ⟨⟨x, hx⟩, ?_, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_center_iff]
-    intro q
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-    rw [← QuotientGroup.mk'_apply (classicalInvolutionOddCore ↥H) y, ← map_mul, ← map_mul,
-      QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-    obtain ⟨w, hw, hwv⟩ := Subgroup.mem_map.mp (hc (y : G) y.2)
-    have hwv' : (w : G) = x⁻¹ * (y : G)⁻¹ * x * y := hwv
-    have : (y * (⟨x, hx⟩ : ↥H))⁻¹ * ((⟨x, hx⟩ : ↥H) * y) = w := by
-      apply Subtype.ext
-      rw [hwv']
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev, mul_assoc]
-    rw [this]
-    exact hw
-
 theorem conj_mem_zStarOf_conjSub (H : Subgroup G) (c : G) {x : G} (hx : x ∈ zStarOf H) :
     c * x * c⁻¹ ∈ zStarOf (conjSub c H) := by
   rw [mem_zStarOf_iff] at hx ⊢
@@ -134,7 +107,7 @@ theorem exists_conj_ge_sylow {S : Sylow 2 G} {H : Subgroup G} (hSH : (S : Subgro
     ∃ c ∈ H, ∀ t ∈ T, c⁻¹ * t * c ∈ (S : Subgroup G) := by
   obtain ⟨V, hV, hTV⟩ := IsSylow2In.exists_ge hT2 hTH
   have hS : IsSylow2In (S : Subgroup G) H := isSylow2In_of_le S hSH
-  obtain ⟨x, hx⟩ := exists_conjSub_eq_of_sylow (G := ↥H) (sylowOf hV) (sylowOf hS)
+  obtain ⟨x, hx⟩ := AscP1Nine3.exists_conjSub_eq_sylow (G := ↥H) (sylowOf hV) (sylowOf hS)
   rw [coe_sylowOf, coe_sylowOf] at hx
   have hVx : conjSub (x : G) V ≤ H := by
     have := conjSub_mono (n := (x : G)) hV.1

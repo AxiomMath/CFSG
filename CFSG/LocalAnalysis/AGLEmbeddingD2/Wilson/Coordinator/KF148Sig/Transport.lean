@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.KF148Sig.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,18 +29,6 @@ theorem pPrimeCoreOf_map_mulEquiv (φ : X ≃* Y) (p : ℕ) (H : Subgroup X) :
   rw [← h1, Subgroup.map_map, Subgroup.map_map]
   rfl
 
-theorem map_centralizer_singleton (φ : X ≃* Y) (x : X) :
-    (centralizer ({x} : Set X)).map φ.toMonoidHom = centralizer ({φ x} : Set Y) := by
-  ext y
-  simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact hz.map φ.toMonoidHom
-  · intro hy
-    refine ⟨φ.symm y, ?_, φ.apply_symm_apply y⟩
-    rw [← φ.apply_symm_apply y] at hy
-    exact hy.of_map φ.injective
-
 theorem SigHyp.map {E K : Subgroup X} (h : SigHyp E K) (φ : X ≃* Y) :
     SigHyp (E.map φ.toMonoidHom) (K.map φ.toMonoidHom) := by
   obtain ⟨h9, h3, hN, hp, h1, hgen⟩ := h
@@ -64,7 +53,7 @@ theorem SigHyp.map {E K : Subgroup X} (h : SigHyp E K) (φ : X ≃* Y) :
     have hφx : φ x ≠ 1 := fun h => hx1 (φ.injective (h.trans (map_one φ).symm))
     refine le_iSup_of_le (φ x) (le_iSup_of_le ⟨x, hx, rfl⟩ (le_iSup_of_le hφx ?_))
     rw [← pPrimeCoreOf_map_mulEquiv, Subgroup.map_inf_eq _ _ _ φ.injective,
-      map_centralizer_singleton]
+      map_centralizer_singleton_eq]
 
 theorem inspectSig148_of_mulEquiv {X Y : Type} [Group X] [Group Y] (φ : X ≃* Y)
     {P : Subgroup Y → Prop} (h : InspectSig148 Y P) :

@@ -10,20 +10,15 @@ public import CFSG.Sporadic.HNOddCore.NatCheckInputs
 public meta import CFSG.Sporadic.HNOddCore.InvData
 public meta import CFSG.Sporadic.HNSchreier.LocalCheck
 public import CFSG.Sporadic.HNOddCore.RkCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.RankCheck
 public meta import CFSG.Sporadic.HNOddCore.RankData
 public import CFSG.Sporadic.HNOddCore.XCheckInputs
-public meta import CFSG.Sporadic.HNOddCore.CCheck
 public meta import CFSG.Sporadic.HNOddCore.InvArrays
 public meta import Certificates.Data.CFSGNative.ONSchreier.Tools
 public import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 public import CFSG.Sporadic.HNSchreier.LevelInputs
-public meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 public meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 public import CFSG.Sporadic.HNSchreier.InvolCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-public meta import CFSG.Sporadic.HNSchreier.PrimCheck
 public meta import CFSG.Sporadic.HNSchreier.LocalData
 public meta import CFSG.Sporadic.HNSchreier.MaskCheck
 public import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
@@ -62,7 +57,7 @@ theorem a8_facts
   rw [Subgroup.mem_comap, mem_fixingSubgroup_iff]
   intro i hi
   replace hi : i.val < 4 := hi
-  rw [Perm.smul_def, thetaHom_apply, thetaJ_hWordH]
+  rw [Perm.smul_def, thetaHom_apply, CFSG.Sporadic.HNSchreier.thetaJ_hWord]
   apply Fin.ext
   rw [← prep_a8 hj6 i, cyc45_get_lt (by omega) hi]
 

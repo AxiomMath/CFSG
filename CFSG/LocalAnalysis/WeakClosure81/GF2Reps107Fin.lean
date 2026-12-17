@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps107Defs
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps107TripleDefs
-import CFSG.LocalAnalysis.WeakClosure81.U43TripleHolds
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps107FinZStar
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps107FinGen
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps107FinBound
@@ -13,6 +12,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13Sev
 import CFSG.GH74.Orders.LieType
 public import CFSG.Quasithin.Background.B1Coprime
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsIrr
+import Certificates.Kernel.U43Triple.Glue
 
 public section
 
@@ -143,6 +143,6 @@ theorem w4Lem10_7Fin_of_u43TripleGen (hgen : U43TripleGen) : W4Lem10_7Fin := by
   omega
 
 theorem w4Lem10_7Fin_holds : W4Lem10_7Fin :=
-  w4Lem10_7Fin_of_u43TripleGen u43TripleGen_holds
+  w4Lem10_7Fin_of_u43TripleGen CertificateChecks.KernelU43T.u43TripleGen_kernel
 
 end CFSG.LocalAnalysis.WeakClosure81

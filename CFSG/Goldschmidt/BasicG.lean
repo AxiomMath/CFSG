@@ -142,3 +142,75 @@ variable {G : Type*} [Group G]
 end Involutions
 
 end CFSG.Goldschmidt
+
+end
+
+namespace CFSG.Goldschmidt.G73
+variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {A : Subgroup G}
+
+public theorem isSStarIn (hG : GoldSetting G S A) {H : Subgroup G} (hH : H ≠ ⊤) (hAH : A ≤ H) :
+    IsSStarIn H A := by
+  obtain ⟨g, hle, hS⟩ := hG.sstar H hH
+  have hAg : A ≤ conjSub g A := (le_inf le_rfl hAH).trans hle
+  have heq : A = conjSub g A := Subgroup.eq_of_le_of_card_ge hAg (card_conjSub g A).le
+  rwa [← heq, inf_of_le_left hAH] at hS
+
+end CFSG.Goldschmidt.G73
+
+namespace CFSG.Goldschmidt.G55
+open CFSG.GorensteinWalter
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem oddCoreOf_eq (H : Subgroup G) :
+    CFSG.Goldschmidt.oddCoreOf H = CFSG.GorensteinWalter.oddCoreOf H := by
+  simp only [CFSG.Goldschmidt.oddCoreOf, CFSG.GorensteinWalter.oddCoreOf,
+    EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
+
+end CFSG.Goldschmidt.G55
+
+namespace CFSG.Goldschmidt.Sec8
+variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {A : Subgroup G}
+
+public theorem false_of_centralizer_le (hset : GoldSetting G S A) {X : Subgroup G} (hX : X ≠ ⊤)
+    (h : ∀ b ∈ A, b ≠ 1 → Subgroup.centralizer ({b} : Set G) ≤ X) : False := by
+  apply hX
+  rw [eq_top_iff, ← hset.gen]
+  exact iSup_le fun b => h b.1 b.2.1 b.2.2
+
+end CFSG.Goldschmidt.Sec8
+
+namespace CFSG.Goldschmidt.G55
+open CFSG.GorensteinWalter
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem normalClosureIn_isNormalIn (X A : Subgroup G) : IsNormalIn (normalClosureIn X A) X :=
+  isNormalIn_map_subtype X _
+
+end CFSG.Goldschmidt.G55
+
+namespace CFSG.Goldschmidt.G62
+open CFSG.GorensteinWalter hiding oddCoreOf
+variable {G : Type} [Group G] [Finite G] {S : Sylow 2 G} {A : Subgroup G}
+
+public theorem centralizer_ne_top (hset : GoldSetting G S A) {s : G} (hs : s ≠ 1) :
+    Subgroup.centralizer ({s} : Set G) ≠ ⊤ := by
+  have := hset.isSimpleGroup
+  intro h
+  obtain ⟨x, y, hxy⟩ := hset.nonabelian
+  have hz : s ∈ Subgroup.center G := by
+    rw [Subgroup.mem_center_iff]
+    intro g
+    have hg : g ∈ Subgroup.centralizer ({s} : Set G) := h ▸ Subgroup.mem_top g
+    exact Subgroup.mem_centralizer_singleton_iff.mp hg
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h' | h'
+  · rw [h'] at hz
+    exact hs (Subgroup.mem_bot.mp hz)
+  · apply hxy
+    have hy : y ∈ Subgroup.center G := h' ▸ Subgroup.mem_top y
+    exact Subgroup.mem_center_iff.mp hy x
+
+end CFSG.Goldschmidt.G62

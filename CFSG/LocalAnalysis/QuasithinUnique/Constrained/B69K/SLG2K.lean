@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.E2TwoProofAS
 public import CFSG.Quasithin.Background.GoldschmidtB69DeepOrdA
 public import CFSG.Quasithin.MS93.FFTypes
 public import CFSG.Quasithin.Background.GoldschmidtB69DeepG2Aux
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -17,16 +19,6 @@ open scoped commutatorElement
 namespace B69K
 
 variable {V : Type} [CommGroup V] [Finite V]
-
-theorem card_of_isPSU_three_three {X : Type} [Group X] (hX : IsPSU 3 3 1 X) :
-    Nat.card X = 6048 := by
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := hX
-  have hF9 : Nat.card F = 9 := by rw [hF]; norm_num
-  have hbot := CFSG.LinearGroups.UnitaryThreeOverNine.statedScalars_subgroupOf_statedSU_eq_bot hF9
-  let e2 : StatedProj (StatedSU 3 3 F) ≃* StatedSU 3 3 F :=
-    (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
-  rw [Nat.card_congr (e.toEquiv.trans e2.toEquiv),
-    CFSG.LinearGroups.UnitaryThreeOverNine.card_statedSU hF9]
 
 theorem asCases_famC {X : Type} [Group X] {K T M : Subgroup X} (h : E2P.ASCases K T M) :
     B69.E22FamC ↥K := by
@@ -51,7 +43,7 @@ theorem not_psu_three_three (hF : E2P.E22Families)
   have hlist : A23List ↥K :=
     Or.inr (Or.inl ⟨3, Nat.prime_three, by norm_num, Or.inr (Or.inr hKp)⟩)
   have hfam : B69.E22FamC ↥K := asCases_famC (E2P.asCases_of_families hF hAS hlist)
-  exact B69.E22FamC.not_card_6048 hfam odd_one (by rw [mul_one, card_of_isPSU_three_three hKp])
+  exact B69.E22FamC.not_card_6048 hfam odd_one (by rw [mul_one, Vol2.Ch11.SecA.card_of_isPSU_three hKp])
 
 theorem false_of_sl_sectionK (hLn : E2P.E22LnTwoFam)
     {X T M A L : Subgroup (MulAut V)} (hH : B69.CompHypK X T M A L) {W : Subgroup V}
@@ -136,7 +128,7 @@ theorem noG2K (hExc : E2P.E22Char2ExcFam) (hF : E2P.E22Families) :
   obtain ⟨ℓ, hℓs, -, hLbq, hIrr, hFstar, hLbn, -⟩ := sectionFittingDataK hV hH hW
   obtain ⟨⟨n, hn, -, hn2⟩, -⟩ := hc
   obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.QuasithinUnique.Bridge.TypeList.exists_equiv_of_g2Natural hn
-  have hn1 : 1 ≤ n := CFSG.Quasithin.R3c2.one_le_of_natCard_eq_two_pow hK
+  have hn1 : 1 ≤ n := one_le_of_card_field hK
   rcases Nat.lt_or_ge n 2 with hlt | hge
   ·
     obtain rfl : n = 1 := by omega

@@ -26,7 +26,7 @@ theorem isPSolvable_map {p : ℕ} [Fact p.Prime] {X W : Type} [Group X] [Group W
   set φ : ↥N →* W := f.comp N.subtype with hφ
   have hr : φ.range = N.map f := by
     ext x
-    simp [hφ, MonoidHom.mem_range, Subgroup.mem_map]
+    simp [hφ, Subgroup.mem_map]
   have hsep : IsPiSeparable {q : Nat.Primes | q.val = p} ↥N :=
     isPiSeparable_of_isPSolvable (Fact.out) hN
   have hQ : CFSG.HallHigman.IsPSolvable p (↥N ⧸ φ.ker) :=
@@ -112,3 +112,63 @@ theorem isPSolvable_of_normal {p : ℕ} [Fact p.Prime] {X : Type} [Group X] [Fin
     exact key
 
 end CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1113
+open CFSG.HallHigman (IsPSolvable)
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs295f.kys_isPSolvable_of_surjective {A B : Type} [Group A] [Group B] [Finite A] (f : A →* B)
+    (hf : Function.Surjective f) (h : IsPSolvable 3 A) : IsPSolvable 3 B := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have h1 : IsPSolvable 3 ↥(⊤ : Subgroup A) :=
+    CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv
+      Subgroup.topEquiv.symm h
+  have h2 := CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.PSolvableClosure.isPSolvable_map f h1
+  rw [Subgroup.map_top_of_surjective f hf] at h2
+  exact CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv
+    Subgroup.topEquiv h2
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1113
+
+namespace CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound
+variable {W : Type} [Group W] [Finite W]
+
+public theorem isPSolvable_map_subgroupOf {A : Subgroup W} (L : Subgroup W)
+    (hA : CFSG.HallHigman.IsPSolvable 3 ↥A) :
+    CFSG.HallHigman.IsPSolvable 3
+      ↥((A.subgroupOf L).map (QuotientGroup.mk' (Subgroup.center ↥L))) := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have h1 : CFSG.HallHigman.IsPSolvable 3 ↥(A ⊓ L) :=
+    OrdinaryProofs.PSolvableClosure.isPSolvable_of_le hA inf_le_left
+  have h2 : CFSG.HallHigman.IsPSolvable 3 ↥((A ⊓ L).subgroupOf L) :=
+    OrdinaryProofs.QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv
+      (Subgroup.subgroupOfEquivOfLe (inf_le_right : A ⊓ L ≤ L)).symm h1
+  rw [← Subgroup.inf_subgroupOf_right] 
+  exact OrdinaryProofs.PSolvableClosure.isPSolvable_map _ h2
+
+end CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound
+
+namespace CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank
+open CFSG.HallHigman
+
+public theorem not_isPSolvable_perm_six : ¬ IsPSolvable 3 (Equiv.Perm (Fin 6)) := by
+  intro hs
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  have h5 : 5 ≤ Nat.card (Fin 6) := by simp
+  have hS : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup h5
+  have hcard : Nat.card (alternatingGroup (Fin 6)) = 360 := by
+    rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
+    decide
+  have hnc : ¬ IsMulCommutative (alternatingGroup (Fin 6)) := by
+    intro hc
+    have := hS.prime_card
+    rw [hcard] at this
+    exact absurd this (by norm_num)
+  have hsol : IsPSolvable 3 ↥(⊤ : Subgroup (Equiv.Perm (Fin 6))) :=
+    Tits.OrdinaryProofs.QuasisimpleSolvableNormal.isPSolvable_of_mulEquiv
+      Subgroup.topEquiv.symm hs
+  exact not_isPSolvable_three_of_simple hS hnc (by rw [hcard]; norm_num)
+    (Tits.OrdinaryProofs.PSolvableClosure.isPSolvable_of_le hsol le_top)
+
+end CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank

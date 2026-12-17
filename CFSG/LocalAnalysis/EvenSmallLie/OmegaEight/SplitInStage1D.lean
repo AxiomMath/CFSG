@@ -41,7 +41,7 @@ theorem tauD_mul {d e : G} (hd : d ∈ Dsub t Q) (he : e ∈ Dsub t Q) :
 
 omit hZ in
 theorem E_le_D : (Q ⊔ zpowers t : Subgroup G) ≤ Dsub t Q := fun _ hx =>
-  ⟨le_normalizer hx, mem_centralizer_iff.2 fun _ hy => hS.E_comm (mem_sup_left hy) hx⟩
+  ⟨le_normalizer hx, mem_centralizer_iff.2 fun _ hy => hS.E_comm (Subgroup.mem_sup_left hy) hx⟩
 
 theorem tauD_eq_zero_iff {d : G} (hd : d ∈ Dsub t Q) :
     tauD t ψ d = 0 ↔ d ∈ (Q ⊔ zpowers t : Subgroup G) := by
@@ -122,17 +122,6 @@ theorem card_normalizer_E_univ [Finite G] :
     rw [hset, Nat.card_univ, Nat.card_eq_fintype_card]
     simp
   rw [this]
-
-omit hS hZ in
-theorem plus_gen0_facts : (∀ x < 64, bmulVec 6 6 (genRows .plus 0)
-    (bmulVec 6 6 (genRows .plus 0) (bmulVec 6 6 (genRows .plus 0) x)) = x) ∧
-    bmulVec 6 6 (genRows .plus 0) 1 = 1 ∧ bmulVec 6 6 (genRows .plus 0) 2 ≠ 2 := by
-  refine ⟨?_, by decide, by decide⟩
-  have h : (List.range 64).all (fun x => bmulVec 6 6 (genRows .plus 0)
-      (bmulVec 6 6 (genRows .plus 0) (bmulVec 6 6 (genRows .plus 0) x)) == x) = true := by
-    decide
-  simp only [List.all_eq_true, List.mem_range, beq_iff_eq] at h
-  exact h
 
 theorem tauD_surjective [Finite G] (v : V6) : ∃ d ∈ Dsub t Q, tauD t ψ d = v := by
   classical
@@ -249,7 +238,7 @@ theorem tauD_surjective [Finite G] (v : V6) : ∃ d ∈ Dsub t Q, tauD t ψ d = 
         have hstab : Nat.card (MulAction.stabilizer X (Pi.single 0 1 : V6)) = 40960 := by
           simp only [oBound] at hos
           omega
-        obtain ⟨hcube, hfix, hmove⟩ := plus_gen0_facts
+        obtain ⟨hcube, hfix, hmove⟩ := CFSG.EvenSmallLie.OmegaEight.Stage1.Setup.plus_gen0_facts
         set σ₃ := hS.linN hZ ⟨p 0, hN _ (hS.rad.p_mem 0)⟩
         have hσ₃ : ∀ w, σ₃ w = genMat .plus 0 *ᵥ w := fun w => hS.rad.lin_p 0 w
         have hσ₃e : σ₃ (Pi.single 0 1) = Pi.single 0 1 := by
@@ -358,7 +347,7 @@ theorem card_linK [Finite G] :
         _ = x.1.1 * ψ v := by group
     · simp only [Subtype.mk.injEq] at h
       exact Subtype.ext (Subtype.ext h)
-    · have hqK : (q : G) ∈ P ⊔ zpowers x₀ := mem_sup_left (hS.rad.U_le_P (hS.rad.Q_le_U q.2))
+    · have hqK : (q : G) ∈ P ⊔ zpowers x₀ := Subgroup.mem_sup_left (hS.rad.U_le_P (hS.rad.Q_le_U q.2))
       exact ⟨⟨⟨q, hqK⟩, MonoidHom.mem_ker.2 (Equiv.ext fun v => hS.rad.lin_of_mem_Q q.2 v)⟩, rfl⟩
   have h := Subgroup.card_mul_index hS.linK.ker
   rw [Subgroup.index_ker, hker] at h

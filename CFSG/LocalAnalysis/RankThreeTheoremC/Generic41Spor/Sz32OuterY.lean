@@ -43,7 +43,7 @@ theorem sz32_y_not_mem_commutator (_hS : Setting G) (_hD1 : TheoremD1 G) (_hU0 :
   have hSN : ∀ g ∈ S, g ∈ N := fun g hg => hCN g hg.2
   have hyS : y ∈ S := hA.pres.y_mem
   have hyN : y ∈ N := hSN y hyS
-  obtain ⟨ρ, hρ⟩ := sps_exists_action (p := 5) hNJ ψ hψ hker
+  obtain ⟨ρ, hρ⟩ := spw_exists_rho (p := 5) hNJ ψ hψ hker
   obtain ⟨Tsyl, hTsyl, hTinj⟩ := sps_sylow_data hc.generic hc.le_cent hc.cent_le ψ hker
   let Tb : Sylow 5 Q := Tsyl.mapSurjective hψ
   have hTb : (Tb : Subgroup Q) = (Tsyl : Subgroup ↥J).map ψ := Sylow.coe_mapSurjective hψ Tsyl

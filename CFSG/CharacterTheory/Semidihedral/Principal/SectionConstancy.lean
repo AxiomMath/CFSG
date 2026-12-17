@@ -37,7 +37,7 @@ theorem principal_character_section_projection (basis : FiniteIrreducibleCharact
       Subgroup.centralizer (Subgroup.zpowers u : Set G)) * y) = y * centralizerSelf u :=
     (centralizerSelf_commute u y).eq
   rw [hpt, characterSubsetProjection_character basis _ χ hχ,
-    characterSubsetProjection_apply'] at h
+    BrauerSecondMain.characterSubsetProjection_apply_sum] at h
   have h' := congrArg (starRingEnd ℂ) h
   rw [map_sum, Subgroup.coe_inv, ← finite_character_conjugate_inverse, Complex.conj_conj] at h'
   have hcomm : u * (y : G) =

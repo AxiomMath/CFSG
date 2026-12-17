@@ -6,6 +6,7 @@ import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenInner
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenO3
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenOT
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeCenReps
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -59,7 +60,7 @@ theorem e6Cen_OB [Finite K] (hK : 3 ∣ Nat.card K - 1) (h3 : ω ^ 3 = 1) (h1 : 
     {E : Subgroup (MulAut (adjointGroup Tag.E6 K))} (hcube : E6CenCube K E)
     (hF : E6CenFrame e6CenOB E) : E6CenConcl K E := by
   obtain ⟨hE, -, -, hEi, -, hA⟩ := hcube
-  have hK4 := e6Cen_four_le_card hK
+  have hK4 := four_le_card_of_three_dvd hK
   obtain ⟨X, hXE, hX⟩ := hF.2 (gE6 0 * gE6 1 ^ 2) (Subgroup.subset_closure (Set.mem_insert _ _))
   obtain ⟨Y, hYE, hY⟩ := hF.2 (gE6 1 * gE6 2 ^ 2)
     (Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _)))

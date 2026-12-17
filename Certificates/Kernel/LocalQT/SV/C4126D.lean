@@ -6,7 +6,6 @@ public import Certificates.Data.Kernel.LocalQT.SylV
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42HSData
 meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42HSCheckInputs
 import CFSG.Assembly.LowTwoRankDefs
-meta import CFSG.Foundations
 meta import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 meta import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
 meta import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
@@ -16,6 +15,7 @@ meta import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42HSData
 meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeSylArr
 meta import CFSG.LocalAnalysis.SectionRank.SQT
+meta import CFSG.Foundations.Catalog
 
 namespace CFSG.KD.LQT.C4126
 

@@ -24,10 +24,6 @@ theorem pCore_two_isPGroup : IsPGroup 2 (CFSG.pCore 2 G) := CFSG.pCore_isPGroup
 
 instance pCore_two_normal' : (CFSG.pCore 2 G).Normal := CFSG.pCore_normal
 
-omit [Finite G] in
-theorem pCore_two_le_sylow : CFSG.pCore 2 G ≤ (T : Subgroup G) :=
-  IsPGroup.le_sylow_of_normal pCore_two_isPGroup T
-
 include hB9 in
 theorem inf_pCore_two_eq_bot : (B : Subgroup G) ⊓ CFSG.pCore 2 G = ⊥ := by
   apply disjoint_iff.mp

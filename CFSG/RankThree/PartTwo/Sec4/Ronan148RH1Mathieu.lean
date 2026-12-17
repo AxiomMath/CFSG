@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Crit
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowSpor
 public import Certificates.Certificate148006
+import Certificates.Kernel.Sporadic.M12Count
 
 public section
 
@@ -54,7 +55,7 @@ theorem noCfgS427_m11 :
   have hcard : Nat.card S = 7920 :=
     (Nat.card_congr (e.trans b'.symm).toEquiv).trans CFSG.Sporadic.Mathieu.card_M11
   refine ⟨noCfgS427_of_model (G' := ↥Blueprint.NativeSporadic.M11) (e.trans b'.symm)
-    (RonanK429H.center_eq_bot_of_simple_nonab hna) (not_three_dvd_outer_of_mulEquiv e spor_m11.1)
+    (center_eq_bot_of_nonabelian hna) (not_three_dvd_outer_of_mulEquiv e spor_m11.1)
     fun y hy => good427_of_orderOf_ne_fifteen orderOf_ne_fifteen_m11 hy,
     noONS427_of_card (by rw [hcard]; norm_num)⟩
 
@@ -65,7 +66,7 @@ section M12
 
 theorem orderOf_ne_fifteen_m12 : ∀ g : Blueprint.NativeSporadic.M12, orderOf g ≠ 15 := by
   intro g hg
-  have h := card_orderOf_eq (by norm_num) m12Certificate m12Certificate_check (m := 15)
+  have h := card_orderOf_eq (by norm_num) m12Certificate CertificateChecks.KernelSpor.M12Count.check (m := 15)
     (by norm_num)
   rw [mathieu_noFifteen.2, m12Certificate_originalSubgroup] at h
   have : Finite {x : Blueprint.NativeSporadic.M12 // orderOf x = 15} := Subtype.finite
@@ -81,7 +82,7 @@ theorem noCfgS427_m12 :
   have hcard : Nat.card S = 95040 :=
     (Nat.card_congr (e.trans b'.symm).toEquiv).trans CFSG.Sporadic.Mathieu.card_M12
   refine ⟨noCfgS427_of_model (G' := ↥Blueprint.NativeSporadic.M12) (e.trans b'.symm)
-    (RonanK429H.center_eq_bot_of_simple_nonab hna) (not_three_dvd_outer_of_mulEquiv e spor_m12.1)
+    (center_eq_bot_of_nonabelian hna) (not_three_dvd_outer_of_mulEquiv e spor_m12.1)
     fun y hy => good427_of_orderOf_ne_fifteen orderOf_ne_fifteen_m12 hy,
     noONS427_of_card (by rw [hcard]; norm_num)⟩
 

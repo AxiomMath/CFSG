@@ -29,7 +29,7 @@ theorem twoLocalClosure_ne_top {G : Type} [Group G] [Finite G] (hS : Standing G)
     exact hM.u2 H hH.1 (hE2.trans (pRank_mono p hprime.one_lt (le_inf hH.2 (hEQ.trans hQM))))
   intro htop
   have := hS.simple
-  exact twoLocal_ne_top hS.nonab M hM.maxLocal.1 (top_le_iff.mp (htop ▸ hle))
+  exact RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab M hM.maxLocal.1 (top_le_iff.mp (htop ▸ hle))
 
 theorem map_twoLocalClosure_le {G H : Type} [Group G] [Group H] (e : G ≃* H) (E : Subgroup G) :
     (twoLocalClosure E).map e.toMonoidHom ≤ twoLocalClosure (E.map e.toMonoidHom) := by
@@ -210,5 +210,25 @@ theorem exists_normalized_two_subgroup {A G : Type*} [Group A] [Group G] [Finite
       have := key g⁻¹ ((E.comap φ).inv_mem hg) _ hh
       simpa [mul_assoc] using this
 
+
+end CFSG.LocalAnalysis.RankThreeUC
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC
+
+public theorem twoLocalClosure_eq_top_of_equiv {G H : Type} [Group G] [Group H] (Φ : G ≃* H)
+    (E : Subgroup G) (h : twoLocalClosure (E.map Φ.toMonoidHom) = ⊤) :
+    twoLocalClosure E = ⊤ := by
+  have hle := map_twoLocalClosure_le Φ.symm (E.map Φ.toMonoidHom)
+  have hE : (E.map Φ.toMonoidHom).map Φ.symm.toMonoidHom = E := by
+    ext x
+    constructor
+    · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
+      simpa using hz
+    · intro hx
+      exact ⟨Φ x, ⟨x, hx, rfl⟩, by simp⟩
+  rw [hE, h, Subgroup.map_top, MonoidHom.range_eq_top.2 Φ.symm.surjective] at hle
+  exact top_le_iff.mp hle
 
 end CFSG.LocalAnalysis.RankThreeUC

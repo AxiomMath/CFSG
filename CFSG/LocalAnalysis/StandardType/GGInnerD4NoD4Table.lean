@@ -40,27 +40,6 @@ private local instance (priority := high) s21586DecidableEqGGKacDatum : Decidabl
         else isFalse (by intro h; injection h with _ h2' _; exact h2 h2')
       else isFalse (by intro h; injection h with h1' _ _; exact h1 h1')
 
-theorem s2_1586_three_dvd (n : ℕ) : 3 ∣ 2 ^ n - 1 ∨ 3 ∣ 2 ^ n + 1 := by
-  induction n with
-  | zero => left; norm_num
-  | succ n ih =>
-    rcases ih with h | h
-    · right
-      obtain ⟨k, hk⟩ := h
-      have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-      refine ⟨2 * k + 1, ?_⟩
-      rw [pow_succ]; omega
-    · left
-      obtain ⟨k, hk⟩ := h
-      have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-      refine ⟨2 * k - 1, ?_⟩
-      rw [pow_succ]; omega
-
-theorem s2_1586_shape_of {n : ℕ} {lab : LargeEvenLabel} (htag : lab.tag = .D)
-    (hrank : lab.rank = 4) : ggKacShapeLabel n lab = (.D, 4, lab.n / n) := by
-  unfold ggKacShapeLabel
-  rw [htag, hrank]
-
 theorem s2_1586_shape_eq {n k : ℕ} {o : GGKacOrbit}
     (h : ggKacShapeLabel n o.lab = (.D, 4, k)) :
     o.lab.tag = .D ∧ o.lab.rank = 4 ∧ o.lab.n / n = k := by
@@ -126,7 +105,7 @@ theorem s2_1586_extract_false {T : GGKacType} {n n₀ : ℕ}
   rw [hfst] at hshapeOrb
   obtain ⟨o', ho', heqo⟩ := List.mem_map.mp (Multiset.mem_coe.mp hshapeOrb)
   have hshapeR : ggKacShapeLabel n₀ o'.lab = (.D, 4, o.lab.n / n) := by
-    rw [heqo, s2_1586_shape_of htagD hrankD]
+    rw [heqo, ltqD4s_shape_of htagD hrankD]
   obtain ⟨htag', hrank', -⟩ := s2_1586_shape_eq hshapeR
   exact hfin D' hD'mem o' ho' htag' hrank'
 
@@ -134,7 +113,7 @@ theorem s2_1586_F4_no_D4 (n : ℕ) (hn : 1 ≤ n) :
     ∀ D ∈ ggKacTable .F4 false 3 n, ∀ o ∈ D.orbits,
       ¬ (o.lab.tag = .D ∧ o.lab.rank = 4) := by
   intro D hD o ho h
-  rcases s2_1586_three_dvd n with h3 | h3
+  rcases ltqS1_three_dvd n with h3 | h3
   · exact s2_1586_extract_false
       (ggKacTable_shape .F4 false (p := 3) (n := n) (n' := 2) (by norm_num) hn (by norm_num)
         (Or.inl ⟨h3, by norm_num⟩)) hD ho h.1 h.2 s2_1586_fin_F4_2
@@ -146,7 +125,7 @@ theorem s2_1586_E7_no_D4 (n : ℕ) (hn : 1 ≤ n) :
     ∀ D ∈ ggKacTable .E7 false 3 n, ∀ o ∈ D.orbits,
       ¬ (o.lab.tag = .D ∧ o.lab.rank = 4) := by
   intro D hD o ho h
-  rcases s2_1586_three_dvd n with h3 | h3
+  rcases ltqS1_three_dvd n with h3 | h3
   · exact s2_1586_extract_false
       (ggKacTable_shape .E7 false (p := 3) (n := n) (n' := 2) (by norm_num) hn (by norm_num)
         (Or.inl ⟨h3, by norm_num⟩)) hD ho h.1 h.2 s2_1586_fin_E7_2
@@ -158,7 +137,7 @@ theorem s2_1586_E8_no_D4 (n : ℕ) (hn : 1 ≤ n) :
     ∀ D ∈ ggKacTable .E8 false 3 n, ∀ o ∈ D.orbits,
       ¬ (o.lab.tag = .D ∧ o.lab.rank = 4) := by
   intro D hD o ho h
-  rcases s2_1586_three_dvd n with h3 | h3
+  rcases ltqS1_three_dvd n with h3 | h3
   · exact s2_1586_extract_false
       (ggKacTable_shape .E8 false (p := 3) (n := n) (n' := 2) (by norm_num) hn (by norm_num)
         (Or.inl ⟨h3, by norm_num⟩)) hD ho h.1 h.2 s2_1586_fin_E8_2

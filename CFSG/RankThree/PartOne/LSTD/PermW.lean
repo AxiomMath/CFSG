@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S12.Equivariance
 public import CFSG.RankThree.PartOne.KF.U4Model
 public import CFSG.RankThree.PartOne.LSTD.Model
+import CFSG.Shared.RankThree.PartOne.KF.U4Su3
 
 public section
 
@@ -121,7 +122,7 @@ theorem Jfun_model (hf : 2 ≤ f) {a b : Fin 5} (hab : a ≠ b) :
     (Subgroup.subgroupOfEquivOfLe (blk_le_unitarySU hab)).symm
   let e2 : ↥(Bk hU hab) ≃* ↥((Bk hU hab).map (projU K f)) :=
     mapEquivOfInjOn _ _ (projU_injOn_Bk hU hab)
-  exact Equivariance.statedClassicalModel_of_mulEquiv
+  exact Open.StatedAPI.statedClassicalModel_of_mulEquiv
     (e1.trans (e2.trans (MulEquiv.subgroupCongr (Jfun_of_ne hU hab).symm))) hmodel
 
 end Model

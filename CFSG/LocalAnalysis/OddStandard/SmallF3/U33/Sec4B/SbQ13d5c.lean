@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13d3b
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbDefs
 
 public section
 
@@ -17,7 +18,7 @@ theorem q13d_P_normal_L (h : Q13Om t L S x₁ x₂ lam rho tau om)
     ∀ g ∈ q13L t tau x₁ x₂ rho om, ∀ p ∈ q13P t tau x₁ x₂ rho om, g * p * g⁻¹
       ∈ q13P t tau x₁ x₂ rho om := by
   intro g hg p hp
-  exact q13d_conj_mem_of_charIn (q13d_P_char_E0 h hII) hg p hp
+  exact charIn_conj_mem (q13d_P_char_E0 h hII) hg p hp
 
 theorem q13d_tL (h : Q13Om t L S x₁ x₂ lam rho tau om)
     (hII : closure ({t, om} : Set G) ⊓

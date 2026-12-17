@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
 import CFSG.RankThree.PartTwo.Sec4.Item47WitnessG2
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -446,7 +447,7 @@ theorem hasLocalWitness_primeFormFieldHom (h : UnitaryFieldData 2 f K)
     rcases mul_eq_zero.1 h1 with h2 | h2
     · exact absurd (sub_eq_zero.1 h2) hω1
     · exact h2
-  have hφω : φ ω = ω := WitnessG2.ringEquiv_apply_eq_self hφ hω3
+  have hφω : φ ω = ω := uni_fix_cube_root hφ hω3
   have hbq : h.bar (ω : K) ^ 2 + h.bar ω + 1 = 0 := by
     rw [← map_pow, ← map_one h.bar, ← map_add, ← map_add, hq, map_zero]
   have hcases : h.bar (ω : K) = ω ∨ h.bar (ω : K) = ω ^ 2 := by

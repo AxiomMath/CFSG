@@ -20,12 +20,6 @@ section CentralizerK
 
 variable {K : Type} [Field K] {σ : K →+* K} (hσ : ∀ c, σ (σ (σ c)) = c)
 
-theorem diagGL_one :
-    (CFSG.ClassicalInvolution.G2D4Models.diagGL (1 : Kˣ) : GL (Fin 2) K) = 1 := by
-  apply Units.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [CFSG.ClassicalInvolution.G2D4Models.diagGL]
-
 include hσ in
 theorem nHat_one_eq_slShort :
     nHat σ (ng 1) = slShort σ hσ (sl2Upper (1 : K) * sl2Lower (-1 : K) * sl2Upper (1 : K)) := by
@@ -70,7 +64,7 @@ theorem slShort_HSL_commute_slLong (t : Kˣ) (ht : (t : K) * σ t * σ (σ t) = 
     exact inv_eq_one.2 ht
   have hs1 : s = 1 := Units.ext (Subtype.ext (hs.trans hb))
   have h := hconj C
-  rw [hs1, diagGL_one, glConjSL_one] at h
+  rw [hs1, ClassicalInvolution.G2D4Models.diagGL_one, glConjSL_one] at h
   exact mul_inv_eq_iff_eq_mul.1 h
 
 theorem hexPos_six : hexPos 6 = Pi.single (ng 0) 1 := by

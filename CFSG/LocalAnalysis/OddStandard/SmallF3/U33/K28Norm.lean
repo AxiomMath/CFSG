@@ -129,29 +129,9 @@ private theorem fz_mem_base : fz ∈ baseGrp fx₁ fx₂ := by
     (Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
       (Subgroup.subset_closure (by simp))) 2
 
-private theorem fy_mul_self : fy * fy = 1 := by
-  rw [fy_def, ← pow_add, show (2 : ℕ) + 2 = 4 by norm_num, fx₁_pow.1]
-
-private theorem fz_mul_self : fz * fz = 1 := by
-  have h4 : (fx₁ * fx₂) ^ 4 = 1 := by
-    rw [Commute.mul_pow fx₁_fx₂_comm 4, fx₁_pow.1, fx₂_pow.1, one_mul]
-  change (fx₁ * fx₂) ^ 2 * (fx₁ * fx₂) ^ 2 = 1
-  rw [← pow_add, show (2 : ℕ) + 2 = 4 by norm_num, h4]
-
 private theorem ftau_mul_self : ftau * ftau = 1 := by rw [← pow_two, ftau_pow.1]
 
 private theorem fy_ne_one : fy ≠ 1 := fx₁_pow.2
-
-private theorem fz_ne_one : fz ≠ 1 := by
-  intro h
-  apply fx₁_sq_ne
-  have hx2 : fx₂ ^ 2 * fx₂ ^ 2 = 1 := by
-    rw [← pow_add, show (2 : ℕ) + 2 = 4 by norm_num, fx₂_pow.1]
-  have hprod : fx₁ ^ 2 * fx₂ ^ 2 = 1 := by
-    rw [← fz_eq.1]; exact h
-  calc fx₁ ^ 2 = fx₁ ^ 2 * (fx₂ ^ 2 * fx₂ ^ 2) := by rw [hx2, mul_one]
-    _ = (fx₁ ^ 2 * fx₂ ^ 2) * fx₂ ^ 2 := by group
-    _ = fx₂ ^ 2 := by rw [hprod, one_mul]
 
 private theorem fy_ne_fz : fy ≠ fz := by
   intro h
@@ -638,7 +618,7 @@ theorem centA_W0_eq :
         rw [pow_two]
         exact eq_inv_iff_mul_eq_one.mp hfeq
       exact fx₁_pow.2 hsq
-  · refine le_inf (le_trans baseGrp_le_P P_le_A) ?_
+  · refine le_inf (le_trans baseGrp_le_P GH74.AS16.E2.u33_le) ?_
     exact Subgroup.le_centralizer_iff_isMulCommutative.mpr wreathRel_frame.baseGrp_eq.1
 
 theorem normA_W0_eq :
@@ -667,10 +647,10 @@ theorem normA_W0_eq :
       intro x hx
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
       rcases hx with rfl | rfl | rfl | rfl | rfl
-      · exact P_le_A fx₁_mem
-      · exact P_le_A fx₂_mem
-      · exact P_le_A frho_mem
-      · exact P_le_A flam_mem
+      · exact GH74.AS16.E2.u33_le fx₁_mem
+      · exact GH74.AS16.E2.u33_le fx₂_mem
+      · exact GH74.AS16.E2.u33_le frho_mem
+      · exact GH74.AS16.E2.u33_le flam_mem
       · exact ftau_mem_A
     · rw [Subgroup.closure_le]
       intro x hx

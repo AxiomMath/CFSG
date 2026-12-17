@@ -40,7 +40,7 @@ end Lemma113Claims
 theorem pieceD_subR4_holds : Lemma113g.PieceD_SubR4 := by
   intro G _ _ m B M E A a e K Q h _ R hR hQR
   have h0 := lemma113_ii_piece0_holds h
-  have hA := lemma113_ii_pieceA_of_inputs' Lemma113Claims.hC113 h h0
+  have hA := lemma113_ii_pieceA_of_inputs' CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma113Claims.L2.input113dCentralizer27_holds h h0
   have hB := lemma113_ii_pieceB_holds' h hA
   have r := Lemma113Claims.D.rcfg_of_sylow h hA hB hR hQR
   have hΩ := r.omega_le_E h.ha.1 (Lemma113Claims.normalizer_le_M h) h0

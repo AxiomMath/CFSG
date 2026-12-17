@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Timmesfeld75.StdPair
 import CFSG.CGT.Timmesfeld75.ListWCLin
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -155,10 +157,6 @@ theorem exists_mem_transvCenter {c a : Fin m → K} (h : a ⬝ᵥ c = 0) :
       Matrix (Fin m) (Fin m) K) = 1 + vecMulVec c a
     rw [specialLinearGroupEquivStatedSL_coe, coe_tvSL]
 
-theorem fun_add_self_eq_zero_of_charTwo [CharP K 2] (v : Fin m → K) : v + v = 0 := by
-  ext i
-  simp [CharTwo.add_self_eq_zero]
-
 theorem sq_eq_one_of_mem_transvAxis [CharP K 2] {a : Fin m → K} {t : StatedSL m K}
     (ht : t ∈ (transvAxis m K a).subgroupOf (StatedSL m K)) : t * t = 1 := by
   rw [Subgroup.mem_subgroupOf] at ht
@@ -166,7 +164,7 @@ theorem sq_eq_one_of_mem_transvAxis [CharP K 2] {a : Fin m → K} {t : StatedSL 
   apply Subtype.ext
   apply Units.ext
   simp only [Subgroup.coe_mul, Units.val_mul, Subgroup.coe_one, Units.val_one]
-  rw [hmat, one_add_vecMulVec_mul_axis m K a v v hv, fun_add_self_eq_zero_of_charTwo,
+  rw [hmat, one_add_vecMulVec_mul_axis m K a v v hv, lagVec_add_self,
     zero_vecMulVec, add_zero]
 
 theorem sq_eq_one_of_mem_transvCenter [CharP K 2] {c : Fin m → K} {t : StatedSL m K}
@@ -176,7 +174,7 @@ theorem sq_eq_one_of_mem_transvCenter [CharP K 2] {c : Fin m → K} {t : StatedS
   apply Subtype.ext
   apply Units.ext
   simp only [Subgroup.coe_mul, Units.val_mul, Subgroup.coe_one, Units.val_one]
-  rw [hmat, one_add_vecMulVec_mul_center m K c a a ha, fun_add_self_eq_zero_of_charTwo,
+  rw [hmat, one_add_vecMulVec_mul_center m K c a a ha, lagVec_add_self,
     vecMulVec_zero, add_zero]
 
 theorem statedMat_comm_of_mem_centralizer_axis [Finite K] [CharP K 2] (hm : 1 ≤ m)
@@ -264,7 +262,7 @@ theorem comm_of_le_centralizer_transv {G : Type*} [Group G] {m f : ℕ} (hm : 2 
     (hE : (∃ c : Fin m → K, c ≠ 0 ∧ E.map e.toMonoidHom = transvImage m K (transvCenter m K c)) ∨
       (∃ a : Fin m → K, a ≠ 0 ∧ E.map e.toMonoidHom = transvImage m K (transvAxis m K a)))
     (hL : L ≤ Subgroup.centralizer (E : Set G)) : ∀ x ∈ L, ∀ y ∈ L, x * y = y * x := by
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hc : ∀ z ∈ L, e z ∈ Subgroup.centralizer
       (((E.map e.toMonoidHom : Subgroup (StatedProj (StatedSL m K)))) :
         Set (StatedProj (StatedSL m K))) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootAdj
 public import CFSG.LieType.Chevalley.E6PinnedAdjoint
+import CFSG.Shared.LieType.Chevalley.FoldedWeylData
 
 public noncomputable section
 
@@ -31,12 +32,6 @@ theorem Psi.comm_reflect_two_four_aux : ∀ γ ∈ degOneRoots,
     reflect TwistTag.E6.tag 2 (reflect TwistTag.E6.tag 4 γ) =
       reflect TwistTag.E6.tag 4 (reflect TwistTag.E6.tag 2 γ) := by
   decide +kernel
-
-theorem Psi.orbitWord_zero : TwistTag.E6.orbitWord 0 = [0, 5] := by decide +kernel
-
-theorem Psi.orbitWord_one : TwistTag.E6.orbitWord 1 = [2, 4] := by decide +kernel
-
-theorem Psi.orbitWord_two : TwistTag.E6.orbitWord 2 = [3] := by decide +kernel
 
 theorem Psi.reflect_sub_highest {j : Fin TwistTag.E6.tag.rank}
     (hj : j ≠ e6Idx 1) (v : Fin TwistTag.E6.tag.rank → ℤ) :
@@ -76,7 +71,7 @@ theorem Psi.piD_weylElt
       ext γ
       simp [signedPerm]
     · have hb : (Finsupp.single (Sum.inr ⟨μ, hμ⟩) 1 : RootModule TwistTag.E6.tag K) =
-          rootVec TwistTag.E6.tag K μ := (rootVec_eq_single_of_isRoot hμ).symm
+          rootVec TwistTag.E6.tag K μ := (Chevalley.rootVec_eq_basisVec_of_isRoot hμ).symm
       show piD K ((weylElt TwistTag.E6.tag K j 1 : Module.End K (RootModule TwistTag.E6.tag K))
         (Finsupp.single (Sum.inr ⟨μ, hμ⟩) 1)) =
         signedPerm K _ (sD hj) (piD K (Finsupp.single (Sum.inr ⟨μ, hμ⟩) 1))
@@ -159,19 +154,19 @@ theorem Psi.reflD_eq_of {a : Fin TwistTag.E6.foldedTag.rank} {γ γ' : Dr}
 theorem Psi.sD_comm_zero_five (γ : Dr) :
     reflD 0 γ = sD (j := 5) (by decide) (sD (j := 0) (by decide) γ) := by
   refine reflD_eq_of ?_
-  simp only [reflOrb, orbitWord_zero, sD, List.foldr_cons, List.foldr_nil]
+  simp only [reflOrb, StandardType.twE6Odd_orbitWord_zero, sD, List.foldr_cons, List.foldr_nil]
   exact comm_reflect_zero_five_aux γ.1 γ.2
 
 theorem Psi.sD_comm_two_four (γ : Dr) :
     reflD 1 γ = sD (j := 4) (by decide) (sD (j := 2) (by decide) γ) := by
   refine reflD_eq_of ?_
-  simp only [reflOrb, orbitWord_one, sD, List.foldr_cons, List.foldr_nil]
+  simp only [reflOrb, StandardType.GGFinModel.G5.g5_e6_orbitWord_one, sD, List.foldr_cons, List.foldr_nil]
   exact comm_reflect_two_four_aux γ.1 γ.2
 
 theorem Psi.sD_three (γ : Dr) :
     reflD 2 γ = sD (j := 3) (by decide) γ := by
   refine reflD_eq_of ?_
-  simp only [reflOrb, orbitWord_two, sD, List.foldr_cons, List.foldr_nil]
+  simp only [reflOrb, StandardType.GGFinModel.G5.g5_e6_orbitWord_two, sD, List.foldr_cons, List.foldr_nil]
 
 theorem Psi.isStep_orbitReflection
     {a : Fin TwistTag.E6.foldedTag.rank} (ha : a ≠ 3) :
@@ -181,21 +176,21 @@ theorem Psi.isStep_orbitReflection
     decide
   rw [canonicalRep_orbitReflection]
   rcases hcases a ha with rfl | rfl | rfl
-  · rw [orbitWord_zero]
+  · rw [StandardType.twE6Odd_orbitWord_zero]
     have h := (weylElt_isStep (K := K) (j := 0) (by decide)).mul
       (weylElt_isStep (K := K) (j := 5) (by decide))
     have e : (sD (j := 5) (by decide) ∘ sD (j := 0) (by decide)) = reflD 0 :=
       funext fun γ => (sD_comm_zero_five γ).symm
     rw [e] at h
     simpa using h
-  · rw [orbitWord_one]
+  · rw [StandardType.GGFinModel.G5.g5_e6_orbitWord_one]
     have h := (weylElt_isStep (K := K) (j := 2) (by decide)).mul
       (weylElt_isStep (K := K) (j := 4) (by decide))
     have e : (sD (j := 4) (by decide) ∘ sD (j := 2) (by decide)) = reflD 1 :=
       funext fun γ => (sD_comm_two_four γ).symm
     rw [e] at h
     simpa using h
-  · rw [orbitWord_two]
+  · rw [StandardType.GGFinModel.G5.g5_e6_orbitWord_two]
     have h := weylElt_isStep (K := K) (j := 3) (by decide)
     have e : sD (j := 3) (by decide) = reflD 2 := funext fun γ => (sD_three γ).symm
     rw [e] at h

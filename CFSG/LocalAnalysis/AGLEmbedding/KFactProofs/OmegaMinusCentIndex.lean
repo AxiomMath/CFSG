@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusCentBasic
 public import CFSG.ClassicalGroups.Orthogonal.CharTwoTransvection
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,7 +31,7 @@ theorem sq_mem_elementaryGroup (hQ : (polarBilin Q).Nondegenerate) (h5 : 5 ≤ f
     rwa [ht₀inv] at this
   have hrefl : ∀ v : V, reflect Q v ∈ elementaryGroup Q ∨ reflect Q v * t₀ ∈ elementaryGroup Q := by
     intro v
-    rcases zmod_two_cases (Q v) with h | h
+    rcases zmod2_cases (Q v) with h | h
     · left
       rw [reflect_of_map_eq_zero h]
       exact one_mem _

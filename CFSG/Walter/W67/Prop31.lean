@@ -2,6 +2,11 @@ module
 
 public import CFSG.Walter.W67.W1Basic
 public import CFSG.Walter.ReeOrder.JT.Section2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,18 +15,6 @@ namespace CFSG.Walter.W67
 namespace Prop31
 
 variable {X : Type*} [Group X]
-
-theorem inv_eq_self {x : X} (hx : x * x = 1) : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-
-theorem conj_mul_eq_inv {a b : X} (ha : a * a = 1) (hb : b * b = 1) :
-    a * (a * b) * a⁻¹ = (a * b)⁻¹ := by
-  rw [inv_eq_self ha, mul_inv_rev, inv_eq_self ha, inv_eq_self hb, ← mul_assoc, ha, one_mul]
-
-theorem conj_mul_eq_inv' {a b : X} (ha : a * a = 1) (hb : b * b = 1) :
-    b * (a * b) * b⁻¹ = (a * b)⁻¹ := by
-  rw [inv_eq_self hb, mul_inv_rev, inv_eq_self ha, inv_eq_self hb]
-  calc b * (a * b) * b = b * a * (b * b) := by group
-    _ = b * a := by rw [hb, mul_one]
 
 theorem pow_conj_eq_or {w x : X} (hw : w * x * w⁻¹ = x⁻¹) (m : ℕ) :
     w ^ m * x * (w ^ m)⁻¹ = x ∨ w ^ m * x * (w ^ m)⁻¹ = x⁻¹ := by
@@ -47,40 +40,22 @@ theorem even_central {a b : X} (ha : a * a = 1) (hb : b * b = 1) {k : ℕ}
   set w := a * b
   set K := w ^ k
   have hK2 : K * K = 1 := by rw [← pow_add, ← two_mul, ← hk, pow_orderOf_eq_one]
-  have hKinv : K⁻¹ = K := inv_eq_self hK2
+  have hKinv : K⁻¹ = K := inv_eq_of_sq hK2
   have hK1 : K ≠ 1 := by
     intro h1
     have := orderOf_le_of_pow_eq_one hk0 h1
     omega
   have haK : a * K * a⁻¹ = K := by
-    rw [show a * K * a⁻¹ = (a * w * a⁻¹) ^ k by rw [conj_pow], conj_mul_eq_inv ha hb, inv_pow,
+    rw [show a * K * a⁻¹ = (a * w * a⁻¹) ^ k by rw [conj_pow], dihedral_conj ha hb, inv_pow,
       hKinv]
   have hbK : b * K * b⁻¹ = K := by
-    rw [show b * K * b⁻¹ = (b * w * b⁻¹) ^ k by rw [conj_pow], conj_mul_eq_inv' ha hb, inv_pow,
+    rw [show b * K * b⁻¹ = (b * w * b⁻¹) ^ k by rw [conj_pow], CGT.Timmesfeld75.right_invol_inverts ha hb, inv_pow,
       hKinv]
   refine ⟨hK1, hK2, ?_, ?_⟩
   · calc a * K = (a * K * a⁻¹) * a := by group
       _ = K * a := by rw [haK]
   · calc b * K = (b * K * b⁻¹) * b := by group
       _ = K * b := by rw [hbK]
-
-theorem odd_conj {a b : X} (ha : a * a = 1) (hb : b * b = 1) {k : ℕ}
-    (hk : orderOf (a * b) = 2 * k + 1) : (a * b) ^ k * a * ((a * b) ^ k)⁻¹ = b := by
-  set w := a * b
-  have haw : ∀ m : ℕ, a * w ^ m * a⁻¹ = (w ^ m)⁻¹ := by
-    intro m
-    rw [← conj_pow, conj_mul_eq_inv ha hb, inv_pow]
-  have h1 : w ^ k * a * (w ^ k)⁻¹ = w ^ (2 * k) * a := by
-    have := haw k
-    calc w ^ k * a * (w ^ k)⁻¹ = w ^ k * (a * (w ^ k)⁻¹ * a⁻¹) * a := by group
-      _ = w ^ k * (a * w ^ k * a⁻¹)⁻¹ * a := by group
-      _ = w ^ k * w ^ k * a := by rw [this, inv_inv]
-      _ = w ^ (2 * k) * a := by rw [← pow_add, two_mul]
-  have h2 : w ^ (2 * k) = w⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one, ← pow_succ, ← hk, pow_orderOf_eq_one]
-  rw [h1, h2]
-  change (a * b)⁻¹ * a = b
-  rw [mul_inv_rev, inv_eq_self ha, inv_eq_self hb, mul_assoc, ha, mul_one]
 
 section Counting
 
@@ -96,35 +71,6 @@ variable {G₁ : Type*} [Group G₁] [Finite G₁]
       (a : G₁) * ((b : G₁) * x * (b : G₁)⁻¹) * (a : G₁)⁻¹
     simp only [Subgroup.coe_mul]
     group
-
-omit [Finite G₁] in
-theorem card_conj_orbit (A : Subgroup G₁) (J : G₁) :
-    Set.ncard {x : G₁ | ∃ a ∈ A, a * J * a⁻¹ = x} *
-      Nat.card (A ⊓ Subgroup.centralizer ({J} : Set G₁) : Subgroup G₁) = Nat.card A := by
-  let _ := conjOn A
-  have horbit : MulAction.orbit A J = {x : G₁ | ∃ a ∈ A, a * J * a⁻¹ = x} := by
-    ext x
-    constructor
-    · rintro ⟨a, rfl⟩
-      exact ⟨a, a.2, rfl⟩
-    · rintro ⟨a, ha, rfl⟩
-      exact ⟨⟨a, ha⟩, rfl⟩
-  have hstab : MulAction.stabilizer A J = (Subgroup.centralizer ({J} : Set G₁)).subgroupOf A := by
-    ext a
-    rw [MulAction.mem_stabilizer_iff, Subgroup.mem_subgroupOf,
-      Subgroup.mem_centralizer_singleton_iff]
-    change (a : G₁) * J * (a : G₁)⁻¹ = J ↔ _
-    constructor
-    · intro h
-      calc (a : G₁) * J = ((a : G₁) * J * (a : G₁)⁻¹) * a := by group
-        _ = J * a := by rw [h]
-    · intro h
-      rw [h, mul_inv_cancel_right]
-  have h1 := (MulAction.stabilizer A J).card_mul_index
-  rw [MulAction.index_stabilizer, horbit, hstab, ← Subgroup.inf_subgroupOf_right, inf_comm,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv] at h1
-  rw [mul_comm]
-  exact h1
 
 theorem exists_conj_sylow (M : Subgroup G₁) (P Q : Sylow 2 G₁) (hP : (P : Subgroup G₁) ≤ M)
     (hQ : (Q : Subgroup G₁) ≤ M) :
@@ -193,7 +139,7 @@ theorem prop_3_1 :
     obtain ⟨y, hyM, hy1, hy2⟩ := exists_conj_sylow M P S hPM' hSM
     intro n hn
     have hyny : y⁻¹ * n * y ∈ Subgroup.normalizer ((P : Subgroup G₁) : Set G₁) := by
-      refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
+      refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
       have h1 : n * (y * x * y⁻¹) * n⁻¹ ∈ (S : Subgroup G₁) :=
         (Subgroup.mem_normalizer_iff.mp hn _).mp (hy1 x hx)
       have := hy2 _ h1
@@ -205,7 +151,7 @@ theorem prop_3_1 :
     exact M.mul_mem (M.mul_mem hyM this) (M.inv_mem hyM)
   have hconjM : ∀ X : G₁, X * J * X⁻¹ ∈ M → X ∈ M := by
     intro X hX
-    have hu2 : orderOf (X * J * X⁻¹) = 2 := by rw [orderOf_conj_mul, hJ]
+    have hu2 : orderOf (X * J * X⁻¹) = 2 := by rw [Monster.GMS.orderOf_conj_aux, hJ]
     have hSX : ((X • S : Sylow 2 G₁) : Subgroup G₁) ≤ M := by
       intro z hz
       rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hz
@@ -218,7 +164,7 @@ theorem prop_3_1 :
         _ = X * J * X⁻¹ * z := by group
     obtain ⟨y, hyM, hy1, -⟩ := exists_conj_sylow M (X • S) S hSX hSM
     have hyX : y * X ∈ Subgroup.normalizer ((S : Subgroup G₁) : Set G₁) := by
-      refine JT.mem_normalizer_of_conj_mem fun s hs => ?_
+      refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun s hs => ?_
       have hXs : X * s * X⁻¹ ∈ ((X • S : Sylow 2 G₁) : Subgroup G₁) := by
         rw [Sylow.coe_subgroup_smul]
         have := Subgroup.smul_mem_pointwise_smul s (MulAut.conj X) (S : Subgroup G₁) hs
@@ -230,8 +176,8 @@ theorem prop_3_1 :
     exact M.mul_mem (M.inv_mem hyM) (hNS hyX)
   set Cl : Set G₁ := {x | ∃ a ∈ (⊤ : Subgroup G₁), a * J * a⁻¹ = x} with hCl
   set ClM : Set G₁ := {x | ∃ a ∈ M, a * J * a⁻¹ = x} with hClM
-  have hcardCl := card_conj_orbit (⊤ : Subgroup G₁) J
-  have hcardClM := card_conj_orbit M J
+  have hcardCl := ncard_conj_mul_card_inf_centralizer (⊤ : Subgroup G₁) J
+  have hcardClM := ncard_conj_mul_card_inf_centralizer M J
   rw [top_inf_eq, Subgroup.card_top] at hcardCl
   rw [inf_eq_right.mpr hCM] at hcardClM
   have hClM_eq : ∀ x, x ∈ Cl ∧ x ∈ M ↔ x ∈ ClM := by
@@ -314,7 +260,7 @@ theorem prop_3_1 :
   have hT2 : ∀ x ∈ T, orderOf x = 2 := by
     intro x hx
     obtain ⟨⟨c, -, rfl⟩, -⟩ := hTmem x hx
-    rw [orderOf_conj_mul, hJ]
+    rw [Monster.GMS.orderOf_conj_aux, hJ]
   have hTsame : ∀ x ∈ T, ∀ y ∈ T, x⁻¹ * y ∈ M := by
     intro x hx y hy
     exact QuotientGroup.eq.mp ((hTmem x hx).2.trans (hTmem y hy).2.symm)
@@ -322,7 +268,7 @@ theorem prop_3_1 :
     rw [← Finset.card_pos]
     omega
   obtain ⟨T₁, hT₁⟩ := hTne
-  have hT₁inv : T₁⁻¹ = T₁ := inv_eq_self (hinv2 (hT2 T₁ hT₁))
+  have hT₁inv : T₁⁻¹ = T₁ := inv_eq_of_sq (hinv2 (hT2 T₁ hT₁))
   set D := Subgroup.closure ((fun x => T₁ * x) '' (T : Set G₁)) with hDdef
   have hgenM : ∀ x ∈ T, T₁ * x ∈ M := fun x hx => by
     have := hTsame T₁ hT₁ x hx
@@ -336,7 +282,7 @@ theorem prop_3_1 :
     induction hd using Subgroup.closure_induction with
     | mem z hz =>
       obtain ⟨x, hx, rfl⟩ := hz
-      have hxinv : x⁻¹ = x := inv_eq_self (hinv2 (hT2 x hx))
+      have hxinv : x⁻¹ = x := inv_eq_of_sq (hinv2 (hT2 x hx))
       have : T₁ * (T₁ * x) * T₁⁻¹ = (T₁ * x)⁻¹ := by
         rw [mul_inv_rev, hxinv, hT₁inv, ← mul_assoc, hinv2 (hT2 T₁ hT₁), one_mul]
       rw [this]
@@ -356,7 +302,7 @@ theorem prop_3_1 :
       rw [Nat.card_zpowers, hT2 T₁ hT₁, pow_one])
     have hAN : A ≤ Subgroup.normalizer (D : Set G₁) := by
       rw [Subgroup.zpowers_le]
-      exact JT.mem_normalizer_of_conj_mem hT₁N
+      exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem hT₁N
     let := JT.conjAct A D hAN
     have hmod := hA2.card_modEq_card_fixedPoints D
     have hfix : Nat.card (MulAction.fixedPoints A D) =
@@ -407,7 +353,7 @@ theorem prop_3_1 :
     have hxx := hinv2 (hT2 x hx)
     have hyy := hinv2 (hT2 y hy)
     have hJX : J * X = X * J := (Subgroup.mem_centralizer_singleton_iff.mp hxy).symm
-    have hxX : x * X * x⁻¹ = X⁻¹ := conj_mul_eq_inv hxx hyy
+    have hxX : x * X * x⁻¹ = X⁻¹ := dihedral_conj hxx hyy
     obtain ⟨k, hk⟩ := hodd x hx
     set w := J * x
     have hwX : w * X * w⁻¹ = X⁻¹ := by
@@ -439,7 +385,7 @@ theorem prop_3_1 :
     by_cases hX1 : X = 1
     · apply hne
       have : x * y = 1 := hX1
-      rw [← inv_eq_self hyy]
+      rw [← inv_eq_of_sq hyy]
       exact eq_inv_of_mul_eq_one_left this
     · have hXX : X * X = 1 := by
         calc X * X = X * X⁻¹ := by rw [← hX2]
@@ -468,7 +414,7 @@ theorem prop_3_1 :
           (x : G₁)⁻¹ * y := by
         simp only [Subgroup.coe_mul, Subgroup.coe_inv]
         group
-      rw [h3, inv_eq_self (hinv2 (hT2 x x.2))] at h1
+      rw [h3, inv_eq_of_sq (hinv2 (hT2 x x.2))] at h1
       exact h1
     exact Subtype.ext (hdist x x.2 y y.2 h2)
   have hbij : Function.Bijective φ := by

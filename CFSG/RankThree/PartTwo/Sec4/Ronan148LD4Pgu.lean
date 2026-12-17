@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 public import CFSG.Open.PGLModelStated
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -71,12 +72,6 @@ theorem diagE_mul_nswap12 (e : Kˣ) : diagE e * (nswap12 : GL (Fin 3) K) = nswap
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, coe_diagE, coe_nswap12]
   ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal]
-
-theorem diagE_mul_diagTau (e : Kˣ) {τ : K} (hτ : τ ^ 3 = 1) :
-    diagE e * diagTau hτ = diagTau hτ * diagE e := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, coe_diagE, coe_diagTau]
-  ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, diagonal, mul_comm]
 
 theorem diagE_pow_three {e : Kˣ} (he : e ^ 3 = 1) : diagE e ^ 3 = 1 := by
   apply Units.ext
@@ -173,7 +168,7 @@ theorem card_projImage_slPi_false_mul (h : UnitaryFieldData p f K) :
     Nat.card (projImage (slPi false 3 (p ^ f) K)) * Nat.gcd 3 (p ^ f + 1) =
       (p ^ f) ^ 3 * ((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1) := by
   rw [Nat.card_congr (psuEquivUnitary h).toEquiv, ← card_unitaryScalars h (by norm_num),
-    ← KFacts.card_unitarySU_three h]
+    ← GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three h]
   exact (Subgroup.card_eq_card_quotient_mul_card_subgroup _).symm
 
 theorem card_psu_eq_card_projSU {n : ℕ} (h : UnitaryFieldData 2 n K) :

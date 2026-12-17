@@ -77,9 +77,6 @@ theorem indAut_mem_autOn {H L : Subgroup Y} {n : Y} (hnH : n ∈ H)
     (hn : n ∈ Subgroup.normalizer (L : Set Y)) : indAut L n ∈ autOn H L :=
   mem_autOn_iff_indAut.mpr ⟨n, hnH, hn, rfl⟩
 
-theorem autOn_le_autOn_of_le {H H' L : Subgroup Y} (h : H ≤ H') : autOn H L ≤ autOn H' L :=
-  CFSG.Quasithin.AutOn.autOn_mono h
-
 @[expose] def preAut (L : Subgroup Y) (V : Subgroup (MulAut L)) : Subgroup Y where
   carrier := {y | y ∈ Subgroup.normalizer (L : Set Y) ∧ indAut L y ∈ V}
   one_mem' := ⟨one_mem _, by rw [indAut_one]; exact one_mem V⟩
@@ -195,7 +192,7 @@ theorem innPre_ne_bot (d : AutData T L K C) : innPre T L ≠ ⊥ := by
   exact congrArg Subtype.val this
 
 theorem autOn_lt [Finite Y] (d : AutData T L K C) : autOn T L < autOn ⊤ L := by
-  refine lt_of_le_of_ne (autOn_le_autOn_of_le le_top) fun heq => d.innPre_ne_top ?_
+  refine lt_of_le_of_ne (AutOn.autOn_mono le_top) fun heq => d.innPre_ne_top ?_
   rw [eq_top_iff]
   intro x _
   rw [mem_innPre, ← indAut_eq_innAut, heq]
@@ -575,8 +572,8 @@ theorem aut_clause {Y : Type*} [Group Y] [Finite Y] {T M L : Subgroup Y}
   have hKM : ¬ twoResidual (⊤ : Subgroup Y) ≤ M := fun hle =>
     h.not_twoResidual_le_kerIn (le_kerIn_of_le_normalizer hle hKn)
   have hne := d.autOn_M_ne h hKM
-  have hMA : autOn M L < autOn ⊤ L := lt_of_le_of_ne (autOn_le_autOn_of_le le_top) hne
-  have hTM : autOn T L ≤ autOn M L := autOn_le_autOn_of_le h.le
+  have hMA : autOn M L < autOn ⊤ L := lt_of_le_of_ne (AutOn.autOn_mono le_top) hne
+  have hTM : autOn T L ≤ autOn M L := AutOn.autOn_mono h.le
   have hU : IsUniqueMaxOver (autOn ⊤ L) (autOn T L) (autOn M L) := by
     rw [isUniqueMaxOver_iff]
     refine ⟨⟨hMA, fun V hMV hVA => ?_⟩, hTM, fun V hV hTV => ?_⟩

@@ -67,7 +67,7 @@ theorem twKill_string_core [CharP K 2] {J : Set (Fin TwistTag.E6.tag.rank)}
     fun v hv m hm => classKill_conj_mem hR'sub hR₁.ideal hv hm
   have hNV : rootSpan TwistTag.E6.tag K R' ≤
       rootSpan TwistTag.E6.tag K (parabolicPosRoots TwistTag.E6.tag J) :=
-    classKill_rootSpan_mono hR'sub
+    HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset hR'sub
   have hδR := hmin.mem
   have hδΨ := hR.subset hδR
   have hδJ : δ ∈ parabolicPosRoots TwistTag.E6.tag J := hδΨ.1
@@ -122,19 +122,19 @@ theorem twKill_string_core [CharP K 2] {J : Set (Fin TwistTag.E6.tag.rank)}
     nlinarith
   have hzU : z ∈ rootSpan TwistTag.E6.tag K (parabolicPosRoots TwistTag.E6.tag J \
       {Pi.single i 1, Pi.single (TwistTag.E6.perm i) 1}) :=
-    classKill_rootSpan_mono twKillPerp_subset hz
+    HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset twKillPerp_subset hz
   have hzV : z ∈ rootSpan TwistTag.E6.tag K (parabolicPosRoots TwistTag.E6.tag J) :=
-    classKill_rootSpan_mono (fun x hx => (twKillPerp_subset hx).1) hz
+    HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset (fun x hx => (twKillPerp_subset hx).1) hz
   have hYV : ∀ g : K, pinnedX TwistTag.E6.tag K δ g ∈
       rootSpan TwistTag.E6.tag K (parabolicPosRoots TwistTag.E6.tag J) :=
-    classKill_pinnedX_mem hδJ
+    LieType.Chevalley.pinnedX_mem_rootSpan hδJ
   have hXV : ∀ e : K, pinnedX TwistTag.E6.tag K (δ + α) e ∈
       rootSpan TwistTag.E6.tag K (parabolicPosRoots TwistTag.E6.tag J) :=
-    classKill_pinnedX_mem hεJ
+    LieType.Chevalley.pinnedX_mem_rootSpan hεJ
   have hYR : ∀ g : K, pinnedX TwistTag.E6.tag K δ g ∈ rootSpan TwistTag.E6.tag K R :=
-    classKill_pinnedX_mem hδR
+    LieType.Chevalley.pinnedX_mem_rootSpan hδR
   have hXR : ∀ e : K, pinnedX TwistTag.E6.tag K (δ + α) e ∈ rootSpan TwistTag.E6.tag K R :=
-    classKill_pinnedX_mem hεR
+    LieType.Chevalley.pinnedX_mem_rootSpan hεR
   have hRJ : R ⊆ parabolicPosRoots TwistTag.E6.tag J := fun x hx => (hR.subset hx).1
   have hzY : ∀ g : K, ⁅z, pinnedX TwistTag.E6.tag K δ g⁆ ∈ rootSpan TwistTag.E6.tag K R' :=
     fun g => twKill_commutator_mem Set.sdiff_subset hnorm' hδJ (hβT δ hδR rfl) hzU g
@@ -183,12 +183,12 @@ theorem twKill_string_core [CharP K 2] {J : Set (Fin TwistTag.E6.tag.rank)}
     have e : z * z = (z * z * pinnedX TwistTag.E6.tag K (δ + α) (c * d 0)) *
         (pinnedX TwistTag.E6.tag K (δ + α) (c * d 0))⁻¹ := by group
     rw [e]
-    exact mul_mem (classKill_rootSpan_mono Set.sdiff_subset hzzw) (inv_mem (hXR _))
+    exact mul_mem (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset Set.sdiff_subset hzzw) (inv_mem (hXR _))
   have hzz' : z * z ∈ rootSpan TwistTag.E6.tag K R' := by
     have h := classKill_rootSpan_inf_le_inter (S := twKillPerp J i) (T := R)
       (fun β hβ => (twKillPerp_subset hβ).1.2) twKillPerp_closed hRpos hRclosed
       (mul_mem hz hz) hzzR
-    refine classKill_rootSpan_mono ?_ h
+    refine HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset ?_ h
     rintro x ⟨hxP, hxR⟩
     refine ⟨hxR, fun h => ?_⟩
     have hx := not_isRoot_add_sub_of_classKillPair hi (twKill_hstr J i) hxP.1.1 hxP.1.2
@@ -289,10 +289,10 @@ theorem twKill_complete [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x) =
   have hR₁' := TwKillAdm.perm hJ hR₁
   have hn₂' : n₂ ∈ rootSpan TwistTag.E6.tag K {β | permLattice TwistTag.E6.perm β ∈ R₁} := by
     rw [← hFn₂]
-    exact twKill_F_mem_rootSpan σ (fun β hβ => (hR₁.subset hβ).1.2.1)
+    exact twistHom_mem_rootSpan_of_perm σ (fun β hβ => (hR₁.subset hβ).1.2.1)
       (fun β hβ => by
         show permLattice TwistTag.E6.perm (permLattice TwistTag.E6.perm β) ∈ R₁
-        rw [permLattice_twistedE6_perm_perm]
+        rw [HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm]
         exact hβ) hn₂
   refine ⟨n₂, classKill_rootSpan_inf_le_inter (fun β hβ => (hR₁.subset hβ).1.2)
     (fun β hβ γ hγ a b ha hb hr => hR₁.ideal β (hR₁.subset hβ).1 γ hγ a b ha hb hr)
@@ -361,13 +361,13 @@ theorem twKill_step_perp_fixed [CharP K 2] {σ : K →+* K} {J : Set (Fin TwistT
   have hR'ρ : ∀ β ∈ R \ {δ}, permLattice TwistTag.E6.perm β ∈ R \ {δ} := fun β hβ =>
     ⟨hRρ β hβ.1, fun h => hβ.2 (by
       rw [Set.mem_singleton_iff] at h ⊢
-      rw [← permLattice_twistedE6_perm_perm β, h, hρδ])⟩
+      rw [← HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm β, h, hρδ])⟩
   obtain ⟨d, hd⟩ := twKill_split_one hR hδR hn
   set n₁ := (pinnedX TwistTag.E6.tag K δ d)⁻¹ * n with hn₁
   have hFn₁ : twistHom TwistTag.E6 K σ n₁ = (pinnedX TwistTag.E6.tag K δ (σ d))⁻¹ * n := by
     rw [hn₁, map_mul, map_inv, twKill_F_pinnedX σ hδr, hρδ, hFn]
   have hn₁' : twistHom TwistTag.E6 K σ n₁ ∈ rootSpan TwistTag.E6.tag K (R \ {δ}) :=
-    twKill_F_mem_rootSpan σ (fun β hβ => (hR'.subset hβ).1.2.1) hR'ρ hd
+    twistHom_mem_rootSpan_of_perm σ (fun β hβ => (hR'.subset hβ).1.2.1) hR'ρ hd
   have hσd : σ d = d := by
     refine twKill_sigma_fixed_of_eq (S := R \ {δ}) (fun β hβ => (hR'.subset hβ).1.2)
       (fun β hβ γ hγ a b ha hb hr => hR'.ideal β (hR'.subset hβ).1 γ hγ a b ha hb hr)
@@ -376,7 +376,7 @@ theorem twKill_step_perp_fixed [CharP K 2] {σ : K →+* K} {J : Set (Fin TwistT
     group
   refine ⟨R \ {δ}, hR', hR'ρ, Set.ncard_sdiff_singleton_lt_of_mem hδR hfin, 1, one_mem _,
     map_one _, z * pinnedX TwistTag.E6.tag K δ d,
-    mul_mem hz (classKill_pinnedX_mem (twKill_mem_perp_of_min hR hmin h1 h2) d), ?_,
+    mul_mem hz (LieType.Chevalley.pinnedX_mem_rootSpan (twKill_mem_perp_of_min hR hmin h1 h2) d), ?_,
     n₁, hd, ?_, ?_⟩
   · rw [map_mul, hFz, twKill_F_pinnedX σ hδr, hρδ, hσd]
   · rw [hFn₁, hσd]
@@ -406,12 +406,12 @@ theorem twKill_step_perp_pair [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (�
   have hR₁ := twKillAdm_sdiff_perp hR hmin h1 h2
   have hδP := twKill_mem_perp_of_min hR hmin h1 h2
   have hzV : z ∈ rootSpan TwistTag.E6.tag K (parabolicPosRoots TwistTag.E6.tag J) :=
-    classKill_rootSpan_mono (fun x hx => (twKillPerp_subset hx).1) hz
+    HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset (fun x hx => (twKillPerp_subset hx).1) hz
   obtain ⟨d, hd⟩ := twKill_split_one hR hδR hn
   have hFy : twistHom TwistTag.E6 K σ (pinnedX TwistTag.E6.tag K δ d) ∈
       rootSpan TwistTag.E6.tag K (R \ {δ}) := by
     rw [twKill_F_pinnedX σ hδr]
-    exact classKill_pinnedX_mem
+    exact LieType.Chevalley.pinnedX_mem_rootSpan
       (show permLattice TwistTag.E6.perm δ ∈ R \ {δ} from ⟨hRρ δ hδR, hρδ⟩) _
   have heq : A * 1 * A * (z * n) * 1⁻¹ = z * pinnedX TwistTag.E6.tag K δ d *
       ((pinnedX TwistTag.E6.tag K δ d)⁻¹ * n) := by
@@ -419,8 +419,8 @@ theorem twKill_step_perp_pair [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (�
       _ = _ := by rw [hAA]; group
   obtain ⟨n₂, hn₂, hFn₂, htw, hFp, hFz'⟩ := twKill_complete hσσ hJ hR₁ (T := R)
     (fun β hβ => (hR.subset hβ).1.2.1) hAV hAA hFA hzV hFz hFn (one_mem _)
-    (by rw [map_one]; exact one_mem _) (Commute.one_left _) (classKill_pinnedX_mem hδR d)
-    (classKill_pinnedX_mem hδΨ.1 d) hFy
+    (by rw [map_one]; exact one_mem _) (Commute.one_left _) (LieType.Chevalley.pinnedX_mem_rootSpan hδR d)
+    (LieType.Chevalley.pinnedX_mem_rootSpan hδΨ.1 d) hFy
     (by rw [twKill_F_pinnedX σ hδr]; exact commute_pinnedX_permLattice_twistedE6 hδr _ _) hd heq
   refine ⟨_, TwKillAdm.inter hR₁ (TwKillAdm.perm hJ hR₁), twKill_inter_perm_stable, ?_, _, ?_,
     hFp, _, ?_, hFz', n₂, hn₂, hFn₂, htw⟩
@@ -428,9 +428,9 @@ theorem twKill_step_perp_pair [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (�
       (hfin.subset Set.sdiff_subset)) (Set.ncard_sdiff_singleton_lt_of_mem hδR hfin)
   · rw [map_one, one_mul]
     exact one_mem _
-  · refine mul_mem (mul_mem hz (classKill_pinnedX_mem hδP d)) ?_
+  · refine mul_mem (mul_mem hz (LieType.Chevalley.pinnedX_mem_rootSpan hδP d)) ?_
     rw [twKill_F_pinnedX σ hδr]
-    exact classKill_pinnedX_mem (twKillPerp_perm hJ hδP) _
+    exact LieType.Chevalley.pinnedX_mem_rootSpan (twKillPerp_perm hJ hδP) _
 
 theorem twKill_string_hq2 {J : Set (Fin TwistTag.E6.tag.rank)} {i : Fin TwistTag.E6.tag.rank}
     (hi : i ∈ J) {R : Set (Fin TwistTag.E6.tag.rank → ℤ)} (hR : TwKillAdm J i R)
@@ -486,9 +486,9 @@ theorem twKill_step_string_fixed [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h ⊢
       rcases h with h | h
       · left
-        rw [← permLattice_twistedE6_perm_perm β, h, hρδ]
+        rw [← HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm β, h, hρδ]
       · right
-        rw [← permLattice_twistedE6_perm_perm β, h, hερ])⟩
+        rw [← HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm β, h, hερ])⟩
   have hR₁sub : R \ {δ, δ + Pi.single i 1} ⊆ parabolicPosRoots TwistTag.E6.tag J :=
     fun x hx => (hR₁.subset hx).1
   have hnorm' : ∀ v ∈ rootSpan TwistTag.E6.tag K (parabolicPosRoots TwistTag.E6.tag J),
@@ -505,7 +505,7 @@ theorem twKill_step_string_fixed [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ
       (by rw [one_smul, one_smul, add_comm]; exact hδa)
     rwa [one_smul, one_smul, add_comm] at h
   have hFn' : twistHom TwistTag.E6 K σ n' ∈ rootSpan TwistTag.E6.tag K (R \ {δ, δ + Pi.single i 1}) :=
-    twKill_F_mem_rootSpan σ (fun β hβ => (hR₁.subset hβ).1.2.1) hR₁ρ hn'
+    twistHom_mem_rootSpan_of_perm σ (fun β hβ => (hR₁.subset hβ).1.2.1) hR₁ρ hn'
   have hσd : σ d₁ = d₁ := by
     refine twKill_sigma_fixed_of_eq (S := R \ {δ, δ + Pi.single i 1})
       (fun β hβ => (hR₁.subset hβ).1.2)
@@ -526,7 +526,7 @@ theorem twKill_step_string_fixed [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ
   refine ⟨R \ {δ, δ + Pi.single i 1}, hR₁, hR₁ρ,
     Set.ncard_lt_ncard (LE.le.ssubset_of_mem_notMem Set.sdiff_subset hδR
       (fun h => h.2 (Or.inl rfl))) hfin,
-    p, classKill_pinnedX_mem hδΨ _, hFp, z, hz, hFz, n'', hkill, hFn'', ?_⟩
+    p, LieType.Chevalley.pinnedX_mem_rootSpan hδΨ _, hFp, z, hz, hFz, n'', hkill, hFn'', ?_⟩
   rw [hn'', mul_inv_cancel_left]
 
 theorem twKill_step_string_pair [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x) = x)
@@ -558,7 +558,7 @@ theorem twKill_step_string_pair [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ 
         v * m * v⁻¹ ∈ rootSpan TwistTag.E6.tag K (R \ {δ, δ + Pi.single i 1}) :=
     fun v hv m hm => classKill_conj_mem hR₁sub hR₁.ideal hv hm
   have hzV : z ∈ rootSpan TwistTag.E6.tag K (parabolicPosRoots TwistTag.E6.tag J) :=
-    classKill_rootSpan_mono (fun x hx => (twKillPerp_subset hx).1) hz
+    HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSpan_mono_of_subset (fun x hx => (twKillPerp_subset hx).1) hz
   obtain ⟨hconjY, hAX⟩ := twKillA_string σ hi c hnorm' hδΨ hδa
     (hmin.not_isRoot_sub hR (Or.inl rfl)) (hb.imp_right fun h => ⟨h.1, h.2.1⟩)
     (twKill_string_hq2 hi hR hmin)
@@ -577,12 +577,12 @@ theorem twKill_step_string_pair [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ 
       omega
   have hFp₁ : twistHom TwistTag.E6 K σ p₁ ∈ rootSpan TwistTag.E6.tag K (R \ {δ, δ + Pi.single i 1}) := by
     rw [hp₁, twKill_F_pinnedX σ hδr]
-    exact classKill_pinnedX_mem hρδR₁ _
+    exact LieType.Chevalley.pinnedX_mem_rootSpan hρδR₁ _
   have heq : twKillA σ i c * p₁ * twKillA σ i c * (z * n) * p₁⁻¹ = z * 1 * n₁ := by
     rw [hn₁, mul_one, mul_inv_cancel_left]
   obtain ⟨n₂, hn₂, hFn₂, htw, hFp, hFz'⟩ := twKill_complete hσσ hJ hR₁ (T := R)
     (fun β hβ => (hR.subset hβ).1.2.1) (twKillA_mem σ hJ hi c) (twKillA_mul_self σ i c)
-    (twKillA_F hσσ hcσ) hzV hFz hFn (classKill_pinnedX_mem hδR _) hFp₁
+    (twKillA_F hσσ hcσ) hzV hFz hFn (LieType.Chevalley.pinnedX_mem_rootSpan hδR _) hFp₁
     (by rw [twKill_F_pinnedX σ hδr]; exact commute_pinnedX_permLattice_twistedE6 hδr _ _)
     (one_mem _) (one_mem _) (by rw [map_one]; exact one_mem _) (Commute.one_left _) hkill heq
   refine ⟨_, TwKillAdm.inter hR₁ (TwKillAdm.perm hJ hR₁), twKill_inter_perm_stable, ?_, _, ?_,
@@ -590,9 +590,9 @@ theorem twKill_step_string_pair [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ 
   · exact lt_of_le_of_lt (Set.ncard_le_ncard Set.inter_subset_left
       (hfin.subset Set.sdiff_subset)) (Set.ncard_lt_ncard (LE.le.ssubset_of_mem_notMem
         Set.sdiff_subset hδR (fun h => h.2 (Or.inl rfl))) hfin)
-  · refine mul_mem ?_ (classKill_pinnedX_mem hδΨ _)
+  · refine mul_mem ?_ (LieType.Chevalley.pinnedX_mem_rootSpan hδΨ _)
     rw [twKill_F_pinnedX σ hδr]
-    exact classKill_pinnedX_mem (twKill_perm_mem_sdiff hJ hδΨ) _
+    exact LieType.Chevalley.pinnedX_mem_rootSpan (twKill_perm_mem_sdiff hJ hδΨ) _
   · rw [map_one, mul_one, mul_one]
     exact hz
 

@@ -5,6 +5,10 @@ public import CFSG.ClassicalInvolution.Balance.LayerGenerationField
 public import CFSG.ClassicalInvolution.Balance.BootstrapAlpha
 public import CFSG.ClassicalInvolution.Balance.BootstrapBalance
 public import CFSG.ClassicalInvolution.Balance.BootstrapClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,10 +31,10 @@ theorem kg8_generation (hmodel : LayerGenerationModel) {Y Q F : Subgroup X} (hQY
   set F' : Subgroup ↥Y := F.subgroupOf Y with hF'
   have : L.Normal := hQN
   have hqsL : CFSG.Open.IsQuasisimple ↥L :=
-    Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hQY) hqs
+    Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hQY) hqs
   have hcomp : CFSG.IsComponent L := by
     rw [CFSG.isComponent_iff_open]
-    exact ⟨le_top, isSubnormal_of_normal_subgroupOf le_top Subgroup.normal_subgroupOf, hqsL⟩
+    exact ⟨le_top, Quasithin.A3.subnormal_of_normal le_top Subgroup.normal_subgroupOf, hqsL⟩
   have hnt : ∃ x : ↥Q, (Subgroup.subgroupOfEquivOfLe hQY).symm x ≠ 1 := by
     have : Nontrivial (↥Q ⧸ Subgroup.center ↥Q) := hqs.2.toNontrivial
     obtain ⟨y, hy⟩ := exists_ne (1 : ↥Q ⧸ Subgroup.center ↥Q)
@@ -182,8 +186,8 @@ theorem card_closure_pair_eq_four [Finite G] {x y : G} (hx : x * x = 1) (hy : y 
     have : y ∈ A₂ := Subgroup.subset_closure (by simp)
     rw [← hh] at this
     exact hnot this
-  have c1 := ExactTriple.two_mul_card_le_of_lt' h1
-  have c2 := ExactTriple.two_mul_card_le_of_lt' h2
+  have c1 := two_mul_card_le_of_lt h1
+  have c2 := two_mul_card_le_of_lt h2
   have hbot : Nat.card (⊥ : Subgroup G) = 1 := Subgroup.card_bot
   omega
 
@@ -220,22 +224,6 @@ end Subgroups
 section Local
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {a : G}
-
-theorem isPGroup_two_of_sq_eq_one {H : Type} [Group H] {S : Subgroup H}
-    (h : ∀ x ∈ S, x * x = 1) : IsPGroup 2 S := fun x =>
-  ⟨1, by rw [pow_one, pow_two]; exact Subtype.ext (h x x.2)⟩
-
-theorem le_normalizer_of_normal_subgroupOf {X : Type} [Group X] {Q Y : Subgroup X} (hQY : Q ≤ Y)
-    (hQN : (Q.subgroupOf Y).Normal) : Y ≤ Subgroup.normalizer (Q : Set X) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    exact (Subgroup.normal_subgroupOf_iff hQY).mp hQN h x hh hx
-  · intro hh
-    have := (Subgroup.normal_subgroupOf_iff hQY).mp hQN _ x⁻¹ hh (inv_mem hx)
-    simpa [mul_assoc] using this
 
 omit [Finite G] in
 theorem oddQuotMk_mem_memberJoin {y : G} (hy : y ∈ centLayer Ω a)
@@ -287,7 +275,7 @@ theorem exists_lift_centralizer {E : Subgroup G}
       simpa [mul_assoc] using this
   have key := map_inf_centralizer_eq (oddQuotMk a) hker (E.subgroupOf C)
     ((centLayer Ω a).subgroupOf C)
-    (isPGroup_two_of_sq_eq_one fun x hx => Subtype.ext (hE2 _ (Subgroup.mem_subgroupOf.mp hx)))
+    (isPGroup_two_of_sq fun x hx => Subtype.ext (hE2 _ (Subgroup.mem_subgroupOf.mp hx)))
     hnorm
   have hqmem : q ∈ ((centLayer Ω a).subgroupOf C).map (oddQuotMk a) ⊓
       Subgroup.centralizer ((E.subgroupOf C).map (oddQuotMk a) : Set (OddQuot a)) := by
@@ -375,7 +363,7 @@ theorem component_le_modOdd (hmodel : LayerGenerationModel) {A : Subgroup G}
         rw [this, map_one]
       have hFbJ : Fb ≤ memberJoin Ω a := modOdd_le_memberJoin (hF'A.trans hAY)
       have hFbN : Fb ≤ Subgroup.normalizer (Q : Set (OddQuot a)) :=
-        hFbJ.trans (le_normalizer_of_normal_subgroupOf hQJ hQN)
+        hFbJ.trans (normalizer_of_normal_subgroupOf hQJ hQN)
       have hfaith : ∀ x ∈ Fb, x ≠ 1 → ¬ ∀ y ∈ Q, x * y = y * x := by
         intro x hx hx1 hcomm
         obtain ⟨k, hk, rfl⟩ := mem_modOdd_iff.mp hx
@@ -411,11 +399,11 @@ theorem component_le_modOdd (hmodel : LayerGenerationModel) {A : Subgroup G}
         (Subgroup.mem_centralizer_singleton_iff.mp hqk).symm
       obtain ⟨y, hyC, hyY, hyk, hyq⟩ := exists_lift_centralizer (E := Subgroup.zpowers (k : G))
         (fun e he => by
-          rcases mem_zpowers_involution (hF'2 _ hkF') he with rfl | rfl
+          rcases OddStandard.SmallF3.Omega.mem_zpowers_two (hF'2 _ hkF') he with rfl | rfl
           exacts [one_mul 1, hF'2 _ hkF'])
         (Subgroup.zpowers_le.mpr (hAY hkA)) hqJ
         (fun e he heC => by
-          rcases mem_zpowers_involution (hF'2 _ hkF') he with rfl | rfl
+          rcases OddStandard.SmallF3.Omega.mem_zpowers_two (hF'2 _ hkF') he with rfl | rfl
           · change oddQuotMk a 1 * q = q * oddQuotMk a 1
             rw [map_one, one_mul, mul_one]
           · exact hkq)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Griess.Product
 public import CFSG.Monster.Griess.TrialityMatrix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -186,27 +187,10 @@ theorem tbasis_mem_Bg (x : TIdx) : tbasis x ∈ Bg (tgrade x) :=
 theorem basisB_mem_Bstd (k : BIdx) : basisB k ∈ Bstd (bgrade k) :=
   Submodule.subset_span ⟨k, rfl, rfl⟩
 
-theorem pair_ΩC_mk (v : Fin 24 → ZMod 2) :
-    pair ΩC (Submodule.Quotient.mk v) = ∑ k, v k := by
-  rw [pair_mk, coe_ΩC, dotProduct]
-  simp [Ω]
-
-theorem inX_smul (t : ℚ) (x : SpaceX) : inX (t • x) = t • inX x := by
-  rw [inX, inX, Prod.smul_mk, Prod.smul_mk, smul_zero, smul_zero]
-
-theorem inW_smul (t : ℚ) (N : SpaceW) : inW (t • N) = t • inW N := by
-  rw [inW, inW, Prod.smul_mk, Prod.smul_mk, smul_zero, smul_zero]
-
-theorem inX_sub (x y : SpaceX) : inX (x - y) = inX x - inX y := by
-  rw [inX, inX, inX, Prod.mk_sub_mk, Prod.mk_sub_mk, sub_zero, sub_zero]
-
-theorem inX_add (x y : SpaceX) : inX (x + y) = inX x + inX y := by
-  rw [inX, inX, inX, Prod.mk_add_mk, Prod.mk_add_mk, add_zero, add_zero]
-
 theorem inX_Xlift_mem_Bstd {r : Q} (hr : IsShortCoord (coordOf r)) :
     inX (Xlift r) ∈ Bstd (xgrade (coordOf r)) := by
   have h : inX (Xlift r) = sgn (centralCoord r) • basisB (Sum.inr (Sum.inl ⟨coordOf r, hr⟩)) :=
-    (congrArg inX (Xlift_eq hr)).trans ((inX_smul _ _).trans
+    (congrArg inX (Xlift_eq hr)).trans ((B.Rep4371.inX_smul _ _).trans
       (congrArg (sgn (centralCoord r) • ·) (basisB_inr_inl _).symm))
   rw [h]
   exact Submodule.smul_mem _ _ (basisB_mem_Bstd (Sum.inr (Sum.inl ⟨coordOf r, hr⟩)))
@@ -215,27 +199,25 @@ theorem inW_tensor_mem_Bstd (η : ZMod 2) (c : C₀) (i : Fin 24) (t : ℚ) :
     inW (t • tensor (Spin.E η c) (Pi.single i 1)) ∈ Bstd (wgrade (η, c)) := by
   have h : inW (t • tensor (Spin.E η c) (Pi.single i 1)) =
       t • basisB (Sum.inr (Sum.inr ((η, c), i))) :=
-    (inW_smul _ _).trans (congrArg (t • ·) (basisB_inr_inr ((η, c), i)).symm)
+    (inW_smul' _ _).trans (congrArg (t • ·) (basisB_inr_inr ((η, c), i)).symm)
   rw [h]
   exact Submodule.smul_mem _ _ (basisB_mem_Bstd (Sum.inr (Sum.inr ((η, c), i))))
 
-theorem two_zmod2 : (1 : ZMod 2) + 1 = 0 := rfl
-
 theorem xgrade_rMinus (i j : Fin 24) : xgrade (coordOf (rMinus i j)) = 0 := by
-  rw [coordOf_rMinus, xgrade, deltaPair, pair_ΩC_mk]
+  rw [coordOf_rMinus, xgrade, deltaPair, B.pair_ΩC_mk]
   simp only [Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single', Finset.mem_univ,
-    ite_true, two_zmod2, Submodule.Quotient.mk_zero]
+    ite_true, CFSG.one_add_one_zmod_two, Submodule.Quotient.mk_zero]
   rfl
 
 theorem xgrade_rPlus (i j : Fin 24) : xgrade (coordOf (rPlus i j)) = 0 := by
-  rw [coordOf_rPlus, xgrade, pair_add_right, pair_ΩC_thetaD, zero_add, deltaPair, pair_ΩC_mk]
+  rw [coordOf_rPlus, xgrade, pair_add_right, pair_ΩC_thetaD, zero_add, deltaPair, B.pair_ΩC_mk]
   simp only [Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single', Finset.mem_univ,
-    ite_true, two_zmod2]
+    ite_true, CFSG.one_add_one_zmod_two]
   rw [show clsΩ ΩC = 0 from clsΩ_ΩC]
   rfl
 
 theorem xgrade_rOdd (c : C₀) (i : Fin 24) : xgrade (coordOf (rOdd c i)) = (gx, clsΩ (c : C)) := by
-  rw [coordOf_rOdd, xgrade, pair_add_right, pair_ΩC_thetaD, zero_add, pair_ΩC_mk]
+  rw [coordOf_rOdd, xgrade, pair_add_right, pair_ΩC_thetaD, zero_add, B.pair_ΩC_mk]
   simp only [Finset.sum_pi_single', Finset.mem_univ, ite_true]
   have h : clsΩ (aOdd c i) = clsΩ (c : C) := by
     rw [aOdd]
@@ -246,7 +228,7 @@ theorem xgrade_rOdd (c : C₀) (i : Fin 24) : xgrade (coordOf (rOdd c i)) = (gx,
 
 theorem xgrade_rOct (d : C) {δ : Finset (Fin 24)} (he : Even δ.card) :
     xgrade (coordOf (rOct d δ)) = (0, clsΩ d) := by
-  rw [coordOf_rOct, xgrade, pair_add_right, pair_ΩC_thetaD, zero_add, pair_ΩC_mk,
+  rw [coordOf_rOct, xgrade, pair_add_right, pair_ΩC_thetaD, zero_add, B.pair_ΩC_mk,
     Octad.sum_ind (Finset.subset_univ δ), (ZMod.natCast_eq_zero_iff_even).2 he]
   have h : clsΩ (aOct d δ) = clsΩ d := by
     rw [aOct]
@@ -276,12 +258,12 @@ theorem tbasis_mem_Bstd (x : TIdx) : tbasis x ∈ Bstd (tgrade x) := by
     · show tbasis (.inr (.inl (p, 1))) ∈ Bstd 0
       rw [tbasis_pair_one]
       show inX (Xlift (rMinus p.1.1 p.1.2) - Xlift (rPlus p.1.1 p.1.2)) ∈ Bstd 0
-      rw [inX_sub]
+      rw [B.Rep4371.inX_sub]
       exact sub_mem h1 h2
     · show tbasis (.inr (.inl (p, 2))) ∈ Bstd 0
       rw [tbasis_pair_two]
       show inX (Xlift (rMinus p.1.1 p.1.2) + Xlift (rPlus p.1.1 p.1.2)) ∈ Bstd 0
-      rw [inX_add]
+      rw [OctadInv.inX_add']
       exact add_mem h1 h2
   · fin_cases k
     · show tbasis (.inr (.inr (.inl (c, i, 0)))) ∈ Bstd (gx, clsΩ (c : C))

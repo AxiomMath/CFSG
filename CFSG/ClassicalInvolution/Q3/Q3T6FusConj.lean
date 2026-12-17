@@ -36,7 +36,7 @@ theorem le_normalizer_of_mem_WSet3 (hΩg : HypOmegaGen (CoreAssembly.conjClass K
   have h610 := (Sec6Gen.l6_10Gen G _ hΩg S₁ η hη hηS).1
   intro x hx
   rw [mem_normalizer_iff_conjSub_eq, hWη]
-  exact Sec7.conjSub_iSup_eq_of_forall_mem (h610 R hR hRS x hx)
+  exact S1911.conjSub_iSup_eq (h610 R hR hRS x hx)
 
 theorem exists_conj_eq_t_of_subgroup3 (hΩg : HypOmegaGen (CoreAssembly.conjClass K))
     (hDE : DEdgeless (CoreAssembly.conjClass K)) (hI : IsUniqueInvolution K z)

@@ -36,7 +36,7 @@ theorem deltaCoord_spec
     (h313 : Lemma313 L T q) (hX : Facts L T q) (h : Sec3 G L T) (hF : Foundation)
     {Q : Subgroup G} (hQ : Q ∈ gmsDelta L T) {t : G} (ht : t ∈ T ⊓ centralizer (L : Set G)) :
     deltaCoord L T t Q ∈ gmsA L T ∧ deltaCoord L T t Q * t ∈ Q := by
-  obtain ⟨a, ha, hat⟩ := h313.exists_mul_mem hX h hF hQ (mem_sup_right ht)
+  obtain ⟨a, ha, hat⟩ := h313.exists_mul_mem hX h hF hQ (Subgroup.mem_sup_right ht)
   rw [← eq_deltaCoord h313 hQ ha hat]
   exact ⟨ha, hat⟩
 
@@ -60,7 +60,7 @@ theorem deltaCoord_conj
   obtain ⟨ha, hat⟩ := deltaCoord_spec h313 hX h hF hQ ht
   have hQ' := rightConjugate_mem_delta hQ (inv_mem hnV)
   refine (eq_deltaCoord h313 hQ' (mul_mem ((mem_normalizer_iff.mp hnA _).mp ha)
-    (hnc t (mem_sup_right ht))) ?_).symm
+    (hnc t (Subgroup.mem_sup_right ht))) ?_).symm
   rw [mem_rightConjugate_iff]
   have : n⁻¹ * (n * deltaCoord L T t Q * n⁻¹ * (n * t * n⁻¹ * t⁻¹) * t) * n⁻¹⁻¹ =
       deltaCoord L T t Q * t := by group

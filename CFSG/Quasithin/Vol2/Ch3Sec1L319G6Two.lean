@@ -69,7 +69,7 @@ theorem lemma319SixGoodTwo_of (hB69 : B69Struct) (hT317 : Theorem317Statement)
     rintro _ ⟨x, hx, rfl⟩
     exact chiefPsi_fix hHL hHN hNL hzN x (hzT _ (Subgroup.mem_subgroupOf.mp hx))
   have hUinv : ∀ g ∈ H', ∀ u ∈ commV H', g u ∈ commV H' := fun _ hg _ hu =>
-    apply_mem_commV_of_mem hg hu
+    CGT.PushingUpLit.BHS5.map_mem_commV_of_mem hg hu
   have hQ := hctx.isSylowTwoOf_block hH'
   obtain ⟨d₀, hd₀H, hd₀N, hd₀3, hd₀fix⟩ := exists_torus_of_natBlock_pow (le_refl 2) Nat.prime_three
     (by norm_num) hUinv hNat hQ

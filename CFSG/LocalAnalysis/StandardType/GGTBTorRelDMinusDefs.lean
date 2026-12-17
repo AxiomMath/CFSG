@@ -13,10 +13,10 @@ open CFSG.Assembly TableBSymp
 variable (K : Type) [Field K] (m : ℕ)
 
 @[expose] noncomputable def torusGL : (Fin m → Kˣ) →* GL (LargeEvenMinusIdx m) K :=
-  blockInl.comp (TauCeti.diagGL.comp pairedHom)
+  blockInl.comp (Matrix.GeneralLinearGroup.diagonal.comp pairedHom)
 
 theorem torusGL_apply (x : Fin m → Kˣ) :
-    torusGL K m x = blockInl (TauCeti.diagGL (pairedUnits x)) :=
+    torusGL K m x = blockInl (Matrix.GeneralLinearGroup.diagonal (pairedUnits x)) :=
   rfl
 
 @[expose] noncomputable def primeTorusGL (p : ℕ) : Subgroup (GL (LargeEvenMinusIdx m) K) :=

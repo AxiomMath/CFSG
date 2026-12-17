@@ -141,7 +141,7 @@ private theorem i2020FixCent_conj_projOrth {K V : Type} [Field K] [Finite K]
   obtain ⟨-, hcenterΩ, hcardZ, hsimple, hnonab, -, -, -, hOddLifts⟩ :=
     orthogonal_high_Witt_derived_quotient_and_odd_lifts (K := K) (V := V) (Q := Q) hQ hT
   have hZ : Subgroup.center (ProjOrthDerived Q) = ⊥ :=
-    CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab hnonab
+    center_eq_bot_of_nonabelian hnonab
   intro J hJ hJT
   by_cases hb1 : b = 1
   · subst hb1
@@ -155,7 +155,7 @@ private theorem i2020FixCent_conj_projOrth {K V : Type} [Field K] [Finite K]
   have hlayer : J ≤ GLALayer (fixSubgroup (MulAut.conj b)) := hPL J hJ.1 hperfJ
   obtain ⟨hJcomp, -⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.glaPComponent_isComponent_of_le_layer hJ hlayer
-  rw [CFSG.LocalAnalysis.GLTheoremA.fixSubgroup_conj_eq_centralizer' b] at hJcomp
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj b] at hJcomp
   obtain ⟨x, ⟨hxa, hxord⟩, -, hcentx⟩ := hOddLifts p hp hp2 b hord
   have hx : OddOrderIsometry Q p (x : V ≃ₗ[K] V) :=
     oddOrderIsometry_of_orthDerived hp hpℓ hQ x hxord
@@ -197,7 +197,7 @@ private theorem i2020FixCent_conj_projOrth {K V : Type} [Field K] [Finite K]
       (MulAut.conj : ProjOrthDerived Q →* MulAut (ProjOrthDerived Q)) := by
     intro u v huv
     have h1 : MulAut.conj (u * v⁻¹) = 1 := by rw [map_mul, map_inv, huv, mul_inv_cancel]
-    have h2 := CFSG.InnerNormalizedAutomorphisms.mem_center_of_conj_eq_one h1
+    have h2 := ii4_mem_center_of_conj_eq_one h1
     rw [hZ, Subgroup.mem_bot] at h2
     exact mul_inv_eq_one.mp h2
   have hS'x : ⁅S', Subgroup.zpowers b⁆ = S' := by
@@ -298,11 +298,11 @@ private theorem i2020FixCent_conj_projOrth {K V : Type} [Field K] [Finite K]
     ·
       have hm1' : primaryMultiplicity (x : V ≃ₗ[K] V).toLinearMap h = 1 := by omega
       exact absurd (hx.specialBlock_eq_bot_of_finrank_eq_one hh hm1')
-        (ne_bot_of_isQuasisimple hqs)
+        (RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hqs)
     rcases Nat.lt_or_eq_of_le hm2 with hm3 | hm2eq
     ·
       have h2 : (2 : K) ≠ 0 :=
-        CFSG.ClassicalInvolution.two_ne_zero_of_card_eq_prime_pow hq hq2 hcardK
+        two_ne_zero_of_card_eq hq hq2 hcardK
       have hTle : Tstar.map (Subgroup.subtype (orthDerived Q)) ≤
           specialBlock Q (x : V ≃ₗ[K] V) h := by
         rintro t ⟨u, hu, rfl⟩

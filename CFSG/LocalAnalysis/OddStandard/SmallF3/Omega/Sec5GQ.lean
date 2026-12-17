@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5C3qP510R
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBLSymplecticSmallCritical
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 

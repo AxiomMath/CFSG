@@ -140,7 +140,7 @@ theorem card_sylowQ0 : Nat.card sylowQ0 = 81 := by
 
 theorem exists_sylow_eq_sylowQ0 : ∃ P : Sylow 3 PSp43, (P : Subgroup PSp43) = sylowQ0 := by
   have hfac : (Nat.card PSp43).factorization 3 = 4 := by
-    rw [card_PSp43]
+    rw [Multipliers.U42.card_PSp43]
     decide +kernel
   have hcard : Nat.card sylowQ0 = 3 ^ (Nat.card PSp43).factorization 3 := by
     rw [card_sylowQ0, hfac]

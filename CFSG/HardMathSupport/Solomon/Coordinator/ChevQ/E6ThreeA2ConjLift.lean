@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourSc
+import CFSG.Shared.LieType.Chevalley.GraphFixedD4TorusWords
 
 public section
 
@@ -119,7 +120,7 @@ theorem commute_minTorus_of_mem_toralRootGroup_char (hp3 : p ≠ 3) (u : Fin Tag
       · change ((e6Isogeny k (e6Data_valid.hm k i t) : adjointGroup Tag.E6 k) :
           ModGL Tag.E6 k) = torusElt Tag.E6 k i t
         rw [torusElt_eq_rootDiagUnit]
-        exact e6Isogeny_hm_eq i t
+        exact StandardType.InnerDiagTwE6.e6Isogeny_hm i t
       · rw [← minTorus_mulSingle, ← map_mul, ← map_mul, mul_comm]
     · obtain ⟨g', hg'⟩ := e6Isogeny_surjective k ⟨pinnedX Tag.E6 k γ c,
         pinnedX_mem_adjointGroup γ c⟩

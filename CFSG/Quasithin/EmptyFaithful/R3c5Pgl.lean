@@ -4,6 +4,11 @@ public import CFSG.Quasithin.EmptyFaithful.R3c5Star
 public import CFSG.Quasithin.Background.A318PL3Iso
 public import CFSG.GroupTheory.WeirSylow.UnitaryBridge
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Quasithin.EmptyFaithful.R3c6Psl
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -16,12 +21,6 @@ section PGL
 
 variable {K : Type} [Field K]
 
-theorem scalar_injective_fin_three : Function.Injective (GeneralLinearGroup.scalar (Fin 3) (R := K)) := by
-  intro a b hab
-  apply Units.ext
-  have h := congrArg (fun A : GL (Fin 3) K => (A : Matrix (Fin 3) (Fin 3) K) 0 0) hab
-  simpa [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq] using h
-
 theorem card_statedProj_top_gl3 [Finite K] :
     Nat.card (StatedProj (⊤ : Subgroup (GL (Fin 3) K))) =
       Nat.card K ^ 3 * (((Nat.card K) ^ 2 - 1) * ((Nat.card K) ^ 3 - 1)) := by
@@ -32,7 +31,7 @@ theorem card_statedProj_top_gl3 [Finite K] :
   have h3 : Nat.card ↥Z' = Nat.card Kˣ := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_top : StatedScalars (Fin 3) K ≤ ⊤)).toEquiv]
     exact Nat.card_congr
-      (MonoidHom.ofInjective (scalar_injective_fin_three (K := K))).toEquiv.symm
+      (MonoidHom.ofInjective (RankThree.PartTwo.Sec4.scalar_injective_three (K := K))).toEquiv.symm
   have h4 := Matrix.card_SL_mul_card_units (n := Fin 3) (R := K)
   have hpos : 0 < Nat.card Kˣ := Nat.card_pos
   have h5 : Nat.card (StatedProj (⊤ : Subgroup (GL (Fin 3) K))) =
@@ -74,11 +73,6 @@ theorem scalar_mem_statedGU_iff (h : UnitaryFieldData p f K) {c : Kˣ} :
       Matrix.diagonal_map (map_zero _), Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal]
     simp [hN]
 
-theorem succ_dvd_sq_sub_one {Q : ℕ} (hQ : 1 ≤ Q) : Q + 1 ∣ Q ^ 2 - 1 := by
-  refine ⟨Q - 1, ?_⟩
-  zify [hQ, show 1 ≤ Q ^ 2 from Nat.one_le_pow _ _ hQ]
-  ring
-
 theorem card_scalars_statedGU (h : UnitaryFieldData p f K) :
     Nat.card ((StatedScalars (Fin 3) K).subgroupOf (StatedGU 3 (p ^ f) K)) = p ^ f + 1 := by
   have hfin : Finite K := h.finite
@@ -88,7 +82,7 @@ theorem card_scalars_statedGU (h : UnitaryFieldData p f K) :
       fun ζ => (scalar_mem_statedGU_iff h).2 ((mem_rootsOfUnity _ _).1 ζ.2)
   have hinj : Function.Injective ρ := by
     intro a b hab
-    exact Subtype.ext (scalar_injective_fin_three (congrArg Subtype.val hab))
+    exact Subtype.ext (RankThree.PartTwo.Sec4.scalar_injective_three (congrArg Subtype.val hab))
   have hrange : ρ.range = (StatedScalars (Fin 3) K).subgroupOf (StatedGU 3 (p ^ f) K) := by
     ext ⟨A, hA⟩
     constructor
@@ -99,7 +93,7 @@ theorem card_scalars_statedGU (h : UnitaryFieldData p f K) :
       exact ⟨⟨c, (mem_rootsOfUnity _ _).2 ((scalar_mem_statedGU_iff h).1 hA)⟩, rfl⟩
   have hQ : 1 ≤ p ^ f := Nat.one_le_pow _ _ h.prime.pos
   rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv,
-    CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd, h.card, pow_mul']
+    natCard_rootsOfUnity_eq_gcd, h.card, pow_mul']
   exact Nat.gcd_eq_right (succ_dvd_sq_sub_one hQ)
 
 theorem card_statedGU_three (h : UnitaryFieldData p f K) :
@@ -147,7 +141,7 @@ theorem pglIndex_holds : PGLIndex := by
   cases s
   · obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := hP
     have h : UnitaryFieldData p e K := ⟨hp, he, by rw [hK, ← pow_mul, mul_comm]⟩
-    obtain ⟨-, -, -, -, hX3⟩ := psu3_data hXs
+    obtain ⟨-, -, -, -, hX3⟩ := R3c6.psu3Data hXs
     have hcard := card_statedProj_statedGU_three h
     have h3 : 3 ∣ p ^ e + 1 := by
       have h' : Int.ModEq 3 ((p ^ e : ℕ) : ℤ) (-1) := by simpa using hmod
@@ -156,7 +150,7 @@ theorem pglIndex_holds : PGLIndex := by
     rw [Nat.gcd_eq_left h3] at hX3
     rw [Nat.card_congr φ.toEquiv, hcard, ← hX3, mul_comm]
   · obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := hP
-    obtain ⟨-, -, -, -, hX3⟩ := psl3_data hXs
+    obtain ⟨-, -, -, -, hX3⟩ := R3c6.psl3Data hXs
     have hcard := card_statedProj_top_gl3 (K := K)
     rw [hK] at hcard
     have h3 : 3 ∣ p ^ e - 1 := by

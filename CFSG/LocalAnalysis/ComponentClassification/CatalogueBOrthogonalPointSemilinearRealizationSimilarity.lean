@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointSemilinearRealizationBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataFamily
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public noncomputable section
 
@@ -69,20 +70,11 @@ theorem realizingSimilarity_semilinearEquiv (Q : QuadraticForm K (Fin d → K))
     coordinateSemilinearEquiv (realizingSimilarity Q sigma T mu hT).val = T :=
   realizingPair_semilinearEquiv sigma T
 
-theorem exists_nonzero_quadratic_value (Q : QuadraticForm K (Fin d → K)) (hQ : Q ≠ 0) :
-    ∃ v, Q v ≠ 0 := by
-  by_contra h
-  push Not at h
-  apply hQ
-  apply QuadraticMap.ext
-  intro v
-  exact h v
-
 theorem realizingSimilarity_multiplier (Q : QuadraticForm K (Fin d → K)) (hQ : Q ≠ 0)
     (sigma : K ≃+* K) (T : (Fin d → K) ≃ₛₗ[sigma.toRingHom] (Fin d → K)) (mu : Kˣ)
     (hT : ∀ v, Q (T v) = (mu : K) * sigma (Q v)) :
     multiplier Q (realizingSimilarity Q sigma T mu hT) = mu := by
-  apply multiplier_unique Q (exists_nonzero_quadratic_value Q hQ)
+  apply multiplier_unique Q (exists_nonzero_value Q hQ)
     (realizingSimilarity Q sigma T mu hT).val _ _
     (multiplier_spec Q (realizingSimilarity Q sigma T mu hT))
   intro v

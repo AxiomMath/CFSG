@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1116
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltFacts4
 public import CFSG.LocalAnalysis.ComponentClassification.GS82PumpOddChar
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -10,32 +12,7 @@ namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.CrossCharOdd
 
 open CFSG.Open CFSG.ComponentClassification.CatLeaf TauCeti
 open CFSG.Yardstones.Md0ec50421ce4 (IsChevSimple catalogIs onLie ambiguousChev)
-open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier
-  (lieModel_of_classical lieModel_lie lieModel_typeA)
-
-theorem eq_of_pow_eq_eight {p k : ℕ} (hp : p.Prime) (h : p ^ k = 8) : p = 2 ∧ k = 3 := by
-  have hk : k ≠ 0 := by
-    rintro rfl
-    simp at h
-  have hp2 : p = 2 := by
-    have h8 : p ∣ 2 ^ 3 := by
-      rw [show (2 : ℕ) ^ 3 = 8 by norm_num, ← h]
-      exact dvd_pow_self p hk
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h8)
-  subst hp2
-  exact ⟨rfl, Nat.pow_right_injective le_rfl (h.trans (by norm_num))⟩
-
-theorem eq_of_pow_eq_two {p k : ℕ} (hp : p.Prime) (h : p ^ k = 2) : p = 2 ∧ k = 1 := by
-  have hk : k ≠ 0 := by
-    rintro rfl
-    simp at h
-  have hp2 : p = 2 := by
-    have h2 : p ∣ 2 := by
-      rw [← h]
-      exact dvd_pow_self p hk
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2
-  subst hp2
-  exact ⟨rfl, Nat.pow_right_injective le_rfl (h.trans (by norm_num))⟩
+open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (lieModel_typeA)
 
 section Certified
 
@@ -81,7 +58,7 @@ theorem ambig_cases {r : ℕ} (hr2 : r ≠ 2) {S : Type} [Group S] (h : catalogI
           simpa [ambiguousChev] using hi
         rcases hi' with ⟨-, h⟩ | ⟨h8, h3⟩
         · exact absurd h hr2
-        · obtain ⟨hp, hf⟩ := eq_of_pow_eq_eight q'.prime_p (by rw [← PrimePower.card_def, h8])
+        · obtain ⟨hp, hf⟩ := prime_pow_eq_eight q'.prime_p (by rw [← PrimePower.card_def, h8])
           have hY : CFSG.Blueprint.LieModel S .PSL (0 + 1 + 1) q'.p q'.exponent :=
             CFSG.Blueprint.LieModel.of_mulEquiv e.symm
               (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.blueprintLieModel_of_models
@@ -101,7 +78,7 @@ theorem ambig_cases {r : ℕ} (hr2 : r ≠ 2) {S : Type} [Group S] (h : catalogI
         obtain ⟨hp, hf⟩ := eq_of_pow_eq_two q'.prime_p (by rw [← PrimePower.card_def, hi'.1])
         have hY : CFSG.Blueprint.LieModel S .PSU (0 + 1 + 1 + 1 + 1) q'.p q'.exponent :=
           CFSG.HardMathSupport.Timmesfeld.Tables.T1b.blueprintLieModel_of_models
-            (lieModel_of_classical
+            (Quasithin.B69K.OddCovers.lieModel_of_stated
               (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA (0 + 1 + 1 + 1) q' hv e))
         rw [hp, hf] at hY
         exact Or.inr (Or.inr ⟨hi'.2, _, ⟨e⟩, Or.inr hY⟩)
@@ -140,10 +117,10 @@ theorem false_of_ambig_ambig {S : Type} [Group S] {q r : ℕ} (hqr : q ≠ r) (h
   rcases ambig_cases hq2 hq with ⟨⟨a⟩, rfl⟩ | ⟨⟨a⟩, rfl⟩ | ⟨rfl, d, ⟨e⟩, -⟩ <;>
     rcases ambig_cases hr2 hr with ⟨⟨b⟩, rfl⟩ | ⟨⟨b⟩, rfl⟩ | ⟨rfl, d', ⟨e'⟩, -⟩
   · exact hqr rfl
-  · exact absurd (Prop1116Design.alt_iso_degree (by norm_num) (by norm_num) (a.symm.trans b))
+  · exact absurd (Prop95Iv.alt_deg_eq (by norm_num) (by norm_num) (a.symm.trans b))
       (by norm_num)
   · exact (AltFacts4.inputAltNotLie_holds 5 d' (by norm_num)).false (a.symm.trans e')
-  · exact absurd (Prop1116Design.alt_iso_degree (by norm_num) (by norm_num) (a.symm.trans b))
+  · exact absurd (Prop95Iv.alt_deg_eq (by norm_num) (by norm_num) (a.symm.trans b))
       (by norm_num)
   · exact hqr rfl
   · exact hqr rfl
@@ -173,16 +150,16 @@ theorem exc5_model {S : Type} [Group S] (h : Claims1116.Exc5 S) :
   rcases hd with rfl | rfl | rfl
   · exact ⟨.Tits, 1, CFSG.Blueprint.LieModel.of_mulEquiv e.symm
       (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.blueprintLieModel_of_models
-        (lieModel_lie (t := .Tits) (p := 2) (f := 1) ⟨Nat.prime_two, le_rfl, rfl, rfl, rfl⟩
+        (RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .Tits) (p := 2) (f := 1) ⟨Nat.prime_two, le_rfl, rfl, rfl, rfl⟩
           ⟨.tits, hv⟩ ⟨rfl, rfl⟩)), by decide, by decide, by decide⟩
   · exact ⟨.twistedB2, 2 * 2 + 1, CFSG.Blueprint.LieModel.of_mulEquiv e.symm
       (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.blueprintLieModel_of_models
-        (lieModel_lie (t := .twistedB2) (p := 2) (f := 2 * 2 + 1)
+        (RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedB2) (p := 2) (f := 2 * 2 + 1)
           ⟨Nat.prime_two, by omega, rfl, rfl, ⟨2, rfl⟩, by omega⟩ ⟨.suzuki 2, hv⟩ ⟨rfl, rfl⟩)),
       by decide, by decide, by decide⟩
   · exact ⟨.twistedF4, 2 * 2 + 1, CFSG.Blueprint.LieModel.of_mulEquiv e.symm
       (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.blueprintLieModel_of_models
-        (lieModel_lie (t := .twistedF4) (p := 2) (f := 2 * 2 + 1)
+        (RankThree.PartTwo.Sec4.Census.lieModel_lie (t := .twistedF4) (p := 2) (f := 2 * 2 + 1)
           ⟨Nat.prime_two, by omega, rfl, rfl, ⟨2, rfl⟩, by omega⟩ ⟨.reeF4 2, hv⟩ ⟨rfl, rfl⟩)),
       by decide, by decide, by decide⟩
 

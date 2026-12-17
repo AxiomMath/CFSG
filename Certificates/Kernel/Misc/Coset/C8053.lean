@@ -19,9 +19,9 @@ theorem rels2_eq : (relsAN ++ [prodAN ++ [letAN 0 false]]).map encW = CFSG.KBRou
 theorem card_le : (Finite (PG 7 (relsAN ++ [prodAN])) ∧ Nat.card (PG 7 (relsAN ++ [prodAN])) ≤ 1) ∧
     (Finite (PG 7 (relsAN ++ [prodAN ++ [letAN 0 false]])) ∧
       Nat.card (PG 7 (relsAN ++ [prodAN ++ [letAN 0 false]])) ≤ 1) := by
-  have h1 := XAN1.t1
+  have h1 := CFSG.KBRoute.XAN1.t1
   unfold CFSG.KBRoute.XAN1.T1.ok at h1
-  have h2 := XAN2.t1
+  have h2 := CFSG.KBRoute.XAN2.t1
   unfold CFSG.KBRoute.XAN2.T1.ok at h2
   exact ⟨card_le_of_tableOk _ rels1_eq h1 (by norm_num) CFSG.KBRoute.XAN1.top rfl,
     card_le_of_tableOk _ rels2_eq h2 (by norm_num) CFSG.KBRoute.XAN2.top rfl⟩

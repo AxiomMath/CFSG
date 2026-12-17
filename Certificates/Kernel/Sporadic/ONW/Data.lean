@@ -4,7 +4,6 @@ public import Certificates.Kernel.Sporadic.ON.GenTab
 public import Certificates.Kernel.Sporadic.ON2.GenWords
 public meta import CFSG.RankThree.Native.ONThreeInputs
 public meta import CFSG.Certificates.NativeSchreierCard
-public meta import CFSG.Sporadic.Schreier.ONCheckChain
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor

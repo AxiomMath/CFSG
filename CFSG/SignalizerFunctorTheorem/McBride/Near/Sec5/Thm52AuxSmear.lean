@@ -4,6 +4,11 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm52AuxK
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Glauberman
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Projection
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.SemisimpleFactors
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,32 +19,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Thm52Aux
 open CFSG.SignalizerFunctorTheorem.Nonsolvable
 
 variable {Γ : Type*} [Group Γ]
-
-theorem isPGroup_zpowers {p : ℕ} {b : Γ} (hbp : b ^ p = 1) :
-    IsPGroup p (Subgroup.zpowers b) := by
-  intro g
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  refine ⟨1, Subtype.ext ?_⟩
-  have : (g : Γ) ^ p = 1 := by
-    rw [← hk, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hbp, one_zpow]
-  simpa using this
-
-theorem centralizer_zpowers_eq (b : Γ) :
-    Subgroup.centralizer (Subgroup.zpowers b : Set Γ) = Subgroup.centralizer {b} := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-theorem zpowers_eq_of_mem_zpowers [Finite Γ] {p : ℕ} (hp : p.Prime) {b a : Γ} (hbp : b ^ p = 1)
-    (hb1 : b ≠ 1) (ha : a ∈ Subgroup.zpowers b) (ha1 : a ≠ 1) :
-    Subgroup.zpowers a = Subgroup.zpowers b := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hb : orderOf b = p := orderOf_eq_prime hbp hb1
-  have hap : a ^ p = 1 := by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hbp, one_zpow]
-  have ha' : orderOf a = p := orderOf_eq_prime hap ha1
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · exact Subgroup.zpowers_le.mpr ha
-  · rw [Nat.card_zpowers, Nat.card_zpowers, ha', hb]
 
 theorem zpowers_inf_normalizer_eq_bot [Finite Γ] {p : ℕ} (hp : p.Prime) {b : Γ}
     {J : Subgroup Γ}
@@ -54,19 +33,11 @@ theorem zpowers_inf_normalizer_eq_bot [Finite Γ] {p : ℕ} (hp : p.Prime) {b : 
   have h2 : Subgroup.zpowers a ≤ Subgroup.normalizer (J : Set Γ) := Subgroup.zpowers_le.mpr haN
   exact h2 (by rw [heq]; exact Subgroup.mem_zpowers b)
 
-theorem map_conj_map_conj (J : Subgroup Γ) (a c : Γ) :
-    (J.map (MulAut.conj c).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      J.map (MulAut.conj (a * c)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [mul_assoc]
-
 theorem conj_mem_orbitClosure {A J : Subgroup Γ} {a : Γ} (ha : a ∈ A) {x : Γ}
     (hx : x ∈ orbitClosure J A) : a * x * a⁻¹ ∈ orbitClosure J A := by
   have h : orbitClosure J A ≤ (orbitClosure J A).comap (MulAut.conj a).toMonoidHom := by
     refine orbitClosure_le fun c hc => ?_
-    rw [← Subgroup.map_le_iff_le_comap, map_conj_map_conj]
+    rw [← Subgroup.map_le_iff_le_comap, szz_map_conj_mul]
     exact map_conj_le_orbitClosure J (mul_mem ha hc)
   exact h hx
 
@@ -129,12 +100,12 @@ theorem kOf_inf_centralizer_le_iSup_smear (hp : p.Prime) (hsol : sol Z = ⊥)
     rw [← hdp.sSup_eq]
     exact sSup_le fun J hJ => (le_orbitClosure J A).trans
       (le_iSup (fun J : ↥(lcal Z) => K' J) ⟨J, hJ⟩)
-  have h := inf_centralizer_eq_iSup_of_finite hp (isPGroup_zpowers hbp) hKcop K' hinv hperm hgen
-  rw [centralizer_zpowers_eq] at h
+  have h := inf_centralizer_eq_iSup_of_finite hp (isPGroup_zpowers_four hbp) hKcop K' hinv hperm hgen
+  rw [centralizer_zpowers_om] at h
   rw [h]
   refine iSup_le fun J => le_iSup₂_of_le J.1 J.2 ?_
   show orbitClosure J.1 A ⊓ Subgroup.centralizer {b} ≤ smear J.1 A
-  rw [smear, hA, centralizer_zpowers_eq]
+  rw [smear, hA, centralizer_zpowers_om]
 
 theorem smear_le_inf_centralizer {J : Subgroup Γ} (hsol : sol Z = ⊥)
     (hbZ : b ∈ Subgroup.normalizer (Z : Set Γ)) (hJ : J ∈ lcal Z) :
@@ -142,7 +113,7 @@ theorem smear_le_inf_centralizer {J : Subgroup Γ} (hsol : sol Z = ⊥)
   refine le_inf ?_ ?_
   · exact (smear_le_orbitClosure J _).trans
       ((orbitClosure_le_kOf hsol (Subgroup.zpowers_le.mpr hbZ) hJ).trans (kOf_le Z))
-  · rw [← centralizer_zpowers_eq]
+  · rw [← centralizer_zpowers_om]
     exact smear_le_centralizer J _
 
 theorem isSubnormal_smear {J : Subgroup Γ} (hsol : sol Z = ⊥)
@@ -152,11 +123,11 @@ theorem isSubnormal_smear {J : Subgroup Γ} (hsol : sol Z = ⊥)
   have hAZ : A ≤ Subgroup.normalizer (Z : Set Γ) := Subgroup.zpowers_le.mpr hbZ
   have hUT : smear J A ≤ kOf Z ⊓ Subgroup.centralizer {b} := by
     refine le_inf ((smear_le_orbitClosure J A).trans (orbitClosure_le_kOf hsol hAZ hJ)) ?_
-    rw [← centralizer_zpowers_eq]
+    rw [← centralizer_zpowers_om]
     exact smear_le_centralizer J A
   have hTC : kOf Z ⊓ Subgroup.centralizer {b} ≤ Z ⊓ Subgroup.centralizer {b} :=
     inf_le_inf_right _ (kOf_le Z)
-  refine Thm52Aux.isSubnormal_subgroupOf_of_normal_chain hUT hTC ?_ ?_
+  refine isSubnormal_subgroupOf_of_normal_chain hUT hTC ?_ ?_
   · rw [Subgroup.normal_subgroupOf_iff hUT]
     intro h k hh hk
     obtain ⟨hkK, hkc⟩ := Subgroup.mem_inf.mp hk
@@ -164,14 +135,14 @@ theorem isSubnormal_smear {J : Subgroup Γ} (hsol : sol Z = ⊥)
     refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.mp (kOf_le_normalizer_orbitClosure hsol hAZ hJ hkK)
         h).mp hhL
-    · rw [hA, centralizer_zpowers_eq] at hhc ⊢
+    · rw [hA, centralizer_zpowers_om] at hhc ⊢
       exact mul_mem (mul_mem hkc hhc) (inv_mem hkc)
   · rw [Subgroup.normal_subgroupOf_iff hTC]
     intro h k hh hk
     obtain ⟨hhK, hhc⟩ := Subgroup.mem_inf.mp hh
     obtain ⟨hkZ, hkc⟩ := Subgroup.mem_inf.mp hk
     refine Subgroup.mem_inf.mpr ⟨?_, mul_mem (mul_mem hkc hhc) (inv_mem hkc)⟩
-    exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_kOf Z hkZ) h).mp hhK
+    exact (Subgroup.mem_normalizer_iff.mp (Thm41Aux.le_normalizer_kOf Z hkZ) h).mp hhK
 
 theorem nonempty_mulEquiv_smear (hp : p.Prime)
     (hbZ : b ∈ Subgroup.normalizer (Z : Set Γ)) (hbp : b ^ p = 1) {J : Subgroup Γ}
@@ -184,7 +155,7 @@ theorem nonempty_mulEquiv_smear (hp : p.Prime)
   have hAS : ∀ a ∈ A, ∀ K ∈ S, K.map (MulAut.conj a).toMonoidHom ∈ S := by
     rintro a ha _ ⟨a', ha', rfl⟩
     refine ⟨a * a', mul_mem ha ha', ?_⟩
-    rw [map_conj_map_conj]
+    rw [szz_map_conj_mul]
   have hJS : J ∈ S := ⟨1, one_mem A, by ext x; simp⟩
   have htrans : ∀ K ∈ S, ∃ a ∈ A, K = J.map (MulAut.conj a).toMonoidHom := fun K hK => hK
   let ψ : ↥(smear J A) →* ↥J :=
@@ -229,7 +200,7 @@ theorem smear_le_kOf_inf_centralizer (hp : p.Prime) (hsol : sol Z = ⊥)
       refine le_antisymm (orbitClosure_le fun a ha => ?_) (le_orbitClosure J A)
       exact (Subgroup.mem_normalizer_iff_map_conj_eq.mp (hAJ ha)).le
     have hU : smear J A = J ⊓ Subgroup.centralizer {b} := by
-      rw [smear, hL, hA, centralizer_zpowers_eq]
+      rw [smear, hL, hA, centralizer_zpowers_om]
     by_cases hc : J ≤ Subgroup.centralizer {b}
     · have hU' : smear J A = J := by rw [hU]; exact inf_eq_left.mpr hc
       rw [hU'] at hsub hUC ⊢

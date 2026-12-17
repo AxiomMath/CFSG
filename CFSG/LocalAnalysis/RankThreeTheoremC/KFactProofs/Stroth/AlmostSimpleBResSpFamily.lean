@@ -16,7 +16,7 @@ theorem fixesPair_of_spModel {L : Type} [Group L] [Finite L] {p : ℕ} (hp : p.P
     (hα : α ∉ inner L) (hαp : α ^ p = 1) : FixesIndepPair p α := by
   obtain ⟨-, hge⟩ := rank_data_of_pRank hp hrk eL
   have h := sp_outer_fixesPair hn hp hp2 hge (α := MulAut.congr eL α)
-    ((congr_mem_inner_iff eL α).not.2 hα) (by rw [← map_pow, hαp, map_one])
+    ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv eL α).not.2 hα) (by rw [← map_pow, hαp, map_one])
   exact FixesIndepPair.of_mulEquiv eL h
 
 theorem chevTwoOuterFixesPair_sp : ChevTwoOuterFixesPair LieIndexSp := by
@@ -29,7 +29,7 @@ theorem chevTwoOuterFixesPair_sp : ChevTwoOuterFixesPair LieIndexSp := by
     have hrange := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
       ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
     have hr2 : 2 ≤ r := hrange.1
-    have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.B r q, hv⟩
+    have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.B r q, hv⟩
     have : CharP (TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) 2 := by
       have h0 : CharP (TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩)
         (TauCeti.ValidLieTypeIndex.characteristic ⟨.B r q, hv⟩) := inferInstance
@@ -51,7 +51,7 @@ theorem chevTwoOuterFixesPair_sp : ChevTwoOuterFixesPair LieIndexSp := by
     have hrange := (TauCeti.LieTypeIndex.inStandardRange_iff _).1
       ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
     have hr3 : 3 ≤ r := hrange.1
-    have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField ⟨.C r q, hv⟩
+    have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField ⟨.C r q, hv⟩
     have : CharP (TauCeti.ValidLieTypeIndex.fixedField ⟨.C r q, hv⟩) 2 := by
       have h0 : CharP (TauCeti.ValidLieTypeIndex.fixedField ⟨.C r q, hv⟩)
         (TauCeti.ValidLieTypeIndex.characteristic ⟨.C r q, hv⟩) := inferInstance

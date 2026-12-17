@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.StandardType.GGLargeRowCard
 import CFSG.LocalAnalysis.StandardType.GGPZWeylB
 import CFSG.LocalAnalysis.StandardType.GGSecFiveReflMaxBasic
 import CFSG.LocalAnalysis.StandardType.GGSpJoinNbrModel
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 
 public section
 
@@ -68,7 +69,7 @@ private theorem typeF4_data
   have hcardA : Nat.card (ggAInf p B Bs x L D J) = 1152 := by
     rw [← Nat.card_congr f.toEquiv]
     rw [Nat.card_congr ((CoxeterMatrix.F₄).reindexGroupEquiv σ).toEquiv]
-    exact l04fFRC_ord_card_coxeterF4
+    exact OrthF3.ct_oj_card_coxeterF4
   obtain ⟨hp, -, -, -, -⟩ := hR.1.1.tableB_facts
   have hW' : GGWeylOfType p CoxeterMatrix.F₄ (ggAInf p B Bs x L D J) :=
     GGWeylOfType.of_reindex (M := CoxeterMatrix.F₄) (e := σ) ⟨f, hf⟩

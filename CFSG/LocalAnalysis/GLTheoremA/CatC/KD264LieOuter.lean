@@ -151,22 +151,6 @@ theorem characteristic_ne_of_not_isChevSimple {p : ℕ} {d : TauCeti.LieTypeInde
   apply h
   exact Or.inl ⟨TauCeti.CFSGIndex.lie ⟨d, hd⟩, hc, hS⟩
 
-theorem exists_orderOf_eq_prime_mem_fixSubgroup {S : Type*} [Group S] [Finite S] {p : ℕ}
-    (hp : p.Prime) (x : MulAut S) (hx : x ^ p = 1) (hdvd : p ∣ Nat.card S) :
-    ∃ y ∈ fixSubgroup x, orderOf y = p := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  have hmod := CFSG.HardMathSupport.Lang.Proving.card_modEq_card_fixedPoints_of_pow_prime x hx
-  have hcard : Nat.card {y : S // x y = y} = Nat.card (fixSubgroup x) :=
-    Nat.card_congr (Equiv.refl _)
-  have hdvd' : p ∣ Nat.card (fixSubgroup x) := by
-    rw [← hcard, Nat.dvd_iff_mod_eq_zero]
-    rw [← hmod]
-    exact Nat.dvd_iff_mod_eq_zero.1 hdvd
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := fixSubgroup x) p hdvd'
-  refine ⟨y.1, y.2, ?_⟩
-  rwa [Subgroup.orderOf_coe]
-
 theorem outerPLayerAt_of_mulEquiv_of_glaPLayer {p : ℕ} (hp : p.Prime)
     {S : Type} [Group S] [Finite S] {M : Type} [Group M] [Finite M] (e : S ≃* M)
     (h : ∀ x : MulAut M, x ^ p = 1 → x ∉ innAutDerived M →

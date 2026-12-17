@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL3C
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL3G
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Setting
 
 public section
 

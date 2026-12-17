@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameTorusField
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryHermitian
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -176,7 +177,7 @@ theorem torEquiv_isom
     simp only [LinearEquiv.trans_apply, torEquiv_apply]
     congr 2
     funext i
-    rw [Pi.mul_apply, toAdd_mul, CoordSL.pow_val_add hζ, mul_assoc, mul_left_comm]
+    rw [Pi.mul_apply, toAdd_mul, pow_val_add_of_pow_eq_one hζ, mul_assoc, mul_left_comm]
 
 theorem coe_torHom
     (hdec : ∀ d d' w w', B (Φ (d, w)) (Φ (d', w')) =
@@ -254,7 +255,7 @@ theorem torHom_sgn
         rw [Nat.sub_one_mul, Nat.sub_add_cancel (Nat.le_mul_of_pos_left _ hpos)]
       rw [← pow_add, e, pow_mul, hζ, one_pow]
     have h2 : ζ ^ (-toAdd (f j)).val * ζ ^ (toAdd (f j)).val = 1 := by
-      rw [← CoordSL.pow_val_add hζ, neg_add_cancel, ZMod.val_zero, pow_zero]
+      rw [← pow_val_add_of_pow_eq_one hζ, neg_add_cancel, ZMod.val_zero, pow_zero]
     exact mul_right_cancel₀ (root_pow_ne_zero hζ _) (h1.trans h2.symm)
   · rw [hT, Function.update_of_ne hj, SpCoord.sgnAut_apply, Function.update_of_ne hj]
     rfl

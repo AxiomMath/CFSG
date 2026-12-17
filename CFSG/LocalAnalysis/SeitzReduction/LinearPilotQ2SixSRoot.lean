@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixSModel
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSFactor
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixSAbs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -10,15 +13,6 @@ namespace CFSG.SeitzReduction.LinearPilot
 
 open Subgroup CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial
 open CFSG.SeitzReduction.F4Pilot (centralizerPerfectCore)
-
-theorem card_specialLinearGroup_fin_four_eq_sixS {K : Type} [Field K] (hK : Nat.card K = 2) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 4) K) = 20160 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have hq : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  classical
-  rw [Matrix.card_SL_field, hq]
-  decide
 
 theorem card_specialLinearGroup_fin_six_eq_sixS {K : Type} [Field K] (hK : Nat.card K = 2) :
     Nat.card (Matrix.SpecialLinearGroup (Fin 6) K) = 20158709760 := by
@@ -34,9 +28,9 @@ theorem not_sq_card_dvd_card_of_mulEquiv_projectiveSL_six_sixS {G : Type} [Group
     ¬ Nat.card (Matrix.SpecialLinearGroup (Fin (6 - 2)) K) ^ 2 ∣ Nat.card L := by
   have hL : Nat.card L = 20158709760 := by
     rw [Nat.card_congr e.toEquiv, ← card_specialLinearGroup_fin_six_eq_sixS hK]
-    exact (Nat.card_congr (Equiv.ofBijective _ ⟨proj_injective_of_natCard_eq_two hK,
+    exact (Nat.card_congr (Equiv.ofBijective _ ⟨proj_injective_of_card_two hK,
       LinearFlag.proj_surjective 6 K⟩)).symm
-  rw [hL, show (6 - 2 : ℕ) = 4 from rfl, card_specialLinearGroup_fin_four_eq_sixS hK]
+  rw [hL, show (6 - 2 : ℕ) = 4 from rfl, RankThree.PartTwo.Sec21.Hering214.card_specialLinearGroup_four hK]
   decide
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
@@ -67,7 +61,7 @@ theorem centralizer_modelToG_rootTorus_sixS {n : ℕ} {K : Type} [Field K]
     (e : L ≃* LinearFlag.projectiveSL n K) {i j : Fin n} (hij : i ≠ j) :
     centralizer (modelToG e (zpowers (xab hij (1 : K) * xab hij.symm 1)) : Set G) =
       centralizer ({rootTorusSixG e hij} : Set G) := by
-  rw [modelToG_zpowers_rootTorus_sixS, centralizer_zpowers_eq]
+  rw [modelToG_zpowers_rootTorus_sixS, centralizer_zpowers_om]
 
 section WZero
 
@@ -149,7 +143,7 @@ theorem wZero_facts_sixS {i j : Fin 6} (hij : i ≠ j) (hci : c ≠ i) (hcj : c 
     rw [modelToG, MonoidHom.map_zpowers, MonoidHom.map_zpowers]
     rfl
   have hCY : centralizer (modelToG e (zpowers y) : Set G) = centralizer ({yG} : Set G) := by
-    rw [hYz, centralizer_zpowers_eq]
+    rw [hYz, centralizer_zpowers_om]
   have hyS₀ : y ∈ blockSL (K := K) S₀ := by
     rw [hS₀eq]
     exact proj_mem_blockSL (singerThree_mem_blockSpecialLinear d₁ d₂ d₃)
@@ -166,7 +160,7 @@ theorem wZero_facts_sixS {i j : Fin 6} (hij : i ≠ j) (hci : c ≠ i) (hcj : c 
         e.symm (xab hij (1 : K) * xab hij.symm 1) * e.symm y := by
       rw [← map_mul, h, map_mul]
     exact congrArg Subtype.val h'
-  refine ⟨?_, ?_, yG, hyD, mem_normalizer_inf_centralizer hyN hyx, ?_⟩
+  refine ⟨?_, ?_, yG, hyD, h1b_mem_normalizer_inf_centralizer hyN hyx, ?_⟩
   · rw [card_inf_centralizer_eq_sq hW₁2 ht2 htW₁ hsurj hxN hxt hx3G, hV₀, hV₀card]
     norm_num
   · rw [inf_right_comm, hV₀]
@@ -207,7 +201,7 @@ theorem wZero_le_and_rootSL2_le_centralizer_sixS {i j : Fin 6} (hij : i ≠ j) (
     wZero_facts_sixS hK e ht htC hW₁c hW₁2 hW₁t htW₁ hLW hij hci hcj
   have hWc : ∀ v ∈ W₁ ⊓ centralizer ({rootTorusSixG e hij} : Set G),
       ∀ w ∈ W₁ ⊓ centralizer ({rootTorusSixG e hij} : Set G), v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW₁2 hv.1 hw.1
+    comm_of_sq hW₁2 hv.1 hw.1
   have hW₀X : W₁ ⊓ centralizer ({rootTorusSixG e hij} : Set G) ≤
       centralizer (modelToG e (zpowers (xab hij (1 : K) * xab hij.symm 1)) : Set G) := by
     rw [centralizer_modelToG_rootTorus_sixS]
@@ -394,8 +388,8 @@ theorem key_sixS
         rfl
       have hcen : W₁ ⊓ centralizer ({t} : Set G) ⊓ centralizer ({((e.symm z : L) : G)} : Set G) =
           modelToG e (pointRadical c ⊓ centralizer ({z} : Set (LinearFlag.projectiveSL 6 K))) := by
-        rw [hW₁t, ← centralizer_zpowers_eq, ← hZ, modelToG_inf_centralizer_eq,
-          centralizer_zpowers_eq]
+        rw [hW₁t, ← centralizer_zpowers_om, ← hZ, modelToG_inf_centralizer_eq,
+          centralizer_zpowers_om]
       have hle := pointRadical_inf_centralizer_xab_mul_xab_le_sixS (K := K) hK (P.u_ne_w 0 0)
         (P.u_ne_w 1 1) (P.u_ne_w 0 1) (P.u_ne_w 1 0).symm hw01 (hcu 0) (hcw 0) (hcu 1) (hcw 1)
       rw [← hz] at hle

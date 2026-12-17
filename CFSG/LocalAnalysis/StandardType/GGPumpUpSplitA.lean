@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011U64Types
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs119
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonInnBridge
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeO1pp
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -100,7 +101,7 @@ private theorem pptp5_innDiagKind_linear_of_inner
     (Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center K))
       (QuotientGroup.mk'_surjective _)).commutator_eq_top
   have hKq : CFSG.IsQuasisimple K :=
-    CFSG.LocalAnalysis.GLTheoremA.K144I.isQuasisimple_of_openQuasisimple hquasi
+    Quasithin.E2.isQuasisimple_of_open hquasi
   have hΛ : GLAInLambda2 (⟨.A, m - 1, 1⟩ : GLALabel) := by
     simp only [GLAInLambda2, CFSG.Assembly.LargeEvenInLambda2]
     refine ⟨le_rfl, by omega, ?_⟩
@@ -129,7 +130,7 @@ private theorem pptp5_innDiagKind_linear_of_inner
         obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
         rw [CFSG.LocalAnalysis.GLTheoremA.Y10F.centerQuotAut_mk, MulAut.conj_apply,
           MulAut.conj_apply, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-      rw [← hs, hcq, mulAut_congr_conj]
+      rw [← hs, hcq, congr_conj_eq]
       exact CFSG.StandardType.RecipeFieldLinear.conj_mem_recI _
     · intro l l' hl
       subst hl

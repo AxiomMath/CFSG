@@ -8,7 +8,6 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKRepLeaf
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829NKFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldAut
-public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHilbert90
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21FinDS

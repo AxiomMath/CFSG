@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.SporSch.Ru.T2259K
 public import CFSG.Certificates.Kernel.SporSch.RuTreeSound
 public import CFSG.Certificates.Kernel.SporSch.RuTreeSetsSound
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Init.Prelude
 
 public section
 
@@ -14,9 +16,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.RuTree CFSG.KLC.Fi22 CertificateCh
 
 @[expose] def Good (j x : Nat) : Prop :=
   (∀ p, (x >>> 4096).testBit p = true ↔ p ∈ ruTreeSets[j]!) ∧ ∀ p ∈ ruTreeSets[j]!, p < 4060
-
-theorem unpack_get! {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
 
 theorem arr_spec {NW A : Nat} (hv : nwValid NW = true) (h : arrK NW A = true) :
     (∀ s < 4096, CFSG.KC.Benes.nwInv NW s = if s < 4060 then (unpack 4060 12 A)[s]! else s) ∧
@@ -35,7 +34,7 @@ theorem arr_spec {NW A : Nat} (hv : nwValid NW = true) (h : arrK NW A = true) :
         Nat.and_two_pow_sub_one_eq_mod]
     rw [e] at h2 h3
     have h4 := Nat.eq_of_beq_eq_true h2
-    rw [bnat] at h4
+    rw [CFSG.nIf_eq] at h4
     refine ⟨?_, fun hl => ?_⟩
     · by_cases hl : s < 4060
       · simp only [Nat.blt_eq.mpr hl, ↓reduceIte] at h4
@@ -53,24 +52,15 @@ theorem arr_spec {NW A : Nat} (hv : nwValid NW = true) (h : arrK NW A = true) :
   refine ⟨fun s hs => ?_, fun s hs => ?_⟩
   · rw [(key s hs).1]
     by_cases hl : s < 4060
-    · simp only [hl, ↓reduceIte, unpack_get! hl]
+    · simp only [hl, ↓reduceIte, SporSch.unpack_getT hl]
     · simp only [hl, ↓reduceIte]
   · have := (key s (by omega)).2 hs
     rw [(key s (by omega)).1] at this
     simp only [hs, ↓reduceIte] at this
-    rw [unpack_get! hs]
+    rw [SporSch.unpack_getT hs]
     exact this
 
 theorem shr4 (x : Nat) : x >>> 4 = x / 16 := Nat.shiftRight_eq_div_pow x 4
-
-theorem allLt_of {n : Nat} {p : Nat → Bool} (h : ∀ i < n, p i = true) :
-    CFSG.Monster.B.Co2.Native.allLt n p = true := by
-  unfold CFSG.Monster.B.Co2.Native.allLt
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    simp only [Nat.all_succ, Bool.and_eq_true]
-    exact ⟨ih fun i hi => h i (by omega), h n (by omega)⟩
 
 theorem lenK_eq : ∀ l : List Nat, lenK l = l.length
   | [] => rfl
@@ -111,7 +101,7 @@ theorem fixZ_eq : ruFixZ = fixL RuG.Z 4060 := by
   rw [fixL_eq, ruFixZ, fixedList, RuG.z_eq]
   apply List.filter_congr
   intro p hp
-  rw [unpack_get! (List.mem_range.1 hp)]
+  rw [SporSch.unpack_getT (List.mem_range.1 hp)]
 
 theorem facts (hb : ∀ i < 232, blk i = true) (hp : ∀ i < 145, pblk i = true) :
     ruFixZ.length = 92 ∧ ruTreeSets.size = 593775 ∧
@@ -235,7 +225,7 @@ theorem facts (hb : ∀ i < 232, blk i = true) (hp : ∀ i < 145, pblk i = true)
     exact hab h1
   · unfold translatesOK
     simp only [hsz, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
-    refine ⟨⟨by decide, hs0⟩, allLt_of fun k hk => ?_⟩
+    refine ⟨⟨by decide, hs0⟩, SporSch.KeySearch.allLt_true fun k hk => ?_⟩
     rcases Nat.eq_zero_or_pos k with e | e
     · subst e
       rfl

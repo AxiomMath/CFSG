@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4FusW
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4End46Z
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4FieldSq
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -90,7 +91,7 @@ theorem l34Lemma46TwoStep_of_facts
     GrS4.isSylowTwoIn_of_le_of_sylow hSyl fun s hs => mem_centralizer_singleton_iff.mpr (hSc s hs)
   have hV : IsElemTwo (zpowers a ⊔ zpowers b) ∧ Nat.card ↥(zpowers a ⊔ zpowers b) = 2 * 2 := by
     obtain ⟨hV, hVc⟩ := GrS4.isElemTwo_sup_zpowers (isElemTwo_zpowers haa) hbb
-      (fun h => (GrS4.eq_one_or_eq_of_mem_zpowers haa h).elim hb1 hbne) fun e he => by
+      (fun h => (eq_one_or_eq_of_mem_zpowers_of_mul_self haa h).elim hb1 hbne) fun e he => by
         obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp he
         exact Commute.zpow_left hab' n
     refine ⟨hV, by rw [hVc, Nat.card_zpowers, ha2]⟩
@@ -118,7 +119,7 @@ theorem l34Lemma46TwoStep_of_facts
       have hFd : zpowers a ⊔ zpowers b ⊔ zpowers d ≤ S ⊓ centralizer ({d} : Set G) := by
         refine le_inf (sup_le (sup_le (zpowers_le.mpr haS) (zpowers_le.mpr hbS))
           (zpowers_le.mpr hgS)) fun y hy => mem_centralizer_singleton_iff.mpr ?_
-        exact hFe.1 y hy d (mem_sup_right (mem_zpowers d))
+        exact hFe.1 y hy d (Subgroup.mem_sup_right (mem_zpowers d))
       obtain ⟨h, hh, hhS⟩ := GrS4.exists_conj_eq_of_isSylowTwoIn hSsyl hS2 hd
       have hFh : (zpowers a ⊔ zpowers b ⊔ zpowers d).map (MulAut.conj h⁻¹).toMonoidHom ≤ S := by
         rintro _ ⟨y, hy, rfl⟩

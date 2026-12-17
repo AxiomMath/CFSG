@@ -13,7 +13,6 @@ public import CFSG.CGT.Timmesfeld75.Sec5FiveEng
 public import CFSG.CGT.Timmesfeld75.Step511Card
 public import CFSG.CGT.Timmesfeld75.Step57Reduction
 public import CFSG.StronglyEmbedded.ParityCriterion
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.theorem_4_18_b
 public import Certificates.Certificate113
@@ -39,7 +38,7 @@ theorem Sec3.inv_mul_conj_mem_cfgM (hnab : ∃ a b : G, a * b ≠ b * a) (hT : I
     obtain ⟨k, t, ht, -, hbk⟩ := hbD
     rw [hbk]
     calc k⁻¹ * t * k * (k⁻¹ * t * k) = k⁻¹ * (t * t) * k := by group
-      _ = 1 := by rw [elemAbelian_mul_self hT.1 ht]; group
+      _ = 1 := by rw [Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 ht]; group
   have hbX : b ∈ Subgroup.normalizer ((T ⊔ T₁ : Subgroup G) : Set G) := by
     rw [mem_normalizer_iff_conjSubgroup_eq, conjSubgroup_sup_eq_sup,
       mem_normalizer_iff_conjSubgroup_eq.1 hbT, mem_normalizer_iff_conjSubgroup_eq.1 hbS]

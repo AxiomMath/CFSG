@@ -398,7 +398,7 @@ theorem eq_one_of_fix_submodule_of_codim_le_one {G : Type} [Group G] [Finite G] 
   let N : V →ₗ[ZMod p] V := T.toLinearMap - LinearMap.id
   have hker : S ≤ N.ker := by
     intro v hv
-    simp only [LinearMap.mem_ker, N, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.mem_ker, N, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap,
       sub_eq_zero]
     exact hfix v hv
   have hdim := Submodule.finrank_mono hker
@@ -470,8 +470,7 @@ theorem finrank_add_cartan_rank_le_sup_coroot_rootker_add_card {p : ℕ} [Fact p
     exact ⟨⟨f v, (show U ≤ S from le_sup_left) (hfle (LinearMap.mem_range_self f v))⟩,rfl⟩
   have hr : Matrix.rank (C.map (Int.castRingHom (ZMod p))) ≤
       Module.finrank (ZMod p) (R.comp S.subtype).range := by
-    change Module.finrank (ZMod p) (C.map (Int.castRingHom (ZMod p))).mulVecLin.range ≤ _
-    rw [← hcomp]
+    rw [← Matrix.finrank_range_mulVecLin, ← hcomp]
     exact Submodule.finrank_mono hmap
   have hkerfin : Module.finrank (ZMod p) (R.comp S.subtype).ker =
       Module.finrank (ZMod p) R.ker := by

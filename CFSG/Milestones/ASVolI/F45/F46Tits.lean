@@ -7,6 +7,7 @@ public import CFSG.Milestones.ASVolI.F45.L3
 public import CFSG.Milestones.ASVolI.F45.Sp4
 public import CFSG.Milestones.ASVolI.F45.U
 import all CFSG.Milestones.ASVolI.F4Reductions
+import CFSG.Shared.Milestones.ASVolI.F45.Core
 
 public section
 
@@ -31,7 +32,7 @@ theorem burnsideF46_data (hyp : HypF_4_4 .Tits 2 1 ⊤ M₁ M₂) {Y : Type} [Gr
     { hyp := (burnsideF46_titsModel hyp).titsHyp hβ
       qOne := (burnsideF46_q hyp).1
       qTwo := (burnsideF46_q hyp).2
-      qn := burnsideF4b_QNormalized 2 inferInstance β
+      qn := burnsideF4k_QNormalized 2 inferInstance β
       qx_le := burnsideF46_Qx_le_stv β 2 ⊤
       ql_le := burnsideF46_Ql_le_stv β 2 ⊤
       fix_x := (burnsideF46_Q_fix hyp β).1
@@ -51,13 +52,6 @@ end Data
 
 section LieFacts
 
-
-theorem burnsideF46_lieFactsAll : burnsideF45_LieFactsAll :=
-  burnsideF45_lieFactsAll_of_classical
-    (fun _ _ _ _ _ _ _ hyp hp => burnsideF45_facts45L_L3 hyp hp _)
-    (fun _ _ _ _ _ _ _ hyp hp => burnsideF45_facts45L_Sp4 hyp hp _)
-    (fun _ _ _ _ _ _ _ hyp hp => burnsideF45_facts45L_U4 hyp hp _)
-    (fun _ _ _ _ _ _ _ hyp hp => burnsideF45_facts45L_U5 hyp hp _)
 
 end LieFacts
 

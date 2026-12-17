@@ -68,7 +68,7 @@ theorem exists_fixed_torus_mul_mem_closure
   let φ : WeylGroup τ →* ModGL τ L :=
     { toFun := canonicalRep (coxeterSystem τ) L
       map_one' := canonicalRep_one _ _
-      map_mul' := CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo }
+      map_mul' := StandardType.KG87B.canonicalRep_mul_two }
   have hXsub : φ '' {v : WeylGroup τ | v ∈ unionWeylGroup χ J ∧
       (∀ α ∈ unionRoots χ J, θ (v • α) = v • θ α) ∧ v * v = 1} ⊆
       {x : ModGL τ L | x ∈ unionRootSpan L χ J ∧ frobTwistGL τ L 2 e Q x = x ∧

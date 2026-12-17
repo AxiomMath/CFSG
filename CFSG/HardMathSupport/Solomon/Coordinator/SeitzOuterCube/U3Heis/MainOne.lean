@@ -14,14 +14,6 @@ open CFSG.HardMathSupport.Malle.Coordinator.SeitzA2Three
 
 variable {ℓ f : ℕ} {F : Type} [Field F]
 
-theorem isCoordBlockOn_comm {n : ℕ} {a b : Fin n} {g : Matrix (Fin n) (Fin n) F}
-    (hg : IsCoordBlockOn a b g) : IsCoordBlockOn b a g := by
-  intro i j hij
-  apply hg
-  rcases hij with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact Or.inl ⟨h2, h1⟩
-  · exact Or.inr ⟨h2, h1⟩
-
 @[expose] def permπ : Equiv.Perm (Fin 3) := ⟨![2, 0, 1], ![1, 2, 0], by decide, by decide⟩
 
 theorem permP_eq_permMatrix : (permP : Matrix (Fin 3) (Fin 3) F) =
@@ -50,7 +42,7 @@ theorem modelHyperGen_one (hq2 : 2 < ℓ ^ f) (h3 : 3 ∣ ℓ ^ f + 1) (hq8 : �
     exact (mul_eq_zero.1 this).resolve_left hne
   have hbω : h.bar (ω : F) = (ω : F) ^ 2 := by
     have hn : h.bar (ω : F) * ω = 1 := by
-      rw [norm_eq_pow h]
+      rw [LieType.SeitzGeneration.bar_mul_self_eq_pow h]
       obtain ⟨k, hk⟩ := h3
       rw [hk, pow_mul, hω3, one_pow]
     have hω0 : (ω : F) ≠ 0 := hω.ne_zero (by norm_num)

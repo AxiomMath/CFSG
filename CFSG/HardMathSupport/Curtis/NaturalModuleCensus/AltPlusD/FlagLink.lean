@@ -31,13 +31,6 @@ theorem finrank_eSpan : Module.finrank F (eSpan n (K := F)) = n - 1 := by
   rw [eSpan, finrank_span_eq_card hli', Fintype.card_fin]
 
 
-theorem exists_smul_mulVec_of_mk_eq {σ : Type} [Fintype σ] [DecidableEq σ] {K : Type} [Field K]
-    {Q₀ : (σ → K) → K} {A B : StatedOmega Q₀}
-    (h : (QuotientGroup.mk A : StatedProj (StatedOmega Q₀)) = QuotientGroup.mk B) :
-    ∃ d : K, ∀ x : σ → K, ((A : GL σ K) : Matrix σ σ K) *ᵥ x =
-      d • (((B : GL σ K) : Matrix σ σ K) *ᵥ x) :=
-  CFSG.Open.StatedAPI.exists_smul_mulVec_of_mk_eq h
-
 variable (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
 
 theorem exists_stab_of_overgroup (hn : 4 ≤ n) {Y : Type} [Group Y] [Finite Y]
@@ -134,7 +127,7 @@ theorem exists_stab_of_overgroup (hn : 4 ≤ n) {Y : Type} [Group Y] [Finite Y]
           spinMatrix_mem_of_range_eq _ (range_spinMatrix_quadMinus hn hirr) k⟩ * Ag⁻¹) := by
       rw [hA, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, hAg, ← hπk]
       simp [hπ', MulAut.conj_apply]
-    obtain ⟨d, hd⟩ := exists_smul_mulVec_of_mk_eq hek
+    obtain ⟨d, hd⟩ := Open.StatedAPI.exists_smul_mulVec_of_mk_eq hek
     rw [hd]
     refine Submodule.smul_mem _ _ ⟨spinMatrix (quadMinus n F b c) k *ᵥ v, ?_, ?_⟩
     · have hv' : v ∈ eSpan n (K := F) := hv

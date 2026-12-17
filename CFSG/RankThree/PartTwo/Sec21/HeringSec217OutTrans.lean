@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutSecond
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutDTrans
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -102,7 +104,7 @@ theorem mem_centralizer_dGroup {x a c : G} (hca : c * a = a * c)
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hq
     exact ((show Commute a c from hca.symm).zpow_zpow i j).eq
   intro y hy
-  obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_of_commute hcomm).1 hy
+  obtain ⟨p, hp, q, hq, rfl⟩ := (GL83.CompFam.mem_sup_of_commute hcomm).1 hy
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hp
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hq
   have h1 : a ^ i * x = x * a ^ i :=
@@ -270,7 +272,7 @@ theorem CoverOut.out_transvection (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) 
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
       exact ((show Commute d c from hcd.symm).zpow_zpow j k).eq
-    obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_of_commute hcomm').1 hδ
+    obtain ⟨x, hx, y, hy, rfl⟩ := (GL83.CompFam.mem_sup_of_commute hcomm').1 hδ
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     have htcm : t * c * t⁻¹ = c := by

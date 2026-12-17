@@ -22,12 +22,12 @@ theorem commSub_sup_fixV_eq_top_of_conc4_136W {W : Type} [CommGroup W]
         · have hHg : L.map (MulAut.conj g).toMonoidHom = L := by
             simpa only [MulEquiv.coe_toMonoidHom] using!
               Subgroup.mem_normalizer_iff_map_conj_eq.mp hgn
-          have hmap := Asc81c.commSub_map_conj L g
+          have hmap := s15_Infra_commSub_top_map_conj L g
           rw [hHg] at hmap
           exact hmap.ge.trans le_sup_left
         · obtain ⟨hcomm, hcommW⟩ := hconc.2.1 g hgA hgn
           have hswap := commSub_le_fixV_of_commutator_eq_bot hcomm (commSub_eq_bot_iff.mp hcommW)
-          rw [Asc81c.commSub_map_conj L g] at hswap
+          rw [s15_Infra_commSub_top_map_conj L g] at hswap
           exact hswap.trans le_sup_right
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

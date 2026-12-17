@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.EvenF4AutomorphismNormalForm
 public import CFSG.LieType.Chevalley.EvenF4ExceptionalRootLayers
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -117,15 +118,6 @@ theorem conj_mul_conj_twisted (η : MulAut C) (k : C) :
   refine MulEquiv.ext fun x => ?_
   simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_inv_apply, map_mul, map_inv]
   group
-
-omit [Finite C] in
-theorem eq_one_of_conj_eq_one (hC : Subgroup.center C = ⊥) {z : C} (h : MulAut.conj z = 1) :
-    z = 1 := by
-  have hz : z ∈ Subgroup.center C := Subgroup.mem_center_iff.2 fun y => by
-    have := congrArg (fun α : MulAut C => α y) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.1 this).symm
-  rwa [hC, Subgroup.mem_bot] at hz
 
 end Sylow
 

@@ -20,6 +20,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Spor.Ly
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Spor.McLON
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Spor.Suz
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Spor.Two
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -33,7 +34,7 @@ set_option linter.unusedSectionVars false
 theorem sporL3DownInner_of_BM (hB : YS08.SporL3DownInner .B) (hM : YS08.SporL3DownInner .M) :
     ∀ s : TauCeti.SporadicName, YS08.SporL3DownInner s := by
   have hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   intro s
   cases s with
   | M11 => exact YS08.sporL3DownInner_M11 hbr
@@ -67,7 +68,7 @@ theorem noOrderSixtyFiveBM_of_M
     (hM65 : CFSG.HardMathSupport.Dickson.Sec6.I1431.NoOrder 65 CFSG.Blueprint.NativeSporadic.M) :
     NoOrderSixtyFiveBM := by
   have hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges :=
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hB65 : CFSG.HardMathSupport.Dickson.Sec6.I1431.NoOrder 65
       (CFSG.Blueprint.NativeSporadic.Carrier .B) := by
     unfold CFSG.Blueprint.NativeSporadic.Carrier

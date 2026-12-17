@@ -32,9 +32,9 @@ private theorem prod_diagVecUnit {ω : K} (hω : ω ^ 2 + ω + 1 = 0) {i j : Fin
 omit [Finite K] in
 private theorem diagGL_diagVecUnit {ω : K} (hω : ω ^ 2 + ω + 1 = 0) {i j : Fin 6}
     (hij : i ≠ j) :
-    TauCeti.diagGL (diagVecUnit (K := K) hω hij) = diagHom 6 (diagVecUnit hω hij) := by
+    Matrix.GeneralLinearGroup.diagonal (diagVecUnit (K := K) hω hij) = diagHom 6 (diagVecUnit hω hij) := by
   apply Units.ext
-  rw [TauCeti.diagGL_coe, coe_diagHom]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, coe_diagHom]
 
 omit [Finite K] in
 private theorem diagVecUnit_ne (hK : Nat.card K = 4) {ω : K} (hω : ω ^ 2 + ω + 1 = 0)
@@ -54,9 +54,9 @@ theorem eq_bot_of_isPGroup_two_of_torU_le_normalizer (hK : Nat.card K = 4)
   have hdist : ∀ i j : Fin 6, i ≠ j → ∃ x ∈ torSU K, ∃ σ : Fin 6 → Kˣ,
       (x : GL (Fin 6) K) = diagHom 6 σ ∧ σ i ≠ σ j := by
     intro i j hij
-    obtain ⟨ω, hω⟩ := exists_root_omega hK
+    obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK
     have hprod := prod_diagVecUnit (K := K) hω hij
-    refine ⟨⟨TauCeti.diagGL (diagVecUnit hω hij),
+    refine ⟨⟨Matrix.GeneralLinearGroup.diagonal (diagVecUnit hω hij),
         diagGL_mem_SU_of_prod_eq_one hK hprod⟩,
       diagGL_mem_torSU_of_prod_eq_one hK hprod, diagVecUnit hω hij, ?_,
       diagVecUnit_ne hK hω hij⟩

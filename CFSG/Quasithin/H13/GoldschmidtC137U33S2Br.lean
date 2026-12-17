@@ -21,14 +21,6 @@ theorem rkIdx_of_cards {W : Type} [CommGroup W] [Finite W] (U : Subgroup W) {a b
   simp only [Nat.padicValNat_def, Nat.multiplicity_prime_pow] at h
   omega
 
-theorem pCoreOf_map_injective {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    (hf : Function.Injective f) (P : Subgroup G) :
-    pCoreOf 2 (P.map f) = (pCoreOf 2 P).map f := by
-  unfold pCoreOf
-  let φ : ↥P ≃* ↥(P.map f) := P.equivMapOfInjective f hf
-  rw [← map_pCore_mulEquiv 2 φ, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 section Conj
 
 variable {W : Type} [CommGroup W]

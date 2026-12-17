@@ -171,16 +171,9 @@ theorem odd_values {y : L} (hy : Odd (orderOf y)) :
 omit [Fintype L] in
 theorem conj_e : starRingEnd ℂ (e : ℂ) = e := map_intCast _ e
 
-theorem inner_mem {θ θ' : L → ℂ} (hθ : θ ∈ BlocksIrr L) (hθ' : θ' ∈ BlocksIrr L) :
-    BlocksInnerProduct θ θ' = if θ = θ' then 1 else 0 := blocksInnerProduct_irr hθ hθ'
-
-theorem inner_self {θ : L → ℂ} (hθ : θ ∈ BlocksIrr L) : BlocksInnerProduct θ θ = 1 := by
-  rw [inner_mem hθ hθ]
-  simp
-
 theorem inner_ne {θ θ' : L → ℂ} (hθ : θ ∈ BlocksIrr L) (hθ' : θ' ∈ BlocksIrr L) (h : θ ≠ θ') :
     BlocksInnerProduct θ θ' = 0 := by
-  rw [inner_mem hθ hθ']
+  rw [SmallDefect.blocksInnerProduct_irr hθ hθ']
   simp [h]
 
 theorem principal_ne : (1 : L → ℂ) ≠ W.θ2 ∧ (1 : L → ℂ) ≠ W.θ3 ∧ (1 : L → ℂ) ≠ W.θ4 ∧
@@ -197,13 +190,13 @@ theorem inner_principal :
     BlocksInnerProduct W.θ4 1 = 0 ∧ BlocksInnerProduct W.θ4 W.θ2 = 0 ∧
     BlocksInnerProduct W.θ4 W.θ3 = 0 ∧ BlocksInnerProduct W.θ4 W.θ4 = 1 := by
   obtain ⟨h12, h13, h14, h23, h24, h34⟩ := W.principal_ne
-  exact ⟨inner_self W.one_mem, inner_ne W.one_mem W.θ2_mem h12, inner_ne W.one_mem W.θ3_mem h13,
+  exact ⟨DirectProduct.blocksInnerProduct_self_of_mem W.one_mem, inner_ne W.one_mem W.θ2_mem h12, inner_ne W.one_mem W.θ3_mem h13,
     inner_ne W.one_mem W.θ4_mem h14, inner_ne W.θ2_mem W.one_mem (Ne.symm h12),
-    inner_self W.θ2_mem, inner_ne W.θ2_mem W.θ3_mem h23, inner_ne W.θ2_mem W.θ4_mem h24,
+    DirectProduct.blocksInnerProduct_self_of_mem W.θ2_mem, inner_ne W.θ2_mem W.θ3_mem h23, inner_ne W.θ2_mem W.θ4_mem h24,
     inner_ne W.θ3_mem W.one_mem (Ne.symm h13), inner_ne W.θ3_mem W.θ2_mem (Ne.symm h23),
-    inner_self W.θ3_mem, inner_ne W.θ3_mem W.θ4_mem h34,
+    DirectProduct.blocksInnerProduct_self_of_mem W.θ3_mem, inner_ne W.θ3_mem W.θ4_mem h34,
     inner_ne W.θ4_mem W.one_mem (Ne.symm h14), inner_ne W.θ4_mem W.θ2_mem (Ne.symm h24),
-    inner_ne W.θ4_mem W.θ3_mem (Ne.symm h34), inner_self W.θ4_mem⟩
+    inner_ne W.θ4_mem W.θ3_mem (Ne.symm h34), DirectProduct.blocksInnerProduct_self_of_mem W.θ4_mem⟩
 
 theorem inner_principal_other {θ : L → ℂ} (hθ : θ ∈ W.RFam ∨ θ ∈ W.SFam) :
     BlocksInnerProduct (1 : L → ℂ) θ = 0 ∧ BlocksInnerProduct W.θ2 θ = 0 ∧
@@ -233,8 +226,8 @@ theorem gram_principal :
   obtain ⟨i11, i12, i13, i14, i21, i22, i23, i24, i31, i32, i33, i34, i41, i42, i43, i44⟩ :=
     W.inner_principal
   have he := W.e_sq_complex
-  simp only [Φ1, Φ2, Φ3, blocksInnerProduct_sub_left, blocksInnerProduct_sub_right,
-    blocksInnerProduct_add_left, blocksInnerProduct_add_right, blocksInnerProduct_smul_left,
+  simp only [Φ1, Φ2, Φ3, Semidihedral.Principal.GL2OddKernel.ip_sub_left, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right,
+    Semidihedral.Principal.GL2OddKernel.ip_add_left, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, Semidihedral.Principal.blocksInnerProduct_left_smul,
     blocksInnerProduct_smul_right, map_neg, conj_e, i11, i12, i13, i14, i21, i22, i23, i24,
     i31, i32, i33, i34, i41, i42, i43, i44]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
@@ -245,8 +238,8 @@ theorem gram_principal_other {θ : L → ℂ} (hθ : θ ∈ W.RFam ∨ θ ∈ W.
     BlocksInnerProduct W.Φ3 θ = 0 ∧ BlocksInnerProduct θ W.Φ1 = 0 ∧
     BlocksInnerProduct θ W.Φ2 = 0 ∧ BlocksInnerProduct θ W.Φ3 = 0 := by
   obtain ⟨a1, a2, a3, a4, b1, b2, b3, b4⟩ := W.inner_principal_other hθ
-  simp only [Φ1, Φ2, Φ3, blocksInnerProduct_sub_left, blocksInnerProduct_sub_right,
-    blocksInnerProduct_add_left, blocksInnerProduct_add_right, blocksInnerProduct_smul_left,
+  simp only [Φ1, Φ2, Φ3, Semidihedral.Principal.GL2OddKernel.ip_sub_left, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right,
+    Semidihedral.Principal.GL2OddKernel.ip_add_left, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, Semidihedral.Principal.blocksInnerProduct_left_smul,
     blocksInnerProduct_smul_right, map_neg, conj_e, a1, a2, a3, a4, b1, b2, b3, b4]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ring
 
@@ -255,7 +248,7 @@ theorem inner_RS {θ θ' : L → ℂ} (hθ : θ ∈ W.RFam ∨ θ ∈ W.SFam)
     BlocksInnerProduct θ θ' = if θ = θ' then 1 else 0 := by
   have hmem : ∀ {φ : L → ℂ}, (φ ∈ W.RFam ∨ φ ∈ W.SFam) → φ ∈ BlocksIrr L := by
     intro φ h; rcases h with h | h; exacts [W.R_mem h, W.S_mem h]
-  exact inner_mem (hmem hθ) (hmem hθ')
+  exact SmallDefect.blocksInnerProduct_irr (hmem hθ) (hmem hθ')
 
 theorem gram_principal_S {θ : L → ℂ} (hθ : θ ∈ W.SFam) :
     BlocksInnerProduct W.Φ1 (W.ΦS θ) = 0 ∧ BlocksInnerProduct W.Φ2 (W.ΦS θ) = 0 ∧
@@ -263,13 +256,13 @@ theorem gram_principal_S {θ : L → ℂ} (hθ : θ ∈ W.SFam) :
     BlocksInnerProduct (W.ΦS θ) W.Φ2 = 0 ∧ BlocksInnerProduct (W.ΦS θ) W.Φ3 = 0 := by
   obtain ⟨a1, a2, a3, b1, b2, b3⟩ := W.gram_principal_other (Or.inr hθ)
   obtain ⟨c1, c2, c3, d1, d2, d3⟩ := W.gram_principal_other (Or.inr (W.sbar_mem θ hθ))
-  simp only [ΦS, blocksInnerProduct_add_left, blocksInnerProduct_add_right, a1, a2, a3, b1, b2,
+  simp only [ΦS, Semidihedral.Principal.GL2OddKernel.ip_add_left, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, a1, a2, a3, b1, b2,
     b3, c1, c2, c3, d1, d2, d3, add_zero, and_self]
 
 theorem gram_R_S {θ θ' : L → ℂ} (hθ : θ ∈ W.RFam) (hθ' : θ' ∈ W.SFam) :
     BlocksInnerProduct θ (W.ΦS θ') = 0 ∧ BlocksInnerProduct (W.ΦS θ') θ = 0 := by
   have hne : ∀ φ ∈ W.SFam, θ ≠ φ := fun φ hφ h => W.R_not_S hθ (h ▸ hφ)
-  simp only [ΦS, blocksInnerProduct_add_left, blocksInnerProduct_add_right,
+  simp only [ΦS, Semidihedral.Principal.GL2OddKernel.ip_add_left, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right,
     W.inner_RS (Or.inl hθ) (Or.inr hθ'), W.inner_RS (Or.inl hθ) (Or.inr (W.sbar_mem θ' hθ')),
     W.inner_RS (Or.inr hθ') (Or.inl hθ), W.inner_RS (Or.inr (W.sbar_mem θ' hθ')) (Or.inl hθ),
     hne θ' hθ', hne _ (W.sbar_mem θ' hθ'), (hne θ' hθ').symm, (hne _ (W.sbar_mem θ' hθ')).symm,
@@ -280,7 +273,7 @@ theorem gram_S {θ θ' : L → ℂ} (hθ : θ ∈ W.SFam) (hθ' : θ' ∈ W.SFam
       if θ' = θ ∨ θ' = W.sbar θ then 2 else 0 := by
   have hθb := W.sbar_mem θ hθ
   have hθb' := W.sbar_mem θ' hθ'
-  simp only [ΦS, blocksInnerProduct_add_left, blocksInnerProduct_add_right,
+  simp only [ΦS, Semidihedral.Principal.GL2OddKernel.ip_add_left, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right,
     W.inner_RS (Or.inr hθ) (Or.inr hθ'), W.inner_RS (Or.inr hθ) (Or.inr hθb'),
     W.inner_RS (Or.inr hθb) (Or.inr hθ'), W.inner_RS (Or.inr hθb) (Or.inr hθb')]
   by_cases h1 : θ' = θ

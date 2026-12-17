@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecO10F
 public import CFSG.Quasithin.Vol2.Ch11SecO1B
 public import CFSG.Quasithin.Vol2.Ch11SecA14Lines
 public import CFSG.Quasithin.Vol2.Ch11SecE42S1d
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,28 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.O10
 
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.Quasithin.H13 Matrix
 open scoped IsMulCommutative
-
-theorem center_sl2_eq_bot_two {F : Type} [Field F] [CharP F 2] :
-    Subgroup.center (SpecialLinearGroup (Fin 2) F) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hA'⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  have hr2 : r ^ 2 = 1 := by simpa using hr
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have h0 : (r - 1) ^ 2 = 0 := by linear_combination hr2 + (1 - r) * h2
-  have hr1 : r = 1 := sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h0)
-  rw [hr1] at hA'
-  have : (A : Matrix (Fin 2) (Fin 2) F) = 1 := by rw [← hA']; simp
-  exact Subgroup.mem_bot.2 (Subtype.ext (by simpa using this))
-
-theorem isSimpleGroup_sl2_two {F : Type} [Field F] [Finite F] [CharP F 2]
-    (h : 4 ≤ Nat.card F) : IsSimpleGroup (SpecialLinearGroup (Fin 2) F) := by
-  have := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (F := F) h
-  have e : SpecialLinearGroup (Fin 2) F ≃*
-      (SpecialLinearGroup (Fin 2) F ⧸ Subgroup.center (SpecialLinearGroup (Fin 2) F)) :=
-    ((QuotientGroup.quotientMulEquivOfEq (center_sl2_eq_bot_two (F := F))).trans
-      QuotientGroup.quotientBot).symm
-  exact e.isSimpleGroup
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -54,8 +33,8 @@ theorem lOf_le_normalizer_or (h1110 : Stmt11_1_0) {T L I K I' : Subgroup G} {n :
     SecD.mem_normalizer_lOf (h.normal ht.1) (SecA.IsVi.le_normalizer hV₁ ht.1)
   obtain ⟨F, _, _, hF, ⟨eL⟩⟩ := (h1110 G T L I n h).2.1 1 (Or.inl rfl) V₁ hV₁
   have : CharP F 2 := KGNat.charP_two_of_card (by omega) hF
-  have hBH : autOn L₁ V' ≤ autOn K V' := SecA.autOn_mono hLK
-  have hPB := SecS.autOn_le_normalizer (V := V') hTL₁
+  have hBH : autOn L₁ V' ≤ autOn K V' := SBc17.autOn_mono_left hLK
+  have hPB := L1296.autOn_le_normalizer (V := V') hTL₁
   have hSL : pCoreOf 2 (autOn L₁ V') = ⊥ →
       Nonempty (↥(autOn L₁ V') ≃* SpecialLinearGroup (Fin 2) F) := by
     intro hO
@@ -69,9 +48,9 @@ theorem lOf_le_normalizer_or (h1110 : Stmt11_1_0) {T L I K I' : Subgroup G} {n :
         hL₁V ((CFSG.LieType.BorelTits.pCoreOf_le 2 L₁) hx)
       have h1 : SecA.conjV V' x hxV ∈ autOn (pCoreOf 2 L₁) V' := SecA.conjV_mem_autOn hx hxV
       rw [hOB, Subgroup.mem_bot] at h1
-      exact SecD.mem_centralizer_of_conjV_eq_one hxV h1
+      exact SecF.O3CX.mem_centralizer_of_conjV_eq_one hxV h1
     have hs : IsSimpleGroup (↥L₁ ⧸ CFSG.pCore 2 ↥L₁) := by
-      have := isSimpleGroup_sl2_two (F := F) (by
+      have := isSimpleGroup_SL_two_of_charTwo (K := F) (by
         rw [hF]
         calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn)

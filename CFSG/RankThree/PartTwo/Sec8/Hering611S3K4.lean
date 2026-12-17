@@ -30,7 +30,7 @@ private theorem normalizes_core {C : Subgroup G} {K₀ : Subgroup C} {V : Subgro
     rw [← hx₀]
     exact (Sec13.coe_mem_normalizer_map_iff C).mpr
       (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h.symm)
-  have hcomm := CFSG.RankThree.PartTwo.Sec14.Item148HJ.commutator_le_of_mem_thetaComponents_of_ne
+  have hcomm := Sec15.commutator_le_of_mem_thetaComponents
     hK₀ hK₁ hne
   have hVK₁ : ∀ v₀ : C, (v₀ : G) ∈ V → v₀ ∈ K₀.map (MulAut.conj x₀).toMonoidHom := by
     intro v₀ hv
@@ -107,7 +107,7 @@ theorem V_sylow {K V : Subgroup G} {d : G} (hK : K ∈ thetaComponentsAt 3 d)
     rw [Sec12.thetaBarAct_mk]
     congr 1
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe, ← hwx, mul_inv_cancel_right]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, ← hwx, mul_inv_cancel_right]
   obtain ⟨vb, hvb, hσ⟩ := hJ5 (Sec12.thetaBarAct K ⟨x, hxK⟩) hfix
   obtain ⟨vk, hvk, hvkv⟩ := Subgroup.mem_map.mp hvb
   have hvV : (vk : G) ∈ V := Subgroup.mem_subgroupOf.mp hvk

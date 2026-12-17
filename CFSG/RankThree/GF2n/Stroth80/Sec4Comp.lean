@@ -22,40 +22,7 @@ theorem isComponent_conjSubgroup (g : Γ) {Y : Subgroup Γ} (hY : IsComponent Y)
     IsComponent (conjSubgroup g Y) :=
   CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g) hY
 
-theorem isSimpleGroup_of_center_eq_bot {C : Subgroup Γ} (hC : IsComponent C)
-    (h : Subgroup.center ↥C = ⊥) : IsSimpleGroup ↥C := by
-  obtain ⟨-, hs, -⟩ := hC.1
-  have e : (↥C ⧸ Subgroup.center ↥C) ≃* ↥C :=
-    (QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot
-  exact (MulEquiv.isSimpleGroup_congr e).mp hs
-
-theorem exists_noncomm_of_isComponent {C : Subgroup Γ} (hC : IsComponent C) :
-    ∃ a b : ↥C, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hC.1
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a, b, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
-theorem ne_bot_of_isComponent {Γ : Type} [Group Γ] {C : Subgroup Γ} (hC : IsComponent C) :
-    C ≠ ⊥ := by
-  intro h
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_isComponent hC
-  apply hab
-  have ha : (a : Γ) = 1 := Subgroup.mem_bot.mp (h ▸ a.2)
-  apply Subtype.ext
-  show (a : Γ) * b = b * a
-  rw [ha, one_mul, mul_one]
-
 variable [Finite Γ]
-
-theorem comm_of_ne_component {C D : Subgroup Γ} (hC : IsComponent C) (hD : IsComponent D)
-    (hne : C ≠ D) : ∀ x ∈ C, ∀ y ∈ D, x * y = y * x := by
-  have h1 : ⁅C, D⁆ = ⊥ := (CFSG.LocalCores.distinct_components_commute hC hD).resolve_left hne
-  intro x hx y hy
-  have h2 : ⁅x, y⁆ ∈ (⊥ : Subgroup Γ) := h1 ▸ Subgroup.commutator_mem_commutator hx hy
-  rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h2
-  exact h2
 
 theorem CompSimple.inf_eq_bot {Γ : Type} [Group Γ] [Finite Γ] (h : CompSimple Γ) {C D : Subgroup Γ}
     (hC : IsComponent C) (hD : IsComponent D) (hne : C ≠ D) : C ⊓ D = ⊥ := by
@@ -71,7 +38,7 @@ theorem CompSimple.inf_eq_bot {Γ : Type} [Group Γ] [Finite Γ] (h : CompSimple
 omit [Finite Γ] in
 theorem CompSimple.le_of_inf_ne_bot (h : CompSimple Γ) {C N : Subgroup Γ} (hC : IsComponent C)
     (hN : ∀ c ∈ C, ∀ n ∈ N, c * n * c⁻¹ ∈ N) (h0 : N ⊓ C ≠ ⊥) : C ≤ N := by
-  have := isSimpleGroup_of_center_eq_bot hC (h C hC)
+  have := LocalAnalysis.RankThreeUC.AGL81C.isSimpleGroup_of_isComponent_center_eq_bot hC (h C hC)
   have hnorm : ((N ⊓ C).subgroupOf C).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
@@ -132,30 +99,6 @@ theorem CompSimple.le_of_mul_mem (h : CompSimple Γ) {C D N : Subgroup Γ} (hC :
     (ha : a ∈ C) (hb : b ∈ D) (hab : a * b ∈ N) (ha1 : a ≠ 1) : C ≤ N :=
   h.le_of_mul_mem_of_comm hC hN ha (fun c hc => comm_of_ne_component hC hD hne c hc b hb) hab ha1
 
-omit [Finite Γ] in
-theorem exists_mul_of_mem_sup_of_commute {C D : Subgroup Γ}
-    (hcomm : ∀ x ∈ C, ∀ y ∈ D, x * y = y * x) {x : Γ} (hx : x ∈ C ⊔ D) :
-    ∃ a ∈ C, ∃ b ∈ D, x = a * b := by
-  let S : Subgroup Γ :=
-    { carrier := {x | ∃ a ∈ C, ∃ b ∈ D, x = a * b}
-      one_mem' := ⟨1, C.one_mem, 1, D.one_mem, (one_mul 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', C.mul_mem ha ha', b * b', D.mul_mem hb hb', ?_⟩
-        have : b * a' = a' * b := (hcomm a' ha' b hb).symm
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [this]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, C.inv_mem ha, b⁻¹, D.inv_mem hb, ?_⟩
-        have : b * a = a * b := (hcomm a ha b hb).symm
-        calc (a * b)⁻¹ = (b * a)⁻¹ := by rw [this]
-          _ = a⁻¹ * b⁻¹ := by group }
-  have hle : C ⊔ D ≤ S := sup_le (fun a ha => ⟨a, ha, 1, D.one_mem, (mul_one a).symm⟩)
-    (fun b hb => ⟨1, C.one_mem, b, hb, (one_mul b).symm⟩)
-  exact hle hx
-
 
 theorem CompSimple.sup_inf_sup_eq_bot (h : CompSimple Γ) {C₁ C₂ C₃ C₄ : Subgroup Γ}
     (h₁ : IsComponent C₁) (h₂ : IsComponent C₂) (h₃ : IsComponent C₃) (h₄ : IsComponent C₄)
@@ -163,9 +106,9 @@ theorem CompSimple.sup_inf_sup_eq_bot (h : CompSimple Γ) {C₁ C₂ C₃ C₄ :
     (h34 : C₃ ≠ C₄) : (C₁ ⊔ C₂) ⊓ (C₃ ⊔ C₄) = ⊥ := by
   rw [eq_bot_iff]
   rintro x ⟨hx12, hx34⟩
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨a, ha, b, hb, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp
     (comm_of_ne_component h₁ h₂ h12) hx12
-  obtain ⟨a', ha', b', hb', hab⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨a', ha', b', hb', hab⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp
     (comm_of_ne_component h₃ h₄ h34) hx34
   have ha1 : a = 1 := by
     refine h.eq_one_of_commutes h₁ ha fun y hy => ?_

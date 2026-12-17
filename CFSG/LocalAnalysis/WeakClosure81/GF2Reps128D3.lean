@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps128Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K147L2PTenR
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.GLTransport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.ActionOnSub
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Fix
 
 public section
 
@@ -14,29 +17,6 @@ open CFSG.Quasithin.G11 CFSG.QuasithinUnique.Setup CFSG.LocalAnalysis.Uniqueness
 open CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp
 open CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank
 open scoped Matrix MatrixGroups TensorProduct
-
-theorem w4t_tensor_dvd_of_card_dvd {n f : ℕ} (hn : 1 ≤ n)
-    (h : 2 ^ n * ((2 ^ n) ^ 2 - 1) ∣ 2 ^ f * ((2 ^ f) ^ 2 - 1)) : n ∣ f := by
-  have h1 : (2 ^ n) ^ 2 - 1 ∣ 2 ^ f * ((2 ^ f) ^ 2 - 1) := (Dvd.intro_left _ rfl).trans h
-  have hodd : Odd ((2 ^ n) ^ 2 - 1) := by
-    refine Nat.Even.sub_odd (Nat.one_le_pow _ _ (by positivity)) ?_ odd_one
-    rw [← pow_mul, Nat.even_pow]
-    exact ⟨even_two, by omega⟩
-  have hcop : Nat.Coprime ((2 ^ n) ^ 2 - 1) (2 ^ f) :=
-    Nat.Coprime.pow_right f (Nat.coprime_two_right.mpr hodd)
-  have h2 : (2 ^ n) ^ 2 - 1 ∣ (2 ^ f) ^ 2 - 1 := hcop.dvd_of_dvd_mul_left h1
-  rw [← pow_mul, ← pow_mul] at h2
-  have h3 := Nat.pow_sub_one_gcd_pow_sub_one 2 (n * 2) (f * 2)
-  rw [Nat.gcd_eq_left h2] at h3
-  have h4 : 2 ^ (n * 2) = 2 ^ Nat.gcd (n * 2) (f * 2) := by
-    have := Nat.one_le_two_pow (n := n * 2)
-    have := Nat.one_le_two_pow (n := Nat.gcd (n * 2) (f * 2))
-    omega
-  have h5 : n * 2 = Nat.gcd (n * 2) (f * 2) := Nat.pow_right_injective le_rfl h4
-  have h6 : n * 2 ∣ f * 2 := by
-    rw [h5]
-    exact Nat.gcd_dvd_right _ _
-  exact Nat.dvd_of_mul_dvd_mul_right two_pos h6
 
 theorem w4t_tensor_exists_sl {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V]
     (b : Module.Basis (Fin 2) F V) {G : Type} [Group G] [Group.IsPerfect G]
@@ -83,7 +63,7 @@ theorem w4t_tensor_core [Nontrivial Y] {K₁ K₂ : Subgroup (GLV Y)}
     rw [hGF]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have : IsSimpleGroup SL(2, GaloisField 2 n) := P22y.isSimpleGroup_sl2 h4
+  have : IsSimpleGroup SL(2, GaloisField 2 n) := isSimpleGroup_SL_two_of_charTwo h4
   have := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card (GaloisField 2 n) h4
   have : IsSimpleGroup ↥K₁ := e₁.isSimpleGroup
   have hper₁ : Group.IsPerfect ↥K₁ :=
@@ -214,10 +194,10 @@ theorem w4t_tensor_core [Nontrivial Y] {K₁ K₂ : Subgroup (GLV Y)}
   obtain ⟨R₀, hR₀i, hR₀⟩ := w4t_tensor_exists_sl b₀ ρ₀ hinj₀
   obtain ⟨R₁, hR₁i, hR₁⟩ := w4t_tensor_exists_sl b₁ ρ₁ hinj₁
   have hcK₁ : Nat.card ↥K₁ = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-    rw [Nat.card_congr e₁.toEquiv, CFSG.GH74.GLS.IVK.Proofs2.Sl2Inv.card_SL2, hGF]
+    rw [Nat.card_congr e₁.toEquiv, card_specialLinear_two, hGF]
   have hdvd := Subgroup.card_dvd_of_injective R₀ hR₀i
-  rw [hcK₁, CFSG.GH74.GLS.IVK.Proofs2.Sl2Inv.card_SL2, hF2] at hdvd
-  obtain ⟨k, hk⟩ := w4t_tensor_dvd_of_card_dvd (by omega) hdvd
+  rw [hcK₁, card_specialLinear_two, hF2] at hdvd
+  obtain ⟨k, hk⟩ := dvd_of_card_dvd (by omega) hdvd
   have hlow : 2 ^ n ≤ Nat.card F := by
     have h := two_pow_le_natCard_of_ne_one hn hper₁ e₁ ρ₀
       ⟨a, fun h => ha (hinj₀ (h.trans (map_one ρ₀).symm))⟩
@@ -237,7 +217,7 @@ theorem w4t_tensor_core [Nontrivial Y] {K₁ K₂ : Subgroup (GLV Y)}
     rw [hk1, mul_one] at hk
     refine Or.inr ⟨by rw [← hε, hk], F, inferInstance, inferInstance, by rw [hF2, hk], ?_⟩
     have hcSL : Nat.card SL(2, F) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-      rw [CFSG.GH74.GLS.IVK.Proofs2.Sl2Inv.card_SL2, hF2, hk]
+      rw [card_specialLinear_two, hF2, hk]
     have hcK₂ : Nat.card ↥K₂ = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
       rw [Nat.card_congr e₂.toEquiv, hcK₁]
     have hb₀ : Function.Bijective R₀ := hR₀i.bijective_of_nat_card_le (by rw [hcSL, hcK₁])
@@ -262,14 +242,6 @@ section Transport
 
 variable {W : Type} [CommGroup W] [Finite W] {L : Subgroup (MulAut W)} {t : MulAut W}
 
-omit [Finite W] in
-theorem w4t_tensor_mem_fixV_zpowers {w : W} :
-    w ∈ fixV (Subgroup.zpowers t) ↔ t w = w := by
-  refine ⟨fun h => h t (Subgroup.mem_zpowers t), fun h x hx => ?_⟩
-  have hle : Subgroup.zpowers t ≤ MulAction.stabilizer (MulAut W) w :=
-    Subgroup.zpowers_le.mpr (MulAction.mem_stabilizer_iff.mpr h)
-  exact MulAction.mem_stabilizer_iff.mp (hle hx)
-
 theorem w4t_tensor_rkIdx_eq [ExpTwo W] (s : MulAut W) :
     rkIdx (fixV (Subgroup.zpowers s)) = Module.finrank (ZMod 2)
       (LinearMap.range ((toGL s : Module.End (ZMod 2) (Additive W)) - 1)) := by
@@ -279,8 +251,8 @@ theorem w4t_tensor_rkIdx_eq [ExpTwo W] (s : MulAut W) :
   have : Module.Finite (ZMod 2) (Additive W) := Module.Finite.of_finite
   have hmem : ∀ w : W, w ∈ fixV (Subgroup.zpowers s) ↔ Additive.ofMul w ∈ LinearMap.ker f := by
     intro w
-    rw [w4t_tensor_mem_fixV_zpowers, LinearMap.mem_ker, hf, LinearMap.sub_apply,
-      one_apply_eq_self, sub_eq_zero, LinearEquiv.coe_coe, toGL_apply]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, LinearMap.mem_ker, hf, LinearMap.sub_apply,
+      one_apply_eq_self, sub_eq_zero, LinearEquiv.coe_toLinearMap, toGL_apply]
     exact ⟨fun h => congrArg Additive.ofMul h, fun h => Additive.ofMul.injective h⟩
   have hcardker : Nat.card (fixV (Subgroup.zpowers s)) = Nat.card (LinearMap.ker f) :=
     Nat.card_congr
@@ -317,7 +289,7 @@ theorem tensor_or_two_mul_le (hW : ∀ w : W, w ^ 2 = 1) (ht2 : orderOf t = 2)
   have ht : t * t = 1 := by rw [← sq, ← ht2, pow_orderOf_eq_one]
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   have : Nontrivial W := by
-    obtain ⟨w, -, hw⟩ := IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨w, -, hw⟩ := exists_mem_notMem_of_lt hirr.1
     exact ⟨⟨w, 1, fun h => hw (h ▸ Subgroup.one_mem _)⟩⟩
   have hinjGL : Function.Injective (toGL : MulAut W →* GLV (Additive W)) := toGL_injective
   set K₁ : Subgroup (GLV (Additive W)) := L.map toGL with hK₁

@@ -35,7 +35,7 @@ theorem kFactTenNineWCGammaM12 :
       intro y
       have := congrArg e (hk (e.symm y))
       simpa using this.symm
-    rw [CFSG.ComponentClassification.M12Cover.m12_center, Subgroup.mem_bot] at hc
+    rw [CFSG.Sporadic.Schreier.m12_center_eq_bot', Subgroup.mem_bot] at hc
     exact e.injective (by rw [hc, map_one])
   set R : Subgroup NativeSporadic.M12 := T27.subgroupOf NativeSporadic.M12 with hRdef
   have hR27 : Nat.card R = 27 := by

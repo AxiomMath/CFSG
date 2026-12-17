@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLAType
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdComp
 public import CFSG.Quasithin.Background.C2A3Orbits
 public import CFSG.Quasithin.EmptyFaithful.FLcL45
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -29,8 +30,8 @@ theorem GoldMLA.exists_carrier_conjClosure {X S L P : Subgroup G} (hLX : L ≤ X
     intro s hs hsL
     have hsP : s ∈ Subgroup.normalizer (P : Set G) := by
       rw [hPe]
-      exact mem_normalizer_inf (Subgroup.le_normalizer hs) hsL
-    exact mem_normalizer_inf hsL (Subgroup.le_normalizer hsP)
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) hsL
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hsL (Subgroup.le_normalizer hsP)
   rcases hcase with hSN | ⟨t, htS, htN, hconj, hint0, hcomm⟩
   · refine ⟨_, P, rfl, ?_⟩
     have hKB : conjClosure (L ⊓ Subgroup.normalizer (P : Set G)) S =
@@ -65,12 +66,12 @@ theorem GoldMLA.exists_carrier_conjClosure {X S L P : Subgroup G} (hLX : L ≤ X
       have hmem : conjByElt s L ∈ conjSubgroupsBy S L := ⟨s, hs, rfl⟩
       rw [hconj] at hmem
       rcases hmem with h1 | h1
-      · have hsL := mem_normalizer_of_conjByElt_eq h1
+      · have hsL := mem_normalizer_of_conjByElt_eq_aux h1
         exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hsB s hs hsL) b).mp hb)
       · have h1 : conjByElt s L = conjByElt t L := h1
         have hnL : t⁻¹ * s ∈ Subgroup.normalizer (L : Set G) := by
-          refine mem_normalizer_of_conjByElt_eq ?_
-          rw [conjByElt_mul', h1, ← conjByElt_mul', inv_mul_cancel, conjByElt_one']
+          refine mem_normalizer_of_conjByElt_eq_aux ?_
+          rw [conjByElt_mul', h1, ← conjByElt_mul', inv_mul_cancel, C2Eleven.conjByElt_one]
         have hnS : t⁻¹ * s ∈ S := S.mul_mem (S.inv_mem htS) hs
         have hb' := (Subgroup.mem_normalizer_iff.mp (hsB _ hnS hnL) b).mp hb
         refine Subgroup.mem_sup_right ?_

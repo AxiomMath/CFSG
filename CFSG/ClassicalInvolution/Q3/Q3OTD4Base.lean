@@ -73,7 +73,7 @@ theorem fundNoncentral_plus4 : ∀ R ∈ fundamentalSubgroups .POmegaPlus
     subst hM
     exact h
   exact key _ (RouteD.modelUniv_POmegaPlus_eq (p := 3) (f := 1) (by norm_num))
-    (fund_noncentral_modelUniv (p := 3) (e := 1) (t := .POmegaPlus) (n := 4) trivial hadm
+    (S28.fund_noncentral_center (p := 3) (f := 1) (t := .POmegaPlus) (n := 4) trivial hadm
       (by simp))
 
 end Facts
@@ -141,8 +141,8 @@ theorem sq_mem_inn_plus4 (ψ : spinGroup Q₄ →* H)
     (hvR' : ∀ r ∈ R', v * FrameVertex.innerHom ψ r = FrameVertex.innerHom ψ r * v) :
     (v : MulAut ↥ψ.range) * (v : MulAut ↥ψ.range) ∈ innSubgroup ↥ψ.range := by
   classical
-  have hodd := ModelFacts.TG3.odd_natCard_galoisField_three
-  have hF3 := ModelFacts.TG3.natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have hF3 := Q3Z.natCard_galoisField_three
   have hn3 : 3 ≤ 4 := by norm_num
   have : Group.IsPerfect (spinGroup Q₄) := isPerfect_spinGroup_quadPlus hn3
   have hZ3 := Q3TLK.center_plus4_no_three

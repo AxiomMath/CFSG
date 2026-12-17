@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153I38
 public import CFSG.Quasithin.EmptyFaithful.R3cSL2
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -17,7 +19,7 @@ theorem isCyclic_isPGroup_three_statedSU {K : Type} [Field K] [Finite K] {n : �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hcharP : CharP K 2 :=
-    charP_two_of_natCard_eq_two_pow (f := 2 * n) (by rw [hK, ← pow_mul, mul_comm])
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * n) (by rw [hK, ← pow_mul, mul_comm])
   let e := CFSG.LieType.Universal.Unitary.equivStatedSU hK 3
   set T := CFSG.LieType.Universal.Unitary.levelTorus
     (CFSG.LieType.BorelTits.unitaryInvolution K 2 n) (0 : Fin (3 / 2)) with hT
@@ -31,7 +33,7 @@ theorem isCyclic_isPGroup_three_statedSU {K : Type} [Field K] [Finite K] {n : �
   have hG : Nat.card ↥(StatedSU 3 (2 ^ n) K) = Nat.card Z * ((2 ^ n) ^ 3 * ((2 ^ n) ^ 3 + 1)) := by
     rw [CFSG.SectionRank.OddCover.card_statedSU_three hK, hZ]
     ring
-  have hq : 2 ^ n % 3 = 1 := two_pow_mod_three_of_even hn
+  have hq : 2 ^ n % 3 = 1 := two_pow_mod_three_even hn
   have hm : ¬ 3 ∣ (2 ^ n) ^ 3 * ((2 ^ n) ^ 3 + 1) := by
     intro h3
     have hq3 : (2 ^ n) ^ 3 % 3 = 1 := by
@@ -46,7 +48,7 @@ theorem noElemNine_statedProj_statedSU {K : Type} [Field K] [Finite K] {n : ℕ}
     CFSG.Quasithin.F134.NoElemNine (StatedProj (StatedSU 3 (2 ^ n) K)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine CFSG.Quasithin.F134.noElemNine_of_isCyclic fun Q hQ => ?_
-  exact CFSG.Quasithin.F134.isCyclic_of_isPGroup_of_surjective (QuotientGroup.mk'_surjective _)
+  exact isCyclic_of_isPGroup_of_surjective (QuotientGroup.mk'_surjective _)
     (fun S => isCyclic_isPGroup_three_statedSU hn hK S.isPGroup) Q hQ
 
 theorem noElemNine_of_isPSL_three_one {X : Type} [Group X] (h : IsPSL 3 2 1 X) :
@@ -56,7 +58,7 @@ theorem noElemNine_of_isPSL_three_one {X : Type} [Group X] (h : IsPSL 3 2 1 X) :
   have hK2 : Nat.card K = 2 := by simpa using hK
   refine CFSG.Quasithin.F134.NoElemNine.of_mulEquiv e
     (CFSG.Quasithin.F134.noElemNine_of_isCyclic fun Q hQ => ?_)
-  exact CFSG.Quasithin.F134.isCyclic_of_isPGroup_of_surjective (QuotientGroup.mk'_surjective _)
+  exact isCyclic_of_isPGroup_of_surjective (QuotientGroup.mk'_surjective _)
     (fun S => CFSG.SectionRank.OddCover.isCyclic_of_isPGroup_of_le_GL_three (by omega) (by omega)
       S.isPGroup) Q hQ
 

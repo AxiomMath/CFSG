@@ -38,7 +38,7 @@ theorem eq_irrFinset_of_sum_sq_eq {G : Type*} [Group G] [Finite G] {S : Finset (
     nlinarith
   have hempty : irrFinset G \ S = ∅ := by
     by_contra hne
-    obtain ⟨ξ, hξ⟩ := Finset.nonempty_iff_ne_empty.2 hne
+    obtain ⟨ξ, hξ⟩ := Finset.ne_empty_iff_nonempty.1 hne
     have h0 : (ξ 1 ^ 2).re = 0 :=
       (Finset.sum_eq_zero_iff_of_nonneg fun η hη => le_trans zero_le_one (hpos η hη)).1 hre ξ hξ
     have := hpos ξ hξ

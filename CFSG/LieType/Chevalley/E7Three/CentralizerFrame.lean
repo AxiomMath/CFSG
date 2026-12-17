@@ -42,7 +42,7 @@ theorem theta_zero (w : NativeFrame K) : theta w 0 = (a5Frame K).comp (upperSL3 
     change (w.rho 0) (conjDiag3Hom (w.diag 0) (blockSL K 3 2 0 (by omega) A)) = _
     rw [h]
     change _ = a5Frame K (blockSL2 K 5 0 A)
-    rw [h', ← CFSG.RankThree.PartOne.KLAY.rootSL2_single]
+    rw [h', ← HardMathSupport.Timmesfeld.CrossChar.rootSL2_single]
     rfl
   · have h := DFunLike.congr_fun (w.block1 0) A
     have h' := DFunLike.congr_fun (a5Frame_comp_blockSL2 K 1) A
@@ -53,7 +53,7 @@ theorem theta_zero (w : NativeFrame K) : theta w 0 = (a5Frame K).comp (upperSL3 
     change (w.rho 0) (conjDiag3Hom (w.diag 0) (blockSL K 3 2 1 (by omega) A)) = _
     rw [h]
     change _ = a5Frame K (blockSL2 K 5 1 A)
-    rw [h', ← CFSG.RankThree.PartOne.KLAY.rootSL2_single]
+    rw [h', ← HardMathSupport.Timmesfeld.CrossChar.rootSL2_single]
     rfl
 
 theorem theta_one (w : NativeFrame K) : theta w 1 = (a5Frame K).comp (lowerSL3 K) := by
@@ -69,7 +69,7 @@ theorem theta_one (w : NativeFrame K) : theta w 1 = (a5Frame K).comp (lowerSL3 K
     change (w.rho 1) (conjDiag3Hom (w.diag 1) (blockSL K 3 2 0 (by omega) A)) = _
     rw [h]
     change _ = a5Frame K (blockSL2 K 5 3 A)
-    rw [h', ← CFSG.RankThree.PartOne.KLAY.rootSL2_single]
+    rw [h', ← HardMathSupport.Timmesfeld.CrossChar.rootSL2_single]
     rfl
   · have h := DFunLike.congr_fun (w.block1 1) A
     have h' := DFunLike.congr_fun (a5Frame_comp_blockSL2 K 4) A
@@ -80,7 +80,7 @@ theorem theta_one (w : NativeFrame K) : theta w 1 = (a5Frame K).comp (lowerSL3 K
     change (w.rho 1) (conjDiag3Hom (w.diag 1) (blockSL K 3 2 1 (by omega) A)) = _
     rw [h]
     change _ = a5Frame K (blockSL2 K 5 4 A)
-    rw [h', ← CFSG.RankThree.PartOne.KLAY.rootSL2_single]
+    rw [h', ← HardMathSupport.Timmesfeld.CrossChar.rootSL2_single]
     rfl
 
 theorem prodHom_eq (w : NativeFrame K) (f : Fin 3 → SL(3, K)) :
@@ -122,7 +122,7 @@ theorem theta_two_centralWord (w : NativeFrame K) (ζ : Kˣ) (hζ : ζ ^ 3 = 1) 
   rw [h0, h1, scalarWord_val ζ hζ]
   change rootSL2 .E7 K (e7ExtVec none) (HSL ζ) *
     rootSL2 .E7 K (Pi.single (e7Index 0) 1) (HSL (ζ ^ 2)) = _
-  rw [rootSL2_HSL_eq isRoot_e7ExtVec_none, CFSG.RankThree.PartOne.KLAY.rootSL2_single,
+  rw [StandardType.LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit isRoot_e7ExtVec_none, HardMathSupport.Timmesfeld.CrossChar.rootSL2_single,
     simpleRootSL2_HSL, torusElt_eq_rootDiagUnit, ← rootDiagUnit_mul]
   congr 1
   funext i
@@ -208,7 +208,7 @@ theorem torusElt_two_mem [IsAlgClosed K] (w : NativeFrame K) (u : Kˣ) :
     change (w.rho 2) (conjDiag3Hom (w.diag 2) (blockSL K 3 2 0 (by omega) (HSL v))) = _
     rw [h0, list_prod_torusElt_eq_rootDiagUnit]
     change rootSL2 .E7 K (e7ExtVec none) (HSL v) = _
-    rw [rootSL2_HSL_eq isRoot_e7ExtVec_none]
+    rw [StandardType.LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit isRoot_e7ExtVec_none]
     congr 1
     funext l
     have key : ∀ l : Fin Tag.E7.rank, corootPair (e7ExtVec none) (Pi.single l 1) =

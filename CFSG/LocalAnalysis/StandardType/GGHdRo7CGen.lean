@@ -18,25 +18,6 @@ private lemma hdRo7CGenAux_ext {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZM
     exact h
   exact congrArg (fun f : V →ₗ[ZMod p] V => f v) h'
 
-private lemma hdRo7CGenAux_diagMap_apply {p : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V)
-    (d : Fin m → (ZMod p)ˣ) (k : Fin m) :
-    ZS.diagMap p b d (b k) = (d k : ZMod p) • b k := by
-  apply b.equivFun.injective
-  rw [map_smul]
-  rw [ZS.diagMap, LinearEquiv.trans_apply, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
-  have hk : b.equivFun (b k) = Pi.single k 1 := by
-    funext j
-    rw [Module.Basis.equivFun_self, Pi.single_apply]
-    by_cases h : k = j
-    · rw [ite_eq_left h, ite_eq_left h.symm]
-    · rw [ite_eq_right h, ite_eq_right (fun hh => h hh.symm)]
-  rw [hk]
-  funext j
-  by_cases h : j = k
-  · subst h; rfl
-  · simp [h]
-
 private noncomputable def hdRo7CGenAux_sgn {p : ℕ} {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V) (k : Fin m) :
     V ≃ₗ[ZMod p] V :=
@@ -45,7 +26,7 @@ private noncomputable def hdRo7CGenAux_sgn {p : ℕ} {V : Type} [AddCommGroup V]
 private lemma hdRo7CGenAux_sgn_apply {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V) (k l : Fin m) :
     hdRo7CGenAux_sgn b k (b l) = (if l = k then -1 else 1 : ZMod p) • b l := by
-  rw [hdRo7CGenAux_sgn, hdRo7CGenAux_diagMap_apply]
+  rw [hdRo7CGenAux_sgn, ZS.wMon_diagMap_apply]
   congr 1
   by_cases h : l = k <;> simp [h]
 
@@ -111,12 +92,6 @@ private lemma hdRo7CGenAux_conj_sgn {p : ℕ} {V : Type} [AddCommGroup V] [Modul
         _ = s0 (b k) := by rw [one_smul]
         _ = b k := by rw [hj k hk0 hki]
         _ = hdRo7CGenAux_sgn b 0 (b k) := by rw [hdRo7CGenAux_sgn_apply, ite_eq_right hk0, one_smul]
-
-private lemma hdRo7CGenAux_permMap_apply {p : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V)
-    (σ : Equiv.Perm (Fin m)) (k : Fin m) :
-    ZS.permMap p b σ (b k) = b (σ k) :=
-  Module.Basis.equiv_apply (b := b) (b' := b) (e := σ) (i := k)
 
 private lemma hdRo7CGenAux_permMap_mul {p : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
     {m : ℕ} (b : Module.Basis (Fin m) (ZMod p) V) (σ τ : Equiv.Perm (Fin m)) :

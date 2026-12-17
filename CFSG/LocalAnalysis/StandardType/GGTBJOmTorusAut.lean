@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJOmAutomizer
 public import CFSG.LocalAnalysis.StandardType.GGTBJOmCompFixed
 public import CFSG.LocalAnalysis.StandardType.GGTBJOmCompNf
 public import CFSG.LocalAnalysis.StandardType.GGTBJFrameBs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -44,7 +47,7 @@ theorem sectionFrameAut_eq_torusAut (hker : ψ₀.ker ≤ Subgroup.center L')
     (hψσ : ∀ f, ψ₀ (σ f) = eR.symm (Δ.τΩ hE f)) (J : Subgroup L') :
     FrameBs.sectionFrameAut σ J = Δ.torusAut hE ((J.map ψ₀).map eR.toMonoidHom) := by
   have hpσ : ∀ f, σ f ^ p = 1 := fun f => by
-    rw [← map_pow, ReflInner.pow_eq_one_of_zmod f, map_one]
+    rw [← map_pow, pow_eq_one_of_fin f, map_one]
   have hτ : ∀ f, eR (ψ₀ (σ f)) = Δ.τΩ hE f := fun f => by
     rw [hψσ f, MulEquiv.apply_symm_apply]
   ext τ
@@ -65,52 +68,6 @@ theorem sectionFrameAut_eq_torusAut (hker : ψ₀.ker ≤ Subgroup.center L')
       have h1 := h f
       simp only [map_mul, map_inv, hτ]
       exact h1
-
-private theorem tbjAut_card_V (p r : ℕ) :
-    Nat.card (Fin r → Multiplicative (ZMod p)) = p ^ r := FrameBs.card_zmodFrame p r
-
-theorem card_stabilizer_frame_eq_card_centralizer {V' : Type} [Group V'] {L'' : Type} [Group L'']
-    {A : Subgroup (MulAut L'')} {σ' : V' →* L''} (Θ : V' ≃* ↥A)
-    (hΘ : ∀ f, ((Θ f : ↥A) : MulAut L'') = MulAut.conj (σ' f)) (J : Subgroup L'') :
-    Nat.card ↥(A ⊓ ⨅ j : J, MulAction.stabilizer (MulAut L'') (j : L'')) =
-      Nat.card {f : V' // ∀ j ∈ J, σ' f * j = j * σ' f} := by
-  classical
-  refine Nat.card_congr ?_
-  let toF : ↥(A ⊓ ⨅ j : J, MulAction.stabilizer (MulAut L'') (j : L'')) →
-      {f : V' // ∀ j ∈ J, σ' f * j = j * σ' f} := fun b =>
-    let f : V' := Θ.symm ⟨(b : MulAut L''), (Subgroup.mem_inf.mp b.2).1⟩
-    ⟨f, by
-      intro j hj
-      have hbj : (b : MulAut L'') j = j := by
-        have h := MulAction.mem_stabilizer_iff.mp
-          (Subgroup.mem_iInf.mp (Subgroup.mem_inf.mp b.2).2 ⟨j, hj⟩)
-        simpa [MulAut.smul_def] using h
-      have hbf : (b : MulAut L'') = MulAut.conj (σ' f) := by
-        have hfA : Θ f = (⟨(b : MulAut L''), (Subgroup.mem_inf.mp b.2).1⟩ : ↥A) :=
-          MulEquiv.apply_symm_apply Θ _
-        rw [← hΘ f]
-        exact (congrArg Subtype.val hfA).symm
-      rw [hbf, MulAut.conj_apply, mul_inv_eq_iff_eq_mul] at hbj
-      exact hbj⟩
-  let toG : {f : V' // ∀ j ∈ J, σ' f * j = j * σ' f} →
-      ↥(A ⊓ ⨅ j : J, MulAction.stabilizer (MulAut L'') (j : L'')) :=
-    fun c => ⟨((Θ c.1 : ↥A) : MulAut L''), by
-      refine Subgroup.mem_inf.mpr ⟨(Θ c.1).2, ?_⟩
-      rw [Subgroup.mem_iInf]
-      intro j
-      rw [MulAction.mem_stabilizer_iff, MulAut.smul_def, hΘ, MulAut.conj_apply]
-      have hcomm := c.2 j j.2
-      rw [hcomm]
-      group⟩
-  refine ⟨toF, toG, ?_, ?_⟩
-  · intro b
-    apply Subtype.ext
-    simp only [toF, toG]
-    rw [MulEquiv.apply_symm_apply]
-  · intro c
-    apply Subtype.ext
-    simp only [toF, toG]
-    rw [MulEquiv.symm_apply_eq]
 
 omit [Finite K] [FiniteDimensional K V] in
 private theorem tbjAut_component
@@ -159,7 +116,7 @@ private theorem tbjAut_component
   refine ⟨f₀, hy_eq, ?_⟩
   have hm := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective hScent
     eR.toMonoidHom eR.injective
-  rw [CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv
+  rw [Walter.map_centralizer_singleton_mulEquiv
     eR (ψ₀ (σ f₀)), hψσ f₀,
     MulEquiv.apply_symm_apply] at hm
   exact hm
@@ -231,7 +188,7 @@ private theorem tbjAut_hcore_input {k : ℕ}
   have hcardB := card_stabilizer_frame_eq_card_centralizer Θ hΘ J
   have hcardA : Nat.card ↥A = p ^ r := by
     rw [← Nat.card_congr Θ.toEquiv]
-    exact tbjAut_card_V p r
+    exact FrameBs.card_zmodFrame p r
   have hcount' : p ^ k * Nat.card {f : Fin r → Multiplicative (ZMod p) //
       ∀ j ∈ J, σ f * j = j * σ f} ≤ p ^ r := by
     rw [← hcardB, ← hcardA]

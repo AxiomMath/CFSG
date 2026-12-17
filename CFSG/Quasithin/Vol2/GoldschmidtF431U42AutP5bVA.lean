@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP5bV
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP5Mod3
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP5Mod1
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 

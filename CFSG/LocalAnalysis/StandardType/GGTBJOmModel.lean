@@ -14,6 +14,10 @@ public import CFSG.LocalAnalysis.StandardType.GGTBJOmFrame
 public import CFSG.LocalAnalysis.StandardType.GGTBJOmModelLift
 public import CFSG.LocalAnalysis.StandardType.GGTBJOmModelMap
 public import CFSG.LocalAnalysis.StandardType.GGTBJOmModelWeyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -52,7 +56,7 @@ theorem ggTBJ_om_stdModel_of_mulEquiv {p r₀ : ℕ} (hp : p.Prime)
   set E₁ : Subgroup ↥(orthDerived Q) := E₀.map eR.toMonoidHom with hE₁
   have hE₁ab : IsElemAbelian p E₁ := hE₀ab.map eR.toMonoidHom
   have hE₁sc := selfCent_map_mulEquiv eR hscE
-  have hcard₁ : Nat.card E₁ = Nat.card A := (natCard_map_mulEquiv eR E₀).trans hcard
+  have hcard₁ : Nat.card E₁ = Nat.card A := (LocalAnalysis.GLTheoremA.H301.card_map_mulEquiv eR E₀).trans hcard
   have hne₁ : ∃ b ∈ E₁, b ≠ 1 := exists_ne_one_of_pow_le_card hp (hcard₁ ▸ h3)
   obtain ⟨hAΩ, hApow, hAcomm, hmax, hneA⟩ := map_subtype_hyps E₁ hE₁ab hne₁ hE₁sc
   obtain ⟨r, τ, F, D, i₁, i₂, i₃, c', θ, hτF, hinj, hrange, hdim, hcp', hfix', hT', hroots,
@@ -78,7 +82,7 @@ theorem ggTBJ_om_stdModel_of_mulEquiv {p r₀ : ℕ} (hp : p.Prime)
   have hτ'inj : Function.Injective τ' := fun f g hfg =>
     hinj (congrArg Subtype.val (eR.symm.injective hfg))
   obtain ⟨σ, hσψ, hσp⟩ := exists_section_of_centerPrime hp hψ hker hcpL
-    (fun v : Fin r → Multiplicative (ZMod p) => ReflInner.pow_eq_one_of_zmod v) τ'
+    (fun v : Fin r → Multiplicative (ZMod p) => pow_eq_one_of_fin v) τ'
   obtain ⟨Θ, hΘ⟩ := exists_mulEquiv_of_range_comap Λ hΛinj hAΛ τ' hτ'inj
     (fun f => (hE₀ _).mp (hτ'E f)) fun x hx => hrange' x ((hE₀ x).mpr hx)
   have hΘσ : ∀ f, ((Θ f : ↥A) : MulAut L') = MulAut.conj (σ f) := fun f => by
@@ -179,7 +183,7 @@ theorem ggTBJ_omPlus_stdModel_nf
       (Or.inl hpq) (OrthTorus.rPlusEquiv K (Nat.le_add_left 1 m)) hZ hcp ψ₀ A hA
   refine ⟨r, E, Δ, hE, σ, Θ, hσ, hΘ, hW, Δ.noFixed ?_⟩
   rw [OrthTorus.charSum_qPlusForm m]
-  simpa using (OrthTorus.modEq_one_of_dvd Nat.card_pos hpq).pow (m + 1)
+  simpa using (modEq_one_of_dvd Nat.card_pos hpq).pow (m + 1)
 
 end CFSG.StandardType
 

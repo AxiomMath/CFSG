@@ -3,21 +3,14 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHypThreeSixteenFlat
 import CFSG.Adapters.GeneralizedFitting
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.Assembly
-
-private theorem ggSpor_center_eq_bot {F : Type*} [Group F] [IsSimpleGroup F]
-    (hnab : ∃ a b : F, a * b ≠ b * a) : Subgroup.center F = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center F) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center F := by rw [h]; exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
 
 private theorem ggSpor_conjNormal_eq_one_centralizes {G : Type*} [Group G]
     (H : Subgroup G) [H.Normal] {g : G} (hg : MulAut.conjNormal (H := H) g = 1) :
@@ -52,7 +45,7 @@ theorem ggSporK_card_dvd_aut {W K : Type} [Group W] [Finite W] [Group K] {p : �
   obtain ⟨hsimple, hnab, -⟩ := hyp.2.1
   have : IsSimpleGroup ↥(CFSG.generalizedFitting W) := hsimple
   have hcenter : Subgroup.center ↥(CFSG.generalizedFitting W) = ⊥ :=
-    ggSpor_center_eq_bot hnab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hbender : Subgroup.centralizer
         ((CFSG.generalizedFitting W : Subgroup W) : Set W) ≤
       CFSG.generalizedFitting W := by

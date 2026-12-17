@@ -185,7 +185,7 @@ theorem uc22s206y_false
   have hx3G : orderOf (x : G) = 3 := by rw [Subgroup.orderOf_coe, hx3]
   exact hxN ((le_sSup ⟨zpowers (x : G), zpowers_le.mpr hxEG,
     CFSG.SectionRank.le_pRank (by norm_num) le_rfl
-      (isElemAbelian_zpowers (by rw [← hx3G]; exact pow_orderOf_eq_one _))
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hx3G]; exact pow_orderOf_eq_one _))
       (by rw [Nat.card_zpowers, hx3G, pow_one]), rfl⟩ :
         normalizer (zpowers (x : G) : Set G) ≤ rankThreeGamma 1 3 EG).trans hΓ)
 

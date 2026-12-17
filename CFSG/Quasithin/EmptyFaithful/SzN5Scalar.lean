@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN4Local
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks_3
 
 public section
 
@@ -26,7 +28,7 @@ theorem szN5_scalar_action {L : Subgroup G} {F : Type} [Field F]
     ∃ a : F, ∀ u : ↥(blockU L), ∀ hu' : c * (u : G) * c⁻¹ ∈ blockU L,
       Multiplicative.toAdd (β ⟨c * (u : G) * c⁻¹, hu'⟩) = a • Multiplicative.toAdd (β u) := by
   have hcU : ∀ u ∈ blockU L, c * u * c⁻¹ ∈ blockU L := fun u hu =>
-    (Subgroup.mem_normalizer_iff.mp (szN4_mem_normalizer_blockU hcN) u).mp hu
+    (Subgroup.mem_normalizer_iff.mp (S153F.mem_normalizer_blockU hcN) u).mp hu
   let φ : ↥(blockU L) →* ↥(blockU L) :=
     { toFun := fun u => ⟨c * u * c⁻¹, hcU u u.2⟩
       map_one' := by apply Subtype.ext; simp
@@ -39,7 +41,7 @@ theorem szN5_scalar_action {L : Subgroup G} {F : Type} [Field F]
     show β (φ u) = 1
     have : φ u ∈ β.ker := by
       rw [hβk, Subgroup.mem_subgroupOf]
-      exact ⟨hcU u u.2, szN4_conj_mem_centralizer hcN hu'.2⟩
+      exact ⟨hcU u u.2, EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hcN hu'.2⟩
     exact MonoidHom.mem_ker.mp this
   let Θ' : Multiplicative (Fin 2 → F) →* Multiplicative (Fin 2 → F) :=
     (MonoidHom.liftOfRightInverse β (Function.surjInv hβs) (Function.rightInverse_surjInv hβs))
@@ -64,7 +66,7 @@ theorem szN5_scalar_action {L : Subgroup G} {F : Type} [Field F]
     obtain ⟨u, hu⟩ := hβs (Multiplicative.ofAdd v)
     have hℓN : (ℓ : G) ∈ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer ℓ.2
     have hu'mem : (ℓ : G) * u * (ℓ : G)⁻¹ ∈ blockU L :=
-      (Subgroup.mem_normalizer_iff.mp (szN4_mem_normalizer_blockU hℓN) u).mp u.2
+      (Subgroup.mem_normalizer_iff.mp (S153F.mem_normalizer_blockU hℓN) u).mp u.2
     let u' : ↥(blockU L) := ⟨(ℓ : G) * u * (ℓ : G)⁻¹, hu'mem⟩
     have h1 : Multiplicative.toAdd (β u') = (α ℓ : Matrix (Fin 2) (Fin 2) F).mulVec v := by
       rw [hβc ℓ u u' rfl, hu]; simp

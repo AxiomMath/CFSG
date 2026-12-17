@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.L34Sylow
 public import CFSG.RankThree.PartTwo.Sec4.Notation
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,9 +17,6 @@ section Transitive
 
 variable {u : kˣ}
 
-theorem conj_conj_eq {G : Type*} [Group G] (m n y : G) :
-    m * n * y * (m * n)⁻¹ = m * (n * y * n⁻¹) * m⁻¹ := by group
-
 theorem conj_inv_eq {G : Type*} [Group G] (n y : G) : n * y⁻¹ * n⁻¹ = (n * y * n⁻¹)⁻¹ := by
   group
 
@@ -26,7 +24,7 @@ variable (hk : Nat.card k = 4) (hu : u ≠ 1)
 include hk hu
 
 theorem fP_sq_conj_aP : fP hk hu * fP hk hu * aP u * (fP hk hu * fP hk hu)⁻¹ = (aP u)⁻¹ := by
-  rw [conj_conj_eq, fP_conj_aP hk hu, fP_conj_bP hk hu]
+  rw [LocalAnalysis.WeakClosure81.OddCentral.conj_mul_conj, fP_conj_aP hk hu, fP_conj_bP hk hu]
 
 theorem fP_inv_conj_bP : (fP hk hu)⁻¹ * bP * fP hk hu = aP u := by
   rw [← fP_conj_aP hk hu]
@@ -42,7 +40,7 @@ theorem fP_inv_jP_conj_aP :
     (fP hk hu)⁻¹ * jP hk hu * aP u * ((fP hk hu)⁻¹ * jP hk hu)⁻¹ = aP u * bP := by
   have h1 := fP_inv_conj_bP hk hu
   have h2 := fP_inv_conj_aP hk hu
-  rw [conj_conj_eq, jP_conj_aP hk hu]
+  rw [LocalAnalysis.WeakClosure81.OddCentral.conj_mul_conj, jP_conj_aP hk hu]
   calc (fP hk hu)⁻¹ * (bP * (aP u)⁻¹) * (fP hk hu)⁻¹⁻¹ =
         ((fP hk hu)⁻¹ * bP * fP hk hu) * ((fP hk hu)⁻¹ * aP u * fP hk hu)⁻¹ := by group
     _ = aP u * bP := by rw [h1, h2, inv_inv]
@@ -61,31 +59,31 @@ theorem exists_mem_normalizer_conj_eq {x : projectiveSL 3 k} (hx : x ∈ eZero k
   · simp at hx1
   · exact ⟨_, hf, by rw [fP_conj_aP hk hu]; simp⟩
   · refine ⟨_, mul_mem hf hff, ?_⟩
-    rw [conj_conj_eq, fP_sq_conj_aP hk hu, conj_inv_eq, fP_conj_aP hk hu,
-      sq_eq_inv_of_pow_three hb3]
+    rw [LocalAnalysis.WeakClosure81.OddCentral.conj_mul_conj, fP_sq_conj_aP hk hu, conj_inv_eq, fP_conj_aP hk hu,
+      pow_two_eq_inv hb3]
     simp
   · exact ⟨1, one_mem _, by simp⟩
   · exact ⟨_, hfj, by rw [fP_inv_jP_conj_aP hk hu]; simp⟩
   · refine ⟨_, mul_mem hj hff, ?_⟩
-    rw [conj_conj_eq, fP_sq_conj_aP hk hu, conj_inv_eq, jP_conj_aP hk hu,
-      sq_eq_inv_of_pow_three hb3]
+    rw [LocalAnalysis.WeakClosure81.OddCentral.conj_mul_conj, fP_sq_conj_aP hk hu, conj_inv_eq, jP_conj_aP hk hu,
+      pow_two_eq_inv hb3]
     group
   · refine ⟨_, hff, ?_⟩
-    rw [fP_sq_conj_aP hk hu, sq_eq_inv_of_pow_three ha3]
+    rw [fP_sq_conj_aP hk hu, pow_two_eq_inv ha3]
     simp
   · refine ⟨_, hj, ?_⟩
-    rw [jP_conj_aP hk hu, sq_eq_inv_of_pow_three ha3, pow_one]
+    rw [jP_conj_aP hk hu, pow_two_eq_inv ha3, pow_one]
     exact (hab.inv_left).eq.symm
   · refine ⟨_, mul_mem hfj hff, ?_⟩
-    rw [conj_conj_eq, fP_sq_conj_aP hk hu, conj_inv_eq, fP_inv_jP_conj_aP hk hu,
-      sq_eq_inv_of_pow_three ha3, sq_eq_inv_of_pow_three hb3, ← _root_.mul_inv_rev, ← hab.eq]
+    rw [LocalAnalysis.WeakClosure81.OddCentral.conj_mul_conj, fP_sq_conj_aP hk hu, conj_inv_eq, fP_inv_jP_conj_aP hk hu,
+      pow_two_eq_inv ha3, pow_two_eq_inv hb3, ← _root_.mul_inv_rev, ← hab.eq]
 
 theorem fP_inv_jP_conj_bP :
     (fP hk hu)⁻¹ * jP hk hu * bP * ((fP hk hu)⁻¹ * jP hk hu)⁻¹ = aP u * bP ^ 2 := by
   have h1 := fP_inv_conj_bP hk hu
   have h2 := fP_inv_conj_aP hk hu
   have hab : Commute (aP u) bP := commute_of_mem_eZero hk aP_mem_eZero bP_mem_eZero
-  rw [conj_conj_eq, jP_conj_bP hk hu]
+  rw [LocalAnalysis.WeakClosure81.OddCentral.conj_mul_conj, jP_conj_bP hk hu]
   calc (fP hk hu)⁻¹ * ((aP u)⁻¹ * bP * (aP u)⁻¹) * (fP hk hu)⁻¹⁻¹ =
         ((fP hk hu)⁻¹ * aP u * fP hk hu)⁻¹ * ((fP hk hu)⁻¹ * bP * fP hk hu) *
           ((fP hk hu)⁻¹ * aP u * fP hk hu)⁻¹ := by group
@@ -116,7 +114,7 @@ theorem qI_mem_range (hk : Nat.card k = 4) (hu : u ≠ 1) : qI ∈ (eZeroBasis h
     rw [fP_conj_aP hk hu]
     simp
   · change fP hk hu * bP * (fP hk hu)⁻¹ = aP u ^ 2 * bP ^ 0
-    rw [fP_conj_bP hk hu, sq_eq_inv_of_pow_three (pow_three_of_mem_eZero hk aP_mem_eZero)]
+    rw [fP_conj_bP hk hu, pow_two_eq_inv (pow_three_of_mem_eZero hk aP_mem_eZero)]
     simp
 
 theorem qJ_mem_range (hk : Nat.card k = 4) (hu : u ≠ 1) : qJ ∈ (eZeroBasis hk hu).rhoE.range := by

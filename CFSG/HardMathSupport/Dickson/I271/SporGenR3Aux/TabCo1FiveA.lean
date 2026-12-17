@@ -6,8 +6,10 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Bound
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Dag
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1J2
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.J2FiveStrong
-public import Certificates.Certificate17324
 public import CFSG.Sporadic.Schreier.Co1OuterImage
+import Certificates.Kernel.Co1B.C17324
+public import Certificates.Data.TabCo1FiveA
+public meta import Certificates.Data.TabCo1FiveA
 
 public section
 
@@ -31,7 +33,7 @@ theorem fiveA_data :
     wordG [kG ext 89, kG ext 90] rel1 = 1 ∧ wordG [kG ext 89, kG ext 90] rel2 = 1 ∧
     wordG [kG ext 89, kG ext 90] rel3 = 1 ∧
     Nat.card ↥(Subgroup.centralizer ({kG ext 88} : Set GL24) ⊓ GA) ≤ 3024000 := by
-  have h := (Certificates.certificate17324 : fiveACheck () = true)
+  have h := (CertificateChecks.KernelCo1B.Bound17324.c17324 : fiveACheck () = true)
   simp only [fiveACheck, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq,
     and_assoc] at h
   obtain ⟨hD, hwk, hwu, hw1, hkrep, hk5, hk1, hku, hkv, hu1, hr1, hr2, hr3, hbnd, hprod⟩ := h
@@ -123,7 +125,7 @@ section Final
 
 theorem tabCo1_fiveA (hOut : SporadicOuterLeTwo) (x : ↥GA) (hx : MRep repD0 (x : GL24)) :
     ShapeRkAt 5 (GoodSpor 5 [.J2]) (RkSpor 5 [.J2]) x := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   obtain ⟨hrep, hk5, hk1, hku, hkv, hu1, hw1, hw2, hw3, hbound⟩ := fiveA_data
   obtain ⟨h1, h2, h3⟩ := relators_of_wordG hw1 hw2 hw3
   exact shapeRkAt_J2_of_data hOut GA x _ _ _ (hx.eq hrep) (kG_mem ext 89) (kG_mem ext 90) hk5 hk1

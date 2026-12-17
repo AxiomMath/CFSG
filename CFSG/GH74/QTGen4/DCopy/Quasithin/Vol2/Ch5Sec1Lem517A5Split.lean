@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem517A5Split
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem517A5G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,18 +30,18 @@ theorem isMax_Q_F4 (hs : Setting_F4 T M L W F n)
   have hmax := isMaxElemAbelian_sup_of_eq hs.hB.el hs.hB.WT
     (isMaxElemAbelian_iff_corank_zero.mp hA) (by rw [pow_zero, mul_one]; exact heq)
   have hAS : A ≤ baum T :=
-    (le_iSup₂_of_le A hA le_rfl : A ≤ thompsonJ T).trans (B2F.thompsonJ_le_baum T)
+    (le_iSup₂_of_le A hA le_rfl : A ≤ thompsonJ T).trans (C5.thompsonJ_le_baum' T)
   have hle : (A ⊓ Subgroup.centralizer (W : Set G)) ⊔ W ≤
       baum T ⊓ Subgroup.centralizer (W : Set G) :=
     sup_le (inf_le_inf_right _ hAS) hs.W_le_Q_F4
-  refine ⟨inf_le_left.trans (Setting.S_le_T T), hQ, fun B hBT hB => ?_⟩
+  refine ⟨inf_le_left.trans (YG.AppD.baum_le_S' T), hQ, fun B hBT hB => ?_⟩
   exact (hmax.2.2 B hBT hB).trans (Subgroup.card_le_of_le hle)
 
 theorem sup_eq_of_surj_F4 (hs : Setting_F4 T M L W F n) {R : Subgroup G} (hR : R ≤ baum T)
     (h : ∀ ε : Perm (Fin 5), InE4 ε → ∃ r : ↥(L ⊔ T), (r : G) ∈ R ∧ F.ρ r = ε) :
     (baum T ⊓ Subgroup.centralizer (W : Set G)) ⊔ R = baum T := by
   refine le_antisymm (sup_le inf_le_left hR) fun s hsS => ?_
-  set s' : ↥(L ⊔ T) := ⟨s, Subgroup.mem_sup_right (Setting.S_le_T T hsS)⟩ with hs'
+  set s' : ↥(L ⊔ T) := ⟨s, Subgroup.mem_sup_right (YG.AppD.baum_le_S' T hsS)⟩ with hs'
   obtain ⟨r, hrR, hr⟩ := h (F.ρ s') (hs.hB.rho_baum s' hsS)
   have hqS : ((s' * r⁻¹ : ↥(L ⊔ T)) : G) ∈ baum T :=
     (baum T).mul_mem hsS ((baum T).inv_mem (hR hrR))
@@ -66,7 +69,7 @@ theorem exists_partner_F4 (hs : Setting_F4 T M L W F n)
   by_cases hQR : Q ⊔ R = baum T
   · exact ⟨k₀, hk₀, hQR⟩
 
-  have hRY : R ≤ L ⊔ T := hRS.trans ((Setting.S_le_T T).trans le_sup_right)
+  have hRY : R ≤ L ⊔ T := hRS.trans ((YG.AppD.baum_le_S' T).trans le_sup_right)
   have hWR : W.map (MulAut.conj k₀).toMonoidHom ≤ R := Subgroup.map_mono hs.W_le_Q_F4
   obtain ⟨w₀, hw₀, hw₀Q⟩ := Set.not_subset.mp hk₀W
   set r₀ : ↥(L ⊔ T) := ⟨w₀, hRY (hWR hw₀)⟩ with hr₀
@@ -108,11 +111,11 @@ theorem exists_partner_F4 (hs : Setting_F4 T M L W F n)
   have htD : InD8 (F.ρ t) := by rw [ht]; decide
   have htE : ¬ InE4 (F.ρ t) := by rw [ht]; decide
   have hcs := d5_conj_swap (F.ρ t) htD htE
-  have htN : (t : G) ∈ Subgroup.normalizer (baum T : Set G) := Setting.T_le_normalizer_S T htT
+  have htN : (t : G) ∈ Subgroup.normalizer (baum T : Set G) := CGT.PushingUpLit.BHS7.le_normalizer_baum T htT
   set R' := R.map (MulAut.conj (t : G)).toMonoidHom with hR'def
   have hR'S : R' ≤ baum T := Setting.conj_le_S hRS htN
   have hR'max : IsMaxElemAbelian T R' := Setting.isMax_conj hRmax hRS htN
-  have hR'Y : R' ≤ L ⊔ T := hR'S.trans ((Setting.S_le_T T).trans le_sup_right)
+  have hR'Y : R' ≤ L ⊔ T := hR'S.trans ((YG.AppD.baum_le_S' T).trans le_sup_right)
   set r₀' : ↥(L ⊔ T) := t * r₀ * t⁻¹ with hr₀'
   have hr₀'R : (r₀' : G) ∈ R' := conj_mem_conj_map hr₀R
   have hσ' : F.ρ r₀' = F.ρ t * F.ρ r₀ * (F.ρ t)⁻¹ := by rw [hr₀', map_mul, map_mul, map_inv]
@@ -222,8 +225,8 @@ theorem exists_partner_F4 (hs : Setting_F4 T M L W F n)
   have hSk : (baum T).map (MulAut.conj k₀⁻¹).toMonoidHom = baum T :=
     Subgroup.eq_of_le_of_card_ge (Setting.conj_le_S le_rfl (Subgroup.inv_mem _ hk₀))
       (Subgroup.card_map_of_injective (MulAut.conj k₀⁻¹).injective).ge
-  rw [← hSk, ← hSRR, Subgroup.map_sup, hR'def, hRdef, conj_map_conj_map, conj_map_conj_map,
-    conj_map_conj_map, inv_mul_cancel, conj_map_one, mul_assoc]
+  rw [← hSk, ← hSRR, Subgroup.map_sup, hR'def, hRdef, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj,
+    LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one, mul_assoc]
 
 theorem conj_W_not_le_of_partner_F4 (hs : Setting_F4 T M L W F n)
     (hQ : IsElemAbelian 2 (baum T ⊓ Subgroup.centralizer (W : Set G))) {k : G}
@@ -253,7 +256,7 @@ theorem conj_W_not_le_of_partner_F4 (hs : Setting_F4 T M L W F n)
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    have := (isElemAbelian_conj_map hQ k).1
+    have := (ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hQ k).1
     exact setLike_mul_comm (hWQk hw) hx
   have hSC : baum T ≤ Subgroup.centralizer (W : Set G) := by
     rw [← hpart]
@@ -277,7 +280,7 @@ theorem QC_le_partner_F4 (hs : Setting_F4 T M L W F n)
     have hSk : (baum T).map (MulAut.conj k⁻¹).toMonoidHom = baum T :=
       Subgroup.eq_of_le_of_card_ge (Setting.conj_le_S le_rfl hki)
         (Subgroup.card_map_of_injective (MulAut.conj k⁻¹).injective).ge
-    rw [← hSk, ← hpart, Subgroup.map_sup, conj_map_conj_map, inv_mul_cancel, conj_map_one,
+    rw [← hSk, ← hpart, Subgroup.map_sup, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one,
       sup_comm]
   have h1 := hs.QC_conj_le_F4 hki (hs.conj_W_not_le_of_partner_F4 hQ hki hpart')
   intro c hc

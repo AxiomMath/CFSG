@@ -18,6 +18,7 @@ public import CFSG.RankThree.PartOne.KE.SuzukiLangSp4Group
 public import CFSG.RankThree.PartOne.KE.ThreeA1Group
 public import CFSG.HardMathSupport.Timmesfeld.Torality.FamilyIdentityComponent
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,13 +27,6 @@ namespace CFSG.StandardType.TwE6FixedComponent
 open CFSG.ComponentClassification.CatalogueBPrimeJoin CFSG.Blueprint CFSG.Blueprint.Chevalley
   CFSG.LieType.AlgebraicGroups
 open scoped commutatorElement MatrixGroups
-
-theorem isPGroup_zpowers_of_pow_two_pow {X : Type*} [Group X] {g : X} {k : ℕ}
-    (hg : g ^ (2 ^ k) = 1) : IsPGroup 2 (Subgroup.zpowers g) := by
-  rintro ⟨x, m, rfl⟩
-  refine ⟨k, Subtype.ext ?_⟩
-  change (g ^ m) ^ (2 ^ k) = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg, one_zpow]
 
 theorem mem_primeResidual_two_of_inverted {X : Type*} [Group X] {g e : X}
     (hg : IsPGroup 2 (Subgroup.zpowers g)) (he : e ^ 3 = 1) (hinv : g * e * g⁻¹ = e⁻¹) :
@@ -236,7 +230,7 @@ theorem primeResidual_two_eq_isogenyImage
         intro A'
         have hAc : (A : D) ∈ Subgroup.center D := hιker hA
         exact Subtype.ext ((Subgroup.mem_center_iff.mp hAc) A')
-      have h := CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_range_of_ker_le_center
+      have h := GH74.Generic.S1.isQuasisimple_range_of_ker
         hDσ (ι.comp Dσ.subtype) hker
       have hrange : (ι.comp Dσ.subtype).range = I := by
         rw [MonoidHom.range_comp, Subgroup.range_subtype]
@@ -244,7 +238,7 @@ theorem primeResidual_two_eq_isogenyImage
       exact h
     exact (CFSG.IsQuasisimple.congr (Subgroup.subgroupOfEquivOfLe hIKF)).mpr hI
   have hg2' : IsPGroup 2 (Subgroup.zpowers (⟨g, hgK, hgF⟩ : ↥KF)) :=
-    isPGroup_zpowers_of_pow_two_pow (k := k) (Subtype.ext hg2)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := k) (Subtype.ext hg2)
   have heO : (⟨e, heK, heF⟩ : ↥KF) ∈ primeResidual 2 ↥KF :=
     mem_primeResidual_two_of_inverted hg2' (Subtype.ext he3) (Subtype.ext hinv)
   have hgO : (⟨g, hgK, hgF⟩ : ↥KF) ∈ primeResidual 2 ↥KF :=
@@ -324,7 +318,7 @@ theorem mem_jgeom_of_two_pow_eq_one {g : ModGL Tag.E6 Ω}
     Subgroup.centralizer (Hh : Set (ModGL Tag.E6 Ω))) ⊓ TwistedDiag.Rgrp Ω Fr
   let gF : ↥KF := ⟨g, hgK, hgF⟩
   have hp : IsPGroup 2 (Subgroup.zpowers gF) :=
-    isPGroup_zpowers_of_pow_two_pow (Subtype.ext hg2)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (Subtype.ext hg2)
   exact ⟨gF, pSubgroup_le_residual 2 _ hp (Subgroup.mem_zpowers gF), rfl⟩
 
 theorem three_dvd_card_jgeom
@@ -344,7 +338,7 @@ theorem three_dvd_card_jgeom
           Subgroup.centralizer (Hh : Set (ModGL Tag.E6 Ω))) ⊓ TwistedDiag.Rgrp Ω Fr).subtype) := by
   rw [Subgroup.card_map_of_injective Subtype.val_injective]
   refine three_dvd_card_primeResidual_two_of_inverted (g := ⟨g, hgK, hgF⟩) (e := ⟨e, heK, heF⟩)
-    (isPGroup_zpowers_of_pow_two_pow (k := k) (Subtype.ext hg2)) ?_ (Subtype.ext he3)
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := k) (Subtype.ext hg2)) ?_ (Subtype.ext he3)
     (Subtype.ext hinv)
   intro h
   exact he1 (congrArg Subtype.val h)
@@ -388,7 +382,7 @@ theorem isQuasisimple_jgeom_of_isogeny
     intro A'
     have hAc : (A : D) ∈ Subgroup.center D := hιker hA
     exact Subtype.ext ((Subgroup.mem_center_iff.mp hAc) A')
-  have h := CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_range_of_ker_le_center
+  have h := GH74.Generic.S1.isQuasisimple_range_of_ker
     hDσ (ι.comp (σ.eqLocus (MonoidHom.id D)).subtype) hker
   rwa [MonoidHom.range_comp, Subgroup.range_subtype] at h
 
@@ -901,7 +895,7 @@ theorem ggHypCent_induced_recipe_eq
       exact hact
     change baseChangeGL (τ := Tag.E6) (algebraMap K Ω) (ε.symm (ψ (a.1 l))).1 =
       r.1 * baseChangeGL (τ := Tag.E6) (algebraMap K Ω) (ε.symm (ψ l)).1 * r.1⁻¹
-    rw [← baseChange_rgrpConjAut hn hK σ hσ Fr hFr, hfix]
+    rw [← E6ThreeModel.baseChange_rgrpConjAut hn hK σ hσ Fr hFr, hfix]
   exact ggHypCent_induced_eq_centralizer_comap hψ hker hperf
     (fun a ha => by obtain ⟨α, -, hα⟩ := hAI a ha; exact ⟨α, hα⟩) ι hι ρ hconj hg
 
@@ -961,24 +955,6 @@ section RootTriple
 
 open CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint CFSG.HardMathSupport.Timmesfeld.CrossChar
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-private theorem conjSL_diagUnitOne_uSL' {Ω : Type} [Field Ω] (a : Ωˣ) (c : Ω) :
-    CFSG.RankThree.Classical.conjSL (CFSG.RankThree.Classical.diagUnitOne a) (uSL c) =
-      uSL ((a : Ω) * c) := by
-  apply Subtype.ext
-  rw [CFSG.RankThree.Classical.coe_conjSL, CFSG.RankThree.Classical.coe_diagUnitOne,
-    CFSG.RankThree.Classical.coe_diagUnitOne_inv]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [uSL, Matrix.mul_apply, Fin.sum_univ_two]
-
-private theorem conjSL_diagUnitOne_vSL' {Ω : Type} [Field Ω] (a : Ωˣ) (c : Ω) :
-    CFSG.RankThree.Classical.conjSL (CFSG.RankThree.Classical.diagUnitOne a) (vSL c) =
-      vSL (((a⁻¹ : Ωˣ) : Ω) * c) := by
-  apply Subtype.ext
-  rw [CFSG.RankThree.Classical.coe_conjSL, CFSG.RankThree.Classical.coe_diagUnitOne,
-    CFSG.RankThree.Classical.coe_diagUnitOne_inv]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [vSL, Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
 
 private theorem HSL_conj_apply {Ω : Type} [Field Ω] (v : Ωˣ) (X : SL2 Ω) :
     ((HSL v * X * (HSL v)⁻¹ : SL2 Ω) : Matrix (Fin 2) (Fin 2) Ω) 0 1 =
@@ -1040,15 +1016,6 @@ private theorem conj_eq_of_commute_mul {G : Type*} [Group G] {t p q : G}
       _ = p * (t * q) := by rw [mul_assoc, hq]
       _ = p * t * q := (mul_assoc _ _ _).symm
   rw [mul_right_cancel h, mul_inv_cancel_right]
-
-private theorem conjSL_diagUnitOne_HSL {Ω : Type} [Field Ω] (a u : Ωˣ) :
-    CFSG.RankThree.Classical.conjSL (CFSG.RankThree.Classical.diagUnitOne a) (HSL u) = HSL u := by
-  apply Subtype.ext
-  rw [CFSG.RankThree.Classical.coe_conjSL, CFSG.RankThree.Classical.coe_diagUnitOne,
-    CFSG.RankThree.Classical.coe_diagUnitOne_inv, coe_HSL]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  field_simp
 
 private theorem HSL_conj_eq_conjSL {Ω : Type} [Field Ω] (v : Ωˣ) (A : SL2 Ω) :
     HSL v * A * (HSL v)⁻¹ =
@@ -1118,7 +1085,7 @@ theorem eq_or_eq_inv_of_conj_rootDiagUnit {Ω : Type} [Field Ω] [IsAlgClosed Ω
     simp only [Units.val_mul, mul_apply_eq_comp] at e
     change R' (rootDiag (fun i => u ^ m i) (Finsupp.single b 1)) a =
       rootDiag (fun i => θ u ^ m i) (R' (Finsupp.single b 1)) a at e
-    rw [rootDiag_single, map_smul, Finsupp.smul_apply, smul_eq_mul,
+    rw [rootDiag_single, map_smul, smul_apply, smul_eq_mul,
       CFSG.SeitzReduction.F4Pilot.rootDiag_apply, hχ, hχ] at e
     exact e
   have hrow : ∃ b, R' (Finsupp.single b 1) ℓ₁ ≠ 0 := by
@@ -1128,9 +1095,9 @@ theorem eq_or_eq_inv_of_conj_rootDiagUnit {Ω : Type} [Field Ω] [IsAlgClosed Ω
       intro v
       induction v using Finsupp.induction_linear with
       | zero => simp
-      | add f g hf hg => rw [map_add, Finsupp.add_apply, hf, hg, add_zero]
+      | add f g hf hg => rw [map_add, add_apply, hf, hg, add_zero]
       | single b r =>
-        rw [← mul_one r, ← smul_eq_mul, ← Finsupp.smul_single, map_smul, Finsupp.smul_apply,
+        rw [← mul_one r, ← smul_eq_mul, ← Finsupp.smul_single, map_smul, smul_apply,
           hcon b, smul_zero]
     have h1 := hall ((↑R⁻¹ : Module.End Ω (RootModule Tag.E6 Ω)) (Finsupp.single ℓ₁ 1))
     change ((R * R⁻¹ : ModGL Tag.E6 Ω) : Module.End Ω (RootModule Tag.E6 Ω))
@@ -1154,7 +1121,7 @@ theorem eq_or_eq_inv_of_conj_rootDiagUnit {Ω : Type} [Field Ω] [IsAlgClosed Ω
       (Finsupp.single ℓ₁ 1) = _ at h1
     rw [inv_mul_cancel, Units.val_one, one_apply_eq_self, map_zero] at h1
     have h2 := congrArg (fun v : RootModule Tag.E6 Ω => v ℓ₁) h1
-    simp only [Finsupp.single_eq_same, Finsupp.coe_zero, Pi.zero_apply] at h2
+    simp only [Finsupp.single_eq_same, FunLike.coe_zero, Pi.zero_apply] at h2
     exact one_ne_zero h2
   obtain ⟨a₀, ha₀⟩ := hcol
   have hk : ∀ u : Ωˣ, u ^ (1 - w b₀ * w a₀) = 1 := by
@@ -1244,7 +1211,7 @@ theorem rootTripleHom_mem_closedIdentityComponent [IsAlgClosed Ω] (β : Fin 3 �
           pinnedX Tag.E6 Ω (β 2) ((Polynomial.C (((pinnedData Tag.E6 (β 2)).2.2 : ℤ) * (s₂ : Ω)) *
             Polynomial.X).eval t) := by
         funext t
-        simp only [hιdef, rootTripleHom_apply, conjSL_diagUnitOne_uSL', rootSL2_uSL_eq,
+        simp only [hιdef, rootTripleHom_apply, RankThree.PartOne.KLAY.conjSL_diagUnitOne_uSL, rootSL2_uSL_eq,
           Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, zsmul_eq_mul, mul_assoc]
       rw [h]
       exact ((isPolynomialCurve_pinnedX _ _).mul (isPolynomialCurve_pinnedX _ _)).mul
@@ -1266,7 +1233,7 @@ theorem rootTripleHom_mem_closedIdentityComponent [IsAlgClosed Ω] (β : Fin 3 �
           pinnedX Tag.E6 Ω (-β 2)
             ((Polynomial.C (ε₂ * ((s₂⁻¹ : Ωˣ) : Ω)) * Polynomial.X).eval t) := by
         funext t
-        simp only [hιdef, rootTripleHom_apply, conjSL_diagUnitOne_vSL', h₀, h₁, h₂,
+        simp only [hιdef, rootTripleHom_apply, RankThree.PartOne.KLAY.conjSL_diagUnitOne_vSL, h₀, h₁, h₂,
           Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, mul_assoc]
       rw [h]
       exact ((isPolynomialCurve_pinnedX _ _).mul (isPolynomialCurve_pinnedX _ _)).mul
@@ -1345,7 +1312,7 @@ theorem commute_rootTripleHom_of_cycle (β : Fin 3 → Fin Tag.E6.rank → ℤ)
       rw [hn', one_mul, inv_one, mul_one, h₀, h₁, h₂, hX, hX] at e
       exact e
     have h1 := CFSG.RankThree.Chevalley.rootSL2_injective_of_field (β 0) (h3 (uSL 1))
-    rw [conjSL_diagUnitOne_uSL', mul_one] at h1
+    rw [RankThree.PartOne.KLAY.conjSL_diagUnitOne_uSL, mul_one] at h1
     have h2 := congrArg (fun B : SL2 Ω => (B : Matrix (Fin 2) (Fin 2) Ω) 0 1) h1
     simp only [uSL] at h2
     exact Units.ext (by simpa using h2.symm)
@@ -1496,7 +1463,7 @@ theorem exists_torus_mul_rootTripleHom_of_commute [IsAlgClosed Ω]
   obtain ⟨u₁, hu₁⟩ := eq_HSL_of_diag (hD 1).1 (hD 1).2
   obtain ⟨u₂, hu₂⟩ := eq_HSL_of_diag (hD 2).1 (hD 2).2
   have hC₁' : C₁' = HSL u₁ := by
-    rw [hC₁'def, show C₁ = HSL u₁ from hu₁, conjSL_diagUnitOne_HSL]
+    rw [hC₁'def, show C₁ = HSL u₁ from hu₁, SCFourCover.diagUnitOne_fix_HSL]
   have hC₂ : C₂ = HSL u₂ * HSL u₁ := by
     have h : C₂ * C₁'⁻¹ = HSL u₂ := hu₂
     rw [hC₁'] at h
@@ -1571,8 +1538,8 @@ theorem rootDiagUnit_conj_rootTripleHom_of_commute (β : Fin 3 → Fin Tag.E6.ra
         _ = n * (rootDiagUnit Tag.E6 b * rootSL2 .E6 Ω (β i) (uSL 1) *
               (rootDiagUnit Tag.E6 b)⁻¹) * n⁻¹ := by group
     have e2 := CFSG.RankThree.Chevalley.rootSL2_injective_of_field (β j) e
-    rw [conjSL_diagUnitOne_uSL', conjSL_diagUnitOne_uSL', conjSL_diagUnitOne_uSL',
-      conjSL_diagUnitOne_uSL'] at e2
+    rw [RankThree.PartOne.KLAY.conjSL_diagUnitOne_uSL, RankThree.PartOne.KLAY.conjSL_diagUnitOne_uSL, RankThree.PartOne.KLAY.conjSL_diagUnitOne_uSL,
+      RankThree.PartOne.KLAY.conjSL_diagUnitOne_uSL] at e2
     have e3 := congrArg (fun B : SL2 Ω => (B : Matrix (Fin 2) (Fin 2) Ω) 0 1) e2
     simp only [uSL, mul_one] at e3
     have e4 : ((rootChar b (β j) : Ωˣ) : Ω) * s = s * rootChar b (β i) := by simpa using e3
@@ -1684,7 +1651,7 @@ theorem exists_central_mul_rootTripleHom [IsAlgClosed Ω]
       (fun h hh t => ⟨hHι h hh _, hHι h hh _⟩) A
   have hHSL : ∀ u : Ωˣ, ι (HSL u) ∈ torusGroup Tag.E6 Ω := by
     intro u
-    rw [hιdef, rootTripleHom_apply, conjSL_diagUnitOne_HSL, conjSL_diagUnitOne_HSL]
+    rw [hιdef, rootTripleHom_apply, SCFourCover.diagUnitOne_fix_HSL, SCFourCover.diagUnitOne_fix_HSL]
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (rootSL2_HSL_mem_torusGroup (hβ 0) u)
       (rootSL2_HSL_mem_torusGroup (hβ 1) u)) (rootSL2_HSL_mem_torusGroup (hβ 2) u)
   refine exists_central_mul_of_torus_conj ι hιK hHSL (fun y hy => ?_) hx
@@ -1710,22 +1677,6 @@ section RootTripleFrobenius
 open CFSG.HardMathSupport.Lang.E6Descent CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-private theorem commutatorElement_mul_left_of_commute {G : Type*} [Group G] {z a y : G}
-    (hza : Commute z a) (hzy : Commute z y) : ⁅z * a, y⁆ = ⁅a, y⁆ := by
-  have h : Commute z ⁅a, y⁆ := by
-    rw [commutatorElement_def]
-    exact ((hza.mul_right hzy).mul_right hza.inv_right).mul_right hzy.inv_right
-  have hzy' : z⁻¹ * y⁻¹ = y⁻¹ * z⁻¹ := hzy.inv_inv.eq
-  calc ⁅z * a, y⁆ = z * a * y * a⁻¹ * (z⁻¹ * y⁻¹) := by
-        rw [commutatorElement_def, mul_inv_rev]; group
-    _ = z * ⁅a, y⁆ * z⁻¹ := by rw [hzy', commutatorElement_def]; group
-    _ = ⁅a, y⁆ := by rw [h.eq, mul_inv_cancel_right]
-
-private theorem commutatorElement_mul_right_of_commute {G : Type*} [Group G] {w a b : G}
-    (hwa : Commute w a) (hwb : Commute w b) : ⁅a, w * b⁆ = ⁅a, b⁆ := by
-  rw [← inv_inj, commutatorElement_inv, commutatorElement_inv,
-    commutatorElement_mul_left_of_commute hwb hwa]
 
 variable
   {Ω : Type} [Field Ω]
@@ -1758,9 +1709,9 @@ theorem twistHom_mem_range_of_central_mul {n : ℕ} {k : Type} [Field k] [Finite
     refine ⟨⁅a', b'⁆, ?_⟩
     calc ι ⁅a', b'⁆ = ⁅ι a', ι b'⁆ := map_commutatorElement ι a' b'
       _ = ⁅za * ι a', zb * ι b'⁆ := by
-        rw [commutatorElement_mul_left_of_commute (hza _ (hιK a'))
+        rw [HardMathSupport.Solomon.Coordinator.LieSemisimple.commutator_mul_left_of_commute (hza _ (hιK a'))
           (hza _ (Subgroup.mul_mem _ hzbK (hιK b'))),
-          commutatorElement_mul_right_of_commute ((hzb _ (hιK a')).symm.symm) (hzb _ (hιK b'))]
+          LargeExtraspecial.A2Mod.commutatorElement_mul_right_of_commute ((hzb _ (hιK a')).symm.symm) (hzb _ (hιK b'))]
       _ = ⁅Φ a, Φ b⁆ := congrArg₂ (fun x y => ⁅x, y⁆) ha'.symm hb'.symm
       _ = Φ ⁅a, b⁆ := (map_commutatorElement Φ a b).symm
   | one => exact ⟨1, by rw [map_one, map_one]⟩
@@ -2100,7 +2051,7 @@ theorem isQuasisimple_jgeom_of_torusFrame {Fr : Ω →+* Ω} {Hh : Subgroup (Mod
     refine ⟨N, hNodd, ?_⟩
     have hl1 : l ^ N = 1 := funext hlN
     have hw1 : (y₀ * w * y₀⁻¹) ^ N = 1 := by
-      rw [hl, ← CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_pow', hl1,
+      rw [hl, ← SmallExcC12.rootDiagUnit_pow_eq, hl1,
         CFSG.LieType.Chevalley.rootDiagUnit_one]
     rw [conj_pow, conj_eq_one_iff] at hw1
     exact hw1
@@ -2190,8 +2141,8 @@ theorem isQuasisimple_jgeom_of_rootTriple {Fr : Ω →+* Ω} {Hh : Subgroup (Mod
   set m : Fin Tag.E6.rank → ℤ := fun i => ∑ j, corootPair (β j) (Pi.single i 1) with hm
   have hγ : ∀ u : Ωˣ, ι (HSL u) = rootDiagUnit Tag.E6 (fun i => u ^ m i) := by
     intro u
-    rw [hιdef, rootTripleHom_apply, conjSL_diagUnitOne_HSL, conjSL_diagUnitOne_HSL,
-      rootSL2_HSL_eq (hβ 0), rootSL2_HSL_eq (hβ 1), rootSL2_HSL_eq (hβ 2),
+    rw [hιdef, rootTripleHom_apply, SCFourCover.diagUnitOne_fix_HSL, SCFourCover.diagUnitOne_fix_HSL,
+      LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (hβ 0), LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (hβ 1), LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (hβ 2),
       ← CFSG.LieType.Chevalley.rootDiagUnit_mul, ← CFSG.LieType.Chevalley.rootDiagUnit_mul]
     congr 1
     funext i
@@ -2215,7 +2166,7 @@ theorem isQuasisimple_jgeom_of_rootTriple {Fr : Ω →+* Ω} {Hh : Subgroup (Mod
     have h1 := congrArg (fun X : ModGL Tag.E6 Ω =>
       (X : Module.End Ω (RootModule Tag.E6 Ω)) (Finsupp.single ℓ₁ 1) ℓ₁) hA
     change rootDiag (fun i => u ^ m i) (Finsupp.single ℓ₁ 1) ℓ₁ = _ at h1
-    rw [rootDiag_single, Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one,
+    rw [rootDiag_single, smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one,
       Units.val_one, one_apply_eq_self, Finsupp.single_eq_same] at h1
     have h2 : rootChar (fun i => u ^ m i) (labelWt Tag.E6 ℓ₁) = u := by
       simp only [rootChar, ← zpow_mul]

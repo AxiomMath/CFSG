@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PYT
 public import CFSG.Sporadic.SmallOddCore.J2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -39,7 +40,7 @@ theorem p211For_J2 :
     rcases hm with ⟨-, -, h⟩ | ⟨-, -, h⟩ | ⟨-, -, h⟩ <;> omega
   have hlt := card_inf_centralizer_lt_of_rows j2Rows (fun r => tp 315 r.rep)
     (fun r => r.centOrder) (fun r hr => (hrows r hr).2.2.2.2.1) hcover hN
-  refine p211_of_fixed_lt hC (outer_solvable_of_equiv e' Sporadic.Schreier.AT_J2_Schreier.2.2)
+  refine p211_of_fixed_lt hC (AGLEmbedding.isSolvable_outer_congr e' Sporadic.Schreier.AT_J2_Schreier.2.2)
     (fun α hα2 hα1 => ?_) hp hp2 hf hb hb1 hKC hK hKt
   have hβ2 : MulAut.congr (e'.trans Sporadic.Schreier.j2PermEquiv) α *
       MulAut.congr (e'.trans Sporadic.Schreier.j2PermEquiv) α = 1 := by

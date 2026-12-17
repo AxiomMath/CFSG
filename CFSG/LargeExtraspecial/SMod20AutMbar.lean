@@ -92,7 +92,7 @@ theorem mbarHom_injective
     have h1 := congrArg ψ (hz (ψ.symm y))
     simp only [map_mul, MulEquiv.apply_symm_apply] at h1
     exact h1
-  rw [center_T46_eq_bot, Subgroup.mem_bot] at hψz
+  rw [EvenSporadicStandard.Co3Std.CentT.center_T46_eq_bot_of_simple, Subgroup.mem_bot] at hψz
   have h1 : (⟨m, hm0⟩ : S14.Mbar0 S) = 1 := by
     simpa only [MulEquiv.map_eq_one_iff] using hψz
   exact congrArg Subtype.val h1

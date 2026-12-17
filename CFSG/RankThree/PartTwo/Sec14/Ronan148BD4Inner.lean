@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res7ProofD4Odd
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -50,11 +51,6 @@ theorem eq_or_eq_inv_of_pow_three {C : Type*} [Group C] [Finite C] [IsCyclic C] 
   rw [hcard] at hle
   omega
 
-theorem mulAut_congr_conj {M N : Type*} [Group M] [Group N] (φ : M ≃* N) (s : M) :
-    MulAut.congr φ (MulAut.conj s) = MulAut.conj (φ s) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 section Certs
 
 
@@ -97,7 +93,7 @@ theorem exists_innerOn_of_trialityD4 {Γ : Type} [Group Γ] [Finite Γ] {S : Sub
       rw [Subgroup.normalizerMonoidHom_apply_apply_coe, MulAut.conj_apply]
       simpa using hsx z z.2
     change Θ (MulAut.congr φ (S.normalizerMonoidHom x)) = 1
-    rw [h1, mulAut_congr_conj]
+    rw [h1, congr_conj_eq]
     have hmem : MulAut.conj (φ ⟨s, hs⟩) ∈ Θ.ker := by
       rw [hker]
       exact ⟨_, rfl⟩

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNi
 public import CFSG.LocalAnalysis.WeakClosure81.NineThirteen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.NineThreeSylData
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.L33GraphOuterHolds
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -42,7 +44,7 @@ theorem exists_witness_of_not_normalizer_wClos_one_le {V T : Subgroup G} (hV : H
     have := E3.conjSubgroup_mono_left h hVW1
     rwa [hW1conj] at this
   have hUT : conjSubgroup V h ≤ T := hUW1.trans (E3.wClos_le 1 T)
-  obtain ⟨v, hvV, hv1, hvT⟩ := RonanE628.exists_central_of_normalized hT hVT hVne hTV
+  obtain ⟨v, hvV, hv1, hvT⟩ := exists_ne_one_mem_center hT hVT hVne hTV
   have huU : h⁻¹ * v * h ∈ conjSubgroup V h := by
     rw [mem_conjSubgroup_iff]
     simpa [mul_assoc] using hvV
@@ -82,7 +84,7 @@ theorem eq_of_le_of_lt_sup_of_card_three {Z S K₀ : Subgroup G} (hZ : Nat.card 
   refine le_antisymm (fun k hk => ?_) h1
   by_contra hkS
   have hkZS : k ∈ ((Z ⊔ S : Subgroup G) : Set G) := h2.le hk
-  rw [coe_sup_eq_mul_of_mul_eq_mul hZS] at hkZS
+  rw [coe_sup_of_mul_comm hZS] at hkZS
   obtain ⟨z, hz, s, hs, rfl⟩ := hkZS
   have hzK : z ∈ K₀ := by
     have := K₀.mul_mem hk (K₀.inv_mem (h1 hs))
@@ -147,7 +149,7 @@ theorem gap17_8_graphOuterThree_of_graphOuterW (hTim : CFSG.CGT.Timmesfeld75.Nod
   have hT2 : IsPGroup 2 D.T := D.sylowM.isPGroup
   have hHQ : H ≤ normalizer (Q : Set G) :=
     Subgroup.le_normalizer.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H)
-  have hVT : V₀ ≤ D.T := uc22p22p_le_T_of_inCalV D hW
+  have hVT : V₀ ≤ D.T := UC22.uc22p22na_le_T_of_inCalV D hW
   have hTV : D.T ≤ normalizer (V₀ : Set G) := hNV ▸ D.sylowM.le
   have hout : ¬ D.T ≤ L ⊔ Q := fun h => hgout (hgT.trans h)
   have h1216 : ∀ Y : Subgroup G, Y ≤ L → IsPGroup 3 Y → Permutes Y D.T →
@@ -164,7 +166,7 @@ theorem gap17_8_graphOuterThree_of_graphOuterW (hTim : CFSG.CGT.Timmesfeld75.Nod
   have hULQ : U ≤ L ⊔ Q := by
     by_contra hUout
     obtain ⟨-, y, hyY, hnc⟩ := hP _ U hW0T (h1216 Y₁ hY₁L hY₁3 hY₁T) hUW
-      (isElemAbelian_conjSubgroup' hVab h) hUout
+      (Quasithin.conjSubgroup_isElemAbelian hVab h) hUout
     apply hnc
     intro a ha b hb
     have hyW : y ∈ normalizer (E3.wClos V₀ 0 D.T : Set G) :=
@@ -184,7 +186,7 @@ theorem gap17_8_graphOuterThree_of_graphOuterW (hTim : CFSG.CGT.Timmesfeld75.Nod
   obtain ⟨Y₂, hY₂L, hY₂3, -, hY₂T, hP'⟩ := exists_three_17_8_graphW hKW hL hL3 hTL hout
   obtain ⟨y, -, Z, S', hZ3, hZH, hQS', hS'T, hZS', hAS', hcl⟩ :=
     hP' _ (conjSubgroup V₀ g) hW0T (h1216 Y₂ hY₂L hY₂3 hY₂T) (conjSubgroup_le_wClos_zero hgT)
-      (isElemAbelian_conjSubgroup' hVab g) hgout
+      (Quasithin.conjSubgroup_isElemAbelian hVab g) hgout
   have hS'2 : IsPGroup 2 S' := hT2.to_le hS'T
   have hZp : IsPGroup 3 Z := IsPGroup.of_card (n := 1) (by rw [hZ3, pow_one])
   have hZM : Z ≤ normalizer (V₀ : Set G) := hNV ▸ hZH.trans hHM

@@ -3,6 +3,12 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148CRowTools
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432L2Outer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Assembly.OrderReductions.LinearOrders
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,13 +24,6 @@ open CFSG.Assembly.RankThreeEven (projSL)
 section L2
 
 variable {K : Type} [Field K] [Fintype K] [DecidableEq K]
-
-theorem card_centralizer_of_isConj {G : Type*} [Group G] {x y : G} (h : IsConj x y) :
-    Nat.card (Subgroup.centralizer ({x} : Set G)) = Nat.card (Subgroup.centralizer ({y} : Set G)) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp h
-  rw [← Subgroup.card_map_of_injective (f := (MulAut.conj c).toMonoidHom) (MulAut.conj c).injective,
-    map_centralizer_singleton]
-  rfl
 
 theorem isPGroup_centralizer_psl2 (h3 : ringChar K = 3) (hq : 5 ≤ Fintype.card K)
     {x : PSL2 K} (hx : orderOf x = 3) : IsPGroup 3 (Subgroup.centralizer ({x} : Set (PSL2 K))) := by
@@ -43,7 +42,7 @@ theorem isPGroup_centralizer_psl2 (h3 : ringChar K = 3) (hq : 5 ≤ Fintype.card
       IsPGroup 3 (Subgroup.centralizer ({x} : Set (PSL2 K))) := by
     intro t ht hxt
     refine IsPGroup.of_card (n := n) ?_
-    rw [card_centralizer_of_isConj hxt, CFSG.PSL2Table.card_centralizer_unip hF ht, hn]
+    rw [natCard_centralizer_eq_of_isConj hxt, CFSG.PSL2Table.card_centralizer_unip hF ht, hn]
   rcases CFSG.PSL2Table.conj_cases hF hq hν x with h1 | h1 | h1 | ⟨y, hyT, -, hxy⟩ |
     ⟨y, hyS, -, hxy⟩
   · exfalso
@@ -204,12 +203,12 @@ theorem rowSOf148_one_three (e : ℕ) (he : 1 ≤ e) : RowSOf148 (projSL 2 (Galo
       calc 5 ≤ 3 ^ 2 := by norm_num
         _ ≤ 3 ^ e := Nat.pow_le_pow_right (by norm_num) he2
     have hZ : Subgroup.center (PSL2 (GaloisField 3 e)) = ⊥ :=
-      RonanK429.center_eq_bot_of_mulEquiv φ.symm (RonanK429.center_eq_bot_of_isSimpleGroup hs hna)
+      GorensteinWalter.center_eq_bot_of_mulEquiv φ.symm (center_eq_bot_of_simple' hs hna)
     exact (rowS148_psl2_of_char_three hchar hq hZ).of_mulEquiv φ
   · exfalso
     have he1 : e = 1 := by omega
     subst he1
-    have hc := RonanK432.card_psl2_mul_gcd (GaloisField 3 1)
+    have hc := Item434RowsProof.SeitzL2.card_psl2_mul_gcd (GaloisField 3 1)
     rw [Nat.card_eq_fintype_card (α := GaloisField 3 1), hcard] at hc
     norm_num at hc
     have : Fintype S := Fintype.ofFinite S

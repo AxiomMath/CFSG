@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A7Offender
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -14,10 +15,6 @@ open Equiv Equiv.Perm Subgroup CFSG.Open CFSG.Quasithin CFSG.Quasithin.Steinberg
   CFSG.Quasithin.H13.A7
 
 variable {G : Type} [Group G]
-
-theorem isElemAbelian_map_hom {H : Type*} [Group H] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) (f : G →* H) : IsElemAbelian p (E.map f) :=
-  CFSG.Open.IsElemAbelian.map hE _
 
 theorem exists_conj_offender [Finite G] {T V N : Subgroup G} (hT : quasithinIsSylowTwo T)
     {ψ : V ≃* Multiplicative (evenWeight 7)} (hNV : N ≤ normalizer (V : Set G))

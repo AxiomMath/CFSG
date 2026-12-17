@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.RinN
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

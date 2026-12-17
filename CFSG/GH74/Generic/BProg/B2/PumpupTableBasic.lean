@@ -51,7 +51,7 @@ theorem exists_lift_two_subgroup {G H : Type*} [Group G] [Finite G] [Group H] (�
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 2 P'))
   have hScard : Nat.card S = 2 ^ k := by
     rw [Sylow.card_eq_multiplicity, hPc, Nat.factorization_mul (Nat.card_pos.ne')
-      (pow_ne_zero k hp.ne_zero), Finsupp.add_apply,
+      (pow_ne_zero k hp.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, Nat.Prime.factorization_pow hp]
     simp
   have key : ∀ x ∈ S.map P'.subtype, ρ x = 1 → x = 1 := by
@@ -218,10 +218,6 @@ theorem exists_q8_statedProj_su_three {F : Type} [Field F] [Finite F] {q : ℕ}
   ext i j
   simp
 
-theorem stated_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (ht : t = .PSL ∨ t = .PSU) (h : LieModel X t n p f) : StatedClassicalModel X t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by rcases ht with rfl | rfl <;> decide)
-
 theorem exists_q8_of_shape13 {X : Type} [Group X] (h : QShape1 X ∨ QShape3 X) :
     ∃ ψ : Q8 →* X, Function.Injective ψ := by
   rcases h with h | h
@@ -229,12 +225,12 @@ theorem exists_q8_of_shape13 {X : Type} [Group X] (h : QShape1 X ∨ QShape3 X) 
     refine ⟨φ.comp (MonoidHom.inl Q8 Q8), hφ.comp fun a b hab => ?_⟩
     simpa using hab
   · obtain ⟨p, f, hp, hp2, -, hm | hm⟩ := h
-    · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := stated_of_lieModel (Or.inl rfl) hm
+    · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := ComponentClassification.HarrisLit.N36.statedClassicalModel_of_lieModel' (Or.inl rfl) hm
       have hF2 : ringChar F ≠ 2 :=
         CFSG.LieType.Steinberg.ringChar_ne_two_of_card_eq_pow hp hp2 hF
       obtain ⟨ψ, hψ⟩ := exists_q8_statedProj_three hF2
       exact ⟨e.symm.toMonoidHom.comp ψ, e.symm.injective.comp hψ⟩
-    · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := stated_of_lieModel (Or.inr rfl) hm
+    · obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := ComponentClassification.HarrisLit.N36.statedClassicalModel_of_lieModel' (Or.inr rfl) hm
       obtain ⟨ψ, hψ⟩ := exists_q8_statedProj_su_three hF (hp.odd_of_ne_two hp2).pow
       exact ⟨e.symm.toMonoidHom.comp ψ, e.symm.injective.comp hψ⟩
 

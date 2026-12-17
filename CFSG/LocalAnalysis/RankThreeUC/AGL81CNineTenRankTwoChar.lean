@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.PreuniquenessRankFour.CharacteristicAbelian
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

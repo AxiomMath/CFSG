@@ -27,7 +27,7 @@ theorem s16c167_natSum3_normalizer_two (hW : ∀ w : W, w ^ 2 = 1) {L Z : Subgro
     simpa [MulAut.conj_apply] using h
   obtain ⟨l₀, hl₀, hcent⟩ := inner_of_stable_card_eight hW hL
     (fun y hy v hv => hVirr.1 ⟨y, hy⟩ v hv) hVc (s16c167_norm_irr_nontrivial hVirr hVc) hσL
-    (StabLat.mem_stabSub_of_map_eq hxV)
+    (s16n9b_mem_stabSub_of_map_eq hxV)
   have hxl := s16c167_norm_natSum3_two_element_inner hW hL hJ hZ hZL hZJ hZf hx hxZ hxJ hl₀ hcent
   exact ⟨⟨l₀, hl₀, hxl⟩, s16c167_norm_commute_of_agree hZL hZJ hZf hxZ hxJ hl₀ hxl⟩
 

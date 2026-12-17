@@ -20,6 +20,8 @@ public import CFSG.Quasithin.Background.D2Cyclic
 public import CFSG.Quasithin.Background.HFF
 public import CFSG.Quasithin.Background.HSL3Inner
 public import CFSG.Quasithin.EmptyFaithful.Setting
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -131,7 +133,7 @@ theorem pRank_inf_linSub_le {K : Type} [Field K] [Finite K]
     (hXN : X ≤ natNorm (StatedSU 3 (2 ^ n) K)) :
     CFSG.Open.pRank 2 (X ⊓ linSub) ≤ n := by
   have : Finite (MulAut (StdMod (Fin 3) K)) := MulEquiv.finite_left
-  obtain ⟨E, hEX, hE, hEc⟩ := exists_isElemAbelian_card_pRank (X ⊓ linSub)
+  obtain ⟨E, hEX, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness (X ⊓ linSub)
   have h2 : Nat.card ↥(E ⊓ linSub) = Nat.card E := by
     rw [inf_eq_left.mpr (hEX.trans inf_le_right)]
   have h3 := SU3.card_inf_linSub_le hn hK ((hEX.trans inf_le_left).trans hXN)
@@ -238,7 +240,7 @@ theorem index_of_cNatModSU3 {X L A : Subgroup (MulAut W)} {n : ℕ}
     simpa using congrArg (e.toMonoidHom) h
   have hΓ := SU3.hasScalarCommutant' hn S.cardK
   have hcard := card_le_two_mul_card_inf_linSub (n := 2 * n) hΓ (by omega)
-    (SU3.card_eq_two_pow S.cardK) hEN hE2
+    (card_eq_two_pow_of_card S.cardK) hEN hE2
   have hlin : E ⊓ linSub = E ⊓ natImage (StatedSU 3 (2 ^ n) S.K) := by
     apply le_antisymm
     · rintro g ⟨hgE, hgl⟩
@@ -263,7 +265,7 @@ theorem nontrivial_comm_of_natNorm {K : Type} [Field K] [Finite K] [CharP K 2] {
     commSub (fixV (A ⊓ natImage (StatedSU 3 (2 ^ n) K))) A ≠ ⊥ := by
   let Γ := StatedSU 3 (2 ^ n) K
   have hΓ := SU3.hasScalarCommutant' hn hK
-  obtain ⟨a, haA, haL⟩ := IsConcreteLE.not_le_iff_exists.1 hAnL
+  obtain ⟨a, haA, haL⟩ := not_le_iff_exists_mem_notMem.1 hAnL
   have haN : a ∈ natNorm Γ := hXN (hAX haA)
   have ha2 : a ^ 2 = 1 := hAel.2 a haA
   have hal : a ∉ linSub := by
@@ -302,7 +304,7 @@ theorem nontrivial_comm_of_natNorm {K : Type} [Field K] [Finite K] [CharP K 2] {
         rw [rk, hcardW, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
         omega
       intro hzero
-      have hpos := rk_fixV_pos_of_isPGroup_two hW2 hP hrk
+      have hpos := SmithD321.rk_fixV_pos hW2 hP hrk
       change 0 < rk U at hpos
       rw [hzero] at hpos
       simp [rk_bot] at hpos
@@ -445,7 +447,7 @@ theorem not_quadratic_of_natNorm {K : Type} [Field K] [Finite K] [CharP K 2] {n 
   let Γ := StatedSU 3 (2 ^ n) K
   have hΓ := SU3.hasScalarCommutant' hn hK
   intro hquad
-  obtain ⟨a, haA, haL⟩ := IsConcreteLE.not_le_iff_exists.1 hAnL
+  obtain ⟨a, haA, haL⟩ := not_le_iff_exists_mem_notMem.1 hAnL
   have haN : a ∈ natNorm Γ := hXN (hAX haA)
   have ha2 : a ^ 2 = 1 := hAel.2 a haA
   have hal : a ∉ linSub := by

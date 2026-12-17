@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57Basic
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeKVocab
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -20,8 +22,8 @@ theorem card_cases {H : Type} [Group H] {L : Subgroup H} {m : ℕ} (hm : m = 5 �
     (e : ↥L ≃* alternatingGroup (Fin m)) : Nat.card L = 60 ∨ Nat.card L = 2520 := by
   rw [Nat.card_congr e.toEquiv]
   rcases hm with rfl | rfl
-  · exact Or.inl card_alt_five
-  · exact Or.inr card_alt_seven
+  · exact Or.inl card_alternatingGroup_fin_five
+  · exact Or.inr card_alt7
 
 theorem noAlt57Image_of_simple {Γ : Type} [Group Γ] [IsSimpleGroup Γ] (h60 : Nat.card Γ ≠ 60)
     (h2520 : Nat.card Γ ≠ 2520) : NoAlt57Image Γ := by
@@ -139,7 +141,7 @@ theorem noAlt57Image_perm_six : NoAlt57Image (Equiv.Perm (Fin 6)) := by
   have hc := card_cases hm e
   have hΓ : Nat.card (Equiv.Perm (Fin 6)) = 720 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]; decide
-  have hA : Nat.card (alternatingGroup (Fin 6)) = 360 := card_alt_six
+  have hA : Nat.card (alternatingGroup (Fin 6)) = 360 := ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hLH : Nat.card L ∣ Nat.card H := Subgroup.card_subgroup_dvd_card L
   have hker := Subgroup.card_ker_mul_card_of_surjective hπ
   rw [hΓ] at hker

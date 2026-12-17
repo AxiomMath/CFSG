@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -32,27 +36,27 @@ theorem coreTwo_le_centralizer (a : G) : coreTwo a ≤ centralizer ({a} : Set G)
   SteinbergBY.inSubgroup_pCore_le 2 _
 
 theorem isPGroup_coreTwo (a : G) : IsPGroup 2 (coreTwo a) :=
-  SteinbergBY.isPGroup_inSubgroup_pCore 2 _
+  LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _
 
 theorem le_normalizer_coreTwo {a : G} {X : Subgroup G} (hX : X ≤ centralizer ({a} : Set G)) :
     X ≤ normalizer (coreTwo a : Set G) :=
-  hX.trans (SteinbergBY.le_normalizer_inSubgroup_pCore 2 _)
+  hX.trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _)
 
 theorem centralizerCoreTwo_le_centralizer (B : Subgroup G) :
     centralizerCoreTwo B ≤ centralizer (B : Set G) :=
   SteinbergBY.inSubgroup_pCore_le 2 _
 
 theorem isPGroup_centralizerCoreTwo (B : Subgroup G) : IsPGroup 2 (centralizerCoreTwo B) :=
-  SteinbergBY.isPGroup_inSubgroup_pCore 2 _
+  LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _
 
 theorem le_normalizer_centralizerCoreTwo {B X : Subgroup G} (hX : X ≤ centralizer (B : Set G)) :
     X ≤ normalizer (centralizerCoreTwo B : Set G) :=
-  hX.trans (SteinbergBY.le_normalizer_inSubgroup_pCore 2 _)
+  hX.trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _)
 
 theorem T_le_normalizer_J (B : Subgroup G) (a : G) :
     centralizerCoreTwo B ⊓ centralizer ({a} : Set G) ≤
       normalizer ((⁅coreTwo a, B⁆ : Subgroup G) : Set G) :=
-  fun _ hx => SteinbergBY.mem_normalizer_commutator
+  fun _ hx => mem_normalizer_commutator'
     (le_normalizer_coreTwo (X := centralizerCoreTwo B ⊓ centralizer ({a} : Set G)) inf_le_right hx)
     (centralizer_le_normalizer _ (centralizerCoreTwo_le_centralizer B hx.1))
 
@@ -103,19 +107,19 @@ theorem le_normalizer_centralizerCoreTwo : A ≤ normalizer (centralizerCoreTwo 
 
 theorem le_normalizer_J {a : G} (ha : a ∈ A) :
     A ≤ normalizer ((⁅coreTwo a, B⁆ : Subgroup G) : Set G) :=
-  fun _ hx => SteinbergBY.mem_normalizer_commutator (h.le_normalizer_coreTwo ha hx)
+  fun _ hx => mem_normalizer_commutator' (h.le_normalizer_coreTwo ha hx)
     (h.le_normalizer h.le hx)
 
 theorem le_normalizer_T {a : G} (ha : a ∈ A) :
     A ≤ normalizer ((centralizerCoreTwo B ⊓ centralizer ({a} : Set G) : Subgroup G) : Set G) :=
-  fun _ hx => SteinbergBY.mem_normalizer_inf (h.le_normalizer_centralizerCoreTwo hx)
+  fun _ hx => mem_normalizer_inf_of_mem (h.le_normalizer_centralizerCoreTwo hx)
     (Subgroup.le_normalizer (h.le_centralizer_singleton ha hx))
 
 theorem le_normalizer_gammaB {a : G} (ha : a ∈ A) : A ≤ normalizer (gammaB B a : Set G) :=
-  fun _ hx => SteinbergBY.mem_normalizer_of_map_conj_eq (by
+  fun _ hx => mem_normalizer_of_map_conj_eq' (by
     rw [gammaB, Subgroup.map_sup,
-      SteinbergBY.map_conj_eq_of_mem_normalizer (h.le_normalizer_J ha hx),
-      SteinbergBY.map_conj_eq_of_mem_normalizer (h.le_normalizer_T ha hx)])
+      map_conj_eq_of_mem_normalizer' (h.le_normalizer_J ha hx),
+      map_conj_eq_of_mem_normalizer' (h.le_normalizer_T ha hx)])
 
 end AlphaSetup
 

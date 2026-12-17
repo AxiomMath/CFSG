@@ -319,7 +319,7 @@ theorem center_of (hL : LetterRd L) (h1 : n0InvCheck = true)
   have h2 := n0RelCheck_of hL (n0kOk_parts hok).1
   unfold centerK at h
   rw [withL_eq] at h
-  simp only [sB_eq] at h
+  simp only [CFSG.KS.PK.strictB_eq] at h
   unfold centerE at h
   refine n0K_forall hL h1 hok _ fun a ha k hk => ?_
   intro hB hD

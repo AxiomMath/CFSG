@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.Griess.Invariance.Octad.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,8 +13,6 @@ namespace CFSG.Monster.Griess
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice Matrix Module
 
 namespace OctadInv
-
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
 
 private theorem zmod2_aux3 : ∀ a b c : ZMod 2, a + b = c + (a + b + c) := by decide
 
@@ -69,7 +68,7 @@ theorem octH_apply (d : OctadWord) (v w : Octad.EvenQuot (octSupp d)) :
 
 theorem T_oct3 (o1 o2 o3 : OctIdx) :
     T (octVec o1) (octVec o2) (octVec o3) = tau (octLab o2) (octLab o1) (octLab o3) := by
-  rw [T_swap12, octVec_eq, octVec_eq, octVec_eq, T_sgl3]
+  rw [T_swap12, octVec_eq, octVec_eq, octVec_eq, OddTwoInv.T_single_single_single]
 
 theorem fst3_iff (d1 d2 d3 : C) (n1 n2 n3 : ZMod 2) :
     d3 + n3 • ΩC = d2 + n2 • ΩC + (d1 + n1 • ΩC) ↔ d1 + d2 + d3 = (n1 + n2 + n3) • ΩC := by
@@ -77,25 +76,25 @@ theorem fst3_iff (d1 d2 d3 : C) (n1 n2 n3 : ZMod 2) :
       d1 + d2 + d3 + (n1 + n2 + n3) • ΩC := by
     rw [add_smul, add_smul]
     abel
-  rw [eq_iff_add_eq_zero_F2 (d3 + n3 • ΩC), e, add_eq_zero_iff', eq_comm]
+  rw [eq_iff_add_eq_zero_F2 (d3 + n3 • ΩC), e, chv_add_eq_zero_iff_eq, eq_comm]
 
 theorem snd3_iff_of_sum_zero {d1 d2 d3 : C} (hs : d1 + d2 + d3 = 0) (x1 x2 x3 : Cocode) :
     thetaD d3 + x3 = thetaD d2 + x2 + (thetaD d1 + x1) ↔ x1 + x2 + x3 = Acocode d1 d2 := by
-  have h3 : d3 = d1 + d2 := add_eq_zero_iff'.1 hs
+  have h3 : d3 = d1 + d2 := chv_add_eq_zero_iff_eq.1 hs
   have e : thetaD d3 + x3 + (thetaD d2 + x2 + (thetaD d1 + x1)) =
       Acocode d1 d2 + (x1 + x2 + x3) := by
     rw [h3, thetaD_add]
     have e' : thetaD d1 + thetaD d2 + Acocode d1 d2 + x3 + (thetaD d2 + x2 + (thetaD d1 + x1)) =
         (thetaD d1 + thetaD d1) + (thetaD d2 + thetaD d2) + (Acocode d1 d2 + (x1 + x2 + x3)) := by
       abel
-    rw [e', add_self_F2, add_self_F2, zero_add, zero_add]
-  rw [eq_iff_add_eq_zero_F2 (thetaD d3 + x3), e, add_eq_zero_iff']
+    rw [e', f2_add_self, f2_add_self, zero_add, zero_add]
+  rw [eq_iff_add_eq_zero_F2 (thetaD d3 + x3), e, chv_add_eq_zero_iff_eq]
 
 theorem snd3_iff_of_sum_Ω {d1 d2 d3 : C} (hs : d1 + d2 + d3 = ΩC)
     (hd : (d1 : Fin 24 → ZMod 2) * d2 = 0) (x1 x2 x3 : Cocode) :
     thetaD d3 + x3 = thetaD d2 + x2 + (thetaD d1 + x1) ↔ x1 + x2 + x3 = 0 := by
   have h3 : d3 = d1 + d2 + (1 : ZMod 2) • ΩC := by
-    calc d3 = ((d1 + d2) + (d1 + d2)) + d3 := by rw [add_self_F2, zero_add]
+    calc d3 = ((d1 + d2) + (d1 + d2)) + d3 := by rw [f2_add_self, zero_add]
       _ = (d1 + d2) + ((d1 + d2) + d3) := by abel
       _ = d1 + d2 + (1 : ZMod 2) • ΩC := by rw [hs, one_smul]
   have hA : Acocode d1 d2 = 0 := by
@@ -107,7 +106,7 @@ theorem snd3_iff_of_sum_Ω {d1 d2 d3 : C} (hs : d1 + d2 + d3 = ΩC)
     have e' : thetaD d1 + thetaD d2 + x3 + (thetaD d2 + x2 + (thetaD d1 + x1)) =
         (thetaD d1 + thetaD d1) + (thetaD d2 + thetaD d2) + (x1 + x2 + x3) := by
       abel
-    rw [e', add_self_F2, add_self_F2, zero_add, zero_add]
+    rw [e', f2_add_self, f2_add_self, zero_add, zero_add]
   rw [eq_iff_add_eq_zero_F2 (thetaD d3 + x3), e]
 
 theorem mul_eq_zero_of_sum_Ω {d1 d2 d3 : OctadWord} (hs : (d1 : C) + d2 + d3 = ΩC) :

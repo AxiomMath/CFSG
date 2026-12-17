@@ -1,19 +1,13 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeCharDataE8
+import CFSG.Mathlib.Data.List.Basic
 
 namespace CertificateChecks.KernelDirect.C13691
 
 open CFSG.HardMathSupport.Timmesfeld.Steinberg CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 variable {τ : Tag}
-
-theorem decodeT_succ (n r : ℕ) : decodeT (n + 1) r = r % 256 :: decodeT n (r / 256) := by
-  simp only [decodeT, List.range_succ_eq_map, List.map_cons, List.map_map]
-  congr 1
-  · simp
-  · refine List.map_congr_left fun j _ => ?_
-    simp [Nat.div_div_eq_div_mul, pow_succ']
 
 theorem decodeT_encodeT : ∀ l : List ℕ, (∀ y ∈ l, y < 256) → decodeT l.length (encodeT l) = l
   | [], _ => by simp [decodeT]
@@ -167,14 +161,6 @@ theorem all_stepAux_of_fastAll {T : RootTables} {Ps : List ℕ} {H : ℕ} {Δl :
     have hi' := List.mem_range.1 hi
     rw [hk]
     exact stepAux_of_fastStep (hI i hi') (hH i hi') (by rw [← hk]; simp [decodeT]) (hs i hi)
-
-theorem getD_lt_of_all {l : List ℕ} {b x : ℕ} (hb : 0 < b) (h : ∀ y ∈ l, y < b) :
-    l.getD x 0 < b := by
-  rcases lt_or_ge x l.length with hx | hx
-  · rw [List.getD_eq_getElem _ _ hx]
-    exact h _ (List.getElem_mem hx)
-  · rw [List.getD_eq_default _ _ hx]
-    exact hb
 
 theorem getD_eq_htP {l : List ℤ} {H x : ℕ} (hb : ∀ h ∈ l, -32 ≤ h ∧ h < 224)
     (hH : encodeT (l.map fun h => (h + 32).toNat) = H) (hx : x < l.length) :
@@ -5776,7 +5762,7 @@ theorem e8ThreeStab4_ok : (e8ThreeStab4.check e8Certificate &&
     intro i hi y
     refine getD_eq_htP hhts hhtsP ?_
     rw [hlen, ← hI i hi]
-    exact getD_lt_of_all (by norm_num) (hrows i hi).1
+    exact CFSG.getD_lt_of_all (by norm_num) (hrows i hi).1
   unfold StabCert3.check StabCert3.checkWith
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩

@@ -1,7 +1,8 @@
 module
 
 public import CFSG.YGroups.Y443.Native.AlignAlg
-public import CFSG.YGroups.Y443.Native.AlignA
+import Certificates.Kernel.KDense.Y443.Tri
+public meta import CFSG.YGroups.Y443.Native.Align
 
 public section
 
@@ -19,7 +20,7 @@ theorem coe_Omega : ((Omega : Gmat) : SpaceB ≃ₗ[ℚ] SpaceB) = wordLin omega
 
 theorem omega_comm :
     wordLin omegaWord * wordLin wcWord = tStar * wordLin omegaWord := by
-  have h := align_a
+  have h := CertificateChecks.KernelKDense.Y443.cAlign
   rw [wordLin_append, wordLin_append, wordLin_tWord] at h
   exact h
 

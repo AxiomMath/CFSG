@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E8Layer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -58,7 +59,7 @@ theorem weakCT_of_frame_pinned {t : StatedLieTag} {n p f : ℕ}
     · exact Subgroup.subset_closure (Set.mem_iUnion.2 ⟨k, Or.inl ⟨c, rfl⟩⟩)
     · exact Subgroup.subset_closure (Set.mem_iUnion.2 ⟨k, Or.inr ⟨c, rfl⟩⟩)
   have hnt : ∃ k c, ρ k (tv 0 1 c) ≠ 1 := ⟨k₀, 1, fun h =>
-    tv_zero_one_one_ne_one ((hρ k₀).1 (h.trans (map_one _).symm))⟩
+    ClassicalInvolution.WeakCT.tv01_ne_one ((hρ k₀).1 (h.trans (map_one _).symm))⟩
   obtain ⟨Ψ, hΨu, hΨv, hsurj, hker, hqs, hcent, hmodel⟩ :=
     exists_surjective_of_simplyLacedFrame hCT hL hD hfr hgen' hnt
   refine ⟨Ψ, hsurj, hker, hqs, hcent, hmodel, fun k => ?_, fun k c => ⟨hΨu k c, hΨv k c⟩⟩
@@ -111,7 +112,7 @@ theorem weakCT_of_frame_subgroup_pinned {t : StatedLieTag}
       exact ⟨A, Subtype.ext hA⟩
   obtain ⟨Ψ', hsurj, hker, hqs, -, hlie, hblk, hpin⟩ := weakCT_of_frame_pinned hCT hL hD k₀
     (X := Gs) (U := fun k => (U k).subgroupOf Gs)
-    (ClassicalInvolution.Models.SymplecticPairs.iSup_subgroupOf_eq_top U)
+    (iSup_subgroupOf_self U)
     (fun i j hne hij hji u hu v hv => Subtype.ext (hcomm i j hne hij hji u.1 hu v.1 hv))
     (ρ := fun k => (ρ k).codRestrict Gs fun A => hρle k ⟨A, rfl⟩) hρ'
     (fun i j hij => by

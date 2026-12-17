@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A134Families
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneSix
+import CFSG.Shared.LocalAnalysis.SectionRank.CentralLift
 
 public section
 
@@ -92,7 +93,7 @@ theorem two_le_pRank_statedProj_of_mem [Finite K] {H : Subgroup (GL (Fin 3) K)} 
   let s : H := ⟨sGL, hs⟩
   have coe_t : (((t : GL (Fin 3) K)) : Matrix (Fin 3) (Fin 3) K) = tMat ω := rfl
   have coe_s : (((s : GL (Fin 3) K)) : Matrix (Fin 3) (Fin 3) K) = sMat := rfl
-  refine CFSG.QuasithinUnique.Vol2Native.two_le_pRank_of_gens (x := π t) (y := π s)
+  refine SectionRank.two_le_pRank_top_of_commute (x := π t) (y := π s)
     ?_ ?_ ?_ ?_ ?_
   · rw [← map_pow]
     convert map_one π

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23Local
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23GammaData
 import CFSG.Quasithin.Background.F6ResPSigmaL2
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -98,12 +102,6 @@ theorem pow_apply_of_mulVec {f : Equiv.Perm (Fin 2 → K)} {A : Matrix (Fin 2) (
   | zero => simp
   | succ n ih => rw [pow_succ, Equiv.Perm.mul_apply, h, ih, Matrix.mulVec_mulVec, ← pow_succ]
 
-theorem matrix_eq_of_mulVec {A B : Matrix (Fin 2) (Fin 2) K} (h : ∀ w, A *ᵥ w = B *ᵥ w) :
-    A = B := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  rwa [Matrix.mulVec_single_one, Matrix.mulVec_single_one] at this
-
 theorem mulVec_scalar (c : K) (w : Fin 2 → K) : Matrix.scalar (Fin 2) c *ᵥ w = c • w := by
   rw [Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, Matrix.smul_mulVec, Matrix.one_mulVec]
 
@@ -118,25 +116,11 @@ theorem ringEquiv_eq_refl_or_sq (hK : Nat.card K = 4) (σ : K ≃+* K) :
   · exact Or.inr (CFSG.Quasithin.F6.PSigmaRes.ringAut_apply_eq_pow Nat.prime_two
       (by rw [hK]; norm_num) σ h)
 
-theorem pow_four_eq_self (hK : Nat.card K = 4) (x : K) : x ^ 4 = x := by
-  have : Fintype K := Fintype.ofFinite K
-  have h := FiniteField.pow_card x
-  rwa [← Nat.card_eq_fintype_card, hK] at h
-
-theorem pow_three_eq_one_of_ne_zero (hK : Nat.card K = 4) {x : K} (hx : x ≠ 0) : x ^ 3 = 1 := by
-  have h := pow_four_eq_self hK x
-  have : x * x ^ 3 = x * 1 := by rw [mul_one, ← pow_succ']; exact h
-  exact mul_left_cancel₀ hx this
-
-theorem sq_sq_eq_self (hK : Nat.card K = 4) (x : K) : (x ^ 2) ^ 2 = x := by
-  rw [← pow_mul]
-  exact pow_four_eq_self hK x
-
 theorem eq_one_or_eq_or_eq_sq (hK : Nat.card K = 4) {c : K} (hc0 : c ≠ 0) (hc1 : c ≠ 1) {x : K}
     (hx : x ≠ 0) : x = 1 ∨ x = c ∨ x = c ^ 2 := by
   classical
   have : Fintype K := Fintype.ofFinite K
-  have hc3 := pow_three_eq_one_of_ne_zero hK hc0
+  have hc3 := StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK hc0
   have hc20 : c ^ 2 ≠ 0 := pow_ne_zero 2 hc0
   have hc21 : c ^ 2 ≠ 1 := fun h => hc1 (by
     have : c ^ 3 = c * c ^ 2 := by ring
@@ -159,11 +143,6 @@ theorem eq_one_or_eq_or_eq_sq (hK : Nat.card K = 4) {c : K} (hc0 : c ≠ 0) (hc1
   · exact Or.inr (Or.inl h)
   · exact Or.inr (Or.inr h)
 
-theorem ringEquivF4 (hK : Nat.card K = 4) : Nonempty (K ≃+* CFSG.Fischer.F4) := by
-  have : Fintype K := Fintype.ofFinite K
-  exact ⟨FiniteField.ringEquivOfCardEq (by rw [← Nat.card_eq_fintype_card, hK,
-    CFSG.Fischer.F4.card])⟩
-
 omit [Finite K] in
 theorem map_sq_mapMatrix {F : Type} [Field F] (κ : K ≃+* F) (A : Matrix (Fin 2) (Fin 2) K) :
     κ.mapMatrix (A.map (· ^ 2)) = (κ.mapMatrix A).map (· ^ 2) := by
@@ -182,7 +161,7 @@ theorem semilinear_involutions
     (hK : Nat.card K = 4) (P Q : Matrix (Fin 2) (Fin 2) K)
     (hP : P * P.map (· ^ 2) = 1) (hQ : Q * Q.map (· ^ 2) = 1) (hd : (P * Q.map (· ^ 2)).det = 1) :
     (P * Q.map (· ^ 2)) ^ 2 = 1 ∨ (P * Q.map (· ^ 2)) ^ 3 = 1 := by
-  obtain ⟨κ⟩ := ringEquivF4 hK
+  obtain ⟨κ⟩ := EvenSmallLie.UnitarySix.YamadaPar.exists_ringEquiv_F4 hK
   set κM := κ.mapMatrix (m := Fin 2)
   have hP' : κM P * (κM P).map (· ^ 2) = 1 := by
     rw [← map_sq_mapMatrix, ← map_mul, hP, map_one]
@@ -193,7 +172,7 @@ theorem semilinear_involutions
     have h := RingEquiv.map_det κ (P * Q.map (· ^ 2))
     rw [hd, map_one] at h
     exact h.symm
-  rcases gl2_semilinear_involutions _ _ hP' hQ' hd' with h | h
+  rcases CertificateChecks.Batch7057.gl2_semilinear_involutions_2 _ _ hP' hQ' hd' with h | h
   · left
     apply κM.injective
     rw [map_pow, map_mul, map_sq_mapMatrix, h, map_one]
@@ -204,9 +183,9 @@ theorem semilinear_involutions
 theorem cube_of_pow_nine
     (hK : Nat.card K = 4) (A : Matrix (Fin 2) (Fin 2) K) (hA : A ^ 9 = 1) :
     A ^ 3 = 1 := by
-  obtain ⟨κ⟩ := ringEquivF4 hK
+  obtain ⟨κ⟩ := EvenSmallLie.UnitarySix.YamadaPar.exists_ringEquiv_F4 hK
   set κM := κ.mapMatrix (m := Fin 2)
-  have h := gl2_cube_of_pow_nine (κM A) (by rw [← map_pow, hA, map_one])
+  have h := CertificateChecks.Batch7057.gl2_cube_of_pow_nine_0 (κM A) (by rw [← map_pow, hA, map_one])
   apply κM.injective
   rw [map_pow, h, map_one]
 
@@ -223,9 +202,9 @@ theorem scalar_of_conj_cube
     (hc : ∀ B : Matrix (Fin 2) (Fin 2) K, B.det ≠ 0 →
       (A * (B * A * (B.det⁻¹ • B.adjugate))) ^ 3 = 1) :
     ∃ c : K, A = Matrix.scalar (Fin 2) c := by
-  obtain ⟨κ⟩ := ringEquivF4 hK
+  obtain ⟨κ⟩ := EvenSmallLie.UnitarySix.YamadaPar.exists_ringEquiv_F4 hK
   set κM := κ.mapMatrix (m := Fin 2)
-  obtain ⟨c, hc'⟩ := gl2_scalar_of_conj_cube (κM A) (by rw [← map_pow, hA, map_one])
+  obtain ⟨c, hc'⟩ := CertificateChecks.Batch7057.gl2_scalar_of_conj_cube_1 (κM A) (by rw [← map_pow, hA, map_one])
     (fun B hB => by
       have hdet : (κ.symm.mapMatrix B).det ≠ 0 := by
         rw [← RingEquiv.map_det]
@@ -254,7 +233,7 @@ theorem trans_self_eq_refl (hK : Nat.card K = 4) (σ : K ≃+* K) :
     ext x
     rfl
   · ext x
-    rw [RingEquiv.trans_apply, h, h, sq_sq_eq_self hK, RingEquiv.refl_apply]
+    rw [RingEquiv.trans_apply, h, h, sq_sq_eq hK, RingEquiv.refl_apply]
 
 theorem exists_isSemilin_mul_self (hK : Nat.card K = 4) {f : Equiv.Perm (Fin 2 → K)}
     (hf : f ∈ GammaL2 K) : ∃ B : GL (Fin 2) K, IsSemilin (f * f) B (RingEquiv.refl K) := by
@@ -298,7 +277,7 @@ theorem exists_smul_of_mem_normal
       rw [← hm, ← Subgroup.coe_pow, hk, Subgroup.coe_one]
     obtain ⟨B, hB⟩ := exists_mulVec_of_pow_odd hK z.2 hk'
     refine ⟨B, cube_of_pow_three_pow hK k ?_, hB⟩
-    apply matrix_eq_of_mulVec
+    apply mat_ext_of_mulVec
     intro w
     rw [← pow_apply_of_mulVec hB, ← Subgroup.coe_pow, hk, Subgroup.coe_one, Matrix.one_mulVec]
     rfl
@@ -314,7 +293,7 @@ theorem exists_smul_of_mem_normal
     have hz : y * (ℓ * y * ℓ⁻¹) ∈ Y := Y.mul_mem hy (hY.conj_mem y hy ℓ)
     obtain ⟨Az, hAz3, hAzv⟩ := hlin _ hz
     have hEq : Az = A * (B * A * B') := by
-      apply matrix_eq_of_mulVec
+      apply mat_ext_of_mulVec
       intro w
       have e1 : ((y * (ℓ * y * ℓ⁻¹) : ↥(GammaL2 K)) : Equiv.Perm (Fin 2 → K)) w =
           (y : Equiv.Perm (Fin 2 → K)) (B *ᵥ ((y : Equiv.Perm (Fin 2 → K)) (B' *ᵥ w))) := rfl
@@ -377,7 +356,7 @@ theorem exists_orderOf_mul_le_three
       rfl
     rw [hg1, orderOf_one] at hg3
     norm_num at hg3
-  have hc3 : c ^ 3 = 1 := pow_three_eq_one_of_ne_zero hK hc0
+  have hc3 : c ^ 3 = 1 := StandardType.QTwoFrameTorus.frame_pow_three_eq_one hK hc0
   have hgj : ∀ j : ℕ, ∀ w,
       ((g ^ j : ↥(GammaL2 K)) : Equiv.Perm (Fin 2 → K)) w = c ^ j • w := by
     intro j
@@ -414,13 +393,13 @@ theorem exists_orderOf_mul_le_three
     refine ⟨A, σ, hA, hσ, ?_⟩
     have hss' : ∀ w, ((s * s : ↥(GammaL2 K)) : Equiv.Perm (Fin 2 → K)) w =
         ((A : Matrix (Fin 2) (Fin 2) K) * (A : Matrix (Fin 2) (Fin 2) K).map σ) *ᵥ w :=
-      hA.mul_apply_of_comp hA (fun x => by rw [hσ, hσ, sq_sq_eq_self hK])
+      hA.mul_apply_of_comp hA (fun x => by rw [hσ, hσ, sq_sq_eq hK])
     have hmap : (A : Matrix (Fin 2) (Fin 2) K).map σ =
         (A : Matrix (Fin 2) (Fin 2) K).map (· ^ 2) := by
       ext i j
       exact hσ _
     rw [← hmap]
-    apply matrix_eq_of_mulVec
+    apply mat_ext_of_mulVec
     intro w
     rw [← hss', hss, Matrix.one_mulVec]
     rfl
@@ -431,7 +410,7 @@ theorem exists_orderOf_mul_le_three
   have huv : ∀ w, ((u * v : ↥(GammaL2 K)) : Equiv.Perm (Fin 2 → K)) w =
       (P0 * Q.map (· ^ 2)) *ᵥ w := by
     intro w
-    have h := hAu.mul_apply_of_comp hAv (fun x => by rw [hσu, hσv, sq_sq_eq_self hK]) w
+    have h := hAu.mul_apply_of_comp hAv (fun x => by rw [hσu, hσv, sq_sq_eq hK]) w
     have hmap : Q.map σu = Q.map (· ^ 2) := by
       ext i j
       exact hσu _

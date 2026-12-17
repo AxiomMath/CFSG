@@ -42,9 +42,9 @@ theorem barInf_equiv_bar2 {D : Data G} {L : Subgroup G} {q : ℕ}
     CFSG.GH74.GLS.EvenSelP.isSimpleGroup_of_lieModel' hr hr2 hm
   have : IsSimpleGroup (Bar2 L) := hsimple
   have hcenter : Subgroup.center (Bar2 L) = ⊥ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21k_center_eq_bot hL.2.2
+    GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   obtain ⟨e1⟩ := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21k_barInf_equiv_of_calC hL
-  obtain ⟨e2⟩ := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p21k_quotCenter_equiv hcenter
+  obtain ⟨e2⟩ := nonempty_quotCenter_mulEquiv hcenter
   exact ⟨e1.trans e2⟩
 
 theorem barInf_isL2Over17 {D : Data G} {L : Subgroup G} {q : ℕ}
@@ -95,7 +95,7 @@ theorem q_eq_25_of_isL2Over17_25 (hK : K_LieModelNotL2)
       have hmodel_bar2 : CFSG.Blueprint.LieModel (Bar2 L) .PSL 2 r f :=
         hmodel.of_mulEquiv e
       have hpow : r ^ f = r' ^ f' :=
-        CFSG.GH74.GLS.EvenSelP.pow_eq_of_lieModel hr hr2 hr' hr2' hmodel_bar2 hmodel'
+        ComponentClassification.GSThmB.Catalog7Std.Om8.pow_eq_of_lieModel_psl_two hr hr2 hr' hr2' hmodel_bar2 hmodel'
       rw [hq, hpow, ← h25]
     · exact (hK (Bar2 L) .PSL n r f 25 hr2 (Or.inr hn) hadm (hmodel.of_mulEquiv e) hL225).elim
   · exact (hK (Bar2 L) t n r f 25 hr2 (Or.inl ht) hadm (hmodel.of_mulEquiv e) hL225).elim

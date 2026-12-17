@@ -16,7 +16,7 @@ open scoped commutatorElement Matrix
 theorem commSec_le_CN {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} (hc : Ctx M Q Z B)
     {t : G} (ht : t ∈ LB M Q B) {x : G} (hx : x ∈ Rt M (LB M Q B) t) :
     CommSec (hc.CN t) Q x ≤ hc.CN t := by
-  refine sup_le ?_ (sec8_Q_le_CN hc ht)
+  refine sup_le ?_ (endgO_Q_le_CN hc ht)
   refine Subgroup.commutator_le.mpr fun c hc' y hy => ?_
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   have hxk : x ^ k ∈ Rt M (LB M Q B) t := zpow_mem hx k
@@ -47,7 +47,7 @@ theorem step84CaseOne_of_leaves (h51 : Stroth51Statement) (hA : Sec8AExistsState
   obtain ⟨r, hr, -, hopp, hIZ⟩ := sec8_Z0_data h51 hA hc hs hZ0
   have hLCR : LB M Q (conjSubgroup r B) ≤ Rt M (LB M Q B) t := hc.LB_conj_le_Rt_of_mem ht hr.mem
   have hsq : ∀ c ∈ hc.CN t, c ^ 2 ∈ Q :=
-    sq_mem_of_abelian_irred hirrC hopp hLR hLCR (sec8_Q_le_CN hc ht)
+    sq_mem_of_abelian_irred hirrC hopp hLR hLCR (endgO_Q_le_CN hc ht)
       (fun c hc' y hy => hQn c (hRM (hNR hc')) y hy) (fun ρ hρ y hy => hQn ρ (hRM hρ) y hy)
       (fun ρ hρ c hc' => hc.CN_conj_mem ht hρ hc')
       (fun c hc' c' hc'' => hNab (Subgroup.commutator_mem_commutator hc' hc''))

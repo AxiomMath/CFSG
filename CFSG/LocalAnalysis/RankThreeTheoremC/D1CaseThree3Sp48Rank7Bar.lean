@@ -80,14 +80,6 @@ theorem not_hasL28Quot_of_nineThreeFive {M S L : Subgroup G} (hLM : L ≤ M)
     (ψ.comp (Subgroup.subgroupOfEquivOfLe hBL).toMonoidHom)
     (hψ.comp (Subgroup.subgroupOfEquivOfLe hBL).surjective)
 
-theorem isPGroup_ker_comp_quotient {J Q : Type*} [Group J] [Group Q]
-    (e : J ⧸ CFSG.pCore 2 J ≃* Q) :
-    IsPGroup 2 (e.toMonoidHom.comp (QuotientGroup.mk' (CFSG.pCore 2 J))).ker := by
-  refine (CFSG.pCore_isPGroup (p := 2) (G := J)).to_le fun x hx => ?_
-  have h1 : e (QuotientGroup.mk' (CFSG.pCore 2 J) x) = 1 := hx
-  rw [e.map_eq_one_iff] at h1
-  exact (QuotientGroup.eq_one_iff _).mp h1
-
 theorem exists_normal_section {M S L : Subgroup G} (hLM : L ≤ M) (h : HasL28Quot S L) :
     ∃ (B : Subgroup ↥(barM M (Subgroup.normalizer (S : Set G) ⊓ L))) (d : TauCeti.ValidLieTypeIndex)
       (ψ : ↥B →* CatGroup d), B.Normal ∧ IsCaseTwoIndex 3 d ∧ Function.Surjective ψ := by
@@ -107,7 +99,7 @@ theorem not_hasL28Quot_of_perm {M S L : Subgroup G} (hLM : L ≤ M) {n : ℕ}
   obtain ⟨B, d, ψ, hB, hd, hψ⟩ := exists_normal_section hLM hq
   obtain ⟨hY, hcard⟩ := catGroup_facts hd
   exact false_of_perm_section _ (e.surjective.comp (QuotientGroup.mk'_surjective _))
-    (isPGroup_ker_comp_quotient e) B ψ hψ hY hcard
+    (LeviBlock.isPGroup_ker_comp_mk e) B ψ hψ hY hcard
 
 theorem not_hasL28Quot_of_perm_prod {M S L : Subgroup G} (hLM : L ≤ M) {r s : ℕ}
     (e : ↥(barM M (Subgroup.normalizer (S : Set G) ⊓ L)) ⧸
@@ -118,7 +110,7 @@ theorem not_hasL28Quot_of_perm_prod {M S L : Subgroup G} (hLM : L ≤ M) {r s : 
   obtain ⟨B, d, ψ, hB, hd, hψ⟩ := exists_normal_section hLM hq
   obtain ⟨hY, hcard⟩ := catGroup_facts hd
   exact false_of_perm_prod_section _ (e.surjective.comp (QuotientGroup.mk'_surjective _))
-    (isPGroup_ker_comp_quotient e) B ψ hψ hY hcard
+    (LeviBlock.isPGroup_ker_comp_mk e) B ψ hψ hY hcard
 
 theorem nineThreeTwo_of_hasL28Quot [Finite G] (hK3c : KFactBlockL28Transvection)
     {M S L : Subgroup G} (hyps : BlockL28Hyps M S L) (hq : HasL28Quot S L) :

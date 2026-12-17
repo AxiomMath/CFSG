@@ -42,7 +42,7 @@ theorem step1012KAutSolv_of_pRankLargePrime (hPR : Sec4.Item4_1PRankLargePrime) 
     (mem_centralizer_iff.mp hg a (subset_closure (Set.mem_insert a {d}))).symm
   have hNtop : N ≠ ⊤ := by
     intro hN
-    apply Sec6.centralizer_ne_top_of_ne_one hT4 h.a_ne_one
+    apply Sec17.Proof1711.centralizer_ne_top hT4 h.a_ne_one
     rw [eq_top_iff]
     intro g _
     have hgN : g ∈ N := hN ▸ mem_top g
@@ -80,7 +80,7 @@ theorem step1012KAutSolv_of_pRankLargePrime (hPR : Sec4.Item4_1PRankLargePrime) 
       obtain ⟨y, hyD, rfl⟩ := hxD
       exact ⟨y, subset_closure ⟨hyD, e, Subtype.ext (by simpa using he)⟩, rfl⟩
     have hPq := (Item1012Res3Proof.isQuasisimple_and_center_of_type
-      (Sec6.isPerfect_inSubgroup_perfectResidual _) hauto).1
+      (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _) hauto).1
     obtain ⟨y, hy3, hyc⟩ := exists_pow_three_not_mem_center hauto
     have htop := closure_pow_three_eq_top hPq hy3 hyc
     have hle : (closure {x : P | ∃ k : ℕ, x ^ 3 ^ k = 1}).map P.subtype ≤ Sec4.autIn O S := by
@@ -91,7 +91,7 @@ theorem step1012KAutSolv_of_pRankLargePrime (hPR : Sec4.Item4_1PRankLargePrime) 
     exact hle ⟨⟨σ, hσ⟩, htop ▸ mem_top _, rfl⟩
   have hPJ : P ≤ Sec4.autIn J S := by
     rw [hJdef, autIn_inSubgroup_perfectResidual hOS]
-    exact KFacts.le_inSubgroup_perfectResidual (Sec6.isPerfect_inSubgroup_perfectResidual _) hPO
+    exact KFacts.le_inSubgroup_perfectResidual (PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _) hPO
   set CY : Subgroup N := (centralizer (S : Set G)).subgroupOf N with hCY
   have hCYn : CY.Normal := ⟨fun x hx n => by
     rw [mem_subgroupOf, mem_centralizer_iff] at hx ⊢
@@ -160,7 +160,7 @@ theorem step1012KAutSolv_of_pRankLargePrime (hPR : Sec4.Item4_1PRankLargePrime) 
     Group.isSolvable_of_isSolvable_injective
       (f := (K.equivMapOfInjective _ XY.subtype_injective).toMonoidHom) (MulEquiv.injective _)
   have hXYs : Group.IsSolvable XY := isSolvable_of_isPGroup_quotient hKq hKs
-  refine ⟨J, hJO.trans hON, Sec6.isPerfect_inSubgroup_perfectResidual O, fun n hn =>
+  refine ⟨J, hJO.trans hON, PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual O, fun n hn =>
     CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual O
       (hNO hn), hPJ, ?_⟩
   have hmemO : ∀ x : G, ∀ hxN : x ∈ N, x ∈ O → (⟨x, hxN⟩ : N) ∈ OY := by

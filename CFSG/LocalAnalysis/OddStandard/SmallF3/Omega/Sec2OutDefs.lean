@@ -63,7 +63,7 @@ theorem OuterData.of_conj {α : MulAut P} (β : MulAut P) (h : OuterData P (β�
   · intro h1
     exact hu1 (β.injective (by rw [h1, map_one]))
   · obtain ⟨uF, huF, rfl⟩ := hl
-    have h2 := CFSG.WholeGroup.layer_map_mulEquiv (fixSubConjEquiv α β)
+    have h2 := Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer (fixSubConjEquiv α β)
     have h3 : (fixSubConjEquiv α β) uF ∈ CFSG.layer ↥(fixSub α) := by
       rw [← h2]
       exact ⟨uF, huF, rfl⟩

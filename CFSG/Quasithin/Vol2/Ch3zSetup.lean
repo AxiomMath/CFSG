@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch3yB69
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -112,7 +114,7 @@ theorem chiefPsi_iota (hHL : H ≤ Subgroup.normalizer (L : Set G))
   apply Subtype.ext
   show ((conjAct (chiefMod L N) _ (chiefIota hNL n) : ↥(chiefMod L N)) :
     SecQuot (Subgroup.normalizer (L : Set G)) L) = _
-  rw [conjAct_apply_coe', chiefIota_coe, chiefIota_coe]
+  rw [AutOn.coe_conjAct_apply, chiefIota_coe, chiefIota_coe]
   have e : (Subgroup.inclusion hNL ⟨(g : G) * n * (g : G)⁻¹, hgn⟩ : Subgroup.normalizer (L : Set G)) =
       Subgroup.inclusion hHL g * Subgroup.inclusion hNL n * (Subgroup.inclusion hHL g)⁻¹ :=
     Subtype.ext rfl
@@ -132,7 +134,7 @@ theorem minParabolic_map_subtype {X : Subgroup Γ} {S M' : Subgroup ↥X}
   have hmem : ∀ (K : Subgroup ↥X) (z : ↥X), (z : Γ) ∈ K.map X.subtype ↔ z ∈ K := fun K z =>
     Subgroup.mem_map_iff_mem X.subtype_injective
   refine ⟨⟨Subgroup.map_subtype_le S, h.isSylow.2.1.map _, ?_⟩, ?_, ?_⟩
-  · rw [map_subtype_subgroupOf' S]
+  · rw [map_subtype_subgroupOf_eq S]
     have h2 := h.isSylow.2.2
     change ¬ 2 ∣ S.relIndex ⊤ at h2
     rwa [Subgroup.relIndex_top_right] at h2

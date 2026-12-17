@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEResSLPath
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFourRoots
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -49,10 +50,6 @@ lemma hmbSL_pathRoot_succ_castSucc {r m : ℕ} (e : Fin m → Fin r) (k : Fin m)
       exact hj (Fin.ext (by omega))
     simp only [Fin.val_castSucc, Fin.val_succ]
     rw [ite_eq_right hne]
-
-lemma hmbSL_castSucc_ne_succ {m : ℕ} (k : Fin m) : k.castSucc ≠ k.succ := by
-  intro h
-  exact absurd (congrArg Fin.val h) (by simp)
 
 lemma hmbSL_pathRoot_self {r m : ℕ} (e : Fin m → Fin r) (p : Fin (m + 1)) :
     pathRoot e p p = 0 := by

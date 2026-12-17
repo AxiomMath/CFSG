@@ -147,7 +147,7 @@ theorem pair_onan_facts
   have hcardON : Nat.card (TauCeti.CFSGIndex.sporadic .ONan).Group = 460815505920 := by
     obtain ⟨e⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
     rw [← Nat.card_congr e.toEquiv]
-    exact CFSG.Sporadic.ON.card_ON
+    exact CFSG.Sporadic.ON.card_ON_eq
   have hnc : ¬ IsMulCommutative (CatGroup ⟨.A 2 q, hv⟩) := by
     intro hcomm
     have : IsMulCommutative (CatGroup ⟨.A 2 q, hv⟩) := hcomm

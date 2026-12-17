@@ -17,7 +17,6 @@ public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.CharacterTheory.Semidihedral.OddFieldLift
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.WreathCentralSquare
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 public import CFSG.Dihedral.DihedralFusionPrefixes
 public import CFSG.GH74.GLS.Classes
@@ -105,7 +104,6 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -118,11 +116,12 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import Certificates.Certificate7014
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -132,16 +131,6 @@ open CFSG.Open
 open CFSG.HardMathSupport.Solomon.Coordinator.LieComp (OrthFactorRank)
 open CFSG.LocalAnalysis.GLTheoremA.Y10GInnOrthModel
   (exists_statedClassicalModel_quotCenter_orthDerived)
-
-private theorem ker_eq_center_of_center_eq_bot {X J : Type} [Group X] [Group J] (g : X →* J)
-    (hg : Function.Surjective g) (hker : g.ker ≤ Subgroup.center X)
-    (hZ : Subgroup.center J = ⊥) : g.ker = Subgroup.center X := by
-  refine le_antisymm hker fun z hz => ?_
-  have hgz : g z ∈ Subgroup.center J := Subgroup.mem_center_iff.2 fun y => by
-    obtain ⟨w, rfl⟩ := hg y
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz w]
-  rw [hZ, Subgroup.mem_bot] at hgz
-  exact MonoidHom.mem_ker.2 hgz
 
 private theorem ker_comp_le_center {X Y J : Type} [Group X] [Group Y] [Group J] (e : Y ≃* X)
     (g : X →* J) (hker : g.ker ≤ Subgroup.center X) :
@@ -180,7 +169,7 @@ theorem card_ne_ordTwistedA_four_of_sl {m k e : ℕ} {E : Type} [Field E] [Finit
       have := h4 h1
       omega⟩, E, inferInstance, inferInstance, hE,
       ⟨(QuotientGroup.quotientKerEquivOfSurjective g hg).symm.trans
-        ((QuotientGroup.quotientMulEquivOfEq (ker_eq_center_of_center_eq_bot g hg hker hZ)).trans
+        ((QuotientGroup.quotientMulEquivOfEq (exc3_ker_eq_center g hg hker hZ)).trans
           (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj m E))⟩⟩
   exact CFSG.Timmesfeld.Orders.ordA_ne_ordTwistedA (n := m - 1) (u := 4) (by omega) hk
     (by norm_num) he (((CFSG.Timmesfeld.card_statedClassicalModel_two hmod).1 rfl).symm.trans hcard)
@@ -216,7 +205,7 @@ theorem card_ne_ordTwistedA_four_of_orthFactorRank {f e : ℕ} (hf : 1 ≤ f) (h
   intro hcard
   let eJ : J ≃* X ⧸ Subgroup.center X :=
     (QuotientGroup.quotientKerEquivOfSurjective g hg).symm.trans
-      (QuotientGroup.quotientMulEquivOfEq (ker_eq_center_of_center_eq_bot g hg hker hZ))
+      (QuotientGroup.quotientMulEquivOfEq (exc3_ker_eq_center g hg hker hZ))
   have hXc : Nat.card (X ⧸ Subgroup.center X) = ordTwistedA 4 (2 ^ e) := by
     rw [← hcard]
     exact Nat.card_congr eJ.symm.toEquiv
@@ -239,7 +228,7 @@ theorem card_ne_ordTwistedA_four_of_orthFactorRank {f e : ℕ} (hf : 1 ≤ f) (h
     have hmod : StatedClassicalModel J .PSU 4 2 (f * j) :=
       ⟨⟨Nat.prime_two, hfj, by norm_num, by simp⟩, E, inferInstance, inferInstance, hEn,
         ⟨(QuotientGroup.quotientKerEquivOfSurjective _ hg₄).symm.trans
-          (QuotientGroup.quotientMulEquivOfEq ((ker_eq_center_of_center_eq_bot _ hg₄
+          (QuotientGroup.quotientMulEquivOfEq ((exc3_ker_eq_center _ hg₄
             (ker_comp_le_center eX.symm g hker) hZ).trans hQ4.2))⟩⟩
     have := (eq_four_of_ordTwistedA_eq (by norm_num) hfj he
       (((CFSG.Timmesfeld.card_statedClassicalModel_two hmod).2.1 rfl).symm.trans hcard)).1

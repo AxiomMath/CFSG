@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86TutteCalcShift
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86TutteCalcDefs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -59,10 +60,6 @@ theorem xi_zpow_conj (hξ : ξ * ξ = 1) (g : H) (n : ℤ) : ξ * g ^ n * ξ = (
   have hinv : ξ⁻¹ = ξ := inv_eq_of_mul_eq_one_right hξ
   have := map_zpow (MulAut.conj ξ) g n
   simpa only [MulAut.conj_apply, hinv] using this
-
-theorem xi_mul_conj (hξ : ξ * ξ = 1) (A B : H) : ξ * (A * B) * ξ = (ξ * A * ξ) * (ξ * B * ξ) := by
-  calc ξ * (A * B) * ξ = ξ * A * (ξ * ξ) * B * ξ := by rw [hξ]; group
-    _ = (ξ * A * ξ) * (ξ * B * ξ) := by group
 
 theorem xi_tx_7 (h : IsTutteSys s r l ξ Hs) (h7 : ξ * r * ξ = r⁻¹ ∧ ξ * l * ξ = l⁻¹) (a : ℤ) :
     ξ * tx r l a * ξ = tx r l (-a) := by

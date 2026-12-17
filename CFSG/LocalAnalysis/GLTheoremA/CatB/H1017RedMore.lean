@@ -45,7 +45,7 @@ private theorem exists_lift {p : ℕ} [Fact p.Prime] {L : Subgroup G} {E₀ : Su
     ∃ W : Subgroup G, W ≤ L ∧ IsElemAbelian p W ∧ Nat.card W = Nat.card E₀ := by
   obtain ⟨S, hS, -, hScard⟩ := GLTheoremB.exists_elemAbelian_lift (GLAPPrimeCore p ↥L)
     ((Nat.Prime.coprime_iff_not_dvd Fact.out).1 CFSG.pPrimeCore_coprime_card) hE₀
-  refine ⟨S.map L.subtype, Subgroup.map_subtype_le S, isElemAbelian_map_hom hS L.subtype, ?_⟩
+  refine ⟨S.map L.subtype, Subgroup.map_subtype_le S, RankThree.PartTwo.Sec21.Hering214Even.evenTheta_isElemAbelian_map hS L.subtype, ?_⟩
   rw [Subgroup.card_map_of_injective L.subtype_injective, hScard]
 
 theorem i1017_moreover (hR : I1017RowRanks) {p : ℕ} {L : Subgroup G} {x : G} (hx1 : x ≠ 1)
@@ -62,12 +62,12 @@ theorem i1017_moreover (hR : I1017RowRanks) {p : ℕ} {L : Subgroup G} {x : G} (
     rw [h1] at hZ
     obtain ⟨E₀, hE₀, hE₀c⟩ := hrk (PQuot row.prime L) (L84.catalogIs_pQuot_of_center hZ hcat)
     obtain ⟨W, hWL, hW, hWc⟩ := exists_lift hE₀
-    have hxL : x ∉ L := fun hx => hx1 (L84.eq_one_of_mem_core hp
+    have hxL : x ∉ L := fun hx => hx1 (eq_one_of_mem_glaPPrimeCoreOf' hp
       (L84.mem_core_of_centMod hZ hx (L84.centMod_of_comm hLx)) hxp)
-    have hlt : W < W ⊔ Subgroup.zpowers x := IsConcreteLE.lt_iff_le_and_exists.2
+    have hlt : W < W ⊔ Subgroup.zpowers x := lt_iff_le_and_exists_mem_notMem.2
       ⟨le_sup_left, x, Subgroup.mem_sup_right (Subgroup.mem_zpowers x), fun hx => hxL (hWL hx)⟩
     refine ⟨W ⊔ Subgroup.zpowers x, sup_le_sup_right hWL _,
-      isElemAbelian_sup hW (isElemAbelian_zpowers hxp) fun a ha b hb => ?_, ?_⟩
+      RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hW (idiag_elemAbelian_zpowers hxp) fun a ha b hb => ?_, ?_⟩
     · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       exact (Commute.zpow_right
         (show Commute a x from Subgroup.mem_centralizer_singleton_iff.1 (hLx (hWL ha))) k).eq

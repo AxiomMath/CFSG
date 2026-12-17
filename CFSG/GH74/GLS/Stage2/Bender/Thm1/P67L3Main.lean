@@ -5,6 +5,9 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnFieldAut
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnChar
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87MultMilestone
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Models.Blueprint
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -58,7 +61,7 @@ theorem exists_L3_model {Y : Type} [Group Y] (hY : FL3 Y) :
     ∃ (K : Type) (_ : Field K) (_ : Finite K) (p f : ℕ), p.Prime ∧ p ≠ 2 ∧ 1 ≤ f ∧
       Nat.card K = p ^ f ∧ Nonempty (Y ≃* projectiveSL 3 K) := by
   obtain ⟨p, f, hp, hf, hp2, hLie⟩ := hY
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hLie
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hLie
   exact ⟨K, inferInstance, inferInstance, p, f, hp, hp2, hf, hK, ⟨e⟩⟩
 
 theorem cf67CoreFull_L3 (Y : Type) [Group Y] [Finite Y] (hY : FL3 Y) : CF67CoreFull Y := by
@@ -70,13 +73,13 @@ theorem cf67CoreFull_L3 (Y : Type) [Group Y] [Finite Y] (hY : FL3 Y) : CF67CoreF
     have : Fact r.Prime := ⟨hp⟩
     have : CharP K r := finite_field_prime_power_characteristic hp hf hK
     exact cf67_Ln_char (le_refl 3) r hp2
-      (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (by norm_num)) h2 h3
+      (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (by norm_num)) h2 h3
   · exact cf67Deriv_L3_ne hp hp2 hf hK hrp h2 h3.deriv
 
 theorem cf67CoreDeriv_L3_ne (Y : Type) [Group Y] [Finite Y] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hf : 1 ≤ f) (hLie : Blueprint.LieModel Y .PSL 3 p f) {r : ℕ} (hrp : r ≠ p) :
     CF67CoreDeriv Y r := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hLie
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hLie
   refine CF67CoreDeriv.of_mulEquiv e ?_
   intro hs hn V Z h2 h3
   exact cf67Deriv_L3_ne hp hp2 hf hK hrp h2 h3
@@ -88,7 +91,7 @@ theorem L3_cover_odd (hGA : CFSG.Open.GriessAllModelsStatement)
       3 ∣ p ^ f - 1 := by
   obtain ⟨p, f, hp, hf, hp2, hLie⟩ := hY
   have hM : Models.LieModel (J ⧸ center J) .PSL 3 p f :=
-    CFSG.GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hLie
+    Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hLie
   have hgen : genericOrders .PSL 3 p f = (Nat.gcd 3 (p ^ f - 1), 1) := by
     unfold genericOrders; rfl
   have hex : exceptionalOrders .PSL 3 p f = (1, 1) := by

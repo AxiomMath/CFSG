@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3TI
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -66,11 +68,11 @@ theorem conj_mem_Wsub {hZc : ∀ z ∈ Z, ∀ r ∈ R, r * z = z * r} (hZR : Z �
 theorem orbit_mem_Wsub {hZc : ∀ z ∈ Z, ∀ r ∈ R, r * z = z * r} (ha2 : a ^ 2 = 1)
     (hnR : ∀ r ∈ R, a * r * a⁻¹ ∈ R) (hsq : ∀ y ∈ R, y ^ 2 ∈ Z) {s : G} (hs : s ∈ R) :
     a⁻¹ * (s * a * s⁻¹) ∈ Wsub R Z a hZc := by
-  have hinv : a⁻¹ = a := inv_eq_self_of_sq_eq_one' ha2
+  have hinv : a⁻¹ = a := inv_self_of_sq ha2
   have hoo : (s * a * s⁻¹) ^ 2 = 1 := by
     have : (s * a * s⁻¹) ^ 2 = s * a ^ 2 * s⁻¹ := by simp only [pow_two]; group
     rw [this, ha2]; group
-  have ho : (s * a * s⁻¹)⁻¹ = s * a * s⁻¹ := inv_eq_self_of_sq_eq_one' hoo
+  have ho : (s * a * s⁻¹)⁻¹ = s * a * s⁻¹ := inv_self_of_sq hoo
   have hy : s * a * s⁻¹ * a ∈ R := by
     have : s * a * s⁻¹ * a = s * (a * s⁻¹ * a⁻¹) := by rw [hinv]; group
     rw [this]

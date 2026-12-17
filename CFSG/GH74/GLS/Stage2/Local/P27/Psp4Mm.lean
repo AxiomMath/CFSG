@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Cent
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -49,7 +50,7 @@ theorem mem_L_iff (h : Canon S P₁ P₂ z t a a₀ b₀ M) {g : G} :
     g ∈ zpowers (a₀ * (t * a₀ * t⁻¹)⁻¹) ⊔ D2 a₀ (t * a₀ * t⁻¹) b₀ (t * b₀ * t⁻¹) t ↔
       ∃ i : ℤ, ∃ d ∈ D2 a₀ (t * a₀ * t⁻¹) b₀ (t * b₀ * t⁻¹) t,
         g = (a₀ * (t * a₀ * t⁻¹)⁻¹) ^ i * d := by
-  rw [mem_sup_iff_of_commute h.L_comm]
+  rw [mem_sup_iff_mul_of_commute h.L_comm]
   constructor
   · rintro ⟨p, hp, q, hq, rfl⟩
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hp
@@ -137,7 +138,7 @@ theorem a_sq_L (h : Canon S P₁ P₂ z t a a₀ b₀ M) :
       _ = a₀ * (t * a₀ * t⁻¹)⁻¹ * ((t * a₀ * t⁻¹) * a₀) := by group
       _ = (a₀ * (t * a₀ * t⁻¹)⁻¹) * (a₀ * (t * a₀ * t⁻¹)) := by rw [← hc.eq]
   rw [this]
-  exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (Rel.dl2_mem_D2 _ _ _ _ _))
+  exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (Rel.dl2_mem_D2 _ _ _ _ _))
 
 omit [Finite G] in
 theorem mem_Mm_iff (h : Canon S P₁ P₂ z t a a₀ b₀ M) {g : G} :
@@ -179,7 +180,7 @@ theorem Mm_inter_K (h : Canon S P₁ P₂ z t a a₀ b₀ M) :
 omit [Finite G] in
 theorem t_not_mem_Mm (h : Canon S P₁ P₂ z t a a₀ b₀ M) : t ∉ Mm t a₀ b₀ := by
   intro ht
-  have htL := h.Mm_inter_K t ht (mem_sup_left (Rel.t_mem_D1 _ _ _))
+  have htL := h.Mm_inter_K t ht (Subgroup.mem_sup_left (Rel.t_mem_D1 _ _ _))
   obtain ⟨i, d, hd, e⟩ := (h.mem_L_iff).1 htL
   have hu := h.unique_decomp (Rel.t_mem_D1 _ _ _)
     (h.zpowers_r_le_D1 (zpow_mem (mem_zpowers _) i)) (one_mem _) hd (by rw [mul_one]; exact e)

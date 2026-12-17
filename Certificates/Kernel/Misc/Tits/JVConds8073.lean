@@ -3,6 +3,8 @@ module
 
 public import Certificates.Kernel.Misc.Tits.JLam8073
 public import CFSG.Certificates.Kernel.Misc.BfsWordSound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -32,7 +34,7 @@ theorem jFB_jEB (i : Fin 512) : jFB i = jEB i := by
     intro m hm
     exact (h _ (bm_mem hm)).symm
   · intro h e he
-    exact Grp.commute_of_sq E_sq h he
+    exact CFSG.commute_of_mul_self E_sq h he
 
 theorem Pb_false {i : Fin 512} (h : jEB i = false) : Pb i = false := by
   cases e : Pb i
@@ -90,7 +92,7 @@ theorem vC : VCondsC jOps jEB jFB := by
   · exact elF_inj (by rw [el_mulF, el_oneF]; exact E_sq _ ((jEB_iff e).1 he))
   · exact elF_inj (by
       rw [el_mulF, el_mulF]
-      exact (Grp.commute_of_sq E_sq ((jEB_iff e).1 he) ((jEB_iff e').1 he')).eq)
+      exact (CFSG.commute_of_mul_self E_sq ((jEB_iff e).1 he) ((jEB_iff e').1 he')).eq)
   · rw [hF, card_E]
   · rw [hF, card_E]
     norm_num
@@ -235,17 +237,6 @@ theorem conjWord_walk : ∀ (L : List ℕ), (∀ k ∈ L, k < 3) → ∀ x : Fin
     change (jCj (finPt 3 k) (conjWord jCj (L.map (finPt 3)) x) : ℕ) = (jCjT[k]!)[Bfs.walkT jCjT L x]!
     rw [cj_val, conjWord_walk L (fun k' h => hL k' (List.mem_cons_of_mem _ h)) x, finPt_val hk]
 
-theorem xor_zero_eq {a b : ℕ} (h : a ^^^ b = 0) : a = b :=
-  calc a = a ^^^ 0 := (Nat.xor_zero a).symm
-    _ = a ^^^ (a ^^^ b) := by rw [h]
-    _ = b := by rw [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor]
-
-theorem find_congr {p q : ℕ → Bool} : ∀ {L : List ℕ}, (∀ x ∈ L, p x = q x) → L.find? p = L.find? q
-  | [], _ => rfl
-  | a :: L, h => by
-    rw [List.find?_cons, List.find?_cons, h a List.mem_cons_self,
-      find_congr fun x hx => h x (List.mem_cons_of_mem _ hx)]
-
 theorem sq_tab {i : ℕ} (hi : i < 512) : ((jMulT[i]!)[i]! == jOneI) = sq i := by
   refine Bool.eq_iff_iff.2 ?_
   rw [beq_iff_eq, sq_iff hi]
@@ -273,7 +264,7 @@ theorem jI0N_eq : jI0N = 129 := by
       rw [c0]
       rfl
   unfold jI0N
-  rw [find_congr h]
+  rw [CFSG.ivFind_congr h]
   decide +kernel
 
 theorem jI0_eq : jI0 = ⟨129, by norm_num⟩ := by
@@ -325,7 +316,7 @@ theorem vE : VCondsE jOps jFB jCc jCj jI0 jWtab := by
     · rfl
     · have h0 := (Pb_lam (Fin.is_lt _)).1 e
       rw [lam0_mulF, lam0_invF] at h0
-      replace h0 := xor_zero_eq h0
+      replace h0 := Nat.eq_of_xor_eq_zero h0
       have h1 := lam0_iter (k := 1) (j := 4) (by norm_num) (by norm_num) (by norm_num) i
       rw [Function.iterate_one] at h1
       rw [h1] at h0

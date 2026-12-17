@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTFinGlue
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8AltY
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -13,7 +14,7 @@ open scoped Nat
 namespace FinAlt
 
 theorem card_centralizer_of_prime {n : ℕ} {σ : Perm (Fin n)} {p : ℕ} (hp : p.Prime)
-    (hσ : orderOf σ = p) : ∃ k : ℕ, 1 ≤ k ∧ σ.support.card = k * p ∧ k * p ≤ n ∧
+    (hσ : orderOf σ = p) : ∃ k : ℕ, 1 ≤ k ∧ σ.supportFinset.card = k * p ∧ k * p ≤ n ∧
       Nat.card ↥(centralizer ({σ} : Set (Perm (Fin n)))) = (n - k * p)! * p ^ k * k ! := by
   obtain ⟨m, hm⟩ := cycleType_prime_order (σ := σ) (by rw [hσ]; exact hp)
   rw [hσ] at hm
@@ -78,16 +79,16 @@ theorem noPerfLocal_S7 : NoPerfLocal (Perm (Fin 7)) := by
       have h357 : p = 3 ∨ p = 5 ∨ p = 7 := by
         interval_cases p <;> first | omega | exact absurd hp (by norm_num)
       rcases h357 with rfl | rfl | rfl <;> norm_num at hc
-      · exact isSolvable_of_card_eq_pow_mul_pow (a := 3) (b := 2) Nat.prime_two
+      · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 3) (b := 2) Nat.prime_two
           Nat.prime_three (by norm_num) (by rw [hc]; decide)
-      · exact isSolvable_of_card_eq_pow_mul_pow (a := 1) (b := 1) Nat.prime_two
+      · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 1) (b := 1) Nat.prime_two
           (by norm_num : Nat.Prime 5) (by norm_num) (by rw [hc]; decide)
-      · exact isSolvable_of_card_eq_pow_mul_pow (a := 0) (b := 1) Nat.prime_two
+      · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 0) (b := 1) Nat.prime_two
           (by norm_num : Nat.Prime 7) (by norm_num) (by rw [hc]; decide)
     ·
       have hp3' : p = 3 := by omega
       subst hp3'
-      exact isSolvable_of_card_eq_pow_mul_pow (a := 1) (b := 2) Nat.prime_two
+      exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (a := 1) (b := 2) Nat.prime_two
         Nat.prime_three (by norm_num) (by rw [hc]; decide)
 
 theorem finCellA_a7 {Y : Type} [Group Y] (h : Nonempty (Y ≃* alternatingGroup (Fin 7))) :

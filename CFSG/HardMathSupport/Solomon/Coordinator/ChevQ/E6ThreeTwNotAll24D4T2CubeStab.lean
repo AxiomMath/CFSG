@@ -55,7 +55,7 @@ theorem twD4T2Fixes_of_mem_charStabilizer {c : Fin Tag.E6.rank → ZMod 3} {t : 
   intro j
   have h := hw (Pi.single j 1 : Fin Tag.E6.rank → ℤ)
   rw [triChar_apply, triChar_apply] at h
-  rw [(hrep.2 j).2, Z3.ofAdd_eq_ofAdd_iff.1 h, twTriPairing_single]
+  rw [(hrep.2 j).2, Z3.ofAdd_eq_ofAdd_iff.1 h, KC.E6O2.tp_smul_single]
 
 theorem twD4T2_stab_f0
     {c : Fin Tag.E6.rank → ZMod 3} {u : WeylGroup .E6}
@@ -81,7 +81,7 @@ theorem twD4T2_stab_f0
       unfold twD4T2Sig at hp'
       obtain ⟨hp1, hp2⟩ := List.mem_filter.1 hp'
       have hβ : e6Certificate.root p ∈ posRoots (kernelRoots χ) :=
-        ⟨twMem_kernelRoots_prod.2 ⟨isRoot_root e6Certificate_check p (List.mem_range.1 hp1),
+        ⟨twMem_kernelRoots_prod.2 ⟨isRoot_root CertificateChecks.Batch113.e6Certificate_check p (List.mem_range.1 hp1),
           of_decide_eq_true hp2, h0.1⟩, h0.2⟩
       have himg : (u * v) • e6Certificate.root p ∈ posRoots (kernelRoots χ) := by
         rw [← hω.2]
@@ -94,7 +94,7 @@ theorem twD4T2_stab_f0
       · exact Or.inl h1
   have hid := twD4T2StabCheck_spec hk he hfix hpos
   rw [hid] at hrep
-  have h1 : u * v = 1 := represents_unique hrep (represents_one e6Certificate_check)
+  have h1 : u * v = 1 := represents_unique hrep (represents_one CertificateChecks.Batch113.e6Certificate_check)
   rw [eq_inv_of_mul_eq_one_left h1]
   exact inv_mem hv
 

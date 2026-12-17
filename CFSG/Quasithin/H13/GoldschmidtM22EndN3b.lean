@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN2b
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN2c
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN2d
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -29,7 +30,7 @@ theorem hyp626_of_noncomm (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) (h621 
   have hgH : (g : G) ∈ HH T := g.2
   have hU : (V ⊓ Subgroup.normalizer ((conjSubgroup V (g : G) : Subgroup G) : Set G)).relIndex V
       = 2 := by
-    refine relIndex_eq_two_of_lt (A := V ⊓ CHU T L V)
+    refine CFSG.relIndex_eq_two_of_lt (A := V ⊓ CHU T L V)
       (inf_le_inf_left _ (CHU_le_normalizer_conj_V h hZ h621 hgH)) inf_le_left
       (relIndex_V_CHU h h6211) fun hle => ?_
     have haN := (Subgroup.mem_inf.mp (hle haV)).2
@@ -42,13 +43,13 @@ theorem hyp626_of_noncomm (hZ : Nat.card (quasithinOmegaOneCenter T) = 2) (h621 
   have hA : (conjSubgroup V (g : G) ⊓ Subgroup.normalizer (V : Set G)).relIndex
       (conjSubgroup V (g : G)) = 2 := by
     have hrel : (conjSubgroup V (g : G) ⊓ CHU T L V).relIndex (conjSubgroup V (g : G)) = 2 := by
-      have := CFSG.QuasithinUnique.C5.relIndex_conjSubgroup (V ⊓ CHU T L V) V (g : G)
+      have := E3.relIndex_conjSubgroup (V ⊓ CHU T L V) V (g : G)
       rw [CFSG.QuasithinUnique.C5.conjSubgroup_inf,
         CFSG.Quasithin.conjSubgroup_eq_iff_mem_normalizer.mpr
           (HH_le_normalizer_CHU hZ hgH)] at this
       rw [this]
       exact relIndex_V_CHU h h6211
-    refine relIndex_eq_two_of_lt (A := conjSubgroup V (g : G) ⊓ CHU T L V)
+    refine CFSG.relIndex_eq_two_of_lt (A := conjSubgroup V (g : G) ⊓ CHU T L V)
       (inf_le_inf_left _ (CHU_le_normalizer_V h h6210)) inf_le_left hrel fun hle => ?_
     have hN := (Subgroup.mem_inf.mp (hle hc₁V)).2
     exact hnc₁ ((hNa (g⁻¹ * a * g)).mp hN)

@@ -2,22 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.R3Basic
 public import Mathlib.GroupTheory.Rank
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.EvenSporadicStandard.M22Std
 
 open Subgroup
-
-theorem card_conj_mul_card_centralizer' {G : Type*} [Group G] [Finite G] (g : G) :
-    Nat.card {h : G | IsConj g h} * Nat.card (centralizer {g}) = Nat.card G := by
-  classical
-  have := Fintype.ofFinite G
-  rw [Nat.card_eq_fintype_card, Subgroup.nat_card_centralizer_nat_card_stabilizer,
-    Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  convert! MulAction.card_orbit_mul_card_stabilizer_eq_card_group (ConjAct G) g
-  ext h
-  simp only [Set.mem_ofPred_eq, ConjAct.mem_orbit_conjAct, isConj_comm]
 
 variable {S Q : Type*} [Group S] [Group Q]
 
@@ -100,7 +91,7 @@ theorem card_ker_mul_card_range_le (f : S →* Q) {y : S} (hy2 : y * y = 1)
       have h1 := congrArg Subtype.val hab
       have h2 : ((a : ↥S') : S) = ((b : ↥S') : S) := mul_right_cancel h1
       exact Subtype.ext (Subtype.ext h2)
-  have h2 := card_conj_mul_card_centralizer' (⟨y, hyS'⟩ : ↥S')
+  have h2 := fd_card_isConj_mul_card_centralizer (⟨y, hyS'⟩ : ↥S')
   rw [hC] at h2
   calc Nat.card f.ker * Nat.card ↥(f.range ⊓ centralizer ({f y} : Set Q))
       = Nat.card S' := h1

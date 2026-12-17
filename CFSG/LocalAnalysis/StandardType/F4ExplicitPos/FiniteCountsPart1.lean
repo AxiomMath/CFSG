@@ -23,13 +23,6 @@ open scoped Pointwise
 
 variable {K : Type} [Field K] {ι : Type}
 
-theorem f4_card_adjointGroup
-    [Finite K] :
-    Nat.card (adjointGroup Tag.F4 K) = Nat.card (torusGroup Tag.F4 K) *
-      Nat.card K ^ {α : Fin Tag.F4.rank → ℤ | IsRoot Tag.F4 α ∧ 0 < height α}.ncard *
-        ∑ᶠ w : WeylGroup Tag.F4, Nat.card K ^ (coxeterSystem Tag.F4).length w :=
-  CFSG.StandardType.F4ExplicitPos.BruhatUnique.f4_card_adjointGroup
-
 theorem f4_card_familyCentralizer_inf_monomial
     [Finite K]
     (a : ι → Fin Tag.F4.rank → Kˣ) :
@@ -228,7 +221,7 @@ theorem f4_not_dvd_relIndex_monomial
     have h1 := Subgroup.card_mul_index
       ((monomialSubgroup Tag.F4 K).subgroupOf (adjointGroup Tag.F4 K))
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNC).toEquiv,
-      card_monomialSubgroup, f4_card_adjointGroup, ← hIdef] at h1
+      card_monomialSubgroup, BruhatUnique.f4_card_adjointGroup, ← hIdef] at h1
     apply Nat.eq_of_mul_eq_mul_left hH
     rw [← mul_assoc, h1, mul_assoc]
   have hPW : P ≡ W [MOD r ^ M] := by

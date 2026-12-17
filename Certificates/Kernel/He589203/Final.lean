@@ -15,6 +15,7 @@ public import CFSG.Certificates.Kernel.SporLatOmegaSound
 public import Certificates.Data.DcHeOverV
 public import CFSG.Sporadic.Schreier.MathieuOddCoreCentral
 public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+import CFSG.Init.Core
 
 set_option maxRecDepth 100000
 
@@ -44,10 +45,10 @@ theorem nodes_eq {n w : Nat} {prog : List (Nat × Nat)} {TF : Nat → Nat} {K : 
   dsimp only at this
   have h2 : CFSG.KC.Ord.andB (Nat.ble 2 (2 + q)) (Nat.blt (2 + q)
       (Nat.add (CFSG.KC.LQT.L.lenA prog) 2)) = true := by
-    rw [andB_eq, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, lenA_eq, Nat.add_eq]
+    rw [KC.Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, lenA_eq, Nat.add_eq]
     constructor <;> omega
-  have := CFSG.KC.LQT.BS.Pf.impB_true this h2
-  rw [CFSG.KC.LQT.P.beq_iff, CFSG.KC.LQT.BS.Pf.nthP_eq,
+  have := KC.LQT.PH.impB_true this h2
+  rw [beq_eq_true, KC.LQT.PPC.nthP_eq,
     show Nat.sub (2 + q) 2 = q by rw [Nat.sub_eq]; omega] at this
   exact this
 
@@ -75,10 +76,6 @@ theorem elems_all {n : Nat} {B : List Nat} {G : Nat → Nat → Nat} {m : Nat} {
   unfold elemsK at h
   rw [List.all_eq_true] at h
   exact h k (List.mem_range'_1.2 ⟨h1, h2⟩)
-
-theorem getD_range_map (f : Nat → Nat) {N k : Nat} (hk : k < N) :
-    ((List.range N).map f).toArray.getD k 0 = f k := by
-  simp [Array.getD_eq_getD_getElem?, hk]
 
 theorem some_getD {α : Type} {o : Option α} (h : o.isSome = true) (d : α) :
     o = some (o.getD d) := by

@@ -111,7 +111,7 @@ theorem exists_supIndep_natural
     intro s hs hsS hsP
     by_cases hLS : L ≤ S
     · exact ⟨s, hs, hsS ▸ hLS, hsP⟩
-    obtain ⟨w, hwL, hwS⟩ := IsConcreteLE.not_le_iff_exists.mp hLS
+    obtain ⟨w, hwL, hwS⟩ := not_le_iff_exists_mem_notMem.mp hLS
     have hw0 : w ≠ 0 := fun h => hwS (h ▸ S.zero_mem)
     obtain ⟨W, hWP, hwW⟩ := hnat w hwL hw0
     have hSinv : ∀ g : SpecialLinearGroup (Fin 2) K, ∀ v ∈ S, g • v ∈ S := by

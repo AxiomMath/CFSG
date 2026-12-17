@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassCascadeBasic
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassKill
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 

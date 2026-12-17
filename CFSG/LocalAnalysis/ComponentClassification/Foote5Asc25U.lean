@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.UnitaryFixed
 public import CFSG.GH74.Uniqueness.Bender.Aut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -23,11 +25,6 @@ theorem map_mem_borel_iff {P : Subgroup K} {α : MulAut K} (hαP : ∀ p, α p �
     obtain ⟨y', rfl⟩ := α.surjective y
     rw [hαP y', ← map_inv, ← map_mul, ← map_mul, hαP]
     exact h y'
-
-omit [Finite K] in
-theorem mul_conj (α : MulAut K) (g : K) : α * MulAut.conj g = MulAut.conj (α g) * α := by
-  ext x
-  simp [MulAut.mul_apply, map_mul, map_inv]
 
 theorem centralizes_rootCenter (e : K ≃* PSU3Model 2)
     (P : Sylow 2 K) {z : K} (hz : z ∈ rootCenter (P : Subgroup K)) (hz1 : z ≠ 1)
@@ -63,10 +60,10 @@ theorem centralizes_rootCenter (e : K ≃* PSU3Model 2)
   set q : K := p⁻¹ * (α p)⁻¹ * z with hq
   have hqP : q ∈ Pg := mul_mem (mul_mem (inv_mem hp) (inv_mem ((hαP p).mpr hp))) hzP
   have huu : u * u = MulAut.conj q := by
-    rw [hu, mul_assoc, ← mul_assoc α, mul_conj, mul_assoc, hα2, ← mul_assoc, ← map_mul,
+    rw [hu, mul_assoc, ← mul_assoc α, mulAut_mul_conj_eq, mul_assoc, hα2, ← mul_assoc, ← map_mul,
       ← map_mul, map_inv, hq, mul_assoc]
   have hw2 : w * w = 1 := hc.sq_eq_one
-  have hwi : w⁻¹ = w := inv_eq_of_mul_self hw2
+  have hwi : w⁻¹ = w := inv_eq_of_sq hw2
   have hq1 : q = 1 := by
     have h1 : u w = w * (m * p) := by
       rw [hu_apply, hpm]

@@ -23,7 +23,7 @@ theorem noL3Comp_gmat_of_invertedByTwoA {s : Gmat} (hs : orderOf s = 3) (hinv : 
   have hs' : orderOf (φ s) = 3 := by rwa [MulEquiv.orderOf_eq]
   have h1 := noL3Comp_of_invertedByTwoA hE hs' (hinv.map φ)
   have h2 := noL3Comp_map_mulEquiv φ.symm h1
-  rwa [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv,
+  rwa [map_centralizer_singleton_eq,
     MulEquiv.symm_apply_apply] at h2
 
 end Inv

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A520d
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -25,7 +27,7 @@ theorem le_M_of_three (h331 : Stmt3_3_1) (hThm : Thm14_5_3) (h1222 : Stmt12_2_2)
     (h1332 G T L S.hyp.hyp.h13 L S.hyp.hyp.h13.faithful).2.1.1
   have hO : oTwoUpper N ≤ Subgroup.normalizer (L : Set G) :=
     le_M_of_index_three h331 hThm h1222 h1332 h1334 S ((oTwoUpper_le N).trans (hNW.trans hWH))
-      (oTwoUpper_oTwoUpper N) (hTN.trans (normalizer_le_normalizer_oTwoUpper N))
+      (S15221.oTwoUpper_idem_eq N) (hTN.trans (normalizer_le_normalizer_oTwoUpper N))
       (by rw [relIndex_oTwoUpper_eq hQN hNW hN3, h3])
       (Subgroup.set_mul_normalizer_comm _ _ (((oTwoUpper_le N).trans hNW).trans hWL))
   rw [← oTwoUpper_sup_pCoreOf_eq hQN hN3]
@@ -103,11 +105,11 @@ theorem Y_le_N_L1Q : Y ≤ Subgroup.normalizer ((l1 T L V ⊔ pCoreOf 2 Y : Subg
   le_normalizer_of_comm_mem le_sup_right C.comm C.L1Q_le
 
 theorem T_le_N_L1Q : T ≤ Subgroup.normalizer ((l1 T L V ⊔ pCoreOf 2 Y : Subgroup G) : Set G) :=
-  fun _ ht => F6.mem_normalizer_sup (C.Tl1 ht) (C.TQ ht)
+  fun _ ht => mem_normalizer_sup' (C.Tl1 ht) (C.TQ ht)
 
 theorem oTwoUpper_L1Q : oTwoUpper (l1 T L V ⊔ pCoreOf 2 Y) = l1 T L V :=
   le_antisymm (oTwoUpper_sup_le_of_two (pCoreOf_isPGroup 2 Y) (C.QT.trans C.Tl1))
-    (calc l1 T L V = oTwoUpper (l1 T L V) := (oTwoUpper_oTwoUpper _).symm
+    (calc l1 T L V = oTwoUpper (l1 T L V) := (S15221.oTwoUpper_idem_eq _).symm
       _ ≤ _ := oTwoUpper_mono le_sup_left)
 
 theorem Y_le_N_l1 : Y ≤ Subgroup.normalizer (l1 T L V : Set G) := by
@@ -117,7 +119,7 @@ theorem Y_le_N_l1 : Y ≤ Subgroup.normalizer (l1 T L V : Set G) := by
 theorem lp3 : (pCoreOf 2 (l1 T L V)).relIndex (l1 T L V) = 3 := by
   have hMod := stmtL32NModule_of_inputs C.h1332 C.h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of C.h1332) hMod C.h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 C.h1332) hMod C.h1222
   have S14 := Hyp147.set14 C.S.hyp C.h1222 C.h1332 C.h1334 hV2
   have hl1eq : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   have h3 := S14.Lp3
@@ -152,7 +154,7 @@ theorem Y_le_M : Y ≤ Subgroup.normalizer (L : Set G) := by
     Subgroup.mem_normalizer_fintype fun x hx => hTN₁ d hd x hx
   have hN₁3 : (pCoreOf 2 Y).relIndex N₁ = 3 := by
     have hn := le_normalizer_of_comm_mem hQN₁ C.comm hN₁Y
-    have := U3.relIndex_sup_eq (C.L1Q_le.trans hn)
+    have := burnsideF429_relIndex_sup (C.L1Q_le.trans hn)
     rw [sup_comm N₁, hsup₁, inf_comm N₁, hinf₁, C.L1QY3] at this
     exact this.symm
   have hN₁M := le_M_of_three C.h331 C.hThm C.h1222 C.h1332 C.h1334 C.S C.YH C.Y_le_N_l1 C.QT
@@ -164,7 +166,7 @@ theorem mem_nX {g : G} (hgH : g ∈ H) (hgM : g ∈ Subgroup.normalizer (L : Set
     g ∈ L32NSet14.nX T V := by
   have hMod := stmtL32NModule_of_inputs C.h1332 C.h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of C.h1332) hMod C.h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 C.h1332) hMod C.h1222
   have S14 := Hyp147.set14 C.S.hyp C.h1222 C.h1332 C.h1334 hV2
   have hV1 : fsuV1 T V ≠ ⊥ := fun h => by
     have := S14.card_V1
@@ -187,7 +189,7 @@ theorem psi_facts :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hMod := stmtL32NModule_of_inputs C.h1332 C.h1334
   have : IsMulCommutative ↥V := (hMod G T L V C.S.hyp.hyp C.S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of C.h1332) hMod C.h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 C.h1332) hMod C.h1222
   have S14 := Hyp147.set14 C.S.hyp C.h1222 C.h1332 C.h1334 hV2
   have hl1eq : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   have hQY : pCoreOf 2 Y ≤ Y := pCoreOf_le 2 Y
@@ -291,7 +293,7 @@ theorem K_sup : kY T V Y ⊔ (l1 T L V ⊔ pCoreOf 2 Y) = Y :=
   le_antisymm (sup_le (kY_le T V Y) C.L1Q_le) C.psi_facts.2.2.1
 
 theorem K3 : (pCoreOf 2 Y).relIndex (kY T V Y) = 3 := by
-  have h := U3.relIndex_sup_eq (K := l1 T L V ⊔ pCoreOf 2 Y) (T := kY T V Y)
+  have h := burnsideF429_relIndex_sup (L := l1 T L V ⊔ pCoreOf 2 Y) (T := kY T V Y)
     ((kY_le T V Y).trans C.Y_le_N_L1Q)
   rw [sup_comm (l1 T L V ⊔ pCoreOf 2 Y) (kY T V Y), C.K_sup,
     inf_comm (l1 T L V ⊔ pCoreOf 2 Y) (kY T V Y), C.K_inf, C.L1Q3] at h

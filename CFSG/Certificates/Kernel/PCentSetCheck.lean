@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.PCentSet
 public import CFSG.Certificates.Kernel.PCentCheck
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -15,10 +16,6 @@ open scoped Pointwise
 variable {n w : Nat}
 
 @[expose] def ptsM (n m : Nat) : Set (Fin n) := {i | Nat.testBit m i = true}
-
-theorem shiftLeft_one (a : Nat) : Nat.shiftLeft 1 a = 2 ^ a := by
-  change 1 <<< a = 2 ^ a
-  rw [Nat.shiftLeft_eq, Nat.one_mul]
 
 theorem testBit_imgMT {g : Nat} (m j : Nat) : ∀ t,
     (Nat.testBit (imgMT w g m t) j = true ↔
@@ -39,7 +36,7 @@ theorem testBit_imgMT {g : Nat} (m j : Nat) : ∀ t,
         · exact ⟨i, hi, h1, h2⟩
         · rw [hb] at h1
           exact absurd h1 (by simp)
-    · rw [_root_.Bool.cond_true, shiftLeft_one]
+    · rw [_root_.Bool.cond_true, shl_one]
       change Nat.testBit (imgMT w g m t ||| 2 ^ pg w (mask w) g t) j = true ↔ _
       rw [Nat.testBit_or, Bool.or_eq_true, ih, Nat.testBit_two_pow, decide_eq_true_eq]
       constructor
@@ -60,7 +57,7 @@ theorem imgMT_lt {g : Nat} (hg : PP n w g) (m : Nat) : ∀ t, t ≤ n → imgMT 
     rw [e]
     cases Nat.testBit m t
     · exact ih
-    · rw [_root_.Bool.cond_true, shiftLeft_one]
+    · rw [_root_.Bool.cond_true, shl_one]
       exact Nat.or_lt_two_pow ih (Nat.pow_lt_pow_right (by norm_num) (hg.2.1 t (by omega)))
 
 theorem ptsM_imgM {g : Nat} (hg : PP n w g) (m : Nat) :

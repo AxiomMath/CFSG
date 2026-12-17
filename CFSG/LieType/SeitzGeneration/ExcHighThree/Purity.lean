@@ -29,7 +29,7 @@ theorem datum_PTR {K : Type} [Field K] [Finite K] {E₀ : Subgroup (adjointGroup
   set L := AlgebraicClosure K with hL
   set P : ModGL Tag.F4 L := (baseChangeGL (algebraMap K L) (D.c : ModGL Tag.F4 K))⁻¹ * D.g0 with hPdef
   have hP : P ∈ adjointGroup Tag.F4 L :=
-    mul_mem (inv_mem (CFSG.HardMathSupport.Lang.AnisoE6.baseChangeGL_mem_adjointGroup_of_mem
+    mul_mem (inv_mem (Quasithin.R3c18.baseChangeGL_mem_adj
       (algebraMap K L) D.c.2)) D.hg0C
   have key : ∀ x : adjointGroup Tag.F4 K, P⁻¹ * baseChangeGL (algebraMap K L) (x : ModGL Tag.F4 K) * P =
       D.g0⁻¹ * baseChangeGL (algebraMap K L)
@@ -78,7 +78,7 @@ theorem transport_PTR {K L Ω : Type} [Field K] [Finite K] [Field L] [Field Ω] 
         (baseChangeGL ι P)⁻¹ * baseChangeGL (algebraMap K Ω) (x : ModGL Tag.F4 K) *
           baseChangeGL ι P := by
     intro x a ha
-    rw [← baseChangeGL_rootDiagUnit ι a, ha, map_mul, map_mul, map_inv, hcomp]
+    rw [← SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a, ha, map_mul, map_mul, map_inv, hcomp]
   have hchar : ∀ (a : Fin Tag.F4.rank → Lˣ) (α : Fin Tag.F4.rank → ℤ),
       rootChar (fun i => Units.map ι.toMonoidHom (a i)) α =
         Units.map ι.toMonoidHom (rootChar a α) := by
@@ -87,7 +87,7 @@ theorem transport_PTR {K L Ω : Type} [Field K] [Finite K] [Field L] [Field Ω] 
     rw [map_prod]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [map_zpow]
-  refine ⟨CFSG.HardMathSupport.Lang.AnisoE6.baseChangeGL_mem_adjointGroup_of_mem ι hP, ?_, ?_⟩
+  refine ⟨Quasithin.R3c18.baseChangeGL_mem_adj ι hP, ?_, ?_⟩
   · intro x hx
     obtain ⟨a, ha⟩ := hT x hx
     exact ⟨fun i => Units.map ι.toMonoidHom (a i), hdiag x a ha⟩
@@ -96,7 +96,7 @@ theorem transport_PTR {K L Ω : Type} [Field K] [Finite K] [Field L] [Field Ω] 
     refine ⟨x, hxE, fun a' ha' => ?_⟩
     obtain ⟨a0, ha0⟩ := hT x hxE
     have heq : a' = fun i => Units.map ι.toMonoidHom (a0 i) :=
-      CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective (ha'.trans (hdiag x a0 ha0).symm)
+      HardMathSupport.C14W1.rootDiagUnit_injective' (ha'.trans (hdiag x a0 ha0).symm)
     intro h1
     apply hxa a0 ha0
     rw [heq, hchar] at h1
@@ -133,7 +133,7 @@ theorem f4PureSplit_holds : F4PureSplit := by
       1 * rootDiagUnit Tag.F4 (Pi.mulSingle 1 (Units.map (algebraMap K (AlgebraicClosure K)).toMonoidHom ω)) * 1⁻¹ := by
     rw [inv_one, mul_one, one_mul]
     show baseChangeGL _ (rootDiagUnit Tag.F4 (Pi.mulSingle 1 ω)) = _
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     congr 1
     funext i
     by_cases hi : i = 1

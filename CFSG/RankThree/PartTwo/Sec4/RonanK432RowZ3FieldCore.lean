@@ -262,10 +262,6 @@ theorem core_gl (τ : K ≃+* K) (H : GL (Fin 3) K) (ζ c : Kˣ)
 
 end Torus
 
-theorem isPGroup_zpowers_of_pow_eq_one {S : Type} [Group S] {x : S} {j : ℕ}
-    (hx : x ^ (3 ^ j) = 1) : IsPGroup 3 (Subgroup.zpowers x) :=
-  IsPGroup.of_card_dvd_pow (by rw [Nat.card_zpowers]; exact orderOf_dvd_of_pow_eq_one hx)
-
 end Z3Field
 
 end CFSG.RankThree.PartTwo.Sec4.RonanK432

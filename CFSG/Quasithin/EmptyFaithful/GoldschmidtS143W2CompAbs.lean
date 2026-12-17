@@ -20,7 +20,7 @@ omit [Finite X] in
 theorem map_pCore_le_pCore (Z : Subgroup X) [hZ : Z.Normal] :
     (CFSG.pCore 2 ↥Z).map Z.subtype ≤ CFSG.pCore 2 X := by
   apply le_sSup
-  refine ⟨⟨fun l hl g => CFSG.Walter.conj_mem_map_of_characteristic ?_ hl⟩, ?_⟩
+  refine ⟨⟨fun l hl g => conj_mem_map_of_characteristic' ?_ hl⟩, ?_⟩
   · rw [Subgroup.normalizer_eq_top_iff.mpr hZ]; exact Subgroup.mem_top g
   · exact CFSG.pCore_isPGroup.map Z.subtype
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.RootStructN0CycleNear
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,7 +35,7 @@ theorem exists_oneOpposite_pair (h : Hyp G D) (hconn : Moufang.ExcCollConnected 
   have hxS := hconn S (fun y hy => hy.1) ⟨b, hb, Or.inl (Commute.refl b)⟩ hclosed hx
   rcases hxS.2 with h' | h'
   · have h2 : (b * x) ^ 2 = 1 :=
-      (commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hb) (hD.mul_self_eq_one hx)).1 h'
+      (commute_iff_sq_eq_one (hD.mul_self_eq_one hb) (hD.mul_self_eq_one hx)).1 h'
     have hdvd := orderOf_dvd_of_pow_eq_one h2
     obtain ⟨k, hk⟩ := hoddx
     have : orderOf (b * x) ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
@@ -68,7 +70,7 @@ theorem conj_mem_rootSet_of_gate (h : Hyp G D) (hc : RootClosure D) (hs : Specia
         rw [show b * c = c * b from hbc.eq]; group] at this) htcT
   have h4tc : orderOf (x * (t * c * t⁻¹)) = 4 := by
     have h' : orderOf (t * x * t⁻¹ * (t * c * t⁻¹)) = 4 := by
-      rw [show t * x * t⁻¹ * (t * c * t⁻¹) = t * (x * c) * t⁻¹ by group, orderOf_conj_eq]
+      rw [show t * x * t⁻¹ * (t * c * t⁻¹) = t * (x * c) * t⁻¹ by group, Monster.GMS.orderOf_conj_aux]
       exact h4
     exact (orderOf_mul_eq_four_iff_of_mem_rootSet hD hx htx htcD).1 h'
   exact hU hb hx hbx hoddbx hcD hbc hbcD h4 htcD htc1 htc2 h4tc
@@ -105,7 +107,7 @@ theorem opposite_conj_self (hD : IsRootInvolutionSet D) {k z : G} (hk : k ∈ D)
   have hw2 : k * z * k⁻¹ * (k * z * k⁻¹) = 1 := by
     rw [show k * z * k⁻¹ * (k * z * k⁻¹) = k * (z * z) * k⁻¹ by group, hD.mul_self_eq_one hz,
       mul_one, mul_inv_cancel]
-  have h2 := (commute_iff_mul_sq_eq_one hw2 (hD.mul_self_eq_one hz)).1 hc
+  have h2 := (commute_iff_sq_eq_one hw2 (hD.mul_self_eq_one hz)).1 hc
   rw [e, ← pow_mul] at h2
   have hdvd := orderOf_dvd_of_pow_eq_one h2
   have h1 : orderOf (k * z) = 1 := by
@@ -232,7 +234,7 @@ theorem reflect (h : Hyp G D) (hc : RootClosure D) (hs : SpecialClosure D)
     have h4c : orderOf (p (j + 3) * (μ * p (j + 2) * μ⁻¹)) = 4 := by
       have h' : orderOf (μ * p j * μ⁻¹ * (μ * p (j + 2) * μ⁻¹)) = 4 := by
         rw [show μ * p j * μ⁻¹ * (μ * p (j + 2) * μ⁻¹) = μ * (p j * p (j + 2)) * μ⁻¹ by group,
-          orderOf_conj_eq]
+          Monster.GMS.orderOf_conj_aux]
         exact h4b
       exact (orderOf_mul_eq_four_iff_of_mem_rootSet hD (hP.mem _) hμ2 hcD).1 h'
     exact hU (hP.mem j) (hP.mem (j + 3)) hopp hodd (hP.mem (j + 1)) (hP.comm j) (hP.mul_mem j) h4a

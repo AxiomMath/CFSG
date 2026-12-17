@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.RootCenterAutomorphismUnitaryDihedral
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Open.LocalVocabulary_6
 
 public noncomputable section
 
@@ -17,7 +20,7 @@ variable {K : Type} [Field K] [Finite K] (J : HermitianForm 3 K)
 include hcard hfixed in
 theorem card_unitaryRootCenter : Nat.card (unitaryRootCenter J hJ) = 2 ^ f := by
   have : CharP K 2 := charP_two_of_card f hcard
-  rw [Subgroup.card_map_of_injective (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ),
+  rw [Subgroup.card_map_of_injective (BenderSuzuki.Converse.hUPSU_injective J hJ),
     card_ker_firstCoord J hfixed]
 
 include hcard hfixed in
@@ -51,7 +54,7 @@ theorem card_le_of_fst_mem_fixed {R₀ : Subgroup (ProjectiveSpecialUnitaryMatri
     have h2' : hermitianUnipotentPSU J hJ (zf x * (w (zf x).1.1)⁻¹) =
         hermitianUnipotentPSU J hJ (zf y * (w (zf y).1.1)⁻¹) := congrArg Subtype.val h2
     rw [h1'] at h2'
-    have h3 := mul_right_cancel (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ h2')
+    have h3 := mul_right_cancel (BenderSuzuki.Converse.hUPSU_injective J hJ h2')
     exact Subtype.ext (by rw [← hzf x, ← hzf y, h3])
   calc Nat.card R₀ ≤ Nat.card ({x : K // J.conj x = x} × unitaryRootCenter J hJ) :=
         Nat.card_le_card_of_injective F hF
@@ -93,7 +96,7 @@ theorem sq_mem_conj_center {γ : MulAut (ProjectiveSpecialUnitaryMatrixGroup J)}
     have hsq' : (MulAut.conj r * diagAut J hJ c) ^ 2 =
         MulAut.conj (r * diagAut J hJ c r) * diagAut J hJ (c * c) *
           barAut J hJ ^ ((0 : Fin 2) : ℕ) := by
-      rw [Fin.val_zero, pow_zero, mul_one, map_mul, ← mul_conj_mul_inv, diagAut_mul, pow_two]
+      rw [Fin.val_zero, pow_zero, mul_one, map_mul, ← Fischer.mul_conj_mul_inv, diagAut_mul, pow_two]
       group
     have e : MulAut.conj u * diagAut J hJ 1 * barAut J hJ ^ ((0 : Fin 2) : ℕ) =
         MulAut.conj (r * diagAut J hJ c r) * diagAut J hJ (c * c) *
@@ -133,7 +136,7 @@ theorem sq_mem_conj_center {γ : MulAut (ProjectiveSpecialUnitaryMatrixGroup J)}
       exact Subgroup.mem_map_of_mem _ hr
     have hγ' : δd⁻¹ * (MulAut.conj r * diagAut J hJ c * τ) * δd = MulAut.conj r' * τ := by
       have e1 : δd⁻¹ * MulAut.conj r * δd = MulAut.conj r' := by
-        rw [← mul_conj_mul_inv δd⁻¹ r, inv_inv]
+        rw [← Fischer.mul_conj_mul_inv δd⁻¹ r, inv_inv]
       have e2 : δd⁻¹ * diagAut J hJ c * (τ * δd) = τ := by
         rw [barAut_mul_diagAut, ← diagAut_inv, ← diagAut_mul, ← mul_assoc, ← diagAut_mul, ← hd]
         rw [show d⁻¹ * (d * d) * d⁻¹ = 1 by group, diagAut_one, one_mul]
@@ -144,13 +147,13 @@ theorem sq_mem_conj_center {γ : MulAut (ProjectiveSpecialUnitaryMatrixGroup J)}
       rw [← (barAut_mem_rootCenterAut J hJ).1]
       exact Subgroup.mem_map_of_mem _ hr'R
     have hsq2 : (MulAut.conj r' * τ) ^ 2 = MulAut.conj (r' * τ r') := by
-      rw [map_mul, ← mul_conj_mul_inv τ r', pow_two, hτinv]
+      rw [map_mul, ← Fischer.mul_conj_mul_inv τ r', pow_two, hτinv]
       calc MulAut.conj r' * τ * (MulAut.conj r' * τ)
           = MulAut.conj r' * (τ * MulAut.conj r' * τ) * 1 := by group
         _ = MulAut.conj r' * (τ * MulAut.conj r' * τ) * (τ * τ) := by rw [hτ2]
         _ = MulAut.conj r' * (τ * MulAut.conj r' * τ) := by rw [hτ2, mul_one]
     have hδu : δd⁻¹ u = u := (Subgroup.inv_mem _ (diagAut_mem_rootCenterAut J hJ d)).2 u hu
-    have e1 := mul_conj_mul_inv δd⁻¹ u
+    have e1 := Fischer.mul_conj_mul_inv δd⁻¹ u
     rw [inv_inv, hδu] at e1
     have hconjsq : (MulAut.conj r' * τ) ^ 2 = MulAut.conj u := by
       rw [← hγ', show (δd⁻¹ * (MulAut.conj r * diagAut J hJ c * τ) * δd) ^ 2 =
@@ -205,7 +208,7 @@ theorem fix_eq_conj_center {R₀ : Subgroup (ProjectiveSpecialUnitaryMatrixGroup
       intro z hz
       obtain ⟨w, hw, hw1⟩ := exists_conj_diag_bar_apply J hJ y c ε z
       rw [hfix _ hz] at hw
-      rw [← hw1, CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ hw]
+      rw [← hw1, BenderSuzuki.Converse.hUPSU_injective J hJ hw]
     have hc0 : J.conj ((c : Kˣ) : K) ≠ 0 := (map_ne_zero _).2 (Units.ne_zero _)
     have hεc : ε = 0 ∧ c = 1 := by
       fin_cases ε
@@ -248,7 +251,7 @@ theorem fix_eq_conj_center {R₀ : Subgroup (ProjectiveSpecialUnitaryMatrixGroup
     have hcomm := hfix _ hz
     rw [conj_hermitianUnipotentPSU] at hcomm
     have hyz : y * z = z * y := by
-      have := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ hcomm
+      have := BenderSuzuki.Converse.hUPSU_injective J hJ hcomm
       calc y * z = y * z * y⁻¹ * y := by group
         _ = z * y := by rw [this]
     have hc := congrArg (fun x : hermitianUnipotentCoord J => x.1.2)
@@ -267,7 +270,7 @@ include hcard in
 theorem unitaryRootCenter_isElementaryAbelian :
     IsElementaryAbelian 2 (unitaryRootCenter J hJ) := by
   have : CharP K 2 := charP_two_of_card f hcard
-  refine isElementaryAbelian_of_isElemAbelian ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, ?_⟩
+  refine LieType.SeitzGeneration.QuasiHigh.isElementaryAbelian_of_isElemAbelian ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, ?_⟩
   · obtain ⟨_, ⟨z, hz, rfl⟩⟩ := x
     obtain ⟨_, ⟨w, -, rfl⟩⟩ := y
     change hermitianUnipotentPSU J hJ z * hermitianUnipotentPSU J hJ w =

@@ -27,7 +27,7 @@ theorem comm_mem_L {t l : G} (ht : t ∈ T) (hl : l ∈ L) : l * t * l⁻¹ * t�
 theorem v_le_L : V ≤ L := by
   obtain ⟨-, -, hLTV, -, -⟩ := C.hMod G T L V C.hyp.hyp C.hyp.fsu
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := le_sup_left.trans hLTV
-  have hVT : V ≤ T := v_le_fsuU.trans ((le_conjClosure _ _).trans C.sL_le_T)
+  have hVT : V ≤ T := L1447.V_le_U.trans ((le_conjClosure _ _).trans C.sL_le_T)
   obtain ⟨x, hxL1, -, -, hxV⟩ := C.exists_x3
   have hxL : x ∈ L := (L32NSet14.Setting.L1_le.trans inf_le_left) hxL1
   obtain ⟨v, hv, hxv⟩ : ∃ v ∈ V, x * v * x⁻¹ * v⁻¹ ≠ 1 := by

@@ -18,19 +18,6 @@ open CFSG.Assembly
 open Matrix
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
-private theorem elu_charP_two {K : Type} [Field K] [Finite K] {m : ℕ}
-    (hK : Nat.card K = 2 ^ m) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, hpchar, n, hpprime, hcard⟩ := FiniteField.card' K
-  have h2 : Nat.card K = p ^ (n : ℕ) := by
-    rw [Nat.card_eq_fintype_card]
-    exact hcard
-  have h1 : p ^ (n : ℕ) = 2 ^ m := by rw [← h2, hK]
-  have hdvd : p ∣ 2 ^ m := h1 ▸ dvd_pow_self p n.pos.ne'
-  have hp2 : p = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hpprime Nat.prime_two).mp (hpprime.dvd_of_dvd_pow hdvd)
-  rwa [hp2] at hpchar
-
 private theorem elu_projEmbedAt_of_ker (d : ℕ) {G R S : Type} [Group G] [Group R] [Group S]
     (f : G →* MulAut S) (Z : Subgroup G) [Z.Normal] (I : Set (MulAut R))
     (F : MulAut R ≃* MulAut S) (hI : ∀ φ ∈ I, F φ ∈ Set.range f)
@@ -60,7 +47,7 @@ private theorem elu_linearProjEmbed (d m : ℕ) (hd : 2 ≤ d) (K : Type) [Field
     [Finite K] (hK : Nat.card K = 2 ^ m) :
     GGClassicalProjEmbedAt d (LargeEvenProj (LargeEvenSLGroup (Fin d) K))
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)) Set.univ) := by
-  have hchar : CharP K 2 := elu_charP_two hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hG : (conjAut d K).ker = Subgroup.center (GL (Fin d) K) := by
     refine le_antisymm ?_ ?_
     · intro A hA
@@ -150,7 +137,7 @@ private theorem elu_unitaryProjEmbed (d n : ℕ) (hd : 3 ≤ d) (hdq : (d, 2 ^ n
     · exact hn
   have hK2 : Nat.card K = 2 ^ (2 * n) := by
     rw [hK, ← pow_mul, Nat.mul_comm]
-  have hchar : CharP K 2 := elu_charP_two hK2
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK2
   let h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 n K :=
     TableBU.unitaryFieldData_of_card hK hn
   let H := LargeEvenSUGroup (Fin d) K (2 ^ n)

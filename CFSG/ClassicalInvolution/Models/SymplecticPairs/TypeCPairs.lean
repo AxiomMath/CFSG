@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLevi
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCShortRoot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,7 +56,7 @@ theorem shortGroupNeg_eq_conj_left (hij : i ≠ j)
   have h1 := commutator_planeTorusCent_neg hij ha'
   rw [inv_inv] at h1
   rw [← h1, ← commutator_leviCent hij ha, Subgroup.map_commutator]
-  have := map_conj_inf_centralizer (suppGroup (coords i ∪ coords j)) planeWeyl_mem_left
+  have := map_conj_inf_centralizer_of_mem (suppGroup (coords i ∪ coords j)) planeWeyl_mem_left
     (planeTorusElt K i j a a)
   rw [conj_planeWeyl_planeTorusElt_left hij a a] at this
   unfold leviCent
@@ -111,8 +114,8 @@ theorem IsLeviPair.exists_linearBlockStandardPair_map {X Y : Type} [Group X] [Gr
     apply hθ
     rw [map_mul, map_mul]
     exact Subgroup.mem_center_iff.1 hx' (θ y)
-  · rw [map_conj_one, ← hS, Subgroup.map_map]
-  · rw [map_conj_one, ← hT, Subgroup.map_map]
+  · rw [conjg_one, ← hS, Subgroup.map_map]
+  · rw [conjg_one, ← hT, Subgroup.map_map]
 
 theorem isLeviPair_shortBlock (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) :
     IsLeviPair K (shortBlock K hij).range (shortBlock K hjk).range := by
@@ -172,22 +175,12 @@ end LinearPairs
 
 section SymplecticPairs
 
-theorem map_conj_eq_of_mem {G : Type*} [Group G] {H : Subgroup G} {w : G} (hw : w ∈ H) :
-    H.map (MulAut.conj w).toMonoidHom = H := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact mul_mem (mul_mem hw hy) (inv_mem hw)
-  · intro hx
-    exact ⟨w⁻¹ * x * w, mul_mem (mul_mem (inv_mem hw) hx) hw, by group⟩
-
 theorem symplecticBlockStandardPair_shortGroupNeg (hij : i ≠ j) :
     SymplecticBlockStandardPair K ((longBlock K n j).range ⊔ shortGroupNeg K hij)
       (longBlock K n j).range (shortGroupNeg K hij) := by
   have h := symplecticBlockStandardPair_conj (K := K) hij (planeWeyl K n j)
   have hw : planeWeyl K n j ∈ (longBlock K n j).range := ⟨weylMat K, rfl⟩
-  rw [Subgroup.map_sup, map_conj_eq_of_mem hw] at h
+  rw [Subgroup.map_sup, Quasithin.H13.L14411.map_conj_of_mem hw] at h
   exact h
 
 theorem exists_symplecticBlockStandardPair_short (hij : i ≠ j) {S : Subgroup (StatedSp n K)}
@@ -202,16 +195,6 @@ end SymplecticPairs
 section Restrict
 
 variable {X : Type} [Group X]
-
-theorem map_codRestrict_eq {G : Type*} [Group G] (θ : G →* X) (J : Subgroup X) (hJ : ∀ g, θ g ∈ J)
-    (A : Subgroup G) : A.map (θ.codRestrict J hJ) = (A.map θ).subgroupOf J := by
-  ext x
-  simp only [Subgroup.mem_map, MonoidHom.codRestrict_apply, Subgroup.mem_subgroupOf]
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨a, ha, rfl⟩
-  · rintro ⟨a, ha, h⟩
-    exact ⟨a, ha, Subtype.ext h⟩
 
 theorem linearBlockStandardPair_subgroupOf {W U V J : Subgroup X} (hW : W ≤ J)
     (h : LinearBlockStandardPair K W U V) :

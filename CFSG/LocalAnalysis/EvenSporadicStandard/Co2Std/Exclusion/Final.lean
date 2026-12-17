@@ -118,14 +118,14 @@ private theorem WHyp.exists_sylow_data (h : WHyp G L A T z t W W₁ W₂)
   have hzS : z ∈ S := by
     rw [hSdef]
     exact Subgroup.mem_map.mpr
-      ⟨⟨z, hWzH (mem_sup_right (mem_zpowers z))⟩,
-        hS'le (Subgroup.mem_subgroupOf.mpr (mem_sup_right (mem_zpowers z))), rfl⟩
+      ⟨⟨z, hWzH (Subgroup.mem_sup_right (mem_zpowers z))⟩,
+        hS'le (Subgroup.mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_zpowers z))), rfl⟩
   have hWS : W ≤ S := by
     intro w hw
     rw [hSdef]
     exact Subgroup.mem_map.mpr
-      ⟨⟨w, hWzH (mem_sup_left hw)⟩,
-        hS'le (Subgroup.mem_subgroupOf.mpr (mem_sup_left hw)), rfl⟩
+      ⟨⟨w, hWzH (Subgroup.mem_sup_left hw)⟩,
+        hS'le (Subgroup.mem_subgroupOf.mpr (Subgroup.mem_sup_left hw)), rfl⟩
   set φ : ↥H →* ↥(XW W) := (toXW W).comp (Subgroup.inclusion hHN) with hφdef
   have hφ_range : φ.range = (P : Subgroup ↥(XW W)) := by
     ext x

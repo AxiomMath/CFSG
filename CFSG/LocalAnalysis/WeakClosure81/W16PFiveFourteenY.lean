@@ -16,12 +16,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {M V₀ V U S H : Subgroup G} {g : G} {X T : Subgroup G}
 
-private theorem w16_y_kerIn_top_eq_normalCore {Γ : Type*} [Group Γ] (K : Subgroup Γ) :
-    CFSG.Quasithin.kerIn K ⊤ = K.normalCore := by
-  ext x
-  simp only [CFSG.Quasithin.kerIn, Subgroup.mem_mk, Subgroup.mem_top, forall_true_left,
-    Subgroup.normalCore]
-
 theorem Hyp167.inf_kerMOf_eq (hB : Asc80ThmB) (hS : Std15 G)
     (hX : Hyp167 M V₀ V U S H g X T)
     (hA : 2 < (conjSubgroup V g ⊓ kerMOf M X).relIndex (conjSubgroup V g))
@@ -53,7 +47,7 @@ theorem Hyp167.inf_kerMOf_eq (hB : Asc80ThmB) (hS : Std15 G)
     have haY : a ∈ Y := kerMOf_le_group M Y haKer
     have haX : a ∈ X := hYX haY
     have haA : a ∈ conjSubgroup V g := hDA haD
-    obtain ⟨y, hyY, hyM⟩ := IsConcreteLE.not_le_iff_exists.1 hYM
+    obtain ⟨y, hyY, hyM⟩ := not_le_iff_exists_mem_notMem.1 hYM
     have hyX : y ∈ X := hYX hyY
     have hconj : y⁻¹ * a * y ∈ kerMOf M Y := by
       simpa using conj_mem_kerMOf (Y.inv_mem hyY) haKer
@@ -201,7 +195,7 @@ theorem Hyp167.setting12Two_of_min (hB : Asc80ThmB) (hS : Std15 G)
       type := by
         have e : (↥Y ⧸ (M.subgroupOf Y).normalCore) ≃* (↥Y ⧸ kerIn (M.subgroupOf Y) ⊤) :=
           QuotientGroup.quotientMulEquivOfEq
-            (w16_y_kerIn_top_eq_normalCore (M.subgroupOf Y)).symm
+            (QuasithinUnique.Setup.Layer.Actor.kerIn_top_eq_normalCore (M.subgroupOf Y)).symm
         rcases htype with ht | ht
         · exact Or.inl (isPSL_congr e ht)
         · exact Or.inr (isSz_congr e ht)

@@ -2,6 +2,7 @@ module
 
 import CFSG.Quasithin.EmptyFaithful.SzN15Nat
 public import CFSG.Quasithin.EmptyFaithful.S146zUC2NT
+import CFSG.Shared.Quasithin.Background.B4Models_3
 
 public section
 
@@ -22,7 +23,7 @@ theorem eq_of_natAct_eq {K : Type} [Field K] [Finite K] {m : ℕ} (hK : Nat.card
   have hkB : h'⁻¹ * h ∈ B := B.mul_mem (B.inv_mem hh') hh
   have hkθ : natAct (StatedSL 2 K) (h'⁻¹ * h) θ = θ := by
     rw [SzN15.natAct_mul', hθh, SzN15.natAct_inv']
-  have hle := card_natAct_fixed_le (h'⁻¹ * h) hk1
+  have hle := R3c23.card_fixed_le_field (h'⁻¹ * h) hk1
   let i : ↥(fixNat B) →
       {x : Multiplicative (Fin 2 → K) // natAct (StatedSL 2 K) (h'⁻¹ * h) x = x} :=
     fun y => ⟨y.1, y.2 _ hkB⟩

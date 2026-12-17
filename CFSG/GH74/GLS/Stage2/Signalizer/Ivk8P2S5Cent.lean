@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P2S5Comm
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915Lem96
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -17,20 +20,11 @@ section Cent
 
 variable {G : Type} [Group G]
 
-theorem z_mem_normalizer_of_comm [Finite G] {Y : Subgroup G} {z : G} (h : ⁅Y, zpowers z⁆ = Y) :
-    z ∈ normalizer (Y : Set G) := by
-  have := le_normalizer_commutator (H := zpowers z) (K := Y) (Subgroup.mem_zpowers z)
-  rwa [Subgroup.commutator_comm, h] at this
-
-theorem mul_self_eq_one_of_orderOf {z : G} (h : orderOf z = 2) : z * z = 1 := by
-  have : z ^ 2 = 1 := orderOf_dvd_iff_pow_eq_one.1 (dvd_of_eq h)
-  simpa [pow_two] using this
-
 theorem commutator_zpowers_le_of {H K : Subgroup G} {z : G} (hz2 : z * z = 1)
     (h : ∀ c ∈ H, ⁅c, z⁆ ∈ K) : ⁅H, zpowers z⁆ ≤ K := by
   refine Subgroup.commutator_le.2 fun c hc y hy => ?_
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  rcases zpow_one_or_self_of_mul_self hz2 n with h1 | h1
+  rcases zpow_eq_one_or_eq hz2 n with h1 | h1
   · rw [h1]
     simp
   · rw [h1]
@@ -118,14 +112,6 @@ theorem exists_centralizing_of_relIndex [Finite G] {J Z K D : Subgroup G} {p : �
   have := hp.two_le
   nlinarith
 
-theorem commutator_zpowers_eq_bot_of_le {H : Subgroup G} {z : G}
-    (h : H ≤ centralizer ({z} : Set G)) : ⁅H, zpowers z⁆ = ⊥ := by
-  rw [eq_bot_iff]
-  refine Subgroup.commutator_le.2 fun x hx y hy => ?_
-  have hc : Commute x z := Subgroup.mem_centralizer_singleton_iff.1 (h hx)
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  exact Subgroup.mem_bot.2 ((commutatorElement_eq_one_iff_commute).2 (hc.zpow_right n))
-
 theorem not_le_of_mem_XfamR {z : G} {M V Y : Subgroup G} (hMz : M = centralizer {z})
     (hY : Y ∈ XfamR z M V) : ¬ Y ≤ M := by
   intro hYM
@@ -173,12 +159,6 @@ theorem le_normalizer_Em (X : Subgroup G) : X ≤ normalizer ((Em X : Subgroup G
   fun g hg => by
     refine mem_normalizer_of_cj_eq ?_
     rw [← Em_cj, cj_self_of_mem hg]
-
-omit [Finite G] in
-theorem mem_normalizer_sup {b : G} {A B : Subgroup G} (hA : b ∈ normalizer (A : Set G))
-    (hB : b ∈ normalizer (B : Set G)) : b ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_cj_eq ?_
-  rw [cj_sup, cj_eq_of_mem_normalizer hA, cj_eq_of_mem_normalizer hB]
 
 theorem cj_XdR (M : Subgroup G) (a d : G) : cj a (XdR M d) = XdR M (a * d * a⁻¹) := by
   unfold XdR

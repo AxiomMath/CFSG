@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.VolII31Orbit
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -94,11 +95,11 @@ theorem abstract_I31 {P : Subgroup X} (hP : IsPGroup 2 P) {C : Subgroup X}
     rw [← hnc]
     apply le_antisymm
     · refine Subgroup.map_le_iff_le_comap.mpr (iSup₂_le fun g hg => ?_)
-      rw [← Subgroup.map_le_iff_le_comap, map_conjugate, ← hLbπ]
+      rw [← Subgroup.map_le_iff_le_comap, H13.NQRigid.map_conjugate_hom, ← hLbπ]
       exact le_iSup₂_of_le (π g) hg le_rfl
     · refine iSup₂_le fun y hy => ?_
       obtain ⟨g, rfl⟩ := hπ y
-      rw [hLbπ, ← map_conjugate]
+      rw [hLbπ, ← H13.NQRigid.map_conjugate_hom]
       exact Subgroup.map_mono (le_iSup₂_of_le g hy le_rfl)
   have hKb2 : TwoComponents.IsTwoComponent Kb :=
     TwoLayerTransport.ordinary_isTwoComponent_of_corefree hcore Kb hKb
@@ -107,16 +108,16 @@ theorem abstract_I31 {P : Subgroup X} (hP : IsPGroup 2 P) {C : Subgroup X}
       TwoComponents.IsTwoComponent (CFSG.conjugate J₀ g) := fun J₀ g h =>
     (TwoComponentTransport.equiv_iff (MulAut.conj g⁻¹) J₀).mpr h
   have hJpmap : ∀ g : X, (CFSG.conjugate J g).map π = CFSG.conjugate Kb (π g) := fun g => by
-    rw [map_conjugate, hJmap]
+    rw [H13.NQRigid.map_conjugate_hom, hJmap]
   have hNJ : ∀ p : X, ∀ g ∈ oddLayerOf X,
       g ∈ Subgroup.normalizer (CFSG.conjugate J p : Set X) := by
     intro p g hg
-    rw [← BenderBranch.conjugate_eq_iff_mem_normalizer]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
     refine OddKernelTwoComponents.lift_unique π hπ hker _ _
       (hconjTwo _ g (hconjTwo J p hJ)) (hconjTwo J p hJ) ?_
-    rw [map_conjugate π (CFSG.conjugate J p) g, hJpmap]
-    exact BenderBranch.conjugate_eq_iff_mem_normalizer.mpr
-      (layer_le_normalizer (isComponentOf_conjugate hKb (π p)) hg)
+    rw [H13.NQRigid.map_conjugate_hom π (CFSG.conjugate J p) g, hJpmap]
+    exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr
+      (ClassicalInvolution.layer_le_normalizer_of_isComponentOf (isComponentOf_conjugate hKb (π p)) hg)
   have hNA : ∀ g ∈ oddLayerOf X, g ∈ Subgroup.normalizer (orbitSubP P J : Set X) :=
     fun g hg => mem_normalizer_iSup fun p => mem_normalizer_iSup fun _ => hNJ p g hg
   have hAN : orbitSubP P J ≤ oddLayerOf X := by
@@ -142,7 +143,7 @@ theorem abstract_I31 {P : Subgroup X} (hP : IsPGroup 2 P) {C : Subgroup X}
   have hres : TwoResidual.subgroup ↥L = ⊤ :=
     ((TwoComponentTransport.subgroupOf_iff L C hLC).mp hL).2.1
   have hLA : L ≤ orbitSubP P J :=
-    le_of_residual_eq_top_of_map_le π hπ hker L _ hres hAsub (by rw [hAmap, ← hLbπ]; exact hLbA)
+    GH74.GLS.TwoThin.le_of_map_le_of_residual π hπ hker L _ hres hAsub (by rw [hAmap, ← hLbπ]; exact hLbA)
   have hKA : normalClosureLayer L ≤ orbitSubP P J :=
     iSup₂_le fun g hg => conjugate_le_of_mem_normalizer hLA (hNA g hg)
   have hKconj : ∀ z ∈ oddLayerOf X,
@@ -153,7 +154,7 @@ theorem abstract_I31 {P : Subgroup X} (hP : IsPGroup 2 P) {C : Subgroup X}
     refine iSup_le fun g => ?_
     rw [conjugate_iSup]
     refine iSup_le fun hg => ?_
-    rw [BenderBranch.conjugate_conjugate]
+    rw [H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact le_iSup₂_of_le (g * z) (Subgroup.mul_mem _ hg hz) le_rfl
   have hKsub : CFSG.Open.IsSubnormal (normalClosureLayer L) ⊤ :=
     isSubnormal_of_le_normal (hKA.trans hAN) (le_normalizer_of_conjugate_le hKconj)
@@ -191,7 +192,7 @@ theorem abstract_I31_component {P : Subgroup X} (hP : IsPGroup 2 P) {C : Subgrou
   obtain ⟨J, hJ, hKJ⟩ := abstract_I31 hP hC hLC hL
   have hLK : L ≤ normalClosureLayer L := by
     unfold normalClosureLayer
-    exact le_iSup₂_of_le (1 : X) (Subgroup.one_mem _) (BenderBranch.conjugate_one L).ge
+    exact le_iSup₂_of_le (1 : X) (Subgroup.one_mem _) (LiteratureLocal.conjugate_one' L).ge
   have hKO : normalClosureLayer L ≤ Subgroup.centralizer (𝒪(X) : Set X) :=
     iSup₂_le fun g _ => conjugate_le_of_mem_normalizer hLO
       (Subgroup.le_normalizer_of_normal (K := ⊤) (Subgroup.mem_top g))
@@ -262,7 +263,7 @@ theorem as_I_3_1_one_two {H P L : Subgroup G} (hPH : P ≤ H) (hP : IsPGroup 2 P
     refine iSup_le fun p => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hp => ?_
-    rw [map_conjugate]
+    rw [H13.NQRigid.map_conjugate_hom]
     exact le_iSup₂_of_le (f := fun (p : G) (_ : p ∈ P) => CFSG.conjugate (J.map H.subtype) p)
       (H.subtype p) hp le_rfl
 

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThre
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsSetup
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsPairs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsRank
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,14 +18,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator
 section Diag
 
 variable {K : Type} [Field K]
-
-theorem scalar_eq_diagUnits (c : Kˣ) :
-    Matrix.GeneralLinearGroup.scalar (Fin 3) c = diagUnits c c c := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, coe_diagUnits]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
 
 theorem modNine_of_cube {π : Bool} {r : ℕ} (h : ModThree π (r ^ 3)) : ModNine π (r ^ 3) := by
   have h9 : r ^ 3 % 9 = (r % 9) ^ 3 % 9 := Nat.pow_mod r 3 9
@@ -87,7 +81,7 @@ theorem IsLiftAt.commute_conjBy_diag (M : LModel L π p f K ν) {x : X} {y : GL 
   have hyz : y = g * diagUnits a b c * g⁻¹ * z⁻¹ := by
     rw [← hy]
     group
-  have hc := diagUnits_commute a b c a' b' c'
+  have hc := RankThree.PartTwo.Sec12.KS128Move.diagUnits_comm a b c a' b' c'
   have hz' := commute_of_mem_statedScalars (inv_mem hz)
   rw [hyz]
   calc g * diagUnits a b c * g⁻¹ * z⁻¹ * (g * diagUnits a' b' c' * g⁻¹)
@@ -140,7 +134,7 @@ theorem LModel.three_le_of_isFieldAt [L.Normal] (M : LModel L π p f K ν) {x : 
   · exact frobGL_cycThree σ
   · refine frobGL_scalar_of_pow_three hx.order ?_
     have h3 := (mem_slPi_iff M.hπ).1 hD
-    rw [det_scalar] at h3
+    rw [det_scalar_val] at h3
     exact h3.2
 
 theorem LModel.three_le_of_mem_centralizer (M : LModel L π p f K ν) {x : X}
@@ -282,7 +276,7 @@ theorem LModel.false_of_cover_inner (h : T29Setup X L x) (M : LModel L π p f K 
     have : IsCyclic ↥(E'.subgroupOf ((P : Subgroup X) ⊓ L)) := Subgroup.isCyclic _
     have : IsCyclic ↥E' := isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hE'P).toMonoidHom
       (Subgroup.subgroupOfEquivOfLe hE'P).surjective
-    have h3 : Nat.card E' ≤ 3 := card_le_three_of_isCyclic (fun w => by
+    have h3 : Nat.card E' ≤ 3 := Quasithin.card_le_three_OrbI151c (fun w => by
       obtain ⟨_, ⟨e, he, rfl⟩⟩ := w
       apply Subtype.ext
       simp only [SubgroupClass.coe_pow, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.C134Case4KappaM
 public import CFSG.Quasithin.Vol2.Ch3Sec3Case4CountTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -53,7 +56,7 @@ theorem case4CorrA1Twist_holdsW :
     · exact h1
     · exact absurd (by simpa using h1) ht₀S
   have hTS : t₀ ∈ Subgroup.normalizer (S : Set G) := by
-    refine OperatorJH.mem_normalizer_of_conj_mem_of fun s hs => ?_
+    refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     rcases hdich _ (T.mul_mem (T.mul_mem ht₀ (hST hs)) (T.inv_mem ht₀)) with h1 | h1
     · exact h1
     · exfalso
@@ -82,7 +85,7 @@ theorem case4CorrA1Twist_holdsW :
     intro y hy hy7 hy1
     have hyP : y ∈ Subgroup.normalizer (P₁ : Set G) := hY₁P hy
     have hyQ : y ∈ Subgroup.normalizer (Q₁ : Set G) :=
-      C134Case4Kappa.mem_normalizer_commutator hyP (Subgroup.le_normalizer hy)
+      mem_normalizer_commutator_of_mem hyP (Subgroup.le_normalizer hy)
     have hQP : Q₁ ≤ P₁ := by
       rw [hQ₁, c134Q, Subgroup.commutator_le]
       intro p hp z hz
@@ -92,7 +95,7 @@ theorem case4CorrA1Twist_holdsW :
       rw [e]
       exact P₁.mul_mem hp ((Subgroup.mem_normalizer_iff.mp (hY₁P hz) _).mp (P₁.inv_mem hp))
     have hPQ : P₁ ≤ Subgroup.normalizer (Q₁ : Set G) := fun p hp =>
-      C134Case4Kappa.mem_normalizer_commutator (Subgroup.le_normalizer hp)
+      mem_normalizer_commutator_of_mem (Subgroup.le_normalizer hp)
         ((hP₁le.trans (sup_le Subgroup.le_normalizer (hR.le_normalizer_Y {1}))) hp)
     have hfix : Fixes y Q₁ P₁ := by
       intro p hp
@@ -199,7 +202,7 @@ theorem case4CorrA1Twist_holdsW :
   have hAL : A ⊓ L ≤ pCoreOf 2 L := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right (fun l hl => ?_)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_inf_left
-    exact OperatorJH.mem_normalizer_inf_of (hLTA (Subgroup.mem_sup_left hl))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLTA (Subgroup.mem_sup_left hl))
       (Subgroup.le_normalizer hl)
   have hQO : Q₁ ⊓ pCoreOf 2 L = Q₁ :=
     inf_eq_left.mpr fun q hq => hAL ⟨hPA (hQP hq), hQL hq⟩

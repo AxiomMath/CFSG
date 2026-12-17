@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.PartTwo.Sec12.ONanKS128Diag
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,19 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec12.Hering129G
 
 open CFSG.RankThree.PartTwo.Sec4 CFSG.RankThree.PartTwo.Sec12.KS128Move Matrix
 open CFSG.Assembly.LowTwoRank (StatedScalars)
-
-theorem exists_unit_orderOf_nine {K : Type} [Field K] [Finite K] (h9 : 9 ∣ Nat.card Kˣ) :
-    ∃ μ : Kˣ, orderOf μ = 9 := by
-  have := Fintype.ofFinite K
-  classical
-  have h9' : 9 ∣ Fintype.card Kˣ := by
-    rw [← Nat.card_eq_fintype_card]; exact h9
-  have hc := IsCyclic.card_orderOf_eq_totient h9'
-  have hpos : 0 < (Finset.univ.filter fun a : Kˣ => orderOf a = 9).card := by
-    rw [hc]
-    exact Nat.totient_pos.mpr (by norm_num)
-  obtain ⟨a, ha⟩ := Finset.card_pos.mp hpos
-  exact ⟨a, (Finset.mem_filter.mp ha).2⟩
 
 section Involution
 
@@ -105,7 +93,7 @@ theorem exists_data_slPi (hK : PiField π p f K) (h9 : 9 ∣ qSubPi π (p ^ f)) 
       rw [this]
       exact Dvd.dvd.mul_right h9 _
     · exact h9
-  obtain ⟨μ, hμ⟩ := exists_unit_orderOf_nine h9K
+  obtain ⟨μ, hμ⟩ := Sec15.Liebeck159.exists_orderOf_nine h9K
   have hμ9 : μ ^ 9 = 1 := by rw [← hμ]; exact pow_orderOf_eq_one μ
   have hμN : μ ∈ rootsOfUnity (qSubPi π (p ^ f)) K := by
     rw [mem_rootsOfUnity]
@@ -126,7 +114,7 @@ theorem exists_data_slPi (hK : PiField π p f K) (h9 : 9 ∣ qSubPi π (p ^ f)) 
   have hinv : (ω * ω)⁻¹ = ω := inv_eq_of_mul_eq_one_right hωωω
   have hz : (torusHom (ω, ω) : GL (Fin 3) K) = GeneralLinearGroup.scalar (Fin 3) ω := by
     change diagUnits ω ω (ω * ω)⁻¹ = _
-    rw [hinv, scalar_eq_diagUnits]
+    rw [hinv, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits]
   have hσ : (torusHom (ω, ω⁻¹) : GL (Fin 3) K) = diagUnits ω ω⁻¹ 1 := by
     change diagUnits ω ω⁻¹ (ω * ω⁻¹)⁻¹ = _
     rw [mul_inv_cancel, inv_one]

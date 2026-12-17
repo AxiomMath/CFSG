@@ -58,7 +58,7 @@ theorem subnormal_monotone {G : Type*} [Group G] [Finite G]
   apply le_sSup
   refine ⟨TwoComponentTransport.of_subnormal_subgroup subgroup hsubnormal component hbad.1, ?_⟩
   intro hquasisimple
-  exact hbad.2 (Components.quasisimple_of_equiv
+  exact hbad.2 (Open.IsQuasisimple.of_mulEquiv
     (component.equivMapOfInjective subgroup.subtype subgroup.subtype_injective) hquasisimple)
 
 theorem bad_eq_bot_iff {G : Type*} [Group G] [Finite G] :
@@ -86,6 +86,6 @@ theorem bad_eq_bot_of_subnormal_join {G : Type*} [Group G] [Finite G]
     hcomponent subgroups hsubnormal hle
   have hlocal := TwoComponentTransport.of_overgroup hcomponent hcontained
   have hquasisimple := (bad_eq_bot_iff.mp (hbad containing hcontaining)) _ hlocal
-  exact Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hcontained).symm hquasisimple
+  exact Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hcontained).symm hquasisimple
 
 end CFSG.ComponentClassification.BadComponentDetection

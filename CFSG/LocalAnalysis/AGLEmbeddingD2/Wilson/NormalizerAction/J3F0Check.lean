@@ -8,24 +8,6 @@ namespace CFSG.AGLEmbeddingD2.Wilson.NormalizerAction
 
 open Matrix
 
-private theorem all_of_chunks {α : Type*} (l : List α) (d : α) (f : α → Bool) (m K : ℕ)
-    (hm : 0 < m) (hlen : l.length ≤ m * K)
-    (h : ∀ k < K, (List.range' (m * k) m).all (fun i => f (l.getD i d)) = true) :
-    l.all f = true := by
-  rw [List.all_eq_true]
-  intro x hx
-  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hx
-  have hk : i / m < K := Nat.div_lt_of_lt_mul (lt_of_lt_of_le hi hlen)
-  have hmem : i ∈ List.range' (m * (i / m)) m := by
-    rw [List.mem_range'_1]
-    have h1 := Nat.div_add_mod i m
-    have h2 := Nat.mod_lt i hm
-    generalize m * (i / m) = q at h1 ⊢
-    generalize i % m = r at h1 h2
-    omega
-  have := List.all_eq_true.1 (h (i / m) hk) i hmem
-  rwa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some] at this
-
 private theorem matS_length_le : matS.length ≤ 12 * 6 := by
   decide +kernel
 

@@ -17,7 +17,7 @@ theorem exists_ringEquiv_eq_pow_two_pow {k : Type} [Field k] [Finite k] [CharP k
     {θ : k →+* k} (hθ : ∀ c, θ c = c ^ (2 ^ n)) :
     ∃ σ : k ≃+* k, σ.toRingHom = θ := by
   refine ⟨iterateFrobeniusEquiv k 2 n, RingHom.ext fun c => ?_⟩
-  rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, iterateFrobeniusEquiv_def, hθ c]
+  rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, iterateFrobeniusEquiv_def, hθ c]
 
 theorem exists_surjective_fixedGroup_twistedE6RootGroup {k : Type} [Field k] [Finite k]
     [CharP k 2] {n : ℕ} (hn : 1 ≤ n) (θ : k →+* k) (hk : Nat.card k = (2 ^ n) ^ 2)

@@ -3,16 +3,13 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.PairPOEmbed
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.PairPOSplit
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.PairPOBlock
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
 namespace CFSG.OddStandard.HigherRank.F3
 
 open Subgroup CFSG CFSG.Open
-
-theorem two_ne_zero_of_natCard_eq_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3) :
-    (2 : K) ≠ 0 :=
-  CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card K (by rw [hK]; decide)
 
 theorem hasPOmegaMember_of_lieModel_pomegaOdd {Q : Type} [Group Q] [IsSimpleGroup Q] {n : ℕ}
     (hn : 4 ≤ n) (h : CFSG.Blueprint.LieModel Q .POmegaOdd n 3 1) : HasPOmegaMember Q := by
@@ -22,7 +19,7 @@ theorem hasPOmegaMember_of_lieModel_pomegaOdd {Q : Type} [Group Q] [IsSimpleGrou
   have : IsSimpleGroup (StatedProj (StatedOmega (StatedQuadOdd (m + 4) K))) :=
     MulEquiv.isSimpleGroup e.symm
   exact HasPOmegaMember.of_mulEquiv e.symm (hasPOmegaMember_statedProj_of_split
-    (two_ne_zero_of_natCard_eq_three hK3) (poSplitD m Unit) (pullQ_poSplitOdd m)
+    (two_ne_zero_of_card_three hK3) (poSplitD m Unit) (pullQ_poSplitOdd m)
     (neg_one_mem_statedOmega_quadPlus_four hK3) (pomegaBlock_statedOmega_quadPlus_four hK3))
 
 theorem hasPOmegaMember_of_lieModel_pomegaPlus {Q : Type} [Group Q] [IsSimpleGroup Q] {n : ℕ}
@@ -34,7 +31,7 @@ theorem hasPOmegaMember_of_lieModel_pomegaPlus {Q : Type} [Group Q] [IsSimpleGro
     MulEquiv.isSimpleGroup e.symm
   have : Nonempty (Fin m ⊕ Fin m) := ⟨Sum.inl ⟨0, by omega⟩⟩
   exact HasPOmegaMember.of_mulEquiv e.symm (hasPOmegaMember_statedProj_of_split
-    (two_ne_zero_of_natCard_eq_three hK3) (poSplitPlus m) (pullQ_poSplitPlus m)
+    (two_ne_zero_of_card_three hK3) (poSplitPlus m) (pullQ_poSplitPlus m)
     (neg_one_mem_statedOmega_quadPlus_four hK3) (pomegaBlock_statedOmega_quadPlus_four hK3))
 
 theorem hasPOmegaMember_of_lieModel_pomegaMinus {Q : Type} [Group Q] [IsSimpleGroup Q] {n : ℕ}
@@ -45,7 +42,7 @@ theorem hasPOmegaMember_of_lieModel_pomegaMinus {Q : Type} [Group Q] [IsSimpleGr
   have : IsSimpleGroup (StatedProj (StatedOmega (StatedQuadMinus (m + 5) K b c))) :=
     MulEquiv.isSimpleGroup e.symm
   exact HasPOmegaMember.of_mulEquiv e.symm (hasPOmegaMember_statedProj_of_split
-    (two_ne_zero_of_natCard_eq_three hK3) (poSplitMinus m) (pullQ_poSplitMinus m b c)
+    (two_ne_zero_of_card_three hK3) (poSplitMinus m) (pullQ_poSplitMinus m b c)
     (neg_one_mem_statedOmega_quadPlus_four hK3) (pomegaBlock_statedOmega_quadPlus_four hK3))
 
 theorem hasPOmegaMember_of_lieModel_pomega {Q : Type} [Group Q] [IsSimpleGroup Q]

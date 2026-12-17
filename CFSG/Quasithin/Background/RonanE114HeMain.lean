@@ -48,7 +48,7 @@ section Native
         rw [hZeq]
         simp [memberOrTop, h]
     card_Y := He.he_member_card hHe
-    card_J := He.he_card
+    card_J := KD.HeDc.he_card
     le_iff := He.he_Y_le_iff hHe
     o2_ne_bot := by
       intro j hj
@@ -110,7 +110,7 @@ theorem nParam_eq_one_of_isHe
       (e₀.trans CFSG.Sporadic.He.heEquivJ) hTs hFT) ?_
   refine Vol2.Ch11.SecE3.one_le_nParam_of_not_odd
     (not_odd_of_two_dvd_card (H := CFSG.generalizedFitting G) ?_)
-  rw [Nat.card_congr (e₀.trans CFSG.Sporadic.He.heEquivJ).toEquiv, He.he_card]
+  rw [Nat.card_congr (e₀.trans CFSG.Sporadic.He.heEquivJ).toEquiv, KD.HeDc.he_card]
   exact dvd_mul_of_dvd_left (dvd_pow_self 2 (by norm_num)) _
 
 end Main

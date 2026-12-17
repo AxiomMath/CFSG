@@ -6,6 +6,9 @@ import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Fin.Parity
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -15,19 +18,16 @@ open Matrix
 
 attribute [local instance] Classical.propDecidable
 
-private theorem isUnit_two_zmod {N : ℕ} (hN : Odd N) : IsUnit (2 : ZMod N) := by
-  rw [show (2 : ZMod N) = ((2 : ℕ) : ZMod N) by norm_num, ZMod.isUnit_iff_coprime 2 N]
-  exact Nat.coprime_two_left.mpr hN
 private theorem two_mul_ne_zero {N : ℕ} (hN3 : 3 ≤ N) (hN : Odd N) {b : ZMod N} (hb : IsUnit b) : (2
     : ZMod N) * b ≠ 0 := by
   have : Fact (1 < N) := ⟨by omega⟩
-  exact ((isUnit_two_zmod hN).mul hb).ne_zero
+  exact ((two_isUnit hN).mul hb).ne_zero
 private theorem four_mul_ne_zero {N : ℕ} (hN3 : 3 ≤ N) (hN : Odd N) {b : ZMod N} (hb : IsUnit b) :
     (4 : ZMod N) * b ≠ 0 := by
   have : Fact (1 < N) := ⟨by omega⟩
   have h : (4 : ZMod N) * b = ((2 : ZMod N) * 2) * b := by norm_num
   rw [h]
-  exact ((isUnit_two_zmod hN).mul (isUnit_two_zmod hN)).mul hb |>.ne_zero
+  exact ((two_isUnit hN).mul (two_isUnit hN)).mul hb |>.ne_zero
 private theorem three_mul_ne_pm {N : ℕ} (hN3 : 3 ≤ N) (hN : Odd N) {b : ZMod N} (hb : IsUnit b) : (3
     : ZMod N) * b ≠ b ∧ (3 : ZMod N) * b ≠ -b := by
   constructor
@@ -58,8 +58,6 @@ private theorem sign_mul_ne_zero {N : ℕ} {b : ZMod N} (hb : b ≠ 0) {t : ℤ}
 private theorem mul_sign_ne_zero {N : ℕ} {b : ZMod N} (hb : b ≠ 0) {t : ℤ} (ht : t = 1 ∨ t = -1) : b
     * (t : ZMod N) ≠ 0 := by
   rcases ht with rfl | rfl <;> simpa using hb
-private theorem neg_sign {t : ℤ} (ht : t = 1 ∨ t = -1) : -t = 1 ∨ -t = -1 := by
-  rcases ht with rfl | rfl <;> norm_num
 private theorem not_isVWt_of_two {N : ℕ} {b : ZMod N} (hb : b ≠ 0)
     {x : Fin 4 → ZMod N} {r₁ r₂ : Fin 4} (h₁₂ : r₁ ≠ r₂) (h₁ : x r₁ ≠ 0)
     (h₂ : x r₂ ≠ 0) : ¬ IsVWt b x :=
@@ -1134,19 +1132,6 @@ private theorem coord_constraint {N : ℕ} (hN3 : 3 ≤ N) (hN : Odd N) {b : ZMo
   rcases h with h | h
   · exact h3.1 (by linear_combination h)
   · exact h3.2 (by linear_combination h)
-private theorem fin4_cover {p q r t : Fin 4} (hpq : p ≠ q) (hpr : p ≠ r) (hpt : p ≠ t) (hqr : q ≠ r)
-    (hqt : q ≠ t) (hrt : r ≠ t) : ∀ k : Fin 4, k = p ∨ k = q ∨ k = r ∨ k = t := by
-  have hcov : ({p, q, r, t} : Finset (Fin 4)) = Finset.univ := by
-    apply Finset.eq_univ_of_card
-    rw [Finset.card_insert_of_notMem (by simp [hpq, hpr, hpt]),
-      Finset.card_insert_of_notMem (by simp [hqr, hqt]),
-      Finset.card_insert_of_notMem (by simp [hrt]), Finset.card_singleton]
-    norm_num
-  intro k
-  have hk : k ∈ ({p, q, r, t} : Finset (Fin 4)) := by
-    rw [hcov]
-    exact Finset.mem_univ k
-  simpa using hk
 private theorem negCount_four {N : ℕ} {b : ZMod N} {a : Fin 4 → ZMod N} {p q r t : Fin 4} (hpq : p ≠
     q) (hpr : p ≠ r) (hpt : p ≠ t) (hqr : q ≠ r) (hqt : q ≠ t) (hrt : r ≠ t) : negCount b a = (if a
     p = -b then 1 else 0) + (if a q = -b then 1 else 0) + (if a r = -b then 1 else 0) + (if a t = -b
@@ -1226,7 +1211,7 @@ private theorem sClass_tri_disjoint {N : ℕ} [NeZero N] (hN3 : 3 ≤ N) (hN : O
     rwa [add_two_smul_castW_apply, Pi.add_apply, hγeq, hβeq,
       root_apply_of_ne (Ne.symm hpt) (Ne.symm hqt), root_apply_right hrt, zero_add] at h
   funext k
-  rcases fin4_cover hpq hpr hpt hqr hqt hrt k with hk | hk | hk | hk
+  rcases eq_of_four hpq hpr hpt hqr hqt hrt k with hk | hk | hk | hk
   · subst k
     have hsum : (γ + β) p = u := by
       simp [Pi.add_apply, hγeq, hβp, hpq]
@@ -1435,7 +1420,7 @@ private theorem sPair_isSWt {N : ℕ} {b : ZMod N} {p q r t : Fin 4} {x y z w : 
         rw [sPair_r (Ne.symm hkp) (Ne.symm hkq)]
         exact hz
       · have hkt : k = t := by
-          rcases fin4_cover hpq hpr (Ne.symm htp) hqr (Ne.symm htq) (Ne.symm htr) k with
+          rcases eq_of_four hpq hpr (Ne.symm htp) hqr (Ne.symm htq) (Ne.symm htr) k with
             h | h | h | h
           · exact absurd h hkp
           · exact absurd h hkq
@@ -1468,7 +1453,7 @@ private theorem sClass_two_mem_eq_pair {N : ℕ} [NeZero N] (hN : Odd N) {b : ZM
     (Finset.univ.filter fun k => a k ≠ sPair p q r x y b w₁ k) = {r, t}) : a = sPair p q r x y (-b)
     w₂ := by
   funext k
-  rcases fin4_cover hpq hpr hpt hqr hqt hrt k with hk | hk | hk | hk
+  rcases eq_of_four hpq hpr hpt hqr hqt hrt k with hk | hk | hk | hk
   · rw [hk, hap, hx', sPair_p]
   · rw [hk, haq, sPair_q hpq x y (-b) w₂, hy']
   · rw [hk]
@@ -1505,7 +1490,7 @@ private theorem sClass_two_mem_diff {N : ℕ} [NeZero N] (hN3 : 3 ≤ N) (hN : O
     rw [Finset.mem_filter] at hk
     by_contra h
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at h
-    rcases fin4_cover hpq hpr hpt hqr hqt hrt k with hk' | hk' | hk' | hk'
+    rcases eq_of_four hpq hpr hpt hqr hqt hrt k with hk' | hk' | hk' | hk'
     · rw [hk'] at hk
       exact hk.2 (by rw [hap, ha₁_p])
     · rw [hk'] at hk
@@ -2106,7 +2091,7 @@ private theorem sClass_raise_edge {N : ℕ} [NeZero N] (hN3 : 3 ≤ N) (hN : Odd
       hp hq hr ht hdot
 private theorem sWt_isSmallClass {N : ℕ} [NeZero N] (hN3 : 3 ≤ N) (hN : Odd N) {b : ZMod N} (hb :
     IsUnit b) {e : ℕ} (he : e < 2) : IsSmallClass N (2 * b) (sClass N b e) := by
-  refine ⟨hN3, hN, (isUnit_two_zmod hN).mul hb, sClass_card_eq hN3 hN hb he, ?_, ?_, ?_,
+  refine ⟨hN3, hN, (two_isUnit hN).mul hb, sClass_card_eq hN3 hN hb he, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro a ha
     exact sClass_neg_mem hN3 hN hb ha

@@ -7,6 +7,11 @@ public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
 public import CFSG.LocalAnalysis.ComponentClassification.GSYard02Basic
 public import Certificates.Data.CFSGNative.GSYard02Spin
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Hom.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 @[expose] public section
 
@@ -157,7 +162,7 @@ theorem isKleinFour_closure_pair {G : Type*} [Group G] {a b : G} (ha : a * a = 1
 theorem exists_pair_of_isKleinFour {G : Type*} [Group G] (Y : Subgroup G) (hY : IsKleinFour Y) :
     ∃ a b : G, a ∈ Y ∧ b ∈ Y ∧ a * a = 1 ∧ b * b = 1 ∧ a * b = b * a ∧ a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b ∧
       Y = Subgroup.closure {a, b} := by
-  have hY2 : ∀ x ∈ Y, x ^ 2 = 1 := fun x hx => FooteLit.sq_eq_one_of_isKleinFour hY hx
+  have hY2 : ∀ x ∈ Y, x ^ 2 = 1 := fun x hx => kleinFour_sq hY hx
   have hsq : ∀ x ∈ Y, x * x = 1 := fun x hx => by
     have h := hY2 x hx
     rwa [sq] at h
@@ -370,15 +375,6 @@ theorem finite_E (hm : 6 ≤ m) : Finite (E (m + 2)) := by
   have e := QuotientGroup.quotientKerEquivOfSurjective (psi (m := m)) hψ
   have : Finite (E (m + 2) ⧸ (psi (m := m)).ker) := Finite.of_equiv _ e.toEquiv.symm
   exact Finite.of_equiv _ (Subgroup.groupEquivQuotientProdSubgroup (s := (psi (m := m)).ker)).symm
-
-theorem alternatingGroup_nonabelian {n : ℕ} (hn : 4 ≤ n) :
-    ∃ a b : alternatingGroup (Fin n), a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsMulCommutative (alternatingGroup (Fin n)) := ⟨⟨fun a b => hcon a b⟩⟩
-  have h := (alternatingGroup.isMulCommutative_iff_card_le_three (α := Fin n)).mp this
-  simp at h
-  omega
 
 noncomputable def quotCenter_iso (hm : 6 ≤ m) :
     E (m + 2) ⧸ center (E (m + 2)) ≃* alternatingGroup (Fin (m + 2)) :=
@@ -724,26 +720,6 @@ theorem thetaE_val {Γ : ℕ → Matrix (Fin N) (Fin N) ℚ} {n : ℕ} (h : Gamm
     ((thetaE h x : (Matrix (Fin N) (Fin N) ℚ)ˣ) : Matrix (Fin N) (Fin N) ℚ) =
       cliffHom h ((((x : H n) : monomial n) : (Cl n)ˣ) : Cl n) := rfl
 
-theorem comm_mul_central_left {G : Type*} [Group G] {a b z : G} (hz : z ∈ Subgroup.center G) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have h : z * b = b * z := (Subgroup.mem_center_iff.mp hz b).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem comm_mul_central_right {G : Type*} [Group G] {a b z : G} (hz : z ∈ Subgroup.center G) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have h : z * a⁻¹ = a⁻¹ * z := (Subgroup.mem_center_iff.mp hz a⁻¹).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem comm_central {G : Type*} [Group G] {n₁ n₂ k₁ k₂ : G} (hk₁ : k₁ ∈ Subgroup.center G)
-    (hk₂ : k₂ ∈ Subgroup.center G) : ⁅n₁ * k₁, n₂ * k₂⁆ = ⁅n₁, n₂⁆ := by
-  rw [comm_mul_central_left hk₁, comm_mul_central_right hk₂]
-
 theorem thetaE_injective (hm : 6 ≤ m) {Γ : ℕ → Matrix (Fin N) (Fin N) ℚ} (h : GammaRel Γ (m + 2))
     (hN : 0 < N) : Function.Injective (thetaE h) := by
   rw [injective_iff_map_eq_one]
@@ -785,7 +761,7 @@ theorem thetaE_injective (hm : 6 ≤ m) {Γ : ℕ → Matrix (Fin N) (Fin N) ℚ
       intro a b
       obtain ⟨k₁, hk₁, n₁, hn₁, rfl⟩ := hdec a
       obtain ⟨k₂, hk₂, n₂, hn₂, rfl⟩ := hdec b
-      rw [comm_central hk₁ hk₂]
+      rw [commutatorElement_mul_center hk₁ hk₂]
       exact θ.ker.mul_mem (θ.ker.mul_mem (θ.ker.mul_mem hn₁ hn₂) (θ.ker.inv_mem hn₁)) (θ.ker.inv_mem hn₂)
     have hcommE : commutator (E (m + 2)) ≤ θ.ker := by
       rw [commutator_def, Subgroup.commutator_le]
@@ -1003,12 +979,6 @@ theorem gensE_map (h : GammaRel Γ n) (ps : List (Wd × Wd))
     simp only [Function.comp_apply]
     exact thetaM_liftE h p.2 p.1 (hps p hp).2 (hps p hp).1
 
-theorem getD_map_one {G K : Type*} [Monoid G] [Monoid K] (f : G →* K) (l : List G) (i : ℕ) :
-    (l.map f).getD i 1 = f (l.getD i 1) := by
-  by_cases hi : i < l.length
-  · simp [List.getD_eq_getElem?_getD, hi]
-  · simp [List.getD_eq_getElem?_getD, hi, map_one]
-
 theorem map_treeAux {G K : Type*} [Monoid G] [Monoid K] (f : G →* K) (gs : List G)
     (tr : List (ℕ × ℕ)) : ∀ acc : List G,
       (CoverAltGroup.treeAux gs acc tr).map f = CoverAltGroup.treeAux (gs.map f) (acc.map f) tr := by
@@ -1020,7 +990,7 @@ theorem map_treeAux {G K : Type*} [Monoid G] [Monoid K] (f : G →* K) (gs : Lis
     simp only [CoverAltGroup.treeAux]
     rw [ih]
     congr 1
-    simp only [List.map_append, List.map_cons, List.map_nil, map_mul, getD_map_one]
+    simp only [List.map_append, List.map_cons, List.map_nil, map_mul, getD_map_hom]
 
 theorem treeTab_map {G K : Type*} [Monoid G] [Monoid K] (f : G →* K) (gs : List G)
     (tr : List (ℕ × ℕ)) :
@@ -1492,7 +1462,7 @@ theorem klein_joined {G : Type} [Group G] [Finite G] (S0 : Subgroup G) (T : List
     ∀ E F : Subgroup G, IsKleinFour E → E ≤ S0 → IsKleinFour F → F ≤ S0 →
       Relation.ReflTransGen (CommFourAdj G) E F := by
   have hxm : ∀ i, f (T.getD i 1) = TM.getD i 1 := fun i => by
-    rw [← hTM, getD_map_one]
+    rw [← hTM, getD_map_hom]
   have hTlen : T.length = TM.length := by rw [← hTM, List.length_map]
   obtain ⟨Kc, hKc⟩ : ∃ Kc : ℕ → Subgroup G, ∀ idx, Kc idx =
       Subgroup.closure ({T.getD (klP idx) 1, T.getD (klQ idx) 1} : Set G) :=

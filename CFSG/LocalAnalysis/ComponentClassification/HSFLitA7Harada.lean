@@ -235,3 +235,23 @@ theorem gen4_of_range_le (hH : HaradaInput) (hK : Nat.card A.K = 2) (hψ : ∀ g
 end A7Data
 
 end CFSG.ComponentClassification.HSFLit
+
+end
+
+namespace CFSG.ComponentClassification.HSFLit.L2Data
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem _root_.CFSG.ComponentClassification.HSFLit.ElemAbelianTwo.map_conj {V : Subgroup X}
+    (hV : ElemAbelianTwo V) (h : X) : ElemAbelianTwo (V.map (MulAut.conj h).toMonoidHom) := by
+  refine ⟨?_, ?_⟩
+  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
+    simp only [MulEquiv.coe_toMonoidHom]
+    rw [← map_mul, ← map_mul, hV.comm a ha b hb]
+  · rintro _ ⟨a, ha, rfl⟩
+    simp only [MulEquiv.coe_toMonoidHom]
+    rw [← map_pow, hV.sq_eq_one a ha, map_one]
+
+end CFSG.ComponentClassification.HSFLit.L2Data

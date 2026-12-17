@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Y2LAutDer
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7NIn
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.OddStandard.HigherRank.G2Three.Sec2
 open Subgroup Matrix CFSG.Open CFSG.LocalAnalysis.SteinbergBV.ThreeInvolutions
 
 variable {X : Type} [Group X]
-
-theorem y2l_finite_mulAut [Finite X] : Finite (MulAut X) :=
-  Finite.of_injective (fun α : MulAut X => (α : X → X)) fun _ _ h => MulEquiv.ext (congrFun h)
-
-theorem y2l_inn_normal : ((MulAut.conj : X →* MulAut X).range).Normal := by
-  constructor
-  rintro _ ⟨y, rfl⟩ α
-  refine ⟨α y, ?_⟩
-  ext z
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 variable {M : Subgroup X} [M.Normal]
 
@@ -54,7 +45,7 @@ theorem y2l_card_inn_fix_ge [Finite X] (eM : M ≃* (Fin 3 → Multiplicative (Z
     (hx : ∀ l, MulAut.conjNormal (x l) = y2l_psiAut eM (![T01, pGL] l)) :
     8 ≤ Nat.card
       ↥((MulAut.conj : X →* MulAut X).range ⊓ fixingSubgroup (MulAut X) (M : Set X)) := by
-  have : Finite (MulAut X) := y2l_finite_mulAut
+  have : Finite (MulAut X) := ggIE_finite_mulAut
   have hinj : Function.Injective ((MulAut.conj : X →* MulAut X).comp M.subtype) := by
     rw [injective_iff_map_eq_one]
     intro m hm
@@ -116,8 +107,8 @@ theorem y2l_index_inn_le [Finite X] (eM : M ≃* (Fin 3 → Multiplicative (ZMod
     fin_cases l
     · exact ha
     · exact hb
-  have : Finite (MulAut X) := y2l_finite_mulAut
-  have := y2l_inn_normal (X := X)
+  have : Finite (MulAut X) := ggIE_finite_mulAut
+  have := conj_range_normal (D := X)
   have h16 := y2l_card_fix_le eM hC hx
   have h8 := y2l_card_inn_fix_ge eM hC hx
   have hI : (MulAut.conj : X →* MulAut X).range.index =
@@ -150,7 +141,7 @@ theorem aut29Idx_holds : YamadaG23.Aut29Idx := by
       rwa [MulAut.conj_apply] at this⟩
   have hidx : (pCoreOf 2 (⊤ : Subgroup X)).index = 168 := by
     rw [← Subgroup.relIndex_top_right]
-    exact (Nat.card_congr eQ.toEquiv).trans y2l_card_GL
+    exact (Nat.card_congr eQ.toEquiv).trans card_GL_three_two
   exact y2l_index_inn_le eM hC hidx hchar
 
 end CFSG.OddStandard.HigherRank.G2Three.Sec2

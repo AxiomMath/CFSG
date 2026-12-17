@@ -195,3 +195,25 @@ theorem muImg_relabel (σ : P ≃ P) (hperp : ∀ p q, M.perp (σ p) (σ q) ↔ 
 end LocalPoints
 
 end CFSG.Fischer
+
+end
+
+namespace CFSG.Fischer.Classification
+open CFSG.Blueprint.Fischer
+open CFSG.Fischer
+variable {X : Type} [Group X] {E : Set X} {P : Type} {M : LocalModel P}
+
+public theorem _root_.CFSG.Fischer.LocalPoints.muSet_eq_of_muImg_eq {d : X} (L : LocalPoints M E d) {c c' : X}
+    (h : L.muImg c = L.muImg c') : muSet E d c = muSet E d c' := by
+  ext s
+  constructor
+  · intro hs
+    have := (L.χ_mem_muImg_iff ⟨s, hs.1⟩).2 hs
+    rw [h] at this
+    exact (L.χ_mem_muImg_iff ⟨s, hs.1⟩).1 this
+  · intro hs
+    have := (L.χ_mem_muImg_iff ⟨s, hs.1⟩).2 hs
+    rw [← h] at this
+    exact (L.χ_mem_muImg_iff ⟨s, hs.1⟩).1 this
+
+end CFSG.Fischer.Classification

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Inputs
 public import CFSG.Quasithin.Vol2.Ch3Sec3KGSylow
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,32 +38,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner inner_normal)
       (∀ y ∈ Subgroup.normalizer (P : Set S), d y * y⁻¹ ∈ P) → r = 7 ∧ d ∈ innAut S
 
 variable {S : Type} [Group S]
-
-theorem conj_injective (hS : IsSimpleGroup S) (hna : ∃ a b : S, a * b ≠ b * a) :
-    Function.Injective (MulAut.conj : S →* MulAut S) := by
-  have := hS
-  have hZ : Subgroup.center S = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-    · exact h
-    · obtain ⟨a, b, hab⟩ := hna
-      have ha : a ∈ Subgroup.center S := h ▸ Subgroup.mem_top a
-      exact absurd (Subgroup.mem_center_iff.1 ha b).symm hab
-  intro g h hgh
-  have hc : h⁻¹ * g ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have hy : g * y * g⁻¹ = h * y * h⁻¹ := by
-      simpa only [MulAut.conj_apply] using DFunLike.congr_fun hgh y
-    calc y * (h⁻¹ * g) = h⁻¹ * (h * y * h⁻¹) * g := by group
-      _ = h⁻¹ * (g * y * g⁻¹) * g := by rw [hy]
-      _ = h⁻¹ * g * y := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
-
-theorem mul_conj_mul_inv (d : MulAut S) (x : S) :
-    d * MulAut.conj x * d⁻¹ = MulAut.conj (d x) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
 
 theorem relIndex_conj_range_sup_dvd (d : MulAut S) :
     (MulAut.conj : S →* MulAut S).range.relIndex
@@ -122,7 +98,7 @@ theorem false_of_autOddNormCent [Finite S] (hS : IsSimpleGroup S)
     (hna : ∃ a b : S, a * b ≠ b * a) (hN : AutOddNormCent S) {P : Subgroup S}
     (hP : IsSylowTwoOf P ⊤) {d : MulAut S} {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
     (hd : orderOf d = r) (hdP : P.map d.toMonoidHom = P) (hx : ∃ x ∈ P, d x ≠ x) : False := by
-  have hinj := conj_injective hS hna
+  have hinj := conj_injective_of_isSimpleGroup hS hna
   obtain ⟨x, hxP, hdx⟩ := hx
   have hodd : Odd (orderOf d) := by
     rw [hd]

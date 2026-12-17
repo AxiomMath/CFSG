@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.Bender.OddComplement
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -50,7 +52,7 @@ theorem BenderCore.eq_one_of_commute_cartan [Finite K] (h : BenderCore q i 1 P t
 theorem BenderCore.centralizer_cartan_eq [Finite K] (h : BenderCore q i 1 P t) (hP : IsPGroup 2 P)
     {x : K} (hx : x ∈ cartan P t) (hx1 : x ≠ 1) :
     centralizer ({x} : Set K) = cartan P t := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_self h.sq_eq_one
+  have hti : t⁻¹ = t := inv_eq_of_sq h.sq_eq_one
   have hxinv : t * x * t = x⁻¹ := by
     have hxc : x ∈ ⁅cartan P t, Subgroup.zpowers t⁆ := by
       rw [← h.cartan_eq_commutator rfl]
@@ -176,7 +178,7 @@ theorem BenderCore.exists_mul_of_mem_borel [Finite K] {e : ℕ} (h : BenderCore 
 theorem BenderCore.normalizer_cartan_le [Finite K] (h : BenderCore q i 1 P t) (hP : IsPGroup 2 P)
     {x : K} (hx : x ∈ cartan P t) (hx1 : x ≠ 1) {g : K}
     (hg : g ∈ normalizer (cartan P t : Set K)) : g ∈ cartan P t ∨ g * t ∈ cartan P t := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_self h.sq_eq_one
+  have hti : t⁻¹ = t := inv_eq_of_sq h.sq_eq_one
   have hDP : ∀ y : K, y ∈ cartan P t → y ∈ P → y = 1 := by
     intro y hyD hyP
     have : y ∈ P ⊓ cartan P t := ⟨hyP, hyD⟩
@@ -288,7 +290,7 @@ theorem BenderCore.exists_conj_cartan_of_odd [Finite K] {e : ℕ} (h : BenderCor
 theorem BenderCore.card_normalizer_cartan [Finite K] (h : BenderCore q i 1 P t) (hP : IsPGroup 2 P)
     {x : K} (hx : x ∈ cartan P t) (hx1 : x ≠ 1) :
     Nat.card (normalizer (cartan P t : Set K)) = 2 * Nat.card (cartan P t) := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_self h.sq_eq_one
+  have hti : t⁻¹ = t := inv_eq_of_sq h.sq_eq_one
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have htt : t * t = 1 := h.sq_eq_one
   have ht1 : t ≠ 1 := by
@@ -338,7 +340,7 @@ theorem BenderCore.card_normalizer_cartan [Finite K] (h : BenderCore q i 1 P t) 
           one_mul]
       rw [this] at hyD
       exact htD hyD
-  rw [hsub, card_sup_eq_mul_of_le_normalizer (Subgroup.zpowers_le.mpr htN) hDt]
+  rw [hsub, LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot (Subgroup.zpowers_le.mpr htN) hDt]
   rw [Nat.card_zpowers, hord]
   ring
 

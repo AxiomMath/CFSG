@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Holt.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,7 +29,7 @@ theorem fusionStronglyEmbedded_stabilizer_of_forall_existsUnique {G : Type*} [Gr
     have hmem : g * t * g⁻¹ ∈ stabilizer G (g • δ₀) := by
       rw [mem_stabilizer_iff, mul_smul, mul_smul, inv_smul_smul, hδ₀]
     have hord : orderOf (⟨g * t * g⁻¹, hmem⟩ : stabilizer G (g • δ₀)) = 2 := by
-      rw [Subgroup.orderOf_mk, ← orderOf_eq_of_isConj (isConj_iff.mpr ⟨g, rfl⟩), ht]
+      rw [Subgroup.orderOf_mk, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five (isConj_iff.mpr ⟨g, rfl⟩), ht]
     exact even_iff_two_dvd.mpr (hord ▸ orderOf_dvd_natCard _)
   · rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
     intro h2

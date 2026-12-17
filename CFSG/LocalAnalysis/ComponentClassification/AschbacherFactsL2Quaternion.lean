@@ -6,58 +6,18 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2PGL
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2NormalExtension
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2
 
 open CFSG.Open CFSG.GorensteinWalter
-
-theorem card_ringEquiv_of_card {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
-    (hK : Nat.card K = p ^ f) : Nat.card (K ≃+* K) = f := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  let : Fintype K := Fintype.ofFinite K
-  have hKF : Fintype.card K = p ^ f := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have : CharP K p := charP_of_card_eq_prime_pow hKF
-  let : Algebra (ZMod p) K := ZMod.algebra K p
-  let e : (K ≃+* K) ≃ (K ≃ₐ[ZMod p] K) :=
-    { toFun := fun σ => AlgEquiv.ofRingEquiv (f := σ) (by
-        intro x
-        have h : (σ.toRingHom.comp (algebraMap (ZMod p) K) : ZMod p →+* K) =
-            algebraMap (ZMod p) K := RingHom.ext_zmod _ _
-        exact DFunLike.congr_fun h x)
-      invFun := fun σ => σ.toRingEquiv
-      left_inv := fun σ => by ext x; rfl
-      right_inv := fun σ => by ext x; rfl }
-  rw [Nat.card_congr e, IsGalois.card_aut_eq_finrank]
-  have h1 := Module.natCard_eq_pow_finrank (K := ZMod p) (V := K)
-  rw [hK, Nat.card_zmod] at h1
-  exact (Nat.pow_right_injective hp.two_le h1).symm
-
-theorem sq_eq_one_of_card_le_two {A : Type*} [Group A] [Finite A] (hA : Nat.card A ≤ 2)
-    (x : A) : x ^ 2 = 1 := by
-  have h := orderOf_dvd_natCard x
-  have hpos : 0 < Nat.card A := Nat.card_pos
-  have h' : orderOf x ∣ 2 := by
-    interval_cases hc : Nat.card A
-    · rw [Nat.dvd_one] at h
-      rw [h]
-      norm_num
-    · exact h
-  exact orderOf_dvd_iff_pow_eq_one.mp h'
-
-theorem eq_of_ne_one_of_card_le_two {A : Type*} [Group A] [Finite A] (hA : Nat.card A ≤ 2)
-    {x y : A} (hx : x ≠ 1) (hy : y ≠ 1) : x = y := by
-  classical
-  by_contra hxy
-  let _ : Fintype A := Fintype.ofFinite A
-  have hsub : ({1, x, y} : Finset A).card ≤ Fintype.card A := Finset.card_le_univ _
-  rw [Finset.card_insert_of_notMem, Finset.card_pair hxy] at hsub
-  · rw [← Nat.card_eq_fintype_card] at hsub
-    omega
-  · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm hx, Ne.symm hy⟩
 
 theorem quaternion_pair_swap {G : Type*} [Group G] {c d : G}
     (hd : d ^ 2 = c ^ 2) (hdc : d * c * d⁻¹ = c⁻¹) : c * d * c⁻¹ = d⁻¹ := by
@@ -96,17 +56,6 @@ theorem quaternion_pair_mul {G : Type*} [Group G] {c d : G} (hc4 : c ^ 4 = 1)
       _ = d⁻¹ * c⁻¹ := by rw [hdinv]
       _ = (c * d)⁻¹ := by group
 
-theorem orderOf_eq_four {G : Type*} [Group G] {x : G} (h4 : x ^ 4 = 1) (h2 : x ^ 2 ≠ 1) :
-    orderOf x = 4 := by
-  have hdvd := orderOf_dvd_of_pow_eq_one h4
-  have hle := Nat.le_of_dvd (by norm_num) hdvd
-  interval_cases h : orderOf x
-  · exact absurd (orderOf_eq_zero_iff'.mp h 4 (by norm_num)) (not_not.mpr h4)
-  · exact absurd (by rw [orderOf_eq_one_iff.mp h, one_pow]) h2
-  · exact absurd (by rw [← h]; exact pow_orderOf_eq_one x) h2
-  · omega
-  · rfl
-
 theorem pGammaL2_quaternion_centralizer {K : Type} [Field K] [Finite K]
     (hK : IsOddPrimePower (Nat.card K)) (hAut : Nat.card (K ≃+* K) ≤ 2) {c d v : PGammaL2 K}
     (hc : orderOf c = 4) (hd : d ^ 2 = c ^ 2) (hdc : d * c * d⁻¹ = c⁻¹) (hv : v ^ 2 = 1)
@@ -140,7 +89,7 @@ theorem pGammaL2_quaternion_centralizer {K : Type} [Field K] [Finite K]
       · calc v * (c * d) = c * (v * d) := by rw [← mul_assoc, hvc, mul_assoc]
           _ = c * d * v := by rw [hvd, mul_assoc]
   have hc₁2 : c₁ ^ 2 ≠ 1 := hc₁sq ▸ hc2
-  have hc₁ord : orderOf c₁ = 4 := orderOf_eq_four hc₁4 hc₁2
+  have hc₁ord : orderOf c₁ = 4 := OddStandard.SmallF3.HarrisU33.Outside.orderOf_eq_four hc₁4 hc₁2
   set g₁ := c₁.left with hg₁
   have hc₁e : c₁ = SemidirectProduct.inl g₁ := hlin c₁ hπc₁
   have hg₁ord : orderOf g₁ = 4 := by
@@ -194,22 +143,6 @@ theorem pGammaL2_quaternion_centralizer {K : Type} [Field K] [Finite K]
           rw [this]
           group
 
-theorem conjNormal_injective_of_centralizer_eq_bot {X : Type*} [Group X] (N : Subgroup X)
-    [N.Normal] (hC : Subgroup.centralizer (N : Set X) = ⊥) :
-    Function.Injective (MulAut.conjNormal (H := N) : X →* MulAut N) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxC : x ∈ Subgroup.centralizer (N : Set X) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro n hn
-    have h1 := congrArg Subtype.val (DFunLike.congr_fun hx ⟨n, hn⟩)
-    rw [MulAut.conjNormal_apply] at h1
-    change x * n * x⁻¹ = n at h1
-    calc n * x = x * n * x⁻¹ * x := by rw [h1]
-      _ = x * n := by group
-  rw [hC] at hxC
-  exact Subgroup.mem_bot.mp hxC
-
 theorem small_aut_quaternion_holds : ∀ (X : Type) [Group X] [Finite X] (N : Subgroup X),
     N.Normal → Subgroup.centralizer (N : Set X) = ⊥ → IsSmallDihedralSimple N →
     ∀ (Q : Subgroup X) (k : ℕ), 1 ≤ k → Nonempty (Q ≃* QuaternionGroup (2 ^ k)) →
@@ -248,7 +181,7 @@ theorem small_aut_quaternion_holds : ∀ (X : Type) [Group X] [Finite X] (N : Su
         ((MulAut.congr eA).toMonoidHom.comp (MulAut.conjNormal (H := N)))
       have hχ : Function.Injective χ :=
         eAut.symm.injective.comp ((MulAut.congr eA).injective.comp
-          (conjNormal_injective_of_centralizer_eq_bot N hC))
+          (conjNormal_injective_of_centralizer N hC))
       exact quaternion_not_injective_perm hk (by norm_num) (χ.comp ι) (hχ.comp hι)
     ·
       obtain ⟨⟨hp, hf, -, -, -⟩, K, _, _, hK, ⟨e⟩⟩ := hmodel
@@ -278,7 +211,7 @@ theorem small_aut_quaternion_holds : ∀ (X : Type) [Group X] [Finite X] (N : Su
         omega
       have hKodd : IsOddPrimePower (Nat.card K) := ⟨p, f, hp, hpodd, hf, hK⟩
       have hcard : 3 < Nat.card K := by rw [hK]; omega
-      have hAut : Nat.card (K ≃+* K) ≤ 2 := by rw [card_ringEquiv_of_card hp hK]; exact hf2
+      have hAut : Nat.card (K ≃+* K) ≤ 2 := by rw [card_ringEquiv_eq hp hK]; exact hf2
       have : Fact p.Prime := ⟨hp⟩
       have hsurj := pGammaL2ToMulAutPSL2_surjective K hK hKodd hcard
       let ψ := normalPSL2ToPGammaL2 N K hKodd hcard eN hsurj

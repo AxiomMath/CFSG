@@ -39,20 +39,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.SignalizerFunctorTheorem.McBride.PSL2Three
-
-theorem a4_mul_sq : ∀ x y : alternatingGroup (Fin 4), x ^ 2 = 1 → y ^ 2 = 1 → (x * y) ^ 2 = 1 := by
-  decide +kernel
-
-theorem a4_card_sq : Nat.card {x : alternatingGroup (Fin 4) // x ^ 2 = 1} = 4 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
-theorem a4_sq_or_cube : ∀ x : alternatingGroup (Fin 4), x ^ 2 = 1 ∨ x ^ 3 = 1 := by
-  decide +kernel
 
 theorem a4_comm_sq : ∀ x y : alternatingGroup (Fin 4), (x * y * x⁻¹ * y⁻¹) ^ 2 = 1 := by
   decide +kernel
@@ -71,10 +62,6 @@ theorem a4_normal_gen : ∀ n : alternatingGroup (Fin 4), n ≠ 1 → ∀ v : al
   decide +kernel
 
 theorem a4_exists_noncomm : ∃ a b : alternatingGroup (Fin 4), a * b ≠ b * a := by
-  decide +kernel
-
-theorem a4_card : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [Nat.card_eq_fintype_card]
   decide +kernel
 
 theorem a4_sign_eq_one : ∀ σ : Equiv.Perm (Fin 4),
@@ -222,7 +209,7 @@ theorem IsA4Subgroup.of_equiv (e : C ≃* alternatingGroup (Fin 4)) : IsA4Subgro
   have key : ∀ (x : Y) (hx : x ∈ C) (n : ℕ),
       (e ⟨x, hx⟩) ^ n = 1 ↔ x ^ n = 1 := fun x hx n => pow_eq_one_iff e ⟨x, hx⟩ n
   refine
-    { card := by rw [Nat.card_congr e.toEquiv]; exact a4_card
+    { card := by rw [Nat.card_congr e.toEquiv]; exact card_alternatingGroup_four
       nonabelian := ?_
       mul_sq := ?_
       card_sq := ?_
@@ -249,7 +236,7 @@ theorem IsA4Subgroup.of_equiv (e : C ≃* alternatingGroup (Fin 4)) : IsA4Subgro
         left_inv := fun x => by simp
         right_inv := fun w => by simp }
   · intro x hx
-    rcases a4_sq_or_cube (e ⟨x, hx⟩) with h | h
+    rcases alt4_pow (e ⟨x, hx⟩) with h | h
     · exact Or.inl ((key x hx 2).mp h)
     · exact Or.inr ((key x hx 3).mp h)
   · intro x hx y hy

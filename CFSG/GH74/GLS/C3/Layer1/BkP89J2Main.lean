@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.BkP89J2Quot
 public import CFSG.GH74.GLS.C3.Layer1.BkP85SpJ2
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 

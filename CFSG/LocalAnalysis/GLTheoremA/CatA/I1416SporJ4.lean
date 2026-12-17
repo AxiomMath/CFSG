@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporOrderDvd443520
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporThreeSmall
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -23,7 +24,7 @@ theorem subnormal_eq_or_le_center (hX : CFSG.Open.IsQuasisimple ↥X) {H : Subgr
   | refl => exact Or.inl rfl
   | @step H M K hHM hn hMK ih =>
     rcases ih hX with rfl | hM
-    · rcases CFSG.ASVolI.A129Aux.normal_eq_top_or_le_center hX hn with h | h
+    · rcases MovingAround.Claims139.quasisimple_normal hX hn with h | h
       · left
         apply le_antisymm hHM
         intro x hx
@@ -39,7 +40,7 @@ theorem glaPComponent_eq_of_quasisimple (hX : CFSG.Open.IsQuasisimple ↥X) {p :
   rcases subnormal_eq_or_le_center hX hI.2.1 with h | h
   · exact h
   · exfalso
-    apply CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hI
+    apply MovingAround.glaPComponent_ne_bot' hI
     have hperf := CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53Ns.glaPComponent_perfect hI
     have hcomm : ∀ a ∈ I, ∀ b ∈ I, a * b = b * a := by
       intro a ha b hb
@@ -106,12 +107,12 @@ open CFSG.Sporadic.J4Schreier
 set_option maxRecDepth 100000 in
 theorem not_prime_card_J : ¬ (Nat.card ↥J).Prime := by
   have h2 : 2 ∣ Nat.card ↥J := by
-    rw [card_J_eq]
+    rw [QT2.card_J_factored]
     exact Dvd.intro (2 ^ 20 * 3 ^ 3 * 5 * 7 * 11 ^ 3 * 23 * 29 * 31 * 37 * 43) (by ring)
   intro hpr
   rcases hpr.eq_one_or_self_of_dvd 2 h2 with h | h
   · norm_num at h
-  · rw [card_J_eq] at h
+  · rw [QT2.card_J_factored] at h
     norm_num at h
 
 set_option maxRecDepth 100000 in
@@ -119,9 +120,9 @@ theorem j4_model
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
     Finite ↥J ∧ IsSimpleGroup ↥J ∧ (∃ a c : ↥J, a * c ≠ c * a) ∧
       Nonempty (↥J ≃* (TauCeti.CFSGIndex.sporadic .J4).Group) := by
-  have hJs : IsSimpleGroup ↥J := isSimpleGroup_J j4Facts
+  have hJs : IsSimpleGroup ↥J := J4Facts.simple j4Facts
   exact ⟨inferInstance, hJs,
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥J _ inferInstance hJs
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥J _ inferInstance hJs
       not_prime_card_J,
     ⟨(seedEquiv j4Facts.mat).symm.trans (hbr .J4).some⟩⟩
 
@@ -152,19 +153,19 @@ theorem pSimple_of_glaPComponent_cE {p : ℕ} (hp : p.Prime) {I : Subgroup J}
   obtain ⟨hq, ⟨e⟩⟩ := centralizer_cE_open
   have hIC := glaPComponent_eq_of_quasisimple hq hI
   subst hIC
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J_eq]; norm_num)
-  obtain ⟨hs, -⟩ := CFSG.LocalAnalysis.GLTheoremA.KDSpor.pSimple_simple_nonab hp hI
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [QT2.card_J_factored]; norm_num)
+  obtain ⟨hs, -⟩ := LocalAnalysis.GLTheoremA.chev_pSimple_simple_nonabelian hp hI
   exact ⟨(pSimple_equiv_center_quot hq hs).symm.trans e⟩
 
 theorem pSimple_of_glaPComponent_three {p : ℕ} (hp : p.Prime) {x : J} (hx : orderOf x = 3)
     {I : Subgroup J} (hI : GLAPComponent p (centralizer ({x} : Set J)) I) :
     Nonempty (PSimple p I ≃* CFSG.Blueprint.NativeSporadic.M22) := by
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J_eq]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [QT2.card_J_factored]; norm_num)
   have hx3 : x ^ 3 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
   have hx1 : x ≠ 1 := by rintro rfl; rw [orderOf_one] at hx; norm_num at hx
   obtain ⟨g, hg⟩ := exists_conj_cE_of_orderThree x hx3 hx1
   have hI' := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp (MulAut.conj g) hI
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv, MulAut.conj_apply, hg] at hI'
+  rw [map_centralizer_singleton_eq, MulAut.conj_apply, hg] at hI'
   obtain ⟨e⟩ := pSimple_of_glaPComponent_cE hp hI'
   exact ⟨(CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv p
     (I.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective)).trans e⟩

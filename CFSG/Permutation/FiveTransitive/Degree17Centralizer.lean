@@ -32,7 +32,7 @@ theorem centralizer_card_eq_thirteen_of_not_alternating
       norm_num) (by
         rw [hcard, hgorder]
         norm_num)
-  have hgsupport : g.support.card = 13 := by
+  have hgsupport : g.supportFinset.card = 13 := by
     rw [← hgcycle.orderOf, hgorder]
   have hcentralizerPerm :
       Nat.card (Subgroup.centralizer
@@ -97,9 +97,9 @@ theorem centralizer_card_eq_thirteen_of_not_alternating
     have hsuppSubset :=
       PermCentralizer.support_le_compl_of_isCycle_of_commute_of_coprime_order
         hgcycle hcomm hcoprime
-    have hsuppCard : w.support.card ≤ 5 := by
+    have hsuppCard : w.supportFinset.card ≤ 5 := by
       calc
-        w.support.card ≤ g.supportᶜ.card :=
+        w.supportFinset.card ≤ g.supportFinsetᶜ.card :=
           Finset.card_le_card hsuppSubset
         _ = 17 - 13 := by
           rw [Finset.card_compl, hgsupport, hcard]

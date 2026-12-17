@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L123aComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,7 +21,7 @@ theorem sec123_comp' [Finite G] {t s : G} {L : Subgroup G} (h36 : Asc82Lemma36)
   have hnorm := conjugate_eq_self_of_lemma36 h36 hS
   have hLt : L ≤ centralizer ({t} : Set G) := hS.component.le
   have hJ2 : IsComponentIn (layerCent L s) (centralizer ({t, s} : Set G)) := by
-    rw [centralizer_pair_eq_inf]
+    rw [l5_centralizer_pair]
     exact IsComponentIn.of_normal_inf_centralizer hLt hnorm hJ
   have hJF : InFStar (layerCent L s) := sec123_inFStar_of_isL29 hJ.isQuasisimple hJ29
   obtain ⟨K, hK, hle⟩ := hS.lBalance t s hS.involution hs hts _ hJ2
@@ -29,7 +30,7 @@ theorem sec123_comp' [Finite G] {t s : G} {L : Subgroup G} (h36 : Asc82Lemma36)
     intro c hc
     have hc' : IsComponentIn (CFSG.conjugate K c) (centralizer ({s} : Set G)) :=
       hK.conjugate hc
-    exact sec123_mem_normalizer_of_conjugate_eq
+    exact CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
       (h63 G t L hS hH s hs _ _ hc' (hKF.conjugate c) hK hKF)
   have htN : t ∈ normalizer (K : Set G) := hN (Subgroup.mem_centralizer_singleton_iff.mpr hts)
   have hKt : CFSG.conjugate K t = K := by

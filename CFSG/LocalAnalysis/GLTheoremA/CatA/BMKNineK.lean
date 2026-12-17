@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.BMKSporDefs
 public import CFSG.HardMathSupport.Dickson.BMRows.ConcreteB
 public import CFSG.HardMathSupport.Dickson.BMRows.ConcreteM
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SporAltSporAll
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -44,7 +45,7 @@ theorem i1415NineSporSK_holds
   by_cases hCo : s = .Co1
   · exact Or.inr hCo
   exact ((nineRow_of_K CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
     CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds s hB hM hHN hCo) S he β hβ hβ1 J hJ hA).elim
 

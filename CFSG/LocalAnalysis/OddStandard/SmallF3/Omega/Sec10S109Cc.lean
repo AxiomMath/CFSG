@@ -31,7 +31,7 @@ theorem sec10C_type_i2p [Finite G] (hf : Asc82Facts10) (hb : Asc82Basic10) {t : 
   · exfalso
     have hsw := hf.factsC.sw G L hpsp z K1 K2 hctx.toSec10Z.pocket hctx.pocket1 hctx.pocket2
       hctx.ne s (hctx.central s hs) h
-    rw [sec10C_conjugate_eq_of_normalizer hn1] at hsw
+    rw [CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer hn1] at hsw
     exact hctx.ne hsw
 
 theorem sec10C_i4m_not_conj_z [Finite G] (h37 : Asc82Lemma37) (hf : Asc82Facts10)
@@ -44,13 +44,6 @@ theorem sec10C_i4m_not_conj_z [Finite G] (h37 : Asc82Lemma37) (hf : Asc82Facts10
     (by rw [hk]; exact hwt)
   rw [hk] at h1
   exact hf.factsC.lay G L hpsp w hw h1
-
-theorem sec10C_conjugate_mul (K : Subgroup G) (a b : G) :
-    CFSG.conjugate (CFSG.conjugate K a) b = CFSG.conjugate K (a * b) := by
-  ext x
-  rw [mem_conjugate_iff', mem_conjugate_iff', mem_conjugate_iff']
-  have e : a * (b * x * b⁻¹) * a⁻¹ = (a * b) * x * (a * b)⁻¹ := by group
-  rw [e]
 
 theorem sec10C_isSylow2Of_mono {S H K : Subgroup G} (h : IsSylow2Of S H) (hSK : S ≤ K)
     (hKH : K ≤ H) : IsSylow2Of S K := by

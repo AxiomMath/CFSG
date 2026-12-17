@@ -34,10 +34,6 @@ theorem not_dvd_card_comap {Z A' : Type*} [Group Z] [Group A'] [Finite Z] {p : �
     rw [Subgroup.orderOf_mk, Subgroup.orderOf_coe, hg]
   exact hk (h5 ▸ orderOf_dvd_natCard _)
 
-omit [Finite G] in
-theorem isElemAbelian_zpowers_of_pow' {A' : Type*} [Group A'] {p : ℕ} {x : A'} (hx : x ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hx
-
 namespace Decomp
 
 variable {A : Type*} [Group A] {X : Subgroup A} {r : ℕ} {W : Fin (r + 1) → Subgroup A}
@@ -138,7 +134,7 @@ theorem rB_range_le_normalizer (i11 : Input11_3) (it : InputMcLaughlinTypeFacts)
         have := pow_orderOf_eq_one x
         rw [hx] at this
         exact congrArg Subtype.val this
-      have hel := isElemAbelian_zpowers_of_pow' hxp
+      have hel := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp
       have hcard : Nat.card (Subgroup.zpowers (x : MulAut P.V)) = p ^ 1 := by
         rw [Nat.card_zpowers, Subgroup.orderOf_coe, hx, pow_one]
       exact CFSG.SectionRank.le_pRank hp1 (Subgroup.zpowers_le.2 x.2) hel hcard

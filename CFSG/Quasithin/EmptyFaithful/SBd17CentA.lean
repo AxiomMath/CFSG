@@ -45,7 +45,7 @@ theorem RestHyp.pCoreOf_le_V₁ (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : 
     have hzc : ((ψ y * y⁻¹ : ↥L) : G) ∈ centerOf L := by
       rw [r.ctx.c33.center_eq]
       exact hle ⟨hzL, hz⟩
-    exact SBd9.mem_centerOf_iff.mp hzc
+    exact C35Pf.mem_centerOf_iff.mp hzc
   have h1 : ψ = 1 := eq_one_of_central_perfect hperf ψ hcen
   have hxc : x ∈ Subgroup.centralizer (L : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -72,7 +72,7 @@ theorem RestHyp.le_normalizer_of_modO2Image_eq (r : RestHyp T Mc M V₁ V₂ Yp 
     obtain ⟨y, hy, hyx⟩ := hmem
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hyx
     have hv : (((y⁻¹ * ⟨x, hxI⟩ : ↥Hv)) : G) ∈ pCoreOf 2 Hv :=
-      (S153D.mem_pCore_iff (y⁻¹ * ⟨x, hxI⟩ : ↥Hv)).mp hyx
+      (szN4_mem_pCore_iff (y⁻¹ * ⟨x, hxI⟩ : ↥Hv)).mp hyx
     have hyL : (y : G) ∈ L := Subgroup.mem_subgroupOf.mp hy
     have hxe : x = (y : G) * (((y⁻¹ * ⟨x, hxI⟩ : ↥Hv)) : G) := by
       simp
@@ -81,7 +81,7 @@ theorem RestHyp.le_normalizer_of_modO2Image_eq (r : RestHyp T Mc M V₁ V₂ Yp 
   have hLn : (L.subgroupOf L').Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLL').mpr hL'N
   have hsub : IsSubnormal L Hv :=
-    A3.subnormal_trans (A3.subnormal_of_normal hLL' hLn) (A3.subnormal_of_normal hL'H hnorm)
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal hLL' hLn) (A3.subnormal_of_normal hL'H hnorm)
   have hLL'eq : L = L' := by
     by_contra hne
     exact not_subnormal_of_mem_cComp hL' (lt_of_le_of_ne hLL' hne)

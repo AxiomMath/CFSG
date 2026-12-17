@@ -297,7 +297,7 @@ theorem f4_exists_inner_correction_of_hlin
       ψ (xPar F (Pi.single i 1) (χ * c')) := by
     intro i
     obtain ⟨h, hh, hz⟩ := hγ (Pi.single i 1)
-      (single_mem_roots (D := f4Datum K) i)
+      (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := f4Datum K) i)
     obtain ⟨χ, hχ⟩ := hlin i h hh
     refine ⟨χ, fun c' => ?_⟩
     have hmem : xPar F (Pi.single i 1) c' ∈ D.rootGroup (Pi.single i 1) := by
@@ -308,10 +308,10 @@ theorem f4_exists_inner_correction_of_hlin
       ψ (xPar F (-Pi.single i 1) (φ c')) := by
     intro i
     obtain ⟨h, hh, hz⟩ := hγ (-Pi.single i 1)
-      (neg_single_mem_roots (D := f4Datum K) i)
+      (F4Pilot.neg_single_mem_roots (D := f4Datum K) i)
     have hN : h ∈ Subgroup.normalizer (D.rootGroup (-Pi.single i 1) : Set _) := by
       simp only [ggTorus, Subgroup.mem_iInf] at hh
-      exact hh (-Pi.single i 1) (neg_single_mem_roots (D := f4Datum K) i)
+      exact hh (-Pi.single i 1) (F4Pilot.neg_single_mem_roots (D := f4Datum K) i)
     have hmem : ∀ c', ∃ c'', xPar F (-Pi.single i 1) c'' =
         h * xPar F (-Pi.single i 1) c' * h⁻¹ := by
       intro c'

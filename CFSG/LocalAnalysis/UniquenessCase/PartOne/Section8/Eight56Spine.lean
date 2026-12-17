@@ -190,7 +190,7 @@ theorem r869_of_spine {G : Type} [Group G] [Finite G] (D : Data G)
   classical
   have : IsSimpleGroup G := D.standing.simple
   have hMtop : D.M ≠ ⊤ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top D.standing.nonab D.M D.maxLocal.1
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top D.standing.nonab D.M D.maxLocal.1
   have key : ∀ n : ℕ, ∀ L X : Subgroup G, Hyp869 D L X → Nat.card X ≤ n →
       calNOf X = {D.M} := by
     intro n
@@ -259,5 +259,30 @@ theorem r880_of_r885_of_four_le_evenRank {G : Type} [Group G] [Finite G] (D : Da
   have h3 : evenRank G = 3 := (h885 L P ⟨hL, hlist, hnot, hP⟩).2.2
   exfalso
   omega
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+public theorem g211s_zof_eq {G : Type} [Group G] (R : Subgroup G) :
+    ZOf R = (Subgroup.center ↥R).map R.subtype := by
+  ext x
+  constructor
+  · rintro ⟨hxR, hxc⟩
+    exact Subgroup.mem_map.mpr ⟨⟨x, hxR⟩, Subgroup.mem_center_iff.mpr (fun y => by
+      apply Subtype.ext
+      exact Subgroup.mem_centralizer_iff.mp hxc y y.2), rfl⟩
+  · rintro ⟨y, hy, rfl⟩
+    refine Subgroup.mem_inf.mpr ⟨y.2, ?_⟩
+    exact Subgroup.mem_centralizer_iff.mpr (fun z hz =>
+      congrArg Subtype.val (Subgroup.mem_center_iff.mp hy ⟨z, hz⟩))
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
+
+public theorem covgquasi_ZOf_le {G : Type} [Group G] (Q : Subgroup G) : ZOf Q ≤ Q := inf_le_left
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8

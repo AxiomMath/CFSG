@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -23,12 +24,6 @@ theorem det_eq_one_of_sub_one_pow_three {M : Matrix (Fin n) (Fin n) K} (hM : (M 
   have hN : IsNilpotent (1 - M) :=
     ⟨3, by rw [show (1 : Matrix (Fin n) (Fin n) K) - M = -(M - 1) by abel, neg_pow, hM, mul_zero]⟩
   rw [← det_one_sub_of_isNilpotent hN, sub_sub_cancel]
-
-theorem eq_zero_of_forall_mulVec_eq_zero {N : Matrix (Fin n) (Fin n) K}
-    (hN : ∀ v, N *ᵥ v = 0) : N = 0 := by
-  ext i j
-  have h1 := congrFun (hN (Pi.single j 1)) i
-  rwa [mulVec_single_one, col_apply] at h1
 
 theorem sub_one_pow_three_eq_zero {M : Matrix (Fin n) (Fin n) K}
     (hM : ∀ v, M *ᵥ (M *ᵥ (M *ᵥ v - v) - (M *ᵥ v - v)) -

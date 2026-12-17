@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.LocalQT.PermW
 public import Mathlib.Data.Nat.Digits.Defs
 public import Mathlib.Data.Fintype.BigOperators
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -233,13 +234,6 @@ theorem encW_eq (n w x : ℕ) : encW n w x = Nat.ofDigits n ((List.range n).map 
   rw [e, horner n _ n le_rfl]
   simp
 
-theorem bit_eq (m i : ℕ) : Nat.beq (Nat.land (Nat.shiftRight m i) 1) 1 = m.testBit i := by
-  have e : Nat.land (Nat.shiftRight m i) 1 = m / 2 ^ i % 2 := by
-    change (m >>> i) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rw [e, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (m / 2 ^ i) with h | h <;> rw [h] <;> rfl
-
 theorem fixMaskW_eq (n w : ℕ) (L : List ℕ) :
     fixMaskW n w L = orW 1 (fun i => Bool.rec (motive := fun _ => ℕ) 0 1
       (CFSG.KC.LQT.P.allL L fun a => Nat.beq (imgW w a i) i)) (fun i => i) n := by
@@ -275,16 +269,13 @@ theorem imgMaskW_eq (n w g m : ℕ) :
         (n + 1) = Nat.lor (orW 1 (fun i => Bool.rec (motive := fun _ => ℕ) 0 1 (m.testBit i))
           (imgW w g) n) (Nat.shiftLeft (Bool.rec (motive := fun _ => ℕ) 0 1 (m.testBit n))
           (Nat.mul 1 (imgW w g n))) := rfl
-    rw [e1, e2, ← ih, bit_eq]
+    rw [e1, e2, ← ih, beq_bit]
     cases m.testBit n
     · change imgMaskW n w g m = imgMaskW n w g m ||| (0 <<< (1 * imgW w g n))
       rw [Nat.zero_shiftLeft, Nat.or_zero]
     · change imgMaskW n w g m ||| (1 <<< imgW w g n) =
         imgMaskW n w g m ||| (1 <<< (1 * imgW w g n))
       rw [Nat.one_mul]
-
-theorem boolRec_lt (b : Bool) : Bool.rec (motive := fun _ => ℕ) 0 1 b < 2 ^ 1 := by
-  cases b <;> decide
 
 @[expose] def indF {n : ℕ} (S : Finset (Fin n)) (i : ℕ) : ℕ :=
   if h : i < n then (if (⟨i, h⟩ : Fin n) ∈ S then 1 else 0) else 0

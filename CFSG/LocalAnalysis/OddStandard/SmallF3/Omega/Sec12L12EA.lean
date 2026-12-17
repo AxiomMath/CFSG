@@ -74,7 +74,7 @@ theorem sec12E_mem_A (F : Sec12Frame t L S) {x : G} :
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
       exact (Commute.symm (sec12E_t_comm_B F hh)).zpow_right n
     obtain ⟨h, hh, k, hk, hxk⟩ :=
-      exists_mul_of_mem_sup_of_commute hc (show x ∈ secB S L ⊔ zpowers t from hx)
+      LocalAnalysis.RankThreeTheoremC.u3l42_decomp hc (show x ∈ secB S L ⊔ zpowers t from hx)
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
     have hk_cases : t ^ n = 1 ∨ t ^ n = t := by
       have hn2 : (orderOf t : ℤ) = 2 := by rw [F.ht2]; norm_num
@@ -107,7 +107,7 @@ private theorem sec12E_A_B_comm (F : Sec12Frame t L S) {a : G} (ha : a ∈ secA 
       _ = b * (t * b0) := by group
 
 omit [Finite G] in
-private theorem mem_secCMB_iff {p : G} :
+public theorem mem_secCMB_iff {p : G} :
     p ∈ secCMB t S L ↔ p ∈ secM t S L ∧ p ∈ centralizer (secB S L : Set G) := by
   rw [secCMB, Subgroup.mem_inf]
 

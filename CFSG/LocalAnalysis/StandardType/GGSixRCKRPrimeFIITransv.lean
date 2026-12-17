@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.BlockModelPSL
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.GeoPSLRoot
 public import CFSG.LocalAnalysis.StandardType.GGRootInvolutionSL
 public import CFSG.ClassicalInvolution.ModelFacts.WeylTransitive
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,42 +14,6 @@ namespace CFSG.StandardType.RCKRP
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.StandardType
   CFSG.StandardType.S2MathFi1035Pos CFSG.StandardType.RCKC1 CFSG.StandardType.ClassicalPosition
 open CFSG.Open (StatedLieTag)
-
-private theorem rckFIIb_rootGroup_conj {m : ℕ} {F : Type} [Field F]
-    {β β₀ : Fin (SpecialLinear.rootDatum m F).rank → ℤ}
-    (hβ : β ∈ (SpecialLinear.rootDatum m F).roots)
-    (hβ₀ : β₀ ∈ (SpecialLinear.rootDatum m F).roots) :
-    ∃ g : Matrix.SpecialLinearGroup (Fin (m + 1)) F,
-      ((SpecialLinear.rootDatum m F).rootGroup β₀).map (MulAut.conj g).toMonoidHom =
-        (SpecialLinear.rootDatum m F).rootGroup β := by
-  obtain ⟨w, hw⟩ := CFSG.StandardType.exists_weylAction_eq_of_simpleConj
-    (D := SpecialLinear.rootDatum m F) rfl
-    (fun i j => CFSG.StandardType.GGRootSL.ggSimpleConj (m := m) (F := F) i j) hβ hβ₀
-  obtain ⟨g, hg⟩ := CFSG.ClassicalInvolution.ModelFacts.exists_map_conj_rootGroup
-    (D := SpecialLinear.rootDatum m F) (n := SpecialLinear.weylRep m F)
-    (H := SpecialLinear.torus m F)
-    (CFSG.LieType.Universal.SpecialLinear.isCTGroupDatum m F) w
-  exact ⟨g, by rw [hg β₀ hβ₀, hw]⟩
-
-private theorem rckFIIb_map_conj_mul {G : Type*} [Group G] (H : Subgroup G) (a b : G) :
-    (H.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      H.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  show (MulAut.conj b) ((MulAut.conj a) x) = (MulAut.conj (b * a)) x
-  rw [MulAut.conj_apply, MulAut.conj_apply, MulAut.conj_apply]
-  group
-
-private theorem rckFIIb_map_hom_conj {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (A : Subgroup G) (a : G) :
-    (A.map (MulAut.conj a).toMonoidHom).map f =
-      (A.map f).map (MulAut.conj (f a)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  show f ((MulAut.conj a) x) = (MulAut.conj (f a)) (f x)
-  simp only [MulAut.conj_apply, map_mul, map_inv]
 
 theorem rckFII_PSL_transv
     (hIRG : RCKIntrinsicRoot) {X : Type} [Group X] [Finite X] {m : ℕ}
@@ -186,14 +151,14 @@ theorem rckFII_PSL_transv
         (MulAut.conj g).toMonoidHom).map (MulAut.conj u').toMonoidHom =
         ((ggU .PSL (k + 1) 1).D.rootGroup β₀).map
           (MulAut.conj (u' * gU)).toMonoidHom :=
-      rckFIIb_map_conj_mul ((ggU .PSL (k + 1) 1).D.rootGroup β₀) g u'
+      Subgroup.map_conj_map_conj ((ggU .PSL (k + 1) 1).D.rootGroup β₀) g u'
     rw [hstep]
     rw [← Subgroup.map_map]
     have hstep2 : (((ggU .PSL (k + 1) 1).D.rootGroup β₀).map
           (MulAut.conj (u' * gU)).toMonoidHom).map ι =
         (((ggU .PSL (k + 1) 1).D.rootGroup β₀).map ι).map
           (MulAut.conj (ι (u' * gU))).toMonoidHom :=
-      rckFIIb_map_hom_conj ι ((ggU .PSL (k + 1) 1).D.rootGroup β₀) (u' * gU)
+      Timmesfeld.RankOne.map_map_conj ι ((ggU .PSL (k + 1) 1).D.rootGroup β₀) (u' * gU)
     rw [hstep2]
   have hR2 : R = (((ggU .PSL (m + 1) 1).D.rootGroup β_K).map
       (MulAut.conj (ι (u' * gU) * uKU)).toMonoidHom).map φ := by
@@ -202,7 +167,7 @@ theorem rckFII_PSL_transv
           (MulAut.conj u_K).toMonoidHom).map (MulAut.conj (ι (u' * gU))).toMonoidHom =
         ((ggU .PSL (m + 1) 1).D.rootGroup β_K).map
           (MulAut.conj (ι (u' * gU) * uKU)).toMonoidHom :=
-      rckFIIb_map_conj_mul ((ggU .PSL (m + 1) 1).D.rootGroup β_K) u_K (ι (u' * gU))
+      Subgroup.map_conj_map_conj ((ggU .PSL (m + 1) 1).D.rootGroup β_K) u_K (ι (u' * gU))
     rw [hstep]
   refine ⟨β_K, hβKroot, hβKlong, φ, rfl, hφk, ι (u' * gU) * uKU, ?_⟩
   rw [hR2]

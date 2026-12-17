@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -46,7 +47,7 @@ theorem p34_exists_K₀ (hS : Setting G) (hU0 : FullCoreLocal G)
       refine p34_mk_inj hOcop hQ'p (Q'.mul_mem (hK'Q a.2) (hK'Q b.2))
         (Q'.mul_mem (hK'Q b.2) (hK'Q a.2)) ?_
       rw [map_mul, map_mul]
-      exact p34_comm_of_isMulCommutative hSLe.1 (hπK a a.2) (hπK b b.2)
+      exact szb_comm_of_isMulComm hSLe.1 (hπK a a.2) (hπK b b.2)
     · refine p34_mk_inj hOcop hQ'p (Q'.pow_mem (hK'Q ha) 3) Q'.one_mem ?_
       rw [map_pow, map_one]
       exact hSLe.2 _ (hπK a ha)

@@ -5,6 +5,8 @@ public import Certificates.Kernel.SporSch.PairJ3.C81Cls0
 public import Certificates.Kernel.SporSch.PairJ3.C81Cls1
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -75,7 +77,7 @@ theorem oRow1 {k : Nat} (hk : k < 960) : C81D.O1P k < 6156 ∧ C81D.O1Q (C81D.O1
   unfold o1At at h
   obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
-  refine ⟨blt_iff h1, Nat.eq_of_beq_eq_true h2, fun h0 => ?_, fun h0 => ?_⟩
+  refine ⟨CFSG.lt_of_blt h1, Nat.eq_of_beq_eq_true h2, fun h0 => ?_, fun h0 => ?_⟩
   · subst h0
     simp only [Nat.beq_refl] at h
     exact Nat.eq_of_beq_eq_true h
@@ -84,7 +86,7 @@ theorem oRow1 {k : Nat} (hk : k < 960) : C81D.O1P k < 6156 ∧ C81D.O1Q (C81D.O1
       | zero => exact absurd rfl h0
       | succ k => rfl
     simp only [e, bAnd_iff] at h
-    exact ⟨blt_iff h.1, blt_iff h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
+    exact ⟨CFSG.lt_of_blt h.1, CFSG.lt_of_blt h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
 
 theorem oRow2 {k : Nat} (hk : k < 1224) : C81D.O2P k < 6156 ∧ C81D.O2Q (C81D.O2P k) = k ∧
     (k = 0 → C81D.O2P 0 = 1) ∧ (k ≠ 0 → C81D.O2R k < k ∧ C81D.O2G k < 3 ∧
@@ -93,7 +95,7 @@ theorem oRow2 {k : Nat} (hk : k < 1224) : C81D.O2P k < 6156 ∧ C81D.O2Q (C81D.O
   unfold o2At at h
   obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
-  refine ⟨blt_iff h1, Nat.eq_of_beq_eq_true h2, fun h0 => ?_, fun h0 => ?_⟩
+  refine ⟨CFSG.lt_of_blt h1, Nat.eq_of_beq_eq_true h2, fun h0 => ?_, fun h0 => ?_⟩
   · subst h0
     simp only [Nat.beq_refl] at h
     exact Nat.eq_of_beq_eq_true h
@@ -102,7 +104,7 @@ theorem oRow2 {k : Nat} (hk : k < 1224) : C81D.O2P k < 6156 ∧ C81D.O2Q (C81D.O
       | zero => exact absurd rfl h0
       | succ k => rfl
     simp only [e, bAnd_iff] at h
-    exact ⟨blt_iff h.1, blt_iff h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
+    exact ⟨CFSG.lt_of_blt h.1, CFSG.lt_of_blt h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
 
 theorem clRow {i : Nat} (hi : i < 20520) : nfValidK 4 PJ3.LR (C81D.CL i) = true ∧
     clKey (C81D.CL i) = C81D.CK i ∧ (i + 1 < 20520 → C81D.CK i < C81D.CK (i + 1)) := by
@@ -117,9 +119,9 @@ theorem clRow {i : Nat} (hi : i < 20520) : nfValidK 4 PJ3.LR (C81D.CL i) = true 
   obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h
   refine ⟨h1, Nat.eq_of_beq_eq_true h2, fun hl => ?_⟩
-  have e2 : Nat.blt (Nat.add i 1) 20520 = true := blt_true hl
+  have e2 : Nat.blt (Nat.add i 1) 20520 = true := CFSG.blt_t hl
   rw [e2] at h3
-  exact blt_iff h3
+  exact CFSG.lt_of_blt h3
 
 theorem CK_mono : ∀ k l, k < l → l < 20520 → C81D.CK k < C81D.CK l := by
   intro k l hkl hl
@@ -169,7 +171,7 @@ theorem r21 : RepF 6156 (cP 21) (Tb 21) := (rep_T (k := 21) (by norm_num)).1
 
 theorem t9_mem : Tb 9 ∈ P3 := mem_of_bnd (g := 0) (by norm_num) r9 fun _ => rfl
 
-theorem t9_ord : orderOf (Tb 9) = 2 := (ordPL_iff hH hbs r9 t9_mem Nat.prime_two).1 smF.2.2.2.1
+theorem t9_ord : orderOf (Tb 9) = 2 := (ordPL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt r9 t9_mem Nat.prime_two).1 smF.2.2.2.1
 
 theorem comm0 {f : Nat → Nat} {x : Equiv.Perm (Fin 6156)} (hf : RepF 6156 f x) (hx : x ∈ P3)
     (h : commR 0 f = true) : x * Tb 9 = Tb 9 * x := by
@@ -280,7 +282,7 @@ theorem card_K1 : 1920 ≤ Nat.card K1 := by
       (K1.mul_mem (g1_K (j := 1) (by norm_num)) (g1_K (j := 2) (by norm_num)))))
   have hw1 : W1 ⟨1, by norm_num⟩ = ⟨1, by norm_num⟩ :=
     Fin.ext ((W1_rep 1 (by norm_num)).symm.trans (Nat.eq_of_beq_eq_true smF.2.2.2.2.2.2.1))
-  have hwne : W1 ≠ 1 := fun h => bNot smF.2.2.2.2.2.2.2.1
+  have hwne : W1 ≠ 1 := fun h => CFSG.ne_of_bIf smF.2.2.2.2.2.2.2.1
     ((W1_rep 3 (by norm_num)).trans (congrArg (fun g : Equiv.Perm (Fin 6156) =>
       (g ⟨3, by norm_num⟩ : ℕ)) h))
   have := orbit_lb (K := K1) (m := 960) (ng := 5) (Pt := C81D.O1P) (Pa := C81D.O1R) (Gn := C81D.O1G)
@@ -336,9 +338,9 @@ theorem even_y {z h e m : Nat} (hz : nfValidK 4 PJ3.LR z = true) (hh : nfValidK 
   have hy := y_rep (e := e) hz hh
   have hm := y_mem (e := e) hz hh
   refine two_dvd_orderOf (m := m) ?_ ?_
-  · exact (fixL_iff hH hbs (hy.powF (2 * m)) (P3.pow_mem hm _)).1 h1
+  · exact (fixL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt (hy.powF (2 * m)) (P3.pow_mem hm _)).1 h1
   · intro he
-    exact (bNot_iff _).1 h2 ((fixL_iff hH hbs (hy.powF m) (P3.pow_mem hm _)).2 he)
+    exact (bNot_iff _).1 h2 ((fixL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt (hy.powF m) (P3.pow_mem hm _)).2 he)
 
 theorem oddCore1 : CFSG.oddCore ↥(j3P ⊓ centralizer ({Tb 9} : Set (Equiv.Perm (Fin 6156)))) = ⊥ := by
   obtain ⟨o1, o2, -, -⟩ := oddFacts
@@ -360,14 +362,14 @@ theorem oddCore1 : CFSG.oddCore ↥(j3P ⊓ centralizer ({Tb 9} : Set (Equiv.Per
         mem_cent (E_mem b1) (comm0 (nfp_rep b1) (E_mem b1) e1), Nat.prime_three, by norm_num,
         ?_, ?_, even_y (e := 1) a1 b1 f1 g1⟩
       · rw [pow_one]
-        exact (ordPL_iff hH hbs (nfp_rep a1) (E_mem a1) Nat.prime_three).1 c1
+        exact (ordPL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt (nfp_rep a1) (E_mem a1) Nat.prime_three).1 c1
       · rw [card_C9]
         exact PJ3Group.factorization_eq Nat.prime_three (m := 640) (by norm_num) (by norm_num)
     · refine ⟨mem_cent (E_mem a2) (comm0 (nfp_rep a2) (E_mem a2) d2),
         mem_cent (E_mem b2) (comm0 (nfp_rep b2) (E_mem b2) e2), by norm_num, by norm_num,
         ?_, ?_, even_y (e := 1) a2 b2 f2 g2⟩
       · rw [pow_one]
-        exact (ordPL_iff hH hbs (nfp_rep a2) (E_mem a2) (by norm_num)).1 c2
+        exact (ordPL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt (nfp_rep a2) (E_mem a2) (by norm_num)).1 c2
       · rw [card_C9]
         exact PJ3Group.factorization_eq (by norm_num) (m := 384) (by norm_num) (by norm_num)
 
@@ -378,7 +380,7 @@ theorem row1 : Tb 9 ∈ j3P ⊔ zpowers U ∧ orderOf (Tb 9) = 2 ∧ (false = tr
     CFSG.oddCore ↥(j3P ⊓ centralizer ({Tb 9} : Set (Equiv.Perm (Fin 6156)))) = ⊥ := by
   obtain ⟨hK, hc, hn⟩ := row_of (cls := 26163) K1_le card_K1 card_C9.le (by norm_num) (by norm_num)
   have hP : Tb 9 ∈ j3P := P_eq3 ▸ t9_mem
-  exact ⟨mem_sup_left hP, t9_ord, ⟨fun h => absurd h Bool.false_ne_true, fun h => absurd hP h⟩,
+  exact ⟨Subgroup.mem_sup_left hP, t9_ord, ⟨fun h => absurd h Bool.false_ne_true, fun h => absurd hP h⟩,
     hK, hc, hn, oddCore1⟩
 
 abbrev L2 : List CFSG.Sporadic.Th.Native.Table := [j3CentTbl 22, j3CentTbl 23, j3CentTbl 24]
@@ -435,7 +437,7 @@ theorem card_K2 : 2448 ≤ Nat.card K2 := by
       (K2.mul_mem k22 (K2.mul_mem k24 k23)))))))
   have hw1 : W2 ⟨1, by norm_num⟩ = ⟨1, by norm_num⟩ :=
     Fin.ext ((W2_rep 1 (by norm_num)).symm.trans (Nat.eq_of_beq_eq_true smF.2.2.2.2.2.2.2.2.1))
-  have hwne : W2 ≠ 1 := fun h => bNot smF.2.2.2.2.2.2.2.2.2.1
+  have hwne : W2 ≠ 1 := fun h => CFSG.ne_of_bIf smF.2.2.2.2.2.2.2.2.2.1
     ((W2_rep 0 (by norm_num)).trans (congrArg (fun g : Equiv.Perm (Fin 6156) =>
       (g ⟨0, by norm_num⟩ : ℕ)) h))
   have := orbit_lb (K := K2) (m := 1224) (ng := 3) (Pt := C81D.O2P) (Pa := C81D.O2R)
@@ -453,10 +455,10 @@ theorem cls_ge : 20520 ≤ (conjClass j3P (Tb 21)).ncard := by
     E (C81D.CL i) * Tb 21 * (E (C81D.CL i))⁻¹
   have hf : Function.Injective f := by
     intro a b hab
-    have hk : clKey (C81D.CL a) = clKey (C81D.CL b) := keyL_congr 6156 fun x hx =>
-      ((conjE_rep (clRow a.2).1) x (hbs x hx)).trans
-        ((congrArg (fun g : Equiv.Perm (Fin 6156) => (g ⟨x, hbs x hx⟩ : ℕ)) hab).trans
-          ((conjE_rep (clRow b.2).1) x (hbs x hx)).symm)
+    have hk : clKey (C81D.CL a) = clKey (C81D.CL b) := CFSG.KS.SporSch.keyL_congr' 6156 fun x hx =>
+      ((conjE_rep (clRow a.2).1) x (CFSG.Sporadic.Schreier.j3_bs_lt x hx)).trans
+        ((congrArg (fun g : Equiv.Perm (Fin 6156) => (g ⟨x, CFSG.Sporadic.Schreier.j3_bs_lt x hx⟩ : ℕ)) hab).trans
+          ((conjE_rep (clRow b.2).1) x (CFSG.Sporadic.Schreier.j3_bs_lt x hx)).symm)
     rw [(clRow a.2).2.1, (clRow b.2).2.1] at hk
     by_contra hne
     rcases Nat.lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with h | h
@@ -499,13 +501,13 @@ theorem oddCore2 :
         mem_cent (E_mem b1) (comm1 (nfp_rep b1) (E_mem b1) e1), by norm_num, by norm_num,
         ?_, ?_, even_y (e := 1) a1 b1 f1 g1⟩
       · rw [pow_one]
-        exact (ordPL_iff hH hbs (nfp_rep a1) (E_mem a1) (by norm_num)).1 c1
+        exact (ordPL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt (nfp_rep a1) (E_mem a1) (by norm_num)).1 c1
       · rw [card_C21]
         exact PJ3Group.factorization_eq (by norm_num) (m := 144) (by norm_num) (by norm_num)
     · refine ⟨mem_cent (E_mem a2) (comm1 (nfp_rep a2) (E_mem a2) d2),
         mem_cent (E_mem b2) (comm1 (nfp_rep b2) (E_mem b2) e2), Nat.prime_three, by norm_num,
         ?_, ?_, even_y (e := 3) a2 b2 f2 g2⟩
-      · exact (ord9L_iff hH hbs (nfp_rep a2) (E_mem a2)).1 c2
+      · exact (ord9L_iff hH CFSG.Sporadic.Schreier.j3_bs_lt (nfp_rep a2) (E_mem a2)).1 c2
       · rw [card_C21]
         exact PJ3Group.factorization_eq Nat.prime_three (m := 272) (by norm_num) (by norm_num)
 

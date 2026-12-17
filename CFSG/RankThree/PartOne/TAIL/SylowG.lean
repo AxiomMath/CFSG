@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.TAIL.Power
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -24,9 +25,9 @@ theorem sylow_of_normalizer_le [Finite G] {P N : Subgroup G} (hpg : IsPGroup 7 P
         rw [htop]; exact Subgroup.mem_top _
       exact this
     have : Group.IsNilpotent ↥(S : Subgroup G) := IsPGroup.isNilpotent S.isPGroup
-    obtain ⟨s, hsn, hsH⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    obtain ⟨s, hsn, hsH⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     have hsP : (s : G) ∈ Subgroup.normalizer (P : Set G) := by
-      refine mem_normalizer_of_conj_mem P fun y hy => ?_
+      refine ksm_mem_normalizer_of_map_le P fun y hy => ?_
       have hyS : y ∈ (S : Subgroup G) := hS hy
       have h1 : (⟨y, hyS⟩ : ↥(S : Subgroup G)) ∈ P.subgroupOf (S : Subgroup G) := hy
       have h2 := (Subgroup.mem_normalizer_iff.mp hsn _).mp h1
@@ -63,7 +64,7 @@ include h hP
 theorem normalizer_P_le_normalizer_A :
     Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (A : Set G) := by
   intro n hn
-  refine mem_normalizer_of_conj_mem A fun a ha => ?_
+  refine ksm_mem_normalizer_of_map_le A fun a ha => ?_
   have haP : a ∈ P := hP.A_le ha
   have h1 : n * a * n⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp hn a).mp haP
   rw [← h.P_pow_eq_one_iff hP h1, conj_pow, h.A_pow ha]

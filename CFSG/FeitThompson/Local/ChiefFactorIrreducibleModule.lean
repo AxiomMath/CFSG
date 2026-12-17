@@ -6,6 +6,8 @@ public import CFSG.FeitThompson.Local.ChiefFactorCentralizationCentralSeries
 import CFSG.FeitThompson.Foundations.MinimalNormalSolvableElemAbelian
 public import CFSG.FeitThompson.Foundations.SolvableSubgroupSolvable
 import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_2
 
 public section
 
@@ -41,26 +43,21 @@ theorem comap_mk'_quotientFactor (hYX : Y ≤ X) :
     (quotientFactor X Y).comap (QuotientGroup.mk' Y) = X := by
   rw [quotientFactor, Subgroup.comap_map_eq, QuotientGroup.ker_mk', sup_eq_left.2 hYX]
 
-theorem ker_mk'_comp_subtype_eq_subgroupOf :
-    ((QuotientGroup.mk' Y).comp X.subtype).ker = Y.subgroupOf X := by
-  ext x
-  simp [MonoidHom.mem_ker, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-
 theorem range_mk'_comp_subtype_eq_quotientFactor :
     ((QuotientGroup.mk' Y).comp X.subtype).range = quotientFactor X Y := by
   rw [MonoidHom.range_comp, Subgroup.range_subtype, quotientFactor]
 
 noncomputable def quotientFactorMulEquiv : (↥X ⧸ Y.subgroupOf X) ≃* ↥(quotientFactor X Y) :=
-  (QuotientGroup.quotientMulEquivOfEq (ker_mk'_comp_subtype_eq_subgroupOf X Y).symm).trans
+  (QuotientGroup.quotientMulEquivOfEq (ker_mk'_comp_subtype_of_normal X Y).symm).trans
     ((QuotientGroup.quotientKerEquivRange _).trans
       (MulEquiv.subgroupCongr (range_mk'_comp_subtype_eq_quotientFactor X Y)))
 
 instance [Group.IsSolvable G] : Group.IsSolvable ↥(quotientFactor X Y) :=
   haveI : Group.IsSolvable ↥X := isSolvable_of_le (le_top : X ≤ ⊤)
-  isSolvable_map (QuotientGroup.mk' Y) X
+  LieType.SteinbergBR.isSolvable_map (QuotientGroup.mk' Y) X
 
 theorem quotientFactor_ne_bot (h : Y < X) : quotientFactor X Y ≠ ⊥ := by
-  obtain ⟨x, hxX, hxY⟩ := _root_.IsConcreteLE.exists_of_lt h
+  obtain ⟨x, hxX, hxY⟩ := _root_.exists_mem_notMem_of_lt h
   intro hc
   have hx : (x : G ⧸ Y) ∈ quotientFactor X Y := mk_mem_quotientFactor X Y hxX
   rw [hc, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hx

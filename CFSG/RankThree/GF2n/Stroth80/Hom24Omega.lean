@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Open.StatedDefs
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -247,10 +249,6 @@ theorem altT_apply_row_second {r q : Fin m} (hrq : r ≠ q) (t : K) (l : Fin m) 
     altT r q t q l = if l = r then t else 0 := by
   simp [altT, Matrix.single_apply, hrq, eq_comm]
 
-theorem exists_ne_index (hm : 2 ≤ m) (r : Fin m) : ∃ j : Fin m, j ≠ r := by
-  have hm1 : 1 < Fintype.card (Fin m) := by simp; omega
-  exact Fintype.exists_ne_of_one_lt_card hm1 r
-
 theorem commutator_diag_upU (i j : Fin m) (hij : i ≠ j) (s : K) (hs : s ≠ 0) :
     (⁅levU (diagU i s hs), upU (altT i j 1)⁆ : GL (Fin m ⊕ Fin m) K).val =
       fromBlocks 1 (altT i j (s - 1)) 0 1 := by
@@ -284,24 +282,6 @@ theorem toMatrix_comm_of_mulVec {ι : Type} [Fintype ι] [DecidableEq ι]
     LinearMap.toMatrix'_mulVec]
   exact h _
 
-theorem exists_ne_zero_ne_one (F : Type) [Field F] [Finite F] (hF : 4 ≤ Nat.card F) :
-    ∃ s : F, s ≠ 0 ∧ s ≠ 1 := by
-  classical
-  by_contra H
-  have H' : ∀ x : F, x ≠ 0 → x = 1 := fun x hx => by
-    by_contra h1
-    exact H ⟨x, hx, h1⟩
-  have := Fintype.ofFinite F
-  have hsub : (Finset.univ : Finset F) ⊆ ({0, 1} : Finset F) := by
-    intro x _
-    by_cases hx : x = 0
-    · simp [hx]
-    · simp [H' x hx]
-  have h1 := Finset.card_le_card hsub
-  have h2 : ({0, 1} : Finset F).card ≤ 2 := Finset.card_le_two
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  omega
-
 theorem scalar_of_commute (hm : 2 ≤ m) {a b c d : Matrix (Fin m) (Fin m) K} {t₁ t₂ t₃ : K}
     (ht₁ : t₁ ≠ 0) (ht₂ : t₂ ≠ 0) (ht₃ : t₃ ≠ 0)
     (hU : ∀ i j : Fin m, i ≠ j → a * altT i j t₁ = altT i j t₁ * d ∧ altT i j t₁ * c = 0)
@@ -311,13 +291,13 @@ theorem scalar_of_commute (hm : 2 ≤ m) {a b c d : Matrix (Fin m) (Fin m) K} {t
     ∃ l : K, a = l • 1 ∧ b = 0 ∧ c = 0 ∧ d = l • 1 := by
   have hc : c = 0 := by
     ext r l
-    obtain ⟨j, hj⟩ := exists_ne_index hm r
+    obtain ⟨j, hj⟩ := exists_ne_of_two_le hm r
     have h := congrFun (congrFun (hU r j hj.symm).2 j) l
     rw [(altT_mul_row r j hj.symm t₁ c l).2] at h
     simpa [ht₁] using h
   have hb : b = 0 := by
     ext k r
-    obtain ⟨j, hj⟩ := exists_ne_index hm r
+    obtain ⟨j, hj⟩ := exists_ne_of_two_le hm r
     have h := congrFun (congrFun (hL r j hj.symm) k) j
     rw [(mul_altT_col r j hj.symm t₂ b k).1] at h
     simpa [ht₂] using h
@@ -328,7 +308,7 @@ theorem scalar_of_commute (hm : 2 ≤ m) {a b c d : Matrix (Fin m) (Fin m) K} {t
     exact smul_right_injective _ ht₃ (add_left_cancel h)
   have hcol : ∀ i k : Fin m, k ≠ i → a k i = 0 := by
     intro i k hki
-    obtain ⟨j, hj⟩ := exists_ne_index hm i
+    obtain ⟨j, hj⟩ := exists_ne_of_two_le hm i
     have h := congrFun (congrFun (hae i j hj.symm) k) j
     rw [Matrix.mul_single_apply_same] at h
     simpa [hki] using h
@@ -350,7 +330,7 @@ theorem scalar_of_commute (hm : 2 ≤ m) {a b c d : Matrix (Fin m) (Fin m) K} {t
     · simp [hrx, hcol x r hrx]
   refine ⟨l, ha, hb, hc, ?_⟩
   ext r x
-  obtain ⟨q, hq⟩ := exists_ne_index hm r
+  obtain ⟨q, hq⟩ := exists_ne_of_two_le hm r
   have h := congrFun (congrFun (hU r q hq.symm).1 q) x
   rw [ha, smul_mul, one_mul, Matrix.smul_apply, (altT_mul_row r q hq.symm t₁ d x).2,
     altT_apply_row_second hq.symm t₁ x, smul_eq_mul] at h
@@ -369,7 +349,7 @@ theorem stroth_2_4_omegaPlus (K : Type) [Field K] [Finite K] [CharP K 2] (hK : 4
     (hf : ∀ A ∈ StatedOmega (StatedQuadPlus m K),
       ∀ v, f ((A : Matrix _ _ K) *ᵥ v) = (A : Matrix _ _ K) *ᵥ f v) :
     ∃ c : K, ∀ v, f v = c • v := by
-  obtain ⟨s, hs0, hs1⟩ := exists_ne_zero_ne_one K hK
+  obtain ⟨s, hs0, hs1⟩ := orth_exists_ne_zero_one K hK
   have hcomm : ∀ g ∈ StatedOmega (StatedQuadPlus m K),
       LinearMap.toMatrix' f * (g : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) =
         (g : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) * LinearMap.toMatrix' f :=

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.I1435.AltModel
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.I1435.Common
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,28 +15,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.A6.I1435
 
 open Subgroup CFSG.Open Equiv
 
-theorem comm_of_card_le_three {G : Type*} [Group G] [Finite G] (h : Nat.card G ≤ 3) (a b : G) :
-    a * b = b * a := by
-  have hpos := Nat.card_pos (α := G)
-  have hcyc : Nat.card G = 1 ∨ IsCyclic G := by
-    rcases (by omega : Nat.card G = 1 ∨ Nat.card G = 2 ∨ Nat.card G = 3) with h1 | h2 | h3
-    · exact Or.inl h1
-    · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      exact Or.inr (isCyclic_of_prime_card h2)
-    · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-      exact Or.inr (isCyclic_of_prime_card h3)
-  rcases hcyc with h1 | hc
-  · have : Subsingleton G := (Nat.card_eq_one_iff_unique.mp h1).1
-    exact Subsingleton.elim _ _
-  · obtain ⟨g, hg⟩ := hc.exists_generator
-    obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp (hg a)
-    obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp (hg b)
-    rw [← zpow_add, ← zpow_add, add_comm]
-
-theorem card_alt {n : ℕ} (hn : 2 ≤ n) : Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-
 section Alt
 
 variable {X : Type} [Group X] [Finite X]
@@ -42,7 +23,7 @@ theorem three_dvd_card_alt {K : Subgroup X} (hnab : ∃ a b : ↥K, a * b ≠ b 
     (ψ : ↥K ≃* alternatingGroup (Fin n)) : 3 ∣ Nat.card K := by
   rw [Nat.card_congr ψ.toEquiv]
   by_cases hn : 3 ≤ n
-  · rw [card_alt (by omega)]
+  · rw [card_altGroup (by omega)]
     have h3 : 3 ∣ n.factorial := Nat.dvd_factorial (by norm_num) hn
     have h2 : 2 ∣ n.factorial := Nat.dvd_factorial (by norm_num) (by omega)
     obtain ⟨k, hk⟩ := h2
@@ -52,10 +33,10 @@ theorem three_dvd_card_alt {K : Subgroup X} (hnab : ∃ a b : ↥K, a * b ≠ b 
   · exfalso
     obtain ⟨a, b, hab⟩ := hnab
     apply hab
-    apply comm_of_card_le_three
+    apply mul_comm_of_card_le_three
     rw [Nat.card_congr ψ.toEquiv]
     by_cases h2 : 2 ≤ n
-    · rw [card_alt h2]
+    · rw [card_altGroup h2]
       interval_cases n; decide
     · calc Nat.card (alternatingGroup (Fin n)) ≤ Nat.card (Perm (Fin n)) :=
             card_le_card_group _
@@ -82,7 +63,7 @@ theorem nine_le_of_alt {K : Subgroup X} {P : Sylow 3 X} (e : ↥(P : Subgroup X)
   by_cases hlo : n ≤ 8
   · exfalso
     by_cases h2 : 2 ≤ n
-    · rw [card_alt h2] at h27
+    · rw [card_altGroup h2] at h27
       interval_cases n <;> norm_num [Nat.factorial] at h27
     · have hle : Nat.card (alternatingGroup (Fin n)) ≤ 1 := by
         calc Nat.card (alternatingGroup (Fin n)) ≤ Nat.card (Perm (Fin n)) :=
@@ -94,7 +75,7 @@ theorem nine_le_of_alt {K : Subgroup X} {P : Sylow 3 X} (e : ↥(P : Subgroup X)
   · refine ⟨by omega, ?_⟩
     by_contra hhi
     apply h243
-    rw [card_alt (by omega)]
+    rw [card_altGroup (by omega)]
     have h12 : (12 : ℕ).factorial ∣ n.factorial := Nat.factorial_dvd_factorial (by omega)
     have h486 : 3 ^ 5 * 2 ∣ n.factorial := (by decide : 3 ^ 5 * 2 ∣ (12 : ℕ).factorial).trans h12
     have h2 : 2 ∣ n.factorial := Nat.dvd_factorial (by norm_num) (by omega)
@@ -105,7 +86,7 @@ theorem nine_le_of_alt {K : Subgroup X} {P : Sylow 3 X} (e : ↥(P : Subgroup X)
 
 theorem card_alt_eq {n : ℕ} (h9 : 9 ≤ n) (h11 : n ≤ 11) :
     ∃ m, ¬ 3 ∣ m ∧ Nat.card (alternatingGroup (Fin n)) = 81 * m := by
-  rw [card_alt (by omega)]
+  rw [card_altGroup (by omega)]
   interval_cases n
   · exact ⟨2240, by norm_num, by decide⟩
   · exact ⟨22400, by norm_num, by decide⟩

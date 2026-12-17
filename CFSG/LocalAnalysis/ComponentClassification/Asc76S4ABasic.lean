@@ -40,7 +40,7 @@ theorem rightConjugate_mem (hΩ : Assumption41 Ω) (hT : T ∈ DSet Ω W) {g : G
     (hg : g ∈ normalizer (W : Set G)) : rightConjugate T g ∈ DSet Ω W := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨⟨J, hJ, hTJ⟩, hTW⟩ := hT
-  refine ⟨⟨_, hΩ.conj_mem J hJ g, isSylowOf_rightConjugate hTJ g⟩, fun x hx => ?_⟩
+  refine ⟨⟨_, hΩ.conj_mem J hJ g, AschbacherTheorem3.FourEight.isSylowOf_rightConjugate' hTJ g⟩, fun x hx => ?_⟩
   rw [mem_rightConjugate_iff] at hx
   have : x = g⁻¹ * (g * x * g⁻¹) * g := by group
   rw [this]

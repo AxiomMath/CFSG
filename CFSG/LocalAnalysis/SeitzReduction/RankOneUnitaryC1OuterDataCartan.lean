@@ -90,7 +90,7 @@ theorem exists_fpf_mem_cartan (h : U3Start G L f t T) {e : ℕ}
     constructor
     · rintro ⟨hyL', hyZ⟩
       obtain ⟨z, hz0, hz⟩ := (mem_rootCenter_unitaryCoverRoot_iff J hJ f hcard hfixed).mp hyZ
-      have : z = u3Coord J hJ φ y := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ (by rw [hz, hkey])
+      have : z = u3Coord J hJ φ y := BenderSuzuki.Converse.hUPSU_injective J hJ (by rw [hz, hkey])
       rw [← this]
       exact hz0
     · intro hu
@@ -130,7 +130,7 @@ theorem exists_fpf_mem_cartan (h : U3Start G L f t T) {e : ℕ}
       have e : (⟨(x : G) * y * (x : G)⁻¹, hxyL⟩ : L) = x * ⟨y, hyL⟩ * x⁻¹ := Subtype.ext (by simp)
       have hxφ' : φ x = hermitianTorusPSU J hJ k := hxφ
       rw [e, map_mul, map_mul, map_inv, ← unitaryCoverTorus_conj_root J hJ k, hkey, hxφ']
-    exact ⟨hxy, CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ (by rw [hkey2, h3])⟩
+    exact ⟨hxy, BenderSuzuki.Converse.hUPSU_injective J hJ (by rw [hkey2, h3])⟩
   refine ⟨x, hxC, fun b hb => ?_, fun y hy hyA => ?_⟩
   · have hbT : b ∈ szT₁ L T := szA₁_le _ hb
     obtain ⟨hxb, hxbc⟩ := hact b hbT

@@ -27,15 +27,6 @@ theorem StarProps.of_equiv {Q : Type*} [Group Q] {X X' : Subgroup Q} (e : ↥X �
   · rw [Nat.card_congr e.toEquiv]
     exact h.three
 
-theorem exists_card_three_of_dvd {Q : Type*} [Group Q] [Finite Q] {X : Subgroup Q}
-    (h : 3 ∣ Nat.card ↥X) : ∃ A : Subgroup Q, A ≤ X ∧ Nat.card A = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := ↥X) 3 h
-  refine ⟨(Subgroup.zpowers c).map X.subtype, ?_, ?_⟩
-  · rintro _ ⟨y, -, rfl⟩
-    exact y.2
-  · rw [Subgroup.card_map_of_injective X.subtype_injective, Nat.card_zpowers, hc]
-
 theorem starProps_of_isPSL {Y : Type} [Group Y] [Finite Y] (hL : L2BorelFacts) {m : ℕ} (hm : 2 ≤ m)
     {X : Subgroup Y} (h : IsPSL 2 2 m ↥X) : StarProps X := by
   obtain ⟨U, hU⟩ := exists_isSylowTwoOf X

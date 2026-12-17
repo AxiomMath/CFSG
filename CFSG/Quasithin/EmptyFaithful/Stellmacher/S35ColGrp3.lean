@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35ColGrp2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,24 +24,6 @@ open S34 (Cb)
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
 
-omit [Finite G] in
-theorem le_normalizer_of_comm {K Q : Subgroup G} (h : ∀ k ∈ K, ∀ q ∈ Q, k * q = q * k) :
-    K ≤ Subgroup.normalizer (Q : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro q
-  constructor
-  · intro hq
-    have h1 := h k hk q hq
-    rwa [show k * q * k⁻¹ = q by rw [h1]; group]
-  · intro hq
-    have h2 := h k⁻¹ (K.inv_mem hk) _ hq
-    have h3 : (k⁻¹ * (k * q * k⁻¹)) * k = k * q * k⁻¹ := by rw [h2]; group
-    have h4 : q = k * q * k⁻¹ := by
-      calc q = (k⁻¹ * (k * q * k⁻¹)) * k := by group
-        _ = _ := h3
-    rwa [h4]
-
 theorem Zv_nbr_le_Uc_sup (hS : Sit H M S) {δ l μ : Geo H M} (hδ : vtype δ = false)
     (hl : l ∈ nbrs δ) (hμ : μ ∈ nbrs δ) : Zv μ ≤ Uc δ ⊔ Zv l := by
   obtain ⟨g, hg, rfl⟩ := stab_transitive_on_nbrs hl hμ
@@ -48,19 +33,12 @@ theorem Zv_nbr_le_Uc_sup (hS : Sit H M S) {δ l μ : Geo H M} (hδ : vtype δ = 
   have e : y = ((g : G) * ((g : G)⁻¹ * y * (g : G)) * (g : G)⁻¹ *
       ((g : G)⁻¹ * y * (g : G))⁻¹) * ((g : G)⁻¹ * y * (g : G)) := by group
   rw [e]
-  exact Subgroup.mul_mem_sup (comm_Vn_le_Uc hS hδ hg (Zv_le_Vn hl hw)) hw
-
-omit [Finite G] in
-theorem card_eq_relIndex_mul' {A B : Subgroup G} (h : A ≤ B) :
-    Nat.card B = A.relIndex B * Nat.card A := by
-  have := Subgroup.relIndex_mul_card (H := A) (K := B)
-  rw [inf_eq_left.mpr h] at this
-  exact this.symm
+  exact Subgroup.mul_mem_sup (comm_Vn_le_Uc hS hδ hg (S34.Zv_le_Vn_nbr hl hw)) hw
 
 theorem relIndex_Zv_Zv_nbr (hS : Sit H M S) {δ l : Geo H M} (hδ : vtype δ = false)
     (hl : l ∈ nbrs δ) : (Zv δ).relIndex (Zv l) = 2 := by
-  have := card_eq_relIndex_mul' (Std.Zv_le_Zv_of_nbr hS hδ hl)
-  rw [hS.cardZ3 l (vtype_nbr_S5 hδ hl), hS.cardZ5 δ hδ] at this
+  have := asf_card_eq_relIndex_mul (Std.Zv_le_Zv_of_nbr hS hδ hl)
+  rw [hS.cardZ3 l (S34.cii_vtype_true hδ hl), hS.cardZ5 δ hδ] at this
   omega
 
 theorem Uc_relIndex_Vn_le (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = false) :
@@ -69,12 +47,12 @@ theorem Uc_relIndex_Vn_le (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = fals
   have hl' : l ∈ nbrs δ := hl
   have hle : Vn δ ≤ Uc δ ⊔ Zv l := iSup₂_le fun _ hμ => Zv_nbr_le_Uc_sup hS hδ hl' hμ
   have hK : Zv l ≤ Subgroup.normalizer (Uc δ : Set G) :=
-    le_normalizer_of_comm fun k hk q hq =>
-      Vn_comm hS δ (Std.Zv_le_Vn hl' hk) (Uc_le_Vn hS hδ hq)
+    CFSG.q_normalizes_of_comm fun k hk q hq =>
+      C56.Vn_comm hS δ (S34.Zv_le_Vn_nbr hl' hk) (Uc_le_Vn hS hδ hq)
   have h1 : (Uc δ).relIndex (Vn δ) ≤ (Uc δ).relIndex (Uc δ ⊔ Zv l) :=
     Subgroup.relIndex_le_of_le_right hle Subgroup.index_ne_zero_of_finite
   have h2 : (Zv l ⊓ Uc δ).relIndex (Zv l) = (Uc δ).relIndex (Zv l ⊔ Uc δ) :=
-    relIndex_inf_eq_relIndex_sup hK
+    relIndex_inf_eq_of_le_normalizer hK
   rw [sup_comm] at h2
   have hZ : Zv δ ≤ Zv l ⊓ Uc δ := le_inf (Std.Zv_le_Zv_of_nbr hS hδ hl') (Zv_le_Uc δ)
   have h3 : (Zv l ⊓ Uc δ).relIndex (Zv l) ≤ (Zv δ).relIndex (Zv l) :=
@@ -85,10 +63,10 @@ theorem Uc_relIndex_Vn_le (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = fals
 theorem relIndex_Zv_Cb_le (hS : Sit H M S) {δ : Geo H M} (hδ : vtype δ = false) :
     (Zv δ).relIndex (Cb δ) ≤ 2 := by
   have hK : Cb δ ≤ Subgroup.normalizer (Uc δ : Set G) :=
-    le_normalizer_of_comm fun k hk q hq =>
-      Vn_comm hS δ (S34.Cb_le_Vn δ hk) (Uc_le_Vn hS hδ hq)
+    CFSG.q_normalizes_of_comm fun k hk q hq =>
+      C56.Vn_comm hS δ (S34.Cb_le_Vn δ hk) (Uc_le_Vn hS hδ hq)
   have h2 : (Cb δ ⊓ Uc δ).relIndex (Cb δ) = (Uc δ).relIndex (Cb δ ⊔ Uc δ) :=
-    relIndex_inf_eq_relIndex_sup hK
+    relIndex_inf_eq_of_le_normalizer hK
   rw [inf_comm, Uc_inf_Cb hS hδ, sup_comm, Uc_sup_Cb hS hδ] at h2
   rw [h2]
   exact Uc_relIndex_Vn_le hS hδ
@@ -116,7 +94,7 @@ theorem Zv_nbr_le_Uc_iff_Cb (hS : Sit H M S) {δ l : Geo H M} (hδ : vtype δ = 
     have : Uc δ = Vn δ := by
       rw [← Uc_sup_Cb hS hδ, h, sup_eq_left.mpr (Zv_le_Uc δ)]
     rw [this]
-    exact Std.Zv_le_Vn hl
+    exact S34.Zv_le_Vn_nbr hl
 
 theorem Zv_nbr_inf_Uc (hS : Sit H M S) {δ l : Geo H M} (hδ : vtype δ = false)
     (hl : l ∈ nbrs δ) (hne : Cb δ ≠ Zv δ) : Zv l ⊓ Uc δ = Zv δ := by

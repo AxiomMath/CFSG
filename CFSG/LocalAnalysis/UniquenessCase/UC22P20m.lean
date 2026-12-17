@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22m
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20i
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20j
 import CFSG.RankThree.PartTwo.Sec18.Claim184LcProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -59,7 +62,7 @@ theorem uc22p20m_eq_hinf_of_bar (D : Data G) {L K Q : Subgroup G} (hL : L ∈ ca
   have hO2 : IsPGroup 2 O := CFSG.pCore_isPGroup
   have hstar : (Hinf Q').map π = K'.map π := by
     rw [← hbar]
-    exact map_inSubgroup_perfectResidual π Q'
+    exact Quasithin.H13.S125KG.map_inSubgroup_perfectResidual π Q'
   have hK'perf : ⁅K', K'⁆ = K' := by
     apply Subgroup.map_injective L.subtype_injective
     rw [Subgroup.map_commutator, hK', Subgroup.map_subgroupOf_eq_of_le hKL, hKperf]
@@ -72,7 +75,7 @@ theorem uc22p20m_eq_hinf_of_bar (D : Data G) {L K Q : Subgroup G} (hL : L ∈ ca
     have := Subgroup.mem_normalizer_iff.1 (hKT hxT) (y : G)
     exact this
   have hOQ'n : O ≤ normalizer (Hinf Q' : Set ↥L) :=
-    hOQ'.trans (le_normalizer_inSubgroup_perfectResidual Q')
+    hOQ'.trans (RankThree.PartTwo.Sec6.le_normalizer_residual Q')
   have h1 : K' ≤ Hinf Q' := by
     refine uc22p20m_le_of_perfect_sup hK'perf ?_ hOQ'n hO2
     intro x hx
@@ -96,7 +99,7 @@ theorem uc22p20m_eq_hinf_of_bar (D : Data G) {L K Q : Subgroup G} (hL : L ∈ ca
 theorem uc22p20m_conj_mem_pCoreOf (D : Data G) {L : Subgroup G} (hL : L ∈ calL D.T D.M) {t x : G}
     (ht : t ∈ D.T) (hx : x ∈ pCoreOf 2 L) : t * x * t⁻¹ ∈ pCoreOf 2 L := by
   have hTL : D.T ≤ normalizer (L : Set G) := hL.1
-  have hP2 : IsPGroup 2 (pCoreOf 2 L) := uc22p20b_isPGroup_pCoreOf L
+  have hP2 : IsPGroup 2 (pCoreOf 2 L) := Quasithin.H13.I1277.pcore_isPGroup L
   have hPL : pCoreOf 2 L ≤ L := uc22p20b_pCoreOf_le L
   have hmapL : (pCoreOf 2 L).map (MulAut.conj t).toMonoidHom ≤ L := by
     rintro _ ⟨y, hy, rfl⟩
@@ -107,10 +110,10 @@ theorem uc22p20m_conj_mem_pCoreOf (D : Data G) {L : Subgroup G} (hL : L ∈ calL
     rintro l hl _ ⟨y, hy, rfl⟩
     have hl' : t⁻¹ * l * t ∈ L := by
       simpa using (Subgroup.mem_normalizer_iff.1 (hTL (D.T.inv_mem ht)) l).1 hl
-    refine ⟨(t⁻¹ * l * t) * y * (t⁻¹ * l * t)⁻¹, uc22p20b_conj_mem_pCoreOf_self hl' hy, ?_⟩
+    refine ⟨(t⁻¹ * l * t) * y * (t⁻¹ * l * t)⁻¹, Quasithin.H13.kzPCoreOfConj_kz3 hl' hy, ?_⟩
     simp only [MulAut.conj_apply, MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass]
     group
-  exact uc22p20b_le_pCoreOf hmapL hmap2 hmapn ⟨x, hx, rfl⟩
+  exact uc22main1_le_pCoreOf hmapL hmap2 hmapn ⟨x, hx, rfl⟩
 
 theorem uc22p20m_mem_normalizer_bar_iff (D : Data G) {L : Subgroup G} (hL : L ∈ calL D.T D.M)
     (l : ↥L) : QuotientGroup.mk' (CFSG.pCore 2 ↥L) l ∈
@@ -245,7 +248,7 @@ theorem uc22p20m_l0Parabolic_of_sandwich (D : Data G)
   have hKbperf : ⁅Kb, Kb⁆ = Kb := by
     rw [hKb, ← Subgroup.map_commutator, hK'perf]
   have hUKb : (U : Subgroup (Bar2 L)) ≤ normalizer (Kb : Set (Bar2 L)) := by
-    refine uc22p20e_le_normalizer_of_conj fun y hy x hx => ?_
+    refine le_normalizer_of_conj fun y hy x hx => ?_
     obtain ⟨a, ha, rfl⟩ := hy
     obtain ⟨k, hk, rfl⟩ := hx
     refine ⟨a * k * a⁻¹, ?_, by simp only [map_mul, map_inv]; rfl⟩

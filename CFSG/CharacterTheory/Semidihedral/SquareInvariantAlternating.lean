@@ -205,7 +205,7 @@ theorem square_invariant_alternating_eq_zero_over_prime_field
     exact quartic_degree_bound Fact.out hpodd hf hf1 hnine
   have hpzero : (p : P) = 0 := by
     rw [← hprime, Nat.card_eq_fintype_card]
-    exact FiniteField.cast_card_eq_zero P
+    exact Nat.cast_card_eq_zero P
   have hcast : (Fintype.card K : P) = 0 := by
     rw [Fintype.card_eq_nat_card, hcard, Nat.cast_pow, hpzero,
       zero_pow (by omega : f ≠ 0)]

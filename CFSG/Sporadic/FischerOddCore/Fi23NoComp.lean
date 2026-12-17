@@ -16,23 +16,6 @@ section Triple
 
 open CFSG.Sporadic.Fi23 CFSG.Blueprint.Fischer
 
-theorem fi23_c39_mem :
-    c39 ∈ D23 := (isConj_d_iff _).2 ⟨⟨39, by norm_num⟩, rfl⟩
-
-theorem fi23_c39_local_d :
-    c39 ∈ LocalClass D23 d := by
-  refine ⟨fi23_c39_mem, fun h => ?_, c39_commute_d⟩
-  have h' : conjPt 39 = conjPt 0 := by rw [conjPt_zero]; exact h
-  exact absurd (conjPt_inj (by rw [orb_size]; norm_num) (by rw [orb_size]; norm_num) h')
-    (by norm_num)
-
-theorem fi23_c39_local_d1 :
-    c39 ∈ LocalClass D23 d1 := by
-  refine ⟨fi23_c39_mem, fun h => ?_, c39_commute_d1⟩
-  have h' : conjPt 39 = conjPt 1 := h
-  exact absurd (conjPt_inj (by rw [orb_size]; norm_num) (by rw [orb_size]; norm_num) h')
-    (by norm_num)
-
 theorem fi23_t2_comm_d :
     d * t2 = t2 * d := by
   unfold t2
@@ -71,7 +54,7 @@ theorem fi23_mul_t2_isConj
       unfold t2
       rw [← mul_assoc, ← mul_assoc, d_sq, one_mul]
     rw [e]
-    exact isConj_d_mul_d1_of_mem fi23_d1_mem fi23_c39_local_d1
+    exact isConj_d_mul_d1_of_mem fi23_d1_mem EvenSporadicStandard.TwoFi22.c39_mem_star_d1
   · have e : d1 * t2 = d * c39 := by
       unfold t2
       calc d1 * (d * d1 * c39) = d1 * d * d1 * c39 := by group
@@ -79,7 +62,7 @@ theorem fi23_mul_t2_isConj
         _ = d * (d1 * d1) * c39 := by group
         _ = d * c39 := by rw [fi23_d1_sq, mul_one]
     rw [e]
-    exact isConj_d_mul_d1_of_mem (IsConj.refl d) fi23_c39_local_d
+    exact isConj_d_mul_d1_of_mem (IsConj.refl d) EvenSporadicStandard.TwoFi22.c39_mem_star
   · have e : c39 * t2 = d * d1 := by
       rw [fi23_t2_comm_c39]
       unfold t2
@@ -94,7 +77,7 @@ theorem fi23_triple_mem
     rcases hy with rfl | rfl | rfl
     · exact IsConj.refl _
     · exact fi23_d1_mem
-    · exact fi23_c39_mem
+    · exact Fi23.c39_mem_D23
   have hyt : y * t2 = t2 * y := by
     rcases hy with rfl | rfl | rfl
     · exact fi23_t2_comm_d
@@ -125,7 +108,7 @@ theorem fi23_triple_mem
   have hcert := fi23Trip_certificate
   unfold fi23TripOK at hcert
   dsimp only at hcert
-  have h := allIn_eq_true.1 hcert k (Nat.zero_le _) hk
+  have h := KS.PK.mth_allIn_iff.1 hcert k (Nat.zero_le _) hk
   simp only [Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq] at h
   rcases h with (((h | h) | h) | h) | h
   · left
@@ -218,10 +201,6 @@ theorem fi23Kappa_t2_not_mem :
 theorem normalizerConj_apply {G : Type*} [Group G] {P : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (P : Set G)) (x : P) :
     ((normalizerConj hg x : P) : G) = g * x * g⁻¹ := rfl
-
-theorem isSolvable_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : Group.IsSolvable B) : Group.IsSolvable A :=
-  Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
 
 theorem fi22H_one_selfCentralizing :
     ∃ Q : Subgroup ↥(fi22H 1), Q.Normal ∧ IsPGroup 2 Q ∧

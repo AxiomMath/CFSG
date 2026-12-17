@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22SeedSL
 import CFSG.Adapters.StatedPSLTwo
 import CFSG.CGT.PushingUpLit.CGT6K1.Rank2
 import CFSG.Quasithin.Vol2.Ch11SecAViLevi
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -142,7 +143,7 @@ private theorem fixed_setup (h : Setting C n) {s : Q} (hsC : s ∉ C) (hs2 : s ^
       (Subgroup.map (QuotientGroup.mk' (Subgroup.center ↥C)) ((Dq C s).subgroupOf C) = j.range) ∧
       (Subgroup.map (QuotientGroup.mk' (Subgroup.center ↥C))
         (perfectCore ((Dq C s).subgroupOf C)) = j.range) := by
-  have hcl := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h.isU3
+  have hcl := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h.isU3
   obtain ⟨-, hf1, -, hne⟩ := hcl.1
   have hf : 2 ≤ n := by
     by_contra hlt
@@ -230,7 +231,7 @@ private theorem perfectCore_center_eq (h : Setting C n) {s : Q}
       ((QuotientGroup.quotientKerEquivRange f).trans
         ((MulEquiv.subgroupCongr hrange).trans (MonoidHom.ofInjective hjinj).symm))
   have hcenterSL : Subgroup.center (SL(2, k)) = ⊥ :=
-    CFSG.CGT.PushingUpLit.CGT6K1.center_specialLinear_two_eq_bot
+    ShultStronglyClosedTI.linearCover_sl_center_eq_bot
   have hcenterq : Subgroup.center (↥J' ⧸ N) = ⊥ := by
     have h := Subgroup.map_center_eq eJN
     rw [hcenterSL] at h
@@ -283,7 +284,7 @@ private theorem isPSL_perfectCore (h : Setting C n) {s : Q}
     rw [← Nat.card_eq_fintype_card]
     exact hk
   have hf : 2 ≤ n := by
-    have hcl := CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h.isU3
+    have hcl := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h.isU3
     obtain ⟨-, hf1, -, hne⟩ := hcl.1
     by_contra hlt
     obtain rfl : n = 1 := by omega
@@ -381,7 +382,7 @@ private theorem structure_base
     rw [hD'def, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hDC]
   have hJ'eq : J' = J.subgroupOf C := by
     rw [hJdef, hJ'def, hD'def,
-      ← CFSG.Quasithin.Vol2.Ch11.SecA.perfectCore_subgroupOf (X := Dq C s) inf_le_left]
+      ← PartTwo.s16c1_subgroupOf_perfectCore (H := Dq C s) inf_le_left]
   have hJmap : J'.map C.subtype = J := by
     rw [hJ'eq, Subgroup.subgroupOf_map_subtype,
       inf_eq_left.mpr (show J ≤ C from (perfectCore_le (Dq C s)).trans hDC)]

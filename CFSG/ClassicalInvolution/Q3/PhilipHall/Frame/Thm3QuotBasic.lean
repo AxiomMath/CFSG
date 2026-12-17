@@ -3,6 +3,12 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.SectionIH
 public import CFSG.ClassicalInvolution.Q3.Q3T6CoreLift
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.ClassicalInvolution.AschTight.Sec71Basic
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -194,7 +200,7 @@ theorem eq_of_map_eq_of_inv_eq (hΦ : HypOmegaGen Φ) (hX : Odd (Nat.card X)) {K
     have hx2 : IsPGroup 2 (Subgroup.zpowers (mk x)) :=
       (hTsyl.2.1.map mk).to_le (Subgroup.zpowers_le.mpr ⟨x, hxT, rfl⟩)
     obtain ⟨k, hk, hkx, hk2⟩ := exists_isPGroup_lift_of_mem_map hxbar hx2
-    rcases Q3T6.eq_one_or_eq_of_map_eq_of_twin_gen hΦ hX hK hK' hne hz hz' hxK' hk hk2
+    rcases T3CII.eq_one_or_eq_of_map_eq_of_twin_gen hΦ hX hK hK' hne hz hz' hxK' hk hk2
       hkx.symm with h1 | h1
     · left
       rw [← hkx, h1, map_one]
@@ -204,12 +210,6 @@ theorem eq_of_map_eq_of_inv_eq (hΦ : HypOmegaGen Φ) (hX : Odd (Nat.card X)) {K
   have hcardT : Nat.card ↥(T.map mk) = Nat.card T :=
     (Nat.card_congr (AscQuot.quotRestrictEquiv hTX).toEquiv).symm
   omega
-
-theorem exists_conj_of_map_eq (hΦ : HypOmegaGen Φ) (hX : Odd (Nat.card X)) {K L : Subgroup Y}
-    (hK : K ∈ Φ) (hL : L ∈ Φ)
-    (h : K.map (QuotientGroup.mk' X) = L.map (QuotientGroup.mk' X)) :
-    ∃ n ∈ X, L = conjSub n K :=
-  Q3T6.exists_conj_of_map_eq_gen hΦ hX hK hL h
 
 theorem inf_normalizer_eq_inf_centralizer (hΦ : HypOmegaGen Φ) (hX : Odd (Nat.card X))
     {K : Subgroup Y} (hK : K ∈ Φ) {z : Y} (hz : IsUniqueInvolution K z) :
@@ -256,7 +256,7 @@ theorem mem_of_isPGroup_of_mem_sup {A D : Subgroup Y} (hD : Odd (Nat.card D))
   have hψs : Function.Surjective ψ := by
     intro y
     obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk_surjective y
-    obtain ⟨a, ha, d, hd, rfl⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hDA hx
+    obtain ⟨a, ha, d, hd, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hDA hx
     refine ⟨⟨d, hd⟩, ?_⟩
     rw [hψ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
     show ((Subgroup.inclusion le_sup_right ⟨d, hd⟩ : ↥H)⁻¹ * ⟨a * d, hx⟩ : ↥H) ∈ A.subgroupOf H
@@ -292,7 +292,7 @@ theorem mem_of_forall_pow {S : Subgroup Y} (g : Y)
     rw [← pow_mul, mul_comm, ← hnm, pow_orderOf_eq_one]
   have hy : (g ^ 2 ^ a) ^ m = 1 := by
     rw [← pow_mul, ← hnm, pow_orderOf_eq_one]
-  have hxS : g ^ m ∈ S := h2 m (OddQuot.isPGroup_zpowers_of_pow hx)
+  have hxS : g ^ m ∈ S := h2 m (ksm_isPGroup_zpowers hx)
   have hyS : g ^ 2 ^ a ∈ S := hodd (2 ^ a) (hm.of_dvd_nat (orderOf_dvd_of_pow_eq_one hy))
   have hcop : Nat.Coprime (2 ^ a) m := Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hm)
   obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.mpr hcop
@@ -310,55 +310,9 @@ section Pair
 
 variable {Y : Type} [Group Y]
 
-theorem eq_one_or_eq_of_mem_zpowers {t x : Y} (ht : t * t = 1) (hx : x ∈ Subgroup.zpowers t) :
-    x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have ht2 : t ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two, ht]
-  rw [zpow_eq_zpow_emod k ht2]
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [h0, zpow_zero]
-  · right
-    rw [h1, zpow_one]
-
-theorem mem_closure_pair_iff {z j : Y} (hz : z * z = 1) (hj : j * j = 1) (hzj : z * j = j * z)
-    {x : Y} : x ∈ Subgroup.closure ({z, j} : Set Y) ↔ x = 1 ∨ x = z ∨ x = j ∨ x = z * j := by
-  constructor
-  · intro hx
-    have hcl : Subgroup.closure ({z, j} : Set Y) = Subgroup.zpowers z ⊔ Subgroup.zpowers j := by
-      rw [Set.insert_eq, Subgroup.closure_union, Subgroup.zpowers_eq_closure,
-        Subgroup.zpowers_eq_closure]
-    rw [hcl] at hx
-    have hN : Subgroup.zpowers z ≤
-        Subgroup.normalizer ((Subgroup.zpowers j : Subgroup Y) : Set Y) := by
-      refine Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _ ?_)
-      rw [Subgroup.mem_centralizer_iff]
-      intro y hy
-      obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-      exact (Commute.zpow_left (show Commute j z from hzj.symm) k).eq
-    obtain ⟨a, ha, b, hb, rfl⟩ := Sec6Gen.exists_mul_of_mem_sup_of_le_normalizer hN
-      (by rwa [sup_comm] at hx)
-    rcases eq_one_or_eq_of_mem_zpowers hj ha with rfl | rfl <;>
-      rcases eq_one_or_eq_of_mem_zpowers hz hb with rfl | rfl
-    · left
-      rw [one_mul]
-    · right; left
-      rw [one_mul]
-    · right; right; left
-      rw [mul_one]
-    · right; right; right
-      exact hzj.symm
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
-        (Subgroup.subset_closure (by simp))
-
 theorem mul_self_eq_one_of_mem_closure_pair {z j : Y} (hz : z * z = 1) (hj : j * j = 1)
     (hzj : z * j = j * z) {x : Y} (hx : x ∈ Subgroup.closure ({z, j} : Set Y)) : x * x = 1 := by
-  rcases (mem_closure_pair_iff hz hj hzj).mp hx with rfl | rfl | rfl | rfl
+  rcases (Sec71.mem_closure_pair_iff hz hj hzj).mp hx with rfl | rfl | rfl | rfl
   · exact mul_one 1
   · exact hz
   · exact hj
@@ -366,14 +320,6 @@ theorem mul_self_eq_one_of_mem_closure_pair {z j : Y} (hz : z * z = 1) (hj : j *
       _ = z * (z * j) * j := by rw [hzj]
       _ = (z * z) * (j * j) := by group
       _ = 1 := by rw [hz, hj, one_mul]
-
-theorem isPGroup_closure_pair {z j : Y} (hz : z * z = 1) (hj : j * j = 1) (hzj : z * j = j * z) :
-    IsPGroup 2 (Subgroup.closure ({z, j} : Set Y)) := by
-  intro x
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  simp only [pow_one, pow_two, Subgroup.coe_mul, OneMemClass.coe_one]
-  exact mul_self_eq_one_of_mem_closure_pair hz hj hzj x.2
 
 theorem eq_of_odd_swap [Finite Y] {g x y : Y} (hg : Odd (orderOf g)) (hxy : g * x * g⁻¹ = y)
     (hyx : g * y * g⁻¹ = x) : x = y := by
@@ -407,7 +353,7 @@ theorem conj_eq_of_odd_of_fix [Finite Y] {z j g : Y} (hz : z * z = 1) (hj : j * 
   have hjZ : j ∈ Subgroup.closure ({z, j} : Set Y) := Subgroup.subset_closure (by simp)
   have hmem : g * j * g⁻¹ ∈ Subgroup.closure ({z, j} : Set Y) :=
     (Subgroup.mem_normalizer_iff.mp hgZ j).mp hjZ
-  rcases (mem_closure_pair_iff hz hj hzj).mp hmem with h | h | h | h
+  rcases (Sec71.mem_closure_pair_iff hz hj hzj).mp hmem with h | h | h | h
   · have hj1 : j = 1 := by
       have := congrArg (fun t => g⁻¹ * t * g) h
       simpa [mul_assoc] using this

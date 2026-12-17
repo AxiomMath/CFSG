@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.Uniqueness.Section14Lem46b
 public import CFSG.GH74.Uniqueness.Section14Tools
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -13,26 +18,7 @@ open scoped commutatorElement
 variable {X : Type} [Group X] {Z : Set X} {M : Subgroup X} {t : X} {n r : ℕ}
   {L K J Mo P U T S2 : Subgroup X}
 
-theorem commutatorElement_mul_of_commute {G : Type*} [Group G] {x y z₁ z₂ : G}
-    (h1x : Commute z₁ x) (h1y : Commute z₁ y) (h2x : Commute z₂ x) (h2y : Commute z₂ y)
-    (h12 : Commute z₁ z₂) : ⁅z₁ * x, z₂ * y⁆ = ⁅x, y⁆ := by
-  have hA : Commute z₁ (x * z₂ * y * x⁻¹) :=
-    ((h1x.mul_right h12).mul_right h1y).mul_right h1x.inv_right
-  have hB : Commute z₂ (y * x⁻¹ * y⁻¹) := (h2y.mul_right h2x.inv_right).mul_right h2y.inv_right
-  calc ⁅z₁ * x, z₂ * y⁆ = (z₁ * (x * z₂ * y * x⁻¹) * z₁⁻¹) * y⁻¹ * z₂⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = x * (z₂ * (y * x⁻¹ * y⁻¹) * z₂⁻¹) := by rw [hA.eq, mul_inv_cancel_right]; group
-    _ = ⁅x, y⁆ := by rw [hB.eq, mul_inv_cancel_right, commutatorElement_def]; group
-
 namespace Sec149
-
-theorem exists_odd_part {G : Type*} [Group G] [Finite G] (g : G) :
-    ∃ a : ℕ, Odd (orderOf (g ^ 2 ^ a)) := by
-  obtain ⟨a, m, hm, hom⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g).ne'
-  refine ⟨a, ?_⟩
-  rw [orderOf_pow_of_dvd (by positivity) (by rw [hom]; exact dvd_mul_right _ _), hom,
-    Nat.mul_div_cancel_left _ (by positivity)]
-  exact hm
 
 variable (F : Facts14 Z M t n r L K J Mo P U T S2)
 include F
@@ -54,7 +40,7 @@ theorem S2_sylow_M [Finite X] (h146 : Concl146 M t n K Mo U T S2) :
 theorem odd_centralizes_T [Finite X] {w : X} (hodd : Odd (orderOf w))
     (hwT : ∀ x ∈ T, w * x * w⁻¹ * x⁻¹ ∈ Mo) : w = 1 := by
   have hMoT : ∀ m ∈ Mo, ∀ x ∈ T, m * x = x * m := fun m hm x hx =>
-    Sec146.MoU_central F m (mem_sup_left hm) x hx
+    Sec146.MoU_central F m (Subgroup.mem_sup_left hm) x hx
   have hwMo : ∀ m ∈ Mo, w * m = m * w := by
     have hle : Mo ≤ centralizer ({w} : Set X) := by
       rw [← F.comm_T, commutator_le]
@@ -70,7 +56,7 @@ theorem odd_centralizes_T [Finite X] {w : X} (hodd : Odd (orderOf w))
         have e : w * ⁅a, b⁆ * w⁻¹ = ⁅w * a * w⁻¹, w * b * w⁻¹⁆ := by
           rw [commutatorElement_def, commutatorElement_def]; group
         rw [e, hwa, hwb]
-        exact commutatorElement_mul_of_commute (hMoT ca hcaMo a ha) (hMoT ca hcaMo b hb)
+        exact commutatorElement_mul_left_central (hMoT ca hcaMo a ha) (hMoT ca hcaMo b hb)
           (hMoT cb hcbMo a ha) (hMoT cb hcbMo b hb) (Sec146.Mo_comm F ca hcaMo cb hcbMo)
       calc ⁅a, b⁆ * w = w * ⁅a, b⁆ * w⁻¹ * w := by rw [h1]
         _ = w * ⁅a, b⁆ := by group
@@ -83,7 +69,7 @@ theorem odd_centralizes_T [Finite X] {w : X} (hodd : Odd (orderOf w))
     · exact F.Mo_sq _ (hwT x hx)
   have hwT' := Sec146.cent_MoU_le F fun y hy => hwTc y (Sec146.MoU_le_T F hy)
   have hzodd : Odd (Nat.card (zpowers w)) := by rw [Nat.card_zpowers]; exact hodd
-  exact Bender.eq_one_of_isPGroup_two_of_odd F.T_sylow.isPGroup hzodd hwT' (mem_zpowers w)
+  exact eq_one_of_mem_of_mem_odd F.T_sylow.isPGroup hzodd hwT' (mem_zpowers w)
 
 theorem U_eq [Finite X] (h148 : Nat.card U = 2) {u : X} (hu : u ∈ U) (hu1 : u ≠ 1) :
     ∀ v ∈ U, v = 1 ∨ v = u := by
@@ -166,7 +152,7 @@ theorem hCy [Finite X] (h146 : Concl146 M t n K Mo U T S2) (h148 : Nat.card U = 
   have hsmJ : s * m ∈ J := by
     rw [← F.cent_K_C0 y hyK hy1]
     exact mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr hya.symm, mul_mem hsC hmC⟩
-  have hsmS : s * m ∈ S2 := mul_mem hs (F.T_le_S2 (Sec146.Mo_le_T F hm))
+  have hsmS : s * m ∈ S2 := mul_mem hs (F.T_le_S2 (Sec148.Mo_le_T F hm))
   have hsmT : s * m ∈ T := Sec146.S2_inf_NL F hsmS (Sec146.J_le_NL F hsmJ)
   have hsmU : s * m ∈ U := Sec146.T_inf_J F _ hsmT hsmJ
   rcases U_eq F h148 hu hu1 _ hsmU with h1 | h1
@@ -248,7 +234,7 @@ theorem hCK [Finite X] (h146 : Concl146 M t n K Mo U T S2) (h148 : Nat.card U = 
       exact mul_mem (mul_mem hs₁ (hgK k hk)) ((mem_normalizer_iff.mp hkN _).mp (inv_mem hs₁))
     have h2 : d * k * d⁻¹ * k⁻¹ ∈ K :=
       mul_mem ((mem_normalizer_iff.mp (D_norm_K F hdD) k).mp hk) (inv_mem hk)
-    have h3 := Bender.eq_one_of_isPGroup_two_of_odd F.S2_sylow.isPGroup (odd_card_K F) h1 h2
+    have h3 := eq_one_of_mem_of_mem_odd F.S2_sylow.isPGroup (odd_card_K F) h1 h2
     calc d * k = d * k * d⁻¹ * k⁻¹ * k * d := by group
       _ = k * d := by rw [h3, one_mul]
   obtain ⟨k₀, hk₀, j, hj, hdkj⟩ := F.cent_D_K d hdD hdK
@@ -263,7 +249,7 @@ theorem hCK [Finite X] (h146 : Concl146 M t n K Mo U T S2) (h148 : Nat.card U = 
   have hjL : j ∈ normalizer (L : Set X) := Sec146.J_le_NL F hj
   have hju : j * u * j⁻¹ ∈ U := by
     have h1 : j * u * j⁻¹ ∈ S2 :=
-      (mem_normalizer_iff.mp hjN u).mp (F.T_le_S2 (Sec146.U_le_T F hu))
+      (mem_normalizer_iff.mp hjN u).mp (F.T_le_S2 (Sec148.U_le_T F hu))
     have h2 : j * u * j⁻¹ ∈ normalizer (L : Set X) :=
       mul_mem (mul_mem hjL (Sec146.J_le_NL F (F.U_le_J hu))) (inv_mem hjL)
     have h3 : j * u * j⁻¹ ∈ J := mul_mem (mul_mem hj (F.U_le_J hu)) (inv_mem hj)
@@ -279,7 +265,7 @@ theorem hCK [Finite X] (h146 : Concl146 M t n K Mo U T S2) (h148 : Nat.card U = 
     refine mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr ?_, hj⟩
     calc j * u = j * u * j⁻¹ * j := by group
       _ = u * j := by rw [hjuu]
-  have hjS : j ∈ S2 := F.T_le_S2 (Sec146.U_le_T F hjU)
+  have hjS : j ∈ S2 := F.T_le_S2 (Sec148.U_le_T F hjU)
   refine ⟨k₀, hk₀, k₀⁻¹ * s₁⁻¹ * k₀ * j, mul_mem ?_ hjS, ?_⟩
   · have := (mem_normalizer_iff.mp (h146.K_norm_S2 (inv_mem hk₀)) s₁⁻¹).mp (inv_mem hs₁)
     simpa using this
@@ -341,7 +327,7 @@ theorem h3 (h148 : Nat.card U = 2) :
 theorem hfaith [Finite X] (h146 : Concl146 M t n K Mo U T S2) :
     ∀ g ∈ M, g ∈ normalizer (S2 : Set X) → (∀ s ∈ S2, g * s * g⁻¹ * s⁻¹ ∈ Mo) → g ∈ S2 := by
   intro g hgM hgN hgS
-  obtain ⟨a, ha⟩ := exists_odd_part g
+  obtain ⟨a, ha⟩ := AGLEmbeddingD2.GN.exists_pow_two_odd g
   have hpow : ∀ k : ℕ, ∀ s ∈ S2, g ^ k * s * (g ^ k)⁻¹ * s⁻¹ ∈ Mo := by
     intro k
     induction k with
@@ -366,10 +352,10 @@ theorem hfaith [Finite X] (h146 : Concl146 M t n K Mo U T S2) :
   have heq := (S2_sylow_M F h146).eq_of_le le_sup_right
     (sup_le (zpowers_le.mpr hgM) h146.S2_le_M) hW
   rw [← heq]
-  exact mem_sup_left (mem_zpowers g)
+  exact Subgroup.mem_sup_left (mem_zpowers g)
 
 theorem card_T [Finite X] : Nat.card T = 2 ^ (2 * n) * Nat.card U := by
-  rw [F.T_eq, Bender.card_sup_eq_mul_of_le_normalizer (Sec146.U_le_normalizer_P F)
+  rw [F.T_eq, LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot (Sec146.U_le_normalizer_P F)
     (Sec146.P_inf_U F), F.card_P]
 
 theorem lemma149 [Finite X] (h146 : Concl146 M t n K Mo U T S2)
@@ -382,16 +368,16 @@ theorem lemma149 [Finite X] (h146 : Concl146 M t n K Mo U T S2)
   have huMo : u ∉ Mo := by
     intro h
     have : u ∈ Mo ⊓ U := mem_inf.mpr ⟨h, hu⟩
-    rw [Sec146.Mo_inf_U F, mem_bot] at this
+    rw [Sec148.Mo_inf_U F, mem_bot] at this
     exact hu1 this
   by_cases hinv : ∃ a ∈ S2, a ∉ T ∧ a * a = 1
   · have hel := h147.elem hinv
     have hcard : Nat.card S2 = 2 ^ (2 * n + 1) * Nat.card Mo := by
       rw [h146.card_S2, card_T F, h148, F.card_Mo]
       ring
-    exact hW M Mo S2 K u n F.Mo_le_M F.Mo_normal ((Sec146.Mo_le_T F).trans F.T_le_S2)
-      (S2_sylow_M F h146) hel F.three_le hcard (F.T_le_S2 (Sec146.U_le_T F hu)) huMo
-      (Sec146.K_le_M F) h146.K_norm_S2 F.K_card (fun k hk => Sec146.K_comm_U F k hk u hu)
+    exact hW M Mo S2 K u n F.Mo_le_M F.Mo_normal ((Sec148.Mo_le_T F).trans F.T_le_S2)
+      (S2_sylow_M F h146) hel F.three_le hcard (F.T_le_S2 (Sec148.U_le_T F hu)) huMo
+      (Sec148.K_le_M F) h146.K_norm_S2 F.K_card (fun k hk => Sec146.K_comm_U F k hk u hu)
       (hfaith F h146) (hCy F h146 h148 hu hu1) (h14G F h146) (hCK F h146 h148) (h3 F h148)
       g hgM hgu
   · push Not at hinv

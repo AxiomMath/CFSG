@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSYard02CoverAltBase
 public import CFSG.Certificates.Kernel.Misc.PermClosSound
 public import CFSG.Certificates.Kernel.LocalQTPermSound
 public import CFSG.Certificates.Kernel.Common.Lce
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -86,7 +89,7 @@ theorem gamRelK_sound {n N : ℕ} {G : List ℕ} (h : gamRelK n N G = true) :
     GammaRel (gamM N G) n := by
   obtain ⟨h1, h2⟩ := P.andB_iff.1 h
   obtain ⟨hlen, hall⟩ := P.andB_iff.1 h1
-  have hlen' : G.length = n := P.beq_iff.1 hlen
+  have hlen' : G.length = n := beq_eq_true.1 hlen
   have hpi : ∀ i < n, ∀ r < N, gP (G.getD i 0) r < N := by
     intro i hi r hr
     have hmem : G.getD i 0 ∈ G := by
@@ -100,15 +103,15 @@ theorem gamRelK_sound {n N : ℕ} {G : List ℕ} (h : gamRelK n N G = true) :
   ext r c
   have hrr := hr r r.isLt
   unfold relAt at hrr
-  simp only [P.letB_eq] at hrr
+  simp only [Misc.E6Std.letB_eq'] at hrr
   simp only [Matrix.add_apply, gamM, gamMat_mul_apply (hpi i hi), gamMat_mul_apply (hpi j hj),
     gamMat_apply_eq]
   by_cases hij : i = j
   · subst hij
-    rw [show Nat.beq i i = true from P.beq_iff.2 rfl] at hrr
+    rw [show Nat.beq i i = true from beq_eq_true.2 rfl] at hrr
     obtain ⟨h5, h6⟩ := P.andB_iff.1 hrr
-    have e5 := P.beq_iff.1 h5
-    have e6 := P.beq_iff.1 h6
+    have e5 := beq_eq_true.1 h5
+    have e6 := beq_eq_true.1 h6
     rw [e5, ← e6, ite_eq_left rfl, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
     by_cases hrc : r = c
     · subst hrc
@@ -119,17 +122,17 @@ theorem gamRelK_sound {n N : ℕ} {G : List ℕ} (h : gamRelK n N G = true) :
   · have hb : Nat.beq i j = false := by
       cases hc : Nat.beq i j
       · rfl
-      · exact absurd (P.beq_iff.1 hc) hij
+      · exact absurd (beq_eq_true.1 hc) hij
     rw [hb] at hrr
     obtain ⟨h5, h6⟩ := P.andB_iff.1 hrr
-    have e5 := P.beq_iff.1 h5
+    have e5 := beq_eq_true.1 h5
     have e6 := P.notB_iff.1 h6
     rw [e5, ite_eq_right hij, Matrix.zero_apply]
     by_cases hc : gP (G.getD i 0) (gP (G.getD j 0) r) = c
     · rw [ite_eq_left hc, ite_eq_left hc, sgn_mul_sgn (gS_le_one _ _) (gS_le_one _ _), sgn_mul_sgn (gS_le_one _ _) (gS_le_one _ _)]
       have hne : (gS (G.getD i 0) r + gS (G.getD j 0) (gP (G.getD i 0) r)) % 2 ≠
           (gS (G.getD j 0) r + gS (G.getD i 0) (gP (G.getD j 0) r)) % 2 :=
-        fun e => e6 (P.beq_iff.2 e)
+        fun e => e6 (beq_eq_true.2 e)
       split_ifs <;> first | omega | norm_num
     · rw [ite_eq_right hc, ite_eq_right hc]
       ring
@@ -150,7 +153,7 @@ theorem wordsOK_sound {n : ℕ} {p : List Q4 × List Q4} (h : wordsOK n p = true
   have hv : ∀ q ∈ p.1 ++ p.2, ValidQ n q := by
     intro q hq
     have hq' := hall _ _ h1 q hq
-    simp only [P.andB_iff, P.notB_iff, P.beq_iff, Nat.blt_eq] at hq'
+    simp only [P.andB_iff, P.notB_iff, beq_eq_true, Nat.blt_eq] at hq'
     exact hq'
   exact ⟨fun q hq => hv q (List.mem_append_left _ hq),
     fun q hq => hv q (List.mem_append_right _ hq)⟩
@@ -252,12 +255,12 @@ theorem pkE_permP {N g X Y r j : ℕ} (hr : r < N) :
   unfold pkE permP
   rw [lane_ofLanes (fun i _ => lane_lt_two_pow _ _ _) hr]
   by_cases h : gS g r = 1
-  · have hb : Nat.beq (gS g r) (nat_lit 1) = true := P.beq_iff.2 h
+  · have hb : Nat.beq (gS g r) (nat_lit 1) = true := beq_eq_true.2 h
     rw [hb, ite_eq_left h]
   · have hb : Nat.beq (gS g r) (nat_lit 1) = false := by
       cases hc : Nat.beq (gS g r) (nat_lit 1)
       · rfl
-      · exact absurd (P.beq_iff.1 hc) h
+      · exact absurd (beq_eq_true.1 hc) h
     rw [hb, ite_eq_right h]
 
 theorem pkB_mono {N B B' X : ℕ} (h : PkB N B X) (hB : B ≤ B') : PkB N B' X :=
@@ -329,7 +332,7 @@ theorem ddA_spec {n N B : ℕ} {G : List ℕ} {q : Q4}
   refine ⟨_, _, pkB_mono (pkB_add hB2 ha1 hb2) (by omega),
     pkB_mono (pkB_add hB2 ha2 hb1) (by omega), ?_, fun k => by
       unfold ddA gamA
-      simp only [CFSG.KC.LQT.P.letB_eq]
+      simp only [Misc.E6Std.letB_eq']
       rfl⟩
   rw [pkV_add hB2 ha1 ha2 hb1 hb2, pkV_permP ha, pkV_permP hb, pkV_add hB1 hc1 hc2 hd1 hd2,
     pkV_permP hc, pkV_permP hd]
@@ -412,7 +415,7 @@ theorem colsOK_spec {N X Y e : ℕ} : ∀ (R : List (ℕ × ℕ)) (j0 : ℕ), co
     cases t with
     | zero =>
       intro r hr
-      have e1 := P.beq_iff.1 ((P.allN_iff _ _).1 (P.andB_iff.1 h1).2 r hr)
+      have e1 := beq_eq_true.1 ((P.allN_iff _ _).1 (P.andB_iff.1 h1).2 r hr)
       change lane 64 (lane (64 * N) X r) j0 + Nat.shiftLeft (lane 64 c.2 r) e =
         lane 64 (lane (64 * N) Y r) j0 + Nat.shiftLeft (lane 64 c.1 r) e at e1
       have hsl : ∀ a b : ℕ, Nat.shiftLeft a b = a * 2 ^ b := fun a b => Nat.shiftLeft_eq a b
@@ -441,10 +444,10 @@ theorem matOK_sound {n N : ℕ} {G : List ℕ} {p : List Q4 × List Q4} {R : Lis
     (hG : gamRelK n N G = true) (hw : wordsOK n p = true) (h : matOK N G p R = true) :
     (4 : ℚ) • SpinM.Mcomm (gamM N G) p = colM N R := by
   obtain ⟨hRl, hw'⟩ := P.andB_iff.1 h
-  have hRl' : R.length = N := P.beq_iff.1 hRl
+  have hRl' : R.length = N := beq_eq_true.1 hRl
   obtain ⟨h1, -⟩ := P.andB_iff.1 hG
   obtain ⟨hlen, hall⟩ := P.andB_iff.1 h1
-  have hlen' : G.length = n := P.beq_iff.1 hlen
+  have hlen' : G.length = n := beq_eq_true.1 hlen
   have hpi : ∀ i < n, ∀ r < N, gP (G.getD i 0) r < N := by
     intro i hi r hr
     have hmem : G.getD i 0 ∈ G := by
@@ -479,7 +482,7 @@ theorem matOK_sound {n N : ℕ} {G : List ℕ} {p : List Q4 × List Q4} {R : Lis
       _ < 2 ^ 64 := by norm_num
   obtain ⟨P', M', -, -, hV, hk⟩ := wordA_spec hpi (seqW p) hval hB (pkB_idM N) (pkB_zero N 1)
   have hcol := (hk _).symm.trans hw'
-  rw [P.letB_eq] at hcol
+  rw [Misc.E6Std.letB_eq'] at hcol
   change colsOK N P' M' ((seqW p).length - 2) R 0 = true at hcol
   have hspec := colsOK_spec R 0 hcol
   have hMw : SpinM.Mw (gamM N G) (seqW p) = SpinM.Mcomm (gamM N G) p := by
@@ -510,7 +513,7 @@ theorem ddA_cps (W N : ℕ) (G : List ℕ) (q : Q4) (X Y : ℕ) :
     ∃ X' Y', ∀ k, ddA W N G q X Y k = k X' Y' :=
   ⟨_, _, fun k => by
     unfold ddA gamA
-    simp only [P.letB_eq]
+    simp only [Misc.E6Std.letB_eq']
     rfl⟩
 
 theorem wordA_cps (W N : ℕ) (G : List ℕ) :
@@ -607,7 +610,7 @@ theorem mvAL_eq (k : ℕ → ℕ → Bool) : ∀ (R : List (ℕ × ℕ)) (x A B 
     have e : mvAL k (c :: R) x A B = mvAL k R (Nat.shiftRight x 64)
         (A + (lane 64 x 0 * c.1 + 128 * c.2)) (B + (lane 64 x 0 * c.2 + 128 * c.1)) := by
       rw [← land_mask64]
-      simp only [mvAL, P.letB_eq]
+      simp only [mvAL, Misc.E6Std.letB_eq']
       rfl
     rw [e, mvAL_eq k R]
     simp only [List.length_cons, Finset.sum_range_succ', lane_shift64, List.getD_cons_succ,
@@ -619,16 +622,16 @@ theorem mvOK_sound {N : ℕ} {G : List ℕ} {p : List Q4 × List Q4} {R : List (
     (h : mvOK N R b c = true) :
     colM N R *ᵥ vecT N b = (4 : ℚ) • vecT N c := by
   obtain ⟨hRl, hw'⟩ := P.andB_iff.1 hm
-  have hRl' : R.length = N := P.beq_iff.1 hRl
+  have hRl' : R.length = N := beq_eq_true.1 hRl
   obtain ⟨P', M', hk⟩ := wordA_cps (Nat.mul 64 N) N G (seqW p) (idM N) 0
   have hcol := (hk _).symm.trans hw'
-  rw [P.letB_eq] at hcol
+  rw [Misc.E6Std.letB_eq'] at hcol
   have hsm := colsOK_small R 0 hcol
   obtain ⟨hc, hmv⟩ := P.andB_iff.1 h
   change mvAL (fun A B => Nat.beq (Nat.add A (Nat.mul 512 (ones N))) (Nat.add B (Nat.mul 4 c)))
     R b 0 0 = true at hmv
   rw [mvAL_eq, zero_add, zero_add, hRl'] at hmv
-  have hmv' := P.beq_iff.1 hmv
+  have hmv' := beq_eq_true.1 hmv
   have hbl := smallK_lane hb
   have hcl : ∀ i < N, lane 64 c i < 2 ^ 8 := smallK_lane hc
   have hC : ∀ j < N, LnB N 65535 (R.getD j (0, 0)).1 ∧ LnB N 65535 (R.getD j (0, 0)).2 := by
@@ -705,14 +708,14 @@ theorem lamOK_sound {S Sg Tr L k : ℕ} (hS : S ≤ 256) (h : lamOK S Sg Tr L k 
     (hj : j < S) :
     lamAt S L k j = if k = 0 then j else sig S Sg (labOf Tr k) (lamAt S L (parOf Tr k) j) := by
   unfold lamOK at h
-  simp only [P.letB_eq] at h
+  simp only [Misc.E6Std.letB_eq'] at h
   have e1 : lamAt S L k j = lane 8 (lane (8 * S) L k) j := rfl
   rw [e1]
   by_cases hk : k = 0
   · subst hk
     rw [ite_eq_left rfl]
     have h' : Nat.beq (lane (8 * S) L 0) (ofLanes 8 S fun j => j) = true := h
-    rw [P.beq_iff.1 h', lane_ofLanes _ hj]
+    rw [beq_eq_true.1 h', lane_ofLanes _ hj]
     exact fun i hi => lt_of_lt_of_le hi (hS.trans (by norm_num))
   · rw [ite_eq_right hk]
     have hb : Nat.beq k 0 = false := by
@@ -723,7 +726,7 @@ theorem lamOK_sound {S Sg Tr L k : ℕ} (hS : S ≤ 256) (h : lamOK S Sg Tr L k 
     have h' : Nat.beq (lane (8 * S) L k) (ofLanes 8 S fun j =>
         lane 8 (lane (8 * S) Sg (Nat.shiftRight (lane 16 Tr k) 8))
           (lane 8 (lane (8 * S) L (Nat.land (lane 16 Tr k) 255)) j)) = true := h
-    rw [P.beq_iff.1 h', lane_ofLanes _ hj]
+    rw [beq_eq_true.1 h', lane_ofLanes _ hj]
     · rfl
     · exact fun i _ => lane_lt_two_pow _ _ _
 
@@ -734,10 +737,10 @@ theorem treeOK_sound {S nL Sg Tr k : ℕ} (h : treeOK S nL Sg Tr k = true) (hk :
     cases k with
     | zero => exact absurd rfl hk
     | succ k => rfl
-  simp only [P.letB_eq, hb] at h
+  simp only [Misc.E6Std.letB_eq', hb] at h
   obtain ⟨h1, h2⟩ := P.andB_iff.1 h
   obtain ⟨h2, h3⟩ := P.andB_iff.1 h2
-  exact ⟨Nat.blt_eq.mp h1, Nat.blt_eq.mp h2, P.beq_iff.1 h3⟩
+  exact ⟨Nat.blt_eq.mp h1, Nat.blt_eq.mp h2, beq_eq_true.1 h3⟩
 
 theorem gamMat_mulVec_apply {N g : ℕ} (v : Fin N → ℚ) (r : Fin N) (hr : gP g r < N) :
     (gamMat N g *ᵥ v) r = (if gS g r = 1 then (-1 : ℚ) else 1) * v ⟨gP g r, hr⟩ := by
@@ -770,14 +773,14 @@ theorem kronIK_sound {G G' : List ℕ} (hG : gamRelK 10 32 G = true) (h : kronIK
   intro k hk u
   obtain ⟨h1, -⟩ := P.andB_iff.1 hG
   obtain ⟨hlen, hall⟩ := P.andB_iff.1 h1
-  have hlen' : G.length = 10 := P.beq_iff.1 hlen
+  have hlen' : G.length = 10 := beq_eq_true.1 hlen
   have hmem : G.getD k 0 ∈ G := by
     rw [List.getD_eq_getElem _ _ (by omega)]
     exact List.getElem_mem _
   have hpi : ∀ r < 32, gP (G.getD k 0) r < 32 := by
     obtain ⟨-, h3⟩ := P.andB_iff.1 ((P.allL_iff _ _).1 hall _ hmem)
     exact fun r hr => Nat.blt_eq.mp ((P.allN_iff _ _).1 h3 r hr)
-  have hk' := P.beq_iff.1 ((P.allN_iff _ _).1 h k hk)
+  have hk' := beq_eq_true.1 ((P.allN_iff _ _).1 h k hk)
   have hkr : ∀ s < 32 + 32, kronIK.kronE (lane 8 (G.getD k 0) (s >>> 1)) s < 2 ^ 8 := by
     intro s hs
     have h2 := hpi (s >>> 1) (by rw [Nat.shiftRight_eq_div_pow]; omega)
@@ -820,7 +823,7 @@ theorem gensEq_sound {n : ℕ} {ps : List (List Q4 × List Q4)} {gs : List ℕ}
     (h : gensEq n ps gs = true) :
     gs.length = ps.length ∧ ∀ j < ps.length, gs.getD j 0 = psiC n (ps.getD j ([], [])) := by
   obtain ⟨h1, h2⟩ := P.andB_iff.1 h
-  have hl := P.beq_iff.1 h1
+  have hl := beq_eq_true.1 h1
   refine ⟨hl.symm, ?_⟩
   clear h h1
   induction ps generalizing gs with
@@ -833,7 +836,7 @@ theorem gensEq_sound {n : ℕ} {ps : List (List Q4 × List Q4)} {gs : List ℕ}
     | cons g gs =>
       simp only [List.length_cons] at hl hj
       cases j with
-      | zero => simpa using P.beq_iff.1 h3
+      | zero => simpa using beq_eq_true.1 h3
       | succ j => simpa using ih (gs := gs) h4 (by omega) j (by omega)
 
 theorem abelOK_sound {S nF Tr L : ℕ} {A : List ℕ} (h : abelOK S nF Tr L A = true) :
@@ -861,14 +864,14 @@ theorem abelOK_sound {S nF Tr L : ℕ} {A : List ℕ} (h : abelOK S nF Tr L A = 
       · exact hpx'
       · exact lt_trans hpx' (hl1 y hy)
   cases A with
-  | nil => exact absurd (P.beq_iff.1 h0) (by simp)
+  | nil => exact absurd (beq_eq_true.1 h0) (by simp)
   | cons a0 rest =>
-    have ha0 : a0 = 0 := P.beq_iff.1 h0
+    have ha0 : a0 = 0 := beq_eq_true.1 h0
     subst ha0
     obtain ⟨hs1, hs2⟩ := hstr rest 0 hs
     refine ⟨List.mem_cons_self, List.Pairwise.imp ne_of_lt (List.Pairwise.cons hs1 hs2), ?_, ?_⟩
     · intro g hg
-      have e : lane 16 Tr (g + 1) = 256 * g := P.beq_iff.1 (hT' g hg)
+      have e : lane 16 Tr (g + 1) = 256 * g := beq_eq_true.1 (hT' g hg)
       constructor
       · change Nat.land (lane 16 Tr (g + 1)) (2 ^ 8 - 1) = 0
         rw [e]
@@ -882,7 +885,7 @@ theorem abelOK_sound {S nF Tr L : ℕ} {A : List ℕ} (h : abelOK S nF Tr L A = 
         norm_num
     · intro a ha
       have := hA' a ha
-      simp only [P.andB_iff, P.allL_iff, P.anyL_iff, P.allN_iff, P.beq_iff, Nat.blt_eq] at this
+      simp only [P.andB_iff, P.allL_iff, P.anyL_iff, P.allN_iff, beq_eq_true, Nat.blt_eq] at this
       obtain ⟨h1, h2, h3, h4⟩ := this
       refine ⟨h1, h2, fun b hb => ?_, h4⟩
       obtain ⟨c, hc, e⟩ := h3 b hb
@@ -900,7 +903,7 @@ theorem kleinAt_sound {S L K idx : ℕ} (h : kleinAt S L K idx = true) :
         lamAt S L (kq K idx) (kp K (kpar K idx)) = lamAt S L (kp K (kpar K idx)) (kq K idx) ∧
         lamAt S L (kq K idx) (kq K (kpar K idx)) = lamAt S L (kq K (kpar K idx)) (kq K idx)) := by
   unfold kleinAt at h
-  simp only [P.letB_eq] at h
+  simp only [Misc.E6Std.letB_eq'] at h
   obtain ⟨h0, h⟩ := P.andB_iff.1 h
   obtain ⟨h1, h2⟩ := P.andB_iff.1 h0
   obtain ⟨h3, h⟩ := P.andB_iff.1 h
@@ -910,9 +913,9 @@ theorem kleinAt_sound {S L K idx : ℕ} (h : kleinAt S L K idx = true) :
   obtain ⟨h7, h⟩ := P.andB_iff.1 h
   obtain ⟨h8, h⟩ := P.andB_iff.1 h
   obtain ⟨h9, h10⟩ := P.andB_iff.1 h
-  refine ⟨Nat.blt_eq.mp h1, Nat.blt_eq.mp h2, P.beq_iff.1 h3, P.beq_iff.1 h4, P.beq_iff.1 h5,
-    fun e => P.notB_iff.1 h6 (P.beq_iff.2 e), fun e => P.notB_iff.1 h7 (P.beq_iff.2 e),
-    fun e => P.notB_iff.1 h8 (P.beq_iff.2 e), P.beq_iff.1 h9, fun hidx => ?_⟩
+  refine ⟨Nat.blt_eq.mp h1, Nat.blt_eq.mp h2, beq_eq_true.1 h3, beq_eq_true.1 h4, beq_eq_true.1 h5,
+    fun e => P.notB_iff.1 h6 (beq_eq_true.2 e), fun e => P.notB_iff.1 h7 (beq_eq_true.2 e),
+    fun e => P.notB_iff.1 h8 (beq_eq_true.2 e), beq_eq_true.1 h9, fun hidx => ?_⟩
   have hb : Nat.beq idx 0 = false := by
     cases idx with
     | zero => exact absurd rfl hidx
@@ -922,7 +925,7 @@ theorem kleinAt_sound {S L K idx : ℕ} (h : kleinAt S L K idx = true) :
   obtain ⟨h12, h13⟩ := P.andB_iff.1 h
   obtain ⟨h14, h15⟩ := P.andB_iff.1 h12
   obtain ⟨h16, h17⟩ := P.andB_iff.1 h13
-  exact ⟨Nat.blt_eq.mp h11, P.beq_iff.1 h14, P.beq_iff.1 h15, P.beq_iff.1 h16, P.beq_iff.1 h17⟩
+  exact ⟨Nat.blt_eq.mp h11, beq_eq_true.1 h14, beq_eq_true.1 h15, beq_eq_true.1 h16, beq_eq_true.1 h17⟩
 
 theorem invAt_sound {S L i : ℕ} {I : List ℕ} (h : invAt S L I i = true) :
     (lamAt S L i i = 0 ∧ i ≠ 0) ↔ i ∈ I := by
@@ -935,16 +938,16 @@ theorem invAt_sound {S L i : ℕ} {I : List ℕ} (h : invAt S L I i = true) :
   constructor
   · rintro ⟨h1, h2⟩
     have h3 : andB (Nat.beq (lamAt S L i i) 0) (notB (Nat.beq i 0)) = true :=
-      P.andB_iff.2 ⟨P.beq_iff.2 h1, P.notB_iff.2 (fun e => h2 (P.beq_iff.1 e))⟩
+      P.andB_iff.2 ⟨beq_eq_true.2 h1, P.notB_iff.2 (fun e => h2 (beq_eq_true.1 e))⟩
     rw [hab, P.anyL_iff] at h3
     obtain ⟨x, hx, e⟩ := h3
-    rwa [← P.beq_iff.1 e]
+    rwa [← beq_eq_true.1 e]
   · intro hi
     have h3 : P.anyL I (fun x => Nat.beq x i) = true :=
-      (P.anyL_iff _ _).2 ⟨i, hi, P.beq_iff.2 rfl⟩
+      (P.anyL_iff _ _).2 ⟨i, hi, beq_eq_true.2 rfl⟩
     rw [← hab] at h3
     obtain ⟨h1, h2⟩ := P.andB_iff.1 h3
-    exact ⟨P.beq_iff.1 h1, fun e => P.notB_iff.1 h2 (P.beq_iff.2 e)⟩
+    exact ⟨beq_eq_true.1 h1, fun e => P.notB_iff.1 h2 (beq_eq_true.2 e)⟩
 
 theorem pairsAt_sound {S L K nK Wt a : ℕ} {I : List ℕ} (h : pairsAt S L K nK I Wt a = true) :
     ∀ b < I.length, I.getD a 0 = I.getD b 0 ∨
@@ -973,11 +976,11 @@ theorem pairsAt_sound {S L K nK Wt a : ℕ} {I : List ℕ} (h : pairsAt S L K nK
         rw [show b0 + (t + 1) = Nat.succ b0 + t by omega]
         simpa using this
   unfold pairsAt at h
-  rw [P.letB_eq] at h
+  rw [Misc.E6Std.letB_eq'] at h
   intro b hb
   have hQ := hrec I 0 h b hb
   rw [Nat.zero_add] at hQ
-  simp only [P.orB_iff, P.notB_iff, P.beq_iff, P.letB_eq, P.andB_iff, Nat.blt_eq, inRec] at hQ
+  simp only [P.orB_iff, P.notB_iff, beq_eq_true, Misc.E6Std.letB_eq', P.andB_iff, Nat.blt_eq, inRec] at hQ
   exact hQ
 
 theorem prefixK_sound {m : ℕ} {G G' : List ℕ} (h : prefixK m G G' = true) :
@@ -991,14 +994,14 @@ theorem sigOK_sound {N S T Sg k l : ℕ} {R : List (List (ℕ × ℕ))}
     (h : sigOK N S R T Sg k l = true) :
     sig S Sg l k < S ∧ mvOK N (R.getD l []) (blk N T k) (blk N T (sig S Sg l k)) = true := by
   unfold sigOK at h
-  simp only [P.letB_eq] at h
+  simp only [Misc.E6Std.letB_eq'] at h
   obtain ⟨h1, h2⟩ := P.andB_iff.1 h
   exact ⟨Nat.blt_eq.mp h1, h2⟩
 
 theorem invOK_sound {S nF Sg k l : ℕ} (h : invOK S nF Sg k l = true) :
     sig S Sg (nF + l) k < S ∧ sig S Sg l (sig S Sg (nF + l) k) = k := by
   unfold invOK at h
-  simp only [P.letB_eq] at h
+  simp only [Misc.E6Std.letB_eq'] at h
   obtain ⟨h1, -⟩ := P.andB_iff.1 h
   obtain ⟨h1, h2⟩ := P.andB_iff.1 h1
   exact ⟨Nat.blt_eq.mp h1, Nat.eq_of_beq_eq_true h2⟩
@@ -1028,19 +1031,10 @@ theorem psiAt_split {n N E PA SG CT k : ℕ} {gs : List ℕ} (h : psiAt n N gs E
   obtain ⟨h1, h2⟩ := P.andB_iff.1 h1
   exact ⟨h1, h2, h3⟩
 
-theorem shiftLeft_one (w : ℕ) : Nat.shiftLeft 1 w = 2 ^ w :=
-  (Nat.shiftLeft_eq 1 w).trans (one_mul _)
-
-theorem lane_lt (w x i : ℕ) : lane w x i < 2 ^ w := by
-  unfold lane
-  rw [shiftLeft_one]
-  change (x >>> (w * i)) &&& (2 ^ w - 1) < 2 ^ w
-  exact lt_of_le_of_lt Nat.and_le_right (Nat.sub_lt (Nat.two_pow_pos w) Nat.one_pos)
-
 theorem testBit_lane (w x i s : ℕ) (hs : s < w) :
     (lane w x i).testBit s = x.testBit (w * i + s) := by
   unfold lane
-  rw [shiftLeft_one]
+  rw [shl_one]
   change ((x >>> (w * i)) &&& (2 ^ w - 1)).testBit s = _
   rw [Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one]
   simp [hs]
@@ -1064,8 +1058,8 @@ theorem eq_of_lanes {w N x y : ℕ} (hw : 0 < w) (hx : x < 2 ^ (w * N)) (hy : y 
 
 theorem blk_eq_of_vecT {N T a b : ℕ} (h : vecT N (blk N T a) = vecT N (blk N T b)) :
     blk N T a = blk N T b := by
-  have hx : blk N T a < 2 ^ (64 * N) := lane_lt _ _ _
-  have hy : blk N T b < 2 ^ (64 * N) := lane_lt _ _ _
+  have hx : blk N T a < 2 ^ (64 * N) := CFSG.KC.SpinOrb.lane_lt_two_pow _ _ _
+  have hy : blk N T b < 2 ^ (64 * N) := CFSG.KC.SpinOrb.lane_lt_two_pow _ _ _
   refine eq_of_lanes (by norm_num) hx hy fun i hi => ?_
   have h1 := congrFun h ⟨i, hi⟩
   simp only [vecT] at h1
@@ -1243,22 +1237,6 @@ theorem tree_mul [Finite G] {N : ℕ} (θ : G →* Matrix (Fin N) (Fin N) ℚ) (
     rw [← (hA k hk).2, ← hke, map_mul, ← Matrix.mulVec_mulVec, (hA j hj).2, hv])
   rw [hke, this]
 
-theorem mem_normalizer_of_conj [Finite G] {A : Subgroup G} {g : G}
-    (h : ∀ a ∈ A, g * a * g⁻¹ ∈ A) : g ∈ normalizer (A : Set G) := by
-  rw [mem_normalizer_iff]
-  have hle : A.map (MulAut.conj g).toMonoidHom ≤ A := by
-    rintro _ ⟨a, ha, rfl⟩
-    exact h a ha
-  have hcard : Nat.card (A.map (MulAut.conj g).toMonoidHom) = Nat.card A :=
-    Subgroup.card_map_of_injective (MulAut.conj g).injective
-  have heq := Subgroup.eq_of_le_of_card_ge hle hcard.ge
-  intro y
-  refine ⟨fun hy => h y hy, fun hy => ?_⟩
-  rw [← heq] at hy
-  obtain ⟨a, ha, hay⟩ := hy
-  have : a = y := by simpa [MulAut.conj_apply] using hay
-  rwa [← this]
-
 theorem exists_sylow_eq [Finite G] (S0 : Subgroup G) {e k : ℕ} (hS0 : Nat.card S0 = 2 ^ e)
     (hG : Nat.card G = 2 ^ e * k) (hodd : ¬ 2 ∣ k) :
     ∃ P : Sylow 2 G, (P : Subgroup G) = S0 := by
@@ -1306,7 +1284,7 @@ theorem normal_finish [Finite G] (S0 : Subgroup G) (S : ℕ) (x : ℕ → G) (nF
     omega
   have hnorm : ∀ l < nF, gs.getD l 1 ∈ normalizer (Asub : Set G) := by
     intro l hl
-    apply mem_normalizer_of_conj
+    apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨a, ha, rfl⟩
     obtain ⟨b, hb, hab⟩ := (hAf a ha).2.2.2 l hl
     refine ⟨b, hb, ?_⟩
@@ -1529,9 +1507,9 @@ theorem gamRelK_le {n N : ℕ} {G : List ℕ} (h : gamRelK n N G = true) (hn : 0
   have hr := (P.allN_iff _ _).1 ((P.allN_iff _ _).1 ((P.allN_iff _ _).1 (P.andB_iff.1 h).2 0 hn)
     0 hn) 128 (by omega)
   unfold relAt at hr
-  simp only [P.letB_eq] at hr
-  rw [show Nat.beq 0 0 = true from P.beq_iff.2 rfl] at hr
-  have e := P.beq_iff.1 (P.andB_iff.1 hr).1
+  simp only [Misc.E6Std.letB_eq'] at hr
+  rw [show Nat.beq 0 0 = true from beq_eq_true.2 rfl] at hr
+  have e := beq_eq_true.1 (P.andB_iff.1 hr).1
   have hl := lane_lt_two_pow 8 (G.getD 0 0) (gP (G.getD 0 0) 128)
   rw [gP_eq] at e
   omega

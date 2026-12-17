@@ -40,15 +40,10 @@ theorem le_normalizer_of_commutator_le {X Y : Subgroup G} (h : ⁅X, Y⁆ ≤ Y)
 namespace F9
 
 omit [Finite G] in
-theorem relIndex_conjSub (y : G) (X Y : Subgroup G) :
-    (conjSub y X).relIndex (conjSub y Y) = X.relIndex Y :=
-  Subgroup.relIndex_map_map_of_injective X Y (MulAut.conj y).injective
-
-omit [Finite G] in
 theorem mIdx_conjSub (y : G) (X Y : Subgroup G) :
     mIdx (conjSub y X) (conjSub y Y) = mIdx X Y := by
   unfold mIdx
-  rw [relIndex_conjSub]
+  rw [F6.GoldAmLab6.relIndex_conjSub_eq]
 
 end F9
 
@@ -78,7 +73,7 @@ theorem isElemAbelian_Uγ (h : HypF98 T V L V₁ Vp H) :
 
 omit [Finite G] in
 theorem card_A₁ (h : HypF98 T V L V₁ Vp H) : Nat.card (F8.A₁ V₁ (g : G)) = 2 :=
-  (card_conjSub _ _).trans h.card_V₁
+  (Loc442Q.card_conjSub_eq _ _).trans h.card_V₁
 
 omit [Finite G] in
 theorem A₁_le_Uγ (h : HypF98 T V L V₁ Vp H) :
@@ -155,7 +150,7 @@ theorem F916_1 (h : HypF98 T V L V₁ Vp H) (s : F8Setup T V L H γ γ' g)
           ((⁅V, Subgroup.zpowers x⁆ : Subgroup G) : Set G) := by
         intro w hw
         refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun y hy => ?_)
-        exact isElemAbelian_comm hVγab (hY hy) hw
+        exact StandardType.a8nr_comm_of_mem hVγab (hY hy) hw
       have hVγC : F8.Uγ V H (g : G) ≤ Subgroup.centralizer (V : Set G) := by
         unfold F8.Uγ
         rw [conjSub_le_iff]
@@ -261,7 +256,7 @@ theorem F916_2_aux (h : HypF98 T V L V₁ Vp H) (s : F8Setup T V L H γ γ' g)
   have hCY : F8.A₁ V₁ (g : G) ≤ Subgroup.centralizer (F8.Uγ Vp H (g : G) : Set G) := by
     intro a ha
     refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
-    exact isElemAbelian_comm hUgab (hA₁U ha) hx |>.symm
+    exact StandardType.a8nr_comm_of_mem hUgab (hA₁U ha) hx |>.symm
   have hpair := relIndex_eq_of_commutator_le (X := F8.DH Vp V₁ H (g : G)) hUgab hcardA hDcomm
     hCX hCY
   have hF7 := h.F913_7 s
@@ -284,7 +279,7 @@ theorem F916_2_aux (h : HypF98 T V L V₁ Vp H) (s : F8Setup T V L H γ γ' g)
     have e : x * y * x⁻¹ * y⁻¹ = 1 := by rw [← this]; group
     rw [e]; exact V₁.one_mem
   have hpU : IsPGroup 2 U := h.toHypF91.isPGroup_conjClosure
-  have hpUg : IsPGroup 2 Ug := isPGroup_of_isElemAbelian hUgab
+  have hpUg : IsPGroup 2 Ug := G92.isPGroup_two_of_elem hUgab
   have ha : Dg.relIndex Ug = 2 ^ mIdx Ug Dg := relIndex_eq_two_pow_mIdx hpUg
   have hd : D.relIndex U = 2 ^ mIdx U D := relIndex_eq_two_pow_mIdx hpU
   have hc : cM.relIndex U = 2 ^ mIdx U cM := relIndex_eq_two_pow_mIdx hpU
@@ -321,7 +316,7 @@ theorem F916_2_aux (h : HypF98 T V L V₁ Vp H) (s : F8Setup T V L H γ γ' g)
       have := Subgroup.commutator_mem_commutator hb₁ hu
       rw [Subgroup.commutator_comm] at this
       exact (h3.trans inf_le_right) this
-    have := isElemAbelian_comm hUgab hb₂ hc0
+    have := StandardType.a8nr_comm_of_mem hUgab hb₂ hc0
     have e : b₂ * (b₁ * u * b₁⁻¹ * u⁻¹) * b₂⁻¹ * (b₁ * u * b₁⁻¹ * u⁻¹)⁻¹ = 1 := by
       rw [this]; group
     rw [e]; exact V₁.one_mem
@@ -535,16 +530,16 @@ theorem exists_symmetric_setup (h : HypF98 T V L V₁ Vp H) (s : F8Setup T V L H
   rw [hxy]
   have eU : conjSub (x : G)⁻¹ (conjClosure Vp H) = F8.Uγ Vp H (k : G) := by
     have e : (x : G)⁻¹ = (k : G) * ((k : G)⁻¹ * (x : G)⁻¹) := by group
-    rw [F8.Uγ, e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer
+    rw [F8.Uγ, e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer'
       (le_normalizer_conjClosure Vp H hk₂')]
   have eV : conjSub (x : G)⁻¹ V₁ = conjSub (k : G) V₁ := by
     have e : (x : G)⁻¹ = (k : G) * ((k : G)⁻¹ * (x : G)⁻¹) := by group
-    rw [e, conjSub_mul, F7.conjSub_eq_of_mem_normalizer (h.H_normalizes_V₁ hk₂')]
+    rw [e, conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.H_normalizes_V₁ hk₂')]
   have eB : conjSub (x : G)⁻¹ (F8.Uγ Vp H (g : G)) = conjClosure Vp H := by
-    rw [F8.Uγ, ← conjSub_mul, F7.conjSub_eq_of_mem_normalizer
+    rw [F8.Uγ, ← conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer'
       (le_normalizer_conjClosure Vp H hk₁')]
   have eA : conjSub (x : G)⁻¹ (F8.A₁ V₁ (g : G)) = V₁ := by
-    rw [F8.A₁, ← conjSub_mul, F7.conjSub_eq_of_mem_normalizer (h.H_normalizes_V₁ hk₁')]
+    rw [F8.A₁, ← conjSub_mul, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.H_normalizes_V₁ hk₁')]
   refine ⟨eU.symm, eB, ?_, ?_⟩
   ·
     rw [F8.DH, F8.Dγ, conjSub_centralizerMod, eB, ← eU, eV]
@@ -570,7 +565,7 @@ theorem exists_qcrit_of_transvection (h : HypF98 T V L V₁ Vp H) (s : F8Setup T
     hBL.trans ((pCoreOf_le 2 _).trans h.L₁T_le_H)
   have hUab := h.F911_3
   have hBel := isElemAbelian_conjSub (g := (g : G)⁻¹) hW
-  have hcardV₁' : Nat.card (conjSub (g : G)⁻¹ V₁) = 2 := (card_conjSub _ _).trans h.card_V₁
+  have hcardV₁' : Nat.card (conjSub (g : G)⁻¹ V₁) = 2 := (Loc442Q.card_conjSub_eq _ _).trans h.card_V₁
   have hUconj : conjSub (g : G)⁻¹ (F8.Uγ Vp H (g : G)) = conjClosure Vp H := by
     rw [F8.Uγ, conjSub_conjSub_inv]
   have hBU : ⁅conjSub (g : G)⁻¹ W, conjClosure Vp H⁆ = conjSub (g : G)⁻¹ V₁ := by
@@ -607,7 +602,7 @@ theorem exists_qcrit_of_transvection (h : HypF98 T V L V₁ Vp H) (s : F8Setup T
       have := Subgroup.commutator_mem_commutator hb₁ hu
       rw [hBU] at this
       exact hV₁'B this
-    have := isElemAbelian_comm hBel hb₂ hc0
+    have := StandardType.a8nr_comm_of_mem hBel hb₂ hc0
     have e : b₂ * (b₁ * u * b₁⁻¹ * u⁻¹) * b₂⁻¹ * (b₁ * u * b₁⁻¹ * u⁻¹)⁻¹ = 1 := by
       rw [this]; group
     rw [e]; exact V₁.one_mem
@@ -617,9 +612,9 @@ theorem exists_qcrit_of_transvection (h : HypF98 T V L V₁ Vp H) (s : F8Setup T
     have hpair := relIndex_eq_of_commutator_le (X := conjSub (g : G)⁻¹ W)
       (Y := conjClosure Vp H) hUab hcardV₁' hBU.le
       (fun a ha => Subgroup.mem_centralizer_iff.mpr fun b hb =>
-        (isElemAbelian_comm hBel (hV₁'B ha) hb).symm)
+        (StandardType.a8nr_comm_of_mem hBel (hV₁'B ha) hb).symm)
       (fun a ha => Subgroup.mem_centralizer_iff.mpr fun u hu =>
-        (isElemAbelian_comm hUab (hCU ha) hu).symm)
+        (StandardType.a8nr_comm_of_mem hUab (hCU ha) hu).symm)
     have hcM : centralizerMod V₁ (conjClosure Vp H) (conjSub (g : G)⁻¹ W) =
         conjClosure Vp H ⊓ Subgroup.centralizer (conjSub (g : G)⁻¹ W : Set G) := by
       ext x
@@ -668,7 +663,7 @@ theorem exists_qcrit_of_transvection (h : HypF98 T V L V₁ Vp H) (s : F8Setup T
 theorem mIdx_pos_of_lt (h : HypF98 T V L V₁ Vp H)
     (hlt : F8.Dγ Vp V₁ H (g : G) < F8.Uγ Vp H (g : G)) :
     0 < mIdx (F8.Uγ Vp H (g : G)) (F8.Dγ Vp V₁ H (g : G)) := by
-  have hp : IsPGroup 2 (F8.Uγ Vp H (g : G)) := isPGroup_of_isElemAbelian h.isElemAbelian_Uγ
+  have hp : IsPGroup 2 (F8.Uγ Vp H (g : G)) := G92.isPGroup_two_of_elem h.isElemAbelian_Uγ
   have h1 := relIndex_eq_two_pow_mIdx (Y := F8.Dγ Vp V₁ H (g : G)) hp
   have h2 : (F8.Dγ Vp V₁ H (g : G)).relIndex (F8.Uγ Vp H (g : G)) ≠ 1 := fun e =>
     absurd (Subgroup.relIndex_eq_one.mp e) (not_le_of_gt hlt)

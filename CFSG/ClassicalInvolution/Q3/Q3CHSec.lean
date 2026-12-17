@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3NLExact
 public import CFSG.ClassicalInvolution.Asc77.WP3L52Main
 public import CFSG.ClassicalInvolution.Q3.LieDecomposition
 public import CFSG.ClassicalInvolution.Q3.M11Kernel
+import CFSG.Shared.ClassicalInvolution.Q3.Closing
 
 public section
 
@@ -263,7 +264,7 @@ theorem eq_secComp_or_commutes {L : Subgroup (OddQuot a)} (hL : CFSG.IsComponent
   have hY : (sectionQuotientHom hN).range.Normal := by
     rw [range_sectionQuotientHom hN]
     exact memberJoin_normal_of_normalizes hN
-  rcases eq_range_or_commutes ModelFacts.modelClauseZero m11Facts D (sectionQuotientHom hN)
+  rcases eq_range_or_commutes ModelFacts.modelClauseZero MilestoneAssembly.m11Facts D (sectionQuotientHom hN)
     (sectionQuotientHom_injective hN) (not_le_center_of_secData3 h) hY
     ((CFSG.isComponent_iff_open L).mp hL) with hk | hk
   · exact Or.inl hk

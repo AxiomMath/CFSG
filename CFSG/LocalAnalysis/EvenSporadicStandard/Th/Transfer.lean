@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Bg.Local.Transfer1515
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.Basic
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -41,7 +44,7 @@ theorem inv_mul_mem_of_cyclic {P Q : Subgroup G} (hQn : ∀ t ∈ P, ∀ q ∈ Q
   have heq : zpowers (φ ⟨u, huP⟩) = zpowers (φ ⟨v, hvP⟩) := by
     rw [IsCyclic.subgroup_eq_iff_card_eq, Nat.card_zpowers, Nat.card_zpowers, hu, hv]
   have hmem : φ ⟨v, hvP⟩ ∈ zpowers (φ ⟨u, huP⟩) := heq ▸ mem_zpowers _
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hu hmem with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hu hmem with h | h
   · exact absurd h (fun h1 => by rw [h1, orderOf_one] at hv; exact absurd hv (by norm_num))
   · have h1 : φ (⟨u, huP⟩⁻¹ * ⟨v, hvP⟩) = 1 := by rw [map_mul, map_inv, h, inv_mul_cancel]
     rw [hφ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1

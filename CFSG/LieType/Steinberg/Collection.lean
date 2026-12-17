@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,10 +22,6 @@ theorem map_conj_mul (g h : G) (H : Subgroup G) :
   ext x
   simp [mul_assoc]
 
-theorem map_conj_one (H : Subgroup G) : H.map (MulAut.conj (1 : G)).toMonoidHom = H := by
-  ext x
-  simp
-
 theorem mem_normalizer_iff_map_conj {g : G} {H : Subgroup G} :
     g ∈ Subgroup.normalizer (H : Set G) ↔ H.map (MulAut.conj g).toMonoidHom = H :=
   Subgroup.mem_normalizer_iff_map_conj_eq
@@ -40,27 +38,17 @@ theorem map_conj_le_iff {g : G} {H K : Subgroup G} :
     H.map (MulAut.conj g).toMonoidHom ≤ K ↔ ∀ x ∈ H, g * x * g⁻¹ ∈ K :=
   ⟨fun h x hx => h ⟨x, hx, rfl⟩, fun h => Subgroup.map_le_iff_le_comap.2 fun x hx => h x hx⟩
 
-theorem conj_mem_map_conj {g x : G} {H : Subgroup G} (hx : x ∈ H) :
-    g * x * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom :=
-  ⟨x, hx, rfl⟩
-
-theorem le_normalizer_of_map_conj_le {A M : Subgroup G}
-    (h : ∀ x ∈ A, M.map (MulAut.conj x).toMonoidHom ≤ M) :
-    A ≤ Subgroup.normalizer (M : Set G) := by
-  rw [Subgroup.le_normalizer_iff]
-  exact fun x hx m hm => h x hx ⟨m, hm, rfl⟩
-
 theorem le_normalizer_iSup {κ : Sort*} {A : Subgroup G} {B : κ → Subgroup G}
     (h : ∀ k, A ≤ Subgroup.normalizer (B k : Set G)) :
     A ≤ Subgroup.normalizer ((⨆ k, B k : Subgroup G) : Set G) := by
-  refine le_normalizer_of_map_conj_le fun x hx => ?_
+  refine le_normalizer_of_forall_map_conj_le fun x hx => ?_
   rw [Subgroup.map_iSup]
   exact iSup_mono fun k => (mem_normalizer_iff_map_conj.1 (h k hx)).le
 
 theorem le_normalizer_sup {A B C : Subgroup G} (hB : A ≤ Subgroup.normalizer (B : Set G))
     (hC : A ≤ Subgroup.normalizer (C : Set G)) :
     A ≤ Subgroup.normalizer ((B ⊔ C : Subgroup G) : Set G) := by
-  refine le_normalizer_of_map_conj_le fun x hx => ?_
+  refine le_normalizer_of_forall_map_conj_le fun x hx => ?_
   rw [Subgroup.map_sup, mem_normalizer_iff_map_conj.1 (hB hx),
     mem_normalizer_iff_map_conj.1 (hC hx)]
 
@@ -129,7 +117,7 @@ theorem exists_prod_eq_of_commutator_mem (A : V → Subgroup G) (h : V → ℤ) 
       iSup_cons_le (le_min (hah b hb) (hah c hc''))
         (hc b (List.mem_cons_of_mem a hb) c (List.mem_cons_of_mem a hc'') hbc x hx y hy)
     have hnorm : A a ≤ Subgroup.normalizer ((⨆ b ∈ L, A b : Subgroup G) : Set G) := by
-      refine le_normalizer_of_map_conj_le fun x hx => ?_
+      refine le_normalizer_of_forall_map_conj_le fun x hx => ?_
       simp only [Subgroup.map_iSup]
       refine iSup₂_le fun b hb => map_conj_le_iff.2 fun y hy => ?_
       have hab : a ≠ b := fun hab => haL (hab ▸ hb)
@@ -157,3 +145,16 @@ theorem exists_prod_eq_of_commutator_mem (A : V → Subgroup G) (h : V → ℤ) 
 end Collection
 
 end CFSG.LieType.Steinberg
+
+end
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.L69
+variable {Γ : Type*} [Group Γ]
+
+public theorem mem_normalizer_map_conj {J : Subgroup Γ} {v c : Γ}
+    (hv : v ∈ Subgroup.normalizer (J : Set Γ)) (hvc : v * c = c * v) :
+    v ∈ Subgroup.normalizer ((J.map (MulAut.conj c).toMonoidHom : Subgroup Γ) : Set Γ) := by
+  rw [← map_conjHom_eq_iff_mem_normalizer] at hv ⊢
+  rw [Subgroup.map_conj_map_conj, hvc, ← Subgroup.map_conj_map_conj, hv]
+
+end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.L69

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.A9LocalPerm
 public import TauCeti.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -89,10 +91,6 @@ private abbrev blockVec (f : ZMod 3 → ZMod 3) : ZMod 3 → ZMod 3 :=
   fun i => f (i - 1)
 
 private abbrev SameLine (f g : ZMod 3 → ZMod 3) : Prop := f = g ∨ f = -g
-
-private theorem zmod_three_eq (i : ZMod 3) : i = 0 ∨ i = 1 ∨ i = 2 := by
-  revert i
-  decide
 
 private theorem exists_zpowers_of_card_three {V : Subgroup (Perm Pt)}
     (hV : V ≤ baseGroup) (hV3 : Nat.card V = 3) :
@@ -450,16 +448,16 @@ theorem eq_zpowers_single_of_invariant {V₁ V₂ V₃ : Subgroup (Perm Pt)}
         intro h2
         apply hf
         funext i
-        rcases zmod_three_eq i with rfl | rfl | rfl <;> simp [h0, h1, h2]
+        rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases i with rfl | rfl | rfl <;> simp [h0, h1, h2]
       have hzero : ∀ i : ZMod 3, i ≠ 2 → f i = 0 := by
         intro i hi
-        rcases zmod_three_eq i with rfl | rfl | rfl
+        rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases i with rfl | rfl | rfl
         exacts [h0, h1, absurd rfl hi]
       exact exists_single_of_zero_away hVf h2 hzero
     · by_cases h2 : f 2 = 0
       · have hzero : ∀ i : ZMod 3, i ≠ 1 → f i = 0 := by
           intro i hi
-          rcases zmod_three_eq i with rfl | rfl | rfl
+          rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases i with rfl | rfl | rfl
           exacts [h0, absurd rfl hi, h2]
         exact exists_single_of_zero_away hVf h1 hzero
       · exact (invariant_contra_pair12 hVf h1 h2 h0 hinv).elim
@@ -467,7 +465,7 @@ theorem eq_zpowers_single_of_invariant {V₁ V₂ V₃ : Subgroup (Perm Pt)}
     · by_cases h2 : f 2 = 0
       · have hzero : ∀ i : ZMod 3, i ≠ 0 → f i = 0 := by
           intro i hi
-          rcases zmod_three_eq i with rfl | rfl | rfl
+          rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases i with rfl | rfl | rfl
           exacts [absurd rfl hi, h1, h2]
         exact exists_single_of_zero_away hVf h0 hzero
       · exact (invariant_contra_pair02 hVf h0 h2 h1 hinv).elim

@@ -37,7 +37,7 @@ theorem s168e3_concl163F_of_alt_five_component
     fun q hq hq2 => pRank_le_one_of_card_eq_sixty hcardH hq hq2
   obtain ⟨t, ht, ht2, ht1, htr, hconc⟩ := c.conc
   have hc : s16h_H5Cfg A H t :=
-    ⟨s15_Infra_vtil_sq_eq_one V₀ V hV, ht, ht2, ht1, htr, hconc, hcomp, hthin⟩
+    ⟨s15_LP_vtil_sq_eq_one V₀ V hV, ht, ht2, ht1, htr, hconc, hcomp, hthin⟩
   have hnatural : s16h_H5RowA5 H U Z → Concl163F D V₀ V hV L := by
     rintro ⟨k, hk, hrowk⟩
     interval_cases k

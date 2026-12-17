@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2Comp
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -66,10 +67,6 @@ theorem td4_ge {e M : ℕ} (he : 2 ≤ e)
         Nat.mul_le_mul (Nat.mul_le_mul_left _ hX) hYZ
     _ = 2 * (Q ^ 12 * (Q ^ 8 + Q ^ 4 + 1) * (Q ^ 6 - 1) * (Q ^ 2 - 1)) := by ring
 
-theorem gcd_four_odd {x : ℕ} (hx : Odd x) : Nat.gcd 4 x = 1 := by
-  have : Nat.Coprime (2 ^ 2) x := (Nat.coprime_two_left.mpr hx).pow_left 2
-  simpa using this
-
 theorem D4_ne_TD4 {e M : ℕ} (he : 2 ≤ e)
     (hM : M * lieOrderDivisor .POmegaPlus 4 (2 ^ e) = lieOrderNumerator .POmegaPlus 4 (2 ^ e))
     (hM' : M * lieOrderDivisor .trialityD4 0 (2 ^ e) = lieOrderNumerator .trialityD4 0 (2 ^ e)) :
@@ -80,7 +77,7 @@ theorem D4_ne_TD4 {e M : ℕ} (he : 2 ≤ e)
   have hev : Even (2 ^ e) := Nat.even_pow.mpr ⟨even_two, by omega⟩
   have hD : lieOrderDivisor .POmegaPlus 4 (2 ^ e) = 1 := by
     show Nat.gcd 4 ((2 ^ e) ^ 4 - 1) = 1
-    apply gcd_four_odd
+    apply Timmesfeld.ClassicalOrders.gcd_four_eq_one
     have : Even ((2 ^ e) ^ 4) := Nat.even_pow.mpr ⟨hev, by norm_num⟩
     exact Nat.Even.sub_odd (Nat.one_le_pow _ _ (by omega)) this odd_one
   rw [hD, mul_one] at hM
@@ -125,7 +122,7 @@ theorem twD4_ne_TD4 {e M : ℕ} (he : 2 ≤ e)
   have hev : Even (2 ^ e) := Nat.even_pow.mpr ⟨even_two, by omega⟩
   have hD : lieOrderDivisor .POmegaMinus 4 (2 ^ e) = 1 := by
     show Nat.gcd 4 ((2 ^ e) ^ 4 + 1) = 1
-    apply gcd_four_odd
+    apply Timmesfeld.ClassicalOrders.gcd_four_eq_one
     have : Even ((2 ^ e) ^ 4) := Nat.even_pow.mpr ⟨hev, by norm_num⟩
     exact this.add_one
   rw [hD, mul_one] at hM

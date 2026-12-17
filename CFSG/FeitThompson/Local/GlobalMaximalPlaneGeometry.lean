@@ -14,6 +14,11 @@ public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 namespace CFSG.FeitThompson
 
@@ -60,7 +65,7 @@ theorem isElementaryAbelianSubgroup_of_mulEquiv {d : ℕ} {A : Subgroup G}
   · have h : (⟨x, hx⟩ : A) ^ p = 1 :=
       f.injective (by rw [map_pow, pow_eq_one_pi_multiplicative_zmod, map_one])
     exact congrArg (Subgroup.subtype A) h
-  · rw [Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod]
+  · rw [Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame]
 
 theorem maximal_isElementaryAbelianSubgroup_of_forall [Finite G] (hp : p.Prime) {A : Subgroup G}
     (hA : IsElementaryAbelianSubgroup p A)
@@ -80,7 +85,7 @@ theorem exists_line_ne_of_card_eq_sq [Finite G] (hp : p.Prime) {A Z : Subgroup G
     refine lt_of_le_of_ne hZA fun h => ?_
     rw [h, hAcard] at hZcard
     nlinarith [hZcard, pow_pos hp.pos 2, hp.two_le]
-  obtain ⟨x, hxA, hxZ⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxA, hxZ⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hx1 : x ≠ 1 := fun h => hxZ (h ▸ one_mem _)
   have := Fact.mk hp
   exact ⟨zpowers x, zpowers_le.2 hxA,
@@ -113,18 +118,6 @@ theorem map_subgroupCenterTorsionBy_subgroupOf {K P : Subgroup G} (hPK : P ≤ K
   · rintro ⟨hzP, hzc, hzn⟩
     exact ⟨⟨z, hPK hzP⟩, ⟨hzP, fun x hx => Subtype.ext (hzc (x : G) hx),
       Subtype.ext (by simpa using hzn)⟩, rfl⟩
-
-theorem mem_normalizer_of_mem_normalizer_subgroupOf {A P : Subgroup G} (hAP : A ≤ P) {g : ↥P}
-    (hg : g ∈ normalizer ((A.subgroupOf P : Subgroup ↥P) : Set ↥P)) :
-    (g : G) ∈ normalizer (A : Set G) := by
-  rw [mem_normalizer_iff] at hg ⊢
-  intro y
-  refine ⟨fun hy => (hg ⟨y, hAP hy⟩).1 hy, fun hy => ?_⟩
-  have hyP : y ∈ P := by
-    have h : (g : G)⁻¹ * ((g : G) * y * (g : G)⁻¹) * (g : G) ∈ P :=
-      mul_mem (mul_mem (inv_mem g.2) (hAP hy)) g.2
-    simpa [mul_assoc] using h
-  exact (hg ⟨y, hyP⟩).2 hy
 
 end
 
@@ -162,11 +155,11 @@ theorem FPL_global_maximal_plane_geometry
   have hEmax : Maximal (IsElementaryAbelianSubgroup p) (A.subgroupOf (S : Subgroup G)) :=
     maximal_isElementaryAbelianSubgroup_subgroupOf hAglobmax hAS
   have hEcard : Nat.card (A.subgroupOf (S : Subgroup G)) = p ^ 2 := by
-    rw [natCard_subgroupOf_of_le hAS, hAcard]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAS, hAcard]
   have hSnc : ¬ IsMulCommutative ↥(S : Subgroup G) := fun hc =>
     hPnc (have := hc; isMulCommutative_of_le hPS)
   have hP'nc : ¬ IsMulCommutative ↥(P.subgroupOf (S : Subgroup G)) := fun hc =>
-    hPnc (have := hc; isMulCommutative_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hPS).symm)
+    hPnc (have := hc; isMulComm_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hPS).symm)
   obtain ⟨Y₁, hY₁cyc, hZY₁, hZcard, hprod⟩ :
       ∃ Y₁ : Subgroup ↥(S : Subgroup G), IsCyclic ↥Y₁ ∧
         centerTorsionBy ↥(S : Subgroup G) p ≤ Y₁ ∧
@@ -194,9 +187,9 @@ theorem FPL_global_maximal_plane_geometry
           isPGroup := hSp
           sup_eq_top := by
             rw [← Subgroup.subgroupOf_sup hBS hCS, hBC, Subgroup.subgroupOf_self]
-          card_base := by rw [natCard_subgroupOf_of_le hBS, hBcard]
+          card_base := by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hBS, hBcard]
           base_not_isMulCommutative := fun hc =>
-            hBnc (have := hc; isMulCommutative_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hBS).symm)
+            hBnc (have := hc; isMulComm_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hBS).symm)
           pow_eq_one_of_mem_base := fun b hb => Subtype.ext (by simpa using hBexp (b : G) hb)
           central := fun x hx => mem_center_iff.2 fun y => Subtype.ext (by
             push_cast
@@ -204,7 +197,7 @@ theorem FPL_global_maximal_plane_geometry
           isCyclic := isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hCS).symm
             (Subgroup.subgroupOfEquivOfLe hCS).symm.surjective
           central_ne_bot := fun hcon => hCbot (Subgroup.card_eq_one.1
-            (by rw [← natCard_subgroupOf_of_le hCS, hcon, Subgroup.card_bot]))
+            (by rw [← LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hCS, hcon, Subgroup.card_bot]))
           coe_socle := by
             ext z
             simp only [SetLike.mem_coe, Subgroup.mem_subgroupOf, Set.mem_ofPred_eq]
@@ -216,17 +209,17 @@ theorem FPL_global_maximal_plane_geometry
               fun ⟨h2, h3⟩ => ⟨h2, by simpa using congrArg Subtype.val h3⟩⟩
           inf_base_central := Subgroup.comap_inf B C _
           center_base := by
-            rw [centralizer_subgroupOf_of_le hBS, hBCcen]
+            rw [subgroupOf_centralizer_eq hBS, hBCcen]
             exact (Subgroup.comap_inf _ _ _).symm
           card_socle := by
-            rw [natCard_subgroupOf_of_le (inf_le_left.trans hBS), hBCcard] }
+            rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (inf_le_left.trans hBS), hBCcard] }
       have hZeq : centerTorsionBy ↥(S : Subgroup G) p
           = (B ⊓ C).subgroupOf (S : Subgroup G) := by
         ext z
         rw [mem_centerTorsionBy, hstruct.center_eq, hstruct.mem_socle_iff]
       refine ⟨C.subgroupOf (S : Subgroup G), hstruct.isCyclic,
         hZeq ▸ hstruct.socle_le_central, ?_, ?_⟩
-      · rw [hZeq, natCard_subgroupOf_of_le (inf_le_left.trans hBS), hBCcard]
+      · rw [hZeq, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (inf_le_left.trans hBS), hBCcard]
       · intro A₀ hA₀E hA₀card hA₀ne
         exact hstruct.isInternalDirectProduct_centralizer_plane hEmax.prop.isMulCommutative
           hEmax.prop.pow_eq_one hEcard hA₀E hA₀card (by rwa [hZeq] at hA₀ne)
@@ -248,7 +241,7 @@ theorem FPL_global_maximal_plane_geometry
         centralizer ((A.subgroupOf (S : Subgroup G) : Subgroup ↥(S : Subgroup G)) :
           Set ↥(S : Subgroup G)))
       = P ⊓ centralizer (A : Set G) := by
-    rw [Subgroup.map_inf _ _ _ hinj, hmapP, centralizer_subgroupOf_of_le hAS,
+    rw [Subgroup.map_inf _ _ _ hinj, hmapP, subgroupOf_centralizer_eq hAS,
       Subgroup.subgroupOf_map_subtype]
     ext z
     simp only [Subgroup.mem_inf]
@@ -270,7 +263,7 @@ theorem FPL_global_maximal_plane_geometry
       intro hcon
       exact hA₀ne (by rw [← hmapA₀, hcon, ← hZ₀eq, hmapZ])
     have hres := hprod' (A₀.subgroupOf (S : Subgroup G)) (Subgroup.comap_mono hA₀A)
-      (by rw [natCard_subgroupOf_of_le hA₀S, hA₀card]) hne
+      (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hA₀S, hA₀card]) hne
     have hmap := isInternalDirectProduct_map hinj hres
     rwa [hmapC, hmapA₀] at hmap
   refine ⟨subgroupCenterTorsionBy P p, ?_, hZ₀A, hZ₀card,
@@ -308,12 +301,12 @@ theorem FPL_global_maximal_plane_geometry
     have hAPmax : Maximal (IsElementaryAbelianSubgroup p) (A.subgroupOf P) :=
       maximal_isElementaryAbelianSubgroup_subgroupOf hAglobmax hAP
     have hAPcard : Nat.card (A.subgroupOf P) = p ^ 2 := by
-      rw [natCard_subgroupOf_of_le hAP, hAcard]
+      rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAP, hAcard]
     have hPinj : Function.Injective P.subtype := P.subtype_injective
     have hCcomm : IsMulCommutative ↥(centralizer ((A.subgroupOf P : Subgroup ↥P) : Set ↥P)) := by
-      rw [centralizer_subgroupOf_of_le hAP]
+      rw [subgroupOf_centralizer_eq hAP]
       have := hCPAcomm
-      refine isMulCommutative_of_mulEquiv (B := ↥(P ⊓ centralizer (A : Set G))) ?_
+      refine isMulComm_of_mulEquiv (B := ↥(P ⊓ centralizer (A : Set G))) ?_
       exact (Subgroup.equivMapOfInjective _ P.subtype hPinj).trans
         (MulEquiv.subgroupCongr (by rw [Subgroup.subgroupOf_map_subtype, inf_comm]))
     have hZPmap : Subgroup.map P.subtype (centerTorsionBy ↥P p) = subgroupCenterTorsionBy P p :=
@@ -327,11 +320,11 @@ theorem FPL_global_maximal_plane_geometry
     obtain ⟨g, hgN, hgeq⟩ := exists_mem_normalizer_map_conj_eq (R := ↥P) hp hPp
       (maximal_isElementaryAbelianSubgroup_iff.1 hAPmax) hAPcard hPnc hCcomm hZPcard
       (L₁ := A₁.subgroupOf P) (L₂ := A₀.subgroupOf P) (Subgroup.comap_mono hA₁A)
-      (Subgroup.comap_mono hA₀A) (by rw [natCard_subgroupOf_of_le (hA₁A.trans hAP), hA₁card])
-      (by rw [natCard_subgroupOf_of_le (hA₀A.trans hAP), hA₀card])
+      (Subgroup.comap_mono hA₀A) (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (hA₁A.trans hAP), hA₁card])
+      (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (hA₀A.trans hAP), hA₀card])
       (hline A₁ hA₁A hA₁ne) (hline A₀ hA₀A hA₀ne)
     refine ⟨(g : G), Subgroup.mem_inf.2 ⟨g.2,
-      mem_normalizer_of_mem_normalizer_subgroupOf hAP hgN⟩, ?_⟩
+      AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hAP hgN⟩, ?_⟩
     have hpush : Subgroup.map (MulAut.conj (g : G) : G ≃* G) A₁ = A₀ := by
       rw [← Subgroup.map_subgroupOf_eq_of_le (hA₁A.trans hAP), Subgroup.map_map,
         ← Subgroup.map_subgroupOf_eq_of_le (hA₀A.trans hAP), ← hgeq, Subgroup.map_map]

@@ -374,10 +374,6 @@ private theorem adjClosed_elim {ks cs : List (Array Int)}
   rw [Bool.or_eq_true, beq_iff_eq, _root_.List.contains_iff_mem] at h2
   exact h2
 
-private theorem f4Symm_symm (i j : Fin Tag.F4.rank) :
-    Tag.F4.symmetrizedCartan i j = Tag.F4.symmetrizedCartan j i := by
-  fin_cases i <;> fin_cases j <;> decide +kernel
-
 private theorem dotProduct_mulVec_comm (α β : Fin Tag.F4.rank → ℤ) :
     α ⬝ᵥ (Tag.F4.symmetrizedCartan *ᵥ β) = β ⬝ᵥ (Tag.F4.symmetrizedCartan *ᵥ α) := by
   rw [dotProduct_mulVec_symmetrizedCartan_eq_sum, dotProduct_mulVec_symmetrizedCartan_eq_sum,
@@ -509,6 +505,6 @@ theorem a3SpecF4_of_check
 
 theorem a3SpecF4_of_certificate :
     A3SpecF4 :=
-  a3SpecF4_of_check Certificates.certificate715501
+  a3SpecF4_of_check CertificateChecks.Batch715501.a3_f4_check_0
 
 end CFSG.StandardType.LieCore

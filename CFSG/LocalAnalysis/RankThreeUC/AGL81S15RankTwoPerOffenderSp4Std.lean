@@ -24,13 +24,6 @@ private theorem sp4std_transv_mem {F : Type} [Field F] [CharP F 2]
   rw [antiSp_eq_closure (K := F)]
   exact Subgroup.subset_closure ⟨v, t, rfl⟩
 
-private theorem sp4std_transvMat_mulVec {F : Type} [Field F]
-    (v : Fin 4 → F) (t : F) (x : Fin 4 → F) :
-    transvMat v t *ᵥ x = x + (t * minorForm F x v) • v := by
-  ext i
-  fin_cases i <;>
-    simp [transvMat, minorForm_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four] <;> ring
-
 private theorem sp4std_exists_minorForm_eq_one {F : Type} [Field F]
     (v : Fin 4 → F) (hv : v ≠ 0) : ∃ x : Fin 4 → F, minorForm F x v = 1 := by
   obtain ⟨i, hi⟩ : ∃ i : Fin 4, v i ≠ 0 := by
@@ -48,7 +41,8 @@ private theorem sp4std_eq_smul_one_of_mulVec {F : Type} [Field F]
     (h : ∀ u, P *ᵥ u = lam • u) : P = lam • (1 : Matrix (Fin 4) (Fin 4) F) := by
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun u => ?_
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+    Matrix.smul_mulVec, Matrix.one_mulVec]
   exact h u
 
 theorem natSchur_antiSp {F : Type} [Field F] [CharP F 2] : NatSchur (antiSp F).subtype := by
@@ -59,8 +53,8 @@ theorem natSchur_antiSp {F : Type} [Field F] [CharP F 2] : NatSchur (antiSp F).s
     have hmem := sp4std_transv_mem v t
     have hcT := hc ⟨sp4std_transv v t, hmem⟩ x
     change c (glMat (sp4std_transv v t) *ᵥ x) = glMat (sp4std_transv v t) *ᵥ c x at hcT
-    rw [sp4std_glMat_transv, sp4std_transvMat_mulVec v t x,
-      sp4std_transvMat_mulVec v t (c x), map_add c] at hcT
+    rw [sp4std_glMat_transv, Quasithin.F7Two.transvMat_mulVec v t x,
+      Quasithin.F7Two.transvMat_mulVec v t (c x), map_add c] at hcT
     exact add_left_cancel hcT
   have heig : ∀ v : Fin 4 → F, ∃ f : F, c v = f • v := by
     intro v

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.SFM9Split
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bTools
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I194Orbit
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -23,7 +24,7 @@ theorem sfm9_iso_statedProj {S : Type} [Group S] (hcat : catalogIs S S9.isL3char
   | sporadic _ => exact (show False from hi).elim
   | lie j =>
     obtain ⟨d, hv⟩ := j
-    obtain ⟨q, rfl, hq2, hq3⟩ := index_A2_of_isL3char2 d hv hi
+    obtain ⟨q, rfl, hq2, hq3⟩ := autL3_index_A2 d hv hi
     have hm := CFSG.Models.lieModel_A 2 q hv e
     rcases hm.2 with hcl | ⟨h0, -⟩
     swap
@@ -31,7 +32,7 @@ theorem sfm9_iso_statedProj {S : Type} [Group S] (hcat : catalogIs S S9.isL3char
     obtain ⟨-, F, hFf, hFfin, hFcard, ⟨eF⟩⟩ := hcl
     have hFq : Nat.card F = q.card := by rw [hFcard, ← TauCeti.PrimePower.card_def]
     refine ⟨F, hFf, hFfin, ?_, by rw [hFq]; exact hq3, ⟨eF⟩⟩
-    exact CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (by rw [hFcard, hq2])
+    exact HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [hFcard, hq2])
 
 theorem sfm9_cube_root (F : Type) [Field F] [Finite F] (h : Nat.card F % 3 = 1) :
     ∃ ω : Fˣ, ω ^ 3 = 1 ∧ ω ≠ 1 := by
@@ -85,9 +86,9 @@ theorem sfm9_perfect_case {K : Type} [Group K] [Finite K] (hZ : Nat.card (Subgro
       ∃ U : Subgroup K, U ≠ ⊥ ∧ IsPGroup 2 U ∧ y ∈ Subgroup.normalizer (U : Set K) := by
   have hO := sfm9_O3_eq_bot hZ hQ
   have hcoreTop : GLAPPrimeCore 3 ↥(⊤ : Subgroup K) = ⊥ :=
-    glaPPrimeCore_eq_bot_of_subnormal Nat.prime_three hO (CFSG.Open.IsSubnormal.refl ⊤)
+    GLTheoremB.MovingAround.Prop126b.primeCore_sub_eq_bot Nat.prime_three hO (CFSG.Open.IsSubnormal.refl ⊤)
   have hqTop : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup K) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hQ
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv Subgroup.topEquiv.symm hQ
   have hcomp : GLAPComponent 3 (⊤ : Subgroup K) ⊤ := glaPComponent_self_p hqTop hcoreTop
   have hcatTop : catalogIs (PSimple 3 (⊤ : Subgroup K)) S9.isL3char2 := by
     obtain ⟨i, hi, ⟨f⟩⟩ := hcat
@@ -95,7 +96,7 @@ theorem sfm9_perfect_case {K : Type} [Group K] [Finite K] (hZ : Nat.card (Subgro
   have hcenTop : Nat.card (Subgroup.center (PQuot 3 (⊤ : Subgroup K))) = 3 := by
     have e1 : PQuot 3 (⊤ : Subgroup K) ≃* ↥(⊤ : Subgroup K) :=
       (QuotientGroup.quotientMulEquivOfEq hcoreTop).trans QuotientGroup.quotientBot
-    rw [card_center_congr e1, card_center_congr Subgroup.topEquiv, hZ]
+    rw [card_center_transfer e1, card_center_transfer Subgroup.topEquiv, hZ]
   obtain ⟨E, T, -, hEab, hEcard, -, hTp, hEn, hTn⟩ :=
     sl3TorusAt_holds K ⊤ ⊤ hcomp hcatTop hcenTop
   have hEnot : ¬ E ≤ Subgroup.center K := by

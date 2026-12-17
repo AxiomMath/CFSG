@@ -6,6 +6,10 @@ public import CFSG.HardMathSupport.Malle.LocalAction.ReeF4NormalizerOrder
 public import CFSG.HardMathSupport.Malle.LocalAction.ReeF4ElementCentralizerMax
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimGeneric
 public import CFSG.RankThree.PartOne.SEITZ12.Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -108,43 +112,6 @@ theorem centralizer_transitive_of_plane_data (hsh : SylowShape 5 2 2 G)
     _ = n⁻¹ * (g * (n * x * n⁻¹)) * n := by rw [hcomm]
     _ = n⁻¹ * g * n * x := by group
 
-theorem map_centralizer_equiv {A B : Type*} [Group A] [Group B] (f : A ≃* B) (S : Set A) :
-    (Subgroup.centralizer S).map f.toMonoidHom = Subgroup.centralizer (f '' S) := by
-  ext y
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨s, hs, rfl⟩
-    show f s * f g = f g * f s
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.1 hg s hs]
-  · intro hy
-    refine ⟨f.symm y, ?_, by simp⟩
-    show f.symm y ∈ Subgroup.centralizer S
-    rw [Subgroup.mem_centralizer_iff]
-    intro s hs
-    apply f.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact Subgroup.mem_centralizer_iff.1 hy (f s) ⟨s, hs, rfl⟩
-
-theorem conj_injective_of_simple {K : Type*} [Group K] [IsSimpleGroup K]
-    (hnab : ∃ a b : K, a * b ≠ b * a) : Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · have hgc : g ∈ Subgroup.center K := by
-      rw [Subgroup.mem_center_iff]
-      intro z
-      have := congrArg (fun φ : MulAut K => φ z) hg
-      simp only [MulAut.conj_apply, MulAut.one_apply] at this
-      rw [mul_inv_eq_iff_eq_mul] at this
-      exact this.symm
-    rw [h] at hgc
-    simpa using hgc
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center K := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 ha b).symm
-
 end Generic
 
 section Group
@@ -164,10 +131,10 @@ theorem reeF4_planeData {K : Type} [Group K] [Finite K] {d : TauCeti.ValidLieTyp
       P.mapSurjective (f := f.toMonoidHom) f.surjective
     have hP' : (P' : Subgroup _) = (P : Subgroup K).map f.toMonoidHom := rfl
     have h1 := centralizer_plane_eq_sylow hF P' (E.map f.toMonoidHom)
-      (hP' ▸ Subgroup.map_mono hEP) (isElemAbelian_map' _ hE)
+      (hP' ▸ Subgroup.map_mono hEP) (StandardType.ggIE_isElemAbelian_map _ hE)
       (by rw [Subgroup.card_map_of_injective f.injective, hEc])
     apply Subgroup.map_injective f.injective (f := f.toMonoidHom)
-    rw [map_centralizer_equiv, ← hP']
+    rw [map_centralizer_set, ← hP']
     rw [← h1]
     congr 2
   · obtain ⟨R, i, j, h, t, -, hR5, hRc, hGL, -, -⟩ :=
@@ -203,7 +170,7 @@ theorem reeF4_maximal {K : Type} [Group K] [Finite K]
     rw [hP', Subgroup.map_equiv_normalizer_eq]
   have hC : Subgroup.centralizer ({f x} : Set (CFSG.LieType.Ree.ReeTag.F4.reeGamma F 2)) =
       (Subgroup.centralizer ({x} : Set K)).map f.toMonoidHom := by
-    rw [map_centralizer_equiv, Set.image_singleton]
+    rw [map_centralizer_set, Set.image_singleton]
   have hinf : Subgroup.normalizer ((P' : Subgroup (CFSG.LieType.Ree.ReeTag.F4.reeGamma F 2)) :
       Set (CFSG.LieType.Ree.ReeTag.F4.reeGamma F 2)) ⊓
       Subgroup.centralizer ({f x} : Set (CFSG.LieType.Ree.ReeTag.F4.reeGamma F 2)) =
@@ -211,7 +178,7 @@ theorem reeF4_maximal {K : Type} [Group K] [Finite K]
         Subgroup.centralizer ({x} : Set K)).map f.toMonoidHom := by
     rw [hN, hC, Subgroup.map_inf_eq _ _ _ f.injective]
   have hmax := centralizer_normalizer_maximal hF P' (Z.map f.toMonoidHom)
-    (hP' ▸ Subgroup.map_mono hZP) (isElemAbelian_map' _ hZe) (f x)
+    (hP' ▸ Subgroup.map_mono hZP) (StandardType.ggIE_isElemAbelian_map _ hZe) (f x)
     (Subgroup.mem_map_of_mem _ hxZ) (fun h => hx1 (f.injective (by rw [h, map_one])))
     (H := H.map f.toMonoidHom) (by rw [hinf]; exact Subgroup.map_mono hH₁)
     (by rw [hC]; exact Subgroup.map_mono hH₂)
@@ -243,7 +210,7 @@ theorem reeF4_generation {K : Type} [Group K] [Finite K] {d : TauCeti.ValidLieTy
     rw [Nat.card_congr e₀.toEquiv]
     exact CFSG.AGLEmbedding.card_catGroup_reeF4 hd'
   have hnab : ∃ a b : K, a * b ≠ b * a :=
-    CFSG.AGLEmbedding.nonabelian_of_simple_of_sq_dvd Nat.prime_two
+    nonabelian_of_simple_of_sq_dvd Nat.prime_two
       (by rw [hcard]; decide)
   have hiso : CFSG.RankThree.PartOne.Census3.IsoLie K (.reeF4 2) := by
     obtain ⟨d₁, hv⟩ := d

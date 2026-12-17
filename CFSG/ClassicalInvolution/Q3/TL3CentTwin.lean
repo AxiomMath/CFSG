@@ -44,7 +44,7 @@ theorem tightStep_of_parts₅ (htw : ∀ n, TightTwistAllTwin n) (h1 : TightSmal
       rw [hZ, le_bot_iff,
         Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)] at h
       exact h
-    obtain ⟨hs, hnab⟩ := isSimpleGroup_of_quasisimple_of_center_eq_bot hQ hZF
+    obtain ⟨hs, hnab⟩ := LocalAnalysis.UniquenessCase.UC22.uc22p22th_simple hQ hZF
     exact Or.inr (h3 n hA hb Y hn R S t hd hc hE2 hQ hsmall
       (h2 n hA hb Y hn hnab R S t hd hc hE2 hsmall) hZ)
   · obtain ⟨c, hcZ, hc2⟩ := exists_central_involution_of_center_ne_bot hc.2.2 hZ

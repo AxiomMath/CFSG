@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalancePumpup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -28,7 +29,7 @@ theorem ggLayerClosure_isSubnormal_of_stdSub (hL : GGLBalanceInput) {G : Type} [
     le_sSup (lBalanceIsPComponent_of_isComponentOf hJY (not_le_lBalancePrimeCore_of_dvd hpJ))
   have hYX := lBalancePLayer_inf_centralizer_le_of_input hL hp
     (lBalanceIsKGroup_of_kProper hI.2.2.1
-      (centralizer_singleton_ne_top_of_isSimpleGroup hI.2.1 hd1)) hxX hxp
+      (centralizer_ne_top hI.2.1 hd1)) hxX hxp
   set P := CFSG.Open.lBalancePLayer p (Subgroup.centralizer ({d} : Set G))
   have hJP : J ≤ P := hJE.trans hYX
   have hKP : ggLayerClosure p (Subgroup.centralizer ({d} : Set G)) J ≤ P := by

@@ -3,6 +3,12 @@ module
 public import CFSG.Timmesfeld.Bridge.RootStructR2Defs2
 public import CFSG.Timmesfeld.Bridge.RootStructR2Fix
 public import CFSG.Timmesfeld.Bridge.RootStructWTIRadical
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.CardCommute
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,19 +17,6 @@ namespace CFSG.Timmesfeld.Bridge
 open CFSG.Timmesfeld
 
 namespace RootMany
-
-theorem card_dvd_of_free {P β : Type*} [Group P] [MulAction P β] [Finite P] [Finite β]
-    (hfree : ∀ (g : P) (b : β), g • b = b → g = 1) : Nat.card P ∣ Nat.card β := by
-  classical
-  have := Fintype.ofFinite P
-  have := Fintype.ofFinite β
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card,
-    MulAction.card_eq_sum_card_group_div_card_stabilizer P β]
-  refine Finset.dvd_sum fun ω _ => ?_
-  have hstab : Fintype.card (MulAction.stabilizer P ω.out) = 1 := by
-    rw [Fintype.card_eq_one_iff]
-    refine ⟨1, fun g => Subtype.ext (hfree g.1 _ g.2)⟩
-  rw [hstab, Nat.div_one]
 
 variable {G : Type} [Group G] {D : Set G}
 
@@ -293,7 +286,7 @@ theorem map_conj_mem_oneOmega {g : G} (hga : Commute g a) {B : Subgroup G}
   · have e1 : a * (g * x * g⁻¹) = g * (a * x) * g⁻¹ := by
       calc a * (g * x * g⁻¹) = g * a * g⁻¹ * (g * x * g⁻¹) := by rw [hga']
         _ = g * (a * x) * g⁻¹ := by group
-    rw [e1, orderOf_conj_eq]
+    rw [e1, Monster.GMS.orderOf_conj_aux]
     exact hodd
   · rw [← hga']
     exact (Commute.conj_iff g).2 hae
@@ -302,7 +295,7 @@ theorem map_conj_mem_oneOmega {g : G} (hga : Commute g a) {B : Subgroup G}
         _ = g * (a * e) * g⁻¹ := by group
     rw [e1]
     exact conj_mem_of_isClass hclass g haeD
-  · rw [show g * x * g⁻¹ * (g * e * g⁻¹) = g * (x * e) * g⁻¹ by group, orderOf_conj_eq]
+  · rw [show g * x * g⁻¹ * (g * e * g⁻¹) = g * (x * e) * g⁻¹ by group, Monster.GMS.orderOf_conj_aux]
     exact h4
 
 theorem map_conj_mem_gatedPoints {g : G} (hga : Commute g a) {T : Subgroup G}
@@ -315,7 +308,7 @@ theorem map_conj_mem_gatedPoints {g : G} (hga : Commute g a) {T : Subgroup G}
   have hgp : g * p * g⁻¹ = p := by rw [(hgT p hpT).eq, mul_inv_cancel_right]
   rw [show g * x * g⁻¹ * p = g * (x * p) * g⁻¹ by
     conv_lhs => rw [← hgp]
-    group, orderOf_conj_eq]
+    group, Monster.GMS.orderOf_conj_aux]
   exact h4
 
 end Points
@@ -332,7 +325,7 @@ theorem false_of_card_nCore (C : ThinGateCounter G D) {q n : ℕ} (K : ThinGateC
   have hT : rootGroup D a ⊔ rootGroup D d ∈ rootLines D a := ⟨d, hd, had, hadD, hdT, rfl⟩
   have hq : Nat.card (rootGroup D a) = q := K.card_rootGroup a ha
   have hA2 : IsPGroup 2 (rootGroup D a) :=
-    OddLocal.isPGroup_two_of_mul_self fun _ hg => mul_self_eq_one_of_mem_rootGroup hD ha hg
+    isPGroup_of_mul_self fun _ hg => mul_self_eq_one_of_mem_rootGroup hD ha hg
   obtain ⟨r, hr⟩ := IsPGroup.iff_card.mp hA2
   rw [hq] at hr
   have hr1 : 1 ≤ r := by
@@ -374,7 +367,7 @@ theorem false_of_card_nCore (C : ThinGateCounter G D) {q n : ℕ} (K : ThinGateC
   obtain ⟨g, B, hgB, hg1⟩ : ∃ g : P, ∃ B : Ω, g • B = B ∧ g ≠ 1 := by
     by_contra hfree
     push Not at hfree
-    have hdvd := card_dvd_of_free (P := P) (β := Ω) fun g B h => hfree g B h
+    have hdvd := CFSG.card_dvd_of_free (P := P) (β := Ω) fun g B h => hfree g B h
     rw [Nat.card_coe_set_eq, hj] at hdvd
     have hsub : gatedPoints D a (rootGroup D a ⊔ rootGroup D d) ⊆ oneOmega D a := fun B hB => hB.1
     have hΩcard : 2 * Ω.ncard = (q ^ n - 1) * q ^ (2 * n + 3) := by

@@ -5,6 +5,9 @@ public import CFSG.CGT.Stroth77.Section47CoreKC
 public import CFSG.CGT.Stroth77.Section47Fus
 public import CFSG.CGT.Stroth77.Section47CoreKS
 public import CFSG.CGT.Stroth77.Section47HaradaCount
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -42,7 +45,7 @@ theorem StrothFrame.IsD.false_of_t200_klein {F : StrothFrame G} {D : Subgroup G}
   have heS : e ∈ (F.S : Subgroup G) := by
     rw [hSU]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers e)
   have hoc : orderOf (dD.c : G) = 2 ^ m := by rw [Stroth42.orderOf_c_coe]; rfl
-  obtain ⟨hz2, hz1⟩ := Stroth42.pow_mul_self_eq_one hm hoc
+  obtain ⟨hz2, hz1⟩ := pow_mul_self_eq_one hm hoc
   rw [← hz] at hz2 hz1
   have hxz : e ^ 2 ^ m = z := Stroth47.pow_eq_of_sq_eq_inv hm hoc hrel_e.e_sq
   have he1 : e ^ 2 ^ (m + 1) = 1 := by rw [pow_succ, pow_mul, hxz, sq, hz2]
@@ -89,7 +92,7 @@ theorem StrothFrame.IsD.false_of_t200_klein {F : StrothFrame G} {D : Subgroup G}
       have := (D ⊔ Subgroup.closure {dD.uv, dD.t, dD.u}).mul_mem
         ((D ⊔ Subgroup.closure {dD.uv, dD.t, dD.u}).inv_mem (dD.nf_mem v i j l')) hmem
       rwa [inv_mul_cancel_left] at this
-    · rw [hy, Stroth42.conj_pow', ← pow_mul, show 2 * k * 2 ^ m = 2 ^ (m + 1) * k by ring,
+    · rw [hy, Wreathed.BrauerWong.inv_conj_pow, ← pow_mul, show 2 * k * 2 ^ m = 2 ^ (m + 1) * k by ring,
         pow_mul, he1, one_pow]
       group
   ·

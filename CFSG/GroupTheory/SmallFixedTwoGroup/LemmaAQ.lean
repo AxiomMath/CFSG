@@ -6,20 +6,14 @@ public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.GroupTheory.SmallFixedTwoGroup
 
 open Subgroup
-
-private theorem zpow_eq_one_or_self {T : Type*} [Group T] {z : T} (hz2 : z * z = 1) (k : ℤ) :
-    z ^ k = 1 ∨ z ^ k = z := by
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hz2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hz2, one_zpow, one_mul, zpow_one]
 
 theorem exists_index_two_involutions_central_of_order_four_quotient
     {T : Type*} [Group T] [Finite T] (hcard : Nat.card T = 16) {z : T} (hz : z ∈ center T)
@@ -32,7 +26,7 @@ theorem exists_index_two_involutions_central_of_order_four_quotient
   have hzp : ∀ w ∈ zpowers z, w = 1 ∨ w = z := by
     intro w hw
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hw
-    exact zpow_eq_one_or_self hz2 k
+    exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hz2 k
   have hordz : orderOf z = 2 := orderOf_eq_prime (by rwa [pow_two]) hz1
   have hNcard : Nat.card (zpowers z) = 2 := by
     have : Fintype T := Fintype.ofFinite T
@@ -123,7 +117,7 @@ theorem exists_index_two_involutions_central_of_order_four_quotient
       have hjj : p ^ (j + j) = (p * p) ^ j := by
         rw [← two_mul, zpow_mul, zpow_two]
       rw [hjj] at hconj
-      rcases zpow_eq_one_or_self hq2 j with h | h
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hq2 j with h | h
       · exfalso
         rw [h] at hconj
         apply hp1

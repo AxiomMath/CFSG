@@ -45,6 +45,6 @@ theorem ggPairConcl_of_automizer_conj {X Bs : Subgroup G} {a r s : MulAut ↥Bs}
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     refine ⟨W.map cg, ?_⟩
     rw [← hR r, ← hR s]
-    exact CFSG.GH74.L5U5.unitaryBlockStandardPair_map' hW cg (MulAut.conj g).injective
+    exact ClassicalInvolution.Models.unitaryBlockStandardPair_map hW cg (MulAut.conj g).injective
 
 end CFSG.StandardType

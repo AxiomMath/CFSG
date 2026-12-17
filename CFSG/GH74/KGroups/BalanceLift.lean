@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.LBalance.Main
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceQuotient
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X5bGroup
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -27,37 +29,6 @@ theorem commutator_induction {A B : Subgroup G} {C : G → Prop} {x : G} (hx : x
   | mul x y _ _ hx hy => exact hmul x y hx hy
   | inv x _ hx => exact hinv x hx
 
-theorem commutator_mul_mul_of_commute {y₁ y₂ τ₁ τ₂ : G} (h₁₁ : Commute y₁ τ₁) (h₁₂ : Commute y₁ τ₂)
-    (h₂₁ : Commute y₂ τ₁) (h₂₂ : Commute y₂ τ₂) : ⁅y₁ * τ₁, y₂ * τ₂⁆ = ⁅y₁, y₂⁆ * ⁅τ₁, τ₂⁆ := by
-  let P := Subgroup.closure ({y₁, y₂} : Set G)
-  let T := Subgroup.closure ({τ₁, τ₂} : Set G)
-  have hc : ∀ m : P, ∀ n : T, Commute (P.subtype m) (T.subtype n) := by
-    intro m n
-    have : ∀ a ∈ P, ∀ b ∈ T, Commute a b := by
-      intro a ha b hb
-      induction ha using Subgroup.closure_induction with
-      | mem a ha =>
-        induction hb using Subgroup.closure_induction with
-        | mem b hb =>
-          rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> assumption
-        | one => exact Commute.one_right _
-        | mul b b' _ _ h h' => exact h.mul_right h'
-        | inv b _ h => exact h.inv_right
-      | one => exact Commute.one_left _
-      | mul a a' _ _ h h' => exact h.mul_left h'
-      | inv a _ h => exact h.inv_left
-    exact this m m.2 n n.2
-  let ψ : P × T →* G := MonoidHom.noncommCoprod P.subtype T.subtype hc
-  have hy₁ : y₁ ∈ P := Subgroup.subset_closure (by simp)
-  have hy₂ : y₂ ∈ P := Subgroup.subset_closure (by simp)
-  have ht₁ : τ₁ ∈ T := Subgroup.subset_closure (by simp)
-  have ht₂ : τ₂ ∈ T := Subgroup.subset_closure (by simp)
-  have key : ⁅ψ (⟨y₁, hy₁⟩, ⟨τ₁, ht₁⟩), ψ (⟨y₂, hy₂⟩, ⟨τ₂, ht₂⟩)⁆ =
-      ψ (⁅(⟨y₁, hy₁⟩ : P), ⟨y₂, hy₂⟩⁆, ⁅(⟨τ₁, ht₁⟩ : T), ⟨τ₂, ht₂⟩⁆) := by
-    rw [← map_commutatorElement]
-    congr 1
-  simpa [ψ, MonoidHom.noncommCoprod_apply, commutatorElement_def] using key
-
 
 theorem perfect_le_of_solvable_commute {D P T : Subgroup G} (hD : ⁅D, D⁆ = D)
     (hdec : ∀ x ∈ D, ∃ y ∈ P, ∃ τ ∈ T, y * τ = x) (hPT : ∀ y ∈ P, ∀ τ ∈ T, y * τ = τ * y)
@@ -80,7 +51,7 @@ theorem perfect_le_of_solvable_commute {D P T : Subgroup G} (hD : ⁅D, D⁆ = D
         obtain ⟨y₂, ⟨ŷ₂, hŷ₂, rfl⟩, τ₂, hτ₂, rfl⟩ := ih b hb
         simp only [Subgroup.coe_subtype]
         have hcm : ∀ (ŷ : ↥P) (τ : G), τ ∈ T → Commute (ŷ : G) τ := fun ŷ τ hτ => hPT _ ŷ.2 τ hτ
-        rw [commutator_mul_mul_of_commute (hcm ŷ₁ τ₁ hτ₁) (hcm ŷ₁ τ₂ hτ₂) (hcm ŷ₂ τ₁ hτ₁)
+        rw [commutatorElement_mul_mul_eq_mul (hcm ŷ₁ τ₁ hτ₁) (hcm ŷ₁ τ₂ hτ₂) (hcm ŷ₂ τ₁ hτ₁)
           (hcm ŷ₂ τ₂ hτ₂)]
         refine ⟨⁅(ŷ₁ : G), ŷ₂⁆, ⟨⁅ŷ₁, ŷ₂⁆, ?_, rfl⟩, ⁅τ₁, τ₂⁆, ?_, rfl⟩
         · rw [Subgroup.derivedSeries_succ]
@@ -135,7 +106,7 @@ theorem centralizes_of_central_commutator {H : Subgroup G} (hH : ⁅H, H⁆ = H)
         simp only [commutatorElement_def]; group
       have hcy : ⁅a, y⁆ ∈ H := hcy
       have hcomm : ⁅a * x * a⁻¹, a * y * a⁻¹⁆ = ⁅x, y⁆ := by
-        rw [hxa, hya, commutator_mul_mul_of_commute (hcx' x hx) (hcx' y hy) (hcy' x hx) (hcy' y hy),
+        rw [hxa, hya, commutatorElement_mul_mul_eq_mul (hcx' x hx) (hcx' y hy) (hcy' x hx) (hcy' y hy),
           commutatorElement_eq_one_iff_mul_comm.2 (hcx' _ hcy), one_mul]
       have := hconj.trans hcomm
       calc a * ⁅x, y⁆ = (a * ⁅x, y⁆ * a⁻¹) * a := by group
@@ -159,11 +130,11 @@ theorem exists_fixed_involution [Finite G] {a : G} (ha : a * a = 1) {J : Subgrou
   have hσ2 : σ ^ 2 ^ 1 = 1 := by
     ext x
     simp [σ, pow_two, mul_assoc, haa, hainv, ha]
-  have h1 := Equiv.Perm.card_compl_support_modEq (p := 2) (n := 1) hσ2
+  have h1 := Equiv.Perm.card_compl_supportFinset_modEq (p := 2) (n := 1) hσ2
   set C : Subgroup G := J ⊓ Subgroup.centralizer ({a} : Set G) with hCdef
-  have hfixset : (Equiv.Perm.support σ)ᶜ = Finset.univ.filter (fun x : J => σ x = x) := by
+  have hfixset : (Equiv.Perm.supportFinset σ)ᶜ = Finset.univ.filter (fun x : J => σ x = x) := by
     ext x
-    simp [Equiv.Perm.mem_support]
+    simp [Equiv.Perm.mem_supportFinset_iff]
   have hσfix : ∀ x : J, σ x = x ↔ (x : G) * a = a * x := by
     intro x
     constructor
@@ -177,7 +148,7 @@ theorem exists_fixed_involution [Finite G] {a : G} (ha : a * a = 1) {J : Subgrou
       simp only [σ, Equiv.coe_fn_mk]
       calc a * (x : G) * a⁻¹ = (x * a) * a⁻¹ := by rw [← h]
         _ = x := by group
-  have hCcard : Nat.card C = (Equiv.Perm.support σ)ᶜ.card := by
+  have hCcard : Nat.card C = (Equiv.Perm.supportFinset σ)ᶜ.card := by
     rw [hfixset, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
     refine Nat.card_congr ⟨fun c => ⟨⟨c.1, c.2.1⟩, (hσfix _).2 (mem_centralizer_singleton_iff.1 c.2.2)⟩,
       fun x => ⟨x.1.1, x.1.2, mem_centralizer_singleton_iff.2 ((hσfix _).1 x.2)⟩, ?_, ?_⟩
@@ -249,12 +220,6 @@ section Exact
 variable {X : Type*} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem commutator_self_of_quasisimple {I : Subgroup X} (hI : CFSG.IsQuasisimple ↥I) : ⁅I, I⁆ = I := by
-  have h := congrArg (Subgroup.map I.subtype) (Group.isPerfect_def.mp hI.1)
-  rwa [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-
-omit [Finite X] in
 theorem component_inf_normal_central {I N : Subgroup X} (hI : IsComponent I) [N.Normal] (hIN : ¬ I ≤ N) :
     ∀ e ∈ I ⊓ N, ∀ i ∈ I, e * i = i * e := by
   intro e he i hi
@@ -268,7 +233,7 @@ theorem component_inf_normal_central {I N : Subgroup X} (hI : IsComponent I) [N.
 theorem commute_of_commutator_mem_solvable {I O : Subgroup X} (hI : IsComponent I) [hOn : O.Normal]
     (hOs : Group.IsSolvable ↥O) {j : X} (hj : ∀ i ∈ I, ⁅j, i⁆ ∈ O) : ∀ i ∈ I, j * i = i * j := by
   have hIO : ¬ I ≤ O := CFSG.LocalAnalysis.ComponentInitial.not_le_of_isComponent_of_isSolvable hI hOs
-  have hIq : ⁅I, I⁆ = I := commutator_self_of_quasisimple hI.1
+  have hIq : ⁅I, I⁆ = I := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hI.1
   have hcO : ⁅I, O⁆ = ⊥ := (CFSG.LocalCores.component_solvable_centralizer hOs hOn.isSubnormal).1 I hI
   have hcomm : ∀ o ∈ O, ∀ i ∈ I, o * i = i * o := by
     intro o ho i hi
@@ -323,8 +288,8 @@ theorem balance_commute {X : Type} [Group X] [Finite X] {a : X} (ha : a * a = 1)
   set C : Subgroup X := Subgroup.centralizer ((Subgroup.zpowers a : Subgroup X) : Set X) with hC
   set π : X →* X ⧸ O := QuotientGroup.mk' O with hπ
   have hIO : ¬ I ≤ O := not_le_of_isComponent_of_isSolvable hI hOsolv
-  have hIq : ⁅I, I⁆ = I := commutator_self_of_quasisimple hI.1
-  have hJp : ⁅J, J⁆ = J := commutator_self_of_quasisimple hJq
+  have hIq : ⁅I, I⁆ = I := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hI.1
+  have hJp : ⁅J, J⁆ = J := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hJq
   have hJcomp : IsComponent (J.subgroupOf C) :=
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJC).symm hJq, hJs⟩
   have hCO : Group.IsSolvable (pPrimeCore 2 ↥C) := by
@@ -547,7 +512,7 @@ theorem perfect_le_of_central_coset {A B H Z : Subgroup G} (hB : ⁅B, B⁆ = B)
   have c12 : Commute x₁ z₂ := (hZ z₂ hz₂ x₁ (hAH hx₁)).symm
   have c21 : Commute x₂ z₁ := (hZ z₁ hz₁ x₂ (hAH hx₂)).symm
   have c22 : Commute x₂ z₂ := (hZ z₂ hz₂ x₂ (hAH hx₂)).symm
-  rw [commutator_mul_mul_of_commute c11 c12 c21 c22]
+  rw [commutatorElement_mul_mul_eq_mul c11 c12 c21 c22]
   have : ⁅z₁, z₂⁆ = 1 := by
     rw [commutatorElement_eq_one_iff_mul_comm]
     exact hZ z₁ hz₁ z₂ (hZH hz₂)
@@ -677,17 +642,6 @@ end LiftComp
 
 
 section Sub
-
-theorem isSubnormal_of_chain {G : Type*} [Group G] {J M₁ M₂ : Subgroup G} (hJM : J ≤ M₁)
-    (hJ : ∀ x ∈ M₁, ∀ y ∈ J, x * y * x⁻¹ ∈ J) (hM : ∀ x ∈ M₂, ∀ y ∈ M₁, x * y * x⁻¹ ∈ M₁) :
-    (J.subgroupOf M₂).IsSubnormal := by
-  refine Subgroup.IsSubnormal.step (J.subgroupOf M₂) (M₁.subgroupOf M₂) ?_ ?_ ?_
-  · intro x hx
-    exact hJM hx
-  · refine Subgroup.Normal.isSubnormal ⟨fun n hn g => ?_⟩
-    exact hM g g.2 n hn
-  · refine ⟨fun n hn g => ?_⟩
-    exact hJ g g.2 n hn
 
 theorem balance_commute_sub {G : Type} [Group G] [Finite G] {Cv : Subgroup G} {a : G} (haC : a ∈ Cv)
     (ha : a * a = 1) {I J M : Subgroup G} (hIC : I ≤ Cv) (hI : IsComponent (I.subgroupOf Cv))

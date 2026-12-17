@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.F4T7B
 public import CFSG.Certificates.Kernel.F4M3BSound
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -87,21 +88,10 @@ theorem stabT_map (T : List (List α)) : f (stabT o T) = stabT o' (T.map (List.m
   intro r _
   simp only [Function.comp, orL_map o o' f ha hx ht]
 
-omit ha hx ht in
-theorem getD_map' {γ δ : Type} (g : γ → δ) (l : List γ) (n : Nat) (d : γ) :
-    (l.map g).getD n (g d) = g (l.getD n d) := by
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_map]
-  cases l[n]? <;> rfl
-
-omit ha hx ht in
-theorem getD_nil_map (T : List (List α)) (k : Nat) :
-    (T.map (List.map f)).getD k [] = (T.getD k []).map f :=
-  getD_map' (List.map f) T k []
-
 include hx ht in
 theorem getD2_map (T : List (List α)) (k j : Nat) :
     f ((T.getD k []).getD j (zr o)) = ((T.map (List.map f)).getD k []).getD j (zr o') := by
-  rw [← zr_map o o' f hx ht, getD_nil_map, getD_map']
+  rw [← zr_map o o' f hx ht, getD_mapL, ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Sp0K.getD_map']
 
 include ha hx ht in
 theorem kerT_map (T : List (List α)) : f (kerT o T) = kerT o' (T.map (List.map f)) := by
@@ -121,7 +111,7 @@ theorem invP_map (rk rl : List α) : f (invP o rk rl) = invP o' (rk.map f) (rl.m
   congr 1
   apply List.map_congr_left
   intro j _
-  rw [Function.comp, ha, before_map o o' f ha hx ht, ← zr_map o o' f hx ht, getD_map']
+  rw [Function.comp, ha, before_map o o' f ha hx ht, ← zr_map o o' f hx ht, ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Sp0K.getD_map']
 
 include hx ht in
 theorem xorL_map (l : List α) : f (l.foldr o.x (zr o)) = (l.map f).foldr o'.x (zr o') := by
@@ -133,14 +123,14 @@ include ha hx ht in
 theorem parT_map (T : List (List α)) : f (parT o T) = parT o' (T.map (List.map f)) := by
   simp only [parT, xorL_map o o' f hx ht, List.map_flatMap]
   congr 1
-  apply List.flatMap_congr
+  refine List.flatMap_congr ?_
   intro k _
   rw [List.map_filterMap]
-  apply List.filterMap_congr
+  refine List.filterMap_congr rfl ?_
   intro l _
   by_cases h : k < l
   · simp only [h, ite_true, Option.map_some, invP_map o o' f ha hx ht]
-    rw [getD_nil_map, getD_nil_map]
+    rw [getD_mapL, getD_mapL]
   · simp only [h, ite_false, Option.map_none]
 
 include ha hx ht in
@@ -148,7 +138,7 @@ theorem invT_map (T U : List (List α)) :
     f (invT o T U) = invT o' (T.map (List.map f)) (U.map (List.map f)) := by
   simp only [invT, andL_map o o' f ha ht, List.map_flatMap, List.map_map]
   congr 1
-  apply List.flatMap_congr
+  refine List.flatMap_congr ?_
   intro k _
   apply List.map_congr_left
   intro j _

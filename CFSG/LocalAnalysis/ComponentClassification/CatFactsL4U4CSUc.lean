@@ -40,11 +40,6 @@ theorem conj_injective_U (hp2 : p ≠ 2) :
   obtain ⟨c, hc⟩ := eq_smul_one_of_isCU_one h hp2 h1
   exact thU_eq_one_of_val hc
 
-omit h in
-theorem blk_eq_smul (x : K) : blk x 0 0 x = x • (1 : Matrix (Fin 4) (Fin 4) K) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [blk]
-
 theorem unitaryConjHom_eq_inv_of_bar (P : GL (Fin 4) K) {B : GL (Fin 4) K} {φ : K ≃+* K}
     (hφ : ∀ c, φ c = h.bar c)
     {hB : ∀ g : unitarySU p f K 4, B * glAut φ (g : GL (Fin 4) K) * B⁻¹ ∈ unitarySU p f K 4}
@@ -118,7 +113,7 @@ theorem conj_swap_inv (P : GL (Fin 4) K)
         (x * y) • 1 := by
       rw [Units.val_mul, Units.val_mul, Units.val_mul, hBP, hW₀m, blk_swap,
         Matrix.mul_assoc (blk y 0 0 x), ← hW₀m, hWW, Matrix.mul_one, blk_mul_blk, mul_comm y x,
-        blk_eq_smul]
+        DiagU.blk_eq_smul_one]
     have hPP : (P : Matrix (Fin 4) (Fin 4) K) * ((P⁻¹ : GL (Fin 4) K) :
         Matrix (Fin 4) (Fin 4) K) = 1 := by rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
     rw [e, Units.val_mul, Units.val_mul, hinner, Matrix.mul_smul, Matrix.mul_one,

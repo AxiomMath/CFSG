@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35Fis
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,8 +13,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.LargeExtraspecial
 
 open Subgroup CFSG.Open Matrix CFSG.Fischer.Classification
-open CFSG.Fischer.Classification.Recognition.SpU.Sp (add_self_zmod2 add_self_vec
-  eq_one_of_ne_zero_zmod2 b_symm exists_b_eq_one)
+open CFSG.Fischer.Classification.Recognition.SpU.Sp (exists_b_eq_one)
 
 namespace AS35Sp
 
@@ -73,14 +75,14 @@ noncomputable def R (v : ι → ZMod 2) : Subgroup (Sp b) where
     obtain ⟨c, hc⟩ := hg (ac g⁻¹ y) (by rw [b_ac_left hv', hy])
     rw [ac_ac_inv] at hc
     refine ⟨c, ?_⟩
-    calc ac g⁻¹ y = ac g⁻¹ y + c • v + c • v := by rw [add_assoc, add_self_vec, add_zero]
+    calc ac g⁻¹ y = ac g⁻¹ y + c • v + c • v := by rw [add_assoc, add_self_pi, add_zero]
       _ = y + c • v := by rw [← hc]
 
 noncomputable def tr (halt : ∀ x, b x x = 0) (w : ι → ZMod 2) : Sp b :=
-  ⟨sympTransvectionGL b halt w, sympTransvectionGL_mem_fischerMatrixGroup w⟩
+  ⟨sympTransvectionGL b halt w, Fischer.Classification.sympTransvectionGL_mem_fischerMatrixGroup_aux w⟩
 
 theorem ac_tr (halt : ∀ x, b x x = 0) (w x : ι → ZMod 2) : ac (tr halt w) x = x + b x w • w :=
-  sympTransvectionGL_mulVec w x
+  Fischer.Classification.sympTransvectionGL_mulVec_aux w x
 
 theorem ac_tr_mul_tr (halt : ∀ x, b x x = 0) {v w : ι → ZMod 2} (hw : b w v = 0)
     {y : ι → ZMod 2} (hy : b y v = 0) :
@@ -91,7 +93,7 @@ theorem ac_tr_mul_tr (halt : ∀ x, b x x = 0) {v w : ι → ZMod 2} (hw : b w v
     LinearMap.smul_apply, hww, smul_zero, add_zero]
   calc y + b y w • (w + v) + b y w • w = y + b y w • v + (b y w • w + b y w • w) := by
         rw [smul_add]; abel
-    _ = y + b y w • v := by rw [add_self_vec, add_zero]
+    _ = y + b y w • v := by rw [add_self_pi, add_zero]
 
 theorem tr_mul_tr_mem_R (halt : ∀ x, b x x = 0) {v w : ι → ZMod 2} (hw : b w v = 0) :
     tr halt w * tr halt (w + v) ∈ R b v := by
@@ -117,7 +119,7 @@ theorem ac_eq_of_mem_centralizer {c : Sp b} (hc : c ∈ centralizer {t}) : ac c 
     apply hv
     rw [h0, zero_smul] at e'
     rw [← ac_inv_ac c v, e', ac_zero]
-  · rw [e', eq_one_of_ne_zero_zmod2 h1, one_smul]
+  · rw [e', zmod_two_eq_one h1, one_smul]
 
 include ht in
 theorem R_le_centralizer : R b v ≤ centralizer {t} := by
@@ -141,7 +143,7 @@ end Centralizer
 
 theorem b_delta_v {g : Sp b} {v : ι → ZMod 2} (hgv : ac g v = v) (x : ι → ZMod 2) :
     b (ac g x + x) v = 0 := by
-  rw [map_add, LinearMap.add_apply, b_ac_left hgv, add_self_zmod2]
+  rw [map_add, LinearMap.add_apply, b_ac_left hgv, two_add_self]
 
 theorem b_delta {v : ι → ZMod 2} {g : Sp b} (hg : g ∈ R b v) {y : ι → ZMod 2} (hy : b y v = 0)
     (x : ι → ZMod 2) : b y (ac g x + x) = b (ac g y + y) x := by
@@ -152,7 +154,7 @@ theorem b_delta {v : ι → ZMod 2} {g : Sp b} (hg : g ∈ R b v) {y : ι → ZM
     conv_lhs => rw [← hgv]
     exact b_ac_ac g v x
   rw [hc, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hvx, smul_eq_mul] at hiso
-  rw [hc, add_comm y, add_assoc, add_self_vec, add_zero, map_smul, LinearMap.smul_apply,
+  rw [hc, add_comm y, add_assoc, add_self_pi, add_zero, map_smul, LinearMap.smul_apply,
     smul_eq_mul, map_add]
   have h2 : (2 : ZMod 2) = 0 := by decide
   linear_combination hiso + (b y x - c * b v x) * h2
@@ -162,7 +164,7 @@ theorem delta_eq_smul (halt : ∀ x, b x x = 0) {v : ι → ZMod 2} {g : Sp b} (
     ac g y + y = b y (ac g y₀ + y₀) • v := by
   rw [b_delta hg hy y₀]
   obtain ⟨c, hc⟩ := hg.2 y hy
-  rw [hc, add_comm y, add_assoc, add_self_vec, add_zero, map_smul, LinearMap.smul_apply,
+  rw [hc, add_comm y, add_assoc, add_self_pi, add_zero, map_smul, LinearMap.smul_apply,
     smul_eq_mul, b_symm halt v y₀, hy₀, mul_one]
 
 theorem mul_self_eq_one (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0)
@@ -176,15 +178,15 @@ theorem mul_self_eq_one (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 
     have h2 : ac g (ac g x + x) + (ac g x + x) = 0 := by
       rw [delta_eq_smul halt hg hy₀ (b_delta_v hg.1 x), b_symm halt, h1, zero_smul]
     calc ac g (ac g x + x) = ac g (ac g x + x) + (ac g x + x) + (ac g x + x) := by
-          rw [add_assoc, add_self_vec, add_zero]
+          rw [add_assoc, add_self_pi, add_zero]
       _ = ac g x + x := by rw [h2, zero_add]
   refine ac_ext fun x => ?_
   rw [ac_mul, ac_one]
   have e := hδδ x
   rw [ac_add] at e
   calc ac g (ac g x) = ac g (ac g x) + ac g x + ac g x := by
-        rw [add_assoc, add_self_vec, add_zero]
-    _ = x := by rw [e, add_comm (ac g x) x, add_assoc, add_self_vec, add_zero]
+        rw [add_assoc, add_self_pi, add_zero]
+    _ = x := by rw [e, add_comm (ac g x) x, add_assoc, add_self_pi, add_zero]
 
 theorem mem_R_of_commutator (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x y = 0) → x = 0)
     {t : Sp b} {v : ι → ZMod 2} (hv : v ≠ 0) (ht : ∀ x, ac t x = x + b x v • v) {c : Sp b}
@@ -207,23 +209,23 @@ theorem mem_R_of_commutator (halt : ∀ x, b x x = 0) (hnd : ∀ x, (∀ y, b x 
       ← ac_mul (tr halt u), ac_tr_mul_tr halt hu (by rw [b_ac_left hcv, hy]),
       add_right_inj] at e
     have e' : b y u = b (ac c y) u := smul_left_injective (ZMod 2) hv e
-    rw [hz, map_add, LinearMap.add_apply, ← e', add_self_zmod2]
+    rw [hz, map_add, LinearMap.add_apply, ← e', two_add_self]
   obtain ⟨y₀, hy₀⟩ := exists_b_eq_one halt hnd hv
   refine ⟨b z y₀, ?_⟩
   have hzv : z + b z y₀ • v = 0 := by
     refine hnd _ fun x => ?_
     have hx : b (x + b x v • y₀) v = 0 := by
       rw [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hy₀, smul_eq_mul,
-        mul_one, add_self_zmod2]
+        mul_one, two_add_self]
     have h := hzu _ hx
     rw [map_add, map_smul, smul_eq_mul] at h
     rw [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
       b_symm halt v x]
     linear_combination h
   have hz' : z = b z y₀ • v := by
-    calc z = z + b z y₀ • v + b z y₀ • v := by rw [add_assoc, add_self_vec, add_zero]
+    calc z = z + b z y₀ • v + b z y₀ • v := by rw [add_assoc, add_self_pi, add_zero]
       _ = b z y₀ • v := by rw [hzv, zero_add]
-  calc ac c y = z + y := by rw [hz, add_assoc, add_self_vec, add_zero]
+  calc ac c y = z + y := by rw [hz, add_assoc, add_self_pi, add_zero]
     _ = y + b z y₀ • v := by
       conv_lhs => rw [hz']
       rw [add_comm]

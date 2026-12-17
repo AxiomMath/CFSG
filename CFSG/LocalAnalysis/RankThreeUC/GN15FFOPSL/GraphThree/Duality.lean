@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.GN15FFOPSL.GraphThree.Frobenius
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aTwist
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 

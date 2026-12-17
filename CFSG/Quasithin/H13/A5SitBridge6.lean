@@ -47,7 +47,7 @@ variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} (S : A6.Setting4 G
     A5SitY (S.toA5Sit hNS h13315 h1356two hH hna) (l0 L) where
   Y_le_L1 := S.l0_le_L1
   normalizer_le := fun _ hx => S.normalizer_le_l0 hx.2
-  oTwoRes_eq := oTwoRes_oTwoRes (o2Z L)
+  oTwoRes_eq := S14.oTwoRes_idem (o2Z L)
   c := Classical.choose (l0_decomp hhat)
   c_mem := (Classical.choose_spec (l0_decomp hhat)).1
   c_cube := (Classical.choose_spec (l0_decomp hhat)).2.1
@@ -57,3 +57,20 @@ variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G} (S : A6.Setting4 G
 end A6.Setting4
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.A6.L13825
+open CFSG.Open
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G} {V : Subgroup G}
+
+public theorem _root_.CFSG.Quasithin.H13.A6.Setting4.exists_L1_cube (S : Setting4 G T L V) :
+    ∃ c ∈ S.L1, c ^ 3 = 1 ∧ c ≠ 1 := by
+  by_cases hhat : IsHatA6 L
+  · obtain ⟨c, hc, hc3, hcO, -⟩ := l0_decomp hhat
+    exact ⟨c, S.l0_le_L1 hc, hc3, fun h => hcO (by rw [h]; exact Subgroup.one_mem _)⟩
+  · exact ⟨S.cL1 hhat, S.cL1_mem hhat, S.cL1_cube hhat,
+      fun h => S.cL1_not_mem hhat (by rw [h]; exact Subgroup.one_mem _)⟩
+
+end CFSG.Quasithin.H13.A6.L13825

@@ -36,7 +36,7 @@ theorem exists_symplecticPlaneFrame {K : Type} [Field K] [Finite K] [CharP K 2] 
   have hK : ¬ p ∣ Nat.card K - 1 := SpNS.not_dvd_card_sub_one hp hp2 hpq
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
-  have hpK : (p : K) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hp hp2
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hne : ¬ IsUnit (cyclotomic p K) := by
     rw [Polynomial.isUnit_iff_degree_eq_zero, degree_eq_natDegree (cyclotomic_ne_zero p _),
       natDegree_cyclotomic, Nat.totient_prime hp]
@@ -57,7 +57,7 @@ theorem exists_symplecticPlaneFrame {K : Type} [Field K] [Finite K] [CharP K 2] 
   have hSc : ∀ x ∈ S, ∀ x' ∈ S, Commute x x' := by
     rintro _ ⟨X, hX, rfl⟩ _ ⟨X', hX', rfl⟩
     show spEnd X * spEnd X' = spEnd X' * spEnd X
-    rw [← spEnd_mul, ← spEnd_mul, (hPc X X' hX hX').eq]
+    rw [← RankThree.PartOne.TCP.spEnd_mul', ← RankThree.PartOne.TCP.spEnd_mul', (hPc X X' hX hX').eq]
   have hSp : ∀ x ∈ S, x ^ p = 1 := by
     rintro _ ⟨X, hX, rfl⟩
     rw [← spEnd_pow, hPp X hX]

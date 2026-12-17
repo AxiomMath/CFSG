@@ -87,7 +87,7 @@ theorem t_mem_S : t ∈ S := by
   have hR2 : IsPGroup 2 (S ⊔ zpowers t : Subgroup G) := h.S2.to_sup_of_normal_right' hZ2 hSn
   have := h.Smax _ hR2 (sup_le h.SC hzpC) le_sup_left
   rw [← this]
-  exact mem_sup_right (mem_zpowers t)
+  exact Subgroup.mem_sup_right (mem_zpowers t)
 
 theorem tD8 : ∃ eS : S ≃* DihedralGroup 4, (∀ x, x * eS ⟨t, h.t_mem_S⟩ = eS ⟨t, h.t_mem_S⟩ * x) ∧
     eS ⟨t, h.t_mem_S⟩ * eS ⟨t, h.t_mem_S⟩ = 1 ∧ eS ⟨t, h.t_mem_S⟩ ≠ 1 := by

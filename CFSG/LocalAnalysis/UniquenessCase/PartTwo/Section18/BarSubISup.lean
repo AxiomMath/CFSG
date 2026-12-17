@@ -15,6 +15,6 @@ theorem barSub_iSup_of_le {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
     {K : ι → Subgroup G} (hK : ∀ i, K i ≤ stabTil V₀ V) :
     barSub V₀ V hV (⨆ i, K i) = ⨆ i, barSub V₀ V hV (K i) := by
   unfold barSub
-  rw [CFSG.Quasithin.H13.subgroupOf_iSup_of_le (H := stabTil V₀ V) K hK, Subgroup.map_iSup]
+  rw [RankThree.PartOne.KFCL.subgroupOf_iSup (C := stabTil V₀ V) K hK, Subgroup.map_iSup]
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

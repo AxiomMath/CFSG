@@ -139,7 +139,7 @@ theorem exists_involution_commute_of_mem_centralizerModO2 {L : Subgroup G} {n : 
   obtain ⟨hxN, hxQ, hxc⟩ := hxC
   obtain ⟨F, _, _, hF, α, hαs, hαk, -⟩ := hLin
   have h2F : (2 : F) = 0 := by
-    have h4 := FiniteField.cast_card_eq_zero F
+    have h4 := Nat.cast_card_eq_zero F
     rw [hF] at h4
     have h4' : (2 : F) ^ n = 0 := by exact_mod_cast h4
     exact pow_eq_zero_iff (by
@@ -189,7 +189,7 @@ theorem exists_involution_commute_of_mem_centralizerModO2 {L : Subgroup G} {n : 
 
 
 theorem cycleType_eq_three_of_card_support_lt {σ : Equiv.Perm (Fin 7)} (h3 : orderOf σ = 3)
-    (hs : σ.support.card < 6) : σ.cycleType = {3} := by
+    (hs : σ.supportFinset.card < 6) : σ.cycleType = {3} := by
   obtain ⟨n, hn⟩ := Equiv.Perm.cycleType_prime_order (h3.symm ▸ Nat.prime_three)
   rw [h3] at hn
   have hsum := Equiv.Perm.sum_cycleType σ
@@ -212,9 +212,9 @@ theorem cycleType_eq_three_of_smul_eq {σ : Equiv.Perm (Fin 7)} (h3 : orderOf σ
       rw [hσ3] at e
       exact absurd e (by decide)
   refine cycleType_eq_three_of_card_support_lt h3 ?_
-  have hsupp : σ.support ⊆ ((Finset.univ : Finset (Fin 7)).erase 5).erase 6 := by
+  have hsupp : σ.supportFinset ⊆ ((Finset.univ : Finset (Fin 7)).erase 5).erase 6 := by
     intro x hx
-    rw [Equiv.Perm.mem_support] at hx
+    rw [Equiv.Perm.mem_supportFinset_iff] at hx
     simp only [Finset.mem_erase, Finset.mem_univ, and_true]
     exact ⟨fun h => hx (by rw [h]; exact hfix.2), fun h => hx (by rw [h]; exact hfix.1)⟩
   have h5 : (((Finset.univ : Finset (Fin 7)).erase 5).erase 6).card = 5 := by decide

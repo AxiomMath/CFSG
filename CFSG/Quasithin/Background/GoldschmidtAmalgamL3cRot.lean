@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3cPsi
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -100,12 +101,12 @@ theorem Gen3.zpowers_elem_cases (w : ↥(Subgroup.zpowers z)) : w = 1 ∨ w = ze
   · right; exact Subtype.ext e
 
 theorem Gen3.card_QB (hT : Nat.card ↥(A ⊓ B) = 64) : Nat.card ↥(pCoreOf 2 B) = 32 := by
-  have h1 := card_eq_relIndex_mul g.hyp.gold.pCoreOf_right_le
+  have h1 := card_eq_relIndex_mul_card g.hyp.gold.pCoreOf_right_le
   rw [g.hyp.gold.relIndex_pCoreOf_T_right, hT] at h1
   omega
 
 theorem Gen3.card_QA (hT : Nat.card ↥(A ⊓ B) = 64) : Nat.card ↥(pCoreOf 2 A) = 32 := by
-  have h1 := card_eq_relIndex_mul g.hyp.gold.pCoreOf_left_le
+  have h1 := card_eq_relIndex_mul_card g.hyp.gold.pCoreOf_left_le
   rw [g.hyp.gold.relIndex_pCoreOf_T_left, hT] at h1
   omega
 

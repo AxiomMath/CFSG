@@ -73,7 +73,7 @@ theorem det_of_eig (Z : Module.End F V) (hZ : Z * Z = 1) (a μ : F) (T : Module.
   have hTe : T = (e : (Vp × Vm) →ₗ[F] V) ∘ₗ f ∘ₗ (e.symm : V →ₗ[F] (Vp × Vm)) := by
     refine LinearMap.ext fun v => ?_
     obtain ⟨p, rfl⟩ := e.surjective v
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply, f,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply, f,
       LinearMap.prodMap_apply, LinearMap.smul_apply, LinearMap.id_apply]
     simp only [e, Submodule.coe_prodEquivOfIsCompl', map_add]
     rw [hTp _ p.1.2, hTm _ p.2.2]
@@ -377,7 +377,7 @@ theorem elt_form_matrix (Z G C : Matrix (Fin 3) (Fin 3) F) (hZ : Z * Z = 1)
   let e := Matrix.toLinAlgEquiv' (R := F) (n := Fin 3)
   have hdet : ∀ M : Matrix (Fin 3) (Fin 3) F, LinearMap.det (e M) = M.det := fun M => by
     show LinearMap.det (Matrix.toLin' M) = M.det
-    exact LinearMap.det_toLin' M
+    exact Matrix.det_mulVecLin M
   have hV : Module.finrank F (Fin 3 → F) = 3 := by simp
   obtain ⟨α, hα0, hα, hm, hp⟩ := elt_form (V := Fin 3 → F) hV (e Z) (e G) (e C)
     (by rw [← map_mul, hZ, map_one]) (by rw [hdet, hZdet])

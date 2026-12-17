@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1K326NoComp
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326CompCent
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326CompOut
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K326CompGen
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_3
 
 public section
 

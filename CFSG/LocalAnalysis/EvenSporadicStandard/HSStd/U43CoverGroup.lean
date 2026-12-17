@@ -20,14 +20,14 @@ theorem cubeCore_le {G : Type*} [Group G] {D : Subgroup G} {β : G} {K : Subgrou
 
 theorem commutator_mem_cubeCore {G : Type*} [Group G] {D : Subgroup G} {β a b : G} (ha : a ∈ D)
     (hb : b ∈ D) : ⁅a, b⁆ ∈ cubeCore D β :=
-  mem_sup_left (mem_sup_left (commutator_mem_commutator ha hb))
+  Subgroup.mem_sup_left (Subgroup.mem_sup_left (commutator_mem_commutator ha hb))
 
 theorem cube_mem_cubeCore {G : Type*} [Group G] {D : Subgroup G} {β a : G} (ha : a ∈ D) :
     a ^ 3 ∈ cubeCore D β :=
-  mem_sup_left (mem_sup_right (subset_closure ⟨a, ha, rfl⟩))
+  Subgroup.mem_sup_left (Subgroup.mem_sup_right (subset_closure ⟨a, ha, rfl⟩))
 
 theorem self_mem_cubeCore {G : Type*} [Group G] {D : Subgroup G} {β : G} : β ∈ cubeCore D β :=
-  mem_sup_right (mem_zpowers β)
+  Subgroup.mem_sup_right (mem_zpowers β)
 
 theorem map_cubeCore {G G' : Type*} [Group G] [Group G'] (f : G →* G') (D : Subgroup G) (β : G) :
     (cubeCore D β).map f = cubeCore (D.map f) (f β) := by

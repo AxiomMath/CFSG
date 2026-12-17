@@ -98,25 +98,4 @@ theorem card_monoGroup [Finite K] :
   rw [SemidirectProduct.card, Nat.card_pi, Nat.card_perm]
   simp
 
-theorem diagHom_const (c : Kˣ) :
-    diagHom n (fun _ => c) = Matrix.GeneralLinearGroup.scalar (Fin n) c := by
-  apply Units.ext
-  rw [coe_diagHom, Matrix.GeneralLinearGroup.coe_scalar]
-  rfl
-
-theorem diagHom_eq_scalar_iff {d : Fin n → Kˣ} {c : Kˣ} :
-    diagHom n d = Matrix.GeneralLinearGroup.scalar (Fin n) c ↔ ∀ i, d i = c := by
-  constructor
-  · intro h i
-    have h1 := congrArg
-      (fun A : GL (Fin n) K => (A : Matrix (Fin n) (Fin n) K) i i) h
-    simp only [coe_diagHom, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-      Matrix.diagonal_apply_eq] at h1
-    exact Units.ext (by simpa using h1)
-  · intro h
-    rw [← diagHom_const]
-    congr 1
-    funext i
-    exact h i
-
 end CFSG.HardMathSupport.Timmesfeld.LinearRank

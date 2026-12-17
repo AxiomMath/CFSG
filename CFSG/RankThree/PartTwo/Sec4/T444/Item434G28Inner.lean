@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434G28Gen
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIIG28
 import CFSG.RankThree.PartTwo.Sec4.Steps439
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 set_option linter.unusedSectionVars false
 
@@ -20,17 +22,6 @@ section Ctx
 open Item434Kit Item434Alt
 
 variable {G : Type} [Group G] [Finite G] {A M Q : Subgroup G}
-
-theorem quotConj_mem_range_conj_of_inner (h : Ctx434Core G A M Q) {X : Type*} [Group X]
-    (e : layer G ⧸ Subgroup.center (layer G) ≃* X) {a : G} (ha : ¬ InducesOuter a (layer G)) :
-    quotConj e a ∈ (MulAut.conj : X →* MulAut X).range := by
-  have : (layer G).Characteristic := layer_characteristic
-  obtain ⟨l, hl, hc⟩ := exists_mem_centralizer_of_not_inducesOuter ha
-  have h1 : quotConj e (l⁻¹ * a) = 1 := (quotConj_eq_one_iff h.isQuasisimple e).mpr hc
-  have h2 : quotConj e a = quotConj e l * quotConj e (l⁻¹ * a) := by
-    rw [← map_mul, mul_inv_cancel_left]
-  rw [h2, h1, mul_one, quotConj_of_mem e hl]
-  exact ⟨_, rfl⟩
 
 theorem layer_closure_eq_top (h : Ctx434Core G A M Q) {X : Type*} [Group X]
     (e : layer G ⧸ Subgroup.center (layer G) ≃* X) (hZ : Subgroup.center (layer G) = ⊥)
@@ -66,17 +57,17 @@ theorem false_of_g28_inner (h : Ctx434Core G A M Q)
     fun E _ _ _ π hπ hC hodd => CFSG.SectionRank.g2_even_perfect_odd_cover_trivial hS π hπ hC hodd
   obtain ⟨-, K, _, _, hK, ⟨e₁⟩⟩ := hS
   have hK8 : Nat.card K = 8 := by rw [hK]; norm_num
-  have : CharP K 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨M'⟩ := Item434G28.exists_model (K := K) hK8
   have hZK := CFSG.LieType.Chevalley.center_adjointGroup_eq_bot (τ := .G2) (K := K)
   let eC : AdjointQuotient .G2 K ≃* adjointGroup .G2 K :=
     (QuotientGroup.quotientMulEquivOfEq hZK).trans QuotientGroup.quotientBot
   set θ := e₁.trans eC with hθ
-  have hinj := conj_injective_of_center_eq_bot hZK
+  have hinj := conj_injective_of_center_bot hZK
   have hAin : A.map (quotConj θ) ≤ (MulAut.conj : adjointGroup .G2 K →*
       MulAut (adjointGroup .G2 K)).range := by
     rintro _ ⟨a, ha, rfl⟩
-    exact quotConj_mem_range_conj_of_inner h θ (hin a ha)
+    exact quotConj_mem_range_conj h θ (hin a ha)
   set E := (A.map (quotConj θ)).comap (MulAut.conj : adjointGroup .G2 K →*
     MulAut (adjointGroup .G2 K)) with hE
   have hEmap : E.map MulAut.conj = A.map (quotConj θ) := Subgroup.map_comap_eq_self hAin
@@ -87,7 +78,7 @@ theorem false_of_g28_inner (h : Ctx434Core G A M Q)
   have hE9 : Nat.card E = 9 := by
     rw [← Subgroup.card_map_of_injective hinj, hEmap, hA9]
   have hEe : CFSG.Assembly.IsElemAbelian 3 E :=
-    isElemAbelian_of_map_injective hinj (hEmap ▸ isElemAbelian_map_quotConj h θ)
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj (hEmap ▸ isElemAbelian_map_quotConj h θ)
   have hgenE := Item434G28.G28Model.closure_fixedSet_eq_top M' hK8 hEe hE9
   have hgen : Subgroup.closure {x : adjointGroup .G2 K | ∃ ψ ∈ A.map (quotConj θ), ψ ≠ 1 ∧
       ψ x = x} = ⊤ := by

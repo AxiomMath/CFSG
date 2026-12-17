@@ -44,14 +44,6 @@ theorem lineGen_of_index_prime {X : Type} [Group X] {E : Subgroup (MulAut X)} {f
     exact hx φ (Subgroup.zpowers_le.2 hF.2.2 hφ)
   exact (eq_of_relIndex_prime hp hN₀ hNX hidx hy).ge
 
-theorem noPlane3_of_equiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
-    (h : NoPlane3 Q) : NoPlane3 Q' := by
-  intro D hD hcard
-  let φ : MulAut Q' ≃* MulAut Q := (MulAut.congr e).symm
-  apply h (D.map φ.toMonoidHom) (CFSG.Open.IsElemAbelian.map hD φ.toMonoidHom)
-  rw [Subgroup.card_map_of_injective φ.injective]
-  exact hcard
-
 theorem twE6ComponentType_map_injective_iff {X Y : Type} [Group X] [Group Y] (ι : X →* Y)
     (hι : Function.Injective ι) (J : Subgroup X) :
     TwE6ComponentType (J.map ι) ↔ TwE6ComponentType J := by

@@ -65,7 +65,7 @@ private theorem twLongest_reversesSigns
     have h1 : v • permLattice TwistTag.E6.perm (permLattice TwistTag.E6.perm.symm α) =
         -(permLattice TwistTag.E6.perm.symm α) := hρ.symm.trans (hs _)
     rwa [hσ] at h1
-  rw [hkey, height_neg, height_permLattice]
+  rw [hkey, height_neg, ToralSign.height_permLattice]
   omega
 
 theorem twisted_isLongest

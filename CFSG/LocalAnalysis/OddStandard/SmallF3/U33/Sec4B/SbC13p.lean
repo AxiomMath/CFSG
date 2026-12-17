@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13Mm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13n
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -15,18 +16,6 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G}
 private abbrev c13SpanSet (t tau x₁ x₂ rho : G) : Set G :=
   {g : G | ∃ A : Subgroup G, A ≤ ctxQ t tau x₁ x₂ rho ⊔ closure ({t, tau} : Set G) ∧
     CFSG.Open.IsElemAbelian 2 A ∧ Nat.card A = 32 ∧ g ∈ A}
-
-omit [Finite G] in
-private lemma c13_mem_zpowers_eq_one_or_eq {z x : G} (hz : z * z = 1) (hx : x ∈ zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : z ^ (2 : ℤ) = 1 := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, pow_two, hz]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.emod_add_mul_ediv k 2, h, zero_add, zpow_mul, h2, one_zpow]
-  · right
-    rw [← Int.emod_add_mul_ediv k 2, h, zpow_add, zpow_mul, h2, one_zpow, mul_one, zpow_one]
 
 theorem c13_exists_E32 (hc : Ctx13C t L S x₁ x₂ lam rho tau om) {q : G}
     (hq : q ∈ ctxQ t tau x₁ x₂ rho) :
@@ -81,7 +70,7 @@ theorem c13_exists_E32 (hc : Ctx13C t L S x₁ x₂ lam rho tau om) {q : G}
     intro x hx
     rw [Subgroup.mem_bot]
     obtain ⟨hxY, hxZ⟩ := Subgroup.mem_inf.mp hx
-    rcases c13_mem_zpowers_eq_one_or_eq ha2 hxZ with h1 | h1
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self ha2 hxZ with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hxY) ha_not_Y
   have hcard_z : Nat.card (zpowers a) = 2 := by
@@ -89,7 +78,7 @@ theorem c13_exists_E32 (hc : Ctx13C t L S x₁ x₂ lam rho tau om) {q : G}
     exact orderOf_eq_prime (p := 2) (by rwa [pow_two])
       (fun h => ha_not_Y (by rw [h]; exact Subgroup.one_mem _))
   have hcard_A : Nat.card ↥(ctxYq t tau x₁ x₂ rho ⊔ zpowers a) = 32 := by
-    have h := card_sup_mul_card_inf (H := ctxYq t tau x₁ x₂ rho) (K := zpowers a) hcomm
+    have h := RankThree.GF2n.Parrott.card_sup_mul_card_inf_of_commute' (A := ctxYq t tau x₁ x₂ rho) (B := zpowers a) hcomm
     rw [hinf, Subgroup.card_bot, mul_one, card_ctxYq hc.q_iso, hcard_z] at h
     omega
   have hA_le : ctxYq t tau x₁ x₂ rho ⊔ zpowers a ≤
@@ -101,7 +90,7 @@ theorem c13_exists_E32 (hc : Ctx13C t L S x₁ x₂ lam rho tau om) {q : G}
         Subgroup.subset_closure (by simp)))
       (Subgroup.mem_sup_left (show q ∈ ctxQ t tau x₁ x₂ rho from hq))
   exact ⟨ctxYq t tau x₁ x₂ rho ⊔ zpowers a, hA_le,
-    isElemAbelian_sup hc.Y_elem (isElemAbelian_zpowers ha2) hcomm, hcard_A,
+    isElemAbelian_sup hc.Y_elem (QuasithinUnique.A5.zpowers_isElemAbelian ha2) hcomm, hcard_A,
     Subgroup.mem_sup_right (Subgroup.mem_zpowers a)⟩
 
 private lemma c13_tau_mem_spanSet (hc : Ctx13C t L S x₁ x₂ lam rho tau om) :

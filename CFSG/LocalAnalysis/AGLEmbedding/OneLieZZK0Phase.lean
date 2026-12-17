@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneLieZZK0Iso
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNTwoAClassAux
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieConfig
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCaseBCentralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -62,7 +63,7 @@ theorem centralizer_le (hc : D1OneLieKZeroData p P M H R Rbar K P' H₁ S)
         (H₁ ⧸ primeComplementCore (G := H₁) p) Rb₁ Q
       have hcQ : (c : H₁ ⧸ primeComplementCore (G := H₁) p) ∈ (Q : Subgroup _) :=
         hQ (Subgroup.mem_zpowers _)
-      rw [← hg, coe_smul_sylow_eq_map_conj] at hcQ
+      rw [← hg, coe_sylow_smul_eq_map] at hcQ
       obtain ⟨x, hxR, hxc⟩ := hcQ
       have hxC : x ∈ C := by
         have := (inferInstance : C.Normal).conj_mem _ c.2 g⁻¹

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecV1SE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -19,7 +23,7 @@ theorem map_conj_mem {V : Subgroup H} {N : ℕ} {g : H}
     {J : Subgroup H} (hJ : J ∈ invSubs L V N) :
     J.map (MulAut.conj g).toMonoidHom ∈ invSubs L V N := by
   obtain ⟨hJV, hLJ, hcard⟩ := hJ
-  refine ⟨?_, le_normalizer_of_conj_mem fun l hl x hx => ?_, ?_⟩
+  refine ⟨?_, CFSG.le_normalizer_of_conj fun l hl x hx => ?_, ?_⟩
   · rintro _ ⟨j, hj, rfl⟩
     exact (Subgroup.mem_normalizer_iff.mp hgV j).mp (hJV hj)
   · obtain ⟨j, hj, rfl⟩ := hx
@@ -30,38 +34,26 @@ theorem map_conj_mem {V : Subgroup H} {N : ℕ} {g : H}
     group
   · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hcard]
 
-theorem map_conj_map_conj (J : Subgroup H) (g g' : H) :
-    (J.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g').toMonoidHom =
-      J.map (MulAut.conj (g' * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem map_conj_one (J : Subgroup H) : J.map (MulAut.conj (1 : H)).toMonoidHom = J := by
-  ext x
-  simp
-
 @[expose] def conjPerm {V : Subgroup H} (N : ℕ) {h : H} (hhV : h ∈ Subgroup.normalizer (V : Set H))
     (hhL : h ∈ Subgroup.normalizer (L : Set H)) : Equiv.Perm ↥(invSubs L V N) where
   toFun J := ⟨_, map_conj_mem hhV hhL J.2⟩
   invFun J := ⟨_, map_conj_mem (Subgroup.inv_mem _ hhV) (Subgroup.inv_mem _ hhL) J.2⟩
   left_inv J := Subtype.ext (by
     show (J.1.map _).map _ = J.1
-    rw [map_conj_map_conj, inv_mul_cancel, map_conj_one])
+    rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one])
   right_inv J := Subtype.ext (by
     show (J.1.map _).map _ = J.1
-    rw [map_conj_map_conj, mul_inv_cancel, map_conj_one])
+    rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, mul_inv_cancel, conj_map_one])
 
 theorem conjPerm_pow {V : Subgroup H} (N : ℕ) {h : H} (hhV : h ∈ Subgroup.normalizer (V : Set H))
     (hhL : h ∈ Subgroup.normalizer (L : Set H)) (n : ℕ) (J : ↥(invSubs L V N)) :
     (((conjPerm N hhV hhL) ^ n) J).1 = J.1.map (MulAut.conj (h ^ n)).toMonoidHom := by
   induction n with
-  | zero => simp only [pow_zero, Equiv.Perm.one_apply, map_conj_one]
+  | zero => simp only [pow_zero, Equiv.Perm.one_apply, conj_map_one]
   | succ n ih =>
     rw [pow_succ', Equiv.Perm.mul_apply]
     show ((((conjPerm N hhV hhL) ^ n) J).1).map _ = _
-    rw [ih, map_conj_map_conj, ← pow_succ']
+    rw [ih, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, ← pow_succ']
 
 namespace SumTwo
 

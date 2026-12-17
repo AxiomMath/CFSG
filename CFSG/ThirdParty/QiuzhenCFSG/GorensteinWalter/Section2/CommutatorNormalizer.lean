@@ -18,18 +18,4 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-/-- A subgroup normalizing both inputs normalizes their subgroup
-commutator. -/
-public theorem le_normalizer_commutator_of_le_normalizer
-    {G : Type u} [Group G]
-    (H P Q : Subgroup G)
-    (hHP : H ≤ Subgroup.normalizer (P : Set G))
-    (hHQ : H ≤ Subgroup.normalizer (Q : Set G)) :
-    H ≤ Subgroup.normalizer ((⁅P, Q⁆ : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  rw [Subgroup.map_commutator]
-  rw [(Subgroup.mem_normalizer_iff_map_conj_eq.mp (hHP hh)),
-    (Subgroup.mem_normalizer_iff_map_conj_eq.mp (hHQ hh))]
-
 end CFSG.GorensteinWalter

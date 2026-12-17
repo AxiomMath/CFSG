@@ -4,6 +4,7 @@ module
 public import CFSG.Sporadic.Co2Schreier.Tuples
 public import CFSG.Sporadic.Co2Schreier.SylowCheckInputs
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -64,14 +65,6 @@ theorem chainArrays_rawOfArrays {n : ℕ} {O S : Array (Array ℕ)} {base : Arra
     base_val := fun i => rawOfArrays_base_get i
     deriv := fun _ _ => rfl }
 
-theorem sum_range_eq_list_sum (f : ℕ → ℕ) :
-    ∀ n, ∑ a ∈ Finset.range n, f a = ((List.range n).map f).sum
-  | 0 => by simp
-  | n + 1 => by
-    rw [Finset.sum_range_succ, List.range_succ, List.map_append, List.sum_append,
-      sum_range_eq_list_sum f n]
-    simp
-
 theorem count_map_eq_sum {α : Type*} (g : α → ℕ) (c : ℕ) :
     ∀ l : List α, (l.map g).count c = (l.map fun x => if g x = c then 1 else 0).sum
   | [] => by simp
@@ -81,10 +74,10 @@ theorem count_map_eq_sum {α : Type*} (g : α → ℕ) (c : ℕ) :
 
 theorem count2_eq_count_keys2 (L : Array Level) (key : Array ℕ → ℕ) (c : ℕ) :
     count2 2300 L (fun t => key t == c) = (keys2 L key).count c := by
-  rw [keys2, List.count_flatMap, count2, sum_range_eq_list_sum]
+  rw [keys2, List.count_flatMap, count2, sum_range_eq_list]
   congr 1
   refine List.map_congr_left fun a _ => ?_
-  rw [Function.comp_apply, count_map_eq_sum, sum_range_eq_list_sum]
+  rw [Function.comp_apply, count_map_eq_sum, sum_range_eq_list]
   simp only [beq_iff_eq]
 
 theorem keys2_map (L : Array Level) (key : Array ℕ → ℕ) (f : ℕ → ℕ) :

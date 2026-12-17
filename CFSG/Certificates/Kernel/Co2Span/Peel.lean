@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Co2Span.Sound
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,8 +15,6 @@ open CFSG.Sporadic.SmallF2 (ofBits_testBit ofBits_lt)
 @[expose] noncomputable def linP (e : Nat) (D : Matrix (Fin 22) (Fin 22) (ZMod 2)) : ZMod 2 :=
   ∑ pq : Fin 22 × Fin 22, if e.testBit (22 * pq.1.val + pq.2.val) then D pq.1 pq.2 else 0
 
-private theorem z2_add_self : ∀ x : ZMod 2, x + x = 0 := by decide
-
 theorem linP_xor (e f : Nat) (D : Matrix (Fin 22) (Fin 22) (ZMod 2)) :
     linP (e ^^^ f) D = linP e D + linP f D := by
   unfold linP
@@ -23,7 +22,7 @@ theorem linP_xor (e f : Nat) (D : Matrix (Fin 22) (Fin 22) (ZMod 2)) :
   refine Finset.sum_congr rfl fun pq _ => ?_
   rw [Nat.testBit_xor]
   cases e.testBit (22 * pq.1.val + pq.2.val) <;>
-    cases f.testBit (22 * pq.1.val + pq.2.val) <;> simp [z2_add_self]
+    cases f.testBit (22 * pq.1.val + pq.2.val) <;> simp [two_add_self]
 
 theorem linP_zero (D : Matrix (Fin 22) (Fin 22) (ZMod 2)) : linP 0 D = 0 := by
   simp [linP]
@@ -252,7 +251,7 @@ theorem span_of_peel {Ys Zs Bs free : List Nat} {L : List (Nat × List Nat)}
     have h := linP_eqMaskP (Ys.getD (r / 484) 0) (Zs.getD (r / 484) 0) ⟨_, hi⟩ ⟨_, hj⟩ (M + S)
     unfold eqAtP
     rw [h, hDsol (r / 484) (by omega), Matrix.add_apply]
-    exact z2_add_self _
+    exact two_add_self _
   have hK : ∀ p q : Fin 22, (maskOf free).testBit (22 * p.val + q.val) = true →
       (M + S) p q = 0 := by
     intro p q hb
@@ -278,7 +277,7 @@ theorem span_of_peel {Ys Zs Bs free : List Nat} {L : List (Nat × List Nat)}
       simp only [ent_smul, key, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
         ↓reduceIte]
     rw [← ent_pair (M + S) p q, ← hget, ent_add, hSa]
-    exact z2_add_self _
+    exact two_add_self _
   have h0 := peel_sound (M + S) hD L _ hpeel hK
   ext i j
   have h4 := h0 i j
@@ -300,7 +299,7 @@ theorem MatP_comboP (Bs : List Nat) (cc : Nat) :
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
         Finset.sum_range_succ, ← add_assoc]
       split_ifs with h
-      · rw [MatP_xor, ih]
+      · rw [Co2Cls.MatP_xor, ih]
         simp
       · rw [ih]
         simp

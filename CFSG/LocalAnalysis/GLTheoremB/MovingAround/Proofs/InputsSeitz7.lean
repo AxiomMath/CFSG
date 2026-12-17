@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz6b
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.LinearAutCubeProof
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Star2313UnitaryProof
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Gen2318LocalExc
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -11,12 +12,11 @@ namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsSeitz7
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.MovingAround
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ
-open CFSG.HardMathSupport.Dickson.I271 (autImage actPre actHom actHom_mk coe_normalizerMonoidHom mem_actPre
-  pRank_actPre eq_top_of_sup_center_eq_top mem_autImage actPre_le_left)
+open CFSG.HardMathSupport.Dickson.I271 (autImage actPre actHom actHom_mk mem_actPre pRank_actPre
+  eq_top_of_sup_center_eq_top mem_autImage actPre_le_left)
 open CFSG.HardMathSupport.Solomon.LocalBalance (InducesInnerIn autOrderIn)
 open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54Ns (gammaPrimeIn)
-open CFSG.HardMathSupport.Solomon.Coordinator (i271_exists_card_eq i271_pRank_eq i271_isElemAbelian_of_le
-  exists_pow_autOrderIn)
+open CFSG.HardMathSupport.Solomon.Coordinator (i271_isElemAbelian_of_le exists_pow_autOrderIn)
 open CFSG.LieType.Seitz (fixedPoints mem_fixedPoints)
 open CFSG.AGLEmbeddingD2 (IsD2SeitzException)
 open GL83.CompFam
@@ -47,9 +47,9 @@ theorem three_mul_le_of_not_mem {p : ℕ} (hp : p.Prime) {K : Subgroup X} (hK : 
     have h' := congrArg (cj b⁻¹) h
     rw [hK₁def, hK₂def, cj_inv_cj, cj_mul, cj_inv_cj] at h'
     exact h'
-  have hc01 := InputsSeitz6.comm_of_ne_comp hK hK₁ h01
-  have hc02 := InputsSeitz6.comm_of_ne_comp hK hK₂ h02
-  have hc12 := InputsSeitz6.comm_of_ne_comp hK₁ hK₂ h12
+  have hc01 := RankThreeTheoremC.commute_of_isComponentOf_ne hK hK₁ h01
+  have hc02 := RankThreeTheoremC.commute_of_isComponentOf_ne hK hK₂ h02
+  have hc12 := RankThreeTheoremC.commute_of_isComponentOf_ne hK₁ hK₂ h12
   set E₁ := cj b E with hE₁def
   set E₂ := cj (b * b) E with hE₂def
   have hE₁K : E₁ ≤ K₁ := cj_mono b hEK
@@ -69,7 +69,7 @@ theorem three_mul_le_of_not_mem {p : ℕ} (hp : p.Prime) {K : Subgroup X} (hK : 
     exact hEZ x hx.1 fun y hy => (hc01 y hy x (hE₁K hx.2)).symm
   have hE01 : IsElemAbelian p (E ⊔ E₁) := CFSG.Open.IsElemAbelian.sup_of_commute hE hE₁ hc
   have hE01c : Nat.card (E ⊔ E₁ : Subgroup X) = p ^ (ρ + ρ) := by
-    rw [card_sup_of_commute_of_inf_eq_bot hc hd01, hEc, hE₁c, pow_add]
+    rw [Quasithin.H13.S126L26.card_sup_of_comm hc hd01, hEc, hE₁c, pow_add]
   have hE01C : E ⊔ E₁ ≤ Subgroup.centralizer (K₂ : Set X) := by
     refine sup_le (fun x hx => ?_) (fun x hx => ?_)
     · exact Subgroup.mem_centralizer_iff.2 fun y hy => (hc02 x (hEK hx) y hy).symm
@@ -129,7 +129,7 @@ theorem le_gammaPrime_of_fixed2_rank {k : ℕ} {B K : Subgroup X} (hperf : commu
         rwa [actHom_mk] at this
       have h2 : ∃ j : ℕ, k'' ^ (2 ^ j) = 1 := ⟨j', by rw [hk'', ← map_pow, hk, map_one]⟩
       have h3 : k'' = k' := Gen2318Lift.twoElem_unique hodd h2 ⟨j', hk⟩ h1
-      have h4 : (k'' : X) = q * (k' : X) * q⁻¹ := coe_normalizerMonoidHom K ⟨q, hqN⟩ k'
+      have h4 : (k'' : X) = q * (k' : X) * q⁻¹ := actN_mk_coe K ⟨q, hqN⟩ k'
       have h5 : q * (k' : X) * q⁻¹ = (k' : X) := by rw [← h4, h3]
       calc q * (k' : X) = q * (k' : X) * q⁻¹ * q := by group
         _ = (k' : X) * q := by rw [h5]
@@ -186,11 +186,6 @@ theorem le_gammaPrime_of_seitz_rank (hSeitz : Seitz2313Even) {k : ℕ} {B K : Su
     rw [pRank_actPre Nat.prime_three hBel hperf (hFE.trans hE₀) hFcard]
     exact hc
   · exact Gen2318Lift.closure_fixed2_eq_top_of_seitz _ (fun F hF => hF) hgenS
-
-theorem gammaPrimeIn_le_glbCore {k : ℕ} (hk : 2 ≤ k) (B K : Subgroup X) :
-    gammaPrimeIn 3 k B K ≤ GLBCore 3 2 B :=
-  iSup₂_le fun _ hE => inf_le_right.trans ((Subgroup.centralizer_le_normalizer _).trans
-    (normalizer_le_glbCore hE.1 (hk.trans hE.2)))
 
 theorem star2313Even_holds : Star2313Even :=
   star2313Even_of_inputs LinearAutCubeProof.linearAutCube_holds
@@ -250,7 +245,7 @@ theorem le_glbCore_of_star {B K : Subgroup X} (hB : IsElemAbelian 3 B) (hK : IsC
   have hAel : IsElemAbelian 3 (autImage B K) := isElemAbelian_autImage hB
   obtain ⟨E₀, hE₀A, hrel, U, hU0, hU2, hUinv⟩ := star2313Even_holds _ d hd ⟨e⟩ (autImage B K) hAel
   have hE₀el : IsElemAbelian 3 E₀ := i271_isElemAbelian_of_le hAel hE₀A
-  obtain ⟨m₀, hm₀⟩ := i271_exists_card_eq Nat.prime_three hE₀el
+  obtain ⟨m₀, hm₀⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hE₀el
   have h1 := Subgroup.relIndex_mul_card E₀ (autImage B K)
   rw [inf_of_le_left hE₀A, hm₀, hr] at h1
   have h3 : 3 ^ r ≤ 3 ^ (m₀ + 2) := by
@@ -260,7 +255,7 @@ theorem le_glbCore_of_star {B K : Subgroup X} (hB : IsElemAbelian 3 B) (hK : IsC
   have h4 : r ≤ m₀ + 2 := (Nat.pow_le_pow_iff_right (by norm_num : 1 < 3)).1 h3
   exact (le_gammaPrime_of_seitz_rank seitz2313Even_holds (k := 2) hperf hB hodd
     (gen2318Index_evenScope hd) e hE₀A hE₀el hm₀ (by omega) (by omega) ⟨U, hU0, hU2, hUinv⟩).trans
-    (gammaPrimeIn_le_glbCore le_rfl B K)
+    (Claims1310r.gammaPrimeIn_le_glbCore le_rfl B K)
 
 theorem five_le_of_e68_outer (hGA : CFSG.Open.GriessAllModelsStatement) {B K : Subgroup X}
     (hBel : IsElemAbelian 3 B) (hKc : IsComponentOf K ⊤) (hBN : B ≤ Subgroup.normalizer (K : Set X))
@@ -312,7 +307,7 @@ theorem five_le_of_e68_outer (hGA : CFSG.Open.GriessAllModelsStatement) {B K : S
       have h2 : (QuotientGroup.mk (k * ⟨x, hx⟩ * k⁻¹ : ↥K) : ↥K ⧸ Subgroup.center ↥K) =
           QuotientGroup.mk (K.normalizerMonoidHom ⟨b, hbN⟩ ⟨x, hx⟩) := h1
       have h3 := congrArg Subtype.val (hπinj _ _ h2)
-      rw [coe_normalizerMonoidHom] at h3
+      rw [actN_mk_coe] at h3
       exact h3
     calc x * ((k : X)⁻¹ * b) = (k : X)⁻¹ * ((k : X) * x * (k : X)⁻¹) * b := by group
       _ = (k : X)⁻¹ * (b * x * b⁻¹) * b := by rw [key]
@@ -346,7 +341,7 @@ theorem le_glbCore_of_rankFour (hGA : CFSG.Open.GriessAllModelsStatement) {B K :
   have hm := pRank_eq_add_autOrderIn Nat.prime_three hB hBN hr
   have hc0 : CFSG.Open.pRank 3 (B ⊓ Subgroup.centralizer (K : Set X)) = 0 := by
     rw [hC]
-    exact pRank_bot_eq_zero' Nat.prime_three
+    exact AGLEmbedding.pRank_bot_eq_zero Nat.prime_three
   rw [hc0, zero_add, hm4] at hm
   have hAel : IsElemAbelian 3 (autImage B K) := isElemAbelian_autImage hB
   have hAcard : Nat.card (autImage B K) = 3 ^ 4 := by rw [card_autImage hperf, hr, ← hm]
@@ -373,7 +368,7 @@ theorem le_glbCore_of_rankFour (hGA : CFSG.Open.GriessAllModelsStatement) {B K :
     gen2318RankFour_of_sylow' gen2318RankFourSylowUniq_holds _ d hrk4 ⟨e⟩ _ hAel hAcard hinner
   exact (le_gammaPrime_of_seitz_rank seitz2313Even_holds (k := 2) hperf hB hodd
     (gen2318Index_evenScope hd) e le_rfl hAel hAcard (by norm_num) (by rw [hc0]; norm_num)
-    ⟨U, hU0, hU2, hUinv⟩).trans (gammaPrimeIn_le_glbCore le_rfl B K)
+    ⟨U, hU0, hU2, hUinv⟩).trans (Claims1310r.gammaPrimeIn_le_glbCore le_rfl B K)
 
 theorem le_glbCore_of_gen2318 (hGA : CFSG.Open.GriessAllModelsStatement) (hKX : CFSG.Open.IsKGroup X)
     {B : Subgroup X} (hB : IsElemAbelian 3 B) (hB4 : 4 ≤ CFSG.Open.pRank 3 B)
@@ -390,7 +385,7 @@ theorem le_glbCore_of_gen2318 (hGA : CFSG.Open.GriessAllModelsStatement) (hKX : 
   have hodd : Odd (Nat.card (Subgroup.center ↥K)) :=
     Gen2318Lift.odd_center_gen2318 hGA hq ⟨d, hd, ⟨e⟩⟩
   have hAel : IsElemAbelian 3 (autImage B K) := isElemAbelian_autImage hB
-  obtain ⟨r, hr⟩ := i271_exists_card_eq Nat.prime_three hAel
+  obtain ⟨r, hr⟩ := RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_three hAel
   have hCel : IsElemAbelian 3 (B ⊓ Subgroup.centralizer (K : Set X)) :=
     i271_isElemAbelian_of_le hB inf_le_left
   have hCc : Nat.card ↥(B ⊓ Subgroup.centralizer (K : Set X)) =
@@ -430,11 +425,11 @@ theorem le_glbCore_of_gen2318 (hGA : CFSG.Open.GriessAllModelsStatement) (hKX : 
   by_cases hC : B ⊓ Subgroup.centralizer (K : Set X) = ⊥
   · have hc0 : CFSG.Open.pRank 3 (B ⊓ Subgroup.centralizer (K : Set X)) = 0 := by
       rw [hC]
-      exact pRank_bot_eq_zero' Nat.prime_three
+      exact AGLEmbedding.pRank_bot_eq_zero Nat.prime_three
     exact le_glbCore_of_rankFour hGA hB hK hBN hC (by omega) hrk d e hd
   · have hrk2 : GLATwoLocalRank 3 X ≤ CFSG.Open.pRank 3 B := hrk ▸ twoLocalRank_le_pRank_top
     exact ((gen2318_holds hGA) X hKX K B hK hB hBN hrk2 hC ⟨d, hd, ⟨e⟩⟩).2.trans
-      (gammaPrimeIn_le_glbCore (by norm_num) B K)
+      (Claims1310r.gammaPrimeIn_le_glbCore (by norm_num) B K)
 
 end Lift
 

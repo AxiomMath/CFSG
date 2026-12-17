@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.O62Code
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -77,7 +79,7 @@ theorem reflLin_apply (v x : V₀) : reflLin v x = x + polar qPlus x v • v := 
 
 theorem reflLin_involutive (v : V₀) : Function.Involutive (reflLin v) := by
   intro x
-  have hvv : polar qPlus v v = 0 := CFSG.Fischer.Classification.Arf.polar_self_zmod2 qPlus v
+  have hvv : polar qPlus v v = 0 := polar_self_zmod qPlus v
   rw [reflLin_apply, reflLin_apply, polar_add_left, polar_smul_left, hvv, smul_eq_mul, mul_zero,
     add_zero, add_assoc, ← add_smul, CharTwo.add_self_eq_zero, zero_smul, add_zero]
 
@@ -109,7 +111,7 @@ theorem finrank_commSpace_refl {v : V₀} (hv : v ≠ 0) :
     obtain ⟨x, hx⟩ : ∃ x, polar qPlus x v ≠ 0 := by
       by_contra! h
       exact hv (polar_qPlus_nondeg v fun y => by rw [polar_comm]; exact h y)
-    have hx1 : polar qPlus x v = 1 := (zmod2_eq_zero_or_eq_one _).resolve_left hx
+    have hx1 : polar qPlus x v = 1 := (zmod2_cases _).resolve_left hx
     intro hbot
     have hmem := sub_mem_commSpace (refl v) x
     rw [hbot, Submodule.mem_bot, refl_apply, add_sub_cancel_left, hx1, one_smul] at hmem
@@ -210,7 +212,7 @@ theorem polar_single_vec (j : Fin 6) (n : ℕ) :
 theorem hasCode_refl (n : ℕ) : HasCode (refl (vec n) : V₀ →ₗ[ZMod 2] V₀) (reflC n) := by
   unfold HasCode
   ext i j
-  rw [LinearMap.toMatrix'_apply, LinearEquiv.coe_coe, refl_apply, polar_single_vec, mat,
+  rw [LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap, refl_apply, polar_single_vec, mat,
     Matrix.of_apply]
   have hcol : bitZ (reflC n) (6 * j + i) = bitZ (reflCol n j) i := by
     unfold bitZ reflC

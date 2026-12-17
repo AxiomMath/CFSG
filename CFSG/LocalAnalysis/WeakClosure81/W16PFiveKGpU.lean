@@ -6,6 +6,9 @@ public import CFSG.GroupTheory.CardMapInfKer
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.CGT.Timmesfeld75.ListWCSzU3
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.GH74.Uniqueness.Bender.Models
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -32,7 +35,7 @@ theorem Shape166.conj_inf_normalizer_eq_bot_of_benderType
   have hYrootEq : Y = rootCenter (S : Subgroup X) :=
     Subgroup.eq_of_le_of_card_ge hYroot (by rw [hcardY, hc.card_center])
   have hSW : (S : Subgroup X) ≤ normalizer (W : Set X) := by
-    refine le_normalizer_of_commute fun a ha b hb => ?_
+    refine le_normalizer_of_elementwise_commute fun a ha b hb => ?_
     have haZ : a ∈ rootCenter (S : Subgroup X) := by
       rw [← hYrootEq]
       exact hWY ha
@@ -97,7 +100,7 @@ theorem Shape166.conj_inf_normalizer_eq_bot_of_isPSUGp
   have hker : π.ker = Subgroup.center X := QuotientGroup.ker_mk' _
   have hcl : StatedClassicalModel (X ⧸ Subgroup.center X) .PSU 3 2 n :=
     CFSG.Blueprint.LieModel.statedClassicalModel hPSU.2.1 (by decide)
-  obtain ⟨e⟩ := CFSG.CGT.Timmesfeld75.exists_psu3_of_statedClassicalModel hn hcl
+  obtain ⟨e⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated hn hcl
   have hB : BenderType (X ⧸ Subgroup.center X) n 3
       ((2 ^ n + 1) / Nat.gcd 3 (2 ^ n + 1)) :=
     BenderType.unitary n hn (e.trans (MulEquiv.subgroupCongr
@@ -109,7 +112,7 @@ theorem Shape166.conj_inf_normalizer_eq_bot_of_isPSUGp
     · rw [h3]; decide
   have hY2 : IsPGroup 2 Y := IsPGroup.of_card (n := n) hcardY
   have hYZ : Y ⊓ Subgroup.center X = ⊥ :=
-    CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hY2 hZodd
+    RankThree.OddKernel.inf_eq_bot_of_odd hY2 hZodd
   have hYker : Y ⊓ π.ker = ⊥ := by rw [hker]; exact hYZ
   have hcardYbar : Nat.card (Y.map π) = 2 ^ n := by
     rw [CFSG.card_map_eq_card_of_inf_ker_eq_bot π hYker, hcardY]
@@ -176,7 +179,7 @@ theorem Shape166.conj_inf_normalizer_eq_bot_of_isPSUGp
   have hvker : v ∈ π.ker := by rw [MonoidHom.mem_ker]; exact hπv
   have hvZ : v ∈ Subgroup.center X := by rwa [hker] at hvker
   have hbot : conjSubgroup Y x ⊓ Subgroup.center X = ⊥ :=
-    CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hYx2 hZodd
+    RankThree.OddKernel.inf_eq_bot_of_odd hYx2 hZodd
   have hmem : v ∈ conjSubgroup Y x ⊓ Subgroup.center X := ⟨hvYx, hvZ⟩
   rwa [hbot] at hmem
 

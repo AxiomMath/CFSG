@@ -16,6 +16,12 @@ public import CFSG.LieType.BorelTits.UnitaryForm
 public import CFSG.Open.StatedDefs
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Basic
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.GraphAutomorphism
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InverseTranspose
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -437,7 +443,7 @@ theorem burnsideA315h_aut_three {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 
   have hσt : σ = (φ ^ (2 * n)) ^ (t % 3) := by
     rw [← hk, pow_mul, hmod]
   have ht3 : t % 3 < 3 := Nat.mod_lt _ (by norm_num)
-  have hsq := CFSG.LocalAnalysis.ComponentInitial.LinearFlag.pow_apply_of_sq hφ
+  have hsq := ringAut_pow_apply_of_sq hφ
   interval_cases h : t % 3
   · exfalso
     rw [pow_zero] at hσt
@@ -664,29 +670,6 @@ theorem burnsideA315h_orderOf_pi {F : Type} [Field F] {x : MulAut PSL(3, F)}
   · intro h
     exact h1 ((burnsideA315h_pi_eq_one_iff _).1 h)
 
-theorem burnsideA315h_card_comap {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Surjective f) (T : Subgroup H) :
-    Nat.card (T.comap f) = Nat.card T * Nat.card f.ker := by
-  let f' : ↥(T.comap f) →* ↥T := (f.comp (T.comap f).subtype).codRestrict T (fun x => x.2)
-  have hf' : Function.Surjective f' := by
-    intro t
-    obtain ⟨g, hg⟩ := hf t
-    exact ⟨⟨g, by rw [Subgroup.mem_comap, hg]; exact t.2⟩, Subtype.ext hg⟩
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup f'.ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f' hf').toEquiv] at h1
-  have hker : f'.ker = f.ker.subgroupOf (T.comap f) := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, MonoidHom.mem_ker]
-    constructor
-    · intro h
-      exact congrArg Subtype.val h
-    · intro h
-      exact Subtype.ext h
-  have hle : f.ker ≤ T.comap f := fun y hy => by
-    rw [Subgroup.mem_comap, MonoidHom.mem_ker.1 hy]
-    exact one_mem _
-  rw [h1, hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv]
-
 theorem burnsideA315h_ker_pi {F : Type} [Field F] :
     (burnsideA315h_pi F).ker = psl3InnAut F :=
   QuotientGroup.ker_mk' _
@@ -698,7 +681,7 @@ theorem burnsideA315h_card_circ {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 
   have hπ : orderOf (burnsideA315h_pi F (psl3FieldAut σ * psl3DiagAut g)) = 3 :=
     burnsideA315h_orderOf_pi hx1 hx3
   unfold psl3Circ
-  rw [burnsideA315h_closure_eq_comap, burnsideA315h_card_comap _ (QuotientGroup.mk'_surjective _),
+  rw [burnsideA315h_closure_eq_comap, card_comap_surj _ (QuotientGroup.mk'_surjective _),
     Nat.card_zpowers, hπ, burnsideA315h_ker_pi, burnsideA315h_card_inn]
 
 
@@ -732,13 +715,6 @@ theorem burnsideA315h_unit_norm_cube {F : Type} [Field F] [Finite F] {n : ℕ} (
     rw [← hd]
     exact mul_right_comm _ _ _
 
-theorem burnsideA315h_scalar_inj {F : Type} [Field F] {c c' : Fˣ}
-    (h : Matrix.GeneralLinearGroup.scalar (Fin 3) c = Matrix.GeneralLinearGroup.scalar (Fin 3) c') :
-    c = c' := by
-  have := congrArg (fun A : GL (Fin 3) F => (A : Matrix (Fin 3) (Fin 3) F) 0 0) h
-  apply Units.ext
-  simpa using this
-
 theorem burnsideA315h_norm_not_scalar {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 1 ≤ n)
     (hF : Nat.card F = 2 ^ (6 * n)) {σ : RingAut F} (hσ : orderOf σ = 3) {h : GL (Fin 3) F}
     (hh : Matrix.GeneralLinearGroup.det h ∉ burnsideA315h_cubes F) (c : Fˣ) :
@@ -768,7 +744,7 @@ theorem burnsideA315h_norm_not_scalar {F : Type} [Field F] [Finite F] {n : ℕ} 
           rw [mul_assoc, Matrix.GeneralLinearGroup.scalar_commute, ← mul_assoc, inv_mul_cancel,
             one_mul]
   have hfix' : Units.map (σ : F →+* F) c = c := by
-    apply burnsideA315h_scalar_inj
+    apply lbi_scalar_injective
     rw [← Matrix.GeneralLinearGroup.map_scalar]
     exact hfix
   have hce : c ^ e = c := by
@@ -994,12 +970,6 @@ theorem burnsideA315h_circ_graph {F : Type} [Field F] (σ : RingAut F) (g : GL (
   have hinj : Function.Injective (MulAut.conj (psl3GraphAut : MulAut PSL(3, F))).toMonoidHom :=
     (MulAut.conj _).injective
   exact ⟨(Subgroup.equivMapOfInjective _ _ hinj).trans (MulEquiv.subgroupCongr hmap)⟩
-
-theorem burnsideA315h_det_invT {F : Type} [Field F] (g : GL (Fin 3) F) :
-    Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.inverseTranspose g) =
-      (Matrix.GeneralLinearGroup.det g)⁻¹ := by
-  apply Units.ext
-  simp [Matrix.GeneralLinearGroup.val_det_apply, Matrix.det_transpose]
 
 
 theorem burnsideA315h_circ_iso {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 1 ≤ n)
@@ -1478,9 +1448,9 @@ theorem burnsideA315h_outer_sylow {F : Type} [Field F] [Finite F] {n : ℕ} (hn 
     norm_num
   have hσ₁e : ∀ y : F, σ₁ y = y ^ (2 ^ k) := fun y => by
     rw [hσ₁]
-    exact CFSG.LocalAnalysis.ComponentInitial.LinearFlag.pow_apply_of_sq hφ _ y
+    exact ringAut_pow_apply_of_sq hφ _ y
   have hcentral := burnsideA315h_pi_field_central hn hF he1 hσ₁e
-  obtain ⟨g₀, hg₀def⟩ : ∃ g₀ : GL (Fin 3) F, g₀ = TauCeti.diagGL ![ω, 1, 1] := ⟨_, rfl⟩
+  obtain ⟨g₀, hg₀def⟩ : ∃ g₀ : GL (Fin 3) F, g₀ = Matrix.GeneralLinearGroup.diagonal ![ω, 1, 1] := ⟨_, rfl⟩
   have hdet : Matrix.GeneralLinearGroup.det g₀ = ω := by
     simp [hg₀def, TauCeti.det_diagGL, Fin.prod_univ_three]
   have hg₀ : Matrix.GeneralLinearGroup.det g₀ ∉ burnsideA315h_cubes F := by
@@ -1513,11 +1483,6 @@ theorem burnsideA315h_outer_sylow {F : Type} [Field F] [Finite F] {n : ℕ} (hn 
         burnsideA315h_aut_comm hn hF]
     · exact burnsideA315h_pi_inverter hφ g₀
 
-
-theorem burnsideA315h_det_conj {F : Type} [Field F] (X Y : GL (Fin 3) F) :
-    Matrix.GeneralLinearGroup.det (X * Y * X⁻¹) = Matrix.GeneralLinearGroup.det Y := by
-  rw [map_mul, map_mul, map_inv, mul_comm (Matrix.GeneralLinearGroup.det X), mul_assoc,
-    mul_inv_cancel, mul_one]
 
 theorem burnsideA315h_kappa_form {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 1 ≤ n)
     (hF : Nat.card F = 2 ^ (6 * n)) {κ : MulAut PSL(3, F)} (hκ : IsPsl3GraphField κ) :
@@ -1615,14 +1580,6 @@ theorem burnsideA315h_kappa0_field {F : Type} [Field F] [Finite F] {n : ℕ} (hn
     _ = psl3FieldAut σ := by
         rw [burnsideA315h_graph_field, hcomm]; group
 
-theorem burnsideA315h_conj_conj {G : Type*} [Group G] (φ : MulAut G) (y : G) :
-    φ * MulAut.conj y * φ⁻¹ = MulAut.conj (φ y) := by
-  apply MulEquiv.ext
-  intro h
-  rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul,
-    MulAut.inv_apply]
-  simp
-
 theorem burnsideA315h_map_fixed {F : Type} [Field F] [Finite F] (κ : MulAut PSL(3, F)) :
     (psl3Fixed κ).map (MulAut.conj : PSL(3, F) →* MulAut PSL(3, F)) =
       psl3InnAut F ⊓ Subgroup.centralizer ({κ} : Set (MulAut PSL(3, F))) := by
@@ -1632,13 +1589,13 @@ theorem burnsideA315h_map_fixed {F : Type} [Field F] [Finite F] (κ : MulAut PSL
   · rintro ⟨y, hy, rfl⟩
     refine ⟨⟨y, rfl⟩, ?_⟩
     have hy' : κ y = y := hy
-    have h1 := burnsideA315h_conj_conj κ y
+    have h1 := Fischer.mul_conj_mul_inv κ y
     rw [hy'] at h1
     calc MulAut.conj y * κ = κ * MulAut.conj y * κ⁻¹ * κ := by rw [h1]
       _ = κ * MulAut.conj y := by group
   · rintro ⟨⟨y, rfl⟩, hc⟩
     refine ⟨y, ?_, rfl⟩
-    have h1 := burnsideA315h_conj_conj κ y
+    have h1 := Fischer.mul_conj_mul_inv κ y
     have h2 : MulAut.conj (κ y) = MulAut.conj y := by
       rw [← h1, ← hc]; group
     exact burnsideA315h_conj_injective F h2
@@ -1846,8 +1803,8 @@ theorem burnsideA315h_even_case {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 
 theorem burnsideA315h_kappa0_fix_B {F : Type} [Field F] {τ : RingAut F} {q : ℕ}
     (hτy : ∀ y : F, τ y = y ^ q) {β : Fˣ} (hβ : β ^ (q + 1) = 1) :
     burnsideA315h_gmap τ
-      (Matrix.GeneralLinearGroup.inverseTranspose (TauCeti.diagGL ![β, 1, 1])) =
-      TauCeti.diagGL ![β, 1, 1] := by
+      (Matrix.GeneralLinearGroup.inverseTranspose (Matrix.GeneralLinearGroup.diagonal ![β, 1, 1])) =
+      Matrix.GeneralLinearGroup.diagonal ![β, 1, 1] := by
   rw [TauCeti.inverseTranspose_diagGL, burnsideA315h_gmap, TauCeti.map_diagGL]
   have h1 : (β : F) ^ (q + 1) = 1 := by
     have := congrArg Units.val hβ
@@ -1867,7 +1824,7 @@ theorem burnsideA315h_kappa0_fix_B {F : Type} [Field F] {τ : RingAut F} {q : �
   · simp
 
 theorem burnsideA315h_det_diagB {F : Type} [Field F] (β : Fˣ) :
-    Matrix.GeneralLinearGroup.det (TauCeti.diagGL ![β, 1, 1] : GL (Fin 3) F) = β := by
+    Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.diagonal ![β, 1, 1] : GL (Fin 3) F) = β := by
   simp [TauCeti.det_diagGL, Fin.prod_univ_three]
 
 theorem burnsideA315h_odd_exists {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 1 ≤ n)
@@ -1899,7 +1856,7 @@ theorem burnsideA315h_odd_exists {F : Type} [Field F] [Finite F] {n : ℕ} (hn :
     · refine ⟨β₀⁻¹, by rw [inv_pow, hβ₀, inv_one], ?_⟩
       have := inv_mem h
       rwa [mul_inv_rev] at this
-  let B : GL (Fin 3) F := TauCeti.diagGL ![β, 1, 1]
+  let B : GL (Fin 3) F := Matrix.GeneralLinearGroup.diagonal ![β, 1, 1]
   have hdetB : Matrix.GeneralLinearGroup.det B = β := burnsideA315h_det_diagB β
   have hπ : burnsideA315h_pi F (psl3FieldAut σ * psl3DiagAut B) =
       burnsideA315h_pi F (psl3FieldAut σ * psl3DiagAut g) := by

@@ -171,3 +171,18 @@ abbrev graph322 {G : Type} [Group G] (T M L I K : Subgroup G) :=
           kernelAt (graph322 T M L I K) ε
 
 end CFSG.Quasithin.H13.Ch4.NSB
+
+end
+
+namespace CFSG.Quasithin.H13.Ch4.NSB
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.H13
+open CFSG.Quasithin.H13.Ch4
+open scoped commutatorElement Pointwise
+
+public theorem rPlus_eq_pCoreOf {G : Type} [Group G] [Finite G] {T M L Mm I H K : Subgroup G} {m k : ℕ}
+    (hd : NoSumBigData G T M L Mm I H K m k) : rPlus T M L = pCoreOf 2 (L ⊔ T) := by
+  rw [hd.1.pCoreOf_sup_eq_inf, hd.2.2.1.conjClosure_eq]
+
+end CFSG.Quasithin.H13.Ch4.NSB

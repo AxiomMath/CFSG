@@ -24,6 +24,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Compl
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusCuts
 
 public section
 
@@ -101,13 +102,6 @@ private lemma lineStab_statedQuadMinus_eq_span_L19 (k : ℕ)
       map_span_singleton_iff_L19 (toLinEquiv _ K γ.val) hw]
     simp only [toLinEquiv_apply]
 
-theorem minusTailIsometry_hypVec_inl (k : ℕ) (i : Fin (k + 2)) :
-    (minusTailIsometry (k + 3) K b c) (hypVec K (Fin 2 → K) (Sum.inl i)) =
-      (Pi.single (Sum.inl i) 1 : Fin (k + 2) ⊕ Fin (k + 2) ⊕ Fin 2 → K) := by
-  change tailModelEquiv (k + 2) K (Fin 2) (hypVec K (Fin 2 → K) (Sum.inl i)) =
-    (Pi.single (Sum.inl i) 1 : Fin (k + 2) ⊕ Fin (k + 2) ⊕ Fin 2 → K)
-  exact tailModelEquiv_hypVec_inl i
-
 private lemma span_symm_eq_tailFlag_L19 (k : ℕ) :
     (Submodule.span K {(Pi.single (Sum.inl (⟨0, by omega⟩ : Fin ((k + 3) - 1))) (1 : K) :
         Fin ((k + 3) - 1) ⊕ Fin ((k + 3) - 1) ⊕ Fin 2 → K)}).map
@@ -138,20 +132,6 @@ private lemma span_symm_eq_tailFlag_L19 (k : ℕ) :
     subst hj0
     rfl
 
-private lemma stabilizer_tailFlag_one_eq_orthParab_L19 {A : Type}
-    [AddCommGroup A] [Module K A] {r : ℕ} (qA : QuadraticForm K A) :
-    MulAction.stabilizer (orthElementaryGroup (quadTail r qA)) (tailFlag K A r 1) =
-      orthParab r qA ![0, 1] := by
-  ext x
-  rw [mem_stabilizer_iff_map (Q := quadTail r qA), mem_orthParab, Fin.forall_fin_two]
-  constructor
-  · intro h
-    refine ⟨?_, ?_⟩
-    · simp only [Matrix.cons_val_zero, tailFlag_zero, Submodule.map_bot]
-    · simpa using h
-  · rintro ⟨-, h1⟩
-    simpa using h1
-
 variable [Finite K] [CharP K 2]
 
 @[expose] noncomputable def minusPhi (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) (k : ℕ) :
@@ -177,7 +157,7 @@ theorem map_orthParab_minusPhi_symm (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) 
     rw [lineStab_statedQuadMinus_eq_span_L19 (k := k),
       tailOmegaEquiv_subspaceStabilizer (minusTailIsometry (k + 3) K b c) hQ hE,
       span_symm_eq_tailFlag_L19 (k := k)]
-    exact stabilizer_tailFlag_one_eq_orthParab_L19 (minusTailForm K b c)
+    exact KAdjE.stabilizer_tailFlag_one_eq_orthParab_I03 (minusTailForm K b c)
   have hφ : minusPhi hirr k = tailOmegaEquiv (minusTailIsometry (k + 3) K b c) hQ hE := rfl
   rw [hφ]
   exact (Subgroup.map_symm_eq_iff_map_eq

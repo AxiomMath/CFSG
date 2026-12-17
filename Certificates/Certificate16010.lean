@@ -13,29 +13,29 @@ namespace CertificateChecks.Batch16010
 open CFSG CFSG.Monster CFSG.Monster.B CFSG.Monster.B.Fischer CFSG.Monster.Code
   CFSG.Monster.B.Classical.Mog22 CFSG.Monster.B.TwoA CFSG.Sporadic.Mathieu
 
-private theorem isEchelon_K_0 : IsEchelon 12 pivK rowK := by
+public theorem isEchelon_K_0 : IsEchelon 12 pivK rowK := by
   unfold IsEchelon
   decide +kernel
 
-private theorem rowK_eq_1 : ∀ l < 12, rowK l = xorSel (coefK l).testBit genQ 12 := by
+public theorem rowK_eq_1 : ∀ l < 12, rowK l = xorSel (coefK l).testBit genQ 12 := by
   decide +kernel
 
-private theorem red_genK_2 : ∀ j < 12, red 12 pivK rowK (genQ j) = 0 := by
+public theorem red_genK_2 : ∀ j < 12, red 12 pivK rowK (genQ j) = 0 := by
   decide +kernel
 
-private theorem red_spreadW_3 : ∀ u < 1024, red 12 pivK rowK (spreadW u) = 0 → u = 0 := by
+public theorem red_spreadW_3 : ∀ u < 1024, red 12 pivK rowK (spreadW u) = 0 → u = 0 := by
   decide +kernel
 
-private theorem matW_check_4 :
+public theorem matW_check_4 :
     ∀ g < 2, ∀ u < 1024,
       red 12 pivK rowK (xorSel (spreadW u).testBit (fun t => 2 ^ genAB' g t) 22 ^^^
         spreadW (linW g u)) = 0 := by
   decide +kernel
 
-private theorem linW_lt_5 : ∀ g < 2, ∀ u < 1024, linW g u < 1024 := by
+public theorem linW_lt_5 : ∀ g < 2, ∀ u < 1024, linW g u < 1024 := by
   decide +kernel
 
-private theorem seed_check_6 :
+public theorem seed_check_6 :
     red 12 pivK rowK 1 ≠ 0 ∧ red 12 pivK rowK 3 ≠ 0 ∧
       (∀ x : Fin 22, red 12 pivK rowK (3 ^^^ 2 ^ (x : ℕ)) ≠ 0) ∧
       red 12 pivK rowK 7 ≠ 0 ∧ (∀ x : Fin 22, red 12 pivK rowK (7 ^^^ 2 ^ (x : ℕ)) ≠ 0) ∧

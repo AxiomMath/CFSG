@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.Section128Arith
 public import CFSG.GH74.Uniqueness.Section128Count
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,7 +37,7 @@ theorem cases_u (h123 : Lemma123Stmt Z M) (h124 : Lemma124Stmt Z M)
   subst hmn
   have hvL : u ∈ centralizer (c.L : Set X) := mem_centralizer_iff.mpr fun y hy =>
     mem_centralizer_singleton_iff.mp (Cor713.zHull_le _ (hLu hy))
-  rcases h123 c _ i h u hvL (Sec128.ne_one_of_two hu2) with heq | ⟨hi1, hlt, e', hB'⟩
+  rcases h123 c _ i h u hvL (OddStandard.Solomon75.sca_ne_one hu2) with heq | ⟨hi1, hlt, e', hB'⟩
   · left
     have hji : j = i := by
       have hB2 : BenderSub Z M c.L m j e := heq ▸ hB

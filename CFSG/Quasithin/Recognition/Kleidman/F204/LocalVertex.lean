@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzF53BasC
 public import CFSG.Quasithin.Recognition.GoldschmidtF112FA5Alpha
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -39,11 +40,6 @@ theorem exists_conj_le_sylow_two {K S A : Subgroup G} (hS : IsSylowTwoOf S K) (h
   rwa [e] at h4
 
 omit [Finite G] in
-theorem isPGroup_two_of_sq {H : Subgroup G} (h : ∀ x ∈ H, x ^ 2 = 1) : IsPGroup 2 H := by
-  intro x
-  exact ⟨1, by simpa using Subtype.ext (h x x.2)⟩
-
-omit [Finite G] in
 theorem exists_conj_stab_false {δ : Geo (P1 L1 L2 S) (P2 L1 L2 S)} (hδ : vtype δ = false) :
     ∃ g : G, conjSub g (stab δ) = P1 L1 L2 S ∧ conjSub g (Qv δ) = Q1 L1 L2 S := by
   have h₁ : P1 L1 L2 S ≤ P1 L1 L2 S ⊔ P2 L1 L2 S := le_sup_left
@@ -61,7 +57,7 @@ theorem relIndex_inf_Qv_le_two (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) (P
   have hA' : conjSub g A ≤ P1 L1 L2 S := hg1 ▸ conjSub_mono g hA
   have hsq : ∀ x ∈ A, x ^ 2 = 1 := hA2.2
   have hp' : IsPGroup 2 (conjSub g A) := by
-    refine isPGroup_two_of_sq fun y hy => ?_
+    refine OddStandard.Solomon75.isPGroup_two_of_sq fun y hy => ?_
     rw [mem_conjSub] at hy
     have := hsq _ hy
     have hcp := conj_pow (a := g⁻¹) (b := y) (i := 2)
@@ -73,7 +69,7 @@ theorem relIndex_inf_Qv_le_two (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) (P
   rw [← conjSub_mul] at hc
   have hQ : conjSub (c * g) (Qv δ) = Q1 L1 L2 S := by
     rw [conjSub_mul, hg2]
-    exact conjSub_eq_of_mem_normalizer (P1_le_normalizer_Q1 L1 L2 S hcP)
+    exact SzVB.OddAux.conjSub_eq_of_mem_normalizer' (P1_le_normalizer_Q1 L1 L2 S hcP)
   have hE2 : ∀ e ∈ conjSub (c * g) A, e * e ∈ Q1 L1 L2 S := by
     intro e he
     rw [mem_conjSub] at he
@@ -85,6 +81,6 @@ theorem relIndex_inf_Qv_le_two (F : Frame L1 L2 S D X) {δ : Geo (P1 L1 L2 S) (P
     have : e * e = 1 := by rw [← pow_two, h2, h1]; group
     rw [this]; exact (Q1 L1 L2 S).one_mem
   have := F.relIndex_inf_Q1_le_two hc hE2
-  rwa [← hQ, ← conjSub_inf, relIndex_conjSub] at this
+  rwa [← hQ, ← conjSub_inf, S152Fin.relIndex_conjSub] at this
 
 end CFSG.Quasithin.Kleidman.F204

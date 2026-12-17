@@ -5,7 +5,9 @@ public import Mathlib.Data.Int.GCD
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Conj
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 
 public section
 

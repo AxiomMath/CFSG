@@ -34,7 +34,7 @@ theorem sporadic_order_facts
     exact ⟨Nat.dvd_of_mod_eq_zero (by decide +kernel), fun h => absurd h (by decide +kernel)⟩
   · rw [show Nat.card (NativeSporadic.Carrier .M22) = _ from CFSG.Sporadic.Mathieu.card_M22]
     exact ⟨Nat.dvd_of_mod_eq_zero (by decide +kernel), fun h => absurd h (by decide +kernel)⟩
-  · rw [show Nat.card (NativeSporadic.Carrier .M23) = _ from CTP.card_M23]
+  · rw [show Nat.card (NativeSporadic.Carrier .M23) = _ from Sporadic.Schreier.m23_card]
     exact ⟨Nat.dvd_of_mod_eq_zero (by decide +kernel), fun h => absurd h (by decide +kernel)⟩
   · rw [show Nat.card (NativeSporadic.Carrier .M24) = _ from CFSG.Sporadic.Mathieu.card_M24]
     exact ⟨Nat.dvd_of_mod_eq_zero (by decide +kernel), fun h => absurd h (by decide +kernel)⟩
@@ -48,7 +48,7 @@ theorem sporadic_order_facts
     exact ⟨Nat.dvd_of_mod_eq_zero (by decide +kernel), fun _ => Or.inl rfl⟩
   · rw [show Nat.card (NativeSporadic.Carrier .McL) = _ from CFSG.Sporadic.McL.card_McL]
     exact ⟨Nat.dvd_of_mod_eq_zero (by decide +kernel), fun h => absurd h (by decide +kernel)⟩
-  · rw [show Nat.card (NativeSporadic.Carrier .Ly) = _ from CFSG.Sporadic.Ly.card_Ly]
+  · rw [show Nat.card (NativeSporadic.Carrier .Ly) = _ from CFSG.Sporadic.Ly.card_Ly']
     exact ⟨Nat.dvd_of_mod_eq_zero (by decide +kernel), fun _ => Or.inr (Or.inr (Or.inr rfl))⟩
   · rw [show Nat.card (NativeSporadic.Carrier .HS) = _ from CFSG.Sporadic.HS.card_HS]
     exact ⟨Nat.dvd_of_mod_eq_zero (by decide +kernel), fun h => absurd h (by decide +kernel)⟩
@@ -66,7 +66,7 @@ theorem sporadic_order_facts
     exact ⟨Nat.dvd_of_mod_eq_zero (by decide +kernel), fun h => absurd h (by decide +kernel)⟩
   · rw [show Nat.card (NativeSporadic.Carrier .HN) = _ from CFSG.Sporadic.HN.card_HN]
     exact ⟨Nat.dvd_of_mod_eq_zero (by decide +kernel), fun h => absurd h (by decide +kernel)⟩
-  · rw [show Nat.card (NativeSporadic.Carrier .Th) = _ from CTP.card_Th]
+  · rw [show Nat.card (NativeSporadic.Carrier .Th) = _ from CFSG.Sporadic.Th.card_nativeTh_kernel]
     exact ⟨Nat.dvd_of_mod_eq_zero (by decide +kernel), fun _ => Or.inr (Or.inr (Or.inl rfl))⟩
 
 theorem not_ppd_of_small_prime {r j : ℕ} (hr : r ∈ ({2, 3, 5, 7, 13, 19, 31} : Finset ℕ))
@@ -140,7 +140,7 @@ theorem fieldInnerSpor : FieldInnerSpor := by
         omega
     ·
       have hcardTh : Nat.card T = 90745943887872000 := by
-        rw [hcard]; exact CTP.card_Th
+        rw [hcard]; exact CFSG.Sporadic.Th.card_nativeTh_kernel
       exact fieldInnerT_Th_five hcardTh
     ·
       exact fieldInnerT_Ly_five hnab ⟨e⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312C
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320S7b
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -57,12 +58,6 @@ theorem le_of_normalizes {Q : Type} [Group Q] [Finite Q] {P B : Subgroup Q}
       exact ⟨30 * c, by omega⟩
   exact Subgroup.relIndex_eq_one.mp hr
 
-theorem card_of_isAlt_five {X : Type} [Group X] (h : IsAlt 5 X) : Nat.card X = 60 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
-  decide
-
 theorem oddNorm_psl2_alt5 (hNorm : FactL2pSylowNorm)
     (hFour : FactL2pSylowFour) (hOut : FactAutL2pOuter) {Q : Type} [Group Q] [Finite Q]
     {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (hp8 : p % 8 = 3 ∨ p % 8 = 5) (hQ : IsPSL 2 p 1 Q)
@@ -70,7 +65,7 @@ theorem oddNorm_psl2_alt5 (hNorm : FactL2pSylowNorm)
   intro A S hInn hS hSB d hd hodd
   by_cases hA : A = (MulAut.conj : Q →* MulAut Q).range
   swap
-  · rw [eq_one_of_odd_of_mem hS.2.1 (hOut p hp hp3 hp8 Q hQ A S hInn hA hS hd) hodd]
+  · rw [F53Push.eq_one_of_odd_of_mem hS.2.1 (hOut p hp hp3 hp8 Q hQ A S hInn hA hS hd) hodd]
     exact Subgroup.one_mem _
   subst hA
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -116,7 +111,7 @@ theorem oddNorm_psl2_alt5 (hNorm : FactL2pSylowNorm)
   have hS₀4 : Nat.card S₀ = 4 := hFour p hp hp8 Q hQ S₀ hS₀
   have hS₀B : S₀ ≤ Subgroup.normalizer (B : Set Q) := fun s hs =>
     (Subgroup.mem_normalizer_iff_map_conj_eq).mpr (hSB hs)
-  have hBc : Nat.card B = 60 := card_of_isAlt_five hB
+  have hBc : Nat.card B = 60 := L32A.C.card_of_isAlt_five hB
   have hle := le_of_normalizes hS₀ hS₀4 hBc hS₀B
   obtain ⟨q, rfl⟩ := hd.2
   have hq : q ∈ Subgroup.normalizer (S₀ : Set Q) := by

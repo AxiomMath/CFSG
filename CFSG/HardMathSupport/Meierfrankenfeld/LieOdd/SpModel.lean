@@ -43,7 +43,7 @@ theorem exists_psp_model_of_lie_C {L : Type} [Group L] [Finite L] (hperf : Group
       Nat.card K = q.p ^ q.exponent ∧ Nonempty (L ≃* StatedProj (StatedSp r K)) := by
   have hrange := (LieTypeIndex.inStandardRange_iff _).1 ((LieTypeIndex.valid_iff _).1 hv).1
   obtain ⟨hr3, hp2⟩ := hrange
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.C r q, hv⟩ : ValidLieTypeIndex)
   set K := ↥(ValidLieTypeIndex.fixedField ⟨.C r q, hv⟩)
   have hK : Nat.card K = q.p ^ q.exponent := by
@@ -80,7 +80,7 @@ theorem exists_psp_model_of_lie_B2 {L : Type} [Group L] [Finite L] (hperf : Grou
     (hq5 : 5 ≤ q.card) :
     Subgroup.center L = ⊥ ∧ ∃ (K : Type) (_ : Field K) (_ : Finite K),
       Nat.card K = q.p ^ q.exponent ∧ Nonempty (L ≃* StatedProj (StatedSp 2 K)) := by
-  have := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField
+  have := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField
     (⟨.B 2 q, hv⟩ : ValidLieTypeIndex)
   set K := ↥(ValidLieTypeIndex.fixedField ⟨.B 2 q, hv⟩)
   have hK : Nat.card K = q.p ^ q.exponent := by

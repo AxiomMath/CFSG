@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtMLACarrier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -9,29 +10,6 @@ namespace CFSG.Quasithin.GoldMLA
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G]
-
-theorem conjByElt_mul' (x y : G) (K : Subgroup G) :
-    conjByElt (x * y) K = conjByElt x (conjByElt y K) := by
-  ext z
-  simp only [mem_conjByElt, mul_inv_rev, mul_assoc]
-
-theorem conjByElt_one' (K : Subgroup G) : conjByElt 1 K = K := by
-  ext z
-  simp [mem_conjByElt]
-
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA x, hB x]
-
-theorem mem_normalizer_of_conjByElt_eq {g : G} {K : Subgroup G} (h : conjByElt g K = K) :
-    g ∈ Subgroup.normalizer (K : Set G) := by
-  have h2 : conjByElt g⁻¹ K = K := by
-    conv_lhs => rw [← h]
-    rw [← conjByElt_mul', inv_mul_cancel, conjByElt_one']
-  exact mem_normalizer_of_map_le (le_of_eq h) (le_of_eq h2)
 
 theorem conjByElt_eq_of_mem_normalizer {g : G} {K : Subgroup G}
     (hg : g ∈ Subgroup.normalizer (K : Set G)) : conjByElt g K = K := by
@@ -61,11 +39,11 @@ theorem normalizer_stable [Finite G] {MZ L P : Subgroup G} (hpc : pCoreOf 2 (MZ 
     n ∈ Subgroup.normalizer (P : Set G) ∧
       n ∈ Subgroup.normalizer ((L ⊓ Subgroup.normalizer (P : Set G) : Subgroup G) : Set G) := by
   have h1 : n ∈ Subgroup.normalizer ((MZ ⊓ L : Subgroup G) : Set G) :=
-    mem_normalizer_inf (Subgroup.le_normalizer hnM) hnL
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hnM) hnL
   have h2 : n ∈ Subgroup.normalizer (P : Set G) := by
     have := normalizer_le_normalizer_pCoreOf 2 (MZ ⊓ L) h1
     rwa [hpc] at this
-  exact ⟨h2, mem_normalizer_inf hnL (Subgroup.le_normalizer h2)⟩
+  exact ⟨h2, LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hnL (Subgroup.le_normalizer h2)⟩
 
 theorem normalizes_conjClosure {S MZ L B : Subgroup G} (hSM : S ≤ MZ)
     (hstar : ∀ m ∈ MZ, ∃ s ∈ S, conjByElt m L = conjByElt s L)
@@ -76,8 +54,8 @@ theorem normalizes_conjClosure {S MZ L B : Subgroup G} (hSM : S ≤ MZ)
     intro m hm s hs b hb
     obtain ⟨s', hs', hms⟩ := hstar (m * s) (MZ.mul_mem hm (hSM hs))
     have hnL : s'⁻¹ * (m * s) ∈ Subgroup.normalizer (L : Set G) := by
-      refine mem_normalizer_of_conjByElt_eq ?_
-      rw [conjByElt_mul', hms, ← conjByElt_mul', inv_mul_cancel, conjByElt_one']
+      refine mem_normalizer_of_conjByElt_eq_aux ?_
+      rw [conjByElt_mul', hms, ← conjByElt_mul', inv_mul_cancel, C2Eleven.conjByElt_one]
     have hnM : s'⁻¹ * (m * s) ∈ MZ :=
       MZ.mul_mem (MZ.inv_mem (hSM hs')) (MZ.mul_mem hm (hSM hs))
     have hb' := (Subgroup.mem_normalizer_iff.mp (hB _ hnM hnL) b).mp hb
@@ -91,13 +69,13 @@ theorem normalizes_conjClosure {S MZ L B : Subgroup G} (hSM : S ≤ MZ)
     refine conjClosure_le fun s hs b hb => ?_
     exact key m hm s hs b hb
   intro m hm
-  exact mem_normalizer_of_map_le (hmap m hm) (hmap m⁻¹ (MZ.inv_mem hm))
+  exact LocalAnalysis.GLTheoremB.MovingAround.Lemma135b.mem_normalizer_of_map_le (hmap m hm) (hmap m⁻¹ (MZ.inv_mem hm))
 
 theorem inf_pCoreOf_le [Finite G] {X L P : Subgroup G} (hLX : L ≤ X) (hP : IsSylowTwoOf P L) :
     pCoreOf 2 X ⊓ L ≤ P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hn : L ≤ Subgroup.normalizer ((pCoreOf 2 X ⊓ L : Subgroup G) : Set G) :=
-    fun x hx => mem_normalizer_inf (le_normalizer_pCoreOf 2 X (hLX hx)) (Subgroup.le_normalizer hx)
+    fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_pCoreOf 2 X (hLX hx)) (Subgroup.le_normalizer hx)
   have hp : IsPGroup 2 ↥(pCoreOf 2 X ⊓ L) := (pCoreOf_isPGroup 2 X).to_le inf_le_left
   exact (le_pCoreOf_of_le_normalizer 2 inf_le_right hn hp).trans hP.pCoreOf_le
 

@@ -69,14 +69,6 @@ lemma imageClass_conj (hC : HypothesisC D) (g : G) :
     rw [QuotientGroup.congr_mk']
     simp [x]
 
-theorem d_not_mem_DalphaStar (hC : HypothesisC D) :
-    hC.d ∉ DalphaStar D hC.alpha := by
-  rintro ⟨β, hβ, hdβ⟩
-  have heq : β = hC.alpha :=
-    eq_of_mem_of_mem_blockClass hC.isBlock_alpha (mem_Dalpha_iff.mp hβ).1
-      (mem_blockClass_self hC.alpha) ⟨hC.d, hdβ, hC.d_mem_alpha⟩
-  exact (mem_Dalpha_iff.mp hβ).2.2.1 heq
-
 theorem d_mem_centralizer (hC : HypothesisC D) :
     hC.d ∈ Subgroup.centralizer (Halpha D hC.alpha : Set G) := by
   change hC.d ∈ Subgroup.centralizer (Subgroup.closure (DalphaStar D hC.alpha) : Set G)

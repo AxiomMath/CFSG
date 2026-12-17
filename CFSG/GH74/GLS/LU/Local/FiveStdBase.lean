@@ -26,12 +26,6 @@ theorem natCard_eq_of_coe {G : Type} [Group G] (H : Subgroup G) {ι : E → G} {
     (h : (H : Set G) = S ι L) : Nat.card ↥H = Nat.card ↥(S ι L) :=
   Nat.card_congr (Equiv.subtypeEquivRight fun g => by rw [← SetLike.mem_coe, h])
 
-theorem nodup_Cs (hb : baseCheck = true) : Cs.Nodup := by
-  obtain ⟨-, -, -, -, h5, -⟩ := baseCheck_spec hb
-  have h5' : ((Cs.map codeE).mergeSort (· ≤ ·)).Nodup := h5.imp (fun h => ne_of_lt h)
-  have h6 := (List.mergeSort_perm (Cs.map codeE) (fun a b => decide (a ≤ b))).nodup_iff.1 h5'
-  exact h6.of_map _
-
 theorem sylCover_unfold (h : sylCover = true) :
     FiveStd.R1.Nodup ∧ (∀ q ∈ Syl36, q.2.2.Nodup) ∧
       ∀ c ∈ Cs, ∃ q ∈ Syl36, inL (conjI c (invE c) FiveStd.x1) q.2.2 = true ∧

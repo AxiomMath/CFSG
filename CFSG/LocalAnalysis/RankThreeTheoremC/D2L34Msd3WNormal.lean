@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WGood
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
 
 public section
 
@@ -12,23 +13,13 @@ open CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.Konvisser
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_E9_le_of_not_isCyclic {Y : Subgroup G} (hYp : IsPGroup 3 Y) (hYc : ¬ IsCyclic Y) :
-    ∃ E : Subgroup G, E ≤ Y ∧ IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h2 : 2 ≤ CFSG.Open.pRank 3 Y :=
-    two_le_pRank_of_not_isCyclic Nat.prime_three (by norm_num) hYp hYc
-  obtain ⟨F, hFY, hFel, hFc⟩ := pRank_attained 3 Nat.prime_three Y
-  obtain ⟨E₀, hE₀F, hE₀, hE₀c⟩ := exists_sub_ea_of_dvd (isEA3_of_isElemAbelian hFel) (n := 2)
-    (by rw [hFc]; exact pow_dvd_pow 3 h2)
-  exact ⟨E₀, hE₀F.trans hFY, isElemAbelian_of_isEA3 hE₀, by rw [hE₀c]; norm_num⟩
-
 theorem exists_normal_E9_of_noncyclic {W D : Subgroup G} (hWp : IsPGroup 3 W) (hDW : D ≤ W)
     (hDN : W ≤ Subgroup.normalizer (D : Set G)) (hDc : ¬ IsCyclic D) :
     ∃ E : Subgroup G, E ≤ D ∧ IsElemAbelian 3 E ∧ Nat.card E = 9 ∧
       W ≤ Subgroup.normalizer (E : Set G) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hDp : IsPGroup 3 D := hWp.to_le hDW
-  obtain ⟨E₀, hE₀D, hE₀el, hE₀c9⟩ := exists_E9_le_of_not_isCyclic hDp hDc
+  obtain ⟨E₀, hE₀D, hE₀el, hE₀c9⟩ := SmallRankE3.p622_exists_elemAbelian_nine hDp hDc
   have hE₀ := isEA3_of_isElemAbelian hE₀el
   have hE₀c : Nat.card E₀ = 3 ^ 2 := by rw [hE₀c9]; norm_num
   have hDnormal : (D.subgroupOf W).Normal :=

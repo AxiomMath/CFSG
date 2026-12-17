@@ -17,20 +17,6 @@ section ZStarStep
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem odd_card_oddCore (H : Type) [Group H] [Finite H] : Odd (Nat.card (CFSG.oddCore H)) := by
-  have hle : CFSG.oddCore H ≤ CFSG.pPrimeCore 2 H :=
-    sSup_le fun N hN => le_sSup ⟨hN.1, Nat.coprime_two_left.mpr hN.2⟩
-  exact Nat.coprime_two_left.mp
-    (Nat.Coprime.of_dvd_right (Subgroup.card_dvd_of_le hle) (CFSG.pPrimeCore_coprime_card (p := 2) (G := H)))
-
-theorem eq_one_or_of_mem_zpowers_of_mul_self {H : Type} [Group H] {a x : H} (ha : a * a = 1)
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ha
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left; rw [zpow_mul, h2, one_zpow]
-  · right; rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
 theorem odd_elt_eq_one_of_central (hO : classicalInvolutionOddCore G = ⊥) (R N : Subgroup G) [R.Normal]
     [N.Normal] (hN2 : IsPGroup 2 N) (hRN : ∀ r ∈ R, ∀ n ∈ N, r * n = n * r)
     (hodd : Odd (N.subgroupOf R).index) {y : G} (hyR : y ∈ R) (hy : Odd (orderOf y)) : y = 1 := by

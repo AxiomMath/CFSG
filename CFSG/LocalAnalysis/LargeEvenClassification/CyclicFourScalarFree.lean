@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicFourNorm
 public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicTwoGeneratorStrata
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourEvenGenerators
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -294,7 +295,7 @@ theorem rank_two_cyclic_times_four_scalar_free_four_generators {S : Type*} [Grou
     change ambientAction.ker.comap U.subtype = A.comap U.subtype
     have hnative : ambientAction.ker = A := by
       have hk : (MulAut.conjNormal (H := A)).ker = A :=
-        (conjNormal_ker_eq_centralizer A).trans hselfCentralizing
+        (ker_conjNormal A).trans hselfCentralizing
       ext s
       change e (MulAut.conjNormal (H := A) s) = 1 ↔ s ∈ A
       have hs : s ∈ A ↔ MulAut.conjNormal (H := A) s = 1 := (Subgroup.ext_iff.mp hk s).symm

@@ -167,7 +167,7 @@ theorem spBlockFacts_of_spPaired_q (hq : 4 ≤ ℓ ^ f) {x : StatedSp r K}
       rw [hP.card_field]
       omega
     have : Finite (AdjoinRoot (h : K[X])) := Nat.finite_of_card_ne_zero (by omega)
-    exact KCSpIsotypic.exists_finset_card_four_of_card hcard
+    exact exists_finset_card_four_of_le hcard
 
 theorem spBlockFacts_of_spSelfDual_q (hq : 4 ≤ ℓ ^ f) {x : StatedSp r K}
     {h : primaryFactors (spEnd x)} (hself : KCOrthogonal.reciprocalPolynomial (h : K[X]) = h)

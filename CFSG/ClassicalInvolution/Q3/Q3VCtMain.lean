@@ -214,7 +214,7 @@ theorem weakCT_of_frame_dl_of_sp4Levi [Finite F] {t : StatedLieTag} {n p f : ℕ
     ⟨a, ⟨x (sroot a) 1, hmem _ (hsr a).1 1⟩, by
       rw [hfmu]
       intro h
-      exact tv_zero_one_one_ne_one ((hρ a).1 (h.trans (map_one _).symm))⟩
+      exact WeakCT.tv01_ne_one ((hρ a).1 (h.trans (map_one _).symm))⟩
   obtain ⟨Ψ, hΨu, hΨv, hsurj, hker, hqs, hcent, hmodel⟩ :=
     CFSG.WeakCTLevi.exists_surjective_of_leviEmbeddings hCT hL E φ hcompat hgen' hnt
   refine ⟨Ψ, hsurj, hker, hqs, hcent, hmodel, fun k => ?_⟩

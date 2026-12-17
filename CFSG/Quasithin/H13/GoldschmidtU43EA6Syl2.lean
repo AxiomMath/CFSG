@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.GoldschmidtU43EA6Gam
 public import CFSG.Quasithin.H13.GoldschmidtU43EA6Cen
 public import CFSG.Quasithin.H13.GoldschmidtU43EA6Syl1
 public import CFSG.Quasithin.H13.GoldschmidtU43EUas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.A6PowNine
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -32,15 +35,12 @@ theorem card_sylow_three_of_card_360 {K : Type} [Group K] [Finite K] (h : Nat.ca
   · exfalso; apply h2; omega
   · rw [hn]; norm_num
 
-theorem A6_pow_nine : ∀ g : alternatingGroup (Fin 6), g ^ 9 = 1 → g ^ 3 = 1 := by
-  decide +kernel
-
 namespace JWSetup
 
 variable [Finite G] {z : G} (S : JWSetup z) (r : S.Rho)
 
 theorem card_Nbar_of_iso (e : S.Nbar ≃* alternatingGroup (Fin 6)) : Nat.card S.Nbar = 360 :=
-  (Nat.card_congr e.toEquiv).trans card_A6
+  (Nat.card_congr e.toEquiv).trans ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
 
 theorem pow_three_of_mem_sylow (e : S.Nbar ≃* alternatingGroup (Fin 6)) (P : Sylow 3 S.Nbar)
     {g : S.Nbar} (hg : g ∈ P) : g ^ 3 = 1 := by

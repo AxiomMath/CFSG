@@ -28,7 +28,7 @@ theorem generalizedFitting_le_of_normal (hO2 : CFSG.pCore 2 Q = ⊥)
     have : Group.IsPerfect ↥(CFSG.generalizedFitting Q) := hQ.1
     have hQ' : CFSG.Open.IsQuasisimple ↥(CFSG.generalizedFitting Q) :=
       ⟨Group.IsPerfect.commutator_eq_top, hQ.2.1⟩
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hQ'
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ'
       ((Y ⊓ CFSG.generalizedFitting Q).subgroupOf (CFSG.generalizedFitting Q)) with hc | ht
     · exfalso
       set Zq : Subgroup Q := (Subgroup.center ↥(CFSG.generalizedFitting Q)).map

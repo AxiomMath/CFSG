@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE7CentData
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QXInv
+import CFSG.RankThree.PartOne.KE.CTTorusFixed
 
 public noncomputable section
 
@@ -54,7 +55,7 @@ theorem eq_rootDiagUnit_of_commute_orbitGroup_two
     · exact ⟨1, by funext i; fin_cases i <;> rfl⟩
   obtain ⟨i, hi⟩ := hj'
   have h := hχb _ ⟨i, hi⟩
-  rwa [rootChar_piSingle_eq_coord] at h
+  rwa [RankThree.PartOne.KE.CTTorus.rootChar_single] at h
 
 theorem rootDiagUnit_eq_of_pair_e7
     {M : Type} [Field M] {b b' : Fin (Tag.rank .E7) → Mˣ}

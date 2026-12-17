@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item148OneRepairProofLin
 import CFSG.RankThree.PartTwo.Sec14.Item148OneRepairProofSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -195,7 +198,7 @@ theorem fixed_e9_unitary148 (h : UnitaryFieldData p f K) (hq : p ^ f % 3 = 2)
       s * t = t * s ∧ t ∉ Subgroup.zpowers s := by
   obtain ⟨σ, hσ, H, rfl⟩ := unitary_order_three_field_descent hq2 α hα3 hαD
   have hσ3 : σ ^ 3 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ
-  have hσω : σ ω = ω := ringAut_apply_eq_of_pow_three148 hσ3 hω3 hω1
+  have hσω : σ ω = ω := ringEquiv_fix_cube_root hσ3 hω3 hω1
   have hfix : ∀ x : unitaryPSU h 3, psuField h σ x = x →
       (psuConj h H * psuField h σ * (psuConj h H)⁻¹) (psuConj h H x) = psuConj h H x := by
     intro x hx
@@ -214,7 +217,7 @@ theorem fixed_e9_unitary148 (h : UnitaryFieldData p f K) (hq : p ^ f % 3 = 2)
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h1
     rw [← map_zpow] at hk
     have hk' := (psuConj h H).injective hk
-    rcases mem_zpowers_pow_three148 (mk_diagSU_pow_three148 h hq hω3)
+    rcases mem_zpowers_cube (mk_diagSU_pow_three148 h hq hω3)
         (Subgroup.mem_zpowers_iff.mpr ⟨k, hk'⟩) with h2 | h2 | h2
     · exact mk_cycleSU_ne_pow148 h hq hω3 0 (by rw [h2, pow_zero])
     · exact mk_cycleSU_ne_pow148 h hq hω3 1 (by rw [h2, pow_one])

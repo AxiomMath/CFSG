@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.ThmDA10Lemmas
 public import CFSG.RankThree.PartTwo.Sec15.ThmDA10Core
 public import CFSG.RankThree.PartTwo.Sec15.ThmDLemma10
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,7 +56,7 @@ theorem step153D3_of_inputs (hK7 : A7CentralizerThreeCycle) (h142 : Concl142S14)
       obtain ⟨F, hF, rfl⟩ := hF'
       obtain ⟨F₂, hF₂, heq⟩ := exists_omega_conj_subgroupOf hAleY hF hm
       exact ⟨F₂, hF₂, heq⟩)
-    ⟨c', hc'Y⟩ hc'A ⟨Subgroup.zpowers c', hc'Ω, zpowers_subgroupOf hc'Y⟩ hc3
+    ⟨c', hc'Y⟩ hc'A ⟨Subgroup.zpowers c', hc'Ω, gomiTA_zpowers_subgroupOf hc'Y⟩ hc3
     (B.subgroupOf Y) (fun x hx => hBle hx) hB9
     (by
       rintro F' ⟨F, hF, rfl⟩ hle
@@ -65,7 +67,7 @@ theorem step153D3_of_inputs (hK7 : A7CentralizerThreeCycle) (h142 : Concl142S14)
     (fun b hb => Subtype.ext ((Subgroup.mem_centralizer_iff.mp hpB b hb).symm))
     (by
       obtain ⟨k, hk⟩ := hP2 ⟨p, hpP⟩
-      refine isPGroup_zpowers_of_pow_eq_one (k := k) ?_
+      refine isPGroup_zpowers_of_pow_pow_eq_one (k := k) ?_
       rw [← map_pow]
       have : (⟨p, hpY⟩ : ↥Y) ^ 2 ^ k = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
       rw [this, map_one])

@@ -3,21 +3,14 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoReflOrth
 public import CFSG.LocalAnalysis.StandardType.GGQTwoInvForm
 public import CFSG.LocalAnalysis.StandardType.GGQTwoTransport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly Module QTwoLin
-
-private lemma ggQ2xS1_eq_one_or_neg_one (a : ZMod 3) (ha : a ≠ 0) : a = 1 ∨ a = -1 :=
-  (by decide : ∀ a : ZMod 3, a ≠ 0 → a = 1 ∨ a = -1) a ha
-
-private lemma ggQ2xS1_simplePair_mem (D : GGQ2Lin 3) (k : D.ι) :
-    (D.root k, D.coroot k) ∈ D.rootPairs :=
-  ⟨k, 1, D.weyl.one_mem, rfl, by
-    change D.root k = (D.root k).comp (LinearMap.id : D.V →ₗ[ZMod 3] D.V)
-    rw [LinearMap.comp_id]⟩
 
 private lemma ggQ2xS1_cast_ne_zero (D : GGQ2Lin 3) (hsym : ∀ i j, D.cartan i j = D.cartan j i)
     {i j : D.ι} (hij : i ≠ j) (h : D.cartan i j ≠ 0) : (D.cartan i j : ZMod 3) ≠ 0 := by
@@ -62,7 +55,7 @@ private theorem ggQ2xS1_form_eq (D : GGQ2Lin 3) (hbas : D.Basis)
   classical
   have : Nonempty D.ι := Fintype.card_pos_iff.mp (by omega)
   let pair : D.ι → ↥D.rootPairs := fun i =>
-    ⟨(D.root i, D.coroot i), ggQ2xS1_simplePair_mem D i⟩
+    ⟨(D.root i, D.coroot i), ggQ2x_simplePair_mem D i⟩
   let di : D.ι → ZMod 3 := fun i => d (pair i)
   have hdi_ne : ∀ i, di i ≠ 0 := fun i => hd (pair i)
   have hβhi : ∀ i v, β (D.coroot i) v = di i * D.root i v := fun i v => hβh (pair i) v
@@ -133,7 +126,7 @@ theorem ggQ2_S1_transport (D : GGQ2Lin 3) (hbas : D.Basis) (h4 : 4 ≤ Fintype.c
     have h1 : τ (g w) = (Module.reflection h) (τ w) := by
       have hh := DFunLike.congr_fun hg_eq (τ w)
       change ggLinConj τ g (τ w) = (Module.reflection h) (τ w) at hh
-      rwa [ggLinConj_apply, LinearEquiv.symm_apply_apply] at hh
+      rwa [ggQ2xT_apply, LinearEquiv.symm_apply_apply] at hh
     rw [h1, Module.reflection_apply (τ w) h, Module.reflection_apply w hh',
       map_sub, map_smul, LinearEquiv.apply_symm_apply]
     rfl
@@ -143,7 +136,7 @@ theorem ggQ2_S1_transport (D : GGQ2Lin 3) (hbas : D.Basis) (h4 : 4 ≤ Fintype.c
       (c := τ.symm c) (φ := h') hh' hgA'
   refine ⟨ε'' * lam, ?_, ?_⟩
   · rcases hε'' with h1 | h1 <;>
-      rcases ggQ2xS1_eq_one_or_neg_one lam hlam_ne with h2 | h2 <;>
+      rcases omm_sign_eq lam hlam_ne with h2 | h2 <;>
         rw [h1, h2] <;> decide
   · intro v
     have h1 := hφ'' (τ.symm v)

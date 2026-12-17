@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeAEndDvdComb
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -50,7 +52,7 @@ theorem exists_triple_elem (hp : p.Prime) (hpK : p ∣ Nat.card K - 1) {k₀ : F
   have h2 : Nat.card f.range ≤ p ^ (d - 4) := by
     calc Nat.card f.range ≤ Nat.card (S → rootsOfUnity p K) := Subgroup.card_le_card_group _
       _ = p ^ (d - 4) := by
-        rw [Nat.card_fun, card_rootsOfUnity_of_dvd hp hpK, Nat.card_eq_fintype_card,
+        rw [Nat.card_fun, card_rootsOfUnity_prime hp hpK, Nat.card_eq_fintype_card,
           Fintype.card_coe, hScard]
   have hker : f.ker ≠ ⊥ := by
     intro hbot
@@ -177,7 +179,7 @@ theorem hasNode_of_eq (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p ∣ Nat.card K - 1
   obtain ⟨hz1, -, -⟩ := pair_props hp hpK hYs hYp hB h1k h2k hu12Y hu12 hu12s
   have := Fact.mk hp
   set R := rootsOfUnity p K with hR
-  have hRcard : Nat.card R = p := card_rootsOfUnity_of_dvd hp hpK
+  have hRcard : Nat.card R = p := card_rootsOfUnity_prime hp hpK
   set x : R := ⟨u01 i₀, hYp _ hu01Y i₀⟩ with hx
   set yv : R := ⟨u02 i₀, hYp _ hu02Y i₀⟩ with hyv
   set z : R := ⟨u12 i₁, hYp _ hu12Y i₁⟩ with hz
@@ -227,20 +229,6 @@ theorem exists_ne_of_five (hd : 6 ≤ d) (a b c e f : Fin d) :
   rw [Finset.card_univ, Fintype.card_fin] at this
   omega
 
-theorem exists_ne_of_six (hd : 7 ≤ d) (a b c e f g : Fin d) :
-    ∃ x : Fin d, x ≠ a ∧ x ≠ b ∧ x ≠ c ∧ x ≠ e ∧ x ≠ f ∧ x ≠ g := by
-  classical
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin d)) ⊆ {a, b, c, e, f, g} := by
-    intro x _
-    simp only [Finset.mem_insert, Finset.mem_singleton]
-    have := h x
-    tauto
-  have := (Finset.card_le_card hsub).trans Finset.card_le_six
-  rw [Finset.card_univ, Fintype.card_fin] at this
-  omega
-
 omit [Finite K] in
 theorem eq_one_of_sq_eq_one (hp : p.Prime) (hp2 : p ≠ 2) {x : Kˣ} (hx : x ∈ rootsOfUnity p K)
     (h2 : x ^ 2 = 1) : x = 1 := by
@@ -282,7 +270,7 @@ theorem outer_comb (hp : p.Prime) (hp2 : p ≠ 2) (hpK : p ∣ Nat.card K - 1) (
         h3k
     obtain ⟨z, hz⟩ := hσ y hyY
     obtain ⟨a, ha1, ha2, ha3, haσ1, haσ2, haσ3⟩ :=
-      exists_ne_of_six hd7 i₁ i₂ i₃ (σ i₁) (σ i₂) (σ i₃)
+      exists_ne_six hd7 i₁ i₂ i₃ (σ i₁) (σ i₂) (σ i₃)
     have hσa : ∀ b, σ a = σ b → a = b := fun b h => by rw [← hσσ a, h, hσσ b]
     have hz1 : z = 1 := by
       rw [← hz a, hys a ha1 ha2 ha3,

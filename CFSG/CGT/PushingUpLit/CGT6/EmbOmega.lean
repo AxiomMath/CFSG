@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6.EmbeddingNodes
 public import CFSG.CGT.PushingUpLit.CGT6.SixTwoType
 public import CFSG.Quasithin.Background.D2Fitting
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -193,7 +194,7 @@ theorem mem_map_commV_of_act {X Y : Subgroup (MulAut V)} {S M : Type*} [Group S]
   have hyu : (y : MulAut V) (u : V) ∈ commV X := hinv y (hYX y.2) u u.2
   have hm1 : (y : MulAut V) (u : V) * (u : V)⁻¹ ∈ commV X := mul_mem hyu (inv_mem u.2)
   refine ⟨⟨(y : MulAut V) (u : V) * (u : V)⁻¹, hm1⟩, ?_, ?_⟩
-  · exact G6.mem_commV_of_mem y.2 (u : V)
+  · exact AGLEmbeddingD2.GN.mem_commV_gen' y.2 (u : V)
   · have hx : (⟨(y : MulAut V) (u : V) * (u : V)⁻¹, hm1⟩ : ↥(commV X)) =
         ⟨(y : MulAut V) (u : V), hyu⟩ * u⁻¹ := rfl
     show β _ = _
@@ -207,7 +208,7 @@ theorem card_commV_eq_of_top {X Y : Subgroup (MulAut V)} {M : Type*} [Group M] (
   have h1 := Subgroup.card_map_of_injective (K := (commV Y).subgroupOf (commV X)) hβinj
   rw [htop, Subgroup.card_top] at h1
   rw [h1]
-  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe (commV_mono hYX)).toEquiv).symm
+  exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe (H13.Mat.commV_mono_mat hYX)).toEquiv).symm
 
 end ModuleSection
 
@@ -294,7 +295,7 @@ theorem embOmega_plus {V : Type} [CommGroup V] [Finite V] {X Y : Subgroup (MulAu
     rw [hβk, Subgroup.bot_subgroupOf] at this
     exact this
   have hS : IsSimpleGroup (SLq n) := isSimpleGroup_sl2_gf hn
-  have hc : Subgroup.center (SLq n) = ⊥ := center_sl2_eq_bot (Fq n)
+  have hc : Subgroup.center (SLq n) = ⊥ := center_specialLinear_two_eq_bot (Fq n)
   have hn0 : n ≠ 0 := by omega
   have hKmem : ∀ y : ↥Y, ∀ m, omegaPlusAct n (θ (Subgroup.inclusion hYX y)) m * m⁻¹ ∈
       ((commV Y).subgroupOf (commV X)).map β :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQS1342
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1322
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -35,8 +36,8 @@ theorem lemma13_4_2_three_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (S : 
     calc g₁ * h * g₂⁻¹ * (g₁ * w₁ * g₁⁻¹) = g₁ * h * g₂⁻¹ * (g₂ * w₂ * g₂⁻¹) := by rw [he']
       _ = g₁ * (h * w₂ * h⁻¹) * h * g₂⁻¹ := by group
       _ = g₁ * w₁ * g₁⁻¹ * (g₁ * h * g₂⁻¹) := by rw [h3]; group
-  · rw [map_conj_map_conj, show g₁ * h * g₂⁻¹ * g₂ = g₁ * h by group, ← map_conj_map_conj,
-      map_conj_eq_of_mem hhV]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, show g₁ * h * g₂⁻¹ * g₂ = g₁ * h by group, ← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul,
+      map_conj_eq_self hhV]
 
 theorem centralizer_zV_le_F4 (h1222 : Stmt12_2_2_F4) (S : A6.Setting134 G T L V) :
     centralizer ({S.zV} : Set G) ≤ normalizer (V : Set G) := by
@@ -52,15 +53,15 @@ theorem eq_of_zV_mem_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4) (S : A6.Se
     {g : G} (hg : S.zV ∈ V.map (MulAut.conj g).toMonoidHom) :
     V.map (MulAut.conj g).toMonoidHom = V := by
   have h1 : S.zV ∈ V.map (MulAut.conj (1 : G)).toMonoidHom := by
-    rw [map_conj_one]
+    rw [conj_map_one]
     exact S.zV_mem_V
   obtain ⟨c, hc, hce⟩ := lemma13_4_2_three_F4 h331 h1222 S h1 hg
   have hcV := centralizer_zV_le_F4 h1222 S hc
   calc V.map (MulAut.conj g).toMonoidHom
       = ((V.map (MulAut.conj g).toMonoidHom).map (MulAut.conj c).toMonoidHom).map
           (MulAut.conj c⁻¹).toMonoidHom := by
-        rw [map_conj_map_conj, map_conj_map_conj, inv_mul_cancel, one_mul]
+        rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel, one_mul]
     _ = V := by
-        rw [hce, map_conj_one, map_conj_eq_of_mem (inv_mem hcV)]
+        rw [hce, conj_map_one, map_conj_eq_self (inv_mem hcV)]
 
 end CFSG.Quasithin.H13.NQS134

@@ -6,16 +6,15 @@ public import Certificates.Data.CoverCenterThreeMcL
 import all CFSG.Certificates.Kernel.OpsF2KSound
 import CFSG.Certificates.Kernel.Co1F2Sound
 import CFSG.Certificates.Kernel.OpsLayKSnd
+import CFSG.Init.GetElem
+import CFSG.Shared.Certificates.Kernel.Co1BMulSound_2
+import CFSG.Shared.Certificates.Kernel.Co1F2Sound
 
 public section
 
 namespace CFSG.KC.CoverCK
 
 open CFSG.KC.M1F2 CFSG.SectionRank.Native CFSG.KC.LQT
-
-private theorem toArray_getElem! {α : Type} [Inhabited α] (l : List α) {i : Nat} (hi : i < l.length) :
-    l.toArray[i]! = l[i] := by
-  simp [hi]
 
 private theorem getElem!_eq_getD {l : List Nat} {i : Nat} : l[i]! = l.getD i 0 := by
   rw [List.getElem!_eq_getElem?_getD, List.getD_eq_getElem?_getD]
@@ -30,10 +29,10 @@ private theorem evalW2_unpack {m d : Nat} {G I : Array (Array Nat)} {GK IK : Lis
     (hG : ∀ i < m, G[i]! = unpackR d (GK.getD i 0))
     (hI : ∀ i < m, I[i]! = unpackR d (IK.getD i 0)) :
     ∀ w : List (Fin m × Bool), (ops2 d).evalWordN G I w = unpackR d (evalWK2 d GK IK w)
-  | [] => (unpackR_idF_eq_one d).symm
+  | [] => (OpsF2K.unpackR_idF_eq_one d).symm
   | ⟨i, b⟩ :: w => by
     simp only [Ops.evalWordN, evalWK2]
-    rw [unpackR_mulF, evalW2_unpack hG hI w]
+    rw [OpsF2K.unpackR_mulF, evalW2_unpack hG hI w]
     cases b <;> simp [hG _ i.isLt, hI _ i.isLt]
 
 theorem coverCheck_of_K2 {m d A B : Nat} {csA csB : List Char} {D : CoverData m}
@@ -85,16 +84,16 @@ theorem coverCheck_of_K2 {m d A B : Nat} {csA csB : List Char} {D : CoverData m}
       exact hie' _ (List.getElem_mem _)
     rw [getElem!_eq_getD, hG i i.isLt]
     refine ⟨h0, ?_, ?_⟩
-    · rw [← unpackR_powK hei, ← unpackR_idF_eq_one]
-      exact eq_of_beq hpow
+    · rw [← unpackR_powK hei, ← OpsF2K.unpackR_idF_eq_one]
+      exact Ops2.eq_unpack hpow
     · split_ifs at hif ⊢ with he
       · rw [hW]
-        exact eq_of_beq hif
+        exact Ops2.eq_unpack hif
       · simp only [Bool.and_eq_true, decide_eq_true_eq] at hif
-        rw [← unpackR_powK (by omega : D.e i < 2 ^ 16), ← unpackR_idF_eq_one]
-        exact eq_of_beq hif.2
-  · rw [hW, ← unpackR_idF_eq_one]
-    exact eq_of_beq (hrels w hw)
+        rw [← unpackR_powK (by omega : D.e i < 2 ^ 16), ← OpsF2K.unpackR_idF_eq_one]
+        exact Ops2.eq_unpack hif.2
+  · rw [hW, ← OpsF2K.unpackR_idF_eq_one]
+    exact Ops2.eq_unpack (hrels w hw)
 
 end F2
 
@@ -511,10 +510,6 @@ theorem orbitOK_of_K2 {m d A B : Nat} {csA csB : List Char} {D : CoverData m}
       exact strictInc_mergeSort hnd
   next => exact absurd hrun Bool.false_ne_true
 
-private theorem f3get_lt (v : CFSG.F3.Native.V) (j : Nat) : v.get j < 3 := by
-  unfold CFSG.F3.Native.V.get
-  split_ifs <;> omega
-
 private theorem f3Key_toVec {d : Nat} {v w : CFSG.F3.Native.V} (h : f3Key d v = f3Key d w) :
     (LocalComp.Ops3Snd.spec3b d).toVec v = (LocalComp.Ops3Snd.spec3b d).toVec w := by
   have key : ∀ l : List Nat, l.foldr (fun j acc => v.get j + 3 * acc) 0 =
@@ -525,8 +520,8 @@ private theorem f3Key_toVec {d : Nat} {v w : CFSG.F3.Native.V} (h : f3Key d v = 
     | cons a l ih =>
       intro hl j hj
       rw [List.foldr_cons, List.foldr_cons] at hl
-      have ha := f3get_lt v a
-      have hb := f3get_lt w a
+      have ha := SectionRank.V.get_lt v a
+      have hb := SectionRank.V.get_lt w a
       rcases List.mem_cons.mp hj with rfl | hj
       · omega
       · exact ih (by omega) j hj

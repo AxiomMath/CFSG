@@ -12,7 +12,7 @@ open CFSG.Blueprint
 
 theorem sporadicCaseThreeData_ON : SporadicCaseThreeData (NativeSporadic.Carrier .ONan) := by
   have hc : Nat.card (NativeSporadic.Carrier .ONan) = 460815505920 :=
-    CFSG.Sporadic.ON.card_ON
+    CFSG.Sporadic.ON.card_ON_eq
   refine sporadicCaseThreeData_of_card hc (by norm_num) ?_
   have hpf : Nat.primeFactors 460815505920 = {2, 3, 5, 7, 11, 19, 31} := by
     norm_num [Nat.primeFactors]

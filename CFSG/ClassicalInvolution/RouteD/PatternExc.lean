@@ -100,7 +100,7 @@ private instance (a0 a1 a2 a3 : ZMod 2) : Decidable (chkInnerE8 a0 a1 a2 a3) := 
   unfold chkInnerE8; infer_instance
 
 private theorem check_E8 : ∀ a0 a1 a2 a3 : ZMod 2, chkInnerE8 a0 a1 a2 a3 := by
-  decide
+  decide +kernel
 
 theorem patternLemma_E8 : PatternLemma ((CartanMatrix.E 8).transpose) := by
   intro v hv

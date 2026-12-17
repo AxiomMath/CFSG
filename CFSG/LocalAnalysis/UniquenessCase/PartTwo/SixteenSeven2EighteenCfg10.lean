@@ -13,24 +13,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {W : Type} [CommGroup W]
 
-theorem s16c167_commSub_top_conj (φ : MulAut W) (Y : Subgroup (MulAut W)) :
-    commSub (⊤ : Subgroup W) (Y.map (MulAut.conj φ).toMonoidHom) =
-      (commSub (⊤ : Subgroup W) Y).map φ.toMonoidHom := by
-  have hgen : {c : W | ∃ x ∈ Y.map (MulAut.conj φ).toMonoidHom,
-        ∃ w ∈ (⊤ : Subgroup W), x w * w⁻¹ = c} =
-      φ.toMonoidHom '' {c : W | ∃ x ∈ Y, ∃ w ∈ (⊤ : Subgroup W), x w * w⁻¹ = c} := by
-    ext c
-    constructor
-    · rintro ⟨x, hx, w, -, rfl⟩
-      obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-      exact ⟨y (φ⁻¹ w) * (φ⁻¹ w)⁻¹, ⟨y, hy, φ⁻¹ w, Subgroup.mem_top _, rfl⟩, by
-        simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply, map_mul, map_inv]⟩
-    · rintro ⟨d, ⟨y, hy, w, -, rfl⟩, rfl⟩
-      exact ⟨MulAut.conj φ y, Subgroup.mem_map_of_mem _ hy, φ w, Subgroup.mem_top _, by
-        simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply, map_mul, map_inv]⟩
-  unfold commSub
-  rw [hgen, MonoidHom.map_closure]
-
 theorem s16c167_normalizes_of_stab {X L : Subgroup (MulAut W)}
     (hcls : Set.ncard {Y : Subgroup (MulAut W) |
       ∃ φ ∈ X, Y = L.map (MulAut.conj φ).toMonoidHom} = 2)

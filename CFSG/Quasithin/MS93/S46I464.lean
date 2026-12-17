@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S46I464SD
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -79,7 +80,7 @@ theorem dloc_inf_le_centerOf {α β γ : Vtx (puAmalgam h.le)} (hα : IsMVtx _ �
     have hlγ : (puAmalgam h.le).treeGraph.Adj ρ (l • γ) := by
       rw [← hlβ]
       exact (adj_smul _ l β γ).mpr hβγ
-    have hlγM : IsMVtx _ (l • γ) := (isMVtx_smul _ l γ).mpr hγ
+    have hlγM : IsMVtx _ (l • γ) := (PU.isMVtx_smul _ l γ).mpr hγ
     have hαy : (puAmalgam h.le).treeGraph.dist α y ≤ 3 := by
       have := dist_triangle _ α ρ y
       rw [dist_eq_one_of_adj _ hαρ, dist_eq_one_of_adj _ hρy] at this
@@ -92,8 +93,8 @@ theorem dloc_inf_le_centerOf {α β γ : Vtx (puAmalgam h.le)} (hα : IsMVtx _ �
     have hwc : l * w = w * l := Subgroup.mem_centralizer_iff.mp (hDL hw.1) l hl
     have hw' : w = l * w * l⁻¹ := by rw [hwc, mul_inv_cancel_right]
     have hmem : l * w * l⁻¹ ∈ (ZM (puAmalgam h.le) α ⊔ ZM _ γ).map
-        (MulAut.conj l).toMonoidHom := conj_mem_map_conj hw.2
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer
+        (MulAut.conj l).toMonoidHom := conj_mem_map hw.2
+    rw [Subgroup.map_sup, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
       (stab_le_normalizer_zm _ α (ltil_le_stab h α hl)), ← zm_smul] at hmem
     rw [hw']
     exact (sup_le (zm_le_qv_of_dist_le_three hb4 hα hαy)
@@ -136,13 +137,8 @@ theorem usup_le_centerOf_of_le_bloc (hC : CentHyp (puAmalgam h.le))
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.inv_mem _ hxZ))
       (Subgroup.mem_sup_right (usup_le_zm h hγ hβγ.symm hu))
-  exact (centerOf (Vv (puAmalgam h.le) α)).mul_mem (zm_le_centerOf_vv h hb hα hxZ)
+  exact (centerOf (Vv (puAmalgam h.le) α)).mul_mem (S34F.zm_le_centerOf h hb hα hxZ)
     (dloc_inf_le_centerOf h hφ hb4 hα hαβ hβγ ⟨hw, hwZ⟩)
-
-omit hφ hb4 in
-theorem stab_le_normalizer_bloc' (δ : Vtx (puAmalgam h.le)) :
-    stab _ δ ≤ Subgroup.normalizer (Bloc h.le L δ : Set _) :=
-  le_normalizer_of_map_conj_le fun g hg => by rw [← bloc_smul h g δ, (mem_stab _).mp hg]
 
 theorem lt_relIndex_of_not_isOffenderOn {α α' γ : Vtx (puAmalgam h.le)}
     (hc : IsCritical (puAmalgam h.le) α α')
@@ -160,7 +156,7 @@ theorem lt_relIndex_of_not_isOffenderOn {α α' γ : Vtx (puAmalgam h.le)}
   have hαβ := adj_geo_one_of_isCritical _ hb0 hc
   have hVs : Vv (puAmalgam h.le) α ≤ stab _ α := (vv_le_qv h hb hα).trans (qv_le_stab _ α)
   have hBV : Bloc h.le L α ≤ Vv _ α := (Subgroup.closure_le _).mpr fun _ hx => hx.1
-  have hBn := stab_le_normalizer_bloc' h α
+  have hBn := stab_le_normalizer_bloc₀ h α
   have hZ'a : ZM (puAmalgam h.le) α' ≤ stab _ α := zm_le_stab_of_isCritical _ h20 hb0 hc
   have hZab := (isElemAbelian_zm _ h20 hb0 hc'.1).1
   refine not_le.mp fun hle => hnooff (ZM (puAmalgam h.le) α') ⟨⟨_, hαβ,
@@ -178,7 +174,7 @@ theorem lt_relIndex_of_not_isOffenderOn {α α' γ : Vtx (puAmalgam h.le)}
       ((inf_le_left.trans hVs).trans hBn) ((hBV.trans hVs).trans hBn)
     exact (Subgroup.commutator_mono inf_le_right le_rfl).trans
       ((Subgroup.commutator_comm _ _).le.trans (hR.trans (zm_le_bloc h hb hα)))
-  · have := finite_stab h hα
+  · have := S310.finite_stab_of_isMVtx h hα
     have : Finite ↥(Vv (puAmalgam h.le) α) :=
       Finite.of_injective _ (Subgroup.inclusion_injective hVs)
     have h1 : ((Vv (puAmalgam h.le) α ⊓ Qv _ γ) ⊔ Bloc h.le L α).relIndex (Vv _ α) ≤
@@ -228,10 +224,10 @@ theorem commutator_usup_qv_eq_bot {α β γ : Vtx (puAmalgam h.le)} (hα : IsMVt
   have hγ := isMVtx_of_adj_adj h hα hαβ hβγ
   have hUn : Qv (puAmalgam h.le) β ≤
       Subgroup.normalizer (Uloc h.le L α : Set (puAmalgam h.le).Universal) :=
-    (qv_le_stab_of_adj _ hαβ.symm).trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) α)
+    (qv_le_stab_of_adj _ hαβ.symm).trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) α)
   have hUn' : Qv (puAmalgam h.le) β ≤
       Subgroup.normalizer (Uloc h.le L γ : Set (puAmalgam h.le).Universal) :=
-    (qv_le_stab_of_adj _ hβγ).trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) γ)
+    (qv_le_stab_of_adj _ hβγ).trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) γ)
   have hUγβ : Usup (puAmalgam h.le) γ β = ⁅Uloc h.le L γ, Qv _ β⁆ :=
     S4A.usup_eq_commutator_uloc h hfull hγ hβγ.symm
   have hT1 : ⁅Usup (puAmalgam h.le) γ β, Qv _ β⁆ ≤ Uloc h.le L α := by
@@ -249,7 +245,7 @@ theorem commutator_usup_qv_eq_bot {α β γ : Vtx (puAmalgam h.le)} (hα : IsMVt
     intro z hz
     exact mem_zh_of_mem_zm h hα hαβ (uloc_le_zm h hfull hα
       ((Subgroup.le_normalizer_iff_commutator_le_left.mp hUn) hz)) (hle hz)
-  have hfinS := finite_stab h hα
+  have hfinS := S310.finite_stab_of_isMVtx h hα
   have hfinW : Finite ↥(Uloc h.le L α ⊓
       Subgroup.centralizer (Qv (puAmalgam h.le) β : Set (puAmalgam h.le).Universal)) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (inf_le_left.trans
@@ -339,7 +335,7 @@ theorem usup_le_zh_of_items (h14 : MS14AS) (hSQ : SQTKQuot) (h42 : S42) (hmin : 
     apply conjCl_not_le_qv h hC hb4 hc.1 hαβ₁ hβ₁γ hU hfull hc hRZ
     have hγ : IsMVtx _ (geo (puAmalgam h.le) α α' 2) := isMVtx_geo_two' hb4 hc
     rw [← hC _ _ hγ hβ₁γ.symm]
-    refine le_inf ((conjCl_le_of_le_normalizer (zm_le_qv_of_adj_adj h hb4 hc.1 hαβ₁ hβ₁γ)
+    refine le_inf ((L441.conjCl_le_of_le_normalizer' (zm_le_qv_of_adj_adj h hb4 hc.1 hαβ₁ hβ₁γ)
       (stab_le_normalizer_qv _ α)).trans (qv_le_qv _ h20 hc.1 hαβ₁)) ?_
     have hcen := (Subgroup.commutator_eq_bot_iff_le_centralizer).mp hab
     exact hcen.trans (Subgroup.centralizer_le (le_conjCl _ _))

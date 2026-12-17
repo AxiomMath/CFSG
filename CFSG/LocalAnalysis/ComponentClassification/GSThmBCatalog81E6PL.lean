@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PLc
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PLa
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GSThmBCatalog8Sp4
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -23,16 +27,6 @@ theorem cf81E6P211L4U4_of (hL : CF81E6P211L4) (hU : CF81E6P211U4) : CF81E6P211L4
   p211For_of_or (fun _ _ h => h) hL hU
 
 namespace P211
-
-theorem odd_of_pow_mod_eight {p f : ℕ} (hp : Odd p) (h8 : p ^ f % 8 ≠ 1) : Odd f := by
-  by_contra h
-  obtain ⟨k, rfl⟩ := Nat.not_odd_iff_even.mp h
-  apply h8
-  have hodd : Odd (p ^ k) := hp.pow
-  have h1 : 8 ∣ (p ^ k) ^ 2 - 1 := eight_dvd_sq_sub_one hodd
-  have h2 : 1 ≤ (p ^ k) ^ 2 := Nat.one_le_pow _ _ hodd.pos
-  rw [show p ^ (k + k) = (p ^ k) ^ 2 by rw [sq, ← pow_add]]
-  omega
 
 theorem ordBC_two_lt {x y : ℕ} (hx : Odd x) (hy : Odd y) (hx3 : 3 ≤ x) (hxy : x < y) :
     Open.ordBC 2 x < Open.ordBC 2 y := by
@@ -95,9 +89,9 @@ theorem cf81E6P211L4 : CF81E6P211L4 := by
     le_trans (by have := hp'.two_le; omega) (Nat.le_self_pow (by omega) p')
   have hchar' : ringChar K' ≠ 2 := LieType.Steinberg.ringChar_ne_two_of_card_eq_pow hp' hp2' hK'
   have h2 : (2 : K') ≠ 0 := Ring.two_ne_zero hchar'
-  have hf'odd : Odd f' := odd_of_pow_mod_eight (hp'.odd_of_ne_two hp2') h8
+  have hf'odd : Odd f' := odd_of_pow_mod_eight_ne_one (hp'.odd_of_ne_two hp2') h8
   have hKF : K ≤ F := le_fstar_of_perfect hC e
-    (derivedSeries_three_le_projectiveSL_n (by norm_num)) (commutator_eq_of_isPComp hKC hK)
+    (derivedSeries_three_le_projectiveSL_n (by norm_num)) (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKC hK)
   have hFcard : Nat.card F = Open.ordA 3 (p' ^ f') := GH74.card_of_lieModel_PSL (by norm_num) hLie
   set n := padicValNat 2 ((p' ^ f') ^ 2 - 1) with hn
   set m := padicValNat 2 ((p ^ f) ^ 2 - 1) with hm
@@ -106,7 +100,7 @@ theorem cf81E6P211L4 : CF81E6P211L4 := by
     obtain ⟨R, hR⟩ := hDsyl
     have h1 := R.card_eq_multiplicity
     rw [hR, Nat.factorization_def _ Nat.prime_two, ← Nat.padicValNat_def, v2_card_quot,
-      card_sec8J hJt,
+      Catalog82A10.card_sec8 hJt,
       show p ^ (2 * f) = (p ^ f) ^ 2 by ring, v2_ordA hqodd hq3] at h1
     rw [← h1]
     exact (Nat.card_congr (subgroupOfEquivOfLe hDJ).toEquiv).symm
@@ -141,7 +135,7 @@ theorem cf81E6P211L4 : CF81E6P211L4 := by
   have hβ1 : β ≠ 1 := by
     intro h
     have h1 : α₀ = 1 := (MulAut.congr e).injective (h.trans (map_one _).symm)
-    exact hb1 (conjNormal_injective' F hC (h1.trans (map_one _).symm))
+    exact hb1 (conjNormal_injective_of_centralizer_eq_bot F hC (h1.trans (map_one _).symm))
   have hfix : CatFactsSp4.fixOf α₀ = (centralizer ({b} : Set X)).subgroupOf F := by
     ext x
     rw [mem_subgroupOf, mem_centralizer_iff]
@@ -170,7 +164,7 @@ theorem cf81E6P211L4 : CF81E6P211L4 := by
   have hcardM : Nat.card M = Nat.card K := by
     rw [hMdef, card_map_of_injective e.injective]
     exact Nat.card_congr (subgroupOfEquivOfLe hKF).toEquiv
-  have hMperf : ⁅M, M⁆ = M := commutator_eq_of_isPComp hMX hM
+  have hMperf : ⁅M, M⁆ = M := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hMX hM
   have hMfix : ∀ x ∈ M, β x = x := fun x hx => CatFactsSp4.mem_fixOf.mp (hMX hx)
   have hM2n : 2 ^ (2 * n) ∣ Nat.card M := by
     rw [hcardM]

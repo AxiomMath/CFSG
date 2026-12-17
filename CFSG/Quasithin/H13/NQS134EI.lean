@@ -120,7 +120,7 @@ theorem le_centralizer_of_wt_two (h2 : wtP (S.frame.ψ ⟨z, hz.1⟩ : P6) = 2) 
     {y : G} (hyN : y ∈ normalizer (V : Set G)) (hyW : y ∈ normalizer (W : Set G))
     (hy : S.frame.ρ ⟨y, hyN⟩ = swap 0 1 * swap 1 2) : W ≤ centralizer (V : Set G) := by
   by_contra hWC
-  obtain ⟨x₀, hx₀, hx₀C⟩ := IsConcreteLE.not_le_iff_exists.1 hWC
+  obtain ⟨x₀, hx₀, hx₀C⟩ := not_le_iff_exists_mem_notMem.1 hWC
   have hx₀1 : S.frame.ρ ⟨x₀, hWN hx₀⟩ ≠ 1 := fun h => hx₀C ((frame5_ker_iff S.frame _).1 h)
   obtain ⟨hρ, h4, -⟩ := rho_eq_of_comm S hWN hW2 (six_sub_wt_cases S hz hzL) hcomm hx₀ hx₀1
   have hτ := h4 (by rw [h2])

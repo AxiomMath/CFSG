@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergCDTrialityThreeSixLocalCore
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67G2FieldAux
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -94,7 +95,7 @@ theorem pow_three_mem_range_of_fixes_singular {ℓ f : ℕ} (hℓ : ℓ.Prime) (
     refine dvd_of_forall_pow_prime_pow_eq hℓ _ hkcard (fun c => ?_)
     have h1 := hfix c c.2
     rw [← hj] at h1
-    have h2 : (fr ^ j) (c : K) = (c : K) ^ ℓ ^ j := ringAut_pow_apply_of_frobenius hfr j (c : K)
+    have h2 : (fr ^ j) (c : K) = (c : K) ^ ℓ ^ j := pow_apply_eq_pow_of_frobenius hfr j (c : K)
     exact Subtype.ext (h2.symm.trans h1)
   have hδ3 : δ ^ 3 = 1 := by
     rw [← hj, ← pow_mul]

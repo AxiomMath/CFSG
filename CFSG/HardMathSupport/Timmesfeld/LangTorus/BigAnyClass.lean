@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyHex
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyRigid
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.RigidAssembly
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -77,7 +78,7 @@ theorem innerPlaneBalanceAt_of_lang_rigid_alg_split_class {k : LieFamily} {e : �
   intro q hv p hp hp7 _ hpq he
   by_cases h4 : 4 ≤ q.card
   · obtain ⟨L, hF, hA, S, hSq, hAlg, hC, hsyl, ⟨ε⟩⟩ := ha hk q hv p hp ⟨hp7, he⟩ hpq
-    have hinj := conj_injective_of_mulEquiv ε (conj_injective_of_center_bot (hZ q hv))
+    have hinj := ComponentClassification.Burgoyne.D4.conj_injective_of_equiv ε (conj_injective_of_center_bot (hZ q hv))
     exact InnerPlaneBalance.of_mulEquiv ε
       (innerPlaneBalance_of_langSetup_rigid S hsyl
         (hrig q hv p L S ⟨hp7, h4⟩ hSq hAlg hC ⟨ε⟩) hcp hinj)

@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec12.Item123Inputs
 import CFSG.RankThree.PartTwo.KFacts.KS14HJTwentySeven
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ComplementConjugacy
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,7 +34,7 @@ theorem eq_S_of_le_K (H : Base A c L d K) {S : Subgroup G} (hSD : SylowData A L 
   have hX'p : IsPGroup 3 X' := hX.comap_subtype
   have hinj := injOn_mk_of_isPGroup Nat.prime_three hX'p
   have hdvd : Nat.card X' ∣ 1080 := by
-    rw [← card_map_eq_of_injOn _ hinj, ← card_eq_of_isTripleCover_six H.tripleCover]
+    rw [← card_map_eq_of_injOn _ hinj, ← Sec14.Res7DescFix.card_eq_of_isTripleCover_a6 H.tripleCover]
     exact Subgroup.card_subgroup_dvd_card _
   have hXX' : Nat.card X' = Nat.card X :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXK).toEquiv
@@ -90,7 +92,7 @@ theorem commute_c_of_pow
     sup_le hTD.le_d (Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr hyd))
   have hY₁K : Y₁ ≤ Subgroup.normalizer (K : Set G) :=
     Sec12.le_normalizer_of_mem_thetaComponentsAt H.h45 H.data.toTheoremFourHyp H.orderOf_d
-      H.mem_K hY₁ (fun x hx => mem_normalizer_zpowers_of_mem_centralizer (hY₁d hx))
+      H.mem_K hY₁ (fun x hx => mem_normalizer_zpowers_uc6b (hY₁d hx))
   have hSeq : Y₁ ⊓ K = S :=
     H.eq_S_of_le_K hSD (le_inf (hTD.S_le.trans le_sup_left) hSD.le_K) inf_le_right
       (hY₁.to_le inf_le_left)
@@ -240,9 +242,9 @@ theorem commute_c_of_pow
     exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
   have hle : Subgroup.zpowers y' ≤ Subgroup.normalizer (A : Set G) ⊓
       Subgroup.normalizer (Subgroup.zpowers d : Set G) :=
-    Subgroup.zpowers_le.mpr ⟨hy'A, mem_normalizer_zpowers_of_mem_centralizer
+    Subgroup.zpowers_le.mpr ⟨hy'A, mem_normalizer_zpowers_uc6b
       (Subgroup.mem_centralizer_singleton_iff.mpr hy'd)⟩
-  obtain ⟨P, hP, hyP⟩ := exists_isSylowOf_le hle hY'3
+  obtain ⟨P, hP, hyP⟩ := Sec14.Ronan148D.exists_isSylowOf_ge hle hY'3
   have hPc := le_centralizer_of_mem_center_map
     (H.le_center P hP (Subgroup.mem_sup_left (Subgroup.mem_zpowers c)))
   have hy'c : y' * c = c * y' :=

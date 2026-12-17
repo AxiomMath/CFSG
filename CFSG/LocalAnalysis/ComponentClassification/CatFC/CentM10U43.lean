@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Frame
 public import Certificates.Certificate27601
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC3UExtBase
+import Certificates.Kernel.CU43Aut.ModelFacts
+import Certificates.Kernel.U43Rho.Glue
 
 public section
 
@@ -13,12 +15,6 @@ open Subgroup CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Sporadic.Schreie
   CFSG.EvenSporadicStandard.M24Std.CU43 CFSG.Sporadic.SmallOddCore
 
 section Data
-
-theorem rho_mul_self : rhoPerm * rhoPerm = 1 := by
-  have h := Certificates.certificate27601.1
-  simp only [rhoCheck, Bool.and_eq_true] at h
-  obtain ⟨⟨⟨⟨-, hsq⟩, -⟩, -⟩, -⟩ := h
-  exact (eqA_iff (rep_compA rep_rhoArr rep_rhoArr) rep_idA).1 hsq
 
 theorem rho_mem_coset : ∃ g ∈ P, rhoPerm = g * tP 5 := by
   have h := Certificates.certificate27601.1
@@ -31,7 +27,7 @@ theorem phi_conj_seven : ∃ g ∈ P, fP * tP 7 * fP⁻¹ = g * tP 5 := by
   have h := Certificates.certificate27601.1
   simp only [rhoCheck, Bool.and_eq_true] at h
   obtain ⟨-, h75⟩ := h
-  have := (inP_iff (rep_compA rep_fP (rep_compA (rep_tArr 7) (rep_compA rep_fP_inv
+  have := (inP_iff (rep_compA CertificateChecks.KernelCU43Aut.rep_fA (rep_compA (CertificateChecks.KernelCU43Aut.rep_tA 7) (rep_compA rep_fP_inv
     (rep_tArr_inv (by norm_num : 5 < 8)))))).1 h75
   exact ⟨_, this, by group⟩
 
@@ -114,7 +110,7 @@ theorem exists_conj_rho {β : Equiv.Perm (Fin 820)} (hβ2 : β * β = 1) {g : Eq
     have e : β * rhoPerm⁻¹ = g * g'⁻¹ := by rw [hβg, hρ]; group
     rw [e]
     exact P.mul_mem hg (P.inv_mem hg')
-  exact same_coset_conj hρR hρP rho_mul_self hβR hβ2 hcos (hcent hρR rho_mul_self hg' hρ)
+  exact same_coset_conj hρR hρP CertificateChecks.KernelU43Rho.rho_sq_K hβR hβ2 hcos (hcent hρR CertificateChecks.KernelU43Rho.rho_sq_K hg' hρ)
     (hcent hβR hβ2 hg hβg)
 
 theorem class_cases {zh : Equiv.Perm (Fin 820)} (hR : zh ∈ R) (hP : zh ∉ P) (h2 : zh * zh = 1)

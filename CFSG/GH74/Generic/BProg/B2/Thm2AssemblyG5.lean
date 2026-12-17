@@ -23,7 +23,6 @@ public import CFSG.ClassicalInvolution.Balance.Theorem5Models
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Edge
 public import CFSG.ClassicalInvolution.RouteD.MultiModelFactsFinal
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.J3CheckInputs
-public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCert
 public import CFSG.GH74.GLS.IVK.Lifted.GroupAux
 public import CFSG.GH74.GLS.IVK.Lifted.IIAutB
 public import CFSG.GH74.GLS.IVK.Lifted.Outer14
@@ -90,6 +89,9 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Schreier.LyFixedSet
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.Th.Max3.Packet
+public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public import Certificates.Certificate9310
 
 public section
 
@@ -108,7 +110,7 @@ theorem sigX_le_centralizer_of_c23_g5 (hL4m : TA7.RefinePuL4) (hG2 : TA7.RefineP
     {J : Subgroup (Mbar M)} (hJ : IsComponent J) :
     barIn M (sigX M h) ≤ centralizer (J : Set (Mbar M)) := by
   have hnot := normalizer_pPrimeCoreOf_ne_top hs.hyp.simple S.maxM S.O_ne
-  have hY4 := sectionalTwoRankLE_Mbar hs
+  have hY4 := SD2.SDCheap.sectionalTwoRankLE_Mbar hs
   rcases h1.H_tri with hc1 | ⟨hF, hsimple⟩ | ⟨hF, hx, L₁, L₂, hL₁, hL₂, hne', hs₁, hs₂, hsup, hconj, hall⟩
   · exact absurd hc1 hne
   ·
@@ -116,7 +118,7 @@ theorem sigX_le_centralizer_of_c23_g5 (hL4m : TA7.RefinePuL4) (hG2 : TA7.RefineP
     have hHt := puTargetG4_of_c2 hL4m hG2 hB hPump hs h1 hF hsimple
     subst hJH
     exact sigX_le_centralizer_of_weakNormG4 S hnot hY4 hJ (hH ↥(barIn M H) hJ.1 hHt)
-      fun d _ => mem_normalizer_of_conjugate_eq
+      fun d _ => LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
         (Thm2AssemblyBasic.components_c2 hF hsimple _ (Thm2AssemblyBasic.isComponent_conjugate hJ d))
   ·
     obtain ⟨hP₁, hP₂⟩ := listedPair_of_c3 hB hs h1 hx hL₁ hL₂ hne' hs₁ hs₂ hsup hconj
@@ -159,11 +161,11 @@ theorem sigX_le_centralizer_of_component_g5 (hL4m : TA7.RefinePuL4) (hG2 : TA7.R
   by_cases hc1 : barIn M H = barIn M K
   ·
     have hnot := normalizer_pPrimeCoreOf_ne_top hs.hyp.simple S.maxM S.O_ne
-    have hY4 := sectionalTwoRankLE_Mbar hs
+    have hY4 := SD2.SDCheap.sectionalTwoRankLE_Mbar hs
     obtain ⟨hKc, hother⟩ := Thm2AssemblyBasic.components_c1 hs h1 hc1
     have hnorm := Thm2AssemblyC1.conjugate_eq_of_c1 hs h1 hc1 hr hKc hother hJ
     have hN : barIn M (conjugate B h) ≤ normalizer (J : Set (Mbar M)) := fun d _ =>
-      mem_normalizer_of_conjugate_eq (hnorm d)
+      LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (hnorm d)
     by_cases hJK : J = barIn M K
     · subst hJK
       exact sigX_le_centralizer_of_weakNormG4 S hnot hY4 hJ

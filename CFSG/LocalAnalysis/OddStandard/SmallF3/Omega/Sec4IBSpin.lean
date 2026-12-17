@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4IBMono
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,11 +15,6 @@ open TauCeti QuadraticMap CFSG.ClassicalInvolution
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-private lemma sec4IZMod2_eq_one_of_ne_zero {x : ZMod 2} (hx : x ≠ 0) : x = 1 := by
-  fin_cases x
-  · exact absurd rfl hx
-  · rfl
 
 private lemma sec4ISgn_one : sec4ISgn 1 = -1 := by decide
 
@@ -32,7 +29,7 @@ theorem sec4I_isEvenVec_iff_even_vecWeight {n : ℕ} (v : Fin n → ZMod 2) :
   have h2 : (∑ i ∈ Finset.univ.filter (fun i => v i ≠ 0), v i)
       = ∑ _i ∈ Finset.univ.filter (fun i => v i ≠ 0), (1 : ZMod 2) :=
     Finset.sum_congr rfl fun i hi =>
-      sec4IZMod2_eq_one_of_ne_zero (Finset.mem_filter.mp hi).2
+      zmod_two_eq_one (Finset.mem_filter.mp hi).2
   rw [h2, Finset.sum_const, nsmul_eq_mul, mul_one, ZMod.natCast_eq_zero_iff_even]
 
 private noncomputable def sec4INegClass : Multiplicative (SquareClassGroup (ZMod 3)) :=
@@ -49,7 +46,7 @@ private lemma sec4INegClass_sq : sec4INegClass ^ 2 = 1 := by
 private lemma sec4INegClass_ne_one : sec4INegClass ≠ 1 := by
   intro h
   rw [sec4INegClass] at h
-  exact aux_squareClass_neg_one_ne_zero (ofAdd_eq_one.mp h)
+  exact sqNegOne_ne_zero (ofAdd_eq_one.mp h)
 
 private lemma pow_eq_one_iff_even_of_sq_eq_one {G : Type*} [Group G] {g : G}
     (h2 : g ^ 2 = 1) (h1 : g ≠ 1) (n : ℕ) : g ^ n = 1 ↔ Even n := by
@@ -130,7 +127,7 @@ private lemma sum_sec4IEvec_filter (u : Fin 7 → ZMod 2) :
   by_cases hj : u j = 0
   · simp [hj]
   · rw [ite_eq_left (Finset.mem_filter.mpr ⟨Finset.mem_univ j, hj⟩),
-      sec4IZMod2_eq_one_of_ne_zero hj]
+      zmod_two_eq_one hj]
 
 private theorem detSpinorNorm_sec4IT_sum (hQ : Q.Nondegenerate) (fr : Sec4IFrame Q)
     (s : Finset (Fin 7)) :

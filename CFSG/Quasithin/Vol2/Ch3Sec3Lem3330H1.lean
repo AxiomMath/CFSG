@@ -49,7 +49,7 @@ theorem card_fixV_le_eight
       (Subgroup.zpowers b).map (MulAut.congr e).toMonoidHom := by
     rw [MonoidHom.map_zpowers, MonoidHom.map_zpowers, hγ]
     rfl
-  rwa [hzp, B1Red.fixV_map_congr',
+  rwa [hzp, fixV_map_congr_equiv,
     Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective] at hcard
 
 theorem normal_sE8 : ∀ e < 8,

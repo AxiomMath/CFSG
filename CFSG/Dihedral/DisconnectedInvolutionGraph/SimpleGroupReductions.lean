@@ -45,26 +45,6 @@ namespace CFSG.DisconnectedInvolutionGraph.Helpers
 
 variable {G : Type*} [Group G] [IsSimpleGroup G]
 
-theorem simple_nonabelian_perfect (hnonab : ∃ first second : G, first * second ≠ second * first) :
-    Group.IsPerfect G := by
-  constructor
-  rcases CFSG.eq_bot_or_eq_top_of_normal (commutator G) inferInstance with
-    hbot | htop
-  · have _ : IsMulCommutative G := (commutator_eq_bot_iff G).mp hbot
-    obtain ⟨first, second, hne⟩ := hnonab
-    exact (hne (mul_comm' first second)).elim
-  · exact htop
-
-theorem simple_nonabelian_center_eq_bot
-    (hnonab : ∃ first second : G, first * second ≠ second * first) :
-    Subgroup.center G = ⊥ := by
-  rcases CFSG.eq_bot_or_eq_top_of_normal (Subgroup.center G) inferInstance with
-    hbot | htop
-  · exact hbot
-  · obtain ⟨first, second, hne⟩ := hnonab
-    have hmem : second ∈ Subgroup.center G := by rw [htop]; trivial
-    exact (hne (Subgroup.mem_center_iff.mp hmem first)).elim
-
 theorem simple_odd_normal_subgroup_eq_bot (heven : Even (Nat.card G))
     (subgroup : Subgroup G) (hnormal : subgroup.Normal) (hodd : Odd (Nat.card subgroup)) :
     subgroup = ⊥ := by

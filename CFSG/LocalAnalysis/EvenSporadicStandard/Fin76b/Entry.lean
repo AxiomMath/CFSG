@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Finkelstein77.Criterion
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

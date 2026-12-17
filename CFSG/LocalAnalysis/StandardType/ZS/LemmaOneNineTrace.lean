@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.ZS.LemmaOneNineMatrix
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -120,18 +121,6 @@ private lemma trace_fourth_eq_of_fifth {M : Matrix (Fin 2) (Fin 2) (ZMod p)}
   simp [Matrix.smul_apply] at h01'
   exact h01 h01'
 
-private lemma det_ne_zero_of_units (A : Matrix.GeneralLinearGroup (Fin 2) (ZMod p)) :
-    Matrix.det ((A : Matrix.GeneralLinearGroup (Fin 2) (ZMod p)) :
-      Matrix (Fin 2) (Fin 2) (ZMod p)) ≠ 0 := by
-  intro h
-  have h1 : ((A : Matrix.GeneralLinearGroup (Fin 2) (ZMod p)) :
-        Matrix (Fin 2) (Fin 2) (ZMod p)) *
-      (((A⁻¹ : Matrix.GeneralLinearGroup (Fin 2) (ZMod p)) :
-        Matrix (Fin 2) (Fin 2) (ZMod p))) = 1 := Units.mul_inv A
-  have h2 := congrArg Matrix.det h1
-  rw [Matrix.det_mul, Matrix.det_one, h, zero_mul] at h2
-  exact one_ne_zero h2.symm
-
 private lemma pow_eq_one_of_sq (M : Matrix (Fin 2) (Fin 2) (ZMod p))
     (h : M ^ 2 = (2 : ZMod p) • M - 1) : M ^ p = 1 := by
   have h' : M * M = (2 : ZMod p) • M - 1 := by rw [← pow_two]; exact h
@@ -158,7 +147,7 @@ theorem mul_ne_sq_of_planePair {A B : Matrix.GeneralLinearGroup (Fin 2) (ZMod p)
   have hdetA : Matrix.det ((A : Matrix.GeneralLinearGroup (Fin 2) (ZMod p)) :
       Matrix (Fin 2) (Fin 2) (ZMod p)) = τ := by
     rw [hA, Matrix.det_fin_two_of]; ring
-  have hτ0 : τ ≠ 0 := fun h => det_ne_zero_of_units A (by rw [hdetA, h])
+  have hτ0 : τ ≠ 0 := fun h => det_ne_zero_gl2 A (by rw [hdetA, h])
   set m : Matrix (Fin 2) (Fin 2) (ZMod p) :=
     ((A * B⁻¹ : Matrix.GeneralLinearGroup (Fin 2) (ZMod p)) :
       Matrix (Fin 2) (Fin 2) (ZMod p)) with hm
@@ -242,7 +231,7 @@ theorem mul_eq_neg_of_planePair_four
   have hdetA : Matrix.det ((A : Matrix.GeneralLinearGroup (Fin 2) (ZMod p)) :
       Matrix (Fin 2) (Fin 2) (ZMod p)) = τ := by
     rw [hA, Matrix.det_fin_two_of]; ring
-  have hτ0 : τ ≠ 0 := fun h => det_ne_zero_of_units A (by rw [hdetA, h])
+  have hτ0 : τ ≠ 0 := fun h => det_ne_zero_gl2 A (by rw [hdetA, h])
   have hτ4 : τ ^ 4 = 1 := by rw [← hτ]; exact pow_orderOf_eq_one τ
   have hτ2ne : τ ^ 2 ≠ 1 := by
     intro h

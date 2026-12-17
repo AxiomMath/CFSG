@@ -12,6 +12,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62wConjTools
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62wSylowX
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62wBurnside
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -71,9 +74,9 @@ theorem sr630_exists_sylow (hS : Setting G)
   have hxx : x ∈ centralizer ({x} : Set G) := mem_centralizer_singleton_iff.mpr rfl
   have hCN : ∀ g ∈ centralizer ({x} : Set G),
       g ∈ normalizer (centralizer (smallRankF p f x : Set G) : Set G) := fun g hg =>
-    sr630c_mem_normalizer_centralizer (sr629_centralizer_le_normalizer_F hp x hg)
+    mem_normalizer_centralizer_of_mem_normalizer (sr629_centralizer_le_normalizer_F hp x hg)
   have hCzM : centralizer ({z} : Set G) ≤ M :=
-    (sr628_centralizer_le_normalizer_zpowers z).trans (hf.normalizer_zpowers_le hS)
+    (ggCentralizer_le_normalizer_zpowers z).trans (hf.normalizer_zpowers_le hS)
   have hzCF : z ∉ centralizer (smallRankF p f x : Set G) := by
     intro hz
     apply hFne
@@ -119,14 +122,14 @@ theorem sr630_exists_sylow (hS : Setting G)
     · intro hh
       have hhC := hKC hh
       have hghC := (mem_normalizer_iff.mp hg h).mp hhC
-      rw [hKchar _ hghC, sr630e_orderOf_conj]
+      rw [hKchar _ hghC, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
       exact (hKchar h hhC).mp hh
     · intro hh
       have hghC := hKC hh
       have hhC := (mem_normalizer_iff.mp hg h).mpr hghC
       rw [hKchar h hhC]
       have h1 := (hKchar _ hghC).mp hh
-      rwa [sr630e_orderOf_conj] at h1
+      rwa [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq] at h1
   have hBp : IsPGroup p ↥(zpowers x ⊔ zpowers z) := IsPGroup.of_card hpl.card_eq
   obtain ⟨hAcard, hAsolv⟩ :=
     sr628_card_sup_and_solvable hp hp2 hf.S_isPGroup hBp hf.B_le_normalizer_S
@@ -152,8 +155,8 @@ theorem sr630_exists_sylow (hS : Setting G)
   obtain ⟨E, hEK, hEp, hEc, hEA⟩ := sr628_exists_invariant_sylow hAK hcop hfp
   have hv : (Nat.card (centralizer (smallRankF p f x : Set G))).factorization f =
       (Nat.card K).factorization f := by
-    rw [hcardC, Nat.factorization_mul Nat.card_pos.ne' hp.ne_zero, Finsupp.add_apply,
-      hp.factorization, Finsupp.single_apply, ite_eq_right (Ne.symm hfp'), add_zero]
+    rw [hcardC, Nat.factorization_mul Nat.card_pos.ne' hp.ne_zero, add_apply,
+      hp.factorization, Finsupp.single_apply, ite_eq_right hfp', add_zero]
   have hEsyl : IsSylowOf f E (centralizer (smallRankF p f x : Set G)) :=
     isSylowOf_of_card (hEK.trans hKC) (by rw [hEc, hv])
   exact ⟨E, hEK.trans hKC, hEp, (isSylowOf_iff.mp hEsyl).2.2, hEA⟩

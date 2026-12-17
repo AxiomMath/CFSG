@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22uc
 public import CFSG.Quasithin.Background.F9Comp
 public import CFSG.Adapters.LieModelSimple
 public import CFSG.GroupTheory.PCore.InfPCoreOf
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,25 +16,6 @@ open CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_mem_commutator {N X : Subgroup G} {x : G} (hxN : x ∈ normalizer (N : Set G))
-    (hxX : x ∈ normalizer (X : Set G)) {k : G} (hk : k ∈ ⁅N, X⁆) : x * k * x⁻¹ ∈ ⁅N, X⁆ := by
-  rw [Subgroup.commutator_def] at hk ⊢
-  induction hk using Subgroup.closure_induction with
-  | mem k hk =>
-    obtain ⟨n, hn, y, hy, rfl⟩ := hk
-    refine Subgroup.subset_closure ⟨x * n * x⁻¹, (Subgroup.mem_normalizer_iff.1 hxN n).1 hn,
-      x * y * x⁻¹, (Subgroup.mem_normalizer_iff.1 hxX y).1 hy, ?_⟩
-    simp only [commutatorElement_def]
-    group
-  | one => simp
-  | mul a b _ _ ha hb =>
-    rw [show x * (a * b) * x⁻¹ = (x * a * x⁻¹) * (x * b * x⁻¹) by group]
-    exact Subgroup.mul_mem _ ha hb
-  | inv a _ ha =>
-    rw [show x * a⁻¹ * x⁻¹ = (x * a * x⁻¹)⁻¹ by group]
-    exact Subgroup.inv_mem _ ha
 
 omit [Finite G] in
 theorem comm_le_pCoreOf_of_normalizes {L X N : Subgroup G} (hXL : X ≤ L)
@@ -58,13 +40,13 @@ theorem comm_le_pCoreOf_of_normalizes {L X N : Subgroup G} (hXL : X ≤ L)
     exact N.mul_mem hn h1
   set ψ : ↥(⁅N, X⁆ : Subgroup G) →* Bar2 L :=
     (QuotientGroup.mk' (CFSG.pCore 2 ↥L)).comp (Subgroup.inclusion hKL) with hψ
-  have hsurj := surjective_mk_inclusion_of_sup hXL hLX
+  have hsurj := Section8.k1471s3_surjective hXL hLX
   have hnorm : ψ.range.Normal := by
     refine ⟨fun s hs b => ?_⟩
     obtain ⟨k, rfl⟩ := hs
     obtain ⟨x, rfl⟩ := hsurj b
     refine ⟨⟨(x : G) * (k : G) * (x : G)⁻¹, ?_⟩, ?_⟩
-    · exact conj_mem_commutator (hXN x.2) (Subgroup.le_normalizer x.2) k.2
+    · exact conj_mem_commutator_of_normalizer (hXN x.2) (Subgroup.le_normalizer x.2) k.2
     · rw [hψ]
       simp only [MonoidHom.comp_apply]
       rw [← map_inv, ← map_mul, ← map_mul]
@@ -78,7 +60,7 @@ theorem comm_le_pCoreOf_of_normalizes {L X N : Subgroup G} (hXL : X ≤ L)
     have h2 : (⟨k, hKL hk⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := by
       rw [hψ, MonoidHom.comp_apply, QuotientGroup.mk'_apply] at h1
       exact (QuotientGroup.eq_one_iff _).1 h1
-    exact (CFSG.RankThree.PartTwo.Sec16.Step163Alt.mem_pCore_two_iff _).1 h2
+    exact (Quasithin.szN4_mem_pCore_iff _).1 h2
   · exfalso
     have hψs : Function.Surjective ψ := MonoidHom.range_eq_top.1 htop
     exact hN3 (h3.trans ((Subgroup.card_dvd_of_surjective hψs).trans
@@ -119,7 +101,7 @@ theorem comm_mem_pCoreOf_of_not_normalizes {D : Data G} {L A : Subgroup G} (hL :
   have hc : Commute (π (a' * d' * a'⁻¹)) (π d'⁻¹) := by
     rw [← commutatorElement_eq_one_iff_commute, ← map_commutatorElement, hπ,
       QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      CFSG.RankThree.PartTwo.Sec16.Step163Alt.mem_pCore_two_iff]
+      Quasithin.szN4_mem_pCore_iff]
     simpa [ha', hd', commutatorElement_def] using hcomm
   have hwA : ⁅a, d⁆ ∈ A := by
     have h1 : ⁅a, d⁆ = a * (d * a⁻¹ * d⁻¹) := by simp [commutatorElement_def, mul_assoc]
@@ -140,7 +122,7 @@ theorem comm_mem_pCoreOf_of_not_normalizes {D : Data G} {L A : Subgroup G} (hL :
     rw [← map_pow, conj_pow, hd3]; simp) (by
     rw [← map_pow, inv_pow, hd3]; simp) hord
   rw [← map_mul, ← hw, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-    CFSG.RankThree.PartTwo.Sec16.Step163Alt.mem_pCore_two_iff] at h1
+    Quasithin.szN4_mem_pCore_iff] at h1
   exact h1
 
 omit [Finite G] in
@@ -219,7 +201,7 @@ theorem three_dvd_card_bar2_L (S : Slice D L D₃ Y H q) : 3 ∣ Nat.card (Bar2 
 
 theorem comm_le_pCoreOf (S : Slice D L D₃ Y H q) {A : Subgroup G}
     (hA : A ∈ F09.Inv9' D.M (Opp 3 Y) 3) : ⁅A, Opp 3 Y⁆ ≤ pCoreOf 2 A :=
-  PartOne.Section9.comm_le_pCoreOf S.L_mem S.opp_le_L (opp_opp 3 Y) S.L_eq_opp_sup
+  PartOne.Section9.comm_le_pCoreOf S.L_mem S.opp_le_L (PartTwo.close16_opp_idem 3 Y) S.L_eq_opp_sup
     S.isSimpleGroup_bar2_L S.three_dvd_card_bar2_L hA.1 hA.2.1 hA.2.2
 
 end Slice

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFieldIndexTy
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDispatch
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbParabSelfNorm
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -118,40 +119,12 @@ theorem convAut_apply_mk (y : Y) (l : ↥L) :
         ↥L ⧸ Subgroup.center ↥L) :=
   rfl
 
-omit [L.Normal] in
-theorem mulAut_eq_one_of_mul_inv_mem_center {Q : Type*} [Group Q] (hQ : commutator Q = ⊤)
-    (σ : MulAut Q) (h : ∀ s : Q, σ s * s⁻¹ ∈ Subgroup.center Q) : σ = 1 := by
-  let F : Subgroup Q :=
-    { carrier := {x | σ x = x}
-      mul_mem' := fun {a b} ha hb => by
-        change σ a = a at ha
-        change σ b = b at hb
-        change σ (a * b) = a * b
-        rw [map_mul, ha, hb]
-      one_mem' := map_one σ
-      inv_mem' := fun {a} ha => by
-        change σ a = a at ha
-        change σ a⁻¹ = a⁻¹
-        rw [map_inv, ha] }
-  have hF : commutator Q ≤ F := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    change σ ⁅a, b⁆ = ⁅a, b⁆
-    have hσ : ∀ x : Q, σ x = x * (σ x * x⁻¹) := fun x => by
-      have := Subgroup.mem_center_iff.1 (h x) x
-      rw [this]; group
-    rw [map_commutatorElement, hσ a, hσ b]
-    exact commutatorElement_mul_central (h a) (h b)
-  ext s
-  have : s ∈ F := hF (hQ ▸ Subgroup.mem_top s)
-  exact this
-
 theorem convAut_eq_one_iff (hL : commutator ↥L = ⊤) (y : Y) :
     convAut L y = 1 ↔ y ∈ Subgroup.centralizer (L : Set Y) := by
   constructor
   · intro h
     have h1 : (MulAut.conjNormal y : MulAut ↥L) = 1 := by
-      refine mulAut_eq_one_of_mul_inv_mem_center hL _ fun s => ?_
+      refine eq_one_of_mul_inv_mem_center hL _ fun s => ?_
       have h2 := congrArg (fun φ : MulAut (↥L ⧸ Subgroup.center ↥L) =>
         φ (s : ↥L ⧸ Subgroup.center ↥L)) h
       simp only [convAut_apply_mk, MulAut.one_apply] at h2
@@ -336,5 +309,28 @@ theorem fieldIndexOn_of_outPNice {C : (X : Type) → [Group X] → Prop}
     ha3 haN hout
 
 end Families
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.FieldIndex
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.FieldIndex
+open CFSG.AGLEmbedding
+open scoped commutatorElement
+
+public theorem mem_of_normalizes_coverSub {Y : Type} [Group Y] [Finite Y] {L P : Subgroup Y}
+    (hCP : CompParab L P) {K : Type} [Group K] (ρ : K →* ↥L) (hρs : Function.Surjective ρ)
+    {Q : Subgroup K} (hQ : Q = (P.subgroupOf L).comap ρ) {s : K}
+    (hs : ∀ x ∈ Q, s * x * s⁻¹ ∈ Q) : s ∈ Q := by
+  have hmemQ : ∀ x : K, x ∈ Q ↔ ((ρ x : ↥L) : Y) ∈ P := fun x => by
+    rw [hQ]; rfl
+  have hN : ((ρ s : ↥L) : Y) ∈ Subgroup.normalizer (P : Set Y) := by
+    refine Subgroup.mem_normalizer_fintype fun p hp => ?_
+    obtain ⟨x, hx⟩ := hρs ⟨p, hCP.parab.1 hp⟩
+    have hxQ : x ∈ Q := (hmemQ x).2 (by rw [hx]; exact hp)
+    have h1 := (hmemQ _).1 (hs x hxQ)
+    simpa [map_mul, map_inv, hx] using h1
+  exact (hmemQ s).2 (CFSG.HardMathSupport.Curtis.UnitaryLevi.mem_of_mem_normalizer_of_isParabolicTwo
+    hCP.parab (ρ s).2 hN)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.FieldIndex

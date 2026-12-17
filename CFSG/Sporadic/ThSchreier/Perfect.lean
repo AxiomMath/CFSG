@@ -7,6 +7,8 @@ public import CFSG.Sporadic.Th.Max3.Packet
 public import CFSG.Sporadic.Th.Max3.Quotient
 public import CFSG.Sporadic.ThSchreier.PerfectBase
 public import CFSG.Sporadic.ThSchreier.RigidityBase
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,7 +20,7 @@ open scoped commutatorElement
 theorem isPerfect_MQ :
     Group.IsPerfect AltQuot.MQ := by
   have := AltQuot.isSimpleGroup_MQ
-  refine isPerfect_of_isSimpleGroup ⟨kappa.symm ⟨aPerm, aPerm_mem⟩, kappa.symm ⟨bPerm, bPerm_mem⟩,
+  refine Fi24I301Cover.isPerfect_of_isSimpleGroup ⟨kappa.symm ⟨aPerm, aPerm_mem⟩, kappa.symm ⟨bPerm, bPerm_mem⟩,
     fun h => aPerm_mul_bPerm_ne ?_⟩
   have := congrArg (fun g => ((kappa g : alternatingGroup (Fin 9)) : Equiv.Perm (Fin 9))) h
   simpa using this

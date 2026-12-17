@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.O62Normalizer
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,7 +24,7 @@ private lemma mem_orthogonalGroup_of_maps_to {g : V ≃ₗ[ZMod 2] V}
   refine TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => ?_
   by_cases hv : v = 0
   · simp [hv]
-  · rcases zmod2_eq_zero_or_eq_one (Q v) with h | h
+  · rcases zmod2_cases (Q v) with h | h
     · rw [h]; exact hS v hv h
     · rw [h]; exact hN v h
 
@@ -80,13 +81,13 @@ private lemma false_of_map_add_eq_one (P P' : HypPair Q) (hPP' : P.Orth P')
     intro w hw hPew
     have hm := QuadraticMap.map_add f P.e w
     rw [hf1 P.e P.e_ne_zero, hf1 w hw, hf1 (P.e + w) hPew] at hm
-    rw [zmod2_add_self, zero_add] at hm
+    rw [two_add_self, zero_add] at hm
     exact hm.symm
   have hp₁ : polar f P.e P.f = 1 := key P.f P.f_ne_zero hPef
   have hp₂ : polar f P.e P'.e = 1 := key P'.e P'.e_ne_zero hPee
   have hp : polar f P.e (P.f + P'.e) = 1 := key (P.f + P'.e) hPfe hPefe
   rw [QuadraticMap.polar_add_right] at hp
-  rw [hp₁, hp₂, zmod2_add_self] at hp
+  rw [hp₁, hp₂, two_add_self] at hp
   exact zero_ne_one hp
 
 theorem mem_orthogonalGroup_of_normalizes_omegaGroup (hQ : Q.polarBilin.Nondegenerate)
@@ -122,13 +123,13 @@ theorem mem_orthogonalGroup_of_normalizes_omegaGroup (hQ : Q.polarBilin.Nondegen
     have hx0 : g⁻¹ y ≠ 0 := by
       intro h0
       exact hy (by simpa using congrArg g h0)
-    rcases zmod2_eq_zero_or_eq_one (Q (g⁻¹ y)) with h | h
+    rcases zmod2_cases (Q (g⁻¹ y)) with h | h
     · have h1 := hS (g⁻¹ y) hx0 h
       simpa [hc] using h1
     · have h1 := hN (g⁻¹ y) h
       simpa using h1
-  · rcases zmod2_eq_zero_or_eq_one cS with hS0 | hS1 <;>
-      rcases zmod2_eq_zero_or_eq_one cN with hN0 | hN1
+  · rcases zmod2_cases cS with hS0 | hS1 <;>
+      rcases zmod2_cases cN with hN0 | hN1
     · exfalso
       exact absurd (hS0.trans hN0.symm) hc
     · exact mem_orthogonalGroup_of_maps_to
@@ -136,7 +137,7 @@ theorem mem_orthogonalGroup_of_normalizes_omegaGroup (hQ : Q.polarBilin.Nondegen
         (fun n hn => by rw [hN n hn, hN1])
     · exfalso
       refine false_of_map_add_eq_one (g := g) P₁ P₂ h₁₂ fun v hv => ?_
-      rcases zmod2_eq_zero_or_eq_one (Q v) with h | h
+      rcases zmod2_cases (Q v) with h | h
       · rw [hS v hv h, hS1, h]; simp
       · rw [hN v h, hN0, h]; simp
     · exfalso

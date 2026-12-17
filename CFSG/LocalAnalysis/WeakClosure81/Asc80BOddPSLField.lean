@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalSL
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.RankBoundField
 public import CFSG.LieType.SeitzGeneration.QuasiHigh2Linear
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.StdBasis
 
 public section
 
@@ -13,51 +16,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81.PSLOuter
 open Subgroup Matrix CFSG.Open CFSG.GroupTheory CFSG.LieType.Seitz CFSG.LieType.SeitzGeneration
   CFSG.LieType.SeitzGeneration.QuasiHigh CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-private lemma exists_indep_of_not_scalar {K : Type*} [Field K] {n : ℕ}
-    {A : Matrix (Fin n) (Fin n) K} (hA : ∀ d : K, A ≠ d • 1) :
-    ∃ v : Fin n → K, LinearIndependent K ![v, A *ᵥ v] := by
-  by_contra h
-  push Not at h
-  obtain ⟨a, ha⟩ := LinearMap.exists_eq_smul_id_of_forall_notLinearIndependent
-    (f := A.mulVecLin) h
-  apply hA a
-  apply Matrix.ext_of_mulVec_single
-  intro i
-  have hx := DFunLike.congr_fun ha (Pi.single i 1)
-  have hx' : A *ᵥ Pi.single i (1 : K) = a • Pi.single i 1 := by
-    simpa [Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec] using hx
-  rw [hx']
-  ext j
-  by_cases h : i = j <;> simp [Matrix.col, Matrix.smul_apply, h]
-
-private lemma pair_span_lt_top {K : Type*} [Field K] {n : ℕ} (hn : 3 ≤ n) (v u : Fin n → K) :
-    Submodule.span K ({v, u} : Set (Fin n → K)) < ⊤ := by
-  classical
-  have h := finrank_span_finset_le_card (R := K) ({v, u} : Finset (Fin n → K))
-  have hcard : ({v, u} : Finset (Fin n → K)).card ≤ 2 := by
-    simpa using Finset.card_insert_le v ({u} : Finset (Fin n → K))
-  have hle : Set.finrank K ({v, u} : Set (Fin n → K)) ≤ 2 := by
-    rw [← Finset.coe_pair]
-    exact le_trans h hcard
-  rw [lt_top_iff_ne_top]
-  intro htop
-  have h2 : Module.finrank K (⊤ : Submodule K (Fin n → K)) ≤ 2 := htop ▸ hle
-  rw [finrank_top K (Fin n → K), Module.finrank_fin_fun] at h2
-  omega
-
-private lemma functional_dotProduct {K : Type*} [Field K] {n : ℕ}
-    (f : (Fin n → K) →ₗ[K] K) (x ψ : Fin n → K)
-    (hψ : ∀ j, ψ j = f (Pi.single j 1)) : f x = ψ ⬝ᵥ x := by
-  rw [LinearMap.pi_apply_eq_sum_univ f x]
-  simp only [dotProduct, smul_eq_mul]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [show (fun j => if i = j then (1 : K) else 0) = Pi.single i 1 from by
-    funext j
-    rw [Pi.single_apply]
-    exact if_congr eq_comm rfl rfl]
-  rw [← hψ i]
-  exact mul_comm _ _
 
 theorem exists_sq_zero_commute_of_sq_scalar {k : Type*} [Field k] {n : ℕ} (hn : 3 ≤ n)
     {A : Matrix (Fin n) (Fin n) k} {μ : k} (hA2 : A * A = μ • 1) (hA : ∀ c : k, A ≠ c • 1) :
@@ -151,7 +109,7 @@ theorem exists_unipotent_isometry {k : Type*} [Field k] [Finite k] (hk : ringCha
         _ = B y x := (hBapp y x).symm
     have hBnd : B.Nondegenerate :=
       Matrix.nondegenerate_toBilin'_iff.mpr
-        (Matrix.nondegenerate_of_det_ne_zero hΦ.ne_zero)
+        (Matrix.Nondegenerate.of_det_ne_zero hΦ.ne_zero)
     let Q : QuadraticForm k (Fin n → k) := B.toQuadraticMap
     have hQnd : Q.polarBilin.Nondegenerate := by
       refine ⟨fun x hx => ?_, fun y hy => ?_⟩
@@ -196,7 +154,7 @@ theorem exists_unipotent_isometry {k : Type*} [Field k] [Finite k] (hk : ringCha
       push Not at h
       exact hBu_ne (LinearMap.ext h)
     have hspan : Submodule.span k ({u, z} : Set (Fin n → k)) < ⊤ := pair_span_lt_top hn u z
-    obtain ⟨y, -, hy⟩ := _root_.IsConcreteLE.exists_of_lt hspan
+    obtain ⟨y, -, hy⟩ := _root_.exists_mem_notMem_of_lt hspan
     let w : Fin n → k := y - (B u y / B u z) • z
     have hBuw : B u w = 0 := by
       simp only [w, map_sub, map_smul]
@@ -443,38 +401,6 @@ theorem seitzHyperGamma_two_of_planeGen_modelAut {K : Type} [Group K] [Finite K]
   rw [← planeGen_iff_seitzHyperGamma Nat.prime_two (by rw [h4]; norm_num)]
   rw [hcongr] at h
   rwa [planeGen_map_congr ψ E] at h
-
-private lemma det_one_add_eq_one_of_cube_zero {K : Type*} [Field K] [Finite K] {n : ℕ}
-    [Nonempty (Fin n)] (hK : ringChar K ≠ 2) {N : Matrix (Fin n) (Fin n) K} (hN : N ^ 3 = 0) :
-    (1 + N).det = 1 := by
-  classical
-  let ℓ := ringChar K
-  have hℓ : ℓ.Prime := CharP.char_is_prime K ℓ
-  have : Fact ℓ.Prime := ⟨hℓ⟩
-  have : CharP K ℓ := ringChar.charP K
-  have : CharP (Matrix (Fin n) (Fin n) K) ℓ :=
-    charP_of_injective_algebraMap (algebraMap K (Matrix (Fin n) (Fin n) K)).injective ℓ
-  have hℓ2 : ℓ ≠ 2 := hK
-  have hℓ3 : 3 ≤ ℓ := by
-    have h2 := hℓ.two_le
-    omega
-  have hNℓ : N ^ ℓ = 0 := by
-    obtain ⟨k, hk⟩ : ∃ k, ℓ = 3 + k := ⟨ℓ - 3, by omega⟩
-    rw [hk, pow_add, hN, Matrix.zero_mul]
-  have hXℓ : (1 + N) ^ ℓ = 1 := by
-    rw [add_pow_char_of_commute ℓ (Commute.one_left N), hNℓ, add_zero, one_pow]
-  have hdetpow : (1 + N).det ^ ℓ = 1 := by
-    rw [← Matrix.det_pow, hXℓ, Matrix.det_one]
-  have hzero : ((1 + N).det - 1) ^ ℓ = 0 := by
-    rw [sub_pow_char_of_commute ℓ (Commute.one_right _), hdetpow, one_pow, sub_self]
-  have hsub : (1 + N).det - 1 = 0 := (pow_eq_zero_iff (by omega : ℓ ≠ 0)).mp hzero
-  exact sub_eq_zero.mp hsub
-
-private lemma matrix_scalar_eq_smul_one {K : Type*} [Semiring K] {m : Type*}
-    [Fintype m] [DecidableEq m] (a : K) :
-    Matrix.scalar m a = a • (1 : Matrix m m K) := by
-  ext i j
-  by_cases h : i = j <;> simp [Matrix.scalar_apply, h]
 
 theorem planeGen_of_fixed_unipotent {F : Type} [Field F] [Finite F] {n : ℕ}
     (hF : ringChar F ≠ 2) {E : Subgroup (MulAut (projectiveSL n F))} (hE : IsElemAbelian 2 E)

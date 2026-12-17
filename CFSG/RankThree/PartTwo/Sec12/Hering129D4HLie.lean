@@ -84,7 +84,7 @@ theorem le_innerSub_of_d4 [Yh.Normal] (hD : HessData Yh Bh xh bh ch)
   have h3 := QuotientGroup.eq.mp h2
   rw [hθ, Subgroup.mem_bot, inv_mul_eq_one] at h3
   have h4 : ((Sec4.compAction Yh ⟨β, hx⟩ u : ↥Yh) : P) = β * (u : P) * β⁻¹ :=
-    Sec4.normalizerMonoidHom_apply_coe hx u
+    StandardType.GGRootNorm.coe_normalizerMonoidHom hx u
   rw [← h4, ← h3]
 
 theorem exists_act_of_d4 [Yh.Normal] (hD : HessData Yh Bh xh bh ch)

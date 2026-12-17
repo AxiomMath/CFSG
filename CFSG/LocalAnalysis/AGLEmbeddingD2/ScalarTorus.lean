@@ -2,6 +2,7 @@ module
 
 public import Mathlib.FieldTheory.Finite.GaloisField
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoTorusFacts
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -10,10 +11,6 @@ namespace CFSG.AGLEmbeddingD2
 open CFSG.AGLEmbedding
 
 section Arith
-
-private theorem sq_sub_one_eq {p : ℕ} (hp : 1 ≤ p) : p ^ 2 - 1 = (p + 1) * (p - 1) := by
-  zify [Nat.one_le_pow 2 p hp, hp]
-  ring
 
 private theorem sq_pow_half_eq {p : ℕ} {K : Type*} [Monoid K] (hp : Odd p) (x : K) :
     (x ^ 2) ^ ((p + 1) / 2) = x ^ (p + 1) := by
@@ -51,7 +48,7 @@ theorem orderOf_sq_pow_half (hp2 : p ≠ 2) (hμ : orderOf μ = p ^ 2 - 1) :
   have key : ∀ n : ℕ, (((μ : GaloisField p 2) ^ 2) ^ ((p + 1) / 2)) ^ n = 1 ↔ p - 1 ∣ n := by
     intro n
     rw [sq_pow_half_eq (hp.odd_of_ne_two hp2), ← pow_mul, coe_pow_eq_one_iff hμ,
-      sq_sub_one_eq hp.pos, mul_comm (p + 1) n, mul_comm (p + 1) (p - 1)]
+      sq_sub_one_eq_3a hp.pos, mul_comm (p + 1) n, mul_comm (p + 1) (p - 1)]
     exact Nat.mul_dvd_mul_iff_right (Nat.succ_pos p)
   exact Nat.dvd_antisymm (orderOf_dvd_of_pow_eq_one ((key _).mpr dvd_rfl))
     ((key _).mp (pow_orderOf_eq_one _))
@@ -68,7 +65,7 @@ theorem sq_pow_notMem_bot (hp2 : p ≠ 2) (hμ : orderOf μ = p ^ 2 - 1) {k : �
   have h1 : (((μ : GaloisField p 2) ^ 2) ^ k) ^ (p - 1) = 1 := by
     refine mul_right_cancel₀ hx0 ?_
     rw [← pow_succ, Nat.sub_add_cancel hp.pos, hmem, one_mul]
-  rw [← pow_mul, ← pow_mul, coe_pow_eq_one_iff hμ, sq_sub_one_eq hp.pos] at h1
+  rw [← pow_mul, ← pow_mul, coe_pow_eq_one_iff hμ, sq_sub_one_eq_3a hp.pos] at h1
   have h2 : p + 1 ∣ 2 * k :=
     Nat.dvd_of_mul_dvd_mul_right (Nat.sub_pos_of_lt hp.one_lt)
       (by simpa only [mul_comm k, mul_assoc] using h1)

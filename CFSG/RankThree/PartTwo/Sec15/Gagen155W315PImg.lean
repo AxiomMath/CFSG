@@ -16,7 +16,7 @@ variable {G : Type} [Group G] [Finite G]
 namespace Proof155P
 
 omit [Finite G] in
-private theorem le_pPrimeCoreOf_of_img148_eq_bot {A M X : Subgroup G} [(ker148 A M).Normal]
+public theorem le_pPrimeCoreOf_of_img148_eq_bot {A M X : Subgroup G} [(ker148 A M).Normal]
     (hXM : X ≤ M) (h : img148 A M X = ⊥) : X ≤ pPrimeCoreOf 3 M := by
   have hle : X.subgroupOf (M ⊔ A) ≤ (QuotientGroup.mk' (ker148 A M)).ker := by
     rw [← Subgroup.map_eq_bot_iff]

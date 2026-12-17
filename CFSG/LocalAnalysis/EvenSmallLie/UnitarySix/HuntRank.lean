@@ -88,7 +88,7 @@ theorem rep_tabY : Rep 22 tabY m22gA := by
   exact h ⟨i, hi⟩
 
 theorem sigmaPerm_sq : sigmaPerm * sigmaPerm = 1 :=
-  Equiv.ext fun i => phi_facts.2.2.1 i
+  Equiv.ext fun i => CertificateChecks.Batch2039.phi_facts_0.2.2.1 i
 
 theorem tau0_sq : tau0 * tau0 = 1 := by
   have hs : ∀ x : Fin 22, sigmaPerm x = sigmaFun x := fun _ => rfl
@@ -442,7 +442,7 @@ theorem card_mul_card_fixed_le_outer
     (hsq : ∀ x ∈ X, x * x = 1) (hout : ¬ X ≤ M22) :
     Nat.card X * Nat.card {v : toddModule // ∀ x (hx : x ∈ X), toddAct (hX hx) v = v} ≤
       2 ^ 8 := by
-  obtain ⟨x, hxX, hxM⟩ := IsConcreteLE.not_le_iff_exists.1 hout
+  obtain ⟨x, hxX, hxM⟩ := not_le_iff_exists_mem_notMem.1 hout
   obtain ⟨g, hg, hgx⟩ := outer_conj (hX hxX) hxM (hsq x hxX)
   have hX' : X.map (MulAut.conj g).toMonoidHom ≤ hexadAut := by
     rintro _ ⟨y, hy, rfl⟩

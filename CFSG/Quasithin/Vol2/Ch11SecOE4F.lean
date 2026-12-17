@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecOE4E
 public import CFSG.Quasithin.Vol2.GoldschmidtCor332
 public import CFSG.Quasithin.Vol2.Ch3Sec1Thm318
 public import CFSG.Quasithin.EmptyFaithfulMultiple.L3213Aut
+import CFSG.Shared.Quasithin.Vol2.Ch3Sec1Defs
 
 public section
 
@@ -26,7 +27,7 @@ theorem ne_five_of_homocyclic {Q : Type} [Group Q] [Finite Q] {L : Subgroup Q}
       (Multiplicative (ZMod (p ^ e)) × Multiplicative (ZMod (p ^ e)))) : p ≠ 5 := by
   rintro rfl
   have h5 : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hPe := CFSG.LieType.SteinbergBR.pCore_map_equiv 5 eL
+  have hPe := pCore_map_iso 5 eL
   let φ' : ↥(CFSG.pCore 5 ↥L) ≃*
       (Multiplicative (ZMod (5 ^ e)) × Multiplicative (ZMod (5 ^ e))) :=
     ((MulEquiv.subgroupCongr hPe).symm.trans
@@ -130,7 +131,7 @@ theorem autOn_vIP_facts {T D : Subgroup G} {p e : ℕ} (h : HomData T D p e) :
       Subtype.ext (by simpa using congrArg Subtype.val hk)
     have htX : conjAct V ⟨t, hTVN ht⟩ ∈ normalizer (autOn X V : Set (MulAut V)) :=
       hXbN ⟨⟨t, hTVN ht⟩, mem_subgroupOf.mpr (le_sup_right (a := X) ht), rfl⟩
-    obtain ⟨x', hx', hxe⟩ := A4.exists_pow_mul_eq
+    obtain ⟨x', hx', hxe⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow
       (⟨⟨x, hXVN hx⟩, mem_subgroupOf.mpr hx, rfl⟩ : conjAct V ⟨x, hXVN hx⟩ ∈ autOn X V)
       htX (2 ^ k)
     refine ⟨k, ?_⟩
@@ -217,10 +218,10 @@ theorem lemma3_2_14HomocyclicConsumed_of
       exact (Subgroup.mem_closure.mp h1) _ (fun c hc => hc.1)
     obtain ⟨r, hr, hrI⟩ := exists_mem_iP_of_mem_pCore hp hxP
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hr
-    have h2 : (r : G)⁻¹ * x ∈ pCoreOf 2 D := (H13.NQBlock.mem_pCore_iff_mem_pCoreOf _).mp hr
+    have h2 : (r : G)⁻¹ * x ∈ pCoreOf 2 D := (szN4_mem_pCore_iff _).mp hr
     have e' : x = (r : G) * ((r : G)⁻¹ * x) := by group
     rw [e']
-    exact mul_mem (mem_sup_left hrI) (mem_sup_right (hO2DT h2))
+    exact mul_mem (Subgroup.mem_sup_left hrI) (Subgroup.mem_sup_right (hO2DT h2))
   have hITM : iP D p ⊔ T ≤ normalizer (D : Set G) := sup_le ((iP_le D p).trans le_normalizer) hTD
   have hU : IsUniqueM (iP D p ⊔ T) (normalizer (D : Set G)) :=
     ⟨⟨hUX.1, hITM⟩, fun M' hM' => hUX.2.2 M' hM'.1 (hXIT.trans hM'.2)⟩

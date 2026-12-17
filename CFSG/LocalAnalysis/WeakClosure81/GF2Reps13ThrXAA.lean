@@ -19,13 +19,6 @@ open scoped commutatorElement
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private theorem w16g_stableUnder_bot {X : Subgroup (MulAut W)} :
-    StableUnder X (⊥ : Subgroup W) := by
-  intro x hx u hu
-  rw [Subgroup.mem_bot] at hu ⊢
-  rw [hu, map_one]
-
-omit [Finite W] in
 theorem w16g_le_s13IsoSum_self {X : Subgroup (MulAut W)} {U₀ : Subgroup W}
     (hU₀ : IsIrrOn X U₀ ⊥) : U₀ ≤ s13IsoSum X U₀ := by
   unfold s13IsoSum
@@ -85,23 +78,7 @@ theorem w16g_irr_le_commSub (hW : ∀ w : W, w * w = 1) {X : Subgroup (MulAut W)
   calc V = commSub V X := hVcomm.symm
     _ ≤ commSub ⊤ X := commSub_mono le_top le_rfl
 
-private theorem w16g_exists_irrOn_le_of_stable {X : Subgroup (MulAut W)} {C A : Subgroup W}
-    (hCA : C < A) (hA : StableUnder X A) (hC : StableUnder X C) :
-    ∃ J : Subgroup W, J ≤ A ∧ IsIrrOn X J C := by
-  classical
-  have hex : ∃ n, ∃ J : Subgroup W, J ≤ A ∧ C < J ∧ StableUnder X J ∧ Nat.card J = n :=
-    ⟨_, A, le_rfl, hCA, hA, rfl⟩
-  obtain ⟨J, hJA, hCJ, hJs, hJn⟩ := Nat.find_spec hex
-  refine ⟨J, hJA, hCJ, hJs, hC, fun J' hJ's hCJ' hJ'J => ?_⟩
-  by_cases h : J' = C
-  · exact Or.inl h
-  · right
-    have hlt : C < J' := lt_of_le_of_ne hCJ' (Ne.symm h)
-    have hmin := Nat.find_min' hex ⟨J', hJ'J.trans hJA, hlt, hJ's, rfl⟩
-    rw [← hJn] at hmin
-    exact Subgroup.eq_of_le_of_card_ge hJ'J hmin
-
-private theorem w16g_exists_secIsoOn_of_le_s13IsoSum (hW : ∀ w : W, w * w = 1)
+public theorem w16g_exists_secIsoOn_of_le_s13IsoSum (hW : ∀ w : W, w * w = 1)
     {X : Subgroup (MulAut W)} {U₀ V : Subgroup W} (hV : IsIrrOn X V ⊥)
     (hle : V ≤ s13IsoSum X U₀) : SecIsoOn X V ⊥ U₀ ⊥ := by
   classical
@@ -137,8 +114,8 @@ theorem w16g_inf_fixV_zpowers_eq_bot (hW : ∀ w : W, w * w = 1)
     rw [show y * x ^ n * y⁻¹ = (y * x * y⁻¹) ^ n from (conj_zpow).symm, hyx]
   have hKstab : StableUnder X (s13IsoSum X U₀ ⊓ fixV (Subgroup.zpowers x)) :=
     stableUnder_inf (w16g_s13IsoSum_stable X U₀) (stableUnder_fixV hnorm)
-  obtain ⟨J, hJK, hJirr⟩ := w16g_exists_irrOn_le_of_stable (X := X)
-    (C := ⊥) (A := s13IsoSum X U₀ ⊓ fixV (Subgroup.zpowers x))
+  obtain ⟨J, hJK, hJirr⟩ := exists_isIrrOn_le (X := X)
+    (N := ⊥) (A := s13IsoSum X U₀ ⊓ fixV (Subgroup.zpowers x))
     (bot_lt_iff_ne_bot.mpr hne) hKstab w16g_stableUnder_bot
   have hsec : SecIsoOn X J ⊥ U₀ ⊥ :=
     w16g_exists_secIsoOn_of_le_s13IsoSum hW hJirr (hJK.trans inf_le_left)

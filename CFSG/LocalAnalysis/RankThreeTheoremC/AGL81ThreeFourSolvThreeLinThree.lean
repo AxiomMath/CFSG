@@ -14,6 +14,12 @@ import CFSG.LocalAnalysis.AGLEmbedding.CZeroSubnormalCommute
 import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionDatum
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -23,9 +29,6 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111 Sub
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.GH74.GLS.IVK.Proofs2.Lemma41dL3 (Heis heisEquivBar)
 open scoped commutatorElement
-
-theorem perm_three_commute_of_pow_three : ∀ a b : Equiv.Perm (Fin 3), a ^ 3 = 1 → b ^ 3 = 1 →
-    a * b = b * a := by decide
 
 section Generic
 
@@ -46,7 +49,7 @@ theorem card_inf_and_pow_three_of_linThree {q : TauCeti.PrimePower}
       projectiveSL 3 (GaloisField q.p q.exponent) :=
     (CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 2 q hv).trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 _)
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   obtain ⟨S, hS⟩ := exists_sylow_projUnitriangular (K := GaloisField q.p q.exponent) q.p
     (n := 3) (by norm_num)
   have hSp : IsPGroup 3 (projUnitriangular 3 (GaloisField q.p q.exponent)) := by
@@ -104,7 +107,7 @@ theorem commute_of_le_sup_of_symThree (σ : I₀ →* Y)
       intro g hg
       rw [← map_pow, ← QuotientGroup.mk_pow,
         (QuotientGroup.eq_one_iff _).mpr (cube_mem_pCore_two hb g hg), map_one]
-    have hcomm := perm_three_commute_of_pow_three _ _ (hc g₁ hg₁) (hc g₂ hg₂)
+    have hcomm := s3_comm _ _ (hc g₁ hg₁) (hc g₂ hg₂)
     have h1 : ((g₁ * g₂ * g₁⁻¹ * g₂⁻¹ : I₀) : I₀ ⧸ CFSG.pCore 2 I₀) = 1 := by
       apply f.injective
       rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
@@ -143,7 +146,7 @@ theorem threeFourSolvThreeLinThree_holds : ThreeFourSolvThreeLinThree := by
   have := hK
   set C := centralizer (K : Set Y) with hCdef
   have : C.Normal := by rw [hCdef]; infer_instance
-  have hKC := CFSG.QuasithinUnique.RankOneRecog.inf_centralizer_eq_bot_of_center_eq_bot hZ
+  have hKC := inf_centralizer_eq_bot_of_center_eq_bot hZ
   have hrkC' : CFSG.Open.pRank 3 C ≤ 1 := by
     rwa [CFSG.SectionRank.pRank_coe_eq_openPRank] at hrkC
   have hσC : (CFSG.pCore 2 I₀).map σ ≤ C := (map_pCore_two_le_pCoreOf σ hσs).trans hO2
@@ -260,7 +263,7 @@ theorem threeFourSolvThreeLinThree_holds : ThreeFourSolvThreeLinThree := by
   have hHV : H ≤ normalizer (V : Set Y) := inf_le_right.trans hY₀V
   have hJp : IsPGroup 3 J := by
     rw [hJeq]
-    exact isPGroup_zpowers_of_pow_eq_one (n := 1) (by rwa [pow_one])
+    exact AGLEmbedding.isPGroup_zpowers_of_pow_eq_one (k := 1) (by rwa [pow_one])
   have hJV : J ≤ V := by
     have h1 := CFSG.AGLEmbedding.SubnormalCommute.le_pCoreOf_of_isSubnormal
       (isSubnormal_oUpperTwo_map σ hσs) hJp
@@ -270,7 +273,7 @@ theorem threeFourSolvThreeLinThree_holds : ThreeFourSolvThreeLinThree := by
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 3 Y₀).to_le inf_le_left))
     exact (mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 3 Y₀ hh.2) x).mp
       hx.1
-  obtain ⟨T₀, hT₀⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T₀, hT₀⟩ := exists_sylow_inf_normal R K
   have hTH : T ≤ H := le_inf inf_le_right hTY
   have hTmax : ∀ A : Subgroup Y, A ≤ K → IsPGroup 3 A → T ≤ A → A ≤ T := by
     intro A hAK hAp hTA

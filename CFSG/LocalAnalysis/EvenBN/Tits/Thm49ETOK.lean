@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.EvenBN.Thm49ETOKSound
 public import CFSG.LocalAnalysis.EvenBN.Tits.Thm49EF6K
 public import CFSG.LocalAnalysis.EvenBN.Tits.Thm49ETOBasic
 public import CFSG.LocalAnalysis.EvenBN.Tits.Thm49ETOMList
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -108,7 +110,7 @@ theorem tprepD (hW : TOOK W P Q) :
     ∀ j < 2, PR (W.D j) (titsDGen j) :=
   fun j hj => prep_of_rep (by
     rw [← hW.bindD j hj, ← titsDerived_perm hj]
-    exact rep_of_allPermsOK titsChains_check.2.2.2.2.2.2.1 (by rw [titsDerivedArrs_size]; omega))
+    exact rep_of_allPermsOK Certificates.certificate2264.2.2.2.2.2.2.1 (by rw [titsDerivedArrs_size]; omega))
 
 theorem tprepDI (hW : TOOK W P Q) :
     ∀ j < 2, PR (W.DI j) (titsDGen j)⁻¹ :=
@@ -159,7 +161,7 @@ theorem tprepBase (hW : TOOK W P Q)
     {b : Nat} (hb : b < 3) : PR (pick3 W.Z P.zp P.l1 b) (baseG W b) := by
   have G := genSpec_of hW.gen
   unfold pick3 baseG
-  rw [CFSG.KS.Raw.Orb.nIf_eq, CFSG.KS.Raw.Orb.nIf_eq]
+  rw [KC.SlpM.chk_nIf, KC.SlpM.chk_nIf]
   rcases b with _ | _ | _ | b
   · simpa using tprepZ hW
   · simp only [ite_eq_right (show ¬ (Nat.beq 1 0 = true) by decide), Nat.beq_refl, ite_true,
@@ -177,14 +179,14 @@ theorem tprepBase (hW : TOOK W P Q)
 theorem lw_letters (hW : TOOK W P Q) {i : Nat} (hi : i < 91) : lettersK 2 (W.lw.getD i []) = true := by
   have G := genSpec_of hW.gen
   apply G.lw
-  rw [getD_eq_idx (by rw [G.lenlw]; exact hi)]
+  rw [KC.U6Three.getD_lt (by rw [G.lenlw]; exact hi)]
   exact List.getElem_mem _
 
 theorem lamK_eq (hW : TOOK W P Q)
     {i : Nat} (hi : i < 92) (x : Fin 1755) : lamK W P i x = (lamG W i x : Nat) := by
   have G := genSpec_of hW.gen
   unfold lamK lamG
-  rw [CFSG.KS.Raw.Orb.nIf_eq]
+  rw [KC.SlpM.chk_nIf]
   by_cases h0 : i = 0
   · subst h0
     simp
@@ -334,7 +336,7 @@ theorem lamG_facts (LF : LabFacts)
   have hfix : titsZ (labD W i 0) = labD W i 0 := by
     have hmem : W.fz.getD (i - 1) 0 ∈ W.fz := by
       have G := genSpec_of hW.gen
-      rw [getD_eq_idx (by rw [G.lenfz]; omega)]
+      rw [KC.U6Three.getD_lt (by rw [G.lenfz]; omega)]
       exact List.getElem_mem _
     rw [← hD0] at hmem
     exact ((fz_facts hW).2.2 _).1 hmem
@@ -356,7 +358,7 @@ theorem mE_mem (LF : LabFacts)
   by_cases h0 : i = 0
   · subst h0
     rw [mE_zero]
-    exact ⟨Or.inl rfl, tau_mem_GammaH⟩
+    exact ⟨Or.inl rfl, tauH_mem_gamma⟩
   · obtain ⟨hD, -, hl⟩ := labD_spec hW (by omega) hi
     obtain ⟨-, hc, -⟩ := lamG_facts LF hW hi
     exact tau_inA_mem ⟨labD W i, hD, hl.symm⟩ hc
@@ -386,7 +388,7 @@ theorem mE_complete (LF : LabFacts)
     refine ⟨k + 1, by omega, ?_⟩
     unfold mE
     rw [hl, (LF.conj_iff hD hd).2 (Fin.ext (by
-      rw [hD0, show k + 1 - 1 = k from rfl, getD_eq_idx hk, hkv]))]
+      rw [hD0, show k + 1 - 1 = k from rfl, KC.U6Three.getD_lt hk, hkv]))]
 
 structure TabSpec (W : TOW) (P : MPerms) : Prop where
   s1 : W.s1 < 1755
@@ -455,7 +457,7 @@ theorem fz_getD_lt (hW : TOOK W P Q)
     {k : Nat} (hk : k < 91) : W.fz.getD k 0 < 1755 := by
   have G := genSpec_of hW.gen
   apply (fz_facts hW).2.1
-  rw [getD_eq_idx (by rw [G.lenfz]; exact hk)]
+  rw [KC.U6Three.getD_lt (by rw [G.lenfz]; exact hk)]
   exact List.getElem_mem _
 
 theorem mE_mt (LF : LabFacts)
@@ -469,13 +471,13 @@ theorem mE_mt (LF : LabFacts)
     ext <;> simp [tauH]
   rw [T.mt i hi m hm]
   unfold mactK
-  rw [CFSG.KS.Raw.Orb.nIf_eq]
+  rw [KC.SlpM.chk_nIf]
   by_cases h0 : i = 0
   · subst h0
     rw [ite_eq_left (Nat.beq_refl 0)]
     refine ⟨hm, ?_⟩
     rw [mE_zero, htc, mul_assoc, htt, mul_one]
-  rw [ite_eq_right (by rw [Nat.beq_eq]; exact h0), CFSG.KS.Raw.Orb.nIf_eq]
+  rw [ite_eq_right (by rw [Nat.beq_eq]; exact h0), KC.SlpM.chk_nIf]
   obtain ⟨-, -, hii⟩ := lamG_facts LF hW hi
   by_cases hm0 : m = 0
   · subst hm0
@@ -496,13 +498,13 @@ theorem mE_mt (LF : LabFacts)
     have hz0 : titsZ ⟨W.fz.getD (m - 1) 0, hy⟩ = ⟨W.fz.getD (m - 1) 0, hy⟩ := by
       apply ((fz_facts hW).2.2 _).1
       change W.fz.getD (m - 1) 0 ∈ W.fz
-      rw [getD_eq_idx (by rw [G.lenfz]; omega)]
+      rw [KC.U6Three.getD_lt (by rw [G.lenfz]; omega)]
       exact List.getElem_mem _
     rw [hydef, ← Equiv.Perm.mul_apply, ← hcz, Equiv.Perm.mul_apply, hz0]
   obtain ⟨k, hk, hkv⟩ := List.mem_iff_getElem.1 (((fz_facts hW).2.2 y).2 hyfix)
   have hk' : k < 91 := by rw [← G.lenfz]; exact hk
   have hidx : tg 7 (fzIdx W.fz) (lamK W P i (W.fz.getD (m - 1) 0)) = k + 1 := by
-    rw [lamK_eq hW hi ⟨_, hy⟩, ← hydef, ← hkv, ← getD_eq_idx hk]
+    rw [lamK_eq hW hi ⟨_, hy⟩, ← hydef, ← hkv, ← KC.U6Three.getD_lt hk]
     exact tg_fzIdx (fz_facts hW).1 (by rw [G.lenfz]; norm_num) hk
   rw [hidx]
   refine ⟨by omega, ?_⟩
@@ -518,7 +520,7 @@ theorem mE_mt (LF : LabFacts)
     refine (LF.conj_iff hDk (mul_mem hDi hDm)).2 (Fin.ext ?_)
     rw [hDk0, Equiv.Perm.mul_apply]
     have : labD W m 0 = ⟨W.fz.getD (m - 1) 0, hy⟩ := Fin.ext hDm0
-    rw [this, ← hydef, ← hkv, show k + 1 - 1 = k from rfl, getD_eq_idx hk]
+    rw [this, ← hydef, ← hkv, show k + 1 - 1 = k from rfl, KC.U6Three.getD_lt hk]
   unfold mE
   rw [hl]
   refine Prod.ext ?_ ?_
@@ -740,18 +742,18 @@ theorem rgK_spec (hW : TOOK W P Q)
     exact ap_eq hh1 x
   · refine ⟨by simp [RgK, bitOf, bitR, inA]; rfl, fun x => ?_⟩
     simp only [KPerms.R, pick4, RgK, inA]
-    simp only [CFSG.KS.Raw.Orb.nIf_eq, Nat.beq_eq]
+    simp only [KC.SlpM.chk_nIf, Nat.beq_eq]
     simp only [show (1 : Nat) ≠ 0 by decide, ite_false, ite_true]
     exact ap_eq hh2 x
   · refine ⟨by simp [RgK, bitOf, bitR, inA]; rfl, fun x => ?_⟩
     simp only [KPerms.R, pick4, RgK, inA]
-    simp only [CFSG.KS.Raw.Orb.nIf_eq, Nat.beq_eq]
+    simp only [KC.SlpM.chk_nIf, Nat.beq_eq]
     simp only [show (2 : Nat) ≠ 0 by decide, show (2 : Nat) ≠ 1 by decide, ite_false, ite_true]
     rw [K.lbb x x.2, lamK_eq hW K.b x, K.la _ (lamG W W.b x).2,
       lamK_eq hW K.a ⟨_, (lamG W W.b x).2⟩, Equiv.Perm.mul_apply]
   · refine ⟨by simp [RgK, bitOf, bitR, tauH], fun x => ?_⟩
     simp only [KPerms.R, pick4, RgK, tauH]
-    simp only [CFSG.KS.Raw.Orb.nIf_eq, Nat.beq_eq]
+    simp only [KC.SlpM.chk_nIf, Nat.beq_eq]
     simp
   · omega
 
@@ -790,10 +792,10 @@ theorem fuel_spec (hW : TOOK W P Q) :
       refine ⟨?_, fun x => ?_⟩
       · change Bool.rec (motive := fun _ => Nat) (Nat.xor (bitF W k (parK W c)) (bitR (genK W c)))
           0 (Nat.beq c 0) = _
-        rw [CFSG.KS.Raw.Orb.nIf_eq, ite_eq_right (by rw [Nat.beq_eq]; exact h0), ih1, ← hb, bitOf_mul]
+        rw [KC.SlpM.chk_nIf, ite_eq_right (by rw [Nat.beq_eq]; exact h0), ih1, ← hb, bitOf_mul]
       · change Bool.rec (motive := fun _ => Nat) (kptF W Q.R k (parK W c) (Q.R (genK W c) x))
           x (Nat.beq c 0) = _
-        rw [CFSG.KS.Raw.Orb.nIf_eq, ite_eq_right (by rw [Nat.beq_eq]; exact h0), hR x,
+        rw [KC.SlpM.chk_nIf, ite_eq_right (by rw [Nat.beq_eq]; exact h0), hR x,
           show (((RgK W (genK W c)).2 x : Fin 1755) : Nat) = ((⟨_, ((RgK W (genK W c)).2 x).2⟩ :
             Fin 1755) : Nat) from rfl, ih2]
         rfl
@@ -1074,7 +1076,7 @@ theorem kap_mulF (LF : LabFacts)
       have e : mulF W (k + 1) a b = tg 9 W.T (4 * mulF W k a (parK W b) + genK W b) := by
         change Bool.rec (motive := fun _ => Nat) (tg 9 W.T (Nat.add (Nat.mul 4
           (mulF W k a (parK W b))) (genK W b))) a (Nat.beq b 0) = _
-        rw [CFSG.KS.Raw.Orb.nIf_eq, ite_eq_right (by rw [Nat.beq_eq]; exact h0)]
+        rw [KC.SlpM.chk_nIf, ite_eq_right (by rw [Nat.beq_eq]; exact h0)]
         rfl
       obtain ⟨t1, t2⟩ := kap_T LF hW hcard ih1 hg
       rw [e]
@@ -1115,7 +1117,7 @@ theorem kap_homF (LF : LabFacts)
       have e : homF W thr (k + 1) c = mulF W 16 (homF W thr k (parK W c)) (thr (genK W c)) := by
         change Bool.rec (motive := fun _ => Nat) (mulF W 16 (homF W thr k (parK W c))
           (thr (genK W c))) 0 (Nat.beq c 0) = _
-        rw [CFSG.KS.Raw.Orb.nIf_eq, ite_eq_right (by rw [Nat.beq_eq]; exact h0)]
+        rw [KC.SlpM.chk_nIf, ite_eq_right (by rw [Nat.beq_eq]; exact h0)]
       obtain ⟨m1, m2⟩ := kap_mulF LF hW hcard 16 _ _ ih1 t1 (reach_all K t1)
       rw [e]
       refine ⟨m1, ?_⟩
@@ -1176,10 +1178,10 @@ theorem rowR_spec (LF : LabFacts)
     intro H h hH hA hz h0
     unfold rowH
     rw [tg_rowK (fun m _ => by
-      rw [CFSG.KS.Raw.Orb.nIf_eq]
+      rw [KC.SlpM.chk_nIf]
       split_ifs
       · norm_num
-      · exact tg_lt 7 _ _) hm, CFSG.KS.Raw.Orb.nIf_eq]
+      · exact tg_lt 7 _ _) hm, KC.SlpM.chk_nIf]
     by_cases hm0 : m = 0
     · subst hm0
       rw [ite_eq_left (Nat.beq_refl 0), mE_zero]
@@ -1194,13 +1196,13 @@ theorem rowR_spec (LF : LabFacts)
         have hz0 : titsZ ⟨W.fz.getD (m - 1) 0, hy⟩ = ⟨W.fz.getD (m - 1) 0, hy⟩ := by
           apply ((fz_facts hW).2.2 _).1
           change W.fz.getD (m - 1) 0 ∈ W.fz
-          rw [getD_eq_idx (by rw [G.lenfz]; omega)]
+          rw [KC.U6Three.getD_lt (by rw [G.lenfz]; omega)]
           exact List.getElem_mem _
         rw [hydef, ← Equiv.Perm.mul_apply, ← hz, Equiv.Perm.mul_apply, hz0]
       obtain ⟨k, hk, hkv⟩ := List.mem_iff_getElem.1 (((fz_facts hW).2.2 y).2 hyfix)
       have hk' : k < 91 := by rw [← G.lenfz]; exact hk
       have hidx : tg 7 (fzIdx W.fz) (ap H (W.fz.getD (m - 1) 0)) = k + 1 := by
-        rw [ap_eq' hH hy, ← hydef, ← hkv, ← getD_eq_idx hk]
+        rw [ap_eq' hH hy, ← hydef, ← hkv, ← KC.U6Three.getD_lt hk]
         exact tg_fzIdx (fz_facts hW).1 (by rw [G.lenfz]; norm_num) hk
       rw [hidx]
       refine ⟨by omega, ?_⟩
@@ -1210,7 +1212,7 @@ theorem rowR_spec (LF : LabFacts)
         refine (LF.conj_iff hDk hgD).2 (Fin.ext ?_)
         rw [hDk0, hg0]
         have : labD W m 0 = ⟨W.fz.getD (m - 1) 0, hy⟩ := Fin.ext hDm0
-        rw [this, ← hydef, ← hkv, show k + 1 - 1 = k from rfl, getD_eq_idx hk]
+        rw [this, ← hydef, ← hkv, show k + 1 - 1 = k from rfl, KC.U6Three.getD_lt hk]
       unfold mE
       rw [hl]
       refine Prod.ext ?_ ?_
@@ -1542,14 +1544,14 @@ theorem toHat_of_k (LF : LabFacts)
   have hzG : inA titsZ ∈ GammaH := by
     have := hmG 1 (by norm_num)
     rw [hm1] at this
-    have h' := mul_mem (inv_mem tau_mem_GammaH) this
+    have h' := mul_mem (inv_mem tauH_mem_gamma) this
     rwa [inv_mul_cancel_left] at h'
   have hπ0 : π 0 = 1 := by
     apply mE_inj hW (hπlt 0 (by norm_num)) (by norm_num)
     rw [← hπs 0 (by norm_num), mE_zero, hm1, h0]
   have hπ1 : π 1 = 0 := by
     apply mE_inj hW (hπlt 1 (by norm_num)) (by norm_num)
-    rw [← hπs 1 (by norm_num), hm1, mE_zero, hs.mul _ tau_mem_GammaH _ hzG, h0, h1, mul_assoc]
+    rw [← hπs 1 (by norm_num), hm1, mE_zero, hs.mul _ tauH_mem_gamma _ hzG, h0, h1, mul_assoc]
     have : inA titsZ * inA titsZ = 1 := by
       simp only [inA, Prod.mk_mul_mk, mul_one]
       rw [titsZ_sq' hW]
@@ -1626,8 +1628,8 @@ theorem toHat_of_k (LF : LabFacts)
       · simp [tauH, inA]
       · simp [tauH, inA]
     have e := hπs _ hy
-    rw [hmE, hs.mul _ (mul_mem tau_mem_GammaH (hmG _ hx92)) _ (hmG _ hl92),
-      hs.mul _ tau_mem_GammaH _ (hmG _ hx92), h0, hπs _ hx92, hπs _ hl92] at e
+    rw [hmE, hs.mul _ (mul_mem tauH_mem_gamma (hmG _ hx92)) _ (hmG _ hl92),
+      hs.mul _ tauH_mem_gamma _ (hmG _ hx92), h0, hπs _ hx92, hπs _ hl92] at e
     have e2 := congrArg Prod.snd e
     simp only [mE, tauH, inA, Prod.snd_mul, one_mul] at e2
     exact pt_eq hW (hπlt _ hx92) (hπlt _ hl92) (hπlt _ hy) (by rw [← e2, mul_assoc])

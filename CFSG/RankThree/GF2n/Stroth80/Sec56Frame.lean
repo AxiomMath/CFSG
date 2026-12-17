@@ -47,22 +47,6 @@ theorem card_subgroupOf_inf_subgroupOf {A C H : Subgroup G} (hA : A ≤ H) :
       left_inv := fun _x => rfl
       right_inv := fun _y => rfl }
 
-omit [Finite G] in
-theorem card_subgroupOf_of_le {A H : Subgroup G} (hA : A ≤ H) :
-    Nat.card ↥(A.subgroupOf H) = Nat.card A :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA).toEquiv
-
-omit [Finite G] in
-theorem mem_centralizer_sup {B C : Subgroup G} {x : G} (hB : x ∈ Subgroup.centralizer (B : Set G))
-    (hC : x ∈ Subgroup.centralizer (C : Set G)) :
-    x ∈ Subgroup.centralizer ((B ⊔ C : Subgroup G) : Set G) := by
-  have h : B ⊔ C ≤ Subgroup.centralizer ({x} : Set G) := by
-    refine sup_le (fun b hb => ?_) (fun c hc => ?_)
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hB b hb)
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hC c hc)
-  refine Subgroup.mem_centralizer_iff.mpr fun w hw => ?_
-  exact (Subgroup.mem_centralizer_singleton_iff.mp (h hw))
-
 theorem Ctx.QB_comm_mem (hc : Ctx M Q Z B) {x y : G}
     (hx : x ∈ QB B) (hy : y ∈ QB B) : ⁅x, y⁆ ∈ B := by
   obtain ⟨h, hh⟩ := hc.conj

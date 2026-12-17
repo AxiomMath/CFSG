@@ -38,31 +38,6 @@ theorem ComponentsNoA6.of_congr {S G : Type} [Group S] [Group G] (e : S ≃* G) 
     QuotientGroup.congr _ _ g hZ
   exact ⟨fun a => (h _ hmapc).false (g'.symm.trans a)⟩
 
-private theorem nonempty_equiv_a6 {T : Type} [Group T] (h : catalogIs T isA6) :
-    Nonempty (T ≃* alternatingGroup (Fin 6)) := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  rcases hi with hi | hi
-  · cases i with
-    | alternating n hn =>
-      have h6 : n = 6 := hi
-      subst h6
-      exact ⟨f⟩
-    | _ => exact False.elim hi
-  · cases i with
-    | lie d =>
-      obtain ⟨d, hv⟩ := d
-      cases d with
-      | A n q =>
-        rcases n with _ | _ | n
-        · exact False.elim hi
-        · have hq : q.card = 9 := hi
-          rw [TauCeti.LieTypeIndex.valid_iff,
-            TauCeti.LieTypeIndex.isDuplicateRepresentative_iff] at hv
-          exact absurd (Or.inl ⟨rfl, Or.inr (Or.inr hq)⟩) hv.2
-        · exact False.elim hi
-      | _ => exact False.elim hi
-    | _ => exact False.elim hi
-
 theorem not_compOfType_isA6 {S : Type} [Group S] [Finite S] {α : MulAut S}
     (hlayer : PerfectInLayer α) (hno : ComponentsNoA6 α) : ¬ CompOfType S α isA6 := by
   rintro ⟨J, hJ, hT⟩

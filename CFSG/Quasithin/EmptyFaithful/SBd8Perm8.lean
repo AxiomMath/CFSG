@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeKVocab
 public import CFSG.Quasithin.EmptyFaithful.S152UAut
 public import CFSG.Quasithin.EmptyFaithful.SBd8Abs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -14,16 +16,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 namespace SBd8
 
 section Perm8
-
-theorem center_alt8_eq_bot : Subgroup.center ↥(alternatingGroup (Fin 8)) = ⊥ := by
-  have hs : IsSimpleGroup ↥(alternatingGroup (Fin 8)) :=
-    CFSG.QuasithinUnique.Bridge.alt_isSimple (by norm_num)
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center _) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := CFSG.QuasithinUnique.Bridge.alt_exists_noncomm (m := 8) (by norm_num)
-    have : a ∈ Subgroup.center ↥(alternatingGroup (Fin 8)) := by rw [h]; exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 this b).symm
 
 variable {Γ : Type} [Group Γ] [Finite Γ] {X J S₀ K : Subgroup Γ}
 
@@ -70,7 +62,7 @@ theorem conjAct_injective_of_pCore_eq_bot (d : Insp28Data X J S₀ K) (hZ : Subg
       have h1 := congrArg (fun f : MulAut ↥X => ((f x : ↥X) : Γ)) hρ1
       simp only [hρ, MonoidHom.comp_apply, MulAut.one_apply] at h1
       have h2 : ((conjAct X (Subgroup.inclusion d.J_norm n') x : ↥X) : Γ) =
-          (n' : Γ) * x * (n' : Γ)⁻¹ := conj_coe_apply X _ x
+          (n' : Γ) * x * (n' : Γ)⁻¹ := H13.M22F.conjAct_apply_m22f X _ x
       rw [h2] at h1
       apply Subtype.ext
       show (x : Γ) * n' = n' * x
@@ -113,7 +105,7 @@ theorem nonempty_perm8_of_alt8 (d : Insp28Data X J S₀ K) (h8 : IsAlt 8 ↥X) {
     intro x
     ext y
     have h1 : ((ρ ⟨(x : Γ), hXJ x.2⟩ y : ↥X) : Γ) = (x : Γ) * y * (x : Γ)⁻¹ :=
-      conj_coe_apply X _ y
+      H13.M22F.conjAct_apply_m22f X _ y
     rw [h1]
     simp [MulAut.conj_apply]
   have hcongr : ∀ x : ↥X, MulAut.congr e (MulAut.conj x) = MulAut.conj (e x) := by
@@ -136,7 +128,7 @@ theorem nonempty_perm8_of_alt8 (d : Insp28Data X J S₀ K) (h8 : IsAlt 8 ↥X) {
       show MulAut.congr e (ρ _) = c σ
       rw [hρconj, hcongr, hcconj σ hσ]
       simp
-    obtain ⟨s, hs, hsS, hsα⟩ := mem_autOn_iff_exists.1 hα
+    obtain ⟨s, hs, hsS, hsα⟩ := FLc.mem_autOn_iff.1 hα
     obtain ⟨π₀, hπ₀⟩ := hb.2 (MulAut.congr e α)
     have hπ₀R : π₀ ∈ R := by
       refine ⟨⟨s, hS₀J hsS⟩, ?_⟩

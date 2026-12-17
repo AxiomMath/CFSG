@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs123a
 public import CFSG.LargeExtraspecial.S8CBFSL2N
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8C12Sp4Surv
 public import CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Final
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -46,23 +52,9 @@ theorem sl2_mul_self_eq_one_of_commute_involution {z y : Matrix.SpecialLinearGro
   · apply h; rw [hyy]; simp
   · apply h; rw [hyy]; simp
 
-theorem center_sl2_eq_bot : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
-  refine eq_bot_iff.2 fun A hA => ?_
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Fintype.card_fin] at hr
-  have h1 : r = 1 := by
-    have h2 : (r - 1) * (r - 1) = 0 := by
-      linear_combination hr + (1 - r) * (CharTwo.two_eq_zero : (2 : K) = 0)
-    exact sub_eq_zero.1 (mul_self_eq_zero.1 h2)
-  subst h1
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [← hrA]
-  simp
-
 theorem psl2_mk_injective :
     Function.Injective (QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K))) := by
-  rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', center_sl2_eq_bot]
+  rw [← MonoidHom.ker_eq_bot_iff, QuotientGroup.ker_mk', ShultStronglyClosedTI.linearCover_sl_center_eq_bot]
 
 theorem psl2_false_of_commute {u y : Matrix.ProjectiveSpecialLinearGroup (Fin 2) K}
     (hu : orderOf u = 2) (hy : orderOf y = 3) (huy : u * y = y * u) : False := by
@@ -102,20 +94,6 @@ section General
 
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner inner_map_congr congr_conj)
 
-theorem mem_innerAut_of_congr {G K : Type*} [Group G] [Group K] (e : G ≃* K) {x : MulAut G}
-    (h : MulAut.congr e x ∈ innerAut K) : x ∈ innerAut G := by
-  have h' : MulAut.congr e x ∈ (inner G).map (MulAut.congr e).toMonoidHom := by
-    rw [inner_map_congr]; exact h
-  obtain ⟨y, hy, hyx⟩ := h'
-  have hxy : y = x := (MulAut.congr e).injective hyx
-  rw [← hxy]
-  exact hy
-
-theorem congr_mem_innerAut {G K : Type*} [Group G] [Group K] (e : G ≃* K) {x : MulAut G}
-    (h : x ∈ innerAut G) : MulAut.congr e x ∈ innerAut K := by
-  obtain ⟨g, rfl⟩ := h
-  exact ⟨e g, (congr_conj e g).symm⟩
-
 theorem mem_innerAut_of_not_dvd {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
     (h : ¬ p ∣ Nat.card (Outer G)) {α : MulAut G} (hα : α ^ p = 1) : α ∈ innerAut G := by
   have hp' : (QuotientGroup.mk α : Outer G) ^ p = 1 := by
@@ -144,11 +122,6 @@ theorem exists_noncomm_of_mem_innerAut {S : Type*} [Group S] {x : MulAut S} (hx 
   apply hx1
   ext y
   simp [MulAut.conj_apply, h s y]
-
-theorem exists_noncomm_of_mulEquiv {S K : Type*} [Group S] [Group K] (e : S ≃* K)
-    (h : ∃ a b : K, a * b ≠ b * a) : ∃ a b : S, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  exact ⟨e.symm a, e.symm b, fun h' => hab (by simpa using congrArg e h')⟩
 
 theorem eq_bot_of_le_of_card_six {G : Type*} [Group G] {C T : Subgroup G} (hC : Nat.card C = 6)
     (hnab : ∃ a b : ↥C, a * b ≠ b * a) (hTC : T ≤ C) (hT2 : IsPGroup 2 T)
@@ -204,14 +177,6 @@ open CFSG.GorensteinWalter CFSG.ComponentClassification.AutL2Facts
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem toPGL_surjective_of_charTwo [CharP F 2] :
-    Function.Surjective (Matrix.ProjectiveSpecialLinearGroup.toPGL : PSL2 F →* PGL2 F) := by
-  intro g
-  obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective g
-  have : Fintype F := Fintype.ofFinite F
-  exact (pgl2_mk_mem_psl2_range_iff_det_isSquare A).2
-    (FiniteField.isSquare_of_char_two (ringChar.eq F 2) _)
-
 theorem charP_two_of_card (hF : Nat.card F = 2 ^ 3) : CharP F 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fintype F := Fintype.ofFinite F
@@ -228,7 +193,7 @@ theorem l2Eight_autEquiv_eq_incl (hF : Nat.card F = 2 ^ 3) {S : Type} [Group S] 
     simpa using this
   have hinl : autEquiv e τ = SemidirectProduct.inl (autEquiv e τ).left :=
     SemidirectProduct.ext rfl hright
-  obtain ⟨u, hu⟩ := toPGL_surjective_of_charTwo (autEquiv e τ).left
+  obtain ⟨u, hu⟩ := HardMathSupport.Solomon.Coordinator.L2Plane.toPGL_surjective_charTwo (autEquiv e τ).left
   exact ⟨u, by rw [hinl, incl_apply, hu]⟩
 
 theorem l2Eight_pCoreOf_two_eq_bot (hF : Nat.card F = 2 ^ 3) {S : Type} [Group S] [Finite S]
@@ -309,7 +274,7 @@ theorem fieldType_of_not_mem_pglAction (β : MulAut (StatedProj (StatedSL 2 F)))
           psl2QuotientMap F B := by
       rw [MulEquiv.symm_apply_eq]; exact h1.symm
     change e₀ (psl2FieldAut F σ (e₀.symm _)) = _
-    rw [h2, CFSG.Quasithin.Vol2.Ch11.SecD.BK10.L2.psl2FieldAut_mk]
+    rw [h2, Walter.W67.Borel5.fieldAut_quotientMap]
     have h3 : e₀ (psl2QuotientMap F (Matrix.SpecialLinearGroup.map σ.toRingHom B)) =
         QuotientGroup.mk (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F
           (Matrix.SpecialLinearGroup.map σ.toRingHom B)) := rfl
@@ -346,8 +311,8 @@ theorem l2Eight_outer_fixSubgroup (hF : Nat.card F = 2 ^ 3) {S : Type} [Group S]
   have hD : MulAut.congr e₀.symm β ∉ (pglAction F).range := by
     rintro ⟨g, hg⟩
     apply hxI
-    apply mem_innerAut_of_congr e₁
-    obtain ⟨u, rfl⟩ := toPGL_surjective_of_charTwo g
+    apply HardMathSupport.Timmesfeld.CrossChar.mem_innerAut_of_mulEquiv e₁
+    obtain ⟨u, rfl⟩ := HardMathSupport.Solomon.Coordinator.L2Plane.toPGL_surjective_charTwo g
     have h1 : MulAut.congr e₀.symm β ∈ innerAut (PSL2 F) := ⟨u, by rw [← hg, pglAction_toPGL]⟩
     have h2 := congr_mem_innerAut e₀ h1
     have h3 : MulAut.congr e₀ (MulAut.congr e₀.symm β) = β := by
@@ -380,7 +345,7 @@ theorem l2Eight_outer_fixSubgroup (hF : Nat.card F = 2 ^ 3) {S : Type} [Group S]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have : Fintype F₀ := Fintype.ofFinite F₀
     exact charP_of_card_eq_prime_pow (p := 2) (f := 1) (by rw [← Nat.card_eq_fintype_card, h2, pow_one])
-  refine ⟨?_, exists_noncomm_of_mulEquiv
+  refine ⟨?_, nonabelian_of_mulEquiv
     (ρ.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F₀).symm)
     psl2_exists_noncomm⟩
   rw [Nat.card_congr ρ.toEquiv,
@@ -392,7 +357,7 @@ theorem l2Eight_outer_pCoreOf_two_eq_bot (hF : Nat.card F = 2 ^ 3) {S : Type} [G
     (hxI : x ∉ innerAut S) (H : Subgroup (MulAut S)) (hH : innerAut S ≤ H) :
     pCoreOf 2 (H ⊓ Subgroup.centralizer ({x} : Set (MulAut S))) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hinj := CFSG.HardMathSupport.Timmesfeld.DefChar.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   set X := H ⊓ Subgroup.centralizer ({x} : Set (MulAut S)) with hX
   set T := pCoreOf 2 X with hT
   have hT2 : IsPGroup 2 T := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X
@@ -489,8 +454,8 @@ theorem mem_innerAut_of_psp43 {S : Type} [Group S]
   have : CharP K 3 := charP_of_card_eq_prime_pow (f := 1) (by rw [← Nat.card_eq_fintype_card, hK])
   have hodd : ringChar K ≠ 2 := by rw [ringChar.eq K 3]; norm_num
   have hout := CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.isPGroup_outer_psp4
-    (CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.eq_zero_or_one_or_neg_one_of_card_three hK3) hodd
-  apply mem_innerAut_of_congr e
+    (eq_zero_or_one_or_neg_one hK3) hodd
+  apply HardMathSupport.Timmesfeld.CrossChar.mem_innerAut_of_mulEquiv e
   exact mem_innerAut_of_isPGroup_outer Nat.prime_three Nat.prime_two (by norm_num) hout
     (by rw [← map_pow, hx, map_one])
 
@@ -511,11 +476,11 @@ theorem input19_6_4Amb_holds : Inputs123a.Input19_6_4Amb := by
     subst hq
     obtain ⟨F, _, _, hF, ⟨e⟩⟩ := l2Eight_of_catalog hq8 e0
     have hZ : Subgroup.center S = ⊥ :=
-      CFSG.HardMathSupport.Timmesfeld.DefChar.center_eq_bot_of_simple hS hnab
+      sd_center_eq_bot_of_simple hS hnab
     obtain ⟨s, rfl⟩ := hx
     have hs : orderOf s = 3 := by
       rw [← orderOf_injective (MulAut.conj : S →* MulAut S)
-        (CFSG.HardMathSupport.Timmesfeld.DefChar.conj_injective_of_center_eq_bot hZ) s]
+        (conj_injective_of_center_bot hZ) s]
       exact hxo
     exact l2Eight_pCoreOf_two_eq_bot hF e hs H
   ·
@@ -523,7 +488,7 @@ theorem input19_6_4Amb_holds : Inputs123a.Input19_6_4Amb := by
     subst hq
     have h0 := CFSG.HardMathSupport.Timmesfeld.DefChar.innerCoreFree_PSp_two hS hnab
       (psp43_model_of_twistedA hq2 e0) (by norm_num) x hx hxo H hH
-    exact le_bot_iff.1 ((Inputs123a.pCoreOf_two_le_glaPPrimeCoreOf Nat.prime_three (by norm_num) _).trans
+    exact le_bot_iff.1 ((p131_pCore_le_glaPPrime Nat.prime_three (by norm_num) _).trans
       h0.le)
 
 theorem isLTwoTwentySeven_of_coordinator {X : Type} [Group X]
@@ -550,7 +515,7 @@ theorem input19_6_4Outer_of_outerCent (hO : CFSG.HardMathSupport.Dickson.DefChar
       have hchar : idx.1.characteristic = p := hi
       obtain ⟨-, -, hnabC⟩ := (hO (CFSG.Yardstones.Md42047359a2a.lieFamily idx.1)).1 idx rfl
         (by rw [hchar]; exact hp2)
-      have hnab := exists_noncomm_of_mulEquiv e hnabC
+      have hnab := nonabelian_of_mulEquiv e hnabC
       by_contra hcon
       have hexc : ¬ (p = 3 ∧ CFSG.HardMathSupport.Solomon.Coordinator.IsLTwoTwentySeven S) :=
         fun h => hcon ⟨h.1, isLTwoTwentySeven_of_coordinator h.2⟩
@@ -558,7 +523,7 @@ theorem input19_6_4Outer_of_outerCent (hO : CFSG.HardMathSupport.Dickson.DefChar
         (CFSG.HardMathSupport.Dickson.DefCharOuter.Export.kdOutCoreFree_of_outerCent hO)
         (CFSG.HardMathSupport.Dickson.DefCharOuter.Export.kdOutCentInner_of_outerCent hO)
         S hS hnab idx ⟨e⟩ p hp hp2 hchar hexc x hxo hxI H hH
-      exact hne (le_bot_iff.1 ((Inputs123a.pCoreOf_two_le_glaPPrimeCoreOf hp hp2 _).trans h0.le))
+      exact hne (le_bot_iff.1 ((p131_pCore_le_glaPPrime hp hp2 _).trans h0.le))
     | cyclic _ _ => exact absurd hi (by simp [onLie])
     | alternating _ _ => exact absurd hi (by simp [onLie])
     | sporadic _ => exact absurd hi (by simp [onLie])
@@ -568,7 +533,7 @@ theorem input19_6_4Outer_of_outerCent (hO : CFSG.HardMathSupport.Dickson.DefChar
       have hn5 : 5 ≤ n := by
         simp only [ambiguousChev] at hi
         rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ <;> norm_num
-      exact hxI (mem_innerAut_of_congr e (mem_innerAut_of_not_dvd hp
+      exact hxI (HardMathSupport.Timmesfeld.CrossChar.mem_innerAut_of_mulEquiv e (mem_innerAut_of_not_dvd hp
         (CFSG.AGLEmbedding.not_dvd_card_outer_alternatingGroup n hn5 p hp hp2)
         (by rw [← map_pow, hxp, map_one])))
     | lie idx =>
@@ -582,8 +547,8 @@ theorem input19_6_4Outer_of_outerCent (hO : CFSG.HardMathSupport.Dickson.DefChar
         obtain ⟨F, _, _, hF, ⟨e'⟩⟩ := l2Eight_of_catalog hq8 e
         have : CharP F 2 := charP_two_of_card hF
         have hZ : Subgroup.center S = ⊥ :=
-          CFSG.HardMathSupport.Timmesfeld.DefChar.center_eq_bot_of_simple hS
-            (exists_noncomm_of_mulEquiv e' psl2_exists_noncomm)
+          sd_center_eq_bot_of_simple hS
+            (nonabelian_of_mulEquiv e' psl2_exists_noncomm)
         exact hne (l2Eight_outer_pCoreOf_two_eq_bot hF e' hZ hxo hxI H hH)
       ·
         simp only at hq

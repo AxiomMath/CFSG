@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ParabolicTransfer
 public import CFSG.RankThree.PartTwo.KFacts.AutLargeRee
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6LargeRee
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -11,13 +12,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22
 open Subgroup
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag
-
-private theorem subgroup_map_mulAut_mul {G : Type*} [Group G] (H : Subgroup G)
-    (φ ψ : MulAut G) :
-    H.map (φ * ψ).toMonoidHom = (H.map ψ.toMonoidHom).map φ.toMonoidHom := by
-  have h : (φ * ψ).toMonoidHom = φ.toMonoidHom.comp ψ.toMonoidHom :=
-    MonoidHom.ext fun _ => rfl
-  rw [h, ← Subgroup.map_map]
 
 section FieldAut
 
@@ -172,7 +166,7 @@ theorem kDiag_reeGamma_strong (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
   have hmul : U.map θ'.toMonoidHom =
       (U.map (F4.reeGammaFieldAut K a β).toMonoidHom).map
         (MulAut.conj x).toMonoidHom := by
-    rw [hθ', subgroup_map_mulAut_mul]
+    rw [hθ', map_mul_toMonoidHom]
   have hxU : U.map (MulAut.conj x).toMonoidHom = U := by
     rw [hmul, hfieldU] at hUθ'
     exact hUθ'
@@ -210,7 +204,7 @@ theorem kDiag_reeGamma_strong (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     rw [hAeq]
     exact reeGammaFieldAut_map_reeParabolic (K := K) (a := a) J β
   have key : A.map θ'.toMonoidHom = A := by
-    rw [hθ', subgroup_map_mulAut_mul, hfieldA, hconjxP]
+    rw [hθ', map_mul_toMonoidHom, hfieldA, hconjxP]
   have hPe : A.map θ'.toMonoidHom = (P.map θ.toMonoidHom).map e.toMonoidHom := by
     rw [Subgroup.map_map, Subgroup.map_map, hcomp]
   rw [hPe] at key
@@ -220,50 +214,6 @@ theorem kDiag_reeGamma_strong (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
   exact Subgroup.mem_map_of_mem θ.toMonoidHom hx
 
 end Model
-
-private theorem kDiag_transport_strong_aux {X Y : Type} [Group X] [Group Y] [Finite X]
-    (e : X ≃* Y)
-    (hY : ∀ (θ : MulAut Y),
-      ∀ S : Sylow 2 Y, (∀ x ∈ (S : Subgroup Y), θ x ∈ (S : Subgroup Y)) →
-      ∀ P : Subgroup Y, IsParabolicTwo Y P →
-        (S : Subgroup Y) ≤ Subgroup.normalizer (P : Set Y) →
-        ∀ x ∈ P, θ x ∈ P) :
-    ∀ (θ : MulAut X),
-    ∀ S : Sylow 2 X, (∀ x ∈ (S : Subgroup X), θ x ∈ (S : Subgroup X)) →
-    ∀ P : Subgroup X, IsParabolicTwo X P →
-      (S : Subgroup X) ≤ Subgroup.normalizer (P : Set X) →
-      ∀ x ∈ P, θ x ∈ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite Y := Finite.of_surjective e e.surjective
-  intro θ S hSθ P hP hSP x hx
-  let θ' : MulAut Y := MulAut.congr e θ
-  let S' : Sylow 2 Y := S.mapSurjective (f := e.toMonoidHom) e.surjective
-  have hS'coe : (S' : Subgroup Y) = (S : Subgroup X).map e.toMonoidHom :=
-    Sylow.coe_mapSurjective (f := e.toMonoidHom) e.surjective S
-  have hS'θ : ∀ y ∈ (S' : Subgroup Y), θ' y ∈ (S' : Subgroup Y) := by
-    intro y hy
-    rw [hS'coe] at hy ⊢
-    obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.mp hy
-    have happ : θ' (e.toMonoidHom s) = e.toMonoidHom (θ s) := by
-      simp [θ', MulAut.congr_apply]
-    rw [happ]
-    exact Subgroup.mem_map_of_mem e.toMonoidHom (hSθ s hs)
-  have hP' : IsParabolicTwo Y (P.map e.toMonoidHom) :=
-    IsParabolicTwo.map hP e.toMonoidHom e.surjective
-  have hSP' : (S' : Subgroup Y) ≤
-      Subgroup.normalizer ((P.map e.toMonoidHom : Subgroup Y) : Set Y) := by
-    rw [hS'coe]
-    intro y hy
-    obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.mp hy
-    exact Subgroup.le_normalizer_map (f := e.toMonoidHom) (H := P)
-      (Subgroup.mem_map_of_mem e.toMonoidHom (hSP hs))
-  have hmem : θ' (e x) ∈ (P.map e.toMonoidHom : Subgroup Y) :=
-    hY θ' S' hS'θ (P.map e.toMonoidHom) hP' hSP' (e x)
-      (Subgroup.mem_map_of_mem e.toMonoidHom hx)
-  have happx : θ' (e x) = e (θ x) := by
-    simp [θ', MulAut.congr_apply]
-  rw [happx] at hmem
-  exact (Subgroup.mem_map_iff_mem (f := e.toMonoidHom) e.injective).mp hmem
 
 theorem kDiag_of_lieModel_twistedF4_strong {n : ℕ} {X : Type} [Group X] [Finite X]
     (hX : CFSG.Blueprint.LieModel X .twistedF4 0 2 n) :
@@ -282,7 +232,7 @@ theorem kDiag_of_lieModel_twistedF4_strong {n : ℕ} {X : Type} [Group X] [Finit
   let : CharP K F4.prime := hchar
   have hK' : Nat.card K = 2 ^ (2 * a + 1) := by
     rw [hK, hn]
-  exact kDiag_transport_strong_aux e (kDiag_reeGamma_strong (K := K) (a := a) ha hK')
+  exact kDiag_transport_strong e (kDiag_reeGamma_strong (K := K) (a := a) ha hK')
 
 theorem kDiag_of_lieModel_twistedF4 {n : ℕ} {X : Type} [Group X] [Finite X]
     (hX : CFSG.Blueprint.LieModel X .twistedF4 0 2 n) :

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryLang
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryStartOuter
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -34,11 +36,11 @@ theorem outer_involution_conj_of_card_sylow
   set H := centralizer ({t} : Set G) with hH
   obtain ⟨P, hP⟩ := h.sylow
   have hww : (⟨w, hwt⟩ : H) * ⟨w, hwt⟩ = 1 := Subtype.ext (by simpa [sq] using hw2)
-  obtain ⟨P', hP'⟩ := (isPGroup_two_zpowers_of_mul_self_eq_one hww).exists_le_sylow
+  obtain ⟨P', hP'⟩ := (isPGroup_two_zpowers_of_mul_self hww).exists_le_sylow
   obtain ⟨c, hc⟩ := MulAction.exists_smul_eq H P' P
   have hxT : (c : G) * w * (c : G)⁻¹ ∈ T := by
     have h1 : (c * ⟨w, hwt⟩ * c⁻¹ : H) ∈ ((c • P' : Sylow 2 H) : Subgroup H) := by
-      rw [mem_smul_sylow_iff]
+      rw [mem_sylow_smul_iff]
       simpa [mul_assoc] using hP' (mem_zpowers _)
     rw [hc, hP, mem_subgroupOf] at h1
     simpa using h1
@@ -68,7 +70,7 @@ theorem outer_involution_conj_of_card_sylow
   have hvz : v * z = z * v := commute_of_mem_zpowers hz hvt
   have hxz : x * z = z * x := commute_of_mem_zpowers hz hxt
   have hz2 : z ^ 2 = 1 := by
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
     · exact one_pow 2
     · exact h.sq_eq_one
   have hvv : v * v = 1 := by rw [← sq, hv2]
@@ -157,7 +159,7 @@ theorem outer_involution_conj_of_card_sylow
     rw [← hfin, hx]
     group
   rw [e3]
-  rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hkzt with h1 | h1
+  rcases mem_zpowers_of_sq h.sq_eq_one hkzt with h1 | h1
   · left
     rw [h1, mul_one]
   · right

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SmallThreeOrders
 public import CFSG.Sporadic.Bridge.Common
 import all CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanRankOneCoreData
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.L34Local
 
 public section
 

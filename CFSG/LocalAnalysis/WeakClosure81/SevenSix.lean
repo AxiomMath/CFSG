@@ -77,7 +77,7 @@ theorem seven_six_one_relIndex_eq_two {V H E J A X : Subgroup G}
     intro hbig
     have hcomm : ⁅U, X⁆ ≤ J :=
       seven_three_five (V := U) (H := H) (E := E) (J := J) (R := X)
-        (isElemAbelian_of_mem_omegaSet hV hU) (isTI_of_mem_omegaSet hU hTI) hE hEH hEnorm
+        (nineTwoA_isElemAbelian_of_mem_omegaSet hV hU) (isTI_of_mem_omegaSet hU hTI) hE hEH hEnorm
         (by rw [omegaSet_eq_of_mem hU]; exact hU)
         (by rw [omegaSet_eq_of_mem hU]; exact hOmH)
         hJ hJnorm (by rw [iSub_eq_of_mem hU]; exact hIJ)

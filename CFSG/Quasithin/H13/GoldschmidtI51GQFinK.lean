@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.Sp62S6OverK
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -17,7 +18,7 @@ open Equiv Equiv.Perm CFSG.Permutation.FinPack CFSG.Quasithin.H13.A6 CFSG.Quasit
 theorem rK_iff (b : Bool) (σ : Perm (Fin 6)) : (b = false ∨ sign σ = 1) ↔ rK b (enc σ) = true := by
   cases b
   · exact ⟨fun _ => rfl, fun _ => Or.inl rfl⟩
-  · rw [sign_eq_one_iff_evenK h16]
+  · rw [sign_eq_one_iff_evenK six_le]
     exact ⟨fun h => h.resolve_left (by decide), Or.inr⟩
 
 theorem aK_iff (o : Bool) (σ : Perm (Fin 6)) : (if o then InP1 σ else InP2 σ) ↔ aK o (enc σ) = true := by
@@ -86,7 +87,7 @@ theorem all4_iff {q : Bool → Bool → ℕ → Bool} {c : ℕ} :
 
 theorem enc_ip (a n σ : Perm (Fin 6)) :
     enc ((a * n)⁻¹ * σ) = mulK 6 (invPK 6 (mulK 6 (enc a) (enc n))) (enc σ) := by
-  rw [enc_mul h16, enc_inv h16, enc_mul h16]
+  rw [enc_mul six_le, enc_inv six_le, enc_mul six_le]
 
 theorem exists_of_anyK {l : List (Perm (Fin 6))} {L : List ℕ} (hL : l.map enc = L) {f : ℕ → Bool}
     (h : anyK f L = true) : ∃ a ∈ l, f (enc a) = true := by
@@ -175,12 +176,12 @@ theorem core_of (b o : Bool) {R : Perm (Fin 6) → Prop} {ls : List (Perm (Fin 6
     intro x hx
     rw [← hS, List.mem_map] at hx
     obtain ⟨s, hs', rfl⟩ := hx
-    rw [← enc_inv h16, ← enc_mul h16, ← enc_mul h16]
+    rw [← enc_inv six_le, ← enc_mul six_le, ← enc_mul six_le]
     exact (hA _).1 (hs s hs')
   rw [qCore.eq_1, (hR n).1 hn, hall] at hw
   simp only [Bool.not_true, Bool.false_or] at hw
   rw [← hE] at hw
-  exact (beq_enc_iff h16).1 hw
+  exact (beq_enc_iff six_le).1 hw
 
 @[expose] noncomputable def qMem (t : Bool → ℕ → Bool) (L : Bool → Bool → List ℕ) (b o : Bool)
     (c : ℕ) : Bool :=
@@ -199,7 +200,7 @@ theorem mem_of {t : Bool → ℕ → Bool} {L : Bool → Bool → List ℕ}
   have h := all4_iff (walkK_sound hw σ) b o
   rw [qMem.eq_1, (hR σ).1 hσ, (hA σ).1 ha] at h
   simp only [Bool.not_true, Bool.false_or] at h
-  rw [memK_iff, ← hL, ← mem_iff_enc h16] at h
+  rw [memK_iff, ← hL, ← mem_iff_enc six_le] at h
   exact h
 
 theorem all_of {t : ℕ → Bool} (hA : ∀ σ, A σ ↔ t (enc σ) = true) {L : List ℕ}
@@ -236,7 +237,7 @@ theorem gq3_of (b o : Bool) {la lb : List (Perm (Fin 6))} {n f : Perm (Fin 6)}
   have hx := allK_iff.1 (gq_check b o) (enc a) hm
   obtain ⟨c, hc, hf⟩ := exists_of_anyK hLB hx
   have hz : mulK 6 (mulK 6 (invPK 6 (enc c)) (enc a)) (FC o) = enc (c⁻¹ * a * f) := by
-    rw [enc_mul h16, enc_mul h16, enc_inv h16, hF]
+    rw [enc_mul six_le, enc_mul six_le, enc_inv six_le, hF]
   rw [hz, Bool.or_eq_true] at hf
   refine ⟨c, hc, ?_⟩
   rcases hf with e | e
@@ -255,7 +256,7 @@ theorem and_iff {P Q : Perm (Fin 6) → Prop} {p q : ℕ → Bool} (hP : ∀ σ,
 theorem conj_iff {t : ℕ → Bool} (hA : ∀ σ, A σ ↔ t (enc σ) = true) {f : Perm (Fin 6)} {F Fi : ℕ}
     (hF : enc f = F) (hFi : enc f⁻¹ = Fi) (σ : Perm (Fin 6)) :
     A (f⁻¹ * σ * f) ↔ t (mulK 6 (mulK 6 Fi (enc σ)) F) = true := by
-  rw [hA, enc_mul h16, enc_mul h16, hF, hFi]
+  rw [hA, enc_mul six_le, enc_mul six_le, hF, hFi]
 
 theorem rA_iff (b o : Bool) (σ : Perm (Fin 6)) :
     ((b = false ∨ sign σ = 1) ∧ (if o then InP1 σ else InP2 σ)) ↔
@@ -273,7 +274,7 @@ theorem rAC_iff (b o : Bool) {f : Perm (Fin 6)} {F : ℕ} (hF : enc f = F) (hFi 
         (if o then InP1 (f⁻¹ * σ * f) else InP2 (f⁻¹ * σ * f))) ↔
       (rK b (enc σ) && (aK o (enc σ) && aK o (mulK 6 (mulK 6 F (enc σ)) F))) = true := by
   rw [Bool.and_eq_true, Bool.and_eq_true, ← rK_iff, ← aK_iff, aK_iff o (f⁻¹ * σ * f),
-    enc_mul h16, enc_mul h16, hF, hFi]
+    enc_mul six_le, enc_mul six_le, hF, hFi]
 
 theorem counts : ∀ b o : Bool,
     cntK 6 (rK b) 6 0 0 0 = 15 * cntK 6 (fun c => rK b c && aK o c) 6 0 0 0 ∧

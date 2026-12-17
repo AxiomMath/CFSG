@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3NMLie
 public import CFSG.ClassicalInvolution.Q3.Q3OFAlphaF
 public import CFSG.ClassicalInvolution.Q3.Q3OFStmt
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -33,10 +34,10 @@ namespace EdgeData
 variable {K₁ K₂ : Subgroup G} {z₁ z₂ : G}
 
 theorem sq₁ (h : EdgeData K K₁ K₂ z₁ z₂) : z₁ * z₁ = 1 :=
-  Q3NT.mul_self_eq_one_of_orderOf_eq_two h.cls₁.orderOf_eq_two
+  Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf h.cls₁.orderOf_eq_two
 
 theorem sq₂ (h : EdgeData K K₁ K₂ z₁ z₂) : z₂ * z₂ = 1 :=
-  Q3NT.mul_self_eq_one_of_orderOf_eq_two h.cls₂.orderOf_eq_two
+  Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf h.cls₂.orderOf_eq_two
 
 theorem mul_comm₁₂ (h : EdgeData K K₁ K₂ z₁ z₂) : z₁ * z₂ = z₂ * z₁ :=
   h.comm z₁ h.cls₁.mem z₂ h.cls₂.mem
@@ -103,7 +104,7 @@ namespace EdgeData
 theorem prod_mem_layer₁ (h : EdgeData K K₁ K₂ z₁ z₂) :
     z₁ * z₂ ∈ centralizingLayer (conjClass3 K) {z₁} := by
   have hK₁ : K₁ ∈ centralizingMembers (conjClass3 K) {z₁} :=
-    ⟨h.mem₁, isSubnormal_le h.cls₁.subnormal⟩
+    ⟨h.mem₁, IsSubnormal.le h.cls₁.subnormal⟩
   have hK₂ : K₂ ∈ centralizingMembers (conjClass3 K) {z₁} := ⟨h.mem₂, h.le_centralizer₁⟩
   exact Subgroup.mul_mem _ (le_centralizingLayer hK₁ h.cls₁.mem)
     (le_centralizingLayer hK₂ h.cls₂.mem)
@@ -116,7 +117,7 @@ theorem commute_of_mem_oddCore (hR : RouteD3Setup K z) (hnab : ∃ a b : G, a * 
   have hO : LocalOddCentralizer3 (conjClass3 K) :=
     localOddCentralizer3_of_lieSystem lieSystemOddCentralizer3_proved hR.ih
   have hb : z₁ ∉ Subgroup.center G := fun hc =>
-    Q3W.not_subset_center_of_ne_one hnab h.cls₁.ne_one (Set.singleton_subset_iff.mpr hc)
+    not_subset_center_of_ne_one hnab h.cls₁.ne_one (Set.singleton_subset_iff.mpr hc)
   have hcomm := commutator_mem_involutionOddCore_of_localOddCentralizer3 hΩ hO hb
     h.prod_mem_layer₁ h.orderOf_prod (r := v) (g := g)
     ⟨hv, Subgroup.mem_centralizer_singleton_iff.mpr hvz.symm⟩
@@ -133,12 +134,12 @@ theorem centralizes_layer_of_oddAut (hOA : OddAutLayerRigidHyp) (hR : RouteD3Set
   have hΩ : ConjInvariant (conjClass3 K) := hR.inClass.conjInvariant
   set Y₁ : Subgroup G := centralizingLayer (conjClass3 K) {z₁} with hY₁
   have hb : ¬ ({z₁} : Set G) ⊆ Subgroup.center G :=
-    Q3W.not_subset_center_of_ne_one hnab h.cls₁.ne_one
+    not_subset_center_of_ne_one hnab h.cls₁.ne_one
   have hvC : v ∈ Subgroup.centralizer ({z₁} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hvz.symm
   have hvN : v ∈ Subgroup.normalizer (Y₁ : Set G) := mem_normalizer_centralizingLayer hΩ hvC
   have hK₁mem : K₁ ∈ centralizingMembers (conjClass3 K) {z₁} :=
-    ⟨h.mem₁, isSubnormal_le h.cls₁.subnormal⟩
+    ⟨h.mem₁, IsSubnormal.le h.cls₁.subnormal⟩
   have hK₂mem : K₂ ∈ centralizingMembers (conjClass3 K) {z₁} := ⟨h.mem₂, h.le_centralizer₁⟩
   have hK₂Y : K₂ ≤ Y₁ := le_centralizingLayer hK₂mem
   have hz₂Y : z₂ ∈ Y₁ := hK₂Y h.cls₂.mem
@@ -199,7 +200,7 @@ theorem oddCore_inf_centralizer_eq_bot (hOA : OddAutLayerRigidHyp) (hR : RouteD3
     with hV
   set Ĉ : Subgroup G := Subgroup.centralizer (Y₁ : Set G) with hĈ
   have hK₁mem : K₁ ∈ centralizingMembers (conjClass3 K) {z₁} :=
-    ⟨h.mem₁, isSubnormal_le h.cls₁.subnormal⟩
+    ⟨h.mem₁, IsSubnormal.le h.cls₁.subnormal⟩
   have hK₂mem : K₂ ∈ centralizingMembers (conjClass3 K) {z₁} := ⟨h.mem₂, h.le_centralizer₁⟩
   have hz₁Y : z₁ ∈ Y₁ := le_centralizingLayer hK₁mem h.cls₁.mem
   have hz₂Y : z₂ ∈ Y₁ := le_centralizingLayer hK₂mem h.cls₂.mem
@@ -257,7 +258,7 @@ theorem oddCore_inf_centralizer_eq_bot (hOA : OddAutLayerRigidHyp) (hR : RouteD3
     have := hconj t⁻¹ ((Subgroup.centralizer ({z₁} : Set G)).inv_mem ht) _ hc
     simpa [mul_assoc] using this
   have hsub : IsSubnormal Ĉ (Subgroup.centralizer ({z₁} : Set G)) :=
-    isSubnormal_of_normal_subgroupOf hĈH
+    Quasithin.A3.subnormal_of_normal hĈH
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hĈH).mpr hnormĈ)
   have h2 : oddCoreIn Ĉ ≤ oddCoreIn (Subgroup.centralizer ({z₁} : Set G)) :=
     oddCoreIn_le_of_isSubnormal hsub

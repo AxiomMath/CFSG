@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.RegularWreathProduct
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 
 public section
@@ -49,18 +50,11 @@ theorem card_W42 : Nat.card W42 = 32 := by
   rw [RegularWreathProduct.card]
   simp [Nat.card_eq_fintype_card, ZMod.card]
 
-theorem card_GL25 : Nat.card (GL (Fin 2) (ZMod 5)) = 480 := by
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have h := Matrix.card_GL_field (𝔽 := ZMod 5) 2
-  simp only [Fin.prod_univ_two, ZMod.card, Fin.val_zero, Fin.val_one, pow_zero, pow_one] at h
-  rw [h]
-  norm_num
-
 theorem nonempty_mulEquiv_W42 (K : Subgroup (GL (Fin 2) (ZMod 5))) (hK : Nat.card K = 32) :
     Nonempty (K ≃* W42) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hf : (Nat.card (GL (Fin 2) (ZMod 5))).factorization 2 = 5 := by
-    rw [card_GL25, show (480 : ℕ) = 2 ^ 5 * 15 by norm_num,
+    rw [card_GL_two_five, show (480 : ℕ) = 2 ^ 5 * 15 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num), Nat.Prime.factorization_pow Nat.prime_two]
     simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 15 by norm_num)]
   have hΨc : Nat.card Ψ.range = 32 := by

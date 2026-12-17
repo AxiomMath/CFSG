@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P43fKlein
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -43,7 +46,7 @@ theorem projL_elem {A B E : Subgroup G} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b
     (hdisj : A ⊓ B = ⊥) (hel : CFSG.IsElementaryAbelian 2 ↥E) :
     CFSG.IsElementaryAbelian 2 ↥(projL A B E hcomm) := by
   obtain ⟨hEc, hEs⟩ := forall_of_isElementaryAbelian hel
-  refine isElementaryAbelian_of_forall (fun u hu u' hu' => ?_) (fun u hu => ?_)
+  refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu u' hu' => ?_) (fun u hu => ?_)
   · obtain ⟨huA, w, hw, huw⟩ := hu
     obtain ⟨hu'A, w', hw', hu'w'⟩ := hu'
     have h1 := hEc _ huw _ hu'w'
@@ -73,14 +76,6 @@ end Proj
 
 variable {G : Type} [Group G] {x : G} {K T S : Subgroup G} {a z : G} {psi : G → Perm (Fin 7)}
 
-omit [Group G] in
-theorem conjugate_conjugate_inv' {G : Type} [Group G] (X : Subgroup G) (a : G) :
-    conjugate (conjugate X a⁻¹) a = X := by
-  ext y
-  rw [mem_conjugate_iff', mem_conjugate_iff']
-  have e : a⁻¹ * (a * y * a⁻¹) * a⁻¹⁻¹ = y := by group
-  rw [e]
-
 namespace Frame
 
 variable (F : Frame x K T S a z psi)
@@ -106,7 +101,7 @@ theorem E24 [Finite G] {E : Subgroup G} (hE : E ≤ T) (hel : CFSG.IsElementaryA
   have hEle : E ≤ V₁ ⊔ V₂' := by
     intro e he
     obtain ⟨p, hp, q, hq, rfl⟩ :=
-      CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute hcomm (hE' he)
+      LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm (hE' he)
     refine Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hp, q, hq, he⟩)
       (Subgroup.mem_sup_right ⟨hq, p, hp, ?_⟩)
     rw [← hcomm p hp q hq]
@@ -119,7 +114,7 @@ theorem E24 [Finite G] {E : Subgroup G} (hE : E ≤ T) (hel : CFSG.IsElementaryA
     rw [hdisj] at this
     exact this
   have hcardsup : Nat.card ↥(V₁ ⊔ V₂') = Nat.card ↥V₁ * Nat.card ↥V₂' :=
-    card_sup_of_commute_of_disjoint hcommV hdiscV
+    card_sup_of_commute_of_inf hcommV hdiscV
   have hle16 : 16 ≤ Nat.card ↥(V₁ ⊔ V₂') := by
     rw [← hcard]
     exact Subgroup.card_le_of_le hEle
@@ -132,14 +127,14 @@ theorem E24 [Finite G] {E : Subgroup G} (hE : E ≤ T) (hel : CFSG.IsElementaryA
     Subgroup.eq_of_le_of_card_ge hEle (by rw [hcardsup, h44.1, h44.2, hcard])
   have hV₂P : conjugate V₂' a⁻¹ ≤ T ⊓ K := by
     intro y hy
-    rw [mem_conjugate_iff'] at hy
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
     have h1 : a⁻¹ * y * a⁻¹⁻¹ ∈ conjugate (T ⊓ K) a := projL_le hy
-    have h2 := mem_conjugate_iff'.1 h1
+    have h2 := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 h1
     have e : a * (a⁻¹ * y * a⁻¹⁻¹) * a⁻¹ = y := by group
     rwa [e] at h2
   refine ⟨V₁, conjugate V₂' a⁻¹, ⟨projL_le, hV₁el, h44.1⟩,
-    ⟨hV₂P, isElementaryAbelian_conjugate hV₂el a⁻¹, by rw [card_conjugate', h44.2]⟩, ?_⟩
-  rw [conjugate_conjugate_inv']
+    ⟨hV₂P, Generic.BProg.B2.T4.T4Basic.isElementaryAbelian_conjugate hV₂el a⁻¹, by rw [Stage1.Thm3.Sec8.conjugate_card, h44.2]⟩, ?_⟩
+  rw [Uniqueness.conjugate_inv_conjugate]
   exact hEeq
 
 theorem D_norm_T [Finite G] {D : Subgroup G} (hD : IsFourSub (T ⊓ K) D) :
@@ -148,7 +143,7 @@ theorem D_norm_T [Finite G] {D : Subgroup G} (hD : IsFourSub (T ⊓ K) D) :
   intro t ht d hd
   have ht' : t ∈ (T ⊓ K) ⊔ conjugate (T ⊓ K) a := F.T_eq ▸ ht
   obtain ⟨p, hp, q, hq, rfl⟩ :=
-    CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute F.core.comm_P_conj ht'
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp F.core.comm_P_conj ht'
   have hdq : d * q = q * d := F.core.comm_P_conj d (hD.1 hd) q hq
   have e : p * q * d * (p * q)⁻¹ = p * d * p⁻¹ := by
     calc p * q * d * (p * q)⁻¹ = p * (q * d) * q⁻¹ * p⁻¹ := by group
@@ -176,7 +171,7 @@ theorem B_eq [Finite G] {D : Subgroup G} (hD : IsFourSub (T ⊓ K) D) :
       exact Subgroup.mem_iSup_of_mem (1 : G) (Subgroup.mem_iSup_of_mem (one_mem S)
         ⟨d, hd, by show 1 * d * 1⁻¹ = d; group⟩)
     · intro y hy
-      have hy' : a * y * a⁻¹ ∈ D := mem_conjugate_iff'.1 hy
+      have hy' : a * y * a⁻¹ ∈ D := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hy
       exact Subgroup.mem_iSup_of_mem a⁻¹ (Subgroup.mem_iSup_of_mem (S.inv_mem F.core.a_mem)
         ⟨a * y * a⁻¹, hy', by show a⁻¹ * (a * y * a⁻¹) * a⁻¹⁻¹ = y; group⟩)
 
@@ -188,10 +183,10 @@ theorem a_mem_normalizer_B [Finite G] {D : Subgroup G} (hD : IsFourSub (T ⊓ K)
   have h2 : ∀ y ∈ D, a⁻¹ * y * a ∈ D ⊔ conjugate D a := fun y hy =>
     Subgroup.mem_sup_right (C3.Layer1.Bk.Sec4Core.mem_conj_of D hy)
   have h3 : ∀ y ∈ conjugate D a, a * y * a⁻¹ ∈ D ⊔ conjugate D a := fun y hy =>
-    Subgroup.mem_sup_left (mem_conjugate_iff'.1 hy)
+    Subgroup.mem_sup_left (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hy)
   have h4 : ∀ y ∈ conjugate D a, a⁻¹ * y * a ∈ D ⊔ conjugate D a := fun y hy =>
     Subgroup.mem_sup_left (F.core.conj_inv_mem hDnT hy)
-  apply mem_normalizer_of_two_sided
+  apply mem_normalizer_of_conj'
   · intro w hw
     have hle : D ⊔ conjugate D a ≤ (D ⊔ conjugate D a).comap (MulAut.conj a).toMonoidHom :=
       sup_le (fun y hy => by simpa [MulAut.conj_apply] using h1 y hy)

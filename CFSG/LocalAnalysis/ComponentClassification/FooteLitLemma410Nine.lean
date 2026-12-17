@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma410Layer
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitSmallCent
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma410BenderAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -134,7 +136,7 @@ theorem card_eq_sixty_of_fusionIsBenderGroup {X : Type} [Group X]
   rcases hX with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
   · have : Finite (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 f)) :=
       Finite.of_surjective e e.surjective
-    have hB := (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1
+    have hB := (Open.bender_psl2_borel_full
       f hf).map_mulEquiv e.symm
     have h1 := (hB P).2.2.2.2
     rw [hP, pow_one] at h1
@@ -224,7 +226,7 @@ theorem Foote410Config.false_of_nine
   have hc8 : ∀ s : M' ⧸ pPrimeCore 2 M', orderOf s = 2 →
       Nat.card (centralizer ({s} : Set (M' ⧸ pPrimeCore 2 M'))) = 8 := by
     intro s hs
-    rw [← card_map_of_injective (f := e'.toMonoidHom) e'.injective, map_centralizer_singleton e' s]
+    rw [← card_map_of_injective (f := e'.toMonoidHom) e'.injective, map_centralizer_singleton_eq e' s]
     have hs' : orderOf (e' s) = 2 := by rw [MulEquiv.orderOf_eq]; exact hs
     obtain ⟨h1, -⟩ := Walter.psl2_centralizer_involution F hF9 (by decide) (by norm_num) hs'
     rw [(h1 (by norm_num)).1]
@@ -250,7 +252,7 @@ theorem Foote410Config.false_of_nine
     have hkO : (k : G) ∈ oddCoreIn M' := (mem_pPrimeCore_iff_mem_oddCoreIn _).mp hk
     rw [mem_pPrimeCore_iff_mem_oddCoreIn]
     exact le_oddCoreIn inf_le_left
-      (fun y hy => mem_normalizer_inf' (le_normalizer hy)
+      (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hy)
         (mem_normalizer_oddCoreIn (le_normalizer (hK₀M' hy))))
       (Odd.of_dvd_nat (odd_card_oddCoreIn M') (card_dvd_of_le inf_le_right))
       (mem_inf.mpr ⟨k.2, hkO⟩)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsOmegaSplit
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsCoresFinal
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -237,7 +238,7 @@ theorem ggOrthFreeCoreInput_holds : GGOrthFreeCoreInput := by
   have : Fintype A := Fintype.ofFinite A
   have hA : (Fintype.card A : K) ≠ 0 := by
     rw [← Nat.card_eq_fintype_card]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   set b := Module.finBasis K W with hb
   set M := LinearMap.BilinForm.toMatrix b (polarBilin Q) with hM
   have hMt : Mᵀ = M := by
@@ -258,7 +259,7 @@ theorem ggOrthFreeCoreInput_holds : GGOrthFreeCoreInput := by
     exact (hU a).mpr (polar_map_of_mem (hAO ha))
   have hcard : (Nat.card A' : K) ≠ 0 := by
     rw [hA', Nat.card_congr (A.equivMapOfInjective _ (matEquiv b).injective).toEquiv.symm]
-    exact natCast_card_ne_zero_of_odd hodd
+    exact cast_ne_zero_of_odd hodd
   obtain ⟨Y₀, hY₀⟩ := exists_add_gramAdj_eq_one hMd hMt hd
   obtain ⟨Y, hYc, hY⟩ := exists_avg_add_eq_one hadj (gramAdj_smul M) hA'U hcard hY₀
   obtain ⟨β, S, hS⟩ := exists_coreFamily_adjCent hermCoreInput_holds altCoreInput_holds hcard hadj

@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.Om8K.Defs
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -112,8 +113,6 @@ theorem polS_xor (a b u : ℕ) : polS (a ^^^ b) u % 2 = (polS a u + polS b u) % 
   push_cast [polS, bK_xor_cast]
   ring
 
-theorem xorN (a b : ℕ) : Nat.xor a b = a ^^^ b := rfl
-
 theorem reflK_xor (u a b : ℕ): reflK u (a ^^^ b) = reflK u a ^^^ reflK u b := by
   unfold reflK
   rw [cond_beq, cond_beq, cond_beq]
@@ -125,11 +124,11 @@ theorem reflK_xor (u a b : ℕ): reflK u (a ^^^ b) = reflK u a ^^^ reflK u b := 
     · have hab' : polS (a ^^^ b) u % 2 = (polS a u % 2 + polS b u % 2) % 2 := by omega
       rw [ha, hb] at hab'
       norm_num at hab'
-      simp only [ha, hb, hab', xorN, ite_false, zero_ne_one]
+      simp only [ha, hb, hab', CFSG.raw_xor, ite_false, zero_ne_one]
     · have hab' : polS (a ^^^ b) u % 2 = (polS a u % 2 + polS b u % 2) % 2 := by omega
       rw [ha, hb] at hab'
       norm_num at hab'
-      simp only [ha, hb, hab', xorN, ite_true, ite_false, zero_ne_one]
+      simp only [ha, hb, hab', CFSG.raw_xor, ite_true, ite_false, zero_ne_one]
       apply Nat.eq_of_testBit_eq
       intro i
       simp only [Nat.testBit_xor]
@@ -138,7 +137,7 @@ theorem reflK_xor (u a b : ℕ): reflK u (a ^^^ b) = reflK u a ^^^ reflK u b := 
     · have hab' : polS (a ^^^ b) u % 2 = (polS a u % 2 + polS b u % 2) % 2 := by omega
       rw [ha, hb] at hab'
       norm_num at hab'
-      simp only [ha, hb, hab', xorN, ite_true, ite_false, zero_ne_one]
+      simp only [ha, hb, hab', CFSG.raw_xor, ite_true, ite_false, zero_ne_one]
       apply Nat.eq_of_testBit_eq
       intro i
       simp only [Nat.testBit_xor]
@@ -146,7 +145,7 @@ theorem reflK_xor (u a b : ℕ): reflK u (a ^^^ b) = reflK u a ^^^ reflK u b := 
     · have hab' : polS (a ^^^ b) u % 2 = (polS a u % 2 + polS b u % 2) % 2 := by omega
       rw [ha, hb] at hab'
       norm_num at hab'
-      simp only [ha, hb, hab', xorN, ite_true, ite_false, zero_ne_one]
+      simp only [ha, hb, hab', CFSG.raw_xor, ite_true, ite_false, zero_ne_one]
       apply Nat.eq_of_testBit_eq
       intro i
       simp only [Nat.testBit_xor]

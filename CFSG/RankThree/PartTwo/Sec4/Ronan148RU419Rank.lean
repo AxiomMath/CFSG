@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Kinds
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieE27
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -49,7 +51,7 @@ theorem false_of_cfg_of_le' [Finite X] (D : Subgroup (MulAut X))
   set S : Set (MulAut X) := insert α (I : Set (MulAut X)) with hS
   have hαI : ∀ y ∈ I, α * y = y * α := by
     rintro _ ⟨e, he, rfl⟩
-    have h := mul_mulAutConj_mul_inv α e
+    have h := Fischer.mul_conj_mul_inv α e
     rw [hfix e (hEY he)] at h
     calc α * MulAut.conj e = α * MulAut.conj e * α⁻¹ * α := by group
       _ = MulAut.conj e * α := by rw [h]
@@ -75,8 +77,8 @@ theorem false_of_cfg_of_le' [Finite X] (D : Subgroup (MulAut X))
     rcases hx with rfl | ⟨e, -, rfl⟩
     · exact hαD
     · exact hinn e
-  have hB9 := hD B hBD (fun b hb => RonanK429Lie.pow_three_of_mem_closure hSc hS3 hb)
-    (fun a ha b hb => RonanK429Lie.commute_of_mem_closure hSc ha hb)
+  have hB9 := hD B hBD (fun b hb => Sec15.Sylow155L143.closure_pow_three hSc hS3 hb)
+    (fun a ha b hb => closure_comm hSc ha hb)
   have hIB : I ≤ B := fun x hx => Subgroup.subset_closure (Set.mem_insert_of_mem _ hx)
   have hIeq : I = B := Subgroup.eq_of_le_of_card_ge hIB (by rw [hI9]; exact hB9)
   have hαB : α ∈ B := Subgroup.subset_closure (Set.mem_insert _ _)
@@ -120,8 +122,8 @@ theorem noCfgU419_of_noE27_of_cubeInner [Finite X] (hZ3 : IsPGroup 3 (Subgroup.c
       · exact hw3
       · exact hE3 x hx
     have hF9 := card_le_nine_of_noE27 hN
-      (fun b hb => RonanK429Lie.pow_three_of_mem_closure hSc hS3 hb)
-      (fun a ha b hb => RonanK429Lie.commute_of_mem_closure hSc ha hb)
+      (fun b hb => Sec15.Sylow155L143.closure_pow_three hSc hS3 hb)
+      (fun a ha b hb => closure_comm hSc ha hb)
     have hEF : E ≤ Subgroup.closure S :=
       fun x hx => Subgroup.subset_closure (Set.mem_insert_of_mem _ hx)
     have hEq : E = Subgroup.closure S := Subgroup.eq_of_le_of_card_ge hEF (by rw [hE9]; exact hF9)

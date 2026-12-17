@@ -24,7 +24,7 @@ theorem s16c167_norm_exists_subgroup_card_eight {L : Subgroup (MulAut W)} (hL : 
 theorem s16c167_norm_two_le_card_inf_fixV {V : Subgroup W} (hc : Nat.card ↥V = 8)
     {P : Subgroup (MulAut W)} (hP : Nat.card ↥P = 8) (hPV : ∀ g ∈ P, ∀ v ∈ V, g v ∈ V) :
     2 ≤ Nat.card ↥(V ⊓ fixV P) := by
-  have hPs : P ≤ stabSub V := le_stabSub_of_inv hPV
+  have hPs : P ≤ stabSub V := RonanD34.leStab_of_inv hPV
   have hdvdAut : Nat.card ↥(autSub P V) ∣ 2 ^ 3 := by
     have h := card_autSub_mul hPs
     rw [hP] at h
@@ -65,7 +65,7 @@ theorem s16c167_norm_card_inf_fixV_le_two (hW : ∀ w : W, w ^ 2 = 1) {V : Subgr
     (hc : Nat.card ↥V = 8) {P : Subgroup (MulAut W)} (hP : Nat.card ↥P = 8)
     (hPV : ∀ g ∈ P, ∀ v ∈ V, g v ∈ V) (hfaith : ∀ g ∈ P, (∀ v ∈ V, g v = v) → g = 1) :
     Nat.card ↥(V ⊓ fixV P) ≤ 2 := by
-  have hPs : P ≤ stabSub V := le_stabSub_of_inv hPV
+  have hPs : P ≤ stabSub V := RonanD34.leStab_of_inv hPV
   have hcent : P ⊓ centSub V = ⊥ := by
     rw [eq_bot_iff]
     intro g hg

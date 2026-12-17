@@ -1,38 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.NormalElementary
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
 namespace CFSG.LargeEvenClassification.Helpers
 
 universe groupUniverse targetUniverse
-
-theorem conjNormal_ker_eq_centralizer {Ambient : Type groupUniverse} [Group Ambient]
-    (Normal : Subgroup Ambient) [Normal.Normal] :
-    (MulAut.conjNormal (H := Normal)).ker = Subgroup.centralizer (Normal : Set Ambient) := by
-  ext element
-  constructor
-  · intro helement
-    apply Subgroup.mem_centralizer_iff.mpr
-    intro normalElement hnormalElement
-    have hfixed := congrArg (fun automorphism : MulAut Normal =>
-      (automorphism ⟨normalElement, hnormalElement⟩ : Ambient)) helement
-    change element * normalElement * element⁻¹ = normalElement at hfixed
-    exact (mul_inv_eq_iff_eq_mul.mp hfixed).symm
-  · intro helement
-    apply MulEquiv.ext
-    intro normalElement
-    apply Subtype.ext
-    change element * (normalElement : Ambient) * element⁻¹ = normalElement
-    rw [← Subgroup.mem_centralizer_iff.mp helement normalElement normalElement.property,
-      mul_assoc, mul_inv_cancel, mul_one]
-
-theorem centralizer_normal_subgroup {Ambient : Type groupUniverse} [Group Ambient]
-    (Normal : Subgroup Ambient) [Normal.Normal] :
-    (Subgroup.centralizer (Normal : Set Ambient)).Normal := by
-  rw [← conjNormal_ker_eq_centralizer Normal]
-  infer_instance
 
 theorem cyclic_quotient_central_commutative {Ambient : Type groupUniverse} [Group Ambient]
     (Central : Subgroup Ambient) [Central.Normal] (hcentral : Central ≤ Subgroup.center Ambient)
@@ -75,7 +51,7 @@ theorem maximal_abelian_normal_selfCentralizing {Ambient : Type groupUniverse} [
       (@mul_comm' Normal _ hcommutative ⟨normalElement, hnormalElement⟩ ⟨element, helement⟩)
   apply le_antisymm _ hnormalLe
   by_contra hnotLe
-  let : Centralizer.Normal := centralizer_normal_subgroup Normal
+  let : Centralizer.Normal := normal_centralizer_of_normal Normal
   let quotient := QuotientGroup.mk' Normal
   let image := Centralizer.map quotient
   let : image.Normal := Subgroup.Normal.map inferInstance quotient

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3L4311Y
 public import CFSG.Quasithin.Background.VolIExtraspecialRank
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -47,7 +48,7 @@ theorem le_centralizer_of_conjFrattini_eq_one [Finite G] {T : Subgroup G} (hT : 
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hT
     rw [hk]
     exact Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hodd)
-  have hle := Setting4311.le_commutator_sup_centralizer' hXN hsolv hcop
+  have hle := S126Cop.le_comm_sup_inf hXN hsolv hcop
   have hcommΦ : ⁅T, Subgroup.zpowers z⁆ ≤ (frattini ↥T).map T.subtype := by
     rw [Subgroup.commutator_le]
     intro t ht w hw

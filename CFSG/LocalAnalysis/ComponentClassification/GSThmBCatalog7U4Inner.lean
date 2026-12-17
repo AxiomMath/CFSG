@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OddClassSelectorU
 public import CFSG.RankThree.CentralLift.LinearScalarCover
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7U4Frame
 public import CFSG.LocalAnalysis.ComponentClassification.Sp4RecSmall
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -50,7 +51,7 @@ theorem inner_false (h : UnitaryFieldData p f E) (hp : p ≠ 2) [FiniteDimension
     obtain ⟨-, hsepP, hsepM, e, he⟩ := hsplit hN
     have hsymm : ∀ P : Submodule E V, (B.domRestrict₁₂ P P).IsSymm := fun P =>
       ⟨fun x y => hB.eq (x : V) (y : V)⟩
-    rcases fst_eq_or_snd_eq_of_isComponent_prod (isComponent_map_of_isComponent e hY₁) with
+    rcases fst_eq_or_snd_eq_of_isComponent_prod (LocalCores.isComponent_map_mulEquiv e hY₁) with
       h2 | h1
     · have h2' : ∀ x ∈ Y.subgroupOf (centralizer ({T} : Set (sesqUnitaryGroup B))),
           (e x).2 = 1 := fun x hx => h2 _ (mem_map_of_mem _ hx)
@@ -86,7 +87,7 @@ theorem inner_false (h : UnitaryFieldData p f E) (hp : p ≠ 2) [FiniteDimension
     have hm2 : finrank E (eigenPlus l (unitaryOp T)) = 2 := by omega
     let bP : Basis (Fin 2) E (eigenPlus l (unitaryOp T)) := Module.finBasisOfFinrankEq E _ hm2
     let e' := e.trans (Units.mapEquiv (LinearMap.toMatrixAlgEquiv bP).toMulEquiv)
-    have hL' := isComponent_map_of_isComponent e' hY₁
+    have hL' := LocalCores.isComponent_map_mulEquiv e' hY₁
     have : Group.IsPerfect ((Y.subgroupOf (centralizer ({T} : Set (sesqUnitaryGroup B)))).map
       e'.toMonoidHom) := hL'.1.1
     have : Nontrivial ((Y.subgroupOf (centralizer ({T} : Set (sesqUnitaryGroup B)))).map
@@ -151,7 +152,7 @@ variable {K : Type} [Field K] (h : UnitaryFieldData p f K)
 theorem unitaryOp_toSesqU (A : GL (Fin 4) K)
     (hA : uStar h (A : Matrix (Fin 4) (Fin 4) K) * (A : Matrix (Fin 4) (Fin 4) K) = 1) :
     unitaryOp (toSesqU h A hA) = Matrix.toLin' (A : Matrix (Fin 4) (Fin 4) K) :=
-  LinearMap.ext fun x => (Matrix.toLin'_apply _ x).symm
+  LinearMap.ext fun x => (Matrix.mulVecLin_apply _ x).symm
 
 variable {H : Type} [Group H] [Finite H]
 
@@ -177,7 +178,7 @@ theorem false_of_inner [Finite K] (c : Sp4Rec.Config H)
   set D := sesqProjUnitary h (stdHermForm h 4)
   have hLc := c.isComponentOf_J hq
   obtain ⟨-, -, -, hL₁⟩ := OddSelector.socle_images φ hinj hρW c.J_le_G hLc
-  have hcj := OddClassSelector.conj_injective hZ
+  have hcj := conj_injective_of_center_bot hZ
   obtain ⟨hX, hXmap⟩ := OddClassSelector.isComponentOf_comap_conj hcj hL₁
   set X := (c.J.map ρ).comap MulAut.conj with hXdef
   have eJX : c.J ≃* X := (c.J.equivMapOfInjective ρ hinj).trans
@@ -209,8 +210,8 @@ theorem false_of_inner [Finite K] (c : Sp4Rec.Config H)
       apply LinearMap.ext
       intro v
       have h1 : unitaryOp T (Matrix.toLin' (↑A⁻¹ : Matrix (Fin 4) (Fin 4) K) v) = v := by
-        rw [hTdef, unitaryOp_toSesqU, Matrix.toLin'_apply, Matrix.toLin'_apply,
-          Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        rw [hTdef, unitaryOp_toSesqU, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+          Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Units.val_mul, mul_inv_cancel, Units.val_one,
           Matrix.one_mulVec]
       have hinvT : unitaryOp T⁻¹ * unitaryOp T = 1 := by
         rw [show unitaryOp T⁻¹ * unitaryOp T = unitaryOp (T⁻¹ * T) from rfl, inv_mul_cancel]
@@ -219,8 +220,8 @@ theorem false_of_inner [Finite K] (c : Sp4Rec.Config H)
           (Matrix.toLin' (↑A⁻¹ : Matrix (Fin 4) (Fin 4) K) v)) := by rw [h1]
         _ = Matrix.toLin' (↑A⁻¹ : Matrix (Fin 4) (Fin 4) K) v := by
           rw [← mul_apply_eq_comp, hinvT, one_apply_eq_self]
-    rw [hTi, hTdef, unitaryOp_toSesqU, unitaryOp_toSesqUnitary, Matrix.toLin'_apply,
-      Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+    rw [hTi, hTdef, unitaryOp_toSesqU, unitaryOp_toSesqUnitary, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
       hψA, Matrix.mul_assoc]
   have key : CFSG.Assembly.IsComponentOf (X.map ι)
       (fixedSubgroup (MulAut.conj (QuotientGroup.mk' Zs T))) := by
@@ -239,7 +240,7 @@ theorem false_of_inner [Finite K] (c : Sp4Rec.Config H)
         apply hι
         rw [he]
         exact hzψ
-    have h1 := SymmetricLocal.isComponentOf_map_of_injective ι hι hX
+    have h1 := StandardType.E6ThreeModel.isComponentOf_map_of_injective ι hι hX
     rw [hmap] at h1
     refine OddClassSelector.isComponentOf_of_normal_le h1 inf_le_right ?_
     constructor
@@ -259,7 +260,8 @@ theorem false_of_inner [Finite K] (c : Sp4Rec.Config H)
     refine ⟨c₀, hc₀, ?_⟩
     change unitaryOp (T * T) = c₀ • 1
     rw [show unitaryOp (T * T) = unitaryOp T * unitaryOp T from rfl, hTdef, unitaryOp_toSesqU,
-      Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hAA, map_smul, Matrix.toLin'_one]
+      Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hAA, ← Matrix.toLin'_apply',
+      map_smul, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have hT1 : QuotientGroup.mk' Zs T ≠ 1 := by
     intro h1
@@ -269,7 +271,7 @@ theorem false_of_inner [Finite K] (c : Sp4Rec.Config H)
     rw [hTdef, unitaryOp_toSesqU] at hd
     have hAd : (A : Matrix (Fin 4) (Fin 4) K) = d • 1 := by
       apply Matrix.toLin'.injective
-      rw [hd, map_smul, Matrix.toLin'_one]
+      rw [hd, map_smul, Matrix.toLin'_apply', Matrix.mulVecLin_one]
       rfl
     have hρa : ρ c.a = 1 := by
       apply MulEquiv.ext
@@ -311,7 +313,7 @@ theorem false_of_inner [Finite K] (c : Sp4Rec.Config H)
       _ = g := by rw [← h1, mul_inv_cancel_right]
   obtain ⟨Y, hY, ⟨σY, hσYs, hσYk, hσYv⟩, -⟩ :=
     OddClassSelector.central_lift _ hZc _ hφZ hφφ hX₂
-  rw [CatalogueBUnitaryB.fixedSubgroup_conj] at hY
+  rw [AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hY
   have eJX' : c.J ≃* X.map ι := eJX.trans (X.equivMapOfInjective ι hι)
   have hs : SmallSource (X.map ι) :=
     OddClassSelector.smallSource_of_mulEquiv eJX' ((ExcSelector.smallSource_iff _).2

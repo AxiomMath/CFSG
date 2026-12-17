@@ -14,6 +14,8 @@ public import CFSG.LieType.Ree.ReeHolds
 public import CFSG.LocalAnalysis.StandardType.MarkingSmall
 public import CFSG.LocalAnalysis.StandardType.Marking
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.CentQChar2Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -61,7 +63,7 @@ theorem ree_fix_equiv {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
   set α' : MulAut (F4.reeGamma K a) := MulAut.congr e f with hα'
   have hα'p : α' ^ p = 1 := by rw [hα', ← map_pow, hfp, map_one]
   have hα'inn : α' ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (F4.reeGamma K a) :=
-    fun h => hnot (((congr_mem_inner_iff e f).mp h))
+    fun h => hnot (((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e f).mp h))
   obtain ⟨-, hNF, ⟨Ψ, hΨ⟩, -⟩ := large_Ree_full_inner_field_automorphism_normal_form a ha K hK
   obtain ⟨⟨x, β⟩, hxβ, -⟩ := hNF α'
   have hΨα : Ψ ⟨x, β⟩ = α' := by rw [hΨ x β]; exact hxβ.symm
@@ -81,7 +83,7 @@ theorem ree_fix_equiv {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartOne.RF4.largeRee_fieldAut_coset_conj a hK hp β hβord α'
     hα'p ⟨x, hxβ⟩
-  obtain ⟨b, hbp, hbcard, hfix⟩ := largeRee_fixed_data_of_odd hK hp hp2 β hβord
+  obtain ⟨b, hbp, hbcard, hfix⟩ := SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK hp hp2 β hβord
   have hpn : p ∣ 2 * a + 1 := ⟨2 * b + 1, by rw [← hbp, mul_comm]⟩
   have e₂ : ↥(FP.fixSub α') ≃* ↥(FP.fixSub (F4.reeGammaFieldAut K a β)) :=
     (MulEquiv.subgroupCongr (congrArg FP.fixSub hg)).trans
@@ -121,7 +123,7 @@ theorem datumCore_reeGamma_zero {k : Type} [Field k] [Finite k] [CharP k F4.prim
   let eΓ : ↥(F4.reeGamma k 0) ≃* ↥(reeFixed ReeTag.F4 k 0) :=
     (MulEquiv.subgroupCongr (hΓ.trans (reeFixedGroup_eq_map_reeFixed ReeTag.F4 k 0))).trans
       ((reeFixed ReeTag.F4 k 0).equivMapOfInjective _ Subtype.val_injective).symm
-  obtain ⟨eC⟩ := nonempty_commutator_equiv eΓ
+  obtain ⟨eC⟩ := nonempty_commutator_mulEquiv eΓ
   let eE : ↥(commutator ↥(F4.reeGamma k 0)) ≃* CFSG.Sporadic.Schreier.Tits.titsD :=
     eC.trans CFSG.Sporadic.Schreier.Tits.titsDerivedIso
   have hcard : Nat.card CFSG.Sporadic.Schreier.Tits.titsD = 17971200 :=
@@ -158,7 +160,7 @@ theorem fieldOn_outer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : Subgroup G} 
     (hF : FieldOn p b L) :
     indAut p L b hF.1 ^ p = 1 ∧
       indAut p L b hF.1 ∉ (MulAut.conj : PSimple p L →* MulAut (PSimple p L)).range := by
-  have h := canon_marking_and_labelAll_simple' (P' := fun _ => RawInnBody p)
+  have h := I2015.largeEvenMarking_and_all (P' := fun _ => RawInnBody p)
     (fun lab hlab => canonRawInn' hp hp2 hlab) hF.2
   obtain ⟨-, lab, hlab, R, _, I, F, θ, -, -, ⟨hP, hRI⟩⟩ := Canonical.largeEvenMarking_exists h
   obtain ⟨-, f, hf, u, hu, hord, he⟩ := fieldOn_data hF.1 θ hP
@@ -166,7 +168,7 @@ theorem fieldOn_outer {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L : Subgroup G} 
   have hnotI : u * f * u⁻¹ ∉ I := not_mem_of_conj_field hmul hinv hu (hFI f hf hord)
   have hnotInn : u * f * u⁻¹ ∉ (MulAut.conj : R →* MulAut R).range :=
     fun ⟨r, hr⟩ => hnotI (hr ▸ hconj r)
-  refine ⟨?_, fun hh => hnotInn (he ▸ (congr_mem_range_conj θ _).2 hh)⟩
+  refine ⟨?_, fun hh => hnotInn (he ▸ (congr_mem_range_conj_iff θ _).2 hh)⟩
   have hfp : f ^ p = 1 := hord ▸ pow_orderOf_eq_one f
   apply (MulAut.congr θ).injective
   rw [map_pow, he, conj_pow, hfp, mul_one, mul_inv_cancel, map_one]

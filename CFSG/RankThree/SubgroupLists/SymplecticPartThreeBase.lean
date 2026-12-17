@@ -74,7 +74,7 @@ theorem mul_self_eq_zero_of_isNilpotent_of_commute (h2 : (2 : K) ≠ 0) {u : GL 
     have hpres : ∀ w ∈ E, Matrix.toLin' N w ∈ E := by
       intro w hw
       rw [hE, mem_eigSp] at hw ⊢
-      rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, ← hNu, ← Matrix.mulVec_mulVec, hw,
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← hNu, ← Matrix.mulVec_mulVec, hw,
         Matrix.mulVec_smul]
     set φ : Module.End K E := (Matrix.toLin' N).restrict hpres with hφ
     have hφnil : IsNilpotent φ := by
@@ -88,25 +88,19 @@ theorem mul_self_eq_zero_of_isNilpotent_of_commute (h2 : (2 : K) ≠ 0) {u : GL 
     have := congrArg (fun f : Module.End K E => ((f ⟨v, hv⟩ : E) : V₄ → K)) hcay
     simp only [pow_two, mul_apply_eq_comp, LinearMap.zero_apply, ZeroMemClass.coe_zero] at this
     rw [hφ] at this
-    simpa [LinearMap.restrict_apply, Matrix.toLin'_apply] using this
-  apply Matrix.toLin'.injective
+    simpa [LinearMap.restrict_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
+  apply Matrix.mulVecLin_injective
   refine LinearMap.ext fun v => ?_
   obtain ⟨h₁, h₂, hv⟩ := mem_eig_add_mem_eig h2 huu v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.zero_mulVec, ← Matrix.mulVec_mulVec, hv,
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.zero_mulVec, ← Matrix.mulVec_mulVec, hv,
     Matrix.mulVec_add, Matrix.mulVec_add, key 1 hp2 _ h₁, key (-1) hm2 _ h₂, add_zero]
-
-theorem two_ne_zero_of_charP {p : ℕ} [Fact p.Prime] [CharP K p] (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  intro h
-  have : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K p] at this
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_two).mp this)
 
 theorem eq_one_of_pow_eq_one_of_commute {p : ℕ} [Fact p.Prime] [CharP K p] (hp2 : p ≠ 2)
     {G : Subgroup (GL V₄ K)} (hU0 : ∀ x ∈ G, IsSqZero x → x = 1)
     {u : GL V₄ K} (hu : IsNCInv u) {x : GL V₄ K} (hxG : x ∈ G)
     (hxu : x * u = u * x) {k : ℕ} (hxk : x ^ (p ^ k) = 1) : x = 1 := by
   apply hU0 x hxG
-  have h2 := two_ne_zero_of_charP (K := K) hp2
+  have h2 := PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   have hnil : IsNilpotent ((x : Matrix V₄ V₄ K) - 1) := by
     refine ⟨p ^ k, ?_⟩
     rw [sub_pow_char_pow_of_commute p k (Commute.one_right _), ← Units.val_pow_eq_pow_val, hxk,

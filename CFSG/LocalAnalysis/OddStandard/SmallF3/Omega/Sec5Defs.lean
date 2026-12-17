@@ -117,3 +117,26 @@ variable {G : Type} [Group G]
   ∀ a ∈ U, ∀ b ∈ U, a * b * a⁻¹ * b⁻¹ ∈ C ∧ a * a ∈ C
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {z : G} {r : G} {B : Subgroup G} {A : Subgroup G}
+
+public theorem sec5b_t_ne_one (hR : Sec5RCtx G t L S z r B A) : t ≠ 1 := by
+  intro h
+  have h2 := hR.involution
+  rw [h, orderOf_one] at h2
+  omega
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {z : G} {r : G} {B : Subgroup G} {A : Subgroup G} {K₁ : Subgroup G} {K₂ : Subgroup G} {h : G}
+
+public theorem l16a_sup_le_L (c : Sec5HCtx G t L S z r B A K₁ K₂ h) : K₁ ⊔ K₂ ≤ L :=
+  sup_le (fun _ hx => (c.pocket₁.2.1 hx).1) (fun _ hx => (c.pocket₂.2.1 hx).1)
+
+end CFSG.OddStandard.SmallF3.Omega

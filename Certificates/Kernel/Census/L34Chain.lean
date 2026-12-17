@@ -23,8 +23,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public meta import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public meta import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
-public meta import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public meta import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.Sporadic.SmallOddCore.CheckSpec

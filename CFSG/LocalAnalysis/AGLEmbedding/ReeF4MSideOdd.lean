@@ -56,7 +56,7 @@ theorem D1ReeF4Data.le_centralizer_pCore {P : Sylow 5 G} {M H R X : Subgroup G}
   set Sh : Subgroup G := (Sg.comap mk).map M.subtype with hSh
   have hXM : X ≤ M := h.surv.le_R.trans h.surv.ph3.le_M
   have hXp : IsPGroup 5 X := fun x => ⟨1, Subtype.ext (by simpa using h.elem.2 x x.2)⟩
-  have hXb := isElemAbelian_barM (M := M) h.elem
+  have hXb := isElemAbelian_barM_of_isElemAbelian (M := M) h.elem
   have hXbcard : Nat.card (barM M X) = 5 ^ 2 := by
     rw [card_barM_of_isPGroup h5 (by norm_num) hXM hXp, h.card_X]
   have hSgN : (⊤ : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)) ≤ Subgroup.normalizer (Sg : Set _) :=
@@ -67,7 +67,7 @@ theorem D1ReeF4Data.le_centralizer_pCore {P : Sylow 5 G} {M H R X : Subgroup G}
     refine four_le_pRank_of_lineTransitive hs hs2 hs5 CFSG.pCore_isPGroup hXb hXbcard
       (le_top.trans hSgN) Γ (fun _ _ => hSgN (Subgroup.mem_top _)) ?_ ?_ hns
     · rintro _ ⟨g, hg, hgM, rfl⟩
-      exact mem_normalizer_barM hgM (h.normalizer_le hg)
+      exact LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hgM (h.normalizer_le hg)
     · intro Fb Fb' hFb hFb' hFc hFc'
       set F := X ⊓ (Fb.comap mk).map M.subtype
       set F' := X ⊓ (Fb'.comap mk).map M.subtype

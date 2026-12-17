@@ -38,7 +38,7 @@ theorem dSep_of_level {J : Set (Fin (m + 1))} {j s t : Fin (m + 1)} (hj : j ∈ 
 theorem ggCoxeterMatrixD_eq_two_of_dSep (hm : 2 ≤ m) {j s t : Fin (m + 1)} (hst : s ≠ t)
     (h : DSep m j s t) : ggCoxeterMatrixD (m + 1) s t = 2 := by
   have hst' : (s : ℕ) ≠ t := fun e => hst (Fin.ext e)
-  rcases QTwo.ggCoxeterMatrixD_two_or_three s t hst with h2 | h3
+  rcases ggCoxeterMatrixD_simplyLaced s t hst with h2 | h3
   · exact h2
   · exfalso
     rw [OrthTorus.ggCoxeterMatrixD_eq_three_iff (by omega)] at h3

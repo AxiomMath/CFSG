@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7HC4
 public import CFSG.ClassicalInvolution.Asc77.AscT7JHyp51u
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -122,15 +123,6 @@ section Data
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K K' K₃ : Subgroup G} {z u₁ u₂ u₃ : G}
-
-theorem mem_tqMembers_of_twin (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) {J : Subgroup G}
-    (hJ : J ∈ twinSet Ω K) (hJK : J ≠ K) (hJK' : J ≠ K') : J ∈ tqMembers Ω (u₁ * u₂) := by
-  have hzJ : IsUniqueInvolution J z := isUniqueInvolution_of_mem_twinSet h.hz hJ
-  have h1 : u₁ ∈ trivialOnQuot J :=
-    T7J.twin_le_trivialOnQuot h.stand.hyp h.stand.mem hJ.1 hJK.symm h.hz hzJ h.hu₁.1
-  have h2 : u₂ ∈ trivialOnQuot J :=
-    T7J.twin_le_trivialOnQuot h.stand.hyp h.hK'.1 hJ.1 hJK'.symm h.hzK' hzJ h.hu₂.1
-  exact ⟨hJ.1, (trivialOnQuot J).mul_mem h1 h2⟩
 
 end Data
 

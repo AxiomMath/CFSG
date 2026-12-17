@@ -4,6 +4,7 @@ public import Certificates.Kernel.UnitarySix.Sec3.Elt3607
 public import Certificates.Kernel.UnitarySix.Sec3.Sound.Glue3601
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Kernel.UnitarySix.Sec3.K3607
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_3
 
 public section
 
@@ -30,12 +31,12 @@ theorem lsComm_eq' {Y YI : ℕ} (hY : PermK Y YI = true) :
   have h2 : chSig.gens.length = 2 := rfl
   rw [h1, h2]
   congr 1
-  · refine range_all_congr fun j hj => ?_
+  · refine CFSG.all_range_congr fun j hj => ?_
     have hj' := chLam_P j (h1 ▸ hj)
     rw [commutator_unpack hY hj', lvA3, chA3_K.sift' (canon_comp (canon_comp (PermK.canon hY)
       (PermK.canon hj')) (canon_comp (PermK.canon_inv hY) (PermK.canon_inv hj')))]
     rfl
-  · refine range_all_congr fun j hj => ?_
+  · refine CFSG.all_range_congr fun j hj => ?_
     have hj' := chSig_P j (h2 ▸ hj)
     rw [commutator_unpack hY hj', lvA3, chA3_K.sift' (canon_comp (canon_comp (PermK.canon hY)
       (PermK.canon hj')) (canon_comp (PermK.canon_inv hY) (PermK.canon_inv hj')))]
@@ -94,7 +95,7 @@ theorem c9_of' {X : ℕ} (hX : canonK 693 10 (mask 10) (693 * 10) X = true) (h :
     rw [chSig_K.O_all]
     have h2 : chSig.gens.length = 2 := rfl
     rw [h2]
-    rw [range_all_congr (n := 2) (g := fun j => sfA3 (pcomp 693 10 (mask 10)
+    rw [CFSG.all_range_congr (N := 2) (g := fun j => sfA3 (pcomp 693 10 (mask 10)
       (pcomp 693 10 (mask 10) X (CSig.S j)) (pcomp 693 10 (mask 10) (pinvS 693 10 (mask 10) X)
         (CSig.SI j)))) fun j hj => by
       have hj' := chSig_P j (h2 ▸ hj)

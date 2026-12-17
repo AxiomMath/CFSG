@@ -6,6 +6,8 @@ public import CFSG.GH74.E2.Action
 public import CFSG.GH74.E2.ComponentsBridge
 public import CFSG.LocalAnalysis.ComponentInitial.StandardCriterion
 public import CFSG.GH74.E2.FrattiniRank
+import CFSG.Mathlib.GroupTheory.Rank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,63 +15,13 @@ namespace CFSG.GH74.E2.NoM12
 
 open Subgroup
 
-theorem isCyclic_of_rank_le_one {X : Type*} [Group X] [Finite X] (h : Group.rank X ≤ 1) :
-    IsCyclic X := by
-  obtain ⟨S, hS, hcl⟩ := Group.rank_spec (G := X)
-  have hcard : S.card ≤ 1 := hS ▸ h
-  obtain ⟨g, hg⟩ := Finset.card_le_one_iff_subset_singleton.1 hcard
-  have hle : Subgroup.closure (S : Set X) ≤ Subgroup.zpowers g := by
-    rw [Subgroup.zpowers_eq_closure]
-    exact Subgroup.closure_mono (by exact_mod_cast hg)
-  rw [hcl, top_le_iff] at hle
-  exact isCyclic_iff_exists_zpowers_eq_top.2 ⟨g, hle⟩
-
-theorem eq_of_orderOf_two_of_cyclic {C : Type*} [Group C] [Finite C] [IsCyclic C] {x y : C}
-    (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  classical
-  have := Fintype.ofFinite C
-  by_contra hne
-  have hx2 : x ^ 2 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
-  have hy2 : y ^ 2 = 1 := by rw [← hy]; exact pow_orderOf_eq_one y
-  have hx1 : x ≠ 1 := fun h => by rw [h, orderOf_one] at hx; omega
-  have hy1 : y ≠ 1 := fun h => by rw [h, orderOf_one] at hy; omega
-  have hsub : ({1, x, y} : Finset C) ⊆ Finset.univ.filter (fun a : C => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases ha with rfl | rfl | rfl
-    · exact one_pow 2
-    · exact hx2
-    · exact hy2
-  have h3 : ({1, x, y} : Finset C).card = 3 :=
-    Finset.card_eq_three.2 ⟨1, x, y, hx1.symm, hy1.symm, hne, rfl⟩
-  have := (Finset.card_le_card hsub).trans (IsCyclic.card_pow_eq_one_le (α := C) (by norm_num : 0 < 2))
-  omega
-
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj_mem' (P : Subgroup G) (σ : G)
-    (h : ∀ x ∈ P, σ * x * σ⁻¹ ∈ P) : σ ∈ normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let f : P → P := fun y => ⟨σ * y * σ⁻¹, h y y.2⟩
-  have hinj : Function.Injective f := by
-    intro y z hyz
-    have := congrArg Subtype.val hyz
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.1 hinj) ⟨σ * x * σ⁻¹, hx⟩
-  have := congrArg Subtype.val hy
-  simp only [f, mul_left_inj, mul_right_inj] at this
-  rw [← this]
-  exact y.2
 
 theorem conj_eq_of_odd_order {Q : Subgroup G} [IsCyclic Q] (hQ : IsPGroup 2 Q) {x : G}
     (hx : ∀ q ∈ Q, x * q * x⁻¹ ∈ Q) (hodd : Odd (orderOf x)) : ∀ q ∈ Q, x * q * x⁻¹ = q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hxN : x ∈ normalizer (Q : Set G) := mem_normalizer_of_conj_mem' Q x hx
+  have hxN : x ∈ normalizer (Q : Set G) := GLS.C3.Layer1.Thm1L32.M12O.mem_normalizer_of_forall Q x hx
   set σ : MulAut Q := Q.normalizerMonoidHom ⟨x, hxN⟩ with hσ
   have hσq : ∀ q : Q, ((σ q : Q) : G) = x * q * x⁻¹ := fun q => rfl
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hQ
@@ -162,7 +114,7 @@ theorem w_mem_K (hH : Hyp G) {w : G} (hw : orderOf w = 2)
   have hz2 : orderOf (((z : ↥K) : G)) = 2 := by
     rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hz]
   have hwQ : w ∈ Qt w := t_mem_Qt hw
-  have heq := eq_of_orderOf_two_of_cyclic (C := ↥(Qt w)) (x := ⟨w, hwQ⟩)
+  have heq := eq_of_orderOf_two_of_isCyclic (A := ↥(Qt w)) (x := ⟨w, hwQ⟩)
     (y := ⟨((z : ↥K) : G), hzQ⟩) (by rw [Subgroup.orderOf_mk]; exact hw)
     (by rw [Subgroup.orderOf_mk]; exact hz2)
   have hwz : w = ((z : ↥K) : G) := congrArg Subtype.val heq
@@ -303,7 +255,7 @@ theorem isStandardSubgroup (hH : Hyp G) {w : G} (hw : orderOf w = 2)
   have htQ : t ∈ Qt w := hle ht
   have hwQ : w ∈ Qt w := t_mem_Qt hw
   have htw : t = w := by
-    have := eq_of_orderOf_two_of_cyclic (C := ↥(Qt w)) (x := ⟨t, htQ⟩) (y := ⟨w, hwQ⟩)
+    have := eq_of_orderOf_two_of_isCyclic (A := ↥(Qt w)) (x := ⟨t, htQ⟩) (y := ⟨w, hwQ⟩)
       (by rw [Subgroup.orderOf_mk]; exact ht2) (by rw [Subgroup.orderOf_mk]; exact hw)
     exact congrArg Subtype.val this
   rw [htw]

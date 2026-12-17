@@ -17,27 +17,6 @@ section Geo
 
 variable {F : Type} [Field F]
 
-theorem fixSp_eq_perp_commSp (A : Subgroup (Sp4 F)) : fixSp A = perp (commSp A) := by
-  ext w
-  rw [mem_fixSp]
-  constructor
-  · intro hw
-    refine mem_perp.2 fun c hc => ?_
-    have hle : commSp A ≤ perp (F ∙ w) := commSp_le_iff.2 fun a ha v => by
-      have e : form F w (mat a *ᵥ v) = form F w v := by
-        calc form F w (mat a *ᵥ v) = form F (mat a *ᵥ w) (mat a *ᵥ v) := by rw [hw a ha]
-          _ = form F w v := form_mat a w v
-      rw [mem_perp_span, map_sub, e, sub_self]
-    rw [form_swap, mem_perp_span.1 (hle hc), neg_zero]
-  · intro hw a ha
-    have h0 : ∀ v : V4 F, form F v (mat a *ᵥ w - w) = 0 := fun v => by
-      have := mem_perp.1 hw _ (sub_mem_commSp (inv_mem ha) v)
-      rw [map_sub, LinearMap.sub_apply, ← form_mat a (mat a⁻¹ *ᵥ v) w, mat_mulVec_inv] at this
-      rw [map_sub, this]
-    have h1 := form_nondegenerate.1 (mat a *ᵥ w - w) fun v => by
-      rw [form_swap, h0 v, neg_zero]
-    exact sub_eq_zero.1 h1
-
 theorem two_le_finrank_fixSp_of_quad {A : Subgroup (Sp4 F)} (h : commSp A ≤ fixSp A) :
     2 ≤ Module.finrank F (fixSp A) := by
   have h1 := finrank_perp (commSp A)

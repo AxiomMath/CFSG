@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Wreathed.ConditionalGeneralBaseSections
 public import CFSG.CharacterTheory.Wreathed.ConditionalFourierColumnsSections
 public import CFSG.CharacterTheory.Wreathed.FourPointGaussianColumnsSupport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Complex.Module
 
 public section
 
@@ -12,27 +14,9 @@ namespace CFSG.Wreathed.FourPointRemainingOrderFour
 
 open CFSG.TwoRankLowerBound.Helpers
 
-theorem exists_eq_add_mul_of_mem_adjoin {ζ : ℂ} (hζ : ζ ^ 2 = -1) {t : ℂ}
-    (ht : t ∈ Algebra.adjoin ℤ ({ζ} : Set ℂ)) : ∃ p q : ℤ, t = p + q * ζ := by
-  induction ht using Algebra.adjoin_induction with
-  | mem y hy =>
-    rw [Set.mem_singleton_iff] at hy
-    exact ⟨0, 1, by rw [hy]; push_cast; ring⟩
-  | algebraMap k => exact ⟨k, 0, by simp⟩
-  | add y y' _ _ hy hy' =>
-    obtain ⟨p, q, rfl⟩ := hy
-    obtain ⟨p', q', rfl⟩ := hy'
-    exact ⟨p + p', q + q', by push_cast; ring⟩
-  | mul y y' _ _ hy hy' =>
-    obtain ⟨p, q, rfl⟩ := hy
-    obtain ⟨p', q', rfl⟩ := hy'
-    exact ⟨p * p' - q * q', p * q' + q * p', by
-      push_cast
-      linear_combination ((q : ℂ) * q') * hζ⟩
-
 theorem exists_int_of_mem_adjoin {ζ : ℂ} (hζ : ζ ^ 2 = -1) {t : ℂ}
     (ht : t ∈ Algebra.adjoin ℤ ({ζ} : Set ℂ)) (hreal : conj t = t) : ∃ k : ℤ, t = k := by
-  obtain ⟨p, q, rfl⟩ := exists_eq_add_mul_of_mem_adjoin hζ ht
+  obtain ⟨p, q, rfl⟩ := exists_gaussian_of_mem_adjoin hζ ht
   have hre := congrArg Complex.re hζ
   have him := congrArg Complex.im hζ
   simp only [sq, Complex.mul_re, Complex.mul_im, Complex.neg_re, Complex.one_re,
@@ -74,7 +58,7 @@ theorem section_columns_of_comm {G : Type} [Group G] [Fintype G]
           conj ((basis.representation χ).character g) = 0 := by
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let : NeZero (2 ^ r) := ⟨pow_ne_zero _ (by decide)⟩
-  have hCD := CFSG.BlockBasics.centralizer_zpowers_eq_centralizer_singleton u
+  have hCD := centralizer_zpowers_om u
   let e₀ : Subgroup.centralizer (Subgroup.zpowers u : Set G) ≃*
       Subgroup.centralizer ({u} : Set G) := MulEquiv.subgroupCongr hCD
   let N' : Subgroup (Subgroup.centralizer (Subgroup.zpowers u : Set G)) := N.comap e₀.toMonoidHom

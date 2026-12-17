@@ -24,37 +24,37 @@ theorem heart_permVec_injective (σ : Equiv.Perm (Fin 8)) {v w : Fin 8 → ZMod 
 theorem HeartData.relabel {φ : (Fin 8 → ZMod 2) → G} {A M : Subgroup G}
     {Alt : Subgroup (Equiv.Perm (Fin 8))} (hd : HeartData φ A M Alt) {σ : Equiv.Perm (Fin 8)}
     (hσ : σ ∈ Alt) : HeartData (fun v => φ (permVec σ v)) A M Alt where
-  mem v hv := hd.mem _ (isEvenVec_permVec σ hv)
+  mem v hv := hd.mem _ (permVec_even σ hv)
   add v w hv hw := by
     show φ (permVec σ (v + w)) = φ (permVec σ v) * φ (permVec σ w)
     rw [sec5b_permVec_add]
-    exact hd.add _ _ (isEvenVec_permVec σ hv) (isEvenVec_permVec σ hw)
+    exact hd.add _ _ (permVec_even σ hv) (permVec_even σ hw)
   add_one v hv := by
     show φ (permVec σ (v + 1)) = φ (permVec σ v)
     rw [sec5b_permVec_add, sec5b_permVec_one]
-    exact hd.add_one _ (isEvenVec_permVec σ hv)
+    exact hd.add_one _ (permVec_even σ hv)
   inj v w hv hw h := by
-    rcases hd.inj _ _ (isEvenVec_permVec σ hv) (isEvenVec_permVec σ hw) h with h1 | h1
+    rcases hd.inj _ _ (permVec_even σ hv) (permVec_even σ hw) h with h1 | h1
     · exact Or.inl (heart_permVec_injective σ h1)
     · refine Or.inr (heart_permVec_injective σ ?_)
       rw [h1, sec5b_permVec_add, sec5b_permVec_one]
   surj x hx := by
     obtain ⟨u, hu, rfl⟩ := hd.surj x hx
-    refine ⟨permVec σ⁻¹ u, isEvenVec_permVec _ hu, ?_⟩
+    refine ⟨permVec σ⁻¹ u, permVec_even _ hu, ?_⟩
     show φ (permVec σ (permVec σ⁻¹ u)) = φ u
     rw [← sec5b_permVec_mul, mul_inv_cancel, heart_permVec_one]
   act h hh := by
     obtain ⟨ρ, hρ, hρact⟩ := hd.act h hh
     refine ⟨σ⁻¹ * ρ * σ, mul_mem (mul_mem (inv_mem hσ) hρ) hσ, fun v hv => ?_⟩
     show h * φ (permVec σ v) * h⁻¹ = φ (permVec σ (permVec (σ⁻¹ * ρ * σ) v))
-    rw [hρact _ (isEvenVec_permVec σ hv), ← sec5b_permVec_mul, ← sec5b_permVec_mul]
+    rw [hρact _ (permVec_even σ hv), ← sec5b_permVec_mul, ← sec5b_permVec_mul]
     congr 2
     group
   lift τ hτ := by
     obtain ⟨h, hh, hact⟩ := hd.lift (σ * τ * σ⁻¹) (mul_mem (mul_mem hσ hτ) (inv_mem hσ))
     refine ⟨h, hh, fun v hv => ?_⟩
     show h * φ (permVec σ v) * h⁻¹ = φ (permVec σ (permVec τ v))
-    rw [hact _ (isEvenVec_permVec σ hv), ← sec5b_permVec_mul, ← sec5b_permVec_mul]
+    rw [hact _ (permVec_even σ hv), ← sec5b_permVec_mul, ← sec5b_permVec_mul]
     congr 2
     group
 

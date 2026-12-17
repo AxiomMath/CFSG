@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5115
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsB
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5StatementsS331
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -57,7 +58,7 @@ theorem stmt5_1_15_of_F4 (h516 : Stmt5_1_6_F4) (h5114 : Stmt5_1_14_first_F4) (hF
     have hm0 : m ≠ 0 := by have := h.two_le; omega
     obtain ⟨hcyc, hcard⟩ := h.isCyclic_card_of_isHall hF hD
     have hcard' : Nat.card D = (2 ^ (n / 2) - 1) * (2 ^ (n / 2) + 1) := by
-      rw [hcard, hn2, two_pow_sub_one_mul_add_one, hm, two_mul]
+      rw [hcard, hn2, two_pow_sub_one_mul, hm, two_mul]
     have hpos1 : 0 < 2 ^ (n / 2) - 1 := by
       have : 2 ≤ 2 ^ (n / 2) := by
         rw [hn2]

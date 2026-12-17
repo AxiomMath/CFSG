@@ -5,6 +5,7 @@ public import CFSG.Walter.W67.Section5.Free
 public import CFSG.Walter.Bender1970.S1.FixedPointFree
 public import CFSG.GroupTheory.SolvableHallNodes
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -71,23 +72,6 @@ theorem eq_one_of_fixed_factor (A B : Subgroup N) [(B.subgroupOf A).Normal] (hBA
   have : a = 1 := Subtype.ext ha1
   rw [this, map_one]
 
-theorem mem_zpowers_of_ne_one {x r : Γ} (hx : orderOf x = 3) (hr : r ∈ Subgroup.zpowers x)
-    (hr1 : r ≠ 1) : x ∈ Subgroup.zpowers r := by
-  have hle : Subgroup.zpowers r ≤ Subgroup.zpowers x := Subgroup.zpowers_le.mpr hr
-  have hdvd : Nat.card (Subgroup.zpowers r) ∣ 3 := by
-    rw [← hx, ← Nat.card_zpowers x]
-    exact Subgroup.card_dvd_of_le hle
-  have hcard : Nat.card (Subgroup.zpowers r) = 3 := by
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-    · exfalso
-      rw [Nat.card_zpowers, orderOf_eq_one_iff] at h
-      exact hr1 h
-    · exact h
-  have heq : Subgroup.zpowers r = Subgroup.zpowers x :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, Nat.card_zpowers, hx])
-  rw [heq]
-  exact Subgroup.mem_zpowers x
-
 theorem card_fixQuot_pow_three (A B : Subgroup N) [(B.subgroupOf A).Normal] (hBA : B ≤ A)
     (hA : ∀ g : Γ, ∀ a ∈ A, g • a ∈ A) (hB : ∀ g : Γ, ∀ b ∈ B, g • b ∈ B)
     (hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b * a⁻¹ * b⁻¹ ∈ B) (helem : ∀ a ∈ A, a ^ 3 ∈ B)
@@ -126,7 +110,7 @@ theorem card_fixQuot_pow_three (A B : Subgroup N) [(B.subgroupOf A).Normal] (hBA
   have hRfpf : ∀ r ∈ R, r ≠ 1 → ∀ n ∈ N₀, r * n * r⁻¹ = n → n = 1 := by
     intro r hr hr1 n hn hrn
     apply hxfpf n hn
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_of_ne_one hx hr hr1)
+    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp (mem_zpowers_of_mem hx hr hr1)
     have hc : Commute r n := by
       calc r * n = r * n * r⁻¹ * r := by group
         _ = n * r := by rw [hrn]

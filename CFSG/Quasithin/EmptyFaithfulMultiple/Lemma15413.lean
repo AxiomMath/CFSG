@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Statements
 public import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremE
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -80,13 +83,6 @@ private theorem exists_mem_normalizer_conj_eq [Finite G] {P : Subgroup G} (hP : 
 private theorem isConj_of_conj_eq {u r h : G} (hh : h⁻¹ * u * h = r) : IsConj u r :=
   isConj_iff.mpr ⟨h⁻¹, by rw [inv_inv]; exact hh⟩
 
-private theorem mul_comm_of_forall_mul_self_eq_one (h : ∀ w : G, w * w = 1) (b c : G) :
-    b * c = c * b := by
-  have hb : b⁻¹ = b := inv_eq_of_mul_eq_one_right (h b)
-  have hc : c⁻¹ = c := inv_eq_of_mul_eq_one_right (h c)
-  calc b * c = (b * c)⁻¹ := (inv_eq_of_mul_eq_one_right (h (b * c))).symm
-    _ = c * b := by rw [mul_inv_rev, hb, hc]
-
 private theorem false_of_forall_isConj_of_mem [Finite G] [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) {P R : Subgroup G} (hP : IsPGroup 2 P)
     (hPidx : ¬ 2 ∣ P.index) (hRP : R ≤ P) (hRidx : R.relIndex P = 2) {x z a t : G}
@@ -143,7 +139,7 @@ private theorem false_of_forall_isConj_of_mem [Finite G] [IsSimpleGroup G]
     thompson_transfer_exists_normal (hP.toSylow hPidx) hRP hRidx hio hiR
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with rfl | rfl
   · obtain ⟨b, c, hbc⟩ := hnonab
-    refine hbc (mul_comm_of_forall_mul_self_eq_one (fun w => ?_) b c)
+    refine hbc (SzN31.comm_of_sq_eq_one (fun w => ?_) b c)
     have := hsqN w
     rwa [Subgroup.mem_bot, sq] at this
   · exact hiN (Subgroup.mem_top i)
@@ -189,10 +185,6 @@ private def aModel : Multiplicative (ZMod 2) × Perm (Fin 4) := (Multiplicative.
 private def tModel : Multiplicative (ZMod 2) × Perm (Fin 4) := (1, swap 0 1)
 
 private def xModel : Multiplicative (ZMod 2) × Perm (Fin 4) := (1, swap 0 3 * swap 0 1 * swap 0 2)
-
-private theorem card_model : Nat.card (Multiplicative (ZMod 2) × Perm (Fin 4)) = 48 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
 
 private theorem card_sylowModel : Nat.card sylowModel = 16 := by
   change Nat.card {x : Multiplicative (ZMod 2) × Perm (Fin 4) // InDihedral x.2} = 16
@@ -242,7 +234,7 @@ theorem isEmpty_mulEquiv_zTwo_prod_sFour {G : Type*} [Group G] [Finite G] [IsSim
   refine ⟨fun e => ?_⟩
   let φ : Multiplicative (ZMod 2) × Perm (Fin 4) →* G := K.subtype.comp e.symm.toMonoidHom
   have hφ : Function.Injective φ := K.subtype_injective.comp e.symm.injective
-  have hKcard : Nat.card K = 48 := by rw [Nat.card_congr e.toEquiv]; exact card_model
+  have hKcard : Nat.card K = 48 := by rw [Nat.card_congr e.toEquiv]; exact card_gp
   have hPcard : Nat.card (sylowModel.map φ) = 16 := by
     rw [Subgroup.card_map_of_injective hφ, card_sylowModel]
   have hPidx : ¬ 2 ∣ (sylowModel.map φ).index := by

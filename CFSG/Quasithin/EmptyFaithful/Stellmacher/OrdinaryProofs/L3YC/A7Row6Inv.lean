@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.L3YC.A7Row6
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -53,13 +54,6 @@ theorem card_E9 : Nat.card E9 = 9 := by
   rw [← Nat.card_eq_of_bijective _ hbij]
   simp
 
-theorem factorization_seven_three : (Nat.card (Perm (Fin 7))).factorization 3 = 2 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rw [show (7 : ℕ).factorial = 3 ^ 2 * 560 by decide]
-  rw [Nat.factorization_mul (by positivity) (by norm_num),
-    Nat.Prime.factorization_pow Nat.prime_three]
-  simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ 560 by norm_num)]
-
 theorem exists_conj_le_E9 (H : Subgroup (Perm (Fin 7))) (hH : Nat.card H = 9) :
     ∃ g : Perm (Fin 7), ∀ x ∈ H, g * x * g⁻¹ ∈ E9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -68,7 +62,7 @@ theorem exists_conj_le_E9 (H : Subgroup (Perm (Fin 7))) (hH : Nat.card H = 9) :
   obtain ⟨R, hR⟩ := IsPGroup.exists_le_sylow hE9
   obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow hH3
   have hRcard : Nat.card (R : Subgroup (Perm (Fin 7))) = 9 := by
-    rw [Sylow.card_eq_multiplicity, factorization_seven_three]; norm_num
+    rw [Sylow.card_eq_multiplicity, factorization_seven]; norm_num
   have hRE : (R : Subgroup (Perm (Fin 7))) = E9 :=
     (Subgroup.eq_of_le_of_card_ge hR (by rw [hRcard, card_E9])).symm
   obtain ⟨g, hg⟩ := exists_smul_eq (Perm (Fin 7)) Q R

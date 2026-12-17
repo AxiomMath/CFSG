@@ -10,9 +10,6 @@ namespace CFSG.Quasithin.H13.L32A.C
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin.F7
 
-theorem alt5_center : ∀ z : alternatingGroup (Fin 5), (∀ g, z * g = g * z) → z = 1 := by
-  decide +kernel
-
 variable {G : Type} [Group G] [Finite G] {T L V H K : Subgroup G}
 
 theorem groups_of_hom {W : Type} [CommGroup W] [Finite W] (Ψ : ↥H →* MulAut W)
@@ -112,7 +109,7 @@ theorem relIndex_R1_T (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.Stmt
     (S : Setting147 G T L V H) : (pCoreOf 2 (l1 T L V ⊔ T)).relIndex T = 2 := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   have hl1eq : L₁Of L (fsuV1 T V) = l1 T L V := oTwoRes_eq_oTwoUpper _
   exact hl1eq ▸ S14.index2_eq

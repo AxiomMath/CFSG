@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscS22C
 public import CFSG.ClassicalInvolution.Asc77.AscT7BSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,16 +65,16 @@ theorem closure_23_le (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) :
       Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := by
   rw [Subgroup.closure_le]
   rintro x (rfl | rfl)
-  · exact T7B.mem_closure_thd
-  · exact T7B.mem_closure_snd
+  · exact mem_closure_thd
+  · exact mem_closure_snd
 
 theorem closure_12_le (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) :
     Subgroup.closure ({u₁ * u₂, z} : Set G) ≤
       Subgroup.closure ({u₁ * u₂, z, u₂ * u₃} : Set G) := by
   rw [Subgroup.closure_le]
   rintro x (rfl | rfl)
-  · exact T7B.mem_closure_fst
-  · exact T7B.mem_closure_snd
+  · exact mem_closure_fst
+  · exact mem_closure_snd
 
 theorem closure_13_le (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) :
     Subgroup.closure ({u₁ * u₃, z} : Set G) ≤
@@ -80,7 +82,7 @@ theorem closure_13_le (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) :
   rw [Subgroup.closure_le]
   rintro x (rfl | rfl)
   · exact h.mem_B_13
-  · exact T7B.mem_closure_snd
+  · exact mem_closure_snd
 
 theorem isElemAbelian2_closure_13 (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) :
     IsElemAbelian2 (Subgroup.closure ({u₁ * u₃, z} : Set G)) 2 := by
@@ -139,9 +141,9 @@ theorem conj (h : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) {g : G} (hg : 
       hK₃ := twinSet_conj hΩ.conjInvariant h.hK₃ g
       hK₃K := fun e => h.hK₃K (conjSub_injective g e)
       hK₃K' := fun e => h.hK₃K' (conjSub_injective g e)
-      hu₁ := ⟨conj_mem_conjSub h.hu₁.1, by rw [T7B.orderOf_conj']; exact h.hu₁.2⟩
-      hu₂ := ⟨conj_mem_conjSub h.hu₂.1, by rw [T7B.orderOf_conj']; exact h.hu₂.2⟩
-      hu₃ := ⟨conj_mem_conjSub h.hu₃.1, by rw [T7B.orderOf_conj']; exact h.hu₃.2⟩
+      hu₁ := ⟨conj_mem_conjSub h.hu₁.1, by rw [orderOf_conj_mul_inv_eq]; exact h.hu₁.2⟩
+      hu₂ := ⟨conj_mem_conjSub h.hu₂.1, by rw [orderOf_conj_mul_inv_eq]; exact h.hu₂.2⟩
+      hu₃ := ⟨conj_mem_conjSub h.hu₃.1, by rw [orderOf_conj_mul_inv_eq]; exact h.hu₃.2⟩
       hB := ?_ }
   rw [hB]
   refine ⟨by rw [natCard_conjSub]; exact h.hB.1, fun x hx => ?_⟩

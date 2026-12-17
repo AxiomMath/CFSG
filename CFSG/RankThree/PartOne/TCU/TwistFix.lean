@@ -220,7 +220,7 @@ theorem psu_core (hZp : ∀ c : Kˣ, h.norm (c : K) = 1 → c ^ n = 1 → c ^ p 
     exact commute_of_mk_commute h hn1 hZp hAp (Subgroup.mem_centralizer_singleton_iff.mp hy)
   refine ⟨S.D.map (piSU h n), ?_, ?_, ?_, ?_, ?_⟩
   · refine CFSG.LocalCores.isQuasisimple_map S.D_quasisimple (piSU h n) fun hle => ?_
-    exact not_le_center_of_isQuasisimple S.D_quasisimple (hle.trans (piSU_ker_le_center h))
+    exact not_le_center_of_isQuasisimple' S.D_quasisimple (hle.trans (piSU_ker_le_center h))
   · rintro _ ⟨d, hd, rfl⟩
     have h1 := Subgroup.mem_centralizer_singleton_iff.mp (S.D_le_centralizer hd)
     refine Subgroup.mem_centralizer_singleton_iff.mpr ?_

@@ -31,7 +31,7 @@ theorem exists_conj_unipotent_goodPlus {f : ℕ} (hf : 1 ≤ f) {K : Type} [Fiel
   obtain ⟨P, hPU⟩ := (exceptional_fixed_Sylow_opposition TwistTag.D4 K 3 σ w₀ hw₀).1
   have hZ : Function.Injective (MulAut.conj : (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) →*
       MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=
-    conj_injective_of_center_eq_bot (center_graphFixedRootGroup_eq_bot σ.surjective)
+    conj_injective_of_center_bot (center_graphFixedRootGroup_eq_bot σ.surjective)
   have hσ3 : σ ^ 3 = 1 := by
     ext c
     exact ringEquiv_cube_apply_eq hK hσ c

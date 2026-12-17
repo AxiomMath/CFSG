@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Uniform.U4Action
 public import CFSG.ClassicalInvolution.Asc77.AscFusionS13
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -85,10 +87,6 @@ theorem inv_eq_mul_mul_of_orderOf_four {a : F} (ha4 : orderOf a = 4) : a⁻¹ = 
     _ = a⁻¹ * (a * (a * (a * a))) := by simp [pow_succ, mul_assoc]
     _ = a * (a * a) := inv_mul_cancel_left a _
 
-omit [Finite F] in
-theorem conjSub_sup_aux (g : F) (A B : Subgroup F) :
-    conjSub g (A ⊔ B) = conjSub g A ⊔ conjSub g B := Subgroup.map_sup _ _ _
-
 theorem exists_quad_sylow {K : Subgroup F} {z a : F} (hK : Mem3 K z) (ha4 : orderOf a = 4)
     (haz : a * z = z * a) (hne : K ≠ conjSub (a * a) K) :
     ∃ R : Subgroup F, IsPGroup 2 R ∧ a ∈ R ∧ IsSylow2In (R ⊓ K) K ∧
@@ -108,10 +106,10 @@ theorem exists_quad_sylow {K : Subgroup F} {z a : F} (hK : Mem3 K z) (ha4 : orde
   have hnaK : a ∉ Subgroup.normalizer (K : Set F) := fun h => hne (by
     have := conjSub_eq_of_mem_normalizer (Subgroup.mul_mem _ h h)
     exact this.symm)
-  have hK01 : K ≠ conjSub a K := fun h => hnaK (AscHypOmega.mem_normalizer_of_conjSub_eq h.symm)
+  have hK01 : K ≠ conjSub a K := fun h => hnaK (Asc77.ih8_mem_normalizer_of_conjSub_eq h.symm)
   have hK03 : K ≠ conjSub a⁻¹ K := fun h => hnaK (by
     have := (Subgroup.normalizer (K : Set F)).inv_mem
-      (AscHypOmega.mem_normalizer_of_conjSub_eq h.symm)
+      (Asc77.ih8_mem_normalizer_of_conjSub_eq h.symm)
     simpa using this)
   have hK12 : conjSub a K ≠ conjSub (a * a) K := fun h => hK01 (by
     have := congrArg (conjSub a⁻¹) h
@@ -134,19 +132,19 @@ theorem exists_quad_sylow {K : Subgroup F} {z a : F} (hK : Mem3 K z) (ha4 : orde
     have e2 : conjSub a (conjSub (a * a) K) = conjSub a⁻¹ K := by
       rw [← conjSub_mul, ← hainv]
     have e3 : conjSub a (conjSub a⁻¹ K) = K := conjSub_conjSub_inv a K
-    rw [hX, conjSub_sup_aux, conjSub_sup_aux, conjSub_sup_aux, e1, e2, e3]
+    rw [hX, Disconnected.AschTight.Sec7.conjSub_sup_eq, Disconnected.AschTight.Sec7.conjSub_sup_eq, Disconnected.AschTight.Sec7.conjSub_sup_eq, e1, e2, e3]
     ac_rfl
-  have haX : a ∈ Subgroup.normalizer (X : Set F) := AscHypOmega.mem_normalizer_of_conjSub_eq hconjX
+  have haX : a ∈ Subgroup.normalizer (X : Set F) := Asc77.ih8_mem_normalizer_of_conjSub_eq hconjX
   set H : Subgroup F := X ⊔ Subgroup.zpowers a with hH
   have hHN : H ≤ Subgroup.normalizer (X : Set F) :=
     sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr haX)
   obtain ⟨R, hRH, haR'⟩ := IsSylow2In.exists_ge ha2 (le_sup_right : Subgroup.zpowers a ≤ H)
   have hR2 : IsPGroup 2 R := hRH.2.1
   have haR : a ∈ R := haR' (Subgroup.mem_zpowers a)
-  have hRX : IsSylow2In (R ⊓ X) X := isSylow2In_inf_of_le_normalizer hRH le_sup_left hHN
+  have hRX : IsSylow2In (R ⊓ X) X := Disconnected.AschTight.Sec7.isSylow2In_inf_of_normal hRH le_sup_left hHN
   have hRK : IsSylow2In (R ⊓ K) K := by
     have hKX : K ≤ X := le_sup_of_le_left (le_sup_of_le_left le_sup_left)
-    have := isSylow2In_inf_of_le_normalizer hRX hKX (hXN hK)
+    have := Disconnected.AschTight.Sec7.isSylow2In_inf_of_normal hRX hKX (hXN hK)
     rwa [inf_assoc, inf_eq_right.mpr hKX] at this
   refine ⟨R, hR2, haR, hRK, ?_, ?_, ?_, ?_⟩
   · intro q hq q' hq'
@@ -158,12 +156,5 @@ theorem exists_quad_sylow {K : Subgroup F} {z a : F} (hK : Mem3 K z) (ha4 : orde
   · intro q hq
     refine ⟨R.mul_mem (R.mul_mem haR hq.1) (R.inv_mem haR), ?_⟩
     exact conj_mem_conjSub hq.2
-
-omit [Finite F] in
-theorem conj_comm_aux {a x y : F} (h : x * y = y * x) :
-    (a * x * a⁻¹) * (a * y * a⁻¹) = (a * y * a⁻¹) * (a * x * a⁻¹) := by
-  calc (a * x * a⁻¹) * (a * y * a⁻¹) = a * (x * y) * a⁻¹ := by group
-    _ = a * (y * x) * a⁻¹ := by rw [h]
-    _ = (a * y * a⁻¹) * (a * x * a⁻¹) := by group
 
 end CFSG.ClassicalInvolution.Uniform.U4

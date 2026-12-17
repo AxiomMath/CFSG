@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCSymplecticCoreSylow
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXLargeLocalRankCore
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
 
 public section
 
@@ -12,19 +15,6 @@ open Subgroup CFSG.Open
 open CFSG.ABGLocalTools (IsSylowOf)
 
 namespace SteinbergCH
-
-theorem eq_one_of_odd_pow_of_isPGroup_two {X : Type*} [Group X] {K : Subgroup X}
-    (hK : IsPGroup 2 K) {g : X} (hg : g ∈ K) {n : ℕ} (hn : Odd n) (hgn : g ^ n = 1) : g = 1 := by
-  obtain ⟨k, hk⟩ := hK ⟨g, hg⟩
-  have hk' : g ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have hcop : Nat.Coprime (2 ^ k) n := Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hn)
-  have h1 := pow_gcd_eq_one.mpr ⟨hk', hgn⟩
-  rwa [Nat.Coprime.gcd_eq_one hcop, pow_one] at h1
-
-theorem card_le_two_of_isCyclic {X : Type*} [Group X] [Finite X] [IsCyclic X]
-    (h : ∀ x : X, x ^ 2 = 1) : Nat.card X ≤ 2 := by
-  rw [← IsCyclic.exponent_eq_card]
-  exact Nat.le_of_dvd two_pos (Monoid.exponent_dvd_of_forall_pow_eq_one h)
 
 theorem pRank_eq_twoLocalRank_of_le {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : 1 < p)
     {B Y : Subgroup G} (hB : GLAIsBmax p B) (hY : IsTwoLocal Y) (hBY : B ≤ Y) :
@@ -60,7 +50,7 @@ theorem eq_one_of_trivial_on_frattini_quotient {G : Type*} [Group G] [Finite G]
     have h1 : (⟨b, hbN⟩ : normalizer (CFSG.inSubgroup (CFSG.pCore 2) M : Set G)) ^ n = 1 :=
       Subtype.ext (by rw [SubgroupClass.coe_pow, hbn, OneMemClass.coe_one])
     rw [hφ, ← map_pow, h1, map_one]
-  have hφ1 : φ = 1 := eq_one_of_odd_pow_of_isPGroup_two
+  have hφ1 : φ = 1 := eq_one_of_pgroup_of_pow
     (CFSG.SectionRank.Ccomm.isPGroup_ker_autQuotient_frattini hQ2) hker hn hφn
   have hbC : (⟨b, hbM⟩ : M) ∈ centralizer (CFSG.pCore 2 M : Set M) := by
     rw [mem_centralizer_iff]
@@ -72,7 +62,7 @@ theorem eq_one_of_trivial_on_frattini_quotient {G : Type*} [Group G] [Finite G]
     change (x : G) * b = b * x
     calc (x : G) * b = b * x * b⁻¹ * b := by rw [h1]
       _ = b * x := by group
-  exact eq_one_of_odd_pow_of_isPGroup_two hQ2 ⟨_, hcharM hbC, rfl⟩ hn hbn
+  exact eq_one_of_pgroup_of_pow hQ2 ⟨_, hcharM hbC, rfl⟩ hn hbn
 
 theorem not_isCyclic_twoCore {G : Type*} [Group G] [Finite G] {M : Subgroup G}
     (hcharM : IsCharacteristicP 2 M) (hSyl : IsSylowOf 2 M M → IsSylowOf 2 M ⊤)
@@ -153,7 +143,7 @@ theorem gf2_witness_centralizer_and_rank
     symplectic_core_central_involution_sylow hM hcharM hsym
   have h2 : orderOf (2 : ZMod 3) = 2 := orderOf_eq_prime (by decide) (by decide)
   obtain ⟨⟨d, hd, hdr⟩, h8⟩ := twoCore_frattini_rank_and_eight Nat.prime_three (by norm_num)
-    (CFSG.GH74.isCharTwoType_iff.mpr hchar) hM.1 hBM hB.1 hB.2.1
+    (Assembly.isCharTwoType_iff_isCharacteristicPType.mpr hchar) hM.1 hBM hB.1 hB.2.1
   rw [h2] at hdr h8
   refine ⟨⟨z, hzZ, hzord, huniq, hMC, hMNQ, hMNZ, fun S hS => ⟨(hSyl S hS).1, (hSyl S hS).2.2⟩⟩,
     by rw [hFstar]; rfl, hQne, hB.2.1, pRank_eq_twoLocalRank_of_le (by norm_num) hB hM.1 hBM,

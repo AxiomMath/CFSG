@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeOrthSpTwo
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeNode
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeSp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,12 +42,12 @@ theorem endNode_of_model (Φ : R ≃* StatedSp n K) (h : StatedSp n K) {A : Subg
   rw [← hΨapp] at hg hlay hcent hfix
   have hC : Subgroup.centralizer ({t} : Set R) =
       (Subgroup.centralizer {Ψ t}).map Ψ.symm.toMonoidHom := by
-    rw [TableBSymp.map_centralizer_singleton, MulEquiv.symm_apply_apply]
+    rw [map_centralizer_singleton_eq, MulEquiv.symm_apply_apply]
   have hL : LargeEvenLayer (Subgroup.centralizer ({t} : Set R)) = D.map Ψ.symm.toMonoidHom := by
     rw [hC, largeEvenLayer_map_of_injective _ Ψ.symm.injective, hlay.1]
   refine ⟨?_, fun s hs => ⟨fun hsj => ?_, fun hst => ?_⟩⟩
   · rw [hL, hC]
-    exact isComponentOf_map_of_injective _ Ψ.symm.injective hlay.2
+    exact E6ThreeModel.isComponentOf_map_of_injective _ Ψ.symm.injective hlay.2
   ·
     have hsD : ∀ j ∈ D, Ψ s * j = j * Ψ s := by
       intro j hj
@@ -174,7 +175,7 @@ theorem ggEndNodeElt_of_mulEquiv (hK : Nat.card K = 2) {m : ℕ} (hm : 3 ≤ m) 
     have hbot := Submodule.finrank_eq_zero.mp hu.symm
     rw [LinearMap.range_eq_bot, sub_eq_zero] at hbot
     have hbot' : Matrix.toLin' (mat m K g) = Matrix.toLin' 1 := by
-      rw [Matrix.toLin'_one]
+      conv_rhs => rw [Matrix.toLin'_apply', Matrix.mulVecLin_one]
       exact hbot
     apply hg1
     exact mat_injective (by rw [map_one]; exact Matrix.toLin'.injective hbot')

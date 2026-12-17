@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUpLit.CGT6.SixFourSixStep
 public import CFSG.CGT.PushingUpLit.Glue.NineContentGlue
 public import CFSG.CGT.PushingUpLit.Glue.BlockInteract
 public import CFSG.CGT.PushingUpLit.NineContent
+import CFSG.Shared.CGT.PushingUpLit.NineChoiceJ
 
 public section
 
@@ -27,19 +28,19 @@ theorem inClassXG_of_maximal_pair_normal (h616 : AschbacherSixSixteenNormal)
   have hY2 : InClassX ↥Y := hY.inClassX
   have hI2 : IsPGroup 2 I := hc.isPGroup
   have hLN : L = Subgroup.normalizer (oTwoIn L : Set G) :=
-    le_antisymm (Subgroup.le_normalizer.trans (normalizer_le_normalizer_oTwoIn L)) hY.closed
+    le_antisymm (Subgroup.le_normalizer.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn L)) hY.closed
   have hOLN : oTwoIn L ≤ Subgroup.normalizer (Y : Set G) :=
     oTwoIn_le_normalizer_of_subnormal hY.Y_le hY.subnormal hY2.1
   have hIO2 : IsPGroup 2 (oTwoIn L ⊔ I : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_left' (isPGroup_oTwoIn L) hI2
-      (hY.I_le.trans (Subgroup.le_normalizer.trans (normalizer_le_normalizer_oTwoIn L)))
+    IsPGroup.to_sup_of_normal_left' (SixThree.isPGroup_oTwoIn L) hI2
+      (hY.I_le.trans (Subgroup.le_normalizer.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn L)))
   obtain ⟨Q₀, hQ₀, hQ₀sup⟩ := exists_isSylowOf_ge hIO2 (sup_le hOLN hY.le_normalizer)
   have hIQ₀ : I ≤ Q₀ := le_sup_right.trans hQ₀sup
   have hOQ₀ : oTwoIn L ≤ Q₀ := le_sup_left.trans hQ₀sup
   have hQ₀2 : IsPGroup 2 Q₀ := hQ₀.2.1
   obtain ⟨R, hR, hQ₀R, -⟩ := exists_isSylowOf_normalized hQ₀2
     (hQ₀.1.trans (normalizer_le_normalizer_centralizerModCore Y))
-  have hOYR : oTwoIn Y ≤ R := oTwoIn_le_of_isSylowOf_centralizerModCore hR
+  have hOYR : oTwoIn Y ≤ R := EightOneFinal.oTwoIn_le_of_isSylowOf hR
   have hRne : R ≠ ⊥ := fun hb =>
     ThreeFromEight.oTwoIn_ne_bot_of_isShortGroup hY2.1 (le_bot_iff.1 (hb ▸ hOYR))
   have hYR : Y ≤ Subgroup.normalizer (R : Set G) :=
@@ -62,7 +63,7 @@ theorem inClassXG_of_maximal_pair_normal (h616 : AschbacherSixSixteenNormal)
   have hU : ⁅oTwoIn Y, Y⁆ ≤ oTwoIn L :=
     (blockU_le_oTwoIn Y).trans (ThreeFromEight.oTwoIn_le_oTwoIn_of_isSubnormal hY.Y_le hY.subnormal)
   have hYU : Y ≤ Subgroup.normalizer (oTwoIn L : Set G) :=
-    hY.Y_le.trans (Subgroup.le_normalizer.trans (normalizer_le_normalizer_oTwoIn L))
+    hY.Y_le.trans (Subgroup.le_normalizer.trans (ThreeFromEight.normalizer_le_normalizer_oTwoIn L))
   have hYUs : (Y.subgroupOf (Subgroup.normalizer (oTwoIn L : Set G) ⊓
       Subgroup.normalizer (R : Set G))).IsSubnormal := by
     rw [hLeq]
@@ -71,14 +72,14 @@ theorem inClassXG_of_maximal_pair_normal (h616 : AschbacherSixSixteenNormal)
     rw [hJT', Subgroup.commutator_comm]
     exact hY.commutator_eq.symm
   have hRsyl : IsSylowOf 2 R (centralizerModCore Y ⊓ Subgroup.normalizer (R : Set G)) :=
-    isSylowOf_of_le hR (le_inf hR.1 Subgroup.le_normalizer) inf_le_left
+    isSylowOf_mono hR (le_inf hR.1 Subgroup.le_normalizer) inf_le_left
   have hSsyl : IsSylowOf 2 T' (Subgroup.normalizer (R : Set G) ⊓ Subgroup.normalizer (R : Set G)) := by
     rw [inf_idem]
     exact hT'
   have hSY : IsSylowOf 2 (T' ⊓ Subgroup.normalizer (Y : Set G))
       (Subgroup.normalizer (Y : Set G) ⊓ Subgroup.normalizer (R : Set G)) := by
     rw [hT'Y]
-    exact isSylowOf_of_le hQ₀ (le_inf hQ₀.1 hQ₀R) inf_le_left
+    exact isSylowOf_mono hQ₀ (le_inf hQ₀.1 hQ₀R) inf_le_left
   have hOK : oTwoIn (Subgroup.normalizer (R : Set G)) = R :=
     AschbacherSixSixteenPR.rel aschbacherSixSixteenPR_holds hK hKchar hYR hY2 hT' hYT hRsyl le_rfl
       hU (hOQ₀.trans hQ₀T') hYU hYUs hSsyl hSY hZ

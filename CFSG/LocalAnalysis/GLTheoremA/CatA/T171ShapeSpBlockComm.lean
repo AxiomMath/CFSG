@@ -20,12 +20,6 @@ open CFSG.RankThree.PartOne.KCPrimary CFSG.RankThree.PartOne.KCSpFull
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem spEnd_injective : Function.Injective (spEnd (r := r) (K := K)) := by
-  intro a b h
-  apply spLin_injective
-  apply Units.ext
-  exact h
-
 theorem spEnd_mem_commutant_iff {x y : StatedSp r K} :
     spEnd y ∈ commutant (spEnd x) ↔ Commute y x := by
   rw [mem_commutant, commute_iff_eq, commute_iff_eq]

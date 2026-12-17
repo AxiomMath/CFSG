@@ -159,14 +159,14 @@ theorem mem_normalizer_HLb_iff
     have h1 : conjSub (x : G) (HLb (resBeta (rhoH h)) Q) =
         HLb (resBeta (rhoH h)) (conjBy (resBeta (rhoH h) x) Q) :=
       conjSub_HLb x.2 (fun y => by rw [← mem_conjBy_iff])
-    rw [conjSub_eq_of_mem_normalizer hn] at h1
+    rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' hn] at h1
     have hcq : conjBy (resBeta (rhoH h) x) Q ≤ (resBeta (rhoH h)).range := by
       rintro _ ⟨q, hq, rfl⟩
       obtain ⟨b, rfl⟩ := hQ hq
       exact ⟨x * b * x⁻¹, by simp [MulAut.conj_apply]⟩
     exact (HLb_injective hQ hcq h1).symm
   · intro hc
-    exact mem_normalizer_of_conjSub_eq' (conjSub_HLb_of_conjBy h hc)
+    exact mem_normalizer_of_conjSub_eq152 (conjSub_HLb_of_conjBy h hc)
 
 theorem indexT_HLb (hred : IsRedCE T M H PQ p)
     (h98 : HypF98 T (VZ T M) (yOfL22 T M) (quasithinOmegaOneCenter T) (VZ T M) H)

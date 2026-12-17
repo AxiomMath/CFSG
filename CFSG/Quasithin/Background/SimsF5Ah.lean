@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.SimsF5Par
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP2That
 public import CFSG.Fischer.Classification.PartIII.Beta.Data
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Data.Fin.SuccPred
 
 public section
 
@@ -155,7 +157,7 @@ theorem ah_diag_of_pm {g : GL6}
   · ext i j
     have h2 := congrFun (hε2 j) i
     rw [mulVec_xvec] at h2
-    rw [h2, Matrix.diagonal_apply, Pi.smul_apply, smul_eq_mul, mono_xvec_apply]
+    rw [h2, Matrix.diagonal_apply, Pi.smul_apply, smul_eq_mul, xvec_apply]
     by_cases hij : i = j
     · subst hij
       simp
@@ -243,11 +245,11 @@ theorem ah_eJ_Iset_mulVec (x : V6) :
     ((eJ Iset : GL6) : AhMat) *ᵥ x = -(((refl6 x6 qV_x6_ne_zero : GL6) : AhMat) *ᵥ x) := by
   have h6 : ((refl6 x6 qV_x6_ne_zero : GL6) : AhMat) *ᵥ x = Function.update x 5 (-x 5) :=
     refl6_xvec_mulVec 5 x
-  rw [h6, eJ_val_mulVec]
+  rw [h6, eJ_mulVec]
   funext i
   by_cases hi : i = 5
   · subst hi
-    rw [eJd_eq_one_of_notMem (by decide), Pi.neg_apply, Function.update_self]
+    rw [eJd_of_not_mem (by decide), Pi.neg_apply, Function.update_self]
     simp
   · rw [eJd_eq_neg_one_of_mem (by revert i; decide), Pi.neg_apply, Function.update_of_ne hi]
     simp
@@ -335,7 +337,7 @@ theorem range_act45 : act45.range = QA45.originalSubgroup := by
     · exact ⟨ahY, act45_ahY⟩
     · exact ⟨ahF, act45_ahF⟩
   have h2 : Nat.card act45.range = Nat.card QA45.originalSubgroup := by
-    rw [card_A, ← Nat.card_congr (MonoidHom.ofInjective act45_injective).toEquiv, card_M0Dot]
+    rw [RankThree.GF2n.Parrott.card_QA45, ← Nat.card_congr (MonoidHom.ofInjective act45_injective).toEquiv, card_M0Dot]
   exact (Subgroup.eq_of_le_of_card_ge h1 h2.le).symm
 
 @[expose] noncomputable def lamA : Ah ≃* ↥M0Dot :=
@@ -412,7 +414,7 @@ theorem ah_mem_M1Dot_iff {g : GL6} (hg : g ∈ M0Dot) :
     exact key e he
   · intro h5
     refine ⟨hg.1, (quat_mem_stabilizer_iff g V4plus).2 fun v => ?_⟩
-    rw [quat_mem_V4plus_iff, quat_smul_def, quat_mem_V4plus_iff]
+    rw [mem_V4plus_iff, mono_smul_xvec, mem_V4plus_iff]
     obtain ⟨ε, hε, hgε⟩ : ∃ ε : ZMod 3, (ε = 1 ∨ ε = -1) ∧ (g : AhMat) *ᵥ x5 = ε • x5 := by
       rcases h5 with h | h
       · exact ⟨1, Or.inl rfl, by rw [h, one_smul]⟩
@@ -498,7 +500,7 @@ theorem ah_line_of_M2Dot {g : GL6} (hg : g ∈ M2Dot) (i : Fin 5) :
       (g : AhMat) *ᵥ xvec i.castSucc = -xvec j.castSucc := by
   obtain ⟨j, c, hc, hj⟩ := mono_line_map hg.2 i.castSucc
   have hq := qV_mulVec_of_mem_OVq (MDot_le_OVq hg.1) (xvec i.castSucc)
-  rw [hj, mono_qV_smul, mono_qV_xvec, mono_qV_xvec] at hq
+  rw [hj, qV_smul, mono_qV_xvec, mono_qV_xvec] at hq
   have hc2 : c ^ 2 = 1 := by
     have key : ∀ a : ZMod 3, a ≠ 0 → a ^ 2 = 1 := by decide
     exact key _ hc
@@ -571,10 +573,6 @@ theorem lamA_mem_M2Dot (a : Ah) :
       exact ah_line_of_act _ h2)
     exact this
 
-theorem ah_card_QP45 : Nat.card QP45.originalSubgroup = 25920 := by
-  rw [← Xs_eq]
-  exact card_Xs
-
 theorem ah_QP45_eq_map :
     QP45.originalSubgroup = (GDot.subgroupOf M0Dot).map act45 := by
   have hr : ∀ k : Fin 45, refl45El k ∈ GDot.subgroupOf M0Dot := fun k => refl45_mem_GDot k
@@ -585,7 +583,7 @@ theorem ah_QP45_eq_map :
     · exact ⟨ahY, Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ (hr 31) (hr 5))
         (hr 36)) (hr 44), act45_ahY⟩
   refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [Subgroup.card_map_of_injective act45_injective, ah_card_QP45,
+  rw [Subgroup.card_map_of_injective act45_injective, OddStandard.SmallF3.Omega.card_QP45,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe GDot_le_M0Dot).toEquiv, card_GDot]
 
 theorem lamA_mem_GDot (a : Ah) :

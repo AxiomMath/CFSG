@@ -7,6 +7,12 @@ public import CFSG.Quasithin.MS93.S34DCrit
 public import CFSG.Quasithin.MS93.S34RLin
 import CFSG.Fischer.Classification.Recognition.PSU6
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -52,7 +58,7 @@ theorem fix_sub_of_mem_centralizer {ι : Type} {F : Type} [Field F] {V R : Subgr
   obtain ⟨u, rfl⟩ := exists_coord_eq hβ x
   have hc : ⁅e, (u : G)⁆ ∈ V := by
     rw [commutatorElement_def]
-    exact V.mul_mem (conj_mem_of_mem_normalizer heV u) (V.inv_mem u.2)
+    exact V.mul_mem (mem_normalizer_conj heV u) (V.inv_mem u.2)
   have hk := S33.crd_commutator_kernel heV hg u hc
   have hfix := S33.fix_of_mem_centralizer' hy hf (u := ⟨_, hc⟩) (heR u u.2)
   rw [← hk]
@@ -64,8 +70,8 @@ theorem le_centralizer_of_imM (h : PUHyp M T L) {H K : Subgroup G} (hH : H ≤ M
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
   intro k hk
-  have hx' : (puAmalgam h.le).ofA ⟨x, hH hx⟩ ∈ imM h.le H := (S33.ofA_mem_imM_iff h.le _).2 hx
-  have hk' : (puAmalgam h.le).ofA ⟨k, hK hk⟩ ∈ imM h.le K := (S33.ofA_mem_imM_iff h.le _).2 hk
+  have hx' : (puAmalgam h.le).ofA ⟨x, hH hx⟩ ∈ imM h.le H := (S512N.ofA_mem_imM_iff h.le _).2 hx
+  have hk' : (puAmalgam h.le).ofA ⟨k, hK hk⟩ ∈ imM h.le K := (S512N.ofA_mem_imM_iff h.le _).2 hk
   have h1 := Subgroup.mem_centralizer_iff.mp (hHK hx') _ hk'
   rw [← map_mul, ← map_mul] at h1
   exact congrArg Subtype.val ((puAmalgam h.le).ofA_injective h1)
@@ -89,9 +95,9 @@ theorem le_centralizer_pre_iff (h : PUHyp M T L) {μ : Vtx (puAmalgam h.le)}
       T ≤ Subgroup.centralizer ((⁅S33.pre h.le (ZM _ μ), Z0q M T⁆ : Subgroup G) : Set G) := by
   obtain ⟨-, -, -, -, hEim⟩ := S33.pre_zm_props h hcμ
   have hRM : ⁅S33.pre h.le (ZM _ μ), Z0q M T⁆ ≤ M :=
-    S33.commutator_le_of_le (S33.pre_le h.le _) (Z0q_le M T)
+    commutator_le_M (S33.pre_le h.le _) (Z0q_le M T)
   have himR : imM h.le ⁅S33.pre h.le (ZM _ μ), Z0q M T⁆ = critR (puAmalgam h.le) μ (baseA _) := by
-    rw [S33.imM_commutator h.le (S33.pre_le h.le _) (Z0q_le M T), hEim, critR,
+    rw [imM_commutator h.le (S33.pre_le h.le _) (Z0q_le M T), hEim, critR,
       puAmalgam.zm_baseA h.le]
   rw [← himR, puAmalgam.qv_baseB]
   exact ⟨le_centralizer_of_imM h h.le hRM, imM_le_centralizer h⟩
@@ -122,7 +128,7 @@ theorem pre_zm_le_not_le (h : PUHyp M T L) {μ : Vtx (puAmalgam h.le)}
     exact (Subgroup.mem_centralizer_iff.mp (hEC he) u hu)
   have hRim : imM h.le ⁅S33.pre h.le (ZM _ μ), Z0q M T⁆ =
       ⁅ZM (puAmalgam h.le) μ, ZM (puAmalgam h.le) (baseA _)⁆ := by
-    rw [S33.imM_commutator h.le (S33.pre_le h.le _) (Z0q_le M T), hEim,
+    rw [imM_commutator h.le (S33.pre_le h.le _) (Z0q_le M T), hEim,
       (puAmalgam.zm_baseA h.le).symm]
   rw [← hRim, Subgroup.commutator_comm, S33.commutator_Z0q_eq h hET, hbot]
   simp [imM]
@@ -177,7 +183,7 @@ theorem exists_crit_mat_sl (h : PUHyp M T L) {n : ℕ} (hcard : Fintype.card F =
     rcases Nat.lt_or_ge n 2 with hn2 | hn2
     · have hF2 : Fintype.card F = 2 := S34R.card_eq_two_of_lt hcard hn2
       intro c x
-      rcases S33.eq_zero_or_eq_one_of_card_eq_two hF2 c with rfl | rfl
+      rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF2 c with rfl | rfl
       · rw [zero_smul, zero_smul, map_zero]
       · rw [one_smul, one_smul]
     · have hF4 : 4 ≤ Fintype.card F := by
@@ -235,8 +241,8 @@ theorem mem_linPart_of_centralizer_sp (h : PUHyp M T L) (ha : Function.Surjectiv
     h.le.trans (le_normalizer_Uq h.le_normalizer)
   have hTZ : T ≤ Subgroup.normalizer
       ((Uq M T L ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-    h.le.trans (le_normalizer_inf (le_normalizer_Uq h.le_normalizer)
-      (le_normalizer_centralizer h.le_normalizer))
+    h.le.trans (le_normalizer_inf' (le_normalizer_Uq h.le_normalizer)
+      (le_normalizer_centralizer_of_le_normalizer h.le_normalizer))
   have hyV := hTV hyT
   obtain ⟨f, hf⟩ := exists_isCoordAct hβ hβker hyV (hTZ hyT)
   obtain ⟨f', hf'⟩ := exists_isCoordAct hβ hβker (inv_mem hyV) (hTZ (inv_mem hyT))
@@ -266,8 +272,8 @@ theorem exists_crit_mat_sp (h : PUHyp M T L) {k : ℕ} (hk : 2 ≤ k)
     h.le.trans (le_normalizer_Uq h.le_normalizer)
   have hTZ : T ≤ Subgroup.normalizer
       ((Uq M T L ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-    h.le.trans (le_normalizer_inf (le_normalizer_Uq h.le_normalizer)
-      (le_normalizer_centralizer h.le_normalizer))
+    h.le.trans (le_normalizer_inf' (le_normalizer_Uq h.le_normalizer)
+      (le_normalizer_centralizer_of_le_normalizer h.le_normalizer))
   have heT := hET heE
   obtain ⟨f, hf⟩ := exists_isCoordAct hβ hβker (hTV heT) (hTZ heT)
   have hF4 : 4 ≤ Fintype.card F := by

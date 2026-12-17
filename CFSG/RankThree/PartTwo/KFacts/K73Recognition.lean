@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.K73Wreath
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,13 +11,6 @@ open CFSG.RankThree.PartTwo.Sec11
 open scoped commutatorElement
 
 variable {P : Type*} [Group P]
-
-theorem pow_mod_three {x : P} (hx : x ^ 3 = 1) (m : ℕ) : x ^ (m % 3) = x ^ m := by
-  conv_rhs => rw [← Nat.mod_add_div m 3, pow_add, pow_mul, hx, one_pow, mul_one]
-
-theorem pow_val_add {x : P} (hx : x ^ 3 = 1) (a b : ZMod 3) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  rw [ZMod.val_add, pow_mod_three hx, pow_add]
 
 section Recognition
 
@@ -67,8 +61,8 @@ theorem eVec_add (he : e ^ 3 = 1) (ht : t ^ 3 = 1) (hc : e * eConj e t 1 = eConj
     (v w : ZMod 3 → ZMod 3) : eVec e t (v + w) = eVec e t v * eVec e t w := by
   obtain ⟨h01, h12, h02⟩ := commute_eConj_two ht hc
   simp only [eVec, Pi.add_apply]
-  rw [pow_val_add (eConj_pow_three he 0), pow_val_add (eConj_pow_three he 1),
-    pow_val_add (eConj_pow_three he 2)]
+  rw [pow_val_add_of_pow_three (eConj_pow_three he 0), pow_val_add_of_pow_three (eConj_pow_three he 1),
+    pow_val_add_of_pow_three (eConj_pow_three he 2)]
   set a₀ := eConj e t 0 ^ (v 0).val
   set b₀ := eConj e t 0 ^ (w 0).val
   set a₁ := eConj e t 1 ^ (v 1).val
@@ -156,7 +150,7 @@ theorem wVec_one : wVec (1 : W33) = 0 := by
     exact pow_zero t
   map_mul' w w' := by
     rw [wVec_mul, eVec_add he ht hc, RegularWreathProduct.mul_right, toAdd_mul,
-      pow_val_add ht]
+      pow_val_add_of_pow_three ht]
     have h := conj_pow_eVec ht hc (wVec w') (Multiplicative.toAdd w.right).val
     rw [ZMod.natCast_zmod_val] at h
     rw [← h]
@@ -178,12 +172,6 @@ theorem eVec_mem_eBase (v : ZMod 3 → ZMod 3) : eVec e t v ∈ eBase e t :=
     (Subgroup.pow_mem _ (eConj_mem_eBase (Or.inl rfl)) _)
     (Subgroup.pow_mem _ (eConj_mem_eBase (Or.inr (Or.inl rfl))) _))
     (Subgroup.pow_mem _ (eConj_mem_eBase (Or.inr (Or.inr rfl))) _)
-
-theorem zpow_eq_pow_val {x : P} (hx : x ^ 3 = 1) (i : ℤ) : x ^ i = x ^ ((i : ZMod 3).val) := by
-  have hx' : x ^ (3 : ℤ) = 1 := by
-    rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, hx]
-  rw [zpow_eq_zpow_emod i hx', ← zpow_natCast, ZMod.val_intCast]
-  norm_num
 
 theorem exists_eVec_eq (he : e ^ 3 = 1) (ht : t ^ 3 = 1) (hc : e * eConj e t 1 = eConj e t 1 * e)
     {z : P} (hz : z ∈ eBase e t) : ∃ v, eVec e t v = z := by

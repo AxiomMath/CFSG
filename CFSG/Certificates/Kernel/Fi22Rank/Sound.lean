@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.Fi22Rank.Defs
 public import CFSG.Certificates.Kernel.E27Lie.SoundRep
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -12,10 +14,6 @@ open CFSG.HardMathSupport.Foote.E27 Subgroup
 
 variable {G : Type*} [Group G]
 
-theorem ne_of_notB {a b : ℕ} (h : CFSG.KC.Ord.notB (Nat.beq a b) = true) : a ≠ b := by
-  rw [notB_eq, Bool.not_eq_true'] at h
-  exact Nat.ne_of_beq_eq_false h
-
 theorem distinct4_spec {a b c d : ℕ} (h : distinct4 a b c d = true) :
     a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d := by
   unfold distinct4 at h
@@ -24,8 +22,8 @@ theorem distinct4_spec {a b c d : ℕ} (h : distinct4 a b c d = true) :
   obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h4, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h5, h6⟩ := (bAnd_iff _ _).1 h
-  exact ⟨ne_of_notB h1, ne_of_notB h2, ne_of_notB h3, ne_of_notB h4, ne_of_notB h5,
-    ne_of_notB h6⟩
+  exact ⟨HNLocal.ksZC_ne h1, HNLocal.ksZC_ne h2, HNLocal.ksZC_ne h3, HNLocal.ksZC_ne h4, HNLocal.ksZC_ne h5,
+    HNLocal.ksZC_ne h6⟩
 
 theorem card_inf_centralizer_le {T : Subgroup G} (hT : Nat.card T = 729) {x : G} (_hx : x ∈ T)
     (h : Fin 4 → G) (hh : ∀ t, h t ∈ T)
@@ -106,32 +104,32 @@ theorem card_lt_of_checks [Finite G] (hR : KeyRep R mm ONE) (hg : ∀ j < m, R (
     have h := hk a ha
     unfold killC at h
     have hb0 : (Nat.beq a 0 = true) = False := by simp only [Nat.beq_eq, ha0]
-    rw [bRec_eq, ite_eq_right (by rw [hb0]; exact id), sB_eq, sB_eq, bRec_eq] at h
+    rw [ON.bIfE, ite_eq_right (by rw [hb0]; exact id), PackFld.strictB_eqP, PackFld.strictB_eqP, ON.bIfE] at h
     split_ifs at h with h1
-    rw [bRec_eq] at h
+    rw [ON.bIfE] at h
     split_ifs at h with h2
-    rw [sB_eq] at h
-    have hw := blt_of h1
-    have hci := blt_of h2
+    rw [PackFld.strictB_eqP] at h
+    have hw := lt_of_blt h1
+    have hci := lt_of_blt h2
     set c := CI a with hc
     have hrc := hsm c hci
     unfold smallC at hrc
-    rw [bRec_eq, ite_eq_left (by rw [hsa]; rfl), sB_eq] at hrc
+    rw [ON.bIfE, ite_eq_left (by rw [hsa]; rfl), PackFld.strictB_eqP] at hrc
     obtain ⟨hr, hrc⟩ := (bAnd_iff _ _).1 hrc
     obtain ⟨hd4, hall⟩ := (bAnd_iff _ _).1 hrc
     obtain ⟨h01, h02, h03, h12, h13, h23⟩ := distinct4_spec hd4
-    have hr' := blt_of hr
-    have hconj : E (W a) * E a = E (REP c) * E (W a) := prodEq _ hw _ ha _ hr' _ hw (beq_of h)
+    have hr' := lt_of_blt hr
+    have hconj : E (W a) * E a = E (REP c) * E (W a) := prodEq _ hw _ ha _ hr' _ hw (Nat.eq_of_beq_eq_true h)
     rw [card_inf_centralizer_conj (hET _ hw) hconj]
     have hall' : ∀ t < 3, H c t < n ∧ Y c t < n ∧
         E (H c t) * E (REP c) = E (Y c t) * E (H c t) := by
       intro t ht'
       have h5 := allN_spec hall t ht'
-      rw [sB_eq, sB_eq] at h5
+      rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h5
       obtain ⟨h6, h78⟩ := (bAnd_iff _ _).1 h5
       obtain ⟨h7, h8⟩ := (bAnd_iff _ _).1 h78
-      exact ⟨blt_of h6, blt_of h7, prodEq _ (blt_of h6) _ hr' _ (blt_of h7) _ (blt_of h6)
-        (beq_of h8)⟩
+      exact ⟨lt_of_blt h6, lt_of_blt h7, prodEq _ (lt_of_blt h6) _ hr' _ (lt_of_blt h7) _ (lt_of_blt h6)
+        (Nat.eq_of_beq_eq_true h8)⟩
     let hf : Fin 4 → G := fun t => if ht0 : t.val = 0 then 1 else E (H c (t.val - 1))
     let yf : Fin 4 → ℕ := fun t => if t.val = 0 then REP c else Y c (t.val - 1)
     have hyf : ∀ t, yf t < n ∧ hf t * E (REP c) * (hf t)⁻¹ = E (yf t) := by
@@ -176,14 +174,14 @@ theorem card_lt_of_checks [Finite G] (hR : KeyRep R mm ONE) (hg : ∀ j < m, R (
       exact hge.trans (Subgroup.card_le_of_le hAC)
     have h := hb i hi
     unfold bigC at h
-    rw [bRec_eq] at h
+    rw [ON.bIfE] at h
     split_ifs at h with h1
     · obtain ⟨h1a, h1b⟩ := (bAnd_iff _ _).1 h1
-      have := hsmall i hi (ne_of_notB h1a) (beq_of h1b)
+      have := hsmall i hi (HNLocal.ksZC_ne h1a) (Nat.eq_of_beq_eq_true h1b)
       omega
-    · rw [sB_eq] at h
+    · rw [PackFld.strictB_eqP] at h
       obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h
-      exact ⟨blt_of h2, beq_of h3⟩
+      exact ⟨lt_of_blt h2, Nat.eq_of_beq_eq_true h3⟩
   choose f hf hfE hfp hfl using hbig
   let F : A → Fin nb := fun a => ⟨BP (f a a.2), hfp a a.2⟩
   have hF : Function.Injective F := by

@@ -28,12 +28,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.A3Structure36Base
@@ -48,17 +45,12 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
 public import CFSG.Quasithin.Vol2.Ch11StatementsC
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Timmesfeld.Orders.ClassicalLinearThree
 public import Certificates.Certificate16005
@@ -85,6 +77,13 @@ public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Certificate9124
 public import Certificates.Kernel.J4Count.FixCE
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -109,15 +108,6 @@ theorem catalogIs_u3eight {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 
     (QuotientGroup.quotientMulEquivOfEq hc).symm
   exact ⟨_, by simpa [S9.isU3eight, onLie] using hq8, ⟨e₁.trans e⟩⟩
 
-theorem dvd_sub_one_of_dvd_pow_sub_one {p : ℕ} (hp : p.Prime) {a : ℕ} (ha : 1 ≤ a)
-    (h : p ∣ a ^ p - 1) : p ∣ a - 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [← ZMod.natCast_eq_zero_iff] at h ⊢
-  rw [Nat.cast_sub (Nat.one_le_pow _ _ ha)] at h
-  rw [Nat.cast_sub ha]
-  push_cast at h ⊢
-  rwa [ZMod.pow_card] at h
-
 theorem dvd_add_one_of_dvd_pow_add_one {p : ℕ} (hp : p.Prime) {a : ℕ} (h : p ∣ a ^ p + 1) :
     p ∣ a + 1 := by
   have : Fact p.Prime := ⟨hp⟩
@@ -132,7 +122,7 @@ theorem coprime_sq_sub_one {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
     rw [← pow_mul, mul_comm, pow_mul]
     norm_num
   rw [h4] at h
-  have h3 := dvd_sub_one_of_dvd_pow_sub_one hp (by norm_num) h
+  have h3 := S267.Cls.dvd_sub_one_of_dvd_pow_sub_one hp (by norm_num) h
   have : p ≤ 3 := Nat.le_of_dvd (by norm_num) h3
   omega
 

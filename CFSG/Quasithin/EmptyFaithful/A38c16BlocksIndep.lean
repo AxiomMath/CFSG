@@ -312,16 +312,6 @@ theorem orbit_card_le [Finite W] {I : Type} [AddGroup I] [Fintype I]
     _ = ∏ r : ↥R, Nat.card {w : W // w ∈ B r ∧ ∀ h ∈ A₀, h w = w} := Nat.card_pi
     _ = ∏ r ∈ R, Nat.card {w : W // w ∈ B r ∧ ∀ h ∈ A₀, h w = w} := Finset.prod_coe_sort R (fun r => Nat.card {w : W // w ∈ B r ∧ ∀ h ∈ A₀, h w = w})
 
-theorem card_mul_le_card_mul_inf [Finite W] (X C : Subgroup W) :
-    Nat.card ↥X * Nat.card ↥C ≤ Nat.card W * Nat.card ↥(C ⊓ X) := by
-  have h1 := Subgroup.relIndex_mul_card C X
-  have h2 := Subgroup.relIndex_dvd_index_of_normal C X
-  have h3 := Subgroup.card_mul_index C
-  have h4 : C.relIndex X ≤ C.index := Nat.le_of_dvd (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite) h2
-  calc Nat.card ↥X * Nat.card ↥C = C.relIndex X * Nat.card ↥(C ⊓ X) * Nat.card ↥C := by rw [h1]
-    _ ≤ C.index * Nat.card ↥(C ⊓ X) * Nat.card ↥C := by gcongr
-    _ = Nat.card W * Nat.card ↥(C ⊓ X) := by rw [← h3]; ring
-
 end Orbit2
 
 theorem exists_transversal (Pi Q : AddSubgroup (ZMod 2 × ZMod 2)) :

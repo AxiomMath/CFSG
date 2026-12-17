@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA6LLift
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA6LBridge
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA7Block
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA6LClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -306,7 +308,7 @@ noncomputable def HSiso (K : Type) [Field K] [Fact (Irreducible (KA7.quad K))]
 theorem HS_isQuasisimple (K : Type) [Field K] [Fact (Irreducible (KA7.quad K))]
     (hnr : ∀ r : K, r ^ 2 + r + 1 ≠ 0) (S : Matrix.GeneralLinearGroup (Fin 6) K) :
     CFSG.Open.IsQuasisimple (HS K hnr S) :=
-  CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.isQuasisimple_equiv (HSiso K hnr S)
+  GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (HSiso K hnr S)
     (isQuasisimple_SL2 K hnr)
 
 noncomputable def MtSL (K : Type) [Field K] [Fact (Irreducible (KA7.quad K))] :
@@ -345,7 +347,7 @@ theorem MtSL_not_central (K : Type) [Field K] [Fact (Irreducible (KA7.quad K))] 
 theorem HS_three_dvd (K : Type) [Field K] [Fact (Irreducible (KA7.quad K))]
     (hnr : ∀ r : K, r ^ 2 + r + 1 ≠ 0) (S : Matrix.GeneralLinearGroup (Fin 6) K) :
     3 ∣ Nat.card (HS K hnr S ⧸ Subgroup.center (HS K hnr S)) := by
-  rw [← CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.card_quotient_center_equiv (HSiso K hnr S)]
+  rw [← card_quot_center_congr (HSiso K hnr S)]
   exact KA7.three_dvd_quot_of_noncentral (MtSL K) (MtSL_pow3 K) (MtSL_not_central K)
 
 theorem HS_center_inj [Finite K] (hnr : ∀ r : K, r ^ 2 + r + 1 ≠ 0)
@@ -472,7 +474,7 @@ theorem kerConcl_PSL6 (K : Type) [Field K] [Finite K] (hnr : ∀ r : K, r ^ 2 + 
   have hFE : F ≤ P.map (piSL6 K) := by
     rw [hF]; exact Subgroup.map_mono hF'P
   have hFcard : Nat.card F = 9 := by
-    rw [hF, card_map_eq_of_injOn (piSL6 K) F' (fun x hx hx1 =>
+    rw [hF, card_map_injOn (piSL6 K) F' (fun x hx hx1 =>
       piSL6_inj_pow3 hnr (hpow x (hF'P hx)) hx1), hF'card]
   have hgmem : piSL6 K (g : Matrix.SpecialLinearGroup (Fin 6) K) ∈ F := by
     rw [hF]; exact Subgroup.mem_map_of_mem (piSL6 K) hgF
@@ -533,10 +535,10 @@ theorem kerConcl_PSL6 (K : Type) [Field K] [Finite K] (hnr : ∀ r : K, r ^ 2 + 
   let φ : ↥(HS K hnr S) ≃* ↥((HS K hnr S).map (piSL6 K)) :=
     MulEquiv.ofBijective ρ ⟨hρinj, hρsurj⟩
   have hqH : CFSG.Open.IsQuasisimple ↥((HS K hnr S).map (piSL6 K)) :=
-    CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.isQuasisimple_equiv φ (HS_isQuasisimple K hnr S)
+    GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv φ (HS_isQuasisimple K hnr S)
   have hdvdH : 3 ∣ Nat.card (↥((HS K hnr S).map (piSL6 K)) ⧸
       Subgroup.center ↥((HS K hnr S).map (piSL6 K))) := by
-    rw [← CFSG.LocalAnalysis.GLTheoremA.KD264LieA4.card_quotient_center_equiv φ]
+    rw [← card_quot_center_congr φ]
     exact HS_three_dvd K hnr S
   exact ⟨F, hFE, hFcard, (HS K hnr S).map (piSL6 K), hHC, hsub, hqH, hdvdH⟩
 

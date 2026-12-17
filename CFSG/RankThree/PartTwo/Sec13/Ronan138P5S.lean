@@ -8,6 +8,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 import CFSG.RankThree.GF2n.Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,9 +54,9 @@ theorem step13PZeroS_holds : Step13PZeroS := by
   set J := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer (P₀ : Set G)) with hJdef
   set θL := inSubgroup (aschbacherSolvableCore 3) L with hθL
   have hcov : L ≤ J ⊔ θL := Sec6.le_residual_inf_centralizer_sup_theta hLp hP₀3 hU.le
-  have hJL : J ≤ L := (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left
+  have hJL : J ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hJP : J ≤ Subgroup.centralizer (P₀ : Set G) :=
-    (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_right
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right
   obtain ⟨φ⟩ := hU.iso
   obtain ⟨t₀, ht₀1, ht₀2⟩ := exists_involution_projSU n (by have := hU.one_lt; omega)
   set tb := φ.symm t₀ with htb
@@ -170,11 +171,11 @@ theorem step13PZeroS_holds : Step13PZeroS := by
       have heq : Subgroup.zpowers (x : G) = Subgroup.zpowers c :=
         Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hxc) (by
           rw [Nat.card_zpowers, Nat.card_zpowers, hc, orderOf_eq_prime hx3 hx1'])
-      rw [← centralizer_singleton_eq_of_zpowers_eq heq]
+      rw [← centralizer_eq_of_zpowers_eq heq]
       exact inf_le_right
     · have := hall x x.2 hxc
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at this
-      rwa [Sec6.centralizer_zpowers_eq] at this
+      rwa [centralizer_zpowers'] at this
   rw [Subgroup.mem_centralizer_iff]
   intro t ht
   exact (Subgroup.mem_centralizer_singleton_iff.mp (hTc ht))

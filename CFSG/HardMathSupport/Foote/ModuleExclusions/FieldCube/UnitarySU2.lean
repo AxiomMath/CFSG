@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Foote.ModuleExclusions.FieldCube.UnitaryDicks
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.SU2Generation
 public import CFSG.GH74.Generic.BProg.B3.LocBalL3Uni
 public import CFSG.RankThree.PartTwo.Census.OddClassical.UnitaryComponent
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -104,7 +105,7 @@ theorem closure_threePrime_eq_top {G : Type*} [Group G] [Finite G] (hperf : Grou
     obtain ⟨n₁, hn₁, z₁, hz₁, rfl⟩ := hcenter a
     obtain ⟨n₂, hn₂, z₂, hz₂, rfl⟩ := hcenter b
     rw [commutatorElement_def,
-      CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.SU2Gen.comm_mul_central _ _ _ _
+      A2_commutator_mul_central _ _ _ _
         hz₁ hz₂]
     exact N.mul_mem (N.mul_mem (N.mul_mem hn₁ hn₂) (N.inv_mem hn₁)) (N.inv_mem hn₂)
 
@@ -342,7 +343,7 @@ theorem closure_threePrime_unitarySU_two
   intro a _ b _
   obtain ⟨h1, hh1, z1, hz1, rfl⟩ := hlift a
   obtain ⟨h2, hh2, z2, hz2, rfl⟩ := hlift b
-  rw [commutatorElement_def, comm_mul_central _ _ _ _ hz1 hz2]
+  rw [commutatorElement_def, A2_commutator_mul_central _ _ _ _ hz1 hz2]
   exact H.mul_mem (H.mul_mem (H.mul_mem hh1 hh2) (H.inv_mem hh1)) (H.inv_mem hh2)
 
 end Main

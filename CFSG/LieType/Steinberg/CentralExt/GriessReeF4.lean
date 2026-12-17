@@ -98,18 +98,6 @@ theorem twistedF4_row
       split <;> simp_all
     | _ => simp [CFSG.Models.NamesTag] at hd
 
-theorem lieModel_of_tits (hv : LieTypeIndex.tits.Valid)
-    (e : X ≃* ValidLieTypeIndex.Group ⟨.tits, hv⟩) : CFSG.Blueprint.LieModel X .Tits 0 2 1 := by
-  have hfin : ∀ d : TitsLieIndex, Finite d.1.fixedField := fun _ => inferInstance
-  have hchar : ∀ d : TitsLieIndex, CharP d.1.fixedField 2 := fun _ => inferInstance
-  have := hfin TitsLieIndex.of
-  have := hchar TitsLieIndex.of
-  obtain ⟨e₁⟩ := CFSG.TauCetiBridge.ReeF4.nonempty_candidate_equiv_tits TitsLieIndex.of
-  exact Or.inr (Or.inr (Or.inl ⟨rfl, by decide, ⟨Nat.prime_two, le_rfl, ⟨rfl, rfl, rfl⟩⟩, 0, rfl,
-    ⟨TitsLieIndex.of.1.fixedField, inferInstance, inferInstance,
-      (CFSG.TauCetiBridge.ReeF4.card_fixedField_tits _).trans (pow_one 2).symm,
-      ⟨(e.trans e₁).trans (CFSG.TauCetiBridge.ReeF4.nativeModelEquiv 0).symm⟩⟩⟩))
-
 theorem tits_row
     (hmodel : CFSG.Models.LieModel X .Tits n p f) :
     commutator X = ⊤ ∧

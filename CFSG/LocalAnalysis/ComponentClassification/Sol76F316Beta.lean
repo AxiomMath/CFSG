@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76F316Alpha
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,21 +13,6 @@ open CFSG Subgroup CFSG.ComponentClassification.FooteLit CFSG.ComponentClassific
   CFSG.ComponentClassification.UnbalancedLayer CFSG.ComponentClassification.UnbalancedCorr
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem inv_pow_mul_pow_mem {O : Subgroup G} {y z : G} (hy : y ∈ normalizer (O : Set G))
-    (hz : z ∈ O) (n : ℕ) : (y ^ n)⁻¹ * (y * z) ^ n ∈ O := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hyO : y⁻¹ * ((y ^ n)⁻¹ * (y * z) ^ n) * y⁻¹⁻¹ ∈ O :=
-      (mem_normalizer_iff.mp (inv_mem hy) _).mp ih
-    have e : (y ^ (n + 1))⁻¹ * (y * z) ^ (n + 1) =
-        y⁻¹ * ((y ^ n)⁻¹ * (y * z) ^ n) * y⁻¹⁻¹ * z := by
-      rw [pow_succ, pow_succ]
-      group
-    rw [e]
-    exact mul_mem hyO hz
 
 theorem le_inf_sup_oddCoreIn_of_covers_components {D K X : Subgroup G}
     (hK : IsTwoComponentIn K D)
@@ -59,7 +47,7 @@ theorem le_inf_sup_oddCoreIn_of_covers_components {D K X : Subgroup G}
       obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hx₂2)
       have hxKO : x ∈ K ⊔ O := by
         rw [hx]
-        exact mul_mem (mem_sup_left haK) (mem_sup_right (inv_mem ho))
+        exact mul_mem (Subgroup.mem_sup_left haK) (Subgroup.mem_sup_right (inv_mem ho))
       have hx₂KO : x₂ ∈ K ⊔ O := pow_mem (pow_mem hxKO m) k
       have hx₂K : x₂ ∈ K := mem_of_mem_sup_of_coprime_index hOK hodd hx₂KO hj
       have h1 : (a ^ (m * k))⁻¹ * (a * o⁻¹) ^ (m * k) ∈ O :=
@@ -73,7 +61,7 @@ theorem le_inf_sup_oddCoreIn_of_covers_components {D K X : Subgroup G}
           rwa [mul_inv_rev, inv_inv] at this
         exact oddCoreIn_inf_le hKD (mem_inf.mpr ⟨h4, mul_mem (inv_mem hx₂K) haK⟩)
       rw [show a = x₂ * (x₂⁻¹ * a) by group]
-      exact mul_mem (mem_sup_left (mem_inf.mpr ⟨hx₂K, hx₂X⟩)) (mem_sup_right h3)
+      exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨hx₂K, hx₂X⟩)) (Subgroup.mem_sup_right h3)
 
 theorem le_inf_sup_oddCoreIn_of_covers {N K X : Subgroup G} (hK : K ∈ kStarComponents N)
     (hcov : ∀ a ∈ K, ∃ x ∈ X, ∃ o ∈ oddCoreIn (solomonKStarOf N), a = x * o) :
@@ -103,8 +91,8 @@ theorem le_of_moved_twoComponent_of_le {M₁ M₂ K L : Subgroup G} (hKM : K ≤
   have hc' : u' * v' = v' * u' := Subtype.ext hc
   set U : Subgroup ↥M₂ := zpowers u' ⊔ zpowers v' with hU
   have hUsq : ∀ w ∈ U, w ^ 2 = 1 :=
-    FooteLit.sq_eq_one_of_mem_sup (fun x hx => FooteLit.sq_eq_one_of_mem_zpowers hu2 hx)
-      (fun x hx => FooteLit.sq_eq_one_of_mem_zpowers hv2 hx) fun x hx y hy => by
+    FooteLit.sq_eq_one_of_mem_sup (fun x hx => Asc75T4.sq_eq_one_of_mem_zpowers hu2 hx)
+      (fun x hx => Asc75T4.sq_eq_one_of_mem_zpowers hv2 hx) fun x hx y hy => by
         obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hx
         obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hy
         exact (Commute.zpow_zpow hc' i j).eq
@@ -122,8 +110,8 @@ theorem le_of_moved_twoComponent_of_le {M₁ M₂ K L : Subgroup G} (hKM : K ≤
       QuotientGroup.mk' (pPrimeCore 2 ↥M₂) x = QuotientGroup.mk' (pPrimeCore 2 ↥M₂) y →
         x = y := fun hx hy h =>
     AschbacherToolkit.quotient_injective_on_of_isPGroup _ hNodd hU2 hx hy h
-  have huU : u' ∈ U := mem_sup_left (mem_zpowers u')
-  have hvU : v' ∈ U := mem_sup_right (mem_zpowers v')
+  have huU : u' ∈ U := Subgroup.mem_sup_left (mem_zpowers u')
+  have hvU : v' ∈ U := Subgroup.mem_sup_right (mem_zpowers v')
   have hu1 : u' ≠ 1 := fun h => by
     have h1 : u = 1 := congrArg Subtype.val h
     rw [h1, orderOf_one] at hu
@@ -159,7 +147,7 @@ theorem le_of_moved_twoComponent_of_le {M₁ M₂ K L : Subgroup G} (hKM : K ≤
     rw [mem_normalizer_iff_map_conj_eq] at h2 ⊢
     change (L.subgroupOf M₂).map (MulAut.conj u').toMonoidHom = L.subgroupOf M₂ at h2
     change L.map (MulAut.conj u).toMonoidHom = L
-    have h3 := map_subtype_map_conj_eq (L.subgroupOf M₂) u'
+    have h3 := map_subtype_map_conj (L.subgroupOf M₂) u'
     rw [h2, map_subgroupOf_eq_of_le hL.1] at h3
     exact h3.symm
   have hle := AschbacherToolkit.moved_component_le_centralizerJoin
@@ -268,7 +256,7 @@ theorem mem_normalizer_of_covers_modO
   have hX₀q : IsQuasisimple (↥X₀ ⧸ pPrimeCore 2 ↥X₀) :=
     isQuasisimple_quotient_of_isPComponent hX₀C.1 hX₀C.2
   have hX₀res : oddResidualIn X₀ = X₀ := oddResidualIn_eq_self_of_isPComponent hX₀C.1 hX₀C.2
-  have hX₀perf : ⁅X₀, X₀⁆ = X₀ := UnbalancedCorr.commutator_eq_of_isPComponent hX₀C.1 hX₀C.2
+  have hX₀perf : ⁅X₀, X₀⁆ = X₀ := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hX₀C.1 hX₀C.2
   have hnc : ∃ q : ↥X₀ ⧸ pPrimeCore 2 ↥X₀, orderOf q = 2 ∧ q ∉ center (↥X₀ ⧸ pPrimeCore 2 ↥X₀) :=
     exists_noncentral_involution_of_mulEquiv eX₀
       (exists_noncentral_involution_coreQuot hq hG hK.1 hK.2)
@@ -285,7 +273,7 @@ theorem mem_normalizer_of_covers_modO
   have hmove : ¬ X₀ ≤ coreActionKernel (conjugate K g) := fun h =>
     hβ1 K hK s (hX₀K hsX₀) hs2 K hK (h hsX₀)
   have hKgperf : ⁅conjugate K g, conjugate K g⁆ = conjugate K g :=
-    UnbalancedCorr.commutator_eq_of_isPComponent hKgc.1.1 hKgc.1.2
+    GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKgc.1.1 hKgc.1.2
   have hX₀N : X₀ ≤ normalizer (conjugate K g : Set G) := hnorm _ hKgc
   have hinner : X₀ ≤ conjugate K g ⊔ coreActionKernel (conjugate K g) :=
     le_sup_coreActionKernel_of_schreier hS hG hKgc.1 hKgc.2 hX₀perf hX₀N

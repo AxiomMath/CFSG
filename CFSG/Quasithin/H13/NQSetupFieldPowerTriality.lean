@@ -102,7 +102,7 @@ theorem even_triality_field_power_of_posUnipotent
   obtain ⟨hcoe, hNF, -⟩ := even_triality_exact_automorphism_normal_form hf k hk σ hσ
   obtain ⟨⟨g, δ⟩, hgδ, -⟩ := hNF α
   simp only at hgδ
-  obtain ⟨i, hi, hδi⟩ := exists_pow_two_pow_of_ringEquiv (by omega : 1 ≤ 3 * f) hK3 δ
+  obtain ⟨i, hi, hδi⟩ := StandardType.D4Inner.semilin_exists_lt_frobenius_pow (by omega : 1 ≤ 3 * f) hK3 δ
   set δ' : ModGL TwistTag.D4.tag k →* ModGL TwistTag.D4.tag k :=
     Units.map (entrywiseHom δ.toRingHom) with hδ'
   have hα : ∀ x : graphFixedRootGroup TwistTag.D4 k σ.toRingHom,

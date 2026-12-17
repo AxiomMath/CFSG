@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.E3Offender
 public import CFSG.Quasithin.Background.E3Transport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -122,7 +125,7 @@ theorem min_le_mQuot_conj_inf_normalizer (hV : IsElemAbelian 2 V) (hT : HypE322 
   have hTN : IsSylowIn 2 T (Subgroup.normalizer (V : Set G)) :=
     B6.isSylowTwoOf_mono hT.sylow hT.normal le_top
   have hA₀2 : IsPGroup 2 ↥A₀ :=
-    (isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV) h).to_le inf_le_left
+    (isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV) h).to_le inf_le_left
   obtain ⟨n, hn, hle⟩ := exists_le_conj_of_isSylowIn hTN
     (inf_le_right : A₀ ≤ Subgroup.normalizer (V : Set G)) hA₀2
   have h1 : conjSubgroup A₀ n⁻¹ ≤ T := by
@@ -144,7 +147,7 @@ theorem min_le_mQuot_conj_inf_normalizer (hV : IsElemAbelian 2 V) (hT : HypE322 
     le_antisymm (le_inf inf_le_left h3)
       (inf_le_inf_left _ (Subgroup.centralizer_le_normalizer _))
   have hVN : ¬ V ≤ Subgroup.normalizer (conjSubgroup V h : Set G) := fun hVN =>
-    hnc (commutator_eq_bot_iff_le_centralizer'.2
+    hnc (Subgroup.commutator_eq_bot_iff_le_centralizer.2
       ((e3_25_centralizer_iff_normalizer hV hT hw h).2 hVN))
   have h5 := e3_4_two hVN
   rw [← h4] at h5
@@ -167,7 +170,7 @@ theorem wParam_eq_top_of_pRank_eq_zero (hV : IsElemAbelian 2 V) (hT : HypE322 T 
   have hX2 : IsPGroup 2 (autI hV T) := isPGroup_autI hV hT.normal hTp
   have hbot : autI hV T = ⊥ := by
     by_contra hne
-    obtain ⟨t, htT, hto⟩ := exists_orderOf_two_of_isPGroup hX2 hne
+    obtain ⟨t, htT, hto⟩ := ABGTheoremB.exists_orderOf_eq_two hX2 hne
     have hE : IsElemAbelian 2 (Subgroup.zpowers t) := by
       refine ⟨inferInstance, ?_⟩
       intro x hx
@@ -178,7 +181,7 @@ theorem wParam_eq_top_of_pRank_eq_zero (hV : IsElemAbelian 2 V) (hT : HypE322 T 
       Subgroup.zpowers_le.2 (autI_mono hV le_top htT)
     have hcard : Nat.card (Subgroup.zpowers t) = 2 ^ 1 := by
       rw [Nat.card_zpowers, hto, pow_one]
-    have := le_pRank Nat.prime_two hle hE hcard
+    have := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_two hle hE hcard
     omega
   exact wParam_eq_top_of_le_centralizer ((autI_eq_bot_iff hV hT.normal).1 hbot)
 
@@ -266,7 +269,7 @@ theorem e3_31_two_eq (hV : IsElemAbelian 2 V) {g : G} (hVg : IsElemAbelian 2 (co
   have hW := e3_31_one_le hV hT h24 hg hEq
   set Wm := (gammaCheck (rk ↥(autI hV (conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G))) - 1)
     (autI hV (conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G)))).map (valHom hV) with hWm
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have h1 := min_le_mQuot_inf_normalizer_conj hV hT hg.1
   have hmin : min (wParam T V) (rParam V) = wParam T V :=
     min_eq_left (by rw [hEq]; exact le_add_self)
@@ -312,11 +315,6 @@ theorem e3_31_two_eq (hV : IsElemAbelian 2 V) {g : G} (hVg : IsElemAbelian 2 (co
   rw [conjSubgroup_conj_inv, pRank_autI_conj hV g hVg] at hcore
   exact hcore
 
-omit [Finite G] in
-theorem mQuot_bot_eq_rk (X : Subgroup G) : mQuot X ⊥ = rk ↥X := by
-  unfold mQuot rk
-  rw [Subgroup.relIndex_bot_left]
-
 theorem e3_33_one (hV : IsElemAbelian 2 V) {g : G} (hg : IsWOffenderAt T V g)
     (hws : wParam T V < (sParam hV : ℕ∞)) :
     V ⊓ Subgroup.centralizer ((conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G) : Subgroup G) :
@@ -329,7 +327,7 @@ theorem e3_33_one (hV : IsElemAbelian 2 V) {g : G} (hg : IsWOffenderAt T V g)
   refine ⟨e3_10_one hV hb, lt_of_le_of_ne inf_le_left fun h => hg.1 ?_⟩
   have hVC : V ≤ Subgroup.centralizer (conjSubgroup V g : Set G) :=
     h.symm.le.trans inf_le_right
-  exact commutator_eq_bot_iff_le_centralizer'.2 hVC
+  exact Subgroup.commutator_eq_bot_iff_le_centralizer.2 hVC
 
 theorem e3_33_two (hV : IsElemAbelian 2 V) (hT : HypE322 T V) {g : G} (hg : IsWOffenderAt T V g)
     (h0w : 0 < wParam T V) :
@@ -342,7 +340,7 @@ theorem e3_33_two (hV : IsElemAbelian 2 V) (hT : HypE322 T V) {g : G} (hg : IsWO
   have hVU : V ≤ Subgroup.centralizer ((V ⊓ Subgroup.centralizer (conjSubgroup V g : Set G) :
       Subgroup G) : Set G) := fun v hv =>
     Subgroup.mem_centralizer_iff.2 fun u hu =>
-      (B2F.isElemAbelian_comm hV (Subgroup.mem_inf.1 hu).1 hv)
+      (LocalAnalysis.RankThreeTheoremC.parity_comm hV (Subgroup.mem_inf.1 hu).1 hv)
   have hVgU : conjSubgroup V g ≤ Subgroup.centralizer
       ((V ⊓ Subgroup.centralizer (conjSubgroup V g : Set G) : Subgroup G) : Set G) :=
     fun x hx => Subgroup.mem_centralizer_iff.2 fun u hu =>

@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.CertF8.Pack512
 public import CFSG.Certificates.Kernel.CertF8.LaneSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevOuterD48Pair
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -33,8 +35,6 @@ theorem lin_PS9 : ∀ a : GF512, lin M9 PS9 (enc512 a) = enc512 (sE * a) := by d
 
 theorem lin_PF9 : ∀ a : GF512, lin M9 PF9 (enc512 a) = enc512 (frobF a) := by decide +kernel
 
-theorem toNat_add8 : ∀ u v : GF8, (u + v).toNat = u.toNat ^^^ v.toNat := by decide +kernel
-
 theorem enc_pk (a : GF512) : enc512 a = pk 3 [a.c0.toNat, a.c1.toNat, a.c2.toNat] := by
   rw [pk_cons_eq a.c0.val.isLt, pk_cons_eq a.c1.val.isLt, pk_cons_eq a.c2.val.isLt, pk_nil, enc512]
   ring
@@ -54,7 +54,7 @@ theorem enc512_bit_add (u v : GF512) {q : ℕ} (hq : q < 9) :
   rw [enc_pk, enc_pk, enc_pk, testBit_pk (lt_enc _) _ hk, testBit_pk (lt_enc _) _ hk,
     testBit_pk (lt_enc _) _ hk]
   interval_cases i <;>
-    simp [GF512.c0_add, GF512.c1_add, GF512.c2_add, toNat_add8, Nat.testBit_xor]
+    simp [GF512.c0_add, GF512.c1_add, GF512.c2_add, D42K.toNat_add, Nat.testBit_xor]
 
 @[expose] def bas (b : ℕ) : GF512 := xE ^ (b % 3) * sE ^ (b / 3)
 
@@ -62,9 +62,6 @@ theorem eq_sum_basis : ∀ a : GF512,
     a = ∑ b : Fin 9, if (enc512 a).testBit b then bas b else 0 := by decide +kernel
 
 theorem enc512_zero : enc512 0 = 0 := rfl
-
-theorem bit_hi_of_lt {x n p : ℕ} (h : x < 2 ^ n) (hp : n ≤ p) : x.testBit p = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le h (Nat.pow_le_pow_right (by norm_num) hp))
 
 theorem enc_sum_bit {q : ℕ} (hq : q < 9) (f : ℕ → GF512) : ∀ n : ℕ,
     (enc512 (∑ i : Fin n, f i)).testBit q = bxr (fun i => (enc512 (f i)).testBit q) n
@@ -211,7 +208,7 @@ theorem codeA_mulArr (A B : Array GF512) : codeA (mulArr A B) = mulS512 (codeA A
       Nat.add_zero, Nat.mul_one, Nat.zero_add, Nat.reduceMul]
   · have hc := CFSG.KC.Misc.G2U.pk_lt (codeA_lt_list (mulArr A B))
     rw [List.length_map, List.length_range] at hc
-    rw [codeA, bit_hi_of_lt hc (by omega), mulG_bit_hi (by norm_num) L8_eq _ _ (by omega)]
+    rw [codeA, bit_hi hc (by omega), mulG_bit_hi (by norm_num) L8_eq _ _ (by omega)]
 
 theorem codeA_ext {x y : ℕ} {E : ℕ → ℕ} (hx : Rep 9 64 x E) (hy : Rep 9 64 y E)
     (hx' : ∀ p, 9 * 64 ≤ p → x.testBit p = false) (hy' : ∀ p, 9 * 64 ≤ p → y.testBit p = false) :
@@ -226,7 +223,7 @@ theorem codeA_ext {x y : ℕ} {E : ℕ → ℕ} (hx : Rep 9 64 x E) (hy : Rep 9 
 theorem codeA_hi (A : Array GF512) (p : ℕ) (hp : 9 * 64 ≤ p) : (codeA A).testBit p = false := by
   have hc := CFSG.KC.Misc.G2U.pk_lt (codeA_lt_list A)
   rw [List.length_map, List.length_range] at hc
-  exact bit_hi_of_lt hc hp
+  exact bit_hi hc hp
 
 theorem linT_hi (y b b' : ℕ) (hb' : b' < 9) (p : ℕ) (hp : 9 * 64 ≤ p) :
     (Nat.shiftLeft (Nat.land (Nat.shiftRight y b) M9) b').testBit p = false := by

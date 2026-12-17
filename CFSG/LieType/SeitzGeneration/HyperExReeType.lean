@@ -4,6 +4,7 @@ public import CFSG.LieType.SeitzGeneration.ExcPlaneSzTits
 public import CFSG.LieType.SeitzGeneration.ExcPlaneG2
 public import CFSG.LieType.SeitzGeneration.HyperEx
 public import CFSG.LieType.Simplicity.Finiteness
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -27,7 +28,7 @@ section Suzuki
 theorem rankLE2_cat_suzuki {m : ℕ} (hv : (LieTypeIndex.suzuki m).Valid) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) : RankLE2 p (Cat ⟨.suzuki m, hv⟩) := by
   have hmodel : SuzukiModel (Cat ⟨.suzuki m, hv⟩) 2 (2 * m + 1) :=
-    CFSG.SectionRank.suzukiModel_of_mulEquiv (MulEquiv.refl _)
+    EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv (MulEquiv.refl _)
       (CFSG.RankThree.PartTwo.Sec4.Census.suzukiModel_of_index m hv)
   obtain ⟨-, a, ha, F, _, _, hfa, hF, ⟨e⟩⟩ := hmodel
   have hF' : Nat.card F = 2 ^ (2 * a + 1) := by rw [hF, hfa]
@@ -46,7 +47,7 @@ section Ree
 theorem rankLE2_cat_reeG2 {m : ℕ} (hv : (LieTypeIndex.reeG2 m).Valid) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hp3 : p ≠ 3) : RankLE2 p (Cat ⟨.reeG2 m, hv⟩) := by
   obtain ⟨X, _, _, _, hX, ⟨e⟩⟩ := exists_reeGamma_equiv_cat_G2 hv
-  have hp5 : 5 ≤ p := (eq_three_or_five_le hp hp2).resolve_left hp3
+  have hp5 : 5 ≤ p := (StandardType.tw3f_prime_three_or_five_le hp hp2).resolve_left hp3
   have hpq : ¬ p ∣ Nat.card X := by
     rw [hX]
     exact fun h => hp3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 (hp.dvd_of_dvd_pow h))
@@ -57,7 +58,7 @@ theorem rankLE2_cat_reeG2 {m : ℕ} (hv : (LieTypeIndex.reeG2 m).Valid) {p : ℕ
   have hf : Function.Injective f := fun g₁ g₂ h => by
     have h' := congrArg Subtype.val h
     exact Subtype.ext h'
-  exact RankLE2.of_injective (f.comp e.toMonoidHom) (hf.comp e.injective)
+  exact HardMathSupport.Curtis.Coordinator.SeitzOuter.rankLE2_of_injective (f.comp e.toMonoidHom) (hf.comp e.injective)
     (rankLE2_adjointGroup_G2 X hp hp5 hpq)
 
 end Ree
@@ -87,7 +88,7 @@ theorem false_of_cube_tits (hv : LieTypeIndex.tits.Valid) {p : ℕ} (hp : p.Prim
   by_cases hp5 : p = 5
   · subst hp5
     norm_num at hdvd
-  · exact not_sq_dvd_card_tits hp hp2 hp3 hp5 ((pow_dvd_pow p (by norm_num)).trans hdvd)
+  · exact not_sq_dvd_card_tits_of_ne hp hp2 hp3 hp5 ((pow_dvd_pow p (by norm_num)).trans hdvd)
 
 end Tits
 
@@ -105,7 +106,7 @@ theorem hyperExFor_reeType (h3 : HyperExReeTypeThree) :
   · have hp3 : p ≠ 3 := by simpa using hpd
     exact false_of_rankLE2_of_card hp (rankLE2_cat_reeG2 hv hp hp2 hp3) hE₀ hc₀
   · have hp3 : p ≠ 3 := fun h => h3p ⟨h, Or.inl ⟨m, rfl⟩⟩
-    have hp5 : 5 ≤ p := (eq_three_or_five_le hp hp2).resolve_left hp3
+    have hp5 : 5 ≤ p := (StandardType.tw3f_prime_three_or_five_le hp hp2).resolve_left hp3
     exact false_of_rankLE2_of_card hp (rankLE2_cat_reeF4_five hv hp hp5) hE₀ hc₀
   · have hp3 : p ≠ 3 := fun h => h3p ⟨h, Or.inr rfl⟩
     exact false_of_cube_tits hv hp hp2 hp3 hc₀

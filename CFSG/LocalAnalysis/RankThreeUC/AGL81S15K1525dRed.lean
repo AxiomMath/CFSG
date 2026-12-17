@@ -10,20 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbedding
 open KFactsSmall
 
-theorem K1525d_of_core_aux_sylow_map {G H : Type} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Surjective f) {T : Subgroup G}
-    (hT : CFSG.QuasithinUnique.IsSylowTwoOf T ⊤) :
-    CFSG.QuasithinUnique.IsSylowTwoOf (T.map f) ⊤ := by
-  refine ⟨le_top, hT.2.1.map f, ?_⟩
-  have h1 : (T.subgroupOf ⊤).index = T.index := Subgroup.relIndex_top_right T
-  have h2 : ((T.map f).subgroupOf ⊤).index = (T.map f).index :=
-    Subgroup.relIndex_top_right (T.map f)
-  have h3 : (T.map f).index ∣ T.index := Subgroup.index_map_dvd T hf
-  have h4 := hT.2.2
-  rw [h1] at h4
-  rw [h2]
-  exact fun h => h4 (h.trans h3)
-
 theorem K1525d_of_core_aux_sylow_inf {G : Type} [Group G] [Finite G] {P L : Subgroup G}
     (hP : CFSG.QuasithinUnique.IsSylowTwoOf P ⊤) (hN : P ≤ Subgroup.normalizer (L : Set G)) :
     CFSG.QuasithinUnique.IsSylowTwoOf ((P ⊓ L).subgroupOf L) ⊤ := by
@@ -70,17 +56,6 @@ theorem K1525d_of_core_aux_minOver {G : Type} [Group G] {L S : Subgroup G} (hS :
     · right
       rw [← hQ, h3]
 
-theorem K1525d_of_core_aux_pElement_map {G : Type} [Group G] {L : Subgroup G} (P' : Subgroup L) :
-    (pElementSubgroup 2 P').map L.subtype ≤ pElementSubgroup 2 (P'.map L.subtype) := by
-  rw [Subgroup.map_le_iff_le_comap]
-  refine (Subgroup.closure_le _).mpr ?_
-  rintro x ⟨hxP, k, hk⟩
-  have hx : L.subtype x ∈ pElementSubgroup 2 (P'.map L.subtype) := by
-    refine Subgroup.subset_closure ⟨⟨x, hxP, rfl⟩, k, ?_⟩
-    rw [orderOf_injective L.subtype L.subtype_injective x]
-    exact hk
-  exact hx
-
 theorem K1525d_of_core_aux_isL3TwoModO2 {G : Type} [Group G] {A L : Subgroup G} (hA : A ≤ L)
     (h : IsL3TwoModO2 (A.subgroupOf L)) : IsL3TwoModO2 A := by
   obtain ⟨d, hd, ⟨e⟩⟩ := h
@@ -100,15 +75,6 @@ theorem K1525d_of_core_aux_chevTwo_quot {L : Type} [Group L] (hc : Subgroup.cent
   K1525d_of_core_aux_chevTwo_congr
     ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot) h
 
-theorem K1525d_of_core_aux_center_eq_bot {L : Type} [Group L] [IsSimpleGroup L]
-    (hq : CFSG.Open.IsQuasisimple L) : Subgroup.center L = ⊥ := by
-  refine (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L)).resolve_right fun h => ?_
-  have hs : IsSimpleGroup (L ⧸ Subgroup.center L) := hq.2
-  obtain ⟨a, b, hab⟩ := hs.toNontrivial.exists_pair_ne
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  exact hab (QuotientGroup.eq.mpr (by rw [h]; exact Subgroup.mem_top _))
-
 theorem K1525d_of_core_aux_chev {G : Type} [Group G] {L : Subgroup G}
     (hq : CFSG.Open.IsQuasisimple ↥L)
     (hiso : Nonempty (↥L ≃* alternatingGroup (Fin 8)) ∨ IsL5Two ↥L) :
@@ -116,7 +82,7 @@ theorem K1525d_of_core_aux_chev {G : Type} [Group G] {L : Subgroup G}
   rcases hiso with ⟨⟨e⟩⟩ | ⟨d, ⟨q, hq2, hd⟩, ⟨e⟩⟩
   · have : IsSimpleGroup (alternatingGroup (Fin 8)) := alternatingGroup.isSimpleGroup (by simp)
     have : IsSimpleGroup ↥L := e.isSimpleGroup
-    exact K1525d_of_core_aux_chevTwo_quot (K1525d_of_core_aux_center_eq_bot hq)
+    exact K1525d_of_core_aux_chevTwo_quot (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq)
       (Or.inr (Or.inl ⟨8, Or.inr (Or.inr rfl), ⟨e⟩⟩))
   · obtain ⟨e5⟩ := CFSG.AGLEmbeddingD2.McLaughlin.nonempty_equiv_G52_of_isL5Two
       (⟨d, ⟨q, hq2, hd⟩, ⟨e⟩⟩ : IsL5Two ↥L)
@@ -129,7 +95,7 @@ theorem K1525d_of_core_aux_chev {G : Type} [Group G] {L : Subgroup G}
     have hchev : IsChevIndexTwo d.1 := by
       rw [hd]
       exact hp2
-    exact K1525d_of_core_aux_chevTwo_quot (K1525d_of_core_aux_center_eq_bot hq)
+    exact K1525d_of_core_aux_chevTwo_quot (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq)
       (Or.inl ⟨d, hchev, ⟨e⟩⟩)
 
 theorem K1525d_of_core_aux_cover_le {X : Type} [Group X] [Finite X] {T Ti : Subgroup X}
@@ -147,7 +113,7 @@ theorem K1525d_of_core_aux_cover_le {X : Type} [Group X] [Finite X] {T Ti : Subg
 theorem K1525d_of_core (hC : K1525dCore) : K1525d := by
   intro X _ _ T T₁ T₂ hT hGN L hL hN hiso h1 h2
   have hSylT : CFSG.QuasithinUnique.IsSylowTwoOf (gnImg T T) ⊤ :=
-    K1525d_of_core_aux_sylow_map (QuotientGroup.mk' (gnC T)) (QuotientGroup.mk'_surjective _) hT
+    Quasithin.SBc5.isSylowTwoOf_map_surjective (QuotientGroup.mk' (gnC T)) (QuotientGroup.mk'_surjective _) hT
   have hSylL := K1525d_of_core_aux_sylow_inf hSylT hN
   have hChev := K1525d_of_core_aux_chev hL.2.2 hiso
   have hcover : ∀ P' : Subgroup ↥L, IsMinOverBorel ⊤ ((gnImg T T ⊓ L).subgroupOf L) P' →

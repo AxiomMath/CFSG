@@ -45,7 +45,7 @@ theorem e6ModelCoordVal_mem (hP : ∀ i j, α i (h j) = (CartanMatrix.E 6 i j : 
       ∑ i, ((NoOffRest.kE6 i : ℤ) : ZMod 3) * ((CartanMatrix.E 6 i j : ℤ) : ZMod 3) = 0 := by
     intro j
     have h := NoOffRest.kDot_cartan j
-    rw [show Tag.cartan .E6 = CartanMatrix.E 6 from cartan_six_eq] at h
+    rw [show Tag.cartan .E6 = CartanMatrix.E 6 from CFSG.LieType.Steinberg.Minuscule.cartan_E6] at h
     rw [← h]
     exact Finset.sum_congr rfl fun i _ => by rw [cartanE_six_symm i j]
   have hF : F = 0 := by

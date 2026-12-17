@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Components
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -93,44 +94,6 @@ theorem le_normalizer_gLBConj_iff {B L : Subgroup G} (hB : IsMulCommutative B) {
     rw [mem_gLBConj, hcomm b hb]
     exact h hb
 
-theorem card_sup_zpowers_of_pow_three_eq_one {H : Subgroup G} {w : G} (hw3 : w ^ 3 = 1)
-    (hwH : w ∉ H) (hc : ∀ h ∈ H, h * w = w * h) :
-    Nat.card ↥(H ⊔ Subgroup.zpowers w) = 3 * Nat.card H := by
-  have hw1 : w ≠ 1 := fun h => hwH (h ▸ H.one_mem)
-  have hord : orderOf w = 3 := orderOf_eq_prime hw3 hw1
-  have hcard : Nat.card (Subgroup.zpowers w) = 3 := by rw [Nat.card_zpowers, hord]
-  have hprime : (Nat.card (Subgroup.zpowers w)).Prime := hcard ▸ Nat.prime_three
-  have hdisj : Disjoint H (Subgroup.zpowers w) := by
-    rw [disjoint_iff]
-    have : Fact (Nat.card (Subgroup.zpowers w)).Prime := ⟨hprime⟩
-    rcases Subgroup.eq_bot_or_eq_top_of_prime_card
-      ((H ⊓ Subgroup.zpowers w).subgroupOf (Subgroup.zpowers w)) with hb | hb
-    · refine (Subgroup.eq_bot_iff_forall _).2 fun u hu => ?_
-      have : (⟨u, hu.2⟩ : Subgroup.zpowers w) ∈
-          (H ⊓ Subgroup.zpowers w).subgroupOf (Subgroup.zpowers w) := Subgroup.mem_subgroupOf.2 hu
-      rw [hb, Subgroup.mem_bot] at this
-      simpa using congrArg Subtype.val this
-    · exfalso
-      have : (⟨w, Subgroup.mem_zpowers w⟩ : Subgroup.zpowers w) ∈
-          (H ⊓ Subgroup.zpowers w).subgroupOf (Subgroup.zpowers w) := by rw [hb]; trivial
-      exact hwH (Subgroup.mem_subgroupOf.1 this).1
-  let f : H →* G := H.subtype
-  let g' : Subgroup.zpowers w →* G := (Subgroup.zpowers w).subtype
-  have hcomm : ∀ (m : H) (n : Subgroup.zpowers w), Commute (f m) (g' n) := by
-    intro m n
-    obtain ⟨k, hk⟩ := n.2
-    show (m : G) * (n : G) = (n : G) * m
-    rw [← hk]
-    exact ((Commute.zpow_right (hc m m.2 : (m : G) * w = w * m) k)).eq
-  have hinj : Function.Injective (MonoidHom.noncommCoprod f g' hcomm) := by
-    rw [MonoidHom.noncommCoprod_injective]
-    refine ⟨H.subtype_injective, (Subgroup.zpowers w).subtype_injective, ?_⟩
-    simpa [f, g'] using hdisj
-  have hrange : (MonoidHom.noncommCoprod f g' hcomm).range = H ⊔ Subgroup.zpowers w := by
-    rw [MonoidHom.noncommCoprod_range]
-    simp [f, g']
-  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod, hcard, mul_comm]
-
 theorem exists_isElemAbelian_card_three_of_independent {x y z : G}
     (hxy : x * y = y * x) (hxz : x * z = z * x) (hyz : y * z = z * y)
     (hx : x ^ 3 = 1) (hy : y ^ 3 = 1) (hz : z ^ 3 = 1)
@@ -155,13 +118,13 @@ theorem exists_isElemAbelian_card_three_of_independent {x y z : G}
     sup_le (hcent hxz) (hcent hyz)
   have hcard3 : ∀ {w : G}, w ^ 3 = 1 → w ≠ 1 → Nat.card (Subgroup.zpowers w) = 3 := fun hw hw1 => by
     rw [Nat.card_zpowers, orderOf_eq_prime hw hw1]
-  refine ⟨isElemAbelian_sup_of_commute
-    (isElemAbelian_sup_of_commute (hel hx) (hel hy) (hcent hxy)) (hel hz) hHz, ?_⟩
+  refine ⟨AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer
+    (AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer (hel hx) (hel hy) (hcent hxy)) (hel hz) hHz, ?_⟩
   have h9 : Nat.card ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers y) = 9 := by
-    rw [card_sup_zpowers_of_pow_three_eq_one hy hyx
+    rw [card_sup_zpowers_three hy hyx
       (fun h hh => (Subgroup.mem_centralizer_iff.1 (hcent hxy hh) y
         (Subgroup.mem_zpowers y)).symm), hcard3 hx hx1]
-  rw [card_sup_zpowers_of_pow_three_eq_one hz hzxy
+  rw [card_sup_zpowers_three hz hzxy
     (fun h hh => (Subgroup.mem_centralizer_iff.1 (hHz hh) z (Subgroup.mem_zpowers z)).symm), h9]
   norm_num
 

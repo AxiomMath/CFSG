@@ -36,7 +36,7 @@ theorem unitaryFix_of_card_seventytwo {Y : Type} [Group Y] (hF : LieModel Y .PSL
       ext x
       simp [MulAut.congr_apply]
     rw [this, hg]
-  have hfixB : (fixSub α).map φ.toMonoidHom = GL3TwoFixedModel.autFixed αB := fixSub_congr φ α
+  have hfixB : (fixSub α).map φ.toMonoidHom = GL3TwoFixedModel.autFixed αB := Bender.Thm1.fixSub_congr φ α
   have hcardB : Nat.card ↥(GL3TwoFixedModel.autFixed αB) = 72 := by
     rw [← hfixB, Nat.card_congr (Subgroup.equivMapOfInjective _ _ φ.injective).toEquiv.symm]
     exact hcard

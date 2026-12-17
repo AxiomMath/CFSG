@@ -226,8 +226,8 @@ theorem mul_formula
     ∃ k ∈ centralizer (A : Set G) ⊓ centralizer (B : Set G),
       k₁ * w ψA ^ i * c1 ψA ^ j * (k₂ * w ψA ^ a * c1 ψA ^ b) =
         k * w ψA ^ (i + a) * c1 ψA ^ (j + b) := by
-  have hwN := hN (mem_sup_left (le_normalizer (w_mem (ψA := ψA))))
-  have hcN := hN (mem_sup_left (le_normalizer (c1_mem (ψA := ψA))))
+  have hwN := hN (Subgroup.mem_sup_left (le_normalizer (w_mem (ψA := ψA))))
+  have hcN := hN (Subgroup.mem_sup_left (le_normalizer (c1_mem (ψA := ψA))))
   set c := w ψA ^ i * c1 ψA ^ j with hc
   have hcN' : c ∈ normalizer ((centralizer (A : Set G) ⊓ centralizer (B : Set G) :
       Subgroup G) : Set G) := mul_mem (zpow_mem hwN i) (zpow_mem hcN j)
@@ -302,7 +302,7 @@ theorem c1_not_mem_core [Finite G] (hco : AltCoords 6 A B ψA ψB)
   have hφapp : ∀ x, φ x = s ψB * x * (s ψB)⁻¹ := fun x => rfl
   have hsw : φ (w ψA) = w ψA := by
     rw [hφapp, (mem_centralizer_iff.mp (w_mem_centralizer_B hco)) _ s_mem, mul_inv_cancel_right]
-  have hsN := hN (mem_sup_right (le_normalizer (s_mem (ψB := ψB))))
+  have hsN := hN (Subgroup.mem_sup_right (le_normalizer (s_mem (ψB := ψB))))
   have hsk : φ k ∈ centralizer (A : Set G) ⊓ centralizer (B : Set G) :=
     (mem_normalizer_iff.mp hsN k).mp hk
   have hy : y0 ψB * c1 ψA * (y0 ψB)⁻¹ = φ (φ (c1 ψA)) := by

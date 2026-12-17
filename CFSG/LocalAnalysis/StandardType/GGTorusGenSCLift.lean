@@ -46,13 +46,13 @@ theorem exists_rho {p : ℕ} {M : Type} {R : Type} [Group M] [Group R]
   let ρ : E →* R :=
     { toFun := fun e => conjPreimage (φ e) (hφrange e)
       map_one' := by
-        apply CFSG.mulAutConj_injective_of_center_eq_bot hZ
+        apply conj_injective_of_center_bot hZ
         conv_rhs => rw [map_one]
         rw [conj_conjPreimage]
         exact map_one φ
       map_mul' := by
         intro e f
-        apply CFSG.mulAutConj_injective_of_center_eq_bot hZ
+        apply conj_injective_of_center_bot hZ
         conv_rhs => rw [map_mul]
         rw [conj_conjPreimage, conj_conjPreimage, conj_conjPreimage]
         exact map_mul φ e f }
@@ -65,7 +65,7 @@ theorem exists_rho {p : ℕ} {M : Type} {R : Type} [Group M] [Group R]
       refine mem_centralizer_of_ggLAut_eq_one L' θ hL (g := ⟨e, hE e.2⟩) ?_
       rw [← hρ e, he, map_one]
     · intro he
-      apply CFSG.mulAutConj_injective_of_center_eq_bot hZ
+      apply conj_injective_of_center_bot hZ
       rw [hρ e, map_one]
       apply DFunLike.ext _ _
       intro r
@@ -74,13 +74,13 @@ theorem exists_rho {p : ℕ} {M : Type} {R : Type} [Group M] [Group R]
       | H l =>
         have hl : L'.normalizerMonoidHom ⟨e, hE e.2⟩ l = l := by
           apply Subtype.ext
-          rw [normalizerMonoidHom_coe L' ⟨e, hE e.2⟩ l]
+          rw [nmh_coe L' ⟨e, hE e.2⟩ l]
           calc (e : M) * l * (e : M)⁻¹ = l * (e : M) * (e : M)⁻¹ := by
                 rw [(Subgroup.mem_centralizer_iff.mp he l l.2).symm]
             _ = l := by group
         rw [ggLAut_apply, hl, MulAut.one_apply]
   · intro e he
-    apply CFSG.mulAutConj_injective_of_center_eq_bot hZ
+    apply conj_injective_of_center_bot hZ
     rw [hρ e, ggLAut_of_mem θ ⟨(e : M), he⟩ (hE e.2)]
 
 theorem center_not_dvd {p : ℕ} {M : Type} {R : Type} [Group M] [Finite M] [Group R]
@@ -302,11 +302,11 @@ theorem component_image {p : ℕ} {M : Type} {R : Type}
     have hmem : d * (x : M) * d⁻¹ ∈ L' :=
       (Subgroup.mem_normalizer_iff.mp (hE hdE) (x : M)).mp x.2
     have hx' : L'.normalizerMonoidHom ⟨d, hE hdE⟩ x = ⟨d * (x : M) * d⁻¹, hmem⟩ :=
-      Subtype.ext (normalizerMonoidHom_coe L' ⟨d, hE hdE⟩ x)
+      Subtype.ext (nmh_coe L' ⟨d, hE hdE⟩ x)
     rw [hx', L45KG.ggQuotHom_conj (K := L') (θ := θ) (g := d) (hE hdE) x.2 hmem]
     rw [show (ggLAut L' θ) ⟨d, hE hdE⟩ = MulAut.conj (ρ ⟨d, hdE⟩) from (hρ ⟨d, hdE⟩).symm]
   have hJbar := LayerCC.isComponentOf_map_ggFix hψ hker hαβ hcomp
-  rwa [OPlusEight.ggFix_conj] at hJbar
+  rwa [E6Nonsplit.ggFix_conj_eq_centralizer] at hJbar
 
 theorem decomp_inf_centralizer {M : Type} {R : Type}
     [Group M] [Group R] {L' E : Subgroup M}

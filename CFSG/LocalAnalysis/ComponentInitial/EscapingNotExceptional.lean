@@ -10,6 +10,7 @@ public import CFSG.LieType.Ree.LargeReeInvolutionOvergroupExclusion
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.RankThree.Chevalley.SteinbergCFExceptionalModelCover
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
@@ -17,24 +18,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 
 open Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Ree
 open CFSG.Assembly.LowTwoRank
-
-theorem exists_ringEquiv_pow_eq_one_of_frobenius {K : Type} [Field K] {q m : ℕ}
-    (hK : Nat.card K = q ^ m) (hq : 0 < q) (σ : K →+* K) (hσ : ∀ c, σ c = c ^ q) :
-    ∃ σ' : K ≃+* K, σ'.toRingHom = σ ∧ σ' ^ m = 1 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; exact (pow_pos hq m).ne')
-  have : Fintype K := Fintype.ofFinite K
-  set σ' : K ≃+* K :=
-    RingEquiv.ofBijective σ ⟨σ.injective, Finite.surjective_of_injective σ.injective⟩
-  have hσ' : ∀ c, σ' c = σ c := fun _ => rfl
-  have hpow : ∀ n : ℕ, ∀ c, (σ' ^ n) c = c ^ (q ^ n) := by
-    intro n
-    induction n with
-    | zero => intro c; rw [pow_zero, pow_zero, pow_one, RingAut.one_apply]
-    | succ n ih =>
-      intro c
-      rw [pow_succ σ' n, RingAut.mul_apply, ih, hσ', hσ, ← pow_mul, ← pow_succ']
-  refine ⟨σ', RingHom.ext hσ', RingEquiv.ext fun c => ?_⟩
-  rw [hpow, ← hK, Nat.card_eq_fintype_card, FiniteField.pow_card, RingAut.one_apply]
 
 theorem commuting_block_escaping_overgroup_not_exceptional {G : Type} [Group G] [Finite G]
     {J : Subgroup G} (hq : CFSG.Assembly.IsQuasisimple J) (heven : Even (Nat.card J))

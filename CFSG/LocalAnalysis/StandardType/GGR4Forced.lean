@@ -27,7 +27,7 @@ theorem ggR4_normalizes_J {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subg
     (GGBstar.le_centralizer hcfg.2.1).trans (Subgroup.centralizer_le hDB)
   rw [hJeq]
   exact le_normalizer_of_map_conj_le fun g hg =>
-    map_conj_largeEvenLayer_le (mem_normalizer_inf_centralizer (hBsL hg) (hBsD hg))
+    map_conj_largeEvenLayer_le (l94_normalizes_inf (hBsL hg) (hBsD hg))
 
 private theorem r4f_log_card_bs {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     {Bs : Subgroup G} {V : Type} [AddCommGroup V] [Module (ZMod p) V] {Λ : Type} [Fintype Λ]
@@ -173,32 +173,6 @@ private theorem r4f_pow_three_le_card_inf {G : Type} [Group G] [Finite G]
     rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
   rwa [hdom] at hle
 
-private theorem r4f_mem_center_of_mem_center_quotient {Q : Type} [Group Q]
-    (hq : CFSG.Assembly.IsQuasisimple Q) {N : Subgroup Q} [N.Normal]
-    (hN : N ≤ Subgroup.center Q) {z : Q ⧸ N} (hz : z ∈ Subgroup.center (Q ⧸ N)) :
-    ∃ g ∈ Subgroup.center Q, (g : Q ⧸ N) = z := by
-  have : Group.IsPerfect Q := Group.isPerfect_def.mpr hq.1
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective N z
-  refine ⟨g, ?_, rfl⟩
-  have hgz : (QuotientGroup.mk' (Subgroup.center Q)) g ∈
-      Subgroup.center (Q ⧸ Subgroup.center Q) := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center Q) y
-    rw [← map_mul, ← map_mul]
-    simp only [QuotientGroup.mk'_apply]
-    rw [QuotientGroup.eq]
-    have hcomm : (QuotientGroup.mk' N) (h * g) = (QuotientGroup.mk' N) (g * h) := by
-      have hc := (Subgroup.mem_center_iff.mp hz) (QuotientGroup.mk' N h)
-      rwa [← map_mul, ← map_mul] at hc
-    have hcomm' : ((h * g : Q) : Q ⧸ N) = ((g * h : Q) : Q ⧸ N) := by
-      simpa only [QuotientGroup.mk'_apply] using hcomm
-    exact hN (QuotientGroup.eq.mp hcomm')
-  rw [Group.IsPerfect.center_quotient_center_eq_bot Q] at hgz
-  rw [Subgroup.mem_bot] at hgz
-  rw [← QuotientGroup.ker_mk' (Subgroup.center Q), MonoidHom.mem_ker]
-  exact hgz
-
 private theorem r4f_OmegaOneCenter_eq_bot {G : Type} [Group G] [Finite G]
     {J : Subgroup G}
     (hJ : 3 ∣ Nat.card ↥J) (hqs : CFSG.Assembly.IsQuasisimple J)
@@ -241,7 +215,7 @@ private theorem r4f_OmegaOneCenter_eq_bot {G : Type} [Group G] [Finite G]
   have hcenter : Subgroup.center (↥J ⧸ N) = Z.map (QuotientGroup.mk' N) := by
     apply le_antisymm
     · intro z hz
-      obtain ⟨g, hg, hgz⟩ := r4f_mem_center_of_mem_center_quotient hqs hNZ hz
+      obtain ⟨g, hg, hgz⟩ := GGSixE6Two.exists_mem_center_of_mem_center_quotient hqs hNZ hz
       exact Subgroup.mem_map.mpr ⟨g, hg, by rw [QuotientGroup.mk'_apply]; exact hgz⟩
     · rintro z ⟨g, hg, rfl⟩
       rw [Subgroup.mem_center_iff]

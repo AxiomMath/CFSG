@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step44Model
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4NXAct
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step42
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -36,7 +40,7 @@ theorem rep_mem_inf_iff (v : Fin 64) : rep v ∈ E ⊓ F ↔ v.val < 16 := by
   rw [hD.frame.inf_eq]
   constructor
   · intro hv
-    obtain ⟨r, hr, r', hr', he⟩ := exists_mul_of_mem_sup hD.commE hD.frame.R_le_E
+    obtain ⟨r, hr, r', hr', he⟩ := OddStandard.SmallF3.HarrisU33.S4B.k18g_exists_mul_of_abelian_sup hD.commE hD.frame.R_le_E
       (hD.Rg_le.trans inf_le_left) hv
     obtain ⟨a, rfl⟩ := hc.surj r (hD.frame.R_le_E hr)
     obtain ⟨b, rfl⟩ := hc.surj r' ((hD.Rg_le.trans inf_le_left) hr')
@@ -52,8 +56,8 @@ theorem rep_mem_inf_iff (v : Fin 64) : rep v ∈ E ⊓ F ↔ v.val < 16 := by
     have hv' : v = xorF ⟨v.val % 4, ha⟩ ⟨4 * (v.val / 4), hb⟩ := Fin.ext he
     rw [hv', hc.add]
     exact mul_mem
-      (mem_sup_left ((hc.R_iff _).2 (mem_oval0_of_lt4 _ (Nat.mod_lt _ (by norm_num)))))
-      (mem_sup_right ((hRg _).2 (mem_oval1_of_lt16 _ hv)))
+      (Subgroup.mem_sup_left ((hc.R_iff _).2 (mem_oval0_of_lt4 _ (Nat.mod_lt _ (by norm_num)))))
+      (Subgroup.mem_sup_right ((hRg _).2 (mem_oval1_of_lt16 _ hv)))
 
 end Coord
 
@@ -137,12 +141,12 @@ theorem mem_normalizer_sup_iff (n : ↥(normalizer (E : Set G))) :
     rw [e]
     exact psi_mem_v0Grp hc15 hS h44 hD hc hRg hf'
   · intro hn
-    refine mem_normalizer_of_map_conj_le ?_
+    refine mem_normalizer_of_map_le ?_
     rw [Subgroup.map_le_iff_le_comap, sup_le_iff]
     constructor
     · intro x hx
       show (n : G) * x * (n : G)⁻¹ ∈ E ⊔ F
-      exact mem_sup_left ((mem_normalizer_iff.mp n.2 x).mp hx)
+      exact Subgroup.mem_sup_left ((mem_normalizer_iff.mp n.2 x).mp hx)
     · intro f hf
       show (n : G) * f * (n : G)⁻¹ ∈ E ⊔ F
       have hf'N : (n : G) * f * (n : G)⁻¹ ∈ normalizer (E : Set G) :=
@@ -164,7 +168,7 @@ theorem mem_normalizer_sup_iff (n : ↥(normalizer (E : Set G))) :
       have hmem : (n : G) * f * (n : G)⁻¹ ∈ (E ⊔ F) ⊔ AS76b.oddCoreIn (centralizer (A : Set G)) := by
         have e : (n : G) * f * (n : G)⁻¹ = f' * (f'⁻¹ * ((n : G) * f * (n : G)⁻¹)) := by group
         rw [e]
-        refine mul_mem (mem_sup_left (mem_sup_right hf')) ?_
+        refine mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right hf')) ?_
         have hle : E ⊔ AS76b.oddCoreIn (centralizer (A : Set G)) ≤
             (E ⊔ F) ⊔ AS76b.oddCoreIn (centralizer (A : Set G)) :=
           sup_le (le_sup_left.trans le_sup_left) le_sup_right
@@ -243,7 +247,7 @@ theorem sup_le_kPrime : E ⊔ F ≤ kPrime hc := by
   have hxN : x ∈ normalizer (E : Set G) :=
     (sup_le le_normalizer hD.F_le_normalizer : E ⊔ F ≤ normalizer (E : Set G)) hx
   refine (mem_kPrime_iff hc).2 ⟨hxN, v0Grp_le_k36 ?_⟩
-  exact psi_mem_v0Grp_of_mem_sup hc15 hS h44 hD hc hRg (mem_sup_left hx) hxN
+  exact psi_mem_v0Grp_of_mem_sup hc15 hS h44 hD hc hRg (Subgroup.mem_sup_left hx) hxN
 
 omit [Finite G] hc15 hS h44 hD hRg in
 theorem centralizer_le_kPrime : centralizer (E : Set G) ≤ kPrime hc := by
@@ -265,7 +269,7 @@ theorem conj_mem_k36 {m k : Equiv.Perm (Fin 64)} (hm : m ∈ hexaM)
 theorem normalizer_sup_le_normalizer_kPrime :
     normalizer ((E ⊔ F : Subgroup G) : Set G) ≤ normalizer (kPrime hc : Set G) := by
   intro n hn
-  refine mem_normalizer_of_map_conj_le ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨k, hk, rfl⟩
   obtain ⟨hkN, hkK⟩ := (mem_kPrime_iff hc).1 hk
   have hkS : k ∈ normalizer ((E ⊔ F : Subgroup G) : Set G) :=
@@ -301,7 +305,7 @@ theorem normalizer_sup_le_normalizer_kPrime :
     have hF2 : ∀ x, x ∈ F ↔ n⁻¹ * x * n ∈ E := fun x => by
       rw [← hE, mem_rightConjugate_iff, inv_inv]
     have hnk : n * k * n⁻¹ ∈ normalizer (E : Set G) := by
-      refine mem_normalizer_of_map_conj_le ?_
+      refine mem_normalizer_of_map_le ?_
       rintro _ ⟨e, he, rfl⟩
       show n * k * n⁻¹ * e * (n * k * n⁻¹)⁻¹ ∈ E
       have h1 : n⁻¹ * e * n ∈ F := (hF1 _).2 (by simpa [mul_assoc] using he)
@@ -321,7 +325,7 @@ theorem normalizer_sup_le_normalizer_kPrime :
     have hsplit : n * k ^ 9 * n⁻¹ = (n * f * n⁻¹) * (n * (f⁻¹ * k ^ 9) * n⁻¹) := by group
     have hmem : n * k ^ 9 * n⁻¹ ∈ (E ⊔ F) ⊔ AS76b.oddCoreIn (centralizer (A : Set G)) := by
       rw [hsplit]
-      refine mul_mem (mem_sup_left (mem_sup_left ((hF1 f).1 hf))) ?_
+      refine mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left ((hF1 f).1 hf))) ?_
       have hcF : n * (f⁻¹ * k ^ 9) * n⁻¹ ∈ centralizer (F : Set G) := by
         rw [mem_centralizer_iff]
         intro y hy
@@ -346,30 +350,10 @@ theorem normalizer_sup_le_normalizer_kPrime :
 
 end KPrime
 
-theorem isSylowOf_map_of_hom {X Y : Type*} [Group X] [Group Y] [Finite X] {p : ℕ}
-    [Fact p.Prime] {P B : Subgroup X} (h : IsSylowOf p P B) (φ : X →* Y) :
-    IsSylowOf p (P.map φ) (B.map φ) := by
-  obtain ⟨Q, rfl⟩ := h
-  refine ⟨Q.mapSurjective (φ.subgroupMap_surjective B), ?_⟩
-  rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
-omit [Finite G] in
-theorem rightConjugate_le_normalizer' {P T : Subgroup G} (h : P ≤ normalizer (T : Set G))
-    (x : G) : rightConjugate P x ≤ normalizer (rightConjugate T x : Set G) := by
-  intro y hy
-  rw [mem_rightConjugate_iff] at hy
-  rw [mem_normalizer_iff]
-  intro z
-  rw [mem_rightConjugate_iff, mem_rightConjugate_iff]
-  have e : x * (y * z * y⁻¹) * x⁻¹ = (x * y * x⁻¹) * (x * z * x⁻¹) * (x * y * x⁻¹)⁻¹ := by group
-  rw [e]
-  exact mem_normalizer_iff.mp (h hy) _
-
 theorem isSylowOf_rightConjugate {p : ℕ} [Fact p.Prime] {P K : Subgroup G}
     (h : IsSylowOf p P K) {x : G} (hx : x ∈ normalizer (K : Set G)) :
     IsSylowOf p (rightConjugate P x) K := by
-  have h' := isSylowOf_map_of_hom h (MulAut.conj x⁻¹).toMonoidHom
+  have h' := Quasithin.H13.NQBlock.isSylowOf_map' h (MulAut.conj x⁻¹).toMonoidHom
   change IsSylowOf p (rightConjugate P x) (rightConjugate K x) at h'
   rwa [(rightConjugate_eq_self_iff K x).2 hx] at h'
 
@@ -392,7 +376,7 @@ theorem map_psi_kPrime :
 
 omit hRg in
 theorem card_kPrime : Nat.card (kPrime hc) = 36 * Nat.card (centralizer (E : Set G)) := by
-  have h := card_eq_card_inf_ker_mul_card_map hc.psi
+  have h := card_eq_mul_card_map hc.psi
     ((kPrime hc).subgroupOf (normalizer (E : Set G)))
   have hker : hc.psi.ker = (centralizer (E : Set G)).subgroupOf (normalizer (E : Set G)) := by
     ext n
@@ -410,9 +394,9 @@ theorem isSylowOf_sup_kPrime : IsSylowOf 2 (E ⊔ F) (kPrime hc) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine isSylowOf_of_card (sup_le_kPrime hc15 hS h44 hD hc hRg) ?_
   rw [hD.card_sup, card_kPrime hc15 hS h44 hD hD' hc,
-    Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.coe_add, Pi.add_apply,
+    Nat.factorization_mul (by norm_num) Nat.card_pos.ne', FunLike.coe_add, Pi.add_apply,
     hD.factorization_card_centralizer, show (36 : ℕ) = 2 ^ 2 * 3 ^ 2 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.coe_add, Pi.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), FunLike.coe_add, Pi.add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Nat.Prime.factorization_pow Nat.prime_three,
     Finsupp.single_eq_same, Finsupp.single_eq_of_ne (by norm_num)]
   norm_num
@@ -423,7 +407,7 @@ theorem isSylowOf_om9 : IsSylowOf 3 om9 k36 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine isSylowOf_of_card om9_le_k36 ?_
   rw [card_om9 h44, card_k36 h44, show (36 : ℕ) = 2 ^ 2 * 3 ^ 2 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.coe_add, Pi.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), FunLike.coe_add, Pi.add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Nat.Prime.factorization_pow Nat.prime_three,
     Finsupp.single_eq_same, Finsupp.single_eq_of_ne (by norm_num)]
   norm_num
@@ -438,7 +422,7 @@ theorem isSylowOf_map_psi {T : Subgroup G} (hT : IsSylowOf 3 T (kPrime hc)) :
       subgroupOf_map_subtype, inf_eq_left.mpr (hT.le.trans (kPrime_le_normalizer hc)),
       inf_eq_left.mpr (kPrime_le_normalizer hc)]
     exact hT
-  have h := isSylowOf_map_of_hom hT' hc.psi
+  have h := Quasithin.H13.NQBlock.isSylowOf_map' hT' hc.psi
   rwa [map_psi_kPrime hc15 hS h44 hD hD' hc] at h
 
 omit hS hD hD' hc hRg in
@@ -471,7 +455,7 @@ theorem exists_conj_om9 {T : Subgroup G} (hT : IsSylowOf 3 T (kPrime hc)) :
   obtain ⟨i, hi, hX⟩ := exists_v0P_conj_om9 hc15 h44 (isSylowOf_map_psi hc15 hS h44 hD hD' hc hT)
   obtain ⟨f, hf, hfi⟩ := exists_mem_F_psi_eq hc15 hS h44 hD hc hRg hi
   have hfN : f ∈ normalizer (E : Set G) := hD.F_le_normalizer hf
-  have hfK : f ∈ kPrime hc := sup_le_kPrime hc15 hS h44 hD hc hRg (mem_sup_right hf)
+  have hfK : f ∈ kPrime hc := sup_le_kPrime hc15 hS h44 hD hc hRg (Subgroup.mem_sup_right hf)
   have hvv := v0P_mul_self hc15 h44 hi
   have hinv : (v0P i)⁻¹ = v0P i := inv_eq_of_mul_eq_one_right hvv
   have hvyv : ∀ y, v0P i * (v0P i * y * v0P i) * v0P i = y := fun y => by
@@ -534,7 +518,7 @@ theorem eq_one_of_forall_comm {T : Subgroup G}
     hT ▸ omegaP_mem_om9
   obtain ⟨t₁, ht₁, ht₁e⟩ := homega
   obtain ⟨i, hi, hxi⟩ := (mem_v0Grp_iff hc15 h44).1
-    (psi_mem_v0Grp_of_mem_sup hc15 hS h44 hD hc hRg (mem_sup_left hx) hxN)
+    (psi_mem_v0Grp_of_mem_sup hc15 hS h44 hD hc hRg (Subgroup.mem_sup_left hx) hxN)
   have h2 := hconj t₂ ht₂
   rw [ht₂e, hxi, muP_conj_v0P hc15 h44 hi] at h2
   have hfix : ∀ a < 4, hexaMuPi[a]! = a → a = 0 := by decide
@@ -574,7 +558,7 @@ theorem mem_sup_of_mul_self {x : G} (hx : x ∈ kPrime hc) (hx2 : x * x = 1) : x
   have hmem : x ∈ (E ⊔ F) ⊔ AS76b.oddCoreIn (centralizer (A : Set G)) := by
     have e : x = f * (f⁻¹ * x) := by group
     rw [e]
-    refine mul_mem (mem_sup_left (mem_sup_right hf)) ?_
+    refine mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right hf)) ?_
     have hle : E ⊔ AS76b.oddCoreIn (centralizer (A : Set G)) ≤
         (E ⊔ F) ⊔ AS76b.oddCoreIn (centralizer (A : Set G)) :=
       sup_le (le_sup_left.trans le_sup_left) le_sup_right
@@ -653,7 +637,7 @@ theorem exists_complement {S₁ : Subgroup G}
     obtain ⟨k, hk, hkx⟩ := hT₀.exists_mem_conj hT'
     have hn : k⁻¹ * h ∈ N := by
       rw [hN]
-      refine ⟨mul_mem (hKH (inv_mem hk)) hh, mem_normalizer_of_map_conj_le ?_⟩
+      refine ⟨mul_mem (hKH (inv_mem hk)) hh, mem_normalizer_of_map_le ?_⟩
       rintro _ ⟨y, hy, rfl⟩
       show k⁻¹ * h * y * (k⁻¹ * h)⁻¹ ∈ T₀
       have h1 : h * y * h⁻¹ ∈ rightConjugate T₀ h⁻¹ := by
@@ -667,16 +651,16 @@ theorem exists_complement {S₁ : Subgroup G}
       exact h2
     have e : h = k * (k⁻¹ * h) := by group
     rw [e]
-    exact mul_mem (mem_sup_left hk) (mem_sup_right hn)
+    exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right hn)
   have hKS₁ : kPrime hc ⊓ S₁ = E ⊔ F :=
     (isSylowOf_sup_kPrime hc15 hS h44 hD hD' hc hRg).eq_of_le (le_inf hSK hSS₁) inf_le_left
       (hS₁.isPGroup.to_le inf_le_right)
   have hc1 : Nat.card H * 2 ^ 8 = Nat.card (kPrime hc) * Nat.card S₁ := by
-    have h := card_sup_mul_card_inf (H := kPrime hc) (R := S₁) (hS₁.le.trans hNK)
+    have h := card_sup_mul_card_inf_ch62 (A := kPrime hc) (C := S₁) (hS₁.le.trans hNK)
     rwa [hKS₁, hD.card_sup, sup_comm, ← hH] at h
   have hc2 : Nat.card H * Nat.card (kPrime hc ⊓ N : Subgroup G) =
       Nat.card (kPrime hc) * Nat.card N := by
-    have h := card_sup_mul_card_inf (H := kPrime hc) (R := N) ((hN ▸ inf_le_left).trans hHK)
+    have h := card_sup_mul_card_inf_ch62 (A := kPrime hc) (C := N) ((hN ▸ inf_le_left).trans hHK)
     rwa [hfr] at h
   have hoddN : Odd (Nat.card (kPrime hc ⊓ N : Subgroup G)) :=
     hodd.of_dvd_nat (Subgroup.card_dvd_of_le (inf_le_inf_left _ (hN ▸ inf_le_right)))
@@ -693,8 +677,8 @@ theorem exists_complement {S₁ : Subgroup G}
     have h1 : (Nat.card S₁ * Nat.card (kPrime hc ⊓ N : Subgroup G)).factorization 2 =
         (Nat.card N * 2 ^ 8).factorization 2 := by rw [hkey]
     rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Nat.factorization_mul Nat.card_pos.ne' (by norm_num), Finsupp.coe_add, Pi.add_apply,
-      Finsupp.coe_add, Pi.add_apply,
+      Nat.factorization_mul Nat.card_pos.ne' (by norm_num), FunLike.coe_add, Pi.add_apply,
+      FunLike.coe_add, Pi.add_apply,
       Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hoddN)
         (even_iff_two_dvd.mpr h)), Nat.Prime.factorization_pow Nat.prime_two,
       Finsupp.single_eq_same, hS₁.card_eq, Nat.Prime.factorization_pow Nat.prime_two,
@@ -702,12 +686,12 @@ theorem exists_complement {S₁ : Subgroup G}
     rw [hP.card_eq, hS₁.card_eq, ← pow_add]
     exact congrArg (fun n => 2 ^ n) (by omega)
   have hPS : P ⊓ (E ⊔ F) = ⊥ :=
-    two_subgroup_of_odd_eq_bot (P ⊓ (E ⊔ F)) (kPrime hc ⊓ N) (hP.isPGroup.to_le inf_le_left)
+    two_in_odd_eq_bot (P ⊓ (E ⊔ F)) (kPrime hc ⊓ N) (hP.isPGroup.to_le inf_le_left)
       hoddN (le_inf (inf_le_right.trans hSK) (inf_le_left.trans hP.le))
   have hPN : P ≤ normalizer ((E ⊔ F : Subgroup G) : Set G) :=
     hP.le.trans ((hN ▸ inf_le_left).trans hHN)
   have hc3 : Nat.card ((E ⊔ F) ⊔ P : Subgroup G) = 2 ^ 8 * Nat.card P := by
-    have h := card_sup_mul_card_inf (H := E ⊔ F) (R := P) hPN
+    have h := card_sup_mul_card_inf_ch62 (A := E ⊔ F) (C := P) hPN
     rwa [inf_comm, hPS, Subgroup.card_bot, mul_one, hD.card_sup] at h
   have hSPH : IsSylowOf 2 ((E ⊔ F) ⊔ P) H := by
     refine isSylowOf_of_card (sup_le (hSS₁.trans (hH ▸ le_sup_left))
@@ -717,12 +701,12 @@ theorem exists_complement {S₁ : Subgroup G}
   have hT₂ : IsSylowOf 3 (rightConjugate T₀ k⁻¹) (kPrime hc) :=
     isSylowOf_rightConjugate hT₀ (inv_mem (hHK hkH))
   obtain ⟨f, hf, hT, hTψ⟩ := exists_conj_om9 hc15 hS h44 hD hD' hc hRg hT₂
-  have hfS₁ : f ∈ S₁ := hSS₁ (mem_sup_right hf)
+  have hfS₁ : f ∈ S₁ := hSS₁ (Subgroup.mem_sup_right hf)
   refine ⟨rightConjugate (rightConjugate P k⁻¹) f, rightConjugate (rightConjugate T₀ k⁻¹) f,
     ?_, ?_, ?_, ?_, hT.le, hT.isPGroup, hTψ⟩
   · intro x hx
     rw [mem_rightConjugate_iff, mem_rightConjugate_iff, inv_inv] at hx
-    have h1 : f * x * f⁻¹ ∈ S₁ := (hk _).2 (mem_sup_right hx)
+    have h1 : f * x * f⁻¹ ∈ S₁ := (hk _).2 (Subgroup.mem_sup_right hx)
     have e : x = f⁻¹ * (f * x * f⁻¹) * f := by group
     rw [e]
     exact mul_mem (mul_mem (inv_mem hfS₁) h1) hfS₁
@@ -730,7 +714,7 @@ theorem exists_complement {S₁ : Subgroup G}
     intro x hx'
     obtain ⟨hx, hxS⟩ := Subgroup.mem_inf.mp hx'
     rw [mem_rightConjugate_iff, mem_rightConjugate_iff, inv_inv] at hx
-    have hfN : f ∈ normalizer ((E ⊔ F : Subgroup G) : Set G) := le_normalizer (mem_sup_right hf)
+    have hfN : f ∈ normalizer ((E ⊔ F : Subgroup G) : Set G) := le_normalizer (Subgroup.mem_sup_right hf)
     have h1 : f * x * f⁻¹ ∈ E ⊔ F := (mem_normalizer_iff.mp hfN x).mp hxS
     have h2 : k⁻¹ * (f * x * f⁻¹) * k ∈ E ⊔ F := by
       have h3 := (mem_normalizer_iff.mp (inv_mem (hHN hkH)) _).mp h1
@@ -741,8 +725,8 @@ theorem exists_complement {S₁ : Subgroup G}
     calc x = f⁻¹ * k * (k⁻¹ * (f * x * f⁻¹) * k) * k⁻¹ * f := by group
       _ = 1 := by rw [h3]; group
   · rw [rightConjugate_card, rightConjugate_card, hPcard]
-  · exact rightConjugate_le_normalizer'
-      (rightConjugate_le_normalizer' (hP.le.trans (hN ▸ inf_le_right)) _) _
+  · exact AschbacherTheorem3.rightConjugate_le_normalizer
+      (AschbacherTheorem3.rightConjugate_le_normalizer (hP.le.trans (hN ▸ inf_le_right)) _) _
 
 end Sylow
 

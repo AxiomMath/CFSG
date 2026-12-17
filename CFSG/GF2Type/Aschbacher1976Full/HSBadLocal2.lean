@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSBadLocal
 public import CFSG.GF2Type.Aschbacher1976Full.HSBurnsideLayer2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,11 +18,6 @@ structure Setup (z : G) (Z A : Subgroup G) (T : Sylow 2 G) (k : G) : Prop where
   Zk : Z = zpowers k
   sq : k ^ 2 = z
 
-omit [Finite G] in
-theorem orderOf_conj_inv (x g : G) : orderOf (g⁻¹ * x * g) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective x
-  simpa [MulAut.conj_apply] using this
-
 namespace Setup
 
 variable (s : Setup z Z A T k)
@@ -34,7 +30,7 @@ theorem ord : orderOf k = 4 := by
   exact h.symm
 
 omit [Finite G] in
-theorem ord_conj (g : G) : orderOf (g⁻¹ * k * g) = 4 := (orderOf_conj_inv k g).trans s.ord
+theorem ord_conj (g : G) : orderOf (g⁻¹ * k * g) = 4 := (CenterFour.orderOf_conj_eq' k g).trans s.ord
 
 omit [Finite G] in
 theorem conj_sq (g : G) : (g⁻¹ * k * g) ^ 2 = g⁻¹ * z * g := by

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS.TwoSixteenSL
 public import CFSG.CGT.PushingUpLit.BHS.NatSL2
 public import CFSG.CGT.PushingUpLit.BHS5.Gen
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -75,7 +76,7 @@ theorem exists_fixed_not_mem_fixV (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 2 
         calc 2 = 2 ^ 1 := by norm_num
           _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn1
       nlinarith
-    obtain ⟨d, hdS, hdL⟩ := IsConcreteLE.not_le_iff_exists.1 hle
+    obtain ⟨d, hdS, hdL⟩ := not_le_iff_exists_mem_notMem.1 hle
     have hKbot : K ≠ ⊥ := by
       intro hK
       rw [hK, Subgroup.card_bot] at hKcard
@@ -246,9 +247,9 @@ theorem exists_fixed_commV_sl (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 2 ≤ 
     ∃ u ∈ commV E, u ∈ fixV T₁ ∧ u ∉ fixV E := by
   obtain ⟨hAN, hAE, hcardA, hquad, hidx⟩ := two_sixteen_sl hV hn hA hAG hEG hsub hnat hEA
   have hEst : E ≤ stabSub (commV E) :=
-    Subgroup.le_normalizer.trans (normalizer_commV_le_stabSub E)
-  have hAst : A ≤ stabSub (commV E) := hAN.trans (normalizer_commV_le_stabSub E)
-  have hT₁st : T₁ ≤ stabSub (commV E) := hT₁E.trans (normalizer_commV_le_stabSub E)
+    Subgroup.le_normalizer.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
+  have hAst : A ≤ stabSub (commV E) := hAN.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
+  have hT₁st : T₁ ≤ stabSub (commV E) := hT₁E.trans (Quasithin.d321p_normalizer_le_stabSub_commV E)
   have hEcen : E ⊓ centSub (commV E) = ⊥ := IsSLNatSection.inf_centSub_eq_bot hnat
   have hL := isSLNatSection_autSub hnat hEst
   have hG' := sylowGood_autSub hn hAst hL hAE hcardA hquad hidx
@@ -258,7 +259,7 @@ theorem exists_fixed_commV_sl (hV : ∀ v : V, v ^ 2 = 1) {n : ℕ} (hn : 2 ≤ 
   have hTbar : IsPGroup 2 ↥(autSub T₁ (commV E)) :=
     (hT₁.comap_subtype (K := stabSub (commV E))).map (resHom (commV E))
   obtain ⟨m, hmL, hmT⟩ := exists_fixed_not_mem_fixV hW hn hL hG'
-    (isSylowOf_autSub hEst hEcen hS) hTbar (autSub_le_normalizer hT₁S) (autSub_le_normalizer hT₁E)
+    (isSylowOf_autSub hEst hEcen hS) hTbar (LocalAnalysis.UniquenessCase.PartTwo.s15_T7_autSub_le_normalizer hT₁S) (LocalAnalysis.UniquenessCase.PartTwo.s15_T7_autSub_le_normalizer hT₁E)
   refine ⟨(m : V), m.2, fun t ht => ?_, fun hu => hmL (mem_fixV_autSub.2 fun g hg _ => hu g hg)⟩
   exact congrArg Subtype.val
     (hmT (resHom (commV E) ⟨t, hT₁st ht⟩) (mem_autSub.2 ⟨⟨t, hT₁st ht⟩, ht, rfl⟩))

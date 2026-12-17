@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.SymNatSplit
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,7 +28,7 @@ theorem apply_mem_commV_sup_fixV {X : Subgroup (MulAut V)} {x : MulAut V} (hx : 
     (hp : p ∈ commV X ⊔ fixV X) : x p ∈ commV X ⊔ fixV X := by
   obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := Subgroup.mem_sup.1 hp
   rw [map_mul, hp₂ x hx]
-  exact Subgroup.mul_mem_sup (G6.apply_mem_commV
+  exact Subgroup.mul_mem_sup (Quasithin.commV_apply_mem_of_normalizes
     (fun y hy => X.mul_mem (X.mul_mem hx hy) (X.inv_mem hx)) hp₁) hp₂
 
 end Defs
@@ -54,7 +55,7 @@ theorem pairVec_mem_commV (hn : Odd n) {F : Subgroup (Equiv.Perm (Fin n))}
     {f : Equiv.Perm (Fin n)} (hf : f ∈ F) (a : Fin n) :
     pairVec (f a) a ∈ commV (F.map (coreAct n)) := by
   rw [← coreAct_compVec_mul hn f a]
-  exact G6.mem_commV_of_mem (Subgroup.mem_map_of_mem _ hf) _
+  exact AGLEmbeddingD2.GN.mem_commV_gen' (Subgroup.mem_map_of_mem _ hf) _
 
 theorem vcoord_eq_zero_of_mem_commV {F : Subgroup (Equiv.Perm (Fin n))} {v : ↥(coreMod n)}
     (hv : v ∈ commV (F.map (coreAct n))) {i : Fin n} (hi : ∀ f ∈ F, f i = i) :
@@ -69,7 +70,7 @@ theorem vcoord_eq_zero_of_mem_commV {F : Subgroup (Equiv.Perm (Fin n))} {v : ↥
         show vcoord a⁻¹ i = 0
         rw [vcoord_inv]
         exact ha }
-  have hle : commV (F.map (coreAct n)) ≤ U := G6.commV_le_iff.2 <| by
+  have hle : commV (F.map (coreAct n)) ≤ U := FixVLat.commV_le_iff.2 <| by
     rintro x hx w
     obtain ⟨f, hf, rfl⟩ := Subgroup.mem_map.1 hx
     show vcoord (coreAct n f w * w⁻¹) i = 0
@@ -111,7 +112,7 @@ theorem exists_moved_of_irr {F : Subgroup (Equiv.Perm (Fin n))}
     (hirr : IsIrrSection (F.map (coreAct n))
       (commV (F.map (coreAct n)) ⊔ fixV (F.map (coreAct n))) (fixV (F.map (coreAct n)))) :
     ∃ x, ∃ f ∈ F, f x ≠ x := by
-  obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hirr.1
+  obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hirr.1
   by_contra hcon
   push Not at hcon
   exact hv (mem_fixV_map_iff.2 fun a ha i => by rw [hcon i a ha])
@@ -160,9 +161,9 @@ theorem same_orbit_of_moved (hn : Odd n) {F : Subgroup (Equiv.Perm (Fin n))}
   · have hv : pairVec (f₁ a) a ∈ U := by
       refine ⟨le_sup_left (b := fixV Fm) (pairVec_mem_commV hn hf₁ a), fun f hf => ?_⟩
       have e1 : f c ≠ f₁ a := fun he => hno (f₁⁻¹ * f) (F.mul_mem (F.inv_mem hf₁) hf) (by
-        rw [Equiv.Perm.mul_apply, he, perm_inv_apply_self])
+        rw [Equiv.Perm.mul_apply, he, bk_inv_apply])
       have e2 : f c ≠ a := hno f hf
-      have e3 : c ≠ f₁ a := fun he => hno f₁⁻¹ (F.inv_mem hf₁) (by rw [he, perm_inv_apply_self])
+      have e3 : c ≠ f₁ a := fun he => hno f₁⁻¹ (F.inv_mem hf₁) (by rw [he, bk_inv_apply])
       have e4 : c ≠ a := fun he => hno 1 F.one_mem (by rw [Equiv.Perm.one_apply, he])
       rw [vcoord_pairVec, vcoord_pairVec]
       simp [e1, e2, e3, e4]

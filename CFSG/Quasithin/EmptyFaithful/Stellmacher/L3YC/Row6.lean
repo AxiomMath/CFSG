@@ -21,31 +21,6 @@ section Bar
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem row6_orderOf_mk {H : Subgroup G} {g : G} (hg : g ∈ H) (h3 : orderOf g = 3) :
-    orderOf (QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨g, hg⟩) = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hpow : (⟨g, hg⟩ : ↥H) ^ 3 = 1 := by
-    apply Subtype.ext
-    have := pow_orderOf_eq_one g
-    rw [h3] at this
-    simpa using this
-  have hord : orderOf (⟨g, hg⟩ : ↥H) = 3 := by
-    rw [Subgroup.orderOf_mk, h3]
-  have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨g, hg⟩ ≠ 1 := by
-    intro h
-    have hmem : (⟨g, hg⟩ : ↥H) ∈ CFSG.pCore 2 ↥H := (QuotientGroup.eq_one_iff _).mp h
-    have hp : IsPGroup 2 ↥(CFSG.pCore 2 ↥H) := CFSG.pCore_isPGroup
-    obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hp ⟨_, hmem⟩
-    rw [Subgroup.orderOf_mk, hord] at hk
-    rcases k with _ | k
-    · simp at hk
-    · rw [pow_succ] at hk
-      omega
-  refine orderOf_eq_prime ?_ h1
-  rw [← map_pow, hpow, map_one]
-
 theorem row6_false_gen {H S L L₁ : Subgroup G} (hS : IsSylowTwoOf S H)
     (hSL : S ≤ Subgroup.normalizer (L : Set G)) (hperf : ⁅L, L⁆ = L) (hLH : L ≤ H)
     (hLL₁ : L ≤ L₁) (hN : (L₁.subgroupOf H).Normal) (hrk : CFSG.Open.pRank 3 H ≤ 2)
@@ -87,8 +62,8 @@ theorem row6_false_gen {H S L L₁ : Subgroup G} (hS : IsSylowTwoOf S H)
     exact congrArg Subtype.val this
   have hbe : QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨e, hLH he⟩ ∈ modO2Image H L :=
     ⟨⟨e, hLH he⟩, he, rfl⟩
-  have hbe3 := row6_orderOf_mk (hLH he) he3
-  have hbx3 := row6_orderOf_mk hxH hx3
+  have hbe3 := LocalAnalysis.RankThreeTheoremC.TwelveLe.orderOf_mk'_eq_three (hLH he) he3
+  have hbx3 := LocalAnalysis.RankThreeTheoremC.TwelveLe.orderOf_mk'_eq_three hxH hx3
   have hbex : QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨e, hLH he⟩ *
       QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨x, hxH⟩ =
       QuotientGroup.mk' (CFSG.pCore 2 ↥H) ⟨x, hxH⟩ *

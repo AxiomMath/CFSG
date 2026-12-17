@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockUniMap
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockUniData
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusTwistedASetup
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusUnitaryFlag
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -52,13 +53,6 @@ open Matrix LeviBlock
 
 variable {K : Type} [Field K]
 
-theorem gl_mul_comm_of_subsingleton {ι : Type} [Fintype ι] [DecidableEq ι] [Subsingleton ι]
-    (a b : GL ι K) : a * b = b * a := by
-  ext i j
-  simp only [Units.val_mul, Matrix.mul_apply, Fintype.sum_subsingleton _ i]
-  rw [Subsingleton.elim j i]
-  exact mul_comm _ _
-
 theorem subsingleton_hypIndex_zero {ε : ℕ} (hε : ε ≤ 1) : Subsingleton (HypIndex 0 ε) := by
   refine ⟨fun a b => ?_⟩
   rcases a with ⟨i, hi⟩ | ⟨k, hk⟩ | ⟨i, hi⟩
@@ -97,7 +91,7 @@ theorem solvNormalCentral_of_hypCover {G : Type} [Group G] [Finite G] {L J : Sub
   have hfin : I₀.Finite := (Set.finite_Icc 1 r).subset hI₀
   obtain ⟨I, rfl⟩ : ∃ I : Finset ℕ, (↑I : Set ℕ) = I₀ := ⟨hfin.toFinset, hfin.coe_toFinset⟩
   have hIne : I.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     rintro rfl
     exact hne' (eq_top_iff.mpr fun y _ => (hJ' y).mpr fun i hi => absurd hi (by simp))
   obtain ⟨t, htI, htmax⟩ : ∃ t ∈ I, ∀ i ∈ I, i ≤ t :=

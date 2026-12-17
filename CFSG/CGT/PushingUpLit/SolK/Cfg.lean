@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolK.MAction
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -35,7 +36,7 @@ theorem q_eq (q : G) (hq : q ∈ pCoreOf 2 M) : ∃ w ∈ S.D.W, ∃ r ∈ rOf M
   S.xnorm.q_eq_W_mul_R S.D S.hyp.two_le S.res hq
 
 theorem q_comm_W {q w : G} (hq : q ∈ pCoreOf 2 M) (hw : w ∈ S.D.W) : q * w = w * q :=
-  comm_of_conj_eq (S.xnorm.q_centralizes_W S.hyp.two_le hq w hw)
+  comm_of_conj' (S.xnorm.q_centralizes_W S.hyp.two_le hq w hw)
 
 theorem W_normalized {m w : G} (hm : m ∈ M) (hw : w ∈ S.D.W) : m * w * m⁻¹ ∈ S.D.W :=
   S.xnorm.W_normalized hm hw

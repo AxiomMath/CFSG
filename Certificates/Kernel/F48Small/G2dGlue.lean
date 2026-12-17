@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.F48Small.G2d
 public import CFSG.Certificates.Kernel.F48Small.G2dSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Certificates.Kernel.Spor.PK.MiscBase
 
 public section
 
@@ -37,21 +39,6 @@ theorem g2d_val (w : List (Fin 5 × Bool)) : ValG (burnsideF48s_g2dEvL w) :=
 theorem g2d_enc (w : List (Fin 5 × Bool)) : encL (burnsideF48s_g2dEvL w) = ekG2d w := by
   rw [g2d_evL]
   exact encL_ev letOK_g2d w
-
-theorem g2d_val_compL {x y : List ℕ} (hx : ValG x) (hy : ValG y) : ValG (compL x y) :=
-  valG_compL hx hy
-
-theorem g2d_enc_compL {x y : List ℕ} (hx : ValG x) (hy : ValG y) :
-    encL (compL x y) = pcomp (encL x) 28 (encL y) :=
-  encL_compL_g hx hy
-
-theorem g2d_eq_of_enc {x y : List ℕ} (hx : ValG x) (hy : ValG y) (h : encL x = encL y) :
-    x = y :=
-  eq_of_encL_g hx hy h
-
-theorem g2d_getD_map_range {α : Type} (f : ℕ → α) {n i : ℕ} (hi : i < n) (d : α) :
-    ((List.range n).map f).getD i d = f i := by
-  simp [hi]
 
 theorem g2d_T {k : ℕ} (hk : k < 32) :
     getK G2dT.V k = encL (burnsideF48s_g2dEvL (burnsideF48s_g2dTelF k)) := by
@@ -141,12 +128,12 @@ theorem g2d_of_mem {l : List ℕ} {x : ℕ} (hx : x ∈ l) : ∃ k < l.length, g
   exact ⟨k, hk, by rw [getK_eq, List.getD_eq_getElem _ _ hk]⟩
 
 theorem g2dRel1_ok : burnsideF48s_g2dEvL (burnsideF48s_g2dCand 1) = List.range 28 := by
-  refine g2d_eq_of_enc (g2d_val _) g2d_val_range ?_
+  refine CFSG.KC.F48S.eq_of_encL_g (g2d_val _) g2d_val_range ?_
   rw [g2d_enc, ← g2d_id]
   exact Nat.eq_of_beq_eq_true g2d_rel1
 
 theorem g2dRel3_ok : burnsideF48s_g2dEvL (burnsideF48s_g2dCand 3) = List.range 28 := by
-  refine g2d_eq_of_enc (g2d_val _) g2d_val_range ?_
+  refine CFSG.KC.F48S.eq_of_encL_g (g2d_val _) g2d_val_range ?_
   rw [g2d_enc, ← g2d_id]
   exact Nat.eq_of_beq_eq_true g2d_rel3
 
@@ -154,56 +141,56 @@ theorem g2dCheckA_ok : burnsideF48s_g2dCheckA () = true := by
   simp only [burnsideF48s_g2dCheckA, List.all_eq_true, List.mem_range, Bool.or_eq_true,
     Bool.not_eq_true', decide_eq_false_iff_not, List.any_eq_true, decide_eq_true_eq]
   intro i₁ h₁ i₂ h₂
-  rw [burnsideF48s_g2dTL, g2d_getD_map_range _ h₁, g2d_getD_map_range _ h₂]
-  have hv := g2d_val_compL (g2d_val_compL (g2d_val (burnsideF48s_g2dTelF i₁))
+  rw [burnsideF48s_g2dTL, CFSG.g2d_getD_map_range _ h₁, CFSG.g2d_getD_map_range _ h₂]
+  have hv := CFSG.KC.F48S.valG_compL (CFSG.KC.F48S.valG_compL (g2d_val (burnsideF48s_g2dTelF i₁))
     (g2d_val (u33Word "X"))) (g2d_val (burnsideF48s_g2dTelF i₂))
   have he : encL (compL (compL (burnsideF48s_g2dEvL (burnsideF48s_g2dTelF i₁))
       (burnsideF48s_g2dEvL (u33Word "X"))) (burnsideF48s_g2dEvL (burnsideF48s_g2dTelF i₂))) =
       pcomp (pcomp (getK G2dT.V i₁) 28 (getK G2dW.V 2)) 28 (getK G2dT.V i₂) := by
-    rw [g2d_enc_compL (g2d_val_compL (g2d_val _) (g2d_val _)) (g2d_val _),
-      g2d_enc_compL (g2d_val _) (g2d_val _), g2d_T h₁, g2d_T h₂, g2d_W2]
+    rw [CFSG.KC.F48S.encL_compL_g (CFSG.KC.F48S.valG_compL (g2d_val _) (g2d_val _)) (g2d_val _),
+      CFSG.KC.F48S.encL_compL_g (g2d_val _) (g2d_val _), g2d_T h₁, g2d_T h₂, g2d_W2]
   have hc := g2d_checkA
-  simp only [g2dCheckATw, allA_eq, List.all_eq_true, orB_eq, notB_eq, anyA_eq,
+  simp only [g2dCheckATw, CFSG.KC.LQT.BW.Pf.allA_eq, List.all_eq_true, CFSG.KS.PK.orB_eq, CFSG.KS.PK.notB_eq, anyA_eq,
     Bool.or_eq_true, List.any_eq_true, Bool.not_eq_true'] at hc
   rcases hc _ (g2d_mem_getK (by rw [g2d_T_len]; exact h₁)) _
     (g2d_mem_getK (by rw [g2d_T_len]; exact h₂)) with hn | ⟨x, hx, hxe⟩
   · left
     intro hsq
     have h2 := congrArg encL hsq
-    rw [g2d_enc_compL hv hv, he, ← g2d_id] at h2
+    rw [CFSG.KC.F48S.encL_compL_g hv hv, he, ← g2d_id] at h2
     rw [h2] at hn
     simp at hn
   · right
     obtain ⟨k, hk, rfl⟩ := g2d_of_mem hx
     have hk8 : k < 8 := by rwa [g2d_A8_len] at hk
-    refine ⟨k, hk8, g2d_eq_of_enc hv ?_ ?_⟩
-    · rw [burnsideF48s_g2dAL, g2d_getD_map_range _ (by omega : k < 64)]
+    refine ⟨k, hk8, CFSG.KC.F48S.eq_of_encL_g hv ?_ ?_⟩
+    · rw [burnsideF48s_g2dAL, CFSG.g2d_getD_map_range _ (by omega : k < 64)]
       exact g2d_val _
-    · rw [burnsideF48s_g2dAL, g2d_getD_map_range _ (by omega : k < 64), he, ← g2d_A8 hk8]
+    · rw [burnsideF48s_g2dAL, CFSG.g2d_getD_map_range _ (by omega : k < 64), he, ← g2d_A8 hk8]
       exact Nat.eq_of_beq_eq_true hxe
 
 theorem g2dCheckB_ok : burnsideF48s_g2dCheckB () = true := by
   simp only [burnsideF48s_g2dCheckB, List.all_eq_true, List.mem_range, List.any_eq_true,
     decide_eq_true_eq]
   intro i₁ h₁ i₂ h₂
-  rw [burnsideF48s_g2dTL, g2d_getD_map_range _ h₁, g2d_getD_map_range _ h₂]
-  have hv := g2d_val_compL (g2d_val_compL (g2d_val (burnsideF48s_g2dTelF i₁))
+  rw [burnsideF48s_g2dTL, CFSG.g2d_getD_map_range _ h₁, CFSG.g2d_getD_map_range _ h₂]
+  have hv := CFSG.KC.F48S.valG_compL (CFSG.KC.F48S.valG_compL (g2d_val (burnsideF48s_g2dTelF i₁))
     (g2d_val (u33Word "Y"))) (g2d_val (burnsideF48s_g2dTelF i₂))
   have he : encL (compL (compL (burnsideF48s_g2dEvL (burnsideF48s_g2dTelF i₁))
       (burnsideF48s_g2dEvL (u33Word "Y"))) (burnsideF48s_g2dEvL (burnsideF48s_g2dTelF i₂))) =
       pcomp (pcomp (getK G2dT.V i₁) 28 (getK G2dW.V 1)) 28 (getK G2dT.V i₂) := by
-    rw [g2d_enc_compL (g2d_val_compL (g2d_val _) (g2d_val _)) (g2d_val _),
-      g2d_enc_compL (g2d_val _) (g2d_val _), g2d_T h₁, g2d_T h₂, g2d_W1]
+    rw [CFSG.KC.F48S.encL_compL_g (CFSG.KC.F48S.valG_compL (g2d_val _) (g2d_val _)) (g2d_val _),
+      CFSG.KC.F48S.encL_compL_g (g2d_val _) (g2d_val _), g2d_T h₁, g2d_T h₂, g2d_W1]
   have hc := g2d_checkB
-  simp only [g2dCheckBTw, allA_eq, List.all_eq_true, anyA_eq, List.any_eq_true] at hc
+  simp only [g2dCheckBTw, CFSG.KC.LQT.BW.Pf.allA_eq, List.all_eq_true, anyA_eq, List.any_eq_true] at hc
   obtain ⟨x, hx, hxe⟩ := hc _ (g2d_mem_getK (by rw [g2d_T_len]; exact h₁)) _
     (g2d_mem_getK (by rw [g2d_T_len]; exact h₂))
   obtain ⟨k, hk, rfl⟩ := g2d_of_mem hx
   have hk64 : k < 64 := by rwa [g2d_B_len] at hk
-  refine ⟨k, hk64, g2d_eq_of_enc hv ?_ ?_⟩
-  · rw [burnsideF48s_g2dBL, g2d_getD_map_range _ hk64]
+  refine ⟨k, hk64, CFSG.KC.F48S.eq_of_encL_g hv ?_ ?_⟩
+  · rw [burnsideF48s_g2dBL, CFSG.g2d_getD_map_range _ hk64]
     exact g2d_val _
-  · rw [burnsideF48s_g2dBL, g2d_getD_map_range _ hk64, he, ← g2d_B hk64]
+  · rw [burnsideF48s_g2dBL, CFSG.g2d_getD_map_range _ hk64, he, ← g2d_B hk64]
     exact Nat.eq_of_beq_eq_true hxe
 
 theorem g2d_candAll {a : ℕ} (ha : a < 8) : walkC g2dCandP a g2dTri 0 = true := by
@@ -243,32 +230,32 @@ theorem g2dCheckCand_ok : burnsideF48s_g2dCheckCand () = true := by
     e3).trans (g2d_Vr hr hj)
   simp only [burnsideF48s_g2dTL, burnsideF48s_g2dTiL, burnsideF48s_g2dAL, burnsideF48s_g2dBL,
     burnsideF48s_g2dVL]
-  rw [g2d_getD_map_range _ (by omega : a < 64), g2d_getD_map_range _ (by omega : c < 64),
-    g2d_getD_map_range _ hb]
-  simp (disch := omega) only [g2d_getD_map_range]
+  rw [CFSG.g2d_getD_map_range _ (by omega : a < 64), CFSG.g2d_getD_map_range _ (by omega : c < 64),
+    CFSG.g2d_getD_map_range _ hb]
+  simp (disch := omega) only [CFSG.g2d_getD_map_range]
   refine ⟨⟨⟨⟨⟨hj, ht⟩, hr⟩, ?_⟩, ?_⟩, ?_⟩
-  · refine g2d_eq_of_enc (g2d_val_compL (g2d_val_compL (g2d_val _) (g2d_val _)) (g2d_val _))
+  · refine CFSG.KC.F48S.eq_of_encL_g (CFSG.KC.F48S.valG_compL (CFSG.KC.F48S.valG_compL (g2d_val _) (g2d_val _)) (g2d_val _))
       (g2d_val _) ?_
-    rw [g2d_enc_compL (g2d_val_compL (g2d_val _) (g2d_val _)) (g2d_val _),
-      g2d_enc_compL (g2d_val _) (g2d_val _), ← g2d_T ht, ← g2d_A (by omega), ← g2d_Ti ht,
+    rw [CFSG.KC.F48S.encL_compL_g (CFSG.KC.F48S.valG_compL (g2d_val _) (g2d_val _)) (g2d_val _),
+      CFSG.KC.F48S.encL_compL_g (g2d_val _) (g2d_val _), ← g2d_T ht, ← g2d_A (by omega), ← g2d_Ti ht,
       ← g2d_W0]
     exact e1
-  · refine g2d_eq_of_enc (g2d_val_compL (g2d_val_compL (g2d_val_compL (g2d_val _) (g2d_val _))
+  · refine CFSG.KC.F48S.eq_of_encL_g (CFSG.KC.F48S.valG_compL (CFSG.KC.F48S.valG_compL (CFSG.KC.F48S.valG_compL (g2d_val _) (g2d_val _))
       (g2d_val _)) (g2d_val _)) (g2d_val _) ?_
-    rw [g2d_enc_compL (g2d_val_compL (g2d_val_compL (g2d_val _) (g2d_val _)) (g2d_val _))
-      (g2d_val _), g2d_enc_compL (g2d_val_compL (g2d_val _) (g2d_val _)) (g2d_val _),
-      g2d_enc_compL (g2d_val _) (g2d_val _), ← g2d_T ht, ← g2d_B hb, ← g2d_Ti ht, ← g2d_T hr,
+    rw [CFSG.KC.F48S.encL_compL_g (CFSG.KC.F48S.valG_compL (CFSG.KC.F48S.valG_compL (g2d_val _) (g2d_val _)) (g2d_val _))
+      (g2d_val _), CFSG.KC.F48S.encL_compL_g (CFSG.KC.F48S.valG_compL (g2d_val _) (g2d_val _)) (g2d_val _),
+      CFSG.KC.F48S.encL_compL_g (g2d_val _) (g2d_val _), ← g2d_T ht, ← g2d_B hb, ← g2d_Ti ht, ← g2d_T hr,
       ← g2d_W1]
     exact e2
-  · refine g2d_eq_of_enc (g2d_val_compL (g2d_val_compL (g2d_val _)
-      (g2d_val_compL (g2d_val_compL (g2d_val _) (g2d_val _)) (g2d_val _))) (g2d_val _))
+  · refine CFSG.KC.F48S.eq_of_encL_g (CFSG.KC.F48S.valG_compL (CFSG.KC.F48S.valG_compL (g2d_val _)
+      (CFSG.KC.F48S.valG_compL (CFSG.KC.F48S.valG_compL (g2d_val _) (g2d_val _)) (g2d_val _))) (g2d_val _))
       (g2d_val _) ?_
-    rw [g2d_enc_compL (g2d_val_compL (g2d_val _)
-        (g2d_val_compL (g2d_val_compL (g2d_val _) (g2d_val _)) (g2d_val _))) (g2d_val _),
-      g2d_enc_compL (g2d_val _) (g2d_val_compL (g2d_val_compL (g2d_val _) (g2d_val _))
+    rw [CFSG.KC.F48S.encL_compL_g (CFSG.KC.F48S.valG_compL (g2d_val _)
+        (CFSG.KC.F48S.valG_compL (CFSG.KC.F48S.valG_compL (g2d_val _) (g2d_val _)) (g2d_val _))) (g2d_val _),
+      CFSG.KC.F48S.encL_compL_g (g2d_val _) (CFSG.KC.F48S.valG_compL (CFSG.KC.F48S.valG_compL (g2d_val _) (g2d_val _))
         (g2d_val _)),
-      g2d_enc_compL (g2d_val_compL (g2d_val _) (g2d_val _)) (g2d_val _),
-      g2d_enc_compL (g2d_val _) (g2d_val _), ← g2d_T ht, ← g2d_A (by omega), ← g2d_Ti ht,
+      CFSG.KC.F48S.encL_compL_g (CFSG.KC.F48S.valG_compL (g2d_val _) (g2d_val _)) (g2d_val _),
+      CFSG.KC.F48S.encL_compL_g (g2d_val _) (g2d_val _), ← g2d_T ht, ← g2d_A (by omega), ← g2d_Ti ht,
       ← g2d_T hr, ← g2d_Ti hr, ← g2d_V hj]
     exact e3
 

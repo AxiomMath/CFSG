@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4CombSpan
+import CFSG.Mathlib.LinearAlgebra.Matrix.PosDef
 
 public section
 
@@ -18,9 +19,6 @@ private instance instDecidableIsEvenVec8 (v : Fin 8 → ZMod 2) : Decidable (IsE
   unfold IsEvenVec
   infer_instance
 
-private lemma castLE_castSucc_castSucc (i : Fin 6) :
-    Fin.castLE (by norm_num : 6 ≤ 8) i = Fin.castSucc (Fin.castSucc i) := rfl
-
 private def heartLift (v : Fin 6 → ZMod 2) : Fin 8 → ZMod 2 :=
   Fin.snoc (Fin.snoc v (∑ i, v i)) 0
 
@@ -33,7 +31,7 @@ private lemma heartLift_even (v : Fin 6 → ZMod 2) : IsEvenVec (heartLift v) :=
 
 private lemma heartLift_coord (v : Fin 6 → ZMod 2) : heartCoord (heartLift v) = v := by
   funext i
-  simp only [heartCoord, heartLift, castLE_castSucc_castSucc, Fin.snoc_castSucc]
+  simp only [heartCoord, heartLift, CFSG.castLE_castSucc_castSucc, Fin.snoc_castSucc]
   exact add_zero (v i)
 
 theorem sec5b_heartCoord_add (v w : Fin 8 → ZMod 2) :
@@ -56,7 +54,7 @@ theorem sec5b_heartCoord_eq_zero {w : Fin 8 → ZMod 2} (hw : IsEvenVec w) :
 
 theorem sec5b_heartCoord_inj {v w : Fin 8 → ZMod 2} (hv : IsEvenVec v) (hw : IsEvenVec w)
     (h : heartCoord v = heartCoord w) : w = v ∨ w = v + 1 := by
-  have hvw : IsEvenVec (v + w) := isEvenVec_add hv hw
+  have hvw : IsEvenVec (v + w) := sec1011_isEvenVec_add hv hw
   have hvv : v + v = 0 := by
     funext i
     exact CharTwo.add_self_eq_zero (v i)
@@ -107,16 +105,6 @@ theorem sec5b_heartCoord_pair_six_seven :
     heartCoord (Pi.single 6 (1 : ZMod 2) + Pi.single 7 1) = 1 := by
   decide +kernel
 
-private lemma permVec_single (σ : Equiv.Perm (Fin 8)) (i : Fin 8) :
-    permVec σ (Pi.single i (1 : ZMod 2)) = Pi.single (σ i) 1 := by
-  funext j
-  simp only [permVec, Function.comp_apply, Pi.single_apply]
-  by_cases h : j = σ i
-  · have h' : σ.symm j = i := by rw [Equiv.symm_apply_eq]; exact h
-    simp [h]
-  · have h' : σ.symm j ≠ i := fun hh => h ((Equiv.symm_apply_eq σ).mp hh)
-    simp [h, h']
-
 private lemma heartCoord_single_pair {a b : Fin 8} (hab : a ≠ b) :
     vecWeight (heartCoord (Pi.single a (1 : ZMod 2) + Pi.single b 1)) = 2 →
       a.val < 6 ∧ b.val < 6 := by
@@ -130,7 +118,7 @@ theorem sec5b_move_of_heartCoord {σ : Equiv.Perm (Fin 8)}
       = Pi.single (σ 6) 1 + Pi.single (σ 7) 1 := by
     rw [show permVec σ (Pi.single 6 (1 : ZMod 2) + Pi.single 7 1)
           = permVec σ (Pi.single 6 1) + permVec σ (Pi.single 7 1) from rfl,
-      permVec_single, permVec_single]
+      l16f4_permVec_single, l16f4_permVec_single]
   rw [hperm] at h
   have hne : σ 6 ≠ σ 7 := by
     intro hh

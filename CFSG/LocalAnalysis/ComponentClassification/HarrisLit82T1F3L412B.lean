@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L412A
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L412N
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,10 +12,6 @@ open CFSG Subgroup QuadraticMap CFSG.LieType.Universal.Spin
 open scoped MatrixGroups
 
 variable {K : Type} [Field K] {n : ℕ}
-
-theorem two_ne_zero_of_card_three [Finite K] (hK : Nat.card K = 3) : (2 : K) ≠ 0 :=
-  CFSG.ClassicalInvolution.Models.OrthogonalPairs.IsFundamental.two_ne_zero_of_odd
-    (by rw [hK]; decide)
 
 theorem quadOdd_smul_vec_add_smul_vec (r : Fin n) (a b : K) :
     quadOdd n K (a • (oddFrame n K).vec r true + b • (oddFrame n K).vec r false) = a * b := by
@@ -226,7 +223,7 @@ theorem eq_one_of_commute_three (hK : Nat.card K = 3) {i j : Fin n} (hij : i ≠
       rintro rfl
       rw [zero_smul] at hμ
       exact hv ((LinearEquiv.map_eq_zero_iff _).mp hμ)
-    rw [hμ, map_smul, hμ, smul_smul, mul_self_eq_one_of_card_three hK hμ0, one_smul]
+    rw [hμ, map_smul, hμ, smul_smul, mul_self_eq_one hK hμ0, one_smul]
   have hc0 : c ≠ 0 := by
     rintro rfl
     rw [zero_smul] at hc

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailMoveOpm
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Zsig
 public import CFSG.HardMathSupport.Timmesfeld.DFour.Residual44Jordan
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Shared.Mathlib.LinearAlgebra.Dimension.Localization
 
 public section
 
@@ -36,18 +38,6 @@ theorem finrank_range_sup_add_finrank_comap (f : E →ₗ[K] E) (T : Submodule K
   have h2 := Submodule.finrank_sup_add_finrank_inf_eq (LinearMap.range f) T
   omega
 
-omit [FiniteDimensional K E] in
-private theorem orthogonal_sup_eq (B : LinearMap.BilinForm K E) (U W : Submodule K E) :
-    B.orthogonal (U ⊔ W) = B.orthogonal U ⊓ B.orthogonal W := by
-  ext x
-  simp only [LinearMap.BilinForm.mem_orthogonal_iff, Submodule.mem_inf]
-  constructor
-  · intro h
-    exact ⟨fun u hu => h u (Submodule.mem_sup_left hu), fun w hw => h w (Submodule.mem_sup_right hw)⟩
-  · rintro ⟨hU, hW⟩ n hn
-    obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp hn
-    rw [map_add, LinearMap.add_apply, hU u hu, hW w hw, add_zero]
-
 theorem finrank_range_inf_orthogonal_add (B : LinearMap.BilinForm K E) (hnd : B.Nondegenerate)
     (hrefl : B.IsRefl) (y : E ≃ₗ[K] E)
     (hker : LinearMap.ker (opm y) = B.orthogonal (LinearMap.range (opm y))) (U : Submodule K E) :
@@ -58,7 +48,7 @@ theorem finrank_range_inf_orthogonal_add (B : LinearMap.BilinForm K E) (hnd : B.
       LinearMap.ker (opm y) ⊔ U := by
     have e : LinearMap.range (opm y) ⊓ B.orthogonal U =
         B.orthogonal (LinearMap.ker (opm y) ⊔ U) := by
-      rw [orthogonal_sup_eq, hker, LinearMap.BilinForm.orthogonal_orthogonal hnd hrefl]
+      rw [ClassicalGroups.Orthogonal.FramedPlanes.orthogonal_sup_eq_inf, hker, LinearMap.BilinForm.orthogonal_orthogonal hnd hrefl]
     rw [e, LinearMap.BilinForm.orthogonal_orthogonal hnd hrefl]
   have h2 := LinearMap.BilinForm.finrank_orthogonal hnd
     (LinearMap.range (opm y) ⊓ B.orthogonal U)

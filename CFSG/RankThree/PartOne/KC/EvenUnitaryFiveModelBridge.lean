@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCyclicField
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTIUnitarySocleBasic
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -134,23 +135,6 @@ end Iso
 
 section Odd
 
-theorem map_centralizer_subgroup_mulEquiv {M M' : Type*} [Group M] [Group M'] (φ : M ≃* M')
-    (S : Subgroup M) :
-    (Subgroup.centralizer (S : Set M)).map φ.toMonoidHom =
-      Subgroup.centralizer ((S.map φ.toMonoidHom : Subgroup M') : Set M') := by
-  ext y
-  rw [Subgroup.mem_map_equiv]
-  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe]
-  constructor
-  · intro hc d hd
-    obtain ⟨s, hs, rfl⟩ := Subgroup.mem_map.mp hd
-    have h2 := congrArg φ (hc s hs)
-    simpa using h2
-  · intro hc s hs
-    have := hc (φ s) (Subgroup.mem_map_of_mem _ hs)
-    apply φ.injective
-    simpa using this
-
 theorem odd_card_centralizer_of_nonabelian_lift (h5 : 5 ∣ 2 ^ f + 1)
     (A : Subgroup (MulAut (primeFormP h (idGram K 5)))) (hAD : A ≤ primeFormD h (idGram K 5))
     (hAel : IsElementaryAbelian 5 A) (hAcard : Nat.card A = 5 ^ 2)
@@ -209,7 +193,7 @@ theorem odd_card_centralizer_of_nonabelian_lift (h5 : 5 ∣ 2 ^ f + 1)
       (by norm_num : 5 = 2 * 2 + 1) ha h5 hq D' hDI hDab hDp hcard hna'
   have hc : Nat.card (Subgroup.centralizer (A : Set (MulAut (primeFormP h (idGram K 5))))) =
       Nat.card (Subgroup.centralizer (D' : Set (MulAut (hypPSU h 2 1)))) := by
-    rw [← map_centralizer_subgroup_mulEquiv Ξ A]
+    rw [← map_centralizer_of_equiv Ξ A]
     exact (Subgroup.card_map_of_injective Ξ.injective).symm
   rw [hc]
   exact hodd

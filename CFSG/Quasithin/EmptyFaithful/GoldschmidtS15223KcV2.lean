@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223Quot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -29,7 +31,7 @@ theorem quasithinV2_ne_bot_of_commutator_ne_bot {H' L Z : Subgroup G} (hchar : C
   have hOQ : pCoreOf 2 L ≤ Q := A4.pCoreOf_le_of_subnormal 2 hsub
   have hLQ : L ⊓ Q ≤ pCoreOf 2 L :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (le_normalizer_inf_of_both Subgroup.le_normalizer (hLH.trans hQn)) (hQ2.to_inf_right)
+      (le_normalizer_inf_of Subgroup.le_normalizer (hLH.trans hQn)) (hQ2.to_inf_right)
   have hcomm : ∀ z ∈ Z, ∀ l ∈ L, ⁅z, l⁆ ∈ {y | y ∈ pCoreOf 2 L ⊓ Subgroup.centralizer
       (pCoreOf 2 L : Set G) ∧ y ^ 2 = 1} := by
     intro z hz l hl

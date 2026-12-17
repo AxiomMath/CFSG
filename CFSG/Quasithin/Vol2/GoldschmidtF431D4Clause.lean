@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431D4Props
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4F424
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TitsEnd
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Am
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -83,7 +84,7 @@ theorem d4_mulEquiv_of_isExtension {Ġ : Type} [Group Ġ]
   obtain ⟨ν, hinj, -⟩ := hext
   have hG0 : Nat.card d4Setting.ι.G0 = Nat.card d4Setting.Yb := card_G0 d4Setting.ι
   have hpos : Nat.card d4Setting.Yb ≠ 0 := by
-    rw [← hG0, Nat.card_congr d4Theta.toEquiv.symm, card_trialityGroup8]
+    rw [← hG0, Nat.card_congr d4Theta.toEquiv.symm, CertificateChecks.KernelD4.card8078]
     norm_num
   have hfin : Finite Ġ := Nat.finite_of_card_ne_zero (hcard ▸ hpos)
   have e2 : ↥d4Setting.N ≃* d4Setting.ι.G0 := Subgroup.topEquiv

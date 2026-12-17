@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSevenQuot
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -50,11 +52,6 @@ theorem conj_of_actPerm {y : normalizer (B : Set G)} {σ : Perm (Fin 7)}
   have h2 : ψB ⟨(y : G) * (ψB.symm b : G) * (y : G)⁻¹, _⟩ = c := Subtype.ext h1
   have h3 := congrArg (fun z => ((ψB.symm z : B) : G)) h2
   simpa using h3
-
-theorem commute_of_inv {a b : G} (h : a * b⁻¹ = b⁻¹ * a) : a * b = b * a := by
-  calc a * b = b * (b⁻¹ * a) * b := by group
-    _ = b * (a * b⁻¹) * b := by rw [h]
-    _ = b * a := by group
 
 theorem xa_conj_w : xa ψA * w ψA * (xa ψA)⁻¹ = (w ψA)⁻¹ := by
   rw [xa, w, conj_symm, show a4523 * a123 * a4523⁻¹ = a123⁻¹ from Subtype.ext q4523_conj.1,
@@ -141,21 +138,15 @@ theorem y0_conj_c1 (hco : AltCoords 7 A B ψA ψB) :
     rw [eq_symm_of_coe ψA ha (σ := a450 * a456⁻¹) hae, map_mul, map_inv]
     rfl
 
-theorem conj_comm (g : G) {a b : G} (hab : a * b = b * a) :
-    (g * a * g⁻¹) * (g * b * g⁻¹) = (g * b * g⁻¹) * (g * a * g⁻¹) := by
-  calc (g * a * g⁻¹) * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-    _ = g * (b * a) * g⁻¹ := by rw [hab]
-    _ = (g * b * g⁻¹) * (g * a * g⁻¹) := by group
-
 theorem mem_normalizer_H7 [Finite G] {g : G}
     (hw : g * w ψA * g⁻¹ = w ψA ∨ g * w ψA * g⁻¹ = (w ψA)⁻¹)
     (hv : g * v ψB * g⁻¹ = v ψB ∨ g * v ψB * g⁻¹ = (v ψB)⁻¹) :
     g ∈ normalizer (H7 ψA ψB : Set G) := by
-  apply mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall
   intro h hh
   have key : ∀ z : G, h * z = z * h → (g * z * g⁻¹ = z ∨ g * z * g⁻¹ = z⁻¹) →
       (g * h * g⁻¹) * z = z * (g * h * g⁻¹) := fun z hz hz' => by
-    have := conj_comm g hz
+    have := threeComm_conj_comm g hz
     rcases hz' with e | e <;> rw [e] at this
     · exact this
     · exact commute_of_inv this

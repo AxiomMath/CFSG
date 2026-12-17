@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.Extension24Basic
 public import CFSG.CGT.Stroth77.Extension22FourComm
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem isMulCommutative_of_relIndex_four_Idx4 {τ : StrothTypeIndex}
     rcases cyclic_or_sq_eq_one hcardQ with hcyc | h
     · exact absurd hcyc hncyc'
     · exact h
-  have hcommQ : IsMulCommutative (C ⧸ Bc) := isMulCommutative_of_forall_mul_self hexpQ
+  have hcommQ : IsMulCommutative (C ⧸ Bc) := abelian_of_forall_mul_self_eq_one hexpQ
   have hcomm_le_Bc : _root_.commutator C ≤ Bc :=
     Subgroup.Normal.quotient_commutative_iff_commutator_le.mp hcommQ
   have hsqBc : ∀ x : C, x * x ∈ Bc := by

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdRank
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34SuzStdEvenCore
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.LocalNoSwap
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.Layer0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -35,7 +38,7 @@ theorem relIndex_dvd_two_of_outer_index_dvd_two {G : Type} [Group G] [Finite G]
     exact (CFSG.EvenSporadicStandard.normalizerAction_mem_range_conj_iff hperf
       (Subgroup.inclusion hMN g)).symm
   have : ((MulAut.conj : (A ⧸ center A) →* MulAut (A ⧸ center A)).range).Normal :=
-    CFSG.EvenSporadicStandard.normal_range_conj _
+    normal_range_conj _
   have hdvd : (A ⊔ centralizer (A : Set G)).relIndex M ∣
       (MulAut.conj : (A ⧸ center A) →* MulAut (A ⧸ center A)).range.index := by
     rw [Subgroup.relIndex, hsub, Subgroup.index_comap]
@@ -50,8 +53,8 @@ private theorem exists_center_involution_with_normalizers {G : Type} [Group G] [
       centralizer ({t} : Set G) ≤ normalizer (A : Set G) ∧
       centralizer ({t} : Set G) ≤ normalizer (centralizer (A : Set G) : Set G) := by
   obtain ⟨t₀, ht₀, ht₀order⟩ :=
-    CFSG.StandardSubgroupAPI.exists_mem_orderOf_eq_two_of_even
-      (G := ↥A) (Q := center ↥A) hEven
+    exists_involution_mem_of_even
+      (X := ↥A) (L := center ↥A) hEven
   let t : G := A.subtype t₀
   have ht2 : orderOf t = 2 := by
     change orderOf ((t₀ : ↥A) : G) = 2
@@ -59,7 +62,7 @@ private theorem exists_center_involution_with_normalizers {G : Type} [Group G] [
   have htZ : t ∈ (center ↥A).map A.subtype := ⟨t₀, ht₀, rfl⟩
   have hstd : CFSG.Open.standardComponentIsStandard A := hA.standardComponentIsStandard
   have htCA : t ∈ A ⊓ centralizer (A : Set G) := by
-    rw [← CFSG.EvenSporadicStandard.map_center_eq_inf_centralizer]
+    rw [← center_map_subtype_eq_inf_centralizer]
     exact htZ
   refine ⟨t, htZ, ht2, htCA.2, htCA.1, ?_, ?_⟩
   · intro g hg
@@ -83,7 +86,7 @@ private theorem centralizer_eq_zpowers_of_standardComponentOddCore_eq_bot {G : T
 private theorem map_center_eq_zpowers_of_centralizer_eq_zpowers {G : Type} [Group G]
     {A : Subgroup G} {t : G} (hCGA : centralizer (A : Set G) = zpowers t) (htA : t ∈ A) :
     (center ↥A).map A.subtype = zpowers t := by
-  rw [CFSG.EvenSporadicStandard.map_center_eq_inf_centralizer, hCGA]
+  rw [center_map_subtype_eq_inf_centralizer, hCGA]
   exact inf_eq_right.2 (zpowers_le.2 htA)
 
 private theorem card_center_eq_two_of_even_of_map_center_eq_zpowers {G : Type} [Group G]

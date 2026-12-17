@@ -45,15 +45,12 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3Top
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Engine
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 import CFSG.Open.SplitBNPair
-import CFSG.Permutation.UnitaryThreeRecognition.Model
 import CFSG.Quasithin.Background.A3Structure314Defs
 import CFSG.Quasithin.Background.A3Structure319
 import CFSG.Quasithin.Background.C1PackS15212C
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.C2PushThree
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Cyclic
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F918H5
@@ -73,7 +70,6 @@ import CFSG.Quasithin.EmptyFaithful.S152Y19
 import CFSG.Quasithin.EmptyFaithful.S153E59A
 import CFSG.Quasithin.EmptyFaithful.T1515Der
 import CFSG.Quasithin.EmptyFaithful.T1531Final
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Recognition.ModelBridges
 import CFSG.Quasithin.Vol2.Ch10SecB4
 import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -106,6 +102,7 @@ import CFSG.RankThree.PartTwo.Sec4.Item47
 import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+import Certificates.Certificate7014
 
 public section
 
@@ -120,9 +117,6 @@ section Unitary
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.RankThree.PartTwo.KFacts
   CFSG.RankThree.PartOne.KCUnitaryModel
-
-private theorem d1_congr_apply {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (f : MulAut X)
-    (y : Y) : (MulAut.congr e f) y = e (f (e.symm y)) := rfl
 
 private noncomputable def d1_psuEquiv {E : Type} [Field E] {m : ℕ} (h : UnitaryFieldData 2 m E) :
     unitaryPSU h 3 ≃* LargeEvenProj (LargeEvenSUGroup (Fin 3) E (2 ^ m)) :=
@@ -144,7 +138,7 @@ private theorem d1_exists_psuConj_of_mem {E : Type} [Field E] {m : ℕ}
     simpa only [idGram, Units.val_one, Matrix.mul_one] using hmem
   refine ⟨⟨Matrix.GeneralLinearGroup.scalar (Fin 3) u * M, hA⟩, ?_⟩
   refine MulEquiv.ext fun z => QuotientGroup.induction_on z fun g => ?_
-  rw [d1_congr_apply]
+  rw [congr_apply']
   have hes : e.symm (QuotientGroup.mk g :
         CFSG.Open.StatedProj (CFSG.Open.StatedSU 3 (2 ^ m) E)) = (g : unitaryPSU h 3) := by
     have h1 : (QuotientGroup.mk g : CFSG.Open.StatedProj (CFSG.Open.StatedSU 3 (2 ^ m) E)) =
@@ -209,7 +203,7 @@ private theorem d1_exists_suConj {X : Type} [Group X] (hX : commutator X = ⊤)
       MulEquiv.symm_symm, hκ]
   have hconj : ∀ y, β.symm (psuConj h₀ A₀ (β y)) = psuConj hE A' y := by
     intro y
-    rw [hA₀, d1_congr_apply]
+    rw [hA₀, congr_apply']
     simp only [MulEquiv.symm_apply_apply]
   have key : α = MulAut.congr κ (suConj h₀ A₀) := by
     apply ggInducedAut_injective_of_perfect hX θ
@@ -217,9 +211,9 @@ private theorem d1_exists_suConj {X : Type} [Group X] (hX : commutator X = ⊤)
     obtain ⟨q, rfl⟩ := θ.surjective r
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
     obtain ⟨g, rfl⟩ := κ.surjective x
-    rw [hA'', ggInducedAut_apply, d1_congr_apply κ, MulEquiv.symm_apply_apply, ← hconj,
+    rw [hA'', ggInducedAut_apply, congr_apply' κ, MulEquiv.symm_apply_apply, ← hconj,
       ← hβs g, MulEquiv.apply_symm_apply, psuConj_mk, hβs, MulEquiv.apply_symm_apply]
-  rw [key, d1_congr_apply, MulEquiv.symm_apply_apply]
+  rw [key, congr_apply', MulEquiv.symm_apply_apply]
 
 end Unitary
 

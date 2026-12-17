@@ -24,6 +24,8 @@ import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -183,15 +185,11 @@ theorem ofP_inj {p q : ℕ} (hp : p < 2 ^ 36) (hq : q < 2 ^ 36) (h : B6.ofP p = 
   norm_num at hp hq h
   omega
 
-theorem ofP_id : B6.ofP 34630287489 = B6.id := by
-  unfold B6.ofP B6.id
-  norm_num [Nat.shiftRight_eq_div_pow]
-
 theorem compP_eq (p q : ℕ) : compP p q = appQ p (q % 64) + 64 * appQ p ((q >>> 6) % 64) +
     4096 * appQ p ((q >>> 12) % 64) + 262144 * appQ p ((q >>> 18) % 64) +
     16777216 * appQ p ((q >>> 24) % 64) + 1073741824 * appQ p ((q >>> 30) % 64) := by
   unfold compP
-  rw [land63, fldN_eq, fldN_eq, fldN_eq, fldN_eq, fldN_eq]
+  rw [land_63, fldN_eq, fldN_eq, fldN_eq, fldN_eq, fldN_eq]
   have h0 := appQ_lt p (q % 64)
   have h1 := appQ_lt p ((q >>> 6) % 64)
   have h2 := appQ_lt p ((q >>> 12) % 64)
@@ -263,8 +261,8 @@ theorem isInvP_eq {p : ℕ} (hp : p < 2 ^ 36) :
     (andB (Nat.beq (appQ p (fldN p 12)) 4) (andB (Nat.beq (appQ p (fldN p 18)) 8)
     (andB (Nat.beq (appQ p (fldN p 24)) 16) (andB (Nat.beq (appQ p (fldN p 30)) 32)
     (notB (Nat.beq p 34630287489))))))) = _
-  rw [land63, fldN_eq, fldN_eq, fldN_eq, fldN_eq, fldN_eq]
-  simp only [andB_eq, notB_eq]
+  rw [land_63, fldN_eq, fldN_eq, fldN_eq, fldN_eq, fldN_eq]
+  simp only [C7213.andB_eq, C7213.notB_eq]
   have e1 : (B6.ofP p).comp (B6.ofP p) = B6.id ↔ appQ p (p % 64) = 1 ∧
       appQ p ((p >>> 6) % 64) = 2 ∧ appQ p ((p >>> 12) % 64) = 4 ∧
       appQ p ((p >>> 18) % 64) = 8 ∧ appQ p ((p >>> 24) % 64) = 16 ∧
@@ -272,26 +270,12 @@ theorem isInvP_eq {p : ℕ} (hp : p < 2 ^ 36) :
     simp only [B6.comp, B6.id, B6.mk.injEq, appQ_eq]
     exact Iff.rfl
   have e2 : B6.ofP p = B6.id ↔ p = 34630287489 :=
-    ⟨fun h => ofP_inj hp (by norm_num) (h.trans ofP_id.symm), fun h => h ▸ ofP_id⟩
+    ⟨fun h => ofP_inj hp (by norm_num) (h.trans S1277ML.ofP_id.symm), fun h => h ▸ S1277ML.ofP_id⟩
   apply Bool.eq_iff_iff.2
   simp only [Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq, bne_iff_ne, ne_eq, Nat.beq_eq,
     nbeq_false]
   rw [e1, e2]
   tauto
-
-theorem allBelow_spec (f : ℕ → Bool) : ∀ n, allBelow f n = true → ∀ c < n, f c = true := by
-  intro n
-  induction n with
-  | zero => intro _ c hc; omega
-  | succ n ih =>
-    intro h c hc
-    change andB (f n) (allBelow f n) = true at h
-    cases hf : f n
-    · simp [andB, hf] at h
-    · have h' : allBelow f n = true := by simpa [andB, hf] using h
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hc with hc | rfl
-      · exact ih h' c hc
-      · exact hf
 
 theorem prmN_eq {T : ℕ} (hT : ∀ v < 64, fld T 3 v = oPts.idxOf (pn v) % 6) (p i : ℕ)
     (hi : i < 6) : prmN T p i = (permFn (B6.ofP p) ⟨i, hi⟩).val := by
@@ -368,19 +352,16 @@ theorem getD_map' {l : List ℕ} {k : ℕ} (f : ℕ → ℕ) (hk : k < l.length)
     (l.map f).getD k 0 = f (l.getD k 0) := by
   simp [List.getD_eq_getElem?_getD, hk]
 
-theorem getD_mem {l : List ℕ} {k : ℕ} (hk : k < l.length) : l.getD k 0 ∈ l := by
-  simp [List.getD_eq_getElem?_getD, hk]
-
 theorem iStep_spec (t : QT) (i : ℕ) (row : List ℕ) (h : iStep t i row = true) :
     pcN (fld t.fvN 64 i) * pcN (fld t.f4N 16 i) * 4 < 1024 ∧ ∀ j ∈ row,
       jStep t i (fld t.ipN 36 i) (fld t.fvN 64 i) (fld t.f4N 16 i) (fld t.cmN 136 i) row j =
         true := by
   unfold iStep at h
-  simp only [strictB_ml] at h
+  simp only [C7213.strictB_eq] at h
   change andB (Nat.blt (pcN (fld t.fvN 64 i) * pcN (fld t.f4N 16 i) * 4) 1024)
     (allL (jStep t i (fld t.ipN 36 i) (fld t.fvN 64 i) (fld t.f4N 16 i) (fld t.cmN 136 i) row)
       row) = true at h
-  rw [andB_eq, allL_eq, Bool.and_eq_true, Nat.blt_eq, List.all_eq_true] at h
+  rw [C7213.andB_eq, allL_eq, Bool.and_eq_true, Nat.blt_eq, List.all_eq_true] at h
   exact h
 
 theorem jStep_spec (t : QT) (i pi vi wi ci : ℕ) (row : List ℕ) (j : ℕ)
@@ -390,20 +371,20 @@ theorem jStep_spec (t : QT) (i pi vi wi ci : ℕ) (row : List ℕ) (j : ℕ)
         kStep t i j (ptQ t i j) pi (fld t.ipN 36 j) (fld t.ipN 36 (ptQ t i j))
           (vi &&& fld t.fvN 64 j) (wi &&& fld t.f4N 16 j) (ci &&& fld t.cmN 136 j) k = true := by
   unfold jStep at h
-  simp only [strictB_ml] at h
+  simp only [C7213.strictB_eq] at h
   change orB (Nat.beq (fld t.ipN 36 j) pi) (andB (Nat.blt (ptQ t i j) t.n)
     (andB (Nat.blt (pcN (vi &&& fld t.fvN 64 j) * pcN (wi &&& fld t.f4N 16 j) * 16) 1024)
     (allL (fun k => orB (notB (bitN (ci &&& fld t.cmN 136 j) k))
       (kStep t i j (ptQ t i j) pi (fld t.ipN 36 j) (fld t.ipN 36 (ptQ t i j))
         (vi &&& fld t.fvN 64 j) (wi &&& fld t.f4N 16 j) (ci &&& fld t.cmN 136 j) k)) row))) =
     true at h
-  simp only [orB_eq, andB_eq, allL_eq, Bool.or_eq_true, Bool.and_eq_true, Nat.blt_eq,
+  simp only [C7213.orB_eq, C7213.andB_eq, allL_eq, Bool.or_eq_true, Bool.and_eq_true, Nat.blt_eq,
     List.all_eq_true, Nat.beq_eq] at h
   rcases h with h | ⟨h1, h2, h3⟩
   · exact absurd h hne
   · refine ⟨h1, h2, fun k hk hb => ?_⟩
     have := h3 k hk
-    rw [notB_eq, bitN_eq, hb, Bool.not_true] at this
+    rw [C7213.notB_eq, bitN_eq, hb, Bool.not_true] at this
     rcases this with h | h
     · exact absurd h (by decide)
     · exact h
@@ -417,14 +398,14 @@ theorem kStep_spec (t : QT) (i j kij pi pj pij vij wij cij k : ℕ)
         1 <<< ptQ t i k ||| 1 <<< ptQ t j k ||| 1 <<< ptQ t kij k) =
         (cij &&& fld t.cmN 136 k) := by
   unfold kStep at h
-  simp only [strictB_ml] at h
+  simp only [C7213.strictB_eq] at h
   change orB (Nat.beq (fld t.ipN 36 k) pi) (orB (Nat.beq (fld t.ipN 36 k) pj)
     (orB (Nat.beq (fld t.ipN 36 k) pij) (orB (Nat.beq (fld t.ipN 36 k) 34630287489)
     (andB (Nat.blt (pcN (vij &&& fld t.fvN 64 k) * pcN (wij &&& fld t.f4N 16 k) * 64) 1024)
     (Nat.beq ((cij &&& fld t.cmN 136 k) &&& (1 <<< i ||| 1 <<< j ||| 1 <<< kij ||| 1 <<< k |||
         1 <<< ptQ t i k ||| 1 <<< ptQ t j k ||| 1 <<< ptQ t kij k))
         (cij &&& fld t.cmN 136 k)))))) = true at h
-  simp only [orB_eq, andB_eq, Bool.or_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  simp only [C7213.orB_eq, C7213.andB_eq, Bool.or_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   rcases h with h | h | h | h | h
   · exact absurd h h1
   · exact absurd h h2
@@ -437,7 +418,7 @@ theorem allRows_spec (t : QT) : ∀ (R : List (List ℕ)) (i : ℕ), allRows t R
   | [], _, _, k, hk => absurd hk (by simp)
   | row :: R, i, h, k, hk => by
     change andB (iStep t i row) (allRows t R (i + 1)) = true at h
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [C7213.andB_eq, Bool.and_eq_true] at h
     cases k with
     | zero => simpa using h.1
     | succ k =>
@@ -513,12 +494,8 @@ theorem allBelow_of (f : ℕ → Bool) : ∀ n, (∀ c < n, f c = true) → allB
   | 0, _ => rfl
   | n + 1, h => by
     change andB (f n) (allBelow f n) = true
-    rw [andB_eq, h n (by omega), allBelow_of f n (fun c hc => h c (by omega))]
+    rw [C7213.andB_eq, h n (by omega), allBelow_of f n (fun c hc => h c (by omega))]
     rfl
-
-theorem id_app (v : ℕ) (hv : v < 64) : B6.id.app v = v := by
-  revert v
-  decide
 
 theorem id_comp_ofP (p : ℕ) : B6.id.comp (B6.ofP p) = B6.ofP p := by
   have h : ∀ x, B6.id.app (x % 64) = x % 64 := fun x => id_app _ (Nat.mod_lt _ (by norm_num))
@@ -656,7 +633,7 @@ theorem tab_sound (T : ℕ) (hT : ∀ v < 64, fld T 3 v = oPts.idxOf (pn v) % 6)
         rw [fI k hk, fI _ hkij, hPij]
         intro e
         exact hs4 (by rw [e, ofP_compP]))
-      (by rw [fI k hk]; intro e; exact hs1 (by rw [e, ofP_id]))
+      (by rw [fI k hk]; intro e; exact hs1 (by rw [e, S1277ML.ofP_id]))
     exact ⟨hkij, this⟩
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro a ha
@@ -738,7 +715,7 @@ theorem qChk_sound (T : ℕ) (Q : List ℕ) (hN : nm6 = Q.map B6.ofP)
       a.comp c = c.comp a → b.comp c = c.comp b → c ∉ span2 a b → ∀ d ∈ invs6,
         a.comp d = d.comp a → b.comp d = d.comp b → c.comp d = d.comp c → d ∈ span3 a b c) := by
   unfold qChk at h
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [C7213.andB_eq, C7213.andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨hk, hl, hq⟩ := h
   rw [filtL_eq] at hl hq
   change Nat.ble (List.length (Q.filter isInvP)) 136 = true at hl
@@ -749,7 +726,7 @@ theorem qChk_sound (T : ℕ) (Q : List ℕ) (hN : nm6 = Q.map B6.ofP)
     intro p hp
     have := hk p hp
     change andB (Nat.blt p 68719476736) (orB (notB (fix6 T p)) (memZ p)) = true at this
-    rw [andB_eq, orB_eq, notB_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq,
+    rw [C7213.andB_eq, C7213.orB_eq, C7213.notB_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq,
       Bool.not_eq_true'] at this
     exact ⟨by norm_num; exact this.1, this.2⟩
   have hb : ∀ p ∈ Q, p < 2 ^ 36 := fun p hp => (hK p hp).1
@@ -767,7 +744,7 @@ theorem qChk_sound (T : ℕ) (Q : List ℕ) (hN : nm6 = Q.map B6.ofP)
       exact absurd h6 (by decide)
     · change orB (Nat.beq p 34630287489) (orB (Nat.beq p 52079657154)
         (Nat.beq p 17986273347)) = true at hz
-      simp only [orB_eq, Bool.or_eq_true, Nat.beq_eq] at hz
+      simp only [C7213.orB_eq, Bool.or_eq_true, Nat.beq_eq] at hz
       have ez : zs6 = [B6.ofP 34630287489, B6.ofP 52079657154, B6.ofP 17986273347] := rfl
       rw [ez]
       rcases hz with rfl | rfl | rfl <;> simp
@@ -781,7 +758,7 @@ theorem qChk_sound (T : ℕ) (Q : List ℕ) (hN : nm6 = Q.map B6.ofP)
         (rowsOf (packL 136 ((Q.filter isInvP).map fun p => posMask (commP p) (Q.filter isInvP)))
           (Q.filter isInvP).length) 0 = true := by
       unfold qChkI qTab at hq
-      simp only [strictB_ml, andB_eq, Bool.and_eq_true] at hq
+      simp only [C7213.strictB_eq, C7213.andB_eq, Bool.and_eq_true] at hq
       exact hq.2
     exact tab_sound T hT _ hl hIb _ rfl rfl rfl rfl rfl rfl hR
 

@@ -1,8 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1Ln
-public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1BT
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55E1Types
+public import CFSG.Milestones.CL_LIT_Borel_Tits_local_parabolic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -18,7 +19,7 @@ theorem e1_l3 : E1Type FL3d := by
   have : CharP F r := by
     have := Fintype.ofFinite F
     exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hcard])
-  have hBT : LieType.BorelTits.Holds Y r := holds_of_lieModel hL (by decide)
+  have hBT : LieType.BorelTits.Holds Y r := LieType.BorelTits.holds_of_lieModel hL (by decide)
   have hBT' : LieType.BorelTits.Holds (LinearFlag.projectiveSL 3 F) r :=
     LieType.BorelTits.Holds.of_mulEquiv e hBT
   exact E1Core.of_mulEquiv e (e1Core_projectiveSL (by norm_num) hBT') b hb1 hbr hHH E hE hinv

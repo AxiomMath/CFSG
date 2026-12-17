@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3BRg
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84G3BAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,7 +19,7 @@ theorem sec8t84g3b_norm_image {B : Type} [Group B] [Finite B] (π : ↥Y →* B)
     (hy : y ∈ Y) (hV : ∀ v ∈ V, y * v * y⁻¹ ∈ V) (hF : ∀ f ∈ F, y * f * y⁻¹ ∈ F) :
     π ⟨y, hy⟩ ∈ normalizer ((((V.subgroupOf Y).map π ⊔ (F.subgroupOf Y).map π : Subgroup B)) :
       Set B) := by
-  refine sec8t84g3b_mem_normalizer_of_conj (sec8t84g3b_conj_sup (fun a ha => ?_)
+  refine mem_normalizer_of_forall_conj_mem (conj_mem_sup_of_conj_mem (fun a ha => ?_)
     (fun a ha => ?_))
   · obtain ⟨v', hv', rfl⟩ := Subgroup.mem_map.mp ha
     refine Subgroup.mem_sup_left (Subgroup.mem_map.mpr ⟨⟨y, hy⟩ * v' * ⟨y, hy⟩⁻¹, ?_, ?_⟩)
@@ -85,9 +88,9 @@ theorem sec8t84g3b_range_gen (S : Sec8T84G3BSide G E E0 Y Y' V V' F F' P H) {B :
   have hnorm : (y0 : G) ∈ normalizer ((E0 ⊔ oddCoreIn (normalizer (E : Set G)) : Subgroup G) :
       Set G) := by
     rw [S.E0_eq]
-    refine sec8t84g3b_mem_normalizer_of_conj (sec8t84g3b_conj_sup (fun x hx => ?_)
+    refine mem_normalizer_of_forall_conj_mem (conj_mem_sup_of_conj_mem (fun x hx => ?_)
       (fun x hx => ?_))
-    · refine sec8t84g3b_conj_sup (fun f hf => ?_) (fun f' hf' => ?_) x hx
+    · refine conj_mem_sup_of_conj_mem (fun f hf => ?_) (fun f' hf' => ?_) x hx
       · have hfY : f ∈ Y := S.F_le_Y hf
         have h1 : π ⟨f, hfY⟩ ∈ (F.subgroupOf Y).map π :=
           Subgroup.mem_map_of_mem π (x := ⟨f, hfY⟩) hf

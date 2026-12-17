@@ -48,21 +48,6 @@ theorem fiMkW_fiRhoT : fiMkW fiRhoT = tGriess := Subtype.ext wordLin_fiRhoT
 theorem fiAlpha_mul_fiBeta : fiAlpha * fiBeta = fiMkW fiWAB :=
   (fiMkW_append fiWBeta fiWAlpha).symm
 
-theorem fi_isConj_of_dihedral {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (h3 : (a * b) ^ 3 = 1) : IsConj a b := by
-  refine isConj_iff.2 ⟨a * b, ?_⟩
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h6 : a * b * a * b * a * b = 1 := by simpa [pow_succ, mul_assoc] using h3
-  have h5 : a * b * a * b * a = b := by
-    have : a * b * a * b * a * b = 1 := h6
-    rw [mul_eq_one_iff_eq_inv, hb'] at this
-    exact this
-  calc a * b * a * (a * b)⁻¹ = a * b * a * b * a := by
-        rw [mul_inv_rev, hb', ha']
-        simp only [mul_assoc]
-    _ = b := h5
-
 theorem fiMkW_mem_cent_xGriess {w : List Native.Gen} (hw : w.all fiNotTau = true) :
     fiMkW w ∈ cent xGriess := by
   have h := wordLin_mem_Gvis w fun g hg => fiNotTau_spec (List.all_eq_true.1 hw g hg)

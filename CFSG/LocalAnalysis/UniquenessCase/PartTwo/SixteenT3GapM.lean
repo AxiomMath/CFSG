@@ -25,7 +25,7 @@ theorem s16t_gapMGtOne_of_three (D : Data G) (h1217 : R1217 D) (h153 : R15_3Smal
     exact le_bot_iff.mp
       ((barSub_mono ⊥ V hV hc.setting.hyp151.le).trans (le_of_eq hbot))
   have hne : mBar D.M ⊥ V hV ≠ 0 :=
-    r1613g_mParam_ne_zero (s15_Infra_vtil_sq_eq_one ⊥ V hV) hMne
+    r1613g_mParam_ne_zero (s15_LP_vtil_sq_eq_one ⊥ V hV) hMne
   have hm1 : mBar D.M ⊥ V hV = 1 := by omega
   rcases sixteen_one D h1217 h153 hc.setting.hyp151 hc.setting.hyp16.small hV hc.ne_bot hm1 with
     h1 | h2 | h3

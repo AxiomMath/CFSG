@@ -32,7 +32,7 @@ theorem ggStepTwoToralWitnessSmallOn_of_frame (hF : GGExcKGToralFrame) {t : Stat
     GGStepTwoToralWitnessSmallOn t :=
   ggStepTwoToralWitnessSmallOn_of_frameSpec hF ggExcRegimeInput_holds
     (StepTwoToralCert.certAll_of_specs Certificates.certificate946001
-      Certificates.certificate946002 Certificates.certificate946003
+      Certificates.certificate946002 CertificateChecks.Batch946003.check_0
       Certificates.certificate946004) ht
 
 theorem ggStepTwoToralExcRest_of_frame (hF : GGExcKGToralFrame) : GGStepTwoToralExcRest :=

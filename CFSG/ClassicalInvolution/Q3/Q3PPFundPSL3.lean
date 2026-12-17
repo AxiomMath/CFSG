@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3PPFundAbs
 public import CFSG.ClassicalInvolution.Q3.Q3PPFundGam
 public import CFSG.ClassicalInvolution.Q3.Q3TSetup
 public import CFSG.LocalAnalysis.ComponentInitial.LinearModelOuterTwoPart
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,10 +16,6 @@ open CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution CFSG.ClassicalInvolution.
   CFSG.ClassicalInvolution.Models CFSG.ClassicalInvolution.Q3 CFSG.ClassicalInvolution.Q3.Q3NM
   CFSG.ClassicalInvolution.Balance
 open scoped MatrixGroups
-
-theorem natCard_gf3 : Nat.card (GaloisField 3 1) = 3 := by
-  rw [GaloisField.card 3 1 (by norm_num)]
-  norm_num
 
 section SL3
 
@@ -69,7 +66,7 @@ theorem eq_one_or_conj_of_fixes_conjSub [Finite F] (hF : Nat.card F = 3) (hout :
 end SL3
 
 theorem outOne_sl3_gf3 : OutOne SL(3, GaloisField 3 1) := by
-  have hF : Nat.card (GaloisField 3 1) = 3 := natCard_gf3
+  have hF : Nat.card (GaloisField 3 1) = 3 := Q3Z.natCard_galoisField_three
   have hZ := center_sl3_eq_bot hF
   have hinj : Function.Injective
       (QuotientGroup.mk' (Subgroup.center SL(3, GaloisField 3 1))) := by
@@ -100,12 +97,12 @@ theorem oddCoreIn_fixed_eq_bot_of_model {t : StatedLieTag} {n : ℕ} (hFT : IsFu
   · rw [fixedSubgroup_one_eq_top]
     exact oddCoreIn_top_eq_bot_of_isQuasisimple hKq
       (modelFiniteCenterTwoGroup3 t n Nat.prime_three hFT hadm).2 hinv
-  · rw [fixedSubgroup_conj_eq]
+  · rw [Q3NM.fixedSubgroup_conj]
     exact modelOddCentralizerFree3_proved t n Nat.prime_three hFT hadm _ (MonoidHom.id _)
       Function.surjective_id (by simp) s hs
 
 theorem fixedOddFreeFund_psl3 : FixedOddFreeFund (CompData.model .PSL 3) := by
-  have hF : Nat.card (GaloisField 3 1) = 3 := natCard_gf3
+  have hF : Nat.card (GaloisField 3 1) = 3 := Q3Z.natCard_galoisField_three
   have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_of_odd_natCard (by rw [hF]; decide)
   have hadm : StatedLieAdmissible .PSL 3 3 1 :=
     ⟨Nat.prime_three, le_rfl, by norm_num, by decide, by decide⟩

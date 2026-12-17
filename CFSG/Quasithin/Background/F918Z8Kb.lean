@@ -128,7 +128,7 @@ theorem d321k_add_copy [Finite Q] (hQ : ∀ q : Q, q ^ 2 = 1) {Λ A : Subgroup �
     exact congrArg _ (Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv)
   have hmapP' : P'.map (QuotMod.mk P hP) = S := by
     rw [hP', Subgroup.map_comap_eq_self_of_surjective (QuotMod.mk_surjective P hP)]
-  have h1 := B1More.card_map_mul_card_inf_ker P' (QuotMod.mk P hP)
+  have h1 := S143.card_map_mul_card_inf_ker_of_hom P' (QuotMod.mk P hP)
   rw [QuotMod.ker_mk, hmapP', inf_eq_right.2 hPP'] at h1
   have hmul : ∀ {a b : ℕ}, a ≠ 0 → b ≠ 0 →
       padicValNat 2 (a * b) = padicValNat 2 a + padicValNat 2 b := fun ha hb => by
@@ -144,7 +144,7 @@ theorem d321k_add_copy [Finite Q] (hQ : ∀ q : Q, q ^ 2 = 1) {Λ A : Subgroup �
     change (b : Γ) • x = x at hb
     change (b : Γ) • (QuotMod.mk P hP x) = QuotMod.mk P hP x
     rw [quotMod_smul_mk, hb]
-  have h2 := B1More.card_map_mul_card_inf_ker (P' ⊓ F) (QuotMod.mk P hP)
+  have h2 := S143.card_map_mul_card_inf_ker_of_hom (P' ⊓ F) (QuotMod.mk P hP)
   rw [QuotMod.ker_mk] at h2
   have hPF : (P' ⊓ F) ⊓ P = P ⊓ F := by
     ext x
@@ -305,8 +305,8 @@ theorem loc_A_data (h : LocCfg Γ Λ S V) {A : Subgroup (MulAut Y)}
   have hAΓ : A ≤ Γ := hA2.1
   have hgn : ∀ a ∈ Γ, ∀ y ∈ Λ, a * y * a⁻¹ ∈ Λ := fun a ha y hy =>
     (Subgroup.mem_normalizer_iff.1 (h.std.hyp.Mp_normal ha) y).1 hy
-  have hLs : Λ ≤ stabSub V := le_stabSub_of_forall_mem (loc_irr_data h).1
-  have hAs : A ≤ stabSub V := le_stabSub_of_forall_mem fun a ha => loc_S_inv h a (hAS ha)
+  have hLs : Λ ≤ stabSub V := RonanD34.leStab_of_inv (loc_irr_data h).1
+  have hAs : A ≤ stabSub V := RonanD34.leStab_of_inv fun a ha => loc_S_inv h a (hAS ha)
   have hfaith := loc_faithful h
   have hAc : A ⊓ centSub V = ⊥ := by
     refine (Subgroup.eq_bot_iff_forall _).2 fun a ha => ?_
@@ -409,8 +409,8 @@ theorem d321k_iso_conj_of_out_two (h : LocCfg Γ Λ S V) (hZ : Subgroup.center �
     ∀ g ∈ Γ, XMod.Iso ↥Λ (V.map g.toMonoidHom) V := by
   intro g hg
   obtain ⟨c, hcΓ, hcc, x, hx, rfl⟩ := loc_mul_cent h hZ hAut g hg
-  have hLs : Λ ≤ stabSub V := le_stabSub_of_forall_mem (loc_irr_data h).1
-  have hSs : S ≤ stabSub V := le_stabSub_of_forall_mem (loc_S_inv h)
+  have hLs : Λ ≤ stabSub V := RonanD34.leStab_of_inv (loc_irr_data h).1
+  have hSs : S ≤ stabSub V := RonanD34.leStab_of_inv (loc_S_inv h)
   have hxs : x ∈ stabSub V := (sup_le hLs hSs) hx
   have hmap : V.map (c * x).toMonoidHom = V.map c.toMonoidHom := by
     have h1 : (c * x).toMonoidHom = c.toMonoidHom.comp x.toMonoidHom := rfl

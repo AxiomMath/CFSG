@@ -2,7 +2,6 @@ module
 
 public import CFSG.LieType.SeitzGeneration.HyperAnisoBlocks
 public import CFSG.LieType.SeitzGeneration.UnitaryNonsplit
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 

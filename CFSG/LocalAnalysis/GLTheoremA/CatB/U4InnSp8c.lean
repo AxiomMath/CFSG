@@ -5,6 +5,8 @@ public import CFSG.LargeExtraspecial.PSL10USimple
 public import CFSG.ClassicalGroups.Symplectic.Simple
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCyclicKernel
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U4InnAPI
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -121,27 +123,6 @@ theorem pPrimeCore_of_unitary_four (hsymm : Hf.IsSymm) (hsep : Hf.SeparatingLeft
 end Unitary
 
 
-theorem card_sp_one : Nat.card (StatedSp 1 (ZMod 2)) = 6 := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, Nat.card_zmod]
-  decide
-
-theorem card_sp_two : Nat.card (StatedSp 2 (ZMod 2)) = 720 := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, Nat.card_zmod,
-    show Finset.Icc 1 2 = {1, 2} by decide, Finset.prod_pair (by norm_num)]
-  norm_num
-
-theorem card_sp_three : Nat.card (StatedSp 3 (ZMod 2)) = 1451520 := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp, Nat.card_zmod,
-    show Finset.Icc 1 3 = {1, 2, 3} by decide, Finset.prod_insert (by norm_num),
-    Finset.prod_pair (by norm_num)]
-  norm_num
-
-theorem isSimpleGroup_sp_three : IsSimpleGroup (StatedSp 3 (ZMod 2)) := by
-  have : IsSimpleGroup (StatedProj (StatedSp 3 (ZMod 2))) :=
-    CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp (ZMod 2) 3 (by norm_num)
-      (Or.inr (Or.inr ⟨Nat.card_zmod 2, le_rfl⟩))
-  exact CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.projEquiv.isSimpleGroup
-
 theorem not_comm_of_simple_of_card {T : Type*} [Group T] [IsSimpleGroup T]
     (h : ¬ (Nat.card T).Prime) : ¬ ∀ a b : T, a * b = b * a := by
   intro hcomm
@@ -184,7 +165,7 @@ theorem pPrimeCore_centralizer_sp8 {s : StatedSp 4 (ZMod 2)} (hs3 : s ^ 3 = 1) (
     · rw [hC] at hx
       exact conj_mem_of_mem_sup hc.commute hx hk
     · rw [hC] at hg
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc.commute hg
+      obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc.commute hg
       have ha1 : a = 1 := by
         have hmem : (⟨a, ha⟩ : ↥A₀) ∈ Subgroup.center ↥A₀ := by
           rw [Subgroup.mem_center_iff]

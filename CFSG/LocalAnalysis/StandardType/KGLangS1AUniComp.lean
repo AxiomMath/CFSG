@@ -41,12 +41,12 @@ import CFSG.Quasithin.EmptyFaithful.S1421Defs
 import CFSG.Quasithin.EmptyFaithful.S142Statements
 import CFSG.Quasithin.H13.A5S1326
 import CFSG.Quasithin.H13.A5Top
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 import CFSG.Quasithin.Vol2.Ch11StatementsB
 import CFSG.Quasithin.Vol2.Ch11StatementsC
 import Certificates.Kernel.J4Count.FixCE
+import Certificates.Certificate7014
 
 public section
 
@@ -55,11 +55,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 
-private theorem kgLangS1AUniCompAux_normalizerMonoidHom_coe {G : Type*} [Group G] {H : Subgroup G}
-    (A : Subgroup.normalizer (H : Set G)) (h : H) :
-    ((H.normalizerMonoidHom A h : H) : G) = (A : G) * h * (A : G)⁻¹ :=
-  rfl
-
 private noncomputable def kgLangS1AUniCompAux_inclusion {d n p : ℕ} {F : Type} [Field F]
     [Finite F] (hF : Nat.card F = (2 ^ n) ^ 2) (hn : 1 ≤ n) (hp : p.Prime) (hp2 : p ≠ 2)
     {σ : F ≃+* F} (hσ : orderOf σ = p) :
@@ -67,7 +62,7 @@ private noncomputable def kgLangS1AUniCompAux_inclusion {d n p : ℕ} {F : Type}
       ↥(LargeEvenSUGroup (Fin d) F (2 ^ n)) where
   toFun A := ⟨Matrix.GeneralLinearGroup.map (semilinearFixedSubfield σ).subtype A.1, by
     have hσOdd : Odd (orderOf σ) := by rw [hσ]; exact hp.odd_of_ne_two hp2
-    have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq
+    have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow'
       (f := 2 * n) (by rw [hF, ← pow_mul, mul_comm])
     have hAsu : A.1 ∈ LargeEvenSUGroup (Fin d)
         (CFSG.LocalAnalysis.GLTheoremA.FQ.fixF σ) (2 ^ (n / orderOf σ)) := by
@@ -106,7 +101,7 @@ private theorem kgLangS1AUniCompAux_fixSubgroup_eq_range {d n p : ℕ} {F : Type
       (kgLangS1AUniCompAux_inclusion (d := d) hF hn hp hp2 hσ).range := by
   classical
   have hσOdd : Odd (orderOf σ) := by rw [hσ]; exact hp.odd_of_ne_two hp2
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow'
     (f := 2 * n) (by rw [hF, ← pow_mul, mul_comm])
   ext x
   rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup, MonoidHom.mem_range]
@@ -235,7 +230,7 @@ theorem kgLangS1A_uni_component {d n p : ℕ} {F : Type} [Field F] [Finite F]
   have hF₀ : Nat.card F₀ = (2 ^ (n / p)) ^ 2 :=
     (kgLangTorA_card_fixed_unitary hn hp hp2 hF hσ).2
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP F₀ 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq
+  have : CharP F₀ 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow'
     (f := 2 * (n / p)) (by rw [hF₀, ← pow_mul, mul_comm])
   have hSU := CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card
     (F := F₀) (p := 2) (f := n / p) hF₀ hd

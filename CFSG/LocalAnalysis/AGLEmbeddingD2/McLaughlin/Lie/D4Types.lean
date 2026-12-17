@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Lie.D4Levi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -60,33 +61,6 @@ theorem mem_of_map_conj_le {p : ℕ} [Fact p.Prime] {B A : Subgroup G} (hBA : B 
     have := A.mul_mem (A.inv_mem a.2) hga
     simpa using this
   simpa using A.inv_mem this
-
-omit [Finite G] in
-theorem map_conj_eq_self {A : Subgroup G} {g : G} (hg : g ∈ A) :
-    A.map (MulAut.conj g).toMonoidHom = A := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact A.mul_mem (A.mul_mem hg hx) (A.inv_mem hg)
-  · intro x hx
-    refine ⟨g⁻¹ * x * g, A.mul_mem (A.mul_mem (A.inv_mem hg) hx) hg, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
-omit [Finite G] in
-theorem map_one_mulAut (A : Subgroup G) : A.map (1 : MulAut G).toMonoidHom = A := by
-  have e : (1 : MulAut G).toMonoidHom = MonoidHom.id G := by
-    ext x
-    rfl
-  rw [e, Subgroup.map_id]
-
-omit [Finite G] in
-theorem map_conj_map_conj (A : Subgroup G) (g h : G) :
-    (A.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      A.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 end Sylow
 
@@ -207,10 +181,10 @@ theorem eq_of_map_conj_par {J J' : Set (Fin 4)} (k : spinGroup (quadPlus 4 F))
   have hB : (borel4 F).map (MulAut.conj k⁻¹).toMonoidHom ≤ par F J := by
     have h1 : borel4 F ≤ (par F J).map (MulAut.conj k).toMonoidHom := h ▸ borel4_le_par J'
     have h2 := Subgroup.map_mono (f := (MulAut.conj k⁻¹).toMonoidHom) h1
-    rwa [map_conj_map_conj, inv_mul_cancel, MulAut.conj.map_one, map_one_mulAut] at h2
+    rwa [szz_map_conj_mul, inv_mul_cancel, MulAut.conj.map_one, LieType.Chevalley.map_mulAut_one] at h2
   have hk : k ∈ par F J := mem_of_map_conj_le (borel4_le_par J) (borel4_isPGroup hF)
     (not_dvd_index_borel4 hF) ((normalizer_borel4_le hF).trans (borel4_le_par J)) hB
-  rw [map_conj_eq_self hk] at h
+  rw [map_conj_self_of_mem hk] at h
   exact par_injective hF h
 
 end Par
@@ -245,7 +219,7 @@ theorem IsTypeMap.mul {β β' : MulAut (spinGroup (quadPlus 4 F))} {σ σ' : Equ
   obtain ⟨k, hk⟩ := h (σ' '' J)
   refine ⟨β k' * k, ?_⟩
   have e : (β * β').toMonoidHom = β.toMonoidHom.comp β'.toMonoidHom := rfl
-  rw [e, ← Subgroup.map_map, hk', map_map_conj, hk, map_conj_map_conj, Equiv.Perm.coe_mul,
+  rw [e, ← Subgroup.map_map, hk', map_map_conj, hk, szz_map_conj_mul, Equiv.Perm.coe_mul,
     Set.image_comp]
 
 theorem IsTypeMap.inv {β : MulAut (spinGroup (quadPlus 4 F))} {σ : Equiv.Perm (Fin 4)}
@@ -264,7 +238,7 @@ theorem IsTypeMap.inv {β : MulAut (spinGroup (quadPlus 4 F))} {σ : Equiv.Perm 
     ext x
     simp
   rw [e, map_map_conj] at h1
-  rw [h1, map_conj_map_conj, inv_mul_cancel, MulAut.conj.map_one, map_one_mulAut]
+  rw [h1, szz_map_conj_mul, inv_mul_cancel, MulAut.conj.map_one, LieType.Chevalley.map_mulAut_one]
 
 variable [Finite F] [CharP F 2] (hF : Nat.card F = 2)
 include hF
@@ -277,7 +251,7 @@ theorem IsTypeMap.unique {β : MulAut (spinGroup (quadPlus 4 F))} {σ σ' : Equi
   rw [hk', Set.image_singleton] at hk
   rw [Set.image_singleton] at hk
   have h1 := congrArg (fun A : Subgroup _ => A.map (MulAut.conj k⁻¹).toMonoidHom) hk
-  simp only [map_conj_map_conj, inv_mul_cancel, MulAut.conj.map_one, map_one_mulAut] at h1
+  simp only [szz_map_conj_mul, inv_mul_cancel, MulAut.conj.map_one, LieType.Chevalley.map_mulAut_one] at h1
   have := eq_of_map_conj_par hF (k⁻¹ * k') h1
   rw [Set.singleton_eq_singleton_iff] at this
   rw [this]

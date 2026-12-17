@@ -5,6 +5,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.SolvableDimensio
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.Induction
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.ConjugateRep
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.RepEquiv
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 namespace CFSG
 end CFSG
@@ -48,7 +49,7 @@ theorem isaacs_6_34_inertia
       Theory.Character.characterClassFunction phi
     let tau : Representation ℂ N ℂ := Representation.trivial ℂ N ℂ
     have htau : Representation.IsIrreducible tau :=
-      Theory.Character.trivial_complex_irreducible
+      trivial_complex_irreducible
     let : Representation.IsIrreducible tau := htau
     let e := Classical.choice hequiv
     have hchiIrr : Theory.Character.IsIrreducibleConjCharacter chi :=
@@ -64,7 +65,7 @@ theorem isaacs_6_34_inertia
       have hcard : ¬ ringChar ℂ ∣ Nat.card N := by
         rw [show ringChar ℂ = 0 from ringChar.eq_zero, zero_dvd_iff]
         exact Nat.ne_of_gt Nat.card_pos
-      rcases Theory.Character.equiv_of_irreducible_char_eq
+      rcases equiv_of_irreducible_char_eq
           (ρ := tau) (σ := phi) hcard (by
             funext x
             have hx := congrFun (show
@@ -242,7 +243,7 @@ public theorem isaacs_theorem_6_34
       have hn' := htopKer (show (⟨n, hn⟩ : N) ∈ (⊤ : Subgroup N) by trivial)
       simpa [chiN] using hn'
     obtain ⟨m, hmSimple, hmNontrivial⟩ :=
-      @exists_simple_submodule_not_le_ker_of_semisimple
+      @exists_simple_submodule_nontrivial_of_not_le_ker
         N inferInstance ℂ inferInstance W inferInstance inferInstance chiN hcr
         (⊤ : Subgroup N) htop
     let M : Subrepresentation chiN := Subrepresentation.ofSubmodule' m

@@ -6,6 +6,10 @@ public import CFSG.Assembly.LargeEvenGLABridge
 public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniComp
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.Algebra.Group.Pi.Lemmas
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -33,7 +37,7 @@ theorem statedSU_qs_or_solv {a Q : ℕ} {M : Type} [Field M] [Finite M] (hK : Na
   rcases Nat.lt_or_ge a 2 with ha | ha
   · left
     have : Subsingleton ↥(StatedSU a (p ^ k) M) := by
-      have := hct_subsingleton_statedSL_of_le_one (K := M) (d := a) (by omega)
+      have := UniquenessCase.PartTwo.s16h_subsingleton_statedSL_of_le_one (K := M) (n := a) (by omega)
       refine ⟨fun x y => ?_⟩
       have h := Subsingleton.elim (α := ↥(StatedSL a M))
         ⟨x.1, statedSU_le_statedSL a (p ^ k) M x.2⟩ ⟨y.1, statedSU_le_statedSL a (p ^ k) M y.2⟩
@@ -58,11 +62,11 @@ theorem statedSU_qs_or_solv {a Q : ℕ} {M : Type} [Field M] [Finite M] (hK : Na
       have hQ : p ^ k = 2 ∨ p ^ k = 3 := by omega
       rcases hQ with h | h
       · have hs : Group.IsSolvable ↥(StatedSU 2 (p ^ k) M) :=
-          hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 1) (b := 1) Nat.prime_two
+          SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 1) (b := 1) Nat.prime_two
             Nat.prime_three (by norm_num) (by rw [hcard, h]; norm_num)
         exact hs
       · have hs : Group.IsSolvable ↥(StatedSU 2 (p ^ k) M) :=
-          hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 3) (b := 1) Nat.prime_two
+          SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 1) Nat.prime_two
             Nat.prime_three (by norm_num) (by rw [hcard, h]; norm_num)
         exact hs
     · right
@@ -88,7 +92,7 @@ theorem statedSU_qs_or_solv {a Q : ℕ} {M : Type} [Field M] [Finite M] (hK : Na
         rw [h2]
         simpa using hcard
       have hs : Group.IsSolvable ↥(StatedSU 3 (p ^ k) M) :=
-        hct_isSolvable_of_natCard_eq (p := 2) (q := 3) (a := 3) (b := 3) Nat.prime_two
+        SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 3) Nat.prime_two
           Nat.prime_three (by norm_num) (by rw [hcard']; norm_num)
       exact hs
     · right
@@ -107,52 +111,12 @@ theorem sl_block_qs_or_solv {b : ℕ} {M : Type} [Field M] [Finite M] {t : ℕ} 
     Group.IsSolvable ↥(StatedSL b M) ∨ CFSG.Open.IsQuasisimple ↥(StatedSL b M) := by
   rcases Nat.lt_or_ge b 2 with hb | hb
   · left
-    have := hct_subsingleton_statedSL_of_le_one (K := M) (d := b) (by omega)
+    have := UniquenessCase.PartTwo.s16h_subsingleton_statedSL_of_le_one (K := M) (n := b) (by omega)
     infer_instance
   · right
     have h2 : Nat.card M ≠ 2 := by rw [ht]; exact (sq_ne_two_three t).1
     have h3 : Nat.card M ≠ 3 := by rw [ht]; exact (sq_ne_two_three t).2
     exact hct_isQuasisimple_statedSL M hb (Or.inr h2) (Or.inr h3)
-
-theorem uni_mulSingle_inj {ι : Type} [DecidableEq ι] {H : ι → Type} [∀ i, Group (H i)] (i : ι) :
-    Function.Injective (MonoidHom.mulSingle H i) := by
-  intro a b hab
-  have := congrFun hab i
-  simpa [MonoidHom.mulSingle_apply] using this
-
-theorem uni_mem_iSup_of_mulSingle_mem {ι : Type} [Fintype ι] [DecidableEq ι] {M : ι → Type}
-    [∀ i, Group (M i)] (S : ι → Subgroup (∀ j, M j)) (z : ∀ j, M j)
-    (h : ∀ i, MonoidHom.mulSingle M i (z i) ∈ S i) : z ∈ ⨆ i, S i := by
-  rw [← Finset.noncommProd_mulSingle z]
-  exact Subgroup.noncommProd_mem _ _ (fun i _ => Subgroup.mem_iSup_of_mem i (h i))
-
-theorem uni_commute_mulSingle_of_ne {ι : Type} [DecidableEq ι] {M : ι → Type} [∀ i, Group (M i)]
-    {i j : ι} (hij : i ≠ j) (u : M i) (v : M j) :
-    Commute (MonoidHom.mulSingle M i u) (MonoidHom.mulSingle M j v) := by
-  show MonoidHom.mulSingle M i u * MonoidHom.mulSingle M j v =
-    MonoidHom.mulSingle M j v * MonoidHom.mulSingle M i u
-  ext k
-  by_cases hki : k = i
-  · subst hki
-    simp [MonoidHom.mulSingle_apply, Pi.mulSingle_eq_of_ne hij]
-  · by_cases hkj : k = j
-    · subst hkj
-      simp [MonoidHom.mulSingle_apply, Pi.mulSingle_eq_of_ne hki]
-    · simp [MonoidHom.mulSingle_apply, Pi.mulSingle_eq_of_ne hki, Pi.mulSingle_eq_of_ne hkj]
-
-theorem uni_mulSingle_conj {r : ℕ} {H : Fin r → Type} [∀ i, Group (H i)] (i : Fin r) (g : ∀ j, H j)
-    (w : H i) :
-    g * MonoidHom.mulSingle H i w * g⁻¹ = MonoidHom.mulSingle H i (g i * w * (g i)⁻¹) := by
-  ext j
-  by_cases h : j = i
-  · subst h
-    simp [MonoidHom.mulSingle_apply]
-  · simp [MonoidHom.mulSingle_apply, Pi.mulSingle_eq_of_ne h]
-
-theorem uni_isSolvable_of_le {G : Type} [Group G] {A B : Subgroup G} (hAB : A ≤ B)
-    [Group.IsSolvable ↥B] : Group.IsSolvable ↥A :=
-  Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hAB)
-    (Subgroup.inclusion_injective hAB)
 
 theorem uni_pcomp_core {L : Type} [Field L] [Finite L] {n r : ℕ} {τ : L ≃+* L}
     (hτ : ∀ x, τ (τ x) = x) (H : Fin r → Type) [∀ k, Group (H k)] [∀ k, Finite (H k)]
@@ -214,7 +178,7 @@ theorem uni_pcomp_core {L : Type} [Field L] [Finite L] {n r : ℕ} {τ : L ≃+*
   have hcommQ : ∀ k l : (∀ j, H j), ⁅k, l⁆ ∈ Q := by
     intro k l
     rw [hQ]
-    apply uni_mem_iSup_of_mulSingle_mem T
+    apply mem_iSup_of_mulSingle_mem T
     intro i
     have hmul : MonoidHom.mulSingle H i (⁅k, l⁆ i) =
         ⁅MonoidHom.mulSingle H i (k i), MonoidHom.mulSingle H i (l i)⁆ := by
@@ -265,11 +229,11 @@ theorem uni_pcomp_core {L : Type} [Field L] [Finite L] {n r : ℕ} {τ : L ≃+*
     obtain ⟨hfb, -⟩ := Subgroup.mem_inf.mp hb
     obtain ⟨u, -, rfl⟩ := Subgroup.mem_map.mp hfa
     obtain ⟨v, -, rfl⟩ := Subgroup.mem_map.mp hfb
-    exact (uni_commute_mulSingle_of_ne hij u v).map θ
+    exact (commute_mulSingle_of_ne hij u v).map θ
   have hLq : ∀ i, CFSG.Open.IsQuasisimple ↥(Lf i) ∨ Group.IsSolvable ↥(Lf i) := by
     intro i
     have eF : ↥(S i) ≃* ↥((S i).map (MonoidHom.mulSingle H i)) :=
-      Subgroup.equivMapOfInjective (S i) (MonoidHom.mulSingle H i) (uni_mulSingle_inj i)
+      Subgroup.equivMapOfInjective (S i) (MonoidHom.mulSingle H i) (Held.mulSingle_injective' i)
     rcases hqs i with hq | hsol
     · left
       have hle : (S i).map (MonoidHom.mulSingle H i) ≤ KP := by

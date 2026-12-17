@@ -9,11 +9,6 @@ namespace CertificateChecks.KernelJ2Cover
 
 open CFSG.KC.Enum CFSG.KS CFSG.GH74.KGroups.J2 CFSG.ComponentClassification.J2Cover.Models
 
-theorem mulIdx_eq {a d : Nat} (ha : a < 128) (hd : d < 128) : mulIdx a d = mtK a d := by
-  rw [← mt_pt]
-  unfold mulTab
-  rw [getElem!_ofFn' ha, getElem!_ofFn' hd]
-
 theorem mulM_eq {p q : ℕ × ℕ} (hp : p.2 < 128) (hq : q.2 < 128) : mulM p q = mulU p q := by
   have hf : fRows[p.2]! = fRK p.2 := congrFun fR_eq p.2
   unfold mulM mulU bitAt

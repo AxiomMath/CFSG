@@ -58,20 +58,20 @@ theorem colV_of_colEq {P B j : Nat} (h : colEq P B j = true) : colV P j = colV B
 theorem kgen_mem (i : Fin 10) : kgen i ∈ K₃sub := by
   have hz : x₁SU 0 1 (by decide) ∈ K₃sub := by
     unfold K₃sub
-    exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_left
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left
       ((mem_x₁Sub (P := (· = 0)) (hP0 := rfl) (hPadd := zero_add_zero)).2 ⟨0, 1, rfl, rfl⟩)))))
   have h2 : ∀ a, x₂SU a ∈ K₃sub := fun a => by
     unfold K₃sub
-    exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_right (x₂SU_mem a)))))
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (x₂SU_mem a)))))
   have h3 : x₃SU 1 ∈ K₃sub := by
     unfold K₃sub
-    exact mem_sup_left (mem_sup_left (mem_sup_left (mem_sup_right (x₃SU_mem 1))))
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_right (x₃SU_mem 1))))
   have hu : uSU ∈ K₃sub := by
     unfold K₃sub
-    exact mem_sup_left (mem_sup_right (mem_zpowers uSU))
+    exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers uSU))
   have hv : vSU ∈ K₃sub := by
     unfold K₃sub
-    exact mem_sup_right (mem_zpowers vSU)
+    exact Subgroup.mem_sup_right (mem_zpowers vSU)
   fin_cases i
   · exact hu
   · exact hv
@@ -115,12 +115,12 @@ theorem fixK_spec {P : Nat} : ∀ j, fixK j P = true → ∀ k < j, colEq P base
 
 theorem wordOK_spec {j : Nat} {w : List (Fin 10)} (h : wordOK j w = true) :
     (∀ i ∈ w, okL i = true) ∧ ∀ k < j, colV (mulK (wordK w) baseK) k = bv k := by
-  rw [wordOK, Bool.and_eq_true, List.all_eq_true, strictB_app] at h
+  rw [wordOK, Bool.and_eq_true, List.all_eq_true, C690.gcSB] at h
   exact ⟨h.1, fun k hk => colV_of_colEq (fixK_spec j h.2 k hk)⟩
 
 theorem imgKey_eq (j : Nat) (w : List (Fin 10)) :
     imgKey j w = vkey (colV (mulK (wordK w) baseK) j) := by
-  rw [imgKey, strictN_app, colKey_eq]
+  rw [imgKey, KS.QMdlK.strictN_q, colKey_eq]
 
 theorem incrFrom_spec : ∀ (l : List Nat) (p : Nat), incrFrom l p = true →
     (∀ x ∈ l, p < x) ∧ l.Nodup

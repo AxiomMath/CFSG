@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.Cov4
 public import Certificates.Certificate24821
+import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.I22Check
 
 public section
 
@@ -41,10 +42,6 @@ structure TwFacts (L : Type) [Group L] (t : L) where
   conj : ∀ u : L, u * u = 1 → φ u ≠ 1 →
     ∃ c : L, u = c * (w₁ * w₁) * c⁻¹ ∨ u = c * (w₂ * w₂) * c⁻¹
   not_sq : ∀ g : L, g * g ≠ t
-
-theorem aV_lt : ∀ v ∈ aV, v < 128 := by decide
-
-theorem rootsV_lt : ∀ v ∈ rootsV, v < 128 := by decide
 
 theorem IsM22Cover.nonempty_twFacts
     {L : Type} [Group L] [Finite L] [Group.IsPerfect L] {t : L}
@@ -138,14 +135,14 @@ theorem IsM22Cover.nonempty_twFacts
     hT.el_inj u (hlt u hu) v (hlt v hv) huv
   have hAlcard : Al.card = 12 := by
     have hnd : (aV.map (covData.tab.el covData.x)).Nodup :=
-      List.Nodup.map_on (fun u hu v hv huv => hinj u v (aV_lt u hu) (aV_lt v hv) huv)
+      List.Nodup.map_on (fun u hu v hv huv => hinj u v (i22_aV_lt u hu) (i22_aV_lt v hv) huv)
         (by decide)
     rw [List.toFinset_card_of_nodup hnd, List.length_map]
     rfl
   have hBlcard : Bl.card = 8 := by
     have hnd : ((rootsV.filter fun v => decide (v ∉ aV)).map (covData.tab.el covData.x)).Nodup :=
       List.Nodup.map_on (fun u hu v hv huv => hinj u v
-        (rootsV_lt u (List.mem_of_mem_filter hu)) (rootsV_lt v (List.mem_of_mem_filter hv)) huv)
+        (i22_rootsV_lt u (List.mem_of_mem_filter hu)) (i22_rootsV_lt v (List.mem_of_mem_filter hv)) huv)
         (by decide)
     rw [List.toFinset_card_of_nodup hnd, List.length_map]
     rfl
@@ -166,7 +163,7 @@ theorem IsM22Cover.nonempty_twFacts
       · exact ⟨1, V.one_mem, by rw [map_one, h1]⟩
       · have hord : orderOf ((p : L) : L ⧸ center L) = 2 := by
           have hinj' : Function.Injective (toPerm.comp e.toMonoidHom) :=
-            toPerm_injective.comp e.injective
+            toPerm_inj.comp e.injective
           rw [← orderOf_injective _ hinj']
           have : (toPerm.comp e.toMonoidHom) (p : L ⧸ center L) = X.φ p := rfl
           rw [this, hp]
@@ -264,7 +261,7 @@ theorem IsM22Cover.nonempty_twFacts
     exact elmem 7 (by rw [hnV]; norm_num)
   · intro g hg
     obtain ⟨v, hv, rfl⟩ := List.mem_map.1 (List.mem_toFinset.1 hg)
-    exact elmem v (by rw [hnV]; exact aV_lt v hv)
+    exact elmem v (by rw [hnV]; exact i22_aV_lt v hv)
   · rintro g ⟨v, hv, rfl⟩ hgg
     have hvr := (twRoots_sound hx h79 hroots v hv).1 hgg
     by_cases hva : v ∈ aV

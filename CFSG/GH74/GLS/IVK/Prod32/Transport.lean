@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.IVK.Prod32.CaPart
 public import CFSG.GH74.GLS.IVK.Prod32.Compat
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -19,7 +24,7 @@ variable {F : Type} [Field F] [Finite F]
 
 theorem outHom_conj (hF : GoodF F) (β α : MulAut (SpecialLinearGroup (Fin 2) F)) :
     outHom hF (β⁻¹ * α * β) = outHom hF α := by
-  have : IsCyclic (F ≃+* F) := CFSG.ABGDGroups.isCyclic_ringEquiv F
+  have : IsCyclic (F ≃+* F) := isCyclic_ringEquiv F
   have hcomm : ∀ x y : SquareClass F × (F ≃+* F), x * y = y * x := by
     intro x y
     refine Prod.ext (mul_comm _ _) ?_
@@ -55,7 +60,7 @@ theorem exists_twist (h : Hyp H K₁ K₂ z T a) (ê₁ : ↥K₁ ≃* SpecialLi
   have hS := h.setting
   set α' : MulAut (SpecialLinearGroup (Fin 2) F) :=
     MulAut.congr ê₁ (K₁.normalizerMonoidHom ⟨a', ha'N⟩) with hα'
-  obtain ⟨k₁, hk₁, k₂, hk₂, hkk⟩ := (mem_sup_of_comm hS.comm _).mp hk
+  obtain ⟨k₁, hk₁, k₂, hk₂, hkk⟩ := (mem_sup_iff_of_comm' hS.comm _).mp hk
   have haa := h.a_inv
   have ha'eq : a' = (k₁ * k₂) * a⁻¹ := by rw [← hkk]; group
   have hα'b : ∀ b : SpecialLinearGroup (Fin 2) F,
@@ -75,7 +80,7 @@ theorem exists_twist (h : Hyp H K₁ K₂ z T a) (ê₁ : ↥K₁ ≃* SpecialLi
             rw [← hc]; group
           rw [h4]
     have h1 : α' b = ê₁ (⟨k₁, hk₁⟩ * ⟨a * u * a⁻¹, hu1⟩ * ⟨k₁, hk₁⟩⁻¹) := by
-      rw [hα', congr_apply_eq]
+      rw [hα', congr_apply']
       congr 1
       apply Subtype.ext
       simp only [Subgroup.normalizerMonoidHom_apply_apply_coe, Subgroup.coe_mul, InvMemClass.coe_inv]
@@ -118,7 +123,7 @@ theorem exists_transport (h : Hyp H K₁ K₂ z T a) (ê₁ : ↥K₁ ≃* Speci
       ∀ (x : H) (hx : x ∈ normalizer (K₁ : Set H)) (hx' : t⁻¹ * x * t ∈ normalizer (K₁ : Set H)),
         coordHom K₂ ê₂ hF ⟨x, h.setting.normalizer₁₂ hx⟩ = coordHom K₁ ê₁ hF ⟨t⁻¹ * x * t, hx'⟩ := by
   have hS := h.setting
-  have haN : a ∈ normalizer (K₁ : Set H) := mem_normalizer_of_conj_le hact.norm
+  have haN : a ∈ normalizer (K₁ : Set H) := mem_normalizer_of_forall_conj_mem hact.norm
   have hidx : (normalizer (K₁ : Set H)).index = 2 := by
     have hle : (normalizer (K₁ : Set H)).index ≤ 2 := hS.index_le_two
     have hne : (normalizer (K₁ : Set H)).index ≠ 1 := fun h1 =>
@@ -145,7 +150,7 @@ theorem exists_transport (h : Hyp H K₁ K₂ z T a) (ê₁ : ↥K₁ ≃* Speci
       group
     have e2 : ê₁ (swapEquiv hS htN ⟨a * x * a⁻¹, hx⟩) =
         MulAut.congr ê₁ (K₁.normalizerMonoidHom ⟨t⁻¹ * a * t, ha'N⟩) u := by
-      rw [e1, congr_apply_eq, hu, MulEquiv.symm_apply_apply]
+      rw [e1, congr_apply', hu, MulEquiv.symm_apply_apply]
     have e3 := congrArg (fun f : MulAut (SpecialLinearGroup (Fin 2) F) => f (β⁻¹ u)) hβ
     simp only [MulAut.mul_apply, MulAut.apply_inv_self] at e3
     rw [hê₂, hê₂, e2, ← e3]
@@ -154,7 +159,7 @@ theorem exists_transport (h : Hyp H K₁ K₂ z T a) (ê₁ : ↥K₁ ≃* Speci
         β⁻¹ * MulAut.congr ê₁ (K₁.normalizerMonoidHom ⟨t⁻¹ * x * t, hx'⟩) * β := by
       apply MulEquiv.ext
       intro b
-      rw [MulAut.mul_apply, MulAut.mul_apply, congr_apply_eq, congr_apply_eq]
+      rw [MulAut.mul_apply, MulAut.mul_apply, congr_apply', congr_apply']
       set y : ↥K₂ := ê₂.symm b with hy
       have hyb : ê₁ (swapEquiv hS htN y) = β b := by
         have : ê₂ y = b := by rw [hy]; exact MulEquiv.apply_symm_apply _ _
@@ -167,7 +172,7 @@ theorem exists_transport (h : Hyp H K₁ K₂ z T a) (ê₁ : ↥K₁ ≃* Speci
         group
       have e2 : ê₁ (swapEquiv hS htN (K₂.normalizerMonoidHom ⟨x, hS.normalizer₁₂ hx⟩ y)) =
           MulAut.congr ê₁ (K₁.normalizerMonoidHom ⟨t⁻¹ * x * t, hx'⟩) (β b) := by
-        rw [e1, congr_apply_eq, ← hyb, MulEquiv.symm_apply_apply]
+        rw [e1, congr_apply', ← hyb, MulEquiv.symm_apply_apply]
       rw [hê₂, e2]
       rfl
     show outHom hF (MulAut.congr ê₂ (K₂.normalizerMonoidHom ⟨x, hS.normalizer₁₂ hx⟩)) =

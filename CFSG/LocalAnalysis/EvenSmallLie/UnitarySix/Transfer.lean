@@ -2,6 +2,11 @@ module
 
 public import CFSG.Monster.B.Recog.GenericTransferExtremal
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -59,18 +64,11 @@ theorem transfer_sgn_eq_one {M M₁ : Subgroup G} (hM₁ : M₁.relIndex M = 2) 
     exact hmem
   · exact hG _ h
 
-theorem orderOf_conj_eq (c y : G) : orderOf (c⁻¹ * y * c) = orderOf y :=
-  SemiconjBy.orderOf_eq c (by simp [SemiconjBy, mul_assoc])
-
 theorem mul_mem_iff_of_relIndex_two {M M₁ : Subgroup G} (hM₁ : M₁.relIndex M = 2) {u v : G}
     (hu : u ∈ M) (hv : v ∈ M) : u * v ∈ M₁ ↔ (u ∈ M₁ ↔ v ∈ M₁) := by
   have := Subgroup.mul_mem_iff_of_index_two (H := M₁.subgroupOf M) hM₁ (a := ⟨u, hu⟩)
     (b := ⟨v, hv⟩)
   simpa [Subgroup.mem_subgroupOf] using this
-
-theorem mul_self_mem_of_relIndex_two {M M₁ : Subgroup G} (hM₁ : M₁.relIndex M = 2) {u : G}
-    (hu : u ∈ M) : u * u ∈ M₁ :=
-  (mul_mem_iff_of_relIndex_two hM₁ hu hu).2 Iff.rfl
 
 theorem conj_mul_mem_iff {M M₁ : Subgroup G} (hM₁ : M₁.relIndex M = 2) {x c m : G} (hm : m ∈ M) :
     ((c * m)⁻¹ * x * (c * m) ∈ M ∧ (c * m)⁻¹ * x * (c * m) ∉ M₁) ↔
@@ -129,9 +127,9 @@ theorem even_card_fixed_bad [Finite G] {M M₁ : Subgroup G} (hM₁ : M₁.relIn
       rw [h, zero_dvd_iff] at hkdvd
       omega
     have hle := hmin _ hmem hnot ⟨n, (orderOf_dvd_iff_pow_eq_one).1 (by
-      rw [orderOf_conj_eq]
+      rw [orderOf_conj_inv]
       exact (orderOf_pow_dvd _).trans (orderOf_dvd_of_pow_eq_one hn))⟩
-    rw [orderOf_conj_eq, orderOf_pow_of_dvd hk0 hkdvd] at hle
+    rw [orderOf_conj_inv, orderOf_pow_of_dvd hk0 hkdvd] at hle
     have : orderOf x / Function.minimalPeriod (x • ·) p < orderOf x :=
       Nat.div_lt_self hpos (by omega)
     omega
@@ -175,25 +173,6 @@ theorem conj_mul_bad_iff {M M₁ : Subgroup G} (hM₁ : M₁.relIndex M = 2) (hM
     refine ⟨M.mul_mem (hM₁M hv) hxa, ?_⟩
     rw [mul_mem_iff_of_relIndex_two hM₁ (hM₁M hv) hxa]
     tauto
-
-theorem mul_comm_of_sq_eq_one {E : Subgroup G} (hE2 : ∀ e ∈ E, e ^ 2 = 1) {b c : G} (hb : b ∈ E)
-    (hc : c ∈ E) : b * c = c * b := by
-  have hinv : ∀ e ∈ E, e⁻¹ = e := fun e he =>
-    inv_eq_of_mul_eq_one_left (by rw [← sq]; exact hE2 e he)
-  calc b * c = (b * c)⁻¹ := (hinv _ (E.mul_mem hb hc)).symm
-    _ = c * b := by rw [mul_inv_rev, hinv b hb, hinv c hc]
-
-theorem card_conjSubgroup (E : Subgroup G) (g : G) : Nat.card (conjSubgroup E g) = Nat.card E :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
-theorem conjSubgroup_sq {E : Subgroup G} (hE2 : ∀ e ∈ E, e ^ 2 = 1) (g : G) :
-    ∀ y ∈ conjSubgroup E g, y ^ 2 = 1 := by
-  intro y hy
-  rw [mem_conjSubgroup_iff] at hy
-  have h := hE2 _ hy
-  rw [conj_pow] at h
-  calc y ^ 2 = g⁻¹ * (g * y ^ 2 * g⁻¹) * g := by group
-    _ = 1 := by rw [h]; group
 
 theorem exists_singular_coset [Finite G] {M M₁ A : Subgroup G} {x : G}
     (hG : ∀ K : Subgroup G, K.index = 2 → x ∈ K) (hM₁ : M₁.relIndex M = 2) (hM₁M : M₁ ≤ M)
@@ -433,41 +412,6 @@ theorem exists_psi_two_mem_notMem {AK AT : Subgroup V}
 
 end Algebra
 
-theorem exists_iterate_eq_one_of_isPGroup [Finite G] {p : ℕ} [Fact p.Prime] {S : Subgroup G}
-    (hS : IsPGroup p S) {x : G} (hx : x ∈ S) {y : G} (hy : y ∈ S) :
-    ∃ n : ℕ, (fun z => z⁻¹ * x * z * x⁻¹)^[n] y = 1 := by
-  obtain ⟨c, hc⟩ := (Subgroup.isNilpotent_iff_lowerCentralSeries S).1 hS.isNilpotent
-  refine ⟨c, ?_⟩
-  have hmem : ∀ n, (fun z => z⁻¹ * x * z * x⁻¹)^[n] y ∈ S.lowerCentralSeries n := by
-    intro n
-    induction n with
-    | zero => simpa using hy
-    | succ n ih =>
-      rw [Function.iterate_succ_apply', Subgroup.lowerCentralSeries_succ]
-      have := Subgroup.commutator_mem_commutator (inv_mem ih) hx
-      simpa [commutatorElement_def] using this
-  have := hmem c
-  rwa [hc, Subgroup.mem_bot] at this
-
-theorem index_le_two_of_forall {H : Type*} [Group H] {K : Subgroup H}
-    (h : ∀ v₁ v₂ : H, v₁ ∉ K → v₂ ∉ K → v₁⁻¹ * v₂ ∈ K) : K.index ≤ 2 := by
-  classical
-  let f : H ⧸ K → Bool := fun q => decide (q = ((1 : H) : H ⧸ K))
-  have hf : Function.Injective f := by
-    intro q₁ q₂ hq
-    induction q₁ using QuotientGroup.induction_on with | H v₁ => ?_
-    induction q₂ using QuotientGroup.induction_on with | H v₂ => ?_
-    have e : ∀ v : H, ((v : H ⧸ K) = ((1 : H) : H ⧸ K)) ↔ v ∈ K := fun v => by
-      rw [QuotientGroup.eq, mul_one, inv_mem_iff]
-    simp only [f, decide_eq_decide, e] at hq
-    rw [QuotientGroup.eq]
-    by_cases h1 : v₁ ∈ K
-    · exact K.mul_mem (K.inv_mem h1) (hq.1 h1)
-    · exact h v₁ v₂ h1 (fun h2 => h1 (hq.2 h2))
-  calc K.index = Nat.card (H ⧸ K) := rfl
-    _ ≤ Nat.card Bool := Nat.card_le_card_of_injective f hf
-    _ = 2 := by simp
-
 theorem exists_conj_relIndex_le_two_of_min [Finite G] {M M₁ A S : Subgroup G} {x : G}
     (hG : ∀ K : Subgroup G, K.index = 2 → x ∈ K) (hM₁ : M₁.relIndex M = 2) (hM₁M : M₁ ≤ M)
     (hS : IsPGroup 2 S) (hSM : S ≤ M) (hAS : A ≤ S) (hxS : x ∈ S)
@@ -525,7 +469,7 @@ theorem exists_conj_relIndex_le_two_of_min [Finite G] {M M₁ A S : Subgroup G} 
       simp only [Subgroup.coe_mul]
       group
     rw [e]
-    exact mul_self_mem_of_relIndex_two hM₁ hu
+    exact mul_self_mem_of_relIndex hM₁ hu
   have hprod : ∀ u ∈ AT, ∀ w ∈ AT, u ∉ AK → w ∉ AK → u⁻¹ * w ∈ AK := by
     intro u hu w hw hu' hw'
     rw [hAT] at hu hw
@@ -566,13 +510,13 @@ theorem exists_conj_relIndex_le_two_of_min [Finite G] {M M₁ A S : Subgroup G} 
       rw [hy]
       intro h
       apply hvK
-      have := M₁.mul_mem h (M₁.inv_mem (mul_self_mem_of_relIndex_two hM₁ hxa))
+      have := M₁.mul_mem h (M₁.inv_mem (mul_self_mem_of_relIndex hM₁ hxa))
       rwa [mul_inv_cancel_right] at this
     obtain ⟨n, hn⟩ := hx2
     have hle := hmin _ hyM hyM₁ ⟨n, (orderOf_dvd_iff_pow_eq_one).1 (by
-      rw [orderOf_conj_eq, ← sq]
+      rw [orderOf_conj_inv, ← sq]
       exact (orderOf_pow_dvd _).trans (orderOf_dvd_of_pow_eq_one hn))⟩
-    rw [orderOf_conj_eq, ← sq] at hle
+    rw [orderOf_conj_inv, ← sq] at hle
     obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hn)
     have hk0 : k ≠ 0 := by
       rintro rfl
@@ -657,7 +601,7 @@ theorem exists_min_order [Finite G] {M M₁ : Subgroup G} (hM₁ : M₁.relIndex
       (M.mul_mem (M.mul_mem hm hy) (M.inv_mem hm)), inv_mem_iff]
     tauto
   have hord : orderOf (m * y * m⁻¹) = orderOf y := by
-    simpa using orderOf_conj_eq m⁻¹ y
+    simpa using orderOf_conj_inv m⁻¹ y
   rw [hx, ← hord]
   exact Nat.find_min' hex ⟨_, hmy, hconj, rfl⟩
 
@@ -707,7 +651,7 @@ theorem relIndex_ne_two_of_rank [Finite G] (hG : ∀ K : Subgroup G, K.index ≠
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro hM₁
   set N := Subgroup.normalizer (E : Set G)
-  have hEc : ∀ b ∈ E, ∀ c ∈ E, b * c = c * b := fun _ hb _ hc => mul_comm_of_sq_eq_one hE2 hb hc
+  have hEc : ∀ b ∈ E, ∀ c ∈ E, b * c = c * b := fun _ hb _ hc => ComponentClassification.FooteLit.commute_of_sq_eq_one hE2 hb hc
   have hEp : IsPGroup 2 (E.subgroupOf N) := fun x =>
     ⟨1, Subtype.ext (Subtype.ext (by simpa using hE2 _ (Subgroup.mem_subgroupOf.1 x.2)))⟩
   obtain ⟨P, hP⟩ := hEp.exists_le_sylow
@@ -722,9 +666,9 @@ theorem relIndex_ne_two_of_rank [Finite G] (hG : ∀ K : Subgroup G, K.index ≠
   have hEM₁ : E ≤ M₁ := fun e he =>
     solomon_wong_two_of_index hG P hAS hEc le_rfl hsyl hM₁ hM₁N he (hE2 e he)
   have h := hrank M₁ hM₁N hM₁ hEM₁ (conjSubgroup E g ⊓ N) inf_le_right
-    (fun b hb => conjSubgroup_sq hE2 g b hb.1) hnle
+    (fun b hb => OmegaEight.sq_eq_one_of_mem_conjSubgroup hE2 g b hb.1) hnle
   have hcard := Subgroup.relIndex_mul_card N (conjSubgroup E g)
-  rw [card_conjSubgroup, inf_comm] at hcard
+  rw [S153E.card_conjSubgroup153, inf_comm] at hcard
   have := Nat.mul_le_mul_right (Nat.card ↥(conjSubgroup E g ⊓ N)) hidx
   omega
 

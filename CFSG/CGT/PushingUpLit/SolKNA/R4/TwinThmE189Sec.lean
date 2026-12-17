@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinThmEOdd
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinDiscModel
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -48,7 +49,7 @@ theorem e189_section_normalizes {r n : ℕ} (hr : 4 ≤ r) (hT : Thm1RTwinInO2 r
     (Subgroup.equivMapOfInjective _ K.subtype K.subtype_injective).trans e0
   have hcardP : Nat.card ↥((S : Subgroup K).map K.subtype) = 2 ^ r := by
     rw [Nat.card_congr e0.toEquiv]
-    exact card_quaternion_pow (by omega)
+    exact CFSG.card_quat (by omega)
   have hd : Q8TwinDatum K S z :=
     ⟨⟨r, by omega, ⟨eS⟩⟩,
       mem_of_isUniqueInvolution_of_isPGroup hz hPs.1 hPs.2.1 (by
@@ -82,7 +83,7 @@ theorem e189_section_normalizes {r n : ℕ} (hr : 4 ≤ r) (hT : Thm1RTwinInO2 r
     intro J hJ
     obtain ⟨e⟩ := hq J hJ J ⟨le_rfl, h2' J hJ, fun V' hV'J _ hJV' => le_antisymm hV'J hJV'⟩
     rw [Nat.card_congr e.toEquiv]
-    exact card_quaternion_pow (by omega)
+    exact CFSG.card_quat (by omega)
   have hinO2 : ∀ L ∈ Φ, ∀ u : X, IsUniqueInvolution L u →
       ∃ Q : Subgroup X, Q.Normal ∧ IsPGroup 2 ↥Q ∧ u ∈ Q := by
     intro L hL u hu

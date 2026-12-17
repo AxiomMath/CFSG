@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOrthFramePairs
 public import CFSG.LocalAnalysis.StandardType.GGOrthFrameTransport
 public import CFSG.LocalAnalysis.StandardType.GGOmegaPlusRootGenDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDOrthPathsDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

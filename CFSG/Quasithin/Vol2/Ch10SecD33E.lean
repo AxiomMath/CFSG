@@ -2,6 +2,9 @@ module
 
 public import CFSG.Walter.Bender1970.S2.PSL2Overgroups
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorLinearInvolutions
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -42,7 +45,7 @@ theorem sl2_eq_top_of_sylow_le
     exact hy
   have hUQ : (U : Subgroup PSL(2, GaloisField 2 m)) ≤ Q.map e.toMonoidHom :=
     Subgroup.map_mono hSQ
-  exact hQ (CFSG.Walter.isSolvable_map_mulEquiv e Q
+  exact hQ (CFSG.isSolvable_map_mulEquiv e Q
     (CFSG.Walter.psl2_even_isSolvable_of_sylow_le hm U hUQ hY))
 
 theorem psl2_prime_eq_top_or_alt5
@@ -67,7 +70,7 @@ theorem psl2_prime_eq_top_or_alt5
     have : NeZero z := ⟨fun hz0 => by
       rw [hz0, mul_zero] at hYz
       exact Nat.card_pos.ne' hYz⟩
-    have := CFSG.Walter.isSolvable_dihedralGroup' z
+    have := isSolvable_dihedralGroup z
     exact hQ (Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective)
   · exfalso
     have : Group.IsSolvable (alternatingGroup (Fin 4)) := alternatingGroup.isSolvable (by simp)
@@ -94,12 +97,6 @@ theorem psl2_prime_eq_top_or_alt5
   · exfalso
     have : 2 * m ≤ 1 := Nat.le_of_dvd one_pos hmf
     omega
-
-theorem isSolvable_psl2_three : Group.IsSolvable PSL(2, ZMod 3) := by
-  have : Group.IsSolvable (alternatingGroup (Fin 4)) := alternatingGroup.isSolvable (by simp)
-  exact Group.isSolvable_of_surjective
-    (f := CFSG.GorensteinWalter.psl2_three_equiv_alternatingGroup.symm.toMonoidHom)
-    (MulEquiv.surjective _)
 
 theorem nonempty_sl2_equiv_psl2 {F : Type} [Field F] [Finite F] {m : ℕ} (hm : 1 ≤ m)
     (hF : Nat.card F = 2 ^ m) :
@@ -131,7 +128,7 @@ theorem two_dvd_card_of_sl2 {Y : Type*} [Group Y] {F : Type} [Field F] [Finite F
     (e : Y ≃* Matrix.SpecialLinearGroup (Fin 2) F) (hm : 1 ≤ m) (hF : Nat.card F = 2 ^ m) :
     2 ∣ Nat.card Y := by
   obtain ⟨e'⟩ := nonempty_sl2_equiv_psl2 hm hF
-  rw [Nat.card_congr (e.trans e').toEquiv, CFSG.Walter.psl2_even_card (by omega)]
+  rw [Nat.card_congr (e.trans e').toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)]
   exact Dvd.dvd.mul_right (dvd_pow_self 2 (by omega)) _
 
 theorem isSimpleGroup_of_psl2 {Y : Type*} [Group Y] {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p)

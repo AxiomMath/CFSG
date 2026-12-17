@@ -49,6 +49,8 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -90,8 +92,8 @@ theorem two_involutions_eq (hodd : Odd (Nat.card K)) (hdim : Module.finrank K V 
   obtain ⟨F₁, rfl, rfl⟩ := h₁
   obtain ⟨F₂, rfl, rfl⟩ := h₂
   obtain ⟨F₃, rfl, rfl⟩ := h₃
-  have := three_orth_dim (span_le_perp_of_negSpace hodd o12) (span_le_perp_of_negSpace hodd o13)
-    (span_le_perp_of_negSpace hodd o23)
+  have := three_orth_dim (Gaps.span_le_perp_of_orth hodd o12) (Gaps.span_le_perp_of_orth hodd o13)
+    (Gaps.span_le_perp_of_orth hodd o23)
   omega
 
 theorem fundSet_four_pairing (hodd : Odd (Nat.card K)) (hdim : Module.finrank K V < 12)

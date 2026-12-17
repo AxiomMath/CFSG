@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -81,27 +82,6 @@ theorem pElemClosure_eq_bot_of_not_dvd [Finite G] (hp : p.Prime) (h : ¬ p ∣ N
 end Closure
 
 section OddCard
-
-theorem odd_natCard_of_forall_sq {K : Type*} [Group K] [Finite K]
-    (h : ∀ x : K, x ^ 2 = 1 → x = 1) : Odd (Nat.card K) := by
-  by_contra hne
-  have h2 : 2 ∣ Nat.card K := (Nat.not_odd_iff_even.1 hne).two_dvd
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := K) 2 h2
-  have hx2 : x ^ 2 = 1 := hx ▸ pow_orderOf_eq_one x
-  have := h x hx2
-  rw [this, orderOf_one] at hx
-  omega
-
-theorem eq_one_of_sq_eq_one_of_odd_natCard {K : Type*} [Group K] [Finite K]
-    (hodd : Odd (Nat.card K)) {x : K} (hx : x ^ 2 = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hx
-  have h2 : orderOf x ∣ Nat.card K := orderOf_dvd_natCard x
-  rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · exfalso
-    rw [h] at h2
-    exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h2)
 
 end OddCard
 
@@ -295,7 +275,7 @@ theorem OddPCoreInClosure.pi {ι : Type*} [Finite ι] {G : ι → Type*} [∀ i,
     refine h i _ (hK.map _ hsurj) ?_ ?_
     · exact (Subgroup.map_mono hKle).trans (map_pElemClosure_le _)
     · exact Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd _ _) hcop
-  refine odd_natCard_of_forall_sq fun x hx2 => ?_
+  refine odd_card_of_forall_sq_eq_one fun x hx2 => ?_
   have hx2' : (x : ∀ i, G i) ^ 2 = 1 := by
     simpa using congrArg Subtype.val hx2
   refine Subtype.ext (funext fun i => ?_)
@@ -306,7 +286,7 @@ theorem OddPCoreInClosure.pi {ι : Type*} [Finite ι] {G : ι → Type*} [∀ i,
     simpa using this
   have := Finite.of_injective (fun y : K.map (Pi.evalMonoidHom G i) => (y : G i))
     Subtype.val_injective
-  have := eq_one_of_sq_eq_one_of_odd_natCard (hKi i) hsq
+  have := square_one_eq_one_of_odd_card (hKi i) hsq
   exact congrArg Subtype.val this
 
 end Stability

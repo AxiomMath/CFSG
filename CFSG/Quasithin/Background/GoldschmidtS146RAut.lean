@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinear
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyBasic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 
 public section
 
@@ -183,7 +184,7 @@ theorem outer_of_autCard (c : Ctx146 T M K)
     omega
   have hcard : Nat.card ↥(imgJ (K ⊔ T) Jk K) = 168 := hcard'
   have hL3 : KbarIsL3Two K := by
-    obtain ⟨e'⟩ := CFSG.QuasithinUnique.Bridge.Over.nonempty_equiv_sl_three_two_of_model_seven hKs
+    obtain ⟨e'⟩ := StatedAPI.nonempty_mulEquiv_sl_three_two_of_psl_two_seven hKs
     exact ⟨e.trans e'⟩
   have hout : ∃ t ∈ T, KbarInducesOuter K t := by
     by_contra hno

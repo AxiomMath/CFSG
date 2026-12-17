@@ -4,6 +4,9 @@ public import Certificates.Kernel.GH74.M12C4
 public import Certificates.Kernel.GH74.Glue
 public import Certificates.Kernel.GH74.Derived
 public import Certificates.Kernel.Sporadic.OddCore.CentGlue
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Sporadic.Recognition.LyonsAmalgamInv
+import CFSG.Shared.Certificates.Kernel.Common.Harness
 
 public section
 
@@ -46,11 +49,6 @@ theorem base : szOK 24 5 = true ∧ cK idK = true ∧ CFSG.KS.Prim.idK 24 5 (mas
   · have := allN_spec a7 j hj
     simp only [bAnd_iff] at this
     exact this
-
-theorem hidc : canonK 24 5 (mask 5) (24 * 5) (pidn 24 5) = true := base.2.1
-
-theorem hid : idT 24 = tabT (unpack 24 5 (pidn 24 5)) := by
-  rw [idT_tabT, idK_sound base.2.2.1]
 
 theorem y_tab {j : Nat} {x : Table} (hx : natArr x = unpack 24 5 (M12Y j)) :
     x = tabT (unpack 24 5 (M12Y j)) := by
@@ -163,9 +161,9 @@ theorem reps_ok : m12RepsOK = true := by
   rw [yz, ya, ys, permOK_unpack (yc (j := 0) (by norm_num)) (base.2.2.2.2.2.2.1 0 (by norm_num)).2,
     permOK_unpack (yc (j := 1) (by norm_num)) (base.2.2.2.2.2.2.1 1 (by norm_num)).2,
     permOK_unpack (yc (j := 2) (by norm_num)) (base.2.2.2.2.2.2.1 2 (by norm_num)).2,
-    involOK_unpack' hn hid hidc (yc (j := 0) (by norm_num)),
-    involOK_unpack' hn hid hidc (yc (j := 1) (by norm_num)),
-    involOK_unpack' hn hid hidc (yc (j := 2) (by norm_num))]
+    involOK_unpack' hn CertificateChecks.KernelSpor.M12Syl.hid KernelLC.M12End.kPid (yc (j := 0) (by norm_num)),
+    involOK_unpack' hn CertificateChecks.KernelSpor.M12Syl.hid KernelLC.M12End.kPid (yc (j := 1) (by norm_num)),
+    involOK_unpack' hn CertificateChecks.KernelSpor.M12Syl.hid KernelLC.M12End.kPid (yc (j := 2) (by norm_num))]
   change (true && bAnd(Nat.beq (pc (M12Y 0) (M12Y 0)) idK, bIf(Nat.beq (M12Y 0) idK, false, true))
     && true && bAnd(Nat.beq (pc (M12Y 1) (M12Y 1)) idK, bIf(Nat.beq (M12Y 1) idK, false, true))
     && true && bAnd(Nat.beq (pc (M12Y 2) (M12Y 2)) idK, bIf(Nat.beq (M12Y 2) idK, false, true)))
@@ -222,7 +220,7 @@ theorem innerT_unpack {X : Nat} (hX : canonK 24 5 (mask 5) (24 * 5) X = true) :
   unfold innerT
   have h := ap_tabT (unpack 24 5 X) (i := 0) (unpack_lt hX)
   unfold ap at h
-  rw [h, CFSG.KC.Misc.PairCount.unpack_get (by norm_num : (0 : Nat) < 24)]
+  rw [h, SporSch.unpack_getT (by norm_num : (0 : Nat) < 24)]
   cases e : Nat.blt (pg 5 (mask 5) X 0) 12
   · have : ¬ pg 5 (mask 5) X 0 < 12 := fun h' => by
       rw [Eq.mpr Nat.blt_eq h'] at e
@@ -265,7 +263,7 @@ theorem m12_derived : m12DerivedOK = true := by
     exact ⟨j, hj, rfl⟩
   have hinvH : ∀ j < 3, Rep 24 (tabT (unpack 24 5 (H3I j)))
       (tp 24 (tabT (unpack 24 5 (H3.GI j))))⁻¹ := fun j hj => by
-    have := rep_invT_of_rep hn (hgen j hj).1
+    have := CFSG.Sporadic.Th.rep_invT_of_rep hn (hgen j hj).1
     rwa [invT_unpack (lt_of_canonK (h3_invs j hj).2) (h3_invs j hj).1] at this
   have hkgen : ∀ k ∈ tp 24 '' {x | x ∈ m12KaGens.toArray},
       ∃ l < 2, Rep 24 (tabT (unpack 24 5 (M12Y (2 * l + 1)))) k := by
@@ -281,7 +279,7 @@ theorem m12_derived : m12DerivedOK = true := by
       s * m * s⁻¹ ∈ Ksub := by
     intro s hs
     obtain ⟨j, hj, rfl⟩ := hgenS s hs
-    refine conj_mem_closure fun k hk => ?_
+    refine CFSG.EvenSporadicStandard.HNRecog.conj_mem_closure_of_gens fun k hk => ?_
     obtain ⟨l, hl, hrk⟩ := hkgen k hk
     have hc : 2 * j + l < 15 := by omega
     have hY : canonK 24 5 (mask 5) (24 * 5) (M12Y (2 * l + 1)) = true := yc (by omega)
@@ -371,7 +369,7 @@ theorem m12_derived : m12DerivedOK = true := by
           (compT 24 (invT 24 m12C2A[a]!) (invT 24 m12C2A[b]!))) ⁅gx, gy⁆ := by
         rw [commutatorElement_def, mul_assoc (gx * gy)]
         exact Rep.compT (Rep.compT hrx hry)
-          (Rep.compT (rep_invT_of_rep hn hrx) (rep_invT_of_rep hn hry))
+          (Rep.compT (CFSG.Sporadic.Th.rep_invT_of_rep hn hrx) (CFSG.Sporadic.Th.rep_invT_of_rep hn hry))
       exact (hEK.mem_iff hrep).2 (hHK gx hxH gy hyH)
 
 end CertificateChecks.KernelGH74.M12C4

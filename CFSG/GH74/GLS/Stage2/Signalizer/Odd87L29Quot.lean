@@ -15,11 +15,6 @@ section Abstract
 
 variable {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
 
-theorem comap_pPrimeCore_of_odd_ker (φ : A →* B) (hφ : Function.Surjective φ)
-    (hk : Odd (Nat.card φ.ker)) :
-    (pPrimeCore 2 B).comap φ = pPrimeCore 2 A :=
-  (prime_complement_kernel_core_preimage (p := 2) φ hφ hk.not_two_dvd_nat).1
-
 theorem map_pPrimeCore_of_odd_ker (φ : A →* B) (hφ : Function.Surjective φ)
     (hk : Odd (Nat.card φ.ker)) :
     (pPrimeCore 2 A).map φ = pPrimeCore 2 B :=

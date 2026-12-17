@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2PiSyl
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Syl
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -50,7 +51,7 @@ theorem card_eq_mul_card_barG2 {Y : Subgroup G} (hDY : D₂ ≤ Y) (hYN : Y ≤ 
       exact ⟨⟨n, hn⟩, rfl⟩
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
     Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv, hrange, hker,
-    card_subgroupOf_of_le hDY, mul_comm]
+    GH74.GLS.TwoThin.card_subgroupOf_eq hDY, mul_comm]
 
 theorem barG2_inf_conjR {P : Subgroup G} (hDP : D₂ ≤ P)
     (hN : nTwo D₂ K₂ D₁ ≤ normalizer (D₂ : Set G)) {w : G} (hw : w ∈ nTwo D₂ K₂ D₁) :

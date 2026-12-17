@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83RqTrackBasic
 import CFSG.Quasithin.Recognition.Stroth.BenderSylow
 import CFSG.Quasithin.Background.I4Basic
 import CFSG.Quasithin.Recognition.GoldschmidtFan86UnivAmalgam
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -36,15 +37,6 @@ theorem Lv_le_Gv (i : ℤ) : t.Lv i ≤ t.Gv i := by
   split_ifs
   · exact sup_le le_sup_left (pCoreOf_le 2 (P1 L1 L2 S))
   · exact sup_le le_sup_left (pCoreOf_le 2 (P2 L1 L2 S))
-
-private theorem tv_map_conj_eq_of_mem {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext y
-  rw [mem_map_conj_iff]
-  have h := mem_normalizer_iff.mp (inv_mem hg) y
-  rw [inv_inv] at h
-  exact h.symm
 
 private theorem tv_Q1_swap : Q1 L2 L1 S = Q2 L1 L2 S := by
   simp [Q1, Q2, P1, P2, bigB_comm]
@@ -109,7 +101,7 @@ variable [Finite G]
 omit [Finite G] in
 private theorem tv_P1_le_normalizer (hF : F112HypW L1 L2 S) :
     P1 L1 L2 S ≤ Subgroup.normalizer ((L1 ⊔ Q1 L1 L2 S : Subgroup G) : Set G) :=
-  F1.le_normalizer_sup
+  A1a.le_normalizer_sup
     (sup_le Subgroup.le_normalizer (bigB_le_normalizer_of_hyp111 hF.1))
     (le_normalizer_pCoreOf 2 (P1 L1 L2 S))
 
@@ -119,7 +111,7 @@ private theorem tv_P2_le_normalizer (hF : F112HypW L1 L2 S) :
   have hB : bigB L1 L2 S ≤ Subgroup.normalizer (L2 : Set G) := by
     have h := bigB_le_normalizer_of_hyp111 hF.1.symm
     rwa [bigB_comm] at h
-  exact F1.le_normalizer_sup (sup_le Subgroup.le_normalizer hB)
+  exact A1a.le_normalizer_sup (sup_le Subgroup.le_normalizer hB)
     (le_normalizer_pCoreOf 2 (P2 L1 L2 S))
 
 private theorem tv_pCoreOf_sup_pCoreOf_right (hF : Hyp111 L1 L2 S) :
@@ -231,7 +223,7 @@ private theorem tv_isSylowTwoOf_map_x₁ {a f : ℕ}
   have h := F7.isSylowTwoOf_conj (tv_isSylowTwoOf_sup_pCoreOf_left hfr) t.x₁
   change IsSylowTwoOf (S.map (MulAut.conj t.x₁).toMonoidHom)
     ((L1 ⊔ Q1 L1 L2 S).map (MulAut.conj t.x₁).toMonoidHom) at h
-  rw [tv_map_conj_eq_of_mem
+  rw [map_conj_eq_self
     (tv_P1_le_normalizer hfr.hF t.track.x₁_mem)] at h
   exact h
 
@@ -241,7 +233,7 @@ private theorem tv_isSylowTwoOf_map_x₂ {a f : ℕ}
   have h := F7.isSylowTwoOf_conj (tv_isSylowTwoOf_sup_pCoreOf_right hfr) t.x₂
   change IsSylowTwoOf (S.map (MulAut.conj t.x₂).toMonoidHom)
     ((L2 ⊔ Q2 L1 L2 S).map (MulAut.conj t.x₂).toMonoidHom) at h
-  rw [tv_map_conj_eq_of_mem
+  rw [map_conj_eq_self
     (tv_P2_le_normalizer hfr.hF t.track.x₂_mem)] at h
   exact h
 

@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Sylow155L143Abs
 import CFSG.RankThree.PartTwo.Sec15.Sylow155L143RowCrit
 import CFSG.RankThree.PartTwo.Sec6.Item611Res4ProofE81U43
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434U43Check
+import Certificates.Kernel.U43.Final
+import Certificates.Kernel.U43C.Glue
 
 public section
 
@@ -43,6 +45,6 @@ private theorem l143Rows_UX (d : U43.Data) (hsyl : uSylCheck = true) : L143Rows 
 theorem l143Rows_U43 :
     L143Rows (projSU 4 3 1) :=
   L143Rows.of_mulEquiv projSUEquivUX
-    (l143Rows_UX (U43.data uSylCheck_true (uClassCheck_parts uClassCheck_true).1) uSylCheck_true)
+    (l143Rows_UX (U43.data KC.U43.uSylCheck_kc (uClassCheck_parts KC.U43C.uClassCheck_kc).1) KC.U43.uSylCheck_kc)
 
 end CFSG.RankThree.PartTwo.Sec15.Sylow155L143

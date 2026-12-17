@@ -3,13 +3,14 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.XFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutExt.XCentAmbient
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.SubModel
-public import Certificates.Certificate441899
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.HN1408.XInnerGlue
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section4
 
-open Section3 Section3Model
+open CFSG.EvenSporadicStandard.HNRecog.Section3 Section3Model
 
 theorem exists_mulEquiv_Gx_XP {H : Type} [Group H] (Ψ : H ≃* ↥P1408) {x : H} (hx : Ψ x = pZ) :
     ∃ f : ↥(Gx x) ≃* ↥XModel.XP, ∀ y : ↥(Gx x),
@@ -52,7 +53,7 @@ theorem xInnerFacts_of_check : XInnerFacts := by
   have hfA : ((f A : ↥XModel.XP) : Equiv.Perm (Fin 1408)) = elemA := by
     rw [hf', hA, hΨ.a_eq]
     rfl
-  have h1 := (XModel.xInner_of_facts (Certificates.certificate441899 hP) (f A) hfA).map
+  have h1 := (XModel.xInner_of_facts (KD.HN1408.XInner.xInnerK hP) (f A) hfA).map
     f.symm
   rwa [MulEquiv.symm_apply_apply] at h1
 
@@ -65,9 +66,9 @@ theorem xCentFacts_of_check :
   have hT2' : f T * f T = 1 := by rw [← map_mul, hT2, map_one]
   have hcard' : Nat.card ↥(Subgroup.centralizer ({f T} : Set ↥XModel.XP)) = 768 ∨
       Nat.card ↥(Subgroup.centralizer ({f T} : Set ↥XModel.XP)) = 384 := by
-    rw [card_centralizer_eq_of_mulEquiv f T]
+    rw [card_centralizer_equiv f T]
     exact hcard
-  have h1 := (XModel.xCent_ambient (Certificates.certificate441899 hP) hP (f T) hT2'
+  have h1 := (XModel.xCent_ambient (KD.HN1408.XInner.xInnerK hP) hP (f T) hT2'
     hcard').map f.symm
   rwa [MulEquiv.symm_apply_apply] at h1
 

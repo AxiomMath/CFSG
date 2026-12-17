@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4D1ML32
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
 
 public section
 
@@ -99,25 +100,57 @@ noncomputable def sl3TwoEquivL32 : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) �
     · intro hσ
       exact exists_lpermHom_eq hσ))
 
-theorem isSimpleGroup_sl3Two : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := by
-  have hPSL : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    (CFSG.LinearGroups.linear_projective_simple (K := ZMod 2) (n := 3) (by norm_num)
-      (Or.inl le_rfl)).2.1
-  have hcen : Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = ⊥ := by
-    rw [eq_bot_iff]
-    intro A hA
-    obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-    rw [Fintype.card_fin] at hr
-    have key : ∀ r : ZMod 2, r ^ 3 = 1 → r = 1 := by decide
-    have hr1 : r = 1 := key r hr
-    rw [Subgroup.mem_bot]
-    apply Subtype.ext
-    rw [← hrA, hr1, map_one]
-    rfl
-  exact (MulEquiv.isSimpleGroup_congr
-    ((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot)).mp hPSL
-
 theorem isSimpleGroup_l32 : IsSimpleGroup ↥l32 :=
   (MulEquiv.isSimpleGroup_congr sl3TwoEquivL32).mp isSimpleGroup_sl3Two
 
 end CFSG.ClassicalInvolution.Q3.TL4
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13.RecogS
+open AE
+variable {n : ℕ}
+
+public theorem mkQ_ofVec_eq_one_iff (v : Fin n → ZMod 2) :
+    mkQ n (Wr.ofVec v) = 1 ↔ v = 0 ∨ v = fun _ => 1 := by
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_piSub]
+  constructor
+  · rintro (h | h)
+    · exact Or.inl (congrArg Wr.vec h)
+    · exact Or.inr (congrArg Wr.vec h)
+  · rintro (h | h)
+    · exact Or.inl (Wr.ext h rfl)
+    · exact Or.inr (Wr.ext h rfl)
+
+end CFSG.ClassicalInvolution.Q3.Sec13.RecogS
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13.AE8End.Chart
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3.AE
+open CFSG.ClassicalInvolution.Q3.AE.Wr
+open Equiv
+
+end CFSG.ClassicalInvolution.Q3.Sec13.AE8End.Chart
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+
+public theorem deqi_C_wsum_allOnes : AE.Wr.wsum (AE.Wr.allOnes 7) = 1 := by
+  decide
+
+end CFSG.ClassicalInvolution.Q3.Sec13
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6c
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Q3.AE
+open CFSG.ClassicalInvolution.Q3
+set_option linter.unusedSectionVars false
+variable {n : ℕ}
+
+public theorem _root_.CFSG.ClassicalInvolution.Q3.Sec13.e16n_ofVec_add (f g : Fin n → ZMod 2) :
+    AE.mkQ n (AE.Wr.ofVec (f + g)) = AE.mkQ n (AE.Wr.ofVec f) * AE.mkQ n (AE.Wr.ofVec g) := by
+  rw [← map_mul]
+  exact congrArg (AE.mkQ n) (AE.Wr.ext (funext fun m => rfl) rfl)
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6c

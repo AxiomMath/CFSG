@@ -18,11 +18,11 @@ variable {ι : Type*} [Fintype ι] {K : Type*} [Field K]
 theorem End_apply_coord (φ : Module.End K (ι →₀ K)) (w : ι →₀ K) (j : ι) :
     φ w j = ∑ i, w i * φ (Finsupp.single i 1) j := by
   conv_lhs => rw [← Finsupp.univ_sum_single w]
-  rw [map_sum, Finsupp.finsetSum_apply]
+  rw [map_sum, sum_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
   have e : (Finsupp.single i (w i) : ι →₀ K) = w i • Finsupp.single i 1 := by
     rw [Finsupp.smul_single, smul_eq_mul, mul_one]
-  rw [e, map_smul, Finsupp.smul_apply, smul_eq_mul]
+  rw [e, map_smul, _root_.smul_apply, smul_eq_mul]
 
 @[expose] def IsShiftL (F : ι → ℤ) (s : ℤ) (φ : Module.End K (ι →₀ K)) : Prop :=
   ∀ b j, φ (Finsupp.single b 1) j ≠ 0 → F b + s ≤ F j

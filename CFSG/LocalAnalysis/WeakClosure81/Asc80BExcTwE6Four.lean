@@ -13,29 +13,6 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.ComponentClassification.Burgoyne.E2 (twE6SignAut)
 open CFSG.ComponentClassification.Burgoyne.E2 (twE6SignU)
 
-private theorem fixed_of_generators_twE6 {G : Type} [Group G] [Finite G] [Finite (MulAut G)]
-    (E : Subgroup (MulAut G))
-    {x : MulAut G} {h : G} (hxE : x ∈ E) (hhE : MulAut.conj h ∈ E)
-    (hx2 : x * x = 1) (hconj2 : MulAut.conj h * MulAut.conj h = 1)
-    (hcomm : x * MulAut.conj h = MulAut.conj h * x)
-    (hxne : x ≠ 1) (hhne : MulAut.conj h ≠ 1) (hne : MulAut.conj h ≠ x)
-    (h4 : Nat.card E = 4) {a : G} (hfixx : x a = a) (hfixh : MulAut.conj h a = a) :
-    ∀ e ∈ E, e a = a := by
-  obtain ⟨hmem, -, -, hcard⟩ :=
-    CFSG.GH74.GLS.Stage1.Main.four_of_invols (u₁ := MulAut.conj h) (u₂ := x)
-      hconj2 hx2 hcomm.symm hhne hxne hne
-  have hEeq : zpowers (MulAut.conj h) ⊔ zpowers x = E :=
-    Subgroup.eq_of_le_of_card_ge
-      (sup_le (zpowers_le.2 hhE) (zpowers_le.2 hxE))
-      (by rw [hcard, h4])
-  intro e he
-  rw [← hEeq] at he
-  rcases hmem e he with rfl | rfl | rfl | rfl
-  · rfl
-  · exact hfixh
-  · exact hfixx
-  · rw [MulAut.mul_apply, hfixx, hfixh]
-
 
 theorem exists_fixed_rElement_four_twistedE6 {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
     (q : ℕ) (hσ : ∀ c, σ c = c ^ q) (hK : Nat.card K = q ^ 2) (hK2 : ringChar K ≠ 2)
@@ -153,7 +130,7 @@ theorem exists_fixed_rElement_four_twistedE6 {K : Type} [Field K] [Finite K] (σ
         have h1 := congrArg δ.symm hucomm.eq
         simpa only [map_mul, MulEquiv.symm_apply_apply, MulAut.inv_apply] using h1
       rw [MulAut.conj_apply, ← hcommh, mul_inv_cancel_right]
-    exact ⟨δ⁻¹ u, hy1, hyn, fixed_of_generators_twE6 E hxE hhE hx2 hconj2 hcomm hx1 hch1
+    exact ⟨δ⁻¹ u, hy1, hyn, fixed_of_generators_e6 E hxE hhE hx2 hconj2 hcomm hx1 hch1
       hne h4 hxy hhy⟩
 
 theorem exists_normalized_rSubgroup_four_twistedE6 {K : Type} [Field K] [Finite K]

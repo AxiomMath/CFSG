@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTWReflConj
 public import CFSG.LocalAnalysis.StandardType.GGResConjWire
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,16 +13,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l05nT3_orderOf_conj {G : Type} [Group G] (w x : G) :
-    orderOf (w * x * w⁻¹) = orderOf x := by
-  rw [show w * x * w⁻¹ = MulAut.conj w x by rw [MulAut.conj_apply], MulEquiv.orderOf_eq]
-
-private theorem l05nT3_reindex_trans {α β γ : Type} (M : CoxeterMatrix α) (e : α ≃ β)
-    (f : β ≃ γ) : (M.reindex e).reindex f = M.reindex (e.trans f) := by
-  refine CoxeterMatrix.ext (funext fun i => funext fun j => ?_)
-  rw [CoxeterMatrix.reindex_apply, CoxeterMatrix.reindex_apply, CoxeterMatrix.reindex_apply]
-  rfl
 
 theorem ggTW_typeA_of_datum {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hn : 2 ≤ n) {G : Type}
     [Group G] [Finite G] {Bs : Subgroup G} (hBs : IsElemAbelian p Bs)
@@ -74,11 +67,11 @@ theorem ggTW_typeA_of_datum {p n : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hn : 2 �
       calc orderOf (M₂.simple i * M₂.simple j)
           = orderOf (f₂ (M₂.simple i * M₂.simple j)) := (MulEquiv.orderOf_eq f₂ _).symm
         _ = orderOf (w * f₁ (M₁.simple i' * M₁.simple j') * w⁻¹) := by rw [hmap]
-        _ = orderOf (f₁ (M₁.simple i' * M₁.simple j')) := l05nT3_orderOf_conj w _
+        _ = orderOf (f₁ (M₁.simple i' * M₁.simple j')) := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq w _
         _ = orderOf (M₁.simple i' * M₁.simple j') := MulEquiv.orderOf_eq f₁ _
     rw [← hord₂, hord_eq, hord₁]
   refine ⟨e₁.trans σ, ?_⟩
   rw [hM₂eq, hM₁]
-  exact l05nT3_reindex_trans (CoxeterMatrix.A n) e₁ σ
+  exact l05nBL_reindex_trans (CoxeterMatrix.A n) e₁ σ
 
 end CFSG.StandardType

@@ -45,13 +45,13 @@ theorem exists_hom_of_component {H : Subgroup X} (hTH : T ≤ H)
     obtain ⟨n, hn, h⟩ := hn2 L hL
     exact ne_bot_of_isL2Natural h hn
   have hLS : ∀ L ∈ I, L ≤ S := fun L hL => le_iSup₂ (f := fun L (_ : L ∈ I) => L) L hL
-  have hSH : S ≤ autI hV H := hSJ ▸ autI_mono hV (C1GN.thompsonJ_le H)
+  have hSH : S ≤ autI hV H := hSJ ▸ autI_mono hV (Setup.Campbell.thompsonJ_le_self' H)
   have hSres : S ≤ autI hV (twoResidual H) := iSup₂_le fun L hL =>
     (C126.Nat.le_twoResidual_of_perfect ((hLS L hL).trans hSH) (hperf L hL)).trans
       (R3c21.twoResidual_autI_le_autI_twoResidual hV)
   have hSn : autI hV H ≤ Subgroup.normalizer (S : Set (MulAut (IntMod (VZ T H) hV))) := by
     rw [← hSJ]
-    exact autI_le_normalizer_autI' hV
+    exact C124.L2.autI_le_normalizer_of_le_normalizer hV
       (Subgroup.le_normalizer.trans (GammaExtra.normalizer_le_normalizer_thompsonJ H))
   have hSab : ¬ S ≤ Subgroup.centralizer (S : Set (MulAut (IntMod (VZ T H) hV))) := by
     intro h
@@ -73,7 +73,7 @@ theorem exists_hom_of_component {H : Subgroup X} (hTH : T ≤ H)
       exact hgC (π x)
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hgH, hgC'⟩
   have hSQ : S ≤ Subgroup.normalizer (Q : Set (MulAut (IntMod (VZ T H) hV))) :=
-    hSres.trans (autI_le_normalizer_autI' hV hON)
+    hSres.trans (C124.L2.autI_le_normalizer_of_le_normalizer hV hON)
   have hQS : Q ≤ Subgroup.normalizer (S : Set (MulAut (IntMod (VZ T H) hV))) :=
     (autI_mono hV inf_le_left).trans hSn
   have hne : ⁅S, Q⁆ ≠ ⊥ := commutator_ne_bot_of_le_conjClosure hTH hV hSn hSres hSab hCH hgen

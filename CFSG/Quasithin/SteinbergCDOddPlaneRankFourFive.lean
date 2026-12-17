@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.SteinbergCDOddPlaneAction
 public import CFSG.Quasithin.SteinbergCDOddPlaneExtraspecial
 public import CFSG.GroupTheory.FrattiniQuotient
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public noncomputable section
 
@@ -92,11 +95,11 @@ theorem klein_split [FiniteDimensional (ZMod 2) V] {p : ℕ} [Fact p.Prime] (hp2
         ((commSpan Q₁ ⊓ commSpan Q₂) ⊓ LinearMap.ker ((t₁ : V →ₗ[ZMod 2] V) - 1) ⊓
           LinearMap.ker ((t₂ : V →ₗ[ZMod 2] V) - 1)) := by
   classical
-  have := finite_generalLinearGroup (V := V)
+  have := ComponentClassification.BMCase.finite_generalLinearGroup (V := V)
   have : Fintype Q₁ := Fintype.ofFinite Q₁
   have : Fintype Q₂ := Fintype.ofFinite Q₂
   have hQ₂N₁ : ∀ y ∈ Q₂, y ∈ normalizer (Q₁ : Set (LinearMap.GeneralLinearGroup (ZMod 2) V)) :=
-    fun y hy => mem_normalizer_of_commute fun x hx => (hQ12 x hx y hy).symm
+    fun y hy => mem_normalizer_of_commutes fun x hx => (hQ12 x hx y hy).symm
   have hker : ∀ (t : LinearMap.GeneralLinearGroup (ZMod 2) V) (w : V),
       (t : V →ₗ[ZMod 2] V) w = w → w ∈ LinearMap.ker ((t : V →ₗ[ZMod 2] V) - 1) :=
     fun t w h => by rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, h, sub_self]
@@ -155,19 +158,19 @@ theorem finrank_commSpan_le_four_of_klein [FiniteDimensional (ZMod 2) V] {p : �
     finrank (ZMod 2) (commSpan Q₁) ≤ 4 := by
   classical
   have hp2 : p ≠ 2 := by omega
-  have := finite_generalLinearGroup (V := V)
+  have := ComponentClassification.BMCase.finite_generalLinearGroup (V := V)
   have : Fintype Q₁ := Fintype.ofFinite Q₁
   have : Fintype Q₂ := Fintype.ofFinite Q₂
   have hodd₁ := odd_card_of_isElementaryAbelian hp2 Q₁
   have hodd₂ := odd_card_of_isElementaryAbelian hp2 Q₂
   have ht₁N₁ := mem_normalizer_of_inverts ht₁ h11
   have ht₂N₂ := mem_normalizer_of_inverts ht₂ h22
-  have ht₁N₂ := mem_normalizer_of_commute h12
-  have ht₂N₁ := mem_normalizer_of_commute h21
+  have ht₁N₂ := mem_normalizer_of_commutes h12
+  have ht₂N₁ := mem_normalizer_of_commutes h21
   have hQ₂N₁ : ∀ y ∈ Q₂, y ∈ normalizer (Q₁ : Set (LinearMap.GeneralLinearGroup (ZMod 2) V)) :=
-    fun y hy => mem_normalizer_of_commute fun x hx => (hQ12 x hx y hy).symm
+    fun y hy => mem_normalizer_of_commutes fun x hx => (hQ12 x hx y hy).symm
   have hQ₁N₂ : ∀ x ∈ Q₁, x ∈ normalizer (Q₂ : Set (LinearMap.GeneralLinearGroup (ZMod 2) V)) :=
-    fun x hx => mem_normalizer_of_commute fun y hy => hQ12 x hx y hy
+    fun x hx => mem_normalizer_of_commutes fun y hy => hQ12 x hx y hy
   have hcomm₁₀ : commSpan Q₁ ⊓ glFixedSpace Q₁ = ⊥ := by
     rw [inf_comm]
     exact glFixedSpace_inf_commSpan Q₁ hodd₁
@@ -371,7 +374,7 @@ theorem odd_plane_two_action_bound_rank_four_five_support [FiniteDimensional (ZM
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hp2 : p ≠ 2 := by omega
-  have := finite_generalLinearGroup (V := V)
+  have := ComponentClassification.BMCase.finite_generalLinearGroup (V := V)
   have hcodA : finrank (ZMod 2) V - finrank (ZMod 2) (glFixedSpace A) ≤ 2 * r := by
     have h := Submodule.finrank_quotient_add_finrank (glFixedSpace A)
     omega
@@ -489,7 +492,7 @@ theorem odd_plane_two_action_bound_rank_four_five_support [FiniteDimensional (ZM
       have hQ12 : ∀ x ∈ Q₁, ∀ y ∈ Q₂, x * y = y * x := fun x hx y hy =>
         hPcomm x (hQ₁P hx) y (hQ₂P hy)
       have ht12 : t₁ * t₂ = t₂ * t₁ := congrArg Subtype.val
-        (mul_comm_of_sq_eq_one (fun a : A => Subtype.ext (hA2 a a.2)) ⟨t₁, ht₁⟩ ⟨t₂, ht₂⟩)
+        (gold_comm_of_sq_eq_one (fun a : A => Subtype.ext (hA2 a a.2)) ⟨t₁, ht₁⟩ ⟨t₂, ht₂⟩)
       have hle4 := finrank_commSpan_le_four_of_klein hp5 (hne Q₂ hQ₂c) hQ12 hfixP (hA2 t₁ ht₁)
         (hA2 t₂ ht₂) ht12 h11 h12 h21 h22 hcod2
       obtain ⟨-, -, -, -, h5⟩ := small_inverted_odd_binary_module_forces_cyclic_five_support

@@ -59,7 +59,7 @@ theorem le_thetaQuotCentralizer_of_commutator_mem_center {A X : Subgroup G}
     have he : (X.normalizerMonoidHom ⟨a, hAX ha⟩ w)⁻¹ * w =
         w⁻¹ * (⟨⁅(w : G), a⁆, hm⟩ : ↥X) * w := by
       apply Subtype.ext
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, Sec4.normalizerMonoidHom_apply_coe,
+      simp only [Subgroup.coe_mul, Subgroup.coe_inv, CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom,
         commutatorElement_def]
       group
     rw [← map_inv, ← map_mul, he, map_mul, map_mul, map_inv]
@@ -112,7 +112,7 @@ theorem le_inf_sup_theta_of_item142 {A L : Subgroup G} {c : G} (h : Sec14Std G A
   have hAC : A ≤ Subgroup.centralizer ({c} : Set G) := fun a ha =>
     Subgroup.mem_centralizer_singleton_iff.mpr (hS13.commute ha hcA)
   have hCH : Subgroup.centralizer ({c} : Set G) ≤ H :=
-    centralizer_singleton_le_normalizer_zpowers c
+    ggCentralizer_le_normalizer_zpowers c
   have hCL : Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (L : Set G) :=
     centralizer_le_normalizer_of_j2 h hJ
   have hHO : H ≤ Subgroup.normalizer (O : Set G) := le_normalizer_pPrimeCoreOf 3 H
@@ -131,8 +131,8 @@ theorem le_inf_sup_theta_of_item142 {A L : Subgroup G} {c : G} (h : Sec14Std G A
     rw [Subgroup.subgroupOf_self,
       Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
   have hCN : X ⊓ Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (N : Set G) :=
-    Late.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
-      (inf_le_right.trans (le_normalizer_sup hCL (hCH.trans hHO)))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
+      (inf_le_right.trans (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hCL (hCH.trans hHO)))
   have hNn := map_subgroupOf_normal_of_le_normalizer hCN hcovc
   have hNtop : (N.subgroupOf X).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X)) = ⊤ := by
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hXq hNn with ht | hcen
@@ -146,12 +146,12 @@ theorem le_inf_sup_theta_of_item142 {A L : Subgroup G} {c : G} (h : Sec14Std G A
           invariantPiSubgroups H A (piCompl 3) :=
         ⟨inf_le_right.trans hCH,
           fun r hr => hQ.1.1.2.1 r (hr.trans (Subgroup.card_dvd_of_le inf_le_left)),
-          Late.le_normalizer_inf hQ.1.1.2.2 (hAC.trans Subgroup.le_normalizer)⟩
+          LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ.1.1.2.2 (hAC.trans Subgroup.le_normalizer)⟩
       have hwLO : ⁅w, b⁆ ∈ L ⊔ O := commutator_le_sup_of_item142 h hJ h142 hWinv
         (Subgroup.commutator_mem_commutator hw hb)
       exact hcen ⟨⟨⁅w, b⁆, hm⟩, Subgroup.mem_subgroupOf.mpr ⟨hm, hwLO⟩, rfl⟩
   have hMn := map_subgroupOf_normal_of_le_normalizer (V := X ⊓ L)
-    (Late.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
+    (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans Subgroup.le_normalizer)
       (inf_le_right.trans hLON)) hNtop
   have hMtop : ((X ⊓ L).subgroupOf X).map (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X)) =
       ⊤ := by

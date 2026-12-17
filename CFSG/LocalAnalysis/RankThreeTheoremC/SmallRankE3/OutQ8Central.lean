@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.OutQ8Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,36 +19,10 @@ theorem pow_two_pow_add_eq_one {x : K} {m n : ℕ} (h : x ^ 2 ^ m = 1) :
     x ^ 2 ^ (m + n) = 1 := by
   rw [pow_add, pow_mul, h, one_pow]
 
-theorem exists_mul_of_mem_sup (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ∀ s ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, s = a * b := by
-  have hsup : A ⊔ B = Subgroup.closure ((A : Set K) ∪ (B : Set K)) := by
-    rw [Subgroup.closure_union, Subgroup.closure_eq, Subgroup.closure_eq]
-  intro s hs
-  rw [hsup] at hs
-  induction hs using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, one_mem B, (mul_one x).symm⟩
-    · exact ⟨1, one_mem A, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, one_mem A, 1, one_mem B, (mul_one (1 : K)).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := hy
-    have h1 : b * a' = a' * b := (hcomm a' ha' b hb).symm
-    refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-    calc a * b * (a' * b') = a * (b * a') * b' := by simp only [mul_assoc]
-      _ = a * (a' * b) * b' := by rw [h1]
-      _ = a * a' * (b * b') := by simp only [mul_assoc]
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    have hc : Commute a b := hcomm a ha b hb
-    refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-    rw [mul_inv_rev, hc.inv_inv.eq]
-
 theorem mem_B_of_centralizes (hA : Q8Like A ζ) (hBζ : ζ ∈ B)
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {s : K} (hs : s ∈ A ⊔ B)
     (hc : ∀ a ∈ A, s * a = a * s) : s ∈ B := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm s hs
+  obtain ⟨a, ha, b, hb, rfl⟩ := sup_eq_mul_of_comm hcomm s hs
   have hcen : ∀ a' ∈ A, a * a' = a' * a := by
     intro a' ha'
     have h1 : a * b * a' = a' * (a * b) := hc a' ha'
@@ -63,27 +39,6 @@ theorem mem_B_of_centralizes (hA : Q8Like A ζ) (hBζ : ζ ∈ B)
     exact hb
   · rw [h1]
     exact mul_mem hBζ hb
-
-theorem isPGroup_sup (hA : IsPGroup 2 A) (hB : IsPGroup 2 B)
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : IsPGroup 2 ↥(A ⊔ B) := by
-  intro g
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup hcomm (g : K) g.2
-  obtain ⟨k₁, hk₁⟩ := hA ⟨a, ha⟩
-  obtain ⟨k₂, hk₂⟩ := hB ⟨b, hb⟩
-  have ha1 : a ^ 2 ^ k₁ = 1 := by
-    have h := congrArg Subtype.val hk₁
-    simpa using h
-  have hb1 : b ^ 2 ^ k₂ = 1 := by
-    have h := congrArg Subtype.val hk₂
-    simpa using h
-  have hc : Commute a b := hcomm a ha b hb
-  have ha2 : a ^ 2 ^ (k₁ + k₂) = 1 := pow_two_pow_add_eq_one ha1
-  have hb2 : b ^ 2 ^ (k₁ + k₂) = 1 := by
-    rw [Nat.add_comm]
-    exact pow_two_pow_add_eq_one hb1
-  refine ⟨k₁ + k₂, Subtype.ext ?_⟩
-  simp only [Subgroup.coe_pow, Subgroup.coe_one]
-  rw [hab, hc.mul_pow, ha2, hb2, one_mul]
 
 end Central
 
@@ -161,9 +116,6 @@ theorem comm_of_sq_eq_one {G : Subgroup K} {ζ : K} (hζG : ζ ∈ G) (hζ1 : ζ
   · simp
   · exact (central_of_unique_involution hζG hζ1 hζ2 huniq hg').symm
 
-theorem comm4_eq_one {x y : K} (h : x * y = y * x) : x * y * x⁻¹ * y⁻¹ = 1 := by
-  rw [h]; group
-
 theorem pair_sq (hA : Q8Like A ζ) (hB : QuatLike B Y ζ) {a b : K} (ha : a ∈ A) (hb : b ∈ B)
     (hab : Commute a b) (h4 : (a * b) ^ 4 = 1) (hne : (a * b) ^ 2 ≠ 1) :
     (a ^ 2 = ζ ∧ b ^ 2 = 1) ∨ (a ^ 2 = 1 ∧ b ^ 2 = ζ) := by
@@ -179,8 +131,8 @@ theorem pair_sq (hA : Q8Like A ζ) (hB : QuatLike B Y ζ) {a b : K} (ha : a ∈ 
 theorem qpair_dichotomy (hA : Q8Like A ζ) (hB : QuatLike B Y ζ)
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {u v : K} (hu : u ∈ A ⊔ B) (hv : v ∈ A ⊔ B)
     (h : QPair u v) : (u ∈ A ∧ v ∈ A) ∨ (u ∈ B ∧ v ∈ B) := by
-  obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := exists_mul_of_mem_sup hcomm u hu
-  obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := exists_mul_of_mem_sup hcomm v hv
+  obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := sup_eq_mul_of_comm hcomm u hu
+  obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := sup_eq_mul_of_comm hcomm v hv
   have c11 : Commute a₁ b₁ := hcomm a₁ ha₁ b₁ hb₁
   have c12 : Commute a₁ b₂ := hcomm a₁ ha₁ b₂ hb₂
   have c21 : Commute a₂ b₁ := hcomm a₂ ha₂ b₁ hb₁
@@ -205,13 +157,13 @@ theorem qpair_dichotomy (hA : Q8Like A ζ) (hB : QuatLike B Y ζ)
     have hb1 : b₁ ^ 2 ≠ 1 := by
       intro h2
       have := comm_of_sq_eq_one hζB hB.ζ_ne hB.ζ_sq hB.uniq hb₁ h2 hb₂
-      have h3 := comm4_eq_one this.symm
+      have h3 := comm_rel this.symm
       rw [h3] at hid
       exact hB.ζ_ne hid.symm
     have hb2 : b₂ ^ 2 ≠ 1 := by
       intro h2
       have := comm_of_sq_eq_one hζB hB.ζ_ne hB.ζ_sq hB.uniq hb₂ h2 hb₁
-      have h3 := comm4_eq_one this
+      have h3 := comm_rel this
       rw [h3] at hid
       exact hB.ζ_ne hid.symm
     right
@@ -229,13 +181,13 @@ theorem qpair_dichotomy (hA : Q8Like A ζ) (hB : QuatLike B Y ζ)
     have ha1 : a₁ ^ 2 ≠ 1 := by
       intro h2
       have := comm_of_sq_eq_one hζA hA.ζ_ne hA.ζ_sq hA.uniq ha₁ h2 ha₂
-      have h3 := comm4_eq_one this.symm
+      have h3 := comm_rel this.symm
       rw [h3] at hc1
       exact hA.ζ_ne hc1.symm
     have ha2 : a₂ ^ 2 ≠ 1 := by
       intro h2
       have := comm_of_sq_eq_one hζA hA.ζ_ne hA.ζ_sq hA.uniq ha₂ h2 ha₁
-      have h3 := comm4_eq_one this
+      have h3 := comm_rel this
       rw [h3] at hc1
       exact hA.ζ_ne hc1.symm
     left
@@ -321,7 +273,7 @@ theorem two_gen_of_quatLike (hB : QuatLike B Y ζ) (H : Subgroup K) (hH : H ≤ 
   by_cases hHY : H ≤ Y
   · refine ⟨c, c, ?_⟩
     rw [Set.pair_eq_singleton, ← Subgroup.zpowers_eq_closure, ← hc, inf_eq_left.mpr hHY]
-  · obtain ⟨g, hgH, hgY⟩ := IsConcreteLE.not_le_iff_exists.mp hHY
+  · obtain ⟨g, hgH, hgY⟩ := not_le_iff_exists_mem_notMem.mp hHY
     refine ⟨c, g, le_antisymm ?_ ?_⟩
     · intro h hh
       by_cases hhY : h ∈ Y
@@ -474,7 +426,7 @@ theorem relIndex_sup_le_of_comm [Finite K] (hcomm : ∀ a ∈ A, ∀ b ∈ B, a 
         (Subgroup.inclusion (le_sup_left : A ≤ A ⊔ B) : ↥A → ↥(A ⊔ B)) hmap) := by
     intro y
     obtain ⟨s, rfl⟩ := QuotientGroup.mk_surjective y
-    obtain ⟨a, ha, b, hb, hs⟩ := exists_mul_of_mem_sup hcomm (s : K) s.2
+    obtain ⟨a, ha, b, hb, hs⟩ := sup_eq_mul_of_comm hcomm (s : K) s.2
     refine ⟨(QuotientGroup.mk (⟨a, ha⟩ : ↥A) : ↥A ⧸ B.subgroupOf A), ?_⟩
     show (QuotientGroup.mk (Subgroup.inclusion (le_sup_left : A ≤ A ⊔ B) (⟨a, ha⟩ : ↥A)) :
       ↥(A ⊔ B) ⧸ B.subgroupOf (A ⊔ B)) = QuotientGroup.mk s

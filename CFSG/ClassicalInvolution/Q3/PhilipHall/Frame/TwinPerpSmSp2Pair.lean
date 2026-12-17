@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmBase
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeafTwin
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -76,51 +79,8 @@ theorem exists_q8_gens {Q : Subgroup G} (ψ : ↥Q ≃* QuaternionGroup 2) {t : 
     simp only [← map_mul] at h
     exact absurd (hι h) (by decide)
 
-theorem isPGroup_sup_of_commute {Q Q' : Subgroup G} (hQ : IsPGroup 2 ↥Q) (hQ' : IsPGroup 2 ↥Q')
-    (hcomm : ∀ x ∈ Q, ∀ y ∈ Q', x * y = y * x) : IsPGroup 2 ↥(Q ⊔ Q') := by
-  refine hQ.to_sup_of_normal_left' hQ' ?_
-  intro y hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [show y * x * y⁻¹ = x by rw [← hcomm x hx y hy]; group]
-    exact hx
-  · intro hx
-    have h1 := hcomm _ hx y hy
-    have h2 : x = y * x * y⁻¹ := by
-      calc x = y⁻¹ * ((y * x * y⁻¹) * y) := by group
-        _ = y⁻¹ * (y * (y * x * y⁻¹)) := by rw [h1]
-        _ = y * x * y⁻¹ := by group
-    rw [h2]
-    exact hx
-
-theorem card_quaternion {Q : Subgroup G} (ψ : ↥Q ≃* QuaternionGroup 2) : Nat.card ↥Q = 8 := by
-  rw [Nat.card_congr ψ.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
-
 theorem isPGroup_quaternion {Q : Subgroup G} (ψ : ↥Q ≃* QuaternionGroup 2) : IsPGroup 2 ↥Q :=
-  IsPGroup.of_card (n := 3) (by rw [card_quaternion ψ]; norm_num)
-
-theorem eq_of_mul_self_of_isCyclic {C : Type*} [Group C] [Finite C] [IsCyclic C] {x y : C}
-    (hx : x * x = 1) (hy : y * y = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  classical
-  have := Fintype.ofFinite C
-  by_contra hxy
-  have h2 := IsCyclic.card_pow_eq_one_le (α := C) (n := 2) (by norm_num)
-  have hsub : ({1, x, y} : Finset C) ⊆ Finset.univ.filter (fun a : C => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases ha with rfl | rfl | rfl
-    · exact one_pow 2
-    · rw [pow_two]; exact hx
-    · rw [pow_two]; exact hy
-  have hcard : ({1, x, y} : Finset C).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hxy]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm hx1, Ne.symm hy1⟩
-  have h3 := Finset.card_le_card hsub
-  omega
+  IsPGroup.of_card (n := 3) (by rw [card_of_equiv ψ]; norm_num)
 
 end Quaternion
 
@@ -137,7 +97,7 @@ theorem false_of_commuting_q8 {F : Subgroup G} [F.Normal]
     (ht1 : t ≠ 1) (ht2 : t * t = 1) : False := by
   set P : Subgroup G := Q ⊔ Q' with hPdef
   have hP2 : IsPGroup 2 ↥P :=
-    isPGroup_sup_of_commute (isPGroup_quaternion ψ) (isPGroup_quaternion ψ') hcomm
+    NDB.Lift.isPGroup_sup_of_commute (isPGroup_quaternion ψ) (isPGroup_quaternion ψ') hcomm
   have hQP : Q ≤ P := le_sup_left
   have hQ'P : Q' ≤ P := le_sup_right
   let π : G →* G ⧸ F := QuotientGroup.mk' F
@@ -152,7 +112,7 @@ theorem false_of_commuting_q8 {F : Subgroup G} [F.Normal]
   have hpu : ∀ x ∈ P, ∀ y ∈ P, π x * π x = 1 → π y * π y = 1 → π x ≠ 1 → π y ≠ 1 →
       π x = π y := by
     intro x hx y hy hx2 hy2 hx1 hy1
-    have := eq_of_mul_self_of_isCyclic (C := ↥Pb) (x := ⟨π x, hπP x hx⟩) (y := ⟨π y, hπP y hy⟩)
+    have := eq_of_mul_self_eq_one_of_isCyclic (G := ↥Pb) (a := ⟨π x, hπP x hx⟩) (b := ⟨π y, hπP y hy⟩)
       (Subtype.ext hx2) (Subtype.ext hy2) (fun h => hx1 (congrArg Subtype.val h))
       (fun h => hy1 (congrArg Subtype.val h))
     exact congrArg Subtype.val this
@@ -230,12 +190,12 @@ theorem sixteen_dvd_card_sup_q8 {Q Q' : Subgroup G} (ψ : ↥Q ≃* QuaternionGr
     IsPGroup 2 ↥(Q ⊔ Q') ∧ 16 ∣ Nat.card ↥(Q ⊔ Q') := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hP2 : IsPGroup 2 ↥(Q ⊔ Q') :=
-    isPGroup_sup_of_commute (isPGroup_quaternion ψ) (isPGroup_quaternion ψ') hcomm
+    NDB.Lift.isPGroup_sup_of_commute (isPGroup_quaternion ψ) (isPGroup_quaternion ψ') hcomm
   refine ⟨hP2, ?_⟩
   obtain ⟨A', hA', B', hB', -, -, -, -, hAB', -⟩ := exists_q8_gens ψ' htQ' ht1 ht2
   have hA'Q : A' ∉ Q := fun h => hAB' (hcomm A' h B' hB')
   obtain ⟨k, hk⟩ := hP2.exists_card_eq
-  have hQcard : Nat.card ↥Q = 8 := card_quaternion ψ
+  have hQcard : Nat.card ↥Q = 8 := card_of_equiv ψ
   have h8 : 8 ∣ Nat.card ↥(Q ⊔ Q') := hQcard ▸ Subgroup.card_dvd_of_le le_sup_left
   have hne : Nat.card ↥(Q ⊔ Q') ≠ 8 := by
     intro h8'
@@ -284,14 +244,14 @@ theorem exists_commuting_q8 (h : PerpHypS n Y R S t) :
       (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp hdvd
   have hcomm : ⁅K, K'⁆ ≤ oddCoreOf K ⊓ oddCoreOf K' := h4.2 (le_antisymm h4.1 h1)
   have hKK' : ⁅K, K'⁆ ≤ K' :=
-    hcomm.trans (inf_le_right.trans (CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.oddCoreOf_le' K'))
+    hcomm.trans (inf_le_right.trans (Asc77.oddCoreOf_le_self K'))
   have hK'K : ⁅K', K⁆ ≤ K := by
     rw [Subgroup.commutator_comm]
-    exact hcomm.trans (inf_le_left.trans (CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.oddCoreOf_le' K))
+    exact hcomm.trans (inf_le_left.trans (Asc77.oddCoreOf_le_self K))
   obtain ⟨R₀, R₀', hR₀, hR₀', hcom⟩ := CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.exists_commuting_sylow2
-    (CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.le_normalizer_of_commutator_le hK'K)
-    (CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.le_normalizer_of_commutator_le hKK')
-    (CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.card_oddCoreOf_odd K) (hcomm.trans inf_le_left)
+    (late_le_normalizer_of_comm_le hK'K)
+    (late_le_normalizer_of_comm_le hKK')
+    (Asc77.oddCoreOf_odd_natCard K) (hcomm.trans inf_le_left)
   have hP : IsSylow2In ((S : Subgroup R).map R.subtype) K := h.core.datum.sylow_core
   obtain ⟨e⟩ := h.core.q8
   let e₁ : ↥((S : Subgroup R).map R.subtype) ≃* QuaternionGroup 2 :=

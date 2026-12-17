@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusPerfField
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 public import CFSG.ClassicalGroups.UnitaryFlag.GramForm
+import CFSG.Shared.LinearAlgebra.FixedPointFreeOrderThreeField
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG.LinearAlgebra CFSG.LinearGroups CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.AGLEmbedding.OmegaMinusPerf Matrix
 
 theorem unitaryFieldData_omega : UnitaryFieldData 2 1 OmegaField :=
-  ⟨Nat.prime_two, le_rfl, by rw [natCard_omegaField']; norm_num⟩
+  ⟨Nat.prime_two, le_rfl, by rw [LocalAnalysis.GorensteinLyons.OrderThreeHermitian.natCard_omegaField]; norm_num⟩
 
 @[expose] noncomputable def stdHerm (k : ℕ) :
     (Fin k → OmegaField) →ₛₗ[unitaryFieldData_omega.bar] (Fin k → OmegaField) →ₗ[OmegaField]

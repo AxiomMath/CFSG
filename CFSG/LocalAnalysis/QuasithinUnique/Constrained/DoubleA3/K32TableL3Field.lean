@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KC.LinearSubfieldInclusion
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableBoundGen
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,16 +17,10 @@ section Field
 
 variable {F : Type} [Field F]
 
-theorem k32_exists_card_two_pow [CharP F 2] [Finite F] : ∃ f : ℕ, 1 ≤ f ∧ Nat.card F = 2 ^ f := by
-  classical
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 theorem k32_l3_ker_odd [CharP F 2] [Finite F] : ¬ 2 ∣ Nat.card (LinearFlag.proj 3 F).ker := by
   rw [LinearFlag.ker_proj]
   intro h2
-  obtain ⟨f, hf, hq⟩ := k32_exists_card_two_pow (F := F)
+  obtain ⟨f, hf, hq⟩ := exists_card_eq_two_pow_of_charTwo (K := F)
   have h1 := (h2.trans (card_scalars_dvd (K := F) (n := 3) (by norm_num)))
   rw [hq] at h1
   have hpos : 1 ≤ 2 ^ f := Nat.one_le_two_pow
@@ -80,7 +75,7 @@ theorem k32_l3_field_bound {σ : F ≃+* F} (hσ : orderOf σ = 3)
     (hfix : ∀ w ∈ W, LinearFlag.fieldAut 3 F σ w = w) : Nat.card W ≤ Nat.card F := by
   obtain ⟨V, hV2, hVmap, hVcard⟩ := k32_lift_two_group (LinearFlag.proj 3 F)
     (LinearFlag.proj_surjective 3 F) k32_l3_ker_odd hW
-  obtain ⟨f, hf1, hf⟩ := k32_exists_card_two_pow (F := F)
+  obtain ⟨f, hf1, hf⟩ := exists_card_eq_two_pow_of_charTwo (K := F)
   obtain ⟨h3f, hkcard⟩ := card_semilinearFixedSubfield Nat.prime_two hf1 hf hσ
   set k : Subfield F := CFSG.GroupTheory.SteinbergBK.semilinearFixedSubfield σ with hk
   have : Finite k := Subtype.finite

@@ -13,16 +13,10 @@ namespace K421GrpProof
 
 open CFSG.Open
 
-theorem isElemAbelian_zpowers {G : Type} [Group G] {p : ℕ} {x : G} (hx : x ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers x) := by
-  refine ⟨inferInstance, fun y hy => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 theorem le_pRank_of_orderOf {G : Type} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
     {C : Subgroup G} {x : G} (hx : x ∈ C) (ho : orderOf x = p) : 1 ≤ CFSG.Open.pRank p C := by
   have hE : IsElemAbelian p (Subgroup.zpowers x) :=
-    isElemAbelian_zpowers (by rw [← ho]; exact pow_orderOf_eq_one x)
+    GLTheoremA.idiag_elemAbelian_zpowers (by rw [← ho]; exact pow_orderOf_eq_one x)
   have hmem : (1 : ℕ) ∈ {k | ∃ E : Subgroup G, E ≤ C ∧ IsElemAbelian p E ∧ Nat.card E = p ^ k} :=
     ⟨Subgroup.zpowers x, (Subgroup.zpowers_le).2 hx, hE, by rw [Nat.card_zpowers, ho, pow_one]⟩
   have hbdd : BddAbove {k | ∃ E : Subgroup G, E ≤ C ∧ IsElemAbelian p E ∧ Nat.card E = p ^ k} := by
@@ -36,7 +30,7 @@ theorem pRank_le_of_card {G : Type} [Group G] [Finite G] {p a m : ℕ} (hp : p.P
     (h : Nat.card G = p ^ a * m) (hm : ¬ p ∣ m) (H : Subgroup G) : CFSG.Open.pRank p H ≤ a := by
   have hne : ({k | ∃ E : Subgroup G, E ≤ H ∧ IsElemAbelian p E ∧ Nat.card E = p ^ k} :
       Set ℕ).Nonempty :=
-    ⟨0, Subgroup.zpowers (1 : G), by simp, isElemAbelian_zpowers (by simp), by simp⟩
+    ⟨0, Subgroup.zpowers (1 : G), by simp, GLTheoremA.idiag_elemAbelian_zpowers (by simp), by simp⟩
   refine csSup_le hne ?_
   rintro k ⟨E, -, -, hk⟩
   have hdvd : p ^ k ∣ p ^ a * m := by

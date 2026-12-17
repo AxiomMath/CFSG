@@ -48,7 +48,7 @@ theorem exists_gen (hC : Ch.Ctx H M S) {β l0 γ : Geo H M} (hβ : vtype β = fa
       exact c.bar_conjSub hg1 (Wb_le_stab hS h0 hγ)
     set A : Subgroup G := Wb (g1 • γ) ⊔ Wb γ ⊔ Qv β with hA
     have hAs : A ≤ stab β :=
-      sup_le (sup_le hWδ (Wb_le_stab hS h0 hγ)) (Ch.Qv_le_stab' β)
+      sup_le (sup_le hWδ (Wb_le_stab hS h0 hγ)) (S29.S29Step5.Qv_le_stab_self β)
     have hQA : Qv β ≤ A := le_sup_right
     have htop : c.bar A = ⊤ := by
       rw [eq_top_iff, ← hg, sup_comm, ← hbar]

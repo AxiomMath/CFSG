@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.HSTypeL12j
 public import CFSG.Quasithin.Recognition.HSTypeL12d
 public import CFSG.Quasithin.Recognition.HSTypeL12i
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -190,7 +191,7 @@ theorem card_centralizer_V2_le [Finite G] (h : HSSetting z V) (hV₂ : V₂ ≤ 
       Subgroup.mem_subgroupOf.mpr (Subgroup.mem_centralizer_iff.mpr fun w hw =>
         h.comm_of_mem_V (hV₂ hw) (hV₂ hv))
     have hmem : g * ⟨v, hvH⟩ * g⁻¹ ∈ (g • hCS.toSylow hCidx : Sylow 2 ↥(hsH z)) := by
-      rw [mem_smul_sylow', show g⁻¹ * (g * ⟨v, hvH⟩ * g⁻¹) * g = ⟨v, hvH⟩ by group]
+      rw [mem_smul_sylow_iff_inv_mul_mul_mem, show g⁻¹ * (g * ⟨v, hvH⟩ * g⁻¹) * g = ⟨v, hvH⟩ by group]
       exact hvC
     rw [hg] at hmem
     refine ⟨hmem, Subgroup.mem_centralizer_iff.mpr fun t ht => ?_⟩
@@ -198,7 +199,7 @@ theorem card_centralizer_V2_le [Finite G] (h : HSSetting z V) (hV₂ : V₂ ≤ 
     have htmem : (⟨t, htH⟩ : ↥(hsH z)) ∈ (g • hCS.toSylow hCidx : Sylow 2 ↥(hsH z)) := by
       rw [hg]
       exact ht
-    rw [mem_smul_sylow'] at htmem
+    rw [mem_smul_sylow_iff_inv_mul_mul_mem] at htmem
     have hc' : ((g⁻¹ * ⟨t, htH⟩ * g : ↥(hsH z)) : G) ∈ C := htmem
     have hcv := Subgroup.mem_centralizer_iff.mp hc' v hv
     simp only [Subgroup.coe_mul, Subgroup.coe_inv] at hcv
@@ -266,7 +267,7 @@ theorem card_R2 [Finite G] (h : HSSetting z V) (hV₂ : V₂ ≤ V) (hc : Nat.ca
   have hR₂N : hsR2 V V₂ ≤ Subgroup.normalizer (V : Set G) := inf_le_left
   have hrel := Subgroup.relIndex_mul_card (hsR2 V V₂ ⊓ Subgroup.centralizer (V : Set G))
     (hsR2 V V₂)
-  rw [← card_autOn_eq_relIndex hR₂N, inf_right_comm, inf_idem] at hrel
+  rw [← AutOn.card_autOn_eq_relIndex hR₂N, inf_right_comm, inf_idem] at hrel
   have hker : hsR2 V V₂ ⊓ Subgroup.centralizer (V : Set G) = hsP V := by
     rw [← h.centralizer_V_eq]
     refine le_antisymm (fun x hx => ⟨hx.1.1, hx.2⟩) (fun x hx => ⟨⟨hx.1, ?_⟩, hx.2⟩)

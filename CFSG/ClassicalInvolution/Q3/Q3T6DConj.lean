@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6OpenMuSym
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -58,11 +60,11 @@ theorem exists_mem_conj_eq_mul (hΩ : HypOmegaGen Ω) {K J : Subgroup G} (hK : K
     exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hx)).symm
   obtain ⟨g, hgP, hg⟩ := exists_conj_of_isWreathed hwr hP2 (Subgroup.mem_sup_left hzR) hz.sq
     hz.ne_one hzc (Subgroup.mem_sup_right hjV) hj.sq hj.ne_one hjz
-  obtain ⟨r, hrR, v, hvV, rfl⟩ := exists_mul_of_mem_sup hVR hgP
+  obtain ⟨r, hrR, v, hvV, rfl⟩ := sixK_mem_sup_factor hVR hgP
   have hVc : IsCyclic ↥V := by
     obtain ⟨-, -, -, -, -, -, hc, -, -⟩ := Sec6Gen.exists_data_of_mem_USet hΩ hVU
     exact hc
-  have hvj : v * j = j * v := cyclic_comm hVc hvV hjV
+  have hvj : v * j = j * v := mul_comm_of_isCyclic hVc hvV hjV
   refine ⟨r, hRK hrR, ?_, ?_⟩
   · have := hz.commute_of_mem (hRK hrR)
     rw [mul_inv_eq_iff_eq_mul]

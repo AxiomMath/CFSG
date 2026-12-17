@@ -33,7 +33,6 @@ import CFSG.LieType.Multipliers.U43Action
 import CFSG.LieType.Multipliers.U43BridgeInputs
 import CFSG.LieType.Multipliers.U62Action
 import CFSG.LieType.Multipliers.U62Bridge
-import CFSG.LieType.Multipliers.U62Kernel
 import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBGraphFieldArithmetic
@@ -61,7 +60,6 @@ import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalSmallSourceLin
 import CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModelSelector
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
-import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 import CFSG.Monster.B.Classical.PlaneAut
@@ -76,18 +74,9 @@ import Certificates.Certificate10006
 import Certificates.Certificate10007
 import Certificates.Certificate10008
 import Certificates.Certificate10009
-import Certificates.Certificate10010
 import Certificates.Certificate10012
-import Certificates.Certificate10013
-import Certificates.Certificate10014
-import Certificates.Certificate10016
 import Certificates.Certificate10018
-import Certificates.Certificate12041
 import Certificates.Certificate12042
-import Certificates.Certificate12043
-import Certificates.Certificate12044
-import Certificates.Certificate12045
-import Certificates.Certificate12046
 import Certificates.Certificate16015
 import Certificates.Certificate16040
 import Certificates.Certificate3006
@@ -100,6 +89,13 @@ import Certificates.Certificate3083
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.LieType.Multipliers.F42Data
+import CFSG.LieType.Multipliers.G24Data
+import CFSG.LieType.Multipliers.U43Kernel
+import Certificates.Certificate10017
+import CFSG.Shared.RankThree.PartTwo.Sec17.Item17Q0ProofTools
 
 public section
 
@@ -164,7 +160,7 @@ theorem step1515LA7Y0_at (h153 : Item153Main A (lB A)) (hobs : Claim153Obs A (lB
   have hwL : w ∈ Subgroup.normalizer (L : Set G) :=
     Sec16.normalizer_zpowers_le_normalizer_L h h3 (normalizer_le_of_omegaA_eq hΩ hw)
   have hLY₁ : L ≤ Y₁ := by
-    rw [← Late.map_conj_eq_of_mem_normalizer hwL, hY₁def]
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hwL, hY₁def]
     exact Subgroup.map_mono hLY₀
   have hYN : Y ≤ Subgroup.normalizer (Y₁ : Set G) := by
     rw [hYL]
@@ -187,10 +183,10 @@ theorem step1515LA7Simple_at
     Or.inr ⟨by norm_num, ⟨φU⟩⟩
   have hAHY : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
       Subgroup.normalizer (Y : Set G) :=
-    le_inf (hD.A_le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c))
+    le_inf (hD.A_le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c))
       hY.prop.1.1.2
   have hA3 : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [hD.card_eq]; norm_num)
-  obtain ⟨P, hP, hAP⟩ := Item134SylowBarProof.exists_isSylowOf_le hAHY hA3
+  obtain ⟨P, hP, hAP⟩ := Ronan148D.exists_isSylowOf_ge hAHY hA3
   obtain ⟨hprod, -⟩ := h1511 5 1 le_rfl hiso Y hY.prop hm P hAP hP
   have hno2 := noY2_of_U35_at h135 h142 h152 hgen h φU hprod hno
   have hsimpL := Proof1514.isSimpleGroup_of_isoLThreePi h.mem_thetaComponentsAt le_rfl hiso
@@ -231,7 +227,7 @@ theorem step1515LA7L325_at (h153 : Item153Main A (lB A)) (hobs : Claim153Obs A (
     (Proof1514.three_dvd_card_inf_of_meetsY4 hm)
   have hdvd := Proof1514.card_thetaQuot_dvd hLY
   rw [Nat.card_congr φ.toEquiv, card_projSL_three_twentyFive, Nat.card_congr φY.toEquiv,
-    card_alternatingGroup_seven] at hdvd
+    card_alt7] at hdvd
   norm_num at hdvd
 
 theorem step1515LA7_at
@@ -254,9 +250,9 @@ theorem step1515LA7_at
   have hYΔ := eq_deltaZero_of_mem_scriptY4 hbot h hY4
   obtain ⟨φY⟩ := hY7
   have hYc : Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) = 2520 := by
-    rw [Nat.card_congr φY.toEquiv, card_alternatingGroup_seven]
+    rw [Nat.card_congr φY.toEquiv, card_alt7]
   have hQs : IsSimpleGroup (↥Y ⧸ CFSG.pCore 2 ↥Y) :=
-    Proof1514.isSimpleGroup_of_mulEquiv_alternating (by norm_num) φY
+    isSimpleGroup_of_alt (by norm_num) φY
   have heq : CFSG.pPrimeCore 3 ↥Y = CFSG.pCore 2 ↥Y :=
     pPrimeCore_three_eq_pCore_two (pPrimeCore_three_eq_bot_of_isSimpleGroup hQs
       (by rw [hYc]; norm_num))
@@ -281,15 +277,15 @@ theorem step1515LA7_at
       rcases hcases with hφ | ⟨hL'', -⟩ | ⟨p', f, e', hp', -, -, -, hε⟩ | ⟨⟨φJ⟩, -⟩
       · exfalso
         obtain ⟨φ⟩ := hφ
-        exact Proof1514.not_isoLThreePi_of_card_2520 (by
+        exact Item148Rank.not_isoLThreePi_of_card_2520 (by
           rw [← Nat.card_congr φ.toEquiv, hY7']) p e hiso
       · rcases hL'' with hM | ⟨_, ⟨φ⟩⟩ | hU
         · obtain ⟨φM⟩ := hM
-          exact (KFacts.KS14.not_isoLThreePi_M22 p e (isoLThreePi_congr φM hiso)).elim
+          exact (KFacts.KS14.not_isoLThreePi_M22 p e (isoLThreePi_of_mulEquiv' φM hiso)).elim
         · exact ((step1515LA7L325_at h153 hobs h149 h1411 hloc hgen325 h hΩ hY hm hYL
             φY).false φ).elim
         · exact hU
-      · exact (not_isLThreeEpsAt_of_card_2520 hY7' p' f hε).elim
+      · exact (Item148Rank.not_isLThreeEpsAt_of_card_2520 hY7' p' f hε).elim
       · exact (Proof1514.not_isoLThreePi_of_j2 φJ hiso).elim
     · have hLL := hpt c' L' hc' hL'
       subst hLL
@@ -300,7 +296,7 @@ theorem step1515LA7_at
       omega
     · exfalso
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-      exact Proof1514.not_isoLThreePi_of_card_2520 hY7' 2 (3 * n) hiso'
+      exact Item148Rank.not_isoLThreePi_of_card_2520 hY7' 2 (3 * n) hiso'
   obtain ⟨_, ⟨φU⟩⟩ := hU
   have hno := step1515LA7Y0_at h153 hobs h1411 h1444 h146 hbot h142 h hΩ φU hY hm hYL φY
   obtain ⟨hs, hodd⟩ := step1515LA7Simple_at h135 h142 h152 h1511 hgen h φU hY hm hno

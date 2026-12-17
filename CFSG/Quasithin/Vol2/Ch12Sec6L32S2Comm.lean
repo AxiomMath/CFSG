@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L32S2Defs
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33g
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -31,7 +36,7 @@ theorem tilde_commutator_eq_of_L1 (F : Frame126 T L V) (h918 : HypF918 T V L F.V
   have hCN : H ≤
       Subgroup.normalizer ((⁅conjClosure F.V5 H, conjClosure K T⁆ : Subgroup G) : Set G) :=
     fun x hx =>
-      mem_normalizer_commutator (le_normalizer_conjClosure F.V5 H hx) (h918.K₀_normal hx)
+      mem_normalizer_commutator_of_mem (le_normalizer_conjClosure F.V5 H hx) (h918.K₀_normal hx)
   have hkey : ∀ l ∈ Li L F.V1, ∀ v ∈ F.V5,
       l * v * l⁻¹ * v⁻¹ ∈ ⁅conjClosure F.V5 H, conjClosure K T⁆ ⊔ F.V1 := by
     intro l hl v hv
@@ -58,8 +63,8 @@ theorem tilde_commutator_eq_of_L1 (F : Frame126 T L V) (h918 : HypF918 T V L F.V
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hz) (Subgroup.mem_sup_left hc)
   have hW'N : Li L F.V1 ⊔ T ≤ Subgroup.normalizer
       ((F.V5 ⊓ (⁅conjClosure F.V5 H, conjClosure K T⁆ ⊔ F.V1) : Subgroup G) : Set G) :=
-    fun g hg => mem_normalizer_inf (h.L₁T_normalizes_Vp hg)
-      (mem_normalizer_sup (hCN (h.L₁T_le_H hg)) (hHV₁ (h.L₁T_le_H hg)))
+    fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (h.L₁T_normalizes_Vp hg)
+      (mem_normalizer_sup_of_mem (hCN (h.L₁T_le_H hg)) (hHV₁ (h.L₁T_le_H hg)))
   rcases h.irred _ (le_inf h.V₁_le_Vp le_sup_right) inf_le_left hW'N with hW | hW
   ·
     exfalso
@@ -75,7 +80,7 @@ theorem tilde_commutator_eq_of_L1 (F : Frame126 T L V) (h918 : HypF918 T V L F.V
       have key : ∀ a ∈ V, a * v⁻¹ ∈ F.V1 → a⁻¹ * (1 * v * 1⁻¹) ∈ F.V1 := fun a haV ha => by
         have e : a⁻¹ * (1 * v * 1⁻¹) = (a * v⁻¹)⁻¹ := by
           rw [one_mul, inv_one, mul_one, mul_inv_rev, inv_inv]
-          exact S126L1b.comm_of_mem (V.inv_mem haV) hvV
+          exact comm_of_mem_M₁ (V.inv_mem haV) hvV
         rw [e]
         exact F.V1.inv_mem ha
       exact key _ (h.Vp_le_V hl5) h1

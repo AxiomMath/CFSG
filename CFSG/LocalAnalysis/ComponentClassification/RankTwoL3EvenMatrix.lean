@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFourCoverMatrices
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -13,19 +15,6 @@ open CFSG.LieType.Chevalley
 open scoped commutatorElement
 
 variable {F : Type} [Field F]
-
-theorem commutatorElement_unipU (a b c a' b' c' : F) :
-    ⁅unipU F a b c, unipU F a' b' c'⁆ = unipU F 0 0 (a * b' - a' * b) := by
-  rw [commutatorElement_def, unipU_inv, unipU_inv, unipU_mul, unipU_mul, unipU_mul]
-  congr 1 <;> ring
-
-theorem unipU_mul_self [CharP F 2] (a b c : F) :
-    unipU F a b c * unipU F a b c = unipU F 0 0 (a * b) := by
-  rw [unipU_mul]
-  congr 1
-  · exact CharTwo.add_self_eq_zero a
-  · exact CharTwo.add_self_eq_zero b
-  · rw [CharTwo.add_self_eq_zero, zero_add]
 
 @[expose] def torusSL (l : Fˣ) : SpecialLinearGroup (Fin 3) F :=
   ⟨!![(l : F), 0, 0; 0, (l : F)⁻¹ * (l : F)⁻¹, 0; 0, 0, (l : F)], by
@@ -231,20 +220,11 @@ theorem exists_commutator_sq_eq_x0 [CharP F 2] {l : Fˣ} (hl : (l : F) ^ 3 ≠ 1
   congr 2
   field_simp
 
-theorem isPGroup_zpowers_of_pow_two {G : Type*} [Group G] {x : G} {k : ℕ} (hx : x ^ 2 ^ k = 1) :
-    IsPGroup 2 (zpowers x) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hy
-  refine ⟨k, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, hx,
-    _root_.one_zpow]
-
 theorem exists_conj_eq_x0 [Finite F] [CharP F 2] {p : projectiveSL 3 F} (hp : p * p = 1)
     (hp1 : p ≠ 1) : ∃ y : projectiveSL 3 F, y * p * y⁻¹ = x0 F := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S, hS⟩ :=
-    (isPGroup_zpowers_of_pow_two (x := p) (k := 1) (by rw [pow_one, sq, hp])).exists_le_sylow
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (a := p) (k := 1) (by rw [pow_one, sq, hp])).exists_le_sylow
   obtain ⟨U₀, hU₀⟩ := exists_sylow_projUnitriangular (K := F) 2 (n := 3) (by norm_num)
   obtain ⟨y, hy⟩ := MulAction.exists_smul_eq (projectiveSL 3 F) S U₀
   have hpU : y * p * y⁻¹ ∈ projUnip F := by
@@ -290,11 +270,6 @@ theorem coe_pow_apply_self_of_mem_upperTriangular {n : ℕ} {A : SpecialLinearGr
       mul_apply_self_of_isUpperTriangular
         (mem_upperTriangular_iff_isUpperTriangular.1 (pow_mem hA k))
         (mem_upperTriangular_iff_isUpperTriangular.1 hA), ih, pow_succ]
-
-theorem eq_of_pow_two_pow_eq [CharP F 2] {x y : F} {k : ℕ} (h : x ^ 2 ^ k = y ^ 2 ^ k) :
-    x = y := by
-  have h1 : (x - y) ^ 2 ^ k = 0 := by rw [sub_pow_char_pow, h, sub_self]
-  exact sub_eq_zero.1 (pow_eq_zero_iff (pow_ne_zero k two_ne_zero) |>.1 h1)
 
 theorem unipU_x0_mul_apply (Y : SpecialLinearGroup (Fin 3) F) (i j : Fin 3) :
     ((unipU F 0 0 1 * Y : SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) i j =
@@ -362,7 +337,7 @@ theorem mem_projUnip_of_commute_x0 [CharP F 2] {y : projectiveSL 3 F}
   have d1 := congrFun (congrFun hc 1) 1
   rw [coe_pow_apply_self_of_mem_upperTriangular hup] at d0 d1
   simp only [scalar_apply, diagonal_apply_eq] at d0 d1
-  have h11 : M 1 1 = M 0 0 := eq_of_pow_two_pow_eq (k := k) (by rw [d0, d1])
+  have h11 : M 1 1 = M 0 0 := eq_of_pow_two_pow_eq (r := k) (by rw [d0, d1])
   have h0 : M 0 0 ≠ 0 := by
     intro h
     rw [Matrix.det_fin_three, h10, h20, h21, h] at hdet
@@ -618,3 +593,39 @@ theorem commutator_fixTorus [Group.IsPerfect (SL2 F)] {b : Fˣ} (hb : b ≠ 1) :
           Subgroup.commutator_mono (range_projLevi_le_fixTorus b) (range_projLevi_le_fixTorus b)
 
 end CFSG.ComponentClassification.RankTwoL3Even
+
+end
+
+namespace CFSG.ComponentClassification.AS81
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open LinearFlag
+open FieldFourCover
+open CFSG.ComponentClassification.RankTwoL3Even
+variable {k : Type} [Field k]
+
+public theorem unipU_zero_mul_apply (M : Matrix (Fin 3) (Fin 3) k) (x z : k) (i j : Fin 3) :
+    ((unipU k x 0 z : Matrix (Fin 3) (Fin 3) k) * M) i j =
+      M i j + if i = 0 then x * M 1 j + z * M 2 j else 0 := by
+  rw [coe_unipU]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
+
+end CFSG.ComponentClassification.AS81
+
+namespace CFSG.ComponentClassification.AS81
+open Matrix
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open LinearFlag
+open FieldFourCover
+open CFSG.ComponentClassification.RankTwoL3Even
+variable {k : Type} [Field k]
+
+public theorem mul_unipU_zero_apply (M : Matrix (Fin 3) (Fin 3) k) (x z : k) (i j : Fin 3) :
+    (M * (unipU k x 0 z : Matrix (Fin 3) (Fin 3) k)) i j =
+      M i j + (if j = 1 then x * M i 0 else 0) + (if j = 2 then z * M i 0 else 0) := by
+  rw [coe_unipU]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three] <;> ring
+
+end CFSG.ComponentClassification.AS81

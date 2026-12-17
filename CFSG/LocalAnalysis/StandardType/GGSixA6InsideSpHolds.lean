@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.StandardType.GGSixA6InsideSpStepFive
 import CFSG.LocalAnalysis.StandardType.GGSixA6InsideSpComb
 import CFSG.LocalAnalysis.StandardType.GGSixA6InsideSpSep
 import CFSG.LocalAnalysis.StandardType.GGIOneOrthEndSmall
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -32,7 +34,7 @@ theorem core_holds : Core := by
     exact hx1 F.tor_zero
   have hJ : Nat.card J = 360 := by
     obtain ⟨e⟩ := hA6
-    rw [Nat.card_congr e.toEquiv, IOneOrthEnd.card_alternatingGroup_six]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have h27 : ¬ 27 ∣ Nat.card J := by
     rw [hJ]
     norm_num

@@ -6,6 +6,8 @@ public import CFSG.LargeExtraspecial.FS77PSU
 public import CFSG.LargeExtraspecial.S12T36Core
 public import CFSG.LargeExtraspecial.AS35Core
 public import CFSG.LargeExtraspecial.S14W4LocLeaf
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -35,7 +37,7 @@ theorem CaseA.exists_totallySingular_four {S : Setting G} (D : CaseA S)
       rw [eq_bot_iff]
       intro x hx
       obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hx.2
-      rcases Core.zmod2_cases c with rfl | rfl
+      rcases zmod2_cases c with rfl | rfl
       · rw [zero_smul]
         exact Submodule.zero_mem _
       · rw [one_smul] at hx

@@ -50,8 +50,8 @@ theorem locTrans_of_quasiTArcs (F : FanTree Γ G) {a b d : ℤ} (h₁ : IsQuasiT
   have hN₂ := (IsQuasiTArc.fixer_normal T F h₂).2
   obtain ⟨hab, -, hR, -⟩ := h₁
   obtain ⟨hbd, hL, -, -⟩ := h₂
-  obtain ⟨g₁, hg₁, hg₁'⟩ := IsConcreteLE.not_le_iff_exists.1 hR
-  obtain ⟨g₂, hg₂, hg₂'⟩ := IsConcreteLE.not_le_iff_exists.1 hL
+  obtain ⟨g₁, hg₁, hg₁'⟩ := not_le_iff_exists_mem_notMem.1 hR
+  obtain ⟨g₂, hg₂, hg₂'⟩ := not_le_iff_exists_mem_notMem.1 hL
   have f₁ := (T.mem_subFixer).1 hg₁
   have f₂ := (T.mem_subFixer).1 hg₂
   have m₁ : g₁ • T.line.vert (b + 1) ≠ T.line.vert (b + 1) := fun hfix => hg₁' <|

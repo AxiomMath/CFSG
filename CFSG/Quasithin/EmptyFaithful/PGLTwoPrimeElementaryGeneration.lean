@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.PGLTwoPrimeE1Generation
 public import CFSG.Quasithin.Background.FFC4NatS3
 public import CFSG.Quasithin.Background.A1cRank
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -27,9 +28,9 @@ theorem pgl2_prime_sup_isE_one_eq_top_of_elemAbelian
   have hp7 : 7 ≤ p := by omega
   have hodd : IsOddPrimePower (Nat.card K) := e22pl2pgl_isOddPrimePower hp7 hK
   have hcard : 3 < Nat.card K := by rw [hK]; omega
-  have : Finite (PGL2 K) := e22pl2pgl_finite K
+  have : Finite (PGL2 K) := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite K
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hBp : IsPGroup 2 B := isPGroup_of_isElemAbelian hB
+  have hBp : IsPGroup 2 B := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hB
   obtain ⟨k, hk⟩ := hBp.exists_card_eq
   have hBcard_ne_one : Nat.card B ≠ 1 := by
     intro h
@@ -63,7 +64,7 @@ theorem pgl2_prime_sup_isE_one_eq_top_of_elemAbelian
   ·
     have hB4 : Nat.card B = 4 := by simpa using hk
     have hKlein : IsKleinFour ↥B :=
-      CFSG.Quasithin.FFC.isKleinFour_of_card_four hB4
+      isKleinFour_of_card_four_sq hB4
         (fun u => by
           apply Subtype.ext
           simpa using hB.2 u.val u.property)

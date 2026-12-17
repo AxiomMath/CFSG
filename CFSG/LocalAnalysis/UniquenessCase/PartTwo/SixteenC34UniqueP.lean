@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC34Rank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23Sylow
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.ElevenThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveShort
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -14,36 +16,19 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem s16c34_uniqueMax_of_noncyclic (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hp : p ∈ D.sig)
-    {E X : Subgroup G} (hE : IsPGroup p E) (hEc : ¬ IsCyclic ↥E) (hEX : E ≤ X)
-    (hXM : X ≤ D.M) : UniqueMax D.M X :=
-  ElevenFourteen.uniqueMax_of_le D.maxLocal (h61 p hp E (hEX.trans hXM) hE hEc) hEX hXM
-
-theorem s16c34_card_v0_le_four (D : Data G) {V₀ V : Subgroup G} (h : Hyp16 D V₀ V) :
-    Nat.card V₀ ≤ 4 := by
-  have hcard : Nat.card V₀ = 2 ^ mSub V₀ :=
-    card_eq_two_pow_mSub h.hyp125.pairFacts.elemAbelian₀.isPGroup
-  rw [hcard]
-  calc 2 ^ mSub V₀ ≤ 2 ^ 2 := Nat.pow_le_pow_right (by norm_num) h.small
-    _ = 4 := by norm_num
-
-private theorem s16c34_not_dvd_two_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (n : ℕ) :
-    ¬ p ∣ 2 ^ n := fun hdvd =>
-  hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hdvd))
-
 theorem s16c34_uniqueMax_cent_of_cElt (D : Data G) (h61 : UC6.R6_1 D) (h127 : R127 D)
     {V₀ V : Subgroup G} (h : Hyp16 D V₀ V) {p : ℕ} (hp : p ∈ D.sig) {P : Subgroup G}
     (hPp : IsPGroup p P) (hPc : ¬ IsCyclic ↥P) {w : G} (hwV : w ∈ V) (hwV₀ : w ∉ V₀)
     (hP : P ≤ F11.CElt D.M V₀ w) : UniqueMax D.M (D.M ⊓ centralizer ({w} : Set G)) := by
   have hpp := D.sig_prime p hp
   obtain ⟨n, -, hn⟩ := r113_holds D V₀ V (Hyp125.hyp11 h127 h.hyp125)
-    (s16c34_card_v0_le_four D h) w hwV hwV₀
+    (c23_card_v0_le_four D h) w hwV hwV₀
   have hindex : ¬ p ∣ (D.M ⊓ centralizer ({w} : Set G)).relIndex (F11.CElt D.M V₀ w) := by
     rw [hn]
-    exact s16c34_not_dvd_two_pow hpp.1 hpp.2 n
+    exact not_dvd_two_pow hpp.1 hpp.2 n
   obtain ⟨B, hB, hBp, hBc⟩ :=
     c23_exists_noncyclic_le_of_not_dvd_relIndex hpp.1 hP hindex hPp hPc
-  exact s16c34_uniqueMax_of_noncyclic D h61 hp hBp hBc hB inf_le_left
+  exact c23_uniqueMax_of_noncyclic D h61 hp hBp hBc hB inf_le_left
 
 theorem s16c34_uniqueMax_cent_of_mem_v0 (D : Data G) (h61 : UC6.R6_1 D) {V₀ V : Subgroup G}
     (h : Hyp16 D V₀ V) {p : ℕ} (hp : p ∈ D.sig) (h3 : 3 ≤ CFSG.Open.pRank p D.M) {w : G}
@@ -55,10 +40,10 @@ theorem s16c34_uniqueMax_cent_of_mem_v0 (D : Data G) (h61 : UC6.R6_1 D) {V₀ V 
     omega
   obtain ⟨E, hEM, hEea, hEcard⟩ :=
     c23_exists_elemAbelian_card_pow (p := p) (M := D.M) (k := 3) hpp.1
-      (by rw [UC6.groupPRank_eq_pRank]; exact h3)
+      (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact h3)
   have hMn : D.M ≤ normalizer (V₀ : Set G) := h.hyp125.pairFacts.le_normalizer₀
   have hS : ((V₀ : Set G) \ {1}).ncard ≤ 3 := by
-    have h4 : Nat.card V₀ ≤ 4 := s16c34_card_v0_le_four D h
+    have h4 : Nat.card V₀ ≤ 4 := c23_card_v0_le_four D h
     have h5 : (V₀ : Set G).ncard = Nat.card V₀ := (Nat.card_coe_set_eq (V₀ : Set G)).symm
     have h6 : ((V₀ : Set G) \ {1}).ncard = (V₀ : Set G).ncard - 1 :=
       Set.ncard_sdiff_singleton_of_mem V₀.one_mem
@@ -71,7 +56,7 @@ theorem s16c34_uniqueMax_cent_of_mem_v0 (D : Data G) (h61 : UC6.R6_1 D) {V₀ V 
     have h2 : e * w * e⁻¹ = 1 := h1
     simpa using h2
   have hnc := c23_not_isCyclic_inf_centralizer hpp.1 hp3 hEea hEcard hS hSw
-  exact s16c34_uniqueMax_of_noncyclic D h61 hp
+  exact c23_uniqueMax_of_noncyclic D h61 hp
     (IsElemAbelian.isPGroup (IsElemAbelian.mono hEea inf_le_left)) hnc
     (inf_le_inf_right _ hEM) inf_le_left
 
@@ -101,35 +86,19 @@ theorem s16c34_v1Sub_le_preTil_fixV (D : Data G) {V₀ V L : Subgroup G} (h : Hy
       preTil V₀ V h.isElemAbelian (fixV (barSub V₀ V h.isElemAbelian (conjSubgroup L c))) := by
   have hV := h.isElemAbelian
   intro w hw
-  have hwV : w ∈ V := s15_Infra_v1Sub_le h.hyp125 hV hw
+  have hwV : w ∈ V := s15_LP_v1Sub_le h.hyp125 hV hw
   rw [mem_preTil_iff_of_mem V₀ V hV _ hwV]
   exact s15_Core_imgTil_v1Sub_le_fixV h hc
     ((mem_imgTil V₀ V hV _ _).2 ⟨IntMod.mk hV ⟨w, hwV⟩, hw, rfl⟩)
 
 omit [Finite G] in
-private theorem s16c34_conjSubgroup_mono_v {A B : Subgroup G} (h : A ≤ B) (x : G) :
-    conjSubgroup A x ≤ conjSubgroup B x := by
-  intro y hy
-  rw [mem_conjSubgroup_iff] at hy ⊢
-  exact h hy
-
-omit [Finite G] in
-private theorem s16c34_conjSubgroup_le_of_mem_v {A M : Subgroup G} (hA : A ≤ M) {x : G}
-    (hx : x ∈ M) : conjSubgroup A x ≤ M := by
-  intro y hy
-  rw [mem_conjSubgroup_iff] at hy
-  have h1 : x⁻¹ * (x * y * x⁻¹) * x ∈ M := M.mul_mem (M.mul_mem (M.inv_mem hx) (hA hy)) hx
-  have e : x⁻¹ * (x * y * x⁻¹) * x = y := by group
-  rwa [e] at h1
-
-omit [Finite G] in
-private theorem s16c34_isPGroup_conj_v {p : ℕ} {P : Subgroup G} (hP : IsPGroup p P) (x : G) :
+public theorem s16c34_isPGroup_conj_v {p : ℕ} {P : Subgroup G} (hP : IsPGroup p P) (x : G) :
     IsPGroup p (conjSubgroup P x) :=
   hP.of_equiv (Subgroup.equivMapOfInjective P (MulAut.conj x⁻¹).toMonoidHom
     (MulAut.conj x⁻¹).injective)
 
 omit [Finite G] in
-private theorem s16c34_not_isCyclic_conj_v {P : Subgroup G} (hP : ¬ IsCyclic ↥P) (x : G) :
+public theorem s16c34_not_isCyclic_conj_v {P : Subgroup G} (hP : ¬ IsCyclic ↥P) (x : G) :
     ¬ IsCyclic ↥(conjSubgroup P x) := fun hc =>
   hP ((Subgroup.equivMapOfInjective P (MulAut.conj x⁻¹).toMonoidHom
     (MulAut.conj x⁻¹).injective).isCyclic.2 hc)
@@ -148,14 +117,14 @@ theorem s16c34_uniqueMax_of_mem_preTil (D : Data G) (h61 : UC6.R6_1 D) (h127 : R
     have hMs : D.M ≤ stabTil V₀ V :=
       le_stabTil h.hyp151.hyp125.pairFacts.le_normalizer
         h.hyp151.hyp125.pairFacts.le_normalizer₀
-    have hLx : conjSubgroup L x ≤ D.M := s16c34_conjSubgroup_le_of_mem_v h.hyp151.le hx
+    have hLx : conjSubgroup L x ≤ D.M := WeakClosure81.nineTwoA_conjSubgroup_le_of_le h.hyp151.le hx
     have hLxY := le_preBarSub_barSub (M := D.M) (V₀ := V₀) hV hLx (hLx.trans hMs)
     obtain ⟨y, hyval, hyfix⟩ := (mem_preTil V₀ V hV _).1 hw
     have hY := s16c34_preBarSub_le_cElt (M := D.M) hV hyfix
     rw [hyval] at hY
     exact s16c34_uniqueMax_cent_of_cElt D h61 h127 h.hyp16 hp (s16c34_isPGroup_conj_v hPp x)
       (s16c34_not_isCyclic_conj_v hPc x) hwV hw0
-      ((s16c34_conjSubgroup_mono_v hPL x).trans (hLxY.trans hY))
+      ((WeakClosure81.nineThree_conj_mono hPL x).trans (hLxY.trans hY))
 
 theorem s16c34_unique₁_of_pRank (D : Data G) (h61 : UC6.R6_1 D) (h127 : R127 D)
     {V₀ V L : Subgroup G} (h : Setting16 D V₀ V L) {p : ℕ} (hp : p ∈ D.sig)
@@ -205,14 +174,7 @@ theorem s16c34_unique₂_of_pRank (D : Data G) (h61 : UC6.R6_1 D) (h127 : R127 D
     rwa [s15_Infra_wSub_conjSubgroup V₀ V L hV (hMs hm)] at hW
   exact s16c34_uniqueMax_of_mem_preTil D h61 h127 h hp h3 hPL hPp hPc hx (hle hw) hw1
 
-omit [Finite G] in
-private theorem s16c34_isPGroup_two_sub_v {V U : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hUV : U ≤ V) : IsPGroup 2 U := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  simpa using hV.2 g.1 (hUV g.2)
-
-private theorem s16c34_wConj_le_v (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L)
+public theorem s16c34_wConj_le_v (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L)
     {X : Subgroup G} (hX : X ∈ wConj D.M V₀ V h.isElemAbelian L) : X ≤ V := by
   obtain ⟨m, hm, rfl⟩ := hX
   have hMs : D.M ≤ stabTil V₀ V :=
@@ -246,7 +208,7 @@ theorem s16c34_hyp154_of_fields (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151
     obtain ⟨c, hc, rfl⟩ := hZ
     have hZX : X ≠ conjSubgroup (wSub V₀ V hV L) c := fun e => hZXY (Or.inl e.symm)
     have hZY : Y ≠ conjSubgroup (wSub V₀ V hV L) c := fun e => hZXY (Or.inr e.symm)
-    have hV1 : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h.hyp125 hV
+    have hV1 : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h.hyp125 hV
     have hWV : wSub V₀ V hV L ≤ V := preTil_le V₀ V hV _
     have hX' : X ≤ ⨆ X' ∈ {X' | X' ∈ wConj D.M V₀ V hV L ∧
         X' ≠ conjSubgroup (wSub V₀ V hV L) c ∧ X' ≠ conjSubgroup (wSub V₀ V hV L) c}, X' := by
@@ -266,9 +228,9 @@ theorem s16c34_hyp154_of_fields (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151
       refine h2 c hc c hc w ?_ hw1
       exact (sup_le (sup_le (hX'.trans le_sup_right) (hY'.trans le_sup_right)) le_sup_left) hw
     exact hne (inf_conjSubgroup_eq_bot_of_uniqueMax D.maxLocal
-      (s16c34_isPGroup_two_sub_v hV
+      (RankThree.GF2n.Tim77.notation_isPGroup_two_of_le hV
         (sup_le (sup_le (s16c34_wConj_le_v D h hX) (s16c34_wConj_le_v D h hY)) hV1))
-      (s16c34_isPGroup_two_sub_v hV (sup_le hWV hV1)) hU₁ h1 hg)
+      (RankThree.GF2n.Tim77.notation_isPGroup_two_of_le hV (sup_le hWV hV1)) hU₁ h1 hg)
 
 theorem s16c34_hyp154_of_pRank (D : Data G) (h61 : UC6.R6_1 D) (h127 : R127 D)
     {V₀ V L : Subgroup G} (h : Setting16 D V₀ V L) {p : ℕ} (hp : p ∈ D.sig)

@@ -44,14 +44,14 @@ theorem comm_mem_of_le_sup (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
     fun c h1 h2 x hx => ((sup_le h1 h2 : A ⊔ B ≤ K c) hx).2
   have ha : ∀ a ∈ A, ∀ x ∈ A ⊔ B, x * a * x⁻¹ * a⁻¹ ∈ Z := by
     intro a ha
-    refine hK a (fun x hx => ⟨mem_sup_left hx, ?_⟩) (fun x hx => ⟨mem_sup_right hx, ?_⟩)
+    refine hK a (fun x hx => ⟨Subgroup.mem_sup_left hx, ?_⟩) (fun x hx => ⟨Subgroup.mem_sup_right hx, ?_⟩)
     · rw [hA x hx a ha]; simp [one_mem]
     · have := inv_mem (hAB a ha x hx)
       rwa [show (a * x * a⁻¹ * x⁻¹)⁻¹ = x * a * x⁻¹ * a⁻¹ by group] at this
   have hb : ∀ b ∈ B, ∀ x ∈ A ⊔ B, x * b * x⁻¹ * b⁻¹ ∈ Z := by
     intro b hb
-    refine hK b (fun x hx => ⟨mem_sup_left hx, hAB x hx b hb⟩)
-      (fun x hx => ⟨mem_sup_right hx, ?_⟩)
+    refine hK b (fun x hx => ⟨Subgroup.mem_sup_left hx, hAB x hx b hb⟩)
+      (fun x hx => ⟨Subgroup.mem_sup_right hx, ?_⟩)
     rw [hB x hx b hb]; simp [one_mem]
   let L : Subgroup X :=
     { carrier := {c | c ∈ A ⊔ B ∧ ∀ x ∈ A ⊔ B, x * c * x⁻¹ * c⁻¹ ∈ Z}
@@ -71,8 +71,8 @@ theorem comm_mem_of_le_sup (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
         rw [e, show c⁻¹ * (x * c * x⁻¹ * c⁻¹)⁻¹ * c = (x * c * x⁻¹ * c⁻¹)⁻¹ by
           rw [hZ c⁻¹ (inv_mem hc) _ (inv_mem (hc' x hx))]; group]
         exact inv_mem (hc' x hx) }
-  have hL : A ⊔ B ≤ L := sup_le (fun a haA => ⟨mem_sup_left haA, ha a haA⟩)
-    (fun b hbB => ⟨mem_sup_right hbB, hb b hbB⟩)
+  have hL : A ⊔ B ≤ L := sup_le (fun a haA => ⟨Subgroup.mem_sup_left haA, ha a haA⟩)
+    (fun b hbB => ⟨Subgroup.mem_sup_right hbB, hb b hbB⟩)
   exact fun x hx y hy => (hL hy).2 x hx
 
 theorem sq_mem_of_le_sup (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
@@ -101,8 +101,8 @@ theorem sq_mem_of_le_sup (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
         rw [show x⁻¹ * x⁻¹ = (x * x)⁻¹ by group]
         exact inv_mem hxx }
   have hK : A ⊔ B ≤ K :=
-    sup_le (fun a haA => ⟨mem_sup_left haA, by rw [hA2 a haA]; exact one_mem _⟩)
-    (fun b hbB => ⟨mem_sup_right hbB, by rw [hB2 b hbB]; exact one_mem _⟩)
+    sup_le (fun a haA => ⟨Subgroup.mem_sup_left haA, by rw [hA2 a haA]; exact one_mem _⟩)
+    (fun b hbB => ⟨Subgroup.mem_sup_right hbB, by rw [hB2 b hbB]; exact one_mem _⟩)
   exact fun x hx => (hK hx).2
 
 end Abstract
@@ -130,8 +130,8 @@ theorem timmesfeld_6_5_comm :
   have hN := (timmesfeld_6_5_N H ht hk hk' hgen hN0).1
   have hinf := timmesfeld_6_5_inf H ht hk hk' hgen hN0 C ht1 hVQ
   rw [hN]
-  refine comm_mem_of_le_sup (fun x hx y hy => Lbar_comm S (H.mul k).conj_mem hx.1 hy.1)
-    (fun x hx y hy => Lbar_comm S (H.mul k').conj_mem hx.1 hy.1) (fun x hx y hy => ?_)
+  refine comm_mem_of_le_sup (fun x hx y hy => Setting.Lbar_comm S (H.mul k).conj_mem hx.1 hy.1)
+    (fun x hx y hy => Setting.Lbar_comm S (H.mul k').conj_mem hx.1 hy.1) (fun x hx y hy => ?_)
     (fun x hx z hz => mem_center_t H (Nbar_le_Rbar (hN ▸ hx)) hz)
   rw [← hinf]
   refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_inf.mp
@@ -146,8 +146,8 @@ theorem timmesfeld_6_5_sq : ∀ x ∈ Nbar S g t, x * x ∈ zpowers t := by
   have hN := (timmesfeld_6_5_N H ht hk hk' hgen hN0).1
   have hinf := timmesfeld_6_5_inf H ht hk hk' hgen hN0 C ht1 hVQ
   rw [hN]
-  refine sq_mem_of_le_sup (fun x hx y hy => Lbar_comm S (H.mul k).conj_mem hx.1 hy.1)
-    (fun x hx y hy => Lbar_comm S (H.mul k').conj_mem hx.1 hy.1) (fun x hx y hy => ?_)
+  refine sq_mem_of_le_sup (fun x hx y hy => Setting.Lbar_comm S (H.mul k).conj_mem hx.1 hy.1)
+    (fun x hx y hy => Setting.Lbar_comm S (H.mul k').conj_mem hx.1 hy.1) (fun x hx y hy => ?_)
     (fun x hx z hz => mem_center_t H (Nbar_le_Rbar (hN ▸ hx)) hz)
     (fun x hx => mul_self_of_mem_Lbar S (H.mul k).conj_mem hx.1)
     (fun x hx => mul_self_of_mem_Lbar S (H.mul k').conj_mem hx.1)

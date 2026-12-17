@@ -2,9 +2,9 @@ module
 
 public import CFSG.Sporadic.Fi24.Simple
 public meta import Certificates.Data.CFSGNative.Fi24.Certificate
-public import Certificates.Certificate1019
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
+import Certificates.Kernel.Sporadic.Fi24Fix.FinalA
 
 public section
 
@@ -15,7 +15,7 @@ open Native CFSG.Sporadic.Th.Native
 theorem subLab_a_root :
     subLab (a • root) = 2 := by
   classical
-  obtain ⟨Γ, hseed, hmain⟩ := Certificates.certificate1019
+  obtain ⟨Γ, hseed, hmain⟩ := CertificateChecks.KernelFi24Fix.certificate1019_proof
   have hJ : J ≤ Γ := by
     change Subgroup.closure {gA, gB} ≤ Γ
     rw [Subgroup.closure_le]
@@ -24,7 +24,7 @@ theorem subLab_a_root :
     · exact hseed _ (Or.inr rfl)
   set P : Fin 306936 → Submodule (ZMod 3) (Fin 781 → ZMod 3) := fun k => (pt k.val).sp with hPdef
   have hP : Function.Injective P := fun i j h =>
-    Fin.ext (pt_inj (by rw [nPts_eq]; exact i.isLt) (by rw [nPts_eq]; exact j.isLt) (Sub781.ext' h))
+    Fin.ext (CFSG.Sporadic.Fi24.form_rows_inj (by rw [nPts_eq]; exact i.isLt) (by rw [nPts_eq]; exact j.isLt) (Sub781.ext' h))
   have hPs : ∀ (h : J) (k : Fin 306936),
       (P k).map (Matrix.mulVecLin (((h : GL (Fin 781) (ZMod 3))) :
         Matrix (Fin 781) (Fin 781) (ZMod 3))) = P (h • k) := by

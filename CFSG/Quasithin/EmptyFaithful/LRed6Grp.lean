@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Insp11L3
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -139,7 +141,7 @@ theorem partB (D : Type) [Group D] [Finite D] (D₁ D₂ N : Subgroup D)
         omega
       · have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
         rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφ).toEquiv,
-          Insp9.card_E4, hK.2.1] at h1
+          card_E4, hK.2.1] at h1
         rw [hD] at h1
         omega
     · exfalso
@@ -216,7 +218,7 @@ theorem partB (D : Type) [Group D] [Finite D] (D₁ D₂ N : Subgroup D)
           exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm)
       have hdvd := Subgroup.card_dvd_of_injective
         (MulAut.conj : ↥CFSG.Blueprint.NativeSporadic.M12 →* MulAut _)
-        (Insp9.conj_injective_of_center_eq_bot hcen)
+        (conj_inj_of_center_bot hcen)
       rw [CFSG.Sporadic.Mathieu.card_M12, ← Nat.card_congr e13.toEquiv] at hdvd
       exact h11 ((show 11 ∣ 95040 by norm_num).trans hdvd)
   rcases hF with hF | hF

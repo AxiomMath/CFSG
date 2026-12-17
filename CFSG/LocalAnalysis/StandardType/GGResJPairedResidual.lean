@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGResJPairedBlock
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUDefs
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -150,7 +151,7 @@ theorem residual_le_one
     rw [MonoidHom.mem_ker, psi_apply]
     have hx1 : MulAut.conj (φ x) = 1 := by
       have hxker := hx
-      rw [← CFSG.GroupTheory.ker_conj_eq_center] at hxker
+      rw [← LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj] at hxker
       simpa [MonoidHom.mem_ker] using hxker
     exact hx1
   let D0 : Matrix ((Fin (CoordSL.rootPB g).dim × Fin s) ⊕ Fin r)

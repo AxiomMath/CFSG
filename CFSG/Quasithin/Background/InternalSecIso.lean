@@ -20,8 +20,8 @@ omit [IsMulCommutative ↥V] in
 theorem autOn_inv_subgroupOf (hLA : L ≤ Subgroup.normalizer (A : Set G)) :
     ∀ k ∈ autOn L V, ∀ w ∈ A.subgroupOf V, k w ∈ A.subgroupOf V := by
   intro k hk w hw
-  obtain ⟨g, hg, rfl⟩ := Setup.mem_autOn_iff.1 hk
-  rw [Subgroup.mem_subgroupOf, coe_conjAct_apply]
+  obtain ⟨g, hg, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hk
+  rw [Subgroup.mem_subgroupOf, Ch4.G2Ru.conjAct_apply_coe]
   exact (Subgroup.mem_normalizer_iff.mp (hLA hg) w).mp hw
 
 omit [IsMulCommutative ↥V] in
@@ -40,7 +40,7 @@ theorem irr_subgroupOf (hLV : L ≤ Subgroup.normalizer (V : Set G))
     rintro l hl _ ⟨w, hw, rfl⟩
     refine ⟨_, hJ _ (conjAct_mem_autOn hLV hl) w hw, ?_⟩
     show ((conjAct V ⟨l, hLV hl⟩ w : ↥V) : G) = l * (w : G) * l⁻¹
-    rw [coe_conjAct_apply]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
   have h3 : L ≤ Subgroup.normalizer (J' : Set G) := by
     intro l hl
     rw [Subgroup.mem_normalizer_iff]
@@ -68,7 +68,7 @@ theorem not_le_fixV_subgroupOf (hAV : A ≤ V) (hLV : L ≤ Subgroup.normalizer 
   intro l hl
   have h1 := h (show (⟨a, hAV ha⟩ : ↥V) ∈ A.subgroupOf V from ha) _ (conjAct_mem_autOn hLV hl)
   have h2 := congrArg Subtype.val h1
-  rw [coe_conjAct_apply] at h2
+  rw [Ch4.G2Ru.conjAct_apply_coe] at h2
   calc l * a = (l * a * l⁻¹) * l := by group
     _ = a * l := by rw [show l * a * l⁻¹ = a from h2]
 
@@ -128,12 +128,12 @@ theorem isXSectionIso₂_of_secIsoL (hAV : A ≤ V) (hBV : B ≤ V)
     apply Subtype.ext
     apply Subtype.ext
     show x * (j : G) * x⁻¹ = ((c w : ↥V) : G)
-    rw [hcdef, coe_conjAct_apply, hw, botQuotEquiv_mk]
+    rw [hcdef, Ch4.G2Ru.conjAct_apply_coe, hw, botQuotEquiv_mk]
   rw [e1, key]
   apply Subtype.ext
   apply Subtype.ext
   show ((c (e w) : ↥V) : G) = x * (k : G) * x⁻¹
-  rw [hcdef, coe_conjAct_apply, hw, hjk', botQuotEquiv_mk]
+  rw [hcdef, Ch4.G2Ru.conjAct_apply_coe, hw, hjk', botQuotEquiv_mk]
 
 theorem not_secIsoL_of_not_isXSectionIso₂ (hAV : A ≤ V) (hBV : B ≤ V)
     (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hLA : L ≤ Subgroup.normalizer (A : Set G))

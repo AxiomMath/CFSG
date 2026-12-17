@@ -159,13 +159,13 @@ theorem card_kernelPosStabilizer_le_F4_three_without13604 :
   rw [hlen] at hρ
   interval_cases ρ
   · obtain ⟨hc, hp⟩ := (f4ThreeCheck_spec_without13604).2 f4ThreeStab0 (by simp)
-    exact (StabCert3.card_kernelPosStabilizer_le f4Certificate_check hc).trans hp
+    exact (StabCert3.card_kernelPosStabilizer_le CertificateChecks.Batch113.f4Certificate_check hc).trans hp
   · obtain ⟨hc, hp⟩ := (f4ThreeCheck_spec_without13604).2 f4ThreeStab1 (by simp)
-    exact (StabCert3.card_kernelPosStabilizer_le f4Certificate_check hc).trans hp
+    exact (StabCert3.card_kernelPosStabilizer_le CertificateChecks.Batch113.f4Certificate_check hc).trans hp
   · obtain ⟨hc, hp⟩ := (f4ThreeCheck_spec_without13604).2 f4ThreeStab2 (by simp)
-    exact (StabCert3.card_kernelPosStabilizer_le f4Certificate_check hc).trans hp
+    exact (StabCert3.card_kernelPosStabilizer_le CertificateChecks.Batch113.f4Certificate_check hc).trans hp
   · obtain ⟨hc, hp⟩ := (f4ThreeCheck_spec_without13604).2 f4ThreeStab3 (by simp)
-    exact (StabCert3.card_kernelPosStabilizer_le f4Certificate_check hc).trans hp
+    exact (StabCert3.card_kernelPosStabilizer_le CertificateChecks.Batch113.f4Certificate_check hc).trans hp
 
 theorem charStabilizer_eq_kernelWeylGroup_F4_three_without13604
     (χ : Multiplicative (Fin Tag.F4.rank → ℤ) →* Z3) :

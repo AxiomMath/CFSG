@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Census.Classical.EvenBlocks
 import CFSG.RankThree.PartTwo.Census.Classical.EvenPrimes
 import CFSG.RankThree.PartOne.KF.ClsSpWit
 import CFSG.RankThree.PartOne.Census3.UnitarySixEight
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -34,7 +35,7 @@ theorem false_of_psl_large {X : Type} [Group X] [Finite X] {n f : ℕ}
     (hmod : StatedClassicalModel X .PSL n 2 f) (hbig : (6 ≤ n ∧ 2 ≤ f) ∨ 8 ≤ n)
     (he : evenRank X ≤ 3) : False := by
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hmod
-  have hchar : CharP K 2 := charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   let e' := e.trans (projectiveSpecialLinearGroupEquivStatedProj n K).symm
   rcases hbig with ⟨hn6, hf2⟩ | hn8
   · have hU : Nat.card Kˣ = 2 ^ f - 1 := by rw [Nat.card_units, hK]
@@ -60,11 +61,11 @@ theorem false_of_psu_large {X : Type} [Group X] [Finite X] {n f : ℕ}
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hf : 1 ≤ f := hadm.2.1
   have hK2 : Nat.card K = 2 ^ (2 * f) := by rw [hK, ← pow_mul, mul_comm]
-  have hchar : CharP K 2 := charP_two_of_card hK2
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK2
   have hu : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 f K :=
     ⟨Nat.prime_two, hf, hK2⟩
   rcases hbig with hn7 | ⟨rfl, hf2⟩
-  · obtain ⟨s, hs, hs2, hsd⟩ := exists_odd_prime_dvd_two_pow_add_one hf
+  · obtain ⟨s, hs, hs2, hsd⟩ := StandardType.ggK1Dl_odd_prime_dvd hf
     refine false_of_four_le_localRank e he hs hs2 ?_
     have := le_localRank_statedSU_torus (k := 3) (n := n) hu hs hsd (by omega) (Or.inl (by omega))
     omega
@@ -86,7 +87,7 @@ theorem false_of_psp_large {X : Type} [Group X] [Finite X] {n f : ℕ}
     (hmod : StatedClassicalModel X .PSp n 2 f) (hn : 5 ≤ n) (he : evenRank X ≤ 3) : False := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   obtain ⟨hadm, K, _, _, hK, ⟨e⟩⟩ := hmod
-  have hchar : CharP K 2 := charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   refine false_of_four_le_localRank e he Nat.prime_three (by norm_num) ?_
   have := CFSG.RankThree.PartOne.KFU.le_localRank_three_statedSp_blocks (K := K) (m := m)
     (by omega)

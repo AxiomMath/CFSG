@@ -193,12 +193,12 @@ theorem exists_reeTwistFixed_torus_mul_mem_closure {L : Type}
     let φ : WeylGroup ReeTag.F4.tag →* ModGL ReeTag.F4.tag L :=
       { toFun := canonicalRep (coxeterSystem ReeTag.F4.tag) L
         map_one' := canonicalRep_one _ _
-        map_mul' := CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo }
+        map_mul' := StandardType.KG87B.canonicalRep_mul_two }
     have hinv : ∀ y : WeylGroup ReeTag.F4.tag,
         canonicalRep (coxeterSystem ReeTag.F4.tag) L y⁻¹ =
           (canonicalRep (coxeterSystem ReeTag.F4.tag) L y)⁻¹ := by
       intro y
-      rw [eq_inv_iff_mul_eq_one, ← CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo,
+      rw [eq_inv_iff_mul_eq_one, ← StandardType.KG87B.canonicalRep_mul_two,
         inv_mul_cancel, canonicalRep_one]
     have hXsub : φ '' {y : WeylGroup ReeTag.F4.tag | y ∈ unionWeylGroup χ Set.univ ∧
         (∀ α ∈ unionRoots χ Set.univ, θ (y • α) = y • θ α) ∧ y * y = 1} ⊆
@@ -219,8 +219,8 @@ theorem exists_reeTwistFixed_torus_mul_mem_closure {L : Type}
               (canonicalRep (coxeterSystem ReeTag.F4.tag) L w)⁻¹ =
             canonicalRep (coxeterSystem ReeTag.F4.tag) L (w * ReeTag.F4.weylPerm y * w⁻¹) := by
           rw [← hinv w,
-            ← CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo w (ReeTag.F4.weylPerm y),
-            ← CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo
+            ← StandardType.KG87B.canonicalRep_mul_two w (ReeTag.F4.weylPerm y),
+            ← StandardType.KG87B.canonicalRep_mul_two
               (w * ReeTag.F4.weylPerm y) w⁻¹]
         rw [hF.fext_canonicalRep, hkey, hconj]
       · refine ⟨1, ?_⟩

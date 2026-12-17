@@ -2,20 +2,13 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.Lemma32
 public import CFSG.GH74.Uniqueness.Statements
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.Asc75
 
 open CFSG CFSG.GH74.Uniqueness
-
-theorem isConj_of_involutions_bender {K : Type*} [Group K] [Finite K]
-    (h : CFSG.BenderSuzuki.IsBenderGroup K) {x y : K} (hx : orderOf x = 2) (hy : orderOf y = 2) :
-    IsConj x y := by
-  obtain ⟨n, i, e, hT⟩ := CFSG.GH74.Uniqueness.Bender.isBenderGroup_iff_exists_benderType.mp h
-  have hx' := orderOf_eq_prime_iff.mp hx
-  have hy' := orderOf_eq_prime_iff.mp hy
-  exact hT.lemma_3_4_a (by simpa [sq] using hx'.1) hx'.2 (by simpa [sq] using hy'.1) hy'.2
 
 theorem mem_of_involution_of_odd_kernel {Y K : Type*} [Group Y] [Group K] (q : Y →* K)
     (hq : Function.Surjective q) (hodd : ∀ o : Y, q o = 1 → Odd (orderOf o))
@@ -46,7 +39,7 @@ theorem mem_of_involution_of_odd_kernel {Y K : Type*} [Group Y] [Group K] (q : Y
   have hoodd : Odd (orderOf o) := by
     apply hodd
     rw [hodef, map_mul, map_inv, hqz]; simp
-  obtain ⟨k, hk⟩ := CFSG.GH74.Uniqueness.Bender.exists_sq_eq_of_odd_orderOf hoodd
+  obtain ⟨k, hk⟩ := exists_sq_eq_of_odd hoodd
   have hwo : w = z' * o := by rw [hodef, hz'inv]; rw [← mul_assoc, hz'2, one_mul]
   have hzo : z' * o * z' = o⁻¹ := by
     apply eq_inv_of_mul_eq_one_left

@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.IrredE6Aux1
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.Basic
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Opposite
+import CFSG.Shared.LieType.Chevalley.GraphFixedF4GroupDescent
 
 public noncomputable section
 
@@ -12,20 +14,6 @@ open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame CFSG.HardMathSupport.Foot
 
 set_option linter.unusedSectionVars false
 
-
-theorem comm_split {G : Type*} [Group G] {a b c d : G} (hac : Commute a c) (had : Commute a d)
-    (hbc : Commute b c) (hbd : Commute b d) :
-    (a * c) * (b * d) * (a * c)⁻¹ * (b * d)⁻¹ = (a * b * a⁻¹ * b⁻¹) * (c * d * c⁻¹ * d⁻¹) := by
-  have hY : Commute a (c * d * c⁻¹) := (hac.mul_right had).mul_right hac.inv_right
-  have hZ : Commute b (c * d * c⁻¹ * d⁻¹) :=
-    ((hbc.mul_right hbd).mul_right hbc.inv_right).mul_right hbd.inv_right
-  calc (a * c) * (b * d) * (a * c)⁻¹ * (b * d)⁻¹
-      = a * (c * b) * (d * c⁻¹) * a⁻¹ * d⁻¹ * b⁻¹ := by group
-    _ = a * b * ((c * d * c⁻¹) * a⁻¹) * d⁻¹ * b⁻¹ := by rw [← hbc.eq]; group
-    _ = a * b * (a⁻¹ * (c * d * c⁻¹)) * d⁻¹ * b⁻¹ := by rw [hY.inv_left.eq.symm]
-    _ = a * b * a⁻¹ * ((c * d * c⁻¹ * d⁻¹) * b⁻¹) := by group
-    _ = a * b * a⁻¹ * (b⁻¹ * (c * d * c⁻¹ * d⁻¹)) := by rw [hZ.inv_left.eq.symm]
-    _ = (a * b * a⁻¹ * b⁻¹) * (c * d * c⁻¹ * d⁻¹) := by group
 
 section Lang
 
@@ -73,35 +61,11 @@ theorem exists_rational_Qθ_sig {x : ModGL τ D.L} (hx : x ∈ Qθ τ D.L) (hfix
   have hxh : D.g * x * D.g⁻¹ ∈ Qθ τ D.L := (Subgroup.mem_normalizer_iff.1 hnorm x).1 hx
   exact exists_rational_Qθ D hxh (frob_conj D hfix)
 
-theorem Fr_bijective : Function.Bijective D.Fr := by
-  have : IsAlgClosed D.L := IsAlgClosure.isAlgClosed K
-  exact frobenius_bijective D.Fr D.hFr
-
-theorem fixedFieldImage_eq_map :
-    fixedFieldImage τ (RingEquiv.ofBijective D.Fr (Fr_bijective D)) =
-      (adjointGroup τ K).map (baseChangeGL (algebraMap K D.L)) := by
-  rw [fixedFieldImage_eq_closure, map_baseChangeGL_adjointGroup]
-  congr 1
-  ext g
-  constructor
-  · rintro ⟨i, c, hc, rfl | rfl⟩
-    · obtain ⟨a, rfl⟩ := mem_range_algebraMap_of_pow_card_eq (k := K) (L := D.L)
-        (c := c) (by rw [← D.hFr]; exact hc)
-      exact ⟨i, a, Or.inl rfl⟩
-    · obtain ⟨a, rfl⟩ := mem_range_algebraMap_of_pow_card_eq (k := K) (L := D.L)
-        (c := c) (by rw [← D.hFr]; exact hc)
-      exact ⟨i, a, Or.inr rfl⟩
-  · rintro ⟨i, a, rfl | rfl⟩
-    · refine ⟨i, algebraMap K D.L a, ?_, Or.inl rfl⟩
-      exact congrArg (fun f => f a) (frobenius_comp_algebraMap D.Fr D.hFr)
-    · refine ⟨i, algebraMap K D.L a, ?_, Or.inr rfl⟩
-      exact congrArg (fun f => f a) (frobenius_comp_algebraMap D.Fr D.hFr)
-
 theorem exists_rational_comm {y₁ y₂ : ModGL τ D.L} (h₁ : y₁ ∈ adjointGroup τ D.L)
     (h₂ : y₂ ∈ adjointGroup τ D.L) (f₁ : SigFix D y₁) (f₂ : SigFix D y₂) :
     ∃ l ∈ adjointGroup τ K, baseChangeGL (algebraMap K D.L) l =
       D.g * (y₁ * y₂ * y₁⁻¹ * y₂⁻¹) * D.g⁻¹ := by
-  set σ : D.L ≃+* D.L := RingEquiv.ofBijective D.Fr (Fr_bijective D) with hσ
+  set σ : D.L ≃+* D.L := RingEquiv.ofBijective D.Fr (LangLevi.Fr_bijective D) with hσ
   have hσfr : (σ : D.L →+* D.L) = D.Fr := RingHom.ext fun _ => rfl
   have hg : D.g ∈ adjointGroup τ D.L := parabolicLevi_le_adjointGroup τ D.L (Jθ τ) D.g_mem
   have hΓ : ∀ y, y ∈ adjointGroup τ D.L → SigFix D y →
@@ -124,7 +88,7 @@ theorem exists_rational_comm {y₁ y₂ : ModGL τ D.L} (h₁ : y₁ ∈ adjoint
     simp only [a, b]
     group
   have h3 := (fixedFieldImage τ σ).inv_mem h2
-  rw [← e, fixedFieldImage_eq_map] at h3
+  rw [← e, LangLevi.fixedFieldImage_eq_map] at h3
   obtain ⟨l, hl, hle⟩ := h3
   exact ⟨l, hl, hle⟩
 
@@ -137,13 +101,13 @@ variable {K : Type} [Field K] [Finite K] (D : LangLevi Tag.E6 K wE)
 theorem frame_S₂_le_Lθ : D.frame TwClass.e6Six.S₂ ≤ Lθ Tag.E6 K := by
   intro x hx
   have hUθ : Uθ Tag.E6 K ≤ D.frame TwClass.e6Six.S₁ :=
-    TwBasicAux.rootSubgroup_le_frame D (TwBasicAux.highRoot_mem_S₁ TwClass.e6Six)
+    TwCoordsAux.rootSubgroup_le_frame D (CoordsAux.highRoot_mem_S₁ TwClass.e6Six)
       (Pθ_le_normalizer_Uθ Tag.E6 D.L (parabolicLevi_le_parabolicSubgroup _ D.g_mem))
   have hUneg : Heis.Uneg Tag.E6 K ≤ D.frame TwClass.e6Six.S₁ :=
-    TwBasicAux.rootSubgroup_le_frame D (TwBasicAux.neg_highRoot_mem_S₁ TwClass.e6Six)
+    TwCoordsAux.rootSubgroup_le_frame D (CoordsAux.neg_highRoot_mem_S₁ TwClass.e6Six)
       (Lθ_le_normalizer_Uneg Tag.E6 D.L D.g_mem)
   have hc := TwBasicAux.frame_commute TwClass.e6Six D
-  have hxG : x ∈ adjointGroup Tag.E6 K := ((TwBasicAux.mem_frame_iff D _ x).1 hx).1
+  have hxG : x ∈ adjointGroup Tag.E6 K := ((LangLevi.frame_mem_iff D _ x).1 hx).1
   exact Heis.centralizer_Uθ_inf_centralizer_Uneg_le_Lθ Tag.E6 K hxG
     (fun u hu => (hc u (hUθ hu) x hx).symm) (fun u hu => (hc u (hUneg hu) x hx).symm)
 
@@ -182,7 +146,7 @@ theorem exists_sigFix_S1 (hK : 3 ≤ Nat.card K) :
     have h3 : a2 1 = 1 := (mem_Deg1_E6.1 a2_mem_Deg1).2
     rw [Pi.neg_apply, h2, h3] at h1
     omega
-  obtain ⟨-, hform⟩ := (simply_laced_root_commutator_unit.{0} Tag.E6 simplyLaced_E6
+  obtain ⟨-, hform⟩ := (simply_laced_root_commutator_unit.{0} Tag.E6 LieType.SeitzGeneration.ExcHighThree.mr_E6_simplyLaced
     a2_mem_Deg1.1 b2_mem_Deg1.1 hne hne').1 (by rw [hsum]; exact isRoot_highRoot _)
   set N : ℤ := commConst Tag.E6 a2 b2 (1, 1)
   have hcomm : ∀ a b : D.L, pinnedX Tag.E6 D.L a2 a * pinnedX Tag.E6 D.L b2 b *

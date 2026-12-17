@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.Monster.B.TwoA.Base.Subspaces
 public import CFSG.Monster.B.TwoA.Base.GroupAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -22,7 +23,7 @@ theorem mem_normalizer_iff_conjE {G : Type*} [Group G] [Finite G] {E F : Subgrou
   constructor
   · intro h e he
     rw [coe_conjE]
-    exact conj_mem_of_normalizer h he
+    exact conj_mem_of_norm h he
   · intro h
     refine Subgroup.mem_normalizer_fintype fun n hn => ?_
     exact h ⟨n, hFE hn⟩ hn
@@ -113,7 +114,7 @@ theorem map_linConj_eq_iff [Finite G] {F : Subgroup G} (hFE : F ≤ E)
     exact (map_linConj_le_iff E hFE g).1 h.le f hf
   · intro h
     refine Submodule.eq_of_le_of_finrank_eq ((map_linConj_le_iff E hFE g).2 fun f hf =>
-      conj_mem_of_normalizer h hf) ?_
+      conj_mem_of_norm h hf) ?_
     exact LinearEquiv.finrank_map_eq _ _
 
 end Sub
@@ -228,6 +229,6 @@ theorem pCore_normalizer_eq_centralizer {G : Type*} [Group G] [Finite G] {E : Su
     CFSG.pCore p (Subgroup.normalizer (E : Set G)) =
       (Subgroup.centralizer (E : Set G)).subgroupOf (Subgroup.normalizer (E : Set G)) :=
   le_antisymm (pCore_normalizer_le_centralizer hp htr)
-    (le_pCore_of_normal (ker_conjE E ▸ (conjE E).normal_ker) hC.comap_subtype)
+    (Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (ker_conjE E ▸ (conjE E).normal_ker) hC.comap_subtype)
 
 end CFSG.Monster.B.TwoA

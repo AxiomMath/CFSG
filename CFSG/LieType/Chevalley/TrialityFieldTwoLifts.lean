@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.TrialityFieldTwoRoots
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFourLift
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public noncomputable section
 

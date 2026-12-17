@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.C3.Layer1.St1EndNFamOut
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ModelL34
 public import CFSG.GH74.GLS.C3.Layer1.St1EndNFam
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -41,7 +42,7 @@ theorem l34_outer_commutator_cube {k : Type} [Field k] (hk : Nat.card k = 4) :
   rw [← SemidirectProduct.range_inl_eq_ker_rightHom] at h1
   obtain ⟨u, hu⟩ := h1
   apply e.injective
-  rw [map_pow, ← hu, ← map_pow, LinearThreeFourOuter.units_pow_three hk u, map_one, map_one]
+  rw [map_pow, ← hu, ← map_pow, units_pow_three_of_card_four hk u, map_one, map_one]
 
 theorem l34_outer_commutator_cube' {k : Type} [Field k] (hk : Nat.card k = 4) :
     ∀ τ ∈ ⁅(⊤ : Subgroup (Outer (projectiveSL 3 k))), (⊤ : Subgroup (Outer (projectiveSL 3 k)))⁆,

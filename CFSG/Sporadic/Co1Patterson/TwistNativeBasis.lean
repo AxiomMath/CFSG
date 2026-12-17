@@ -1,10 +1,12 @@
 module
 
-public import CFSG.Sporadic.Co1Patterson.TwistNativeCheck
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LargeExtraspecial.S12TriQ
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Co1Block.TwoACent
+import Certificates.Kernel.Co1B.C2044
+import Certificates.Kernel.Co1B.C21141
+public import CFSG.Sporadic.Co1Patterson.TwistNativeInputs
 
 public section
 
@@ -29,11 +31,6 @@ theorem rows_beq_iff {X Y : Native.Rows} {g h : GL24} (hX : MRep X g) (hY : MRep
     (vX : CFSG.Sporadic.Co1.InvNative.validRows X = true)
     (vY : CFSG.Sporadic.Co1.InvNative.validRows Y = true) : (X == Y) = true ↔ g = h := by
   rw [beq_iff_eq, rows_eq_iff hX hY vX vY]
-
-theorem valid_mul {X Y : Native.Rows} (vX : CFSG.Sporadic.Co1.InvNative.validRows X = true)
-    (vY : CFSG.Sporadic.Co1.InvNative.validRows Y = true) :
-    CFSG.Sporadic.Co1.InvNative.validRows (Native.mul X Y) = true :=
-  CFSG.Sporadic.Co1.Module.TwoB.validRows_mulRows vX vY
 
 theorem rep_foldl_if (l : List ℕ) (p : ℕ → Bool) (r : ℕ → Native.Rows) (x : ℕ → GL24)
     (hr : ∀ i ∈ l, MRep (r i) (x i)) {acc : Native.Rows} {g : GL24} (h : MRep acc g) :
@@ -62,7 +59,7 @@ theorem valid_foldl_if (l : List ℕ) (p : ℕ → Bool) (r : ℕ → Native.Row
     refine ih (fun j hj => hr j (List.mem_cons_of_mem _ hj)) ?_
     by_cases hp : p i
     · rw [ite_eq_left hp]
-      exact valid_mul h (hr i List.mem_cons_self)
+      exact validRows_mul h (hr i List.mem_cons_self)
     · rw [ite_eq_right hp]
       exact h
 
@@ -142,7 +139,7 @@ theorem rep_yprodG
 theorem qWordG_mem_twoAQ (e : ℕ) : qWordG e ∈ twoAQ :=
   foldl_if_mem _ _ _ (fun k hk => by
     rw [twoAQ, qSub]
-    exact subset_closure ⟨k, by rw [twoAQRows_length]; exact List.mem_range.1 hk, rfl⟩)
+    exact subset_closure ⟨k, by rw [CertificateChecks.KernelCo1B.C2044.qRows_len]; exact List.mem_range.1 hk, rfl⟩)
     (one_mem _)
 
 theorem yG_mem_twoAQ (i : ℕ) : yG i ∈ twoAQ := qWordG_mem_twoAQ _
@@ -156,7 +153,7 @@ theorem dagOK_parts : (Native.dag twBaseRows twDerivs).2.2 = true ∧
     (∀ i < 8, CFSG.Sporadic.Co1.InvNative.validRows (yRow i) = true) ∧
     (∀ c < 256, CFSG.Sporadic.Co1.InvNative.validRows (yprodRow c) = true) ∧
     ∀ j ∈ hIdx ++ [h4Idx, h4pIdx], CFSG.Sporadic.Co1.InvNative.validRows (twRow j) = true := by
-  have h := tw_dag_check
+  have h := CertificateChecks.KernelCo1B.tw_dagOK
   simp only [dagOK, Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 

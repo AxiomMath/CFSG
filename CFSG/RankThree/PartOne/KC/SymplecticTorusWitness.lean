@@ -68,7 +68,7 @@ theorem card_ker_coordHom {m : ℕ} (i : Fin m) :
     rw [Pi.single_eq_same]
   have h1 := Subgroup.card_mul_index (coordHom (p := p) i).ker
   rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hsurj, Subgroup.card_top,
-    card_multiplicative_fin_zmod] at h1
+    SectionRank.OddCover.card_multiplicative_zmod] at h1
   have h2 : Nat.card (Multiplicative (ZMod p)) = p := Nat.card_zmod p
   rw [h2] at h1
   have hm : 1 ≤ m := by
@@ -136,7 +136,7 @@ theorem TorusBlock.witness_odd (T : TorusBlock x h p m) [Finite K] {G : Type*} [
   refine block_torus_central_cover_witness T.basis Y (proj r K) φ hφ hker hp hp2 T.lam_pow
     T.lam_order T.ψ T.injective T.diag T.perm
     (fun g _ hg1 hgp => eq_one_of_proj_eq_one_of_pow_eq_one hr hp2 hp hg1 hgp)
-    ⊤ (k := m) (le_of_eq (by rw [Subgroup.card_top, card_multiplicative_fin_zmod]))
+    ⊤ (k := m) (le_of_eq (by rw [Subgroup.card_top, SectionRank.OddCover.card_multiplicative_zmod]))
     (z := (g : StatedSp r K)) hg2 ?_ (fun a _ => hgc a)
   intro hz1
   obtain ⟨c, hc⟩ := exists_smul_of_proj_eq_one hz1

@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.FS79Inner
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.Facts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.PropA.Perfect
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.SolomonK.Consumer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -80,7 +85,7 @@ theorem isCompIn_jOf {L : Subgroup G} {t x : G} (hF : PropA.Facts L t x)
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   have hX : centralizer ((zpowers t ⊔ zpowers x : Subgroup G) : Set G) =
       centralizer ({x} : Set G) ⊓ centralizer ({t} : Set G) := by
-    rw [Step.centralizer_sup_zpowers, hCT, inf_comm]
+    rw [centralizer_sup_zpowers, hCT, inf_comm]
   rw [hX]
   exact isCompIn_of_normal hF.J_le (isQuasisimple_jOf hF hxt hx2).1 hF.J_normal
 
@@ -96,27 +101,6 @@ theorem jOf_le_inf (L : Subgroup G) (x : G) : jOf L x ≤ L ⊓ centralizer ({x}
   rw [commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem h₁ h₂) (inv_mem h₁)) (inv_mem h₂)
 
-omit [Finite G] in
-theorem map_conj_eq_self_of_mem {H : Subgroup G} {g : G} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext y
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨m, hm, rfl⟩
-    exact H.mul_mem (H.mul_mem hg hm) (H.inv_mem hg)
-  · intro hy
-    exact ⟨g⁻¹ * y * g, H.mul_mem (H.mul_mem (H.inv_mem hg) hy) hg, by group⟩
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_orderOf_eq_two {a : G} (ha : orderOf a = 2) :
-    IsPGroup 2 ↥(zpowers a) :=
-  IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ha, pow_one])
-
-omit [Finite G] in
-theorem sq_eq_one_of_orderOf_eq_two {a : G} (ha : orderOf a = 2) : a ^ 2 = 1 := by
-  rw [← ha]
-  exact pow_orderOf_eq_one a
-
 theorem tLinks_initial {L : Subgroup G} {t x : G} (hO : Out G L t) (hxL : x ∈ L)
     (hx2 : orderOf x = 2) (hF : PropA.Facts L t x) :
     TLinks G 2 (seq3 (jOf L x) L ⊤) (seq3 (zpowers t ⊔ zpowers x) (zpowers t) ⊥)
@@ -130,9 +114,9 @@ theorem tLinks_initial {L : Subgroup G} {t x : G} (hO : Out G L t) (hxL : x ∈ 
     simp
   have hG := hO.std.simple
   have hna := hO.std.nonabelian
-  have hT2 : IsPGroup 2 ↥(zpowers t) := isPGroup_zpowers_of_orderOf_eq_two hO.inv
+  have hT2 : IsPGroup 2 ↥(zpowers t) := isPGroup_zpowers_of_two hO.inv
   have hx2' : x ^ 2 ∈ zpowers t := by
-    rw [sq_eq_one_of_orderOf_eq_two hx2]
+    rw [OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hx2]
     exact one_mem _
   have hxN : x ∈ normalizer ((zpowers t : Subgroup G) : Set G) :=
     Subgroup.centralizer_le_normalizer _ (by rw [hCT]; exact hxt)
@@ -150,9 +134,9 @@ theorem tLinks_initial {L : Subgroup G} {t x : G} (hO : Out G L t) (hxL : x ∈ 
     rw [hbot]
     exact conjClosure_layerIn_eq_of_le (isCompIn_top_top hG hna) le_top hLq
   have htN : t ∈ normalizer (((⊥ : Subgroup G)) : Set G) := by
-    rw [Solomon78.mem_normalizer_iff_map_conj_eq, Subgroup.map_bot]
+    rw [sz32b_mem_normalizer_iff_map, Subgroup.map_bot]
   have hbotP : IsPGroup 2 ↥(⊥ : Subgroup G) := IsPGroup.of_card (n := 0) (by simp)
-  have ht2 : t ^ 2 ∈ (⊥ : Subgroup G) := Subgroup.mem_bot.2 (sq_eq_one_of_orderOf_eq_two hO.inv)
+  have ht2 : t ^ 2 ∈ (⊥ : Subgroup G) := Subgroup.mem_bot.2 (OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hO.inv)
   have hTc : IsCompIn L (centralizer (((⊥ : Subgroup G) ⊔ zpowers t : Subgroup G) : Set G)) := by
     rw [bot_sup_eq, hCT]
     exact hO.isCompIn
@@ -165,26 +149,26 @@ theorem tLinks_initial {L : Subgroup G} {t x : G} (hO : Out G L t) (hxL : x ∈ 
       rw [hbot]
       exact ⟨hbotP, isCompIn_top_top hG hna⟩
   · interval_cases i
-    · exact ⟨isPGroup_zpowers_of_orderOf_eq_two hx2, hxN, hx2', hJc⟩
-    · exact ⟨isPGroup_zpowers_of_orderOf_eq_two hO.inv, htN, ht2, hTc⟩
+    · exact ⟨isPGroup_zpowers_of_two hx2, hxN, hx2', hJc⟩
+    · exact ⟨isPGroup_zpowers_of_two hO.inv, htN, ht2, hTc⟩
   · interval_cases i
     · show jOf L x ≤ L ⊔ L.map (MulAut.conj x).toMonoidHom ∧
         L ⊔ L.map (MulAut.conj x).toMonoidHom =
           conjClosure (jOf L x) (layerIn (centralizer ((zpowers t : Subgroup G) : Set G)))
-      rw [map_conj_eq_self_of_mem hxL, sup_idem, hcl1]
+      rw [ggRCS_map_conj_eq_of_mem hxL, sup_idem, hcl1]
       exact ⟨hJL, rfl⟩
     · show L ≤ (⊤ : Subgroup G) ⊔ (⊤ : Subgroup G).map (MulAut.conj t).toMonoidHom ∧
         (⊤ : Subgroup G) ⊔ (⊤ : Subgroup G).map (MulAut.conj t).toMonoidHom =
           conjClosure L (layerIn (centralizer (((⊥ : Subgroup G)) : Set G)))
-      rw [map_conj_eq_self_of_mem (mem_top t), sup_idem, hcl2]
+      rw [ggRCS_map_conj_eq_of_mem (mem_top t), sup_idem, hcl2]
       exact ⟨le_top, rfl⟩
   · interval_cases i
     · refine Or.inr ?_
       show L = L.map (MulAut.conj x).toMonoidHom
-      exact (map_conj_eq_self_of_mem hxL).symm
+      exact (ggRCS_map_conj_eq_of_mem hxL).symm
     · refine Or.inr ?_
       show (⊤ : Subgroup G) = (⊤ : Subgroup G).map (MulAut.conj t).toMonoidHom
-      exact (map_conj_eq_self_of_mem (mem_top t)).symm
+      exact (ggRCS_map_conj_eq_of_mem (mem_top t)).symm
 
 theorem inCG_initial {L : Subgroup G} {t x : G} (hO : Out G L t) (hxL : x ∈ L)
     (hx2 : orderOf x = 2) (hx : Nat.card ↥(L ⊓ centralizer ({x} : Set G)) = 240)
@@ -234,18 +218,6 @@ theorem card_inf_centralizer_coe {G : Type} [Group G] (X : Subgroup G) (a : ↥X
       exact ⟨⟨g, hgX⟩, Subtype.ext hg, rfl⟩
   rw [← h]
   exact Subgroup.card_map_of_injective X.subtype_injective
-
-theorem card_centralizer_congr {X M : Type*} [Group X] [Group M] (e : X ≃* M) (a : X) :
-    Nat.card ↥(centralizer ({a} : Set X)) = Nat.card ↥(centralizer ({e a} : Set M)) :=
-  Nat.card_congr
-    { toFun := fun y => ⟨e y.1, mem_centralizer_singleton_iff.2
-        ((mem_centralizer_singleton_iff.1 y.2).map e)⟩
-      invFun := fun z => ⟨e.symm z.1, mem_centralizer_singleton_iff.2 (by
-        apply e.injective
-        rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-        exact mem_centralizer_singleton_iff.1 z.2)⟩
-      left_inv := fun y => Subtype.ext (e.symm_apply_apply _)
-      right_inv := fun z => Subtype.ext (e.apply_symm_apply _) }
 
 end TwoAHelpers
 
@@ -299,7 +271,7 @@ theorem Out.exists_mem_centralizer_act_eq (hO : Out G L t) {g : G}
   by_cases hgL : g ∈ L ⊔ centralizer (L : Set G)
   · obtain ⟨l, hl, hact⟩ := mem_sup_centralizer_iff.1 hgL
     exact ⟨l, hLC hl, hact⟩
-  · obtain ⟨w, hwC, hwL⟩ := IsConcreteLE.not_le_iff_exists.1 hO.outer
+  · obtain ⟨w, hwC, hwL⟩ := not_le_iff_exists_mem_notMem.1 hO.outer
     have hwN : w ∈ normalizer (L : Set G) := hO.std.centralizer_le_normalizer hO.mem hO.inv hwC
     have h2 : ((L ⊔ centralizer (L : Set G)).subgroupOf (normalizer (L : Set G))).index = 2 :=
       hO.relIndex_eq_two

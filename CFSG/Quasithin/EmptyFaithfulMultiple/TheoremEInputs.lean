@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Assembly
 public import CFSG.Quasithin.Background.SmithB57E
 public import CFSG.Quasithin.Background.B5NonSQTK
 public import CFSG.Quasithin.Background.F918D9
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -40,7 +41,7 @@ theorem catalog_of_faithful_empty_of_b51_b42
     CFSG.Blueprint.Catalog G :=
   catalog_of_faithful_empty_of_inputs h14 (FFC.asB56_of_exc_b59 B15P4.asB15Part4 hB51 hB42
       asA21SQTKSection (FFC.b57Exc_of B15P4.asB15Part4 hB51 asA21SQTKSection)
-      (SmithB57.b59Last_holds hB51 hB42 asA21SQTKSection) asI16Cover_of) hGold G hnonab hqtke T hMT
+      (SmithB57.b59Last_holds hB51 hB42 asA21SQTKSection) H13.VolI.asI16Cover_holds) hGold G hnonab hqtke T hMT
     hLf
 
 end CFSG.Quasithin.EmptyFaithfulMultiple

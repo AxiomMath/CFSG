@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10Four
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -15,41 +16,6 @@ private theorem s16e_card_GL_two_dvd_eight {d : ℕ} (hd : d ≤ 8) :
     Nat.card (GL (Fin d) (ZMod 2)) ∣ 5348063769211699200 := by
   rw [Matrix.card_GL_field, ZMod.card]
   interval_cases d <;> simp [Fin.prod_univ_succ]
-
-private theorem s16e_not_cube_dvd_gl8 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
-    ¬ p ^ 3 ∣ 5348063769211699200 := by
-  intro h
-  have hdvd : p ∣ 5348063769211699200 := (dvd_pow_self p (by norm_num)).trans h
-  have hfac : (5348063769211699200 : ℕ) = 2 ^ 28 * 3 ^ 5 * 5 ^ 2 * 7 ^ 2 * 17 * 31 * 127 := by
-    norm_num
-  rw [hfac] at hdvd
-  rcases (Nat.Prime.dvd_mul hp).1 hdvd with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hp).1 h1 with h2 | h2
-    · rcases (Nat.Prime.dvd_mul hp).1 h2 with h3 | h3
-      · rcases (Nat.Prime.dvd_mul hp).1 h3 with h4 | h4
-        · rcases (Nat.Prime.dvd_mul hp).1 h4 with h5 | h5
-          · rcases (Nat.Prime.dvd_mul hp).1 h5 with h6 | h6
-            · exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1
-                (hp.dvd_of_dvd_pow h6))
-            · exact hp3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1
-                (hp.dvd_of_dvd_pow h6))
-          · have := (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 5)).1
-              (hp.dvd_of_dvd_pow h5)
-            subst this
-            norm_num at h
-        · have := (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 7)).1
-            (hp.dvd_of_dvd_pow h4)
-          subst this
-          norm_num at h
-      · have := (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 17)).1 h3
-        subst this
-        norm_num at h
-    · have := (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 31)).1 h2
-      subst this
-      norm_num at h
-  · have := (Nat.prime_dvd_prime_iff_eq hp (by norm_num : Nat.Prime 127)).1 h1
-    subst this
-    norm_num at h
 
 end Arith
 
@@ -87,7 +53,7 @@ theorem s16e_eq_three_of_mem_sig_of_rk_le_eight (D : Data G) (hx : DataExt D)
   by_contra hne
   obtain ⟨hprime, hp2⟩ := D.sig_prime p hp
   have h3 := s16c1610_three_le_pRank_mBar_of_four D hx h61 h127 h16 hV h4 hp
-  have hT := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hT := s15_LP_vtil_sq_eq_one V₀ V hV
   have := s16e_pRank_lt_three_of_rk_le_eight hT hrk (s16e_card_eq_two_pow_rk_top hT) hprime hp2
     hne (Mbar D.M V₀ V hV)
   omega

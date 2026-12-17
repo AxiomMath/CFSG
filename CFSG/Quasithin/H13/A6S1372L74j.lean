@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.A6S1372L74i
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4V2
 public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
 public import CFSG.Quasithin.H13.A6S1372L74a
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyLinearBinary_2
 
 public section
 
@@ -42,7 +46,7 @@ theorem exists_conj_of_cube {E : Type} [Group E]
       exact Subgroup.sq_mem_of_index_two LieType.SteinbergBR.AutGL32.index_inner _
     obtain ⟨z, hz⟩ := hin
     refine ⟨e.symm z, (MulAut.congr e).injective ?_⟩
-    rw [LieType.SteinbergBR.AltFiveGL3.congr_conj, MulEquiv.apply_symm_apply, hz]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply, hz]
 
 theorem conj_injective_of {E : Type} [Group E]
     (hE : Nonempty (E ≃* alternatingGroup (Fin 5)) ∨ LieModel E .PSL 3 2 1) :
@@ -59,7 +63,7 @@ theorem conj_injective_of {E : Type} [Group E]
       h))
   · obtain ⟨e⟩ := LieType.SteinbergBR.AltFiveGL3.nonempty_equiv_GL32 hL
     have h1 := congrArg (MulAut.congr e) h
-    rw [LieType.SteinbergBR.AltFiveGL3.congr_conj, LieType.SteinbergBR.AltFiveGL3.congr_conj]
+    rw [congr_conj_eq, congr_conj_eq]
       at h1
     exact e.injective (LieType.SteinbergBR.AutGL32.conj_injective h1)
 
@@ -89,7 +93,7 @@ theorem mem_pCoreOf_of_act_eq_one {K : Subgroup G} (hZ : Subgroup.center (ModO2 
     rw [mul_inv_eq_iff_eq_mul] at this
     exact this.symm
   rw [hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hc
-  exact mem_pCoreOf_of_mem_pCore614 hc
+  exact Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hc
 
 variable [Finite G]
 
@@ -169,7 +173,7 @@ theorem mem_normalizer_pCoreOf_of_act {K X T : Subgroup G} (hZ : Subgroup.center
     exact ⟨a + b, Subtype.ext (by simpa using hy')⟩
   have hXE : X ≤ Subgroup.normalizer (E : Set G) := by
     intro g hg
-    refine A6L19.mem_normalizer_of_conj fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     obtain ⟨hyK, r, hr, hρ⟩ := hmem' y hy
     have hgN := hXN hg
     have hyK' : g * y * g⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hgN y).mp hyK
@@ -193,7 +197,7 @@ theorem mem_normalizer_pCoreOf_of_act {K X T : Subgroup G} (hZ : Subgroup.center
     exact le_sup_left.trans h.le
   have hER : E ≤ pCoreOf 2 X := le_pCoreOf_of_le_normalizer 2 (hET.trans hTX) hXE hE2
   have hkN : k ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer hk
-  refine A6L19.mem_normalizer_of_conj fun r hr => ?_
+  refine mem_normalizer_of_forall_conj_mem fun r hr => ?_
   have hrN : r ∈ Subgroup.normalizer (K : Set G) := hXN (hRX hr)
   have hcK : k * r * k⁻¹ * r⁻¹ ∈ K := by
     have h1 : r * k⁻¹ * r⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hrN k⁻¹).mp (K.inv_mem hk)
@@ -241,7 +245,7 @@ theorem exists_L1_act_ne_one (hhat : ¬ IsHatA6 L)
     obtain ⟨a, ha⟩ := pCoreOf_isPGroup 2 S.L1 ⟨_, S.cube_mem_pCoreOf_L1 hhat hxL1⟩
     have ha' : (x ^ 3) ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
     have hm' : (x ^ 3) ^ m = 1 := by rw [← pow_mul, mul_comm, pow_mul, hxm, one_pow]
-    exact A6L19.eq_one_of_odd_of_two hm hm' ha'
+    exact eq_one_of_odd_of_two hm hm' ha'
   have hall : ∀ l (hl : l ∈ S.L1), actModO2_614 K ⟨l, hL1N hl⟩ = 1 := by
     intro l hl
     obtain ⟨n, hn, hnl⟩ := hle hl

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64F
 public import CFSG.ClassicalInvolution.Asc77.AscL62Cyc
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K J R T : Subgroup G}
   {z j u v : G}
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) : g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) :
-      Set G) := by
-  rw [mem_normalizer_iff_conjSub_eq] at hA hB ⊢
-  unfold conjSub at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 namespace Cfg64
 

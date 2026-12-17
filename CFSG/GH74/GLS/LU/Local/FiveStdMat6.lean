@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveStdMat5
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -81,12 +82,6 @@ theorem ιF_zE : ιF F zE = yP (ModelData.lin F) := by
   have h1 : mkP (ModelData.lin F) (ModelData.lin F).xK = 1 :=
     (QuotientGroup.eq_one_iff _).2 (xK_mem_Zs (ModelData.lin F))
   rw [← (ModelData.lin F).xK_mul_yK, map_mul, h1, one_mul]
-
-theorem two_ne_zero_F : (2 : F) ≠ 0 := by
-  intro h
-  have : ((2 : ℕ) : F) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff F 5] at this
-  omega
 
 theorem exists_rec [Finite F] (hF : Nat.card F = 5) (P Q : Matrix (Fin 2) (Fin 2) F)
     (hdet : P.det * Q.det = 1) (s : Bool) :

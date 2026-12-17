@@ -4,6 +4,8 @@ public import Certificates.Kernel.A45Cls.Glue1051
 public import Certificates.Kernel.A45Cls.Checks11
 public import Certificates.Kernel.OmegaCY.B0
 public import Certificates.Data.OmegaSplitFacts
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option maxRecDepth 400000
 
@@ -49,7 +51,7 @@ theorem XS_le_A : XS ≤ A := by
 theorem x_norm :
     ∀ g ∈ XS, ∀ b ∈ (BB : Set P45), g * b * g⁻¹ ∈ (BB : Set P45) := by
   obtain ⟨cB, hcB, hallB⟩ := b0_enum
-  refine conj_closed_A ?_
+  refine CFSG.conj_closed ?_
   rintro _ ⟨k, hk, rfl⟩ b hb
   obtain ⟨i, hi, rfl⟩ := hallB b hb
   have h0 := splNorm
@@ -79,11 +81,6 @@ theorem x_meet :
     exact absurd (h.symm.trans (inPts_of hj hT (hcX i hi).1)) Bool.false_ne_true
   · exact (isIdK_iff (hcX i hi).1).1 h
 
-theorem beq_false_of_ne' {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 theorem comm_of_conj {x a e f : P45} (hx : x * e = f * x) (ha : a * e * a⁻¹ = f) :
     x⁻¹ * a * e = e * (x⁻¹ * a) := by
   have h1 : a * e = f * a := by
@@ -112,7 +109,7 @@ theorem cent_le
   obtain ⟨i, hi, hCA⟩ := centA_eq.2.2 _ (conj_mem_centA hyCZ)
   have hu : ∀ j, j < 4 → PRep 45 6 (pcomp 45 6 (mask 6) cziP (pcomp 45 6 (mask 6) (splEP splE j)
       czP)) (cC⁻¹ * (cB (splLn splE 4 j) * cC)) := fun j hj =>
-    prep_pcomp hn45 hczi (prep_pcomp hn45 (hpe j (by omega)) hcz)
+    prep_pcomp CFSG.KC.Pk442010.hn45' hczi (prep_pcomp CFSG.KC.Pk442010.hn45' (hpe j (by omega)) hcz)
   have hcm : ∀ j, 1 ≤ j → j < 4 → splCm (CA.T i) (pcomp 45 6 (mask 6) cziP (pcomp 45 6 (mask 6)
       (splEP splE j) czP)) = true := by
     intro j hj1 hj
@@ -124,7 +121,7 @@ theorem cent_le
       _ = cC⁻¹ * (cB (splLn splE 4 j) * cC) * (cC⁻¹ * y * cC) := by group
   have h0 := splCent
   unfold splCentK at h0
-  simp only [strictB_eq'] at h0
+  simp only [CFSG.KS.PF.strictB_eqP] at h0
   have h := PK.allN_iff.1 h0 i hi
   simp only [Bool.or_eq_true, Bool.not_eq_true'] at h
   rcases h with h | h
@@ -133,7 +130,7 @@ theorem cent_le
     exact absurd h (by decide)
   · have hP : PRep 45 6 (pcomp 45 6 (mask 6) czP (pcomp 45 6 (mask 6) (CA.T i) cziP)) y := by
       have e : cC * (cC⁻¹ * y * cC * cC⁻¹) = y := by group
-      have h' := prep_pcomp hn45 hcz (prep_pcomp hn45 hCA hczi)
+      have h' := prep_pcomp CFSG.KC.Pk442010.hn45' hcz (prep_pcomp CFSG.KC.Pk442010.hn45' hCA hczi)
       rwa [e] at h'
     obtain ⟨m, hm, e⟩ := inPts_spec (fun i hi => (hcB i hi).1) h hP
     rw [← e]
@@ -208,8 +205,8 @@ theorem x_cover
   have q3 : p % 5 = d3 := by omega
   have hdist' : splDist p = true := by
     unfold splDist
-    rw [q0, q1, q2, q3, beq_false_of_ne' h01, beq_false_of_ne' h02, beq_false_of_ne' h03,
-      beq_false_of_ne' h12, beq_false_of_ne' h13, beq_false_of_ne' h23]
+    rw [q0, q1, q2, q3, CFSG.nbeqF h01, CFSG.nbeqF h02, CFSG.nbeqF h03,
+      CFSG.nbeqF h12, CFSG.nbeqF h13, CFSG.nbeqF h23]
     rfl
   have h0 := splCov
   unfold splCovK at h0

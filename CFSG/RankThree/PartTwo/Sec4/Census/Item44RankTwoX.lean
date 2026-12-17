@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44EndX
 import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,10 +14,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Census
 
 open CFSG Subgroup
 open scoped commutatorElement IsMulCommutative
-
-theorem pow_val_add_of_mul_self {M : Type*} [Monoid M] {g : M} (hg : g * g = 1)
-    (a b : ZMod 2) : g ^ (a + b).val = g ^ a.val * g ^ b.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod _ (by rw [sq]; exact hg), pow_add]
 
 theorem three_le_pRank_of_involutions {G : Type*} [Group G] [Finite G] {x y c : G}
     (hx : x * x = 1) (hy : y * y = 1) (hc : c * c = 1) (hxy : x * y = y * x)
@@ -100,7 +97,7 @@ theorem commute_of_odd_of_centralizes_involutions {A : Subgroup X} (hA2 : IsPGro
     by_cases haa : a * a = 1
     · exact hinv a ha haa
     have ha1 : a ≠ 1 := fun h => haa (by rw [h, one_mul])
-    obtain ⟨j, hj⟩ := exists_orderOf_eq_two_pow hA2 ⟨a, ha⟩
+    obtain ⟨j, hj⟩ := ComponentClassification.AschbacherToolkit.CyclicCentralizer.exists_orderOf_eq_two_pow hA2 ⟨a, ha⟩
     rw [Subgroup.orderOf_mk] at hj
     have hj0 : j ≠ 0 := by
       rintro rfl
@@ -182,7 +179,7 @@ theorem le_center_of_pRank_le_two [Group.IsPerfect X] (hRank : CFSG.pRank 2 X �
   have hsol : Group.IsSolvable (Equiv.Perm Ω) := Equiv.Perm.isSolvable hΩcard
   have hΩc : ∀ g : X, ∀ a ∈ Ω, g * a = a * g := by
     intro g a ha
-    have h1 := map_eq_one_of_isPerfect ((MulAut.toPerm _).comp
+    have h1 := HardMathSupport.Curtis.UnitaryLevi.perfect_hom_eq_one ((MulAut.toPerm _).comp
       (MulAut.conjNormal : X →* MulAut Ω)) g
     have h2 : g * a * g⁻¹ = a := congrArg (fun π : Equiv.Perm Ω => ((π ⟨a, ha⟩ : Ω) : X)) h1
     calc g * a = g * a * g⁻¹ * g := by group
@@ -232,7 +229,7 @@ theorem exists_sq_eq_of_center_ne {P : Type*} [Group P] [Finite P] (hP : IsPGrou
       obtain ⟨n, hn⟩ := mem_zpowers_iff.mp (hg ⟨x, hx⟩)
       exact mem_zpowers_iff.mpr ⟨n, by rw [← Subgroup.coe_zpow, hn]⟩
     · exact zpowers_le.mpr hic
-  obtain ⟨k, hk⟩ := exists_orderOf_eq_two_pow hP (g : P)
+  obtain ⟨k, hk⟩ := ComponentClassification.AschbacherToolkit.CyclicCentralizer.exists_orderOf_eq_two_pow hP (g : P)
   have hk2 : 2 ≤ k := by
     by_contra hlt
     apply hne
@@ -360,7 +357,7 @@ theorem eq_two_of_pRank_le_two (hRank : CFSG.pRank 2 X ≤ 2) {z₀ : X} (hz : z
       Equiv.Perm.isSolvable hcard4
     apply pCore_two_ne_top (K := K)
     refine eq_top_iff.mpr fun x _ => hC2 (MonoidHom.mem_ker.mpr ?_)
-    have h1 := map_eq_one_of_isPerfect ((MulAut.toPerm _).comp (quotConj (pCore 2 X))) x
+    have h1 := HardMathSupport.Curtis.UnitaryLevi.perfect_hom_eq_one ((MulAut.toPerm _).comp (quotConj (pCore 2 X))) x
     ext q
     exact congrArg (fun π : Equiv.Perm _ => π q) h1
   set i₀ : Fin w := ⟨0, by omega⟩

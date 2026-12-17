@@ -27,7 +27,7 @@ theorem conjSub_M (hR : IsRootClass R) (X : Subgroup G) (g : G) :
   have h1 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) (key (conjSub X g) g⁻¹)
   change conjSub (conjSub (M R (conjSub X g)) g⁻¹) g ≤
     conjSub (M R (conjSub (conjSub X g) g⁻¹)) g at h1
-  rwa [Plane.conjSub_inv_conjSub, Plane.conjSub_conjSub_inv] at h1
+  rwa [Plane.conjSub_inv_conjSub, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at h1
 
 theorem exists_swap (hR : IsRootClass R) {A B : Subgroup G} (hA : A ∈ R) (hB : B ∈ R)
     (hAB : Opposite A B) :

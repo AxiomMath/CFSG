@@ -9,6 +9,9 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.Refined
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.FrattiniAut
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -362,9 +365,6 @@ section Basic
 
 variable {P : Type*} [Group P]
 
-theorem e4c_comm_mul (a x y : P) : ⁅a, x * y⁆ = ⁅a, x⁆ * (x * ⁅a, y⁆ * x⁻¹) := by
-  simp only [commutatorElement_def]; group
-
 theorem e4c_comm_of_comm_eq {e x y : P} (h : ⁅e, x⁆ = ⁅e, y⁆) :
     e * (x⁻¹ * y) = (x⁻¹ * y) * e := by
   simp only [commutatorElement_def] at h
@@ -463,76 +463,7 @@ theorem e4c_comm_mem_of_index_three [Finite P] (hP : IsPGroup 3 P) {K N : Subgro
   have h2 : ⁅n, g⁆ ∈ q.ker := h1
   rwa [show q.ker = K from QuotientGroup.ker_mk' K] at h2
 
-theorem e4c_decomp_aux [Finite P] {E U : Subgroup P}
-    (hEab : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hUE : U ≤ E) (hcard : Nat.card E = 3 * Nat.card U)
-    {e : P} (he : e ∈ E) (heU : e ∉ U) : ∀ z ∈ E, ∃ v ∈ U, ∃ s : ℕ, z = v * e ^ s := by
-  let W : Subgroup P :=
-    { carrier := {z | ∃ v ∈ U, ∃ s : ℕ, z = v * e ^ s}
-      one_mem' := ⟨1, U.one_mem, 0, by simp⟩
-      mul_mem' := by
-        rintro a b ⟨v, hv, s, rfl⟩ ⟨v', hv', t, rfl⟩
-        refine ⟨v * v', U.mul_mem hv hv', s + t, ?_⟩
-        have hc : e ^ s * v' = v' * e ^ s :=
-          hEab _ (E.pow_mem he s) _ (hUE hv')
-        calc v * e ^ s * (v' * e ^ t) = v * (e ^ s * v') * e ^ t := by group
-          _ = v * (v' * e ^ s) * e ^ t := by rw [hc]
-          _ = v * v' * e ^ (s + t) := by rw [pow_add]; group
-      inv_mem' := by
-        rintro a ⟨v, hv, s, rfl⟩
-        have hpos : 0 < orderOf e := orderOf_pos e
-        refine ⟨v⁻¹, U.inv_mem hv, s * (orderOf e - 1), ?_⟩
-        have hc : e ^ s * v⁻¹ = v⁻¹ * e ^ s :=
-          hEab _ (E.pow_mem he s) _ (hUE (U.inv_mem hv))
-        have hinv : (e ^ s)⁻¹ = e ^ (s * (orderOf e - 1)) := by
-          rw [inv_eq_iff_mul_eq_one, ← pow_add]
-          have : s + s * (orderOf e - 1) = orderOf e * s := by
-            rcases Nat.exists_eq_succ_of_ne_zero hpos.ne' with ⟨m, hm⟩
-            rw [hm]; simp; ring
-          rw [this, pow_mul, pow_orderOf_eq_one, one_pow]
-        calc (v * e ^ s)⁻¹ = (e ^ s)⁻¹ * v⁻¹ := by group
-          _ = e ^ (s * (orderOf e - 1)) * v⁻¹ := by rw [hinv]
-          _ = v⁻¹ * e ^ (s * (orderOf e - 1)) := by
-            rw [← hinv]
-            have : (e ^ s)⁻¹ * v⁻¹ = v⁻¹ * (e ^ s)⁻¹ := by
-              have := hc
-              calc (e ^ s)⁻¹ * v⁻¹ = (v * e ^ s)⁻¹ := by group
-                _ = (e ^ s * v)⁻¹ := by
-                  rw [show v * e ^ s = e ^ s * v from
-                    (hEab _ (E.pow_mem he s) _ (hUE hv)).symm]
-                _ = v⁻¹ * (e ^ s)⁻¹ := by group
-            exact this }
-  have hWE : W ≤ E := by
-    rintro z ⟨v, hv, s, rfl⟩
-    exact E.mul_mem (hUE hv) (E.pow_mem he s)
-  have hUW : U ≤ W := fun v hv => ⟨v, hv, 0, by simp⟩
-  have heW : e ∈ W := ⟨1, U.one_mem, 1, by simp⟩
-  have hd1 : Nat.card U ∣ Nat.card W := Subgroup.card_dvd_of_le hUW
-  have hd2 : Nat.card W ∣ Nat.card E := Subgroup.card_dvd_of_le hWE
-  have hUpos : 0 < Nat.card U := Nat.card_pos
-  obtain ⟨c, hc⟩ := hd1
-  rw [hcard, hc] at hd2
-  have hc3 : c ∣ 3 := by
-    have : Nat.card U * c ∣ Nat.card U * 3 := by rwa [mul_comm 3] at hd2
-    exact Nat.dvd_of_mul_dvd_mul_left hUpos this
-  have hcc : c = 1 ∨ c = 3 := (Nat.dvd_prime Nat.prime_three).mp hc3
-  have hne : W ≠ U := fun h => heU (h ▸ heW)
-  have hWcard : Nat.card W = Nat.card E := by
-    rcases hcc with rfl | rfl
-    · exfalso
-      apply hne
-      exact (Subgroup.eq_of_le_of_card_ge hUW (by rw [hc]; simp)).symm
-    · rw [hcard, hc]; ring
-  have hWeq : W = E := Subgroup.eq_of_le_of_card_ge hWE (by rw [hWcard])
-  intro z hz
-  rw [← hWeq] at hz
-  exact hz
-
 end Basic
-
-theorem e4_decomp {P : Type*} [Group P] [Finite P] {E U : Subgroup P}
-    (hEab : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hUE : U ≤ E) (hcard : Nat.card E = 3 * Nat.card U)
-    {e : P} (he : e ∈ E) (heU : e ∉ U) : ∀ z ∈ E, ∃ v ∈ U, ∃ s : ℕ, z = v * e ^ s :=
-  e4c_decomp_aux hEab hUE hcard he heU
 
 
 
@@ -634,8 +565,8 @@ theorem claim [Finite P]
   have hw : ⁅e₃, ψ⁆ ∈ E₂ := F.com3 e₃ F.e3mem ψ
   have hψa : ψ * ⁅e₃, x₀⁆ = ⁅e₃, x₀⁆ * ψ := F.cent2 hψ2 _ ha
   have hcomm : x₀ * ψ = ψ * x₀ := hBab _ hx₀B _ hψB
-  have e1 : ⁅e₃, x₀ * ψ⁆ = ⁅e₃, x₀⁆ * (x₀ * ⁅e₃, ψ⁆ * x₀⁻¹) := e4c_comm_mul _ _ _
-  have e2 : ⁅e₃, ψ * x₀⁆ = ⁅e₃, ψ⁆ * (ψ * ⁅e₃, x₀⁆ * ψ⁻¹) := e4c_comm_mul _ _ _
+  have e1 : ⁅e₃, x₀ * ψ⁆ = ⁅e₃, x₀⁆ * (x₀ * ⁅e₃, ψ⁆ * x₀⁻¹) := commutatorElement_mul_right' _ _ _
+  have e2 : ⁅e₃, ψ * x₀⁆ = ⁅e₃, ψ⁆ * (ψ * ⁅e₃, x₀⁆ * ψ⁻¹) := commutatorElement_mul_right' _ _ _
   have e3 : ψ * ⁅e₃, x₀⁆ * ψ⁻¹ = ⁅e₃, x₀⁆ := by rw [hψa]; group
   have hwa : ⁅e₃, ψ⁆ * ⁅e₃, x₀⁆ = ⁅e₃, x₀⁆ * ⁅e₃, ψ⁆ :=
     F.ab _ (F.le2E hw) _ (F.le2E ha)
@@ -796,7 +727,7 @@ theorem surj [Finite P]
         intro x y
         apply Subtype.ext
         show ⁅e, ((x : P) * (y : P))⁆ = ⁅e, (x : P)⁆ * ⁅e, (y : P)⁆
-        rw [e4c_comm_mul]
+        rw [commutatorElement_mul_right']
         have := hBab x x.2 ⁅e, (y : P)⁆ (hE2B (F.com3 e he y))
         rw [this, mul_inv_cancel_right] }
   have hdec : ∀ z ∈ E, ∃ v ∈ E₂, ∃ s : ℕ, z = v * e ^ s :=
@@ -976,10 +907,6 @@ theorem e4u_pow3 {P : Type*} [Group P] (x y t : P) (hyx : y * x = x * y * t)
     rw [← mul_assoc, hyx]; simp only [mul_assoc]
   simp only [pow_succ, pow_zero, one_mul, mul_assoc, hyx2, hxt2, hyt, hyt2]
 
-theorem e4u_conj_cent {P : Type*} [Group P] {x u : P} (h : x * u = u * x) :
-    x⁻¹ * u * x = u := by
-  rw [mul_assoc, ← h, inv_mul_cancel_left]
-
 theorem e4u_conj_pow3 {P : Type*} [Group P] (a b : P) :
     (a * b * a⁻¹) ^ 3 = a * b ^ 3 * a⁻¹ := by
   simp only [pow_succ, pow_zero, one_mul]; group
@@ -1151,10 +1078,10 @@ theorem e4u_core {P : Type*} [Group P] (E U A B B' : Subgroup P) (e : P) [A.Norm
         _ = y⁻¹ * (a * bk(a, x)) * y := by rw [e1]
         _ = (y⁻¹ * a * y) * (y⁻¹ * bk(a, x) * y) := by group
         _ = a * (bk(a, y) * bk(a, x)) := by
-          rw [e2, e4u_conj_cent (hB'c y hy _ hux), mul_assoc]
+          rw [e2, inv_conj_eq_self_of_commute (hB'c y hy _ hux), mul_assoc]
         _ = a * (bk(a, x) * bk(a, y)) := by rw [hUc _ huy _ hux]
         _ = (x⁻¹ * a * x) * (x⁻¹ * bk(a, y) * x) := by
-          rw [e1, e4u_conj_cent (hBc x hx _ huy), mul_assoc]
+          rw [e1, inv_conj_eq_self_of_commute (hBc x hx _ huy), mul_assoc]
         _ = x⁻¹ * (y⁻¹ * a * y) * x := by
           rw [e2]; group
         _ = (y * x)⁻¹ * a * (y * x) := by group

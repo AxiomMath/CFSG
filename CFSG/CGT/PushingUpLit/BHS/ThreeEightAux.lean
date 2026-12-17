@@ -3,6 +3,7 @@ module
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.CGT.PushingUpLit.BHS.ParabolicChoice
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245BaumannSetting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -64,16 +65,6 @@ theorem map_cStarIn_ne_top {C : Subgroup Γ} (hCG : C ≤ G)
 
 end SL2
 
-theorem characteristic_map_mulEquiv' {A B : Type*} [Group A] [Group B] {K : Subgroup A}
-    (hK : K.Characteristic) (e : A ≃* B) : (K.map e.toMonoidHom).Characteristic := by
-  refine Subgroup.characteristic_iff_map_eq.mpr fun φ => ?_
-  have h := Subgroup.characteristic_iff_map_eq.mp hK ((e.trans φ).trans e.symm)
-  rw [Subgroup.map_map]
-  calc K.map (φ.toMonoidHom.comp e.toMonoidHom)
-      = (K.map ((e.trans φ).trans e.symm).toMonoidHom).map e.toMonoidHom := by
-        rw [Subgroup.map_map]; congr 1; ext x; simp
-    _ = K.map e.toMonoidHom := by rw [h]
-
 theorem noCharNormal_top_subgroupOf' {H S : Subgroup Γ} (hSH : S ≤ H)
     (hnc : ∀ C : Subgroup Γ, C ≤ S → C ≠ ⊥ → (C.subgroupOf S).Characteristic →
       ¬ H ≤ Subgroup.normalizer (C : Set Γ)) :
@@ -98,7 +89,7 @@ theorem noCharNormal_top_subgroupOf' {H S : Subgroup Γ} (hSH : S ≤ H)
         refine ⟨⟨y, Subgroup.mem_subgroupOf.mpr hyS⟩, hy, ?_⟩
         exact Subtype.ext hyx
     rw [← he]
-    exact characteristic_map_mulEquiv' hCchar e
+    exact characteristic_map_mulEquiv hCchar e
   · intro g hg
     have h1 := hCn (Subgroup.mem_top (⟨g, hg⟩ : H))
     rw [Subgroup.mem_normalizer_iff] at h1 ⊢
@@ -115,54 +106,6 @@ theorem noCharNormal_top_subgroupOf' {H S : Subgroup Γ} (hSH : S ≤ H)
       have : (⟨g, hg⟩ : H) * ⟨x, hxH⟩ * (⟨g, hg⟩ : H)⁻¹ = c := Subtype.ext hcx.symm
       rw [this]
       exact hc
-
-theorem isElemAbelian_of_le' {A B : Subgroup Γ} (hAB : A ≤ B) (hB : IsElemAbelian 2 B) :
-    IsElemAbelian 2 A := CFSG.Open.IsElemAbelian.mono hB hAB
-
-theorem isElemAbelian_omegaOneCenterOf' (X : Subgroup Γ) :
-    IsElemAbelian 2 (omegaOneCenterOf X) := by
-  have hle : omegaOneCenterOf X ≤ centerOf X := by
-    refine (Subgroup.closure_le _).mpr fun x hx => hx.1
-    
-  have hcomm : ∀ a ∈ omegaOneCenterOf X, ∀ b ∈ omegaOneCenterOf X, a * b = b * a := by
-    intro a ha b hb
-    have hb' : b ∈ X := (hle hb).1
-    exact (Subgroup.mem_centralizer_iff.mp (hle ha).2 b hb').symm
-  refine ⟨GammaExtra.isMulCommutative_iff_forall.mpr hcomm, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact hx.2
-  | one => simp
-  | mul x y hx hy ihx ihy =>
-    have hc : Commute x y := hcomm x hx y hy
-    rw [hc.mul_pow, ihx, ihy, one_mul]
-  | inv x hx ih => rw [inv_pow, ih, inv_one]
-
-theorem normalizer_le_normalizer_of_char' {S C : Subgroup Γ} (hCS : C ≤ S)
-    (hchar : (C.subgroupOf S).Characteristic) :
-    Subgroup.normalizer (S : Set Γ) ≤ Subgroup.normalizer (C : Set Γ) := by
-  intro g hg
-  let φ : MulAut ↥S := Subgroup.normalizerMonoidHom S ⟨g, hg⟩
-  have hφ : ∀ c ∈ C, g * c * g⁻¹ ∈ C := by
-    intro c hc
-    have hcS : c ∈ S := hCS hc
-    have h1 : φ ⟨c, hcS⟩ ∈ C.subgroupOf S :=
-      (Subgroup.characteristic_iff_le_comap.mp hchar) φ (Subgroup.mem_subgroupOf.mpr hc)
-    have h2 : ((φ ⟨c, hcS⟩ : ↥S) : Γ) = g * c * g⁻¹ :=
-      Subgroup.normalizerMonoidHom_apply_apply_coe S ⟨g, hg⟩ ⟨c, hcS⟩
-    exact h2 ▸ Subgroup.mem_subgroupOf.mp h1
-  have hg' : g⁻¹ ∈ Subgroup.normalizer (S : Set Γ) := (Subgroup.normalizer _).inv_mem hg
-  let φ' : MulAut ↥S := Subgroup.normalizerMonoidHom S ⟨g⁻¹, hg'⟩
-  have hφ' : ∀ c ∈ C, g⁻¹ * c * g ∈ C := by
-    intro c hc
-    have hcS : c ∈ S := hCS hc
-    have h1 : φ' ⟨c, hcS⟩ ∈ C.subgroupOf S :=
-      (Subgroup.characteristic_iff_le_comap.mp hchar) φ' (Subgroup.mem_subgroupOf.mpr hc)
-    have h2 : ((φ' ⟨c, hcS⟩ : ↥S) : Γ) = g⁻¹ * c * g⁻¹⁻¹ :=
-      Subgroup.normalizerMonoidHom_apply_apply_coe S ⟨g⁻¹, hg'⟩ ⟨c, hcS⟩
-    simpa [h2] using Subgroup.mem_subgroupOf.mp h1
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨hφ x, fun hx => by simpa [mul_assoc] using hφ' _ hx⟩
 
 theorem commutator_thompson_ne_bot [Finite Γ] {R H V : Subgroup Γ} (hRH : R ≤ H) (hVH : V ≤ H)
     (hJ : ¬ thompsonJ R ≤ Subgroup.centralizer (V : Set Γ)) :

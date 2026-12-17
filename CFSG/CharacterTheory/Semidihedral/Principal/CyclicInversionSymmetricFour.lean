@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicInversionColumns
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -37,14 +40,6 @@ theorem exists_conj_of_relations : ∀ u v : alternatingGroup (Fin 4), u ^ 3 = 1
       s * (cycleA : Perm (Fin 4)) * s⁻¹ = u ∧ s * (cycleB : Perm (Fin 4)) * s⁻¹ = v := by
   decide
 
-theorem eq_one_of_forall_commute : ∀ s : Perm (Fin 4),
-    (∀ g : alternatingGroup (Fin 4), s * g = g * s) → s = 1 := by
-  decide
-
-theorem alternating_eq_one_of_forall_commute : ∀ g : alternatingGroup (Fin 4),
-    (∀ h : alternatingGroup (Fin 4), g * h = h * g) → g = 1 := by
-  decide
-
 theorem alternating_involution_card :
     (Finset.univ.filter (fun g : alternatingGroup (Fin 4) => g ^ 2 = 1 ∧ g ≠ 1)).card = 3 := by
   decide
@@ -64,9 +59,6 @@ theorem odd_involution_conj : ∀ s s' : Perm (Fin 4), Perm.sign s = -1 → s ^ 
 theorem isSwap_iff (s : Perm (Fin 4)) : s.IsSwap ↔ (Perm.sign s = -1 ∧ s ^ 2 = 1) := by
   unfold Perm.IsSwap
   revert s
-  decide
-
-theorem dihedral_not_commutative : ∃ x y : DihedralGroup 4, x * y ≠ y * x := by
   decide
 
 theorem nat_card_alternating_involutions :
@@ -143,7 +135,7 @@ theorem card_centralizer_eq (W : Subgroup H) [W.Normal] [IsCyclic W] {a : ℕ}
       (W.subgroupOf (Subgroup.centralizer (W : Set H))),
     Nat.card_congr ψ.toEquiv, nat_card_alternatingGroup,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe
-      (CyclicInversion.le_centralizer_of_isCyclic W)).toEquiv, hWcard]
+      (le_centralizer_self_of_cyclic W)).toEquiv, hWcard]
   norm_num [Nat.factorial]
 
 omit [Fintype H] [Fact p.Prime] in
@@ -161,7 +153,7 @@ theorem card_eq_sylow (W : Subgroup H) (hp5 : 5 ≤ p) {a : ℕ} (hWcard : Nat.c
     (hHcard : Nat.card H = 24 * p ^ a) :
     Nat.card W = p ^ (Nat.card H).factorization p := by
   have hp : p.Prime := Fact.out
-  rw [hHcard, Nat.factorization_mul (by norm_num) (pow_ne_zero _ hp.ne_zero), Finsupp.add_apply,
+  rw [hHcard, Nat.factorization_mul (by norm_num) (pow_ne_zero _ hp.ne_zero), add_apply,
     Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (prime_not_dvd_twenty_four hp5), zero_add, hWcard]
 
@@ -229,7 +221,7 @@ theorem mem_of_mem_centralizer_complement
       rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, h1, mul_inv_cancel_right]
     rw [hnval, mul_assoc, ← h2, ← mul_assoc, h1', mul_assoc]
   have hφ : φ ⟨n, hnJ⟩ = 1 := by
-    apply alternating_eq_one_of_forall_commute
+    apply alt_four_center
     intro g
     obtain ⟨j, rfl⟩ := φ.surjective g
     rw [← map_mul, ← map_mul]
@@ -880,11 +872,6 @@ open scoped Classical
 
 variable {H : Type u} [Group H] [Fintype H]
 
-omit [Group H] in
-theorem card_filter_eq_nat_card (P : H → Prop) [DecidablePred P] :
-    (Finset.univ.filter P).card = Nat.card {u // P u} := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-
 theorem involution_average (J : Subgroup H) (χ : H → ℂ)
     (hχ : ∀ x c : H, χ (c * x * c⁻¹) = χ x) (t x : H)
     (hconjt : ∀ u, u ∈ J → orderOf u = 2 → IsConj u t)
@@ -1025,7 +1012,7 @@ theorem cyclic_prime_power_A4_centralizer_inversion_normalizer_sign_S4_column_su
   have hJn : (N.map (Subgroup.centralizer (S : Set H)).subtype).Normal :=
     complement_normal S N hcop hpq
   have hWK : (S : Subgroup H) ≤ Subgroup.centralizer ((S : Subgroup H) : Set H) :=
-    CyclicInversion.le_centralizer_of_isCyclic _
+    le_centralizer_self_of_cyclic _
   have hJK : N.map (Subgroup.centralizer (S : Set H)).subtype ≤
       Subgroup.centralizer ((S : Subgroup H) : Set H) := Subgroup.map_subtype_le N
   have hJW := CyclicInversion.inf_map_complement S N a hWcard hcop hpq

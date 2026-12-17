@@ -29,10 +29,6 @@ theorem center_eq_bot_of_psl_two {E : Type} [Group E] {m : ℕ} (hm : m = 3 ∨ 
     · rw [hcard, show CFSG.Open.ordA (4 - 1) (2 ^ 1) = 20160 from ordA_three_one] at hp
       exact absurd hp (by norm_num)
 
-theorem statedClassicalModel_psl_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    {n p f : ℕ} (h : StatedClassicalModel B .PSL n p f) : StatedClassicalModel A .PSL n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm h
-
 theorem card_multiplier_psl_four_one :
     Nat.card (Blueprint.Multiplier.generic .PSL 4 2 1 ×
       Blueprint.Multiplier.exceptional .PSL 4 2 1) = 2 := by
@@ -40,17 +36,6 @@ theorem card_multiplier_psl_four_one :
     change (Nat.gcd 4 (2 ^ 1 - 1), 1) = (1, 1)
     decide
   have hexc : Blueprint.Multiplier.exceptionalOrders .PSL 4 2 1 = (2, 1) := rfl
-  unfold Blueprint.Multiplier.generic Blueprint.Multiplier.exceptional
-  rw [hgen, hexc]
-  simp
-
-theorem card_multiplier_psl_three_two :
-    Nat.card (Blueprint.Multiplier.generic .PSL 3 2 2 ×
-      Blueprint.Multiplier.exceptional .PSL 3 2 2) = 48 := by
-  have hgen : Blueprint.Multiplier.genericOrders .PSL 3 2 2 = (3, 1) := by
-    change (Nat.gcd 3 (2 ^ 2 - 1), 1) = (3, 1)
-    decide
-  have hexc : Blueprint.Multiplier.exceptionalOrders .PSL 3 2 2 = (4, 4) := rfl
   unfold Blueprint.Multiplier.generic Blueprint.Multiplier.exceptional
   rw [hgen, hexc]
   simp
@@ -174,7 +159,7 @@ theorem field_lm_model_core
             all_goals exact absurd h (by norm_num)
           · cases h
         have hc' : StatedClassicalModel ↥E .PSL 3 2 2 :=
-          statedClassicalModel_psl_of_mulEquiv eE.symm hc
+          QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv eE.symm hc
         have h1 : Models.LieModel ↥E .PSL 4 2 1 := ⟨hmod.1, .inl hmod⟩
         have h3 : Models.LieModel ↥E .PSL 3 2 2 := ⟨hc'.1, .inl hc'⟩
         have c1 := (card_hopfMultiplier_of_model hGA h1).2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec5KerFacts
 public import CFSG.Quasithin.H13.AS91Sec7Smul
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -10,27 +11,6 @@ namespace CFSG.Quasithin.H13.AS91
 open Subgroup CFSG.Open MulAction
 open scoped Pointwise
 open CFSG.ASVolI.ChH (IsTrio M24g)
-
-theorem exists_third_of_ncard_three {α : Type*} {S : Set α} (h3 : S.ncard = 3) {x y : α}
-    (hx : x ∈ S) (hy : y ∈ S) (hxy : x ≠ y) :
-    ∃ w ∈ S, w ≠ x ∧ w ≠ y ∧ ∀ a ∈ S, a = x ∨ a = y ∨ a = w := by
-  have hpair : ({x, y} : Set α) ⊆ S :=
-    Set.insert_subset_iff.2 ⟨hx, Set.singleton_subset_iff.2 hy⟩
-  have hd : (S \ {x, y}).ncard = 1 := by
-    rw [Set.ncard_sdiff hpair, h3, Set.ncard_pair hxy]
-  obtain ⟨w, hw⟩ := Set.ncard_eq_one.1 hd
-  have hwmem : w ∈ S \ {x, y} := by
-    rw [hw]
-    exact Set.mem_singleton w
-  refine ⟨w, hwmem.1, fun e => hwmem.2 (by simp [e]), fun e => hwmem.2 (by simp [e]), ?_⟩
-  intro a ha
-  by_cases hax : a = x
-  · exact Or.inl hax
-  by_cases hay : a = y
-  · exact Or.inr (Or.inl hay)
-  have ha' : a ∈ S \ {x, y} := ⟨ha, by simp [hax, hay]⟩
-  rw [hw] at ha'
-  exact Or.inr (Or.inr (Set.mem_singleton_iff.1 ha'))
 
 theorem exists_swap_trio_delta
     {t t' : Finset (Finset (Fin 24))} (ht : IsTrio t) (ht' : IsTrio t') {i : Fin 5}

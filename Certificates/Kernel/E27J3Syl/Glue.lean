@@ -19,6 +19,7 @@ import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.BfsPinAlg
 import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -30,8 +31,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.MulH CF
 open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore
 open CFSG.Sporadic.SmallOddCore.Native CFSG.HardMathSupport.Foote.E27 CFSG.Sporadic.Schreier
 open CFSG.KS.PEnumB
-
-theorem hnJ : szOK 6156 13 = true := by decide
 
 theorem jiv_spec {p r : Nat} (h : jiv p r = true) :
     jcn p = true ∧ jcn r = true ∧ invEqK 6156 13 (mask 13) (6156 * 13) p r = true := by
@@ -65,7 +64,7 @@ theorem hcnt : SE.cnt = 243 := base_parts.2.2.2.1
 theorem hidc : canonK 6156 13 (mask 13) (6156 * 13) (pidn 6156 13) = true := base_parts.2.2.1
 
 theorem hid : idT 6156 = tabT (unpack 6156 13 (pidn 6156 13)) := by
-  rw [idT_tabT, CFSG.KC.BfsPin.idA_eq hnJ]
+  rw [idT_tabT, CFSG.KC.BfsPin.idA_eq CertificateChecks.KernelSporSch.J3KT.szOK']
 
 theorem sy_tab {k : Nat} (hk : k < 8) :
     j3SylTbl k = tabT (unpack 6156 13 (SY.F k)) ∧ canonK 6156 13 (mask 13) (6156 * 13) (SY.F k) =
@@ -196,7 +195,7 @@ theorem mj_wfold : ∀ (wd : List Nat) (acc : Nat), CertificateChecks.KernelJ3Re
     have e : wfoldK 6156 13 (mask 13) jA (l :: wd) acc =
         wfoldK 6156 13 (mask 13) jA wd (pcomp 6156 13 (mask 13) acc (jA l)) := by
       change strictN (pcomp 6156 13 (mask 13) acc (jA l)) (fun a => wfoldK 6156 13 (mask 13) jA wd a) = _
-      rw [CFSG.KS.Raw.Orb.strictN_eq]
+      rw [QMdlK.strictN_q]
     rw [e]
     exact mj_wfold wd _ (CertificateChecks.KernelJ3Ref.mj_faith.comp _ _ h
       (mj_letter (hl l List.mem_cons_self))) fun l' hm => hl l' (List.mem_cons_of_mem _ hm)
@@ -210,7 +209,7 @@ theorem sw_mj {wd : List Int} {k : Nat} (hk : k < 8)
 theorem jTr_cons (l : Nat) (wd : List Nat) (x : Nat) :
     jTr (l :: wd) x = pg 13 (mask 13) (jA l) (jTr wd x) := by
   change strictN (jTr wd x) (fun y => pg 13 (mask 13) (jA l) y) = _
-  rw [CFSG.KS.Raw.Orb.strictN_eq]
+  rw [QMdlK.strictN_q]
 
 theorem tr_lt : ∀ (wd : List Nat), (∀ l ∈ wd, 1 ≤ l ∧ l ≤ 2) → ∀ x < 6156, jTr wd x < 6156
   | [], _, _, hx => hx
@@ -226,7 +225,7 @@ theorem pg_wfold : ∀ (wd : List Nat) (acc : Nat), (∀ l ∈ wd, 1 ≤ l ∧ l
     have e : wfoldK 6156 13 (mask 13) jA (l :: wd) acc =
         wfoldK 6156 13 (mask 13) jA wd (pcomp 6156 13 (mask 13) acc (jA l)) := by
       change strictN (pcomp 6156 13 (mask 13) acc (jA l)) (fun a => wfoldK 6156 13 (mask 13) jA wd a) = _
-      rw [CFSG.KS.Raw.Orb.strictN_eq]
+      rw [QMdlK.strictN_q]
     have hl' : ∀ l' ∈ wd, 1 ≤ l' ∧ l' ≤ 2 := fun l' hm => hl l' (List.mem_cons_of_mem _ hm)
     rw [e, pg_wfold wd _ hl' x hx, PF.pg_pcomp (by norm_num) (tr_lt wd hl' x hx), jTr_cons]
 
@@ -349,8 +348,8 @@ theorem hT0 : SE.T 0 = pidn 6156 13 := by
 theorem T_inj {a b : Nat} (ha : a < 243) (hb : b < 243) : Nat.beq (SE.T a) (SE.T b) = Nat.beq a b := by
   have hS : ∀ i < SE.cnt, r32 SE.SRT i < SE.cnt ∧ r32 SE.SRI (r32 SE.SRT i) = i ∧
       (i + 1 < SE.cnt → SE.T (r32 SE.SRT i) < SE.T (r32 SE.SRT (i + 1))) :=
-    fun i hi => (penumPt_specH (sPe i hi)).2.2.2
-  have hinj := inj_of_sortH hS
+    fun i hi => (PEnum.penumPt_spec (sPe i hi)).2.2.2
+  have hinj := inj_of_sort hS
   rw [hcnt] at hinj
   cases e : Nat.beq a b
   · cases e' : Nat.beq (SE.T a) (SE.T b)
@@ -377,8 +376,6 @@ theorem powT_unpack {p : Nat} (hp : canonK 6156 13 (mask 13) (6156 * 13) p = tru
     rw [e1, h1, compT_unpack hp h2, powPK_succ]
     exact ⟨rfl, CFSG.KC.BfsPin.canonK_pcomp hp h2⟩
 
-theorem not_bIf (c : Bool) : bIf(c, false, true) = !c := by cases c <;> rfl
-
 theorem wit_ok {kx ka kb : Nat} (hx : kx < 8) (ha : ka < 8) (hb : kb < 8)
     (h : jWit (SY.F kx) (SY.F ka) (SY.F kb) = true) :
     wit235OK 6156 ⟨j3SylTbl kx, j3SylTbl ka, j3SylTbl kb⟩ = true := by
@@ -394,7 +391,7 @@ theorem wit_ok {kx ka kb : Nat} (hx : kx < 8) (ha : ka < 8) (hb : kb < 8)
     tblEq_unpack (powT_unpack (CFSG.KC.BfsPin.canonK_pcomp ca cb) 5).2 hidc,
     tblEq_unpack ca hidc, tblEq_unpack cb hidc]
   unfold jWit at h
-  rw [not_bIf, not_bIf] at h
+  rw [KC.TitsDSound.bNotD, KC.TitsDSound.bNotD] at h
   simp only [CFSG.KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
   simp only [jc, jid] at h1 h2 h3 h4 h5 h6 h7
@@ -500,8 +497,8 @@ theorem el_ok {i : Nat} (hi : i < 243) :
   · rfl
 
 theorem j3SylOK_true : j3SylOK = true := by
-  have he := enumOK_of hnJ SE_G SE_tabs SE_inv base_parts.2.2.2.2.1 sPe sHs sCl hcnt
-  have hmul := mulH_sound hnJ SE_G SE_tabs base_parts.2.2.2.2.1 sPe sHs
+  have he := enumOK_of CertificateChecks.KernelSporSch.J3KT.szOK' SE_G SE_tabs SE_inv base_parts.2.2.2.2.1 sPe sHs sCl hcnt
+  have hmul := mulH_sound CertificateChecks.KernelSporSch.J3KT.szOK' SE_G SE_tabs base_parts.2.2.2.2.1 sPe sHs
   have h1 : j3GenTbls.all (fun g => permOK 6156 g) = true := by
     rw [genTbls_eq]
     simp only [List.all_cons, List.all_nil, Bool.and_true]

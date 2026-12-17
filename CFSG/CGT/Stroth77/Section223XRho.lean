@@ -2,6 +2,10 @@ module
 
 public import CFSG.CGT.Stroth77.Section223Odd
 public import CFSG.CGT.Stroth77.Stroth34Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -34,21 +38,11 @@ variable {G : Type} [Group G]
 theorem mem_normalizer_commN [Finite G] {D V : Subgroup G} {g : G}
     (hgD : g ∈ Subgroup.normalizer (D : Set G)) (hgV : g ∈ Subgroup.normalizer (V : Set G)) :
     g ∈ Subgroup.normalizer (commN D V : Set G) := by
-  refine S223.mem_normalizer_of_conj_mem fun k hk => ⟨?_, fun v hv => ?_⟩
+  refine mem_normalizer_of_forall_conj_mem fun k hk => ⟨?_, fun v hv => ?_⟩
   · exact mul_mem (mul_mem hgD hk.1) (inv_mem hgD)
   · have hv' : g⁻¹ * v * g ∈ V := (Subgroup.mem_normalizer_iff''.mp hgV v).mp hv
     have h2 := (Subgroup.mem_normalizer_iff.mp hgD _).mp (hk.2 _ hv')
     convert h2 using 1
-    group
-
-theorem exists_pow_mul_eq {N : Subgroup G} {x k : G} (hx : x ∈ Subgroup.normalizer (N : Set G))
-    (hk : k ∈ N) (n : ℕ) : ∃ k' ∈ N, (x * k) ^ n = x ^ n * k' := by
-  induction n with
-  | zero => exact ⟨1, one_mem _, by simp⟩
-  | succ n ih =>
-    obtain ⟨k', hk', e⟩ := ih
-    refine ⟨x⁻¹ * k' * x * k, mul_mem ((Subgroup.mem_normalizer_iff''.mp hx k').mp hk') hk, ?_⟩
-    rw [pow_succ, e, pow_succ]
     group
 
 end S223X
@@ -116,7 +110,7 @@ theorem exists_rho_change_of_isSylowIn (h : F.IsTyped D dD) {K W Q : Subgroup G}
     rw [Subgroup.mem_normalizer_iff'']
     intro z
     have h1 := hxQ (F.dA.ρ⁻¹ * z * F.dA.ρ)
-    rw [S223.mem_map_conj, inv_inv,
+    rw [mem_conj_map, inv_inv,
       show F.dA.ρ * (F.dA.ρ⁻¹ * z * F.dA.ρ) * F.dA.ρ⁻¹ = z by group] at h1
     rw [h1]
     have e : (q * o')⁻¹ * (F.dA.ρ⁻¹ * z * F.dA.ρ) * (q * o') =
@@ -141,7 +135,7 @@ theorem exists_rho_change_of_isSylowIn (h : F.IsTyped D dD) {K W Q : Subgroup G}
       _ = (F.dA.u * F.dA.ρ * F.dA.u * F.dA.ρ) * F.dA.ρ⁻¹ := by group
       _ = F.dA.ρ⁻¹ := by rw [e, one_mul]
   have huY : F.dA.u ∈ Subgroup.normalizer (Y : Set G) := by
-    refine S223.mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     obtain ⟨c, hc, j, rfl⟩ := h.mem_sup_rho hKiff hy
     have e : F.dA.u * (c * F.dA.ρ ^ j) * F.dA.u⁻¹ =
         (F.dA.u * c * F.dA.u⁻¹) * (F.dA.u * F.dA.ρ * F.dA.u⁻¹) ^ j := by
@@ -151,7 +145,7 @@ theorem exists_rho_change_of_isSylowIn (h : F.IsTyped D dD) {K W Q : Subgroup G}
       (Subgroup.mem_sup_right ((Subgroup.zpowers F.dA.ρ).zpow_mem
         ((Subgroup.zpowers F.dA.ρ).inv_mem (Subgroup.mem_zpowers _)) j))
   have huK₁ : F.dA.u ∈ Subgroup.normalizer (K₁ : Set G) :=
-    S223.mem_normalizer_of_conj_mem fun y hy =>
+    mem_normalizer_of_forall_conj_mem fun y hy =>
       ⟨(Subgroup.mem_normalizer_iff.mp huY y).mp hy.1,
         (Subgroup.normalizer (Q : Set G)).mul_mem
           ((Subgroup.normalizer (Q : Set G)).mul_mem huQ hy.2)
@@ -288,7 +282,7 @@ theorem exists_rho_change_X (h : F.IsD D dD)
   have hDZ : D ≤ Z := fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => hcomm y hy x hx
   have hDsyl : IsSylowIn 2 Z D := Local.isSylowIn_centralizer h.cent hns
   have hXZ : X ≤ Subgroup.normalizer (Z : Set G) := fun x hx =>
-    S223.mem_normalizer_centralizer (hXN hx)
+    mem_normalizer_centralizer_of (hXN hx)
   have hsplit : ((X ⊔ Z : Subgroup G) : Set G) = (X : Set G) * (Z : Set G) :=
     Subgroup.coe_mul_of_left_le_normalizer_right X Z hXZ
   have huvinv : F.dA.uv⁻¹ = F.dA.uv := inv_eq_of_mul_eq_one_right F.dA.uv_sq
@@ -330,7 +324,7 @@ theorem exists_rho_change_X (h : F.IsD D dD)
     S223.le_of_isSylowIn hCsyl (le_inf hCS hCW) inf_le_right (F.S.isPGroup.to_le inf_le_left)
   have hnormC : ∀ g ∈ (F.S : Subgroup G), g ∈ Subgroup.normalizer (W : Set G) →
       g ∈ Subgroup.normalizer (C : Set G) := fun g hgS hgW =>
-    S223.mem_normalizer_of_conj_mem fun c hc =>
+    mem_normalizer_of_forall_conj_mem fun c hc =>
       hSWC (Subgroup.mem_inf.mpr ⟨mul_mem (mul_mem hgS (hCS hc)) (inv_mem hgS),
         (Subgroup.mem_normalizer_iff.mp hgW c).mp (hCW hc)⟩)
   have hnormW : ∀ g ∈ F.dA.L, g ∈ Subgroup.normalizer (D : Set G) →
@@ -349,9 +343,9 @@ theorem exists_rho_change_X (h : F.IsD D dD)
       exact one_mem _⟩
   have hWO : W ≤ Subgroup.normalizer (O : Set G) := by
     intro y hy
-    refine S223.mem_normalizer_of_conj_mem fun o ho => ?_
+    refine mem_normalizer_of_forall_conj_mem fun o ho => ?_
     have hcD : y * o * y⁻¹ ∈ Z :=
-      (Subgroup.mem_normalizer_iff.mp (S223.mem_normalizer_centralizer hy.2.1) o).mp ho.2
+      (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of hy.2.1) o).mp ho.2
     have hcommV : ∀ v ∈ F.V, v * (y * o * y⁻¹) = (y * o * y⁻¹) * v := by
       intro v hv
       obtain ⟨d, hd⟩ : ∃ d, d = y⁻¹ * (v⁻¹ * y * v) := ⟨_, rfl⟩
@@ -378,7 +372,7 @@ theorem exists_rho_change_X (h : F.IsD D dD)
     obtain ⟨a, ha⟩ := hXp ⟨x, hx⟩
     have ha' : x ^ (2 ^ a) = 1 := congrArg Subtype.val ha
     have hyZ : y ^ (2 ^ a) ∈ Z := by
-      obtain ⟨k', hk', e⟩ := S223X.exists_pow_mul_eq (hXZ hx) hk (2 ^ a)
+      obtain ⟨k', hk', e⟩ := exists_pow_mul_eq_pow_mul (hXZ hx) hk (2 ^ a)
       rw [← hxk, e, ha', one_mul]
       exact hk'
     have hyX : y ^ (2 ^ a) ∈ S223.commX D F.V := ⟨hyZ, (pow_mem hy (2 ^ a)).2.2⟩

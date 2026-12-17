@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.ConjRank857
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22wb
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Mult
 public import CFSG.Timmesfeld.Final.Simple
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -25,7 +26,7 @@ theorem not_threeCover_PSL5 {X : Type} [Group X] [Finite X]
     LieModel.statedClassicalModel hS (by decide)
   obtain ⟨-, ⟨e⟩⟩ := CFSG.LieType.Steinberg.CentralExt.GriessClassical.psl_row hmod
   have hdvd :=
-    CFSG.ComponentClassification.CatFactsL4U4.Cover82.Mult.card_center_dvd_hopfMultiplier
+    Quasithin.H13.SLMult.card_center_dvd_multiplier
       (S := X ⧸ Subgroup.center X) (Q := X) (MulEquiv.refl _)
   rw [Nat.card_congr e.toEquiv] at hdvd
   have hgen : CFSG.Blueprint.Multiplier.genericOrders .PSL 5 p f =
@@ -55,7 +56,7 @@ theorem not_threeCover_PSU5 {X : Type} [Group X] [Finite X]
   obtain ⟨-, ⟨e⟩⟩ :=
     CFSG.LieType.Steinberg.CentralExt.GriessClassical.psu_odd_row hmod (by norm_num)
   have hdvd :=
-    CFSG.ComponentClassification.CatFactsL4U4.Cover82.Mult.card_center_dvd_hopfMultiplier
+    Quasithin.H13.SLMult.card_center_dvd_multiplier
       (S := X ⧸ Subgroup.center X) (Q := X) (MulEquiv.refl _)
   rw [Nat.card_congr e.toEquiv] at hdvd
   have hgen : CFSG.Blueprint.Multiplier.genericOrders .PSU 5 p f =
@@ -85,9 +86,9 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
   · rcases h1 with h | h | h | h | h | h | h | h | h | h | h
     ·
       obtain ⟨p, f, -, h⟩ := h
-      have : IsSimpleGroup (Bar2 L) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+      have : IsSimpleGroup (Bar2 L) := Evidence.isSimpleGroup_of_lieModel h
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -95,9 +96,9 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         norm_num at h3
     ·
       obtain ⟨p, f, -, h⟩ := h
-      have : IsSimpleGroup (Bar2 L) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+      have : IsSimpleGroup (Bar2 L) := Evidence.isSimpleGroup_of_lieModel h
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -105,9 +106,9 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         norm_num at h3
     ·
       obtain ⟨p, f, -, h | h⟩ := h
-      · have : IsSimpleGroup (Bar2 L) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+      · have : IsSimpleGroup (Bar2 L) := Evidence.isSimpleGroup_of_lieModel h
         have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-          CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+          GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
         refine ⟨?_, fun h3 => ?_⟩
         · rw [hZ, Subgroup.card_bot]
           norm_num
@@ -117,9 +118,9 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         exact False.elim (not_threeCover_PSL5 hq h.2.2 h.2.1)
     ·
       obtain ⟨p, f, -, h | h⟩ := h
-      · have : IsSimpleGroup (Bar2 L) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+      · have : IsSimpleGroup (Bar2 L) := Evidence.isSimpleGroup_of_lieModel h
         have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-          CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+          GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
         refine ⟨?_, fun h3 => ?_⟩
         · rw [hZ, Subgroup.card_bot]
           norm_num
@@ -129,9 +130,9 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         exact False.elim (not_threeCover_PSU5 hq h.2.2 h.2.1)
     ·
       obtain ⟨p, f, h⟩ := h
-      have : IsSimpleGroup (Bar2 L) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+      have : IsSimpleGroup (Bar2 L) := Evidence.isSimpleGroup_of_lieModel h
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -143,7 +144,7 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         CFSG.Sporadic.Mathieu.fam_m11_simplicity.2.2
       have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -155,7 +156,7 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         CFSG.Sporadic.Mathieu.fam_m22_simplicity.2.2
       have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -167,7 +168,7 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         CFSG.Sporadic.Mathieu.fam_m23_simplicity.2.2
       have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -179,7 +180,7 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         CFSG.Sporadic.HS.isSimpleGroup_HS
       have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -190,7 +191,7 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
       have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
       have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -201,7 +202,7 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
       have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
       have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -219,9 +220,9 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
       exact Or.inr (Or.inr h)
   · rcases h3 with h | h | h | h | h | h | h | h | h | h | h | h
     ·
-      have : IsSimpleGroup (Bar2 L) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+      have : IsSimpleGroup (Bar2 L) := Evidence.isSimpleGroup_of_lieModel h
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -229,18 +230,18 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         norm_num at h3
     ·
       obtain ⟨p, f, h⟩ := h
-      have : IsSimpleGroup (Bar2 L) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+      have : IsSimpleGroup (Bar2 L) := Evidence.isSimpleGroup_of_lieModel h
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
       · rw [hZ, Subgroup.card_bot] at h3
         norm_num at h3
     ·
-      have : IsSimpleGroup (Bar2 L) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+      have : IsSimpleGroup (Bar2 L) := Evidence.isSimpleGroup_of_lieModel h
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -248,9 +249,9 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         norm_num at h3
     ·
       obtain ⟨p, f, h⟩ := h
-      have : IsSimpleGroup (Bar2 L) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+      have : IsSimpleGroup (Bar2 L) := Evidence.isSimpleGroup_of_lieModel h
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -258,18 +259,18 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         norm_num at h3
     ·
       obtain ⟨f, h⟩ := h
-      have : IsSimpleGroup (Bar2 L) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+      have : IsSimpleGroup (Bar2 L) := Evidence.isSimpleGroup_of_lieModel h
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
       · rw [hZ, Subgroup.card_bot] at h3
         norm_num at h3
     ·
-      have : IsSimpleGroup (Bar2 L) := CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+      have : IsSimpleGroup (Bar2 L) := Evidence.isSimpleGroup_of_lieModel h
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -281,7 +282,7 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         CFSG.Sporadic.J2.isSimpleGroup_J2
       have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -293,7 +294,7 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         CFSG.Sporadic.He.isSimpleGroup_He
       have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -305,7 +306,7 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         CFSG.Sporadic.Ru.isSimpleGroup_Ru
       have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -317,7 +318,7 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         CFSG.Sporadic.J4.isSimpleGroup_J4
       have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -329,7 +330,7 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         CFSG.Sporadic.Mathieu.fam_m12_simplicity.2.2
       have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num
@@ -341,7 +342,7 @@ theorem center_card_le_three_and_center_three_imp_of_list857 {G : Type} [Group G
         CFSG.Sporadic.Mathieu.fam_m24_simplicity.2.2
       have : IsSimpleGroup (Bar2 L) := e.isSimpleGroup
       have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-        CFSG.LocalAnalysis.UniquenessCase.UC22.P22w.center_eq_bot_of_isSimpleGroup hq
+        GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
       refine ⟨?_, fun h3 => ?_⟩
       · rw [hZ, Subgroup.card_bot]
         norm_num

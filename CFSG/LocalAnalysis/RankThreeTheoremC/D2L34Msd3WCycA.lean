@@ -3,6 +3,10 @@ module
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.F5Baum
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WNormal
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_4
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,10 +17,6 @@ open CFSG.Open
 variable {G : Type} [Group G]
 
 theorem eq_one_of_cube_sub_one_zmod_three : ∀ x : ZMod 3, x * x * x - 1 = 0 → x = 1 := by decide
-
-theorem zmod_three_pow_pow (x : ZMod 3) (r : ℕ) : x ^ 3 ^ r = x := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact ZMod.pow_card_pow x
 
 theorem pow_three_eq_one_of_mul_cyclic {D₀ : Subgroup G} (hD₀p : IsPGroup 3 D₀)
     (hD₀c : IsCyclic D₀) {u d : G} (hu : u ^ 3 = 1) (hun : ∀ e ∈ D₀, u * e * u⁻¹ ∈ D₀)
@@ -173,7 +173,7 @@ theorem mem_of_pow_three_of_cyclic_normal {W D₀ F : Subgroup G} (hWp : IsPGrou
     · rw [Set.mem_singleton_iff.mp hx]
       exact hD₀W ha
   have hAel : IsElemAbelian 3 A := by
-    refine CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.isElemAbelian_closure (p := 3) ?_ ?_
+    refine IsElemAbelian.closure_of_commute (p := 3) ?_ ?_
     · rintro x (hx | hx) y (hy | hy)
       · exact congrArg Subtype.val (hFel.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
       · rw [Set.mem_singleton_iff.mp hy]
@@ -209,7 +209,7 @@ theorem not_isCyclic_inf_sup_of_mul {W D₀ W₂ F : Subgroup G} (hFW : F ≤ W)
     have := hD₀c
     have hc : IsCyclic ↥(D₀ ⊓ F) := Subgroup.isCyclic_of_le inf_le_left
     exact CFSG.AGLEmbeddingD2.Tits.MsidePrelim.card_le_of_isElemAbelian_of_isCyclic
-      (CFSG.AGLEmbeddingD2.Tits.MsidePrelim.isElemAbelian_of_le hFel inf_le_right) hc
+      (IsElemAbelian.mono hFel inf_le_right) hc
   have hFX : F ≤ D₀ ⊔ X := by
     intro f hf
     obtain ⟨a, ha, b, hb, hab⟩ := hfac f (hFW hf)
@@ -222,8 +222,8 @@ theorem not_isCyclic_inf_sup_of_mul {W D₀ W₂ F : Subgroup G} (hFW : F ≤ W)
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hbX)
   have hS : D₀ ⊔ F = D₀ ⊔ X :=
     le_antisymm (sup_le le_sup_left hFX) (sup_le le_sup_left inf_le_right)
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hFN
-  have h2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hXN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hFN
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hXN
   rw [hF27] at h1
   rw [← hS] at h2
   have hD0pos : 0 < Nat.card D₀ := Nat.card_pos
@@ -285,7 +285,7 @@ theorem exists_E9_le_inf_of_cyclic_normal_mul {W D₀ W₂ F : Subgroup G} (hWp 
     ∃ E : Subgroup G, E ≤ W₂ ∧ E ≤ F ∧ IsElemAbelian 3 E ∧ Nat.card E = 9 := by
   have hnc := not_isCyclic_inf_sup_of_mul hFW hFel hF27 hWN hD₀c hW₂W hfac
   have hXp : IsPGroup 3 ↥(W₂ ⊓ (D₀ ⊔ F)) := hWp.to_le (inf_le_left.trans hW₂W)
-  obtain ⟨E, hEX, hEel, hE9⟩ := exists_E9_le_of_not_isCyclic hXp hnc
+  obtain ⟨E, hEX, hEel, hE9⟩ := SmallRankE3.p622_exists_elemAbelian_nine hXp hnc
   refine ⟨E, hEX.trans inf_le_left, ?_, hEel, hE9⟩
   intro e he
   have heS : e ∈ D₀ ⊔ F := (hEX he).2

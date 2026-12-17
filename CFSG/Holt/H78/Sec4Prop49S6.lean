@@ -4,6 +4,9 @@ public import CFSG.Holt.H78.Sec4Prop49End
 import CFSG.Holt.H78.Sec4Prop49S6L71
 import CFSG.Holt.H78.Sec4KnownKV
 import CFSG.Holt.H78.Sec4Lemma48
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -95,34 +98,15 @@ private theorem swap_mul_swap_apply_eq_self_iff (hpq : p ≠ q) (hps : p ≠ s) 
   · rintro ⟨h1, h2, h3, h4⟩
     rw [swap_apply_of_ne_of_ne h3 h4, swap_apply_of_ne_of_ne h1 h2]
 
-private theorem swap_mul_swap_mul_self (hps : p ≠ s) (hpt : p ≠ t) (hqs : q ≠ s) (hqt : q ≠ t) :
-    swap p q * swap s t * (swap p q * swap s t) = 1 := by
-  have hcomm : swap p q * swap s t = swap s t * swap p q := by
-    rw [mul_swap_eq_swap_mul, swap_apply_of_ne_of_ne hps.symm hqs.symm,
-      swap_apply_of_ne_of_ne hpt.symm hqt.symm]
-  rw [mul_assoc, ← mul_assoc (swap s t), ← hcomm, mul_assoc, swap_mul_self_mul, swap_mul_self]
-
-private theorem card_four (hpq : p ≠ q) (hps : p ≠ s) (hpt : p ≠ t) (hqs : q ≠ s) (hqt : q ≠ t)
-    (hst : s ≠ t) : ({p, q, s, t} : Finset Ψ).card = 4 := by
-  rw [Finset.card_insert_of_notMem (by simp [hpq, hps, hpt]),
-    Finset.card_insert_of_notMem (by simp [hqs, hqt]), Finset.card_pair_eq_two_iff.mpr hst]
-
 end Points
 
 section Dihedral
 
 variable {X : Type*} [Group X] {x y : X}
 
-private theorem mul_pow_mul_inv_eq_inv (hx : x * x = 1) (hy : y * y = 1) (n : ℕ) :
-    x * (x * y) ^ n * x⁻¹ = ((x * y) ^ n)⁻¹ := by
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  rw [← conj_pow, show x * (x * y) * x⁻¹ = (x * y)⁻¹ by
-    rw [mul_inv_rev, hxi, hyi, ← mul_assoc, hx, one_mul], inv_pow]
-
 private theorem inv_mul_mul_pow_eq (hx : x * x = 1) (hy : y * y = 1) (n : ℕ) :
     ((x * y) ^ n)⁻¹ * x * (x * y) ^ n = x * (x * y) ^ (2 * n) := by
-  rw [← mul_pow_mul_inv_eq_inv hx hy n, two_mul, pow_add]
+  rw [← conj_pow_mul_left hx hy n, two_mul, pow_add]
   simp only [mul_assoc, inv_mul_cancel_left]
 
 end Dihedral
@@ -322,7 +306,7 @@ private theorem p49Step96_aux (hS : Sec4Setting G Ω)
       have h := conj_mem_longInv hx.1 ((x * y) ^ (m * 2 ^ n))⁻¹
       rwa [inv_inv, inv_mul_mul_pow_eq hx2 hy2, ← hzpow] at h
     have hxz : x * z = z * x := by
-      have h := mul_pow_mul_inv_eq_inv hx2 hy2 (2 * (m * 2 ^ n))
+      have h := conj_pow_mul_left hx2 hy2 (2 * (m * 2 ^ n))
       rw [← hzpow, inv_eq_of_mul_eq_one_right hzz', mul_inv_eq_iff_eq_mul] at h
       exact h
     have hxzγ : (x * z) • γ = γ := by rw [mul_smul, hzfix ⟨γ, hγΔ⟩, hγ]
@@ -363,12 +347,12 @@ theorem Sec4Setting.p49Step96 (hS : Sec4Setting G Ω)
   have hπF : ∀ ψ, π ψ = ψ ↔ ψ ∈ F₁ := fun ψ => by
     rw [hF₁, Finset.mem_compl]
     exact swap_mul_swap_apply_eq_self_iff h1 hwa h3 h4 hwc h6 ψ
-  have hππ : π * π = 1 := swap_mul_swap_mul_self hwa h3 h4 hwc
+  have hππ : π * π = 1 := swap_swap_sq hwa h3 h4 hwc
   have hπ1 : π ≠ 1 := fun h => by
     have h' := (hπF a).mp (by rw [h, Perm.one_apply])
     exact Finset.mem_compl.mp h' (by simp)
   have hcard : F₁.card = Fintype.card (D'.Ψc k) - 4 := by
-    rw [hF₁, Finset.card_compl, card_four h1 hwa h3 h4 hwc h6]
+    rw [hF₁, Finset.card_compl, pos_card_four h1 hwa h3 h4 hwc h6]
   set w' := swap a c * w * swap a c with hw'
   have hw'J : w' ∈ longInv (Perm (D'.Ψc k)) (D'.Ψc k) := by
     have h := conj_mem_longInv hwJ (swap a c)

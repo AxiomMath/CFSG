@@ -57,11 +57,11 @@ theorem mem_Qset_autOn {M V B' : Subgroup G} (hV : IsElemAbelian 2 V) (hB'M : B'
     autOn B' V ∈ @Qset ↥V (commGroupOfElemAbelian hV) (autOn M V) ∧
       rk ↥(autOn B' V) = secRank B' (B' ⊓ Subgroup.centralizer (V : Set G)) := by
   have hA2 : @IsA2 ↥V (commGroupOfElemAbelian hV) (autOn M V) (autOn B' V) :=
-    ⟨autOn_le_autOn V hB'M, autOn_ne_bot_of_not_le_centralizer hB'N hnc,
+    ⟨autOn_le_autOn V hB'M, AutOn.autOn_ne_bot_of_not_le_centralizer hB'N hnc,
       isElemAbelian2_autOn hV hB'el hB'N⟩
   have hrk : rk ↥(autOn B' V) = secRank B' (B' ⊓ Subgroup.centralizer (V : Set G)) := by
     unfold rk secRank rkIdx
-    rw [card_autOn_eq_relIndex hB'N]
+    rw [AutOn.card_autOn_eq_relIndex hB'N]
     rfl
   have hidx : @rkIdx ↥V _ (@fixV ↥V (commGroupOfElemAbelian hV) (autOn B' V)) =
       secRank V (V ⊓ Subgroup.centralizer (B' : Set G)) := by
@@ -128,10 +128,6 @@ theorem B6conjSub_centralizer (g : G) (S : Subgroup G) :
     calc s * (g⁻¹ * x * g) = g⁻¹ * ((g * s * g⁻¹) * x) * g := by group
       _ = g⁻¹ * (x * (g * s * g⁻¹)) * g := by rw [this]
       _ = g⁻¹ * x * g * s := by group
-
-theorem B6conjSub_commutator (g : G) (X Y : Subgroup G) :
-    B6.conjSub g ⁅X, Y⁆ = ⁅B6.conjSub g X, B6.conjSub g Y⁆ :=
-  Subgroup.map_commutator (f := (MulAut.conj g).toMonoidHom) (H₁ := X) (H₂ := Y)
 
 theorem conjSub_conjSubgroup (g : G) (V : Subgroup G) :
     B6.conjSub g (conjSubgroup V g) = V := by

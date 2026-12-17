@@ -29,7 +29,7 @@ theorem w4Lem10_5ResidualQ_of_involQ (hGA : GriessAllModelsStatement) (h : W4Lem
       rcases Nat.eq_zero_or_pos k with rfl | hk
       · norm_num at hq3
       · exact hk
-    exact eight_le_mParam_of_ree hW hk hLY hLn hF (LieModel.of_quotient_center hZ hm)
+    exact eight_le_mParam_of_ree hW hk hLY hLn hF (GH74.E2.lieModel_of_center_bot hZ hm)
   · have hZp : Nat.Coprime (Nat.card (center ↥L)) p := by
       rw [Nat.coprime_comm, Nat.Prime.coprime_iff_not_dvd hp]
       intro hpZ

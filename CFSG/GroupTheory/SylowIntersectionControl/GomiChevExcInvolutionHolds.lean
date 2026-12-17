@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.SylowIntersectionControl.GomiChevExcAltSix
 public import CFSG.GroupTheory.SylowIntersectionControl.GomiChevExcU33
 public import CFSG.GroupTheory.SylowIntersectionControl.GomiChevExcTits
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.AutFactsU33
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
 
 public section
 
@@ -27,7 +28,7 @@ theorem gomiChevExcInvolution_holds :
     exact GomiExcAutFixed.of_mulEquiv e.symm gomiExcAutFixed_titsD
   · exact GomiExcAutFixed.of_mulEquiv e.symm gomiExcAutFixed_alt6
   · obtain ⟨e⟩ := nonempty_mulEquiv_u33G_of_statedClassicalModel hU
-    have : Finite U33G := u33Pres_finite_card_le.1
+    have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
     exact GomiExcAutFixed.of_mulEquiv e.symm gomiExcAutFixed_u33G
 
 end CFSG.GroupTheory

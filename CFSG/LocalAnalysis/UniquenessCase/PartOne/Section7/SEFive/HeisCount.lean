@@ -10,6 +10,10 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -263,7 +267,7 @@ theorem card_normalizer_dvd {p : ℕ} [Fact p.Prime] {X : Type*} [Group X] [Fini
       change (QuotientGroup.mk' ZR x : W) ^ p = 1
       rw [← map_pow (QuotientGroup.mk' ZR),
         show x ^ p = 1 from Subtype.ext (hexp x x.2), map_one]
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hWcomm hWexp hWcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hWcomm hWexp hWcard
   have hAutWcard : Nat.card (MulAut W) = (p ^ 2 - 1) * (p ^ 2 - p) := by
     rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e,
       CFSG.SectionRank.Ccomm.card_GL_zmod]
@@ -284,7 +288,7 @@ theorem card_normalizer_dvd {p : ℕ} [Fact p.Prime] {X : Type*} [Group X] [Fini
     rw [hAcard, hWcard] at hcard
     have hlt : p < p ^ 2 := by nlinarith [hp.one_lt]
     omega
-  obtain ⟨w₂, -, hw₂⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hAne)
+  obtain ⟨w₂, -, hw₂⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hAne)
   have hw₂p : w₂ ^ p = 1 := hWexp w₂
   have hw₂ne : w₂ ≠ 1 := by
     intro h
@@ -386,7 +390,7 @@ theorem card_normalizer_dvd {p : ℕ} [Fact p.Prime] {X : Type*} [Group X] [Fini
   let Inn : Subgroup (MulAut ↥R) := (MulAut.conj : ↥R →* MulAut ↥R).range
   have hInncard : Nat.card Inn = p ^ 2 := by
     have h := Subgroup.index_ker (MulAut.conj : ↥R →* MulAut ↥R)
-    have hker := CFSG.GroupTheory.ker_conj_eq_center (G := ↥R)
+    have hker := Section8.ker_conj (X := ↥R)
     have hmul := Subgroup.card_mul_index (MulAut.conj : ↥R →* MulAut ↥R).ker
     rw [hker, hZRcard, hR, show p ^ 3 = p * p ^ 2 from by ring] at hmul
     have hidx : (MulAut.conj : ↥R →* MulAut ↥R).ker.index = p ^ 2 := by

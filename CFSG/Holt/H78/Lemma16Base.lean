@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Holt.H78.Lemma16Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,9 +46,6 @@ def eps (a : ZMod 2) : ℤ := if a = 0 then 1 else -1
 
 theorem eps_add (a b : ZMod 2) : eps (a + b) = eps a * eps b := by
   fin_cases a <;> fin_cases b <;> rfl
-
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a; decide
 
 theorem eps_mul_self (a : ZMod 2) : eps a * eps a = 1 := by
   fin_cases a <;> rfl
@@ -196,7 +194,7 @@ theorem sum_eps_bR [Fintype A] (z : A) :
       by_contra hne
       push Not at hne
       refine hz ⟨z.2, fun x hx => tauR_eq_zero_iff.1 ?_⟩
-      exact (zmod_two_cases (bR R x z)).resolve_right (hne ⟨x, hx⟩)
+      exact (zmod2_cases (bR R x z)).resolve_right (hne ⟨x, hx⟩)
     have hsum : ∑ x : A, eps (bR R x z) = ∑ x : A, eps (bR R (x₀ * x : A) z) :=
       (Fintype.sum_equiv (Equiv.mulLeft x₀) _ _ (fun _ => rfl)).symm
     have hneg : ∑ x : A, eps (bR R (x₀ * x : A) z) = -∑ x : A, eps (bR R x z) := by
@@ -306,7 +304,7 @@ theorem sq_mem_of_two [Finite S] : ∀ a ∈ A, a ^ 2 ∈ R := by
       simp [hq]
     rw [Finset.card_eq_zero.1 hb0] at hmem
     simp at hmem
-  exact tauR_eq_zero_iff.1 ((zmod_two_cases _).resolve_right hq)
+  exact tauR_eq_zero_iff.1 ((zmod2_cases _).resolve_right hq)
 
 omit h2 in
 theorem inf_eq_of_sq_mem (hsqR : ∀ a ∈ A, a ^ 2 ∈ R) : (autComm φ A ⊔ R) ⊓ T = R := by

@@ -26,6 +26,7 @@ public import CFSG.RankThree.GroupTheory.SteinbergCEPrimeDimScalarCentralizer
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientRep
 public import CFSG.Walter.W67.Section5.Lemma57
 public import Certificates.Certificate5007
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -134,7 +135,7 @@ theorem map_eq_derived {K : Subgroup G} {e : G} (heK : e ∈ K) (he2 : orderOf e
       rw [map_zpow]
       exact (Commute.zpow_left hcy k).eq
     obtain ⟨g, hgψ, hgc⟩ := B1.centralizer_quotient_of_pGroup N hNodd
-      (B1.isPGroup_two_zpowers_of_orderOf hordK) hy'
+      (isPGroup_zpowers_of_orderOf_two hordK) hy'
     have hge : eK * g = g * eK := hgc _ (mem_zpowers _)
     have hgW : (g : G) ∈ W := ⟨g.2, Subgroup.mem_centralizer_singleton_iff.2
       (congrArg Subtype.val hge).symm⟩

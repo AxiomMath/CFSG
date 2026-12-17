@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecANat2
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -35,7 +36,7 @@ theorem conjV_mem_pCore_of_mem_pCoreOf {V X : Subgroup G}
     Subgroup.Normal.map CFSG.pCore_normal _ (autOnHom'_surjective V X hX)
   have hp : IsPGroup 2 ↥((CFSG.pCore 2 ↥X).map (autOnHom' V X hX)) :=
     (CFSG.pCore_isPGroup (p := 2) (G := ↥X)).map _
-  have hle := (CFSG.LieType.BorelTits.le_pCore 2 hn hp).trans_eq (open_pCore_eq 2 _)
+  have hle := (CFSG.LieType.BorelTits.le_pCore 2 hn hp).trans_eq (Open.pCore_eq_pCore 2 _)
   exact hle ⟨k, hk', rfl⟩
 
 theorem exists_mem_pCoreOf_of_mem_pCore {V X : Subgroup G}

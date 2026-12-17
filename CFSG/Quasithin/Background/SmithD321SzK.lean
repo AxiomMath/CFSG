@@ -7,6 +7,11 @@ public import CFSG.Quasithin.Background.SmithD36TSec
 public import CFSG.Quasithin.Background.SmithD37ClsSz
 public import CFSG.Quasithin.Background.SmithD321Fac
 public import CFSG.Quasithin.Background.SmithD321Three
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -27,37 +32,10 @@ theorem odd_of_isSz {X : Type} [Group X] {n : ℕ} (h : IsSz n X) : Odd n ∧ 3 
   obtain ⟨-, a, ha, K, _, _, rfl, -, -⟩ := h
   exact ⟨⟨a, rfl⟩, by omega⟩
 
-theorem five_dvd_card_of_isSz {X : Type} [Group X] {n : ℕ}
-    (h : IsSz n X) : 5 ∣ Nat.card X := by
-  obtain ⟨⟨a, rfl⟩, -⟩ := odd_of_isSz h
-  rw [card_of_isSz h]
-  apply Dvd.dvd.mul_left
-  have h16 : (16 : ℕ) ^ a % 5 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have e : ((2 : ℕ) ^ (2 * a + 1)) ^ 2 = 4 * 16 ^ a := by
-    rw [← pow_mul, show (2 * a + 1) * 2 = 2 + 4 * a by ring, pow_add, pow_mul]
-    norm_num
-  rw [e]
-  omega
-
 theorem dvd_card_of_isSz {X : Type} [Group X] {n : ℕ}
     (h : IsSz n X) {p : ℕ} (hp : p ∣ 2 ^ n - 1) : p ∣ Nat.card X := by
   rw [card_of_isSz h]
   exact (hp.mul_left _).mul_right _
-
-theorem exists_prime_dvd_two_pow_sub_one {n : ℕ} (hn : 2 ≤ n) :
-    ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ∣ 2 ^ n - 1 := by
-  have h4 : 4 ≤ 2 ^ n := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd (show 2 ^ n - 1 ≠ 1 by omega)
-  refine ⟨p, hp, ?_, hpd⟩
-  rintro rfl
-  have hodd : Odd (2 ^ n - 1) := by
-    rw [Nat.odd_sub (by omega)]
-    simp [Nat.even_pow, show n ≠ 0 by omega]
-  exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 hpd)
 
 end Arith
 
@@ -87,7 +65,7 @@ theorem exists_pow_five_of_binaryNaturalSL45 {V : Type} [CommGroup V] {L : Subgr
     {n : ℕ} (hn : n = 4 ∨ n = 5) (h : BinaryNaturalSL L ⊤ ⊥ n 1) :
     ∃ y ∈ L, y ^ 5 = 1 ∧ y ≠ 1 := by
   obtain ⟨K, _, _, hK, e, -⟩ := exists_equiv_of_binaryNaturalSL h
-  have := charP_two_of_card hK
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨ι, hι⟩ := exists_hom_statedSL n K
   obtain ⟨g, hg5, hg1⟩ := exists_five_GL45 hn
   refine ⟨(e (ι g) : MulAut V), (e (ι g)).2, ?_, ?_⟩
@@ -318,7 +296,7 @@ theorem exists_irr_half [Finite Γ] (hQ : ∀ q : Q, q ^ 2 = 1)
           rk ↥(stabIn A J) - rk ↥(stabIn A J ⊓ fixingSubgroup Γ (J : Set Q))) ∧
       (2 * nB (stabIn A J) J =
           rk ↥(stabIn A J) - rk ↥(stabIn A J ⊓ fixingSubgroup Γ (J : Set Q)) → J = Y) := by
-  have hAN : A ≤ Subgroup.normalizer (K : Set Γ) := fun x hx => mem_normalizer_of_conj hAK hx
+  have hAN : A ≤ Subgroup.normalizer (K : Set Γ) := fun x hx => altMod_mem_normalizer_of_conj_mem hAK hx
   have hNA := normalizes_of_conj (Q := Q) hAK
   have hAp : IsPGroup 2 ↥A := fun x => ⟨1, Subtype.ext (by simpa using hA2 x x.2)⟩
   have hYK : XMod.IsInv ↥K Y := fun k y hy => hY.1 ⟨k, le_sup_left (α := Subgroup Γ) k.2⟩ y hy
@@ -492,7 +470,7 @@ theorem rkIdx_fixV_autSec_add_le {A : Subgroup (MulAut Q)} {X U : Subgroup Q} (h
     tauto
   have hrkmap : ∀ (K : Subgroup ↥X), rk ↥(K.map ρ) + rk ↥(K ⊓ ρ.ker) = rk ↥K := by
     intro K
-    have h1 := B1More.card_map_mul_card_inf_ker K ρ
+    have h1 := S143.card_map_mul_card_inf_ker_of_hom K ρ
     unfold rk
     simp only [Nat.padicValNat_def]
     rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
@@ -590,18 +568,6 @@ private theorem smul_mem_closureIn {H : Subgroup (MulAut Q)} {S : Subgroup Q} :
   rw [closureIn, Subgroup.mem_sInf] at hw ⊢
   exact fun T hT => hT.2 g hg w (hw T hT)
 
-private theorem commute_sup {K A : Subgroup (MulAut Q)} {φ : MulAut Q}
-    (hK : ∀ k ∈ K, φ * k = k * φ) (hA : ∀ a ∈ A, φ * a = a * φ) :
-    ∀ g ∈ K ⊔ A, φ * g = g * φ := by
-  have h : K ⊔ A ≤ Subgroup.centralizer {φ} := by
-    refine sup_le (fun k hk => ?_) (fun a ha => ?_)
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact (hK k hk).symm
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact (hA a ha).symm
-  intro g hg
-  exact (Subgroup.mem_centralizer_singleton_iff.1 (h hg)).symm
-
 private theorem map_closureIn {H : Subgroup (MulAut Q)} {S : Subgroup Q} {ψ : MulAut Q}
     (hψ : ∀ g ∈ H, ψ * g = g * ψ) (hS : ∀ w ∈ S, ψ w ∈ S) :
     ∀ w ∈ closureIn H S, ψ w ∈ closureIn H S := by
@@ -631,15 +597,6 @@ section LemmaG
 
 variable {Q : Type} [CommGroup Q] [Finite Q]
 
-omit [Finite Q] in
-private theorem smul_mem_sup' {H : Subgroup (MulAut Q)} {T U : Subgroup Q}
-    (hT : ∀ g ∈ H, ∀ w ∈ T, g w ∈ T) (hU : ∀ g ∈ H, ∀ w ∈ U, g w ∈ U) :
-    ∀ g ∈ H, ∀ w ∈ T ⊔ U, g w ∈ T ⊔ U := by
-  intro g hg w hw
-  obtain ⟨y, hy, u, hu, rfl⟩ := Subgroup.mem_sup.1 hw
-  rw [map_mul]
-  exact Subgroup.mul_mem_sup (hT g hg y hy) (hU g hg u hu)
-
 private theorem not_commSub_le_inf {K A : Subgroup (MulAut Q)} (hK : CFSG.IsQuasisimple ↥K)
     (hAN : A ≤ Subgroup.normalizer (K : Set (MulAut Q))) (hA1 : A ≠ ⊥)
     (hAf : A ⊓ Subgroup.centralizer (K : Set (MulAut Q)) = ⊥) :
@@ -663,11 +620,11 @@ private theorem not_commSub_le_inf {K A : Subgroup (MulAut Q)} (hK : CFSG.IsQuas
     rw [Subgroup.mem_bot, mul_inv_eq_one] at this
     exact this
   have hHbot : H ≤ stabSub (⊥ : Subgroup Q) :=
-    B1.le_stabSub_of_invariant fun g _ w hw => by
+    le_stabSub_of_forall fun g _ w hw => by
       rw [Subgroup.mem_bot] at hw ⊢
       rw [hw, map_one]
   have hHtop : H ≤ stabSub (⊤ : Subgroup Q) :=
-    B1.le_stabSub_of_invariant fun _ _ _ _ => trivial
+    le_stabSub_of_forall fun _ _ _ _ => trivial
   obtain ⟨U, X, -, hUX, -, hHU, hHX, hKXU, hirr⟩ :=
     SmithD310U.exists_chief_section_le hKperf bot_le hHbot hHtop hKnt
   have hKX : K ≤ stabSub X := le_sup_left.trans hHX
@@ -702,7 +659,7 @@ private theorem not_commSub_le_inf {K A : Subgroup (MulAut Q)} (hK : CFSG.IsQuas
     fun hT hT' g hg w hw => ⟨hT g hg w hw.1, hT' g hg w hw.2⟩
   have hNX : (N ⊓ X) ⊔ U = X := by
     rcases hirr ((N ⊓ X) ⊔ U)
-        (B1.le_stabSub_of_invariant (smul_mem_sup' (hinf hNinv hXinv) hUinv)) le_sup_right
+        (le_stabSub_of_forall (s16h_e3_l3_sup_inv (hinf hNinv hXinv) hUinv)) le_sup_right
         (sup_le inf_le_right hUX) with h | h
     · exfalso
       apply hxU
@@ -713,7 +670,7 @@ private theorem not_commSub_le_inf {K A : Subgroup (MulAut Q)} (hK : CFSG.IsQuas
     · exact h
   have hDX : D ⊓ X ≤ U := by
     rcases hirr ((D ⊓ X) ⊔ U)
-        (B1.le_stabSub_of_invariant (smul_mem_sup' (hinf hDinv hXinv) hUinv)) le_sup_right
+        (le_stabSub_of_forall (s16h_e3_l3_sup_inv (hinf hDinv hXinv) hUinv)) le_sup_right
         (sup_le inf_le_right hUX) with h | h
     · rw [← h]
       exact le_sup_left
@@ -754,7 +711,7 @@ theorem false_of_two_mul_rkIdx_le (hA21 : AsA21SQTKSection) (hB42 : AsB42)
   classical
   set H := K ⊔ A with hHdef
   have hAN : A ≤ Subgroup.normalizer (K : Set (MulAut Q)) :=
-    fun a ha => mem_normalizer_of_conj hAK ha
+    fun a ha => altMod_mem_normalizer_of_conj_mem hAK ha
   have hKperf : ⁅K, K⁆ = K := by
     have : Group.IsPerfect ↥K := hK.1
     exact Subgroup.commutator_eq_self
@@ -764,8 +721,8 @@ theorem false_of_two_mul_rkIdx_le (hA21 : AsA21SQTKSection) (hB42 : AsB42)
   have hDinv : ∀ g ∈ H, ∀ w ∈ D, g w ∈ D := smul_mem_coreIn
   obtain ⟨U, X, hNDU, hUX, hXN, hHU, hHX, hKXU, hirr⟩ :=
     SmithD310U.exists_chief_section_le hKperf inf_le_left
-      (B1.le_stabSub_of_invariant fun g hg w hw => ⟨hNinv g hg w hw.1, hDinv g hg w hw.2⟩)
-      (B1.le_stabSub_of_invariant hNinv) (not_commSub_le_inf hK hAN hA1 hAf)
+      (le_stabSub_of_forall fun g hg w hw => ⟨hNinv g hg w hw.1, hDinv g hg w hw.2⟩)
+      (le_stabSub_of_forall hNinv) (not_commSub_le_inf hK hAN hA1 hAf)
   have hKH : K ≤ H := le_sup_left
   have hAH : A ≤ H := le_sup_right
   have hKX : K ≤ stabSub X := hKH.trans hHX
@@ -814,7 +771,7 @@ theorem false_of_two_mul_rkIdx_le (hA21 : AsA21SQTKSection) (hB42 : AsB42)
   have htop : K' ⊔ A' = ⊤ := by
     rw [hK', hA', ← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
   have hirrS : XMod.IsIrrSec ↥(autSec H X U) (⊥ : Subgroup (Sec X U)) ⊤ :=
-    B5.isIrrSec_autSec hUX' (fun J hJ hUJ hJX => hirr J (B1.le_stabSub_of_invariant hJ) hUJ hJX)
+    B5.isIrrSec_autSec hUX' (fun J hJ hUJ hJX => hirr J (le_stabSub_of_forall hJ) hUJ hJX)
       hHX hHU
   have hirrT : XMod.IsIrr ↥(autSec H X U) (⊤ : Subgroup (Sec X U)) :=
     ⟨XMod.isInv_top, hirrS.1, fun J hJ _ _ => hirrS.2 J hJ bot_le le_top⟩
@@ -865,7 +822,7 @@ theorem false_of_two_mul_rkIdx_le (hA21 : AsA21SQTKSection) (hB42 : AsB42)
         exact ⟨a, a.2, rfl⟩
       exact hq.2 ⟨φs a, hmem⟩
   have hnB : nB A' (⊤ : Subgroup (Sec X U)) = rkIdx (fixV (autSec A X U)) := by
-    rw [← SmithD310U.nB_top_eq_rkIdx]
+    rw [← SmithD391.nB_top_eq_rkIdx]
     unfold nB
     rw [hfixeq]
   have hrkA' : rk ↥A' = rk ↥A := by
@@ -969,7 +926,7 @@ theorem false_of_two_mul_rkIdx_le (hA21 : AsA21SQTKSection) (hB42 : AsB42)
     have hpres : ∀ ψ : MulAut Q, (∀ k ∈ K, ψ * k = k * ψ) → (∀ a ∈ A, ψ * a = a * ψ) →
         (∀ w ∈ N, ψ w ∈ N) ∧ (∀ w ∈ D, ψ w ∈ D) := by
       intro ψ hψK hψA
-      have hψH := commute_sup hψK hψA
+      have hψH := s16h_e3_comm_sup_of hψK hψA
       have hcA : ∀ a ∈ A, ∀ w : Q, ψ (a w) = a (ψ w) := fun a ha w => by
         rw [← MulAut.mul_apply, hψA a ha, MulAut.mul_apply]
       refine ⟨map_closureIn hψH fun w hw => ?_, map_coreIn hψH fun w hw a ha => ?_⟩
@@ -988,15 +945,15 @@ theorem false_of_two_mul_rkIdx_le (hA21 : AsA21SQTKSection) (hB42 : AsB42)
     obtain ⟨hφN', hφD'⟩ := hpres φ⁻¹ hinvK hinvA
     have hφX : φ ∈ stabSub X := by
       rw [hXeq]
-      exact mem_stabSub_of_inv hφN hφN'
+      exact LocalAnalysis.RankThreeUC.mem_stabSub_of_inv hφN hφN'
     have hφU : φ ∈ stabSub U := by
       rw [hUeq]
-      exact mem_stabSub_of_inv (fun w hw => ⟨hφN w hw.1, hφD w hw.2⟩)
+      exact LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (fun w hw => ⟨hφN w hw.1, hφD w hw.2⟩)
         (fun w hw => ⟨hφN' w hw.1, hφD' w hw.2⟩)
     have hzX : Subgroup.zpowers φ ≤ stabSub X := (Subgroup.zpowers_le).2 hφX
     have hzU : Subgroup.zpowers φ ≤ stabSub U := (Subgroup.zpowers_le).2 hφU
     set φb := B5.secHom (Subgroup.zpowers φ) hzX hzU ⟨φ, Subgroup.mem_zpowers φ⟩ with hφb
-    have hφH := commute_sup hφK hφA
+    have hφH := s16h_e3_comm_sup_of hφK hφA
     have hφbH : ∀ h : ↥H, φb * φs h = φs h * φb := by
       intro h
       refine MulEquiv.ext fun q => ?_
@@ -1112,7 +1069,7 @@ theorem exists_mult_pi [Finite I] [IsSimpleModule R I] {d : ℕ}
   have crd_smul : ∀ (a : D) (v : I), crdE (a v) = fun i => a * crdE v i := fun a v => by
     funext i
     simp only [hcrdE, Equiv.trans_apply, LinearEquiv.coe_toEquiv, Finsupp.equivFunOnFinite_apply]
-    rw [← Module.End.smul_def, b.repr.map_smul, Finsupp.smul_apply, smul_eq_mul]
+    rw [← Module.End.smul_def, b.repr.map_smul, smul_apply, smul_eq_mul]
   have crd_zero : crdE 0 = 0 := by
     funext i
     simp [hcrdE]
@@ -1615,58 +1572,6 @@ section Helpers
 
 variable {A : Type*} [Group A] {Q : Type*} [CommGroup Q] [MulDistribMulAction A Q]
 
-private theorem le_of_forall_isIrr_le {ι : Type*} {S : ι → Subgroup Q}
-    (hS : ∀ i, XMod.IsIrr A (S i))
-    {X F : Subgroup Q} (hX : XMod.IsInv A X) (hXS : X ≤ ⨆ i, S i) (hF : XMod.IsInv A F)
-    (h : ∀ J ≤ X, XMod.IsIrr A J → J ≤ F) : X ≤ F := by
-  classical
-  have hinv : ∀ i, XMod.IsInv A (S i) := fun i => (hS i).1
-  set m : Submodule ↥(XMod.opRing A Q) (Additive Q) := ⨆ i, XMod.toSubmod (hinv i) with hm
-  have : IsSemisimpleModule ↥(XMod.opRing A Q) ↥m := by
-    have h1 := isSemisimpleModule_biSup_of_isSemisimpleModule_submodule
-      (s := Set.univ) (p := fun i => XMod.toSubmod (hinv i)) (fun i _ => by
-        have := (XMod.isIrr_iff (hinv i)).1 (hS i)
-        infer_instance)
-    have h2 : (⨆ i ∈ Set.univ, XMod.toSubmod (hinv i)) = m := by
-      rw [hm]
-      exact iSup_congr fun i => iSup_pos (Set.mem_univ i)
-    rw [h2] at h1
-    exact h1
-  have hXm : XMod.toSubmod hX ≤ m := by
-    rw [hm, ← XMod.toSubmod_iSup hinv]
-    exact XMod.toSubmod_le_iff.2 hXS
-  set N := (XMod.toSubmod hX).comap m.subtype with hN
-  have key : N ≤ (XMod.toSubmod hF).comap m.subtype := by
-    rw [← IsSemisimpleModule.sSup_simples_le N]
-    refine sSup_le ?_
-    rintro n ⟨hns, hnN⟩
-    set s := n.map m.subtype with hs
-    have hss : IsSimpleModule ↥(XMod.opRing A Q) ↥s :=
-      IsSimpleModule.congr (M := ↥s) (N := ↥n)
-        (Submodule.equivMapOfInjective m.subtype m.injective_subtype n).symm
-    have hJinv := XMod.isInv_ofSubmod s
-    have hJs : XMod.toSubmod hJinv = s := Submodule.ext fun _ => Iff.rfl
-    have hJirr : XMod.IsIrr A (XMod.ofSubmod s) := (XMod.isIrr_iff hJinv).2 (by rw [hJs]; exact hss)
-    have hJX : XMod.ofSubmod s ≤ X := by
-      intro q hq
-      have hq' : Additive.ofMul q ∈ s := hq
-      obtain ⟨y, hy, hyq⟩ := Submodule.mem_map.1 hq'
-      have h1 : y ∈ N := hnN hy
-      rw [hN, Submodule.mem_comap] at h1
-      have h2 : Additive.ofMul q ∈ XMod.toSubmod hX := by rw [← hyq]; exact h1
-      exact h2
-    have hJF := h _ hJX hJirr
-    intro y hy
-    rw [Submodule.mem_comap]
-    have h3 : m.subtype y ∈ s := Submodule.mem_map_of_mem hy
-    exact hJF h3
-  intro x hx
-  have hxm : Additive.ofMul x ∈ m := hXm hx
-  have h4 : (⟨Additive.ofMul x, hxm⟩ : ↥m) ∈ N := by
-    rw [hN, Submodule.mem_comap]
-    exact hx
-  exact key h4
-
 end Helpers
 
 section Helpers2
@@ -1733,12 +1638,6 @@ theorem commute_of_comm_fix {K : Subgroup Γ} (hK : CFSG.IsQuasisimple ↥K) {S 
     exact K.mul_mem (haK l hl) (K.inv_mem hl)
   · exact (mem_fixingSubgroup_iff Γ).2 (hfix l hl)
 
-private theorem isQuotientOfSQTKTC_of_surjective {X Y : Type*} [Group X] [Group Y]
-    (hX : IsQuotientOfSQTKTC X) (f : X →* Y) (hf : Function.Surjective f) :
-    IsQuotientOfSQTKTC Y := by
-  obtain ⟨S, _, _, h1, h2, φ, hφ⟩ := hX
-  exact ⟨S, inferInstance, inferInstance, h1, h2, f.comp φ, hf.comp hφ⟩
-
 end Helpers2
 
 namespace D321Sit
@@ -1768,7 +1667,7 @@ theorem cls2F_sec
   have hQs := d36t_qsec hL38 hN
   have hexp : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (by simp [hS.exp])
   have hb4 := hQs.b4Hyp hexp (d36t_sqtk hA21 hN)
-  have hexpS := sec_sq_eq_one_d36t hexp (⊤ : Subgroup ↥V) C₀
+  have hexpS := CGT.PushingUpLit.BHS.sec_sq_eq_one' hexp (⊤ : Subgroup ↥V) C₀
   have hq : qhatOf (autSec (autSub (Mp ⊔ T) V) ⊤ C₀) ≤ ((2 : ℚ) : WithTop ℚ) :=
     (hQs.qhatOf_autSec_le hexp).trans hqV
   obtain ⟨E, hEA2, hEc, hEr⟩ := kq_le_iff.1 hq
@@ -1972,7 +1871,7 @@ theorem le_centralizer_of_quasi
   have hKS₀ : ∃ k, ∃ hk : k ∈ K₀, ∃ q ∈ S₀, (⟨k, hKM hk⟩ : ↥M) • q ≠ q := by
     by_contra h
     push Not at h
-    apply not_isPGroup_two_of_isQuasisimple hKq
+    apply Vol2.Ch10.A312A.not_isPGroup_two_of_quasisimple hKq
     intro x
     obtain ⟨a, m, hm, hord⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
     have hxa : (x : MulAut W) ^ (2 ^ a) ∈ K₀ := K₀.pow_mem x.2 _
@@ -2004,7 +1903,7 @@ theorem le_centralizer_of_quasi
       refine SmithD310U.isInv_fixed_of_comm fun e he l hl => ?_
       obtain ⟨z, rfl⟩ := Subgroup.mem_zpowers_iff.1 he
       exact (Commute.zpow_left (hKc' kM hk l hl).symm z)
-    have hle := le_of_forall_isIrr_le hirrg hS₀inv (by rw [hS.gen]; exact le_top) hFinv
+    have hle := SmithD39Two.le_of_forall_isIrr_le hirrg hS₀inv (by rw [hS.gen]; exact le_top) hFinv
       (fun J' hJ' hJ'irr p hp => SmithD39Two.mem_fixed_zpowers_iff.2 (h J' hJ' hJ'irr k hk p hp))
     exact hkq (SmithD39Two.mem_fixed_zpowers_iff.1 (hle hq))
   obtain ⟨hJend, hJcard⟩ := hS.card_end_of_isIrr hA21 hL38 hlt hVt hqV hSz hJ
@@ -2152,7 +2051,7 @@ theorem le_centralizer_of_quasi
       (range_resJ_mono fun x hx => Subgroup.mem_subgroupOf.2
         ((le_sup_right : A ≤ K₀ ⊔ A) (Subgroup.mem_subgroupOf.1 hx)))
   have hH : IsQuotientOfSQTKTC ↥(ρK.range ⊔ ρA.range) :=
-    SmithD39Two.isQuotientOfSQTKTC_of_le hrangeH hKAle
+    SmithD310U.isQuotientOfSQTKTC_of_le hrangeH hKAle
   have hKbar : CFSG.IsQuasisimple ↥ρK.range := by
     refine CFSG.LieType.CurtisTits.isQuasisimple_of_surjective hK'q ρK.rangeRestrict_surjective ?_
     obtain ⟨k, hk, s, hs, hks⟩ := hntS
@@ -2232,7 +2131,7 @@ theorem le_centralizer_of_quasi
       have := congrArg (fun x : ↥(K₀.subgroupOf M) => ((x : ↥M) : MulAut W)) hg
       simpa using this
     exact Subtype.ext (Subtype.ext (hS.eq_one_of_pow_prime_pow hp hp2 hpL h1 h2))
-  have h5 := hpK 5 Nat.prime_five (by norm_num) (five_dvd_card_of_isSz hSz)
+  have h5 := hpK 5 Nat.prime_five (by norm_num) (Stellmacher.CD.L3YC.L32.five_dvd_card_of_isSz hSz)
   refine false_of_two_mul_rkIdx_le hA21 hB42 hQS hH hKbar hAKbar hAebar hA1bar hAfbar hr h5 ?_
   intro heq
   have hB₁0 : B₁ = ⊥ := by
@@ -2242,7 +2141,7 @@ theorem le_centralizer_of_quasi
     omega
   have hSX : S = X₁ := by rw [hSdef, hS₀top hB₁0, inf_top_eq]
   obtain ⟨-, hn3⟩ := odd_of_isSz hSz
-  obtain ⟨p, hp, hp2, hpd⟩ := exists_prime_dvd_two_pow_sub_one (show 2 ≤ n by omega)
+  obtain ⟨p, hp, hp2, hpd⟩ := exists_odd_prime_dvd_two_pow_sub_one (show 2 ≤ n by omega)
   have hpD : p ∣ Nat.card (Module.End ↥(XMod.opRing ↥(Mp.subgroupOf M)
       (W ⧸ modFix Mp (⊤ : Subgroup W))) ↥(XMod.toSubmod hJ.1)) - 1 := by
     rw [hJend]

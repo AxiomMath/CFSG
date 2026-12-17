@@ -16,7 +16,7 @@ variable {G : Type} [Group G] [Finite G] {X P Z : Subgroup G}
 omit [Finite G] in
 theorem relIndex_core_eq_sixty (e : OTwoQuot X ≃* ↥(alternatingGroup (Fin 5))) :
     (pCoreOf 2 X).relIndex X = 60 := by
-  rw [relIndex_core_eq_card, Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card,
+  rw [C1Pack153.relIndex_pCoreOf_eq_card_quot, Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card,
     card_alternatingGroup]
   simp [Nat.factorial]
 

@@ -2,7 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4Lines
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4F48Rigid
-public import Certificates.Certificate4236
+import Certificates.Kernel.S63K.F4236
+import Certificates.Kernel.S63K.IBind
 
 public section
 
@@ -39,7 +40,7 @@ theorem f48WordVal_d4GenG (w : List ℕ) : f48WordVal d4GenG w = d4Word w := by
   | cons l w ih => simp only [f48WordVal, d4Word, List.map_cons, List.prod_cons] at ih ⊢; rw [ih]
 
 theorem d4_nn : d4Word f48NWord * d4Word f48NWord = 1 := by
-  have := (gens_hyp 3 (by rw [d4Gens_size']; decide)).2
+  have := (gens_hyp 3 (by rw [CertificateChecks.KernelS63.ID.gens_size]; decide)).2
   simpa [f48NWord, d4Word] using this
 
 end Setting
@@ -48,15 +49,15 @@ section Rigid
 
 
 theorem d4_fixed_point {w : Fin 819} (hw : ∀ x ∈ d4B, act x w = w) : w = pt0 :=
-  hex_fixed_point hexAct_D4 Certificates.certificate4236.1 d4GenG d4_gen_rep hw
+  hex_fixed_point hexAct_D4 CertificateChecks.KernelS63.F4236.c4236.1 d4GenG d4_gen_rep hw
 
 theorem d4_nH : d4Word f48NWord ∈ d4H := by
   rw [← f48WordVal_d4GenG]
-  exact hex_n_mem hexAct_D4 Certificates.certificate4236.1 d4GenG d4_gen_rep
+  exact hex_n_mem hexAct_D4 CertificateChecks.KernelS63.F4236.c4236.1 d4GenG d4_gen_rep
 
 theorem d4_qN : d4Word f48QWord ∈ d4N := by
   rw [← f48WordVal_d4GenG]
-  exact hex_q_mem hexAct_D4 Certificates.certificate4236.1 d4GenG d4_gen_rep
+  exact hex_q_mem hexAct_D4 CertificateChecks.KernelS63.F4236.c4236.1 d4GenG d4_gen_rep
 
 theorem d4_rigid (π : ↥d4H →* Equiv.Perm (Fin 819))
     (hB : ∀ (x : D) (hx : x ∈ d4H), x ∈ d4N → π ⟨x, hx⟩ = act x)
@@ -76,7 +77,7 @@ theorem d4_rigid (π : ↥d4H →* Equiv.Perm (Fin 819))
   have hnn : f48WordVal d4GenG f48NWord * f48WordVal d4GenG f48NWord = 1 := by
     rw [f48WordVal_d4GenG]
     exact d4_nn
-  exact hex_rigid_words hexAct_D4 Certificates.certificate4236.1 d4GenG d4_gen_rep π hB
+  exact hex_rigid_words hexAct_D4 CertificateChecks.KernelS63.F4236.c4236.1 d4GenG d4_gen_rep π hB
     hNear hnH hnn hX' d4_hlines y
 
 end Rigid

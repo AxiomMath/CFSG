@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec4SwapCtx
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -142,7 +143,7 @@ theorem Ctx.exists_c_of_swap_omega (h34 : Stroth34Statement) (hOm : OmegaMinusFo
     (N := Λ' ⊓ Subgroup.normalizer (Y : Set (Mbar M Q))) (D := Λ' ⊓ Yh)
     (A := Λ' ⊓ bar M Q (hc.CN (t : G))) inf_le_left (swap_card_eq_two_mul hΛ hcs hY hs hne)
     hDN inf_le_left hcover hne2
-  exact ⟨x, hxA.1, hx1, hxA.2, conjSubgroup_eq_self_iff.mpr hxN.2⟩
+  exact ⟨x, hxA.1, hx1, hxA.2, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hxN.2⟩
 
 theorem Ctx.false_of_swap_component (h34 : Stroth34Statement) (h310 : Stroth310Statement)
     (hCQ : ClassicalQuasisimpleStatement) (hO4 : ClassicalOrderFourStatement)
@@ -155,7 +156,7 @@ theorem Ctx.false_of_swap_component (h34 : Stroth34Statement) (h310 : Stroth310S
   have hΛ := hc.swapHyp hw hn hno
   have hc12 := swap_comm hY hne
   have hinf := swap_inf_eq_bot hcs hY hne
-  have hs1 : s ≠ 1 := fun h => hne (by rw [h, conjSubgroup_one_sec4])
+  have hs1 : s ≠ 1 := fun h => hne (by rw [h, endgC_conj_one])
   obtain ⟨t, htLB, htQ, htmk⟩ := hc.exists_lift_ne_one hs hs1
   have hYhs := swap_range_isSimpleGroup hcs hY hne
   have hYhnab := swap_range_nonabelian hcs hY hne
@@ -291,7 +292,7 @@ theorem stroth42_of_41ii (h34 : Stroth34Statement) (h310 : Stroth310Statement)
     exact (hCQ K (by rw [hK]; exact hq4)).1 2 le_rfl
   have hqSL : ∀ X : Subgroup (Mbar M Q), IsSLModel 2 (Nat.card Z) ↥X → CFSG.IsQuasisimple ↥X := by
     rintro X ⟨K, hF, hFin, hK, ⟨e⟩⟩
-    exact isQuasisimple_of_mulEquiv' e.symm (hSL2 K hK)
+    exact LocalCores.isQuasisimple_of_mulEquiv e.symm (hSL2 K hK)
   have hcs := hc.compSimple h34 h44 hw hn hno hgen
   have hnoComp : ∀ C : Subgroup (Mbar M Q), IsComponent C →
       ¬ IsSLModel 2 (Nat.card Z) ↥C := fun C hC hCSL =>
@@ -310,7 +311,7 @@ theorem stroth42_of_41ii (h34 : Stroth34Statement) (h310 : Stroth310Statement)
       component_le_of_not_centralizes hc.normal_bar_Lgen (hc.noComm h34 hw hn hno hgen) hC
     have hnorm : bar M Q (Lgen M (LB M Q B)) ≤ Subgroup.normalizer (C : Set (Mbar M Q)) :=
       hc.bar_Lgen_le_normalizer_of_forall fun g s hs =>
-        conjSubgroup_eq_self_iff.mp (hclaim _ (isComponent_conjSubgroup g hC) s hs)
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hclaim _ (isComponent_conjSubgroup g hC) s hs)
     exact ⟨hle, (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr hnorm, hC.1⟩
   have hno' : ¬ ∃ X : Subgroup (Mbar M Q), X ≤ bar M Q (Lgen M (LB M Q B)) ∧
       (X.subgroupOf (bar M Q (Lgen M (LB M Q B)))).Normal ∧ IsSLModel 2 (Nat.card Z) ↥X := by
@@ -326,7 +327,7 @@ theorem stroth42_of_41ii (h34 : Stroth34Statement) (h310 : Stroth310Statement)
   have hlayer : layer (Mbar M Q) = C₀ :=
     le_antisymm (sSup_le fun C hC => (huniq C C₀ hC hC₀).le)
       (CFSG.LocalCores.component_le_layer hC₀)
-  exact isQuasisimple_of_mulEquiv' (MulEquiv.subgroupCongr hlayer.symm) hC₀.1
+  exact LocalCores.isQuasisimple_of_mulEquiv (MulEquiv.subgroupCongr hlayer.symm) hC₀.1
 
 end Main
 

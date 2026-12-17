@@ -32,7 +32,7 @@ private theorem exists_mem_conj_eq_of_map_range_eq_xOf {H : Subgroup G} {H₁ : 
     ∃ (w : ↥(conjSubgroup y V)) (a : ↥H₁), (w : G) ≠ 1 ∧
       (Tim79a.xOf V H).subtype (χ a) = (w : G) := by
   have hVne : conjSubgroup y V ≠ ⊥ := fun hbot =>
-    h.toHyp.ne_bot (conjSubgroup_eq_bot_iff.mp hbot)
+    h.toHyp.ne_bot (LargeExtraspecial.S8.conjSubgroup_eq_bot_iff.mp hbot)
   obtain ⟨w, hw1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hVne
   have hw1' : (w : G) ≠ 1 := fun h1 => hw1 (Subtype.ext h1)
   have hwW : (w : G) ∈ Tim79a.xOf V H := conjSubgroup_le_xOf_of_mem hyH w.2
@@ -53,7 +53,7 @@ private theorem Sec45Shape.exists_mem_conjSubgroup_Pc_not_mem_kOf {H : Subgroup 
   obtain ⟨-, -, a, b, ha, hb, hne'⟩ :=
     RootHyp.imgK_map_sl2 h hS.Pc_le hS.le_pCore hS.hH hS.not_le ψ
   have hcard : Nat.card (imgK V H (conjSubgroup h₀ (Pc M V))) = 2 ^ (2 * l) := by
-    rw [← Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective, hb, card_conjSubgroup,
+    rw [← Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective, hb, Stroth80.natCard_conjSubgroup,
       card_utri, ← hl, Nat.card_eq_fintype_card]
   have hne : imgK V H (conjSubgroup h₀ (Pc M V)) ≠ ⊥ := by
     intro hbot
@@ -378,7 +378,7 @@ private theorem Sec45Shape.sup_kOf_commMemSubgroup_eq {H : Subgroup G} {c g x y 
     rw [hCcK]
     exact (imgK_mono (inf_le_right : Pc M V ⊓ kOf V H ≤ kOf V H)).trans (himgK ▸ bot_le)
   have hconjH₁ : conjSubgroup y H₁ = H₁ :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hy)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hy)
   have himgPy : imgK V H (conjSubgroup y (Pc M V)) ≤ imgK V H H₁ := by
     rw [imgK_conjSubgroup hyH hS.Pc_le]
     calc conjSubgroup (piK V H ⟨y, hyH⟩) (imgK V H (Pc M V))

@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallA8Model
 import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum
 import Mathlib.GroupTheory.Perm.Centralizer
 import Certificates.Kernel.Census.CatFacts.C2014K
+import Certificates.Kernel.Census.CatFacts.C2013
 
 public section
 
@@ -17,31 +18,21 @@ namespace CertificateChecks.KernelCatFacts
 open CFSG.ComponentClassification.CatFactsSmall CFSG.ComponentClassification.CatFactsSmall.A8
   CFSG.GH74.KGroups CFSG.Certificates.Kernel.PkEnum Equiv Equiv.Perm
 
-theorem cycleType_invS8 {s : Perm (Fin 8)} (hs : s * s = 1) :
-    s.cycleType = Multiset.replicate (s.support.card / 2) 2 := by
-  have h2 : s ^ 2 = 1 := by rw [sq]; exact hs
-  have h := cycleType_of_pow_prime_eq_one (p := 2) h2
-  have hsum := sum_cycleType s
-  rw [h, Multiset.sum_replicate, smul_eq_mul] at hsum
-  rw [h]
-  congr 1
-  omega
-
 theorem card_odd_inv8 {s : Perm (Fin 8)} (hs : s * s = 1) (hA : s ∉ alternatingGroup (Fin 8)) :
-    s.support.card = 2 ∨ s.support.card = 6 := by
-  have hc := cycleType_invS8 hs
+    s.supportFinset.card = 2 ∨ s.supportFinset.card = 6 := by
+  have hc := cycleType_inv8 hs
   have hsign : Perm.sign s = -1 := by
     rcases Int.units_eq_one_or (Perm.sign s) with h | h
     · exact absurd (mem_alternatingGroup.2 h) hA
     · exact h
   rw [sign_of_cycleType, hc, Multiset.sum_replicate, Multiset.card_replicate,
     smul_eq_mul] at hsign
-  have hle : s.support.card ≤ 8 := (Finset.card_le_univ _).trans (by simp)
-  have hev : s.support.card % 2 = 0 := by
+  have hle : s.supportFinset.card ≤ 8 := (Finset.card_le_univ _).trans (by simp)
+  have hev : s.supportFinset.card % 2 = 0 := by
     have h := congrArg Multiset.sum hc
     rw [sum_cycleType, Multiset.sum_replicate, smul_eq_mul] at h
     omega
-  obtain ⟨k, hk⟩ : ∃ k, s.support.card = 2 * k := ⟨s.support.card / 2, by omega⟩
+  obtain ⟨k, hk⟩ : ∃ k, s.supportFinset.card = 2 * k := ⟨s.supportFinset.card / 2, by omega⟩
   rw [hk, Nat.mul_div_cancel_left k two_pos] at hsign
   rw [hk]
   have hk4 : k ≤ 4 := by omega
@@ -52,11 +43,11 @@ theorem card_odd_inv8 {s : Perm (Fin 8)} (hs : s * s = 1) (hA : s ∉ alternatin
   · exact Or.inr rfl
   · exact absurd hsign (by decide)
 
-theorem not_comm_five8 {s x : Perm (Fin 8)} (hs : s * s = 1) (h6 : s.support.card = 6)
+theorem not_comm_five8 {s x : Perm (Fin 8)} (hs : s * s = 1) (h6 : s.supportFinset.card = 6)
     (hx5 : x ^ 5 = 1) (hx1 : x ≠ 1) : x * s ≠ s * x := by
   intro hxs
   have hmem : x ∈ Subgroup.centralizer {s} := Subgroup.mem_centralizer_singleton_iff.2 hxs
-  have hc : s.cycleType = Multiset.replicate 3 2 := by rw [cycleType_invS8 hs, h6]
+  have hc : s.cycleType = Multiset.replicate 3 2 := by rw [cycleType_inv8 hs, h6]
   have hcard : Nat.card (Subgroup.centralizer {s}) = 96 := by
     rw [nat_card_centralizer, hc, Fintype.card_fin]
     decide
@@ -75,7 +66,7 @@ theorem adm2014 : admCheck (elemsT QS8) QA8 five8 s8 admConj = true := by
     · refine Or.inl (Or.inl (Or.inr ?_))
       exact (mem_iff_sift QA8 QA8_ok s).1 (by rw [QA8_eq]; exact hA)
     · rcases card_odd_inv8 hs hA with h2 | h6
-      · obtain ⟨x, y, hxy, rfl⟩ := card_support_eq_two.1 h2
+      · obtain ⟨x, y, hxy, rfl⟩ := card_supportFinset_eq_two.1 h2
         exact Or.inl (Or.inr (admSwap2014K x y hxy))
       · refine Or.inr (List.all_eq_true.2 fun x hx => ?_)
         unfold five8 at hx
@@ -124,7 +115,7 @@ theorem card_cent_s8 :
     (Finset.univ.filter (fun g : Perm (Fin 8) => g * s8 = s8 * g)).card = 1440 := by
   have hss : s8 * s8 = 1 := by rw [s8_swap, swap_mul_self]
   have hc : s8.cycleType = Multiset.replicate 1 2 := by
-    rw [cycleType_invS8 hss, s8_swap, card_support_swap (by decide)]
+    rw [cycleType_inv8 hss, s8_swap, card_supportFinset_swap (by decide)]
   have h := nat_card_centralizer s8
   rw [hc, Fintype.card_fin] at h
   rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card,

@@ -15,16 +15,6 @@ section Helpers
 
 variable {G : Type} [Group G]
 
-theorem tl3_conjSub_eq_of_mem_normalizer {K : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (K : Set G)) : conjSub n K = K := by
-  ext x
-  rw [mem_conjSub_iff]
-  have := Subgroup.mem_normalizer_iff.mp (inv_mem hn) x
-  simpa using this.symm
-
-theorem tl3_natCard_conjSub (n : G) (K : Subgroup G) : Nat.card (conjSub n K) = Nat.card K :=
-  Subgroup.card_map_of_injective (MulAut.conj n).injective
-
 theorem tl3_not_isMulCommutative_conjSub {P : Subgroup G}
     (h : ∃ x ∈ P, ∃ y ∈ P, x * y ≠ y * x) (g : G) : ¬ IsMulCommutative ↥(conjSub g P) := by
   intro hc
@@ -141,7 +131,7 @@ theorem hypOmegaGen_of_datum {R : Subgroup G} (S : Sylow 2 R)
     have h1 := hP.conj g⁻¹
     have h2 := hQ.conj h⁻¹
     rw [conjSub_inv_conjSub] at h1 h2
-    rw [← tl3_natCard_conjSub g⁻¹ P, ← tl3_natCard_conjSub h⁻¹ Q]
+    rw [← NDB.NDBG.card_conjSub g⁻¹ P, ← NDB.NDBG.card_conjSub h⁻¹ Q]
     exact h1.natCard_eq h2
   · rintro _ ⟨g, rfl⟩ _ ⟨h, rfl⟩ hne
     dsimp only at hne ⊢
@@ -159,7 +149,7 @@ theorem hypOmegaGen_of_datum {R : Subgroup G} (S : Sylow 2 R)
           _ = h⁻¹ * (g * t * g⁻¹) * g := by rw [egh]
           _ = (h⁻¹ * g) * t := by group
       have hmem : h⁻¹ * g ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr hcomm.symm
-      have hfix := tl3_conjSub_eq_of_mem_normalizer (hCK0 hmem)
+      have hfix := RouteD.conjSub_eq_of_mem_normalizer (hCK0 hmem)
       apply hne
       calc conjSub g K0 = conjSub (h * (h⁻¹ * g)) K0 := by rw [mul_inv_cancel_left]
         _ = conjSub h (conjSub (h⁻¹ * g) K0) := conjSub_mul _ _ _

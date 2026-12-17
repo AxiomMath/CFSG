@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.ThirdLineAuxCore
 public import CFSG.RankThree.PartOne.KE6.Phi6Solvable
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.KummerExtension
 
 public noncomputable section
 
@@ -48,7 +50,7 @@ theorem twThirdLine_e6Six (K : Type) [Field K] [Finite K] (_hK3 : 3 ≤ Nat.card
   have hpq' : (p : ℤ) ∣ ((ℓ ^ f : ℕ) : ℤ) ^ 2 - ((ℓ ^ f : ℕ) : ℤ) + 1 := by
     rw [hK] at hpq
     exact hpq
-  obtain ⟨hpL, ⟨ζ, hζ⟩, hr⟩ := phi6_prime_setup hq0 hp hpq'
+  obtain ⟨hpL, ⟨ζ, hζ⟩, hr⟩ := tw6_prime_setup hq0 hp hpq'
   have hp7 : 7 ≤ p := (e6Six_data hp hp3 hpq).2.2.2.2.1
   have hordW : ¬ p ∣ Nat.card (WeylGroup Tag.E6) := by
     have : Fintype (WeylGroup Tag.E6) := Fintype.ofFinite _
@@ -134,10 +136,10 @@ theorem twThirdLine_e6Six (K : Type) [Field K] [Finite K] (_hK3 : 3 ≤ Nat.card
       exact torusRootKernel_rootDiagUnit b
     have hrootneg : ∀ α ∈ torusRootKernel h, -α ∈ torusRootKernel h := fun α hα => by
       rw [hkb] at hα ⊢
-      exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+      exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1, by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hα.2, inv_one]⟩
     have hNorm : torusGroup .E6 L ⊔ rootSpan .E6 L (torusRootKernel h) ≤
         Subgroup.normalizer (rootSpan .E6 L (torusRootKernel h) : Set (ModGL .E6 L)) :=
-      torusGroup_sup_rootSpan_le_normalizer fun α hα => hα.1
+      RankThree.PartOne.KE6.torusGroup_sup_rootSpan_le_normalizer' fun α hα => hα.1
     have finish : ∀ (S : Set (Fin Tag.E6.rank → ℤ)) (hS : ∀ α ∈ S, IsRoot Tag.E6 α)
         (hSn : ∀ α ∈ S, -α ∈ S) (hSeq : S = torusRootKernel h)
         (P : Subgroup (ModGL .E6 L)) (hPfin : Finite P)

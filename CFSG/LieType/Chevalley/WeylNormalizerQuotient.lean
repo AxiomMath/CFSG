@@ -45,11 +45,11 @@ theorem eq_of_smul_rootVec_eq
     (h : (c : R) • rootVec τ R β = (c' : R) • rootVec τ R γ) : β = γ := by
   by_contra hne
   have h1 := congrArg (fun v : RootModule τ R => v (Sum.inr ⟨β, hβ⟩)) h
-  simp only [rootVec_eq_single_of_isRoot hβ, rootVec_eq_single_of_isRoot hγ, Finsupp.smul_apply,
+  simp only [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hγ, smul_apply,
     Finsupp.single_eq_same, smul_eq_mul, mul_one] at h1
-  have hne' : (Sum.inr ⟨γ, hγ⟩ : Label τ) ≠ Sum.inr ⟨β, hβ⟩ := fun h => hne (by
+  have hne' : (Sum.inr ⟨β, hβ⟩ : Label τ) ≠ Sum.inr ⟨γ, hγ⟩ := fun h => hne (by
     injection h with h
-    exact (congrArg Subtype.val h).symm)
+    exact congrArg Subtype.val h)
   rw [Finsupp.single_apply, ite_eq_right hne', mul_zero] at h1
   exact c.ne_zero h1
 
@@ -274,3 +274,41 @@ theorem Weyl_normalizer_quotient
     exact MulEquiv.ext fun w => congrArg (fun f => f w) h1
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.Torality
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Pointwise
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem canonicalRep_mem_monomialSubgroup' (w : WeylGroup τ) :
+    canonicalRep (coxeterSystem τ) K w ∈ monomialSubgroup τ K := by
+  obtain ⟨ω, hω, rfl⟩ := (coxeterSystem τ).exists_isReduced w
+  rw [canonicalRep_wordProd hω]
+  exact Subgroup.list_prod_mem _ fun x hx => by
+    obtain ⟨i, -, rfl⟩ := List.mem_map.1 hx
+    exact weylElt_mem_monomialSubgroup i
+
+end CFSG.HardMathSupport.Timmesfeld.Torality
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.I102UniqAux
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem rho_surjective_and_ker :
+    Function.Surjective (weylQuotientHom Tag.F4 K) ∧
+      (weylQuotientHom Tag.F4 K).ker =
+        (torusGroup Tag.F4 K).subgroupOf (monomialSubgroup Tag.F4 K) := by
+  obtain ⟨-, ⟨ρ, hsurj, hmaps, -, -, hker⟩, -⟩ := Weyl_normalizer_quotient Tag.F4 K
+  have h : ρ = weylQuotientHom Tag.F4 K := by
+    ext g
+    exact (weylQuotientHom_eq (hmaps g)).symm
+  subst h
+  exact ⟨hsurj, hker⟩
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.I102UniqAux

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.RankTwoPermute
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.SylowSymSix
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,13 +35,6 @@ theorem perm_six_eq_alternating_of_index_two (K : Subgroup (Equiv.Perm (Fin 6)))
   rw [h] at h1
   rw [hA] at h2
   omega
-
-theorem set_mul_map_eq {A Γ : Type*} [Group A] [Group Γ] (ψ : A →* Γ) {T P : Subgroup A}
-    (h : (T : Set A) * P = (P : Set A) * T) :
-    ((T.map ψ : Subgroup Γ) : Set Γ) * (P.map ψ : Subgroup Γ) =
-      (P.map ψ : Subgroup Γ) * (T.map ψ : Subgroup Γ) := by
-  simp only [Subgroup.coe_map]
-  rw [← Set.image_mul, ← Set.image_mul, h]
 
 theorem sylow_permute_transport {Γ B : Type*} [Group Γ] [Group B] {Y S Z : Subgroup Γ}
     (hS : IsSylowTwoOf S Y) (f : ↥Y ≃* B)
@@ -76,7 +71,7 @@ theorem sylow_permute_transport {Γ B : Type*} [Group Γ] [Group B] {Y S Z : Sub
         refine ⟨f ⟨x, hSY hx⟩, ⟨⟨x, hSY hx⟩, hx, rfl⟩, ?_⟩
         simp [hψ]
     rw [← hSeq]
-    exact set_mul_map_eq ψ hP0eq |>.symm ▸ (set_mul_map_eq ψ hP0eq.symm).symm
+    exact GroupTheory.map_permutes_map ψ hP0eq |>.symm ▸ (GroupTheory.map_permutes_map ψ hP0eq.symm).symm
 
 theorem a6_case
     {N : Type} [Group N] [Finite N] (hs : IsSimpleGroup N) (hnc : ¬ IsMulCommutative N)

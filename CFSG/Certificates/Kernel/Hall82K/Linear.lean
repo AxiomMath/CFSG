@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Hall82K.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaStab
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -41,10 +42,6 @@ theorem bitN_mul (v j a : ℕ) : Nat.mul (bitN v j) a = if v.testBit j then a el
   rcases Nat.mod_two_eq_zero_or_one (v / 2 ^ j) with h0 | h1
   · simp [h0]
   · simp [h1]
-
-theorem ite_xor_eq (b : Bool) (acc a : ℕ) :
-    (if b then acc ^^^ a else acc) = acc ^^^ (if b then a else 0) := by
-  cases b <;> simp
 
 theorem apL_enc6 {a0 a1 a2 a3 a4 a5 : ℕ} (h0 : a0 < 64) (h1 : a1 < 64) (h2 : a2 < 64)
     (h3 : a3 < 64) (h4 : a4 < 64) (h5 : a5 < 64) (v : ℕ) :
@@ -121,5 +118,17 @@ theorem compL_codeL {f g : Fin 64 → Fin 64} (hf : ∀ v w, f (xorF v w) = xorF
   rw [hg, e0, e1, e2, e3, e4, e5, apL_codeL hf, apL_codeL hf, apL_codeL hf,
     apL_codeL hf, apL_codeL hf, apL_codeL hf]
   exact lorTree_eq_enc6 (f (g 1)).2 (f (g 2)).2 (f (g 4)).2 (f (g 8)).2 (f (g 16)).2
+
+end CFSG.KC.Hall82K
+
+end
+
+namespace CFSG.KC.Hall82K
+
+public theorem bitN_ite (m k : ℕ) : bitN m k = if m.testBit k = true then 1 else 0 := by
+  have h := bitN_mul m k 1
+  have e : Nat.mul (bitN m k) 1 = bitN m k := Nat.mul_one _
+  rw [e] at h
+  exact h
 
 end CFSG.KC.Hall82K

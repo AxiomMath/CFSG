@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointInvTwo
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.InvariantTwoWithin
 
 public section
 
@@ -63,7 +64,7 @@ theorem l28l45_exists_invariant_two_lift {J U : Subgroup G} (hU : IsPGroup 3 U)
   obtain ⟨W, -, hW⟩ := exists_invariantTwoMaximalWithin_containing U Ĉg ⊥ bot_le
     (IsPGroup.of_card (n := 0) (by simp)) hUbot
   have hWs : CFSG.ABGLocalTools.IsSylowOf 2 W Ĉg :=
-    isSylowOf_two_of_invariantTwoMaximalWithin hp hU hUĈ hcop hW
+    isSylowOf_of_maximalInvariantTwoIn hp hU hUĈ hcop hW
   have hWJ : W ≤ J := hW.1.trans hĈJ
   set W' : Subgroup ↥J := W.subgroupOf J with hW'
   have hW'W : W'.map J.subtype = W := by

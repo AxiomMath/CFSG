@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalancePumpup
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompNormal
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -33,7 +34,7 @@ theorem ggStdSub_mul_point {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgro
   have hyx : y ∉ Subgroup.zpowers x := by
     intro hy
     have hle : D ≤ Subgroup.zpowers x := by
-      rw [hcl, closure_pair_eq_sup]
+      rw [hcl, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]
       exact sup_le le_rfl (Subgroup.zpowers_le.mpr hy)
     have hcardle : Nat.card D ≤ Nat.card (Subgroup.zpowers x) := Subgroup.card_le_of_le hle
     rw [hcardD, Nat.card_zpowers] at hcardle
@@ -55,7 +56,7 @@ theorem ggStdSub_mul_point {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgro
       have hmem := Subgroup.mul_mem _ hxyp hyinv
       simpa [mul_assoc] using hmem
     have hle : D ≤ Subgroup.zpowers y := by
-      rw [hcl, closure_pair_eq_sup]
+      rw [hcl, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]
       exact sup_le (Subgroup.zpowers_le.mpr hx) le_rfl
     have hcardle : Nat.card D ≤ Nat.card (Subgroup.zpowers y) := Subgroup.card_le_of_le hle
     rw [hcardD, Nat.card_zpowers] at hcardle

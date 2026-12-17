@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Helpers
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Solv
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Core
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Stmt7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,10 +25,6 @@ theorem V_sq_eq_one (hV : IVK.IsFourSubgroup V) {v : G} (hv : v ∈ V) : v ^ 2 =
 
 theorem V_orderOf_two (hV : IVK.IsFourSubgroup V) {v : G} (hv : v ∈ V) (hv1 : v ≠ 1) : orderOf v = 2 :=
   orderOf_eq_prime (V_sq_eq_one hV hv) hv1
-
-theorem V_comm (hV : IVK.IsFourSubgroup V) {v w : G} (hv : v ∈ V) (hw : w ∈ V) : v * w = w * v := by
-  have := hV.1.toIsMulCommutative
-  exact congrArg Subtype.val (IsMulCommutative.is_comm.comm (⟨v, hv⟩ : ↥V) ⟨w, hw⟩)
 
 theorem V_exists_ne_one (hV : IVK.IsFourSubgroup V) : ∃ v ∈ V, v ≠ 1 := by
   by_contra hno
@@ -71,21 +68,9 @@ section L74
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_pPrimeCoreOf (M : Subgroup G) :
-    M ≤ normalizer ((pPrimeCoreOf 2 M : Subgroup G) : Set G) :=
-  haveI : (pPrimeCore 2 ↥M).Normal := pPrimeCore_normal
-  le_normalizer_map_subtype M (pPrimeCore 2 ↥M)
-
-theorem odd_card_pPrimeCoreOf (M : Subgroup G) : Odd (Nat.card ↥(pPrimeCoreOf 2 M)) := by
-  have h1 : Nat.card ↥(pPrimeCoreOf 2 M) = Nat.card ↥(pPrimeCore 2 ↥M) :=
-    Subgroup.card_map_of_injective M.subtype_injective
-  rw [h1]
-  exact Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := ↥M))
-
 theorem not_mem_pPrimeCoreOf_of_orderOf_two {M : Subgroup G} {w : G} (hw : orderOf w = 2)
     (hwO : w ∈ pPrimeCoreOf 2 M) : False := by
-  have hodd := odd_card_pPrimeCoreOf M
+  have hodd := Signalizer.L52Two.odd_card_O M
   have hdvd : orderOf w ∣ Nat.card ↥(pPrimeCoreOf 2 M) := by
     have := orderOf_dvd_natCard (⟨w, hwO⟩ : ↥(pPrimeCoreOf 2 M))
     rwa [Subgroup.orderOf_mk] at this
@@ -100,7 +85,7 @@ theorem not_cover_of_conj {z v g : G} {M : Subgroup G} (hz : orderOf z = 2) (hCM
   have hcz : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hc
   have hcz' : z * c⁻¹ = c⁻¹ * z := (Commute.inv_right (show Commute z c from hcz.symm)).eq
   have hzc : z⁻¹ * c⁻¹ * z = c⁻¹ := by rw [mul_assoc, ← hcz', inv_mul_cancel_left]
-  have hnorm := le_normalizer_pPrimeCoreOf M
+  have hnorm := Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' M
   have hu : o * z * o⁻¹ * z⁻¹ ∈ pPrimeCoreOf 2 M := by
     have h1 : z * o⁻¹ * z⁻¹ ∈ pPrimeCoreOf 2 M :=
       (mem_normalizer_iff.mp (hnorm hzM) o⁻¹).mp ((pPrimeCoreOf 2 M).inv_mem ho)
@@ -137,8 +122,8 @@ theorem lemma7_4_of (h72 : Lemma7_2) (h73 : Lemma7_3) (h34 : Leaf_Prop34) : Lemm
   have hCv : ∀ w ∈ V, w ≠ 1 → centralizer ({w} : Set G) ≤ M := h72 G z k S M p hC Q V hQ hV
   have hVle : V ≤ conjugate M g⁻¹ := by
     intro w hw
-    rw [mem_conjugate_iff]
-    have hwv : w * v = v * w := V_comm hV.four hw hv
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
+    have hwv : w * v = v * w := Signalizer.Odd87.comm_of_mem_four hV.four hw hv
     have hz' : z = g⁻¹ * v * g := by rw [← hg]; group
     refine hC.cen_le ?_
     rw [Subgroup.mem_centralizer_singleton_iff, hz']
@@ -148,7 +133,7 @@ theorem lemma7_4_of (h72 : Lemma7_2) (h73 : Lemma7_3) (h34 : Leaf_Prop34) : Lemm
       (g⁻¹ * v * g) * (g⁻¹ * w * g⁻¹⁻¹)
     rw [e1, e2, hwv]
   have hgM : g⁻¹ ∈ M := h73 G z k S M p hC V hV.four hCv g⁻¹ hVle
-  have hvC : v ∈ Cen z := LC_le_Cen z (hV.le_L hv)
+  have hvC : v ∈ Cen z := Stage1.Main.lc_le_cen z (hV.le_L hv)
   have hvz : v ≠ z := fun h => V7.z_not_mem hC.orderOf_z hV (h ▸ hv)
   have h3 := h34 G z k S hC.ctx M hC.cen_le hC.coatom.1
   rcases h3 with hcov | hd | ⟨ε, q, L₁, L₂, hk, hL4, hq4, -⟩

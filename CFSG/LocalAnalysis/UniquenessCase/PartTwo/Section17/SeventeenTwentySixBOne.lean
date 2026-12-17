@@ -4,7 +4,6 @@ public import CFSG.ClassicalGroups.PCoreSection
 public import CFSG.GroupTheory.OddAutomorphismTwoGroup
 public import CFSG.GroupTheory.OddOrderPGroup
 public import CFSG.Permutation.FiveTransitive.TwoGroupFiveAutomorphism
-public import CFSG.Quasithin.Vol2.Ch10SecB3GL4
 public import CFSG.RankThree.PartTwo.Sec15.F153A10KAut
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwentyFiveH2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwentyNineProof
@@ -16,6 +15,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qr
 public import CFSG.LocalAnalysis.RankThreeUC.TheoremDCentralizerReduction
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLeviGeneric
 public import CFSG.LocalAnalysis.WeakClosure81.FourteenFour
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -63,7 +65,7 @@ theorem barSub_ne_bot_of_ctx17 {D : Data G} {V₀ V : Subgroup G}
     (h25 : R17_25At D V₀ V) {L : Subgroup G} (c : Ctx17_17 D V₀ V L) :
     barSub V₀ V c.hyp125.isElemAbelian L ≠ ⊥ := by
   have hV := c.hyp125.isElemAbelian
-  have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hsq : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hcardW : Nat.card (Vtil V₀ V hV) = 2 ^ 12 := by
     rw [← Subgroup.card_top (G := Vtil V₀ V hV),
       CFSG.Quasithin.card_eq_two_pow hsq ⊤, CFSG.Quasithin.rk_top, (h25 L c).2.1]
@@ -83,12 +85,12 @@ theorem cTilde_le_centSection {D : Data G} {V₀ V L : Subgroup G} (h : Hyp125 D
   have hV := h.isElemAbelian
   have hMnorm := h.pairFacts.le_normalizer
   have hMnorm₀ := h.pairFacts.le_normalizer₀
-  have hcM : c ∈ D.M := cTilde_le_M D.M V₀ V hc
+  have hcM : c ∈ D.M := c8_cTilde_le D.M V₀ V hc
   have hLM : L ≤ D.M := hL.1.le
   have hCtN : D.M ≤ normalizer (F11.CTilde D.M V₀ V : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (cTilde_le_M D.M V₀ V)).mp
+    (Subgroup.normal_subgroupOf_iff_le_normalizer (c8_cTilde_le D.M V₀ V)).mp
       (cTilde_subgroupOf_normal hV hMnorm hMnorm₀)
-  refine ⟨hcM, hNL hcM, UC6S846.normalizer_le_normalizer_pCoreOf L (hNL hcM), fun a ha => ?_⟩
+  refine ⟨hcM, hNL hcM, RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L (hNL hcM), fun a ha => ?_⟩
   have haL : c * a * c⁻¹ * a⁻¹ ∈ L :=
     L.mul_mem ((Subgroup.mem_normalizer_iff.mp (hNL hcM) a).1 ha) (L.inv_mem ha)
   have h1 : a * c⁻¹ * a⁻¹ ∈ F11.CTilde D.M V₀ V :=
@@ -158,7 +160,7 @@ theorem exists_five_mem_centralizer_inf_cTilde
       exact CFSG.FiveTransitive.TwoGroupFiveAutomorphism.card_eq_sixteen_of_order_five
         ↥V₀ hV₀2 hle a haord
     have hfpf : ∀ w : ↥V₀, a w = w → w = 1 := fun w hw =>
-      CFSG.Quasithin.Vol2.Ch10.SecB.fixedPoints_trivial_of_orderOf_five hcard16 haord hw
+      eq_one_of_fixed_orderOf_five hcard16 haord hw
     have hirr : ∀ U : Subgroup G, U ≤ V₀ → F11.CTilde D.M V₀ V ≤ normalizer (U : Set G) →
         U = ⊥ ∨ U = V₀ := by
       intro U hUV₀ hCU
@@ -210,7 +212,7 @@ theorem exists_five_mem_centralizer_inf_cTilde
       simpa using this
     have hdV : (d : G) ∈ V := hpair.le d.2
     have heV : (e : G) ∈ V := hpair.le e.2
-    have hev : (e : G) * v = v * (e : G) := B2F.isElemAbelian_comm hV heV hv
+    have hev : (e : G) * v = v * (e : G) := RankThreeTheoremC.parity_comm hV heV hv
     have hc : y * (v * (d : G)) * y⁻¹ = v * (d : G) := by
       have hyv : y * v * y⁻¹ = (e : G) * v := by
         show y * v * y⁻¹ = y * v * y⁻¹ * v⁻¹ * v
@@ -402,7 +404,7 @@ theorem seventeen_twentysix_b_two
     rw [hkmap]; exact Subgroup.mem_zpowers _
   obtain ⟨y', hy', hy'x⟩ := hxmem
   have hCtN : D.M ≤ normalizer (F11.CTilde D.M V₀ V : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (cTilde_le_M D.M V₀ V)).mp
+    (Subgroup.normal_subgroupOf_iff_le_normalizer (c8_cTilde_le D.M V₀ V)).mp
       (cTilde_subgroupOf_normal hV hpair.le_normalizer hpair.le_normalizer₀)
   have hy'C : y' ∈ F11.CTilde D.M V₀ V :=
     (Subgroup.zpowers_le.mpr (Subgroup.mem_inf.1 hy).2) hy'

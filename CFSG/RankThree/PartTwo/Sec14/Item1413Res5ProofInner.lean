@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Toolkit.M12LocalGroups
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -55,7 +57,7 @@ theorem cent_of_a7
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hspor := Sec13.sporadicModels131
   obtain ⟨-, h9, -⟩ := point_facts_of_inner h131 hspor h.toSec13Data
-    (center_eq_bot_of_mulEquiv φ isPerfect_center_alt7.2)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv φ isPerfect_center_alt7.2)
     (not_isLThreePi_of_mulEquiv φ not_isoLThreePi_alternating_seven)
   have hcard : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
@@ -76,7 +78,7 @@ theorem cent_of_m12
     ∀ r ∈ xA A, ∀ l ∈ L, ⁅r, l⁆ ∈ inSubgroup (aschbacherSolvableCore 3) L := by
   have hspor := Sec13.sporadicModels131
   obtain ⟨-, h9, hAc⟩ := point_facts_of_inner h131 hspor h.toSec13Data
-    (center_eq_bot_of_mulEquiv φ hspor.2.1.2)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv φ hspor.2.1.2)
     (not_isLThreePi_of_mulEquiv φ KFacts.KS14.not_isoLThreePi_M12)
   obtain ⟨g, hg⟩ := exists_conj_mem_A h hAc h9 (autIn_perm_three_of_M12 h131 h φ) φ
   obtain ⟨φ', hφ'E⟩ := exists_equiv_map_eq_of_conj φ hg
@@ -93,7 +95,7 @@ theorem cent_of_m22
   have hspor := Sec13.sporadicModels131
   have hD := h.toSec13Data
   obtain ⟨-, h9, -⟩ := point_facts_of_inner h131 hspor hD
-    (center_eq_bot_of_mulEquiv φ hspor.1.2)
+    (GorensteinWalter.center_eq_bot_of_mulEquiv φ hspor.1.2)
     (not_isLThreePi_of_mulEquiv φ KFacts.KS14.not_isoLThreePi_M22)
   set θ := aschbacherSolvableCore 3 ↥L with hθ
   set Eb := ((A ⊓ L).subgroupOf L).map (QuotientGroup.mk' θ) with hEb

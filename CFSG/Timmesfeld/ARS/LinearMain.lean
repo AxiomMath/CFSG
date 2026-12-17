@@ -141,7 +141,7 @@ theorem lieModel {G : Type} [Group G] [Finite G] {R : Set (Subgroup G)} (hR : Is
       · exact MonoidHom.mem_range.2 ⟨tv 2 1 c, (hψ c).2.2.2⟩
     obtain ⟨k, c, hc⟩ := hnt
     obtain ⟨g, hg⟩ := hsurj (ρ k (tv 0 1 c))
-    exact lieModel_of_center_eq_bot hZ (lieModel_quotient_of_surjective
+    exact LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64.SteinbergCH.lieModel_of_center_eq_bot hZ (lieModel_quotient_of_surjective
       (SpecialLinear.isQuasisimple 2 F le_rfl) (lieModel_SL3_quotient Nat.prime_two hn hF) hsurj
       ⟨g, by rw [hg]; exact hc⟩)
   ·

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3A5Fix3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3A5Triv
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3A5Single
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3ThCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -16,40 +17,17 @@ open scoped Pointwise
 
 variable {W : Type} [CommGroup W]
 
-private lemma s1611e3_smul_eq_map (x : MulAut W) (I : Subgroup W) :
-    x • I = I.map x.toMonoidHom := by
-  have hf : MulDistribMulAction.toMonoidEnd _ _ x = x.toMonoidHom := by
-    ext y
-    rfl
-  rw [Subgroup.pointwise_smul_def, hf]
-
-private lemma s1611e3_map_one (I : Subgroup W) :
-    I.map (1 : MulAut W).toMonoidHom = I := by
-  have h : (1 : MulAut W).toMonoidHom = MonoidHom.id W := MonoidHom.ext fun _ => rfl
-  rw [h, Subgroup.map_id]
-
-private lemma s1611e3_map_mul_map (a b : MulAut W) (I : Subgroup W) :
-    (I.map a.toMonoidHom).map b.toMonoidHom = I.map (b * a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
 private lemma s1611e3_map_inv (I : Subgroup W) (x : MulAut W)
     (h : I.map x.toMonoidHom = I) : I.map x⁻¹.toMonoidHom = I := by
   have h1 : (I.map x.toMonoidHom).map x⁻¹.toMonoidHom = I.map x⁻¹.toMonoidHom := by rw [h]
-  rw [s1611e3_map_mul_map x x⁻¹ I, inv_mul_cancel, s1611e3_map_one] at h1
+  rw [s1611e3_map_mul_map x x⁻¹ I, inv_mul_cancel, Quasithin.n5_map_one] at h1
   exact h1.symm
-
-private theorem s1611e3_isPGroup_two_of_elemAbelian2 {A : Subgroup (MulAut W)}
-    (h : IsElemAbelian2 A) : IsPGroup 2 ↥A := by
-  intro x
-  refine ⟨1, Subtype.ext ?_⟩
-  simpa using h.2 (x : MulAut W) x.2
 
 private theorem s1611e3_card_natural [Finite W] {L : Subgroup (MulAut W)} {J : Subgroup W}
     (hJ : AlternatingNatural L J ⊥ 5) : Nat.card ↥J = 16 := by
   obtain ⟨π, hπ⟩ := hJ
   obtain ⟨f, hfs, hfk, -⟩ := CFSG.Quasithin.FFC.RealizesVia.secMap
-    (D := FFModel.altDn 5) CFSG.Quasithin.FFC.altDn_ker_five hπ
+    (D := FFModel.altDn 5) H13.altDn5_ker_828 hπ
   have hinj : Function.Injective f := by
     rw [injective_iff_map_eq_one]
     intro u hu
@@ -169,7 +147,7 @@ theorem s1611e3_a5_local {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w 
       rcases hT t ht with hf | hs
       · rw [hf.2.2.1, hxfix.2.2.1, s1611e3_map_inv U t hf.2.2.1]
       · have h2 : U'.map t⁻¹.toMonoidHom = U := by
-          rw [← hs.2.2.1, s1611e3_map_mul_map t t⁻¹ U, inv_mul_cancel, s1611e3_map_one]
+          rw [← hs.2.2.1, s1611e3_map_mul_map t t⁻¹ U, inv_mul_cancel, Quasithin.n5_map_one]
         rw [hs.2.2.1, hxfix.2.2.2, h2]
     exact hmemT₀ (t⁻¹ * x * t) (T.mul_mem (T.mul_mem (T.inv_mem ht) hxT) ht) hUmap
   obtain ⟨N₁, hN₁U, hN₁nat, hN₁inv⟩ :=
@@ -188,7 +166,7 @@ theorem s1611e3_a5_local {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w 
         · exact absurd (hf.2.2.1.symm.trans hsU) hUU'ne
         · exact hs
       have hsi : U'.map s⁻¹.toMonoidHom = U := by
-        rw [← hs_swap.2.2.1, s1611e3_map_mul_map s s⁻¹ U, inv_mul_cancel, s1611e3_map_one]
+        rw [← hs_swap.2.2.1, s1611e3_map_mul_map s s⁻¹ U, inv_mul_cancel, Quasithin.n5_map_one]
       refine ⟨N₁.map s.toMonoidHom, ?_, ?_, ?_, ?_, ?_⟩
       · rw [← hs_swap.2.2.1]
         exact Subgroup.map_mono hN₁U
@@ -392,8 +370,8 @@ theorem s1611e3_a5_local {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w 
               have h : a ∈ E ⊓ T₀ := hE₀def ▸ ha
               exact Subgroup.mem_inf.1 h
             exact hEel.2 a ha'.1
-        have hE₂p : IsPGroup 2 ↥E := s1611e3_isPGroup_two_of_elemAbelian2 hEel
-        have hE₀p : IsPGroup 2 ↥E₀ := s1611e3_isPGroup_two_of_elemAbelian2 hE₀el
+        have hE₂p : IsPGroup 2 ↥E := ASVolI.burnsideKA_isPGroup_of_elemAbelian2 hEel
+        have hE₀p : IsPGroup 2 ↥E₀ := ASVolI.burnsideKA_isPGroup_of_elemAbelian2 hE₀el
         have hE₀N : ∀ x ∈ E₀, N₁.map x.toMonoidHom = N₁ := by
           intro x hx
           have hx' : x ∈ E ∧ x ∈ T₀ := by
@@ -590,7 +568,7 @@ theorem s1611e3_a5_local {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w 
           have h : a ∈ E ⊓ T₀ := hE₀def ▸ ha
           exact Subgroup.mem_inf.1 h
         exact hEel.2 a ha'.1
-    have hE₀p : IsPGroup 2 ↥E₀ := s1611e3_isPGroup_two_of_elemAbelian2 hE₀el
+    have hE₀p : IsPGroup 2 ↥E₀ := ASVolI.burnsideKA_isPGroup_of_elemAbelian2 hE₀el
     have hE₀N : ∀ x ∈ E₀, N₁.map x.toMonoidHom = N₁ := by
       intro x hx
       have hx' : x ∈ E ∧ x ∈ T₀ := by
@@ -630,7 +608,7 @@ theorem s1611e3_a5_local {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w 
           have hcomp : U.map (t⁻¹ * e).toMonoidHom = (U.map e.toMonoidHom).map t⁻¹.toMonoidHom :=
             (s1611e3_map_mul_map e t⁻¹ U).symm
           have ht2 : U'.map t⁻¹.toMonoidHom = U := by
-            rw [← ht_swap.2.2.1, s1611e3_map_mul_map t t⁻¹ U, inv_mul_cancel, s1611e3_map_one]
+            rw [← ht_swap.2.2.1, s1611e3_map_mul_map t t⁻¹ U, inv_mul_cancel, Quasithin.n5_map_one]
           refine hmemT₀ (t⁻¹ * e) (T.mul_mem (T.inv_mem htT) (hET he)) ?_
           rw [hcomp, he_swap.2.2.1, ht2]
         have hsteE₀ : t⁻¹ * e ∈ E₀ := by

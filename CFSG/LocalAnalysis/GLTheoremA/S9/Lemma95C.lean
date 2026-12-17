@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma95B
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,13 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem l95c_coprime_two_group {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Subgroup G}
-    (h2 : IsPGroup 2 S) : Nat.Coprime p (Nat.card S) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := h2.exists_card_eq
-  rw [hn]
-  exact Nat.Coprime.pow_right n ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
-
 private theorem l95c_coprime_q_group {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hqp : q ≠ p) {S : Subgroup G}
     (hS : IsPGroup q S) : Nat.Coprime p (Nat.card S) := by
   have : Fact (Nat.Prime q) := ⟨hq⟩
@@ -26,28 +22,13 @@ private theorem l95c_coprime_q_group {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (
   rw [hn]
   exact Nat.Coprime.pow_right n ((Nat.coprime_primes hp hq).2 hqp.symm)
 
-omit [Finite G] in
-private theorem l95c_le_glaPPrimeCoreOf {p : ℕ} {X N : Subgroup G} (hNX : N ≤ X)
-    (hXN : X ≤ Subgroup.normalizer (N : Set G)) (hcop : Nat.Coprime p (Nat.card N)) :
-    N ≤ GLAPPrimeCoreOf p X := by
-  have hNn : (N.subgroupOf X).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNX).2 hXN
-  have hcop' : Nat.Coprime p (Nat.card (N.subgroupOf X)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNX).toEquiv]
-    exact hcop
-  have hle : N.subgroupOf X ≤ GLAPPrimeCore p ↥X := by
-    have hmem : N.subgroupOf X ∈ {K : Subgroup ↥X | K.Normal ∧ Nat.Coprime p (Nat.card K)} :=
-      ⟨hNn, hcop'⟩
-    exact le_sSup hmem
-  intro s hs
-  exact Subgroup.mem_map.2 ⟨⟨s, hNX hs⟩, hle (Subgroup.mem_subgroupOf.2 hs), rfl⟩
-
 theorem glaPComponent_centralizer {p : ℕ} (hp : p.Prime) {x : G} {L E J : Subgroup G}
     (hL : GLAPComponent p (cx x) L) (hxE : x ∈ E)
     (hJ : GLAPComponent p (L ⊓ Subgroup.centralizer (E : Set G)) J) :
     GLAPComponent p (Subgroup.centralizer (E : Set G)) J := by
   have hCE : Subgroup.centralizer (E : Set G) ≤ cx x :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.2 hxE)
-  have hsub := isSubnormal_inf hL.2.1 (Subgroup.centralizer (E : Set G))
+  have hsub := IsSubnormal.inf hL.2.1 (Subgroup.centralizer (E : Set G))
   rw [inf_eq_right.2 hCE] at hsub
   exact glaPComponent_of_isSubnormal' hp hsub hJ
 
@@ -63,7 +44,7 @@ theorem pCoreOf_inf_centralizer_le {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq
       ⟨le_normalizer_pCoreOf q Y (Subgroup.mem_inf.1 hg).1, Subgroup.le_normalizer (Subgroup.mem_inf.1 hg).2⟩
   have hNq : IsPGroup q (pCoreOf q Y ⊓ Subgroup.centralizer ({a} : Set G) : Subgroup G) :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup q Y).to_le inf_le_left
-  exact l95c_le_glaPPrimeCoreOf hNX hXN (l95c_coprime_q_group hp hq hqp hNq)
+  exact P55.le_glaPPrimeCoreOf_of_normalized hNX hXN (l95c_coprime_q_group hp hq hqp hNq)
 
 theorem covers_of_normalizer_le {p q : ℕ} (_hp : p.Prime) (hq : q.Prime) (_hqp : q ≠ p)
     {M C Q₂ : Subgroup G} (hQ₂C : Q₂ ≤ GLAPPrimeCoreOf p C) (hQ₂ : IsPGroup q Q₂)
@@ -236,14 +217,14 @@ theorem le_core_of_covers_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M C S : 
     exact sup_le hMN hON
   have hKnorm : (K.subgroupOf C).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKC).2 hCK
-  have hcard := card_sup_mul_card_inf_of_le_normalizer hTN
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTN
   have hKeq : K = O ⊔ T := by
     rw [hK, sup_comm]
   rw [← hKeq] at hcard
   have hOcop : Nat.Coprime p (Nat.card ↥O) := by
     rw [hO]
     exact (Nat.Prime.coprime_iff_not_dvd hp).2 (not_dvd_card_glaPPrimeCoreOf hp C)
-  have hTcop : Nat.Coprime p (Nat.card ↥T) := l95c_coprime_two_group hp hp2 hT2
+  have hTcop : Nat.Coprime p (Nat.card ↥T) := coprime_card_of_isPGroup_two hp hp2 hT2
   have hKcop : Nat.Coprime p (Nat.card ↥K) := by
     have hdvd : Nat.card ↥K ∣ Nat.card ↥O * Nat.card ↥T := ⟨Nat.card ↥(O ⊓ T), hcard.symm⟩
     exact Nat.Coprime.coprime_dvd_right hdvd (Nat.Coprime.mul_right hOcop hTcop)
@@ -311,26 +292,8 @@ theorem not_isPGroup_of_component {p r : ℕ} (hr : r.Prime) {X J : Subgroup G}
   have : Fact r.Prime := ⟨hr⟩
   have : Nontrivial ↥J := (Subgroup.nontrivial_iff_ne_bot J).2 (glaPComponent_ne_bot' hJ)
   have : Group.IsNilpotent ↥J := hrJ.isNilpotent
-  have h1 : commutator ↥J = ⊤ := commutator_top_of_perfect (glaPComponent_perfect hJ)
+  have h1 : commutator ↥J = ⊤ := perfect_top_subgroup (glaPComponent_perfect hJ)
   exact (Group.IsSolvable.commutator_lt_top_of_nontrivial ↥J).ne h1
-
-theorem eq_bot_of_two_group_odd {S : Subgroup G} (h2 : IsPGroup 2 S) (hodd : Odd (Nat.card S)) :
-    S = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := h2.exists_card_eq
-  rw [hn] at hodd
-  have hn0 : n = 0 := by
-    by_contra hne
-    exact (Nat.not_even_iff_odd.2 hodd) (Nat.even_pow.2 ⟨even_two, hne⟩)
-  rw [hn0] at hn
-  exact Subgroup.eq_bot_of_card_eq S (by rw [hn]; rfl)
-
-theorem coprime_card_of_two_group {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Subgroup G}
-    (h2 : IsPGroup 2 S) : Nat.Coprime p (Nat.card S) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := h2.exists_card_eq
-  rw [hn]
-  exact Nat.Coprime.pow_right n ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
 
 omit [Finite G] in
 theorem card_mul_of_index_eq {p : ℕ} {K E : Subgroup G} (hKE : K ≤ E)
@@ -354,7 +317,7 @@ theorem Q₂_le_core_cx {p q : ℕ} {B : Subgroup G} {x : G} {L Q₁ E J D : Sub
   have hp2 : p ≠ 2 := hc.ctx.odd
   have haE : a ∈ E := hDE haD
   have hKa : CFSG.Open.IsKGroup ↥(cx a) := isKGroup_cx hc ha1
-  have hxa : x ∈ cx a := Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hE.el hE.mem haE)
+  have hxa : x ∈ cx a := Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hE.el hE.mem haE)
   have hJ' := glaPComponent_centralizer hp hC.h.comp hE.mem hE.comp
   have hEX : E ≤ cx a ⊓ cx x := le_inf (isElemAbelian_le_centralizer hE.el haE)
     (isElemAbelian_le_centralizer hE.el hE.mem)
@@ -363,7 +326,7 @@ theorem Q₂_le_core_cx {p q : ℕ} {B : Subgroup G} {x : G} {L Q₁ E J D : Sub
     le_inf (Subgroup.centralizer_le (Set.singleton_subset_iff.2 haE))
       (Subgroup.centralizer_le (Set.singleton_subset_iff.2 hE.mem))
   have hJX : J ≤ GLAPLayer p (cx a ⊓ cx x) := by
-    have h1 := hin.lbal (cx a ⊓ cx x) E hXK hEX (isPGroup_of_isElemAbelian hE.el)
+    have h1 := hin.lbal (cx a ⊓ cx x) E hXK hEX (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE.el)
     rw [inf_eq_right.2 hCE] at h1
     have h0 : J ≤ GLAPLayer p (Subgroup.centralizer (E : Set G)) := le_sSup hJ'
     exact h0.trans h1
@@ -406,7 +369,7 @@ theorem exists_a_with_S {p q : ℕ} {B : Subgroup G} {x : G} {L Q₁ E J D M : S
   have hp : p.Prime := hc.ctx.prime
   have hp2 : p ≠ 2 := hc.ctx.odd
   have : Fact p.Prime := ⟨hp⟩
-  have hDel : IsElemAbelian p D := isElemAbelian_mono hE.el hDE
+  have hDel : IsElemAbelian p D := MovingAround.l1110_isElemAbelian_of_le hE.el hDE
   have hDne : D ≠ ⊥ := by
     intro hD0
     rw [hD0, Subgroup.card_bot] at hDcard
@@ -486,7 +449,7 @@ theorem lemma95 {p q : ℕ} {B : Subgroup G} {x : G} {L Q₁ : Subgroup G} (hc :
   have hJA' : J ≤ Subgroup.normalizer ((pCoreOf 2 M ⊓ cx a : Subgroup G) : Set G) :=
     fun j hj => Subgroup.inf_normalizer_le_normalizer_inf
       ⟨le_normalizer_pCoreOf 2 M (hJM hj), Subgroup.le_normalizer (hJa hj)⟩
-  have hcop2 := coprime_card_of_two_group hp hp2 hA'2
+  have hcop2 := coprime_card_of_isPGroup_two hp hp2 hA'2
   have hSJ : (⁅⁅pCoreOf 2 M ⊓ cx a, J⁆, J⁆ : Subgroup G) = ⁅pCoreOf 2 M ⊓ cx a, J⁆ :=
     hin.i321 hp _ J hcop2 hJA' (residual_of_component hp hE.comp)
   have hSA' : (⁅pCoreOf 2 M ⊓ cx a, J⁆ : Subgroup G) ≤ pCoreOf 2 M ⊓ cx a :=

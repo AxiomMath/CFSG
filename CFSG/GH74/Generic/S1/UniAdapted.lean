@@ -29,7 +29,7 @@ theorem adapted_sym (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) {g : GL (Fin 4)
         (P : Matrix (Fin 4) (Fin 4) F) * blk4 (1 : Matrix (Fin 2) (Fin 2) F) ((1 : F) • 1) := by
   classical
   have hfinF : Finite F := h.finite
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : F) ≠ 0 := BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨P₀, hdet₀, hP₀⟩ := exists_fixed_basis h h2 hgg
   have hu1 : cT h (g : Matrix (Fin 4) (Fin 4) F) * (g : Matrix (Fin 4) (Fin 4) F) =
       (1 : F) • (1 : Matrix (Fin 4) (Fin 4) F) := by rw [one_smul]; exact hu
@@ -99,7 +99,7 @@ theorem adapted_skew (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) {g : GL (Fin 4
         s • ((P : Matrix (Fin 4) (Fin 4) F) * blk4 (1 : Matrix (Fin 2) (Fin 2) F) ((-1 : F) • 1)) := by
   classical
   have hfinF : Finite F := h.finite
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : F) ≠ 0 := BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hm1F : (-1 : F) ∈ h.fixedField := h.mem_fixedField.mpr (by simp)
   have hne : (⟨-1, hm1F⟩ : h.fixedField) ≠ 0 := fun h0 => by
     have := congrArg Subtype.val h0

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HSL
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -66,15 +67,8 @@ omit [Field F] [Finite F] in
 theorem card_vec2 : Nat.card (Fin 2 → F) = Nat.card F ^ 2 := by
   rw [Nat.card_fun, Nat.card_eq_fintype_card (α := Fin 2), Fintype.card_fin]
 
-theorem one_le_of_card_eq_two_pow {n : ℕ} (hF : Nat.card F = 2 ^ n) : 1 ≤ n := by
-  have hq : 2 ≤ Nat.card F := Finite.one_lt_card
-  by_contra h
-  have : n = 0 := by omega
-  rw [this, pow_zero] at hF
-  omega
-
 theorem odd_card_sq_sub_one {n : ℕ} (hF : Nat.card F = 2 ^ n) : Odd (Nat.card F ^ 2 - 1) := by
-  have hn := one_le_of_card_eq_two_pow hF
+  have hn := one_le_of_card_field hF
   have hq : 2 ≤ Nat.card F := Finite.one_lt_card
   have hev : Even (Nat.card F) := by
     rw [hF]

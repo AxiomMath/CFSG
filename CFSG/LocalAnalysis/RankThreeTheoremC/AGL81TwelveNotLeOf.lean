@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNormalizesNoSU
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81LnTwoCentralizerLift
 import CFSG.LocalAnalysis.AGLEmbedding.SUPairModel
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
+import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeDiag
 
 public section
 
@@ -287,7 +288,7 @@ theorem agl81TwelveCaseNotLe_of_kfacts (h85 : Asc81bEightFive) (h93 : Asc81bNine
           congr 1
       _ = ((((oUpperTwo I₀).map (MulAut.conj (t : G)).toMonoidHom).subgroupOf H).map
             (QuotientGroup.mk' (primeComplementCore (G := H) 3))) := by
-          rw [subgroupOf_map_conj t.2]
+          rw [CFSG.AGLEmbedding.subgroupOf_map_conj t.2]
       _ = ((oUpperTwo I₀).subgroupOf H).map (QuotientGroup.mk' (primeComplementCore (G := H) 3)) :=
           by rw [hO]
   rcases nineThree_parabolic_or_unique h85 h93 hNX h98 hA7 hZ hS hd hL with ⟨hcl, hpar⟩ | hshape
@@ -318,7 +319,7 @@ theorem agl81TwelveCaseNotLe_of_kfacts (h85 : Asc81bEightFive) (h93 : Asc81bNine
       · right
         exact CFSG.Open.IsQuasisimple.of_mulEquiv
           (f₁.trans (Subgroup.topEquiv.symm.trans
-            (MulEquiv.subgroupCongr (LnTwoLift.barM_self_eq_top' I₁).symm))) ha.component.2.2
+            (MulEquiv.subgroupCongr (AGLEmbeddingD2.McLaughlin.barM_self_eq_top I₁).symm))) ha.component.2.2
       · exact Or.inl (IsSymThreeOrSUThreeTwo.of_mulEquiv f₁.symm hb₁)
     have hdist : ∀ {I : Subgroup G}, IsCZeroMember (H ⊓ L) I → oUpperTwo I ≤ hyp111Pre 3 H K →
         pCoreOf 2 I = pCoreOf 2 (H ⊓ L) → hatOf Pb (barM M I₁) ≠ hatOf Pb (barM M I) := by

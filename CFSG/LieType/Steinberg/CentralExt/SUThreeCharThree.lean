@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.CentralLiftU.UnitaryThreeHeisenberg
 public import CFSG.LocalAnalysis.ComponentInitial.CoprimeSeriesCoverTrivialAlt
 public import CFSG.LieType.Steinberg.CentralExt.FiniteFieldPairing
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Int.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -243,9 +246,6 @@ theorem neg_one_conj_mul_mem {x : GL (Fin 3) F} (hx : x ∈ xSub σ hσ) :
   simp only [map_add, map_sub, map_neg, map_mul, hσ]
   linear_combination 2 * hab
 
-theorem zmod_three_eq_zero_of_add_self : ∀ c : ZMod 3, c + c = 0 → c = 0 := by
-  decide
-
 theorem bil_zero_one (bf : GL (Fin 3) F → GL (Fin 3) F → ZMod 3)
     (hb₂ : ∀ x ∈ series σ hσ 1, ∀ y ∈ series σ hσ 2, ∀ y' ∈ series σ hσ 2,
       bf x (y * y') = bf x y + bf x y')
@@ -313,12 +313,8 @@ section CharThree
 
 variable {F : Type} [Field F] [CharP F 3] {σ : F ≃+* F} (hσ : ∀ c, σ (σ c) = c)
 
-variable (F) in
-theorem three_eq_zero : (3 : F) = 0 := by
-  exact_mod_cast CharP.cast_eq_zero F 3
-
 theorem uG_pow_three_eq_one (a b : F) : uG σ a b ^ 3 = 1 := by
-  rw [uG_pow_three, three_eq_zero F]
+  rw [uG_pow_three, three_eq_zero' F]
   simp only [zero_mul, sub_zero]
   exact uG_zero σ
 
@@ -327,7 +323,7 @@ theorem coord_mem {i : ℕ} (hi : i < 2) (u : F) : coord σ i u ∈ series σ h�
   · exact uG_mem_zSub rfl (by rw [map_sub, hσ]; ring)
   · refine ⟨u, σ u * u, ?_, rfl⟩
     rw [map_mul, hσ]
-    linear_combination (σ u * u) * three_eq_zero F
+    linear_combination (σ u * u) * three_eq_zero' F
 
 theorem exists_coord {i : ℕ} (hi : i < 2) {x : GL (Fin 3) F} (hx : x ∈ series σ hσ (i + 1)) :
     ∃ u, ∃ z ∈ series σ hσ i, x = coord σ i u * z := by
@@ -337,11 +333,11 @@ theorem exists_coord {i : ℕ} (hi : i < 2) {x : GL (Fin 3) F} (hx : x ∈ serie
     change _ = uG σ 0 (-c - σ (-c)) * 1
     rw [mul_one, map_neg]
     congr 1
-    linear_combination c * three_eq_zero F - hc
+    linear_combination c * three_eq_zero' F - hc
   · obtain ⟨a, b, hab, rfl⟩ := hx
     refine ⟨a, uG σ 0 (b - σ a * a), uG_mem_zSub rfl ?_, ?_⟩
     · rw [map_sub, map_mul, hσ]
-      linear_combination hab - (σ a * a) * three_eq_zero F
+      linear_combination hab - (σ a * a) * three_eq_zero' F
     · change _ = uG σ a (σ a * a) * uG σ 0 (b - σ a * a)
       rw [uG_mul, map_zero]
       congr 1 <;> ring
@@ -355,7 +351,7 @@ theorem coord_add {i : ℕ} (hi : i < 2) (u u' : F) :
     congr 1 <;> ring
   · refine ⟨uG σ 0 (-(u * σ u') - σ u * u' - σ u' * u), uG_mem_zSub rfl ?_, ?_⟩
     · simp only [map_sub, map_neg, map_mul, hσ]
-      linear_combination (-(u * σ u') - σ u * u') * three_eq_zero F
+      linear_combination (-(u * σ u') - σ u * u') * three_eq_zero' F
     · change uG σ u (σ u * u) * uG σ u' (σ u' * u') =
         uG σ (u + u') (σ (u + u') * (u + u')) * uG σ 0 (-(u * σ u') - σ u * u' - σ u' * u)
       rw [uG_mul, uG_mul, map_add, map_zero]
@@ -391,7 +387,7 @@ theorem series_fix {s₀ : Fˣ} (hs₀ : (s₀ : F) * σ s₀ ≠ 1) {i : ℕ} (
     rw [torus_conj_neg_one hσ, uG_inv, uG_mul] at h
     obtain ⟨c, -, hc⟩ := h
     have ha := (uG_inj σ hc).1
-    have ha0 : a = 0 := by linear_combination a * three_eq_zero F - ha
+    have ha0 : a = 0 := by linear_combination a * three_eq_zero' F - ha
     subst ha0
     exact uG_mem_zSub rfl (by simpa using hab)
 
@@ -442,17 +438,6 @@ theorem bil_diag [Finite F] {n : ℕ} (hn : 1 ≤ n) (hFn : Nat.card F = 3 ^ n) 
   exact hG0 u v
 
 end CharThree
-
-theorem three_pow_mul_le {e n : ℕ} (h : e < n) : (3 : ℤ) ^ e * 3 ≤ 3 ^ n := by
-  rw [← pow_succ]
-  exact pow_le_pow_right₀ (by norm_num) h
-
-theorem dvd_pow_sub_pow_mod (f k : ℕ) : ((3 : ℤ) ^ f - 1) ∣ (3 : ℤ) ^ k - 3 ^ (k % f) := by
-  have h : (3 : ℤ) ^ k = ((3 : ℤ) ^ f) ^ (k / f) * 3 ^ (k % f) := by
-    rw [← pow_mul, ← pow_add, Nat.div_add_mod]
-  rw [h, ← sub_one_mul]
-  apply dvd_mul_of_dvd_left
-  simpa using sub_dvd_pow_sub_pow ((3 : ℤ) ^ f) 1 (k / f)
 
 @[expose] def wt (f : ℕ) : ℕ → ℤ
   | 0 => 1 + 3 ^ f

@@ -193,7 +193,7 @@ theorem triple_aux [Finite G] (hp2 : p ≠ 2) (hf : 0 < f) (hΩ : InClass p f Ω
     exact hxy (hB.eq_of_isCentralInvolution hp2 hf hA.isCentralInvolution)
   have m₀₀ : K₀ ∈ centralizingMembers Ω {z₀} := ⟨h₀, le_centralizer_of_isClassicalMember c₀⟩
   have m₂₀ : K₂ ∈ centralizingMembers Ω {z₀} :=
-    mem_centralizingMembers_of_commutes h₂ c₀.mem (Gaps.commutes_symm k₀₂)
+    mem_centralizingMembers_of_commutes h₂ c₀.mem (Commutes.symm k₀₂)
   have m₀₂ : K₀ ∈ centralizingMembers Ω {z₂} :=
     mem_centralizingMembers_of_commutes h₀ c₂.mem k₀₂
   have m₁₂ : K₁ ∈ centralizingMembers Ω {z₂} :=
@@ -231,15 +231,15 @@ theorem not_indepTriple_of_exotic [Finite G] (hp2 : p ≠ 2) (hf : 0 < f) (hΩ :
   have k02 : Commutes (Kf 0) (Kf 2) := hcomm 0 2 (by decide)
   have k12 : Commutes (Kf 1) (Kf 2) := hcomm 1 2 (by decide)
   have m01 : Kf 1 ∈ centralizingMembers Ω {zf 0} :=
-    mem_centralizingMembers_of_commutes (m 1) (c 0).mem (Gaps.commutes_symm k01)
+    mem_centralizingMembers_of_commutes (m 1) (c 0).mem (Commutes.symm k01)
   have m02 : Kf 2 ∈ centralizingMembers Ω {zf 0} :=
-    mem_centralizingMembers_of_commutes (m 2) (c 0).mem (Gaps.commutes_symm k02)
+    mem_centralizingMembers_of_commutes (m 2) (c 0).mem (Commutes.symm k02)
   obtain ⟨hE₀, hP₀⟩ := hE (Kf 0) (m 0) (zf 0) (c 0)
   rcases iso_or_iso_of_commuting hp2 hΩ hex hP₀ hE₀ m01 m02 (c 1) (c 2) z12 k12 with h | h
   · exact triple_aux hp2 hf hΩ hex htrans hE (m 0) (m 1) (m 2) (c 0) (c 1) (c 2) k01 k02 k12
       z01 z02 z12 h
   · exact triple_aux hp2 hf hΩ hex htrans hE (m 0) (m 2) (m 1) (c 0) (c 2) (c 1) k02 k01
-      (Gaps.commutes_symm k12) z02 z01 z12.symm h
+      (Commutes.symm k12) z02 z01 z12.symm h
 
 theorem exotic_ctx [Finite G] {K : Subgroup G} {z : G} (hp2 : p ≠ 2) (hf : 0 < f)
     (hΩ : InClass p f (conjClass K)) (hz : IsClassicalMember p f K z)

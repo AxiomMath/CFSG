@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.KGroups.U33
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CosetNormalizerSingerAffine
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelDefs
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -55,7 +57,7 @@ theorem not_isSolvable_of_GL3 {J : Type*} [Group J] (ψ : J ≃* GL (Fin 3) (ZMo
   have hs : Group.IsSolvable (GL (Fin 3) (ZMod 2)) :=
     Group.isSolvable_of_surjective (f := ψ.toMonoidHom) ψ.surjective
   obtain ⟨x, y, hxy⟩ :=
-    CFSG.ProperTwoGeneratedCore.CosetNormalizerSinger.exists_mul_ne_mul_GL_three_zmod_two
+    exists_mul_ne_mul_GL_three_two
   exact hxy (IsSimpleGroup.comm_iff_isSolvable.2 hs x y)
 
 theorem false_of_U33 {Y : Type} [Group Y] {D : Subgroup Y}

@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1979.IdxFourHLemma5
 public import CFSG.GF2Type.Smith1979.IdxFourHFacts
 public import CFSG.GF2Type.Smith1979.IdxFourHLin
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,22 +26,13 @@ theorem le_of_normal_isSylowTwoIn {P H N : Subgroup G} (hP : S5.IsSylowTwoIn P H
   have := (hc _).mp (hNT hy)
   simpa [mul_assoc] using this
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_mul_self {x : G} (hxx : x * x = 1) : IsPGroup 2 (zpowers x) := by
-  intro y
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  rcases (Setting.mem_zpowers_iff_of_mul_self hxx).mp y.2 with h | h
-  · simp [h]
-  · simp [h, pow_two, hxx]
-
 theorem mem_of_isSylowTwoIn_centralizer {P H : Subgroup G} {x : G} (hP : S5.IsSylowTwoIn P H)
     (hxH : x ∈ H) (hxx : x * x = 1) (hcomm : ∀ h ∈ H, h * x = x * h) : x ∈ P := by
   have : zpowers x ≤ P := by
     refine le_of_normal_isSylowTwoIn hP (zpowers_le.mpr hxH) (isPGroup_zpowers_of_mul_self hxx)
       ?_
     intro h hh n hn
-    rcases (Setting.mem_zpowers_iff_of_mul_self hxx).mp hn with rfl | rfl
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq hxx).mp hn with rfl | rfl
     · simp
     · have := hcomm h hh
       rw [this, mul_assoc, mul_inv_cancel, mul_one]
@@ -153,7 +145,7 @@ theorem exists_sylow_centralizer (hTI : WeaklyClosedTITransitive.{0}) (hw : S.wi
     have hW : S.cl k ∈ commO S xb := hUW _ hperp hkq
     by_cases hcl0 : S.cl k = 0
     · rcases (S.cl_eq_zero_iff hkQ).mp hcl0 with h1 | h1
-      · exact absurd h1 (S4.conj_z_ne_one S h)
+      · exact absurd h1 (Setting.s12_conj_z_ne_one S h)
       · exact h1
     · exfalso
       have hne : k ≠ S.z := fun h' => hcl0 (by rw [h']; exact S.cl_z)

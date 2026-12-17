@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_12
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_13
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_17
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG
 end CFSG
@@ -37,30 +39,6 @@ universe w
 
 open scoped Pointwise
 
-private theorem theorem_8_18_conjugates_univ_eq_section14ConjugacyClosure
-    {G : Type u} [Group G]
-    (X : Set G) :
-    section16ConjugatesOfSetBySet X Set.univ = section14ConjugacyClosure X := by
-  ext z
-  constructor
-  · rintro ⟨x, hx, g, _hg, rfl⟩
-    refine ⟨x, hx, g⁻¹, ?_⟩
-    simp [mul_assoc]
-  · rintro ⟨x, hx, g, rfl⟩
-    refine ⟨x, hx, g⁻¹, by simp, ?_⟩
-    simp [mul_assoc]
-
-private theorem theorem_8_18_tildeM_section14R_eq
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    (M : Subgroup G) :
-    section16TildeM M (fun x : G => section14R x) = section14Tilde M := by
-  ext y
-  constructor
-  · rintro ⟨x, hxMσ, hxne, r, hr, rfl⟩
-    exact ⟨x, hxMσ, hxne, r, hr, rfl⟩
-  · rintro ⟨x, hxMσ, hxne, r, hr, rfl⟩
-    exact ⟨x, hxMσ, hxne, r, hr, rfl⟩
-
 private theorem theorem_8_18_tildeA1_eq_section14ConjugacyClosure
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
     {M MF Ms : Subgroup G}
@@ -73,13 +51,13 @@ private theorem theorem_8_18_tildeA1_eq_section14ConjugacyClosure
     tildeA1 =
         section16ConjugatesOfSetBySet
           (section16TildeM M (fun x : G => section14R x)) Set.univ :=
-      theorem_8_17_tildeA1_eq_conjugates_tildeM_section14R_public
+      theorem_8_17_tildeA1_eq_conjugates_tildeM_section14R
         (G := G) hRep
     _ = section14ConjugacyClosure
         (section16TildeM M (fun x : G => section14R x)) := by
-      rw [theorem_8_18_conjugates_univ_eq_section14ConjugacyClosure]
+      rw [section16_conjugatesOfSetBySet_univ_eq_section14ConjugacyClosure]
     _ = section14ConjugacyClosure (section14Tilde M) := by
-      rw [theorem_8_18_tildeM_section14R_eq]
+      rw [section16_tildeM_section14R_eq]
 
 public theorem theorem_8_18_tildeA1_disjoint_of_nonconj
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
@@ -111,7 +89,7 @@ public theorem theorem_8_18_tildeA1_disjoint_of_nonconj
   have hdisTS :
       section14ConjugacyClosure (section14Tilde T) ∩
           section14ConjugacyClosure (section14Tilde S) = ∅ :=
-    section14_conjClosure_tilde_disjoint_of_not_conjugate_public
+    section14_conjClosure_tilde_disjoint_of_not_conjugate
       (G := G) (M₁ := S) (M₂ := T) hSmax hTmax hnot14
   rw [Set.disjoint_iff_inter_eq_empty]
   calc
@@ -254,30 +232,6 @@ private theorem theorem_8_18_tilde_inter_local_coset_conj
       rw [hyS]
       group
 
-private theorem theorem_8_18_mem_zpowers_mul_of_commute_of_coprime_order
-    {G : Type u} [Group G]
-    {a b : G} (hab : Commute a b)
-    (hcop : Nat.Coprime (orderOf a) (orderOf b)) :
-    a ∈ Subgroup.zpowers (a * b) := by
-  have hbpow : b ^ orderOf b = 1 := pow_orderOf_eq_one b
-  have hpow : (a * b) ^ orderOf b = a ^ orderOf b := by
-    rw [hab.mul_pow, hbpow, mul_one]
-  have hamem : a ∈ Subgroup.zpowers (a ^ orderOf b) := by
-    rw [mem_zpowers_pow_iff]
-    simpa [Nat.gcd_comm] using hcop.gcd_eq_one
-  rcases hamem with ⟨n, hn⟩
-  refine ⟨(orderOf b : ℤ) * n, ?_⟩
-  calc
-    (a * b) ^ ((orderOf b : ℤ) * n) =
-        ((a * b) ^ (orderOf b : ℤ)) ^ n := by
-          rw [zpow_mul]
-    _ = ((a * b) ^ orderOf b) ^ n := by
-          rw [zpow_natCast]
-    _ = (a ^ orderOf b) ^ n := by
-          rw [hpow]
-    _ = a := by
-          simpa using hn
-
 private theorem theorem_8_18_mem_left_of_A1
     {G : Type u} [Group G] [Finite G]
     {S SF SS : Subgroup G} {AS A0S A1S : Set G} {b : G}
@@ -295,10 +249,10 @@ private theorem theorem_8_18_mem_left_of_A1
   · rcases hTypeII with ⟨_hnotI, _hII, _hnotIII, _hnotIV, _hnotV, hSS_eq⟩
     exact hSF.1.1 (by simpa [hSS_eq] using hbSS)
   · rcases hTypeIII with ⟨_hnotI, _hnotII, _hIII, _hnotIV, _hnotV, hSS_eq⟩
-    exact section12_ambientDerivedSubgroup_le (G := G) (E := S)
+    exact section15_ambientDerived_le (G := G) (M := S)
       (by simpa [hSS_eq] using hbSS)
   · rcases hTypeIV with ⟨_hnotI, _hnotII, _hnotIII, _hIV, _hnotV, hSS_eq⟩
-    exact section12_ambientDerivedSubgroup_le (G := G) (E := S)
+    exact section15_ambientDerived_le (G := G) (M := S)
       (by simpa [hSS_eq] using hbSS)
   · rcases hTypeV with ⟨_hnotI, _hnotII, _hnotIII, _hnotIV, _hV, hSS_eq⟩
     exact hSF.1.1 (by simpa [hSS_eq] using hbSS)
@@ -318,7 +272,7 @@ private theorem theorem_8_18_mem_A_mem_left
   · rcases hTypeP with ⟨_U, _W1, _W2, _hP, _hSourceType, hAS, _hA0S, _hLate⟩
     rw [hAS, section8CentralizerUnion] at haAS
     rcases haAS with ⟨_z, _hz, haCent⟩
-    exact section12_ambientDerivedSubgroup_le (G := G) (E := S) haCent.1.1
+    exact section15_ambientDerived_le (G := G) (M := S) haCent.1.1
 
 private theorem theorem_8_18_left_mem_zpowers_mul_localR
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
@@ -363,7 +317,7 @@ private theorem theorem_8_18_left_mem_zpowers_mul_localR
       Subgroup.orderOf_dvd_natCard LF hrCent.1
     have hcop : Nat.Coprime (orderOf b) (orderOf r) :=
       Nat.Coprime.of_dvd horder_b horder_r (hCoprime b hbA0S).symm
-    exact theorem_8_18_mem_zpowers_mul_of_commute_of_coprime_order hcomm hcop
+    exact section14_mem_zpowers_mul_of_commute_of_coprime_order hcomm hcop
   · have hRS_eq : RS b = (⊥ : Subgroup G) := hRSbot b ⟨hbA0S, hbDS⟩
     have hr_one : r = 1 := by
       simpa [hRS_eq] using hrRS
@@ -441,7 +395,7 @@ private theorem theorem_8_18_unique_conj_back
         (Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G)) = {T} := by
     simpa [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] using hUniqueZ
   have hConj :=
-    section16_maximalSubgroupsContaining_centralizer_conjBy
+    section14_maximalSubgroupsContaining_centralizer_conjBy
       (G := G) (X := Subgroup.zpowers z) (M := T) hT c⁻¹ hUniqueZzp
   have hZpow : (Subgroup.zpowers z).conjBy c⁻¹ = Subgroup.zpowers b :=
     theorem_8_18_zpowers_conjBy_back (G := G) hz
@@ -531,7 +485,7 @@ private theorem theorem_8_18_nonconj_right_conjBy
     _ = (S.conjBy h).conjBy k⁻¹ := by rw [hEq]
     _ = S.conjBy (k⁻¹ * h) := Subgroup.conjBy_conjBy S h k⁻¹
 
-private theorem theorem_8_18_mfSubgroup_eq
+public theorem theorem_8_18_mfSubgroup_eq
     {G : Type u} [Group G] [Finite G]
     {M MF NF : Subgroup G}
     (hMF : section16MFSubgroup M MF)
@@ -539,7 +493,7 @@ private theorem theorem_8_18_mfSubgroup_eq
     MF = NF := by
   exact le_antisymm (hNF.2 MF hMF.1) (hMF.2 NF hNF.1)
 
-private theorem theorem_8_18_subgroupPrimeSet_conjBy
+public theorem theorem_8_18_subgroupPrimeSet_conjBy
     {G : Type u} [Group G] [Finite G]
     (H : Subgroup G) (g : G) :
     subgroupPrimeSet (H.conjBy g) = subgroupPrimeSet H := by
@@ -569,7 +523,7 @@ private theorem theorem_8_18_subgroupOf_conjBy
     ext
     exact hyEq
 
-private theorem theorem_8_18_nilpotentNormalHallIn_conjBy
+public theorem theorem_8_18_nilpotentNormalHallIn_conjBy
     {G : Type u} [Group G] [Finite G]
     {H M : Subgroup G} (g : G)
     (hH : section16NilpotentNormalHallIn H M) :
@@ -673,7 +627,7 @@ private theorem theorem_8_18_ambientDerivedSubgroup_conjBy
     · rw [← hyx, ← hzy]
       rfl
 
-private theorem theorem_8_18_section12ComplementIn_conjBy
+public theorem theorem_8_18_section12ComplementIn_conjBy
     {G : Type u} [Group G]
     {H K L : Subgroup G} (g : G)
     (hcomp : section12ComplementIn H K L) :
@@ -710,7 +664,7 @@ private theorem theorem_8_18_section12ComplementIn_conjBy
       have hx_one : x = 1 := by simpa using hx
       simp [hx_one]
 
-private theorem theorem_8_18_section10NormalIn_conjBy
+public theorem theorem_8_18_section10NormalIn_conjBy
     {G : Type u} [Group G]
     {K L : Subgroup G} (g : G)
     (hNorm : section10NormalIn K L) :
@@ -764,7 +718,7 @@ private theorem theorem_8_18_elementCentralizerIn_conjBy
         _ = (g * x * g⁻¹) * (g * z * g⁻¹) := by group
         _ = (g * x * g⁻¹) * y := by rw [hzy']
 
-private theorem theorem_8_18_isFrobeniusGroupWithKernelComplement_map_mulEquiv
+public theorem theorem_8_18_isFrobeniusGroupWithKernelComplement_map_mulEquiv
     {A B : Type*} [Group A] [Finite A] [Group B] [Finite B]
     (e : A ≃* B) {K R : Subgroup A}
     (hFrob : IsFrobeniusGroupWithKernelComplement K R) :
@@ -851,7 +805,7 @@ private theorem theorem_8_18_isFrobeniusGroupWithKernelComplement_map_mulEquiv
   rw [← hky, hkone]
   simp
 
-private theorem theorem_8_18_section12FrobeniusJoinWithKernel_conjBy
+public theorem theorem_8_18_section12FrobeniusJoinWithKernel_conjBy
     {G : Type u} [Group G] [Finite G]
     {K R : Subgroup G} (g : G)
     (hFrob : section12FrobeniusJoinWithKernel K R) :
@@ -1027,7 +981,7 @@ private theorem theorem_8_18_section10PPrimeCore_isCyclic_conj_back
     (MulAut.conj g).subgroupMap (section10PPrimeCore p H)
   exact eCore.isCyclic.2 hCycMap
 
-private theorem theorem_8_18_fittingSubgroup_map_mulEquiv
+public theorem theorem_8_18_fittingSubgroup_map_mulEquiv
     {A B : Type*} [Group A] [Finite A] [Group B] [Finite B]
     (e : A ≃* B) :
     (fittingSubgroup A).map e.toMonoidHom = fittingSubgroup B := by
@@ -1508,7 +1462,7 @@ public theorem theorem_8_18_typePDefinitionData_conj_back
       have hxMap : g * x * g⁻¹ ∈ (W1.conjBy g⁻¹).conjBy g :=
         Subgroup.mem_map.mpr ⟨x, hxW1, rfl⟩
       have hW1back : (W1.conjBy g⁻¹).conjBy g = W1 :=
-        section11_conjBy_inv' (G := G) W1 g
+        Subgroup.conjBy_inv' (G := G) W1 g
       simpa [hW1back] using hxMap
     have hxne_g : g * x * g⁻¹ ≠ 1 := by
       intro hxone
@@ -1537,9 +1491,9 @@ public theorem theorem_8_18_typePDefinitionData_conj_back
             (section16HatW (W1.conjBy g⁻¹) (W2.conjBy g⁻¹)) g =
           section16HatW W1 W2 := by
       have hW1back : (W1.conjBy g⁻¹).conjBy g = W1 :=
-        section11_conjBy_inv' (G := G) W1 g
+        Subgroup.conjBy_inv' (G := G) W1 g
       have hW2back : (W2.conjBy g⁻¹).conjBy g = W2 :=
-        section11_conjBy_inv' (G := G) W2 g
+        Subgroup.conjBy_inv' (G := G) W2 g
       simpa [hW1back, hW2back] using
         theorem_8_18_section16HatW_conjBy
           (G := G) (W1.conjBy g⁻¹) (W2.conjBy g⁻¹) g
@@ -1640,7 +1594,7 @@ public theorem theorem_8_18_typeIIDefinitionData_conj_back
     have hSetConj :
         section16ConjugateSet (U.conjBy g⁻¹ : Set G) g = (U : Set G) := by
       have hUback : (U.conjBy g⁻¹).conjBy g = U :=
-        section11_conjBy_inv' (G := G) U g
+        Subgroup.conjBy_inv' (G := G) U g
       simpa [hUback] using
         theorem_8_18_section16ConjugateSet_subgroup
           (G := G) (U.conjBy g⁻¹) g
@@ -1767,7 +1721,7 @@ public theorem theorem_8_18_typeIDefinitionData_conj_back
         left
         let eMF : MF ≃* MF.conjBy g := (MulAut.conj g).subgroupMap MF
         have hComm : IsMulCommutative MF :=
-          section12_isMulCommutative_of_mulEquiv eMF hRank.1
+          isMulCommutative_of_mulEquiv eMF hRank.1
         have hRankEq : groupRank MF = groupRank (MF.conjBy g) :=
           le_antisymm
             (groupRank_le_of_equiv eMF.symm)
@@ -2154,7 +2108,7 @@ private theorem theorem_8_18_support_conclusion_conj_back_mem_centralizerUnion
         (C := ambientDerivedSubgroup (T.conjBy g))
         (D := T.conjBy g)
         (X := TF.conjBy g)
-        (section12_ambientDerivedSubgroup_le (G := G) (E := T.conjBy g))
+        (section15_ambientDerived_le (G := G) (M := T.conjBy g))
         (by simpa [hLF_eq] using hx.1)
   have hconj :=
     theorem_8_18_section8CentralizerUnion_conj_back
@@ -2340,34 +2294,6 @@ private theorem theorem_8_18_prime_consequences_of_nonconj
   theorem_8_18_prime_disjoint_consequences (G := G) hData
     (theorem_8_18_prime_disjoint_of_nonconj (G := G) hData) hx
 
-private theorem theorem_8_18_msChoiceSource_eq_mf_of_typeI
-    {G : Type u} [Group G] [Finite G]
-    {M MF Ms : Subgroup G}
-    (hChoice : msChoiceSource M MF Ms)
-    (hTypeI : typeIDefinitionData M MF) :
-    Ms = MF := by
-  rcases hChoice with hI | hII | hIII | hIV | hV
-  · rcases hI with ⟨_hI, _hnotII, _hnotIII, _hnotIV, _hnotV, hMs⟩
-    exact hMs
-  · exact False.elim (hII.1 hTypeI)
-  · exact False.elim (hIII.1 hTypeI)
-  · exact False.elim (hIV.1 hTypeI)
-  · exact False.elim (hV.1 hTypeI)
-
-private theorem theorem_8_18_msChoiceSource_eq_mf_of_typeII
-    {G : Type u} [Group G] [Finite G]
-    {M MF Ms : Subgroup G}
-    (hChoice : msChoiceSource M MF Ms)
-    (hTypeII : typeIIDefinitionData M MF) :
-    Ms = MF := by
-  rcases hChoice with hI | hII | hIII | hIV | hV
-  · exact False.elim (hI.2.1 hTypeII)
-  · rcases hII with ⟨_hnotI, _hII, _hnotIII, _hnotIV, _hnotV, hMs⟩
-    exact hMs
-  · exact False.elim (hIII.2.1 hTypeII)
-  · exact False.elim (hIV.2.1 hTypeII)
-  · exact False.elim (hV.2.1 hTypeII)
-
 private theorem theorem_8_18_right_typeI_or_typeII_of_diff
     {G : Type u} [Group G] [Finite G]
     {T TF TT : Subgroup G}
@@ -2407,7 +2333,7 @@ private theorem theorem_8_18_right_theorem_8_12_source_data_of_diff
     rcases hTypeI with ⟨U, U1, U0, hF, hAlt⟩
     have hTypeI' : typeIDefinitionData T TF := ⟨U, U1, U0, hF, hAlt⟩
     have hTT_eq : TT = TF :=
-      theorem_8_18_msChoiceSource_eq_mf_of_typeI hTT hTypeI'
+      msChoiceSource_eq_mf_of_typeI hTT hTypeI'
     have hA1TF : A1T = a1Set TF := by
       simpa [hTT_eq] using hA1T
     refine ⟨U, ?_⟩
@@ -2423,7 +2349,7 @@ private theorem theorem_8_18_right_theorem_8_12_source_data_of_diff
       have hTypeII' : typeIIDefinitionData T TF :=
         ⟨U, W1, W2, U1, U0, hPsrc, hCond, hComm, hNorm, hF⟩
       have hTT_eq : TT = TF :=
-        theorem_8_18_msChoiceSource_eq_mf_of_typeII hTT hTypeII'
+        msChoiceSource_eq_mf_of_typeII hTT hTypeII'
       have hATTF :
           AT = section8CentralizerUnion (ambientDerivedSubgroup T) TF := by
         simpa [hTT_eq] using hAT
@@ -2705,8 +2631,8 @@ private theorem theorem_8_18_left_tilde_inter_support_coprime
     rcases theorem_8_18_right_typeI_or_typeII_of_diff
         (G := G) ⟨_hTmax, hTF, hTT, _hA1T, _hTcases⟩
         haTDiff.1 haTDiff.2 with hTypeI | hTypeII
-    · exact theorem_8_18_msChoiceSource_eq_mf_of_typeI hTT hTypeI
-    · exact theorem_8_18_msChoiceSource_eq_mf_of_typeII hTT hTypeII
+    · exact msChoiceSource_eq_mf_of_typeI hTT hTypeI
+    · exact msChoiceSource_eq_mf_of_typeII hTT hTypeII
   rcases theorem_8_18_support_conjugate_of_tilde_inter_nonempty
       (G := G) hData' ⟨y0, hy0⟩ with
     ⟨g, hSupp⟩

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AL49H
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -10,66 +12,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-omit [Finite G] in
-private lemma t_mem_ctxX (t tau x₁ x₂ : G) : t ∈ ctxX t tau x₁ x₂ := by
-  rw [ctxX]
-  exact Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-private lemma t_mem_ctxE (t x₁ x₂ : G) : t ∈ ctxE t x₁ x₂ := by
-  rw [ctxE]
-  exact Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-private lemma y_mem_ctxE (t x₁ x₂ : G) : x₁ ^ 2 ∈ ctxE t x₁ x₂ := by
-  rw [ctxE]
-  exact Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
-private lemma z_mem_ctxE (t x₁ x₂ : G) : (x₁ * x₂) ^ 2 ∈ ctxE t x₁ x₂ := by
-  rw [ctxE]
-  exact Subgroup.subset_closure (by simp)
-
-private lemma t_commute_tau (h : Ctx t L S x₁ x₂ lam rho tau) : Commute t tau :=
-  (mem_invCent_iff.mp (h.le_invCent h.tau_mem)).symm
-
-private lemma commute_ty (h : Ctx0 t L S x₁ x₂ lam rho) : Commute t (x₁ ^ 2) :=
-  (mem_invCent_iff.mp (L_le_invCent h.hyp (y_z_mem_L h).1)).symm
-
-private lemma commute_tz (h : Ctx0 t L S x₁ x₂ lam rho) : Commute t ((x₁ * x₂) ^ 2) :=
-  (mem_invCent_iff.mp (L_le_invCent h.hyp (y_z_mem_L h).2)).symm
-
-omit [Finite G] in
-private lemma mem_zpowers_eq_one_or_eq {z g : G} (hz : z * z = 1) (hg : g ∈ zpowers z) :
-    g = 1 ∨ g = z := by
-  let H : Subgroup G :=
-    { carrier := {g : G | g = 1 ∨ g = z}
-      one_mem' := Or.inl rfl
-      mul_mem' := by
-        rintro a b (rfl | rfl) (rfl | rfl)
-        · exact Or.inl (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inr (by simp)
-        · exact Or.inl (by rw [hz])
-      inv_mem' := by
-        rintro a (rfl | rfl)
-        · exact Or.inl (by simp)
-        · exact Or.inr (by rw [inv_eq_of_mul_eq_one_right hz]) }
-  exact (Subgroup.zpowers_le.mpr (show z ∈ H from Or.inr rfl)) hg
-
-omit [Finite G] in
-private lemma ctxX_le_sup (t tau x₁ x₂ : G) :
-    ctxX t tau x₁ x₂ ≤ ctxE t x₁ x₂ ⊔ zpowers tau := by
-  rw [ctxX]
-  refine (Subgroup.closure_le (K := ctxE t x₁ x₂ ⊔ zpowers tau)).mpr ?_
-  intro a ha
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
-  rcases ha with h | h | h | h
-  · rw [h]; exact Subgroup.mem_sup_left (t_mem_ctxE t x₁ x₂)
-  · rw [h]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers tau)
-  · rw [h]; exact Subgroup.mem_sup_left (y_mem_ctxE t x₁ x₂)
-  · rw [h]; exact Subgroup.mem_sup_left (z_mem_ctxE t x₁ x₂)
 
 omit [Finite G] in
 private lemma ctxE_le_fourGrp_sup_zpowers_t (t x₁ x₂ : G) :
@@ -139,25 +81,6 @@ private lemma fourGrp_commute_zpowers_tau (h : Ctx t L S x₁ x₂ lam rho tau) 
   exact (commute_fourGrp_tau h a ha).zpow_right k
 
 omit [Finite G] in
-private lemma conj_tau_eq_sq_mul_tau {a : G} (ha : tau * a * tau⁻¹ = a⁻¹) :
-    a * tau * a⁻¹ = a ^ 2 * tau := by
-  calc a * tau * a⁻¹
-      = a * (tau * a⁻¹ * tau⁻¹) * tau := by group
-    _ = a * (tau * a * tau⁻¹)⁻¹ * tau := by
-          rw [show tau * a⁻¹ * tau⁻¹ = (tau * a * tau⁻¹)⁻¹ by group]
-    _ = a * (a⁻¹)⁻¹ * tau := by rw [ha]
-    _ = a ^ 2 * tau := by rw [inv_inv, pow_two]
-
-private lemma tau_conj_x1x2 (h : Ctx t L S x₁ x₂ lam rho tau) :
-    tau * (x₁ * x₂) * tau⁻¹ = (x₁ * x₂)⁻¹ := by
-  have hcomm : Commute x₁ x₂ := h.wreath.comm
-  calc tau * (x₁ * x₂) * tau⁻¹
-      = (tau * x₁ * tau⁻¹) * (tau * x₂ * tau⁻¹) := by group
-    _ = x₁⁻¹ * x₂⁻¹ := by rw [h.tau_x₁, h.tau_x₂]
-    _ = (x₂ * x₁)⁻¹ := by rw [mul_inv_rev]
-    _ = (x₁ * x₂)⁻¹ := by rw [hcomm.eq]
-
-omit [Finite G] in
 private lemma conjIn_pair_of {M : Subgroup G} {m f : G} (hm : m ∈ M) (hmH : m ∈ invCent t)
     (hconj : m * tau * m⁻¹ = tau * f) :
     tau * f ∈ conjIn M tau ∧ t * tau * f ∈ conjIn M (t * tau) := by
@@ -196,7 +119,7 @@ theorem conjIn_ctxM_subset_ctxX (t tau x₁ x₂ : G) :
     conjIn (ctxM t tau x₁ x₂) t ⊆ (ctxX t tau x₁ x₂ : Set G) := by
   rintro u ⟨m, hm, rfl⟩
   rw [ctxM, Subgroup.mem_set_normalizer_iff] at hm
-  exact (hm t).mp (t_mem_ctxX t tau x₁ x₂)
+  exact (hm t).mp (S4B.p0_t_mem_X t tau x₁ x₂)
 
 theorem mem_ctxX_cases (h : Ctx t L S x₁ x₂ lam rho tau) (h44 : tau ^ 2 = 1) {u : G}
     (hu : u ∈ ctxX t tau x₁ x₂) :
@@ -209,12 +132,12 @@ theorem mem_ctxX_cases (h : Ctx t L S x₁ x₂ lam rho tau) (h44 : tau ^ 2 = 1)
   have hu' : u ∈ ctxE t x₁ x₂ ⊔ zpowers tau := ctxX_le_sup t tau x₁ x₂ hu
   obtain ⟨e, heE, s, hsZ, hue⟩ := (mem_sup_iff_of_commute hE_comm_tau).mp hu'
   have hs_cases : s = 1 ∨ s = tau :=
-    mem_zpowers_eq_one_or_eq (z := tau) (by rw [← pow_two]; exact h44) hsZ
+    CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (z := tau) (by rw [← pow_two]; exact h44) hsZ
   have he' : e ∈ fourGrp x₁ x₂ ⊔ zpowers t := ctxE_le_fourGrp_sup_zpowers_t t x₁ x₂ heE
   obtain ⟨f, hfF, q, hqZ, heq⟩ :=
     (mem_sup_iff_of_commute (fourGrp_commute_zpowers_t h)).mp he'
   have hq_cases : q = 1 ∨ q = t :=
-    mem_zpowers_eq_one_or_eq (z := t) (t_mul_self h.hyp) hqZ
+    CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (z := t) (S4B.p12a_hyp_t_sq h.hyp) hqZ
   have hfq : f * q = q * f := fourGrp_commute_zpowers_t h f hfF q hqZ
   have hfs : f * s = s * f := fourGrp_commute_zpowers_tau h f hfF s hsZ
   have hu_eq : u = (q * s) * f := by
@@ -263,15 +186,15 @@ theorem tau_mul_mem_conjIn (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore 
       (Subgroup.one_mem _) (Subgroup.one_mem _) (by simp)
   · rw [hf1]
     exact conjIn_pair_of (M := ctxM t tau x₁ x₂) (m := x₁) (f := x₁ ^ 2)
-      hx1M hx1H (by rw [conj_tau_eq_sq_mul_tau h.tau_x₁, tau_commute_y h])
+      hx1M hx1H (by rw [w4_conj_tau_eq_sq_mul_tau h.tau_x₁, tau_commute_y h])
   · rw [hf1]
     exact conjIn_pair_of (M := ctxM t tau x₁ x₂) (m := x₁ * x₂) (f := (x₁ * x₂) ^ 2)
       ((ctxM t tau x₁ x₂).mul_mem hx1M hx2M) ((invCent t).mul_mem hx1H hx2H)
-      (by rw [conj_tau_eq_sq_mul_tau (tau_conj_x1x2 h), tau_commute_z h])
+      (by rw [w4_conj_tau_eq_sq_mul_tau (S4B.p0b_tau_inv_mul h), tau_commute_z h])
   · rw [hf1]
     exact conjIn_pair_of (M := ctxM t tau x₁ x₂) (m := x₂) (f := x₁ ^ 2 * (x₁ * x₂) ^ 2)
       hx2M hx2H (by
-        rw [conj_tau_eq_sq_mul_tau h.tau_x₂, h.wreath.x₂_sq]
+        rw [w4_conj_tau_eq_sq_mul_tau h.tau_x₂, h.wreath.x₂_sq]
         exact ((show Commute tau (x₁ ^ 2) from tau_commute_y h).mul_right
           (show Commute tau ((x₁ * x₂) ^ 2) from tau_commute_z h)).eq.symm)
 

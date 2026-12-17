@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParam
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRows
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotSwapBLiftSchur
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTSwapNormalize
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,20 +21,6 @@ open CFSG.SeitzReduction.UnitaryPilot (modelToG symm_mem_modelToG)
 section Generic
 
 variable {G : Type*} [Group G] {t : G}
-
-theorem map_subtype_map_conj_eq {H : Subgroup G} (A : Subgroup H) (h : H) :
-    (A.map (MulAut.conj h).toMonoidHom).map H.subtype =
-      (A.map H.subtype).map (MulAut.conj (h : G)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-theorem map_le_centralizer_map_of_le {A B : Type*} [Group A] [Group B] (φ : A →* B)
-    {Y D : Subgroup A} (h : Y ≤ centralizer (D : Set A)) :
-    Y.map φ ≤ centralizer ((D.map φ : Subgroup B) : Set B) := by
-  rintro _ ⟨y, hy, rfl⟩
-  rw [mem_centralizer_iff]
-  rintro _ ⟨d, hd, rfl⟩
-  rw [← map_mul, ← map_mul, mem_centralizer_iff.1 (h hy) d hd]
 
 theorem exists_swapParam_of_decomposition {D : Type*} [Group D] (htt : t * t = 1)
     {Kc E : Subgroup G} (hcomm : Kc.map (MulAut.conj t).toMonoidHom ≤ centralizer (Kc : Set G))
@@ -95,7 +84,7 @@ theorem exists_swapDecomposition_rootTorusSp {m f : ℕ} (hset : SeitzSetting G 
       Kc ⊓ Kc.map (MulAut.conj t).toMonoidHom = ⊥ ∧
       Kc ⊔ Kc.map (MulAut.conj t).toMonoidHom = neighbourCore e k ∧
       neighbourCore e k ⊓ centralizer ({t} : Set G) = modelToG e (complSp K k) := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
@@ -137,9 +126,9 @@ theorem exists_swapDecomposition_rootTorusSp {m f : ℕ} (hset : SeitzSetting G 
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans eK
   let eD' : StatedSp m K ≃* D.subgroupOf H := ψD.symm.trans (subgroupOfEquivOfLe hDH).symm
   have hD'q : CFSG.Open.IsQuasisimple (D.subgroupOf H) :=
-    F4Pilot.isQuasisimple_open_of_mulEquiv (subgroupOfEquivOfLe hDH).symm hDq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (subgroupOfEquivOfLe hDH).symm hDq
   have hD'Z : center (D.subgroupOf H) = ⊥ :=
-    F4Pilot.center_eq_bot_congr (subgroupOfEquivOfLe hDH).symm hDZ
+    center_eq_bot_congr (subgroupOfEquivOfLe hDH).symm hDZ
   let eDb : D.subgroupOf H ≃* (D.subgroupOf H).map (QuotientGroup.mk' (oddCore H)) :=
     F4Pilot.mapMkEquivOfInfEqBot (oddCore H) (D.subgroupOf H)
       (F4Pilot.inf_oddCore_eq_bot hD'q hD'Z)
@@ -152,7 +141,7 @@ theorem exists_swapDecomposition_rootTorusSp {m f : ℕ} (hset : SeitzSetting G 
     F4Pilot.swapLift_decomposition ht't' hC hdata hOut hSchur
   have hKct : ((oddCoreLift Kb).map H.subtype).map (MulAut.conj t).toMonoidHom =
       ((oddCoreLift Kb).map (MulAut.conj (⟨t, htX⟩ : H)).toMonoidHom).map H.subtype :=
-    (map_subtype_map_conj_eq (oddCoreLift Kb) ⟨t, htX⟩).symm
+    (map_subtype_conj (oddCoreLift Kb) ⟨t, htX⟩).symm
   have hc1 : ((oddCoreLift Kb).map H.subtype).map (MulAut.conj t).toMonoidHom ≤
       centralizer (((oddCoreLift Kb).map H.subtype : Subgroup G) : Set G) := by
     rw [hKct]

@@ -6,6 +6,10 @@ import CFSG.RankThree.Chevalley.SteinbergBTE6HighestRootGraph
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie5ProofWeyl
 import CFSG.LieType.Steinberg.CentralExt.GriessTwistedE6
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -152,7 +156,7 @@ theorem exists_elemAbelian_two_pow_six_twistedE6 {ℓ f : ℕ} (hℓ : ℓ.Prime
   set V₁ := V₀.map (MulAut.conj g0).toMonoidHom with hV₁
   have hAcard : Nat.card A = 2 ^ 6 := card_twoTorsionTuples h2
   have hrinj : Function.Injective (rootDiagUnitHom TwistTag.E6.tag L) :=
-    CFSG.RankThree.PartTwo.Sec11.KS11Lie5Proof.rootDiagUnit_injective'
+    HardMathSupport.C14W1.rootDiagUnit_injective'
   have hV₁card : Nat.card V₁ = 2 ^ 6 := by
     rw [hV₁, Subgroup.card_map_of_injective (MulAut.conj g0).injective, hV₀,
       Subgroup.card_map_of_injective hrinj, hAcard]
@@ -316,10 +320,10 @@ theorem exists_twoLocal_rootSpan_graphFixed {t : TwistTag}
   have hw'1 : w' ≠ 1 := fun h => hw1 (congrArg Subtype.val h)
   refine ⟨Subgroup.zpowers w', (E₀ ⊓ twistedFixedGroup t K σ).subgroupOf
       (graphFixedRootGroup t K σ),
-    CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.isPGroup_two_zpowers_of_sq hw'2,
-    CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.zpowers_ne_bot_of_ne_one hw'1, ?_, ?_, ?_⟩
+    GroupTheory.isPGroup_zpowers_of_sq_eq_one hw'2,
+    zpowers_ne_bot_of_ne_one hw'1, ?_, ?_, ?_⟩
   · intro e he
-    refine CFSG.LocalAnalysis.GLTheoremA.S267.ModelGen.mem_normalizer_of_forall_comm
+    refine modelB_mem_normalizer_of_comm
       fun u hu => ?_
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
     have hc : e * w' = w' * e :=
@@ -427,7 +431,7 @@ theorem five_le_twoLocalRank_cat_twistedE6 (Q : TauCeti.PrimePower)
     have h1 : Q.p ∣ Q.p ^ Q.exponent + 1 := h.trans (Nat.gcd_dvd_right _ _)
     have h0 : Q.p ∣ Q.p ^ Q.exponent := dvd_pow_self _ Q.exponent_pos.ne'
     exact Q.prime_p.not_dvd_one ((Nat.dvd_add_right h0).1 h1)
-  have hnc := exists_ne_comm_of_perfect hperf
+  have hnc := exists_mul_ne_of_perfect hperf
   obtain ⟨V, hVe, hVc⟩ :=
     exists_elemAbelian_two_pow_six_twistedE6 Q.prime_p hQ2 Q.exponent_pos K hK σ hσ
   obtain ⟨U, E, hU, hUne, hEU, hE, hEc⟩ :=

@@ -4,6 +4,11 @@ public import CFSG.Goldschmidt.StatementsH
 import CFSG.Goldschmidt.Steps.Fusion
 import CFSG.Goldschmidt.Steps.ZStarLemma
 import CFSG.LocalAnalysis.ZStar
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,50 +33,13 @@ namespace PropHSetup
 
 variable {G : Type*} [Group G]
 
-theorem isMulCommutative_of_le {A U : Subgroup G} (hA : IsMulCommutative A) (hUA : U ≤ A) :
-    IsMulCommutative U := by
-  refine ⟨⟨fun a b => Subtype.ext ?_⟩⟩
-  have h : (a : G) * b = b * a := congrArg Subtype.val (hA.is_comm.comm ⟨a, hUA a.2⟩ ⟨b, hUA b.2⟩)
-  exact h
-
-theorem center_eq_bot [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) :
-    Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    have hb : b ∈ Subgroup.center G := by
-      rw [h]
-      exact Subgroup.mem_top b
-    exact absurd (Subgroup.mem_center_iff.1 hb a) hab
-
-theorem commutator_eq_top [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a) :
-    commutator G = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · obtain ⟨a, b, hab⟩ := hnab
-    have hc : ⁅a, b⁆ ∈ commutator G := by
-      rw [_root_.commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-    exact absurd hc hab
-  · exact h
-
-theorem exists_orderOf_eq_two [Finite G] {U : Subgroup G} (hUp : IsPGroup 2 U) (hU1 : U ≠ ⊥) :
-    ∃ u ∈ U, orderOf u = 2 := by
-  obtain ⟨n, hn⟩ := hUp.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hU1 (Subgroup.card_eq_one.1 (by simpa using hn))
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := U) 2
-    (by rw [hn]; exact dvd_pow_self 2 hn0)
-  exact ⟨u, u.2, by rw [Subgroup.orderOf_coe, hu]⟩
-
 end PropHSetup
 
 open PropHSetup in
 theorem N31 : S_N31 := by
   intro G _ _ _ hnab S A U hAS hAab hcl hUA hU
   obtain ⟨hUS, hU1, hUcl, hUmin⟩ := hU
-  have hUab : IsMulCommutative U := isMulCommutative_of_le hAab hUA
+  have hUab : IsMulCommutative U := section15_isMulCommutative_of_le hAab hUA
   have hUp : IsPGroup 2 U := (S.isPGroup).to_le hUS
   have hsq : ∀ x ∈ U, x ^ 2 = 1 := by
     obtain ⟨V, hV⟩ : ∃ V : Subgroup G, ∀ x, x ∈ V ↔ x ∈ U ∧ x ^ 2 = 1 := by
@@ -89,7 +57,7 @@ theorem N31 : S_N31 := by
       rw [hVset]
       exact stronglyClosed_sq_eq_one hUcl
     have hV1 : V ≠ ⊥ := by
-      obtain ⟨u, hu, huo⟩ := exists_orderOf_eq_two hUp hU1
+      obtain ⟨u, hu, huo⟩ := ABGTheoremB.exists_orderOf_eq_two hUp hU1
       have hu2 : u ^ 2 = 1 := huo ▸ pow_orderOf_eq_one u
       have hu1 : u ≠ 1 := by
         rintro rfl
@@ -109,7 +77,7 @@ theorem N31 : S_N31 := by
       g⁻¹ * x * g ∈ Subgroup.normalizer (U : Set G) → (∃ k : ℕ, x ^ (2 ^ k) = 1) →
       ∃ m ∈ Subgroup.normalizer (U : Set G), m⁻¹ * x * m = g⁻¹ * x * g :=
     N5a G S A _ hAS hAab hcl hNA
-  refine ⟨hel, ?_, hNA, hctl, fun H hH => N5c G S A _ hAS hAab hcl (commutator_eq_top hnab) hNA
+  refine ⟨hel, ?_, hNA, hctl, fun H hH => N5c G S A _ hAS hAab hcl (commutator_eq_top_of_simple hnab) hNA
     H hH, ?_⟩
   ·
     by_contra h4
@@ -148,7 +116,7 @@ theorem N31 : S_N31 := by
         rw [hN0, Subgroup.mem_bot] at h
         calc g * (u : G) = (g * u * g⁻¹ * (u : G)⁻¹) * u * g := by group
           _ = u * g := by rw [h, one_mul]
-      rw [center_eq_bot hnab, Subgroup.mem_bot] at hz
+      rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab, Subgroup.mem_bot] at hz
       exact hu1' hz
     · rw [hNtop, Subgroup.card_top] at hNodd
       have huo : orderOf (u : G) = 2 := orderOf_eq_prime (by rw [sq]; exact hu2) hu1'

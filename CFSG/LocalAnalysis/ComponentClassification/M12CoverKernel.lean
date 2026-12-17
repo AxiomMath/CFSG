@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelFusion
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasBFusion
 public import CFSG.LocalAnalysis.ComponentClassification.M12J2CoverData
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -62,7 +65,7 @@ theorem ctss_m12_original_large_cyclic_kernel_false {G : Type} [Group G] [Finite
     exact hS4
   have hpt : p * t = t * p := mem_centralizer_singleton_iff.mp hpH
   have hp2 : orderOf p = 2 := by
-    rw [hpdef, show g⁻¹ * t * g = g⁻¹ * t * g⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq, ht]
+    rw [hpdef, show g⁻¹ * t * g = g⁻¹ * t * g⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux, ht]
   have hqH : g * t * g⁻¹ ∈ centralizer {t} := by
     rw [mem_centralizer_singleton_iff]
     calc g * t * g⁻¹ * t = g * (t * (g⁻¹ * t * g)) * g⁻¹ := by group
@@ -82,7 +85,7 @@ theorem ctss_m12_original_large_cyclic_kernel_false {G : Type} [Group G] [Finite
   obtain ⟨-, -, -, hinvq, -⟩ := hext g⁻¹ (g * t * g⁻¹) (by rw [inv_inv]) hg' hqH hqLS
   obtain ⟨a, haT, ha4⟩ := exists_orderOf_eq_four_of_isCyclic hTc hT2 (by omega)
   have ha2 : a ^ 2 = t :=
-    eq_of_orderOf_eq_two_of_isCyclic hTc (pow_mem haT 2) htT (orderOf_sq_of_orderOf_eq_four ha4)
+    LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hTc (pow_mem haT 2) htT (orderOf_sq_of_orderOf_eq_four ha4)
       ht
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
@@ -112,7 +115,7 @@ theorem ctss_m12_original_large_cyclic_kernel_false {G : Type} [Group G] [Finite
         exact inf_le_right
     · intro h hh
       by_cases hhLS : h ∈ L ⊔ T
-      · exact mem_sup_left hhLS
+      · exact Subgroup.mem_sup_left hhLS
       · have hmul : (⟨h, hh⟩ : centralizer ({t} : Set G)) * ⟨p, hpH⟩ ∈
             (L ⊔ T).subgroupOf (centralizer {t}) := by
           rw [mul_mem_iff_of_index_two hidx2, mem_subgroupOf, mem_subgroupOf]
@@ -120,7 +123,7 @@ theorem ctss_m12_original_large_cyclic_kernel_false {G : Type} [Group G] [Finite
         rw [mem_subgroupOf] at hmul
         have h' : h = h * p * p⁻¹ := by group
         rw [h']
-        exact mul_mem (mem_sup_left hmul) (inv_mem (mem_sup_right (mem_zpowers p)))
+        exact mul_mem (Subgroup.mem_sup_left hmul) (inv_mem (Subgroup.mem_sup_right (mem_zpowers p)))
   obtain ⟨hAL, -, hAcard, -, hAout, -, hderC, hAchar, -⟩ :=
     ctss_m12_outer_involution_full_cyclic_kernel_common_centralizer_ambient hLq ht' hZ' hHN π hπ
       hker (by rw [← hCH, inf_comm]) hTc hT2 hT4 hpH hp2 hpLS hHp hTp rfl
@@ -132,7 +135,7 @@ theorem ctss_m12_original_large_cyclic_kernel_false {G : Type} [Group G] [Finite
   have hpC : ∀ l ∈ L, l * p ∉ centralizer (L : Set G) := fun l hl h => hpLS (by
     have h' : p = l⁻¹ * (l * p) := by group
     rw [h']
-    exact mul_mem (mem_sup_left (inv_mem hl)) (mem_sup_right (by rw [← hCL]; exact h)))
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem hl)) (Subgroup.mem_sup_right (by rw [← hCL]; exact h)))
   have : Group.IsPerfect L := Group.isPerfect_def.2 hLq.1
   obtain ⟨θ, hθ, -⟩ := exists_normalizer_action hHN π hπ hkerZ
   obtain ⟨-, -, -, hfusL, -⟩ := external_data_of_mem_normalizer hLq ht' hZ' π hπ hker hpN hp2 hpC
@@ -150,7 +153,7 @@ theorem ctss_m12_original_large_cyclic_kernel_false {G : Type} [Group G] [Finite
       have h := (mem_normalizer_iff.mp hpN z).mp hzL
       rwa [hpinv] at h
     have hpz2 : orderOf (p * z) = 2 := by
-      refine orderOf_eq_prime ?_ fun h => hpLS (mem_sup_left ?_)
+      refine orderOf_eq_prime ?_ fun h => hpLS (Subgroup.mem_sup_left ?_)
       · rw [sq]
         calc p * z * (p * z) = p * (z * p) * z := by group
           _ = (p * p) * (z * z) := by rw [hzp']; group
@@ -169,7 +172,7 @@ theorem ctss_m12_original_large_cyclic_kernel_false {G : Type} [Group G] [Finite
   have htz : c⁻¹ * t * c = t * z := by
     calc c⁻¹ * t * c = c⁻¹ * (c * (t * z) * c⁻¹) * c := by rw [hc]
       _ = t * z := by group
-  have h1 := hLSfix c (by rw [htz]; exact mem_sup_left (mul_mem htL hzL))
+  have h1 := hLSfix c (by rw [htz]; exact Subgroup.mem_sup_left (mul_mem htL hzL))
   rw [htz, mul_eq_left] at h1
   rw [h1, orderOf_one] at hz2
   exact absurd hz2 (by norm_num)

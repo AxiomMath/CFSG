@@ -5,6 +5,10 @@ public import CFSG.RankThree.PartOne.K159.BorelSL
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherIncidenceGraph
 import CFSG.LieType.BorelTits.Basic
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -64,10 +68,6 @@ theorem map_slEquivProj_stabilizer (W : Submodule K (Fin 4 → K)) :
 
 end Bridge
 
-theorem index_map_toMonoidHom {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') (H : Subgroup G) :
-    (H.map e.toMonoidHom).index = H.index :=
-  Subgroup.index_map_of_bijective e.bijective H
-
 section Planes
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
@@ -91,9 +91,6 @@ theorem gaussianCoeff_four_two {q : ℕ} (hq : 2 ≤ q) :
   field_simp
   ring
 
-omit [CharP K 2] in
-theorem two_le_card : 2 ≤ Nat.card K := Finite.one_lt_card
-
 omit [Finite K] [CharP K 2] in
 theorem finrank_pos_lt_of_two {W : Submodule K (Fin 4 → K)} (hW : finrank K W = 2) :
     ⊥ < W ∧ W < ⊤ := by
@@ -106,9 +103,9 @@ theorem finrank_pos_lt_of_two {W : Submodule K (Fin 4 → K)} (hW : finrank K W 
 theorem index_stabilizer_plane {W : Submodule K (Fin 4 → K)} (hW : finrank K W = 2) :
     (stabilizer W).index = planeIndex (Nat.card K) := by
   have h1 := (subspace_index (K := K) (n := 4) (k := 2) (by norm_num)).2 W hW
-  rw [gaussianCoeff_four_two two_le_card] at h1
+  rw [gaussianCoeff_four_two two_le_card_field] at h1
   have h2 : (stabilizer W).index = (projStabilizer W).index := by
-    rw [← map_slEquivProj_stabilizer, index_map_toMonoidHom]
+    rw [← map_slEquivProj_stabilizer, index_map_mulEquiv]
   rw [h2]
   exact_mod_cast h1
 
@@ -130,8 +127,8 @@ theorem mem_planeStabilizers_iff {M : Subgroup (SpecialLinearGroup (Fin 4) K)} :
     have hidxW : ((projStabilizer W).index : ℚ) = gaussianCoeff 4 (finrank K W) (Nat.card K) :=
       (subspace_index (K := K) (n := 4) (k := finrank K W) hk4.le).2 W rfl
     have hpidx : (projStabilizer W).index = M.index := by
-      rw [hWM, index_map_toMonoidHom]
-    have hq2 := two_le_card (K := K)
+      rw [hWM, index_map_mulEquiv]
+    have hq2 := two_le_card_field (K := K)
     have hk : finrank K W = 2 := by
       by_contra hne
       have hg : gaussianCoeff 4 (finrank K W) (Nat.card K) = gaussianCoeff 4 2 (Nat.card K) := by
@@ -153,7 +150,7 @@ theorem map_mem_planeStabilizers (α : MulAut (SpecialLinearGroup (Fin 4) K))
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨h1, h2⟩ := mem_planeStabilizers_iff.1 hM
   refine mem_planeStabilizers_iff.2 ⟨map_mem_maximalParabolics α h1, ?_⟩
-  rw [index_map_toMonoidHom]
+  rw [index_map_mulEquiv]
   exact h2
 
 theorem card_planeStabilizers :
@@ -177,7 +174,7 @@ theorem card_planeStabilizers :
       exact ⟨W, hW, rfl⟩
   rw [himg, Nat.card_image_of_injOn hinj]
   have h1 := card_finrank_eq (K := K) (n := 4) (k := 2) (by norm_num)
-  rw [gaussianCoeff_four_two two_le_card] at h1
+  rw [gaussianCoeff_four_two two_le_card_field] at h1
   have h2 : Nat.card ↥{W : Submodule K (Fin 4 → K) | finrank K W = 2} =
       Nat.card {W : Submodule K (Fin 4 → K) // finrank K W = 2} := rfl
   rw [h2]
@@ -233,12 +230,6 @@ theorem mulVec_inv_mulVec_sl (g : SpecialLinearGroup (Fin n) K) (w : Fin n → K
   rw [Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel,
     Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
 
-theorem inv_mulVec_mulVec_sl (g : SpecialLinearGroup (Fin n) K) (w : Fin n → K) :
-    ((g⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ
-      ((g : Matrix (Fin n) (Fin n) K) *ᵥ w) = w := by
-  rw [Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-    Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-
 @[expose] def radical (W : Submodule K (Fin n → K)) : Subgroup (SpecialLinearGroup (Fin n) K) where
   carrier := {g | (∀ v, (g : Matrix (Fin n) (Fin n) K) *ᵥ v - v ∈ W) ∧
     ∀ w ∈ W, (g : Matrix (Fin n) (Fin n) K) *ᵥ w = w}
@@ -279,10 +270,6 @@ theorem radical_le_stabilizer (W : Submodule K (Fin n → K)) : radical W ≤ st
     exact hw
   · intro hx
     exact ⟨x, hx, by rw [mulVecLin_apply, hg.2 x hx]⟩
-
-omit [Field K] in
-theorem vec_add_self_eq_zero {K : Type} [Field K] [CharP K 2] (y : Fin n → K) : y + y = 0 := by
-  rw [← two_smul K y, CharTwo.two_eq_zero, zero_smul]
 
 theorem radical_mul_self [CharP K 2] {W : Submodule K (Fin n → K)}
     {g : SpecialLinearGroup (Fin n) K} (hg : g ∈ radical W) : g * g = 1 := by

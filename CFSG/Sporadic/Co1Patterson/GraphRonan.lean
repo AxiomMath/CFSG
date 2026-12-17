@@ -4,6 +4,8 @@ public import CFSG.Monster.B.Recog.GenericWalkHomotopy
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Combinatorics.SimpleGraph.Metric
+import CFSG.Mathlib.Combinatorics.SimpleGraph.Walk.Operations
 
 public section
 
@@ -12,20 +14,6 @@ namespace CFSG.Sporadic.Co1Patterson
 open SimpleGraph CFSG.Monster.B.Recog
 
 variable {V : Type*} {G : SimpleGraph V}
-
-private theorem cons_cons_symm {x y v : V} (h : G.Adj x y) (w : G.Walk x v) :
-    Homotopic (.cons h (.cons h.symm w)) w := by
-  simpa using (homotopic_backtrack (.nil : G.Walk x x) w h).symm
-
-private theorem cons_triangle {x y z v : V} (hxy : G.Adj x y) (hyz : G.Adj y z)
-    (hxz : G.Adj x z) (w : G.Walk z v) :
-    Homotopic (.cons hxz w) (.cons hxy (.cons hyz w)) := by
-  have h₁ := homotopic_triangle (.nil : G.Walk x x) (.cons hxz w) hxy hyz hxz.symm
-  have h₂ : Homotopic (.cons hxy (.cons hyz (.cons hxz.symm (.cons hxz w))))
-      (.cons hxy (.cons hyz w)) :=
-    ((cons_cons_symm hxz.symm w).cons hyz).cons hxy
-  rw [Walk.nil_append, Walk.nil_append] at h₁
-  exact h₁.trans h₂
 
 theorem homotopic_of_append_reverse {u v : V} {p q : G.Walk u v}
     (h : Homotopic (p.append q.reverse) .nil) : Homotopic p q := by
@@ -182,23 +170,6 @@ private def edgeHomotopic (G : SimpleGraph V) (i : ℕ) : Prop :=
   ∀ ⦃x y b : V⦄ (h : G.Adj x y) (p : G.Walk x b) (q : G.Walk y b),
     G.dist x b = i → G.dist y b = i → p.length = i → q.length = i → Homotopic p (.cons h q)
 
-private theorem dist_adj_cases {x y : V} (h : G.Adj x y) (b : V) :
-    G.dist x b = G.dist y b ∨ G.dist x b = G.dist y b + 1 ∨ G.dist y b = G.dist x b + 1 := by
-  have := h.diff_dist_adj (u := b)
-  rw [dist_comm (u := b) (v := x), dist_comm (u := b) (v := y)] at this
-  omega
-
-private theorem length_eq_dist_of_cons {x c y : V} (h : G.Adj x c) (p : G.Walk c y)
-    (hp : (Walk.cons h p).length = G.dist x y) : p.length = G.dist c y := by
-  have h₁ := dist_le p
-  have h₂ := dist_adj_cases h y
-  rw [Walk.length_cons] at hp
-  omega
-
-private theorem length_append_edge {u v w : V} (δ : G.Walk u v) (h : G.Adj v w) :
-    (δ.append (.cons h .nil)).length = δ.length + 1 :=
-  Walk.length_append δ _
-
 private theorem geodesicsHomotopic_of_le_one {m : ℕ} (hm : m ≤ 1) : geodesicsHomotopic G m := by
   intro x y p q _ hp hq
   obtain rfl := Walk.eq_of_length_le_one (p := p) (q := q) (by omega) (by omega)
@@ -276,8 +247,8 @@ private theorem geodesicsHomotopic_step {i : ℕ} (hi : 2 ≤ i)
     cases q with
     | nil => rw [Walk.length_nil] at hq; omega
     | @cons _ c' _ hxc' q₁ =>
-      have hc := length_eq_dist_of_cons hxc p₁ (hp.trans hd.symm)
-      have hc' := length_eq_dist_of_cons hxc' q₁ (hq.trans hd.symm)
+      have hc := Monster.GMS.length_eq_dist_of_cons hxc p₁ (hp.trans hd.symm)
+      have hc' := Monster.GMS.length_eq_dist_of_cons hxc' q₁ (hq.trans hd.symm)
       rw [Walk.length_cons] at hp hq
       exact homotopic_cons_of_induce_preconnected hP hQ
         {c | G.Adj x c ∧ G.dist c y = i - 1} (fun _ hz => hz.left) (fun _ hz => hz.right)

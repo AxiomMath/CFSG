@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.Recognition.McLCentralizerInputs
 public import CFSG.Sporadic.SmallOddCore.McLLocal
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -10,18 +13,6 @@ namespace CFSG.Sporadic.Recognition.McLCentralizer
 open Subgroup CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
   CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native
 open scoped commutatorElement
-
-theorem isPerfect_of_simple_nonabelian {K : Type*} [Group K] (hs : IsSimpleGroup K)
-    (h : ∃ a b : K, a * b ≠ b * a) : Group.IsPerfect K := by
-  refine Group.isPerfect_def.2 ?_
-  rcases hs.eq_bot_or_eq_top_of_normal (commutator K) with h1 | h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    apply hab
-    have hmem : ⁅a, b⁆ ∈ commutator K :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rwa [h1, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-  · exact h1
 
 theorem isPerfect_of_sq_eq {E K : Type*} [Group E] [Group K] [Group.IsPerfect K] (ρ : E →* K)
     (hρ : Function.Surjective ρ) {z g : E} (hz : z ∈ center E) (hz2 : z ^ 2 = 1)
@@ -129,11 +120,6 @@ theorem mclT0_mem_center :
   apply Subtype.ext
   exact mem_centralizer_singleton_iff.1 (mem_inf.1 g.2).2
 
-theorem mclRho_ker_le_center :
-    mclRho.ker ≤ center mclCt := by
-  rw [mclRho_ker_eq, zpowers_le]
-  exact mclT0_mem_center
-
 theorem mclT0_sq :
     (⟨mclT0, mclT0_mem_Ct⟩ : mclCt) ^ 2 = 1 := by
   apply Subtype.ext
@@ -150,16 +136,16 @@ theorem center_mclCt :
     center mclCt = mclRho.ker := by
   obtain ⟨hs, hnab⟩ := isSimple_range
   have hcen : center mclRho.range = ⊥ :=
-    CFSG.Sporadic.SuzOddCore.center_eq_bot_of_simple' hs hnab
+    sd_center_eq_bot_of_simple hs hnab
   have h := center_eq_ker_of_surjective mclRho.rangeRestrict mclRho.rangeRestrict_surjective hcen
-    (by rw [MonoidHom.ker_rangeRestrict]; exact mclRho_ker_le_center)
+    (by rw [MonoidHom.ker_rangeRestrict]; exact GH74.GLS.IVK.mclRho_ker_le_center)
   rwa [MonoidHom.ker_rangeRestrict] at h
 
 theorem isPerfect_mclCt
     (hL : liftCheck = true) :
     Group.IsPerfect mclCt := by
   obtain ⟨hs, hnab⟩ := isSimple_range
-  have : Group.IsPerfect mclRho.range := isPerfect_of_simple_nonabelian hs hnab
+  have : Group.IsPerfect mclRho.range := EvenSporadicStandard.HSStd.Zassenhaus.ONan.S5.isPerfect_of_simple hs hnab
   refine isPerfect_of_sq_eq mclRho.rangeRestrict mclRho.rangeRestrict_surjective
     (z := (⟨mclT0, mclT0_mem_Ct⟩ : mclCt)) (g := mooreLift 4) mclT0_mem_center mclT0_sq ?_
     (mooreLift_sq hL)

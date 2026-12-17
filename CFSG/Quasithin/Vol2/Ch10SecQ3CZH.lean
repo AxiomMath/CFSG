@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CZD
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CZF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,8 +29,8 @@ theorem all_natural : ∀ L' ∈ I', ∃ m, E2.IsL2Natural L' (fixV (autI hel (t
   · exact h
   · exfalso
     have hc := SecA.card_of_isL2Natural c.isL2Natural
-    rw [SecA.card_of_isA5Module (isA5Module_of_isA5Module c.hD hL' h5 K₀ c.hK₀)] at hc
-    exact SecA.two_pow_mul_ne_120 k hc.symm
+    rw [GE23.card_isA5Module (isA5Module_of_isA5Module c.hD hL' h5 K₀ c.hK₀)] at hc
+    exact two_pow_mul_ne_120 k hc.symm
 
 omit [Finite G] c in
 theorem twoResidual_le_normalizer :
@@ -39,11 +42,11 @@ theorem inf_centralizer_twoResidual_eq_bot :
   by_contra hne
   have hN : T ≤ Subgroup.normalizer ((omegaOneCenterOf (thompsonJ T) ⊓
       Subgroup.centralizer (twoResidual H : Set G) : Subgroup G) : Set G) := fun x hx =>
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨le_normalizer_E T hx,
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨CGT.PushingUpLit.BHS6.le_normalizer_omegaOneCenterOf_thompsonJ T hx,
       SecA.le_normalizer_centralizer (le_normalizer_twoResidual H) (c.T_le_H hx)⟩
   obtain ⟨z, hz, hz1, hzZ⟩ := c.exists_mem_Z inf_le_left hN hne
   apply hz1 (c.eq_one_of_mem_centralizer_H hzZ _)
-  have hzT := quasithinOmegaOneCenter_le_center T hzZ
+  have hzT := SzF53B2.B2Base.zb_le_S T hzZ
   have hle : H ≤ Subgroup.centralizer ({z} : Set G) := by
     rw [c.hHK]
     refine sup_le (fun x hx => ?_) (fun x hx => ?_)
@@ -72,7 +75,7 @@ theorem isSylowTwoOf_inf : IsSylowTwoOf (autI hel (thompsonJ T) ⊓ K₀) K₀ :
     by_cases h : L' = K₀
     · rw [h]
       exact Subgroup.le_normalizer
-    · exact SecE.le_normalizer_of_commute fun x hx y hy => c.hD.comm L' hL' K₀ c.hK₀ h x hx y hy
+    · exact shift_le_normalizer_of_comm fun x hx y hy => c.hD.comm L' hL' K₀ c.hK₀ h x hx y hy
   exact A4.isSylowTwoOf_inf_normal hsyl hKJ hJN
 
 theorem b_mem_normalizer_E :
@@ -106,7 +109,7 @@ theorem card_le_of_fix {A : Subgroup G}
     obtain ⟨g, hgJ, rfl⟩ := (mem_autI hel).mp hp.1
     refine IntMod.val_injective ?_
     rw [convI_apply_val, hxv]
-    have hc := (A4.omegaOneCenterOf_le_centerOf _ (hw a (hAE a.2))).2
+    have hc := (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ (hw a (hAE a.2))).2
     rw [Subgroup.mem_centralizer_iff.mp hc _ hgJ, mul_inv_cancel_right]
   have hRN : twoResidual H ≤ Subgroup.normalizer (VZ T H : Set G) := twoResidual_le_normalizer
   have hinj : Function.Injective fun a => ψ (x a) := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTRigid
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Finset.Insert
 
 public section
 
@@ -83,27 +85,6 @@ theorem map_levi_singleton_le {K : Type} [Field K] {N ε m : ℕ} (h : m + 1 = 2
   · obtain ⟨c, rfl⟩ := (CFSG.LieType.Universal.SpecialLinear.mem_rootSubgroup _ x).1 hx
     rw [MulEquiv.coe_toMonoidHom, q2CastSL_transvection]
     exact LinearPilot.transvection_mem_blockSpecialLinear _ (by simp) (by simp) c
-
-theorem subset_singleton_or_of_subset_pair {α : Type*} [DecidableEq α] {a b : α}
-    {I : Finset α} (hI : I ⊆ {a, b}) (hne : I ≠ {a, b}) : I ⊆ {a} ∨ I ⊆ {b} := by
-  by_cases hb : b ∈ I
-  · right
-    intro j hj
-    rcases Finset.mem_insert.1 (hI hj) with rfl | h
-    · exfalso
-      exact hne (Finset.Subset.antisymm hI (by
-        intro x hx
-        rcases Finset.mem_insert.1 hx with rfl | hx
-        · exact hj
-        · rw [Finset.mem_singleton.1 hx]
-          exact hb))
-    · exact h
-  · left
-    intro j hj
-    rcases Finset.mem_insert.1 (hI hj) with rfl | h
-    · exact Finset.mem_singleton_self _
-    · rw [Finset.mem_singleton.1 h] at hj
-      exact absurd hj hb
 
 section Recognition
 
@@ -259,8 +240,8 @@ theorem exists_ct_linRow_four_of_agree [Finite K] {f : ℕ} (hKc : Nat.card K = 
     rw [hfA2, hgB0]
     exact hcomm _ (hAblk a a.2) _ (hBblk b b.2) _ _
   set ρ : ↥(A ⊔ B) →* G := F4Pilot.supLift hcommAB hdisjAB fA gB hfg with hρ
-  have hρA : ∀ a : A, ρ ⟨a, mem_sup_left a.2⟩ = fA a := F4Pilot.supLift_apply_left _ _ hfg
-  have hρB : ∀ b : B, ρ ⟨b, mem_sup_right b.2⟩ = gB b := F4Pilot.supLift_apply_right _ _ hfg
+  have hρA : ∀ a : A, ρ ⟨a, Subgroup.mem_sup_left a.2⟩ = fA a := F4Pilot.supLift_apply_left _ _ hfg
+  have hρB : ∀ b : B, ρ ⟨b, Subgroup.mem_sup_right b.2⟩ = gB b := F4Pilot.supLift_apply_right _ _ hfg
   obtain ⟨φ, hφne, hφ0⟩ : ∃ φ : ∀ J : {J : Finset (Fin m) // J.card ≤ 2},
       (CFSG.LieType.Universal.SpecialLinear.rootDatum m K).leviAmalgam J →* G,
       (∀ (J : {J : Finset (Fin m) // J.card ≤ 2}) (h : J.1 ≠ J₀) x,

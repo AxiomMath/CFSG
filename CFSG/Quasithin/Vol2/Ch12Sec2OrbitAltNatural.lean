@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitTransfer
 public import CFSG.Quasithin.H13.StatementsL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -88,21 +90,9 @@ theorem allOnes_mul_self : G6.allOnes n * G6.allOnes n = 1 := by
   change (1 : ZMod 2) + 1 = 0
   decide
 
-theorem mem_zpowers_iff_of_mul_self {G : Type*} [Group G] {p : G} (hp : p * p = 1) (m : G) :
-    m ∈ Subgroup.zpowers p ↔ m = 1 ∨ m = p := by
-  constructor
-  · rintro ⟨k, rfl⟩
-    have h2 : p ^ (2 : ℤ) = 1 := by rw [zpow_two, hp]
-    change p ^ k = 1 ∨ p ^ k = p
-    rw [← Int.emod_add_mul_ediv k 2, zpow_add, zpow_mul, h2, one_zpow, mul_one]
-    rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h] <;> simp
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
-
 theorem mem_zpowers_allOnes (k : G6.PermMod n) :
     k ∈ Subgroup.zpowers (G6.allOnes n) ↔ k = 1 ∨ k = G6.allOnes n :=
-  mem_zpowers_iff_of_mul_self allOnes_mul_self k
+  mem_zpowers_two allOnes_mul_self k
 
 theorem wtP_mul_allOnes (x : G6.PermMod n) : wtP (x * G6.allOnes n) = n - wtP x := by
   classical

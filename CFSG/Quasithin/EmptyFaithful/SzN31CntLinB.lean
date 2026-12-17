@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN31CntLinA
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 

@@ -5,6 +5,10 @@ import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 import CFSG.RankThree.SubgroupLists.SL2Perfect
 import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 import CFSG.RankThree.PartTwo.Sec21.Item229Pre
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -40,7 +44,7 @@ theorem acts_trivially_of_rank_le_two {P S : Type*} [Group P]
     [hq : Fact q.Prime] (hq2 : q ≠ 2) (hPp : IsPGroup q P) (hexp : ∀ x : P, x ^ q = 1)
     (hclass : commutator P ≤ Subgroup.center P) (hrank : CFSG.pRank q P ≤ 2)
     (ρ : S →* MulAut P) : ρ = 1 := by
-  have hSperf : Group.IsPerfect S := isPerfect_of_isSimpleGroup hSnc
+  have hSperf : Group.IsPerfect S := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hSnc
   set V := P ⧸ frattini P
   obtain ⟨-, hcomm, hpow, -, d, hd, -⟩ := CFSG.GroupTheory.frattini_elementary_quotient hPp
   have hd2 : d ≤ 2 := by
@@ -51,8 +55,8 @@ theorem acts_trivially_of_rank_le_two {P S : Type*} [Group P]
       exact hd
     rwa [CFSG.RankThree.PartTwo.pRank_eq_of_isMulCommutative hq.out
       (CFSG.RankThree.PartTwo.quotient_pow_eq_one hexp _)
-      CFSG.RankThree.PartTwo.isMulCommutative_quotient_commutator hd'] at h1
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (W := V)
+      instIsMulCommutativeQuotientSubgroupCommutator hd'] at h1
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (W := V)
     (fun a b => hcomm.is_comm.comm a b) hpow hd
   set ρ' : S →* GL (Fin d) (ZMod q) :=
     (CFSG.SectionRank.Ccomm.elemAutEquivGL e).toMonoidHom.comp
@@ -81,7 +85,7 @@ theorem acts_trivially_of_rank_le_two {P S : Type*} [Group P]
       apply hxy
       apply hinj
       rw [map_mul, map_mul]
-      exact Sec4.Census.GL_comm_of_le_one (by omega) _ _
+      exact gl_comm_of_le_one (by omega) _ _
   ·
     obtain ⟨-, hkerP⟩ := CFSG.GroupTheory.frattini_automorphism_kernel hPp
     have hρker : ∀ s : S, ρ s ∈ (quotientAutomorphism (frattini P)).ker := by

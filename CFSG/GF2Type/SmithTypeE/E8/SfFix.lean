@@ -105,7 +105,7 @@ theorem e7Data_weyl_zero (i : Fin (Tag.rank .E7)) : e7Data_valid.sRefl i ⟨0, b
     exact e7Data_valid.sRefl_ne_self (a := ⟨0, by decide⟩) (by rw [e7_wt_one]; decide) h
   · intro hi
     refine e7Data_valid.sRefl_eq_self ?_
-    rw [e7_wt_zero, ite_eq_right hi]
+    rw [CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.e7_wt_zero_aux, ite_eq_right hi]
 
 theorem nC_mem_stabY_iff (i : Fin (Tag.rank .E7)) :
     nC .E7 (ZMod 2) i ∈ stabY ↔ i ≠ e7n6 := by

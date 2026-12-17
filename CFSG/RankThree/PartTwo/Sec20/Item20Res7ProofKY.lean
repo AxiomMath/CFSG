@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
 import CFSG.RankThree.PartTwo.KFacts.KS18OuterZ3
 import CFSG.RankThree.PartTwo.Sec11.LSSolvableProofKlein
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,7 +38,7 @@ theorem mem_pCoreOf_of_forall_comm {J : Subgroup G}
     exact e'.isSimpleGroup
   have hperf : Group.IsPerfect (↥J ⧸ CFSG.pCore 2 ↥J) := by
     have : Group.IsPerfect (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3
-        (GaloisField 2 2)) := KFacts.KS18.isPerfect_projectiveSL _
+        (GaloisField 2 2)) := GH74.GLS.Stage2.Signalizer.Odd87.isPerfect_projectiveSL3 _
     exact Group.IsPerfect.ofSurjective (f := e'.symm.toMonoidHom) (MulEquiv.surjective _)
   exact mem_pCoreOf_of_forall_comm_of_simple hsimple hperf hy hc
 
@@ -98,11 +99,11 @@ theorem step202KY_of
     congrArg Subtype.val (hA.1.1.is_comm.comm (⟨f, hf.1⟩ : A) ⟨f', hf'.1⟩)
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥X) with hπ
   have hπ1 : ∀ x : X, π x = 1 ↔ (x : G) ∈ Q := fun x => by
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec18.mem_pCore_iff_mem_pCoreOf]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
   have hcardimg : ∀ E : Subgroup G, E ≤ X → IsPGroup 3 E →
       Nat.card ((E.subgroupOf X).map π) = Nat.card E := by
     intro E hEX hE3
-    have h1 := card_eq_card_map_mul_inf_ker π (E.subgroupOf X)
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker π (E.subgroupOf X)
     have h2 : Nat.card ↥(E.subgroupOf X ⊓ π.ker) = 1 := by
       refine card_inf_eq_one_of_isPGroup hE3.comap_subtype ?_
       rw [hπ, QuotientGroup.ker_mk']
@@ -164,7 +165,7 @@ theorem step202KY_of
         (Subgroup.mem_centralizer_iff.mpr fun b hb => (hcomm a ha b hb).symm)
     set V := Fs ⊔ Fs' with hV
     have hVcard : Nat.card V = 81 := by
-      have h1 := Sec6.card_sup_mul_card_inf hFsN
+      have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hFsN
       rw [hinf, Subgroup.card_bot, mul_one, hFsc, hFsc'] at h1
       exact h1
     have hVset : ((V : Subgroup (X ⧸ CFSG.pCore 2 ↥X)) : Set (X ⧸ CFSG.pCore 2 ↥X)) =
@@ -281,7 +282,7 @@ theorem step202KY_of
   have hMK : M ≤ Subgroup.normalizer (K : Set G) := le_normalizer_normalClosureIn M c
   have hKK : ⁅K, K⁆ = K := (Subgroup.isPerfect_iff).mp hKperf
   intro y hy
-  apply Sec20.mem_normalizer_of_map_conj_le
+  apply Sec21.Item2113Proof.mem_normalizer_of_map_le
   refine Res7.le_of_le_sup_of_isPerfect hQ2 (hKX.trans hXQ) (hQM.trans hMK) hKK ?_ ?_
   · rw [← Subgroup.map_commutator, hKK]
   · rintro _ ⟨k, hk, rfl⟩

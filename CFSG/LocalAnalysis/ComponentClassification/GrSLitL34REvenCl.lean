@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCyclicKernel
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 import CFSG.Models.Blueprint
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -14,8 +15,7 @@ namespace CFSG.ComponentClassification.GrSLit
 open CFSG Subgroup CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.CatLeaf
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.Blueprint.Multiplier (genericOrders exceptionalOrders)
-open CFSG.RankThree.PartTwo.Sec4.Census (tableOrder odd_tableOrder odd_gcd_of_odd_right
-  odd_two_pow_sub_one odd_two_pow_add_one)
+open CFSG.RankThree.PartTwo.Sec4.Census (tableOrder odd_tableOrder odd_gcd_of_odd_right)
 
 namespace L34R
 
@@ -36,13 +36,13 @@ theorem classical_even_tableOrder {τ : StatedLieTag} {n f : ℕ}
   refine (Nat.not_even_iff_odd.mpr ?_) (even_iff_two_dvd.mpr h2)
   simp only [Blueprint.classicalTags, Finset.mem_insert, Finset.mem_singleton] at hτ
   rcases hτ with rfl | rfl | rfl | rfl | rfl | rfl
-  · refine odd_tableOrder (odd_gcd_of_odd_right (odd_two_pow_sub_one hf)) odd_one ?_
+  · refine odd_tableOrder (odd_gcd_of_odd_right (odd_two_pow_sub_one' hf)) odd_one ?_
     unfold exceptionalOrders
     split <;> simp_all
-  · refine odd_tableOrder (odd_gcd_of_odd_right (odd_two_pow_add_one hf)) odd_one ?_
+  · refine odd_tableOrder (odd_gcd_of_odd_right (odd_two_pow_add_one_of_pos hf)) odd_one ?_
     unfold exceptionalOrders
     split <;> simp_all
-  · refine odd_tableOrder (odd_gcd_of_odd_right (odd_two_pow_sub_one hf)) odd_one ?_
+  · refine odd_tableOrder (odd_gcd_of_odd_right (odd_two_pow_sub_one' hf)) odd_one ?_
     unfold exceptionalOrders
     split <;> simp_all
   · exact absurd rfl hadm.2.2.2
@@ -85,7 +85,7 @@ theorem false_of_classical_outer (hO : LieOrderFormulasInput)
   have hL : IsPComponent 2 L := h.2.2.1
   obtain ⟨eP⟩ := GrSLit.nonempty_fusionZStar_equiv_of_mulEquiv' (subgroupOfEquivOfLe h.2.1).symm
   have htypeL : IsL34Type (L ⧸ Open.fusionZStar L) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eP htype
+    Blueprint.LieModel.of_mulEquiv eP htype
   rcases classical_even_tableOrder hτ hadm h2 with
     ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
     ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩

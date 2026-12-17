@@ -11,13 +11,13 @@ namespace CertificateChecks.Batch8952
 
 open CFSG.Quasithin.JonesParshall
 
-private theorem cmat_g2a_0 : wordEvalM mats8 [6, 1, 5, 1, 6, 5] = matA2 := by
+public theorem cmat_g2a_0 : wordEvalM mats8 [6, 1, 5, 1, 6, 5] = matA2 := by
   decide +kernel
 
-private theorem cmat_g2b_0 : wordEvalM mats8 [7, 5, 3, 7, 3, 5] = matB2 := by
+public theorem cmat_g2b_0 : wordEvalM mats8 [7, 5, 3, 7, 3, 5] = matB2 := by
   decide +kernel
 
-private theorem gens8_inv_0 : ∀ i : Fin 8, mats8 i * mats8 i = 1 := by
+public theorem gens8_inv_0 : ∀ i : Fin 8, mats8 i * mats8 i = 1 := by
   decide +kernel
 
 private theorem conj_g2a_0 : mats8 0 * matA2 * mats8 0 =

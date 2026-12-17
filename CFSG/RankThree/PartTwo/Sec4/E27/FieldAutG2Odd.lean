@@ -25,7 +25,7 @@ theorem fieldAutData_G2_odd {p f : ℕ} (hp : p.Prime) (_hp2 : p ≠ 2)
         ¬ p ∣ Nat.card (g2Fixed σ)) :
     FieldAutData (adjointGroup .G2 K) p := by
   classical
-  have : CharP K 2 := charP_two_of_card hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : Fact p.Prime := ⟨hp⟩
   refine fieldAutData_of_standard (MulAut.conj : adjointGroup .G2 K →* MulAut _).range
     {g | ∃ σ : K ≃+* K, orderOf σ = p ∧ g = entrywiseAdjointAut .G2 σ} ?_ ?_ ?_ ?_ ?_

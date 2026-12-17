@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.I32Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,11 +24,6 @@ theorem isComponentOf_conjugate {K : Subgroup Y} (hK : CFSG.Open.IsComponentOf K
     CFSG.Open.IsComponentOf (CFSG.conjugate K g) ⊤ :=
   (LocalComponents.equiv_iff (MulAut.conj g⁻¹) K).mpr hK
 
-theorem layer_le_normalizer {K : Subgroup Y} (hK : CFSG.Open.IsComponentOf K ⊤) :
-    Layer.subgroup Y ≤ Subgroup.normalizer (K : Set Y) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (Layer.component_le hK)).mp
-    (Layer.normal_component hK)
-
 theorem commute_of_ne_component {K K' : Subgroup Y} (hK : CFSG.Open.IsComponentOf K ⊤)
     (hK' : CFSG.Open.IsComponentOf K' ⊤) (hne : K ≠ K') : ⁅K, K'⁆ = ⊥ :=
   LocalComponents.commute_of_ne K K' hK hK' hne
@@ -39,29 +36,6 @@ theorem isSubnormal_of_le_layer {B : Subgroup Y} (hB : B ≤ Layer.subgroup Y)
   exact CFSG.Open.IsSubnormal.step hB ((Subgroup.normal_subgroupOf_iff_le_normalizer hB).mpr hn)
     (CFSG.Open.IsSubnormal.step le_top Subgroup.normal_subgroupOf (CFSG.Open.IsSubnormal.refl ⊤))
 
-omit [Finite Y] in
-theorem mem_normalizer_sup {A B : Subgroup Y} {y : Y} (hA : y ∈ Subgroup.normalizer (A : Set Y))
-    (hB : y ∈ Subgroup.normalizer (B : Set Y)) :
-    y ∈ Subgroup.normalizer ((A ⊔ B : Subgroup Y) : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
-omit [Finite Y] in
-theorem commutator_sup_sup_eq_bot {A₁ A₂ B₁ B₂ : Subgroup Y} (h11 : ⁅A₁, B₁⁆ = ⊥)
-    (h12 : ⁅A₁, B₂⁆ = ⊥) (h21 : ⁅A₂, B₁⁆ = ⊥) (h22 : ⁅A₂, B₂⁆ = ⊥) :
-    ⁅A₁ ⊔ A₂, B₁ ⊔ B₂⁆ = ⊥ := by
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-  have hA : ∀ A : Subgroup Y, ⁅A, B₁⁆ = ⊥ → ⁅A, B₂⁆ = ⊥ →
-      A ≤ Subgroup.centralizer ((B₁ ⊔ B₂ : Subgroup Y) : Set Y) := by
-    intro A h1 h2
-    rw [Subgroup.le_centralizer_iff]
-    refine sup_le ?_ ?_
-    · rw [← Subgroup.le_centralizer_iff]
-      exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h1
-    · rw [← Subgroup.le_centralizer_iff]
-      exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h2
-  exact sup_le (hA _ h11 h12) (hA _ h21 h22)
-
 variable {s : Y}
 
 omit [Finite Y] in
@@ -71,8 +45,8 @@ theorem orbitSub_le_layer {K : Subgroup Y} (hK : CFSG.Open.IsComponentOf K ⊤) 
 
 theorem layer_le_normalizer_orbitSub {K : Subgroup Y} (hK : CFSG.Open.IsComponentOf K ⊤) :
     Layer.subgroup Y ≤ Subgroup.normalizer (orbitSub s K : Set Y) := fun _ hy =>
-  mem_normalizer_sup (layer_le_normalizer hK hy)
-    (layer_le_normalizer (isComponentOf_conjugate hK s) hy)
+  mem_normalizer_sup' (ClassicalInvolution.layer_le_normalizer_of_isComponentOf hK hy)
+    (ClassicalInvolution.layer_le_normalizer_of_isComponentOf (isComponentOf_conjugate hK s) hy)
 
 omit [Finite Y] in
 theorem le_layer_of_mem_orbitFamily {A : Subgroup Y} (hA : A ∈ orbitFamily s) :
@@ -202,12 +176,12 @@ theorem exists_orbitSub_le (hs : s * s = 1) {C : Subgroup Y}
       have hcomap := Subgroup.map_le_iff_le_comap.mp hmap
       rwa [Subgroup.comap_map_eq_self_of_injective C.subtype_injective] at hcomap
     have hasub : CFSG.Open.IsSubnormal (A.subgroupOf C) ⊤ :=
-      Components.chain_of_mathlib_subnormal
-        ((Components.mathlib_subnormal_of_chain (isSubnormal_of_mem_orbitFamily hA)
+      Open.IsSubnormal.of_mathlib
+        ((Open.IsSubnormal.mathlib (isSubnormal_of_mem_orbitFamily hA)
           Subgroup.IsSubnormal.top).subgroupOf)
     have hTlocalsub : CFSG.Open.IsSubnormal ((sSup S').subgroupOf C) ⊤ :=
-      Components.chain_of_mathlib_subnormal
-        ((Components.mathlib_subnormal_of_chain (isSubnormal_sSup_orbitFamily hS'sub)
+      Open.IsSubnormal.of_mathlib
+        ((Open.IsSubnormal.mathlib (isSubnormal_sSup_orbitFamily hS'sub)
           Subgroup.IsSubnormal.top).subgroupOf)
     have hpairJoin : sSup ({A.subgroupOf C, (sSup S').subgroupOf C} : Set (Subgroup C)) =
         A.subgroupOf C ⊔ (sSup S').subgroupOf C := by simp

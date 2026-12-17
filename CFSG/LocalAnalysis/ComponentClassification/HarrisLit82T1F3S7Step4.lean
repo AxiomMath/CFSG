@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3S7Config
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Step4
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Reduce
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -23,7 +31,7 @@ theorem F3S7.spinSeven_conj_of_involution_three {L : Subgroup G}
     ∃ x ∈ L, x * u * x⁻¹ = v := by
   obtain ⟨K, _, _, hK, ⟨e₁⟩⟩ := nonempty_mulEquiv_spinSeven_three (by norm_num) hcov
   have hodd : Odd (Nat.card K) := by rw [hK]; decide
-  have hOodd := odd_card_pPrimeCore_two ↥L
+  have hOodd := OddStandard.ThmC.O2.A8.oc_odd_card ↥L
   have h2u : orderOf (e₁ (QuotientGroup.mk (⟨u, huL⟩ : ↥L))) = 2 := by
     rw [MulEquiv.orderOf_eq]
     exact orderOf_mk_eq_two hOodd (by rw [Subgroup.orderOf_mk]; exact hu)
@@ -56,7 +64,7 @@ theorem F3S7.map_subnormal_centralizer {A : Subgroup G} (x : ↥A) {J : Subgroup
     J.map A.subtype ≤ A ⊓ centralizer {(x : G)} ∧
       ((J.map A.subtype).subgroupOf (A ⊓ centralizer {(x : G)})).IsSubnormal := by
   set C := centralizer ({x} : Set ↥A) with hC
-  have hCA : C.map A.subtype = A ⊓ centralizer {(x : G)} := map_subtype_centralizer_mem x
+  have hCA : C.map A.subtype = A ⊓ centralizer {(x : G)} := LocalAnalysis.GLTheoremA.H81.map_subtype_centralizer x
   let eC : ↥C ≃* ↥(C.map A.subtype) := C.equivMapOfInjective A.subtype A.subtype_injective
   have hmap : (J.subgroupOf C).map eC.toMonoidHom =
       (J.map A.subtype).subgroupOf (C.map A.subtype) := by
@@ -84,7 +92,7 @@ theorem F3S7.isSubnormal_inf_of_subnormal {L A J : Subgroup G} (hLA : L ≤ A)
     ext x
     simp only [mem_subgroupOf, mem_inf, mem_comap, coe_inclusion]
     exact ⟨fun h => h.1, fun h => ⟨h, x.2.2⟩⟩
-  exact ⟨hJ.trans hle, CFSG.GroupTheory.isSubnormal_subgroupOf_trans hJ hle hJs h1⟩
+  exact ⟨hJ.trans hle, fj_isSubnormal_subgroupOf_trans hJ hle hJs h1⟩
 
 theorem F3S7.exists_lift_section_bar {X : Type} [Group X] [Finite X] {u : X}
     (hu : orderOf u = 2) {Y : Subgroup (X ⧸ pPrimeCore 2 X)}
@@ -99,7 +107,7 @@ theorem F3S7.exists_lift_section_bar {X : Type} [Group X] [Finite X] {u : X}
   let C := centralizer ({u} : Set X)
   have hu2 : u * u = 1 := by rw [← sq, ← hu, pow_orderOf_eq_one]
   have hCmap : C.map π = centralizer {(QuotientGroup.mk u : X ⧸ pPrimeCore 2 X)} :=
-    map_centralizer_eq (odd_card_pPrimeCore_two X) hu2
+    map_centralizer_eq (OddStandard.ThmC.O2.A8.oc_odd_card X) hu2
   let φ : ↥C →* ↥(centralizer ({(QuotientGroup.mk u : X ⧸ pPrimeCore 2 X)} :
       Set (X ⧸ pPrimeCore 2 X))) :=
     (π.comp C.subtype).codRestrict _ (fun x => hCmap ▸ mem_map_of_mem π x.2)
@@ -117,7 +125,7 @@ theorem F3S7.exists_lift_section_bar {X : Type} [Group X] [Finite X] {u : X}
       rw [← Subgroup.card_map_of_injective C.subtype_injective]
       exact Subgroup.card_dvd_of_le hle
     intro h2
-    exact (Nat.not_even_iff_odd.mpr (odd_card_pPrimeCore_two X)) (even_iff_two_dvd.mpr
+    exact (Nat.not_even_iff_odd.mpr (OddStandard.ThmC.O2.A8.oc_odd_card X)) (even_iff_two_dvd.mpr
       (h2.trans hc))
   let P₀ := (Y.subgroupOf (centralizer {(QuotientGroup.mk u : X ⧸ pPrimeCore 2 X)})).comap φ
   have hP₀s : P₀.IsSubnormal := hYs.comap φ
@@ -165,11 +173,11 @@ theorem F3S7.spinSeven_lift_three_three {z u : G} {L : Subgroup G}
     ∃ J : Subgroup G, IsSolvableTwoComponentIn J (centralizer {z} ⊓ centralizer {u}) ∧
       Nonempty (↥J ⧸ pPrimeCore 2 ↥J ≃* SL(2, ZMod 3)) ∧ e ∈ J := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hOodd := odd_card_pPrimeCore_two ↥L
+  have hOodd := OddStandard.ThmC.O2.A8.oc_odd_card ↥L
   have hz'c := mem_center_of_le_centralizer hL.1 hzL
   have hz' : orderOf (⟨z, hzL⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact hz
   have hu' : orderOf (⟨u, huL⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact hu
-  have hzc := mk_mem_center_of_mem_center (N := pPrimeCore 2 ↥L) hz'c
+  have hzc := mk_mem_center_of_mem_center (A := pPrimeCore 2 ↥L) hz'c
   have hz1 := mk_ne_one_of_orderOf_two hz'
   have hū2 : orderOf (QuotientGroup.mk (⟨u, huL⟩ : ↥L) : ↥L ⧸ pPrimeCore 2 ↥L) = 2 :=
     orderOf_mk_eq_two hOodd hu'
@@ -196,7 +204,7 @@ theorem F3S7.spinSeven_lift_three_three {z u : G} {L : Subgroup G}
   let eJ : ↥P ≃* ↥(P.map L.subtype) := P.equivMapOfInjective L.subtype L.subtype_injective
   obtain ⟨hJ, hJe⟩ := F3.isSolvableTwoComponentIn_sup h3 h4
     ((QuotientGroup.congr _ _ eJ.symm (pPrimeCore_map_iso 2 eJ.symm)).trans (eP.trans eY))
-  refine ⟨_, hJ, hJe, mem_sup_left ⟨⟨e, heL⟩, hmem _ ?_ heY, rfl⟩⟩
+  refine ⟨_, hJ, hJe, Subgroup.mem_sup_left ⟨⟨e, heL⟩, hmem _ ?_ heY, rfl⟩⟩
   rw [mem_centralizer_singleton_iff]
   apply Subtype.ext
   have hzu : z * u = u * z := mem_centralizer_singleton_iff.mp (hL.1 huL) |>.symm
@@ -219,10 +227,10 @@ theorem S7Config.false_of_nonSL (hI : S7Inputs) (h : S7Config G z L) {τ : G}
     (hzJ : z ∈ J) (hJL : J ≤ L) : False := by
   have := h.simple
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hzτ : z ∈ centralizer ({τ} : Set G) := mem_centralizer_comm hτz
+  have hzτ : z ∈ centralizer ({τ} : Set G) := mem_centralizer_singleton_symm hτz
   have hJ' : IsTwoComponentIn J (centralizer {τ} ⊓ centralizer {z}) :=
     inf_comm (centralizer {z}) (centralizer {τ}) ▸ hJ
-  have hcovK : IsCoverOf .POmegaOdd 3 3 1 2 (Bar K) := isCoverOf_of_mulEquiv eK.symm h.hcov
+  have hcovK : IsCoverOf .POmegaOdd 3 3 1 2 (Bar K) := S74.isCoverOf_congr eK.symm h.hcov
   have hτ2 := isPGroup_zpowers_of_orderOf_two hτ
   have hz2 := isPGroup_zpowers_of_orderOf_two h.hz
   have hττ : τ ^ 2 ^ 1 = 1 := by rw [pow_one, ← hτ, pow_orderOf_eq_one]
@@ -251,7 +259,7 @@ theorem S7Config.false_of_nonSL (hI : S7Inputs) (h : S7Config G z L) {τ : G}
       have hle : K ⊓ centralizer {z} ≤ centralizer {τ} ⊓ centralizer {z} :=
         inf_le_inf_right _ hK.1
       have hJK' : IsTwoComponentIn J (K ⊓ centralizer {z}) :=
-        ⟨le_inf hJK (hJ.1.trans inf_le_left), L219.isSubnormal_subgroupOf_of_le hle hJ'.2.1,
+        ⟨le_inf hJK (hJ.1.trans inf_le_left), subgroupOf_isSubnormal_of_le hle hJ'.2.1,
           hJ.2.2⟩
       have hz' : orderOf (⟨z, hzK⟩ : ↥K) = 2 := by rw [Subgroup.orderOf_mk]; exact h.hz
       obtain ⟨hJbar, -⟩ :=
@@ -260,7 +268,7 @@ theorem S7Config.false_of_nonSL (hI : S7Inputs) (h : S7Config G z L) {τ : G}
       have hτ' : orderOf (⟨τ, hτK⟩ : ↥K) = 2 := by rw [Subgroup.orderOf_mk]; exact hτ
       obtain ⟨c0, -, -, -⟩ := lemma410c_three (by norm_num) hcovK
         (mk_mem_center_of_mem_center hτc) (mk_ne_one_of_orderOf_two hτ')
-        (orderOf_mk_eq_two (odd_card_pPrimeCore_two ↥K) hz') hc
+        (orderOf_mk_eq_two (OddStandard.ThmC.O2.A8.oc_odd_card ↥K) hz') hc
       exact c0 _ hJbar
   ·
     have hzQ : z ∈ coreActionKernel K := le_coreActionKernel_of_ne hYc hK hYK (hJY' hzJ)
@@ -274,7 +282,7 @@ theorem S7Config.false_of_nonSL (hI : S7Inputs) (h : S7Config G z L) {τ : G}
       inf_comm (centralizer {τ}) (centralizer {z}) ▸ hX
     have heK : ↥X ⧸ pPrimeCore 2 ↥X ≃* Bar L := eX.trans eK
     have hcovX : IsCoverOf .POmegaOdd 3 3 1 2 (↥X ⧸ pPrimeCore 2 ↥X) :=
-      isCoverOf_of_mulEquiv heK.symm h.hcov
+      S74.isCoverOf_congr heK.symm h.hcov
     obtain ⟨Y₁, hY₁, -, -, hXY⟩ := T23.exists_pumpup_of_mem hτ hτz hX' hτX
     set 𝒴 := Y₁.map (centralizer {z}).subtype with h𝒴def
     have h𝒴c : IsTwoComponentIn 𝒴 (centralizer {z}) := T23.isTwoComponentIn_map_subtype hY₁
@@ -295,7 +303,7 @@ theorem S7Config.false_of_nonSL (hI : S7Inputs) (h : S7Config G z L) {τ : G}
           le_perfectResidual_map (le_inf hX𝒴 (hX'.1.trans inf_le_right)) hX.2.2.1
         have heq := eq_of_le_of_isTwoComponentIn hX' hX'' hXX''
         let eY : ↥X ≃* ↥(centralizerResidual 𝒴 τ) := MulEquiv.subgroupCongr heq
-        exact h𝒴L (h.eq_of_isCoverOf hI h𝒴c (isCoverOf_of_mulEquiv
+        exact h𝒴L (h.eq_of_isCoverOf hI h𝒴c (S74.isCoverOf_congr
           ((QuotientGroup.congr _ _ eY (pPrimeCore_map_iso 2 eY)).trans eX'') hcovX))
       ·
         have h𝒴top : 𝒴 ≠ ⊤ := fun ht =>
@@ -303,7 +311,7 @@ theorem S7Config.false_of_nonSL (hI : S7Inputs) (h : S7Config G z L) {τ : G}
         have hle : 𝒴 ⊓ centralizer {τ} ≤ centralizer {z} ⊓ centralizer {τ} :=
           inf_le_inf_right _ h𝒴c.1
         have hX𝒴' : IsTwoComponentIn X (𝒴 ⊓ centralizer {τ}) :=
-          ⟨le_inf hX𝒴 (hX'.1.trans inf_le_right), L219.isSubnormal_subgroupOf_of_le hle hX'.2.1,
+          ⟨le_inf hX𝒴 (hX'.1.trans inf_le_right), subgroupOf_isSubnormal_of_le hle hX'.2.1,
             hX'.2.2⟩
         have hMX := isMTypeSchur_of_bar_equiv h.hM hX.2.2 heK.symm
         have hIX : InductionTypeField 3 ↥X := ⟨1, le_rfl, .inl hcovX⟩
@@ -313,7 +321,7 @@ theorem S7Config.false_of_nonSL (hI : S7Inputs) (h : S7Config G z L) {τ : G}
         let eX𝒴 : ↥(X.subgroupOf 𝒴) ≃* ↥X := subgroupOfEquivOfLe hX𝒴
         exact F3S7.false_of_lemma51eOdd hI.l51e h𝒴c.2.2 Nat.prime_three (by norm_num) hch hτ'
           hc (isTwoComponentIn_subgroupOf_inf hτ𝒴 hX𝒴') hτX le_rfl
-          (isCoverOf_of_mulEquiv (QuotientGroup.congr _ _ eX𝒴.symm (pPrimeCore_map_iso 2 eX𝒴.symm))
+          (S74.isCoverOf_congr (QuotientGroup.congr _ _ eX𝒴.symm (pPrimeCore_map_iso 2 eX𝒴.symm))
             hcovX)
 
 theorem S7Config.mem_of_intrinsic (hI : S7Inputs) (h : S7Config G z L) {τ : G}
@@ -323,8 +331,8 @@ theorem S7Config.mem_of_intrinsic (hI : S7Inputs) (h : S7Config G z L) {τ : G}
   by_contra hτL
   have := h.simple
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hzτ : z ∈ centralizer ({τ} : Set G) := mem_centralizer_comm hτz
-  have hcovK : IsCoverOf .POmegaOdd 3 3 1 2 (Bar K) := isCoverOf_of_mulEquiv eK.symm h.hcov
+  have hzτ : z ∈ centralizer ({τ} : Set G) := mem_centralizer_singleton_symm hτz
+  have hcovK : IsCoverOf .POmegaOdd 3 3 1 2 (Bar K) := S74.isCoverOf_congr eK.symm h.hcov
   have hz2 := isPGroup_zpowers_of_orderOf_two h.hz
   have hττ : τ ^ 2 ^ 1 = 1 := by rw [pow_one, ← hτ, pow_orderOf_eq_one]
   have hτsq : τ * τ = 1 := by rw [← sq, ← hτ, pow_orderOf_eq_one]
@@ -332,7 +340,7 @@ theorem S7Config.mem_of_intrinsic (hI : S7Inputs) (h : S7Config G z L) {τ : G}
   have hLn := h.normal hI
   have hLhn : (hatIn z L).Normal := hLn.map _ (QuotientGroup.mk'_surjective _)
   obtain ⟨hcompL, -, ⟨EL⟩⟩ := hatIn_spec h.hL
-  have hcovLh : IsCoverOf .POmegaOdd 3 3 1 2 ↥(hatIn z L) := isCoverOf_of_mulEquiv EL h.hcov
+  have hcovLh : IsCoverOf .POmegaOdd 3 3 1 2 ↥(hatIn z L) := S74.isCoverOf_congr EL h.hcov
   set zh : MBar z := QuotientGroup.mk ⟨z, hzH⟩ with hzh
   have hzhL : zh ∈ hatIn z L := mk_mem_hatIn h.hzL hzH
   have hzhc : (⟨zh, hzhL⟩ : ↥(hatIn z L)) ∈ center ↥(hatIn z L) := by
@@ -434,7 +442,7 @@ theorem S7Config.mem_of_intrinsic (hI : S7Inputs) (h : S7Config G z L) {τ : G}
       have hX' : IsTwoComponentIn (centralizerResidual K z) (centralizer {z} ⊓ centralizer {τ}) :=
         inf_comm (centralizer {τ}) (centralizer {z}) ▸ hX
       exact F3S7.false_of_fourGroupThree hI h.nonab h.kProper h.notCat h.hz hτ hne hzτc hJ hX'
-        hzJ hτX eJ le_rfl (isCoverOf_of_mulEquiv (eX.trans eK).symm h.hcov)
+        hzJ hτX eJ le_rfl (S74.isCoverOf_congr (eX.trans eK).symm h.hcov)
     ·
       have hJ' : IsSolvableTwoComponentIn J (centralizer {τ} ⊓ centralizer {z}) :=
         inf_comm (centralizer {z}) (centralizer {τ}) ▸ hJ
@@ -465,7 +473,7 @@ theorem S7Config.conj_mem (hI : S7Inputs) (h : S7Config G z L) (g : G)
     (hg : g * z * g⁻¹ ∈ centralizer {z}) : g * z * g⁻¹ ∈ L := by
   have hmap : (centralizer ({z} : Set G)).map (MulAut.conj g).toMonoidHom =
       centralizer {g * z * g⁻¹} := by
-    rw [map_centralizer_singleton_mulEquiv, MulAut.conj_apply]
+    rw [lmap_centralizer, MulAut.conj_apply]
   have hK : IsTwoComponentIn (L.map (MulAut.conj g).toMonoidHom) (centralizer {g * z * g⁻¹}) :=
     hmap ▸ L35.isTwoComponentIn_map_of_injective _ (MulAut.conj g).injective h.hL
   let eg : ↥L ≃* ↥(L.map (MulAut.conj g).toMonoidHom) :=
@@ -493,12 +501,12 @@ end Certified
 theorem S7Config.eq_of_mk_mem_center (h : S7Config G z L) {u : G} (huL : u ∈ L)
     (hu : orderOf u = 2) (huZ : (QuotientGroup.mk (⟨u, huL⟩ : ↥L) : Bar L) ∈ center (Bar L)) :
     u = z := by
-  have hOodd := odd_card_pPrimeCore_two ↥L
+  have hOodd := OddStandard.ThmC.O2.A8.oc_odd_card ↥L
   have hzc := mem_center_of_le_centralizer h.hL.1 h.hzL
   have hz' : orderOf (⟨z, h.hzL⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact h.hz
   have hu' : orderOf (⟨u, huL⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact hu
   have hZ2 : Nat.card ↥(center (Bar L)) = 2 := h.hcov.2.1
-  have heq := T23.eq_of_ne_one_of_card_two hZ2 (a := ⟨_, huZ⟩)
+  have heq := eq_of_ne_one_of_card_two hZ2 (a := ⟨_, huZ⟩)
     (b := ⟨_, mk_mem_center_of_mem_center hzc⟩)
     (fun h1 => mk_ne_one_of_orderOf_two hu' (congrArg Subtype.val h1))
     (fun h1 => mk_ne_one_of_orderOf_two hz' (congrArg Subtype.val h1))
@@ -536,7 +544,7 @@ theorem S7Config.exists_conj_ne (h : S7Config G z L) :
       have hdvd := orderOf_dvd_natCard (⟨z, hzN⟩ : N)
       rw [Subgroup.orderOf_mk, h.hz] at hdvd
       exact (Nat.not_even_iff_odd.mpr hNodd) (even_iff_two_dvd.mpr hdvd)
-  have hZ : center G = ⊥ := CatLeaf.center_eq_bot_of_simple h.nonab
+  have hZ : center G = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative h.nonab
   have hzc : z ∈ center G := by
     rw [mem_center_iff]
     intro g

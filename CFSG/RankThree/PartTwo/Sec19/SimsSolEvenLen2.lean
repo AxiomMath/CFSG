@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenLen4b
 import CFSG.RankThree.PartTwo.Sec19.SimsTheoremCTypes
 public import CFSG.CGT.PushingUpLit.SolK.SwapVec
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -100,7 +105,7 @@ theorem stabSub_le_pCoreOf {K : Subgroup G} {x : G} (hxK : ∀ k ∈ K, k * x * 
       have hz2 : z ^ (2 ^ j₀) = 1 := by
         obtain ⟨l, hl⟩ := Subgroup.mem_zpowers_iff.1 hzx
         rw [← hl, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hj₀, one_zpow]
-      have hz1 : z = 1 := eq_one_of_pow_odd hm hzm hz2
+      have hz1 : z = 1 := eq_one_of_odd_of_two hm hzm hz2
       have : u * p * u⁻¹ = p := by
         have h4 : u * p * u⁻¹ * p⁻¹ = 1 := by rw [← hz]; exact hz1
         exact mul_inv_eq_one.1 h4
@@ -109,7 +114,7 @@ theorem stabSub_le_pCoreOf {K : Subgroup G} {x : G} (hxK : ∀ k ∈ K, k * x * 
     have huK : u ∈ K := huS.1
     have huP : u ∈ P := hcons u huK hcomm
     obtain ⟨j, hj⟩ := exists_two_pow_of_mem_pCoreOf K huP
-    exact eq_one_of_pow_odd hm hum hj
+    exact eq_one_of_odd_of_two hm hum hj
   have hS2 : IsPGroup 2 S := isPGroup_two_of_forall h2
   exact le_pCoreOf_of_normalized hSK hnorm hS2
 
@@ -201,7 +206,7 @@ theorem card_le_two_mul_ker (π : A →* B) (c : A →* A) (y : B)
       have : c a = x := by simpa [inv_mul_eq_one] using (inv_mul_eq_one.1 h1).symm
       exact this ▸ he
     have hhne : (h : A) ≠ 1 := fun h' => hne (Subtype.ext h')
-    have heq := eq_of_card_le_two hker (a := (⟨x⁻¹ * c a, hkx⟩ : π.ker)) (b := ⟨(h : A), hkh⟩)
+    have heq := eq_of_ne_one_of_card_le_two hker (a := (⟨x⁻¹ * c a, hkx⟩ : π.ker)) (b := ⟨(h : A), hkh⟩)
       (fun h' => hxne (congrArg Subtype.val h')) (fun h' => hhne (congrArg Subtype.val h'))
     have heq' : x⁻¹ * c a = (h : A) := congrArg Subtype.val heq
     apply hxc
@@ -290,8 +295,8 @@ theorem le_pCoreOf_of_centralizer {K E Qq : Subgroup G}
   have hP2 : CFSG.Open.pCoreOf 2 (Subgroup.centralizer (E : Set G)) ≤
       CFSG.Open.pCoreOf 2 (Subgroup.normalizer (E : Set G)) := by
     refine le_pCoreOf_of_normalized ((pCoreOf_le_self _).trans hCEN) (fun n hn y hy => ?_)
-      (isPGroup_pCoreOf' _)
-    exact pCoreOf_normalized_of_normal (fun n hn k hk => centralizer_normalized hn hk) hn hy
+      (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf _)
+    exact pCoreOf_normalized_of_normal (fun n hn k hk => HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer hn hk) hn hy
   have hKN : K ≤ Subgroup.normalizer (E : Set G) := by
     intro k hk
     rw [Subgroup.mem_normalizer_iff]
@@ -302,7 +307,7 @@ theorem le_pCoreOf_of_centralizer {K E Qq : Subgroup G}
   have hfin : CFSG.Open.pCoreOf 2 (Subgroup.normalizer (E : Set G)) ⊓ K ≤
       CFSG.Open.pCoreOf 2 K := by
     refine le_pCoreOf_of_normalized inf_le_right (fun k hk y hy => ?_)
-      (isPGroup_of_le (isPGroup_pCoreOf' _) inf_le_left)
+      (S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf _) inf_le_left)
     exact ⟨pCoreOf_normalized _ (hKN hk) hy.1, K.mul_mem (K.mul_mem hk hy.2) (K.inv_mem hk)⟩
   intro q hq
   exact hfin ⟨hP2 (hQP hq), hQK hq⟩
@@ -312,13 +317,6 @@ end Central
 section Bar
 
 variable {n : ℕ}
-
-theorem barLen_zero : barLen (0 : permBar n) = 0 := by
-  have : (0 : permBar n) = (((0 : Fin n → ZMod 2)) : permBar n) := rfl
-  rw [this, barLen_mk]
-  simp [vecWt]
-
-theorem zmod_two_sub_eq_add : ∀ a b : ZMod 2, a - b = a + b := by decide
 
 theorem barAct_swap_sub {i j : Fin n} (v : permBar n) :
     barAct (swap i j) v - v = 0 ∨ barAct (swap i j) v - v = barInd ({i, j} : Finset (Fin n)) := by
@@ -340,15 +338,15 @@ theorem barAct_swap_sub {i j : Fin n} (v : permBar n) :
     · subst hki
       simp only [swap_apply_left, indVec, Finset.mem_insert, Finset.mem_singleton, true_or, ite_true,
         mul_one]
-      rw [zmod_two_sub_eq_add, add_comm]
+      rw [zmod2_sub_eq_add, add_comm]
     by_cases hkj : k = j
     · subst hkj
       simp only [swap_apply_right, indVec, Finset.mem_insert, Finset.mem_singleton, or_true,
         ite_true, mul_one]
-      rw [zmod_two_sub_eq_add]
+      rw [zmod2_sub_eq_add]
     · rw [swap_apply_of_ne_of_ne hki hkj]
       simp [indVec, hki, hkj]
-  rcases zmod_two_cases' (a i + a j) with h | h
+  rcases zmod2_cases (a i + a j) with h | h
   · left
     rw [key, h]
     have : (fun k => (0 : ZMod 2) * indVec ({i, j} : Finset (Fin n)) k) = 0 := by
@@ -565,7 +563,7 @@ theorem x_ne_one : x ≠ 1 := by
   have h3 : barLen (barInd ({i, j} : Finset (Fin 10))) = 2 := by
     rw [barLen_barInd, Finset.card_pair hij]
     norm_num
-  rw [h2, H2.barLen_zero] at h3
+  rw [h2, CFSG.RankThree.PartTwo.Sec19.SolEven.H4b.barLen_zero'] at h3
   omega
 
 include hij hπ in
@@ -713,7 +711,7 @@ include C hR hx in
 variable (C) in
 theorem isPGroup_sup :
     IsPGroup 2 (CFSG.Open.pCoreOf 2 (CGOf x) ⊔ CFSG.Open.pCoreOf 2 M : Subgroup G) :=
-  (isPGroup_pCoreOf' (CGOf x)).to_sup_of_normal_left' (isPGroup_pCoreOf' M)
+  (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf (CGOf x)).to_sup_of_normal_left' (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M)
     (H2.Q_le_normalizer_P C hR hx)
 
 include C hR hx in
@@ -724,7 +722,7 @@ theorem sup_inf_le_TOf :
   have hTK : CFSG.Open.pCoreOf 2 (CGOf x) ⊔ CFSG.Open.pCoreOf 2 M ≤ CGOf x :=
     sup_le (pCoreOf_le_self _) (H2.Q_le_CGOf C hR hx)
   refine le_pCoreOf_of_normalized (fun t ht => ⟨ht.2, hTK ht.1⟩) (fun k hk z hz => ?_)
-    (isPGroup_of_le hT2 inf_le_left)
+    (S36_isPGroup_mono hT2 inf_le_left)
   exact Subgroup.mem_inf.2 ⟨sup_norm hk hz.1, Subgroup.mul_mem _ (Subgroup.mul_mem _ hk.1
     hz.2) (M.inv_mem hk.1)⟩
 
@@ -745,7 +743,7 @@ theorem not_P_le_Q (hKM : ¬ CGOf x ≤ M) :
   have hx1 := H2.x_ne_one D hx hij hπ
   have hB : Subgroup.zpowers x ≠ ⊥ := by simpa [Subgroup.zpowers_eq_bot] using hx1
   have hB2 : IsPGroup 2 (Subgroup.zpowers x) :=
-    isPGroup_of_le (isPGroup_pCoreOf' M) (Subgroup.zpowers_le.2 hx)
+    S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) (Subgroup.zpowers_le.2 hx)
   have hcons := centralizer_two_constrained C.S.charTwo hB hB2
   have hQP : CFSG.Open.pCoreOf 2 M ≤ CFSG.Open.pCoreOf 2 (CGOf x) := by
     intro q hq
@@ -773,7 +771,7 @@ theorem sup_eq_TOf (hS : H2.ConjLen D) (hKM : ¬ CGOf x ≤ M) {t : G} (ht : t �
   have hPQ := H2.not_P_le_Q D hR hx hij hπ hKM
   have hQH : CFSG.Open.pCoreOf 2 M ≠ CFSG.Open.pCoreOf 2 (CGOf x) ⊔ CFSG.Open.pCoreOf 2 M :=
     fun h' => hPQ (by rw [h']; exact le_sup_left)
-  obtain ⟨u, huH, huQ, huN⟩ := exists_mem_normalizer_of_lt hH2 le_sup_right hQH
+  obtain ⟨u, huH, huQ, huN⟩ := sec11_exists_normalizing_of_lt hH2 le_sup_right hQH
   have huM : u ∈ M := by rw [← C.S.normalizer_Q_eq]; exact huN
   have huU : u ∈ (CFSG.Open.pCoreOf 2 (CGOf x) ⊔ CFSG.Open.pCoreOf 2 M) ⊓ M := ⟨huH, huM⟩
   have huT : u ∈ TOf M x := hUT huU
@@ -787,7 +785,7 @@ theorem sup_eq_TOf (hS : H2.ConjLen D) (hKM : ¬ CGOf x ≤ M) {t : G} (ht : t �
   have hTH : TOf M x ≤ CFSG.Open.pCoreOf 2 (CGOf x) ⊔ CFSG.Open.pCoreOf 2 M :=
     hTU.trans inf_le_left
   by_contra hne'
-  obtain ⟨h, hhH, hhT, hhN⟩ := exists_mem_normalizer_of_lt hH2 hTH (Ne.symm hne')
+  obtain ⟨h, hhH, hhT, hhN⟩ := sec11_exists_normalizing_of_lt hH2 hTH (Ne.symm hne')
   have hhM : h ∈ M := H2.normalizer_TOf_le_M D hR hx hij hπ hS ht htQ hhN
   exact hhT (hUT ⟨hhH, hhM⟩)
 
@@ -815,7 +813,7 @@ theorem cons_P {k : G} (hk : k ∈ CGOf x)
   have hx1 := H2.x_ne_one D hx hij hπ
   have hB : Subgroup.zpowers x ≠ ⊥ := by simpa [Subgroup.zpowers_eq_bot] using hx1
   have hB2 : IsPGroup 2 (Subgroup.zpowers x) :=
-    isPGroup_of_le (isPGroup_pCoreOf' M) (Subgroup.zpowers_le.2 hx)
+    S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) (Subgroup.zpowers_le.2 hx)
   exact centralizer_two_constrained C.S.charTwo hB hB2
     (Subgroup.mem_inf.2 ⟨hk, Subgroup.mem_centralizer_iff.2 hkc⟩)
 
@@ -935,7 +933,7 @@ theorem exists_central_not_Q (hS : H2.ConjLen D) (hKM : ¬ CGOf x ≤ M) {t : G}
       _ = k * (e * (k⁻¹ * p * k)) * k⁻¹ := by rw [h1]
       _ = (k * e * k⁻¹) * p := by group
   have hQP : CFSG.Open.pCoreOf 2 M ≤ P :=
-    H2.le_pCoreOf_of_centralizer hKE (H2.Q_le_CGOf C hR hx) (isPGroup_pCoreOf' M)
+    H2.le_pCoreOf_of_centralizer hKE (H2.Q_le_CGOf C hR hx) (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M)
       (fun q hq => Subgroup.mem_centralizer_iff.2 fun e he => hQab e (hEQ he) q hq)
       (fun c hc q hq => pCoreOf_normalized M (hCE c hc) hq)
   exact H2.not_Q_le_P D hR hx hij hπ hS hKM ht htQ hQP
@@ -1061,8 +1059,8 @@ theorem centralizer_le_M_aux (hS : H2.ConjLen D) : CGOf x ≤ M := by
     have hB : Subgroup.zpowers x ≠ ⊥ := by simpa [Subgroup.zpowers_eq_bot] using hx1
     have h2 := (C.centralizer_le_M hR (Subgroup.zpowers_le.2 hx) hB hTQ).2
     exact (Subgroup.centralizer_le_normalizer _).trans h2
-  obtain ⟨t, ht, htQ⟩ := IsConcreteLE.not_le_iff_exists.1 hTQ
-  obtain ⟨g, hgK, hgM⟩ := IsConcreteLE.not_le_iff_exists.1 hKM
+  obtain ⟨t, ht, htQ⟩ := not_le_iff_exists_mem_notMem.1 hTQ
+  obtain ⟨g, hgK, hgM⟩ := not_le_iff_exists_mem_notMem.1 hKM
   obtain ⟨t', ht'P, ht'Q, ht'c⟩ := H2.exists_central_not_Q D hR hx hij hπ hS hKM ht htQ
   have hsup := H2.sup_eq_TOf D hR hx hij hπ hS hKM ht htQ
   have hPT : CFSG.Open.pCoreOf 2 (CGOf x) ≤ TOf M x := le_sup_left.trans hsup.le
@@ -1177,7 +1175,7 @@ theorem centralizer_le_M_of_len_two_of (hR : Nat.card ↥(Rc X) ≤ 2)
   have hπ : Multiplicative.toAdd (D.piQ ⟨(x : G), x.2⟩) = barInd ({i, j} : Finset (Fin 10)) := by
     rw [← hIij]
     exact hI
-  rw [centralizer_singleton_eq_zpowers]
+  rw [y10xA_centralizer_singleton_eq]
   exact H2.centralizer_le_M_aux D hR x.2 hij hπ (H2.conjLen_of D hR hlen4)
 
 theorem centralizer_le_M_of_len_two (hR : Nat.card ↥(Rc X) ≤ 2)

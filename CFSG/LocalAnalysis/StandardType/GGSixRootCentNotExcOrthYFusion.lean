@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitOmBlkCore
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthogonalDiag
 public import CFSG.LocalAnalysis.StandardType.GGInterfaceSix
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -97,17 +98,6 @@ private theorem nondegOn_span_of_dual {ι : Type} [Fintype ι] [DecidableEq ι]
     simpa using h1
   rw [← hc]
   simp [hc0]
-
-private theorem even_of_three_dvd_two_pow_sub_one {m : ℕ} (h : 3 ∣ 2 ^ m - 1) : Even m := by
-  by_contra hm
-  have hodd : Odd m := Nat.not_even_iff_odd.mp hm
-  have hm1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  have h0 : ((2 ^ m - 1 : ℕ) : ZMod 3) = 0 := (ZMod.natCast_eq_zero_iff _ 3).mpr h
-  rw [Nat.cast_sub hm1, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one] at h0
-  have h1 : ((2 : ZMod 3)) ^ m = 1 := sub_eq_zero.mp h0
-  rw [show (2 : ZMod 3) = -1 by decide] at h1
-  rw [hodd.neg_one_pow] at h1
-  exact absurd h1 (by decide)
 
 private theorem frame_finrank_four_le {K V : Type} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V]
@@ -472,7 +462,7 @@ theorem ggSix_centralizer_le_of_twoPlaneThree {G : Type} [Group G] [Finite G] {p
       GaloisField.card 2 1 (by norm_num), pow_one]
   have hEven : ∀ k : Fin r, Even (finrank (GaloisField 2 1) (F.U k)) := by
     intro k
-    exact OrthYFusion.even_of_three_dvd_two_pow_sub_one
+    exact even_of_three_dvd
       (by rw [← hcardU k]; exact F.dvd_card_sub_one k)
   have hcases : ∀ k : Fin r, finrank (GaloisField 2 1) (F.U k) = 2 ∨
       4 ≤ finrank (GaloisField 2 1) (F.U k) := by

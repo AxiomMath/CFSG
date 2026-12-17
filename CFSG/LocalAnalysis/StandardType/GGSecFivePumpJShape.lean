@@ -92,10 +92,10 @@ theorem ggDk_jShape
     obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' p h1
     exact ⟨y, by simpa [hy] using IsPrimitiveRoot.orderOf y⟩
   have hE : IsElemAbelian p (Bs ⊓ Subgroup.centralizer (ψ.range : Set G)) :=
-    TableB.isElemAbelian_mono hBs inf_le_left
+    RankThree.PartTwo.Sec5.isElemAbelian_of_le hBs inf_le_left
   have hC : Nat.card ↥(Bs ⊓ Subgroup.centralizer (ψ.range : Set G)) ≤ p :=
     TableB.card_le_of_isCyclic hp.pos (hcyc _ (by rw [← hX]; exact inf_le_right)
-      (TableB.isPGroup_of_isElemAbelian hE)) hE.2
+      (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)) hE.2
   obtain ⟨δ, hδ, hδp, hδC, hfull⟩ :=
     ggDk_exists_diagFrame (F := GaloisField 2 f) hm hker hp hBs hstd hcard hC
   let xb : ↥Bs := ⟨x, hcfg.1.1.2.1.1 hxB⟩

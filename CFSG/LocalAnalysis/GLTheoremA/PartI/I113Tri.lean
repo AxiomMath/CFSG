@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_Triple
 import CFSG.Quasithin.Background.F918V5GComp
 import CFSG.LocalAnalysis.GLTheoremA.PComp
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -18,7 +20,7 @@ theorem not_commute_of_isComponentOf {M' : Subgroup Q} (h : IsComponentOf M' ⊤
     ¬ ∀ u ∈ M', ∀ w ∈ M', u * w = w * u := by
   intro hc
   have hq := h.2.2
-  have hnt : Nontrivial ↥M' := isQuasisimple_nontrivial hq
+  have hnt : Nontrivial ↥M' := ComponentClassification.Quasisimple.nontrivial hq
   have h1 : commutator ↥M' = ⊤ := hq.1
   have h2 : commutator ↥M' = ⊥ := by
     rw [commutator, eq_bot_iff, Subgroup.commutator_le]
@@ -115,7 +117,7 @@ theorem B0_comm_K {b : Q} (hb : b ∈ t113B0 B M) : ∀ k ∈ t113K B M, k * b =
 
 theorem B0_mem_A {b : Q} (hb : b ∈ t113B0 B M) : b ∈ t113A B M := by
   refine ⟨?_, hb.1⟩
-  refine t113_mem_normalizer_of_commute fun j hj => ?_
+  refine mem_normalizer_of_commutes fun j hj => ?_
   exact (T.B0_comm_K hb j (T.L_le_K hj)).symm
 
 theorem rho_apply (a : ↥(t113A B M)) (l : ↥M) :
@@ -185,7 +187,7 @@ theorem H_elem : IsElemAbelian 3 (t113H B M) := by
     rw [this, map_one]
 
 theorem B0_elem : IsElemAbelian 3 (t113B0 B M) :=
-  t113_elemAbelian_of_le T.elem inf_le_left
+  IsElemAbelian.mono T.elem inf_le_left
 
 theorem comm01 : ∀ u ∈ M, ∀ w ∈ GLBConj c M, u * w = w * u := by
   have := T.comm_of_ne (g := 1) (h := c) (by rw [gLBConj_one]; exact T.conj1_ne.symm)

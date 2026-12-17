@@ -66,13 +66,6 @@ theorem card_zpowers_sup_of_not_mem {F : Subgroup X} {g : X} (hg3 : g ^ 3 = 1)
   rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hgo] at hcard
   exact hcard
 
-omit [Finite X] in
-theorem isElemAbelian_bot : CFSG.Assembly.IsElemAbelian 3 (⊥ : Subgroup X) :=
-  ⟨⟨⟨fun a b => Subtype.ext (by
-    have ha : (a : X) = 1 := Subgroup.mem_bot.mp a.2
-    have hb : (b : X) = 1 := Subgroup.mem_bot.mp b.2
-    simp [ha, hb])⟩⟩, fun x hx => by rw [Subgroup.mem_bot.mp hx, one_pow]⟩
-
 theorem exists_R_F_u {X₀ : Type} [Group X₀] (ι₁ ι₂ : X₀ →* X) (h₁ : Function.Injective ι₁)
     (h₂ : Function.Injective ι₂) (hcomm : ∀ a b, ι₁ a * ι₂ b = ι₂ b * ι₁ a)
     (hZ : Nat.card (Subgroup.center X₀) = 3)
@@ -211,7 +204,7 @@ theorem exists_R_F_u {X₀ : Type} [Group X₀] (ι₁ ι₂ : X₀ →* X) (h�
     intro m
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hζ3, one_zpow]
   have hE₁ : CFSG.Assembly.IsElemAbelian 3 F₁ :=
-    isElemAbelian_zpowers_sup isElemAbelian_bot hζ3 (fun f hf => by
+    isElemAbelian_zpowers_sup LocalAnalysis.GLTheoremA.H1017.isElemAbelian_bot_three hζ3 (fun f hf => by
       rw [Subgroup.mem_bot.mp hf, mul_one, one_mul])
   have hE₂ : CFSG.Assembly.IsElemAbelian 3 F₂ :=
     isElemAbelian_zpowers_sup hE₁ hσ₂3 (hcF₁ σ₂ hζσ₂.symm)

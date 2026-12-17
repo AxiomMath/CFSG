@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalComponentFacts
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem apply_comm_of_isElemAbelian (hBb : IsElemAbelian p Bb) {b c : ↥(orthDe
   exact congrArg (fun z : ↥Bb => ((z : ↥(orthDerived Q)) : V ≃ₗ[F] V) v) hcomm
 
 omit [Finite F] [FiniteDimensional F V] in
-private theorem polar_eq_zero_of_eigen_aux1 {x : V ≃ₗ[F] V} {t : F}
+public theorem polar_eq_zero_of_eigen_aux1 {x : V ≃ₗ[F] V} {t : F}
     (ht : ∀ c : F, c * c + t * c + 1 ≠ 0) {w : V} (hw : w ∈ quadKer x t) (hxw : x w = w) :
     w = 0 := by
   have h0 := mem_quadKer_iff.1 hw
@@ -55,11 +56,6 @@ private theorem polar_eq_zero_of_eigen_aux2 (hBb : IsElemAbelian p Bb) {b g : �
   | succ n ih =>
     simp only [pow_succ', mul_apply_eq_comp,
       apply_comm_of_isElemAbelian hBb hb hg (((g : V ≃ₗ[F] V) ^ n) x), ih x]
-
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem polar_eq_zero_of_eigen_aux3 (e : V ≃ₗ[F] V) (n : ℕ) :
-    ((e ^ n : V ≃ₗ[F] V) : V →ₗ[F] V) = (e : V →ₗ[F] V) ^ n :=
-  map_pow (LinearEquiv.automorphismGroup.toLinearMapMonoidHom (R := F) (M := V)) e n
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem polar_eq_zero_of_eigen_aux8 {g : ↥(orthDerived Q)} {t : F} {y : V}
@@ -94,7 +90,7 @@ private theorem polar_eq_zero_of_eigen_aux9 (hp : p.Prime) {g : ↥(orthDerived 
     set S : V →ₗ[F] V := (∑ j ∈ Finset.range p, (rho : V →ₗ[F] V) ^ j) with hSdef
     have hSS : (rho : V →ₗ[F] V) * S = S := by
       have h : ((rho : V →ₗ[F] V) - 1) * S = 0 := by
-        rw [hSdef, mul_geom_sum, ← polar_eq_zero_of_eigen_aux3 rho p, hρp,
+        rw [hSdef, mul_geom_sum, ← coe_pow_end rho p, hρp,
           show ((1 : V ≃ₗ[F] V) : V →ₗ[F] V) = 1 by rfl, sub_self]
       rw [sub_mul, one_mul, sub_eq_zero] at h
       exact h
@@ -105,7 +101,7 @@ private theorem polar_eq_zero_of_eigen_aux9 (hp : p.Prime) {g : ↥(orthDerived 
     have hSy : S y = ∑ j ∈ Finset.range p, ((rho ^ j : V ≃ₗ[F] V)) y := by
       rw [hSdef, LinearMap.sum_apply]
       refine Finset.sum_congr rfl fun j _ => ?_
-      rw [← polar_eq_zero_of_eigen_aux3 rho j]
+      rw [← coe_pow_end rho j]
       rfl
     rw [← hSy]
     exact hSS'

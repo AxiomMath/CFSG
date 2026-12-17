@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.I21LA6GrpO
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LA6GrpJ
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LA6GrpTr
 public import CFSG.Sporadic.Recognition.JankoWongPSLNine
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -18,10 +22,6 @@ theorem a6grp_equiv_A6 {K : Type*} [Group K] (hK : IsPSLTwo K 9) :
   obtain ⟨φ⟩ :=
     CFSG.Sporadic.Recognition.JankoWong.nonempty_mulEquiv_alternatingGroup_six_of_card_nine hcard
   exact ⟨e.trans φ⟩
-
-theorem a6grp_card_A6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
 
 theorem a6grp_quot_comm {Y : Type*} [Group Y] (O : Subgroup Y) [O.Normal]
     {L : Subgroup (Y ⧸ O)} (hL : Nat.card L = 360) {J₀ : Subgroup Y}
@@ -65,7 +65,7 @@ theorem a6_branch_structure (H : HypYW ρ t u x h)
       (∀ o ∈ standardComponentOddCore Y, ∀ j ∈ normalClosure ({x} : Set Y), o * j = j * o) := by
   obtain ⟨L, hLn, -, hLP, -, hxL, hzL, -⟩ := hL
   set O := standardComponentOddCore Y with hOdef
-  have hOodd : Odd (Nat.card O) := secTwo_odd_card_oddCore
+  have hOodd : Odd (Nat.card O) := ComponentClassification.GMS78.odd_card_standardComponentOddCore'
   obtain ⟨hinv, habel, hzc⟩ :=
     a6grp_oddCore_abelian H.sec H.ord_x H.tx H.ux H.cent H.fuse hxO
   obtain ⟨e⟩ := a6grp_equiv_A6 hLP
@@ -75,7 +75,7 @@ theorem a6_branch_structure (H : HypYW ρ t u x h)
     ⟨commutator_alternatingGroup_eq_top (by simp)⟩
   have : Group.IsPerfect L :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  have hL360 : Nat.card L = 360 := by rw [Nat.card_congr e.toEquiv, a6grp_card_A6]
+  have hL360 : Nat.card L = 360 := by rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hzO : u ^ 2 ∉ O := fun hz =>
     H.sec.z_ne_one (secTwo_eq_one_of_sq hOodd hz H.sec.z_sq)
   have hzJ : u ^ 2 ∈ L.comap (QuotientGroup.mk' O) := hzL

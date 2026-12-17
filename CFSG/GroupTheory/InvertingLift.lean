@@ -3,6 +3,9 @@ module
 public import CFSG.Mathlib.Arithmetic.TwoPowModThree
 public import CFSG.Quasithin.Vol2.Ch4Sec4Frattini
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Arith
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -31,7 +34,7 @@ theorem exists_inverting_of_inverting_mod {P A : Subgroup G} {t₀ : G}
     CFSG.Quasithin.H13.exists_mul_mem_normalizer hP2 hAodd hAP ht₀P hmB
   have hAPbot : A ⊓ P = ⊥ := by
     rw [inf_comm]
-    exact CFSG.Quasithin.H13.inf_eq_bot_of_isPGroup_two_of_odd hP2 hAodd
+    exact inf_eq_bot_of_two hP2 hAodd
   refine ⟨y, hyP, ?_, ?_⟩
   ·
     have ht0g : IsPGroup 2 (Subgroup.zpowers t₀) := by
@@ -71,14 +74,14 @@ theorem exists_prime_choice {n : ℕ} (hn : 3 ≤ n) :
       rw [← Nat.not_even_iff_odd]
       intro hn
       apply h3
-      have hmod : 2 ^ n % 3 = 1 := CFSG.two_pow_mod_three_of_even hn
+      have hmod : 2 ^ n % 3 = 1 := two_pow_mod_three_even hn
       have hpos : 1 ≤ 2 ^ n := Nat.one_le_two_pow
       apply (Nat.modEq_iff_dvd' hpos).mp
       change 1 % 3 = 2 ^ n % 3
       norm_num [hmod]
     have h5 : ¬ 5 ∣ 2 ^ n - 1 := by
       obtain ⟨m, rfl⟩ := hodd
-      exact CFSG.SignalizerFunctorTheorem.McBride.SzModel.not_five_dvd_two_pow_sub_one m
+      exact CFSG.not_five_dvd_two_pow_sub_one m
     have hne : 2 ^ n - 1 ≠ 1 := by
       have h8 : 8 ≤ 2 ^ n := by
         calc (8 : ℕ) = 2 ^ 3 := by norm_num

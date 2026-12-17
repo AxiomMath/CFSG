@@ -3,6 +3,9 @@ module
 public import CFSG.LieType.Chevalley.RankOneGaussian
 public import Mathlib.FieldTheory.Finite.Extension
 public import Mathlib.Algebra.Polynomial.SpecificDegree
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -34,11 +37,6 @@ theorem sq_eq_trace_smul_sub_one {F : Type*} [Field F] (A : SL2 F) :
 
 variable {K : Type*} [Field K]
 
-theorem two_dvd_natCard_of_charP_two [Finite K] [CharP K 2] : 2 ∣ Nat.card K := by
-  have := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card]
-  exact (CharP.cast_eq_zero_iff K 2 _).1 (FiniteField.cast_card_eq_zero K)
-
 theorem three_le_natCard_add_one [Finite K] : 3 ≤ Nat.card K + 1 := by
   have := Finite.one_lt_card (α := K)
   omega
@@ -65,7 +63,7 @@ theorem apply_one_zero_ne_zero_of_orderOf_eq [Finite K] [CharP K 2] {A : SL2 K}
   rw [← pow_mul] at hB
   have hdvd := orderOf_dvd_of_pow_eq_one hB
   rw [hA] at hdvd
-  have h2q := two_dvd_natCard_of_charP_two (K := K)
+  have h2q := two_dvd_natCard (K := K)
   have hq2 : 2 ≤ Nat.card K := Finite.one_lt_card
   have h4 : Nat.card K + 1 ∣ 4 := by
     have h5 := Nat.dvd_sub (dvd_mul_left (Nat.card K + 1) 2) hdvd
@@ -120,16 +118,6 @@ theorem exists_inv_mul_mul_eq_HSL {F : Type*} [Field F] (A : SL2 F)
       Matrix.eta_fin_two (A : Matrix (Fin 2) (Fin 2) F)]
     exact diag_matrix_identity hc hdet hl hLM hδ
   rw [mul_assoc, hAP, inv_mul_cancel_left]
-
-theorem HSL_pow {F : Type*} [Field F] (l : Fˣ) (n : ℕ) : (HSL l : SL2 F) ^ n = HSL (l ^ n) := by
-  induction n with
-  | zero =>
-    refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [coe_HSL]
-  | succ n ih =>
-    rw [pow_succ, ih]
-    refine SL2_ext ?_ ?_ ?_ ?_ <;>
-      simp [Matrix.SpecialLinearGroup.coe_mul, coe_HSL, Matrix.mul_apply, Fin.sum_univ_two,
-        pow_succ, mul_comm]
 
 section Extension
 
@@ -217,10 +205,6 @@ section Torus
 
 variable [Finite K] [CharP K 2]
 
-theorem eq_one_of_sq_eq_one_of_charTwo {F : Type*} [Field F] [CharP F 2] {x : F}
-    (h : x ^ 2 = 1) : x = 1 :=
-  CharTwo.sq_injective (show x ^ 2 = 1 ^ 2 by rw [h, one_pow])
-
 theorem exists_inv_mul_map_mul_eq_HSL {A : SL2 K} (hA : orderOf A = Nat.card K + 1) :
     ∃ l : (FiniteField.Extension K 2 2)ˣ, ∃ P : SL2 (FiniteField.Extension K 2 2),
       (l : FiniteField.Extension K 2 2) ^ 2 -
@@ -256,7 +240,7 @@ theorem exists_inv_mul_map_mul_eq_HSL {A : SL2 K} (hA : orderOf A = Nat.card K +
     have h2 : (l : FiniteField.Extension K 2 2) * l = 1 := by
       conv_lhs => rhs; rw [h]
       rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-    exact hx1 (eq_one_of_sq_eq_one_of_charTwo (by rw [sq, ← hlx, h2]))
+    exact hx1 (gmb_eq_one_of_sq_eq_one (by rw [sq, ← hlx, h2]))
   have hc' : ((Matrix.SpecialLinearGroup.map (algebraMap K (FiniteField.Extension K 2 2)) A :
       SL2 (FiniteField.Extension K 2 2)) :
         Matrix (Fin 2) (Fin 2) (FiniteField.Extension K 2 2)) 1 0 ≠ 0 := by
@@ -274,7 +258,7 @@ theorem exists_inv_mul_map_mul_eq_HSL {A : SL2 K} (hA : orderOf A = Nat.card K +
     rw [← hP, show P⁻¹ * Matrix.SpecialLinearGroup.map (algebraMap K _) A * P =
       P⁻¹ * Matrix.SpecialLinearGroup.map (algebraMap K _) A * P⁻¹⁻¹ by rw [inv_inv], conj_pow,
       ← map_pow, ← hA, pow_orderOf_eq_one, map_one, mul_one, mul_inv_cancel]
-  rw [HSL_pow] at hpow
+  rw [RankThree.PartOne.KEXC.HSL_pow_eq] at hpow
   have h00 := congrArg (fun g : SL2 (FiniteField.Extension K 2 2) =>
     (g : Matrix (Fin 2) (Fin 2) (FiniteField.Extension K 2 2)) 0 0) hpow
   simp only [coe_HSL, Matrix.SpecialLinearGroup.coe_one] at h00
@@ -299,7 +283,7 @@ theorem centralizer_eq_zpowers_of_orderOf_eq {A : SL2 K} (hA : orderOf A = Nat.c
     rintro ⟨a, ha⟩
     have hxx : x ^ Nat.card K = x := by rw [← ha, ← map_pow, hpowK]
     rw [hxx] at hxq
-    exact hl1 (Units.ext (eq_one_of_sq_eq_one_of_charTwo (by rw [sq]; exact hxq)))
+    exact hl1 (Units.ext (gmb_eq_one_of_sq_eq_one (by rw [sq]; exact hxq)))
   have hsum : x + x⁻¹ = ι (Matrix.trace (A : Matrix (Fin 2) (Fin 2) K)) := by
     field_simp
     linear_combination hl
@@ -402,24 +386,6 @@ theorem centralizer_eq_zpowers_of_orderOf_eq {A : SL2 K} (hA : orderOf A = Nat.c
   rw [Nat.card_zpowers, hA]
   exact hcard
 
-theorem SL2_map_injective {F M : Type*} [Field F] [Field M] (ι : F →+* M) :
-    Function.Injective (Matrix.SpecialLinearGroup.map ι : SL2 F →* SL2 M) := fun A B h =>
-  Matrix.SpecialLinearGroup.ext _ _ fun i j => ι.injective (by
-    have h' := congrArg (fun g : SL2 M => (g : Matrix (Fin 2) (Fin 2) M) i j) h
-    simpa [Matrix.SpecialLinearGroup.map_apply_coe] using h')
-
-theorem orderOf_HSL {F : Type*} [Field F] (l : Fˣ) : orderOf (HSL l : SL2 F) = orderOf l := by
-  refine orderOf_eq_orderOf_iff.2 fun n => ?_
-  rw [HSL_pow]
-  constructor
-  · intro h
-    have h00 := congrArg (fun g : SL2 F => (g : Matrix (Fin 2) (Fin 2) F) 0 0) h
-    simp only [coe_HSL, Matrix.SpecialLinearGroup.coe_one] at h00
-    exact Units.ext (by simpa using h00)
-  · intro h
-    rw [h]
-    refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [coe_HSL]
-
 theorem exists_orderOf_eq_natCard_add_one : ∃ A : SL2 K, orderOf A = Nat.card K + 1 := by
   have hq2 : 2 ≤ Nat.card K := Finite.one_lt_card
   have hK₂ : Nat.card (FiniteField.Extension K 2 2) = Nat.card K ^ 2 :=
@@ -492,3 +458,21 @@ theorem exists_orderOf_eq_natCard_add_one : ∃ A : SL2 K, orderOf A = Nat.card 
 end Torus
 
 end CFSG.SeitzReduction.F4Pilot
+
+end
+
+namespace CFSG.SeitzReduction.TwistedE6Pilot
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem HSL_eq_uSL_mul (t : Kˣ) :
+    HSL t = uSL (t : K) * vSL (-((t⁻¹ : Kˣ) : K)) * uSL (t : K) *
+      (uSL (-1) * vSL 1 * uSL (-1)) := by
+  have ht : (t : K) ≠ 0 := t.ne_zero
+  have hti : ((t⁻¹ : Kˣ) : K) = (t : K)⁻¹ := Units.val_inv_eq_inv_val t
+  ext i j
+  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL, coe_HSL, hti]
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+
+end CFSG.SeitzReduction.TwistedE6Pilot

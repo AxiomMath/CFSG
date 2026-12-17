@@ -83,10 +83,6 @@ theorem orbitY_eq {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) (c : D.o
   rw [map_mul, map_mul, map_inv] at h
   exact h
 
-theorem neg_image_eq {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) :
-    (fun γ => setReflection O • γ) '' O = (fun γ => -γ) '' O :=
-  D.image_setReflection_self hO
-
 theorem range_orbitY {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) :
     Set.range (D.orbitY O) =
       Subtype.val '' (D.fixedRootSpan ((fun γ => -γ) '' O) : Set (adjointGroup τ k)) := by
@@ -167,7 +163,7 @@ theorem exists_fixedWeyl_eqOn {u : WeylGroup τ}
         hβΨ (D.thetaOrbit_subset_roots h (D.mem_thetaOrbit_symm hβK hδO))
       obtain ⟨j, hj, hγj⟩ := mem_unionRoots_iff.1 hγ
       have hδc : δ ∈ componentRoots D.χ ⟦⟨δ, hδK⟩⟧ := ⟨hδK, rfl⟩
-      refine iform_eq_zero_of_mem_componentRoots (fun h => hδΨ ⟨hδK, ?_⟩) hδc hγj
+      refine LieType.Chevalley.iform_eq_zero_of_ne_class (fun h => hδΨ ⟨hδK, ?_⟩) hδc hγj
       rw [h]
       exact hj
   | one => exact ⟨1, one_mem _, fun _ _ => rfl⟩

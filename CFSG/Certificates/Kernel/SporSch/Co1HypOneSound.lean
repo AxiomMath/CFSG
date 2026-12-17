@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.SporSch.Co1StabWSound
 public import CFSG.Certificates.Kernel.SporSch.Co1MatSound
 public import CFSG.Certificates.Kernel.Co1BSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.HypOneInputs
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.Co1BSound
 
 public section
 
@@ -18,20 +20,16 @@ open CFSG.Sporadic.Co1Schreier.Native CFSG.Sporadic.Co1.InvNative CFSG.KS.Raw
 theorem ctSixK_sound {GM GIM : Nat → Nat} {ng R M : Nat} (h : ctSixK GM GIM ng R M = true) :
     conjAtLeast (gensArr ng GM) (gensArr ng GIM) (unpack 24 24 R) 5 = true := by
   unfold ctSixK at h
-  simp only [MatL.strictB_eq] at h
+  simp only [KC.C690.gcSB] at h
   exact conjAtLeast_of_K h
-
-theorem beq_unpack24 (A B : Nat) : (unpack 24 24 A == unpack 24 24 B) = CFSG.KC.Co1B.eqK A B := by
-  rw [← unpackR_eq_unpack, ← unpackR_eq_unpack]
-  exact CFSG.KC.Co1B.beq_unpack A B
 
 theorem fourConjK_sound {GM GIM : Nat → Nat} {ng X M : Nat} (h : fourConjK GM GIM ng X M = true) :
     (!fourRows (unpack 24 24 X) ||
       conjAtLeast (gensArr ng GM) (gensArr ng GIM) (unpack 24 24 X) 5) = true := by
   unfold fourConjK at h
-  simp only [MatL.strictB_eq] at h
+  simp only [KC.C690.gcSB] at h
   unfold fourRows
-  rw [mul_unpackW, mul_unpackW, ← MatL.unpack_idM, bne, beq_unpack24, beq_unpack24]
+  rw [mul_unpackW, mul_unpackW, ← MatL.unpack_idM, bne, CertificateChecks.KernelCo1B.C25171.eqU, CertificateChecks.KernelCo1B.C25171.eqU]
   cases h1 : CFSG.KC.Co1B.eqK (CFSG.KC.Co1B.mulWK X X) idM
   · cases h2 : CFSG.KC.Co1B.eqK (CFSG.KC.Co1B.mulWK (CFSG.KC.Co1B.mulWK X X)
         (CFSG.KC.Co1B.mulWK X X)) idM
@@ -50,11 +48,6 @@ theorem range_map_unpack (n : Nat) (M : Nat → Nat) :
   rw [List.map_map]
   rfl
 
-theorem getD_range_unpack24 {M : Nat → Nat} {N j : Nat} (hj : j < N) :
-    ((List.range N).map fun i => unpack 24 24 (M i)).getD j (one ()) = unpack 24 24 (M j) := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hj]
-  rfl
-
 theorem pickRows_unpack {M : Nat → Nat} {N : Nat} {D : List Rows × List Rows × Bool}
     (hD : D.1 = (List.range N).map fun i => unpack 24 24 (M i)) {idx : List Nat}
     (h : idx.all (fun j => decide (j < N)) = true) :
@@ -64,15 +57,8 @@ theorem pickRows_unpack {M : Nat → Nat} {N : Nat} {D : List Rows × List Rows 
   apply List.map_congr_left
   intro j hj
   have hj' : j < N := by simpa using List.all_eq_true.1 h j hj
-  rw [getD_range_unpack24 hj']
+  rw [getD_range_unpack hj']
   rfl
-
-theorem map_eq_range {α β : Type} (l : List α) (f : α → β) (d : α) :
-    l.map f = (List.range l.length).map fun i => f (l.getD i d) := by
-  apply List.ext_getElem (by simp)
-  intro i h₁ h₂
-  simp only [List.getElem_map, List.getElem_range]
-  rw [List.getD_eq_getElem _ _ (by simpa using h₁)]
 
 theorem range_map_congr {α : Type} {n : Nat} {f g : Nat → α} (h : ∀ i < n, f i = g i) :
     (List.range n).map f = (List.range n).map g :=
@@ -144,8 +130,8 @@ theorem perfectCheckOf_of_K {B : List Rows} {nb NP NU NF NQ : Nat}
     have h := List.all_eq_true.1 hci ij hij
     simp only [Bool.and_eq_true, decide_eq_true_eq] at h
     dsimp only
-    rw [getD_range_unpack24 h.1, getD_range_unpack24 h.2, (invOKK_sound (hinvU _ h.1)).2,
-      (invOKK_sound (hinvU _ h.2)).2, mul_unpackW, mul_unpackW, mul_unpackW]
+    rw [getD_range_unpack h.1, getD_range_unpack h.2, (CFSG.KS.SporSch.M24.MatL.invOK_of (hinvU _ h.1)).2,
+      (CFSG.KS.SporSch.M24.MatL.invOK_of (hinvU _ h.2)).2, mul_unpackW, mul_unpackW, mul_unpackW]
     rfl
   have eF := dagIK_sound hC hF
   have hQbase : pickRows (dag B dP) pIdx =
@@ -168,9 +154,9 @@ theorem perfectCheckOf_of_K {B : List Rows} {nb NP NU NF NQ : Nat}
     simp only [Bool.and_eq_true, decide_eq_true_eq] at h
     rw [eU]
     dsimp only
-    rw [getD_range_unpack24 h.1, getD_range_unpack24 h.2, (invOKK_sound (hinvU _ h.1)).2,
-      (invOKK_sound (hinvU _ h.2)).2, (invOKK_sound (hinvU _ h.1)).1,
-      (invOKK_sound (hinvU _ h.2)).1]
+    rw [getD_range_unpack h.1, getD_range_unpack h.2, (CFSG.KS.SporSch.M24.MatL.invOK_of (hinvU _ h.1)).2,
+      (CFSG.KS.SporSch.M24.MatL.invOK_of (hinvU _ h.2)).2, (CFSG.KS.SporSch.M24.MatL.invOK_of (hinvU _ h.1)).1,
+      (CFSG.KS.SporSch.M24.MatL.invOK_of (hinvU _ h.2)).1]
     rfl
   unfold perfectCheckOf
   simp only []

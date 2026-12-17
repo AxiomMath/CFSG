@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec4L446Mod
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,7 +30,7 @@ theorem lemma446ModOrth_holds : Lemma446ModOrth := by
   have hVcomm : ∀ a ∈ ⁅R, L⁆, ∀ b ∈ ⁅R, L⁆, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hRel.1.1.1 ⟨a, hVR ha⟩ ⟨b, hVR hb⟩)
   have hLV : L ≤ Subgroup.normalizer ((⁅R, L⁆ : Subgroup G) : Set G) := fun l hl =>
-    mem_normalizer_commutator (hLR hl) (Subgroup.le_normalizer hl)
+    mem_normalizer_commutator' (hLR hl) (Subgroup.le_normalizer hl)
   have hVeq : ⁅R, L⁆ = ⁅⁅R, L⁆, L⁆ :=
     commutator_eq_commutator_commutator_of_perfect h.perfect hRL hLR
   have hVBV : VB ≤ ⁅R, L⁆ := h.le_commutator_reducedAggregate hn hVB1 hVB2 hVB3 hVB0

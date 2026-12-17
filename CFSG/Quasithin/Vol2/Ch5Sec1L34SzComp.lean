@@ -19,7 +19,7 @@ theorem isComponent_subgroupOf_of_mem_cComp_of_isQuasisimple {M K : Subgroup G}
     (hK : K ∈ cComp M) (hq : CFSG.IsQuasisimple ↥K) : CFSG.IsComponent (K.subgroupOf M) :=
   ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe (le_of_mem_cComp hK)).symm hq,
-    A3.subnormal_top_iff.mp (subnormal_of_mem_cComp (subgroupOf_mem_cComp hK))⟩
+    IsSubnormal.top_iff.mp (subnormal_of_mem_cComp (subgroupOf_mem_cComp hK))⟩
 
 theorem cComp_eq_or_commutator_eq_bot_of_isQuasisimple {M K K' : Subgroup G}
     (hK : K ∈ cComp M) (hK' : K' ∈ cComp M) (hq : CFSG.IsQuasisimple ↥K)

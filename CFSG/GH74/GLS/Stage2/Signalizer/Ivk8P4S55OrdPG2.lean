@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55OrdPL
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67G2Main
 import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55StepH3G2Out
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,12 +13,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 open Subgroup CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.PartTwo.KFacts
 
 namespace OrdPG2
-
-theorem pow_apply_eq_self {G : Type*} [Group G] {φ : MulAut G} {v : G} (h : φ v = v) (j : ℕ) :
-    (φ ^ j) v = v := by
-  induction j with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, h, ih]
 
 end OrdPG2
 
@@ -55,7 +51,7 @@ theorem ordP_g2 {K : Type} [Field K] [Finite K] {r f : ℕ} (hr : r.Prime) (hr2 
   obtain ⟨j, hj⟩ := exists_pow_eq_self_of_coprime (x := α) (n := i)
     (by rw [hα]; exact (Nat.coprime_comm.mp ((Nat.Prime.coprime_iff_not_dvd hp).mpr hi)))
   have hfix : α v = v := by
-    have h1 := pow_apply_eq_self hfix_i j
+    have h1 := Quasithin.F112Crit.autPow_apply_eq hfix_i j
     rwa [hj] at h1
   have hvo : orderOf v = r := by
     rw [hvdef, MulEquiv.orderOf_eq, StepH3G2.orderOf_rootElt]

@@ -218,7 +218,7 @@ theorem normalizer_hyps (hB : D321Base M Mp T L V t) {X : Subgroup (MulAut W)} {
       rw [smul_tildeQ hB.hD.hyp.Mp_normal]
       congr 1
       change (commV X).map (g : MulAut W).toMonoidHom = commV X
-      rw [map_commV_conjAutSub, mem_normalizer_iff_conjAutSub.1 hg']
+      rw [map_commV_conj, mem_normalizer_iff_conjAutSub.1 hg']
     have h3 : g • Ψ (ofAdd Y) ∈ Ψ.range := by
       rw [hrange, ← h2]
       exact Subgroup.smul_mem_pointwise_smul _ _ _ h1

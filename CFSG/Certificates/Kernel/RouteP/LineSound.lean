@@ -44,14 +44,6 @@ theorem ρT_neg (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (j : Nat) :
   rw [ite_eq_right (by omega)]
   congr 1
 
-theorem wordG_replicate {G : Type*} [Group G] (ρ : ℤ → G) (n : Nat) (z : ℤ) :
-    wordG ρ (List.replicate n z) = ρ z ^ n := by
-  induction n with
-  | zero => simp [wordG]
-  | succ n ih =>
-    rw [List.replicate_succ, show wordG ρ (z :: List.replicate n z) = ρ z * wordG ρ (List.replicate n z) by
-      simp [wordG], ih, pow_succ']
-
 theorem wordG_flatMap {G : Type*} [Group G] {α : Type*} (ρ : ℤ → G) (f : α → List ℤ) :
     ∀ L : List α, wordG ρ (L.flatMap f) = (L.map fun a => wordG ρ (f a)).prod
   | [] => by simp [wordG]
@@ -71,11 +63,11 @@ theorem wordG_lineW (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (o : Nat) {
   have e : p.1 + o = (p.1 - 1 + o) + 1 := by omega
   simp only [Function.comp]
   by_cases hs : p.2 < 0
-  · rw [ite_eq_left hs, e, wordG_replicate, ρT_neg]
+  · rw [ite_eq_left hs, e, GH74.GLS.Stage2.Signalizer.Ivk8.WordG.wordG_replicate, ρT_neg]
     have hp2 : p.2 = -(p.2.natAbs : ℤ) := by omega
     conv_rhs => rw [hp2]
     rw [zpow_neg, inv_inv, zpow_natCast]
-  · rw [ite_eq_right hs, e, wordG_replicate, ρT_pos, inv_pow]
+  · rw [ite_eq_right hs, e, GH74.GLS.Stage2.Signalizer.Ivk8.WordG.wordG_replicate, ρT_pos, inv_pow]
     have hp2 : p.2 = (p.2.natAbs : ℤ) := by omega
     conv_rhs => rw [hp2]
     rw [zpow_natCast]

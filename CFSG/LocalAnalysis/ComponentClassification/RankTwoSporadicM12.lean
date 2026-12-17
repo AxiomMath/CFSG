@@ -48,24 +48,10 @@ theorem m12InP_iff {S : Array (Array ℕ)} {Wd : Array (List ℤ)} (hk : 2 ≤ S
   rw [m12InP, m12BaseArr, siftA_iff_mem_originalSubgroup hA (by norm_num) hc h,
     originalSubgroup_ofArrays_twoP hc rep_m12A1Arr rep_m12B1Arr e0 e1, blockGroup_eq_closure]
 
-theorem autModelConj_bijective :
-    Function.Bijective autModelConj := by
-  have h : (autModelConj : ↥autModel → MulAut ↥blockGroup) =
-      (MulAut.congr m12EquivD.symm).symm ∘ autModelHom := by
-    funext δ
-    show autModelConj δ =
-      (MulAut.congr m12EquivD.symm).symm ((MulAut.congr m12EquivD.symm) (autModelConj δ))
-    rw [MulEquiv.symm_apply_apply]
-  rw [h]
-  exact (MulAut.congr m12EquivD.symm).symm.bijective.comp autModelHom_bijective
-
 theorem m12AutModel :
     AutModel (Blueprint.NativeSporadic.Carrier .M12) ↥autModel (blockGroup.subgroupOf autModel) :=
   autModel_of_conj blockGroup_le_autModel m12EquivD.symm
     (MulEquiv.ofBijective autModelConj autModelConj_bijective) fun _ _ => rfl
-
-theorem m12_normal : (blockGroup.subgroupOf autModel).Normal :=
-  normal_of_index_eq_two index_blockGroup
 
 theorem m12_yCensusExc {S : Array (Array ℕ)} {Wd : Array (List ℤ)}
     {e0 : Array (Array ℕ)} {sG roots : Array ℕ} {nodes : Array CFSG.KC.Census.NodeP}
@@ -75,7 +61,7 @@ theorem m12_yCensusExc {S : Array (Array ℕ)} {Wd : Array (List ℤ)}
     YCensus (blockGroup.subgroupOf autModel) (ExcClass autModel (closure (permsA 24 e0))) := by
   simp only [m12CheckW, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨hk, hch⟩, hc⟩, hgen⟩, hsize⟩ := h
-  exact yCensusExc_pair_of_checkW (k := 7) (m := 1485) blockGroup_le_autModel m12_normal m12PS_lt
+  exact yCensusExc_pair_of_checkW (k := 7) (m := 1485) blockGroup_le_autModel ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SM.normal_blockGroup_subgroupOf m12PS_lt
     (m12InP_iff hk hch) rep_m12SigArr sigma_mem_autModel hc hgen hsize
     (by rw [card_autModel]; norm_num) (by decide)
 

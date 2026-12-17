@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.AschTight.TzConj
 public import CFSG.StronglyEmbedded.UniqueCosetE18
 import CFSG.StronglyEmbedded.UniqueCosetFixedEng
 public import CFSG.ClassicalInvolution.Asc77.AscT8Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -20,32 +21,6 @@ section SixTwo
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
 
 omit [Finite G] in
-theorem mem_closure_pair_involutions {z b : G} (hz : z * z = 1) (hb : b * b = 1)
-    (hzb : z * b = b * z) {w : G} (hw : w ∈ Subgroup.closure ({z, b} : Set G)) :
-    w = 1 ∨ w = z ∨ w = b ∨ w = z * b := by
-  have e1 : z * (z * b) = b := by rw [← mul_assoc, hz, one_mul]
-  have e2 : b * z = z * b := hzb.symm
-  have e3 : b * (z * b) = z := by rw [← mul_assoc, e2, mul_assoc, hb, mul_one]
-  have e4 : z * b * z = b := by rw [mul_assoc, e2, e1]
-  have e5 : z * b * b = z := by rw [mul_assoc, hb, mul_one]
-  have e6 : z * b * (z * b) = 1 := by rw [← mul_assoc, e4, hb]
-  have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  induction hw using Subgroup.closure_induction with
-  | mem x hx => rcases hx with rfl | rfl <;> simp
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-      simp [hz, hb, e1, e2, e3, e4, e5, e6]
-  | inv x _ hx =>
-    rcases hx with rfl | rfl | rfl | rfl
-    · simp
-    · simp [hzi]
-    · simp [hbi]
-    · right; right; right
-      rw [mul_inv_rev, hzi, hbi, e2]
-
-omit [Finite G] in
 theorem isConj_mul_of_aEmpty {K L : Subgroup G} (hAE : AEmpty Ω K) (hLs : L ∈ omegaStarNbr Ω K)
     (hLn : L ∉ omegaNbr Ω K) {z b : G} (hz : IsUniqueInvolution K z)
     (hb : IsUniqueInvolution L b) (hzb : z * b = b * z) (hne : b ≠ z) (hzb' : IsConj z b) :
@@ -56,7 +31,7 @@ theorem isConj_mul_of_aEmpty {K L : Subgroup G} (hAE : AEmpty Ω K) (hLs : L ∈
     rw [hyK] at this
     exact (hb.eq this).symm
   have hZ : ∀ w ∈ Subgroup.closure ({z, b} : Set G), w = 1 ∨ w = z ∨ w = b ∨ w = z * b :=
-    fun w hw => mem_closure_pair_involutions hz.sq hb.sq hzb hw
+    fun w hw => mem_closure_pair_of_comm hz.sq hb.sq hzb hw
   have hbZ : b ∈ Subgroup.closure ({z, b} : Set G) := Subgroup.subset_closure (by simp)
   have hzZ : z ∈ Subgroup.closure ({z, b} : Set G) := Subgroup.subset_closure (by simp)
   by_contra hcon
@@ -158,7 +133,7 @@ theorem isConj_or_mem_omegaNbr {K : Subgroup G} (hs : AscStand p f Ω K)
     have h8 := hΩ.eight_le_of_mem_RSet hp hR'Ω
     have hzR' : z ∈ R' := T3.mem_of_isPGroup hz hR'K hR'syl.2.1 (by omega)
     have hz' : IsUniqueInvolution R' z :=
-      AscP1Nine3.uniqueInvolution_restrict hz hR'K hzR'
+      AscL62.isUniqueInvolution_of_le hz hR'K hzR'
     have hbR' : b ∉ R' := by
       intro h
       rcases hz.unique b (hR'K h) hb.sq with h1 | h1

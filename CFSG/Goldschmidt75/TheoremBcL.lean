@@ -2,6 +2,7 @@ module
 
 public import CFSG.Goldschmidt75.TheoremBcBasic
 public import CFSG.Goldschmidt75.Local
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -34,13 +35,13 @@ theorem localRc_of_lt (P : Sylow p G) {S S₀ : Subgroup G} (hSP : S ≤ P)
     have h1 := mem_commutator_subgroupOf hCL hx.1 hxL
     have h2 : (centralizer (S : Set G)).subgroupOf L ≤
         centralizer ((S₁.subgroupOf L : Subgroup L) : Set L) :=
-      fun y hy => (mem_centralizer_subgroupOf_iff (inf_le_right : S₁ ≤ L)).2 (hCS₁ hy)
+      fun y hy => (OddStandard.AltStdCycTwo.YOne.mem_centralizer_subgroupOf_iff (inf_le_right : S₁ ≤ L)).2 (hCS₁ hy)
     exact Subgroup.commutator_mono h2 h2 h1
   have hh' : (⟨h, hh⟩ : L)⁻¹ * ⟨x, hxL⟩ * ⟨h, hh⟩ ∈ (PL : Subgroup L) :=
     mem_sylowOfInf.2 (by simpa using hxh)
   have h3 := hRL _ hx' ⟨h, hh⟩ hh'
   have hxhC : h⁻¹ * x * h ∈ centralizer (S₁ : Set G) := by
-    have := (mem_centralizer_subgroupOf_iff (inf_le_right : S₁ ≤ L)).1
+    have := (OddStandard.AltStdCycTwo.YOne.mem_centralizer_subgroupOf_iff (inf_le_right : S₁ ≤ L)).1
       (rcSet_le_centralizer _ _ h3)
     rwa [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv] at this
   have hxC : x ∈ centralizer (S₁ : Set G) := hCS₁ (rcSet_le_centralizer S P hx)

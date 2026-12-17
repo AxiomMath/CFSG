@@ -21,21 +21,6 @@ variable {F V : Type} [Field F] [AddCommGroup V] [Module F V] {Q : QuadraticForm
 
 section Perp
 
-theorem polarNondegOn_perp (hQ : (polarBilin Q).Nondegenerate) (fr : Frame Q) :
-    PolarNondegOn Q fr.perp := by
-  intro x hx h
-  apply eq_zero_of_polar_eq_zero hQ
-  intro y
-  have hy : y ∈ fr.span ⊔ fr.perp := by
-    rw [fr.isCompl_span_perp.sup_eq_top]
-    trivial
-  obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp hy
-  rw [polar_add_right, h w hw]
-  have : polar Q x u = 0 := by
-    obtain ⟨Y, rfl⟩ := hu
-    exact (Frame.mem_perp_iff_forall_incl fr).mp hx Y
-  rw [this, zero_add]
-
 theorem finrank_perp_add_four [FiniteDimensional F V] (fr : Frame Q) :
     Module.finrank F fr.perp + 4 = Module.finrank F V := by
   have h := Submodule.finrank_add_eq_of_isCompl fr.isCompl_span_perp
@@ -201,9 +186,6 @@ theorem exists_isometry_incl_eq (fr fr' : Frame Q) :
 end Witt
 
 section Ext
-
-theorem Frame.e₁_eq_incl (fr : Frame Q) : fr.e₁ = fr.incl !![1, 0; 0, 0] := by
-  simp [Frame.incl_apply]
 
 theorem Frame.f₁_eq_incl (fr : Frame Q) : fr.f₁ = fr.incl !![0, 0; 0, 1] := by
   simp [Frame.incl_apply]

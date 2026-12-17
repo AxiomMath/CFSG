@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofRee
 import CFSG.RankThree.PartTwo.Sec21.LangTwisted2ProofD4
 public import CFSG.RankThree.PartTwo.Sec8.Item84PairProof86
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts3ProofPairSetup
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -28,7 +30,7 @@ theorem nonempty_quot_projSL_of_data {L : Subgroup G} {d : G} {n : ℕ} (hn1 : 1
       projSL 2 (GaloisField 2 (3 * n))) := by
   obtain ⟨eK⟩ := hK
   obtain ⟨χ⟩ := Item87Proof.nonempty_quot_mulEquiv_imageModTheta
-    ((Item87Proof.residual_le _).trans inf_le_left)
+    ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left)
     (Item87Proof.NoThetaNormal.of_mulEquiv eK (Item87Proof.noThetaNormal_projSL_two (by omega)))
   exact ⟨χ.trans eK⟩
 
@@ -79,7 +81,7 @@ theorem eq_three_mul_of_residual_projSL {A : Subgroup G} {c : G} {L : Subgroup G
   obtain ⟨χL⟩ := nonempty_quot_projSL_of_data hn1 hK
   have hKX : inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({d} : Set G)) ≤ X := by
     rw [heq]
-    exact (Item87Proof.residual_le _).trans inf_le_left
+    exact (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have eM' : imageModTheta X (inSubgroup perfectResidual
       (L ⊓ Subgroup.centralizer ({d} : Set G))) ≃* projSL 2 (GaloisField 2 k) :=
     (MulEquiv.subgroupCongr (congrArg (imageModTheta X) heq)).trans eM
@@ -91,7 +93,7 @@ theorem eq_three_mul_of_residual_projSL {A : Subgroup G} {c : G} {L : Subgroup G
   obtain ⟨r, hr, hcr⟩ := card_projSL_two_eq (g := k) (by omega)
   obtain ⟨s, hs, hcs⟩ := card_projSL_two_eq (g := 3 * n) (by omega)
   rw [hcr, hcs] at hc
-  exact CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr hs hc
+  exact eq_of_pow_mul_odd hr hs hc
 
 theorem false_of_residual_central {A : Subgroup G} {c : G} {L : Subgroup G} {a d : G} {n : ℕ}
     (h : Sec8Std G A c L a d n) {b : G} (hb : b ∈ Subgroup.closure ({c, d} : Set G))
@@ -110,8 +112,8 @@ theorem false_of_residual_central {A : Subgroup G} {c : G} {L : Subgroup G} {a d
   obtain ⟨χL⟩ := nonempty_quot_projSL_of_data hn1 hK
   have hKX : inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({d} : Set G)) ≤ X := by
     rw [heq]
-    exact (Item87Proof.residual_le _).trans inf_le_left
-  have hZ := KFacts.center_eq_bot_of_mulEquiv_fwd χL.symm
+    exact (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
+  have hZ := center_eq_bot_congr χL.symm
     (center_projSL_two_eq_bot (k := 3 * n) (by omega))
   set e := MulEquiv.subgroupCongr (congrArg (imageModTheta X) heq) with he
   obtain ⟨x, hxc, hx1, hx3⟩ := hx
@@ -131,7 +133,7 @@ theorem false_of_residual_subsingleton {A : Subgroup G} {c : G} {L : Subgroup G}
   have hLc : L ≤ Subgroup.centralizer ({c} : Set G) :=
     (PartOne.mem_thetaComponentsAt_iff.mp h.mem_thetaComponentsAt).1
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hKdef
-  have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKX : K ≤ X := hrel.2.2.2.1
   have hKM : K ≤ inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({c} : Set G)) :=
     KFacts.le_inSubgroup_perfectResidual (Item87Proof.isPerfect_residual _)

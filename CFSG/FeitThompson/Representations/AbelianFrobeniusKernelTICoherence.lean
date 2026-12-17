@@ -8,6 +8,7 @@ import CFSG.FeitThompson.Representations.InductionIntegerIsometryTISupport
 import CFSG.FeitThompson.Representations.SolvableFrobeniusKernelInducedIndexDegree
 import CFSG.FeitThompson.Representations.DegreeZeroNormalInductionsPuncturedSupport
 import CFSG.FeitThompson.Representations.ProductCharactersFullBasis
+import CFSG.Shared.Mathlib.Analysis.Complex.Polynomial.Basic
 
 public section
 
@@ -66,7 +67,7 @@ theorem apply_one_eq_card_of_mem_indFam_nonprincipalIrr [IsMulCommutative ↥H]
     (hHE : H.IsComplement' E) {f : X → ℂ} (hf : f ∈ indFam H (nonprincipalIrr ↥H)) :
     f 1 = (Nat.card ↥E : ℂ) := by
   obtain ⟨θ, hθ, rfl⟩ := (mem_indFam H).1 hf
-  exact indClassFun_one_eq_card hHE (apply_one_eq_one_of_mem_Irr (mem_nonprincipalIrr.1 hθ).1)
+  exact indClassFun_one_eq_card hHE (Irr.apply_one_eq_one_of_isMulCommutative (mem_nonprincipalIrr.1 hθ).1)
 
 end Frobenius
 

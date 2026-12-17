@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.SemidirectProduct
 public import Mathlib.GroupTheory.NoncommPiCoprod
 public import Mathlib.Algebra.Group.TypeTags.Finite
 public import Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -56,9 +57,6 @@ private instance instFiniteModel : Finite (Em ⋊[psi] V4) :=
 section
 
 variable {P : Type*} [Group P] {e u w : P}
-
-private theorem pow_mod_two {x : P} (hx : x * x = 1) (n : ℕ) : x ^ (n % 2) = x ^ n := by
-  conv_rhs => rw [← Nat.mod_add_div n 2, pow_add, pow_mul, pow_two, hx, one_pow, mul_one]
 
 private theorem z2hom_mul' {x : P} (hx : x * x = 1) (a b : V2) :
     x ^ (Multiplicative.toAdd (a * b)).val =

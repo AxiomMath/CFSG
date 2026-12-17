@@ -4,6 +4,10 @@ public import CFSG.Walter.ReeOrder.JT.Section7ZA
 import CFSG.Walter.Transitivity.OddCore
 public import CFSG.Walter.ReeOrder.JT.Section7X
 public import CFSG.Walter.ReeOrder.JT.Section7Z
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -98,7 +102,7 @@ theorem false_of_not_isCyclic_sylow
   have hSWX : SW ≤ X := sup_le ((Subgroup.zpowers_le).mpr hsX) ((Subgroup.zpowers_le).mpr hw₀X)
   have hSWcard : Nat.card SW = 3 * p := by
     have hN : Subgroup.zpowers s ≤ Subgroup.normalizer (W₀ : Set G) :=
-      (Subgroup.zpowers_le).mpr (mem_normalizer_zpowers_of_commute hw₀s.symm)
+      (Subgroup.zpowers_le).mpr (normalizer_zpowers_of_commute hw₀s.symm)
     have hdisj : Disjoint (Subgroup.zpowers s) W₀ := by
       apply Subgroup.disjoint_of_coprime_natCard
       rw [Nat.card_zpowers, hs3, hW₀card]
@@ -134,7 +138,7 @@ theorem false_of_not_isCyclic_sylow
   have hYs9 : 9 ∣ Nat.card Ys := hY9.trans (Subgroup.card_dvd_of_le hYYs)
   have hYsprimes := hπprimes hYsπ
   have hYss : Group.IsSolvable Ys :=
-    isSolvable_of_prime_dvd Nat.prime_three hp.out (Ne.symm hp3') hYsprimes
+    SignalizerFunctorTheorem.Glauberman.isSolvable_of_prime_support Nat.prime_three hp.out (Ne.symm hp3') hYsprimes
   have hW₀Ys : W₀ ≤ Ys := hW₀Y.trans hYYs
   obtain ⟨a3, ap, hYscard⟩ := exists_card_eq_pow_mul_pow Nat.prime_three hYsprimes
   obtain ⟨Sg, hW₀Sg⟩ := (hW₀p.comap_subtype (K := Ys)).exists_le_sylow
@@ -253,7 +257,7 @@ theorem false_of_not_isCyclic_sylow
         have heq := eq_of_le_of_isCyclic hSgc ((Subgroup.zpowers_le).mpr hconj)
           ((Subgroup.zpowers_le).mpr hw₀Sg)
           (by rw [Nat.card_zpowers, Nat.card_zpowers, hconjo, hw₀o])
-        refine mem_normalizer_of_conj_mem fun x hx => ?_
+        refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
         rw [← conj_zpow, hW₀def, ← heq]
         exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) j
@@ -270,7 +274,7 @@ theorem false_of_not_isCyclic_sylow
         exact ((Commute.zpow_zpow (hcomm : Commute n3 w₀) k j)).eq
       exact le_centralizer_of_forall_pow_eq_one hp2 hSgGp hcopn
         ((Subgroup.zpowers_le).mpr hn3N) hfix (Subgroup.mem_zpowers n3)
-    exact mem_of_pow_mem_of_coprime hnp hn3 (Nat.Coprime.pow _ _ hcop3p)
+    exact mem_of_coprime_pow_pow hnp hn3 (Nat.Coprime.pow _ _ hcop3p)
   have hSgc' : Subgroup.normalizer ((Sg : Subgroup Ys) : Set Ys) ≤
       Subgroup.centralizer ((Sg : Subgroup Ys) : Set Ys) := by
     intro m hm
@@ -296,7 +300,7 @@ theorem false_of_not_isCyclic_sylow
     rw [hKGcard', hc3]
     congr 1
     rw [← hKcard, Sg.card_eq_multiplicity, hc3, Nat.factorization_mul (by positivity)
-      (by positivity), Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+      (by positivity), add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Nat.Prime.factorization_pow hp.out, Finsupp.single_eq_same,
       Finsupp.single_eq_of_ne (Ne.symm hp3'), add_zero]
   have hYsKG : Ys ≤ Subgroup.normalizer (KG : Set G) := by

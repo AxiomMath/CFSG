@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Recognition.RuRank3RuGraph
 public import CFSG.Quasithin.Recognition.RuRank3RuAutData
 public import CFSG.Quasithin.Recognition.RuRank3TitsClsMain
 public import CFSG.Sporadic.Schreier.TitsGraphAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import Certificates.Kernel.SporSch.Ru.Glue7045
 
 public section
 
@@ -27,12 +30,12 @@ theorem ruCommonS_apply {g : Equiv.Perm (Fin 4060)} (hS : ∀ x, g x ∈ ruS ↔
     ext w
     constructor
     · rintro ⟨h1, h2, h3⟩
-      refine ⟨g⁻¹ w, ⟨?_, ?_, ?_⟩, perm_apply_inv g w⟩
-      · rw [← hS, perm_apply_inv]
+      refine ⟨g⁻¹ w, ⟨?_, ?_, ?_⟩, perm_apply_inv_self g w⟩
+      · rw [← hS, perm_apply_inv_self]
         exact h1
-      · rw [← hadj, perm_apply_inv]
+      · rw [← hadj, perm_apply_inv_self]
         exact h2
-      · rw [← hadj, perm_apply_inv]
+      · rw [← hadj, perm_apply_inv_self]
         exact h3
     · rintro ⟨w', ⟨h1, h2, h3⟩, rfl⟩
       exact ⟨(hS w').2 h1, (hadj u w').2 h2, (hadj v w').2 h3⟩
@@ -90,7 +93,7 @@ theorem adj_iff_common
 
 theorem ruW_facts {i : ℕ} (hi : i < 20) :
     ruW[i]! < 1755 ∧ isInvA 4060 (ruTreeArr ruDArr[ruW[i]!]!) ruWTI[i]! = true := by
-  have h := allLt_spec ruFP_check.1 hi
+  have h := allLt_spec CertificateChecks.KernelSporSch.Glue7045.fp_ok.1 hi
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   exact h
 
@@ -127,12 +130,12 @@ theorem eq_of_adj_ruB
     rw [ruAdj_comm, h, ruAdj_comm]
   by_contra hne
   rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hlt | hlt
-  · have h1 := allLt_spec ruFP_check.2 s'.2
+  · have h1 := allLt_spec CertificateChecks.KernelSporSch.Glue7045.fp_ok.2 s'.2
     rw [ruInS_of_mem hs', Bool.not_true, Bool.false_or] at h1
     have h2 := allLt_spec h1 hlt
     rw [ruInS_of_mem hs, Bool.not_true, Bool.false_or, bne_iff_ne] at h2
     exact h2 hfp.symm
-  · have h1 := allLt_spec ruFP_check.2 s.2
+  · have h1 := allLt_spec CertificateChecks.KernelSporSch.Glue7045.fp_ok.2 s.2
     rw [ruInS_of_mem hs, Bool.not_true, Bool.false_or] at h1
     have h2 := allLt_spec h1 hlt
     rw [ruInS_of_mem hs', Bool.not_true, Bool.false_or, bne_iff_ne] at h2
@@ -148,7 +151,7 @@ theorem mem_ruP_of_adj
     intro x y
     rw [hσ₁def, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ruAdj_apply (inv_mem hp), hσ]
   have hσ₁0 : σ₁ 0 = 0 := by
-    rw [hσ₁def, Equiv.Perm.mul_apply, ← hp0, perm_inv_apply]
+    rw [hσ₁def, Equiv.Perm.mul_apply, ← hp0, pinv_apply_self]
   have hD : ∀ x, σ₁ x ∈ Set.range ruB ↔ x ∈ Set.range ruB := by
     intro x
     rw [← ruAdj_zero_iff, ← ruAdj_zero_iff, ← hσ₁ 0 x, hσ₁0]
@@ -182,7 +185,7 @@ theorem mem_ruP_of_adj
     rw [hσ₂def, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ruAdj_apply (inv_mem hrP), hσ₁]
   have hσ₂B : ∀ j, σ₂ (ruB j) = ruB j := by
     intro j
-    rw [hσ₂def, Equiv.Perm.mul_apply, ← hrB, perm_inv_apply]
+    rw [hσ₂def, Equiv.Perm.mul_apply, ← hrB, pinv_apply_self]
   have hσ₂0 : σ₂ 0 = 0 := by
     rw [hσ₂def, Equiv.Perm.mul_apply, hσ₁0]
     exact ruR0_apply_zero (inv_mem r.2)
@@ -212,35 +215,33 @@ theorem mem_ruP_of_adj
 @[expose] noncomputable def titsK0Gen (i : ℕ) : Equiv.Perm (Fin 1755) :=
   permOfArr 1755 titsK0Strong[i]!
 
-theorem titsK0Gens_size : titsK0Gens.size = 3 := by simp [titsK0Gens]
-
 theorem titsK0Gens_rep
     : ∀ k < titsK0Gens.size, Rep 1755 titsK0Gens[k]! (titsK0Gen k) := by
   intro k hk
-  rw [titsK0Gens_size] at hk
+  rw [CertificateChecks.KernelSporSch.Glue7045.gs] at hk
   rw [titsK0Gens, getElem!_pos _ k (by simpa using hk), Array.getElem_ofFn]
   exact (rep_permOfArr (titsK0_strong_inv (by omega))).1
 
 theorem genSubgroup_titsK0 : genSubgroup 1755 titsK0Gens.size titsK0Gen = titsK0 := by
-  rw [titsK0Gens_size, titsK0_eq_closure]
+  rw [CertificateChecks.KernelSporSch.Glue7045.gs, titsK0_eq_closure]
   rfl
 
 theorem orbit_titsK0 (x : Fin 1755) :
     MulAction.orbit titsK0 x = {y : Fin 1755 | titsK0Lab[(y : ℕ)]! = titsK0Lab[(x : ℕ)]!} := by
   rw [← genSubgroup_titsK0]
-  exact orbit_eq_orbLab titsK0Gens_rep titsK0_orbit_check.1 x
+  exact orbit_eq_orbLab titsK0Gens_rep CertificateChecks.KernelSporSch.Glue7045.k0_ok.1 x
 
 theorem ncard_orbit_titsK0_zero
     : (MulAction.orbit titsK0 (0 : Fin 1755)).ncard = 975 := by
   rw [orbit_titsK0, ncard_labelClass]
-  exact titsK0_orbit_check.2.1
+  exact CertificateChecks.KernelSporSch.Glue7045.k0_ok.2.1
 
 theorem ncard_orbit_titsK0_lt
     {x : Fin 1755} (hx : x ∉ MulAction.orbit titsK0 (0 : Fin 1755)) :
     (MulAction.orbit titsK0 x).ncard < 975 := by
   rw [orbit_titsK0] at hx ⊢
   rw [ncard_labelClass]
-  have := allLt_spec titsK0_orbit_check.2.2.1 x.2
+  have := allLt_spec CertificateChecks.KernelSporSch.Glue7045.k0_ok.2.2.1 x.2
   simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at this
   rcases this with h | h
   · exact absurd h hx
@@ -250,7 +251,7 @@ theorem ruAdj_g0_ruB_iff
     (j : Fin 1755) :
     ruAdj ruG0F (ruB j) ↔ j ∉ MulAction.orbit titsK0 (0 : Fin 1755) := by
   rw [← ruRowA_g0, ruB_val, orbit_titsK0]
-  have := allLt_spec titsK0_orbit_check.2.2.2 j.2
+  have := allLt_spec CertificateChecks.KernelSporSch.Glue7045.k0_ok.2.2.2 j.2
   rw [beq_iff_eq] at this
   rw [← this, bne_iff_ne]
   rfl
@@ -301,7 +302,7 @@ theorem mem_ruE0_of_normalizes
         (ha k).1 k.2⟩, ?_⟩
       show ((a : Equiv.Perm (Fin 1755)) * k * (a : Equiv.Perm (Fin 1755))⁻¹)
         ((a : Equiv.Perm (Fin 1755)) x) = (a : Equiv.Perm (Fin 1755)) ((k : Equiv.Perm _) x)
-      rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_inv_apply]
+      rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, pinv_apply_self]
     · rintro ⟨k, rfl⟩
       have hk : (a : Equiv.Perm (Fin 1755))⁻¹ * k * (a : Equiv.Perm (Fin 1755)) ∈ titsK0 := by
         rw [ha]
@@ -314,7 +315,7 @@ theorem mem_ruE0_of_normalizes
         ⟨⟨_, hk⟩, rfl⟩, ?_⟩
       show (a : Equiv.Perm (Fin 1755)) (((a : Equiv.Perm (Fin 1755))⁻¹ * k *
         (a : Equiv.Perm (Fin 1755))) x) = (k : Equiv.Perm _) ((a : Equiv.Perm (Fin 1755)) x)
-      rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_apply_inv]
+      rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_apply_inv_self]
   have hA0 : (a : Equiv.Perm (Fin 1755)) 0 ∈ MulAction.orbit titsK0 (0 : Fin 1755) := by
     by_contra hn
     have h1 := ncard_orbit_titsK0_lt hn
@@ -346,9 +347,9 @@ theorem mem_ruE0_of_normalizes
     have h1 : ruAdj ((r : Equiv.Perm (Fin 4060)) ruG0F) (ruB j) ↔
         ruAdj ruG0F (ruB ((a : Equiv.Perm (Fin 1755))⁻¹ j)) := by
       rw [← ruAdj_apply (ruR0_le_ruP r.2) ruG0F (ruB ((a : Equiv.Perm (Fin 1755))⁻¹ j)), hrB,
-        perm_apply_inv]
+        perm_apply_inv_self]
     rw [h1, ruAdj_g0_ruB_iff, ruAdj_g0_ruB_iff, ← hAOiff ((a : Equiv.Perm (Fin 1755))⁻¹ j),
-      perm_apply_inv]
+      perm_apply_inv_self]
   rw [← hr]
   exact (mem_ruE0_iff r).2 hfix
 
@@ -359,10 +360,6 @@ theorem exists_stab_eq_of_card
   refine ⟨ruB x, ⟨x, rfl⟩, fun r => ?_⟩
   rw [MulAction.mem_stabilizer_iff, Subgroup.smul_def, Equiv.Perm.smul_def, ruR0Equiv_ruB,
     ruB_injective.eq_iff]
-
-theorem mem_map_conj_iff {G : Type*} [Group G] (K : Subgroup G) (g k : G) :
-    k ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * k * g ∈ K := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
 theorem exists_stab_eq_of_isL225Plus
     {H : Subgroup titsA} (hH : IsL225Plus H) :
@@ -399,7 +396,7 @@ theorem exists_stab_eq_of_isL225Plus
     intro h
     apply mem_ruE0_of_normalizes
     intro k
-    rw [← hg, mem_map_conj_iff, mem_map_conj_iff]
+    rw [← hg, ffTorus_mem_map_conj_iff, ffTorus_mem_map_conj_iff]
     have e1 : ((γ * (h : titsA) * γ⁻¹ : titsA) : Equiv.Perm (Fin 1755)) = g * ι h * g⁻¹ := rfl
     rw [e1, hnormK' h]
     have e2 : g⁻¹ * (g * ι h * g⁻¹ * k * (g * ι h * g⁻¹)⁻¹) * g =
@@ -415,7 +412,7 @@ theorem exists_stab_eq_of_isL225Plus
       (fun a b hab => (MulAut.conj γ).injective hab)).toEquiv).le
   have hHiff : ∀ x : titsA, x ∈ H ↔ γ * x * γ⁻¹ ∈ ruE0 := by
     intro x
-    rw [← hmap, mem_map_conj_iff]
+    rw [← hmap, ffTorus_mem_map_conj_iff]
     have e : γ⁻¹ * (γ * x * γ⁻¹) * γ = x := by group
     rw [e]
   obtain ⟨ρ, hρ⟩ : ∃ ρ : ruR0, ruR0Equiv ρ = γ := ⟨ruR0Equiv.symm γ, MulEquiv.apply_symm_apply _ _⟩
@@ -427,8 +424,8 @@ theorem exists_stab_eq_of_isL225Plus
   constructor
   · intro h
     apply (ρ : Equiv.Perm (Fin 4060)).injective
-    rw [h, perm_apply_inv]
+    rw [h, perm_apply_inv_self]
   · intro h
-    rw [h, perm_apply_inv]
+    rw [h, perm_apply_inv_self]
 
 end CFSG.Quasithin.RuRank3

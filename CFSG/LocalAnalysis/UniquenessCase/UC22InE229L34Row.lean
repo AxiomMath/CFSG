@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
 import CFSG.RankThree.PartOne.N143.SectionGroup
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -59,13 +60,6 @@ theorem uc22ine229_l34_false_of_isoLie_A1 {X : Type} [Group X] (hc : Nat.card X 
   have h1 := CFSG.GH74.card_of_lieModel_PSL (by norm_num) hB
   rw [hc] at h1
   exact uc22ine229_l34_ne_ordA _ h1.symm
-
-theorem uc22ine229_l34_exists_two_three {n c : ℕ} (h : n ∣ 9 * 2 ^ c) :
-    ∃ i j : ℕ, n = 2 ^ i * 3 ^ j := by
-  obtain ⟨a, b, ha, hb, rfl⟩ := Nat.dvd_mul.1 h
-  obtain ⟨j, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 (by simpa using ha : a ∣ 3 ^ 2)
-  obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hb
-  exact ⟨i, j, mul_comm _ _⟩
 
 theorem uc22ine229_l34_inf_dvd {Y : Type} [Group Y] [Finite Y] {F J Q S : Subgroup Y}
     (hQ : Nat.card Q = 9) {a : ℕ} (hS : Nat.card S = 2 ^ a)
@@ -176,7 +170,7 @@ theorem uc22ine229_l34_solvable (hG3 : Gls3StronglyThreeEmbeddedPlus)
       CFSG.FeitThompson.isSolvable_of_odd_natCard _ (k.odd_card_pPrimeCore_of_not_le hH.not_le hH.two_le_pRank)
     have hKA : K_ ≤ A := fun x hx =>
       mem_subgroupOf.2 ⟨x.2, k.pPrimeCore_le_of_not_le hH.not_le hH.two_le_pRank ⟨x, hx, rfl⟩⟩
-    obtain ⟨i, j, hij⟩ := uc22ine229_l34_exists_two_three hc
+    obtain ⟨i, j, hij⟩ := exists_two_pow_mul_three_pow_of_dvd_nine hc
     have : Group.IsSolvable ↥(A.map (QuotientGroup.mk' K_)) := by
       let := Fintype.ofFinite ↥(A.map (QuotientGroup.mk' K_))
       exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow

@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.BfsPinAlg
 public import CFSG.Certificates.Kernel.BfsPinSetSound
 public import CFSG.Monster.B.Mathieu.SylowCore
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -41,7 +43,7 @@ theorem allNP_iff {m : ℕ} {f : ℕ → Bool} :
 @[expose] def Ag (n w : ℕ) (t : Array ℕ) (P : ℕ) : Prop :=
   ∀ x < n, t[x]! = pg w (mask w) P x
 
-theorem ag_unpack (n w P : ℕ) : Ag n w (unpack n w P) P := fun _ hx => Orb.unpack_get hx
+theorem ag_unpack (n w P : ℕ) : Ag n w (unpack n w P) P := fun _ hx => SporSch.unpack_getT hx
 
 theorem eqA_congr {n : ℕ} {t t' u u' : Array ℕ} (ht : ∀ x < n, t[x]! = t'[x]!)
     (hu : ∀ x < n, u[x]! = u'[x]!) : eqA n t u = eqA n t' u' := by
@@ -58,14 +60,14 @@ theorem eqA_congr {n : ℕ} {t t' u u' : Array ℕ} (ht : ∀ x < n, t[x]! = t'[
 theorem eqA_ag {n w : ℕ} {t u : Array ℕ} {P Q : ℕ} (ht : Ag n w t P) (hu : Ag n w u Q)
     (hP : PP n w P) (hQ : PP n w Q) : eqA n t u = Nat.beq P Q := by
   rw [eqA_congr (t' := unpack n w P) (u' := unpack n w Q)
-    (fun x hx => by rw [ht x hx, Orb.unpack_get hx])
-    (fun x hx => by rw [hu x hx, Orb.unpack_get hx])]
+    (fun x hx => by rw [ht x hx, SporSch.unpack_getT hx])
+    (fun x hx => by rw [hu x hx, SporSch.unpack_getT hx])]
   exact eqA_PP hP hQ
 
 theorem ag_compA {n w : ℕ} {t u : Array ℕ} {P Q : ℕ} (hn : n < 2 ^ 32) (ht : Ag n w t P)
     (hu : Ag n w u Q) (hQ : ∀ x < n, pg w (mask w) Q x < n) :
     Ag n w (compA n t u) (pcomp n w (mask w) P Q) := fun x hx => by
-  rw [compA_get hx, hu x hx, ht _ (hQ x hx), PF.pg_pcomp hn hx]
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get hx, hu x hx, ht _ (hQ x hx), PF.pg_pcomp hn hx]
 
 variable {n w : ℕ} (hw : szOK n w = true)
 include hw
@@ -159,7 +161,7 @@ theorem letter_code {SC SIC : ℕ → ℕ} {z : ℤ} (hz : z ≠ 0) :
       rw [Nat.and_one_is_mod]
       omega
     have e2 : Nat.shiftRight (k + k) 1 = k := by
-      rw [Orb.shr_eq]
+      rw [sh_div]
       omega
     have hpos : (0 : ℤ) < Int.ofNat k := by
       have : 0 < k := Nat.pos_of_ne_zero hk0
@@ -174,7 +176,7 @@ theorem letter_code {SC SIC : ℕ → ℕ} {z : ℤ} (hz : z ≠ 0) :
       rw [Nat.and_one_is_mod]
       omega
     have e2 : Nat.shiftRight ((k + 1) + (k + 1) + 1) 1 = k + 1 := by
-      rw [Orb.shr_eq]
+      rw [sh_div]
       omega
     have hneg : ¬ (0 : ℤ) < Int.negSucc k := by
       have := Int.negSucc_lt_zero k
@@ -238,7 +240,7 @@ theorem keyA_unpackK {ps : List ℕ} (hps : ∀ p ∈ ps, p < n) (P : ℕ) :
   | nil => rfl
   | cons p ps ih =>
     rw [List.map_cons, Nat.ofDigits_cons, ih fun q hq => hps q (List.mem_cons_of_mem p hq),
-      List.foldr_cons, Orb.unpack_get (hps p List.mem_cons_self)]
+      List.foldr_cons, SporSch.unpack_getT (hps p List.mem_cons_self)]
     rfl
 
 theorem enumK_sound' {ngen N : ℕ} {G PT : ℕ → ℕ} {gs : Array (Array ℕ)} {ps : List ℕ}
@@ -333,3 +335,62 @@ theorem enumK_sound' {ngen N : ℕ} {G PT : ℕ → ℕ} {gs : Array (Array ℕ)
 end CFSG.KC.Misc.ArrEnum
 
 end
+
+namespace CFSG.KC.Gen6125.Sound
+open CFSG.KC.LQT.P (allN)
+open CFSG.KC.Misc.ArrEnum (permB allNP_iff pp_of_permB)
+
+public theorem allN_true {m : ℕ} {f : ℕ → Bool} (h : allN m f = true) {i : ℕ} (hi : i < m) :
+    f i = true :=
+  allNP_iff.1 h i hi
+
+end CFSG.KC.Gen6125.Sound
+
+namespace CertificateChecks.KernelRonan148.WM24Inv
+open CFSG.KC.Misc.ArrEnum
+set_option maxRecDepth 400000
+
+public theorem anyN_ex {m : Nat} {f : Nat → Bool} (h : CFSG.KC.LQT.P.anyN m f = true) :
+    ∃ i < m, f i = true := by
+  rw [anyNP_eq, List.any_eq_true] at h
+  obtain ⟨i, hi, h⟩ := h
+  exact ⟨i, List.mem_range.1 hi, h⟩
+
+end CertificateChecks.KernelRonan148.WM24Inv
+
+namespace CFSG.KC.Wit3
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KC.Misc.ArrEnum
+variable {n : ℕ} {w : ℕ}
+
+public theorem permB_mul (hw : szOK n w = true) {p q : ℕ} (hp : permB n w p = true)
+    (hq : permB n w q = true) : permB n w (pcomp n w (mask w) p q) = true :=
+  permB_of_pp ((pp_of_permB hw hp).mul (pp_of_permB hw hq))
+
+end CFSG.KC.Wit3
+
+namespace CFSG.KC.Wit3
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KC.Misc.ArrEnum
+variable {n : ℕ} {w : ℕ}
+
+public theorem permB_inv (hw : szOK n w = true) {p : ℕ} (hp : permB n w p = true) :
+    permB n w (pinvS n w (mask w) p) = true :=
+  permB_of_pp (pp_of_permB hw hp).inv
+
+end CFSG.KC.Wit3
+
+namespace CFSG.KC.Wit3
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KC.Misc.ArrEnum
+variable {n : ℕ} {w : ℕ}
+
+public theorem permB_one (hw : szOK n w = true) : permB n w (pidn n w) = true :=
+  permB_of_pp (CFSG.KC.BfsPin.PP.id hw)
+
+end CFSG.KC.Wit3

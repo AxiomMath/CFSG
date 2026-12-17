@@ -3,6 +3,9 @@ module
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.ZMod.Defs
 public import Certificates.Data.Kernel.F2Rows
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,17 +58,6 @@ theorem getD_range_map (g : ℕ → ℕ) {i : ℕ} (hi : i < m) :
     ((List.range m).map g).getD i 0 = g i := by
   simp [List.getD_eq_getElem?_getD, hi]
 
-theorem getD_map_zero (f : ℕ → ℕ) (hf : f 0 = 0) (l : List ℕ) (i : ℕ) :
-    (l.map f).getD i 0 = f (l.getD i 0) := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
-  cases l[i]? with
-  | none => exact hf.symm
-  | some a => rfl
-
-theorem zmod_two_ite (x : ZMod 2) : (if x = 1 then (1 : ZMod 2) else 0) = x := by
-  revert x
-  decide
-
 theorem bitMat_rowsOf (e₁ : ι ≃ Fin m) (e₂ : κ ≃ Fin n) (M : Matrix ι κ (ZMod 2)) :
     bitMat e₁ e₂ (rowsOf e₁ e₂ M) = M := by
   funext i k
@@ -73,7 +65,7 @@ theorem bitMat_rowsOf (e₁ : ι ≃ Fin m) (e₂ : κ ≃ Fin n) (M : Matrix ι
   rw [getD_range_map _ (e₁ i).isLt, testBit_ofBitsF]
   simp only [(e₁ i).isLt, (e₂ k).isLt, decide_true, Bool.true_and, dite_true, Fin.eta,
     Equiv.symm_apply_apply, decide_eq_true_eq]
-  exact zmod_two_ite _
+  exact ite_eq_one _
 
 theorem bitZ_foldl (Y : List ℕ) (x j acc : ℕ) (n : ℕ) :
     bitZ ((List.range n).foldl (fun acc t => if x.testBit t then acc ^^^ Y.getD t 0 else acc) acc)

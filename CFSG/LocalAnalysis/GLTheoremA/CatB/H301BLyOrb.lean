@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301BLyFix
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 public section
 
@@ -18,15 +19,6 @@ structure Elem27 (E : Subgroup (Perm X)) : Prop where
 theorem exists_moved {g : Perm X} (hg : g ≠ 1) : ∃ z, g z ≠ z := by
   by_contra hcon
   exact hg (Equiv.ext fun z => by_contra fun hz => hcon ⟨z, hz⟩)
-
-omit [Fintype X] [DecidableEq X] in
-theorem mem_orbit' {E : Subgroup (Perm X)} {x z : X} : z ∈ orbit E x ↔ ∃ e ∈ E, e x = z := by
-  constructor
-  · intro h
-    obtain ⟨⟨e, he⟩, hez⟩ := mem_orbit_iff.1 h
-    exact ⟨e, he, hez⟩
-  · rintro ⟨e, he, hez⟩
-    exact mem_orbit_iff.2 ⟨⟨e, he⟩, hez⟩
 
 omit [Fintype X] [DecidableEq X] in
 theorem disjoint_orbit_of_notMem {E : Subgroup (Perm X)} {x z : X} (hz : z ∉ orbit E x) :
@@ -51,7 +43,7 @@ variable {E : Subgroup (Perm X)}
 omit [Fintype X] [DecidableEq X] in
 theorem fix_orbit (h : Elem27 E) {g : Perm X} (hg : g ∈ E) {x : X} (hgx : g x = x) {z : X}
     (hz : z ∈ orbit E x) : g z = z := by
-  obtain ⟨e, he, rfl⟩ := mem_orbit'.1 hz
+  obtain ⟨e, he, rfl⟩ := mem_orbit_perm_iff.1 hz
   calc g (e x) = (g * e) x := rfl
     _ = (e * g) x := by rw [h.comm g hg e he]
     _ = e (g x) := rfl
@@ -78,7 +70,7 @@ omit [DecidableEq X] in
 theorem two_le_ncard {x : X} (hx : ∃ e ∈ E, e x ≠ x) : 2 ≤ (orbit E x).ncard := by
   obtain ⟨e, he, hne⟩ := hx
   exact (Set.one_lt_ncard_iff (Set.toFinite _)).2
-    ⟨x, e x, mem_orbit_self x, mem_orbit'.2 ⟨e, he, rfl⟩, hne.symm⟩
+    ⟨x, e x, mem_orbit_self x, mem_orbit_perm_iff.2 ⟨e, he, rfl⟩, hne.symm⟩
 
 omit [DecidableEq X] in
 theorem three_le_ncard (h : Elem27 E) {x : X} (hx : ∃ e ∈ E, e x ≠ x) :

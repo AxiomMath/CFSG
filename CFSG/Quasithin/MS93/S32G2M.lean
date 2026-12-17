@@ -5,6 +5,11 @@ public import CFSG.Quasithin.Background.FFC4Real
 public import CFSG.Quasithin.Background.SmithB42G2Nat
 public import CFSG.Quasithin.Background.SmithB51Sp4Sec
 public import CFSG.Quasithin.MS93.M15WeylQ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
 
 public section
 
@@ -31,7 +36,7 @@ private theorem exists_g2Coord {H : Subgroup (MulAut V)} {Z : Subgroup V}
   obtain ⟨f, hf⟩ :=
     Vol2.KGNat.exists_isCoord (Vol2.KGNat.linModelZorn (quasithinG2 F) hq2.le) hπ
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.zornQ_faithful _ le_rfl) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.zornQ_faithful _ le_rfl) hπ
   refine ⟨hf.toHom, (MulEquiv.subgroupCongr hq2).symm.trans
     (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩), fun m => ?_, ?_, fun g v => hf.act _ v⟩
   · obtain ⟨v, hv⟩ := hf.surj (Multiplicative.toAdd m)
@@ -64,7 +69,7 @@ omit [CharP F 2] in
 private theorem card_eq_of_coord [Finite F] {Z : Subgroup V} {f : V →* Multiplicative (Ix3 → F)}
     (hfs : Function.Surjective f) (hfk : f.ker = Z) :
     Nat.card V = Nat.card F ^ 6 * Nat.card Z := by
-  have h := card_comap_eq_mul hfs ⊤
+  have h := FeitThompson.natCard_comap_of_surjective hfs ⊤
   rw [Subgroup.comap_top, Subgroup.card_top, Subgroup.card_top, hfk] at h
   rw [h, ← card_Q]
   rfl
@@ -72,7 +77,7 @@ private theorem card_eq_of_coord [Finite F] {Z : Subgroup V} {f : V →* Multipl
 private theorem card_comap_fixSubM {Z : Subgroup V} {f : V →* Multiplicative (Ix3 → F)}
     (hfs : Function.Surjective f) (hfk : f.ker = Z) (Γ : Subgroup ↥(cayleyGroup F)) :
     Nat.card ((fixSubM Γ).comap f) = Nat.card (fixSub Γ) * Nat.card Z := by
-  rw [card_comap_eq_mul hfs, hfk]
+  rw [FeitThompson.natCard_comap_of_surjective hfs, hfk]
   rfl
 
 end Coord
@@ -136,9 +141,9 @@ theorem card_mul_card_fixV_le_g2 {X K : Subgroup (MulAut V)} {Z : Subgroup V} {n
     intro L hLX y
     rw [← B5.map_secHom_eq_autSec X hXW hXS hLX, Subgroup.mem_map]
     exact ⟨fun ⟨x, hx, hxy⟩ => ⟨x, hx, hxy⟩, fun ⟨x, hx, hxy⟩ => ⟨x, hx, hxy⟩⟩
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hF
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hF
   have heq : ⁅quasithinG2 F, quasithinG2 F⁆ = quasithinG2 F :=
-    (g2Derived_eq hc0 hc1).trans G11.P3G2.quasithinG2_eq_cayleyGroup.symm
+    (Vol2.KGNat.commutator_quasithinG2_eq hc0 hc1).trans G11.P3G2.quasithinG2_eq_cayleyGroup.symm
   have hR : (FFModel.zornQ ⁅quasithinG2 F, quasithinG2 F⁆).Realizes (autSec K ⊤ Z) ⊤ ⊥ := by
     rw [heq]
     exact ⟨_, FFC.Sp4Off.realizesVia_autSec (hKX.trans hXW) (hKX.trans hXS) (hfL hKX) hπ⟩
@@ -268,7 +273,7 @@ private theorem a1E_inj {α p q' α' p' q'' : F}
   have h1 := congrArg (fun g => g2Act g (q6 (0 : F) 0 0 1 0 0)) h
   simp only [g2Act_A1] at h1
   obtain ⟨e0, -, -, -, e4, e5⟩ := q6_inj h1
-  exact ⟨eq_of_mul_self_eq_charTwo (by linear_combination e0), by linear_combination e4,
+  exact ⟨eq_of_mul_self_eq (by linear_combination e0), by linear_combination e4,
     by linear_combination e5⟩
 
 end Crd

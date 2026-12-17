@@ -1144,7 +1144,7 @@ private theorem spectrumIndicator_adj_mulVec_apply_eq_card
         (commutingGraph c).Adj v x.1} := by
       rw [Nat.card_eq_fintype_card]
 
-private theorem firstCase_commutingGraph_degree_eq_four
+public theorem firstCase_commutingGraph_degree_eq_four
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
     (c : CentralizerSetup G) (hfirst : FirstCase c)

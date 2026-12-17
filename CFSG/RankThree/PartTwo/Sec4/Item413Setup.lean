@@ -3,6 +3,8 @@ module
 import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Sec4.Item47CasesAlt
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,29 +14,10 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.KFacts
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 
-theorem sectionFourHyp_subgroup {G : Type} [Group G] [Finite G] (hG : SectionFourHyp G)
-    (H : Subgroup G) : SectionFourHyp H :=
-  ⟨CFSG.SectionRank.K_group_section_closure_inCatalog hG.kGroup H ⊥ QuotientGroup.quotientBot,
-    (evenRank_subgroup_le H).trans hG.evenRank_le,
-    fun p hp h3 => (localRank_subgroup_le hp H).trans_lt (hG.localRank_lt p hp h3)⟩
-
-theorem aschbacherSolvableCore_le_center {Q : Type*} [Group Q] [Finite Q]
-    (hQ : CFSG.IsQuasisimple Q) : aschbacherSolvableCore 3 Q ≤ Subgroup.center Q := by
-  obtain ⟨hsolv, hchar, -⟩ := solvable_prime_complement_core_characterization (H := Q)
-    Nat.prime_three
-  rcases CFSG.LocalCores.quasisimple_normal_subgroups hQ (N := aschbacherSolvableCore 3 Q)
-    inferInstance with h | h
-  · exfalso
-    have : Group.IsSolvable (⊤ : Subgroup Q) := h ▸ hsolv
-    exact false_of_isQuasisimple_of_isSolvable hQ
-      (Group.isSolvable_of_surjective (f := (Subgroup.topEquiv : (⊤ : Subgroup Q) ≃* Q).toMonoidHom)
-        Subgroup.topEquiv.surjective)
-  · exact h
-
 theorem mem_thetaComponents_of_isComponent3 {H : Type*} [Group H] [Finite H] {L : Subgroup H}
     (hL : IsComponent L) : L ∈ thetaComponents 3 H :=
   ⟨hL.1.1, hL.2, (CFSG.LocalCores.quasisimple_central_quotient hL.1 _
-    (aschbacherSolvableCore_le_center hL.1)).1⟩
+    (Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hL.1)).1⟩
 
 @[expose] noncomputable def thetaQuotCongr {X Y : Type*} [Group X] [Group Y] [Finite X]
     (φ : X ≃* Y) :
@@ -49,7 +32,7 @@ theorem thetaQuotCongr_mk {X Y : Type*} [Group X] [Group Y] [Finite X] (φ : X �
 theorem eq_one_of_thetaQuotMulAut_eq_one {X : Type*} [Group X] [Finite X]
     (hX : CFSG.IsQuasisimple X) {σ : MulAut X} (h : thetaQuotMulAut X σ = 1) : σ = 1 := by
   have : Group.IsPerfect X := hX.1
-  refine KFacts.eq_one_of_forall_mul_inv_mem_center fun s => aschbacherSolvableCore_le_center hX ?_
+  refine KFacts.eq_one_of_forall_mul_inv_mem_center fun s => Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hX ?_
   have hs := congrArg (fun τ : MulAut (X ⧸ aschbacherSolvableCore 3 X) =>
     τ (s : X ⧸ aschbacherSolvableCore 3 X)) h
   simp only [thetaQuotMulAut_mk, MulAut.one_apply] at hs
@@ -67,7 +50,7 @@ theorem isInnerAut_of_thetaQuotMulAut {X : Type*} [Group X] [Finite X]
   induction y using QuotientGroup.induction_on with
   | H g =>
     obtain ⟨g', hg'⟩ := KFacts.isInnerAut_of_forall_mem_center (τ := σ) g fun s => by
-      refine aschbacherSolvableCore_le_center hX ?_
+      refine Sec21.Item224Res5Proof.aschbacherSolvableCore_le_center hX ?_
       have hs := congrArg (fun τ : MulAut (X ⧸ aschbacherSolvableCore 3 X) =>
         τ (s : X ⧸ aschbacherSolvableCore 3 X)) hy
       simp only [MulAut.conj_apply, thetaQuotMulAut_mk] at hs
@@ -76,14 +59,6 @@ theorem isInnerAut_of_thetaQuotMulAut {X : Type*} [Group X] [Finite X]
       exact hs
     exact ⟨g', hg'⟩
 
-
-theorem isElementaryAbelian_of_isElemAbelian {X : Type*} [Group X] {B : Subgroup X}
-    (hB : CFSG.Assembly.IsElemAbelian 3 B) : CFSG.IsElementaryAbelian 3 B :=
-  CFSG.Open.isElemAbelian_iff_isElementaryAbelian.mp hB
-
-theorem isElemAbelian_map {X Y : Type*} [Group X] [Group Y] (f : X →* Y) {B : Subgroup X}
-    (hB : CFSG.Assembly.IsElemAbelian 3 B) : CFSG.Assembly.IsElemAbelian 3 (B.map f) :=
-  CFSG.SectionRank.isElemAbelian_map hB _
 
 theorem le_pRank_of_isElementaryAbelian {H : Type*} [Group H] [Finite H] {E : Subgroup H}
     (hE : CFSG.IsElementaryAbelian 3 E) {k : ℕ} (hk : Nat.card E = 3 ^ k) :
@@ -97,27 +72,14 @@ theorem le_pRank_of_isElementaryAbelian {H : Type*} [Group H] [Finite H] {E : Su
 theorem le_pRank_mulAut {X M : Type*} [Group X] [Group M] [Finite M] (e : X ≃* M)
     {B : Subgroup (MulAut X)} (hB : CFSG.Assembly.IsElemAbelian 3 B) {k : ℕ}
     (hk : Nat.card B = 3 ^ k) : k ≤ CFSG.pRank 3 (MulAut M) := by
-  have hB' := isElementaryAbelian_of_isElemAbelian
-    (isElemAbelian_map (MulAut.congr e).toMonoidHom hB)
+  have hB' := HardMathSupport.Solomon.Coordinator.i253_isElementaryAbelian
+    (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map (MulAut.congr e).toMonoidHom hB)
   refine le_pRank_of_isElementaryAbelian hB' ?_
   rw [Subgroup.card_map_of_injective (MulAut.congr e).injective, hk]
 
-theorem ker_conj_eq_center (X : Type*) [Group X] :
-    (MulAut.conj : X →* MulAut X).ker = Subgroup.center X := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff, MulEquiv.ext_iff]
-  simp only [MulAut.conj_apply, MulAut.one_apply]
-  constructor
-  · intro h g
-    calc g * x = x * g * x⁻¹ * x := by rw [h g]
-      _ = x * g := by group
-  · intro h g
-    rw [← h g]
-    group
-
 @[expose] noncomputable def innerEquivQuotientCenter (X : Type*) [Group X] :
     X ⧸ Subgroup.center X ≃* (MulAut.conj : X →* MulAut X).range :=
-  (QuotientGroup.quotientMulEquivOfEq (ker_conj_eq_center X).symm).trans
+  (QuotientGroup.quotientMulEquivOfEq (conj_ker_eq_center X).symm).trans
     (QuotientGroup.quotientKerEquivRange (MulAut.conj : X →* MulAut X))
 
 theorem le_pRank_of_le_inner {X S : Type*} [Group X] [Group S] [Finite S]
@@ -133,7 +95,7 @@ theorem le_pRank_of_le_inner {X S : Type*} [Group X] [Group S] [Finite S]
         ⟨_, Subgroup.mem_subgroupOf.mp y.2⟩)
       exact h
     · simpa using hB.2 _ (Subgroup.mem_subgroupOf.mp hx)
-  have hB' := isElementaryAbelian_of_isElemAbelian (isElemAbelian_map f hB1)
+  have hB' := HardMathSupport.Solomon.Coordinator.i253_isElementaryAbelian (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map f hB1)
   refine le_pRank_of_isElementaryAbelian hB' ?_
   rw [Subgroup.card_map_of_injective hf, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBi).toEquiv,
     hk]
@@ -193,7 +155,7 @@ theorem isElemAbelian_range_thetaAct {L A : Subgroup G}
     ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext (congrArg Subtype.val
       (hA.1.1.comm x.1 y.1)))⟩⟩, fun x _ => Subtype.ext (hA.2 _ x.2)⟩
   rw [MonoidHom.range_eq_map]
-  exact isElemAbelian_map _ htop
+  exact LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ htop
 
 theorem range_thetaAct_le_inner {L A : Subgroup G} (hAN : A ≤ Subgroup.normalizer (L : Set G))
     (h : ∀ a ∈ A, ¬ InducesOuterTheta a L) :
@@ -240,18 +202,10 @@ section Triples
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isPGroup_of_isElemAbelian {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A) :
-    IsPGroup 3 A := CFSG.Open.IsElemAbelian.isPGroup hA
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {A B : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
-    (hBA : B ≤ A) : CFSG.Assembly.IsElemAbelian 3 B := CFSG.Open.IsElemAbelian.mono hA hBA
-
 theorem exists_card_eq_of_four_lt_pRank {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
     (hr : 4 < CFSG.Open.pRank 3 A) : ∃ m : ℕ, 5 ≤ m ∧ Nat.card A = 3 ^ m := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (isPGroup_of_isElemAbelian hA)
+  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hA)
   refine ⟨m, ?_, hm⟩
   set S := {k | ∃ E : Subgroup G, E ≤ A ∧ CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 3 ^ k}
     with hS
@@ -278,7 +232,7 @@ theorem exists_le_card_eq_81 {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := A) 3 (n := 4)
     (by rw [hm]; exact Nat.pow_dvd_pow 3 hm4)
-  refine ⟨K.map A.subtype, Subgroup.map_subtype_le K, isElemAbelian_of_le hA
+  refine ⟨K.map A.subtype, Subgroup.map_subtype_le K, HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hA
     (Subgroup.map_subtype_le K), ?_⟩
   rw [Subgroup.card_map_of_injective A.subtype_injective, hK]
   norm_num
@@ -293,7 +247,7 @@ theorem pCore_two_eq_bot_of_le_normalizer (hG : SectionFourHyp G) {L A : Subgrou
   have hP2 : IsPGroup 2 P := CFSG.pCore_isPGroup.map _
   obtain ⟨E, hEA, hE, hE81⟩ := exists_le_card_eq_81 hA hm4 hm
   refine false_of_le_normalizer hG hP1 hP2 hE hE81 fun a ha => ?_
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
   have haN := hAN (hEA ha)
   set σ := L.normalizerMonoidHom ⟨a, haN⟩

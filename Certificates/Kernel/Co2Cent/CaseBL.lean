@@ -5,6 +5,7 @@ public import Certificates.Kernel.Co2Cent.ChainLGlue
 public import Certificates.Kernel.Co2Cent.CentLChk
 public import CFSG.Certificates.Kernel.OrbRow.CentLSound
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo2U42
+import CFSG.Mathlib.GroupTheory.Solvable
 
 set_option maxRecDepth 400000
 
@@ -29,7 +30,7 @@ theorem mem_of_word {y : ℕ} {g : Equiv.Perm (Fin 2300)} (hg : PRep 2300 12 y g
   obtain ⟨hl, he⟩ := wordEqK_sound h
   obtain ⟨hr, hm⟩ := word_repB hl
   rw [← he] at hr
-  rw [CFSG.KC.OrbRow.prep_unique hg hr]
+  rw [Suz27216.suzPrep_eq hg hr]
   exact hm
 
 theorem xB_facts {x : Equiv.Perm (Fin 2300)} (hx : PRep 2300 12 xB x) :
@@ -77,13 +78,13 @@ theorem invPow_val {wd : List (ℕ × Bool)} (hwd : wd ∈ u42N) :
   have hp := posWordK_rep (n := 2300) (w := 12) (by norm_num) (by norm_num) (G := getS SL)
     (σ := sL) (wd := invPow oUV wd) (fun l hl => prepL (hlet l hl))
   rw [relK_sound ch17351_lr wd hwd] at hp
-  exact CFSG.KC.OrbRow.prep_unique hp (prep_pidn (by norm_num) (by norm_num))
+  exact Suz27216.suzPrep_eq hp (prep_pidn (by norm_num) (by norm_num))
 
 theorem u_sq : uvL 0 * uvL 0 = 1 := by
   have h := invPow_val (wd := [(0, true), (0, true)]) (by decide)
   have e : invPow oUV [(0, true), (0, true)] = [0, 0] := rfl
   rw [e] at h
-  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h
+  simp -implicitDefEqProofs only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h
   exact h
 
 theorem v_pow : uvL 1 ^ 5 = 1 := by
@@ -195,7 +196,7 @@ theorem caseB
   have hxC : x ∈ centP co2P x := mem_centP hxP rfl
   obtain ⟨hs, hnab⟩ := simple_Lg
   have hxL := CentLGrp.not_mem_of_simple Lg hnab hx1 hc
-  have hperf := CentLGrp.commutator_eq_top_of_simple (L := Lg) hnab
+  have hperf := CFSG.commutator_eq_top_of_simple (G := Lg) hnab
   have hcard : Nat.card (centP co2P x) ≤ 6 * Nat.card Lg := by
     rw [card_Lg]
     exact (card_centB_le hx).trans (by norm_num)

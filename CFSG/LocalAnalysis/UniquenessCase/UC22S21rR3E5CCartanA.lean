@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -25,89 +26,6 @@ open CFSG.QuasithinUnique (IsSylowTwoOf)
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem uc22r3e5c_card_prod {A B : Type} [Group A] [Group B] (P : Subgroup A)
-    (Q : Subgroup B) : Nat.card ↥(P.prod Q) = Nat.card ↥P * Nat.card ↥Q := by
-  rw [← Nat.card_prod]
-  exact Nat.card_congr (Subgroup.prodEquiv P Q).toEquiv
-
-theorem uc22r3e5c_map_fst_prod {A B : Type} [Group A] [Group B] (P : Subgroup A)
-    (Q : Subgroup B) : (P.prod Q).map (MonoidHom.fst A B) = P := by
-  ext x
-  constructor
-  · rintro ⟨⟨a, b⟩, hx, rfl⟩
-    exact (Subgroup.mem_prod.mp hx).1
-  · intro hx
-    exact ⟨(x, 1), Subgroup.mem_prod.mpr ⟨hx, Q.one_mem⟩, rfl⟩
-
-theorem uc22r3e5c_map_snd_prod {A B : Type} [Group A] [Group B] (P : Subgroup A)
-    (Q : Subgroup B) : (P.prod Q).map (MonoidHom.snd A B) = Q := by
-  ext x
-  constructor
-  · rintro ⟨⟨a, b⟩, hx, rfl⟩
-    exact (Subgroup.mem_prod.mp hx).2
-  · intro hx
-    exact ⟨(1, x), Subgroup.mem_prod.mpr ⟨P.one_mem, hx⟩, rfl⟩
-
-theorem uc22r3e5c_normalizer_prod {A B : Type} [Group A] [Group B]
-    (P : Subgroup A) (Q : Subgroup B) :
-    Subgroup.normalizer ((P.prod Q : Subgroup (A × B)) : Set (A × B)) =
-      (Subgroup.normalizer (P : Set A)).prod (Subgroup.normalizer (Q : Set B)) := by
-  ext x
-  constructor
-  · intro hx
-    have h2a := fun a => (Subgroup.mem_normalizer_iff.mp hx) (a, 1)
-    have h2b := fun b => (Subgroup.mem_normalizer_iff.mp hx) (1, b)
-    refine Subgroup.mem_prod.mpr ⟨?_, ?_⟩
-    · rw [Subgroup.mem_normalizer_iff]
-      intro a
-      constructor
-      · intro ha
-        have h1 : (x : A × B) * (a, 1) * x⁻¹ ∈ P.prod Q :=
-          (h2a a).mp (Subgroup.mem_prod.mpr ⟨ha, Q.one_mem⟩)
-        have h3 : (x : A × B) * (a, 1) * x⁻¹ = (x.1 * a * x.1⁻¹, 1) := by
-          ext <;> simp [mul_assoc]
-        rw [h3] at h1
-        exact (Subgroup.mem_prod.mp h1).1
-      · intro ha
-        have hmem : (x.1 * a * x.1⁻¹, 1) ∈ P.prod Q :=
-          Subgroup.mem_prod.mpr ⟨ha, Q.one_mem⟩
-        have h3 : (x : A × B) * (a, 1) * x⁻¹ = (x.1 * a * x.1⁻¹, 1) := by
-          ext <;> simp [mul_assoc]
-        have h1 : (x : A × B) * (a, 1) * x⁻¹ ∈ P.prod Q := by
-          rw [h3]
-          exact hmem
-        exact (Subgroup.mem_prod.mp ((h2a a).mpr h1)).1
-    · rw [Subgroup.mem_normalizer_iff]
-      intro b
-      constructor
-      · intro hb
-        have h1 : (x : A × B) * (1, b) * x⁻¹ ∈ P.prod Q :=
-          (h2b b).mp (Subgroup.mem_prod.mpr ⟨P.one_mem, hb⟩)
-        have h3 : (x : A × B) * (1, b) * x⁻¹ = (1, x.2 * b * x.2⁻¹) := by
-          ext <;> simp [mul_assoc]
-        rw [h3] at h1
-        exact (Subgroup.mem_prod.mp h1).2
-      · intro hb
-        have hmem : (1, x.2 * b * x.2⁻¹) ∈ P.prod Q :=
-          Subgroup.mem_prod.mpr ⟨P.one_mem, hb⟩
-        have h3 : (x : A × B) * (1, b) * x⁻¹ = (1, x.2 * b * x.2⁻¹) := by
-          ext <;> simp [mul_assoc]
-        have h1 : (x : A × B) * (1, b) * x⁻¹ ∈ P.prod Q := by
-          rw [h3]
-          exact hmem
-        exact (Subgroup.mem_prod.mp ((h2b b).mpr h1)).2
-  · intro hx
-    obtain ⟨hxP, hxQ⟩ := Subgroup.mem_prod.mp hx
-    rw [Subgroup.mem_normalizer_iff] at hxP hxQ ⊢
-    rintro ⟨a, b⟩
-    constructor
-    · intro h
-      rw [Subgroup.mem_prod] at h ⊢
-      exact ⟨(hxP a).mp h.1, (hxQ b).mp h.2⟩
-    · intro h
-      rw [Subgroup.mem_prod] at h ⊢
-      exact ⟨(hxP a).mpr h.1, (hxQ b).mpr h.2⟩
 
 theorem uc22r3e5c_eq_of_isSylowTwoOf_le {H S K : Subgroup G} (hS : IsSylowTwoOf S H)
     (hSK : S ≤ K) (hKH : K ≤ H) (hK : IsPGroup 2 K) : K = S := by
@@ -174,7 +92,7 @@ private theorem uc22r3e5c_exists_ne_sylow {H : Type} [Group H] [Finite H] {n : �
     (hSz : CFSG.Quasithin.IsSz n H) (Q : Sylow 2 H) : ∃ Q₂ : Sylow 2 H, Q₂ ≠ Q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let T := szPointActionFacts_holds H n (CFSG.Blueprint.LieModel.twistedB2_iff.mpr ⟨rfl, hSz⟩)
-  have hfin : Finite (Sylow 2 H) := CFSG.GroupTheory.SuzukiTorusData.sylow_finite
+  have hfin : Finite (Sylow 2 H) := sylow_finite
   have hcard : Nat.card (Sylow 2 H) = (2 ^ n) ^ 2 + 1 := T.card_points
   have h1 : 1 < Nat.card (Sylow 2 H) := by
     rw [hcard]
@@ -313,25 +231,6 @@ theorem uc22r3e5c_isMulCommutative_of_odd_le_normalizer
   have hbot : ⁅(x : H), (y : H)⁆ ∈ D ⊓ (Q : Subgroup H) := ⟨hmemD, hmemQ⟩
   rw [hDinf] at hbot
   exact commutatorElement_eq_one_iff_mul_comm.mp (Subgroup.mem_bot.mp hbot)
-
-theorem uc22r3e5c_isSolvable_normalizer_sylow
-    {H : Type} [Group H] [Finite H] {n : ℕ} (hSz : CFSG.Quasithin.IsSz n H)
-    (Q : Sylow 2 H) :
-    Group.IsSolvable ↥(Subgroup.normalizer ((Q : Subgroup H) : Set H)) := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let N : Subgroup H := Subgroup.normalizer ((Q : Subgroup H) : Set H)
-  let Q' : Subgroup ↥N := (Q : Subgroup H).subgroupOf N
-  have hQ'norm : Q'.Normal := Subgroup.normal_subgroupOf_of_le_normalizer le_rfl
-  have hcyc : IsCyclic (↥N ⧸ Q') := uc22r3e5c_isCyclic_normalizer_quotient hSz Q
-  have : IsMulCommutative (↥N ⧸ Q') := IsCyclic.isMulCommutative
-  have : Group.IsSolvable (↥N ⧸ Q') := inferInstance
-  have hQ2' : IsPGroup 2 ↥Q' :=
-    (Q : Sylow 2 H).isPGroup.of_equiv (Subgroup.subgroupOfEquivOfLe
-      (Subgroup.le_normalizer (H := (Q : Subgroup H)))).symm
-  have : Group.IsNilpotent ↥Q' := IsPGroup.isNilpotent (p := 2) hQ2'
-  have : Group.IsSolvable ↥Q' := Group.IsNilpotent.to_isSolvable
-  exact Group.isSolvable_of_subgroup_quotient Q'
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22
 

@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Seitz.TrialityOdd.Proving.SubfieldMaximalSL2
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Proving.NormalizerSubfieldSL2
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Proving.GoursatCentral
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusFour
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 set_option linter.unusedSectionVars false
 
@@ -76,12 +79,9 @@ section SL2
 
 variable {G : Type*} [Group G] {F : Type} [Field F] [Finite F]
 
-theorem sl2_perfect (h4 : 4 ≤ Nat.card F) : Group.IsPerfect SL(2, F) :=
-  CFSG.RankThree.PartOne.KCOrthogonal.sl2_isPerfect h4
-
 theorem range_perfect (h4 : 4 ≤ Nat.card F) (ι : SL(2, F) →* G) :
     ⁅ι.range, ι.range⁆ = ι.range := by
-  have h := (sl2_perfect h4).commutator_eq_top
+  have h := (isPerfect_sl2 h4).commutator_eq_top
   have h' : ⁅(⊤ : Subgroup SL(2, F)), ⊤⁆ = ⊤ := h
   rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, h']
 
@@ -104,16 +104,7 @@ theorem false_of_le_range (h4 : 4 ≤ Nat.card F) {ι : SL(2, F) →* G}
   have hc : Nat.card (D.comap ι) = Nat.card D := by
     conv_rhs => rw [← hmap]
     exact (Subgroup.card_map_of_injective hι).symm
-  exact false_of_index_two_perfect (sl2_perfect h4) (D.comap ι) (by rw [hc]; exact hcard)
-
-theorem isOddPrimePower_of_ringChar {L : Type} [Field L] [Finite L] (h : ringChar L ≠ 2) :
-    CFSG.GorensteinWalter.IsOddPrimePower (Nat.card L) := by
-  have hp : (ringChar L).Prime := CharP.char_is_prime L (ringChar L)
-  have : Fact (ringChar L).Prime := ⟨hp⟩
-  have : CharP L (ringChar L) := ringChar.charP L
-  have : Fintype L := Fintype.ofFinite L
-  obtain ⟨n, -, hn⟩ := FiniteField.card L (ringChar L)
-  exact ⟨ringChar L, (n : ℕ), hp, hp.odd_of_ne_two h, n.pos, by rw [Nat.card_eq_fintype_card]; exact hn⟩
+  exact false_of_index_two_perfect (isPerfect_sl2 h4) (D.comap ι) (by rw [hc]; exact hcard)
 
 theorem card_cube {F K : Type} [Field F] [Field K] [Algebra F K] [Finite F] [Finite K]
     (h3 : Module.finrank F K = 3) : Nat.card K = Nat.card F ^ 3 := by
@@ -145,8 +136,8 @@ theorem not_iso_quot {K : Type} [Field K] [Algebra F K] [Finite K] (h3 : Module.
     QuotientGroup.congr _ _ (MonoidHom.ofInjective hB) (Subgroup.map_center_eq _)
   have hcard : Nat.card (CFSG.GorensteinWalter.PSL2 F) = Nat.card (CFSG.GorensteinWalter.PSL2 K) :=
     Nat.card_congr (eA.trans (e.trans eB.symm)).toEquiv
-  rw [CFSG.GorensteinWalter.psl2_card_formula F (isOddPrimePower_of_ringChar hF),
-    CFSG.GorensteinWalter.psl2_card_formula K (isOddPrimePower_of_ringChar hK),
+  rw [CFSG.GorensteinWalter.psl2_card_formula F (ComponentClassification.AutL2Facts.isOddPrimePower_of_ringChar hF),
+    CFSG.GorensteinWalter.psl2_card_formula K (ComponentClassification.AutL2Facts.isOddPrimePower_of_ringChar hK),
     card_cube h3] at hcard
   have hq : 4 ≤ Nat.card F := h4
   set q := Nat.card F
@@ -195,10 +186,6 @@ theorem neg_eq_neg_one_mul {R : Type} [Field R] (a : SL(2, R)) : -a = (-1 : SL(2
   ext1
   simp [Matrix.SpecialLinearGroup.coe_neg]
 
-theorem neg_one_mul_neg_one' {R : Type} [Field R] : (-1 : SL(2, R)) * -1 = 1 := by
-  ext1
-  simp
-
 theorem neg_one_ne_one' {R : Type} [Field R] [Finite R] (h : ringChar R ≠ 2) : (-1 : SL(2, R)) ≠ 1 := by
   intro hh
   have := congrArg (fun A : SL(2, R) => (A : Matrix (Fin 2) (Fin 2) R) 0 0) hh
@@ -227,7 +214,7 @@ theorem goursatJ
     exact hc a b
   let Φ : SL(2, F) × SL(2, K) →* G := ιA.noncommCoprod ιB (fun a b => hc a b)
   have hΦ : ∀ a b, Φ (a, b) = ιA a * ιB b := fun a b => rfl
-  have hzz : ιA (-1) * ιA (-1) = 1 := by rw [← map_mul, neg_one_mul_neg_one', map_one]
+  have hzz : ιA (-1) * ιA (-1) = 1 := by rw [← map_mul, neg_one_mul_neg_one_sl2, map_one]
   set Dt : Subgroup (SL(2, F) × SL(2, K)) := D.comap Φ with hDt
   have hDtJ : ∀ p ∈ Dt, p.2 ∈ sl2Range F K := by
     rintro ⟨a, b⟩ hp

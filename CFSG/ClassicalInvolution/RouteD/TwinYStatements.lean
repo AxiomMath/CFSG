@@ -274,3 +274,32 @@ theorem TwinYInputs.twinSU4Linked (h : TwinYInputs p f) (hL : TwinYLinked p f) :
 end Assembly
 
 end CFSG.ClassicalInvolution.RouteD.TwinY
+
+end
+
+namespace CFSG.ClassicalInvolution.RouteD.TWT6
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.RouteD
+open CFSG.ClassicalInvolution.RouteD.TwinY
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G]
+
+public theorem isTwinAt_conj {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω) {K T : Subgroup G} {z : G}
+    (h : IsTwinAt Ω K T z) (g : G) :
+    IsTwinAt Ω (conjSub g K) (conjSub g T) (g * z * g⁻¹) where
+  mem := by
+    rw [centralizingMembers_conj hΩ g z]
+    exact ⟨T, h.mem, rfl⟩
+  ne := fun hEq => h.ne (conjSub_injective g hEq)
+  comm_T := by
+    intro N hN hNT
+    rw [centralizingMembers_conj hΩ g z] at hN
+    obtain ⟨N₀, hN₀, rfl⟩ := hN
+    exact (commutes_conjSub_iff g).mpr (h.comm_T N₀ hN₀ fun hEq => hNT (by rw [hEq]))
+  comm_K := by
+    intro N hN hNK
+    rw [centralizingMembers_conj hΩ g z] at hN
+    obtain ⟨N₀, hN₀, rfl⟩ := hN
+    exact (commutes_conjSub_iff g).mpr (h.comm_K N₀ hN₀ fun hEq => hNK (by rw [hEq]))
+
+end CFSG.ClassicalInvolution.RouteD.TWT6

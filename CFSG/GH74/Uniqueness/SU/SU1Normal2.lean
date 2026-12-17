@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU1Normal1
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -112,28 +115,6 @@ theorem conj_of_mem_zpowers {y a b : P} {u : ℕ} (hy : y * a * y⁻¹ = a ^ u) 
   calc (a ^ u) ^ m = a ^ ((u : ℤ) * m) := by rw [← zpow_natCast, ← zpow_mul]
     _ = a ^ (m * (u : ℤ)) := by rw [mul_comm]
     _ = (a ^ m) ^ u := by rw [zpow_mul, zpow_natCast]
-
-omit [Finite P] in
-theorem mem_zpowers_z_of_pow_eq_one {p k : ℕ} (hp : p.Prime) (hk : 1 ≤ k) {a c : P}
-    (hord : orderOf a = p ^ k) (hc : c ∈ zpowers a) (hcp : c ^ p = 1) :
-    c ∈ zpowers (a ^ (p ^ (k - 1))) := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  have h1 : (a ^ m) ^ p = a ^ (m * p) := by rw [← zpow_natCast, ← zpow_mul]
-  rw [h1] at hcp
-  have h2 : ((p ^ k : ℕ) : ℤ) ∣ m * p := by
-    rw [← hord]
-    exact orderOf_dvd_iff_zpow_eq_one.mpr hcp
-  have h3 : p ^ k = p ^ (k - 1) * p := by
-    rw [← pow_succ, Nat.sub_add_cancel hk]
-  rw [h3] at h2
-  push_cast at h2
-  have h4 : ((p ^ (k - 1) : ℕ) : ℤ) ∣ m := by
-    have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
-    have : (p : ℤ) ^ (k - 1) * p ∣ m * p := by simpa using h2
-    exact_mod_cast (mul_dvd_mul_iff_right hp0).mp this
-  obtain ⟨m', hm'⟩ := h4
-  refine Subgroup.mem_zpowers_iff.mpr ⟨m', ?_⟩
-  rw [hm', zpow_mul, zpow_natCast]
 
 omit [Finite P] in
 theorem comm_mem_zpowers_z {p k u : ℕ} {y a : P} (hy : y * a * y⁻¹ = a ^ u) (hu : 1 ≤ u)

@@ -3,6 +3,7 @@ module
 public import CFSG.OddTranspositions.PartFour.RootMeetsSq
 public import CFSG.OddTranspositions.PartFour.SeventeenFourU
 import CFSG.OddTranspositions.PartFour.Fourteen.TableMeetsSq
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -24,7 +25,7 @@ theorem meetsSq_of_isUnitaryTransvection_imageClass (h89 : PartThree.Lemma8_9)
     (hut : IsUnitaryTransvection
       (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) d f s) :
     MeetsSq D := by
-  have hZ := center_eq_bot_quotient_H hC
+  have hZ := PartThree.center_Hbar_eq_bot hC
   have hcls := imageClass_eq_setOf_isConj hC hs
   have hsq : MeetsSq (imageClass hC) :=
     meetsSq_of_isUnitaryTransvection (imageClass_isClass hC) hZ hs hf hut

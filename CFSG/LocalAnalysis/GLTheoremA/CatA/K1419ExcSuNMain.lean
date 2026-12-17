@@ -8,6 +8,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcSuN
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcRDE7
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcRDE8
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcRDF4
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -44,7 +46,7 @@ theorem char2L3U3_suN (hF : L3U3Facts) {τ : Tag}
     (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) : Char2L3U3 τ .suN := by
   classical
   intro L _ _ _ p₀ S a hT hap h1 i hk _ hL
-  have hTp : rootDiagUnit τ a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit τ a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨hs0, -, -⟩ := outer_componentOrbitLength_spec S hT i
   set s := componentOrbitLength S.ρ (componentRoots (rootCharHom a) i)
   obtain ⟨h2', hn⟩ := suN_rank_ncard hk
@@ -129,7 +131,7 @@ theorem char2L3U3_suN (hF : L3U3Facts) {τ : Tag}
     ·
       subst h3
       obtain ⟨hm2, hm3⟩ := l3u3_suN_three_arith hN hes1 hodd hint
-      have hQ3 : 3 ∣ 2 ^ (e * s) + 1 := l3u3_suN_three_dvd_two_pow_add_one hm2
+      have hQ3 : 3 ∣ 2 ^ (e * s) + 1 := three_dvd_two_pow_add_one_of_odd hm2
       have hs3 : ¬ 3 ∣ s := fun h => hm3 (Dvd.dvd.mul_left h e)
       have hi6 : (componentRoots (rootCharHom a) i).ncard = 6 := by rw [hncard]
       obtain ⟨X₀, hX₀c, hψX₀⟩ :=

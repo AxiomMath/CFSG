@@ -15,7 +15,7 @@ open scoped MatrixGroups
 
 variable (m : ℕ) (F : Type) [Field F]
 
-private theorem hdiag_coe' (k : Fin m) (u : Fˣ) :
+public theorem hdiag_coe' (k : Fin m) (u : Fˣ) :
     (hdiag m F k u : Matrix (Fin (m + 1)) (Fin (m + 1)) F) =
       Matrix.diagonal fun r => if r = k.castSucc then (u : F) else
         if r = k.succ then ((u⁻¹ : Fˣ) : F) else 1 :=

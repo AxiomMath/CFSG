@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911Layer
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67L2Cross
 import CFSG.GH74.GLS.Stage2.Local.P27.QIdCore
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -169,7 +170,7 @@ theorem no911_l2 (hF : L2Field F) (e : K ≃* L2 F) : No911 K := by
       rw [← hc]; group
     show z k = k
     apply hinj
-    rw [← mulAut_conj_conj' z k, h1]
+    rw [← mul_conj_mul_inv z k, h1]
   have hEiz : Ei ≤ fixedSubgroup K z := fun k hk => hfix k (hVz _ hk)
   have hEi1 : Ei ≠ ⊥ := by
     obtain ⟨u, rfl⟩ := hcI
@@ -240,7 +241,7 @@ theorem no911_l2 (hF : L2Field F) (e : K ≃* L2 F) : No911 K := by
       rw [← fixedField_card_pow σ, hσ, hF03]
     have hdvd : ℓ ∣ d := by
       have h1 : Nat.card ↥Ei ∣ Nat.card ↥M := Subgroup.card_dvd_of_le hEiz
-      rw [hEiCard, card_of_isDihedralOrder hdih] at h1
+      rw [hEiCard, SP.Local.CtW.card_of_isDihedralOrder hdih] at h1
       exact h1
     rw [hq] at hd
     exact three_pow_pm_one_not_dvd hℓ hℓ2 hd hdvd
@@ -253,7 +254,7 @@ theorem no911_l2 (hF : L2Field F) (e : K ≃* L2 F) : No911 K := by
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       have hgz : z (g : K) = g := g.2
       have h1 : z * MulAut.conj (g : K) * z⁻¹ = MulAut.conj (g : K) := by
-        rw [mulAut_conj_conj', hgz]
+        rw [mul_conj_mul_inv, hgz]
       have hcomm : MulAut.conj (g : K) * z = z * MulAut.conj (g : K) := by
         calc MulAut.conj (g : K) * z = (z * MulAut.conj (g : K) * z⁻¹) * z := by rw [h1]
           _ = z * MulAut.conj (g : K) := by group
@@ -274,7 +275,7 @@ theorem no911_l2 (hF : L2Field F) (e : K ≃* L2 F) : No911 K := by
       rw [h1]
       exact Odd.of_dvd_nat hOodd h2
     have hF₀odd : Odd (Nat.card F₀) := (Nat.odd_mul.mp (hF₀ ▸ hF.1)).1
-    have hpp := isOddPrimePower_of_odd_card hF₀odd
+    have hpp := ABGLocalTools.isOddPrimePower_card hF₀odd
     have hbot := CFSG.DihedralBlueprint.normal_odd_eq_bot_of_pgl2_model F₀ hpp ePGL
       (N₀.subgroupOf M) hN₀norm hN₀odd
     apply hEi1

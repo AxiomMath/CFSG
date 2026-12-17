@@ -66,7 +66,7 @@ theorem siftT {k : Nat} (hk : k < 9) :
   siftA_of (Fi22X.outT_eq (by omega)) (allN_spec Fi22S3150.cnT k hk) (allN_spec Fi22S3150.siftT k hk)
 
 theorem fixM {k : Nat} (hk : k < 3) : ((fi22OuterStrong3510 3)[k]!)[0]! = 0 := by
-  rw [outM_eq (by omega), Orb.unpack_get (n := 3510) (by norm_num)]
+  rw [outM_eq (by omega), SporSch.unpack_getT (n := 3510) (by norm_num)]
   exact Nat.eq_of_beq_eq_true (allN_spec Fi22S3150.fixM k hk)
 
 theorem mem_of_siftA
@@ -159,24 +159,6 @@ theorem facts3150 :
     rawChainTK_sound bindsT Fi22TR.head Fi22TR.tl Fi22TR.hst sepT Fi22TR.hs (by norm_num),
     by rw [rawOrbitSizesTK_sound bindsT Fi22TR.head Fi22TR.tl, Fi22S3150.orbT],
     fun _ hk => siftM hk, fun _ hk => fixM hk, fun _ hk => siftT hk⟩
-
-open CFSG.Certificates.Native CFSG.Monster.B.Fischer CFSG.Monster.B.Co2.Native in
-theorem certificate3150_of :
- rawChainOK 3510 ((fi22OuterStrong3510 3).extract 0 fi22OuterMGenCount)
-        (fi22OuterStrong3510 3) #[0, 1, 2, 6, 4, 3]
-        (fi22WordsArr fi22OuterMGenCount 17 fi22OuterMDerivations) 4 = true ∧
-      rawOrbitSizes 3510 (fi22OuterStrong3510 3) #[0, 1, 2, 6, 4, 3] =
-        [1, 2816, 567, 320, 18, 2] ∧
-      rawChainOK 3510 ((fi22OuterStrong3510 4).extract 0 fi22OuterTGenCount)
-        (fi22OuterStrong3510 4) #[0, 1, 2, 3, 6, 4]
-        (fi22WordsArr fi22OuterTGenCount 13 fi22OuterTDerivations) 4 = true ∧
-      rawOrbitSizes 3510 (fi22OuterStrong3510 4) #[0, 1, 2, 3, 6, 4] = [1024, 32, 4, 1, 1, 1] ∧
-      (∀ k < 3, siftA 3510 (rawLevels 3510 fi22StrongArrs fi22BaseArr) fi22BaseArr 0
-        (fi22OuterStrong3510 3)[k]! = true) ∧
-      (∀ k < 3, ((fi22OuterStrong3510 3)[k]!)[0]! = 0) ∧
-      (∀ k < 9, siftA 3510 (rawLevels 3510 fi22StrongArrs fi22BaseArr) fi22BaseArr 0
-        (fi22OuterStrong3510 4)[k]! = true) :=
-  facts3150
 
 end CertificateChecks.KernelSpor.Fi22C3150
 

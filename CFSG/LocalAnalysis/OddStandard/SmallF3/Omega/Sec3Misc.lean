@@ -11,19 +11,13 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem aux_odd_card_oddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.oddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore, ← CFSG.pPrimeCore_eq_piCore 2 (G := X)]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 private theorem aux_map_oddCore_le {G H : Type} [Group G] [Group H] [Finite G]
     (f : G →* H) (hf : Function.Surjective f) :
     (CFSG.oddCore G).map f ≤ CFSG.oddCore H := by
   have hn : ((CFSG.oddCore G).map f).Normal :=
     (inferInstance : (CFSG.oddCore G).Normal).map f hf
   have hodd : Odd (Nat.card ((CFSG.oddCore G).map f)) :=
-    (aux_odd_card_oddCore G).of_dvd_nat
+    (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G).of_dvd_nat
       (Subgroup.card_dvd_of_surjective (f.subgroupMap_surjective (CFSG.oddCore G)))
   exact le_sSup ⟨hn, hodd⟩
 
@@ -33,7 +27,7 @@ private theorem aux_prod_oddCore_le (A B : Type*) [Group A] [Group B] [Finite A]
   have hodd : Odd (Nat.card ((CFSG.oddCore A).prod (CFSG.oddCore B))) := by
     rw [Nat.card_congr (Subgroup.prodEquiv (CFSG.oddCore A) (CFSG.oddCore B)).toEquiv,
       Nat.card_prod]
-    exact (aux_odd_card_oddCore A).mul (aux_odd_card_oddCore B)
+    exact (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore A).mul (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore B)
   exact le_sSup ⟨hn, hodd⟩
 
 theorem card_of_isTwoU43 {Q : Type} [Group Q] [Finite Q] (h : IsTwoU43 Q) :

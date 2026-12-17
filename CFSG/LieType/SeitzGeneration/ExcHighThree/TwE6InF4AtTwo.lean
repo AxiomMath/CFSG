@@ -23,7 +23,7 @@ open CFSG.HardMathSupport.Lang.AnisoE6 CFSG.Blueprint CFSG.Blueprint.Chevalley C
 theorem twE6HighInF4_at_two_of (hCont : TwHighPlaneContainedAtTwo) (hC : TwE6Two.TwCloseAtTwo) :
     TwE6HighInF4_at_two := by
   intro K _ _ σ hK hσ E₀ hexp hcard hn
-  obtain ⟨k, hkF, hkfin, hkalg, hkq, hkchar, hfix⟩ := exists_fixed_subfield 2 K σ hK hσ le_rfl
+  obtain ⟨k, hkF, hkfin, hkalg, hkq, hkchar, hfix⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.exists_fixed_subfield_of_sq 2 K σ hK hσ le_rfl
   obtain ⟨g₀, hg₀⟩ := hCont K σ k hfix hK hσ hkq E₀ hexp hcard hn
   set ι : adjointGroup .F4 k →* twistedE6RootGroup K σ :=
     (phiG σ hfix).comp (e6FixedF4EquivAll k).symm.toMonoidHom with hιdef

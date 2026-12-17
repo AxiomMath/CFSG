@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTUAlignEdge
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2UnitaryCTMain
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -245,7 +246,7 @@ theorem NsUniParam.map_overlap_eq [Finite G] [Finite K] (hF : Nat.card F = (2 ^ 
     ((ctuBlock (unitaryInvolution F 2 f) ε ({k, l} : Finset (Fin N))).subgroupOf
       (ctuBlock (unitaryInvolution F 2 f) ε ({k} : Finset (Fin N)))).map P.Φ =
         centralizerPerfectCore (modelToG e (nsTorusSp K k) ⊔ modelToG e (nsTorusSp K l)) := by
-  have hc := card_compl_pair_ctua hkl
+  have hc := card_compl_pair hkl
   rw [F4Pilot.centralizerPerfectCore_sup, ← P.range_eq, ← P.map_nsTorus_eq hkl,
     perfectCore_range_inf_centralizer_map P.Φ P.ker_le]
   congr 1
@@ -322,7 +323,7 @@ theorem NsUniParam.exists_twist_of_overlap (hKc : Nat.card K = 2 ^ f)
         P.Φ ⟨x, ctuBlock_pair_le_left _ k l hx⟩ =
           Q.Φ ⟨ctuaTwist hε (unitaryInvolution F 2 f) (unitaryInvolution_involutive hF) ν hν b x,
             ctuBlock_pair_le_right _ k l ((ctuaTwist_mem_ctuBlock_iff hν b _ x).2 hx)⟩ := by
-  have hc := card_compl_pair_ctua hkl
+  have hc := card_compl_pair hkl
   set φP : ctuBlock (unitaryInvolution F 2 f) ε ({k, l} : Finset (Fin N)) →* G :=
     P.Φ.comp (Subgroup.inclusion (ctuBlock_pair_le_left _ k l)) with hφP
   set φQ : ctuBlock (unitaryInvolution F 2 f) ε ({k, l} : Finset (Fin N)) →* G :=

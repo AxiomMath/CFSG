@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7K00
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -17,19 +18,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
 namespace CentQ
-
-theorem isSubnormal_centralizer_gen (hΩ : HypOmegaGen Ω) {K : Subgroup G} (hK : K ∈ Ω) {z : G}
-    (hz : IsUniqueInvolution K z) : IsSubnormal K (Subgroup.centralizer ({z} : Set G)) := by
-  refine AscQuot.isSubnormal_centralizer (fun w hw => hz.commute_of_mem hw) ?_
-  intro c hc hne
-  have hcz : c * z * c⁻¹ = z := by
-    rw [hc]
-    group
-  have hK' : conjSub c K ∈ Ω := hΩ.conjInvariant c K hK
-  have hz' : IsUniqueInvolution (conjSub c K) z := by
-    have := hz.conj c
-    rwa [hcz] at this
-  exact fun x hx => (Sec6Gen.comm_le_oddCore_of_twin hΩ hK hK' (Ne.symm hne) hz hz' hx).1
 
 theorem comm_sylow_le_oddCoreOf_gen (hΩ : HypOmegaGen Ω) (h62 : L6_2On Ω) {X : Subgroup G}
     (hXc : X ≤ Subgroup.center G) {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) {z t : G}
@@ -91,8 +79,8 @@ theorem conjSub_eq_of_mem_oddCore_gen (hΩ : HypOmegaGen Ω) {M : Subgroup G} {z
   have hcomm : ⁅M, conjSub n M⁆ ≤ oddCoreOf M ⊓ oddCoreOf (conjSub n M) :=
     Sec6Gen.comm_le_oddCore_of_twin hΩ hM hM' (Ne.symm hne) hz hz'
   have hO1 : oddCoreOf M ≤ oddCoreOf C :=
-    Balance.oddCoreIn_le_of_isSubnormal (isSubnormal_centralizer_gen hΩ hM hz)
-  have hMC : M ≤ C := Q3T7M.CentQ.le_centralizer_of_uniq hz
+    Balance.oddCoreIn_le_of_isSubnormal (Frame.isSubnormal_of_hypOmegaGen hΩ hM hz)
+  have hMC : M ≤ C := T7FU.CentQ.le_centralizer_of_uniq hz
   obtain ⟨Q, hQ, -⟩ := IsSylow2In.exists_ge (T := ⊥) (P := M) IsPGroup.of_bot bot_le
   obtain ⟨x, hxQ, y, hyQ, hxy⟩ :=
     (Sec6Gen.isQuatSub_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hM hQ)).exists_not_commute
@@ -129,10 +117,10 @@ theorem le_normalizer_of_congr_gen (hΩ : HypOmegaGen Ω) (h62 : L6_2On Ω) {X :
     (hzt : t⁻¹ * z ∈ X) : J ≤ Subgroup.normalizer (K : Set G) := by
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G) with hC
   have hcen : t⁻¹ * z ∈ Subgroup.center G := hXc hzt
-  have hCt : Subgroup.centralizer ({t} : Set G) = C := Q3T7M.CentQ.centralizer_eq_of_central hcen
-  have hJC : J ≤ C := hCt ▸ Q3T7M.CentQ.le_centralizer_of_uniq ht
-  have hKC : K ≤ C := Q3T7M.CentQ.le_centralizer_of_uniq hz
-  have hJsub : IsSubnormal J C := hCt ▸ isSubnormal_centralizer_gen hΩ hJ ht
+  have hCt : Subgroup.centralizer ({t} : Set G) = C := centralizer_eq_of_central hcen
+  have hJC : J ≤ C := hCt ▸ T7FU.CentQ.le_centralizer_of_uniq ht
+  have hKC : K ≤ C := T7FU.CentQ.le_centralizer_of_uniq hz
+  have hJsub : IsSubnormal J C := hCt ▸ Frame.isSubnormal_of_hypOmegaGen hΩ hJ ht
   have hOJ : oddCoreOf J ≤ oddCoreOf C := Balance.oddCoreIn_le_of_isSubnormal hJsub
   have hN₀C : oddCoreOf C ≤ C := Balance.oddCoreIn_le C
   have hN₀odd : Odd (Nat.card (oddCoreOf C)) := Balance.odd_card_oddCoreIn C
@@ -149,7 +137,7 @@ theorem le_normalizer_of_congr_gen (hΩ : HypOmegaGen Ω) (h62 : L6_2On Ω) {X :
   intro j hj
   refine mem_normalizer_iff_conjSub_eq.mpr ?_
   by_contra hne
-  have hcardj : Nat.card (conjSub j Q) = Nat.card Q := Q3T7M.CentQ.natCard_conjSub_eq j Q
+  have hcardj : Nat.card (conjSub j Q) = Nat.card Q := T7FU.CentQ.natCard_conjSub_eq j Q
   have hjQle : conjSub j Q ≤ oddCoreOf C ⊔ Q := by
     intro y hy
     rw [mem_conjSub_iff] at hy
@@ -165,7 +153,7 @@ theorem le_normalizer_of_congr_gen (hΩ : HypOmegaGen Ω) (h62 : L6_2On Ω) {X :
   have hQN0 : Q ⊓ oddCoreOf C = ⊥ := S1916.inf_oddCoreOf_eq_bot hQ.2.1 C
   have hQnorm : Q ≤ Subgroup.normalizer ((oddCoreOf C : Subgroup G) : Set G) := fun q hq =>
     hCN (hQC hq)
-  obtain ⟨n, hn, hnQ⟩ := Q3T7M.CentQ.exists_conjSub_of_le_sup_odd hQnorm hN₀odd hQN0 hQ.2.1
+  obtain ⟨n, hn, hnQ⟩ := T7FU.CentQ.exists_conjSub_of_le_sup_odd hQnorm hN₀odd hQN0 hQ.2.1
     (isPGroup_conjSub j hQ.2.1) hcardj hjQle
   have hKn : conjSub n K = K := conjSub_eq_of_mem_oddCore_gen hΩ hK hz hn
   have hjQK : conjSub j Q ≤ K := by

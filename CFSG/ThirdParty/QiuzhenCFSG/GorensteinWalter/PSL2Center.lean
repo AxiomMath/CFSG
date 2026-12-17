@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Mathlib.LinearAlgebra.Projectivization.Action
 public import Mathlib.LinearAlgebra.Projectivization.Cardinality
 public import Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.GroupAction.MultipleTransitivity
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 namespace CFSG
 end CFSG
@@ -26,40 +28,6 @@ namespace CFSG.GorensteinWalter
 
 open Matrix
 open scoped MatrixGroups LinearAlgebra.Projectivization Pointwise
-
-private theorem center_eq_bot_of_two_pretransitive
-    {G X : Type*} [Group G] [MulAction G X] [FaithfulSMul G X]
-    (h2 : MulAction.IsMultiplyPretransitive G X 2)
-    (hcard : 3 ≤ Nat.card X) :
-    Subgroup.center G = ⊥ := by
-  apply le_bot_iff.mp
-  intro z hz
-  apply Subgroup.mem_bot.mpr
-  apply (@FaithfulSMul.eq_of_smul_eq_smul G X _
-    (inferInstance : FaithfulSMul G X) z (1 : G))
-  intro x
-  by_contra hzx
-  have hpair : ({x, z • x} : Set X).ncard = 2 :=
-    Set.ncard_pair (show x ≠ z • x by
-      intro h
-      apply hzx
-      simpa using h.symm)
-  have hlt : ({x, z • x} : Set X).ncard < (Set.univ : Set X).ncard := by
-    rw [hpair, Set.ncard_univ]
-    omega
-  obtain ⟨y, hy⟩ := Set.exists_mem_notMem_of_ncard_lt_ncard hlt
-  have hyx : y ≠ x := by
-    intro h
-    exact hy.2 (by simp [h])
-  obtain ⟨g, hgx, hgy⟩ :=
-    (MulAction.is_two_pretransitive_iff.mp h2) hzx hyx
-  have hfix : g • (z • x) = z • x := by
-    calc
-      g • (z • x) = (g * z) • x := by rw [smul_smul]
-      _ = (z * g) • x := by rw [Subgroup.mem_center_iff.mp hz g]
-      _ = z • (g • x) := by rw [smul_smul]
-      _ = z • x := by simpa using congrArg (fun q : X => z • q) hgy
-  exact hy.2 (by simp [hgx.symm.trans hfix])
 
 private theorem psl2_two_pretransitive (K : Type*) [Field K] [Finite K] :
     MulAction.IsMultiplyPretransitive (PSL2 K)
@@ -94,3 +62,26 @@ public theorem psl2_center_eq_bot (K : Type*) [Field K] [Finite K] :
   exact center_eq_bot_of_two_pretransitive (psl2_two_pretransitive K) hcard
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.Item462AltProof
+open CFSG
+open CFSG.GorensteinWalter
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec14.Ronan148T.conj_injective_of_psl2 {X : Type} [Group X] {K : Type} [Field K] [Finite K]
+    (e : X ≃* PSL2 K) : Function.Injective (MulAut.conj : X →* MulAut X) := by
+  rw [injective_iff_map_eq_one]
+  intro x hx
+  have hxc : x ∈ Subgroup.center X := by
+    rw [Subgroup.mem_center_iff]
+    intro g
+    have h := congrArg (fun φ : MulAut X => φ g) hx
+    simp only [MulAut.conj_apply, MulAut.one_apply] at h
+    have h' : x * g * x⁻¹ = g := h
+    rw [mul_inv_eq_iff_eq_mul] at h'
+    exact h'.symm
+  rw [center_eq_bot_of_mulEquiv e (psl2_center_eq_bot K), Subgroup.mem_bot] at hxc
+  exact hxc
+
+end CFSG.RankThree.PartTwo.Sec4.Item462AltProof

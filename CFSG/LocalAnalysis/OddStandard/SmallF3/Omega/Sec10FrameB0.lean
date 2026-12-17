@@ -12,12 +12,6 @@ open Subgroup CFSG.Blueprint CFSG.GH74.KGroups CFSG.ComponentClassification.CatF
 
 local notation "P45" => Equiv.Perm (Fin 45)
 
-theorem isEvenVec_add_vec {n : ℕ} {v w : Fin n → ZMod 2} (hv : IsEvenVec v) (hw : IsEvenVec w) :
-    IsEvenVec (v + w) := by
-  unfold IsEvenVec at *
-  simp only [Pi.add_apply]
-  rw [Finset.sum_add_distrib, hv, hw, add_zero]
-
 namespace PspFrame
 
 variable {G : Type} [Group G] {L : Subgroup G} (F : PspFrame L) {X : Subgroup G}
@@ -169,7 +163,7 @@ theorem conj_phiL {φL : (Fin 5 → ZMod 2) → ↥L} (hφ : ∀ v, IsEvenVec v 
     (hv : IsEvenVec v) :
     (y : G) * (φL v : G) * (y : G)⁻¹ = (φL (permVec σ v) : G) := by
   apply F.phi_conj_eq y (φL v) (φL (permVec σ v))
-  rw [hφ v hv, hφ (permVec σ v) (isEvenVec_permVec σ hv)]
+  rw [hφ v hv, hφ (permVec σ v) (permVec_even σ hv)]
   exact hact v
 
 end PspFrame

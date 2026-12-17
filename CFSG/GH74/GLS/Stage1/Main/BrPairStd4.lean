@@ -140,7 +140,7 @@ theorem centralizer_le_K12_of_hQ (hII : II4_4_4_center) (hs : Std4 G z S K₁ K�
   have hle : (zpowers z ⊔ Oz z).subgroupOf (Cz z) ≤
       (imgBar z K₁ ⊔ imgBar z K₂).comap (piC z) := by
     rw [show Oz z = pPrimeCoreOf 2 (Cz z) from rfl,
-      Subgroup.subgroupOf_sup (zpowers_le.2 hzC) (TwoThin.pPrimeCoreOf_le (Cz z))]
+      Subgroup.subgroupOf_sup (zpowers_le.2 hzC) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (Cz z))]
     refine sup_le ?_ ?_
     · intro x hx
       obtain ⟨n, hn⟩ := (show (x : G) ∈ zpowers z from hx)
@@ -216,7 +216,7 @@ theorem stage1Pair_of_std4 (hII : II4_4_4_center) (h44 : II4_44) (h41 : Prop4_1)
     rw [← hEq, inf_idem] at hcard
     obtain ⟨F, iF, fF, hq, ⟨e⟩⟩ := imgBar_sl2 hs (Or.inl rfl) hK₁
     have h1 := Nat.card_congr e.toEquiv
-    rw [hcard, card_statedSL_two', hq] at h1
+    rw [hcard, Open.StatedAPI.card_statedSL_two, hq] at h1
     have h25 : 25 ≤ q ^ 2 := by nlinarith
     have h24 : 24 ≤ q ^ 2 - 1 := by omega
     have : 5 * 24 ≤ q * (q ^ 2 - 1) := Nat.mul_le_mul h5 h24

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec8OneSix
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneSixStmt
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneThirteen
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneThirteenFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -40,7 +41,7 @@ theorem lt_zU_of_elemAbelian_F4 (h1222 : Stmt12_2_2_F4) (h12213 : Stmt12_2_13_F4
     refine (L128A.HatU.mem_img D).2 ⟨h, ?_, hhN, rfl⟩
     have h1 := hYv _ hy
     have heq' : centerOf (u128 V V₁) = V₁ := heq.symm
-    rw [D.ρ_π ⟨h, hhN⟩ a haU, D.π_eq_iff _ (L128A.HatU.conj_mem hhN haU) a haU, heq'] at h1
+    rw [D.ρ_π ⟨h, hhN⟩ a haU, D.π_eq_iff _ (conj_mem_of_mem_normalizer' hhN haU) a haU, heq'] at h1
 
     set c := (h * a * h⁻¹)⁻¹ * a with hcdef
     have hcV := hs.v1.1 h1

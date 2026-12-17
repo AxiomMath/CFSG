@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B2.T4PGVDefs
 public import CFSG.GH74.Generic.BProg.B2.T4PGVGen
 public import CFSG.GH74.Generic.BProg.B2.T4PGVL4a
 public import CFSG.GH74.Generic.BProg.B2.T4PGVLift
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -116,7 +117,7 @@ theorem sup_centralizer_eq_top_of_puL4Any
   have hc₂ := hnc u₂ hu₂ h₂ h₂1
   have hc₁₂ : mk u₁ * mk u₂ ∉ center (L ⧸ O) := by
     rw [← map_mul]
-    exact hnc _ (J.mul_mem hu₁ hu₂) (mul_mul_self_eq_one h₁ h₂ h₁₂) h₁₂1
+    exact hnc _ (J.mul_mem hu₁ hu₂) (mul_self_of_commute h₁ h₂ h₁₂) h₁₂1
   have hm₁ : mk u₁ * mk u₁ = 1 := by rw [← map_mul, h₁, map_one]
   have hm₂ : mk u₂ * mk u₂ = 1 := by rw [← map_mul, h₂, map_one]
   have hm₁₂ : mk u₁ * mk u₂ = mk u₂ * mk u₁ := by rw [← map_mul, ← map_mul, h₁₂]
@@ -136,7 +137,7 @@ theorem sup_centralizer_eq_top_of_puL4Any
   have hmJ : ∀ u ∈ J, mk u ∈ Js := fun u hu => ⟨u, hu, rfl⟩
   obtain ⟨p, f, hp, hp2, -, hm | hm⟩ := hT
   ·
-    obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := GenLocL5Out.stated_PSL hm
+    obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := T4OutCore.stated_PSL hm
     have hF2 : ringChar F ≠ 2 := CFSG.LieType.Steinberg.ringChar_ne_two_of_card_eq_pow hp hp2 hF
     have hodd : Odd (Nat.card F) := by rw [hF]; exact (hp.odd_of_ne_two hp2).pow
     obtain ⟨π, hπ, hcompat⟩ := psl4_cover_of_griess hGA hqs h2Z F hodd (eQ.trans e)
@@ -163,7 +164,7 @@ theorem sup_centralizer_eq_top_of_puL4Any
         sup_centralizer_eq_top_sl4 hF2 hv₁ hv₂ hv₁₂ hd₁ hd₂ hd₁₂)
       hJsq (eJ.symm.trans eY) hM (hmJ u₁ hu₁) (hmJ u₂ hu₂) hm₁ hm₂ hm₁₂ hc₁ hc₂ hc₁₂
   ·
-    obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := GenLocL5Out.stated_PSU hm
+    obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := T4OutCore.stated_PSU hm
     have hqodd : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
     obtain ⟨π, hπ, hcompat⟩ := psu4_cover_of_griess hGA hqs h2Z K (p ^ f) hK hqodd (eQ.trans e)
     exact sup_centralizer_eq_top_of_cover π hπ (ker_le_center_of_cover (eQ.trans e) π hcompat)

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Shared
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I112a
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Levels
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62AuxClaim
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal_2
 
 public section
 
@@ -21,9 +22,9 @@ theorem i112SingleAt_holds (G : Type) [Group G] [Finite G]
   classical
   have hZX : Subgroup.zpowers d ≤ X := Subgroup.zpowers_le.2 (hEX hdE)
   have hZE : Subgroup.zpowers d ≤ E := Subgroup.zpowers_le.2 hdE
-  have hZel : IsElemAbelian p (Subgroup.zpowers d) := isElemAbelian_mono hEel hZE
+  have hZel : IsElemAbelian p (Subgroup.zpowers d) := MovingAround.l1110_isElemAbelian_of_le hEel hZE
   obtain ⟨𝒞, hC1, hC2, -, hC4⟩ :=
-    input18_3_4_holds G X hX p hp (Subgroup.zpowers d) hZX hZel J hJ
+    HardMathSupport.Solomon.Coordinator.input18_3_4_holds G X hX p hp (Subgroup.zpowers d) hZX hZel J hJ
   have hJW : J ≤ ⨆ L ∈ 𝒞, L := by
     rw [hC2]
     exact le_iSup₂_of_le 1 (GLAPLayer p X).one_mem (by rw [gLBConj_one])
@@ -40,7 +41,7 @@ theorem i112SingleAt_holds (G : Type) [Group G] [Finite G]
     refine ⟨L₀, hC1 L₀ hL₀, hW ▸ hJW, ?_⟩
     have hEN : E ≤ Subgroup.normalizer ((closureIn J (GLAPLayer p X) : Subgroup G) : Set G) :=
       L62.le_normalizer_closureIn_of_le hEJ
-        (fun g hg => mem_normalizer_glaPLayer (Subgroup.le_normalizer (hEX hg)))
+        (fun g hg => HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer (hEX hg)))
     rw [closureIn_eq_iSup_gLBConj, ← hC2, hW] at hEN
     exact hEN
   ·

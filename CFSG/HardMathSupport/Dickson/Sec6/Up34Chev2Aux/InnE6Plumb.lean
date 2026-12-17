@@ -125,7 +125,7 @@ theorem up34C2Inn_E6_holds (hI : Char2Hrat Tag.E6 .inner) (hS : Char2Hrat Tag.E6
       · exact hE'.2
       · exact absurd ht' (by decide)
       · exact absurd ht' (by decide)
-    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
     rw [hq2] at hFcard
     have hp' := hp.of_congr θ
     rw [CFSG.ComponentClassification.OuterAutomorphisms.congr_conj] at hp'

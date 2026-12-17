@@ -9,6 +9,9 @@ public import CFSG.Quasithin.H13.KGFactE623Sp4Cent
 public import CFSG.Quasithin.SteinbergUnitaryOuterPrimeControl
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticPerfectCoverOuterPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,12 +23,6 @@ open CFSG.ComponentClassification.PerfectAutomorphisms
   (centerQuotientHom onCenterQuotient_apply_mk onCenterQuotient_eq_one_imp)
 
 section Generic
-
-theorem mk_eq_of_mul_inv_mem_center {G : Type*} [Group G] {g h : G}
-    (hgh : g * h⁻¹ ∈ Subgroup.center G) : (g : G ⧸ Subgroup.center G) = h := by
-  rw [QuotientGroup.eq]
-  have h1 : h * g⁻¹ ∈ Subgroup.center G := by simpa using inv_mem hgh
-  exact (Subgroup.Normal.mem_comm_iff inferInstance).mp h1
 
 theorem mem_inner_of_pow_three {J : Type*} [Group J] (hO : Nat.card (Outer J) ∣ 4)
     {τ : MulAut J} (hτ : τ ^ 3 = 1) : τ ∈ inner J := by
@@ -44,14 +41,6 @@ theorem pCoreOf_map_subtype {Y : Type*} [Group Y] (X : Subgroup Y) (C : Subgroup
   unfold CFSG.Open.pCoreOf
   rw [← h1, Subgroup.map_map, Subgroup.map_map]
   congr 1
-
-theorem map_centralizer_singleton {G H : Type*} [Group G] [Group H] (e : G ≃* H) (c : G) :
-    (Subgroup.centralizer ({c} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e c} : Set H) := by
-  ext z
-  obtain ⟨g, rfl⟩ := e.surjective z
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, commute_map_iff e.injective]
 
 theorem exists_mulEquiv_map_eq_of_two {G Γ : Type*} [Group G] [Group Γ] [Finite G]
     (e₁ : G ≃* Γ) {T : Subgroup G} (hT : IsPGroup 2 T) (hTi : ¬ 2 ∣ T.index) {S₀ : Subgroup Γ}
@@ -324,7 +313,7 @@ theorem false_of_psp4 (hSp : KGE623.Sp44OrderThreeCent) {X : Type} [Group X] [Fi
     Nat.prime_two (f := 2) (r := 2) (by norm_num) le_rfl hK X
     ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans φ⟩).2.2.1
   obtain ⟨w, hw⟩ := mem_inner_of_pow_three (by norm_num at hO; exact hO) hτ3
-  have hw3 : w ^ 3 = 1 := KG68.conj_injective_of_center hZ (by rw [map_pow, hw, hτ3, map_one])
+  have hw3 : w ^ 3 = 1 := conj_inj_of_center_bot hZ (by rw [map_pow, hw, hτ3, map_one])
   have hw1 : w ≠ 1 := by
     rintro rfl
     exact hτ1 (by rw [← hw, map_one])
@@ -367,7 +356,7 @@ theorem false_of_psp4 (hSp : KGE623.Sp44OrderThreeCent) {X : Type} [Group X] [Fi
     intro r hr
     obtain ⟨r₀, rfl⟩ := ψ.surjective r
     have hr₀ : r₀ ∈ CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({c} : Set X)) := by
-      rw [hb', ← map_centralizer_singleton ψ c,
+      rw [hb', ← map_centralizer_singleton_eq ψ c,
         CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 ψ] at hr
       rwa [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply] at hr
     refine Finset.mem_image.mpr ⟨τ r₀ * r₀⁻¹, hbd r₀ hr₀, ?_⟩

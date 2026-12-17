@@ -48,7 +48,7 @@ theorem rowCore3_lieOther :
     rcases hT with hI | ⟨τ, n, hm⟩
     · exact RowLie.false_of_inductionTypeField Nat.prime_three (by norm_num) hI eLJ hr2 hr3
         hadm' hJr
-    · exact false_of_lieModel_three_of_lieModel_odd (GSThmB.OddQuot.lieModel_of_equiv eLJ hm)
+    · exact false_of_lieModel_three_of_lieModel_odd (Blueprint.LieModel.of_mulEquiv eLJ hm)
         hr2 hr3 hJr
 
 end Certified

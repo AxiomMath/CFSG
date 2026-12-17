@@ -121,7 +121,7 @@ theorem exists_mul_eq_mul_unitE {N : Matrix (Fin 3) (Fin 3) K} (hN : N * N = 0) 
     simpa using this
   set p₁ := N *ᵥ v with hp₁
   set f := Matrix.toLin' N
-  have hf : ∀ w, f w = N *ᵥ w := fun w => Matrix.toLin'_apply N w
+  have hf : ∀ w, f w = N *ᵥ w := fun w => Matrix.mulVecLin_apply N w
   have hrange : LinearMap.range f ≤ LinearMap.ker f := by
     rintro _ ⟨w, rfl⟩
     rw [LinearMap.mem_ker, hf, hf, mulVec_mulVec, hN, zero_mulVec]
@@ -138,7 +138,7 @@ theorem exists_mul_eq_mul_unitE {N : Matrix (Fin 3) (Fin 3) K} (hN : N * N = 0) 
     · exact (Submodule.span_singleton_le_iff_mem _ _).2 hp₁ker
     · rw [finrank_span_singleton hv, hker]
       norm_num
-  obtain ⟨p₂, hp₂, hp₂'⟩ := IsConcreteLE.exists_of_lt hspan
+  obtain ⟨p₂, hp₂, hp₂'⟩ := exists_mem_notMem_of_lt hspan
   have hNp₁ : N *ᵥ p₁ = 0 := by rw [← hf]; exact hp₁ker
   have hNp₂ : N *ᵥ p₂ = 0 := by rw [← hf]; exact hp₂
   have hind : LinearIndependent K ![p₁, p₂, v] := by

@@ -12,6 +12,7 @@ public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LT1
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LValid
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,23 +34,6 @@ theorem isSolvable_of_card_dvd_pow_two {X : Type} [Group X] [Finite X] {k : ℕ}
   have hp : IsPGroup 2 X := IsPGroup.of_card hj
   have := hp.isNilpotent
   infer_instance
-
-theorem ringEquiv_eq_refl_of_card_prime {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
-    (hK : Nat.card K = p) (σ : K ≃+* K) : σ = RingEquiv.refl K := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
-    hp (le_refl 1) (by rw [hK, pow_one])
-  have hsurj : Function.Surjective (ZMod.castHom (dvd_refl p) K) := by
-    have hinj : Function.Injective (ZMod.castHom (dvd_refl p) K) :=
-      (ZMod.castHom (dvd_refl p) K).injective
-    have : Fintype K := Fintype.ofFinite K
-    refine (Fintype.bijective_iff_injective_and_card _).2 ⟨hinj, ?_⟩ |>.2
-    rw [ZMod.card, ← Nat.card_eq_fintype_card, hK]
-  ext x
-  obtain ⟨n, rfl⟩ := hsurj x
-  have h := RingHom.ext_zmod (σ.toRingHom.comp (ZMod.castHom (dvd_refl p) K))
-    (ZMod.castHom (dvd_refl p) K)
-  exact congrArg (fun f : ZMod p →+* K => f n) h
 
 section Rows
 

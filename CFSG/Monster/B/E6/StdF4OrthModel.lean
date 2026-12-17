@@ -4,6 +4,7 @@ public import CFSG.Monster.B.E6.StdF4Cells
 public import CFSG.Monster.B.E6.StdF4ResModel
 public import CFSG.Monster.B.Geometry.OrthResidue
 public import CFSG.LieType.Chevalley.C2E6FourthResiduePanels
+import CFSG.Init.Data.Fin.Basic
 
 public noncomputable section
 
@@ -59,8 +60,6 @@ theorem oQ_phiO (v : V0) : oQ (phiO v) = Qminus v := by
   ![x.V₁.map (phiO.symm : OV →ₗ[ZMod 2] V0), x.V₂.map (phiO.symm : OV →ₗ[ZMod 2] V0),
     x.V₃.map (phiO.symm : OV →ₗ[ZMod 2] V0)]
 
-theorem fin3_cases : ∀ k : Fin 3, k = 0 ∨ k = 1 ∨ k = 2 := by decide
-
 theorem unflagSub_mem (x : PFlag OData) : unflagSub x ∈ singularFlags Qminus 3 := by
   refine ⟨fun k => ?_, fun a b hab => ?_, fun k v hv => ?_⟩
   · rcases fin3_cases k with rfl | rfl | rfl
@@ -90,7 +89,7 @@ theorem unflagSub_mem (x : PFlag OData) : unflagSub x ∈ singularFlags Qminus 3
 theorem map_phiO_map_symm (U : Submodule (ZMod 2) OV) :
     (U.map (phiO.symm : OV →ₗ[ZMod 2] V0)).map (phiO : V0 →ₗ[ZMod 2] OV) = U := by
   ext v
-  simp only [Submodule.mem_map, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
     rwa [LinearEquiv.apply_symm_apply]
@@ -100,7 +99,7 @@ theorem map_phiO_map_symm (U : Submodule (ZMod 2) OV) :
 theorem map_symm_map_phiO (U : Submodule (ZMod 2) V0) :
     (U.map (phiO : V0 →ₗ[ZMod 2] OV)).map (phiO.symm : OV →ₗ[ZMod 2] V0) = U := by
   ext v
-  simp only [Submodule.mem_map, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
     rwa [LinearEquiv.symm_apply_apply]
@@ -134,7 +133,7 @@ theorem map_baseFlag (k : Fin 3) :
   rw [baseFlag_eq_span, Submodule.map_span, cspan, Set.image_image]
   congr 1
   ext v
-  simp only [Set.mem_image, Set.mem_ofPred_eq, LinearEquiv.coe_coe, phiO_hypVec_inl,
+  simp only [Set.mem_image, Set.mem_ofPred_eq, LinearEquiv.coe_toLinearMap, phiO_hypVec_inl,
     Finset.coe_map, Function.Embedding.coeFn_mk, Finset.coe_filter, Finset.mem_univ, true_and]
   constructor
   · rintro ⟨j, hj, rfl⟩

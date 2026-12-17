@@ -11,6 +11,9 @@ public import Mathlib.RingTheory.LocalRing.Basic
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,13 +48,6 @@ theorem P9rot_apply (a : Fin t → Kˣ) (v : V0 × (Fin t → K)) :
   map_mul' a b := by
     ext <;> simp [P9rot_apply, mul_assoc]
 
-private lemma P9C_add_self {M : Type} [AddCommGroup M] [Module (ZMod 2) M] (x : M) :
-    x + x = 0 := by
-  have h2 : (2 : ZMod 2) = 0 := by decide
-  calc x + x = (1 + 1 : ZMod 2) • x := by rw [add_smul, one_smul]
-    _ = (2 : ZMod 2) • x := by rw [show (1 + 1 : ZMod 2) = 2 by norm_num]
-    _ = 0 := by rw [h2, zero_smul]
-
 private lemma P9C_rot_single (k : Fin t) (ω : Kˣ) (c : K) :
     P9rot (V0 := V0) (Function.update (1 : Fin t → Kˣ) k ω) (0, Pi.single k c) =
       (0, Pi.single k ((ω : K) * c)) := by
@@ -70,7 +66,7 @@ private lemma P9C_rot_proj (k : Fin t) (ω : Kˣ) (hωω : (ω : K) + (ω : K) ^
             (P9rot (V0 := V0) (Function.update (1 : Fin t → Kˣ) k ω) u)
       = (0, Pi.single k (u.2 k)) := by
   refine Prod.ext ?_ ?_
-  · simp [P9rot_apply, P9C_add_self]
+  · simp [P9rot_apply, add_self_V]
   · funext j
     by_cases hjk : j = k
     · rw [hjk]
@@ -79,7 +75,7 @@ private lemma P9C_rot_proj (k : Fin t) (ω : Kˣ) (hωω : (ω : K) + (ω : K) ^
       rw [show (ω : K) * u.2 k + (ω : K) * ((ω : K) * u.2 k)
             = ((ω : K) + (ω : K) ^ 2) * u.2 k by ring, hωω, one_mul]
     · rw [P9rot_apply, P9rot_apply]
-      simp [Function.update_of_ne hjk, Pi.single_eq_of_ne hjk, P9C_add_self]
+      simp [Function.update_of_ne hjk, Pi.single_eq_of_ne hjk, add_self_V]
 
 private lemma P9C_sum_pi (y : Fin t → K) :
     (∑ k, ((0 : V0), (Pi.single k (y k) : Fin t → K))) = (0, y) := by
@@ -159,18 +155,11 @@ private lemma P9C_four_cover (hK : Nat.card K = 4) {ω : K} (hω3 : ω ^ 3 = 1) 
   simpa only [s, Finset.mem_insert, Finset.mem_singleton] using hc
 
 include hK in
-omit [Algebra (ZMod 2) K] in
-theorem P9_card_units : Nat.card Kˣ = 3 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card, hK]
-
-include hK in
 theorem P9rot_pow_three (a : Fin t → Kˣ) : P9rot (V0 := V0) a ^ 3 = 1 := by
   have ha : a ^ 3 = 1 := by
     funext k
     have h := pow_card_eq_one' (x := a k)
-    rw [P9_card_units hK] at h
+    rw [card_units_three hK] at h
     simpa using h
   change (P9rotHom (K := K) (V0 := V0) (t := t) a) ^ 3 = 1
   rw [← map_pow P9rotHom a 3, ha, map_one P9rotHom]
@@ -180,7 +169,7 @@ theorem P9_centralizer_rot (g : (V0 × (Fin t → K)) ≃ₗ[ZMod 2] (V0 × (Fin
     (hg : ∀ a : Fin t → Kˣ, g * P9rot a = P9rot a * g) :
     ∃ (g0 : V0 ≃ₗ[ZMod 2] V0) (u : Fin t → Kˣ),
       ∀ v : V0 × (Fin t → K), g v = (g0 v.1, fun k => (u k : K) * v.2 k) := by
-  have hcard_units : Nat.card Kˣ = 3 := P9_card_units hK
+  have hcard_units : Nat.card Kˣ = 3 := card_units_three hK
   have : Fintype Kˣ := Fintype.ofFinite Kˣ
   obtain ⟨ω, hωne1⟩ : ∃ ω : Kˣ, ω ≠ 1 := by
     refine Fintype.exists_ne_of_one_lt_card ?_ (1 : Kˣ)
@@ -194,7 +183,7 @@ theorem P9_centralizer_rot (g : (V0 × (Fin t → K)) ≃ₗ[ZMod 2] (V0 × (Fin
     simpa using h
   have hωne1K : (ω : K) ≠ 1 := fun h => hωne1 (Units.ext h)
   have hωne0K : (ω : K) ≠ 0 := Units.ne_zero ω
-  have h11 : (1 : K) + 1 = 0 := P9C_add_self 1
+  have h11 : (1 : K) + 1 = 0 := add_self_V 1
   have hneg1 : (-1 : K) = 1 := (eq_neg_of_add_eq_zero_left h11).symm
   have hωpoly : (ω : K) ^ 2 + (ω : K) + 1 = 0 := by
     have hprod : ((ω : K) - 1) * ((ω : K) ^ 2 + (ω : K) + 1) = 0 := by
@@ -303,7 +292,7 @@ theorem P9_centralizer_rot (g : (V0 × (Fin t → K)) ≃ₗ[ZMod 2] (V0 × (Fin
       rwa [hproj k u, hproj k (e u)] at h2
     have hx0 : x + ∑ k, ((0 : V0), (Pi.single k (x.2 k) : Fin t → K)) = (x.1, 0) := by
       rw [P9C_sum_pi x.2]
-      ext <;> simp [P9C_add_self]
+      ext <;> simp [add_self_V]
     calc e (x.1, 0)
         = e (x + ∑ k, (0, Pi.single k (x.2 k))) := congrArg e hx0.symm
       _ = e x + ∑ k, e (0, Pi.single k (x.2 k)) := by
@@ -317,7 +306,7 @@ theorem P9_centralizer_rot (g : (V0 × (Fin t → K)) ≃ₗ[ZMod 2] (V0 × (Fin
       _ = e x + (0, (e x).2) := by
             congr 1
             simpa using P9C_sum_pi (e x).2
-      _ = ((e x).1, 0) := by ext <;> simp [P9C_add_self]
+      _ = ((e x).1, 0) := by ext <;> simp [add_self_V]
   have hg_inv : ∀ a : Fin t → Kˣ, g.symm * P9rot a = P9rot a * g.symm :=
     fun a => Commute.inv_left (hg a)
   let g0 : V0 →ₗ[ZMod 2] V0 :=
@@ -413,7 +402,7 @@ theorem P9_exists_order_three {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
   have hφv1 : φ (b i0 + b i1) = b i0 := by
     rw [map_add, hφ0, hφ1]
     rw [show b i1 + (b i0 + b i1) = b i0 by
-      rw [← add_assoc, add_comm (b i1) (b i0), add_assoc, P9C_add_self, add_zero]]
+      rw [← add_assoc, add_comm (b i1) (b i0), add_assoc, add_self_V, add_zero]]
   have hφi : ∀ i, i ≠ i0 → i ≠ i1 → φ (b i) = b i := by
     intro i hi0 hi1
     have h : φ (b i) = f i := by

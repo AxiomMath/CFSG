@@ -57,7 +57,7 @@ theorem i2326c_glaPComponent {X : Type*} [Group X] [Finite X] {S D : Subgroup X}
   refine ⟨hDS, hsn, ⟨le_top, LocalBalance.Lemma512Ns.barX_isSubnormal_top 3 hsn, hqbar⟩, ?_⟩
   intro J hJ hJsn heq
   have hJD : J ≤ D := hJ.le
-  have hperf : ⁅D, D⁆ = D := i25_commutator_eq hq
+  have hperf : ⁅D, D⁆ = D := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hq
   have hcen' : ∀ n ∈ D, n ∈ GLAPPrimeCoreOf 3 S → ∀ d ∈ D, n * d = d * n := by
     intro n hnD hnO d hd
     obtain ⟨s, hs, hsn'⟩ := hnO
@@ -97,7 +97,7 @@ theorem i2326c_le_layer_centralizer {X : Type*} [Group X] [Finite X] {L K : Subg
   have hle : K ≤ L ⊓ Subgroup.centralizer ({z} : Set X) :=
     le_inf hKL (fun k hk => Subgroup.mem_centralizer_singleton_iff.2 (hz k hk).symm)
   have hcomp : IsComponentOf K (L ⊓ Subgroup.centralizer ({z} : Set X)) :=
-    ⟨hle, isSubnormal_of_le_of_le hK.2.1 hle le_top, hK.2.2⟩
+    ⟨hle, Quasithin.A3.subnormal_of_le_of_le hK.2.1 hle le_top, hK.2.2⟩
   exact le_sSup (i2326c_glaPComponent hcomp h3)
 
 theorem i2326c_sq_mod {q : ℕ} (h : q % 3 ≠ 0) : (q ^ 2 - 1) % 3 = 0 := by

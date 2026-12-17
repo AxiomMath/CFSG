@@ -84,7 +84,7 @@ theorem exists_pair_conj {P : Submodule F (Fin 3 → F)} (hP : Module.finrank F 
   · obtain ⟨a, c, rfl⟩ := mem_plane_iff hP hu hv hu0 huv hp
     have e : a • u + c • v = (m : Matrix (Fin 3) (Fin 3) F) *ᵥ ![a, 0, c] := by
       rw [hm]; simp
-    rw [e, inv_mulVec_mulVec_SL3]
+    rw [e, mulVec_inv_mulVec]
     rfl
 
 theorem exists_rot_pair [CharP F 2] {P : Submodule F (Fin 3 → F)} (hP : Module.finrank F P = 2)
@@ -100,14 +100,14 @@ theorem exists_rot_pair [CharP F 2] {P : Submodule F (Fin 3 → F)} (hP : Module
           (((rot02 : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
               (((y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x) -
             ((y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x) := by
-      rw [Matrix.mulVec_sub, mulVec_inv_mulVec_SL3, coe_mul_SL3, coe_mul_SL3,
+      rw [Matrix.mulVec_sub, mulVec_mulVec_inv, coe_mul_SL3, coe_mul_SL3,
         ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     rw [e]
     refine hyP _ ?_
     rw [rot02_mulVec]
     simp
   · have e0 : ((y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ u = ![1, 0, 0] := by
-      rw [← hy0, inv_mulVec_mulVec_SL3]
+      rw [← hy0, mulVec_inv_mulVec]
     rw [coe_mul_SL3, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, e0,
       rot02_mulVec, ← hy2]
     congr 1

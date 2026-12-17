@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.Classical.UnitaryPanelsFrame
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryTransitivity
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -61,12 +62,6 @@ theorem exists_rep_of_mem_psuFlagStabilizer {R H T : Submodule K V}
   obtain ⟨hR, hH, hT⟩ := (mem_psuFlagStabilizer h hB hBl hV).1 hu
   exact ⟨g, g.2, fun W => rfl, hR, hH, hT⟩
 
-omit [FiniteDimensional K V] in
-theorem injective_coe_generalLinearGroup (g : LinearMap.GeneralLinearGroup K V) :
-    Function.Injective (g : V →ₗ[K] V) := by
-  have := (LinearMap.GeneralLinearGroup.generalLinearEquiv K V g).injective
-  rwa [LinearMap.GeneralLinearGroup.coeFn_generalLinearEquiv] at this
-
 theorem mapsTo_panelR {R H T : Submodule K V}
     {u : sesqSpecialUnitaryGroup B ⧸ Subgroup.center (sesqSpecialUnitaryGroup B)}
     (hu : u ∈ psuFlagStabilizer h hB hBl hV R H T) {X : Submodule K V}
@@ -74,7 +69,7 @@ theorem mapsTo_panelR {R H T : Submodule K V}
     psuSubspaceAction h hB hBl hV u X ∈
       {R' : Submodule K V | finrank K R' = 1 ∧ R' < H ∧ R' ≠ R} := by
   obtain ⟨g, -, hgW, hR, hH, -⟩ := exists_rep_of_mem_psuFlagStabilizer h hB hBl hV hu
-  have hinj := injective_coe_generalLinearGroup g
+  have hinj := injective_unit g
   obtain ⟨hX1, hXH, hXR⟩ := hX
   rw [hgW]
   refine ⟨?_, ?_, ?_⟩
@@ -92,7 +87,7 @@ theorem mapsTo_panelH {R H T : Submodule K V}
     psuSubspaceAction h hB hBl hV u X ∈
       {H' : Submodule K V | R < H' ∧ H' < T ∧ finrank K H' = 2 ∧ H' ≠ H} := by
   obtain ⟨g, -, hgW, hR, hH, hT⟩ := exists_rep_of_mem_psuFlagStabilizer h hB hBl hV hu
-  have hinj := injective_coe_generalLinearGroup g
+  have hinj := injective_unit g
   obtain ⟨hRX, hXT, hX2, hXH⟩ := hX
   rw [hgW]
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -113,7 +108,7 @@ theorem mapsTo_panelT {R H T : Submodule K V}
     psuSubspaceAction h hB hBl hV u X ∈ {T' : Submodule K V | H < T' ∧ finrank K T' = 3 ∧
       (∀ x ∈ T', ∀ y ∈ T', B x y = 0) ∧ T' ≠ T} := by
   obtain ⟨g, hg, hgW, -, hH, hT⟩ := exists_rep_of_mem_psuFlagStabilizer h hB hBl hV hu
-  have hinj := injective_coe_generalLinearGroup g
+  have hinj := injective_unit g
   have hiso := (mem_sesqUnitaryGroup.1 (sesqSpecialUnitaryGroup_le B hg))
   obtain ⟨hHX, hX3, hXi, hXT⟩ := hX
   rw [hgW]
@@ -213,10 +208,6 @@ private theorem two_eq_zero_K : (2 : K) = 0 := by
   have := h.charP
   exact CharTwo.two_eq_zero
 
-private theorem bar_eq_sq (c : K) : h.bar c = c ^ 2 := by
-  rw [h.bar_apply]
-  norm_num
-
 private theorem card_eq_four : Nat.card K = 4 := by
   rw [h.card]
   norm_num
@@ -225,14 +216,11 @@ private theorem one_mem_traceZero : (1 : K) ∈ h.traceZero := by
   rw [h.mem_traceZero, UnitaryFieldData.trace, map_one, one_add_one_eq_two, two_eq_zero_K h]
 
 private theorem eq_zero_or_eq_one_of_trace (μ : K) (hμ : μ + h.bar μ = 0) : μ = 0 ∨ μ = 1 := by
-  rw [bar_eq_sq h] at hμ
+  rw [LocalAnalysis.GorensteinLyons.FourUnitary.bar_eq_sq h] at hμ
   have h2 := two_eq_zero_K h
   rcases mul_eq_zero.1 (show μ * (μ + 1) = 0 by linear_combination hμ) with h0 | h1
   · exact Or.inl h0
   · exact Or.inr (by linear_combination h1 - h2)
-
-private theorem add_self_eq_zero_V (x : V) : x + x = 0 := by
-  rw [← two_smul K x, two_eq_zero_K h, zero_smul]
 
 end Field
 
@@ -330,7 +318,7 @@ theorem panelH_eq :
   simp only [Set.mem_ofPred_eq, Set.mem_range]
   constructor
   · rintro ⟨hRH, hHT, hH'2, hHne⟩
-    obtain ⟨m, hmH, hmR⟩ := IsConcreteLE.exists_of_lt hRH
+    obtain ⟨m, hmH, hmR⟩ := exists_mem_notMem_of_lt hRH
     obtain ⟨a, z, hz, rfl⟩ := Submodule.mem_span_insert.1 (hHT.le hmH)
     obtain ⟨b, c, rfl⟩ := Submodule.mem_span_pair.1 hz
     have he0H : e 0 ∈ H' := hRH.le (Submodule.mem_span_singleton_self _)
@@ -455,7 +443,7 @@ theorem panelT_eq (hBl : B.SeparatingLeft) (hV : finrank K V = 6) :
   simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
   constructor
   · rintro ⟨hHT, hT'3, hT'iso, hT'ne⟩
-    obtain ⟨m, hmT, hmH⟩ := IsConcreteLE.exists_of_lt hHT
+    obtain ⟨m, hmT, hmH⟩ := exists_mem_notMem_of_lt hHT
     have he0T : e 0 ∈ T' := hHT.le (Submodule.subset_span (by simp))
     have he1T : e 1 ∈ T' := hHT.le (Submodule.subset_span (by simp))
     have hexp := eq_sum_frame h hB hBl hV he hf hef m
@@ -644,7 +632,7 @@ theorem exists_SU_panelT :
   simp only [↓reduceIte, one_smul] at hgf
   have hgef : ((hermTransvectionGL B (he 2 2) 1 : LinearMap.GeneralLinearGroup K V) :
       V →ₗ[K] V) (e 2 + f 2) = f 2 := by
-    rw [map_add, hg2, hgf, add_comm (f 2), ← add_assoc, add_self_eq_zero_V h, zero_add]
+    rw [map_add, hg2, hgf, add_comm (f 2), ← add_assoc, LargeExtraspecial.S14.PSLPSU10.add_self_of_unitaryFieldData h, zero_add]
   obtain ⟨h0, h1, h2⟩ := map_flag_eq (hermTransvectionGL B (he 2 2) 1)
     (by rw [hg0]; exact Submodule.mem_span_singleton_self _)
     (by rw [hg1]; exact Submodule.subset_span (by simp))

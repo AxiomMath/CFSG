@@ -4,6 +4,13 @@ public import Certificates.Data.Kernel.ONOutK3.Check
 public import CFSG.Certificates.Kernel.ONOutK3.Bfs3
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.BenesSound
+import CFSG.Certificates.Kernel.Spor.PackFld
+import Certificates.Kernel.Sporadic.ON.TrNet
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -11,38 +18,6 @@ namespace CFSG.KS.ONK3
 
 open CFSG.KC.Enum CFSG.KC.ONK3 CFSG.KS.Bfs3 CFSG.KS.BfsReplay
 open CFSG.ComponentClassification.SolMax.ONOut
-
-theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem band_t {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> simp_all
-
-theorem bif_t {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true → t = true) ∧ (c = false → e = true) := by
-  cases c <;> simp_all
-
-theorem beqT {a b : Nat} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
-theorem bltT {a b : Nat} (h : Nat.blt a b = true) : a < b := by simpa using h
-
-theorem bleT {a b : Nat} (h : Nat.ble a b = true) : a ≤ b := Nat.le_of_ble_eq_true h
-
-theorem beqTr {a b : Nat} (h : a = b) : Nat.beq a b = true := by subst h; exact Nat.beq_refl a
-
-theorem bltTr {a b : Nat} (h : a < b) : Nat.blt a b = true := by simpa using h
-
-theorem beqF {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
-theorem bltF {a b : Nat} (h : ¬ a < b) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · exact absurd (bltT e) h
 
 theorem allBlk_iff (b : Nat) (f : Nat → Bool) (len : Nat) :
     allBlk b f len = true ↔ ∀ l < len, f (b + l) = true := by
@@ -52,7 +27,7 @@ theorem allBlk_iff (b : Nat) (f : Nat → Bool) (len : Nat) :
     change Bool.rec (motive := fun _ => Bool) false (allBlk b f n) (f (Nat.add b n)) = true ↔ _
     constructor
     · intro h l hl
-      obtain ⟨h1, h2⟩ := band_t h
+      obtain ⟨h1, h2⟩ := KC.Benes.andB_true h
       rcases Nat.lt_succ_iff_lt_or_eq.1 hl with h | h
       · exact (ih.1 h2) l h
       · subst h
@@ -62,31 +37,24 @@ theorem allBlk_iff (b : Nat) (f : Nat → Bool) (len : Nat) :
       rw [e]
       exact ih.2 fun l hl => h l (Nat.lt_succ_of_lt hl)
 
-theorem shr_eq (r n : Nat) : Nat.shiftRight r n = r / 2 ^ n := Nat.shiftRight_eq_div_pow r n
-
-theorem shl_eq (r n : Nat) : Nat.shiftLeft r n = r * 2 ^ n := Nat.shiftLeft_eq r n
-
-theorem land_mod (x n : Nat) : Nat.land x (2 ^ n - 1) = x % 2 ^ n :=
-  Nat.and_two_pow_sub_one_eq_mod x n
-
 theorem M18_eq : M18 = 2 ^ 18 - 1 := rfl
 theorem M54_eq : M54 = 2 ^ 54 - 1 := rfl
 
 theorem tA_eq (r : Nat) : tA r = r % 2 ^ 18 := by
   unfold tA
-  rw [M18_eq, land_mod, shr_eq, Nat.pow_zero, Nat.div_one]
+  rw [M18_eq, CertificateChecks.KernelSpor.ON.land_ones, PF.shr_eq, Nat.pow_zero, Nat.div_one]
 
 theorem tB_eq (r : Nat) : tB r = r / 2 ^ 18 % 2 ^ 18 := by
   unfold tB
-  rw [M18_eq, land_mod, shr_eq]
+  rw [M18_eq, CertificateChecks.KernelSpor.ON.land_ones, PF.shr_eq]
 
 theorem tC_eq (r : Nat) : tC r = r / 2 ^ 36 % 2 ^ 18 := by
   unfold tC
-  rw [M18_eq, land_mod, shr_eq]
+  rw [M18_eq, CertificateChecks.KernelSpor.ON.land_ones, PF.shr_eq]
 
 theorem tK_eq (r : Nat) : tK r = r % 2 ^ 54 := by
   unfold tK
-  rw [M54_eq, land_mod, shr_eq, Nat.pow_zero, Nat.div_one]
+  rw [M54_eq, CertificateChecks.KernelSpor.ON.land_ones, PF.shr_eq, Nat.pow_zero, Nat.div_one]
 
 theorem tK_split (r : Nat) : tK r = tA r + 2 ^ 18 * tB r + 2 ^ 36 * tC r := by
   rw [tK_eq, tA_eq, tB_eq, tC_eq]
@@ -119,20 +87,20 @@ theorem close_spec {k r j : Nat} (h : closeOK G R k r j = true) :
       (posF r j = 0 ∨ parF (nrec R (posF r j)) < k ∨
         (parF (nrec R (posF r j)) = k ∧ labF (nrec R (posF r j)) ≤ j)) := by
   unfold closeOK at h
-  simp only [sB] at h
-  obtain ⟨h1, h⟩ := band_t h
-  obtain ⟨h2, h⟩ := band_t h
-  obtain ⟨h3, h⟩ := band_t h
-  obtain ⟨h4, h5⟩ := band_t h
-  refine ⟨bltT h1, beqT h2, beqT h3, beqT h4, ?_⟩
+  simp only [PackFld.strictB_eqP] at h
+  obtain ⟨h1, h⟩ := KC.Benes.andB_true h
+  obtain ⟨h2, h⟩ := KC.Benes.andB_true h
+  obtain ⟨h3, h⟩ := KC.Benes.andB_true h
+  obtain ⟨h4, h5⟩ := KC.Benes.andB_true h
+  refine ⟨lt_of_blt h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3, Nat.eq_of_beq_eq_true h4, ?_⟩
   by_cases e0 : posF r j = 0
   · exact Or.inl e0
-  · have := (bif_t h5).2 (beqF e0)
+  · have := (KC.Co2R3.Snd.bif_true h5).2 (nbeqF e0)
     by_cases e1 : parF (nrec R (posF r j)) < k
     · exact Or.inr (Or.inl e1)
-    · have h6 := (bif_t this).2 (bltF e1)
-      obtain ⟨a, b⟩ := band_t h6
-      exact Or.inr (Or.inr ⟨beqT a, bleT b⟩)
+    · have h6 := (KC.Co2R3.Snd.bif_true this).2 (blt_false e1)
+      obtain ⟨a, b⟩ := KC.Benes.andB_true h6
+      exact Or.inr (Or.inr ⟨Nat.eq_of_beq_eq_true a, KC.Co2R3.Snd.ble_t b⟩)
 
 structure NodeAt (G : Nat → Nat → Nat) (R : Nat → Nat) (UL UW : Nat → Nat) (FK k : Nat) : Prop where
   ltA : tA (nrec R k) < NP
@@ -154,53 +122,53 @@ structure NodeAt (G : Nat → Nat → Nat) (R : Nat → Nat) (UL UW : Nat → Na
 
 theorem nodeAt_of {k : Nat} (h : nodeOK G R UL UW FK k = true) : NodeAt G R UL UW FK k := by
   unfold nodeOK at h
-  rw [sB] at h
-  obtain ⟨hA, h⟩ := band_t h
-  obtain ⟨hB, h⟩ := band_t h
-  obtain ⟨hC, h⟩ := band_t h
-  obtain ⟨c0, h⟩ := band_t h
-  obtain ⟨c1, h⟩ := band_t h
-  obtain ⟨c2, h⟩ := band_t h
-  obtain ⟨ht, h⟩ := band_t h
-  obtain ⟨ho, hc⟩ := band_t h
-  refine ⟨bltT hA, bltT hB, bltT hC, fun j hj => ?_, fun e => ?_,
+  rw [PackFld.strictB_eqP] at h
+  obtain ⟨hA, h⟩ := KC.Benes.andB_true h
+  obtain ⟨hB, h⟩ := KC.Benes.andB_true h
+  obtain ⟨hC, h⟩ := KC.Benes.andB_true h
+  obtain ⟨c0, h⟩ := KC.Benes.andB_true h
+  obtain ⟨c1, h⟩ := KC.Benes.andB_true h
+  obtain ⟨c2, h⟩ := KC.Benes.andB_true h
+  obtain ⟨ht, h⟩ := KC.Benes.andB_true h
+  obtain ⟨ho, hc⟩ := KC.Benes.andB_true h
+  refine ⟨lt_of_blt hA, lt_of_blt hB, lt_of_blt hC, fun j hj => ?_, fun e => ?_,
     fun e => ?_, fun e he => ?_, fun e => ?_⟩
   · interval_cases j <;> assumption
   · unfold treeAt at ht
-    have h0 := (bif_t ht).1 (beqTr e)
-    obtain ⟨a1, h0⟩ := band_t h0
-    obtain ⟨a2, h0⟩ := band_t h0
-    obtain ⟨a3, h0⟩ := band_t h0
-    obtain ⟨a4, h0⟩ := band_t h0
-    obtain ⟨a5, a6⟩ := band_t h0
-    exact ⟨beqT a1, beqT a2, beqT a3, beqT a4, beqT a5,
-      beqT a6⟩
+    have h0 := (KC.Co2R3.Snd.bif_true ht).1 (beq_t e)
+    obtain ⟨a1, h0⟩ := KC.Benes.andB_true h0
+    obtain ⟨a2, h0⟩ := KC.Benes.andB_true h0
+    obtain ⟨a3, h0⟩ := KC.Benes.andB_true h0
+    obtain ⟨a4, h0⟩ := KC.Benes.andB_true h0
+    obtain ⟨a5, a6⟩ := KC.Benes.andB_true h0
+    exact ⟨Nat.eq_of_beq_eq_true a1, Nat.eq_of_beq_eq_true a2, Nat.eq_of_beq_eq_true a3, Nat.eq_of_beq_eq_true a4, Nat.eq_of_beq_eq_true a5,
+      Nat.eq_of_beq_eq_true a6⟩
   · unfold treeAt at ht
-    have h1 := (bif_t ht).2 (beqF e)
-    simp only [sB] at h1
-    obtain ⟨a1, h1⟩ := band_t h1
-    obtain ⟨a2, h1⟩ := band_t h1
-    obtain ⟨a3, h1⟩ := band_t h1
-    obtain ⟨a4, h1⟩ := band_t h1
-    obtain ⟨a5, a6⟩ := band_t h1
-    refine ⟨bltT a1, bltT a2, beqT a3, beqT a4, ?_, beqT a6⟩
-    have a5' := beqT a5
+    have h1 := (KC.Co2R3.Snd.bif_true ht).2 (nbeqF e)
+    simp only [PackFld.strictB_eqP] at h1
+    obtain ⟨a1, h1⟩ := KC.Benes.andB_true h1
+    obtain ⟨a2, h1⟩ := KC.Benes.andB_true h1
+    obtain ⟨a3, h1⟩ := KC.Benes.andB_true h1
+    obtain ⟨a4, h1⟩ := KC.Benes.andB_true h1
+    obtain ⟨a5, a6⟩ := KC.Benes.andB_true h1
+    refine ⟨lt_of_blt a1, lt_of_blt a2, Nat.eq_of_beq_eq_true a3, Nat.eq_of_beq_eq_true a4, ?_, Nat.eq_of_beq_eq_true a6⟩
+    have a5' := Nat.eq_of_beq_eq_true a5
     rw [a5']
     change Nat.add _ (Nat.shiftLeft _ (Nat.mul 2 _)) = _
-    rw [shl_eq]
+    rw [PF.shl_eq]
     rfl
   · unfold orderAt at ho
-    have h1 := (bif_t ho).2 (beqF e)
-    have h2 := (bif_t h1).1 (bltTr he)
-    rw [sB] at h2
+    have h1 := (KC.Co2R3.Snd.bif_true ho).2 (nbeqF e)
+    have h2 := (KC.Co2R3.Snd.bif_true h1).1 (blt_t he)
+    rw [PackFld.strictB_eqP] at h2
     exact h2
-  · exact (bif_t hc).1 (beqTr e)
+  · exact (KC.Co2R3.Snd.bif_true hc).1 (beq_t e)
 
 theorem nodes_of (hN : ∀ s < 315, sliceOK G R UL UW FK TC s = true) {k : Nat} (hk : k < CNT) :
     NodeAt G R UL UW FK k := by
   have hs := hN (k / 512) (by change k < 161280 at hk; omega)
   unfold sliceOK at hs
-  have := (allBlk_iff _ _ _).1 (band_t hs).1 (k % 512) (Nat.mod_lt _ (by norm_num))
+  have := (allBlk_iff _ _ _).1 (KC.Benes.andB_true hs).1 (k % 512) (Nat.mod_lt _ (by norm_num))
   rw [show Nat.mul (k / 512) 512 + k % 512 = k by
     change k / 512 * 512 + k % 512 = k; omega] at this
   exact nodeAt_of this
@@ -209,7 +177,7 @@ theorem counts_of (hN : ∀ s < 315, sliceOK G R UL UW FK TC s = true) {s : Nat}
     sumBlk (Nat.mul s 512) (tVal R) 512 = TC s := by
   have h := hN s hs
   unfold sliceOK at h
-  exact beqT (band_t h).2
+  exact Nat.eq_of_beq_eq_true (KC.Benes.andB_true h).2
 
 theorem sort_spec (hS : ∀ s < 64, sortSl R SR s = true) {i : Nat} (hi : i < CNT) :
     fld(srec SR i, nat_lit 54, M18) < CNT ∧
@@ -221,11 +189,11 @@ theorem sort_spec (hS : ∀ s < 64, sortSl R SR s = true) {i : Nat} (hi : i < CN
   rw [show Nat.mul (i / 2520) 2520 + i % 2520 = i by
     change i / 2520 * 2520 + i % 2520 = i; omega] at h
   unfold sortOK at h
-  rw [sB, sB] at h
-  obtain ⟨h1, h⟩ := band_t h
-  obtain ⟨h2, h3⟩ := band_t h
-  refine ⟨bltT h1, beqT h2, fun hi1 => ?_⟩
-  exact bltT ((bif_t h3).1 (bltTr hi1))
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
+  obtain ⟨h1, h⟩ := KC.Benes.andB_true h
+  obtain ⟨h2, h3⟩ := KC.Benes.andB_true h
+  refine ⟨lt_of_blt h1, Nat.eq_of_beq_eq_true h2, fun hi1 => ?_⟩
+  exact lt_of_blt ((KC.Co2R3.Snd.bif_true h3).1 (blt_t hi1))
 
 theorem sort_inj (hS : ∀ s < 64, sortSl R SR s = true) :
     ∀ a < CNT, ∀ b < CNT, tK (nrec R a) = tK (nrec R b) → a = b := by
@@ -299,8 +267,8 @@ theorem node_replay (hN : ∀ s < 315, sliceOK G R UL UW FK TC s = true)
     unfold LexLt
     by_cases e : parF (nrec R i) < parF (nrec R (i + 1))
     · exact Or.inl e
-    · obtain ⟨a, b⟩ := band_t ((bif_t this).2 (bltF e))
-      exact Or.inr ⟨beqT a, bltT b⟩
+    · obtain ⟨a, b⟩ := KC.Benes.andB_true ((KC.Co2R3.Snd.bif_true this).2 (blt_false e))
+      exact Or.inr ⟨Nat.eq_of_beq_eq_true a, lt_of_blt b⟩
   · obtain ⟨p1, p2, p3⟩ := pos_spec hN hh hj
     refine ⟨p1, p2, ?_⟩
     rcases p3 with e | e | ⟨e1, e2⟩

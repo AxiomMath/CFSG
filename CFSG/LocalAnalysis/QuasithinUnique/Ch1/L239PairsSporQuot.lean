@@ -48,7 +48,7 @@ theorem card_dvd_of_block {G : Type*} [Group G] [Finite G] {K B : Subgroup G} (h
   have : θB.ker.Normal := MonoidHom.normal_ker θB
   have hκle : θB.ker ≤ α.ker := by
     rw [hαk]
-    exact le_pCore_of_normal hκ2
+    exact J4Fam.le_pCore_two hκ2
   have hdvd : Nat.card θB.ker ∣ Nat.card α.ker := Subgroup.card_dvd_of_le hκle
   obtain ⟨d, hd⟩ := hdvd
   have h1 := Subgroup.card_ker_mul_card_range θB
@@ -82,10 +82,10 @@ theorem charTwo_noChi0_of_quotient {G : Type*} [Group G] [Finite G] {K : Subgrou
     have := congrArg (fun y : ↥φ.ker => ((y : ↥K) : ↥K)) hc
     simp only [OneMemClass.coe_one, SubgroupClass.coe_pow] at this
     simpa [pow_add, pow_mul] using this
-  have hQKle : QK ≤ CFSG.pCore 2 ↥K := le_pCore_of_normal hQK2
+  have hQKle : QK ≤ CFSG.pCore 2 ↥K := J4Fam.le_pCore_two hQK2
   have hQKim : QK.map φ = Q := Subgroup.map_comap_eq_self_of_surjective hφ Q
   refine ⟨?_, ?_⟩
-  · rw [charTwo_iff_internal]
+  · rw [F6.charTwo_iff_centralizer_le]
     intro x hx
     apply hQKle
     show φ x ∈ Q

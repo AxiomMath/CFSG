@@ -22,14 +22,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S265.SG
 
 open CFSG.Open CFSG.StandardType
 
-private theorem labelAll_torusLift_four {lab : GLALabel} {r : ℕ} (hr : 4 ≤ r)
-    (h : CFSG.StandardType.LargeEvenLabelAll lab fun R _ _ _ =>
-      CFSG.StandardType.GGTorusLift 3 r R) :
-    CFSG.StandardType.LargeEvenLabelAll lab fun R _ _ _ =>
-      CFSG.StandardType.GGTorusLift 3 4 R := fun Q hQ =>
-  largeEvenRawDatum_mono (fun _ _ _ _ hq => ⟨hq.1, ggTorusLift_mono Nat.prime_three hq.2 hr⟩)
-    (h Q hQ)
-
 
 theorem labelAll_torusLift_cls {lab : GLALabel} (hlab2 : GLAInLambda2 lab)
     (ht : (lab.tag = .A ∧ 3 ∣ 2 ^ lab.n - 1 ∧ 5 ≤ lab.rank) ∨

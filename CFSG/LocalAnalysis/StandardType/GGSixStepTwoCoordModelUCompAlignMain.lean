@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelUCompAlign
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -65,11 +68,6 @@ theorem lin_b_pow_on (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) (j : Fin 
     rw [pow_succ', lin_mul, mul_apply_eq_comp, ih, F.b_on j _ hv', ← mul_apply_eq_comp,
       ← lin_mul, ← pow_succ']
 
-theorem zmod_mul_right_cancel (hp : p.Prime) {a b k : ZMod p} (hk : k ≠ 0)
-    (hab : a * k = b * k) : a = b := by
-  have : Fact p.Prime := ⟨hp⟩
-  exact mul_right_cancel₀ hk hab
-
 theorem exists_negQ_mul_of_pieceIn (hA : MaxElemAb p A) (F : PieceFrame f n K h p A)
     (hFm : FrameMoves F) {β : Fin F.r → ZMod p} {x : ↥(unitarySU 2 f K n)}
     (hxβ : F.ι (ofAdd β) = x) {a : K[X]} (ha : a ∈ primaryFactors (Xe x)) (ha1 : a ≠ X - C 1)
@@ -103,7 +101,7 @@ theorem exists_negQ_mul_of_pieceIn (hA : MaxElemAb p A) (F : PieceFrame f n K h 
   have hadcd := dvd_cyclotomic_of_dvd hp (irreducible_of_mem_primaryFactors had)
     (monic_of_mem_primaryFactors had) (hdvdX _ had) had1
   have hpK : (p : K) ≠ 0 := by
-    rw [CFSG.RankThree.PartOne.OddIso.natCast_odd_eq_one (hp.odd_of_ne_two hp2)]
+    rw [cast_odd_eq_one (hp.odd_of_ne_two hp2)]
     exact one_ne_zero
   set P := a * dualPoly h.bar a with hP
   have hPW : ∀ j, PieceIn F x a j → ∀ u ∈ rng (F.y j), aeval (lin x) P u = 0 :=
@@ -166,7 +164,7 @@ theorem exists_negQ_mul_of_pieceIn (hA : MaxElemAb p A) (F : PieceFrame f n K h 
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have hpE : (p : AlgebraicClosure K) ≠ 0 := by
-    rw [CFSG.RankThree.PartOne.OddIso.natCast_odd_eq_one (hp.odd_of_ne_two hp2)]
+    rw [cast_odd_eq_one (hp.odd_of_ne_two hp2)]
     exact one_ne_zero
   obtain ⟨ζ, hζ⟩ := exists_isPrimitiveRoot hp hpE
   have hνp : ν ^ p = 1 := by
@@ -190,7 +188,7 @@ theorem exists_negQ_mul_of_pieceIn (hA : MaxElemAb p A) (F : PieceFrame f n K h 
     rcases h1 with h1 | h1
     · exact aeval_one_ne_zero_of_dvd hp hpK hacd h1
     · exact aeval_one_ne_zero_of_dvd hp hpK hadcd h1
-  set u₀ : (ZMod p)ˣ := -ZMod.unitOfCoprime (2 ^ f) (coprime_two_pow hp hp2 f) with hu₀
+  set u₀ : (ZMod p)ˣ := -ZMod.unitOfCoprime (2 ^ f) (gnrlq_coprime_two_pow hp hp2 f) with hu₀
   have hu₀v : (u₀ : ZMod p) = -((2 ^ f : ℕ) : ZMod p) := by simp [hu₀]
   refine ⟨u₀ ^ t, (negQ p (2 ^ f)).pow_mem (mem_negQ_of_eq hu₀v) t, ?_⟩
   rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val] at ht

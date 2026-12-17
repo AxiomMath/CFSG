@@ -15,6 +15,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalCount
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3HexRest
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3NFAxis
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrLevi
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -25,18 +28,6 @@ open CFSG.PreuniquenessRankFour.Helpers CFSG.RankThreeCoreUniqueness.Helpers
 open CFSG.HardMathSupport.Curtis.Coordinator CFSG.AGLEmbedding.ParabPrime
 open CFSG.LocalAnalysis.ComponentInitial LinearFlag
 
-
-theorem conj_mem_perfectJoin_of_mem_normalizer {Y : Type*} [Group Y] {J : Subgroup Y} {g : Y}
-    (hg : g ∈ Subgroup.normalizer (J : Set Y)) {x : Y} (hx : x ∈ perfectJoin J) :
-    g * x * g⁻¹ ∈ perfectJoin J := by
-  have hU : (perfectJoin J).map (MulAut.conj g).toMonoidHom ≤ J := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp (perfectJoin_le J hy)
-  have hUp : ⁅(perfectJoin J).map (MulAut.conj g).toMonoidHom,
-      (perfectJoin J).map (MulAut.conj g).toMonoidHom⁆ =
-      (perfectJoin J).map (MulAut.conj g).toMonoidHom := by
-    rw [← Subgroup.map_commutator, perfectJoin_perfect]
-  exact le_perfectJoin hU hUp ⟨x, hx, rfl⟩
 
 variable {G : Type} [Group G] [Finite G] {M H R : Subgroup G}
 
@@ -118,7 +109,7 @@ theorem D1CaseTwoData3.false_of_center_not_threeASix
     have hVL : V ≤ barM M L := hVJ.trans hJL
     have hxL : x ∈ barM M L := hVL hxV
     have hxs : ψ ⟨x, hxL⟩ ∈ scalars 3 K :=
-      (ψ_mem_scalars_iff ψ ⟨x, hxL⟩).mpr ((mem_center_iff_mem_centralizer _).mpr hxC)
+      (ψ_mem_scalars_iff ψ ⟨x, hxL⟩).mpr ((mem_center_subtype_iff _).mpr hxC)
     set V' : Subgroup (Matrix.SpecialLinearGroup (Fin 3) K) :=
       (V.subgroupOf (barM M L)).map ψ.toMonoidHom with hV'
     have hV'le : V' ≤ stabilizer (flagSpace 3 K d) := by
@@ -147,9 +138,9 @@ theorem D1CaseTwoData3.false_of_center_not_threeASix
   set mk := QuotientGroup.mk' (CFSG.pCore 2 ↥M) with hmkdef
   set tb := mk ⟨(t : G), htM⟩ with htb
   have htL' : tb ∈ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    mem_normalizer_barM htM hLt
+    TenThreeThree.mem_normalizer_barM htM hLt
   have htS' : tb ∈ Subgroup.normalizer (barM M S : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    mem_normalizer_barM htM hSt
+    TenThreeThree.mem_normalizer_barM htM hSt
   have htJ : tb ∈ Subgroup.normalizer (J : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
     Subgroup.mem_normalizer_fintype (blockPL_conj_mem h.asc81bHyp htL' htS')
   have hPM : (P : Subgroup G) ≤ M := hd.cfg.ext.sylow_le
@@ -160,7 +151,7 @@ theorem D1CaseTwoData3.false_of_center_not_threeASix
   have hM2 : IsTwoLocal M := hd.cfg.loc.isCoreMaxLocal.1.1
   have hPN : ∀ (g : G) (hg : g ∈ (P : Subgroup G)),
       mk ⟨g, hPM hg⟩ ∈ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    fun g hg => mem_normalizer_barM (hPM hg)
+    fun g hg => TenThreeThree.mem_normalizer_barM (hPM hg)
       (le_normalizer_of_isPGroup_three3 hrank3 h3σ hM2 hLc P.isPGroup hPM hg)
   have hζw := zeta_mem_zpowers_mk_axis hPM hPN hζA hζC hζ3 hζ1 hZ3 hwP hwo hwcP hΩP
   have hŵo : orderOf (mk ⟨w, hwM⟩) = 3 := by
@@ -257,7 +248,7 @@ theorem D1CaseTwoData3.false_of_center_not_threeASix
     have hvvm : (vm : G) = hh := hhv.symm
     refine ⟨?_, ?_⟩
     · have h1 : tb * (mk vm)⁻¹ * tb⁻¹ ∈ V :=
-        conj_mem_perfectJoin_of_mem_normalizer htJ (V.inv_mem hv)
+        ParabAutIrr.conj_mem_perfectJoin_of_mem_normalizer htJ (V.inv_mem hv)
       have h2 : mk vm * tb * (mk vm)⁻¹ * tb⁻¹ = mk vm * (tb * (mk vm)⁻¹ * tb⁻¹) := by group
       rw [h2]
       exact V.mul_mem hv h1

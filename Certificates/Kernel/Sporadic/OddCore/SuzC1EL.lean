@@ -34,6 +34,9 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import Mathlib.Tactic.IntervalCases
 import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -137,37 +140,18 @@ theorem pT0k {q : Nat} (hq : q < 64) : P t0Enum.tabs[q]! (SuzC1ET.T q) :=
 theorem pC0' {i : Nat} (hi : i < 16) : P c0Tabs[i]! (c0K i) := pC0 hi
 
 theorem pC0I {i : Nat} (hi : i < 16) : P c0Invs[i]! (c0IK i) := by
-  rw [show c0Invs[i]! = invTab 1782 c0Tabs[i]! from map_get _ (by rw [c0_size]; exact hi)]
-  have h := and2 (allN_spec kC0Inv i hi)
-  have h2 := and2 h.1
+  rw [show c0Invs[i]! = invTab 1782 c0Tabs[i]! from CFSG.getElem!_map_g _ (by rw [c0_size]; exact hi)]
+  have h := CFSG.and_of (allN_spec kC0Inv i hi)
+  have h2 := CFSG.and_of h.1
   exact (p_invR (pC0' hi) h2.1 h2.2).1
-
-theorem anyBelow_of {m : Nat} {f : Nat → Bool} {i : Nat} (hi : i < m) (h : f i = true) :
-    anyBelow m f = true := by
-  unfold anyBelow
-  rw [List.any_eq_true]
-  exact ⟨i, List.mem_range.2 hi, h⟩
-
-theorem anyBelow_arr {A : Array Tab} {f : Tab → Bool} {x : Tab} (hx : x ∈ A.toList)
-    (h : f x = true) : anyBelow A.size (fun j => f A[j]!) = true := by
-  obtain ⟨j, hj, e⟩ := List.getElem_of_mem hx
-  have hj' : j < A.size := by simpa using hj
-  refine anyBelow_of hj' ?_
-  rw [getElem!_pos A j hj']
-  simp only [Array.getElem_toList] at e
-  rw [e]
-  exact h
-
-theorem pg_unpack {X i : Nat} (hi : i < 1782) : (unpack 1782 11 X)[i]! = pgk X i :=
-  CFSG.KS.Raw.Orb.unpack_get hi
 
 theorem locCheck_true : locCheck = true := by
   unfold locCheck
   dsimp only
-  refine andT (allBelow_of fun i hi => ?_) (allBelow_of fun k hk => ?_)
-  · have h := and2 (allN_spec kC0Inv i hi)
+  refine Bool.and_intro (CFSG.KD.LQT.TA.allBelow_of fun i hi => ?_) (CFSG.KD.LQT.TA.allBelow_of fun k hk => ?_)
+  · have h := CFSG.and_of (allN_spec kC0Inv i hi)
     rw [sizeP (pC0I hi), beqP (pc' (pC0I hi) (pC0' hi)) pId']
-    exact andT (beq_self_eq_true _) h.2
+    exact Bool.and_intro (beq_self_eq_true _) h.2
   · have hP := pVk hk
     have h := kLoc hk
     unfold locK at h
@@ -178,17 +162,17 @@ theorem locCheck_true : locCheck = true := by
       simp only [hw, ↓reduceIte] at h
       simp only [CFSG.KS.Raw.Orb.strictB_eq, Bool.and_eq_true, Nat.blt_eq] at h
       obtain ⟨⟨⟨⟨⟨hinv, hxi⟩, hi16⟩, hq64⟩, hJ⟩, hE⟩ := h
-      have hinv' := and2 hinv
+      have hinv' := CFSG.and_of hinv
       have pXI : P (invTab 1782 v0Enum.tabs[k]!) (SuzC1EI (k + 1)) :=
         (p_invR hP hinv'.1 hinv'.2).1
       set i := Nat.mod (wg SuzC1EWM k) 16 with hi
       set q := Nat.div (wg SuzC1EWM k) 16 with hq
-      refine andT (andT (andT ?_ ?_) ?_) ?_
+      refine Bool.and_intro (Bool.and_intro (Bool.and_intro ?_ ?_) ?_) ?_
       · rw [sizeP pXI]
         exact beq_self_eq_true _
       · rw [beqP (pc' pXI hP) pId']
         exact hxi
-      · refine anyBelow_of hi16 ?_
+      · refine CFSG.KD.LQT.TA.anyBelow_of hi16 ?_
         have pY := pc' (pc' (pc' hP (pC0' hi16)) pXI) (pC0I hi16)
         unfold isJ
         rw [beqP (pc' pY pr1) (pc' pr1 pY), beqP (pc' pY prho) (pc' prho pY)]
@@ -203,7 +187,7 @@ theorem locCheck_true : locCheck = true := by
             exact Array.getElem_mem _
           · rw [beqP (pc' pE pE) pId']
             exact hEE.1
-        refine anyBelow_arr (f := fun e => !(comp 1782 e (conjTab 1782 v0Enum.tabs[k]!
+        refine CFSG.KD.LQT.TA.anyBelow_mem (f := fun e => !(comp 1782 e (conjTab 1782 v0Enum.tabs[k]!
           (invTab 1782 v0Enum.tabs[k]!) e) == comp 1782 (conjTab 1782 v0Enum.tabs[k]!
           (invTab 1782 v0Enum.tabs[k]!) e) e)) hmem ?_
         have pY : P (conjTab 1782 v0Enum.tabs[k]! (invTab 1782 v0Enum.tabs[k]!) t0Enum.tabs[q]!)
@@ -223,7 +207,7 @@ theorem locCheck_true : locCheck = true := by
       have hd : m / 16 < 64 := by omega
       have e : tcTabs[m]! = comp 1782 t0Enum.tabs[m / 16]! c0Tabs[m % 16]! := by
         unfold tcTabs
-        exact ofFn_get (fun m => comp 1782 t0Enum.tabs[m / 16]! c0Tabs[m % 16]!) hm
+        exact CFSG.KC.Co3Bfs.ofFn_get (fun m => comp 1782 t0Enum.tabs[m / 16]! c0Tabs[m % 16]!) hm
       rw [e, (pc' (pT0k hd) (pC0' hm16)).1, hP.1]
       exact congrArg (unpack 1782 11) (Nat.eq_of_beq_eq_true he)
 
@@ -232,11 +216,11 @@ theorem pre_eq {k v u y : Array Nat} {K V U Y : Nat} (hk : P k K) (hv : P v V) (
       preK K V U Y := by
   have hc := pc' hk hv
   unfold preK allBelow
-  refine all_congr' fun i hi => ?_
+  refine CFSG.all_congr_mem fun i hi => ?_
   have hi' : i < 1782 := by have := List.mem_range.1 hi; omega
   have hU := pg_lt hu.2 hi'
   have hC := pg_lt hc.2 hi'
-  rw [hc.1, hu.1, hy.1, pg_unpack hi', pg_unpack hU, pg_unpack hi', pg_unpack hC,
+  rw [hc.1, hu.1, hy.1, S2307.upk_get hi', S2307.upk_get hU, S2307.upk_get hi', S2307.upk_get hC,
     CFSG.KS.PF.pg_pcomp (by norm_num) hU, CFSG.KS.PF.pg_pcomp (by norm_num) hi']
 
 theorem conjEq_eq {k v u y : Array Nat} {K V U Y : Nat} (hk : P k K) (hv : P v V) (hu : P u U)
@@ -276,7 +260,7 @@ theorem rhoCond_eq {u : Array Nat} {U : Nat} (hu : P u U) :
 theorem rhoCheck_true : rhoCheck = true := by
   unfold rhoCheck
   dsimp only
-  refine allBelow_of fun i hi => ?_
+  refine CFSG.KD.LQT.TA.allBelow_of fun i hi => ?_
   have hU := pC0' hi
   have hL := pc' pw0 hU
   have h := allN_spec kRhoI i hi
@@ -295,8 +279,8 @@ theorem rhoCheck_true : rhoCheck = true := by
       · rw [hr] at h
         exact absurd h (by decide)
       · exact h
-    have hs2 := and2 h2
-    refine allBelow_of fun s hs => ?_
+    have hs2 := CFSG.and_of h2
+    refine CFSG.KD.LQT.TA.allBelow_of fun s hs => ?_
     have hsk : rhoHK i s = true := by
       interval_cases s
       · exact hs2.1
@@ -306,9 +290,9 @@ theorem rhoCheck_true : rhoCheck = true := by
     obtain ⟨hj, hkw⟩ := hsk
     set j := wg SuzC1EWR (2 * i + s)
     have hK : P kTabs[j]! (kK j) := by
-      rw [show kTabs[j]! = kTab j from ofFn_get _ hj]
+      rw [show kTabs[j]! = kTab j from CFSG.KC.Co3Bfs.ofFn_get _ hj]
       exact pK j
-    refine anyBelow_of hj (andT ?_ (allBelow_of fun m hm => ?_))
+    refine CFSG.KD.LQT.TA.anyBelow_of hj (Bool.and_intro ?_ (CFSG.KD.LQT.TA.allBelow_of fun m hm => ?_))
     · have hW : P (if s = 0 then c0Tabs[i]! else comp 1782 w0T c0Tabs[i]!)
           (Bool.rec (motive := fun _ => Nat) (pc W0 (c0K i)) (c0K i) (Nat.beq s 0)) := by
         interval_cases s

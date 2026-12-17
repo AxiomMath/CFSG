@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Components
 public import Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -20,29 +22,6 @@ theorem not_isPGroup_quotient_center {Q : Type*} [Group Q] [Finite Q] {p : ℕ} 
     · exact absurd h hP.bot_lt_center.ne'
     · exact h
   exact hab ((mem_center_iff.mp (hcen ▸ mem_top a) b).symm)
-
-theorem exists_mul_of_mem_sup {A : Type*} [Group A] {J₁ J₂ : Subgroup A}
-    (hcomm : ∀ a ∈ J₁, ∀ b ∈ J₂, a * b = b * a) {x : A} (hx : x ∈ J₁ ⊔ J₂) :
-    ∃ a ∈ J₁, ∃ b ∈ J₂, a * b = x := by
-  let K : Subgroup A :=
-    { carrier := {x | ∃ a ∈ J₁, ∃ b ∈ J₂, a * b = x}
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-        have h := hcomm a' ha' b hb
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [h]
-          _ = a * b * (a' * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        rw [mul_inv_rev]
-        exact hcomm a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb) }
-  have hle : J₁ ⊔ J₂ ≤ K :=
-    sup_le (fun a ha => ⟨a, ha, 1, one_mem _, mul_one a⟩)
-      (fun b hb => ⟨1, one_mem _, b, hb, one_mul b⟩)
-  exact hle hx
 
 theorem central_of_prod_mem {A : Type*} [Group A] [Finite A] {p : ℕ} (hp : p.Prime)
     {J₁ J₂ P : Subgroup A} (hJ₁ : IsQuasisimple ↥J₁)
@@ -198,7 +177,7 @@ theorem swap_false {A : Type} [Group A] [Finite A] {p : ℕ} (hp : p.Prime) (hp2
     exact hδP _ (hz21 g hg) y hy
   have hcentral : ∀ x ∈ X ⊓ (J₁ ⊔ J₂), ∀ j ∈ J₁ ⊔ J₂, j * x = x * j := by
     intro x hx j hj
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm (mem_inf.mp hx).2
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcomm (mem_inf.mp hx).2
     have hab : a * b ∈ X ⊓ (J₁ ⊔ J₂) := hx
     have hba : b * a ∈ X ⊓ (J₁ ⊔ J₂) := by
       rw [← hcomm a ha b hb]
@@ -233,7 +212,7 @@ theorem swap_false {A : Type} [Group A] [Finite A] {p : ℕ} (hp : p.Prime) (hp2
   have hxδ : ∀ x ∈ X, ∀ a ∈ J₁, x * (a * (z * a * z⁻¹)) = (a * (z * a * z⁻¹)) * x := by
     intro x hx a ha
     have hδJ : a * (z * a * z⁻¹) ∈ J₁ ⊔ J₂ :=
-      mul_mem (mem_sup_left ha) (mem_sup_right (hz12 a ha))
+      mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (hz12 a ha))
     have h1 : x * (a * (z * a * z⁻¹)) * x⁻¹ * (a * (z * a * z⁻¹))⁻¹ ∈ X ⊓ (J₁ ⊔ J₂) := by
       refine mem_inf.mpr ⟨?_, ?_⟩
       · have h2 := (mem_normalizer_iff.mp (hinv _ (hδz a ha)) x⁻¹).mp (inv_mem hx)

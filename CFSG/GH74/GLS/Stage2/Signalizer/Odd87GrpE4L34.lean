@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Defs
 import CFSG.GH74.Orders.LieType
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public section
 
@@ -133,39 +134,6 @@ theorem pPrimeCore_eq_bot_of_l34 {J : Type} [Group J] [Finite J] (hJ : IsQuasisi
 end L34
 
 section PGL34
-
-theorem card_pgl_three_of_card_four {F : Type} [Field F] [Finite F] (hF : Nat.card F = 4) :
-    Nat.card (Matrix.ProjGenLinGroup (Fin 3) F) = 60480 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hq : Fintype.card F = 4 := by rw [← Nat.card_eq_fintype_card]; exact hF
-  have hGL : Nat.card (Matrix.GeneralLinearGroup (Fin 3) F) = 181440 := by
-    rw [Matrix.card_GL_field, hq]
-    decide
-  have hinj : Function.Injective
-      (Matrix.GeneralLinearGroup.scalar (Fin 3) : Fˣ → Matrix.GeneralLinearGroup (Fin 3) F) := by
-    intro x y hxy
-    apply Units.ext
-    have h := congrArg (fun A : Matrix.GeneralLinearGroup (Fin 3) F =>
-      ((A : Matrix (Fin 3) (Fin 3) F) 0 0)) hxy
-    simpa [Matrix.GeneralLinearGroup.scalar] using h
-  have hcenter : Nat.card (Subgroup.center (Matrix.GeneralLinearGroup (Fin 3) F)) = 3 := by
-    rw [Matrix.GeneralLinearGroup.center_eq_range_scalar,
-      ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_units, hF]
-  let mkPGL : Matrix.GeneralLinearGroup (Fin 3) F →* Matrix.ProjGenLinGroup (Fin 3) F :=
-    Matrix.ProjGenLinGroup.mk
-  have hrange : mkPGL.range = ⊤ :=
-    MonoidHom.range_eq_top.mpr Matrix.ProjGenLinGroup.mk_surjective
-  have hindex : (Subgroup.center (Matrix.GeneralLinearGroup (Fin 3) F)).index =
-      Nat.card (Matrix.ProjGenLinGroup (Fin 3) F) := by
-    calc
-      (Subgroup.center (Matrix.GeneralLinearGroup (Fin 3) F)).index = mkPGL.ker.index := by
-        rw [Matrix.ProjGenLinGroup.ker_mk]
-      _ = Nat.card mkPGL.range := Subgroup.index_ker mkPGL
-      _ = Nat.card (Matrix.ProjGenLinGroup (Fin 3) F) := by rw [hrange]; simp
-  have hmul := (Subgroup.center (Matrix.GeneralLinearGroup (Fin 3) F)).index_mul_card
-  rw [hindex, hcenter, hGL] at hmul
-  omega
 
 theorem card_pgl3_four_eq {M L : Type} [Group M] [Group L] [Finite M] [Finite L] (hM : IsPGL3Four M)
     (hL : LieModel L .PSL 3 2 2) : Nat.card M = 3 * Nat.card L := by

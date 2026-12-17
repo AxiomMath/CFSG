@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.UnitaryFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -166,7 +168,7 @@ theorem kFactUnitarySylowCenterTorus : KFactUnitarySylowCenterTorus := by
   obtain ⟨-, hf, -, K, _, _, J, hJ, hK, hfix, ⟨e⟩⟩ :=
     UnitaryModel.exists_equiv_psu (UnitaryModel.statedClassicalModel hd h)
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e U S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e U S
   have hU : (U : Subgroup L).map e'.toMonoidHom = rootGroup J hJ := he'.trans hS
   have hN : (Subgroup.normalizer ((U : Subgroup L) : Set L)).map e'.toMonoidHom =
       Subgroup.normalizer (rootGroup J hJ : Set _) := by
@@ -180,12 +182,12 @@ theorem kFactUnitarySylowCenterTorus : KFactUnitarySylowCenterTorus := by
         exact ⟨c, by simp⟩
       · rintro ⟨c, hc⟩
         exact ⟨c, by simp [hc]⟩
-    rw [h1, hrange, Subgroup.mem_inf, Subgroup.mem_inf, ← hU, UnitaryModel.mem_map_iff,
-      UnitaryModel.mem_centralizer_map_iff]
+    rw [h1, hrange, Subgroup.mem_inf, Subgroup.mem_inf, ← hU, mem_map_equiv_iff,
+      ReeModel.mem_centralizer_map_iff]
   · obtain ⟨g, hg, hgψ⟩ := htor μ
     refine ⟨e'.symm g, ?_, fun a => ?_⟩
     · rw [← hN] at hg
-      exact (UnitaryModel.mem_map_iff e' _ _).1 (by simpa using hg)
+      exact (mem_map_equiv_iff e' _ _).1 (by simpa using hg)
     · have := congrArg e'.symm (hgψ a)
       simpa using this
 

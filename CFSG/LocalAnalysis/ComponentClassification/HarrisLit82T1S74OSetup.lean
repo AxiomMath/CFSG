@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74GBasic
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73B
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74FDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -53,7 +56,7 @@ abbrev D : Subgroup G := S.H ⊓ centralizer ({S.t} : Set G)
 
 theorem odd_card : Odd (Nat.card S.K) := S.hK ▸ (S.hp.odd_of_ne_two S.hp2).pow
 
-theorem two_ne_zero : (2 : S.K) ≠ 0 := two_ne_zero_spin S.hp S.hp2 S.hK
+theorem two_ne_zero : (2 : S.K) ≠ 0 := two_ne_zero_of_card_eq S.hp S.hp2 S.hK
 
 theorem mem_L (x : S.X) : S.φ x ∈ S.L := S.hrange ▸ ⟨x, rfl⟩
 
@@ -130,7 +133,7 @@ theorem exists_conj_t {h : G} (hh : h ∈ S.H) : ∃ l ∈ S.L, h * S.t * h⁻¹
     have h2 := S.two_ne_zero
     have : Invertible (2 : S.K) := invertibleOfNonzero h2
     rw [center_spinGroup_quadOdd h2 (le_refl 3)] at hyc
-    rcases (eq_one_or_eq_of_mem_zpowers_of_mul_self (spinZ_facts S.hp S.hp2 S.hK).1 hyc) with
+    rcases (mem_zpowers_involution (spinZ_facts S.hp S.hp2 S.hK).1 hyc) with
       rfl | rfl
     · rw [orderOf_one] at hy2
       exact absurd hy2 (by norm_num)
@@ -180,7 +183,7 @@ theorem exists_swap : ∃ n : G, n * S.t * n⁻¹ = S.z ∧ n * S.z * n⁻¹ = S
     have h2 := S.two_ne_zero
     have : Invertible (2 : S.K) := invertibleOfNonzero h2
     rw [center_spinGroup_quadOdd h2 (le_refl 3)] at hyc
-    rcases (eq_one_or_eq_of_mem_zpowers_of_mul_self (spinZ_facts S.hp S.hp2 S.hK).1 hyc) with
+    rcases (mem_zpowers_involution (spinZ_facts S.hp S.hp2 S.hK).1 hyc) with
       rfl | rfl
     · rw [orderOf_one] at hy2
       exact absurd hy2 (by norm_num)

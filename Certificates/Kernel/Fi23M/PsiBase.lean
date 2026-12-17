@@ -4,7 +4,6 @@ module
 public import Certificates.Kernel.Fi23M.Stab
 public import CFSG.Sporadic.Fi23.SimpleBase
 public import CFSG.Sporadic.Bridge.Common
-public import CFSG.Sporadic.Presentation.Fi23
 public import Certificates.Data.CFSGNative.Bridge.Fi23GPL
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import CFSG.Sporadic.Fi23.SetupBase
@@ -13,10 +12,10 @@ import Mathlib
 public import CFSG.Blueprint.MatrixSeedIdentification
 public import CFSG.F3.SepSpec
 public import CFSG.Perm.ChainSpec
-public import CFSG.Sporadic.Fi23.CertificateBase
 public import CFSG.Sporadic.Fi23.SlpSpec
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.Sporadic.Th.OrbitSpec
+public meta import Certificates.Data.CFSGNative.Fi23.Certificate
 
 public section
 
@@ -32,10 +31,6 @@ open CFSG.Sporadic.Fi23.Native (dWord)
 abbrev M253 :=Matrix (Fin 253) (Fin 253) (ZMod 3)
 
 abbrev PG := PresentedGroup P23.relatorSet
-
-theorem sq_rel : ∀ k < 10, [(k, true), (k, true)] ∈ rels () := by decide +kernel
-
-theorem rels_lt : ∀ w ∈ rels (), ∀ l ∈ w, l.1 < 10 := by decide +kernel
 
 section
 

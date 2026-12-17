@@ -14,7 +14,7 @@ open scoped Pointwise
 
 theorem map_conj_M23g {c : S24} (hc : c ∈ M24g) (a : Fin 24) :
     (M23g a).map (MulAut.conj c).toMonoidHom = M23g (c a) := by
-  rw [M23g, map_conj_inf_stabilizer, map_conj_M24g hc, Equiv.Perm.smul_def]
+  rw [M23g, map_conj_inf_stabilizer, H13.AS91.ResM24T.map_conj_M24g hc, Equiv.Perm.smul_def]
   rfl
 
 theorem map_conj_MY {c : S24} (hc : c ∈ M24g) (a : Fin 24) {α : Type*} [MulAction S24 α]

@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7ASectB
 public import CFSG.ClassicalInvolution.Asc77.AscT7AFinal2
 public import CFSG.ClassicalInvolution.Asc77.WP3LayerSec
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -136,7 +139,7 @@ theorem tqMembers_subset_dstarComp (hMF : DStarConnectedTwin p f)
       (by omega) hTz
   have hcent : Subgroup.centralizer ((A : Subgroup G) : Set G) =
       Subgroup.centralizer ({c} : Set G) := by
-    rw [hAdef, CFSG.ClassicalInvolution.Balance.Bootstrap.centralizer_zpowers_eq_singleton']
+    rw [hAdef, centralizer_zpowers']
   have hTCA : T ≤ Subgroup.centralizer ((A : Subgroup G) : Set G) := by rw [hcent]; exact hTc
   have hTNKA : T ≤ Subgroup.normalizer ((secMember A K : Subgroup G) : Set G) := fun x hx =>
     mem_normalizer_iff_conjSub_eq.mpr (conjSub_secMember_of_normalizer (hTCA hx) (hTNK hx))

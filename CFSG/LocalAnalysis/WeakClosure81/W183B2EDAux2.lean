@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W183B2EDAux1
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 

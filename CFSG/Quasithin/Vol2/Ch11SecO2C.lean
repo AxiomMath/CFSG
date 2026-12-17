@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch11SecO2B
 public import CFSG.Quasithin.Vol2.Ch11SecAKA15
 public import CFSG.Quasithin.Vol2.Ch11SecO1D
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aS4F
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -23,13 +27,6 @@ namespace O2
 
 variable {G : Type} [Group G]
 
-theorem commutator_le_of_le_normalizer {V Y : Subgroup G}
-    (hY : Y ≤ Subgroup.normalizer (V : Set G)) : ⁅V, Y⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro v hv y hy
-  rw [commutatorElement_eq_inv (hY hy) ⟨v, hv⟩]
-  exact V.inv_mem (Subtype.mem _)
-
 end O2
 
 open O2 in
@@ -48,7 +45,7 @@ theorem factSp4CartanFree_holds : FactSp4CartanFree := by
     rw [hDx]
     exact ⟨_, ⟨_, rfl⟩, rfl⟩
   obtain ⟨y, hy, hyV, hyeq⟩ := SecA.mem_autOn_iff.mp hmem
-  refine le_antisymm (commutator_le_of_le_normalizer hXV) (le_commutator_of_fix hy hyV ?_)
+  refine le_antisymm (commutator_le_left_of_le_normalizer hXV) (le_commutator_of_fix hy hyV ?_)
   intro v hv
   rw [← hyeq] at hv
   have h1 := congrArg f hv
@@ -62,10 +59,10 @@ theorem factSp4CartanFree_holds : FactSp4CartanFree := by
   have h0 : mat 2 K (g * x)⁻¹ *ᵥ f v = 0 := by
     funext k
     rcases k with i | i <;> fin_cases i
-    · exact SecO1.eq_zero_of_mul_eq hc' (by simpa [mulVec_diagonal] using congrFun h2 (.inl 0))
-    · exact SecO1.eq_zero_of_mul_eq hc' (by simpa [mulVec_diagonal] using congrFun h2 (.inl 1))
-    · exact SecO1.eq_zero_of_mul_eq hc'' (by simpa [mulVec_diagonal] using congrFun h2 (.inr 0))
-    · exact SecO1.eq_zero_of_mul_eq hc'' (by simpa [mulVec_diagonal] using congrFun h2 (.inr 1))
+    · exact LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hc' (by simpa [mulVec_diagonal] using congrFun h2 (.inl 0))
+    · exact LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hc' (by simpa [mulVec_diagonal] using congrFun h2 (.inl 1))
+    · exact LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hc'' (by simpa [mulVec_diagonal] using congrFun h2 (.inr 0))
+    · exact LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hc'' (by simpa [mulVec_diagonal] using congrFun h2 (.inr 1))
   have h3 : f v = f 1 := by
     rw [← mat_mulVec_inv (g * x) (f v), h0, Matrix.mulVec_zero, hf.map_one]
   exact SecO1.IsCoord.injective_of_bot hf h3
@@ -86,7 +83,7 @@ theorem factSp4VL2_holds : FactSp4VL2 := by
     rw [SecA.autOn_lOf hS.le_normalizer (SecA.IsVi.le_fsuV hV₂), hV₂g V₂ hV₂, KA.gamma2_eq hf g]
     exact ⟨_, spLevi_mem_perfectCore hK4 1 A, rfl⟩
   obtain ⟨l, hl, hlV, hleq⟩ := SecA.mem_autOn_iff.mp hmem
-  refine le_antisymm (commutator_le_of_le_normalizer hL₂V) (le_commutator_of_fix hl hlV ?_)
+  refine le_antisymm (commutator_le_left_of_le_normalizer hL₂V) (le_commutator_of_fix hl hlV ?_)
   intro v hv
   rw [← hleq] at hv
   have h1 := congrArg (fun w => mat 2 K g⁻¹ *ᵥ f w) hv
@@ -98,16 +95,16 @@ theorem factSp4VL2_holds : FactSp4VL2 := by
   have h0 : mat 2 K g⁻¹ *ᵥ f v = 0 := by
     funext k
     rcases k with i | i <;> fin_cases i
-    · refine SecO1.eq_zero_of_mul_eq hc' ?_
+    · refine LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hc' ?_
       simpa [A, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two,
         Matrix.adjugate_fin_two] using congrFun h1 (.inl 0)
-    · refine SecO1.eq_zero_of_mul_eq hc'' ?_
+    · refine LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hc'' ?_
       simpa [A, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two,
         Matrix.adjugate_fin_two] using congrFun h1 (.inl 1)
-    · refine SecO1.eq_zero_of_mul_eq hc'' ?_
+    · refine LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hc'' ?_
       simpa [A, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two,
         Matrix.adjugate_fin_two] using congrFun h1 (.inr 0)
-    · refine SecO1.eq_zero_of_mul_eq hc' ?_
+    · refine LocalAnalysis.EvenBN.Sp4.ProductModel.eq_zero_of_mul_eq_self_of_ne_one hc' ?_
       simpa [A, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Fin.sum_univ_two,
         Matrix.adjugate_fin_two] using congrFun h1 (.inr 1)
   have h3 : f v = f 1 := by

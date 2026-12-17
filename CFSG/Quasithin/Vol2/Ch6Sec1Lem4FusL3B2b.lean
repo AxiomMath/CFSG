@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3B1
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3B2a
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3Lev
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4V1
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,31 +51,6 @@ private theorem conj_mem_leviOfL3_L3B2b {G : Type*} [Group G] (N : Subgroup G) (
     exact Subgroup.commutator_mono hmap hmap
   exact key (Subgroup.mem_map_of_mem (MulAut.conj c).toMonoidHom hx)
 
-private theorem isPGroup_subgroupOf_L3B2b {G : Type*} [Group G] {p : ℕ} {S K : Subgroup G}
-    (hS : IsPGroup p ↥S) : IsPGroup p ↥(S.subgroupOf K) := by
-  intro x
-  obtain ⟨n, hn⟩ := hS ⟨((x : ↥K) : G), Subgroup.mem_subgroupOf.mp x.2⟩
-  refine ⟨n, Subtype.ext (Subtype.ext ?_)⟩
-  have h := congrArg Subtype.val hn
-  simpa using h
-
-private theorem isPGroup_map_L3B2b {G G' : Type*} [Group G] [Group G'] {p : ℕ} (f : G →* G')
-    {H : Subgroup G} (hH : IsPGroup p ↥H) : IsPGroup p ↥(H.map f) := by
-  intro d
-  obtain ⟨x, hx, hxd⟩ := Subgroup.mem_map.mp d.2
-  obtain ⟨n, hn⟩ := hH ⟨x, hx⟩
-  refine ⟨n, Subtype.ext ?_⟩
-  have hx1 : x ^ p ^ n = 1 := by
-    have h := congrArg Subtype.val hn
-    simpa using h
-  simp only [Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← hxd, ← map_pow, hx1, map_one]
-
-private theorem relIndex_map_range_L3B2b {G G' : Type*} [Group G] [Group G'] (f : G →* G')
-    (H : Subgroup G) (hker : f.ker ≤ H) : (H.map f).relIndex f.range = H.index := by
-  rw [MonoidHom.range_eq_map, Subgroup.relIndex_map_map, sup_eq_left.mpr hker, top_sup_eq,
-    Subgroup.relIndex_top_right]
-
 private theorem map_conj_zpowers_L3B2b {G G' : Type*} [Group G] [Group G'] {M : Subgroup G}
     (σ : ↥M →* G') {y : G} (hy : y ∈ M) (g : ↥M)
     (hg : (g : G) * y * (g : G)⁻¹ ∈ Subgroup.zpowers y) :
@@ -104,7 +83,7 @@ private theorem not_two_dvd_index_levi_L3B2b {G : Type} [Group G] [Finite G] {N 
     exact conj_mem_leviOfL3_L3B2b N z c x hc hx
   have hKcN : ((leviOfL3 N z).subgroupOf C).Normal :=
     (Subgroup.normal_subgroupOf_iff hKC).mpr (fun h k hh hk => hKnorm k hk h hh)
-  have hSc2 : IsPGroup 2 ↥(S.subgroupOf C) := isPGroup_subgroupOf_L3B2b hS.2.1
+  have hSc2 : IsPGroup 2 ↥(S.subgroupOf C) := EvenSmallLie.UnitarySix.LemmaQ.isPGroup_subgroupOf hS.2.1
   have hSC_idx : ¬ 2 ∣ (S.subgroupOf C).index := by
     have h1 : S.relIndex C * C.relIndex N = S.relIndex N :=
       Subgroup.relIndex_mul_relIndex S C N hSC hCN
@@ -212,9 +191,9 @@ theorem false_of_L3FusFacts_five {G : Type} [Group G] [Finite G] {N : Subgroup G
   have hDrel : ((S.subgroupOf (leviOfL3 N z)).map f).relIndex (pGammaL2PSLRange F) =
       (S.subgroupOf (leviOfL3 N z)).index := by
     rw [← hfP]
-    exact relIndex_map_range_L3B2b f _ hker
+    exact relIndex_map_eq_index f _ hker
   have hDs : IsSylowTwoOf ((S.subgroupOf (leviOfL3 N z)).map f) (pGammaL2PSLRange F) := by
-    refine ⟨hDle, isPGroup_map_L3B2b f (isPGroup_subgroupOf_L3B2b hS.2.1), ?_⟩
+    refine ⟨hDle, isPGroup_map_L3B2b f (EvenSmallLie.UnitarySix.LemmaQ.isPGroup_subgroupOf hS.2.1), ?_⟩
     show ¬ 2 ∣ (((S.subgroupOf (leviOfL3 N z)).map f).relIndex (pGammaL2PSLRange F))
     rw [hDrel]
     exact hKidx

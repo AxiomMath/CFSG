@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.GoldschmidtLem1227EqOrb
 public import CFSG.Quasithin.Vol2.GoldschmidtEnd1222Basic
 public import CFSG.Quasithin.Vol2.Ch12Sec2GlueHatA6
 public import CFSG.Quasithin.Background.A4Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -91,19 +94,6 @@ section Comm
 
 variable {G : Type} [Group G] {V : Subgroup G} [IsMulCommutative ↥V]
 
-omit [IsMulCommutative ↥V] in
-theorem conj_mem_centralizer {g : G} (hg : g ∈ Subgroup.normalizer (V : Set G)) {o : G}
-    (ho : o ∈ Subgroup.centralizer (V : Set G)) :
-    g * o * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro v hv
-  have hv' : g⁻¹ * v * g ∈ V := by
-    simpa using (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) v).1 hv
-  have h := Subgroup.mem_centralizer_iff.1 ho _ hv'
-  calc v * (g * o * g⁻¹) = g * ((g⁻¹ * v * g) * o) * g⁻¹ := by group
-    _ = g * (o * (g⁻¹ * v * g)) * g⁻¹ := by rw [h]
-    _ = g * o * g⁻¹ * v := by group
-
 @[expose] noncomputable def commHom (c : G) (hc : c ∈ Subgroup.normalizer (V : Set G)) :
     ↥V →* ↥V :=
   End1222.moveHom (conjAct V ⟨c, hc⟩)
@@ -156,7 +146,7 @@ omit [IsMulCommutative ↥V] in
 theorem card_mod_three_of_zinv {U : Subgroup G} {z : G} (hUz : ∀ u ∈ U, z * u * z⁻¹ ∈ U)
     (hUV : U ≤ V) (hz3 : z ^ 3 ∈ Subgroup.centralizer (V : Set G))
     (hfpf : ∀ v ∈ V, z * v * z⁻¹ = v → v = 1) : Nat.card U % 3 = 1 := by
-  have hzN : z ∈ Subgroup.normalizer (U : Set G) := mem_normalizer_of_conj_mem hUz
+  have hzN : z ∈ Subgroup.normalizer (U : Set G) := mem_normalizer_of_forall hUz
   refine CFSG.Quasithin.H13.card_mod_three_of_fpf (U.normalizerMonoidHom ⟨z, hzN⟩) ?_ ?_
   · rw [← map_pow]
     refine MulEquiv.ext fun w => Subtype.ext ?_
@@ -223,7 +213,7 @@ theorem fpf : ∀ v ∈ V, z * v * z⁻¹ = v → v = 1 := by
     rw [mul_inv_eq_iff_eq_mul] at h2
     exact h2
   have hKJ : K ≤ Subgroup.normalizer (J : Set G) := fun k hk =>
-    mem_normalizer_of_conj_mem (hJK k hk)
+    mem_normalizer_of_forall (hJK k hk)
   rcases hs.irr.2 J inf_le_left hKJ with h | h
   · intro v hv hvz
     have hvJ : v ∈ J := Subgroup.mem_inf.2 ⟨hv, by
@@ -311,7 +301,7 @@ theorem relIndex_le : (K ⊓ Subgroup.normalizer (Wc c hs.hc : Set G)).relIndex 
       have hu := hUz _ hy
       set o' := k⁻¹ * (z * k * z⁻¹ * k⁻¹) * k with ho'
       have ho'C : o' ∈ Subgroup.centralizer (V : Set G) := by
-        have := conj_mem_centralizer (V := V) (g := k⁻¹) (Subgroup.inv_mem _ hkV)
+        have := HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (U := V) (g := k⁻¹) (Subgroup.inv_mem _ hkV)
           (hs.zcomm k hk)
         simpa [ho', mul_assoc] using this
       have hyV : z * (k⁻¹ * y * k) * z⁻¹ ∈ V :=
@@ -387,7 +377,7 @@ theorem mem_pCoreOf_of_kerIn (hKH : K ≤ H) (hHK : H ≤ Subgroup.normalizer (K
     rw [hcop] at this
     exact Nat.dvd_one.1 this
   have hx1 := orderOf_eq_one_iff.1 hord
-  exact (mem_pCore_iff_coe ⟨n, hnK⟩).1 ((QuotientGroup.eq_one_iff _).1 hx1)
+  exact (szN4_mem_pCore_iff ⟨n, hnK⟩).1 ((QuotientGroup.eq_one_iff _).1 hx1)
 
 theorem conj_eq_of_unique_central_involution {Γ : Type*} [Group Γ] {S : Subgroup Γ} {d : Γ}
     (hdS : d ∈ Subgroup.normalizer (S : Set Γ)) {c : Γ} (hc : c ∈ S) (hc1 : c ≠ 1)
@@ -424,7 +414,7 @@ theorem not_isDiagramNontrivial_of_hat [IsMulCommutative ↥V] (hKH : K ≤ H)
     ¬ E2.IsDiagramNontrivial (E2.star M₀ H T) (E2.star M₀ H K) (E2.star M₀ H (T ⊓ K)) := by
   have hO : pCoreOf 2 K ≤ Subgroup.centralizer (V : Set G) := hcent ▸ inf_le_right
   have hOker : pCoreOf 2 K ≤ kerIn M₀ H :=
-    (pCoreOf_le_pCoreOf_of_normal hKH hHK).trans hmin.pCoreOf_le_kerIn
+    (S1549D.pCoreOf_le_pCoreOf_of_normalizes hKH hHK).trans hmin.pCoreOf_le_kerIn
   have hT2 : IsPGroup 2 ↥T := hmin.isSylow.2.1
   have hTH : T ≤ H := hmin.isSylow.1
   have hZne : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) ≠ ⊥ := by
@@ -438,7 +428,7 @@ theorem not_isDiagramNontrivial_of_hat [IsMulCommutative ↥V] (hKH : K ≤ H)
     intro k hk
     have h1 := Subgroup.mem_center_iff.1 hzbc (QuotientGroup.mk ⟨k, hk⟩)
     have h2 := (mk_comm_iff (CFSG.pCore 2 ↥K) z ⟨k, hk⟩).1 h1.symm
-    exact hO ((mem_pCore_iff_coe (z * ⟨k, hk⟩ * z⁻¹ * ⟨k, hk⟩⁻¹)).1 h2)
+    exact hO ((szN4_mem_pCore_iff (z * ⟨k, hk⟩ * z⁻¹ * ⟨k, hk⟩⁻¹)).1 h2)
   have hz3 : (z : G) ^ 3 ∈ Subgroup.centralizer (V : Set G) := by
     have h3 : (QuotientGroup.mk z : ↥K ⧸ CFSG.pCore 2 ↥K) ^ 3 = 1 := by
       have := pow_card_eq_one' (G := ↥(Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K)))
@@ -446,16 +436,16 @@ theorem not_isDiagramNontrivial_of_hat [IsMulCommutative ↥V] (hKH : K ≤ H)
       rw [hZ] at this
       exact congrArg Subtype.val this
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff] at h3
-    exact hO ((mem_pCore_iff_coe (z ^ 3)).1 h3)
+    exact hO ((szN4_mem_pCore_iff (z ^ 3)).1 h3)
   have hz_not : (z : G) ∉ Subgroup.centralizer (V : Set G) := by
     intro hzC
     apply hz1
-    rw [QuotientGroup.eq_one_iff, mem_pCore_iff_coe, ← hcent]
+    rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff, ← hcent]
     exact Subgroup.mem_inf.2 ⟨z.2, hzC⟩
   obtain ⟨-, hSyl⟩ := isSylowTwoOf_star hKH hHK hmin
   obtain ⟨e⟩ := hiso
   have hS' : IsSylowTwoOf ((E2.star M₀ H (T ⊓ K)).subgroupOf (E2.star M₀ H K)) ⊤ := by
-    rw [isSylowTwoOf_top_iff']
+    rw [X1512.sylow_top_iff]
     exact ⟨hSyl.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hSyl.1).symm, hSyl.2.2⟩
   have hA6 := A6Syl.of_sylow e hS'
   obtain ⟨cs, hcsS, hcs1, hcs2, hcsc, hcsu⟩ := hA6.central
@@ -502,7 +492,7 @@ theorem not_isDiagramNontrivial_of_hat [IsMulCommutative ↥V] (hKH : K ≤ H)
     have hdS : starMk M₀ H ⟨t, htH⟩ ∈
         Subgroup.normalizer ((E2.star M₀ H (T ⊓ K) : Subgroup (E2.StarQuot M₀ H)) :
           Set (E2.StarQuot M₀ H)) :=
-      star_le_normalizer_star (le_normalizer_inf_self hTK)
+      star_le_normalizer_star (CFSG.le_normalizer_inf_of_le_normalizer hTK)
         (mem_star_iff.2 ⟨⟨t, htH⟩, ht, rfl⟩)
     have hconj : starMk M₀ H ⟨t, htH⟩ * cs * (starMk M₀ H ⟨t, htH⟩)⁻¹ = cs :=
       conj_eq_of_unique_central_involution hdS hcsT hcs1' hcs2' hcsu' hcsc'
@@ -521,7 +511,7 @@ theorem not_isDiagramNontrivial_of_hat [IsMulCommutative ↥V] (hKH : K ≤ H)
       rw [Subgroup.mem_subgroupOf] at this
       simpa using this
     have ho := hO (mem_pCoreOf_of_kerIn hKH hHK hker hZ hT2 hoT hoK hoker)
-    refine mem_normalizer_of_conj_mem (fun x hx => ?_)
+    refine mem_normalizer_of_forall (fun x hx => ?_)
     exact mem_Wc_conj hs.hc (hTV ht) ho (by group) hx
   have hJW : K ⊓ kerIn M₀ H ≤ Subgroup.normalizer (Wc (h : G) hs.hc : Set G) := by
     rintro n ⟨hnK, hnker⟩
@@ -529,8 +519,8 @@ theorem not_isDiagramNontrivial_of_hat [IsMulCommutative ↥V] (hKH : K ≤ H)
     have h1 := Subgroup.mem_center_iff.1 hcen (QuotientGroup.mk ⟨(h : G), hcK⟩)
     have h2 := (mk_comm_iff (CFSG.pCore 2 ↥K) ⟨n, hnK⟩ ⟨(h : G), hcK⟩).1 h1.symm
     have ho : n * (h : G) * n⁻¹ * (h : G)⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-      hO ((mem_pCore_iff_coe _).1 h2)
-    refine mem_normalizer_of_conj_mem (fun x hx => ?_)
+      hO ((szN4_mem_pCore_iff _).1 h2)
+    refine mem_normalizer_of_forall (fun x hx => ?_)
     exact mem_Wc_conj hs.hc (hKV hnK) ho (by group) hx
   exact not_isDiagramNontrivial_of_stable_subgroup hKH hHK hmin hTK ⟨e⟩ hTW hJW
     hs.not_le_normalizer (hs.relIndex_le.trans (by norm_num))

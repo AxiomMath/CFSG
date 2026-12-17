@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2412g
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2414a
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -88,7 +90,7 @@ theorem Lin2Cfg.card_center_fixed (h8 : Lemma2_4_8) (hcfg : Lin2Cfg G T M H S L 
     have hle : T ⊓ Subgroup.normalizer (B : Set G) ≤ S := fun y hy => by
       by_contra hyS
       exact hcon ⟨y, hy, hyS⟩
-    exact sup_le (thompsonJ_le_self S) hle (hRT.ge hx₀T)
+    exact sup_le (Setup.Campbell.thompsonJ_le_self' S) hle (hRT.ge hx₀T)
   have hxT : x ∈ T := hxTB.1
   have hxB : x ∈ Subgroup.normalizer (B : Set G) := hxTB.2
   obtain ⟨hDxL, hreg⟩ := h4 x hxT hxS
@@ -142,7 +144,7 @@ theorem Lin2Cfg.card_center_fixed (h8 : Lemma2_4_8) (hcfg : Lin2Cfg G T M H S L 
       intro d hd
       exact hBab d (hDB hd) y (hD'B hy)
     rw [hBeq] at hb
-    obtain ⟨d, hd, d', hd', hdd⟩ := (mem_sup_iff_of_le_normalizer hD'norm).1 hb
+    obtain ⟨d, hd, d', hd', hdd⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hD'norm).1 hb
     exact ⟨d, hd, d', hd', hdd.symm⟩
   have hfD : ∀ d ∈ D, f * d * f⁻¹ ∈ D := by
     intro d hd
@@ -251,7 +253,7 @@ theorem counts_Zne1 (h8 : Lemma2_4_8) (hcfg : Lin2Cfg G T M H S L n D)
   have hUel : IsElemAbelian 2 (blockU L) := (h7 x₀ hx₀T hx₀S).1
   obtain ⟨hZel, hZcard, -⟩ := ((h4 x₀ hx₀T hx₀S).2).resolve_left hc
   have hSL : S ⊓ L = thompsonJ S :=
-    hRsyl.eq_of_le (le_inf (thompsonJ_le_self S) hRsyl.1) inf_le_right
+    hRsyl.eq_of_le (le_inf (Setup.Campbell.thompsonJ_le_self' S) hRsyl.1) inf_le_right
       hcfg.S_isPGroup.to_inf_left
   obtain ⟨K, _, _, ⟨A⟩⟩ := hcfg.coord
   have hK2 : (2 : K) = 0 := two_eq_zero_of_card hcfg.one_pos A.card_eq
@@ -302,7 +304,7 @@ theorem counts_Zne1 (h8 : Lemma2_4_8) (hcfg : Lin2Cfg G T M H S L n D)
     intro z hz
     have hzU : z ∈ blockU L := by
       rw [← hZeq] at hz
-      exact blockZ_le_blockU L hz
+      exact H13.Ch4.G2Ru.blockZ_le_blockU L hz
     refine (hmemN z).2 ⟨hzU, ?_⟩
     have h1 : A.β ⟨z, hzU⟩ = 1 := (hβk ⟨z, hzU⟩).2 hz
     rw [h1]

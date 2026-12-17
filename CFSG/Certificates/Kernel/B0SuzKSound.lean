@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Q0SuzTests
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3SHatTypeInputs
 import CFSG.Certificates.Kernel.B0SuzK.Glue
 public import CFSG.Certificates.Kernel.BfsPinUnpack
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS81Sec3B0SuzTests
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -41,8 +46,6 @@ open CFSG.Sporadic.SuzOddCore CFSG.ComponentClassification.AS81.SuzB0
 
 theorem b0SuzCheck_eq : b0SuzCheck = b0SuzCheckG tTab qArr cTab := rfl
 
-private theorem act_lt : ∀ k < 10, ∀ i < 6, (act k i).1 < 64 := by decide +kernel
-
 private theorem oact_lt : ∀ i < 6, (oact i).1 < 64 := by decide +kernel
 
 open CFSG.KC.BfsPin in
@@ -78,28 +81,28 @@ theorem b0SuzK_sound {tT : Array Nat} {qA cT : Nat → Array Nat} {T : Nat} {Q C
     (qProdsG_facts hq hB v hv).2
   have htp : ∀ b, tPowG tT b = unpack 1782 11 (tPowK T b) := tPow_unpack ht
   have hPQE : ∀ j < 128, PP 1782 11 (QE j) := fun j hj => by
-    rw [hQE j hj, shiftRight_one_eq]
+    rw [hQE j hj, SlpM.chk_shr]
     exact (hPQP _ (by omega)).mul (PP_tPowK hT _)
   have hqe : ∀ j < 128, (qEltsG tT qA)[j]! = unpack 1782 11 (QE j) := fun j hj => by
     have hj2 : j / 2 < 64 := by omega
     unfold qEltsG
     rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
     dsimp only
-    rw [hqs _ hj2, htp, compA_PP (hPQP _ hj2) (PP_tPowK hT _), hQE j hj, shiftRight_one_eq,
-      land_one_eq]
+    rw [hqs _ hj2, htp, compA_PP (hPQP _ hj2) (PP_tPowK hT _), hQE j hj, SlpM.chk_shr,
+      SlpM.chk_land]
     rfl
-  have hid : PP 1782 11 (pidn 1782 11) := PP.id szOK_1782
+  have hid : PP 1782 11 (pidn 1782 11) := PP.id CertificateChecks.KernelLC.CF23Suz.szOK1782
   simp only [Bool.and_eq_true] at hM
   unfold b0SuzCheckG
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · rw [ht]
     exact permOK_unpack hT
-  · rw [ht, compA_PP hT hT, idTab_unpack, eqA_PP (hT.mul hT) hid]
+  · rw [ht, compA_PP hT hT, CertificateChecks.KernelSpor.S2307.idTab_eq, eqA_PP (hT.mul hT) hid]
     exact hsq
-  · rw [ht, idTab_unpack, eqA_PP hT hid, hne]
+  · rw [ht, CertificateChecks.KernelSpor.S2307.idTab_eq, eqA_PP hT hid, hne]
     rfl
-  · refine allBelow_iff.2 fun i hi => ?_
+  · refine BfsReplay.allBelow_iff.2 fun i hi => ?_
     simp only [Bool.and_eq_true]
     refine ⟨⟨?_, hin i hi⟩, ?_⟩
     · rw [hq i hi]
@@ -108,13 +111,13 @@ theorem b0SuzK_sound {tT : Array Nat} {qA cT : Nat → Array Nat} {T : Nat} {Q C
       rw [ht, hq i hi, compA_PP (hQ i hi).1 hT, compA_PP hT (hQ i hi).1,
         eqA_PP ((hQ i hi).1.mul hT) (hT.mul (hQ i hi).1)]
       exact (hQ i hi).2
-  · refine allBelow_iff.2 fun v hv => allBelow_iff.2 fun w hw => ?_
+  · refine BfsReplay.allBelow_iff.2 fun v hv => BfsReplay.allBelow_iff.2 fun w hw => ?_
     have hvw : v ^^^ w < 64 := Nat.xor_lt_two_pow (n := 6) hv hw
     rw [hqs v hv, hqs w hw, hqs _ hvw, htp, compA_PP (hPQP v hv) (hPQP w hw),
       compA_PP (hPQP _ hvw) (PP_tPowK hT _),
       eqA_PP ((hPQP v hv).mul (hPQP w hw)) ((hPQP _ hvw).mul (PP_tPowK hT _))]
     exact allN_spec (hR v hv) w hw
-  · refine allBelow_iff.2 fun j hj => allBelow_iff.2 fun j' hj' => ?_
+  · refine BfsReplay.allBelow_iff.2 fun j hj => BfsReplay.allBelow_iff.2 fun j' hj' => ?_
     by_cases hjj : j = j'
     · subst hjj
       simp
@@ -125,13 +128,13 @@ theorem b0SuzK_sound {tT : Array Nat} {qA cT : Nat → Array Nat} {T : Nat} {Q C
         · exact beq_false_of_notB (allN_spec (allN_spec hD j hj) j' h)
       rw [hb]
       simp
-  · refine allBelow_iff.2 fun k hk => ?_
+  · refine BfsReplay.allBelow_iff.2 fun k hk => ?_
     obtain ⟨hCk, hact⟩ := conjK_facts hC k hk
     simp only [Bool.and_eq_true]
-    refine ⟨?_, allBelow_iff.2 fun i hi => ?_⟩
+    refine ⟨?_, BfsReplay.allBelow_iff.2 fun i hi => ?_⟩
     · rw [hc k hk]
       exact permOK_unpack hCk
-    · have ha : (act k i).1 < 64 := act_lt k hk i hi
+    · have ha : (act k i).1 < 64 := SuzI301Lin.act_lt k hk i hi
       rw [hc k hk, hq i hi, conj_unpack hCk (hQ i hi).1, hqs _ ha, htp,
         compA_PP (hPQP _ ha) (PP_tPowK hT _),
         eqA_PP (hCk.conjK (hQ i hi).1) ((hPQP _ ha).mul (PP_tPowK hT _))]
@@ -172,14 +175,14 @@ theorem q0SuzK_sound {oT tT : Array Nat} {qA : Nat → Array Nat} {OT T OM NM : 
     exact permOK_unpack hO
   · rw [hin]
     rfl
-  · refine allBelow_iff.2 fun i hi => ?_
+  · refine BfsReplay.allBelow_iff.2 fun i hi => ?_
     have ha : (oact i).1 < 64 := oact_lt i hi
     rw [ho, hq i hi, conj_unpack hO (hQ i hi).1, hqs _ ha, htp,
       compA_PP (hPQP _ ha) (PP_tPowK hT _),
       eqA_PP (hO.conjK (hQ i hi).1) ((hPQP _ ha).mul (PP_tPowK hT _))]
     exact hact i hi
   · rw [hM, Array.size_ofFn]
-    refine allBelow_iff.2 fun j hj => ?_
+    refine BfsReplay.allBelow_iff.2 fun j hj => ?_
     rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn, hOM]
     have hne : (unpack 64 7 (TM j) == unpack 64 7 OM) = false := by
       cases h : (unpack 64 7 (TM j) == unpack 64 7 OM)
@@ -233,11 +236,11 @@ private theorem commQOKG_of {qA : Nat → Array Nat} {QP : Nat → Nat} {g : Nat
     (hqs : ∀ v < 64, (qProdsG qA)[v]! = unpack 1782 11 (QP v)) (ha : typeA0 < 64)
     (h : commQK QP polarBit typeA0 g = true) : commQOKG qA (unpack 1782 11 g) = true := by
   unfold commQOKG
-  refine allBelow_iff.2 fun u hu => ?_
+  refine BfsReplay.allBelow_iff.2 fun u hu => ?_
   have h1 := allN_spec h u hu
-  rw [hqs u hu, hqs typeA0 ha, idTab_unpack, commIs_unpack hg (hPQP u hu) (PP.id szOK_1782),
+  rw [hqs u hu, hqs typeA0 ha, CertificateChecks.KernelSpor.S2307.idTab_eq, commIs_unpack hg (hPQP u hu) (PP.id CertificateChecks.KernelLC.CF23Suz.szOK1782),
     commIs_unpack hg (hPQP u hu) (hPQP typeA0 ha), beq_nat]
-  simp only [CFSG.KC.HexaK.orB_eq, Bool.or_assoc] at h1 ⊢
+  simp only [HeAutK.oB_eq, Bool.or_assoc] at h1 ⊢
   exact h1
 
 theorem shatK_sound {tT : Array Nat} {qA cT : Nat → Array Nat} {T : Nat} {Q C QP QE : Nat → Nat}
@@ -267,16 +270,16 @@ theorem shatK_sound {tT : Array Nat} {qA cT : Nat → Array Nat} {T : Nat} {Q C 
   have hy' : wordTabG cT typeY'Word = unpack 1782 11 (wordC C typeY'Word) := hy'0
   have hqaP := hPQP typeA0 hA0
   have hqa := hqs typeA0 hA0
-  have hid : PP 1782 11 (pidn 1782 11) := PP.id szOK_1782
+  have hid : PP 1782 11 (pidn 1782 11) := PP.id CertificateChecks.KernelLC.CF23Suz.szOK1782
   unfold shatK at hS
-  simp only [strictB_eq', andB_eq, Bool.and_eq_true] at hS
+  simp only [CFSG.KS.PF.strictB_eqP, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hS
   obtain ⟨hS1, hS2, hS3, hS4, hS5, hS6, hS7, hS8⟩ := hS
   unfold shatTypeCheckG
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨⟨⟨⟨⟨hF', ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-  · rw [hy, compA_PP hyP hyP, idTab_unpack, eqA_PP (hyP.mul hyP) hid]
+  · rw [hy, compA_PP hyP hyP, CertificateChecks.KernelSpor.S2307.idTab_eq, eqA_PP (hyP.mul hyP) hid]
     exact hS1
-  · rw [hy', compA_PP hy'P hy'P, idTab_unpack, eqA_PP (hy'P.mul hy'P) hid]
+  · rw [hy', compA_PP hy'P hy'P, CertificateChecks.KernelSpor.S2307.idTab_eq, eqA_PP (hy'P.mul hy'P) hid]
     exact hS2
   · rw [hy, hqa, commutesA_unpack hyP hqaP]
     exact hS3
@@ -288,9 +291,9 @@ theorem shatK_sound {tT : Array Nat} {qA cT : Nat → Array Nat} {T : Nat} {Q C 
     exact commQOKG_of hy'P hPQP hqs hA0 hS6
   · rw [hy, hy', hqa, ht, compA_PP hqaP hT, commIs_unpack hyP hy'P (hqaP.mul hT)]
     exact hS7
-  · refine allBelow_iff.2 fun v hv => ?_
+  · refine BfsReplay.allBelow_iff.2 fun v hv => ?_
     have hl := allN_spec hS8 v hv
-    simp only [CFSG.KC.HexaK.orB_eq, Bool.or_eq_true] at hl
+    simp only [HeAutK.oB_eq, Bool.or_eq_true] at hl
     simp only [Bool.or_eq_true, beq_nat]
     rcases hl with h0 | h1 | htr
     · exact Or.inl (Or.inl h0)
@@ -302,7 +305,7 @@ theorem shatK_sound {tT : Array Nat} {qA cT : Nat → Array Nat} {T : Nat} {Q C 
         simp only [hlk] at htr
         exact absurd htr (by decide)
       | some w =>
-        simp only [hlk, andB_eq, strictB_eq', Bool.and_eq_true] at htr
+        simp only [hlk, CertificateChecks.KernelCo1B.andB_eq_and, CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at htr
         obtain ⟨hw', htr'⟩ := htr
         have hw'' : ∀ k ∈ w, k < 10 := fun k hk => Nat.blt_eq.mp (List.all_eq_true.1 hw' k hk)
         obtain ⟨hcP, hc0⟩ := wordC_unpack hPC hc hw''
@@ -316,7 +319,7 @@ theorem shatK_sound {tT : Array Nat} {qA cT : Nat → Array Nat} {T : Nat} {Q C 
         rw [hcw, hqa, hqs v hv, ht, compA_PP hcP hqaP, compA_PP hvP hcP, compA_PP hvP hT,
           compA_PP (hvP.mul hT) hcP, eqA_PP (hcP.mul hqaP) (hvP.mul hcP),
           eqA_PP (hcP.mul hqaP) ((hvP.mul hT).mul hcP)]
-        simp only [CFSG.KC.HexaK.orB_eq] at htr'
+        simp only [HeAutK.oB_eq] at htr'
         exact htr'
 
 end CFSG.KC.B0SuzK

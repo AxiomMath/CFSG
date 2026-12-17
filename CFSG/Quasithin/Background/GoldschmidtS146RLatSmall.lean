@@ -35,7 +35,7 @@ theorem card_eq_of_isSylowTwoOf_top {a m : ℕ} (hG : Nat.card X = 2 ^ a * m) (h
   have h := Sylow.card_eq_multiplicity (sylowOfTop hU)
   have h2 : Nat.card ↥U = Nat.card ↥((sylowOfTop hU : Sylow 2 X) : Subgroup X) :=
     congrArg (fun H : Subgroup X => Nat.card ↥H) (coe_sylowOfTop hU).symm
-  rw [h2, h, hG, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, Finsupp.add_apply,
+  rw [h2, h, hG, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 
@@ -84,16 +84,6 @@ end General
 section Alt6
 
 open CFSG.QuasithinUnique.Borel252.A6
-
-theorem card_Sa : Nat.card Sa = 24 := by
-  obtain ⟨-, hs, -, -, hsn, -, -, -, -, -⟩ := sizes_ok
-  rw [card_of_list R6.enc_inj Sa saL hsn mem_Sa (fun r hr => (sound_Sa r hr).imp fun x hx => hx.2)]
-  exact hs
-
-theorem card_Sb : Nat.card Sb = 24 := by
-  obtain ⟨-, -, hs, -, -, hsn, -, -, -, -⟩ := sizes_ok
-  rw [card_of_list R6.enc_inj Sb sbL hsn mem_Sb (fun r hr => (sound_Sb r hr).imp fun x hx => hx.2)]
-  exact hs
 
 theorem isSylowTwoOf_D0 : IsSylowTwoOf (D0.subgroupOf A6s) ⊤ := by
   have hc : Nat.card (D0.subgroupOf A6s) = 8 :=
@@ -160,12 +150,6 @@ section U33
 open CFSG.Quasithin.H13.U3
 
 
-theorem isSylowTwoOf_u33_T : IsSylowTwoOf u33Data.T ⊤ := by
-  have h := u33_syl
-  refine ⟨le_top, h.1, ?_⟩
-  rw [show (u33Data.T.subgroupOf ⊤).index = u33Data.T.index from Subgroup.relIndex_top_right _]
-  exact h.2
-
 theorem latShape_u33 : LatShape U33G u33Data.T := by
   intro Y hTY hYtop
   rcases u33Data.lattice Y hTY with rfl | rfl | rfl | rfl
@@ -184,7 +168,7 @@ theorem latShape_of_isPSU_three_three {X : Type} [Group X] [Finite X] (hX : IsPS
   have hLie : CFSG.Blueprint.LieModel X .PSU 3 3 1 := Or.inl ⟨by decide, hX⟩
   let eU : X ≃* U33G := (CFSG.Timmesfeld.nonempty_mulEquiv_PSU3_of_lieModel hLie).some.trans
     u33Pres_mulEquiv_PSU3.some.symm
-  exact LatShape.of_equiv_sylow eU.symm isSylowTwoOf_u33_T latShape_u33 hU
+  exact LatShape.of_equiv_sylow eU.symm GoldC3.u33_isSylowT latShape_u33 hU
 
 end U33
 

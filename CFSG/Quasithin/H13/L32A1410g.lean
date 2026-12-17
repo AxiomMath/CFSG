@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.H13.L32A1410f
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -12,46 +16,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T L V V₂ : Subgroup G} {g : G}
   {D : HatModelU (fsuU T V)} {e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)} {b : Bool}
-
-omit [Finite G] in
-theorem commutator_self_le (K : Subgroup G) : ⁅K, K⁆ ≤ K :=
-  Subgroup.commutator_le.mpr fun a ha c hc => by
-    rw [commutatorElement_def]
-    exact K.mul_mem (K.mul_mem (K.mul_mem ha hc) (K.inv_mem ha)) (K.inv_mem hc)
-
-omit [Finite G] in
-theorem le_normalizer_commutator_self (K : Subgroup G) :
-    K ≤ Subgroup.normalizer ((⁅K, K⁆ : Subgroup G) : Set G) := by
-  have key : ∀ x ∈ K, ∀ y ∈ ⁅K, K⁆, x * y * x⁻¹ ∈ ⁅K, K⁆ := by
-    intro x hx y hy
-    have hle : ⁅K, K⁆ ≤ ⁅K, K⁆.comap (MulAut.conj x).toMonoidHom := by
-      refine Subgroup.commutator_le.mpr fun a ha c hc => ?_
-      rw [Subgroup.mem_comap, map_commutatorElement]
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact Subgroup.commutator_mem_commutator (K.mul_mem (K.mul_mem hx ha) (K.inv_mem hx))
-        (K.mul_mem (K.mul_mem hx hc) (K.inv_mem hx))
-    have := hle hy
-    rwa [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key x hx y, fun hy => ?_⟩
-  have e : y = x⁻¹ * (x * y * x⁻¹) * x⁻¹⁻¹ := by group
-  rw [e]
-  exact key x⁻¹ (K.inv_mem hx) _ hy
-
-theorem eq_bot_of_perfect_of_le {K P : Subgroup G} (hKP : K ≤ P) (hP : IsPGroup 2 ↥P)
-    (hK : ⁅K, K⁆ = K) : K = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hK2 : IsPGroup 2 ↥K := hP.to_le hKP
-  have : Group.IsNilpotent ↥K := hK2.isNilpotent
-  by_contra hne
-  have hnt : Nontrivial ↥K := (Subgroup.nontrivial_iff_ne_bot K).2 hne
-  have hlt := Group.IsSolvable.commutator_lt_top_of_nontrivial (↥K)
-  have htop : commutator ↥K = ⊤ := by
-    apply Subgroup.map_injective K.subtype_injective
-    rw [Subgroup.map_subtype_commutator, hK, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  exact absurd htop hlt.ne
 
 namespace CtxA
 
@@ -75,7 +39,7 @@ theorem not_isShort2_K0 (hU : fsuU T V = pCoreOf 2 (l32nH T V)) :
   obtain ⟨a, ha, haV⟩ := C.base.abs.exists_mem_not_mem
   have haU := C.base.V2U ha
   have hcU : k * a * k⁻¹ * a⁻¹ ∈ fsuU T V :=
-    (fsuU T V).mul_mem (L128A.HatU.conj_mem hkN haU) ((fsuU T V).inv_mem haU)
+    (fsuU T V).mul_mem (conj_mem_of_mem_normalizer' hkN haU) ((fsuU T V).inv_mem haU)
   have hc : k * a * k⁻¹ * a⁻¹ ∈ blockU (preM D e KA5) := by
     rw [blockU, hQ, Subgroup.commutator_comm]
     have := Subgroup.commutator_mem_commutator hk haU
@@ -102,13 +66,13 @@ theorem eq_K0_of_normal (hU : fsuU T V = pCoreOf 2 (l32nH T V)) {P : Subgroup G}
     obtain ⟨x, hx⟩ := exists_fpf_preimage (e (D.π u))
     obtain ⟨w, hw, hwx⟩ := D.π_surj (e.symm x)
     have hcU : p * w * p⁻¹ * w⁻¹ ∈ fsuU T V :=
-      (fsuU T V).mul_mem (L128A.HatU.conj_mem hpN hw) ((fsuU T V).inv_mem hw)
+      (fsuU T V).mul_mem (conj_mem_of_mem_normalizer' hpN hw) ((fsuU T V).inv_mem hw)
     refine ⟨p * w * p⁻¹ * w⁻¹, ?_, hcU, ?_⟩
     · rw [show p * w * p⁻¹ * w⁻¹ = p * (w * p⁻¹ * w⁻¹) by group]
       exact P.mul_mem hp ((Subgroup.mem_normalizer_iff.mp (hPN (hUK hw)) _).mp (P.inv_mem hp))
     · rw [← C.base.zU]
       refine (D.π_eq_iff _ hcU u hu).mp ?_
-      rw [← L128A.HatU.rho_sub_π D hpN hw, sub_eq_add_neg, L14411.neg_eq_self_zmod2]
+      rw [← L128A.HatU.rho_sub_π D hpN hw, sub_eq_add_neg, neg_eq_self']
       apply e.injective
       rw [map_add, ← matOf_mulVec, hpe, hwx, LinearEquiv.apply_symm_apply, hx]
   have hcen : ∀ z ∈ fsuV1 T V, ∀ w ∈ fsuU T V, z * w = w * z := by
@@ -179,8 +143,8 @@ theorem perfect_K0 (hU : fsuU T V = pCoreOf 2 (l32nH T V)) :
     rw [← Subgroup.map_subtype_commutator,
       CFSG.Walter.Suzuki.commutator_eq_top_of_card_sixty card_KA5, ← MonoidHom.range_eq_map,
       Subgroup.range_subtype]
-  have hle := commutator_self_le (preM D e KA5)
-  refine C.eq_K0_of_normal hU hle (le_normalizer_commutator_self _)
+  have hle := sd_commutator_self_le (preM D e KA5)
+  refine C.eq_K0_of_normal hU hle (sevenTwelveRoot_commutator_normal _)
     (le_antisymm ((img8_mono D e hle).trans C.img_K0.le) ?_)
   calc KA5 = ⁅KA5, KA5⁆ := hKA5p.symm
     _ ≤ img8 D e ⁅preM D e KA5, preM D e KA5⁆ := by
@@ -236,7 +200,7 @@ theorem mem_cComp_K0 (hU : fsuU T V = pCoreOf 2 (l32nH T V)) :
       have hm : matOf e (D.ρ ⟨p, HN hpH⟩) ∈ img8 D e P := (mem_img8 D e).mpr ⟨p, hp, _, rfl⟩
       rw [h] at hm
       exact Subgroup.mem_bot.mp hm
-    exact hK1 (eq_bot_of_perfect_of_le (hKP.trans hPQ)
+    exact hK1 (L32A.eq_bot_of_perfect_of_le (hKP.trans hPQ)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hKp)
   · exact hPlt.ne (C.eq_K0_of_normal hU hPK hPN h)
 

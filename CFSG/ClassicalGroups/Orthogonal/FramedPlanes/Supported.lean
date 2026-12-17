@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedMaps
 import CFSG.RankThree.PartOne.S11d.OrthDicksonOmega
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -20,7 +22,7 @@ private theorem commSpace_eq_map_of_isCompl {A B : Submodule F V} (hc : IsCompl 
     commSpace g = (commSpace h).map A.subtype := by
   apply le_antisymm
   · rintro x ⟨z, rfl⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := suppExists_add_of_isCompl hc z
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_add_eq_of_isCompl hc z
     change g (a + b) - (a + b) ∈ (commSpace h).map A.subtype
     have hz : g (a + b) - (a + b) = g a - a := by
       rw [map_add, hB b hb]

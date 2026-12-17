@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalNineTools
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalEightThree
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalFiveTwo
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,7 +43,7 @@ theorem orbit_normalizes (h3 : AschbacherTheorem3.Theorem3Statement) (hin : Sect
   have hPHg : P ≤ Hg := hPL.trans hLHg
   have hPK : P ≤ Subgroup.normalizer ((B ⊓ Hg : Subgroup G) : Set G) := fun p hp =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hPB hp, Subgroup.le_normalizer (hPHg hp)⟩
-  obtain ⟨Q₀, hQ₀, hPQ₀⟩ := exists_invariant_sylow' hP2 hPK
+  obtain ⟨Q₀, hQ₀, hPQ₀⟩ := Foote47L216.d8lift_exists_invariant_sylow hP2 hPK
   have hQ₀K : Q₀ ≤ B ⊓ Hg := hQ₀.le
   have hQ₀B : Q₀ ≤ B := hQ₀K.trans inf_le_left
   have hQP2 : IsPGroup 2 (Q₀ ⊔ P : Subgroup G) :=
@@ -111,12 +112,12 @@ theorem orbit_normalizes (h3 : AschbacherTheorem3.Theorem3Statement) (hin : Sect
   have hKN : B ⊓ Hg ≤ Subgroup.normalizer
       ((aschbacherThm5Preimage D (Abar j) ⊓ Hg : Subgroup G) : Set G) := fun y hy =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Eight.le_normalizer_factor hC j (hBD hy.1), Subgroup.le_normalizer hy.2⟩
+      ⟨DeltaGlobal.le_normalizer_factor hC j (hBD hy.1), Subgroup.le_normalizer hy.2⟩
   have hQ := hQ₀.inf_of_le_normalizer hAjK hKN
   refine ⟨?_, _, hQ, fun p hp q hq => hcomm p hp q hq.1⟩
   obtain ⟨x₀, hx₀, hx₀Z, k₀, hk₀⟩ := lemma_6_5_two h3 hin hC hΔ j
   obtain ⟨c, hc, hcle⟩ := AschbacherTheorem3.exists_rightConjugate_le_of_isSylowOf hQ
-    (Five.isPGroup_zpowers_of_pow hk₀) (Subgroup.zpowers_le.mpr hx₀)
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow hk₀) (Subgroup.zpowers_le.mpr hx₀)
   have hq : c⁻¹ * x₀ * c ∈ Q₀ ⊓ (aschbacherThm5Preimage D (Abar j) ⊓ Hg) :=
     hcle (AschbacherTheorem3.conj_mem_rightConjugate (Subgroup.mem_zpowers x₀) c)
   have hqZ : c⁻¹ * x₀ * c ∉ factorZStar D Abar j := by

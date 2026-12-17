@@ -6,6 +6,7 @@ public import Certificates.Kernel.He7149.Final
 public import Certificates.Kernel.LocalQT.Base.C4143
 public import CFSG.Certificates.Kernel.SporLatOmegaSound
 public import Certificates.Data.E68Spor.Chk
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.K1.SporadicRuInputs
 
 set_option maxRecDepth 100000
 
@@ -75,13 +76,6 @@ theorem rep_ru {j : Nat} (hj : j < ruProg.length + 2) :
 theorem good_ru {j : Nat} (hj : j < ruProg.length + 2) :
     Good 4060 ruSLP[j]! (CFSG.KC.LQT.PW.imgW 12 (CFSG.KD.LQT.C4143.TF j)) :=
   CFSG.KD.He7149.good_of_rep (rep_ru hj)
-
-theorem ru_SLPL : RuCert.ruSLPL = ruSLP := by
-  have hp : RuCert.ruProgL = ruProg := by decide
-  have ha : RuCert.ruTaL = ruTa := rfl
-  have hb : RuCert.ruTbL = ruTb := rfl
-  unfold RuCert.ruSLPL ruSLP
-  rw [hp, ha, hb]
 
 theorem ru_sTabs : RuCert.ruSTabsL = [ruSLP[163]!, ruSLP[172]!, ruSLP[185]!] := by
   have hq : RuCert.ruQpL = ruQp := rfl

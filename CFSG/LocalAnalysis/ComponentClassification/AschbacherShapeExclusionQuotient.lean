@@ -132,9 +132,6 @@ theorem conjBar_bar {t : G} (ht : t ∈ normalizer (A : Set G)) {g : G} (hg : g 
     QuotientGroup.congr_mk]
   rfl
 
-theorem commutator_eq_self_of_quasisimple (hA : CFSG.Open.IsQuasisimple A) : ⁅A, A⁆ = A := by
-  rw [← Subgroup.map_subtype_commutator, hA.1, ← MonoidHom.range_eq_map, range_subtype]
-
 theorem coprime_relIndex [Finite G] (S₀ : Sylow 2 A) :
     Nat.Coprime 2 (((S₀ : Subgroup A).map A.subtype).relIndex A) := by
   have : ((S₀ : Subgroup A).map A.subtype).subgroupOf A = S₀ :=

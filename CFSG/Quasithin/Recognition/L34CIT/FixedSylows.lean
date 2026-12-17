@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.L34CIT.Opposite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -8,7 +11,6 @@ namespace CFSG.Quasithin.L34CIT
 
 open Subgroup CFSG.Open
 open scoped Pointwise
-open CFSG.GroupTheory.WielandtProduct (mem_conj_smul_iff)
 
 variable {A : Type} [Group A]
 
@@ -21,11 +23,6 @@ theorem line_smul_sylow (C : Config A) [Finite A] (a : A) (P : Sylow 2 A) :
 
 private theorem finite_sylowTwo (C : Config A) [Finite A] : Finite (Sylow 2 A) :=
   Finite.of_surjective (fun a : A => a • C.T) fun P => MulAction.exists_smul_eq A C.T P
-
-private theorem finite_sylowTwo_A5 : Finite (Sylow 2 (alternatingGroup (Fin 5))) :=
-  Nat.finite_of_card_ne_zero (by
-    rw [CFSG.GroupTheory.AlternatingFive.card_sylowTwo]
-    norm_num)
 
 private noncomputable def sylowToA5 (C : Config A) [Finite A] :
     {P : Sylow 2 A // C.L ≤ (P : Subgroup A)} → Sylow 2 (alternatingGroup (Fin 5)) :=
@@ -55,7 +52,7 @@ private theorem sylowToA5_bijective (C : Config A) [Finite A] :
     Function.Bijective C.sylowToA5 := by
   classical
   have : Finite (Sylow 2 A) := C.finite_sylowTwo
-  have : Finite (Sylow 2 (alternatingGroup (Fin 5))) := finite_sylowTwo_A5
+  have : Finite (Sylow 2 (alternatingGroup (Fin 5))) := GroupTheory.AlternatingFive.finite_sylow_two
   have : Fintype {P : Sylow 2 A // C.L ≤ (P : Subgroup A)} := Fintype.ofFinite _
   have : Fintype (Sylow 2 (alternatingGroup (Fin 5))) := Fintype.ofFinite _
   refine (Fintype.bijective_iff_injective_and_card C.sylowToA5).mpr
@@ -76,7 +73,7 @@ theorem ncard_fixed_sylow_ge_L (C : Config A) [Finite A] {k : A} (hk : k ∈ C.K
     {P : Sylow 2 A | C.L ≤ (P : Subgroup A) ∧ k • P = P}.ncard = 2 := by
   classical
   have : Finite (Sylow 2 A) := C.finite_sylowTwo
-  have : Finite (Sylow 2 (alternatingGroup (Fin 5))) := finite_sylowTwo_A5
+  have : Finite (Sylow 2 (alternatingGroup (Fin 5))) := GroupTheory.AlternatingFive.finite_sylow_two
   let e : {P : Sylow 2 A // C.L ≤ (P : Subgroup A)} ≃
       Sylow 2 (alternatingGroup (Fin 5)) :=
     Equiv.ofBijective C.sylowToA5 C.sylowToA5_bijective
@@ -164,7 +161,7 @@ private theorem ncard_fixed_sylow_ge_conj_L (C : Config A) [Finite A] (a : A) {k
     have hk' : k ∈ MulAut.conj a • C.K₁ := by
       rw [hnorm] at hk
       exact hk
-    simpa [k'] using mem_conj_smul_iff.mp hk'
+    simpa [k'] using FeitThompson.mem_conj_smul_iff.mp hk'
   have hk'3 : orderOf k' = 3 := by
     have hk1 : k ≠ 1 := by
       intro h
@@ -314,15 +311,15 @@ private theorem zcaseL_inter_fixed_ncard_le (C : Config A) [Finite A] {k : A}
       have := congrArg (fun Q : Sylow 2 A => (Q : Subgroup A)) hPfix
       exact this
     have hkvT : k * v * k⁻¹ ∈ (C.T : Subgroup A) := by
-      rw [← hfixT, mem_conj_smul_iff]
+      rw [← hfixT, FeitThompson.mem_conj_smul_iff]
       have h : k⁻¹ * (k * v * k⁻¹) * k = v := by group
       rwa [h]
     have hkvP : k * v * k⁻¹ ∈ (P : Subgroup A) := by
-      rw [← hfixP, mem_conj_smul_iff]
+      rw [← hfixP, FeitThompson.mem_conj_smul_iff]
       have h : k⁻¹ * (k * v * k⁻¹) * k = v := by group
       rwa [h]
     have hkvL : k * v * k⁻¹ ∈ C.L := by
-      rw [← hfixL, mem_conj_smul_iff]
+      rw [← hfixL, FeitThompson.mem_conj_smul_iff]
       have h : k⁻¹ * (k * v * k⁻¹) * k = v := by group
       rwa [h]
     have hkvline : k * v * k⁻¹ ∈ C.line S := by
@@ -344,7 +341,7 @@ private theorem zcaseL_inter_fixed_ncard_le (C : Config A) [Finite A] {k : A}
     have hkS : MulAut.conj k • (S : Subgroup A) = (S : Subgroup A) := by
       have hconj : centralizer ({k * v * k⁻¹} : Set A) =
           MulAut.conj k • centralizer ({v} : Set A) := by
-        rw [CFSG.GroupTheory.GL52.centralizer_conj]
+        rw [Assembly.Dichotomy.centralizer_conj_eq]
         rfl
       rw [hcentkv, hcentv] at hconj
       exact hconj.symm

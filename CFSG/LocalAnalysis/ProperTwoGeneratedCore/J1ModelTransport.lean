@@ -46,6 +46,26 @@ private theorem decimal_digit_check (s : String)
   rcases hs with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     decide +kernel
 
+private theorem decimal_toNat (s : String) (n : ℕ)
+    (hs : (s, n) ∈ [("0", 0), ("1", 1), ("2", 2), ("3", 3), ("4", 4), ("5", 5), ("6", 6),
+      ("7", 7), ("8", 8), ("9", 9), ("10", 10)]) : s.toNat?.getD 0 = n := by
+  simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hs
+  rcases hs with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+    ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+  rw [String.toNat?_eq_some_ofDigitChars
+    (String.isNat_of_isDigit (by decide +kernel) (by simp +decide))] <;>
+  simp +decide [Nat.ofDigitChars_cons, Nat.ofDigitChars_nil]
+
+private theorem decimal_toNat_simps :
+    ("0".toNat?.getD 0 = 0) ∧ ("1".toNat?.getD 0 = 1) ∧ ("2".toNat?.getD 0 = 2) ∧
+    ("3".toNat?.getD 0 = 3) ∧ ("4".toNat?.getD 0 = 4) ∧ ("5".toNat?.getD 0 = 5) ∧
+    ("6".toNat?.getD 0 = 6) ∧ ("7".toNat?.getD 0 = 7) ∧ ("8".toNat?.getD 0 = 8) ∧
+    ("9".toNat?.getD 0 = 9) ∧ ("10".toNat?.getD 0 = 10) :=
+  ⟨decimal_toNat _ _ (by simp), decimal_toNat _ _ (by simp), decimal_toNat _ _ (by simp),
+   decimal_toNat _ _ (by simp), decimal_toNat _ _ (by simp), decimal_toNat _ _ (by simp),
+   decimal_toNat _ _ (by simp), decimal_toNat _ _ (by simp), decimal_toNat _ _ (by simp),
+   decimal_toNat _ _ (by simp), decimal_toNat _ _ (by simp)⟩
+
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 private theorem first_entries : decimalEntries J1Seed1 =
@@ -55,7 +75,8 @@ private theorem first_entries : decimalEntries J1Seed1 =
   unfold decimalEntries
   cbv
   simp (disch := decide) only [decimal_digit_check, ite_true]
-  cbv
+  obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := decimal_toNat_simps
+  simp only [h0, h1, h2, h3, h4, h6, h7, h8, h9, h10]
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
@@ -66,7 +87,8 @@ private theorem second_entries : decimalEntries J1Seed2 =
   unfold decimalEntries
   cbv
   simp (disch := decide) only [decimal_digit_check, ite_true]
-  cbv
+  obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := decimal_toNat_simps
+  simp only [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10]
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
@@ -130,3 +152,21 @@ theorem j1_seed_monoid_eq :
   exact (unitSeedEquiv j1_first_unit j1_second_unit).symm
 
 end CFSG.ProperTwoGeneratedCore
+
+end
+
+namespace CFSG.Sporadic.Bridge.J1
+open CFSG.ProperTwoGeneratedCore
+
+public theorem second_unit_inv : j1_second_unit⁻¹ = j1_second_unit ^ 2 :=
+  inv_eq_of_mul_eq_one_right (by rw [← pow_succ']; exact Units.pow_ofPowEqOne _ _)
+
+end CFSG.Sporadic.Bridge.J1
+
+namespace CFSG.Sporadic.Bridge.J1
+open CFSG.ProperTwoGeneratedCore
+
+public theorem first_unit_inv : j1_first_unit⁻¹ = j1_first_unit :=
+  inv_eq_of_mul_eq_one_right (by rw [← sq]; exact Units.pow_ofPowEqOne _ _)
+
+end CFSG.Sporadic.Bridge.J1

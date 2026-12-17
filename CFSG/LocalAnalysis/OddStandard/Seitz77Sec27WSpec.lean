@@ -45,7 +45,7 @@ theorem Hyp.exists_sit27
            hW_card := S.card_inf_Wt hSy hWt
            hV₁W := S.W_le_inf_Wt hSy hWt
            hV₁_card := S.W_card
-           ht_mem := S.E_le_sylow hSy (mem_sup_right (mem_zpowers _))
+           ht_mem := S.E_le_sylow hSy (Subgroup.mem_sup_right (mem_zpowers _))
            ht_not_mem := IsSetting25.t_not_mem_inf_Wt hWt
            hCt := S.inf_Wt_inf_centralizer_t hSy hWt
            hComm := S.commutator_inf_Wt hSy hWt

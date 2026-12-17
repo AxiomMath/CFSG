@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.CTP.ExtB
 public import CFSG.RankThree.PartTwo.CTU6.WeakCT
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -16,16 +17,11 @@ open CFSG.LieType.BorelTits (unitaryInvolution unitaryInvolution_involutive)
 open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
 open scoped MatrixGroups
 
-theorem dvd_two_pow_two_mul_sub_one {p f : ℕ} (h : p ∣ 2 ^ f - 1) : p ∣ 2 ^ (2 * f) - 1 := by
-  refine h.trans ?_
-  have := Nat.sub_dvd_pow_sub_pow (2 ^ f) 1 2
-  rwa [one_pow, ← pow_mul, mul_comm] at this
-
 theorem extCurtisTitsCThreeU :
     ExtCurtisTitsCThreeU := by
   intro G _ _ f p K₁ K₂ K₃ E hf hp hpq hE hgen h₁ h₂ h₃ hcomm₁₃ hL3 hSU htor hz
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hSU
-  have : CharP K 2 := charP_two_of_card_eq_two_pow (f := 2 * f) (by rw [hK]; ring)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * f) (by rw [hK]; ring)
   have hq4 : 4 ≤ 2 ^ f := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
@@ -76,7 +72,7 @@ theorem extCurtisTitsCThreeU :
       rw [range_lbSU4]
       exact hΘl
   have hpair : ∃ W, LinearBlockStandardPair K W K₁ K₂ :=
-    exists_linearBlockStandardPair (f := 2 * f) (by omega) hp (dvd_two_pow_two_mul_sub_one hpq)
+    exists_linearBlockStandardPair (f := 2 * f) (by omega) hp (dvd_two_pow_two_mul hpq)
       hE₁₂ h₁ h₂ hL3 (by rw [hK]; ring)
   have hgen' : (⨆ k : Fin 3, (![K₁, K₂, K₃] : Fin 3 → Subgroup G) k) = ⊤ := by
     rw [← hgen]
@@ -90,7 +86,7 @@ theorem extCurtisTitsCThreeU :
         (le_iSup (fun k : Fin 3 => (![K₁, K₂, K₃] : Fin 3 → Subgroup G) k) 2)
   obtain ⟨-, -, -, -, -, hmodel, -⟩ := weakCT_unitary_six_even hK hf ![K₁, K₂, K₃] hgen'
     (fun u hu v hv => (Subgroup.mem_centralizer_iff.mp (hcomm₁₃.1 hu) v hv).symm) hpair htw
-  exact CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel
+  exact ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
     (by decide : CFSG.Assembly.LowTwoRank.StatedLieTag.PSU ∈ CFSG.Blueprint.classicalTags) hmodel
 
 end CFSG.RankThree.PartTwo.CTU6

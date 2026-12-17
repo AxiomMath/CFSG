@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Loc
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinM2Abs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinTools
 
 public section
 
@@ -81,13 +83,6 @@ theorem isPGroup_of_elemAb {E : Subgroup K} (hE : ElemAb E) : IsPGroup 2 E := by
   intro x
   refine ⟨1, Subtype.ext ?_⟩
   simpa [pow_two] using hE.2 x x.2
-
-theorem exists_conj_le {P F : Subgroup K} (hP : IsPGroup 2 P) (hPi : ¬ 2 ∣ P.index)
-    (hF : IsPGroup 2 F) : ∃ g : K, F.map (MulAut.conj g).toMonoidHom ≤ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hFQ⟩ := hF.exists_le_sylow
-  obtain ⟨c, hc⟩ := exists_conj_map_eq Q.isPGroup Q.not_dvd_index hP hPi
-  exact ⟨c, hc ▸ Subgroup.map_mono hFQ⟩
 
 theorem classify_of_twoE (htwo : TwoE K) {E₁ E₂ : Subgroup K} (h1 : ElemAb E₁)
     (c1 : Nat.card E₁ = 16) (h2 : ElemAb E₂) (c2 : Nat.card E₂ = 16)

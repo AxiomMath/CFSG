@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 import CFSG.GH74.GLS.IVK.L2.Transport
 import CFSG.GH74.GLS.TwoThin.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -20,7 +22,7 @@ theorem index_subgroupOf_sup_eq_two {G : Type} [Group G] [Finite G] {K : Subgrou
   set A : Subgroup G := K ⊔ zpowers y with hA
   set O' : Subgroup G := pPrimeCoreOf 2 K with hO'
   have hKA : K ≤ A := le_sup_left
-  have hO'K : O' ≤ K := TwoThin.pPrimeCoreOf_le K
+  have hO'K : O' ≤ K := Bender.Thm2.L128.pPrimeCoreOf_le K
   have hO'A : O' ≤ A := hO'K.trans hKA
   have hL0 : IVK.L2Field F₀ := ⟨by rw [hF₀]; exact hq, by rw [hF₀]; omega⟩
   have hL1 : IVK.L2Field F₁ := ⟨by rw [hF₁]; exact hq, by rw [hF₁]; omega⟩
@@ -52,15 +54,6 @@ theorem index_subgroupOf_sup_eq_two {G : Type} [Group G] [Finite G] {K : Subgrou
   rw [h1]
   ring
 
-private theorem commutator_le_of_index_two {A : Type*} [Group A] {H : Subgroup A}
-    (h : H.index = 2) : commutator A ≤ H := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro g₁ _ g₂ _
-  rw [commutatorElement_def, Subgroup.mul_mem_iff_of_index_two h,
-    Subgroup.mul_mem_iff_of_index_two h, Subgroup.mul_mem_iff_of_index_two h, inv_mem_iff,
-    inv_mem_iff]
-  tauto
-
 private theorem eq_one_of_commute_commutator {F : Type} [Field F] [Finite F]
     (hK : GorensteinWalter.IsOddPrimePower (Nat.card F)) (hcard : 3 < Nat.card F)
     {x : GorensteinWalter.PGL2 F} (hx : ∀ c ∈ commutator (GorensteinWalter.PGL2 F), c * x = x * c) :
@@ -83,7 +76,7 @@ private theorem map_eq_one_of_commutes {A : Type} [Group A] {F : Type} [Field F]
     rfl
   refine eq_one_of_commute_commutator hodd hgt fun c hc => ?_
   rw [← h1] at hc
-  obtain ⟨k, hk, rfl⟩ := Subgroup.map_mono (commutator_le_of_index_two hKb) hc
+  obtain ⟨k, hk, rfl⟩ := Subgroup.map_mono (Wreathed.BrauerWong.commutator_le_of_index_two hKb) hc
   have h2 := hcomm k hk
   rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h2
   exact (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp h2)).symm

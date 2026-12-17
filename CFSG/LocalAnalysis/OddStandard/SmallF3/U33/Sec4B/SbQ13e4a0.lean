@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -11,13 +12,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma subgroupOfNormal {P' N' : Subgroup G}
-    (hN : ∀ p ∈ P', ∀ n ∈ N', p * n * p⁻¹ ∈ N') : (N'.subgroupOf P').Normal :=
-  ⟨fun n hn p => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact hN p.1 p.2 n.1 hn⟩
 
 omit [Finite G] in
 private lemma aux_inv_mul_mem {P' N' : Subgroup G}
@@ -120,7 +114,7 @@ theorem q13e_card_mul_le_of_hom_mod {K H P' N' : Subgroup G} {φ : G → G} (hHK
     (hmul : ∀ k ∈ K, ∀ k' ∈ K, φ (k * k') * (φ k * φ k')⁻¹ ∈ N')
     (hker : ∀ k ∈ K, φ k ∈ N' ↔ k ∈ H) :
     Nat.card K * Nat.card N' ≤ Nat.card P' * Nat.card H := by
-  have hNq : (N'.subgroupOf P').Normal := subgroupOfNormal hN
+  have hNq : (N'.subgroupOf P').Normal := normal_subgroupOf_of_conj hN
   have hker_eq : (homMod hφ hN hmul).ker = H.subgroupOf K :=
     homMod_ker_eq hφ hN hmul hker
   have hcard_ker : Nat.card (homMod hφ hN hmul).ker = Nat.card H := by
@@ -151,7 +145,7 @@ theorem q13e_card_mul_eq_of_hom_mod {K H P' N' : Subgroup G} {φ : G → G} (hHK
     (hmul : ∀ k ∈ K, ∀ k' ∈ K, φ (k * k') * (φ k * φ k')⁻¹ ∈ N') (hker : ∀ k ∈ K, φ k ∈ N' ↔ k ∈ H)
     (hsurj : ∀ p ∈ P', ∃ k ∈ K, φ k * p⁻¹ ∈ N') :
     Nat.card K * Nat.card N' = Nat.card P' * Nat.card H := by
-  have hNq : (N'.subgroupOf P').Normal := subgroupOfNormal hN
+  have hNq : (N'.subgroupOf P').Normal := normal_subgroupOf_of_conj hN
   have hker_eq : (homMod hφ hN hmul).ker = H.subgroupOf K :=
     homMod_ker_eq hφ hN hmul hker
   have hcard_ker : Nat.card (homMod hφ hN hmul).ker = Nat.card H := by
@@ -176,7 +170,7 @@ theorem q13e_two_mul_card_mul_le_of_hom_mod {K H P' N' : Subgroup G} {φ : G →
     (hmul : ∀ k ∈ K, ∀ k' ∈ K, φ (k * k') * (φ k * φ k')⁻¹ ∈ N') (hker : ∀ k ∈ K, φ k ∈ N' ↔ k ∈ H)
     {c : G} (hc : c ∈ P') (hcK : ∀ k ∈ K, φ k * c⁻¹ ∉ N') :
     2 * (Nat.card K * Nat.card N') ≤ Nat.card P' * Nat.card H := by
-  have hNq : (N'.subgroupOf P').Normal := subgroupOfNormal hN
+  have hNq : (N'.subgroupOf P').Normal := normal_subgroupOf_of_conj hN
   have hker_eq : (homMod hφ hN hmul).ker = H.subgroupOf K :=
     homMod_ker_eq hφ hN hmul hker
   have hcard_ker : Nat.card (homMod hφ hN hmul).ker = Nat.card H := by

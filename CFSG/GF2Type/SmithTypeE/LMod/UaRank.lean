@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.SmithTypeE.LMod.UaBasic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -53,14 +54,6 @@ theorem f1_uco_ne {k l : ℕ} (hk : k < 49) (hl : l < 49) (hkl : k ≠ l) : uco[
   rcases Nat.lt_or_gt_of_ne hkl with h | h
   · exact uaFacts.uco_inj l hl k h
   · exact fun e => uaFacts.uco_inj k hk l h e.symm
-
-theorem f1_xor_lt {x y : ℕ} (hx : x < 512) (hy : y < 512) : x ^^^ y < 512 := by
-  have h : x ^^^ y < 2 ^ 9 := Nat.xor_lt_two_pow (by norm_num; omega) (by norm_num; omega)
-  exact lt_of_lt_of_eq h (by norm_num)
-
-theorem f1_eq_of_xor_zero {x y : ℕ} (h : x ^^^ y = 0) : x = y := by
-  have hx : x = (x ^^^ y) ^^^ y := by rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-  rw [hx, h, Nat.zero_xor]
 
 theorem f1_uSums {a : ℕ} (ha : a < 512) :
     uSums[a]! = true ↔ ∃ k < 49, ∃ l < 49, k ≠ l ∧ uco[k]! ^^^ uco[l]! = a := by
@@ -159,7 +152,7 @@ theorem f1_mem_class_two {u : Equiv.Perm (Fin 1953)} :
     have hkl : k ≠ l := fun h => hpq (congrArg pt0 h)
     have hx : uco[k]! ^^^ uco[l]! < 512 :=
       f1_xor_lt (uaFacts.uco_parts k hk).2 (uaFacts.uco_parts l hl).2
-    have hne : uco[k]! ^^^ uco[l]! ≠ 0 := fun h => f1_uco_ne hk hl hkl (f1_eq_of_xor_zero h)
+    have hne : uco[k]! ^^^ uco[l]! ≠ 0 := fun h => f1_uco_ne hk hl hkl (Nat.eq_of_xor_eq_zero h)
     have hnP1 : ∀ m < 49, uco[m]! ≠ uco[k]! ^^^ uco[l]! := by
       intro m hm he
       apply hnot
@@ -249,7 +242,7 @@ theorem f1_ncard_aux {c : ℕ} (hc : c = 1 ∨ c = 2 ∨ c = 3) :
 theorem ncard_uaRank_zero {c : ℕ} (hc : c = 1 ∨ c = 2 ∨ c = 3) :
     (uaRank 0 c).ncard = if c = 1 then 49 else if c = 2 then 294 else 168 := by
   rw [f1_ncard_aux hc]
-  obtain ⟨h1, h2, h3⟩ := uCounts_holds
+  obtain ⟨h1, h2, h3⟩ := CertificateChecks.KernelSmithL6K.u_counts
   rcases hc with rfl | rfl | rfl
   · rw [h1]; simp
   · rw [h2]; simp
@@ -271,10 +264,10 @@ theorem getElem!_findIdx {A : Array ℕ} {x : ℕ} (hx : x ∈ A) :
 theorem tvP_eq_psi0_pos0 {y : Fin 1953} (hy : y ∈ wPlane 0) :
     tvP y = psi0 (uco[pos0 y.val]!) := by
   have hsz : (planePtsArr[0]!).size = 49 := by
-    rw [planePtsArr_get (by norm_num : (0:ℕ) < 1395), ← card_planeSet_eq 0,
+    rw [CFSG.SmithL6.Kernel.planePtsArr_get (by norm_num : (0:ℕ) < 1395), ← card_planeSet_eq 0,
       card_planeSet (by norm_num : (0:ℕ) < 1395)]
   have hmem : y.val ∈ planePtsArr[0]! := by
-    rw [planePtsArr_get (by norm_num : (0:ℕ) < 1395)]
+    rw [CFSG.SmithL6.Kernel.planePtsArr_get (by norm_num : (0:ℕ) < 1395)]
     exact mem_planePts.2 ⟨y.isLt, mem_wPlane.1 hy⟩
   have hlt : pos0 y.val < 49 := by
     unfold pos0
@@ -304,7 +297,7 @@ theorem conj_gen_psi0 {p : ℕ} (hp1 : p < 1953) (hp2 : planeImg p 0 = 0) {j : �
     have h := (gen0 j).isLt
     rwa [gen0_val hj] at h
   have hx : ((tvP ⟨p, hp1⟩) (gen0 j) : ℕ) = (tvTab[p]!)[ugens[j]!]! := by
-    rw [tvTab_get hp1 hug, ← gen0_val hj]
+    rw [K.tvTab_get hp1 hug, ← gen0_val hj]
     exact tvP_apply ⟨p, hp1⟩ (gen0 j)
   have hsz : (ucols p).size = 9 := by simp [ucols]
   have hj' : j < (ucols p).size := by omega
@@ -345,7 +338,7 @@ theorem conj_step {p : ℕ} (hp : p ∈ stabGens) {g' : Equiv.Perm (Fin 1953)} {
 
 theorem conj_tree_zero (a : ℕ) (ha : a < 512) (h0 : uCls uSums a ≠ 0) :
     ∃ g ∈ PA 0, g * psi0 (uRoot uSums (uCls uSums a)) * g⁻¹ = psi0 a := by
-  refine uReach_holds
+  refine CertificateChecks.KernelSmithL6K.u_reach
     (fun a => uCls uSums a ≠ 0 →
       ∃ g ∈ PA 0, g * psi0 (uRoot uSums (uCls uSums a)) * g⁻¹ = psi0 a) ?_ ?_ a ha h0
   · intro v _ hr hv0

@@ -13,6 +13,8 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Item44PartTwo
 import CFSG.RankThree.PartTwo.NotationBlocks
 import CFSG.RankThree.PartOne.LIT.RankProjective
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -53,12 +55,7 @@ theorem isLThreePi_quotient_center_of_isSLThreePi {X : Type} [Group X]
     (hX : Sec4.IsSLThreePi X) : IsLThreePi (X ⧸ Subgroup.center X) := by
   obtain ⟨q, hXq⟩ := hX
   obtain ⟨π, p, f, K, _, hK, hq, -, ⟨e⟩⟩ := exists_centerQuot_equiv_projImage hXq
-  exact isLThreePi_of_mulEquiv e (isLThreePi_projImage_slPi hK hq)
-
-theorem isQuasisimple_quotient_center {X : Type} [Group X] (hX : IsQuasisimple X) :
-    IsQuasisimple (X ⧸ Subgroup.center X) := by
-  obtain ⟨-, hs, hnc⟩ := hX
-  exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).1
+  exact Sec14.isLThreePi_of_mulEquiv148 e (isLThreePi_projImage_slPi hK hq)
 
 theorem exists_rank_three_centralizer_of_isSLThreePi {X : Type} [Group X] [Finite X]
     [Group.IsPerfect X] (hnq : ¬ IsQuasisimple X) (hO2 : CFSG.pCore 2 X = ⊥)
@@ -109,9 +106,9 @@ theorem exists_rank_three_centralizer_of_isSLThreePi {X : Type} [Group X] [Finit
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hO
   obtain ⟨eθ⟩ := nonempty_quotient_theta_equiv N hbar hZ
   have hYbar : IsQuasisimple ((X ⧸ N) ⧸ aschbacherSolvableCore 3 (X ⧸ N)) :=
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv eθ.symm (isQuasisimple_quotient_center hbar)
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv eθ.symm (QuasithinUnique.Ch1.isQuasisimple_quotient hbar)
   obtain ⟨p, e, hp, he, hL⟩ :=
-    isLThreePi_of_mulEquiv eθ (isLThreePi_quotient_center_of_isSLThreePi hSL)
+    Sec14.isLThreePi_of_mulEquiv148 eθ (isLThreePi_quotient_center_of_isSLThreePi hSL)
   obtain ⟨r, hr, hr3, t, ht, P, hPt, hP⟩ :=
     L3Proof.exists_rank_three_centralizer hYnq hYO2 hYO hYbar he hL
   obtain ⟨s, hs, P', hP's, hP'⟩ :=
@@ -152,7 +149,7 @@ theorem item135L3 : Item135L3 := by
     have hloc := Sec4.Census.pRank_le_localRank_of_centralizes hr (by omega)
       (H := P.map L.subtype) (t := (t : G)) (by rw [Subgroup.orderOf_coe]; exact ht) hcomm
     have hrank : CFSG.pRank r (P.map L.subtype) = CFSG.pRank r P :=
-      pRank_congr_mulEquiv hr.one_lt (P.equivMapOfInjective _ L.subtype_injective).symm
+      ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hr.one_lt (P.equivMapOfInjective _ L.subtype_injective).symm
     have hlt := hD.localRank_lt r hr hr3
     omega
 

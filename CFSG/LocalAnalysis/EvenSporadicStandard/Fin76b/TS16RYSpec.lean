@@ -67,43 +67,43 @@ theorem s16_model_of_check {n : ℕ} {P R : Subgroup (Equiv.Perm (Fin n))} {pg :
   have Rvi : Rep n (invT n vT) v⁻¹ := rep_invT Rv hvinv
   have r_t : r * t * r⁻¹ = t := by
     rw [hrinv]
-    exact (tblEq_iff_eq (Rep.compT (Rep.compT Rr Rt) Rr) Rt).1 hrt
+    exact (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT Rr Rt) Rr) Rt).1 hrt
   have r_b : r * b * r⁻¹ = b⁻¹ := by
     rw [hrinv]
-    exact (tblEq_iff_eq (Rep.compT (Rep.compT Rr Rb) Rr) Rbi).1 hrb
+    exact (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT Rr Rb) Rr) Rbi).1 hrb
   have v_t : v * t = t * v := (commTT_iff Rv Rt).1 hvt
   have x_t : x * t = t * x := (commTT_iff Rx Rt).1 hxt
-  have v4 : v ^ 4 = t := (tblEq_iff_eq (Rep.powT hn Rv 4) Rt).1 hv4
-  have v8 : v ^ 8 = 1 := (tblEq_iff_eq (Rep.powT hn Rv 8) (Rep.idT hn)).1 hv8
+  have v4 : v ^ 4 = t := (KS.Tbl.tblEq_iff_eq (Rep.powT hn Rv 4) Rt).1 hv4
+  have v8 : v ^ 8 = 1 := (KS.Tbl.tblEq_iff_eq (Rep.powT hn Rv 8) (Rep.idT hn)).1 hv8
   have x_ne_one : x ≠ 1 := fun hh => by
-    have := (tblEq_iff_eq Rx (Rep.idT hn)).2 hh
+    have := (KS.Tbl.tblEq_iff_eq Rx (Rep.idT hn)).2 hh
     rw [this] at hx1
     exact Bool.noConfusion hx1
   have x_ne_t : x ≠ t := fun hh => by
-    have := (tblEq_iff_eq Rx Rt).2 hh
+    have := (KS.Tbl.tblEq_iff_eq Rx Rt).2 hh
     rw [this] at hxt'
     exact Bool.noConfusion hxt'
   have x_v : x * v * x⁻¹ = v⁻¹ := by
     rw [hxinv']
-    exact (tblEq_iff_eq (Rep.compT (Rep.compT Rx Rv) Rx) Rvi).1 hxv
+    exact (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT Rx Rv) Rx) Rvi).1 hxv
   have r_v : r * v * r⁻¹ = v * t := by
     rw [hrinv]
-    exact (tblEq_iff_eq (Rep.compT (Rep.compT Rr Rv) Rr) (Rep.compT Rv Rt)).1 hrv
+    exact (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT Rr Rv) Rr) (Rep.compT Rv Rt)).1 hrv
   have r_x : r * x * r⁻¹ = x * t := by
     rw [hrinv]
-    exact (tblEq_iff_eq (Rep.compT (Rep.compT Rr Rx) Rr) (Rep.compT Rx Rt)).1 hrx
+    exact (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT Rr Rx) Rr) (Rep.compT Rx Rt)).1 hrx
   have v_b : v * b * v⁻¹ = b⁻¹ :=
-    (tblEq_iff_eq (Rep.compT (Rep.compT Rv Rb) Rvi) Rbi).1 hvb
+    (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT Rv Rb) Rvi) Rbi).1 hvb
   have x_b : x * b * x⁻¹ = b⁻¹ := by
     rw [hxinv']
-    exact (tblEq_iff_eq (Rep.compT (Rep.compT Rx Rb) Rx) Rbi).1 hxb
+    exact (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT Rx Rb) Rx) Rbi).1 hxb
   set roots : Set (Equiv.Perm (Fin n)) := tp n '' {y | y ∈ rootsL.toArray} with hroots_def
   have hrootmem : ∀ y ∈ roots, y ∈ P ∧ y * y = t := by
     rintro _ ⟨z, hz, rfl⟩
     have hz' : z ∈ rootsL := by simpa using hz
     have Rz : Rep n z (tp n z) := rep_tp (hproots z hz')
     exact ⟨(hD.sift _ _ Rz).1 (hsroots z hz'),
-      (tblEq_iff_eq (Rep.compT Rz Rz) Rt).1 (hrootsq z hz')⟩
+      (KS.Tbl.tblEq_iff_eq (Rep.compT Rz Rz) Rt).1 (hrootsq z hz')⟩
   have hE1 := enumOK_spec hn hproots henumE
   have hE1card : Nat.card ↥(closure roots) = 32 := hE1.1
   have hgenr : (genOf n [rT] : Subgroup (Equiv.Perm (Fin n))) = closure {r} := by
@@ -126,8 +126,8 @@ theorem s16_model_of_check {n : ℕ} {P R : Subgroup (Equiv.Perm (Fin n))} {pg :
     exact this
   have Rvv : Rep n (compT n vT vT) (v * v) := Rep.compT Rv Rv
   have Rvx : Rep n (compT n vT xT) (v * x) := Rep.compT Rv Rx
-  have hvvT : tp n (compT n vT vT) = v * v := rep_unique (rep_tp hpvv) Rvv
-  have hvxT : tp n (compT n vT xT) = v * x := rep_unique (rep_tp hpvx) Rvx
+  have hvvT : tp n (compT n vT vT) = v * v := TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hpvv) Rvv
+  have hvxT : tp n (compT n vT xT) = v * x := TwoFi22.DS81.RouteP.Model.rep_unique (rep_tp hpvx) Rvx
   have hgenCE : (genOf n [compT n vT vT, compT n vT xT] : Subgroup (Equiv.Perm (Fin n))) =
       closure ({v * v, v * x} : Set (Equiv.Perm (Fin n))) := by
     unfold genOf
@@ -211,7 +211,7 @@ theorem s16_model_of_check {n : ℕ} {P R : Subgroup (Equiv.Perm (Fin n))} {pg :
     by_cases hfl : fl = true
     · rw [ite_eq_left hfl] at hTe
       have hTeq : tp n T = tp n e' * r := by
-        apply rep_unique RT
+        apply TwoFi22.DS81.RouteP.Model.rep_unique RT
         rw [← hTe]
         exact Rep.compT Re Rr
       refine ⟨?_, Or.inr ⟨tp n e', heP, het, hTeq⟩, hxc⟩
@@ -219,7 +219,7 @@ theorem s16_model_of_check {n : ℕ} {P R : Subgroup (Equiv.Perm (Fin n))} {pg :
       exact mul_mem (hPR heP) hrR
     · rw [ite_eq_right hfl] at hTe
       have hTeq : tp n T = tp n e' := by
-        apply rep_unique RT
+        apply TwoFi22.DS81.RouteP.Model.rep_unique RT
         rw [← hTe]
         exact Re
       refine ⟨?_, Or.inl ⟨?_, ?_⟩, hxc⟩
@@ -239,10 +239,10 @@ theorem s16_model_of_check {n : ℕ} {P R : Subgroup (Equiv.Perm (Fin n))} {pg :
     intro y g Ry hq
     simp only [quadIn, Bool.or_eq_true] at hq
     rcases hq with ((hq | hq) | hq) | hq
-    · left; exact (tblEq_iff_eq Ry (Rep.idT hn)).1 hq
-    · right; left; exact (tblEq_iff_eq Ry Rt).1 hq
-    · right; right; left; exact (tblEq_iff_eq Ry Rx).1 hq
-    · right; right; right; exact (tblEq_iff_eq Ry (Rep.compT Rt Rx)).1 hq
+    · left; exact (KS.Tbl.tblEq_iff_eq Ry (Rep.idT hn)).1 hq
+    · right; left; exact (KS.Tbl.tblEq_iff_eq Ry Rt).1 hq
+    · right; right; left; exact (KS.Tbl.tblEq_iff_eq Ry Rx).1 hq
+    · right; right; right; exact (KS.Tbl.tblEq_iff_eq Ry (Rep.compT Rt Rx)).1 hq
   simp only [quadCheck, Array.all_eq_true, Bool.and_eq_true] at hquad
   have hquad' : ∀ c ∈ closure cs, c * c = 1 ∨ c * c = t ∨ c * c = x ∨ c * c = t * x := by
     intro c hc

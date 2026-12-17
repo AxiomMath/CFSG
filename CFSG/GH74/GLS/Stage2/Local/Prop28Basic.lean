@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.E2.ComponentsBasic
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.GH74.GLS.Stage12.Interface
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,33 +14,10 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
 
 variable {G : Type} [Group G]
 
-theorem map_centralizer_conj (x g : G) :
-    (centralizer ({x} : Set G)).map (MulAut.conj g).toMonoidHom =
-      centralizer ({g * x * g⁻¹} : Set G) := by
-  ext z
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    have hw' : w ∈ centralizer ({x} : Set G) := hw
-    rw [mem_centralizer_singleton_iff] at hw'
-    rw [mem_centralizer_singleton_iff]
-    change g * w * g⁻¹ * (g * x * g⁻¹) = g * x * g⁻¹ * (g * w * g⁻¹)
-    calc g * w * g⁻¹ * (g * x * g⁻¹) = g * (w * x) * g⁻¹ := by group
-      _ = g * (x * w) * g⁻¹ := by rw [hw']
-      _ = g * x * g⁻¹ * (g * w * g⁻¹) := by group
-  · intro hz
-    rw [mem_centralizer_singleton_iff] at hz
-    refine ⟨g⁻¹ * z * g, ?_, by change g * (g⁻¹ * z * g) * g⁻¹ = z; group⟩
-    show g⁻¹ * z * g ∈ centralizer ({x} : Set G)
-    rw [mem_centralizer_singleton_iff]
-    have h1 : z * (g * x * g⁻¹) = g * x * g⁻¹ * z := hz
-    calc g⁻¹ * z * g * x = g⁻¹ * (z * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * x * g⁻¹ * z) * g := by rw [h1]
-      _ = x * (g⁻¹ * z * g) := by group
-
 @[expose] noncomputable def cenConj (x g : G) :
     ↥(centralizer ({x} : Set G)) ≃* ↥(centralizer ({g * x * g⁻¹} : Set G)) :=
   (MulEquiv.subgroupMap (MulAut.conj g) (centralizer ({x} : Set G))).trans
-    (MulEquiv.subgroupCongr (map_centralizer_conj x g))
+    (MulEquiv.subgroupCongr (map_centralizer_singleton_conj x g))
 
 @[expose] noncomputable def barConj (x g : G) : CentralizerBar x ≃* CentralizerBar (g * x * g⁻¹) :=
   QuotientGroup.congr (pPrimeCore 2 ↥(centralizer ({x} : Set G)))
@@ -81,23 +59,6 @@ theorem not_l2Meets_inG2_of_reps {z x : G} (hz : CompsGood z) (hx : CompsGood x)
 theorem not_l2Meets_inG2_of_oneClass {z : G} (hz : CompsGood z)
     (hcl : ∀ u : G, orderOf u = 2 → IsConj z u) : ¬ L2Meets G InG2 :=
   not_l2Meets_inG2_of_reps hz hz fun u hu => Or.inl (hcl u hu)
-
-theorem false_of_component_isSolvable {X : Type} [Group X] {K : Subgroup X} (hK : IsComponent K)
-    (hs : Group.IsSolvable ↥K) : False := by
-  have : Nontrivial ↥K := CFSG.LocalCores.isQuasisimple_nontrivial hK.1
-  have : Group.IsPerfect ↥K := hK.1.1
-  exact Group.IsPerfect.not_isSolvable ↥K inferInstance
-
-theorem isComponent_eq_top_of_isQuasisimple {X : Type} [Group X] [Finite X] (hX : IsQuasisimple X)
-    {K : Subgroup X} (hK : IsComponent K) : K = ⊤ := by
-  have hXc : IsComponent (⊤ : Subgroup X) :=
-    ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hX, Subgroup.IsSubnormal.top⟩
-  rcases CFSG.LocalCores.distinct_components_commute hK hXc with h | h
-  · exact h
-  · exfalso
-    have hle : K ≤ center X := Subgroup.commutator_top_right_eq_bot_iff_le_center.mp h
-    exact false_of_component_isSolvable hK
-      (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle))
 
 theorem comp_eq_of_le {X : Type} [Group X] [Finite X] {K L : Subgroup X} (hK : IsComponent K)
     (hKL : K ≤ L) (hL : IsQuasisimple ↥L) : K = L := by

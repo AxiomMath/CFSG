@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyReflTypeACore
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyReflDefs
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBTypeA
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -242,17 +244,17 @@ theorem recipeLinear_reflBridge {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N - 1)
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hpd' : Nat.Coprime p d := (Nat.Prime.coprime_iff_not_dvd hp).mpr hpd
   have hI : ∀ φ ∈ LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)) Set.univ,
       MulAut.congr (recipeEquiv d K) φ ∈ Set.range (conjAut d K) := fun _ hφ =>
     congr_recipeEquiv_mem hφ
   rcases (show d ≤ 3 ∨ 5 ≤ d by omega) with hd3 | hd5
-  · exact ⟨0, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+  · exact ⟨0, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_zero (two_dvd_card_projectiveSL hd)),
       ggTorusReflBridge_of_mulEquiv (recipeEquiv d K) hI
         (ggTorusReflBridge_small hp hpK (by omega) hd3 hpd')⟩
-  · exact ⟨d - 1, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+  · exact ⟨d - 1, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_coprime hp hpK hd hpd' (slHasSections_of_five_le hd5)),
       ggTorusReflBridge_of_mulEquiv (recipeEquiv d K) hI
         (ggTorusReflBridge_psl hp hp2 hpK hd5 hpd')⟩
@@ -273,7 +275,7 @@ theorem largeEvenLabelAll_reflBridge_typeA {p : ℕ} (hp : p.Prime) {lab : Large
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
     have hpn' : p ∣ 2 ^ (2 * n) - 1 := by rw [mul_comm, pow_mul]; exact hpn
-    have hp2 := prime_ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
+    have hp2 := ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
     exact recipeLinear_reflBridge hp hpn ⟨2 * n, by rw [mul_comm, pow_mul]⟩ le_rfl (by norm_num)
       (fun h2 => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)) hQ
 

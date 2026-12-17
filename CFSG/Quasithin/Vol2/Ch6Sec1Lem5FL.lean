@@ -5,6 +5,13 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FK
 public import CFSG.CharacterTheory.Semidihedral.Principal.CyclicInversionAlternatingFive
 public import CFSG.Quasithin.EmptyFaithful.S152He9W
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -23,7 +30,7 @@ theorem mem_map_subgroupOf_ch615 (e : ↥F ≃* X) {A : Subgroup Γ} {g : Γ} (h
 
 theorem isSylowTwoOf_map_ch615 (e : ↥F ≃* X) {S : Subgroup Γ} (hS : IsSylowTwoOf S F) :
     IsSylowTwoOf ((S.subgroupOf F).map e.toMonoidHom) ⊤ := by
-  have := CFSG.QuasithinUnique.Setup.Wreath.isSylowTwoOf_map_hom hS e.toMonoidHom
+  have := A38c7.isSylowTwoOf_map_hom_range hS e.toMonoidHom
   rwa [MonoidHom.range_eq_top.mpr e.surjective] at this
 
 theorem isSolvable_map_ch615 (e : ↥F ≃* X) {R : Subgroup Γ} (hRF : R ≤ F)
@@ -94,17 +101,6 @@ theorem dLemmaFacts_of_mulEquiv_ch615 [Finite Γ] (e : ↥F ≃* X) (hX : ¬ Gro
     have h1 := Subgroup.map_injective e.injective heq
     rw [Subgroup.subgroupOf_inj, inf_eq_left.mpr hRF, inf_eq_left.mpr hSF] at h1
     exact h1
-
-theorem center_of_mulEquiv_ch615 (e : ↥F ≃* X)
-    (hZ : ∀ x : X, (∀ y : X, x * y = y * x) → x = 1) :
-    ∀ g ∈ F, (∀ x ∈ F, g * x = x * g) → g = 1 := by
-  intro g hg h
-  have h1 := hZ (e ⟨g, hg⟩) fun y => by
-    obtain ⟨⟨x, hx⟩, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul]
-    exact congrArg e (Subtype.ext (h x hx))
-  have h2 : (⟨g, hg⟩ : ↥F) = 1 := e.injective (h1.trans (map_one e).symm)
-  exact congrArg Subtype.val h2
 
 end Transport
 
@@ -223,11 +219,6 @@ theorem d8_normalizer_ch615 : ∀ σ : Perm (Fin 5), (∃ i, σ * d8_ch615 4 * �
     (∃ i, σ * d8_ch615 6 * σ⁻¹ = d8_ch615 i) → ∃ j, σ = d8_ch615 j := by
   decide +kernel
 
-theorem eq_one_of_commute_three_cycles_ch615 : ∀ σ : Perm (Fin 5),
-    σ * (swap 0 1 * swap 1 2) = swap 0 1 * swap 1 2 * σ →
-    σ * (swap 2 3 * swap 3 4) = swap 2 3 * swap 3 4 * σ → σ = 1 := by
-  decide +kernel
-
 theorem three_cycles_mem_ch615 : swap (0 : Fin 5) 1 * swap 1 2 ∈ alternatingGroup (Fin 5) ∧
     swap (2 : Fin 5) 3 * swap 3 4 ∈ alternatingGroup (Fin 5) := by
   constructor <;> decide
@@ -250,21 +241,12 @@ theorem card_d8Sub_ch615 : Nat.card d8Sub_ch615 = 8 := by
       fun ⟨_, i, hi⟩ => ⟨i, Subtype.ext hi⟩⟩
   rw [← Nat.card_congr e, Nat.card_fin]
 
-theorem card_perm_five_ch615 : Nat.card (Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  rfl
-
-theorem card_alternating_five_ch615 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have := two_mul_nat_card_alternatingGroup (α := Fin 5)
-  rw [card_perm_five_ch615] at this
-  omega
-
 theorem isSylowTwoOf_d8Sub_ch615 : IsSylowTwoOf d8Sub_ch615 ⊤ := by
   refine ⟨le_top, IsPGroup.of_card (n := 3) (by rw [card_d8Sub_ch615]; norm_num), fun h2 => ?_⟩
   change 2 ∣ d8Sub_ch615.relIndex ⊤ at h2
   rw [Subgroup.relIndex_top_right] at h2
   have h := d8Sub_ch615.card_mul_index
-  rw [card_d8Sub_ch615, card_perm_five_ch615] at h
+  rw [card_d8Sub_ch615, card_perm_five] at h
   omega
 
 theorem mem_d8Sub_of_conj_mem_ch615 (g : Perm (Fin 5))
@@ -298,7 +280,7 @@ theorem eq_bot_or_le_of_normal_perm_five_ch615 {N : Subgroup (Perm (Fin 5))} (hN
           mul_inv_cancel, one_mul])
       calc g * n = g * n * g⁻¹ * g := by group
         _ = n * g := by rw [h1]
-    rwa [CFSG.Quasithin.H13.NQRigid.perm_five_center_eq_bot] at hc
+    rwa [center_perm_five] at hc
   · right
     intro x hx
     have h1 : (⟨x, hx⟩ : ↥(alternatingGroup (Fin 5))) ∈
@@ -340,7 +322,7 @@ theorem exists_eq_conj_perm_five_ch615 (α : MulAut (Perm (Fin 5))) :
     calc (σ * x * σ⁻¹)⁻¹ * α x * b = (σ * x * σ⁻¹)⁻¹ * (α x * b * (α x)⁻¹) * α x := by group
       _ = (σ * x * σ⁻¹)⁻¹ * (σ * (x * (σ⁻¹ * b * σ) * x⁻¹) * σ⁻¹) * α x := by rw [h2]
       _ = b * ((σ * x * σ⁻¹)⁻¹ * α x) := by group
-  have hz := eq_one_of_commute_three_cycles_ch615 ((σ * x * σ⁻¹)⁻¹ * α x)
+  have hz := eq_one_of_comm_gens5 ((σ * x * σ⁻¹)⁻¹ * α x)
     (key _ three_cycles_mem_ch615.1) (key _ three_cycles_mem_ch615.2)
   rw [inv_mul_eq_one] at hz
   exact hz.symm
@@ -351,7 +333,7 @@ theorem card_sylow_perm_five_ch615 {S₀ : Subgroup (Perm (Fin 5))} (hS₀ : IsS
   change ¬ 2 ∣ S₀.relIndex ⊤ at hodd
   rw [Subgroup.relIndex_top_right] at hodd
   have h := S₀.card_mul_index
-  rw [card_perm_five_ch615] at h
+  rw [card_perm_five] at h
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hS2
   rw [hk] at h ⊢
   have hk7 : k < 7 := by
@@ -366,12 +348,12 @@ theorem mem_of_conj_mem_overgroup_perm_five_ch615 {S₀ : Subgroup (Perm (Fin 5)
     (hR : Group.IsSolvable ↥R₀) (g : Perm (Fin 5)) (hg : ∀ r ∈ R₀, g * r * g⁻¹ ∈ R₀) :
     g ∈ R₀ := by
   have h8 := card_sylow_perm_five_ch615 hS₀
-  have hdvd : Nat.card R₀ ∣ 120 := card_perm_five_ch615 ▸ Subgroup.card_subgroup_dvd_card R₀
+  have hdvd : Nat.card R₀ ∣ 120 := card_perm_five ▸ Subgroup.card_subgroup_dvd_card R₀
   have hle : Nat.card R₀ ≤ 120 := Nat.le_of_dvd (by norm_num) hdvd
   obtain ⟨m, hm⟩ := hdvd
   obtain ⟨k, hk⟩ : 8 ∣ Nat.card R₀ := h8 ▸ Subgroup.card_dvd_of_le hSR
   have hR120 : Nat.card R₀ ≠ 120 := fun h => by
-    have htop : R₀ = ⊤ := Subgroup.eq_top_of_card_eq R₀ (h.trans card_perm_five_ch615.symm)
+    have htop : R₀ = ⊤ := Subgroup.eq_top_of_card_eq R₀ (h.trans card_perm_five.symm)
     subst htop
     have := hR
     exact Equiv.Perm.not_isSolvable_fin_5 (Group.isSolvable_of_surjective
@@ -381,7 +363,7 @@ theorem mem_of_conj_mem_overgroup_perm_five_ch615 {S₀ : Subgroup (Perm (Fin 5)
     hRS (Subgroup.eq_of_le_of_card_ge hSR (by omega)).symm
   have hnA : ¬ alternatingGroup (Fin 5) ≤ R₀ := fun hA => by
     obtain ⟨a, ha⟩ := Subgroup.card_dvd_of_le hA
-    rw [card_alternating_five_ch615] at ha
+    rw [card_alternatingGroup_fin_five] at ha
     have h60 : 60 * a ≤ 120 := by
       rw [← ha]
       exact hle
@@ -396,10 +378,10 @@ theorem mem_of_conj_mem_overgroup_perm_five_ch615 {S₀ : Subgroup (Perm (Fin 5)
   interval_cases k <;> try omega
   ·
     set N := Subgroup.normalizer (R₀ : Set (Perm (Fin 5))) with hN
-    have hgN : g ∈ N := mem_normalizer_of_conj_mem_l32_ch615 hg
+    have hgN : g ∈ N := mem_normalizer_of_forall hg
     have hRN : R₀ ≤ N := Subgroup.le_normalizer
     obtain ⟨j, hj⟩ := Subgroup.card_dvd_of_le hRN
-    have hdvdN : Nat.card N ∣ 120 := card_perm_five_ch615 ▸ Subgroup.card_subgroup_dvd_card N
+    have hdvdN : Nat.card N ∣ 120 := card_perm_five ▸ Subgroup.card_subgroup_dvd_card N
     have hleN : Nat.card N ≤ 120 := Nat.le_of_dvd (by norm_num) hdvdN
     obtain ⟨l, hl⟩ := hdvdN
     rw [hk] at hj
@@ -410,7 +392,7 @@ theorem mem_of_conj_mem_overgroup_perm_five_ch615 {S₀ : Subgroup (Perm (Fin 5)
       rw [← hNR]
       exact hgN
     · exfalso
-      have htop : N = ⊤ := Subgroup.eq_top_of_card_eq N (by rw [hj, card_perm_five_ch615])
+      have htop : N = ⊤ := Subgroup.eq_top_of_card_eq N (by rw [hj, card_perm_five])
       have hn : R₀.Normal := Subgroup.normalizer_eq_top_iff.mp htop
       rcases eq_bot_or_le_of_normal_perm_five_ch615 hn with hb | hA
       · rw [hb, Subgroup.card_bot] at hk
@@ -420,19 +402,16 @@ theorem mem_of_conj_mem_overgroup_perm_five_ch615 {S₀ : Subgroup (Perm (Fin 5)
     exfalso
     have hidx : R₀.index = 3 := by
       have h := R₀.card_mul_index
-      rw [card_perm_five_ch615, hk] at h
+      rw [card_perm_five, hk] at h
       omega
     rcases eq_bot_or_le_of_normal_perm_five_ch615 (Subgroup.normalCore_normal R₀) with hb | hA
     · have hinj : Function.Injective (MulAction.toPermHom (Perm (Fin 5)) (Perm (Fin 5) ⧸ R₀)) := by
         rw [← MonoidHom.ker_eq_bot_iff, ← Subgroup.normalCore_eq_ker, hb]
       have := Nat.card_le_card_of_injective _ hinj
       rw [Nat.card_perm (α := Perm (Fin 5) ⧸ R₀), ← Subgroup.index, hidx,
-        card_perm_five_ch615] at this
+        card_perm_five] at this
       norm_num [Nat.factorial] at this
     · exact hnA (hA.trans (Subgroup.normalCore_le R₀))
-
-theorem eq_one_of_central_perm_five_ch615 (x : Perm (Fin 5)) (h : ∀ y, x * y = y * x) : x = 1 :=
-  eq_one_of_commute_three_cycles_ch615 x (h _) (h _)
 
 theorem factorFacts_perm_five_ch615 {Γ : Type*} [Group Γ] [Finite Γ] {F : Subgroup Γ}
     (e : ↥F ≃* Perm (Fin 5)) : FactorFacts_ch615 F := by
@@ -448,13 +427,13 @@ theorem factorFacts_perm_five_ch615 {Γ : Type*} [Group Γ] [Finite Γ] {F : Sub
       apply hφinj
       rw [map_mul, map_mul, hφe]
       exact h1
-    have h1 := eq_one_of_commute_three_cycles_ch615 _ (hc _ three_cycles_mem_ch615.1)
+    have h1 := eq_one_of_comm_gens5 _ (hc _ three_cycles_mem_ch615.1)
       (hc _ three_cycles_mem_ch615.2)
     have h2 : (⟨g, hg⟩ : ↥F) = 1 := e.injective (h1.trans (map_one e).symm)
     exact congrArg Subtype.val h2
-  refine ⟨fun h => ?_, center_of_mulEquiv_ch615 e eq_one_of_central_perm_five_ch615, ?_, ?_⟩
+  refine ⟨fun h => ?_, eq_one_of_equiv_central e sym5_center, ?_, ?_⟩
   · have h1 := Subgroup.card_eq_one.mpr h
-    rw [Nat.card_congr e.toEquiv, card_perm_five_ch615] at h1
+    rw [Nat.card_congr e.toEquiv, card_perm_five] at h1
     omega
   · refine isIndec_of_normal_simple_ch615 (N₀ := N₀) ?_ ?_ ?_ hC
     · rintro _ ⟨a, -, rfl⟩
@@ -498,28 +477,15 @@ noncomputable def slRingEquiv_ch615 {n : ℕ} {K K' : Type*} [CommRing K] [CommR
     simp
   map_mul' := map_mul _
 
-theorem charTwo_facts_ch615 {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hK])
-
-theorem exists_finset_four_ch615 {K : Type} [Finite K] (hK : 4 ≤ Nat.card K) :
-    ∃ s : Finset K, s.card = 4 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact hK)
-  exact ⟨s, hs⟩
-
 theorem factorFacts_sl2_two_ch615 {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
     (e : ↥F ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K)) : FactorFacts_ch615 F := by
-  have : CharP K 2 := charTwo_facts_ch615 (n := 1) (by rw [hK, pow_one])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hK, pow_one])
   set e' := e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K).symm
   have h6 : Nat.card F = 6 := by
-    rw [Nat.card_congr e'.toEquiv, card_sl2_field_ch615, hK]
+    rw [Nat.card_congr e'.toEquiv, card_specialLinear_two, hK]
     norm_num
   have hZ : ∀ g ∈ F, (∀ x ∈ F, g * x = x * g) → g = 1 := by
-    refine center_of_mulEquiv_ch615 e' fun A hA => ?_
+    refine eq_one_of_equiv_central e' fun A hA => ?_
     have hc : A ∈ Subgroup.center SL(2, K) :=
       Subgroup.mem_center_iff.mpr fun B => (hA B).symm
     obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hc
@@ -537,14 +503,14 @@ theorem factorFacts_sl2_two_ch615 {K : Type} [Field K] [Finite K] (hK : Nat.card
 theorem factorFacts_sl2_ch615 {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤ n)
     (hK : Nat.card K = 2 ^ n) (e : ↥F ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K)) :
     FactorFacts_ch615 F := by
-  have : CharP K 2 := charTwo_facts_ch615 hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have h4 : 4 ≤ Nat.card K := by
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have hK4 := exists_finset_four_ch615 h4
+  have hK4 := exists_finset_four h4
   set e' := e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K).symm
-  have := CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+  have := Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
   have hs : IsSimpleGroup ↥F := e.isSimpleGroup
   have hns : ¬ Group.IsSolvable ↥F := fun h => not_isSolvable_sl2_ch615 hK4 (by
     have := h
@@ -565,7 +531,7 @@ theorem not_isSolvable_sl3_ch615 {K : Type*} [Field K] (hK : ∃ s : Finset K, s
   have h := hle (Subgroup.mem_top
     (SpecialLinearGroup.transvection (show (1 : Fin 3) ≠ 0 by decide) (1 : K)))
   have h10 := h 1 0 (by decide)
-  simp [SpecialLinearGroup.transvection_coe] at h10
+  simp at h10
 
 theorem factorFacts_sl3_ch615 {K : Type} [Field K] [Finite K] {m : ℕ} (hm : 3 ≤ m)
     (hmodd : Odd m) (hK : Nat.card K = 2 ^ m)
@@ -574,7 +540,7 @@ theorem factorFacts_sl3_ch615 {K : Type} [Field K] [Finite K] {m : ℕ} (hm : 3 
     rw [hK]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hK4 := exists_finset_four_ch615 h4
+  have hK4 := exists_finset_four h4
   set e' := e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 K).symm
   have := CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_three_odd hK hmodd
   have hs : IsSimpleGroup ↥F := e.isSimpleGroup
@@ -599,7 +565,7 @@ theorem mem_of_conj_mem_overgroup_l32_ch615 (e : ↥F ≃* CFSG.QuasithinUnique.
   have h168 := card_l32_ch615 e
   set N := F ⊓ Subgroup.normalizer (R : Set Γ) with hN
   have hRN : R ≤ N := fun r hr => ⟨hRF hr, Subgroup.le_normalizer hr⟩
-  have hgN : g ∈ N := ⟨hg, mem_normalizer_of_conj_mem_l32_ch615 hgR⟩
+  have hgN : g ∈ N := ⟨hg, mem_normalizer_of_forall hgR⟩
   obtain ⟨j, hj⟩ := Subgroup.card_dvd_of_le hRN
   have hdvdN : Nat.card N ∣ 168 := h168 ▸ Subgroup.card_dvd_of_le (inf_le_left : N ≤ F)
   have hleN : Nat.card N ≤ 168 := Nat.le_of_dvd (by norm_num) hdvdN

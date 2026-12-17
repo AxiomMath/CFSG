@@ -24,7 +24,7 @@ theorem lieModel_twistedE6_of_mulEquiv_derivedCentralQuotient {f : ℕ} (hf : 1 
       (frobQ 2 f))) :
     LieModel R .twistedE6 0 2 f := by
   have hK : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ TwistTag.E6.order := by
-    rw [TwE6Toral.card_galoisField_two_mul f hf]
+    rw [LieKnownR2.ExcPos.excU7Cover_card_field f hf]
     rfl
   refine Or.inr (Or.inl ⟨rfl, by decide, ⟨Nat.prime_two, hf, rfl⟩, ?_⟩)
   exact ⟨GaloisField 2 (2 * f), inferInstance, inferInstance, hK, frobQ 2 f, frobQ_apply 2 f,
@@ -34,7 +34,7 @@ theorem isQuasisimple_graphFixedRootGroup (f : ℕ) (hf : 1 ≤ f) :
     CFSG.IsQuasisimple ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f))
       (frobQ 2 f)) := by
   have hK : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 :=
-    TwE6Toral.card_galoisField_two_mul f hf
+    LieKnownR2.ExcPos.excU7Cover_card_field f hf
   have hperf := (finite_fixed_root_group_perfect TwistTag.E6 Nat.prime_two hf
     (GaloisField 2 (2 * f)) hK (frobQ 2 f) (frobQ_apply 2 f)).2.2.1
   have h4 : 4 ≤ Nat.card (GaloisField 2 (2 * f)) := by

@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec4N6Core
 public import CFSG.Quasithin.Vol2.Ch12Sec4N6F4
 public import CFSG.Quasithin.Vol2.Ch12Sec2Wired
 public import CFSG.Quasithin.Vol2.Ch12Sec4Wired
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,7 +29,7 @@ theorem pCore_le_V_mul_D (hcomm : ⁅pCoreOf 2 (L ⊔ T), L⁆ = V)
     ∃ w ∈ V, ∃ d ∈ T ⊓ Subgroup.centralizer (L : Set G), p = w * d := by
   have hPab := c.pCore_comm hcomm
   have hsup := c.mem_sup_of_commute_pCore hcomm (c.pCore_le_Q hp) (fun q hq => hPab q hq p hp)
-  refine mem_sup_of_commute ?_ hsup
+  refine exists_mul_of_mem_sup_of_comm ?_ hsup
   intro a ha b hb
   have hbQ : b ∈ pCoreOf 2 (L ⊔ T) := c.CTL_le_Q hb
   rw [c.Q] at hbQ

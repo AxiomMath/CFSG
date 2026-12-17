@@ -2,6 +2,7 @@ module
 
 
 public import CFSG.Quasithin.Recognition.Stroth.BenderChief
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -134,7 +135,7 @@ theorem caseA_exists_chiefStep_of_not_le_centralizerMod {H U X N : Subgroup G}
     by_contra hnc
     exact hcon ⟨L, K, hstep, hXL, hKN, hnc⟩
   obtain ⟨T, hT, hQT⟩ :=
-    F1.exists_isSylowTwoOf_ge (CFSG.LieType.BorelTits.pCoreOf_le 2 H)
+    Loc442Q.exists_sylowTwo_ge (CFSG.LieType.BorelTits.pCoreOf_le 2 H)
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H)
   obtain ⟨c, hser⟩ := F112W.exists_isChiefSeriesBetween hXU N hNU hXN
   have key : ∀ (M : Subgroup G) (m : ℕ), F112W.IsChiefSeriesBetween H U X M m → M ≤ N →
@@ -151,7 +152,7 @@ theorem caseA_exists_chiefStep_of_not_le_centralizerMod {H U X N : Subgroup G}
           rw [Subgroup.commutator_le]
           intro k hk t ht
           have ht' : t ∈ twoResidual H := by
-            rw [F6.twoResidual_eq_oTwoUpper]
+            rw [H13.twoResidual_eq_oTwoUpper_bridge]
             exact ht
           have hcent := hcon' L P hstep hs.le hMN ht'
           have h1 : t * k * t⁻¹ * k⁻¹ ∈ L := hcent.2.2 k hk
@@ -165,7 +166,7 @@ theorem caseA_exists_chiefStep_of_not_le_centralizerMod {H U X N : Subgroup G}
   have hcommX : ⁅N, oTwoUpper H⁆ ≤ X :=
     (F112W.isChiefSeriesBetween_zero_iff hUH hUQ hXU hNU hXN).mp hser
   apply hnot
-  rw [F6.twoResidual_eq_oTwoUpper]
+  rw [H13.twoResidual_eq_oTwoUpper_bridge]
   intro t ht
   have htH : t ∈ H := oTwoUpper_le H ht
   refine ⟨htH, D14.le_normalizer_of_isNormalIn hXU htH, fun k hk => ?_⟩
@@ -180,7 +181,7 @@ theorem caseA_not_isCentralStep_of_not_le_centralizerMod {H L K : Subgroup G}
   intro hcent
   apply hnot
   intro t ht
-  rw [F6.twoResidual_eq_oTwoUpper] at ht
+  rw [H13.twoResidual_eq_oTwoUpper_bridge] at ht
   have htH : t ∈ H := oTwoUpper_le H ht
   have hcomm : ⁅oTwoUpper H, K⁆ ≤ L := D14.commutator_le_of_isCentralStep hcent
   exact ⟨htH, hHL htH, fun k hk => (Subgroup.commutator_le.mp hcomm) t ht k hk⟩

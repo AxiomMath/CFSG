@@ -147,7 +147,7 @@ theorem exists_d4Line_layer {ψ : Fin 3 → SL(3, K) →* adjointGroup Tag.E6 K}
   have hQhadj : Qh ∈ adjointGroup Tag.E6 Ω :=
     mul_mem (mul_mem (ψΩ 0 Qs).2 (ψΩ 1 Qs).2) (ψΩ 2 Qs).2
   have hHadj : H ∈ adjointGroup Tag.E6 Ω :=
-    mul_mem (mul_mem (CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup' hc)
+    mul_mem (mul_mem (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hc)
       (canonicalRep_mem_adjointGroup _ Ω e6D4m)) (inv_mem hQhadj)
   have hPfix : ∀ z ∈ Pk, Units.map (entrywiseHom Fr) (H⁻¹ * z * H) = H⁻¹ * z * H :=
     fun z hz => hH2 z hz.2
@@ -225,7 +225,7 @@ theorem exists_d4Line_layer {ψ : Fin 3 → SL(3, K) →* adjointGroup Tag.E6 K}
     exact layerHom_injective H this
   · intro S hSroot hfix hLevi u hu hcomm
     have hιu : ι u ∈ rootSpan Tag.E6 Ω S :=
-      map_baseChangeGL_rootSpan_le (algebraMap K Ω) S ⟨(u : ModGL Tag.E6 K), hu, rfl⟩
+      StandardType.LieCore.l10lG1_map_baseChangeGL_rootSpan_le (algebraMap K Ω) S ⟨(u : ModGL Tag.E6 K), hu, rfl⟩
     set Q01 : ModGL Tag.E6 Ω := frameBlock ψΩ 0 Qs * frameBlock ψΩ 1 Qs with hQ01
     set P2 : ModGL Tag.E6 Ω := frameBlock ψΩ 2 Qs with hP2
     have hQhe : Qh = Q01 * P2 := rfl

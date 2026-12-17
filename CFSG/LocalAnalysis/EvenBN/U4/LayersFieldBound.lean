@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
 
 public section
 
@@ -20,7 +22,6 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.ABGLocalTools (IsSylowOf)
-open CFSG.LocalAnalysis.EvenBN.Common (mem_normalizer_inf)
 
 noncomputable abbrev miyamotoH1G {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K) {G : Type}
     [Group G] (L : Subgroup G) (η : L ≃* gramSU h (miyamotoJ4 K)) (t : G) : Subgroup G :=
@@ -73,7 +74,7 @@ theorem mem_normalizer_A1_of_mem (hS : Setting h L η t Q T) {x : G}
     (hxC : x ∈ centralizer ({t} : Set G)) (hxF : x ∈ normalizer (miyamotoF1G h L η t : Set G)) :
     x ∈ normalizer (miyamotoA1G h L η : Set G) := by
   rw [← hS.F1_inf_C]
-  exact mem_normalizer_inf hxF (le_normalizer hxC)
+  exact mem_normalizer_inf_of_mem hxF (le_normalizer hxC)
 
 theorem exists_act_eq_of_mem_H1 (hS : Setting h L η t Q T) {x : G}
     (hxC : x ∈ centralizer ({t} : Set G)) (hx : x ∈ miyamotoH1G h L η t) :
@@ -142,7 +143,7 @@ theorem isSylowOf_zpowers_H1 (hS : Setting h L η t Q T) :
     IsSylowOf 2 (zpowers t)
       (miyamotoH1G h L η t ⊓ centralizer (miyamotoN1G h L η : Set G)) := by
   have : CharP K 2 := h.charP
-  refine CFSG.ComponentClassification.AS81.Sec2Quot.isSylowOf_of_forall_mem_normalizer
+  refine CGT.PushingUpLit.A78G0.isSylowOf_of_mem_normalizer
     (zpowers_le.2 ⟨hS.t_mem_H1, hS.t_mem_centralizer_N1⟩)
     (IsPGroup.of_card (n := 1) (by rw [hS.card_zpowers_t, pow_one]))
     fun c hc hcN ⟨k, hk⟩ => ?_

@@ -8,8 +8,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (centralizerMod mem_normalizer_inf
-  exists_mem_forall_conj_mem_of_isPGroup)
+open CFSG.LocalAnalysis.EvenBN.Common (centralizerMod exists_mem_forall_conj_mem_of_isPGroup)
 
 namespace Setting
 
@@ -24,7 +23,7 @@ theorem normalizer_H_inf_C_le_normalizer_D2 (hS : Setting h L η t Q T) {c : G}
   exact CFSG.EvenSmallLie.UnitarySix.YamadaD.le_normalizer_oTwo _ (hS.H_le_normalizer_M hc)
 
 theorem t_mem_D2 (hS : Setting h L η t Q T) : t ∈ miyamotoD2G h L η t Q :=
-  hS.EB2_le_D2 (mem_sup_right (mem_sup_left (mem_zpowers t)))
+  hS.EB2_le_D2 (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers t)))
 
 theorem A2_le_D2 (hS : Setting h L η t Q T) : miyamotoA2G h L η ≤ miyamotoD2G h L η t Q :=
   (le_sup_right.trans le_sup_right).trans hS.EB2_le_D2

@@ -11,21 +11,21 @@ open Equiv
 
 theorem support_subset_of_mem_closure_threeCycles {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     {P : Finset Ω} {g : Perm Ω}
-    (hg : g ∈ Subgroup.closure {h : Perm Ω | h.IsThreeCycle ∧ h.support ⊆ P}) :
-    g.support ⊆ P := by
+    (hg : g ∈ Subgroup.closure {h : Perm Ω | h.IsThreeCycle ∧ h.supportFinset ⊆ P}) :
+    g.supportFinset ⊆ P := by
   classical
-  refine Subgroup.closure_induction (p := fun y _ => y.support ⊆ P) ?_ ?_ ?_ ?_ hg
+  refine Subgroup.closure_induction (p := fun y _ => y.supportFinset ⊆ P) ?_ ?_ ?_ ?_ hg
   · rintro h ⟨-, hsupp⟩
     exact hsupp
   · simp
   · intro x y _ _ hx hy
-    exact (Equiv.Perm.support_mul_le x y).trans (Finset.union_subset hx hy)
+    exact (Equiv.Perm.supportFinset_mul_subset x y).trans (Finset.union_subset hx hy)
   · intro x _ hx
-    simpa [Equiv.Perm.support_inv] using hx
+    simpa [Equiv.Perm.supportFinset_inv] using hx
 
 theorem isSolvable_closure_threeCycles_of_card_le_four {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     {P : Finset Ω} (hP : P.card ≤ 4) :
-    Group.IsSolvable ↥(Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ g.support ⊆ P}) := by
+    Group.IsSolvable ↥(Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ g.supportFinset ⊆ P}) := by
   classical
   let f : Perm {x : Ω // x ∈ P} →* Perm Ω := Equiv.Perm.ofSubtype (p := fun x => x ∈ P)
   have hperm : Group.IsSolvable (Perm {x : Ω // x ∈ P}) := by
@@ -35,25 +35,25 @@ theorem isSolvable_closure_threeCycles_of_card_le_four {Ω : Type*} [Fintype Ω]
   have hrange : Group.IsSolvable ↥f.range :=
     @Group.isSolvable_of_surjective (Perm {x : Ω // x ∈ P}) (↥f.range) _ _
       f.rangeRestrict f.rangeRestrict_surjective hperm
-  have hle : Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ g.support ⊆ P} ≤ f.range := by
+  have hle : Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ g.supportFinset ⊆ P} ≤ f.range := by
     rw [Subgroup.closure_le]
     rintro g ⟨-, hsupp⟩
     exact Equiv.Perm.mem_range_ofSubtype_iff.mpr hsupp
   exact @Group.isSolvable_of_isSolvable_injective
-    (↥(Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ g.support ⊆ P})) (↥f.range) _ _
+    (↥(Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ g.supportFinset ⊆ P})) (↥f.range) _ _
     (Subgroup.inclusion hle) (Subgroup.inclusion_injective hle) hrange
 
 theorem commutator_closure_threeCycles_eq_bot {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     {P Q : Finset Ω} (hPQ : Disjoint P Q) :
-    ⁅Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ g.support ⊆ P},
-      Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ g.support ⊆ Q}⁆ = ⊥ := by
+    ⁅Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ g.supportFinset ⊆ P},
+      Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ g.supportFinset ⊆ Q}⁆ = ⊥ := by
   classical
   rw [eq_bot_iff, Subgroup.commutator_le]
   intro a ha b hb
   have haP := support_subset_of_mem_closure_threeCycles ha
   have hbQ := support_subset_of_mem_closure_threeCycles hb
   have hdisj : Equiv.Perm.Disjoint a b := by
-    rw [Equiv.Perm.disjoint_iff_disjoint_support, Finset.disjoint_left]
+    rw [Equiv.Perm.disjoint_iff_disjoint_supportFinset, Finset.disjoint_left]
     intro x hxa hxb
     exact (Finset.disjoint_left.mp hPQ (haP hxa)) (hbQ hxb)
   have hcomm : a * b = b * a := (Equiv.Perm.Disjoint.commute hdisj).eq
@@ -62,13 +62,13 @@ theorem commutator_closure_threeCycles_eq_bot {Ω : Type*} [Fintype Ω] [Decidab
 
 theorem conj_mem_closure_threeCycles {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     {ℬ : Finset (Finset Ω)} {g c : Perm Ω} {P : Finset Ω}
-    (hgP : P.image g ∈ ℬ) (hc : c.IsThreeCycle) (hsupp : c.support ⊆ P) :
+    (hgP : P.image g ∈ ℬ) (hc : c.IsThreeCycle) (hsupp : c.supportFinset ⊆ P) :
     g * c * g⁻¹ ∈
-      Subgroup.closure {h : Perm Ω | h.IsThreeCycle ∧ ∃ Q ∈ ℬ, h.support ⊆ Q} := by
+      Subgroup.closure {h : Perm Ω | h.IsThreeCycle ∧ ∃ Q ∈ ℬ, h.supportFinset ⊆ Q} := by
   refine Subgroup.subset_closure ⟨?_, P.image g, hgP, ?_⟩
   · rw [Equiv.Perm.IsThreeCycle, Equiv.Perm.cycleType_conj]
     exact hc
-  · rw [Equiv.Perm.support_conj, Finset.map_eq_image]
+  · rw [Equiv.Perm.supportFinset_conj, Finset.map_eq_image]
     exact Finset.image_subset_iff.mpr fun x hx =>
       Finset.mem_image_of_mem g (hsupp hx)
 
@@ -77,13 +77,13 @@ theorem isSolvable_closure_threeCycles_sup {Ω : Type*} [Fintype Ω] [DecidableE
     (h4 : ∀ P ∈ ℬ, P.card ≤ 4) {T : Subgroup (Perm Ω)} (hT : Group.IsSolvable ↥T)
     (hTℬ : ∀ g ∈ T, ∀ P ∈ ℬ, P.image g ∈ ℬ) :
     Group.IsSolvable
-      ↥(Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ ∃ P ∈ ℬ, g.support ⊆ P} ⊔ T) := by
+      ↥(Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ ∃ P ∈ ℬ, g.supportFinset ⊆ P} ⊔ T) := by
   classical
   let NP : Finset Ω → Subgroup (Perm Ω) := fun P =>
-    Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ g.support ⊆ P}
+    Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ g.supportFinset ⊆ P}
   let S : Finset (Subgroup (Perm Ω)) := ℬ.image NP
   let N : Subgroup (Perm Ω) :=
-    Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ ∃ P ∈ ℬ, g.support ⊆ P}
+    Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ ∃ P ∈ ℬ, g.supportFinset ⊆ P}
   let G : Subgroup (Perm Ω) := N ⊔ T
   change Group.IsSolvable ↥G
   have hNP_solv : ∀ P ∈ ℬ, Group.IsSolvable ↥(NP P) := by
@@ -113,7 +113,7 @@ theorem isSolvable_closure_threeCycles_sup {Ω : Type*} [Fintype Ω] [DecidableE
     exact CFSG.Quasithin.R3c21.S0.isSolvable_biSup S hSsolv hnormal
   have hN_eq : N = S.sup id := by
     apply le_antisymm
-    · change Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ ∃ P ∈ ℬ, g.support ⊆ P} ≤
+    · change Subgroup.closure {g : Perm Ω | g.IsThreeCycle ∧ ∃ P ∈ ℬ, g.supportFinset ⊆ P} ≤
         S.sup id
       rw [Subgroup.closure_le]
       intro g hg
@@ -132,7 +132,7 @@ theorem isSolvable_closure_threeCycles_sup {Ω : Type*} [Fintype Ω] [DecidableE
     exact hSupSolv
   have hconj_for : ∀ {h : Perm Ω}, h ∈ T → ∀ {y : Perm Ω}, y ∈ N → h * y * h⁻¹ ∈ N := by
     intro h hh y hy
-    change y ∈ Subgroup.closure {z : Perm Ω | z.IsThreeCycle ∧ ∃ P ∈ ℬ, z.support ⊆ P} at hy
+    change y ∈ Subgroup.closure {z : Perm Ω | z.IsThreeCycle ∧ ∃ P ∈ ℬ, z.supportFinset ⊆ P} at hy
     refine Subgroup.closure_induction (p := fun z _ => h * z * h⁻¹ ∈ N) ?_ ?_ ?_ ?_ hy
     · rintro c ⟨hc, P, hP, hsupp⟩
       exact conj_mem_closure_threeCycles (hTℬ h hh P hP) hc hsupp

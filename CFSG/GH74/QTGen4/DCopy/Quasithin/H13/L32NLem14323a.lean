@@ -6,6 +6,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NItems143b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14323
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1434
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneHat
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -50,7 +51,7 @@ theorem lemma14323Parts_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_
         ∀ x ∈ D.img (CFSG.conjugate (centerOf (fsuU T V)) g), ∀ v ∈ D.hat V, x v = v) ∧
       (l32nH T V ⊓ Subgroup.normalizer (L : Set G)) ⊔ l32nCHat T V < l32nH T V := by
   intro G _ _ T L V h V₂ g hV₂ hgP hgN D hd
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   have hs := h.setting1282One_F4 h13322 hV hV₂
   obtain ⟨-, hE, -⟩ := h12811 G T L V 3 (fsuV1 T V) V₂ hs g hgP hgN
@@ -98,7 +99,7 @@ theorem lemma14323Parts_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_
   · have hV₂4 : Nat.card V₂ = 4 := hV₂.1.2.1
     have hlt12 : fsuV1 T V < V₂ := lt_of_le_of_ne hV₂.2 fun he => by
       rw [he] at hV1; omega
-    obtain ⟨a, haV₂, ha1⟩ := IsConcreteLE.exists_of_lt hlt12
+    obtain ⟨a, haV₂, ha1⟩ := exists_mem_notMem_of_lt hlt12
     obtain ⟨-, h5, -⟩ := h12811h G T L V 3 (fsuV1 T V) V₂ hs g hgP hgN a haV₂ ha1 D
     rw [hrE, hd] at h5
     change 2 + Nat.log 2 ((D.img (CFSG.conjugate (centerOf (fsuU T V)) g)).relIndex
@@ -183,7 +184,7 @@ theorem lemma14323Parts_of_inputs_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_
         rw [← D.ρ_π ⟨k, hHN hk⟩ v (hVU hv)]
         exact hmaps (L128A.HatU.rho_mem_img D hk (hHN hk)) _
           (L128A.HatU.π_mem_hat D hv (hVU hv))
-      | one => rw [L128A.HatU.π_one]; exact Submodule.zero_mem _
+      | one => rw [HatModelU.π_one]; exact Submodule.zero_mem _
       | mul y y' hy hy' ih ih' =>
         rw [D.π_mul y hy y' hy']
         exact Submodule.add_mem _ ih ih'
@@ -241,7 +242,7 @@ theorem lemma14324One_of_big_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F
         rcases huniq _ hxc with h1 | h1
         · exact Or.inl (congrArg Subtype.val h1)
         · exact Or.inr (congrArg Subtype.val h1)
-      obtain ⟨c, hcZ, hcV⟩ := IsConcreteLE.exists_of_lt hlt
+      obtain ⟨c, hcZ, hcV⟩ := exists_mem_notMem_of_lt hlt
       obtain ⟨-, -, -, hV1, -⟩ := stmtL32NModule_of_inputs_F4 h1332 h1334 G T L V h.hyp h.fsu
       have hV1ne : fsuV1 T V ≠ ⊥ := fun hb => by
         rw [hb, Subgroup.card_bot] at hV1

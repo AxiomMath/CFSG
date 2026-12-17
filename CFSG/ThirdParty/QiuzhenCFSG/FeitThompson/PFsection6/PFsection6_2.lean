@@ -347,16 +347,6 @@ private noncomputable def theorem_6_2_subrepresentationCompOrderIso
     intro σ τ
     rfl
 
-private theorem theorem_6_2_isIrreducible_comp_surjective
-    {G H k V : Type*} [Monoid G] [Monoid H] [Field k]
-    [AddCommGroup V] [Module k V]
-    (ρ : Representation k H V) (φ : G →* H) (hφ : Function.Surjective φ)
-    (hρ : Representation.IsIrreducible ρ) :
-    Representation.IsIrreducible (ρ.comp φ) := by
-  have : Representation.IsIrreducible ρ := hρ
-  exact OrderIso.isSimpleOrder
-    (theorem_6_2_subrepresentationCompOrderIso ρ φ hφ)
-
 private theorem theorem_6_2_quotient_irreducible_degree_data
     (Q : Type u) [Group Q] [Finite Q] :
     ∃ (ι : Type) (_ : Fintype ι) (_ : DecidableEq ι)
@@ -588,7 +578,7 @@ public theorem theorem_6_2_pf15_degree_lower
     exact (Theory.Character.irreducible_iff_character_norm_one (ρQ i)).2 hnorm
   have hρKirr : ∀ i, Representation.IsIrreducible (ρK i) := by
     intro i
-    exact theorem_6_2_isIrreducible_comp_surjective (ρQ i) q
+    exact representation_isIrreducible_comp_surjective (ρQ i) q
       (QuotientGroup.mk'_surjective (A.subgroupOf K)) (hρQirr i)
   have hθirr : ∀ i, Section1.IsIrreducibleCharacterOnGroup (θ i) := by
     intro i

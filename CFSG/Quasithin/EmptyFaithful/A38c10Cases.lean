@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Background.FLcLn
 public import CFSG.Quasithin.Background.InternalSecTwo
 public import CFSG.Quasithin.EmptyFaithful.S153Cases
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -65,24 +69,6 @@ section Odd
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem eq_one_of_isPGroup_odd {P : Subgroup G} (hP : IsPGroup 2 ↥P) {y : G} (hy : y ∈ P)
-    (hodd : Odd (orderOf y)) : y = 1 := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hP ⟨y, hy⟩
-  have hk' : orderOf y = 2 ^ k := (Subgroup.orderOf_coe (⟨y, hy⟩ : P)).trans hk
-  rw [hk'] at hodd
-  have hk0 : k = 0 := by
-    by_contra hne
-    exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, hne⟩)
-  rw [hk0, pow_zero] at hk'
-  exact orderOf_eq_one_iff.mp hk'
-
-theorem card_eq_nine_of_elemAbelian {X : Type*} [Group X] (hE : IsElemAbelianOfRank 3 2 X) :
-    Nat.card X = 9 := by
-  obtain ⟨e⟩ := hE
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
-  simp [Fintype.card_pi]
-
 variable {T Mc M V₁ V₂ Yp : Subgroup G} {t : G}
 
 theorem odd_centralizes_Z_trivial (h113 : StageLemma14113) (hh : Hyp15310 G T Mc M V₁ V₂ Yp t)
@@ -133,7 +119,7 @@ theorem odd_centralizes_Z_trivial (h113 : StageLemma14113) (hh : Hyp15310 G T Mc
       refine ⟨hy, Subgroup.mem_centralizer_iff.2 fun v hv => ?_⟩
       exact (Subgroup.mem_centralizer_singleton_iff).mp (hV hv)
     rw [← hcore] at hyC
-    exact eq_one_of_isPGroup_odd (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hyC hodd
+    exact F53Push.eq_one_of_odd_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _) hyC hodd
   · exfalso
     have h27 : Nat.card (OTwoQuot (Y153 Mc M)) = 3 ^ 3 := hP.2.1
     rw [card_eq_nine_of_elemAbelian hE] at h27
@@ -157,7 +143,7 @@ theorem closeV {L S Yp Y₁ Y₂ Vp V₁ : Subgroup G}
   have hUVp : ⁅Vp, L⁆ ≤ Vp := Subgroup.le_normalizer_iff_commutator_le_left.mp hLN
   have hLU : ∀ l ∈ L, ∀ u ∈ ⁅Vp, L⁆, l * u * l⁻¹ ∈ ⁅Vp, L⁆ := fun l hl u hu =>
     (Subgroup.mem_normalizer_iff.mp
-      (SBd5.mem_normalizer_commutator_of (hLN hl) (Subgroup.le_normalizer hl)) u).mp hu
+      (mem_normalizer_commutator_of_mem (hLN hl) (Subgroup.le_normalizer hl)) u).mp hu
   let X : Subgroup G :=
     { carrier := {u | u ∈ ⁅Vp, L⁆ ∧ ∃ c ∈ Vp ⊓ Subgroup.centralizer (L : Set G), c * u ∈ V₁}
       one_mem' := ⟨one_mem _, 1, one_mem _, by simp⟩
@@ -199,7 +185,7 @@ theorem closeV {L S Yp Y₁ Y₂ Vp V₁ : Subgroup G}
     rw [e]
     exact h1
   have hBN : S ⊓ L ≤ Subgroup.normalizer (X : Set G) :=
-    FLc.le_normalizer_of_conj_mem hBX
+    CFSG.le_normalizer_of_conj hBX
   have hX0 : X = ⊥ := by
     by_contra hne
     have hsup : IsPGroup 2 ↥(X ⊔ (S ⊓ L)) := hX2.to_sup_of_normal_left' hB2 hBN

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixHBase
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixHCenter
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -45,15 +49,6 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {K : Type} [Field K] [CharP K 2]
   [Finite K] {n : ℕ} {φ : L ≃* antiSp K} {t : G} {i : Axis}
 
-omit [Finite G] in
-theorem sixH_h5_le_normalizer_of_conj {Q T : Subgroup G}
-    (hN : ∀ g ∈ T, ∀ c ∈ Q, g * c * g⁻¹ ∈ Q) : T ≤ normalizer (Q : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨hN g hg c, fun hc => ?_⟩
-  simpa [mul_assoc] using hN g⁻¹ (inv_mem hg) (g * c * g⁻¹) hc
-
 theorem sixH_h5_T0_eq (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i, x * x ∈ U φ i) :
     T₀ φ t i.swap = Astar φ t i ⊔ P₂ φ t i.swap := by
   have hAT : Astar φ t i ≤ T₀ φ t i.swap :=
@@ -64,11 +59,11 @@ theorem sixH_h5_T0_eq (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i, 
     SixG.normalIn_Astar hS.fc i hS.ne_bot hS.eq_bot hM2
   obtain ⟨hA1, hA2, -⟩ := hAn
   have hNA : Tplus φ t i ≤ normalizer (Astar φ t i : Set G) :=
-    sixH_h5_le_normalizer_of_conj fun g hg a ha =>
+    W_le_normalizer_of fun g hg a ha =>
       (Subgroup.normal_subgroupOf_iff hA1).mp hA2 a g ha hg
   have hPN : P₂ φ t i.swap ≤ normalizer (Astar φ t i : Set G) :=
     hPT.trans (hTT.trans hNA)
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hPN
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hPN
   have hinf : Astar φ t i ⊓ P₂ φ t i.swap = Cstar φ t i :=
     SixG.Astar_inf_P₂ hS.fc i hS.ne_bot hS.eq_bot
   have hcA : Nat.card (Astar φ t i) = Nat.card K ^ 8 :=
@@ -116,7 +111,7 @@ theorem sixH_h5_comm (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i, x
     exact Subgroup.mem_inf.mpr ⟨hAc g hg c hcA, hPc g hg c hcP⟩
   have hZ' : Astar φ t i ⊔ P₂ φ t i.swap ≤ normalizer (Cstar φ t i : Set G) := by
     rw [← hT]
-    exact sixH_h5_le_normalizer_of_conj hCc
+    exact W_le_normalizer_of hCc
   have hZA : Astar φ t i ≤ normalizer (Cstar φ t i : Set G) := le_sup_left.trans hZ'
   have hZB : Bstar φ t i ⊔ Xk φ t i.swap ≤ normalizer (Cstar φ t i : Set G) := by
     rw [← hAeq]
@@ -167,45 +162,6 @@ theorem sixH_h5 (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i, x * x 
   intro m x hm hx
   have h2 := mul_mem (hCM (sixH_h5_comm hS hM2 x hx m (hle hm))) hm
   simpa [mul_assoc] using h2
-
-theorem sixH_h6_swap_swap (k : Axis) : k.swap.swap = k := by
-  cases k <;> rfl
-
-omit [Finite G] in
-theorem sixH_h6_sup_comm {X Y : Subgroup G} {z : G}
-    (hX : ∀ x ∈ X, x * z = z * x) (hY : ∀ y ∈ Y, y * z = z * y) :
-    ∀ m ∈ X ⊔ Y, m * z = z * m := by
-  have hle : X ⊔ Y ≤ Subgroup.centralizer ({z} : Set G) := by
-    refine sup_le ?_ ?_
-    · intro x hx
-      rw [Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff.mp hh]
-      exact (hX x hx).symm
-    · intro y hy
-      rw [Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff.mp hh]
-      exact (hY y hy).symm
-  intro m hm
-  exact (Subgroup.mem_centralizer_iff.mp (hle hm) z (Set.mem_singleton z)).symm
-
-omit [Finite G] in
-theorem sixH_h6_conj_mem_cen {M : Subgroup G} {g x : G} (hg : g ∈ normalizer (M : Set G))
-    (hx : x ∈ Subgroup.centralizer (M : Set G)) :
-    g * x * g⁻¹ ∈ Subgroup.centralizer (M : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro h hh
-  have hh' : g⁻¹ * h * g ∈ (M : Set G) := by
-    rw [Subgroup.mem_normalizer_iff] at hg
-    refine (hg (g⁻¹ * h * g)).mpr ?_
-    have e : g * (g⁻¹ * h * g) * g⁻¹ = h := by group
-    rw [e]
-    exact hh
-  have hc := hx (g⁻¹ * h * g) hh'
-  calc h * (g * x * g⁻¹) = g * ((g⁻¹ * h * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * h * g)) * g⁻¹ := by rw [hc]
-    _ = g * x * g⁻¹ * h := by group
 
 omit [Finite G] [Finite K] in
 theorem sixH_h6_U_central (h1 : H1Concl φ t i) {u g : G} (hu : u ∈ U φ i)
@@ -264,14 +220,14 @@ theorem sixH_h6 (hS : SCSetting L K n φ t i) (_hM2 : ∀ x ∈ Mc φ t i, x * x
   have hWC : Wk φ t i.swap ≤ centralizer (Mhat φ t i i.swap : Set G) := by
     intro z hz
     rw [Subgroup.mem_centralizer_iff]
-    exact sixH_h6_sup_comm (X := Mc φ t i) (Y := Mw φ t i i.swap) (z := z)
+    exact commute_sup_of_commute (A := Mc φ t i) (B := Mw φ t i i.swap) (c := z)
       (fun y hy => (sixH_h6_Wk_Mc hS hz hy).symm) (fun m hm => (sixH_h6_Wk_Mw hS hsw hz hm).symm)
   have hUCen : U φ i ≤ centralizer (Mhat φ t i i.swap : Set G) := by
     intro u hu
     exact Subgroup.mem_centralizer_iff.mpr (fun m hm => sixH_h6_U_central h1 hu (hMj hm))
   have hPT0 : P φ ≤ T₀ φ t i.swap := le_sup_of_le_left (le_sup_of_le_left le_sup_left)
   have hT0N_M : T₀ φ t i.swap ≤ normalizer (Mhat φ t i i.swap : Set G) :=
-    sixH_h5_le_normalizer_of_conj fun g hg c hc =>
+    W_le_normalizer_of fun g hg c hc =>
       (Subgroup.normal_subgroupOf_iff hle).mp h5.2 c g hc hg
   have hAN : T₀ φ t i.swap ≤ normalizer (A φ i.swap : Set G) :=
     SixG.le_normalizer_A_of_E hS.fc i.swap (le_trans (NextCores.T₀_le_En hS.fc i.swap) inf_le_left)
@@ -280,7 +236,7 @@ theorem sixH_h6 (hS : SCSetting L K n φ t i) (_hM2 : ∀ x ∈ Mc φ t i, x * x
   have hwN : w φ i.swap ∈ normalizer (Mhat φ t i i.swap : Set G) :=
     SixF.w_mem_normalizer_Mhat' i i.swap
   have hUA : U φ i ≤ A φ i.swap :=
-    pull_mono φ ((FullCenter.rootU_le_center (K := K) i).trans
+    pull_mono φ ((OneAxisRadical.rootU_le_center (K := K) i).trans
       (FullCenter.center_le_rootA (K := K) i.swap))
   have hX : A φ i.swap ⊓ centralizer (Mhat φ t i i.swap : Set G) = A φ i.swap := by
     apply sixH_s3_invariant_A i
@@ -288,16 +244,16 @@ theorem sixH_h6 (hS : SCSetting L K n φ t i) (_hM2 : ∀ x ∈ Mc φ t i, x * x
     · intro p hp x hx
       obtain ⟨hxA, hxC⟩ := Subgroup.mem_inf.mp hx
       exact Subgroup.mem_inf.mpr
-        ⟨(Subgroup.mem_normalizer_iff.mp (hPAN hp) x).mp hxA, sixH_h6_conj_mem_cen (hPN hp) hxC⟩
+        ⟨(Subgroup.mem_normalizer_iff.mp (hPAN hp) x).mp hxA, EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hPN hp) hxC⟩
     · intro x hx
       obtain ⟨hxA, hxC⟩ := Subgroup.mem_inf.mp hx
       exact Subgroup.mem_inf.mpr
-        ⟨FullCenterWeyl.conj_w_mem_A hS.fc i.swap hxA, sixH_h6_conj_mem_cen hwN hxC⟩
+        ⟨FullCenterWeyl.conj_w_mem_A hS.fc i.swap hxA, EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hwN hxC⟩
     · exact le_inf hUA hUCen
   have hAC : A φ i.swap ≤ centralizer (Mhat φ t i i.swap : Set G) := inf_eq_left.mp hX
   have hWU : (Wk φ t i.swap : Set G) * (U φ i : Set G) = (F φ t ⊓ D φ t i.swap : Set G) := by
     have h := FullCenterTorus.W_mul_U hS.fc i.swap
-    rw [sixH_h6_swap_swap] at h
+    rw [FullCenterMutual.swap_swap_axis] at h
     exact h
   have hFD : F φ t ⊓ D φ t i.swap ≤ centralizer (Mhat φ t i i.swap : Set G) := by
     intro x hx
@@ -352,7 +308,7 @@ theorem sixH_h7_no_t (hS : SCSetting L K n φ t i) {a : G} (ha : a ∈ A φ i)
     Subgroup.commutator_mem_commutator ha hwF
   rw [((FullCenterWeyl.cross_dich h i).resolve_left hS.ne_bot).1] at hcm
   have hZ : RootAxisTwoCore.coordG φ i.swap 1 ∈ Z₀ φ :=
-    pull_mono φ (FullCenter.rootU_le_center (K := K) i.swap) huU
+    pull_mono φ (OneAxisRadical.rootU_le_center (K := K) i.swap) huU
   have hau : a * RootAxisTwoCore.coordG φ i.swap 1 = RootAxisTwoCore.coordG φ i.swap 1 * a :=
     FullCenterTorus.comm_ZP h (FullCenterWeyl.A_le_H h i ha) hZ
   have hcu := sixH_h7_alg (c := a * w * a⁻¹ * w⁻¹) rfl hwt hwu hau (hc w hwK).symm
@@ -421,7 +377,7 @@ theorem sixH_h7 (hS : SCSetting L K n φ t i) (hM2 : ∀ x ∈ Mc φ t i, x * x 
   unfold H6Concl at h6
   have hMT : Mhat φ t i i.swap ≤ T₀ φ t i.swap := h5.1
   have hT0N : T₀ φ t i.swap ≤ normalizer (Mhat φ t i i.swap : Set G) :=
-    sixH_h5_le_normalizer_of_conj fun g hg c hc =>
+    W_le_normalizer_of fun g hg c hc =>
       (Subgroup.normal_subgroupOf_iff hMT).mp h5.2 c g hc hg
   have hKsA : Kstar φ t ≤ Astar φ t i := (le_sup_right : Kstar φ t ≤ Mc φ t i ⊔ Kstar φ t).trans
     le_sup_left

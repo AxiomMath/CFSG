@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3VCtFrMain
 public import CFSG.ClassicalInvolution.Q3.Q3ZPres
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 

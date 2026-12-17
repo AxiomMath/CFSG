@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8OnePara
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem11H
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem11K
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -131,7 +133,7 @@ theorem pCoreOf_le_centralizer_ch617 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512
   have hTsyl : IsSylowTwoOf T (lsCh617 T L V ⊔ T) :=
     E6.isSylowIn_of_le (⟨le_top, h.sylow.1, by rw [Subgroup.relIndex_top_right]; exact h.sylow.2⟩)
       le_sup_right le_top
-  have hOT : pCoreOf 2 (lsCh617 T L V ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTsyl
+  have hOT : pCoreOf 2 (lsCh617 T L V ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow hTsyl
   obtain ⟨d, hdLS, -, hdN, hfix⟩ := h.exists_diag_ch617
   have hZ2 : Nat.card (zCh611 T) = 2 := h.card_omega h331 h432 h512 h614 h615
   have hZS4 : Nat.card (ch6ZS T L V) = 4 := by rw [h.toHyp611Nat.card_ZS]; norm_num
@@ -151,7 +153,7 @@ theorem pCoreOf_le_centralizer_ch617 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512
     have hw1 : w ≠ 1 := fun h1 => hz1 (by
       have : z = d * w * d⁻¹ := by rw [hw]; group
       rw [this, h1]; group)
-    have hwz : w = z := SteinbergBS.eq_of_card_le_two hZ2.le hwZ hzZ hw1 hz1
+    have hwz : w = z := eq_of_mem_of_card_le_two hZ2.le hwZ hzZ hw1 hz1
     have hdz : d * z * d⁻¹ = z := by
       have : z = d * w * d⁻¹ := by rw [hw]; group
       calc d * z * d⁻¹ = d * w * d⁻¹ := by rw [hwz]
@@ -192,7 +194,7 @@ theorem centralizer_eq_ch617 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5
     (h.pCoreOf_le_centralizer_ch617 h331 h432 h512 h614 h615))
   refine le_pCoreOf_of_le_normalizer 2 inf_le_left
     ((le_inf Subgroup.le_normalizer (h.sup_le_normalizer_ZS_ch617.trans
-      (normalizer_le_normalizer_centralizer'' (ch6ZS T L V)))).trans
+      (normalizer_le_centralizer_normalizer (ch6ZS T L V)))).trans
       Subgroup.inf_normalizer_le_normalizer_inf) ?_
   exact h.sylow.1.to_le (h.centralizer_le_T_ch617 h331 h432 h512 h614 h615)
 

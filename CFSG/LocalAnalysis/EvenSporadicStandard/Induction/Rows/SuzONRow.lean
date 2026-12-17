@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.ONLocalQ
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.ONData
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.MultThree
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -32,7 +34,7 @@ theorem onQ_avoids (hmult : OddMultThree .ONan) :
     PairClass.AvoidsPrimeCentralizer ONQ .ONan 11 := by
   intro H _ _ L K u hcov hQ hdvd
   obtain ⟨hu, hu2, -, -, -, -⟩ := hQ
-  have hsq : (⟨u, hu⟩ : ↥L) * ⟨u, hu⟩ = 1 := Subtype.ext (mul_self_eq_one_of_orderOf hu2)
+  have hsq : (⟨u, hu⟩ : ↥L) * ⟨u, hu⟩ = 1 := Subtype.ext (mul_self_eq_one_of_orderOf_eq_two hu2)
   have h1 : (L ⊓ centralizer ({u} : Set H)).subgroupOf L =
       centralizer ({(⟨u, hu⟩ : ↥L)} : Set ↥L) := by
     ext x

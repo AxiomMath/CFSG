@@ -69,21 +69,6 @@ private theorem twomsc_genMax_le {K : Type} [Field K] [Finite K] [CharP K 2] {d 
     exact Subgroup.subset_closure (Or.inr rfl)
   · exact exists_restrict_mem_omega hnd hT hp hp2 (hE.1 hc) (hE.2.2.1 c hc) hW (hWA c hc)
 
-private theorem twomsc_selfCent_map {p : ℕ} {R S : Type} [Group R] [Group S] (e : R ≃* S)
-    {E : Subgroup R}
-    (hsc : ∀ g : R, (∀ x ∈ E, g * x = x * g) → g ^ p = 1 → g ∈ E) :
-    ∀ g : S, (∀ x ∈ E.map e.toMonoidHom, g * x = x * g) → g ^ p = 1 →
-      g ∈ E.map e.toMonoidHom := by
-  intro g hg hgp
-  obtain ⟨g₀, rfl⟩ := e.surjective g
-  rw [Subgroup.mem_map]
-  refine ⟨g₀, ?_, rfl⟩
-  refine hsc g₀ (fun x hx => ?_) ?_
-  · have h1 := hg (e x) (Subgroup.mem_map_of_mem _ hx)
-    exact e.injective (by rw [map_mul, map_mul]; exact h1)
-  · apply e.injective
-    rw [map_pow, hgp, map_one]
-
 private theorem twomsc_isHypFamily_qMinus {K : Type} [Field K] (m : ℕ) (b c : K) :
     TableBOrth.IsHypFamily (TableBOrth.qMinusForm K m b c)
       (fun i => Pi.single (Sum.inl (Sum.inl i)) (1 : K))
@@ -132,7 +117,7 @@ theorem ggTwOm_scRank_rec {K : Type} [Field K] [Finite K] [CharP K 2] {n m r : �
     Subgroup.card_map_of_injective eR.injective
   have hE'ab : IsElemAbelian 3 E' := TableB.isElemAbelian_map hE eR.toMonoidHom
   have hE'sc : ∀ g : matrixDerived Q, (∀ x ∈ E', g * x = x * g) → g ^ 3 = 1 → g ∈ E' :=
-    twomsc_selfCent_map eR hsc
+    selfCent_map_mulEquiv eR hsc
   obtain ⟨E₀, hE₀ab, hE₀card⟩ :
       ∃ E₀ : Subgroup (matrixDerived Q), IsElemAbelian 3 E₀ ∧ Nat.card E₀ = 3 ^ m := by
     rcases h3 with h1 | ⟨hodd, hpn⟩

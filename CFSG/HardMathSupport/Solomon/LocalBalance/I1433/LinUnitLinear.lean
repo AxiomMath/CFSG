@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.LinUnitBasic
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.LinearInner
 import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeSpecial
 import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.LinearAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -176,7 +178,7 @@ theorem four_le_card_of_ne_one {σ : k} (h3 : (3 : k) ≠ 0) (h0 : σ ≠ 0) (h1
   by_contra hlt
   have h3eq : Fintype.card k = 3 := by omega
   apply h3
-  have := FiniteField.cast_card_eq_zero k
+  have := Nat.cast_card_eq_zero k
   rwa [h3eq] at this
 
 theorem linear_matrix_core (h3 : (3 : k) ≠ 0) {A Ba Bb : GL (Fin n) k}
@@ -350,7 +352,7 @@ theorem glaPComponent_proj_specialFactor {n : ℕ} {k : Type} [Field k] [Finite 
     rw [Subgroup.normal_subgroupOf_iff hle]
     intro g c hg hc
     exact conj_mem_specialFactor hc hg
-  have hcomp := i253_glaPComponent_of_subnormal hle hsub (open_isQuasisimple hFq) h3
+  have hcomp := i253_glaPComponent_of_subnormal hle hsub (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hFq) h3
   exact glaPComponent_map_fixSubgroup (LinearFlag.proj n k)
     (by rw [LinearFlag.ker_proj]; exact LinearFlag.scalars_le_center n k)
     (CatalogueBHigherLinearAction.slConjugation n k A) (LinearFlag.conjAut n k A)
@@ -406,7 +408,7 @@ theorem linear_core {n : ℕ} (hn : 2 ≤ n) {k : Type} [Field k] [Finite k] (h3
     apply conj_injective_of_center_bot hZ
     rw [← hconjA, hc', LinearFlag.conjAut_scalar, map_one]
   have hfix : fixSubgroup (LinearFlag.conjAut n k A) = Subgroup.centralizer ({x} : Set _) := by
-    rw [hconjA]; exact fixSubgroup_conj_eq x
+    rw [hconjA]; exact Coordinator.b3Lie_fixSubgroup_conj x
   have hJc : GLAPComponent 3 (fixSubgroup (LinearFlag.conjAut n k A)) J := by
     rw [hfix]; exact c.comp
   have hperf : ⁅J, J⁆ = J := glaPComponent_perfect hJc

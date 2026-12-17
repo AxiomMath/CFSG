@@ -93,7 +93,7 @@ theorem kgFieldRestrictionOn_of_excTw_model {t : TwistTag} {p : ℕ} {lab : Larg
   let := hF
   have := hfin
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := n * t.order) (by rw [hK, ← pow_mul])
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n * t.order) (by rw [hK, ← pow_mul])
   set σ := iterateFrobeniusEquiv K 2 n with hσdef
   have hσ : ∀ c, σ c = c ^ 2 ^ n := fun c => by
     rw [hσdef, iterateFrobeniusEquiv_apply, iterateFrobenius_def]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalOmegaPlusTrans
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -23,16 +24,13 @@ theorem isTotallySingular_stdFlag {M : ℕ} {ℓ : Fin n ⊕ Fin n → ℕ} (h�
   · rw [hv _ h1, zero_mul]
   · rw [hv (Sum.inr t) (by omega), mul_zero]
 
-theorem finrank_V : finrank K (Fin n ⊕ Fin n → K) = 2 * n := by
-  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin, two_mul]
-
 theorem eq_or_eq_swap_of_middle {d : ℕ} {ℓ : Fin n ⊕ Fin n → ℕ} (hℓ : IsSpLevel (2 * d) ℓ)
     (hdim : finrank K (stdFlag (K := K) ℓ d) + 1 = n) {c c' : Fin n ⊕ Fin n} (hc : ℓ c = d)
     (hc' : ℓ c' = d) : c' = c ∨ c' = c.swap := by
   classical
   have h1 := (spForm n K).finrank_perp (stdFlag (K := K) ℓ d)
   rw [perp_stdFlag hℓ d, show 2 * d + 1 - d = d + 1 by omega, finrank_stdFlag, finrank_stdFlag,
-    finrank_V] at h1
+    LocalAnalysis.ComponentInitial.SymplecticFlag.finrank_standard] at h1
   rw [finrank_stdFlag] at hdim
   simp only [Fintype.card_subtype] at h1 hdim
   by_contra hne
@@ -71,7 +69,7 @@ theorem exists_isCompl_of_oriflamme [CharP K 2] {d : ℕ} {ℓ : Fin n ⊕ Fin n
     ∃ b, ℓ b = d ∧ (∀ c, ℓ c = d → c = b ∨ c = b.swap) ∧
       IsCompl (stdFlag ℓ d ⊔ K ∙ (Pi.single b 1 : Fin n ⊕ Fin n → K)) X := by
   classical
-  rw [finrank_V] at hdim hXd
+  rw [LocalAnalysis.ComponentInitial.SymplecticFlag.finrank_standard] at hdim hXd
   have hperp : (plusForm n K).polar.perp (stdFlag ℓ d) = stdFlag ℓ (d + 1) := by
     rw [plusForm_polar, perp_stdFlag hℓ d, show 2 * d + 1 - d = d + 1 by omega]
   have hxp : x ∈ stdFlag ℓ (d + 1) := by
@@ -142,20 +140,11 @@ theorem exists_isCompl_of_oriflamme [CharP K 2] {d : ℕ} {ℓ : Fin n ⊕ Fin n
     (stdFlag ℓ d ⊔ K ∙ (Pi.single c.swap 1 : Fin n ⊕ Fin n → K)) X
   rw [hdis, finrank_bot, Submodule.finrank_sup_span_singleton hnot] at h1
   refine ⟨disjoint_iff.mpr hdis, codisjoint_iff.mpr (Submodule.eq_top_of_finrank_eq ?_)⟩
-  rw [finrank_V]
+  rw [LocalAnalysis.ComponentInitial.SymplecticFlag.finrank_standard]
   omega
 
 @[expose] def varLevel (ℓ : Fin n ⊕ Fin n → ℕ) (d : ℕ) (b : Fin n ⊕ Fin n) : Fin n ⊕ Fin n → ℕ :=
   fun a => if a = b then 2 * d - 1 else if a = b.swap then 2 * d + 1 else 2 * ℓ a
-
-theorem swap_ne_self (b : Fin n ⊕ Fin n) : b.swap ≠ b := fun h => by
-  rcases b with b | b <;> simp at h
-
-theorem polar_single_eq (v : Fin n ⊕ Fin n → K) (c : Fin n ⊕ Fin n) :
-    polar (quadPlus n K) v (Pi.single c 1) = v c.swap := by
-  rcases c with c | c
-  · exact polar_quadPlus_single_inl n K v c
-  · exact polar_quadPlus_single_inr n K v c
 
 section Var
 

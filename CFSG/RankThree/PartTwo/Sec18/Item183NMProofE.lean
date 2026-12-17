@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.Sec18.Claim184LcProof
 import CFSG.RankThree.PartTwo.KFacts.KS12MovesSL
 public import CFSG.RankThree.PartTwo.Sec18.Item183NMProofStatements
 import CFSG.RankThree.PartTwo.Sec18.Item183KDiag
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -23,7 +26,7 @@ theorem normalizer_E_le (h45 : Sec4.Item4_5) (hD : Diag183 G A M c K E) :
   obtain ⟨e⟩ := hD.quotient_iso
   have hSL := isSLThreePi_of_SL34 e
   exact Sec12.normalizer_le_of_sec12StdBar h45 hD.sec12StdBar
-    (Sec12.card_center_eq_three_of_isSLThreePi hSL)
+    (Sec13.card_center_of_isSLThreePi hSL)
     (fun T hT hT9 hZT => KFacts.exists_normalizer_moves_of_isSLThreePi hSL T hT hT9 hZT)
 
 theorem false_of_pPrimeCore_ne
@@ -41,7 +44,7 @@ theorem false_of_pPrimeCore_ne
     ((normalizer_le_gamma le_rfl (by rw [hD.toHyp183.isE27.pRank_eq]; norm_num)).trans
       fun x hx => h.mem_scriptM.2 hx))
   have hMtop : M ≠ ⊤ :=
-    ne_top_of_pCoreOf_ne_bot h.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal h.mem_scriptM.1)
+    QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple h.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal h.mem_scriptM.1)
   obtain ⟨L, -, S₀, -, hH⟩ := h1811 G E N hEN M hEM hMtop hO
   set H := L ⊔ E ⊔ S₀ with hHdef
   have hH₀ := (mem_scriptH_iff_mem_scriptH₀.mp hH).1
@@ -65,7 +68,7 @@ theorem false_of_pPrimeCore_ne
     have hLO : CFSG.Open.pCoreOf 2 L₁ ≤ CFSG.Open.pCoreOf 2 H :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 L₁).trans (Subgroup.map_subtype_le _))
-        ((le_normalizer_inSubgroup_perfectResidual H).trans
+        ((Sec6.le_normalizer_residual H).trans
           (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L₁))
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L₁)
     refine perfectResidual_not_le_of_mem_scriptH hEN hH
@@ -91,7 +94,7 @@ theorem false_of_pPrimeCore_ne
   have hEC : E ≤ C := fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr
     (congrArg Subtype.val (hE.1.1.is_comm.comm ⟨x, hx⟩ ⟨c, hcE⟩))
   have hENY : E ≤ Subgroup.normalizer (Y : Set G) :=
-    (le_inf hEH hEC).trans (le_normalizer_inSubgroup_perfectResidual _)
+    (le_inf hEH hEC).trans (Sec6.le_normalizer_residual _)
   have hq := isQuasisimple_map_perfectResidual hH₀.2.1
   obtain ⟨K', hK', hKK'⟩ := hD.mem_thetaComponentsAt
   replace hKK' : K'.map C.subtype = K := hKK'
@@ -113,7 +116,7 @@ theorem false_of_pPrimeCore_ne
       exact ⟨l, hl, rfl⟩
     obtain ⟨y, hy, hyl⟩ := hlb
     have h1 : π (y⁻¹ * l) = 1 := by rw [map_mul, map_inv, hyl, inv_mul_cancel]
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf] at h1
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf] at h1
     have heq : (l : G) = (y : G) * ((y⁻¹ * l : H) : G) := by simp
     change (l : G) ∈ Y ⊔ CFSG.Open.pCoreOf 2 H
     rw [heq]

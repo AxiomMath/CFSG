@@ -46,3 +46,36 @@ theorem cyclic_sylow_index_two {G : Type*} [Group G] [Fintype G] [DecidableEq G]
     Nat.card_eq_fintype_card, Fintype.card_units_int]
 
 end CFSG.LinearGroups
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+
+public theorem y5x_card_le_index_factorial {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
+    (H : Subgroup X) (hH : H ≠ ⊤) : Nat.card X ≤ H.index.factorial := by
+  have hcore : H.normalCore = ⊥ := by
+    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H.normalCore with h | h
+    · exact h
+    · exact absurd (top_le_iff.1 (h ▸ Subgroup.normalCore_le H)) hH
+  have hinj : Function.Injective (MulAction.toPermHom X (X ⧸ H)) := by
+    rw [← MonoidHom.ker_eq_bot_iff, ← Subgroup.normalCore_eq_ker, hcore]
+  have h1 := Nat.card_le_card_of_injective _ hinj
+  rw [Nat.card_perm, ← Subgroup.index_eq_card] at h1
+  exact h1
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.KC.F4Inv
+
+public theorem mem_sylow_of_commute {X : Type*} [Group X] {z : X}
+    (hz : ∀ g : X, Commute g z) (hzo : orderOf z = 2) (T : Sylow 2 X) : z ∈ T := by
+  have : (Subgroup.zpowers z).Normal := ⟨fun n hn g => by
+    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
+    rw [((hz g).zpow_right k).eq, mul_inv_cancel_right]
+    exact Subgroup.zpow_mem_zpowers z k⟩
+  have hP : IsPGroup 2 (Subgroup.zpowers z) := by
+    apply IsPGroup.of_card (n := 1)
+    rw [Nat.card_zpowers, pow_one, hzo]
+  exact hP.le_sylow_of_normal T (Subgroup.mem_zpowers z)
+
+end CFSG.KC.F4Inv

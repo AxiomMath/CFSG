@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec11.Item1115Proof
 import CFSG.RankThree.PartTwo.Sec11.Item1125Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1115
 public import CFSG.RankThree.PartTwo.Sec11.Transitivity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -84,7 +87,7 @@ theorem pow_three_mem_closure {r s x v : G}
     (hv : v ∈ Subgroup.closure ({s, x} : Set G)) (k : ℤ) :
     (r ^ k * v) ^ 3 ∈ Subgroup.closure ({r ^ 3, x, s} : Set G) := by
   set V₃ := Subgroup.closure ({r ^ 3, x, s} : Set G) with hV₃
-  have h1 := Item1115Proof.inv_pow_mul_pow_mem (Subgroup.zpow_mem _ hr k) hv 3
+  have h1 := inv_pow_mul_pow_mem (Subgroup.zpow_mem _ hr k) hv 3
   have hle : Subgroup.closure ({s, x} : Set G) ≤ V₃ := by
     rw [Subgroup.closure_le]
     intro z hz
@@ -261,7 +264,7 @@ theorem Sec11Data.wreath_or_closure_eq (h45 : Sec4.Item4_5) (h113 : Item113) {A 
     rcases hy with rfl | rfl | rfl | rfl
     exacts [hRV₃ hrR, hgV₃, hRV₃ hsR, hRV₃ hxR]
   have hPP : ⁅sec11P R g, sec11P R g⁆ ≤ V₃ := by
-    refine (Subgroup.commutator_mono hPT hPT).trans (commutator_closure_le ?_ ?_)
+    refine (Subgroup.commutator_mono hPT hPT).trans (commutator_le_of_gens ?_ ?_)
     · rw [Subgroup.closure_le]
       exact hTN
     · intro y hy z hz
@@ -277,17 +280,17 @@ theorem Sec11Data.wreath_or_closure_eq (h45 : Sec4.Item4_5) (h113 : Item113) {A 
             group
           rw [e]
           exact V₃.inv_mem hgr
-        · exact commutator_mem_of_mem_right hyN hsV₃
-        · exact commutator_mem_of_mem_right hyN hxV₃
+        · exact commutator_mem_of_mem_normalizer hyN hsV₃
+        · exact commutator_mem_of_mem_normalizer hyN hxV₃
       · rcases hz with rfl | rfl | rfl | rfl
         · rw [commutatorElement_def]
           exact hgr
         · rw [commutatorElement_self]
           exact V₃.one_mem
-        · exact commutator_mem_of_mem_right hyN hsV₃
-        · exact commutator_mem_of_mem_right hyN hxV₃
-      · exact commutator_mem_of_mem_left hsV₃ hzN
-      · exact commutator_mem_of_mem_left hxV₃ hzN
+        · exact commutator_mem_of_mem_normalizer hyN hsV₃
+        · exact commutator_mem_of_mem_normalizer hyN hxV₃
+      · exact commutator_mem_of_left hsV₃ hzN
+      · exact commutator_mem_of_left hxV₃ hzN
   have hNV : Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
       Subgroup.normalizer ((sec11P R g : Subgroup G) : Set G) ≤
         Subgroup.normalizer (V₃ : Set G) := by

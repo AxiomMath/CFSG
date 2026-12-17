@@ -17,7 +17,7 @@ theorem false_of_threeNineHyp_alt_of_perm {X : Type} [Group X] [Finite X]
     (hperm : ∀ G R : Subgroup (Perm (Fin n)), IsPGroup p R → Nat.card R = p ^ 2 →
       (∀ a ∈ R, ∀ b ∈ R, a * b = b * a) → (∀ r ∈ R, r ^ p = 1) →
       (∀ r ∈ R, r ≠ 1 → ∀ τ ∈ alternatingGroup (Fin n), τ * r = r * τ → τ ∈ G) →
-      ∀ σ : Perm (Fin n), σ.IsCycle → σ.support.card = d → σ ∈ G →
+      ∀ σ : Perm (Fin n), σ.IsCycle → σ.supportFinset.card = d → σ ∈ G →
       (∀ τ ∈ alternatingGroup (Fin n), τ * σ = σ * τ → τ ∈ G) →
       alternatingGroup (Fin n) ≤ G) : False := by
   have hp := h.prime
@@ -161,11 +161,11 @@ theorem false_of_threeNineHyp_alt_of_perm {X : Type} [Group X] [Finite X]
     exact hσ₀1 (Equiv.ext hcon)
   set c := (π g₁).cycleOf z
   have hcyc : c.IsCycle := isCycle_cycleOf _ hz
-  have hcd : c.support.card = d := by
+  have hcd : c.supportFinset.card = d := by
     have h1 : orderOf c ∣ d := hσ₀ord ▸ orderOf_cycleOf_dvd_orderOf (π g₁) z
-    have h2 : c.support.card ∣ d := hcyc.orderOf ▸ h1
+    have h2 : c.supportFinset.card ∣ d := hcyc.orderOf ▸ h1
     rcases (Nat.dvd_prime h.d_prime).1 h2 with h3 | h3
-    · exact absurd h3 (by have := hcyc.two_le_card_support; omega)
+    · exact absurd h3 (by have := hcyc.two_le_card_supportFinset; omega)
     · exact h3
   have hcalt : c ∈ alternatingGroup (Fin n) := by
     rw [mem_alternatingGroup, hcyc.sign, hcd]
@@ -189,11 +189,11 @@ theorem false_of_threeNineHyp_alt_of_perm {X : Type} [Group X] [Finite X]
   have hσ : π g = (π y)⁻¹ * c * (π y)⁻¹⁻¹ := by
     rw [show g = y⁻¹ * (k : X) * y from rfl, map_mul, map_mul, map_inv, hπK, hk, inv_inv]
   have hσc : (π g).IsCycle := by rw [hσ]; exact hcyc.conj
-  have hσd : (π g).support.card = d := by rw [hσ, card_support_conj, hcd]
+  have hσd : (π g).supportFinset.card = d := by rw [hσ, card_supportFinset_conj, hcd]
   have hg1 : g ≠ 1 := by
     intro hg
     have : π g = 1 := by rw [hg, map_one]
-    rw [this, Equiv.Perm.support_one, Finset.card_empty] at hσd
+    rw [this, Equiv.Perm.supportFinset_one, Finset.card_empty] at hσd
     exact h.d_prime.ne_zero hσd.symm
   have hσalt : π g ∈ alternatingGroup (Fin n) := by
     rw [hσ]

@@ -141,3 +141,14 @@ end Input
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem largeEvenSplit_of_twE6BadLabel {p : ℕ} {lab : LargeEvenLabel}
+    (h : GGTwE6BadLabel p lab) : LargeEvenSplit p lab := by
+  obtain ⟨ht, rfl, hd⟩ := h
+  exact Or.inr (Or.inl ⟨by simp [LargeEvenUntwisted, ht], by simp [ht], hd⟩)
+
+end CFSG.StandardType

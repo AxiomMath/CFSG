@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Diag
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Rank
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65End
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.L65Exact
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public section
 
@@ -79,7 +80,7 @@ theorem abstract_final (h714 : IVK_7_14_g4) {X : Type} [Group X] [Finite X] (hX4
         exact not_gen4_of_two_a7 hX4 hcomm' hA7 hA7' hZodd hZ' hw hw2
     have hSyl := hT.inf_normal (le_top : A ≤ ⊤) (fun x _ n hn => hnormA x n hn)
     obtain ⟨n, m, hn, hm, hcard⟩ := hSyl.card_eq_pow_mul
-    have hAeven : Even (Nat.card ↥A) := even_card_of_quasisimple hAq
+    have hAeven : Even (Nat.card ↥A) := Prop27.even_card_of_quasisimple hAq
     have hn0 : n ≠ 0 := by
       intro h0
       rw [h0, pow_zero, one_mul] at hcard

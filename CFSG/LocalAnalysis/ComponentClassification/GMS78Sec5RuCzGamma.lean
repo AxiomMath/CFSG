@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuCzModel
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuAsmNA
+import Certificates.Kernel.GMS78.W104
+import CFSG.Shared.Sporadic.Bridge.Common
 
 public section
 
@@ -16,8 +18,8 @@ theorem c2Ru_eq_one
     (hv : v ∈ c2RuRels) : wordProd pi7L v = 1 := by
   refine pi7ToJ_bijective.1 ?_
   rw [map_one, map_wordProd, wordProd_congr (y := pi7Img) fun l hl =>
-    pi7ToJ_pi7L ((cz_gamma v hv).1 l hl)]
-  exact (cz_gamma v hv).2
+    pi7ToJ_pi7L ((CertificateChecks.KernelGMS78.W.c2Ru_hold v hv).1 l hl)]
+  exact (CertificateChecks.KernelGMS78.W.c2Ru_hold v hv).2
 
 theorem wordProd_gSubst {G : Type*} [Group G] (x : ℕ → G) (r : List (ℕ × Bool)) :
     wordProd x (gSubst r) = wordProd (fun p => wordProd x (gWord p)) r := by
@@ -25,7 +27,7 @@ theorem wordProd_gSubst {G : Type*} [Group G] (x : ℕ → G) (r : List (ℕ × 
   | nil => rfl
   | cons l r ih =>
     unfold gSubst at ih ⊢
-    rw [List.flatMap_cons, wordProd_append, ih, wordProd_cons]
+    rw [List.flatMap_cons, HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append, ih, wordProd_cons]
     congr 1
     obtain ⟨i, b⟩ := l
     cases b
@@ -41,7 +43,7 @@ theorem eq_of_cons_inv {x : ℕ} {v : List (ℕ × Bool)}
 
 theorem eq_of_inv_append {u v : List (ℕ × Bool)}
     (h : wordProd pi7L (invNatWord u ++ v) = 1) : wordProd pi7L u = wordProd pi7L v := by
-  rw [wordProd_append, wordProd_invNatWord] at h
+  rw [HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append, wordProd_invNatWord] at h
   exact inv_mul_eq_one.1 h
 
 theorem ruSub2_length : ruSub2.length = 6 := by decide
@@ -225,7 +227,7 @@ theorem czGamma_triv
       unfold c2RuRels
       exact List.mem_append_left _ (List.mem_append_right _
         (List.mem_map.2 ⟨y, List.mem_range.2 hy, rfl⟩))))
-  rw [← h, wordProd_append, wordProd_substWord]
+  rw [← h, HardMathSupport.Dickson.I271.TabMThreeA.km_wordProd_append, wordProd_substWord]
   rfl
 
 theorem czGamma_j
@@ -264,22 +266,16 @@ theorem pi7Word_eq_wordProd (w : List (Fin 7 × Bool)) :
     funext fun i => pi7L_of_lt i.2
   rw [e]
 
-theorem ruA0_le_ruM2 : ruA0 ≤ ruM2 := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨a, ha, rfl⟩
-  rw [pi7Word_eq_wordProd]
-  exact wordProd_mem_ruM2 (ruA0Words_isM2 a ha)
-
 theorem czGamma_fix_ruA0
     (m : ruM2) (hm : (m : Pi7) ∈ ruA0) : czGamma m = m := by
   set K : Subgroup ruM2 := MonoidHom.eqLocus czGamma.toMonoidHom (MonoidHom.id ruM2)
   have hle : ruA0 ≤ K.map ruM2.subtype := by
     refine (Subgroup.closure_le _).2 ?_
     rintro _ ⟨a, ha, rfl⟩
-    refine ⟨⟨pi7Word a, ruA0_le_ruM2 (Subgroup.subset_closure ⟨a, ha, rfl⟩)⟩, ?_, rfl⟩
+    refine ⟨⟨pi7Word a, czm_ruA0_le_ruM2 (Subgroup.subset_closure ⟨a, ha, rfl⟩)⟩, ?_, rfl⟩
     show czGamma _ = _
     apply Subtype.ext
-    have e : (⟨pi7Word a, ruA0_le_ruM2 (Subgroup.subset_closure ⟨a, ha, rfl⟩)⟩ : ruM2) =
+    have e : (⟨pi7Word a, czm_ruA0_le_ruM2 (Subgroup.subset_closure ⟨a, ha, rfl⟩)⟩ : ruM2) =
         ⟨wordProd pi7L (a.map fun l => (l.1.val, l.2)),
           wordProd_mem_ruM2 (ruA0Words_isM2 a ha)⟩ :=
       Subtype.ext (pi7Word_eq_wordProd a)

@@ -50,18 +50,6 @@ theorem mem_parabolicPosRoots_of {α : Fin τ.rank → ℤ} (hα : α ∈ parabo
     (hpos : 0 < height α) : α ∈ parabolicPosRoots τ A :=
   ⟨hα, hα.1, hpos⟩
 
-theorem single_mem_parabolicRoots {i : Fin τ.rank} (hi : i ∈ A) :
-    (Pi.single i 1 : Fin τ.rank → ℤ) ∈ parabolicRoots τ A :=
-  ⟨isRoot_single τ i, fun k hk => by
-    rw [Pi.single_apply, ite_eq_right]
-    rintro rfl
-    exact hk hi⟩
-
-theorem neg_mem_parabolicRoots
-    {α : Fin τ.rank → ℤ} (hα : α ∈ parabolicRoots τ A) :
-    -α ∈ parabolicRoots τ A :=
-  ⟨IsRoot.neg hα.1, fun i hi => by rw [Pi.neg_apply, hα.2 i hi, neg_zero]⟩
-
 theorem inversionSet_subset_parabolicPosRoots
     {w : WeylGroup τ}
     (hw : w ∈ parabolicWeylGroup τ A) : inversionSet w ⊆ parabolicPosRoots τ A := by
@@ -210,3 +198,115 @@ theorem canonicalRep_conj_mem_subsystemTorus
   exact list_prod_weylElt_conj_mem_subsystemTorus ω hletters ht
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Matrix
+set_option linter.unusedSectionVars false
+variable {Ω : Type} [Field Ω]
+
+public theorem twLine_weylElt_mem_rootSpan {S : Set (Fin Tag.E6.rank → ℤ)} {i : Fin Tag.E6.rank}
+    (h1 : (Pi.single i 1 : Fin Tag.E6.rank → ℤ) ∈ S)
+    (h2 : (-Pi.single i 1 : Fin Tag.E6.rank → ℤ) ∈ S) (u : Ωˣ) :
+    weylElt Tag.E6 Ω i u ∈ rootSpan Tag.E6 Ω S := by
+  have hx : ∀ c, xUnit Tag.E6 Ω i c ∈ rootSpan Tag.E6 Ω S := fun c => by
+    rw [← pinnedX_single]
+    exact pinnedX_mem_rootSpan h1 c
+  have hy : ∀ c, yUnit Tag.E6 Ω i c ∈ rootSpan Tag.E6 Ω S := fun c => by
+    rw [← pinnedX_neg_single]
+    exact pinnedX_mem_rootSpan h2 c
+  rw [CFSG.LieType.Chevalley.weylElt_eq_xUnit_mul]
+  exact mul_mem (mul_mem (hx _) (hy _)) (hx _)
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+
+namespace CFSG.RankThree.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem subsystemGroup_le_adjointGroup_of_any {τ : Tag} {L : Type} [Field L]
+    (J : Set (Fin τ.rank)) : subsystemGroup τ L J ≤ adjointGroup τ L := by
+  refine (Subgroup.closure_le _).2 ?_
+  rintro _ ⟨i, -, c, rfl | rfl⟩
+  exacts [xUnit_mem_adjointGroup i c, yUnit_mem_adjointGroup i c]
+
+end CFSG.RankThree.Chevalley
+
+namespace CFSG.RankThree.Chevalley.SteinbergBN
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Pointwise
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem mem_of_mem_subsystemGroup_of_gen {X : Set (Fin τ.rank)}
+    {M : Submodule K (RootModule τ K)}
+    (hx : ∀ i ∈ X, ∀ c : K, ∀ v ∈ M, xOp τ K i c v ∈ M)
+    (hy : ∀ i ∈ X, ∀ c : K, ∀ v ∈ M, yOp τ K i c v ∈ M)
+    {g : ModGL τ K} (hg : g ∈ subsystemGroup τ K X) :
+    ∀ v ∈ M, (g : Module.End K (RootModule τ K)) v ∈ M := by
+  induction hg using Subgroup.closure_induction'' with
+  | mem g hg =>
+    obtain ⟨i, hi, c, rfl | rfl⟩ := hg
+    · exact hx i hi c
+    · exact hy i hi c
+  | inv_mem g hg =>
+    obtain ⟨i, hi, c, rfl | rfl⟩ := hg
+    · intro v hv
+      rw [coe_xUnit_inv]
+      exact hx i hi (-c) v hv
+    · intro v hv
+      rw [coe_yUnit_inv]
+      exact hy i hi (-c) v hv
+  | one => exact fun v hv => hv
+  | mul g h _ _ hg hh => exact fun v hv => hg _ (hh v hv)
+
+end CFSG.RankThree.Chevalley.SteinbergBN
+
+namespace CFSG.LieType.Chevalley.RootTorus
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.K155X.rootDiagUnit_conj_mem_subsystemGroup
+    (J : Set (Fin τ.rank))
+    (a : Fin τ.rank → Kˣ) {g : ModGL τ K} (hg : g ∈ subsystemGroup τ K J) :
+    rootDiagUnit τ a * g * (rootDiagUnit τ a)⁻¹ ∈ subsystemGroup τ K J := by
+  have hle : subsystemGroup τ K J ≤ (subsystemGroup τ K J).comap
+      (MulAut.conj (rootDiagUnit τ a)).toMonoidHom := by
+    refine (Subgroup.closure_le _).2 ?_
+    rintro _ ⟨i, hi, c, rfl | rfl⟩
+    · rw [SetLike.mem_coe, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
+        (root_diagonal_conjugation τ K a).1 i c]
+      exact Subgroup.subset_closure ⟨i, hi, _, Or.inl rfl⟩
+    · rw [SetLike.mem_coe, Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
+        (root_diagonal_conjugation τ K a).2.1 i c]
+      exact Subgroup.subset_closure ⟨i, hi, _, Or.inr rfl⟩
+  exact hle hg
+
+end CFSG.LieType.Chevalley.RootTorus
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem peel_rootSpan_le_centralizer {L : Type} [Field L]
+    (b : Fin TwistTag.E6.tag.rank → Lˣ) {S : Set (Fin TwistTag.E6.tag.rank → ℤ)}
+    (hS : ∀ γ ∈ S, IsRoot TwistTag.E6.tag γ ∧ rootChar b γ = 1) :
+    rootSpan TwistTag.E6.tag L S ≤
+      Subgroup.centralizer ({rootDiagUnit TwistTag.E6.tag b} : Set (ModGL TwistTag.E6.tag L)) := by
+  refine iSup₂_le fun γ hγ => ?_
+  rw [rootSubgroup]
+  refine (Subgroup.closure_le _).2 ?_
+  rintro _ ⟨c, rfl⟩
+  rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
+  have h := rootDiagUnit_conj_pinnedX (K := L) b (hS γ hγ).1 c
+  rw [(hS γ hγ).2, Units.val_one, one_mul] at h
+  exact (mul_inv_eq_iff_eq_mul.1 h).symm
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner

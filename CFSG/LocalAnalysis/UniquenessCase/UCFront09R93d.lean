@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 import CFSG.LocalAnalysis.UniquenessCase.UC6Mod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -71,15 +72,6 @@ theorem exists_maximal_invariant_normal {K U : Subgroup G} (hUbot : U ≠ ⊥) :
   have hcard : Nat.card X ≤ Nat.card W := by omega
   exact (Subgroup.eq_of_le_of_card_ge hWX hcard).symm
 
-theorem eq_zpowers_of_card_eq_three {Z : Subgroup G} (hZ3 : Nat.card Z = 3) {z : G}
-    (hzZ : z ∈ Z) (hz1 : z ≠ 1) : Z = zpowers z ∧ orderOf z = 3 := by
-  have hdvd := Subgroup.orderOf_dvd_natCard Z hzZ
-  rw [hZ3] at hdvd
-  have hzord : orderOf z = 3 := ((Nat.dvd_prime Nat.prime_three).mp hdvd).resolve_left
-    fun h => hz1 (orderOf_eq_one_iff.mp h)
-  refine ⟨(Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hzZ) ?_).symm, hzord⟩
-  rw [Nat.card_zpowers, hzord, hZ3]
-
 theorem forall_fixed_of_fixed_conj {K Z U W : Subgroup G} (hZK : Z ≤ K) (hZ3 : Nat.card Z = 3)
     (hWK : K ≤ normalizer (W : Set G)) (_hWU : U ≤ normalizer (W : Set G))
     {b z u : G} (hb : b ∈ K) (hzZ : z ∈ Z) (hz1 : z ≠ 1) (_hu : u ∈ U)
@@ -113,7 +105,7 @@ theorem forall_fixed_of_fixed_conj {K Z U W : Subgroup G} (hZK : Z ≤ K) (hZ3 :
         rw [heq]
         simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hAN) _).mp
           (W.inv_mem hy) }
-  have hZgen := (eq_zpowers_of_card_eq_three hZ3 hzZ hz1).1
+  have hZgen := (Quasithin.Vol2.Ch11.SecS.C11AmS.S12.eq_zpowers_of_card_three hZ3 hzZ hz1).1
   have hle : zpowers z ≤ S := Subgroup.zpowers_le.mpr ⟨hWK (hZK hzZ), hq⟩
   intro x hx
   exact (hle (hZgen ▸ hx)).2
@@ -156,12 +148,5 @@ theorem mem_inf_sup_of_fixed_conj {K Z M U W : Subgroup G} (hZ3 : Nat.card Z = 3
   rw [show u = n * (u⁻¹ * n)⁻¹ by group]
   exact Subgroup.mul_mem _ ((le_sup_left : U ⊓ M ≤ (U ⊓ M) ⊔ W) (Subgroup.mem_inf.mpr ⟨hnU, hnM⟩))
     ((le_sup_right : W ≤ (U ⊓ M) ⊔ W) (W.inv_mem hnW))
-
-omit [Finite G] in
-theorem inv_mul_conj_mem_of_conj_mul_mem {W : Subgroup G} {u x : G}
-    (hu : u ∈ normalizer (W : Set G)) (h : x * u * x⁻¹ * u⁻¹ ∈ W) :
-    u⁻¹ * (x * u * x⁻¹) ∈ W := by
-  rw [show u⁻¹ * (x * u * x⁻¹) = u⁻¹ * (x * u * x⁻¹ * u⁻¹) * u by group]
-  simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hu) _).mp h
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.F09

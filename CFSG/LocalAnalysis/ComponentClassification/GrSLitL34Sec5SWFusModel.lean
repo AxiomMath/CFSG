@@ -1,8 +1,8 @@
 module
 
 public import Certificates.Certificate22238
-public import Certificates.Certificate22239
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SWIsoModelBase
+import Certificates.Kernel.L34W.TwoGlue
 
 public section
 
@@ -29,7 +29,7 @@ structure WFusTwoParts : Prop where
       commKB kb x₄ x₂ = true ∧ commKB kb x₃ x₄ = false
 
 theorem wFusTwoParts : WFusTwoParts :=
-  ⟨Certificates.certificate22239⟩
+  ⟨CertificateChecks.KernelL34W.two_spec⟩
 
 theorem fieldSq_spec {t i : ℕ} (ht : t < 64) (hi : i < 36)
     (hS : repInS.contains i = false) (h2 : yPerm t i * yPerm t i = 1) (hlab : typeOf t i = 0)

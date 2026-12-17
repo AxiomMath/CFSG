@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7RPs
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7RPr
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

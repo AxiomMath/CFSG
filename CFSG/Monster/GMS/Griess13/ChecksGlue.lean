@@ -7,6 +7,10 @@ public meta import CFSG.Monster.GMS.Griess13.Checks
 public meta import Mathlib
 public import CFSG.Sporadic.Suz.Setup
 public import CFSG.Sporadic.Suz.W64Spec
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.Griess13.Glue
 
 public section
 
@@ -19,14 +23,9 @@ open CFSG.Sporadic.SmallF2 (rowsMatrix rowsMatrix_mulRows rowsMatrix_idRows rows
   foldl_xor_toVecD ofBits_testBit)
 open CFSG.Sporadic.SmallF2.Native (mulRows idRows powRows rowsOfPayload ofBits)
 
-private theorem forall_fin_of_all {n : ℕ} {p : Fin n → Bool}
-    (h : (List.finRange n).all p = true) (i : Fin n) : p i = true := by
-  have := List.all_eq_true.1 h i (List.mem_finRange i)
-  exact this
-
 private theorem gCheck_true :
     gCheck = true :=
-  Certificates.certificate10033.1
+  CertificateChecks.KernelG13.facts10033.1
 
 theorem g_pow_seven : g ^ 7 = 1 :=
   (is_prG.pow 7).eq_of PR.Is.one (by
@@ -80,16 +79,12 @@ private theorem entryOf_sum {ι : Type} (s : Finset ι) (A : ι → Matrix (Fin 
   | insert x s hx ih => rw [Finset.sum_insert hx, Finset.sum_insert hx, entryOf_add, ih]
 
 private theorem freeCheck_true : freeCheck = true :=
-  Certificates.certificate10033.2.1
-
-private theorem freePos_lt :
-    ∀ j : Fin 8, freePos.getD j.val 0 < 576 :=
-  Certificates.certificate10033.2.2.1
+  CertificateChecks.KernelG13.facts10033.2.1
 
 theorem Tmat_free (i j : Fin 8) :
     entryOf (Tmat i) (freePos.getD j.val 0) = if i = j then 1 else 0 := by
   have h := forall_fin_of_all (forall_fin_of_all freeCheck_true i) j
-  have hlt := freePos_lt j
+  have hlt := CertificateChecks.KernelG13.freePos_lt j
   unfold entryOf
   simp only [hlt, ↓reduceDIte]
   rw [← rowsMatrix_trows, rowsMatrix_apply, toVecD_apply]
@@ -98,7 +93,7 @@ theorem Tmat_free (i j : Fin 8) :
   by_cases hij : i = j <;> simp [hij]
 
 private theorem oneCheck_true : oneCheck = true :=
-  Certificates.certificate10033.2.2.2.1
+  CertificateChecks.KernelG13.facts10033.2.2.2.1
 
 theorem Tmat_seven : Tmat 7 = 1 := by
   have h := eqRows_iff.1 oneCheck_true
@@ -108,7 +103,7 @@ theorem Tmat_seven : Tmat 7 = 1 := by
 
 private theorem commuteCheck_true :
     commuteCheck = true :=
-  Certificates.certificate10033.2.2.2.2.1
+  CertificateChecks.KernelG13.facts10033.2.2.2.2.1
 
 theorem Tmat_commute
     (i : Fin 8) (k : Fin 3) :
@@ -131,8 +126,6 @@ theorem Tmat_independent
 private def lin (b : ℕ) (Q : Matrix (Fin 24) (Fin 24) (ZMod 2)) : ZMod 2 :=
   ∑ pq : Fin 24 × Fin 24, if b.testBit (24 * pq.1.val + pq.2.val) then Q pq.1 pq.2 else 0
 
-private theorem zmod2_add_self : ∀ x : ZMod 2, x + x = 0 := by decide
-
 private theorem lin_xor (b b' : ℕ) (Q : Matrix (Fin 24) (Fin 24) (ZMod 2)) :
     lin (b ^^^ b') Q = lin b Q + lin b' Q := by
   unfold lin
@@ -140,7 +133,7 @@ private theorem lin_xor (b b' : ℕ) (Q : Matrix (Fin 24) (Fin 24) (ZMod 2)) :
   refine Finset.sum_congr rfl fun pq _ => ?_
   rw [Nat.testBit_xor]
   cases hb : b.testBit (24 * pq.1.val + pq.2.val) <;>
-    cases hb' : b'.testBit (24 * pq.1.val + pq.2.val) <;> simp [zmod2_add_self]
+    cases hb' : b'.testBit (24 * pq.1.val + pq.2.val) <;> simp [two_add_self]
 
 private theorem lin_zero (Q : Matrix (Fin 24) (Fin 24) (ZMod 2)) : lin 0 Q = 0 := by simp [lin]
 
@@ -197,7 +190,7 @@ private theorem lin_ofBits (f : ℕ → Bool) (g : Fin 24 → Fin 24 → Bool)
 private theorem ite_bne_add (a b : Bool) (q : ZMod 2) :
     (if (a != b) = true then q else 0) =
       (if a = true then q else 0) + (if b = true then q else 0) := by
-  cases a <;> cases b <;> simp [zmod2_add_self]
+  cases a <;> cases b <;> simp [two_add_self]
 
 private theorem eqCoeff_pair (X : Array ℕ) (i j : ℕ) (p q : Fin 24) :
     eqCoeff X i j (24 * p.val + q.val) =
@@ -262,7 +255,7 @@ private theorem lin_eqMask {X : Array ℕ} {Xm : Matrix (Fin 24) (Fin 24) (ZMod 
 
 private theorem spanCheck_true :
     spanCheckWith (eqsOf xRows) (fmaskOf freePos) certTab = true :=
-  Certificates.certificate10033.2.2.2.2.2.1
+  CertificateChecks.KernelG13.facts10033.2.2.2.2.2.1
 
 private theorem lin_foldXor (eqs : Array ℕ) (μ : ℕ) (Q : Matrix (Fin 24) (Fin 24) (ZMod 2))
     (hq : ∀ r < eqs.size, lin eqs[r]! Q = 0) : lin (foldXor eqs μ) Q = 0 := by
@@ -330,10 +323,6 @@ private theorem fmaskOf_testBit {l : List ℕ} {a : ℕ} (h : (fmaskOf l).testBi
   · simp at h1
   · exact h1
 
-private theorem freePos_surj :
-    ∀ a ∈ freePos, ∃ j : Fin 8, freePos.getD j.val 0 = a :=
-  Certificates.certificate10033.2.2.2.2.2.2.1
-
 private theorem entryOf_pair (Q : Matrix (Fin 24) (Fin 24) (ZMod 2)) (p q : Fin 24) :
     entryOf Q (24 * p.val + q.val) = Q p q := by
   have hlt : 24 * p.val + q.val < 576 := by
@@ -362,7 +351,7 @@ private theorem lin_eqAt_zero (Q : Matrix (Fin 24) (Fin 24) (ZMod 2))
   have h := lin_eqMask (xRows_getD ⟨r / 576, hk⟩) ⟨r % 576 / 24, hi⟩ ⟨r % 24, hj⟩ Q
   unfold eqAt
   rw [h, hcomm ⟨r / 576, hk⟩, Matrix.add_apply]
-  exact zmod2_add_self _
+  exact two_add_self _
 
 private theorem commutant_vanish
     (Q : Matrix (Fin 24) (Fin 24) (ZMod 2))
@@ -370,7 +359,7 @@ private theorem commutant_vanish
     (hfree : ∀ j : Fin 8, entryOf Q (freePos.getD j.val 0) = 0) : Q = 0 := by
   have hfm : ∀ p q : Fin 24, (fmaskOf freePos).testBit (24 * p.val + q.val) = true → Q p q = 0 := by
     intro p q h
-    obtain ⟨j, hj⟩ := freePos_surj _ (fmaskOf_testBit h)
+    obtain ⟨j, hj⟩ := CertificateChecks.KernelG13.freePos_surj _ (fmaskOf_testBit h)
     have := hfree j
     rw [hj, entryOf_pair] at this
     exact this
@@ -401,15 +390,13 @@ theorem Tmat_span
     rw [entryOf_add, hS, entryOf_sum]
     simp only [entryOf_smul, Tmat_free]
     simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, hc]
-    exact zmod2_add_self _
+    exact two_add_self _
   have h0 := commutant_vanish (T + S) hQ hfree
   refine ⟨c, ?_⟩
   ext i j
   have := congrFun (congrFun h0 i) j
   simp only [Matrix.add_apply, Matrix.zero_apply] at this
   exact (by decide : ∀ x y : ZMod 2, x + y = 0 → x = y) _ _ this
-
-private theorem zmod2_cases : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
 
 private theorem rowsMatrix_comboRows (c : Fin 8 → ZMod 2) :
     rowsMatrix 24 (comboRows c) = ∑ i, c i • Tmat i := by
@@ -433,7 +420,7 @@ private theorem seventh_aux :
     ∀ c : Fin 8 → ZMod 2,
     eqRows (powRows 24 (mulRows 24 prG.r (comboRows c)) 7) (idRows 24) = true →
       eqRows (comboRows c) (idRows 24) = true :=
-  Certificates.certificate10033.2.2.2.2.2.2.2.1
+  CertificateChecks.KernelG13.facts10033.2.2.2.2.2.2.2.1
 
 theorem seventh_power
     (c : Fin 8 → ZMod 2)
@@ -527,7 +514,7 @@ end Generic
 
 private theorem abCheck_true :
     abCheck = true :=
-  Certificates.certificate10033.2.2.2.2.2.2.2.2
+  CertificateChecks.KernelG13.facts10033.2.2.2.2.2.2.2.2
 
 theorem genA_eq_word :
     genA = abOut.getD 0 1 :=

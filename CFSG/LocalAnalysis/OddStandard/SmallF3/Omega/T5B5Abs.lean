@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OutLift
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.T5Lift
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,18 +40,6 @@ theorem OddCentralCover.comp_mulEquiv {A A' P : Type*} [Group A] [Group A'] [Gro
         e.symm.injective).toEquiv).symm
     rw [hcard]
     exact h.odd_card_ker
-
-private theorem mem_zpowers_eq_one_or_eq {G : Type*} [Group G] {t g : G}
-    (ht2 : orderOf t = 2) (hg : g ∈ Subgroup.zpowers t) : g = 1 ∨ g = t := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hg
-  rw [← hk]
-  have hk2 : t ^ k = t ^ (k % (2 : ℤ)) := by
-    rw [← zpow_mod_orderOf t k, ht2]
-    norm_num
-  rw [hk2]
-  rcases Int.emod_two_eq_zero_or_one k with hk0 | hk1
-  · left; rw [hk0]; simp
-  · right; rw [hk1]; simp
 
 theorem t5_b5_lift {G H : Type} [Group G] [Finite G] [Group H] {L : Subgroup G}
     (φ : ↥L →* H) (hφ : OddCentralCover φ) {r : G} (hr2 : r * r = 1)
@@ -197,7 +187,7 @@ theorem t5_b5_lift {G H : Type} [Group G] [Finite G] [Group H] {L : Subgroup G}
     rw [Subgroup.mem_inf] at hg
     rw [Subgroup.mem_bot]
     rcases hg with ⟨hgz, hgl⟩
-    rcases mem_zpowers_eq_one_or_eq ht2 hgz with hg1 | hgt
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ht2 hgz with hg1 | hgt
     · exact hg1
     · exact absurd (hgt ▸ hgl) ht_not_layer
   let K' : Subgroup ↥(fixSub α) := K.subgroupOf (fixSub α)

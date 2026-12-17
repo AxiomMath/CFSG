@@ -72,7 +72,7 @@ theorem exists_conj_eq_pow_card_largeEvenProj {K : Type} [Field K] [Finite K] [C
   let H := LargeEvenSLGroup (Fin d) K
   obtain ⟨P, hPp, -, hPmap, hPker⟩ := CFSG.GroupTheory.exists_pSubgroup_map_eq_of_coprime_ker
     (LargeEvenProjMk H) (QuotientGroup.mk'_surjective _) (not_dvd_card_ker_largeEvenProjMk hp hp1)
-    (TableB.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hinj : ∀ x ∈ P, LargeEvenProjMk H x = 1 → x = 1 := fun x hx h1 => by
     have hx' : x ∈ P ⊓ (LargeEvenProjMk H).ker := ⟨hx, h1⟩
     rw [hPker] at hx'

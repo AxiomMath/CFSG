@@ -97,3 +97,58 @@ theorem smallF3OmegaCore_of_asc_of_v (hA : SmallF3OmegaAsc) (hV : SmallF3OmegaV)
   · exact hV G L hL hcat hQ h
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem isQuasisimple_of_inFStar [Finite G] {Y : Subgroup G} (hY : InFStar Y) :
+    IsQuasisimple Y := by
+  unfold InFStar IsFStarGroup IsFGroup at hY
+  rcases hY with h | h
+  · exact h.1
+  · exact h.1
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+open CFSG.Blueprint
+variable {G : Type} [Group G]
+
+public theorem sec5_oddCore_ne_top_of_twoU43 [Finite G] {L : Subgroup G}
+    (h : IsTwoU43 (L ⧸ oddCore L)) : oddCore ↥L ≠ ⊤ := by
+  intro htop
+  have : Subsingleton (↥L ⧸ oddCore ↥L) := (QuotientGroup.subsingleton_iff).mpr htop
+  have : Finite (↥L ⧸ oddCore ↥L) := inferInstance
+  have h1 : Nat.card (Subgroup.center (↥L ⧸ oddCore ↥L)) ≤ 1 :=
+    Finite.card_le_one_iff_subsingleton.mpr inferInstance
+  have h2 : Nat.card (Subgroup.center (↥L ⧸ oddCore ↥L)) = 2 := h.1
+  omega
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.HypA2
+open CFSG.Blueprint
+
+public theorem smallF3StarQuotient_of_mulEquiv {Q Q' : Type} [Group Q] [Group Q']
+    (e : Q ≃* Q') (h : Omega.SmallF3StarQuotient Q) : Omega.SmallF3StarQuotient Q' := by
+  rcases h with h | h | h | h
+  · exact Or.inl (LieModel.of_mulEquiv e h)
+  · exact Or.inr (Or.inl (LieModel.of_mulEquiv e h))
+  · exact Or.inr (Or.inr (Or.inl (LieModel.of_mulEquiv e h)))
+  · exact Or.inr (Or.inr (Or.inr (LieModel.of_mulEquiv e h)))
+
+end CFSG.OddStandard.SmallF3.HypA2
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem inFStar_isQuasisimple {I : Subgroup G} (h : InFStar I) : CFSG.IsQuasisimple I := by
+  unfold InFStar IsFStarGroup IsFGroup at h
+  rcases h with ⟨hq, -⟩ | ⟨hq, -⟩ <;> exact hq
+
+end CFSG.OddStandard.SmallF3.Omega

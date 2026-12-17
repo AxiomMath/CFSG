@@ -4,6 +4,9 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P2L2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankBase
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P1Z2
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P2Main
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -69,12 +72,12 @@ theorem false_of_lin2_block [Finite G] {I S K P Zs Mc X : Subgroup G}
       (hX₀N.trans (normalizer_le_normalizer_pCoreOf 2 X)) (pCoreOf_isPGroup 2 X)
   have hUz : blockU X ≤ z2Of X₀ := by
     intro u hu
-    have huQ : u ∈ blockQ X := C1.blockU_le_blockQ hX.1 hu
+    have huQ : u ∈ blockQ X := H13.Ch4.G2Ru.blockU_le_blockQ hX.1 hu
     refine Subgroup.subset_closure ⟨Subgroup.mem_inf.mpr ⟨hQ₂ huQ, ?_⟩, C1.blockU_sq hX.1 u hu⟩
     refine Subgroup.mem_centralizer_iff.mpr fun q hq => ?_
     have hqX₀ : q ∈ X₀ := pCoreOf_le 2 X₀ hq
     exact (C1.commute_blockU_of_mem hX.1 (hX₀N hqX₀)
-      (C1.exists_pow_eq_one_of_isPGroup (pCoreOf_isPGroup 2 X₀) hq)
+      (exists_pow_two_pow_eq_one (pCoreOf_isPGroup 2 X₀) hq)
       (fun l hl => C1.commutator_mem_blockQ_of_mem_pCoreOf hXX₀ hX₀N hq hl) u hu).symm
   have hUU : blockU X ≤ ⁅z2Of X₀, X₀⁆ :=
     calc blockU X = ⁅blockU X, X⁆ := (C1.commutator_blockU hX.1).symm

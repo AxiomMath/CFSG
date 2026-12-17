@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RepresentationTheory.SzMartineau.Devissage
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -27,13 +28,7 @@ private theorem two_pow_succ_sq (a : ℕ) :
   rw [h]
   have h2 : (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ ((2 * a + 1) + 1) =
       (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ (2 * a + 1) * 2 := pow_succ _ _
-  rw [h2, two_pow_self_eq_one, one_mul]
-
-private theorem two_pow_mul_two_pow_succ (a : ℕ) :
-    (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ a * 2 ^ (a + 1) = 1 := by
-  rw [← pow_add]
-  have h : a + (a + 1) = 2 * a + 1 := by omega
-  rw [h, two_pow_self_eq_one]
+  rw [h2, two_pow_one, one_mul]
 
 private theorem one_add_two_pow_mul_two_pow_succ_sub_one (a : ℕ) :
     (1 + (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ a) * (2 ^ (a + 1) - 1) = 2 ^ a := by
@@ -44,19 +39,9 @@ private theorem one_add_two_pow_mul_two_pow_succ_sub_one (a : ℕ) :
     _ = 2 ^ (a + 1) - 1 + 1 - 2 ^ a := by rw [two_pow_mul_two_pow_succ]
     _ = 2 ^ a := by rw [hθ]; ring
 
-private theorem one_add_two_pow_mul_two_sub_two_pow_succ (a : ℕ) :
-    (1 + (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ a) * (2 - 2 ^ (a + 1)) = 1 := by
-  have hθ : (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ (a + 1) = 2 ^ a * 2 := pow_succ _ _
-  calc
-    (1 + (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ a) * (2 - 2 ^ (a + 1))
-        = 2 - 2 ^ (a + 1) + 2 ^ a * 2 - 2 ^ a * 2 ^ (a + 1) := by ring
-    _ = 2 - 2 ^ (a + 1) + 2 ^ (a + 1) - 1 := by
-          rw [← hθ, two_pow_mul_two_pow_succ]
-    _ = 1 := by ring
-
 private theorem isUnit_one_add_two_pow (a : ℕ) :
     IsUnit (1 + (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ a) :=
-  isUnit_iff_exists_inv.mpr ⟨_, one_add_two_pow_mul_two_sub_two_pow_succ a⟩
+  isUnit_iff_exists_inv.mpr ⟨_, one_add_two_pow_mul_inv a⟩
 
 private theorem isUnit_szWt_zero (a : ℕ) : IsUnit (szWt a 0) := by
   have h : szWt a 0 = 1 + (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ a := by simp [szWt]
@@ -112,11 +97,6 @@ private theorem natCast_eq_zero_of_lt {n x : ℕ} (hx : x < n) (h : (x : ZMod n)
   rcases Nat.eq_zero_or_pos x with h0 | hpos
   · exact h0
   · exact absurd (Nat.le_of_dvd hpos hdvd) (by omega)
-
-private theorem natCast_eq_of_lt {n a b : ℕ} (ha : a < n) (hb : b < n)
-    (h : (a : ZMod n) = (b : ZMod n)) : a = b := by
-  have h' := congrArg ZMod.val h
-  rwa [ZMod.val_natCast_of_lt ha, ZMod.val_natCast_of_lt hb] at h'
 
 private theorem two_pow_add_two_pow_lt_two_pow {a b c : ℕ} (ha : a < c) (hb : b < c)
     (hab : a ≠ b) : 2 ^ a + 2 ^ b < 2 ^ c := by
@@ -209,7 +189,7 @@ private theorem sum_three_pow_eq_two_pow {f u v w x : ℕ} (hf : 4 ≤ f)
     ((u : ZMod f) = w ∧ (v : ZMod f) = u + 1 ∧ (x : ZMod f) = u + 2) ∨
     ((v : ZMod f) = w ∧ (u : ZMod f) = v + 1 ∧ (x : ZMod f) = v + 2) := by
   have hf2 : 2 ≤ f := by omega
-  have hpow : (2 : ZMod (2 ^ f - 1)) ^ f = 1 := two_pow_self_eq_one f
+  have hpow : (2 : ZMod (2 ^ f - 1)) ^ f = 1 := two_pow_one f
   have hmerge : ∀ p q : ℕ, (p : ZMod f) = q →
       (2 : ZMod (2 ^ f - 1)) ^ p + 2 ^ q = 2 ^ (p + 1) := by
     intro p q hpq
@@ -344,7 +324,7 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
     have hj1 : j = 1 := by
       have hz : (j : ZMod (2 * a + 1)) = ((0 + 1 : ℕ) : ZMod (2 * a + 1)) :=
         (ZMod.natCast_eq_natCast_iff' j (0 + 1) (2 * a + 1)).mpr h2
-      have := natCast_eq_of_lt hjB (by omega) hz
+      have := twNat_eq hjB (by omega) hz
       omega
     simp [hk0, hj1]
   ·
@@ -372,7 +352,7 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
         have hz : (j : ZMod (2 * a + 1)) = ((a + 1 : ℕ) : ZMod (2 * a + 1)) := by
           have := (ZMod.natCast_eq_natCast_iff' j (0 + a + 1) (2 * a + 1)).mpr h1
           simpa only [Nat.zero_add] using this
-        exact natCast_eq_of_lt hjB (by omega) hz
+        exact twNat_eq hjB (by omega) hz
       simp [hj1]
   ·
     have hθ : (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ (k + a + 1) = 2 ^ k * 2 ^ (a + 1) := by
@@ -400,7 +380,7 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
       have hja : j = a := by
         have hz : (j : ZMod (2 * a + 1)) = (k : ZMod (2 * a + 1)) :=
           (ZMod.natCast_eq_natCast_iff' j k (2 * a + 1)).mpr h1
-        have := natCast_eq_of_lt hjB hkB hz
+        have := twNat_eq hjB hkB hz
         omega
       simp [hka, hja]
   ·
@@ -418,7 +398,7 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
     have hkeq : k = 2 * a := by
       have hz : (k : ZMod (2 * a + 1)) = (j : ZMod (2 * a + 1)) :=
         (ZMod.natCast_eq_natCast_iff' k j (2 * a + 1)).mpr h1.symm
-      have := natCast_eq_of_lt hkB hjB hz
+      have := twNat_eq hkB hjB hz
       omega
     simp [hjeq, hkeq]
   ·
@@ -434,7 +414,7 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
       have hja : j = a + 1 := by
         have hz : (j : ZMod (2 * a + 1)) = ((a + 1 : ℕ) : ZMod (2 * a + 1)) :=
           (ZMod.natCast_eq_natCast_iff' j (a + 1) (2 * a + 1)).mpr h1
-        exact natCast_eq_of_lt hjB (by omega) hz
+        exact twNat_eq hjB (by omega) hz
       simp [hk0, hja]
     · have hc : ((a + 1 : ℕ) : ZMod (2 * a + 1)) = 0 := by
         have h0 : ((0 : ℕ) : ZMod (2 * a + 1)) = ((a + 1 : ℕ) : ZMod (2 * a + 1)) :=
@@ -471,7 +451,7 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
       have hka : k = a := by
         have hz : (k : ZMod (2 * a + 1)) = (j : ZMod (2 * a + 1)) :=
           (ZMod.natCast_eq_natCast_iff' k j (2 * a + 1)).mpr h2.symm
-        have := natCast_eq_of_lt hkB hjB hz
+        have := twNat_eq hkB hjB hz
         omega
       simp [hja, hka]
     · have hj0 : j = 0 := by
@@ -483,7 +463,7 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
         have hz : (k : ZMod (2 * a + 1)) = ((a + 1 : ℕ) : ZMod (2 * a + 1)) := by
           have := (ZMod.natCast_eq_natCast_iff' k (0 + a + 1) (2 * a + 1)).mpr h1.symm
           simpa only [Nat.zero_add] using this
-        exact natCast_eq_of_lt hkB (by omega) hz
+        exact twNat_eq hkB (by omega) hz
       simp [hka]
   ·
     have hunit : (1 + (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ (a + 1)) *
@@ -539,7 +519,7 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
       subst hj0
       have h3' : ((a + 1 : ℕ) : ZMod (2 * a + 1)) = ((2 : ℕ) : ZMod (2 * a + 1)) := by
         simpa using h3
-      have := natCast_eq_of_lt (by omega : a + 1 < 2 * a + 1) (by omega : 2 < 2 * a + 1) h3'
+      have := twNat_eq (by omega : a + 1 < 2 * a + 1) (by omega : 2 < 2 * a + 1) h3'
       omega
     · have hz : ((j : ℕ) : ZMod (2 * a + 1)) = -1 := by
         push_cast at h2 ⊢
@@ -547,11 +527,11 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
       have h3' : ((a + 1 : ℕ) : ZMod (2 * a + 1)) = 1 := by
         push_cast at h3 ⊢
         linear_combination h3 + hz
-      have := natCast_eq_of_lt (by omega : a + 1 < 2 * a + 1) (by omega : 1 < 2 * a + 1) h3'
+      have := twNat_eq (by omega : a + 1 < 2 * a + 1) (by omega : 1 < 2 * a + 1) h3'
       omega
     · have h3' : ((a + 1 : ℕ) : ZMod (2 * a + 1)) = ((2 : ℕ) : ZMod (2 * a + 1)) := by
         simpa using h3
-      have := natCast_eq_of_lt (by omega : a + 1 < 2 * a + 1) (by omega : 2 < 2 * a + 1) h3'
+      have := twNat_eq (by omega : a + 1 < 2 * a + 1) (by omega : 2 < 2 * a + 1) h3'
       omega
   ·
     have h' : (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ j + 2 ^ (a + 1) = 2 ^ 0 + 2 ^ k := by
@@ -566,7 +546,7 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
       have hka : k = a + 1 := by
         have hz : (k : ZMod (2 * a + 1)) = ((a + 1 : ℕ) : ZMod (2 * a + 1)) :=
           (ZMod.natCast_eq_natCast_iff' k (a + 1) (2 * a + 1)).mpr h2.symm
-        exact natCast_eq_of_lt hkB (by omega) hz
+        exact twNat_eq hkB (by omega) hz
       simp [hj0, hka]
     · have hc : ((a + 1 : ℕ) : ZMod (2 * a + 1)) = 0 := by
         have h0 : ((0 : ℕ) : ZMod (2 * a + 1)) = ((a + 1 : ℕ) : ZMod (2 * a + 1)) :=
@@ -656,7 +636,7 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
         linear_combination -h3
       have hjn : j + 2 = 2 * a + 1 :=
         natCast_eq_of_pos_lt_two_mul hn (by omega) (by omega) hz
-      have hja : j = a + 1 := natCast_eq_of_lt hjB (by omega) h1
+      have hja : j = a + 1 := twNat_eq hjB (by omega) h1
       omega
     · have hz : ((j + 2 : ℕ) : ZMod (2 * a + 1)) = 0 := by
         push_cast at h3 ⊢
@@ -670,7 +650,7 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
       have hval : ((a : ℕ) : ZMod (2 * a + 1)) = ((2 * a - 1 : ℕ) : ZMod (2 * a + 1)) := by
         simpa [hjeq] using hja
       have : a = 2 * a - 1 :=
-        natCast_eq_of_lt (by omega : a < 2 * a + 1) (by omega : 2 * a - 1 < 2 * a + 1) hval
+        twNat_eq (by omega : a < 2 * a + 1) (by omega : 2 * a - 1 < 2 * a + 1) hval
       omega
     · have hz : ((a + 3 : ℕ) : ZMod (2 * a + 1)) = 0 := by
         push_cast at h3 ⊢
@@ -691,7 +671,7 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
     have hk1 : k = 1 := by
       have hz : (k : ZMod (2 * a + 1)) = ((0 + 1 : ℕ) : ZMod (2 * a + 1)) :=
         (ZMod.natCast_eq_natCast_iff' k (0 + 1) (2 * a + 1)).mpr h2
-      have := natCast_eq_of_lt hkB (by omega) hz
+      have := twNat_eq hkB (by omega) hz
       omega
     simp [hk1]
   ·
@@ -710,12 +690,12 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
       have hk1 : k = 1 := by
         have hz : (k : ZMod (2 * a + 1)) = ((j : ZMod (2 * a + 1)) + 1) := h2
         rw [hj0] at hz
-        have := natCast_eq_of_lt hkB (by omega) (by simpa using hz)
+        have := twNat_eq hkB (by omega) (by simpa using hz)
         omega
       have h3' : ((a + 2 : ℕ) : ZMod (2 * a + 1)) = ((2 : ℕ) : ZMod (2 * a + 1)) := by
         rw [hj0, hk1, show 1 + a + 1 = a + 2 by omega] at h3
         simpa using h3
-      have := natCast_eq_of_lt (by omega : a + 2 < 2 * a + 1) (by omega : 2 < 2 * a + 1) h3'
+      have := twNat_eq (by omega : a + 2 < 2 * a + 1) (by omega : 2 < 2 * a + 1) h3'
       omega
     · have hz2 : ((j + 1 : ℕ) : ZMod (2 * a + 1)) = 0 := by
         have h0 : ((0 : ℕ) : ZMod (2 * a + 1)) = ((j : ZMod (2 * a + 1)) + 1) := h2
@@ -725,13 +705,13 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
         natCast_eq_of_pos_lt_two_mul hn (by omega) (by omega) hz2
       have hj : j = 2 * a := by omega
       have hk : k = 2 * a := by
-        have := natCast_eq_of_lt hkB hjB h1.symm
+        have := twNat_eq hkB hjB h1.symm
         omega
       have h3' : ((a : ℕ) : ZMod (2 * a + 1)) = 1 := by
         rw [hj, hk] at h3
         push_cast at h3 ⊢
         linear_combination h3
-      have := natCast_eq_of_lt (by omega : a < 2 * a + 1) (by omega : 1 < 2 * a + 1) h3'
+      have := twNat_eq (by omega : a < 2 * a + 1) (by omega : 1 < 2 * a + 1) h3'
       omega
     · have hk0 : k = 0 := by
         refine natCast_eq_zero_of_lt hkB ?_
@@ -739,7 +719,7 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
       have hk : ((a + 1 : ℕ) : ZMod (2 * a + 1)) = 2 := by
         rw [hk0] at h3
         simpa using h3
-      have := natCast_eq_of_lt (by omega : a + 1 < 2 * a + 1) (by omega : 2 < 2 * a + 1) hk
+      have := twNat_eq (by omega : a + 1 < 2 * a + 1) (by omega : 2 < 2 * a + 1) hk
       omega
   ·
     have hθ : (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ (k + a + 1) = 2 ^ k * 2 ^ (a + 1) := by
@@ -757,11 +737,11 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
       have hval : (k : ZMod (2 * a + 1)) = ((2 : ℕ) : ZMod (2 * a + 1)) := by
         rw [hj0] at h3
         simpa using h3
-      have hk2 : k = 2 := natCast_eq_of_lt hkB (by omega : 2 < 2 * a + 1) hval
+      have hk2 : k = 2 := twNat_eq hkB (by omega : 2 < 2 * a + 1) hval
       have h2' : ((a + 3 : ℕ) : ZMod (2 * a + 1)) = 1 := by
         rw [hj0, hk2, show 2 + a + 1 = a + 3 by omega] at h2
         simpa using h2
-      have := natCast_eq_of_lt (by omega : a + 3 < 2 * a + 1) (by omega : 1 < 2 * a + 1) h2'
+      have := twNat_eq (by omega : a + 3 < 2 * a + 1) (by omega : 1 < 2 * a + 1) h2'
       omega
     · have hz2 : ((j + 1 : ℕ) : ZMod (2 * a + 1)) = 0 := by
         have h0 : ((0 : ℕ) : ZMod (2 * a + 1)) = ((j : ZMod (2 * a + 1)) + 1) := h2
@@ -778,12 +758,12 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
             ((2 * a + 2 : ℕ) : ZMod (2 * a + 1)) := by push_cast; ring
         rw [this, htwo1]
       rw [hj] at h3
-      have hk1 : k = 1 := natCast_eq_of_lt hkB (by omega) (h3.trans hrhs)
+      have hk1 : k = 1 := twNat_eq hkB (by omega) (h3.trans hrhs)
       have hja : ((2 * a : ℕ) : ZMod (2 * a + 1)) = ((a + 2 : ℕ) : ZMod (2 * a + 1)) := by
         have := h1
         rw [hj, hk1, show 1 + a + 1 = a + 2 by omega] at this
         simpa using this
-      have := natCast_eq_of_lt (by omega : 2 * a < 2 * a + 1) (by omega : a + 2 < 2 * a + 1)
+      have := twNat_eq (by omega : 2 * a < 2 * a + 1) (by omega : a + 2 < 2 * a + 1)
         hja
       omega
     · have hz : ((k + a + 1 : ℕ) : ZMod (2 * a + 1)) = 0 := by
@@ -793,7 +773,7 @@ theorem adm_row_zero_of_three_le {a k j : ℕ} (ha : 3 ≤ a) (hkB : k < 2 * a +
       have hkn : k + a + 1 = 2 * a + 1 :=
         natCast_eq_of_pos_lt_two_mul hn (by omega) (by omega) hz
       have hk2 : k = 2 := by
-        exact natCast_eq_of_lt hkB (by omega) (by simpa using h3)
+        exact twNat_eq hkB (by omega) (by simpa using h3)
       omega
   ·
     have h' : (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ j + 2 ^ 0 + 2 ^ k = 0 := by
@@ -816,13 +796,13 @@ theorem admTwist_iff_adm {a c₁ c₂ c₃ : ℕ} (ha : 1 ≤ a) (r s t : Fin 4)
   have hμ : (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ d * 2 ^ c₁ = 1 := by
     rw [hd, ← pow_add]
     have h : 2 * a * c₁ + c₁ = (2 * a + 1) * c₁ := by ring
-    rw [h, pow_mul, two_pow_self_eq_one, one_pow]
+    rw [h, pow_mul, two_pow_one, one_pow]
   have hj1 : (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ ((c₃ + d) % (2 * a + 1)) =
       (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ (c₃ + d) :=
-    (pow_eq_pow_mod (c₃ + d) (two_pow_self_eq_one (2 * a + 1))).symm
+    (pow_eq_pow_mod (c₃ + d) (two_pow_one (2 * a + 1))).symm
   have hk1 : (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ ((c₂ + d) % (2 * a + 1)) =
       (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ (c₂ + d) :=
-    (pow_eq_pow_mod (c₂ + d) (two_pow_self_eq_one (2 * a + 1))).symm
+    (pow_eq_pow_mod (c₂ + d) (two_pow_one (2 * a + 1))).symm
   have hj : (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ ((c₃ + d) % (2 * a + 1)) =
       (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ (d + c₃) := by
     rw [hj1]
@@ -898,7 +878,7 @@ theorem two_mul_sq_two_pow (a : ℕ) :
   rw [show (2 : ZMod (2 ^ (2 * a + 1) - 1)) * 2 ^ (2 * a) =
     2 ^ (2 * a) * 2 by ring]
   rw [← pow_succ]
-  exact two_pow_self_eq_one (2 * a + 1)
+  exact two_pow_one (2 * a + 1)
 
 theorem two_pow_succ_ne_zero {a : ℕ} (ha : 1 ≤ a) :
     (2 : ZMod (2 ^ (2 * a + 1) - 1)) ^ (a + 1) ≠ 0 := by

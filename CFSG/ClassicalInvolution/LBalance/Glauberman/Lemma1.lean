@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.LBalance.Glauberman.FusionStepA
 public import CFSG.ClassicalInvolution.LBalance.Glauberman.FusionEngine
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -13,18 +15,6 @@ open CFSG.ABGLocalTools
 section Lemma1
 
 variable {Ω : Type*} [Group Ω] [Finite Ω] {p : ℕ} [Fact p.Prime]
-
-theorem exists_mem_normalizer_not_mem_of_lt {D S : Subgroup Ω} (hS : IsPGroup p S)
-    (hDS : D ≤ S) (hne : D ≠ S) :
-    ∃ t ∈ S, t ∈ Subgroup.normalizer (D : Set Ω) ∧ t ∉ D := by
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hlt : D.subgroupOf S < ⊤ := by
-    refine lt_of_le_of_ne le_top fun h => hne ?_
-    exact le_antisymm hDS (Subgroup.subgroupOf_eq_top.mp h)
-  have hgrow := Group.normalizerCondition_of_isNilpotent (G := S) _ hlt
-  obtain ⟨t, htN, htD⟩ := IsConcreteLE.exists_of_lt hgrow
-  rw [← Subgroup.subgroupOf_normalizer_eq hDS, Subgroup.mem_subgroupOf] at htN
-  exact ⟨t, t.2, htN, fun h => htD (Subgroup.mem_subgroupOf.mpr h)⟩
 
 omit [Finite Ω] [Fact p.Prime] in
 theorem closure_genSet_spec {H P R : Subgroup Ω} (hPR : P ≤ R) :
@@ -149,7 +139,7 @@ theorem lemma1_caseII_core {H T P : Subgroup Ω} (hT : IsSylowOf p T H)
   have hSp : IsPGroup p S := hSsyl.isPGroup
   have hDp : IsPGroup p D := hSp.to_le hDS
   have hDne : D ≠ S := fun h => hSnn (by rw [← h]; exact hDNP)
-  obtain ⟨n₁, hn₁S, hn₁N, hn₁D⟩ := exists_mem_normalizer_not_mem_of_lt hSp hDS hDne
+  obtain ⟨n₁, hn₁S, hn₁N, hn₁D⟩ := Walter.Huppert.exists_mem_normalizer_not_mem hSp hDS hDne
   have hn₁P : n₁ ∉ NP := fun h => hn₁D ⟨h, hn₁S⟩
   have hn₁H : n₁ ∈ H := hSsyl.le hn₁S
   have hTN : IsSylowOf p T (H ⊓ NP) := hT.of_le (le_inf hT.le hPT) inf_le_left
@@ -163,7 +153,7 @@ theorem lemma1_caseII_core {H T P : Subgroup Ω} (hT : IsSylowOf p T H)
     apply Subgroup.eq_of_le_of_card_ge hDS
     rw [← hcardT', ← h]
   obtain ⟨n₂, hn₂T', hn₂N, hn₂D⟩ :=
-    exists_mem_normalizer_not_mem_of_lt hT'.isPGroup hDT' hDT'ne
+    Walter.Huppert.exists_mem_normalizer_not_mem hT'.isPGroup hDT' hDT'ne
   set E : Subgroup Ω := T' ⊓ Subgroup.normalizer (D : Set Ω) with hE
   have hT'H : T' ≤ H := hT'.le.trans inf_le_left
   have hT'NP : T' ≤ NP := hT'.le.trans inf_le_right

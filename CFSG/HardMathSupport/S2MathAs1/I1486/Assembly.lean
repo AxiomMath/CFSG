@@ -13,7 +13,6 @@ public import CFSG.Certificates.FusionF2
 public import CFSG.Certificates.WordSubgroupHom
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLeviToral
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4TorusFrame
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SRTReeF4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Graph.Transfer
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.Derivation
@@ -31,12 +30,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpWedg
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
@@ -45,29 +41,18 @@ public import CFSG.RankThree.PartOne.S12.Sec15FA
 public import CFSG.RankThree.PartOne.S12.Sec15Items
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 public import CFSG.Sporadic.Co1.Module.Co2Stab
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.M24
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import Certificates.Certificate10050
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
 public import Certificates.Certificate17002
 public import Certificates.Certificate17951
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2323
 public import Certificates.Certificate3044
 public import Certificates.Certificate3122
@@ -93,6 +78,20 @@ public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Certificate8117
 public import Certificates.Certificate9124
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -151,7 +150,7 @@ theorem ggF4CoreAt_of_mulEquiv {p f : ℕ} {R R' : Type} [Group R] [Group R'] (e
       (Subgroup.centralizer ({e s} : Set R')) := by
     have h1 := CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_of_injective hS
       e.toMonoidHom e.injective
-    rwa [CFSG.StandardType.TableBSymp.map_centralizer_singleton e s] at h1
+    rwa [map_centralizer_singleton_eq e s] at h1
   have hlab' : GGHasLabel ⟨.C, 3, f⟩
       (↥(S.map e.toMonoidHom) ⧸ Subgroup.center ↥(S.map e.toMonoidHom)) := by
     let eS : ↥S ≃* ↥(S.map e.toMonoidHom) := S.equivMapOfInjective e.toMonoidHom e.injective
@@ -160,7 +159,7 @@ theorem ggF4CoreAt_of_mulEquiv {p f : ℕ} {R R' : Type} [Group R] [Group R'] (e
       QuotientGroup.congr _ _ eS (Subgroup.map_center_eq eS)
     exact largeEvenRawDatum_mono (fun _ _ _ _ ⟨e0⟩ => ⟨eSQ.symm.trans e0⟩) hlab
   have hg' : e g ∈ Subgroup.centralizer ({e s} : Set R') := by
-    rw [← CFSG.StandardType.TableBSymp.map_centralizer_singleton e s]
+    rw [← map_centralizer_singleton_eq e s]
     exact ⟨g, hg, rfl⟩
   obtain ⟨x', hx', hxconj⟩ := h (e s) hs' hs1' (S.map e.toMonoidHom) hS' hlab' (e g) hg'
   obtain ⟨x, hxS, hx⟩ := Subgroup.mem_map.1 hx'
@@ -189,7 +188,7 @@ theorem ggF4AdjointCoreInput_of_geom
   classical
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := YS08.LieQ.charP_two_of_card_two_pow' hK
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hK]
     intro h
@@ -213,14 +212,14 @@ theorem ggF4AdjointCoreInput_of_geom
     CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.exists_langSetup_of_inner_untw_of_prime_eq
       (Or.inr (Or.inl rfl)) hp hpK hp₀ hp₀K hq₀' hmon hperf s hs hs1
   have hL2 : ringChar (AlgebraicClosure K) = 2 := by
-    rw [CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.ringChar_algebraicClosure' K,
+    rw [ringChar_algebraicClosure K,
       ringChar.eq K 2]
   have : CharP (AlgebraicClosure K) 2 := ringChar.of_eq hL2
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.natCast_ne_zero_algebraicClosure_of_ne
       (ℓ := 2) (f := f) (m := 1) Nat.prime_two hp (by simpa using hK) hp2
   have hTame :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime S hp hpL
+    LieSemisimple.langSetup_tame_of_prime S hp hpL
       (fun h => absurd h (by decide)) hT hap h1
   have hfix : fixSubgroup (MulAut.conj s) =
       Subgroup.centralizer ({s} : Set ↥(adjointGroup .F4 K)) := by

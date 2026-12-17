@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TypeIICommon
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TypeIIStruct
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.CenterCard
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.PlaneInT
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,35 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools
 open CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3 (u3S u3T U3LineWC
   card_center_of_nonabelian_card_p_cube exists_isElemAbelian_card_sq_of_nonabelian)
-
-theorem typeII_hF_add_le_pRank {p : ℕ} (hp : p.Prime) {G : Type*} [Group G] [Finite G]
-    {E₁ E₂ H : Subgroup G} (hE₁ : IsElemAbelian p E₁) (hE₂ : IsElemAbelian p E₂) {r₁ r₂ : ℕ}
-    (h₁ : Nat.card E₁ = p ^ r₁) (h₂ : Nat.card E₂ = p ^ r₂)
-    (hc : ∀ x ∈ E₁, ∀ y ∈ E₂, Commute x y) (hdisj : E₁ ⊓ E₂ = ⊥)
-    (h₁H : E₁ ≤ H) (h₂H : E₂ ≤ H) : r₁ + r₂ ≤ CFSG.Open.pRank p H := by
-  let f : E₁ × E₂ →* G := MonoidHom.noncommCoprod E₁.subtype E₂.subtype
-    (fun x y => hc x x.2 y y.2)
-  have hf : Function.Injective f := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    rintro ⟨x, y⟩ hxy
-    have h : (x : G) * y = 1 := hxy
-    have hx : (x : G) ∈ E₁ ⊓ E₂ := Subgroup.mem_inf.2 ⟨x.2, by
-      rw [eq_inv_of_mul_eq_one_left h]
-      exact E₂.inv_mem y.2⟩
-    rw [hdisj, Subgroup.mem_bot] at hx
-    have hy : (y : G) = 1 := by rw [hx, one_mul] at h; exact h
-    rw [Subgroup.mem_bot, Prod.mk_eq_one]
-    exact ⟨Subtype.ext hx, Subtype.ext hy⟩
-  have hc₁ := hE₁.1
-  have hc₂ := hE₂.1
-  refine CFSG.SectionRank.le_pRank_of_injective hp.one_lt (A := E₁ × E₂) ?_ ?_ ?_ f hf ?_
-  · rintro ⟨a, b⟩ ⟨c, d⟩
-    exact Prod.ext (mul_comm' a c) (mul_comm' b d)
-  · rintro ⟨a, b⟩
-    exact Prod.ext (Subtype.ext (hE₁.2 a a.2)) (Subtype.ext (hE₂.2 b b.2))
-  · rw [Nat.card_prod, h₁, h₂, pow_add]
-  · rintro _ ⟨⟨a, b⟩, rfl⟩
-    exact H.mul_mem (h₁H a.2) (h₂H b.2)
 
 
 theorem typeII_hF_commutator_mem {p : ℕ} [Fact p.Prime] {G : Type*} [Group G] {T : Subgroup G}
@@ -70,17 +42,6 @@ theorem typeII_hF_commutator_mem {p : ℕ} [Fact p.Prime] {G : Type*} [Group G] 
   intro h hh
   have := Subgroup.mem_center_iff.mp hmem ⟨h, hh⟩
   exact congrArg Subtype.val this
-
-theorem typeII_hF_exists_mul_of_sup_eq {G : Type*} [Group G] {T Z S : Subgroup G}
-    (hcomm : ∀ z ∈ Z, ∀ t ∈ T, z * t = t * z) (hsup : T ⊔ Z = S) :
-    ∀ s ∈ S, ∃ t ∈ T, ∃ z ∈ Z, s = t * z := by
-  have hrange := MonoidHom.noncommCoprod_range T.subtype Z.subtype
-    (fun a b => (hcomm b b.2 a a.2).symm)
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hrange
-  intro s hs
-  rw [← hsup, ← hrange] at hs
-  obtain ⟨⟨a, b⟩, rfl⟩ := hs
-  exact ⟨a, a.2, b, b.2, rfl⟩
 
 theorem typeII_hF_exists_elem_sq {p : ℕ} [Fact p.Prime] {G : Type*} [Group G] [Finite G]
     {T A : Subgroup G}
@@ -124,7 +85,7 @@ theorem typeII_hF_rank_contra {p : ℕ} [Fact p.Prime] {G : Type*} [Group G] [Fi
     intro g hg
     have : g ∈ T ⊓ Z := ⟨hET hg.1, hXZ hg.2⟩
     rwa [hTZ] at this
-  have h := typeII_hF_add_le_pRank hp hE hXel hEcard hXcard hcomm hdisj hEF hXF
+  have h := Generic49U3.add_le_pRank_local hp hE hXel hEcard hXcard hcomm hdisj hEF hXF
   omega
 
 
@@ -165,7 +126,7 @@ theorem typeII_hF_commute_of_mem_inf {p : ℕ} [Fact p.Prime] {G : Type*} [Group
     {a f : G} (haF : a ∈ F) (haT : a ∈ T) (hfF : f ∈ F) : f * a = a * f := by
   have hp : p.Prime := Fact.out
   have hcard := typeII_hF_card_inf_le hTcard hTexp hTnab hxZ hx1 hxp hZT hTZ hxF hrk
-  obtain ⟨t, htT, z, hzZ, hfeq⟩ := typeII_hF_exists_mul_of_sup_eq hZT rfl f (hFP hfF)
+  obtain ⟨t, htT, z, hzZ, hfeq⟩ := spx_exists_mul_of_sup_eq hZT rfl f (hFP hfF)
   by_contra hne
   set c : G := a * f * a⁻¹ * f⁻¹ with hc
   have hcF : c ∈ F := F.mul_mem (F.mul_mem (F.mul_mem haF hfF) (F.inv_mem haF)) (F.inv_mem hfF)

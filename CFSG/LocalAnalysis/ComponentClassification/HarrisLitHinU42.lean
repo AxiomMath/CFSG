@@ -17,7 +17,7 @@ theorem statedClassicalModel_PSU_four_two_of_PSp_two_three {G : Type} [Group G]
     (Assembly.LowTwoRank.StatedSU 4 (2 ^ 1) Blueprint.Fischer.K)
   have hU : Assembly.LowTwoRank.StatedClassicalModel U .PSU 4 2 1 :=
     ⟨⟨Nat.prime_two, le_rfl, by norm_num, by decide⟩, Blueprint.Fischer.K, inferInstance,
-      inferInstance, Fischer.Classification.Recognition.card_K, ⟨MulEquiv.refl _⟩⟩
+      inferInstance, CFSG.Fischer.Classification.Unitary.card_K, ⟨MulEquiv.refl _⟩⟩
   obtain ⟨e⟩ := Blueprint.EvenSource.nonempty_mulEquiv_of_statedClassicalModel h
     (GH74.Exceptional.statedClassicalModel_PSp_two_three_of_PSU_four_two hU)
   obtain ⟨hadm, K, hK, hKf, hcard, ⟨e'⟩⟩ := hU

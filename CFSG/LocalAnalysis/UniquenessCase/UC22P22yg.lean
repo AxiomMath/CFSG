@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22yf
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20a
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,14 +13,6 @@ open CFSG.Open Subgroup
 open scoped commutatorElement
 
 namespace P22y
-
-theorem layer_eq_rankThreeLayer_top (X : Type) [Group X] :
-    CFSG.layer X = rankThreeLayer (⊤ : Subgroup X) := by
-  rw [CFSG.layer.eq_sSup]
-  unfold rankThreeLayer
-  congr 1
-  ext L
-  exact CFSG.isComponent_iff_open L
 
 theorem isQuasisimple_of_isSimpleGroup {X : Type} [Group X] [IsSimpleGroup X]
     (hZ : Subgroup.center X = ⊥) : CFSG.Open.IsQuasisimple X := by
@@ -49,12 +43,12 @@ theorem isQuasisimple_of_isSimpleGroup {X : Type} [Group X] [IsSimpleGroup X]
 theorem isSimpleGroup_of_isL2Ev {X : Type} [Group X] {n : ℕ} (h : IsL2Ev X n) (hn : 2 ≤ n) :
     IsSimpleGroup X := by
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
-  have := charP_two_of_card hF
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have h4 : 4 ≤ Nat.card F := by
     rw [hF]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  have := isSimpleGroup_sl2 h4
+  have := isSimpleGroup_SL_two_of_charTwo h4
   let e' : X ≃* Matrix.SpecialLinearGroup (Fin 2) F :=
     e.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).symm
   have : Nontrivial X := e'.toEquiv.nontrivial
@@ -71,7 +65,7 @@ theorem three_dvd_card_of_isL2Ev {X : Type} [Group X] {n : ℕ} (h : IsL2Ev X n)
 theorem two_le_of_isL2Ev_of_card {X : Type} [Group X] {n : ℕ} (h : IsL2Ev X n) (h6 : 6 < Nat.card X) :
     2 ≤ n := by
   obtain ⟨F, i1, i2, hF, he⟩ := h
-  have hn1 := one_le_of_card hF
+  have hn1 := one_le_of_card_field hF
   by_contra hn
   have hn' : n = 1 := by omega
   subst hn'

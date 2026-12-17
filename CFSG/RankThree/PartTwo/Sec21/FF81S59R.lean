@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
 public import CFSG.GF2Type.Smith1979.CaseIIExclL52
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -11,17 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF81.S59
 open CFSG.RankThree.PartTwo.Sec21.FF79
 
 variable {R : Type} [Group R] [Finite R]
-
-theorem card_le_factorial_index_of_ne_top {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    {H : Subgroup G} (hH : H ≠ ⊤) : Nat.card G ≤ H.index.factorial := by
-  have hcore : H.normalCore = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H.normalCore with h | h
-    · exact h
-    · exact absurd (top_le_iff.mp (h ▸ H.normalCore_le)) hH
-  have hinj : Function.Injective (MulAction.toPermHom G (G ⧸ H)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ← Subgroup.normalCore_eq_ker, hcore]
-  calc Nat.card G ≤ Nat.card (Equiv.Perm (G ⧸ H)) := Nat.card_le_card_of_injective _ hinj
-    _ = H.index.factorial := by rw [Nat.card_perm, Subgroup.index_eq_card]
 
 theorem center_eq_bot_of_simple_168 [IsSimpleGroup R] (hR : Nat.card R = 168) :
     Subgroup.center R = ⊥ := by
@@ -77,7 +68,7 @@ theorem eq_top_of_orders_168 [IsSimpleGroup R] (hR : Nat.card R = 168) (K : Subg
     have h1 : 42 * K.index ≤ Nat.card K * K.index := Nat.mul_le_mul hge (le_refl _)
     omega
   have hfac : 168 ≤ K.index.factorial := by
-    have h := card_le_factorial_index_of_ne_top hK
+    have h := card_le_factorial_index hK
     rwa [hR] at h
   have h24 : K.index.factorial ≤ Nat.factorial 4 := Nat.factorial_le hle4
   have h4 : Nat.factorial 4 = 24 := by decide
@@ -155,7 +146,7 @@ omit [Finite G] in
 theorem isLnq_simple_card (h : IsLnq 3 2 1 R) : IsSimpleGroup ↥R ∧ Nat.card R = 168 := by
   obtain ⟨e⟩ := CFSG.GF2Type.Smith1979.Case2.nonempty_mulEquiv_gl_of_psl_two h
   have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) :=
-    CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+    ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   exact ⟨MulEquiv.isSimpleGroup e, by
     rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.GHarris.card_GL32_gh]⟩
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoreConjugacy
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -75,7 +76,7 @@ theorem normalizer_le_normalizer_rankTwoSignalizerJoin
       ((rankTwoSignalizerJoin prime actingGroup).map
         (MulAut.conj normalizingElement).toMonoidHom).map
         (MulAut.conj normalizingElement⁻¹).toMonoidHom
-    rw [conjugate_map_mul, inv_mul_cancel]
+    rw [szz_map_conj_mul, inv_mul_cancel]
     have hidentity : (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G := by
       ext element
       simp
@@ -212,7 +213,7 @@ theorem rankTwo_normalizer_le_of_signalizer_transitivity
     apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
     change twoGroup.map (MulAut.conj (centralizingElement * normalizingElement)).toMonoidHom =
       twoGroup
-    rw [← conjugate_map_mul]
+    rw [← szz_map_conj_mul]
     exact hadjusted
   simpa only [inv_mul_cancel_left] using
     overgroup.mul_mem (overgroup.inv_mem (hcentralizer hcentralizing)) hproduct
@@ -233,3 +234,22 @@ theorem rankTwo_normalizer_le_of_signalizer_transitivity_and_central_line
       ((Subgroup.centralizer_le_normalizer _).trans hlineNormalizer)) hnormalizer htransitivity
 
 end CFSG.RankThreeCoreUniqueness.Helpers
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614H
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.AGLEmbedding.not_mem_pCoreOf_two_of_orderOf_eq_three {g : G} (hg : orderOf g = 3) : g ∉ pCoreOf 2 H := by
+  intro h
+  obtain ⟨n, hn⟩ := RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H ⟨g, h⟩
+  have h1 : orderOf g ∣ 2 ^ n :=
+    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hn)
+  rw [hg] at h1
+  exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h1) (by norm_num)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614H

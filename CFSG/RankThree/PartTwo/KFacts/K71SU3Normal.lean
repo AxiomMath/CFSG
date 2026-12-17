@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.K71SU3TwoFree
 public import CFSG.RankThree.PartTwo.KFacts.K71Item83PSU3
 import CFSG.RankThree.PartTwo.KFacts.AutKindsCentral
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -14,44 +18,6 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
 open CFSG.GH74.GLS.IVK (fixedField mem_fixedField_iff fixedField_apply)
 open CFSG.ClassicalGroups.Unitary (IsUnitaryInvolution isUnitaryInvolution_unitaryInvolution)
 open Matrix
-
-theorem exists_pow_eq_of_pow_three_eq_one {Γ : Type*} [Group Γ] [Finite Γ] [IsCyclic Γ]
-    {σ δ : Γ} (hσ : orderOf σ = 3) (hδ : δ ^ 3 = 1) : ∃ k : ℕ, k < 3 ∧ δ = σ ^ k := by
-  classical
-  have := Fintype.ofFinite Γ
-  set S := Finset.univ.filter (fun x : Γ => x ^ 3 = 1) with hS
-  have hle : S.card ≤ 3 := IsCyclic.card_pow_eq_one_le (by norm_num)
-  have hσ3 : σ ^ 3 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ
-  set T : Finset Γ := {1, σ, σ ^ 2} with hT
-  have hσ1 : σ ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hσ; norm_num at hσ
-  have hσ2 : σ ^ 2 ≠ 1 := fun h1 => by
-    have := orderOf_dvd_of_pow_eq_one h1
-    rw [hσ] at this
-    norm_num at this
-  have hσσ : σ ≠ σ ^ 2 := fun h1 => by
-    apply hσ1
-    have h2 : σ * σ = σ * 1 := by rw [← sq, ← h1, mul_one]
-    exact mul_left_cancel h2
-  have hTc : T.card = 3 := by
-    rw [hT, Finset.card_insert_of_notMem, Finset.card_pair hσσ]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨Ne.symm hσ1, Ne.symm hσ2⟩
-  have hTS : T ⊆ S := by
-    intro x hx
-    simp only [hT, Finset.mem_insert, Finset.mem_singleton] at hx
-    simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hx with rfl | rfl | rfl
-    · exact one_pow 3
-    · exact hσ3
-    · rw [← pow_mul, show 2 * 3 = 3 * 2 from rfl, pow_mul, hσ3, one_pow]
-  have hST : S = T := (Finset.eq_of_subset_of_card_le hTS (by rw [hTc]; exact hle)).symm
-  have hδS : δ ∈ S := by simp [hS, hδ]
-  rw [hST] at hδS
-  simp only [hT, Finset.mem_insert, Finset.mem_singleton] at hδS
-  rcases hδS with h | h | h
-  · exact ⟨0, by norm_num, by rw [h, pow_zero]⟩
-  · exact ⟨1, by norm_num, by rw [h, pow_one]⟩
-  · exact ⟨2, by norm_num, h⟩
 
 section NormalForm
 
@@ -132,37 +98,6 @@ section Scalars
 
 variable {K : Type} [Field K]
 
-theorem apply_eq_of_pow_three_eq_one {σ : K ≃+* K} (hσ3 : σ ^ 3 = 1) {w : K} (hw : w ^ 3 = 1) :
-    σ w = w := by
-  by_cases hw1 : w = 1
-  · rw [hw1, map_one]
-  have hw0 : w ≠ 0 := fun h0 => by rw [h0] at hw; norm_num at hw
-  have hσw : σ w ^ 3 = 1 := by rw [← map_pow, hw, map_one]
-  have hroot : (σ w - 1) * (σ w - w) * (σ w - w ^ 2) = 0 := by
-    have hsum : 1 + w + w ^ 2 = 0 := by
-      have h' : (w - 1) * (1 + w + w ^ 2) = 0 := by linear_combination hw
-      exact (mul_eq_zero.1 h').resolve_left (sub_ne_zero.2 hw1)
-    linear_combination hσw - hw + (-(σ w) ^ 2 + σ w * w) * hsum
-  rcases mul_eq_zero.1 hroot with h12 | h3
-  · rcases mul_eq_zero.1 h12 with h1 | h2
-    · exfalso
-      apply hw1
-      apply σ.injective
-      rw [map_one]
-      exact sub_eq_zero.1 h1
-    · exact sub_eq_zero.1 h2
-  · exfalso
-    have hw2 : σ w = w ^ 2 := sub_eq_zero.1 h3
-    have hσ2 : σ (σ w) = w := by rw [hw2, map_pow, hw2, ← pow_mul,
-      show w ^ (2 * 2) = w ^ 3 * w by ring, hw, one_mul]
-    have hσ3w : σ (σ (σ w)) = w := by
-      have := congrArg (fun τ : K ≃+* K => τ w) hσ3
-      simpa [pow_succ] using this
-    rw [hσ2, hw2] at hσ3w
-    apply hw1
-    have : w * w = w * 1 := by rw [← sq, hσ3w, mul_one]
-    exact mul_left_cancel₀ hw0 this
-
 theorem exists_cube_root_of_pow_three_eq_one [Finite K] (hK : Nat.card K = 64) {l : Kˣ}
     (hl : l ^ 3 = 1) : ∃ ν : Kˣ, ν ^ 3 = l ∧ ν ^ 9 = 1 := by
   have hcard : Nat.card Kˣ = 63 := by rw [Nat.card_units, hK]
@@ -187,8 +122,6 @@ end Scalars
 section Relations
 
 variable {K : Type} [Field K] (h : UnitaryFieldData 2 3 K)
-
-theorem two_lt_eight : 2 < 2 ^ 3 := by norm_num
 
 theorem exists_glAut_eq_scalar_mul {σ : K ≃+* K} (B : unitaryIsom3 h)
     (hcomm : suConj h B * suField h σ = suField h σ * suConj h B) :
@@ -486,7 +419,7 @@ theorem su38_dichotomy {σ : K ≃+* K} (hσ : orderOf σ = 3) (B : unitaryIsom3
     exact not_isUnit_zero this
   have hBσ : ((B : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).map σ =
       (z : K) • ((B : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
-    rw [← coe_glAut, hzB, coe_scalar_mul]
+    rw [← coe_glAut, hzB, coe_scalar_mul_U3Three]
   have hN : σ (σ (z : K)) * σ (z : K) * z = 1 := by
     have h1 : ((((B : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).map σ).map σ).map σ =
         (σ (σ (z : K)) * σ (z : K) * z) • ((B : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
@@ -502,11 +435,11 @@ theorem su38_dichotomy {σ : K ≃+* K} (hσ : orderOf σ = 3) (B : unitaryIsom3
   have hz9 : (z : K) ^ 9 = 1 := by rw [← norm_eq_pow_nine h]; exact hzn
   have hz3 : (z : K) ^ 3 = 1 := by
     have hw : ((z : K) ^ 3) ^ 3 = 1 := by rw [← pow_mul]; exact hz9
-    have hσw : σ ((z : K) ^ 3) = (z : K) ^ 3 := apply_eq_of_pow_three_eq_one hσ3 hw
+    have hσw : σ ((z : K) ^ 3) = (z : K) ^ 3 := uni_fix_cube_root hσ3 hw
     set ε : K := σ (z : K) * (z : K)⁻¹ with hε
     have hε3 : ε ^ 3 = 1 := by
       rw [hε, mul_pow, ← map_pow, hσw, inv_pow, mul_inv_cancel₀ (pow_ne_zero 3 hz0)]
-    have hσε : σ ε = ε := apply_eq_of_pow_three_eq_one hσ3 hε3
+    have hσε : σ ε = ε := uni_fix_cube_root hσ3 hε3
     have hσz : σ (z : K) = z * ε := by rw [hε]; field_simp
     have hσσz : σ (σ (z : K)) = z * ε * ε := by rw [hσz, map_mul, hσε, hσz]
     rw [hσσz, hσz] at hN
@@ -536,7 +469,7 @@ theorem su38_dichotomy {σ : K ≃+* K} (hσ : orderOf σ = 3) (B : unitaryIsom3
     have := congrArg Subtype.val h1
     simpa using this
   obtain ⟨ν, hν3, hν9⟩ := exists_cube_root_of_pow_three_eq_one hK64 hl3
-  have hsU := scalar_mem_unitaryIsom3 h (c := ν⁻¹) (by
+  have hsU := scalar_mem_unitaryIsom3_of_pow h (v := ν⁻¹) (by
     rw [show 2 ^ 3 + 1 = 9 by norm_num, inv_pow, hν9, inv_one])
   set Y : unitaryIsom3 h := ⟨_, hsU⟩ * B with hY
   set y : GL (Fin 3) K := (Y : GL (Fin 3) K) with hydef
@@ -544,7 +477,7 @@ theorem su38_dichotomy {σ : K ≃+* K} (hσ : orderOf σ = 3) (B : unitaryIsom3
   have hYB : suConj h Y = suConj h B := by rw [hY, map_mul, suConj_scalar_eq_one h hsU, one_mul]
   have hym : (y : Matrix (Fin 3) (Fin 3) K) =
       ((ν⁻¹ : Kˣ) : K) • ((B : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) := by
-    rw [hyB, coe_scalar_mul]
+    rw [hyB, coe_scalar_mul_U3Three]
   have hy3 : y ^ 3 = 1 := by
     rw [hyB, (CFSG.ClassicalGroups.UnitaryFlag.commute_scalar ν⁻¹ (B : GL (Fin 3) K)).symm.mul_pow,
       hlB, ← map_pow, inv_pow, hν3]
@@ -623,7 +556,7 @@ theorem su38_dichotomy {σ : K ≃+* K} (hσ : orderOf σ = 3) (B : unitaryIsom3
       rw [htr, mul_pow, inv_pow, ← pow_mul, mul_comm (j : ℕ) 3, pow_mul, hτ3, one_pow, inv_one,
         one_mul, ← pow_mul, mul_comm e 3, pow_mul, hτ3, one_pow]
     have hσtr : σ (y : Matrix (Fin 3) (Fin 3) K).trace = (y : Matrix (Fin 3) (Fin 3) K).trace :=
-      apply_eq_of_pow_three_eq_one hσ3 htr3
+      uni_fix_cube_root hσ3 htr3
     set z' : K := σ ((ν⁻¹ : Kˣ) : K) * z * ν with hz'
     have hν0 : (ν : K) ≠ 0 := ν.ne_zero
     have hyσm : (y : Matrix (Fin 3) (Fin 3) K).map σ = z' • (y : Matrix (Fin 3) (Fin 3) K) := by

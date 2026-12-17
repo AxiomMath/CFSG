@@ -2,6 +2,7 @@ module
 
 import CFSG.FeitThompson.Representations.IrreducibleCharactersOrthonormalBasis
 public import CFSG.FeitThompson.Representations.ClassFunctionInnerProductNorms
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

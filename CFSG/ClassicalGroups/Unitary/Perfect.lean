@@ -49,7 +49,7 @@ theorem commutator_SUid_eq_top (hσ : IsUnitaryInvolution σ) (hn : 3 ≤ n)
     rw [hwdef, herm_single_left, Pi.single_eq_same, map_one, one_mul]
   have ha₀w : herm σ a₀ w = 0 := by
     rw [ha₀def, W.herm_hypA_left, hwdef, Pi.single_eq_of_ne (Fin.succ_ne_zero _).symm,
-      Pi.single_eq_of_ne (WittData.succ_succ_ne_one 0).symm]
+      Pi.single_eq_of_ne (Fin.succ_succ_ne_one 0).symm]
     simp
   rw [eq_top_iff, ← T_eq_top hσ (by omega) h3, T, Subgroup.closure_le]
   rintro g ⟨a, c, ha, hc, hg⟩

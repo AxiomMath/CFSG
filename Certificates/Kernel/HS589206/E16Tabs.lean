@@ -6,6 +6,7 @@ public import Certificates.Kernel.HS589206.E16RecB
 public import Certificates.Kernel.HS589206.E16Rec5
 public import Certificates.Kernel.HS589207.Tabs
 public import CFSG.Certificates.Kernel.DcSubK
+import CFSG.Shared.Certificates.Data.Kernel.DcHSOutK
 
 set_option maxRecDepth 100000
 
@@ -67,8 +68,6 @@ theorem s5ElemK : ∀ k < 125, elemK 100 B100 GS5 3 ES5 k = true := by
 theorem sTabs_size : sTabs.size = 3 := rfl
 
 theorem s5Tabs_size : s5Tabs.size = 3 := rfl
-
-theorem mTabs_size : mTabs.size = 2 := rfl
 
 theorem enum_S : subEnumOK 100 B100 ES.N 600 sTabs = true :=
   subEnumOK_of_elemK good_sTabs (by rw [sTabs_size]; decide) E16RecA.hd

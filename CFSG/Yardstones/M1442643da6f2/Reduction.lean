@@ -37,7 +37,7 @@ theorem ctss_models_of_yardstones
     (hCIT : type_of% @CFSG.Milestones.cl_lit_classical_involution_theorem_models)
     (hCTE : Induction.CTEvenResidualStatement) :
     ModelsStatement :=
-  Frontier.ctss_models_of_frontier'
+  CFSG.EvenSporadicStandard.Frontier.modelsStatement_of_frontier'
     (h01.fs79 h01.kdnp hCIT hGH74 hCTE (h16.l34 hCIT hGH74) (h16.he hCIT))
     h07.catZ2A6 HSStd.Zassenhaus.A6A6.prop21A6A6Case_proved h07.catZ2A7 h02.egawaHypA
     h02.harrisSolomon h07.catM10 h04.outerS16Loc h04.outerS84 h05.harada39One h05.harris311

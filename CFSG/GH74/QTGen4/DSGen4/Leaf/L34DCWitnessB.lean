@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.L34DCWitnessDefs
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.L34DCWitnessB2
 public import CFSG.GH74.QTGen4.DSGen4.L34Semidirect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

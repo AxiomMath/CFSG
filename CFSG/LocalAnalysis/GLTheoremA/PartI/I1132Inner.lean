@@ -68,7 +68,7 @@ theorem exists_w {M : Subgroup Q}
         have := Subgroup.card_le_of_le hle
         rw [hR27, Nat.card_zpowers, hyo'] at this
         norm_num at this
-      obtain ⟨w', hw'R, hw'⟩ := IsConcreteLE.not_le_iff_exists.1 hnle
+      obtain ⟨w', hw'R, hw'⟩ := not_le_iff_exists_mem_notMem.1 hnle
       exact ⟨w', hw'R, hyc w' hw'R, hw'⟩
     · exact ⟨z₀, hz₀R, hz₀c y' (hR (Subgroup.mem_zpowers y')), hzy⟩
   obtain ⟨w', hw'R, hcomm, hnot⟩ := key

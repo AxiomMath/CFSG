@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.SmithB42HatA6Dim
 public import CFSG.Quasithin.Background.SmithB42Alt6Conj
 public import CFSG.Quasithin.Background.SmithB45AltBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115CoverDihedral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -44,44 +45,6 @@ theorem isElemAbelian2_closure_pair {V : Type} [CommGroup V] {a b : MulAut V} (h
   | one => exact one_pow 2
   | mul x y hx hy ihx ihy => rw [Commute.mul_pow (hcomm x hx y hy) 2, ihx, ihy, one_mul]
   | inv x _ ih => rw [inv_pow, ih, inv_one]
-
-theorem card_closure_pair_eq_four {X : Type*} [Group X] [Finite X] {a b : X} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b = b * a) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) :
-    Nat.card (Subgroup.closure ({a, b} : Set X)) = 4 := by
-  have hle := CFSG.QuasithinUnique.Ch1.card_closure_involutions_le ha hb
-  have hab2 : (a * b) ^ 2 = 1 := by
-    rw [pow_two]
-    calc a * b * (a * b) = a * (b * a) * b := by group
-      _ = a * (a * b) * b := by rw [hab]
-      _ = a * a * (b * b) := by group
-      _ = 1 := by rw [ha, hb, one_mul]
-  have hord : orderOf (a * b) ≤ 2 := orderOf_le_of_pow_eq_one two_pos hab2
-  have hab1 : a * b ≠ 1 := by
-    intro h
-    apply hne
-    calc a = a * (b * b) := by rw [hb, mul_one]
-      _ = a * b * b := by rw [mul_assoc]
-      _ = b := by rw [h, one_mul]
-  have hane : a ≠ a * b := fun h => hb1 (by
-    calc b = a⁻¹ * (a * b) := by group
-      _ = 1 := by rw [← h, inv_mul_cancel])
-  have hbne : b ≠ a * b := fun h => ha1 (by
-    calc a = a * b * b⁻¹ := by group
-      _ = 1 := by rw [← h, mul_inv_cancel])
-  have hl : [1, a, b, a * b].Nodup := by
-    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
-      List.nodup_nil, and_true]
-    exact ⟨⟨Ne.symm ha1, Ne.symm hb1, Ne.symm hab1⟩, ⟨hne, hane⟩, hbne, not_false⟩
-  have hge := B42Alt6.length_le_card (Subgroup.closure ({a, b} : Set X)) _ hl (by
-    intro x hx
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
-    rcases hx with rfl | rfl | rfl | rfl
-    · exact one_mem _
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.subset_closure (by simp)
-    · exact mul_mem (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp)))
-  simp only [List.length_cons, List.length_nil] at hge
-  omega
 
 theorem comm_of_commutator_mem_center {X : Type*} [Group X] {a b : X} (hb : b * b = 1)
     (hc : a * b * a⁻¹ * b⁻¹ ∈ Subgroup.center X) (h3 : (a * b * a⁻¹ * b⁻¹) ^ 3 = 1) :
@@ -268,7 +231,7 @@ theorem qhatOf_le_one_of_card (hV : ∀ v : V, v ^ 2 = 1) (hHyp : B4Hyp G L)
     rw [h1, hu₂] at hu₁
     exact hne (φ.permCongrHom.injective hu₁.symm)
   have hE4 : Nat.card E = 4 :=
-    card_closure_pair_eq_four hu₁2' hu₂2' hcomm' (hne1 u₁ a₀ ha1 hu₁) (hne1 u₂ b₀ hb1 hu₂) hu₁₂
+    w183k3_card_closure_pair hu₁2' hu₂2' hcomm' (hne1 u₁ a₀ ha1 hu₁) (hne1 u₂ b₀ hb1 hu₂) hu₁₂
   have hEe : IsElemAbelian2 E := isElemAbelian2_closure_pair hu₁2' hu₂2' hcomm'
   have hEG : E ≤ G := by
     rw [hE, Subgroup.closure_le]

@@ -63,11 +63,7 @@ theorem smul_val (g : GU0) (i : Fin 693) :
     (g • i).val = ptIdx (((g : GL (Fin 6) F4) : Matrix (Fin 6) (Fin 6) F4).mulVec (uVec i)) :=
   ptAct_val g i
 
-private theorem sq_add' : ∀ a b : F4, (a + b) ^ 2 = a ^ 2 + b ^ 2 := by decide
-
 private theorem conj_mul' : ∀ a b : F4, (a * b ^ 2) ^ 2 = b * a ^ 2 := by decide
-
-private theorem add_self' : ∀ a : F4, a + a = 0 := by decide
 
 theorem hermStd_add_left (x y z : W) : hermStd (x + y) z = hermStd x z + hermStd y z := by
   simp only [hermStd, Pi.add_apply, add_mul, Finset.sum_add_distrib]
@@ -76,14 +72,14 @@ theorem hermStd_smul_left (c : F4) (x z : W) : hermStd (c • x) z = c * hermStd
   simp only [hermStd, Pi.smul_apply, smul_eq_mul, Finset.mul_sum, mul_assoc]
 
 theorem hermStd_add_right (x y z : W) : hermStd x (y + z) = hermStd x y + hermStd x z := by
-  simp only [hermStd, Pi.add_apply, sq_add', mul_add, Finset.sum_add_distrib]
+  simp only [hermStd, Pi.add_apply, Monster.B.Classical.ThreePlane.sq_add_F4, mul_add, Finset.sum_add_distrib]
 
 theorem hermStd_smul_right (c : F4) (x z : W) : hermStd x (c • z) = c ^ 2 * hermStd x z := by
   simp only [hermStd, Pi.smul_apply, smul_eq_mul, Finset.mul_sum, mul_pow]
   exact Finset.sum_congr rfl fun i _ => by ring
 
 private theorem sum_sq (f : Fin 6 → F4) : (∑ i, f i) ^ 2 = ∑ i, f i ^ 2 := by
-  simp only [Fin.sum_univ_six, sq_add']
+  simp only [Fin.sum_univ_six, Monster.B.Classical.ThreePlane.sq_add_F4]
 
 theorem hermStd_swap (x y : W) : hermStd y x = (hermStd x y) ^ 2 := by
   unfold hermStd
@@ -105,7 +101,7 @@ theorem tvM_mul_self {v : W} (hv : hermStd v v = 0) : tvM v * tvM v = 1 := by
   rw [Matrix.ext_iff_mulVec]
   intro x
   rw [← mulVec_mulVec, tvM_mulVec, tvM_mulVec, one_mulVec, hermStd_add_left,
-    hermStd_smul_left, hv, mul_zero, add_zero, add_assoc, ← add_smul, add_self', zero_smul,
+    hermStd_smul_left, hv, mul_zero, add_zero, add_assoc, ← add_smul, EvenSmallLie.UnitarySix.YamadaN2.add_self_F4, zero_smul,
     add_zero]
 
 theorem det_tvM {v : W} (hv : hermStd v v = 0) : (tvM v).det = 1 := by
@@ -120,7 +116,7 @@ theorem isIsom_tvM {v : W} (hv : hermStd v v = 0) : IsIsom (tvM v) := by
   rw [herm_eq_std, herm_eq_std, tvM_mulVec, tvM_mulVec, hermStd_add_left, hermStd_add_right,
     hermStd_add_right, hermStd_smul_left, hermStd_smul_left, hermStd_smul_right,
     hermStd_smul_right, hv, hermStd_swap y v]
-  have : hermStd x v * hermStd y v ^ 2 + hermStd x v * hermStd y v ^ 2 = 0 := add_self' _
+  have : hermStd x v * hermStd y v ^ 2 + hermStd x v * hermStd y v ^ 2 = 0 := EvenSmallLie.UnitarySix.YamadaN2.add_self_F4 _
   linear_combination this
 
 @[expose] def tvGL (v : W) (hv : hermStd v v = 0) : GL (Fin 6) F4 :=
@@ -169,3 +165,19 @@ theorem rep_tvTable (v : W) (hv : hermStd v v = 0) :
   rfl
 
 end CFSG.Fischer
+
+end
+
+namespace CFSG.Sporadic.Fi22
+open CFSG.Fischer
+open Matrix
+
+public theorem tvM_smul {c : F4} (hc : c ≠ 0) (w : W) : tvM (c • w) = tvM w := by
+  rw [Matrix.ext_iff_mulVec]
+  intro x
+  rw [tvM_mulVec, tvM_mulVec, hermStd_smul_right, smul_smul]
+  congr 2
+  calc c ^ 2 * hermStd x w * c = (c ^ 2 * c) * hermStd x w := by ring
+    _ = hermStd x w := by rw [AGLEmbedding.norm_one4 c hc, one_mul]
+
+end CFSG.Sporadic.Fi22

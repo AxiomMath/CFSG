@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47P4Aut
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47Prop27
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -106,8 +107,8 @@ theorem false_of_outer (h : FooteSec4 G L) (hOut : FooteL2OutAbelian)
     have hV := isKleinFour_sup_zpowers (hsq ha) (hsq hb) ha1 hb1 hba hab
     obtain ⟨v, hv, hv1, hvI⟩ := exists_mem_innerAct_of_card_four hFI h.footeFamilyType εt
       (sup_le (zpowers_le.mpr (hPN haP)) (zpowers_le.mpr (hPN hbP)))
-      (fun v hv => by rw [← sq]; exact sq_eq_one_of_isKleinFour hV hv) hV.card_four
-    rcases mem_of_isKleinFour hV (mem_sup_left (mem_zpowers a)) (mem_sup_right (mem_zpowers b))
+      (fun v hv => by rw [← sq]; exact kleinFour_sq hV hv) hV.card_four
+    rcases mem_of_isKleinFour hV (Subgroup.mem_sup_left (mem_zpowers a)) (Subgroup.mem_sup_right (mem_zpowers b))
       hv ha1 hb1 hba.symm with h1 | h1 | h1 | h1
     · exact absurd h1 hv1
     · exact absurd (h1 ▸ hvI) haI

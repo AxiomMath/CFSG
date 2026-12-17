@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -74,13 +75,6 @@ theorem conjJ_eq_conjJ_iff {J : Subgroup Y} {a b : Y} :
 theorem le_orbitLayer {A J : Subgroup Y} (a : A) : conjJ (a : Y) J ≤ orbitLayer A J :=
   le_iSup (fun a : A => conjJ (a : Y) J) a
 
-theorem commute_of_comp_ne [Finite Y] {K L : Subgroup Y} (hK : IsComponent K)
-    (hL : IsComponent L) (hne : K ≠ L) {x y : Y} (hx : x ∈ K) (hy : y ∈ L) : x * y = y * x := by
-  rcases distinct_components_commute hK hL with h | h
-  · exact absurd h hne
-  · exact ((Subgroup.mem_centralizer_iff.1 (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h hx))
-      y hy).symm
-
 theorem exists_transversal [Finite Y] (A H : Subgroup Y)
     (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (_hH : H ≤ A) :
     ∃ T : List Y, T.Nodup ∧ (∀ t ∈ T, t ∈ A) ∧
@@ -123,10 +117,6 @@ theorem exists_transversal [Finite Y] (A H : Subgroup Y)
       rw [Subgroup.mem_subgroupOf] at h2
       simpa using h2
 
-theorem conj_mem_of_mem_normalizer {J : Subgroup Y} {x : Y} (hx : x ∈ Subgroup.normalizer (J : Set Y))
-    {y : Y} (hy : y ∈ J) : x * y * x⁻¹ ∈ J :=
-  (Subgroup.mem_normalizer_iff.1 hx y).1 hy
-
 theorem list_prod_central_mul {L : Subgroup Y} {α : Type*} (l : List α) (c g' : α → Y)
     (hc : ∀ t ∈ l, c t ∈ Subgroup.centralizer (L : Set Y)) (hg' : ∀ t ∈ l, g' t ∈ L) :
     (l.map fun t => c t * g' t).prod = (l.map c).prod * (l.map g').prod := by
@@ -168,7 +158,7 @@ theorem mem_centralizer_orbitLayer {A J : Subgroup Y} {c : Y}
 
 theorem z_mem {J : Subgroup Y} {j b : Y} (hj : j ∈ J) (hbN : b ∈ Subgroup.normalizer (J : Set Y)) :
     b * j * b⁻¹ * j⁻¹ ∈ J :=
-  J.mul_mem (conj_mem_of_mem_normalizer hbN hj) (J.inv_mem hj)
+  J.mul_mem (conj_mem_of_normalizer hbN hj) (J.inv_mem hj)
 
 theorem z_centralizes {A J : Subgroup Y} {j : Y} (hj : j ∈ J)
     (hcomm : ∀ a ∈ A, a ∈ Subgroup.normalizer (J : Set Y) → ∀ y ∈ J,
@@ -178,7 +168,7 @@ theorem z_centralizes {A J : Subgroup Y} {j : Y} (hj : j ∈ J)
   intro w hw
   have hjw : j⁻¹ * w * j ∈ J := J.mul_mem (J.mul_mem (J.inv_mem hj) hw) hj
   have hyJ : b⁻¹ * (j⁻¹ * w * j) * b ∈ J := by
-    have := conj_mem_of_mem_normalizer (Subgroup.inv_mem _ hbN) hjw
+    have := conj_mem_of_normalizer (Subgroup.inv_mem _ hbN) hjw
     simpa using this
   have key := hcomm b hbA hbN _ hyJ
   have e1 : b * (j * (b⁻¹ * (j⁻¹ * w * j) * b) * j⁻¹) * b⁻¹ =
@@ -312,7 +302,7 @@ theorem exists_orbit_lift [Finite Y] {A J : Subgroup Y} (hJ : IsComponent J)
   have hu : ∀ y ∈ J, (t0 * j * t0⁻¹) * y * (t0 * j * t0⁻¹)⁻¹ = j * y * j⁻¹ := by
     intro y hy
     have hy' : t0⁻¹ * y * t0 ∈ J := by
-      have := conj_mem_of_mem_normalizer (Subgroup.inv_mem _ ht0N) hy
+      have := conj_mem_of_normalizer (Subgroup.inv_mem _ ht0N) hy
       simpa using this
     have h := hcomm t0 ht0A ht0N (t0⁻¹ * y * t0) hy'
     have e : t0 * (t0⁻¹ * y * t0) * t0⁻¹ = y := by group
@@ -359,7 +349,7 @@ theorem exists_orbit_lift [Finite Y] {A J : Subgroup Y} (hJ : IsComponent J)
     refine (Subgroup.normalizer (J : Set Y)).mul_mem ?_ hRN
     apply Subgroup.le_normalizer
     rw [hg t0]
-    exact conj_mem_of_mem_normalizer ht0N hj
+    exact conj_mem_of_normalizer ht0N hj
   intro a ha
   have hA' : ∀ t ∈ T, a * t ∈ A := fun t ht => A.mul_mem ha (hTA t ht)
   obtain ⟨cc, hcc⟩ : ∃ cc : Y → Y, ∀ t, cc t = sel (a * t) * ((sel (a * t))⁻¹ * (a * t) * j *

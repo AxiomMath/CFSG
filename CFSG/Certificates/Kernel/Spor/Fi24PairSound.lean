@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.YModel.ChainSem
 public import CFSG.Certificates.Kernel.YModel.SchCard
 import CFSG.Certificates.Kernel.Spor.Fi24PairSoundAux
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -12,6 +13,8 @@ namespace CFSG.KC.Fi24Pair
 
 open CFSG.KC CFSG.KC.Benes CFSG.KC.MonsterConv.Perm CFSG.KC.YModel.Chain
 
+set_option shiftLeft.threshold 100000 in
+set_option maxRecDepth 100000 in
 theorem closedOK_spec {NW M : ℕ} (h : closedOK NW M = true) :
     ∀ i < 4096, ∀ j < 4096, M.testBit (4096 * benesPerm 12 NW i + benesPerm 12 NW j) = true →
       M.testBit (4096 * i + j) = true := by
@@ -22,43 +25,9 @@ theorem closedOK_spec {NW M : ℕ} (h : closedOK NW M = true) :
   simp only [nlor, Nat.testBit_or, testBit_preP hv M hi hj, hbit, Bool.or_true] at e
   exact e.symm
 
-private theorem recB_spec {g : ℕ → Bool} : ∀ n,
-    Nat.rec (motive := fun _ => Bool) true
-      (fun k ih => Bool.rec (motive := fun _ => Bool) false ih (g k)) n = true →
-      ∀ k < n, g k = true
-  | 0, _, k, hk => absurd hk (Nat.not_lt_zero k)
-  | n + 1, h, k, hk => by
-    obtain ⟨h1, h2⟩ := andB_true h
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
-    · exact recB_spec n h2 k hk
-    · exact h1
-
-private theorem allBelow_spec' {m hi : ℕ} {f : ℕ → Bool}
-    (h : CFSG.KC.Loop.allBelow m hi f = true) : ∀ i < m, i < 64 * hi → f i = true := by
-  intro i him hih
-  have hq : i / 64 < hi := by omega
-  have h1 := recB_spec hi h (i / 64) hq
-  have h2 := recB_spec (g := fun l => Bool.rec (motive := fun _ => Bool) true
-    (f (Nat.add (Nat.shiftLeft (i / 64) 6) l)) (Nat.blt (Nat.add (Nat.shiftLeft (i / 64) 6) l) m))
-    64 h1 (i % 64) (Nat.mod_lt _ (by omega))
-  have e : Nat.add (Nat.shiftLeft (i / 64) 6) (i % 64) = i := by
-    change (i / 64) <<< 6 + i % 64 = i
-    rw [Nat.shiftLeft_eq]
-    omega
-  simp only [e, Nat.blt_eq.mpr him] at h2
-  exact h2
-
 private theorem allBelow_spec3240 {f : ℕ → Bool} (h : CFSG.KC.Loop.allBelow 3240 51 f = true) :
     ∀ p < 3240, f p = true :=
-  fun p hp => allBelow_spec' h p hp (by omega)
-
-private theorem testBit_one' (i : ℕ) : (1 : ℕ).testBit i = decide (i = 0) := by
-  have h := @Nat.testBit_two_pow 0 i
-  rw [Nat.pow_zero] at h
-  rw [h]
-  by_cases h0 : i = 0
-  · subst h0; rfl
-  · rw [decide_eq_false h0, decide_eq_false (fun h' => h0 h'.symm)]
+  fun p hp => KS.RouteP.allBelow_spec' h p hp (by omega)
 
 private theorem testBit_entAcc (PL p : ℕ) (E : ℕ → ℕ) (h0 : E 0 = 0)
     (hs : ∀ b, E (b + 1) = E b ||| (((PL >>> (4096 * b + p)) &&& 1) <<< b)) :
@@ -96,7 +65,7 @@ private theorem testBit_entP (PL p j : ℕ) :
       (Nat.land (Nat.shiftRight PL (Nat.add (Nat.mul 4096 b) p)) 1) b)) n)
     rfl (fun _ => rfl) 12 j
 
-private theorem planes_testBit {NW b p : ℕ} (hv : StagesValid 12 NW) (hb : b < 12) (hp : p < 4096) :
+public theorem planes_testBit {NW b p : ℕ} (hv : StagesValid 12 NW) (hb : b < 12) (hp : p < 4096) :
     (planesNW NW).testBit (4096 * b + p) = (benesPerm 12 NW p).testBit b := by
   have e := (testBit_netApply (k := 12) (W := 4096) (P := 12) (N := NW) (by norm_num) hv
     (idP 12)).1 b hb p hp
@@ -122,7 +91,7 @@ theorem fOK_spec {FP : ℕ → ℕ} (h : fOK FP = true) :
   have h1 : ∀ p < 3240, FP p < 306936 ∧ (p + 1 < 3240 → FP p < FP (p + 1)) := by
     intro p hp
     have h3 := allBelow_spec3240 h p hp
-    obtain ⟨h4, h5⟩ := YModel.Sem.andB_eq h3
+    obtain ⟨h4, h5⟩ := KS.Fi24FreeK.and_t h3
     refine ⟨Nat.blt_eq.mp h4, fun hp1 => ?_⟩
     have hb : Nat.blt (Nat.succ p) 3240 = true := Nat.blt_eq.mpr hp1
     rw [hb] at h5
@@ -139,22 +108,20 @@ theorem fOK_spec {FP : ℕ → ℕ} (h : fOK FP = true) :
   obtain ⟨d, rfl⟩ : ∃ d, q = p + d + 1 := ⟨q - p - 1, by omega⟩
   exact step d p hq
 
-private theorem testBit_ones (n i : ℕ) : (ones n).testBit i = decide (i < n) := by
-  rw [ones_eq, Nat.testBit_two_pow_sub_one]
-
 private theorem testBit_ones_mul_div (W L n c : ℕ) (hL : 0 < L) (hW : W = L * n)
     (hc : ∀ i, L ≤ i → c.testBit i = false) (q : ℕ) :
     (Nat.mul c (Nat.div (ones W) (ones L))).testBit q = (decide (q < W) && c.testBit (q % L)) := by
   rw [nmul, ndiv, ones_eq, ones_eq]
   exact testBit_mul_div hL hW (Nat.lt_pow_two_of_testBit c hc) q
 
+set_option maxRecDepth 100000 in
 private theorem testBit_region (q : ℕ) :
     region.testBit q = (decide (q < 13271040) && decide (q % 4096 < 3240)) := by
   have hc : ∀ i, 4096 ≤ i → (ones 3240).testBit i = false := fun i hi => by
-    rw [testBit_ones]
+    rw [E8TenTwoBits.ones_testBit]
     exact decide_eq_false (by omega)
-  have e := testBit_ones_mul_div 13271040 4096 3240 (ones 3240) (by norm_num) (by norm_num) hc q
-  rw [testBit_ones] at e
+  have e := testBit_ones_mul_div (nat_lit 13271040) (nat_lit 4096) (nat_lit 3240) (ones (nat_lit 3240)) (by norm_num) (by norm_num) hc q
+  rw [E8TenTwoBits.ones_testBit] at e
   unfold region
   exact e
 
@@ -162,9 +129,9 @@ theorem regionOK_spec {M r0 r1 : ℕ} (h : regionOK M r0 r1 = true) :
     r0 < 3240 ∧ r1 < 3240 ∧ M.testBit (4096 * r0 + r1) = true ∧
       ∀ q, M.testBit q = true → q / 4096 < 3240 ∧ q % 4096 < 3240 := by
   unfold regionOK at h
-  obtain ⟨h1, h2⟩ := YModel.Sem.andB_eq h
-  obtain ⟨h3, h4⟩ := YModel.Sem.andB_eq h1
-  obtain ⟨h5, h6⟩ := YModel.Sem.andB_eq h2
+  obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨h3, h4⟩ := KS.Fi24FreeK.and_t h1
+  obtain ⟨h5, h6⟩ := KS.Fi24FreeK.and_t h2
   refine ⟨Nat.blt_eq.mp h3, Nat.blt_eq.mp h4, ?_, ?_⟩
   · have e : ((M >>> (4096 * r0 + r1)) &&& 1).testBit 0 = true := by
       rw [show (M >>> (4096 * r0 + r1)) &&& 1 = 1 from Nat.eq_of_beq_eq_true h6]
@@ -187,7 +154,7 @@ private theorem netsValid_spec :
     ∀ Ns : List ℕ, netsValid 12 Ns = true → ∀ N ∈ Ns, StagesValid 12 N
   | [], _, N, hN => absurd hN (by simp)
   | N' :: Ns, h, N, hN => by
-    obtain ⟨h1, h2⟩ := YModel.Sem.andB_eq
+    obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t
       (show andB (netValid 12 N') (netsValid 12 Ns) = true from h)
     rcases List.mem_cons.1 hN with rfl | hN
     · exact stagesValid_of_netValid h1
@@ -203,9 +170,9 @@ theorem hOK_spec {Ns : List ℕ} {HN r0 : ℕ} (hr : r0 < 4096) (h : hOK Ns HN r
     StagesValid 12 HN ∧ (∀ N ∈ Ns, StagesValid 12 N) ∧ (∀ p < 4096, benesPerm 12 HN p = compL Ns p) ∧
       benesPerm 12 HN r0 = r0 := by
   unfold hOK wordNetV at h
-  obtain ⟨h1, h2⟩ := YModel.Sem.andB_eq h
-  obtain ⟨h3, h4⟩ := YModel.Sem.andB_eq h1
-  obtain ⟨h5, h6⟩ := YModel.Sem.andB_eq h3
+  obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨h3, h4⟩ := KS.Fi24FreeK.and_t h1
+  obtain ⟨h5, h6⟩ := KS.Fi24FreeK.and_t h3
   have hvN : ∀ N ∈ Ns, StagesValid 12 N := netsValid_spec Ns h5
   have hvH : StagesValid 12 HN := stagesValid_of_netValid h6
   refine ⟨hvH, hvN, fun p hp => ?_, ?_⟩
@@ -235,7 +202,7 @@ private theorem locOK_spec {FP : ℕ → ℕ} {u iu : ℕ} (h : locOK FP u iu = 
   cases hb : Nat.blt iu 3240
   · rw [hb] at h
     change andB (Nat.beq iu 3240) (absent FP u) = true at h
-    obtain ⟨h1, h2⟩ := YModel.Sem.andB_eq h
+    obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h
     exact Or.inr ⟨Nat.eq_of_beq_eq_true h1, absent_spec h2⟩
   · rw [hb] at h
     exact Or.inl ⟨Nat.blt_eq.mp hb, Nat.eq_of_beq_eq_true h⟩
@@ -245,8 +212,8 @@ theorem outOK_spec {FP : ℕ → ℕ} {M u iu v iv : ℕ} (h : outOK FP M u iu v
       ((iv < 3240 ∧ FP iv = v) ∨ (iv = 3240 ∧ ∀ p < 3240, FP p ≠ v)) ∧
       (iu < 3240 → iv < 3240 → M.testBit (4096 * iu + iv) = false) := by
   unfold outOK at h
-  obtain ⟨h1, h2⟩ := YModel.Sem.andB_eq h
-  obtain ⟨hu, hv⟩ := YModel.Sem.andB_eq h1
+  obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h
+  obtain ⟨hu, hv⟩ := KS.Fi24FreeK.and_t h1
   refine ⟨locOK_spec hu, locOK_spec hv, fun hiu hiv => ?_⟩
   have hc : andB (Nat.blt iu 3240) (Nat.blt iv 3240) = true := by
     rw [Nat.blt_eq.mpr hiu, Nat.blt_eq.mpr hiv]
@@ -279,7 +246,7 @@ theorem reachK_spec {k : ℕ} {Ns : List ℕ} (hv : ∀ N ∈ Ns, StagesValid k 
   | succ r ih =>
     have e : reachK k Ns b (r + 1) = orbStep k Ns (reachK k Ns b r) := by
       change CFSG.KC.Loop.strictN (orbStep k Ns (reachK k Ns b r)) (fun Y => Y) = _
-      exact Benes.strictN_eq _ _
+      exact KS.Ord.strictN_eqO _ _
     obtain ⟨i2, i3⟩ := ih
     rw [e]
     refine ⟨fun p hp => ?_, fun C hC hcl p hp => ?_⟩

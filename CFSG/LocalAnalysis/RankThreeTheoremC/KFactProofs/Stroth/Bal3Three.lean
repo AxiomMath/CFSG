@@ -137,7 +137,7 @@ theorem RedConfig.false_of_two_components (h : RedConfig p P z D) (hz : z ∈ CF
       exact ((hzu.zpow_left k).eq)
     have hAcard : Nat.card (zpowers z) = p ^ 1 := by rw [Nat.card_zpowers, h.ord, pow_one]
     obtain ⟨hAel, hAc⟩ := isElemAbelian_sup_zpowers hp
-      (CFSG.AGLEmbedding.isElemAbelian_zpowers hzp) hAcard huord hzuP hnu
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzp) hAcard huord hzuP hnu
     have hAle : zpowers z ⊔ zpowers u ≤ U₁ ⊓ U₂ :=
       sup_le (le_inf (zpowers_le.2 hzU₁) (zpowers_le.2 hzU₂))
         (zpowers_le.2 (mem_inf.2 ⟨hu₁, hu₂⟩))

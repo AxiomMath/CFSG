@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H10
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -9,33 +10,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F
 open Matrix
 
 variable {n : ℕ}
-
-theorem card_sup_mul_card_inf_of_normal' {G : Type*} [Group G] (A L : Subgroup G) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) = Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-theorem card_sup_mul_card_inf' {G : Type*} [Group G] {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal' (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
 
 theorem transpose_transpose_SL (A : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) :
     Matrix.SpecialLinearGroup.transpose (Matrix.SpecialLinearGroup.transpose A) = A := by
@@ -85,13 +59,6 @@ theorem tInv_mem_stabV {u : Fin n → ZMod 2} {g : Matrix.SpecialLinearGroup (Fi
         rw [vecMul_vecMul, ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel,
           Matrix.SpecialLinearGroup.coe_one, vecMul_one]
 
-theorem neg_vec (x : Fin n → ZMod 2) : -x = x := by
-  funext i
-  show -(x i) = x i
-  generalize x i = c
-  revert c
-  decide
-
 @[expose] def perpSet (u : Fin 4 → ZMod 2) : AddSubgroup (Fin 4 → ZMod 2) where
   carrier := {x | u ⬝ᵥ x = 0}
   add_mem' := fun {a b} ha hb => by
@@ -100,7 +67,7 @@ theorem neg_vec (x : Fin n → ZMod 2) : -x = x := by
   zero_mem' := dotProduct_zero u
   neg_mem' := fun {a} ha => by
     show u ⬝ᵥ (-a) = 0
-    rw [neg_vec]
+    rw [vec_neg_self_nsbfa]
     exact ha
 
 theorem mem_perpSet {u x : Fin 4 → ZMod 2} : x ∈ perpSet u ↔ u ⬝ᵥ x = 0 := Iff.rfl

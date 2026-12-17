@@ -23,12 +23,6 @@ theorem ofMat_toMat_wordArr3 (w : List (Fin 6 × Bool)) :
   | nil => exact congrArg ofMat toMat_one12
   | cons l w => exact ofMat_toMat_mulArr 12 _ _
 
-theorem nonempty_ringEquiv_F4 {K : Type} [Field K] (hK : Nat.card K = 4) :
-    Nonempty (K ≃+* F4) := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have : Fintype K := Fintype.ofFinite K
-  exact ⟨FiniteField.ringEquivOfCardEq (by rw [Fintype.card_eq_nat_card, hK, F4.card])⟩
-
 theorem dSq_mem_rels : dSq ∈ rels :=
   List.mem_map_of_mem (by simp only [relStrings, List.mem_cons, true_or, or_true])
 
@@ -142,14 +136,14 @@ variable {K : Type} [Field K]
 
 theorem nontrivial_griessHopfMultiplier (hK : Nat.card K = 4) :
     Nontrivial (griessHopfMultiplier ↥(adjointGroup .G2 K)) := by
-  obtain ⟨σ⟩ := nonempty_ringEquiv_F4 hK
+  obtain ⟨σ⟩ := EvenSporadicStandard.Induction.nonempty_ringEquiv_F4' hK
   have := nontrivial_two_dvd_griessHopfMultiplier_grp.1
   exact (CFSG.LieType.Steinberg.CentralExt.griessHopfMultiplierCongr
     (adjointEquiv σ hK)).toEquiv.nontrivial
 
 theorem two_dvd_card_griessHopfMultiplier (hK : Nat.card K = 4) :
     2 ∣ Nat.card (griessHopfMultiplier ↥(adjointGroup .G2 K)) := by
-  obtain ⟨σ⟩ := nonempty_ringEquiv_F4 hK
+  obtain ⟨σ⟩ := EvenSporadicStandard.Induction.nonempty_ringEquiv_F4' hK
   rw [Nat.card_congr (CFSG.LieType.Steinberg.CentralExt.griessHopfMultiplierCongr
     (adjointEquiv σ hK)).toEquiv]
   exact nontrivial_two_dvd_griessHopfMultiplier_grp.2

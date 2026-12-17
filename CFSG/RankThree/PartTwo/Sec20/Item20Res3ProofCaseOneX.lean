@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec20.Item20ResProofLNormal
 import CFSG.RankThree.PartTwo.Sec18.Item181b
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res2ProofSL3
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res3ProofCount
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -13,22 +16,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.Late CFSG.RankThree.PartTwo.Sec20
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.CGT.T75N
 open CFSG.RankThree.PartTwo.Sec20.Res2
-
-theorem card_comap_of_surjective {G H : Type*} [Group G] [Group H] [Finite G] (f : G →* H)
-    (hf : Function.Surjective f) (N : Subgroup H) :
-    Nat.card ↥(N.comap f) = Nat.card ↥f.ker * Nat.card ↥N := by
-  have : Finite H := Finite.of_surjective f hf
-  have h1 := (N.comap f).card_mul_index
-  have h2 := N.card_mul_index
-  have h3 : (N.comap f).index = N.index := Subgroup.index_comap_of_surjective N hf
-  have h4 : Nat.card G = Nat.card H * Nat.card f.ker := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker]
-    congr 1
-    exact Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv
-  rw [h3] at h1
-  have h5 : Nat.card ↥(N.comap f) * N.index = Nat.card ↥f.ker * Nat.card ↥N * N.index := by
-    rw [h1, h4, ← h2]; ring
-  exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite) h5
 
 section Urad
 
@@ -141,7 +128,7 @@ theorem alpha_c_props (hαk : ∀ k : ↥K, α k = 1 ↔ (k : G) ∈ CFSG.Open.p
     have hj' : c ^ (2 ^ j) = 1 := by
       have := congrArg Subtype.val hj
       simpa using this
-    exact hc1 (Sec18.eq_one_of_pow_three_of_pow_two_pow hc3 hj')
+    exact hc1 (eq_one_of_pow_three_of_pow_two_pow hc3 hj')
 
 omit [Finite G] [Finite F] in
 theorem mem_normalizer_X (hN : ∀ k : ↥K, (k : G) ∈ N ↔ α k ∈ vstab F) {k : ↥K}
@@ -191,7 +178,7 @@ theorem urad_le_map_X (hF : Nat.card F = 2) (hαs : Function.Surjective α)
   · rw [← hR]
     exact inf_le_left
   · intro h hh
-    exact mem_normalizer_inf_of_mem (vstab_le_normalizer_map_X hαs hN hh)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (vstab_le_normalizer_map_X hαs hN hh)
       (by
         rw [Subgroup.mem_normalizer_iff]
         intro u
@@ -402,7 +389,7 @@ theorem le_normalizer_X_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
       exact Subgroup.one_mem _
     intro l _
     rw [hX]
-    exact mem_normalizer_of_map_conj_le (le_of_eq (Subgroup.map_bot _))
+    exact Sec21.Item2113Proof.mem_normalizer_of_map_le (le_of_eq (Subgroup.map_bot _))
   have hcA : c ∈ A := mem_of_hyp201 hT.toHyp201
   have hc3 : c ^ 3 = 1 := hT.mem_partTwoE.1.2 c hcA
   have hcK : c ∈ kTwenty M c := self_mem_normalClosureIn M c
@@ -421,8 +408,8 @@ theorem le_normalizer_X_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
   have hTX : T ≤ Subgroup.normalizer (normalClosureIn (kTwenty M c ⊓ N) c : Set G) := by
     intro t ht
     have htKN : t ∈ Subgroup.normalizer ((kTwenty M c ⊓ N : Subgroup G) : Set G) :=
-      mem_normalizer_inf_of_mem (hMK (hT.sylow.le ht)) (Subgroup.le_normalizer (hTN ht))
-    apply mem_normalizer_of_map_conj_le
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hMK (hT.sylow.le ht)) (Subgroup.le_normalizer (hTN ht))
+    apply Sec21.Item2113Proof.mem_normalizer_of_map_le
     rw [normalClosureIn, MonoidHom.map_closure, Subgroup.closure_le]
     rintro _ ⟨_, ⟨k, hk, rfl⟩, rfl⟩
     have hkcKN : k * c * k⁻¹ ∈ kTwenty M c ⊓ N :=
@@ -436,7 +423,7 @@ theorem le_normalizer_X_core {A M L N : Subgroup G} {c : G} {T : Subgroup G}
     (pCoreOf_le_core hT hN hO2L hTN).trans hTX
   have hLXO := le_normalizer_normalClosureIn_sup_pCoreOf_core hT hN hAL
   intro l hl
-  apply mem_normalizer_of_map_conj_le
+  apply Sec21.Item2113Proof.mem_normalizer_of_map_le
   rw [normalClosureIn, MonoidHom.map_closure, Subgroup.closure_le]
   rintro _ ⟨_, ⟨k, hk, rfl⟩, rfl⟩
   have hmem : k * c * k⁻¹ ∈ normalClosureIn (kTwenty M c ⊓ N) c ⊔ CFSG.Open.pCoreOf 2 L :=

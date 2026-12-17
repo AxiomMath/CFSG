@@ -1,6 +1,9 @@
 module
 
 public import Certificates.Data.Kernel.Mat8P
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -98,9 +101,6 @@ theorem byte_testBit (X j b : ℕ) :
       calc (255 : ℕ) < 2 ^ 8 := by norm_num
         _ ≤ 2 ^ b := Nat.pow_le_pow_right (by norm_num) (by omega)
     simp [hb, h255]
-
-theorem testBit_ite (c : Bool) (a b : ℕ) : (if c then a else 0).testBit b = (c && a.testBit b) := by
-  cases c <;> simp
 
 @[expose] def unpackS (X : ℕ) : List ℕ :=
   [byte X 0, byte X 1, byte X 2, byte X 3, byte X 4, byte X 5, byte X 6, byte X 7]
@@ -232,12 +232,6 @@ theorem mul8F_eq (A B : List ℕ) : mul8F A B = mul8 A B := by
 theorem mul8_toF (A B : List ℕ) : mul8 A B = mul8F A B := (mul8F_eq A B).symm
 
 theorem mv8_toR (A : List ℕ) (v : ℕ) : mv8 A v = mv8R A v := (mv8R_eq A v).symm
-
-theorem beq_symm {α : Type} [BEq α] [LawfulBEq α] (x y : α) : (x == y) = (y == x) := by
-  by_cases h : x = y
-  · subst h
-    rfl
-  · rw [beq_eq_false_iff_ne.mpr h, beq_eq_false_iff_ne.mpr (Ne.symm h)]
 
 theorem ntMem_tip {α : Type} [BEq α] (d k : ℕ) (xs : List α) (y : α) :
     ntMem d k (.tip xs) y = xs.elem y := by
@@ -383,19 +377,6 @@ theorem hsN_contains_toP' (L : List ℕ) :
 
 theorem contains_toLR (L : List (List ℕ)) (y : List ℕ) : L.contains y = memLR (ofListLR L) y :=
   (memLR_ofListLR L y).symm
-
-theorem isChain_mergeSort_iff (l : List ℕ) :
-    (l.mergeSort).IsChain (· < ·) ↔ l.Nodup := by
-  have hs : (l.mergeSort).Pairwise (fun a b => decide (a ≤ b) = true) :=
-    List.pairwise_mergeSort (fun a b c hab hbc => by simp at *; omega)
-      (fun a b => by simp only [Bool.or_eq_true, decide_eq_true_eq]; omega) l
-  have hs' : (l.mergeSort).Pairwise (· ≤ ·) := hs.imp (fun h => by simpa using h)
-  rw [List.isChain_iff_pairwise, ← (List.mergeSort_perm l _).nodup_iff]
-  constructor
-  · intro h
-    exact h.imp (fun h => ne_of_lt h)
-  · intro h
-    exact (hs'.and h).imp (fun h => lt_of_le_of_ne h.1 h.2)
 
 theorem decide_isChain_toP (l : List ℕ) :
     decide ((l.mergeSort).IsChain (· < ·)) = nodupP l := by

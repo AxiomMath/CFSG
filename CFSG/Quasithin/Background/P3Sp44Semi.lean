@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Background.P3Sp44K
 public import CFSG.Quasithin.Background.P3Sp44Comm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -79,7 +83,7 @@ theorem sp44_lin_or_frob [Finite K] (hK : Nat.card K = 4)
     (∀ (t : K) (w : Fin 2 ⊕ Fin 2 → K), a (t • w) = t • a w) ∨
       (∀ (t : K) (w : Fin 2 ⊕ Fin 2 → K), a (t • w) = t ^ 2 • a w) := by
   obtain ⟨θ, hθ⟩ := sp44_semilinear a hainv
-  rcases sp44_ringHom_cases hK θ with h | h
+  rcases ringHom_eq_id_or_sq hK θ with h | h
   · left
     intro t w
     rw [hθ, h]
@@ -134,7 +138,7 @@ theorem sp44_lin_isometry [Finite K] (hK : Nat.card K = 4)
     have h1 := hμ (c v) (c w)
     rw [hc2, hc2, hμ v w, hvw] at h1
     simpa using h1.symm
-  have : CharP K 2 := sp44_charTwo hK
+  have : CharP K 2 := LocalAnalysis.ComponentInitial.FieldFourCover.charP_two_of_card hK
   have hμ1 : μ = 1 := by
     have : (μ - 1) * (μ - 1) = 0 := by
       have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
@@ -180,7 +184,7 @@ theorem sp44_card_le_two_mul [Finite K]
       · exact h
     show a₀ (a.1 (t • w)) = t • a₀ (a.1 w)
     rw [hf, hfrob]
-    have : (t ^ 2) ^ 2 = t := by rw [← pow_mul]; exact sp44_pow_four hK t
+    have : (t ^ 2) ^ 2 = t := by rw [← pow_mul]; exact pow_four_eq_self hK t
     rw [this]
   classical
   let φ : A → C ⊕ C := fun a => if h : a ∈ C then Sum.inl ⟨a, h⟩ else Sum.inr ⟨a₀' * a, hmul a h⟩
@@ -207,12 +211,12 @@ theorem sp44_frob_normalize [Finite K] (hK : Nat.card K = 4)
         a ((g : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ v) =
           (g' : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) *ᵥ a v) :
     ∃ ν : K, ν ≠ 0 ∧ ∀ v w, sp44ω (ν • a v) (ν • a w) = (sp44ω v w) ^ 2 := by
-  have := sp44_charTwo hK
+  have := LocalAnalysis.ComponentInitial.FieldFourCover.charP_two_of_card hK
   let θ : K →+* K := frobenius K 2
   have hθθ : ∀ t, θ (θ t) = t := fun t => by
     simp only [θ, frobenius_def]
     rw [← pow_mul]
-    exact sp44_pow_four hK t
+    exact pow_four_eq_self hK t
   have hθ : ∀ (t : K) (w : Fin 2 ⊕ Fin 2 → K), a (t • w) = θ t • a w := fun t w => by
     rw [hfrob]
     simp [θ, frobenius_def]
@@ -222,7 +226,7 @@ theorem sp44_frob_normalize [Finite K] (hK : Nat.card K = 4)
     have := hμ v w
     simp only [θ, frobenius_def] at this
     calc sp44ω (a v) (a w) = (sp44ω (a v) (a w) ^ 2) ^ 2 := by
-          rw [← pow_mul]; exact (sp44_pow_four hK _).symm
+          rw [← pow_mul]; exact (pow_four_eq_self hK _).symm
       _ = (μ * sp44ω v w) ^ 2 := by rw [this]
       _ = μ ^ 2 * sp44ω v w ^ 2 := by ring
   have hμ0 : μ ≠ 0 := by

@@ -12,10 +12,6 @@ open CFSG.Sporadic.Schreier.Native CFSG.Monster.B.Mathieu CFSG.ClassicalInvoluti
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.KS.Prim CFSG.KC.ListBridge
 open CFSG.ClassicalInvolution.ListBridge
 
-theorem getD_map_lt {α β : Type*} [Inhabited β] (ws : List α) (f : α → β) (d : α) (b : β)
-    {j : Nat} (hj : j < ws.length) : (ws.map f).getD j b = f (ws.getD j d) := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map, List.getD_eq_getElem _ _ hj]
-
 theorem kGens_eq : m22KGens1 = m22CentWords1.map (evalCodes [m22gA, m22gB]) := by
   simp only [m22KGens1, tabWords, tab_eq]
 
@@ -43,7 +39,7 @@ public theorem prepU : ∀ j < EU.ng, PRep 22 5 (EU.G j) (m22UGens1.getD j 1) :=
   intro j hj
   have hj3 : j < 3 := by rwa [← Nat.eq_of_beq_eq_true nums.2]
   rw [Nat.eq_of_beq_eq_true (allN_spec bindU j hj3), uGens_eq,
-    getD_map_lt _ _ [] 1 (by change j < 3; exact hj3)]
+    M12.getD_map_lt _ _ [] 1 (by change j < 3; exact hj3)]
   refine prep_pwordK (ng := 3) (by norm_num) (by norm_num) (fun k hk => ?_) _
     (allN_spec posU j hj3)
   exact prepK k (by rwa [Nat.eq_of_beq_eq_true nums.1])

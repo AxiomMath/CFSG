@@ -53,9 +53,9 @@ theorem mem_isometryCore_iff {ι K : Type*} [Fintype ι] [DecidableEq ι] [Field
 theorem two_mul_fiveForm (k : ℕ) (ε : Bool) (x y : Fin (k + 1) → ZMod 5) :
     2 * fiveForm k ε x y =
       fiveForm k ε (x + y) (x + y) - fiveForm k ε x x - fiveForm k ε y y := by
-  rw [fiveForm_add_left k ε x y (x + y), fiveForm_comm k ε x (x + y),
-    fiveForm_add_left k ε x y x, fiveForm_comm k ε y (x + y),
-    fiveForm_add_left k ε x y y, fiveForm_comm k ε y x]
+  rw [fiveForm_add_left' k ε x y (x + y), fiveForm_comm k ε x (x + y),
+    fiveForm_add_left' k ε x y x, fiveForm_comm k ε y (x + y),
+    fiveForm_add_left' k ε x y y, fiveForm_comm k ε y x]
   ring
 
 theorem fiveForm_eq_of_forall_self_eq {k : ℕ} {ε : Bool} (A : GL (Fin (k + 1)) (ZMod 5))

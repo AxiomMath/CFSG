@@ -37,7 +37,7 @@ theorem uConjAut_inner_of_pow (hn : 3 ≤ n) (A : uU h n)
     rw [hδ, ← Matrix.det_pow, hAm, Matrix.scalar_apply, Matrix.det_diagonal]
     simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   have hδN : h.norm δ = 1 := norm_det_eq_one h 1 A.2
-  have hδq : δ ^ (p ^ f + 1) = 1 := by rw [← norm_eq_pow h]; exact hδN
+  have hδq : δ ^ (p ^ f + 1) = 1 := by rw [← LieType.SeitzGeneration.singerU_norm_eq_pow h]; exact hδN
   have hcop : Nat.Coprime p (p ^ f + 1) := by
     obtain ⟨k, hk⟩ : p ∣ p ^ f := dvd_pow_self p (by have := h.one_le; omega)
     rw [hk, Nat.coprime_mul_left_add_right]
@@ -48,8 +48,8 @@ theorem uConjAut_inner_of_pow (hn : 3 ≤ n) (A : uU h n)
   have hdet : δ = (((c ^ u : Kˣ) : K)) ^ n := by
     rw [← hu, hδp, ← pow_mul, mul_comm, pow_mul, Units.val_pow_eq_pow_val]
   have hμ : h.norm (((c ^ u : Kˣ) : K)) = 1 := by
-    rw [norm_eq_pow h, Units.val_pow_eq_pow_val, ← pow_mul, mul_comm, pow_mul,
-      ← norm_eq_pow h, hcN, one_pow]
+    rw [LieType.SeitzGeneration.singerU_norm_eq_pow h, Units.val_pow_eq_pow_val, ← pow_mul, mul_comm, pow_mul,
+      ← LieType.SeitzGeneration.singerU_norm_eq_pow h, hcN, one_pow]
   exact ka_uConjAut_inner_of_det h hn1 A (c ^ u) hμ hdet
 
 include h in
@@ -88,7 +88,7 @@ theorem outerFalse_unitary (hp2 : p ≠ 2) (hn : 3 ≤ n) {i₀ i₁ i₂ : Fin 
     rw [← hαeq] at this
     exact this
   obtain ⟨hpf, hcard, -, -, -, M, hM⟩ :=
-    unitary_prime_descent_char h hn hq h.prime hp2 a' ha' φ hσa hφord
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hq h.prime hp2 a' ha' φ hσa hφord
   have hαh : α = uConjAut h hn1 M * uFieldAut h hn1 φ * (uConjAut h hn1 M)⁻¹ := by
     have h1 : a' = primeFormConjHom h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) M *
         primeFormFieldHom h isPrimeFormGram_one φ *

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Logic.Equiv.Option
 
 public section
 
@@ -13,19 +14,13 @@ private lemma exists_fixed_of_isThreeCycle {α : Type*} [Fintype α] [DecidableE
     ∃ q : Option α, c q = q := by
   by_contra h
   push Not at h
-  have hsupp : c.support = Finset.univ := by
+  have hsupp : c.supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_forall
     intro q
-    exact mem_support.mpr (h q)
-  have hcard : c.support.card = 3 := hc.card_support
+    exact mem_supportFinset_iff.mpr (h q)
+  have hcard : c.supportFinset.card = 3 := hc.card_supportFinset
   rw [hsupp, Finset.card_univ, Fintype.card_option] at hcard
   omega
-
-private lemma optionCongr_removeNone_of_fixed {α : Type*} [DecidableEq α]
-    {σ : Perm (Option α)} (h : σ none = none) :
-    Equiv.optionCongr (Equiv.removeNone σ) = σ := by
-  rw [map_equiv_removeNone, h, Equiv.swap_self]
-  exact Equiv.trans_refl σ
 
 private lemma isThreeCycle_conj_inv {β : Type*} [Fintype β] [DecidableEq β]
     {c g : Perm β} (hc : c.IsThreeCycle) : (g⁻¹ * c * g).IsThreeCycle := by

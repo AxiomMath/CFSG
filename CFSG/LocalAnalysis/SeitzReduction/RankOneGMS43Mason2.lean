@@ -44,7 +44,7 @@ theorem false_of_masonConfig (hx : ∃ x ∈ U₁ ⊔ T, x * x = 1 ∧ x ∉ U�
   have hUS : U₁ ≤ S := le_sup_left.trans hES
   have : (U₁.subgroupOf S).Normal := (normal_subgroupOf_iff_le_normalizer hUS).mpr hSN
   have hQp : IsPGroup 2 (S ⧸ U₁.subgroupOf S) := hSp.to_quotient _
-  have htS : t ∈ S := hES (mem_sup_right h.mem_T)
+  have htS : t ∈ S := hES (Subgroup.mem_sup_right h.mem_T)
   set s₀ : S := ⟨t, htS⟩
   have hs₀ : (s₀ : G) = t := rfl
   set j := QuotientGroup.mk' (U₁.subgroupOf S) s₀ with hj
@@ -64,7 +64,7 @@ theorem false_of_masonConfig (hx : ∃ x ∈ U₁ ⊔ T, x * x = 1 ∧ x ∉ U�
     rintro _ ⟨a, ha, rfl⟩
     exact h.not_isConj_mk' hES hs₀ (hX2 _ (mem_subgroupOf.mp ha)) (hXt _ (mem_subgroupOf.mp ha))
   obtain ⟨hY8, hYC⟩ := card_le_of_forall_not_isConj' hQp hjj (h.mk'_comm_of_comm hSp hES hs₀)
-    (h.mk'_eq_of_mul_self_eq_one hSp hES hs₀ (τ₀ := ⟨τ, hES (mem_sup_right hτT)⟩) hτT hττ hτV)
+    (h.mk'_eq_of_mul_self_eq_one hSp hES hs₀ (τ₀ := ⟨τ, hES (Subgroup.mem_sup_right hτT)⟩) hτT hττ hτV)
     hY2 hYj
   have h16 := h.sixteen_le hx
   rcases (Y ⊓ centralizer ({j} : Set (S ⧸ U₁.subgroupOf S))).bot_or_exists_ne_one with
@@ -78,7 +78,7 @@ theorem false_of_masonConfig (hx : ∃ x ∈ U₁ ⊔ T, x * x = 1 ∧ x ∉ U�
     have := (hXcard _ (mem_subgroupOf.mp ha)).trans (hYcard ▸ hY8)
     omega
   obtain ⟨hY4, hY4'⟩ := hYC hYC0
-  obtain ⟨x, hxX, hxE⟩ := IsConcreteLE.not_le_iff_exists.mp hXE
+  obtain ⟨x, hxX, hxE⟩ := not_le_iff_exists_mem_notMem.mp hXE
   have hx0 : x ∉ U₁ ⊔ T := by
     intro hx0
     have hmem : QuotientGroup.mk' (U₁.subgroupOf S) ⟨x, hXS hxX⟩ ∈
@@ -115,7 +115,7 @@ theorem false_of_masonConfig (hx : ∃ x ∈ U₁ ⊔ T, x * x = 1 ∧ x ∉ U�
   have hn0 : n ≠ 0 := by
     rintro rfl
     rw [pow_zero, index_eq_one] at hn
-    obtain ⟨s, hsS, hsE⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨s, hsS, hsE⟩ := exists_mem_notMem_of_lt hlt
     have hsC : QuotientGroup.mk' (U₁.subgroupOf S) ⟨s, hsS⟩ ∈
         centralizer ({j} : Set (S ⧸ U₁.subgroupOf S)) := hn ▸ mem_top _
     exact hsE ((hcomm_iff ⟨s, hsS⟩).mp (mem_centralizer_singleton_iff.mp hsC))

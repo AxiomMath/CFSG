@@ -14,13 +14,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Open
 
-private theorem ggQTUdR_exists_unitaryInvolution {m : ℕ} (hm : 1 ≤ m) {K : Type} [Field K]
-    [Finite K] (hK : Nat.card K = (2 ^ m) ^ 2) :
-    ∃ τ : K ≃+* K, (∀ x, τ (τ x) = x) ∧ ∀ x, τ x = x ^ 2 ^ m := by
-  have h := unitaryFieldData_of_card hm hK
-  let τ : K ≃+* K := RingEquiv.ofBijective h.bar ⟨h.bar.injective, fun y => ⟨h.bar y, h.bar_bar y⟩⟩
-  exact ⟨τ, fun x => h.bar_bar x, fun x => h.bar_apply x⟩
-
 private theorem ggQTUdR_label_eq_of_iso {lab : LargeEvenLabel} {a n : ℕ}
     (h : GGLabelIso lab ⟨.twA, a, n⟩)
     (htag : lab.tag = .twE6 ∨ lab.tag = .twA) : lab = ⟨.twA, a, n⟩ := by
@@ -84,7 +77,7 @@ theorem ggQTwoXInLU_descentR
     norm_num at hK
     have h2 : 1 < Nat.card K := Finite.one_lt_card
     omega
-  obtain ⟨τ, hτ, hτQ⟩ := ggQTUdR_exists_unitaryInvolution (m := m) hm hK
+  obtain ⟨τ, hτ, hτQ⟩ := exists_unitaryInvolution (m := m) hm hK
   obtain ⟨s, hsN, hs_held, hs_proj⟩ :=
     q1CentUni_exists_lift (d := N) (m := m) hK hm τ hτ hτQ hu
   have hsp : TableB.projConj (LargeEvenSUGroup (Fin N) K (2 ^ m)) ⟨s, hsN⟩ ^ 3 = 1 := by

@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartOne.KF.RankGL
 import CFSG.Adapters.LinearCatalog
 import CFSG.RankThree.SteinbergR3ELinearUnitaryOuterOrder
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -24,7 +26,7 @@ theorem goodRes_statedProj_sl_four {K : Type} [Field K] [Finite K] {r p : ℕ} [
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hr : r.Prime := Fact.out
-  have hZ : Subgroup.center (StatedProj (StatedSL 4 K)) = ⊥ := center_eq_bot_of_simple_nonabelian hne
+  have hZ : Subgroup.center (StatedProj (StatedSL 4 K)) = ⊥ := center_eq_bot_of_nonabelian hne
   have hin : ∀ E : Subgroup (MulAut (StatedProj (StatedSL 4 K))), IsElementaryAbelian p E →
       E ≤ inner (StatedProj (StatedSL 4 K)) := fun E hE =>
     le_inner_of_isPGroup_of_not_dvd_outer hp hOut (IsElementaryAbelian.isPGroup p E)
@@ -33,7 +35,7 @@ theorem goodRes_statedProj_sl_four {K : Type} [Field K] [Finite K] {r p : ℕ} [
     omega
   by_cases hpr : p = r
   · subst hpr
-    exact goodRes_statedProj_four_char h5 (exists_natCast_of_card_eq_prime hcard) (by simp)
+    exact goodRes_statedProj_four_char h5 (QuasithinUnique.Setup.Family.exists_natCast_of_card_prime hcard) (by simp)
       (StatedSL 4 K) hne hin
   · have hpK : (p : K) ≠ 0 := by
       intro h0

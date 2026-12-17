@@ -90,7 +90,6 @@ public import CFSG.LargeExtraspecial.S4SevenB3
 public import CFSG.LargeExtraspecial.S5Comp
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanAltTwoPGamma
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanIdentOffCharGen
-public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanMonsterThreeCase
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieOffCharNonNormal
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSeitzCyc
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallAutFix
@@ -105,7 +104,6 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NMAComp2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NMADeriv
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NRStab
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.Facts
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.LinearAlgebra
 public import CFSG.LocalAnalysis.RankThreeUC.Notation
 public import CFSG.LocalAnalysis.RankThreeUC.Section3.CoprimeSpecialGroups.CommPowPow
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.ExtraspecialOrder
@@ -196,6 +194,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Item2110Res2ProofTwo
 public import CFSG.RankThree.PartTwo.Sec21.Item2113ProofU4
 public import CFSG.RankThree.PartTwo.Sec21.Item218Res2ProofAssembly
 public import Certificates.Certificate9530
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.LinearAlgebra.IndexTwo
+public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaData.LinearAlgebra.Rigid
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -398,7 +399,7 @@ theorem strongly_embedded_quot_of_gamma {M P T : Subgroup G} {x : G}
   have hTCM : T ≤ C ⊓ M := le_inf hT.le hTM
   have hT_CM : CFSG.ABGLocalTools.IsSylowOf 3 T (C ⊓ M) := hT.of_le hTCM inf_le_left
   obtain ⟨P, hP, hUP⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UCK.N588A.exists_isSylowOf_ge_of_le hUG_le_CM hUGp
+    GH74.Uniqueness.stage2_exists_isSylowOf_ge hUG_le_CM hUGp
   obtain ⟨c, hcCM, hconj⟩ :=
     CFSG.ABGLocalTools.IsSylowOf.exists_mem_conj hT_CM hP
   have hcC : c ∈ C := hcCM.1
@@ -633,4 +634,76 @@ theorem normalizer_le_normalizer_alpha (c : Ctx82E3 D)
         hconst (E.map (MulAut.conj g).toMonoidHom) E₀ hEgP hE₀P hEgea hEgcard hE₀ea hE₀card
 
 end
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
+open CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.UniquenessCase.UCK (ThreeCover)
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {D : Data G}
+
+public theorem frame_card_zSub (c : Ctx82E3 D)
+    (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar)
+    {P : Subgroup G} (hP : CFSG.ABGLocalTools.IsSylowOf 3 P D.M) :
+    Nat.card ↥(zSub P c.L) = 3 :=
+  c.card_inf_centralizer_of_onan hON hP
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
+open CFSG.Open
+open CFSG.RankThree
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data IsSpor IsAlt)
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {D : Data G}
+
+public theorem isHatON_lbar_of_onan (c : Ctx82E3 D)
+    (hON : UCK.ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar) :
+    CFSG.HardMathSupport.Solomon.LocalBalance.IsHatON c.Lbar := by
+  obtain ⟨hq, hZ, ⟨e⟩⟩ := hON
+  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.ON.nonempty_mulEquiv
+  exact ⟨hq.1, hZ, ⟨e.trans b⟩⟩
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
+open CFSG.Open
+open CFSG.RankThree
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data IsSpor)
+open CFSG.LocalAnalysis.UniquenessCase.UCK (ThreeCover)
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {D : Data G}
+
+public theorem card_Lbar_wPL2
+    (c : Ctx82E3 D) (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar) :
+    Nat.card c.Lbar = 3 * 460815505920 := by
+  have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center c.Lbar)
+  obtain ⟨e⟩ := hON.2.2
+  have hq : Nat.card (c.Lbar ⧸ Subgroup.center c.Lbar) = 460815505920 := by
+    rw [Nat.card_congr e.toEquiv]
+    change Nat.card CFSG.Blueprint.NativeSporadic.ON = 460815505920
+    exact CFSG.Sporadic.ON.card_ON_eq
+  rw [h, hq, hON.2.1]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan
+open CFSG.RankThree
+open CFSG.LocalAnalysis.UniquenessCase.UC22 (Data IsSpor)
+open CFSG.LocalAnalysis.UniquenessCase.UCK (ThreeCover)
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {D : Data G}
+
+public theorem factorization_card_Lbar_wPL2 (c : Ctx82E3 D)
+    (hON : ThreeCover (fun Y _ => IsSpor Y .ONan) c.Lbar) :
+    (Nat.card c.Lbar).factorization 3 = 5 := by
+  rw [card_Lbar_wPL2 c hON]
+  have h : 3 * 460815505920 = 3 ^ 5 * 5689080320 := by norm_num
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
+    Nat.Prime.factorization_pow Nat.prime_three,
+    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
+  norm_num
+
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.ONan

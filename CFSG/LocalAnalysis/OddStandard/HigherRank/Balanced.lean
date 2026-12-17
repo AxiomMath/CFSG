@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalUnbalanced
 public import CFSG.GroupTheory.PCore.Defs
 import CFSG.LocalAnalysis.ComponentClassification.GSLitBridge
 import CFSG.ClassicalInvolution.OrderForm
+import CFSG.Shared.Adapters.WholeGroupLayer
 
 public section
 

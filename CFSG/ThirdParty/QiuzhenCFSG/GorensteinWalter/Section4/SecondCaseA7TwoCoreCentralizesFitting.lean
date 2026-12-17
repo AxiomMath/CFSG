@@ -141,7 +141,7 @@ public theorem secondCase_a7_twoCore_inter_centralizes_fitting
   have hNFeq : Subgroup.normalizer (F : Set G) = w.M :=
     secondCase_normalizer_fitting_fixed_eq_M hmin c w F hFne hFnormalM
   have hPnormFU : P ≤ Subgroup.normalizer (c.FU : Set G) :=
-    hPleC.trans (inf_le_left.trans (le_normalizer_of_isNormalIn hFUnormalH))
+    hPleC.trans (inf_le_left.trans (le_normalizer_of_isNormalIn_local hFUnormalH))
   let : P.Normalizes c.FU := ⟨hPnormFU⟩
   let : MulDistribMulAction P c.FU :=
     Subgroup.conjMulDistribMulActionOfLeNormalizer P c.FU hPnormFU
@@ -186,7 +186,7 @@ public theorem secondCase_a7_twoCore_inter_centralizes_fitting
     exact hFUodd.coprime_two_left.pow_left n
   have htriv : ActsTrivially (A := P) (G := c.FU) :=
     actsTrivially_of_nilpotent_coprime_and_centralizer_fixedPointSubgroup
-      (fittingSubgroupOf_isNilpotent c.U) hPFUcop hcentralizerFix
+      (fittingSubgroupOf_isNilpotent_local c.U) hPFUcop hcentralizerFix
   intro p hp
   rw [Subgroup.mem_centralizer_iff]
   intro f hf

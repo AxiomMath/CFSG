@@ -2,26 +2,15 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.LiftOrderThree
 public import CFSG.RankThree.GF2n.Parrott.CentralizerJoinQA45
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
 namespace CFSG.RankThree.GF2n.Parrott
 
 open CFSG CFSG.ComponentClassification.CatFactsSmall.PSp43
-
-private theorem mem_normalizer_zpowers_of_conj_eq_inv {K : Type*} [Group K] {g a : K}
-    (h : g * a * g⁻¹ = a⁻¹) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers a : Subgroup K) : Set K) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
-  change Subgroup.zpowers (g * a * g⁻¹) = Subgroup.zpowers a
-  rw [h, Subgroup.zpowers_inv]
-
-private theorem centralizer_le_normalizer_zpowers {K : Type*} [Group K] (a : K) :
-    Subgroup.centralizer ({a} : Set K) ≤
-      Subgroup.normalizer ((Subgroup.zpowers a : Subgroup K) : Set K) := by
-  rw [Subgroup.zpowers_eq_closure]
-  exact (Subgroup.centralizer_le_normalizer ({a} : Set K)).trans
-    (Subgroup.normalizer_le_normalizer_closure ({a} : Set K))
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 variable [hN : ((J z).subgroupOf (H z)).Normal]
@@ -129,11 +118,11 @@ theorem exists_lift_inverting_sigma {s₁ : ↥(H z)} (hs₁ : orderOf s₁ = 3)
       vh * s₁ * vh⁻¹ = s₁⁻¹ := by
   have hvσ : (⟨v, v_mem_A⟩ : QA45.originalSubgroup) * ⟨sigma1, sigma1_mem_A⟩ *
       (⟨v, v_mem_A⟩ : QA45.originalSubgroup)⁻¹ =
-        (⟨sigma1, sigma1_mem_A⟩ : QA45.originalSubgroup)⁻¹ := Subtype.ext sigma1_conj_v
+        (⟨sigma1, sigma1_mem_A⟩ : QA45.originalSubgroup)⁻¹ := Subtype.ext CertificateChecks.Parrott946.Alg.sigma1_conj_v
   have hvN : (⟨v, v_mem_A⟩ : QA45.originalSubgroup) ∈ Subgroup.normalizer
       ((Subgroup.zpowers (⟨sigma1, sigma1_mem_A⟩ : QA45.originalSubgroup) :
         Subgroup QA45.originalSubgroup) : Set QA45.originalSubgroup) :=
-    mem_normalizer_zpowers_of_conj_eq_inv hvσ
+    GroupTheory.mem_normalizer_zpowers_of_inv hvσ
   have hvmap : (⟨v, v_mem_A⟩ : QA45.originalSubgroup) ∈
       (Subgroup.normalizer ((Subgroup.zpowers s₁ : Subgroup ↥(H z)) : Set ↥(H z))).map (qH D) := by
     rw [map_normalizer_qH_of_orderOf_three D s₁ hs₁, hq₁]
@@ -193,7 +182,7 @@ theorem sup_J_normalizer_centralizer_eq_top {s₁ s₂ : ↥(H z)}
   rw [eq_top_iff, ← hA]
   refine sup_le (sup_le (sup_le ?_ ?_) ?_) ?_
   · exact le_trans le_sup_left le_sup_left
-  · exact le_trans (centralizer_le_normalizer_zpowers s₁) (le_trans le_sup_right le_sup_left)
+  · exact le_trans (ggSix_centralizer_le_normalizer_zpowers s₁) (le_trans le_sup_right le_sup_left)
   · exact le_trans (Subgroup.zpowers_le.mpr hvN) (le_trans le_sup_right le_sup_left)
   · exact le_sup_right
 

@@ -41,7 +41,7 @@ theorem fixed_card_eq_four
   obtain ⟨m,hm⟩ := Equiv.Perm.cycleType_prime_order (σ := g.val) (by rw [hgperm]; norm_num)
   have hsum := g.val.sum_cycleType
   rw [hm,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,hgperm] at hsum
-  have hle : g.val.support.card ≤ 60 := hcard ▸ Finset.card_le_univ g.val.support
+  have hle : g.val.supportFinset.card ≤ 60 := hcard ▸ Finset.card_le_univ g.val.supportFinset
   rw [Nat.card_eq_fintype_card,Equiv.Perm.card_fixedPoints,g.val.sum_cycleType,hcard] at hlt ⊢
   omega
 

@@ -24,17 +24,6 @@ omit [Finite G] in
       rw [← h]
       exact ⟨n, hn, rfl⟩
 
-omit [Finite G] in
-theorem odd_card_sup_held {A B : Subgroup G} (hBA : B ≤ normalizer (A : Set G))
-    (hA : Odd (Nat.card A)) (hB : Odd (Nat.card B)) : Odd (Nat.card (A ⊔ B : Subgroup G)) := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hBA
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hBA
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient B A hBA
-  rw [sup_comm, Subgroup.card_eq_card_quotient_mul_card_subgroup (A.subgroupOf (B ⊔ A)),
-    ← Nat.card_congr e.toEquiv,
-    Nat.card_congr (subgroupOfEquivOfLe (le_sup_right : A ≤ B ⊔ A)).toEquiv]
-  exact (Odd.of_dvd_nat hB (Subgroup.card_quotient_dvd_card _)).mul hA
-
 theorem exists_isPComponent_of_surjective {Q : Type} [Group Q] [IsSimpleGroup Q]
     (hQ : ∃ x y : Q, x * y ≠ y * x) (hQ2 : Even (Nat.card Q)) {C H : Subgroup G} (hHC : H ≤ C)
     (hsub : (H.subgroupOf C).IsSubnormal) (ψ : ↥H →* Q) (hψ : Function.Surjective ψ)
@@ -111,7 +100,7 @@ theorem exists_isPComponent_of_surjective {Q : Type} [Group Q] [IsSimpleGroup Q]
     have : Group.IsPerfect ↥P := hPperf
     exact Group.IsPerfect.ofSurjective (f := eL.toMonoidHom) eL.surjective
   refine ⟨L, hLH, (HarrisLit.isTwoComponentIn_iff hLC).mp ⟨hLC, hsubL, hperf, ?_⟩, ⟨e⟩⟩
-  exact LocalCores.isQuasisimple_of_mulEquiv e.symm (isQuasisimple_of_simple_nonab hQ)
+  exact LocalCores.isQuasisimple_of_mulEquiv e.symm (EvenSporadicStandard.Co3Std.CentT.isQuasisimple_of_isSimpleGroup_nonab hQ)
 
 theorem card_inf_centralizer_eq {K : Subgroup G} {a : G} (ha : a ∈ normalizer (K : Set G))
     (haa : a * a = 1) :
@@ -141,7 +130,7 @@ theorem card_inf_centralizer_eq {K : Subgroup G} {a : G} (ha : a ∈ normalizer 
         have h1 : ((k⁻¹ * LocalAnalysis.ComponentInitial.normalizerConjHom K ⟨a, ha⟩ k : ↥K)) ∈
             pPrimeCore 2 ↥K := QuotientGroup.eq.mp hq.symm
         exact ⟨_, h1, rfl⟩
-      obtain ⟨o, ho, hko⟩ := exists_commute_mul_mem (odd_card_map_pPrimeCore K) haa hk
+      obtain ⟨o, ho, hko⟩ := exists_commute_mul_mem (UnbalancedGS.odd_card_map_pPrimeCore_two K) haa hk
       obtain ⟨o', ho', rfl⟩ := mem_map.mp ho
       refine ⟨⟨k * o', mul_mem k.2 o'.2, mem_centralizer_singleton_iff.mpr hko.symm⟩, ?_⟩
       change QuotientGroup.mk (k * o') = QuotientGroup.mk k

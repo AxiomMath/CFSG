@@ -1,11 +1,13 @@
 module
 
-public import CFSG.Sporadic.SuzOddCore.InvArraysCheck
 public import Certificates.Data.CFSGNative.Schreier.Refine
 public import Mathlib.Data.Fintype.Card
-public meta import CFSG.Sporadic.SuzOddCore.InvArraysCheck
 public meta import Certificates.Data.CFSGNative.Schreier.Refine
 public meta import Mathlib.Data.Fintype.Card
+public import CFSG.Sporadic.SuzOddCore.InvArrays
+public meta import CFSG.Sporadic.SuzOddCore.InvArrays
+public import Certificates.Certificate2289
+public meta import Certificates.Certificate2289
 
 public section
 

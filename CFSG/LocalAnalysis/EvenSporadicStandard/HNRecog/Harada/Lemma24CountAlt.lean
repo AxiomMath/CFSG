@@ -121,7 +121,7 @@ private theorem exists_swap_mul_swap_of_cycleType {c : Perm (Fin 9)}
       rw [← Equiv.Perm.Disjoint.cycleType_mul hd, ← hdc, hc]
     rw [hdct] at h1
     exact add_left_cancel h1
-  have hdswap : d.IsSwap := Equiv.Perm.card_support_eq_two.mp hdsupp
+  have hdswap : d.IsSwap := Equiv.Perm.card_supportFinset_eq_two.mp hdsupp
   have hτswap : τ.IsSwap := Equiv.Perm.isSwap_iff_cycleType.mpr hτ
   obtain ⟨a, b, _hab, rfl⟩ := hdswap
   obtain ⟨e, f, _hef, rfl⟩ := hτswap
@@ -133,29 +133,29 @@ private theorem sq_eq_one_of_cycleType {c : Perm (Fin 9)}
   simpa [pow_two] using h
 
 private theorem support_card_of_cycleType {c : Perm (Fin 9)}
-    (hc : c.cycleType = ({2,2} : Multiset ℕ)) : c.support.card = 4 := by
+    (hc : c.cycleType = ({2,2} : Multiset ℕ)) : c.supportFinset.card = 4 := by
   rw [← Equiv.Perm.sum_cycleType, hc]
   rfl
 
 private def type22CommutingList : Finset (Perm (Fin 9)) :=
   ((Finset.univ : Finset (Fin 9 × Fin 9 × Fin 9 × Fin 9)).filter (fun t =>
       let p := swap t.1 t.2.1 * swap t.2.2.1 t.2.2.2
-      p * p = 1 ∧ p.support.card = 4 ∧ p * altRep2 = altRep2 * p)).image
+      p * p = 1 ∧ p.supportFinset.card = 4 ∧ p * altRep2 = altRep2 * p)).image
     (fun t => swap t.1 t.2.1 * swap t.2.2.1 t.2.2.2)
 
 private def type22CommutingListC : Finset (Perm (Fin 9)) :=
   ((Finset.univ : Finset (Fin 9 × Fin 9 × Fin 9 × Fin 9)).filter (fun t =>
       let p := swap t.1 t.2.1 * swap t.2.2.1 t.2.2.2
-      p * altRep2 = altRep2 * p ∧ p * p = 1 ∧ p.support.card = 4)).image
+      p * altRep2 = altRep2 * p ∧ p * p = 1 ∧ p.supportFinset.card = 4)).image
     (fun t => swap t.1 t.2.1 * swap t.2.2.1 t.2.2.2)
 
 private theorem type22CommutingList_eq : type22CommutingList = type22CommutingListC := by
   have hfil : ((Finset.univ : Finset (Fin 9 × Fin 9 × Fin 9 × Fin 9)).filter (fun t =>
       let p := swap t.1 t.2.1 * swap t.2.2.1 t.2.2.2
-      p * p = 1 ∧ p.support.card = 4 ∧ p * altRep2 = altRep2 * p)) =
+      p * p = 1 ∧ p.supportFinset.card = 4 ∧ p * altRep2 = altRep2 * p)) =
       (Finset.univ : Finset (Fin 9 × Fin 9 × Fin 9 × Fin 9)).filter (fun t =>
       let p := swap t.1 t.2.1 * swap t.2.2.1 t.2.2.2
-      p * altRep2 = altRep2 * p ∧ p * p = 1 ∧ p.support.card = 4) :=
+      p * altRep2 = altRep2 * p ∧ p * p = 1 ∧ p.supportFinset.card = 4) :=
     Finset.filter_congr fun _ _ =>
       ⟨fun h => ⟨h.2.2, h.1, h.2.1⟩, fun h => ⟨h.2.1, h.2.2, h.1⟩⟩
   unfold type22CommutingList type22CommutingListC
@@ -175,7 +175,7 @@ private theorem mem_type22CommutingList {c : Perm (Fin 9)}
   obtain ⟨a, b, e, f, hceq⟩ := exists_swap_mul_swap_of_cycleType hc
   have hsq : (swap a b * swap e f) * (swap a b * swap e f) = 1 := by
     rw [← hceq]; exact sq_eq_one_of_cycleType hc
-  have hsupp : (swap a b * swap e f).support.card = 4 := by
+  have hsupp : (swap a b * swap e f).supportFinset.card = 4 := by
     rw [← hceq]; exact support_card_of_cycleType hc
   have hcom : (swap a b * swap e f) * altRep2 = altRep2 * (swap a b * swap e f) := by
     rw [← hceq]; exact hcomm

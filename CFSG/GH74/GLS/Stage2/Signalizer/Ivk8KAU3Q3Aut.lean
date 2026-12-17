@@ -59,10 +59,6 @@ theorem exists_conj_of_unitary_q3 (h : UnitaryFieldData p f F) (hq3 : p ^ f = 3)
     rw [hxGL, conj_scalar_mul]
   rw [← hg'θ, hgg, MulAut.conj_apply, map_mul, map_mul, map_inv]
 
-theorem ringEquiv_comm_bar (h : UnitaryFieldData p f F) (φ : F ≃+* F) (c : F) :
-    φ (h.bar c) = h.bar (φ c) := by
-  rw [UnitaryFieldData.bar_apply, UnitaryFieldData.bar_apply, map_pow]
-
 theorem map_unitary_of_ringEquiv (h : UnitaryFieldData p f F) (φ : F ≃+* F)
     {A : Matrix (Fin 3) (Fin 3) F} (hAu : (A.map h.bar)ᵀ * A = 1) :
     ((A.map φ).map h.bar)ᵀ * A.map φ = 1 := by
@@ -70,7 +66,7 @@ theorem map_unitary_of_ringEquiv (h : UnitaryFieldData p f F) (φ : F ≃+* F)
   simp only [Matrix.map_mul, Matrix.transpose_map] at h1
   have h2 : (A.map h.bar).map φ = (A.map φ).map h.bar := by
     ext i j
-    simp [ringEquiv_comm_bar h φ]
+    simp [UnitaryHigher.map_bar_comm h φ]
   rw [h2] at h1
   simpa [Matrix.transpose_map] using h1
 

@@ -26,15 +26,6 @@ abbrev s8 : Finset (Fin 8) := {3, 4, 5, 6, 7}
     rw [Equiv.Perm.mem_alternatingGroup]
     decide⟩
 
-theorem card_mulAut_alt8 :
-    Nat.card (MulAut (alternatingGroup (Fin 8))) = 40320 := by
-  have hbij := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 8
-    (by norm_num) (by norm_num)
-  rw [← Nat.card_congr
-      (Equiv.ofBijective (MulAut.conjNormal (H := alternatingGroup (Fin 8))) hbij),
-    Nat.card_perm, Nat.card_fin]
-  norm_num
-
 abbrev K8 : Subgroup Alt8 := (GL83.altOn (s8 : Set (Fin 8))).subgroupOf Alt8Sub
 
 theorem c8_apply_eq_iff (x : Fin 8) : (c8 : Equiv.Perm (Fin 8)) x = x ↔ x ∈ s8 := by
@@ -137,7 +128,7 @@ theorem i262Alt8_aux :
       ∃ a ∈ A, a ≠ 1 ∧ GLAPLayer 3 (fixSubgroup a) ≠ ⊥ := by
   intro A hA h9
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have hcardAut : Nat.card (MulAut Alt8) = 40320 := card_mulAut_alt8
+  have hcardAut : Nat.card (MulAut Alt8) = 40320 := GLTheoremB.MovingAround.BalanceFromYS.card_mulAut_alt8
   have : Finite (MulAut Alt8) :=
     Nat.finite_of_card_ne_zero (by rw [hcardAut]; norm_num)
   have hAdvd : Nat.card A ∣ 40320 := by

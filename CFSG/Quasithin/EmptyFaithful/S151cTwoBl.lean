@@ -108,7 +108,7 @@ theorem odd_mem_Xc_of_two_blocks (h : Setting151c X Tb Xc) {r : ℚ}
   have hWne : commV (Jhat X) ≠ ⊥ := by
     intro e
     apply hI.ne_bot L₁ h1
-    exact le_bot_iff.mp ((block_le_J hI h1).trans (eq_bot_of_commV_eq_bot e).le)
+    exact le_bot_iff.mp ((block_le_J hI h1).trans (FixVLat.eq_bot_of_commV_eq_bot e).le)
   have hpos := rk_inf_fixV_pos_of_isPGroup_two h.sq h.syl.2.1 hWinv hWne
   have hne' : (commV (Jhat X) ⊓ fixV Tb : Subgroup V) ≠ ⊥ := (rk_pos_iff_ne_bot' h.sq).mp hpos
   obtain ⟨⟨z, hz⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne'

@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.Wreath
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.HSInvolutions
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S2Odd
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,34 +20,12 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.Open
   CFSG.EvenSporadicStandard.HSStd
 open scoped commutatorElement
 
-theorem s10_nonab6 : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    ⟨Equiv.swap 1 2 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    fun h => ?_⟩
-  have := congrArg Subtype.val h
-  revert this
-  decide
-
-theorem s10_perfect6 : commutator (alternatingGroup (Fin 6)) = ⊤ := by
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (alternatingGroup (Fin 6)))
-    with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := s10_nonab6
-    apply hab
-    have : ⁅a, b⁆ ∈ commutator (alternatingGroup (Fin 6)) := by
-      rw [_root_.commutator_def]
-      exact Subgroup.commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-    exact this
-  · exact h
-
 theorem s10_conj_mem_commutator (s : alternatingGroup (Fin 6)) :
     (MulAut.conj s : MulAut (alternatingGroup (Fin 6))) ∈
       commutator (MulAut (alternatingGroup (Fin 6))) := by
   have hs : s ∈ ⁅(⊤ : Subgroup (alternatingGroup (Fin 6))),
       (⊤ : Subgroup (alternatingGroup (Fin 6)))⁆ := by
-    rw [← _root_.commutator_def, s10_perfect6]
+    rw [← _root_.commutator_def, commutator_alt_six]
     trivial
   have h1 := Subgroup.mem_map_of_mem
     (MulAut.conj : alternatingGroup (Fin 6) →* MulAut (alternatingGroup (Fin 6))) hs
@@ -57,7 +40,7 @@ set_option linter.unusedSectionVars false
 
 theorem card_z2_mulAut_alt6 : Nat.card (Multiplicative (ZMod 2) × MulAut (alternatingGroup (Fin 6))) =
     2880 := by
-  rw [Nat.card_prod, Wreath.card_multiplicative_zmod_two,
+  rw [Nat.card_prod, card_multiplicative_zmod_two,
     CFSG.QuasithinUnique.Setup.X3Aut.card_mulAut_alt6]
 
 theorem harris_hs (hHiS : Harris311HiS) {X : Type} [Group X] [Finite X]
@@ -80,7 +63,7 @@ theorem harris_hs (hHiS : Harris311HiS) {X : Type} [Group X] [Finite X]
     rwa [ht, pow_two] at this
   have hcardC : Nat.card ↥(centralizer ({t} : Set X)) = 2880 := by
     rw [Nat.card_congr e.toEquiv, card_z2_mulAut_alt6]
-  have hKcard : Nat.card K = 44352000 := card_eq_of_isSporadic_hs ⟨ψ⟩
+  have hKcard : Nat.card K = 44352000 := Outer.card_of_hs ⟨ψ⟩
   have hJK : centralizerDerived t ≤ K := Subgroup.subset_normalClosure
   set R : Subgroup X := centralizer (K : Set X) with hRdef
   have htR : t ∉ R := by
@@ -102,7 +85,7 @@ theorem harris_hs (hHiS : Harris311HiS) {X : Type} [Group X] [Finite X]
       have := (Subgroup.mem_center_iff.1 hz (e.symm (1, g))).symm
       have h2 := congrArg (fun x => (e x).2) this
       simpa using h2.symm
-    rw [center_mulAut_eq_bot s10_nonab6, mem_bot] at hcent
+    rw [center_mulAut_eq_bot LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian, mem_bot] at hcent
     exact hcent
   have het1 : (e ⟨t, htC⟩).1 ≠ 1 := by
     intro h1
@@ -130,14 +113,14 @@ theorem harris_hs (hHiS : Harris311HiS) {X : Type} [Group X] [Finite X]
       have h1 : r * (j : X) = (j : X) * r := mem_centralizer_iff.1 hr (j : X) hjK |>.symm
       have h2 : (⟨r, hrC⟩ : ↥C) * j = j * ⟨r, hrC⟩ := Subtype.ext h1
       rw [← hjs, ← map_mul, ← map_mul, h2]
-    have ha1 : π₂ ⟨r, hrC⟩ = 1 := eq_one_of_commute_conj s10_nonab6 _ hcommAut
+    have ha1 : π₂ ⟨r, hrC⟩ = 1 := eq_one_of_commute_conj LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian _ hcommAut
     have her : e ⟨r, hrC⟩ = ((e ⟨r, hrC⟩).1, 1) := Prod.ext rfl ha1
-    rcases Wreath.zmod2_cases (e ⟨r, hrC⟩).1 with h1 | h1
+    rcases zmodTwo_cases (e ⟨r, hrC⟩).1 with h1 | h1
     · have : e ⟨r, hrC⟩ = 1 := by rw [her, h1]; rfl
       have h3 : (⟨r, hrC⟩ : ↥C) = 1 := e.injective (by rw [this, map_one])
       exact congrArg Subtype.val h3
     · exfalso
-      have h2 := (Wreath.zmod2_cases (e ⟨t, htC⟩).1).resolve_left het1
+      have h2 := (zmodTwo_cases (e ⟨t, htC⟩).1).resolve_left het1
       have : e ⟨r, hrC⟩ = e ⟨t, htC⟩ := by
         rw [her, h1, ← h2]
         exact Prod.ext rfl het.symm
@@ -168,7 +151,7 @@ theorem harris_hs (hHiS : Harris311HiS) {X : Type} [Group X] [Finite X]
     rw [this, orderOf_one] at hx
     omega
   have hRbot : R = ⊥ := by
-    have := le_fusionOddCore_of_odd' (N := R) hRodd
+    have := M23Std.le_fusionOddCore_of_odd (N := R) hRodd
     rw [hO] at this
     exact le_bot_iff.1 this
   have hKtop : K = ⊤ := eq_top_of_card_centralizer_hs K ⟨ψ⟩ hRbot ht hcardC

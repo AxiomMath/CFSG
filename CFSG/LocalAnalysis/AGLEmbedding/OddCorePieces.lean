@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OddCorePiecesAux
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.HyperplaneGeneration
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -81,11 +82,6 @@ section Orbit
 
 variable {A V : Type*} [CommGroup A] [CommGroup V] [MulDistribMulAction A V]
 
-theorem map_mul_toMonoidHom {G : Type*} [Group G] (α γ : MulAut G) (F : Subgroup G) :
-    F.map (α * γ).toMonoidHom = (F.map γ.toMonoidHom).map α.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
 theorem pow_apply_smul {α : MulAut A} {β : MulAut V} (hαβ : ∀ a v, β (a • v) = α a • β v)
     (k : ℕ) (a : A) (v : V) : (β ^ k) (a • v) = (α ^ k) a • (β ^ k) v := by
   induction k generalizing a v with
@@ -133,7 +129,7 @@ theorem exists_injective_fixedPiece_ne_bot [Finite A] [Finite V] {p r : ℕ} [Fa
       rw [← pow_add]
       congr 1
       omega
-    rw [hj, map_mul_toMonoidHom] at h
+    rw [hj, LieType.Chevalley.map_toMonoidHom_mul_mulAut] at h
     have hk : F₀.map (α ^ (j - i)).toMonoidHom = F₀ :=
       (Subgroup.map_injective (α ^ i).injective h).symm
     rcases hirr (j - i) (Nat.not_dvd_of_pos_of_lt (by omega) (by omega)) F₀ hk with h | h
@@ -181,12 +177,6 @@ section Conjugation
 
 variable {Y : Type*} [Group Y]
 
-theorem coe_normalizerMonoidHom_pow_apply {X : Subgroup Y} {t : Y}
-    (htX : t ∈ Subgroup.normalizer (X : Set Y)) (k : ℕ) (x : X) :
-    (((X.normalizerMonoidHom ⟨t, htX⟩ ^ k) x : X) : Y) = t ^ k * x * (t ^ k)⁻¹ := by
-  rw [← map_pow]
-  rfl
-
 theorem eq_bot_or_eq_top_of_map_normalizerMonoidHom_pow {X : Subgroup Y} {t : Y}
     (htX : t ∈ Subgroup.normalizer (X : Set Y)) {r : ℕ}
     (hirr : ∀ k : ℕ, ¬ r ∣ k → ∀ Y₀ : Subgroup Y, Y₀ ≤ X →
@@ -195,7 +185,7 @@ theorem eq_bot_or_eq_top_of_map_normalizerMonoidHom_pow {X : Subgroup Y} {t : Y}
     (hF : F.map (X.normalizerMonoidHom ⟨t, htX⟩ ^ k).toMonoidHom = F) : F = ⊥ ∨ F = ⊤ := by
   set α := X.normalizerMonoidHom ⟨t, htX⟩ ^ k with hαdef
   have hα : ∀ x : X, ((α x : X) : Y) = t ^ k * x * (t ^ k)⁻¹ :=
-    coe_normalizerMonoidHom_pow_apply htX k
+    normalizerMonoidHom_pow_apply_coe htX k
   have hnorm : t ^ k ∈ Subgroup.normalizer ((F.map X.subtype : Subgroup Y) : Set Y) := by
     rw [Subgroup.mem_normalizer_iff]
     intro y

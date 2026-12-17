@@ -2,6 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalV
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.LocalYPrelim
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.LieType.BorelTits.Basic_4
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -75,12 +84,12 @@ theorem mem_tY_iff (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) {x : G} :
     rw [hcomm (h.L_le_centralizer y.2) (h.L_le_centralizer s.2) hxx hrr]
     have h1 : ⁅y, s⁆ ∈ d.V := commutatorElement_mem_comm.1
       (d.commutator_S_Y (commutator_mem_commutator hs hy))
-    exact mem_sup_left ⟨_, h1, rfl⟩
+    exact Subgroup.mem_sup_left ⟨_, h1, rfl⟩
   · rintro ⟨hx, hxr⟩
     obtain ⟨x₀, ⟨y, hy, rfl⟩, hxx⟩ := hred (hR ▸ hx)
     have hyY : y ∈ d.Y := by
       refine d.mem_Y_iff_forall.2 ⟨hy, fun s hs => ?_⟩
-      have h1 := hxr s (hR ▸ mem_sup_left ⟨s, hs, rfl⟩)
+      have h1 := hxr s (hR ▸ Subgroup.mem_sup_left ⟨s, hs, rfl⟩)
       rw [hcomm (h.L_le_centralizer y.2) (h.L_le_centralizer s.2) hxx (Or.inl rfl)] at h1
       have h2 : ⁅(y : G), (s : G)⁆ ∈ L := by
         rw [commutatorElement_def]
@@ -94,8 +103,8 @@ theorem mem_tY_iff (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) {x : G} :
         have := mul_mem (map_subtype_le _ h3) (inv_mem h2)
         rwa [mul_inv_cancel_right] at this
     rcases hxx with rfl | rfl
-    · exact mem_sup_left ⟨y, hyY, rfl⟩
-    · exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left ⟨y, hyY, rfl⟩)
+    · exact Subgroup.mem_sup_left ⟨y, hyY, rfl⟩
+    · exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left ⟨y, hyY, rfl⟩)
 
 theorem normalizer_yamadaR_le_tY (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
     normalizer (yamadaR d t : Set G) ≤
@@ -140,7 +149,7 @@ theorem conj_tY (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
   constructor
   · rintro ⟨n, hn, rfl⟩
     rcases (h.mem_sup_zpowers_iff hYL).1 ((mem_normalizer_iff.1 hn t).1
-      (mem_sup_right (mem_zpowers t))) with h1 | h1
+      (Subgroup.mem_sup_right (mem_zpowers t))) with h1 | h1
     · exact absurd (hYL h1) (h.conj_not_mem_L d n)
     · exact ⟨_, h1, by beta_reduce; rw [← mul_assoc, h.t_mul_t, one_mul]⟩
   · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
@@ -157,7 +166,7 @@ theorem conj_tY (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
         obtain ⟨y', hy', rfl⟩ := hz
         exact ⟨l * y' * l⁻¹, (mem_normalizer_iff.1 (d.leviLong_le_normalizer_Y hl) y').1 hy',
           rfl⟩
-      exact mem_normalizer_sup hlY (mem_normalizer_zpowers_of_comm_D4
+      exact conj_sup_mem hlY (normalizer_zpowers_of_commute
         (mem_centralizer_singleton_iff.1 (h.L_le_centralizer l.2)))
     refine ⟨l * n, mul_mem hlH (h.normalizer_yamadaR_le_tY d hn), ?_⟩
     have htl : (l : G) * t = t * l := mem_centralizer_iff.1 h.htL _ l.2
@@ -174,7 +183,7 @@ theorem normalizer_tY_le_normalizer_Y (h : Setup G L f t) (d : TrialityD4Data L 
   refine fun g hg => mem_normalizer_fintype fun y hy => ?_
   have hYL : d.Y.map L.subtype ≤ L := map_subtype_le _
   have h1 : g * y * g⁻¹ ∈ d.Y.map L.subtype ⊔ zpowers t :=
-    (mem_normalizer_iff.1 hg y).1 (mem_sup_left hy)
+    (mem_normalizer_iff.1 hg y).1 (Subgroup.mem_sup_left hy)
   rcases (h.mem_sup_zpowers_iff hYL).1 h1 with h2 | h2
   · exact h2
   · exfalso
@@ -190,7 +199,7 @@ theorem normalizer_tY_le_normalizer_Y (h : Setup G L f t) (d : TrialityD4Data L 
 omit [Finite G] in
 theorem isElementaryAbelian_Y_map (d : TrialityD4Data L q) :
     IsElementaryAbelian 2 (d.Y.map L.subtype) := by
-  refine isElementaryAbelian_two_of_forall (fun x hx y hy => ?_) (fun x hx => ?_)
+  refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) (fun x hx => ?_)
   · obtain ⟨a, ha, rfl⟩ := hx
     obtain ⟨b, hb, rfl⟩ := hy
     exact congrArg Subtype.val (d.mul_comm_of_mem_W (d.Y_le_W ha) (d.Y_le_W hb))
@@ -206,7 +215,7 @@ theorem cosetData_tY (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
 theorem centralizer_inf_normalizer_Y_le (_h : Setup G L f t) (d : TrialityD4Data L q) :
     centralizer ({t} : Set G) ⊓ normalizer ((d.Y.map L.subtype : Subgroup G) : Set G) ≤
       normalizer ((d.Y.map L.subtype ⊔ zpowers t : Subgroup G) : Set G) := fun _ hx =>
-  mem_normalizer_sup hx.2 (mem_normalizer_zpowers_of_comm_D4 (mem_centralizer_singleton_iff.1 hx.1))
+  conj_sup_mem hx.2 (normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.1 hx.1))
 
 theorem normalizer_tY_inf_centralizer (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
     normalizer ((d.Y.map L.subtype ⊔ zpowers t : Subgroup G) : Set G) ⊓
@@ -312,7 +321,7 @@ theorem le_tM_of_isPGroup (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) {P 
     rw [hc', mul_one] at h2
     exact Subtype.ext (by rw [SubmonoidClass.coe_pow, h2, OneMemClass.coe_one])
   rw [d.eq_one_of_mul_pow_eq_one_M hm hj hmj1, mul_one]
-  exact mul_mem (mem_sup_left ⟨m, hm, rfl⟩) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left ⟨m, hm, rfl⟩) (Subgroup.mem_sup_right hc)
 
 theorem tM_le_kernel_Y (h : Setup G L f t) (d : TrialityD4Data L q) :
     d.M.map L.subtype ⊔ zpowers t ≤
@@ -356,8 +365,8 @@ theorem oTwo_kernel_Y (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
       ((h.centralizer_inf_normalizer_Y_le d).trans hHo) (isPGroup_oTwo _)
   · refine le_oTwo (h.tM_le_kernel_Y d) (fun k hk => ?_) (h.isPGroup_tM d)
     have hk' := h.kernel_Y_le d hk
-    exact mem_normalizer_sup (h.centralizer_inf_normalizer_Y_le_normalizer_M d hk')
-      (mem_normalizer_zpowers_of_comm_D4 (mem_centralizer_singleton_iff.1 hk'.1))
+    exact conj_sup_mem (h.centralizer_inf_normalizer_Y_le_normalizer_M d hk')
+      (normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.1 hk'.1))
 
 theorem normalizer_tY_le_normalizer_tM (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
     normalizer ((d.Y.map L.subtype ⊔ zpowers t : Subgroup G) : Set G) ≤
@@ -473,7 +482,7 @@ theorem commutator_leviLong_kernel_mem (h : Setup G L f t) (d : TrialityD4Data L
     have e2 : ∀ β : MulAut L, MulAut.conj a₀ * β * (MulAut.conj a₀)⁻¹ * β⁻¹ =
         MulAut.conj (a₀ * β a₀⁻¹) := by
       intro β
-      rw [map_mul, ← mulAut_mul_conj_mul_inv β, map_inv]
+      rw [map_mul, ← Fischer.mul_conj_mul_inv β, map_inv]
       group
     rw [map_mul, map_mul, map_mul, map_inv, map_inv, hgm,
       show (⟨(a₀ : G), haC⟩ : centralizer ({t} : Set G)) = ⟨a₀, h.L_le_centralizer a₀.2⟩ from rfl,
@@ -483,7 +492,7 @@ theorem commutator_leviLong_kernel_mem (h : Setup G L f t) (d : TrialityD4Data L
   obtain ⟨c, hc, he⟩ := h.exists_mul_zpowers_of_act_eq_conj d
     (mul_mem (mul_mem (mul_mem haC hkC) (inv_mem haC)) (inv_mem hkC)) hact
   rw [Subgroup.coe_subtype, he]
-  exact mul_mem (mem_sup_left ⟨_, hcomm, rfl⟩) (mem_sup_right hc)
+  exact mul_mem (Subgroup.mem_sup_left ⟨_, hcomm, rfl⟩) (Subgroup.mem_sup_right hc)
 
 theorem two_core_L₂ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
     yamadaL₂ d t ≤ centralizer ((d.Y.map L.subtype : Subgroup G) : Set G) ∧
@@ -553,7 +562,7 @@ theorem two_core_L₂ (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
   obtain ⟨h1, h2, h3, h4⟩ := hc.sl_two_core ι htr hA hnat hsurj hAn (h.isPGroup_tM d)
     (h.tM_le_kernel_Y d) (h.normalizer_tY_le_normalizer_tM d) hmax
     (fun a ha k hk => h.commutator_leviLong_kernel_mem d ha hk)
-  rw [yamadaL₂, pCoreOf_two_eq_oTwo_D4]
+  rw [yamadaL₂, G2.pCoreOf_two_eq_oTwo]
   refine ⟨h1, h2, h3, fun g hg => ?_⟩
   obtain ⟨c, hc, x, hx, rfl⟩ := h4 g hg
   rw [h.normalizer_tY_inf_centralizer d] at hc
@@ -575,10 +584,10 @@ theorem center_map_sup_zpowers (h : Setup G L f t) (E : Subgroup L) :
   apply le_antisymm
   · rintro z ⟨hzB, hzc⟩
     have hzE : ∀ x ∈ E.map L.subtype, x * z = z * x := fun x hx =>
-      mem_centralizer_iff.1 hzc x (mem_sup_left hx)
+      mem_centralizer_iff.1 hzc x (Subgroup.mem_sup_left hx)
     rcases (h.mem_sup_zpowers_iff hEL).1 hzB with hz | hz
     · obtain ⟨z₀, hz₀, rfl⟩ := hz
-      exact mem_sup_left ⟨z₀, ⟨hz₀, (hZ z₀).1 (mem_centralizer_iff.2 hzE)⟩, rfl⟩
+      exact Subgroup.mem_sup_left ⟨z₀, ⟨hz₀, (hZ z₀).1 (mem_centralizer_iff.2 hzE)⟩, rfl⟩
     · obtain ⟨z₀, hz₀, hz₀e⟩ := hz
       have h1 : (z₀ : G) ∈ centralizer ((E.map L.subtype : Subgroup G) : Set G) := by
         rw [Subgroup.coe_subtype] at hz₀e
@@ -590,7 +599,7 @@ theorem center_map_sup_zpowers (h : Setup G L f t) (E : Subgroup L) :
           _ = t * (z * x) := by rw [hzE x hx]
           _ = t * z * x := by group
       rw [show z = t * (t * z) by rw [← mul_assoc, h.t_mul_t, one_mul]]
-      refine mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left ⟨z₀, ⟨hz₀, (hZ z₀).1 h1⟩, ?_⟩)
+      refine mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left ⟨z₀, ⟨hz₀, (hZ z₀).1 h1⟩, ?_⟩)
       rw [Subgroup.coe_subtype] at hz₀e ⊢
       exact hz₀e
   · have htZ : t ∈ centralizer ((E.map L.subtype ⊔ zpowers t : Subgroup G) : Set G) := by
@@ -637,11 +646,11 @@ theorem yamada_5_3_2 (h : Setup G L f t) (d : TrialityD4Data L (2 ^ f)) :
   · refine fun n hn => mem_normalizer_fintype fun x hx => ?_
     rw [← hZ] at hx ⊢
     obtain ⟨hxB, hxc⟩ := hx
-    obtain ⟨h5, h6⟩ := conj_mem_center_of_mem_normalizer_D4 hn hxB fun r hr =>
+    obtain ⟨h5, h6⟩ := conj_mem_center_of_mem_normalizer hn hxB fun r hr =>
       (mem_centralizer_iff.1 hxc r hr).symm
     exact ⟨h5, mem_centralizer_iff.2 fun r hr => (h6 r hr).symm⟩
   · obtain ⟨c, hc, x, hx, rfl⟩ := h4 g hg
-    exact mul_mem (mem_sup_right hc) (mem_sup_left hx)
+    exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left hx)
   · ext g
     constructor
     · intro hg

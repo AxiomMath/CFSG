@@ -46,12 +46,21 @@ public import CFSG.ClassicalInvolution.Generic.InductionMain
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalE6
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalE7
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcReduce
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
 public import CFSG.LocalAnalysis.ComponentClassification.BadTwoComponentSubgroup
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -136,7 +145,7 @@ theorem exists_frame_adj_e7 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     rw [hdθ]
     exact rootSL2_mem_adjointGroup _ _
   have hd2 : dθ * dθ = 1 := by
-    rw [hdθ, ← map_mul, HSL_neg_one_mul_self, map_one]
+    rw [hdθ, ← map_mul, HardMathSupport.Timmesfeld.Tables.Census.HSL_neg_one_sq, map_one]
   set c := u₂ * dθ * u₂⁻¹ with hc
   have hcG : c ∈ adjointGroup .E7 (GaloisField p f) := mul_mem (mul_mem hu₂ hdG) (inv_mem hu₂)
   have hc2 : c * c = 1 := by

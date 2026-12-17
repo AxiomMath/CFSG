@@ -18,13 +18,6 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {z t : G} {T E : Subgr
 
 include h
 
-omit [Finite G] h in
-theorem X_inv {m : G} (hm : m ∈ normalizer ((S ⊔ E : Subgroup G) : Set G)) {u : G}
-    (hu : u ∈ XSet S E z) : m * u * m⁻¹ ∈ XSet S E z := by
-  obtain ⟨huU, g, rfl⟩ := hu
-  refine ⟨(mem_normalizer_iff.1 hm _).1 huU, m * g, ?_⟩
-  group
-
 theorem X_orb {u : G} (hu : u ∈ XSet S E z) :
     ∃ m ∈ normalizer ((S ⊔ E : Subgroup G) : Set G), u = m * z * m⁻¹ := by
   obtain ⟨huU, g, hg⟩ := hu
@@ -34,8 +27,8 @@ theorem X_orb {u : G} (hu : u ∈ XSet S E z) :
 theorem X_reg {u : G} (hu : u ∈ XSet S E z) : cnt (XSet S E z) u = cnt (XSet S E z) z := by
   obtain ⟨m, hm, rfl⟩ := h.X_orb hu
   unfold cnt
-  refine ncard_commuting_conj (XSet S E z) m (fun v hv => CFSG.EvenSporadicStandard.Fin76b.OHyp69.X_inv hm hv) (fun v hv => ?_) z
-  exact CFSG.EvenSporadicStandard.Fin76b.OHyp69.X_inv (inv_mem hm) hv |> fun h' => by simpa using h'
+  refine ncard_commuting_conj (XSet S E z) m (fun v hv => Hyp69.X_inv hm hv) (fun v hv => ?_) z
+  exact Hyp69.X_inv (inv_mem hm) hv |> fun h' => by simpa using h'
 
 theorem X_props {u : G} (hu : u ∈ XSet S E z) : u ∈ S ⊔ E ∧ u * u = 1 ∧ u ≠ 1 ∧ u ≠ t := by
   obtain ⟨huU, g, rfl⟩ := hu
@@ -48,10 +41,10 @@ theorem X_props {u : G} (hu : u ∈ XSet S E z) : u ∈ S ⊔ E ∧ u * u = 1 �
       _ = 1 := by rw [h1]; group
   · exact h.oe.cfg.conj_z_ne_t g
 
-theorem z_mem_X : z ∈ XSet S E z := ⟨mem_sup_left h.zS, 1, by group⟩
+theorem z_mem_X : z ∈ XSet S E z := ⟨Subgroup.mem_sup_left h.zS, 1, by group⟩
 
 theorem zt_mem_X {α : G} (hα : AlphaSpec S z t α) : z * t ∈ XSet S E z := by
-  refine ⟨mul_mem (mem_sup_left h.zS) (mem_sup_right h.t_mem_E), α, ?_⟩
+  refine ⟨mul_mem (Subgroup.mem_sup_left h.zS) (Subgroup.mem_sup_right h.t_mem_E), α, ?_⟩
   exact (h.alpha_conj_z hα).symm
 
 theorem alpha_not_X {α : G} (hα : AlphaSpec S z t α) : α ∉ XSet S E z := by
@@ -85,7 +78,7 @@ theorem ZE_sub_X : blk z (E2 E t) ⊆ XSet S E z := by
   have he₀' : e₀ ∈ E2 E t := ⟨he₀E, he₀2, he₀1, he₀t⟩
   rintro u ⟨e, he, rfl⟩
   obtain ⟨w, hw, hwe⟩ := h.W_orbit_two he₀E he₀2 he₀1 he₀t he.1 he.2.1 he.2.2.1 he.2.2.2
-  refine ⟨mul_mem (mem_sup_left h.zS) (mem_sup_right he.1), w * g, ?_⟩
+  refine ⟨mul_mem (Subgroup.mem_sup_left h.zS) (Subgroup.mem_sup_right he.1), w * g, ?_⟩
   have hwz : w * z = z * w := (h.oe.cfg.z_comm_of_mem_A hw.1)
   show z * e = _
   calc z * e = z * (w * e₀ * w⁻¹) := by rw [hwe]
@@ -98,7 +91,7 @@ theorem ZE_sub_X : blk z (E2 E t) ⊆ XSet S E z := by
 
 
 theorem disj_Zb_ZE : Disjoint (blk z {1, t}) (blk z (E2 E t)) := by
-  rw [Set.disjoint_iff_inter_eq_empty, CFSG.EvenSporadicStandard.Fin76b.OHyp69.blk_inter]
+  rw [Set.disjoint_iff_inter_eq_empty, Hyp69.blk_inter]
   have : ({1, t} : Set G) ∩ E2 E t = ∅ := by
     ext e
     simp only [Set.mem_inter_iff, Set.mem_empty_iff_false, iff_false, not_and]
@@ -191,7 +184,7 @@ theorem X_decomp {α : G} (hα : AlphaSpec S z t α) :
 theorem X_eq {α : G} (hα : AlphaSpec S z t α) :
     XSet S E z = (blk z {1, t} ∪ blk z (E2 E t)) ∪ blk (α * z) (E4 E t) := by
   have hinv : ∀ m ∈ normalizer ((S ⊔ E : Subgroup G) : Set G), ∀ u ∈ XSet S E z,
-      m * u * m⁻¹ ∈ XSet S E z := fun m hm u hu => CFSG.EvenSporadicStandard.Fin76b.OHyp69.X_inv hm hu
+      m * u * m⁻¹ ∈ XSet S E z := fun m hm u hu => Hyp69.X_inv hm hu
   have hdAE := h.dich_blk hα.mem (C := E2 E t) (Or.inl rfl) hinv
   have hdAZ := h.dich_blk (h.alpha_z_mem hα) (C := E4 E t) (Or.inr rfl) hinv
   have hdec := h.X_decomp hα
@@ -206,11 +199,11 @@ theorem X_eq {α : G} (hα : AlphaSpec S z t α) :
     · exact Or.inl (Set.inter_eq_right.2 hs)
     · exact Or.inr (Set.disjoint_iff_inter_eq_empty.1 hd.symm)
   have hd1 := h.disj_Zb_ZE
-  have hZbAE := h.disj_z_a hα h.E0_sub (CFSG.EvenSporadicStandard.Fin76b.OHyp69.E2_sub (t := t) (E := E))
-  have hZEAE := h.disj_z_a hα (CFSG.EvenSporadicStandard.Fin76b.OHyp69.E2_sub (t := t) (E := E)) (CFSG.EvenSporadicStandard.Fin76b.OHyp69.E2_sub (t := t) (E := E))
-  have hZbAZ := h.disj_z_r hα h.E0_sub (CFSG.EvenSporadicStandard.Fin76b.OHyp69.E4_sub (t := t) (E := E))
-  have hZEAZ := h.disj_z_r hα (CFSG.EvenSporadicStandard.Fin76b.OHyp69.E2_sub (t := t) (E := E)) (CFSG.EvenSporadicStandard.Fin76b.OHyp69.E4_sub (t := t) (E := E))
-  have hAEAZ := h.disj_a_r hα (CFSG.EvenSporadicStandard.Fin76b.OHyp69.E2_sub (t := t) (E := E)) (CFSG.EvenSporadicStandard.Fin76b.OHyp69.E4_sub (t := t) (E := E))
+  have hZbAE := h.disj_z_a hα h.E0_sub (Hyp69.E2_sub (t := t) (E := E))
+  have hZEAE := h.disj_z_a hα (Hyp69.E2_sub (t := t) (E := E)) (Hyp69.E2_sub (t := t) (E := E))
+  have hZbAZ := h.disj_z_r hα h.E0_sub (Hyp69.E4_sub (t := t) (E := E))
+  have hZEAZ := h.disj_z_r hα (Hyp69.E2_sub (t := t) (E := E)) (Hyp69.E4_sub (t := t) (E := E))
+  have hAEAZ := h.disj_a_r hα (Hyp69.E2_sub (t := t) (E := E)) (Hyp69.E4_sub (t := t) (E := E))
   have hd2 : Disjoint (blk z {1, t} ∪ blk z (E2 E t)) (XSet S E z ∩ blk α (E2 E t)) :=
     Disjoint.union_left (hZbAE.mono_right Set.inter_subset_right)
       (hZEAE.mono_right Set.inter_subset_right)
@@ -223,7 +216,7 @@ theorem X_eq {α : G} (hα : AlphaSpec S z t α) :
       cnt (XSet S E z ∩ blk α (E2 E t)) u + cnt (XSet S E z ∩ blk (α * z) (E4 E t)) u := by
     intro u
     conv_lhs => rw [hdec]
-    rw [CFSG.EvenSporadicStandard.Fin76b.OHyp69.cnt_union hd3, CFSG.EvenSporadicStandard.Fin76b.OHyp69.cnt_union hd2, CFSG.EvenSporadicStandard.Fin76b.OHyp69.cnt_union hd1]
+    rw [Hyp69.cnt_union hd3, Hyp69.cnt_union hd2, Hyp69.cnt_union hd1]
   obtain ⟨e, heE, he2, he1, het, -⟩ := h.fus
   have he : e ∈ E2 E t := ⟨heE, he2, he1, het⟩
   have hzeX : z * e ∈ XSet S E z := h.ZE_sub_X ⟨e, he, rfl⟩
@@ -232,11 +225,11 @@ theorem X_eq {α : G} (hα : AlphaSpec S z t α) :
     have h3 : cnt (XSet S E z ∩ blk α (E2 E t)) z = 0 := by
       rcases hP with hP | hP <;> rw [hP]
       · exact h.T3 hα
-      · exact CFSG.EvenSporadicStandard.Fin76b.OHyp69.cnt_empty z
+      · exact Hyp69.cnt_empty z
     have h4 : cnt (XSet S E z ∩ blk (α * z) (E4 E t)) z = 0 := by
       rcases hR with hR | hR <;> rw [hR]
       · exact h.T4 hα
-      · exact CFSG.EvenSporadicStandard.Fin76b.OHyp69.cnt_empty z
+      · exact Hyp69.cnt_empty z
     omega
   have hze : cnt (XSet S E z) (z * e) = 12 := (h.X_reg hzeX).trans h12
   rw [hcntX (z * e), h.T5 he, h.T6 he] at hze
@@ -250,12 +243,12 @@ theorem X_eq {α : G} (hα : AlphaSpec S z t α) :
         rw [hP]; exact ⟨e, he, rfl⟩
       exact this.1
     have h12' : cnt (XSet S E z) (α * e) = 12 := (h.X_reg hαeX).trans h12
-    rw [hcntX (α * e), h.T9 hα he, h.T10 hα he, hP, hR, h.T11 hα he, CFSG.EvenSporadicStandard.Fin76b.OHyp69.cnt_empty] at h12'
+    rw [hcntX (α * e), h.T9 hα he, h.T10 hα he, hP, hR, h.T11 hα he, Hyp69.cnt_empty] at h12'
     omega
   · rw [hdec, hP, hR]
     simp
   · exfalso
-    rw [hP, hR, CFSG.EvenSporadicStandard.Fin76b.OHyp69.cnt_empty] at hze
+    rw [hP, hR, Hyp69.cnt_empty] at hze
     omega
 
 
@@ -280,7 +273,7 @@ theorem Xi_disj_X {α : G} (hα : AlphaSpec S z t α) {u : G} (hu : u ∈ XiSet 
     u ∉ XSet S E z := by
   intro hX
   obtain ⟨m, hm, rfl⟩ := hu
-  have := CFSG.EvenSporadicStandard.Fin76b.OHyp69.X_inv (inv_mem hm) hX
+  have := Hyp69.X_inv (inv_mem hm) hX
   apply h.alpha_not_X hα
   have e : m⁻¹ * (m * α * m⁻¹) * m⁻¹⁻¹ = α := by group
   rwa [e] at this
@@ -296,12 +289,6 @@ theorem Ab_sub_Xi {α : G} (hα : AlphaSpec S z t α) : blk α {1, t} ⊆ XiSet 
   · rw [he]
     exact ⟨z, h.z_mem_M, (h.z_conj_alpha hα).symm⟩
 
-omit [Finite G] h in
-theorem disj_same {s : G} {C₁ C₂ : Set G} (hC : C₁ ∩ C₂ = ∅) : Disjoint (blk s C₁) (blk s C₂) := by
-  rw [Set.disjoint_iff_inter_eq_empty, CFSG.EvenSporadicStandard.Fin76b.OHyp69.blk_inter, hC]
-  ext u
-  simp [blk]
-
 theorem disj_a_one {α : G} (hα : AlphaSpec S z t α) {C₁ C₂ : Set G} (h1 : C₁ ⊆ E)
     (h2 : C₂ ⊆ E) : Disjoint (blk α C₁) (blk 1 C₂) := by
   have hαi : α⁻¹ = α := inv_eq_of_mul_eq_one_right hα.sq
@@ -312,7 +299,7 @@ theorem disj_a_one {α : G} (hα : AlphaSpec S z t α) {C₁ C₂ : Set G} (h1 :
 theorem X_card {α : G} (hα : AlphaSpec S z t α) : Set.ncard (XSet S E z) = 32 := by
   rw [h.X_eq hα]
   have hd : Disjoint (blk z {1, t} ∪ blk z (E2 E t)) (blk (α * z) (E4 E t)) :=
-    Disjoint.union_left (h.disj_z_r hα h.E0_sub (CFSG.EvenSporadicStandard.Fin76b.OHyp69.E4_sub (t := t) (E := E))) (h.disj_z_r hα (CFSG.EvenSporadicStandard.Fin76b.OHyp69.E2_sub (t := t) (E := E)) (CFSG.EvenSporadicStandard.Fin76b.OHyp69.E4_sub (t := t) (E := E)))
+    Disjoint.union_left (h.disj_z_r hα h.E0_sub (Hyp69.E4_sub (t := t) (E := E))) (h.disj_z_r hα (Hyp69.E2_sub (t := t) (E := E)) (Hyp69.E4_sub (t := t) (E := E)))
   rw [Set.ncard_union_eq hd (Set.toFinite _) (Set.toFinite _),
     Set.ncard_union_eq h.disj_Zb_ZE (Set.toFinite _) (Set.toFinite _)]
   have h1 : Set.ncard (blk z ({1, t} : Set G)) = 2 := by
@@ -328,7 +315,7 @@ theorem orbit_eq_X : {u : G | ∃ m ∈ normalizer ((S ⊔ E : Subgroup G) : Set
   ext u
   constructor
   · rintro ⟨m, hm, rfl⟩
-    exact ⟨(mem_normalizer_iff.1 hm z).1 (mem_sup_left h.zS), m, rfl⟩
+    exact ⟨(mem_normalizer_iff.1 hm z).1 (Subgroup.mem_sup_left h.zS), m, rfl⟩
   · intro hu
     exact h.X_orb hu
 
@@ -363,7 +350,7 @@ theorem conj_t_of_M {m : G} (hm : m ∈ normalizer ((S ⊔ E : Subgroup G) : Set
 theorem Xi_props {α : G} (hα : AlphaSpec S z t α) {u : G} (hu : u ∈ XiSet S E α) :
     u ∈ S ⊔ E ∧ u * u = 1 ∧ u ≠ 1 ∧ u ≠ t := by
   obtain ⟨m, hm, rfl⟩ := hu
-  refine ⟨(mem_normalizer_iff.1 hm α).1 (mem_sup_left hα.mem), ?_, ?_, ?_⟩
+  refine ⟨(mem_normalizer_iff.1 hm α).1 (Subgroup.mem_sup_left hα.mem), ?_, ?_, ?_⟩
   · calc m * α * m⁻¹ * (m * α * m⁻¹) = m * (α * α) * m⁻¹ := by group
       _ = 1 := by rw [hα.sq]; group
   · intro h1
@@ -392,7 +379,7 @@ theorem Xi_decomp {α : G} (hα : AlphaSpec S z t α) :
     · exact absurd (Or.inl (Or.inr h1)) hnX
     · exact Or.inl (Or.inl h1)
     · exact Or.inr ⟨hu, h1⟩
-    · exact Or.inl (Or.inr ⟨hu, by rw [CFSG.EvenSporadicStandard.Fin76b.OHyp69.blk_one]; exact h1⟩)
+    · exact Or.inl (Or.inr ⟨hu, by rw [Hyp69.blk_one]; exact h1⟩)
     · exact absurd (Or.inr h1) hnX
   · rintro ((h1 | ⟨h1, -⟩) | ⟨h1, -⟩)
     · exact h.Ab_sub_Xi hα h1
@@ -424,10 +411,10 @@ theorem alpha_orbit {α : G} (hα : AlphaSpec S z t α) {m : G}
     rcases he with rfl | rfl
     · exact he'.2.2.1 rfl
     · exact he'.2.2.2 rfl
-  have hAbEE := h.disj_a_one hα h.E0_sub (CFSG.EvenSporadicStandard.Fin76b.OHyp69.E2_sub (t := t) (E := E))
-  have hAbAE : Disjoint (blk α {1, t}) (blk α (E2 E t)) := CFSG.EvenSporadicStandard.Fin76b.OHyp69.disj_same hE0E2
+  have hAbEE := h.disj_a_one hα h.E0_sub (Hyp69.E2_sub (t := t) (E := E))
+  have hAbAE : Disjoint (blk α {1, t}) (blk α (E2 E t)) := Hyp69.disj_same hE0E2
   have hEEAE : Disjoint (blk 1 (E2 E t)) (blk α (E2 E t)) :=
-    (h.disj_a_one hα (CFSG.EvenSporadicStandard.Fin76b.OHyp69.E2_sub (t := t) (E := E)) (CFSG.EvenSporadicStandard.Fin76b.OHyp69.E2_sub (t := t) (E := E))).symm
+    (h.disj_a_one hα (Hyp69.E2_sub (t := t) (E := E)) (Hyp69.E2_sub (t := t) (E := E))).symm
   have hd2 : Disjoint (blk α {1, t}) (XiSet S E α ∩ blk 1 (E2 E t)) :=
     hAbEE.mono_right Set.inter_subset_right
   have hd3 : Disjoint ((blk α {1, t}) ∪ (XiSet S E α ∩ blk 1 (E2 E t)))
@@ -438,7 +425,7 @@ theorem alpha_orbit {α : G} (hα : AlphaSpec S z t α) {m : G}
       cnt (XiSet S E α ∩ blk 1 (E2 E t)) u + cnt (XiSet S E α ∩ blk α (E2 E t)) u := by
     intro u
     conv_lhs => rw [hdec]
-    rw [CFSG.EvenSporadicStandard.Fin76b.OHyp69.cnt_union hd3, CFSG.EvenSporadicStandard.Fin76b.OHyp69.cnt_union hd2]
+    rw [Hyp69.cnt_union hd3, Hyp69.cnt_union hd2]
   obtain ⟨e, heE, he2, he1, het, -⟩ := h.fus
   have he : e ∈ E2 E t := ⟨heE, he2, he1, het⟩
   have heEE : e ∈ blk 1 (E2 E t) := ⟨e, he, one_mul e⟩
@@ -458,7 +445,7 @@ theorem alpha_orbit {α : G} (hα : AlphaSpec S z t α) {m : G}
       exact this.1
     have h1 := CFSG.EvenSporadicStandard.Fin76b.OHyp69.Xi_reg heΞ
     rw [hcntX (α * e), hcntX α, hP, hR, h.T13 hα, h.T15 hα, h.T19 hα he, h.T11 hα he,
-      CFSG.EvenSporadicStandard.Fin76b.OHyp69.cnt_empty] at h1
+      Hyp69.cnt_empty] at h1
     omega
   · exfalso
     have heΞ : e ∈ XiSet S E α := by
@@ -466,7 +453,7 @@ theorem alpha_orbit {α : G} (hα : AlphaSpec S z t α) {m : G}
       exact this.1
     have h1 := CFSG.EvenSporadicStandard.Fin76b.OHyp69.Xi_reg heΞ
     rw [hcntX e, hcntX α, hP, hR, h.T13 hα, h.T14 hα, h.T16 hα he, h.T17 he,
-      CFSG.EvenSporadicStandard.Fin76b.OHyp69.cnt_empty] at h1
+      Hyp69.cnt_empty] at h1
     omega
   · have hmΞ : m * α * m⁻¹ ∈ XiSet S E α := ⟨m, hm, rfl⟩
     rw [hdec, hP, hR] at hmΞ

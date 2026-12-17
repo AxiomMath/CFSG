@@ -8,6 +8,9 @@ import CFSG.Walter.PSL2Facts.Odd
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -71,31 +74,6 @@ theorem liftSub_top : liftSub φ ⊤ = Y := by
 theorem liftSub_sup (K K' : Subgroup (GL (BlkIdx 1 m) (ZMod 2))) :
     liftSub φ (K ⊔ K') = liftSub φ K ⊔ liftSub φ K' := by
   simp only [liftSub, Subgroup.map_sup]
-
-private theorem caFrame_mem_centralizer_map_conj {a c : G} {K : Subgroup G} :
-    c ∈ Subgroup.centralizer ((K.map (MulAut.conj a).toMonoidHom : Subgroup G) : Set G) ↔
-      a⁻¹ * c * a ∈ Subgroup.centralizer (K : Set G) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h l hl
-    have h1 := h ((MulAut.conj a) l) (Subgroup.mem_map_of_mem _ hl)
-    rw [MulAut.conj_apply] at h1
-    calc l * (a⁻¹ * c * a) = a⁻¹ * ((a * l * a⁻¹) * c) * a := by group
-      _ = a⁻¹ * (c * (a * l * a⁻¹)) * a := by rw [h1]
-      _ = (a⁻¹ * c * a) * l := by group
-  · intro h x hx
-    obtain ⟨l, hl, rfl⟩ := Subgroup.mem_map.mp hx
-    show (MulAut.conj a) l * c = c * (MulAut.conj a) l
-    calc (MulAut.conj a) l * c = a * (l * (a⁻¹ * c * a)) * a⁻¹ := by
-          rw [MulAut.conj_apply]; group
-      _ = a * ((a⁻¹ * c * a) * l) * a⁻¹ := by rw [h l hl]
-      _ = c * (MulAut.conj a) l := by rw [MulAut.conj_apply]; group
-
-private theorem caFrame_mem_normalizer_map_conj {a c : G} {K : Subgroup G} :
-    c ∈ Subgroup.normalizer ((K.map (MulAut.conj a).toMonoidHom : Subgroup G) : Set G) ↔
-      a⁻¹ * c * a ∈ Subgroup.normalizer (K : Set G) := by
-  rw [← Subgroup.map_equiv_normalizer_eq K (MulAut.conj a), Subgroup.mem_map_equiv,
-    MulAut.conj_symm_apply]
 
 private theorem caFrame_map_conj_self {Y R : Subgroup G} {y : G}
     (hR : R ≤ Subgroup.centralizer (Y : Set G)) (hy : y ∈ Y) :
@@ -313,10 +291,10 @@ theorem centralizer_bStarG_le_normalizer (hS : CentASetting (k + 2) Y L R b t φ
   have hlstar : lStar φ = L.map (MulAut.conj y).toMonoidHom := by rw [lStar_eq_map hS, hydef]
   have hc' : y⁻¹ * c * y ∈ Subgroup.centralizer ({b} : Set G) := by
     have h1 : c ∈ Subgroup.centralizer ({y * b * y⁻¹} : Set G) := by rwa [← hbstar]
-    rwa [CFSG.Walter.centralizer_conj_eq_map y b, Subgroup.mem_map_equiv,
+    rwa [Assembly.Dichotomy.centralizer_conj_eq y b, Subgroup.mem_map_equiv,
       MulAut.conj_symm_apply] at h1
   rw [hlstar]
-  exact (caFrame_mem_normalizer_map_conj (a := y) (K := L) (c := c)).mpr (hS.nor hc')
+  exact (conj_mem_norm_iff (a := y) (K := L) (c := c)).mpr (hS.nor hc')
 
 theorem centralizer_bStarG_inf_le (hS : CentASetting (k + 2) Y L R b t φ) :
     Subgroup.centralizer ({bStarG φ} : Set G) ⊓ Subgroup.centralizer (lStar φ : Set G) ≤
@@ -331,10 +309,10 @@ theorem centralizer_bStarG_inf_le (hS : CentASetting (k + 2) Y L R b t φ) :
   have hlstar : lStar φ = L.map (MulAut.conj y).toMonoidHom := by rw [lStar_eq_map hS, hydef]
   have hc' : y⁻¹ * c * y ∈ Subgroup.centralizer ({b} : Set G) := by
     have h1 : c ∈ Subgroup.centralizer ({y * b * y⁻¹} : Set G) := by rwa [← hbstar]
-    rwa [CFSG.Walter.centralizer_conj_eq_map y b, Subgroup.mem_map_equiv,
+    rwa [Assembly.Dichotomy.centralizer_conj_eq y b, Subgroup.mem_map_equiv,
       MulAut.conj_symm_apply] at h1
   have hc'L : y⁻¹ * c * y ∈ Subgroup.centralizer (L : Set G) :=
-    (caFrame_mem_centralizer_map_conj (a := y) (K := L) (c := c)).mp (by rwa [← hlstar])
+    (conj_mem_cent_iff (a := y) (K := L) (c := c)).mp (by rwa [← hlstar])
   have hrad : y⁻¹ * c * y ∈ R ⊔ Subgroup.zpowers b :=
     hS.rad (Subgroup.mem_inf.mpr ⟨hc', hc'L⟩)
   have hcy : (MulAut.conj y).toMonoidHom (y⁻¹ * c * y) = c := by

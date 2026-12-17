@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.AS35MAxB
 public import CFSG.LargeExtraspecial.AS35HSixEightC
 public import CFSG.LargeExtraspecial.AS35HSixEightB
 public import CFSG.LargeExtraspecial.AS35MInd
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -169,7 +171,7 @@ theorem sixSevenE_hyps (hS : S.SixHyp) (h65 : S.SixFiveConcl)
   have hrr := S.mul_self_of_isConj (S.isConj_of_mem_ESet hr.1)
   have htt := S.mul_self_of_isConj (S.isConj_of_mem_ESet ht.1)
   have htx : t * (r * t) * t⁻¹ = r * t ∨ t * (r * t) * t⁻¹ = (r * t)⁻¹ :=
-    Or.inr (conj_rt_eq_inv hrr htt)
+    Or.inr (dih_right hrr htt)
   obtain ⟨-, hdim⟩ := S.fixSpace_rt hS hr ht hrM htM h3
   have hn4 := h65.four_le_width
   refine ⟨hE, fun e he => S.conj_mem_EOdd htM htx he,

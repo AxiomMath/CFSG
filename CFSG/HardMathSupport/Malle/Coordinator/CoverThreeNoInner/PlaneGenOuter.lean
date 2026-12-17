@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.Rank2GL
 public import CFSG.LieType.SeitzGeneration.OutdiagScope
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCoprimeCentral
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -24,7 +27,7 @@ theorem preimage_plane_facts (B : Subgroup (MulAut (projectiveSL 3 F))) (hBa : I
       (∀ x ∈ B.comap (conjAut 3 F), ∀ y ∈ B.comap (conjAut 3 F), x * y * x⁻¹ * y⁻¹ ∈ sc F) ∧
       ((sc F).subgroupOf (B.comap (conjAut 3 F))).index = 9 := by
   have hsc : ∀ g : GL (Fin 3) F, conjAut 3 F g = 1 ↔ g ∈ sc F := fun g => by
-    rw [ProjectivePlane.conjAut_eq_one_iff (le_refl 3), mem_sc_iff]
+    rw [GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (le_refl 3), mem_sc_iff]
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro g hg
     rw [Subgroup.mem_comap, (hsc g).2 hg]
@@ -62,19 +65,6 @@ theorem preimage_plane_facts (B : Subgroup (MulAut (projectiveSL 3 F))) (hBa : I
     norm_num
 
 omit [Finite F] in
-theorem conjAut_toGL (k : SpecialLinearGroup (Fin 3) F) :
-    conjAut 3 F (SpecialLinearGroup.toGL k) = MulAut.conj (proj 3 F k) := by
-  ext g'
-  obtain ⟨g, rfl⟩ := proj_surjective 3 F g'
-  have h : CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 F
-      (SpecialLinearGroup.toGL k) g = k * g * k⁻¹ := by
-    apply Subtype.ext
-    rw [coe_slConjugation, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-      ← map_inv SpecialLinearGroup.toGL k]
-    rfl
-  rw [conjAut_proj, h, map_mul, map_mul, map_inv, MulAut.conj_apply]
-
-omit [Finite F] in
 theorem exists_det_noncube_of_not_inner {b : MulAut (projectiveSL 3 F)}
     (hb : b ∈ linearAutGroup 3 F)
     (hnot : b ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (projectiveSL 3 F)) :
@@ -92,7 +82,7 @@ theorem exists_det_noncube_of_not_inner {b : MulAut (projectiveSL 3 F)}
   let k : SpecialLinearGroup (Fin 3) F := ⟨(x' : Matrix (Fin 3) (Fin 3) F), hdet⟩
   have hk : SpecialLinearGroup.toGL k = x' := Units.ext rfl
   refine ⟨proj 3 F k, ?_⟩
-  rw [← conjAut_toGL, hk, hb']
+  rw [← LocalAnalysis.UniquenessCase.UC22.L3Lin.conjAut_toGL_eq, hk, hb']
 
 theorem planeGen_of_conj {M : Type*} [Group M] (c : MulAut M) {B : Subgroup (MulAut M)}
     (h : PlaneGen (B.map (MulAut.conj c).toMonoidHom)) : PlaneGen B := by
@@ -156,19 +146,19 @@ theorem planeGen_of_linearAut_core (hcore : OuterHeisCoreAt F) (h3F : 3 ∣ Nat.
   by_cases habel : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x
   · have hp : Nat.Prime 3 := Nat.prime_three
     have : Fact (Nat.Prime 3) := ⟨hp⟩
-    have hζ := exists_primitiveRoot_of_dvd_card_sub_one hp h3F
+    have hζ := RankThree.PartOne.S15K.exists_isPrimitiveRoot_of_dvd hp h3F
     obtain ⟨e₁, he₁, e₂, he₂, he₂1, he₁₂⟩ := exists_independent_pair hp B hBa.2 hB9
     obtain ⟨x, rfl⟩ := mem_linearAutGroup_iff.1 (hlin he₁)
     obtain ⟨y, rfl⟩ := mem_linearAutGroup_iff.1 (hlin he₂)
     have hxA : x ∈ A := by rw [hA, Subgroup.mem_comap]; exact he₁
     have hyA : y ∈ A := by rw [hA, Subgroup.mem_comap]; exact he₂
     have hxy : x * y = y * x := habel x hxA y hyA
-    have hsc := fun c : Fˣ => (ProjectivePlane.conjAut_eq_one_iff (n := 3) (F := F) (le_refl 3)
+    have hsc := fun c : Fˣ => (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (n := 3) (F := F) (le_refl 3)
       (Matrix.GeneralLinearGroup.scalar (Fin 3) c)).2 ⟨c, rfl⟩
     obtain ⟨α, hα⟩ : ∃ α : Fˣ, x ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 3) α :=
-      (ProjectivePlane.conjAut_eq_one_iff (le_refl 3) _).1 (by rw [map_pow]; exact hBa.2 _ he₁)
+      (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (le_refl 3) _).1 (by rw [map_pow]; exact hBa.2 _ he₁)
     obtain ⟨β, hβ⟩ : ∃ β : Fˣ, y ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 3) β :=
-      (ProjectivePlane.conjAut_eq_one_iff (le_refl 3) _).1 (by rw [map_pow]; exact hBa.2 _ he₂)
+      (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le (le_refl 3) _).1 (by rw [map_pow]; exact hBa.2 _ he₂)
     have hind : ∀ a b : ℕ,
         (∃ c : Fˣ, x ^ a * y ^ b = Matrix.GeneralLinearGroup.scalar (Fin 3) c) → 3 ∣ a ∧ 3 ∣ b := by
       rintro a b ⟨c, hcab⟩

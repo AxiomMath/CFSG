@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -40,7 +42,7 @@ theorem exists_hom_units_of_notMem (hcomm : ∀ a b : E, a * b = b * a) (hE : �
         by_contra hz₁
         have := hmax H₁ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hAH₁, hz₁⟩)
         omega
-      obtain ⟨h, hh, w, hw, hhw⟩ := mem_sup_of_commute (fun a _ b _ => hcomm a b) hzH₁
+      obtain ⟨h, hh, w, hw, hhw⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a _ b _ => hcomm a b) hzH₁
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
       have hy2 : y * y = 1 := hE y
       have hyk : y ^ k = 1 ∨ y ^ k = y := by
@@ -144,7 +146,7 @@ theorem blockZ_le_commutator_sylow (hL : IsShort2 L) {T : Subgroup G} (hT : IsSy
   intro z hz
   by_contra hzA
   have hUab : ∀ a ∈ blockU L, ∀ b ∈ blockU L, a * b = b * a := (elemAb2_blockU hL).1
-  have hUL : blockU L ≤ L := (blockU_le_blockQ hL).trans (blockQ_le L)
+  have hUL : blockU L ≤ L := (Quasithin.H13.Ch4.G2Ru.blockU_le_blockQ hL).trans (Setup.Campbell.blockQ_le_self L)
   have hLN : L ≤ normalizer (blockU L : Set G) := le_normalizer_blockU L
   have hnorm : ((blockU L).subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hUL).mpr hLN

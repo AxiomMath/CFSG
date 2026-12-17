@@ -78,7 +78,7 @@ theorem le_sup_centralizer_of_sup_ne_top (hM : M11Facts) {Y : Type} [Group Y] [F
       · exact (inferInstance : (classicalInvolutionOddCore Y₁).Normal).conj_mem y hy _
       · simpa using hyx
     have hsub : IsSubnormal (T ⊓ O₁) ⊤ :=
-      isSubnormal_trans (isSubnormal_of_normal_subgroupOf inf_le_left hnormT) hT.2.1
+      IsSubnormal.trans (Quasithin.A3.subnormal_of_normal inf_le_left hnormT) hT.2.1
     have hodd : Odd (Nat.card (T ⊓ O₁ : Subgroup Y)) := by
       have h1 : Odd (Nat.card O₁) := by
         rw [hO₁, Subgroup.card_map_of_injective Y₁.subtype_injective]

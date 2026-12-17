@@ -3,9 +3,11 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264GenCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporTh7
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148KT1Gen
-public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264Quasi
 public import CFSG.GH74.GLS.C3.Layer1.Th2HYGrp
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I1416Small
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,19 +32,6 @@ theorem isSimpleGroup_quotient_of_max {Q : Type*} [Group Q] {N : Subgroup Q} [N.
         rw [← hcomap, h, QuotientGroup.map_mk'_self]
       · right
         rw [← hcomap, h, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N)] }
-
-theorem subsingleton_of_perfect_comm {H : Type*} [Group H] (hperf : commutator H = ⊤)
-    (hc : ∀ a b : H, a * b = b * a) : Subsingleton H := by
-  refine ⟨fun a b => ?_⟩
-  have hbot : commutator H = ⊥ := by
-    rw [commutator_def, eq_bot_iff, Subgroup.commutator_le]
-    intro x _ y _
-    rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-    exact hc x y
-  have ha : a ∈ commutator H := hperf ▸ Subgroup.mem_top a
-  have hb : b ∈ commutator H := hperf ▸ Subgroup.mem_top b
-  rw [hbot, Subgroup.mem_bot] at ha hb
-  rw [ha, hb]
 
 theorem perfect_dvd_168 {H : Type} [Group H] [Finite H] (hperf : commutator H = ⊤)
     (hnt : Nontrivial H) (hd : Nat.card H ∣ 168) : IsSimpleGroup H ∧ Nat.card H = 168 := by
@@ -89,17 +78,9 @@ theorem commutator_eq_top_of_le {G : Type*} [Group G] {L : Subgroup G} (h : L �
     exact L.mul_mem (L.mul_mem (L.mul_mem ha hb) (L.inv_mem ha)) (L.inv_mem hb)
   exact Subgroup.map_injective L.subtype_injective h1
 
-theorem center_eq_bot_of_simple {H : Type*} [Group H] [IsSimpleGroup H]
-    (hnab : ∃ a b : H, a * b ≠ b * a) : Subgroup.center H = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center H) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b)) a)
-
 theorem isQuasisimple_of_simple {H : Type*} [Group H] [IsSimpleGroup H]
     (hperf : commutator H = ⊤) (hnab : ∃ a b : H, a * b ≠ b * a) : CFSG.Open.IsQuasisimple H :=
-  ⟨hperf, ((QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_simple hnab)).trans
+  ⟨hperf, ((QuotientGroup.quotientMulEquivOfEq (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab)).trans
     QuotientGroup.quotientBot).isSimpleGroup⟩
 
 theorem exists_not_comm_of_perfect {H : Type*} [Group H] (hperf : commutator H = ⊤)
@@ -130,7 +111,7 @@ theorem exists_component_of_perfect_1176 {G : Type} [Group G] [Finite G] {z : G}
       rw [hZl, Subgroup.zpowers_le, Subgroup.mem_center_iff]
       intro g
       exact Subtype.ext (hzc g g.2).symm
-    have hZln : Zl.Normal := KD264Gen.zpowers_normal_of_mem_center (Subgroup.zpowers_le.1 hZlc)
+    have hZln : Zl.Normal := normal_zpowers_of_mem_center (Subgroup.zpowers_le.1 hZlc)
     have hZcard : Nat.card Zl = 7 := by
       rw [hZl, Nat.card_zpowers, Subgroup.orderOf_mk, hz]
     have hLQ := Subgroup.card_eq_card_quotient_mul_card_subgroup Zl
@@ -192,7 +173,7 @@ theorem exists_component_of_perfect_1176 {G : Type} [Group G] [Finite G] {z : G}
             _ = z⁻¹ * ((z * h * z⁻¹) * z) := by rw [e]
             _ = h := by group
         exact this ▸ hh
-    have hprod := CFSG.GH74.GLS.Th2.HY.card_sup_mul_card_inf_of_le_normalizer hzN
+    have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hzN
     have hzcard : Nat.card (Subgroup.zpowers z) = 7 := by rw [Nat.card_zpowers, hz]
     have hinf : Nat.card ↥(Subgroup.zpowers z ⊓ L) = 1 := by
       have hd : Nat.card ↥(Subgroup.zpowers z ⊓ L) ∣ 7 := by
@@ -220,42 +201,13 @@ theorem exists_component_of_perfect_1176 {G : Type} [Group G] [Finite G] {z : G}
       rw [← hMeq]; exact sup_le hzN Subgroup.le_normalizer
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer hLC).2 hCN
 
-theorem map_conj_centralizer {T : Type*} [Group T] (g z : T) :
-    (Subgroup.centralizer ({z} : Set T)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * z * g⁻¹} : Set T) := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    calc g * y * g⁻¹ * (g * z * g⁻¹) = g * (y * z) * g⁻¹ := by group
-      _ = g * (z * y) * g⁻¹ := by rw [hy]
-      _ = g * z * g⁻¹ * (g * y * g⁻¹) := by group
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by group⟩
-    calc g⁻¹ * x * g * z = g⁻¹ * (x * (g * z * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * z * g⁻¹) * x) * g := by rw [hx]
-      _ = z * (g⁻¹ * x * g) := by group
-
-theorem centralizer_zpowers_eq {T : Type*} [Group T] (w : T) :
-    Subgroup.centralizer ((Subgroup.zpowers w : Subgroup T) : Set T) =
-      Subgroup.centralizer ({w} : Set T) := by
-  apply le_antisymm
-  · exact Subgroup.centralizer_le (Set.singleton_subset_iff.2 (Subgroup.mem_zpowers w))
-  · intro x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    have hc : Commute x w := Subgroup.mem_centralizer_singleton_iff.1 hx
-    exact ((hc.zpow_right k).eq).symm
-
 theorem kd264RowData_of_sq {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.Prime)
     (hfac : (Nat.card T).factorization p = 2) {z : T} (hz : orderOf z = p) {J : Subgroup T}
     (hJ : GLAPComponent p (Subgroup.centralizer ({z} : Set T)) J) : KD264RowData p T := by
   classical
   have : Fact p.Prime := ⟨hp⟩
   intro A hA _ k hk1 hk2 hpk
-  obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hA).exists_card_eq
+  obtain ⟨n, hn⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA).exists_card_eq
   have hdvd : p ^ n ∣ Nat.card T := hn ▸ Subgroup.card_subgroup_dvd_card A
   have hn2 : n ≤ 2 := by
     rw [← hfac]
@@ -279,7 +231,7 @@ theorem kd264RowData_of_sq {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.Pri
   · rw [Nat.card_zpowers, show g * z * g⁻¹ = MulAut.conj g z from rfl, MulEquiv.orderOf_eq, hz,
       pow_one]
   · refine ⟨J.map (MulAut.conj g).toMonoidHom, ?_⟩
-    rw [centralizer_zpowers_eq, ← map_conj_centralizer]
+    rw [centralizer_zpowers_om, ← map_conj_cen]
     exact CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp (MulAut.conj g) hJ
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Seven

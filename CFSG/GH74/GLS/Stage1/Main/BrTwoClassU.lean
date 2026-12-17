@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2InnerAction
 public import CFSG.GH74.GLS.Stage1.Main.BrRankE16
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -32,7 +33,7 @@ theorem relIndex_le_two_of_involution [Finite Γ] {L : Subgroup Γ} {w : Γ} (hw
       rw [← hmul]
       exact x.2
     obtain ⟨l, hl, a, ha, hla⟩ := Set.mem_mul.1 hx
-    rcases eq_one_or_eq_of_mem_zpowers_sq hw2 ha with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw2 ha with h | h
     · refine ⟨false, ?_⟩
       show (1 : ↥(L ⊔ zpowers w) ⧸ _) = QuotientGroup.mk x
       rw [eq_comm, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]

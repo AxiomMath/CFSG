@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OddCoreQ8
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2PocketLift
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesOmegaConj
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

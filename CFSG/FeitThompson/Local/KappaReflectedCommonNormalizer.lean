@@ -11,6 +11,7 @@ import CFSG.FeitThompson.Local.FrattiniCommutingProductPrimePower
 import CFSG.FeitThompson.Local.ThreePrimeComplementDecomposition
 import CFSG.FeitThompson.Local.NormalBetaSylowControlsFittingPrimes
 import CFSG.FeitThompson.OddOrder.MaximalOvergroupExistence
+import CFSG.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson.Prep03
 
@@ -37,7 +38,7 @@ theorem IsDirect.natCard_sup (h : IsDirect X Y W) :
 theorem IsDirect.relIndex_right (h : IsDirect X Y W) [Finite G] :
     W.relIndex (Y ⊔ W) = Nat.card ↥Y :=
   Nat.eq_of_mul_eq_mul_left Nat.card_pos
-    ((natCard_mul_relIndex_of_le le_sup_right).trans (h.natCard_sup.trans (mul_comm _ _)))
+    ((natCard_mul_relIndex le_sup_right).trans (h.natCard_sup.trans (mul_comm _ _)))
 
 theorem IsDirect.le_normalizer_right (h : IsDirect X Y W) :
     Y ⊔ W ≤ Subgroup.normalizer (W : Set G) :=

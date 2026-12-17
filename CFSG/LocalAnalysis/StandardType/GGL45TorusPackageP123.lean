@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGL45TorusHDefs
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -10,13 +11,6 @@ open CFSG CFSG.Assembly
 
 variable {p : ℕ} {K : Type*} [Group K] {R : Type} [Group R] {I : Set (MulAut R)}
   {θ : K ⧸ Subgroup.center K ≃* R} {ψ : MulAut K} {E : Subgroup (MulAut K)}
-
-private theorem ggL45_zpow_congr {M : Type*} [Group M] {x : M} {n : ℕ} (hx : x ^ n = 1)
-    {a b : ℤ} (hab : a ≡ b [ZMOD (n : ℤ)]) : x ^ a = x ^ b := by
-  rw [zpow_eq_zpow_iff_modEq]
-  have hd : (orderOf x : ℤ) ∣ (n : ℤ) := by
-    exact_mod_cast orderOf_dvd_of_pow_eq_one hx
-  exact Int.modEq_of_dvd (hd.trans hab.dvd)
 
 private theorem ggL45_c_mul_c'_modEq {s : ℕ} (hs : 2 ≤ s) {c : ℤ} {k : ℕ}
     (hc : c ≡ 1 + (p : ℤ) ^ (s - 1) * k [ZMOD (p : ℤ) ^ s]) :
@@ -56,7 +50,7 @@ private theorem ggL45_psi_inv_zpow {s : ℕ} (hs : 2 ≤ s) {c : ℤ} {k : ℕ} 
   have hψeq : ψ (h ^ (1 - (p : ℤ) ^ (s - 1) * k)) = h := by
     rw [map_zpow, hψh, ← zpow_mul]
     have hcongr : h ^ (c * (1 - (p : ℤ) ^ (s - 1) * k)) = h ^ (1 : ℤ) :=
-      ggL45_zpow_congr hps hcc'
+      zpow_eq_zpow_of_modEq hps hcc'
     rw [hcongr, zpow_one]
   rw [MulAut.inv_def, MulEquiv.symm_apply_eq]
   exact hψeq.symm
@@ -126,7 +120,7 @@ theorem ggL45TorusP1_of_H (hK : commutator K = ⊤) {s : ℕ} {c : ℤ} {k : ℕ
     have hpow : (ggInducedAut θ α) ^ c =
         (ggInducedAut θ α) ^ (1 + p ^ (s - 1) * k) := by
       simpa only [zpow_natCast] using
-        ggL45_zpow_congr (x := ggInducedAut θ α) hps hcp
+        zpow_eq_zpow_of_modEq (x := ggInducedAut θ α) hps hcp
     have himg : ggInducedAut θ (ψ * α * ψ⁻¹) =
         ggInducedAut θ (α ^ (1 + p ^ (s - 1) * k)) := by
       rw [map_mul, map_mul, map_inv, map_pow, hconj]

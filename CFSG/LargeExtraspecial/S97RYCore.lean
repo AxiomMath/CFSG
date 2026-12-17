@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S97RYBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -81,7 +82,7 @@ theorem card_of_idx {K : Subgroup M} {L : List ℕ} (hnd : L.Nodup) (h0 : 0 ∉ 
     have := eltG_inj_base hn hgen hF (hbd i hi) (Nat.two_pow_pos _)
       (hi1.trans (eltG_zero _).symm)
     rwa [this] at hi
-  rw [card_eq_length_of_mem_iff hl fun x => by rw [hmem, List.mem_cons, List.mem_map]]
+  rw [card_of_list hl fun x => by rw [hmem, List.mem_cons, List.mem_map]]
   simp
 
 end

@@ -20,7 +20,7 @@ theorem i267At_of_facts (hgen : S267FactGen) (hp3 : S267FactP3) (hcls : S267Fact
   classical
   intro hp hp2 q hq hq2 hqp X K B hX hK hChev hBel hBX hm2 hB4 hBC
   have : Fact p.Prime := ⟨hp⟩
-  have hKX : K ≤ X := hK ▸ P65.glaPLayer_le_self X
+  have hKX : K ≤ X := hK ▸ glaPLayer_le_self_S4S X
   have hXK : X ≤ Subgroup.normalizer (K : Set G) := by
     have := P65.le_normalizer_glaPLayer (p := p) (X := X) (B := X) Subgroup.le_normalizer
     rwa [hK] at this
@@ -44,9 +44,9 @@ theorem i267At_of_facts (hgen : S267FactGen) (hp3 : S267FactP3) (hcls : S267Fact
   set B₀ : Subgroup ↥H := B.subgroupOf H with hB₀
   set Bb : Subgroup (↥H ⧸ N₀) := B₀.map π with hBb
   have hSn : S.Normal := hK₀n.map π (QuotientGroup.mk'_surjective N₀)
-  have hB₀el : IsElemAbelian p B₀ := isElemAbelian_subgroupOf hBel H
+  have hB₀el : IsElemAbelian p B₀ := IsElemAbelian.subgroupOf hBel H
   have hBbel : IsElemAbelian p Bb := CFSG.SectionRank.isElemAbelian_map hB₀el π
-  have hB₀p : IsPGroup p B₀ := isPGroup_of_isElemAbelian hB₀el
+  have hB₀p : IsPGroup p B₀ := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB₀el
   have hcB₀ : Nat.card B₀ = Nat.card B := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBH).toEquiv
   have hcBb : Nat.card Bb = Nat.card B := by
     rw [hBb, card_map_of_isPGroup hp π hker hB₀p, hcB₀]
@@ -147,11 +147,11 @@ theorem i267At_of_facts (hgen : S267FactGen) (hp3 : S267FactP3) (hcls : S267Fact
             refine (S11.twoLocalRank_mono hq hKX).trans (hle.trans ?_)
             obtain ⟨E, hEB, hEel, hEc⟩ := CFSG.SectionRank.exists_pRank hp.one_lt B
             have hEH : E ≤ H := hEB.trans hBH
-            have hE₀ : IsElemAbelian p (E.subgroupOf H) := isElemAbelian_subgroupOf hEel H
+            have hE₀ : IsElemAbelian p (E.subgroupOf H) := IsElemAbelian.subgroupOf hEel H
             have hE₀B : E.subgroupOf H ≤ B₀ := fun x hx => hEB hx
             refine CFSG.SectionRank.le_pRank hp.one_lt (Subgroup.map_mono hE₀B)
               (CFSG.SectionRank.isElemAbelian_map hE₀ π) ?_
-            rw [card_map_of_isPGroup hp π hker (isPGroup_of_isElemAbelian hE₀),
+            rw [card_map_of_isPGroup hp π hker (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE₀),
               Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEH).toEquiv, hEc]
         by_cases hcl : catalogIs (PSimple p S) (onLie S267ClassicalIdx)
         · exact hcls p q hp hp2 hq hq2 hqp _ hKΩ S Bb hSn hSq hSp hChevS hcl hBbel hSB hH2 hB4' hBC'

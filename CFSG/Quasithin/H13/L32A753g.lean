@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A753f
 public import CFSG.Quasithin.H13.L32A753b
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -33,20 +34,12 @@ theorem mul_inv_mem_of_not_mem
   rw [← e]
   exact hwK
 
-theorem relIndex_ne_zero_of_finite (H J : Subgroup V) : H.relIndex J ≠ 0 :=
-  Subgroup.FiniteIndex.index_ne_zero (H := H.subgroupOf J)
-
 theorem relIndex_le_index {J C₀ D : Subgroup V} (hD : D ⊓ J ≤ C₀) : C₀.relIndex J ≤ D.index := by
   have h1 : C₀.relIndex J ≤ (D ⊓ J).relIndex J :=
-    Subgroup.relIndex_le_of_le_left hD (relIndex_ne_zero_of_finite _ _)
+    Subgroup.relIndex_le_of_le_left hD (l3t_relIndex_ne_zero _ _)
   rw [Subgroup.inf_relIndex_right] at h1
   rw [← Subgroup.relIndex_top_right]
-  exact h1.trans (Subgroup.relIndex_le_of_le_right le_top (relIndex_ne_zero_of_finite _ _))
-
-omit [Finite V] in
-theorem mem_fixV_zpowers_of {c : MulAut V} {v : V} (h : c v = v) :
-    v ∈ fixV (Subgroup.zpowers c) :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply.2 h
+  exact h1.trans (Subgroup.relIndex_le_of_le_right le_top (l3t_relIndex_ne_zero _ _))
 
 theorem stab_of_offender
     (hKX : K ≤ X) (hXN : X ≤ Subgroup.normalizer (K : Set (MulAut V)))
@@ -153,7 +146,7 @@ theorem stab_of_offender
     intro j hj
     have hja : a (j * a j) = j * a j := by
       rw [map_mul, ← MulAut.mul_apply, ha2, MulAut.one_apply, mul_comm]
-    have hbj : b (j * a j) = j * a j := hfixeq (mem_fixV_zpowers_of hja) b hbA
+    have hbj : b (j * a j) = j * a j := hfixeq (LocalAnalysis.UniquenessCase.PartTwo.TwelveNineteen.mem_fixV_zpowers_of hja) b hbA
     rw [map_mul] at hbj
     rw [← hinf]
     refine ⟨J.mul_mem ((hKJ hbK j).2 hj) (J.inv_mem hj), ?_⟩
@@ -167,14 +160,6 @@ theorem stab_of_offender
     exact J'.mul_mem haj (J'.inv_mem (hKJ' b hbK _ haj))
   exact hb1 (congrArg Subtype.val
     (secHom_injective hKJ hKC₀ (isSimpleGroup_of_b42 hP) hnt (h1.trans (map_one _).symm)))
-
-omit [Finite V] in
-theorem le_stabSub_of_inv {K : Subgroup (MulAut V)} {J : Subgroup V}
-    (h : ∀ k ∈ K, ∀ v ∈ J, k v ∈ J) : K ≤ stabSub J := by
-  intro k hk v
-  refine ⟨fun hv => ?_, h k hk v⟩
-  have := h k⁻¹ (K.inv_mem hk) _ hv
-  simpa using this
 
 omit [Finite V] in
 theorem card_sec_eq (J C : Subgroup V) : Nat.card (Sec J C) = C.relIndex J := rfl
@@ -215,11 +200,11 @@ theorem structure_fixV
     by_contra h
     push Not at h
     exact absurd (trivial_of_le hP h) (not_le_of_gt hC₀J₁)
-  have hKJ₁ := le_stabSub_of_inv hJ₁inv
+  have hKJ₁ := RonanD34.leStab_of_inv hJ₁inv
   have hc₁ : Nat.card (Sec J₁ C₀) ≤ 2 ^ 12 := by
     rw [card_sec_eq]
     rw [← Subgroup.relIndex_top_right C₀] at h12
-    exact (Subgroup.relIndex_le_of_le_right le_top (relIndex_ne_zero_of_finite _ _)).trans h12
+    exact (Subgroup.relIndex_le_of_le_right le_top (l3t_relIndex_ne_zero _ _)).trans h12
   obtain ⟨h64₁, hnat₁⟩ := natural_of_sec hV hKJ₁ hKC₀ hC₀J₁.le hP hnt₁ hirr₁ hc₁
   by_cases hJ₁top : J₁ = ⊤
   · subst hJ₁top
@@ -240,7 +225,7 @@ theorem structure_fixV
       (Subgroup.closure_le _).2 (by rintro _ ⟨k, hk, v, rfl⟩; exact h k hk v (Subgroup.mem_top v))
     rw [hcomm] at hle
     exact absurd (top_le_iff.1 hle) (ne_of_lt hJ₂top)
-  have hKJ₂ := le_stabSub_of_inv hJ₂inv
+  have hKJ₂ := RonanD34.leStab_of_inv hJ₂inv
   have hC₀J₂ : C₀ ≤ J₂ := hC₀J₁.le.trans hJ₁J₂
   have hidx : C₀.index = J₂.index * (C₀.relIndex J₁ * J₁.relIndex J₂) := by
     rw [Subgroup.relIndex_mul_relIndex _ _ _ hC₀J₁.le hJ₁J₂, mul_comm,
@@ -251,8 +236,8 @@ theorem structure_fixV
     rw [hidx]
     exact Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero (by
       rw [Subgroup.relIndex_mul_relIndex _ _ _ hC₀J₁.le hJ₁J₂]
-      exact relIndex_ne_zero_of_finite _ _))
-  obtain ⟨h64₂, hnat₂⟩ := natural_of_sec hV (le_stabSub_of_inv fun _ _ _ _ => Subgroup.mem_top _)
+      exact l3t_relIndex_ne_zero _ _))
+  obtain ⟨h64₂, hnat₂⟩ := natural_of_sec hV (RonanD34.leStab_of_inv fun _ _ _ _ => Subgroup.mem_top _)
     hKJ₂ le_top hP hnt₂ hirr₂ hc₂
   have h1 : J₁.relIndex J₂ = 1 := by
     have e1 := h64₁
@@ -260,7 +245,7 @@ theorem structure_fixV
     rw [card_sec_eq] at e1 e2
     rw [Subgroup.relIndex_top_right] at e2
     rw [e2, e1] at hidx
-    have hpos : 0 < J₁.relIndex J₂ := Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite _ _)
+    have hpos : 0 < J₁.relIndex J₂ := Nat.pos_of_ne_zero (l3t_relIndex_ne_zero _ _)
     have : 2 ^ 6 * (2 ^ 6 * J₁.relIndex J₂) ≤ 2 ^ 12 := hidx ▸ h12
     norm_num at this
     omega

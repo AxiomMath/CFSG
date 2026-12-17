@@ -37,7 +37,7 @@ private theorem rckMapConj_le_of_map_eq {U X : Type} [Group U] [Group X] {ψ : U
   obtain ⟨jb, hjb, zb, hzb, rfl⟩ := hdec b hb
   have hcomm : ∀ x ∈ J', ∀ y ∈ ψ.ker, x * y = y * x :=
     fun x _ y hy => Subgroup.mem_center_iff.mp (hker hy) x
-  rw [CFSG.GroupTheory.commutatorElement_mul_of_commute (A := J') (B := ψ.ker)
+  rw [commutatorElement_mul_ch615 (M := J') (N := ψ.ker)
     hcomm hja hjb hza hzb]
   have hz : ⁅za, zb⁆ = 1 := by
     rw [commutatorElement_eq_one_iff_mul_comm]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S12InspFamER3a
 public import CFSG.LargeExtraspecial.S12InspFamEF3
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -147,7 +148,7 @@ theorem normal_two_eq_bot (hf : IsF3Form f) (hm : 4 ≤ m) (hiso : HIso f) (N : 
         exact absurd hw'b' (by decide)
       · rw [h, LinearMap.BilinForm.neg_right] at hub'
         apply hu
-        linear_combination -hub' - f u w' * F3.three_eq_zero
+        linear_combination -hub' - f u w' * three_eq_zero
     ·
       have h3 := h3el _ hc₁ (Subtype.ext (by
         rw [Subgroup.coe_pow, hc₁GL, OneMemClass.coe_one]

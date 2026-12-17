@@ -7,8 +7,8 @@ public import CFSG.Certificates.Kernel.Misc.HexFlatSound
 public import CFSG.Certificates.Kernel.Spor.SiftRSound
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Misc.ArrBind
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -72,7 +72,7 @@ theorem mclSift_of {x : Array ℕ} {G : ℕ} (hx : Pk 275 9 x G) (h : siftM G = 
 theorem mclInD_of {x : Array ℕ} {X u : ℕ} (hx : Pk 275 9 x X) (hu : u < 81)
     (h : Nat.beq X (DP u) = true) : mclInD x = true := by
   unfold mclInD
-  exact any_range_of u hu (by rw [eqA_pk kW hx (pDP u hu)]; exact h)
+  exact CFSG.any_range_of u hu (by rw [eqA_pk kW hx (pDP u hu)]; exact h)
 
 theorem mcl_z : mclZCheck = true := by
   unfold mclZCheck
@@ -148,9 +148,9 @@ theorem mcl_line : mclLineCheck = true := by
     have hk' := Nat.blt_eq.mp hk
     have hq : Pk 275 9 mcl3QCert.pts[(LW j - 81) / 24]! (EQ.T ((LW j - 81) / 24)) :=
       ⟨hT _ hk', CFSG.KS.Raw.Orb.allN_iff.1 EQ.perm _ hk'⟩
-    refine any_range_of ((LW j - 81) / 24) (by rw [hN]; exact hk') ?_
+    refine CFSG.any_range_of ((LW j - 81) / 24) (by rw [hN]; exact hk') ?_
     rw [Bool.and_eq_true, Bool.and_eq_true]
-    refine ⟨⟨any_range_of ((LW j - 81) % 24) (Nat.mod_lt _ (by norm_num)) ?_, ?_⟩,
+    refine ⟨⟨CFSG.any_range_of ((LW j - 81) % 24) (Nat.mod_lt _ (by norm_num)) ?_, ?_⟩,
       mclSift_of hq hs⟩
     · rw [eqA_pk kW (pk_cjN hq hL) (pMH (by omega))]
       exact hc

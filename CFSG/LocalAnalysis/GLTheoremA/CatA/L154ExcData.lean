@@ -41,6 +41,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporHe7
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonTriLHolds
 public import Certificates.Data.TabCo1ThreeE
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonSubcomp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -154,7 +155,7 @@ theorem excUntw_induces_pow_eq_one {p : ℕ} {Ω : Type} [Group Ω] {S : Subgrou
     (hx : x ∈ Subgroup.normalizer (S : Set Ω)) (hxp : x ^ p = 1) {R : Type} [Group R]
     (θ : PSimple p S ≃* R) {φ : MulAut R} (h : LargeEvenInduces θ (indRel p S x) φ) :
     φ ^ p = 1 := by
-  rw [(MI.induces_indRel_iff hx θ).1 h, ← map_pow, l154_indAut_pow_eq_one hx hxp, map_one]
+  rw [(MI.induces_indRel_iff hx θ).1 h, ← map_pow, FP.indAut_pow_eq_one hx hxp, map_one]
 
 theorem excUntw_chev_transport {τ : Tag} {K : Type} [Field K] {Q : LargeEvenRawCont}
     (h : Q (LargeEvenCenterQuot (LargeEvenChevH τ.cartan K false))
@@ -380,13 +381,13 @@ theorem excUntw_tag_of_hasLabel (hR : GGLabelRigidInput) {X : Type} [Group X] (h
     (hK : Y10F.HasLabel X (· = labK)) :
     labK.tag = .G2 ∨ labK.tag = .F4 ∨ labK.tag = .E6 ∨ labK.tag = .E7 ∨ labK.tag = .E8 := by
   have hcen : Subgroup.center X = ⊥ :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.center_eq_bot_of_isSimpleGroup_of_noncomm hs hnab
+    sd_center_eq_bot_of_simple hs hnab
   have hperf : commutator X = ⊤ := (K144I.openQuasisimple_of_simple hs hnab).1
   obtain ⟨i, hi, ⟨e⟩⟩ := hQ
   obtain ⟨t, f, ht, hm⟩ := excUntw_exists_lieModel
     ⟨i, hi, ⟨(CanonInn.quotCenterEquivOfBot hcen).trans e⟩⟩
   have hmark := Canonical.largeEvenMarking_of_lieModel_centerQuot hperf hm
-  obtain ⟨lab, ⟨hlt, -, -, -⟩, hlab⟩ := K144I.exists_label_of_hasLabel hmark
+  obtain ⟨lab, ⟨hlt, -, -, -⟩, hlab⟩ := K1419.exists_label_of_marking_aux hmark
   have hE := excUntw_tag_of_markTag ht hlt
   obtain ⟨hlam, -, hGlab⟩ := Y10GInnLin.ggHasLabel_of_hasLabel hlab
   obtain ⟨hlamK, -, hGlabK⟩ := Y10GInnLin.ggHasLabel_of_hasLabel hK

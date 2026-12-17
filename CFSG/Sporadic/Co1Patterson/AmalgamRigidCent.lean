@@ -3,13 +3,15 @@ module
 public import CFSG.Sporadic.Co1Patterson.AmalgamNative
 public import CFSG.Sporadic.Co1Patterson.AmalgamRigidInputs
 public import CFSG.Sporadic.Co1Patterson.TwistNativeCore
-public import Certificates.Certificate21158
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusBorelModel
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheck
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.Monster.GMS.F1Basic
 public import CFSG.Monster.GMS.NotConj
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.Co1P.C21158
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -26,18 +28,6 @@ open CFSG.Blueprint (NativeSporadic.Co1)
 local notation "C[" x "]" => Subgroup.centralizer ({x} : Set _)
 
 
-theorem qae_check : qaeOK = true := Certificates.certificate21158.1
-
-theorem edge_elem_check : edgeElemOK = true := Certificates.certificate21158.2.1
-
-theorem stab_check : stabOK = true := Certificates.certificate21158.2.2.1
-
-theorem perp_check : perpOK = true := Certificates.certificate21158.2.2.2
-
-theorem edgeRigidCheck_parts : qaeOK = true ∧ edgeElemOK = true ∧ stabOK = true ∧
-    perpOK = true :=
-  ⟨qae_check, edge_elem_check, stab_check, perp_check⟩
-
 theorem edgeElemOK_parts :
     (1 ≤ y0Idx ∧ y0Idx ≤ 190) ∧
     Native.mul (Native.mul (gEl (gensKe.getD 4 0)) pRows) (gElInv (gensKe.getD 4 0)) =
@@ -49,7 +39,7 @@ theorem edgeElemOK_parts :
     (∀ c ∈ uBasis, colsApply eCols c = c) ∧
     (∀ c ∈ uBasis, Native.mul (yprodRow c) (repRows 1) = Native.mul (repRows 1) (yprodRow c)) ∧
     colsApply eCols 1 = 8 ∧ colsApply eCols 16 = 192 := by
-  have h := edgeRigidCheck_parts.2.1
+  have h := CertificateChecks.KernelCo1P.c21158.2.1
   unfold edgeElemOK at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩ := h
@@ -154,7 +144,7 @@ theorem eq_one_or_phi_eC {f : L₀}
     simp only [Bool.and_eq_true, List.all_eq_true, beq_iff_eq]
     exact ⟨⟨⟨fun c hc => ⟨hpol 1 c _ c hy₁ (hf c hc), hpol 16 c _ c hy₂ (hf c hc)⟩,
       hq 1 _ hy₁⟩, hq 16 _ hy₂⟩, hpol 1 16 _ _ hy₁ hy₂⟩
-  have hstab := edgeRigidCheck_parts.2.2.1
+  have hstab := CertificateChecks.KernelCo1P.c21158.2.2.1
   unfold stabOK at hstab
   simp only [List.all_eq_true, List.mem_range] at hstab
   have h := hstab (enc (F (bv 1))) (enc_lt _) (enc (F (bv 16))) (enc_lt _)
@@ -163,9 +153,9 @@ theorem eq_one_or_phi_eC {f : L₀}
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · left
     have hF : (F : (Fin 8 → ZMod 2) →ₗ[ZMod 2] (Fin 8 → ZMod 2)) = LinearMap.id :=
-      linearMap_ext_uBasis (by rw [LinearEquiv.coe_coe, hy₁, h1]; rfl)
-        (by rw [LinearEquiv.coe_coe, hy₂, h2]; rfl) (fun c hc => by
-          rw [LinearEquiv.coe_coe, hf c hc]; rfl)
+      linearMap_ext_uBasis (by rw [LinearEquiv.coe_toLinearMap, hy₁, h1]; rfl)
+        (by rw [LinearEquiv.coe_toLinearMap, hy₂, h2]; rfl) (fun c hc => by
+          rw [LinearEquiv.coe_toLinearMap, hf c hc]; rfl)
     apply Subtype.ext
     apply LinearEquiv.ext
     intro x
@@ -176,9 +166,9 @@ theorem eq_one_or_phi_eC {f : L₀}
           (Fin 8 → ZMod 2) →ₗ[ZMod 2] (Fin 8 → ZMod 2)) := by
       obtain ⟨-, -, -, -, -, -, -, hfix, -, h8, h192⟩ := edgeElemOK_parts
       refine linearMap_ext_uBasis ?_ ?_ fun c hc => ?_
-      · rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, hy₁, h1, phi_eC_bv, h8]
-      · rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, hy₂, h2, phi_eC_bv, h192]
-      · rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, hf c hc, phi_eC_bv, hfix c hc]
+      · rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, hy₁, h1, phi_eC_bv, h8]
+      · rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, hy₂, h2, phi_eC_bv, h192]
+      · rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, hf c hc, phi_eC_bv, hfix c hc]
     apply Subtype.ext
     apply LinearEquiv.ext
     intro x
@@ -190,7 +180,7 @@ theorem eq_or_eq_mul_z_of_vec {u v : centralizer ({aNC} : Set NativeSporadic.Co1
   have hw : typeSystemC.φ (v⁻¹ * u) = 1 := by rw [map_mul, map_inv, hu, hv, inv_one, one_mul]
   have h0 : typeSystemC.vec (v⁻¹ * u) = 0 := by
     rw [typeSystemC.vec_mul _ _ (by rw [map_inv, hv, inv_one]) hu, typeSystemC.vec_inv hv, h]
-    exact vec_add_self _
+    exact inv_add_self_fin _
   rcases (typeSystemC.vec_eq_zero _ hw).1 h0 with h1 | h1
   · exact Or.inl (inv_mul_eq_one.1 h1).symm
   · right
@@ -258,7 +248,7 @@ theorem conj_T₃_of_vec {s : centralizer ({aNC} : Set NativeSporadic.Co1)}
 
 theorem perp_cases {v : ℕ} (hv : v < 256) (h : ∀ c ∈ uBasis, bNat v c = false) :
     v = 0 ∨ v = 9 ∨ v = 208 ∨ v = 217 := by
-  have hp := edgeRigidCheck_parts.2.2.2
+  have hp := CertificateChecks.KernelCo1P.c21158.2.2.2
   unfold perpOK at hp
   rw [List.all_eq_true] at hp
   have h1 := hp v (List.mem_range.2 hv)

@@ -205,9 +205,6 @@ theorem card_edgeLetters_ge (e : Fin 3) :
   rw [← edgeLetters_image, ← map_letterSub_conj hx hy, card_map_conj]
   exact Certificates.certificate517532.2.2.2.1
 
-theorem card_mLetters : Nat.card (ae6LetterSub ↑ae6MLetters) = 12288 :=
-  Certificates.certificate517532.2.1
-
 end Orders
 
 section Stab
@@ -283,12 +280,6 @@ theorem tri_TM_edges (k l : Fin 3) (hkl : k ≠ l) :
     exact edge_eq 2
   · exact absurd rfl hkl
 
-theorem M_le_V (k : Fin 3) : ae6ModelM ≤ ae6ModelV k := by
-  fin_cases k
-  · exact inf_le_left.trans inf_le_left
-  · exact inf_le_left.trans inf_le_right
-  · exact inf_le_right
-
 theorem mLetters_le_M : ae6LetterSub ↑ae6MLetters ≤ ae6ModelM := by
   have h : ∀ k : Fin 3, ae6MLetters ⊆ ae6VertexLetters k := by decide
   refine le_inf (le_inf ?_ ?_) ?_ <;> rw [ae6ModelV_eq] <;>
@@ -303,11 +294,11 @@ theorem card_M : Nat.card ae6ModelM = 12288 := by
   have h1 := Subgroup.card_le_of_le (M_le_edge_stab 0)
   have h2 := card_edge_inf_stab_le 0
   have h3 := Subgroup.card_le_of_le mLetters_le_M
-  rw [card_mLetters] at h3
+  rw [CertificateChecks.KernelAE6Tri.card_ae6M] at h3
   omega
 
 theorem tri_TM_M : ae6ModelM = ae6LetterSub ↑ae6MLetters :=
-  (Subgroup.eq_of_le_of_card_ge mLetters_le_M (by rw [card_M, card_mLetters])).symm
+  (Subgroup.eq_of_le_of_card_ge mLetters_le_M (by rw [card_M, CertificateChecks.KernelAE6Tri.card_ae6M])).symm
 
 theorem M_eq_edge_stab (e : Fin 3) :
     ae6ModelM = ae6LetterSub ↑(ae6EdgeLetters (triEK e) (triEL2 e)) ⊓ stabB (triEM e) :=
@@ -380,10 +371,6 @@ theorem tri_TD_gen (k : Fin 3) : Subgroup.closure (Set.range fun i : ↥(ae6Vert
   change ae6Word (ae6Delta k (ae6VertexSwap k i)) = conjAut hx hy (ae6Word (ae6Delta 0 i))
   rw [conjAut_word, delta_swap k i i.2]
 
-theorem tri_TD_K0 (k : Fin 3) (s : Fin 3) :
-    ae6Word (ae6DeltaW k (ae6KWord s)) ∈ conjSub (ae6Word (ae6TriMemC k)) ae6ModelK :=
-  Certificates.certificate517532.2.2.2.2.2.2.2.2.2.2.1 k s
-
 end TD
 
 section TQ
@@ -393,13 +380,6 @@ theorem tri_TQ_norm (x : Fin 4) : ∀ w ∈ ae6TriQWords x, (∀ i ∈ w, i ∈ 
   have hl : ∀ x : Fin 4, ∀ w ∈ ae6TriQWords x, ∀ i ∈ w, i ∈ ae6MLetters := by decide +kernel
   intro w hw
   exact ⟨hl x w hw, Certificates.certificate517532.2.2.2.2.2.2.2.2.2.2.2.1 x w hw⟩
-
-theorem tri_TQ_dist (x y : Fin 4) (hxy : x ≠ y) : ae6TriQ x ≠ ae6TriQ y :=
-  Certificates.certificate517532.2.2.2.2.2.2.2.2.2.2.2.2.1 x y hxy
-
-theorem tri_TQ_delta (k : Fin 3) (x : Fin 4) :
-    ∀ w ∈ ae6TriQWords x, ae6Word (ae6DeltaW k w) ∈ ae6TriQ (ae6DeltaQ k x) :=
-  Certificates.certificate517532.2.2.2.2.2.2.2.2.2.2.2.2.2.1 k x
 
 end TQ
 

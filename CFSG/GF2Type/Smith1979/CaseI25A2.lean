@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1979.CaseIClosure
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -71,7 +72,7 @@ theorem mem_pointRadical_of_commute (hQ : Q.polarBilin.Nondegenerate) {a : W} (h
 theorem eichler_ne_one_of_mem_singPerp (hQ : Q.polarBilin.Nondegenerate) {a : W} (ha0 : a ≠ 0)
     (ha : Q a = 0) {α : W} (hα : α ∈ singPerp Q a) : eichler Q a α ≠ 1 := by
   intro h
-  rcases mem_span_cl_iff.mp ((eichler_eq_one_iff hQ ha0 ha hα.1).mp h) with h0 | h0
+  rcases mem_span_singleton_iff.mp ((eichler_eq_one_iff hQ ha0 ha hα.1).mp h) with h0 | h0
   · exact hα.2.2.1 h0
   · exact hα.2.2.2 h0
 

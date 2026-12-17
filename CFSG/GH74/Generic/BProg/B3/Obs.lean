@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.Stage1Split
 public import CFSG.GH74.GLS.C3.Layer1.Th2BalGlobal
 public import CFSG.LocalAnalysis.ComponentClassification.PrimeComponentMinimalPerfectLift
 public import CFSG.GH74.GLS.C3.Layer1.BackBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -161,7 +162,7 @@ theorem exists_obs32_of_isElementaryAbelian {A : Subgroup G} (hAel : CFSG.IsElem
     obtain ⟨hD₀A, hD₀el, hD₀rk⟩ := hD₀
     obtain ⟨D, hDD₀, hDcard⟩ := Th2Sig6.exists_sub_card hD₀el (k := 2) hD₀rk
     have hDA : D ≤ A := hDD₀.trans hD₀A
-    have hDel : CFSG.IsElementaryAbelian 2 ↥D := Th2Sig6.isElementaryAbelian_of_le hAel hDA
+    have hDel : CFSG.IsElementaryAbelian 2 ↥D := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hAel hDA
     have hDrk : pRank 2 ↥D = 2 := CFSG.pRank_eq_of_card_eq_pow one_lt_two hDcard
     obtain ⟨-, hDsq⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hDel
     have ha2 : orderOf a = 2 := orderOf_eq_prime (by rw [sq]; exact hAsq a haA) ha1
@@ -170,7 +171,7 @@ theorem exists_obs32_of_isElementaryAbelian {A : Subgroup G} (hAel : CFSG.IsElem
     set Y : Subgroup G := AG D ⊓ H with hYdef
     have hY : ∀ d ∈ D, d ≠ 1 → Y ≤ pPrimeCoreOf 2 (centralizer ({d} : Set G)) :=
       fun d hd hd1 => inf_le_left.trans (iInf₂_le d ⟨hd, hd1⟩)
-    obtain ⟨c, hc, hcn⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+    obtain ⟨c, hc, hcn⟩ := not_le_iff_exists_mem_notMem.mp hnle
     have hcY : c ∈ Y := ⟨Th2Sig6.AG_anti hDD₀ hc.1, hc.2⟩
     have hN1 : (Y.subgroupOf H).map (piBar a) ≠ ⊥ := by
       intro h
@@ -195,7 +196,7 @@ theorem exists_obs32_of_isElementaryAbelian {A : Subgroup G} (hAel : CFSG.IsElem
     obtain ⟨hD₀A, hD₀el, hD₀rk⟩ := hD₀
     obtain ⟨D, hDD₀, hDcard⟩ := Th2Sig6.exists_sub_card hD₀el (k := 1) hD₀rk
     have hDA : D ≤ A := hDD₀.trans hD₀A
-    have hDel : CFSG.IsElementaryAbelian 2 ↥D := Th2Sig6.isElementaryAbelian_of_le hAel hDA
+    have hDel : CFSG.IsElementaryAbelian 2 ↥D := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hAel hDA
     have hDrk : pRank 2 ↥D = 1 := CFSG.pRank_eq_of_card_eq_pow one_lt_two (by simpa using hDcard)
     obtain ⟨-, hDsq⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hDel
     have ha2 : orderOf a = 2 := orderOf_eq_prime (by rw [sq]; exact hAsq a haA) ha1
@@ -349,23 +350,6 @@ theorem exists_mul_of_card_eq (hDA : D ≤ A) (hCA : C ≤ A) (h : ∀ x ∈ D, 
   obtain ⟨⟨d, c⟩, hdc⟩ := hbij.2 ⟨b, hb⟩
   exact ⟨d, d.2, c, c.2, (congrArg Subtype.val hdc).symm⟩
 
-theorem two_mul_card_le_of_lt {H K : Subgroup G} (h : H < K) :
-    2 * Nat.card ↥H ≤ Nat.card ↥K := by
-  have hdvd : Nat.card ↥H ∣ Nat.card ↥K := Subgroup.card_dvd_of_le h.le
-  obtain ⟨m, hm⟩ := hdvd
-  have hpos : 0 < Nat.card ↥H := Nat.card_pos
-  have hKpos : 0 < Nat.card ↥K := Nat.card_pos
-  have hne : Nat.card ↥H < Nat.card ↥K := by
-    by_contra hge
-    push Not at hge
-    exact h.ne (Subgroup.eq_of_le_of_card_ge h.le hge)
-  have hm2 : 2 ≤ m := by
-    by_contra hlt
-    push Not at hlt
-    interval_cases m <;> simp_all
-  calc 2 * Nat.card ↥H ≤ m * Nat.card ↥H := Nat.mul_le_mul_right _ hm2
-    _ = Nat.card ↥K := by rw [hm, mul_comm]
-
 end Counting
 
 theorem conj_mem_centralizerSection {J : Subgroup G} {m s : G} (hmJ : m ∈ normalizer (J : Set G))
@@ -516,7 +500,7 @@ theorem Obs32.cases {A D J : Subgroup G} {a : G} (hA : IsE 3 ⊤ A) (hA3 : pRank
     by_cases hAN : A ≤ normalizer (J : Set G)
     · exact Or.inl ⟨h1, hAN⟩
     · right
-      obtain ⟨e', he'A, he'N⟩ := IsConcreteLE.not_le_iff_exists.mp hAN
+      obtain ⟨e', he'A, he'N⟩ := not_le_iff_exists_mem_notMem.mp hAN
       refine ⟨h1, e', he'A, he'N, ?_⟩
       obtain ⟨-, hAel, hA3'⟩ := hA
       have hAcard : Nat.card ↥A = 8 := by
@@ -549,8 +533,8 @@ theorem Obs32.cases {A D J : Subgroup G} {a : G} (hA : IsE 3 ⊤ A) (hA3 : pRank
           · rw [Set.mem_singleton_iff] at hx
             rw [hx]
             exact he'A))
-      have h4 := Obs.two_mul_card_le_of_lt hDB
-      have h8 := Obs.two_mul_card_le_of_lt hBT
+      have h4 := card_ge_of_lt hDB
+      have h8 := card_ge_of_lt hBT
       exact (Subgroup.eq_of_le_of_card_ge hTA (by omega)).symm
   · exact Or.inl h2
 
@@ -588,3 +572,43 @@ end Ctx21
 end Interface
 
 end CFSG.GH74.Generic.BProg.B3
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B3.S1Three
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.Generic
+open CFSG.GH74.Generic.BProg
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem rhoL_sq_of_sq {X : Type} [Group X] {L E : Subgroup X} (hE : ∀ e ∈ E, e * e = 1) :
+    ∀ b ∈ (E.subgroupOf (normalizer (L : Set X))).map (rhoL L), b * b = 1 := by
+  rintro _ ⟨n, hn, rfl⟩
+  rw [← map_mul]
+  have : n * n = 1 := Subtype.ext (hE n hn)
+  rw [this, map_one]
+
+end CFSG.GH74.Generic.BProg.B3.S1Three
+
+namespace CFSG.GH74.Generic.BProg.B3.S1Lemma282Bal
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.Generic
+open CFSG.GH74.Generic.BProg
+open Subgroup
+open scoped commutatorElement
+variable {X : Type} [Group X]
+
+public theorem rhoL_eq_conj {L : Subgroup X} (m : ↥(normalizer (L : Set X))) (hm : (m : X) ∈ L) :
+    rhoL L m = MulAut.conj (QuotientGroup.mk (⟨(m : X), hm⟩ : ↥L) : ↥L ⧸ center ↥L) := by
+  ext y
+  obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective y
+  show (QuotientGroup.mk' (center ↥L)) (((CFSG.LocalAnalysis.ComponentInitial.normalizerConjHom L m)
+    l : ↥L)) = _
+  rw [MulAut.conj_apply]
+  rfl
+
+end CFSG.GH74.Generic.BProg.B3.S1Lemma282Bal

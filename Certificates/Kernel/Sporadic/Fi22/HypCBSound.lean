@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.Sporadic.Fi22.HypCB
 public import Certificates.Kernel.Sporadic.Fi22.HypR1Glue
+import CFSG.Certificates.Kernel.SporSch.ChainKPack
+import CFSG.Shared.Certificates.Kernel.Sporadic.Fi22.X2069Final
 
 public section
 
@@ -13,16 +15,12 @@ open CFSG.ComponentClassification.M12Cover CFSG.Sporadic.Schreier
 @[expose] def letterPerm (h₁ h₂ t : Equiv.Perm (Fin 3510)) (z : ℕ) : Equiv.Perm (Fin 3510) :=
   [h₁, h₂, t, h₁⁻¹, h₂⁻¹].getD z 1
 
-private theorem prep_c {P Q : ℕ} {g h : Equiv.Perm (Fin 3510)} (hP : PRep 3510 12 P g)
-    (hQ : PRep 3510 12 Q h) : PRep 3510 12 (Fi22X.c P Q) (g * h) :=
-  prep_pcomp (by norm_num) hP hQ
-
 private theorem pow5_eq_one {P : ℕ} {g : Equiv.Perm (Fin 3510)} (hP : PRep 3510 12 P g)
     (h : pow5 P = pidn 3510 12) : g ^ 5 = 1 := by
   have h5 : PRep 3510 12 (pow5 P) (g * (g * (g * (g * g)))) :=
-    prep_c hP (prep_c hP (prep_c hP (prep_c hP hP)))
+    A54F22G.prep_c hP (A54F22G.prep_c hP (A54F22G.prep_c hP (A54F22G.prep_c hP hP)))
   rw [h] at h5
-  have e := prep_unique h5 (prep_pidn (by norm_num) (by norm_num))
+  have e := Suz27216.suzPrep_eq h5 (prep_pidn (by norm_num) (by norm_num))
   rw [← e]
   simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
@@ -38,7 +36,7 @@ theorem fourClassesLarge_of_lettersOK
   obtain ⟨h₂, m2, r2⟩ := Fi22R1.exists_mem_P (hcn 1 (by norm_num)) hp1 s1
   have comm : ∀ {P : ℕ} {h : Equiv.Perm (Fin 3510)}, PRep 3510 12 P h →
       Fi22X.c P T = Fi22X.c T P → h * t = t * h := fun hP e =>
-    prep_unique (prep_c hP ht) (by rw [e]; exact prep_c ht hP)
+    Suz27216.suzPrep_eq (A54F22G.prep_c hP ht) (by rw [e]; exact A54F22G.prep_c ht hP)
   have k1 : h₁ ∈ centralizerIn H t := mem_centralizerIn.2 ⟨hPH m1, comm r1 c0⟩
   have k2 : h₂ ∈ centralizerIn H t := mem_centralizerIn.2 ⟨hPH m2, comm r2 c1⟩
   have o1 := pow5_eq_one r1 p0
@@ -50,8 +48,8 @@ theorem fourClassesLarge_of_lettersOK
     · exact r2
     · rw [e2]
       exact ht
-    · exact prep_inv_of_permOK r1 hp0
-    · exact prep_inv_of_permOK r2 hp1
+    · exact SporSch.MOC.prep_inv_of_permOK r1 hp0
+    · exact SporSch.MOC.prep_inv_of_permOK r2 hp1
   refine fourClassesLarge_of_commBase _ hL (fun z hz => ?_) hb
   interval_cases z
   · exact Or.inl ⟨k1, o1⟩

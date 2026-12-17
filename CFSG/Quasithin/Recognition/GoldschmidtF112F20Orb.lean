@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,48 +10,6 @@ namespace CFSG.Quasithin
 namespace F112B3
 
 variable {G : Type*} [Group G]
-
-theorem card_modEq_card_inf_centralizer [Finite G] {S : Subgroup G} {x : G} (hx : x ^ 5 = 1)
-    (hS : x ∈ Subgroup.normalizer (S : Set G)) :
-    Nat.card S ≡ Nat.card ↥(S ⊓ Subgroup.centralizer {x}) [MOD 5] := by
-  have hP : Subgroup.zpowers x ≤ Subgroup.normalizer (S : Set G) := Subgroup.zpowers_le.mpr hS
-  have h5 : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have hPg : IsPGroup 5 ↥(Subgroup.zpowers x) := by
-    rw [IsPGroup.iff_card]
-    rcases (Nat.dvd_prime h5.out).mp (orderOf_dvd_of_pow_eq_one hx) with h | h
-    · exact ⟨0, by rw [Nat.card_zpowers, h]; rfl⟩
-    · exact ⟨1, by rw [Nat.card_zpowers, h]; rfl⟩
-  let _ : MulAction ↥(Subgroup.zpowers x) ↥S :=
-    { smul := fun y s => ⟨(y : G) * s * (y : G)⁻¹,
-        ((Subgroup.mem_normalizer_iff.mp (hP y.2)) s).mp s.2⟩
-      one_smul := fun s => Subtype.ext (by
-        show ((1 : ↥(Subgroup.zpowers x)) : G) * s.1 * ((1 : ↥(Subgroup.zpowers x)) : G)⁻¹ = s.1
-        simp)
-      mul_smul := fun a b s => Subtype.ext (by
-        show ((a * b : ↥(Subgroup.zpowers x)) : G) * s.1 * ((a * b : ↥(Subgroup.zpowers x)) : G)⁻¹ =
-          (a : G) * ((b : G) * s.1 * (b : G)⁻¹) * (a : G)⁻¹
-        simp [mul_assoc]) }
-  have hmod := hPg.card_modEq_card_fixedPoints ↥S
-  have hfix : Nat.card (MulAction.fixedPoints ↥(Subgroup.zpowers x) ↥S) =
-      Nat.card ↥(S ⊓ Subgroup.centralizer {x}) := by
-    refine Nat.card_congr
-      { toFun := fun s => ⟨(s.1 : G), s.1.2, Subgroup.mem_centralizer_iff.mpr fun h hh => by
-          rw [Set.mem_singleton_iff.mp hh]
-          have := congrArg Subtype.val (s.2 ⟨x, Subgroup.mem_zpowers x⟩)
-          have h2 : x * (s.1 : G) * x⁻¹ = s.1 := this
-          rw [mul_inv_eq_iff_eq_mul] at h2
-          exact h2⟩
-        invFun := fun s => ⟨⟨s.1, s.2.1⟩, fun y => Subtype.ext (by
-          show (y : G) * s.1 * (y : G)⁻¹ = s.1
-          obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp y.2
-          have hc : (s.1 : G) * x = x * s.1 :=
-            (Subgroup.mem_centralizer_iff.mp s.2.2 x (Set.mem_singleton x)).symm
-          rw [← hn, mul_inv_eq_iff_eq_mul]
-          exact (Commute.zpow_left hc.symm n).eq)⟩
-        left_inv := fun s => rfl
-        right_inv := fun s => rfl }
-  rw [hfix] at hmod
-  exact hmod
 
 theorem four_dvd_sub_of_pow_modEq {c n : ℕ} (hc : c ≤ n) (h : 2 ^ n ≡ 2 ^ c [MOD 5]) :
     4 ∣ n - c := by

@@ -95,7 +95,7 @@ theorem exists_link_sl (h2 : (2 : F) ≠ 0) {hn : 2 ≤ n} (hn3 : 3 ≤ n)
   have hWS : fixSpace (t * i₁ * t⁻¹) =
       (fixSpace i₁).map (Matrix.toLin' (t : Matrix (Fin n) (Fin n) F)) := fixSpace_conj t i₁
   have htv : ∀ x, Matrix.toLin' (t : Matrix (Fin n) (Fin n) F) x = x + φ x • r := fun x => by
-    rw [Matrix.toLin'_apply]; exact ht x
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact ht x
   have hSle₀ : minusSpace (t * i₁ * t⁻¹) ≤ fixSpace i₀ := by
     rw [hVS]
     rintro _ ⟨v, hv, rfl⟩

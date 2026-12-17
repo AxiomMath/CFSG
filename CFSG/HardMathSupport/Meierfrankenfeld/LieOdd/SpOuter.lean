@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.SpRouteA
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -56,10 +57,6 @@ theorem matrix_ext_of_dotProduct {M M' : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin
   have := h (Pi.single i 1) (Pi.single j 1)
   simpa [Matrix.mulVec_single_one] using this
 
-theorem mulVec_dotProduct_eq {ι : Type} [Fintype ι] (M : Matrix ι ι K) (a b : ι → K) :
-    (M *ᵥ a) ⬝ᵥ b = a ⬝ᵥ (Mᵀ *ᵥ b) := by
-  rw [dotProduct_comm, Matrix.dotProduct_mulVec, Matrix.mulVec_transpose, dotProduct_comm]
-
 theorem symB_mulVec (X : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) (v w : Fin r ⊕ Fin r → K) :
     symB (X *ᵥ v) (X *ᵥ w) = v ⬝ᵥ ((Xᵀ * formJ r K * X) *ᵥ w) := by
   unfold symB
@@ -95,7 +92,7 @@ theorem exists_sp_one_add (N : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) K) (hN
       Matrix.mul_one, hN2]
     abel
   refine ⟨⟨⟨1 + N, 1 - N, h1, h2⟩, ?_⟩, rfl⟩
-  rw [mem_statedSp_iff]
+  rw [Open.StatedAPI.mem_statedSp_iff]
   change (1 + N)ᵀ * formJ r K * (1 + N) = formJ r K
   apply matrix_ext_of_dotProduct
   intro v w
@@ -548,7 +545,7 @@ theorem conjAut_mem_range_of_isSquare [NeZero r] (A : gsp r K)
     have key : ∀ d : K, (d • a)ᵀ * formJ r K * (d • a) = (d * d) • (aᵀ * formJ r K * a) := by
       intro d
       rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-    rw [mem_statedSp_iff, hBmat, key, hAJ, smul_smul]
+    rw [Open.StatedAPI.mem_statedSp_iff, hBmat, key, hAJ, smul_smul]
     have : ((c⁻¹ : Kˣ) : K) * ((c⁻¹ : Kˣ) : K) * ((multiplier r K A : Kˣ) : K) = 1 := by
       rw [hs]
       have : ((c : Kˣ) : K) = s := rfl

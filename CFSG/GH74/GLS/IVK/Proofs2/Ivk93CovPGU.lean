@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93CovSurj
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93UBlock
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,35 +18,13 @@ open scoped MatrixGroups
 
 section Arith
 
-theorem ivk93cov_toNat_two (q : ℕ) (hq : 1 ≤ q) :
-    (((q : ℕ) : ℤ) ^ 2 - (-1) ^ 2).toNat = q ^ 2 - 1 := by
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-  have : (((q : ℕ) : ℤ) ^ 2 - (-1) ^ 2) = ((q ^ 2 - 1 : ℕ) : ℤ) := by
-    push_cast [Nat.cast_sub h1]
-    ring
-  rw [this, Int.toNat_natCast]
-
-theorem ivk93cov_toNat_three (q : ℕ) : (((q : ℕ) : ℤ) ^ 3 - (-1) ^ 3).toNat = q ^ 3 + 1 := by
-  have : (((q : ℕ) : ℤ) ^ 3 - (-1) ^ 3) = ((q ^ 3 + 1 : ℕ) : ℤ) := by
-    push_cast
-    ring
-  rw [this, Int.toNat_natCast]
-
-theorem ivk93cov_toNat_four (q : ℕ) (hq : 1 ≤ q) :
-    (((q : ℕ) : ℤ) ^ 4 - (-1) ^ 4).toNat = q ^ 4 - 1 := by
-  have h1 : 1 ≤ q ^ 4 := Nat.one_le_pow _ _ hq
-  have : (((q : ℕ) : ℤ) ^ 4 - (-1) ^ 4) = ((q ^ 4 - 1 : ℕ) : ℤ) := by
-    push_cast [Nat.cast_sub h1]
-    ring
-  rw [this, Int.toNat_natCast]
-
 theorem ivk93cov_psu3_ne {q k : ℕ} (hq : 3 ≤ q) (hodd : q % 2 = 1) (hk8 : 8 ≤ k) (hk11 : k ≤ 11) :
     2 * (q ^ (3 * (3 - 1) / 2) * (∏ i ∈ Finset.Icc 2 3, (((q : ℕ) : ℤ) ^ i - (-1) ^ i).toNat) /
       Nat.gcd 3 (q + 1)) ≠ k.factorial := by
   have hI : Finset.Icc 2 3 = {2, 3} := by decide
   have hexp : 3 * (3 - 1) / 2 = 3 := by norm_num
-  rw [hI, Finset.prod_pair (by norm_num : (2 : ℕ) ≠ 3), ivk93cov_toNat_two q (by omega),
-    ivk93cov_toNat_three q, hexp]
+  rw [hI, Finset.prod_pair (by norm_num : (2 : ℕ) ≠ 3), toNat_sq_sub q (by omega),
+    toNat_cube_sub q, hexp]
   have hk : k.factorial ≤ 39916800 := by
     have : k.factorial ≤ (11 : ℕ).factorial := Nat.factorial_le hk11
     simpa [Nat.factorial] using this
@@ -76,7 +56,7 @@ theorem ivk93cov_psu4_ne {q k : ℕ} (hq : 3 ≤ q) (hodd : q % 2 = 1) (hk8 : 8 
       Nat.gcd 4 (q + 1)) ≠ k.factorial := by
   have hI : Finset.Icc 2 4 = {2, 3, 4} := by decide
   rw [hI, Finset.prod_insert (by simp), Finset.prod_pair (by norm_num : (3 : ℕ) ≠ 4),
-    ivk93cov_toNat_two q (by omega), ivk93cov_toNat_three q, ivk93cov_toNat_four q (by omega)]
+    toNat_sq_sub q (by omega), toNat_cube_sub q, toNat_fourth_sub q (by omega)]
   have hexp : 4 * (4 - 1) / 2 = 6 := by norm_num
   rw [hexp]
   have hk : k.factorial ≤ 39916800 := by
@@ -219,7 +199,7 @@ theorem ivk93cov_su_half_block (h : UnitaryFieldData p f E) (hp : p ≠ 2) [Fini
     exact nonempty_quotient_psu
       (sigma := CatalogueBUnitaryTwo.unitaryFieldConjugation p f h.card_eq_sq) h.prime hp h.one_le
       h.card_eq_sq h3 (B.domRestrict₁₂ W W) hWs hnd hsigma hne hsig
-      (isComponent_map_of_isComponent F hρc)
+      (LocalCores.isComponent_map_mulEquiv F hρc)
       (σ.comp (eρ.symm.toMonoidHom.comp e2.symm.toMonoidHom))
       (hσs.comp (eρ.symm.surjective.comp e2.symm.surjective))
       (CFSG.ComponentClassification.OddClassSelector.ker_comp_le_center _ hφi σ hσk)
@@ -288,15 +268,6 @@ theorem ivk93cov_block_cases {G : Type} [Group G] {M : Subgroup G} {d nV : ℕ} 
     exact Or.inl ⟨k, hF, hFin, hk, hq3, hSL⟩
   · exact Or.inr ⟨d, by omega, hdn, b' (by omega)⟩
 
-theorem ivk93cov_exists_surj_of_map {G H : Type*} [Group G] [Group H] (f : G →* H)
-    {N : Subgroup G} {M : Subgroup H} (hm : N.map f = M) :
-    ∃ σ : ↥N →* ↥M, Function.Surjective σ := by
-  refine ⟨((f.comp N.subtype).codRestrict M (fun n => hm ▸ Subgroup.mem_map_of_mem _ n.2)), ?_⟩
-  intro m
-  have hm' : (m : H) ∈ N.map f := hm ▸ m.2
-  obtain ⟨n, hn, hnm⟩ := hm'
-  exact ⟨⟨n, hn⟩, Subtype.ext hnm⟩
-
 theorem ivk93cov_gl_component {W : Type} [AddCommGroup W] [Module E W] [FiniteDimensional E W]
     [Finite E] (hW : 1 ≤ finrank E W) {G : Type} [Group G]
     (eC : G ≃* LinearMap.GeneralLinearGroup E W) {N : Subgroup G} (hN : IsPComponent 2 N) :
@@ -336,7 +307,7 @@ theorem ivk93cov_sides {G G₁ G₂ : Type*} [Group G] [Group G₁] [Group G₂]
     (e : G ≃* G₁ × G₂) {N : Subgroup G} (hN : CFSG.IsComponent N) :
     (∀ n ∈ N, (e n).2 = 1) ∨ (∀ n ∈ N, ((e.trans MulEquiv.prodComm) n).2 = 1) := by
   rcases CentralQuotientLift.fst_eq_or_snd_eq_of_isComponent_prod
-      (isComponent_map_of_isComponent e hN) with k | k
+      (LocalCores.isComponent_map_mulEquiv e hN) with k | k
   · exact Or.inl fun n hn => k _ (mem_map_of_mem _ hn)
   · exact Or.inr fun n hn => k _ (mem_map_of_mem _ hn)
 
@@ -403,7 +374,7 @@ theorem ivk93cov_unitary_paired (h : UnitaryFieldData p f E) [FiniteDimensional 
   have : Finite E := h.finite
   have hP1 : 1 ≤ finrank E P := Submodule.one_le_finrank_iff.mpr hP
   obtain ⟨h2m', ⟨φ⟩⟩ := ivk93cov_gl_component hP1 eC hN
-  obtain ⟨σ, hσs⟩ := ivk93cov_exists_surj_of_map _ hm
+  obtain ⟨σ, hσs⟩ := ggExists_surjective_of_map_eq _ hm
   exact ⟨_, h2m', h2m, σ.comp φ.toMonoidHom, hσs.comp φ.surjective⟩
 
 theorem ivk93cov_structure_cases (h : UnitaryFieldData p f E) (hp : p ≠ 2) [FiniteDimensional E V]
@@ -554,7 +525,7 @@ theorem ivk93cov_u4 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f → p ^ f %
     Ivk93CovEmpty (fun X _ => LieModel X .PSU 4 p f) := by
   intro p f hp hp2 hf _
   refine ivk93cov_empty_of_cfg fun J _ _ hJ x _ n B hc => ?_
-  obtain ⟨⟨-, -, -⟩, K, _, _, hK, ⟨φ⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  obtain ⟨⟨-, -, -⟩, K, _, _, hK, ⟨φ⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
   have : Finite (StatedProj (StatedSU (2 * 2 + 0) (p ^ f) K)) := Finite.of_equiv _ φ.toEquiv
   exact ivk93cov_psu_false hp hp2 hf hK (r := 2) (ε := 0) rfl (by norm_num) (hc.of_equiv φ)
 
@@ -567,7 +538,7 @@ theorem ivk93cov_u5 : ∀ p f : ℕ, p.Prime → 1 ≤ f → p ^ f % 4 = 1 →
     have : (2 : ℕ) ∣ 2 ^ f := dvd_pow_self 2 (by omega)
     omega
   refine ivk93cov_empty_of_cfg fun J _ _ hJ x _ n B hc => ?_
-  obtain ⟨⟨-, -, -⟩, K, _, _, hK, ⟨φ⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  obtain ⟨⟨-, -, -⟩, K, _, _, hK, ⟨φ⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
   have : Finite (StatedProj (StatedSU (2 * 2 + 1) (p ^ f) K)) := Finite.of_equiv _ φ.toEquiv
   exact ivk93cov_psu_false hp hp2 hf hK (r := 2) (ε := 1) rfl (by norm_num) (hc.of_equiv φ)
 

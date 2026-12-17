@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Prop121.CoreWeak
 public import CFSG.GH74.GLS.C3.Prop121.Fin6Clause
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

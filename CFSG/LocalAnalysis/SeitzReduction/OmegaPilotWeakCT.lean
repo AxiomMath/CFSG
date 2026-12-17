@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPieces
 public import CFSG.ClassicalInvolution.WeakCT.Spin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -16,11 +18,6 @@ open scoped MatrixGroups
 section Abstract
 
 variable {G : Type} [Group G] {F : Type} [Field F] [Finite F]
-
-theorem map_conj_one_inv_eq' {M : Type*} [Group M] (H : Subgroup M) :
-    H.map (MulAut.conj (1 : M)⁻¹).toMonoidHom = H := by
-  ext x
-  simp
 
 theorem exists_weakCT_spinPlus_of_pieces {n f : ℕ} (hn : 4 ≤ n) (hn3 : 3 ≤ n) (hf : 1 ≤ f)
     (hF : Nat.card F = 2 ^ (2 * f)) (U : Fin n → Subgroup G) {G₀ : Subgroup G}
@@ -69,10 +66,10 @@ theorem exists_weakCT_spinPlus_of_pieces {n f : ℕ} (hn : 4 ≤ n) (hn3 : 3 ≤
     refine ⟨θ'.range, θ', 1, rfl, ?_, Or.inl ⟨?_, ?_⟩⟩
     · rw [MonoidHom.ker_codRestrict]
       exact hθker
-    · rw [map_conj_one_inv_eq']
+    · rw [conjg_one]
       apply map_injective G₀.subtype_injective
       rw [hθ', hθ12, hUmap]
-    · rw [map_conj_one_inv_eq']
+    · rw [conjg_one]
       apply map_injective G₀.subtype_injective
       rw [hθ', hθ23, hUmap]
   have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .POmegaPlus n 2 (2 * f) :=
@@ -245,37 +242,11 @@ theorem commutator_plusNode [Finite G] {n : ℕ}
     (j : Fin n) : ⁅plusNode e j, plusNode e j⁆ = plusNode e j :=
   commutator_centralizerPerfectCore _
 
-theorem mem_normalizer_iSup_of_forall {M : Type*} [Group M] {ι' : Sort*} {H : ι' → Subgroup M}
-    {g : M} (hg : ∀ i, g ∈ normalizer (H i : Set M)) :
-    g ∈ normalizer ((⨆ i, H i : Subgroup M) : Set M) := by
-  have hmap : ∀ i, (H i).map (MulAut.conj g).toMonoidHom = H i := fun i => by
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact (mem_normalizer_iff.1 (hg i) x).1 hx
-    · intro hy
-      refine ⟨g⁻¹ * y * g, (mem_normalizer_iff.1 (hg i) _).2 ?_, ?_⟩
-      · rwa [show g * (g⁻¹ * y * g) * g⁻¹ = y by group]
-      · change g * (g⁻¹ * y * g) * g⁻¹ = y
-        group
-  have hsup : (⨆ i, H i).map (MulAut.conj g).toMonoidHom = ⨆ i, H i := by
-    rw [Subgroup.map_iSup]
-    exact iSup_congr hmap
-  refine mem_normalizer_iff.2 fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-  · rw [← hsup]
-    exact ⟨x, hx, rfl⟩
-  · rw [← hsup] at hx
-    obtain ⟨x', hx', hxx'⟩ := hx
-    have : x' = x := by
-      change g * x' * g⁻¹ = g * x * g⁻¹ at hxx'
-      simpa using hxx'
-    exact this ▸ hx'
-
 theorem mem_normalizer_iSup_plusNode {n : ℕ}
     (e : L ≃* matrixProjectiveDerived (coordinateQuadPlus n K)) {t : G}
     (ht : t ∈ centralizer (L : Set G)) :
     t ∈ normalizer ((⨆ j, plusNode e j : Subgroup G) : Set G) :=
-  mem_normalizer_iSup_of_forall fun _ =>
+  mem_normalizer_iSup fun _ =>
     UnitaryPilot.mem_normalizer_centralizerPerfectCore_modelToG_of_mem_centralizer e ht _
 
 theorem plusSignedLevelCore_mono {n : ℕ}

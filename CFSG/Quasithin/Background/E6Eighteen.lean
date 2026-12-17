@@ -44,13 +44,13 @@ theorem mem_normalizer_of_mem_center_sylow {H Q L : Subgroup G} (hQ : IsSylowTwo
   set L' := CFSG.conjugate L v⁻¹ with hL'def
   have hL' : IsComponentIn L' H := Unc25G2.isComponentIn_conjugate hL (H.inv_mem hvH)
   have hne : L ≠ L' := fun he => hvN ((Subgroup.inv_mem_iff _).1
-    (BenderBranch.conjugate_eq_iff_mem_normalizer.1 he.symm))
+    (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 he.symm))
   have hcomm : ⁅L, L'⁆ = ⊥ :=
     (BenderBranch.eq_or_commute_of_isComponentIn hL hL').resolve_left hne
   have hSL : IsSylowTwoOf (Q ⊓ L) L := isSylowTwoOf_inf_of_subnormal' hQ hL.1 hL.2.2
   have hQL' : Q ⊓ L ≤ L' := by
     rintro x ⟨hxQ, hxL⟩
-    rw [hL'def, BenderBranch.mem_conjugate_iff, inv_inv]
+    rw [hL'def, ComponentClassification.SolAltLit.mem_conjugate_iff_conj, inv_inv]
     have hc : x * v = v * x := Subgroup.mem_centralizer_iff.1 hvC x hxQ
     have : v⁻¹ * x * v = x := by rw [mul_assoc, hc]; group
     rw [this]

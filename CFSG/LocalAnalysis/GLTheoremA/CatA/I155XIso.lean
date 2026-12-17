@@ -26,7 +26,7 @@ theorem exists_pSimple_equiv_compat {p : ℕ} (hp : p.Prime) {H J : Subgroup G}
   let eB : (T ⧸ GLAPPrimeCore p T) ≃* T :=
     (QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot
   have hB : CFSG.Open.IsQuasisimple (T ⧸ GLAPPrimeCore p T) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eB.symm hTq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eB.symm hTq
   have : IsSimpleGroup ((T ⧸ GLAPPrimeCore p T) ⧸ Subgroup.center (T ⧸ GLAPPrimeCore p T)) :=
     hB.2
   have : IsSimpleGroup (PSimple p J) := (isQuasisimple_pQuot_of_glaPComponent hp hJ).2

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefsB
 public import CFSG.GroupTheory.KleinFourAutomorphism
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.MinimalFixed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,16 +19,7 @@ open scoped commutatorElement Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem exists_notMem_of_not_le {A N : Subgroup G} (h : ¬ A ≤ N) :
-    ∃ a ∈ A, a ∉ N := by
-  by_contra h'
-  apply h
-  intro a ha
-  by_contra haN
-  exact h' ⟨a, ha, haN⟩
-
-omit [Finite G] in
-private theorem mem_centralizer_sup {W₁ W₂ V : Subgroup G} (hsup : W₁ ⊔ W₂ = V) {a : G}
+public theorem mem_centralizer_sup {W₁ W₂ V : Subgroup G} (hsup : W₁ ⊔ W₂ = V) {a : G}
     (h₁ : a ∈ Subgroup.centralizer (W₁ : Set G))
     (h₂ : a ∈ Subgroup.centralizer (W₂ : Set G)) :
     a ∈ Subgroup.centralizer (V : Set G) := by
@@ -75,80 +71,7 @@ private theorem centralizer_inf_eq_of_swap {X Y V A : Subgroup G} (hsup : X ⊔ 
     exact ⟨haA, Subgroup.centralizer_le hXV haV⟩
 
 omit [Finite G] in
-private theorem zpowers_eq_pair_of_sq_eq_one {x : G} (hx : x ^ 2 = 1) {y : G}
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x := by
-  rw [Subgroup.zpowers_eq_closure] at hy
-  refine Subgroup.closure_induction (p := fun y _ => y = 1 ∨ y = x) ?_ ?_ ?_ ?_ hy
-  · rintro z hz
-    rw [Set.mem_singleton_iff] at hz
-    rw [hz]
-    exact Or.inr rfl
-  · exact Or.inl rfl
-  · rintro y₁ y₂ _ _ hy₁ hy₂
-    rcases hy₁ with h₁ | h₁
-    · rw [h₁, one_mul]
-      exact hy₂
-    · rw [h₁]
-      rcases hy₂ with h₂ | h₂
-      · rw [h₂, mul_one]
-        exact Or.inr rfl
-      · rw [h₂]
-        exact Or.inl (by rw [← pow_two]; exact hx)
-  · rintro y _ hy
-    rcases hy with h | h
-    · rw [h]
-      exact Or.inl inv_one
-    · rw [h]
-      exact Or.inr (inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hx))
-
-omit [Finite G] in
-private theorem exists_mul_of_mem_sup {W₁ W₂ : Subgroup G}
-    (hcomm : ∀ a ∈ W₁, ∀ b ∈ W₂, a * b = b * a) {v : G}
-    (hv : v ∈ W₁ ⊔ W₂) : ∃ w₁ ∈ W₁, ∃ w₂ ∈ W₂, w₁ * w₂ = v := by
-  rw [Subgroup.sup_eq_closure] at hv
-  refine Subgroup.closure_induction (p := fun v _ => ∃ w₁ ∈ W₁, ∃ w₂ ∈ W₂, w₁ * w₂ = v)
-    ?_ ?_ ?_ ?_ hv
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, W₂.one_mem, by simp⟩
-    · exact ⟨1, W₁.one_mem, x, hx, by simp⟩
-  · exact ⟨1, W₁.one_mem, 1, W₂.one_mem, by simp⟩
-  · rintro x y hx hy ⟨a₁, ha₁, a₂, ha₂, rfl⟩ ⟨b₁, hb₁, b₂, hb₂, rfl⟩
-    exact ⟨a₁ * b₁, W₁.mul_mem ha₁ hb₁, a₂ * b₂, W₂.mul_mem ha₂ hb₂, by
-      calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-        _ = a₁ * (a₂ * b₁) * b₂ := by rw [hcomm b₁ hb₁ a₂ ha₂]
-        _ = a₁ * a₂ * (b₁ * b₂) := by group⟩
-  · rintro x hx ⟨a₁, ha₁, a₂, ha₂, rfl⟩
-    exact ⟨a₁⁻¹, W₁.inv_mem ha₁, a₂⁻¹, W₂.inv_mem ha₂,
-      by rw [← mul_inv_rev a₂ a₁, hcomm a₁ ha₁ a₂ ha₂]⟩
-
-omit [Finite G] in
-private theorem mul_eq_mul_iff {W₁ W₂ : Subgroup G} (hinf : W₁ ⊓ W₂ = ⊥)
-    {a₁ a₂ b₁ b₂ : G} (ha₁ : a₁ ∈ W₁) (ha₂ : a₂ ∈ W₂) (hb₁ : b₁ ∈ W₁) (hb₂ : b₂ ∈ W₂) :
-    a₁ * a₂ = b₁ * b₂ ↔ a₁ = b₁ ∧ a₂ = b₂ := by
-  constructor
-  · intro h
-    have hmem : b₁⁻¹ * a₁ = b₂ * a₂⁻¹ := by
-      calc b₁⁻¹ * a₁ = b₁⁻¹ * (a₁ * a₂) * a₂⁻¹ := by group
-        _ = b₁⁻¹ * (b₁ * b₂) * a₂⁻¹ := by rw [h]
-        _ = b₂ * a₂⁻¹ := by group
-    have h1 : b₁⁻¹ * a₁ ∈ W₁ := W₁.mul_mem (W₁.inv_mem hb₁) ha₁
-    have h2 : b₂ * a₂⁻¹ ∈ W₂ := W₂.mul_mem hb₂ (W₂.inv_mem ha₂)
-    have hbot : b₁⁻¹ * a₁ = 1 := by
-      have : b₁⁻¹ * a₁ ∈ W₁ ⊓ W₂ := ⟨h1, by rw [hmem]; exact h2⟩
-      rw [hinf] at this
-      exact Subgroup.mem_bot.mp this
-    have ha₁eq : a₁ = b₁ := by
-      have h' : b₁ * (b₁⁻¹ * a₁) = b₁ * 1 := congrArg (fun t => b₁ * t) hbot
-      calc a₁ = b₁ * (b₁⁻¹ * a₁) := by group
-        _ = b₁ * 1 := h'
-        _ = b₁ := by rw [mul_one]
-    have h2' : a₁ * a₂ = a₁ * b₂ := by rw [h, ha₁eq]
-    exact ⟨ha₁eq, mul_left_cancel h2'⟩
-  · rintro ⟨rfl, rfl⟩
-    rfl
-
-omit [Finite G] in
-private theorem card_sup_of_commute_of_inf_eq_bot (L R : Subgroup G)
+public theorem card_sup_of_commute_of_inf_eq_bot (L R : Subgroup G)
     (hcomm : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) (hinf : L ⊓ R = ⊥) :
     Nat.card (L ⊔ R : Subgroup G) = Nat.card L * Nat.card R := by
   let f : ↥L × ↥R → ↥(L ⊔ R) := fun p =>
@@ -161,11 +84,11 @@ private theorem card_sup_of_commute_of_inf_eq_bot (L R : Subgroup G)
       have huniq := (mul_eq_mul_iff hinf x₁.2 y₁.2 x₂.2 y₂.2).mp hG
       exact Prod.ext (Subtype.ext huniq.1) (Subtype.ext huniq.2)
     · intro z
-      obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_of_mem_sup hcomm z.2
+      obtain ⟨x, hx, y, hy, hxy⟩ := exists_mul_of_mem_sup' hcomm z.2
       exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), Subtype.ext hxy⟩
   rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod]
 
-private theorem card_inf_centralizer_zpowers_eq_two {W : Subgroup G} {t : G}
+public theorem card_inf_centralizer_zpowers_eq_two {W : Subgroup G} {t : G}
     (hcard : Nat.card W = 4) (ht2 : t ^ 2 = 1) (htN : t ∈ Subgroup.normalizer (W : Set G))
     (htC : t ∉ Subgroup.centralizer (W : Set G)) :
     Nat.card (W ⊓ Subgroup.centralizer (Subgroup.zpowers t : Set G) : Subgroup G) = 2 := by
@@ -215,13 +138,6 @@ private theorem card_inf_centralizer_zpowers_eq_two {W : Subgroup G} {t : G}
   · exact absurd hdvd (by norm_num)
   · exact absurd rfl hne4
 
-private theorem isPGroup_of_isElemAbelian {p : ℕ} {A : Subgroup G} (hA : IsElemAbelian p A) :
-    IsPGroup p ↥A := by
-  rw [isPGroup_iff_exists_orderOf_dvd_pow]
-  refine ⟨1, fun x => ?_⟩
-  rw [pow_one, orderOf_dvd_iff_pow_eq_one]
-  exact Subtype.ext (by simpa using hA.2 (x : G) x.2)
-
 private theorem padicValNat_two_le_one_of_le_two {n : ℕ} (h : n ≤ 2) : padicValNat 2 n ≤ 1 := by
   interval_cases n
   · simp [Nat.padicValNat_def]
@@ -229,21 +145,7 @@ private theorem padicValNat_two_le_one_of_le_two {n : ℕ} (h : n ≤ 2) : padic
   · rw [Nat.padicValNat_def]
     exact le_of_eq Nat.Prime.multiplicity_self
 
-private theorem isKleinFour_of_card_four_of_sq {W : Subgroup G} (hcard : Nat.card W = 4)
-    (hsq : ∀ x ∈ W, x ^ 2 = 1) : IsKleinFour ↥W where
-  card_four := hcard
-  exponent_two := by
-    have : Fintype ↥W := Fintype.ofFinite ↥W
-    have : Nontrivial ↥W := by
-      rw [← Fintype.one_lt_card_iff_nontrivial, ← Nat.card_eq_fintype_card, hcard]
-      norm_num
-    rw [Monoid.exponent_eq_prime_iff (by norm_num : Nat.Prime 2)]
-    intro x hx
-    refine orderOf_eq_prime ?_ hx
-    apply Subtype.ext
-    simpa using hsq (x : G) x.2
-
-private theorem relIndex_centralizer_le_two_of_kleinFour {W R : Subgroup G}
+public theorem relIndex_centralizer_le_two_of_kleinFour {W R : Subgroup G}
     (hW : IsKleinFour ↥W) (hRW : R ≤ Subgroup.normalizer (W : Set G)) (hR : IsPGroup 2 ↥R) :
     (Subgroup.centralizer (W : Set G)).relIndex R ≤ 2 := by
   have : IsKleinFour ↥W := hW
@@ -262,7 +164,7 @@ private theorem relIndex_centralizer_le_two_of_kleinFour {W R : Subgroup G}
       hR.of_surjective ψ.rangeRestrict ψ.rangeRestrict_surjective
     have hd6 : Nat.card ψ.range ∣ 6 := by
       have := Subgroup.card_subgroup_dvd_card ψ.range
-      rwa [CFSG.kleinFour_automorphism_card ↥W] at this
+      rwa [kleinFourAut_card ↥W] at this
     obtain ⟨n, hn⟩ := hr2.exists_card_eq
     rw [hn] at hd6 ⊢
     have hn1 : n ≤ 1 := by
@@ -293,7 +195,7 @@ private theorem inf_normalizer_relIndex_le_two {W₁ W₂ A : Subgroup G}
         · intro _; exact ⟨x.2, hle x.2⟩
       rw [htop, Subgroup.index_top]
       exact one_dvd 2
-    · obtain ⟨a, ha, hanorm⟩ := exists_notMem_of_not_le hle
+    · obtain ⟨a, ha, hanorm⟩ := exists_not_mem_of_not_le hle
       have hswap : conjSubgroup W₁ a = W₂ := by
         rcases hperm a ha with h | h
         · exact absurd (conjSubgroup_eq_iff_mem_normalizer.mp h.1) hanorm
@@ -374,7 +276,7 @@ theorem s1667_relIndex_centralizer_le_four {V W₁ W₂ A : Subgroup G} (hV : Is
     isKleinFour_of_card_four_of_sq hW₁ fun x hx => hV.2 x (hW₁V hx)
   have hK₂ : IsKleinFour ↥W₂ :=
     isKleinFour_of_card_four_of_sq hW₂ fun x hx => hV.2 x (hW₂V hx)
-  have hA2 : IsPGroup 2 ↥A := isPGroup_of_isElemAbelian hA
+  have hA2 : IsPGroup 2 ↥A := HardMathSupport.Solomon.UniquenessMaximal.isPGroup_of_isElemAbelian hA
   have hne : W₁ ≠ W₂ := by
     intro heq
     have h1 : W₁ = ⊥ := by simpa [heq] using hinf
@@ -409,7 +311,7 @@ theorem s1667_relIndex_centralizer_le_four {V W₁ W₂ A : Subgroup G} (hV : Is
           (relIndex_centralizer_le_two_of_kleinFour hK₁ hfix hA2)
           (relIndex_centralizer_le_two_of_kleinFour hK₂ hfix₂ hA2)
       _ = 4 := by norm_num
-  · obtain ⟨s, hsA, hsN⟩ := exists_notMem_of_not_le hfix
+  · obtain ⟨s, hsA, hsN⟩ := exists_not_mem_of_not_le hfix
     have hsW₁ : conjSubgroup W₁ s = W₂ := by
       rcases hperm s hsA with h | h
       · exact absurd (conjSubgroup_eq_iff_mem_normalizer.mp h.1) hsN
@@ -512,7 +414,7 @@ theorem s1667_relIndex_gammaOneBar_le_two {V W₁ W₂ A : Subgroup G} (hV : IsE
     isKleinFour_of_card_four_of_sq hW₁ fun x hx => hV.2 x (hW₁V hx)
   have hK₂ : IsKleinFour ↥W₂ :=
     isKleinFour_of_card_four_of_sq hW₂ fun x hx => hV.2 x (hW₂V hx)
-  have hA2 : IsPGroup 2 ↥A := isPGroup_of_isElemAbelian hA
+  have hA2 : IsPGroup 2 ↥A := HardMathSupport.Solomon.UniquenessMaximal.isPGroup_of_isElemAbelian hA
   have hUV : gammaOneBar V A ≤ V :=
     iSup₂_le fun B _ => iSup_le fun _ => inf_le_left
   have hmem_g : ∀ (B : Subgroup G), B ≤ A → E3.mQuot A B ≤ 1 →
@@ -560,7 +462,7 @@ theorem s1667_relIndex_gammaOneBar_le_two {V W₁ W₂ A : Subgroup G} (hV : IsE
       calc V = W₁ ⊔ W₂ := hsup.symm
         _ ≤ gammaOneBar V A := sup_le hW₁g hW₂g
     exact ⟨V, hVg, by rw [Subgroup.relIndex_self]; norm_num⟩
-  · obtain ⟨s, hsA, hsN⟩ := exists_notMem_of_not_le hfix
+  · obtain ⟨s, hsA, hsN⟩ := exists_not_mem_of_not_le hfix
     have hsW₁ : conjSubgroup W₁ s = W₂ := by
       rcases hperm s hsA with h | h
       · exact absurd (conjSubgroup_eq_iff_mem_normalizer.mp h.1) hsN
@@ -729,8 +631,8 @@ theorem s1667_relIndex_gammaOneBar_le_two {V W₁ W₂ A : Subgroup G} (hV : IsE
       refine Subgroup.relIndex_eq_two_iff_exists_notMem_and.mpr
         ⟨s, Subgroup.mem_sup_right (Subgroup.mem_zpowers s), hsC, ?_⟩
       intro b hb
-      obtain ⟨c, hc, d, hd, rfl⟩ := exists_mul_of_mem_sup hcommB hb
-      rcases zpowers_eq_pair_of_sq_eq_one (hA.2 s hsA) hd with hd1 | hd1
+      obtain ⟨c, hc, d, hd, rfl⟩ := exists_mul_of_mem_sup' hcommB hb
+      rcases shapeThree_mem_zpowers (hA.2 s hsA) hd with hd1 | hd1
       · rw [hd1]
         exact Or.inr (by simpa using hc)
       · rw [hd1]
@@ -794,14 +696,14 @@ theorem s1667_relIndex_gammaOneBar_le_two {V W₁ W₂ A : Subgroup G} (hV : IsE
     have hsy : y ∈ Subgroup.centralizer (Subgroup.zpowers s : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro u hu
-      rcases zpowers_eq_pair_of_sq_eq_one (by rw [pow_two]; exact hss) hu with h1 | h1
+      rcases shapeThree_mem_zpowers (by rw [pow_two]; exact hss) hu with h1 | h1
       · rw [h1]; simp
       · rw [h1]; exact mul_inv_eq_iff_eq_mul.mp hsys
     have hyY : y ∈ V ⊓ Subgroup.centralizer
         (((A ⊓ Subgroup.centralizer (V : Set G)) ⊔ Subgroup.zpowers s : Subgroup G) : Set G) := by
       refine ⟨hyV, Subgroup.mem_centralizer_iff.mpr ?_⟩
       intro b hb
-      obtain ⟨c, hc, u, hu, rfl⟩ := exists_mul_of_mem_sup hcommB hb
+      obtain ⟨c, hc, u, hu, rfl⟩ := exists_mul_of_mem_sup' hcommB hb
       have hcy : c * y = y * c :=
         (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hc).2 y hyV).symm
       have huy : u * y = y * u := Subgroup.mem_centralizer_iff.mp hsy u hu
@@ -935,7 +837,7 @@ private theorem exists_graphPt {V W₁ W₂ U' : Subgroup G} (hV : IsElemAbelian
     exact Subtype.ext_iff.mp ((hV.1).is_comm.comm ⟨x, hU'V hx⟩ ⟨y, hW₂V hy⟩)
   have hwV : w ∈ V := hW₁V hw
   rw [← hsup'] at hwV
-  obtain ⟨u, hu, y, hy, huy⟩ := exists_mul_of_mem_sup (W₁ := U') (W₂ := W₂) hcomm hwV
+  obtain ⟨u, hu, y, hy, huy⟩ := exists_mul_of_mem_sup' (H := U') (K := W₂) hcomm hwV
   refine ⟨y⁻¹, W₂.inv_mem hy, ?_⟩
   rw [← huy]
   simpa using hu
@@ -1020,7 +922,7 @@ private theorem conjSubgroup_U_props {V W₁ W₂ E U : Subgroup G} (_hV : IsEle
   refine ⟨?_, ?_, ?_, ?_⟩
   · refine (E3.conjSubgroup_mono_left e⁻¹ hUV).trans ?_
     rw [conjSubgroup_V_eq hsup hE₁ hE₂ he']
-  · rw [E3.card_conjSubgroup, hU]
+  · rw [S153E.card_conjSubgroup153, hU]
   · exact conjSubgroup_U_inf_eq_bot (Wᵢ := W₁) hE₁ hU₁ he
   · exact conjSubgroup_U_inf_eq_bot (Wᵢ := W₂) hE₂ hU₂ he
 

@@ -72,9 +72,6 @@ theorem character_mem_irrChar {k V : Type u} [Field k] [AddCommGroup V] [Module 
   · rw [FDRep.of_ρ' ρ]; exact h
   · ext g; simp [FDRep.character, Representation.character, FDRep.of_ρ']
 
-theorem mem_irrChar_conj {G : Type*} [Group G] {χ : G → k} (hχ : χ ∈ irrChar k G) (g h : G) :
-    χ (h * g * h⁻¹) = χ g := irrChar_conj hχ g h
-
 theorem exists_finrank_of_mem_irrChar {G : Type*} [Group G] {χ : G → k}
     (hχ : χ ∈ irrChar k G) : ∃ V : FDRep k G, χ 1 = finrank k V.V := by
   obtain ⟨V, -, rfl⟩ := mem_irrChar.1 hχ

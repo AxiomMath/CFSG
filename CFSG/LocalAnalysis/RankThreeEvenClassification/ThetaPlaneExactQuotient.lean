@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaPlaneProduct
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -256,35 +257,15 @@ theorem thetaPlaneAlpha_map_eq_of_solvable_prime_complement_kernel
       hsurjective hkernelSolvable hkernelComplement plane hpgroup hinjective]
   rfl
 
-theorem injOn_subgroup_of_disjoint_kernel {G : Type u} {H : Type v} [Group G] [Group H]
-    (homomorphism : G →* H) (subgroup : Subgroup G) (hdisjoint : Disjoint subgroup homomorphism.ker) :
-    Set.InjOn homomorphism (subgroup : Set G) := by
-  intro first hfirst second hsecond heq
-  apply mul_inv_eq_one.mp
-  apply Subgroup.disjoint_def.mp hdisjoint (subgroup.mul_mem hfirst (subgroup.inv_mem hsecond))
-  apply MonoidHom.mem_ker.mpr
-  rw [map_mul, map_inv, heq, mul_inv_cancel]
-
 theorem injOn_pSubgroup_of_prime_complement_kernel
     {G : Type u} {H : Type v} [Group G] [Group H] [Finite G]
     (prime : ℕ) (hprime : prime.Prime) (homomorphism : G →* H)
     (hkernelComplement : ¬prime ∣ Nat.card homomorphism.ker)
     (subgroup : Subgroup G) (hpgroup : IsPGroup prime subgroup) :
     Set.InjOn homomorphism (subgroup : Set G) := by
-  exact injOn_subgroup_of_disjoint_kernel homomorphism subgroup
+  exact injOn_of_disjoint_kernel homomorphism subgroup
     (prime_complement_disjoint_pSubgroup prime hprime homomorphism.ker subgroup
       hkernelComplement hpgroup).symm
-
-theorem card_subgroup_map_eq_of_injOn {G : Type u} {H : Type v} [Group G] [Group H]
-    (homomorphism : G →* H) (subgroup : Subgroup G)
-    (hinjective : Set.InjOn homomorphism (subgroup : Set G)) :
-    Nat.card (subgroup.map homomorphism) = Nat.card subgroup := by
-  have hrestrictionInjective : Function.Injective (homomorphism.subgroupMap subgroup) := by
-    intro first second heq
-    apply Subtype.ext
-    exact hinjective first.property second.property (congrArg Subtype.val heq)
-  exact (Nat.card_congr (Equiv.ofBijective (homomorphism.subgroupMap subgroup)
-    ⟨hrestrictionInjective, homomorphism.subgroupMap_surjective subgroup⟩)).symm
 
 theorem thetaPlaneAlpha_le_theta_iff_of_central_pKernel
     {G : Type u} {H : Type v} [Group G] [Group H] [Finite G] [Finite H]

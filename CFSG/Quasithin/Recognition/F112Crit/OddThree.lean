@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Recognition.F112Crit.Theorem723
 public import CFSG.Quasithin.Recognition.F112Crit.Theorem75
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_4
 
 public section
 
@@ -16,20 +19,11 @@ variable {G : Type u} [Group G]
 
 open CosetGeom (graph stab ballStab nbrs sphere vtype γ₀ γ₁ Vv)
 
-theorem comm_of_conj_eq_self {t d : G} (e : t * d * t⁻¹ = d) : t * d = d * t := by
-  calc t * d = t * d * t⁻¹ * t := by group
-    _ = d * t := by rw [e]
-
 theorem conj_mul_pair_eq {t z a b : G} (hz : t * z * t⁻¹ = z) (ha : t * a * t⁻¹ = b)
     (hb : t * b * t⁻¹ = a) (hab : a * b = b * a) : t * (z * (a * b)) * t⁻¹ = z * (a * b) := by
   calc t * (z * (a * b)) * t⁻¹ = (t * z * t⁻¹) * ((t * a * t⁻¹) * (t * b * t⁻¹)) := by group
     _ = z * (b * a) := by rw [hz, ha, hb]
     _ = z * (a * b) := by rw [hab]
-
-theorem card_zpowers_le_two_of_sq {y : G} (hy : y ^ 2 = 1) :
-    Nat.card (Subgroup.zpowers y) ≤ 2 := by
-  rw [Nat.card_zpowers]
-  exact Nat.le_of_dvd two_pos (orderOf_dvd_of_pow_eq_one hy)
 
 theorem conj_swap_of_inv {V N : Subgroup G} (hN : N ≤ Subgroup.centralizer (V : Set G))
     {x z s : G} (hxV : x ∈ Subgroup.normalizer (V : Set G)) (hx3 : x ^ 3 ∈ N) (hz : z ∈ V)
@@ -65,9 +59,9 @@ theorem conj_orbitProd_eq {V N : Subgroup G} [IsMulCommutative ↥V]
   have h3 : x ^ 3 * z * (x ^ 3)⁻¹ = z := by
     have h := Subgroup.mem_centralizer_iff.mp (hN hx3) z hz
     rw [← h, mul_inv_cancel_right]
-  have ha : x * z * x⁻¹ ∈ V := ConjAut.conj_mem V hxV hz
+  have ha : x * z * x⁻¹ ∈ V := UnitaryInvolutionIndex.conj_mem_of_mem_normalizer V hxV hz
   have hb : x ^ 2 * z * (x ^ 2)⁻¹ ∈ V :=
-    ConjAut.conj_mem V (Subgroup.pow_mem _ hxV 2) hz
+    UnitaryInvolutionIndex.conj_mem_of_mem_normalizer V (Subgroup.pow_mem _ hxV 2) hz
   calc x * (z * ((x * z * x⁻¹) * (x ^ 2 * z * (x ^ 2)⁻¹))) * x⁻¹ =
         (x * z * x⁻¹) * (x ^ 2 * z * (x ^ 2)⁻¹) * (x ^ 3 * z * (x ^ 3)⁻¹) := by group
     _ = z * ((x * z * x⁻¹) * (x ^ 2 * z * (x ^ 2)⁻¹)) := by
@@ -87,7 +81,7 @@ theorem comm_eq_one_or_eq_of_closure {V : Subgroup G} [IsMulCommutative ↥V] {t
   | mul a b ha hb iha ihb =>
     have ha' : a ∈ V := hS ▸ ha
     have hb' : b ∈ V := hS ▸ hb
-    have htb : t * b * t⁻¹ ∈ V := ConjAut.conj_mem V ht hb'
+    have htb : t * b * t⁻¹ ∈ V := UnitaryInvolutionIndex.conj_mem_of_mem_normalizer V ht hb'
     have e1 : t * (a * b) * t⁻¹ * (a * b)⁻¹ =
         (t * a * t⁻¹ * a⁻¹) * (t * b * t⁻¹ * b⁻¹) := by
       have hcomm : (t * b * t⁻¹ * b⁻¹) * a⁻¹ = a⁻¹ * (t * b * t⁻¹ * b⁻¹) :=
@@ -103,7 +97,7 @@ theorem comm_eq_one_or_eq_of_closure {V : Subgroup G} [IsMulCommutative ↥V] {t
     · left; exact he
   | inv a ha iha =>
     have ha' : a ∈ V := hS ▸ ha
-    have hta : t * a * t⁻¹ ∈ V := ConjAut.conj_mem V ht ha'
+    have hta : t * a * t⁻¹ ∈ V := UnitaryInvolutionIndex.conj_mem_of_mem_normalizer V ht ha'
     have e1 : t * a⁻¹ * t⁻¹ * a⁻¹⁻¹ = (t * a * t⁻¹ * a⁻¹)⁻¹ := by
       have hcomm : (t * a * t⁻¹)⁻¹ * a = a * (t * a * t⁻¹)⁻¹ :=
         setLike_mul_comm (V.inv_mem hta) ha'
@@ -249,9 +243,9 @@ theorem comm_eq_one_or_pairProd (hc : CritAmalgam G₀ G₁ G₂ T Z) {δ : Cose
   have hinv := (hX.mem_ker_or_inv hG hγ₀ ht htt).resolve_left htN
   obtain ⟨hs1, hs2⟩ := conj_swap_of_inv (ballStab_le_centralizer_Vv hc hδv) hxV
     (hX.pow_mem_ker hx) hzV htz (hinv x hx)
-  have haV : x * z * x⁻¹ ∈ Vv Z δ := ConjAut.conj_mem _ hxV hzV
+  have haV : x * z * x⁻¹ ∈ Vv Z δ := UnitaryInvolutionIndex.conj_mem_of_mem_normalizer _ hxV hzV
   have hbV : x ^ 2 * z * (x ^ 2)⁻¹ ∈ Vv Z δ :=
-    ConjAut.conj_mem _ (Subgroup.pow_mem _ hxV 2) hzV
+    UnitaryInvolutionIndex.conj_mem_of_mem_normalizer _ (Subgroup.pow_mem _ hxV 2) hzV
   obtain ⟨a, hadef⟩ : ∃ a, x * z * x⁻¹ = a := ⟨_, rfl⟩
   obtain ⟨b, hbdef⟩ : ∃ b, x ^ 2 * z * (x ^ 2)⁻¹ = b := ⟨_, rfl⟩
   rw [hadef] at haV
@@ -294,9 +288,9 @@ theorem pairProd_eq_of_three (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : critB G
   have hμ : vtype (γ₀ G₀ G₁ G₂) = false := CosetGeom.vtype_γ₀
   have hδ'v : vtype δ' = true := vtype_eq_true_of_mem_nbrs hμ hδ'
   obtain ⟨v, hv, hvN⟩ :=
-    IsConcreteLE.not_le_iff_exists.mp (not_Vv_le_ballStab_of_three hc hb hL hμ hδ hδ' hne)
+    not_le_iff_exists_mem_notMem.mp (not_Vv_le_ballStab_of_three hc hb hL hμ hδ hδ' hne)
   obtain ⟨w, hw, hwN⟩ :=
-    IsConcreteLE.not_le_iff_exists.mp (not_Vv_le_ballStab_of_three hc hb hL hμ hδ' hδ hne.symm)
+    not_le_iff_exists_mem_notMem.mp (not_Vv_le_ballStab_of_three hc hb hL hμ hδ' hδ hne.symm)
   have hne1 := mul_ne_mul_of_three hc hb hbase hμ hδ hδ' hv hvN hw hwN
   have hvst := Vv_le_stab_inf_of_three hc hb hμ hδ hδ' hv
   have hwst := Vv_le_stab_inf_of_three hc hb hμ hδ' hδ hw
@@ -322,7 +316,7 @@ theorem pairProd_eq_of_three (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : critB G
   have e2 := h2.resolve_left hc2
   have hcV : v * w * v⁻¹ * w⁻¹ ∈ Vv Z δ' := by
     have hnorm := (lemma63_2' hc hδ'v).2.2.2.2
-    exact (Vv Z δ').mul_mem (ConjAut.conj_mem _ (hnorm hvst.1) hw) ((Vv Z δ').inv_mem hw)
+    exact (Vv Z δ').mul_mem (UnitaryInvolutionIndex.conj_mem_of_mem_normalizer _ (hnorm hvst.1) hw) ((Vv Z δ').inv_mem hw)
   have hcc := hsq hδ'v _ hcV
   have hinv : w * v * w⁻¹ * v⁻¹ = v * w * v⁻¹ * w⁻¹ := by
     have h' : w * v * w⁻¹ * v⁻¹ = (v * w * v⁻¹ * w⁻¹)⁻¹ := by group
@@ -340,7 +334,7 @@ theorem eq_one_of_mem_Vv_of_centralizes (hc : CritAmalgam G₀ G₁ G₂ T Z)
     (Subgroup.le_centralizer_iff.mpr ((Subgroup.zpowers_le).mpr hyG0)).trans
       (Subgroup.centralizer_le_normalizer _)
   have hpg : IsPGroup 2 (Subgroup.zpowers y) :=
-    (isPGroup_of_isElemAbelian (lemma63_2' hc hδ).1).to_le ((Subgroup.zpowers_le).mpr hy)
+    (G92.isPGroup_two_of_elem (lemma63_2' hc hδ).1).to_le ((Subgroup.zpowers_le).mpr hy)
   have hyG : y ∈ G₀ :=
     CosetGeom.stab_le δ (pCoreOf_le 2 _ ((lemma63_2' hc hδ).2.1 hy))
   have hle : Subgroup.zpowers y ≤ pCoreOf 2 G₀ :=
@@ -370,9 +364,9 @@ theorem card_Vv_ne_eight_of_three (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : cr
   have hzV : z ∈ Vv Z (γ₁ G₀ G₁ G₂) := by
     rw [hV₀]
     exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_zpowers z))
-  have haV : x * z * x⁻¹ ∈ Vv Z (γ₁ G₀ G₁ G₂) := ConjAut.conj_mem _ hxV hzV
+  have haV : x * z * x⁻¹ ∈ Vv Z (γ₁ G₀ G₁ G₂) := UnitaryInvolutionIndex.conj_mem_of_mem_normalizer _ hxV hzV
   have hbV : x ^ 2 * z * (x ^ 2)⁻¹ ∈ Vv Z (γ₁ G₀ G₁ G₂) :=
-    ConjAut.conj_mem _ (Subgroup.pow_mem _ hxV 2) hzV
+    UnitaryInvolutionIndex.conj_mem_of_mem_normalizer _ (Subgroup.pow_mem _ hxV 2) hzV
   have hxfix := conj_orbitProd_eq hcent hxV (hbase.pow_mem_ker hx) hzV
   obtain ⟨a, hadef⟩ : ∃ a, x * z * x⁻¹ = a := ⟨_, rfl⟩
   obtain ⟨b, hbdef⟩ : ∃ b, x ^ 2 * z * (x ^ 2)⁻¹ = b := ⟨_, rfl⟩
@@ -397,7 +391,7 @@ theorem card_Vv_ne_eight_of_three (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : cr
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers a)))
     have hzle : Subgroup.zpowers z ≤ Vv Z (γ₁ G₀ G₁ G₂) := (Subgroup.zpowers_le).mpr hzV
     have hale : Subgroup.zpowers a ≤ Vv Z (γ₁ G₀ G₁ G₂) := (Subgroup.zpowers_le).mpr haV
-    have hc4 := card_sup_le_of_le_normalizer (le_normalizer_of_le_comm hzle hale)
+    have hc4 := card_sup_le_mul_of_le_normalizer (le_normalizer_of_le_comm hzle hale)
     have hz2 := card_zpowers_le_two_of_sq (h2'.1.2 z hzV)
     have ha2 := card_zpowers_le_two_of_sq (h2'.1.2 a haV)
     have h3 := Subgroup.card_le_of_le hle
@@ -416,9 +410,9 @@ theorem card_Vv_ne_eight_of_three (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : cr
         have htz : t * z * t⁻¹ = z := by rw [hzc t ht.2, mul_inv_cancel_right]
         obtain ⟨hs1, hs2⟩ := conj_swap_of_inv hcent hxV (hbase.pow_mem_ker hx) hzV htz (hinv x hx)
         rw [hadef, hbdef] at hs1 hs2
-        exact comm_of_conj_eq_self (conj_mul_pair_eq htz hs1 hs2 hab)
+        exact CFSG.commute_of_conj_eq (conj_mul_pair_eq htz hs1 hs2 hab)
     · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact comm_of_conj_eq_self hxfix
+      exact CFSG.commute_of_conj_eq hxfix
   have hG₁ : G₁ ≤ Subgroup.centralizer ({z * (a * b)} : Set G) := by
     intro g hg
     have hgst : g ∈ stab (γ₀ G₀ G₁ G₂) := by rw [hc.stab_γ₀_eq]; exact hg
@@ -469,7 +463,7 @@ theorem card_Vv_ne_eight_of_three (hc : CritAmalgam G₀ G₁ G₂ T Z) (hb : cr
             group
         _ = z * (a * b) := by rw [hkz, ea, eb, ← hpair, hadef, hbdef]
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact comm_of_conj_eq_self e
+    exact CFSG.commute_of_conj_eq e
   have hG₂' : G₂ ≤ Subgroup.centralizer ({z * (a * b)} : Set G) := fun g hg =>
     hG₂ (by rw [hc.stab_γ₁_eq]; exact hg)
   have hG0 : G₀ ≤ Subgroup.centralizer ({z * (a * b)} : Set G) := by

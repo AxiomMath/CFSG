@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item1417
 import CFSG.RankThree.PartTwo.Sec13.Item134Sylow
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec14.Concl143Std
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -62,7 +64,7 @@ theorem mem_normalizer_sup_theta {a x : G} (hx : x ∈ Subgroup.centralizer ({a}
       inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({a} : Set G))) :
     x ∈ Subgroup.normalizer ((K' ⊔ inSubgroup (aschbacherSolvableCore 3)
       (Subgroup.centralizer ({a} : Set G)) : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_mem fun n hn => ?_
+  refine mem_normalizer_of_forall_conj_mem fun n hn => ?_
   have h1 := commutator_mem_theta_of_mem_sup hx hK' h hn
   have e : x * n * x⁻¹ = ⁅n, x⁆⁻¹ * n := by simp only [commutatorElement_def]; group
   rw [e]
@@ -75,7 +77,7 @@ theorem eq_one_of_mem_theta_of_isPGroup {a : G} {R : Subgroup G} (hR : IsPGroup 
   obtain ⟨k, hk⟩ := hR ⟨z, hzR⟩
   have hk' : z ^ 3 ^ k = 1 := by simpa using congrArg Subtype.val hk
   exact eq_one_of_mem_of_pow_three_pow
-    (Sec6.theta_solvable_and_not_dvd (Subgroup.centralizer ({a} : Set G))).2 hzT hk'
+    (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime (Subgroup.centralizer ({a} : Set G))).2 hzT hk'
 
 theorem exists_isSylowOf_commute_of_le {a : G} {A S K' : Subgroup G} (hAp : IsPGroup 3 A)
     (hAS : A ≤ S) (hSC : S ≤ Subgroup.centralizer ({a} : Set G))

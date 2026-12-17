@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitTraceInner
 public import CFSG.LocalAnalysis.UniquenessCase.UC22FunSplitSmallInner
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -223,7 +224,7 @@ private theorem exists_inner_normalizer_longSL2_of_frame
   let fr := F.toFrame hij s t
   let ψ := F.longSL2 hij s t
   have hgN : spinAction Q g ∈ Subgroup.normalizer (fr.La.range : Set (V ≃ₗ[K] V)) := by
-    have h := CFSG.ClassicalInvolution.Models.Transfer.map_mem_normalizer (spinAction Q) hg
+    have h := StandardType.mem_normalizer_map_aux (spinAction Q) hg
     rwa [map_longSL2_range] at h
   have hgoN : Odd (orderOf (spinAction Q g)) :=
     Odd.of_dvd_nat hgo (orderOf_map_dvd (spinAction Q) g)
@@ -361,7 +362,7 @@ private theorem orthogonal_odd_inner
   have hR0mem : (D0.rootGroup (Pi.single k0 1) ⊔
       D0.rootGroup (-Pi.single k0 1)) ∈ fundamentalSubgroups .POmegaOdd D0 := by
     refine ⟨1, Pi.single k0 1, Or.inl hlong, ?_⟩
-    exact (CFSG.ClassicalInvolution.ModelFacts.map_conj_one _).symm
+    exact (LieType.Steinberg.map_conj_one _).symm
   have hR0eq : (D0.rootGroup (Pi.single k0 1) ⊔
       D0.rootGroup (-Pi.single k0 1)) = (F.longSL2 hij true false).range := by
     have h := CFSG.LieType.Universal.Spin.OddCT.rankOne_le_range (K := K) (n := n) k0
@@ -406,7 +407,7 @@ private theorem orthogonal_plus_inner
   have hR0mem : (D0.rootGroup (Pi.single k0 1) ⊔
       D0.rootGroup (-Pi.single k0 1)) ∈ fundamentalSubgroups .POmegaPlus D0 := by
     refine ⟨1, Pi.single k0 1, Or.inl hlong, ?_⟩
-    exact (CFSG.ClassicalInvolution.ModelFacts.map_conj_one _).symm
+    exact (LieType.Steinberg.map_conj_one _).symm
   have hR0eq : (D0.rootGroup (Pi.single k0 1) ⊔
       D0.rootGroup (-Pi.single k0 1)) =
         (F.longSL2 hij true (rootSignD n k0)).range := by
@@ -461,7 +462,7 @@ private theorem orthogonal_minus_inner
   have hR0mem : (D0.rootGroup (Pi.single k0 1) ⊔
       D0.rootGroup (-Pi.single k0 1)) ∈ fundamentalSubgroups .POmegaMinus D0 := by
     refine ⟨1, Pi.single k0 1, Or.inl hlong, ?_⟩
-    exact (CFSG.ClassicalInvolution.ModelFacts.map_conj_one _).symm
+    exact (LieType.Steinberg.map_conj_one _).symm
   have hR0eq : (D0.rootGroup (Pi.single k0 1) ⊔
       D0.rootGroup (-Pi.single k0 1)) =
         (F.longSL2 hij true false).range := by

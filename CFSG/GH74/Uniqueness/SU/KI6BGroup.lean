@@ -7,6 +7,9 @@ public import CFSG.GH74.Uniqueness.SU.KI1r3Y
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -47,13 +50,13 @@ theorem exists_involution_sup_zpowers {y x t : H}
     exact (Commute.pow_right (show Commute y x from hcomm) _).eq
   have hy_not : y ∉ zpowers t := by
     intro hyt'
-    rcases CFSG.GH74.Uniqueness.SU.K.R3.LemmaYAux.eq_one_or_eq_of_mem_zpowers ht hyt' with h1 | h1
+    rcases mem_zpowers_involution ht hyt' with h1 | h1
     · rw [h1, orderOf_one] at hy4; omega
     · have hy2 : y * y = 1 := by rw [h1]; exact ht
       have : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hy2)
       rw [hy4] at this
       omega
-  rcases CFSG.GH74.Uniqueness.SU.K.R3.LemmaYAux.eq_one_or_eq_of_mem_zpowers ht hww with h1 | h1
+  rcases mem_zpowers_involution ht hww with h1 | h1
   · refine ⟨w, h1, ?_, ?_, Subgroup.mem_sup_right hwx⟩
     · intro h; exact hjmin (h ▸ one_mem _)
     · intro h; exact hjmin (h ▸ Subgroup.mem_zpowers t)
@@ -118,11 +121,11 @@ theorem two_le_pRank_sup_zpowers [Finite H] {y x t : H}
     omega
   have hvt' : v ∉ zpowers t := by
     intro hmem
-    rcases CFSG.GH74.Uniqueness.SU.K.R3.LemmaYAux.eq_one_or_eq_of_mem_zpowers ht hmem with h | h
+    rcases mem_zpowers_involution ht hmem with h | h
     · exact hv1 h
     · exact hvt h
   have hcomm_tv : t * v = v * t := by
-    obtain ⟨a, ha, b, hb, rfl⟩ := SU1.mem_sup_of_commute hcommA hvmem
+    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcommA hvmem
     have hta : t * a = a * t := by
       obtain ⟨m, rfl⟩ := ha
       obtain ⟨n, hn⟩ := hty
@@ -152,11 +155,11 @@ theorem exists_four_group_inf_eq_bot [Finite H] (N : Subgroup H) (h3 : 3 ≤ Ope
   obtain ⟨E, -, hE, hEcard⟩ := SU1.exists_isElemAbelian_of_le_pRank Nat.prime_two
     (H := (⊤ : Subgroup H)) (k := 3) h3
   have hEsq : ∀ x ∈ E, x * x = 1 := fun x hx => by
-    have := (SU1.isElemAbelian_iff.mp hE).2 x hx
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).2 x hx
     rwa [pow_two] at this
-  have hEcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := (SU1.isElemAbelian_iff.mp hE).1
-  have hA : Open.IsElemAbelian 2 (E ⊓ N) := SU1.IsElemAbelian.mono inf_le_left hE
-  obtain ⟨k, hk⟩ := SU1.IsElemAbelian.exists_card Nat.prime_two hA
+  have hEcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hE).1
+  have hA : Open.IsElemAbelian 2 (E ⊓ N) := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono inf_le_left hE
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_two hA
   have hk1 : k ≤ 1 := (SU1.le_pRank (by norm_num) inf_le_right hA hk).trans hN
   have hfour : ∀ (b c : H), b ∈ E → c ∈ E → b ≠ 1 → c ∉ zpowers b →
       Nat.card (zpowers b ⊔ zpowers c : Subgroup H) = 4 ∧
@@ -166,10 +169,10 @@ theorem exists_four_group_inf_eq_bot [Finite H] (N : Subgroup H) (h3 : 3 ≤ Ope
       (by rw [pow_two]; exact hEsq b hb) (by rw [pow_two]; exact hEsq c hc) hb1 hcb
       (hEcomm b hb c hc)
     refine ⟨by rw [hcard]; norm_num, fun u hu => ?_⟩
-    have := (SU1.isElemAbelian_iff.mp hel).2 u hu
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hel).2 u hu
     rwa [pow_two] at this
   have hzp : ∀ {a : H}, a * a = 1 → ∀ g ∈ zpowers a, g = 1 ∨ g = a := fun {a} ha g hg =>
-    CFSG.GH74.Uniqueness.SU.K.R3.LemmaYAux.eq_one_or_eq_of_mem_zpowers ha hg
+    mem_zpowers_involution ha hg
   rcases Nat.lt_or_ge k 1 with hk0 | hk1'
   ·
     have hk0' : k = 0 := by omega
@@ -250,7 +253,7 @@ theorem exists_four_group_inf_eq_bot [Finite H] (N : Subgroup H) (h3 : 3 ≤ Ope
       have hcommbc : ∀ a ∈ zpowers b, ∀ d ∈ zpowers c, a * d = d * a := by
         rintro a ⟨m, rfl⟩ d ⟨l, rfl⟩
         exact (Commute.zpow_zpow (show Commute b c from hEcomm b hbE c hcE) m l).eq
-      obtain ⟨a', ha', c', hc', hac⟩ := SU1.mem_sup_of_commute hcommbc hxU
+      obtain ⟨a', ha', c', hc', hac⟩ := mem_sup_of_comm hcommbc hxU
       rcases hzp (hEsq c hcE) c' hc' with h1 | h1
       ·
         rw [h1, mul_one] at hac

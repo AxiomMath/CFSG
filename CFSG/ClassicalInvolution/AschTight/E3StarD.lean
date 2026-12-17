@@ -145,7 +145,7 @@ theorem innerDiagonalTwo_of_c19 (h5 : C19_5Tmp p f) (h16 : C19_16Tmp p f) [Finit
     (hIH : ∀ e : ℕ, 5 ≤ p ^ e → CITBelowU p e (Nat.card G)) : InnerDiagonalTwo p f K := by
   intro e hFcard hF h3 x hx
   refine h5 G K z ht e hFcard hF h3 x (h16 G K z ht hIH (x : G) ?_ ?_)
-  · rw [← normalizer_eq_centralizer_of_tight ht.toTightBranch]
+  · rw [← S19R.TightStdDelta.normEq ht.toTightBranch]
     exact x.2
   · have := hx.map (Subgroup.normalizer (K : Set G)).subtype
     rwa [MonoidHom.map_zpowers] at this

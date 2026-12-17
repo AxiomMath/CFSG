@@ -147,14 +147,14 @@ theorem exists_complement_of_coprime {U H : Subgroup G} {t d : G} (hHU : H ≤ U
   ·
     refine le_antisymm (sup_le (map_subtype_le _) (zpowers_le.mpr htU)) fun x hx => ?_
     rcases hπ1 ⟨x, hx⟩ with h1 | h1
-    · exact mem_sup_left ⟨⟨x, hx⟩, h1, rfl⟩
+    · exact Subgroup.mem_sup_left ⟨⟨x, hx⟩, h1, rfl⟩
     · have hxt : π (⟨x, hx⟩ * ⟨t, htU⟩⁻¹) = 1 := by
         rw [map_mul, map_inv, h1, hπt, mul_inv_cancel]
       have e : x = ((⟨x, hx⟩ * ⟨t, htU⟩⁻¹ : U) : G) * t := by
         simp only [Subgroup.coe_mul, Subgroup.coe_inv]
         group
       rw [e]
-      exact mul_mem (mem_sup_left ⟨_, hxt, rfl⟩) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left ⟨_, hxt, rfl⟩) (Subgroup.mem_sup_right (mem_zpowers t))
   ·
     refine mem_normalizer_iff''.mpr fun x => ⟨fun hx => ?_, fun hx => ?_⟩
     · obtain ⟨y, hy, rfl⟩ := hx

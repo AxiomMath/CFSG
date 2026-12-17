@@ -63,11 +63,12 @@ import CFSG.RankThree.PartTwo.Sec21.Membership
 import CFSG.RankThree.PartTwo.Sec21.SylowThree
 import CFSG.RankThree.PartTwo.Sec4.Census.Open43
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Sporadic.Schreier.TitsOther
-import Certificates.Certificate10019
-import Certificates.Certificate10019Base
-import Certificates.Certificate2202
+import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckInputs
+import CFSG.Sporadic.Schreier.M22
+meta import CFSG.Sporadic.Schreier.M22
+import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
 
 public section
 
@@ -102,7 +103,7 @@ theorem card_le_three_mul_card_inf_linear_of_pow_three {F : Type} [Field F] [Fin
     have key : ∀ σ : F ≃+* F, ∀ x ∈ linearAutGroup 3 F,
         fieldAut 3 F σ * x * (fieldAut 3 F σ)⁻¹ ∈ linearAutGroup 3 F := by
       intro σ x hx
-      rw [Sec4.linearAutGroup_three_eq_range] at hx ⊢
+      rw [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range] at hx ⊢
       obtain ⟨A, rfl⟩ := hx
       refine ⟨Matrix.GeneralLinearGroup.map (σ : F →+* F) A, ?_⟩
       rw [fieldAut_mul_conjAut, mul_inv_cancel_right]
@@ -124,7 +125,7 @@ theorem card_le_three_mul_card_inf_linear_of_pow_three {F : Type} [Field F] [Fin
         KFacts.linear_order_three_field_descent (by norm_num) b (hT b hb) hbN
       refine ⟨conjAut 3 F H * conjAut 3 F (Matrix.GeneralLinearGroup.map (σ : F →+* F) H⁻¹),
         ?_, fieldAut 3 F σ, ⟨σ, rfl⟩, ?_⟩
-      · rw [Sec4.linearAutGroup_three_eq_range]
+      · rw [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range]
         exact ⟨_, map_mul _ _ _⟩
       · rw [hH, ← map_inv, mul_assoc, fieldAut_mul_conjAut, ← mul_assoc]
   exact CFSG.GroupTheory.ExtraspecialThreeFive.card_le_three_mul_card_inf_of_pow_three

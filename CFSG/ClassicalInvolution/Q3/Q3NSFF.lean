@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3NSFuzzy
 public import CFSG.ClassicalInvolution.Q3.Q3ALPre
 public import CFSG.ClassicalInvolution.Q3.Q3PStage
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,7 +28,7 @@ theorem mem_centralizer_of_alphaCore_eq_bot3 {J : Subgroup G} {z₁ z₂ : G}
     (hz₁ne : z₁ ≠ 1) (hα : alphaCore (Subgroup.closure ({z₁, z₂} : Set G)) = ⊥) :
     ∀ x ∈ J, z₂ * x = x * z₂ := by
   intro x hx
-  have hA : IsPGroup 2 (Subgroup.zpowers z₂) := isPGroup_zpowers_of_mul_self_eq_one hz₂sq
+  have hA : IsPGroup 2 (Subgroup.zpowers z₂) := RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hz₂sq
   have hAJ : Subgroup.zpowers z₂ ≤ trivialOnQuot J := Subgroup.zpowers_le.mpr hz₂
   obtain ⟨h, hh, n, hn, hxhn⟩ := exists_mem_inf_centralizer_mul hA hAJ hx
   have hn1 : n ∈ oddCoreIn (Subgroup.centralizer ({z₁} : Set G)) :=
@@ -89,7 +91,7 @@ theorem ntNoFuzzyFrame3_of_balance_generation (h1 : NTFuzzyBalance3) (h2 : NTFuz
   have hIH := h.common.lieSystems
   have hnab := h.common.nonab
   have hMFZ := RouteD.Gaps.fundNoncentral 3
-  have hsq : ∀ i, a i * a i = 1 := fun i => mul_self_eq_one_of_member (hJ i).2
+  have hsq : ∀ i, a i * a i = 1 := fun i => Q3W.mul_self_eq_one_of_isClassicalMember3 (hJ i).2
   have hne1 : ∀ i, a i ≠ 1 := fun i => (hJ i).2.ne_one
   have haA : ∀ i, a i ∈ A := fun i => hAdef ▸ Subgroup.subset_closure ⟨i, rfl⟩
   have hcomm : ∀ i j, a i * a j = a j * a i := fun i j =>
@@ -134,7 +136,7 @@ theorem ntNoFuzzyFrame3_of_balance_generation (h1 : NTFuzzyBalance3) (h2 : NTFuz
   have hcentJ : ∀ i j : Fin 3, i ≠ j → J i ≤ Subgroup.centralizer ({a j} : Set G) :=
     fun i j hij x hx => Subgroup.mem_centralizer_singleton_iff.mpr (hcent i j hij x hx).symm
   have hcentI : ∀ i : Fin 3, J i ≤ Subgroup.centralizer ({a i} : Set G) :=
-    fun i => isSubnormal_le (hJ i).2.subnormal
+    fun i => Open.IsSubnormal.le (hJ i).2.subnormal
   have hnc : ∀ f : G, f ≠ 1 → f ∉ Subgroup.center G := fun f hf1 hfc =>
     not_subset_center_of_ne_one hnab hf1 (Set.singleton_subset_iff.mpr hfc)
   have hex : ∀ i : Fin 3, classicalInvolutionOddCore ↥(J i) = ⊥ := by
@@ -143,7 +145,7 @@ theorem ntNoFuzzyFrame3_of_balance_generation (h1 : NTFuzzyBalance3) (h2 : NTFuz
       fin_cases i
       exacts [⟨1, by decide⟩, ⟨0, by decide⟩, ⟨0, by decide⟩]
     refine classicalInvolutionOddCore_eq_bot_of_deltaCore_eq_bot₃ hΩ.conjInvariant hIH (hJ i).1
-      (hJ i).2 (Q3NT.le_centralizer_closure_pair (hcentI i) (hcentJ i j hij))
+      (hJ i).2 (le_centralizer_closure_pair (hcentI i) (hcentJ i j hij))
       (fun f _ hf1 => hnc f hf1) ?_
     exact le_bot_iff.mp (by simpa [hα i j hij] using (deltaCore_le_alphaCore
       (F := Subgroup.closure ({a i, a j} : Set G))))

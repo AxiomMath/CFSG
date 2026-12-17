@@ -114,12 +114,12 @@ theorem false_of_k2_inner [Finite K] (hK : ringChar K ≠ 2) {ℓ e : ℕ} (hℓ
     apply hs1
     exact (MulAut.congr (oTransport Str 1 hStr)).injective (by rw [h1, map_one])
   have hJ : J.Nonempty :=
-    Finset.nonempty_iff_ne_empty.2 fun h => hne (oκ_sgnPair_eq_one h2 hw (Or.inl h))
-  have hJc : Jᶜ.Nonempty := Finset.nonempty_iff_ne_empty.2 fun h =>
+    Finset.ne_empty_iff_nonempty.1 fun h => hne (oκ_sgnPair_eq_one h2 hw (Or.inl h))
+  have hJc : Jᶜ.Nonempty := Finset.ne_empty_iff_nonempty.1 fun h =>
     hne (oκ_sgnPair_eq_one h2 hw (Or.inr (Finset.compl_eq_empty_iff _ |>.1 h)))
   have hJ : J.Nonempty :=
-    Finset.nonempty_iff_ne_empty.2 fun h => hne (oκ_sgnPair_eq_one h2 hw (Or.inl h))
-  have hJc : Jᶜ.Nonempty := Finset.nonempty_iff_ne_empty.2 fun h =>
+    Finset.ne_empty_iff_nonempty.1 fun h => hne (oκ_sgnPair_eq_one h2 hw (Or.inl h))
+  have hJc : Jᶜ.Nonempty := Finset.ne_empty_iff_nonempty.1 fun h =>
     hne (oκ_sgnPair_eq_one h2 hw (Or.inr (Finset.compl_eq_empty_iff _ |>.1 h)))
   exact false_of_k2_sign hK hw hd' hJ hJc hfix' hQc'
 

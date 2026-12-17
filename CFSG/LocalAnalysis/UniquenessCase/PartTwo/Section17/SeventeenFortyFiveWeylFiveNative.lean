@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFiveWeylFiveNativeSplit
 import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcToral
 import CFSG.LieType.Chevalley.CLSOddE7RationalDerivedIndex
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -23,10 +24,10 @@ private theorem baseChangeGL_conj_entrywise
   have hcomp : σ'.toRingHom.comp ι = ι.comp σ.toRingHom := RingHom.ext hσ
   have hmid : baseChangeGL ι (Units.map (entrywiseHom σ.toRingHom) y) =
       Units.map (entrywiseHom σ'.toRingHom) (baseChangeGL ι y) := by
-    rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self,
-      CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hcomp]
-  simp only [map_mul, map_inv, baseChangeGL_rootDiagUnit, hmid]
+  simp only [map_mul, map_inv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hmid]
 
 theorem weylFive_native
     {τ : Tag} (hτ : τ = .G2 ∨ τ = .D4 ∨ τ = .F4) {K : Type} [Field K]
@@ -66,7 +67,7 @@ theorem weylFive_native
     exact hℓ31 ((Nat.prime_dvd_prime_iff_eq (by norm_num : Nat.Prime 31) hℓp).1 h2).symm
   have hdvd : 31 ∣ Nat.card (GaloisField ℓ (f * 30)) - 1 := by
     rw [hK'card]
-    exact CFSG.LocalAnalysis.RankFourTheoremC.crossExc_dvd_pow_pred_sub_one (p := 31)
+    exact dvd_pow_pred_sub_one (p := 31)
       (q := Nat.card K) (by norm_num) h31K
   obtain ⟨ι⟩ : Nonempty (K →ₐ[ZMod ℓ] GaloisField ℓ (f * 30)) :=
     FiniteField.nonempty_algHom_of_finrank_dvd (F := ZMod ℓ) (K := K)
@@ -74,11 +75,10 @@ theorem weylFive_native
         rw [GaloisField.finrank ℓ hfm, ← hf]
         exact dvd_mul_right f 30)
   let σa : K ≃ₐ[ZMod ℓ] K :=
-    { toRingEquiv := σ
-      commutes' := fun c => by
-        have h : (σ : K →+* K).comp (algebraMap (ZMod ℓ) K) = algebraMap (ZMod ℓ) K :=
-          RingHom.ext_zmod _ _
-        exact DFunLike.congr_fun h c }
+    AlgEquiv.ofCommutes σ fun c => by
+      have h : (σ : K →+* K).comp (algebraMap (ZMod ℓ) K) = algebraMap (ZMod ℓ) K :=
+        RingHom.ext_zmod _ _
+      exact DFunLike.congr_fun h c
   obtain ⟨n, hn⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow (ZMod ℓ) K).2 σa
   let σ' : GaloisField ℓ (f * 30) ≃+* GaloisField ℓ (f * 30) :=
     RingEquiv.ofBijective (iterateFrobenius (GaloisField ℓ (f * 30)) ℓ (n : ℕ))

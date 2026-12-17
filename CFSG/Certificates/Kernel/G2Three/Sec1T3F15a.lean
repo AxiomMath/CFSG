@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.G2Three.Sec1T3F13
 public import CFSG.Certificates.Kernel.G2Three.Sec1T3CSound
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.TabOps4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Set.Defs
+import CFSG.Shared.Open.LocalVocabulary_2
 
 public section
 
@@ -31,7 +35,7 @@ theorem f15a_cenE_lt {X y i : ℕ} (h : (cenE P C X y).testBit i = true) : i < 1
   have e : cenE P C X y = Nat.rec (motive := fun _ => Nat) 0 (fun i acc =>
       nIf(bAnd(hasB X i, Nat.beq (atR (rowT P i) y) (atR (rowT C i) y)),
         Nat.lor acc (Nat.shiftLeft 1 i), acc)) 128 := by
-    simp only [cenE, strictN_eq]
+    simp only [cenE, KS.Ord.strictN_eqO]
   rw [e, recMask_bit] at h
   obtain ⟨j, hj, -, rfl⟩ := h
   exact hj
@@ -44,24 +48,6 @@ theorem f15a_listAnd_iff (f : ℕ → Bool) : ∀ l : List ℕ,
     change (f c && List.rec (motive := fun _ => Bool) true (fun c _ ih => f c && ih) l) =
       true ↔ _
     rw [Bool.and_eq_true, f15a_listAnd_iff f l, List.forall_mem_cons]
-
-omit [Group Γ] in
-theorem f15a_subM {X Y : ℕ} (h : subM X Y = true) : mset elt X ⊆ mset elt Y :=
-  subset_of_land (Nat.eq_of_beq_eq_true h)
-
-omit [Group Γ] in
-theorem f15a_mset_land (hinj : ∀ i < 128, ∀ j < 128, elt i = elt j → i = j) (A B : ℕ) :
-    mset elt (Nat.land A B) = mset elt A ∩ mset elt B := by
-  ext g
-  simp only [mset, Set.mem_ofPred_eq, Set.mem_inter_iff, hasB_eq]
-  change (∃ i < 128, (A &&& B).testBit i = true ∧ elt i = g) ↔ _
-  simp only [Nat.testBit_and, Bool.and_eq_true]
-  constructor
-  · rintro ⟨i, hi, ⟨h1, h2⟩, he⟩
-    exact ⟨⟨i, hi, h1, he⟩, ⟨i, hi, h2, he⟩⟩
-  · rintro ⟨⟨i, hi, h1, rfl⟩, ⟨j, hj, h2, he⟩⟩
-    rw [hinj j hj i hi he] at h2
-    exact ⟨i, hi, ⟨h1, h2⟩, rfl⟩
 
 section Tables
 
@@ -85,11 +71,11 @@ theorem f15a_cenS (X : ℕ) (gs : List ℕ) (hgs : ∀ g ∈ gs, g < 128) :
 theorem f15a_upS (X Zm : ℕ) (gs : List ℕ) (hgs : ∀ g ∈ gs, g < 128) :
     mset elt (upS P C V X Zm gs) =
       {x | x ∈ mset elt X ∧ ∀ g ∈ gs, ⁅x, elt g⁆ ∈ mset elt Zm} := by
-  simp only [upS, strictN_eq]
+  simp only [upS, KS.Ord.strictN_eqO]
   rw [mset_recMaskId]
   ext x
   simp only [Set.mem_ofPred_eq]
-  simp only [bAnd_eq, Bool.and_eq_true, f15a_listAnd_iff]
+  simp only [C690.gcBA, Bool.and_eq_true, f15a_listAnd_iff]
   constructor
   · rintro ⟨i, hi, ⟨hX, hc⟩, rfl⟩
     refine ⟨(mem_mset_iff hR.inj hi).2 hX, fun g hg => ?_⟩
@@ -103,7 +89,7 @@ theorem f15a_upS (X Zm : ℕ) (gs : List ℕ) (hgs : ∀ g ∈ gs, g < 128) :
 
 theorem f15a_conjM {s : ℕ} (hs : s < 128) (X : ℕ) :
     mset elt (conjM P C V s X) = {y | ∃ x ∈ mset elt X, elt s * x * (elt s)⁻¹ = y} := by
-  simp only [conjM, strictN_eq]
+  simp only [conjM, KS.Ord.strictN_eqO]
   rw [mset_recMask (fun i => hasB X i) (fun i => conjR (rowT P s) (rowT C (atR V s)) i)
     (fun i _ => atR_lt _ _)]
   ext y
@@ -189,12 +175,6 @@ theorem f15a_zSeries_one {s : Set Γ} : zSeries 1 (closure s) = cen (closure s) 
   ext x
   simp only [Set.mem_ofPred_eq, mem_bot, commutatorElement_eq_one_iff_mul_comm]
 
-theorem f15a_normal {T N : Subgroup Γ} (hn : ∀ t ∈ T, ∀ n ∈ N, t * n * t⁻¹ ∈ N) :
-    (N.subgroupOf T).Normal :=
-  ⟨fun n hmem g => by
-    rw [mem_subgroupOf] at hmem ⊢
-    simpa using hn g.1 g.2 n hmem⟩
-
 theorem f15a_mk_sq {T N : Subgroup Γ} [(N.subgroupOf T).Normal] (t : ↥T) :
     (QuotientGroup.mk' (N.subgroupOf T) t) * QuotientGroup.mk' (N.subgroupOf T) t = 1 ↔
       (t : Γ) * t ∈ N := by
@@ -209,7 +189,7 @@ theorem f15a_secE [Finite Γ] {T N : Subgroup Γ} {k : ℕ} (hNT : N ≤ T)
     (hn : ∀ t ∈ T, ∀ n ∈ N, t * n * t⁻¹ ∈ N) (hsq : ∀ t ∈ T, t * t ∈ N)
     (hc : (T : Set Γ).ncard = 2 ^ k * (N : Set Γ).ncard) :
     SecProp T N (fun Y _ _ _ => IsE k Y) := by
-  have hnorm := f15a_normal hn
+  have hnorm := normal_subgroupOf_of_conj hn
   refine ⟨hnorm, ?_, ?_⟩
   · have hq : ∀ q : ↥T ⧸ N.subgroupOf T, q * q = 1 := by
       intro q
@@ -231,7 +211,7 @@ theorem f15a_secMax [Finite Γ] {T N X₁ X₂ : Subgroup Γ} (hNT : N ≤ T)
       (f15aP T N K ∧ ∀ K', f15aP T N K' → K ≤ K' → K = K') ↔ K = X₁ ∨ K = X₂) :
     SecProp T N (fun Y _ _ π => maxElemAbelian (⊤ : Subgroup Y) =
       {(X₁.subgroupOf T).map π, (X₂.subgroupOf T).map π}) := by
-  have hnorm := f15a_normal hn
+  have hnorm := normal_subgroupOf_of_conj hn
   refine ⟨hnorm, ?_⟩
   set π := QuotientGroup.mk' (N.subgroupOf T)
   have hsurj : Function.Surjective π := QuotientGroup.mk'_surjective _
@@ -364,12 +344,12 @@ theorem f15a_q8U (r s N : ℕ) :
     mset elt (q8U P r s N) = {x | ∃ k < 8, ∃ n ∈ mset elt N, elt (d8I P r s k) * n = x} := by
   have e : q8U P r s N = Nat.rec (motive := fun _ => Nat) 0
       (fun k acc => Nat.lor acc (imgR (rowT P (d8I P r s k)) N)) 8 := by
-    simp only [q8U, strictN_eq]
+    simp only [q8U, KS.Ord.strictN_eqO]
   rw [e]
   ext x
   constructor
   · rintro ⟨i, hi, hb, rfl⟩
-    rw [hasB_eq, recLor_bit] at hb
+    rw [hasB_eq, orRec_bit] at hb
     obtain ⟨t, ht, hb⟩ := hb
     have hm : elt i ∈ mset elt (imgR (rowT P (d8I P r s t)) N) :=
       ⟨i, hi, by rw [hasB_eq]; exact hb, rfl⟩
@@ -383,7 +363,7 @@ theorem f15a_q8U (r s N : ℕ) :
     obtain ⟨i, hi, hb, he⟩ := hm
     refine ⟨i, hi, ?_, he⟩
     rw [hasB_eq] at hb ⊢
-    exact (recLor_bit (fun k => imgR (rowT P (d8I P r s k)) N) i 8).2 ⟨t, ht, hb⟩
+    exact (orRec_bit (fun k => imgR (rowT P (d8I P r s k)) N) i 8).2 ⟨t, ht, hb⟩
 
 theorem f15a_q8mod {r s N : ℕ} (h : q8modK P V r s N = true) :
     ∀ u < 8, ∀ v < 8, (elt (d8I P r s (q8M u v)))⁻¹ * (elt (d8I P r s u) * elt (d8I P r s v)) ∈
@@ -477,7 +457,7 @@ theorem f15a_q8q8 [Finite Γ] {X Nm r1 s1 r2 s2 : ℕ} {T N : Subgroup Γ}
     (hX : mset elt X = T) (hN : mset elt Nm = N)
     (h : q8q8modK P C V X Nm r1 s1 r2 s2 = true) :
     SecProp T N (fun Y _ _ _ => IsQ8StarQ8 Y) := by
-  simp only [q8q8modK, strictB_eq, bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [q8q8modK, strictB_eq, C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨hsub, hnorm, hm1, hm2, hc1, hc2, hs1, hs2, hcomm, hprod, hcap⟩ := h
   have hNT : N ≤ T := by
     intro x hx
@@ -489,7 +469,7 @@ theorem f15a_q8q8 [Finite Γ] {X Nm r1 s1 r2 s2 : ℕ} {T N : Subgroup Γ}
     have := f15a_normM hR hnorm
     rw [hX, hN] at this
     exact this t ht n hn
-  have hnor := f15a_normal hn
+  have hnor := normal_subgroupOf_of_conj hn
   refine ⟨hnor, ?_⟩
   set π := QuotientGroup.mk' (N.subgroupOf T)
   obtain ⟨φ₁, hi₁, he₁, hp₁⟩ := f15a_q8map hR hX hN hNT hm1 hc1 hs1
@@ -518,10 +498,10 @@ theorem f15a_q8q8 [Finite Γ] {X Nm r1 s1 r2 s2 : ℕ} {T N : Subgroup Γ}
     obtain ⟨_, ⟨a, ha, rfl⟩, _, ⟨b, hb, rfl⟩, hab⟩ := ht
     have : t = a * b := Subtype.ext hab.symm
     rw [this, map_mul]
-    exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
+    exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
   · have h1 := f15a_card_pre hNT (Set.range φ₁ ∩ Set.range φ₂)
     rw [Set.preimage_inter, Set.image_inter Subtype.val_injective, ← hp₁, ← hp₂,
-      ← f15a_mset_land hR.inj, f15a_card hR, hcap, ← f15a_card hR, hN, ← f15a_card_sub] at h1
+      ← f14ab_mset_land hR.inj, f15a_card hR, hcap, ← f15a_card hR, hN, ← f15a_card_sub] at h1
     have hpos : 0 < Nat.card N := Nat.card_pos
     rw [f15a_card_sub, coe_inf, MonoidHom.coe_range, MonoidHom.coe_range]
     rw [mul_comm] at h1
@@ -530,7 +510,7 @@ theorem f15a_q8q8 [Finite Γ] {X Nm r1 s1 r2 s2 : ℕ} {T N : Subgroup Γ}
 theorem f15a_secEK [Finite Γ] {X Nm f k : ℕ} {T N : Subgroup Γ} (hf : f = 2 ^ k)
     (hX : mset elt X = T) (hN : mset elt Nm = N) (h : secEK P C V Q X Nm f = true) :
     SecProp T N (fun Y _ _ _ => IsE k Y) := by
-  simp only [secEK, bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [secEK, C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨hsub, hnorm, hsq, hc⟩ := h
   have hNT : N ≤ T := by
     intro x hx
@@ -577,7 +557,7 @@ theorem f15a_hmax {L m X Nm k1 k2 : ℕ} {T Nz X₁ X₂ : Subgroup Γ} (hm : m 
     (h2 : mset elt (entL L k2) = X₂) :
     ∀ K : Subgroup Γ, (f15aP T Nz K ∧ ∀ K', f15aP T Nz K' → K ≤ K' → K = K') ↔
       K = X₁ ∨ K = X₂ := by
-  simp only [eaMaxK, bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [eaMaxK, C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨-, hmx⟩ := h
   have hmx' : ∀ k, hasB (maxIdx L (secC Q L m X Nm) m) k = true ↔ k = k1 ∨ k = k2 :=
     fun k => by rw [hmx, hasB_eq, f15a_two_bit]
@@ -650,11 +630,6 @@ theorem f15a_centIn (T : Subgroup Γ) (y : Γ) : centIn T (closure {y}) = centEl
     | inv a _ ha => rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ha, mul_inv_cancel_right]
   rw [centIn, centEl, e]
 
-omit [Group Γ] in
-theorem f15a_setOf_four (u v w s : Γ) : {x | x ∈ [u, v, w, s]} = ({u, v, w, s} : Set Γ) := by
-  ext x
-  simp
-
 theorem fact15_12_of_twin [Finite Γ] {fr : Frame Γ} {elt : ℕ → Γ}
     {P C V Q L N kA kBs r1 s1 r2 s2 R : ℕ} (hR : RealT elt P C V Q)
     (hg : ∀ s < 6, elt (s + 1) = sGen fr s) (hN : N ≤ 448)
@@ -669,7 +644,7 @@ theorem fact15_12_of_twin [Finite Γ] {fr : Frame Γ} {elt : ℕ → Γ}
       SecProp (fr.B ⊔ closure {fr.σ}) fr.Z (fun Y _ _ _ => IsQ8StarQ8 Y)) := by
   obtain ⟨e1, e2, e3, e4, e5, e6⟩ := f13_gens hg
   obtain ⟨hz, h13, h24, -, h123, -, -⟩ := f13_prods hR hg
-  simp only [f15aK, bAnd_eq, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [f15aK, C690.gcBA, strictB_eq, Bool.and_eq_true, Nat.beq_eq] at h
   obtain ⟨c1, c2, c3, c4, c5, c6, c7, c8, c9, hBm, hZ, hZ2, hZ3, hE, hnB, hea, hkA, hkBs, hpr,
     hperm, hq⟩ := h
   have hcl : ∀ gs : List ℕ, (∀ g ∈ gs, g < 128) → closOK C gs R = true →
@@ -731,7 +706,7 @@ theorem fact15_12_of_twin [Finite Γ] {fr : Frame Γ} {elt : ℕ → Γ}
       have hx' : x ∈ (zSeries (2 + 1) fr.Sσ : Set Γ) := hx
       rw [← h3] at hx'
       obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-      exact mul_mem (mem_sup_left ha) (mem_sup_right hb)
+      exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)
     · refine sup_le (fun a ha => ?_) (fun b hb => ?_)
       · have : a ∈ (zSeries (2 + 1) fr.Sσ : Set Γ) := by
           rw [← h3]

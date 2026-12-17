@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeInheritance
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.CoprimeOmega
 import CFSG.GH74.GLS.Stage1.Thm3.Sec7.GrpA
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -44,8 +45,8 @@ theorem mem_of_mem_centralizer_of_pow_eq_one (hp : p.Prime)
     have hc : ∀ a ∈ Z, ∀ b ∈ A, a * b = b * a :=
       fun a ha b hb => (Subgroup.mem_centralizer_iff.mp (hZcent ha) b hb).symm
     have hElem : CFSG.Open.IsElemAbelian p (Z ⊔ A) :=
-      CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers hzp) hA hc
-    have hprod := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute hc
+      CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzp) hA hc
+    have hprod := card_sup_mul_card_inf_of_comm hc
     have hBcard : Nat.card ↥(Z ⊔ A) = p ^ 3 := by
       have hp3 : p * p ^ 2 = p ^ 3 := by rw [← pow_succ' p 2]
       rw [hinf, Subgroup.card_bot, hZcard, hAc, mul_one] at hprod

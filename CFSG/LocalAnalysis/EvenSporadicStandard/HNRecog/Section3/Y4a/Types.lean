@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.N
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.DerivedOf
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.XFusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -17,7 +19,7 @@ open CFSG.EvenSporadicStandard.HNRecog
 theorem y4a_not_mem_Qz (hI : TwoHSInterface) {G : Type} [Group G] {a z : G} (h : IsF5Type a z)
     {a₁ : G} (ha₁A : IsConj a a₁) (ha₁z : IsConj z (a₁ * z)) : a₁ ∉ Qz z := by
   intro hQ
-  have hnot : ¬ IsConj a z := not_isConj_of_isF5Type hI h
+  have hnot : ¬ IsConj a z := not_isConj_of_isF5Type' hI h
   have hord : orderOf a₁ = 2 := by
     obtain ⟨d, hd⟩ := isConj_iff.mp ha₁A
     have h' := MulEquiv.orderOf_eq (MulAut.conj d) a
@@ -28,13 +30,6 @@ theorem y4a_not_mem_Qz (hI : TwoHSInterface) {G : Type} [Group G] {a z : G} (h :
     exact hnot ha₁A
   exact hnot (ha₁A.trans ((isConj_mul_of_mem_Qz h.cent_z h.orderOf_z hord hne hQ).trans
     ha₁z.symm))
-
-private theorem y4aTypes_orderOf {G : Type} [Group G] {c x : G} (hc : orderOf c = 2)
-    (hx : IsConj c x) : orderOf x = 2 := by
-  obtain ⟨d, hd⟩ := isConj_iff.mp hx
-  have h' := MulEquiv.orderOf_eq (MulAut.conj d) c
-  rw [MulAut.conj_apply, hd] at h'
-  rw [h', hc]
 
 private theorem y4aTypes_orderOf_mul {G : Type} [Group G] {x y : G} (hx : x ^ 2 = 1)
     (hy : y ^ 2 = 1) (hxy : x * y = y * x) (hne : x ≠ y) : orderOf (x * y) = 2 := by
@@ -52,7 +47,7 @@ theorem y4a_types (hI : TwoHSInterface) {G : Type} [Group G] {a z : G} (h : IsF5
     (htQ : t ∈ Qz z) (ht2 : t ^ 2 = 1) (ht1 : t ≠ 1) :
     (IsConj a t ∧ IsConj z (a₁ * t) ∧ IsConj a (z * t) ∧ IsConj a (a₁ * z * t)) ∨
       (IsConj z t ∧ IsConj a (a₁ * t) ∧ IsConj z (z * t) ∧ IsConj z (a₁ * z * t)) := by
-  have hnot : ¬ IsConj a z := not_isConj_of_isF5Type hI h
+  have hnot : ¬ IsConj a z := not_isConj_of_isF5Type' hI h
   have hF2' : Fusion2Facts a₁ z := hF2 a₁ z ha₁A (IsConj.refl z)
   have hcomm : a₁ * z = z * a₁ := (mem_Gx.mp ha₁).symm
   have htG : t ∈ Gxy a₁ z := derivedOf_le _ htY

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -24,11 +25,6 @@ section Aux
 
 variable {M M' : Type*} [Group M] [Group M']
 
-private theorem isElemAbelian_iff {p : ℕ} {E : Subgroup M} :
-    IsElemAbelian p E ↔ (∀ a ∈ E, ∀ b ∈ E, a * b = b * a) ∧ ∀ x ∈ E, x ^ p = 1 := by
-  unfold IsElemAbelian
-  rw [isMulCommutative_iff_of_setLike]
-
 private theorem HasS6Quotient.of_mulEquiv {N K : Subgroup M} {N' K' : Subgroup M'}
     (e : ↥N ≃* ↥N') (he : ∀ x : ↥N, (x : M) ∈ K ↔ ((e x : ↥N') : M') ∈ K')
     (h : HasS6Quotient N K) : HasS6Quotient N' K' := by
@@ -47,31 +43,13 @@ private theorem hasS6Quotient_iff_of_mulEquiv {N K : Subgroup M} {N' K' : Subgro
   have := he (e.symm y)
   simpa using this.symm
 
-private theorem mem_map_mulEquiv (f : M ≃* M') (E : Subgroup M) (a : M) :
-    f a ∈ E.map f.toMonoidHom ↔ a ∈ E :=
-  Subgroup.mem_map_iff_mem (f := f.toMonoidHom) f.injective
-
-private theorem mem_normalizer_map_iff (f : M ≃* M') (E : Subgroup M) (x : M) :
-    f x ∈ normalizer ((E.map f.toMonoidHom : Subgroup M') : Set M') ↔
-      x ∈ normalizer (E : Set M) := by
-  rw [mem_normalizer_iff, mem_normalizer_iff]
-  constructor
-  · intro h h0
-    have := h (f h0)
-    rwa [← map_inv, ← map_mul, ← map_mul, mem_map_mulEquiv, mem_map_mulEquiv] at this
-  · intro h h'
-    obtain ⟨h0, rfl⟩ := f.surjective h'
-    have := h h0
-    rw [mem_map_mulEquiv, ← map_inv, ← map_mul, ← map_mul, mem_map_mulEquiv]
-    exact this
-
 end Aux
 
 theorem IsSpecialElem.map {M M' : Type*} [Group M] [Group M'] (f : M ≃* M') {z : M} {E : Subgroup M}
     (h : IsSpecialElem z E) : IsSpecialElem (f z) (E.map f.toMonoidHom) := by
   obtain ⟨hz, hab, hcard, hS6, htrans⟩ := h
   refine ⟨Subgroup.mem_map_of_mem _ hz, ?_, ?_, ?_, ?_⟩
-  · rw [isElemAbelian_iff] at hab ⊢
+  · rw [Solomon78.wsup_isElemAbelian_iff] at hab ⊢
     obtain ⟨hc, hp⟩ := hab
     refine ⟨?_, ?_⟩
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -92,7 +70,7 @@ theorem IsSpecialElem.map {M M' : Type*} [Group M] [Group M'] (f : M ≃* M') {z
     refine (hasS6Quotient_iff_of_mulEquiv e ?_).1 hS6
     intro x
     change (x : M) ∈ E ↔ f x ∈ E.map f.toMonoidHom
-    exact (mem_map_mulEquiv f E x).symm
+    exact (mem_map_equiv_iff f E x).symm
   · intro e' he' hne
     obtain ⟨e0, he0, rfl⟩ := he'
     obtain ⟨a, ha, hae⟩ := htrans e0 he0 (by rintro rfl; exact hne (map_one _))
@@ -104,33 +82,11 @@ section Internal
 
 variable {G : Type*} [Group G]
 
-private theorem mem_normalizer_subgroupOf_iff {L E : Subgroup G} (hE : E ≤ L) (x : ↥L) :
-    x ∈ normalizer ((E.subgroupOf L : Subgroup ↥L) : Set ↥L) ↔
-      (x : G) ∈ normalizer (E : Set G) := by
-  rw [mem_normalizer_iff, mem_normalizer_iff]
-  constructor
-  · intro h g
-    by_cases hg : g ∈ L
-    · have := h ⟨g, hg⟩
-      simpa [mem_subgroupOf] using this
-    · have h1 : g ∉ E := fun hgE => hg (hE hgE)
-      have h2 : (x : G) * g * (x : G)⁻¹ ∉ E := by
-        intro hmem
-        apply hg
-        have hmL := hE hmem
-        have : g = (x : G)⁻¹ * ((x : G) * g * (x : G)⁻¹) * (x : G) := by group
-        rw [this]
-        exact L.mul_mem (L.mul_mem (L.inv_mem x.2) hmL) x.2
-      exact ⟨fun hh => absurd hh h1, fun hh => absurd hh h2⟩
-  · intro h g
-    have := h (g : G)
-    simpa [mem_subgroupOf] using this
-
 theorem isSpecialIn_iff {G : Type*} [Group G] {L : Subgroup G} {z : G} (hz : z ∈ L)
     {E : Subgroup G} (hE : E ≤ L) :
     IsSpecialIn L z E ↔ IsSpecialElem (⟨z, hz⟩ : ↥L) (E.subgroupOf L) := by
   have hab : IsElemAbelian 2 E ↔ IsElemAbelian 2 (E.subgroupOf L) := by
-    rw [isElemAbelian_iff, isElemAbelian_iff]
+    rw [Solomon78.wsup_isElemAbelian_iff, Solomon78.wsup_isElemAbelian_iff]
     constructor
     · rintro ⟨hc, hp⟩
       refine ⟨fun a ha b hb => ?_, fun x hx => ?_⟩
@@ -146,8 +102,8 @@ theorem isSpecialIn_iff {G : Type*} [Group G] {L : Subgroup G} {z : G} (hz : z �
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE).toEquiv.symm
   let e : ↥(normalizer (E : Set G) ⊓ L) ≃*
       ↥(normalizer ((E.subgroupOf L : Subgroup ↥L) : Set ↥L)) :=
-    { toFun := fun x => ⟨⟨x, x.2.2⟩, (mem_normalizer_subgroupOf_iff hE ⟨x, x.2.2⟩).2 x.2.1⟩
-      invFun := fun y => ⟨y.1, (mem_normalizer_subgroupOf_iff hE y.1).1 y.2, y.1.2⟩
+    { toFun := fun x => ⟨⟨x, x.2.2⟩, (mem_normalizer_subgroupOf_iff_coe_mem hE ⟨x, x.2.2⟩).2 x.2.1⟩
+      invFun := fun y => ⟨y.1, (mem_normalizer_subgroupOf_iff_coe_mem hE y.1).1 y.2, y.1.2⟩
       left_inv := fun x => by ext; rfl
       right_inv := fun y => by ext; rfl
       map_mul' := fun x y => by ext; rfl }
@@ -165,11 +121,11 @@ theorem isSpecialIn_iff {G : Type*} [Group G] {L : Subgroup G} {z : G} (hz : z �
     · intro h e' he' hne
       have hne' : (e' : G) ≠ 1 := fun h1 => hne (Subtype.ext h1)
       obtain ⟨a, ha, hae⟩ := h (e' : G) he' hne'
-      refine ⟨⟨a, ha.2⟩, (mem_normalizer_subgroupOf_iff hE ⟨a, ha.2⟩).2 ha.1, ?_⟩
+      refine ⟨⟨a, ha.2⟩, (mem_normalizer_subgroupOf_iff_coe_mem hE ⟨a, ha.2⟩).2 ha.1, ?_⟩
       exact Subtype.ext hae
     · intro h e' he' hne
       obtain ⟨a, ha, hae⟩ := h ⟨e', hE he'⟩ he' (fun h1 => hne (congrArg Subtype.val h1))
-      exact ⟨a, ⟨(mem_normalizer_subgroupOf_iff hE a).1 ha, a.2⟩, congrArg Subtype.val hae⟩
+      exact ⟨a, ⟨(mem_normalizer_subgroupOf_iff_coe_mem hE a).1 ha, a.2⟩, congrArg Subtype.val hae⟩
   unfold IsSpecialIn IsSpecialElem
   rw [hab, hcard, hS6, htrans]
   simp only [mem_subgroupOf, hE, true_and]

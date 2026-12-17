@@ -3,6 +3,7 @@ module
 public import CFSG.GF2Type.Smith1980Orth.FourW4
 public import CFSG.LargeExtraspecial.DWW4Rank
 import CFSG.GF2Type.Smith1980Orth.Ident
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 
 public section
 
@@ -52,7 +53,7 @@ private theorem matrix_pow_five_or_two_of_pow_ten (A : Matrix (Fin 4) (Fin 4) (Z
     simpa [sub_eq_zero] using h4
   · right
     have hcop : IsCoprime (cyclotomic 5 (ZMod 2)) μ :=
-      (S2.irreducible_cyclotomic_five.coprime_iff_not_dvd).mpr hd
+      (irreducible_cyclotomic_five.coprime_iff_not_dvd).mpr hd
     have hcop2 : IsCoprime μ ((cyclotomic 5 (ZMod 2)) ^ 2) := (hcop.pow_left (m := 2)).symm
     have h3 : μ ∣ X ^ 2 - 1 := hcop2.dvd_of_dvd_mul_right (by rw [← hfac]; exact h10)
     obtain ⟨r, hr⟩ := h3
@@ -102,10 +103,6 @@ private theorem card_eq_six_mul {M K : Type} [Group M] [Group K]
     (e : M ≃* Equiv.Perm (Fin 3) × K) : Nat.card M = 6 * Nat.card K := by
   rw [Nat.card_congr e.toEquiv, Nat.card_prod, Nat.card_perm, Nat.card_fin]
   rfl
-
-private theorem omegaOdd_two_true : omegaOdd true 2 = 9 := by decide
-
-private theorem omegaOdd_two_false : omegaOdd false 2 = 15 := by decide
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G}
 
@@ -186,7 +183,7 @@ theorem fourW4Input_of_thmA (hAS : S14.AschbacherSmithW4Input)
       intro x y hx hxQ hy hyQ
       by_contra hxy
       exact hno ⟨x, y, hx, hy, S14.SmithQ.orderOf_mul_eq_four S hxQ hyQ
-        (S14.SmithQ.mul_self_eq_one_of_isConj S hx) (S14.SmithQ.mul_self_eq_one_of_isConj S hy) hxy⟩
+        (Setting.mul_self_of_isConj S hx) (Setting.mul_self_of_isConj S hy) hxy⟩
     exact O.not_isReducible_of_width_eq_four hThmA hw ⟨g, hgQ, hne⟩
       (S14.SmithQ.isReducible_of_commute S (by omega) (isConj_iff.mpr ⟨g, rfl⟩) hgQ hne hcomm)
 

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35QCoFrame
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -28,12 +32,6 @@ abbrev eX (x : V ≃ₗ[ZMod 2] V) : Module.End (ZMod 2) V := x.toLinearMap
 @[expose] def pB (x : V ≃ₗ[ZMod 2] V) : Module.End (ZMod 2) V := eX x ^ 3 + eX x ^ 2 + 1
 
 omit [FiniteDimensional (ZMod 2) V] in
-theorem two_eq_zero_end : (2 : Module.End (ZMod 2) V) = 0 := by
-  ext v
-  rw [show (2 : Module.End (ZMod 2) V) = 1 + 1 from one_add_one_eq_two.symm, LinearMap.add_apply,
-    one_apply_eq_self, LinearMap.zero_apply, ← two_nsmul, two_nsmul_eq_zero]
-
-omit [FiniteDimensional (ZMod 2) V] in
 theorem eX_pow (x : V ≃ₗ[ZMod 2] V) (k : ℕ) : eX x ^ k = eX (x ^ k) :=
   (map_pow LinearEquiv.automorphismGroup.toLinearMapMonoidHom x k).symm
 
@@ -53,21 +51,21 @@ theorem bezout (x : V ≃ₗ[ZMod 2] V) : eX x * pA x + (eX x + 1) * pB x = 1 :=
       1 + 2 * (eX x ^ 4 + eX x ^ 3 + eX x ^ 2 + eX x) := by
     unfold pA pB
     noncomm_ring
-  rw [e, two_eq_zero_end, zero_mul, add_zero]
+  rw [e, char_two, zero_mul, add_zero]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem inv_mod_pA (x : V ≃ₗ[ZMod 2] V) : (eX x + 1) * (eX x ^ 2 + eX x) = 1 + pA x := by
   have e : (eX x + 1) * (eX x ^ 2 + eX x) = 1 + pA x + 2 * (eX x ^ 2 - 1) := by
     unfold pA
     noncomm_ring
-  rw [e, two_eq_zero_end, zero_mul, add_zero]
+  rw [e, char_two, zero_mul, add_zero]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem inv_mod_pB (x : V ≃ₗ[ZMod 2] V) : (eX x + 1) * eX x ^ 2 = 1 + pB x := by
   have e : (eX x + 1) * eX x ^ 2 = 1 + pB x + 2 * (-1) := by
     unfold pB
     noncomm_ring
-  rw [e, two_eq_zero_end, zero_mul, add_zero]
+  rw [e, char_two, zero_mul, add_zero]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem pA_pB_sub_one {x : V ≃ₗ[ZMod 2] V} (h : x ^ 7 = 1) :
@@ -75,7 +73,7 @@ theorem pA_pB_sub_one {x : V ≃ₗ[ZMod 2] V} (h : x ^ 7 = 1) :
   have e : pA x * pB x * (eX x - 1) = eX x ^ 7 - 1 + 2 * (eX x ^ 4 - eX x ^ 3) := by
     unfold pA pB
     noncomm_ring
-  rw [e, eX_pow_seven h, two_eq_zero_end, zero_mul, add_zero, sub_self]
+  rw [e, eX_pow_seven h, char_two, zero_mul, add_zero, sub_self]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem commute_pA {x : V ≃ₗ[ZMod 2] V} {c : Module.End (ZMod 2) V} (h : Commute c (eX x)) :
@@ -155,13 +153,7 @@ abbrev kB (x : V ≃ₗ[ZMod 2] V) : Submodule (ZMod 2) V := LinearMap.ker (pB x
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem three_smul_eq (v : V) : v + v + v = v := by
-  rw [← two_nsmul, two_nsmul_eq_zero, zero_add]
-
-omit [FiniteDimensional (ZMod 2) V] in
-theorem pow_apply_of_fixed {v : V} (hx1 : x v = v) (k : ℕ) : (x ^ k) v = v := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [pow_succ, mul_apply_eq_comp, hx1, ih]
+  rw [← two_nsmul, two_nsmul_zero, zero_add]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem kA_inf_fixSpace : kA x ⊓ fixSpace x = ⊥ := by
@@ -172,7 +164,7 @@ theorem kA_inf_fixSpace : kA x ⊓ fixSpace x = ⊥ := by
   have h0 : pA x v = 0 := hA
   have e1 : (eX x) v = (x ^ 1) v := by rw [pow_one]; rfl
   rw [pA, LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, eX_pow_apply, e1,
-    pow_apply_of_fixed hx1, pow_apply_of_fixed hx1, three_smul_eq] at h0
+    s12_mem_fixSpace_pow hx1, s12_mem_fixSpace_pow hx1, three_smul_eq] at h0
   exact (Submodule.mem_bot _).mpr h0
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -183,7 +175,7 @@ theorem kB_inf_fixSpace : kB x ⊓ fixSpace x = ⊥ := by
   have hx1 : x v = v := mem_fixSpace.mp hF
   have h0 : pB x v = 0 := hB
   rw [pB, LinearMap.add_apply, LinearMap.add_apply, one_apply_eq_self, eX_pow_apply,
-    eX_pow_apply, pow_apply_of_fixed hx1, pow_apply_of_fixed hx1, three_smul_eq] at h0
+    eX_pow_apply, s12_mem_fixSpace_pow hx1, s12_mem_fixSpace_pow hx1, three_smul_eq] at h0
   exact (Submodule.mem_bot _).mpr h0
 
 omit [FiniteDimensional (ZMod 2) V] in

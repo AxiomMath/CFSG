@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5C1g
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5C1f
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -35,14 +36,14 @@ theorem Overlap.star {A R T : Subgroup G} {g : G} (h : Overlap A R g T)
   have hCK : C ≤ K := inf_le_left.trans h.sylowR.le
   have hCp : IsPGroup 2 C := h.sylowR.isPGroup.to_le inf_le_left
   obtain ⟨hCsyl, hCJ₀⟩ := isSylowOf_oUpperTwoPrime_sup hCK hCp
-  have hJ₀K : J₀ ≤ K := (oUpperTwoPrime_le _).trans (sup_le hCK (oddCoreIn_le K))
+  have hJ₀K : J₀ ≤ K := (AS81.oUpper_le' _).trans (sup_le hCK (Asc76X.oddCoreIn_le K))
   have hC1 : C ≠ ⊥ := by
     intro hb
     have h1 := h.card_inf_centralizer
     rw [← hCdef, hb, card_bot] at h1
     exact h.ne_bot (card_eq_one.mp h1.symm)
   have hJ₀even : Even (Nat.card J₀) := even_iff_two_dvd.mpr
-    ((even_card_of_isPGroup hCp hC1).two_dvd.trans (card_dvd_of_le hCJ₀))
+    ((CGT.PushingUpLit.A4.L35.even_card_of_isPGroup hCp hC1).two_dvd.trans (card_dvd_of_le hCJ₀))
   have hJ₀N' : normalizer (J₀ : Set G) ≤ normalizer (K : Set G) :=
     normalizer_le_normalizer_of_tightlyEmbedded h.tight hJ₀K hJ₀even
   have hNeq : normalizer (J₀ : Set G) = normalizer (K : Set G) := le_antisymm hJ₀N' hJN
@@ -64,9 +65,9 @@ theorem Overlap.star {A R T : Subgroup G} {g : G} (h : Overlap A R g T)
     exact fun h' => hy (by simpa using inv_mem h')
   have hV' : IsSylowOf 2 (rightConjugate V y⁻¹) (K ⊓
       normalizer (rightConjugate K y⁻¹ : Set G)) := by
-    have h1 := isSylowOf_rightConjugate hV y⁻¹
+    have h1 := RankTwoSporadic.J2End.isSylowOf_conj hV y⁻¹
     rwa [AschbacherTheorem3.rightConjugate_inf, rightConjugate_mul, mul_inv_cancel,
-      rightConjugate_one, AschbacherTheorem3.rightConjugate_normalizer] at h1
+      rightConjugate_one, AS81.rightConjugate_normalizer] at h1
   have hV'1 : rightConjugate V y⁻¹ ≠ ⊥ := fun hb => hV1 ((rightConjugate_eq_bot_iff).mp hb)
   have hVy : rightConjugate (rightConjugate V y⁻¹) y = V := by
     rw [rightConjugate_mul, inv_mul_cancel, rightConjugate_one]
@@ -76,19 +77,19 @@ theorem Overlap.star {A R T : Subgroup G} {g : G} (h : Overlap A R g T)
   rcases h.isSylowOf_or_eq_rightConjugate H hyA hV' hV'1 with hs | ⟨k, hk, hVk⟩
   ·
     have hVs : IsSylowOf 2 V (rightConjugate K y) := by
-      have h1 := isSylowOf_rightConjugate hs y
+      have h1 := RankTwoSporadic.J2End.isSylowOf_conj hs y
       rwa [hVy] at h1
     refine ⟨V ⊓ rightConjugate J₀ y, hVs.inf_of_le_normalizer
       (rightConjugate_le_rightConjugate hJ₀K y) ?_, inf_le_left.trans hVN⟩
-    rw [← AschbacherTheorem3.rightConjugate_normalizer]
+    rw [← AS81.rightConjugate_normalizer]
     exact rightConjugate_le_rightConjugate hKJ₀ y
   ·
     have hJk : rightConjugate J₀ k = J₀ := (rightConjugate_eq_self_iff J₀ k).mpr (hKJ₀ hk)
     have hCk : IsSylowOf 2 (rightConjugate C k) J₀ := by
-      have h1 := isSylowOf_rightConjugate hCsyl k
+      have h1 := RankTwoSporadic.J2End.isSylowOf_conj hCsyl k
       rwa [hJk] at h1
     refine ⟨V, ?_, hVN⟩
-    have h1 := isSylowOf_rightConjugate hCk y
+    have h1 := RankTwoSporadic.J2End.isSylowOf_conj hCk y
     rwa [← hVk, hVy] at h1
 
 end CFSG.ComponentClassification.Asc76.Sec5

@@ -93,10 +93,10 @@ theorem eq_one_of_commute_fixed_twisted_D4 [Finite K] (σ : K ≃+* K) {z : adjo
     congrArg Subtype.val (hz r hrΓ)
   have hyU : (r : ModGL Tag.D4 K) ∈ posUnipotent Tag.D4 K := by
     show xUnit Tag.D4 K _ 1 * xUnit Tag.D4 K _ 1 * xUnit Tag.D4 K _ 1 * xUnit Tag.D4 K _ 1 ∈ _
-    exact mul_mem (mul_mem (mul_mem (CFSG.LieType.Chevalley.xUnit_mem_posUnipotent _ 1)
-      (CFSG.LieType.Chevalley.xUnit_mem_posUnipotent _ 1))
-      (CFSG.LieType.Chevalley.xUnit_mem_posUnipotent _ 1))
-      (CFSG.LieType.Chevalley.xUnit_mem_posUnipotent _ 1)
+    exact mul_mem (mul_mem (mul_mem (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent _ 1)
+      (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent _ 1))
+      (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent _ 1))
+      (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent _ 1)
   have hlist : (r : ModGL Tag.D4 K) = (d4RegularIdx.map fun j => xUnit Tag.D4 K j 1).prod := by
     simp [hr, d4Regular, d4RegularIdx, adjX, mul_assoc]
   have hco : ∀ i, HasCoord i (r : ModGL Tag.D4 K) (1 : K) := by

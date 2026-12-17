@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1517Defs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsLie
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbedding CFSG.Open Subgroup KFactsPair
 
 variable {Y : Type} [Group Y] [Finite Y]
-
-omit [Finite Y] in
-theorem exists_sylow_le_normalizer_aux_mem {S : Subgroup Y} (y s : Y) :
-    s ∈ S.map (MulAut.conj y).toMonoidHom ↔ y⁻¹ * s * y ∈ S := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
 omit [Finite Y] in
 theorem exists_sylow_le_normalizer_aux_index {S : Subgroup Y} :

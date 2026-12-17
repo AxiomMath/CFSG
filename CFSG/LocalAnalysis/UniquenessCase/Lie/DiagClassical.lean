@@ -14,7 +14,7 @@ theorem uc22pdiag_invPairs_of_parabolicPair {M : Type} [Group M] [Finite M]
     uc22pdiag_InvPair M V := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨U, hU, hP⟩ := h
-  have hV : IsSylowTwoOf (V : Subgroup M) ⊤ := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow V
+  have hV : IsSylowTwoOf (V : Subgroup M) ⊤ := H13.L32A.C.SkPf.isSylowTwoOf_sylow V
   obtain ⟨k, -, hk⟩ := (CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf.1 hU).exists_mem_conj
     (CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf.1 hV)
   have hconj : U.map (MulAut.conj k).toMonoidHom = (V : Subgroup M) := by

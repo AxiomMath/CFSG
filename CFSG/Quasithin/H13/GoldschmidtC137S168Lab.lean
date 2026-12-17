@@ -8,16 +8,6 @@ namespace CFSG.Quasithin.H13.U3.GC137.SQ.S168
 
 open MulAction
 
-theorem conj_pow_nat {G : Type} [Group G] {g x : G} {m : ℕ} (h : g * x * g⁻¹ = x ^ m) (n : ℕ) :
-    g ^ n * x * (g ^ n)⁻¹ = x ^ (m ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc g ^ (n + 1) * x * (g ^ (n + 1))⁻¹ = g * (g ^ n * x * (g ^ n)⁻¹) * g⁻¹ := by group
-      _ = g * x ^ (m ^ n) * g⁻¹ := by rw [ih]
-      _ = (g * x * g⁻¹) ^ (m ^ n) := conj_pow.symm
-      _ = x ^ (m ^ (n + 1)) := by rw [h, ← pow_mul, pow_succ, mul_comm]
-
 namespace Frame
 
 variable {S : Type} [Group S] (F : Frame S)

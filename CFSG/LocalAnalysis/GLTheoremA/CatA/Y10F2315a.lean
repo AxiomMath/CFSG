@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FSeitz
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBaseIso
 public import CFSG.LocalAnalysis.GLTheoremA.S11.InputsCE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -67,7 +69,7 @@ theorem exists_noncentral_in_sylow (h2 : SeitzNoncentral) {K : Type} [Group K] [
         E ≤ Subgroup.normalizer (T : Set K) := by
   have : Fact q.Prime := ⟨hq⟩
   obtain ⟨E₀, hE₀, hE₀c, T₀, hT₀2, hT₀nc, hE₀T₀⟩ := h2 K hK q hq hq2 h4
-  obtain ⟨g, hg⟩ := exists_conj_le_sylow (isPGroup_of_isElemAbelian hE₀) hQ hmax
+  obtain ⟨g, hg⟩ := exists_conj_le_sylow (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE₀) hQ hmax
   have hc : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
   refine ⟨E₀.map (MulAut.conj g).toMonoidHom, hg,
     (isElemAbelian_map_iff_of_injective hc E₀).2 hE₀, ?_,
@@ -88,18 +90,18 @@ theorem i2315aAt_of_noncentral (h1 : SeitzGen) (h2 : SeitzNoncentral) : I2315aAt
   have : Fact q.Prime := ⟨hq⟩
   have hι : Function.Injective K.subtype := K.subtype_injective
   set Q' : Subgroup K := Qo.subgroupOf K with hQ'
-  have hQ'map : Q'.map K.subtype = Qo := subgroupOf_map_subtype_of_le hQoK
+  have hQ'map : Q'.map K.subtype = Qo := map_subgroupOf_subtype hQoK
   have hQ'p : IsPGroup q Q' := (isPGroup_subgroupOf_iff hQoK).2 hQo
   have hQ'max : ∀ Q : Subgroup K, IsPGroup q Q → Q' ≤ Q → Q = Q' := by
     intro Q hQ hle
     have h1' : IsPGroup q (Q.map K.subtype) := (isPGroup_map_subtype_iff Q).2 hQ
     have h2' : Qo ≤ Q.map K.subtype := hQ'map ▸ Subgroup.map_mono hle
     have h3' := hmax (Q.map K.subtype) h1' (map_subtype_le Q) h2'
-    rw [← map_subtype_subgroupOf Q, h3']
+    rw [← EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq Q, h3']
   obtain ⟨E, hEQ, hEel, hEc, T, hT2, hTnc, hET⟩ :=
     exists_noncentral_in_sylow h2 hK hq hq2 h4 hQ'p hQ'max
   have hcardE : Nat.card (E.map (MulAut.conj : K →* MulAut K)) ≤ q ^ 3 :=
-    (card_map_le_of_finite (MulAut.conj : K →* MulAut K) E).trans hEc.le
+    (card_map_le' (MulAut.conj : K →* MulAut K) E).trans hEc.le
   have hgen := seitzGen_action h1 hK hq hq2 (MulAut.conj : K →* MulAut K) hEel hcardE
     ⟨T, hT2, hTnc, fun e he t ht => by
       rw [MulAut.conj_apply]; exact (Subgroup.mem_normalizer_iff.1 (hET he) t).1 ht⟩
@@ -110,10 +112,10 @@ theorem i2315aAt_of_noncentral (h1 : SeitzGen) (h2 : SeitzNoncentral) : I2315aAt
   refine iSup₂_le fun F hF => ?_
   rw [← Subgroup.map_le_iff_le_comap]
   obtain ⟨hFE, hFi⟩ := hF
-  have hFel : IsElemAbelian q F := isElemAbelian_mono hEel hFE
+  have hFel : IsElemAbelian q F := MovingAround.l1110_isElemAbelian_of_le hEel hFE
   have hFQo : F.map K.subtype ≤ Qo := hQ'map ▸ Subgroup.map_mono (hFE.trans hEQ)
   have hcardF : 2 ≤ CFSG.Open.pRank q F := by
-    obtain ⟨j, hj⟩ := exists_card_eq_pow_of_isElemAbelian hq hFel
+    obtain ⟨j, hj⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hq hFel
     have hmul := card_mul_relIndex hFE
     rw [hEc, hj] at hmul
     have hj2 : 2 ≤ j := by
@@ -124,7 +126,7 @@ theorem i2315aAt_of_noncentral (h1 : SeitzGen) (h2 : SeitzNoncentral) : I2315aAt
         rw [← pow_succ]
         exact Nat.pow_lt_pow_right hq.one_lt (by norm_num)
       omega
-    exact hj2.trans (le_pRank_of_elem hq.one_lt le_rfl hFel hj)
+    exact hj2.trans (RankThreeTheoremC.le_pRank_of_isElemAbelian' hq.one_lt le_rfl hFel hj)
   refine le_trans ?_ (le_sSup ⟨F.map K.subtype, hFQo, by rw [pRank_map_subtype]; exact hcardF, ?_, rfl⟩)
   · rintro _ ⟨k, hk, rfl⟩
     refine ⟨?_, k.2⟩
@@ -144,9 +146,9 @@ theorem i2315aAt_of_noncentral (h1 : SeitzGen) (h2 : SeitzNoncentral) : I2315aAt
       refine ⟨hQ'map ▸ Subgroup.mem_map_of_mem _ (hEQ he), ?_⟩
       refine Subgroup.mem_centralizer_iff.2 ?_
       rintro _ ⟨f, hf, rfl⟩
-      have := isElemAbelian_commute hEel (hFE hf) he
+      have := RankThreeUC.S15.tiPair_comm hEel (hFE hf) he
       exact congrArg Subtype.val this
-    have h3 := le_pRank_of_elem hq.one_lt hsub ((isElemAbelian_map_subtype_iff E).2 hEel)
+    have h3 := RankThreeTheoremC.le_pRank_of_isElemAbelian' hq.one_lt hsub ((isElemAbelian_map_subtype_iff E).2 hEel)
       (k := 3) (by rw [card_map_subtype]; exact hEc)
     exact h3
 
@@ -168,7 +170,7 @@ theorem seitzNoncentral_of_evenCentre (h : SeitzEvenCentre) : SeitzNoncentral :=
     rw [Set.not_nonempty_iff_eq_empty] at hemp
     have h0 : GLATwoLocalRank q K = 0 := by
       show sSup {k | ∃ H : Subgroup K, IsTwoLocal H ∧ CFSG.Open.pRank q H = k} = 0
-      rw [hemp]; exact csSup_empty
+      rw [hemp]; exact sSup_empty
     omega
   obtain ⟨H, ⟨S, hS0, hS2, rfl⟩, hk⟩ := Nat.sSup_mem hne hbdd
   have hk4 : 4 ≤ CFSG.Open.pRank q (Subgroup.normalizer (S : Set K)) := by
@@ -187,12 +189,12 @@ theorem seitzNoncentral_of_evenCentre (h : SeitzEvenCentre) : SeitzNoncentral :=
         exact hS1 (by simpa using hj)
       have : 2 ∣ Nat.card S := by rw [hj]; exact dvd_pow_self 2 hj0
       exact even_iff_two_dvd.2 (this.trans hSd)
-    · exact (hk4'.trans (le_pRank_of_elem hq.one_lt (le_top : B ≤ ⊤) hBel hBc))
+    · exact (hk4'.trans (RankThreeTheoremC.le_pRank_of_isElemAbelian' hq.one_lt (le_top : B ≤ ⊤) hBel hBc))
   · have hdvd : q ^ 3 ∣ Nat.card B := by
       rw [hBc]; exact pow_dvd_pow q (by omega)
     obtain ⟨E', hE'⟩ := Sylow.exists_subgroup_card_pow_prime q hdvd
     refine ⟨E'.map B.subtype, ?_, ?_, S, hS2, hSc, ?_⟩
-    · exact isElemAbelian_mono hBel (map_subtype_le E')
+    · exact MovingAround.l1110_isElemAbelian_of_le hBel (map_subtype_le E')
     · rw [card_map_subtype]; exact hE'
     · exact (map_subtype_le E').trans hBN
 

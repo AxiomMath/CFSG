@@ -187,3 +187,145 @@ lemma CFSG.fitting_le_pCore (G : Type*) [Group G] [Finite G] (p : ℕ) [Fact p.P
 public theorem CFSG.Fitting_eq_pcore (G : Type*) [Group G] [Finite G] (p : ℕ) [Fact p.Prime]
     (h : pPrimeCore p G = ⊥) : fittingSubgroup G = pCore p G :=
   le_antisymm (fitting_le_pCore G p h) (pCore_le_fitting G p)
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.Lift55Aux
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {M : Type} [Group M] [Finite M]
+
+public theorem _root_.CFSG.GH74.GLS.Stage2.Signalizer.L53.fitting_le_pCore_two (hO : pPrimeCore 2 M = ⊥) :
+    fittingSubgroup M ≤ pCore 2 M :=
+  le_sSup ⟨fittingSubgroup_normal,
+    isPGroup_of_nilpotent_normal _ fittingSubgroup_normal inferInstance hO⟩
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.Lift55Aux
+
+namespace CFSG.GroupTheory
+
+public theorem fittingSubgroup_le_pPrimeCore_two_of_pCore_eq_bot {H : Type*} [Group H] [Finite H]
+    (h2 : CFSG.pCore 2 H = ⊥) : CFSG.fittingSubgroup H ≤ CFSG.pPrimeCore 2 H := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  apply sSup_le
+  rintro N ⟨hN, hnil⟩
+  refine le_sSup (s := {K : Subgroup H | K.Normal ∧ Nat.Coprime 2 (Nat.card K)}) ⟨hN, ?_⟩
+  rw [Nat.Prime.coprime_iff_not_dvd Nat.prime_two]
+  intro hdvd
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 hdvd
+  have hxp : IsPGroup 2 (Subgroup.zpowers x) :=
+    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx, pow_one])
+  obtain ⟨T, hT⟩ := hxp.exists_le_sylow
+  have hmap := Sylow.map_le_pCore hN hnil 2 T
+  rw [h2] at hmap
+  have hx1 : x = 1 := Subtype.ext
+    (Subgroup.mem_bot.mp (hmap (Subgroup.mem_map_of_mem _ (hT (Subgroup.mem_zpowers x)))))
+  rw [hx1, orderOf_one] at hx
+  exact absurd hx (by norm_num)
+
+end CFSG.GroupTheory
+
+namespace CFSG.GorensteinWalter
+universe u
+
+public theorem map_fittingSubgroup_le_of_surjective
+    {G H : Type u} [Group G] [Group H] [Finite G] [Finite H]
+    (f : G →* H) (hf : Function.Surjective f) :
+    (fittingSubgroup G).map f ≤ fittingSubgroup H := by
+  have hmap_normal : ((fittingSubgroup G).map f).Normal :=
+    Subgroup.Normal.map (H := fittingSubgroup G) inferInstance f hf
+  have hmap_nil : Group.IsNilpotent ↥((fittingSubgroup G).map f) := by
+    have : Group.IsNilpotent ↥(fittingSubgroup G) := by infer_instance
+    let ψ : fittingSubgroup G →* ↥((fittingSubgroup G).map f) :=
+      { toFun := fun g => ⟨f g, Subgroup.mem_map.mpr ⟨g.1, g.2, rfl⟩⟩
+        map_one' := by ext; simp
+        map_mul' := by intro a b; ext; simp [map_mul] }
+    have hψsurj : Function.Surjective ψ := by
+      intro x
+      rcases (Subgroup.mem_map).1 x.2 with ⟨g, hg, hx⟩
+      refine ⟨⟨g, hg⟩, ?_⟩
+      apply Subtype.ext
+      exact hx
+    exact Group.nilpotent_of_surjective ψ hψsurj
+  exact le_sSup ⟨hmap_normal, hmap_nil⟩
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.Quasithin.Ch1Sec3
+open scoped commutatorElement
+variable {Γ : Type*} [Group Γ] [Finite Γ]
+
+end CFSG.Quasithin.Ch1Sec3
+
+namespace CFSG.OddStandard.Solomon75
+open CFSG
+open scoped Pointwise
+open Subgroup
+open CFSG
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem cn_orderOf_mk {M : Subgroup X} {s : X} (hsM : s ∈ M) (hs : orderOf s = 2) :
+    orderOf (QuotientGroup.mk' (pPrimeCore 2 ↥M) (⟨s, hsM⟩ : ↥M)) = 2 := by
+  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hs' : orderOf (⟨s, hsM⟩ : ↥M) = 2 := by
+    rw [Subgroup.orderOf_mk]
+    exact hs
+  refine orderOf_eq_prime ?_ ?_
+  · rw [← map_pow, ← hs', pow_orderOf_eq_one, map_one]
+  · intro h1
+    have hmem : (⟨s, hsM⟩ : ↥M) ∈ pPrimeCore 2 ↥M := (QuotientGroup.eq_one_iff _).1 h1
+    have h3 := Subgroup.orderOf_dvd_natCard _ hmem
+    rw [hs'] at h3
+    have hodd : Odd (Nat.card (pPrimeCore 2 ↥M)) :=
+      Nat.coprime_two_left.1 pPrimeCore_coprime_card
+    exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h3)
+
+end CFSG.OddStandard.Solomon75
+
+namespace CFSG.GH74.GLS.TwoThin
+
+public theorem _root_.CFSG.EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore (X : Type*) [Group X] [Finite X] : Odd (Nat.card (pPrimeCore 2 X)) :=
+  Nat.coprime_two_left.mp pPrimeCore_coprime_card
+
+end CFSG.GH74.GLS.TwoThin
+
+namespace CFSG.GorensteinWalter
+universe u
+
+public theorem map_fittingSubgroup_of_mulEquiv
+    {G H : Type u} [Group G] [Group H] [Finite G] [Finite H]
+    (e : G ≃* H) :
+    (fittingSubgroup G).map e.toMonoidHom = fittingSubgroup H := by
+  apply le_antisymm
+  · exact map_fittingSubgroup_le_of_surjective e.toMonoidHom e.surjective
+  · have hback : (fittingSubgroup H).map e.symm.toMonoidHom ≤ fittingSubgroup G :=
+      map_fittingSubgroup_le_of_surjective e.symm.toMonoidHom e.symm.surjective
+    have hmap : ((fittingSubgroup H).map e.symm.toMonoidHom).map e.toMonoidHom ≤
+        (fittingSubgroup G).map e.toMonoidHom :=
+      Subgroup.map_mono (f := e.toMonoidHom) hback
+    have hleft : ((fittingSubgroup H).map e.symm.toMonoidHom).map e.toMonoidHom =
+        fittingSubgroup H := by
+      rw [Subgroup.map_map]
+      have hcomp : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id H := by
+        ext x
+        simp
+      rw [hcomp, Subgroup.map_id]
+    rw [hleft] at hmap
+    exact hmap
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.SignalizerFunctorTheorem.McBride.OddFrame
+open scoped commutatorElement
+variable {X : Type*} [Group X]
+
+public theorem _root_.CFSG.commute_of_aut_inv {τ : MulAut X} {W : Subgroup X} (hinv : ∀ w ∈ W, τ w = w⁻¹) :
+    ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := by
+  intro a ha b hb
+  have h1 := hinv (a * b) (W.mul_mem ha hb)
+  rw [map_mul, hinv a ha, hinv b hb, mul_inv_rev] at h1
+  have h2 := congrArg Inv.inv h1
+  simp only [mul_inv_rev, inv_inv] at h2
+  exact h2.symm
+
+end CFSG.SignalizerFunctorTheorem.McBride.OddFrame

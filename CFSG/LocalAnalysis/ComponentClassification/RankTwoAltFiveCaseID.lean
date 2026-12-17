@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveCaseILabel
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveCaseIGW
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,35 +21,11 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-open IsMulCommutative in
-theorem eq_one_of_isMulCommutative {D : Type*} [Group D] [Finite D]
-    (hD : commutator D = ⊤) {P : Subgroup D} [IsMulCommutative P] {z : D} (hzc : z ∈ center D)
-    (hcop : Nat.Coprime (orderOf z) P.index) : z = 1 := by
-  set V : D →* P := (MonoidHom.id P).transfer with hV
-  have hV1 : ∀ g, V g = 1 := fun g => by
-    have h1 : g ∈ commutator D := hD ▸ mem_top g
-    exact Group.Abelianization.commutator_le_ker V h1
-  have hkey : ∀ (k : ℕ) (g₀ : D), g₀⁻¹ * z ^ k * g₀ ∈ P → g₀⁻¹ * z ^ k * g₀ = z ^ k := by
-    intro k g₀ _
-    have hzk : z ^ k ∈ center D := pow_mem hzc k
-    rw [mul_assoc, ← (mem_center_iff.mp hzk g₀), inv_mul_cancel_left]
-  have h1 := MonoidHom.transfer_eq_pow (MonoidHom.id P) z hkey
-  rw [hV1] at h1
-  have h2 : z ^ P.index = 1 := by
-    have := congrArg Subtype.val h1
-    simpa using this.symm
-  have h3 := Nat.Coprime.eq_one_of_dvd hcop (orderOf_dvd_of_pow_eq_one h2)
-  exact orderOf_eq_one_iff.mp h3
-
 section ActionE
 
 variable {M : Type*} [Group M] {v w : M}
 
 @[expose] def ew (v w : M) (p : ZMod 3 × ZMod 3) : M := v ^ p.1.val * w ^ p.2.val
-
-theorem pow_val_add {u : M} (hu : u ^ 3 = 1) (a b : ZMod 3) :
-    u ^ a.val * u ^ b.val = u ^ (a + b).val := by
-  rw [← pow_add, ZMod.val_add, pow_eq_pow_mod _ hu]
 
 theorem ew_mul (hvw : Commute v w) (hv : v ^ 3 = 1) (hw : w ^ 3 = 1) (p q : ZMod 3 × ZMod 3) :
     ew v w p * ew v w q = ew v w (p + q) := by
@@ -106,16 +88,6 @@ theorem commutatorElement_central_mul {M : Type*} [Group M] {a b z : M} (hza : z
     _ = a * b * a⁻¹ * b⁻¹ := by
         rw [← commutatorElement_def, hc.eq, mul_inv_cancel_right]
 
-theorem commutatorElement_inv_right_of_commute {M : Type*} [Group M] {a b : M}
-    (h : ⁅a, b⁆ * b = b * ⁅a, b⁆) : ⁅a, b⁻¹⁆ = ⁅a, b⁆⁻¹ := by
-  have h1 : b⁻¹ * ⁅a, b⁆ * b = ⁅a, b⁆ := by
-    rw [mul_assoc, h, ← mul_assoc, inv_mul_cancel, one_mul]
-  have h2 : b⁻¹ * ⁅a, b⁆⁻¹ * b = ⁅a, b⁆⁻¹ := by
-    calc b⁻¹ * ⁅a, b⁆⁻¹ * b = (b⁻¹ * ⁅a, b⁆ * b)⁻¹ := by group
-      _ = ⁅a, b⁆⁻¹ := by rw [h1]
-  rw [← h2, commutatorElement_def, commutatorElement_def]
-  group
-
 namespace CaseICoords
 
 variable {A B R T : Subgroup G} (c : CaseICoords A B R T)
@@ -132,12 +104,12 @@ omit [Finite G] in
 theorem x_inv : c.x⁻¹ = c.x := inv_eq_of_mul_eq_one_right c.x_mul_self
 
 theorem x_mem_normalizer_D : c.x ∈ normalizer (c.D : Set G) := by
-  refine RankTwoAlt.mem_normalizer_of_conj_le fun d hd => ?_
+  refine mem_normalizer_of_forall fun d hd => ?_
   have h : c.D ≤ (c.D).comap (MulAut.conj c.x).toMonoidHom := by
     refine sup_le (fun b hb => ?_) ?_
-    · exact mem_comap.mpr (mem_sup_right ⟨b, hb, rfl⟩)
+    · exact mem_comap.mpr (Subgroup.mem_sup_right ⟨b, hb, rfl⟩)
     · rintro _ ⟨b, hb, rfl⟩
-      refine mem_comap.mpr (mem_sup_left ?_)
+      refine mem_comap.mpr (Subgroup.mem_sup_left ?_)
       show c.x * (c.x * b * c.x⁻¹) * c.x⁻¹ ∈ B
       rw [c.x_inv]
       have : c.x * (c.x * b * c.x) * c.x = (c.x * c.x) * b * (c.x * c.x) := by group
@@ -146,7 +118,7 @@ theorem x_mem_normalizer_D : c.x ∈ normalizer (c.D : Set G) := by
   exact h hd
 
 theorem x_mem_normalizer_O : c.x ∈ normalizer (c.O : Set G) :=
-  mem_normalizer_of_map_conj_eq (map_conj_map_subtype_of_characteristic _ c.x_mem_normalizer)
+  mem_normalizer_of_map_conj_eq_self (map_conj_map_subtype_of_characteristic _ c.x_mem_normalizer)
 
 theorem O_le_centralizer_Bx : c.O ≤ centralizer (c.Bx : Set G) := by
   intro o ho
@@ -206,15 +178,15 @@ theorem map_D_surjective (hA6 : Nonempty (c.Hbar ≃* alternatingGroup (Fin 6)))
   obtain ⟨θ0⟩ := hA6
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup c.Hbar := θ0.isSimpleGroup
-  have hQcard : Nat.card c.Hbar = 360 := by rw [Nat.card_congr θ0.toEquiv, card_alt6]
+  have hQcard : Nat.card c.Hbar = 360 := by rw [Nat.card_congr θ0.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   rw [← MonoidHom.range_eq_top]
   set M := (c.barOf c.D_le_H).range with hM
   have hBM : (c.barOf c.B_le_H).range ≤ M := by
     rintro _ ⟨b, rfl⟩
-    exact ⟨⟨b, mem_sup_left b.2⟩, rfl⟩
+    exact ⟨⟨b, Subgroup.mem_sup_left b.2⟩, rfl⟩
   have hBxM : (c.barOf c.Bx_le_H).range ≤ M := by
     rintro _ ⟨b, rfl⟩
-    exact ⟨⟨b, mem_sup_right b.2⟩, rfl⟩
+    exact ⟨⟨b, Subgroup.mem_sup_right b.2⟩, rfl⟩
   have hne : M ≠ (c.barOf c.B_le_H).range := fun h => c.false_of_range_le (h ▸ hBxM)
   have h60 : 60 ∣ Nat.card M := c.card_range_B ▸ Subgroup.card_dvd_of_le hBM
   have hgt : 60 < Nat.card M := by
@@ -296,7 +268,7 @@ omit [Finite G] in
 theorem vB_mem_B : c.vB ∈ B := (c.ψB y0).2
 
 omit [Finite G] in
-theorem vB_mem_D : c.vB ∈ c.D := mem_sup_left c.vB_mem_B
+theorem vB_mem_D : c.vB ∈ c.D := Subgroup.mem_sup_left c.vB_mem_B
 
 theorem vB_mem_centralizer : c.vB ∈ centralizer (A : Set G) :=
   c.pair.inf_normalizer_le (c.psiB_mem_normalizer y0_norm)
@@ -395,7 +367,7 @@ theorem x_conj_commutator {h : c.D} (hh : θ (c.barOf c.D_le_H h) = a6c345) :
   have h1 : c.x * ⁅c.vB, (h : G)⁆ * c.x⁻¹ = ⁅c.x * c.vB * c.x⁻¹, c.x * (h : G) * c.x⁻¹⁆ := by
     rw [← MulAut.conj_apply, map_commutatorElement, MulAut.conj_apply, MulAut.conj_apply]
   rw [h1, hxv, hxh, commutatorElement_central_mul (hzc _ c.vB_mem_D) (hzc _ (inv_mem h.2)),
-    commutatorElement_inv_right_of_commute hcc]
+    comm_inv_right hcc]
 
 theorem exists_commutator_eq_w_pow {h : c.D} (hh : θ (c.barOf c.D_le_H h) = a6c345) :
     ∃ i : ℕ, ⁅c.vB, (h : G)⁆ = c.w ^ i := by
@@ -491,7 +463,7 @@ theorem commutator_ne_one
   have hidx : P.index = 40 := by
     rw [hP, Subgroup.index_comap_of_surjective _ hqs]
     have := s9Hom.range.card_mul_index
-    rw [card_range_s9Hom, card_alt6] at this
+    rw [card_range_s9Hom, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
     omega
   obtain ⟨⟨z, hzK⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hZ
   have hz1' : z ≠ 1 := fun h' => hz1 (Subtype.ext h')
@@ -504,7 +476,7 @@ theorem commutator_ne_one
   have hcop : Nat.Coprime (orderOf z) P.index := by
     rw [hidx]
     exact Nat.Coprime.coprime_dvd_left h3 (by norm_num)
-  exact hz1' (eq_one_of_isMulCommutative c.commutator_D hzc hcop)
+  exact hz1' (central_eq_one_of_abelian_index c.commutator_D hzc hcop)
 
 theorem map_D_injective_of_not_mem
     (hA6 : Nonempty (c.Hbar ≃* alternatingGroup (Fin 6))) (hw : c.w ∉ c.D) :

@@ -7,6 +7,7 @@ import CFSG.Certificates.Kernel.SchreierFam.CentTrivMono
 import CFSG.Certificates.Kernel.Spor.SiftRSound
 import CFSG.Certificates.Kernel.Misc.ArrBind
 import Certificates.Kernel.Sporadic.OddCore.ChainCheckGlue
+import CFSG.Shared.Certificates.Kernel.SchreierFam.L43Chain
 
 namespace CertificateChecks.Batch22240
 
@@ -14,18 +15,14 @@ open CFSG.ComponentClassification.HarrisLit.P1 CFSG.ComponentClassification.Harr
   CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.Misc.ArrEnum CertificateChecks.KernelSchreierFam
   CFSG.Certificates.Native
 
-theorem binds : Binds 80 7 L43.S 11 6 L43.BP chainS baseArr :=
-  ⟨by norm_num, by norm_num, by norm_num, by decide +kernel,
-    fun j hj => arrBind_sound (L43.bS j hj), by decide +kernel, L43.bget⟩
-
 theorem words : chainW = CFSG.Sporadic.Schreier.Co3.Native.wordsArr 2 11 dL43 :=
   wordsArr_eq (by decide +kernel) (by norm_num) (by decide +kernel) (by decide +kernel)
 
-theorem chain : rawChainOK 80 (chainS.extract 0 2) chainS baseArr chainW 4 = true := by
+public theorem chain : rawChainOK 80 (chainS.extract 0 2) chainS baseArr chainW 4 = true := by
   rw [words]
   exact rawChainK_sound binds L43.head L43.hl L43.hNS L43.hs
 
-theorem orbits : (rawOrbitSizes 80 chainS baseArr).prod = 6065280 := by
+public theorem orbits : (rawOrbitSizes 80 chainS baseArr).prod = 6065280 := by
   rw [rawOrbitSizesK_sound binds L43.perm L43.hl]
   exact L43.orbProd
 

@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 public import CFSG.RankThree.PartTwo.Late.Cores17
 public import CFSG.RankThree.PartTwo.Sec17.Item1726Proof
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -107,7 +108,7 @@ theorem item1725_of_1723N
     have h2 := hB.2
     rw [h.isE27.2] at h2
     omega
-  have hBe : CFSG.Assembly.IsElemAbelian 3 B := isElemAbelian_of_le h.isE27.1 hBA
+  have hBe : CFSG.Assembly.IsElemAbelian 3 B := Quasithin.S153D.isElemAbelian_mono_152 h.isE27.1 hBA
   have hBX : B ≤ Subgroup.normalizer (X : Set G) := hBA.trans hAX
   have hXp' : IsPGroup p X := (isPiSubgroup_piOf_iff h.p_prime X).mp hXp
   have hcop : ∀ K : Subgroup G, K ≤ X → Nat.Coprime 3 (Nat.card K) := by
@@ -131,8 +132,8 @@ theorem item1725_of_1723N
     intro i j hi1 hi3 hj1 hj3 hij
     exact h.eq_bot_of_le_inf h1710' h166' hbot' h1724
       (inf_le_left.trans (inf_le_left.trans hXQ))
-      (le_normalizer_inf (le_normalizer_inf hAX (hAY i hi1 hi3))
-        (le_normalizer_inf hAX (hAY j hj1 hj3)))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAX (hAY i hi1 hi3))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAX (hAY j hj1 hj3)))
       (hmem i hi1 hi3) (hmem j hj1 hj3) (hne i j hi1 hi3 hj1 hj3 hij)
       (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right)
   have hD : ∀ D ∈ CFSG.Open.signalizerFunctorEk 3 1 B, ∃ b ∈ B, b ≠ 1 ∧
@@ -149,7 +150,7 @@ theorem item1725_of_1723N
       (Subgroup.zpowers_le.mpr hbD)
       (le_of_eq (by rw [hD3, Nat.card_zpowers, orderOf_eq_prime hb3 hb1', pow_one]))
     refine ⟨b, hDB hbD, hb1', ?_⟩
-    rw [← hzb, KFacts.KS14.centralizer_zpowers_eq]
+    rw [← hzb, centralizer_zpowers']
   have hcover : ∀ D ∈ CFSG.Open.signalizerFunctorEk 3 1 B, ∃ i, 1 ≤ i ∧ i ≤ 3 ∧
       X ⊓ Subgroup.centralizer (D : Set G) ≤ X ⊓ yI Y₁ w i := by
     intro D hDmem
@@ -160,7 +161,7 @@ theorem item1725_of_1723N
         (Subgroup.mem_centralizer_singleton_iff.mpr (h.commute_of_mem ha (hBA hbB)))
     obtain ⟨i, hi1, hi3, hle⟩ := Proof1723N.exists_le_yI h166' hbot' h1723 h1724 h
       (K := X ⊓ Subgroup.centralizer ({b} : Set G)) (inf_le_left.trans hXQ)
-      (le_normalizer_inf hAX hAb) inf_le_right (hBY b hbB hb1)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAX hAb) inf_le_right (hBY b hbB hb1)
     exact ⟨i, hi1, hi3, by rw [hCD]; exact le_inf inf_le_left hle⟩
   have hgenX := CFSG.SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 3 1
     Nat.prime_three B X hBe (by rw [hB9]; norm_num) hBX (hcop X le_rfl)
@@ -220,7 +221,7 @@ theorem item1725_of_1723N
         X ⊓ Subgroup.centralizer ((D : Subgroup G) : Set G)) := by
     intro k hk1 hk3 s hs
     have hBk : B ≤ Subgroup.normalizer ((X ⊓ yI Y₁ w k : Subgroup G) : Set G) :=
-      hBA.trans (le_normalizer_inf hAX (hAY k hk1 hk3))
+      hBA.trans (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAX (hAY k hk1 hk3))
     have hgenk := CFSG.SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 3 1
       Nat.prime_three B (X ⊓ yI Y₁ w k) hBe (by rw [hB9]; norm_num) hBk (hcop _ inf_le_left)
     conv_lhs => rw [← hgenk]

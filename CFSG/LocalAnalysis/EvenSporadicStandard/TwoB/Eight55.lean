@@ -1,6 +1,7 @@
 module
 
-public import CFSG.Sporadic.GLQ.BTwoRank
+import CFSG.Sporadic.GLQ.BTwoRankMax2
+public import CFSG.Sporadic.GLQ.RegisterProgram
 
 public section
 
@@ -12,7 +13,7 @@ theorem exists_isElemAbelian_eight_of_B {T : Type*} [Group T]
     [Finite T] (h : Nonempty (T ≃* Carrier .B)) :
     ∃ E : Subgroup T, CFSG.Open.IsElemAbelian 2 E ∧ Nat.card E = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨⟨E, hE, hcard⟩, -⟩ := CFSG.Sporadic.GLQ.b_two_rank_at_least_five T h
+  obtain ⟨⟨E, hE, hcard⟩, -⟩ := Sporadic.GLQ.b_two_rank_five_of_max2 T h
   obtain ⟨hc, hp⟩ := (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 E).mp hE
   obtain ⟨F, hF⟩ := Sylow.exists_subgroup_card_pow_prime 2 (n := 3) (G := ↥E)
     (by rw [hcard]; norm_num)

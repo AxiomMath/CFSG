@@ -17,7 +17,7 @@ theorem e215ConclW_of_packages (h22 : E2.E22StatementNoN) (h1 : PkgL2Paired215W)
     {G : Type} [Group G] [Finite G] {H T M V : Subgroup G} (hyp : E2.Hyp28 H T M V)
     (hchar : CharTwo H) (hns : ¬ Group.IsSolvable H) : E215ConclW H T M V := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨v, hv⟩ := IsPGroup.iff_card.mp (B6.isPGroup_of_isElemAbelian hyp.elem)
+  obtain ⟨v, hv⟩ := IsPGroup.iff_card.mp (G92.isPGroup_two_of_elem hyp.elem)
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1
     (hv ▸ Subgroup.relIndex_dvd_card (V ⊓ pCoreOf 2 H) V)
   have hj0 : j ≠ 0 := by

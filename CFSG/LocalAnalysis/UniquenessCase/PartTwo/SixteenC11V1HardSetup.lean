@@ -126,7 +126,7 @@ theorem s16c11_v1_setup_data (D : Data G) (_hin : In10 D) (h1217 : R1217 D)
     refine le_antisymm ?_ bot_le
     intro x hx
     rw [Subgroup.mem_bot]
-    have hxV : x ∈ V := s15_Infra_v1Sub_le hc.setting.hyp16.hyp125 hV hx
+    have hxV : x ∈ V := s15_LP_v1Sub_le hc.setting.hyp16.hyp125 hV hx
     have hxker : kappa (mkTil ⊥ V hV ⟨x, hxV⟩) = 1 := by
       rw [show kappa (mkTil ⊥ V hV ⟨x, hxV⟩) =
           mkTil (v1Sub D.M ⊥ V hV L) V hV ⟨x, hxV⟩ from rfl]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherDescents
 public import CFSG.LocalAnalysis.StandardType.PhanEFlagBuilding
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -43,14 +44,6 @@ lemma q2cFPt_le_last {n : ℕ} {d : List ℕ} (hd : IsCut n d) {b : ℕ}
     (hb : b < d.length) : d.getD b 0 ≤ n := by
   have h := q2cFPt_getD_le hd (i := b) (j := d.length - 1) (by omega) (by omega)
   rwa [hd.last] at h
-
-lemma q2cFPt_card_fin_lt {N c : ℕ} (hc : c ≤ N) :
-    (Finset.univ.filter fun k : Fin N => k.val < c).card = c := by
-  rcases eq_or_lt_of_le hc with rfl | hc'
-  · rw [Finset.filter_true_of_mem (fun x _ => x.isLt), Finset.card_univ, Fintype.card_fin]
-  · have h : (Finset.univ.filter fun k : Fin N => k.val < c) = Finset.Iio (⟨c, hc'⟩ : Fin N) := by
-      ext x; simp [Finset.mem_Iio, Fin.lt_def]
-    rw [h, Fin.card_Iio]
 
 private lemma q2cFPt_nextCut_exists {n : ℕ} {d : List ℕ} (hd : IsCut n d) (k : Fin n) :
     ∃ b, k.val < d.getD b 0 :=
@@ -220,15 +213,6 @@ private lemma q2cFPt_adjSwap_mem {m : ℕ} {d : List ℕ} (_hd : IsCut (m + 1) d
   have h' := q2cFPt_swap_prefix (a := i.castSucc) (b := i.succ) (c := d.getD b 0) hiff k
   simpa [adjSwap] using h'
 
-private lemma q2cFPt_exists_adjacent_descent {m : ℕ} {σ : Equiv.Perm (Fin (m + 1))}
-    (hσ : σ ≠ 1) : ∃ i : Fin m, σ i.succ < σ i.castSucc := by
-  have hσ' : σ⁻¹ ≠ 1 := fun h => hσ (inv_eq_one.mp h)
-  obtain ⟨i, hi1, hin, hdesc⟩ := LinearFlag.exists_descent (w := σ⁻¹) hσ'
-  refine ⟨⟨i - 1, by omega⟩, ?_⟩
-  have h1 : (⟨i - 1, by omega⟩ : Fin m).succ = ⟨i, hin⟩ := Fin.ext (by simp; omega)
-  rw [h1]
-  simpa using hdesc
-
 private lemma q2cFPt_prefixSub_le_parabolic {m : ℕ} {d : List ℕ} (hd : IsCut (m + 1) d) :
     q2cFPt_prefixSub (m + 1) d ≤ (symCox m).parabolic (cutTypes m d) := by
   have key : ∀ t (σ : Equiv.Perm (Fin (m + 1))), invCount σ = t →
@@ -239,7 +223,7 @@ private lemma q2cFPt_prefixSub_le_parabolic {m : ℕ} {d : List ℕ} (hd : IsCut
       intro σ ht hσ
       rcases eq_or_ne σ 1 with rfl | hne
       · exact Subgroup.one_mem _
-      · obtain ⟨i, hdesc⟩ := q2cFPt_exists_adjacent_descent hne
+      · obtain ⟨i, hdesc⟩ := q2cFC_exists_adjacent_descent hne
         have hcut : i ∈ cutTypes m d := by
           intro b hb hdb
           have hc : (σ i.castSucc).val < d.getD b 0 :=
@@ -295,7 +279,7 @@ private lemma q2cFPt_prefix_forward_of_hasPos {m : ℕ} {d : List ℕ} (hd : IsC
     intro k hk'
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ k, (Finset.mem_filter.mp hk').2.1⟩
   have hcardT : (Finset.univ.filter fun k : Fin (m + 1) =>
-      k.val < d.getD b 0).card = d.getD b 0 := q2cFPt_card_fin_lt hc
+      k.val < d.getD b 0).card = d.getD b 0 := q2cFM_card_fin_lt hc
   have hcardS : (Finset.univ.filter fun k : Fin (m + 1) =>
       k.val < d.getD b 0 ∧ (σ k).val < d.getD b 0).card = d.getD b 0 := h1.symm
   have heq := Finset.eq_of_subset_of_card_le hsub (le_of_eq (hcardT.trans hcardS.symm))
@@ -315,7 +299,7 @@ private lemma q2cFPt_permRk_self_of_mem_prefixSub {m : ℕ} {d : List ℕ} (hd :
     apply Finset.filter_congr
     intro k _
     exact ⟨fun h => h.1, fun h => ⟨h, (hσ b hb k).mpr h⟩⟩
-  rw [hset, q2cFPt_card_fin_lt (q2cFPt_le_last hd hb)]
+  rw [hset, q2cFM_card_fin_lt (q2cFPt_le_last hd hb)]
 
 theorem flagδ_mem_parabolic_of_mem_refSet (hd : IsCut (m + 1) d) {x y : FlagK K (m + 1)}
     (hx : x ∈ refSet K (m + 1) d) (hy : y ∈ refSet K (m + 1) d) :
@@ -358,3 +342,42 @@ theorem residue_cutTypes_eq (hd : IsCut (m + 1) d) {x : FlagK K (m + 1)}
     exact flagδ_mem_parabolic_of_mem_refSet hd hx hy
 
 end CFSG.ClassicalInvolution.Phan.PhanE.Flag
+
+end
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE.Flag
+open CFSG.ClassicalInvolution.Phan.PhanE
+open scoped Matrix
+variable {n : ℕ} {d : List ℕ}
+
+public theorem plr_getD_mono {d : List ℕ} (hd : IsCut n d) (i : ℕ) :
+    ∀ {j : ℕ}, i ≤ j → j ≤ d.length - 1 → d.getD i 0 ≤ d.getD j 0 := by
+  have aux : ∀ k j, j = i + k → j ≤ d.length - 1 → d.getD i 0 ≤ d.getD j 0 := by
+    intro k; induction k with
+    | zero => intro j hj _; rw [hj, Nat.add_zero]
+    | succ k ih =>
+      intro j hj hjlen
+      have hprev : d.getD (i + k) 0 ≤ d.getD j 0 := by
+        have hstep : d.getD (i + k) 0 < d.getD (i + k + 1) 0 := hd.strict (i + k) (by omega)
+        rw [show j = i + k + 1 from by omega]; exact hstep.le
+      exact le_trans (ih (i + k) rfl (by omega)) hprev
+  intro j hij hj
+  exact aux (j - i) j (by omega) hj
+
+end CFSG.ClassicalInvolution.Phan.PhanE.Flag
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE.Res
+open CFSG.ClassicalInvolution.Phan.PhanE
+open CFSG.ClassicalInvolution.Phan.PhanE.Flag
+
+public theorem pls2a_isCut_02 : IsCut 2 [0, 2] where
+  head := by decide
+  last := by decide
+  strict := by
+    intro i hi
+    have hi2 : i + 1 < 2 := by simpa using hi
+    have hi' : i = 0 := by omega
+    subst hi'
+    decide
+
+end CFSG.ClassicalInvolution.Phan.PhanE.Res

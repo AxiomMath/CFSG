@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Phan.Geometry.NondegComplex
 public import CFSG.ClassicalInvolution.Phan.Geometry.Collinear
 import CFSG.Monster.B.Recog.GenericWalkHomotopy
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -67,14 +68,6 @@ private theorem ndq_norm_one (hσ : IsUnitaryInvolution σ) (hK : Nat.card K = 4
     rw [hH_eq_bot] at hnorm_mem
     simpa using hnorm_mem
   simpa using congrArg (fun x : Kˣ => (x : K)) hone
-
-private theorem ndq_char_two (hK : Nat.card K = 4) : (2 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 4 := by rwa [Nat.card_eq_fintype_card] at hK
-  have h2 : Fintype.card K = 2 ^ 2 := by rw [hcard]; norm_num
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := charP_of_card_eq_prime_pow (p := 2) (f := 2) h2
-  exact CharP.cast_eq_zero K 2
 
 omit [Finite K] in
 private theorem ndq_sum_zero_or_one (h2 : (2 : K) = 0) {n : ℕ} (f : Fin n → K)

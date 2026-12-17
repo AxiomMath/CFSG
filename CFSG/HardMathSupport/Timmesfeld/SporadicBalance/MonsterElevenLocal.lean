@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.TwoBLocalBound
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON11_13.ElevenFusion
 public import Certificates.Certificate16953
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreBasics
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Co1M.G16954
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -97,7 +100,7 @@ theorem factorization_cent_xGmat_eleven : (Nat.card (cent xGmat)).factorization 
   rw [twoB_xGmat.2.2.2.2.1, twoBCentralizerOrder,
     show (2 ^ 46 * 3 ^ 9 * 5 ^ 4 * 7 ^ 2 * 11 * 13 * 23 : ℕ) = 11 * 12682894466030575288320000 by
       norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem dvd_sixty_six_of_le {n : ℕ} (hpos : 0 < n) (h3 : 3 ∣ n) (h11 : 11 ∣ n) (hle : n ≤ 66) :
@@ -129,7 +132,7 @@ theorem card_centralizer_image_dvd (e : cent xGmat ⧸ pCore 2 (cent xGmat) ≃*
     {x : cent xGmat} (hx : orderOf x = 11) :
     Nat.card (Subgroup.centralizer ({e (QuotientGroup.mk x)} : Set CFSG.Blueprint.NativeSporadic.Co1)) ∣ 66 := by
   have hc := orderOf_image_eleven e hx
-  obtain ⟨hle, h3⟩ := Co1Eleven.card_centralizer_Co1_eleven _ hc
+  obtain ⟨hle, h3⟩ := CertificateChecks.KernelCo1M.co1_eleven_k _ hc
   have h11 := Subgroup.orderOf_dvd_natCard
     (Subgroup.centralizer ({e (QuotientGroup.mk x)} : Set CFSG.Blueprint.NativeSporadic.Co1))
     (Subgroup.mem_centralizer_singleton_iff.2 rfl)
@@ -140,14 +143,14 @@ theorem card_centralizer_cent_xGmat_le {x : cent xGmat} (hx : orderOf x = 11) :
     Nat.card (Subgroup.centralizer ({x} : Set (cent xGmat))) ≤ 32 * 66 := by
   obtain ⟨e⟩ := twoB_xGmat.2.2.2.1
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
-  obtain ⟨g, k, hxk⟩ := exists_conj_pow_of_factorization_eq_one factorization_cent_xGmat_eleven
+  obtain ⟨g, k, hxk⟩ := exists_conj_pow_of_card factorization_cent_xGmat_eleven
     orderOf_x11H hx
   have hk1 : x11H ^ k ≠ 1 := by
     intro h1
     rw [h1, mul_one, mul_inv_cancel] at hxk
     rw [hxk, orderOf_one] at hx
     norm_num at hx
-  rw [hxk, card_centralizer_conj_eq, centralizer_pow_eq_of_prime orderOf_x11H hk1]
+  rw [hxk, natCard_centralizer_conj, centralizer_pow_eq_of_prime orderOf_x11H hk1]
   refine (@card_centralizer_le_mul (cent xGmat) CFSG.Blueprint.NativeSporadic.Co1 _ Units.instGroup _ _
     (pCore 2 (cent xGmat)) _ e x11H).trans (Nat.mul_le_mul card_pCore_inf_centralizer_x11_le ?_)
   exact Nat.le_of_dvd (by norm_num) (card_centralizer_image_dvd e orderOf_x11H)

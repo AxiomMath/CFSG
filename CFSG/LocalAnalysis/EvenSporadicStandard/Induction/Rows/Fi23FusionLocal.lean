@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.AutInnerIndex
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.F23LCentral
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -80,7 +81,7 @@ theorem centralizer_le_sup_centralizer_of_coatom {L K K₁ : Subgroup H} (hKL : 
         _ = l * (k * z) := by rw [h2]
         _ = l * k * z := by rw [mul_assoc]
     exact (mul_right_cancel h3).symm
-  exact mul_mem (mem_sup_left hlK) (mem_sup_right hz)
+  exact mul_mem (Subgroup.mem_sup_left hlK) (Subgroup.mem_sup_right hz)
 
 theorem centralizer_inf_le_sup_centralizer {L : Subgroup H} {u l : H}
     (hmax : ∀ X : Subgroup H, L ⊓ centralizer ({u} : Set H) ≤ X → X ≤ L →

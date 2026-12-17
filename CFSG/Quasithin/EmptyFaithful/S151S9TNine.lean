@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151S8C1
 public import CFSG.Quasithin.EmptyFaithful.S151S9TCoreP
 public import CFSG.Quasithin.EmptyFaithful.S151S9TCoreS
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -18,14 +21,6 @@ open CoreP
 section Elementary
 
 variable {G : Type*} [Group G]
-
-theorem exists_two_pow_mul_three_pow_of_dvd_nine {n a : ℕ} (h : n ∣ 9 * 2 ^ a) :
-    ∃ i j : ℕ, n = 2 ^ i * 3 ^ j := by
-  obtain ⟨k₁, k₂, hk₁, hk₂, rfl⟩ := Nat.dvd_mul.mp h
-  obtain ⟨i, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hk₂
-  obtain ⟨j, -, rfl⟩ :=
-    (Nat.dvd_prime_pow Nat.prime_three).mp (show k₁ ∣ 3 ^ 2 by simpa using hk₁)
-  exact ⟨i, j, mul_comm _ _⟩
 
 theorem eq_one_of_mem_of_orderOf_dvd_three {B : Subgroup G} (hB2 : IsPGroup 2 ↥B) {g : G}
     (hg : g ∈ B) (h3 : orderOf g ∣ 3) : g = 1 := by
@@ -51,22 +46,10 @@ theorem eq_one_of_mem_zpowers_of_mem_zpowers [Finite G] {B Y₁ Y₆ : Subgroup 
     exact ⟨Subgroup.zpowers_le.mpr hx₁ hg₁, Subgroup.zpowers_le.mpr hx₆ hg₆⟩
   exact eq_one_of_mem_of_orderOf_dvd_three hB2 hgB (orderOf_dvd_three_of_mem_zpowers hx₁3 hg₁)
 
-theorem commute_of_mem_zpowers {x y u v : G} (h : Commute x y) (hu : u ∈ Subgroup.zpowers x)
-    (hv : v ∈ Subgroup.zpowers y) : Commute u v := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  exact h.zpow_zpow k l
-
-theorem zpowers_le_normalizer_zpowers {x y : G} (h : Commute x y) :
-    Subgroup.zpowers x ≤ Subgroup.normalizer (Subgroup.zpowers y : Set G) := by
-  rw [Subgroup.zpowers_le]
-  refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun z hz => ?_)
-  exact (commute_of_mem_zpowers h.symm hz (Subgroup.mem_zpowers x)).eq
-
 theorem exists_mul_of_mem_zpowers_sup {x y : G} (h : Commute x y) {e : G}
     (he : e ∈ Subgroup.zpowers x ⊔ Subgroup.zpowers y) :
     ∃ u ∈ Subgroup.zpowers x, ∃ v ∈ Subgroup.zpowers y, u * v = e := by
-  have h1 := Subgroup.coe_mul_of_left_le_normalizer_right _ _ (zpowers_le_normalizer_zpowers h)
+  have h1 := Subgroup.coe_mul_of_left_le_normalizer_right _ _ (RankThree.PartTwo.Sec15.Liebeck159.zpowers_le_normalizer_zpowers h)
   have he' : e ∈ (Subgroup.zpowers x : Set G) * (Subgroup.zpowers y : Set G) := by
     rw [← h1]; exact he
   exact Set.mem_mul.mp he'
@@ -99,7 +82,7 @@ theorem card_zpowers_sup [Finite G] {x y : G} (hx3 : orderOf x = 3) (hy3 : order
     Nat.card ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers y) = 9 := by
   have hbot : Subgroup.zpowers x ⊓ Subgroup.zpowers y = ⊥ :=
     (Subgroup.eq_bot_iff_forall _).mpr fun g hg => hxy g hg.1 hg.2
-  have h1 := B6.relIndex_inf_eq_relIndex_sup (zpowers_le_normalizer_zpowers h)
+  have h1 := B6.relIndex_inf_eq_relIndex_sup (RankThree.PartTwo.Sec15.Liebeck159.zpowers_le_normalizer_zpowers h)
   rw [hbot, Subgroup.relIndex_bot_left, Nat.card_zpowers, hy3] at h1
   have h2 := Subgroup.relIndex_mul_card (Subgroup.zpowers x)
     (Subgroup.zpowers x ⊔ Subgroup.zpowers y)
@@ -196,15 +179,15 @@ theorem pow_three_mem_normalCoreIn_of_inf_eq {B P Y₁ Y₆ : Subgroup G} (hY₁
   have h₆ := pow_three_mem_normalCore (index_subgroupOf_eq_three hY₆P hc₆) hy'
   refine mem_normalCoreIn_iff.mpr ⟨P.pow_mem y'.2 3, fun g hg => ?_⟩
   rw [← hinf]
-  exact ⟨Subgroup.mem_subgroupOf.mp (mem_normalCore_iff.mp h₁ ⟨g, hg⟩),
-    Subgroup.mem_subgroupOf.mp (mem_normalCore_iff.mp h₆ ⟨g, hg⟩)⟩
+  exact ⟨Subgroup.mem_subgroupOf.mp (mem_normalCore'.mp h₁ ⟨g, hg⟩),
+    Subgroup.mem_subgroupOf.mp (mem_normalCore'.mp h₆ ⟨g, hg⟩)⟩
 
 theorem oPrimeResidualOf_sup_eq {B P Y₁ Y₆ : Subgroup G} (hBY₁ : B ≤ Y₁) (hBY₆ : B ≤ Y₆)
     (hY₁P : Y₁ ≤ P) (hY₆P : Y₆ ≤ P) (hsup : Y₁ ⊔ Y₆ = P)
     (hc₁ : Nat.card ↥Y₁ = 3 * Nat.card ↥B) (hc₆ : Nat.card ↥Y₆ = 3 * Nat.card ↥B) {x₁ x₆ : G}
     (hx₁ : x₁ ∈ Y₁) (hx₆ : x₆ ∈ Y₆) (hx₁3 : orderOf x₁ = 3) (hx₆3 : orderOf x₆ = 3)
     (hx₁B : x₁ ∉ B) (hx₆B : x₆ ∉ B) : oPrimeResidualOf 3 P ⊔ B = P := by
-  refine le_antisymm (sup_le (oPrimeResidualOf_le_self 3 P) (hBY₁.trans hY₁P)) ?_
+  refine le_antisymm (sup_le (Vol2.Ch10.SecC.oPrimeResidualOf_le 3 P) (hBY₁.trans hY₁P)) ?_
   refine hsup.ge.trans (sup_le ?_ ?_)
   · refine (sup_eq_of_card_eq_three_mul hBY₁ (Subgroup.zpowers_le.mpr hx₁) hc₁
       (Subgroup.mem_zpowers x₁) hx₁B).ge.trans (sup_le_sup_right ?_ B)
@@ -258,7 +241,7 @@ theorem mem_normalizer_of_mem_normalizer_other {B P Y₁ Y₆ : Subgroup G} (hBY
     omega
   · exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
   · exact absurd (Subgroup.map_injective hinj
-      (h.trans (map_conj_eq_of_mem_normalizer htY₆).symm)) hne
+      (h.trans (map_conj_eq_of_mem_normalizer' htY₆).symm)) hne
   · rw [h, hcP, hc₁] at hcard
     omega
 
@@ -358,7 +341,7 @@ theorem idx9_core {G : Type} [Group G] [Finite G] {L S P Y₁ Y₆ : Subgroup G}
     have h3 : ((Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₆).subgroupOf P).index = 2 ^ a := by
       omega
     rw [h3]
-    exact not_three_dvd_two_pow a
+    exact CFSG.not_three_dvd_two_pow a
   have hEB : ∀ e ∈ Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₆, e ∈ S ⊓ L → e = 1 :=
     fun e he heB => eq_one_of_mem_of_orderOf_dvd_three hB2 heB
       (orderOf_dvd_of_pow_eq_one (pow_three_eq_one_of_mem_zpowers_sup hx₁3 hx₆3 hc he))

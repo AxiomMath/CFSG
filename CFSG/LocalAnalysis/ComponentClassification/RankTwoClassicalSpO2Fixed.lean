@@ -76,7 +76,7 @@ theorem repr_basisScale (c : E) (i : Fin m) (u : U) (k : Fin m) :
   conv_lhs => rw [← b.sum_repr u]
   rw [map_sum, map_sum]
   simp only [map_smul, basisScale_basis]
-  rw [Finset.sum_apply' (s := Finset.univ), Finset.sum_eq_single k]
+  rw [sum_apply (s := Finset.univ), Finset.sum_eq_single k]
   · split_ifs with hk
     · subst hk
       simp [mul_comm]
@@ -92,7 +92,7 @@ theorem repr_basisSwap (i j : Fin m) (u : U) (k : Fin m) :
   conv_lhs => rw [← b.sum_repr u]
   rw [map_sum, map_sum]
   simp only [map_smul, basisSwap_basis]
-  rw [Finset.sum_apply' (s := Finset.univ), Finset.sum_eq_single (Equiv.swap i j k)]
+  rw [sum_apply (s := Finset.univ), Finset.sum_eq_single (Equiv.swap i j k)]
   · simp
   · intro l _ hl
     have hl' : Equiv.swap i j l ≠ k := fun h => hl (by rw [← h, Equiv.swap_apply_self])
@@ -103,13 +103,11 @@ theorem basisScale_apply (c : E) (i : Fin m) (u : U) :
     basisScale b c i u = u + ((c - 1) * b.repr u i) • b i := by
   apply b.repr.injective
   ext k
-  rw [repr_basisScale, map_add, map_smul, Finsupp.add_apply, Finsupp.smul_apply,
+  rw [repr_basisScale, map_add, map_smul, add_apply, smul_apply,
     Module.Basis.repr_self, Finsupp.single_apply, smul_eq_mul]
-  split_ifs with h1 h2 h2
+  split_ifs with h1
   · subst h1
     ring
-  · exact absurd h1.symm h2
-  · exact absurd h2.symm h1
   · ring
 
 theorem eq_top_of_basisScale_basisSwap {c : E} (hc : c ≠ 1) (W : Submodule E U) (hW : W ≠ ⊥)
@@ -119,7 +117,7 @@ theorem eq_top_of_basisScale_basisSwap {c : E} (hc : c ≠ 1) (W : Submodule E U
   obtain ⟨i, hi⟩ : ∃ i, b.repr w i ≠ 0 := by
     by_contra h
     push Not at h
-    exact hw0 (b.ext_elem fun i => by rw [h i, map_zero, Finsupp.zero_apply])
+    exact hw0 (b.ext_elem fun i => by rw [h i, map_zero, zero_apply])
   have hci : (c - 1) * b.repr w i ≠ 0 := mul_ne_zero (sub_ne_zero.mpr hc) hi
   have hbi : b i ∈ W := by
     have h1 : ((c - 1) * b.repr w i) • b i ∈ W := by

@@ -35,18 +35,18 @@ theorem field_invariant_idempotent_eq_zero_or_one {k : Type*} [Field k] (p : ℕ
   set s : MonoidAlgebra k K := ∑ x : C, MonoidAlgebra.single (x : K) (e.coeff x) with hs
   have hscoeff : ∀ g : K, s.coeff g = if g ∈ C then e.coeff g else 0 := by
     intro g
-    rw [hs, MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
+    rw [hs, MonoidAlgebra.coeff_sum, sum_apply]
     split_ifs with hg
     · rw [Finset.sum_eq_single ⟨g, hg⟩]
       · simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply, ite_true]
       · intro x _ hx
         simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply]
-        rw [ite_eq_right (fun h => hx (Subtype.ext h))]
+        rw [ite_eq_right (fun h : g = (x : K) => hx (Subtype.ext h.symm))]
       · intro h
         exact absurd (Finset.mem_univ _) h
     · refine Finset.sum_eq_zero fun x _ => ?_
       simp only [MonoidAlgebra.coeff_single, Finsupp.single_apply]
-      rw [ite_eq_right (fun h : (x : K) = g => hg (h ▸ x.2))]
+      rw [ite_eq_right (fun h : g = (x : K) => hg (h ▸ x.2))]
   have hfix : ∀ y : P, ∀ g ∈ C, (y : K) * g * (y : K)⁻¹ = g := by
     intro y g hg
     rw [Subgroup.mem_centralizer_iff.mp hg y y.2, mul_inv_cancel_right]
@@ -60,14 +60,14 @@ theorem field_invariant_idempotent_eq_zero_or_one {k : Type*} [Field k] (p : ℕ
     exact h
   have hinv : subgroupConjugationInvariant P (e - s) := by
     intro y g
-    rw [MonoidAlgebra.coeff_sub, Finsupp.sub_apply, Finsupp.sub_apply, hinvariant y g, hscoeff,
+    rw [MonoidAlgebra.coeff_sub, sub_apply, sub_apply, hinvariant y g, hscoeff,
       hscoeff]
     by_cases hg : g ∈ C
     · rw [hfix y g hg]
     · rw [ite_eq_right hg, ite_eq_right (fun h => hg (hmemC y g h))]
   have hzero : ∀ g ∈ C, (e - s).coeff g = 0 := by
     intro g hg
-    rw [MonoidAlgebra.coeff_sub, Finsupp.sub_apply, hscoeff, ite_eq_left hg, sub_self]
+    rw [MonoidAlgebra.coeff_sub, sub_apply, hscoeff, ite_eq_left hg, sub_self]
   have hdiff : π (e - s) = 0 :=
     normal_p_invariant_quotient_zero_of_outside_centralizer p P hP (e - s) hinv hzero
   set c : k := ∑ x : C, e.coeff x with hc

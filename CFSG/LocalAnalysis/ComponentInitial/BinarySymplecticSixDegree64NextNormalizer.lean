@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64LagrangianCompletion
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64NextOddKernel
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -170,7 +171,7 @@ theorem standard_binary_symplectic_six_elementary_lagrangian_next_normalizer
     obtain ⟨B, rfl⟩ := (mem_pullSub_iff φ he).1 ha
     have h := hpure d hd (Multiplicative.toAdd B) 0
     rw [zero_smul, add_zero, radHom_tau, ofAdd_toAdd] at h
-    exact comm_of_inv_mul_mul_eq h
+    exact iii_comm_of_conj h
   have hKz : ∀ j ∈ pullSub φ (pointRadical b hb (e (Sum.inl 0)) (e (Sum.inr 0))) ⊓
       pullSub φ (pointwiseStabilizer b (lagrangianOf e)), ∃ k ∈ D₁ ⊓ D₂,
         k⁻¹ * z * k = z * j := fun j hj =>
@@ -191,7 +192,7 @@ theorem standard_binary_symplectic_six_elementary_lagrangian_next_normalizer
   refine ⟨hκ0, C₁, E₂, ?_⟩
   intro E₁ K₀ M C₂ Z₁
   refine ⟨hC₁D, hC₁n, hC₁c, hC₁z, hC₁B, hcl, hE₁card, hK₀card, hMcard, hJcard, hJ₀card, hE₂n,
-    hE₂F, hE₂c, hE₂card, hE₂uniq, elemAbelian_of_sq_eq_one hE₂sq, hC₂n, hC₂card, hDzC, hC₂R,
+    hE₂F, hE₂c, hE₂card, hE₂uniq, GH74.GLS.IVK.Lifted.isElementaryAbelian_two_of_sq_eq_one hE₂sq, hC₂n, hC₂card, hDzC, hC₂R,
     hC₂F₂, hC₁C₂, hC₁E₂, hK₀c, hKconj, hK₀A, ν, ε, hνz, fun c hc => (hsqf c hc c hc).1,
     fun h0 => ?_⟩
   intro P V₁ B Q₀ N X K
@@ -203,7 +204,7 @@ theorem standard_binary_symplectic_six_elementary_lagrangian_next_normalizer
     calc d⁻¹ * z * d = z * (z⁻¹ * (d⁻¹ * z * d)) := by group
       _ = z * tauHom φ he (Multiplicative.ofAdd (ν d)) := by rw [h]
   have hC₂D : C₂ ≤ D₂ := inf_le_left
-  have hzB₁ : z ∈ ptSub φ z hb e := mem_sup_right (mem_zpowers z)
+  have hzB₁ : z ∈ ptSub φ z hb e := Subgroup.mem_sup_right (mem_zpowers z)
   have hzC₁ : ∀ c ∈ C₁, z * c * z⁻¹ ∈ C₁ := hC₁n z (le_normalizer hzB₁)
   have hC₁sq' : ∀ c ∈ C₁, c ^ 2 ∈ zpowers (ptB₁ he hb φ hzC hz) := fun c hc => by
     rw [hb₁']
@@ -284,17 +285,17 @@ theorem standard_binary_symplectic_six_elementary_lagrangian_next_normalizer
   refine ⟨(P_le_and_elemAbelian φ hC₂R hC₁C₂ hC₂sq).2, hPcard, ⟨K₀ ⊓ F₁, ?_, ?_, hQ₀⟩, hBcard,
     hV₁card, hBV₁, hBn, hIP, hPB, fun Y _ hYB hYc hYsq _ => huniq Y hYB hYc hYsq, hNP, hV₁N,
     hKer, hCen, hNX, hV₁X, hV₁C₂, hrel, hfixA, himg, hquot, hK1, hK2, hK3, hK4, hK5, hK6, hK7,
-    elemAbelian_of_sq_eq_one hC₂sq, by rw [hC₂card]; norm_num,
+    GH74.GLS.IVK.Lifted.isElementaryAbelian_two_of_sq_eq_one hC₂sq, by rw [hC₂card]; norm_num,
     by rw [card_pullSub_radA he φ]; norm_num, ⟨Ψ, hΨz, hΨA⟩, hC₂cen, fun hl => ?_, fun hl => ?_⟩
   · ext x
     rw [SetLike.mem_coe, mem_inf, hF₁, hb₁']
     exact Iff.rfl
-  · exact elemAbelian_of_sq_eq_one fun x hx => hC₂sq x (hPC₂ (mem_sup_right (mem_inf.1 hx).1))
+  · exact GH74.GLS.IVK.Lifted.isElementaryAbelian_two_of_sq_eq_one fun x hx => hC₂sq x (hPC₂ (Subgroup.mem_sup_right (mem_inf.1 hx).1))
   · obtain ⟨-, -, hε0', -, -⟩ := hlam0 hl
     obtain ⟨hsq1, -, hZ⟩ := hε0' h0
-    exact ⟨elemAbelian_of_sq_eq_one hsq1, hZ⟩
+    exact ⟨GH74.GLS.IVK.Lifted.isElementaryAbelian_two_of_sq_eq_one hsq1, hZ⟩
   · obtain ⟨hcomm, hclos, hZc, -, hE₁eq, hZC₂, -, -, -, -, -⟩ := hlam1 hl
-    exact ⟨hcomm, hclos, elemAbelian_of_sq_eq_one fun x hx => hC₂sq x (hZC₂ hx),
+    exact ⟨hcomm, hclos, GH74.GLS.IVK.Lifted.isElementaryAbelian_two_of_sq_eq_one fun x hx => hC₂sq x (hZC₂ hx),
       by rw [card_map_of_injective C₁.subtype_injective]; exact hZc, hE₁eq, hZC₂⟩
 
 end CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64

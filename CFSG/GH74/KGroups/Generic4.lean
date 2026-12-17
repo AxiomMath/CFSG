@@ -2,23 +2,11 @@ module
 
 public import CFSG.GH74.KGroups.Generic3
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.GH74.KGroups
-
-theorem exists_subgroup_card_two_mul {K : Type*} [Group K] [Finite K] [Nontrivial K]
-    (h2 : IsPGroup 2 K) : ∃ M : Subgroup K, Nat.card K = 2 * Nat.card M := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm⟩ := h2.exists_card_eq
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    have h1 : Nat.card K = 1 := by simpa using hm
-    exact (Finite.one_lt_card (α := K)).ne' h1
-  obtain ⟨M, hM⟩ := Sylow.exists_subgroup_card_pow_prime_of_le_card (n := m - 1) Nat.prime_two
-    h2 (by rw [hm]; exact Nat.pow_le_pow_right (by norm_num) (Nat.sub_le m 1))
-  refine ⟨M, ?_⟩
-  rw [hm, hM, ← pow_succ', Nat.sub_add_cancel (Nat.pos_of_ne_zero hm0)]
 
 theorem exists_double_cover {K : Type} [Group K] [Finite K] (hperf : commutator K = ⊤)
     (hZ2 : IsPGroup 2 (Subgroup.center K)) (hZ : Subgroup.center K ≠ ⊥)

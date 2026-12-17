@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.Th.Words
 public import CFSG.Certificates.Kernel.DceLoops
 public import CFSG.Certificates.Kernel.CosetBoundsLemmas
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -101,7 +103,7 @@ theorem isRot_spec {r n w : ℕ} (h : CFSG.KC.Th.isRot r n w = true) :
       intro h
       change CFSG.KC.Th.orB _ _ = true at h
       unfold CFSG.KC.Th.orB at h
-      rw [bor_iff] at h
+      rw [bIfT_iff] at h
       rcases h with h | h
       · obtain ⟨s, hs, e⟩ := ih h
         exact ⟨s, by omega, e⟩
@@ -117,7 +119,7 @@ theorem wv_rot (f : ℕ → G) {r n : ℕ} (hr : r < 256 ^ n) (h1 : wv f r n = 1
 theorem lor_mul (v b m : ℕ) (hv : v < 256 ^ m) :
     Nat.lor v (Nat.shiftLeft b (Nat.mul (nat_lit 8) m)) = v + 256 ^ m * b := by
   change v ||| b <<< (8 * m) = _
-  rw [← two_pow_eight_mul] at hv ⊢
+  rw [← CFSG.two_pow_eight_mul] at hv ⊢
   rw [Nat.or_comm, ← Nat.shiftLeft_add_eq_or_of_lt hv, Nat.shiftLeft_eq]
   ring
 
@@ -143,9 +145,6 @@ theorem strip_spec (w : ℕ) : ∀ n, CFSG.KC.Th.strip w n =
     · have heq : CFSG.Certificates.KB.byte w n = 255 := Nat.eq_of_beq_eq_true h
       have hf : [CFSG.Certificates.KB.byte w n].filter (· ≠ 255) = [] := by simp [heq]
       rw [hf, List.append_nil]
-
-theorem thAnd_iff {a b : Bool} : CFSG.KC.Th.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
 
 theorem freeRed_stack (f : ℕ → G) (inv w N : ℕ)
     (hinv : ∀ q < N, CFSG.Certificates.KB.byte w q ≠ 255 →
@@ -192,7 +191,7 @@ theorem freeRed_stack (f : ℕ → G) (inv w N : ℕ)
           · omega
           · exact hlt d hd
         · rw [hlv, hv, List.reverse_cons, lv_append, lv_singleton]
-      · obtain ⟨h1, h2⟩ := thAnd_iff.1 hcnd
+      · obtain ⟨h1, h2⟩ := KC.Th.Spec.stAndB.1 hcnd
         have h1' : 0 < CFSG.KC.Th.freeRed inv w n := Nat.blt_eq.mp h1
         have h2' : CFSG.KC.Th.freeRed inv w n % 256 = CFSG.Certificates.KB.byte inv c + 1 := by
           have := Nat.eq_of_beq_eq_true h2
@@ -222,7 +221,7 @@ theorem chkWord_sound (f : ℕ → G) {inv w n r m : ℕ} (hr : r < 256 ^ m) (hr
     (hinv : ∀ q < n, byteG w q ≠ 255 → f (byteG inv (byteG w q)) = (f (byteG w q))⁻¹)
     (h : CFSG.KC.Th.chkWord inv w n r m = true) : wv (lvE f) w n = 1 := by
   unfold CFSG.KC.Th.chkWord CFSG.KC.Th.orB at h
-  rw [bor_iff] at h
+  rw [bIfT_iff] at h
   rcases h with h | h
   · unfold CFSG.KC.Th.freeTriv at h
     obtain ⟨st, hst, -, hv⟩ := freeRed_stack f inv w n (fun q hq hne => by
@@ -236,7 +235,7 @@ theorem chkWord_sound (f : ℕ → G) {inv w n r m : ℕ} (hr : r < 256 ^ m) (hr
   · unfold CFSG.KC.Th.isRelRot at h
     rw [strip_spec] at h
     change CFSG.KC.Th.andB _ _ = true at h
-    obtain ⟨h1, h2⟩ := thAnd_iff.1 h
+    obtain ⟨h1, h2⟩ := KC.Th.Spec.stAndB.1 h
     obtain ⟨s, -, hs⟩ := isRot_spec h2
     set l := (bytes w n).filter (· ≠ 255)
     have hm : l.length = m := Nat.eq_of_beq_eq_true h1
@@ -267,11 +266,11 @@ theorem lInv_lt (inv c : ℕ) : CFSG.KC.Th.lInv inv c < 256 := by
 theorem lor_disj (X c e : ℕ) (hc : c < 256) :
     256 ^ (e + 1) * X ||| c <<< (8 * e) = 256 ^ e * (c + 256 * X) := by
   have e1 : 256 ^ (e + 1) * X = (X <<< 8) <<< (8 * e) := by
-    rw [Nat.shiftLeft_eq, Nat.shiftLeft_eq, two_pow_eight_mul]
+    rw [Nat.shiftLeft_eq, Nat.shiftLeft_eq, CFSG.two_pow_eight_mul]
     ring
   have hc' : c < 2 ^ 8 := by norm_num; omega
   rw [e1, ← Nat.shiftLeft_or_distrib, ← Nat.shiftLeft_add_eq_or_of_lt hc', Nat.shiftLeft_eq,
-    Nat.shiftLeft_eq, two_pow_eight_mul]
+    Nat.shiftLeft_eq, CFSG.two_pow_eight_mul]
   ring
 
 theorem wiRec_eq (inv w n : ℕ) : ∀ k ≤ n, wiRec inv w n k =
@@ -349,3 +348,37 @@ theorem wv_wCat (f : ℕ → G) {a na b nb : ℕ} (ha : a < 256 ^ na) (hb : b < 
 end CFSG.Certificates.DceWord
 
 end
+
+namespace CFSG.Certificates.DS5
+open CFSG.Certificates.DceWord
+open scoped Classical
+set_option exponentiation.threshold 400
+
+public theorem TT_eq {T : ℕ} (hT : T < 256) : Nat.lor T (Nat.shiftLeft T 8) = T + 256 * T := by
+  have := lor_mul T T 1 (by simpa using hT)
+  simpa using this
+
+end CFSG.Certificates.DS5
+
+namespace CFSG.Certificates.DS5
+open CFSG.Certificates.DceLoop
+open CFSG.Certificates.DceWord
+open scoped Classical
+set_option exponentiation.threshold 400
+variable {G : Type*} [Group G]
+
+public theorem wv_TT (f : ℕ → G) {T : ℕ} (hT : T < 256) : wv f (Nat.lor T (Nat.shiftLeft T 8)) 2 = f T * f T := by
+  have e := TT_eq hT
+  have b0 : byteG (Nat.lor T (Nat.shiftLeft T 8)) 0 = T := by
+    rw [byteG_eq, e, CFSG.Certificates.KB.Sound.byte_eq']
+    simp [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hT]
+  have b1 : byteG (Nat.lor T (Nat.shiftLeft T 8)) 1 = T := by
+    rw [byteG_eq, e, CFSG.Certificates.KB.Sound.byte_eq']
+    rw [pow_one, Nat.add_mul_div_left _ _ (by norm_num), Nat.div_eq_of_lt hT, Nat.zero_add,
+      Nat.mod_eq_of_lt hT]
+  unfold wv
+  rw [show List.range 2 = [0, 1] from rfl]
+  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
+  rw [b0, b1]
+
+end CFSG.Certificates.DS5

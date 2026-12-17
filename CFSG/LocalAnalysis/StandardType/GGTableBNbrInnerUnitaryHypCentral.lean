@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryTorus
 public import CFSG.LieType.Steinberg.CentralExt.PSUMultiplier
 public import CFSG.ClassicalGroups.Unitary.Simple
 public import CFSG.ClassicalGroups.UnitaryFlag.ModelTransport
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -63,7 +64,7 @@ theorem exists_cover_of_sections {H R L' : Type} [Group H] [Finite H] [Group R] 
     rw [map_commutatorElement]
     have ha : a = (a * (φ s)⁻¹) * φ s := by group
     have hb : b = (b * (φ t)⁻¹) * φ t := by group
-    rw [ha, hb, CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hs ht]
+    rw [ha, hb, commutatorElement_mul_central' hs ht]
   intro l
   exact htop (Subgroup.mem_top l)
 

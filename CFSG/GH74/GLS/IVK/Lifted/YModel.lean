@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Lifted.YModelOuter
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.IVK.Statements.Sec4
 
 public section
 
@@ -13,46 +16,6 @@ section Product
 
 variable {H : Type} [Group H]
 
-theorem card_sup_mul_card_inf_of_commute {A B : Subgroup H} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card ↥A * Nat.card ↥B := by
-  have h1 := Subgroup.card_ker_mul_card_range (commProd A B hc)
-  rw [range_commProd hc, Nat.card_prod] at h1
-  have hker : Nat.card ↥(commProd A B hc).ker = Nat.card ↥(A ⊓ B) := by
-    let toFun : ↥(commProd A B hc).ker → ↥(A ⊓ B) := fun p => ⟨(p.1.1 : H), p.1.1.2, by
-      have h : (p.1.1 : H) * (p.1.2 : H) = 1 := by
-        have h0 : commProd A B hc p.1 = 1 := p.2
-        rwa [commProd_apply] at h0
-      have : (p.1.1 : H) = (p.1.2 : H)⁻¹ := eq_inv_of_mul_eq_one_left h
-      rw [this]
-      exact B.inv_mem p.1.2.2⟩
-    have hinj : Function.Injective toFun := by
-      rintro ⟨⟨a, b⟩, hp⟩ ⟨⟨a', b'⟩, hp'⟩ h
-      have h1' : (a : H) = a' := by
-        have := congrArg Subtype.val h
-        exact this
-      have hab : (a : H) * (b : H) = 1 := by
-        have h0 : commProd A B hc (a, b) = 1 := hp
-        rwa [commProd_apply] at h0
-      have hab' : (a' : H) * (b' : H) = 1 := by
-        have h0 : commProd A B hc (a', b') = 1 := hp'
-        rwa [commProd_apply] at h0
-      have e1 : a = a' := Subtype.ext h1'
-      have e2 : (b : H) = b' := by
-        have hb : (b : H) = (a : H)⁻¹ := eq_inv_of_mul_eq_one_right hab
-        have hb' : (b' : H) = (a' : H)⁻¹ := eq_inv_of_mul_eq_one_right hab'
-        rw [hb, hb', h1']
-      exact Subtype.ext (Prod.ext e1 (Subtype.ext e2))
-    have hsurj : Function.Surjective toFun := by
-      intro x
-      refine ⟨⟨(⟨(x : H), x.2.1⟩, ⟨(x : H)⁻¹, B.inv_mem x.2.2⟩), ?_⟩, rfl⟩
-      show commProd A B hc (⟨(x : H), x.2.1⟩, ⟨(x : H)⁻¹, B.inv_mem x.2.2⟩) = 1
-      rw [commProd_apply]
-      simp
-    exact Nat.card_congr (Equiv.ofBijective toFun ⟨hinj, hsurj⟩)
-  rw [hker] at h1
-  rw [mul_comm]
-  exact h1
-
 theorem isSylowOf_sup_of_commute [Finite H] {E₁ E₂ P₁ P₂ : Subgroup H}
     (hc : ∀ a ∈ E₁, ∀ b ∈ E₂, a * b = b * a) (h₁ : IsSylowOf 2 P₁ E₁) (h₂ : IsSylowOf 2 P₂ E₂)
     (hinf : E₁ ⊓ E₂ ≤ P₁ ⊓ P₂) : IsSylowOf 2 (P₁ ⊔ P₂) (E₁ ⊔ E₂) := by
@@ -60,8 +23,8 @@ theorem isSylowOf_sup_of_commute [Finite H] {E₁ E₂ P₁ P₂ : Subgroup H}
   have hcP : ∀ a ∈ P₁, ∀ b ∈ P₂, a * b = b * a := fun a ha b hb => hc a (h₁.le ha) b (h₂.le hb)
   have hinfeq : P₁ ⊓ P₂ = E₁ ⊓ E₂ :=
     le_antisymm (inf_le_inf h₁.le h₂.le) hinf
-  have hcardP := card_sup_mul_card_inf_of_commute hcP
-  have hcardE := card_sup_mul_card_inf_of_commute hc
+  have hcardP := y7a_card_sup_mul_inf hcP
+  have hcardE := y7a_card_sup_mul_inf hc
   rw [hinfeq] at hcardP
   obtain ⟨a₁, ha₁⟩ := h₁.isPGroup.exists_card_eq
   obtain ⟨a₂, ha₂⟩ := h₂.isPGroup.exists_card_eq
@@ -106,21 +69,6 @@ section Model
 
 variable {Gs : Type} [Group Gs]
 
-theorem Ez_le_centralizer (z : Gs) : IVK.Ez z ≤ centralizer ({z} : Set Gs) :=
-  Subgroup.map_subtype_le _
-
-theorem centralizer_le_normalizer_Ez (z : Gs) :
-    centralizer ({z} : Set Gs) ≤ normalizer (IVK.Ez z : Set Gs) := by
-  have hn : ((IVK.Ez z).subgroupOf (centralizer ({z} : Set Gs))).Normal := by
-    have : (IVK.Ez z).subgroupOf (centralizer ({z} : Set Gs)) = layer ↥(centralizer ({z} : Set Gs)) := by
-      unfold IVK.Ez
-      exact Subgroup.comap_map_eq_self_of_injective (centralizer ({z} : Set Gs)).subtype_injective
-        (layer ↥(centralizer ({z} : Set Gs)))
-    rw [this]
-    have := CFSG.LocalCores.layer_characteristic (G := ↥(centralizer ({z} : Set Gs)))
-    infer_instance
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer (Ez_le_centralizer z)).1 hn
-
 theorem isSylowOf_inf_factor [Finite Gs] {z : Gs} {S : Subgroup Gs} {Ei E : Subgroup Gs}
     (hS : IsSylowOf 2 S ⊤) (hSC : S ≤ centralizer ({z} : Set Gs)) (hE : E = IVK.Ez z) (hEi : Ei ≤ E)
     (hEiN : E ≤ normalizer (Ei : Set Gs)) : IsSylowOf 2 (S ⊓ Ei) Ei := by
@@ -131,11 +79,6 @@ theorem isSylowOf_inf_factor [Finite Gs] {z : Gs} {S : Subgroup Gs} {Ei E : Subg
   have h2 : IsSylowOf 2 (S ⊓ E) E := h1.inf_of_le_normalizer hEC hCN
   have h3 : IsSylowOf 2 ((S ⊓ E) ⊓ Ei) Ei := h2.inf_of_le_normalizer hEi hEiN
   rwa [inf_assoc, inf_eq_right.2 hEi] at h3
-
-theorem normalizer_of_commute {A B : Subgroup Gs} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ⊔ B ≤ normalizer (A : Set Gs) :=
-  sup_le Subgroup.le_normalizer
-    (fun b hb => mem_normalizer_of_comm (fun n hn => (hc n hn b hb).symm))
 
 theorem yconf_of_model [Finite Gs] {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F))
     (h3 : 3 < Nat.card F) {z' : Gs} {S' : Sylow 2 Gs} {t' w' : Gs} {E₁ E₂ : Subgroup Gs}
@@ -199,10 +142,10 @@ theorem yconf_of_model [Finite Gs] {F : Type} [Field F] [Finite F] (hodd : Odd (
   have hE : E₁ ⊔ E₂ = IVK.Ez z' := hdat.Ez_eq.symm
   have hc₂ : ∀ a ∈ E₂, ∀ b ∈ E₁, a * b = b * a := fun a ha b hb => (hdat.comm_E b hb a ha).symm
   have hsyl₁ : IsSylowOf 2 ((S' : Subgroup Gs) ⊓ E₁) E₁ :=
-    isSylowOf_inf_factor hS'syl hS'C hE le_sup_left (normalizer_of_commute hdat.comm_E)
+    isSylowOf_inf_factor hS'syl hS'C hE le_sup_left (le_normalizer_sup_of_commuting hdat.comm_E)
   have hsyl₂ : IsSylowOf 2 ((S' : Subgroup Gs) ⊓ E₂) E₂ :=
     isSylowOf_inf_factor hS'syl hS'C hE le_sup_right
-      (by rw [sup_comm]; exact normalizer_of_commute hc₂)
+      (by rw [sup_comm]; exact le_normalizer_sup_of_commuting hc₂)
   have hinf : E₁ ⊓ E₂ ≤ ((S' : Subgroup Gs) ⊓ E₁) ⊓ ((S' : Subgroup Gs) ⊓ E₂) := by
     intro x hx
     have hxz : x ∈ zpowers z' := by
@@ -235,7 +178,7 @@ theorem yconf_of_model [Finite Gs] {F : Type} [Field F] [Finite F] (hodd : Odd (
   have hwN : w' ∈ normalizer (E₁ : Set Gs) := by
     have : w' ∈ normalizer (E₁ : Set Gs) ⊓ (S' : Subgroup Gs) := by
       rw [hdat.norm_E]
-      exact mem_sup_right (mem_zpowers w')
+      exact Subgroup.mem_sup_right (mem_zpowers w')
     exact this.1
   have hout : w' ≠ 1 → TwoThin.conjAut hwN ∉ innOf ↥E₁ ∧
       (gammaOf hodd h3 (MulAut.congr e (TwoThin.conjAut hwN))).right = 1 := by

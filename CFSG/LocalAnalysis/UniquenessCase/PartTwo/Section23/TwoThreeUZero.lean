@@ -152,18 +152,6 @@ theorem mem_centralizer_of_actTil_eq_one (c : Ctx23L D Ch) (hV : IsElemAbelian 2
   exact (calc g * v = (g * v * g⁻¹) * g := by group
     _ = v * g := by rw [h3]).symm
 
-omit [Finite G] in
-private theorem mem_centralizer_singleton_of_conj_eq {g v : G} (h : g * v * g⁻¹ = v) :
-    g ∈ Subgroup.centralizer ({v} : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  rw [Set.mem_singleton_iff] at hy
-  rw [hy]
-  have hcomm : g * v = v * g := by
-    calc g * v = (g * v * g⁻¹) * g := by group
-      _ = v * g := by rw [h]
-  exact hcomm.symm
-
 theorem mkTil_eq_one_iff (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V) {v : G}
     (hv : v ∈ c.V) :
     mkTil (⊥ : Subgroup G) c.V hV (IntMod.mk hV ⟨v, hv⟩) = 1 ↔ v = 1 := by
@@ -263,7 +251,7 @@ theorem U0_eq_infCentralizer (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
     rw [Ctx23L.U0, Ctx23L.V]
     exact uc22p22v_conjClosure_le
       (inf_le_left.trans (uc22p22v_le_normalizer_conjClosure c.N D.Z))
-      (uc22p22v_le_conjClosure c.N D.Z)
+      (InS3.Campbell340.le_conjClosure_self c.N D.Z)
   have hU0U : c.U0 ≤ D.U := by
     rw [Ctx23L.U0]
     exact uc22p22v_conjClosure_le (inf_le_right.trans (le_normalizer_uCore D.M D.T))
@@ -463,7 +451,7 @@ theorem U0_eq_conjClosure (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
     have hpre := CFSG.LocalAnalysis.WeakClosure81.preTil_imgTil_of_le (V₀ := ⊥) hV hU1leV bot_le
     rw [h, preTil_bot, inf_bot_eq] at hpre
     have hU1ne : conjClosure (c.L0 ⊓ D.M) D.Z ≠ ⊥ := fun h0 => uc22main1_Z_ne_bot D
-      (le_bot_iff.mp (h0 ▸ uc22p22v_le_conjClosure (c.L0 ⊓ D.M) D.Z))
+      (le_bot_iff.mp (h0 ▸ InS3.Campbell340.le_conjClosure_self (c.L0 ⊓ D.M) D.Z))
     exact hU1ne hpre.symm
   have hJeq : imgTil (⊥ : Subgroup G) c.V hV (conjClosure (c.L0 ⊓ D.M) D.Z) =
       fixV (c.sylowStarImage hV) := by

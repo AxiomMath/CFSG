@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.SmallQ3TwinBase
 public import CFSG.ClassicalInvolution.Q3.TA3Twin3M12
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -19,7 +20,7 @@ theorem false_of_m12_q8
     (hH : TwinFr.TwinHyp (genFittingFStar Y) R S t)
     (hS : GH74.E2.Shape2M12 ↥(genFittingFStar Y)) : False := by
   set L := genFittingFStar Y
-  have : L.Normal := genFittingFStar_normal Y
+  have : L.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   let e := GH74.KGroups.TwoM12.quotEquiv hS
   have hcardL : Nat.card L = 190080 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center L),

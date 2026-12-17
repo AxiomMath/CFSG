@@ -130,12 +130,6 @@ theorem ffOutFF6PNoZ4_parity_conj {M G : Type*} [Group M] [Group G] (ι : M →*
   rw [h1, hinv] at h2
   exact h2.trans (by tauto)
 
-theorem ffOutFF6PNoZ4_comm_of_conj {G : Type*} [Group G] {a z : G} (h : MulAut.conj a z = z) :
-    z * a = a * z := by
-  rw [MulAut.conj_apply] at h
-  calc z * a = (a * z * a⁻¹) * a := by rw [h]
-    _ = a * z := by group
-
 theorem ffOutFF6PNoZ4_even_symmDiff :
     ∀ (J : Finset (Fin 5)) (i : Fin 5), Even J.card → i ∈ J → i ≠ 4 →
       Even (symmDiff J {i, 4}).card ∧
@@ -187,7 +181,7 @@ theorem ffOutFF6PNoZ4_master (f : Finset (Fin 5) → Prop) {β : Prop} (h0 : ¬ 
           rw [hJ4] at hk
           simp only [Finset.card_singleton] at hk
           omega
-      · obtain ⟨i, hi⟩ := Finset.nonempty_iff_ne_empty.mpr hempty
+      · obtain ⟨i, hi⟩ := Finset.ne_empty_iff_nonempty.mp hempty
         have hJi : i ∈ J := Finset.mem_of_mem_erase hi
         have hi4 : i ≠ 4 := Finset.ne_of_mem_erase hi
         have hfacts := ffOutFF6PNoZ4_even_symmDiff J i hJ hJi hi4
@@ -196,7 +190,7 @@ theorem ffOutFF6PNoZ4_master (f : Finset (Fin 5) → Prop) {β : Prop} (h0 : ¬ 
         have hKcard : (K.erase 4).card = n - 1 := by rw [hK, hfacts.2, hcard]
         have hnpos : 0 < n := by
           have hpos : 0 < (J.erase (4 : Fin 5)).card :=
-            Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hempty)
+            Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hempty)
           omega
         have hlt : (K.erase 4).card < n := by omega
         have ihK : f K ↔ ((4 : Fin 5) ∈ K ∧ β) := ih (K.erase 4).card hlt K hKeven rfl

@@ -1,21 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S11.InputsElim
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.I167
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
-
-private theorem i167CS_clash_aux1 {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h1 : p ∣ 2 ^ k - 1)
-    (h2 : p ∣ 2 ^ k + 1) : False := by
-  have h3 := Nat.dvd_sub h2 h1
-  have h4 : 2 ^ k + 1 - (2 ^ k - 1) = 2 := by
-    have := Nat.one_le_two_pow (n := k)
-    omega
-  rw [h4] at h3
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h3)
 
 private theorem i167CS_clash_aux2 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab : GLALabel}
     {N k : ℕ} (_hk : 1 ≤ k) (hpk : p ∣ 2 ^ k + 1)
@@ -31,7 +23,7 @@ private theorem i167CS_clash_aux2 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {lab 
       obtain ⟨h1, rfl⟩ := h
       rcases hd with h2 | hd
       · omega
-      · exact i167CS_clash_aux1 hp hp2 hd hpk
+      · exact not_dvd_both hp hp2 hd hpk
     · rw [hc] at h
       simp at h
     · rw [hc] at h

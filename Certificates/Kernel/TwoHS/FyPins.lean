@@ -28,19 +28,14 @@ theorem sg3 : Nat.beq (wfC L (sigWords.getD 3 []) idK) SGWP3 = true := by quickR
 theorem sg4 : Nat.beq (wfC L (sigWords.getD 4 []) idK) SGWP4 = true := by quickRfl
 theorem sg5 : Nat.beq (wfC L (sigWords.getD 5 []) idK) SGWP5 = true := by quickRfl
 
-theorem WK_pin {wd : List Nat} {v : Nat} (h : Nat.beq (wfC L wd idK) v = true) : WK wd = v := by
-  have e := Nat.eq_of_beq_eq_true h
-  rw [← wfoldK_eq_C] at e
-  exact e
-
-theorem WK_fyR : WK fyRWord = FPR := WK_pin pR
-theorem WK_fyC0 : WK (fyC 0) = FPC0 := WK_pin pC0
-theorem WK_fyC1 : WK (fyC 1) = FPC1 := WK_pin pC1
-theorem WK_fyC2 : WK (fyC 2) = FPC2 := WK_pin pC2
-theorem WK_fyC3 : WK (fyC 3) = FPC3 := WK_pin pC3
-theorem WK_fyA : WK fyAWord = FPA := WK_pin pA
-theorem WK_fyL : WK fyLWord = FPL := WK_pin pL
-theorem WK_fyT : WK tWord = FPT := WK_pin pT
+theorem WK_fyR : WK fyRWord = FPR := sigWK pR
+theorem WK_fyC0 : WK (fyC 0) = FPC0 := sigWK pC0
+theorem WK_fyC1 : WK (fyC 1) = FPC1 := sigWK pC1
+theorem WK_fyC2 : WK (fyC 2) = FPC2 := sigWK pC2
+theorem WK_fyC3 : WK (fyC 3) = FPC3 := sigWK pC3
+theorem WK_fyA : WK fyAWord = FPA := sigWK pA
+theorem WK_fyL : WK fyLWord = FPL := sigWK pL
+theorem WK_fyT : WK tWord = FPT := sigWK pT
 
 @[expose] noncomputable def SGWP : Nat → Nat
   | 0 => SGWP0
@@ -61,25 +56,25 @@ theorem SGW_fun : SGW = SGWP := by
   match l with
   | 0 =>
     simp only [SGW, SGWP, Nat.reduceSub]
-    exact WK_pin sg0
+    exact sigWK sg0
   | 1 =>
     simp only [SGW, SGWP, Nat.reduceSub]
-    exact WK_pin sg0
+    exact sigWK sg0
   | 2 =>
     simp only [SGW, SGWP, Nat.reduceSub]
-    exact WK_pin sg1
+    exact sigWK sg1
   | 3 =>
     simp only [SGW, SGWP, Nat.reduceSub]
-    exact WK_pin sg2
+    exact sigWK sg2
   | 4 =>
     simp only [SGW, SGWP, Nat.reduceSub]
-    exact WK_pin sg3
+    exact sigWK sg3
   | 5 =>
     simp only [SGW, SGWP, Nat.reduceSub]
-    exact WK_pin sg4
+    exact sigWK sg4
   | 6 =>
     simp only [SGW, SGWP, Nat.reduceSub]
-    exact WK_pin sg5
+    exact sigWK sg5
   | k + 7 =>
     have e : k + 7 - 1 = k + 6 := by omega
     unfold SGW

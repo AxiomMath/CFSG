@@ -79,7 +79,7 @@ theorem quotB_preimage_facts (hNB : N ≤ B) (Yb : Subgroup (↥B ⧸ N.subgroup
   · rintro _ ⟨k, hk, rfl⟩ _ ⟨k', hk', rfl⟩
     have hc : (QuotientGroup.mk' (N.subgroupOf B)) k * (QuotientGroup.mk' (N.subgroupOf B)) k' =
         (QuotientGroup.mk' (N.subgroupOf B)) k' * (QuotientGroup.mk' (N.subgroupOf B)) k :=
-      mul_comm_of_isElementaryAbelian hY hk hk'
+      Sporadic.LySchreier.ea_comm hY hk hk'
     have h : (QuotientGroup.mk' (N.subgroupOf B)) (k⁻¹ * k'⁻¹ * k * k') = 1 := by
       rw [map_mul, map_mul, map_mul, map_inv, map_inv]
       calc ((QuotientGroup.mk' (N.subgroupOf B)) k)⁻¹ *

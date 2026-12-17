@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Ree.SuzukiOvoidAction
 public import CFSG.LieType.Ree.SuzukiOrder
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,11 +12,6 @@ open CFSG.Blueprint Matrix
 open scoped LinearAlgebra.Projectivization Pointwise
 
 variable {a : ℕ} {K : Type} [Field K]
-
-theorem suzukiDElt_smul_suzukiLine_zero
-    [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1))
-    (l : Kˣ) : suzukiDElt a K l • suzukiLine a K 0 0 = suzukiLine a K 0 0 := by
-  rw [(suzuki_ovoid_torus_action a hK l 0 0).2, mul_zero, mul_zero]
 
 theorem suzukiDElt_injective
     [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
@@ -141,10 +137,6 @@ theorem centralizer_suzukiDElt
     refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
     rw [Set.mem_singleton_iff.1 hh, suzukiDElt_mul, suzukiDElt_mul, mul_comm]
 
-theorem two_le_two_pow_odd (a : ℕ) : 2 ≤ 2 ^ (2 * a + 1) :=
-  calc 2 = 2 ^ 1 := (pow_one 2).symm
-    _ ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-
 theorem finite_suzukiGroup
     [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     Finite (suzukiGroup a K) := by
@@ -180,7 +172,7 @@ theorem exists_conj_mem_suzukiT
       have := two_le_two_pow_odd a
       omega
     rw [Nat.factorization_mul (mul_ne_zero hq0 hq10) (by positivity),
-      Nat.factorization_mul hq0 hq10, Finsupp.add_apply, Finsupp.add_apply,
+      Nat.factorization_mul hq0 hq10, add_apply, add_apply,
       Nat.factorization_eq_zero_of_not_dvd (show ¬ r ∣ q ^ 2 by
         rw [hq, ← pow_mul]; exact hr2' _),
       Nat.factorization_eq_zero_of_not_dvd hrq2, zero_add, add_zero]

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma620C
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,39 +17,6 @@ namespace I13HRank
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {z t : G} {T₀ E : Subgroup G}
   {Q : Sylow 2 G} {x β : G} {B S : Subgroup G}
-
-omit [Finite G] in
-theorem mem_map_conj_inv {A : Subgroup G} {g y : G} :
-    y ∈ A.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * y * g⁻¹ ∈ A := by
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    have : g * (MulAut.conj g⁻¹).toMonoidHom u * g⁻¹ = u := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]; group
-    rw [this]; exact hu
-  · intro hy
-    refine ⟨g * y * g⁻¹, hy, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]; group
-
-omit [Finite G] in
-theorem card_map_conj_inv (A : Subgroup G) (g : G) :
-    Nat.card ↥(A.map (MulAut.conj g⁻¹).toMonoidHom) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
-omit [Finite G] in
-theorem isPGroup_two_of_sq {A : Subgroup G} (hA2 : ∀ a ∈ A, a * a = 1) : IsPGroup 2 A := by
-  intro a
-  refine ⟨1, Subtype.ext ?_⟩
-  simpa [pow_two] using hA2 a a.2
-
-omit [Finite G] in
-theorem comm_of_sq {A : Subgroup G} (hA2 : ∀ a ∈ A, a * a = 1) {u v : G} (hu : u ∈ A)
-    (hv : v ∈ A) : u * v = v * u := by
-  have h1 : (u * v) * (u * v) = 1 := hA2 _ (mul_mem hu hv)
-  have hu' : u⁻¹ = u := inv_eq_of_mul_eq_one_right (hA2 u hu)
-  have hv' : v⁻¹ = v := inv_eq_of_mul_eq_one_right (hA2 v hv)
-  calc u * v = (u * v)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
-    _ = v⁻¹ * u⁻¹ := mul_inv_rev u v
-    _ = v * u := by rw [hu', hv']
 
 variable (h : Hyp69 L z t T₀ E Q x β B S)
 
@@ -130,7 +101,7 @@ theorem card_le_four_of_le_E {U : Subgroup G} (hUE : U ≤ E) (hU2 : ∀ a ∈ U
       · simp [hu1]
       by_cases hut : u = t
       · simp [hut]
-      have huC : u ∈ C := ⟨hUE hu, hU2 u hu, hu1, hut, comm_of_sq hU2 hu hxU⟩
+      have huC : u ∈ C := ⟨hUE hu, hU2 u hu, hu1, hut, four_comm hU2 hu hxU⟩
       rw [← hCeq] at huC
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at huC ⊢
       tauto

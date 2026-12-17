@@ -53,7 +53,7 @@ theorem T4Hyp.not_mem_component_of_ne (h : T4Hyp r G Δ) (hno : NoInvO2 Δ) {K :
     (hL : CFSG.IsComponent L) (hM : CFSG.IsComponent M) (hLM : L ≠ M) (hzL : z ∈ L) : z ∉ M := by
   intro hzM
   have hzZ := TightA.mem_centerLayer_of_mem_center hL hzL fun y hy =>
-    comm_of_ne hL hM hLM hy hzM
+    LocalAnalysis.GLTheoremA.commute_of_comp_ne hL hM hLM hy hzM
   exact hno K hK z hz ⟨_, TightA.centerLayer_normal, TightA.centerLayer_isPGroup h.odd, hzZ⟩
 
 theorem T4Hyp.le_centralizer_component_of_le (h : T4Hyp r G Δ) {J : Subgroup G} (hJ : J ∈ Δ)

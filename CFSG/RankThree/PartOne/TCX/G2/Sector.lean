@@ -186,7 +186,7 @@ theorem g2_sector_qplus {K : Type} [Field K] [Finite K] {p f₀ : ℕ}
   have hhN : h ∈ twistedTorusOf N (Units.map (entrywiseHom Fr)) :=
     twistedTorusOf_le_pow hn₀fix p hΦK hzmem
   have hrootneg : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨IsRoot.neg hα.1, by rw [rootChar_neg', hα.2, inv_one]⟩
+    ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   have hcS : c * x * c⁻¹ ∈ subtorusImage (adjEmb Tag.G2 K L) g₀
       (subtorusSigma N (Units.map (entrywiseHom Fr)) (rootCharKernel b)) := by
     rw [mem_subtorusImage_iff]
@@ -262,7 +262,7 @@ theorem g2_sector_qplus {K : Type} [Field K] [Finite K] {p f₀ : ℕ}
         rootSL2 Tag.G2 L θ (WSL * B * WSL⁻¹) :=
       conj_rootSL2_of_neg_rep (fun α hα c => g2Rep_conj_pinnedX hα c) hθ
     have hJ₀fix : Matrix.SpecialLinearGroup.map Φ₀ (WSL : SL(2, L)) = WSL := map_wsl Φ₀
-    have hJ₀sq : (WSL : SL(2, L)) * WSL = 1 := wsl_mul_self
+    have hJ₀sq : (WSL : SL(2, L)) * WSL = 1 := StandardType.ggKGTj_WSL_sq_one
     obtain ⟨P₀, hP₀⟩ := exists_P0_wsl (K := K₀) (L := L) Φ₀ hΦ₀K₀
     have hJpow : ∀ J : SL(2, L), J * J = 1 → J ^ p = J := fun J hJ => by
       obtain ⟨m, hm⟩ := hpo

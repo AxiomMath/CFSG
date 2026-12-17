@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T2SL2A
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 public noncomputable section
 
@@ -110,12 +111,12 @@ theorem exists_fieldAut {G : Type} [Group G] {F : Type} [Field F] [Finite F]
     apply sl2U_injective (F := F)
     apply hφ
     calc φ (sl2U (α ((t : F) ^ 2 * c))) = f * φ (sl2U ((t : F) ^ 2 * c)) * f⁻¹ := (hα _).symm
-      _ = f * φ (sl2D t * sl2U c * (sl2D t)⁻¹) * f⁻¹ := by rw [t2A_conj_U]
+      _ = f * φ (sl2D t * sl2U c * (sl2D t)⁻¹) * f⁻¹ := by rw [SP.Local.sl2D_conj_sl2U]
       _ = (f * φ (sl2D t) * f⁻¹) * (f * φ (sl2U c) * f⁻¹) * (f * φ (sl2D t) * f⁻¹)⁻¹ := by
           rw [map_mul, map_mul, map_inv]; group
       _ = φ (sl2D (τ t)) * φ (sl2U (α c)) * (φ (sl2D (τ t)))⁻¹ := by rw [hτ, hα]
       _ = φ (sl2U (((τ t : Fˣ) : F) ^ 2 * α c)) := by
-          rw [← map_inv, ← map_mul, ← map_mul, t2A_conj_U]
+          rw [← map_inv, ← map_mul, ← map_mul, SP.Local.sl2D_conj_sl2U]
   have hone : α 1 = 1 := by
     have h1 : φ (sl2W F) = φ (sl2U (α 1) * sl2L (-α 1) * sl2U (α 1)) := by
       calc φ (sl2W F) = f * φ (sl2W F) * f⁻¹ := hW'.symm
@@ -229,9 +230,6 @@ theorem mem_fixF {σ : F ≃+* F} {x : F} : x ∈ fixF σ ↔ σ x = x := by
         exact hx.symm
       rw [this]; exact ih
 
-
-theorem finite_ringEquiv (F : Type) [Field F] [Finite F] : Finite (F ≃+* F) :=
-  Finite.of_injective (fun σ : F ≃+* F => (σ : F → F)) DFunLike.coe_injective
 
 theorem card_fixF_pow [Finite F] (σ : F ≃+* F) :
     Nat.card (fixF σ) ^ orderOf σ = Nat.card F := by

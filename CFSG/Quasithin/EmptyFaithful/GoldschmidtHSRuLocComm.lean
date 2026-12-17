@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtHSRuLocCop
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -42,14 +43,6 @@ theorem hno_of_inv
   rw [hu] at h7
   rw [hy] at h3
   exact hinv _ hn (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num : Nat.Coprime 7 3) h7 h3)
-
-theorem le_normalizer_commutator_of {A P Q : Subgroup H}
-    (hAP : A ≤ Subgroup.normalizer (P : Set H)) (hAQ : A ≤ Subgroup.normalizer (Q : Set H)) :
-    A ≤ Subgroup.normalizer ((⁅P, Q⁆ : Subgroup H) : Set H) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hAP hh),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hAQ hh)]
 
 variable [Finite H]
 

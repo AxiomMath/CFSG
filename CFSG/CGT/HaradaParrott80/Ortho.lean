@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Harada80.OrthoFacts
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,17 +19,6 @@ theorem polar_sub_eq_zero {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ TauCeti.Quadratic
     {v : V} (hgv : g v = v) (y : V) : polar Q (g y - y) v = 0 := by
   rw [polar_sub_left, ← polar_map_of_mem hg y v, hgv, sub_self]
 
-theorem apply_eq_of_sub_mem_span {v : V} (hv : Q v = 0) {g : V ≃ₗ[ZMod 2] V}
-    (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {y : V} (hy : polar Q y v ≠ 0)
-    (h : g y - y ∈ (ZMod 2) ∙ v) : g y = y := by
-  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp h
-  have hgy : g y = y + c • v := by rw [hc]; abel
-  have hQ := map_of_mem hg y
-  rw [hgy, QuadraticMap.map_add Q, map_smul_zmod2 Q c v, hv, mul_zero, add_zero,
-    polar_smul_right_eq Q c y v] at hQ
-  have hc0 : c = 0 := (mul_eq_zero.mp (add_eq_left.mp hQ)).resolve_right hy
-  rw [hgy, hc0, zero_smul, add_zero]
-
 variable [FiniteDimensional (ZMod 2) V]
 
 theorem sub_not_mem_span_of_mem_rootGroup (hQ : (polarBilin Q).Nondegenerate) {v : V}
@@ -45,7 +35,7 @@ theorem sub_not_mem_span_of_mem_rootGroup (hQ : (polarBilin Q).Nondegenerate) {v
     obtain ⟨c, hc⟩ := hgperp z hz
     exact Submodule.mem_span_singleton.mpr ⟨c, hc.symm⟩
   exact hg1 (CFSG.CGT.Harada80.IsRootElt.eq_one_of_apply_eq hQ hv hroot hy
-    (apply_eq_of_sub_mem_span hv hgO hy h))
+    (Harada80.apply_eq_self_of_sub_mem_span_of_polar_ne_zero hv hgO hy h))
 
 theorem exists_mem_rootGroup_ne_one (hQ : (polarBilin Q).Nondegenerate) {v : V} (hv : Q v = 0)
     (hv0 : v ≠ 0) (h3 : 3 ≤ Module.finrank (ZMod 2) V) : ∃ g ∈ rootGroup Q v, g ≠ 1 := by
@@ -66,7 +56,7 @@ theorem exists_mem_rootGroup_apply_ne (hQ : (polarBilin Q).Nondegenerate) {v : V
     have hvu : polar Q v u = 0 := mem_orth_span_single_iff.mp hu
     refine ⟨eichler Q v u, eichler_mem_rootGroup hvu, fun h => ?_⟩
     rw [eichler_apply hv hvu, hzv, zero_smul, add_zero, mul_zero, add_zero, sub_eq_self] at h
-    rcases zmod2_eq_zero_or_eq_one (polar Q z u) with h0 | h1
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one (polar Q z u) with h0 | h1
     · exact hzu h0
     · rw [h1, one_smul] at h
       exact hv0 h
@@ -80,7 +70,7 @@ omit [FiniteDimensional (ZMod 2) V] in
 theorem app_eq_of_mem_pointStabilizer {v : V} (hv0 : v ≠ 0) {s : Gom Q}
     (hs : s ∈ pointStabilizer Q v) : s.app v = v := by
   obtain ⟨c, hc⟩ := mem_pointStabilizer.mp hs
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · rw [zero_smul] at hc
     exact absurd ((s : V ≃ₗ[ZMod 2] V).injective (hc.trans (map_zero _).symm)) hv0
   · rwa [one_smul] at hc
@@ -92,7 +82,7 @@ theorem card_polar_eq_zero (hQ : (polarBilin Q).Nondegenerate) {v : V} (hv0 : v 
   have hrange : LinearMap.range f = ⊤ := by
     obtain ⟨y, hy⟩ := exists_polar_ne_zero hQ hv0
     refine eq_top_iff.mpr fun c _ => ⟨c • y, ?_⟩
-    rw [map_smul, hfz, polar_comm, zmod2_eq_one_of_ne_zero hy, smul_eq_mul, mul_one]
+    rw [map_smul, hfz, polar_comm, zmod_two_eq_one hy, smul_eq_mul, mul_one]
   have hrank := LinearMap.finrank_range_add_finrank_ker f
   rw [hrange, finrank_top, Module.finrank_self] at hrank
   have hker : Nat.card (LinearMap.ker f) = 2 ^ Module.finrank (ZMod 2) (LinearMap.ker f) := by

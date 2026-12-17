@@ -6,6 +6,10 @@ import CFSG.StronglyEmbedded.BenderUnitaryBorel
 import CFSG.Models.BenderSuzuki
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderLinearBorel
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -17,21 +21,6 @@ open Subgroup CFSG CFSG.ComponentClassification.AschbacherTightEmbedding
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mul_self_eq_one_of_orderOf_eq_two {M : Type*} [Group M] {u : M} (h : orderOf u = 2) :
-    u * u = 1 := by
-  rw [← pow_two, ← h]
-  exact pow_orderOf_eq_one u
-
-theorem isPGroup_zpowers_of_mul_self {M : Type*} [Group M] {u : M} (h : u * u = 1) :
-    IsPGroup 2 (zpowers u) := by
-  intro ⟨g, hg⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  show (u ^ k) ^ (2 ^ 1) = 1
-  rw [pow_one, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  simp [pow_two, h]
 
 theorem isSolvable_normalizer_of_cyclic {S D : Subgroup G} (hS2 : IsPGroup 2 S)
     (hD : IsCyclic D) (hSD : S ⊔ D = normalizer (S : Set G)) :
@@ -193,11 +182,11 @@ theorem delta_nonempty (hZD : S_CorZD) (hs : IsSimpleGroup G) (hnonab : ∃ a b 
           _ = h * (y * x) * h⁻¹ := by rw [hxy]
           _ = (h * y * h⁻¹) * (h * x * h⁻¹) := by group
       have hy'N : h * y * h⁻¹ ∈ normalizer (C : Set G) := by
-        have hsq : (h * x * h⁻¹) * (h * x * h⁻¹) = 1 := mul_self_eq_one_of_orderOf_eq_two hx'2
+        have hsq : (h * x * h⁻¹) * (h * x * h⁻¹) = 1 := mul_self_of_orderOf_eq_two hx'2
         have hne : zpowers (h * x * h⁻¹) ≠ ⊥ :=
           zpowers_ne_bot_of_ne_one (fun h1 => by rw [h1, orderOf_one] at hx'2; omega)
-        exact normalizer_two_subgroup_le C _ hCtight (isPGroup_zpowers_of_mul_self hsq)
-          (zpowers_le.mpr hh) hne (mem_normalizer_zpowers_of_commute hx'y'.symm)
+        exact normalizer_two_subgroup_le C _ hCtight (isPGroup_two_zpowers_of_mul_self hsq)
+          (zpowers_le.mpr hh) hne (normalizer_zpowers_of_commute hx'y'.symm)
       have hy'Z : h * y * h⁻¹ ∈ Z := by
         have := hZinv.2 y hyZ h⁻¹
         simpa using this
@@ -208,15 +197,15 @@ theorem delta_nonempty (hZD : S_CorZD) (hs : IsSimpleGroup G) (hnonab : ∃ a b 
         exact C.mul_mem hh hy'C
       have huC : x * y ∈ C := hstep1 (x * y) hu2 ⟨h, hu'C⟩ huM
       intro g hg
-      have hsq : (x * y) * (x * y) = 1 := mul_self_eq_one_of_orderOf_eq_two hu2
+      have hsq : (x * y) * (x * y) = 1 := mul_self_of_orderOf_eq_two hu2
       have hne : zpowers (x * y) ≠ ⊥ :=
         zpowers_ne_bot_of_ne_one (fun h1 => by rw [h1, orderOf_one] at hu2; omega)
-      exact normalizer_two_subgroup_le C _ hCtight (isPGroup_zpowers_of_mul_self hsq)
-        (zpowers_le.mpr huC) hne (mem_normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.mp hg))
+      exact normalizer_two_subgroup_le C _ hCtight (isPGroup_two_zpowers_of_mul_self hsq)
+        (zpowers_le.mpr huC) hne (normalizer_zpowers_of_commute (mem_centralizer_singleton_iff.mp hg))
   obtain ⟨hB, S, hMS⟩ := hZD G hs hnonab Z (normalizer (C : Set G)) hZinv hPD
   obtain ⟨hSE, hsolv⟩ := bender_borel_data hB S
-  have hzsq : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz2
-  obtain ⟨P, hzP⟩ := IsPGroup.exists_le_sylow (isPGroup_zpowers_of_mul_self hzsq)
+  have hzsq : z * z = 1 := mul_self_of_orderOf_eq_two hz2
+  obtain ⟨P, hzP⟩ := IsPGroup.exists_le_sylow (isPGroup_two_zpowers_of_mul_self hzsq)
   obtain ⟨y, hy⟩ := MulAction.exists_smul_eq G S P
   have hzP' : z ∈ (y • S : Sylow 2 G).toSubgroup := by
     rw [hy]

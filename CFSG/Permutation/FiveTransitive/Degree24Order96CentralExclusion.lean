@@ -51,8 +51,8 @@ private theorem alternatingGroup_le_of_order96_centralizing_kernel_involution
   let r : R :=
     ⟨uP, Subgroup.mem_zpowers uP⟩
   let g : Equiv.Perm X := uP
-  let gSupport : Equiv.Perm g.support :=
-    g.subtypePerm (fun _ => g.apply_mem_support)
+  let gSupport : Equiv.Perm g.supportFinset :=
+    g.subtypePerm (fun _ => g.apply_mem_supportFinset)
   have hF_eq_F₀ : F = F₀ := by
     ext x
     rw [MulAction.mem_fixedPoints,
@@ -190,7 +190,7 @@ private theorem alternatingGroup_le_of_order96_centralizing_kernel_involution
     rw [← Subgroup.orderOf_coe r]
     simpa only [r, uP] using u.2.1
   have hrSupport :
-      ((r : P) : Equiv.Perm X).support.card = 18 := by
+      ((r : P) : Equiv.Perm X).supportFinset.card = 18 := by
     simpa only [r, uP] using u.2.2
   have hRgenerated :
       R = Subgroup.zpowers (r : P) := by
@@ -219,7 +219,7 @@ private theorem alternatingGroup_le_of_order96_centralizing_kernel_involution
       orderOf g = orderOf uP :=
         Subgroup.orderOf_coe _
       _ = 3 := huPOrder
-  have hgSupport : g.support.card = 18 := by
+  have hgSupport : g.supportFinset.card = 18 := by
     simpa only [g, uP] using u.2.2
   have hKernelCard :
       Nat.card

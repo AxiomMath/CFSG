@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.AS16.E2.Bender
 public import CFSG.GH74.AS16.E2.Leaves
 public import CFSG.GH74.E2.TermBasic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Rank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,17 +14,9 @@ namespace CFSG.GH74.AS16.E2
 open Subgroup CFSG CFSG.Blueprint
 open CFSG.GH74.E2 hiding Hyp
 
-theorem center_trivial {G : Type*} [Group G] {L : Subgroup G} (hZ : center ↥L = ⊥) :
-    ∀ g ∈ L, g ∈ centralizer (L : Set G) → g = 1 := by
-  intro g hg hgc
-  have hmem : (⟨g, hg⟩ : ↥L) ∈ center ↥L :=
-    Subgroup.mem_center_iff.2 fun k => Subtype.ext (Subgroup.mem_centralizer_iff.1 hgc k k.2)
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact congrArg Subtype.val hmem
-
 theorem center_trivial' {G : Type*} [Group G] {L : Subgroup G} (hZ : center ↥L = ⊥) :
     ∀ l ∈ L, (∀ x ∈ L, l * x = x * l) → l = 1 := fun l hl hc =>
-  center_trivial hZ l hl (Subgroup.mem_centralizer_iff.2 fun x hx => (hc x hx).symm)
+  eq_one_of_mem_centralizer_of_center_eq_bot hZ l hl (Subgroup.mem_centralizer_iff.2 fun x hx => (hc x hx).symm)
 
 section Cfg
 
@@ -31,7 +26,7 @@ theorem Cfg.cen_le_normalizer (h : Cfg G T z L) : Cen z ≤ normalizer (L : Set 
   intro g hg
   have hc := conjugate_eq_of_unique h.pair.isComp
     (fun K' hK' => (h.uniq z h.pair.orderOf_eq L K' h.pair.isComp hK').symm) hg
-  exact (AS16.conjugate_eq_self_iff L g).1 hc
+  exact (ASVolI.burnsideI8h_conjugate_eq_iff L g).1 hc
 
 theorem Cfg.le_normalizer (h : Cfg G T z L) : (T : Subgroup G) ≤ normalizer (L : Set G) := by
   intro t ht
@@ -74,7 +69,7 @@ theorem Cfg.tC_cyclic (h : Cfg G T z L) (hZ : center ↥L = ⊥) {U : Subgroup �
     exact Subgroup.mem_centralizer_iff.1 hc.2 u u.2
   · rw [Subgroup.eq_bot_iff_forall]
     rintro g ⟨⟨u, _, rfl⟩, _, hgC⟩
-    exact center_trivial hZ u u.2 hgC
+    exact eq_one_of_mem_centralizer_of_center_eq_bot hZ u u.2 hgC
   · have hrk : Group.rank ↥(U.map L.subtype) = Group.rank ↥U :=
       Group.rank_congr (Subgroup.equivMapOfInjective U L.subtype L.subtype_injective).symm
     omega
@@ -108,7 +103,7 @@ theorem noPairL28_of (hD3 : K0Data3) (hL : L28Data) : NoPairOf ShapeL28 := by
   have e2 : Commute s c' := Subgroup.mem_centralizer_iff.1 hc'.2 s hs.2
   have e3 : Commute c s' := (Subgroup.mem_centralizer_iff.1 hc.2 s' hs'.2).symm
   have e4 : Commute c c' :=
-    congrArg Subtype.val (cyclic_mul_comm (X := ↥((T : Subgroup G) ⊓ centralizer (L : Set G)))
+    congrArg Subtype.val (comm_of_isCyclic (X := ↥((T : Subgroup G) ⊓ centralizer (L : Set G)))
       ⟨c, hc⟩ ⟨c', hc'⟩)
   show (a : G) * b = b * a
   rw [hac, hbc]
@@ -137,6 +132,6 @@ theorem noPairSz8_of (hD3 : K0Data3) (hS : SzData) : NoPairOf ShapeSz8 := by
   exact false_of_bender hcfg.hyp.simple hcfg.hyp.nonabelian hcfg.pair.orderOf_eq
     hcfg.pair.mem_sylow hcfg.pair.central
     (fun l hl => Subgroup.mem_centralizer_singleton_iff.1 (hcfg.pair.isComp.1 hl))
-    hdec (center_trivial hZ) hcyc hB
+    hdec (eq_one_of_mem_centralizer_of_center_eq_bot hZ) hcyc hB
 
 end CFSG.GH74.AS16.E2

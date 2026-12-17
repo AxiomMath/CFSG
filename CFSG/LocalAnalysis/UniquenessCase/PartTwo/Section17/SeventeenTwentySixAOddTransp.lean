@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwentyFiveAction
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.J2InvolutionProduct
 public import CFSG.LocalAnalysis.WeakClosure81.SevenThree
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -27,9 +28,9 @@ theorem config17_26a_II_false_of_center
   rw [E3.mem_gammaSet_iff] at hA
   obtain ⟨hAT, g, hAg, hmq⟩ := hA
   have hVg2 : IsPGroup 2 (conjSubgroup V₀ g) :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian (isElemAbelian_conjSubgroup' hV0el g)
+    G92.isPGroup_two_of_elem (Quasithin.conjSubgroup_isElemAbelian hV0el g)
   have hAeq : A = conjSubgroup V₀ g := (E3.mQuot_eq_zero_iff hVg2 hAg).mp hmq
-  have hAel : IsElemAbelian 2 A := by rw [hAeq]; exact isElemAbelian_conjSubgroup' hV0el g
+  have hAel : IsElemAbelian 2 A := by rw [hAeq]; exact Quasithin.conjSubgroup_isElemAbelian hV0el g
   have hV0ne : V₀ ≠ ⊥ := by
     intro hbot
     apply hZ
@@ -221,7 +222,7 @@ theorem config17_26a_II_false_of_center
       have h := hAel.2 a₀ ha₀A
       simpa [pow_two] using h
     have he2 : e * e = 1 := by
-      have h := (isElemAbelian_conjSubgroup' hAel x).2 e heAx
+      have h := (Quasithin.conjSubgroup_isElemAbelian hAel x).2 e heAx
       simpa [pow_two] using h
     have hsq : (a₀ * e) * (a₀ * e) = 1 := by
       calc (a₀ * e) * (a₀ * e) = a₀ * (e * a₀) * e := by group

@@ -21,3 +21,19 @@ abbrev L34Quot (x : G) (J : Subgroup G) : Type :=
   (A.subgroupOf (centralizer ({x} : Set G))).map (l34Hom x J)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.RankThreeCoreUniqueness.Helpers
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem a6l44_img_eq_map (x : G) (J A : Subgroup G) :
+    l34Img x J A = ((A.subgroupOf (centralizer ({x} : Set G))).map
+      (QuotientGroup.mk' (primeComplementCore (G := centralizer ({x} : Set G)) 3))).map
+      (QuotientGroup.mk' (reducedCentralizerOfJ x J).normalCore) := by
+  unfold l34Img l34Hom
+  rw [Subgroup.map_map]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC

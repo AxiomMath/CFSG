@@ -107,3 +107,22 @@ theorem exists_fixedField_GL (K : Type u) [Field K] (sigma : K ≃+* K)
 end
 
 end CFSG.ComponentClassification.CatalogueBLinearTwoFixed
+
+end
+
+namespace CFSG.StandardType.ClassicalBlocks
+open CFSG
+open Matrix
+open CFSG.ComponentClassification.CatalogueBLinearTwoFixed
+
+public lemma ggOmW3_map_subtype_fixed {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
+    (σ : K ≃+* K) (Y : GL ι ↥(fixedField K σ)) :
+    (Y.map (algebraMap ↥(fixedField K σ) K)).map σ.toRingHom =
+      Y.map (algebraMap ↥(fixedField K σ) K) := by
+  apply Units.ext
+  rw [Matrix.GeneralLinearGroup.val_map_apply, Matrix.GeneralLinearGroup.val_map_apply]
+  ext i j
+  simp only [Matrix.map_apply]
+  exact fixedField_coe K σ (Y i j)
+
+end CFSG.StandardType.ClassicalBlocks

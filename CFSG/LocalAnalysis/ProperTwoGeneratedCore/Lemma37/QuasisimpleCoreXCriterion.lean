@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreXSetup
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.EscapingCaseTwoComponent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,7 +28,7 @@ theorem fusionStronglyEmbedded_of_forall (hu : EscapingLift B z u) (h : Setting 
   refine ⟨fun htop => hu.hull_not_le h hz (Subgroup.subgroupOf_eq_top.mp htop), ?_, ?_⟩
   · have hzL : (z : J ⧸ Subgroup.center J) ∈ Lu :=
       distinguished_mem_localInvolutionPointHull hu.commute
-    exact even_card_of_orderOf_eq_two (K := Bb.subgroupOf Lu) (t := ⟨_, hzL⟩)
+    exact even_card_of_orderOf_eq_two (K := Bb.subgroupOf Lu) (y := ⟨_, hzL⟩)
       (Subgroup.mem_subgroupOf.mpr (hz.mk_mem_map h))
       (by rw [Subgroup.orderOf_mk]; exact hz.orderOf_mk)
   · intro g hg
@@ -91,7 +92,7 @@ theorem mem_of_mk_mem_hull (hu : EscapingLift B z u) (h : Setting J Q B) (hz : F
     have hy : rightConjugateElem (z : J ⧸ Subgroup.center J) (x : J ⧸ Subgroup.center J) =
         ((x⁻¹ * z * x : J) : J ⧸ Subgroup.center J) := by
       simp only [rightConjugateElem, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    refine ⟨x⁻¹ * z * x, hW _ ?_ ((orderOf_inv_mul_mul x z).trans hz.order), hy.symm⟩
+    refine ⟨x⁻¹ * z * x, hW _ ?_ ((orderOf_conj_inv x z).trans hz.order), hy.symm⟩
     rw [hu.mem_quasiNormalizer_iff h, ← hy]
     exact Subgroup.mem_centralizer_singleton_iff.mp hyc
   obtain ⟨w', hw'W, hw'⟩ := hle hw

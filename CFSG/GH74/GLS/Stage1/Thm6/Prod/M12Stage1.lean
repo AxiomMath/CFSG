@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.M12Bar
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec14.RnM12
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.M12CardZW
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -38,7 +39,7 @@ theorem BarImg.summary (hb : BarImg h S' a' b' y' x') :
     intro g; rw [hb.hz]; exact zBar_central _ g
   have hRn : (Rsub S' a' b').Normal := normal_of_conc hcen hb.conc.R_normal
   have cfg := barCfg_of_conc hb.data hb.sylow hcen hb.conc
-  have hO : pPrimeCore 2 (CentralizerBar (a ^ 2 * b ^ 2)) = ⊥ := pPrimeCore_quotient_eq_bot _
+  have hO : pPrimeCore 2 (CentralizerBar (a ^ 2 * b ^ 2)) = ⊥ := Uniqueness.pPrimeCore_quotient_pPrimeCore _
   obtain ⟨A, -, hOres, hFst, -, -, hpcore, htop, h2⟩ := cfg.summary hO
   have hI : oPrimePResidual 2 (CentralizerBar (a ^ 2 * b ^ 2)) ≤ InnerE (a ^ 2 * b ^ 2) := by
     rw [innerE_eq_top_of_fstar_solvable _ (fstar_solvable_of_pcore hFst hpcore)]
@@ -79,7 +80,7 @@ theorem RC_eq (hS : Sylow2In S ⊤) (hb : BarImg h S' a' b' y' x') :
     rw [hL, hb.hnu]
     have : nu a' b' y' x' p ∈ Rsub S' a' b' := by
       rw [hR']; exact (nu_mem_nfSub hb.data closed_pR p).2 hp
-    exact mem_sup_left this
+    exact Subgroup.mem_sup_left this
 
 theorem card_pU : Nat.card {p : NF // pU p} = 4 := by
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]; decide +kernel
@@ -162,26 +163,6 @@ theorem four_unique (h : M12Data S a b y x) (U' : Subgroup G) (hU'S : U' ≤ S)
     have hp : p ∈ Ufin := by rw [hUfin, Finset.mem_filter]; exact ⟨Finset.mem_univ _, hu⟩
     exact ⟨p, hkey p hp, rfl⟩
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_nfSub h, card_pU, h4.2])
-
-theorem card_mulAut_le_six {U : Type*} [Group U] [Finite U] (hc : Nat.card U = 4) :
-    Nat.card (MulAut U) ≤ 6 := by
-  classical
-  have : Fintype U := Fintype.ofFinite U
-  have hT : Fintype.card {u : U // u ≠ 1} = 3 := by
-    rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq, ← Nat.card_eq_fintype_card, hc]
-  let φ : MulAut U → Equiv.Perm {u : U // u ≠ 1} := fun e =>
-    Equiv.subtypeEquiv e.toEquiv (fun u => by simp)
-  have hφ : Function.Injective φ := by
-    intro e e' hee
-    ext u
-    by_cases hu : u = 1
-    · simp [hu]
-    · have := congrArg (fun σ => ((σ ⟨u, hu⟩ : {u : U // u ≠ 1}) : U)) hee
-      simpa [φ] using this
-  calc Nat.card (MulAut U) ≤ Nat.card (Equiv.Perm {u : U // u ≠ 1}) :=
-        Nat.card_le_card_of_injective φ hφ
-    _ = 6 := by
-      rw [Nat.card_eq_fintype_card, Fintype.card_perm, hT]; rfl
 
 theorem autOrd_six {x' : G} {T V : Subgroup G} (o : Out13 G x' T V S a b y) :
     AutOrd (⊤ : Subgroup G) (nfSub o.data pU closed_pU) = 6 := by

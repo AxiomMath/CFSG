@@ -4,6 +4,9 @@ public import CFSG.Sporadic.Schreier.RuSEnum
 public import CFSG.Sporadic.Schreier.RuWitness
 public import CFSG.Sporadic.Schreier.RuTreeElt
 public import CFSG.Sporadic.Schreier.RuWitReps
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -27,7 +30,7 @@ theorem ncard_ruInvS :
     ruInvS.ncard = 687 := by
   rw [ncard_setOf_mem_and ruS (fun t => orderOf t = 2),
     ruS_card_of_count (p := ruIsInvolA) fun t g ht => ruIsInvolA_iff ht]
-  exact ruInv_check.2.2.2.1
+  exact Certificates.certificate2250.2.2.2.1
 
 theorem ncard_ruInvS92 :
     ruInvS92.ncard = 495 := by
@@ -35,7 +38,7 @@ theorem ncard_ruInvS92 :
     ruS_card_of_count (P := fun g => orderOf g = 2 ∧ (fixSet g).ncard = 92)
       (p := fun t => ruIsInvolA t && ruFixCount t == 92) fun t g ht => by
       rw [Bool.and_eq_true, ruIsInvolA_iff ht, beq_iff_eq, ruFixCount_eq ht]]
-  exact ruInv_check.2.2.2.2.1
+  exact Certificates.certificate2250.2.2.2.2.1
 
 theorem ncard_ruInvS0 :
     ruInvS0.ncard = 192 := by
@@ -43,7 +46,7 @@ theorem ncard_ruInvS0 :
     ruS_card_of_count (P := fun g => orderOf g = 2 ∧ (fixSet g).ncard = 0)
       (p := fun t => ruIsInvolA t && ruFixCount t == 0) fun t g ht => by
       rw [Bool.and_eq_true, ruIsInvolA_iff ht, beq_iff_eq, ruFixCount_eq ht]]
-  exact ruInv_check.2.2.2.2.2.1
+  exact Certificates.certificate2250.2.2.2.2.2.1
 
 theorem mem_ruZP_of_ruInvS92 :
     ∀ g ∈ ruS, orderOf g = 2 ∧ (fixSet g).ncard = 92 → g ∈ ruZP :=
@@ -55,7 +58,7 @@ theorem mem_ruZP_of_ruInvS92 :
         exact hg.2
       rw [hA, hB] at h
       exact mem_ruZP_of_ruZWit ht (by simpa using h))
-    ruInv_check.2.2.2.2.2.2.1
+    Certificates.certificate2250.2.2.2.2.2.2.1
 
 theorem card_inf_centralizer_eq {G : Type*} [Group G] (H : Subgroup G) (x : G) :
     Nat.card (H ⊓ Subgroup.centralizer {x} : Subgroup G) =
@@ -74,7 +77,7 @@ theorem card_ruS_centralizer_X
   rw [card_inf_centralizer_eq, ruS_card_of_count
     (p := fun s => eqA 4060 (compA 4060 s (ruFusXA i)) (compA 4060 (ruFusXA i) s))
     fun t g ht => eqA_iff (rep_compA ht (rep_ruFusX hi)) (rep_compA (rep_ruFusX hi) ht)]
-  exact ruInv_check.2.2.2.2.2.2.2.1 i hi
+  exact Certificates.certificate2250.2.2.2.2.2.2.2.1 i hi
 
 theorem ncard_ruXClass
     {i : ℕ} (hi : i ∈ [1, 2, 3]) : (ruXClass i).ncard = 64 := by
@@ -93,7 +96,7 @@ theorem ruFusX_not_mem
     (fun t g ht h heq => by
       rw [(eqA_iff (rep_compA ht (rep_ruFusX hi)) (rep_compA (rep_ruFusX hj) ht)).2 heq] at h
       exact Bool.false_ne_true h)
-    (ruInv_check.2.2.2.2.2.2.2.2.1 i hi j hj hij)
+    (Certificates.certificate2250.2.2.2.2.2.2.2.2.1 i hi j hj hij)
   exact key s hs (by rw [← hsx]; group)
 
 theorem ruXClass_disjoint
@@ -115,16 +118,16 @@ theorem ruXClass_disjoint
 theorem ruFusH_conj
     {i : ℕ} (hi : i ∈ [1, 2, 3]) : ruFusH i * ruA0 * (ruFusH i)⁻¹ = ruFusX i := by
   have := eq_of_eqA (rep_compA (rep_ruFusH hi) rep_ruA0) (rep_compA (rep_ruFusX hi) (rep_ruFusH hi))
-    (ruInv_check.2.2.2.2.2.2.2.2.2.1 i hi)
+    (Certificates.certificate2250.2.2.2.2.2.2.2.2.2.1 i hi)
   rw [this, mul_inv_cancel_right]
 
 theorem ruA0_sq : ruA0 * ruA0 = 1 :=
-  eq_of_eqA (rep_compA rep_ruA0 rep_ruA0) rep_idA ruInv_check.2.2.2.2.2.2.2.2.2.2.2.2.1
+  eq_of_eqA (rep_compA rep_ruA0 rep_ruA0) rep_idA Certificates.certificate2250.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem ruA0_ne_one :
     ruA0 ≠ 1 := fun h => by
   have := (eqA_iff rep_ruA0 rep_idA).2 h
-  rw [ruInv_check.2.2.2.2.2.2.2.2.2.2.2.2.2.1] at this
+  rw [Certificates.certificate2250.2.2.2.2.2.2.2.2.2.2.2.2.2.1] at this
   exact Bool.false_ne_true this
 
 theorem orderOf_ruA0 :
@@ -135,17 +138,14 @@ theorem orderOf_ruA0 :
 theorem fixSet_ruA0 :
     (fixSet ruA0).ncard = 0 := by
   rw [← ruFixCount_eq rep_ruA0]
-  exact ruInv_check.2.2.2.2.2.2.2.2.2.2.1
-
-theorem orderOf_conj' {G : Type*} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
+  exact Certificates.certificate2250.2.2.2.2.2.2.2.2.2.2.1
 
 theorem ruXClass_sub
     {i : ℕ} (hi : i ∈ [1, 2, 3]) : ruXClass i ⊆ ruInvS0 := by
   rintro t ⟨s, hs, rfl⟩
   rw [← ruFusH_conj hi]
   refine ⟨ruS.mul_mem (ruS.mul_mem hs (ruFusH_conj hi ▸ ruFusX_mem i)) (ruS.inv_mem hs), ?_, ?_⟩
-  · rw [orderOf_conj', orderOf_conj', orderOf_ruA0]
+  · rw [Monster.GMS.orderOf_conj_aux, Monster.GMS.orderOf_conj_aux, orderOf_ruA0]
   · rw [ncard_fixSet_conj, ncard_fixSet_conj, fixSet_ruA0]
 
 theorem ruXClass_union :

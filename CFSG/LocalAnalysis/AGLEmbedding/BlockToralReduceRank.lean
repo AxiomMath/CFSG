@@ -89,7 +89,7 @@ theorem eq_one_of_fixed_pair {p : ℕ} (hpK : (p : K) ≠ 0) {u : Matrix.Special
       rw [finrank_span_eq_card hab, Fintype.card_fin]
     rw [h, finrank_top, Module.finrank_fin_fun] at h2
     omega
-  obtain ⟨c, -, hc⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hW)
+  obtain ⟨c, -, hc⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hW)
   have haW : a ∈ W := Submodule.subset_span ⟨0, rfl⟩
   have hbW : b ∈ W := Submodule.subset_span ⟨1, rfl⟩
   have hli : LinearIndependent K ![a, b, c] := by
@@ -196,13 +196,6 @@ theorem card_le_sq_of_commute {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpK : (p
   have := (hfl.finite_card_le_sq hPC hexp).2
   omega
 
-theorem pow_three_eq_one_of_mem_scalars {g : Matrix.SpecialLinearGroup (Fin 3) K}
-    (hg : g ∈ scalars 3 K) : g ^ 3 = 1 := by
-  obtain ⟨c, hc, hgc⟩ := mem_scalars.mp hg
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, hgc, ← map_pow, ← Units.val_pow_eq_pow_val, hc,
-    Units.val_one, map_one, Matrix.SpecialLinearGroup.coe_one]
-
 theorem exists_lift_of_commute [Finite K] {p k : ℕ} (hp : p.Prime) (hp3 : p ≠ 3)
     {Eb : Subgroup (projectiveSL 3 K)} (hc : ∀ x ∈ Eb, ∀ y ∈ Eb, x * y = y * x)
     (hexp : ∀ x ∈ Eb, x ^ p = 1) (hdvd : p ^ k ∣ Nat.card Eb) :
@@ -223,7 +216,7 @@ theorem exists_lift_of_commute [Finite K] {p k : ℕ} (hp : p.Prime) (hp3 : p �
     intro g hg hg1
     obtain ⟨g', hg', rfl⟩ := hg
     have h3 : (g' : Matrix.SpecialLinearGroup (Fin 3) K) ^ 3 = 1 :=
-      pow_three_eq_one_of_mem_scalars (proj_eq_one_iff.mp hg1)
+      LocalAnalysis.SteinbergCD.scalars_pow_three (proj_eq_one_iff.mp hg1)
     have hpk : (g' : Matrix.SpecialLinearGroup (Fin 3) K) ^ p ^ k = 1 := by
       have := pow_card_eq_one' (G := ↥P₀) (x := ⟨g', hg'⟩)
       rw [hP₀] at this

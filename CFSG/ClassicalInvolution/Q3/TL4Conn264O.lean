@@ -170,7 +170,7 @@ theorem TightStd8R.c264One_of_orb (h4 : Thm4RBelow 3 n) (hs : TightStd8R 3 n Rd 
       Subgroup.normalizer ((secImg Ω (z * t) (tightCore Rd) : Subgroup _) : Set _) := by
     obtain ⟨-, -, T', hT', hT'J, hT'N⟩ := hs.secImg_J_mem_omegaNbr
     have hT'syl : IsSylow2In T' (secImg Ω (z * t) J) :=
-      Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΦ.hyp hJΦ hT' hT'J
+      Sec6Gen.isSylow2In_of_mem_RSet_of_le hΦ.hyp hJΦ hT' hT'J
     have hTJ : T' = secImg Ω (z * t) J :=
       (hT'syl.2.2 _ le_rfl h2J hT'syl.1).symm
     rw [← hTJ]

@@ -63,7 +63,7 @@ theorem exists_datum_uniform_of_twistReduction
   set Q₀ := wordWeylMatrix τ k l * D with hQ₀_def
   set M := torusGroup τ k ⊔ rootSpan τ k (kernelRoots χ) with hM_def
   have hMG : M ≤ adjointGroup τ k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   by_cases hne : (kernelRoots χ).Nonempty
   swap
   · exfalso

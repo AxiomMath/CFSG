@@ -83,7 +83,7 @@ theorem E3FrameR.oddCoreOf_orbGen_core_le (hF : E3FrameR r n R S t J u) :
       (Subgroup.centralizer ({t} : Set Y))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr fun c hc =>
       mem_normalizer_of_conjSub_eq (hF.conjSub_orbGen_core hc)
-  exact Balance.oddCoreIn_le_of_isSubnormal (isSubnormal_of_normal_subgroupOf hle hn)
+  exact Balance.oddCoreIn_le_of_isSubnormal (Quasithin.A3.subnormal_of_normal hle hn)
 
 theorem E3FrameR.eq_top_of_orbGen_le (hF : E3FrameR r n R S t J u) {H : Subgroup Y}
     (h1 : E3.orbGen (CoreAssembly.conjClass (tightCore R)) (tightCore R) J ≤ H)
@@ -332,7 +332,7 @@ theorem E3FrameR.eq_of_cent_modO (hF : E3FrameR r n R S t J u) {v : Y} (hv2 : v 
       (∀ y ∈ X₀, ⁅w, y⁆ ∈ oddCoreOf X₀) → X₀ ≤ Subgroup.centralizer ({w} : Set Y) := by
     intro w hw2 hwO hw y hy
     rw [Subgroup.mem_centralizer_singleton_iff]
-    refine (E3.commute_of_comm_mem_odd hNodd (Balance.isPGroup_zpowers_of_mul_self_eq_one hw2)
+    refine (E3.commute_of_comm_mem_odd hNodd (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hw2)
       (fun m hm => (Subgroup.mem_centralizer_singleton_iff.mp (hwO (hO₀ hm))).symm)
       (hw y hy)).symm
   rcases h with h0 | h0

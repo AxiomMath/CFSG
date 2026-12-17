@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Glue.L2P
+import CFSG.Mathlib.Algebra.Group.Semigroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,11 +28,6 @@ theorem dvd_two_of_dvd_pow_two_of_dvd_two_mul {d M a : ℕ} (hM : Odd M) (h1 : d
     exact (Nat.not_even_iff_odd.2 hM) (even_iff_two_dvd.2 this)
 
 variable [Finite G]
-
-theorem Ox_odd (x : G) : ¬ 2 ∣ Nat.card (Ox x) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := pPrimeCore_coprime_card (p := 2) (G := ↥(Cx x))
-  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 this
 
 omit [Kb.Normal] in
 theorem NP_dihedral (hF : IVK.L2Field F) (h12c : IVK.IVK_1_2c) :
@@ -62,10 +59,10 @@ theorem cent_decomp (h : SitFacts x Kb e N T) (h12c : IVK.IVK_1_2c) (h14j : IVK.
   have hEc : ∀ b ∈ E, ∀ a ∈ N.P, b * a = a * b := by
     intro b hb a ha
     have : b ∈ Subgroup.centralizer (N.P : Set (MulAut ↥Kb)) := by
-      rw [hcentN]; exact mem_sup_right hb
+      rw [hcentN]; exact Subgroup.mem_sup_right hb
     exact ((Subgroup.mem_centralizer_iff.1 this) a ha).symm
   have hcomm : ∀ a ∈ Z, ∀ b ∈ E, a * b = b * a := fun a ha b hb => (hEc b hb a (hZP ha)).symm
-  obtain ⟨z₁, hz₁, e₁, he₁, hte⟩ := (mem_sup_iff_of_comm hcomm).1 hcN
+  obtain ⟨z₁, hz₁, e₁, he₁, hte⟩ := (mem_sup_iff_mul_of_commute hcomm).1 hcN
   refine ⟨z₁, hZP hz₁, ?_, e₁, hEF he₁, M, hModd, ?_, hcomm z₁ hz₁ e₁ he₁, hte⟩
   · obtain ⟨z₀, hz₀, rfl⟩ := hz₁
     obtain ⟨m', hm', ⟨e₀⟩⟩ := NP_dihedral (e := e) (N := N) h.hF h12c
@@ -124,7 +121,7 @@ theorem ip_cent_Rd (h : SitFacts x Kb e N T) (h12c : IVK.IVK_1_2c) (h14j : IVK.I
     rw [phig_mul x Kb (inv_mem hpC) hdC, phig_inv x Kb hpC, hpd, hde, inv_mul_cancel]⟩
   have hdd : d = p * (p⁻¹ * d) := by group
   rw [hdd]
-  exact mul_mem (mem_sup_left hp) (mem_sup_right hq)
+  exact mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right hq)
 
 theorem ip_Rd_cyclic (h : SitFacts x Kb e N T) (h12e : IVK.IVK_1_2e) :
     IP_Rd_cyclic T (Rdg x Kb e T) := by
@@ -199,7 +196,7 @@ theorem ip_P_conj (h : SitFacts x Kb e N T) (h12g : IVK.IVK_1_2g) {z : G}
     refine ⟨(k : CentralizerBar x), ?_⟩
     rw [← pr_of_mem x haC, ← pr_of_mem x hzC]
     exact h2
-  obtain ⟨c, hc⟩ := exists_conj_of_conj_mk (Ox x) (Ox_odd x) (a := ⟨a, haC⟩) (z := ⟨z, hzC⟩)
+  obtain ⟨c, hc⟩ := exists_conj_of_conj_mk (Ox x) (A7.Ox_odd x) (a := ⟨a, haC⟩) (z := ⟨z, hzC⟩)
     (Subtype.ext ha2) (Subtype.ext hz.z_sq) hbar
   exact ⟨c.1, c.2, congrArg Subtype.val hc⟩
 

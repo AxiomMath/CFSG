@@ -67,7 +67,7 @@ theorem nonempty_e8FiveFrameElt_split (K : Type) [Field K] [Finite K]
     by norm_num, fun Fr _ => by simp, by simp, ?_, ⟨X, hX⟩⟩⟩
   change baseChangeGL ι (rootDiagUnit Tag.E8 (Pi.mulSingle (4 : Fin Tag.E8.rank) ζ)) =
     1 * rootDiagUnit Tag.E8 (Pi.mulSingle (4 : Fin Tag.E8.rank) (Units.map ι.toMonoidHom ζ)) * 1⁻¹
-  rw [baseChangeGL_rootDiagUnit, inv_one, mul_one, one_mul]
+  rw [F4Pilot.baseChangeGL_rootDiagUnit_eq_map, inv_one, mul_one, one_mul]
   congr 1
   funext i
   by_cases hi : i = 4

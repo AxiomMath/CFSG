@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenBN.U4.Model.Coordinates
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryTrace
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public noncomputable section
 
@@ -177,16 +178,12 @@ theorem mem_Z2_iff_commutator_mem {g : GL (Fin 4) K} :
     subst hb0 ha0
     exact (miyamotoXGL_mem_Z2 h).2 ⟨rfl, rfl, (add_bar_eq_zero_iff h).1 (by simpa using hd)⟩
 
-theorem isElementaryAbelian_two_of_forall {G : Type*} [Group G] {H : Subgroup G}
-    (hcomm : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x) (hsq : ∀ x ∈ H, x * x = 1) :
-    CFSG.IsElementaryAbelian 2 H := CFSG.IsElementaryAbelian.two_of_forall_mul_self hcomm hsq
-
 theorem miyamotoXGL_mul_A1 {b c d b' c' d' : K} (hb : h.bar b = b) :
     miyamotoXGL h 0 b c d * miyamotoXGL h 0 b' c' d' = miyamotoXGL h 0 (b + b') (c + c') (d + d') :=
   miyamotoXGL_mul_eq h hb (by ring) rfl (by ring) (by simp)
 
 theorem isElementaryAbelian_miyamotoA1 : CFSG.IsElementaryAbelian 2 (miyamotoA1 h) := by
-  refine isElementaryAbelian_two_of_forall (fun x hx y hy => ?_) fun x hx => ?_
+  refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) fun x hx => ?_
   · obtain ⟨b, c, d, hb, -, rfl⟩ := (mem_A1 h).1 hx
     obtain ⟨b', c', d', hb', -, rfl⟩ := (mem_A1 h).1 hy
     rw [miyamotoXGL_mul_A1 h hb, miyamotoXGL_mul_A1 h hb', add_comm b, add_comm c, add_comm d]
@@ -197,7 +194,7 @@ theorem isElementaryAbelian_miyamotoA1 : CFSG.IsElementaryAbelian 2 (miyamotoA1 
 theorem isElementaryAbelian_miyamotoZ : CFSG.IsElementaryAbelian 2 (miyamotoZ h) := by
   have hA := isElementaryAbelian_miyamotoA1 h
   have hZA : miyamotoZ h ≤ miyamotoA1 h := (miyamotoZ_le_Z2 h).trans (miyamotoZ2_le_A1 h)
-  refine isElementaryAbelian_two_of_forall (fun x hx y hy => ?_) fun x hx => ?_
+  refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) fun x hx => ?_
   · exact congrArg Subtype.val (mul_comm' (⟨x, hZA hx⟩ : miyamotoA1 h) ⟨y, hZA hy⟩)
   · have := CFSG.elemPow_eq_one_of_isElementaryAbelian (A := miyamotoA1 h) (p := 2) x (hZA hx)
     rwa [sq] at this
@@ -478,7 +475,7 @@ theorem centerIn_miyamotoPull {M : Subgroup (GL (Fin 4) K)} (hM : M ≤ gramSU h
 
 theorem isElementaryAbelian_miyamotoPull {M : Subgroup (GL (Fin 4) K)}
     [CFSG.IsElementaryAbelian 2 M] : CFSG.IsElementaryAbelian 2 (miyamotoPull h L η M) := by
-  refine isElementaryAbelian_two_of_forall (fun x hx y hy => ?_) fun x hx => ?_
+  refine IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => ?_) fun x hx => ?_
   · obtain ⟨g, hg, rfl⟩ := (mem_miyamotoPull h L η).1 hx
     obtain ⟨k, hk, rfl⟩ := (mem_miyamotoPull h L η).1 hy
     have e : g * k = k * g := Subtype.ext (by

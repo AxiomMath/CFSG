@@ -39,7 +39,7 @@ theorem e7_commuting_SL2
   have hC : commutator ↥(e7Data_valid.minGroup d.1.fixedField) = ⊤ :=
     (CFSG.LieType.CurtisTits.isQuasisimple_e7 d.1.fixedField).1.commutator_eq_top
   obtain ⟨ρ, hinj, hcomm, hcen⟩ := exists_commuting_minuscule_SL2 e7Data_valid d.1.fixedField
-    neighbour_cartan_E7 ![![0, 1, 0, 0, 0, 0, 0], ![0, 0, 1, 0, 0, 0, 0],
+    StandardType.AutSt.exists_nbr_E7 ![![0, 1, 0, 0, 0, 0, 0], ![0, 0, 1, 0, 0, 0, 0],
       ![0, 0, 0, 0, 1, 0, 0], ![0, 0, 0, 0, 0, 0, 1], ![2, 2, 3, 4, 3, 2, 1]]
     (by decide +kernel)
   refine ⟨fun i => (toQuot (e7Embed d) hC).comp (ρ i),
@@ -63,8 +63,6 @@ section Geck
 
 open CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint CFSG.TauCetiBridge
 
-theorem finite_fixedField (d : ValidLieTypeIndex) : Finite d.fixedField := inferInstance
-
 theorem e8_commuting_SL2
     (q : PrimePower)
     (hv : (LieTypeIndex.E8 q).Valid) :
@@ -74,7 +72,7 @@ theorem e8_commuting_SL2
       ∀ i j, i ≠ j → ∀ A B : SL(2, ValidLieTypeIndex.fixedField ⟨.E8 q, hv⟩),
         φ i A * φ j B = φ j B * φ i A := by
   set d : ValidLieTypeIndex := ⟨.E8 q, hv⟩ with hd
-  have := finite_fixedField d
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   change ∃ φ : Fin 5 → SL(2, d.fixedField) →* FixedPointCandidate d.geckFrobenius,
     (∀ i, Function.Injective (φ i)) ∧
       ∀ i j, i ≠ j → ∀ A B : SL(2, d.fixedField), φ i A * φ j B = φ j B * φ i A
@@ -97,7 +95,7 @@ theorem f4_commuting_SL2
       ∀ i j, i ≠ j → ∀ A B : SL(2, ValidLieTypeIndex.fixedField ⟨.F4 q, hv⟩),
         φ i A * φ j B = φ j B * φ i A := by
   set d : ValidLieTypeIndex := ⟨.F4 q, hv⟩ with hd
-  have := finite_fixedField d
+  have := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   change ∃ φ : Fin 4 → SL(2, d.fixedField) →* FixedPointCandidate d.geckFrobenius,
     (∀ i, Function.Injective (φ i)) ∧
       ∀ i j, i ≠ j → ∀ A B : SL(2, d.fixedField), φ i A * φ j B = φ j B * φ i A
@@ -221,7 +219,7 @@ section TwistedTorus
 
 open CFSG.LieType.Steinberg.TwistedE6
 
-private theorem nm_conj_hm_self
+public theorem nm_conj_hm_self
     {k : Type*} [Field k]
     (a : Fin (Tag.rank .E6)) (t : kˣ) :
     e6Data_valid.nm k a * e6Data_valid.hm k a t * (e6Data_valid.nm k a)⁻¹ =
@@ -230,14 +228,7 @@ private theorem nm_conj_hm_self
   congr 1
   group
 
-private theorem nm_conj_hm_orth
-    {k : Type*} [Field k]
-    {a b : Fin (Tag.rank .E6)} (hba : Tag.cartan .E6 b a = 0) (t : kˣ) :
-    e6Data_valid.nm k a * e6Data_valid.hm k b t * (e6Data_valid.nm k a)⁻¹ =
-      e6Data_valid.hm k b t := by
-  rw [e6Data_valid.nm_conj_hm, hba, neg_zero, zpow_zero, e6Data_valid.hm_one, mul_one]
-
-private theorem nHatE_three_conj_pair
+public theorem nHatE_three_conj_pair
     {k : Type*} [Field k]
     (t s : kˣ) :
     nHatE k (nf 3) * (e6Data_valid.hm k (nd 0) t * e6Data_valid.hm k (nd 5) s) *
@@ -270,7 +261,7 @@ private theorem nHatE_three_conj_pair
       rw [mul_inv_rev, hinv, hinv]
       exact (hm_commute (k := k) (nd 0) (nd 5) t s).inv_inv.eq
 
-private theorem nHat_three_conj_te6Torus
+public theorem nHat_three_conj_te6Torus
     {k : Type*} [Field k] (θ : k →+* k) (hθ : ∀ c, θ (θ c) = c) (t : kˣ) :
     nHat θ (nf 3) * te6Torus θ hθ t * (nHat θ (nf 3))⁻¹ = (te6Torus θ hθ t)⁻¹ := by
   apply Subtype.ext

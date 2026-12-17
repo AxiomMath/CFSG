@@ -45,10 +45,6 @@ theorem innSub_map_transport {A B : Type} [Group A] [Group B] (φ : A ≃* B) :
     ↥H ≃* ↥K :=
   (Subgroup.equivMapOfInjective H ψ.toMonoidHom ψ.injective).trans (MulEquiv.subgroupCongr h)
 
-theorem statedPSL_of_equiv {G G' : Type} [Group G] [Group G'] {n p f : ℕ} (e : G ≃* G')
-    (h : StatedClassicalModel G .PSL n p f) : StatedClassicalModel G' .PSL n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e h
-
 end Transport
 
 section Quotient

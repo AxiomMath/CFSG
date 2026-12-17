@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36O
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36Q
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -64,7 +65,7 @@ theorem false_of_strongClosure (h33 : Sol78.BalanceLemmaInput) (h35 : Signalizer
   have htK := S.t_mem_coreActionKernel_of_sup h33 h35 hT13 hML hSch hHN hsup
   obtain ⟨Q, htQ, hQK, hQ2, hQcard⟩ :=
     exists_twoSylow_le (K := H ⊓ UnbalancedLayer.coreActionKernel M)
-      (zpowers_le.mpr (mem_inf.mpr ⟨htH, htK⟩)) (isPGroup_zpowers_of_mul_self ht2)
+      (zpowers_le.mpr (mem_inf.mpr ⟨htH, htK⟩)) (isPGroup_two_zpowers_of_mul_self ht2)
   have htQ' : t ∈ Q := htQ (mem_zpowers t)
   have hQH : Q ≤ H := hQK.trans inf_le_left
   have hQc : Q ≤ UnbalancedLayer.coreActionKernel M := hQK.trans inf_le_right
@@ -84,10 +85,10 @@ theorem false_of_strongClosure (h33 : Sol78.BalanceLemmaInput) (h35 : Signalizer
       hS₁ ((le_sup_right : zpowers (g⁻¹ * a * g) ≤ Q ⊔ zpowers (g⁻¹ * a * g)) (mem_zpowers _))
     exact hSC Q S₁ hQK hQ2 hQcard htQ' (le_sup_left.trans hS₁) hS₁H hS₁2 hS₁card a ha g hbS
   have hnorm := hGT X Q hQ2 hSC'
-  rw [pPrimeCore_two_eq_bot S.pair.1.1, sup_bot_eq] at hnorm
+  rw [HarrisLit.pPrimeCore_eq_bot_of_simple S.pair.1.1, sup_bot_eq] at hnorm
   obtain ⟨-, hLC, hpc, θL, -⟩ := S.layer_facts_of_sup h33 h35 hT13 hML hSch hMH hMpc hHN θ hsup
     hQH hQc hQ2 htQ'
-  have hLp := UnbalancedCorr.commutator_eq_of_isPComponent hLC hpc
+  have hLp := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hLC hpc
   have hLR := le_perfectResidual_map hLC hLp
   rcases hnorm.eq_bot_or_eq_top with h | h
   ·

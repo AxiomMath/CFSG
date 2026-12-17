@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ABGQGroups.Defs
 public import CFSG.CharacterTheory.Semidihedral.Local.LocalNormalizerQuotientsSupport
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -35,22 +36,6 @@ section OddElements
 
 variable {G : Type u} [Group G]
 
-theorem mem_of_odd_orderOf_of_isPGroup_quotient (K : Subgroup G) [K.Normal]
-    (hK : IsPGroup 2 (G ⧸ K)) {g : G} (hg : Odd (orderOf g)) : g ∈ K := by
-  obtain ⟨k, hk⟩ := hK (g : G ⧸ K)
-  have h1 : orderOf (g : G ⧸ K) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf (g : G ⧸ K) ∣ orderOf g := orderOf_map_dvd (QuotientGroup.mk' K) g
-  have h3 : orderOf (g : G ⧸ K) = 1 := by
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-    rcases j with _ | j
-    · simpa using hj
-    · exfalso
-      rw [hj] at h2
-      exact (Nat.not_even_iff_odd.mpr hg)
-        (even_iff_two_dvd.mpr ((dvd_pow_self 2 (Nat.succ_ne_zero j)).trans h2))
-  rw [orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at h3
-  exact h3
-
 theorem mem_of_odd_orderOf_of_two_pow_index [Finite G] (K : Subgroup G) [K.Normal]
     (hK : ∃ k : ℕ, K.index = 2 ^ k) {g : G} (hg : Odd (orderOf g)) : g ∈ K := by
   obtain ⟨k, hk⟩ := hK
@@ -81,7 +66,7 @@ theorem oddCore_quotient_eq_bot_of_le_center (hO : CFSG.oddCore K = ⊥) (Z : Su
     change (QuotientGroup.mk' Z z) ∈ O
     rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff z).mpr hz]
     exact O.one_mem
-  have hOodd : Odd (Nat.card O) := CFSG.Semidihedral.Local.odd_card_oddCore (K ⧸ Z)
+  have hOodd : Odd (Nat.card O) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore (K ⧸ Z)
   set Z' : Subgroup N := Z.subgroupOf N with hZ'def
   let ρ : N →* O := (QuotientGroup.mk' Z).subgroupComap O
   have hρ : Function.Surjective ρ :=
@@ -157,7 +142,7 @@ theorem oddCore_quotient_eq_bot_of_le_center (hO : CFSG.oddCore K = ⊥) (Z : Su
       rw [h1, h2, h3]
       exact Odd.of_dvd_nat hQodd (orderOf_dvd_natCard _)
     exact ⟨n, hoddQ n hnodd, rfl⟩
-  have hQ'bot : Q' = ⊥ := le_bot_iff.mp (hO ▸ CFSG.Semidihedral.Local.le_oddCore hQ'n hQ'odd)
+  have hQ'bot : Q' = ⊥ := le_bot_iff.mp (hO ▸ ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hQ'n hQ'odd)
   have hQbot : Nat.card Q = 1 := by
     rw [← Subgroup.card_map_of_injective N.subtype_injective, ← hQ'def, hQ'bot,
       Subgroup.card_bot]

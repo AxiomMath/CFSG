@@ -3,18 +3,14 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortDefs
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXCentralLift
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.StandardType.FrameRoute
 
 open scoped commutatorElement
-
-private theorem inv_mul_inv_eq_self_of_pow_three {G : Type*} [Group G] {a : G}
-    (ha : a ^ 3 = 1) : a⁻¹ * a⁻¹ = a := by
-  have h : a * a * a = 1 := by simpa [pow_succ, mul_assoc] using ha
-  calc a⁻¹ * a⁻¹ = a⁻¹ * a⁻¹ * (a * a * a) := by rw [h, mul_one]
-    _ = a := by group
 
 private theorem mem_center_of_map_eq_one {J M : Type*} [Group J] [Group M] {π : J →* M}
     (hker : π.ker ≤ Subgroup.center J) {z : J} (hz : π z = 1) :
@@ -65,7 +61,7 @@ private theorem cube_eq_one_of_inverting_lift {J M : Type*} [Group J] [Group M]
       _ = 1 := by group
   · rw [he]
     simp only [map_mul, map_inv, hπc, mul_one]
-    exact inv_mul_inv_eq_self_of_pow_three hf3
+    exact inv_mul_inv_of_cube hf3
 
 private theorem conj_commutator_eq_inv_of_mul_central {G : Type*} [Group G] {x y s c₁ c₂ : G}
     (hd : ⁅x, y⁆ ∈ Subgroup.center G) (hc₁ : c₁ ∈ Subgroup.center G)
@@ -77,8 +73,8 @@ private theorem conj_commutator_eq_inv_of_mul_central {G : Type*} [Group G] {x y
     simp
   rw [hmap, show (MulAut.conj s) x = x * c₁ by rw [MulAut.conj_apply]; exact hsx,
     show (MulAut.conj s) y = y⁻¹ * c₂ by rw [MulAut.conj_apply]; exact hsy]
-  rw [CFSG.LocalAnalysis.ComponentInitial.commutatorElement_mul_of_central_right _ hc₂,
-    CFSG.LocalAnalysis.ComponentInitial.commutatorElement_mul_of_central_left hc₁ _,
+  rw [commutatorElement_mul_of_central_right _ hc₂,
+    uc22p22j_comm_mul_central hc₁ _,
     commutatorElement_inv_right]
   have hd_inv : ⁅y, x⁆ ∈ Subgroup.center G := by
     rw [← commutatorElement_inv]

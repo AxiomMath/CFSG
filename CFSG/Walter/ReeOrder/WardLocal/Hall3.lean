@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Walter.ReeOrder.WardLocal.Hall2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -167,16 +172,6 @@ theorem four_mul_card_odd :
   rw [hodd]
   rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at hsplit
   omega
-
-omit [Fintype L] in
-theorem comm_of_cyclic {H : Subgroup L} (hH : IsCyclic H) {a b : L} (ha : a ∈ H) (hb : b ∈ H) :
-    a * b = b * a := by
-  obtain ⟨g, hg⟩ := hH.exists_generator
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨a, ha⟩)
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨b, hb⟩)
-  have h := congrArg Subtype.val ((Commute.zpow_zpow_self g i j).eq)
-  simp only [Subgroup.coe_mul] at h
-  rwa [hi, hj] at h
 
 include W in
 theorem isConj_inv_Ro {ρ : L} (hρ : ρ ∈ W.Ro) (hρ1 : ρ ≠ 1) : IsConj ρ ρ⁻¹ := by
@@ -400,7 +395,7 @@ theorem card_even_le :
   have hsum := Finset.sum_le_sum hterm
   rw [Finset.sum_const, smul_eq_mul] at hsum
   have hL := WardL.four_mul_card_odd S.W
-  have hcls := card_conjClass_mul_card_centralizer S.J
+  have hcls := card_conjClass_carrier_mul_card_centralizer S.J
   rw [← card_cls] at hcls
   have hCJ := S.card_C
   have hWc := S.W.card
@@ -465,7 +460,7 @@ omit [CharP K 3] in
 theorem centralizer_Ro_eq {ρ : PSL(2, K)} (hρ : ρ ∈ S.W.Ro) (hρ1 : ρ ≠ 1) :
     Subgroup.centralizer ({ρ} : Set PSL(2, K)) = S.W.Ro := by
   have hle : S.W.Ro ≤ Subgroup.centralizer ({ρ} : Set PSL(2, K)) := fun r hr =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (WardL.comm_of_cyclic S.W.Ro_cyclic hr hρ)
+    Subgroup.mem_centralizer_singleton_iff.mpr (mul_comm_of_isCyclic S.W.Ro_cyclic hr hρ)
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [S.W.Ro_centralizer ρ hρ hρ1])).symm
 
 omit [CharP K 3] in
@@ -512,7 +507,7 @@ theorem two_mul_le_card_normalizer_Ro :
     rw [← hRo']; exact_mod_cast this
   have hCN : C ≤ N := by
     intro c hc
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     obtain ⟨ρ, hρ, rfl⟩ := Subgroup.mem_map.mp hx
     obtain ⟨i, rfl⟩ := hmem ρ hρ
@@ -522,7 +517,7 @@ theorem two_mul_le_card_normalizer_Ro :
     exact Subgroup.mem_map.mpr ⟨ρ₀ ^ i, Subgroup.zpow_mem _ hρ₀ i, by rw [map_zpow]⟩
   obtain ⟨g, hg⟩ := isConj_iff.mp (WardL.isConj_inv_Ro S.W hρ₀ hρ₀1)
   have hgN : S.κ g ∈ N := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     obtain ⟨ρ, hρ, rfl⟩ := Subgroup.mem_map.mp hx
     obtain ⟨i, rfl⟩ := hmem ρ hρ
@@ -573,7 +568,7 @@ theorem mem_image_Ro {x : G} (hodd : Odd (orderOf x)) {r : ℕ} (hr : r.Prime)
     calc g⁻¹ * x * g * (g⁻¹ * y * g) = g⁻¹ * (x * y) * g := by group
       _ = g⁻¹ * (y * x) * g := by rw [hxy]
       _ = g⁻¹ * y * g * (g⁻¹ * x * g) := by group
-  have hodd' : Odd (orderOf (g⁻¹ * x * g)) := by rw [orderOf_conj']; exact hodd
+  have hodd' : Odd (orderOf (g⁻¹ * x * g)) := by rw [orderOf_kconj]; exact hodd
   have hmem := odd_mem_κRo hρ hρ1 hcomm hodd'
   have hx1 : g⁻¹ * x * g ≠ 1 := by
     intro h
@@ -712,7 +707,7 @@ theorem centralizer_κSo_le (hm : q = 3 * m ^ 2) {σ : PSL(2, K)} (hσ : σ ∈ 
           _ = g⁻¹ * (z * S.κ σ) * g := by rw [hzσ]
           _ = g⁻¹ * z * g * (g⁻¹ * S.κ σ * g) := by group
       have h1 := Subgroup.orderOf_dvd_natCard _ hmem
-      rw [orderOf_conj', S.orderOf_κ, hcR] at h1
+      rw [orderOf_kconj, S.orderOf_κ, hcR] at h1
       exact hσ_of _ hSoq1 h1
     have hrG : r ∣ Nat.card G := hrC.trans (Subgroup.card_subgroup_dvd_card C)
     rw [card_G_hall hq hG hm] at hrG
@@ -738,7 +733,7 @@ theorem centralizer_κSo_le (hm : q = 3 * m ^ 2) {σ : PSL(2, K)} (hσ : σ ∈ 
       refine ⟨Subgroup.mem_centralizer_singleton_iff.mpr ?_,
         Subgroup.mem_centralizer_singleton_iff.mpr (S.κ_comm ρ)⟩
       show S.κ ρ * S.κ σ = S.κ σ * S.κ ρ
-      rw [← map_mul, ← map_mul, WardL.comm_of_cyclic S.W.So_cyclic hρ hσ]
+      rw [← map_mul, ← map_mul, mul_comm_of_isCyclic S.W.So_cyclic hρ hσ]
     have := Subgroup.card_dvd_of_le hle
     rwa [Subgroup.card_map_of_injective S.κ_inj] at this
   have hJC : S.J ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr (S.κ_comm σ).symm
@@ -825,14 +820,14 @@ theorem six_mul_le_card_normalizer_So :
   set N := Subgroup.normalizer ((S.W.So.map S.κ : Subgroup G) : Set G) with hN
   set H := N ⊓ Subgroup.centralizer ({S.J} : Set G) with hH
   have hJN : S.J ∈ N := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     obtain ⟨ρ, hρ, rfl⟩ := Subgroup.mem_map.mp hx
     rw [← S.κ_comm ρ, mul_inv_cancel_right]
     exact Subgroup.mem_map_of_mem _ hρ
   have hκN : ∀ y, y * S.W.J' = S.W.J' * y → S.κ y ∈ N := by
     intro y hy
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro x hx
     obtain ⟨ρ, hρ, rfl⟩ := Subgroup.mem_map.mp hx
     rw [← map_inv, ← map_mul, ← map_mul]
@@ -868,7 +863,7 @@ theorem six_mul_le_card_normalizer_So :
       · exact Prod.ext rfl (Subtype.ext (S.κ_inj (mul_left_cancel h')))
   have hAN : S.A ∈ N := by
     have hA' : S.A⁻¹ ∈ N := by
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro x hx
       obtain ⟨ρ, hρ, rfl⟩ := Subgroup.mem_map.mp hx
       obtain ⟨ρ', hρ', h'⟩ := S.A_So ρ hρ
@@ -938,7 +933,7 @@ theorem mem_image_So (hm : q = 3 * m ^ 2) {x : G} (hodd : Odd (orderOf x)) {r : 
     calc g⁻¹ * x * g * (g⁻¹ * y * g) = g⁻¹ * (x * y) * g := by group
       _ = g⁻¹ * (y * x) * g := by rw [hxy]
       _ = g⁻¹ * y * g * (g⁻¹ * x * g) := by group
-  have hodd' : Odd (orderOf (g⁻¹ * x * g)) := by rw [orderOf_conj']; exact hodd
+  have hodd' : Odd (orderOf (g⁻¹ * x * g)) := by rw [orderOf_kconj]; exact hodd
   have hmem := B.odd_mem_κSo hq hK hG hP1P hPc hPn hN1c hm hσ hσ1 hcomm hodd'
   have hx1 : g⁻¹ * x * g ≠ 1 := by
     intro h

@@ -19,6 +19,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.HullNativeRecognition
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperCommutingImages
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SmallerRecognitionDischarge
 public import CFSG.Quasithin.Vol2.Ch3E213MSp4Irr
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -258,7 +259,7 @@ theorem conjSubgroup_inf_pCoreOf_eq_of_kf1 {H T M V I : Subgroup Γ} {g : Γ}
     rw [sup_comm]
     exact hA_le_NZ
   have hA_split : A = Z ⊔ (A ⊓ N) := by
-    have hD := CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer hZA hZ_norm_N
+    have hD := inf_sup_eq_sup_inf_of_le hZA hZ_norm_N
     rwa [inf_eq_left.mpr hA_le_ZN] at hD
   have hN_le_OI : N ≤ pCoreOf 2 I := by
     rw [hN]

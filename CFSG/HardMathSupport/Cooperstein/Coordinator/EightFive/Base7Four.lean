@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ModuleChief
 import CFSG.Quasithin.SteinbergCBI16A7
 public import CFSG.Quasithin.Background.B1MoreQuot
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -87,7 +88,7 @@ private theorem mem_fixV_of_tA [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L : Subgr
       stabSub ((fixV L).subgroupOf U) := by
     intro l w
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact le_stabSub_fixV (Subgroup.le_normalizer) l.2 w
+    exact FixVLat.le_stabSub_fixV_of_le_normalizer (Subgroup.le_normalizer) l.2 w
   let act : ↥L →* MulAut (Sec U (fixV L)) := (quotHom ((fixV L).subgroupOf U)).comp
     (((resHom U).comp (Subgroup.inclusion hU)).codRestrict _ hstab)
   have hact : ∀ (l : ↥L) (w : ↥U), act l (QuotientGroup.mk w) =
@@ -97,7 +98,7 @@ private theorem mem_fixV_of_tA [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {L : Subgr
     rw [QuotientGroup.eq_iff_div_mem, div_eq_mul_inv, Subgroup.mem_subgroupOf]
     rfl
   have hXcard : Nat.card (Sec U (fixV L)) = 2 ^ 4 := hidx
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (W := Sec U (fixV L)) (fun a b => mul_comm a b) (fun a => by
       obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective a
       rw [← QuotientGroup.mk_pow]

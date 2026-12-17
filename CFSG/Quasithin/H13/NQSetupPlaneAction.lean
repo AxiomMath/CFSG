@@ -25,7 +25,7 @@ theorem isCComponent_top_of_qtnq {T L M : Subgroup G} (h : QTNQ T L M) :
 theorem qtnqU_le_qtnqVc {T L M : Subgroup G} (h : QTNQ T L M) : qtnqU L M ≤ qtnqVc M := by
   obtain ⟨-, hchar, -⟩ := NQTerm.nonquasisimple_normalizer_internal_module_properties h
   have hMVc : M ≤ normalizer (qtnqVc M : Set G) :=
-    le_normalizer.trans (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+    le_normalizer.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   rw [qtnqU, commutator_le]
   intro v hv l hl
   have hl' : l ∈ normalizer (qtnqVc M : Set G) := hMVc (h.l_le hl)
@@ -40,13 +40,6 @@ theorem radical_commute_qtnqVc {T L M : Subgroup G} (h : QTNQ T L M) {l : L}
     rw [h.centralizer_eq_radical]
     exact ⟨l, hl, rfl⟩
   exact ((mem_centralizer_iff.mp (mem_inf.mp h1).2) v hv).symm
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_of_characteristic {L X : Subgroup G} (hXL : X ≤ L)
-    (hXc : (X.subgroupOf L).Characteristic) :
-    normalizer (L : Set G) ≤ normalizer (X : Set G) := by
-  have := LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (X.subgroupOf L)
-  rwa [map_subgroupOf_eq_of_le hXL] at this
 
 theorem isSylowOf_inf_of_qtnq {T L M : Subgroup G} (h : QTNQ T L M) (u : G)
     (hQ : IsSylowOf 2 (T ⊓ centralizer {u}) (M ⊓ centralizer {u})) :

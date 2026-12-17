@@ -1,22 +1,13 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.EvenSporadicStandard.Fin76b
 
 open CFSG.Open
-
-theorem sec44_comm {S : Type} [Group S] {H : Subgroup S} (hH : IsElemAbelian 2 H) {x y : S}
-    (hx : x ∈ H) (hy : y ∈ H) : x * y = y * x :=
-  congrArg Subtype.val (hH.1.is_comm.comm (⟨x, hx⟩ : ↥H) ⟨y, hy⟩)
-
-theorem sec44_relIndex_two {S : Type} [Group S] [Finite S] {K H : Subgroup S} (hKH : K ≤ H)
-    (h : Nat.card H = 2 * Nat.card K) : K.relIndex H = 2 := by
-  have h1 := Subgroup.relIndex_mul_card (H := K) (K := H)
-  rw [inf_eq_left.mpr hKH, h] at h1
-  exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
 
 theorem sec44_inv_mul_mem {S : Type} [Group S] {K H : Subgroup S} (h2 : K.relIndex H = 2)
     {g x : S} (hg : g ∈ H) (hgK : g ∉ K) (hx : x ∈ H) (hxK : x ∉ K) : g⁻¹ * x ∈ K := by
@@ -35,11 +26,11 @@ theorem sec44_central {S : Type} [Group S] {A E : Subgroup S} (hA : IsElemAbelia
     · intro g' hg'
       rw [Subgroup.mem_centralizer_iff]
       intro z' hz'
-      exact sec44_comm hA (Subgroup.mem_inf.mp hz').1 hg'
+      exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA (Subgroup.mem_inf.mp hz').1 hg'
     · intro g' hg'
       rw [Subgroup.mem_centralizer_iff]
       intro z' hz'
-      exact sec44_comm hE (Subgroup.mem_inf.mp hz').2 hg'
+      exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE (Subgroup.mem_inf.mp hz').2 hg'
   exact Subgroup.mem_centralizer_iff.mp (hsupC hg) z hz
 
 theorem sec44_ae_ne {S : Type} [Group S] {A E : Subgroup S}
@@ -52,8 +43,8 @@ theorem sec44_ae_ne {S : Type} [Group S] {A E : Subgroup S}
   rw [Subgroup.mem_centralizer_iff]
   intro h hh
   rcases hdecA h hh with hz | ⟨z, hz, rfl⟩
-  · exact sec44_comm hE (Subgroup.mem_inf.mp hz).2 heE
-  · have hze : z * e = e * z := sec44_comm hE (Subgroup.mem_inf.mp hz).2 heE
+  · exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE (Subgroup.mem_inf.mp hz).2 heE
+  · have hze : z * e = e * z := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE (Subgroup.mem_inf.mp hz).2 heE
     calc a * z * e = a * (z * e) := mul_assoc a z e
       _ = a * (e * z) := by rw [hze]
       _ = a * e * z := (mul_assoc a e z).symm
@@ -90,7 +81,7 @@ theorem sec44_cross {S : Type} [Group S] {A E : Subgroup S} (hA : IsElemAbelian 
     (hza : ∀ z ∈ A ⊓ E, z * a = a * z) {z₁ z₂ : S} (hz₁ : z₁ ∈ A ⊓ E) (hz₂ : z₂ ∈ A ⊓ E)
     (hcomm : a * z₁ * (e * z₂) = e * z₂ * (a * z₁)) : False := by
   have hz12 : z₁ * z₂ = z₂ * z₁ :=
-    sec44_comm hA (Subgroup.mem_inf.mp hz₁).1 (Subgroup.mem_inf.mp hz₂).1
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA (Subgroup.mem_inf.mp hz₁).1 (Subgroup.mem_inf.mp hz₂).1
   have L : a * z₁ * (e * z₂) = a * e * (z₁ * z₂) := by
     rw [mul_assoc a z₁, ← mul_assoc z₁ e z₂, hzE z₁ hz₁, mul_assoc e z₁ z₂,
       ← mul_assoc a e (z₁ * z₂)]
@@ -118,9 +109,9 @@ theorem sub_E8_of_AE {S : Type} [Group S] [Finite S] {A E : Subgroup S}
     have h2 := Subgroup.relIndex_mul_card (H := E) (K := A ⊔ E)
     rw [hEG, hrel, hEA, hE8] at h2
     omega
-  have hAG : A.relIndex (A ⊔ E) = 2 := sec44_relIndex_two le_sup_left (by omega)
-  have hZA : (A ⊓ E).relIndex A = 2 := sec44_relIndex_two inf_le_left (by omega)
-  have hZE : (A ⊓ E).relIndex E = 2 := sec44_relIndex_two inf_le_right (by omega)
+  have hAG : A.relIndex (A ⊔ E) = 2 := relIndex_eq_two_of_card le_sup_left (by omega)
+  have hZA : (A ⊓ E).relIndex A = 2 := relIndex_eq_two_of_card inf_le_left (by omega)
+  have hZE : (A ⊓ E).relIndex E = 2 := relIndex_eq_two_of_card inf_le_right (by omega)
   obtain ⟨a, haA, haE⟩ : ∃ a ∈ A, a ∉ E := by
     by_contra h
     push Not at h
@@ -208,7 +199,7 @@ theorem sub_E8_of_AE {S : Type} [Group S] [Finite S] {A E : Subgroup S}
     by_contra hcon
     push Not at hcon
     obtain ⟨⟨x, hxB, z₁, hz₁, rfl⟩, ⟨y, hyB, z₂, hz₂, rfl⟩⟩ := hcon
-    exact sec44_cross hA hae hzE hza hz₁ hz₂ (sec44_comm hB hxB hyB)
+    exact sec44_cross hA hae hzE hza hz₁ hz₂ (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hB hxB hyB)
   rcases hdisj with h1 | h2
   · right
     have hBE : B ≤ E := by

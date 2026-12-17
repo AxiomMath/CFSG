@@ -130,7 +130,7 @@ theorem conj_mem_RA
     (hn : normK 276 9 511 RGp 5 yp BA 6 5 RK = true) {j : ℕ} (hj : j < 5)
     (hK : y * rv j * y⁻¹ ∈ Gv SA MA 17 6) : y * rv j * y⁻¹ ∈ RA := by
   obtain ⟨hp, hk⟩ := normK_sound hn
-  have hyi := prep_inv hp hy
+  have hyi := Suz27216.suzPrep_inv hp hy
   have e := conjKey_tkey hy hyi (prepRG hj) hvR
   refine keyR_facts.2 _ hK (mem_ER.2 ?_)
   rw [← e]

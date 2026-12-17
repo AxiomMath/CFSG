@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.S8Comm
 public import CFSG.LargeExtraspecial.S8Std
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -34,13 +38,13 @@ theorem false_of_coords (g11 g12 g22 c11 c12 c21 c22 : ZMod 2)
   have hCI2 := hCI 1 0 h10
   have hCI3 := hCI 1 1 h11
   clear hG hC hCI h01 h10 h11
-  rcases zmod2_eq_zero_or_eq_one g11 with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_eq_one g12 with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_eq_one g22 with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_eq_one c11 with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_eq_one c12 with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_eq_one c21 with rfl | rfl <;>
-    rcases zmod2_eq_zero_or_eq_one c22 with rfl | rfl <;>
+  rcases A2Mod.zmodTwo_eq_zero_or_one g11 with rfl | rfl <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one g12 with rfl | rfl <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one g22 with rfl | rfl <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one c11 with rfl | rfl <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one c12 with rfl | rfl <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one c21 with rfl | rfl <;>
+    rcases A2Mod.zmodTwo_eq_zero_or_one c22 with rfl | rfl <;>
     revert hG1 hG2 hG3 hC1 hC2 hC3 hCI1 hCI2 hCI3 h1 h2 h3 <;> decide
 
 section Abstract
@@ -49,18 +53,13 @@ variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] [FiniteDimensional (ZM
   {qM : QuadraticForm (ZMod 2) M}
 
 omit [FiniteDimensional (ZMod 2) M] in
-theorem polar_map_of_forall_eq {X : M ≃ₗ[ZMod 2] M} (hX : ∀ v, qM (X v) = qM v) (u v : M) :
-    polar qM (X u) (X v) = polar qM u v := by
-  simp only [polar, ← map_add, hX]
-
-omit [FiniteDimensional (ZMod 2) M] in
 theorem polar_sub_comm {X : M ≃ₗ[ZMod 2] M} (hX : ∀ v, qM (X v) = qM v)
     {P : Submodule (ZMod 2) M} (hXc : commSpace X = P)
     (hiso : ∀ u ∈ P, ∀ u' ∈ P, polar qM u u' = 0) (w w' : M) :
     polar qM w (X w' - w') = polar qM w' (X w - w) := by
   have hw : X w - w ∈ P := hXc ▸ sub_mem_commSpace X w
   have hw' : X w' - w' ∈ P := hXc ▸ sub_mem_commSpace X w'
-  have h := polar_map_of_forall_eq hX w w'
+  have h := polar_map_YL hX w w'
   have e1 : X w = w + (X w - w) := by abel
   have e2 : X w' = w' + (X w' - w') := by abel
   rw [e1, e2, polar_add_left, polar_add_right, polar_add_right, hiso _ hw _ hw', add_zero,
@@ -95,7 +94,7 @@ theorem false_of_unipotent_triple (hqM : qM.polarBilin.Nondegenerate)
     rw [← hXc] at hu'
     obtain ⟨w, rfl⟩ := mem_commSpace.mp hu'
     have hXu : X u = u := mem_fixSpace.mp (hXf ▸ hu)
-    rw [polar_sub_right, ← polar_map_of_forall_eq hX u w, hXu, sub_self]
+    rw [polar_sub_right, ← polar_map_YL hX u w, hXu, sub_self]
   obtain ⟨P', hPP'⟩ := Submodule.exists_isCompl P
   have hP'2 : finrank (ZMod 2) P' = 2 := by
     have := Submodule.finrank_add_eq_of_isCompl hPP'
@@ -195,8 +194,8 @@ theorem false_of_unipotent_triple (hqM : qM.polarBilin.Nondegenerate)
     intro a c u v hu hv
     rw [QuadraticMap.map_add qM (a • u) (c • v), polar_smul_left, polar_smul_right,
       hiso u hu v hv, QuadraticMap.map_smul, QuadraticMap.map_smul]
-    rcases zmod2_eq_zero_or_eq_one a with rfl | rfl <;>
-      rcases zmod2_eq_zero_or_eq_one c with rfl | rfl <;> simp
+    rcases A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl <;>
+      rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl <;> simp
   have hC : ∀ a c : ZMod 2, (a, c) ≠ (0, 0) → a * c11 + c * c12 ≠ 0 ∨ a * c21 + c * c22 ≠ 0 := by
     intro a c hac
     by_contra hcon
@@ -326,7 +325,7 @@ theorem exists_quadraticForm_WV (H : Hyp4 S g) {t : S.O} (ht1 : t ≠ 1) :
   have hpolqM : ∀ u v, polar qM u v =
       polar S.q ((ι.symm u : C) : S.Qt) ((ι.symm v : C) : S.Qt) := by
     intro u v
-    simp only [hqM, polar, QuadraticMap.comp_apply, map_add, LinearEquiv.coe_coe,
+    simp only [hqM, polar, QuadraticMap.comp_apply, map_add, LinearEquiv.coe_toLinearMap,
       Submodule.subtype_apply]
   have hsep : ∀ u, (∀ v, polar qM u v = 0) → u = 0 := by
     intro u hu
@@ -343,7 +342,7 @@ theorem exists_quadraticForm_WV (H : Hyp4 S g) {t : S.O} (ht1 : t ≠ 1) :
       exact hpolVW _ hwc' c hcW
     have hcV : c ∈ V := by
       have hperp : LinearMap.BilinForm.orthogonal S.q.polarBilin W = V :=
-        LinearMap.BilinForm.orthogonal_orthogonal S.q_nondegenerate (isRefl_polarBilin S.q) V
+        LinearMap.BilinForm.orthogonal_orthogonal S.q_nondegenerate (omegaA2_isRefl S.q) V
       rw [← hperp, LinearMap.BilinForm.mem_orthogonal_iff]
       intro w' hw'
       change S.q.polarBilin w' c = 0
@@ -377,7 +376,7 @@ theorem exists_nonsingular_pair {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     exact zero_ne_one hu
   obtain ⟨v, hvF, hvu⟩ := exists_mem_perp_polar_eq_one hq hF huF hu0
   have huv : polar q u v = 1 := by rw [polar_comm]; exact hvu
-  rcases zmod2_eq_zero_or_eq_one (q v) with hv | hv
+  rcases A2Mod.zmodTwo_eq_zero_or_one (q v) with hv | hv
   · rcases h with h4 | ⟨-, ha⟩
     ·
       have hF₂ := sup_span_pair_inf_perp_eq_bot hF huF hvF huv

@@ -23,19 +23,6 @@ section Cube
 set_option linter.unusedSectionVars false
 
 
-private theorem d4t2Cube_weyl_mem_kernelReflectionGroup {L : Type} [Field L] [IsAlgClosed L]
-    {a : Fin Tag.E6.rank → Lˣ} {n : ModGL Tag.E6 L} (hn : n ∈ monomialSubgroup .E6 L)
-    (hnM : n ∈ toralRootGroup .E6 L a) :
-    weylQuotientHom .E6 L ⟨n, hn⟩ ∈ kernelReflectionGroup a := by
-  obtain ⟨w, k, hk, rfl⟩ := monomialSubgroup_le_torusWeylCosets hn
-  rw [weylQuotientHom_torus_mul hk w hn]
-  refine mem_kernelReflectionGroup_of_canonicalRep_mem_gen ?_
-  have hkM : k ∈ toralRootGroup .E6 L a := Subgroup.mem_sup_left hk
-  have e : canonicalRep (coxeterSystem Tag.E6) L w =
-      k⁻¹ * (k * canonicalRep (coxeterSystem Tag.E6) L w) := by group
-  rw [e]
-  exact mul_mem (inv_mem hkM) hnM
-
 private theorem d4t2Cube_weyl_mem_rootCharStabilizer {L : Type} [Field L]
     {b : Fin Tag.E6.rank → Lˣ} {n : ModGL Tag.E6 L} (hn : n ∈ monomialSubgroup .E6 L)
     (hnb : rootDiagUnit .E6 b * n = n * rootDiagUnit .E6 b) :
@@ -124,7 +111,7 @@ theorem d4t2CubeToral_holds :
     group
   have hbp : ∀ i, b i ^ 3 = 1 := by
     have h : rootDiagUnit .E6 (b ^ 3) = rootDiagUnit .E6 1 := by
-      rw [rootDiagUnit_pow', rootDiagUnit_one, ← hec₂, conj_pow_eq_one' c₂ (hexp e heE)]
+      rw [StandardType.SmallExcC12.rootDiagUnit_pow_eq, rootDiagUnit_one, ← hec₂, conj_pow_eq_one' c₂ (hexp e heE)]
     intro i
     simpa using congrFun (CFSG.LieType.Chevalley.rootDiagUnit_injective h) i
   set a2 : Fin 2 → Fin Tag.E6.rank → Lˣ := ![a, b] with ha2

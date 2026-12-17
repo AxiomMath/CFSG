@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.AutTorusOne
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public noncomputable section
 
@@ -57,7 +59,7 @@ theorem exists_A1_I1_N1_of_conj_mem_A1 {s : GL (Fin 4) K} (hs : s ∈ gramSU h (
   have E33 := E 3 3
   simp [Matrix.mul_apply, Fin.sum_univ_four] at E00 E01 E10 E11 E02 E03 E12 E13 E22 E23 E32 E33
   have hdet := (mem_gramSU.mp hs).2
-  rw [det_fin_four_expand, h02, h03, h12, h13] at hdet
+  rw [det_fin_four, h02, h03, h12, h13] at hdet
   have hdet' : ((s : Matrix (Fin 4) (Fin 4) K) 0 0 * (s : Matrix (Fin 4) (Fin 4) K) 1 1 -
       (s : Matrix (Fin 4) (Fin 4) K) 0 1 * (s : Matrix (Fin 4) (Fin 4) K) 1 0) *
       ((s : Matrix (Fin 4) (Fin 4) K) 2 2 * (s : Matrix (Fin 4) (Fin 4) K) 3 3 -
@@ -438,7 +440,7 @@ theorem fixes_miyamotoZ2_iff (α : MulAut (gramSU h (miyamotoJ4 K))) :
     simp only [map_zero, map_one, mul_zero, mul_one, zero_mul, one_mul, add_zero,
       zero_add] at A20 A30 A31 B02 B12 B20 B30 B31 C03 C13
     have hdet := (mem_gramSU.mp s.2).2
-    rw [det_fin_four_expand, B02, C03, B12, C13, ← A31] at hdet
+    rw [det_fin_four, B02, C03, B12, C13, ← A31] at hdet
     have hl0 : ((s : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) 0 0 ≠ 0 := by
       intro e0
       rw [e0] at hdet

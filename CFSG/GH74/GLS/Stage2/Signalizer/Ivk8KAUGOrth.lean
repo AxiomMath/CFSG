@@ -23,26 +23,6 @@ section Rigid
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 
-include h in
-theorem kaUGOrth_two_ne (hp2 : p ≠ 2) : (2 : K) ≠ 0 := by
-  have := h.charP
-  intro e
-  have e' : ((2 : ℕ) : K) = 0 := by exact_mod_cast e
-  rw [CharP.cast_eq_zero_iff K p] at e'
-  have := Nat.le_of_dvd (by norm_num) e'
-  have := h.prime.two_le
-  exact hp2 (by omega)
-
-theorem kaUGOrth_ringChar (hp2 : p ≠ 2) : ringChar h.fixedField ≠ 2 := by
-  have h2K := kaUGOrth_two_ne h hp2
-  have h2F : (2 : h.fixedField) ≠ 0 := fun e => h2K (by
-    have h1 : ((1 + 1 : h.fixedField) : K) = 1 + 1 := by rw [Subfield.coe_add, Subfield.coe_one]
-    rw [← one_add_one_eq_two] at e ⊢
-    rw [← h1, e, Subfield.coe_zero])
-  exact fun e => h2F (by
-    have := ringChar.spec h.fixedField 2
-    exact_mod_cast (this.2 (by rw [e])))
-
 theorem kaUGOrth_trivial (hp2 : p ≠ 2) (hn : 3 ≤ n) {A : uU h n}
     {P Pi : Matrix (Fin n) (Fin n) K} (hPPi : P * Pi = 1) (hPiP : Pi * P = 1)
     {b : K} (hb : b ≠ 0)
@@ -71,7 +51,7 @@ theorem kaUGOrth_trivial (hp2 : p ≠ 2) (hn : 3 ≤ n) {A : uU h n}
   have hq : ¬(n = 3 ∧ p ^ f = 2) := fun ⟨_, e⟩ => by
     rw [e] at hqodd
     exact absurd hqodd (by decide)
-  have h2K := kaUGOrth_two_ne h hp2
+  have h2K := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨I, hI3, hIc, hIw⟩ := hw.2
   set Iso := CatalogueBGraphForm.isometryGroup n h.fixedField (diagGL hw.1) with hIso
   have hτm : τ ^ orderOf (uConjAut h (by omega) D * uFieldAut h (by omega) τ) = 1 :=
@@ -361,7 +341,7 @@ theorem kaUGOrth_of_frame (hp2 : p ≠ 2) (hn : 3 ≤ n) (hexc : ¬ (p ^ f = 3 �
   refine ka_orth_all_of_components hinj (projH (StatedSU n (p ^ f) K)) projH_surjective φ hφ hfixS
     hnormS hperfF (fun i => ((L i).subgroupOf (iso1 h R)).map G) hQq hQF (le_of_eq hFsup) hFn ?_
   intro p' hp' hp'2 e hpg hc hfixL
-  have hodd : Odd (orderOf e) := ka_odd_of_mem_pGroup hp' hp'2 hpg (Subgroup.mem_zpowers e)
+  have hodd : Odd (orderOf e) := odd_orderOf_of_isPGroup hp' hp'2 hpg (Subgroup.mem_zpowers e)
   obtain ⟨D, τ, rfl⟩ := exists_uConjAut_mul_uFieldAut h hn hq e
   have hfix : ∀ g ∈ FΩ, (uConjAut h (by omega) D * uFieldAut h (by omega) τ :
       MulAut (StatedProj (StatedSU n (p ^ f) K))) (projH (StatedSU n (p ^ f) K) g) =

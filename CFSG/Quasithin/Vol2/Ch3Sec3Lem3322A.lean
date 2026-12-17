@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A7NatAssembly
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3317B
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -164,7 +165,7 @@ theorem exists_relabel_aligned {T L W : Subgroup G} (hT : quasithinIsSylowTwo T)
     intro σ hσ
     obtain ⟨l, hl, hact⟩ := hLonto σ hσ
     exact ⟨⟨l, hLW hl⟩, hρeq _ hact⟩
-  have hB := A7.eq_alternating_or_eq_top hAB
+  have hB := eq_alternating_or_eq_top hAB
   set TG : Sylow 2 G := hT.1.toSylow hT.2 with hTG
   have hTGcoe : (TG : Subgroup G) = T := IsPGroup.toSylow_coe hT.1 hT.2
   have hTN : (TG : Subgroup G) ≤ N := hTGcoe ▸ hTW
@@ -339,7 +340,7 @@ theorem mem_Z_iff (h : Hyp331 G T M L D) (hTL : T ≤ Subgroup.normalizer (L : S
       intro σ hσ
       obtain ⟨t, ht, hact⟩ := hc.Tonto σ hσ
       have hxt : t * (x : G) * t⁻¹ = x := by
-        have := Subgroup.mem_centralizer_iff.1 (L246C127.le_centralizer_omegaOneCenter T ht) x hx
+        have := Subgroup.mem_centralizer_iff.1 (A5.T_le_centralizer_omegaOneCenter T ht) x hx
         rw [← this, mul_inv_cancel_right]
       have := hact x x hxt.symm
       exact this.symm
@@ -509,7 +510,7 @@ theorem T_le_normalizer_lTheta (hTL : T ≤ Subgroup.normalizer (L : Set G)) {e 
       Set G) := by
     refine CFSG.Quasithin.A4.mem_normalizer_inf (hTL ht) (Subgroup.le_normalizer ?_)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (Subgroup.mem_centralizer_iff.1 (L246C127.le_centralizer_omegaOneCenter T ht) e he).symm
+    exact (Subgroup.mem_centralizer_iff.1 (A5.T_le_centralizer_omegaOneCenter T ht) e he).symm
   rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h1 ⊢
   rw [← oTwoUpper_map, h1]
 
@@ -523,7 +524,7 @@ theorem pCoreOf_lTheta_sup (h7 : Stmt3_3_7) (h : Hyp331 G T M L D) (hML : mPlus 
   have hTW := L3317.T_le_normalizer_commV hTL
   have hTe : T ≤ Subgroup.centralizer ({(e : G)} : Set G) := fun t ht => by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (Subgroup.mem_centralizer_iff.1 (L246C127.le_centralizer_omegaOneCenter T ht) _ heZ).symm
+    exact (Subgroup.mem_centralizer_iff.1 (A5.T_le_centralizer_omegaOneCenter T ht) _ heZ).symm
   have hXW : lTheta L (e : G) ⊔ T ≤ Subgroup.normalizer
       ((⁅vPlus L T, L⁆ : Subgroup G) : Set G) := sup_le ((lTheta_le L _).trans hLW) hTW
   have hXe : lTheta L (e : G) ⊔ T ≤ Subgroup.centralizer ({(e : G)} : Set G) :=
@@ -532,7 +533,7 @@ theorem pCoreOf_lTheta_sup (h7 : Stmt3_3_7) (h : Hyp331 G T M L D) (hML : mPlus 
   have hPW := A7.pCoreOf_le_centralizer_of_autOn hXW rfl hO
   have hPT : pCoreOf 2 (lTheta L (e : G) ⊔ T) ≤ T :=
     EscapingLocal.pCoreOf_le_of_isSylowTwoOf
-      (isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right)
+      (isSylowTwoOf_of_isSylowTwo h.sylow le_sup_right)
   refine le_antisymm ?_ ?_
   ·
     have h71 := (h7 G T M L D h).1.2
@@ -547,11 +548,11 @@ theorem pCoreOf_lTheta_sup (h7 : Stmt3_3_7) (h : Hyp331 G T M L D) (hML : mPlus 
     · intro z hz
       rw [Subgroup.mem_centralizer_iff]
       intro p hp
-      exact (Subgroup.mem_centralizer_iff.1 (L246C127.le_centralizer_omegaOneCenter T (hPT hp)) z
+      exact (Subgroup.mem_centralizer_iff.1 (A5.T_le_centralizer_omegaOneCenter T (hPT hp)) z
         (Subgroup.mem_inf.1 hz).1).symm
   ·
     have hQT : pCoreOf 2 (L ⊔ T) ≤ T := EscapingLocal.pCoreOf_le_of_isSylowTwoOf
-      (isSylowTwoOf_of_quasithinIsSylowTwo h.sylow le_sup_right)
+      (isSylowTwoOf_of_isSylowTwo h.sylow le_sup_right)
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hQT.trans le_sup_right) ?_
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _)
     exact (sup_le_sup_right (lTheta_le L _) T).trans

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRFi23
 public import CFSG.Sporadic.FischerOddCore.FischerOuterFi24
+import CFSG.Shared.LocalAnalysis.ComponentClassification.HarrisLitKGField
 
 public section
 

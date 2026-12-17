@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltSix
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary.CoverCentON
 public import CFSG.LocalAnalysis.GLTheoremA.S8.ONFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -232,7 +233,7 @@ theorem exists_alt6_of_mulEquiv {Y₁ Y₂ : Type*} [Group Y₁] [Group Y₂] {A
 @[expose] noncomputable def centralizerEquiv {Y₁ Y₂ : Type*} [Group Y₁] [Group Y₂] (φ : Y₁ ≃* Y₂) (a : Y₁) :
     Subgroup.centralizer ({a} : Set Y₁) ≃* Subgroup.centralizer ({φ a} : Set Y₂) :=
   (Subgroup.equivMapOfInjective _ φ.toMonoidHom φ.injective).trans
-    (MulEquiv.subgroupCongr (CFSG.Sporadic.ONOddCore.centralizer_map_equiv φ a))
+    (MulEquiv.subgroupCongr (map_centralizer_singleton_eq φ a))
 
 open CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.ComponentPrimary in
 theorem alt6_normal_centralizer_ON

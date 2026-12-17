@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3InputsA131
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -19,28 +26,10 @@ section Sec
 
 variable {U V K : Subgroup G}
 
-theorem map_conj_subgroupOf {x : G} (hxU : x ∈ Subgroup.normalizer (U : Set G))
-    (hxV : x ∈ Subgroup.normalizer (V : Set G)) :
-    (V.subgroupOf U).map (U.normalizerMonoidHom ⟨x, hxU⟩ : ↥U →* ↥U) = V.subgroupOf U := by
-  have hmem : ∀ a : ↥U, (U.normalizerMonoidHom ⟨x, hxU⟩ a : ↥U) ∈ V.subgroupOf U ↔
-      a ∈ V.subgroupOf U := by
-    intro a
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact (Subgroup.mem_normalizer_iff.mp hxV a).symm
-  ext a
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    exact (hmem b).mpr hb
-  · intro ha
-    refine ⟨(U.normalizerMonoidHom ⟨x, hxU⟩).symm a, ?_, MulEquiv.apply_symm_apply _ a⟩
-    show (U.normalizerMonoidHom ⟨x, hxU⟩).symm a ∈ V.subgroupOf U
-    rw [← hmem, MulEquiv.apply_symm_apply]
-    exact ha
-
 noncomputable def secAut [(V.subgroupOf U).Normal] (hKU : K ≤ Subgroup.normalizer (U : Set G))
     (hKV : K ≤ Subgroup.normalizer (V : Set G)) : ↥K →* MulAut (↥U ⧸ V.subgroupOf U) where
   toFun x := QuotientGroup.congr _ _ (U.normalizerMonoidHom ⟨x, hKU x.2⟩)
-    (map_conj_subgroupOf (hKU x.2) (hKV x.2))
+    (map_normalizerMonoidHom (hKU x.2) (hKV x.2))
   map_one' := by
     ext q
     induction q using QuotientGroup.induction_on with
@@ -66,7 +55,7 @@ theorem secAut_mk [(V.subgroupOf U).Normal] (hKU : K ≤ Subgroup.normalizer (U 
     secAut hKU hKV x (a : ↥U ⧸ V.subgroupOf U) =
       ((⟨(x : G) * a * (x : G)⁻¹, (Subgroup.mem_normalizer_iff.mp (hKU x.2) a).mp a.2⟩ : ↥U) :
         ↥U ⧸ V.subgroupOf U) :=
-  QuotientGroup.congr_mk _ _ _ (map_conj_subgroupOf (hKU x.2) (hKV x.2)) a
+  QuotientGroup.congr_mk _ _ _ (map_normalizerMonoidHom (hKU x.2) (hKV x.2)) a
 
 theorem secAut_mk_eq_iff [(V.subgroupOf U).Normal] (hKU : K ≤ Subgroup.normalizer (U : Set G))
     (hKV : K ≤ Subgroup.normalizer (V : Set G)) (x : ↥K) (a : ↥U) :
@@ -265,7 +254,7 @@ theorem le_fixSub (hUV : U ≤ Subgroup.normalizer (V : Set G)) (hVU : V ≤ U)
 theorem le_normalizer_fixSub (hUV : U ≤ Subgroup.normalizer (V : Set G)) :
     Subgroup.normalizer (U : Set G) ⊓ Subgroup.normalizer (V : Set G) ⊓
       Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (fixSub U V S hUV : Set G) := by
-  refine Main3324.le_normalizer_of_conj fun y hy u hu => ⟨?_, fun z hz => ?_⟩
+  refine CFSG.le_normalizer_of_conj fun y hy u hu => ⟨?_, fun z hz => ?_⟩
   · exact (Subgroup.mem_normalizer_iff.mp hy.1.1 u).mp hu.1
   · have hz' : y⁻¹ * z * y ∈ S := by
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hy.2) z).mp hz
@@ -406,7 +395,7 @@ theorem sq_mem_of_chief (hc : IsTwoChiefFactor Y U V) : ∀ u ∈ U, u * u ∈ V
   have hVC : V ≤ C := fun v hv => ⟨hc.1.le hv, V.mul_mem hv hv⟩
   have hCU : C ≤ U := fun _ h => h.1
   have hYC : Y ≤ Subgroup.normalizer (C : Set G) := by
-    refine Main3324.le_normalizer_of_conj fun y hy c hc' => ⟨?_, ?_⟩
+    refine CFSG.le_normalizer_of_conj fun y hy c hc' => ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.mp (hc.2.2.1 hy) c).mp hc'.1
     · have := (Subgroup.mem_normalizer_iff.mp (hc.2.2.2.1 hy) _).mp hc'.2
       have e : y * c * y⁻¹ * (y * c * y⁻¹) = y * (c * c) * y⁻¹ := by group
@@ -470,18 +459,18 @@ theorem inf_X_factor {X A B : Subgroup G} (h : IsSecNC X A B)
     IsTwoChiefFactor X (A ⊓ X) (B ⊓ X) ∧ ¬ ⁅A ⊓ X, X⁆ ≤ B ⊓ X := by
   obtain ⟨hBA, hAB, hXA, hXB, hmin, h2, hn⟩ := h
   have hXAN : X ≤ Subgroup.normalizer ((A ⊓ X : Subgroup G) : Set G) := fun x hx =>
-    ChiefCount.mem_normalizer_inf (hXA hx) (Subgroup.le_normalizer hx)
+    mem_normalizer_inf_of_mem (hXA hx) (Subgroup.le_normalizer hx)
   have hXBN : X ≤ Subgroup.normalizer ((B ⊓ X : Subgroup G) : Set G) := fun x hx =>
-    ChiefCount.mem_normalizer_inf (hXB hx) (Subgroup.le_normalizer hx)
+    mem_normalizer_inf_of_mem (hXB hx) (Subgroup.le_normalizer hx)
   have hANB : A ⊓ X ≤ Subgroup.normalizer (B : Set G) := inf_le_left.trans hAB
-  have hAXc : ⁅A, X⁆ ≤ A ⊓ X := le_inf (commutator_le_of_le_normalizer hXA)
-    (by rw [Subgroup.commutator_comm]; exact commutator_le_of_le_normalizer hAX)
+  have hAXc : ⁅A, X⁆ ≤ A ⊓ X := le_inf (comm_le_of_le_normalizer hXA)
+    (by rw [Subgroup.commutator_comm]; exact comm_le_of_le_normalizer hAX)
   have hin : ¬ A ⊓ X ≤ B := fun h => hn (hAXc.trans h)
   have hABe : (A ⊓ X) ⊔ B = A := by
     by_contra hne
     refine hmin ((A ⊓ X) ⊔ B) (lt_of_le_of_ne le_sup_right fun h => hin ?_)
       (lt_of_le_of_ne (sup_le inf_le_left hBA.le) hne) fun x hx =>
-        ChiefCount.mem_normalizer_sup (hXAN hx) (hXB hx)
+        mem_normalizer_sup' (hXAN hx) (hXB hx)
     rw [h]
     exact le_sup_left
   refine ⟨⟨lt_of_le_of_ne (inf_le_inf_right X hBA.le) fun h => hin (h ▸ inf_le_left),
@@ -497,7 +486,7 @@ theorem inf_X_factor {X A B : Subgroup G} (h : IsSecNC X A B)
       exact h4.trans (sup_le le_rfl hC1.le)
     exact hmin (C ⊔ B) (lt_of_le_of_ne le_sup_right (Ne.symm h1))
       (lt_of_le_of_ne (sup_le (hC2.le.trans inf_le_left) hBA.le) h3) fun x hx =>
-        ChiefCount.mem_normalizer_sup (hXC hx) (hXB hx)
+        mem_normalizer_sup' (hXC hx) (hXB hx)
   · obtain ⟨k, hk⟩ := h2 a ha.1
     exact ⟨k, hk, X.pow_mem ha.2 _⟩
   · apply hn
@@ -604,7 +593,7 @@ variable [Finite G]
 omit [Finite G] in
 theorem le_normalizer_of_between {U V C : Subgroup G} (hcomm : ⁅U, U⁆ ≤ V) (hVC : V ≤ C)
     (hCU : C ≤ U) : U ≤ Subgroup.normalizer (C : Set G) := by
-  refine Main3324.le_normalizer_of_conj fun u hu c hc => ?_
+  refine CFSG.le_normalizer_of_conj fun u hu c hc => ?_
   have e : u * c * u⁻¹ = ⁅u, c⁆ * c := by
     rw [commutatorElement_def]
     group

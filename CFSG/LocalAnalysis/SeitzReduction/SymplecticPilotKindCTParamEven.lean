@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTParam
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindLinearNormalize
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphUnitaryCover
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
 
 public section
 
@@ -178,7 +180,7 @@ theorem nonempty_ctLinParam_linearEven {m f : ℕ}
   set ιB : StatedSp m K →* q2Block 0 K ({k} : Finset (Fin (m + 1))) :=
     ((ctEmbed 0).comp (spEmbed k.succAbove Fin.succAbove_right_injective)).codRestrict _
       (ctEmbed_spEmbed_mem_q2Block k) with hιB
-  have : Group.IsPerfect (StatedSp m K) := isPerfect_statedSp_of_four_le hq m
+  have : Group.IsPerfect (StatedSp m K) := SymplecticSixCover.isPerfect_statedSp_of_four_le hq m
   have heq : Φ₀.comp ιB = ιD := by
     refine LinearPilot.eq_of_comp_eq_of_ker_le_center (S := StatedSp m K) hρker fun x => ?_
     rw [MonoidHom.comp_apply, hΦ₀, hρN1 x (ιD x) rfl]

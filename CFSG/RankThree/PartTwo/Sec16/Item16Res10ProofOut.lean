@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec16.Item1613ResProofOut
 import CFSG.RankThree.PartTwo.Sec16.Item16Tail13Tools
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.RankThree.PartTwo.Sec16.Item169GeneralDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,7 +49,7 @@ theorem mem_omegaA_of_weaklyClosed {A L : Subgroup G} {c : G} (h : Ctx169 G A c 
       (Subgroup.centralizer_le_normalizer _))
   have huB : u ∈ Subgroup.normalizer (B : Set G) := (Subgroup.mem_inf.mp huU).1
   have huCB : CB.map (MulAut.conj u).toMonoidHom = CB := by
-    rw [hCB, map_conj_centralizer]
+    rw [hCB, burnsideMag568_map_conj_centralizer]
     congr 2
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mp huB
   have hQu : CFSG.ABGLocalTools.IsSylowOf 3 (Q.map (MulAut.conj u).toMonoidHom) CB := by

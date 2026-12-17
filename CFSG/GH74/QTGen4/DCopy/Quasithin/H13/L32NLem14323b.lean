@@ -6,6 +6,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14332a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14332h
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NThm144Big
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneTwelve
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_ctx_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1332 : Stmt13_3_2_F4) (h133
     {V₂ : Subgroup G} {g : G} (hV₂ : IsL32NPlane T V V₂) (hgP : g ∈ p128 T L V)
     (hgN : g ∉ l32nH T V) (D : HatModelU (fsuU T V)) (hd : Module.finrank (ZMod 2) D.V = 4) :
     ∃ a c : G, Ctx G T L V V₂ g a c D := by
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   have hs := h.setting1282One_F4 h13322 hV hV₂
   obtain ⟨hVe, hV8, hLTV, hV1, -⟩ := hV G T L V h.hyp h.fsu
@@ -34,10 +35,10 @@ theorem exists_ctx_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1332 : Stmt13_3_2_F4) (h133
   have hV₂4 : Nat.card V₂ = 4 := hV₂.1.2.1
   have hlt12 : fsuV1 T V < V₂ := lt_of_le_of_ne hV₂.2 fun he => by
     rw [he] at hV1; omega
-  obtain ⟨a, haV₂, ha1⟩ := IsConcreteLE.exists_of_lt hlt12
+  obtain ⟨a, haV₂, ha1⟩ := exists_mem_notMem_of_lt hlt12
   have hlt2 : V₂ < V := lt_of_le_of_ne hV₂.1.1 fun he => by
     rw [he] at hV₂4; omega
-  obtain ⟨c, hcV, hc2⟩ := IsConcreteLE.exists_of_lt hlt2
+  obtain ⟨c, hcV, hc2⟩ := exists_mem_notMem_of_lt hlt2
   have hVU : V ≤ fsuU T V := le_conjClosure V _
   have hVcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (hVe.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
@@ -96,7 +97,7 @@ theorem exists_ctx_F4 [CFSG.GH74.QTGen4.Finite4 G] (h1332 : Stmt13_3_2_F4) (h133
         ∀ γ ∈ D.img (l32nH T V), ∀ v, q (γ v) = q v := by
     intro hZ
     obtain ⟨-, -, -, hq⟩ := h1288 G T L V 3 (fsuV1 T V) V₂ hs D
-    refine hq (L14332.frattiniOf_eq_bot_of_sq (L14332.zU_comm _) fun y hy => ?_)
+    refine hq (L14332.frattiniOf_eq_bot_of_sq (U3.GC137.centerOf_comm_gc _) fun y hy => ?_)
     have hy' : y ∈ centerOf (fsuU T V) := hy
     rw [hZ] at hy'
     exact hVsq y (Subgroup.mem_inf.mp hy').1

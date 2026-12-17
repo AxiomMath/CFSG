@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.W67.Section6.Core65C
 public import CFSG.Walter.W67.Section6.Lemma64
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +31,7 @@ theorem exists_hyp65
     Subgroup.mem_centralizer_iff.mp (hLC hl) e he
   have hNC := Sol.normalizer_eq_centralizer (s := s)
   have hCe : Subgroup.centralizer ({e} : Set G) = Subgroup.normalizer (s.fr.E : Set G) := by
-    rw [hNC, ← hgen, Sec52.centralizer_zpowers_eq]
+    rw [hNC, ← hgen, centralizer_zpowers']
   refine ⟨e, u, ρ, ⟨s.perfect, he7, huo, hρo, hcomm u huL, hcomm ρ hρL, hρN, hρu, ?_, ?_, ?_, ?_,
     hreal, ?_, ?_⟩⟩
   ·

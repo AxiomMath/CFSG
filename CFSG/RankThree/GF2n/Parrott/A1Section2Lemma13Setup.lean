@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Parrott.A1LocalData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -30,30 +32,7 @@ structure Hyp (z s1 s2 : G) : Prop where
   commS : ∀ a ∈ CJ z (s1 * s2⁻¹), ∀ b ∈ ⁅zpowers (s1 * s2⁻¹), J z⁆, a * b = b * a
 
 omit [Finite G] in
-theorem commute_z_of_mem_H {g : G} (hg : g ∈ H z) : g * z = z * g :=
-  (Subgroup.mem_centralizer_iff.mp hg z (Set.mem_singleton z)).symm
-
-omit [Finite G] in
 theorem CJ_le_J (σ : G) : CJ z σ ≤ J z := inf_le_right
-
-omit [Finite G] in
-theorem le_normalizer_of_commute {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    A ≤ Subgroup.normalizer (B : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    rw [h a ha b hb, mul_inv_cancel_right]
-    exact hb
-  · intro hb
-    have hc := h a ha _ hb
-    have hb' : b = a * b * a⁻¹ := by
-      calc b = a⁻¹ * ((a * b * a⁻¹) * a) := by group
-        _ = a⁻¹ * (a * (a * b * a⁻¹)) := by rw [hc]
-        _ = a * b * a⁻¹ := by group
-    rw [hb']
-    exact hb
 
 namespace Hyp
 
@@ -101,7 +80,7 @@ theorem commute_of_mem_zpowers_of_mem_H {g d : G} (hg : g ∈ H z) (hd : d ∈ z
   rcases hy.mem_zpowers_z_iff.mp hd with hd1 | hdz
   · rw [hd1, mul_one, one_mul]
   · rw [hdz]
-    exact commute_z_of_mem_H hg
+    exact H_commute_w hg
 
 theorem zpowers_le_J : zpowers z ≤ J z := Subgroup.zpowers_le.mpr hy.z_mem_J
 
@@ -153,7 +132,7 @@ theorem zpowers_le_Q : zpowers z ≤ hy.Q := le_inf hy.zpowers_le_CJs hy.zpowers
 theorem exists_mul_J0_W {j : G} (hj : j ∈ J z) :
     ∃ a ∈ CJ z s1, ∃ w ∈ ⁅zpowers s1, J z⁆, j = a * w := by
   have hn : ⁅zpowers s1, J z⁆ ≤ Subgroup.normalizer (CJ z s1 : Set G) :=
-    le_normalizer_of_commute fun w hw a ha => (hy.comm1 a ha w hw).symm
+    q_normalizes_of_comm fun w hw a ha => (hy.comm1 a ha w hw).symm
   rw [← hy.sup1, ← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hn] at hj
   obtain ⟨a, ha, w, hw, rfl⟩ := hj
   exact ⟨a, ha, w, hw, rfl⟩
@@ -183,7 +162,7 @@ theorem card_zpowers_z : Nat.card (zpowers z) = 2 := by
 
 theorem card_Q : Nat.card hy.Q = 8 := by
   have hn : CJ z s1 ≤ Subgroup.normalizer (hy.Q : Set G) :=
-    le_normalizer_of_commute hy.commute_J0_Q
+    q_normalizes_of_comm hy.commute_J0_Q
   have h := CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin.card_sup_mul_card_inf hn
   rw [← hy.CJs_eq_sup, hy.J0_inf_Q, hy.card_Cs, hy.card_zpowers_z, hy.card_J0] at h
   omega
@@ -195,14 +174,14 @@ theorem commute_CJs_R : ∀ c ∈ CJ z (s1 * s2⁻¹), ∀ r ∈ hy.R, c * r = r
 theorem exists_mul_of_mem_J {j : G} (hj : j ∈ J z) :
     ∃ c ∈ CJ z (s1 * s2⁻¹), ∃ r ∈ hy.R, j = c * r := by
   have hn : ⁅zpowers (s1 * s2⁻¹), J z⁆ ≤ Subgroup.normalizer (CJ z (s1 * s2⁻¹) : Set G) :=
-    le_normalizer_of_commute fun r hr c hc => (hy.commS c hc r hr).symm
+    q_normalizes_of_comm fun r hr c hc => (hy.commS c hc r hr).symm
   rw [← hy.supS, ← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hn] at hj
   obtain ⟨c, hc, r, hr, rfl⟩ := hj
   exact ⟨c, hc, r, hr, rfl⟩
 
 theorem card_R : Nat.card hy.R = 32 := by
   have hn : CJ z (s1 * s2⁻¹) ≤ Subgroup.normalizer (hy.R : Set G) :=
-    le_normalizer_of_commute hy.commute_CJs_R
+    q_normalizes_of_comm hy.commute_CJs_R
   have h := CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin.card_sup_mul_card_inf hn
   have hsup : CJ z (s1 * s2⁻¹) ⊔ hy.R = J z := hy.supS
   have hinf : CJ z (s1 * s2⁻¹) ⊓ hy.R = zpowers z := hy.infS

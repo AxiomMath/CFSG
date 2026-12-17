@@ -6,14 +6,11 @@ public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixCyclicKerne
 public import CFSG.ClassicalGroups.Symplectic.Model
 public import CFSG.ClassicalGroups.Symplectic.Simple
 public import CFSG.GroupTheory.ExtraspecialCentralizerInnerAut
-public meta import CFSG.Sporadic.Co2Schreier.WitCheck
 public import Certificates.Certificate2058
-public import Certificates.Certificate2049
 public import Certificates.Certificate2051
 public import Certificates.Certificate2057
 public import Certificates.Certificate2060
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
@@ -58,6 +55,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfi
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Data.List.Basic
 
 public noncomputable section
 
@@ -73,12 +71,8 @@ open CFSG.ComponentClassification.CatalogueBAlternatingIsometry (isometryMatrixE
   exists_symplectic_basis isometry_iff_matrix basisMatrixEquiv basisMatrixEquiv_mulVec)
 open scoped Matrix
 
-theorem sixChain_shapeOK :
-    chainShapeOK witRec.wLocal.sixActionChain 63 2 12 [0, 1, 3, 7, 15, 31] = true :=
-  Certificates.certificate2058
-
 theorem sixChain_shape : ChainShape witRec.wLocal.sixActionChain 63 2 12 [0, 1, 3, 7, 15, 31] :=
-  chainShape_of sixChain_shapeOK
+  chainShape_of Certificates.certificate2058
 
 @[expose] def sixChain : RawSchreierDatum 63 :=
   rawOfArrays 63 witRec.wLocal.sixActionChain.origArrs witRec.wLocal.sixActionChain.strongArrs
@@ -233,7 +227,7 @@ theorem sixAction_range :
     congr 1
     exact Subtype.ext hci
   · rintro ⟨i, hi, rfl⟩
-    exact ⟨cGen i, getD_mem (by rw [cTuple_length]; exact hi), rfl⟩
+    exact ⟨cGen i, getD_mem_listT (by rw [cTuple_length]; exact hi), rfl⟩
 
 theorem card_sixAction_range : Nat.card sixAction.range = 1451520 := by
   have himg : toPerm63 '' {g | ∃ i < 2, sixAction (cGen i) = g} = {π | ∃ i < 2, sixPi i = π} := by
@@ -257,25 +251,25 @@ theorem sixNLit_isometry : ∀ i < 2, (sixNLit i)ᵀ * sixGramLit * sixNLit i = 
   decide
 
 theorem sixAction_cGen_mem {i : ℕ} (hi : i < 2) :
-    sixAction (cGen i) ∈ LinearMap.BilinForm.isometryGroup sixForm := by
+    sixAction (cGen i) ∈ LinearMap.isometryGroup sixForm := by
   refine (isometry_iff_matrix sixBasis sixForm _).2 ?_
   rw [CFSG.ComponentClassification.CatalogueBAlternatingIsometry.basisMatrixEquiv_val,
     toMatrix_sixAction_cGen hi, toMatrix_sixForm, sixN_eq, sixGram_eq]
   exact sixNLit_isometry i hi
 
-theorem sixAction_range_le : sixAction.range ≤ LinearMap.BilinForm.isometryGroup sixForm := by
+theorem sixAction_range_le : sixAction.range ≤ LinearMap.isometryGroup sixForm := by
   rw [sixAction_range, Subgroup.closure_le]
   rintro _ ⟨i, hi, rfl⟩
   exact sixAction_cGen_mem hi
 
 theorem card_isometryGroup_sixForm :
-    Nat.card (LinearMap.BilinForm.isometryGroup sixForm) = 1451520 := by
+    Nat.card (LinearMap.isometryGroup sixForm) = 1451520 := by
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_isometryGroup 3 sixForm
     sixForm_isAlt sixForm_nondegenerate (by rw [finrank_V6]), Nat.card_zmod]
   decide
 
-theorem sixAction_range_eq : sixAction.range = LinearMap.BilinForm.isometryGroup sixForm := by
-  have : Finite (LinearMap.BilinForm.isometryGroup sixForm) :=
+theorem sixAction_range_eq : sixAction.range = LinearMap.isometryGroup sixForm := by
+  have : Finite (LinearMap.isometryGroup sixForm) :=
     Nat.finite_of_card_ne_zero (by rw [card_isometryGroup_sixForm]; norm_num)
   exact Subgroup.eq_of_le_of_card_ge sixAction_range_le
     (le_of_eq (by rw [card_isometryGroup_sixForm, card_sixAction_range]))
@@ -309,13 +303,13 @@ theorem card_quotient_CQ : Nat.card (locC ⧸ locQ.subgroupOf locC) = 1451520 :=
   exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 512) (h.symm.trans (by norm_num))
 
 @[expose] def quotCQEquivIsometry :
-    locC ⧸ locQ.subgroupOf locC ≃* LinearMap.BilinForm.isometryGroup sixForm :=
+    locC ⧸ locQ.subgroupOf locC ≃* LinearMap.isometryGroup sixForm :=
   (QuotientGroup.quotientMulEquivOfEq sixAction_ker.symm).trans
     ((QuotientGroup.quotientKerEquivRange sixAction).trans
       (MulEquiv.subgroupCongr sixAction_range_eq))
 
 theorem nonempty_isometry_equiv_statedSp :
-    Nonempty (LinearMap.BilinForm.isometryGroup sixForm ≃* StatedSp 3 (ZMod 2)) := by
+    Nonempty (LinearMap.isometryGroup sixForm ≃* StatedSp 3 (ZMod 2)) := by
   obtain ⟨m, b, hdim, hb⟩ := exists_symplectic_basis sixForm sixForm_isAlt sixForm_nondegenerate
   rw [finrank_V6] at hdim
   have hm : m = 3 := by omega
@@ -328,15 +322,9 @@ theorem nonempty_quotCQ_equiv_statedSp :
   obtain ⟨e⟩ := nonempty_isometry_equiv_statedSp
   exact ⟨quotCQEquivIsometry.trans e⟩
 
-theorem isSimpleGroup_statedSp_three_two : IsSimpleGroup (StatedSp 3 (ZMod 2)) := by
-  have : IsSimpleGroup (StatedProj (StatedSp 3 (ZMod 2))) :=
-    CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp (ZMod 2) 3 (by norm_num)
-      (Or.inr (Or.inr ⟨Nat.card_zmod 2, le_rfl⟩))
-  exact CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.projEquiv.isSimpleGroup
-
 theorem isSimpleGroup_quotCQ : IsSimpleGroup (locC ⧸ locQ.subgroupOf locC) := by
   obtain ⟨e⟩ := nonempty_quotCQ_equiv_statedSp
-  have := isSimpleGroup_statedSp_three_two
+  have := LocalAnalysis.GLTheoremA.CatB.U4Sp8.isSimpleGroup_sp_three
   exact e.isSimpleGroup
 
 theorem not_isMulCommutative_quotCQ : ¬ IsMulCommutative (locC ⧸ locQ.subgroupOf locC) := by
@@ -359,7 +347,7 @@ theorem CTUC_Co2_first_centralizer_symplectic_quotient :
     (∀ c : locC, V6.map (linC c : Co2V →ₗ[ZMod 2] Co2V) = V6) ∧
     LinearMap.BilinForm.toMatrix sixBasis sixForm = sixGram ∧ sixGramᵀ = sixGram ∧
     (∀ k, sixGram k k = 0) ∧ sixGram.det ≠ 0 ∧ sixForm.IsAlt ∧ sixForm.Nondegenerate ∧
-    sixAction.range = LinearMap.BilinForm.isometryGroup sixForm ∧
+    sixAction.range = LinearMap.isometryGroup sixForm ∧
     sixAction.ker = locQ.subgroupOf locC ∧
     Nonempty (locC ⧸ locQ.subgroupOf locC ≃* StatedSp 3 (ZMod 2)) ∧
     Nonempty (locC ⧸ locQ.subgroupOf locC ≃* StatedProj (StatedSp 3 (ZMod 2))) ∧
@@ -380,3 +368,22 @@ theorem CTUC_Co2_first_centralizer_symplectic_quotient :
     exact sixGramLit_diag k
 
 end CFSG.Sporadic.Co2Schreier
+
+end
+
+namespace CFSG.Sporadic.Co2I301
+open CFSG.Sporadic.Co2Cert
+open CFSG.Sporadic.Co2Schreier
+
+public theorem toPerm63_sixAction_mem
+    (c : locC) :
+    toPerm63 (sixAction c) ∈ Subgroup.closure {π | ∃ i < 2, sixPi i = π} := by
+  have h : sixAction c ∈ sixAction.range := ⟨c, rfl⟩
+  rw [sixAction_range] at h
+  have h2 := Subgroup.mem_map_of_mem toPerm63 h
+  rw [MonoidHom.map_closure] at h2
+  refine Subgroup.closure_mono ?_ h2
+  rintro _ ⟨_, ⟨i, hi, rfl⟩, rfl⟩
+  exact ⟨i, hi, (toPerm63_sixAction_cGen hi).symm⟩
+
+end CFSG.Sporadic.Co2I301

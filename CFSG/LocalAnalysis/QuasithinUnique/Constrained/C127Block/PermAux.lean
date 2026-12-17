@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -46,38 +47,6 @@ namespace CFSG.QuasithinUnique
 namespace L246C127
 
 namespace C127Block
-
-private theorem perm_inv_apply_self {α : Type*} (f : Equiv.Perm α) (x : α) : f⁻¹ (f x) = x :=
-  Equiv.symm_apply_apply f x
-
-private theorem perm_apply_inv_self {α : Type*} (f : Equiv.Perm α) (x : α) : f (f⁻¹ x) = x :=
-  Equiv.apply_symm_apply f x
-
-theorem perm_commutes_all_eq_one {n : ℕ} (hn : 3 ≤ n) (g : Equiv.Perm (Fin n))
-    (hg : ∀ σ : Equiv.Perm (Fin n), g * σ = σ * g) : g = 1 := by
-  have hconj : ∀ p q : Fin n, Equiv.swap (g p) (g q) = Equiv.swap p q := by
-    intro p q
-    rw [Equiv.swap_apply_apply, hg (Equiv.swap p q), mul_inv_cancel_right]
-  have hfix : ∀ i : Fin n, g i = i := by
-    intro i
-    obtain ⟨j, hj, k, hk, hjk⟩ := Finset.one_lt_card.1 (show 1 < (Finset.univ.erase i).card by
-      rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
-      omega)
-    have hji : j ≠ i := Finset.ne_of_mem_erase hj
-    have hki : k ≠ i := Finset.ne_of_mem_erase hk
-    have h1 := hconj i j
-    have h2 := hconj i k
-    by_contra hx
-    by_cases hgj : g i = j
-    · rw [hgj] at h2
-      have h3 := congrArg (fun p : Equiv.Perm (Fin n) => p j) h2
-      simp only [Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne hji hjk] at h3
-      exact hki (g.injective (h3.trans hgj.symm))
-    · have h3 := congrArg (fun p : Equiv.Perm (Fin n) => p (g i)) h1
-      simp only [Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne hx hgj] at h3
-      exact hji (g.injective h3)
-  refine Equiv.ext fun i => ?_
-  simpa using hfix i
 
 theorem perm_map_stab_inner {n : ℕ} (_hn : 3 ≤ n) (a : Fin n)
     (φ : Equiv.Perm (Fin n) → Equiv.Perm (Fin n))
@@ -99,7 +68,7 @@ theorem perm_map_stab_inner {n : ℕ} (_hn : 3 ≤ n) (a : Fin n)
     intro p q hpq
     rw [hF, hF] at hpq
     have hσ : φ ((Equiv.swap a q)⁻¹ * Equiv.swap a p) a = a := by
-      rw [hmul, hinv, Equiv.Perm.mul_apply, hpq, perm_inv_apply_self]
+      rw [hmul, hinv, Equiv.Perm.mul_apply, hpq, pinv_apply_self]
     have h2 : ((Equiv.swap a q)⁻¹ * Equiv.swap a p) a = a := (h0 _).mp hσ
     rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left] at h2
     have h3 : Equiv.swap a q ((Equiv.swap a q)⁻¹ p) = p := perm_apply_inv_self _ _
@@ -114,7 +83,7 @@ theorem perm_map_stab_inner {n : ℕ} (_hn : 3 ≤ n) (a : Fin n)
       rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, Equiv.swap_apply_left]
       calc (Equiv.swap a (σ p))⁻¹ (σ p) = (Equiv.swap a (σ p))⁻¹ (Equiv.swap a (σ p) a) := by
             rw [hs]
-        _ = a := perm_inv_apply_self _ _
+        _ = a := pinv_apply_self _ _
     have hτa : φ ((Equiv.swap a (σ p))⁻¹ * (σ * Equiv.swap a p)) a = a := (h0 _).mpr hτ
     rw [hmul, hinv, Equiv.Perm.mul_apply] at hτa
     calc φ σ (φ (Equiv.swap a p) a) = φ (σ * Equiv.swap a p) a := by
@@ -126,7 +95,7 @@ theorem perm_map_stab_inner {n : ℕ} (_hn : 3 ≤ n) (a : Fin n)
   refine Equiv.ext fun x => ?_
   obtain ⟨p, rfl⟩ := hbij.2 x
   have hinvF : (Equiv.ofBijective F hbij)⁻¹ (F p) = p :=
-    perm_inv_apply_self (Equiv.ofBijective F hbij) p
+    pinv_apply_self (Equiv.ofBijective F hbij) p
   rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hinvF]
   exact hkey σ p
 

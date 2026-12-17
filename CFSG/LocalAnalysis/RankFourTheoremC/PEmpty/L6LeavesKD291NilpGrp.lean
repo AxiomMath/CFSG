@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.S9.Planes.Basic
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.GroupTheory.FrobeniusNormalComplement
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.CoprimeOmega
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.HardMathSupport.Timmesfeld.ComponentBalance.CoprimeOmega
 
 public section
 
@@ -13,54 +15,7 @@ open CFSG.Open Subgroup
 
 section NPC
 
-theorem hasNormalPComplement_of_fix_omega {K : Type*} [Group K] [Finite K] {p : ℕ}
-    [hp : Fact p.Prime] (hodd : p ≠ 2)
-    (hfix : ∀ Q : Subgroup K, IsPGroup p Q → ∀ n ∈ normalizer (Q : Set K), ∀ x ∈ Q, x ^ p = 1 →
-      n * x * n⁻¹ = x) : CFSG.HasNormalPComplement p K := by
-  rw [CFSG.GroupTheory.hasNormalPComplement_iff_isPGroup_automizer]
-  intro Q hQ
-  apply CFSG.SectionRank.Ccomm.isPGroup_of_coprime_eq_one
-  intro a ha
-  obtain ⟨n, rfl⟩ := QuotientGroup.mk_surjective a
-  set C : Subgroup (Subgroup.normalizer (Q : Set K)) :=
-    (Subgroup.centralizer (Q : Set K)).subgroupOf (Subgroup.normalizer (Q : Set K)) with hC
-  have hker : (Q.normalizerMonoidHom).ker = C := Subgroup.normalizerMonoidHom_ker Q
-  have : C.Normal := by rw [← hker]; infer_instance
-  let ψ : (Subgroup.normalizer (Q : Set K)) ⧸ C →* MulAut Q :=
-    QuotientGroup.lift C Q.normalizerMonoidHom (by rw [← hker])
-  have hψ : Function.Injective ψ := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    obtain ⟨m, rfl⟩ := QuotientGroup.mk_surjective x
-    have h1 : Q.normalizerMonoidHom m = 1 := hx
-    rw [QuotientGroup.eq_one_iff, ← hker]
-    exact h1
-  have hψn : ψ (QuotientGroup.mk n) = Q.normalizerMonoidHom n := rfl
-  have hcop : (orderOf (Q.normalizerMonoidHom n)).Coprime p := by
-    rw [← hψn, orderOf_injective ψ hψ]
-    exact ha
-  have hα : Q.normalizerMonoidHom n = 1 := by
-    refine CFSG.HardMathSupport.Timmesfeld.ComponentBalance.mulAut_eq_one_of_coprime_of_fix_omega
-      hodd hQ hcop ?_
-    intro x hx
-    apply Subtype.ext
-    rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
-    exact hfix Q hQ n n.2 x x.2 (by rw [← Subgroup.coe_pow, hx, Subgroup.coe_one])
-  rw [QuotientGroup.eq_one_iff]
-  have hnC : n ∈ C := by rw [← hker]; exact hα
-  exact hnC
-
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-
-theorem mem_normalizer_of_conj_mem {Q : Subgroup G} {g : G}
-    (hg : ∀ q ∈ Q, g * q * g⁻¹ ∈ Q) : g ∈ normalizer (Q : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨q, hq, rfl⟩
-    exact hg q hq
-  · rw [Nat.card_congr (Subgroup.equivMapOfInjective Q (MulAut.conj g).toMonoidHom
-      (MulAut.conj g).injective).toEquiv]
-    exact le_rfl
 
 theorem le_normalizer_and_mem_of_elemAbelian {Q : Subgroup G} (hQ : IsElemAbelian p Q)
     (hmax : ∀ g : G, g ^ p = 1 → (∀ q ∈ Q, q * g = g * q) → g ∈ Q)
@@ -86,7 +41,7 @@ theorem le_normalizer_and_mem_of_elemAbelian {Q : Subgroup G} (hQ : IsElemAbelia
       Set ↥(P : Subgroup G)) = R.subgroupOf P := by
     refine le_antisymm (fun n hn => ?_) Subgroup.le_normalizer
     rw [Subgroup.mem_subgroupOf]
-    refine Subgroup.mem_inf.2 ⟨n.2, mem_normalizer_of_conj_mem fun q hq => ?_⟩
+    refine Subgroup.mem_inf.2 ⟨n.2, mem_normalizer_of_forall fun q hq => ?_⟩
     have hqR : (⟨q, hQP hq⟩ : ↥(P : Subgroup G)) ∈ R.subgroupOf P :=
       Subgroup.mem_subgroupOf.2 (hQR hq)
     have h1 := (Subgroup.mem_normalizer_iff.1 hn ⟨q, hQP hq⟩).1 hqR
@@ -116,7 +71,7 @@ theorem hasNormalPComplement_of_elemAbelian (hodd : p ≠ 2) {Q : Subgroup G}
       _ = q * r := by rw [h1]
   have hNPQ : ∀ m ∈ normalizer ((P : Subgroup G) : Set G), ∀ q ∈ Q, m * q * m⁻¹ = q := by
     intro m hm q hq
-    refine hN m (mem_normalizer_of_conj_mem fun q' hq' => ?_) q hq
+    refine hN m (mem_normalizer_of_forall fun q' hq' => ?_) q hq
     exact hPQ _ ((Subgroup.mem_normalizer_iff.1 hm q').1 (hQP hq')) (hcube m q' (hQ.2 q' hq'))
   apply hasNormalPComplement_of_fix_omega hodd
   intro H hH n hn x hx hx3
@@ -149,15 +104,6 @@ section Pair
 
 variable {X : Type} [Group X] [Finite X] {p : ℕ} [hp : Fact p.Prime]
 
-omit [Finite X] hp in
-theorem isElemAbelian_zpowers {c : X} (hc : c ^ p = 1) : IsElemAbelian p (zpowers c) := by
-  rw [Subgroup.zpowers_eq_closure]
-  refine IsElemAbelian.closure_of_commute (fun u hu w hw => ?_) (fun u hu => ?_)
-  · rw [Set.mem_singleton_iff] at hu hw
-    rw [hu, hw]
-  · rw [Set.mem_singleton_iff] at hu
-    rw [hu, hc]
-
 theorem hasNormalPComplement_of_pair (hodd : p ≠ 2) {x v : X}
     (hrank : CFSG.Open.pRank p (centralizer ({x} : Set X)) ≤ 2) (hx : x ^ p = 1)
     (hv : v ^ p = 1) (hv1 : v ≠ 1) (hvx : v * x = x * v) (hxv : x ∉ zpowers v)
@@ -172,7 +118,7 @@ theorem hasNormalPComplement_of_pair (hodd : p ≠ 2) {x v : X}
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact ((Commute.zpow_left hvx i).zpow_right j).eq
   have hQ : IsElemAbelian p Q :=
-    (isElemAbelian_zpowers hv).sup_of_commute (isElemAbelian_zpowers hx) hcomm
+    (GLTheoremA.idiag_elemAbelian_zpowers hv).sup_of_commute (GLTheoremA.idiag_elemAbelian_zpowers hx) hcomm
   have hQp2 : Nat.card Q = p ^ 2 := by
     rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers hp.out (zpowers v) hx hxv
       (fun a ha => hcomm a ha x (Subgroup.mem_zpowers x)), Nat.card_zpowers,
@@ -189,7 +135,7 @@ theorem hasNormalPComplement_of_pair (hodd : p ≠ 2) {x v : X}
     have hcg : ∀ q ∈ Q, q * (g : X) = (g : X) * q := fun q hq =>
       congrArg Subtype.val (hgQ ⟨q, hQC hq⟩ (Subgroup.mem_subgroupOf.2 hq))
     have hW : IsElemAbelian p (Q ⊔ zpowers (g : X)) :=
-      hQ.sup_of_commute (isElemAbelian_zpowers hgp')
+      hQ.sup_of_commute (GLTheoremA.idiag_elemAbelian_zpowers hgp')
         (fun a ha b hb => by
           obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
           exact (Commute.zpow_right (hcg a ha) k).eq)
@@ -202,7 +148,7 @@ theorem hasNormalPComplement_of_pair (hodd : p ≠ 2) {x v : X}
   ·
     intro g hg q hq
     have hgX : (g : X) ∈ normalizer (Q : Set X) := by
-      refine mem_normalizer_of_conj_mem fun q' hq' => ?_
+      refine mem_normalizer_of_forall fun q' hq' => ?_
       have h1 := (Subgroup.mem_normalizer_iff.1 hg ⟨q', hQC hq'⟩).1
         (Subgroup.mem_subgroupOf.2 hq')
       exact Subgroup.mem_subgroupOf.1 h1

@@ -11,6 +11,11 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.PartTwo.Source.OrderThreeMinimalTwoGroup
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.KFacts.K412Alternating
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,23 +28,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 namespace Res10A7
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem not_three_dvd_of_isPGroup_two {X : Subgroup G} (hX : IsPGroup 2 X) :
-    ¬ 3 ∣ Nat.card X := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hX
-  rw [hk]
-  intro h3
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).mp
-    (Nat.prime_three.dvd_of_dvd_pow h3)
-  omega
-
-omit [Finite G] in
-theorem eq_one_of_pow_three_of_pow_two {H : Type*} [Group H] {x : H} (h3 : x ^ 3 = 1) {k : ℕ}
-    (h2 : x ^ 2 ^ k = 1) : x = 1 := by
-  have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
-  have hd := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) (orderOf_dvd_of_pow_eq_one h2)
-  rw [hcop.gcd_eq_one, Nat.dvd_one, orderOf_eq_one_iff] at hd
-  exact hd
 
 theorem le_sup_pCoreOf_of_card_le {M Z : Subgroup G} (hMZ : M ≤ Z)
     (hcard : Nat.card (↥Z ⧸ CFSG.pCore 2 ↥Z) ≤ Nat.card (↥M ⧸ aschbacherSolvableCore 3 ↥M)) :
@@ -61,7 +49,7 @@ theorem le_sup_pCoreOf_of_card_le {M Z : Subgroup G} (hMZ : M ≤ Z)
     have : Group.IsSolvable f.ker := by
       have := hk2.isNilpotent
       infer_instance
-    exact hmax f.ker f.normal_ker this (not_three_dvd_of_isPGroup_two (hk2.map M.subtype) ∘
+    exact hmax f.ker f.normal_ker this (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two (hk2.map M.subtype) ∘
       fun h => by rwa [Subgroup.card_map_of_injective M.subtype_injective])
   have h1 : Nat.card ↥M = Nat.card f.range * Nat.card f.ker := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
@@ -103,7 +91,7 @@ theorem le_centralizer_of_le_normalizer {Q : Subgroup G} {c : G} (hQ2 : IsPGroup
   have h4 : (q * c * q⁻¹ * c⁻¹) ^ 3 = 1 := by
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp h1
     rw [← hn, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hc3, one_zpow]
-  have h5 := Source.eq_one_of_pow_three_eq_one hQ2 h2 h4
+  have h5 := S4Free.eq_one_of_pow_three hQ2 h2 h4
   have h6 : q * c * q⁻¹ = c := by
     have e : q * c * q⁻¹ = (q * c * q⁻¹ * c⁻¹) * c := by group
     rw [e, h5, one_mul]
@@ -165,12 +153,12 @@ theorem exists_mem_scriptY0Star_of_le_centralizer {A : Subgroup G} {c : G} {L : 
   have hD := h.toSec13Data
   set Y' := L ⊔ V with hY'def
   have hVL : V ≤ Subgroup.normalizer (L : Set G) :=
-    (hVc.trans (centralizer_singleton_le_normalizer_zpowers c)).trans
+    (hVc.trans (ggCentralizer_le_normalizer_zpowers c)).trans
       (normalizer_zpowers_le_normalizer_L h
         (three_dvd_card_of_mem_lA h h.zpowers_mem_omegaA h.mem_lA))
   have hVQ : V ∈ scriptQ A (lB A) :=
     Sec17.Proof176.mem_scriptQ_of_le_centralizer h142 h.zpowers_mem_omegaA
-      (not_three_dvd_of_isPGroup_two hV2) hAV hVc
+      (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hV2) hAV hVc
   have hY'V : Y' ≤ Subgroup.normalizer (V : Set G) := sup_le hLV Subgroup.le_normalizer
   have hVO : V ≤ CFSG.Open.pCoreOf 2 Y' :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 le_sup_right hY'V hV2
@@ -180,9 +168,9 @@ theorem exists_mem_scriptY0Star_of_le_centralizer {A : Subgroup G} {c : G} {L : 
       (delta_le _)
   have hY'c : Y' ≤ Subgroup.centralizer ({c} : Set G) := sup_le hD.le_centralizer hVc
   have hY'top : Y' ≠ ⊤ := fun htop =>
-    Sec6.centralizer_ne_top_of_ne_one h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hY'c))
+    Sec17.Proof1711.centralizer_ne_top h.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hY'c))
   have hY'3 : Y' ∈ scriptY3 A (lB A) :=
-    ⟨⟨⟨hY'top, Sec14.le_normalizer_sup hD.le_normalizer hAV⟩, hO2⟩, hY'Δ⟩
+    ⟨⟨⟨hY'top, Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hD.le_normalizer hAV⟩, hO2⟩, hY'Δ⟩
   have hres : oPrimeResidualOf 3 Y' = L :=
     ((oPrimeResidualOf_eq_of_le le_sup_left fun x hx k hk =>
       mem_of_pow_three_of_mem_sup hVL hV2 hx hk).symm.trans hL4.2.1.symm)
@@ -249,9 +237,9 @@ theorem step163A7PassX_of_res10
       have hxL : x ∈ L := (Subgroup.zpowers_le.mpr he.2) hx
       rw [commutatorElement_def]
       exact L.mul_mem ((Subgroup.mem_normalizer_iff.mp (hQN hq) x).mp hxL) (L.inv_mem hxL)
-    have hAT : A ≤ Subgroup.normalizer (T : Set G) := Sec14.le_normalizer_commutator hAQ hAe
+    have hAT : A ≤ Subgroup.normalizer (T : Set G) := le_normalizer_commutator_of hAQ hAe
     refine ⟨1, one_mem _, ?_⟩
-    rw [Late.map_conj_one]
+    rw [LieType.Steinberg.map_conj_one]
     refine ⟨T, ⟨⟨mem_scriptQ_of_le hQQ hTQ hAT, le_inf ((hTQ.trans hQY).trans
       Subgroup.le_normalizer) ((hTL.trans hLYw).trans Subgroup.le_normalizer)⟩,
       (isPiSubgroup_piOf_iff Nat.prime_two T).mpr (hQ2.to_le hTQ)⟩, hne⟩
@@ -303,7 +291,7 @@ theorem step163A7PassX_of_res10
     have hVc : V ≤ Subgroup.centralizer ({c} : Set G) :=
       sup_le hQc ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hD.le_centralizer)
     have hAV : A ≤ Subgroup.normalizer (V : Set G) :=
-      Sec14.le_normalizer_sup hAQ (hD.le_normalizer.trans hNOL)
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAQ (hD.le_normalizer.trans hNOL)
     have hLV : L ≤ Subgroup.normalizer (V : Set G) := by
       intro l hl
       refine Subgroup.mem_normalizer_fintype fun v hv => ?_
@@ -323,10 +311,10 @@ theorem step163A7PassX_of_res10
       (hQY.trans Subgroup.le_normalizer) (le_sup_left.trans hVK)⟩, hQpi⟩, hQ1⟩
     have hxC : x ∈ Subgroup.centralizer (A : Set G) := pPrimeCoreOf_le 3 _ hx
     have hxL : x ∈ Subgroup.normalizer (L : Set G) :=
-      hHL (centralizer_singleton_le_normalizer_zpowers c
+      hHL (ggCentralizer_le_normalizer_zpowers c
         (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hcA) hxC))
     have hLY : L ≤ Y := by
-      rw [hYK, ← Late.map_conj_eq_of_mem_normalizer hxL]
+      rw [hYK, ← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hxL]
       exact Subgroup.map_mono hLK
     have hYcov : Y ≤ L ⊔ CFSG.Open.pCoreOf 2 Y :=
       le_sup_pCoreOf_of_card_le hLY (by rw [h2520Y, h2520L])

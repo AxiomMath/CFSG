@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.KFactLinThreeOut
 import CFSG.LocalAnalysis.AGLEmbeddingD2.KFactUnitaryThreeSylow
 import CFSG.LocalAnalysis.AGLEmbeddingD2.L2Data
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoBorel
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -271,7 +272,7 @@ theorem isSolvable_of_u3 [Fact p.Prime] (hKU6 : KFactUnitaryBorelMaximal)
   have hX₀R : X₀ ≤ Subgroup.normalizer ((R : Subgroup X) : Set X) :=
     (h.normalizer_eq_of_u3 hKU6 hd hn e).ge
   have hinj : Function.Injective (MulAut.conjNormal (H := K) : X →* MulAut K) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal_eq_centralizer, h.centralizer_eq_bot]
+    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal, h.centralizer_eq_bot]
   have hA : ∀ α ∈ X₀.map (MulAut.conjNormal (H := K) : X →* MulAut K),
       (R.subtype hRK : Subgroup K).map (α : K ≃* K).toMonoidHom = R.subtype hRK := by
     rintro _ ⟨y, hy, rfl⟩

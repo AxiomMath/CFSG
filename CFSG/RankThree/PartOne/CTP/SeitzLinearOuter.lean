@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KC.LinearNoninnerPlaneInner
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherLinearAutNormal
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCentralizer
 public import CFSG.RankThree.PartOne.CTP.SeitzThree
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

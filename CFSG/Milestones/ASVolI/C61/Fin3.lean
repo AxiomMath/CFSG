@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.C61.Fin2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -48,13 +49,13 @@ theorem burnsideC56_fin_hyps (hι : Function.Injective ι) (hκ : Function.Injec
     · exact Or.inl ⟨n, hn, (burnsideC56_finH_quotHas_L hι _).mp hq⟩
     · exact Or.inr (Or.inl ((burnsideC56_finH_quotHas_H hι _).mp hq))
     · exact Or.inr (Or.inr ((burnsideC56_finH_quotHas_H hι _).mp hq))
-  · rw [burnsideC56_tr_isPGroup hκ, ← burnsideC56_tr_isPGroup hsΛ, burnsideC56_fin_top]
+  · rw [burnsideC56_tr_isPGroup hκ, ← burnsideC56_tr_isPGroup hsΛ, map_top_subtype]
     exact hΛ2
   · rw [hC', burnsideC56_tr_isSylowTwoOf hι, ← burnsideC56_tr_isSylowTwoOf hsH, hCH,
-      burnsideC56_fin_top]
+      map_top_subtype]
     exact hsyl
   · rw [hC', hCHL, Subgroup.map_lt_map_iff_of_injective hκ,
-      ← Subgroup.map_lt_map_iff_of_injective hsΛ, hCL, burnsideC56_fin_top]
+      ← Subgroup.map_lt_map_iff_of_injective hsΛ, hCL, map_top_subtype]
     exact hlt
   · intro T₀' hne hle hHN
     rw [hC'] at hle ⊢
@@ -73,12 +74,12 @@ theorem burnsideC56_fin_hyps (hι : Function.Injective ι) (hκ : Function.Injec
       rw [← hY] at hHN
       have h1 : ((⊤ : Subgroup ↥H) ⊓ Subgroup.normalizer (Y : Set ↥H)).map ι =
           (⊤ : Subgroup ↥H).map ι := by
-        rw [burnsideC56_tr_normalizer hι]
+        rw [burnsideA315y_map_inf_normalizer hι]
         exact inf_eq_left.mpr hHN
       have h2 : (⊤ : Subgroup ↥H) ⊓ Subgroup.normalizer (Y : Set ↥H) = ⊤ :=
         Subgroup.map_injective hι h1
       have h3 := congrArg (Subgroup.map H.subtype) h2
-      rw [burnsideC56_tr_normalizer hsH, burnsideC56_fin_top] at h3
+      rw [burnsideA315y_map_inf_normalizer hsH, map_top_subtype] at h3
       exact inf_eq_left.mp h3
     have h4 := hiv T₀ hT₀ne hT₀C hHT₀
     set Z := T₀.subgroupOf Λ with hZdef
@@ -88,10 +89,10 @@ theorem burnsideC56_fin_hyps (hι : Function.Injective ι) (hκ : Function.Injec
       rw [← hY, ← hYT, burnsideC56_fin_agree hag hT₀C]
     have h5 : ((⊤ : Subgroup ↥Λ) ⊓ Subgroup.normalizer (Z : Set ↥Λ)).map Λ.subtype =
         Λ ⊓ Subgroup.normalizer (T₀ : Set G) := by
-      rw [burnsideC56_tr_normalizer hsΛ, burnsideC56_fin_top, hZ]
+      rw [burnsideA315y_map_inf_normalizer hsΛ, map_top_subtype, hZ]
     rw [h4, ← hCL] at h5
     have h6 : (⊤ : Subgroup ↥Λ) ⊓ Subgroup.normalizer (Z : Set ↥Λ) = CL :=
       Subgroup.map_injective hsΛ h5
-    rw [← hZ', ← burnsideC56_tr_normalizer hκ, h6, hCHL]
+    rw [← hZ', ← burnsideA315y_map_inf_normalizer hκ, h6, hCHL]
 
 end CFSG.ASVolI

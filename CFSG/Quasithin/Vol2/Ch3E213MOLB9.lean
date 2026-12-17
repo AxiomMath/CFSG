@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch3E213MOLB3
 public import CFSG.Quasithin.Vol2.Ch3E213MOLB7
 public import CFSG.Quasithin.Vol2.Ch3E213MOLB8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -10,15 +12,6 @@ namespace CFSG.Quasithin.Ch3E213M.OLB
 
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Disconnected.AschTight.S19K
 open scoped MatrixGroups
-
-theorem card_le_two_of_forall {X : Type} [Group X] {V : Subgroup X} {a : X}
-    (h : ∀ v ∈ V, v = 1 ∨ v = a) : Nat.card V ≤ 2 := by
-  have hsub : (V : Set X) ⊆ {1, a} := fun v hv => by
-    rcases h v hv with h | h <;> simp [h]
-  calc Nat.card V = (V : Set X).ncard := Nat.card_coe_set_eq _
-    _ ≤ ({1, a} : Set X).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-    _ ≤ ({a} : Set X).ncard + 1 := Set.ncard_insert_le _ _
-    _ = 2 := by rw [Set.ncard_singleton]
 
 theorem commute_of_comm_mem {X : Type} [Group X] {t h z : X} (hz1 : z ≠ 1) (hz2 : z * z = 1)
     (hzh : z * h = h * z) (hh3 : h * h * h = 1)
@@ -93,7 +86,7 @@ theorem trivial_of_quadratic {X : Type} [Group X] {K : Subgroup X} [K.Normal]
   obtain ⟨t, htV, htK⟩ : ∃ t ∈ V, t ∉ K := by
     by_contra hcon
     push Not at hcon
-    have := card_le_two_of_forall (fun v hv => hVK v hv (hcon v hv))
+    have := y_card_le_two (fun v hv => hVK v hv (hcon v hv))
     omega
   have ht2 := hV2 t htV
   have hzV : z ∈ V := by
@@ -101,7 +94,7 @@ theorem trivial_of_quadratic {X : Type} [Group X] {K : Subgroup X} [K.Normal]
     obtain ⟨v, hvV, hv1, hvt⟩ : ∃ v ∈ V, v ≠ 1 ∧ v ≠ t := by
       by_contra hcon
       push Not at hcon
-      have := card_le_two_of_forall (a := t) (fun v hv => by
+      have := y_card_le_two (a := t) (fun v hv => by
         by_cases h1 : v = 1
         · exact Or.inl h1
         · exact Or.inr (hcon v hv h1))
@@ -204,13 +197,13 @@ theorem trivial_of_quadratic {X : Type} [Group X] {K : Subgroup X} [K.Normal]
     simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one, cA₁]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-    linear_combination three_eq_zero_gf3
+    linear_combination three_eq_zero_three
   have hA₂3 : A₂ * A₂ * A₂ = 1 := by
     apply Subtype.ext
     simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one, cA₂]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-    linear_combination three_eq_zero_gf3
+    linear_combination three_eq_zero_three
   exact false_of_fix ι hC htK ht2 htz cA₁ cA₂ (hyA _ hA₁3) (hyA _ hA₂3)
 
 end CFSG.Quasithin.Ch3E213M.OLB

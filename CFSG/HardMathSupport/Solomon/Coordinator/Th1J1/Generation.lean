@@ -7,6 +7,9 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -64,21 +67,6 @@ private theorem DA_le {X N A : Subgroup Q} (hAX : A ≤ Subgroup.normalizer (X :
   · rw [Subgroup.commutator_le]
     intro q hq a ha
     exact hN E hE hcard q hq a ha
-
-omit [Finite Q] in
-private theorem map_conj_eq_of_mem_centralizer {A : Subgroup Q} {g : Q}
-    (hg : g ∈ Subgroup.centralizer (A : Set Q)) : A.map (MulAut.conj g).toMonoidHom = A := by
-  ext y
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have h := Subgroup.mem_centralizer_iff.1 hg a ha
-    have : g * a * g⁻¹ = a := by rw [← h]; group
-    simpa [MulAut.conj_apply, this] using ha
-  · intro hy
-    refine ⟨y, hy, ?_⟩
-    have h := Subgroup.mem_centralizer_iff.1 hg y hy
-    show g * y * g⁻¹ = y
-    rw [← h]; group
 
 omit [Finite Q] in
 private theorem conj_mem_inf_centralizer {X E : Subgroup Q} {t q : Q}
@@ -210,16 +198,6 @@ private theorem inv_mul_conj_mem_DA {X A : Subgroup Q} (hA : IsElemAbelian 2 A)
   exact mul_mem (inv_mem hd) (conj_mem_DA (hAX ha) haC hd)
 
 omit [Finite Q] in
-private theorem le_normalizer_of_forall {S H : Subgroup Q} (h : ∀ g ∈ S, ∀ d ∈ H, g * d * g⁻¹ ∈ H) :
-    S ≤ Subgroup.normalizer (H : Set Q) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro d
-  refine ⟨h g hg d, fun hd => ?_⟩
-  have := h g⁻¹ (inv_mem hg) _ hd
-  simpa [mul_assoc] using this
-
-omit [Finite Q] in
 private theorem conj_mem_iSup {𝒜 : Set (Subgroup Q)} {F : Subgroup Q → Subgroup Q} {g : Q}
     (h : ∀ A ∈ 𝒜, ∀ d ∈ F A, g * d * g⁻¹ ∈ ⨆ A ∈ 𝒜, F A) :
     ∀ d ∈ ⨆ A ∈ 𝒜, F A, g * d * g⁻¹ ∈ ⨆ A ∈ 𝒜, F A := by
@@ -247,7 +225,7 @@ theorem mem_centralizer_mul_of_commutators {X N : Subgroup Q} {𝒜 : Set (Subgr
     intro t ht
     refine conj_mem_iSup (fun A hA d hd => ?_)
     exact hDA _ (h𝒜conj t ht A hA) (map_conj_DA_le (hTX ht) ⟨d, hd, rfl⟩)
-  have hTDn : T ≤ Subgroup.normalizer (D : Set Q) := le_normalizer_of_forall hTD
+  have hTDn : T ≤ Subgroup.normalizer (D : Set Q) := le_normalizer_of_conj hTD
   let S : Subgroup Q :=
     { carrier := {t | t ∈ Subgroup.normalizer (X : Set Q) ∧
         t ∈ Subgroup.normalizer (D : Set Q) ∧ ∀ x ∈ X, x⁻¹ * (t * x * t⁻¹) ∈ D}

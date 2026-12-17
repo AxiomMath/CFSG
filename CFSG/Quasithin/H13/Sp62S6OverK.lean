@@ -2,14 +2,13 @@ module
 
 public import CFSG.Quasithin.H13.Sp62S6Over
 public import CFSG.Permutation.FinPackPow
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.Quasithin.H13.A6K
 
 open Equiv CFSG.Permutation.FinPack CFSG.Quasithin.H13.A6
-
-theorem h16 : 6 ≤ 16 := by norm_num
 
 @[expose] noncomputable def p1K (c : ℕ) : Bool :=
   Nat.beq (Nat.div (rd c 4) 2) 2 && Nat.beq (Nat.div (rd c 5) 2) 2
@@ -20,8 +19,8 @@ theorem h16 : 6 ≤ 16 := by norm_num
       Nat.beq (Nat.div (rd c 4) 2) (Nat.div (rd c 5) 2))
 
 theorem p1K_iff (σ : Perm (Fin 6)) : p1K (enc σ) = true ↔ InP1 σ := by
-  have e4 : rd (enc σ) 4 = σ 4 := rd_enc h16 σ 4
-  have e5 : rd (enc σ) 5 = σ 5 := rd_enc h16 σ 5
+  have e4 : rd (enc σ) 4 = σ 4 := rd_enc six_le σ 4
+  have e5 : rd (enc σ) 5 = σ 5 := rd_enc six_le σ 5
   rw [p1K, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq, e4, e5]
   exact Iff.rfl
 
@@ -37,12 +36,12 @@ theorem blocks_iff (f : Fin 6 → ℕ) :
 
 theorem p2K_iff (σ : Perm (Fin 6)) : p2K (enc σ) = true ↔ InP2 σ := by
   refine Iff.trans ?_ (blocks_iff (fun i => (σ i : ℕ) / 2)).symm
-  have e0 : rd (enc σ) 0 = σ 0 := rd_enc h16 σ 0
-  have e1 : rd (enc σ) 1 = σ 1 := rd_enc h16 σ 1
-  have e2 : rd (enc σ) 2 = σ 2 := rd_enc h16 σ 2
-  have e3 : rd (enc σ) 3 = σ 3 := rd_enc h16 σ 3
-  have e4 : rd (enc σ) 4 = σ 4 := rd_enc h16 σ 4
-  have e5 : rd (enc σ) 5 = σ 5 := rd_enc h16 σ 5
+  have e0 : rd (enc σ) 0 = σ 0 := rd_enc six_le σ 0
+  have e1 : rd (enc σ) 1 = σ 1 := rd_enc six_le σ 1
+  have e2 : rd (enc σ) 2 = σ 2 := rd_enc six_le σ 2
+  have e3 : rd (enc σ) 3 = σ 3 := rd_enc six_le σ 3
+  have e4 : rd (enc σ) 4 = σ 4 := rd_enc six_le σ 4
+  have e5 : rd (enc σ) 5 = σ 5 := rd_enc six_le σ 5
   simp only [p2K, Bool.and_eq_true, Nat.beq_eq]
   rw [e0, e1, e2, e3, e4, e5]
   exact Iff.rfl

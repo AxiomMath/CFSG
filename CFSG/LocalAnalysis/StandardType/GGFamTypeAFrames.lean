@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGFamSLRecogDefs
 public import CFSG.LocalAnalysis.StandardType.GGFamRatComp
 public import CFSG.LocalAnalysis.StandardType.GGFamIsolation
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.RationalTypeAModel
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -172,7 +173,7 @@ theorem fam_typeA_frame_cases
       rw [hjb]
       exact h2
     have hNL : (N : L) ≠ 0 :=
-      natCast_ne_zero_of_ringChar_ne hNprime (by rw [hchar2]; exact Ne.symm hN2)
+      famComp_natCast_ne_zero_of_ringChar_ne hNprime (by rw [hchar2]; exact Ne.symm hN2)
     obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨb⟩ :=
       exists_frame_of_typeA_tag_T_of_prime g2LongA2Frame_proved S hNprime hNL hbN j h2b hn
     have hΨ : componentRoots (famCharHom a) i = frameRoots σ := hjb.symm.trans hΨb

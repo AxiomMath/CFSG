@@ -6,6 +6,8 @@ public import CFSG.Assembly.Defs
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -23,15 +25,6 @@ theorem exists_isGomiLeviCore (P : Subgroup G) : ∃ D : Subgroup G, IsGomiLeviC
   exists_subgroup_mem_iff_commutator_mem (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 P)
 
 theorem IsGomiLeviCore.le (hD : IsGomiLeviCore P D) : D ≤ P := fun x hx => ((hD x).1 hx).1
-
-private lemma conj_mem_of_mem_normalizer {k x : G}
-    (hk : k ∈ Subgroup.normalizer (P : Set G)) (hx : x ∈ P) : k * x * k⁻¹ ∈ P :=
-  (Subgroup.mem_normalizer_iff.mp hk x).mp hx
-
-private lemma conj_mem_pCoreOf_of_mem_normalizer {k x : G}
-    (hk : k ∈ Subgroup.normalizer (P : Set G)) (hx : x ∈ pCoreOf 2 P) :
-    k * x * k⁻¹ ∈ pCoreOf 2 P :=
-  (Subgroup.mem_normalizer_iff.mp (normalizer_le_normalizer_pCoreOf 2 P hk) x).mp hx
 
 theorem IsGomiLeviCore.pCoreOf_le (hD : IsGomiLeviCore P D) : pCoreOf 2 P ≤ D := by
   intro r hr
@@ -53,10 +46,10 @@ theorem IsGomiLeviCore.normalizer_le (hD : IsGomiLeviCore P D) :
   have hconj : ∀ k ∈ normalizer (P : Set G), ∀ y ∈ D, k * y * k⁻¹ ∈ D := by
     intro k hk y hy
     rw [hD] at hy ⊢
-    refine ⟨conj_mem_of_mem_normalizer hk hy.1, fun p hp => ?_⟩
+    refine ⟨conj_mem_of_mem_normalizer' hk hy.1, fun p hp => ?_⟩
     rw [show ⁅k * y * k⁻¹, p⁆ = k * ⁅y, k⁻¹ * p * k⁆ * k⁻¹ by group]
-    exact conj_mem_pCoreOf_of_mem_normalizer hk
-      (hy.2 (k⁻¹ * p * k) (by simpa using conj_mem_of_mem_normalizer (inv_mem hk) hp))
+    exact EvenSporadicStandard.HNRecog.Section3.mem_pCoreOf_conj hk
+      (hy.2 (k⁻¹ * p * k) (by simpa using conj_mem_of_mem_normalizer' (inv_mem hk) hp))
   intro g hg
   rw [Subgroup.mem_normalizer_iff]
   intro x

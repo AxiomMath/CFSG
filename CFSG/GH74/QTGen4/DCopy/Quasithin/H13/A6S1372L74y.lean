@@ -5,6 +5,9 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L74i
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L74r
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L74w
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L74x
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -38,7 +41,7 @@ theorem false_of_simple_F4 (hMod : Lem1374OneSimpleMod)
 
   have hiso : Nonempty (↥K ⧸ CFSG.pCore 2 ↥K ≃* alternatingGroup (Fin 5)) ∨
       Nonempty (↥K ⧸ CFSG.pCore 2 ↥K ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) :=
-    hsimp.imp id nonempty_equiv_SL32_of_lieModel
+    hsimp.imp id LieModel.nonempty_mulEquiv_SL_three_two
   have hs : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := by
     rcases hiso with he | he
     · obtain ⟨e⟩ := he
@@ -65,7 +68,7 @@ theorem false_of_simple_F4 (hMod : Lem1374OneSimpleMod)
   set c : G := (S.cL1 hhat : G) with hcdef
   have hc3 : c ^ 3 = 1 := S.cL1_cube hhat
   have hF := S.hypF91_F4 hNS h13315 h1356two hH
-  have hUe : IsElemAbelian 2 U := A1b.isElemAbelian_of_le (hUU₀.trans inf_le_left) hab
+  have hUe : IsElemAbelian 2 U := RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono (hUU₀.trans inf_le_left) hab
   have hXU : X ≤ Subgroup.normalizer (U : Set G) := le_sup_left.trans hX'U
   have hcU : c ∈ Subgroup.normalizer (U : Set G) :=
     hX'U (Subgroup.mem_sup_right (Subgroup.mem_zpowers c))
@@ -93,7 +96,7 @@ theorem false_of_simple_F4 (hMod : Lem1374OneSimpleMod)
       Subgroup.normalizer (autI hUe K : Set (MulAut (IntMod U hUe))) := by
     intro γ hγ
     obtain ⟨g, hg, rfl⟩ := (mem_autI hUe).1 hγ
-    exact A6L19.mem_normalizer_of_conj fun φ hφ => A6L74.convI_conj_mem hUe g.2 (hXK hg) hφ
+    exact mem_normalizer_of_forall_conj_mem fun φ hφ => A6L74.convI_conj_mem hUe g.2 (hXK hg) hφ
   have hKpiso : Nonempty (↥(autI hUe K) ≃* alternatingGroup (Fin 5)) ∨
       Nonempty (↥(autI hUe K) ≃* Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) := by
     rcases hiso with he | he

@@ -199,8 +199,8 @@ theorem false_of_three_five {X R P K L : Subgroup G} (S : L246C127.Setting X R P
     L246C127.isSylowTwoOf_inf_of_isSubnormal' (C1GN.isSubnormal_of_isBlock2 hL) S.sylow
   have hYP : K ⊔ (R ⊓ L) ≤ P := sup_le S.KP (inf_le_left.trans S.TP)
   have hsub : IsSubnormal K (K ⊔ (R ⊓ L)) :=
-    A4.subnormal_of_le_of_le S.subnormal le_sup_left hYP
-  have h2 := A4.subnormal_map α (A4.subnormal_comap L.subtype hsub)
+    A3.subnormal_of_le_of_le S.subnormal le_sup_left hYP
+  have h2 := A3.subnormal_map α (A4.subnormal_comap L.subtype hsub)
   have hSbar := Setup.Family.isSylowTwoOf_map_range α hSyl
   rw [MonoidHom.range_eq_top.2 hα] at hSbar
   refine a5_false hK (card_of_sylow hSbar) ?_ h2

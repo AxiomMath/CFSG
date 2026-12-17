@@ -4,6 +4,14 @@ public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeProp1012
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Reduced
 public import CFSG.LocalAnalysis.RankThreeTheoremC.InvariantTwoBalanceThree
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Signalizers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,24 +20,14 @@ namespace CFSG.GGQ2Prime
 open Subgroup CFSG.Open CFSG.Models CFSG.Assembly CFSG.StandardType
 open scoped Pointwise
 
-theorem mem_normalizer_of_map_conj_eq {Y : Type} [Group Y] {K : Subgroup Y} {g : Y}
-    (hK : K.map (MulAut.conj g).toMonoidHom = K) : g ∈ normalizer (K : Set Y) := by
-  refine mem_normalizer_iff.2 fun a => ⟨fun ha => ?_, fun ha => ?_⟩
-  · have : g * a * g⁻¹ ∈ K.map (MulAut.conj g).toMonoidHom := ⟨a, ha, by simp⟩
-    rwa [hK] at this
-  · rw [← hK] at ha
-    obtain ⟨k, hk, hke⟩ := ha
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_left_inj, mul_right_inj] at hke
-    exact hke ▸ hk
-
 theorem normalizes_component {Y : Type} [Group Y]
     [Finite Y] {K W : Subgroup Y} (hK : CFSG.Open.IsComponentOf K ⊤) (hWK : W ≤ K)
     {a b : Y} (ha : a ∈ W) (hb : b ∈ W) (hab : a * b ≠ b * a) {g : Y}
     (hg : g ∈ normalizer (W : Set Y)) : g ∈ normalizer (K : Set Y) := by
   by_contra hgK
   have hne : K ≠ K.map (MulAut.conj g).toMonoidHom := fun h =>
-    hgK (mem_normalizer_of_map_conj_eq h.symm)
-  have hc' := CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK (mem_top g)
+    hgK (mem_normalizer_of_map_conj_eq_self h.symm)
+  have hc' := CGT.Foote82.BranchAAux.isComponentOf_conj hK (mem_top g)
   have hb' : b ∈ K.map (MulAut.conj g).toMonoidHom := by
     refine ⟨g⁻¹ * b * g, hWK ?_, ?_⟩
     · have := (mem_normalizer_iff.1 (inv_mem hg) b).1 hb
@@ -37,17 +35,6 @@ theorem normalizes_component {Y : Type} [Group Y]
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
   exact hab (CFSG.LargeExtraspecial.S5.mul_comm_of_isComponentOf_ne hK hc' hne (hWK ha) hb')
-
-theorem conj_mem_centralizer_of_mem_normalizer {Y : Type} [Group Y] {K : Subgroup Y} {g s : Y}
-    (hg : g ∈ normalizer (K : Set Y)) (hs : s ∈ centralizer (K : Set Y)) :
-    g * s * g⁻¹ ∈ centralizer (K : Set Y) := by
-  rw [mem_centralizer_iff] at hs ⊢
-  intro k hk
-  have hk' : g⁻¹ * k * g ∈ K := by simpa using (mem_normalizer_iff.1 (inv_mem hg) k).1 hk
-  have := hs _ hk'
-  calc k * (g * s * g⁻¹) = g * ((g⁻¹ * k * g) * s) * g⁻¹ := by group
-    _ = g * (s * (g⁻¹ * k * g)) * g⁻¹ := by rw [this]
-    _ = g * s * g⁻¹ * k := by group
 
 theorem eq_of_invariant_four {Y : Type} [Group Y]
     [Finite Y] {T S : Subgroup Y} (hT : Nat.card T = 4) (hST : S ≤ T)
@@ -203,7 +190,7 @@ theorem o1pp_Tk_inf_core {G : Type} [Group G] [Finite G] {B L X Xk Tk : Subgroup
   apply prop_10_10 u52SimpleSix h.toO1ppData
   intro t ht
   have htO : t ∈ Tk ⊓ O1ppCore x zn := heq.symm ▸ ht
-  exact le_normalizer (mem_sup_right (mem_inf.1 htO).2)
+  exact le_normalizer (Subgroup.mem_sup_right (mem_inf.1 htO).2)
 
 theorem o1pp_normalizes_XO {G : Type} [Group G] [Finite G] {B L X Xk Tk : Subgroup G} {x zn : G}
     (h : O1ppData B x zn L X Xk Tk) {t : G}
@@ -213,9 +200,9 @@ theorem o1pp_normalizes_XO {G : Type} [Group G] [Finite G] {B L X Xk Tk : Subgro
     t ∈ normalizer ((X ⊔ O1ppCore x zn : Subgroup G) : Set G) := by
   obtain ⟨hHO, -⟩ := o1pp_core_facts x zn
   have hXO : X ≤ normalizer ((O1ppCore x zn : Subgroup G) : Set G) := le_trans h.X_le hHO
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro g hg
-  obtain ⟨a, ha, o, ho, rfl⟩ := exists_mul_of_mem_sup hXO hg
+  obtain ⟨a, ha, o, ho, rfl⟩ := gmh_exists_mul_of_mem_sup hXO hg
   have hto : t * o * t⁻¹ ∈ O1ppCore x zn := (mem_normalizer_iff.1 (hHO htH) o).1 ho
   have haH := h.X_le ha
   have htaH : t * a * t⁻¹ ∈ centralizer ({x * zn⁻¹} : Set G) :=
@@ -227,7 +214,7 @@ theorem o1pp_normalizes_XO {G : Type} [Group G] [Finite G] {B L X Xk Tk : Subgro
   have hk := (o1ppMk_eq_iff ha₂H htaH).1 he.symm
   have : t * (a * o) * t⁻¹ = a₂ * (a₂⁻¹ * (t * a * t⁻¹)) * (t * o * t⁻¹) := by group
   rw [this]
-  exact mul_mem (mul_mem (mem_sup_left ha₂X) (mem_sup_right hk)) (mem_sup_right hto)
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left ha₂X) (Subgroup.mem_sup_right hk)) (Subgroup.mem_sup_right hto)
 
 theorem o1pp_Xbar_facts {G : Type} [Group G] [Finite G] {B L X Xk Tk : Subgroup G} {x zn : G}
     (h : O1ppData B x zn L X Xk Tk) :
@@ -242,7 +229,7 @@ theorem o1pp_Xbar_facts {G : Type} [Group G] [Finite G] {B L X Xk Tk : Subgroup 
   have hncb : ∃ a b : O1ppXBar x zn X, a * b ≠ b * a :=
     ⟨e a, e b, fun h' => hab (e.injective (by simpa [map_mul] using h'))⟩
   refine ⟨⟨(e a : O1ppBar x zn), (e a).2, (e b : O1ppBar x zn), (e b).2, fun h' => hab ?_⟩,
-    center_eq_bot_of_noncomm hncb⟩
+    center_eq_bot_of_nonabelian hncb⟩
   apply e.injective
   apply Subtype.ext
   simpa [map_mul] using h'
@@ -317,8 +304,8 @@ theorem o1pp_config {G : Type} [Group G] [Finite G] {B L X Xk Tk : Subgroup G} {
   have hdec : ∀ b ∈ B, ∃ e ∈ B ⊓ X, ∃ c ∈ closure {x, x * zn⁻¹}, e * c = b := by
     intro b hb
     rw [h.B_eq] at hb
-    exact exists_mul_of_mem_sup
-      (le_normalizer_of_commute fun e he c hc => elemAbelian_comm hBab (mem_inf.1 he).1 (hcl hc))
+    exact gmh_exists_mul_of_mem_sup
+      (shift_le_normalizer_of_comm fun e he c hc => LocalAnalysis.RankThreeUC.S15.tiPair_comm hBab (mem_inf.1 he).1 (hcl hc))
       hb
   have hclH : ({x, x * zn⁻¹} : Set G) ⊆ centralizer ({x * zn⁻¹} : Set G) := by
     intro y hy
@@ -364,7 +351,7 @@ theorem o1pp_config {G : Type} [Group G] [Finite G] {B L X Xk Tk : Subgroup G} {
   · by_contra hne
     have heq := eq_of_invariant_four hTcard inf_le_left
       (fun s hs => mem_inf.2 ⟨(mem_normalizer_iff.1 hzT s).1 (mem_inf.1 hs).1,
-        conj_mem_centralizer_of_mem_normalizer hzN (mem_inf.1 hs).2⟩) hzfpf hne
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hzN (mem_inf.1 hs).2⟩) hzfpf hne
     apply prop_10_10 u52SimpleSix h.toO1ppData
     intro t ht
     have htH := h.Tk_le ht
@@ -379,7 +366,7 @@ theorem o1pp_config {G : Type} [Group G] [Finite G] {B L X Xk Tk : Subgroup G} {
   · intro β hβ
     obtain ⟨b, hb, hbH, rfl⟩ := exists_of_mem_bar hβ
     have hbx : b ∈ centralizer ({x} : Set G) :=
-      mem_centralizer_singleton_iff.2 (elemAbelian_comm hBab hb hxB)
+      mem_centralizer_singleton_iff.2 (LocalAnalysis.RankThreeUC.S15.tiPair_comm hBab hb hxB)
     exact normalizes_component hKc hlt.le ha₁ hb₁ hab₁
       (o1ppMk_mem_normalizer hbH (h.X_normal (mem_inf.2 ⟨hbx, hbH⟩)))
   · intro β hβ
@@ -391,8 +378,8 @@ theorem o1pp_config {G : Type} [Group G] [Finite G] {B L X Xk Tk : Subgroup G} {
     have heH := hBH (mem_inf.1 he).1
     have hcH := hBH (hcl hc)
     rw [o1ppMk_mul heH hcH]
-    exact mul_mem (mem_sup_left (mem_inf.2 ⟨o1ppMk_mem_bar heH (mem_inf.1 he).1,
-      o1ppMk_mem_bar heH (mem_inf.1 he).2⟩)) (mem_sup_right (himg c hc))
+    exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨o1ppMk_mem_bar heH (mem_inf.1 he).1,
+      o1ppMk_mem_bar heH (mem_inf.1 he).2⟩)) (Subgroup.mem_sup_right (himg c hc))
   · refine le_antisymm (fun β hβ => ?_) (le_inf hclB hclC)
     obtain ⟨hβB, hβC⟩ := mem_inf.1 hβ
     obtain ⟨b, hb, hbH, rfl⟩ := exists_of_mem_bar hβB

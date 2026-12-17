@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtC134ResAux
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtC134ResBlk
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemL43Groups
 public import CFSG.RankThree.Asc83Table.E9
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagData
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -126,22 +128,6 @@ theorem card_eq_mul_rhoP {P : Subgroup SL4} (hPU : P ≤ unitriangular 4 (ZMod 3
     mul_comm]
   exact (rhoP hPU).ker.card_eq_card_quotient_mul_card_subgroup
 
-theorem eq_of_mem_zpowers_three {G : Type*} [Group G] {x y : G} (hx : x ^ 3 = 1)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x ∨ y = x ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hk : x ^ k = x ^ (k % 3) := by
-    have e : k = 3 * (k / 3) + k % 3 := (Int.mul_ediv_add_emod k 3).symm
-    conv_lhs => rw [e]
-    rw [_root_.zpow_add, _root_.zpow_mul, show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl,
-      _root_.zpow_natCast, hx, _root_.one_zpow, one_mul]
-  rw [hk]
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  have h3 : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-  interval_cases (k % 3)
-  · left; exact _root_.zpow_zero x
-  · right; left; exact _root_.zpow_one x
-  · right; right; exact _root_.zpow_natCast x 2
-
 theorem card_closure_pair {x z : SL4} (hx : x ^ 3 = 1) (hz : z ^ 3 = 1) (hxz : x * z = z * x)
     {p q : Fin 4} (hpq : p ≠ q) (hxpq : (x : Mat4) p q = 1) (hzpq : (z : Mat4) p q = 0)
     (hx2 : ((x ^ 2 : SL4) : Mat4) p q = 2) (hz1 : z ≠ 1) :
@@ -153,7 +139,7 @@ theorem card_closure_pair {x z : SL4} (hx : x ^ 3 = 1) (hz : z ^ 3 = 1) (hxz : x
     rw [h0] at hxpq
     exact absurd hxpq (by decide)
   · intro hmem
-    rcases eq_of_mem_zpowers_three hx hmem with h | h | h
+    rcases mem_zpowers_cube hx hmem with h | h | h
     · exact hz1 h
     · rw [h, hxpq] at hzpq
       exact absurd hzpq (by decide)

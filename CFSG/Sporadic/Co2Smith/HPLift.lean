@@ -110,7 +110,7 @@ theorem tLift_spec
       obtain ⟨ihc, ihs⟩ := ih _ hp (hp.trans hi)
       refine ⟨?_, ?_⟩
       · rw [tLift_of_lt hi0 hp, tElt_of_lt hi0 hp, map_mul, Subgroup.coe_mul, ihc,
-          covMap_genLift _ (chainGens_letters k hk _ hl')]
+          covMap_genLift _ (Certificates.certificate16039 k hk _ hl')]
         rfl
       · rw [tLift_of_lt hi0 hp, map_mul, Units.val_mul, ihs, spinHom_genLift, tSpinN_of_lt hi0 hp,
           toMatZ_mulZ, getElem!_pos (Array.map Native.mixSpinN Native.chainGens[k]!) _

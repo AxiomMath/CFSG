@@ -89,3 +89,17 @@ structure Ctx15316 {G : Type} [Group G] [Finite G] (T Mc M V₁ V₂ Yp I L : Su
       ¬ IsLnTwoQuot L 4 ∧ ¬ IsLnTwoQuot L 5
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S15223P4.K
+open CFSG.Open
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem card_quot_X {X : Subgroup G} (hq : IsLnTwoQuot X 3) :
+    Nat.card (↥X ⧸ CFSG.pCore 2 ↥X) = 168 := by
+  rw [Nat.card_congr hq.some.toEquiv]
+  exact StatedAPI.card_statedSL_three_zmod_two
+
+end CFSG.Quasithin.S15223P4.K

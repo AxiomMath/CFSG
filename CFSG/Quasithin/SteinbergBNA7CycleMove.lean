@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.SteinbergBNA7Transvection
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public noncomputable section
 
@@ -104,7 +108,7 @@ theorem connected_indexMove (b : I → V) {p q : I} (hpq : p ≠ q)
         rw [pairGraph_adj, indexMove_same, hp]
         have h3 := transv_isometry hβ (b p) (b q) (b p)
         rw [transv_apply_self] at h3
-        rw [h3, isAlt_apply_comm hβ]
+        rw [h3, alt_comm hβ]
         exact h1
       by_cases hvp : v = p
       · rw [hvp]
@@ -326,7 +330,7 @@ theorem indexed_transvection_cycle_move [FiniteDimensional (ZMod 2) V] [Fintype 
     rw [pairGraph_adj] at h
     split_ifs with h'
     · exact h.2 h'
-    · exact zmod_two_eq_zero_of_ne_one fun h'' => h' (h.1 h'')
+    · exact eq_zero_of_ne_one fun h'' => h' (h.1 h'')
   have hP : P = pivotProd hβ a cn (n - 2) := by
     rw [← ofFn_prod_eq_pivotProd]
     change (List.ofFn fun k : Fin (n - 2) => transv hβ (a (c ⟨n - 2 - k, by omega⟩))).prod = _

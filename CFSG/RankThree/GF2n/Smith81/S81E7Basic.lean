@@ -111,9 +111,6 @@ theorem pr_shift {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ) {a : Fi
   unfold pr
   rw [wt_shift hγ h, add_dotProduct]
 
-theorem cartan_symm_E7 (i j : Fin (Tag.rank .E7)) :
-    (Tag.cartan .E7) i j = (Tag.cartan .E7) j i := cartan_symm posDef_cartan_E7 i j
-
 set_option maxRecDepth 20000 in
 theorem rootOp_single {K : Type} [Field K] [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ}
     (hγ : IsRoot .E7 γ) (a : Fin e7Data.d) :
@@ -122,7 +119,7 @@ theorem rootOp_single {K : Type} [Field K] [CharP K 2] {γ : Fin (Tag.rank .E7) 
   by_cases h : pr a γ = -1
   · rw [ite_eq_left h]
     have hne : e7Data.rootOp K γ (Finsupp.single a 1) ≠ 0 :=
-      (e7Data_valid.rootOp_single_ne_zero_iff cartan_symm_E7 hγ a).2 h
+      (e7Data_valid.rootOp_single_ne_zero_iff StandardType.TableBExc.Three.cartan_symm_E7 hγ a).2 h
     rcases e7Data_valid.isSignedMap_rootOp (R := K) hγ a with h0 | ⟨b, hb, hs⟩
     · exact absurd h0 hne
     · rw [shift_eq hb]
@@ -131,10 +128,7 @@ theorem rootOp_single {K : Type} [Field K] [CharP K 2] {γ : Fin (Tag.rank .E7) 
       · rw [hs, ← Finsupp.single_neg, CharTwo.neg_eq]
   · rw [ite_eq_right h]
     by_contra hne
-    exact h ((e7Data_valid.rootOp_single_ne_zero_iff cartan_symm_E7 hγ a).1 hne)
-
-theorem isRoot_neg {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ) : IsRoot .E7 (-γ) :=
-  CFSG.LieType.Chevalley.IsRoot.neg hγ
+    exact h ((e7Data_valid.rootOp_single_ne_zero_iff StandardType.TableBExc.Three.cartan_symm_E7 hγ a).1 hne)
 
 theorem pr_shift_self {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ) {a : Fin e7Data.d}
     (h : pr a γ = -1) : pr (shift γ a) γ = 1 := by
@@ -153,7 +147,7 @@ theorem shift_neg_shift {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ) 
 theorem pr_shift_neg {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ) {b : Fin e7Data.d}
     (h : pr b γ = 1) : pr (shift (-γ) b) γ = -1 := by
   have h1 : pr b (-γ) = -1 := by rw [pr_neg, h]
-  have h3 := pr_shift (isRoot_neg hγ) h1 γ
+  have h3 := pr_shift (GF2Type.SmithTypeE.E8.F.isRoot_neg hγ) h1 γ
   rw [h, MinData.toWeight_neg, neg_dotProduct, form_self_root posDef_cartan_E7 hγ] at h3
   omega
 
@@ -162,7 +156,7 @@ theorem shift_shift_neg {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ) 
   have h1 : pr b (-γ) = -1 := by rw [pr_neg, h]
   have h2 := pr_shift_neg hγ h
   apply shift_eq
-  rw [wt_shift (isRoot_neg hγ) h1, MinData.toWeight_neg]
+  rw [wt_shift (GF2Type.SmithTypeE.E8.F.isRoot_neg hγ) h1, MinData.toWeight_neg]
   abel
 
 theorem rootOp_apply {K : Type} [Field K] [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ}
@@ -171,13 +165,13 @@ theorem rootOp_apply {K : Type} [Field K] [CharP K 2] {γ : Fin (Tag.rank .E7) �
   induction v using Finsupp.induction_linear with
   | zero => simp
   | add v w hv hw =>
-    rw [map_add, Finsupp.add_apply, hv, hw, Finsupp.add_apply]
+    rw [map_add, add_apply, hv, hw, add_apply]
     split_ifs <;> simp
   | single a c =>
     have e : (Finsupp.single a c : V K) = c • Finsupp.single a 1 := by
       rw [Finsupp.smul_single, smul_eq_mul, mul_one]
     rw [e, map_smul, rootOp_single hγ]
-    simp only [Finsupp.smul_apply, smul_eq_mul]
+    simp only [smul_apply, smul_eq_mul]
     by_cases ha : pr a γ = -1
     · rw [ite_eq_left ha]
       by_cases hb : shift γ a = b
@@ -205,6 +199,34 @@ theorem xu_apply_coord {K : Type} [Field K] [CharP K 2] {γ : Fin (Tag.rank .E7)
     (hγ : IsRoot .E7 γ) (c : K) (v : V K) (b : Fin e7Data.d) :
     ((e7Data_valid.xu K γ c : (Module.End K (V K))ˣ) : Module.End K (V K)) v b =
       v b + c * (if pr b γ = 1 then v (shift (-γ) b) else 0) := by
-  rw [e7Data_valid.xu_apply, Finsupp.add_apply, Finsupp.smul_apply, rootOp_apply hγ, smul_eq_mul]
+  rw [e7Data_valid.xu_apply, add_apply, smul_apply, rootOp_apply hγ, smul_eq_mul]
+
+end CFSG.RankThree.GF2n.Smith81.E7Model
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.S81Z
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.Blueprint.Chevalley
+open CFSG.RankThree.GF2n.Smith81.E7Model
+variable {K : Type} [Field K]
+
+public theorem hm_apply_single (i : Fin (Tag.rank .E7)) (c : Kˣ) (a : Fin e7Data.d) :
+    (((e7Data_valid.hm K i c : ↥(EGrp K)) : (Module.End K (V K))ˣ) : Module.End K (V K))
+        (Finsupp.single a 1) = ((c ^ e7Data.wt a i : Kˣ) : K) • Finsupp.single a 1 := by
+  change e7Data_valid.endo K (e7Data_valid.hm K i c) (Finsupp.single a 1) = _
+  rw [e7Data_valid.endo_hm, e7Data.hDiag_single]
+
+end CFSG.RankThree.GF2n.Smith81.S81Z
+
+namespace CFSG.RankThree.GF2n.Smith81.E7Model
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.Blueprint.Chevalley
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem unit_apply_inv_apply (u : (Module.End K (V K))ˣ) (w : V K) :
+    (u : Module.End K (V K)) (((u⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) w) = w := by
+  rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
 
 end CFSG.RankThree.GF2n.Smith81.E7Model

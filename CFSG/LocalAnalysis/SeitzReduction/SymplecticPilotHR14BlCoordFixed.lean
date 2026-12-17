@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14BlCoordShape
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic_2
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -52,7 +57,7 @@ theorem bCoord_mem_span_omegaInvVec (hQ : (polarBilin Q).Nondegenerate) {s : V �
     push Not at hne
     have hle : omegaInvSpace s ≤ K ∙ w₀ := by
       intro x hx
-      rw [← LinearMap.BilinForm.orthogonal_orthogonal hQ omegaInv_polarBilin_isRefl (K ∙ w₀),
+      rw [← LinearMap.BilinForm.orthogonal_orthogonal hQ ClassicalGroups.Orthogonal.polarBilin_isRefl (K ∙ w₀),
         LinearMap.BilinForm.mem_orthogonal_iff]
       intro a ha
       rw [LinearMap.BilinForm.mem_orthogonal_iff] at ha
@@ -76,7 +81,7 @@ theorem bCoord_mem_span_omegaInvVec (hQ : (polarBilin Q).Nondegenerate) {s : V �
       rw [polar_add_right, hstep a'' ha''w ha''N, add_zero] at h3
       exact h3
     · exact hstep a ha hNa
-  rw [← LinearMap.BilinForm.orthogonal_orthogonal hQ omegaInv_polarBilin_isRefl (K ∙ w₀),
+  rw [← LinearMap.BilinForm.orthogonal_orthogonal hQ ClassicalGroups.Orthogonal.polarBilin_isRefl (K ∙ w₀),
     LinearMap.BilinForm.mem_orthogonal_iff]
   intro a ha
   rw [LinearMap.BilinForm.mem_orthogonal_iff] at ha
@@ -127,7 +132,7 @@ theorem omegaBFixedVectorInput_holds : OmegaBFixedVectorInput := by
   have hc1 : c = 1 := by
     have h3 := congrArg Q hc
     rw [CFSG.ClassicalGroups.Orthogonal.map_smul_eq_sq, hQw₀, mul_one, hw, _root_.sq] at h3
-    exact CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.eq_one_of_mul_self_eq_one_of_charTwo h3
+    exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h3
   have hww₀ : omegaInvVec hQ hS hSS = w := by rw [← hc, hc1, one_smul]
   rw [← hww₀]
   exact hcore v hsv hfixv

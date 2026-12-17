@@ -14,25 +14,6 @@ variable {G : Type} [Group G] [Finite G] {T L V V₂ : Subgroup G} {g : G}
   {D : HatModelU (fsuU T V)}
 
 omit [Finite G] in
-theorem img8_eq_of_iso {e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)}
-    {Q : Matrix (Fin 8) (Fin 8) (ZMod 2)} {Γ : Subgroup (GL (Fin 8) (ZMod 2))}
-    (hiso : IsModelIso D (l32nH T V) e Q Γ) : img8 D e (l32nH T V) = Γ := by
-  ext γ
-  rw [mem_img8]
-  constructor
-  · rintro ⟨y, hy, hyN, rfl⟩
-    obtain ⟨γ', hγ', hγ'e⟩ := (hiso.img _).mp (L128A.HatU.rho_mem_img D hy hyN)
-    rwa [(matOf_eq_iff e _ γ').mpr hγ'e]
-  · intro hγ
-    have hψ : e.trans ((linOf γ).trans e.symm) ∈ D.img (l32nH T V) :=
-      (hiso.img _).mpr ⟨γ, hγ, fun v => by simp [linOf_apply]⟩
-    obtain ⟨y, hy, hyN, hye⟩ := (L128A.HatU.mem_img D).mp hψ
-    refine ⟨y, hy, hyN, ?_⟩
-    rw [hye, matOf_eq_iff]
-    intro v
-    simp [linOf_apply]
-
-omit [Finite G] in
 @[expose] noncomputable def fC (e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) :
     D.V →ₗ[ZMod 2] ZMod 2 where
   toFun y := vec8 cF ⬝ᵥ e y
@@ -42,12 +23,6 @@ omit [Finite G] in
 omit [Finite G] in
 theorem fC_apply (e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) (y : D.V) : fC e y = vec8 cF ⬝ᵥ e y :=
   rfl
-
-omit [Finite G] in
-theorem card_map_hat (e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)) :
-    Nat.card ↥((D.hat (l32nE T V V₂ g)).map e.toLinearMap) =
-      Nat.card ↥(D.hat (l32nE T V V₂ g)) :=
-  Nat.card_congr ((Submodule.equivMapOfInjective e.toLinearMap e.injective _).toEquiv.symm)
 
 
 theorem exists_ctx8 (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h1222 : Stmt12_2_2)
@@ -145,7 +120,7 @@ theorem false : False := by
       have h16 : 2 ^ k = 16 := by rw [← hkK, hKeq, card_Z8]
       interval_cases k <;> simp_all
     have h16 := card_le_of_eSpan8 _ (C.mem_hatE (N8_le_Z8.trans hKeq.symm.le))
-    rw [card_map_hat e, hcardE] at h16
+    rw [L14410.card_map_hat e, hcardE] at h16
     have : Module.finrank (ZMod 2) ↥(D.hat (l32nE T V V₂ g)) = 3 := by omega
     rw [this] at h16
     norm_num at h16
@@ -172,7 +147,7 @@ theorem false : False := by
       exact Subgroup.mem_map_of_mem _ hx
     refine not_transv hxK fun c hc => ?_
     obtain ⟨y, hyE, hye⟩ := Submodule.mem_map.mp (eSpan8_mem _ hW c hc)
-    rw [LinearEquiv.coe_coe] at hye
+    rw [LinearEquiv.coe_toLinearMap] at hye
     rw [← hye, matOf_mulVec, hxw y hyE, map_add, map_smul, C.ePiA, fC_apply]
 
 end Ctx8

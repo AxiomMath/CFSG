@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.B610.Concl
 public import CFSG.Milestones.ASVolI.B2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -11,17 +12,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem burnsideB610_Jj_zero (H : Subgroup G) :
-    CFSG.ASVolI.ChB.Jj H 0 = thompsonJ H := by
-  unfold CFSG.ASVolI.ChB.Jj
-  rw [ite_eq_left (Nat.zero_le _), CFSG.higherElemThompson_zero,
-    CFSG.Quasithin.elemThompson_map_subtype_eq_thompsonJ]
-
-theorem burnsideB610_baumOf_eq (H : Subgroup G) :
-    CFSG.ASVolI.ChB.baumOf H = baum H := by
-  unfold CFSG.ASVolI.ChB.baumOf baum
-  rw [burnsideB610_Jj_zero]
 
 theorem burnsideB610_concl {H T M V L X₀ : Subgroup G} (hV : IsElemAbelian 2 V)
     (hMP : MinParabolic H T M) (hred : IsTwoReducedIn H V)
@@ -63,14 +53,14 @@ theorem burnsideB610_concl {H T M V L X₀ : Subgroup G} (hV : IsElemAbelian 2 V
   have hE : omegaOneCenterOf (thompsonJ T) ≤ (V ⊓ Subgroup.centralizer (thompsonJ T : Set G)) ⊔
       (omegaOneCenterOf (thompsonJ T) ⊓ Subgroup.centralizer (twoResidual L : Set G)) :=
     hR1.le.trans (sup_le_sup_left
-      (inf_le_inf_left _ (Subgroup.centralizer_le (F6.twoResidual_mono hLH))) _)
+      (inf_le_inf_left _ (Subgroup.centralizer_le (E1.twoResidual_mono hLH))) _)
   refine ⟨h1, burnsideB610_isSylowTwoOf_join hV hMP hred hHV hLH hLres hE hSN hsyl,
     fun hLL => ?_⟩
-  have hVT : V ≤ T := (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans
+    (pCoreOf_le_of_isSylowTwoOf hT)
   have hCE : V ⊓ Subgroup.centralizer (thompsonJ T : Set G) ≤ omegaOneCenterOf (thompsonJ T) :=
     inf_centralizer_thompsonJ_le hV hVT
-  have hLK : L ≤ twoResidual H := hLL ▸ F6.twoResidual_mono hLH
+  have hLK : L ≤ twoResidual H := hLL ▸ E1.twoResidual_mono hLH
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := hLH.trans hred.2.1
   have hWV : ⁅V, L⁆ ≤ V := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
   apply le_antisymm

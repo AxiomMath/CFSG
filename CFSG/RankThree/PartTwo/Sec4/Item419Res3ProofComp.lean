@@ -35,15 +35,6 @@ theorem eq_of_isComponent_le {K N : Subgroup C} (hK : IsComponent K) (hKN : K �
     exact Subgroup.mem_subgroupOf.mp hmem
   · exact (false_of_commutator_eq_bot hK' le_top h).elim
 
-omit [Finite C] in
-theorem false_of_isComponent_le_of_isSolvable {K N : Subgroup C} (hK : IsComponent K)
-    (hKN : K ≤ N) (hN : Group.IsSolvable N) : False := by
-  have : Group.IsSolvable K :=
-    Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKN)
-  have : Nontrivial K := isQuasisimple_nontrivial hK.1
-  have : Group.IsPerfect K := hK.1.1
-  exact Group.IsPerfect.not_isSolvable K inferInstance
-
 theorem le_or_le_of_isComponent_le_sup {K N₁ N₂ : Subgroup C} (hK : IsComponent K)
     (hKN : K ≤ N₁ ⊔ N₂) (h₁ : N₁.Normal) (h₂ : N₂.Normal) : K ≤ N₁ ∨ K ≤ N₂ := by
   rcases component_normal_subgroup hK h₁ with h | h

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzONLemma36
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.SuzDBridge
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.L34Fixed
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 

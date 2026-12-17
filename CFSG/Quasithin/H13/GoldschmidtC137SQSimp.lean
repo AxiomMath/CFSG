@@ -11,15 +11,6 @@ namespace CFSG.Quasithin.H13.U3.GC137.SQ
 
 open CFSG.Blueprint CFSG.SectionRank
 
-theorem card_dvd_factorial_index {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y]
-    {H : Subgroup Y} (hH : H ≠ ⊤) : Nat.card Y ∣ (H.index).factorial := by
-  have hcore : H.normalCore = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal H.normalCore with h | h
-    · exact h
-    · exact absurd (top_le_iff.mp (h ▸ H.normalCore_le)) hH
-  have := H.index_normalCore_dvd_factorial_index
-  rwa [hcore, Subgroup.index_bot] at this
-
 theorem isKGroupCat_of_simple {Y : Type} [Group Y] [Finite Y] [IsSimpleGroup Y] (hY : Catalog Y)
     (hprop : ∀ (H : Subgroup Y), H ≠ ⊤ → ∀ (N : Subgroup H) [N.Normal],
       IsSimpleGroup (H ⧸ N) → (∃ a b : H ⧸ N, a * b ≠ b * a) → Catalog (H ⧸ N)) :

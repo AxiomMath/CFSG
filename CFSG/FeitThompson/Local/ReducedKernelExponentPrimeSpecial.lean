@@ -7,6 +7,9 @@ public import CFSG.FeitThompson.Local.ElementaryAbelianCubeInvariantPlane
 public import CFSG.FeitThompson.Foundations.FittingCharacteristicNilpotent
 import CFSG.FeitThompson.Foundations.MinimalNormalInFittingCenter
 import CFSG.FeitThompson.Local.PSubgroupNormalizingFullPSubgroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -51,15 +54,6 @@ theorem map_mk'_fittingRawPreimage (X : Type*) [Group X] [Finite X] :
   have := fittingRaw_normal X
   rw [fittingRawPreimage,
     Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _)]
-
-omit [Finite G] in
-private theorem map_subtype_top (K : Subgroup G) : (⊤ : Subgroup ↥K).map K.subtype = K := by
-  rw [← Subgroup.top_subgroupOf (H := K), Subgroup.subgroupOf_map_subtype, top_inf_eq]
-
-omit [Finite G] in
-private theorem map_subtype_commutator (K : Subgroup G) :
-    (commutator ↥K).map K.subtype = ⁅K, K⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, map_subtype_top]
 
 structure IsReducedPrimeCentralizerKernel (p q : ℕ) (H R R0 V K U N P : Subgroup G) : Prop where
   admissible : IsAdmissibleCoprimeActionQuadruple G H R R0
@@ -121,7 +115,7 @@ theorem K_ne_bot : K ≠ ⊥ := hc.K_eq_commutator ▸ hc.commutator_K_P_ne_bot
 
 theorem not_dvd_natCard_sup : ¬ q ∣ Nat.card ↥(P ⊔ R) := by
   intro hdvd
-  have hmul := natCard_sup_mul_natCard_inf_of_le_normalizer (S := P) (T := R) hc.R_le_normalizer_P
+  have hmul := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := P) (B := R) hc.R_le_normalizer_P
   have hdvd' : q ∣ Nat.card ↥P * Nat.card ↥R := hmul ▸ hdvd.mul_right _
   rcases (Nat.Prime.dvd_mul hc.prime_q).1 hdvd' with h1 | h2
   · exact hc.q_ne_p ((Nat.prime_dvd_prime_iff_eq hc.prime_q hc.prime_p).1
@@ -184,7 +178,7 @@ theorem pow_eq_one {x : G} (hx : x ∈ K) : x ^ q = 1 := by
 theorem commutator_le_center : ⁅K, K⁆ ≤ K ⊓ centralizer (K : Set G) := by
   have h2 := Subgroup.map_mono (f := K.subtype)
     hc.isMinimalInvariantAction.commutator_le_center
-  rwa [map_subtype_commutator, map_center_subtype_eq_inf_centralizer] at h2
+  rwa [Subgroup.map_subtype_commutator, center_map_subtype_eq_inf_centralizer] at h2
 
 theorem invariant_quotient_eq_bot_or_eq_top {S : Subgroup (↥K ⧸ frattini ↥K)}
     (hS : IsInvariantSubgroup (frattiniQuotientAction hc.action) S) : S = ⊥ ∨ S = ⊤ :=

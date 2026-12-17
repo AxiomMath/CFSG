@@ -8,6 +8,13 @@ public import CFSG.LinearAlgebra.LinearGroups.LinearTwoOddFourGroups
 public import CFSG.LocalAnalysis.ComponentClassification.Foote47P3Gen
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitE8Generation
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitGWBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -18,57 +25,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_map_le_self {A : Subgroup G} {g : G}
-    (h : A.map (MulAut.conj g).toMonoidHom ≤ A) : g ∈ normalizer (A : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  exact eq_of_le_of_card_ge h (by rw [card_map_of_injective (MulAut.conj g).injective])
-
-omit [Finite G] in
-theorem mem_normalizer_of_forall_commute {E : Subgroup G} {p : G}
-    (h : ∀ y ∈ E, p * y = y * p) : p ∈ normalizer (E : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rwa [show p * y * p⁻¹ = y by rw [h y hy]; group]
-  · intro hy
-    have h1 := h _ hy
-    have h2 : p * y * p⁻¹ = y := by
-      calc p * y * p⁻¹ = p⁻¹ * (p * (p * y * p⁻¹)) := by group
-        _ = p⁻¹ * (p * y * p⁻¹ * p) := by rw [h1]
-        _ = y := by group
-    rwa [h2] at hy
-
-theorem exists_center_involution_of_normal {S H : Subgroup G} (hS : IsPGroup 2 S) (hHS : H ≤ S)
-    (hHn : S ≤ normalizer (H : Set G)) (hH : H ≠ ⊥) :
-    ∃ t ∈ H, orderOf t = 2 ∧ ∀ s ∈ S, s * t = t * s := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnil : Group.IsNilpotent ↥S := IsPGroup.isNilpotent hS
-  have hHn' : (H.subgroupOf S).Normal := ⟨fun h hh s => by
-    rw [mem_subgroupOf] at hh ⊢
-    exact (mem_normalizer_iff.mp (hHn s.2) h).mp hh⟩
-  have hHne : H.subgroupOf S ≠ ⊥ := by
-    intro h
-    apply hH
-    rw [eq_bot_iff]
-    intro x hx
-    have hx' : (⟨x, hHS hx⟩ : S) ∈ H.subgroupOf S := mem_subgroupOf.mpr hx
-    rw [h, mem_bot] at hx'
-    exact (mem_bot).mpr (congrArg Subtype.val hx')
-  set C := H.subgroupOf S ⊓ center ↥S with hC
-  have hCne : C ≠ ⊥ := Group.IsNilpotent.inf_center_ne_bot_of_normal hHne
-  have hC2 : IsPGroup 2 C := (hS.of_equiv (topEquiv).symm).to_le le_top
-  obtain ⟨k, hk⟩ := hC2.exists_card_eq
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    exact hCne (card_eq_one.mp (by rw [hk, pow_zero]))
-  obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' (G := ↥C) 2
-    (by rw [hk]; exact dvd_pow_self 2 hk0)
-  refine ⟨((w : ↥S) : G), (mem_subgroupOf.mp (mem_inf.mp w.2).1), ?_, fun s hs => ?_⟩
-  · rw [← hw, Subgroup.orderOf_coe, Subgroup.orderOf_coe]
-  · have h := (mem_center_iff.mp (mem_inf.mp w.2).2) ⟨s, hs⟩
-    exact congrArg Subtype.val h
 
 theorem exists_sixteen_of_isThreeConnected {S₁ E F : Subgroup G} (h3 : IsThreeConnected S₁)
     (hES : E ≤ S₁) (hFS : F ≤ S₁) (hE : IsEightGroup E) (hF : IsEightGroup F) (hEF : E ≠ F) :
@@ -127,14 +83,6 @@ theorem map_conj_withKernel_le {J : Subgroup G} {c : G} (hc : c ∈ normalizer (
   exact conj_mem_coreActionKernel hc hk
 
 omit [Finite G] in
-theorem inf_mem_normalizer {A B : Subgroup G} {s : G} (hA : s ∈ normalizer (A : Set G))
-    (hB : s ∈ normalizer (B : Set G)) : s ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro y
-  simp only [mem_inf]
-  exact ⟨fun h => ⟨(hA y).mp h.1, (hB y).mp h.2⟩, fun h => ⟨(hA y).mpr h.1, (hB y).mpr h.2⟩⟩
-
-omit [Finite G] in
 theorem oddIn_le_coreActionKernel (J : Subgroup G) : oddIn J ≤ coreActionKernel J := by
   intro o ho
   have hoJ : o ∈ J := (map_subtype_le _ : oddIn J ≤ J) ho
@@ -156,13 +104,13 @@ theorem exists_mul_centralizer_of_mem_coreActionKernel {J P : Subgroup G} (hP : 
     ⟨fun hy => conj_mem_oddIn hj hy, fun hy => by
       have := conj_mem_oddIn (inv_mem hj) hy
       rwa [show j⁻¹ * (j * y * j⁻¹) * j⁻¹⁻¹ = y by group] at this⟩
-  have hOodd : Odd (Nat.card O) := odd_card_map_pPrimeCore J
+  have hOodd : Odd (Nat.card O) := UnbalancedGS.odd_card_map_pPrimeCore_two J
   have hPO : P ≤ normalizer (O : Set G) := hPJ.trans hJO
   have hSyl : IsSylowTwoIn P (P ⊔ O) := isSylowTwoIn_sup_odd hP2 hPO hOodd
   have hON : c ∈ normalizer (O : Set G) :=
-    normalizer_le_normalizer_map_of_characteristic J (pPrimeCore 2 J) hcN
+    normalizer_le_normalizer_map_characteristic J (pPrimeCore 2 J) hcN
   have hcK : c ∈ normalizer ((P ⊔ O : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_map_le_self ?_
+    refine mem_normalizer_of_map_le ?_
     rw [Subgroup.map_sup]
     refine sup_le ?_ ((le_of_eq (mem_normalizer_iff_map_conj_eq.mp hON)).trans le_sup_right)
     rintro _ ⟨p, hp, rfl⟩
@@ -170,7 +118,7 @@ theorem exists_mul_centralizer_of_mem_coreActionKernel {J P : Subgroup G} (hP : 
     have h1 := (mem_coreActionKernel.mp (inv_mem hc)).2 p (hPJ hp)
     rw [inv_inv] at h1
     rw [show c * p * c⁻¹ = p * (p⁻¹ * c * p * c⁻¹) by group]
-    exact mul_mem (mem_sup_left hp) (mem_sup_right h1)
+    exact mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right h1)
   obtain ⟨m, hm, n, hnN, rfl⟩ := exists_mul_mem_normalizer_of_isSylowTwoIn hSyl hcK
   have hm' : m ∈ (P : Set G) * (O : Set G) := by
     rw [← coe_mul_of_left_le_normalizer_right P O hPO]
@@ -217,13 +165,13 @@ theorem le_normalizer_of_withKernel {J P E : Subgroup G} (hP : IsSylowTwoIn P J)
     exact hgW
   obtain ⟨j, hj, c, hc, rfl⟩ := hg'
   obtain ⟨o, ho, c₁, -, hc₁P, rfl⟩ := exists_mul_centralizer_of_mem_coreActionKernel hP hc
-  have hc₁N : c₁ ∈ normalizer (P : Set G) := mem_normalizer_of_forall_commute hc₁P
+  have hc₁N : c₁ ∈ normalizer (P : Set G) := normalizer_of_commute hc₁P
   have hjo : j * o ∈ J ⊓ normalizer (P : Set G) := by
     refine mem_inf.mpr ⟨mul_mem hj ((map_subtype_le _ : oddIn J ≤ J) ho), ?_⟩
     have := mul_mem hgP (inv_mem hc₁N)
     rwa [show j * (o * c₁) * c₁⁻¹ = j * o by group] at this
   have hc₁E : c₁ ∈ normalizer (E : Set G) :=
-    mem_normalizer_of_forall_commute fun y hy => hc₁P y (hEP hy)
+    normalizer_of_commute fun y hy => hc₁P y (hEP hy)
   show j * (o * c₁) ∈ normalizer (E : Set G)
   rw [show j * (o * c₁) = (j * o) * c₁ by group]
   exact mul_mem (hE hjo) hc₁E
@@ -245,7 +193,7 @@ theorem not_isThreeConnected (hSol : SolomonCommutingCoreInput) (hKG : L34Unbala
   have hax : a * x = x * a := hU3.2.2.1
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
   have hJc := hU3.2.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   have hSN : S ≤ normalizer (J : Set G) := hS.1
   set S₁ : Subgroup G := S ⊓ withKernel J with hS₁
   set P : Subgroup G := S ⊓ J with hPdef
@@ -282,7 +230,7 @@ theorem not_isThreeConnected (hSol : SolomonCommutingCoreInput) (hKG : L34Unbala
   set M : Subgroup G := normalizer (W : Set G) with hM
   have hOM : oddIn J ≤ M := by
     have hDN : D ≤ normalizer ((oddIn J : Subgroup G) : Set G) := fun d hd =>
-      normalizer_le_normalizer_map_of_characteristic J (pPrimeCore 2 J)
+      normalizer_le_normalizer_map_characteristic J (pPrimeCore 2 J)
         (withKernel_le_normalizer J (mem_inf.mp (hDS hd)).2)
     have hgen := CFSG.SignalizerFunctor.Helpers.elementary_abelian_centralizer_generation 2 3
       Nat.prime_two D (oddIn J) hD.isElemAbelian (by norm_num; omega) hDN
@@ -340,7 +288,7 @@ theorem exponent_eq_four (hExp : L34CenterExponentFact) (hEl : L34ElementaryCent
   have ha2 : orderOf a = 2 := hU3.1
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
   have hJc := hU3.2.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   have hS2 : IsPGroup 2 S := isPGroup_of_isSylowTwoIn hS
   have hSN : S ≤ normalizer (J : Set G) := hS.1
   set P : Subgroup G := S ⊓ J with hPdef
@@ -362,12 +310,12 @@ theorem exponent_eq_four (hExp : L34CenterExponentFact) (hEl : L34ElementaryCent
     have hS₁2 : IsPGroup 2 S₁ := hS2.to_le inf_le_left
     have hS₁N : S₁ ≤ normalizer (E : Set G) := fun s hs =>
       le_normalizer_of_withKernel hP hEP hEN (mem_inf.mpr ⟨(mem_inf.mp hs).2,
-        inf_mem_normalizer (le_normalizer (mem_inf.mp hs).1) (hSN (mem_inf.mp hs).1)⟩)
+        LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer (mem_inf.mp hs).1) (hSN (mem_inf.mp hs).1)⟩)
     set C : Subgroup G := S ⊓ coreActionKernel J with hCdef
     have hCS₁ : C ≤ S₁ := inf_le_inf_left S le_sup_right
     have hCn : S₁ ≤ normalizer (C : Set G) := by
       intro s hs
-      refine mem_normalizer_of_map_le_self ?_
+      refine mem_normalizer_of_map_le ?_
       rintro _ ⟨y, hy, rfl⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       exact mem_inf.mpr ⟨mul_mem (mul_mem (mem_inf.mp hs).1 (mem_inf.mp hy).1)
@@ -379,7 +327,7 @@ theorem exponent_eq_four (hExp : L34CenterExponentFact) (hEl : L34ElementaryCent
       rw [h, mem_bot] at haC
       rw [haC, orderOf_one] at ha2
       exact absurd ha2 (by norm_num)
-    obtain ⟨t, htC, ht2, htZ⟩ := exists_center_involution_of_normal hS₁2 hCS₁ hCn hCne
+    obtain ⟨t, htC, ht2, htZ⟩ := exists_involution_center hS₁2 hCS₁ hCn hCne
     have ht1 : t * t = 1 := by rw [← pow_two, ← ht2, pow_orderOf_eq_one]
     have htne : t ≠ 1 := by
       rintro rfl
@@ -403,7 +351,7 @@ theorem exponent_eq_four (hExp : L34CenterExponentFact) (hEl : L34ElementaryCent
       refine isThreeConnected_of_normal hS₁2
         (sup_le (hEP.trans hPS₁) (zpowers_le.mpr (hCS₁ htC))) ?_ hD (by omega)
       intro s hs
-      refine mem_normalizer_of_map_le_self ?_
+      refine mem_normalizer_of_map_le ?_
       rw [Subgroup.map_sup, MonoidHom.map_zpowers]
       refine sup_le_sup (le_of_eq (mem_normalizer_iff_map_conj_eq.mp (hS₁N hs))) (le_of_eq ?_)
       congr 1

@@ -4,6 +4,7 @@ public import Certificates.Kernel.Huppert.C188003
 public import CFSG.Certificates.Kernel.F4TNonRoot
 import all CFSG.Fischer.F4
 import all CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Bridge
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -140,7 +141,7 @@ theorem c188003_nonroots {code : List Nat} (hc : code ∈ rowCodes)
   have h := c188003_nonroot
   simp only [nonRootsOK, Bool.and_eq_true, Nat.beq_eq, List.all_eq_true] at h
   obtain ⟨⟨hl1, hl2⟩, hall⟩ := h
-  obtain ⟨p, hp⟩ := fst_mem_zip (l₂ := rowIdx.zip rowG) (by simp [hl1, hl2]) hc
+  obtain ⟨p, hp⟩ := mem_zip_of (l₂ := rowIdx.zip rowG) (by simp [hl1, hl2]) hc
   have := hall _ hp
   simp only [hr, Bool.false_or, Bool.and_eq_true, Nat.blt_eq] at this
   exact ⟨p.1, this.1, p.2, this.2⟩

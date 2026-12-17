@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.SmithB42Alt6Sp4
 public import CFSG.Quasithin.Background.B3Q
 public import CFSG.Quasithin.Background.FFC6M
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57SL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -50,42 +52,6 @@ theorem N6Model.card_fixV_e8 (M : N6Model L) : Nat.card (fixV (E8.map M.ρ)) = 4
       Nat.card {a : N6 // ∀ σ ∈ e8List, n6Act σ a = a} from
     Nat.card_congr (Equiv.subtypeEquivRight fun a => Iff.rfl)]
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-
-theorem exists_n6Equiv_alt {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
-    {π : ↥(alternatingGroup (Fin 6)) →* ↥H} (h : (FFModel.altDn 6).RealizesVia H ⊤ ⊥ π) :
-    ∃ Θ : W ≃* N6, ∀ (γ : ↥(alternatingGroup (Fin 6))) (w : W),
-      Θ (((π γ : ↥H) : MulAut W) w) = n6Act γ (Θ w) := by
-  obtain ⟨e, he⟩ := G64.RealizesVia.exists_modEquiv h
-  let e' : W ≃* (FFModel.symDn 6).Mod := e
-  refine ⟨e'.trans S1549D.psiN6, fun γ w => ?_⟩
-  obtain ⟨m₀, hm⟩ : ∃ m₀ : ↥(G6.coreMod 6), (QuotientGroup.mk m₀ : (FFModel.symDn 6).Mod) = e' w :=
-    QuotientGroup.mk_surjective _
-  have hact : G6.permAct 6 (γ : Perm (Fin 6)) (m₀ : G6.PermMod 6) ∈ G6.coreMod 6 :=
-    G6.permAct_mem_coreMod (γ : Perm (Fin 6)) m₀.2
-  have h1 : e' (((π γ : ↥H) : MulAut W) w) =
-      (QuotientGroup.mk ⟨G6.permAct 6 (γ : Perm (Fin 6)) (m₀ : G6.PermMod 6), hact⟩ :
-        (FFModel.symDn 6).Mod) :=
-    he γ w m₀ hact hm.symm
-  show S1549D.psiN6 (e' (((π γ : ↥H) : MulAut W) w)) = n6Act γ (S1549D.psiN6 (e' w))
-  rw [h1, ← hm]
-  exact S1549D.n6Rep_permAct (γ : Perm (Fin 6)) m₀
-
-theorem one_le_rAV_of_le_index (hV : ∀ v : S, v ^ 2 = 1) {X B : Subgroup (MulAut S)}
-    (hB : IsA2 X B) (h : Nat.card B ≤ (fixV B).index) : 1 ≤ rAV B :=
-  CFSG.Quasithin.RAV.one_le_rAV_of_le_index hV hB h
-
-theorem exists_perm_pair {c d : Fin 6} (hcd : c ≠ d) : ∃ g : Perm (Fin 6), g 0 = c ∧ g 1 = d := by
-  set d' := swap 0 c d with hd'
-  have hd'0 : d' ≠ 0 := by
-    rw [hd']
-    intro h
-    have : d = c := by
-      have h2 := congrArg (swap 0 c) h
-      simpa using h2
-    exact hcd this.symm
-  refine ⟨swap 0 c * swap 1 d', ?_, ?_⟩
-  · rw [Perm.mul_apply, swap_apply_of_ne_of_ne (by decide) hd'0.symm, swap_apply_left]
-  · rw [Perm.mul_apply, swap_apply_left, hd', swap_apply_self]
 
 theorem case6 (hV : ∀ v : S, v ^ 2 = 1) (C : Ctx G L)
     (hirr : XMod.IsIrrSec ↥L (⊥ : Subgroup S) ⊤) (M : N6Model L) (hGL : G = L)
@@ -141,7 +107,7 @@ theorem case6 (hV : ∀ v : S, v ^ 2 = 1) (C : Ctx G L)
     rw [hA4, show (4 : ℕ) = 2 ^ 2 by norm_num]
     rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   · refine qOf_eq_of_offenders hV le_rfl (fun B hB => ?_) ⟨A, hA, B1_4_1 hV hA⟩
-    exact one_le_rAV_of_le_index hV hB.isA2 (hle B hB.1 hB.2.1 hB.2.2.1)
+    exact RAV.one_le_rAV_of_le_index hV hB.isA2 (hle B hB.1 hB.2.1 hB.2.2.1)
   · intro π hR
     have hπs : Function.Surjective π := hR.1
     have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) :=
@@ -151,7 +117,7 @@ theorem case6 (hV : ∀ v : S, v ^ 2 = 1) (C : Ctx G L)
       have : Nontrivial (alternatingGroup (Fin 6)) :=
         alternatingGroup.nontrivial_of_three_le_card (by simp)
       exact ι.toEquiv.nontrivial
-    have hπi : Function.Injective π := Bridge.injective_of_surjective_of_simple π hπs
+    have hπi : Function.Injective π := injective_of_simple π hπs
     obtain ⟨Θ', hΘ'⟩ := exists_n6Equiv_alt hR
     set P := (A.subgroupOf L).comap π with hP
     set P' := P.map (alternatingGroup (Fin 6)).subtype with hP'
@@ -220,7 +186,7 @@ theorem case3 (hV : ∀ v : S, v ^ 2 = 1) (C : Ctx G L)
       have hconj : swap c d = g * swap 0 1 * g⁻¹ := by
         rw [← hg0, ← hg1, Equiv.swap_apply_apply]
       have hoff' := B1.isFFStarOffender_conjAut hoff (hG g)
-      refine B6.le_ffJ hoff' ?_
+      refine B19.le_ffJ hoff' ?_
       rw [B1.mem_conjAut, hconj, map_mul, map_mul, map_inv]
       have : (M.ρ g)⁻¹ * (M.ρ g * M.ρ (swap 0 1) * (M.ρ g)⁻¹) * M.ρ g = M.ρ (swap 0 1) := by
         group
@@ -256,7 +222,7 @@ theorem case3 (hV : ∀ v : S, v ^ 2 = 1) (C : Ctx G L)
     obtain ⟨r, i, hr, -, -, hr3, -⟩ := exists_rank C hirr hcard hA8G hA81 hA8el
     have hge : 8 ≤ Nat.card A8 := by
       rw [hA8, Subgroup.card_map_of_injective M.ρ_inj]
-      have := length_le_card E8 e8List e8_nodup fun x hx => hx
+      have := list_length_le_card E8 e8List e8_nodup fun x hx => hx
       simpa [e8List] using this
     have : r = 3 := by
       by_contra h

@@ -13,12 +13,6 @@ section Baum
 
 variable {G : Type} [Group G] [Finite G] {T V : Subgroup G} (hV : IsElemAbelian 2 V)
 
-include hV in
-theorem mem_omegaOneCenterOf_thompsonJ (hVT : V ≤ T) {v : G} (hv : v ∈ V)
-    (hc : ∀ a ∈ thompsonJ T, a * v = v * a) : v ∈ omegaOneCenterOf (thompsonJ T) := by
-  rw [← (omegaOne_centralizer_thompsonJ T).1]
-  exact Subgroup.subset_closure ⟨⟨hVT hv, Subgroup.mem_centralizer_iff.2 hc⟩, hV.2 v hv⟩
-
 theorem autI_baum_le_cenIn (hVT : V ≤ T) (hTN : T ≤ Subgroup.normalizer (V : Set G)) :
     autI hV (baum T) ≤ cenIn (autI hV T) (fixV (autI hV (thompsonJ T))) := by
   have hJT : thompsonJ T ≤ T := iSup₂_le fun _ hA => hA.1
@@ -26,7 +20,7 @@ theorem autI_baum_le_cenIn (hVT : V ≤ T) (hTN : T ≤ Subgroup.normalizer (V :
   obtain ⟨g, hgB, rfl⟩ := (mem_autI hV).1 hφ
   refine ⟨(mem_autI hV).2 ⟨g, hgB.1, rfl⟩, fun u hu => ?_⟩
   have hc := (mem_fixV_autI hV (hJT.trans hTN) u).1 hu
-  have huΩ := mem_omegaOneCenterOf_thompsonJ hV hVT (IntMod.val_mem u)
+  have huΩ := S3AmalgamBound.mem_omegaOneCenter_of_centralizes hV hVT (IntMod.val_mem u)
     (Subgroup.mem_centralizer_iff.1 hc)
   refine IntMod.val_injective ?_
   rw [convI_apply_val]
@@ -37,7 +31,7 @@ theorem autI_baum_eq (hVT : V ≤ T) (hTN : T ≤ Subgroup.normalizer (V : Set G
     (hcen : cenIn (autI hV T) (fixV (autI hV (thompsonJ T))) ≤ autI hV (thompsonJ T)) :
     autI hV (baum T) = autI hV (thompsonJ T) :=
   le_antisymm ((autI_baum_le_cenIn hV hVT hTN).trans hcen)
-    (autI_mono hV (B6.thompsonJ_le_baum T))
+    (autI_mono hV (C5.thompsonJ_le_baum' T))
 
 end Baum
 

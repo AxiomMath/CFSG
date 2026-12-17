@@ -7,6 +7,8 @@ import CFSG.Quasithin.Vol2.Ch3Sec1D12
 public import CFSG.Quasithin.Background.C1PackC129Solv
 public import CFSG.Quasithin.Background.SimsD1Four
 public import CFSG.Quasithin.Background.SimsD1FourBlocks
+import CFSG.Shared.Quasithin.Background.A4Defs
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -97,7 +99,7 @@ theorem prodA3Blocks_of_factorization (hF : CFSG.CGT.PushingUpLit.AschbacherLoca
   have := hXsolv
   obtain ⟨Y, ⟨hYX, hYs, hYx⟩, hYM⟩ := hF.relative
     (CFSG.AGLEmbedding.LocalCGT.kProper_of_isKGroup (isKGroup_of_isSolvable _))
-    (CFSG.AGLEmbedding.LocalCGT.isCharacteristicP_of_charTwo hXchar)
+    (GH74.QTGen4.U42.VertexGen4.isCharP_of_charTwo hXchar)
     (CFSG.AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf hsyl)
     ((CFSG.AGLEmbedding.LocalCGT.centralizer_inf_le_cgsIn hsyl.2.1 hR1).trans hcgs)
     (fun B hB hBS hBc =>
@@ -108,9 +110,9 @@ theorem prodA3Blocks_of_factorization (hF : CFSG.CGT.PushingUpLit.AschbacherLoca
   have hA3 : IsAltType Y 3 := isAltType_three_of_inClassXBlock hYb
     (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hYX))
   have hbG : IsBlock2 G₂ Y := ⟨hYb.1, hYX.trans hXG₂,
-    (isSubnormal_iff_subgroupOf (hYX.trans hXG₂)).mp
-      (A4.subnormal_trans (IsBlock2.isSubnormal ⟨hYb.1, hYX, hYs⟩)
-        (A4.subnormal_of_normal hXG₂ hXnor))⟩
+    (IsSubnormal.iff_subgroupOf (hYX.trans hXG₂)).mp
+      (IsSubnormal.trans (IsBlock2.isSubnormal ⟨hYb.1, hYX, hYs⟩)
+        (A3.subnormal_of_normal hXG₂ hXnor))⟩
   have hfin : {L : Subgroup G | IsBlock2 G₂ L ∧ IsAltType L 3}.Finite := Set.toFinite _
   refine ⟨hfin.toFinset, fun L hL => hfin.mem_toFinset.mp hL, le_antisymm ?_ ?_⟩
   ·
@@ -167,7 +169,7 @@ theorem prodA3Blocks_general_of_factorization
     h'.sylow₁.1.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
   have hsyl' : IsSylowTwoOf (pCoreOf 2 (img e.ι₁ G₁))
       (twoResidual (img e.ι₂ G₂) ⊔ pCoreOf 2 (img e.ι₁ G₁)) := by
-    rw [F6.twoResidual_eq_oTwoUpper]
+    rw [H13.twoResidual_eq_oTwoUpper_bridge]
     exact EmptyFaithfulMultiple.inputD14Solvable_holds F _ _ _ _ _ h' hVR₂' hchief' hdual'
       hsolv' hchar'
   have hno' : ∀ C : Subgroup F, C ≤ pCoreOf 2 (img e.ι₁ G₁) → C ≠ ⊥ →

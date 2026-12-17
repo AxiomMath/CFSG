@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.TwoFour
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.WLocalElementary
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -43,7 +44,7 @@ theorem centralizer_adj_eq (h : Hyp G A f) (d : Datum A) {V₁ V₂ W : Subgroup
   have hKt : IsPGroup 2 (centralizer (A : Set G) ⊓ centralizer ({d.t} : Set G) : Subgroup G) :=
     (CFSG.SeitzReduction.inf_centralizer_isCyclic_of_standard h.standard ⟨d.R, h.cyc d.R⟩
       d.t_mem_K d.sector.t_order (h.core d.t d.sector.t_order)).2
-  have htE : d.t ∈ (W ⊔ zpowers d.t : Subgroup G) := mem_sup_right (mem_zpowers _)
+  have htE : d.t ∈ (W ⊔ zpowers d.t : Subgroup G) := Subgroup.mem_sup_right (mem_zpowers _)
   have h2 : IsPGroup 2 (centralizer ((W ⊔ zpowers d.t : Subgroup G) : Set G)) := by
     rw [IsPGroup.iff_orderOf]
     rintro ⟨x, hx⟩
@@ -51,8 +52,8 @@ theorem centralizer_adj_eq (h : Hyp G A f) (d : Datum A) {V₁ V₂ W : Subgroup
     have hxN : x ∈ normalizer (A : Set G) :=
       (OddStandard.centralizer_t_facts d.sector).1 (mem_centralizer_singleton_iff.mpr hxt)
     have hxW : x ∈ centralizer (W : Set G) :=
-      mem_centralizer_iff.mpr fun w hw => mem_centralizer_iff.mp hx w (mem_sup_left hw)
-    obtain ⟨w, hw, k, hk, rfl⟩ := OddStandard.Seitz77.mem_sup_of_commute
+      mem_centralizer_iff.mpr fun w hw => mem_centralizer_iff.mp hx w (Subgroup.mem_sup_left hw)
+    obtain ⟨w, hw, k, hk, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha k hk => mem_centralizer_iff.mp hk a (hWV ha).2)
       (h.facts.cent_radical d.V V₁ V₂ d.V_isSylow hR W hW ⟨hxN, hxW⟩)
     have hwk : w * k = k * w := mem_centralizer_iff.mp hk w (hWV hw).2
@@ -80,7 +81,7 @@ theorem centralizer_adj_eq (h : Hyp G A f) (d : Datum A) {V₁ V₂ W : Subgroup
   exact (h.isSylowOf_centralizer d hR hW).eq_of_le
     (fun x hx => mem_centralizer_iff.mpr fun y hy => by
       obtain ⟨-, hEe, -⟩ := (SylowSetting.of_datum d).adj_properties h.facts.toFusionFacts hR hW
-      exact comm_of_isElemAbelian hEe hy hx) le_rfl h2
+      exact RankThreeTheoremC.parity_comm hEe hy hx) le_rfl h2
 
 end Hyp
 
@@ -108,12 +109,12 @@ theorem exists_xSetting (h : Hyp G A f) (d : Datum A) {V₁ V₂ W : Subgroup G}
   have hW' : ∀ y, y ∈ W ↔ y ∈ D.ι.range := fun y => by rw [D.range_ι]
   have hEC : ∀ x ∈ (W ⊔ zpowers d.t : Subgroup G),
       x ∈ centralizer ((W ⊔ zpowers d.t : Subgroup G) : Set G) := fun x hx =>
-    mem_centralizer_iff.mpr fun y hy => comm_of_isElemAbelian hEe hy hx
+    mem_centralizer_iff.mpr fun y hy => RankThreeTheoremC.parity_comm hEe hy hx
   have hEN : ∀ x ∈ (W ⊔ zpowers d.t : Subgroup G),
       x ∈ normalizer ((W ⊔ zpowers d.t : Subgroup G) : Set G) := fun x hx =>
     centralizer_le_normalizer _ (hEC x hx)
   have hWC : ∀ x ∈ W, x ∈ centralizer (W : Set G) := fun x hx =>
-    mem_centralizer_iff.mpr fun y hy => comm_of_isElemAbelian hWe hy hx
+    mem_centralizer_iff.mpr fun y hy => RankThreeTheoremC.parity_comm hWe hy hx
   have hconjX : ∀ g ∈ normalizer ((W ⊔ zpowers d.t : Subgroup G) : Set G),
       ∀ x ∈ normalizer ((W ⊔ zpowers d.t : Subgroup G) : Set G) ⊓ centralizer (W : Set G),
         g * x * g⁻¹ ∈ normalizer ((W ⊔ zpowers d.t : Subgroup G) : Set G) ⊓
@@ -134,9 +135,9 @@ theorem exists_xSetting (h : Hyp G A f) (d : Datum A) {V₁ V₂ W : Subgroup G}
       tor := D.tor
       ι_add := fun u v => by rw [ofAdd_add, map_mul]
       ι_injective := D.ι_injective.comp Multiplicative.ofAdd.injective
-      ι_mem := fun v => ⟨hEN _ (mem_sup_left (D.ι_mem_W _)), hWC _ (D.ι_mem_W _)⟩
+      ι_mem := fun v => ⟨hEN _ (Subgroup.mem_sup_left (D.ι_mem_W _)), hWC _ (D.ι_mem_W _)⟩
       ι_comm := fun v x hx => mem_centralizer_iff.mp hx.2 _ (D.ι_mem_W _)
-      t_mem := ⟨hEN _ (mem_sup_right (mem_zpowers _)),
+      t_mem := ⟨hEN _ (Subgroup.mem_sup_right (mem_zpowers _)),
         mem_centralizer_iff.mpr fun y hy => d.V_comm_t (hWV hy)⟩
       t_mul_self := d.t_mul_self
       comm_mem := fun x hx => by
@@ -248,10 +249,10 @@ theorem exists_WData (h : Hyp G A f) (d : Datum A) {V₁ V₂ Vi : Subgroup G}
     exact honto u
   · intro P _ hP x hx
     rcases hor x (hP hx) with hxW | hxW
-    · exact mem_sup_left hxW
+    · exact Subgroup.mem_sup_left hxW
     · have e : x = x * d.t * d.t := by rw [mul_assoc, d.t_mul_self, mul_one]
       rw [e]
-      exact mul_mem (mem_sup_left hxW) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left hxW) (Subgroup.mem_sup_right (mem_zpowers _))
   · intro W' hW' hc hcd
     refine huniq W' (hW'.trans (sup_le hWX ((zpowers_le).mpr htX))) hc (by rw [hcd, hK])
 
@@ -275,10 +276,10 @@ theorem isPGroup_normalizer_inf_centralizer (h : Hyp G A f) (d : Datum A)
   refine (IsPGroup.to_sup_of_normal_left' hW2 ht2 ((zpowers_le).mpr
     (Subgroup.mem_normalizer_fintype fun x hx => htc x hx))).to_le fun x hx => ?_
   rcases hor x hx with hxW | hxW
-  · exact mem_sup_left hxW
+  · exact Subgroup.mem_sup_left hxW
   · have e : x = x * d.t * d.t := by rw [mul_assoc, d.t_mul_self, mul_one]
     rw [e]
-    exact mul_mem (mem_sup_left hxW) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left hxW) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem sup_eq (h : Hyp G A f) (d : Datum A) {V₁ V₂ Vi : Subgroup G}
     (hR : Radicals d.V V₁ V₂ (2 ^ f)) (hW : Vi = V₁ ∨ Vi = V₂) (w : WData d Vi (2 ^ f)) :
@@ -337,10 +338,10 @@ theorem mem_sup_iff (w : WData d Vi q) {x : G} :
       (Or.inr (by rw [ht2]; exact one_mem _)))
     exact hle hx
   · rintro (hx | hx)
-    · exact mem_sup_left hx
+    · exact Subgroup.mem_sup_left hx
     · have e : x = x * d.t * d.t := by rw [mul_assoc, ht2, mul_one]
       rw [e]
-      exact mul_mem (mem_sup_left hx) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right (mem_zpowers _))
 
 omit [Finite G] in
 theorem le_centralizer_t (w : WData d Vi q) : Vi ≤ centralizer ({d.t} : Set G) := by
@@ -365,7 +366,7 @@ theorem comm_conj (w : WData d Vi q) {n : G}
   have hnW := w.normal hn
   have hy : n * x * n⁻¹ ∈ w.W := (mem_normalizer_iff.mp hnW x).mp hx
   have ht' : n * d.t * n⁻¹ ∈ Vi ⊔ zpowers d.t :=
-    (mem_normalizer_iff.mp hn d.t).mp (mem_sup_right (mem_zpowers _))
+    (mem_normalizer_iff.mp hn d.t).mp (Subgroup.mem_sup_right (mem_zpowers _))
   have htW : n * d.t * n⁻¹ ∉ Vi := fun h => w.t_not_mem (by
     have h1 := (mem_normalizer_iff.mp hnW d.t).mpr (w.le_W h)
     exact h1)
@@ -380,7 +381,7 @@ theorem comm_conj (w : WData d Vi q) {n : G}
     have := (mem_normalizer_iff.mp w.t_norm _).mp hy
     rwa [inv_eq_of_mul_eq_one_right d.t_mul_self] at this
   have hc : v * (d.t * (n * x * n⁻¹) * d.t) = (d.t * (n * x * n⁻¹) * d.t) * v :=
-    comm_of_isElemAbelian w.elem hvW htconj
+    RankThreeTheoremC.parity_comm w.elem hvW htconj
   calc n * (d.t * x * d.t * x⁻¹) * n⁻¹ =
       (n * d.t * n⁻¹) * (n * x * n⁻¹) * (n * d.t * n⁻¹) * (n * x * n⁻¹)⁻¹ := by group
     _ = v * (d.t * (n * x * n⁻¹) * d.t) * v * (n * x * n⁻¹)⁻¹ := by
@@ -408,12 +409,12 @@ theorem mem_of_mem_normalizer (w : WData d Vi q) {n : G} (hnC : n ∈ centralize
   have hWn : w.W.map (MulAut.conj n).toMonoidHom = w.W := by
     refine w.unique _ ?_ ?_ ?_
     · rintro _ ⟨y, hy, rfl⟩
-      exact (mem_normalizer_iff.mp hnX y).mp (mem_sup_left hy)
+      exact (mem_normalizer_iff.mp hnX y).mp (Subgroup.mem_sup_left hy)
     · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-      rw [← map_mul, ← map_mul, comm_of_isElemAbelian w.elem ha hb]
+      rw [← map_mul, ← map_mul, RankThreeTheoremC.parity_comm w.elem ha hb]
     · rw [Subgroup.card_map_of_injective (MulAut.conj n).injective, w.card]
   have ht' : n * d.t * n⁻¹ ∈ w.W ⊔ zpowers d.t :=
-    (mem_normalizer_iff.mp hnX d.t).mp (mem_sup_right (mem_zpowers _))
+    (mem_normalizer_iff.mp hnX d.t).mp (Subgroup.mem_sup_right (mem_zpowers _))
   have htW : n * d.t * n⁻¹ ∉ w.W := fun h => by
     rw [← hWn] at h
     obtain ⟨y, hy, hyt⟩ := h
@@ -440,7 +441,7 @@ theorem mem_of_mem_normalizer (w : WData d Vi q) {n : G} (hnC : n ∈ centralize
     refine Subgroup.mem_normalizer_fintype fun e he => ?_
     rcases w.mem_adj_iff.mp he with he' | he'
     · rw [← mem_centralizer_iff.mp hnC e he', mul_inv_cancel_right]
-      exact mem_sup_left he'
+      exact Subgroup.mem_sup_left he'
     · have e1 : n * e * n⁻¹ = (n * (e * d.t) * n⁻¹) * a := by
         rw [ha]
         calc n * e * n⁻¹ = n * (e * (d.t * d.t)) * n⁻¹ := by rw [d.t_mul_self, mul_one]
@@ -448,7 +449,7 @@ theorem mem_of_mem_normalizer (w : WData d Vi q) {n : G} (hnC : n ∈ centralize
       rw [e1, ← mem_centralizer_iff.mp hnC _ he', mul_inv_cancel_right]
       have e2 : a = (a * d.t) * d.t := by rw [mul_assoc, d.t_mul_self, mul_one]
       rw [e2]
-      exact mul_mem (mem_sup_left he') (mul_mem (mem_sup_left hw0t) (mem_sup_right (mem_zpowers _)))
+      exact mul_mem (Subgroup.mem_sup_left he') (mul_mem (Subgroup.mem_sup_left hw0t) (Subgroup.mem_sup_right (mem_zpowers _)))
   exact w.le_sup_of_isPGroup _ hn2 (zpowers_le.mpr ⟨hnE, hnC⟩) (mem_zpowers n)
 
 theorem isSylowOf_centralizer (w : WData d Vi q) :
@@ -470,7 +471,7 @@ theorem isSylowOf_centralizer (w : WData d Vi q) :
   have hlt' : (w.W ⊔ zpowers d.t).subgroupOf T' < ⊤ :=
     lt_top_iff_ne_top.mpr fun h => hlt.not_ge (subgroupOf_eq_top.mp h)
   obtain ⟨x, hx, hxX⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt')
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt')
   rw [← subgroupOf_normalizer_eq hlt.le] at hx
   exact hxX (w.mem_of_mem_normalizer (map_subtype_le _ x.2) hx (hT'2.to_le (zpowers_le.mpr x.2)))
 

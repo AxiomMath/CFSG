@@ -2,6 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74XIBar
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74XDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public noncomputable section
 
@@ -9,31 +18,6 @@ namespace CFSG.ComponentClassification.HarrisLit.T1.S74
 
 open CFSG Subgroup CFSG.LieType.Universal.Spin
 open scoped commutatorElement
-
-theorem commutatorElement_mul_left_of_commute {G : Type*} [Group G] {a n y : G}
-    (han : Commute a n) (hay : Commute a y) : ⁅a * n, y⁆ = ⁅n, y⁆ := by
-  have h : Commute a (n * y * n⁻¹) := (han.mul_right hay).mul_right han.inv_right
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * n * y * (a * n)⁻¹ * y⁻¹ = a * (n * y * n⁻¹) * a⁻¹ * y⁻¹ := by group
-    _ = n * y * n⁻¹ * a * a⁻¹ * y⁻¹ := by rw [h.eq]
-    _ = n * y * n⁻¹ * y⁻¹ := by group
-
-theorem commutatorElement_mul_right_of_commute {G : Type*} [Group G] {a n x : G}
-    (han : Commute a n) (hax : Commute a x) : ⁅x, a * n⁆ = ⁅x, n⁆ := by
-  have h : Commute a (x * n * x⁻¹ * n⁻¹) :=
-    ((hax.mul_right han).mul_right hax.inv_right).mul_right han.inv_right
-  rw [commutatorElement_def, commutatorElement_def]
-  calc x * (a * n) * x⁻¹ * (a * n)⁻¹ = x * a * n * x⁻¹ * n⁻¹ * a⁻¹ := by group
-    _ = a * x * n * x⁻¹ * n⁻¹ * a⁻¹ := by rw [← hax.eq]
-    _ = a * (x * n * x⁻¹ * n⁻¹) * a⁻¹ := by group
-    _ = x * n * x⁻¹ * n⁻¹ * a * a⁻¹ := by rw [h.eq]
-    _ = x * n * x⁻¹ * n⁻¹ := by group
-
-theorem mul_mul_self_of_commute {G : Type*} [Group G] {a b : G} (h : a * b = b * a) :
-    a * b * (a * b) = a * a * (b * b) := by
-  calc a * b * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [h]
-    _ = a * a * (b * b) := by group
 
 abbrev pThree {K : Type} [Field K] (i : spinGroup (quadOdd 3 K))
     (P₂ : Subgroup (spinGroup (quadOdd 3 K))) : Subgroup (spinGroup (quadOdd 3 K)) :=
@@ -85,7 +69,7 @@ theorem exists_mul_of_mem_bSyl (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = p ^ f) (h5 : 5 ≤ p ^ f) (hP : P₂ ≤ spinJ₂ K)
     {x : spinGroup (quadOdd 3 K)} (hx : x ∈ bSyl i P₂) :
     ∃ b ∈ P₂, ∃ c ∈ pThree i P₂, x = b * c :=
-  exists_mul_of_mem_sup (commute_P₂_pThree hI hp hp2 hK h5 hP) hx
+  exists_mul_of_mem_sup_of_comm (commute_P₂_pThree hI hp hp2 hK h5 hP) hx
 
 theorem bSyl_le_ct (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f)
     (h5 : 5 ≤ p ^ f) (hP : P₂ ≤ spinJ₂ K) :
@@ -101,12 +85,12 @@ theorem conj_mem_bSyl (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat
     rw [commute_P₂_pThree hI hp hp2 hK h5 hP b hb c hc]
     group
   rw [e]
-  exact mul_mem (mem_sup_left (conj_mem_of_mem_pThree hI hc)) (mem_sup_right (conj_mem_pThree hb))
+  exact mul_mem (Subgroup.mem_sup_left (conj_mem_of_mem_pThree hI hc)) (Subgroup.mem_sup_right (conj_mem_pThree hb))
 
 theorem mem_normalizer_bSyl (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = p ^ f) (h5 : 5 ≤ p ^ f) (hP : P₂ ≤ spinJ₂ K) :
     i ∈ normalizer (bSyl i P₂ : Set (spinGroup (quadOdd 3 K))) :=
-  mem_normalizer_of_involution hI.mul_self fun _ hx => conj_mem_bSyl hI hp hp2 hK h5 hP hx
+  mem_normalizer_of_mul_self_eq_one hI.mul_self fun _ hx => conj_mem_bSyl hI hp hp2 hK h5 hP hx
 
 theorem bSyl_inf_zpowers (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = p ^ f) (h5 : 5 ≤ p ^ f) (hP : P₂ ≤ spinJ₂ K) :
@@ -114,7 +98,7 @@ theorem bSyl_inf_zpowers (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
   rw [eq_bot_iff]
   intro x hx
   obtain ⟨hx1, hx2⟩ := mem_inf.mp hx
-  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hI.mul_self hx2 with h | h
+  rcases mem_zpowers_involution hI.mul_self hx2 with h | h
   · exact (mem_bot).mpr h
   · exact absurd (h ▸ (mem_inf.mp (bSyl_le_ct hI hp hp2 hK h5 hP hx1)).1)
       (hI.not_mem_centralizer_t hp hp2 hK)
@@ -122,7 +106,7 @@ theorem bSyl_inf_zpowers (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
 theorem card_sSyl (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f)
     (h5 : 5 ≤ p ^ f) (hP : P₂ ≤ spinJ₂ K) :
     Nat.card ↥(sSyl i P₂) = Nat.card ↥(bSyl i P₂) * 2 := by
-  have h := card_sup_mul_card_inf_of_le_normalizer'
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes
     (zpowers_le.mpr (mem_normalizer_bSyl hI hp hp2 hK h5 hP))
   rw [bSyl_inf_zpowers hI hp hp2 hK h5 hP, card_bot, mul_one, Nat.card_zpowers,
     hI.orderOf_eq hp hp2 hK] at h
@@ -130,7 +114,7 @@ theorem card_sSyl (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.car
 
 theorem relIndex_bSyl (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f)
     (h5 : 5 ≤ p ^ f) (hP : P₂ ≤ spinJ₂ K) : (bSyl i P₂).relIndex (sSyl i P₂) = 2 := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have h := Subgroup.relIndex_mul_card (H := bSyl i P₂) (K := sSyl i P₂)
   rw [inf_of_le_left le_sup_left, card_sSyl hI hp hp2 hK h5 hP] at h
   exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (h.trans (mul_comm _ _))
@@ -143,7 +127,7 @@ theorem mem_sSyl (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card
   rw [coe_mul_of_right_le_normalizer_left _ _
     (zpowers_le.mpr (mem_normalizer_bSyl hI hp hp2 hK h5 hP))] at hx'
   obtain ⟨b, hb, y, hy, rfl⟩ := hx'
-  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hI.mul_self hy with rfl | rfl
+  rcases mem_zpowers_involution hI.mul_self hy with rfl | rfl
   · exact ⟨b, hb, Or.inl (mul_one b)⟩
   · exact ⟨b, hb, Or.inr rfl⟩
 
@@ -161,7 +145,7 @@ theorem mul_self_mem_bSyl (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
 theorem card_bSyl (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f)
     (h5 : 5 ≤ p ^ f) (hP : P₂ ≤ spinJ₂ K) :
     Nat.card ↥(bSyl i P₂) = Nat.card P₂ * Nat.card P₂ := by
-  rw [card_sup_of_commute (commute_P₂_pThree hI hp hp2 hK h5 hP),
+  rw [card_sup_eq_mul (commute_P₂_pThree hI hp hp2 hK h5 hP),
     card_map_of_injective (f := (MulAut.conj i).toMonoidHom) (MulAut.conj i).injective]
   rw [eq_bot_iff]
   intro x hx
@@ -224,12 +208,12 @@ theorem center_sSyl (hA4 : A4) (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   obtain ⟨-, hz1, hzc, -⟩ := spinZ_facts hp hp2 hK
   obtain ⟨-, hcentP⟩ := (hA4 K hodd).2 P₂ hP hP2 hPi
-  have hiS : i ∈ sSyl i P₂ := mem_sup_right (mem_zpowers i)
+  have hiS : i ∈ sSyl i P₂ := Subgroup.mem_sup_right (mem_zpowers i)
   obtain ⟨b, hb, rfl | rfl⟩ := mem_sSyl hI hp hp2 hK h5 hP hx
   · obtain ⟨b₂, hb₂, b₃, hb₃, rfl⟩ := exists_mul_of_mem_bSyl hI hp hp2 hK h5 hP hb
     have h2 : ∀ y ∈ P₂, b₂ * y = y * b₂ := by
       intro y hy
-      have h := hcent y (mem_sup_left (mem_sup_left hy))
+      have h := hcent y (Subgroup.mem_sup_left (Subgroup.mem_sup_left hy))
       have hy3 : b₃ * y = y * b₃ := (commute_P₂_pThree hI hp hp2 hK h5 hP y hy b₃ hb₃).symm
       have e : b₂ * y * b₃ = y * b₂ * b₃ := by
         calc b₂ * y * b₃ = b₂ * (b₃ * y) := by rw [hy3]; group
@@ -239,7 +223,7 @@ theorem center_sSyl (hA4 : A4) (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
       exact mul_right_cancel e
     have h3 : ∀ y ∈ pThree i P₂, b₃ * y = y * b₃ := by
       intro y hy
-      have h := hcent y (mem_sup_left (mem_sup_right hy))
+      have h := hcent y (Subgroup.mem_sup_left (Subgroup.mem_sup_right hy))
       have hy2 : b₂ * y = y * b₂ := commute_P₂_pThree hI hp hp2 hK h5 hP b₂ hb₂ y hy
       have e : b₂ * (b₃ * y) = b₂ * (y * b₃) := by
         calc b₂ * (b₃ * y) = b₂ * b₃ * y := by group
@@ -267,7 +251,7 @@ theorem center_sSyl (hA4 : A4) (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
     · exact Or.inr (tSeven_mul_zt hp hp2 hK)
   · exfalso
     have ht : tSeven K ∈ sSyl i P₂ :=
-      mem_sup_left (mem_sup_left (tSeven_mem_P₂ hA4 hp hp2 hK hP hP2 hPi))
+      Subgroup.mem_sup_left (Subgroup.mem_sup_left (tSeven_mem_P₂ hA4 hp hp2 hK hP hP2 hPi))
     have h := hcent _ ht
     have hbt : b * tSeven K = tSeven K * b :=
       mem_centralizer_singleton_iff.mp (mem_inf.mp (bSyl_le_ct hI hp hp2 hK h5 hP hb)).1
@@ -307,7 +291,7 @@ theorem conj_i_sSyl (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
       _ = b₃⁻¹ * b₂⁻¹ := mul_inv_rev _ _
       _ = b₂⁻¹ * b₃⁻¹ := (commute_spinJ₂_spinJ₃ h4 (inv_mem hb₂J) (inv_mem hb₃J)).symm
   obtain ⟨-, h3⟩ := eq_of_mul_eq_mul_J₂J₃ hp hp2 hK h5 h32 (inv_mem hb₂J) h23 (inv_mem hb₃J) e3
-  refine ⟨b₂, mem_sup_left (mem_sup_left hb₂), ?_⟩
+  refine ⟨b₂, Subgroup.mem_sup_left (Subgroup.mem_sup_left hb₂), ?_⟩
   have hb₃' : b₃ = (i * b₂ * i⁻¹)⁻¹ := by rw [h3, inv_inv]
   rw [hb₃']
   group
@@ -316,7 +300,7 @@ theorem sqrt_bSyl (hA4 : A4) (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = p ^ f) (h5 : 5 ≤ p ^ f) (hP : P₂ ≤ spinJ₂ K) (hP2 : IsPGroup 2 P₂)
     (hPi : ¬ 2 ∣ P₂.relIndex (spinJ₂ K)) :
     (sqrtSet (bSyl i P₂) (spinZ K)).ncard ≠ (sqrtSet (bSyl i P₂) (spinZ K * tSeven K)).ncard := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   obtain ⟨-, -, hzc, htt, ht1, -, -, ht2J, hzt3J, -⟩ := spinZ_facts hp hp2 hK
   obtain ⟨⟨a, ha, b, hb, haa, hbb, hab⟩, -⟩ := (hA4 K hodd).2 P₂ hP hP2 hPi
@@ -351,7 +335,7 @@ theorem sqrt_bSyl (hA4 : A4) (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
       obtain ⟨b₂, hb₂, b₃, hb₃, rfl, e1, e2⟩ := hsq hx ht2J hzt3J hxx
       exact ⟨(b₂, b₃), ⟨⟨hb₂, e1⟩, ⟨hb₃, e2⟩⟩, rfl⟩
     · rintro ⟨⟨b₂, b₃⟩, ⟨⟨hb₂, e1⟩, ⟨hb₃, e2⟩⟩, rfl⟩
-      refine ⟨mul_mem (mem_sup_left hb₂) (mem_sup_right hb₃), ?_⟩
+      refine ⟨mul_mem (Subgroup.mem_sup_left hb₂) (Subgroup.mem_sup_right hb₃), ?_⟩
       show b₂ * b₃ * (b₂ * b₃) = spinZ K
       rw [hprod hb₂ hb₃, e1, e2, tSeven_mul_zt hp hp2 hK]
   have hzt : sqrtSet (bSyl i P₂) (spinZ K * tSeven K) =
@@ -364,7 +348,7 @@ theorem sqrt_bSyl (hA4 : A4) (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
       obtain ⟨b₂, hb₂, b₃, hb₃, rfl, e1, e2⟩ := hsq hx (one_mem _) hzt3J hxx
       exact ⟨(b₂, b₃), ⟨⟨hb₂, e1⟩, ⟨hb₃, e2⟩⟩, rfl⟩
     · rintro ⟨⟨b₂, b₃⟩, ⟨⟨hb₂, e1⟩, ⟨hb₃, e2⟩⟩, rfl⟩
-      refine ⟨mul_mem (mem_sup_left hb₂) (mem_sup_right hb₃), ?_⟩
+      refine ⟨mul_mem (Subgroup.mem_sup_left hb₂) (Subgroup.mem_sup_right hb₃), ?_⟩
       show b₂ * b₃ * (b₂ * b₃) = spinZ K * tSeven K
       rw [hprod hb₂ hb₃, e1, e2, one_mul]
   have hA₂ : sqrtSet P₂ (tSeven K) ⊆ (P₂ : Set (spinGroup (quadOdd 3 K))) := fun _ h => h.1
@@ -428,7 +412,7 @@ theorem dP_le_bSyl (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = p ^ f) (h5 : 5 ≤ p ^ f) : dP hI hp hp2 hK h5 P₂ ≤ bSyl i P₂ := by
   rintro _ ⟨b, hb, rfl⟩
   rw [IsIBar.diag_apply]
-  exact mul_mem (mem_sup_left (mem_subgroupOf.mp hb)) (mem_sup_right (conj_mem_pThree
+  exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.mp hb)) (Subgroup.mem_sup_right (conj_mem_pThree
     (mem_subgroupOf.mp hb)))
 
 theorem card_dP (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
@@ -467,7 +451,7 @@ theorem card_inf_ne (hA4 : A4) (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
     (hPi : ¬ 2 ∣ P₂.relIndex (spinJ₂ K)) :
     Nat.card ↥(sSyl i P₂ ⊓ centralizer ({i} : Set (spinGroup (quadOdd 3 K)))) ≠
     Nat.card ↥(bSyl i P₂) := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   obtain ⟨-, -, -, -, ht1, -⟩ := spinZ_facts hp hp2 hK
   obtain ⟨⟨a, ha, b, hb, haa, -, hab⟩, -⟩ := (hA4 K hodd).2 P₂ hP hP2 hPi
@@ -520,7 +504,7 @@ theorem spinZ_mem_commutator_dP (hA4 : A4) (hI : IsIBar K i) (hp : p.Prime) (hp2
     (hK : Nat.card K = p ^ f) (h5 : 5 ≤ p ^ f) (hP : P₂ ≤ spinJ₂ K) (hP2 : IsPGroup 2 P₂)
     (hPi : ¬ 2 ∣ P₂.relIndex (spinJ₂ K)) :
     spinZ K ∈ ⁅dP hI hp hp2 hK h5 P₂, dP hI hp hp2 hK h5 P₂⁆ := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   obtain ⟨-, -, hzc, htt, -, -, -, ht2J, -⟩ := spinZ_facts hp hp2 hK
@@ -594,14 +578,14 @@ abbrev oddQThree (K : Type) [Field K] : Subgroup (spinGroup (quadOdd 3 K)) :=
 
 theorem odd_relIndex_mX (hF1 : F1) (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f)
     (h5 : 5 ≤ p ^ f) : Odd ((mX K).relIndex (centQThree K)) := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   obtain ⟨-, hle⟩ := hF1 K hodd (hK ▸ h5)
   have hKn : ∀ y ∈ centQThree K, ∀ k ∈ oddQThree K, y * k * y⁻¹ ∈ oddQThree K :=
-    fun _ hy _ hk => CFSG.Walter.conj_mem_map_of_characteristic (le_normalizer hy) hk
+    fun _ hy _ hk => conj_mem_map_of_characteristic' (le_normalizer hy) hk
   have hMN : mX K ≤ normalizer (oddQThree K : Set (spinGroup (quadOdd 3 K))) :=
     le_normalizer_of_conj_mem hKn inf_le_left
-  have hcard := card_sup_mul_card_inf_of_le_normalizer' hMN
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes hMN
   have hsup : oddQThree K ⊔ mX K = centQThree K :=
     le_antisymm (sup_le (map_subtype_le _) inf_le_left) hle
   rw [hsup] at hcard
@@ -625,7 +609,7 @@ theorem odd_relIndex_mX (hF1 : F1) (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card
 theorem odd_relIndex_sSyl (hA2 : A2) (hI : IsIBar K i) (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = p ^ f) (h5 : 5 ≤ p ^ f) (hP : P₂ ≤ spinJ₂ K)
     (hPi : ¬ 2 ∣ P₂.relIndex (spinJ₂ K)) : Odd ((sSyl i P₂).relIndex (mX K)) := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have hodd : Odd (Nat.card K) := hK ▸ (hp.odd_of_ne_two hp2).pow
   have hm : Odd (P₂.relIndex (spinJ₂ K)) := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hPi)
   have h1 := Subgroup.relIndex_mul_card (H := sSyl i P₂) (K := mX K)
@@ -650,7 +634,7 @@ theorem sylowFacts_of (hF1 : F1) (hA2 : A2) (hA4 : A4) (hI : IsIBar K i) (hp : p
     (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f) (h5 : 5 ≤ p ^ f) (hP : P₂ ≤ spinJ₂ K)
     (hP2 : IsPGroup 2 P₂) (hPi : ¬ 2 ∣ P₂.relIndex (spinJ₂ K)) :
     SylowFacts K i (sSyl i P₂) (bSyl i P₂) := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have htP := tSeven_mem_P₂ hA4 hp hp2 hK hP hP2 hPi
   have hiZ : IsPGroup 2 ↥(zpowers i) := IsPGroup.of_card (n := 1) (by
@@ -660,7 +644,7 @@ theorem sylowFacts_of (hF1 : F1) (hA2 : A2) (hA4 : A4) (hI : IsIBar K i) (hp : p
       rw [commute_P₂_pThree hI hp hp2 hK h5 hP b hb c hc, mul_inv_cancel_right]
       exact hc) le_rfl)
   refine ⟨?_, ?_, ?_, le_sup_left, relIndex_bSyl hI hp hp2 hK h5 hP,
-    mem_sup_right (mem_zpowers i), mem_sup_left htP, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    Subgroup.mem_sup_right (mem_zpowers i), Subgroup.mem_sup_left htP, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   ·
     exact hB2.to_sup_of_normal_left' hiZ (zpowers_le.mpr (mem_normalizer_bSyl hI hp hp2 hK h5 hP))
   ·
@@ -671,7 +655,7 @@ theorem sylowFacts_of (hF1 : F1) (hA2 : A2) (hA4 : A4) (hI : IsIBar K i) (hp : p
       hPi).mul (odd_relIndex_mX hF1 hp hp2 hK h5)))
   ·
     rw [← tSeven_mul_zt hp hp2 hK, ← hI.conj_t]
-    exact mul_mem (mem_sup_left htP) (mem_sup_right (conj_mem_pThree htP))
+    exact mul_mem (Subgroup.mem_sup_left htP) (Subgroup.mem_sup_right (conj_mem_pThree htP))
   ·
     intro x hx
     exact (mem_centralizer_singleton_iff.mp (mem_inf.mp (bSyl_le_ct hI hp hp2 hK h5 hP hx)).1).symm
@@ -697,7 +681,7 @@ theorem sylowFacts_of (hF1 : F1) (hA2 : A2) (hA4 : A4) (hI : IsIBar K i) (hp : p
 theorem exists_sylowFacts (hF1 : F1) (hA2 : A2) (hA4 : A4) (hI : IsIBar K i) (hp : p.Prime)
     (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f) (h5 : 5 ≤ p ^ f) :
     ∃ S₀ B : Subgroup (spinGroup (quadOdd 3 K)), SylowFacts K i S₀ B := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P⟩ : Nonempty (Sylow 2 ↥(spinJ₂ K)) := inferInstance
   have hPi : ¬ 2 ∣ ((P : Subgroup ↥(spinJ₂ K)).map (spinJ₂ K).subtype).relIndex (spinJ₂ K) := by

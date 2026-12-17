@@ -44,7 +44,7 @@ theorem tImage_commutator {S : Subgroup G} (θ : MulAut ↥S) {H K : Subgroup G}
       have hbS := tImage_le θ K hb
       rw [commutatorElement_def]
       exact S.mul_mem (S.mul_mem (S.mul_mem haS hbS) (S.inv_mem haS)) (S.inv_mem hbS)
-    have h2 := tImage_mono' θ h1
+    have h2 := S36.tImage_mono θ h1
     rwa [tImage_tImage_inv' θ hle] at h2
   · rw [Subgroup.commutator_le]
     intro a ha b hb

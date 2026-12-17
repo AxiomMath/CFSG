@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Sec5M4
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4CP
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -26,19 +28,6 @@ theorem mem_str83X1 {L1 L2 S : Subgroup G} {x : G} :
       x ∈ Subgroup.normalizer (Z1 L1 L2 S : Set G) ∧
       ∀ u ∈ L1 ⊔ S, x * u * x⁻¹ * u⁻¹ ∈ Z1 L1 L2 S :=
   Iff.rfl
-
-theorem str83G4_sup_le_centralizer_z1
-    {L1 L2 S : Subgroup G} {a : ℕ} (hfr : Str83G4Frame L1 L2 S a) :
-    L1 ⊔ S ≤ Subgroup.centralizer (Z1 L1 L2 S : Set G) := by
-  obtain ⟨hF, hB, ha, hSz, hL2, hZI⟩ := hfr
-  obtain ⟨hZ1eq, -⟩ := str83_caseI_basics hF hB ha hSz hL2 hZI
-  refine sup_le (le_sup_left.trans hZI) ?_
-  rw [hZ1eq]
-  intro s hs
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  exact (Subgroup.mem_centralizer_iff.mp
-    (A4.centerOf_le_centralizer S (A4.omegaOneCenterOf_le_centerOf S hz)) s hs).symm
 
 theorem str83G4_z1_le_x
     {L1 L2 S : Subgroup G} {a : ℕ} (hfr : Str83G4Frame L1 L2 S a) :
@@ -142,7 +131,7 @@ theorem str83G4_commutator_x1_oTwo_eq_bot
       oTwoUpper (L1 ⊔ S)⁆ ≤ Z1 L1 L2 S :=
     Subgroup.commutator_le.mpr fun x hx u hu => hx.2.2 u ((oTwoUpper_le (L1 ⊔ S)) hu)
   have hW : IsPGroup 2 (str83X1 L1 L2 S) :=
-    (B2F.isPGroup_of_isElemAbelian hX).to_le (str83G4_x1_le_x L1 L2 S)
+    (G92.isPGroup_two_of_elem hX).to_le (str83G4_x1_le_x L1 L2 S)
   have hWle : str83X1 L1 L2 S ≤ L1 ⊔ S :=
     (str83G4_x1_le_x L1 L2 S).trans (str83G4_x_le_sup hfr)
   have hNW : L1 ⊔ S ≤ Subgroup.normalizer
@@ -257,7 +246,7 @@ theorem str83N_normal
   exact F112W.isNormalIn_of_le_normalizer
     (sup_le (F112W.commutator_le_self_of_le_normalizer ((oTwoUpper_le (L1 ⊔ S)).trans hHX))
       (str83G4_z1_le_x hfr))
-    (D14.le_normalizer_sup hHcomm hHZ)
+    (le_normalizer_sup' hHcomm hHZ)
 
 theorem str83N1_normal
     {L1 L2 S : Subgroup G} {a : ℕ} (hfr : Str83G4Frame L1 L2 S a) :
@@ -282,7 +271,7 @@ theorem str83N1_lt_n
     heq.ge.trans (str83N1_le_x1 L1 L2 S)
   have hXO2 : ⁅str83X L1 L2 S, oTwoUpper (L1 ⊔ S)⁆ ≤ str83X1 L1 L2 S :=
     (show ⁅str83X L1 L2 S, oTwoUpper (L1 ⊔ S)⁆ ≤ str83N L1 L2 S from le_sup_left).trans hNle
-  have hWp : IsPGroup 2 (str83X L1 L2 S) := B2F.isPGroup_of_isElemAbelian hX
+  have hWp : IsPGroup 2 (str83X L1 L2 S) := G92.isPGroup_two_of_elem hX
   have hWH : str83X L1 L2 S ≤ L1 ⊔ S := str83G4_x_le_sup hfr
   have hHW : L1 ⊔ S ≤ Subgroup.normalizer (str83X L1 L2 S : Set G) :=
     str83G4_sup_le_normalizer_x hfr
@@ -295,7 +284,7 @@ theorem str83N1_lt_n
     le_bot_iff.mp (hstep.trans (le_of_eq hbot))
   obtain ⟨L, N', hchief, hZ1L, hnc⟩ := str83G4_exists_chiefStep hfr
   apply hnc
-  rw [F6.twoResidual_eq_oTwoUpper]
+  rw [H13.twoResidual_eq_oTwoUpper_bridge]
   intro u hu
   refine ⟨(oTwoUpper_le (L1 ⊔ S)) hu,
     (D14.le_normalizer_of_isNormalIn hchief.2.1) ((oTwoUpper_le (L1 ⊔ S)) hu), ?_⟩
@@ -321,7 +310,7 @@ theorem str83G4_commutator_x_oTwo_eq_commutator_n_oTwo
     ⁅str83X L1 L2 S, oTwoUpper (L1 ⊔ S)⁆ =
       ⁅str83N L1 L2 S, oTwoUpper (L1 ⊔ S)⁆ := by
   refine le_antisymm ?_ (Subgroup.commutator_mono (str83N_le_x hfr) le_rfl)
-  have hWp : IsPGroup 2 (str83X L1 L2 S) := B2F.isPGroup_of_isElemAbelian hX
+  have hWp : IsPGroup 2 (str83X L1 L2 S) := G92.isPGroup_two_of_elem hX
   have hWH : str83X L1 L2 S ≤ L1 ⊔ S := str83G4_x_le_sup hfr
   have hHW : L1 ⊔ S ≤ Subgroup.normalizer (str83X L1 L2 S : Set G) :=
     str83G4_sup_le_normalizer_x hfr
@@ -379,7 +368,7 @@ theorem str83G4_isChiefStep_n_n1
       have h2 := (str83N1 L1 L2 S).inv_mem h1
       rwa [show (u * m * u⁻¹ * m⁻¹)⁻¹ = ⁅m, u⁆ by
         simp only [commutatorElement_def]; group] at h2
-    have hMp : IsPGroup 2 M := (B2F.isPGroup_of_isElemAbelian hX).to_le hMX
+    have hMp : IsPGroup 2 M := (G92.isPGroup_two_of_elem hX).to_le hMX
     have hHM : L1 ⊔ S ≤ Subgroup.normalizer (M : Set G) :=
       D14.le_normalizer_of_isNormalIn hMn
     have hstepM := D14.commutator_le_commutator_commutator (H := L1 ⊔ S)

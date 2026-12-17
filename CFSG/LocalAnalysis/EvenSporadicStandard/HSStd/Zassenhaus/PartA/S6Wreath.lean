@@ -2,18 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6Perm
+import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S6PermK
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
 
 open Subgroup Wreath
-
-theorem s6_base_pow {A : Type*} [Group A] (a b : A) (n : ℕ) :
-    (base a b) ^ n = base (a ^ n) (b ^ n) := by
-  unfold base
-  rw [← map_pow]
-  rfl
 
 theorem s6_tau_conj_helper {A : Type*} [Group A] (p q a b : A) :
     base p q * tau * (base a b * tau)⁻¹ = base (p * a⁻¹) (q * b⁻¹) := by
@@ -44,7 +39,7 @@ theorem s6_three_elt (g : Wr2 (Equiv.Perm (Fin 5))) (h3 : g ^ 3 = 1) (h1 : g ≠
     obtain ⟨hab, -⟩ := hc
     subst hab
     refine ⟨a, ?_, ?_, rfl⟩
-    · rw [s6_base_pow, ← base_one, base_injective] at h3
+    · rw [InnerFiveS0.base_pow, ← base_one, base_injective] at h3
       exact h3.1
     · rintro rfl
       exact h1 base_one
@@ -55,7 +50,7 @@ theorem s6_three_elt (g : Wr2 (Equiv.Perm (Fin 5))) (h3 : g ^ 3 = 1) (h1 : g ≠
 theorem s6_card_perm_cent (c : Equiv.Perm (Fin 5)) (h3 : c ^ 3 = 1) (h1 : c ≠ 1) :
     Nat.card (centralizer ({c} : Set (Equiv.Perm (Fin 5)))) = 6 := by
   classical
-  have h := s6_cent3_card c h3 h1
+  have h := S6PermK.cent3_card c h3 h1
   rw [Nat.card_congr (Equiv.subtypeEquivRight (fun p => mem_centralizer_singleton_iff)),
     Nat.card_eq_fintype_card, Fintype.card_subtype]
   simpa only [commute_iff_eq] using h
@@ -87,8 +82,8 @@ theorem s6_solvable_cent (c : Equiv.Perm (Fin 5)) (h3 : c ^ 3 = 1) (h1 : c ≠ 1
     apply Subtype.ext
     apply Subtype.ext
     show (x : Wr2 (Equiv.Perm (Fin 5))) * y = y * x
-    rw [hx, hy, base_mul_base, base_mul_base, s6_cent3_comm c h3 h1 p p' hp hp',
-      s6_cent3_comm c h3 h1 q q' hq hq']
+    rw [hx, hy, base_mul_base, base_mul_base, S6PermK.cent3_comm c h3 h1 p p' hp hp',
+      S6PermK.cent3_comm c h3 h1 q q' hq hq']
   have : Group.IsSolvable f.ker := Group.isSolvable_of_comm hker
   exact Group.isSolvable_of_ker_le_range f.ker.subtype f (by
     intro x hx
@@ -135,9 +130,9 @@ theorem s6_N_bound (N : Subgroup (Wr2 (Equiv.Perm (Fin 5))))
     have hz := hρρ _ hx
     rw [s6_commutator_base] at hz
     have hz3 : (base (ρ * a * ρ⁻¹ * a⁻¹) (ρ * b * ρ⁻¹ * b⁻¹)) ^ 3 = 1 := by
-      rw [s6_base_pow, ← base_one, base_injective]
-      exact ⟨s6_comm_cube ((s6_factA i j hij ρ a hρ3 hρ1 hρσ ha).1),
-        s6_comm_cube ((s6_factA i j hij ρ b hρ3 hρ1 hρσ hb).1)⟩
+      rw [InnerFiveS0.base_pow, ← base_one, base_injective]
+      exact ⟨s6_comm_cube ((S6PermK.factA i j hij ρ a hρ3 hρ1 hρσ ha).1),
+        s6_comm_cube ((S6PermK.factA i j hij ρ b hρ3 hρ1 hρσ hb).1)⟩
     have hz1 := no3 _ hz hz3
     rw [← base_one, base_injective] at hz1
     have hcomm : ∀ c : Equiv.Perm (Fin 5), ρ * c * ρ⁻¹ * c⁻¹ = 1 → c * ρ = ρ * c := fun c h =>
@@ -146,18 +141,18 @@ theorem s6_N_bound (N : Subgroup (Wr2 (Equiv.Perm (Fin 5))))
     have hρb : b * ρ = ρ * b := hcomm b hz1.2
     have hx4 : (base a b) ^ 4 ∈ N := N.pow_mem hx 4
     have h4 : ((base a b) ^ 4) ^ 3 = 1 := by
-      rw [← pow_mul, show (4 * 3 : ℕ) = 12 from rfl, s6_base_pow, ← base_one, base_injective]
-      exact ⟨((s6_factA i j hij ρ a hρ3 hρ1 hρσ ha).2 hρa).1,
-        ((s6_factA i j hij ρ b hρ3 hρ1 hρσ hb).2 hρb).1⟩
+      rw [← pow_mul, show (4 * 3 : ℕ) = 12 from rfl, InnerFiveS0.base_pow, ← base_one, base_injective]
+      exact ⟨((S6PermK.factA i j hij ρ a hρ3 hρ1 hρσ ha).2 hρa).1,
+        ((S6PermK.factA i j hij ρ b hρ3 hρ1 hρσ hb).2 hρb).1⟩
     have h41 := no3 _ hx4 h4
-    rw [s6_base_pow, ← base_one, base_injective] at h41
-    exact ⟨a, b, ((s6_factA i j hij ρ a hρ3 hρ1 hρσ ha).2 hρa).2 h41.1,
-      ((s6_factA i j hij ρ b hρ3 hρ1 hρσ hb).2 hρb).2 h41.2, rfl⟩
+    rw [InnerFiveS0.base_pow, ← base_one, base_injective] at h41
+    exact ⟨a, b, ((S6PermK.factA i j hij ρ a hρ3 hρ1 hρσ ha).2 hρa).2 h41.1,
+      ((S6PermK.factA i j hij ρ b hρ3 hρ1 hρσ hb).2 hρb).2 h41.2, rfl⟩
   · exfalso
     have hz := h1ρ _ hx
     rw [s6_commutator_tau] at hz
     have hz3 : (base ρ (b * ρ⁻¹ * b⁻¹)) ^ 3 = 1 := by
-      rw [s6_base_pow, ← base_one, base_injective]
+      rw [InnerFiveS0.base_pow, ← base_one, base_injective]
       refine ⟨hρ3, ?_⟩
       rw [conj_pow, inv_pow, hρ3, inv_one]
       group

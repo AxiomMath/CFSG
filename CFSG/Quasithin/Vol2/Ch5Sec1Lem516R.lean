@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Thm5114
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem322Eight
 public import CFSG.Quasithin.H13.U3L14J
 public import CFSG.Quasithin.H13.A7Nat1238NQBase
+import CFSG.Shared.Quasithin.H13.StatementsFSU
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -45,7 +47,7 @@ theorem omega_le_reducedAggregate :
   exact (le_conjClosure _ _).trans (A7.le_reducedAggregate_of_isTwoReducedIn hred)
 
 theorem reducedAggregate_le_T : reducedAggregate (L ⊔ T) ≤ T :=
-  (Lem3228.reducedAggregate_le_pCoreOf' _).trans
+  (reducedAggregate_le_pCoreOf _).trans
     (F7.isSylowTwoOf_pCoreOf_le (h.isSylowTwoOf le_sup_right))
 
 theorem inf_centralizer_T :
@@ -55,7 +57,7 @@ theorem inf_centralizer_T :
     refine Subgroup.subset_closure ⟨⟨h.reducedAggregate_le_T hx.1, hx.2⟩, ?_⟩
     exact (reducedAggregate_props _).1 x hx.1
   · exact le_inf h.omega_le_reducedAggregate
-      ((quasithinOmegaOneCenter_le_inf T).trans inf_le_right)
+      ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
 
 theorem dichotomy (h331 : Stmt3_3_1) (hC58 : TheoremC58) (h317 : AS317Sylow)
     (h512 : Stmt5_1_2) (hW : IsCh5Module T L W) (hH : IsHStar T M H) :

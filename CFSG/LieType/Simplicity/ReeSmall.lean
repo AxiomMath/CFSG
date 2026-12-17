@@ -19,7 +19,7 @@ theorem wordProd_longWord_smul
     (coxeterSystem t.tag).wordProd t.longWord • β = -β := by
   apply Subtype.ext
   change (coxeterSystem t.tag).wordProd t.longWord • β.1 = -β.1
-  rw [CFSG.LieType.Ree.wordProd_smul, ← root_rootPos β]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', ← root_rootPos β]
   have hlt := rootPos_lt β
   generalize rootPos β = m at hlt ⊢
   revert m
@@ -280,7 +280,7 @@ theorem longWord_mem_relWeylRee
     (coxeterSystem t.tag).wordProd t.longWord ∈ t.relWeylRee := by
   rw [ReeTag.mem_relWeylRee, ReeTag.weylPerm_wordProd]
   refine ext_single fun k => ?_
-  rw [CFSG.LieType.Ree.wordProd_smul, CFSG.LieType.Ree.wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert k
   cases t <;> decide +kernel
 

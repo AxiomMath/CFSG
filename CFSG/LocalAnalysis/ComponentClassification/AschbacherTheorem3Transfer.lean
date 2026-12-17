@@ -42,16 +42,6 @@ theorem Frame.commutator_le {G T : Subgroup X} (hF : Frame G T) : ⁅G, T⁆ ≤
     (Subgroup.mem_normalizer_iff.mp (hF.le_normalizer ht) _).mp (G.inv_mem hg)
   simpa [mul_assoc] using G.mul_mem hg h1
 
-theorem oddCore_eq_componentClassificationOddCore (H : Type*) [Group H] :
-    CFSG.oddCore H = CFSG.Open.componentClassificationOddCore H := rfl
-
-theorem odd_card_oddCore (H : Type*) [Group H] [Finite H] : Odd (Nat.card (CFSG.oddCore H)) :=
-  OddCore.odd_card H
-
-theorem map_oddCore_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.oddCore A).map e.toMonoidHom = CFSG.oddCore B :=
-  OddCore.equiv_invariant e
-
 theorem comap_oddCore_le {A B : Type*} [Group A] [Group B] [Finite A] (φ : A →* B)
     (hφ : Function.Surjective φ) (hker : Odd (Nat.card φ.ker)) :
     (CFSG.oddCore B).comap φ ≤ CFSG.oddCore A := by
@@ -70,7 +60,7 @@ theorem comap_oddCore_le {A B : Type*} [Group A] [Group B] [Finite A] (φ : A �
     exact hrel
   have hodd : Odd (Nat.card L) := by
     rw [← hcard, hindex]
-    exact hker.mul (odd_card_oddCore B)
+    exact hker.mul (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore B)
   exact le_sSup ⟨hLn, hodd⟩
 
 theorem le_map_oddCore {G P : Subgroup X} (hPG : P ≤ G)
@@ -218,15 +208,5 @@ theorem commutator_le_oddCore_of_quotient [Finite X] {G T : Subgroup X} (hF : Fr
     rw [Subgroup.mem_comap, hφx]
     exact hy
   exact ⟨⟨x, hxG⟩, hle hmem, rfl⟩
-
-theorem card_quotient_lt [Finite X] {N : Subgroup X} [N.Normal] (hN : N ≠ ⊥) :
-    Nat.card (X ⧸ N) < Nat.card X := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N]
-  have h1 : 1 < Nat.card N := by
-    rw [Finite.one_lt_card_iff_nontrivial, Subgroup.nontrivial_iff_ne_bot]
-    exact hN
-  have h2 : 0 < Nat.card (X ⧸ N) := Nat.card_pos
-  calc Nat.card (X ⧸ N) = Nat.card (X ⧸ N) * 1 := (mul_one _).symm
-    _ < Nat.card (X ⧸ N) * Nat.card N := Nat.mul_lt_mul_of_pos_left h1 h2
 
 end CFSG.ComponentClassification.AschbacherTheorem3

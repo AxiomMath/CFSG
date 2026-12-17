@@ -69,10 +69,6 @@ theorem zDiag_check :
     zFrameG ≠ zDiagD ∧ zFrameG ≠ -zDiagD := by
   decide +kernel
 
-theorem conj_eq_of_commute {M : Type*} [Group M] {x y : M} (h : Commute x y) :
-    MulAut.conj x y = y := by
-  rw [MulAut.conj_apply, h.eq, mul_inv_cancel_right]
-
 
 
 section General
@@ -219,16 +215,16 @@ theorem commute_zDiag_zRep [CharP K 2] (s u : K) :
       pinnedX .E6 K zDiagA s * pinnedX .E6 K e6R s *
         (pinnedX .E6 K zDiagB (s + u) * pinnedX .E6 K zDiagD u) := by
     simp only [map_mul]
-    rw [sεA, conj_eq_of_commute (cεB 1 (s + u)),
-      conj_eq_of_commute (cεD 1 u)]
+    rw [sεA, Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cεB 1 (s + u)),
+      Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cεD 1 u)]
   have st2 : MulAut.conj (pinnedX .E6 K zFrameD 1)
       (pinnedX .E6 K zDiagA s * pinnedX .E6 K e6R s *
         (pinnedX .E6 K zDiagB (s + u) * pinnedX .E6 K zDiagD u)) =
       pinnedX .E6 K zDiagA s * pinnedX .E6 K e6R s *
         (pinnedX .E6 K zDiagB (s + u) * pinnedX .E6 K e6R (s + u) * pinnedX .E6 K zDiagD u) := by
     simp only [map_mul]
-    rw [conj_eq_of_commute (cδA 1 s),
-      conj_eq_of_commute (cδr 1 s), sδB, conj_eq_of_commute (cδD 1 u)]
+    rw [Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cδA 1 s),
+      Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cδr 1 s), sδB, Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cδD 1 u)]
   have st3 : MulAut.conj (pinnedX .E6 K zFrameG 1)
       (pinnedX .E6 K zDiagA s * pinnedX .E6 K e6R s *
         (pinnedX .E6 K zDiagB (s + u) * pinnedX .E6 K e6R (s + u) * pinnedX .E6 K zDiagD u)) =
@@ -236,9 +232,9 @@ theorem commute_zDiag_zRep [CharP K 2] (s u : K) :
         (pinnedX .E6 K zDiagB (s + u) * pinnedX .E6 K e6R (s + u) *
           (pinnedX .E6 K zDiagD u * pinnedX .E6 K e6R u)) := by
     simp only [map_mul]
-    rw [conj_eq_of_commute (cγA 1 s),
-      conj_eq_of_commute (cγr 1 s), conj_eq_of_commute (cγB 1 (s + u)),
-      conj_eq_of_commute (cγr 1 (s + u)), sγD]
+    rw [Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cγA 1 s),
+      Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cγr 1 s), Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cγB 1 (s + u)),
+      Quasithin.H13.NQCat.LieCentral.conj_eq_of_commute (cγr 1 (s + u)), sγD]
   rw [hz]
   refine (Commute.symm ?_)
   rw [Commute, SemiconjBy, ← mul_inv_eq_iff_eq_mul]

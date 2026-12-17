@@ -74,7 +74,7 @@ theorem normalizes_V_of_normalizes_Z0 (hZV : Sec7ZVStatement) (hc : Ctx M Q Z B)
   have h1 := hZV G M Q Z B hc n t hs Z0 hZ0 t htZ0 htQ
   have h2 := hZV G M Q Z B hc n t hs Z0 hZ0 _ hmt hmtQ
   have hconj := Ut_conj_of_normalizes (hc.conj_Q_eq hmM) (hc.conj_Z_eq hmM) t
-  refine conjSubgroup_eq_self_iff.mp ?_
+  refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
   calc conjSubgroup m (Vt M (LB M Q B) B Z t) = conjSubgroup m (Ut Q Z t) := by rw [h1]
     _ = Ut Q Z (m * t * m⁻¹) := hconj.symm
     _ = Vt M (LB M Q B) B Z t := h2
@@ -168,7 +168,7 @@ theorem close71Sylow_of_parts (h34 : Stroth34Statement) (h310chi : Stroth310ChiS
       intro a ha e he
       obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective a
       have hyZ0 : (y : G) ∈ Subgroup.normalizer (Z0 : Set G) :=
-        mem_normalizer_of_mk_mem_normalizer_bar hQZ0 hZ0M y (hTN ha)
+        mem_normalizer_of_mk_mem_normalizer hQZ0 hZ0M y (hTN ha)
       have hyV := normalizes_V_of_normalizes_Z0 hZV hc hs hZ0 y.2 hyZ0
       obtain ⟨v, hvV, hvQ, rfl⟩ := he
       rw [← hS.conj y v hvQ]
@@ -189,7 +189,7 @@ theorem close71Sylow_of_parts (h34 : Stroth34Statement) (h310chi : Stroth310ChiS
         QuotientGroup.mk g')).toAdd e₀, hTV _ (hconjT a ha) e₀ he₀, ?_⟩
       show (ρ (QuotientGroup.mk g')).toAdd ((ρ ((QuotientGroup.mk g' : Mbar M Q)⁻¹ * a *
         QuotientGroup.mk g')).toAdd e₀) = (ρ a).toAdd ((ρ (QuotientGroup.mk g')).toAdd e₀)
-      rw [← act_mul_apply, ← act_mul_apply]
+      rw [← toAdd_mul_apply, ← toAdd_mul_apply]
       congr 2
       group
     have hbV : b ∈ M₀.img (Vt M (LB M Q B) B Z t) := M₀.img_mono (hc.B_le_Vt ht) hS.b_img
@@ -209,14 +209,14 @@ theorem close71Sylow_of_parts (h34 : Stroth34Statement) (h310chi : Stroth310ChiS
         (Subgroup.mem_normalizer_iff.mp hgb ℓ).mp (hLT hℓ)
       have e1 : ℓ * (QuotientGroup.mk g' : Mbar M Q)⁻¹ = (QuotientGroup.mk g' : Mbar M Q)⁻¹ *
           ((QuotientGroup.mk g' : Mbar M Q) * ℓ * (QuotientGroup.mk g' : Mbar M Q)⁻¹) := by group
-      rw [← act_mul_apply, e1, act_mul_apply, hufix _ hgl]
+      rw [← toAdd_mul_apply, e1, toAdd_mul_apply, hufix _ hgl]
     have hu'span : (ρ (QuotientGroup.mk g' : Mbar M Q)⁻¹).toAdd u ∈ Submodule.span K {b} :=
       (hS.fix _).mp hu'fix
     obtain ⟨c', hc'⟩ := Submodule.mem_span_singleton.mp hu'span
     obtain ⟨σ, hσ⟩ := hsemi' (QuotientGroup.mk g')
     have hAu : A ((ρ (QuotientGroup.mk g' : Mbar M Q)⁻¹).toAdd u) = u := by
       show (ρ (QuotientGroup.mk g')).toAdd ((ρ (QuotientGroup.mk g' : Mbar M Q)⁻¹).toAdd u) = u
-      rw [← act_mul_apply, mul_inv_cancel, map_one]
+      rw [← toAdd_mul_apply, mul_inv_cancel, map_one]
       rfl
     have hAcb : σ c' • A b = c₁ • b := by
       have := hAu
@@ -236,7 +236,7 @@ theorem close71Sylow_of_parts (h34 : Stroth34Statement) (h310chi : Stroth310ChiS
     have hgN : (QuotientGroup.mk g' : Mbar M Q) ∈
         Subgroup.normalizer (bar M Q (LB M Q B) : Set (Mbar M Q)) := hS.stab _ ⟨_, hAb⟩
     have hgNL : (g' : G) ∈ Subgroup.normalizer (LB M Q B : Set G) :=
-      mem_normalizer_of_mk_mem_normalizer_bar hQL hc.LB_le_M g' hgN
+      mem_normalizer_of_mk_mem_normalizer hQL hc.LB_le_M g' hgN
     have hxL : (g' : G) * t * (g' : G)⁻¹ ∈ LB M Q B :=
       (Subgroup.mem_normalizer_iff.mp hgNL t).mp ht
     have hxCN := stroth72_conj_mem_CN hc hs hno hZ0 hg hxL
@@ -246,14 +246,14 @@ theorem close71Sylow_of_parts (h34 : Stroth34Statement) (h310chi : Stroth310ChiS
       conj_Vt_le_Wt hc ht hVU hg (Ctx.mem_CN.mp hxCN).2
     have hZc : Z ≤ conjSubgroup (g' : G) (Vt M (LB M Q B) B Z t) := by
       have h : conjSubgroup (g' : G) Z ≤ conjSubgroup (g' : G) (Vt M (LB M Q B) B Z t) :=
-        Subgroup.map_mono (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t))
+        Subgroup.map_mono (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t))
       rwa [hc.conj_Z_eq hg] at h
     have hNn : ∀ k ∈ hc.CN t, k ∈ Subgroup.normalizer
         (conjSubgroup (g' : G) (Vt M (LB M Q B) B Z t) : Set G) := by
       intro k hk
       have hkM : k ∈ M := hc.Rt_le_M t (Ctx.mem_CN.mp hk).1
       have hkT : (QuotientGroup.mk (⟨k, hkM⟩ : ↥M) : Mbar M Q) ∈ T :=
-        hNT ((mk_mem_bar_iff_sec4 (hc.Q_le_CN' ht) ⟨k, hkM⟩).mpr hk)
+        hNT ((mk_mem_bar_iff (hc.Q_le_CN' ht) ⟨k, hkM⟩).mpr hk)
       refine Subgroup.mem_normalizer_fintype fun x' hx' => ?_
       have hx'' : x' ∈ conjSubgroup (g' : G) (Vt M (LB M Q B) B Z t) := hx'
       have hv₀ : (g' : G)⁻¹ * x' * g' ∈ Vt M (LB M Q B) B Z t := mem_conjSubgroup.mp hx''
@@ -292,7 +292,7 @@ theorem close71Sylow_of_parts (h34 : Stroth34Statement) (h310chi : Stroth310ChiS
       exact (M₀.mem_img_iff hZc (hQc k hkM x' hx'Q)).mp himg
     have hVeq := hQ7 G M Q Z B hc n t hs (g' : G) hg hgNL hVW hNn
     have hgZ0 := h73a G M Q Z B hc n t hs hno Z0 hZ0 (g' : G) hg
-      (conjSubgroup_eq_self_iff.mp hVeq)
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hVeq)
     exact mk_mem_normalizer_bar_of_normalizer hQZ0 g' hgZ0
   have hmax : ∀ S : Subgroup (Mbar M Q), S ≤ Nz → IsPGroup 2 ↥S → T ≤ S → S ≤ T :=
     fun S hSN hSp hTS => (hTmax S hSN hSp (hS0T.trans hTS) hTS).le

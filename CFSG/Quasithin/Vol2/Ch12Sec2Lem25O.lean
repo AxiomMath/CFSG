@@ -255,12 +255,6 @@ theorem two_lt_card_pCore_perfectCore {n : ℕ} (hn5 : n ≤ 5) {I : Set ℕ} {a
   omega
 
 
-theorem perfectCore_subgroupOf' {G : Type*} [Group G] [Finite G] {H K : Subgroup G}
-    (hHK : H ≤ K) : perfectCore (H.subgroupOf K) = (perfectCore H).subgroupOf K := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [map_perfectCore, Subgroup.subgroupOf_map_subtype, inf_of_le_left hHK,
-    Subgroup.subgroupOf_map_subtype, inf_of_le_left ((perfectCore_le H).trans hHK)]
-
 theorem card_pCore_congr {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y] (e : X ≃* Y) :
     Nat.card (CFSG.pCore 2 X) = Nat.card (CFSG.pCore 2 Y) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -300,7 +294,7 @@ theorem not_c4_c5 {Q : Type} [Group Q] [Finite Q] {B K : Subgroup Q} {k c : ℕ}
   set I := FLc.cuts (D.model P) with hI
   have hmodel : D.model (perfectCore P) = perfectCore (FLc.QI m I) := by
     show ((perfectCore P).subgroupOf K).map D.e.toMonoidHom = _
-    rw [← perfectCore_subgroupOf' hPK, map_perfectCore]
+    rw [← SeitzReduction.OmegaPilot.perfectCore_subgroupOf_of_le' hPK, map_perfectCore]
     exact congrArg perfectCore hQI
   have hBK : perfectCore P ≤ K := (perfectCore_le P).trans hPK
   let eB : ↥(perfectCore P) ≃* ↥(perfectCore (FLc.QI m I)) :=

@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.ABGTheoremB.Facts
 public import CFSG.CharacterTheory.Semidihedral.Local.FourGroupCyclingOddControlSupport
 public import CFSG.GroupTheory.QuasiDihedralFusion.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.QuasiDihedralFusion.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,30 +23,6 @@ universe u
 section KleinFour
 
 variable {G : Type*} [Group G]
-
-private theorem ii52_isKleinFour_of_mulEquiv {A B : Type*} [Group A] [Group B] [IsKleinFour A]
-    (e : A ≃* B) : IsKleinFour B :=
-  ⟨by rw [← Nat.card_congr e.toEquiv]; exact IsKleinFour.card_four,
-    by rw [← Monoid.exponent_eq_of_mulEquiv e]; exact IsKleinFour.exponent_two⟩
-
-private theorem ii52_conj_mem {V : Subgroup G} {g v : G}
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) (hv : v ∈ V) : g * v * g⁻¹ ∈ V :=
-  (Subgroup.mem_normalizer_iff.mp hg v).mp hv
-
-private theorem ii52_conj_ne_one {g v : G} (hv : v ≠ 1) : g * v * g⁻¹ ≠ 1 := by
-  intro h
-  apply hv
-  calc v = g⁻¹ * (g * v * g⁻¹) * g := by group
-    _ = 1 := by rw [h]; group
-
-private theorem ii52_conj_injective {g v w : G} (h : g * v * g⁻¹ = g * w * g⁻¹) : v = w := by
-  simpa using h
-
-private theorem ii52_mul_self (V : Subgroup G) [IsKleinFour V] {a : G} (ha : a ∈ V) :
-    a * a = 1 := by
-  have h := Monoid.pow_exponent_eq_one (⟨a, ha⟩ : V)
-  rw [IsKleinFour.exponent_two, pow_two] at h
-  exact congrArg Subtype.val h
 
 private theorem ii52_fixedPointFree_of_cube (V : Subgroup G) [IsKleinFour V] {g : G}
     (hg : g ∈ Subgroup.normalizer (V : Set G)) (h3 : g ^ 3 ∈ Subgroup.centralizer (V : Set G))
@@ -60,13 +44,13 @@ private theorem ii52_fixedPointFree_of_cube (V : Subgroup G) [IsKleinFour V] {g 
     rintro rfl
     exact hmove hfix
   obtain ⟨c, hc⟩ : ∃ c, c = g * b * g⁻¹ := ⟨_, rfl⟩
-  have hcV : c ∈ V := hc ▸ ii52_conj_mem hg hb
-  have hc1 : c ≠ 1 := hc ▸ ii52_conj_ne_one hb1
+  have hcV : c ∈ V := hc ▸ uq_conj_mem hg hb
+  have hc1 : c ≠ 1 := hc ▸ LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hb1
   have hcb : c ≠ b := hc ▸ hmove
   have hca : c ≠ a := by
     intro h
     apply hba
-    apply ii52_conj_injective (g := g)
+    apply qdd_conj_injective (g := g)
     rw [← hc, h, hfix]
   have hcab : c = a * b := by
     rcases CFSG.Semidihedral.Local.kleinFour_mem_cases V ha hb ha1 hb1 hba.symm hcV with
@@ -84,71 +68,14 @@ private theorem ii52_fixedPointFree_of_cube (V : Subgroup G) [IsKleinFour V] {g 
       _ = g * (g * (a * b) * g⁻¹) * g⁻¹ := by rw [hcab]
       _ = g * ((g * a * g⁻¹) * (g * b * g⁻¹)) * g⁻¹ := by group
       _ = g * (a * (a * b)) * g⁻¹ := by rw [hfix, ← hc, hcab]
-      _ = g * b * g⁻¹ := by rw [← mul_assoc a a b, ii52_mul_self V ha, one_mul]
+      _ = g * b * g⁻¹ := by rw [← mul_assoc a a b, Semidihedral.AllPrime.qdd_mul_self V ha, one_mul]
       _ = c := hc.symm
   exact hcb (h3c.symm.trans h3b)
-
-private theorem ii52_centralizer_subgroupOf_normal {K : Type*} [Group K] (T : Subgroup K) :
-    ((Subgroup.centralizer (T : Set K)).subgroupOf (Subgroup.normalizer (T : Set K))).Normal := by
-  rw [← Subgroup.normalizerMonoidHom_ker]
-  exact MonoidHom.normal_ker _
-
-private theorem ii52_exists_of_three_dvd_automizerIndex {K : Type*} [Group K] [Finite K]
-    {T : Subgroup K} (h : 3 ∣ automizerIndex T) :
-    ∃ g ∈ Subgroup.normalizer (T : Set K), g ^ 3 ∈ Subgroup.centralizer (T : Set K) ∧
-      g ∉ Subgroup.centralizer (T : Set K) := by
-  set Nt := Subgroup.normalizer (T : Set K)
-  set Ct := Subgroup.centralizer (T : Set K)
-  have : (Ct.subgroupOf Nt).Normal := ii52_centralizer_subgroupOf_normal T
-  have h3 : 3 ∣ Nat.card (Nt ⧸ Ct.subgroupOf Nt) := by
-    rw [← Subgroup.index_eq_card]
-    exact h
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨q, hq⟩ := exists_prime_orderOf_dvd_card' 3 h3
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
-  refine ⟨g, g.2, ?_, ?_⟩
-  · have : ((g ^ 3 : Nt) : Nt ⧸ Ct.subgroupOf Nt) = 1 := by
-      rw [QuotientGroup.mk_pow, ← hq, pow_orderOf_eq_one]
-    rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at this
-    simpa using this
-  · intro hg
-    have : ((g : Nt) : Nt ⧸ Ct.subgroupOf Nt) = 1 := (QuotientGroup.eq_one_iff _).mpr hg
-    rw [this, orderOf_one] at hq
-    exact absurd hq (by norm_num)
-
-private theorem ii52_mem_normalizer_subgroupOf_iff {T H : Subgroup G} (hTH : T ≤ H) {g : H} :
-    g ∈ Subgroup.normalizer (T.subgroupOf H : Set H) ↔
-      (g : G) ∈ Subgroup.normalizer (T : Set G) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hTH, Subgroup.mem_subgroupOf]
-
-private theorem ii52_mem_centralizer_subgroupOf_iff {T H : Subgroup G} (hTH : T ≤ H) {g : H} :
-    g ∈ Subgroup.centralizer (T.subgroupOf H : Set H) ↔
-      (g : G) ∈ Subgroup.centralizer (T : Set G) := by
-  simp only [Subgroup.mem_centralizer_iff, SetLike.mem_coe, Subgroup.mem_subgroupOf]
-  constructor
-  · intro h t ht
-    exact congrArg Subtype.val (h ⟨t, hTH ht⟩ ht)
-  · intro h t ht
-    exact Subtype.ext (h _ ht)
-
-private theorem ii52_exists_of_three_dvd_automizerIndex_subgroupOf [Finite G] {T H : Subgroup G}
-    (hTH : T ≤ H) (h : 3 ∣ automizerIndex (T.subgroupOf H)) :
-    ∃ g ∈ H, g ∈ Subgroup.normalizer (T : Set G) ∧ g ^ 3 ∈ Subgroup.centralizer (T : Set G) ∧
-      g ∉ Subgroup.centralizer (T : Set G) := by
-  obtain ⟨g, hgN, hg3, hg1⟩ := ii52_exists_of_three_dvd_automizerIndex h
-  refine ⟨g, g.2, (ii52_mem_normalizer_subgroupOf_iff hTH).mp hgN, ?_, ?_⟩
-  · simpa using (ii52_mem_centralizer_subgroupOf_iff hTH).mp hg3
-  · exact fun h' => hg1 ((ii52_mem_centralizer_subgroupOf_iff hTH).mpr h')
 
 
 end KleinFour
 
 section Wreath
-
-private theorem ii52_half_add_half (k : ℕ) :
-    ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) + ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) = 0 := by
-  have h := (two_smul_eq_zero_iff k ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1)))).mpr (Or.inr rfl)
-  rwa [two_nsmul] at h
 
 private theorem ii52_wreath_commute_outside (k : ℕ) (a : ZMod (2 ^ (k + 1)))
     {y : Wreath (2 ^ (k + 1))} (hy : orderOf y = 2)
@@ -157,7 +84,7 @@ private theorem ii52_wreath_commute_outside (k : ℕ) (a : ZMod (2 ^ (k + 1)))
       y = element _ a (-a) 1 ∨
       y = element _ ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 *
         element _ a (-a) 1 := by
-  have hhh := ii52_half_add_half k
+  have hhh := two_pow_add_self k
   have hne := half_residue_ne_zero k
   obtain ⟨⟨c, d, e⟩, rfl⟩ := (coordinateEquiv (2 ^ (k + 1))).symm.surjective y
   change orderOf (element _ c d e) = 2 at hy
@@ -167,7 +94,7 @@ private theorem ii52_wreath_commute_outside (k : ℕ) (a : ZMod (2 ^ (k + 1)))
       element _ c d e := by
     rw [← hc]
     group
-  rcases swap_exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [conjugate_base_by_swap, element_eq_iff] at hconj
     rcases (element_base_involution_iff k c d).mp hy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact Or.inl rfl
@@ -203,7 +130,7 @@ private theorem ii52_wreath_commute_x2 (k : ℕ) {y : Wreath (2 ^ (k + 1))} (hy 
   change orderOf (element _ c d e) = 2 at hy
   change element _ c d e * _ = _ * element _ c d e at hc
   change element _ c d e = _ ∨ element _ c d e = _ ∨ element _ c d e = _
-  rcases swap_exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rcases (element_base_involution_iff k c d).mp hy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact Or.inl rfl
     · exact Or.inr (Or.inl rfl)
@@ -237,7 +164,7 @@ private theorem ii52_exists_two {W : Type*} [Group W] (V : Subgroup W) [IsKleinF
 private theorem ii52_wreath_mem_of_commute (k : ℕ) (V : Subgroup (Wreath (2 ^ (k + 1))))
     [IsKleinFour V] {y : Wreath (2 ^ (k + 1))} (hy : orderOf y = 2)
     (hyV : ∀ v ∈ V, v * y = y * v) : y ∈ V := by
-  have hhh := ii52_half_add_half k
+  have hhh := two_pow_add_self k
   set h : ZMod (2 ^ (k + 1)) := ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) with hh
   obtain ⟨v₁, hv₁, v₂, hv₂, hv₁1, hv₂1, hv₁₂⟩ := ii52_exists_two V
   by_cases hout : ∃ a : ZMod (2 ^ (k + 1)), element _ a (-a) 1 ∈ V
@@ -272,7 +199,7 @@ private theorem ii52_wreath_mem_of_commute (k : ℕ) (V : Subgroup (Wreath (2 ^ 
       change orderOf (element _ c d e) = 2 at hv2
       change element _ c d e ∈ V at hv
       change element _ c d e = _ ∨ element _ c d e = _ ∨ element _ c d e = _
-      rcases swap_exponent_cases e with rfl | rfl
+      rcases zmod2_cases e with rfl | rfl
       · rcases (element_base_involution_iff k c d).mp hv2 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
           ⟨rfl, rfl⟩
         · exact Or.inl rfl
@@ -341,7 +268,7 @@ private theorem ii52_mem_of_commute {h : ℕ} (hS : HasQDOrWreathedSylowOfHeight
   · obtain ⟨e⟩ := hW S'
     obtain ⟨k, rfl⟩ : ∃ k, h = k + 1 := ⟨h - 1, by omega⟩
     have : IsKleinFour ((V.subgroupOf (S' : Subgroup G)).map e.toMonoidHom) :=
-      ii52_isKleinFour_of_mulEquiv ((Subgroup.subgroupOfEquivOfLe hVS').symm.trans
+      Semidihedral.Local.isKleinFour_of_mulEquiv ((Subgroup.subgroupOfEquivOfLe hVS').symm.trans
         ((V.subgroupOf (S' : Subgroup G)).equivMapOfInjective e.toMonoidHom e.injective))
     have hy' : orderOf (e ⟨y, hyS'⟩) = 2 := by
       rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hy]
@@ -368,11 +295,11 @@ theorem T_le_pPrimeCoreIn_of_even (hσ : σ.IsValid) (_hII : σ.ChapterIIFacts) 
       ¬ Odd (Nat.card (pPrimeCoreIn r H)) → σ.T ≤ pPrimeCoreIn r H := by
   intro H hTH hDW hev
   have : IsKleinFour (σ.T.subgroupOf H) := hDW.2.1
-  have : IsKleinFour σ.T := ii52_isKleinFour_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hTH)
-  obtain ⟨g, hgH, hgN, hg3, hg1⟩ := ii52_exists_of_three_dvd_automizerIndex_subgroupOf hTH hDW.2.2
+  have : IsKleinFour σ.T := Semidihedral.Local.isKleinFour_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hTH)
+  obtain ⟨g, hgH, hgN, hg3, hg1⟩ := exists_of_three_dvd_automizerIndex_subgroupOf hTH hDW.2.2
   have hgfree := ii52_fixedPointFree_of_cube σ.T hgN hg3 hg1
   have hMH : H ≤ Subgroup.normalizer ((pPrimeCoreIn r H : Subgroup G) : Set G) :=
-    le_normalizer_map_subtype H (CFSG.pPrimeCore r H)
+    le_normalizer_map_subtype' H (CFSG.pPrimeCore r H)
   obtain ⟨b, hbT, hbM, hb1⟩ : ∃ b ∈ σ.T, b ∈ pPrimeCoreIn r H ∧ b ≠ 1 := by
     have heven : 2 ∣ Nat.card (CFSG.pPrimeCore r H) := by
       have h := Nat.not_odd_iff_even.mp hev
@@ -416,9 +343,9 @@ theorem T_le_pPrimeCoreIn_of_even (hσ : σ.IsValid) (_hII : σ.ChapterIIFacts) 
       rw [h1, orderOf_one] at hy2
       exact absurd hy2 (by norm_num)
   intro v hv
-  have hb'T := ii52_conj_mem hgN hbT
-  have hb'M := ii52_conj_mem (hMH hgH) hbM
-  have hb'1 : g * b * g⁻¹ ≠ 1 := ii52_conj_ne_one hb1
+  have hb'T := uq_conj_mem hgN hbT
+  have hb'M := uq_conj_mem (hMH hgH) hbM
+  have hb'1 : g * b * g⁻¹ ≠ 1 := LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one hb1
   have hbb' : b ≠ g * b * g⁻¹ := fun h => hgfree b hbT hb1 h.symm
   rcases CFSG.Semidihedral.Local.kleinFour_mem_cases σ.T hbT hb'T hb1 hb'1 hbb' hv with
     h | h | h | h

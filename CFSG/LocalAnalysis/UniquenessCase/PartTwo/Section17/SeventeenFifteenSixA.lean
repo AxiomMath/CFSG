@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenSixFiv
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsC
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFifteenOuterPGL
 public import CFSG.Quasithin.EmptyFaithful.Insp9QS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -37,7 +39,7 @@ theorem s1715six_conj_mem_normalizer (D : Data G) (h82 : F08.R82 D) {L : Subgrou
   have h1 : L.map (MulAut.conj m⁻¹).toMonoidHom ≠ L := by
     intro h
     have hm1N : m⁻¹ ∈ normalizer (L : Set G) :=
-      (UC6S846.mem_normalizer_iff_map_conj).2 h
+      (sz32b_mem_normalizer_iff_map).2 h
     have hmN : m ∈ normalizer (L : Set G) := by
       simpa using (Subgroup.normalizer (L : Set G)).inv_mem hm1N
     exact hconj ((Subgroup.normalizer (L : Set G)).mul_mem
@@ -46,7 +48,7 @@ theorem s1715six_conj_mem_normalizer (D : Data G) (h82 : F08.R82 D) {L : Subgrou
   have h2 : L.map (MulAut.conj (n * m⁻¹)).toMonoidHom ≠ L := by
     intro h
     have hnmN : n * m⁻¹ ∈ normalizer (L : Set G) :=
-      (UC6S846.mem_normalizer_iff_map_conj).2 h
+      (sz32b_mem_normalizer_iff_map).2 h
     have hm1N : m⁻¹ ∈ normalizer (L : Set G) := by
       simpa [mul_assoc] using
         (Subgroup.normalizer (L : Set G)).mul_mem
@@ -73,7 +75,7 @@ theorem s1715six_conj_mem_normalizer (D : Data G) (h82 : F08.R82 D) {L : Subgrou
         MonoidHom.id_apply]
       group
     rw [e1, e2, Subgroup.map_id] at h'
-    exact (UC6S846.mem_normalizer_iff_map_conj).2 h'
+    exact (sz32b_mem_normalizer_iff_map).2 h'
   rcases s1715six_conj_trichotomy D h82 hL hL7 hk2 hm1 hnm with h | h | h
   · exact h1 h
   · exact h2 h
@@ -153,7 +155,7 @@ theorem s1715six_not_pgl (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h126 
   have hb : bBar (UC22.conjClosure D.M L) D.M ⊥ V hC.hyp125.isElemAbelian ≤ 1 :=
     hB hL1 h7 hP hk2 hfix
   have hUc : UniqueMax D.M (UC22.conjClosure D.M L) :=
-    uc22p22u_uniqueMax_mono D (TwelveTwentyThree.le_conjClosure D.M L)
+    uc22p22u_uniqueMax_mono D (InS3.Campbell340.le_conjClosure_self D.M L)
       (TwelveTwentyThree.conjClosure_le hC.memL.1.le) h1771
   have hm3 := twelve_twentyThree_one D hx h61 h126 h111 hC.hyp125 rfl
     hC.memL.1 hC.memL.2.2 hL1 hUc
@@ -193,7 +195,7 @@ theorem s1715six_exists_inner (D : Data G) {L : Subgroup G} (hL : L ∈ calC D.M
     obtain ⟨-, F, _, _, -, ⟨eF⟩⟩ := hsc
     let e' : Bar2 L ≃* CFSG.GorensteinWalter.PSL2 F :=
       eF.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm
-    exact CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv e'
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e'
       (CFSG.GorensteinWalter.psl2_center_eq_bot F)
   let I : Subgroup (MulAut (Bar2 L)) := (MulAut.conj : Bar2 L →* MulAut (Bar2 L)).range
   have hIcard : Nat.card ↥I = 168 := by
@@ -268,7 +270,7 @@ theorem s1715six_exists_inner (D : Data G) {L : Subgroup G} (hL : L ∈ calC D.M
     exact ⟨⟨(v : G), Subgroup.mem_sup_left v.2⟩, hinnerL v⟩
   have hRangeEq : φLS.range = I := by
     exact (Subgroup.eq_of_le_of_card_ge hIle (by rw [hIcard, hrangeCard])).symm
-  have hInorm : I.Normal := CFSG.Quasithin.Vol2.Ch11.SecB.normal_range_conj (Bar2 L)
+  have hInorm : I.Normal := ggInn_normal (Bar2 L)
   let π : MulAut (Bar2 L) →* MulAut (Bar2 L) ⧸ I := QuotientGroup.mk' I
   let θ : ↥N →* MulAut (Bar2 L) ⧸ I := π.comp φN
   let P' : Subgroup ↥N := θ.ker
@@ -360,9 +362,9 @@ theorem s1715six_normIn_eq (D : Data G) {V₀ V L : Subgroup G} (h : Hyp125 D V�
     obtain ⟨hφM, hφN⟩ := hφ
     obtain ⟨n, hnM, hφeq⟩ := (mem_barSub V₀ V hV D.M φ).1 hφM
     have hφmap : (barSub V₀ V hV L).map (MulAut.conj φ).toMonoidHom = barSub V₀ V hV L :=
-      UC6S846.mem_normalizer_iff_map_conj.1 hφN
+      sz32b_mem_normalizer_iff_map.1 hφN
     have hφmap' : (barSub V₀ V hV L).map (MulAut.conj φ⁻¹).toMonoidHom = barSub V₀ V hV L :=
-      UC6S846.mem_normalizer_iff_map_conj.1
+      sz32b_mem_normalizer_iff_map.1
         ((Subgroup.normalizer (barSub V₀ V hV L : Set (MulAut (Vtil V₀ V hV)))).inv_mem hφN)
     have hconj : barSub V₀ V hV (conjSubgroup L (n : G)) =
         (barSub V₀ V hV L).map (MulAut.conj (actTil V₀ V hV n)⁻¹).toMonoidHom :=

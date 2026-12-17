@@ -141,22 +141,4 @@ def zjq_conjAut {Y : Type} [Group Y] {V : Subgroup Y} {g : Y} (hg : g ∈ normal
     change g * ((x : Y) * (y : Y)) * g⁻¹ = g * (x : Y) * g⁻¹ * (g * (y : Y) * g⁻¹)
     group
 
-theorem zjq_normalizer_le {Y : Type} [Group Y] {V Z : Subgroup Y} (hZV : Z ≤ V)
-    (hZc : (Z.subgroupOf V).Characteristic) :
-    normalizer (V : Set Y) ≤ normalizer (Z : Set Y) := by
-  have key : ∀ g ∈ normalizer (V : Set Y), ∀ z ∈ Z, g * z * g⁻¹ ∈ Z := by
-    intro g hg z hz
-    have hmem : (⟨z, hZV hz⟩ : ↥V) ∈ Z.subgroupOf V := hz
-    have hfix := hZc.fixed (zjq_conjAut hg)
-    have : zjq_conjAut hg ⟨z, hZV hz⟩ ∈ Z.subgroupOf V := by
-      rw [← hfix] at hmem
-      exact hmem
-    exact this
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => key g hg h hh, fun hh => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hh
-  simpa [mul_assoc] using this
-
 end CFSG.LocalAnalysis.RankThreeTheoremC

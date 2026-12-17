@@ -4,6 +4,7 @@ public import CFSG.Assembly.Defs
 import CFSG.RankThree.PartTwo.Sec15.Sylow155T51Lift
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -23,14 +24,6 @@ private theorem mem_of_pow_three_eq_one {E P : Subgroup M}
   apply hxE
   rw [← hEmax _ hE' le_sup_left]
   exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
-
-private theorem mem_normalizer_of_conj_mem {E : Subgroup M} {g : M}
-    (hg : ∀ e ∈ E, g * e * g⁻¹ ∈ E) : g ∈ Subgroup.normalizer (E : Set M) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ (Subgroup.card_map_of_injective
-    (MulAut.conj g).injective).ge
-  rintro _ ⟨e, he, rfl⟩
-  exact hg e he
 
 theorem exists_mem_normalizer_not_commute (N : Subgroup M) [N.Normal] (hN : ¬ 3 ∣ Nat.card N)
     {E : Subgroup M} (hE : CFSG.Assembly.IsElemAbelian 3 E)
@@ -67,13 +60,13 @@ theorem exists_mem_normalizer_not_commute (N : Subgroup M) [N.Normal] (hN : ¬ 3
       have hx' : (⟨x, hx⟩ : (S : Subgroup M)) ∈ P.subgroupOf S := htop ▸ Subgroup.mem_top _
       exact hx'
     have : Group.IsNilpotent (S : Subgroup M) := S.isPGroup.isNilpotent
-    obtain ⟨g, hgN, hgP⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    obtain ⟨g, hgN, hgP⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     have hgPn : ∀ x ∈ P, (g : M) * x * (g : M)⁻¹ ∈ P := by
       intro x hx
       have h := (Subgroup.mem_normalizer_iff.mp hgN ⟨x, hPS hx⟩).mp hx
       exact h
     have hgE : (g : M) ∈ Subgroup.normalizer (E : Set M) := by
-      refine mem_normalizer_of_conj_mem fun e he => hΩ _ (hgPn e (hEP he)) ?_
+      refine mem_normalizer_of_forall fun e he => hΩ _ (hgPn e (hEP he)) ?_
       rw [show (g : M) * e * (g : M)⁻¹ = MulAut.conj (g : M) e from rfl, ← map_pow,
         hE.2 e he, map_one]
     obtain ⟨k, hk⟩ := S.isPGroup g

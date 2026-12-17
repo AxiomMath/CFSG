@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 import Mathlib.GroupTheory.IndexNormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -142,23 +144,6 @@ theorem p13aConclusion_of_cases {K : Type} [Group K] {E : Subgroup K} {r : ℕ}
   have h2 := hconj x⁻¹ (R.inv_mem hx) _ h
   rwa [inv_inv, show x⁻¹ * (x * y * x⁻¹) * x = y by group] at h2
 
-private theorem p13cAux_centralizer_map {K K' : Type} [Group K] [Group K'] (e : K ≃* K')
-    (S : Subgroup K) :
-    Subgroup.centralizer ((S.map e.toMonoidHom : Subgroup K') : Set K') =
-      (Subgroup.centralizer (S : Set K)).map e.toMonoidHom := by
-  ext x
-  obtain ⟨y, rfl⟩ := e.surjective x
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_centralizer_iff,
-    Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hy s hs
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact hy (e s) ⟨s, hs, rfl⟩
-  · rintro hy _ ⟨s, hs, rfl⟩
-    change e s * e y = e y * e s
-    rw [← map_mul, ← map_mul, hy s hs]
-
 theorem p13aCase_of_mulEquiv {K K' : Type} [Group K] [Group K'] (e : K ≃* K')
     {E F : Subgroup K} (h : P13aCase K' (E.map e.toMonoidHom) (F.map e.toMonoidHom)) :
     P13aCase K E F := by
@@ -169,14 +154,14 @@ theorem p13aCase_of_mulEquiv {K K' : Type} [Group K] [Group K'] (e : K ≃* K')
   have hinf : ∀ S T : Subgroup K,
       (S ⊓ T).map e.toMonoidHom = S.map e.toMonoidHom ⊓ T.map e.toMonoidHom := fun S T =>
     Subgroup.map_inf_eq S T e.toMonoidHom e.injective
-  rw [P13aCase, p13cAux_centralizer_map] at h
+  rw [P13aCase, fiCentralizer_map_mulEquiv] at h
   rcases h with hCF | ⟨R', ⟨eR'⟩, hFR', hFR'0, hCF, hER', hcardER'⟩
   · exact Or.inl (hinj hCF)
   set R := R'.comap e.toMonoidHom with hRdef
   have hR : R.map e.toMonoidHom = R' :=
     Subgroup.map_comap_eq_self_of_surjective e.surjective R'
   rw [← hR] at hFR' hFR'0 hCF hER' hcardER'
-  rw [p13cAux_centralizer_map, Subgroup.map_le_map_iff_of_injective e.injective] at hFR'
+  rw [fiCentralizer_map_mulEquiv, Subgroup.map_le_map_iff_of_injective e.injective] at hFR'
   rw [← hinf, Subgroup.map_eq_bot_iff_of_injective _ e.injective] at hFR'0
   rw [← Subgroup.map_sup] at hCF
   rw [← hinf, ← Subgroup.map_sup] at hER'
@@ -189,7 +174,7 @@ theorem p13aConclusion_of_mulEquiv {K K' : Type} [Group K] [Group K'] (e : K ≃
     P13aConclusion K E r := by
   obtain ⟨hE, hCE, hF⟩ := h
   rw [Subgroup.card_map_of_injective e.injective] at hE
-  rw [p13cAux_centralizer_map] at hCE
+  rw [fiCentralizer_map_mulEquiv] at hCE
   refine p13aConclusion_of_cases hE (Subgroup.map_injective e.injective hCE)
     fun F hFE hidx => p13aCase_of_mulEquiv e ?_
   exact (hF (F.map e.toMonoidHom) (Subgroup.map_mono hFE)

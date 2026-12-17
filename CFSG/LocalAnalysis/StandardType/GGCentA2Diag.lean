@@ -30,7 +30,6 @@ import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS1531Top
 import CFSG.Quasithin.Background.E2Statements
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F6CatRecogL2
@@ -82,8 +81,8 @@ import CFSG.RankThree.Classical2.TwistedE6Phi3A2Case
 import CFSG.RankThree.PartOne.KE.E7FiveBlock
 import CFSG.RankThree.PartOne.KE.E8D4Family
 import CFSG.RankThree.PartOne.KLCE.Sector
-import CFSG.Walter.J1Props
 import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -466,7 +465,7 @@ theorem ntpA2_diag
       have h12 : Commute z₁ z₂ :=
         (Subgroup.mem_centralizer_iff.mp hz₁.2 _ hz₂.1).symm
       rw [hg₁eq, hg₂eq, ← hΔX₁, ← hΔX₂]
-      rw [CFSG.LocalAnalysis.ComponentInitial.commutatorElement_mul_mul_of_commute h1v h12 h2u]
+      rw [commutatorElement_mul_mul h1v h12 h2u]
       rw [← map_commutatorElement]
       exact ⟨_, rfl⟩
     exact hJ_le_comm.trans hcomm_le

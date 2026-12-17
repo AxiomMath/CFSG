@@ -390,7 +390,7 @@ theorem offender_structure [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup 
       fun b hb' j hj => B1.closure_transvectionsIn_normal b (hB.1 hb') j hj
     have hinv : ∀ b ∈ B, ∀ u ∈ commSub (⊤ : Subgroup V) H, b u ∈ commSub (⊤ : Subgroup V) H :=
       hb.invariant_of_centralizes hV hH hBJ htw ht1 htH hBt
-    have hBst : B ≤ stabSub (commSub (⊤ : Subgroup V) H) := B1.le_stabSub_of_invariant hinv
+    have hBst : B ≤ stabSub (commSub (⊤ : Subgroup V) H) := le_stabSub_of_forall hinv
     have htmov : ∃ u ∈ commSub (⊤ : Subgroup V) H, t u ≠ u := by
       by_contra hcon
       push Not at hcon

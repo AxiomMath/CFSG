@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.McLaughlinTypesForms
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.OmegaFacts
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -43,8 +45,8 @@ theorem exists_basis_quadratic' {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     conv_lhs => rw [hv]
     rw [hb]
     rfl
-  · obtain rfl : β = 1 := mclt_zmod2_eq_one hβ
-    obtain rfl : γ = 1 := mclt_zmod2_eq_one fun h => hroot 0 (by rw [h]; ring)
+  · obtain rfl : β = 1 := zmod_two_eq_one hβ
+    obtain rfl : γ = 1 := zmod_two_eq_one fun h => hroot 0 (by rw [h]; ring)
     refine Or.inr ⟨b, fun v => ?_⟩
     have hv : v = ∑ i, b.repr v (.inl i) • b (.inl i) +
         ∑ i, b.repr v (.inr (.inl i)) • b (.inr (.inl i)) +

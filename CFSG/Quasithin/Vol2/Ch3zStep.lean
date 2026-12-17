@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3zXLev
 public import CFSG.Quasithin.Vol2.Ch3zCmp
 public import CFSG.Quasithin.Vol2.Ch3y319
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -180,7 +181,7 @@ theorem Setting.offender (h : Setting H T M₂ U A) (hstep : IsChiefStep H U L N
     isElemAbelian_secImg h.AT.2.1
   have hn := secImg_le_normalizer_secImg (K := L) (E := N) (X := A) hAN
   refine ⟨isElemAbelian2_autOn hE hBt hn, ?_, card_le_autOn_fixV hE hNL hAK hAN hle⟩
-  refine autOn_ne_bot_of_not_le_centralizer hn ?_
+  refine AutOn.autOn_ne_bot_of_not_le_centralizer hn ?_
   intro hle'
   apply hnt
   intro b hb e he
@@ -213,7 +214,7 @@ theorem chiefMod_sq (hE : IsElemAbelian 2 (chiefMod L N)) (v : ↥(chiefMod L N)
 omit [Finite G] in
 theorem exists_ne_one_chiefMod (hstep : IsChiefStep H U L N) (hNL : N ≤ Subgroup.normalizer (L : Set G)) :
     ∃ v : ↥(chiefMod L N), v ≠ 1 := by
-  obtain ⟨n, hnN, hnL⟩ := IsConcreteLE.exists_of_lt hstep.2.2.1
+  obtain ⟨n, hnN, hnL⟩ := exists_mem_notMem_of_lt hstep.2.2.1
   refine ⟨chiefIota hNL ⟨n, hnN⟩, fun h1 => hnL ?_⟩
   exact (chiefIota_eq_one_iff hNL ⟨n, hnN⟩).1 h1
 
@@ -377,7 +378,7 @@ theorem Setting.symBlk_all (hB1 : B69One) (h : Setting H T M₂ U A) {L₀ N₀ 
     have hker : (twoResidual H ⊔ centralizerMod L₀ H N₀ : Subgroup G) ≤
         (MonoidHom.ker χ₀).map H.subtype := by
       refine sup_le ?_ ?_
-      · rw [F6.twoResidual_eq_oTwoUpper]
+      · rw [H13.twoResidual_eq_oTwoUpper_bridge]
         exact oTwoUpper_le_ker χ₀
       · intro g hg
         exact ⟨⟨g, hg.1⟩, hχC ⟨g, hg.1⟩ hg, rfl⟩

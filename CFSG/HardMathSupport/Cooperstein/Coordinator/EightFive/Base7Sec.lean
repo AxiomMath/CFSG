@@ -101,7 +101,7 @@ theorem isIrrSec_autSec {L : Subgroup (MulAut V)} (h₀ : L ≤ stabSub Y₀) (h
     (hirr : ∀ Y : Subgroup V, (∀ l ∈ L, ∀ y ∈ Y, l y ∈ Y) → Y₀ ≤ Y → Y ≤ Y₁ → Y = Y₀ ∨ Y = Y₁) :
     XMod.IsIrrSec ↥(autSec L Y₁ Y₀) (⊥ : Subgroup (Sec Y₁ Y₀)) ⊤ := by
   refine ⟨?_, fun J hJ _ _ => ?_⟩
-  · obtain ⟨y, hy1, hy0⟩ := IsConcreteLE.exists_of_lt hlt
+  · obtain ⟨y, hy1, hy0⟩ := exists_mem_notMem_of_lt hlt
     refine bot_lt_iff_ne_bot.2 fun h => hy0 ?_
     have h1 : (QuotientGroup.mk ⟨y, hy1⟩ : Sec Y₁ Y₀) ∈ (⊥ : Subgroup (Sec Y₁ Y₀)) :=
       h ▸ Subgroup.mem_top _

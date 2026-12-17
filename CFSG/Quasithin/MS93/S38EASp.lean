@@ -4,6 +4,8 @@ public import CFSG.Quasithin.MS93.S38EAMap
 public import CFSG.Quasithin.MS93.S310Mod
 public import CFSG.Quasithin.MS93.S36SpECrd
 public import CFSG.Quasithin.H13.L1332Inputs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -83,7 +85,7 @@ theorem card_kS (hK : AlternatingNatural (hS.kS lam hlam1) ⊤ ⊥ 6) :
       exact S6B.thetaTwo.injective h3
     exact Subtype.ext h4
   rw [← Nat.card_congr (MulEquiv.ofBijective π ⟨hπi, hπs⟩).toEquiv,
-    H13.card_alternatingGroup_fin 6 (by norm_num)]
+    Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
   rfl
 
 theorem card_sp4_two : Nat.card (Sp4 (ZMod 2)) = 720 := by

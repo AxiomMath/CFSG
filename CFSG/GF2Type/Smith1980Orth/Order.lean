@@ -4,6 +4,8 @@ public import CFSG.GF2Type.Smith1980Orth.Defs
 public import CFSG.LargeExtraspecial.S14C12TOrd
 public import CFSG.LargeExtraspecial.S7SevenMain
 public import CFSG.LargeExtraspecial.S4CEOmegaModel
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Open.TimmesfeldLargeExtraspecialMilestoneDefs
 
 public section
 
@@ -65,7 +67,7 @@ theorem factorization_card_eq_M (S : Setting G) :
   have h := S.M.card_mul_index
   have hodd : ¬ 2 ∣ S.M.index := S14.not_two_dvd_index_M S
   have hi : S.M.index ≠ 0 := fun h0 => hodd (by rw [h0]; exact dvd_zero 2)
-  rw [← h, Nat.factorization_mul Nat.card_pos.ne' hi, Finsupp.add_apply,
+  rw [← h, Nat.factorization_mul Nat.card_pos.ne' hi, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
 
 theorem OrthData.factorization_card (O : OrthData S) :
@@ -88,13 +90,13 @@ theorem OrthData.factorization_card (O : OrthData S) :
       rw [show (6 : ℕ) = 2 * 3 by norm_num]
       ring
     rw [this]
-    exact S14.factorization_two_pow_mul_odd ((by decide : Odd 3).mul hr)
+    exact factorization_two_pow_mul_odd ((by decide : Odd 3).mul hr)
   · rw [factorization_card_eq_M, hM.2 h, hΩ, hw]
     have : 2 ^ (1 + 2 * (2 * (k + 2))) * (12 * (2 ^ ((k + 2) * (k + 1)) * r)) =
         2 ^ ((k + 2 + 1) * (k + 2 + 2) + 1) * (3 * r) := by
       rw [show (12 : ℕ) = 2 * 2 * 3 by norm_num]
       ring
     rw [this]
-    exact S14.factorization_two_pow_mul_odd ((by decide : Odd 3).mul hr)
+    exact factorization_two_pow_mul_odd ((by decide : Odd 3).mul hr)
 
 end CFSG.GF2Type.Smith1980Orth

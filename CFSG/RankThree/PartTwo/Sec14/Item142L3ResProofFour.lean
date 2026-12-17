@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofLinear
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofFourData
 import CFSG.RankThree.PartTwo.Sec12.KS128NotHJPGL
 import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,7 +13,7 @@ namespace CFSG.RankThree.PartTwo.Sec14.L3PGL
 open Matrix CFSG.RankThree.PartTwo.Sec4 CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LieType.SeitzGeneration CFSG.RankThree.PartOne.SEITZQ1
 open CFSG.RankThree.PartTwo.Sec19.Item19Res5Proof (xr eq_top_of_xr10_xr12 diagSL_mul_xr10
-  diagSL_mul_xr12 conj_eq_of_mul_eq)
+  diagSL_mul_xr12)
 open CFSG.Assembly.RankThreeEven (projImage)
 open CFSG.Assembly.LowTwoRank (StatedScalars)
 

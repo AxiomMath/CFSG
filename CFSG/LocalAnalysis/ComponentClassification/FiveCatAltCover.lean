@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig32B
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSigPerm
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternatingCover
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpNotLie
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -68,22 +72,6 @@ theorem altCover_card_ker_le_orderOf_sq {G : Type*} [Group G] [Finite G] [Group.
   have h1 := Nat.le_of_mul_le_mul_left hle hApos
   rwa [Nat.card_zpowers] at h1
 
-private theorem altCover_sq_eq_one_of_card_le_two {K : Type*} [Group K] [Finite K]
-    (h : Nat.card K ≤ 2) (k : K) : k ^ 2 = 1 := by
-  have hpow := pow_card_eq_one' (G := K) (x := k)
-  have hpos : 0 < Nat.card K := Nat.card_pos
-  interval_cases h' : Nat.card K
-  · rw [pow_one] at hpow
-    rw [hpow, one_pow]
-  · exact hpow
-
-private theorem altCover_injective_four {α : Type*} {a b c d : α} (hab : a ≠ b) (hac : a ≠ c)
-    (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
-    Function.Injective ![a, b, c, d] := by
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp_all [Ne.symm hab, Ne.symm hac, Ne.symm had, Ne.symm hbc,
-    Ne.symm hbd, Ne.symm hcd]
-
 private theorem altCover_exists_four {n : ℕ} (hn : 6 ≤ n) {a b c d a' b' c' d' : Fin n}
     (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
     (hab' : a' ≠ b') (hac' : a' ≠ c') (had' : a' ≠ d') (hbc' : b' ≠ c') (hbd' : b' ≠ d')
@@ -95,8 +83,8 @@ private theorem altCover_exists_four {n : ℕ} (hn : 6 ≤ n) {a b c d a' b' c' 
     MulAction.isMultiplyPretransitive_of_le (n := Nat.card (Fin n) - 2)
       (by rw [Nat.card_fin]; omega) (Nat.sub_le _ _)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (alternatingGroup (Fin n))
-    (⟨![a, b, c, d], altCover_injective_four hab hac had hbc hbd hcd⟩ : Fin 4 ↪ Fin n)
-    (⟨![a', b', c', d'], altCover_injective_four hab' hac' had' hbc' hbd' hcd'⟩ : Fin 4 ↪ Fin n)
+    (⟨![a, b, c, d], vec_injective hab hac had hbc hbd hcd⟩ : Fin 4 ↪ Fin n)
+    (⟨![a', b', c', d'], vec_injective hab' hac' had' hbc' hbd' hcd'⟩ : Fin 4 ↪ Fin n)
   refine ⟨g, ?_, ?_, ?_, ?_⟩
   · exact congrArg (fun f : Fin 4 ↪ Fin n => f 0) hg
   · exact congrArg (fun f : Fin 4 ↪ Fin n => f 1) hg
@@ -131,7 +119,7 @@ theorem altCover_ker_eq_bot_of_involution_lift {G : Type*} [Group G] [Finite G] 
   have hcard2 : Nat.card η.ker ≤ 2 := hcard.trans (orderOf_le_of_pow_eq_one (by norm_num) hz2)
   obtain ⟨σ, hσ0, hσa, hσ1, hσb⟩ := altCover_exists_four (n := m + 2) (by omega)
     (a := 0) (b := i₀.addNat 2) (c := 1) (d := i₁.addNat 2) (a' := p) (b' := q) (c' := s)
-    (d' := t) (addNat_two_ne_zero i₀).symm zero_ne_one_fin (addNat_two_ne_zero i₁).symm
+    (d' := t) (addNat_two_ne_zero i₀).symm Fin.zero_ne_one (addNat_two_ne_zero i₁).symm
     (addNat_two_ne_one i₀) (addNat_two_ne h01) (addNat_two_ne_one i₁).symm hpq hps hpt hqs hqt hst
   obtain ⟨h, hh⟩ := hη σ
   have hηy : η (h * w * h⁻¹) = η g := by
@@ -170,7 +158,7 @@ theorem altCover_ker_eq_bot_of_involution_lift {G : Type*} [Group G] [Finite G] 
     have hc : Commute (h * w * h⁻¹) k := hkc _
     rw [← sq, hgk, hc.mul_pow, conj_pow, hz]
   have hk2 : k ^ 2 = 1 := by
-    have h2 := altCover_sq_eq_one_of_card_le_two hcard2 ⟨k, hk⟩
+    have h2 := sq_eq_one_of_card_le_two hcard2 ⟨k, hk⟩
     exact congrArg Subtype.val h2
   have hz1 : w ^ 2 = 1 := by
     rw [hg, hk2, mul_one] at hgg
@@ -179,14 +167,6 @@ theorem altCover_ker_eq_bot_of_involution_lift {G : Type*} [Group G] [Finite G] 
     rw [hz1, orderOf_one] at hcard
     exact hcard
   exact Subgroup.eq_bot_of_card_le _ hle1
-
-private theorem altCover_eq_of_factorial_div_two_eq {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b)
-    (h : a.factorial / 2 = b.factorial / 2) : a = b := by
-  have h2a : 2 ∣ a.factorial := Nat.dvd_factorial (by norm_num) ha
-  have h2b : 2 ∣ b.factorial := Nat.dvd_factorial (by norm_num) hb
-  have h1 : a.factorial = b.factorial := by
-    rw [← Nat.div_mul_cancel h2a, ← Nat.div_mul_cancel h2b, h]
-  exact (Nat.factorial_inj (by omega)).mp h1
 
 theorem altCover_exists_double_transposition {S : Type} [Group S] [Finite S] {m : ℕ}
     (hm5 : 5 ≤ m) (hm6 : m ≠ 6) (e : S ≃* alternatingGroup (Fin m)) {σ : MulAut S}
@@ -204,9 +184,9 @@ theorem altCover_exists_double_transposition {S : Type} [Group S] [Finite S] {m 
       rw [← Fintype.one_lt_card_iff_nontrivial, Fintype.card_coe]
       omega
     rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_coe] at h1
-    exact altCover_eq_of_factorial_div_two_eq (by omega) (by norm_num) h1
-  have hsum : (Finset.univ.filter fun x => τ x = x).card + τ.support.card = m := by
-    have hsupp : τ.support = Finset.univ.filter fun x => ¬ τ x = x := rfl
+    exact factorial_div_two_inj (by omega) (by norm_num) h1
+  have hsum : (Finset.univ.filter fun x => τ x = x).card + τ.supportFinset.card = m := by
+    have hsupp : τ.supportFinset = Finset.univ.filter fun x => ¬ τ x = x := rfl
     rw [hsupp, Finset.card_filter_add_card_filter_not, Finset.card_univ, Fintype.card_fin]
   have hle : P.map e.toMonoidHom ≤ fixAlt τ := by
     have hPF : P.map e.toMonoidHom ≤
@@ -220,11 +200,11 @@ theorem altCover_exists_double_transposition {S : Type} [Group S] [Finite S] {m 
     intro x hx
     rw [mem_fixAlt]
     intro ω hω
-    rw [Finset.mem_compl, Perm.mem_support, not_not]
+    rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not]
     by_contra hcon
-    exact (Perm.mem_support.mp hω) (support_of_isPComponent_fixed_conj hτ2 hPF hPc x hx ω hcon)
+    exact (Perm.mem_supportFinset_iff.mp hω) (support_of_isPComponent_fixed_conj hτ2 hPF hPc x hx ω hcon)
   have hcardfix : Nat.card (fixAlt τ) = 60 := by
-    have h5 : m - τ.support.card = 5 := by omega
+    have h5 : m - τ.supportFinset.card = 5 := by omega
     rw [card_fixAlt (by omega), h5]
     decide
   have h60 : 60 ≤ Nat.card P := by
@@ -257,13 +237,13 @@ theorem altCover_exists_double_transposition {S : Type} [Group S] [Finite S] {m 
   have hu' : u' ∈ fixAlt τ := by
     rw [mem_fixAlt]
     intro ω hω
-    rw [Finset.mem_compl, Perm.mem_support, not_not]
+    rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not]
     by_contra hωτ
     have hωp : ω ≠ p := fun h => hωτ (by rw [h]; exact hp)
     have hωq : ω ≠ q := fun h => hωτ (by rw [h]; exact hq)
     have hωs : ω ≠ s := fun h => hωτ (by rw [h]; exact hs)
     have hωt : ω ≠ t := fun h => hωτ (by rw [h]; exact ht)
-    refine (Perm.mem_support.mp hω) ?_
+    refine (Perm.mem_supportFinset_iff.mp hω) ?_
     rw [hu'def, Perm.mul_apply, swap_apply_of_ne_of_ne hωs hωt, swap_apply_of_ne_of_ne hωp hωq]
   refine ⟨hP60, e.symm u', ?_, p, q, s, t, hpq, hps, hpt, hqs, hqt, hst, ?_⟩
   · have h1 : u' ∈ P.map e.toMonoidHom := by

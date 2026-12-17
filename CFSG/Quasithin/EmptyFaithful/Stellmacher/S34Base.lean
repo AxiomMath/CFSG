@@ -89,7 +89,7 @@ theorem Zv_le_Cb (hG : Glob H M S) {δ : Geo H M} (hδ : vtype δ = false) : Zv 
 theorem Glob.of_crit (hA : F53Amalgam H M S) (h28 : Hss28At H M)
     {α β α' : Geo H M} (hc : IsCritData α β α') (hα : vtype α = true)
     (hz : ⁅Zv α, Zv α'⁆ = ⊥) : Glob H M S := by
-  have hZβ : Zv β ≤ centerOf (stab β) := Zv_central_of_comm_eq_bot hA hc hz
+  have hZβ : Zv β ≤ centerOf (stab β) := zvCentral_of_comm hA hc hz
   have hb : 1 < bMin H M := EmptyFaithful.Stellmacher.OrdinaryProofs.one_lt_bMin_of_s3_central
     hA hc hα hZβ
   obtain ⟨-, hodd, -⟩ := hss114_ab hA hc hz hb

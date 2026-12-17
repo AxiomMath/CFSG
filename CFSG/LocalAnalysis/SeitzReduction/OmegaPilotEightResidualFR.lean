@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightResidualRecentre
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightResidualMain
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualFRSymmetry
+import CFSG.Shared.LocalAnalysis.SeitzReduction.LinearPilotRigidityFieldRigid
 
 public section
 
@@ -159,9 +160,9 @@ theorem symmetryCore_eq_and_mulEquiv_of_four_le (hK : Nat.card K = 2 ^ f) (hn : 
     (k := K) (by omega) (by omega)
   have e : ↥(autFixSubgroup (symmetryAut (coordinateQuadPlus n K) v)) ≃*
       StatedProj (StatedSp (n - 1) K) :=
-    (MulEquiv.subgroupCongr (autFixSubgroup_eq_fixedSubgroup' _)).trans (ε.trans
+    (MulEquiv.subgroupCongr (LinearPilot.autFixSubgroup_eq_fixedSubgroup _)).trans (ε.trans
       ((QuotientGroup.quotientMulEquivOfEq
-        (CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot
+        (SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot
           (n - 1))).trans QuotientGroup.quotientBot).symm)
   have hFperf : Group.IsPerfect ↥(autFixSubgroup (symmetryAut (coordinateQuadPlus n K) v)) :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective

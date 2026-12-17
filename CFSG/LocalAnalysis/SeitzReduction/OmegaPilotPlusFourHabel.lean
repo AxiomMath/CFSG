@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFusionOuter
 public import CFSG.LocalAnalysis.SeitzReduction.FusionGenericAutU2Outer
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFiveFamily
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -78,8 +81,8 @@ theorem ordProj_two_index_matrixProjectiveImage_four :
     rw [mem_image_iff_smul_pointFamily le_rfl, MulAction.mem_stabilizer_iff]
   rw [hstab, MulAction.index_stabilizer]
   rcases orbit_pointFamily_ncard_four (K := K) with h | h <;> rw [h]
-  · exact CFSG.LocalAnalysis.ComponentInitial.ordProj_two_eq_one_of_odd odd_one
-  · exact CFSG.LocalAnalysis.ComponentInitial.ordProj_two_eq_one_of_odd (by decide)
+  · exact ordProj_two_of_odd odd_one
+  · exact ordProj_two_of_odd (by decide)
 
 theorem ordProj_two_card_outer_le_two_plus_four {X : Type} [Group X] {f : ℕ} (hf : Odd f)
     (hK : Nat.card K = 2 ^ f) (e : X ≃* matrixProjectiveDerived (coordinateQuadPlus 4 K)) :
@@ -108,7 +111,7 @@ theorem ordProj_two_card_outer_le_two_plus_four {X : Type} [Group X] {f : ℕ} (
     Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv
   rw [hout]
   have h := h2 rfl
-  rw [ordProj_two_index_matrixProjectiveImage_four, ordProj_two_eq_one_of_odd' hf] at h
+  rw [ordProj_two_index_matrixProjectiveImage_four, ordProj_two_of_odd hf] at h
   simpa using h
 
 end Index
@@ -132,7 +135,7 @@ theorem isCyclic_map_outer_of_isPGroup_plus_four {X : Type} [Group X] [Finite X]
   have hle : 2 ^ k ≤ ordProj[2] (Nat.card (Outer X)) :=
     Nat.le_of_dvd (Nat.ordProj_pos _ _)
       ((Nat.prime_two.pow_dvd_iff_dvd_ordProj Nat.card_pos.ne').mp hdvd)
-  exact SeitzQ2.isCyclic_of_card_le_two (by rw [hk]; omega)
+  exact isCyclic_of_natCard_le_two (by rw [hk]; omega)
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
@@ -141,7 +144,7 @@ theorem habel_plus_of_odd_four (hset : SeitzSetting G L) {f : ℕ} (hf : Odd f)
     (ht : orderOf t = 2) (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) :
     ∀ S : Sylow 2 G, (S : Subgroup G) ≤ centralizer ({t} : Set G) →
       ∀ y ∈ (S : Subgroup G), ∀ z ∈ (S : Subgroup G), y * z * y⁻¹ * z⁻¹ ∈ L := by
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   exact commutator_mem_of_sylow_le_centralizer_of_isCyclic_outer_two htC ht
     (CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard hset.standardSetting.standard htC ht)
     hKt (isCyclic_map_outer_of_isPGroup_plus_four hf hK e)

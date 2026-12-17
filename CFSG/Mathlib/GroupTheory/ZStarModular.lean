@@ -39,7 +39,7 @@ private theorem mul_conj_pow_eq_of_inv {G : Type*} [Group G] {τ u : G}
     _ = u ^ (2 * k + 1) * τ := by rw [show (k + 1) + k = 2 * k + 1 by omega]
     _ = τ := by rw [hpow, one_mul]
 
-private theorem exists_mul_centralizer_of_conj_mem_coset_aux {G : Type*} [Group G]
+public theorem exists_mul_centralizer_of_conj_mem_coset_aux {G : Type*} [Group G]
     (Y : Subgroup G) (hY : Odd (Nat.card Y)) {τ : G} (hτ : τ ^ 2 = 1) {g : G}
     (hg : g⁻¹ * τ * g * τ⁻¹ ∈ Y) :
     ∃ y ∈ Y, ∃ w ∈ Subgroup.centralizer ({τ} : Set G), g = w * y := by

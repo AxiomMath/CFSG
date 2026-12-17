@@ -13,6 +13,10 @@ import CFSG.FeitThompson.Foundations.CentralExtensionNilpotent
 import Mathlib.Algebra.Order.BigOperators.Expect
 import Mathlib.Analysis.Complex.Order
 import Mathlib.CategoryTheory.Category.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -60,7 +64,7 @@ theorem characteristic_or_exists_isElementaryAbelian_natCard_eq_sq
     have hord : orderOf z = p := orderOf_eq_of_mem_centerTorsionBy hp hz hz1
     have hWc : Subgroup.zpowers z ≤ Subgroup.center P :=
       Subgroup.zpowers_le.2 (centerTorsionBy_le_center p hz)
-    have hWn : (Subgroup.zpowers z).Normal := normal_of_le_center hWc
+    have hWn : (Subgroup.zpowers z).Normal := Subgroup.normal_of_le_center hWc
     have hWcard : Nat.card (Subgroup.zpowers z) = p := by rw [Nat.card_zpowers, hord]
     have hWea : IsElementaryAbelian p (Subgroup.zpowers z) :=
       IsElementaryAbelian.of_natCard_eq_prime hp hWcard
@@ -76,7 +80,7 @@ theorem characteristic_or_exists_isElementaryAbelian_natCard_eq_sq
     · rw [sup_comm]
       exact hYea.sup_of_le_center hWea hWc
     · have := hWn
-      rw [natCard_sup_eq_mul_of_normal_of_inf_eq_bot hinf, hWcard, hY, sq]
+      rw [Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.L3YC.card_sup_eq_mul hinf, hWcard, hY, sq]
 
 theorem exists_isElementaryAbelian_natCard_eq_sq_of_notMem_sigmaPrimes [Finite G] (hp : p.Prime)
     (hpM : p ∉ sigmaPrimes M) (hX : Nat.card X = p) (hNX : normalizer (X : Set G) ≤ M) :
@@ -98,7 +102,7 @@ theorem exists_isElementaryAbelian_natCard_eq_sq_of_notMem_sigmaPrimes [Finite G
   ·
     exfalso
     refine hpM (mem_sigmaPrimes_iff.2 ⟨hp, hX ▸ Subgroup.card_dvd_of_le hXM, S, ?_⟩)
-    have h := normalizer_le_normalizer_map_subtype P (X.subgroupOf P)
+    have h := normalizer_le_normalizer_map_characteristic P (X.subgroupOf P)
     rw [Subgroup.map_subgroupOf_eq_of_le hXP] at h
     exact h.trans hNX
   · obtain ⟨A, hXA, hAea, hAcard⟩ := hA

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.SYMB.FiveUp
 public import CFSG.CGT.PushingUpLit.SYMB.FiveY
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -37,7 +39,7 @@ theorem eq_cent_sup (hV : V1Iso S V₁) {A : Subgroup Γ} (hA : IsMaxElemAbelian
     (hPA : imgG G φ A ≤ P ⊔ Subgroup.zpowers (φ ⟨x, hxG⟩)) :
     A = (Up φ ψ V₁ A P ⊓ Subgroup.centralizer ({x} : Set Γ)) ⊔ Subgroup.zpowers x := by
   have hAG : A ≤ G := hA.1.trans S.sylow.1
-  have hx2 : x * x = 1 := elemAb_sq hA.2.1 hxA
+  have hx2 : x * x = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hA.2.1 hxA
   have hτ : φ ⟨x, hxG⟩ * φ ⟨x, hxG⟩ = 1 := by
     rw [← map_mul]
     have : (⟨x, hxG⟩ : ↥G) * ⟨x, hxG⟩ = 1 := Subtype.ext hx2
@@ -47,7 +49,7 @@ theorem eq_cent_sup (hV : V1Iso S V₁) {A : Subgroup Γ} (hA : IsMaxElemAbelian
   apply le_antisymm
   · intro a haA
     have haG : a ∈ G := hAG haA
-    have hax : a * x = x * a := elemAb_comm hA.2.1 haA hxA
+    have hax : a * x = x * a := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA.2.1 haA hxA
     have hmem : φ ⟨a, haG⟩ ∈ P ⊔ Subgroup.zpowers (φ ⟨x, hxG⟩) :=
       hPA (mem_imgG.2 ⟨a, haG, haA, rfl⟩)
     rcases sup_zpowers_cases hτ hPc hmem with h | h
@@ -78,12 +80,12 @@ theorem eq_cent_sup (hV : V1Iso S V₁) {A : Subgroup Γ} (hA : IsMaxElemAbelian
     rintro u ⟨hu, hux⟩
     have huxc : u * x = x * u := (Subgroup.mem_centralizer_iff.1 hux x rfl).symm
     have hn : Cfix ψ V₁ P ≤ Subgroup.normalizer (D : Set Γ) :=
-      le_normalizer_of_commute fun c hc d hd => hV.comm_Cfix_preimG hc (Subgroup.mem_inf.1 hd).2
+      shift_le_normalizer_of_comm fun c hc d hd => hV.comm_Cfix_preimG hc (Subgroup.mem_inf.1 hd).2
     have hu' : u ∈ ((Cfix ψ V₁ P ⊔ D : Subgroup Γ) : Set Γ) := hu
     rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hn] at hu'
     obtain ⟨c, hc, w, hw, rfl⟩ := hu'
     have hwA : w ∈ A := (Subgroup.mem_inf.1 hw).1
-    have hwx : w * x = x * w := elemAb_comm hA.2.1 hwA hxA
+    have hwx : w * x = x * w := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA.2.1 hwA hxA
     have hcx : c * x = x * c := by
       have h1 : c * (w * x) = x * c * w := by
         calc c * (w * x) = (c * w) * x := by group

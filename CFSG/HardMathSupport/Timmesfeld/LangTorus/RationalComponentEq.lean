@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcLang.Fam
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtUntw
 public import CFSG.LargeExtraspecial.S5Comp
 public import CFSG.LocalAnalysis.ComponentInitial.SylowLocalTransfer
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,21 +14,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.LangTorus
 open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.AlgebraicGroups
-
-theorem commutator_eq_bot_of_isComponentOf_ne_of_finite {G : Type*} [Group G]
-    {A B K : Subgroup G} [Finite K] (hA : IsComponentOf A K) (hB : IsComponentOf B K)
-    (hne : A ≠ B) : ⁅A, B⁆ = ⊥ := by
-  have hA' := (CFSG.LargeExtraspecial.S5.isComponentOf_iff_subgroupOf hA.1).mp hA
-  have hB' := (CFSG.LargeExtraspecial.S5.isComponentOf_iff_subgroupOf hB.1).mp hB
-  have hne' : A.subgroupOf K ≠ B.subgroupOf K := by
-    intro h
-    have h' := Subgroup.subgroupOf_inj.mp h
-    rw [inf_eq_left.mpr hA.1, inf_eq_left.mpr hB.1] at h'
-    exact hne h'
-  have h := CFSG.ComponentClassification.LocalComponents.commute_of_ne _ _ hA' hB' hne'
-  have hmap := congrArg (Subgroup.map K.subtype) h
-  rwa [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA.1,
-    Subgroup.map_subgroupOf_eq_of_le hB.1, Subgroup.map_bot] at hmap
 
 
 theorem exists_eq_rationalComponent_of_isComponentOf
@@ -44,7 +30,7 @@ theorem exists_eq_rationalComponent_of_isComponentOf
         CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
   classical
   have hP : J ≤ S.Γ ⊓ Subgroup.centralizer {rootDiagUnit τ a} := hJ.1
-  have hperf : ⁅J, J⁆ = J := commutator_self_eq_of_commutator_top hJ.2.2.1
+  have hperf : ⁅J, J⁆ = J := commutator_self_eq_of_commutator_eq_top hJ.2.2.1
   have hker := rho_mem_kernelRoots_of_mem_torus S hT
   have hform := S.frob.iform_eq
   have hΓ : S.Γ ≤ adjointGroup τ L :=
@@ -121,7 +107,7 @@ theorem exists_eq_rationalComponent_of_isComponentOf
         ⟨hperfO.commutator_eq_top, hsimpO⟩⟩
     by_cases h : J = rationalComponent S.ρ S.Γ (rootCharHom a) i
     · exact absurd ⟨hperfO, hsimpO, hncO⟩ (hne i h)
-    · have h' := commutator_eq_bot_of_isComponentOf_ne_of_finite hJ hcomp h
+    · have h' := Dickson.Sec6.Up34Exc.commute_of_isComponentOf_ne_fin hJ hcomp h
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at h'
       exact (Subgroup.le_centralizer_iff).1 h'
   exact CFSG.LocalAnalysis.ComponentInitial.not_le_centralizer_self_of_isQuasisimple hJ.2.2
@@ -138,7 +124,7 @@ theorem eq_rationalComponent_of_isComponentOf_of_le_rationalSpan
       Group.IsSolvable (rationalComponent S.ρ S.Γ (rootCharHom a) i)) :
     J = rationalComponent S.ρ S.Γ (rootCharHom a) i ∧
       CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
-  have hperf : ⁅J, J⁆ = J := commutator_self_eq_of_commutator_top hJ.2.2.1
+  have hperf : ⁅J, J⁆ = J := commutator_self_eq_of_commutator_eq_top hJ.2.2.1
   have hJR : J ≤ rationalComponent S.ρ S.Γ (rootCharHom a) i := by
     rw [← hperf]
     exact Subgroup.commutator_mono hle hle
@@ -157,7 +143,7 @@ theorem eq_rationalComponent_of_isComponentOf_of_le_rationalSpan
     exact Finite.of_injective (Subgroup.inclusion hmodel) (Subgroup.inclusion_injective hmodel)
   refine ⟨?_, hRq⟩
   by_contra hne
-  have hc := commutator_eq_bot_of_isComponentOf_ne_of_finite hJ hRcomp hne
+  have hc := Dickson.Sec6.Up34Exc.commute_of_isComponentOf_ne_fin hJ hRcomp hne
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at hc
   have hRcent := (Subgroup.le_centralizer_iff).1 hc
   exact CFSG.LocalAnalysis.ComponentInitial.not_le_centralizer_self_of_isQuasisimple

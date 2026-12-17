@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L512H
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L512B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -45,8 +46,8 @@ theorem exists_involution_ne_t_L512 : ∃ a ∈ S ⊓ L, a * a = 1 ∧ a ≠ 1 �
 theorem exists_conj_z_of_mem_L_L512 {s : G} (hz : z = s⁻¹ * t * s) {v : G} (hvL : v ∈ L)
     (hv2 : v * v = 1) (hv1 : v ≠ 1) : ∃ g' : G, v = g'⁻¹ * z * g' := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨c, hcL, hc⟩ := exists_conj_le_of_isSylowOf h.R_sylow (zpowers_le.mpr hvL)
-    (isPGroup_zpowers_of_pow_two (k := 1) (by rw [pow_one, sq]; exact hv2))
+  obtain ⟨c, hcL, hc⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 h.R_sylow (zpowers_le.mpr hvL)
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by rw [pow_one, sq]; exact hv2))
   have hr := hc v (mem_zpowers v)
   have hr2 : c⁻¹ * v * c * (c⁻¹ * v * c) = 1 := by
     rw [show c⁻¹ * v * c * (c⁻¹ * v * c) = c⁻¹ * (v * v) * c by group, hv2]
@@ -68,12 +69,12 @@ theorem conj_z_ne_diag_L512 (hna : ∃ a ∈ S ⊓ L, ∃ b ∈ S ⊓ L, a * b �
     g'⁻¹ * z * g' ≠ r * r' := by
   intro hg
   have hsN := mem_normalizer_of_card_eq_two_mul h.ST hT2 hsT
-  have hss : s * s ∈ S := mul_mem_of_card_eq_two_mul h.ST hT2 hsT hsT hsS hsS
+  have hss : s * s ∈ S := mul_mem_of_index_two h.ST hT2 hsT hsT hsS hsS
   have hst : s * t * s⁻¹ ≠ t := by rw [h.conj_t_eq_z hss hz]; exact h.z_ne_t
   have hRs := h.inf_conjugate_R_eq_bot hna hsN hst
   have hmem : g'⁻¹ * z * g' ∈ S ⊓ L ⊔ conjugate (S ⊓ L) s := by
     rw [hg]
-    exact mul_mem (mem_sup_left hr) (mem_sup_right hr')
+    exact mul_mem (Subgroup.mem_sup_left hr) (Subgroup.mem_sup_right hr')
   rcases h.mem_R_or_mem_Rs_of_conj hna hT2 hsT hsS hz hRsQ hmem with h1 | h1
   · rw [hg] at h1
     have h2 : r' ∈ S ⊓ L ⊓ conjugate (S ⊓ L) s := mem_inf.mpr
@@ -106,21 +107,21 @@ theorem conj_z_mem_S_of_lemmas (hD : Foote5AutData 𝕊 Lin) (hL24 : Foote5Lemma
   have hx2 : x * x = 1 := by
     rw [hx, show g⁻¹ * z * g * (g⁻¹ * z * g) = g⁻¹ * (z * z) * g by group, hz2]
     group
-  have hss : s * s ∈ S := mul_mem_of_card_eq_two_mul h.ST hT2 hsT hsT hsS hsS
+  have hss : s * s ∈ S := mul_mem_of_index_two h.ST hT2 hsT hsT hsS hsS
   have hs'S : s⁻¹ ∉ S := fun h1 => hsS (by simpa using inv_mem h1)
-  have hσ : s⁻¹ * x ∈ S := mul_mem_of_card_eq_two_mul h.ST hT2 (inv_mem hsT) hgT hs'S hgS
-  have hsx : s * x ∈ S := mul_mem_of_card_eq_two_mul h.ST hT2 hsT hgT hsS hgS
+  have hσ : s⁻¹ * x ∈ S := mul_mem_of_index_two h.ST hT2 (inv_mem hsT) hgT hs'S hgS
+  have hsx : s * x ∈ S := mul_mem_of_index_two h.ST hT2 hsT hgT hsS hgS
   have hxt : x * t * x⁻¹ = z := by
     calc x * t * x⁻¹ = s * ((s⁻¹ * x) * t * (s⁻¹ * x)⁻¹) * s⁻¹ := by group
       _ = s * t * s⁻¹ := by rw [h.tZ _ hσ, mul_inv_cancel_right]
       _ = z := h.conj_t_eq_z hss hz
   have hxR : ∀ r ∈ S ⊓ L, x * r * x⁻¹ ∈ conjugate (S ⊓ L) s := by
     intro r hr
-    rw [mem_conjugate_iff, show s * (x * r * x⁻¹) * s⁻¹ = (s * x) * r * (s * x)⁻¹ by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, show s * (x * r * x⁻¹) * s⁻¹ = (s * x) * r * (s * x)⁻¹ by group]
     exact mem_inf.mpr ⟨mul_mem (mul_mem hsx (mem_inf.mp hr).1) (inv_mem hsx),
       (mem_normalizer_iff.mp (h.S_le hsx) r).mp (mem_inf.mp hr).2⟩
   have hzRs : z ∈ conjugate (S ⊓ L) s := by
-    rw [mem_conjugate_iff, hz, show s * (s⁻¹ * t * s) * s⁻¹ = t by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, hz, show s * (s⁻¹ * t * s) * s⁻¹ = t by group]
     exact h.tR
   obtain ⟨a, ha, ha2, ha1, hat⟩ := h.exists_involution_ne_t_L512
   have hbRs := hxR a ha

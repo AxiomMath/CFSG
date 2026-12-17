@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.KC.ThetaCoreSimpleFixedGroup
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneStatements
 public import CFSG.RankThree.SteinbergR3EUnitaryFieldDescent
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,7 +14,6 @@ namespace CFSG.RankThree.PartOne
 open Subgroup CFSG CFSG.RankThree.LocalRank CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.ClassicalGroups.UnitaryFlag
   CFSG.RankThree.PartOne.KCUnitaryModel CFSG.RankThree.Classical CFSG.LieType.Chevalley
-open CFSG.RankThree.GroupTheory.SteinbergBY (mulAut_conj_apply_eq)
 
 theorem unitary_field_actor_core {ℓ f n p : ℕ} {K : Type} [Field K] (h : UnitaryFieldData ℓ f K)
     (hn : 3 ≤ n) (hne : ¬(n = 3 ∧ ℓ ^ f = 2)) (hp : p.Prime) (hp2 : p ≠ 2) (hpℓ : p ≠ ℓ)
@@ -56,7 +57,7 @@ theorem unitary_field_actor_core {ℓ f n p : ℕ} {K : Type} [Field K] (h : Uni
   ·
     obtain ⟨y, rfl⟩ := hg
     have hc : MulAut.conj (u⁻¹ y) = u⁻¹ * MulAut.conj y * u := by
-      rw [mulAut_conj_apply_eq, inv_inv]
+      rw [conj_apply_eq, inv_inv]
     have hcomm : fσ * MulAut.conj (u⁻¹ y) = MulAut.conj (u⁻¹ y) * fσ := by
       rw [← hua, hc]
       calc u⁻¹ * a * u * (u⁻¹ * MulAut.conj y * u) = u⁻¹ * (a * MulAut.conj y) * u := by group
@@ -64,7 +65,7 @@ theorem unitary_field_actor_core {ℓ f n p : ℕ} {K : Type} [Field K] (h : Uni
         _ = u⁻¹ * MulAut.conj y * u * (u⁻¹ * a * u) := by group
     have hfix : fσ (u⁻¹ y) = u⁻¹ y := by
       apply hconjinj
-      rw [mulAut_conj_apply_eq, hcomm]
+      rw [conj_apply_eq, hcomm]
       group
     have hmem : (u⁻¹ y) ∈ fieldFixedPSU h n σ := hfix
     refine hexc hexcp _ hmem ?_
@@ -93,7 +94,7 @@ theorem unitary_field_actor_core {ℓ f n p : ℕ} {K : Type} [Field K] (h : Uni
     have hB'conj : innU h n ≤ B' := by
       rintro _ ⟨x, rfl⟩
       refine Subgroup.mem_map.mpr ⟨MulAut.conj (u x), hB ⟨u x, rfl⟩, ?_⟩
-      rw [hφapp, mulAut_conj_apply_eq u x]
+      rw [hφapp, conj_apply_eq u x]
       group
     have h1 := map_inSubgroup_theta_centralizer_mulEquiv hp φ B a
     rw [hφa, key B' hB'conj] at h1

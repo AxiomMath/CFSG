@@ -7,6 +7,9 @@ public import CFSG.Assembly.Subnormal
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ChiefFactors.Core
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -18,18 +21,6 @@ section Cyclic
 
 variable {G : Type*} [Group G]
 
-theorem mulAut_mul_comm_of_isCyclic {C : Type*} [Group C] [IsCyclic C] (σ τ : MulAut C) :
-    σ * τ = τ * σ := by
-  obtain ⟨m, hm⟩ := MonoidHom.map_cyclic σ.toMonoidHom
-  obtain ⟨n, hn⟩ := MonoidHom.map_cyclic τ.toMonoidHom
-  ext g
-  change σ (τ g) = τ (σ g)
-  have h1 : σ (τ g) = (τ g) ^ m := hm (τ g)
-  have h2 : τ (σ g) = (σ g) ^ n := hn (σ g)
-  have h3 : τ g = g ^ n := hn g
-  have h4 : σ g = g ^ m := hm g
-  rw [h1, h2, h3, h4, ← zpow_mul, ← zpow_mul, mul_comm]
-
 theorem mem_centralizer_of_noIndexTwo [Finite G] {X C : Subgroup G}
     (hX : ∀ Y : Subgroup G, Y ≤ X → (Y.subgroupOf X).index ≠ 2) (hC : IsCyclic C)
     (hXC : X ≤ Subgroup.normalizer (C : Set G)) {s : G} (hs : s ∈ X) {k : ℕ}
@@ -39,7 +30,7 @@ theorem mem_centralizer_of_noIndexTwo [Finite G] {X C : Subgroup G}
   let φ : X →* MulAut C := C.normalizerMonoidHom.comp (Subgroup.inclusion hXC)
   set R := φ.range with hR
   have hcomm : ∀ x y : R, x * y = y * x := fun x y =>
-    Subtype.ext (mulAut_mul_comm_of_isCyclic (x : MulAut C) y)
+    Subtype.ext (mulAut_comm_of_isCyclic (x : MulAut C) y)
   let _ : CommGroup R := { (inferInstance : Group R) with mul_comm := hcomm }
   have hnil : Group.IsNilpotent R := inferInstance
   have hpc := CFSG.BenderSuzuki.External.hkt_hasNormalPComplement_of_nilpotent (p := 2) hnil
@@ -131,61 +122,11 @@ theorem mem_of_odd_index [Finite G] {Y N : Subgroup G}
   rw [hx, QuotientGroup.eq_one_iff] at h3
   exact h3
 
-theorem odd_card_sup_of_le_normalizer [Finite G] {H N : Subgroup G}
-    (hHN : H ≤ Subgroup.normalizer (N : Set G)) (hH : Odd (Nat.card H)) (hN : Odd (Nat.card N)) :
-    Odd (Nat.card (H ⊔ N : Subgroup G)) := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N)),
-    ← Nat.card_congr e.toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : N ≤ H ⊔ N)).toEquiv]
-  exact (Odd.of_dvd_nat hH (Subgroup.card_quotient_dvd_card _)).mul hN
-
-theorem mem_normalizer_of_conj_mem [Finite G] {V : Subgroup G} {b : G}
-    (h : ∀ v ∈ V, b * v * b⁻¹ ∈ V) : b ∈ Subgroup.normalizer (V : Set G) := by
-  have hle : V.map (MulAut.conj b).toMonoidHom ≤ V := by
-    rintro _ ⟨v, hv, rfl⟩
-    exact h v hv
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj b).injective).ge)
-
-theorem le_centralizer_of_inf_eq_bot {X Y : Subgroup G}
-    (hXY : X ≤ Subgroup.normalizer (Y : Set G)) (hYX : Y ≤ Subgroup.normalizer (X : Set G))
-    (hdisj : X ⊓ Y = ⊥) : X ≤ Subgroup.centralizer (Y : Set G) := by
-  intro x hx
-  refine Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
-  have h1 : x * y * x⁻¹ * y⁻¹ ∈ Y :=
-    Y.mul_mem ((Subgroup.mem_normalizer_iff.mp (hXY hx) y).mp hy) (Y.inv_mem hy)
-  have h2 : x * y * x⁻¹ * y⁻¹ ∈ X := by
-    have := (Subgroup.mem_normalizer_iff.mp (hYX hy) x⁻¹).mp (X.inv_mem hx)
-    simpa [mul_assoc] using X.mul_mem hx this
-  have h3 : x * y * x⁻¹ * y⁻¹ = 1 := by
-    have : x * y * x⁻¹ * y⁻¹ ∈ X ⊓ Y := ⟨h2, h1⟩
-    rwa [hdisj, Subgroup.mem_bot] at this
-  calc y * x = (x * y * x⁻¹ * y⁻¹)⁻¹ * (x * y) := by group
-    _ = x * y := by rw [h3, inv_one, one_mul]
-
-theorem card_sup_le_mul_of_le_normalizer [Finite G] {H N : Subgroup G}
-    (hHN : H ≤ Subgroup.normalizer (N : Set G)) :
-    Nat.card (H ⊔ N : Subgroup G) ≤ Nat.card H * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N)),
-    ← Nat.card_congr e.toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : N ≤ H ⊔ N)).toEquiv]
-  exact Nat.mul_le_mul_right _ (Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _))
-
 end Coprime
 
 section Quasisimple
 
 variable {A B : Type*} [Group A] [Group B]
-
-theorem isQuasisimple_of_mulEquiv (e : A ≃* B) (hA : CFSG.Open.IsQuasisimple A) :
-    CFSG.Open.IsQuasisimple B :=
-  hA.of_mulEquiv e.symm
 
 end Quasisimple
 

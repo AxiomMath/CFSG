@@ -126,7 +126,7 @@ theorem not_isConj_mul_z (I : Inputs10) (hw : S.width = 16)
   obtain ⟨hbz, hbQ, hba, hbQa⟩ := hb
   have hka : k⁻¹ * S.z * k⁻¹⁻¹ = k⁻¹ * S.z * k := by rw [inv_inv]
   have hzQv : S.z ∈ S.Qa k := S.z_mem_Qa hvQ hvne
-  have haQ' : k⁻¹ * S.z * k ∈ S.QG := (SME.mem_Qa_iff S k S.z).mp hzQv
+  have haQ' : k⁻¹ * S.z * k ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S k S.z).mp hzQv
   have haQ : k⁻¹ * S.z * k⁻¹⁻¹ ∈ S.QG := by rw [hka]; exact haQ'
   have hane : k⁻¹ * S.z * k⁻¹⁻¹ ≠ S.z := by
     intro h
@@ -135,7 +135,7 @@ theorem not_isConj_mul_z (I : Inputs10) (hw : S.width = 16)
       _ = S.z := by group
   have hzQa : S.z ∈ S.Qa k⁻¹ := S.z_mem_Qa haQ hane
   have haQa : k⁻¹ * S.z * k ∈ S.Qa k⁻¹ := by
-    rw [SME.mem_Qa_iff, inv_inv]
+    rw [Quasithin.H13.AS91.mem_Qa_iff_conj, inv_inv]
     have : k * (k⁻¹ * S.z * k) * k⁻¹ = S.z := by group
     rw [this]
     exact S.z_mem_QG
@@ -249,7 +249,7 @@ theorem psi_eq_tvP_of_mem_Qa_zero (hUW : UWInput) (I : Inputs10) (hw : S.width =
   have hka : k⁻¹ * S.z * k⁻¹⁻¹ = k⁻¹ * S.z * k := by rw [inv_inv]
   have haQ : k⁻¹ * S.z * k⁻¹⁻¹ ∈ S.QG := by
     rw [hka]
-    exact (SME.mem_Qa_iff S k S.z).mp hzQv
+    exact (Quasithin.H13.AS91.mem_Qa_iff_conj S k S.z).mp hzQv
   have hane : k⁻¹ * S.z * k⁻¹⁻¹ ≠ S.z := by
     intro h
     apply hvne
@@ -261,7 +261,7 @@ theorem psi_eq_tvP_of_mem_Qa_zero (hUW : UWInput) (I : Inputs10) (hw : S.width =
   have hvx : k * S.z * k⁻¹ ≠ g * S.z * g⁻¹ := fun h => hxQ (h ▸ hvQ)
   have hx'Q : c₀ * S.z * c₀⁻¹ ∈ S.QG := by
     rw [hx']
-    exact SME.mem_Qa_symm S ((SME.mem_Qa_iff S g _).mp hv.2) hvx
+    exact SME.mem_Qa_symm S ((Quasithin.H13.AS91.mem_Qa_iff_conj S g _).mp hv.2) hvx
   have hzx : Commute (g * S.z * g⁻¹) S.z := mem_centralizer_singleton_iff.mp hxM
   have hx'a : Commute (c₀ * S.z * c₀⁻¹) (k⁻¹ * S.z * k) := by
     rw [hx']
@@ -269,7 +269,7 @@ theorem psi_eq_tvP_of_mem_Qa_zero (hUW : UWInput) (I : Inputs10) (hw : S.width =
   have hx'Qa : c₀ * S.z * c₀⁻¹ ∉ S.Qa k⁻¹ := by
     intro h
     apply hxQ
-    have := (SME.mem_Qa_iff S k⁻¹ _).mp h
+    have := (Quasithin.H13.AS91.mem_Qa_iff_conj S k⁻¹ _).mp h
     rwa [hx', show k⁻¹⁻¹ * (k⁻¹ * (g * S.z * g⁻¹) * k) * k⁻¹ = g * S.z * g⁻¹ by group] at this
   have hx'ne : c₀ * S.z * c₀⁻¹ ≠ S.z := fun h => hx'Qa (by rw [h]; exact hzQa)
   have hx'Om : IsOm S k (c₀ * S.z * c₀⁻¹) := ⟨isConj_iff.mpr ⟨c₀, rfl⟩, hx'Q, hx'a, hx'Qa⟩
@@ -292,7 +292,7 @@ theorem psi_eq_tvP_of_mem_Qa_zero (hUW : UWInput) (I : Inputs10) (hw : S.width =
     intro b hb
     have hbM := conj_mem_M_of_commute S k hb.2.2.1
     have hL : k * b * k⁻¹ ∈ S.L0 k :=
-      ⟨(SME.mem_Qa_iff S k _).mpr (by
+      ⟨(Quasithin.H13.AS91.mem_Qa_iff_conj S k _).mpr (by
         rw [show k⁻¹ * (k * b * k⁻¹) * k = b by group]
         exact hb.2.1), hbM⟩
     rw [fK_of_mem S k ψ hbM]
@@ -303,7 +303,7 @@ theorem psi_eq_tvP_of_mem_Qa_zero (hUW : UWInput) (I : Inputs10) (hw : S.width =
       have h2 := congrArg Subtype.val h1
       have h3 : k * b * k⁻¹ ∈ S.QG := (S.ρ_eq_one_iff _).mp h2
       apply hb.2.2.2
-      rw [SME.mem_Qa_iff, inv_inv]
+      rw [Quasithin.H13.AS91.mem_Qa_iff_conj, inv_inv]
       exact h3
   have hO' : ∀ u ∈ fK S k ψ '' {b | IsOm S k b}, u ∈ K0 := by
     rintro _ ⟨b, hb, rfl⟩

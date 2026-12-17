@@ -12,12 +12,6 @@ open CFSG.GH74.Filter CFSG.GH74.Filter.Lie CFSG.LieType.Ree CFSG.LieType.Chevall
   CFSG.SectionRank CFSG.Open CFSG.LieType.BorelTits
 
 
-theorem isElemAbelian_two_of_comm_sq {G : Type*} [Group G] (S : Subgroup G)
-    (hc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) (hs : ∀ x ∈ S, x * x = 1) : IsElemAbelian 2 S :=
-  ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, fun x hx => by
-    rw [sq]
-    exact hs x hx⟩
-
 theorem twF4_pRank_ge {K : Type} [Field K] [Finite K] [CharP K 2] {a : ℕ} (ha : 1 ≤ a)
     (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     2 * (2 * a + 1) ≤ CFSG.Open.pRank 2 (⊤ : Subgroup (commutator (reeFixed ReeTag.F4 K a))) := by

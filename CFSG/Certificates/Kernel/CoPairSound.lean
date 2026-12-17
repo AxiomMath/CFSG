@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Data.Kernel.CoPair
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -68,9 +70,6 @@ theorem actGo_acc (rows : Array Nat) (v : Nat) :
     simp only [actGo]
     rw [actGo_acc rows v n, actGo_acc rows v n (if v.testBit n then 0 ^^^ rows[n]! else 0)]
     split <;> simp [Nat.xor_assoc]
-
-theorem xor_xor_xor (a b c d : Nat) : (a ^^^ b) ^^^ (c ^^^ d) = (a ^^^ c) ^^^ (b ^^^ d) := by
-  rw [Nat.xor_assoc, ← Nat.xor_assoc b, Nat.xor_comm b c, Nat.xor_assoc c, ← Nat.xor_assoc]
 
 theorem actGo_xor (rows : Array Nat) (a b : Nat) :
     ∀ n, actGo rows (a ^^^ b) n 0 = actGo rows a n 0 ^^^ actGo rows b n 0
@@ -170,35 +169,6 @@ theorem expand (f : Nat → Nat) (hf : ∀ a b, f (a ^^^ b) = f a ^^^ f b) :
       _ = f (v % 2 ^ n) ^^^ (if v.testBit n then f (2 ^ n) else 0) := by rw [hf, hc]
       _ = bitsX v (fun i => f (2 ^ i)) (n + 1) := by
         rw [ih _ hu, bitsX, hb]
-
-theorem blt_land_shiftLeft (v i : Nat) : Nat.blt 0 (Nat.land v (Nat.shiftLeft 1 i)) = v.testBit i := by
-  have h : v &&& 1 <<< i = if v.testBit i then 2 ^ i else 0 := by
-    apply Nat.eq_of_testBit_eq
-    intro j
-    rw [Nat.testBit_and, Nat.one_shiftLeft, Nat.testBit_two_pow]
-    split
-    · rename_i hv
-      rw [Nat.testBit_two_pow]
-      by_cases hij : i = j
-      · subst hij
-        simp [hv]
-      · simp [hij]
-    · rename_i hv
-      rw [Nat.zero_testBit]
-      by_cases hij : i = j
-      · subst hij
-        simp [hv]
-      · simp [hij]
-  change Nat.blt 0 (v &&& 1 <<< i) = _
-  rw [h]
-  split
-  · rename_i hv
-    rw [hv]
-    exact Nat.blt_eq.mpr (Nat.two_pow_pos i)
-  · rename_i hv
-    simp only [Bool.not_eq_true] at hv
-    rw [hv]
-    rfl
 
 theorem actM_eq (M v : Nat) : actM M v = bitsX v (f24 M) 24 := by
   unfold actM

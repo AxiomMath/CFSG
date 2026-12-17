@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch10SecKHA5d
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListM22
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3LatSix
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3M22Data
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -34,7 +36,7 @@ theorem sl25_pullback (e : C ≃* A) {T B : Subgroup A}
   have h1 := Subgroup.mem_normalizer_iff.mp (hTB ht) (e b)
   have hm : ∀ z : C, z ∈ B.map e.symm.toMonoidHom ↔ e z ∈ B := by
     intro z
-    rw [A5.G3.mem_map_iff_symm]
+    rw [uc22pwlie_mem_map_iff]
     simp
   rw [hm, hm]
   have : e (e.symm.toMonoidHom t * b * (e.symm.toMonoidHom t)⁻¹) = t * e b * t⁻¹ := by
@@ -55,7 +57,7 @@ theorem noSL25Norm_of_sylow {M : Type} [Group M] [Finite M] {U : Subgroup M}
     (h : ∀ B : Subgroup M, U ≤ Subgroup.normalizer (B : Set M) → ¬ IsSL25Group ↥B) :
     NoSL25Norm M := by
   intro T B hT hTB hD
-  obtain ⟨g, hg⟩ := A5.G3.exists_conj_eq_of_isSylowTwoOf hU hT
+  obtain ⟨g, hg⟩ := H13.F431.U42.exists_conj_isSylowTwoOf_top hU hT
   obtain ⟨h1, h2⟩ := sl25_pullback (MulAut.conj g) hTB hD
   have hU' : T.map (MulAut.conj g).symm.toMonoidHom = U := by
     rw [← hg, Subgroup.map_map]
@@ -130,7 +132,7 @@ theorem not_isSL25_of_latCert {n : ℕ} (c : LatCert (Perm (Fin n)))
     rw [← Subgroup.map_commutator, hD.commutator_eq]
   have hcomm : ⁅Subgroup.closure {g | g ∈ (c.tGens :: c.lat)[i]},
       Subgroup.closure {g | g ∈ (c.tGens :: c.lat)[i]}⁆ ≤ A :=
-    commutator_le_of_card_eq_two_mul hAL' (by rw [hLcard, hAcard])
+    commutator_le_of_card_two_mul hAL' (by rw [hLcard, hAcard])
   have hle : B.map (Subgroup.closure {g | g ∈ c.mGens}).subtype ≤ A := by
     rw [← hperf]
     exact (Subgroup.commutator_mono hB₀Y₀ hB₀Y₀).trans hcomm
@@ -150,7 +152,7 @@ theorem not_isSL25_of_latCert_amb {n : ℕ} (c : LatCert (Perm (Fin n)))
     False :=
   not_isSL25_of_latCert c hck htle hk hm hodd hA
     (B.subgroupOf (Subgroup.closure {g | g ∈ c.mGens}))
-    (hD.of_equiv (Subgroup.subgroupOfEquivOfLe hBM).symm) (A5.G3.subgroupOf_le_normalizer hTB)
+    (hD.of_equiv (Subgroup.subgroupOfEquivOfLe hBM).symm) (subgroupOf_le_normalizer_subgroupOf hTB)
 
 theorem noSL25Norm_of_latSix {n : ℕ} (c : LatCert (Perm (Fin n)))
     (hck : c.check RN.enc = true) (htle : c.tleOK RN.enc = true)

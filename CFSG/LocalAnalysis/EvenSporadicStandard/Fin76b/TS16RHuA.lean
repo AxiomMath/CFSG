@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RHarada
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -20,16 +22,16 @@ theorem uA_not_mem {G : Type} [Group G] {z σ c d : G} {V0 : Subgroup G}
     intro x hx
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
     rcases hx with h | h | h
-    · rw [h]; exact mem_sup_left (Subgroup.mem_zpowers _)
-    · rw [h]; exact mem_sup_right hcV0
-    · rw [h]; exact mem_sup_right hdV0
+    · rw [h]; exact Subgroup.mem_sup_left (Subgroup.mem_zpowers _)
+    · rw [h]; exact Subgroup.mem_sup_right hcV0
+    · rw [h]; exact Subgroup.mem_sup_right hdV0
   have hx : z * σ ∈ V0 ⊔ Subgroup.zpowers z := by
     rw [sup_comm]
     exact hle hmem
   have hzc : z ∈ Subgroup.centralizer (V0 : Set G) :=
     Subgroup.mem_centralizer_iff.2 fun v hv => mem_centralizer_singleton_iff.1 (hV0z hv)
   obtain ⟨v, hv, w, hw, hvw⟩ := exists_mul_of_mem_sup_comm' (Subgroup.zpowers_le.2 hzc) hx
-  rcases mem_zpowers_sq_eq_one hz2 hw with h | h
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hz2 hw with h | h
   ·
     rw [h, mul_one] at hvw
     have hzeq : z = v * σ := by
@@ -38,7 +40,7 @@ theorem uA_not_mem {G : Type} [Group G] {z σ c d : G} {V0 : Subgroup G}
         _ = v * σ := by rw [hvw]
     apply hzV0
     rw [hzeq]
-    exact mul_mem (mem_sup_left hv) (mem_sup_right (Subgroup.mem_zpowers σ))
+    exact mul_mem (Subgroup.mem_sup_left hv) (Subgroup.mem_sup_right (Subgroup.mem_zpowers σ))
   ·
     rw [h] at hvw
     have hvz : v * z = z * v := mem_centralizer_singleton_iff.1 (hV0z hv)

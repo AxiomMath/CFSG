@@ -93,7 +93,7 @@ theorem y_mem_G0 : y ∈ h.secG0 y := by
   have hx2 : y ^ 2 ∈ normalizer (h.B : Set X) := (mem_inf.mp (mem_inf.mp hc.sq_mem_T).1).2
   rw [mem_normalizer_iff]
   intro z
-  rw [secB0, mem_inf, mem_inf, mem_conjugate_iff, mem_conjugate_iff]
+  rw [secB0, mem_inf, mem_inf, SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj]
   constructor
   · rintro ⟨hy1, hy2⟩
     refine ⟨hy2, ?_⟩
@@ -118,7 +118,7 @@ theorem secB0_ne_B : h.secB0 y ≠ h.B := by
     (Nat.card_congr (h.B.equivMapOfInjective _ (MulAut.conj y⁻¹).injective).toEquiv).symm
   have heq' : conjugate h.B y = h.B :=
     (Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard)).symm
-  have h1 := mem_normalizer_of_conjugate_eq heq'
+  have h1 := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq heq'
   exact h1
 
 end SecCond
@@ -126,3 +126,16 @@ end SecCond
 end Hyp52
 
 end CFSG.ComponentClassification.GSThmB
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.Hyp52
+open CFSG
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {h : Hyp52 X} {y : X}
+
+public theorem SecCond.mem_normalizer_T (hc : h.SecCond y) : y ∈ normalizer (h.T : Set X) :=
+  Subgroup.inf_normalizer_le_normalizer_inf
+    (mem_inf.mpr ⟨hc.mem_normalizer_Q, le_normalizer hc.mem_P⟩)
+
+end CFSG.ComponentClassification.GSThmB.Hyp52

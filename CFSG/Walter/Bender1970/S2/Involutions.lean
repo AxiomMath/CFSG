@@ -4,20 +4,15 @@ public import CFSG.Walter.Bender1970.S2.Basic
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.Walter.JRFacts
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.Walter
 
 open CFSG.GorensteinWalter
-
-theorem isConj_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∀ x y : B, orderOf x = 2 → orderOf y = 2 → IsConj x y) {x y : A} (hx : orderOf x = 2)
-    (hy : orderOf y = 2) : IsConj x y := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp
-    (h (e x) (e y) (by rwa [MulEquiv.orderOf_eq]) (by rwa [MulEquiv.orderOf_eq]))
-  refine isConj_iff.mpr ⟨e.symm c, e.injective ?_⟩
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply, hc]
 
 theorem IsTypeL2.isConj_of_orderOf_eq_two {L : Type*} [Group L] (hL : IsTypeL2 L) {x y : L}
     (hx : orderOf x = 2) (hy : orderOf y = 2) : IsConj x y := by
@@ -76,7 +71,7 @@ theorem bender1970_2_2 {X : Type} [Group X] [Finite X] (hX : IsAStar X) [IsSimpl
     have hy1 : y ≠ 1 := by rintro rfl; simp at hy
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.zpowers x) with h | h
     · exact absurd (Subgroup.zpowers_eq_bot.mp h) hx1
-    · rcases eq_one_or_eq_of_mem_zpowers hx (h ▸ Subgroup.mem_top y) with h1 | h1
+    · rcases ProperTwoGeneratedCore.involution_zpowers_elements hx (h ▸ Subgroup.mem_top y) with h1 | h1
       · exact absurd h1 hy1
       · rw [h1]
 

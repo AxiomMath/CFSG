@@ -1,6 +1,8 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.HypA39AuxFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,7 +27,7 @@ theorem hypA6_of_centralizers_aux
     · intro H' hH' hD hadm hne
       have hlt : Nat.card ↥(H' ⊔ A) < n := by
         rw [← hn]
-        exact HypAAux.card_lt_of_ne (sup_le_sup_right hH' A) hne
+        exact card_lt_of_ne (sup_le_sup_right hH' A) hne
       exact ih _ hlt rfl (h.restrict hH' hD hadm) hEA hE
         (fun e he he1 => (h6 e he he1).mono (inf_le_inf_right _ hH')) h5
     · intro M hMH hM hM0 hMD
@@ -50,7 +52,7 @@ theorem hypA6_of_centralizers_aux
             (Subgroup.mem_centralizer_iff.mp (h.D_le_centralizer hx) y hyA).symm
         have hAC : A ≤ Subgroup.centralizer {(y : Γ)} := fun a ha =>
           Subgroup.mem_centralizer_singleton_iff.mpr
-            (commute_of_mem h.a1_elemAbelian.1 ha hyA).eq
+            (commute_of_mem_comm h.a1_elemAbelian.1 ha hyA).eq
         have hcen := HypAAux.qimg_inf_centralizer_singleton (N := M) h.prime h.a1_elemAbelian
           h.a1_admits hAn hHn h.coprime hyA
         have hHadm : Admits (D ⊔ A) H :=

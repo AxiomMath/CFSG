@@ -5,6 +5,10 @@ public import CFSG.ClassicalInvolution.SL2Facts
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 
 public section
 
@@ -13,46 +17,15 @@ namespace CFSG.GH74.GLS.IVK.GHInv
 open Subgroup CFSG CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab
 open scoped MatrixGroups commutatorElement
 
-theorem isQuasisimple_of_isPerfect_of_isSimpleGroup {Q : Type*} [Group Q] (hp : Group.IsPerfect Q)
-    (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q)) : CFSG.IsQuasisimple Q := by
-  refine ⟨hp, hs, ?_⟩
-  by_contra h
-  push Not at h
-  have : IsMulCommutative (Q ⧸ Subgroup.center Q) := ⟨⟨h⟩⟩
-  have : Group.IsPerfect (Q ⧸ Subgroup.center Q) :=
-    Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
-  exact Group.IsPerfect.not_isMulCommutative _ ‹_›
-
 theorem isQuasisimple_sl2 {K : Type} [Field K] [Finite K] (h4 : 4 ≤ Nat.card K) :
     CFSG.IsQuasisimple SL(2, K) :=
-  isQuasisimple_of_isPerfect_of_isSimpleGroup (CFSG.ClassicalInvolution.sl2_isPerfect h4)
+  ComponentClassification.GrSLit.isQuasisimple_of_perfect_of_simple_quot (CFSG.ClassicalInvolution.sl2_isPerfect h4)
     (Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4)
-
-theorem isSolvable_sl2_of_card_three {K : Type} [Field K] [Finite K] (h3 : Nat.card K = 3) :
-    Group.IsSolvable SL(2, K) := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fintype SL(2, K) := Fintype.ofFinite _
-  have hc := CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two K
-  rw [h3] at hc
-  refine CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow
-    (p := 2) (q := 3) (a := 3) (b := 1) Nat.prime_two Nat.prime_three (by norm_num) ?_
-  rw [← Nat.card_eq_fintype_card, hc]
-  norm_num
 
 
 section ShapeComponents
 
 variable {Y : Type} [Group Y] {F₁ F₂ : Type} [Field F₁] [Field F₂]
-
-theorem mem_normalizer_of_conj {H : Subgroup Y} {g : Y} (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ Subgroup.normalizer (H : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨h1 h, fun hh => ?_⟩
-  have := h2 _ hh
-  simpa [mul_assoc] using this
-
-theorem inv_eq_self_of_mul_self {t : Y} (ht : t * t = 1) : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
 
 theorem normal_of_gen {I I' : Subgroup Y} {t : Y} (hgen : I ⊔ I' ⊔ Subgroup.zpowers t = ⊤)
     (hcomm : ∀ a ∈ I, ∀ b ∈ I', a * b = b * a) (ht : t * t = 1)
@@ -60,7 +33,7 @@ theorem normal_of_gen {I I' : Subgroup Y} {t : Y} (hgen : I ⊔ I' ⊔ Subgroup.
   rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hgen]
   refine sup_le (sup_le Subgroup.le_normalizer ?_) ?_
   · intro b hb
-    refine mem_normalizer_of_conj (fun x hx => ?_) (fun x hx => ?_)
+    refine mem_normalizer_of_conj' (fun x hx => ?_) (fun x hx => ?_)
     · rw [← hcomm x hx b hb]; simpa using hx
     · have : b⁻¹ * x * b = x := by
         have h := hcomm x hx b hb
@@ -69,18 +42,10 @@ theorem normal_of_gen {I I' : Subgroup Y} {t : Y} (hgen : I ⊔ I' ⊔ Subgroup.
           _ = x := by group
       rw [this]; exact hx
   · rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj (fun x hx => htI x hx) (fun x hx => ?_)
+    refine mem_normalizer_of_conj' (fun x hx => htI x hx) (fun x hx => ?_)
     have h := htI x hx
-    rw [inv_eq_self_of_mul_self ht] at h ⊢
+    rw [CGT.PushingUpLit.T2KR.Model613.Struct613Rel.inv_eq_self ht] at h ⊢
     exact h
-
-theorem normal_I₁ (S : Shape Y F₁ F₂) : S.I₁.Normal :=
-  normal_of_gen S.gen S.comm S.t_sq (fun _ hx => S.act₁.conj_mem hx)
-
-theorem normal_I₂ (S : Shape Y F₁ F₂) : S.I₂.Normal := by
-  refine normal_of_gen (I := S.I₂) (I' := S.I₁) ?_ (fun a ha b hb => (S.comm b hb a ha).symm) S.t_sq
-    (fun _ hx => S.act₂.conj_mem hx)
-  rw [sup_comm S.I₂ S.I₁]; exact S.gen
 
 
 theorem commutator_mem_of_sup_zpowers {J : Subgroup Y} [J.Normal] {t : Y}
@@ -147,12 +112,12 @@ theorem mem_z_of_isComponent (S : Shape Y F₁ F₂)
       have hp : Group.IsPerfect ↥B := hB.1.1
       have hn : Nontrivial ↥B := CFSG.LocalCores.isQuasisimple_nontrivial hB.1
       exact Group.IsPerfect.not_isSolvable ↥B hsB
-  have := normal_I₁ S
-  have := normal_I₂ S
-  rcases CFSG.LocalCores.component_normal_subgroup hB (normal_I₁ S) with h1 | h1
-  · exact aux _ (normal_I₁ S) h₁ h1 S.z_mem₁
-  rcases CFSG.LocalCores.component_normal_subgroup hB (normal_I₂ S) with h2 | h2
-  · exact aux _ (normal_I₂ S) h₂ h2 S.z_mem₂
+  have := Shape.normal₁ S
+  have := Shape.normal₂ S
+  rcases CFSG.LocalCores.component_normal_subgroup hB (Shape.normal₁ S) with h1 | h1
+  · exact aux _ (Shape.normal₁ S) h₁ h1 S.z_mem₁
+  rcases CFSG.LocalCores.component_normal_subgroup hB (Shape.normal₂ S) with h2 | h2
+  · exact aux _ (Shape.normal₂ S) h₂ h2 S.z_mem₂
   exfalso
   have hBJ : B ≤ S.I₁ ⊔ S.I₂ := by
     have hJ : (S.I₁ ⊔ S.I₂).Normal := inferInstance
@@ -178,7 +143,7 @@ theorem isQuasisimple_or_isSolvable_of_equiv_sl2 {K : Type} [Field K] [Finite K]
   rcases Nat.lt_or_ge (Nat.card K) 4 with hlt | h4
   · right
     have h : Nat.card K = 3 := by omega
-    have := isSolvable_sl2_of_card_three h
+    have := ComponentClassification.CatFactsSp4.isSolvable_SL2_of_card_three h
     exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
   · left
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm (isQuasisimple_sl2 h4)

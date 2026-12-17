@@ -213,7 +213,7 @@ theorem mem_fixedSubgroup_of_entries_twD4 {σ : K ≃+* K} [Finite K]
   classical
   have hθ := isMaxHeightRoot_d4Root_22
   have hvθ' : rootVec Tag.D4 K (d4Root 22) = Finsupp.single (rootLabel hθ.1) 1 :=
-    rootVec_of_isRoot' hθ.1
+    Chevalley.rootVec_eq_basisVec_of_isRoot hθ.1
   let Z : Submodule K (RootModule Tag.D4 K) :=
     vanishSub (fixedSubgroup (d4Twist 1 σ)) (negLabel hθ.1)
   let W : Submodule K (RootModule Tag.D4 K) :=
@@ -279,7 +279,7 @@ theorem mem_fixedSubgroup_of_entries_twD4 {σ : K ≃+* K} [Finite K]
       (endHom K r' (rootVec Tag.D4 K (d4Root 22))) ∈ Z := by
     intro r' hr'
     refine mem_vanishSub.2 (fun r hr => ?_)
-    rw [LinearMap.sub_apply, map_sub, Finsupp.sub_apply, e1 r hr r' hr' (d4Twist 1 σ g),
+    rw [LinearMap.sub_apply, map_sub, sub_apply, e1 r hr r' hr' (d4Twist 1 σ g),
       e1 r hr r' hr' g, hD0 r' hr' r hr, sub_self]
   have hDW : ∀ v, (endHom K (d4Twist 1 σ g) - endHom K g) v ∈ Z := by
     have hle : W ≤ Z.comap (endHom K (d4Twist 1 σ g) - endHom K g) :=

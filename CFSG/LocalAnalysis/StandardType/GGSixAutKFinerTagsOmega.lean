@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerTagsOmegaCent
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivOmega
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -116,7 +118,7 @@ theorem ggNotExcThree_of_isComponentOf_inner [Finite G] {ψ : L →* G}
   obtain ⟨β, S, hS, hgood⟩ := hcore A hAp
   rw [hH] at hK
   obtain ⟨c, rfl⟩ := LayerPDiv.exists_eq_map_of_isComponentOf_sub ψ hker le_rfl
-    (by rw [Subgroup.subgroupOf_self]; infer_instance) (ggCommutator_self_le _) hS hK
+    (by rw [Subgroup.subgroupOf_self]; infer_instance) (Subgroup.commutator_le_self _) hS hK
   rw [ggCQ_map_of_injective _ hinj]
   exact hgood c
 
@@ -138,19 +140,19 @@ theorem ggNotExcThree_of_isComponentOf_spinPlus (hn : 3 ≤ n) {ψ : spinGroup (
     exact hker
   have := finite_linearEquiv (K := K) (V := Fin n ⊕ Fin n → K)
   have : Finite (spinGroup (quadPlus n K)) :=
-    Finite.of_injective _ (RootCentOmega.spinAction_quadPlus_injective (n := n) (K := K))
+    Finite.of_injective _ (RootCentOmega.spinAction_quadPlus_injective (n := n) (F := K))
   obtain ⟨t, ht⟩ := LayerPDiv.exists_mem_ggConjPairs_of_inner
     (PsiDiag.SpinP.exists_mem_centralizer hn ψ hker hdiag)
   have hC : Subgroup.centralizer (Subgroup.zpowers y : Set G) = Subgroup.centralizer {y} := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   rw [← hC] at hL
-  refine ggNotExcThree_of_isComponentOf_inner hinj hZ (ggIsPGroup_zpowers_of_pow_eq_one hy)
+  refine ggNotExcThree_of_isComponentOf_inner hinj hZ (isPGroup_zpowers_four hy)
     (fun e he => ?_) (fun A hA => ?_) hL
   · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
     exact ⟨t ^ k, (ggConjPairs ψ).zpow_mem ht k⟩
   · exact exists_subCoreFamily_spin_excThree (nondegenerate_polarBilin_quadPlus n K)
       RootCentOmega.spinAction_quadPlus_injective (range_spinAction_quadPlus_eq_commutator hn) A
-      (odd_card_of_isPGroup hp hp2 hA) hK4
+      (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hA) hK4
 
 theorem ggNotExcThree_of_isComponentOf_spinMinus {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
     (hn : 4 ≤ n) {ψ : spinGroup (quadMinus n K b c) →* G}
@@ -171,22 +173,16 @@ theorem ggNotExcThree_of_isComponentOf_spinMinus {b c : K} (hirr : ∀ s : K, s 
   have hC : Subgroup.centralizer (Subgroup.zpowers y : Set G) = Subgroup.centralizer {y} := by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   rw [← hC] at hL
-  refine ggNotExcThree_of_isComponentOf_inner hinj hZ (ggIsPGroup_zpowers_of_pow_eq_one hy)
+  refine ggNotExcThree_of_isComponentOf_inner hinj hZ (isPGroup_zpowers_four hy)
     (fun e he => ?_) (fun A hA => ?_) hL
   · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
     exact ⟨t ^ k, (ggConjPairs ψ).zpow_mem ht k⟩
   · exact exists_subCoreFamily_spin_excThree
       (nondegenerate_polarBilin_quadMinus_of_finite n K hirr)
       (RootCentOmega.spinAction_quadMinus_injective hirr)
-      (range_spinAction_quadMinus_eq_commutator hn hirr) A (odd_card_of_isPGroup hp hp2 hA) hK4
+      (range_spinAction_quadMinus_eq_commutator hn hirr) A (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hA) hK4
 
 end SpinGroups
-
-theorem ggAKFG_four_le_card_galoisField {f : ℕ} (hf : 2 ≤ f) :
-    4 ≤ Nat.card (GaloisField 2 f) := by
-  rw [GaloisField.card 2 f (by omega)]
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
 
 end LayerExcThree
 
@@ -206,7 +202,7 @@ theorem ggAKFG_excThree_POmegaPlus : ∀ (G : Type) [Group G] [Finite G] (n f : 
     obtain ⟨⟨-, -⟩, ⟨hrange, hker⟩, -, -⟩ := hpres
     subst hrange
     exact LayerExcThree.ggNotExcThree_of_isComponentOf_spinPlus hn hker hp hp2
-      (LayerExcThree.ggAKFG_four_le_card_galoisField hf) hy hdiag hC
+      (ggSecFiveBFour_le_card_galois hf) hy hdiag hC
   · rw [show ggU .POmegaPlus n f = trivialUniversal from dite_eq_right hn]
     intro ψ G₀ hpres
     exact absurd hpres.1.2 (by decide)
@@ -223,7 +219,7 @@ theorem ggAKFG_excThree_POmegaMinus : ∀ (G : Type) [Group G] [Finite G] (n f :
   obtain ⟨-, -, hn⟩ := hadm
   subst hrange
   exact LayerExcThree.ggNotExcThree_of_isComponentOf_spinMinus (K := GaloisField 2 f)
-    (minusCoeffs_irr 2 f) hn hker hp hp2 (LayerExcThree.ggAKFG_four_le_card_galoisField hf2) hy
+    (minusCoeffs_irr 2 f) hn hker hp hp2 (ggSecFiveBFour_le_card_galois hf2) hy
     hdiag hC
 
 theorem ggLayerNotDFourTwoTag_POmegaPlus : GGLayerNotDFourTwoTag .POmegaPlus := by

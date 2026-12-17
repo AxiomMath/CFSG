@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.F6SQTK
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -60,19 +62,6 @@ theorem isCentralProduct₂_of_mulEquiv {R R' A B : Type*} [Group R] [Group R'] 
     exact Nat.card_congr ((A' ⊓ B').equivMapOfInjective e.symm.toMonoidHom
       e.symm.injective).toEquiv.symm
 
-theorem map_frattini_mulEquiv {R R' : Type*} [Group R] [Group R'] (e : R ≃* R') :
-    (frattini R).map e.toMonoidHom = frattini R' := by
-  apply le_antisymm
-  · exact Subgroup.map_le_iff_le_comap.mpr (frattini_le_comap_frattini_of_surjective e.surjective)
-  · intro x hx
-    refine ⟨e.symm x, frattini_le_comap_frattini_of_surjective (φ := e.symm.toMonoidHom)
-      e.symm.surjective hx, ?_⟩
-    simp
-
-theorem map_commutator_mulEquiv {R R' : Type*} [Group R] [Group R'] (e : R ≃* R') :
-    (commutator R).map e.toMonoidHom = commutator R' := by
-  rw [map_commutator_eq, MonoidHom.range_eq_top.mpr e.surjective, _root_.commutator_def]
-
 theorem isSpecialTwoOnePlusFour_of_mulEquiv {R R' : Type*} [Group R] [Group R'] (e : R ≃* R')
     (h : IsSpecialTwoOnePlusFour R') : IsSpecialTwoOnePlusFour R := by
   obtain ⟨hc, hz, hcomm, hfr⟩ := h
@@ -82,9 +71,9 @@ theorem isSpecialTwoOnePlusFour_of_mulEquiv {R R' : Type*} [Group R] [Group R'] 
   · rw [← hz, ← hZ]
     exact Nat.card_congr ((Subgroup.center R).equivMapOfInjective _ e.injective).toEquiv
   · apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
-    rw [hZ, ← hcomm, map_commutator_mulEquiv]
+    rw [hZ, ← hcomm, sk_map_commutator]
   · apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
-    rw [hZ, ← hfr, map_frattini_mulEquiv]
+    rw [hZ, ← hfr, CFSG.map_frattini_mulEquiv]
 
 theorem isExtensionWith_centralProduct_of_mulEquiv {X Y A B C : Type*} [Group X] [Group Y]
     [Group A] [Group B] [Group C] (e : X ≃* Y)
@@ -161,16 +150,6 @@ theorem map_center_eq_centerOf {D : Type*} [Group D] (R : Subgroup D) :
     obtain ⟨hxR, hxc⟩ := Subgroup.mem_inf.mp hx
     refine ⟨⟨x, hxR⟩, Subgroup.mem_center_iff.mpr fun y => Subtype.ext ?_, rfl⟩
     exact Subgroup.mem_centralizer_iff.mp hxc y y.2
-
-theorem card_centerOf_eq_card_center {D : Type*} [Group D] (R : Subgroup D) :
-    Nat.card ↥(centerOf R) = Nat.card ↥(Subgroup.center ↥R) := by
-  rw [← map_center_eq_centerOf]
-  exact Nat.card_congr ((Subgroup.center ↥R).equivMapOfInjective _ R.subtype_injective).toEquiv.symm
-
-theorem card_centerOf_eq {D E : Type*} [Group D] [Group E] {R : Subgroup D} {R' : Subgroup E}
-    (e : ↥R ≃* ↥R') : Nat.card ↥(centerOf R) = Nat.card ↥(centerOf R') := by
-  rw [card_centerOf_eq_card_center, card_centerOf_eq_card_center, ← Subgroup.map_center_eq e]
-  exact Nat.card_congr ((Subgroup.center ↥R).equivMapOfInjective _ e.injective).toEquiv
 
 end F6
 

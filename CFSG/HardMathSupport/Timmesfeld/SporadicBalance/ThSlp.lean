@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThSlpBase
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThCentSoundBase1
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.CoreByList
 public import CFSG.Sporadic.ThSchreier.AutAssembly
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -21,7 +22,7 @@ theorem matJ_injective : Function.Injective matJ := fun _g _h hgh =>
 theorem card_centralizer_conj_eq (g s : J) :
     Nat.card (Subgroup.centralizer ({g * s * g⁻¹} : Set J)) =
       Nat.card (Subgroup.centralizer ({s} : Set J)) := by
-  rw [← CFSG.Sporadic.ThSchreier.centralizer_map_conj g s]
+  rw [← map_conj_cen g s]
   exact Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 theorem eq_of_rowsMatrix_eq {X Y : Array V4} {g h : J} (hX : rowsMatrix X = matJ g)

@@ -6,15 +6,12 @@ public import CFSG.RankThree.PartOne.Mult.Alternating
 public import CFSG.RankThree.PartOne.S11c.Sec68
 public import CFSG.Models.PGL
 public import CFSG.RankThree.PartTwo.Sec4.Item417ResProofTheta
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec14.Ronan148K
-
-theorem not_dvd_forty_eight_of_three_lt {r : ℕ} (hr : r.Prime) (hr3 : 3 < r) : ¬ r ∣ 48 := by
-  intro h
-  have hle : r ≤ 48 := Nat.le_of_dvd (by norm_num) h
-  interval_cases r <;> revert hr h <;> norm_num
 
 theorem false_of_kernel_trivial {K : Type} [Group K] [Finite K] [Group.IsPerfect K] {r : ℕ}
     (hr : r.Prime) (hr3 : 3 < r) (hdvd : r ∣ Nat.card (Subgroup.center K))
@@ -88,7 +85,7 @@ theorem center_eq_bot_of_wrong_sign_sl (hGA : CFSG.Open.GriessAllModelsStatement
   have hadm : CFSG.Open.StatedLieAdmissible .PSL 3 p f :=
     ⟨Fact.out, hf, by norm_num, by simp, by simp⟩
   have hmod := CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSL hadm e
-  have hdvd := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA hK hmod
+  have hdvd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hK hmod
   have hg : CFSG.Blueprint.Multiplier.genericOrders .PSL 3 p f = (1, 1) := by
     have h1 : CFSG.Blueprint.Multiplier.genericOrders .PSL 3 p f =
         (Nat.gcd 3 (p ^ f - 1), 1) := rfl
@@ -110,7 +107,7 @@ theorem center_eq_bot_of_wrong_sign_su (hGA : CFSG.Open.GriessAllModelsStatement
   have hadm : CFSG.Open.StatedLieAdmissible .PSU 3 p f :=
     ⟨Fact.out, hf, le_refl 3, fun h3 => by have := (Prod.mk.inj h3).2; omega⟩
   have hmod := CFSG.PGLModel.statedClassicalModel_of_mulEquiv_projSU hadm e
-  have hdvd := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA hK hmod
+  have hdvd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hK hmod
   have hg : CFSG.Blueprint.Multiplier.genericOrders .PSU 3 p f = (1, 1) := by
     have h1 : CFSG.Blueprint.Multiplier.genericOrders .PSU 3 p f =
         (Nat.gcd 3 (p ^ f + 1), 1) := rfl

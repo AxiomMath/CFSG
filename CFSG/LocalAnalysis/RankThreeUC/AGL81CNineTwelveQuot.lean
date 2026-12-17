@@ -11,28 +11,6 @@ open Subgroup CFSG.RankThreeCoreUniqueness.Helpers
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem relPPrimeCore_eq_map' {p : ℕ} (hp : p.Prime) (C : Subgroup G) :
-    CFSG.Open.relPPrimeCore p C = (primeComplementCore (G := ↥C) p).map C.subtype := by
-  have : Fact p.Prime := ⟨hp⟩
-  apply le_antisymm
-  · refine sSup_le fun N hN => ?_
-    obtain ⟨hNC, hNn, hNc⟩ := hN
-    have h1 : N.subgroupOf C ≤ primeComplementCore (G := ↥C) p := by
-      refine le_sSup ⟨hNn, ?_⟩
-      rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNC).toEquiv]
-      exact hNc
-    calc N = (N.subgroupOf C).map C.subtype := (Subgroup.map_subgroupOf_eq_of_le hNC).symm
-      _ ≤ _ := Subgroup.map_mono h1
-  · refine le_sSup ⟨?_, ?_, ?_⟩
-    · rintro _ ⟨y, -, rfl⟩
-      exact y.2
-    · show (Subgroup.comap C.subtype
-          ((primeComplementCore (G := ↥C) p).map C.subtype)).Normal
-      rw [Subgroup.comap_map_eq_self_of_injective C.subtype_injective]
-      infer_instance
-    · rw [Subgroup.card_map_of_injective C.subtype_injective]
-      exact CFSG.pPrimeCore_coprime_card
-
 omit [Finite G] in
 private lemma range_comp_inclusion_mk'_eq_starImg {p : ℕ} {H A : Subgroup G} (hAH : A ≤ H) :
     ((QuotientGroup.mk' (primeComplementCore (G := ↥H) p)).comp
@@ -49,7 +27,7 @@ private lemma ker_comp_inclusion_mk'_eq_relPPrimeCore_subgroupOf {p : ℕ} (hp :
   let ι : ↥A →* ↥H := Subgroup.inclusion hAH
   let ρ : ↥A →* ↥H ⧸ O := (QuotientGroup.mk' O).comp ι
   have hO : O.map H.subtype = CFSG.Open.relPPrimeCore p H :=
-    (relPPrimeCore_eq_map' hp H).symm
+    (relPPrimeCore_eq_map_self hp H).symm
   ext a
   rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, ← hO]
   constructor

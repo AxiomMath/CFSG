@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6L68a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Inputs
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Helpers2
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.RankDominanceSelected
 public import CFSG.LocalAnalysis.ComponentInitial.RankThreeUniversalComponent
 public import CFSG.LocalAnalysis.ComponentInitial.ConstantSelectedFourGroup
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -16,7 +17,7 @@ namespace FrontierUniversalSelection
 variable {G : Type} [Group G] [Finite G]
 
 theorem pRank_eq_assembly_pRank (H : Subgroup G) :
-    CFSG.pRank 2 H = CFSG.Assembly.pRank 2 H := CFSG.SectionRank.pRank_coe_eq_assemblyPRank 2 H
+    CFSG.pRank 2 H = CFSG.Assembly.pRank 2 H := SectionRank.pRank_coe_eq_openPRank 2 H
 
 theorem rank_realization {J A : Subgroup G} (hAC : A ≤ centralizer (J : Set G))
     (hAe : CFSG.IsElementaryAbelian 2 A) (hA1 : A ≠ ⊥)

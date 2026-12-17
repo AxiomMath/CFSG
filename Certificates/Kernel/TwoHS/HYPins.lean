@@ -88,7 +88,7 @@ theorem WK_rptW {w : List Nat} (h : lettersOK w = true) : ∀ k, WK (rptW w k) =
     have e : rptW w (k + 1) = w ++ rptW w k := by simp [rptW, List.replicate_succ]
     rw [e, WK_append_hy h (rptW_letters h k), WK_rptW h k]
     change _ = strictN (CFSG.KC.PkPow.ppw 11200 14 (WK w) k) (fun q => pcomp 11200 14 (mask 14) (WK w) q)
-    rw [CFSG.KS.PEnum.strictN_app']
+    rw [CFSG.KS.PK.strictN_eq]
     rfl
 
 theorem WK_rptW_beta (j k : Nat) : WK (rptW (betaW j) k) = pw (BWP j) k := by

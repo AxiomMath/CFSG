@@ -8,6 +8,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltFin
 public import CFSG.Blueprint.SourceClassicalTransport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -23,13 +24,13 @@ theorem k_SL3MinDegree_holds :
         CFSG.LocalAnalysis.UniquenessCase.UC22.IsSL3 X 4) → 5 ≤ dMinDeg X := by
   intro X _ _ hX
   have hQ : CFSG.Open.IsQuasisimple X := by rcases hX with h | h <;> exact h.1
-  have : Nontrivial X := nontrivial_of_isQuasisimple hQ
+  have : Nontrivial X := CGT.Foote82.nontrivial_of_isQuasisimple_inh hQ
   refine le_dMinDeg (D := 5) ?_
   intro d f hf
   by_contra h5
   have hd4 : d ≤ 4 := by omega
   have hker : f.ker ≤ Subgroup.center X := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hQ f.ker with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQ f.ker with h | h
     · exact h
     · exfalso
       apply hf

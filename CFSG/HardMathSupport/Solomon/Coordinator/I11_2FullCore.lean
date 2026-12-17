@@ -38,7 +38,7 @@ theorem i112f_pRank_center_eq_one {L : Type} [Group L] [Finite L]
     (hZ3 : Nat.card ↥(Subgroup.center L) = 3) :
     CFSG.Open.pRank 3 (Subgroup.center L) = 1 := by
   have hE : IsElemAbelian 3 (Subgroup.center L) := by
-    refine isElemAbelian_of_forall (fun a _ b hb => (Subgroup.mem_center_iff.1 hb a)) ?_
+    refine i227ug_isElemAbelian_of_comm_pow (fun a _ b hb => (Subgroup.mem_center_iff.1 hb a)) ?_
     intro z hz
     have h1 : orderOf (⟨z, hz⟩ : Subgroup.center L) ∣ 3 := hZ3 ▸ orderOf_dvd_natCard _
     have h2 : (⟨z, hz⟩ : Subgroup.center L) ^ 3 = 1 := orderOf_dvd_iff_pow_eq_one.1 h1
@@ -56,7 +56,7 @@ theorem i112f_not_threeNine (T : Tables112) (TT : Tables112Types) (hX : CFSG.Ope
   have hp : (3 : ℕ).Prime := Nat.prime_three
   have hLc : CFSG.Open.IsComponentOf L ⊤ := i116pI_isComponentOf hO hL
   have hq : CFSG.Open.IsQuasisimple ↥L := i116e_isQuasisimple hO hL
-  have hK : CFSG.Open.IsKGroup ↥L := isKGroup_of_le hX L
+  have hK : CFSG.Open.IsKGroup ↥L := Open.IsKGroup.subgroup hX L
   have hm2 := TT.T10_6_1 ↥L hq hK h9
   have hD := T.T1b ↥L hq hK 3 hp (by norm_num) (Or.inr (by rw [hZ3]))
   obtain ⟨r, a, -, hrel, hHa, hHr, hBrank⟩ := i112_pRank_formula hp hB hnL
@@ -87,7 +87,7 @@ theorem i112f_types_three (T : Tables112) (TT : Tables112Types) (hX : CFSG.Open.
   have hp : (3 : ℕ).Prime := Nat.prime_three
   have hLc : CFSG.Open.IsComponentOf L ⊤ := i116pI_isComponentOf hO hL
   have hq : CFSG.Open.IsQuasisimple ↥L := i116e_isQuasisimple hO hL
-  have hK : CFSG.Open.IsKGroup ↥L := isKGroup_of_le hX L
+  have hK : CFSG.Open.IsKGroup ↥L := Open.IsKGroup.subgroup hX L
   have h2 : ∃ t : ↥L, orderOf t = 2 := T.T0 ↥L hq hK
   have h9 := i112f_not_threeNine T TT hX hO hB hr hL hnL hidx hZ3
   obtain ⟨r, a, -, hrel, -, hHr, hmaster⟩ := i112_master hp hO hB hr hL hnL h2
@@ -140,12 +140,12 @@ theorem i112f_core (T : Tables112) (TL : TableL2) (TT : Tables112Types)
   subst hp3
   have hLc : CFSG.Open.IsComponentOf L ⊤ := i116pI_isComponentOf hO hL
   have hq : CFSG.Open.IsQuasisimple ↥L := i116e_isQuasisimple hO hL
-  have hK : CFSG.Open.IsKGroup ↥L := isKGroup_of_le hX L
+  have hK : CFSG.Open.IsKGroup ↥L := Open.IsKGroup.subgroup hX L
   have hZc : Nat.card ↥(Subgroup.center ↥L) = 1 ∨ Nat.card ↥(Subgroup.center ↥L) = 3 :=
     hz.elim (fun h => Or.inl h.1) (fun h => Or.inr h.2)
   have hE := i112_isElemAbelian_Z (B := B) hLc hZc
   obtain ⟨k, hk⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.ComponentBalance.exists_card_eq_of_isElemAbelian hp hE
+    Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow hp hE
   have hk' := CFSG.HardMathSupport.Timmesfeld.ComponentBalance.pRank_eq_of_card hp.one_lt hE hk
   have hcard : Nat.card ↥(i112J B L ⊓ Subgroup.centralizer (i112J B L : Set X)) ≤ 9 := by
     rw [hk, show (9 : ℕ) = 3 ^ 2 by norm_num]

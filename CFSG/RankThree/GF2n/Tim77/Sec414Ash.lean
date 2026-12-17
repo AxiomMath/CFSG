@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Bridge.Asc72ElemCompQuot
 public import CFSG.RankThree.GF2n.Tim77.Sec21
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Quasithin.Background.F1Models
 
 public section
 
@@ -83,21 +85,6 @@ theorem sec414ash_isElemAbelian_image {U : Type} [Group U] (W : Subgroup U) [W.N
   rw [hset, ← MonoidHom.map_closure]
   exact Asc72.otg2_isElemAbelian_map _ (helem d hd)
 
-theorem sec414ash_isRootInvolutionSet {R : Type} [Group R] {D : Set R}
-    (hD : Asc72.IsOddTransp D) : CFSG.Timmesfeld.IsRootInvolutionSet D := by
-  refine ⟨hD.1, fun d hd e he => ?_, fun d hd e he h4 => ?_⟩
-  · rcases hD.2 d hd e he with h | h
-    · rcases (Nat.dvd_prime Nat.prime_two).mp h with h1 | h2
-      · exact Or.inr (Or.inr (h1 ▸ odd_one))
-      · exact Or.inl h2
-    · exact Or.inr (Or.inr h)
-  · exfalso
-    rcases hD.2 d hd e he with h | h
-    · rw [h4] at h
-      omega
-    · rw [h4] at h
-      exact absurd h (by decide)
-
 theorem sec414ash_not_isSolvable {R : Type} [Group R] [Finite R] {D : Set R}
     (hS : Asc72.Setup R D)
     (hE : ∀ d ∈ D, IsElemAbelian 2 (Subgroup.closure {e | e ∈ D ∧ Commute e d}))
@@ -106,7 +93,7 @@ theorem sec414ash_not_isSolvable {R : Type} [Group R] [Finite R] {D : Set R}
   intro hsolv
   obtain ⟨d₀, hd₀⟩ := hS.isClass
   have hH : Tim77Lemma21.Hyp R D d₀ :=
-    ⟨sec414ash_isRootInvolutionSet hS.oddT, hd₀, hsolv, fun d hd => (hE d hd).1⟩
+    ⟨OddTransp.isRootInvolutionSet_of_isOddTransp hS.oddT, hd₀, hsolv, fun d hd => (hE d hd).1⟩
   have hZ : ZStarCase R := Tim77Lemma21.zStarCase_of_pCore_eq_bot hH hO2 hS.gen
   obtain ⟨a, ha, b, hb, hab, hne⟩ := hA
   obtain ⟨c, hc⟩ := isConj_iff.mp (hS.isConj ha hb)
@@ -128,8 +115,8 @@ theorem sec414ash_not_isSolvable {R : Type} [Group R] [Finite R] {D : Set R}
       _ = a * (a * b) * b := by rw [hab]
       _ = (a * a) * (b * b) := by group
       _ = 1 := by rw [haa, hbb, one_mul]
-  have hodd : Odd (Nat.card (fusionOddCore R)) := Tim77Lemma21.odd_card_oddCore R
-  exact hne (Asc72.otg2_eq_one_of_odd_sq hodd hmem hsq)
+  have hodd : Odd (Nat.card (fusionOddCore R)) := OddStandard.SmallF3.Omega.ff_odd_card_oddCore R
+  exact hne (eq_one_of_sq_eq_one_of_mem_odd hodd hmem hsq)
 
 theorem sec414_bender_quotient
     {U : Type} [Group U] [Finite U] (E : Set U)

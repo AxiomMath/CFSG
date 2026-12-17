@@ -120,3 +120,14 @@ end CertificateChecks.KernelLC
 #kon_join CertificateChecks.KernelLC.L34S.psAll CertificateChecks.KernelLC.L34S.ps 15
 
 end
+
+namespace CertificateChecks.KernelLC.L34Scan
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Prim
+set_option maxRecDepth 400000
+
+public theorem kCanon4 : allN 72 (fun c => canonK 42 6 (mask 6) (42 * 6) (L34C4.P c)) = true := by
+  quickRfl
+
+end CertificateChecks.KernelLC.L34Scan

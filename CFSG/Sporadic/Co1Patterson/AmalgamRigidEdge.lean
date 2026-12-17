@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.AmalgamRigidCent
+import Certificates.Kernel.Co1P.C21158
 
 public section
 
@@ -182,7 +183,7 @@ theorem qOf_inter_cases {y : NativeSporadic.Co1} (hya : y ∈ qOf aNC)
         congrArg Subtype.val h1
       rw [e]
       exact nrep_yprodH _
-    · refine ⟨_, ?_, valid_mul hv TwistNative.dagOK_parts.2.1, Or.inr rfl⟩
+    · refine ⟨_, ?_, validRows_mul hv TwistNative.dagOK_parts.2.1, Or.inr rfl⟩
       have e : y = ((yprodH (enc (typeSystemC.vec yC)) * typeSystemC.z :
           centralizer ({aNC} : Set NativeSporadic.Co1)) : NativeSporadic.Co1) :=
         congrArg Subtype.val h1
@@ -201,12 +202,12 @@ theorem qOf_inter_cases {y : NativeSporadic.Co1} (hya : y ∈ qOf aNC)
     (nrep_repX dagOK_true 1)
   have hRv : CFSG.Sporadic.Co1.InvNative.validRows
       (Native.mul (Native.mul (repXi 1) Y) (repX 1)) = true :=
-    valid_mul (valid_mul ((dagOK_parts dagOK_true).2 _ (repJ_mem (show 1 < 10 by
+    validRows_mul (validRows_mul ((dagOK_parts dagOK_true).2 _ (repJ_mem (show 1 < 10 by
       norm_num)).1 (repJ_mem (show 1 < 10 by norm_num)).2).2.1 hYv)
       ((dagOK_parts dagOK_true).2 _ (repJ_mem (show 1 < 10 by norm_num)).1
         (repJ_mem (show 1 < 10 by norm_num)).2).1
   have hcont := (mem_twoAQNC_iff_contains hR hRv).1 hconj
-  have hq := edgeRigidCheck_parts.1
+  have hq := CertificateChecks.KernelCo1P.c21158.1
   unfold qaeOK at hq
   simp only [List.all_eq_true, List.mem_range, List.mem_cons, List.not_mem_nil, or_false,
     forall_eq_or_imp, forall_eq, Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true'] at hq

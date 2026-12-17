@@ -21,11 +21,11 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 import CFSG.CGT.Timmesfeld75.Derivations
 import CFSG.CGT.Timmesfeld75.SimpleCase
 import CFSG.CGT.Timmesfeld75.Targets
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -69,15 +69,6 @@ theorem isCyclic_outer_psl2_even {K : Type} [Field K] [Finite K] {n : ℕ}
       ((coordinateOuterQuotientEquiv K).trans (coordinateOuterEquivPSL K))
   exact isCyclic_of_surjective e.toMonoidHom e.surjective
 
-theorem statedClassicalModel_psu3 {K : Type} [Group K] {n : ℕ} (hn : 2 ≤ n)
-    (e : K ≃* PSU3Model n) : CFSG.Assembly.LowTwoRank.StatedClassicalModel K .PSU 3 2 n :=
-  CFSG.CGT.Timmesfeld75.statedClassicalModel_psu3_of_mulEquiv hn e
-
-theorem finite_outer' {X : Type*} [Group X] [Finite X] : Finite (Outer X) := by
-  have : Finite (MulAut X) :=
-    Finite.of_injective (fun α : MulAut X => (α : X → X)) DFunLike.coe_injective
-  infer_instance
-
 theorem twoTot_outer {F : Type} [Group F] [Finite F] (hB : IsBenderGroup F) : TwoTot (Outer F) := by
   have := finite_outer' (X := F)
   rcases hB with ⟨n, hn, e⟩ | ⟨a, ha, e⟩ | ⟨n, hn, e⟩
@@ -86,12 +77,12 @@ theorem twoTot_outer {F : Type} [Group F] [Finite F] (hB : IsBenderGroup F) : Tw
     have := finite_outer' (X := PSL2Model n)
     exact TwoTot.of_mulEquiv (equivalence e).symm TwoTot.of_isCyclic
   · obtain ⟨-, a', ha', K, _, _, hfa, hK, ⟨e'⟩⟩ := CFSG.GH74.Bender.suzukiModel_of_mulEquiv_sz ha
-      (e.trans (MulEquiv.subgroupCongr (CFSG.GH74.Bender.szModel_eq_sz a)))
+      (e.trans (MulEquiv.subgroupCongr (Models.benderSzModel_eq_sz a)))
     have hK' : Nat.card K = 2 ^ (2 * a' + 1) := hfa ▸ hK
     have hodd := (RankThree.Automorphisms.Suzuki_full_field_automorphism_splitting a' ha' K
       hK').2.2.2.2.2.2
     exact TwoTot.of_odd (by rw [Nat.card_congr (equivalence e').toEquiv]; exact hodd)
-  · have h := statedClassicalModel_psu3 hn e
+  · have h := CGT.Timmesfeld75.statedClassicalModel_psu3_of_mulEquiv hn e
     refine TwoTot.of_outPNice (RankThree.PartOne.OutStructure.outPNice_PSU Nat.prime_two h ?_)
     intro h2
     have := h2.trans (Nat.gcd_dvd_left 3 _)

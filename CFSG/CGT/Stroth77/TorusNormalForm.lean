@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.ZMod.Units
 public import Mathlib.Tactic.IntervalCases
 public import CFSG.CGT.Stroth77.Types120
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -38,20 +39,6 @@ theorem intCast_eq_mul_inv_three {k : ℕ} {x r : ℤ} (h : (2 : ℤ) ^ k ∣ 3 
   calc (x : ZMod (2 ^ k)) = (3 * 3⁻¹) * x := by rw [three_mul_inv_three, one_mul]
     _ = (3 * x) * 3⁻¹ := by ring
     _ = r * 3⁻¹ := by rw [h3]
-
-theorem two_mul_two_pow_pred (n : ℕ) : (2 * 2 ^ (n - 1) : ZMod (2 ^ n)) = 0 := by
-  rcases n with _ | n
-  · decide
-  · rw [Nat.add_sub_cancel, ← pow_succ']
-    simpa using ZMod.natCast_pow_eq_zero_of_le 2 (le_refl (n + 1))
-
-theorem two_pow_pred_ne_zero {n : ℕ} (hn : 1 ≤ n) : (2 ^ (n - 1) : ZMod (2 ^ n)) ≠ 0 := by
-  intro h
-  have h' : ((2 ^ (n - 1) : ℕ) : ZMod (2 ^ n)) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  have hle : 2 ^ n ≤ 2 ^ (n - 1) := Nat.le_of_dvd (by positivity) h'
-  have hlt : 2 ^ (n - 1) < 2 ^ n := Nat.pow_lt_pow_right (by norm_num) (by omega)
-  omega
 
 theorem intCast_mul_two_pow_pred_of_odd {n : ℕ} {z : ℤ} (hz : Odd z) :
     ((z * 2 ^ (n - 1) : ℤ) : ZMod (2 ^ n)) = 2 ^ (n - 1) := by

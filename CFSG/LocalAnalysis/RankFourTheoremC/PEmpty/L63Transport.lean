@@ -5,6 +5,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614ExtDefs
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 

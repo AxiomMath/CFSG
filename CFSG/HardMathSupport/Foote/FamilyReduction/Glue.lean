@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Foote.FamilyReduction.Abstract
 public import CFSG.HardMathSupport.Foote.Coordinator.Component
 public import CFSG.Sporadic.HeldB.FixedTransport
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -15,17 +17,9 @@ section Glue
 
 variable {Q : Type} [Group Q]
 
-theorem center_eq_bot_of_simple_nonabelian [IsSimpleGroup Q] (hna : ∃ x y : Q, x * y ≠ y * x) :
-    Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hna
-    exact hxy (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top y) x)
-
 theorem compIn5_of_innerComp5 [IsSimpleGroup Q] (hna : ∃ x y : Q, x * y ≠ y * x) {w : Q}
     {K : Subgroup Q} (h : InnerComp5 Q w K) : CompIn5 Q := by
-  have hc := center_eq_bot_of_simple_nonabelian hna
+  have hc := center_eq_bot_of_nonabelian hna
   have hα1 : MulAut.conj w ≠ 1 := by
     intro h1
     apply h.ne_one
@@ -41,7 +35,7 @@ theorem compIn5_of_innerComp5 [IsSimpleGroup Q] (hna : ∃ x y : Q, x * y ≠ y 
     orderOf_eq_prime (by rw [sq, ← map_mul, h.invol, map_one]) hα1
   obtain ⟨e⟩ := h.sl5
   let C : Subgroup Q := Subgroup.centralizer ({w} : Set Q)
-  have heq : fixedSubgroup (MulAut.conj w) = C := CFSG.Sporadic.HeldB.fixedSubgroup_conj w
+  have heq : fixedSubgroup (MulAut.conj w) = C := ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer w
   let ε : ↥C ≃* ↥(fixedSubgroup (MulAut.conj w)) := MulEquiv.subgroupCongr heq.symm
   let K₀ : Subgroup ↥C := K.subgroupOf C
   refine ⟨MulAut.conj w, w, rfl, hord, K₀.map ε.toMonoidHom,
@@ -68,7 +62,7 @@ theorem isSimpleGroup_of_footeK (h : FooteK Q L Y z π) : IsSimpleGroup Q := by
   exact (quotEquivOfFooteK h).symm.isSimpleGroup
 
 theorem nonabelian_of_footeK (h : FooteK Q L Y z π) : ∃ x y : Q, x * y ≠ y * x := by
-  obtain ⟨a, b, hab⟩ := (CFSG.CGT.PushingUpLit.CGT6M.isQuasisimple_of_open h.quasi).2.2
+  obtain ⟨a, b, hab⟩ := (Quasithin.E2.isQuasisimple_of_open h.quasi).2.2
   exact ⟨quotEquivOfFooteK h a, quotEquivOfFooteK h b, fun h1 => hab ((quotEquivOfFooteK h).injective (by
     rw [map_mul, map_mul, h1]))⟩
 

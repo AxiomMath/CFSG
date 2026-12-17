@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig33A
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,12 +11,6 @@ namespace CFSG.ComponentClassification.SolMax
 open CFSG Subgroup Equiv
 
 variable {α : Type*} [DecidableEq α]
-
-theorem swap_mul_swap_comm_of_ne {a b c d : α} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) : swap a b * swap c d = swap c d * swap a b := by
-  ext x
-  simp only [Perm.mul_apply, swap_apply_def]
-  split_ifs <;> simp_all
 
 @[expose] def threeCycleOf (x y z : α) : Perm α := swap x z * swap x y
 
@@ -191,9 +187,9 @@ theorem pair_mem_oddCentGen {σ : Perm α} (hσ : σ * σ = 1) {a₁ a₂ a₃ :
       _ = swap a₂ b₂ * swap a₁ b₁ := by
           rw [← swap_apply_apply, ← swap_apply_apply, hπa₁, hπb₁, hπa₃, hπb₃]
   have h13 : swap a₁ b₁ * swap a₃ b₃ = swap a₃ b₃ * swap a₁ b₁ :=
-    swap_mul_swap_comm_of_ne (Ne.symm h₃₁) (Ne.symm f31) (Ne.symm h₃₁') (Ne.symm f31')
+    Permutation.SymmetricCoxeter.swap_mul_swap_comm (Ne.symm h₃₁) (Ne.symm f31) (Ne.symm h₃₁') (Ne.symm f31')
   have h23 : swap a₃ b₃ * swap a₂ b₂ = swap a₂ b₂ * swap a₃ b₃ :=
-    swap_mul_swap_comm_of_ne h₃₂ h₃₂' f32 f32'
+    Permutation.SymmetricCoxeter.swap_mul_swap_comm h₃₂ h₃₂' f32 f32'
   have hcomm' : x * π * x⁻¹ * π⁻¹ = swap a₂ b₂ * swap a₃ b₃ := by
     calc x * π * x⁻¹ * π⁻¹ = x * (π * x * π⁻¹)⁻¹ := by group
       _ = swap a₁ b₁ * swap a₃ b₃ * (swap a₁ b₁ * swap a₂ b₂) := by

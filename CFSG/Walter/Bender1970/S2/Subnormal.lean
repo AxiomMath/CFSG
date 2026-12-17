@@ -9,6 +9,11 @@ import CFSG.GroupTheory.LocalCores.Components
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorSupLeOfCommutatorLeAndNormalize
 import CFSG.Adapters.GeneralizedFittingTop
 import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,30 +43,6 @@ theorem mem_normalizer_sSup {𝒦 : Set (Subgroup G)} {g : G}
   refine ⟨fun hx => key g h ⟨x, hx, rfl⟩, fun hx => ?_⟩
   have h1 := key g⁻¹ (fun K hK => Subgroup.inv_mem _ (h K hK)) ⟨_, hx, rfl⟩
   simpa [mul_assoc] using h1
-
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [← sSup_pair]
-  refine mem_normalizer_sSup fun K hK => ?_
-  rcases hK with rfl | rfl
-  · exact hA
-  · exact hB
-
-theorem isSubnormal_subgroupOf_trans {A B C : Subgroup G} (hAB : A ≤ B)
-    (hA : (A.subgroupOf B).IsSubnormal) (hB : (B.subgroupOf C).IsSubnormal) :
-    (A.subgroupOf C).IsSubnormal := by
-  let ψ : (B.subgroupOf C) →* B :=
-    { toFun := fun x => ⟨((x : C) : G), x.2⟩, map_one' := rfl, map_mul' := fun _ _ => rfl }
-  have hA' : ((A.subgroupOf C).subgroupOf (B.subgroupOf C)).IsSubnormal := by
-    convert hA.comap ψ using 1
-    ext x
-    exact Iff.rfl
-  exact Subgroup.IsSubnormal.trans (fun x hx => hAB hx) hA' hB
-
-theorem isSubnormal_subgroupOf_of_le_normalizer {A B : Subgroup G} (hAB : A ≤ B)
-    (hBA : B ≤ Subgroup.normalizer (A : Set G)) : (A.subgroupOf B).IsSubnormal :=
-  ((Subgroup.normal_subgroupOf_iff_le_normalizer hAB).mpr hBA).isSubnormal
 
 theorem mem_normalizer_sSup_of_map_mem {𝒦 : Set (Subgroup G)} {g : G}
     (h : ∀ K ∈ 𝒦, K.map (MulAut.conj g).toMonoidHom ∈ 𝒦)
@@ -123,14 +104,14 @@ theorem bender1970_2_4
     intro D _ g hg
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    refine ⟨fun hx => conj_mem_map_of_characteristic hg hx, fun hx => ?_⟩
-    have h1 := conj_mem_map_of_characteristic (Subgroup.inv_mem _ hg) hx
+    refine ⟨fun hx => conj_mem_map_of_characteristic' hg hx, fun hx => ?_⟩
+    have h1 := conj_mem_map_of_characteristic' (Subgroup.inv_mem _ hg) hx
     simpa [mul_assoc] using h1
   have hFUU : FU ≤ U := Subgroup.map_subtype_le _
   have hFUN : Subgroup.normalizer (U : Set X) ≤ Subgroup.normalizer (FU : Set X) :=
     hcharN (CFSG.fittingSubgroup U)
   have hFUsolv : Group.IsSolvable FU := by
-    have := CFSG.fittingSubgroupOf_isNilpotent U
+    have := OddStandard.HigherRank.YamadaG23.litFit_nilpotent U
     infer_instance
   have hEUFU : EU ≤ Subgroup.centralizer (FU : Set X) := by
     refine sSup_le fun K hK => ?_
@@ -157,7 +138,7 @@ theorem bender1970_2_4
         exact twoSubgroup_le_centralizer_involution_of_hasAbelianSylow _ hY hAp htinv (hAN htC)
       rw [Subgroup.commutator_eq_bot_iff_le_centralizer.mpr]
       · exact bot_le
-      · rw [centralizer_zpowers_eq']
+      · rw [centralizer_zpowers_om]
         exact hAC
     · refine (bender1970_2_4_pGroup hX ht hp hp2 hAp hAN).trans ?_
       exact CFSG.LocalCores.fitting_characteristic.2.2 _ inferInstance
@@ -201,7 +182,7 @@ theorem bender1970_2_4
     · exact h
     · exfalso
       apply hK.2
-      rw [← centralizer_zpowers_eq', ← Subgroup.commutator_eq_bot_iff_le_centralizer]
+      rw [← centralizer_zpowers_om, ← Subgroup.commutator_eq_bot_iff_le_centralizer]
       apply CFSG.LocalCores.perfect_double_commutator (Group.isPerfect_def.mpr hK.1.2.2.2.1)
       rw [← le_bot_iff, Subgroup.commutator_comm]
       calc ⁅K, ⁅K, Subgroup.zpowers t⁆⁆ ≤ ⁅K, ⁅W, Subgroup.zpowers t⁆⁆ :=
@@ -215,17 +196,17 @@ theorem bender1970_2_4
     mem_normalizer_sSup fun K hK => componentLayerOf_le_normalizer_of_isComponentOf hK.1 he
   have hFUW : FU ≤ Subgroup.normalizer (W : Set X) := by
     intro f hf
-    apply mem_normalizer_of_mem_centralizer
+    apply mem_normalizer_of_mem_centralizer'
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
     have hwE : w ∈ EU := (sSup_le fun K hK => le_sSup hK.1 : W ≤ EU) hw
     exact (Subgroup.mem_centralizer_iff.mp (hEUFU hwE) f hf).symm
   have hUJ : U ≤ Subgroup.normalizer (J : Set X) := by
     rw [← hUeq]
-    refine sup_le (fun f hf => mem_normalizer_sup ?_ (hFUW hf))
-      (fun e he => mem_normalizer_sup ?_ (hEUW he))
+    refine sup_le (fun f hf => mem_normalizer_sup' ?_ (hFUW hf))
+      (fun e he => mem_normalizer_sup' ?_ (hEUW he))
     · exact Subgroup.normalizer_commutator_ge_left FU _ hf
-    · apply mem_normalizer_of_mem_centralizer
+    · apply mem_normalizer_of_mem_centralizer'
       rw [Subgroup.mem_centralizer_iff]
       intro x hx
       exact Subgroup.mem_centralizer_iff.mp (hEUFU he) x (hFUtFU hx)
@@ -239,7 +220,7 @@ theorem bender1970_2_4
       by_cases hKt : K ≤ Subgroup.centralizer ({t} : Set X)
       · rw [Subgroup.commutator_eq_bot_iff_le_centralizer.mpr]
         · exact bot_le
-        · rw [centralizer_zpowers_eq']
+        · rw [centralizer_zpowers_om]
           exact hKt
       · calc ⁅K, Subgroup.zpowers t⁆ ≤ ⁅W, Subgroup.zpowers t⁆ :=
             Subgroup.commutator_mono (le_sSup ⟨hK, hKt⟩) le_rfl
@@ -250,7 +231,7 @@ theorem bender1970_2_4
   have hFFst : F ≤ Fst := hFit ▸ le_sup_left
   have hEFst : componentLayerOf (⊤ : Subgroup X) ≤ Fst := le_sup_right
   have hEn : (componentLayerOf (⊤ : Subgroup X)).Normal :=
-    normal_of_isNormalIn_top' (componentLayerOf_isNormalIn ⊤)
+    normal_of_isNormalIn_top (componentLayerOf_isNormalIn ⊤)
   have hA1 : ⁅FU, Subgroup.zpowers t⁆ ≤ Fst := hFUt.trans hFFst
   have hW1 : W ≤ Fst := hWX.trans hEFst
   have hJF : J ≤ Fst := sup_le hA1 hW1

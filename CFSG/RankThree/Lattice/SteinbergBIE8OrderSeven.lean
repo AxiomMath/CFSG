@@ -229,14 +229,6 @@ theorem e8O7Frame_eq :
     e8O7Frame = fun i : Fin Tag.E8.rank => toVec Tag.E8.rank (e8O7FrameList.getD i []) := by
   decide +kernel
 
-theorem charpoly_one_by_one (c : ℤ) : (toMat 1 [[c]]).charpoly = X - C c := by
-  have h : toMat 1 [[c]] = Matrix.diagonal fun _ => c := by
-    ext i j
-    fin_cases i
-    fin_cases j
-    rfl
-  rw [h, Matrix.charpoly_diagonal, Fin.prod_univ_one]
-
 theorem e8O7Conj_blocks :
     lowerLeftZero 1 7 e8O7Conj = true ∧ ltopLeft 1 e8O7Conj = [[1]] ∧
       lbotRight 1 7 e8O7Conj = [[0, 0, 0, 0, 0, 0, 1], [1, 0, 0, 0, 0, 0, 0],
@@ -258,7 +250,7 @@ theorem charpoly_e8O7W : e8O7W.charpoly = (X - 1) * (X ^ 7 - 1) := by
       (by rw [← toMat_lmul, e8O7Basis_mul_inv, toMat_lid]), e8O7Conj, toMat_lmul, toMat_lmul]
   obtain ⟨h₁, h₂, h₃⟩ := e8O7Conj_blocks
   have hb := charpoly_eq_mul_of_blocks (k := 1) (m := 7) e8O7Conj h₁
-  rw [h₂, h₃, charpoly_one_by_one, map_one] at hb
+  rw [h₂, h₃, CFSG.RankThree.Lattice.charpoly_toMat_one_by_one, map_one] at hb
   rw [e8O7W_eq, hc]
   refine Eq.trans (hb : (toMat Tag.E8.rank e8O7Conj).charpoly = _) (congrArg _ ?_)
   exact charpoly_eq_of_lists (cs := [-1, 0, 0, 0, 0, 0, 0, 1]) (by monicity!) (by compute_degree!)
@@ -273,7 +265,7 @@ theorem charpoly_neg_e8O7W : (-e8O7W).charpoly = (X + 1) * (X ^ 7 + 1) := by
       (by rw [← toMat_lmul, e8O7Basis_mul_inv, toMat_lid]), e8O7ConjNeg, toMat_lmul, toMat_lmul]
   obtain ⟨h₁, h₂, h₃⟩ := e8O7ConjNeg_blocks
   have hb := charpoly_eq_mul_of_blocks (k := 1) (m := 7) e8O7ConjNeg h₁
-  rw [h₂, h₃, charpoly_one_by_one, show (C (-1 : ℤ)) = -1 by simp, sub_neg_eq_add] at hb
+  rw [h₂, h₃, CFSG.RankThree.Lattice.charpoly_toMat_one_by_one, show (C (-1 : ℤ)) = -1 by simp, sub_neg_eq_add] at hb
   rw [e8O7W_eq, ← toMat_lsmul_neg_one, hc]
   refine Eq.trans (hb : (toMat Tag.E8.rank e8O7ConjNeg).charpoly = _) (congrArg _ ?_)
   exact charpoly_eq_of_lists (cs := [1, 0, 0, 0, 0, 0, 0, 1]) (by monicity!) (by compute_degree!)

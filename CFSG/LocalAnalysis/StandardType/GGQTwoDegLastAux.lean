@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoDegDefs
 import CFSG.LocalAnalysis.StandardType.GGSpJoinReflPairing
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabel
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -21,29 +23,11 @@ private theorem qTwoDegLastAux_pr_A_par_eq (r : ℕ) (i j : Fin r) (hi : i.val �
   simp only [qTwoDegLastAux_pr_A_par]
   omega
 
-private theorem qTwoDegLastAux_pr_A_neg_one (r : ℕ) (i j : Fin r) :
-    CartanMatrix.A r i j = -1 ↔ i.val + 1 = j.val ∨ j.val + 1 = i.val := by
-  rw [CartanMatrix.A, Matrix.of_apply]
-  by_cases h : i = j
-  · subst h
-    simp
-  · rw [ite_eq_right h]
-    by_cases h2 : i.val + 1 = j.val ∨ j.val + 1 = i.val
-    · rw [ite_eq_left h2]; exact iff_of_true rfl h2
-    · rw [ite_eq_right h2]; exact iff_of_false (by norm_num) h2
-
-private theorem qTwoDegLastAux_pr_A_hsl (r : ℕ) (i j : Fin r) (hij : i ≠ j) :
-    CartanMatrix.A r i j = 0 ∨ CartanMatrix.A r i j = -1 := by
-  rw [CartanMatrix.A, Matrix.of_apply, ite_eq_right hij]
-  by_cases h2 : i.val + 1 = j.val ∨ j.val + 1 = i.val
-  · rw [ite_eq_left h2]; exact Or.inr rfl
-  · rw [ite_eq_right h2]; exact Or.inl rfl
-
 private theorem qTwoDegLastAux_pr_A_hpar (r : ℕ) (hr : 1 ≤ r) (i j : Fin r) (_hij : i ≠ j) :
     (CartanMatrix.A r i j = -1 ↔
       ((i ≠ (⟨0, hr⟩ : Fin r) ∧ qTwoDegLastAux_pr_A_par r i = j) ∨
         (j ≠ (⟨0, hr⟩ : Fin r) ∧ qTwoDegLastAux_pr_A_par r j = i))) := by
-  rw [qTwoDegLastAux_pr_A_neg_one]
+  rw [pr_A_neg_one]
   have hroot : ∀ i : Fin r, (i ≠ (⟨0, hr⟩ : Fin r)) ↔ i.val ≠ 0 := by
     intro i
     simp [Fin.ext_iff]
@@ -81,7 +65,7 @@ theorem qTwoDegLastAux_datum {Bs : Subgroup G} (hNT : GGNoTransvection 3 Bs)
         Module.reflection (hα i)) ∧
       ∀ i j, α i (h j) = (CartanMatrix.A r i j : ZMod 3) := by
   exact SpJoinRefl.exists_cartan_pairing_of_weylOfType (p := 3) (M := CoxeterMatrix.A r)
-    (C := CartanMatrix.A r) (by norm_num) hNT (ggIntCartan_A r) (qTwoDegLastAux_pr_A_hsl r)
+    (C := CartanMatrix.A r) (by norm_num) hNT (ggIntCartan_A r) (pr_A_hsl r)
     (qTwoDegLastAux_pr_A_par r) (⟨0, hr⟩) (fun i => i.val) (qTwoDegLastAux_pr_A_hpar r hr)
     (fun i hi => qTwoDegLastAux_pr_A_hdepth r hr i hi) hW hA ιV
 
@@ -89,7 +73,7 @@ theorem qTwoDegLastAux_linearIndependent {V : Type} [AddCommGroup V] [Module (ZM
     (hr : ¬ 3 ∣ r + 1) (h : Fin r → V) (α : Fin r → Module.Dual (ZMod 3) V)
     (hP : ∀ i j, α i (h j) = (CartanMatrix.A r i j : ZMod 3)) :
     LinearIndependent (ZMod 3) h := by
-  refine linearIndependent_of_det_ne_zero h α ?_
+  refine alg_linearIndependent_of_det_ne_zero h α ?_
   have hmap : (Matrix.of fun i j => α i (h j)) =
       (CartanMatrix.A r).map (fun x : ℤ => (x : ZMod 3)) := by
     ext i j

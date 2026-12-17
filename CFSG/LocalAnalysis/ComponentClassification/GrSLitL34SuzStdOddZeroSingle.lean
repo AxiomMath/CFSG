@@ -100,7 +100,7 @@ private theorem canonicalPrimeLift_le_sup_and_inf {K : Subgroup X}
     have hoddMN : Odd (Nat.card ↥(CatalogueBPrimeJoin.canonicalPrimeLift 2 Kb ⊓
         pPrimeCore 2 X)) :=
       hoddN.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_right)
-    exact CFSG.subgroupOf_le_pPrimeCore_map (p := 2)
+    exact subgroupOf_le_pPrimeCore_map_local (p := 2)
       (K := CatalogueBPrimeJoin.canonicalPrimeLift 2 Kb ⊓ pPrimeCore 2 X)
       (H := CatalogueBPrimeJoin.canonicalPrimeLift 2 Kb) inf_le_left
       (Nat.coprime_two_left.mpr hoddMN)
@@ -316,7 +316,7 @@ theorem isComponent_of_isComponent_map_of_l34
     have hnotmem : e ∉ Subgroup.center G :=
       CFSG.ComponentClassification.GrSLit.GrS5.not_mem_center_of_ne_one hnonab he1
     have htop : Subgroup.centralizer ({e} : Set G) ≠ ⊤ :=
-      CFSG.ComponentClassification.GrSLit.GrS5.centralizer_ne_top_of_not_mem_center hnotmem
+      centralizer_ne_top_of_not_mem_center hnotmem
     exact CFSG.ComponentClassification.GrSLit.GrS5.commutator_oddCore_pLayer_le
       hSch hU hheld hKproper hb hMbig_le_X hMbig_comp
       (Subgroup.mem_centralizer_singleton_iff.mp (hFsub he)).symm htop

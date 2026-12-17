@@ -9,6 +9,10 @@ public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch5Sec1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,15 +24,6 @@ open scoped commutatorElement Pointwise
 section Tools
 
 variable {A : Type} [Group A]
-
-theorem eq_one_of_mul_self_of_odd {N : Subgroup A} (hN : Odd (Nat.card N)) {x : A}
-    (hx : x ∈ N) (h2 : x * x = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h2)
-  have h3 : orderOf x ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hx
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at h3
-    exact absurd (even_iff_two_dvd.mpr h3) (Nat.not_even_iff_odd.mpr hN)
 
 theorem commutatorElement_mem_centralizer_of_isCyclic {E : Subgroup A} [IsCyclic ↥E] {x y : A}
     (hx : x ∈ Subgroup.normalizer (E : Set A)) (hy : y ∈ Subgroup.normalizer (E : Set A)) :
@@ -75,48 +70,6 @@ theorem commutator_le_centralizer_of_isCyclic {E P : Subgroup A} [IsCyclic ↥E]
     ⁅P, P⁆ ≤ Subgroup.centralizer (E : Set A) :=
   Subgroup.commutator_le.mpr fun _ hx _ hy =>
     commutatorElement_mem_centralizer_of_isCyclic (hP hx) (hP hy)
-
-theorem le_of_odd_of_le_sup [Finite A] {D S N : Subgroup A} (hDo : Odd (Nat.card D))
-    (hS : IsPGroup 2 ↥S) (hperm : (D : Set A) * (S : Set A) = (S : Set A) * (D : Set A))
-    (hNY : N ≤ D ⊔ S)
-    (hDN : D ≤ Subgroup.normalizer (N : Set A)) (hNo : Odd (Nat.card N)) : N ≤ D := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hS
-  have hcop : Nat.Coprime (Nat.card D) (Nat.card S) := by
-    rw [hk]
-    exact Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hDo)
-  have hle : Nat.card ↥(D ⊔ S) ≤ Nat.card D * Nat.card S := by
-    have hc := congrArg (fun s : Set A => Nat.card s)
-      (SteinbergCH.coe_sup_eq_mul_of_mul_comm D S hperm)
-    calc Nat.card ↥(D ⊔ S) = Nat.card ((D : Set A) * (S : Set A) : Set A) := hc
-      _ ≤ Nat.card (D : Set A) * Nat.card (S : Set A) := Set.natCard_mul_le
-      _ = Nat.card D * Nat.card S := rfl
-  have hdvd : Nat.card D * Nat.card S ∣ Nat.card ↥(D ⊔ S) :=
-    Nat.Coprime.mul_dvd_of_dvd_of_dvd hcop (Subgroup.card_dvd_of_le le_sup_left)
-      (Subgroup.card_dvd_of_le le_sup_right)
-  have hY : Nat.card ↥(D ⊔ S) = Nat.card D * Nat.card S :=
-    le_antisymm hle (Nat.le_of_dvd Nat.card_pos hdvd)
-  have hM : Odd (Nat.card ↥(D ⊔ N)) := by
-    have := Subgroup.normal_subgroupOf_of_le_normalizer hDN
-    have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hDN
-    have e := (QuotientGroup.quotientInfEquivProdNormalizerQuotient D N hDN).toEquiv
-    have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (D ⊔ N))
-    have h2 : Nat.card (N.subgroupOf (D ⊔ N)) = Nat.card N :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-    have h3 : Nat.card (↥D ⧸ N.subgroupOf D) ∣ Nat.card D := Subgroup.card_quotient_dvd_card _
-    rw [h1, h2, ← Nat.card_congr e]
-    exact (hDo.of_dvd_nat h3).mul hNo
-  have hMD : Nat.card ↥(D ⊔ N) ∣ Nat.card D := by
-    have h1 : Nat.card ↥(D ⊔ N) ∣ Nat.card D * Nat.card S := by
-      rw [← hY]
-      exact Subgroup.card_dvd_of_le (sup_le le_sup_left hNY)
-    have hc2 : Nat.Coprime (Nat.card ↥(D ⊔ N)) (Nat.card S) := by
-      rw [hk]
-      exact Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hM)
-    exact hc2.dvd_of_dvd_mul_right h1
-  have heq : D = D ⊔ N :=
-    Subgroup.eq_of_le_of_card_ge le_sup_left (Nat.le_of_dvd Nat.card_pos hMD)
-  exact le_sup_right.trans heq.ge
 
 theorem commute_of_commutator_mem [Finite A] {D S F P : Subgroup A} {z : A}
     (hDc : IsCyclic ↥D) (hDo : Odd (Nat.card D)) (hS : IsPGroup 2 ↥S)
@@ -221,7 +174,7 @@ theorem not_isSimpleGroup_sl2_of_ringChar {k : Type} [Field k] [Finite k] (hk : 
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
       (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) k)) with h | h
   · rw [h, Subgroup.mem_bot] at hmem
-    exact LocalAnalysis.ComponentInitial.sl2_neg_one_ne_one hk hmem
+    exact KGInspOdd.neg_one_ne_one hk hmem
   · obtain ⟨x, y, hxy, -⟩ := LocalAnalysis.ComponentInitial.sl2_exists_quaternion_subgroup hk
     have hx : x ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) k) := by
       rw [h]; exact Subgroup.mem_top x
@@ -239,7 +192,7 @@ theorem oddCore_eq_bot_of_lieModel {R : Type} [Group R] [Finite R]
       ((CFSG.oddCore R).map (QuotientGroup.mk' (CFSG.pCore 2 R))) with h | h
   · rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
     have hp : IsPGroup 2 ↥(CFSG.oddCore R) := CFSG.pCore_isPGroup.to_le h
-    have ho := CFSG.ABGLocalTools.odd_card_oddCore (H := R)
+    have ho := GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := R)
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hp
     rw [hk] at ho
     have hk0 : k = 0 := by
@@ -288,7 +241,7 @@ theorem exists_central_involution_sl25 [Finite A] {R S : Subgroup A} (hR : IsSL2
   have hneg : (-1 : Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)) * (-1) = 1 := by
     rw [neg_mul_neg, mul_one]
   have hne : (-1 : Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)) ≠ 1 :=
-    LocalAnalysis.ComponentInitial.sl2_neg_one_ne_one hk
+    KGInspOdd.neg_one_ne_one hk
   have hz2 : ((e.symm (-1) : ↥R) : A) * ((e.symm (-1) : ↥R) : A) = 1 := by
     rw [← Subgroup.coe_mul, ← map_mul, hneg, map_one, Subgroup.coe_one]
   have hz1 : ((e.symm (-1) : ↥R) : A) ≠ 1 := by
@@ -382,7 +335,7 @@ theorem conj_eq_inv_of_case_three (h3 : A36Case3 Y) {w : Y} (hw2 : w * w = 1)
     exact_mod_cast h
   have hψ1 : ψ w ≠ 1 := fun h => hwF (hker ▸ MonoidHom.mem_ker.mpr h)
   have hψ2 : ψ w ^ 2 = 1 := by rw [pow_two, ← map_mul, hw2, map_one]
-  have hm := CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 (ψ w) hψ2 hψ1
+  have hm := SL2_coe_eq_neg_one_of_sq h2 (ψ w) hψ2 hψ1
   have h := hact w ⟨f, hf⟩
   rw [hm, Matrix.neg_mulVec, Matrix.one_mulVec, ofAdd_neg, ofAdd_toAdd] at h
   have h0 : e (MulAut.conjNormal w ⟨f, hf⟩) = e (⟨f, hf⟩⁻¹) := by
@@ -420,7 +373,7 @@ theorem centralizer_bijective_of_case_three [Finite Y] (h3 : A36Case3 Y)
         exact_mod_cast h
       have hψ1 : ψ w ≠ 1 := fun h => hwF (by rw [hFdef, ← hker]; exact MonoidHom.mem_ker.mpr h)
       have hψ2 : ψ w ^ 2 = 1 := by rw [pow_two, ← map_mul, hw2, map_one]
-      have hm := CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 (ψ w) hψ2 hψ1
+      have hm := SL2_coe_eq_neg_one_of_sq h2 (ψ w) hψ2 hψ1
       have hψw : ψ w = -1 := Subtype.ext (by rw [hm, Matrix.SpecialLinearGroup.coe_neg,
         Matrix.SpecialLinearGroup.coe_one])
       rw [hFdef, ← hker, MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv, hψw]

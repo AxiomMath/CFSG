@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.KGFactC31Orb
 public import CFSG.Certificates.Kernel.He7222.FixSound
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.OrbRow.LevelSound
+import CFSG.Sporadic.Schreier.PairHeClassesBase
 
 public section
 
@@ -158,7 +159,7 @@ theorem conj_of_cjK {h t s : ℕ} {hg τ sg : Equiv.Perm (Fin 8330)} (hc : cjK h
   have h1 := prep_pcomp (by norm_num) hh ht
   have h2 := prep_pcomp (by norm_num) hs hh
   rw [he] at h1
-  exact prep_unique h1 h2
+  exact Suz27216.suzPrep_eq h1 h2
 
 theorem a0_hrep :
     ∀ t < a0Ts.length, ∀ j < (a0Ts.getD t []).length,
@@ -190,7 +191,7 @@ theorem a0_scan_entry :
   intro y hy hmove hcm
   have hτ := heGenPerm_mem (by norm_num : (0 : ℕ) < 2)
   have hτ2 : heGenPerm 0 * heGenPerm 0 = 1 := by
-    rw [← sq, ← orderOf_heA0]
+    rw [← sq, ← CFSG.Sporadic.Schreier.orderOf_heGenPerm_zero]
     exact pow_orderOf_eq_one _
   have hx : y * heGenPerm 0 * y⁻¹ ∈ centralizerIn heP (heGenPerm 0) :=
     mem_centralizerIn.2 ⟨heP.mul_mem (heP.mul_mem hy hτ) (heP.inv_mem hy), hcm.symm⟩

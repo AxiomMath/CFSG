@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight7xK335Loca
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight7xK335Classical
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -62,7 +63,7 @@ theorem k335_rank_three_false
       Subgroup.mem_inf.2 ⟨hxP, k335_oNan_center hK3 hc h.sylow (h.le hxP) hxS⟩
     rw [h.disjoint] at hm
     exact hx1 (Subgroup.mem_bot.1 hm)
-  · obtain ⟨e⟩ := k335_mulEquiv_of_center (k335_center_eq_bot_of_not_dvd h h3)
+  · obtain ⟨e⟩ := nonempty_quotCenter_mulEquiv (k335_center_eq_bot_of_not_dvd h h3)
     have hE := h.strongE9
     rcases hc with hc | hc | hc | hc
     · rcases hc with hc | hc | hc <;>

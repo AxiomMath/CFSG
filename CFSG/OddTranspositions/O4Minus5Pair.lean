@@ -189,7 +189,7 @@ theorem class65_no_sq {d e : PSigmaL225} (hd : d ∈ class65) (he : e ∈ class6
 
 noncomputable def ringAutEquivAlgAut :
     (K25 ≃+* K25) ≃ (K25 ≃ₐ[ZMod 5] K25) where
-  toFun f := AlgEquiv.ofRingEquiv (f := f) (by
+  toFun f := AlgEquiv.ofCommutes (e := f) (by
     intro r
     rw [← ZMod.natCast_zmod_val r]
     simp only [map_natCast])
@@ -317,3 +317,16 @@ theorem closure_class65_eq_top : Subgroup.closure class65 = ⊤ := by
 
 end CFSG.OddTranspositions.QZ
 
+end
+end
+
+namespace CFSG.OddTranspositions.PartFour
+open CFSG.OddTranspositions.QZ
+
+public theorem ringAut_eq_one_or_frob25 (σ : K25 ≃+* K25) : σ = 1 ∨ σ = frob25 := by
+  obtain ⟨_, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : K25 ≃+* K25)).mp card_ringAut
+  by_cases h : σ = 1
+  · exact Or.inl h
+  · exact Or.inr ((huniq σ h).trans (huniq frob25 frob25_ne_one).symm)
+
+end CFSG.OddTranspositions.PartFour

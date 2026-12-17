@@ -31,17 +31,19 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
 public import CFSG.Quasithin.Background.A3Structure36BPrime
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -50,19 +52,6 @@ namespace CFSG.StandardType
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.SeitzGeneration
   CFSG.RankThree.Lattice CFSG.RankThree.PartOne.KE CFSG.HardMathSupport.Timmesfeld.CrossChar
 open CFSG.Open (IsElemAbelian)
-
-private theorem not_dvd_small_of_three_lt {p k : ℕ} (hp : p.Prime) (hp3 : 3 < p)
-    (hk0 : 0 < k) (hk : k ≤ 6) (hk5 : k ≠ 5) : ¬ p ∣ k := by
-  intro h
-  have hle : p ≤ k := Nat.le_of_dvd hk0 h
-  have hp4 : 4 ≤ p := by omega
-  have hp6 : p ≤ 6 := by omega
-  interval_cases p
-  · exact absurd hp (by norm_num)
-  · have hk6 : k = 6 := by omega
-    subst k
-    norm_num at h
-  · exact absurd hp (by norm_num)
 
 theorem excToralRankInput_E7_of_dvd {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K - 1) :
@@ -267,12 +256,12 @@ theorem exists_E7 {K : Type} [Field K] [Finite K] [CharP K 2] {p e : ℕ}
   have hq : 1 ≤ Nat.card K := Nat.card_pos
   by_cases h0 : degCount .E7 e = 0
   ·
-    refine ⟨⊥, CFSG.Open.isElemAbelian_bot p, ?_⟩
+    refine ⟨⊥, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, ?_⟩
     rw [h0]
     simp
   · by_cases h1 : degCount .E7 e = 1
     ·
-      refine ⟨⊥, CFSG.Open.isElemAbelian_bot p, ?_⟩
+      refine ⟨⊥, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, ?_⟩
       rw [h1]
       simp
     · by_cases h2 : degCount .E7 e = 2

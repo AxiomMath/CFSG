@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13c2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -10,29 +12,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
-
-omit [Finite G] in
-private lemma isMulCommutative_map_of_injective {E : Subgroup G}
-    (hE : IsMulCommutative ↥E) (f : G →* G) (_hf : Function.Injective f) :
-    IsMulCommutative ↥(E.map f) := by
-  have : IsMulCommutative ↥E := hE
-  refine IsMulCommutative.of_comm fun x y => Subtype.ext ?_
-  obtain ⟨a, ha, hxa⟩ := Subgroup.mem_map.mp x.2
-  obtain ⟨b, hb, hxb⟩ := Subgroup.mem_map.mp y.2
-  show (x : G) * (y : G) = (y : G) * (x : G)
-  rw [← hxa, ← hxb, ← map_mul, ← map_mul]
-  exact congrArg f (congrArg (Subtype.val : ↥E → G)
-    (mul_comm' (⟨a, ha⟩ : ↥E) (⟨b, hb⟩ : ↥E)))
-
-omit [Finite G] in
-private lemma isElemAbelian_map_of_injective {p : ℕ} {E : Subgroup G}
-    (hE : CFSG.Open.IsElemAbelian p E) (f : G →* G) (hf : Function.Injective f) :
-    CFSG.Open.IsElemAbelian p (E.map f) := by
-  refine ⟨isMulCommutative_map_of_injective hE.1 f hf, ?_⟩
-  intro x hx
-  obtain ⟨a, ha, hxa⟩ := Subgroup.mem_map.mp hx
-  rw [← hxa, ← map_pow]
-  simpa using congrArg f (hE.2 a ha)
 
 theorem q13d_exists_conj_S (h : Q13Om t L S x₁ x₂ lam rho tau om) (g : G) {D : Subgroup G} (hD :
     IsPGroup 2 ↥D)

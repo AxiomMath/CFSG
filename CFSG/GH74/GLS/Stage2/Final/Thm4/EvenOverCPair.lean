@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.EvenOverCDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerActorTransport
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Choice
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -57,19 +58,10 @@ private theorem false_of_commuting_pair {G : Type*} [Group G] (hs : IsSimpleGrou
         sup_le hAc (Subgroup.center_le_centralizer _)
       exact (Subgroup.mem_centralizer_iff.mp (hle hg) b hb).symm
 
-private theorem exists_noncomm_of_isQuasisimple {Y : Type*} [Group Y] {L : Subgroup Y}
-    (hL : IsQuasisimple ↥L) : ∃ a ∈ L, ∃ b ∈ L, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := hL
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨a, a.2, b, b.2, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  exact congrArg _ (Subtype.ext h)
-
 private theorem not_subgroupOf_le_center {Y : Type*} [Group Y] {K L : Subgroup Y} (hLK : L ≤ K)
     (hL : IsQuasisimple ↥L) : ¬ L.subgroupOf K ≤ center ↥K := by
   intro hle
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_noncomm_of_isQuasisimple hL
+  obtain ⟨a, ha, b, hb, hab⟩ := Th2.HY.exists_not_commute_of_isQuasisimple hL
   have h1 : (⟨a, hLK ha⟩ : ↥K) ∈ center ↥K := hle ha
   have h2 := congrArg Subtype.val (Subgroup.mem_center_iff.mp h1 ⟨b, hLK hb⟩)
   exact hab h2.symm
@@ -82,7 +74,7 @@ theorem PairData.of_equiv {Y Y' : Type} [Group Y] [Finite Y] [Group Y'] [Finite 
   refine ⟨?_, ?_, L₁.map e.toMonoidHom, L₂.map e.toMonoidHom, ?_, ?_, ?_, e s, ?_, ?_⟩
   · rw [← pPrimeCore_map_iso 2 e, h.oddCore, Subgroup.map_bot]
   · rw [← CFSG.QuasithinUnique.Setup.Layer.Actor.generalizedFitting_map e,
-      ← CFSG.QuasithinUnique.Setup.Layer.Actor.layer_map e, h.fs_eq]
+      ← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e, h.fs_eq]
   · exact fun h' => hne (Subgroup.map_injective e.injective h')
   · rw [← (CFSG.LocalCores.component_isomorphism e).2.image_eq, hcomps, Set.image_pair]
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩

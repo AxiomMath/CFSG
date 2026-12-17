@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.UnitaryBalHeis
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -58,7 +59,7 @@ theorem linIndep_Yh : LinearIndependent K
         ((Yh A B q : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) = 3 := by
       rw [← Units.val_mul, inv_mul_cancel]; simp
     rw [e, smul_eq_mul] at h1
-    exact (mul_eq_zero.mp h1).resolve_right (three_ne_zero' hc3 hc1)
+    exact (mul_eq_zero.mp h1).resolve_right (e6Cen_three_ne_zero hc3 hc1)
   · intro p _ hp
     have := trace_Yh_inv_mul hc3 hc1 hAB hp
     rw [Units.val_mul] at this

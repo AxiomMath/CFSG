@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenTriAmb
 public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenTriQuot
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSevenCMin
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenFour
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -17,21 +20,6 @@ variable {G : Type} [Group G] [Finite G] {V H E : Subgroup G}
 private lemma triaBr_ofMul_sub {M : Type*} [Group M] (a b : M) :
     (Additive.ofMul a : Additive M) - Additive.ofMul b = Additive.ofMul (a * b⁻¹) := by
   rw [sub_eq_add_neg, ← ofMul_inv, ← ofMul_mul]
-
-private lemma triaBr_mul_mul_eq_of_orderOf_mul {Q : Type*} [Group Q] {d e : Q}
-    (hd : d * d = 1) (he : e * e = 1) (h3 : orderOf (d * e) = 3) :
-    d * e * d = e * d * e := by
-  have hd' : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
-  have he' : e⁻¹ = e := inv_eq_of_mul_eq_one_right he
-  have hc : (d * e) ^ 3 = 1 := by
-    rw [← h3]
-    exact pow_orderOf_eq_one _
-  have h : d * e * d * (e * d * e) = 1 := by
-    rw [← hc, pow_three]
-    group
-  calc d * e * d = (e * d * e)⁻¹ := eq_inv_of_mul_eq_one_left h
-    _ = e⁻¹ * d⁻¹ * e⁻¹ := by group
-    _ = e * d * e := by rw [hd', he']
 
 private lemma triaBr_commutator_mem {Q : Type*} [Group Q] {I K : Subgroup Q}
     (hKN : ∀ k : ↥K, ∀ x ∈ I, (k : Q) * x * (k : Q)⁻¹ ∈ I) (k : ↥K) (y : ↥I) :
@@ -148,16 +136,16 @@ theorem exists_trialityRep (h : Hyp711 V H E) {X : Type} [Group X]
       orderOf_mul_eq_three_of_images h hφ hS hU hW hdU heW hd1 he1 h3
     have hd2G : (d : G) * (d : G) = 1 := by
       obtain ⟨g, hUg, -, -⟩ := mem_omegaSet.mp hU
-      have hmem := (isElemAbelian_conjSubgroup' h.elemAbelian g).2 (d : G) (hUg ▸ hdU)
+      have hmem := (Quasithin.conjSubgroup_isElemAbelian h.elemAbelian g).2 (d : G) (hUg ▸ hdU)
       simpa [pow_two] using hmem
     have he2G : (e : G) * (e : G) = 1 := by
       obtain ⟨g, hWg, -, -⟩ := mem_omegaSet.mp hW
-      have hmem := (isElemAbelian_conjSubgroup' h.elemAbelian g).2 (e : G) (hWg ▸ heW)
+      have hmem := (Quasithin.conjSubgroup_isElemAbelian h.elemAbelian g).2 (e : G) (hWg ▸ heW)
       simpa [pow_two] using hmem
     have hd2 : d * d = 1 := Subtype.ext (by simpa using hd2G)
     have he2 : e * e = 1 := Subtype.ext (by simpa using he2G)
     have hbraidG : d * e * d = e * d * e :=
-      triaBr_mul_mul_eq_of_orderOf_mul hd2 he2 hde3
+      braid_of_orderOf_eq_three hd2 he2 hde3
     have hra : ρ d * ρ d = 1 := by rw [← map_mul, hd2, map_one]
     have hrb : ρ e * ρ e = 1 := by rw [← map_mul, he2, map_one]
     have hrab : ρ d * ρ e * ρ d = ρ e * ρ d * ρ e := by

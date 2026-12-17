@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S1.KL5Lift
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvExcShape
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -44,8 +45,8 @@ theorem kl5_false_of_shape (hGA : CFSG.ComponentClassification.TBLit.GriessMulti
   have hQperf : Group.IsPerfect Q := hQ.1
   have hAperf : ⁅α.range, α.range⁆ = α.range :=
     Subgroup.isPerfect_iff.1 (Group.IsPerfect.ofSurjective α.rangeRestrict_surjective)
-  have hn₁ := normal_I₁ S
-  have hn₂ := normal_I₂ S
+  have hn₁ := Shape.normal₁ S
+  have hn₂ := Shape.normal₂ S
   have hle : α.range ≤ S.I₁ ⊔ S.I₂ :=
     le_of_perfect_of_sup_zpowers (J := S.I₁ ⊔ S.I₂) (t := S.t) S.gen hAperf
   have hcomm : ∀ (m : ↥S.I₁) (n : ↥S.I₂), Commute (S.I₁.subtype m) (S.I₂.subtype n) :=
@@ -59,7 +60,7 @@ theorem kl5_false_of_shape (hGA : CFSG.ComponentClassification.TBLit.GriessMulti
   let π : (↥S.I₁ × ↥S.I₂) →* ↥(S.I₁ ⊔ S.I₂) := π₀.codRestrict _ hmem
   have hπs : Function.Surjective π := by
     rintro ⟨y, hy⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute S.comm hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' S.comm hy
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext (by simp [π, hπ₀])⟩
   have hzI₁ : ∀ x ∈ S.I₁, ∀ c ∈ Subgroup.zpowers S.z, x * c = c * x := by
     intro x hx c hc

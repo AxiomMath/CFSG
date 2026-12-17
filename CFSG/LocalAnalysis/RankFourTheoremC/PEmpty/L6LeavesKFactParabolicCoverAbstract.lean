@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.GroupTheory.PGroup.ElemAbelianSq
 public import CFSG.GroupTheory.WielandtProductAux
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_3
 
 public section
 
@@ -15,32 +17,6 @@ open CFSG.Open Subgroup
 
 variable {A : Type*} [Group A] [Finite A]
 
-theorem prime_dvd_card_of_isPGroup {f : ℕ} [Fact f.Prime] {X : Subgroup A} (hX : IsPGroup f X)
-    (hne : X ≠ ⊥) : f ∣ Nat.card X := by
-  obtain ⟨n, hn⟩ := hX.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hne (Subgroup.card_eq_one.mp (by simpa using hn))
-  rw [hn]
-  exact dvd_pow_self f hn0
-
-theorem exists_mem_normalizer_not_mem_of_lt {r : ℕ} [Fact r.Prime] {X T : Subgroup A}
-    (hT : IsPGroup r T) (hXT : X < T) :
-    ∃ x ∈ T, x ∈ normalizer (X : Set A) ∧ x ∉ X := by
-  have hne : X.subgroupOf T ≠ ⊤ := fun htop =>
-    absurd (fun x hxT => (Subgroup.mem_subgroupOf.mp (htop ▸ trivial : (⟨x, hxT⟩ : T) ∈
-      X.subgroupOf T))) (not_le_of_gt hXT)
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnc : NormalizerCondition T := Group.normalizerCondition_of_isNilpotent (G := T)
-  have hlt : X.subgroupOf T < Subgroup.normalizer ((X.subgroupOf T : Subgroup T) : Set T) :=
-    hnc _ (lt_top_iff_ne_top.mpr hne)
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨x, x.2, ?_, fun hxA => hxnot (Subgroup.mem_subgroupOf.mpr hxA)⟩
-  have hxsub : x ∈ (Subgroup.normalizer (X : Set A)).subgroupOf T := by
-    rw [Subgroup.subgroupOf_normalizer_eq hXT.le]
-    exact hxN
-  exact Subgroup.mem_subgroupOf.mp hxsub
-
 theorem normalizer_inf_le {K K₀ X : Subgroup A} {f : ℕ} [Fact f.Prime]
     (hSE : ∀ g ∈ K, g ∉ K₀ →
       ¬ f ∣ Nat.card ↥(K₀ ⊓ K₀.map (MulAut.conj g⁻¹).toMonoidHom))
@@ -49,7 +25,7 @@ theorem normalizer_inf_le {K K₀ X : Subgroup A} {f : ℕ} [Fact f.Prime]
   rintro g ⟨hgN, hgK⟩
   by_contra hgK₀
   refine hSE g hgK hgK₀
-    ((prime_dvd_card_of_isPGroup hX hne).trans (Subgroup.card_dvd_of_le ?_))
+    ((dvd_card_of_isPGroup hX hne).trans (Subgroup.card_dvd_of_le ?_))
   refine le_inf hXK₀ fun x hx => ?_
   refine ⟨g * x * g⁻¹, hXK₀ ((Subgroup.mem_normalizer_iff.mp hgN x).mp hx), ?_⟩
   simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, MulAut.conj_apply, inv_inv]
@@ -61,7 +37,7 @@ theorem le_of_inf_ne_bot {K K₀ F : Subgroup A} {f : ℕ} [Fact f.Prime]
     (hFK : F ≤ K) (hF : IsPGroup f F) (hne : F ⊓ K₀ ≠ ⊥) : F ≤ K₀ := by
   by_contra hFK₀
   have hlt : F ⊓ K₀ < F := lt_of_le_of_ne inf_le_left fun h => hFK₀ (h ▸ inf_le_right)
-  obtain ⟨x, hxF, hxN, hxD⟩ := exists_mem_normalizer_not_mem_of_lt hF hlt
+  obtain ⟨x, hxF, hxN, hxD⟩ := AGLEmbeddingD2.Tits.MsideParabolicEscape.exists_mem_normalizer_of_lt hF hlt
   have hxK₀ : x ∈ K₀ :=
     normalizer_inf_le hSE inf_le_right (hF.to_le inf_le_left) hne ⟨hxN, hFK hxF⟩
   exact hxD ⟨hxF, hxK₀⟩

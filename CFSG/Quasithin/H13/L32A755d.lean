@@ -191,26 +191,11 @@ theorem autSec_le_normalizer {X K : Subgroup (MulAut V)} {J C : Subgroup V} (hKX
     rw [e1, map_mul, map_mul, map_inv, ← M753.secHom_mono hKX hXJ hXC, hκ]
     group
 
-theorem isSylowTwoOf_map {G' K' : Type*} [Group G'] [Group K'] {H S : Subgroup G'}
-    (hS : IsSylowTwoOf S H) (ρ : ↥H →* K') :
-    IsSylowTwoOf ((S.subgroupOf H).map ρ) ρ.range := by
-  have hS2 : IsPGroup 2 (S.subgroupOf H) :=
-    hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  refine ⟨Subgroup.map_le_range ρ _, hS2.map ρ, ?_⟩
-  have h1 : ((S.subgroupOf H).map ρ).subgroupOf ρ.range =
-      (S.subgroupOf H).map ρ.rangeRestrict := by
-    ext x
-    simp [Subgroup.mem_subgroupOf, Subgroup.mem_map, Subtype.ext_iff]
-  rw [h1]
-  intro hd
-  apply hS.2.2
-  exact hd.trans (Subgroup.index_map_dvd _ ρ.rangeRestrict_surjective)
-
 omit [Finite V] in
 theorem isSylowTwoOf_autSec {X Tb : Subgroup (MulAut V)} {J C : Subgroup V}
     (hsyl : IsSylowTwoOf Tb X) (hXJ : X ≤ stabSub J) (hXC : X ≤ stabSub C) :
     IsSylowTwoOf (autSec Tb J C) (autSec X J C) := by
-  have h := isSylowTwoOf_map hsyl (M753.secHom hXJ hXC)
+  have h := A38c7.isSylowTwoOf_map_hom_range hsyl (M753.secHom hXJ hXC)
   rw [M753.range_secHom] at h
   have e : (Tb.subgroupOf X).map (M753.secHom hXJ hXC) = autSec Tb J C := by
     rw [← M753.range_secHom (hsyl.1.trans hXJ) (hsyl.1.trans hXC)]
@@ -232,7 +217,7 @@ theorem isSylowTwoOf_autT (C : Ctx753 T L V K) :
     IsSylowTwoOf (autIH (fsuV1 T V) V (hz T V) T) (autIH (fsuV1 T V) V (hz T V) (hz T V)) := by
   have hV₁T : fsuV1 T V ≤ T :=
     inf_le_right.trans ((B2F.omegaOneCenter_le_inf_centralizer T).trans inf_le_left)
-  exact CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn
+  exact AutOn.isSylowTwoOf_autOn
     (isSylowTwoOf_secImg C.hF98.toHypF91.sylow_H C.f918.H_le_normalizer_V₁ hV₁T)
     (HypF91.tilde_le_normalizer (V₁ := fsuV1 T V) (Vp := V) le_rfl)
 

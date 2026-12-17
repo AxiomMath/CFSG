@@ -20,6 +20,10 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixII.proposition_2
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.SharpNearField
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.MatrixGroups.PSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.MatrixGroups.Suzuki
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.GroupTheory.FixedPointFree
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 namespace CFSG
 end CFSG
@@ -42,150 +46,6 @@ open _root_.CFSG.BenderSuzuki.MatrixGroups
 open PFAppendixIII
 
 universe u v w
-
-private theorem huppert_XI_2_1_fixedPointFree_of_odd_card_fixed_triple
-    {G : Type u} [Group G] [Finite G]
-    (phi : MulAut G) (hodd : Odd (Nat.card G))
-    (hfixed3 : ∀ x y z : G,
-      phi x = x → phi y = y → phi z = z →
-        x = y ∨ x = z ∨ y = z) :
-    MonoidHom.FixedPointFree phi := by
-  intro x hx
-  by_contra hx1
-  have hxpow : phi (x ^ 2) = x ^ 2 := by simp [hx]
-  rcases hfixed3 1 x (x ^ 2) (by simp) hx hxpow with
-    h1x | h1sq | hxsq
-  · exact hx1 h1x.symm
-  · have hsq : x ^ 2 = 1 := h1sq.symm
-    have hord_dvd : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one hsq
-    rcases (Nat.dvd_prime Nat.prime_two).mp hord_dvd with hord | hord
-    · exact hx1 (orderOf_eq_one_iff.mp hord)
-    · exact hodd.not_two_dvd_nat (hord ▸ orderOf_dvd_natCard x)
-  · have hx_eq_one : x = 1 := by
-      apply mul_left_cancel (a := x)
-      simpa [pow_two] using hxsq
-    exact hx1 hx_eq_one
-
-private theorem huppert_XI_2_4_quaternionGroup_eq_a_parameter_of_orderOf_eq_two
-    (m : ℕ) [NeZero m] {q : QuaternionGroup m} (hq : orderOf q = 2) :
-    q = QuaternionGroup.a (m : ZMod (2 * m)) := by
-  have hm_pos : 0 < m := NeZero.pos m
-  have hm_lt : m < 2 * m := by omega
-  cases q with
-  | xa i =>
-      rw [QuaternionGroup.orderOf_xa] at hq
-      omega
-  | a i =>
-      rw [QuaternionGroup.orderOf_a] at hq
-      have hdiv_mul := Nat.div_mul_cancel (Nat.gcd_dvd_left (2 * m) i.val)
-      rw [hq] at hdiv_mul
-      have hgcd : Nat.gcd (2 * m) i.val = m := by omega
-      have hm_dvd_i : m ∣ i.val := by
-        obtain ⟨k, hk⟩ := Nat.gcd_dvd_right (2 * m) i.val
-        refine ⟨k, ?_⟩
-        calc
-          i.val = Nat.gcd (2 * m) i.val * k := hk
-          _ = m * k := by rw [hgcd]
-      obtain ⟨k, hk⟩ := hm_dvd_i
-      have hi_lt : i.val < 2 * m := ZMod.val_lt i
-      have hi_ne_zero : i.val ≠ 0 := by
-        intro hi_zero
-        have hi : i = 0 := (ZMod.val_eq_zero i).mp hi_zero
-        have hq' : 2 * m / (2 * m) = 2 := by simpa [hi] using hq
-        have hone : 2 * m / (2 * m) = 1 := Nat.div_self (by omega)
-        omega
-      have hk_ne_zero : k ≠ 0 := by
-        intro hk_zero
-        apply hi_ne_zero
-        simp [hk, hk_zero]
-      have hk_lt_two : k < 2 := by
-        apply (Nat.mul_lt_mul_right hm_pos).mp
-        simpa [Nat.mul_comm, hk] using hi_lt
-      have hk_eq : k = 1 := by omega
-      congr 1
-      apply ZMod.val_injective
-      simp [hk, hk_eq, ZMod.val_natCast, Nat.mod_eq_of_lt hm_lt]
-
-private theorem huppert_XI_2_4_isCyclic_of_isMulCommutative_unique_order_two
-    {G : Type u} [Group G] [Finite G]
-    (hGp : IsPGroup 2 G)
-    (hunique_order_two : ∀ x y : G, orderOf x = 2 → orderOf y = 2 → x = y)
-    (A : Subgroup G) (hAcomm : IsMulCommutative A) :
-    IsCyclic A := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let : IsMulCommutative A := hAcomm
-  have hAp : IsPGroup 2 A := hGp.to_subgroup A
-  have : Fact (IsPGroup 2 A) := ⟨hAp⟩
-  let Ω : Subgroup A := omega₁ (G := A) (p := 2)
-  have hΩelem : IsElementaryAbelian 2 Ω := by
-    simpa [Ω] using IsElementaryAbelian.omega₁_of_isMulCommutative (p := 2) (G := A)
-  have : IsElementaryAbelian 2 Ω := hΩelem
-  have hΩ_card_le_two : Nat.card Ω ≤ 2 := by
-    let f : Ω → Bool := fun x => decide (x = 1)
-    have hf_inj : Function.Injective f := by
-      intro x y hxy
-      by_cases hx1 : x = 1
-      · have hy1 : y = 1 := by
-          by_contra hy1
-          have hxval : f x = true := by simp [f, hx1]
-          have hyval : f y = false := by simp [f, hy1]
-          simp [hxval, hyval] at hxy
-        simp [hx1, hy1]
-      · have hy1 : y ≠ 1 := by
-          intro hy1
-          have hxval : f x = false := by simp [f, hx1]
-          have hyval : f y = true := by simp [f, hy1]
-          simp [hxval, hyval] at hxy
-        apply Subtype.ext
-        apply Subtype.ext
-        have hxpow : x ^ (2 : ℕ) = 1 := by
-          exact Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-            (IsElementaryAbelian.exponent_dvd_p 2 Ω) x
-        have hypow : y ^ (2 : ℕ) = 1 := by
-          exact Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-            (IsElementaryAbelian.exponent_dvd_p 2 Ω) y
-        have hxord : orderOf ((x : Ω) : A) = 2 := by
-          refine (orderOf_eq_prime_iff (x := ((x : Ω) : A)) (p := 2)).2 ⟨?_, ?_⟩
-          · simpa using congrArg Subtype.val hxpow
-          · intro hxA1
-            exact hx1 (Subtype.ext hxA1)
-        have hyord : orderOf ((y : Ω) : A) = 2 := by
-          refine (orderOf_eq_prime_iff (x := ((y : Ω) : A)) (p := 2)).2 ⟨?_, ?_⟩
-          · simpa using congrArg Subtype.val hypow
-          · intro hyA1
-            exact hy1 (Subtype.ext hyA1)
-        have hxordG : orderOf (((x : Ω) : A) : G) = 2 := by
-          simpa [Subgroup.orderOf_coe] using hxord
-        have hyordG : orderOf (((y : Ω) : A) : G) = 2 := by
-          simpa [Subgroup.orderOf_coe] using hyord
-        exact hunique_order_two (((x : Ω) : A) : G) (((y : Ω) : A) : G) hxordG hyordG
-    have hcard_le : Nat.card Ω ≤ Nat.card Bool := Nat.card_le_card_of_injective f hf_inj
-    simpa using hcard_le
-  have hquot_card_le_two : Nat.card (A ⧸ frattini A) ≤ 2 := by
-    have hΩ_card_eq_quot : Nat.card Ω = Nat.card (A ⧸ frattini A) := by
-      simpa [Ω] using
-        section9_c92_omega1_card_eq_card_quotient_frattini_of_commutative (p := 2) A
-    simpa [hΩ_card_eq_quot] using hΩ_card_le_two
-  have hquot_elem : IsElementaryAbelian 2 (A ⧸ frattini A) := by
-    exact isElementaryAbelian_quotient_frattini (R := A) (p := 2)
-  have : IsElementaryAbelian 2 (A ⧸ frattini A) := hquot_elem
-  have hquot_rank_le_one : generatorRank (A ⧸ frattini A) ≤ 1 := by
-    have hquot_card_eq : Nat.card (A ⧸ frattini A) = 2 ^ generatorRank (A ⧸ frattini A) := by
-      simpa using elementaryAbelian_card_eq_pow_generatorRank (p := 2) (A ⧸ frattini A)
-    by_contra hle
-    have htwo_le : 2 ≤ generatorRank (A ⧸ frattini A) :=
-      Nat.succ_le_of_lt (Nat.lt_of_not_ge hle)
-    have hpow_ge : 2 ^ 2 ≤ 2 ^ generatorRank (A ⧸ frattini A) :=
-      Nat.pow_le_pow_right (by decide : 0 < 2) htwo_le
-    have hpow_le_two : 2 ^ generatorRank (A ⧸ frattini A) ≤ 2 := by
-      simpa [hquot_card_eq] using hquot_card_le_two
-    have : 4 ≤ 2 := by
-      simpa using hpow_ge.trans hpow_le_two
-    omega
-  have hrank_le_one : generatorRank A ≤ 1 :=
-    (generatorRank_le_generatorRank_quotient_frattini (p := 2) A).trans hquot_rank_le_one
-  exact isCyclic_of_generatorRank_le_one (G := A) hrank_le_one
 
 
 private theorem huppert_XI_2_4_invariantNormal_inversion_and_cyclic
@@ -408,8 +268,8 @@ private theorem huppert_XI_2_4_invariantNormal_inversion_and_cyclic
             have hy' : orderOf (eQ y) = 2 := by
               simpa using (orderOf_injective eQ.toMonoidHom eQ.injective y).trans hy
             exact
-              (huppert_XI_2_4_quaternionGroup_eq_a_parameter_of_orderOf_eq_two k hx').trans
-                (huppert_XI_2_4_quaternionGroup_eq_a_parameter_of_orderOf_eq_two k hy').symm
+              (quaternion_eq_a_of_orderOf_eq_two k hx').trans
+                (quaternion_eq_a_of_orderOf_eq_two k hy').symm
           have hPA_le_H : PA ≤ H := by
             intro g hg
             rcases hg with ⟨p, -, rfl⟩
@@ -423,7 +283,7 @@ private theorem huppert_XI_2_4_invariantNormal_inversion_and_cyclic
             change ((aH : G) * (bH : G)) = ((bH : G) * (aH : G))
             exact congrArg Subtype.val (mul_comm aH bH)
           have hPAQcyclic : IsCyclic PAQ :=
-            huppert_XI_2_4_isCyclic_of_isMulCommutative_unique_order_two
+            huppert_III_7_6b_isCyclic_of_isMulCommutative_unique_order_two
               Q.isPGroup huniqueQ PAQ hPAQcomm
           exact (Subgroup.subgroupOfEquivOfLe hPA_le_Q).isCyclic.mp hPAQcyclic
       · have hQcyclic : IsCyclic Q := hodd q hq2 Q
@@ -563,55 +423,6 @@ private theorem frobeniusKernel_centralizer_singleton_eq_kernel
     exact congrArg Subtype.val
       (Subgroup.mem_center_iff.mp hzcenter fF)
 
-private theorem huppert_blackburn_XI_frobeniusKernel_uniqueFixedPoint
-    {G Omega : Type*} [Group G] [MulAction G Omega]
-    (htwo : MulAction.IsMultiplyPretransitive G Omega 2)
-    (a b : Omega) (hab : a ≠ b)
-    (F : Subgroup (MulAction.stabilizer G a))
-    (hFrob :
-      IsFrobeniusGroupWithKernelComplement F
-        (MulAction.stabilizer (MulAction.stabilizer G a)
-          (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)))
-    (z : F) (hzne : z ≠ 1) :
-    ∀ c : Omega,
-      ((((z : MulAction.stabilizer G a) : G) • c = c) ↔ c = a) := by
-  intro c
-  constructor
-  · intro hzc
-    by_contra hca
-    let cSub : SubMulAction.ofStabilizer G a := ⟨c, hca⟩
-    have hzcSub :
-        (z : MulAction.stabilizer G a) • cSub = cSub := by
-      exact Subtype.ext hzc
-    let : MulAction.IsMultiplyPretransitive G Omega 2 := htwo
-    let : MulAction.IsPretransitive G Omega :=
-      MulAction.isPretransitive_of_is_two_pretransitive
-    have hstab_multi :
-        MulAction.IsMultiplyPretransitive
-            (MulAction.stabilizer G a)
-            (SubMulAction.ofStabilizer G a) 1 :=
-      (SubMulAction.ofStabilizer.isMultiplyPretransitive
-        (G := G) (a := a)).mp htwo
-    have hpretrans :
-        MulAction.IsPretransitive
-          (MulAction.stabilizer G a)
-          (SubMulAction.ofStabilizer G a) :=
-      (MulAction.is_one_pretransitive_iff
-        (G := MulAction.stabilizer G a)
-        (α := SubMulAction.ofStabilizer G a)).mp hstab_multi
-    have hregular :
-        ∀ x y : SubMulAction.ofStabilizer G a,
-          ∃! f : F, (f : MulAction.stabilizer G a) • x = y :=
-      huppert_blackburn_XI_regular_of_isComplement_stabilizer
-        hFrob.isComplement' hpretrans
-    obtain ⟨k, _hk, hunique⟩ := hregular cSub cSub
-    have hzk : z = k := hunique z hzcSub
-    have honek : (1 : F) = k := hunique 1 (by simp)
-    exact hzne (hzk.trans honek.symm)
-  · intro hca
-    rw [hca]
-    exact (z : MulAction.stabilizer G a).property
-
 private theorem huppert_blackburn_XI_frobeniusKernel_centralizer_eq_map
     {G Omega : Type*} [Group G] [Finite G] [MulAction G Omega]
     (htwo : MulAction.IsMultiplyPretransitive G Omega 2)
@@ -644,7 +455,7 @@ private theorem huppert_blackburn_XI_frobeniusKernel_centralizer_eq_map
         _ = g • a := by
               rw [(z : MulAction.stabilizer G a).property]
     have hga : g • a = a :=
-      (huppert_blackburn_XI_frobeniusKernel_uniqueFixedPoint
+      (huppert_XI_6_4_frobeniusKernel_uniqueFixedPoint
         htwo a b hab F hFrob z hzne (g • a)).mp hzfix
     let gStab : MulAction.stabilizer G a :=
       ⟨g, MulAction.mem_stabilizer_iff.mpr hga⟩
@@ -768,87 +579,6 @@ private theorem dicksonIndexTwoModel_odd_characteristic_even_degree
   refine ⟨m, ?_⟩
   omega
 
-private theorem sharpTriple_of_card_eq_descFactorial
-    {G : Type u} {Omega : Type v}
-    [Group G] [Finite G] [MulAction G Omega] [Fintype Omega]
-    (hcard : Nat.card G = (Fintype.card Omega).descFactorial 3)
-    (hat_most_two_fixed_points :
-      ∀ g : G, g ≠ 1 →
-        ∀ a b c : Omega,
-          a ≠ b → a ≠ c → b ≠ c →
-          ¬ (g • a = a ∧ g • b = b ∧ g • c = c)) :
-    ∀ a b c a' b' c' : Omega,
-      a ≠ b → a ≠ c → b ≠ c →
-      a' ≠ b' → a' ≠ c' → b' ≠ c' →
-      ∃! g : G,
-        g • a = a' ∧ g • b = b' ∧ g • c = c' := by
-  classical
-  intro a b c a' b' c' hab hac hbc ha'b' ha'c' hb'c'
-  let source : Fin 3 ↪ Omega :=
-    ⟨![a, b, c], by
-      intro i j hij
-      fin_cases i <;> fin_cases j <;> simp_all⟩
-  let target : Fin 3 ↪ Omega :=
-    ⟨![a', b', c'], by
-      intro i j hij
-      fin_cases i <;> fin_cases j <;> simp_all⟩
-  let orbit : G → (Fin 3 ↪ Omega) := fun g =>
-    source.trans (MulAction.toPermHom G Omega g).toEmbedding
-  have horbit_inj : Function.Injective orbit := by
-    intro g h hgh
-    have hga : g • a = h • a := by
-      have heq := congrArg (fun e : Fin 3 ↪ Omega => e 0) hgh
-      change g • a = h • a at heq
-      exact heq
-    have hgb : g • b = h • b := by
-      have heq := congrArg (fun e : Fin 3 ↪ Omega => e 1) hgh
-      change g • b = h • b at heq
-      exact heq
-    have hgc : g • c = h • c := by
-      have heq := congrArg (fun e : Fin 3 ↪ Omega => e 2) hgh
-      change g • c = h • c at heq
-      exact heq
-    have hfix_a : (h⁻¹ * g) • a = a := by
-      rw [mul_smul, hga, inv_smul_smul]
-    have hfix_b : (h⁻¹ * g) • b = b := by
-      rw [mul_smul, hgb, inv_smul_smul]
-    have hfix_c : (h⁻¹ * g) • c = c := by
-      rw [mul_smul, hgc, inv_smul_smul]
-    have hone : h⁻¹ * g = 1 := by
-      by_contra hne
-      exact hat_most_two_fixed_points (h⁻¹ * g) hne a b c hab hac hbc
-        ⟨hfix_a, hfix_b, hfix_c⟩
-    exact (inv_mul_eq_one.mp hone).symm
-  have horbit_card : Nat.card G = Nat.card (Fin 3 ↪ Omega) := by
-    calc
-      Nat.card G = (Fintype.card Omega).descFactorial 3 := hcard
-      _ = Fintype.card (Fin 3 ↪ Omega) := by
-        rw [Fintype.card_embedding_eq, Fintype.card_fin]
-      _ = Nat.card (Fin 3 ↪ Omega) := Nat.card_eq_fintype_card.symm
-  have horbit_surj : Function.Surjective orbit :=
-    ((Nat.bijective_iff_injective_and_card orbit).2
-      ⟨horbit_inj, horbit_card⟩).2
-  obtain ⟨g, hg⟩ := horbit_surj target
-  refine ⟨g, ?_, ?_⟩
-  · have h0 := congrArg (fun e : Fin 3 ↪ Omega => e 0) hg
-    have h1 := congrArg (fun e : Fin 3 ↪ Omega => e 1) hg
-    have h2 := congrArg (fun e : Fin 3 ↪ Omega => e 2) hg
-    change g • a = a' at h0
-    change g • b = b' at h1
-    change g • c = c' at h2
-    exact And.intro h0 (And.intro h1 h2)
-  · intro h hh
-    apply horbit_inj
-    rw [hg]
-    ext i
-    fin_cases i
-    · change h • a = a'
-      exact hh.1
-    · change h • b = b'
-      exact hh.2.1
-    · change h • c = c'
-      exact hh.2.2
-
 private theorem finiteField_oddCharacteristic_psl_package
     {G : Type u} [Group G] {K : Type w} [Field K] [Finite K]
     {n : ℕ}
@@ -873,21 +603,6 @@ private theorem finiteField_oddCharacteristic_psl_package
     rw [← hKcard, Nat.card_eq_fintype_card, hKpow]
   exact ⟨p, f, hp, f.pos, hn, hp.odd_of_ne_two hpne,
     K, inferInstance, inferInstance, hKcard, hmodel⟩
-
-private theorem suzukiMatrixGroup_card_formula
-    (m : ℕ) (hm : 0 < m) :
-    Nat.card (SuzukiMatrixGroup m) =
-      ((2 ^ (2 * m + 1)) ^ 2 + 1) *
-        (2 ^ (2 * m + 1)) ^ 2 *
-          (2 ^ (2 * m + 1) - 1) := by
-  let K := BinaryGaloisField (2 * m + 1)
-  let pi : K ≃+* K := iterateFrobeniusEquiv K 2 (m + 1)
-  have hpi : ∀ x : K, pi x = x ^ (2 ^ (m + 1)) := by
-    intro x
-    exact iterateFrobeniusEquiv_def K 2 (m + 1) x
-  rcases huppert_blackburn_XI_3_3 m hm pi hpi with
-    ⟨_, _, _, _, _, _, hcard, _⟩
-  exact hcard
 
 private theorem twoPower_eq_square_of_odd_order_factors
     (n d q f k : ℕ)
@@ -1599,9 +1314,9 @@ public theorem huppert_blackburn_XI_11_16_zassenhaus_classification
                       simpa using
                         (orderOf_injective eQ.toMonoidHom eQ.injective y).trans hy
                     exact
-                      (huppert_XI_2_4_quaternionGroup_eq_a_parameter_of_orderOf_eq_two
+                      (quaternion_eq_a_of_orderOf_eq_two
                         k hx').trans
-                        (huppert_XI_2_4_quaternionGroup_eq_a_parameter_of_orderOf_eq_two
+                        (quaternion_eq_a_of_orderOf_eq_two
                           k hy').symm
                   have huniqueU :
                       ∀ x y : U, orderOf x = 2 → orderOf y = 2 → x = y := by
@@ -2893,7 +2608,7 @@ public theorem huppert_blackburn_XI_11_16_zassenhaus_classification
           (MulAction.stabilizer (MulAction.stabilizer G a) b') → p = 2 := by
     intro p hp hFnoncomm hFp hDZ
     exact
-      huppert_XI_9_1_noncommutativeKernel_zGroupComplement
+      huppert_XI_9_1_noncommutativeKernel_zGroupComplement_aux
         n hdegree htwo_transitive hat_most_two_fixed_points hno_regular_normal
         a b hab F hFrob p hp hFnoncomm hFp hDZ
   have hFcomm_of_even_twoPointStabilizerCard :
@@ -3038,7 +2753,7 @@ public theorem huppert_blackburn_XI_11_16_zassenhaus_classification
       calc
         (n + 1) * n * d = Nat.card G := horder.symm
         _ = Nat.card (SuzukiMatrixGroup m) := hmodelCard
-        _ = _ := suzukiMatrixGroup_card_formula m hm
+        _ = _ := lemma114_suzukiMatrixGroup_card_formula m hm
     have hnPower : n = 2 ^ f := by simpa [hp2] using hn
     have hnSuzuki : n = (2 ^ (2 * m + 1)) ^ 2 :=
       twoPower_eq_square_of_odd_order_factors

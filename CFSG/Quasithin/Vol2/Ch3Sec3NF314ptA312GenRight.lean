@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3NF314ptA312GenLeft
 public import CFSG.Quasithin.Vol2.Ch3Sec3NF314ptA312GenSL2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_8
 
 public section
 
@@ -122,11 +125,6 @@ theorem dvd_eleven_or_23 {q : ℕ} (hq : q.Prime) (hq11 : 11 ≤ q) {a b c d : �
   · exact Or.inl (dvd_eleven_of_smooth hq hq11 h1)
   · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp h1)
 
-theorem not_three_dvd_two_pow (j : ℕ) : ¬ 3 ∣ 2 ^ j := by
-  intro h
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-  norm_num at this
-
 theorem N_dvd_of_quot {Q : Type} [Group Q] [Finite Q] {B : Subgroup Q} {N j c : ℕ}
     {V : Subgroup ↥B} [V.Normal]
     (hS : IsSimpleGroup (↥B ⧸ CFSG.pCore 2 ↥B)) (hcQ : Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) = N)
@@ -174,7 +172,7 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
   have hS : IsSimpleGroup (↥B ⧸ CFSG.pCore 2 ↥B) := isSimpleGroup_of_isPSL hB
   have hcQ : Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) = q * (q ^ 2 - 1) / 2 := card_psl2_odd hB hq2
   have hN8 : q * (q ^ 2 - 1) / 2 % 8 = 4 := mod_eight_L2 hq8
-  have hN660 : 660 ≤ q * (q ^ 2 - 1) / 2 := le_card_L2_eleven hq11
+  have hN660 : 660 ≤ q * (q ^ 2 - 1) / 2 := psl2_ge hq11
   have hN3 : 3 ∣ q * (q ^ 2 - 1) / 2 := three_dvd_card_L2 hq2
   have hqN : q ∣ q * (q ^ 2 - 1) / 2 := by
     have h2 : 2 ∣ q * (q ^ 2 - 1) := by
@@ -190,7 +188,7 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
     exact even_iff_two_dvd.mpr (by omega)
   obtain ⟨j, hj⟩ := pCore_card_two_pow B
   have hcB : Nat.card ↥B = q * (q ^ 2 - 1) / 2 * 2 ^ j := by
-    rw [card_eq_quot_mul B, hcQ, hj]
+    rw [SBc17.card_eq_quot_mul_pCore B, hcQ, hj]
   have hBge : 660 ≤ Nat.card ↥B := by
     rw [hcB]
     have h2j : 1 ≤ 2 ^ j := Nat.one_le_pow j 2 (by norm_num)
@@ -209,7 +207,7 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
     ·
       obtain ⟨⟨n, hn⟩, -, -⟩ := h2
       have hc : Nat.card (↥B ⧸ CFSG.pCore 2 ↥B) = 2 ^ n * ((2 ^ n) ^ 2 - 1) :=
-        card_of_isPSL_two_two hn
+        Ch837.card_of_isPSL_two_two hn
       exact (two_pow_card_ne_of_mod_eight (two_le_of_isPSL_two_two hn) hN8 hN660
         (hc.symm.trans hcQ)).elim
     ·
@@ -231,16 +229,16 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
     ·
       obtain ⟨h6a, -⟩ := h6
       rcases h6a with h | h
-      · have := card_alt5 h
+      · have := L32A.C.card_of_isAlt_five h
         omega
       · have := card_psl32 h
         omega
     ·
       rcases h7 with ⟨h7a, -⟩ | ⟨h7a, -⟩
-      · have := card_alt6 h7a
+      · have := SBc11.card_of_isAlt_six h7a
         omega
-      · have hc := card_hat h7a
-        rw [card_alternatingGroup_six] at hc
+      · have hc := A5.card_eq_three_mul_of_isHat h7a
+        rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hc
         have h1080 : q * (q ^ 2 - 1) / 2 * 2 ^ j = 1080 := by rw [← hcB, hc]
         obtain ⟨-, hNeq⟩ := pow2_eq_of_small hN660 h1080 (by norm_num)
         omega
@@ -257,11 +255,11 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
               rw [h, Subgroup.index_top]
             omega
         have hcB' : Nat.card ↥B = q * (q ^ 2 - 1) / 2 := by
-          rw [card_eq_quot_mul B, hcQ, hpc, mul_one]
+          rw [SBc17.card_eq_quot_mul_pCore B, hcQ, hpc, mul_one]
         have hBc : Nat.card ↥B = p * (p ^ 2 - 1) / 2 := card_psl2_odd hpB hpodd
         have hm := mul_sq_sub_one_eq_two_mul hpodd (hBc.symm.trans hcB')
         have hm2 := mul_sq_sub_one_eq_two_mul hq2 (rfl : q * (q ^ 2 - 1) / 2 = q * (q ^ 2 - 1) / 2)
-        have hpq : p = q := eq_of_mul_sq_sub_one_eq (by have := hp.two_le; omega)
+        have hpq : p = q := ggPhanNSAPairAux_card_fun_eq (by have := hp.two_le; omega)
           (by have := hq.two_le; omega) (by omega)
         have hJc : Nat.card ↥J = q ^ 2 * ((q ^ 2) ^ 2 - 1) / 2 := by
           rw [← hpq]
@@ -271,7 +269,7 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
         rw [hJc]
         intro h64
         omega
-      · have := card_alt5 h8a
+      · have := L32A.C.card_of_isAlt_five h8a
         omega
     ·
       rcases h9 with ⟨s, p, hp, hp3, hpB, hJ⟩ | ⟨h9a, -⟩ | ⟨h9a, -⟩
@@ -282,10 +280,10 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
         rcases hJ with hJ | hJ
         · exact not64_pslEps3 hq8 s hJ
         · exact not64_slEps3 hq hq8 s hJ
-      · have := card_alt6 h9a
+      · have := SBc11.card_of_isAlt_six h9a
         omega
-      · have hc := card_hat h9a
-        rw [card_alternatingGroup_six] at hc
+      · have hc := A5.card_eq_three_mul_of_isHat h9a
+        rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hc
         have h1080 : q * (q ^ 2 - 1) / 2 * 2 ^ j = 1080 := by rw [← hcB, hc]
         obtain ⟨-, hNeq⟩ := pow2_eq_of_small hN660 h1080 (by norm_num)
         omega
@@ -303,24 +301,24 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
       nlinarith
     ·
       obtain ⟨h11a, -⟩ := h11
-      have := card_alt6 h11a
+      have := SBc11.card_of_isAlt_six h11a
       omega
     ·
       rcases h12 with ⟨h12a, -⟩ | ⟨h12a, -⟩
       · rcases h12a with h | h
         · obtain ⟨V, hVn, -, hPY, -⟩ := isExt_card_eq h
-          exact (B2_dich_false hS hN8 hN660 hj hcQ (card_alt5 hPY) (by norm_num) (by norm_num)
+          exact (B2_dich_false hS hN8 hN660 hj hcQ (L32A.C.card_of_isAlt_five hPY) (by norm_num) (by norm_num)
             (by norm_num) (by norm_num)).elim
         · obtain ⟨V, hVn, -, hPY, -⟩ := isExt_card_eq h
-          exact (B2_dich_false hS hN8 hN660 hj hcQ (card_alt6 hPY) (by norm_num) (by norm_num)
+          exact (B2_dich_false hS hN8 hN660 hj hcQ (SBc11.card_of_isAlt_six hPY) (by norm_num) (by norm_num)
             (by norm_num) (by norm_num)).elim
       · rcases h12a with h | h
         · obtain ⟨V, hVn, -, hPY, -⟩ := isExt_card_eq h
-          exact (B2_dich_false hS hN8 hN660 hj hcQ (card_alt5 hPY) (by norm_num) (by norm_num)
+          exact (B2_dich_false hS hN8 hN660 hj hcQ (L32A.C.card_of_isAlt_five hPY) (by norm_num) (by norm_num)
             (by norm_num) (by norm_num)).elim
         · obtain ⟨V, hVn, -, hPY, -⟩ := isExt_card_eq h
-          have hc := card_hat hPY
-          rw [card_alternatingGroup_six] at hc
+          have hc := A5.card_eq_three_mul_of_isHat hPY
+          rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hc
           exact (B2_dich_false hS hN8 hN660 hj hcQ hc (by norm_num) (by norm_num)
             (by norm_num) (by norm_num)).elim
     ·
@@ -357,10 +355,10 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
         exact (B2_dich_false hS hN8 hN660 hj hcQ (card_psl32 hPY) (by norm_num) (by norm_num)
           (by norm_num) (by norm_num)).elim
       · obtain ⟨V, hVn, -, hPY, -⟩ := isExt_card_eq h
-        exact (B2_dich_false hS hN8 hN660 hj hcQ (card_alt6 hPY) (by norm_num) (by norm_num)
+        exact (B2_dich_false hS hN8 hN660 hj hcQ (SBc11.card_of_isAlt_six hPY) (by norm_num) (by norm_num)
           (by norm_num) (by norm_num)).elim
       · obtain ⟨V, hVn, -, hPY, -⟩ := isExt_card_eq h
-        exact (B2_dich_false hS hN8 hN660 hj hcQ (card_alt5 hPY) (by norm_num) (by norm_num)
+        exact (B2_dich_false hS hN8 hN660 hj hcQ (L32A.C.card_of_isAlt_five hPY) (by norm_num) (by norm_num)
           (by norm_num) (by norm_num)).elim
     ·
       obtain ⟨h14a, -⟩ := h14
@@ -378,25 +376,25 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
         exact (B2_dich_false hS hN8 hN660 hj hcQ (card_psl32 hPY) (by norm_num) (by norm_num)
           (by norm_num) (by norm_num)).elim
       · obtain ⟨V, hVn, -, hPY, -⟩ := isExt_card_eq h
-        have hc := card_hat hPY
-        rw [card_alternatingGroup_six] at hc
+        have hc := A5.card_eq_three_mul_of_isHat hPY
+        rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hc
         exact (B2_dich_false hS hN8 hN660 hj hcQ hc (by norm_num) (by norm_num)
           (by norm_num) (by norm_num)).elim
     ·
       obtain ⟨h15a, -⟩ := h15
-      have := card_alt5 h15a
+      have := L32A.C.card_of_isAlt_five h15a
       omega
     ·
       obtain ⟨h16a, -⟩ := h16
       obtain ⟨V, hVn, -, hPY, -⟩ := isExt_card_eq h16a
-      exact (B2_dich_false hS hN8 hN660 hj hcQ (card_alt5 hPY) (by norm_num) (by norm_num)
+      exact (B2_dich_false hS hN8 hN660 hj hcQ (L32A.C.card_of_isAlt_five hPY) (by norm_num) (by norm_num)
         (by norm_num) (by norm_num)).elim
     ·
       obtain ⟨-, h17b⟩ := h17
       rcases h17b with h | h | h | h | h | h
       ·
         obtain ⟨V, hVn, -, hPY, hcard⟩ := isExt_card_eq h
-        have hY := card_hat hPY
+        have hY := A5.card_eq_three_mul_of_isHat hPY
         have hMc : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .M22) = 443520 :=
           CFSG.Sporadic.Mathieu.card_M22
         rw [hMc] at hY
@@ -415,7 +413,7 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
         omega
       ·
         obtain ⟨V, hVn, -, hPY, hcard⟩ := isExt_card_eq h
-        have hY := card_isSporadic_M24 hPY
+        have hY := Vol2.Ch10.A312C.card_m24 hPY
         have hNc := N_dvd_of_quot hS hcQ hj hY (by norm_num)
         have hqc : q ∣ 2 ^ 10 * 3 ^ 3 * 5 ^ 1 * 7 ^ 1 * 11 * 23 := by
           have e : (244823040 : ℕ) = 2 ^ 10 * 3 ^ 3 * 5 ^ 1 * 7 ^ 1 * 11 * 23 := by norm_num
@@ -431,12 +429,12 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
           omega
         · omega
       ·
-        have hc := card_alt5 h
+        have hc := L32A.C.card_of_isAlt_five h
         rw [hcQ] at hc
         omega
       ·
-        have hc := card_hat h
-        rw [card_alternatingGroup_six, hcQ] at hc
+        have hc := A5.card_eq_three_mul_of_isHat h
+        rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hcQ] at hc
         omega
       ·
         have hc := card_psl42 h
@@ -450,7 +448,7 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
       obtain ⟨h18a, -⟩ := h18
       rcases h18a with h | h
       · obtain ⟨V, hVn, -, hPY, -⟩ := isExt_card_eq h
-        exact (B2_dich_false hS hN8 hN660 hj hcQ (card_alt5 hPY) (by norm_num) (by norm_num)
+        exact (B2_dich_false hS hN8 hN660 hj hcQ (L32A.C.card_of_isAlt_five hPY) (by norm_num) (by norm_num)
           (by norm_num) (by norm_num)).elim
       · obtain ⟨V, hVn, -, hPY, -⟩ := isExt_card_eq h
         exact (B2_dich_false hS hN8 hN660 hj hcQ (card_psl32 hPY) (by norm_num) (by norm_num)
@@ -462,14 +460,14 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
         exact (B2_dich_false hS hN8 hN660 hj hcQ (card_psl32 hPY) (by norm_num) (by norm_num)
           (by norm_num) (by norm_num)).elim
       · obtain ⟨V, hVn, -, hPY, -⟩ := isExt_card_eq h
-        have hc := card_hat hPY
-        rw [card_alternatingGroup_six] at hc
+        have hc := A5.card_eq_three_mul_of_isHat hPY
+        rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hc
         exact (B2_dich_false hS hN8 hN660 hj hcQ hc (by norm_num) (by norm_num)
           (by norm_num) (by norm_num)).elim
     ·
       obtain ⟨h20a, -⟩ := h20
       rcases h20a with h | h
-      · have hc := card_alt5 h
+      · have hc := L32A.C.card_of_isAlt_five h
         rw [hcQ] at hc
         omega
       · have hc := card_psl32 h
@@ -483,7 +481,7 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
     rcases h with ⟨-, hJ, p, hp, hp2, hSL⟩ | ⟨-, -, N, hNn, hNeq, hSL5⟩
     ·
       have hc := card_quot_oddCore_eq_of_sup hBJ hS hEven hJ.le
-      have hsl := card_sl2 hp hSL
+      have hsl := A313.IsSL2.card_eq hp hSL
       obtain ⟨eB⟩ := equiv_quot_oddCore_of_sup hBJ hS hEven hJ.le
       obtain ⟨eJ⟩ := hSL
       have : Fact p.Prime := ⟨hp⟩
@@ -498,8 +496,8 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
       have hO2 : Nat.card (CFSG.pCore 2 ↥B) = 2 :=
         sl2_O2_card p hp2 hp4 (eB.trans eJ) hS (by omega)
       have hJx : Nat.card ↥J = q * (q ^ 2 - 1) / 2 * 2 * Nat.card (CFSG.oddCore ↥J) := by
-        rw [card_eq_quot_mul_oddCore ↥J, hc, card_eq_quot_mul B, hcQ, hO2]
-      exact not64_of_two_N (oddCore_odd ↥J) hN8 hJx
+        rw [card_eq_quot_mul_oddCore ↥J, hc, SBc17.card_eq_quot_mul_pCore B, hcQ, hO2]
+      exact not64_of_two_N (OddStandard.SmallF3.Omega.ff_odd_card_oddCore ↥J) hN8 hJx
     ·
       subst hNeq
       obtain ⟨γ, hγdef⟩ : ∃ γ : ↥B →* ↥(B ⊔ OL) ⧸ OL.subgroupOf (B ⊔ OL),
@@ -512,7 +510,7 @@ theorem gen_right_card {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} {q : �
             (fun o ho hol => ⟨⟨o, hol⟩, Subgroup.mem_subgroupOf.mpr ho, rfl⟩))
       have h120 : Nat.card (↥B ⧸ γ.ker) = 120 := by
         have h2 := Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective γ hγ).toEquiv
-        rw [h2, card_sl2 (by norm_num : Nat.Prime 5) hSL5]; norm_num
+        rw [h2, A313.IsSL2.card_eq (by norm_num : Nat.Prime 5) hSL5]; norm_num
       exact (B2_dich_false hS hN8 hN660 hj hcQ h120 (by norm_num) (by norm_num)
         (by norm_num) (by norm_num)).elim
 

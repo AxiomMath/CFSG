@@ -8,6 +8,10 @@ public import CFSG.GroupTheory.FittingCentralizerCoprime
 public import CFSG.GroupTheory.CharacteristicExponentClassTwo
 public import CFSG.GroupTheory.CentralExtensionPGroup
 public import CFSG.GroupTheory.OddPGroupNoncyclicChar
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Adapters.LieModelOrders_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -43,7 +47,7 @@ theorem dvd_card_bar2_of_isSz_sub_one {L : Subgroup G} {p n : ℕ} (h : IsSz (Ba
         (CFSG.ShultStronglyClosedTI.SuzukiModel.suzukiGroupEquivSuzukiMatrixGroup
           hKcard').toEquiv]
   have hdvd' : p ∣ 2 ^ (2 * a + 1) - 1 := by rwa [hf] at hdvd
-  rw [hcard, CFSG.SectionRank.card_suzukiMatrixGroup a ha]
+  rw [hcard, BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula a ha]
   exact dvd_mul_of_dvd_right hdvd' _
 
 theorem conjSetOf_eq_of_isStronglyPEmbedded {D : Data G} {p : ℕ}
@@ -74,7 +78,7 @@ theorem opp_pCoreOf_two_eq_bot {M : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : 
   obtain ⟨s, hs, hsord⟩ :=
     s13_exists_orderOf_of_pElementSubgroup_ne_bot hp (by simpa [Opp] using hne)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hsH : s ∈ CFSG.Open.pCoreOf 2 M := (s13_Bar13_opp_le p (CFSG.Open.pCoreOf 2 M)) hs
+  have hsH : s ∈ CFSG.Open.pCoreOf 2 M := (F09.opp_le_self p (CFSG.Open.pCoreOf 2 M)) hs
   obtain ⟨m, hm⟩ := IsPGroup.iff_orderOf.mp
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M) ⟨s, hsH⟩
   have h2 : orderOf s = 2 ^ m := (Subgroup.orderOf_coe _).trans hm
@@ -117,13 +121,13 @@ theorem layer_eq_bot_of_three_not_mem {D : Data G} {V₀ V : Subgroup G} {p : �
       rw [s13_Layer13_layer_eq_iSup]
       exact iSup₂_eq_bot.mpr fun J hJ => h J (s13_Layer13_mem_comps.mp hJ))
   obtain ⟨J, hJ, hJne⟩ := hex
-  obtain ⟨L, hL, rfl⟩ := s13_exists_calC_of_component D.M hJ
+  obtain ⟨L, hL, rfl⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJ
   have hLbar3 : 3 ∣ Nat.card (Bar2 L) := by
     have hnormal : (barImage D.M L).Normal := s13_barImage_normal (hp.2 L hL).1
     rcases (hp.2 L hL).2 with hthin | ⟨n, hU⟩ | hL3
     · obtain ⟨-, hlist⟩ := s13_list_bar hThin D hL hthin
       rcases hlist with ⟨a, hL2⟩ | ⟨q, hq, hq2, hL2odd⟩ | ⟨a, hSz⟩ | hJ1
-      · exact three_dvd_card_of_isL2Even hL2
+      · exact UC22.three_dvd_card_of_isL2 hL2
       · exact CFSG.LocalAnalysis.UniquenessCase.UC22.three_dvd_card_of_isL2Odd
           (by have := s13_five_le_of_isL2Odd hL2odd; omega) hL2odd
       ·
@@ -149,7 +153,7 @@ theorem layer_eq_bot_of_three_not_mem {D : Data G} {V₀ V : Subgroup G} {p : �
           intro h5
           obtain ⟨m, hm⟩ := hodd
           rw [hm] at hrdvd
-          exact (CFSG.SignalizerFunctorTheorem.McBride.SzModel.not_five_dvd_two_pow_sub_one m)
+          exact (CFSG.not_five_dvd_two_pow_sub_one m)
             (h5 ▸ hrdvd)
         have hrdvdBar : r ∣ Nat.card (Bar2 L) := dvd_card_bar2_of_isSz_sub_one hSz hrdvd
         obtain ⟨X, hXL, hXcard⟩ := s13_exists_subgroup_of_dvd_card_bar hr hrdvdBar
@@ -426,7 +430,7 @@ theorem commutator_bar_pow_mem_centralizer_pCore (D : Data G) {V₀ V : Subgroup
     simpa using congrArg Subtype.val hn
   have hker : x ^ q ^ n ∈ φ.ker := by
     rw [MonoidHom.mem_ker, map_pow, hn']
-  rwa [CFSG.AGLEmbedding.ker_conjNormal_eq_centralizer Qq] at hker
+  rwa [ker_conjNormal Qq] at hker
 
 theorem mem_centralizer_pCore_of_pElement (D : Data G) {V₀ V : Subgroup G}
     (hV : Hyp125 D V₀ V) (h22 : R17_2_2At D V₀ V hV) (h23 : R17_2_3At D V₀ V hV)
@@ -453,7 +457,7 @@ theorem mem_centralizer_layer_of_pElement (D : Data G) {V₀ V : Subgroup G} {p 
   have hshape := shape_of_hyp1754 D hp h33
   have hns : s13_NormalSimple (Bar2 D.M) := by
     intro J hJ
-    obtain ⟨L, hL, rfl⟩ := s13_exists_calC_of_component D.M hJ
+    obtain ⟨L, hL, rfl⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJ
     exact ⟨s13_barImage_normal (hp.2 L hL).1,
       isSimple_barImage_of_shape hL hThin (hshape L hL)⟩
   have hzle : Subgroup.zpowers y ≤
@@ -468,7 +472,7 @@ theorem mem_centralizer_layer_of_pElement (D : Data G) {V₀ V : Subgroup G} {p 
         rw [s13_pElementSubgroup_layer_eq hns hpp.1]
         exact le_iSup₂_of_le J (s13_mem_compsP.mpr ⟨hJc, hpJ⟩) le_rfl
       exact Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hJle) hyC
-    · obtain ⟨L, hL, rfl⟩ := s13_exists_calC_of_component D.M hJc
+    · obtain ⟨L, hL, rfl⟩ := UC22.uc22p21c_exists_calC_of_component D.M hJc
       have hL3inner : IsL3 (Bar2 L) 2 → p ≠ 3 := fun hL3 hp3 => by
         apply hpJ
         obtain ⟨e⟩ := s13_bar_equiv hL
@@ -531,7 +535,7 @@ theorem barImage_Sp_le_pCore (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D V
     rw [sp_eq_f13Sp]
     exact s13_barImage_normal (s13_Sp_normal D.M p)
   rw [hY] at hYn ⊢
-  exact CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hYn hYp
+  exact Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hYn hYp
 
 theorem pRank_Sp_le (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D V₀ V)
     {p : ℕ} (hp : Hyp1754 D p) (hThin : ThinList13)

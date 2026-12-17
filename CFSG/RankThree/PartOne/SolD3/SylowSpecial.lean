@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.RankThree.PartOne.SolD3
 @[expose] def SylowSpecial (G : Type*) [Group G] : Prop :=
   ∀ Q : Sylow 2 G, Subgroup.center ↥(Q : Subgroup G) ≤ commutator ↥(Q : Subgroup G)
 
-theorem map_commutator_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (commutator A).map e.toMonoidHom = commutator B := by
-  rw [commutator, commutator, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective _ e.surjective]
-
 theorem center_le_commutator_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
     (h : Subgroup.center A ≤ commutator A) : Subgroup.center B ≤ commutator B := by
   intro z hz
@@ -21,7 +17,7 @@ theorem center_le_commutator_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : 
     rw [← Subgroup.map_center_eq e.symm]
     exact Subgroup.mem_map_of_mem e.symm.toMonoidHom hz
   have h2 : e (e.symm z) ∈ (commutator A).map e.toMonoidHom := ⟨e.symm z, h h1, rfl⟩
-  rw [map_commutator_mulEquiv] at h2
+  rw [sk_map_commutator] at h2
   simpa using h2
 
 theorem SylowSpecial.map_mulEquiv {G H : Type*} [Group G] [Group H] [Finite G] [Finite H]

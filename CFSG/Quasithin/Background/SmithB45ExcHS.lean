@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB45ExcHSSyl
 public import CFSG.Quasithin.Background.SmithB45ExcHSDisp
 public import CFSG.Quasithin.Background.SmithB45ExcHSRuDisp
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -52,7 +53,7 @@ theorem card_hsS_eq : Nat.card hsS = 2 ^ (Nat.card hsR).factorization 2 := by
   rw [hs_involution_centralizers.2.1, hs_normalizing_model.2.2.2.2.2.2.2.2.1,
     show (88704000 : ℕ) = 2 ^ 10 * 86625 by norm_num,
     Nat.factorization_mul (pow_ne_zero _ (by norm_num)) (by norm_num),
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.add_apply,
+    Nat.Prime.factorization_pow Nat.prime_two, add_apply,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 86625)]
   simp
 

@@ -46,14 +46,6 @@ private theorem vecElt_const {G : Type} [Group G] {z : Fin 3 → G}
   have h012 : Commute (z 0 * z 1) (z 2) := Commute.mul_left (hc 0 2) (hc 1 2)
   rw [h012.mul_pow, h01.mul_pow]
 
-private theorem commute_conj_of_commute {G : Type} [Group G] {s b x : G}
-    (h : b * (s * x * s⁻¹) = (s * x * s⁻¹) * b) :
-    (s⁻¹ * b * s) * x = x * (s⁻¹ * b * s) := by
-  calc (s⁻¹ * b * s) * x
-      = s⁻¹ * (b * (s * x * s⁻¹)) * s := by group
-    _ = s⁻¹ * ((s * x * s⁻¹) * b) * s := by rw [h]
-    _ = x * (s⁻¹ * b * s) := by group
-
 private theorem exists_pow_of_mem_center {G : Type} [Group G] [Finite G] {n : ℕ} {b : G}
     {L : Subgroup G} {z : Fin 3 → ↥L} (h : Counterexample G n b L z) {B₂ A : Subgroup G}
     {τ c : G} (hB₂ : B2Package b z B₂) (hA : AStar b z B₂ A) (hτc : TauC z τ c)
@@ -273,7 +265,7 @@ theorem exists_conj_z0 {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Su
           _ = GGFF.zs z 0 ^ m := by group).symm
   have hsup_isP : IsPGroup 3 ((P : Subgroup G) ⊔ Subgroup.zpowers (GGFF.zs z 0) : Subgroup G) :=
     IsPGroup.to_sup_of_normal_right' P.isPGroup
-      (CFSG.Open.isElemAbelian_zpowers (p := 3) (x := GGFF.zs z 0)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 3) (x := GGFF.zs z 0)
         (h.settingCore.zs_pow 0)).isPGroup hPn
   have hsup_eq : ((P : Subgroup G) ⊔ Subgroup.zpowers (GGFF.zs z 0) : Subgroup G) = P :=
     P.maximal_isPGroup.eq_of_ge hsup_isP le_sup_left
@@ -299,7 +291,7 @@ theorem exists_conj_z0 {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Su
       rw [MulAut.conj_apply] at hyconj
       rw [← hyconj]
       group
-    simpa [hy_eq] using (commute_conj_of_commute hcomm).symm
+    simpa [hy_eq] using (RankThree.PartTwo.Sec21.FF81.S36.commute_conj_inv hcomm).symm
   obtain ⟨k, hye⟩ := exists_pow_of_mem_center h hB₂ hA hτc hS hyS hyZ
   have heB2 : (GGFF.zs z 0 * GGFF.zs z 1 * GGFF.zs z 2) ∈ B₂ := by
     refine hB₂.B₁_le ?_

@@ -234,3 +234,20 @@ theorem tightIndepLeaf_of_thmD2 (hD : TC.Thin.TightThmD2) (hB : TightCaseBLeaf n
 end Cit3
 
 end CFSG.ClassicalInvolution.Q3
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Sec13
+open CFSG
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.Q3.TC.Thin
+variable {G : Type} [Group G] [Finite G] {P : Set (Subgroup G)}
+
+omit [Finite G] in
+public theorem conj_mem_pSpan {g : G} (hg : ∀ L ∈ P, conjSub g L ∈ P) {y : G}
+    (hy : y ∈ pSpan P) : g * y * g⁻¹ ∈ pSpan P :=
+  (pSpan_le (H := (pSpan P).comap (MulAut.conj g).toMonoidHom) fun L hL _ hl =>
+    le_pSpan (hg L hL) (conj_mem_conjSub hl)) hy
+
+end CFSG.ClassicalInvolution.Q3.Sec13

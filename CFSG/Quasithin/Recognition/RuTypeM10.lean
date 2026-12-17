@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_16FactsA6Model
 public import CFSG.LieType.SteinbergBRAutGL32
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -57,8 +59,6 @@ theorem pglInv_not_mem_psl29 : pglInv ∉ A6Models.psl29 := by
   have : A6Facts.Core.pslLit.contains (A6Facts.code pglInv) = false := by decide +kernel
   simpa [List.contains_eq_any_beq] using this
 
-theorem tFrob_sq : A6Models.tFrob * A6Models.tFrob = 1 := by decide +kernel
-
 omit [Finite X] in
 theorem nonempty_mulEquiv_m10 (hN2 : N.index = 2) (hinv : ∀ x : X, x ^ 2 = 1 → x ∈ N)
     (e : N ≃* alternatingGroup (Fin 6)) : Nonempty (X ≃* A6Models.m10) := by
@@ -104,7 +104,7 @@ theorem nonempty_mulEquiv_m10 (hN2 : N.index = 2) (hinv : ∀ x : X, x ^ 2 = 1 �
   have hcardB : Nat.card Bm = 720 := by
     rw [Subgroup.card_map_of_injective Subtype.val_injective,
       ← Nat.card_congr (MonoidHom.ofInjective hι).toEquiv, card_eq_two_mul N hN2,
-      Nat.card_congr e.toEquiv, Unc25K1.A6Model.card_alt6]
+      Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have hBinv : ∀ σ ∈ Bm, σ * σ = 1 → σ ∈ A6Models.psl29 := by
     rintro σ ⟨y, ⟨x, rfl⟩, rfl⟩ hσ
     have hx2 : x ^ 2 = 1 := by
@@ -135,7 +135,7 @@ theorem nonempty_mulEquiv_m10 (hN2 : N.index = 2) (hinv : ∀ x : X, x ^ 2 = 1 �
         have e1 : A6Models.tFrob = (x * A6Models.tFrob⁻¹)⁻¹ * x := by group
         rw [e1]
         exact mul_mem (inv_mem (hpsl hxr)) hxB
-      exact A6Facts.tFrob_not_mem_psl (hBinv _ hF tFrob_sq)
+      exact A6Facts.tFrob_not_mem_psl (hBinv _ hF CFSG.QuasithinUnique.A6Facts.tFrob_mul_self)
   rcases Unc25K1.A6Model.classify Bm hBA hpsl hnot with h | h | h
   · exact absurd (hBinv _ (h ▸ pglInv_mem) pglInv_sq) pglInv_not_mem_psl29
   · exact ⟨((MonoidHom.ofInjective hι).trans
@@ -167,7 +167,7 @@ theorem false_of_psl32 (hN2 : N.index = 2) (hinv : ∀ x : X, x ^ 2 = 1 → x �
       rw [← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (hc m m.2).symm
-    rw [Setup.Family.center_GL32, Subgroup.mem_bot, map_eq_one_iff _ f.injective] at hcen
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32, Subgroup.mem_bot, map_eq_one_iff _ f.injective] at hcen
     exact congrArg Subtype.val hcen
   let ι : X →* MulAut Setup.Family.GL32 := (MulAut.congr f).toMonoidHom.comp MulAut.conjNormal
   have hι : Function.Injective ι :=
@@ -179,7 +179,7 @@ theorem false_of_psl32 (hN2 : N.index = 2) (hinv : ∀ x : X, x ^ 2 = 1 → x �
     exact this.2
   have hbij : Function.Bijective ι := hι.bijective_of_nat_card_le (by
     rw [CFSG.LieType.SteinbergBR.AutGL32.card_mulAut_GL32, card_eq_two_mul N hN2,
-      Nat.card_congr f.toEquiv, CFSG.LieType.SteinbergBR.AutGL32.card_GL32])
+      Nat.card_congr f.toEquiv, LocalAnalysis.RankThreeTheoremC.L32Insp.card_GL])
   obtain ⟨x, hx⟩ := hbij.2 CFSG.LieType.SteinbergBR.AutGL32.tau
   have hx2 : x ^ 2 = 1 := by
     apply hι

@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23Loc
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qm
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen5
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23NeCtx
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.TwelveEleven
 
 public section
 

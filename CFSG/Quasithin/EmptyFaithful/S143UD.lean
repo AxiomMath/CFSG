@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S143IE
 public import CFSG.Quasithin.EmptyFaithful.S143NM
 public import CFSG.Quasithin.EmptyFaithful.S143QA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Quasithin.Vol2.Ch12Sec8Basic
 
 public section
 
@@ -92,8 +97,6 @@ theorem gam_stab_le : ∀ m : Vec, detQ m = 1 →
 theorem gam_stab_ex : ∀ m : Vec, detQ m = 1 →
     ∃ γ : Gam, γ ≠ 1 ∧ γ ^ 3 = 1 ∧ act γ m = m := by decide +kernel
 
-theorem zmod_two_ne_zero : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by decide
-
 include c in
 theorem Counter.card_centralizer_oTwoUpper {z u₀ : G} (hzZ : z ∈ quasithinOmegaOneCenter T) (hz1 : z ≠ 1)
     (hu₀ : u₀ ∈ uOfL22 T M) (hu₀z : u₀ * u₀ = z) :
@@ -136,7 +139,7 @@ theorem Counter.card_centralizer_oTwoUpper {z u₀ : G} (hzZ : z ∈ quasithinOm
   rw [hkercard] at hmul
   set m₀ : Vec := cm (tclsE c.hUN hu₀) with hm₀
   have hdet1 : detQ m₀ = 1 := by
-    apply zmod_two_ne_zero
+    apply zmod2_eq_one
     intro h0
     have := (hdet u₀ hu₀).mp h0
     rw [hu₀z] at this
@@ -259,7 +262,7 @@ theorem Counter.card_centralizer_oTwoUpper {z u₀ : G} (hzZ : z ∈ quasithinOm
       rw [e, map_pow, hn', ← map_pow, hγ₀3, map_one]
     exact inf_qOf_le_uOfL22 c ⟨(oTwoUpper (mcOf T)).pow_mem (hCN hn'C) 3,
       c.mem_qOf_of_actK_eq_one hq⟩
-  have hU2 : IsPGroup 2 ↥(uOfL22 T M) := c.h1281.sylow.1.to_le (uOfL22_le_T_of_hyp c.h1281)
+  have hU2 : IsPGroup 2 ↥(uOfL22 T M) := c.h1281.sylow.1.to_le (Hyp1281Two.uOfL22_le_T c.h1281)
   obtain ⟨j, hj⟩ := hU2 ⟨n' ^ 3, hn'3⟩
   have hj' : (n' ^ 3) ^ 2 ^ j = 1 := congrArg Subtype.val hj
   have hω3 : (n' ^ 2 ^ j) ^ 3 = 1 := by
@@ -378,7 +381,7 @@ theorem oTwoUpper_le_centralizer_d : oTwoUpper (mcOf T) ≤ Subgroup.centralizer
   have hQ : w * d * w⁻¹ ∈ qOf T :=
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 _ hwH) d).mp hd.1
   have hC : w * d * w⁻¹ ∈ Subgroup.centralizer (uOfL22 T M : Set G) :=
-    centralizer_conj_mem (c.hHU hwH) hd.2
+    conj_mem_centralizer_of_mem_normalizer (c.hHU hwH) hd.2
   have hmem : w * d * w⁻¹ ∈ Subgroup.zpowers d := hD ▸ ⟨hQ, hC⟩
   have h := conj_fix_of_odd hd4 hw.2 hmem
   rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy]

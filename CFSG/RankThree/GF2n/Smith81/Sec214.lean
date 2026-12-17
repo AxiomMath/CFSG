@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Smith81.Sec2Defs
 public import CFSG.RankThree.GF2n.Tim81.FStarSimple
 public import CFSG.RankThree.GF2n.Smith81.Bridge
 public import CFSG.RankThree.GF2n.Smith81.TiFusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -155,7 +157,7 @@ theorem smith_2_14 (H : StrothHyp M Q Z) {z : G} (hz : z ∈ Z) (hz1 : z ≠ 1)
     IsConj.trans hwc (isConj_iff.mpr ⟨g⁻¹, by simp⟩)
   have h4' : orderOf (g⁻¹ * x * g * (g⁻¹ * w * g)) = 4 := by
     have e : g⁻¹ * x * g * (g⁻¹ * w * g) = g⁻¹ * (x * w) * g⁻¹⁻¹ := by group
-    rw [e, CFSG.Timmesfeld.CorB.orderOf_conj, hxw4]
+    rw [e, Monster.GMS.orderOf_conj_aux, hxw4]
   have hsq := h213.2.2 _ ⟨hxc', hxM⟩ _ ⟨hwc', hwM⟩ h4'
   have haxw : IsConj z ((x * w) ^ 2) := by
     have e : (x * w) ^ 2 = g * ((g⁻¹ * x * g * (g⁻¹ * w * g)) ^ 2) * g⁻¹ := by
@@ -192,7 +194,7 @@ theorem smith_2_14 (H : StrothHyp M Q Z) {z : G} (hz : z ∈ Z) (hz1 : z ≠ 1)
   have hyy'' := mul_self_eq_one_of_isConj_Z H hz hy''c
   have hord : orderOf (x'' * y'') = orderOf (x * y) := by
     have e : x'' * y'' = c⁻¹ * (x * y) * c⁻¹⁻¹ := by rw [hx'', hy'']; group
-    rw [e, CFSG.Timmesfeld.CorB.orderOf_conj]
+    rw [e, Monster.GMS.orderOf_conj_aux]
   have hm4 : orderOf (x * y) = 4 := by
     have h := h213.2.1 x'' ⟨hx''c, hx''M⟩ y'' ⟨hy''c, hy''M⟩
     rw [hord] at h

@@ -28,7 +28,7 @@ theorem not_inverting_pow
   have h := CFSG.Quasithin.H13.Seven.ncard_kernel_eq (E := Eg uJ 11) hcomm hB hnorm hnorm' hinv
   simp only [← pow_mul] at h
   rw [ncard_kerSet hM (k * 3) k, ncard_kerSet hM (k * 3) (k * 2)] at h
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, h11⟩ := chkSeven_parts
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, h11⟩ := Certificates.certificate4219
   exact h11 k hk h
 
 theorem Hj_not_real

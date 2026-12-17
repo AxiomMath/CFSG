@@ -22,7 +22,7 @@ theorem stroth91a : Stroth91aStatement := by
 theorem Sec9Hyp.card_V {hc : Ctx M Q Z B} {n : ℕ} {t : G} (h : Sec9Hyp hc n t) :
     Nat.card (Vt M (LB M Q B) B Z t) = Nat.card Z ^ 5 := by
   obtain ⟨K, fK, finK, hK, hrep⟩ := h.plus4
-  have := card_of_naturalRep hrep (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hK
+  have := card_of_naturalRep hrep (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hK
   rw [this]
   simp only [Fintype.card_sum, Fintype.card_fin]
   ring
@@ -32,7 +32,7 @@ theorem sec9_notQB (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ} {t : G
   have hs5 := hs.toSec5
   have h35 := (stroth_3_5 h34 hc hs5.width hs5.n_gt hs5.noA2 hs5.gen).2.1
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) hs5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV := hc.B_le_Vt hs5.mem
   have hVQ := hc.Vt_le_Q t
   obtain ⟨K, _, _, hK, φ, hφr, -, hsec⟩ := hs.plus4
@@ -67,7 +67,7 @@ theorem Sec9Hyp.card_W (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ} {t
   obtain ⟨-, hN, -⟩ := hsec
   have := hN
   have hc' := card_mul_card_of_isChiIso hchi (inf_le_left : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q)
-    (sec39_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t)
+    (aux_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t)
   have hq2 : 2 ≤ Nat.card Z := by have := hc.hyp.q4; omega
   have hw : Nat.card Q = Nat.card Z ^ (2 * n + 1) := hs5.width
   have hn3 := hs5.n_gt

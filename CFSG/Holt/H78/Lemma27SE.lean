@@ -4,6 +4,7 @@ public import CFSG.Holt.H78.Lemma27Fibre
 import CFSG.Holt.H78.DataSocle
 import CFSG.Holt.H78.DataSylow
 import CFSG.Holt.H78.SEModelFive
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,15 +16,6 @@ open scoped Pointwise commutatorElement
 section Group
 
 variable {X : Type*} [Group X]
-
-theorem eq_one_of_mul_self_eq_one_of_odd_card [Finite X] (hX : Odd (Nat.card X)) {g : X}
-    (hg : g * g = 1) : g = 1 := by
-  have h1 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact hg)
-  have h2 : orderOf g ∣ Nat.card X := orderOf_dvd_natCard g
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at h2
-    exact absurd (Nat.odd_iff.mp hX) (by omega)
 
 theorem mul_mul_self_eq_one_of_odd_of_commute {t a b : X} (ht : t * t = 1) (ha : a * a = 1)
     (hb : b * b = 1) (hta : Odd (orderOf (t * a))) (h : Commute t (a * b)) :
@@ -89,8 +81,8 @@ theorem eq_one_of_mem_socPre_of_isNaturalSE (D : HoltData G Ω)
       show D.ρ i ⟨x, hxH⟩ (D.coord ω i) = D.coord ω i
       rw [← D.coord_smul]
       exact congrArg (D.coord · i) hω
-    have h1 := eq_one_of_mul_self_eq_one_of_odd_card (hA.odd_card_stabilizer_inf (hαβ i))
-      (g := ⟨⟨_, hM⟩, hfix α hxα, hfix β hxβ⟩) (by
+    have h1 := eq_one_of_mul_self_of_odd_card_group (hA.odd_card_stabilizer_inf (hαβ i))
+      (x := ⟨⟨_, hM⟩, hfix α hxα, hfix β hxβ⟩) (by
         refine Subtype.ext (Subtype.ext ?_)
         show D.ρ i ⟨x, hxH⟩ * D.ρ i ⟨x, hxH⟩ = 1
         rw [← map_mul, ← map_one (D.ρ i)]
@@ -98,8 +90,8 @@ theorem eq_one_of_mem_socPre_of_isNaturalSE (D : HoltData G Ω)
     exact congrArg (fun y : D.M i => (y : Equiv.Perm (D.Ψc i))) (congrArg Subtype.val h1)
   have hK : x ∈ jOrbitKernel G Ω := (D.mem_jOrbitKernel_iff_rho (h := ⟨x, hxH⟩)).mpr hρ
   have hO : x ∈ jOddCore G Ω := D.socPre_inf_jOrbitKernel ▸ Subgroup.mem_inf.mpr ⟨hx, hK⟩
-  exact congrArg Subtype.val (eq_one_of_mul_self_eq_one_of_odd_card odd_card_jOddCore
-    (g := ⟨x, hO⟩) (Subtype.ext hx2))
+  exact congrArg Subtype.val (eq_one_of_mul_self_of_odd_card_group odd_card_jOddCore
+    (x := ⟨x, hO⟩) (Subtype.ext hx2))
 
 theorem odd_orderOf_mul_of_isNaturalSE (hG : IsStarGroup G Ω)
     (hB : HoltTheorem1Below (Nat.card G) (Nat.card Ω + 1)) (D : HoltData G Ω)

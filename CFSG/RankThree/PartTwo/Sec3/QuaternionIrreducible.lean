@@ -150,13 +150,14 @@ theorem exists_functional_of_quaternion (hV : finrank (ZMod 3) V = 3)
   set φ := b.coord 2 with hφdef
   have hφb : ∀ i, φ (b i) = if i = 2 then 1 else 0 := fun i => by
     rw [hφdef, Basis.coord_apply, Basis.repr_self, Finsupp.single_apply]
+    exact if_congr eq_comm rfl rfl
   have hφu : φ u = 1 := by rw [← hb2, hφb]; rfl
   have hφw : φ w = 0 := by rw [← hb0, hφb]; rfl
   have hφhw : φ (h₀ w) = 0 := by rw [← hb1, hφb]; rfl
   have hP2 : ∀ y, z y = -y - φ y • u := by
     have key : (z : V →ₗ[ZMod 3] V) = -LinearMap.id - φ.smulRight u := by
       refine b.ext fun i => ?_
-      simp only [LinearEquiv.coe_coe, LinearMap.sub_apply, LinearMap.neg_apply,
+      simp only [LinearEquiv.coe_toLinearMap, LinearMap.sub_apply, LinearMap.neg_apply,
         LinearMap.id_apply, LinearMap.smulRight_apply]
       fin_cases i
       · show z (b 0) = -b 0 - φ (b 0) • u

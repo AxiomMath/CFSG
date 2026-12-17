@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecKRPa
 public import CFSG.Quasithin.Vol2.Ch10SecA312C1
 public import CFSG.Quasithin.Background.A3Structure312Nonquasi
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A3NativeBasic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,16 +13,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB.KRP
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {Q : Type} [Group Q]
-
-theorem map_pCoreOf_subgroupOf {B K : Subgroup Q} (hBK : B ≤ K) :
-    (pCoreOf 2 (B.subgroupOf K)).map K.subtype = pCoreOf 2 B := by
-  unfold pCoreOf
-  rw [Subgroup.map_map]
-  have h : K.subtype.comp (B.subgroupOf K).subtype =
-      B.subtype.comp (Subgroup.subgroupOfEquivOfLe hBK).toMonoidHom := by
-    ext x
-    rfl
-  rw [h, ← Subgroup.map_map, CFSG.pCore_map_iso 2 (Subgroup.subgroupOfEquivOfLe hBK)]
 
 theorem map_commutator_subgroupOf {B₁ B₂ K : Subgroup Q} (h₁ : B₁ ≤ K) (h₂ : B₂ ≤ K) :
     (⁅B₁.subgroupOf K, B₂.subgroupOf K⁆).map K.subtype = ⁅B₁, B₂⁆ := by
@@ -33,7 +24,7 @@ theorem commutator_subgroupOf_le {B₁ B₂ K : Subgroup Q} (h₁ : B₁ ≤ K) 
     ⁅B₁.subgroupOf K, B₂.subgroupOf K⁆ ≤ pCoreOf 2 (B₁.subgroupOf K) := by
   intro x hx
   have hx' : (x : Q) ∈ (pCoreOf 2 (B₁.subgroupOf K)).map K.subtype := by
-    rw [map_pCoreOf_subgroupOf h₁]
+    rw [LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal.pCoreOf_subtype_map h₁]
     exact hc (by rw [← map_commutator_subgroupOf h₁ h₂]; exact ⟨x, hx, rfl⟩)
   obtain ⟨y, hy, hyx⟩ := hx'
   rwa [← Subtype.ext hyx]
@@ -42,20 +33,6 @@ theorem commutator_subgroupOf_le' {B₁ B₂ K : Subgroup Q} (h₁ : B₁ ≤ K)
     (hc : ⁅B₁, B₂⁆ ≤ pCoreOf 2 B₁) :
     ⁅B₁.subgroupOf K, B₂.subgroupOf K⁆ ≤ (pCoreOf 2 B₁).subgroupOf K := fun x hx =>
   hc (by rw [← map_commutator_subgroupOf h₁ h₂]; exact ⟨x, hx, rfl⟩)
-
-theorem perfect_subgroupOf {B K : Subgroup Q} (hBK : B ≤ K) (hB : ⁅B, B⁆ = B) :
-    ⁅B.subgroupOf K, B.subgroupOf K⁆ = B.subgroupOf K :=
-  Subgroup.map_injective K.subtype_injective (by
-    rw [map_commutator_subgroupOf hBK hBK, Subgroup.subgroupOf_map_subtype, inf_of_le_left hBK,
-      hB])
-
-theorem eq_bot_of_subgroupOf_eq_bot {B K : Subgroup Q} (hBK : B ≤ K) (h : B.subgroupOf K = ⊥) :
-    B = ⊥ := by
-  rw [← inf_of_le_left hBK, ← Subgroup.subgroupOf_map_subtype, h, Subgroup.map_bot]
-
-theorem isPGroup_pCoreOf (B : Subgroup Q) : IsPGroup 2 (pCoreOf 2 B) := by
-  unfold pCoreOf
-  exact CFSG.pCore_isPGroup.map B.subtype
 
 theorem le_of_subgroupOf_eq_top {B K : Subgroup Q} (h : B.subgroupOf K = ⊤) : K ≤ B :=
   fun x hx => by
@@ -87,8 +64,8 @@ theorem false_of_quasisimple (hPC : A312PairCent) (hQ : Vol2Native.SQTKHypCat Q)
   have hkey : ∀ B : Subgroup Q, ⁅B, B⁆ = B → B ≤ ⁅B₁, B₂⁆ → B = ⊥ := by
     intro B hBp hB
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have := (isPGroup_pCoreOf B₁).isNilpotent
-    exact eq_bot_of_perfect_of_le (hB.trans (hc.trans inf_le_left)) hBp
+    have := (H13.I1277.pcore_isPGroup B₁).isNilpotent
+    exact t158g_eq_bot_of_perfect_of_le_solvable (hB.trans (hc.trans inf_le_left)) hBp
   have hne₁ : B₁.subgroupOf K ≠ ⊤ := fun htop => hB₂ne (hkey B₂ hB₂p (by
     calc B₂ = ⁅B₂, B₂⁆ := hB₂p.symm
       _ ≤ ⁅B₁, B₂⁆ :=

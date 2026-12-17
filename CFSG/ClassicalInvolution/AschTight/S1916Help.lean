@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.S1916Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -32,21 +34,21 @@ theorem inf_sup_eq_and_isSylow2In (S : Sylow 2 G) {C A H T : Subgroup G}
   set PA := (S : Subgroup G) ⊓ A with hPAdef
   have hAH : IsSylow2In (T ⊓ (A ⊓ H)) (A ⊓ H) :=
     isSylow2In_inf_of_le_normalizer hT inf_le_right
-      (fun x hx => mem_normalizer_inf (hnA (hHC hx)) (Subgroup.le_normalizer hx))
+      (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hnA (hHC hx)) (Subgroup.le_normalizer hx))
   have hTN : T ≤ Subgroup.normalizer (PA : Set G) := fun x hx =>
-    mem_normalizer_inf (Subgroup.le_normalizer (hTS hx)) (hnA (hHC (hT.1 hx)))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hTS hx)) (hnA (hHC (hT.1 hx)))
   have hinf : PA ⊓ T = T ⊓ (A ⊓ H) := by
     apply le_antisymm
     · exact le_inf inf_le_right (le_inf (inf_le_left.trans inf_le_right) (inf_le_right.trans hT.1))
     · exact le_inf (le_inf (inf_le_left.trans hTS) (inf_le_right.trans inf_le_left)) inf_le_left
-  have hP := card_sup_mul_card_inf hTN
-  rw [hinf, natCard_eq_of_isSylow2In hPA, natCard_eq_of_isSylow2In hT,
-    natCard_eq_of_isSylow2In hAH] at hP
-  have hH := card_sup_mul_card_inf (A := A) (C := H) (hHC.trans hnA)
+  have hP := card_sup_mul_card_inf_ch62 hTN
+  rw [hinf, AscL62.natCard_eq_pow_of_isSylow2In hPA, AscL62.natCard_eq_pow_of_isSylow2In hT,
+    AscL62.natCard_eq_pow_of_isSylow2In hAH] at hP
+  have hH := card_sup_mul_card_inf_ch62 (A := A) (C := H) (hHC.trans hnA)
   have hfac := congrArg (fun n => n.factorization 2) hH
   rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
     Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne'] at hfac
-  simp only [Finsupp.add_apply] at hfac
+  simp only [add_apply] at hfac
   have hcard : Nat.card ↥(PA ⊔ T) = 2 ^ (Nat.card ↥(A ⊔ H)).factorization 2 := by
     have h1 : Nat.card ↥(PA ⊔ T) * 2 ^ (Nat.card ↥(A ⊓ H)).factorization 2 =
         2 ^ (Nat.card ↥(A ⊔ H)).factorization 2 * 2 ^ (Nat.card ↥(A ⊓ H)).factorization 2 := by
@@ -58,10 +60,10 @@ theorem inf_sup_eq_and_isSylow2In (S : Sylow 2 G) {C A H T : Subgroup G}
   obtain ⟨V, hV, -⟩ := IsSylow2In.exists_ge (P := A ⊔ H) (T := ⊥) IsPGroup.of_bot bot_le
   have hSyl : IsSylow2In ((S : Subgroup G) ⊓ (A ⊔ H)) (A ⊔ H) := by
     refine hV.of_natCard_le h2 inf_le_right ?_
-    rw [natCard_eq_of_isSylow2In hV, ← hcard]
+    rw [AscL62.natCard_eq_pow_of_isSylow2In hV, ← hcard]
     exact Subgroup.card_le_of_le hle
   refine ⟨(Subgroup.eq_of_le_of_card_ge hle ?_).symm, hSyl⟩
-  rw [natCard_eq_of_isSylow2In hSyl, ← hcard]
+  rw [AscL62.natCard_eq_pow_of_isSylow2In hSyl, ← hcard]
 
 theorem commutator_mem_oddCoreOf_of_sup {X A B : Subgroup G} {a : G} (hAX : A ≤ X) (hBX : B ≤ X)
     (hA : ∀ x ∈ A, ⁅a, x⁆ ∈ oddCoreOf X) (hB : ∀ x ∈ B, ⁅a, x⁆ ∈ oddCoreOf X) :

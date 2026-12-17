@@ -4,6 +4,7 @@ public import CFSG.CGT.Stroth77.Section43Gold
 public import CFSG.CGT.Stroth77.Section43ZStar
 public import CFSG.CGT.Stroth77.Section47ScGen
 public import CFSG.CGT.Stroth77.Section47ScInvCore
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -122,7 +123,7 @@ theorem stroth_4_7_inv_conj_notMem :
   have hea : e'⁻¹ * a * e' = a⁻¹ := by
     apply Subtype.ext
     change e⁻¹ * c₂ * e = c₂⁻¹
-    rw [hc₂, ← Stroth43Sc.conj_pow_eq, hc_conj, inv_pow]
+    rw [hc₂, ← conj_pow_inv, hc_conj, inv_pow]
   have hmem' : (g'⁻¹ * e' * g' : G) ∈
       (D ⊔ Subgroup.closure {dD.uv, dD.t, dD.u}) ⊓ X :=
     Subgroup.mem_inf.2 ⟨hmem, (g'⁻¹ * e' * g').2⟩

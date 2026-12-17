@@ -75,7 +75,7 @@ theorem ggTorsion_E6Opp_unique_label
       (lab = ⟨.twE6, 0, f⟩ ∧ 3 ∣ 2 ^ f - 1))
     (P := fun (lab lab' : LargeEvenLabel) => E6OppCompLabel lab.n lab') hQ hcat hdat huniq
   obtain ⟨-, lab, -, hraw⟩ := hmark
-  have hcont := largeEvenRawDatum_elim_const
+  have hcont := GGDichotomy.rawDatum_elim_const
     (largeEvenRawDatum_mono (fun R _ _ _ h => h.2.2.elim fun _ hh => hh) hraw)
   obtain ⟨hQlab, lab', hlab', hhas, hP⟩ := hcont
   have hnf : lab.n = f := by

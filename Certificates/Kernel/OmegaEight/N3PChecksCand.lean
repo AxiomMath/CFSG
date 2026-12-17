@@ -34,8 +34,8 @@ theorem candP_eqN3 :
   have hsC : sortedK (decE EnN3PC.D EnN3PC.m).keys = true := (Enum.of_enumOK cE_okN3P).2.1
   have hs2 : sortedK (decE EnN3PC2.D EnN3PC2.m).keys = true := (Enum.of_enumOK c2E_okN3P).2.1
   funext m
-  simp only [candFilter, repOK, wN3P, fpowK_eq, mulK_eq, idK_eq,
-    memK_decE_eq hsC (by decide +kernel), memK_decE_eq hs2 (by decide +kernel), candPN3]
+  simp only [candFilter, repOK, wN3P, fpowK_eq, CFSG.KC.O8.mulK_eq_proved, idK_eq,
+    CFSG.KC.O8.memK_decE_eq_proved hsC (by decide +kernel), CFSG.KC.O8.memK_decE_eq_proved hs2 (by decide +kernel), candPN3]
 
 set_option maxHeartbeats 0 in
 theorem chunksN3_00 : ∀ k < 2 ^ 4, candChunkN3 0 0 k = true := by
@@ -62,7 +62,7 @@ theorem cand_okN3P : candChk wN3P = true := by
   simp only [candChk, Bool.and_eq_true]
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · have ht : (tuples wN3P).length = 2 := by
-      simp only [tuples, wN3P, decE_toList, idK_eq]
+      simp only [tuples, wN3P, CFSG.KC.O8.decE_toList_proved, idK_eq]
       decide +kernel
     have hc : N3Split.Plus.cases.length = 2 := rfl
     rw [candCheckW, List.all_eq_true]
@@ -74,7 +74,7 @@ theorem cand_okN3P : candChk wN3P = true := by
     rw [Bool.and_eq_true, candP_eqN3]
     constructor
     · apply linCheckWith_of_P
-      simp only [tuples, wN3P, decE_toList, idK_eq, N3Split.Plus.cases, mulK_eq]
+      simp only [tuples, wN3P, CFSG.KC.O8.decE_toList_proved, idK_eq, N3Split.Plus.cases, CFSG.KC.O8.mulK_eq_proved]
       interval_cases a <;> interval_cases b <;> decide +kernel
     · have h16 : ∀ b < 2, (wN3P.lin 0 b).2.2.length = 16 := by decide
       have h12 : ∀ b < 2, (wN3P.lin 1 b).2.2.length = 12 := by decide
@@ -94,7 +94,7 @@ theorem cand_okN3P : candChk wN3P = true := by
       · exact spanAll_of_sqChunkK (s := 12) hQ (by rw [q12 1 (by norm_num), h12 1 (by norm_num)])
           (by rw [h12 1 (by norm_num)])
           fun k hk => chunksN3_11 k (by rwa [h12 1 (by norm_num)] at hk)
-  · simp only [invPair, mulK_eq, idK_eq]
+  · simp only [invPair, CFSG.KC.O8.mulK_eq_proved, idK_eq]
     decide +kernel
   · have hs2 : sortedK (decE EnN3PC2.D EnN3PC2.m).keys = true := (Enum.of_enumOK c2E_okN3P).2.1
     have h : (N3Split.Plus.samples.all fun c => enMemK EnN3PC2.D EnN3PC2.m c) = true := by
@@ -102,6 +102,6 @@ theorem cand_okN3P : candChk wN3P = true := by
     rw [List.all_eq_true] at h ⊢
     intro c hc
     have := h c hc
-    rwa [← memK_decE_eq hs2 (by decide +kernel)] at this
+    rwa [← CFSG.KC.O8.memK_decE_eq_proved hs2 (by decide +kernel)] at this
 
 end CertificateChecks.KernelO8

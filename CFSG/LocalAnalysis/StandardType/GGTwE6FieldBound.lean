@@ -16,7 +16,7 @@ theorem le_sup_zpowers_of_card_le_mul {G : Type*} [Group G] [Finite G] {p : ℕ}
   have := Fact.mk hp
   set H := Eb ⊔ Subgroup.zpowers φ with hH
   have hHEh : H ≤ Eh := sup_le hle ((Subgroup.zpowers_le).2 hφ)
-  have hHp : IsPGroup p H := (TableB.isPGroup_of_isElemAbelian hEh).to_le hHEh
+  have hHp : IsPGroup p H := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEh).to_le hHEh
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hHp
   have hr := Subgroup.relIndex_mul_card Eb H
   rw [inf_of_le_left le_sup_left] at hr

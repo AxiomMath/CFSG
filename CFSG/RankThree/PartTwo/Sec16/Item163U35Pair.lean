@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec16.Item163ResProofU35Facts
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item1413Proof1421
 import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -64,12 +66,12 @@ private theorem mem_scriptQ_sup (h : Conf684 A c L Y) {w a g : G}
       rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     calc (Subgroup.centralizer ({a} : Set G)).map (MulAut.conj g).toMonoidHom
         = Subgroup.centralizer ((Subgroup.zpowers a).map
-            (MulAut.conj g).toMonoidHom : Subgroup G) := by rw [hCe, map_conj_centralizer]
+            (MulAut.conj g).toMonoidHom : Subgroup G) := by rw [hCe, burnsideMag568_map_conj_centralizer]
       _ = Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by rw [hz]
       _ = Subgroup.centralizer ({a} : Set G) := hCe.symm
   have hP₁mem : (CFSG.Open.pCoreOf 2 Y ⊓ Subgroup.centralizer ({a} : Set G)) ∈
       scriptQ A (lB A) :=
-    mem_scriptQ_of_le hQ inf_le_left (Late.le_normalizer_inf hQ.1.2.2 hACn)
+    mem_scriptQ_of_le hQ inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ.1.2.2 hACn)
   have hP₂eq : (((CFSG.Open.pCoreOf 2 Y).map (MulAut.conj w).toMonoidHom) ⊓
         Subgroup.centralizer ({a} : Set G)).map (MulAut.conj g).toMonoidHom =
       ((CFSG.Open.pCoreOf 2 Y).map (MulAut.conj w).toMonoidHom).map
@@ -79,7 +81,7 @@ private theorem mem_scriptQ_sup (h : Conf684 A c L Y) {w a g : G}
         Subgroup.centralizer ({a} : Set G)).map (MulAut.conj g).toMonoidHom) ∈
       scriptQ A (lB A) := by
     rw [hP₂eq]
-    exact mem_scriptQ_of_le hQwg inf_le_left (Late.le_normalizer_inf hQwg.1.2.2 hACn)
+    exact mem_scriptQ_of_le hQwg inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQwg.1.2.2 hACn)
   have hPΔ : ((CFSG.Open.pCoreOf 2 Y ⊓ Subgroup.centralizer ({a} : Set G)) ⊔
         (((CFSG.Open.pCoreOf 2 Y).map (MulAut.conj w).toMonoidHom ⊓
           Subgroup.centralizer ({a} : Set G)).map (MulAut.conj g).toMonoidHom)) ≤
@@ -87,7 +89,7 @@ private theorem mem_scriptQ_sup (h : Conf684 A c L Y) {w a g : G}
     sup_le (le_delta hP₁mem inf_le_right)
       (le_delta hP₂mem (hP₂eq.le.trans inf_le_right))
   exact mem_scriptQ_of_le (h.delta_centralizer_mem_scriptQ haA haz) hPΔ
-    (le_normalizer_sup hP₁mem.1.2.2 hP₂mem.1.2.2)
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hP₁mem.1.2.2 hP₂mem.1.2.2)
 
 private theorem exists_twoGroup (h : Conf684 A c L Y) {w : G}
     (hwA : w ∈ Subgroup.normalizer (A : Set G)) (hwL : w ∈ L) :
@@ -166,7 +168,7 @@ private theorem not_two_conj (h : Conf684 A c L Y) {w g : G}
     have h := congrArg
       (fun S : Subgroup G => S.map (MulAut.conj x₁⁻¹).toMonoidHom) hK
     simp only [Late.map_conj_map_conj] at h
-    rw [inv_mul_cancel, Late.map_conj_one] at h
+    rw [inv_mul_cancel, LieType.Steinberg.map_conj_one] at h
     have hvw : (x₁⁻¹ * x₂ * g) * w = x₁⁻¹ * (x₂ * (g * w)) := by group
     rw [hvw]
     exact h.symm

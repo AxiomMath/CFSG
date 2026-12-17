@@ -57,7 +57,7 @@ theorem exists_mulEquiv_determinantIsometries {W : Type} [CommGroup W] [Finite W
   let Γ := CFSG.PGLModel.orthogonalPlus 2 K
   obtain ⟨π, hπ⟩ := hreal
   have hinj : Function.Injective π :=
-    CFSG.Quasithin.G64.RealizesVia.injective_of_faithful'
+    Quasithin.FFModel.RealizesVia.injective_of_faithful_on
       (CFSG.Quasithin.FFModel.nat_faithful _) hπ
   let eΓ : Γ ≃* ↥R := MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
   have hchar : CharP K 2 := by

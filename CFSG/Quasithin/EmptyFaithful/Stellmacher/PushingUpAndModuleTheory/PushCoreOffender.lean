@@ -74,8 +74,6 @@ theorem card_eq_of_offender_eq [Finite G] (h : PushHyp X S Z) {A : Subgroup G}
       Nat.card (Z ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) := by
   rw [h.inf_centralizer_of_le hA, ← heq, ← relIndex_mul_card_centralizer Z A]
 
-theorem thompsonJ_le_self (S : Subgroup G) : thompsonJ S ≤ S := iSup₂_le fun _ hA => hA.1
-
 theorem omegaOneCenter_le_of_isMax [Finite G] {R A : Subgroup G} (hA : IsMaxElemAbelian R A) :
     omegaOneCenterOf (thompsonJ R) ≤ A :=
   ((omegaOne_centralizer_thompsonJ R).2).le.trans (iInf₂_le A hA)

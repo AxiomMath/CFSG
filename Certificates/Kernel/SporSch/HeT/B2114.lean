@@ -55,16 +55,6 @@ theorem gen_eq {k : Nat} (hk : k < 2) : heGen k = unpack 8330 14 (HeC.S k) := by
   rw [heGenArrs, getElem!_pos _ k (by simpa using hk), Array.getElem_ofFn] at h
   exact h
 
-theorem get2 (a b : Array Nat) : #[a, b].size = 2 ∧ #[a, b][0]! = a ∧ #[a, b][1]! = b := by
-  simp
-
-theorem get3 (a b c : Array Nat) :
-    #[a, b, c].size = 3 ∧ #[a, b, c][0]! = a ∧ #[a, b, c][1]! = b ∧ #[a, b, c][2]! = c := by
-  simp
-
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem word_ok {j kS : Nat} (hj : j < 19) (hl : lettersK kS (WD j) = true) :
     wordEqK 8330 14 (mask 14) (pidn 8330 14) (LS j) (LSI j) kS (WD j) (V j 0) = true := by
   obtain ⟨h0, hlen, hc⟩ := kChunks j hj
@@ -72,7 +62,7 @@ theorem word_ok {j kS : Nat} (hj : j < 19) (hl : lettersK kS (WD j) = true) :
   obtain ⟨hg, hj', hc'⟩ := hc c hcl
   have h := HeB14K.all _ hg
   unfold gk at h
-  rw [strictB_app, hj', hc'] at h
+  rw [CFSG.KS.PF.strictB_eqP, hj', hc'] at h
   exact h
 
 theorem LS_lo {j : Nat} (hj : j < 9) : LS j = LA ∧ LSI j = LAI ∧ WD j = heInnerWords0.getD j [] := by

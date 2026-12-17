@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderFifteen.SylowAutomorphism
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThreeComplement
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryOvergroup.NormalizerQuotient
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -67,7 +68,7 @@ theorem ker_normalizerOuterAction (Q : Subgroup G) :
     exact Subgroup.mul_mem_sup hpQ hc
   · intro hn
     have hn' : (n : G) ∈ ((Q ⊔ Subgroup.centralizer (Q : Set G) : Subgroup G) : Set G) := hn
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right Q _ (le_normalizer_centralizer Q),
+    rw [Subgroup.coe_mul_of_left_le_normalizer_right Q _ (le_normalizer_centralizer_self Q),
       Set.mem_mul] at hn'
     obtain ⟨q, hq, c, hc, hqc⟩ := hn'
     refine ⟨⟨⟨q, Subgroup.le_normalizer hq⟩, hq⟩, MulEquiv.ext fun x => Subtype.ext

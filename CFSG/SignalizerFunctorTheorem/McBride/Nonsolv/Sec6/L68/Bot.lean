@@ -2,7 +2,6 @@ module
 
 public import Mathlib
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Basic
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L63
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L68.Setup
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L68.Claim
@@ -22,7 +21,7 @@ theorem kOf_thetaOf_le_normalizer
     (hJ : J ∈ lcal (thetaOf θ A)) (hW : IsGreatestCentralizing p A θ J W) {B : Subgroup G}
     (hB : B ∈ signalizerFunctorEk p 2 A) :
     kOf (thetaOf θ B) ≤ Subgroup.normalizer (W : Set G) := by
-  have hsolB := sol_thetaOf h hB.1 (h.ne_bot_of_mem_E2 hB)
+  have hsolB := Counterexample.sol_thetaOf h hB.1 (h.ne_bot_of_mem_E2 hB)
   rw [← (isDirectProduct_lcal_kOf hsolB).sSup_eq]
   refine sSup_le fun L hL => ?_
   rcases le_or_le_centralizer h hJ hW hB hL with hle | hle

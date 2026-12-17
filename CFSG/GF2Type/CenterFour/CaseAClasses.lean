@@ -16,17 +16,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {z : G} {n : ℕ}
 
 omit [Finite G] in
-private theorem caseA_mem_conj_iff {H : Subgroup G} {g y : G} :
-    y ∈ CFSG.conjugate H g ↔ g * y * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hx
-  · intro hy
-    exact ⟨g * y * g⁻¹, hy, by simp [mul_assoc]⟩
-
-omit [Finite G] in
 private theorem caseA_fused_conj_left {z w : G} (g : G) (h : Fused z w) :
     Fused z (g * w * g⁻¹) := by
   obtain ⟨k, hk⟩ := h
@@ -57,7 +46,7 @@ theorem CaseA.conj (_hC : Config z n) (hA : CaseA z) (g : G) : CaseA (g⁻¹ * z
   rw [centerAt_conj z g, Subgroup.mem_centralizer_iff]
   intro y hy
   have hy2 : y ∈ CFSG.conjugate (centerAt z) g := hy
-  have hcy := hc (g * y * g⁻¹) (caseA_mem_conj_iff.1 hy2)
+  have hcy := hc (g * y * g⁻¹) (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hy2)
   have key : g * (y * w) * g⁻¹ = g * (w * y) * g⁻¹ := by
     calc g * (y * w) * g⁻¹ = (g * y * g⁻¹) * (g * w * g⁻¹) := by group
       _ = (g * w * g⁻¹) * (g * y * g⁻¹) := hcy

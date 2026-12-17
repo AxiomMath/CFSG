@@ -42,7 +42,7 @@ theorem kInputThree (k : Sec7Core4 G) (hp3 : k.p = 3) (hK : StronglyEmbeddedThre
   have hKH : CFSG.Open.IsKGroup ↥H :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper k.standing.kProper hH.ne_top
   exact stronglyEmbeddedThree_at hp3 hK
-    (CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient' hKH (CFSG.pPrimeCore k.p ↥H))
+    (Open.IsKGroup.quotient hKH (CFSG.pPrimeCore k.p ↥H))
     (CFSG.pPrimeCore_quotient_eq_bot k.prime) (k.two_le_pRank_quotient_pPrimeCore hH)
     (k.isStronglyPEmbedded_map_quotient_pPrimeCore hH)
 

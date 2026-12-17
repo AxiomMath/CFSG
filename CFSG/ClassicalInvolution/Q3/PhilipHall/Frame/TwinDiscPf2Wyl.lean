@@ -28,8 +28,8 @@ theorem exists_reps (hP : Q3CL.PartIHypG Ω) (d : Data Ω K K' z u J t W) :
     ∃ ρ ρ' : Rep Ω W, ρ.K = K ∧ ρ'.K = J ∧ ρ'.K ∈ omegaNbr Ω ρ.K := by
   have hf := d.frame
   have c : Q3CL.Thompson.Ctx Ω W := Q3CL.T8.ctxOf hP d.hW
-  obtain ⟨ρ, hρ⟩ := TL4.exists_rep_of_involution_mem_gen c hP.cls hf.mem hf.hz d.hzW
-  obtain ⟨ρ', hρ'⟩ := TL4.exists_rep_of_involution_mem_gen c hP.cls hf.hJ.1 hf.ht d.htW
+  obtain ⟨ρ, hρ⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP.cls hf.mem hf.hz d.hzW
+  obtain ⟨ρ', hρ'⟩ := Q3CL.Thompson.Ctx.exists_rep_of_involution_mem c hP.cls hf.hJ.1 hf.ht d.htW
   refine ⟨ρ, ρ', hρ, hρ', ?_⟩
   rw [hρ, hρ']
   exact hf.hJ.2 K (mem_twinSet_self hf.mem hf.hz)
@@ -101,7 +101,7 @@ theorem not_rLayer_le_sigmaGen (hP : Q3CL.PartIHypG Ω) (d : Data Ω K K' z u J 
     (mGrp_le_rLayer_tz hP d hne).trans
       (hD.trans (T7A.sigmaGen_le_sigmaNorm hΩ.conjInvariant hK))
   obtain ⟨K₁, hK₁d, J₁, hJ₁, hJ₁n⟩ := Q3T6.Mu.exists_boundary_of_dComp_ne hΩ hK hne
-  have hK₁Ω : K₁ ∈ Ω := mem_of_mem_dComp' hK hK₁d
+  have hK₁Ω : K₁ ∈ Ω := T7A.mem_of_mem_dComp hK hK₁d
   obtain ⟨g, ρ₁, σ₁, hρ₁, hσ₁⟩ := c.exists_conj_reps_of_mem_omegaStarNbr hK₁Ω hJ₁
   obtain ⟨m₁, hm₁, hm₁K⟩ := c.exists_conj_of_rep hP.cls hnc ρ ρ₁
   obtain ⟨m₂, hm₂, hm₂K⟩ := c.exists_conj_of_rep hP.cls hnc ρ σ₁
@@ -153,7 +153,7 @@ theorem involution_eq_of_mem_omegaNbr (hP : Q3CL.PartIHypG Ω) (d : Data Ω K K'
   have hJ₁K : J₁ ∈ omegaNbr Ω K := hJ₁
 
   obtain ⟨-, -, R₁, hR₁, hR₁J₁, hR₁N⟩ := hJ₁
-  have hR₁S : IsSylow2In R₁ J₁ := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJ₁Ω hR₁ hR₁J₁
+  have hR₁S : IsSylow2In R₁ J₁ := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJ₁Ω hR₁ hR₁J₁
   have hR₁2 : IsPGroup 2 R₁ := hR₁S.2.1
   have h8₁ : 8 ≤ Nat.card R₁ := Sec6Gen.eight_le_of_mem_RSet hΩ hR₁
   have hR₁z : R₁ ≤ Subgroup.centralizer ({z} : Set Y) := fun x hx => by

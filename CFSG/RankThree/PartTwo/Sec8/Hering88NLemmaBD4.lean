@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofD4
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofBCent
 import CFSG.RankThree.PartTwo.Sec21.Item219LieProofD4U2
 import CFSG.RankThree.PartTwo.Sec8.Item812Res7ProofD4N
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -59,11 +60,6 @@ end Group
 section D4
 
 
-theorem two_pow_mod_three {m : ℕ} (hodd : Odd m) : 2 ^ m % 3 = 2 := by
-  obtain ⟨j, rfl⟩ := hodd
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem d4_pow_four_eq_one_of_isPerfect {K : Type} [Field K] [Finite K] {m : ℕ} (hm : 1 ≤ m)
     (hodd : Odd m) {σ : K ≃+* K} (hK : Nat.card K = (2 ^ m) ^ 3) (hσ : ∀ c, σ c = c ^ 2 ^ m)
     {z : graphFixedRootGroup TwistTag.D4 K σ.toRingHom} (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1)
@@ -92,7 +88,7 @@ theorem d4_pow_four_eq_one_of_isPerfect {K : Type} [Field K] [Finite K] {m : ℕ
   ·
     obtain ⟨c, R, -, -, hcomm, U, -, ⟨ι⟩⟩ :=
       Sec21.Item219LieProof.d4_threeA_model_unitary_two Nat.prime_two hm (by norm_num)
-        (two_pow_mod_three hodd) hK hσ hS hz'3 hz'1
+        (two_pow_mod_three_odd hodd) hK hσ hS hz'3 hz'1
     set P'' := P'.map (MulAut.conj c).toMonoidHom with hP''def
     have hP'' : Group.IsPerfect P'' := isPerfect_map _ hP'
     have hP''R : P'' ≤ R :=

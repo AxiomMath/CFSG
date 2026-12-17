@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaPEMinusPlace
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -21,7 +23,7 @@ theorem pe_mul_pdRotMat {Q : QuadraticForm K (ι → K)} {g : Matrix ι ι K}
     g * pdRotMat Q a b = pdRotMat Q (g *ᵥ a) (g *ᵥ b) * g := by
   have hpol : ∀ x y, polar Q (g *ᵥ x) (g *ᵥ y) = polar Q x y := fun x y => by
     rw [polar, polar, ← Matrix.mulVec_add, hg, hg, hg]
-  refine pd_matrix_ext_mulVec fun x => ?_
+  refine gl_ext fun x => ?_
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, pdRotMat_mulVec, pdRotMat_mulVec, hpol,
     hpol, Matrix.mulVec_add, Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul,
     Matrix.mulVec_add]
@@ -38,7 +40,7 @@ theorem peRho_peTorusWord (hr : 2 ≤ r) (hn : 3 ≤ r + 2) :
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   apply Subtype.ext
   apply Units.ext
-  refine pd_matrix_ext_mulVec fun x => ?_
+  refine gl_ext fun x => ?_
   rw [peRho_mulVec, spinAction_peTorusWord hn (by simp) (by simp), coe_pdMRot, pdRotMat_mulVec,
     pdM_polar_a, pdM_polar_b]
   funext c
@@ -122,7 +124,7 @@ theorem peRho_weylD_mul_pdMRot (hr : 2 ≤ r) :
         Matrix (Fin (r + 2) ⊕ Fin (r + 2)) (Fin (r + 2) ⊕ Fin (r + 2)) K) *ᵥ z) =
       quadPlus (r + 2) K z := fun z => by
     rw [coe_quadPlus]
-    exact pd_isometry_of_mem_statedOmega (peRho hn (weylD K hn k.castSucc)).2 z
+    exact LieType.Steinberg.preserves_of_mem_statedOmega (peRho hn (weylD K hn k.castSucc)).2 z
   rw [pe_mul_pdRotMat hiso, peRho_weylD_mulVec_pdMA hn hk, peRho_weylD_mulVec_pdMB hn hk]
 
 end Weyl

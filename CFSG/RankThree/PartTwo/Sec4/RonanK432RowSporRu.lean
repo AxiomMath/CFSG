@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432Rows
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.RuThree
 public import CFSG.Quasithin.Background.A318POutMore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -93,7 +95,7 @@ theorem ruK432_witness :
   have hQ : Nat.card (ruSylowSub.subgroupOf ruP) = 27 := by
     have e := Nat.card_congr (Subgroup.subgroupOfEquivOfLe ruSylowSub_le).toEquiv
     rw [e, card_ruSylowSub]
-  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf_prime_sylow 3 3 (ruSylowSub.subgroupOf ruP)
+  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf_prime 3 3 (ruSylowSub.subgroupOf ruP)
     (by rw [hQ]; norm_num) (by rw [card_ruP]; norm_num)
     (orderOf_eq_prime ruK432_ruXp_pow_three ruK432_ruXp_ne_one)
   obtain ⟨u, hu⟩ : ∃ u : ↥ruP, u = h⁻¹ * ruXp * h := ⟨_, rfl⟩

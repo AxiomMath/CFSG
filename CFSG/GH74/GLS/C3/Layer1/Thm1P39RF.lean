@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Thm1P39RE
 public import CFSG.GH74.GLS.C3.Layer1.Thm1Layer
 public import CFSG.GH74.GLS.C3.Layer1.Th2L625b
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -103,7 +105,7 @@ theorem mem_zpowers_of_isSylowOf_of_central [Finite G] {H : Subgroup G} {f x : G
   have hxx : x * x = 1 := by
     have := pow_orderOf_eq_one x
     rwa [hx2, sq] at this
-  have hzp : IsPGroup 2 ↥(zpowers x) := Thm1.isPGroup_zpowers_of_pow_eq_one ⟨1, by simpa [sq] using hxx⟩
+  have hzp : IsPGroup 2 ↥(zpowers x) := CGT.PushingUpLit.LIT.Foote.L54.isPGroup_zpowers ⟨1, by simpa [sq] using hxx⟩
   obtain ⟨T', hxT', hT'H, hT'p, hT'idx⟩ := P34.exists_sylow_ge (N := H) (zpowers_le.2 hxH) hzp
   have hT' : IsSylowOf 2 T' H := isSylowOf_iff.2 ⟨hT'H, hT'p, hT'idx⟩
   obtain ⟨k, hkH, hk⟩ := hS.exists_mem_conj hT'
@@ -118,14 +120,6 @@ theorem mem_zpowers_of_isSylowOf_of_central [Finite G] {H : Subgroup G} {f x : G
   rw [hx]
   exact zpow_mem_zpowers f n
 
-
-omit [Group G] in
-theorem factorization_two_mul_odd {a b : ℕ} (ha : a ≠ 0) (hb : Odd b) :
-    (a * b).factorization 2 = a.factorization 2 := by
-  have hb0 : b ≠ 0 := hb.pos.ne'
-  have h2 : b.factorization 2 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (by simpa [Nat.odd_iff, Nat.dvd_iff_mod_eq_zero] using hb)
-  rw [Nat.factorization_mul ha hb0, Finsupp.add_apply, h2, add_zero]
 
 theorem exists_isSylowOf_centralized [Finite G] {J : Subgroup G} {f₁ x : G}
     (hJn : ∀ c ∈ centralizer ({f₁} : Set G), ∀ j ∈ J, c * j * c⁻¹ ∈ J)
@@ -195,7 +189,7 @@ theorem exists_fieldAut_actHom [Finite G] {J I : Subgroup G} {f₁ x : G} (hIJ :
     have hxin : x ∈ zpowers f₁ :=
       mem_zpowers_of_isSylowOf_of_central hS
         (fun h hh => mem_centralizer_singleton_iff.1 hh.1) hxCx hx2
-    rcases Thm1P310.eq_one_or_eq_of_mem_zpowers hff hxin with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hff hxin with h | h
     · rw [h, orderOf_one] at hx2
       omega
     · exact hxf h

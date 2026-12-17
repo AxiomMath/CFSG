@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T6XTriv
 public import CFSG.ClassicalInvolution.Q3.Q3T6BExact
 public import CFSG.ClassicalInvolution.Q3.Q3T7T2Grp
 public import CFSG.ClassicalInvolution.Q3.Q3PlanOrthChain
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,14 +45,14 @@ theorem Kf_normal (r : F) (I : Subgroup F) : ((Kf r I).subgroupOf (I ⊓ Cz r)).
     · exact I.mul_mem (I.mul_mem hk.1 hg.1) (I.inv_mem hk.1)
     · exact (Cz r).mul_mem ((Cz r).mul_mem hk.2 hg.2.1) ((Cz r).inv_mem hk.2)
     · show Odd (orderOf (k * g * k⁻¹))
-      rw [orderOf_conj_eq]; exact hg.2.2
+      rw [Monster.GMS.orderOf_conj_aux]; exact hg.2.2
   exact hmap ⟨h, hh, rfl⟩
 
 theorem isSubnormal_Kf {r u : F} {I : Subgroup F} (hI : Mem3 I u) :
     IsSubnormal (Kf r I) (Cz r ⊓ Cz u) := by
-  have h1 : IsSubnormal (I ⊓ Cz r) (Cz u ⊓ Cz r) := isSubnormal_inf hI.subnormal (Cz r)
+  have h1 : IsSubnormal (I ⊓ Cz r) (Cz u ⊓ Cz r) := IsSubnormal.inf hI.subnormal (Cz r)
   rw [inf_comm (Cz u) (Cz r)] at h1
-  exact isSubnormal_trans (isSubnormal_of_normal_subgroupOf (Kf_le r I) (Kf_normal r I)) h1
+  exact IsSubnormal.trans (Quasithin.A3.subnormal_of_normal (Kf_le r I) (Kf_normal r I)) h1
 
 theorem mem_oddCoreOf_coe_iff {H : Subgroup F} (x : ↥H) :
     (x : F) ∈ oddCoreOf H ↔ x ∈ classicalInvolutionOddCore ↥H := by
@@ -97,7 +99,7 @@ theorem u_mem_Kf {r u : F} {I : Subgroup F} (hI : Mem3 I u) (hr2 : r * r = 1)
     rw [hP, mem_oddCoreOf_coe_iff]
     show e (QuotientGroup.mk x) = 1 ↔ _
     rw [← map_one e, e.injective.eq_iff, QuotientGroup.eq_one_iff]
-  obtain ⟨a, b, c, ha, hb, hc, habc⟩ := Q3T7T2.sl2Three_gen (φ ⟨u, hI.mem⟩)
+  obtain ⟨a, b, c, ha, hb, hc, habc⟩ := sl3_three_factors (φ ⟨u, hI.mem⟩)
   have hlift3 : ∀ s : SL(2, ZMod 3), s ^ 3 = 1 →
       ∃ (g : F) (hg : g ∈ I), g ∈ oddCent r I ∧ φ ⟨g, hg⟩ = s := by
     intro s hs

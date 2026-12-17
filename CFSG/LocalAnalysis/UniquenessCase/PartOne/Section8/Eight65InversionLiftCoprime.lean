@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.PGroup
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import Mathlib.Data.Rat.Floor
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 

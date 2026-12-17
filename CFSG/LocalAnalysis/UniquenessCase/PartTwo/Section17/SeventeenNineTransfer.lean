@@ -14,6 +14,8 @@ public import CFSG.GroupTheory.LiftPermutes
 public import CFSG.GroupTheory.QuasisimpleTwoQuotient
 public import CFSG.GroupTheory.PermutesConjSup
 public import CFSG.LocalAnalysis.StandardType.GGLemmaThreeThirteen
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -37,7 +39,7 @@ abbrev Tbar9 (D : Data G) : Subgroup (Mbar9 D) :=
 theorem isComponent_K1 {D : Data G} {L : Subgroup G}
     (hL : L ∈ calC D.M) : CFSG.IsComponent (K1Nine D L) :=
   CFSG.Quasithin.C2Push.isComponent_imageOTwoQuot_of_isSubnormal hL.1
-    (s15_Three_qs_of_open hL.2.2)
+    (E2.isQuasisimple_of_open hL.2.2)
 
 theorem nonempty_bar2_mulEquiv_K1 {D : Data G} {L : Subgroup G}
     (hL : L ∈ calC D.M) :
@@ -62,14 +64,14 @@ theorem isSylowOf_Tbar {D : Data G} :
     refine ⟨le_top, hT2.comap_subtype, ?_⟩
     rw [Subgroup.relIndex_top_right, hidx]
     exact (CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM).2.2
-  have hmap := s16c7_isSylowOf_map hsub (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥D.M))
+  have hmap := RankThreeUC.S15.kSecLift_isSylowOf_map hsub (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥D.M))
   rwa [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at hmap
 
 theorem isSylowOf_inf_K1 {D : Data G} {L : Subgroup G}
     (hL : L ∈ calC D.M) :
     CFSG.ABGLocalTools.IsSylowOf 2 (Tbar9 D ⊓ K1Nine D L) (K1Nine D L) := by
   refine uc22p22r_fo_sylow_inf (isSylowOf_Tbar (D := D)) ?_
-  exact CFSG.Quasithin.A3.subnormal_top_iff.mpr (isComponent_K1 hL).2
+  exact IsSubnormal.top_iff.mpr (isComponent_K1 hL).2
 
 abbrev S1Nine (D : Data G) (L : Subgroup G) : Subgroup (Mbar9 D) :=
   Tbar9 D ⊓ Subgroup.normalizer (K1Nine D L : Set (Mbar9 D))
@@ -99,11 +101,11 @@ theorem odd_card_center_K1Nine {D : Data G} {L : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK1sub : (K1Nine D L).IsSubnormal := (isComponent_K1 hL).2
   have hK1Open : CFSG.Open.IsSubnormal (K1Nine D L) ⊤ :=
-    CFSG.Quasithin.A3.subnormal_top_iff.mpr hK1sub
+    IsSubnormal.top_iff.mpr hK1sub
   have hpCore_bot : CFSG.Open.pCoreOf 2 (⊤ : Subgroup (Mbar9 D)) = ⊥ := by
-    rw [CFSG.CGT.PushingUpLit.Glue.pCoreOf_top_eq]
+    rw [ASVolI.burnsideB2d_pCoreOf_top]
     exact CFSG.Quasithin.pCore_two_quot_eq_bot D.M
-  refine CFSG.Timmesfeld.Bridge.RootClosure.odd_card_center
+  refine CGT.Timmesfeld75.odd_card_center
     (K := ↥(K1Nine D L)) (fun N hN hN2 => ?_)
   let N' : Subgroup (Mbar9 D) := N.map (K1Nine D L).subtype
   have hN'le : N' ≤ K1Nine D L := Subgroup.map_subtype_le N
@@ -124,7 +126,7 @@ theorem odd_card_center_K1Nine {D : Data G} {L : Subgroup G}
   have hN'sub : N'.IsSubnormal :=
     Subgroup.IsSubnormal.trans hN'le hN'subK hK1sub
   have hN'Open : CFSG.Open.IsSubnormal N' ⊤ :=
-    CFSG.Quasithin.A3.subnormal_top_iff.mpr hN'sub
+    IsSubnormal.top_iff.mpr hN'sub
   have hle : N' ≤ CFSG.Open.pCoreOf 2 (⊤ : Subgroup (Mbar9 D)) := by
     refine (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer (r := 2) le_rfl
       (Subgroup.le_normalizer) hN'2).trans
@@ -179,7 +181,7 @@ theorem exists_permutes_three_of_calC {D : Data G} {L : Subgroup G} (hL : L ∈ 
     exact ⟨e.trans e2.symm⟩
   obtain ⟨eK⟩ := CFSG.GroupTheory.twoQuotientK_nonempty_equiv_K hZ hS hSK
   have hKYq : CFSG.Open.IsQuasisimple ↥KY :=
-    CFSG.Goldschmidt.G37.open_isQuasisimple_of_mulEquiv eK.symm
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK.symm
       (CFSG.Quasithin.A3.isQuasisimple_iff_open.mp (isComponent_K1 hL).1)
   have hKYodd : Odd (Nat.card (Subgroup.center ↥KY)) := by
     rw [Nat.card_congr (Subgroup.centerCongr eK).toEquiv]

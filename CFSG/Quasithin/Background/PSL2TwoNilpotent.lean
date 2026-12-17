@@ -217,3 +217,14 @@ theorem twoNilpotent_of_psl2 {K : Type} [Group K] [Finite K]
     exact hm (by have := Nat.le_of_dvd one_pos hmf; omega)
 
 end CFSG.Quasithin.H13.Ch838
+
+end
+
+namespace CFSG.Quasithin.H13.Ch838
+
+public theorem twoNilpotent_of_isPGroup {A : Type*} [Group A] (h : IsPGroup 2 A) : TwoNilpotent A := by
+  refine ⟨⊥, inferInstance, by rw [Subgroup.card_bot]; exact odd_one, fun a => ?_⟩
+  obtain ⟨k, hk⟩ := h a
+  exact ⟨k, by rw [hk]; exact Subgroup.one_mem _⟩
+
+end CFSG.Quasithin.H13.Ch838

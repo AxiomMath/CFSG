@@ -73,7 +73,7 @@ theorem ggIsComponentOf_of_le_pPrimeCore [Finite G] {p : ℕ} (hp : p.Prime) {X 
       Subgroup.comap_map_eq_self_of_injective X.subtype_injective _
     rw [this]
     exact CFSG.pPrimeCore_normal
-  exact ⟨hLO.trans hOX, ggIsSubnormal_trans hsn (ggIsSubnormal_of_normal hOX hN), hL.2.2⟩
+  exact ⟨hLO.trans hOX, IsSubnormal.trans hsn (ggIsSubnormal_of_normal hOX hN), hL.2.2⟩
 
 end Coprime
 

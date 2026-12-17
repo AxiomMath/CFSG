@@ -89,12 +89,12 @@ theorem mQuot_inf_centralizer_le_rk {A V X : Subgroup G} (hV : IsElemAbelian 2 V
           rw [commutatorElement_def]
           group
         have hacb : (a : G) * ⁅(b : G), t⁆ = ⁅(b : G), t⁆ * (a : G) :=
-          B2F.isElemAbelian_comm hV (hAV a.2) (hXV hbX)
+          RankThreeTheoremC.parity_comm hV (hAV a.2) (hXV hbX)
         have hconjb : (a : G) * ⁅(b : G), t⁆ * (a : G)⁻¹ = ⁅(b : G), t⁆ := by
           rw [hacb]
           group
         have hcab : ⁅(a : G), t⁆ * ⁅(b : G), t⁆ = ⁅(b : G), t⁆ * ⁅(a : G), t⁆ :=
-          B2F.isElemAbelian_comm hV (hXV haX) (hXV hbX)
+          RankThreeTheoremC.parity_comm hV (hXV haX) (hXV hbX)
         show ((a * b : ↥A) : G) * t * ((a * b : ↥A) : G)⁻¹ * t⁻¹ =
           ⁅(a : G), t⁆ * ⁅(b : G), t⁆
         rw [Subgroup.coe_mul]

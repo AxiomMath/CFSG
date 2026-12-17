@@ -11,6 +11,7 @@ public import CFSG.RankThree.PartOne.S11d.SporadicOut
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
 public import CFSG.RankThree.PartOne.KA.AlternatingPlaneInner
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -21,15 +22,6 @@ open CFSG.Blueprint CFSG.RankThree.PartOne CFSG.RankThree.PartOne.OutStructure
 open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible StatedClassicalModel)
 open CFSG.RankThree.PartOne.Sec66T (LocalRankLeTwo)
 
-theorem center_eq_bot_of_simple {K : Type} [Group K] [IsSimpleGroup K]
-    (hnab : ∃ a b : K, a * b ≠ b * a) : Subgroup.center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center K := h ▸ Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.mp ha b).symm
-
 theorem localRankLeTwo_of_card_le {K : Type} [Group K] {p : ℕ} (hp : p.Prime)
     (h : ∀ A : Subgroup K, CFSG.Open.IsElemAbelian p A → Nat.card A ≤ p) :
     LocalRankLeTwo p K := by
@@ -39,20 +31,6 @@ theorem localRankLeTwo_of_card_le {K : Type} [Group K] {p : ℕ} (hp : p.Prime)
   have h2 : p ^ 1 < p ^ 3 := Nat.pow_lt_pow_right hp.one_lt (by norm_num)
   rw [pow_one] at h2
   omega
-
-theorem statedClassicalModel_psl_quot {K : Type} [Group K] (hZ : Subgroup.center K = ⊥)
-    {n p f : ℕ} (h : StatedClassicalModel K .PSL n p f) :
-    StatedClassicalModel (K ⧸ Subgroup.center K) .PSL n p f := by
-  obtain ⟨hadm, F, i1, i2, hF, ⟨e⟩⟩ := h
-  refine ⟨hadm, F, i1, i2, hF, ?_⟩
-  exact ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e⟩
-
-theorem statedClassicalModel_psu_quot {K : Type} [Group K] (hZ : Subgroup.center K = ⊥)
-    {n p f : ℕ} (h : StatedClassicalModel K .PSU n p f) :
-    StatedClassicalModel (K ⧸ Subgroup.center K) .PSU n p f := by
-  obtain ⟨hadm, F, i1, i2, hF, ⟨e⟩⟩ := h
-  refine ⟨hadm, F, i1, i2, hF, ?_⟩
-  exact ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e⟩
 
 section Even
 
@@ -178,7 +156,7 @@ theorem kFactOutCyclicGe5_holds :
   intro K _ _ hs hnab hcat p hp hp5 T hT
   have : IsSimpleGroup K := hs
   have : Fact p.Prime := ⟨hp⟩
-  have hZ : Subgroup.center K = ⊥ := center_eq_bot_of_simple hnab
+  have hZ : Subgroup.center K = ⊥ := center_eq_bot_of_nonabelian hnab
   have hA : ∀ A : Subgroup K, CFSG.Open.IsElemAbelian p A → Nat.card A ≤ p := fun A hA =>
     CFSG.AGLEmbedding.card_le_of_isElemAbelian_of_isCyclic_sylow T hT hA
   have hrk : CFSG.pRank p K ≤ 1 := by

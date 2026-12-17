@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6RecipeTransport
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeRankFiveAmbient
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamClRed
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Defs
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -33,7 +34,7 @@ theorem e6RecipeConj_pow_three_eq_one {G : Type} [Group G] [Finite G]
       (e6RecipeConj wd)) :
     (e6RecipeConj wd) ^ 3 = 1 :=
   largeEvenInduces_pow_eq_one
-    ((CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag) hS.d_mem)
+    ((S11.le_normalizer_of_innerDiag hS.idiag) hS.d_mem)
     hd (hS.elem.2 d hS.d_mem)
 
 theorem e6wd_pow_three_eq_one {G : Type} [Group G] [Finite G]
@@ -74,7 +75,7 @@ theorem e6wd_ne_one {G : Type} [Group G] [Finite G]
     ext x
     simp [e6RecipeConj]
   have hdL : d ∈ Subgroup.normalizer (L : Set G) :=
-    (CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag) hS.d_mem
+    (S11.le_normalizer_of_innerDiag hS.idiag) hS.d_mem
   have hcomm : ∀ l : ↥L, ∃ z ∈ Subgroup.center ↥L,
       d⁻¹ * (l : G) * d = (l : G) * (z : G) := by
     intro l
@@ -120,7 +121,7 @@ theorem twRecipeConj_pow_three_eq_one {G : Type} [Group G] [Finite G]
       (TwE6Transport.recipeConj σ ε wd)) :
     (TwE6Transport.recipeConj σ ε wd) ^ 3 = 1 :=
   largeEvenInduces_pow_eq_one
-    ((CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag) hS.d_mem)
+    ((S11.le_normalizer_of_innerDiag hS.idiag) hS.d_mem)
     hd (hS.elem.2 d hS.d_mem)
 
 theorem twwd_pow_three_eq_one {G : Type} [Group G] [Finite G]
@@ -154,7 +155,7 @@ theorem twwd_ne_one {G : Type} [Group G] [Finite G]
     rw [hwd1]
     exact map_one _
   have hdL : d ∈ Subgroup.normalizer (L : Set G) :=
-    (CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag) hS.d_mem
+    (S11.le_normalizer_of_innerDiag hS.idiag) hS.d_mem
   have hcomm : ∀ l : ↥L, ∃ z ∈ Subgroup.center ↥L,
       d⁻¹ * (l : G) * d = (l : G) * (z : G) := by
     intro l
@@ -217,7 +218,7 @@ theorem e6wb_pow_three_eq_one {G : Type} [Group G] [Finite G]
     wb ^ 3 = 1 :=
   e6_hatAut_pow_three
     (e6RecipeConj_pow_three_eq_one_of hS
-      ((CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag)
+      ((S11.le_normalizer_of_innerDiag hS.idiag)
         hS.b_mem) (hS.elem.2 b hS.b_mem) hb)
 
 theorem twRecipeConj_pow_three_eq_one_of {G : Type} [Group G] [Finite G]
@@ -255,7 +256,7 @@ theorem twwb_pow_three_eq_one {G : Type} [Group G] [Finite G]
   tw_recipeConj_pow_three (K := K) (n := n) (σ := σ) (ε := ε) (wd := wb)
     hn hK hσ
     (twRecipeConj_pow_three_eq_one_of (σ := σ) (_ε := ε) hS
-      ((CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag)
+      ((S11.le_normalizer_of_innerDiag hS.idiag)
         hS.b_mem) (hS.elem.2 b hS.b_mem) hb)
 
 end CFSG.LocalAnalysis.GLTheoremA.T171Sh

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45KGHyp
 public import CFSG.LocalAnalysis.StandardType.GGTriD4NoneRank
 public import CFSG.LocalAnalysis.StandardType.GGTriD4NoneTransport
 public import CFSG.LocalAnalysis.StandardType.GGTriD4NoneTwE6
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -15,36 +17,12 @@ section General
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem ggL45_labelAll_mono {lab : LargeEvenLabel} {P P' : LargeEvenRawCont}
-    (h : LargeEvenLabelAll lab P)
-    (hPP : ∀ (R : Type) [Group R] (I F : Set (MulAut R)), P R I F → P' R I F) :
-    LargeEvenLabelAll lab P' := fun Q hQ =>
-  largeEvenRawDatum_mono (fun R _ I F ⟨hq, hp⟩ => ⟨hq, hPP R I F hp⟩) (h Q hQ)
-
-theorem largeEvenMarking_and_labelAll_dep {X : Type*} [Group X] {P : LargeEvenMarkProp X}
-    {P' : LargeEvenLabel → LargeEvenRawCont}
-    (hall : ∀ lab, LargeEvenInLambda2 lab → LargeEvenLabelAll lab (P' lab))
-    (h : LargeEvenMarking X P) :
-    LargeEvenMarking X fun lab R _ I F θ => P lab R I F θ ∧ P' lab R I F := by
-  obtain ⟨hX, lab, hlab, hraw⟩ := h
-  refine ⟨hX, lab, hlab, largeEvenRawDatum_mono ?_ (hall lab hlab _ hraw)⟩
-  rintro R _ I F ⟨⟨hs, hna, θ, hθ⟩, hP'⟩
-  exact ⟨hs, hna, θ, hθ, hP'⟩
-
-theorem ggL45_markingAll_and {K : Type*} [Group K] {Q₁ Q₂ : LargeEvenMarkProp K}
-    (h₁ : GGMarkingAll Q₁) (h₂ : GGMarkingAll Q₂) :
-    GGMarkingAll fun lab R _ I F θ => Q₁ lab R I F θ ∧ Q₂ lab R I F θ := by
-  intro P hP
-  refine largeEvenMarking_mono ?_ (h₂ _ (h₁ P hP))
-  rintro lab R _ I F θ ⟨⟨h, h1⟩, h2⟩
-  exact ⟨h, h1, h2⟩
-
 omit [Finite G] in
 theorem ggL45_fixed_rhoK_eq {K : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (K : Set G)) :
     ggAutFixedSubgroup (K.normalizerMonoidHom ⟨g, hg⟩) =
       (K ⊓ Subgroup.centralizer ({g} : Set G)).subgroupOf K := by
   ext k
-  rw [mem_ggAutFixedSubgroup, ggL45_rhoK_fix_iff hg, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
+  rw [mem_ggAutFixedSubgroup, RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_fix_iff hg, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
     Subgroup.mem_centralizer_singleton_iff]
   exact ⟨fun h => ⟨k.2, h.symm⟩, fun h => h.2.symm⟩
 
@@ -109,7 +87,7 @@ theorem ggL45_exists_marking_labQ {P' : LargeEvenLabel → LargeEvenRawCont}
   obtain ⟨-, -, -, -, -, hK, -, hpart, -⟩ := hcfg
   have hM1 := largeEvenMarking_and_labelAll (S := fun _ => True) (P' := GGRawInnField p)
     (fun lab hl _ => hraw p hp hp2 lab hl) (fun _ _ _ _ _ _ _ => trivial) (hQ _ hK.2.2.2.2)
-  have hM1' := largeEvenMarking_and_labelAll_dep (P' := P') hP' hM1
+  have hM1' := ggMarking_and_labelAll_dep (P' := P') hP' hM1
   have hM1'' := largeEvenMarking_and_labelAll_simple (S := fun _ => True)
     (P' := GGRawInndiagIso) (fun lab hl _ => hiso lab hl) (fun _ _ _ _ _ _ _ => trivial) hM1'
   obtain ⟨hperf, lab, hlab, hraw1⟩ := hM1''
@@ -181,7 +159,7 @@ theorem GGL45Config.kg_A2_center
   obtain ⟨hJK, hJc⟩ := hcfg.kg_J_comp hsub
   obtain ⟨hQZ, hQm⟩ := (hfix.2 (↥K) θ hKperf _ hcfg.kg_psi_pow hψ _ hJc).2 hA2 hp3 hZ
   have e := (Subgroup.subgroupOfEquivOfLe hJK).symm
-  have hJZ : Subgroup.center J = ⊥ := center_eq_bot_of_mulEquiv e hQZ
+  have hJZ : Subgroup.center J = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e hQZ
   have hJm := largeEvenMarking_of_mulEquiv e hQm
   have hxp := hcfg.x_pow
   have hBN : B ≤ Subgroup.normalizer (K : Set G) := fun _ hb =>

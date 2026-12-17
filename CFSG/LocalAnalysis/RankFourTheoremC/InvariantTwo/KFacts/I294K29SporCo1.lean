@@ -6,11 +6,9 @@ public import Certificates.Certificate6001
 public import Certificates.Certificate6002
 public import Certificates.Certificate6003
 public import Certificates.Certificate6004
-public import Certificates.Certificate6005
 public import Certificates.Certificate6007
 public import Certificates.Certificate16026
 public import CFSG.CharacterTheory.Semidihedral.OddFieldLift
-public import CFSG.Foundations
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
@@ -63,20 +61,15 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -92,16 +85,7 @@ public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate16005
 public import Certificates.Certificate16041
-public import Certificates.Certificate2
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate3
 public import Certificates.Certificate3044
@@ -144,6 +128,16 @@ public import Certificates.Certificate99
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public meta import Certificates.Certificate2145
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
 
 public section
 
@@ -159,7 +153,7 @@ theorem sporadicClassWitnessNative_Co1_five :
       Nonempty (S ≃* CFSG.Blueprint.NativeSporadic.Carrier .Co1) →
       ∀ x : S, orderOf x = 5 → RankThreeWitness 5 x := by
   intro S _ _ ⟨e⟩ x hx
-  have hG : Co1F.GOK := Certificates.certificate13670
+  have hG : Co1F.GOK := CertificateChecks.KernelCo1FiveK.globalOK_eq_true
   let f : S ≃* ↥CFSG.Sporadic.Co1Schreier.GA := e.trans CFSG.Sporadic.Co1Block.co1MatEquiv
   have hfx : orderOf (f x) = 5 := by rw [MulEquiv.orderOf_eq]; exact hx
   obtain ⟨c, a, hca⟩ := Co1F.fusion_exists hG (f x) hfx

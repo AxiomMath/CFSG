@@ -111,10 +111,6 @@ theorem twShortRoot_true_mem_stabE (i : Fin (n - 1)) (p : Fin 2 → K) :
   have hae : a ≠ .inl l := ha l
   simp [minusPos, hae, ha i]
 
-theorem epsHt_single (i : Fin (n - 1)) (z : ℤ) :
-    epsHt n (Pi.single i z) = (((n - 1 : ℕ) : ℤ) - i) * z := by
-  simp [epsHt, Pi.single_apply]
-
 theorem epsHt_pos (i : Fin (n - 1)) : 0 < (((n - 1 : ℕ) : ℤ) - i) := by
   have := i.2
   omega

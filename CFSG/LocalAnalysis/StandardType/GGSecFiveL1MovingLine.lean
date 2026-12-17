@@ -64,7 +64,7 @@ theorem ggMovingElem_mem_rankOneIn {G : Type} [Group G] [Finite G] {p : ℕ}
     rw [h]
     group
   have hmap := ggRankOneIn_map_conj (X := X) ha r
-  rw [one_mul, inv_one, mul_one, mem_normalizer_iff_map_conj.mp hbN] at hmap
+  rw [one_mul, inv_one, mul_one, sz32b_mem_normalizer_iff_map.mp hbN] at hmap
   have hbn : (b : G) * n * (b : G)⁻¹ ∈ ggRankOneIn X Bs r := by
     rw [← hmap]
     exact Subgroup.mem_map.mpr ⟨n, hn, by simp [MulAut.conj_apply]⟩

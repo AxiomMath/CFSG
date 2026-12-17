@@ -1,47 +1,14 @@
 module
 
 public import CFSG.RankThree.PartOne.S11c.Sec66G2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
 namespace CFSG.RankThree.PartOne.Sec66T
 
 open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
-
-theorem g2Sub_mem_normalizer {G : Type*} [Group G] [Finite G] {R : Subgroup G} {x : G}
-    (hx : ∀ r ∈ R, x * r * x⁻¹ ∈ R) : x ∈ Subgroup.normalizer (R : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨hx h, fun hh => ?_⟩
-  have hle : R.map (MulAut.conj x).toMonoidHom ≤ R := by
-    rintro _ ⟨u, hu, rfl⟩
-    exact hx u hu
-  have heq : R.map (MulAut.conj x).toMonoidHom = R :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (Subgroup.card_map_of_injective (f := (MulAut.conj x).toMonoidHom)
-        (MulAut.conj x).injective).ge
-  rw [← heq] at hh
-  obtain ⟨u, hu, hux⟩ := hh
-  have : u = h := by
-    simpa [MulAut.conj_apply] using hux
-  rwa [← this]
-
-theorem g2Sub_exists_conj_le {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (U S : Sylow p G) (B P : Subgroup G)
-    (hB : B ≤ Subgroup.normalizer ((U : Subgroup G) : Set G))
-    (hS : Subgroup.normalizer ((S : Subgroup G) : Set G) ≤ P) :
-    ∃ g : G, B ≤ P.comap (MulAut.conj g).toMonoidHom := by
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G U S
-  refine ⟨g, ?_⟩
-  rw [← Subgroup.map_le_iff_le_comap]
-  calc B.map (MulAut.conj g).toMonoidHom
-      ≤ (Subgroup.normalizer ((U : Subgroup G) : Set G)).map (MulAut.conj g).toMonoidHom :=
-        Subgroup.map_mono hB
-    _ = Subgroup.normalizer (((U : Subgroup G).map (MulAut.conj g).toMonoidHom : Subgroup G) :
-          Set G) := Subgroup.map_equiv_normalizer_eq _ _
-    _ = Subgroup.normalizer ((S : Subgroup G) : Set G) := by
-      rw [← coe_smul_sylow_eq_map, hg]
-    _ ≤ P := hS
 
 theorem g2Sub_two_pow_prime_arith {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
     ¬ p ∣ 2 ^ p ∧ ¬ p ∣ 2 ^ p - 1 ∧ ¬ p ∣ 2 ^ p + 1 := by
@@ -144,16 +111,12 @@ theorem g2Sub_finsum_parabolicWeyl {J : Set (Fin Tag.G2.rank)} {j : Fin Tag.G2.r
     rw [hset]
     exact this
 
-theorem g2Sub_borel_le_adjointGroup
-    {K : Type} [Field K] : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K :=
-  ((triangular_borel_structure.{0, 0} Tag.G2 K).2.2.2.2.2.2.2.2.2.2.2 K).1
-
 theorem g2Sub_borel_le_normalizer
     {K : Type} [Field K] :
     (borelGroup Tag.G2 K).subgroupOf (adjointGroup Tag.G2 K) ≤
       Subgroup.normalizer (((posUnipotent Tag.G2 K).subgroupOf (adjointGroup Tag.G2 K) :
         Subgroup (adjointGroup Tag.G2 K)) : Set (adjointGroup Tag.G2 K)) := by
-  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := g2Sub_borel_le_adjointGroup
+  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := ComponentClassification.AS81.G2.borelGroup_le_adjointGroup₀
   have hUB : posUnipotent Tag.G2 K ≤ borelGroup Tag.G2 K := le_sup_right
   have hBN : borelGroup Tag.G2 K ≤
       Subgroup.normalizer (posUnipotent Tag.G2 K : Set (ModGL Tag.G2 K)) :=
@@ -171,7 +134,7 @@ theorem g2Sub_exists_parabolic
     (hB : (borelGroup Tag.G2 K).subgroupOf (adjointGroup Tag.G2 K) ≤ P₁) (hP₁ : P₁ ≠ ⊤) :
     ∃ J : Set (Fin Tag.G2.rank), J ≠ Set.univ ∧
       ∀ y ∈ P₁, (y : ModGL Tag.G2 K) ∈ parabolicSubgroup Tag.G2 K J := by
-  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := g2Sub_borel_le_adjointGroup
+  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := ComponentClassification.AS81.G2.borelGroup_le_adjointGroup₀
   set A : Subgroup (ModGL Tag.G2 K) := P₁.map (adjointGroup Tag.G2 K).subtype
   have hBA : borelGroup Tag.G2 K ≤ A := fun b hb =>
     ⟨⟨b, hBC hb⟩, hB (show (⟨b, hBC hb⟩ : adjointGroup Tag.G2 K) ∈
@@ -230,13 +193,13 @@ theorem g2Sub_no_normalized_two_subgroup
     (R : Subgroup (adjointGroup Tag.G2 K)) (hR : R ≠ ⊥) (hR2 : IsPGroup 2 R)
     (hxR : ∀ r ∈ R, x * r * x⁻¹ ∈ R) : False := by
   have hfin : Finite (ModGL Tag.G2 K) := finite_modGL
-  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := g2Sub_borel_le_adjointGroup
+  have hBC : borelGroup Tag.G2 K ≤ adjointGroup Tag.G2 K := ComponentClassification.AS81.G2.borelGroup_le_adjointGroup₀
   have hUC : posUnipotent Tag.G2 K ≤ adjointGroup Tag.G2 K := le_sup_right.trans hBC
   obtain ⟨S, P, hPtop, hNR, -, -, hNS⟩ := holds_adjointGroup_tag Tag.G2 K 2 R hR hR2
-  have hxP : x ∈ P := hNR (g2Sub_mem_normalizer hxR)
+  have hxP : x ∈ P := hNR (mem_normalizer_of_forall hxR)
   obtain ⟨hUp, hUi⟩ := isPGroup_and_not_dvd_index 2 hUC card_posUnipotent
   have hUc := IsPGroup.toSylow_coe hUp hUi
-  obtain ⟨g, hg⟩ := g2Sub_exists_conj_le (hUp.toSylow hUi) S
+  obtain ⟨g, hg⟩ := KFU.exists_conj_le_of_normalizes (hUp.toSylow hUi) S
     ((borelGroup Tag.G2 K).subgroupOf (adjointGroup Tag.G2 K)) P
     (by rw [hUc]; exact g2Sub_borel_le_normalizer) hNS
   have hP₁top : P.comap (MulAut.conj g).toMonoidHom ≠ ⊤ := by

@@ -3,6 +3,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsElem
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 @[expose] public section
 
@@ -34,12 +36,6 @@ end Witness
 
 variable {G : Type} [Group G]
 
-theorem betaHat_congr (J : Subgroup G) {x y : G} (hx : x ∈ normalizer (J : Set G))
-    (hy : y ∈ normalizer (J : Set G)) (h : x = y) (e : Jhat J) :
-    betaHat J hx e = betaHat J hy e := by
-  subst h
-  rfl
-
 theorem betaHat_of_mem {J : Subgroup G} {j : G} (hj : j ∈ J) (hjN : j ∈ normalizer (J : Set G))
     (e : Jhat J) : betaHat J hjN e = (jq J ⟨j, hj⟩)⁻¹ * e * jq J ⟨j, hj⟩ := by
   obtain ⟨i, rfl⟩ := jq_surjective J e
@@ -53,7 +49,7 @@ theorem exists_fixed_involution_lift [Finite G] {J : Subgroup G} {x : G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hF2 : IsPGroup 2 (zpowers w) := fun f => ⟨1, Subtype.ext (by
     rw [pow_one, Subgroup.coe_pow, pow_two]
-    rcases eq_one_or_eq_of_mem_zpowers hw2 f.2 with h | h
+    rcases mem_zpowers_involution hw2 f.2 with h | h
     · rw [h, mul_one]
       rfl
     · rw [h, hw2]

@@ -35,17 +35,11 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
-public import Certificates.Certificate3067
-public import Certificates.Certificate3033
 public import Certificates.Certificate3034
 public import Certificates.Certificate3035
 public import Certificates.Certificate3036
-public import Certificates.Certificate3065
-public import Certificates.Certificate3066
 public import Certificates.Certificate16010
 public import Certificates.Certificate16023
 public import Certificates.Certificate1953
@@ -64,33 +58,9 @@ open CFSG.Monster.B.E6.FixedE6 CFSG.Monster.B.E6.FixedE6Root CFSG.Monster.B.E6.S
   CFSG.LieType.Chevalley.C2E6Std CFSG.LieType.Chevalley.C2E6Std.FieldExtension
 open scoped Matrix IsMulCommutative
 
-theorem ncard_rootClass :
-    rootClass.ncard = 3968055 := by
-  obtain ⟨q, hq, hcov, hsize, -⟩ := fiveOrbits_rootInv
-  have hfin : ∀ i, (conjOrbit (Subgroup.centralizer {rootInv}) (q i)).Finite := fun i =>
-    Set.finite_of_ncard_ne_zero (by rw [hsize i]; fin_cases i <;> decide)
-  have hdisj : Pairwise (Function.onFun Disjoint fun i =>
-      conjOrbit (Subgroup.centralizer {rootInv}) (q i)) := by
-    intro i j hij
-    rw [Function.onFun, Set.disjoint_left]
-    intro z hzi hzj
-    apply hij
-    apply repSize_injective
-    rw [← hsize i, ← hsize j, ← conjOrbit_eq_of_mem hzi, ← conjOrbit_eq_of_mem hzj]
-  have hunion : rootClass = ⋃ i, conjOrbit (Subgroup.centralizer {rootInv}) (q i) := by
-    ext y
-    rw [Set.mem_iUnion]
-    constructor
-    · exact hcov y
-    · rintro ⟨i, c, -, rfl⟩
-      exact conj_mem_rootClass (hq i) c
-  rw [hunion, Set.ncard_iUnion_of_finite hfin hdisj, finsum_eq_sum_of_fintype, Fin.sum_univ_five]
-  simp only [hsize]
-  rfl
-
 theorem ncard_rootVecSet :
     rootVecSet.ncard = 3968055 := by
-  rw [bijOn_rootVecOf.injOn.ncard_image, ncard_rootClass]
+  rw [bijOn_rootVecOf.injOn.ncard_image, Existence.fd_ncard_rootClass]
 
 variable {S V : Type*} [Group S] {act : S →* Equiv.Perm V} {lab : V → S} {Y : Set V}
 

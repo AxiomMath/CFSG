@@ -11,6 +11,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -172,7 +173,7 @@ theorem exists_shape {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {e : Kˣ} (he
   have q2 : (M 2 2 - 1) * (M 2 2 - e) = 0 := by
     simpa [Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply, m20, m21] using q 2
   have hdet : M 0 0 * M 1 1 * M 2 2 = e := by
-    have h := congrArg Units.val (Sec4.det_inv_conj g (Sec4.diagE e))
+    have h := congrArg Units.val (det_inv_conj g (Sec4.diagE e))
     rw [Sec4.det_diagE, Matrix.GeneralLinearGroup.val_det_apply, ← hM, Matrix.det_fin_three,
       m01, m02, m10, m12, m20, m21] at h
     simpa using h

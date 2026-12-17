@@ -4,6 +4,7 @@ public import Certificates.Kernel.Co2Smith.Cox
 public import Certificates.Kernel.Co2Smith.Root
 public import Certificates.Kernel.Co2Smith.WeylK
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -28,7 +29,7 @@ theorem weylChart_ok : glWeylChartOK = true := by
   unfold glWeylChartOK
   rw [charts_k, Bool.and_true, ← weyl_k]
   unfold glWeylOK weylK
-  apply all_congr_mem
+  apply CFSG.all_eq_of
   intro g hg
   rw [List.mem_range] at hg
   simp only [wGen_get hg, glRootRows_eq, glConj_unpack, beq_unpack]

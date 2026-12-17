@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section4CoverRigid
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Foote.E27.SporE81
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporSuz27
+import Certificates.Kernel.SporE81.SuzGlue
 
 public section
 
@@ -17,7 +18,7 @@ theorem E27Config.false_of_suz {X : Type} [Group X] [Finite X] {K R T : Subgroup
     (h : E27Config X K R T z) (hz : z ∈ K) (e : ↥K ≃* CFSG.Blueprint.NativeSporadic.Suz) :
     False := by
   have e' : ↥K ≃* ↥suzM := e.trans suzEquivM
-  exact h.false_of_e81Check hz suzE81 Certificates.certificate9458 (by simp [suzE81])
+  exact h.false_of_e81Check hz suzE81 CertificateChecks.KernelE81.SuzK.e81Check_true (by simp [suzE81])
     (J := suzM) Item434SporSuz.pg_mem Item434SporSuz.qOrd_eq e'
 
 theorem E27Config.false_of_sporadic_suz {X : Type} [Group X] [Finite X] {K R T : Subgroup X}

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KF.CentralQuot
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,22 +15,6 @@ open scoped commutatorElement
 section Commutator
 
 variable {Λ : Type*} [Group Λ]
-
-theorem conj_mem_commutator {H : Subgroup Λ} {y : Λ} (hy : ∀ b ∈ H, y * b * y⁻¹ ∈ H) {x : Λ}
-    (hx : x ∈ ⁅H, H⁆) : y * x * y⁻¹ ∈ ⁅H, H⁆ := by
-  have h : ⁅H, H⁆ ≤ (⁅H, H⁆).comap (MulAut.conj y).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, map_commutatorElement]
-    exact Subgroup.commutator_mem_commutator (by simpa [MulAut.conj_apply] using hy a ha)
-      (by simpa [MulAut.conj_apply] using hy b hb)
-  simpa [MulAut.conj_apply] using h hx
-
-theorem commutator_self_le (H : Subgroup Λ) : ⁅H, H⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
 
 end Commutator
 
@@ -53,19 +39,6 @@ theorem exists_pow_lift (hε : IsCentralPQuot p ε) {P : Subgroup Λ} {σ : Q} (
     calc (x ^ c) ^ p = (x ^ p) ^ c := by rw [← pow_mul, ← pow_mul, mul_comm]
       _ = ((x ^ p) ^ Nat.card ε.ker) ^ t := by rw [ht, pow_mul]
       _ = 1 := by rw [hk, one_pow]
-
-theorem commutator_mul_central {a b z w : Λ} (hz : z ∈ Subgroup.center Λ)
-    (hw : w ∈ Subgroup.center Λ) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' : ∀ x, z * x = x * z := fun x => (Subgroup.mem_center_iff.mp hz x).symm
-  have hw' : ∀ x, w * x = x * w := fun x => (Subgroup.mem_center_iff.mp hw x).symm
-  have e1 : z * (b * w) * z⁻¹ = b * w := by rw [hz' (b * w), mul_assoc, mul_inv_cancel, mul_one]
-  have e2 : w * a⁻¹ * w⁻¹ = a⁻¹ := by rw [hw' a⁻¹, mul_assoc, mul_inv_cancel, mul_one]
-  calc ⁅a * z, b * w⁆ = a * (z * (b * w) * z⁻¹) * a⁻¹ * (b * w)⁻¹ := by
-        simp only [commutatorElement_def, mul_inv_rev]
-        group
-    _ = a * (b * w) * a⁻¹ * (b * w)⁻¹ := by rw [e1]
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by group
-    _ = ⁅a, b⁆ := by rw [e2, commutatorElement_def]
 
 theorem center_eq_bot_of_simple_perfect {S : Subgroup Q} (hSperf : Group.IsPerfect S)
     (hSsimple : IsSimpleGroup S) : ∀ z ∈ Subgroup.center ↥S, z = 1 := by
@@ -107,11 +80,11 @@ theorem exists_perfect_lift_core (hε : IsCentralPQuot p ε) {Y : Subgroup Λ} {
   have hPS : P.map ε = S := by
     show (⁅P₁, P₁⁆).map ε = S
     rw [Subgroup.map_commutator, hP₁S, hSS]
-  have hP₁le : P₁ ≤ P₀ := commutator_self_le P₀
-  have hPle : P ≤ P₁ := commutator_self_le P₁
+  have hP₁le : P₁ ≤ P₀ := Subgroup.commutator_le_self P₀
+  have hPle : P ≤ P₁ := Subgroup.commutator_le_self P₁
   have hPY : P ≤ Y := fun x hx => (Subgroup.mem_inf.mp (hP₁le (hPle hx))).1
   have hPperf : ⁅P, P⁆ = P := by
-    refine le_antisymm (commutator_self_le P) ?_
+    refine le_antisymm (Subgroup.commutator_le_self P) ?_
     show ⁅P₁, P₁⁆ ≤ ⁅P, P⁆
     rw [Subgroup.commutator_le]
     intro a ha b hb
@@ -127,11 +100,11 @@ theorem exists_perfect_lift_core (hε : IsCentralPQuot p ε) {Y : Subgroup Λ} {
       have hA : a = a' * (a'⁻¹ * a) := by group
       have hB : b = b' * (b'⁻¹ * b) := by group
       calc ⁅a, b⁆ = ⁅a' * (a'⁻¹ * a), b' * (b'⁻¹ * b)⁆ := by rw [← hA, ← hB]
-        _ = ⁅a', b'⁆ := commutator_mul_central (hε.central hza) (hε.central hzb)
+        _ = ⁅a', b'⁆ := commutatorElement_mul_center (hε.central hza) (hε.central hzb)
     rw [hcomm]
     exact Subgroup.commutator_mem_commutator ha'P hb'P
   refine ⟨P, hPY, hPS, hPperf, fun y hy hyS b hb => ?_⟩
-  exact conj_mem_commutator (fun b' hb' => conj_mem_commutator
+  exact commutator_conj_mem (fun b' hb' => commutator_conj_mem
     (fun b'' hb'' => hP₀norm y hy hyS b'' hb'') hb') hb
 
 theorem exists_perfect_lift (hε : IsCentralPQuot p ε) {Y : Subgroup Λ} {S : Subgroup Q}

@@ -39,16 +39,6 @@ theorem rb5_rel {H : Type*} [Group H] (g : Fin 6 → H)
   rw [lift_renumber S5 g hren]
   exact hg w hw
 
-theorem lift_of_eq_mk {m : Nat} (rels : Set (FreeGroup (Fin m))) (x : FreeGroup (Fin m)) :
-    FreeGroup.lift (fun i => (PresentedGroup.of i : PresentedGroup rels)) x =
-      PresentedGroup.mk rels x := by
-  have e : FreeGroup.lift (fun i => (PresentedGroup.of i : PresentedGroup rels)) =
-      PresentedGroup.mk rels := by
-    apply FreeGroup.ext_hom
-    intro i
-    simp [PresentedGroup.of]
-  rw [e]
-
 theorem hom_lift {A B : Type*} [Group A] [Group B] {m : Nat} (φ : A →* B) (f : Fin m → A)
     (x : FreeGroup (Fin m)) : φ (FreeGroup.lift f x) = FreeGroup.lift (fun i => φ (f i)) x := by
   have e : φ.comp (FreeGroup.lift f) = FreeGroup.lift fun i => φ (f i) := by
@@ -111,7 +101,7 @@ theorem lift_of_eq_one_of_wB (hbc : RB5Bound) {R : List (List (Fin 6 × Bool))}
     mem_S5 l.1 ((isBWord_iff w).1 hb l hl)
   have hR : ∀ r ∈ RB, FreeGroup.lift (fun i => (PresentedGroup.of i : PG 6 R))
       (FreeGroup.mk r) = 1 := fun r hr => by
-    rw [lift_of_eq_mk]
+    rw [CFSG.Sporadic.Recognition.Co2Multiplier.lift_of_eq_mk]
     exact PresentedGroup.one_of_mem (List.mem_map_of_mem (hB r hr))
   let ψ : PG _ RB5 →* PG 6 R := PresentedGroup.toGroup (rb5_rel _ hR)
   set x : PG _ RB5 := FreeGroup.lift (fun j => (PresentedGroup.of j : PG _ RB5)) (FreeGroup.mk w')

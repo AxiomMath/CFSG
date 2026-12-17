@@ -3,27 +3,14 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSourceChange
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.ComponentClassification.UnbalancedCorr
 
 open Subgroup
-
-theorem map_conjugate {X Y : Type*} [Group X] [Group Y] (f : X →* Y) (K : Subgroup X) (g : X) :
-    (conjugate K g).map f = conjugate (K.map f) (f g) := by
-  ext y
-  rw [UnbalancedLayer.mem_conjugate_iff, mem_map, mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [UnbalancedLayer.mem_conjugate_iff] at hx
-    exact ⟨g * x * g⁻¹, hx, by rw [map_mul, map_mul, map_inv]⟩
-  · rintro ⟨k, hk, hky⟩
-    refine ⟨g⁻¹ * k * g, ?_, ?_⟩
-    · rw [UnbalancedLayer.mem_conjugate_iff]
-      rwa [show g * (g⁻¹ * k * g) * g⁻¹ = k by group]
-    · rw [map_mul, map_mul, map_inv, hky]
-      group
 
 theorem card_center_quotient_le {Q : Type*} [Group Q] [Finite Q] {T U : Subgroup Q}
     (hTU : T ≤ U) (hU : Group.IsPerfect U) :
@@ -55,8 +42,8 @@ theorem card_center_quotient_le {Q : Type*} [Group Q] [Finite Q] {T U : Subgroup
     have hz : (inclusion hTU t)⁻¹ * u ∈ center U := QuotientGroup.eq.mp ht
     have : u = inclusion hTU t * ((inclusion hTU t)⁻¹ * u) := by group
     rw [this]
-    exact mul_mem (mem_sup_left (show inclusion hTU t ∈ T.subgroupOf U from t.2))
-      (mem_sup_right hz)
+    exact mul_mem (Subgroup.mem_sup_left (show inclusion hTU t ∈ T.subgroupOf U from t.2))
+      (Subgroup.mem_sup_right hz)
   have hZc : ⁅(⊤ : Subgroup U), center U⁆ = ⊥ := by
     rw [commutator_comm]
     exact commutator_center_left _
@@ -83,13 +70,13 @@ theorem commutator_zpowers_eq_of_not_centralizes {Q : Type*} [Group Q] {A : Subg
   set U := A ⊔ conjugate A t with hUdef
   set W := ⁅U, zpowers t⁆ with hWdef
   have htU : zpowers t ≤ normalizer (U : Set Q) := zpowers_le.mpr ht
-  have hWU : W ≤ U := UnbalancedLayer.commutator_le_left_of_le_normalizer htU
+  have hWU : W ≤ U := comm_le_of_le_normalizer htU
   have hUW : U ≤ normalizer (W : Set Q) := normalizer_commutator_ge_left U (zpowers t)
   have htW : t ∈ normalizer (W : Set Q) :=
     normalizer_commutator_ge_right U (zpowers t) (mem_zpowers t)
   have hAU' : A ≤ U := le_sup_left
   have hWA : W ≤ normalizer (A : Set Q) := hWU.trans hAU
-  have hD : ⁅A, W⁆ ≤ A := UnbalancedLayer.commutator_le_left_of_le_normalizer hWA
+  have hD : ⁅A, W⁆ ≤ A := comm_le_of_le_normalizer hWA
   have hDn : ((⁅A, W⁆ : Subgroup Q).subgroupOf A).Normal :=
     (normal_subgroupOf_iff_le_normalizer hD).mpr (normalizer_commutator_ge_left A W)
   rcases LocalCores.quasisimple_normal_subgroups hA hDn with htop | hcen
@@ -97,7 +84,7 @@ theorem commutator_zpowers_eq_of_not_centralizes {Q : Type*} [Group Q] {A : Subg
     have hDA : ⁅A, W⁆ = A := le_antisymm hD (subgroupOf_eq_top.mp htop)
     have hAW : A ≤ W := by
       rw [← hDA, commutator_comm]
-      exact UnbalancedLayer.commutator_le_left_of_le_normalizer (hAU'.trans hUW)
+      exact comm_le_of_le_normalizer (hAU'.trans hUW)
     have hAtW : conjugate A t ≤ W := by
       rw [← UnbalancedLayer.conjugate_eq_of_mem_normalizer htW]
       exact map_mono hAW
@@ -118,7 +105,7 @@ theorem commutator_zpowers_eq_of_not_centralizes {Q : Type*} [Group Q] {A : Subg
       exact commutatorElement_eq_one_iff_mul_comm.mp h1
     have hWcAt : ∀ w ∈ W, ∀ u ∈ conjugate A t, u * w = w * u := by
       intro w hw u hu
-      rw [UnbalancedLayer.mem_conjugate_iff] at hu
+      rw [SolAltLit.mem_conjugate_iff_conj] at hu
       have hw' : t * w * t⁻¹ ∈ W := (mem_normalizer_iff.mp htW w).mp hw
       have h1 := hWcA _ hw' _ hu
       calc u * w = t⁻¹ * ((t * u * t⁻¹) * (t * w * t⁻¹)) * t := by group

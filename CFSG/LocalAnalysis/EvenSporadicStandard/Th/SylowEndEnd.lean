@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowEndRho
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Th.SylowEndProj
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,15 +14,6 @@ open Subgroup SylowEnd
 
 variable {G : Type} [Group G] [Finite G] {L R : Subgroup G} {t : G} {S A B Aa D : Subgroup G}
   {z b : G}
-
-omit [Finite G] in
-theorem sq_eq_one_of_conj_eq_inv {v x : G} (h : v * x * v⁻¹ = x⁻¹) (hc : x * v = v * x) :
-    x ^ 2 = 1 := by
-  have h1 : v * x * v⁻¹ = x := by rw [← hc]; group
-  have h3 : x = x⁻¹ := h1.symm.trans h
-  calc x ^ 2 = x * x := sq x
-    _ = x * x⁻¹ := by rw [← h3]
-    _ = 1 := mul_inv_cancel x
 
 section
 
@@ -92,7 +84,7 @@ theorem ThCyc.card_inf_centralizer_of_inverts (hsq : ∀ d ∈ D, d ^ 2 ∈ A) {
     have h3 := hv d hd
     rw [mem_centralizer_singleton_iff]
     constructor
-    · exact sq_eq_one_of_conj_eq_inv h3
+    · exact sq_eq_one_of_inv_comm h3
     · intro h4
       have h5 : d⁻¹ = d := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact h4)
       calc d * v = (v * d * v⁻¹) * v := by rw [h3, h5]
@@ -165,7 +157,7 @@ theorem ThCyc.inf_centralizer_b_eq_A (h4 : ∀ d ∈ D, d ^ 4 = theta t d) :
       rw [← pow_mul] at h3
       exact h3
     have h5 : x ∈ Aa := (H.D_theta_eq_one_iff W W2 hD hx).1 (by rw [← h4 x hx]; exact h2)
-    have h6 : x ^ 2 = 1 := sq_eq_one_of_conj_eq_inv (W2.b_inv x h5) hxb
+    have h6 : x ^ 2 = 1 := sq_eq_one_of_inv_comm (W2.b_inv x h5) hxb
     exact W2.mem_A_of_sq_eq_one W h5 h6
   · intro hx
     refine ⟨hD.Aa_le (W2.A_le hx), mem_centralizer_singleton_iff.2 ?_⟩
@@ -183,7 +175,7 @@ theorem ThCyc.not_bt_inverts_D
   have hbtD : b * t ∉ D := fun h => H.t_not_mem_sup W W2 hD (by
     have : t = b⁻¹ * (b * t) := by group
     rw [this]
-    exact mul_mem (mem_sup_right (S.inv_mem (W.B_le_S W2.b_mem))) (mem_sup_left h))
+    exact mul_mem (Subgroup.mem_sup_right (S.inv_mem (W.B_le_S W2.b_mem))) (Subgroup.mem_sup_left h))
   have hle : D ⊓ centralizer ({b * t} : Set G) ≤ centralizer ({c⁻¹ * t * c} : Set G) := by
     rw [hc]
     exact inf_le_right
@@ -191,7 +183,7 @@ theorem ThCyc.not_bt_inverts_D
     rw [hc]
     exact fun h => hbtD h.1
   have := H.card_lt_of_elementary hEl hle (fun x hx y hy => hD.comm x hx.1 y hy.1)
-    (fun x hx => sq_eq_one_of_conj_eq_inv (hinv x hx.1) (mem_centralizer_singleton_iff.1 hx.2))
+    (fun x hx => sq_eq_one_of_inv_comm (hinv x hx.1) (mem_centralizer_singleton_iff.1 hx.2))
     hvE
   omega
 
@@ -206,7 +198,7 @@ theorem ThCyc.false_of_card_eq
     rw [h, W.A_card] at hcard8
     norm_num at hcard8
   · have := H.card_lt_of_elementary hEl hle (fun x hx y hy => hD.comm x hx.1 y hy.1)
-      (fun x hx => sq_eq_one_of_conj_eq_inv (hinv x hx.1) (mem_centralizer_singleton_iff.1 hx.2))
+      (fun x hx => sq_eq_one_of_inv_comm (hinv x hx.1) (mem_centralizer_singleton_iff.1 hx.2))
       (fun h => hu h.1)
     omega
   · exact H.not_bt_inverts_D W W2 hD hEl (fun d hd => H.D_sq_mem_A_of_fourth W W2 hD h4 hd) hinv

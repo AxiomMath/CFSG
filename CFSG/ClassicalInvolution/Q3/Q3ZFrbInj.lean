@@ -64,8 +64,8 @@ theorem injective (hsingle : ∀ L ∈ Ω, ∃ g : G, L = conjSub g K) : Functio
   have hw1 : w ∈ K₁ := ⟨_, hmemP 0, rfl⟩
   have hw2 : w ∈ K₂ := hab ▸ ⟨_, hmemP 1, rfl⟩
   have hww : w * w = 1 := by
-    rw [hw, ← map_mul, longInv_mul_self, map_one]
-  have hw1' : w ≠ 1 := map_longInv_ne_one Q3W.two_ne_zero_gf3 le_rfl l.Θ l.ker_le 0
+    rw [hw, ← map_mul, OddStandard.HigherRank.F3.longInv_mul_self, map_one]
+  have hw1' : w ≠ 1 := map_longInv_ne_one two_ne_zero_gf3 le_rfl l.Θ l.ker_le 0
   have hcomm : Commutes K₂ K₁ := by
     rintro _ ⟨y, hy, rfl⟩ _ ⟨x, hx, rfl⟩
     rw [← map_mul, ← map_mul, commutes_planeGroup_stdPlane x hx y hy]
@@ -103,7 +103,7 @@ theorem commutes_map_planeGroup_iff (hinj : Function.Injective l.Θ)
     (hP : IsHyperbolicPlane P) (hP' : IsHyperbolicPlane P') :
     Commutes ((planeGroup P).map l.Θ) ((planeGroup P').map l.Θ) ↔
       ∀ u ∈ P, ∀ v ∈ P', form u v = 0 := by
-  rw [← commute_planeGroup_iff Q3W.two_ne_zero_gf3 le_rfl hP hP']
+  rw [← commute_planeGroup_iff two_ne_zero_gf3 le_rfl hP hP']
   constructor
   · intro h x hx y hy
     apply hinj

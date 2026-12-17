@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.PrimeInsp
 public import CFSG.Quasithin.Vol2.Ch4Sec4F4411F
 public import CFSG.Quasithin.Vol2.Ch4Sec4Prime443Main
 public import CFSG.RankThree.PartOne.SPOR.Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

@@ -41,7 +41,7 @@ theorem exists_hom_of_swappedPair {L : Subgroup G} {t u : G} (ht2 : orderOf t = 
     rw [I32.conjugate_eq_map_conj ht't' A]
     exact (TwoComponentTransport.equiv_iff (MulAut.conj t') A).2 hA
   have hA'map : (CFSG.conjugate A t').map H.subtype = CFSG.conjugate J t := by
-    have h1 := I32.map_conjugate H.subtype A t'
+    have h1 := Quasithin.H13.NQRigid.map_conjugate_hom H.subtype A t'
     rw [hAmap] at h1
     exact h1
   have hAπ : TwoComponents.IsTwoComponent (A.map π) :=
@@ -49,7 +49,7 @@ theorem exists_hom_of_swappedPair {L : Subgroup G} {t u : G} (ht2 : orderOf t = 
   have hĀ : IsComponent (A.map π) :=
     (isComponent_iff_open _).2 (TwoComponents.ordinary_of_corefree hcore hAπ)
   have hAπ' : (CFSG.conjugate A t').map π = conjSub (π t') (A.map π) := by
-    rw [I32.map_conjugate π A t']
+    rw [Quasithin.H13.NQRigid.map_conjugate_hom π A t']
     exact I32.conjugate_eq_map_conj hπt (A.map π)
   have hne : conjSub (π t') (A.map π) ≠ A.map π := by
     intro h

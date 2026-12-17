@@ -73,7 +73,7 @@ theorem b_ivk_7_3_L2_of_g4 (h73 : IVK.IVK_7_3_g4) : B_ivk_7_3_L2_g4 := by
       rw [h7] at hcardK
       exact no_q_mul_sq_sub_one_eq_5040 q (by omega)
   · exfalso
-    have h1 := card_eq_of_lieModel_L34 hL34
+    have h1 := SolMax.FiveCat.card_L3_4 hL34
     have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center (↥K ⧸ pPrimeCore 2 ↥K))
     rw [h1, hcenter, Subgroup.card_bot, mul_one, ← Nat.card_congr e.toEquiv] at h2
     rw [h2] at hcardK
@@ -139,7 +139,7 @@ theorem b_even_N_core_of_7_3_g4
   have hKq : CFSG.IsQuasisimple ↥K := hs.isQuasisimple_K
   obtain ⟨hKlt, hsoc⟩ := exists_simpleSocle hcoreN hQC hCKN hgam hNM hKN hKq hstd hQ2 hLc hKL
   have hKodd : HasL2Model ↥K Odd :=
-    C3.Layer1.Back.hasL2Model_mono (fun q hq => C3.Layer1.Back.isFM9_odd hq) hs.isL2
+    C3.Layer1.Back.hasL2Model_mono (fun q hq => CFSG.GH74.GLS.isFM9_odd hq) hs.isL2
   refine ⟨_, hKlt, hsoc, ?_⟩
   have hnonab : ∃ a b : ↥(Lh.map N.subtype), a * b ≠ b * a := by
     obtain ⟨-, -, a', b', hab'⟩ := hKq

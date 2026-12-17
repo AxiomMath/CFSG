@@ -6,6 +6,8 @@ public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.QuotientGroup.Basic
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -156,26 +158,10 @@ section AltFive
 
 local notation "A₅" => alternatingGroup (Fin 5)
 
-theorem card_alt_five : Nat.card A₅ = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem commutator_alt_five : _root_.commutator A₅ = ⊤ :=
-  commutator_alternatingGroup_eq_top (by simp)
-
 theorem commutator_alt_five_sq : _root_.commutator (A₅ × A₅) = ⊤ := by
   have h5 : ⁅(⊤ : Subgroup A₅), ⊤⁆ = ⊤ := commutator_alt_five
   change ⁅(⊤ : Subgroup (A₅ × A₅)), ⊤⁆ = ⊤
   rw [← Subgroup.top_prod_top, Subgroup.commutator_prod_prod, h5]
-
-theorem not_isPGroup_two_alt_five : ¬ IsPGroup 2 A₅ := by
-  intro h
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp h
-  have h5 : 5 ∣ 2 ^ n := by
-    rw [← hn, card_alt_five]
-    norm_num
-  have := Nat.Prime.dvd_of_dvd_pow Nat.prime_five h5
-  omega
 
 theorem eq_bot_of_normal_isPGroup_two :
     ∀ R : Subgroup (A₅ × A₅), R.Normal → IsPGroup 2 R → R = ⊥ := by
@@ -189,7 +175,7 @@ theorem eq_bot_of_normal_isPGroup_two :
     · exfalso
       have hP : IsPGroup 2 ↥(R.map π) := hp.map π
       rw [h] at hP
-      exact not_isPGroup_two_alt_five (hP.of_surjective (Subgroup.topEquiv (G := A₅)).toMonoidHom
+      exact not_isPGroup_alt5 (hP.of_surjective (Subgroup.topEquiv (G := A₅)).toMonoidHom
         (Subgroup.topEquiv (G := A₅)).surjective)
   rw [Subgroup.eq_bot_iff_forall]
   rintro ⟨a, b⟩ hab
@@ -223,7 +209,7 @@ theorem exists_not_isCyclic_of_orderOf {G : Type*} [Group G] {p : ℕ} [Fact p.P
 
 theorem exists_orderOf_alt_five {p : ℕ} [Fact p.Prime] (hp : p ∣ 60) :
     ∃ c : A₅, orderOf c = p :=
-  exists_prime_orderOf_dvd_card' p (by rw [card_alt_five]; exact hp)
+  exists_prime_orderOf_dvd_card' p (by rw [card_alternatingGroup_fin_five]; exact hp)
 
 theorem exists_not_isCyclic_five : ∃ R : Subgroup (A₅ × A₅), IsPGroup 5 R ∧ ¬ IsCyclic R := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩

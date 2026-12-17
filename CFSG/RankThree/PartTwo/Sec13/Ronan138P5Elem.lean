@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.Sec13.Ronan138P5Type2
 import CFSG.RankThree.PartTwo.KFacts.K72SylowL3
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -44,20 +47,6 @@ theorem ElemWitness.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (ψ : X ≃* Y
       map_inv, MulEquiv.apply_symm_apply]
     exact (Subgroup.mem_normalizer_iff.mp hjV (ψ x))
 
-theorem mem_normalizer_of_conj_mem_of_pow_three {X : Type*} [Group X] {V : Subgroup X} {j : X}
-    (hj3 : j ^ 3 = 1) (h : ∀ v ∈ V, j * v * j⁻¹ ∈ V) :
-    j ∈ Subgroup.normalizer (V : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  refine ⟨h v, fun hv => ?_⟩
-  have h2 := h _ (h _ hv)
-  have heq : j * (j * (j * v * j⁻¹) * j⁻¹) * j⁻¹ = v := by
-    calc j * (j * (j * v * j⁻¹) * j⁻¹) * j⁻¹ = j ^ 3 * v * (j ^ 3)⁻¹ := by
-          rw [pow_three]; group
-      _ = v := by rw [hj3, one_mul, inv_one, mul_one]
-  rw [← heq]
-  exact h2
-
 section Model
 
 variable {K : Type} [Field K]
@@ -78,7 +67,7 @@ theorem elemWitness_projImage_of {H : Subgroup (GL (Fin 3) K)} {J D : GL (Fin 3)
       ProjGenLinGroup.mk (J ^ m) := fun m => by rw [Subgroup.coe_pow, hjc, map_pow]
   have hj3 : j ^ 3 = 1 := Subtype.ext (by rw [hjpow, hJ3]; rfl)
   refine ⟨j, d, hj3, fun h => hJ1 ?_, Subtype.ext ?_, Subtype.ext ?_, fun hmem => ?_, V, hV,
-    hV2, mem_normalizer_of_conj_mem_of_pow_three hj3 hJV⟩
+    hV2, mem_normalizer_of_pow_three hj3 hJV⟩
   · rw [← hjc, h]
     rfl
   · rw [Subgroup.coe_pow, hdc, ← map_pow, hD3]
@@ -121,15 +110,6 @@ theorem mk_ne_one_of_offdiag_ne {A : GL (Fin 3) K} {i k : Fin 3} (hik : i ≠ k)
   apply h
   rw [hu, ite_eq_right hik]
 
-theorem exists_scalar_of_mk_eq_mk {A B : GL (Fin 3) K}
-    (h : ProjGenLinGroup.mk A = ProjGenLinGroup.mk B) :
-    ∃ u : Kˣ, ∀ i k : Fin 3,
-      (A : Matrix (Fin 3) (Fin 3) K) i k * u = (B : Matrix (Fin 3) (Fin 3) K) i k := by
-  obtain ⟨u, hu⟩ := ProjGenLinGroup.mk_eq_mk_iff.mp h
-  refine ⟨u, fun i k => ?_⟩
-  rw [← hu, Units.val_mul, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
-    Matrix.mul_diagonal]
-
 end Mats
 
 section Cases
@@ -144,7 +124,7 @@ theorem diagTau_pow_entry {τ : K} (hτ : τ ^ 3 = 1) {m : ℕ} (hm : m < 3) :
 theorem mk_diagTau_pow_ne_cycThree {τ : K} (hτ : τ ^ 3 = 1) (hτ0 : τ ≠ 0) {m : ℕ} (hm : m < 3) :
     ProjGenLinGroup.mk (diagTau hτ ^ m) ≠ ProjGenLinGroup.mk (cycThree : GL (Fin 3) K) := by
   intro h
-  obtain ⟨u, hu⟩ := exists_scalar_of_mk_eq_mk h
+  obtain ⟨u, hu⟩ := pgl_entries h
   have h00 := hu 0 0
   rw [diagTau_pow_entry hτ hm] at h00
   have hc00 : ((cycThree : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) 0 0 = 0 := by
@@ -275,24 +255,13 @@ theorem elemWitness_odd {π : Bool} (hK : PiField π p f K) (hq : ModThree π (p
   · rw [diagTau_pow_three hτ, map_one]
   · refine mk_ne_one_of_diag_ne (i := 0) (k := 2) ?_
     simpa [coe_diagTau] using hτ1
-  · rw [KFacts.cycThree_pow_three, map_one]
+  · rw [RonanItem137PGL.cycThree_cube, map_one]
 
 end Odd
 
 section Two
 
 variable {K : Type} [Field K] {f : ℕ}
-
-theorem diagUnits_pow (a b c : Kˣ) (m : ℕ) :
-    (diagUnits a b c : GL (Fin 3) K) ^ m = diagUnits (a ^ m) (b ^ m) (c ^ m) := by
-  induction m with
-  | zero =>
-    apply Units.ext
-    rw [pow_zero, Units.val_one, coe_diagUnits, ← diagonal_one]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  | succ n ih => rw [pow_succ, ih, diagUnits_mul, pow_succ, pow_succ, pow_succ]
 
 theorem negSwap01_sq : (negSwap01 : GL (Fin 3) K) ^ 2 = 1 := by
   apply Units.ext
@@ -369,7 +338,7 @@ theorem elemWitness_unitary_nine (hK : PiField false 2 f K) (h9 : 9 ∣ 2 ^ f + 
   obtain ⟨hV, hV2, hJV⟩ := zpowers_involution_witness ht2 ht1 hjt
   refine elemWitness_projImage_of hJmem hDmem ?_ ?_ ?_ ?_ ?_ hV hV2 hJV
   ·
-    rw [hJdef, diagUnits_pow]
+    rw [hJdef, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow]
     have h6 : (μ⁻¹ ^ 2) ^ 3 = μ ^ 3 := by
       rw [← pow_mul, inv_pow, show 2 * 3 = 6 by rfl]
       calc (μ ^ 6)⁻¹ = μ ^ 3 * (μ ^ 9)⁻¹ := by group
@@ -399,10 +368,10 @@ theorem elemWitness_unitary_nine (hK : PiField false 2 f K) (h9 : 9 ∣ 2 ^ f + 
     ext i j; fin_cases i <;> fin_cases j <;> simp <;>
       ring
   · intro m hm heq
-    obtain ⟨u, hu⟩ := exists_scalar_of_mk_eq_mk heq
+    obtain ⟨u, hu⟩ := pgl_entries heq
     have h00 := hu 0 0
     have h11 := hu 1 1
-    rw [hJdef, diagUnits_pow, coe_diagUnits, coe_diagTau] at h00 h11
+    rw [hJdef, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, coe_diagUnits, coe_diagTau] at h00 h11
     simp at h00 h11
     rw [h00] at h11
     apply hτ1
@@ -498,7 +467,7 @@ theorem elemWitness_linear_two (hK : PiField true 2 f K) (hq : ModThree true (2 
   · rw [diagTau_pow_three hτ, map_one]
   · refine mk_ne_one_of_diag_ne (i := 0) (k := 2) ?_
     simpa [coe_diagTau] using hτ1
-  · rw [KFacts.cycThree_pow_three, map_one]
+  · rw [RonanItem137PGL.cycThree_cube, map_one]
 
 end LinTwo
 
@@ -536,7 +505,7 @@ theorem k13PZeroElem_holds : K13PZeroElem := by
           norm_num
         omega
   · left
-    obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.exists_projImage_model he hiso
+    obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := L3Proof.exists_model_of_isoLThreePi he hiso
     refine ElemWitness.of_mulEquiv ψ ?_
     by_cases hp2 : p = 2
     · subst hp2

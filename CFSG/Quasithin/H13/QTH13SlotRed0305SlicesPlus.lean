@@ -131,20 +131,12 @@ public import Certificates.Certificate8089
 public import Certificates.Certificate8090
 public import Certificates.Certificate8091
 public import Certificates.Certificate8092
-public import Certificates.Certificate8152
 public import Certificates.Certificate8153
 public import Certificates.Certificate8156
 public import Certificates.Certificate8157
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
 public import Certificates.Certificate1004
 public import Certificates.Certificate1005
-public import Certificates.Certificate1009
 public import Certificates.Certificate1011
-public import Certificates.Certificate1012
-public import Certificates.Certificate1016
-public import Certificates.Certificate1018
-public import Certificates.Certificate3038
 public import Certificates.Certificate8126
 public import Certificates.Certificate431004
 import CFSG.LocalAnalysis.SectionRank.QTK.Main
@@ -631,16 +623,11 @@ public import CFSG.LocalAnalysis.SteinbergCCExistingCLS
 public import CFSG.Milestones.ASVolI.C48.BigYS
 public import CFSG.Open.StandardDefs
 public import CFSG.Quasithin.Background.B3FourConj
-public import CFSG.Quasithin.Background.C116Three.L3Local
-public import CFSG.Quasithin.Background.C116Two.FixMod
-public import CFSG.Quasithin.Background.C116Two.NatLin2Linear
-public import CFSG.Quasithin.Background.C2
 public import CFSG.Quasithin.Background.G10Sixteen
 public import CFSG.Quasithin.Background.G10SixteenC
 public import CFSG.Quasithin.Background.G117Lt5
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamLargeHolds
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamPairCentral
-public import CFSG.Quasithin.Background.Harris.Ln2.Final
 public import CFSG.Quasithin.Background.SimsG4OrthPlusOmega
 public import CFSG.Quasithin.EmptyFaithful.A38c10MSb
 public import CFSG.Quasithin.EmptyFaithful.R3c23Top
@@ -660,10 +647,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1565E
 public import CFSG.Quasithin.EmptyFaithful.S1565G
 public import CFSG.Quasithin.EmptyFaithful.S1565J
 public import CFSG.Quasithin.EmptyFaithful.S1565L17
-public import CFSG.Quasithin.EmptyFaithful.S1565L18
-public import CFSG.Quasithin.EmptyFaithful.S1565M1
 public import CFSG.Quasithin.EmptyFaithful.S1565M11
-public import CFSG.Quasithin.EmptyFaithful.S1565M12
 public import CFSG.Quasithin.EmptyFaithful.S1565M13
 public import CFSG.Quasithin.EmptyFaithful.S1565M3
 public import CFSG.Quasithin.EmptyFaithful.SBd7Case3
@@ -682,7 +666,6 @@ public import CFSG.Quasithin.H13.L32AC47p
 public import CFSG.Quasithin.H13.L32AC50g
 public import CFSG.Quasithin.H13.L32NLem14328e
 public import CFSG.Quasithin.H13.L32NLem14413d
-public import CFSG.Quasithin.H13.L32NSp4Main
 public import CFSG.Quasithin.H13.NQBlockOriginalRControlled
 public import CFSG.Quasithin.H13.NQCoreLemma139
 public import CFSG.Quasithin.H13.NQCoreP134
@@ -710,8 +693,6 @@ public import CFSG.Quasithin.Vol2.Ch4Sec4L443E16Shape
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E17Trans
 public import CFSG.Quasithin.Vol2.Ch8Sec2D1Inputs
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8212G
-public import CFSG.Quasithin.Vol2.KGFactC31HeRefBase
-public import CFSG.Quasithin.Vol2.KGFactC31M23RefBase
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.EightGroupDims
 public import CFSG.RankThree.OddKernel.SporadicKernelCases
@@ -728,15 +709,18 @@ public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.Sporadic.Th.CertificateBase1
 public import CFSG.Sporadic.ThSchreier.KernelAut
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
-public import Certificates.Certificate10056
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
 public import Certificates.Certificate2323
 public import Certificates.Certificate8150
 public import Certificates.Kernel.J4Count.Fix5
+public import CFSG.RankThree.PartOne.KS.J2FiveCheckInputs
+public import Certificates.Certificate7138
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -880,7 +864,7 @@ theorem ys04_of_slots_big_slicesPlus
   have hP619 := CFSG.Quasithin.H13.parabolic6_1_19_of hL0 h432 h615 h6110 h6112 h56 hS5 hR2 hSw
   have h6119 := CFSG.Quasithin.H13.stmt6_1_19_of_slices hL0 h432 h615 h6110 h6112 hDSBL2 hP619
   have hA37Cat := CFSG.QuasithinUnique.Vol2Native.a37ForSQTKCat_proved
-  have hA38Cat := CFSG.Quasithin.H13.a38ForSQTKCat_holds
+  have hA38Cat := Quasithin.H13.A7.a38ForSQTKCat_holds
   have hKF1 := CFSG.Quasithin.H13.outTwoNilpotentFact_holds
   have hKF2 := Quasithin.H13.oddSylowNormalizerFact_of Quasithin.H13.KGAutSyl.factAutSylowM11_holds
       Quasithin.H13.KGAutSyl.factAutSylowM12_holds Quasithin.H13.KGAutSyl.factAutSylowM22_holds
@@ -966,7 +950,7 @@ theorem ys05_of_slots_big_slicesPlus
   have p_Stmt7_1_1 := CFSG.Quasithin.H13.Prop711.stmt7_1_1_of p_Stmt3_2_5 p_Stmt3_2_6Lt p_Stmt3_2_9C p_Stmt3_3_1 p_TheoremC58 p_AS317Sylow p_A37ForSQTK p_A38ForSQTK p_A39ForSQTK p_Stmt3_2_2_eight
   have p_Stmt7_1_1_normal := CFSG.Quasithin.H13.stmt7_1_1_normal_holds p_A37ForSQTK p_A38ForSQTK
   have p_AS_E_6_12 := Quasithin.E6.as_E_6_12_proved Quasithin.H13.KG68.e68ComponentFacts_holds
-  have p_A38ForSQTKCat := CFSG.Quasithin.H13.Frontier331.a38Cat
+  have p_A38ForSQTKCat := Quasithin.H13.A7.a38ForSQTKCat_holds
   have p_A39ForSQTKCat := CFSG.QuasithinUnique.Vol2Native.a39ForSQTKCat_proved
   have p_Stmt3_2_10_four := CFSG.Quasithin.H13.stmt3_2_10_four_holds p_A38ForSQTKCat p_A39ForSQTKCat
   have p_Stmt3_2_10_eight := CFSG.Quasithin.H13.stmt3_2_10_eight_of p_Stmt3_2_3 p_Stmt3_2_2_eight

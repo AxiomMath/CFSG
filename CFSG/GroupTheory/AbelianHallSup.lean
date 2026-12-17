@@ -3,7 +3,7 @@ module
 public import CFSG.GroupTheory.SolvableHallNodes
 public import Mathlib.GroupTheory.Nilpotent
 public import TauCeti.Algebra.Group.Subgroup.ModularLaw
-public import TauCeti.GroupTheory.Commutator
+public import TauCeti.GroupTheory.Commutator.Basic
 
 public section
 

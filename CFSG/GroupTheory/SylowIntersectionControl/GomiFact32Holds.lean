@@ -21,13 +21,11 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.DefsE
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12d
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1Restrict
 public import CFSG.Quasithin.Background.B4Statement
@@ -35,7 +33,6 @@ public import CFSG.Quasithin.Background.F6GoldschmidtList
 public import CFSG.Quasithin.EmptyFaithful.Setting
 public import CFSG.Quasithin.Recognition.GoldschmidtTripleQuotient
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
@@ -49,7 +46,6 @@ import CFSG.CGT.PushingUpLit.CGT6.EmbeddingNodes
 import CFSG.CGT.PushingUpLit.Statements
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
 import CFSG.Dihedral.FourgroupCycleControl
 import CFSG.Dihedral.OriginalCentralizerOddCore
 import CFSG.GH74.SectionalRank
@@ -74,7 +70,11 @@ import CFSG.Quasithin.Background.SmithB51LnRealB
 import CFSG.Quasithin.EmptyFaithful.Gap6R0A
 import CFSG.Quasithin.Vol2.Ch12Sec2Lem25Stmts
 import CFSG.RankThree.PartTwo.Sec6.Statements
-import CFSG.Walter.J1
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -215,27 +215,6 @@ private theorem mem_gomiPstar0Set_map_conj {Y A : Subgroup (MulAut W)}
   · ext w
     simp [MulAut.conj_apply, mul_assoc]
 
-private theorem map_sSup_eq_of_maps {S : Set (Subgroup (MulAut W))} {g : MulAut W}
-    (h : ∀ A ∈ S, A.map (MulAut.conj g).toMonoidHom ∈ S)
-    (h' : ∀ A ∈ S, A.map (MulAut.conj g⁻¹).toMonoidHom ∈ S) :
-    (sSup S).map (MulAut.conj g).toMonoidHom = sSup S := by
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun A hA => ?_
-    exact Subgroup.map_le_iff_le_comap.mp (le_sSup (h A hA))
-  · have h2 : (sSup S).map (MulAut.conj g⁻¹).toMonoidHom ≤ sSup S := by
-      rw [Subgroup.map_le_iff_le_comap]
-      refine sSup_le fun A hA => ?_
-      exact Subgroup.map_le_iff_le_comap.mp (le_sSup (h' A hA))
-    have h3 : ((sSup S).map (MulAut.conj g⁻¹).toMonoidHom).map
-        (MulAut.conj g).toMonoidHom ≤ (sSup S).map (MulAut.conj g).toMonoidHom :=
-      Subgroup.map_mono h2
-    have hcomp : (MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom =
-        MonoidHom.id (MulAut W) := by
-      ext x
-      simp [MulAut.conj_apply, mul_assoc]
-    rwa [Subgroup.map_map, hcomp, Subgroup.map_id] at h3
-
 private theorem gomiGstar0_le_normalizer (Y : Subgroup (MulAut W)) :
     Y ≤ Subgroup.normalizer (gomiGstar0 Y : Set (MulAut W)) := by
   intro g hg
@@ -272,40 +251,6 @@ private theorem exists_minimal_Pstar_of_le [Finite W] {Y A C : Subgroup (MulAut 
     have hB'S : B' ∈ S :=
       ⟨hB'le.trans hBC, ne_bot_of_mem_Pset hB', hB'w.symm.trans hBw⟩
     exact le_antisymm hB'le (hBmin.le_of_le hB'S hB'le)
-
-private theorem le_stabSub_commV_of_le_normalizer {N R : Subgroup (MulAut W)}
-    (hR : R ≤ Subgroup.normalizer (N : Set (MulAut W))) : R ≤ stabSub (commV N) := by
-  intro r hr
-  have hN : N.map (MulAut.conj r).toMonoidHom = N :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hR hr)
-  have hH : (commV N).map r.toMonoidHom = commV N := by
-    rw [← CFSG.Quasithin.commV_map_conj_eq N r, hN]
-  intro u
-  constructor
-  · intro hu
-    have hu' : r u ∈ (commV N).map r.toMonoidHom := by rwa [hH]
-    have := (Subgroup.mem_map_equiv).mp hu'
-    simpa using this
-  · intro hu
-    have : r u ∈ (commV N).map r.toMonoidHom := Subgroup.mem_map_of_mem r.toMonoidHom hu
-    rwa [hH] at this
-
-private theorem le_stabSub_fixV_of_le_normalizer {N R : Subgroup (MulAut W)}
-    (hR : R ≤ Subgroup.normalizer (N : Set (MulAut W))) : R ≤ stabSub (fixV N) := by
-  intro r hr
-  have hN : N.map (MulAut.conj r).toMonoidHom = N :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hR hr)
-  have hH : (fixV N).map r.toMonoidHom = fixV N := by
-    rw [← CFSG.Quasithin.fixV_map_conj_eq N r, hN]
-  intro u
-  constructor
-  · intro hu
-    have hu' : r u ∈ (fixV N).map r.toMonoidHom := by rwa [hH]
-    have := (Subgroup.mem_map_equiv).mp hu'
-    simpa using this
-  · intro hu
-    have : r u ∈ (fixV N).map r.toMonoidHom := Subgroup.mem_map_of_mem r.toMonoidHom hu
-    rwa [hH] at this
 
 private theorem card_fixV_eq_mul_of_isCompl {I J : Subgroup W}
     (hdisj : I ⊓ J = ⊥) (hsup : I ⊔ J = ⊤) {R : Subgroup (MulAut W)}
@@ -685,7 +630,7 @@ private theorem gomiP0_setup (h31 : GomiFact31) [Finite W]
   have hA_stabH : A ≤ stabSub (commV (gomiGstar0 Y)) :=
     le_stabSub_commV_of_le_normalizer hA_le_norm
   have hA_stabU : A ≤ stabSub (fixV (gomiGstar0 Y)) :=
-    le_stabSub_fixV_of_le_normalizer hA_le_norm
+    Quasithin.d321d_le_stabSub_fixV hA_le_norm
   have hCompl : commV (gomiGstar0 Y) ⊔ fixV (gomiGstar0 Y) = ⊤ :=
     (gomi31_facts h31 hW hne hO2).2.2.1
   have hDisj : Disjoint (commV (gomiGstar0 Y)) (fixV (gomiGstar0 Y)) :=
@@ -920,7 +865,7 @@ private theorem gomi_step4_stab_commV [Finite W] {Y : Subgroup (MulAut W)} {H : 
       ((commV i).subgroupOf H).map (a : MulAut H).toMonoidHom = (commV i).subgroupOf H) :
     ∀ i : ↥(gomiNSet Y), A ≤ stabSub (commV (i : Subgroup (MulAut W))) := by
   intro i a ha
-  rw [mem_stabSub_iff_map_eq]
+  rw [StabLat.mem_stabSub_iff_map]
   have h2 : ((commV i).subgroupOf H).map (resHom H ⟨a, hA_stabH ha⟩) =
       (commV i).subgroupOf H := by
     have hmem : resHom H ⟨a, hA_stabH ha⟩ ∈ autSub A H :=

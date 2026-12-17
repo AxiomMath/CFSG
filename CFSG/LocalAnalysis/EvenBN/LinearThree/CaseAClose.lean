@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Sylow
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.ModelFacts
 public import CFSG.LocalAnalysis.OddStandard.Seitz77FusionDefs
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -56,9 +58,9 @@ namespace CaseAData
 variable {G : Type} [Group G] {A : Subgroup G} {d : Datum A} {W : Subgroup G}
   {F : Type} [Field F] (C : CaseAData d W F)
 
-theorem w₁_mem : C.w₁ ∈ C.S₁ := C.sup_eq ▸ mem_sup_right (mem_zpowers _)
+theorem w₁_mem : C.w₁ ∈ C.S₁ := C.sup_eq ▸ Subgroup.mem_sup_right (mem_zpowers _)
 
-theorem t_mem_S₁ : d.t ∈ C.S₁ := C.sup_eq ▸ mem_sup_right C.t_mem
+theorem t_mem_S₁ : d.t ∈ C.S₁ := C.sup_eq ▸ Subgroup.mem_sup_right C.t_mem
 
 theorem t_not_mem_S₀ : d.t ∉ C.S₀ := fun h => by
   have h1 : d.t ∈ C.S₀ ⊓ zpowers C.w₁ := ⟨h, C.t_mem⟩
@@ -296,7 +298,7 @@ theorem exists_conj_le_P_of_conj {G : Type} [Group G] [Finite G] {A : Subgroup G
   have hE'c : E.map (MulAut.conj g⁻¹).toMonoidHom ≤ centralizer ({d.t} : Set G) := by
     intro z hz
     rw [mem_centralizer_singleton_iff]
-    rw [mem_map_conj_iff, inv_inv] at hz
+    rw [ffTorus_mem_map_conj_iff, inv_inv] at hz
     have h1 := hEc _ hz
     rw [← hg] at h1
     calc z * d.t = g⁻¹ * (g * z * g⁻¹ * (g * d.t * g⁻¹)) * g := by group
@@ -309,21 +311,12 @@ theorem exists_conj_le_P_of_conj {G : Type} [Group G] [Finite G] {A : Subgroup G
       _ = c * d.t * c⁻¹ := by rw [← hg]; group
       _ = d.t := by rw [hct]; group
   · have hy' : g⁻¹ * y * g ∈ E.map (MulAut.conj g⁻¹).toMonoidHom := by
-      rw [mem_map_conj_iff]
+      rw [ffTorus_mem_map_conj_iff]
       simpa [mul_assoc] using hy
     have := hcP _ hy'
     have e : c * g⁻¹ * y * (c * g⁻¹)⁻¹ = c * (g⁻¹ * y * g) * c⁻¹ := by group
     rw [e]
     exact this
-
-theorem isPGroup_of_isElemAbelian {G : Type} [Group G] {E : Subgroup G}
-    (hE : IsElemAbelian 2 E) : IsPGroup 2 E := CFSG.Open.IsElemAbelian.isPGroup hE
-
-theorem isElemAbelian_map_conj' {G : Type} [Group G] {E : Subgroup G} (hE : IsElemAbelian 2 E)
-    (k : G) : IsElemAbelian 2 (E.map (MulAut.conj k).toMonoidHom) := by
-  obtain ⟨hab, hsq⟩ := isElemAbelian_map_conj (fun a ha b hb => comm_of_isElemAbelian hE ha hb)
-    (fun a ha => by rw [← sq]; exact hE.2 a ha) k
-  exact isElemAbelian_of_forall hab fun a ha => by rw [sq]; exact hsq a ha
 
 namespace CaseAData
 
@@ -346,12 +339,12 @@ theorem not_conj_mem_S₀ (hf : 3 ≤ f) (hF' : FusionFacts A (2 ^ f)) {V₁ V�
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   by_cases hxW : x ∈ W
-  · obtain ⟨k, -, hkW⟩ := exists_conj_le_P_of_conj d hg (isPGroup_of_isElemAbelian hWe)
-      fun y hy => comm_of_isElemAbelian hWe hy hxW
+  · obtain ⟨k, -, hkW⟩ := exists_conj_le_P_of_conj d hg (WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hWe)
+      fun y hy => RankThreeTheoremC.parity_comm hWe hy hxW
     have hW'P : W.map (MulAut.conj k).toMonoidHom ≤ d.P := by
       rintro _ ⟨y, hy, rfl⟩
       exact hkW y hy
-    have := hd.card_elem_le hF' (by omega) hR hW'P (isElemAbelian_map_conj' hWe k)
+    have := hd.card_elem_le hF' (by omega) hR hW'P (ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hWe k)
     rw [card_map_conj, hWc] at this
     have h1 : q ^ 4 = q ^ 2 * q ^ 2 := by ring
     have h64 : 2 < q ^ 2 := by nlinarith
@@ -367,21 +360,21 @@ theorem not_conj_mem_S₀ (hf : 3 ≤ f) (hF' : FusionFacts A (2 ^ f)) {V₁ V�
     have hA : coordA ex = 0 := (mem_radTwo _).1 hexR2
     have hB : coordB ex ≠ 0 := fun h' => hex1 ((mem_radOne _).2 h')
     have hZcomm : ∀ z ∈ C.Zc, z * x = x * z := fun z hz => C.comm_of_mem_Zc hz hx
-    have hZe : IsElemAbelian 2 C.Zc := IsElemAbelian.mono hWe C.Zc_le_W
+    have hZe : IsElemAbelian 2 C.Zc := Tits.N.P2b.elemAb_mono hWe C.Zc_le_W
     have hxZ : x ∉ C.Zc := fun h' => hxW (C.Zc_le_W h')
     have hEe : IsElemAbelian 2 (C.Zc ⊔ zpowers x) := isElemAbelian_sup_zpowers hZe hZcomm hx2
     have hEcard : Nat.card ↥(C.Zc ⊔ zpowers x) = 2 * q ^ 2 := by
       have := card_eq_two_mul_card_inf (F := C.Zc ⊔ zpowers x) (V := C.Zc) (t := x)
-        (mem_sup_right (mem_zpowers x)) hxZ (fun y hy => (mem_sup_zpowers_iff hZcomm hx2).1 hy)
+        (Subgroup.mem_sup_right (mem_zpowers x)) hxZ (fun y hy => (mem_sup_zpowers_iff hZcomm hx2).1 hy)
       rw [this, inf_eq_right.mpr le_sup_left, C.card_Zc, hF]
-    obtain ⟨k, -, hkE⟩ := exists_conj_le_P_of_conj d hg (isPGroup_of_isElemAbelian hEe)
-      fun y hy => comm_of_isElemAbelian hEe hy (mem_sup_right (mem_zpowers x))
+    obtain ⟨k, -, hkE⟩ := exists_conj_le_P_of_conj d hg (WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hEe)
+      fun y hy => RankThreeTheoremC.parity_comm hEe hy (Subgroup.mem_sup_right (mem_zpowers x))
     set E' := (C.Zc ⊔ zpowers x).map (MulAut.conj k).toMonoidHom with hE'
     have hE'P : E' ≤ d.P := by
       rintro _ ⟨y, hy, rfl⟩
       exact hkE y hy
     have hE'card : Nat.card E' = 2 * q ^ 2 := by rw [hE', card_map_conj, hEcard]
-    have hadj := hd.elem_eq_adj hF' (by omega) hR hE'P (isElemAbelian_map_conj' hEe k)
+    have hadj := hd.elem_eq_adj hF' (by omega) hR hE'P (ComponentClassification.GMS78.isElemAbelian_map_mulAutConj hEe k)
       hE'card.ge
     set Q : Subgroup G := C.S₀ ⊓ centralizer ({x} : Set G) with hQ
     have hQc : ∀ y ∈ Q, ∀ z ∈ C.Zc ⊔ zpowers x, z * y = y * z := by

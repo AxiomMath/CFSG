@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.S151S9TM24
 public import CFSG.Quasithin.EmptyFaithful.S151S9UTr
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Z1c
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatM24
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -45,7 +47,7 @@ theorem m24_mldAtSylow :
     refine le_antisymm (hZ' ▸ hWS) ?_
     obtain ⟨w, hw1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hW0
     have hwz : (w : A312M24.G24) ∈ Subgroup.zpowers z₀ := hZ' ▸ hWS w.2
-    rcases CFSG.Quasithin.S151S9T.LatAux.eq_one_or_eq_of_mem_zpowers hz2 hwz with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hz2 hwz with h1 | h1
     · exact absurd (Subtype.ext h1) hw1
     · rw [Subgroup.zpowers_le, ← h1]
       exact w.2
@@ -56,7 +58,7 @@ theorem m24_mldAtSylow :
     rw [hWz] at hw
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
     have hyz : z₀ * y = y * z₀ :=
-      CFSG.Quasithin.S151S9T.LatAux.mem_centralizer_single_iff.mp (h4 hy)
+      sixK_mem_cent_iff.mp (h4 hy)
     exact (Commute.zpow_left hyz k).eq
   obtain ⟨j, hj, hYj, -⟩ := A312M24.overgroup_member m24Lat_of_cert hSY hY
   have hY4j : (A312M24.m24CtxE m24Lat_of_cert).Y 4 ≤ (A312M24.m24CtxE m24Lat_of_cert).Y j := by

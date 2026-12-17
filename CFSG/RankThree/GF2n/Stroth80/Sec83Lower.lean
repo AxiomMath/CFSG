@@ -34,7 +34,7 @@ theorem sec83Lower_of_53 (h53 : Stroth53Statement) (hInv : Sec8InvStatement) :
   have he := h53.2.2.2.2 G M Q Z B hc n t hs h8.spNat (Rt M (LB M Q B) t)
     (Vt M (LB M Q B) B Z t) (Wt Q (Vt M (LB M Q B) B Z t)) rfl rfl rfl
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hZW : Z ≤ Wt Q (Vt M (LB M Q B) B Z t) := fun x hx =>
     ⟨hc.Z_le_Q hx, Subgroup.mem_centralizer_iff.mpr fun v hv =>
       (hc.hyp.toHyp79.V_central hx (hVQ hv)).symm⟩

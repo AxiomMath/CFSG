@@ -50,7 +50,7 @@ theorem _root_.CFSG.ClassicalInvolution.Q3.TL4.AECoverHyp.conjE {I : AEIdent P n
     rw [hH.label_inj L hL L' hL' ((I.map_conj g).symm.trans (h.trans (I.map_conj g)))]
   twin_comm := by
     rintro α h _ ⟨L, hL, rfl⟩ _ ⟨L', hL', rfl⟩ hl hl'
-    exact comm_conjSub (hH.twin_comm α h L hL L' hL' ((I.map_conj g).symm.trans hl)
+    exact MuTab.commute_conjSub (hH.twin_comm α h L hL L' hL' ((I.map_conj g).symm.trans hl)
       ((I.map_conj g).symm.trans hl')) g
   twin_z := by
     rintro α h _ ⟨L, hL, rfl⟩ _ ⟨L', hL', rfl⟩ hl hl' v v' hv hv'

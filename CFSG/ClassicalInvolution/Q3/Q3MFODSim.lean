@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3MFODFrame
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,52 +17,8 @@ section Field
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem cases_of_card_three (hF : Nat.card F = 3) (x : F) : x = 0 ∨ x = 1 ∨ x = -1 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hc : Fintype.card F = 3 := by rw [← Nat.card_eq_fintype_card]; exact hF
-  have h := FiniteField.pow_card x
-  rw [hc] at h
-  have h3 : x * (x - 1) * (x + 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.mp h3 with h4 | h4
-  · rcases mul_eq_zero.mp h4 with h5 | h5
-    · exact Or.inl h5
-    · exact Or.inr (Or.inl (sub_eq_zero.mp h5))
-  · exact Or.inr (Or.inr (eq_neg_of_add_eq_zero_left h4))
-
-theorem two_ne_zero_of_card_three (hF : Nat.card F = 3) : (2 : F) ≠ 0 :=
-  two_ne_zero_of_odd_card (by rw [hF]; decide)
-
 theorem neg_one_ne_one_of_card_three (hF : Nat.card F = 3) : (-1 : F) ≠ 1 := fun h =>
   two_ne_zero_of_card_three hF (by linear_combination (-1 : F) * h)
-
-theorem sq_ne_neg_one_of_card_three (hF : Nat.card F = 3) (x : F) : x ^ 2 ≠ -1 := by
-  intro h
-  rcases cases_of_card_three hF x with rfl | rfl | rfl
-  · simp at h
-  · exact neg_one_ne_one_of_card_three hF (by simpa using h.symm)
-  · exact neg_one_ne_one_of_card_three hF (by simpa using h.symm)
-
-theorem det_of_sq_neg_one (hF : Nat.card F = 3) {h : Matrix (Fin 2) (Fin 2) F}
-    (hh : h * h = -1) : h.det = 1 := by
-  have e00 := congrFun (congrFun hh 0) 0
-  have e01 := congrFun (congrFun hh 0) 1
-  have e10 := congrFun (congrFun hh 1) 0
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01 e10
-  rw [Matrix.det_fin_two]
-  by_cases hs : h 0 0 + h 1 1 = 0
-  · have hs' : h 1 1 = -h 0 0 := by linear_combination hs
-    rw [hs']
-    linear_combination -e00
-  · exfalso
-    have hq : h 0 1 = 0 := by
-      have : h 0 1 * (h 0 0 + h 1 1) = 0 := by linear_combination e01
-      exact (mul_eq_zero.mp this).resolve_right hs
-    have hr : h 1 0 = 0 := by
-      have : h 1 0 * (h 0 0 + h 1 1) = 0 := by linear_combination e10
-      exact (mul_eq_zero.mp this).resolve_right hs
-    rw [hq, hr] at e00
-    exact sq_ne_neg_one_of_card_three hF (h 0 0) (by linear_combination e00)
 
 end Field
 
@@ -98,7 +55,7 @@ theorem sim_cases (hF3 : Nat.card F = 3) (hQ : (polarBilin Q).Nondegenerate)
   have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF3
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := F) (by omega)
   have hμ2 : μ * μ = 1 := by
-    rcases cases_of_card_three hF3 μ with h | h | h
+    rcases eq_zero_or_one_or_neg_one hF3 μ with h | h | h
     · exact absurd h hμ
     · rw [h]; ring
     · rw [h]; ring
@@ -126,9 +83,9 @@ theorem sim_cases (hF3 : Nat.card F = 3) (hQ : (polarBilin Q).Nondegenerate)
     have h2' := congrArg fr.coords h1
     rw [Frame.coords_incl, map_smul, Frame.coords_incl] at h2'
     simpa using h2'
-  rcases cases_of_card_three hF3 μ with h0 | hμ1 | hμ1
+  rcases eq_zero_or_one_or_neg_one hF3 μ with h0 | hμ1 | hμ1
   · exact absurd h0 hμ
-  · rcases cases_of_card_three hF3 c with h0 | hc1 | hc1
+  · rcases eq_zero_or_one_or_neg_one hF3 c with h0 | hc1 | hc1
     · exact absurd h0 hc0
     · left
       refine ⟨hμ1, LinearEquiv.ext fun v => ?_⟩
@@ -138,7 +95,7 @@ theorem sim_cases (hF3 : Nat.card F = 3) (hQ : (polarBilin Q).Nondegenerate)
       left
       refine ⟨hμ1, fun v => ?_⟩
       rw [hc', hc1, neg_one_smul]
-  · rcases cases_of_card_three hF3 c with h0 | hc1 | hc1
+  · rcases eq_zero_or_one_or_neg_one hF3 c with h0 | hc1 | hc1
     · exact absurd h0 hc0
     · right
       right
@@ -147,7 +104,7 @@ theorem sim_cases (hF3 : Nat.card F = 3) (hQ : (polarBilin Q).Nondegenerate)
       rfl
     · exfalso
       have hh2 : h * h = -1 := by rw [hhc, hc1, neg_smul, one_smul]
-      have h1 := det_of_sq_neg_one hF3 hh2
+      have h1 := TA3.TwinFr.det_eq_one_of_sq_three hF3 hh2
       rw [hdet, hμ1] at h1
       exact neg_one_ne_one_of_card_three hF3 h1
 

@@ -3,6 +3,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ONanCMCentBase
 public import Certificates.Data.ONanB2Tabs
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -13,13 +14,6 @@ theorem wordPerm_wpow (w : List ℕ) : ∀ n : ℕ, wordPerm (wpow w n) = wordPe
   | n + 1 => by
     rw [show wpow w (n + 1) = w ++ wpow w n by simp [wpow, List.replicate_succ],
       wordPerm_append, wordPerm_wpow w n, pow_succ']
-
-theorem lt12_append {v w : List ℕ} (hv : ∀ c ∈ v, c < 12) (hw : ∀ c ∈ w, c < 12) :
-    ∀ c ∈ v ++ w, c < 12 := by
-  intro c hc
-  rcases List.mem_append.1 hc with h | h
-  · exact hv c h
-  · exact hw c h
 
 theorem lt12_wpow {w : List ℕ} (hw : ∀ c ∈ w, c < 12) (n : ℕ) : ∀ c ∈ wpow w n, c < 12 := by
   intro c hc
@@ -36,10 +30,10 @@ theorem lt12_r1W : ∀ c ∈ r1W, c < 12 := by decide
 theorem lt12_r2W : ∀ c ∈ r2W, c < 12 := by decide
 
 theorem lt12_rW (i j : ℕ) : ∀ c ∈ rW i j, c < 12 :=
-  lt12_append (lt12_wpow lt12_r1W i) (lt12_wpow lt12_r2W j)
+  msg_lt_app (lt12_wpow lt12_r1W i) (lt12_wpow lt12_r2W j)
 
 theorem lt12_sW (k l : ℕ) : ∀ c ∈ sW k l, c < 12 :=
-  lt12_append (lt12_wpow lt12_zW k) (lt12_wpow lt12_dW l)
+  msg_lt_app (lt12_wpow lt12_zW k) (lt12_wpow lt12_dW l)
 
 theorem lt12_tGens : ∀ k : ℕ, ∀ c ∈ tGens[k]!, c < 12
   | 0 => by decide
@@ -65,20 +59,20 @@ theorem lt12_rsWords : ∀ w ∈ rsWords, ∀ c ∈ w, c < 12 := by
   intro w hw
   simp only [rsWords, List.mem_flatMap, List.mem_map] at hw
   obtain ⟨i, -, j, -, k, -, l, -, rfl⟩ := hw
-  exact lt12_append (lt12_rW i j) (lt12_sW k l)
+  exact msg_lt_app (lt12_rW i j) (lt12_sW k l)
 
 theorem lt12_qWords : ∀ w ∈ qWords, ∀ c ∈ w, c < 12 := by
   intro w hw
   simp only [qWords, List.mem_flatMap, List.mem_map] at hw
   obtain ⟨k, -, l, -, rfl⟩ := hw
-  exact lt12_append (lt12_wpow lt12_yW k) (lt12_wpow lt12_fW l)
+  exact msg_lt_app (lt12_wpow lt12_yW k) (lt12_wpow lt12_fW l)
 
 theorem lt12_swWords {w : List ℕ} (hw : ∀ c ∈ w, c < 12) :
     ∀ v ∈ swWords w, ∀ c ∈ v, c < 12 := by
   intro v hv
   simp only [swWords, List.mem_flatMap, List.mem_map] at hv
   obtain ⟨k, -, l, -, m, -, rfl⟩ := hv
-  exact lt12_append (lt12_sW k l) (lt12_wpow hw m)
+  exact msg_lt_app (lt12_sW k l) (lt12_wpow hw m)
 
 theorem rW_inj' : ∀ i j i' j' : Fin 3, rW i j = rW i' j' → i = i' ∧ j = j' := by
   decide

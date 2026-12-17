@@ -12,9 +12,6 @@ open Subgroup CFSG.Blueprint
 
 variable {Y : Type} [Group Y] {τ : Y}
 
-private theorem z2a5_odd_oddCore [Finite Y] : Odd (Nat.card (oddCore Y)) :=
-  CFSG.ComponentClassification.OddCore.odd_card Y
-
 theorem z2a5_cent_inf_oddCore [Finite Y] (h : Z2A5Hyp Y τ) :
     centralizer ({τ} : Set Y) ⊓ oddCore Y = ⊥ := by
   have hinv := (sec128_oddCore_cent τ h.1 h.2.1 h.2.2).1
@@ -32,7 +29,7 @@ theorem z2a5_cent_inf_oddCore [Finite Y] (h : Z2A5Hyp Y τ) :
     have h3 : orderOf o ∣ Nat.card (oddCore Y) := by
       rw [← orderOf_mk o hoO]
       exact orderOf_dvd_natCard _
-    exact z2a5_odd_oddCore.of_dvd_nat h3
+    exact OddTranspositions.oddCore_odd_cfsg.of_dvd_nat h3
   have h4 : orderOf o = 1 := by
     rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h5 | h5
     · exact h5
@@ -44,7 +41,7 @@ theorem z2a5_quot_cent [Finite Y] (h : Z2A5Hyp Y τ) :
     centralizer ({(τ : Y ⧸ oddCore Y)} : Set (Y ⧸ oddCore Y)) =
       (centralizer ({τ} : Set Y)).map (QuotientGroup.mk' (oddCore Y)) :=
   CFSG.ComponentClassification.AschbacherToolkit.centralizer_quotient_odd (oddCore Y)
-    z2a5_odd_oddCore τ h.1
+    OddTranspositions.oddCore_odd_cfsg τ h.1
 
 theorem z2a5_map_oTwoRes {Z : Type} [Group Z] (f : Y →* Z) {H : Subgroup Y}
     (hf : H ⊓ f.ker = ⊥) : (oTwoRes H).map f = oTwoRes (H.map f) := by

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.OddSporadicHolds
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.RuFi23
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporM11
 public import CFSG.RankThree.PartTwo.KFacts.KP4
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.P1ThreeSporOrders
 
 public section
 
@@ -13,24 +14,6 @@ set_option linter.unusedSectionVars false
 namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.ONan.Cat3
 
 open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic
-
-private theorem card_centralizer_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    Nat.card (Subgroup.centralizer ({x} : Set G)) =
-      Nat.card (Subgroup.centralizer ({e x} : Set H)) := by
-  have h : (Subgroup.centralizer ({x} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set H) := by
-    ext y
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro hy
-      have := congrArg e hy
-      rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at this
-    · intro hy
-      apply e.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hy
-  rw [← h, Subgroup.card_map_of_injective e.injective]
 
 private theorem spor_ord_cases : ∀ s : TauCeti.SporadicName,
     9 ∣ CFSG.AGLEmbedding.sporOrd s → ¬ 27 ∣ CFSG.AGLEmbedding.sporOrd s →
@@ -79,7 +62,7 @@ theorem sporadic_cases {L : Type} [Group L] [Finite L] (h : SporadicRep L)
       rw [hx1', orderOf_one] at hx
       norm_num at hx
     have hc := hC.card_centralizer hx
-    rw [card_centralizer_equiv e x, carrier_M11_card_centralizer hx3 hx1] at hc
+    rw [Sporadic.Co1Block.card_centralizer_equiv e x, carrier_M11_card_centralizer hx3 hx1] at hc
     rcases hc with hc | hc <;> omega
   ·
     obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := L) 3 h3dvd

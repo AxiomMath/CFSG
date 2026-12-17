@@ -1,12 +1,11 @@
 module
 
 public import CFSG.RankThree.Asc83Table.MatGroup
-public import CFSG.RankThree.Asc83Table.HSCheck
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF2Fast
 public import CFSG.Sporadic.HS
 public import Certificates.Certificate8000
-public import Certificates.Certificate3167
 public import Certificates.Kernel.SporSch.J4S.NoCP
+public meta import CFSG.RankThree.Asc83Table.HSData
 
 public section
 
@@ -18,18 +17,18 @@ theorem facts : E9Facts hsCert 5 6 0 0 0 0 :=
   ⟨mem_facts 0 rfl, mem_facts 1 rfl, mem_facts 4 rfl, mem_facts 5 rfl, mem_facts 6 rfl,
     mem_facts 7 rfl, mem_facts 8 rfl⟩
 
-noncomputable abbrev E : E9Basis NativeSporadic.HS := facts.basis (spec2fr 20) hs_check
+noncomputable abbrev E : E9Basis NativeSporadic.HS := facts.basis (spec2fr 20) Certificates.certificate8000
 
 @[expose] def sdR : GL23 := gl23 !![0, 1; 1, 1] !![2, 1; 1, 0] (by decide) (by decide)
 
 @[expose] def sdS : GL23 := gl23 !![1, 0; 1, 2] !![1, 0; 1, 2] (by decide) (by decide)
 
 theorem sdR_mem : sdR ∈ E.rhoE.range :=
-  facts.mem_range (spec2fr 20) hs_check (g := 7) (o := 8) (pp := 0) (q := 1) (r := 1) (s := 1)
+  facts.mem_range (spec2fr 20) Certificates.certificate8000 (g := 7) (o := 8) (pp := 0) (q := 1) (r := 1) (s := 1)
     (mem_facts 2 rfl) (mem_facts 9 rfl) (mem_facts 10 rfl) (by decide)
 
 theorem sdS_mem : sdS ∈ E.rhoE.range :=
-  facts.mem_range (spec2fr 20) hs_check (g := 8) (o := 6) (pp := 1) (q := 0) (r := 1) (s := 2)
+  facts.mem_range (spec2fr 20) Certificates.certificate8000 (g := 8) (o := 6) (pp := 1) (q := 0) (r := 1) (s := 2)
     (mem_facts 3 rfl) (mem_facts 11 rfl) (mem_facts 12 rfl) (by decide)
 
 theorem sdR_pow : sdR ^ 8 = 1 := by decide +kernel
@@ -41,12 +40,8 @@ theorem sd_conj : sdS * sdR * sdS⁻¹ = sdR ^ 3 := by decide +kernel
 theorem sd_ne : ∀ i : Fin 8, ∀ e : Fin 2, sdR ^ (i : ℕ) * sdS ^ (e : ℕ) = 1 → i = 0 ∧ e = 0 := by
   decide +kernel
 
-theorem not_dvd_card : ¬ 27 ∣ Nat.card NativeSporadic.HS := by
-  rw [CFSG.Sporadic.HS.card_HS]
-  decide
-
 theorem automizer_P0 : Nonempty (Automizer E.sub ≃* CFSG.Open.SemidihedralGroup 4) :=
-  E.nonempty_semidihedral (E.three_not_dvd not_dvd_card) sdR_mem sdS_mem sdR_pow sdS_pow sd_conj
+  E.nonempty_semidihedral (E.three_not_dvd PartTwo.Sec12.Hering129C.not_twentySeven_dvd_HS) sdR_mem sdS_mem sdR_pow sdS_pow sd_conj
     sd_ne
 
 theorem factorization_card : (Nat.card NativeSporadic.HS).factorization 3 = 2 := by

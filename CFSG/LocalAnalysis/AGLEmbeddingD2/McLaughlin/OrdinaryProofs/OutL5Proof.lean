@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.RowClauseO
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanCoverThreeRank
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherLinTwo
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.AGLEmbeddingD2.McLaughlin.OrdinaryProofs
 
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
 open CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem mulAut_pow_apply_iterate {G : Type} [Group G] (ψ : MulAut G) (m : ℕ) (x : G) :
-    (ψ ^ m) x = ψ^[m] x := by
-  induction m generalizing x with
-  | zero => rfl
-  | succ m ih =>
-    rw [pow_succ, Function.iterate_succ_apply, ← ih]
-    rfl
 
 theorem autThreePowInner_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (hY : AutThreePowInner Y) : AutThreePowInner X := by
@@ -46,7 +39,7 @@ theorem autThreePowInner_of_not_three_dvd_outer {G : Type} [Group G]
   have hpow1 : (ψ : MulAut G) ^ (3 ^ k) = 1 := by
     apply MulEquiv.ext
     intro x
-    rw [mulAut_pow_apply_iterate, hψ]
+    rw [mulAut_pow_apply, hψ]
     rfl
   have hq : (QuotientGroup.mk (s := inner G) (ψ : MulAut G) : Outer G) ^ (3 ^ k) = 1 := by
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, hpow1]

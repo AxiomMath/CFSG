@@ -43,7 +43,7 @@ theorem noCfgS429_co2 :
   have hout : ¬ 3 ∣ Nat.card (Outer (Blueprint.NativeSporadic.Carrier .Co2)) := by
     rw [RankThree.PartOne.SPOR.card_outer_Co2]
     norm_num
-  exact noCfgS429_of_subgroupModel (e.trans co2PermEquiv) (center_eq_bot_of_simple_nonab hna)
+  exact noCfgS429_of_subgroupModel (e.trans co2PermEquiv) (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e hout) good429_co2
 
 theorem rowSOf429_co2 :

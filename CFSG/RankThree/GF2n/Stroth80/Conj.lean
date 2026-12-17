@@ -13,14 +13,7 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
 
 omit [Finite G] in
-private theorem normalizer_conj_aux (g : G) (X : Subgroup G) :
-    Subgroup.normalizer (conjSubgroup g X : Set G) =
-      conjSubgroup g (Subgroup.normalizer (X : Set G)) :=
-  (Subgroup.map_normalizer_eq_of_bijective (f := (MulAut.conj g).toMonoidHom) X
-    (MulAut.conj g).bijective).symm
-
-omit [Finite G] in
-private theorem inSubgroup_gF_conj (N : Subgroup G) (g : G) :
+public theorem inSubgroup_gF_conj (N : Subgroup G) (g : G) :
     inSubgroup generalizedFitting (conjSubgroup g N) =
       conjSubgroup g (inSubgroup generalizedFitting N) := by
   let e : ↥N ≃* ↥(conjSubgroup g N) := MulEquiv.subgroupMap (MulAut.conj g) N

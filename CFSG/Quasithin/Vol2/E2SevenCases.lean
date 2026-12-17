@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.E2SevenNS
 public import CFSG.Quasithin.Background.B1MoreElevenA
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
+import CFSG.Shared.Quasithin.Background.E2TwoProofY
 
 public section
 
@@ -42,7 +45,7 @@ theorem starCase2_of (h : Hyp28 H T M V) {K : Subgroup G} (hKc : K ∈ cComp H)
   have hnab : ∃ a b : ↥(star M H K), a * b ≠ b * a := by
     have : Group.IsPerfect ↥K := A36A.isPerfect_of_mem_cComp hKc
     have : Nontrivial ↥(star M H K) := hs.toNontrivial
-    exact nonabelian_of_perfect_of_surjective
+    exact nonabelian_of_perfect_surjective
       (((E2P.starMap M H).subgroupMap (K.subgroupOf H)).comp
         (Subgroup.subgroupOfEquivOfLe hKH).symm.toMonoidHom)
       (((E2P.starMap M H).subgroupMap_surjective _).comp

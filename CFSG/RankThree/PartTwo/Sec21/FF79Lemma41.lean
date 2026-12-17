@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma14
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma41Base
 public import CFSG.RankThree.PartTwo.Sec21.FF79JL5
 public import CFSG.RankThree.PartTwo.Sec21.FF79KOneSix
+import CFSG.Mathlib.GroupTheory.PGroup
 
 
 public section
@@ -34,40 +35,8 @@ theorem le_cenS_of_normal {J : Subgroup G} (hq : CFSG.IsQuasisimple ↥J) {W : S
     exact congrArg Subtype.val this
 
 omit [Finite G] in
-theorem not_mem_of_isPGroup_two {N : Subgroup G} (hN : IsPGroup 2 N) {t : G}
-    (ht : orderOf t = 3) : t ∉ N := by
-  intro htN
-  obtain ⟨k, hk⟩ := hN ⟨t, htN⟩
-  have h1 : t ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
-  have h2 : 3 ∣ 2 ^ k := ht ▸ orderOf_dvd_of_pow_eq_one h1
-  have h3 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h2
-  omega
-
-omit [Finite G] in
 theorem isPGroup_conjBy {p : ℕ} {V : Subgroup G} (hV : IsPGroup p V) (g : G) :
     IsPGroup p (conjBy g V) := hV.of_equiv ((MulAut.conj g).subgroupMap V)
-
-omit [Finite G] in
-theorem conjBy_cenS (g : G) (H : Subgroup G) : CenS (conjBy g H) = conjBy g (CenS H) := by
-  ext z
-  constructor
-  · intro hz
-    refine ⟨g⁻¹ * z * g, ?_, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-    show g⁻¹ * z * g ∈ CenS H
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    have := Subgroup.mem_centralizer_iff.mp hz (g * h * g⁻¹) ⟨h, hh, by simp⟩
-    calc h * (g⁻¹ * z * g) = g⁻¹ * ((g * h * g⁻¹) * z) * g := by group
-      _ = g⁻¹ * (z * (g * h * g⁻¹)) * g := by rw [this]
-      _ = g⁻¹ * z * g * h := by group
-  · rintro ⟨c, hc, rfl⟩
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨h, hh, rfl⟩
-    have := Subgroup.mem_centralizer_iff.mp hc h hh
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * h * g⁻¹ * (g * c * g⁻¹) = g * (h * c) * g⁻¹ := by group
-      _ = g * (c * h) * g⁻¹ := by rw [this]
-      _ = g * c * g⁻¹ * (g * h * g⁻¹) := by group
 
 omit [Finite G] in
 theorem conjBy_closure_pair {n b b₁ : G} (h1 : n * b * n⁻¹ = b₁) (h2 : n * b₁ * n⁻¹ = b) :
@@ -89,7 +58,7 @@ theorem X_le_cenS_gen : Opp 3 (Cen b) ≤ CenS J := by
   obtain ⟨t, ht, hto⟩ := S.exists_order3
   have hW : X ⊓ J ≤ CenS J := by
     refine le_cenS_of_normal S.hq inf_le_right (fun j hj w hw => ?_) ht.2 ?_
-    · exact ⟨Opp_conj_mem (hJc hj) hw.1, J.mul_mem (J.mul_mem hj hw.2) (J.inv_mem hj)⟩
+    · exact ⟨m42_Opp_conj_mem (hJc hj) hw.1, J.mul_mem (J.mul_mem hj hw.2) (J.inv_mem hj)⟩
     · intro htX
       have h3 := Subgroup.orderOf_dvd_natCard X htX.1
       rw [hto] at h3
@@ -100,7 +69,7 @@ theorem X_le_cenS_gen : Opp 3 (Cen b) ≤ CenS J := by
     have hjc : j ∈ Cen b := hJc hj
     have hc : x * j * x⁻¹ * j⁻¹ ∈ X ⊓ J := by
       refine ⟨?_, J.mul_mem (S.hJn x hxc j hj) (J.inv_mem hj)⟩
-      have h2 := X.mul_mem hx (Opp_conj_mem hjc (X.inv_mem hx))
+      have h2 := X.mul_mem hx (m42_Opp_conj_mem hjc (X.inv_mem hx))
       simpa [mul_assoc] using h2
     exact ⟨hc.2, hW hc⟩)
   rw [Subgroup.mem_centralizer_iff]
@@ -145,7 +114,7 @@ theorem two_group_cen_le {Vs : Subgroup G} (hV : IsPGroup 2 Vs)
   obtain ⟨t₀, ht₀, ht₀o⟩ := S.exists_order3
   have hW : Vs ⊓ J ≤ CenS J := by
     refine le_cenS_of_normal S.hq inf_le_right (fun j hj w hw => ?_) ht₀.2
-      (fun h => not_mem_of_isPGroup_two hV ht₀o h.1)
+      (fun h => Late.not_mem_of_isPGroup_two hV ht₀o h.1)
     exact ⟨hJ j hj w hw.1, J.mul_mem (J.mul_mem hj hw.2) (J.inv_mem hj)⟩
   intro t ht
   have htJ : t ∈ CenS J := by
@@ -192,7 +161,7 @@ theorem opp_cenS_pair {b : G} {J B : Subgroup G} (S : Setup14 5 b J B) (hCA : FF
     obtain ⟨-, hY5⟩ := hCA G 5 J (B ⊓ J) (Or.inr rfl) S.hq S.hyp.model S.hB0 α hα hαo Y
       (hYle.trans (hAcen.trans S.cen_le_nor))
       (hYle.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hαA)))
-      (Opp_coprime 3 _) (fun j hj y hy => Opp_conj_mem (hjA j hj) hy)
+      (Opp_coprime 3 _) (fun j hj y hy => m42_Opp_conj_mem (hjA j hj) hy)
     intro y hy
     refine S.c0_mem_X ⟨hAcen (hYle hy), hY5 rfl hy⟩ (N := Nat.card Y) ?_ ?_
     · exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (Opp_coprime 3 _)
@@ -200,7 +169,7 @@ theorem opp_cenS_pair {b : G} {J B : Subgroup G} (S : Setup14 5 b J B) (hCA : FF
       have h := congrArg Subtype.val this
       rw [Subgroup.coe_pow, Subgroup.coe_one] at h
       exact h
-  · refine le_Opp_of_normalized ?_ (fun h hh x hx => Opp_conj_mem (hAcen hh) hx)
+  · refine le_Opp_of_normalized ?_ (fun h hh x hx => m42_Opp_conj_mem (hAcen hh) hx)
       (Opp_coprime 3 _)
     intro x hx
     rw [Subgroup.mem_centralizer_iff]
@@ -235,7 +204,7 @@ theorem ff79_4_1_of
   have hXn : conjBy n₁ (Opp 3 (Cen b)) = Opp 3 (Cen b) := by
     have e : conjBy n₁ (Opp 3 (CenS (Subgroup.closure {b, b₁}))) =
         Opp 3 (CenS (Subgroup.closure {b, b₁})) := by
-      rw [conjBy_Opp, ← conjBy_cenS, conjBy_closure_pair hn1b hn1b1]
+      rw [conjBy_Opp, ← l14_conjBy_cenS, conjBy_closure_pair hn1b hn1b1]
     rwa [opp_cenS_pair S hCA h.hb₁ hb₁o] at e
   obtain ⟨V, hV⟩ := exists_sylowOf_p (p := 2) (Opp 3 (Cen b))
   have hVX : V ≤ Opp 3 (Cen b) := hV.1
@@ -256,15 +225,15 @@ theorem ff79_4_1_of
     rw [this]
     group
   have hJV : J ≤ Nor V := fun j hj =>
-    mem_nor_of_forall (fun y hy => by rw [hVJ j hj y hy]; exact hy)
+    StandardType.GGFF.mem_nor_of_conj_mem (fun y hy => by rw [hVJ j hj y hy]; exact hy)
   have hVs2 : IsPGroup 2 (Op 2 (Nor V)) := Op_isPGroup _
   have hVV : V ≤ Op 2 (Nor V) := by
-    refine le_Op_of_normalized (fun y hy => mem_nor_of_forall (fun z hz =>
+    refine le_Op_of_normalized (fun y hy => StandardType.GGFF.mem_nor_of_conj_mem (fun z hz =>
       V.mul_mem (V.mul_mem hy hz) (V.inv_mem hy))) (fun g hg x hx => ?_) hV.2.1
     exact ((Subgroup.mem_set_normalizer_iff.mp hg) x).mp hx
   have hJV' : ∀ j ∈ J, ∀ z ∈ Op 2 (Nor V), j * z * j⁻¹ ∈ Op 2 (Nor V) :=
     fun j hj z hz => Op_conj_mem (hJV hj) hz
-  have hJVs : J ≤ Nor (Op 2 (Nor V)) := fun j hj => mem_nor_of_forall (hJV' j hj)
+  have hJVs : J ≤ Nor (Op 2 (Nor V)) := fun j hj => StandardType.GGFF.mem_nor_of_conj_mem (hJV' j hj)
   have hT : Op 2 (Nor V) ⊓ Cen b ≤ V := by
     have hTX : Op 2 (Nor V) ⊓ Cen b ≤ Opp 3 (Cen b) := S.two_group_cen_le hVs2 hJV'
     have hTp : IsPGroup 2 ↥(Op 2 (Nor V) ⊓ Cen b) := hVs2.to_inf_left
@@ -282,7 +251,7 @@ theorem ff79_4_1_of
       rw [← hXn]
       exact Subgroup.map_mono hVX hz
     obtain ⟨k, hk, hkQ⟩ := exists_conj_le_sylowOf_p hV hQX (isPGroup_conjBy hV.2.1 n₁)
-    refine ⟨k * n₁, mem_nor_of_forall (fun y hy => ?_), ?_⟩
+    refine ⟨k * n₁, StandardType.GGFF.mem_nor_of_conj_mem (fun y hy => ?_), ?_⟩
     · have := hkQ (n₁ * y * n₁⁻¹) ⟨y, hy, rfl⟩
       simpa [mul_assoc] using this
     · have hkc : b₁ * k = k * b₁ :=
@@ -308,11 +277,11 @@ theorem ff79_4_1_of
   have hchar : IsCharacteristicP 2 ↥(Nor V) := h.char2 (Nor V) ⟨V, hVne, hV.2.1, rfl⟩
   have hbc : ∀ y ∈ V, y * b = b * y := fun y hy =>
     Subgroup.mem_centralizer_singleton_iff.mp (Opp_le 3 _ (hVX hy))
-  have hbN : b ∈ Nor V := mem_nor_of_forall (fun y hy => by
+  have hbN : b ∈ Nor V := StandardType.GGFF.mem_nor_of_conj_mem (fun y hy => by
     rw [← hbc y hy]
     simpa using hy)
   have hbV : b ∈ Op 2 (Nor V) :=
     mem_Op_of_centralizes hchar hbN (fun z hz => (hbc z (hEq ▸ hz)).symm)
-  exact not_mem_of_isPGroup_two hVs2 h.hyp.ord hbV
+  exact Late.not_mem_of_isPGroup_two hVs2 h.hyp.ord hbV
 
 end CFSG.RankThree.PartTwo.Sec21.FF79

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscE189Model
 public import CFSG.ClassicalInvolution.Asc77.AscIHHelp
 public import CFSG.ClassicalInvolution.RouteD.GapsR2
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -69,16 +70,6 @@ theorem map_conjSub_eq (ψ : M →* Y) (g : M) (R : Subgroup M) :
     (conjSub g R).map ψ = conjSub (ψ g) (R.map ψ) :=
   map_conj_eq_conjSub_map ψ g R
 
-theorem conjSub_le_commutator {F : Subgroup M} (hperf : F ≤ ⁅F, F⁆) (y : M) :
-    conjSub y F ≤ ⁅conjSub y F, conjSub y F⁆ := by
-  have h := Subgroup.map_mono (f := (MulAut.conj y).toMonoidHom) hperf
-  rwa [Subgroup.map_commutator] at h
-
-theorem isPerfect_of_le_commutator {F : Subgroup M} (h : F ≤ ⁅F, F⁆) : Group.IsPerfect ↥F :=
-  Subgroup.isPerfect_iff.mpr (le_antisymm (Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact F.mul_mem (F.mul_mem (F.mul_mem ha hb) (F.inv_mem ha)) (F.inv_mem hb)) h)
-
 end Helpers
 
 section Component
@@ -105,7 +96,7 @@ theorem e189_component (e : ℕ) (t : StatedLieTag) (n : ℕ) (hmodel : E189Mode
         ∀ w ∈ conjSub x (F₁.map ψ) ⊔ M', w * (ψ z₁ * ψ (q * z₁ * q⁻¹)) =
           (ψ z₁ * ψ (q * z₁ * q⁻¹)) * w) := by
   set t₁ := q * z₁ * q⁻¹ with ht₁
-  have hperfF : Group.IsPerfect ↥F₁ := isPerfect_of_le_commutator hperf
+  have hperfF : Group.IsPerfect ↥F₁ := perfect_of_le_commutator hperf
   have h1 : ⁅z₁, t₁⁆ ∈ ψ.ker := by
     rw [MonoidHom.mem_ker, map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.mpr hzt
@@ -136,14 +127,14 @@ theorem e189_component (e : ℕ) (t : StatedLieTag) (n : ℕ) (hmodel : E189Mode
       ⟨fun h => by
         rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
         rw [← map_mul, ← map_mul, h a ha b hb],
-        fun h => RouteD.commutes_of_commutes_map ψ hker (isPerfect_of_le_commutator hperfS) h⟩
+        fun h => RouteD.commutes_of_commutes_map ψ hker (perfect_of_le_commutator hperfS) h⟩
     have e4 : Commutes (conjSub y F₁) (conjSub t₁ F₁) ↔
         Commutes ((conjSub y F₁).map ψ) (conjSub (ψ t₁) (F₁.map ψ)) :=
       ⟨fun h => by
         rw [← hF₂map]
         rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
         rw [← map_mul, ← map_mul, h a ha b hb],
-        fun h => RouteD.commutes_of_commutes_map ψ hker (isPerfect_of_le_commutator hperfS)
+        fun h => RouteD.commutes_of_commutes_map ψ hker (perfect_of_le_commutator hperfS)
           (by rw [hF₂map]; exact h)⟩
     rw [e1, e2, e3, e4]
     exact hnbΛ _ hSΛ

@@ -10,6 +10,7 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.GraphTwisted
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.AmbientGroup
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -17,12 +18,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.Tables.Census
 
 open CFSG.RankThree.PartTwo.Census.Exceptional CFSG.Blueprint CFSG.Blueprint.Chevalley
   CFSG.LieType.Chevalley CFSG.TauCetiBridge TauCeti
-
-theorem nonempty_derivedCentralQuotient_equiv' {G : Type} [Group G] (H C : Subgroup G)
-    (h : ⁅H, H⁆ = C) (hZ : Subgroup.center C = ⊥) :
-    Nonempty (CFSG.Blueprint.DerivedCentralQuotient H ≃* C) := by
-  subst h
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot⟩
 
 theorem exists_injective_sl2_trialityD4
     (q : PrimePower) (hv : (LieTypeIndex.trialityD4 q).Valid) :
@@ -48,7 +43,7 @@ theorem exists_injective_sl2_trialityD4
     σ.toRingHom hσ''
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  obtain ⟨ψ⟩ := nonempty_derivedCentralQuotient_equiv' _ _ hperf.2.2.1 hZ
+  obtain ⟨ψ⟩ := LocalAnalysis.GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv _ _ hperf.2.2.1 hZ
   let e : ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) ≃*
       ValidLieTypeIndex.Group ⟨.trialityD4 q, hv⟩ := ψ.symm.trans φ
   obtain ⟨ι, η, hι, hη, -⟩ :=
@@ -167,7 +162,7 @@ theorem threeTwoWitness_graphFixedRootGroup_char2
       rw [← map_one (orbitRankOneHom t K σ.toRingHom a)] at h1
       have hc1 := hRinj h1
       exact cThree_mul_u_ne (K := orbitField t K σ.toRingHom a) (by rw [hc1, one_mul, mul_one])
-  · refine mem_normalizer_of_conj_le fun y hy => ?_
+  · refine mem_normalizer_of_forall fun y hy => ?_
     rw [Subgroup.mem_subgroupOf] at hy ⊢
     obtain ⟨hyQ, hyΓ⟩ := Subgroup.mem_inf.1 hy
     have hxP : orbitRankOneHom t K σ.toRingHom a cThree ∈
@@ -201,7 +196,7 @@ theorem threeTwoWitness_trialityD4_char2
     σ.toRingHom hσ''
   have hZ : Subgroup.center ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     center_graphFixedRootGroup_eq_bot σ.surjective
-  obtain ⟨ψ⟩ := nonempty_derivedCentralQuotient_equiv' _ _ hperf.2.2.1 hZ
+  obtain ⟨ψ⟩ := LocalAnalysis.GLTheoremA.I137C3.Core3Ree.nonempty_dcqEquiv _ _ hperf.2.2.1 hZ
   let e' : ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingHom) ≃*
       ValidLieTypeIndex.Group ⟨.trialityD4 q, hv⟩ := ψ.symm.trans φ
   have hC := threeTwoWitness_graphFixedRootGroup_char2 (t := TwistTag.D4) σ

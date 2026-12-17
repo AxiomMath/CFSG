@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieSp6Orb
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.SympInnerExport
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.ChevQ
 public import CFSG.Open.StatedZModTwo
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -23,17 +25,6 @@ theorem proj_injective_of_card_two [Finite K] (hK : Nat.card K = 2) :
   unfold proj
   rw [QuotientGroup.ker_mk', CFSG.Open.StatedAPI.statedScalars_eq_bot_of_card_two hK (Fin 3 ⊕ Fin 3),
     Subgroup.bot_subgroupOf]
-
-theorem exists_noncomm_of_simple_not_prime {S : Type} [Group S] [IsSimpleGroup S]
-    (hc : ¬ (Nat.card S).Prime) : ∃ a b : S, a * b ≠ b * a := by
-  by_contra h
-  simp only [not_exists, ne_eq, not_not] at h
-  let : CommGroup S := { ‹Group S› with mul_comm := fun a b => h a b }
-  exact hc ((CommGroup.is_simple_iff_prime_card (α := S)).1 ‹IsSimpleGroup S›)
-
-theorem card_alternating_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  rfl
 
 theorem glaPPrimeCore_eq_bot_of_simple_dvd {T : Type} [Group T] [Finite T] [IsSimpleGroup T]
     {p : ℕ} (hp : p.Prime) (hpT : p ∣ Nat.card T) : GLAPPrimeCore p T = ⊥ := by
@@ -76,7 +67,7 @@ theorem components_A6 [Finite K] (hK : Nat.card K = 2) {x : StatedSp 3 K} (hx : 
   obtain ⟨i, hq, hJeq⟩ := hcomp J hcomJ
   rcases orbit_tame hK hx hx1 blocks i with ⟨-, h4, hO⟩ | hsol
   swap
-  · exact (not_solvable_of_quasisimple hq (commutator_solvable_of_solvable hsol)).elim
+  · exact (Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq (commutator_solvable_of_solvable hsol)).elim
   have hAi : A i = spFixedFactor x := by
     show spSupported x (i : Set K[X]) = spSupported x {X - 1}
     rw [hO]
@@ -88,9 +79,9 @@ theorem components_A6 [Finite K] (hK : Nat.card K = 2) {x : StatedSp 3 K} (hx : 
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   have hbot : GLAPPrimeCore 3 (alternatingGroup (Fin 6)) = ⊥ :=
     glaPPrimeCore_eq_bot_of_simple_dvd Nat.prime_three
-      (by rw [card_alternating_six]; norm_num)
+      (by rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num)
   have hna : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a :=
-    exists_noncomm_of_simple_not_prime (by rw [card_alternating_six]; norm_num)
+    exists_noncomm_of_simple_not_prime (by rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num)
   exact pSimple_equiv_of_surjective_simple Nat.prime_three hJ hna hbot eJ.toMonoidHom
     eJ.surjective
 

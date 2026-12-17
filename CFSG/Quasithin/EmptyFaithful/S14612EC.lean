@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S14612EB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -113,7 +114,7 @@ theorem exists_split14612 (hW : ∀ w : W, w ^ 2 = 1) (hP : Odd (Nat.card P)) (h
       show x (k * z) * (k * z)⁻¹ ∈ commV P
       rw [e]
       exact (commV P).mul_mem (hKinv x hx k hk) ((commV P).inv_mem hk)
-    · exact commV_mono216 hPX
+    · exact H13.Mat.commV_mono_mat hPX
   have hsupfix : commV P ⊔ fixV X = ⊤ := by
     rw [eq_top_iff, ← hW1]
     exact sup_le_sup_left (Subgroup.zpowers_le.mpr hcX) _
@@ -176,7 +177,7 @@ variable {Hh : Type} [Group Hh] {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
 theorem rho_mem_stabSub (ρ : Hh →* MulAut W) (h : Hh) : ρ h ∈ stabSub (kOf ρ) :=
-  mem_stabSub_of_forall (fun _ hu => commV_stable ρ.range ⟨h, rfl⟩ hu)
+  mem_stabSub_of_invariant (fun _ hu => commV_stable ρ.range ⟨h, rfl⟩ hu)
     (fun _ hu => commV_stable ρ.range (ρ.range.inv_mem ⟨h, rfl⟩) hu)
 
 @[expose] noncomputable def resBeta (ρ : Hh →* MulAut W) : Hh →* MulAut ↥(kOf ρ) :=
@@ -241,13 +242,6 @@ theorem qhat_resBeta_le (ρ : Hh →* MulAut W)
     (hinf : kOf ρ ⊓ fixV ρ.range = ⊥) : qhatOf (resBeta ρ).range ≤ qOf ρ.range := by
   rw [range_resBeta, (suppData_split ρ hsplit hinf).qhatOf_eq]
   exact qhatOf_le_qOf _
-
-theorem card_map_eq_of_ker_eq {G G' G'' : Type*} [Group G] [Group G'] [Group G'']
-    {f : G →* G'} {g : G →* G''} (h : f.ker = g.ker) (A : Subgroup G) :
-    Nat.card ↥(A.map f) = Nat.card ↥(A.map g) := by
-  have h1 : Nat.card ↥(A.map f) = f.ker.relIndex A := (Subgroup.relIndex_ker A f).symm
-  have h2 : Nat.card ↥(A.map g) = g.ker.relIndex A := (Subgroup.relIndex_ker A g).symm
-  rw [h1, h2, h]
 
 theorem pstr_of_hom {V : Type} [CommGroup V] [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     (β : Hh →* MulAut V) (P0 T0 : Subgroup Hh) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

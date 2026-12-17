@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Wreathed.ConditionalFlatCompleteCore
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -230,12 +231,12 @@ theorem column_shape (hH : 2 ≤ Fintype.card H) (k : K) {v : I → ℤ}
       ∑ i ∈ outK i₀ i₁ i₂ i₃ i₄ p (q k), v i * v i =
         v ⬝ᵥ v - ∑ l, v (q k l) * v (q k l) - caseNorm a := by
   obtain ⟨h₀⟩ : Nonempty H := Fintype.card_pos_iff.mp (by omega)
-  have s₀ := sign_mul_self F.sδ₀
-  have s₁ := sign_mul_self F.sδ₁
-  have s₂ := sign_mul_self F.sδ₂
-  have s₃ := sign_mul_self F.sδ₃
-  have s₄ := sign_mul_self F.sδ₄
-  have sα := sign_mul_self F.sα
+  have s₀ := mul_self_of_sign F.sδ₀
+  have s₁ := mul_self_of_sign F.sδ₁
+  have s₂ := mul_self_of_sign F.sδ₂
+  have s₃ := mul_self_of_sign F.sδ₃
+  have s₄ := mul_self_of_sign F.sδ₄
+  have sα := mul_self_of_sign F.sα
   have hα0 : α ≠ 0 := by rcases F.sα with h | h <;> rw [h] <;> norm_num
   have eA := fun h => (F.dot_A v h).symm.trans (hvA h)
   have hκ : ∀ h, α * v (p h) = α * v (p h₀) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Toolkit.RawGL
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 

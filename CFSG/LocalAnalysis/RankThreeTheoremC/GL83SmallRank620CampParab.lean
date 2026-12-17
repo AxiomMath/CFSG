@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank620Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank620L32
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627L32Data
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,39 +14,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open Subgroup CFSG.QuasithinUnique.Setup.Family
 
 variable {G : Type} [Group G] [Finite G] {M B H S K : Subgroup G} {z b : G} {f : ↥K →* GL32}
-
-omit [Finite G] in
-private theorem parab_relIndex_eq {Y T N A : Subgroup G} (hTY : T ≤ Y) (hNA : N ≤ A)
-    (hAY : A ≤ Y) (hYN : Y ≤ normalizer (N : Set G)) (hY : Y ≤ T ⊔ N) :
-    A.relIndex T = A.relIndex Y := by
-  have hNY : N ≤ Y := hNA.trans hAY
-  have : (N.subgroupOf Y).Normal := (normal_subgroupOf_iff_le_normalizer hNY).2 hYN
-  let π : ↥Y →* ↥Y ⧸ N.subgroupOf Y := QuotientGroup.mk' (N.subgroupOf Y)
-  let ψ : ↥T →* ↥Y ⧸ N.subgroupOf Y := π.comp (inclusion hTY)
-  have hψ : Function.Surjective ψ := by
-    intro q
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-    have hy : (y : G) ∈ T ⊔ N := hY y.2
-    rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right T N (hTY.trans hYN)] at hy
-    obtain ⟨t, ht, n, hn, hty⟩ := Set.mem_mul.1 hy
-    refine ⟨⟨t, ht⟩, ?_⟩
-    change ((⟨t, hTY ht⟩ : ↥Y) : ↥Y ⧸ N.subgroupOf Y) = y
-    rw [QuotientGroup.eq, mem_subgroupOf]
-    simpa [← hty] using hn
-  have hker : π.ker ≤ A.subgroupOf Y := by
-    rw [QuotientGroup.ker_mk']
-    exact subgroupOf_mono Y hNA
-  have h1 : ((A.subgroupOf Y).map π).index = (A.subgroupOf Y).index :=
-    index_map_eq _ (QuotientGroup.mk'_surjective _) hker
-  have h2 : (((A.subgroupOf Y).map π).comap ψ).index = ((A.subgroupOf Y).map π).index :=
-    index_comap_of_surjective _ hψ
-  have h3 : ((A.subgroupOf Y).map π).comap ψ = A.subgroupOf T := by
-    change ((A.subgroupOf Y).map π).comap (π.comp (inclusion hTY)) = _
-    rw [← comap_comap, comap_map_eq, sup_of_le_left hker]
-    ext t
-    simp [mem_subgroupOf]
-  change (A.subgroupOf T).index = (A.subgroupOf Y).index
-  rw [← h3, h2, h1]
 
 private theorem Data620.parab_S_le_H (h : Data620 M B H S K z b f) : S ≤ H := h.maxInv.1.1
 
@@ -101,22 +70,6 @@ private theorem Data620.parab_f_mem_V_iff (h : Data620 M B H S K z b f) (k : ↥
   have h3 : (k : G) = (k' : G) * ((k'⁻¹ * k : ↥K) : G) := by simp
   rw [h3]
   exact S.mul_mem hk'S (h.core_le h2)
-
-omit [Finite G] in
-private theorem parab_normalizer_map {Q : Subgroup G} {k : ↥K}
-    (hk : (k : G) ∈ normalizer (Q : Set G)) :
-    f k ∈ normalizer (((Q.subgroupOf K).map f : Subgroup GL32) : Set GL32) := by
-  have key : ∀ {k : ↥K}, (k : G) ∈ normalizer (Q : Set G) → ∀ v ∈ (Q.subgroupOf K).map f,
-      f k * v * (f k)⁻¹ ∈ (Q.subgroupOf K).map f := by
-    rintro k hk _ ⟨k', hk', rfl⟩
-    refine ⟨k * k' * k⁻¹, ?_, by simp⟩
-    have hk'' : (k' : G) ∈ Q := hk'
-    exact (mem_normalizer_iff.1 hk _).1 hk''
-  rw [mem_normalizer_iff]
-  intro v
-  refine ⟨key hk v, fun hv => ?_⟩
-  have := key (k := k⁻¹) (by simpa using inv_mem hk) _ hv
-  simpa [mul_assoc] using this
 
 private theorem Data620.parab_conj_mem_S (h : Data620 M B H S K z b f) {k : ↥K}
     (hk : f k ∈ normalizer (parabV K S f : Set GL32)) {s : G} (hs : s ∈ S) :
@@ -186,11 +139,11 @@ private theorem Data620.parab_card_V (h : Data620 M B H S K z b f) :
     change ((pCoreOf 2 H).comap K.subtype).relIndex (S.subgroupOf K) = _
     rw [relIndex_comap, subgroupOf_map_subtype]
   have h2 : (pCoreOf 2 H).relIndex (S ⊓ K) = (pCoreOf 2 H).relIndex S := by
-    refine parab_relIndex_eq inf_le_left le_rfl h.core_le
+    refine ks_relIndex_eq inf_le_left le_rfl h.core_le
       (h.parab_S_le_H.trans h.parab_H_le) ?_
     intro s hs
     obtain ⟨k, hk, o, ho, rfl⟩ := h.parab_exists_mul_S hs
-    exact mul_mem (mem_sup_left ⟨hk.2, hk.1⟩) (mem_sup_right ho)
+    exact mul_mem (Subgroup.mem_sup_left ⟨hk.2, hk.1⟩) (Subgroup.mem_sup_right ho)
   rw [h1, h2]
   exact h.S_index
 
@@ -201,7 +154,7 @@ private theorem Data620.parab_relIndex_K (h : Data620 M B H S K z b f) :
 
 private theorem Data620.parab_relIndex_X (h : Data620 M B H S K z b f) :
     (pCoreOf 2 H).relIndex (K ⊔ pCoreOf 2 H) = 168 := by
-  rw [← parab_relIndex_eq le_sup_left le_rfl le_sup_right h.parab_X_le_normalizer le_rfl]
+  rw [← ks_relIndex_eq le_sup_left le_rfl le_sup_right h.parab_X_le_normalizer le_rfl]
   exact h.parab_relIndex_K
 
 private theorem Data620.parab_card_X (h : Data620 M B H S K z b f) :
@@ -214,30 +167,18 @@ theorem Data620.index_normalizer_eq_seven (h : Data620 M B H S K z b f) :
       (K ⊔ pCoreOf 2 H)).index = 7 := by
   have h1 : ((K ⊔ pCoreOf 2 H) ⊓ normalizer (S : Set G)).relIndex K =
       ((K ⊔ pCoreOf 2 H) ⊓ normalizer (S : Set G)).relIndex (K ⊔ pCoreOf 2 H) :=
-    parab_relIndex_eq le_sup_left (le_inf le_sup_right (h.core_le.trans le_normalizer))
+    ks_relIndex_eq le_sup_left (le_inf le_sup_right (h.core_le.trans le_normalizer))
       inf_le_left h.parab_X_le_normalizer le_rfl
   have h2 : ((K ⊔ pCoreOf 2 H) ⊓ normalizer (S : Set G)).subgroupOf K =
       (normalizer (parabV K S f : Set GL32)).comap f := by
     ext k
     rw [mem_subgroupOf, mem_comap, mem_inf]
     exact ⟨fun hk => (h.parab_mem_normalizer_iff k).1 hk.2,
-      fun hk => ⟨mem_sup_left k.2, (h.parab_mem_normalizer_iff k).2 hk⟩⟩
+      fun hk => ⟨Subgroup.mem_sup_left k.2, (h.parab_mem_normalizer_iff k).2 hk⟩⟩
   change ((K ⊔ pCoreOf 2 H) ⊓ normalizer (S : Set G)).relIndex (K ⊔ pCoreOf 2 H) = 7
   rw [← h1, relIndex, h2, index_comap_of_surjective _ h.f_surj]
   exact L32Insp.index_normalizer_eq_seven h.parab_orderOf_l h.parab_isPGroup_V h.parab_card_V
     h.parab_l_mem_normalizer
-
-private theorem parab_pow_eq {a c i j : ℕ} (hi : ¬ 2 ∣ i) (hj : ¬ 2 ∣ j)
-    (h : 2 ^ a * i = 2 ^ c * j) : a = c := by
-  have hi0 : i ≠ 0 := fun h0 => hi (h0 ▸ dvd_zero 2)
-  have hj0 : j ≠ 0 := fun h0 => hj (h0 ▸ dvd_zero 2)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : multiplicity 2 (2 ^ a * i) = multiplicity 2 (2 ^ c * j) :=
-    congrArg (fun n => multiplicity 2 n) h
-  rw [Nat.multiplicity_mul (by positivity) hi0, Nat.multiplicity_mul (by positivity) hj0,
-    Nat.multiplicity_prime_pow, Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hi,
-    multiplicity_eq_zero_of_not_dvd hj] at h1
-  simpa using h1
 
 theorem Data620.le_normalizer_of_sylow (h : Data620 M B H S K z b f) {R : Subgroup G}
     (hSR : S ≤ R) (hRX : R ≤ K ⊔ pCoreOf 2 H) (hR2 : IsPGroup 2 R)
@@ -253,7 +194,7 @@ theorem Data620.le_normalizer_of_sylow (h : Data620 M B H S K z b f) {R : Subgro
   have hX' : 2 ^ a * R.relIndex (K ⊔ pCoreOf 2 H) = 2 ^ (c + 3) * 21 := by
     rw [← ha, hX, hc]
     ring
-  have hac : a = c + 3 := parab_pow_eq hi (by norm_num) hX'
+  have hac : a = c + 3 := pow_two_eq_of_odd hi (by norm_num) hX'
   have hS : Nat.card S = Nat.card (pCoreOf 2 H : Subgroup G) * 4 := by
     have := relIndex_mul_relIndex ⊥ (pCoreOf 2 H) S bot_le h.core_le
     rw [relIndex_bot_left, relIndex_bot_left, h.S_index] at this
@@ -280,7 +221,7 @@ theorem Data620.pCoreOf_normalizer_eq (h : Data620 M B H S K z b f) :
   have hQP : pCoreOf 2 P ≤ P := CFSG.LieType.BorelTits.pCoreOf_le 2 P
   have hPQ : P ≤ normalizer (pCoreOf 2 P : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 P
-  have hzP : z ∈ P := ⟨mem_sup_left h.z_mem_K, h.parab_B_le h.z_mem_B⟩
+  have hzP : z ∈ P := ⟨Subgroup.mem_sup_left h.z_mem_K, h.parab_B_le h.z_mem_B⟩
   set W : Subgroup GL32 := ((pCoreOf 2 P).subgroupOf K).map f
   have hVW : parabV K S f ≤ W := map_mono (subgroupOf_mono K hSQ)
   have hW2 : IsPGroup 2 W := (hQ2.comap_subtype (K := K)).map f

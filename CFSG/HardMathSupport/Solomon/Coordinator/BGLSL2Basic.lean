@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -53,16 +54,6 @@ theorem sl2y_pow (a : E) (n : ℕ) : sl2y a ^ n = sl2y (n * a) := by
     rw [pow_succ, ih, sl2y_mul]
     have : (n : E) * a + a = ((n + 1 : ℕ) : E) * a := by push_cast; ring
     rw [this]
-
-theorem sl2_sq (g : SpecialLinearGroup (Fin 2) E) :
-    (g : Matrix (Fin 2) (Fin 2) E) * g =
-      (g : Matrix (Fin 2) (Fin 2) E).trace • (g : Matrix (Fin 2) (Fin 2) E) - 1 := by
-  have hd := g.2
-  rw [Matrix.det_fin_two] at hd
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two] <;>
-    first | ring1 | linear_combination (-1 : E) * hd
 
 theorem sl2_scalar_or {M : Matrix (Fin 2) (Fin 2) E} (hdet : M.det = 1) {u w : E}
     (h : u • M = w • (1 : Matrix (Fin 2) (Fin 2) E)) : u = 0 ∨ M.trace ^ 2 = 4 := by

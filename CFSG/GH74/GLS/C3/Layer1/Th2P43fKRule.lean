@@ -40,7 +40,7 @@ theorem k_rule {C K : Subgroup G} (hKC : K ≤ C) (hnorm : ∀ c ∈ C, ∀ k �
     (hker : ∀ k ∈ K, psi k = 1 → Odd (orderOf k))
     (hsurj : ∀ h : Perm (Fin 7), sign h = 1 → ∃ k ∈ K, psi k = h)
     {c c' : G} (hc : c ∈ C) (hc' : c' ∈ C) (hc2 : c * c = 1) (hc'2 : c' * c' = 1)
-    (hcc : c' * c⁻¹ ∈ K) (hsupp : (psi c).support.card = (psi c').support.card) :
+    (hcc : c' * c⁻¹ ∈ K) (hsupp : (psi c).supportFinset.card = (psi c').supportFinset.card) :
     ∃ k ∈ K, k * c * k⁻¹ = c' := by
   have hpsi1 : psi 1 = 1 := by
     have := hmul 1 C.one_mem 1 C.one_mem

@@ -20,6 +20,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3OFUnique
 public import CFSG.ClassicalInvolution.Q3.Q3PPInv
 public import CFSG.ClassicalInvolution.Q3.Q3URDict
 public import CFSG.ClassicalInvolution.Q3.Q3URStd
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -90,7 +91,7 @@ theorem oddCoreIn_fixed_of_pres_plus4
     oddCoreIn (fixedSubgroup (autToCentralQuotient (spinGroup Q₄) α')) = ⊥ := by
   classical
   have hn3 : 3 ≤ 4 := by norm_num
-  have hF3 := ModelFacts.TG3.natCard_galoisField_three
+  have hF3 := Q3Z.natCard_galoisField_three
   have : Group.IsPerfect (spinGroup Q₄) := isPerfect_spinGroup_quadPlus hn3
   have hQ := nondegenerate_polarBilin_quadPlus 4 𝔽₃
   have hrange := range_spinAction_quadPlus (K := 𝔽₃) hn3
@@ -119,7 +120,7 @@ theorem oddCoreIn_fixed_of_pres_plus4
     calc a * fr.La B = (a * fr.La B * a⁻¹) * a := by group
       _ = fr.La B * a := by rw [← h1]
   exact oddCoreIn_fixed_of_sim_data hF3 hQ hdim hrange hEq
-    (ModelFacts.open_isQuasisimple (isQuasisimple_spinGroup_quadPlus hn3)) hZ2 α' fr hμ hsim
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (isQuasisimple_spinGroup_quadPlus hn3)) hZ2 α' fr hμ hsim
     hαa hα'2 hLa
     (fun haa hμ' hg' => oddCoreIn_fixed_conjES_of_sim_involution hF3 hSL hSLZ hQ hEq haa hg')
 
@@ -166,7 +167,7 @@ theorem fixes_of_lift_plus4 {R : Subgroup (spinGroup Q₄)}
       ρ (QuotientGroup.mk x))
     (hρR : ∀ r ∈ R, ρ (QuotientGroup.mk r) = QuotientGroup.mk r) : ∀ r ∈ R, α r = r := by
   have hn3 : 3 ≤ 4 := by norm_num
-  have hF3 := ModelFacts.TG3.natCard_galoisField_three
+  have hF3 := Q3Z.natCard_galoisField_three
   have : Nontrivial (Fin 4 ⊕ Fin 4 → 𝔽₃) :=
     Module.nontrivial_of_finrank_pos (R := 𝔽₃) (by
       rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]

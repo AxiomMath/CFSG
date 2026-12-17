@@ -2,6 +2,18 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1U3Odd
 public import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194Psl
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.ModelTheory.Algebra.Field.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Components
+import CFSG.RankThree.PartOne.S12.Sec125Moved
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -66,7 +78,7 @@ theorem exists_form_of_involution' {τ : F} (hτ3 : τ ^ 3 = 1) (hτ1 : τ ≠ 1
           rw [smul_smul, mul_inv_cancel₀ hμ0, one_smul]
       _ = (μ * x) • (1 : Matrix (Fin 3) (Fin 3) F) := by rw [← hY, hx, smul_smul]
   obtain ⟨g, j, hgU, hform⟩ :=
-    Sec4.exists_normal_form hτ3 hτ1 U3Odd.three_ne_zero_char_two hY3 hYs
+    Sec4.exists_normal_form hτ3 hτ1 three_ne_zero_char_two hY3 hYs
   have h2 : ∀ M : Matrix (Fin 3) (Fin 3) F, M + M = 0 := fun M => by
     rw [← two_smul F M, CharTwo.two_eq_zero, zero_smul]
   refine ⟨μ, g, j, hμ, hμ0, hgU, ?_, sub_ne_zero.mpr hTM1, ?_, fun r => ?_⟩
@@ -116,7 +128,7 @@ theorem odd_card_slCentralizer {τ : F} (hτ3 : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {B
     rw [Matrix.det_mul, Matrix.det_mul, hdetS, one_mul] at h1
     exact mul_left_cancel₀ hgdet (h1.symm.trans (mul_one _).symm)
   rcases hform with hA | hB' | hC
-  · exact hN0 (u3OddEps_eq_zero_of_regular (u3OddEps_distinct_tau hτ3 hτ1) hgU hA (hNX _) hN2)
+  · exact hN0 (u3OddEps_eq_zero_of_regular (tau_entries_ne hτ3 hτ1) hgU hA (hNX _) hN2)
   · have := key _ hB'
     rw [Matrix.det_diagonal, Fin.prod_univ_three] at this
     change τ * 1 * 1 = 1 at this
@@ -126,7 +138,7 @@ theorem odd_card_slCentralizer {τ : F} (hτ3 : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {B
     rw [Matrix.det_diagonal, Fin.prod_univ_three] at this
     change τ ^ 2 * 1 * 1 = 1 at this
     rw [mul_one, mul_one] at this
-    exact (u3OddEps_tau_facts hτ3 hτ1).2.1 this
+    exact (tau_facts hτ3 hτ1).2.1 this
 
 end SL3
 
@@ -156,7 +168,7 @@ theorem simple_of_linear {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : Even n) (hn2 
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
   have hfix : ∀ k ∈ K, conjAut 3 F g k = k := fun k hk => Sec4.mem_autFix.mp (hKC hk)
   have h2K : 2 ∣ Nat.card K :=
-    even_iff_two_dvd.mp (CFSG.RankThree.OddKernel.even_card_of_isQuasisimple hKq)
+    even_iff_two_dvd.mp (GH74.GLS.Prop27.even_card_of_quasisimple hKq)
   have hevC0 : ¬ Odd (Nat.card ↥(C0 g)) := by
     intro hodd
     have hK : Nat.card ↥K ∣ Nat.card ↥⁅K.comap (LinearFlag.proj 3 F),
@@ -179,7 +191,7 @@ theorem simple_of_linear {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : Even n) (hn2 
   set u : Fˣ := Units.mk0 μ hμ0 with hu
   have hu3 : u ^ 3 = c := Units.ext (by rw [Units.val_pow_eq_pow_val]; exact hμc)
   have hscal : Commute (Matrix.GeneralLinearGroup.scalar (Fin 3) u⁻¹ : GL (Fin 3) F) g :=
-    (Subgroup.mem_center_iff.mp (scalar_mem_center (F := F) u⁻¹) g).symm
+    (Subgroup.mem_center_iff.mp (Quasithin.R3c.scalar_mem_center (K := F) u⁻¹) g).symm
   set gp : GL (Fin 3) F := Matrix.GeneralLinearGroup.scalar (Fin 3) u⁻¹ * g with hgp
   have hg_eq : g = Matrix.GeneralLinearGroup.scalar (Fin 3) u * gp := by
     rw [hgp, ← mul_assoc, ← map_mul, mul_inv_cancel, map_one, one_mul]
@@ -196,7 +208,7 @@ theorem simple_of_linear {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : Even n) (hn2 
   obtain ⟨E0, s1, t2, hD⟩ := exists_scalar_diagUnits_eq hω0 a h gp hdiag
   have hcen_u : h * Matrix.GeneralLinearGroup.scalar (Fin 3) u =
       Matrix.GeneralLinearGroup.scalar (Fin 3) u * h :=
-    Subgroup.mem_center_iff.mp (scalar_mem_center (F := F) u) h
+    Subgroup.mem_center_iff.mp (Quasithin.R3c.scalar_mem_center (K := F) u) h
   have hy : (h⁻¹)⁻¹ * g * h⁻¹ =
       Matrix.GeneralLinearGroup.scalar (Fin 3) (u * E0) * diagUnits 1 s1 t2 := by
     rw [inv_inv, hg_eq]
@@ -269,7 +281,7 @@ theorem simple_of_linear {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : Even n) (hn2 
       exact ⟨⟨x, Subgroup.mem_comap.mpr (by rw [hx]; exact r.2)⟩, Subtype.ext hx⟩
   let e : ↥R' ≃* Matrix.SpecialLinearGroup (Fin 2) F := (MulEquiv.ofBijective Ein hEin).trans ψR
   have hZR' : Subgroup.center ↥R' = ⊥ :=
-    RonanK429.center_eq_bot_of_mulEquiv e Sec19.Item19Res2Proof.center_sl2_eq_bot
+    GorensteinWalter.center_eq_bot_of_mulEquiv e center_SL2_eq_bot'
   set fN : ↥R' →* LinearFlag.projectiveSL 3 F := (LinearFlag.proj 3 F).comp R'.subtype with hf
   have hinj : Function.Injective fN := by
     rw [injective_iff_map_eq_one]
@@ -298,7 +310,7 @@ theorem simple_of_linear {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : Even n) (hn2 
     rw [Sec4.mem_autFix]
     exact conjAut_proj_eq_self_of_comm g z.1 (hR'comm z.1 z.2)
   obtain ⟨hNs, -, hNcard⟩ := sl2_char_two_data h4 ιN.symm
-  have hKeq : K = N := eq_of_subnormal_of_le_simple hKN hNC hKs hNs (ne_bot_of_isQuasisimple hKq)
+  have hKeq : K = N := eq_of_subnormal_of_le_simple hKN hNC hKs hNs (Quasithin.S152V.ne_bot_of_quasisimple hKq)
   subst hKeq
   exact ⟨hNs, by rw [hNcard, hF]⟩
 
@@ -311,7 +323,7 @@ theorem good427_linear {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : Even n) (hn4 : 
   intro K hKC hKq hKs hA5
   obtain ⟨hs, hcard⟩ := simple_of_linear hF hn (by omega) hα3 hα1 hKC hKq hKs
   have := hs
-  exact not_isA5Type_of_simple (exists_ne_comm_of_isQuasisimple hKq)
+  exact not_isA5Type_of_simple (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKq)
     (by rw [hcard]; exact sl2_card_ne_sixty' hn4) hA5
 
 theorem onFree_inner {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : Even n) (hn4 : 4 ≤ n)
@@ -325,10 +337,10 @@ theorem onFree_inner {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : Even n) (hn4 : 4 
     rw [← hconj]
     intro h1
     apply hy1
-    exact RonanKChevTwo.conj_injective_of_center_eq_bot hZ (h1.trans (map_one _).symm)
+    exact conj_injective_of_center_bot hZ (h1.trans (map_one _).symm)
   have hC : Subgroup.centralizer ({LinearFlag.proj 3 F x} : Set (projectiveSL 3 F)) =
       Sec4.autFix (conjAut 3 F (Matrix.SpecialLinearGroup.toGL x)) := by
-    rw [← hconj, autFix_conj]
+    rw [← hconj, RonanK429H.autFix_conj]
   refine (good427_onFree_of_simple_qs hy1
     (fun c hc => Subgroup.mem_centralizer_singleton_iff.mp hc) fun K hKC hKq hKs => ?_).2
   rw [hC] at hKC hKs
@@ -342,7 +354,7 @@ theorem good427_field {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn2 : 2 ≤ n)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro K hKC hKq hKs hA5
   have : Group.IsPerfect K := hKq.1
-  have hnt : K ≠ ⊥ := ne_bot_of_isQuasisimple hKq
+  have hnt : K ≠ ⊥ := Quasithin.S152V.ne_bot_of_quasisimple hKq
   obtain ⟨φ, hφ, H, hαH⟩ := linear_order_three_field_descent le_rfl α hα3 hD
   have hr : MulAut.congr (MulEquiv.refl (projectiveSL 3 F)) α = α := MulEquiv.ext fun x => rfl
   have hστ : MulAut.congr ((MulEquiv.refl (projectiveSL 3 F)).trans (conjAut 3 F H)⁻¹) α =
@@ -380,7 +392,7 @@ theorem good427_field {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn2 : 2 ≤ n)
     have hc := KFacts.KS14.card_projSL_three_mul_gcd (fixedField φ)
     rw [hK₀] at hc
     exact two_pow_dvd_of_mul_gcd hc
-  refine not_isA5Type_of_simple (exists_ne_comm_of_isQuasisimple hKq) (fun h60 => ?_) hA5
+  refine not_isA5Type_of_simple (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKq) (fun h60 => ?_) hA5
   rw [h60] at h8
   have : 2 ^ 3 ∣ 60 := (pow_dvd_pow 2 (by omega)).trans h8
   norm_num at this
@@ -421,7 +433,7 @@ theorem center_or_odd_sl3
   right
   set D : Subgroup (StatedSL 3 K) := (StatedScalars (Fin 3) K).subgroupOf (StatedSL 3 K) with hD
   have hD3 : Nat.card D ∣ 3 :=
-    (Sec19.Census194.RonanC194.card_scalars_statedSL_dvd (K := K) (by norm_num : 1 ≤ 3)).1
+    (LocalAnalysis.RankThreeUC.S15.RankChevLinProof.card_scalars_statedSL_dvd (F := K) (by norm_num : 1 ≤ 3)).1
   have hkerbot : φ.ker = ⊥ := by
     have hd : Nat.card φ.ker ∣ Nat.card D := Subgroup.card_dvd_of_le hker
     rcases (Nat.dvd_prime Nat.prime_three).mp (hd.trans hD3) with h1 | h3
@@ -462,7 +474,7 @@ theorem center_or_odd_sl3
       exact hc.symm
     rw [← hDmap]
     exact ⟨B, hBD, by rw [hBdef]; exact eφ.apply_symm_apply x⟩
-  obtain ⟨ω, hω⟩ := RonanEps.exists_omega_of_card hK hn
+  obtain ⟨ω, hω⟩ := exists_omega_of_card hK hn
   have hω3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
   have hω1 : ω ≠ 1 := by
     intro h1
@@ -470,11 +482,11 @@ theorem center_or_odd_sl3
     have h3 : (3 : K) = 0 := by linear_combination hω
     exact RonanEps.three_ne_zero_of_charTwo K h3
   have hdet : ((B : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 :=
-    CFSG.SectionRank.OddCover.det_of_mem_statedSL B.2
+    Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 B.2
   have hodd2 := odd_card_slCentralizer hω3 hω1 hdet hB3 hBs
   have hcent : (Subgroup.centralizer ({B} : Set (StatedSL 3 K))).map eφ.toMonoidHom =
       Subgroup.centralizer ({x} : Set L) := by
-    rw [centralizer_map_mulEquiv, hBdef, MulEquiv.apply_symm_apply]
+    rw [lmap_centralizer, hBdef, MulEquiv.apply_symm_apply]
   have heq : Subgroup.centralizer ({B} : Set (StatedSL 3 K)) =
       (Subgroup.centralizer ({(B : GL (Fin 3) K)} : Set (GL (Fin 3) K))).subgroupOf
         (StatedSL 3 K) := by
@@ -505,7 +517,7 @@ theorem rowOf427_sl3_even
   let τ : S ≃* projectiveSL 3 (GaloisField 2 n) := eSX.trans φ₀
   have : Finite (projectiveSL 3 (GaloisField 2 n)) := Finite.of_equiv _ τ.toEquiv
   have hZ : Subgroup.center (projectiveSL 3 (GaloisField 2 n)) = ⊥ := by
-    have hZS : Subgroup.center S = ⊥ := RonanK429.center_eq_bot_of_isSimpleGroup hs hna
+    have hZS : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hs hna
     rw [eq_bot_iff]
     intro z hz
     rw [Subgroup.mem_bot]

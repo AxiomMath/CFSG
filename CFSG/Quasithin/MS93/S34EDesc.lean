@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S34DAsm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -27,8 +29,8 @@ theorem not_good_of_nonfull (h : PUHyp M T L) (hmin : PUMin M T L)
 
 theorem le_normalizer_flat (h : PUHyp M T L) :
     T ≤ Subgroup.normalizer ((T ⊓ (L ⊔ pCoreOf 2 M) : Subgroup G) : Set G) :=
-  le_normalizer_inf Subgroup.le_normalizer
-    (h.le.trans (le_normalizer_sup h.le_normalizer (le_normalizer_pCoreOf M)))
+  le_normalizer_inf' Subgroup.le_normalizer
+    (h.le.trans (A1a.le_normalizer_sup h.le_normalizer (AGLEmbeddingD2.le_normalizer_twoCore M)))
 
 theorem flat_desc (h : PUHyp M T L)
     (hP : ∀ C : Subgroup G, C ≤ T ⊓ (L ⊔ pCoreOf 2 M) → C ≠ ⊥ →
@@ -38,8 +40,8 @@ theorem flat_desc (h : PUHyp M T L)
   refine S34R.puHyp_sup_of_normal h inf_le_left (le_normalizer_flat h)
     (le_inf h.pCore_le le_sup_right) fun C hC hne hch hLN => hP C hC hne hch ?_
   have hTC : T ≤ Subgroup.normalizer (C : Set G) := by
-    have hNC := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-      (H := T ⊓ (L ⊔ pCoreOf 2 M)) (C.subgroupOf (T ⊓ (L ⊔ pCoreOf 2 M)))
+    have hNC := Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := T ⊓ (L ⊔ pCoreOf 2 M)) (C.subgroupOf (T ⊓ (L ⊔ pCoreOf 2 M)))
     rw [Subgroup.map_subgroupOf_eq_of_le hC] at hNC
     exact (le_normalizer_flat h).trans hNC
   rw [h.eq_sup]

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IS
 public import CFSG.Quasithin.Vol2.Ch11SecE3L0
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IR
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch11.SecU1.L3I
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag Matrix
   Module CFSG.Quasithin.E2P.Asc80
 open scoped MatrixGroups
-
-theorem congr_conj {X Y : Type} [Group X] [Group Y] (ψ : X ≃* Y) (x : X) :
-    MulAut.congr ψ (MulAut.conj x) = MulAut.conj (ψ x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 variable {p : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
 
@@ -35,7 +31,7 @@ theorem not_mem_normalizer_projStabilizer {L : Subgroup G} (hAS : SecE3.AlmostSi
     rw [hα, ← map_pow, hσ, ← map_pow]
     have h1 : MulAut.conjNormal (t ^ 2 ^ k) = MulAut.conj (⟨t ^ 2 ^ k, hk⟩ : ↥L) :=
       MulAut.conjNormal_val (h := ⟨t ^ 2 ^ k, hk⟩)
-    rw [h1, congr_conj]
+    rw [h1, congr_conj']
   set K₀ : Subgroup ↥L := P₀.map e.symm.toMonoidHom with hK₀
   have hK₀ψ : K₀.map ψ.toMonoidHom = projStabilizer W := by
     rw [← hP₀, hK₀, Subgroup.map_map]

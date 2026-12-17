@@ -60,14 +60,14 @@ theorem g2EvenOuterFamily_G2 : G2EvenOuterFamily .G2 := by
     by_contra h
     interval_cases f <;> norm_num at hq
   have hu : UntwistedChevalleyModel K .G2 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hmK).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hmK).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2 hu
   have : Finite (ModGL .G2 F) := finite_modGL
   have hα : α ^ 2 = 1 := hα2 ▸ pow_orderOf_eq_one α
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .G2 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨e', he', hfe, k, _, _, hk, ⟨Φ⟩⟩ := even_G2_outer_fixed_two_mul hf2 hF β hβ2 hβo
   have : Finite (ModGL .G2 k) := finite_modGL
@@ -97,7 +97,7 @@ theorem g2EvenOuterFamily_F4 : G2EvenOuterFamily .F4 := by
   intro K _ _ m f hadm hmK α hα2 hαo P hP n hG
   have hf : 1 ≤ f := hadm.2.1
   have hu : UntwistedChevalleyModel K .F4 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hmK).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hmK).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .F4 hu
   have : Finite (ModGL .F4 F) := finite_modGL
   have : Finite (ModGL ReeTag.F4.tag F) := finite_modGL
@@ -106,7 +106,7 @@ theorem g2EvenOuterFamily_F4 : G2EvenOuterFamily .F4 := by
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .F4 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   have : CharP F 2 := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (by omega) hF
@@ -133,14 +133,14 @@ theorem g2EvenOuterFamily_E6 : G2EvenOuterFamily .E6 := by
   intro K _ _ m f hadm hmK α hα2 hαo P hP n hG
   have hf : 1 ≤ f := hadm.2.1
   have hu : UntwistedChevalleyModel K .E6 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hmK).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hmK).2
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .E6 hu
   have : Finite (ModGL .E6 F) := finite_modGL
   have hα : α ^ 2 = 1 := hα2 ▸ pow_orderOf_eq_one α
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup .E6 F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨τ', n', f', hτ', -, hm'⟩ :=
     even_E6_outer_lieModel_tag hf hF β hβ2 hβo (fixedSubgroupCongrEquiv e α) hP
@@ -150,7 +150,7 @@ theorem g2EvenOuterFamily_twistedE6 : G2EvenOuterFamily .twistedE6 := by
   intro K _ _ m f hadm hmK α hα2 hαo P hP n hG
   have hf : 1 ≤ f := hadm.2.1
   have htw : TwistedChevalleyModel K .E6 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hmK).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hmK).2
   obtain ⟨M, _, _, σ, hM, hσ, ⟨e⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .E6 Nat.prime_two hf htw
   have : Finite (ModGL TwistTag.E6.tag M) := finite_modGL
@@ -158,7 +158,7 @@ theorem g2EvenOuterFamily_twistedE6 : G2EvenOuterFamily .twistedE6 := by
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (graphFixedRootGroup TwistTag.E6 M σ.toRingHom) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   exact (false_of_lieModel_G2_of_ne hG (by decide)
     (even_twistedE6_outer_lieModel hf hM σ hσ β hβ2 hβo (fixedSubgroupCongrEquiv e α) hP).2).elim
@@ -171,16 +171,16 @@ theorem g2EvenOuterFamily_E7_E8 {t : StatedLieTag} (ht : t = .E7 ∨ t = .E8) :
       (t = .E7 ∧ τ = .E7 ∨ t = .E8 ∧ τ = .E8) ∧ UntwistedChevalleyModel K τ (2 ^ f) := by
     rcases ht with rfl | rfl
     · exact ⟨.E7, Or.inl rfl, Or.inl ⟨rfl, rfl⟩,
-        (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hmK).2⟩
+        (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hmK).2⟩
     · exact ⟨.E8, Or.inr rfl, Or.inr ⟨rfl, rfl⟩,
-        (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hmK).2⟩
+        (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hmK).2⟩
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup τ hu
   have : Finite (ModGL τ F) := finite_modGL
   have hα : α ^ 2 = 1 := hα2 ▸ pow_orderOf_eq_one α
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (adjointGroup τ F) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨e', he', k, _, _, hk, hs, ⟨Φ⟩⟩ := even_E7_E8_outer_fixed hτ hf hF β hβ2 hβo
   have : Finite (ModGL τ k) := finite_modGL
@@ -197,7 +197,7 @@ theorem g2EvenOuterFamily_trialityD4 : G2EvenOuterFamily .trialityD4 := by
   intro K _ _ m f hadm hmK α hα2 hαo P hP n hG
   have hf : 1 ≤ f := hadm.2.1
   have htw : TwistedChevalleyModel K .D4 (2 ^ f) :=
-    (GH74.chevalleyExceptionalModel_of_lieModel (by decide) hmK).2
+    (HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hmK).2
   obtain ⟨M, _, _, σ, hM, hσ, ⟨e⟩⟩ :=
     exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two hf htw
   have : Finite (ModGL TwistTag.D4.tag M) := finite_modGL
@@ -205,7 +205,7 @@ theorem g2EvenOuterFamily_trialityD4 : G2EvenOuterFamily .trialityD4 := by
   set β := MulAut.congr e α with hβdef
   have hβ2 : β ^ 2 = 1 := by rw [hβdef, ← map_pow, hα, map_one]
   have hβo : β ∉ inner (graphFixedRootGroup TwistTag.D4 M σ.toRingHom) := by
-    rw [hβdef, LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [hβdef, HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨e', -, hL⟩ :=
     even_triality_outer_lieModel hf hM σ hσ β hβ2 hβo (fixedSubgroupCongrEquiv e α) hP

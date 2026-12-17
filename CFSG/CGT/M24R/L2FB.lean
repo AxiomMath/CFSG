@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.M24R.L2SubB
+import Certificates.Kernel.M24L2.L2
 
 public section
 
@@ -158,7 +159,7 @@ theorem klein_eq8 (B' : Subgroup N8) (hb0 : bb0 ∈ B') (hexp : ∀ x ∈ B', x 
             (((isTab_tt hk).commT_iff hcard (isTab_b0T.mul hcT')).1 h)
       · left
         simpa using hik
-  have h := Certificates.certificate21193.2.2.2.2.2.2.1
+  have h := CertificateChecks.KernelM24L2.l2_facts.2.2.2.2.2.2.1
   simp only [fbCheck, List.all_eq_true] at h
   have hk := h j hj
   rw [← hXdef, hpre, hcheap] at hk

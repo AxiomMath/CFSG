@@ -11,6 +11,11 @@ public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -27,47 +32,8 @@ theorem arr_get7256 {α : Type} [Inhabited α] {N i : ℕ} (f : ℕ → α) (h :
   rw [getElem!_pos _ i (by simpa using h)]
   simp
 
-theorem ofFn_get7256 {α : Type} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ} (hi : i < m) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-theorem extract_get7256 {α : Type} [Inhabited α] {a : Array α} {k i : ℕ} (hi : i < k)
-    (hk : k ≤ a.size) : (a.extract 0 k)[i]! = a[i]! := by
-  rw [getElem!_pos _ i (by simp; omega), getElem!_pos a i (by omega), Array.getElem_extract]
-  simp
-
-theorem append_get7256 {a b : Array (Array ℕ)} {j : ℕ} (hj : j < a.size) : (a ++ b)[j]! = a[j]! := by
-  rw [getElem!_pos _ j (by simp; omega), Array.getElem_append_left hj, getElem!_pos a j hj]
-
-theorem append_get_right7256 {a b : Array (Array ℕ)} {j : ℕ} (h1 : a.size ≤ j)
-    (h2 : j < a.size + b.size) : (a ++ b)[j]! = b[j - a.size]! := by
-  rw [getElem!_pos _ j (by simp; omega), Array.getElem_append_right h1,
-    getElem!_pos b _ (by omega)]
-
-theorem arr_eq7256 {n : ℕ} {t u : Array ℕ} {g : Equiv.Perm (Fin n)}
-    (ht : t.size = n) (hu : u.size = n) (hgt : CFSG.Monster.B.Co2.Rep n t g) (hgu : CFSG.Monster.B.Co2.Rep n u g) : t = u := by
-  apply Array.ext
-  · rw [ht, hu]
-  · intro i h1 h2
-    have hi : i < n := by rwa [ht] at h1
-    rw [← getElem!_pos t i h1, ← getElem!_pos u i h2, hgt.apply hi, hgu.apply hi]
-
-theorem unpack_get7256 {n w P i : ℕ} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-theorem wordA_size7256 (n : ℕ) (S Sinv : Array (Array ℕ)) (wd : List ℤ) :
-    (wordA n S Sinv wd).size = n := by
-  cases wd <;> simp [wordA, idA, compA]
-
 theorem eqA_self7256 (t : Array ℕ) : eqA 2048 t t = true :=
   allLt_iff.2 fun _ _ => beq_self_eq_true _
-
-theorem perm_of_head {n w kS kO nb BP : ℕ} {PS PSI : ℕ → ℕ} {D : List (List ℤ)}
-    (hh : headK n w (mask w) (n * w) (pidn n w) PS PSI kS kO D nb BP = true) :
-    allN kS (fun j => permOK n w (mask w) (n * w) (PS j) (PSI j)) = true := by
-  unfold headK at hh
-  simp only [Orb.bAnd_eq, Bool.and_eq_true] at hh
-  exact hh.2.2.2.2.1
 
 theorem der_of_head {n w kS kO nb BP : ℕ} {PS PSI : ℕ → ℕ} {D : List (List ℤ)}
     (hh : headK n w (mask w) (n * w) (pidn n w) PS PSI kS kO D nb BP = true) {j : ℕ}
@@ -81,10 +47,10 @@ theorem der_of_head {n w kS kO nb BP : ℕ} {PS PSI : ℕ → ℕ} {D : List (Li
   exact hd.2
 
 theorem perm2 : allN 71 (fun j => permOK 2048 12 (mask 12) (2048 * 12) (P2.S j) (P2.SI j)) = true :=
-  perm_of_head P2.head
+  CFSG.KC.O8.perm_head P2.head
 
 theorem perm1 : allN 21 (fun j => permOK 128 8 (mask 8) (128 * 8) (P1.S j) (P1.SI j)) = true :=
-  perm_of_head P1.head
+  CFSG.KC.O8.perm_head P1.head
 
 theorem psiOrig_size : (psiOrig ()).size = 62 := by simp [psiOrig]
 
@@ -96,29 +62,21 @@ theorem psiOrig_get {j : ℕ} (hj : j < 62) : (psiOrig ())[j]! = psiArr j := by
 
 theorem psiS_lt {j : ℕ} (hj : j < 62) : (psiS ())[j]! = psiArr j := by
   unfold psiS
-  rw [append_get7256 (by rw [psiOrig_size]; exact hj), psiOrig_get hj]
+  rw [Batch75337.getElem!_append_left (by rw [psiOrig_size]; exact hj), psiOrig_get hj]
 
 theorem psiS_ge {j : ℕ} (h1 : 62 ≤ j) (h2 : j < 71) :
     (psiS ())[j]! = wordA 2048 (psiOrig ()) (rawInvs 2048 (psiOrig ())) (psiW.getD j []) := by
   unfold psiS
-  rw [append_get_right7256 (by rw [psiOrig_size]; exact h1) (by simp [psiOrig_size]; omega),
+  rw [CFSG.append_get_right7256 (by rw [psiOrig_size]; exact h1) (by simp [psiOrig_size]; omega),
     psiOrig_size, arr_get7256 _ (by omega), Nat.add_sub_cancel' h1]
-
-theorem arr_ext7256 {n : ℕ} {t u : Array ℕ} (ht : t.size = n) (hu : u.size = n)
-    (h : ∀ i < n, t[i]! = u[i]!) : t = u := by
-  apply Array.ext
-  · rw [ht, hu]
-  · intro i h1 h2
-    rw [← getElem!_pos t i h1, ← getElem!_pos u i h2]
-    exact h i (by omega)
 
 theorem psiArr_get {j i : ℕ} (hi : i < 2048) : (psiArr j)[i]! = xorMasks (maskTab.getD j []) i := by
   unfold psiArr
-  exact ofFn_get7256 (fun c : Fin 2048 => xorMasks (maskTab.getD j []) c) hi
+  exact CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get (fun c : Fin 2048 => xorMasks (maskTab.getD j []) c) hi
 
 theorem psiArr_eq {j : ℕ} (hj : j < 62) : psiArr j = unpack 2048 12 (P2.S j) := by
-  refine arr_ext7256 (n := 2048) (by simp [psiArr]) (by simp [unpack]) fun i hi => ?_
-  rw [psiArr_get hi, unpack_get7256 hi, laneK_spec lane_ok (Nat.zero_le j) (by omega) i hi]
+  refine CFSG.arr_eq_of_get (n := 2048) (by simp [psiArr]) (by simp [unpack]) fun i hi => ?_
+  rw [psiArr_get hi, SporSch.unpack_getT hi, laneK_spec lane_ok (Nat.zero_le j) (by omega) i hi]
 
 theorem rep2 {h : ℕ} (hh : h < 71) :
     CFSG.Monster.B.Co2.Rep 2048 (unpack 2048 12 (P2.S h)) (permOfArr 2048 (unpack 2048 12 (P2.S h))) ∧
@@ -148,7 +106,7 @@ theorem psiS_der {j : ℕ} (h1 : 62 ≤ j) (h2 : j < 71) : (psiS ())[j]! = unpac
       (fun h : Fin 62 => permOfArr 2048 (unpack 2048 12 (P2.S h))) (toLetters 62 (psiW.getD j []))) := by
     rw [he]
     exact Orb.rep_unpack hP
-  exact arr_eq7256 (wordA_size7256 _ _ _ _) (by simp [unpack]) hrW hrP
+  exact CFSG.Monster.B.Mathieu.eq_of_rep_of_size (SporSch.size_wordA _ _ _ _) (by simp [unpack]) hrW hrP
 
 theorem binds2 : Binds 2048 12 P2.S 71 4 P2.BP (psiS ()) psiBase.toArray := by
   refine ⟨by norm_num, by norm_num, by norm_num, psiS_size, fun j hj => ?_, rfl, fun t ht => ?_⟩
@@ -181,10 +139,10 @@ theorem S128_extract_size : (S128.extract 0 17).size = 17 := by simp [S128]
 
 theorem card1 : Nat.card (Subgroup.closure {g | ∃ k < (S128.extract 0 17).size,
     permOfArr 128 (S128.extract 0 17)[k]! = g}) = 322560 := by
-  have h := CFSG.Quasithin.card_closure_permOfArr_of_rawChainOK (n := 128) (O := S128.extract 0 17) (S := S128)
+  have h := CFSG.EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (n := 128) (O := S128.extract 0 17) (S := S128)
     (base := base128) (W := wordsArr 17 21 psiD128) (chunks := 1) (by norm_num) (by decide)
     (by norm_num) (by rw [S128_extract_size]; simp [S128])
-    (fun i hi => (extract_get7256 (S128_extract_size ▸ hi) (by simp [S128])).symm)
+    (fun i hi => (KernelNT44.Glue.extract_get (S128_extract_size ▸ hi) (by simp [S128])).symm)
     (by rw [S128_extract_size]; exact raw1)
   rw [h, rawOrbitSizesK_sound binds1 perm1 P1.hl]
   exact orb1_ok
@@ -200,14 +158,14 @@ theorem repS {j : ℕ} (hj : j < 62) : CFSG.Monster.B.Co2.Rep 2048 (psiS ())[j]!
 
 theorem sigma_val {j : ℕ} (hj : j < 62) (x : Fin 2048) :
     (permOfArr 2048 (psiS ())[j]! x).val = pg 12 (mask 12) (P2.S j) x.val := by
-  rw [← (repS hj).apply x.isLt, psiS_lt hj, psiArr_eq hj, unpack_get7256 x.isLt]
+  rw [← (repS hj).apply x.isLt, psiS_lt hj, psiArr_eq hj, SporSch.unpack_getT x.isLt]
 
-theorem rx_lt {j : ℕ} (hj : j < 62) : psiRx j < 17 := lt_of_blt7256 (Orb.allN_iff.1 rx_ok j hj)
+theorem rx_lt {j : ℕ} (hj : j < 62) : psiRx j < 17 := CFSG.lt_of_blt (Orb.allN_iff.1 rx_ok j hj)
 
 theorem tau_val {j : ℕ} (hj : j < 62) (k : Fin 128) :
     (permOfArr 128 S128[psiRx j]! k).val = pg 8 (mask 8) (P1.S (psiRx j)) k.val := by
   have ht : psiRx j < 21 := by have := rx_lt hj; omega
-  rw [← (rep1 ht).apply k.isLt, S128_get ht, unpack_get7256 k.isLt]
+  rw [← (rep1 ht).apply k.isLt, S128_get ht, SporSch.unpack_getT k.isLt]
 
 theorem card_psi_le : Nat.card (Subgroup.closure (Set.range fun j : Fin 62 =>
     permOfArr 2048 (psiS ())[j.val]!)) ≤ (rawOrbitSizes 2048 (psiS ()) psiBase.toArray).prod := by
@@ -232,7 +190,7 @@ theorem card_psi_le : Nat.card (Subgroup.closure (Set.range fun j : Fin 62 =>
     rw [Subgroup.closure_le]
     rintro _ ⟨j, rfl⟩
     exact Subgroup.subset_closure ⟨psiRx j.val, by rw [S128_extract_size]; exact rx_lt j.isLt,
-      by rw [extract_get7256 (rx_lt j.isLt) (by simp [S128])]⟩
+      by rw [KernelNT44.Glue.extract_get (rx_lt j.isLt) (by simp [S128])]⟩
   have h2 := Subgroup.card_le_of_le hsub
   rw [card1] at h2
   have e : ([120, 84, 16, 2] : List ℕ).prod = 322560 := by norm_num

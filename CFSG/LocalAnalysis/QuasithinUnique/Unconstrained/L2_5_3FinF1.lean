@@ -42,11 +42,11 @@ theorem radicalNormalizerCharTwo_of_facts
   · exact charTwo_inf_normalizer_of_l2p hs ht hinn hK hL2p hRD hR2 hcomp hrad
   · have hall := hNP G T M H S z hs ht K hK hBe hcl (Or.inl hL2p)
     have hD : conjJoin H K = K := by
-      refine le_antisymm (iSup_le fun g => ?_) (le_conjJoin_self H K)
+      refine le_antisymm (iSup_le fun g => ?_) (Setup.Lift.PieceDel.self_le_conjJoin H K)
       have := hall (g : G)⁻¹ (H.inv_mem g.2)
       simp only [CFSG.conjugate, inv_inv] at this
       exact this.le
-    have hRC : ¬ R ≤ Subgroup.centralizer (K : Set G) := hcomp K hK (le_conjJoin_self H K)
+    have hRC : ¬ R ≤ Subgroup.centralizer (K : Set G) := hcomp K hK (Setup.Lift.PieceDel.self_le_conjJoin H K)
     have hRne : R ≠ ⊥ := fun h => hRC (h ▸ bot_le)
     rw [hD] at hRD hrad ⊢
     have hq : CFSG.IsQuasisimple ↥K := BenderBranch.isQuasisimple_of_isComponentIn hK

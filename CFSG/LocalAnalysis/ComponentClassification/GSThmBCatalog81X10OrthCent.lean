@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10OrthSign
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOCentFix
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOKronFix
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -12,8 +13,7 @@ open Module Matrix CFSG Subgroup CFSG.ComponentClassification.CatalogueBOrthogon
 open CFSG.Assembly.LowTwoRank CFSG.ComponentClassification.TBLit
 open CFSG.ComponentClassification.Burgoyne CFSG.ComponentClassification.Burgoyne.O
 open CFSG.ComponentClassification.Burgoyne.Proj
-open CFSG.ComponentClassification.Burgoyne.PSL (signMat signMat_mul_self reflGL rotGL
-  commutatorElement_mul_mem_center)
+open CFSG.ComponentClassification.Burgoyne.PSL (signMat signMat_mul_self reflGL rotGL)
 open scoped commutatorElement MatrixGroups
 
 variable {K : Type} [Field K] {d : ℕ}
@@ -61,7 +61,7 @@ theorem le_of_map_projH_le {H L M : Subgroup (GL (Fin d) K)} (hM : M ≤ H) (hpe
   obtain ⟨ω₁, hω₁, z₁, hz₁, e₁⟩ := hlift a ha
   obtain ⟨ω₂, hω₂, z₂, hz₂, e₂⟩ := hlift b hb
   have e : ⁅(⟨a, hM ha⟩ : H), ⟨b, hM hb⟩⁆ = ⁅ω₁, ω₂⁆ := by
-    rw [e₁, e₂, commutatorElement_mul_mem_center ω₁ ω₂ hz₁ hz₂]
+    rw [e₁, e₂, comm_mul_central ω₁ ω₂ hz₁ hz₂]
   have e' := congrArg Subtype.val e
   change ⁅a, b⁆ = ⁅(ω₁ : GL (Fin d) K), (ω₂ : GL (Fin d) K)⁆ at e'
   rw [e', commutatorElement_def]

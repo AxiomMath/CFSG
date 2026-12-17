@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.Spor.ONTauK
 public import Certificates.Kernel.Sporadic.ON2.Data
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Common.NatVal
+import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Shared.Certificates.Data.Kernel.Spor.ONTauK
 
 set_option maxRecDepth 400000
 set_option maxHeartbeats 0
@@ -13,13 +16,6 @@ public section
 
 namespace CertificateChecks.KernelSpor.ONC
 
-theorem strictB_eqC (y : Nat) (k : Nat → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
-theorem bAnd_iffC (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = true ↔
-    a = true ∧ b = true := by
-  cases a <;> cases b <;> simp
-
 theorem gensK_aux (mul : Nat → Nat → Nat) (L : Int → Nat) (one : Nat) (k : List Nat → Bool) :
     ∀ (gw : List (List Int)) (G : List Nat),
       List.rec (motive := fun _ => List Nat → Bool) (fun G => k G.reverse)
@@ -28,15 +24,8 @@ theorem gensK_aux (mul : Nat → Nat → Nat) (L : Int → Nat) (one : Nat) (k :
   | [], G => by simp
   | w :: gw, G => by
     show CFSG.KC.Enum.strictB _ _ = _
-    rw [strictB_eqC, gensK_aux mul L one k gw]
+    rw [CFSG.KS.PackFld.strictB_eqP, gensK_aux mul L one k gw]
     simp
-
-theorem gensK_eq (mul : Nat → Nat → Nat) (L : Int → Nat) (one : Nat) (gw : List (List Int))
-    (k : List Nat → Bool) :
-    CFSG.KS.ONC.gensK mul L one gw k = k (gw.map fun w => CFSG.KS.ONC.wordK mul L w one) := by
-  unfold CFSG.KS.ONC.gensK
-  rw [gensK_aux]
-  simp
 
 theorem pairsK_append (mul : Nat → Nat → Nat) (one : Nat) (G : List Nat) :
     ∀ (u v : List (List Nat × List Nat)),
@@ -46,7 +35,7 @@ theorem pairsK_append (mul : Nat → Nat → Nat) (one : Nat) (G : List Nat) :
   | p :: u, v => by
     show Bool.rec (motive := fun _ => Bool) false (CFSG.KS.ONC.pairsK mul one G (u ++ v)) _ = true ↔
       Bool.rec (motive := fun _ => Bool) false (CFSG.KS.ONC.pairsK mul one G u) _ = true ∧ _
-    rw [bAnd_iffC, bAnd_iffC, pairsK_append mul one G u v]
+    rw [CFSG.KS.bAnd_iff, CFSG.KS.bAnd_iff, pairsK_append mul one G u v]
     exact and_assoc.symm
 
 theorem pairsK_seg {mul : Nat → Nat → Nat} {one : Nat} {G : List Nat}
@@ -93,8 +82,8 @@ theorem relsA_of {CS0 DS0 L0 H0 CM0 RM0 ONE0 : Nat} {bat : Nat → Nat → (Nat 
       ps = true) :
     relsA CS0 DS0 L0 H0 CM0 RM0 ONE0 bat m3 FA FB gw ps = true := by
   unfold relsA
-  simp only [strictB_eqC]
-  rw [Nat.eq_of_beq_eq_true hA, Nat.eq_of_beq_eq_true hB, Nat.eq_of_beq_eq_true hBI, ha, hb, gensK_eq,
+  simp only [CFSG.KS.PackFld.strictB_eqP]
+  rw [Nat.eq_of_beq_eq_true hA, Nat.eq_of_beq_eq_true hB, Nat.eq_of_beq_eq_true hBI, ha, hb, CFSG.KS.ONC.gensK_eq,
     hP]
 
 theorem relsK_of {FA FB : Nat → Nat} {gw : List (List Int)} {ps : List (List Nat × List Nat)}

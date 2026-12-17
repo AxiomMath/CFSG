@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneUnitaryOvergroup
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneCentralizer
 public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -18,15 +19,6 @@ theorem finite_mulAut_projectiveSL (n : ℕ) : Finite (MulAut (projectiveSL n F)
   Finite.of_injective (fun α : MulAut (projectiveSL n F) => (α : projectiveSL n F → _))
     fun _ _ hαβ => MulEquiv.ext (congrFun hαβ)
 
-theorem conjAut_eq_one_iff {n : ℕ} (hn : 3 ≤ n) (A : GL (Fin n) F) :
-    conjAut n F A = 1 ↔ ∃ u : Fˣ, A = GeneralLinearGroup.scalar (Fin n) u := by
-  constructor
-  · intro h
-    obtain ⟨-, c, hc⟩ := eq_one_of_conjAut_mul_fieldAut_eq_one hn A 1 (by rw [map_one, mul_one, h])
-    exact ⟨c, hc.symm⟩
-  · rintro ⟨u, rfl⟩
-    exact conjAut_scalar u
-
 theorem linearAutGroup_plane (hp : p.Prime) (hp3 : 3 ≤ p) (D : Subgroup (MulAut (projectiveSL p F)))
     (hDI : D ≤ linearAutGroup p F) (hDab : ∀ x ∈ D, ∀ y ∈ D, x * y = y * x)
     (hDp : ∀ x ∈ D, x ^ p = 1) (hcard : Nat.card D = p ^ 2)
@@ -37,7 +29,7 @@ theorem linearAutGroup_plane (hp : p.Prime) (hp3 : 3 ≤ p) (D : Subgroup (MulAu
           (A : Matrix (Fin p) (Fin p) F) * B = ζ • ((B : Matrix (Fin p) (Fin p) F) * A) := by
   rw [linearAutGroup_eq_range] at hDI ⊢
   exact plane_transport hp (conjAut p F) (MonoidHom.id _) Function.injective_id
-    (conjAut_eq_one_iff hp3) D hDI hDab hDp hcard hna
+    (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le hp3) D hDI hDab hDp hcard hna
 
 theorem linear_projective_nonabelian_plane_coprime_centralizer_central (hp : p.Prime) (hp2 : p ≠ 2)
     (D : Subgroup (MulAut (projectiveSL p F))) (hDI : D ≤ linearAutGroup p F)

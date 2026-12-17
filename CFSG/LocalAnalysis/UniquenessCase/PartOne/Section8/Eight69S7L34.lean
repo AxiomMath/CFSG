@@ -13,6 +13,8 @@ import CFSG.Adapters.LieModelL3U3Sylow
 import CFSG.LocalAnalysis.ComponentClassification.BMCaseJbar
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLift
 import CFSG.Quasithin.H13.FiveMenu
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -43,7 +45,7 @@ private theorem s7ListL34_psu3_nonabelian {Y : Type} [Group Y] {p m : ℕ}
       omega
     · rw [Nat.factorization_eq_zero_of_not_dvd hd] at hfac
       omega
-  exact @CFSG.ComponentClassification.BMCase.exists_mul_ne_mul_of_not_prime Y _ hs hnp
+  exact @exists_noncomm_of_simple_of_not_prime Y _ hs hnp
 
 private theorem s7ListL34_simple_row {Q : Type} [Group Q] [Finite Q] {Y : Subgroup Q}
     (hFY : genFittingFStar Q ≤ Y) (hs : IsSimpleGroup ↥Y)
@@ -82,7 +84,7 @@ theorem s7ListL34_of (hK : UCK.KTits)
       have hs : IsSimpleGroup ↥Y := (e.isSimpleGroup_congr).2 hAs
       have hnab : ∃ a b : ↥Y, a * b ≠ b * a := by
         obtain ⟨a, b, hab⟩ :=
-          CFSG.Quasithin.H13.alternatingGroup_nonabelian (n := 10) (by norm_num)
+          alternatingGroup_nonabelian (n := 10) (by norm_num)
         refine ⟨e.symm a, e.symm b, fun hc => hab ?_⟩
         simpa only [map_mul, MulEquiv.apply_symm_apply] using congrArg e hc
       exact absurd hsec (@s7ListL34_simple_row Q _ _ Y hFY hs hnab

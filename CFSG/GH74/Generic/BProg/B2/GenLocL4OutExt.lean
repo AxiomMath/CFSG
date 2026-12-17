@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutMixE
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4OutDb
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddQuadraticIsotropy
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

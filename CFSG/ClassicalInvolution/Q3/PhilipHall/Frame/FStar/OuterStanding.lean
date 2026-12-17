@@ -31,7 +31,7 @@ theorem frameTightDatum_of_typeRHyp {K : Subgroup Y} {z : Y}
       unique := hz
       quat := hΦ.sylow K hK
       twoGroup := hΦ.twoGroup K hK
-      subnormal := QuaternionBridge.CentQ.isSubnormal_centralizer_gen hΦ.hyp hK hz
+      subnormal := isSubnormal_of_hypOmegaGen hΦ.hyp hK hz
       hyp := hΦ.hyp
       selfGen := ?_
       twin := ?_ }

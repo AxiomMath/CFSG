@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalGroups.Alternating.PointRadicalFixedCard
 public import CFSG.ClassicalGroups.Symplectic.StandardForm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -35,9 +38,6 @@ theorem mulVec_units_mul (g h : GL (Fin m ⊕ Fin m) K) (x : Fin m ⊕ Fin m →
       (g : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) *ᵥ
         ((h : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) *ᵥ x) := by
   rw [Units.val_mul, Matrix.mulVec_mulVec]
-
-theorem vec_add_self [CharP K 2] (v : Fin m ⊕ Fin m → K) : v + v = 0 := by
-  rw [← two_smul K v, CharTwo.two_eq_zero, zero_smul]
 
 theorem smul_add_self_char2 [CharP K 2] (a : K) (v : Fin m ⊕ Fin m → K) :
     a • v + a • v = 0 := by
@@ -158,7 +158,7 @@ theorem inSub_of_ne_zero [CharP K 2] {L : Subgroup (GL (Fin m ⊕ Fin m) K)}
     rw [map_add, hw, hz, add_zero]
   have h2 := inSub_comp hwz hw h1 h
   have hv : w + z + w = z := by
-    rw [add_right_comm, vec_add_self, zero_add]
+    rw [add_right_comm, add_self_vec, zero_add]
   have hval : c + c + spForm m K w (w + z) = spForm m K w z := by
     rw [CharTwo.add_self_eq_zero, zero_add, map_add, spForm_self, zero_add]
   rw [hv, hval] at h2
@@ -225,22 +225,6 @@ theorem inSub_adjust [CharP K 2] {L : Subgroup (GL (Fin m ⊕ Fin m) K)}
   rw [add_zero, hval] at h'
   exact h'
 
-theorem exists_lam_ne_zero_one [Finite K] (h4 : 4 ≤ Nat.card K) :
-    ∃ lam : K, lam ≠ 0 ∧ lam ≠ 1 := by
-  classical
-  by_contra h
-  push Not at h
-  have hinj : Function.Injective (fun x : K => if x = 0 then (0 : Fin 2) else 1) := by
-    intro x y hxy
-    by_cases hx : x = 0 <;> by_cases hy : y = 0
-    · rw [hx, hy]
-    · simp [hx, hy] at hxy
-    · simp [hx, hy] at hxy
-    · rw [h x hx, h y hy]
-  have h2 := Nat.card_le_card_of_injective _ hinj
-  have h3 : Nat.card (Fin 2) = 2 := by simp
-  omega
-
 theorem inSub_zero_one [Finite K] [CharP K 2] {L : Subgroup (GL (Fin m ⊕ Fin m) K)}
     {u : Fin m ⊕ Fin m → K}
     (hN : ∀ A ∈ StatedSp m K, (∃ c : K,
@@ -249,7 +233,7 @@ theorem inSub_zero_one [Finite K] [CharP K 2] {L : Subgroup (GL (Fin m ⊕ Fin m
     (h4 : 4 ≤ Nat.card K) {w0 w1 : Fin m ⊕ Fin m → K} {c0 : K}
     (hw0u : spForm m K u w0 = 0) (hw0L : InSub L u w0 c0) (hw1u : spForm m K u w1 = 0)
     (hw1 : spForm m K w0 w1 = 1) : InSub L u 0 1 := by
-  obtain ⟨lam, hl0, hl1⟩ := exists_lam_ne_zero_one h4
+  obtain ⟨lam, hl0, hl1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one h4
   have hz2u : spForm m K u (lam • w1 + w0) = 0 := by
     simp only [map_add, map_smul, hw1u, hw0u, smul_zero, add_zero]
   have hz12u : spForm m K u (w1 + (lam • w1 + w0)) = 0 := by
@@ -277,7 +261,7 @@ theorem inSub_zero_one [Finite K] [CharP K 2] {L : Subgroup (GL (Fin m ⊕ Fin m
   have hz12z12 : spForm m K (w1 + (lam • w1 + w0)) (w1 + (lam • w1 + w0)) = 0 :=
     spForm_self _
   have hB2 := inSub_comp hz12u hz12u hB1 hA3
-  rw [vec_add_self, hz12z12] at hB2
+  rw [add_self_vec, hz12z12] at hB2
   have hval : (1 + lam + 1 + (1 + lam) + 0 : K) = 1 := by
     linear_combination (1 + lam) * (CharTwo.two_eq_zero (R := K))
   rwa [hval] at hB2
@@ -365,7 +349,7 @@ theorem inSub_all [Finite K] [CharP K 2] {L : Subgroup (GL (Fin m ⊕ Fin m) K)}
       have h3 := inSub_comp hw1u hwu1 h1 h2
       have hvec : w1 + (w + w1) = w := by
         calc w1 + (w + w1) = w + (w1 + w1) := by abel
-          _ = w := by rw [vec_add_self, add_zero]
+          _ = w := by rw [add_self_vec, add_zero]
       rw [hvec] at h3
       exact ⟨_, h3⟩
     · exact ⟨_, inSub_of_ne_zero hN hw0u hw hw0L hB⟩

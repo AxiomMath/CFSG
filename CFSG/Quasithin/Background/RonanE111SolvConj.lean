@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanE111Wr
 public import CFSG.Quasithin.EmptyFaithful.E111RMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -71,7 +73,7 @@ theorem solvable_conj_sup {X₀ T J X : Subgroup G} (hR : E111Reduced G X₀ T) 
   have hφ : Function.Surjective φ := by
     intro q
     obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨n, hn, t, ht, hnt⟩ := exists_mul_of_mem_sup hTN h.2
+    obtain ⟨n, hn, t, ht, hnt⟩ := SBd8.mem_sup_of_le_normalizer hTN h.2
     refine ⟨⟨t, ht⟩, ?_⟩
     show (QuotientGroup.mk (Subgroup.inclusion hTH ⟨t, ht⟩) : ↥H ⧸ N₁.subgroupOf H) =
       QuotientGroup.mk h

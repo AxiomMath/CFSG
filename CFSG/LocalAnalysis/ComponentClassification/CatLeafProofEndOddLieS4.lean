@@ -16,9 +16,6 @@ variable {K : Type} [Field K]
 theorem kron_eq_fromBlocks (g h : Matrix (Fin 2) (Fin 2) K) :
     kron g h = fromBlocks (g 0 0 • h) (g 0 1 • h) (g 1 0 • h) (g 1 1 • h) := rfl
 
-theorem kron_one_left (h : Matrix (Fin 2) (Fin 2) K) : kron 1 h = fromBlocks h 0 0 h := by
-  simp [kron_eq_fromBlocks]
-
 theorem eq_kron_one_of_commute {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K}
     (h1 : M * kron !![1, 1; 0, 1] 1 = kron !![1, 1; 0, 1] 1 * M)
     (h2 : M * kron !![1, 0; 1, 1] 1 = kron !![1, 0; 1, 1] 1 * M) :
@@ -29,7 +26,7 @@ theorem eq_kron_one_of_commute {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K
     simp [kron_eq_fromBlocks]
   rw [e1] at h1
   rw [e2] at h2
-  rw [kron_one_left]
+  rw [ClassicalInvolution.Q3.TA3.Sp4.kron_one_left]
   rw [← fromBlocks_toBlocks M] at h1 h2 ⊢
   simp only [fromBlocks_multiply, Matrix.mul_one, Matrix.mul_zero, Matrix.one_mul,
     Matrix.zero_mul, add_zero, zero_add, fromBlocks_inj] at h1 h2
@@ -46,14 +43,6 @@ theorem eq_kron_one_of_commute {M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K
     rw [hB] at a2
     simpa using a2.symm
   rw [hB, hC, hD]
-
-theorem kron_one_injective {X Y : Matrix (Fin 2) (Fin 2) K} (h : kron 1 X = kron 1 Y) : X = Y := by
-  rw [kron_one_left, kron_one_left] at h
-  exact (fromBlocks_inj.mp h).1
-
-theorem kron_one_neg_one : kron (1 : Matrix (Fin 2) (Fin 2) K) (-1) = -1 := by
-  rw [kron_one_left, ← fromBlocks_one, fromBlocks_neg]
-  simp
 
 theorem eq_J₁_or_neg (h2 : (2 : K) ≠ 0) {h : Matrix (Fin 2) (Fin 2) K} (hO : hᵀ * h = 1)
     (hsq : h * h = -1) : h = J₁ ∨ h = -J₁ := by
@@ -87,7 +76,7 @@ theorem eq_J₁_or_neg (h2 : (2 : K) ≠ 0) {h : Matrix (Fin 2) (Fin 2) K} (hO :
 theorem exists_quat_of_isTwoComponentAt_u1 [Finite K] (hodd : Odd (Nat.card K))
     {Y : Subgroup (StatedProj (StatedSp 2 K))} (hY : IsTwoComponentAt (u1 K) Y) :
     ∃ H : Subgroup Y, Nonempty (H ≃* QuaternionGroup 2) := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hK2 : ringChar K ≠ 2 := by
     intro h
     exact h2 (by rw [← Nat.cast_ofNat, ringChar.spec]; exact h ▸ dvd_rfl)
@@ -152,7 +141,7 @@ theorem proj_eq_u2 {T : StatedSp 2 K}
 
 theorem false_of_config_u2 [Finite K] (hodd : Odd (Nat.card K))
     {L D : Subgroup (StatedProj (StatedSp 2 K))} (h : Config (u2 K) L D) : False := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨hL, h5⟩ := pComponent_centralizer_u2 hodd h.twoComp.2.1 h.twoComp.2.2
   subst hL
   have h4 : 4 ≤ Nat.card K := by omega
@@ -197,7 +186,7 @@ theorem false_of_config_u2 [Finite K] (hodd : Odd (Nat.card K))
     Matrix.one_mul] at hB2
   rcases hB2 with hsq | hsq
   ·
-    have hsq' : hh * hh = 1 := kron_one_injective (by rw [hsq, kron_one_one])
+    have hsq' : hh * hh = 1 := CatFactsSp4.kron_one_left_injective (by rw [hsq, kron_one_one])
     have hM1 : M ≠ 1 := by
       intro hM1
       have : proj 2 K B = 1 := by
@@ -219,7 +208,7 @@ theorem false_of_config_u2 [Finite K] (hodd : Odd (Nat.card K))
       rfl
     exact h.false_of_pump_quat hbD hb2 fun Y hY => exists_quat_of_conj_u1 hodd hconj hY
   ·
-    have hsq' : hh * hh = -1 := kron_one_injective (by rw [hsq, kron_one_neg_one])
+    have hsq' : hh * hh = -1 := CatFactsSp4.kron_one_left_injective (by rw [hsq, CatFactsSp4.kron_one_neg_one])
     apply hbu
     apply proj_eq_u2
     rcases eq_J₁_or_neg h2 hO2 hsq' with hJ | hJ

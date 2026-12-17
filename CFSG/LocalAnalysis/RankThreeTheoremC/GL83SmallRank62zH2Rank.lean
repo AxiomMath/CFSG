@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.HardMathSupport.Timmesfeld.Proving.ElemAbelianSubgroup
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma84AuxGroup
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,26 +15,12 @@ open CFSG.Open CFSG.SectionRank Subgroup
 
 variable {G : Type} [Group G]
 
-theorem k631b_isElemAbelian_zpowers {f : ℕ} {x : G} (hx : x ^ f = 1) :
-    IsElemAbelian f (zpowers x) := CFSG.Open.isElemAbelian_zpowers hx
-
-private theorem k631b_noncomm_aux {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ∀ (m : A) (n : B), Commute (A.subtype m) (B.subtype n) := fun m n => h m m.2 n n.2
-
-theorem k631b_mem_sup {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {z : G}
-    (hz : z ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = z := by
-  have hr := MonoidHom.noncommCoprod_range A.subtype B.subtype (k631b_noncomm_aux h)
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hr
-  rw [← hr] at hz
-  obtain ⟨⟨a, b⟩, rfl⟩ := hz
-  exact ⟨a, a.2, b, b.2, rfl⟩
-
 theorem k631b_join_elem {f : ℕ} {A B : Subgroup G} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hinf : A ⊓ B = ⊥) (hA : IsElemAbelian f A) (hB : IsElemAbelian f B) :
     IsElemAbelian f (A ⊔ B) ∧ Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set φ := MonoidHom.noncommCoprod A.subtype B.subtype (k631b_noncomm_aux h) with hφ
+  set φ := MonoidHom.noncommCoprod A.subtype B.subtype (yo2_commute h) with hφ
   have hrange : φ.range = A ⊔ B := by
-    have hr := MonoidHom.noncommCoprod_range A.subtype B.subtype (k631b_noncomm_aux h)
+    have hr := MonoidHom.noncommCoprod_range A.subtype B.subtype (yo2_commute h)
     rwa [Subgroup.range_subtype, Subgroup.range_subtype] at hr
   have hinj : Function.Injective φ := by
     rw [hφ, MonoidHom.noncommCoprod_injective]
@@ -74,7 +62,7 @@ theorem k631b_sup_zpowers {f : ℕ} (hf : f.Prime) {B : Subgroup G} {x : G} {k :
   have hx1 : x ≠ 1 := fun h => hxB (h ▸ B.one_mem)
   have hcard : Nat.card (zpowers x) = f := by
     rw [Nat.card_zpowers, orderOf_eq_prime hx hx1]
-  have hZ : IsElemAbelian f (zpowers x) := k631b_isElemAbelian_zpowers hx
+  have hZ : IsElemAbelian f (zpowers x) := GLTheoremA.idiag_elemAbelian_zpowers hx
   have hinf : B ⊓ zpowers x = ⊥ := by
     have hdvd : Nat.card (B ⊓ zpowers x : Subgroup G) ∣ f := by
       rw [← hcard]
@@ -165,7 +153,7 @@ theorem k631b_Ctx.mem_of_pow {f : ℕ} {E F : Subgroup G} (h : k631b_Ctx f E F) 
 theorem k631b_Ctx.card_inf {f : ℕ} {E F : Subgroup G} (h : k631b_Ctx f E F) {D : Subgroup G}
     (hD : D ≤ E) : Nat.card (F ⊓ D : Subgroup G) = f ^ CFSG.Open.pRank f D := by
   have hFD : IsElemAbelian f (F ⊓ D) :=
-    CFSG.HardMathSupport.Timmesfeld.Proving.isElemAbelian_of_le h.elem inf_le_left
+    IsElemAbelian.mono h.elem inf_le_left
   have hFp : IsPGroup f F := IsPGroup.of_card h.card
   have hp : IsPGroup f ↥(F ⊓ D) := hFp.to_le inf_le_left
   have : Fact f.Prime := ⟨h.prime⟩
@@ -184,7 +172,7 @@ theorem k631b_Ctx.pRank_inf {f : ℕ} {E F : Subgroup G} (h : k631b_Ctx f E F) {
     (hD : D ≤ E) : CFSG.Open.pRank f (F ⊓ D) = CFSG.Open.pRank f D := by
   refine le_antisymm (pRank_mono h.prime.one_lt inf_le_right) ?_
   exact le_pRank h.prime.one_lt le_rfl
-    (CFSG.HardMathSupport.Timmesfeld.Proving.isElemAbelian_of_le h.elem inf_le_left)
+    (IsElemAbelian.mono h.elem inf_le_left)
     (h.card_inf hD)
 
 theorem k631b_Ctx.rank_split {f : ℕ} {E F : Subgroup G} (h : k631b_Ctx f E F)
@@ -197,12 +185,12 @@ theorem k631b_Ctx.rank_split {f : ℕ} {E F : Subgroup G} (h : k631b_Ctx f E F)
     have : x ∈ D₁ ⊓ D₂ := ⟨hx.1.2, hx.2.2⟩
     rwa [hinf] at this
   obtain ⟨-, hc⟩ := k631b_join_elem hcomm hinf'
-    (CFSG.HardMathSupport.Timmesfeld.Proving.isElemAbelian_of_le h.elem inf_le_left)
-    (CFSG.HardMathSupport.Timmesfeld.Proving.isElemAbelian_of_le h.elem inf_le_left)
+    (IsElemAbelian.mono h.elem inf_le_left)
+    (IsElemAbelian.mono h.elem inf_le_left)
   have hF : F ≤ (F ⊓ D₁) ⊔ (F ⊓ D₂) := by
     intro z hz
     obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ :=
-      k631b_mem_sup (fun a ha b hb => h.mul_comm (h1 ha) (h2 hb)) (hsup (h.le hz))
+      exists_mul_of_mem_sup' (fun a ha b hb => h.mul_comm (h1 ha) (h2 hb)) (hsup (h.le hz))
     have hz' : (x₁ * x₂) ^ f = 1 := h.elem.2 _ hz
     rw [(Commute.mul_pow (show Commute x₁ x₂ from h.mul_comm (h1 hx₁) (h2 hx₂)))] at hz'
     have h12 : x₁ ^ f = (x₂ ^ f)⁻¹ := eq_inv_of_mul_eq_one_left hz'

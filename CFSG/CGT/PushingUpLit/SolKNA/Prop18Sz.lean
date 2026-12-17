@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.Prop18Struct
 public import CFSG.RankThree.GF2n.BenderTwoTrans
 public import CFSG.RankThree.GF2n.SzExplicit
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,64 +17,21 @@ open CFSG.RankThree.GF2n.Tim77 (mem_normalizer_of_commute_of_isTI)
 open CFSG.RankThree.GF2n.Tim78 (exists_ne_one_commute')
 open scoped MatrixGroups
 
-theorem card_sup_of_commute' {X : Type*} [Group X] {A B : Subgroup X}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hAB : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  have hBA : B ≤ Subgroup.normalizer (A : Set X) :=
-    le_normalizer_of_comm fun x hx y hy => (hcomm y hy x hx).symm
-  let f : ↥A × ↥B → ↥(A ⊔ B) := fun p =>
-    ⟨(p.1 : X) * p.2, Subgroup.mul_mem _ (Subgroup.mem_sup_left p.1.2)
-      (Subgroup.mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨u, v⟩ ⟨u', v'⟩ hh
-      have h' : (u : X) * v = u' * v' := congrArg Subtype.val hh
-      have hw : (u' : X)⁻¹ * u ∈ A ⊓ B := by
-        refine Subgroup.mem_inf.mpr ⟨A.mul_mem (A.inv_mem u'.2) u.2, ?_⟩
-        rw [show (u' : X)⁻¹ * u = v' * (v : X)⁻¹ by
-          calc (u' : X)⁻¹ * u = (u' : X)⁻¹ * (u * v) * (v : X)⁻¹ := by group
-            _ = (u' : X)⁻¹ * (u' * v') * (v : X)⁻¹ := by rw [h']
-            _ = v' * (v : X)⁻¹ := by group]
-        exact B.mul_mem v'.2 (B.inv_mem v.2)
-      rw [hAB, Subgroup.mem_bot, inv_mul_eq_one] at hw
-      have hv : (v : X) = v' := by
-        calc (v : X) = (u : X)⁻¹ * (u * v) := by group
-          _ = (u : X)⁻¹ * (u' * v') := by rw [h']
-          _ = v' := by rw [← hw]; group
-      exact Prod.ext (Subtype.ext hw.symm) (Subtype.ext hv)
-    · rintro ⟨n, hn⟩
-      obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hBA hn
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
-
 theorem five_dvd_card_sub_one {α : Type*} [Fintype α] [DecidableEq α] (σ : Equiv.Perm α) (a₀ : α)
     (hσ : σ ^ 5 = 1) (ha₀ : σ a₀ = a₀) (hfix : ∀ x, σ x = x → x = a₀) :
     5 ∣ Fintype.card α - 1 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have : Nonempty α := ⟨a₀⟩
-  have h := Equiv.Perm.card_compl_support_modEq (p := 5) (n := 1) (σ := σ) (by simpa using hσ)
-  have hc : σ.supportᶜ.card = 1 := by
+  have h := Equiv.Perm.card_compl_supportFinset_modEq (p := 5) (n := 1) (σ := σ) (by simpa using hσ)
+  have hc : σ.supportFinsetᶜ.card = 1 := by
     rw [Finset.card_eq_one]
     refine ⟨a₀, ?_⟩
     ext x
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
     exact ⟨hfix x, fun hx => by rw [hx]; exact ha₀⟩
   rw [hc] at h
   exact (Nat.modEq_iff_dvd' Fintype.card_pos).mp h
 
-
-theorem four_dvd_of_five_dvd_two_pow_sub_one {k : ℕ} (h : 5 ∣ 2 ^ k - 1) : 4 ∣ k := by
-  have h1 : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-  have h2 : 2 ^ k % 5 = 1 := by omega
-  have h3 : 2 ^ k % 5 = 2 ^ (k % 4) % 5 := by
-    conv_lhs => rw [← Nat.div_add_mod k 4, pow_add, pow_mul]
-    rw [Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  have : k % 4 = 0 := by
-    have hk : k % 4 < 4 := Nat.mod_lt _ (by norm_num)
-    interval_cases hr : k % 4 <;> simp_all
-  omega
 
 variable {X : Type} [Group X] [Finite X]
 
@@ -124,8 +83,8 @@ theorem eq_one_of_commute_mul [N.Normal] {a b m : X} (ha : a ∈ R) (haN : a ∉
     have := hkey _ (mem_conjSubgroup.mp hy)
     rwa [show a * (a⁻¹ * y * a) * a⁻¹ = y by group] at this
   have hnorm : a ∈ Subgroup.normalizer (Cc : Set X) :=
-    conjSubgroup_eq_self_iff.mp (Subgroup.eq_of_le_of_card_ge hle (by
-      rw [CFSG.RankThree.GF2n.card_conjSubgroup]))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (Subgroup.eq_of_le_of_card_ge hle (by
+      rw [Stroth80.natCard_conjSubgroup]))
   have hCne : Cc ≠ ⊥ := fun h => hm1 (by
     have : m ∈ Cc := (hmemCc m).mpr ⟨hm, hmc⟩
     rw [h, Subgroup.mem_bot] at this
@@ -156,7 +115,7 @@ theorem card_N : Nat.card N = Nat.card L * Nat.card Lb := by
     rw [S.inf_eq_bot] at this
     exact this
   rw [S.hN]
-  exact card_sup_of_commute' (fun x hx y hy => S.comm_L_Lb hx hy) hinf
+  exact card_sup_of_comm (fun x hx y hy => S.comm_L_Lb hx hy) hinf
 
 theorem false_of_sz [N.Normal] {a : ℕ} (ha : 1 ≤ a)
     (e : X ⧸ N ≃* Sz a) (hLb : Nat.card Lb = 2 ^ (2 * a + 1)) : False := by

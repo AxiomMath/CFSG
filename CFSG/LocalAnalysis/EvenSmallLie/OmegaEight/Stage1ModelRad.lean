@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1ModelOrbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -19,13 +20,13 @@ variable {ε : Eps}
 @[expose] noncomputable def aM (ε : Eps) : Equiv.Perm (Fin (deg ε)) := psiM ε (Pi.single 0 1)
 
 theorem pM_mem_normalizer (i : Fin 6) : pM ε i ∈ normalizer (QMm ε : Set _) :=
-  mem_normalizer_of_conj_mem fun x hx => by
+  mem_normalizer_of_forall fun x hx => by
     obtain ⟨v, rfl⟩ := mem_QMm.1 hx
     rw [pM_act]
     exact psiM_mem_Q _
 
 theorem uM_mem_normalizer (k : Fin 6) : uM ε k ∈ normalizer (QMm ε : Set _) :=
-  mem_normalizer_of_conj_mem fun x hx => by
+  mem_normalizer_of_forall fun x hx => by
     obtain ⟨v, rfl⟩ := mem_QMm.1 hx
     rw [uM_act]
     exact psiM_mem_Q _

@@ -11,6 +11,8 @@ public import CFSG.Quasithin.H13.U4ParLine
 public import CFSG.LieType.Chevalley.SylowOpposition
 public import CFSG.Quasithin.Background.F1Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieFrame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,21 +48,6 @@ theorem map_inf_centralizer {ι : Y →* Y'} (hι : Function.Injective ι) (H : 
   · rintro ⟨⟨w, hwH, rfl⟩, hwC⟩
     exact ⟨w, ⟨hwH, Commute.of_map hι hwC⟩, rfl⟩
 
-theorem map_inf_centralizer_subgroup {ι : Y →* Y'} (hι : Function.Injective ι)
-    (A B : Subgroup Y) :
-    (A ⊓ Subgroup.centralizer (B : Set Y)).map ι =
-      A.map ι ⊓ Subgroup.centralizer (B.map ι : Set Y') := by
-  ext z
-  constructor
-  · rintro ⟨w, ⟨hwA, hwC⟩, rfl⟩
-    refine ⟨⟨w, hwA, rfl⟩, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp hwC b hb]
-  · rintro ⟨⟨w, hwA, rfl⟩, hwC⟩
-    refine ⟨w, ⟨hwA, Subgroup.mem_centralizer_iff.mpr fun b hb => hι ?_⟩, rfl⟩
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_centralizer_iff.mp hwC _ (Subgroup.mem_map_of_mem ι hb)
-
 theorem map_oTwoUpper {ι : Y →* Y'} (hι : Function.Injective ι) (X : Subgroup Y) :
     (oTwoUpper X).map ι = oTwoUpper (X.map ι) := by
   unfold oTwoUpper
@@ -73,14 +60,6 @@ theorem map_oTwoUpper {ι : Y →* Y'} (hι : Function.Injective ι) (X : Subgro
   · rintro ⟨⟨w, hw, rfl⟩, hodd⟩
     exact ⟨w, ⟨hw, by rwa [orderOf_injective ι hι] at hodd⟩, rfl⟩
 
-theorem pCoreOf_map_inj {ι : Y →* Y'} (hι : Function.Injective ι) (p : ℕ) (X : Subgroup Y) :
-    pCoreOf p (X.map ι) = (pCoreOf p X).map ι := by
-  let e : ↥X ≃* ↥(X.map ι) := X.equivMapOfInjective ι hι
-  have h1 := CFSG.LieType.BorelTits.map_pCore_mulEquiv p e
-  unfold pCoreOf
-  rw [← h1, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem badA_map {ι : Y →* Y'} (hι : Function.Injective ι) {H : Subgroup Y} {y : Y}
     (h : BadA H y) : BadA (H.map ι) (ι y) := by
   obtain ⟨A, hAR, hAab, hKA, hidx⟩ := h
@@ -88,29 +67,20 @@ theorem badA_map {ι : Y →* Y'} (hι : Function.Injective ι) {H : Subgroup Y}
       (oTwoUpper (H ⊓ Subgroup.centralizer ({y} : Set Y))).map ι := by
     rw [← map_inf_centralizer hι, map_oTwoUpper hι]
   refine ⟨A.map ι, ?_, ?_, ?_, ?_⟩
-  · rw [hK₀, pCoreOf_map_inj hι]
+  · rw [hK₀, U4Par.pCoreOf_map_of_inj hι]
     exact Subgroup.map_mono hAR
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul, hAab a ha b hb]
   · rw [hK₀]
     exact (Subgroup.map_mono hKA).trans (Subgroup.le_normalizer_map ι)
-  · rw [hK₀, pCoreOf_map_inj hι, ← map_inf_centralizer_subgroup hι,
+  · rw [hK₀, U4Par.pCoreOf_map_of_inj hι, ← map_inf_centralizer_subgroup hι,
       Subgroup.relIndex_map_map_of_injective _ _ hι]
     exact hidx
-
-theorem map_conj_eq_self {H : Subgroup Y} {g : Y} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  apply le_antisymm
-  · rintro _ ⟨h, hh, rfl⟩
-    exact H.mul_mem (H.mul_mem hg hh) (H.inv_mem hg)
-  · intro h hh
-    refine ⟨g⁻¹ * h * g, H.mul_mem (H.mul_mem (H.inv_mem hg) hh) hg, ?_⟩
-    simp [mul_assoc]
 
 theorem badA_conj {H : Subgroup Y} {y g : Y} (hg : g ∈ H) (h : BadA H y) :
     BadA H (g * y * g⁻¹) := by
   have := badA_map (ι := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective h
-  rwa [map_conj_eq_self hg] at this
+  rwa [ggRCS_map_conj_eq_of_mem hg] at this
 
 end Transport
 
@@ -228,7 +198,7 @@ theorem not_badA_c
     exact Subgroup.subset_closure ⟨1, rfl⟩
   have hPK : perfectCore P ≤ oTwoUpper (adjointGroup .G2 K ⊓
       Subgroup.centralizer ({pinnedX .G2 K g2c 1} : Set (ModGL .G2 K))) :=
-    perfect_le_oTwoUpper hPC (Subgroup.isPerfect_iff.mpr (perfectCore_perfect _))
+    B1Red.perfect_le_oTwoUpper' hPC (Subgroup.isPerfect_iff.mpr (perfectCore_perfect _))
   rw [hC] at hAR hKA hidx hPK
   have hAN : A ≤ CFSG.QuasithinUnique.Vol2Native.L239.Lie.G2.N1 := by
     have h1 := NQCat.G2Rad.centerOf_le_of_le_normalizer hK

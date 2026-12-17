@@ -3,6 +3,9 @@ module
 public import CFSG.Timmesfeld.Bridge.Asc72Minimal
 public import CFSG.Timmesfeld.Bridge.Asc72NoPolar
 public import CFSG.Timmesfeld.Bridge.Asc72ThirdKind
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -47,21 +50,12 @@ theorem commutator_ne_top_of_l2Wreath {K : Type*} [Group K] {f n : ℕ} (hn : 2 
     SemidirectProduct.rightHom_inr, Equiv.Perm.sign_swap (by simp [Fin.ext_iff])] at h1
   exact absurd h1 (by decide)
 
-theorem top_eq_bot_of_isSolvable_of_commutator_eq_top {K : Type*} [Group K]
-    (hsol : Group.IsSolvable K) (htop : commutator K = ⊤) : (⊤ : Subgroup K) = ⊥ := by
-  obtain ⟨n, hn⟩ := (Group.isSolvable_def K).mp hsol
-  have hall : ∀ m, Subgroup.derivedSeries K m = ⊤ := fun m => by
-    induction m with
-    | zero => rfl
-    | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, htop]
-  rw [← hall n, hn]
-
 theorem eq_of_commute_of_odd {G : Type*} [Group G] {D : Set G} (hD : IsOddTransp D)
     {M : Subgroup G} [M.Normal] {u v : G} (hu : u ∈ D) (hv : v ∈ D)
     (hc : Commute (QuotientGroup.mk' M u) (QuotientGroup.mk' M v))
     (hodd : Odd (orderOf (u * v))) : QuotientGroup.mk' M u = QuotientGroup.mk' M v := by
   have hsq : (QuotientGroup.mk' M (u * v)) ^ 2 = 1 := by
-    rw [map_mul, ← commute_iff_mul_sq_eq_one]
+    rw [map_mul, ← commute_iff_sq_eq_one]
     · exact hc
     · rw [← map_mul, hD.mul_self_eq_one hu, map_one]
     · rw [← map_mul, hD.mul_self_eq_one hv, map_one]
@@ -101,21 +95,6 @@ theorem commute_of_commute_of_ne {G : Type*} [Group G] {D : Set G} (hD : IsOddTr
     · exact ho
   exact hne (eq_of_commute_of_odd hD hu hv hc hodd)
 
-theorem commutator_le_of_index_eq_two {G : Type*} [Group G] {M : Subgroup G} (h : M.index = 2) :
-    commutator G ≤ M := by
-  have : M.Normal := Subgroup.normal_of_index_eq_two h
-  rw [← Subgroup.Normal.quotient_commutative_iff_commutator_le]
-  have hsq : ∀ x : G ⧸ M, x * x = 1 := by
-    intro x
-    obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
-    rw [← QuotientGroup.mk_mul, QuotientGroup.eq_one_iff]
-    exact Subgroup.mul_self_mem_of_index_two h g
-  refine ⟨⟨fun a b => ?_⟩⟩
-  have h1 := hsq (a * b)
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [inv_eq_of_mul_eq_one_right (hsq b), inv_eq_of_mul_eq_one_right (hsq a)]
-
 variable {G : Type} [Group G] [Finite G] {D : Set G}
 
 theorem strongConclusion_of_reduced (hT : ThirdKindExclusion) (hS : Setup G D)
@@ -130,14 +109,6 @@ theorem strongConclusion_of_reduced (hT : ThirdKindExclusion) (hS : Setup G D)
     obtain ⟨u, hu, v, hv, hc, hne, hnot⟩ := hnp
     obtain ⟨w, hw, huw, htri, h3⟩ := exists_thirdKind hS hdisc hnorm hu hv hne hc hnot
     exact hT G D hS hrad hdisc hZ hnorm hIH u hu w hw v hv htri h3 huw hnot
-
-omit [Finite G] in
-theorem center_le_centralizer (M : Subgroup G) :
-    Subgroup.center G ≤ Subgroup.centralizer (M : Set G) := by
-  intro z hz
-  rw [Subgroup.mem_centralizer_iff]
-  intro m _
-  exact (Subgroup.mem_center_iff.mp hz m)
 
 theorem strongConclusion_of_smaller (hW : WreathInput) (hT : ThirdKindExclusion) (hS : Setup G D)
     (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) (hdisc : Disconnected D)
@@ -195,7 +166,7 @@ theorem strongConclusion_of_smaller (hW : WreathInput) (hT : ThirdKindExclusion)
         have hidx2 : M.index = 2 := by
           have := Subgroup.one_lt_index_of_ne_top hMne
           omega
-        have hGM := commutator_le_of_index_eq_two hidx2
+        have hGM := Wreathed.BrauerWong.commutator_le_of_index_two hidx2
         refine strongConclusion_of_reduced hT hS hrad hdisc hZ (fun K hK => ?_) hIH
         rcases hM.2.2 (K ⊓ M) inferInstance inf_le_right with h | h
         · left

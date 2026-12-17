@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245Single
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,14 +19,6 @@ structure WSet1 {G : Type} [Group G] [Finite G] (H S L : Subgroup G) : Prop wher
   eq_join : H = L ⊔ S
   normalizes : S ≤ normalizer (L : Set G)
   minParabolic : IsMinimalParabolic S H
-
-omit [Finite G] in
-theorem exists_mem_diff_of_relIndex_two {S M₀ : Subgroup G} (h2 : S.relIndex M₀ = 2) :
-    ∃ x ∈ M₀, x ∉ S := by
-  by_contra hcon
-  push Not at hcon
-  have h1 : S.relIndex M₀ = 1 := Subgroup.relIndex_eq_one.mpr hcon
-  omega
 
 namespace WSet1
 
@@ -49,17 +42,17 @@ theorem H_le_normalizer : H ≤ normalizer (L : Set G) := by
   exact sup_le Subgroup.le_normalizer hcs.normalizes
 
 theorem H_pow_mem : ∀ g ∈ H, ∃ k : ℕ, g ^ 2 ^ k ∈ L := fun _ hg =>
-  C1.exists_pow_mem_of_mem_sup hcs.isPGroup_S hcs.normalizes (hcs.eq_join ▸ hg)
+  exists_pow_mem hcs.isPGroup_S hcs.normalizes (hcs.eq_join ▸ hg)
 
 theorem inf_centralizer_eq : H ⊓ centralizer (blockU L : Set G) = pCoreOf 2 H :=
   C1.inf_centralizer_blockU_eq hcs.isShort hcs.le_H hcs.H_le_normalizer hcs.H_pow_mem
 
 theorem blockQ_le_pCoreOf : blockQ L ≤ pCoreOf 2 H :=
-  C1.le_pCoreOf_of_normalized ((C1.blockQ_le L).trans hcs.le_H)
+  C1.le_pCoreOf_of_normalized ((Setup.Campbell.blockQ_le_self L).trans hcs.le_H)
     (fun _ hg => C1.mem_normalizer_blockQ (hcs.H_le_normalizer hg)) (C1.blockQ_isPGroup L)
 
 theorem blockU_le_pCoreOf : blockU L ≤ pCoreOf 2 H :=
-  (C1.blockU_le_blockQ hcs.isShort).trans hcs.blockQ_le_pCoreOf
+  (H13.Ch4.G2Ru.blockU_le_blockQ hcs.isShort).trans hcs.blockQ_le_pCoreOf
 
 theorem S_le_normalizer_blockU : S ≤ normalizer (blockU L : Set G) :=
   fun _ hg => C1.mem_normalizer_blockU (hcs.normalizes hg)

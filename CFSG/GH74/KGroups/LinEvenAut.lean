@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.KGroups.L3EpsInvLin
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -245,7 +246,7 @@ theorem aut_fixing_blockSub_all [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.
     · left
       have hA : A = GeneralLinearGroup.scalar (Fin 3) (Units.mk0 _ ha0) := by
         apply Units.ext
-        rw [coe_scalar_GL]
+        rw [coe_scalar_eq_smul]
         ext i j
         fin_cases i <;> fin_cases j <;>
           simp [h01, h10, h02, h12, h20, h21, h00]
@@ -255,12 +256,12 @@ theorem aut_fixing_blockSub_all [Finite F] (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ Nat.
       have hA : A = GeneralLinearGroup.scalar (Fin 3) (Units.mk0 (-(A : Matrix (Fin 3) (Fin 3) F) 0 0) (neg_ne_zero.2 ha0)) *
           Matrix.SpecialLinearGroup.toGL dNeg := by
         apply Units.ext
-        rw [Units.val_mul, coe_scalar_GL]
+        rw [Units.val_mul, coe_scalar_eq_smul]
         ext i j
         fin_cases i <;> fin_cases j <;>
           simp [h01, h10, h02, h12, h20, h21, h00, coe_dNeg]
         first | linear_combination hm + h00 | linear_combination hm - h00
-      rw [hA, map_mul, conjAut_scalar, one_mul, conjAut_toGL]
+      rw [hA, map_mul, conjAut_scalar, one_mul, LocalAnalysis.UniquenessCase.UC22.L3Lin.conjAut_toGL_eq]
       rfl
   · exfalso
     set A₁ : GL (Fin 3) F := A * bGL jSL with hA₁

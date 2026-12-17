@@ -42,58 +42,10 @@ private theorem normalizer_le_normalizer_omegaOneOf {X : Subgroup G} {g : G}
   have := key g⁻¹ (inv_mem hg) _ hh
   simpa [mul_assoc] using this
 
-private theorem normalizer_le_normalizer_centerOf {H : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    g ∈ Subgroup.normalizer (centerOf H : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (H : Set G), ∀ x ∈ centerOf H, g * x * g⁻¹ ∈ centerOf H := by
-    intro g hg x hx
-    rw [centerOf, Subgroup.mem_inf] at hx ⊢
-    obtain ⟨hxH, hxc⟩ := hx
-    refine ⟨(Subgroup.mem_normalizer_iff.1 hg x).1 hxH, ?_⟩
-    rw [Subgroup.mem_centralizer_iff] at hxc ⊢
-    intro h hh
-    have hh' : g⁻¹ * h * g ∈ H := by
-      have := (Subgroup.mem_normalizer_iff.1 (inv_mem hg) h).1 hh
-      simpa using this
-    have h1 := hxc _ hh'
-    calc h * (g * x * g⁻¹) = g * ((g⁻¹ * h * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * h * g)) * g⁻¹ := by rw [h1]
-      _ = (g * x * g⁻¹) * h := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨key g hg h, fun hh => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hh
-  simpa [mul_assoc] using this
-
 theorem normalizer_le_normalizer_omegaOneCenterOf' {H : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (H : Set G)) :
     g ∈ Subgroup.normalizer (omegaOneCenterOf H : Set G) :=
-  normalizer_le_normalizer_omegaOneOf (normalizer_le_normalizer_centerOf hg)
-
-theorem mem_normalizer_sup {L R : Subgroup G} {g : G} (hL : g ∈ Subgroup.normalizer (L : Set G))
-    (hR : g ∈ Subgroup.normalizer (R : Set G)) :
-    g ∈ Subgroup.normalizer ((L ⊔ R : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (L : Set G), g ∈ Subgroup.normalizer (R : Set G) →
-      ∀ u ∈ L ⊔ R, g * u * g⁻¹ ∈ L ⊔ R := by
-    intro g hgL hgR u hu
-    have hle : L ⊔ R ≤ (L ⊔ R).comap (MulAut.conj g).toMonoidHom := by
-      refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-      · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.1 hgL x).1 hx)
-      · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.1 hgR x).1 hx)
-    exact hle hu
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨key g hL hR h, fun hh => ?_⟩
-  have := key g⁻¹ (inv_mem hL) (inv_mem hR) _ hh
-  simpa [mul_assoc] using this
-
-theorem autOn_le_normalizer {Y L W : Subgroup G} (hYL : Y ≤ Subgroup.normalizer (L : Set G)) :
-    autOn Y W ≤ Subgroup.normalizer (autOn L W : Set (MulAut ↥W)) :=
-  CFSG.Quasithin.AutOn.autOn_le_normalizer_autOn hYL
-
-theorem conjAct_mem_autOn_of_le {A W : Subgroup G} (hAW : A ≤ Subgroup.normalizer (W : Set G)) {g : G}
-    (hg : g ∈ A) : conjAct W ⟨g, hAW hg⟩ ∈ autOn A W :=
-  CFSG.QuasithinUnique.Setup.mem_autOn_iff.2 ⟨⟨g, hAW hg⟩, hg, rfl⟩
+  normalizer_le_normalizer_omegaOneOf (H13.C23.mem_normalizer_centerOf hg)
 
 theorem exists_good_parabolic {L S₀ W A : Subgroup G} [IsMulCommutative ↥W]
     (hLW : L ≤ Subgroup.normalizer (W : Set G)) (hS₀ : IsSylowTwoOf S₀ L)
@@ -114,7 +66,7 @@ theorem exists_good_parabolic {L S₀ W A : Subgroup G} [IsMulCommutative ↥W]
     rw [Subgroup.mem_comap]
     refine hNQ (ρ ⟨x, hx.1⟩) ?_
     have h1 : conjAct W ⟨x, hLW hx.1⟩ ∈ autOn (L ⊓ Subgroup.normalizer (S₀ : Set G)) W :=
-      conjAct_mem_autOn_of_le (A := L ⊓ Subgroup.normalizer (S₀ : Set G))
+      conjAct_mem_autOn1527d (A := L ⊓ Subgroup.normalizer (S₀ : Set G))
         (fun y hy => hLW hy.1) hx
     exact autOn_le_normalizer (Y := L ⊓ Subgroup.normalizer (S₀ : Set G)) (L := S₀) (W := W)
       inf_le_right h1
@@ -170,7 +122,7 @@ theorem exists_good_parabolic {L S₀ W A : Subgroup G} [IsMulCommutative ↥W]
       refine Subgroup.mem_map.2 ⟨⟨g * (l : G) * g⁻¹, hgL⟩, ?_, rfl⟩
       rw [Subgroup.mem_comap]
       set a : MulAut ↥W := conjAct W ⟨g, hAW hg⟩ with ha
-      have haA : a ∈ autOn A W := conjAct_mem_autOn_of_le hAW hg
+      have haA : a ∈ autOn A W := conjAct_mem_autOn1527d hAW hg
       have haX : a ∈ Subgroup.normalizer (autOn L W : Set (MulAut ↥W)) := autOn_le_normalizer hAL haA
       have haS : a ∈ Subgroup.normalizer (autOn S₀ W : Set (MulAut ↥W)) := autOn_le_normalizer hAS haA
       refine hQa a haX haS (ρ l) (ρ ⟨g * (l : G) * g⁻¹, hgL⟩) ?_ hl
@@ -238,8 +190,8 @@ theorem autOn_inf_centralizer_eq_bot {L R W : Subgroup G} (hR2 : IsPGroup 2 ↥R
       simpa [mul_assoc] using h2
   have hDn : autOn (L ⊔ R) W ≤ Subgroup.normalizer (D : Set (MulAut ↥W)) := by
     intro y hy
-    obtain ⟨g, hgY, rfl⟩ := CFSG.QuasithinUnique.Setup.mem_autOn_iff.1 hy
-    obtain ⟨l, hl, r, hr, hlr⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hRL).1 hgY
+    obtain ⟨g, hgY, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hy
+    obtain ⟨l, hl, r, hr, hlr⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hRL).1 hgY
     have hge : g = ⟨l, hLW hl⟩ * ⟨r, hRW hr⟩ := Subtype.ext hlr
     rw [hge, map_mul]
     exact Subgroup.mul_mem _ (hNl l hl) (hNr r hr)

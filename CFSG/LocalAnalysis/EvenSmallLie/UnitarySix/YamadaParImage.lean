@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParSL4
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParSurvCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaParAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -19,17 +20,9 @@ theorem toMat_foldl_bmul {α : Type*} (g : α → Array ℕ) (w : List α) (acc 
   | nil => simp
   | cons l w ih => rw [List.foldl_cons, ih, toMat_bmul, List.map_cons, List.prod_cons, mul_assoc]
 
-theorem toMat_id16' : toMat 16 16 id16 = 1 := by
-  ext r c
-  rw [toMat_apply, id16, getD_ofFn, Nat.testBit_two_pow, Matrix.one_apply]
-  by_cases h : r = c
-  · subst h; simp
-  · have : (r : ℕ) ≠ c := Fin.val_ne_of_ne h
-    simp [h, this]
-
 theorem toMat_word16Bits (z : ℕ) (w : List ℕ) :
     toMat 16 16 (word16Bits z w) = (w.map (gens16M z)).prod := by
-  rw [word16Bits, toMat_foldl_bmul, toMat_id16', one_mul]
+  rw [word16Bits, toMat_foldl_bmul, CFSG.EvenSmallLie.UnitarySix.YamadaPar.toMat_id16, one_mul]
   rfl
 
 noncomputable abbrev trSL (t : ℕ × ℕ × ℕ) : SL4 :=
@@ -58,7 +51,7 @@ theorem rhoL_trSL (z : ℕ) (t : ℕ × ℕ × ℕ) (ht : t.2.2 < 4) :
 
 theorem rhoL_trProdSL (z : ℕ) (w : List (ℕ × ℕ × ℕ)) (hw : ∀ t ∈ w, t.2.2 < 4) :
     rhoL z (trProdSL w) = toMat 16 16 (trProdBits z w) := by
-  rw [trProdBits, toMat_foldl_bmul, toMat_id16', one_mul]
+  rw [trProdBits, toMat_foldl_bmul, CFSG.EvenSmallLie.UnitarySix.YamadaPar.toMat_id16, one_mul]
   induction w with
   | nil => simp [trProdSL]
   | cons t w ih =>
@@ -96,7 +89,7 @@ theorem lCheck_spec {z : ℕ} (hz : z = 1 ∨ z = 2) :
       (∀ k < 8, trProdBits z (lDW z k) = dGen z k) ∧
       ∀ a < 4, ∀ b < 4, a ≠ b → ∀ k ∈ [1, 2, 3],
         rhoTrBits z (Fin.ofNat 4 a) (Fin.ofNat 4 b) k = word16Bits z (lGW z a b k) := by
-  have h := lCheck_eq_true
+  have h := CertificateChecks.Batch3300.lCheck_eq_true_0
   simp only [lCheck, List.all_eq_true, Bool.and_eq_true, List.mem_range, beq_iff_eq,
     Bool.or_eq_true, List.mem_cons, List.not_mem_nil, or_false] at h
   have hz' := h z (by rcases hz with rfl | rfl <;> simp)
@@ -120,7 +113,7 @@ theorem exists_word_rhoL_st4 {z : ℕ} (hz : z = 1 ∨ z = 2) (a b : Fin 4) (c :
   by_cases hab : a = b
   · subst hab; exact ⟨[], by simp, by rw [st4, stT_diag, map_one]; rfl⟩
   by_cases hc : (c.code : ℕ) = 0
-  · have hc0 : c = 0 := f4_ext (Fin.ext hc)
+  · have hc0 : c = 0 := Quasithin.F112R.St84.Heis.F4.ext_code (Fin.ext hc)
     refine ⟨[], by simp, ?_⟩
     rw [hc0, st4, stT_zero, map_one]; rfl
   refine ⟨lGW z a b c.code, lGW_lt z a b c.code, ?_⟩
@@ -140,7 +133,7 @@ theorem tCheck_spec :
     ∀ z ∈ [0, 3], ∀ s < 3,
       bmul 16 16 (bmul 16 16 tBits16 (lineConjBits z (genBits (Fin.ofNat 3 s)) id8)) tBits16 =
         lineConjBits z id8 (genBits (Fin.ofNat 3 s)) := by
-  have h := tCheck_eq_true
+  have h := CertificateChecks.Batch3300.tCheck_eq_true_3
   simp only [tCheck, List.all_eq_true, Bool.and_eq_true, List.mem_range, beq_iff_eq,
     Bool.or_eq_true] at h
   refine ⟨fun z hz a ha b hb hab k hk => ?_, h.2⟩
@@ -168,7 +161,7 @@ theorem tM16_rhoL {z : ℕ} (hz : z = 1 ∨ z = 2) (g : SL4) :
     · subst hab
       rw [st4, st4, stT_diag, stT_diag, map_one, Matrix.mul_one, tM16_mul_tM16]
     by_cases hc : (c.code : ℕ) = 0
-    · have hc0 : c = 0 := f4_ext (Fin.ext hc)
+    · have hc0 : c = 0 := Quasithin.F112R.St84.Heis.F4.ext_code (Fin.ext hc)
       rw [hc0, map_zero, st4, st4, stT_zero, stT_zero, map_one, Matrix.mul_one, tM16_mul_tM16]
     have hk : (c.code : ℕ) ∈ [1, 2, 3] := by
       have := c.code.isLt
@@ -221,39 +214,6 @@ theorem rhoU_injective (z : ℕ) : Function.Injective (rhoU z) := by
 
 end Unitary
 
-theorem closure_inl_union_inr {G H : Type*} [Group G] [Group H] {S : Set G} {T : Set H}
-    (hS : Subgroup.closure S = ⊤) (hT : Subgroup.closure T = ⊤) :
-    Subgroup.closure ((fun x => (x, (1 : H))) '' S ∪ (fun y => ((1 : G), y)) '' T) = ⊤ := by
-  set C := Subgroup.closure ((fun x => (x, (1 : H))) '' S ∪ (fun y => ((1 : G), y)) '' T)
-  have h1 : ∀ x : G, (x, (1 : H)) ∈ C := by
-    intro x
-    have hx : x ∈ Subgroup.closure S := hS ▸ Subgroup.mem_top x
-    refine Subgroup.closure_induction (p := fun x _ => (x, (1 : H)) ∈ C) ?_ ?_ ?_ ?_ hx
-    · intro s hs; exact Subgroup.subset_closure (Or.inl ⟨s, hs, rfl⟩)
-    · exact C.one_mem
-    · intro a b _ _ ha hb
-      have := C.mul_mem ha hb
-      simpa using this
-    · intro a _ ha
-      have := C.inv_mem ha
-      simpa using this
-  have h2 : ∀ y : H, ((1 : G), y) ∈ C := by
-    intro y
-    have hy : y ∈ Subgroup.closure T := hT ▸ Subgroup.mem_top y
-    refine Subgroup.closure_induction (p := fun y _ => ((1 : G), y) ∈ C) ?_ ?_ ?_ ?_ hy
-    · intro t ht; exact Subgroup.subset_closure (Or.inr ⟨t, ht, rfl⟩)
-    · exact C.one_mem
-    · intro a b _ _ ha hb
-      have := C.mul_mem ha hb
-      simpa using this
-    · intro a _ ha
-      have := C.inv_mem ha
-      simpa using this
-  rw [eq_top_iff]
-  rintro ⟨x, y⟩ -
-  have := C.mul_mem (h1 x) (h2 y)
-  simpa using this
-
 section UnitaryChecks
 
 
@@ -261,7 +221,7 @@ theorem uCheck_spec {z : ℕ} (hz : z = 0 ∨ z = 3) :
     (∀ k < 11, lineConjBits z (wordBits (uXW z k)) (wordBits (uYW z k)) = gens16Bits z k) ∧
       ∀ s < 2, word16Bits z (uTW z 0 s) = lineConjBits z (genBits (Fin.ofNat 3 s)) id8 ∧
         word16Bits z (uTW z 1 s) = lineConjBits z id8 (genBits (Fin.ofNat 3 s)) := by
-  have h := uCheck_eq_true
+  have h := CertificateChecks.Batch3300.uCheck_eq_true_1
   simp only [uCheck, List.all_eq_true, Bool.and_eq_true, List.mem_range, beq_iff_eq,
     List.mem_cons, List.not_mem_nil, or_false] at h
   exact h z (by rcases hz with rfl | rfl <;> simp)
@@ -307,7 +267,7 @@ theorem tM16_rhoU {z : ℕ} (hz : z = 0 ∨ z = 3) (p : SU42b × SU42b) :
     rw [Fin.ofNat_val_eq_self] at h
     rw [rhoU_genSU_one, rhoU_one_genSU, ← h, toMat_bmul, toMat_bmul, toMat_tBits16]
   have key : φ₁ = (rhoU z).comp (MulEquiv.prodComm (M := SU42b) (N := SU42b)).toMonoidHom := by
-    refine MonoidHom.eq_of_eqOn_dense (closure_inl_union_inr SU42b_eq_closure.symm
+    refine MonoidHom.eq_of_eqOn_dense (closure_prod_eq_top SU42b_eq_closure.symm
       SU42b_eq_closure.symm) ?_
     rintro _ (⟨g, hg, rfl⟩ | ⟨g, hg, rfl⟩)
     · rcases hg with rfl | rfl

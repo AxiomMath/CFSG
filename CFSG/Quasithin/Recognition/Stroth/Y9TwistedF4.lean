@@ -94,7 +94,7 @@ theorem index_borelOf_of_sz {G : Type} [Group G] [Finite G]
   have hker : π.ker ≤ (borelOf L S).subgroupOf L := by
     rw [hπ, QuotientGroup.ker_mk']
     intro x hx
-    have h1 : (x : G) ∈ pCoreOf 2 L := (CFSG.Quasithin.F1.mem_pCore_iff_coe x).mp hx
+    have h1 : (x : G) ∈ pCoreOf 2 L := (A38c8.mem_pCore_iff_coe' x).mp hx
     exact CFSG.Quasithin.F1.sylow_le_borelOf L S (CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le hsyl h1)
   rw [← Subgroup.index_map_eq _ hsurj hker, hmap]
   set Tb : Subgroup (oTwoQuot ↥L) := Subgroup.map π ((S ⊓ L).subgroupOf L) with hTb
@@ -231,12 +231,12 @@ private lemma y9_standard_position
         M2.map ε.toMonoidHom = H13.F431.TwoF4.Pg K a ⟨0, by decide⟩) := by
     rcases hP with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · left
-      rw [hε, hε, h1, h2, H13.F431.TwoF4.map_conj_inv_map_aux,
-        H13.F431.TwoF4.map_conj_inv_map_aux]
+      rw [hε, hε, h1, h2, StandardType.ggQ2s08t1c_map_conj_map_conj_inv,
+        StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
       exact ⟨rfl, rfl⟩
     · right
-      rw [hε, hε, h1, h2, H13.F431.TwoF4.map_conj_inv_map_aux,
-        H13.F431.TwoF4.map_conj_inv_map_aux]
+      rw [hε, hε, h1, h2, StandardType.ggQ2s08t1c_map_conj_map_conj_inv,
+        StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
       exact ⟨rfl, rfl⟩
   exact ⟨K, hFieldK, hFinK, hCharK, hK0, Y, hGroupY, M1, M2, ε, iso0, hPε⟩
 
@@ -407,7 +407,7 @@ private lemma y9_vertex_one_sylow
       · exact hSylP1.2.1.of_equiv
           (Subgroup.subgroupOfEquivOfLe hSylP1.1).symm
       · simpa using hSylP1.2.2
-    exact CFSG.Quasithin.E2.isSylowTwoOf_map_mulEquiv ψ1 hSsub
+    exact AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv ψ1 hSsub
   have hUgSubTop : IsSylowTwoOf
       ((H13.F431.TwoF4.Ug K a).subgroupOf
         (H13.F431.TwoF4.Pg K a ⟨1, by decide⟩)) ⊤ := by
@@ -527,7 +527,7 @@ private lemma y9_vertex_two_sylow
       · exact hSylP2.2.1.of_equiv
           (Subgroup.subgroupOfEquivOfLe hSylP2.1).symm
       · simpa using hSylP2.2.2
-    exact CFSG.Quasithin.E2.isSylowTwoOf_map_mulEquiv ψ2 hSsub
+    exact AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv ψ2 hSsub
   have hUgSubTop0 : IsSylowTwoOf
       ((H13.F431.TwoF4.Ug K a).subgroupOf
         (H13.F431.TwoF4.Pg K a ⟨0, by decide⟩)) ⊤ := by
@@ -896,7 +896,7 @@ private lemma y9_center_le
   have hcenterMap : ((centerOf S).subgroupOf (L1 ⊔ bigB L1 L2 S)).map ψ1.toMonoidHom =
       (centerOf (H13.F431.TwoF4.Ug K a)).subgroupOf
         (H13.F431.TwoF4.Pg K a j1) := by
-    have h := CFSG.Quasithin.H13.Sec53F.Yam.centerOf_map_equiv ψ1
+    have h := R3c11.centerOf_map ψ1
       (S.subgroupOf (L1 ⊔ bigB L1 L2 S))
     rw [hSUg, hcenterS, hcenterU] at h
     exact h.symm

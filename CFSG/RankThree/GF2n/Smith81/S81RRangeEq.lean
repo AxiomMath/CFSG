@@ -37,28 +37,13 @@ private theorem eqsmul_isTransvec_conj {n : ℕ} {c g : GL (Fin n) K} (hg : IsTr
       Matrix.rank_mul_eq_right_of_isUnit_det _ _ (Matrix.isUnits_det_units c⁻¹)]
     exact hrk
 
-private theorem eqsmul_rho_one : rho K (1 : GL (Fin 6) K) = 1 :=
-  map_one (TauCeti.extPowerRep K 6 3)
-
-private theorem eqsmul_rho_mul_apply (g h : GL (Fin 6) K) (ξ : Cube K) :
-    rho K (g * h) ξ = rho K g (rho K h ξ) := by
-  rw [rho, map_mul, mul_apply_eq_comp]
-
-private theorem eqsmul_rho_inv_cancel (c : GL (Fin 6) K) (η : Cube K) :
-    rho K c⁻¹ (rho K c η) = η := by
-  rw [← eqsmul_rho_mul_apply, inv_mul_cancel, eqsmul_rho_one, one_apply_eq_self]
-
 private theorem eqsmul_rho_mul_inv (c : GL (Fin 6) K) (η : Cube K) :
     rho K c (rho K c⁻¹ η) = η := by
-  rw [← eqsmul_rho_mul_apply, mul_inv_cancel, eqsmul_rho_one, one_apply_eq_self]
-
-private theorem eqsmul_rho_conj_apply (c x : GL (Fin 6) K) (η : Cube K) :
-    rho K (c * x * c⁻¹) (rho K c η) = rho K c (rho K x η) := by
-  rw [eqsmul_rho_mul_apply, eqsmul_rho_inv_cancel, eqsmul_rho_mul_apply]
+  rw [← m5a_rho_mul_apply, mul_inv_cancel, rho_one_scr, one_apply_eq_self]
 
 private theorem eqsmul_rho_sub_one_conj (c x : GL (Fin 6) K) (η : Cube K) :
     rho K c ((rho K x - 1) η) = (rho K (c * x * c⁻¹) - 1) (rho K c η) := by
-  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, eqsmul_rho_conj_apply]
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub, rho_conj_apply]
 
 private def eqsmul_R1 (η : Cube K) : Prop :=
   cfm K η 7 = 0 ∧ cfm K η 11 = 0 ∧ cfm K η 19 = 0 ∧ cfm K η 35 = 0 ∧ cfm K η 14 = 0 ∧

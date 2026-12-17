@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81X10OrthMain
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -15,8 +16,7 @@ open CFSG.ComponentClassification.Burgoyne.PSL (signMat signMat_mul_self)
 open CFSG.ComponentClassification.GSThmB.X10Orth (E8Triple map_projH_conj e8Triple_kron_sign
   kron_signPair_mem kron_perm_mem pi4 commutator_perm4 pi4_permMatrix_sq sign01_pi4 sign02_pi4
   kronI_diag_pi4_ne projH_ne_one projH_sq_of_scalar projH_comm_of_scalar signGL_mul_signGL
-  signGL_ne_scalar pairSet_props pairSet_symmDiff symmDiff_pair_pair exists_perfect_lift
-  even_of_skew)
+  signGL_ne_scalar pairSet_props pairSet_symmDiff symmDiff_pair_pair exists_perfect_lift)
 open scoped commutatorElement
 
 variable {K : Type} [Field K] {d : ℕ}

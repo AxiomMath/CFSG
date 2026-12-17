@@ -45,7 +45,7 @@ theorem eq_of_commute_irreducible {Y : Matrix (Fin 3) (Fin 3) K}
   set W := LinearMap.ker (Matrix.toLin' Dm - u • LinearMap.id) with hW
   have hmem : ∀ x : Fin 3 → K, x ∈ W ↔ Dm *ᵥ x = u • x := by
     intro x
-    rw [hW, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.smul_apply,
+    rw [hW, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.smul_apply,
       LinearMap.id_apply, sub_eq_zero]
   have hinv : ∀ x ∈ W, Y *ᵥ x ∈ W := by
     intro x hx
@@ -254,7 +254,7 @@ theorem CentConfig.false_of_coxeter (hK : PiField π p f K) (hq : ModThree π (p
             rw [mul_assoc (d * l * d⁻¹), ← map_mul, mul_inv_cancel, map_one, mul_one]
         _ = GeneralLinearGroup.scalar (Fin 3) ν⁻¹ * l := by rw [hν, hsc]
     have hν3 : ν ^ 3 = 1 := by
-      have h := pow_three_eq_one_of_conj hν'
+      have h := Sec4.pow_three_eq_one_of_conj_eq_scalar_mul hν'
       rwa [inv_pow, inv_eq_one] at h
     have hl1 : (l : GL (Fin 3) K) ^ m' = 1 := by
       rw [← Subgroup.coe_pow, ← hol, pow_orderOf_eq_one, Subgroup.coe_one]
@@ -291,7 +291,7 @@ theorem CentConfig.false_of_coxeter (hK : PiField π p f K) (hq : ModThree π (p
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
         Matrix.tail_cons] at hdet
       rw [← hu01, ← hu02] at hdet
-      rw [hlu, ← hu01, ← hu02, Sec12.KS128Move.diagUnits_pow]
+      rw [hlu, ← hu01, ← hu02, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow]
       have hu3 : u₀ ^ 3 = 1 := Units.ext (by
         rw [Units.val_pow_eq_pow_val, Units.val_one, pow_succ, pow_two]
         exact hdet)

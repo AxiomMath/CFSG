@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthLaneA
 public import CFSG.RankThree.GF2n.Smith81.OrthNoA2E1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -615,26 +616,6 @@ end Glue
 
 section Assembly
 
-theorem exists_mul_of_sup_of_le_normalizer' {G : Type} [Group G] {Y X : Subgroup G}
-    (h : Y ≤ Subgroup.normalizer (X : Set G)) {s : G} (hs : s ∈ Y ⊔ X) :
-    ∃ y ∈ Y, ∃ x ∈ X, s = y * x := by
-  let T : Subgroup G :=
-    { carrier := {s | ∃ y ∈ Y, ∃ x ∈ X, s = y * x}
-      one_mem' := ⟨1, Y.one_mem, 1, X.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨y, hy, x, hx, rfl⟩ ⟨y', hy', x', hx', rfl⟩
-        refine ⟨y * y', Y.mul_mem hy hy', (y'⁻¹ * x * y') * x', ?_, by group⟩
-        have h1 := (Subgroup.mem_normalizer_iff.mp (h (Y.inv_mem hy')) x).mp hx
-        simp only [inv_inv] at h1
-        exact X.mul_mem h1 hx'
-      inv_mem' := by
-        rintro _ ⟨y, hy, x, hx, rfl⟩
-        refine ⟨y⁻¹, Y.inv_mem hy, y * x⁻¹ * y⁻¹, ?_, by group⟩
-        exact (Subgroup.mem_normalizer_iff.mp (h hy) x⁻¹).mp (X.inv_mem hx) }
-  have hYT : Y ≤ T := fun y hy => ⟨y, hy, 1, X.one_mem, (mul_one y).symm⟩
-  have hXT : X ≤ T := fun x hx => ⟨1, Y.one_mem, x, hx, (one_mul x).symm⟩
-  exact (sup_le hYT hXT) hs
-
 theorem internalProd_holds :
     ∀ (G : Type) [Group G] (S Y X Q : Subgroup G) (P₁ P₂ : ∀ (W : Type) [Group W], Prop),
       S ≤ Subgroup.normalizer (Q : Set G) → Q ≤ Y → Q ≤ X → Y ≤ S → X ≤ S → Y ⊓ X = Q →
@@ -715,7 +696,7 @@ theorem internalProd_holds :
     induction z using QuotientGroup.induction_on with
     | H s =>
       have hs : (s : G) ∈ Y ⊔ X := by rw [hsup]; exact s.2
-      obtain ⟨y, hy, x, hx, hyx⟩ := exists_mul_of_sup_of_le_normalizer' hYn hs
+      obtain ⟨y, hy, x, hx, hyx⟩ := mem_sup_decomp hYn hs
       refine ⟨(↑(⟨y, hy⟩ : ↥Y), ↑(⟨x, hx⟩ : ↥X)), ?_⟩
       show iY ↑(⟨y, hy⟩ : ↥Y) * iX ↑(⟨x, hx⟩ : ↥X) = ↑s
       simp only [iY, iX, QuotientGroup.map_mk]
@@ -784,7 +765,7 @@ theorem ntElemAbelian_of (hLine : NtLineStatement) : NtElemAbelianStatement := b
   obtain ⟨β, hβ, -, hN, -⟩ := hLine G M Q Z B t hH AM
   have hc := hH.ctx
   have hNH : Nt M (LB M Q B) t ≤ H0 M Z :=
-    (orthE1_Nt_le_Rt M (LB M Q B) t).trans (hc.Rt_le_H0 t)
+    (SubCfg.Nt_le_Rt M (LB M Q B) t).trans (hc.Rt_le_H0 t)
   have hββ : ∀ e, β (β e) = 0 := fun e => hβ.kills _ (hβ.range e)
   constructor
   · intro x hx y hy
@@ -865,5 +846,73 @@ theorem caseA4_of (hCt : CtStructureStatement) (hSplit : RtSplitStatement)
   exact hPX hmem
 
 end DAG
+
+end CFSG.RankThree.GF2n.Smith81.Smith23E1
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.Smith23E1.Triple
+open scoped Matrix
+variable {K : Type} [Field K]
+
+public theorem tensor3Act2_mul (A B : Matrix (Fin 2) (Fin 2) K) (T : Tensor3 K) :
+    tensor3Act2 (A * B) T = tensor3Act2 A (tensor3Act2 B T) := by
+  funext a b c
+  simp only [tensor3Act2, Matrix.mul_apply, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+
+end CFSG.RankThree.GF2n.Smith81.Smith23E1.Triple
+
+namespace CFSG.RankThree.GF2n.Smith81.Smith23E1.Triple
+open scoped Matrix
+variable {K : Type} [Field K]
+
+public theorem tensor3Act1_mul (A B : Matrix (Fin 2) (Fin 2) K) (T : Tensor3 K) :
+    tensor3Act1 (A * B) T = tensor3Act1 A (tensor3Act1 B T) := by
+  funext a b c
+  simp only [tensor3Act1, Matrix.mul_apply, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+
+end CFSG.RankThree.GF2n.Smith81.Smith23E1.Triple
+
+namespace CFSG.RankThree.GF2n.Smith81.Smith23E1.NtLine
+open scoped Matrix commutatorElement
+open CFSG
+open CFSG.RankThree.GF2n
+open CFSG.RankThree.GF2n.Stroth80
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G} {t : G}
+
+omit [Finite G] in
+public theorem xpre_le_rt (hc : Ctx M Q Z B) (ht : t ∈ LB M Q B) :
+    E1Xpre M Q B t ≤ Rt M (LB M Q B) t :=
+  sup_le (Subgroup.commutator_le.mpr fun a ha b hb => by
+    rw [commutatorElement_def]
+    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)) (hc.Q_le_Rt ht)
+
+end CFSG.RankThree.GF2n.Smith81.Smith23E1.NtLine
+
+namespace CFSG.RankThree.GF2n.Smith81.Smith23E1
+variable {K : Type} [Field K] (S : QSpace K)
+
+public theorem QSpace.B_zero_of_ts {V : Submodule K S.E} (hV : S.IsTS V) {v w : S.E} (hv : v ∈ V)
+    (hw : w ∈ V) : S.B v w = 0 := by
+  have h := S.Qf_add v w
+  rw [hV _ (V.add_mem hv hw), hV v hv, hV w hw] at h
+  simpa using h.symm
+
+end CFSG.RankThree.GF2n.Smith81.Smith23E1
+
+namespace CFSG.RankThree.GF2n.Smith81.Smith23E1
+variable {K : Type} [Field K] (S : QSpace K)
+
+public theorem QSpace.B_isometry {g : S.E ≃ₗ[K] S.E} (hg : g ∈ S.O) (e f : S.E) :
+    S.B (g e) (g f) = S.B e f := by
+  have h1 := S.Qf_add (g e) (g f)
+  have h2 := S.Qf_add e f
+  have hg' : ∀ e, S.Qf (g e) = S.Qf e := hg
+  rw [← map_add, hg', hg', hg'] at h1
+  exact add_left_cancel (h1.symm.trans h2)
 
 end CFSG.RankThree.GF2n.Smith81.Smith23E1

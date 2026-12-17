@@ -9,6 +9,8 @@ public import Certificates.Certificate10093
 public import Certificates.Certificate10097
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFour
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -208,7 +210,7 @@ theorem tau_mem_closure (a : Fin 6 → ZMod 2) :
 
 theorem symplecticTransvection_one (a : Fin 6 → ZMod 2) :
     CFSG.ClassicalGroups.Alternating.symplecticTransvection b0 b0_isAlt a 1 = tau a :=
-  BinarySymplecticTransvection.gl_ext fun x => by
+  i285_ext fun x => by
     rw [CFSG.ClassicalGroups.Alternating.symplecticTransvection_apply, one_mul]
     rfl
 
@@ -221,7 +223,7 @@ theorem closure_tau_vE :
   · rw [CFSG.ClassicalGroups.Alternating.alternating_transvection_generation b0_isAlt
       b0_nondegenerate, Subgroup.closure_le]
     rintro _ ⟨a, c, rfl⟩
-    rcases BinarySymplecticTransvection.zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [CFSG.ClassicalGroups.Alternating.symplecticTransvection_zero]
       exact one_mem _
     · rw [symplecticTransvection_one]
@@ -392,7 +394,7 @@ theorem card_commutator_w7 : Nat.card (commutator (YGroup 3 2 1)) = 1451520 := b
     have hσtop : σ.range = ⊤ := by
       rw [eq_top_iff]
       intro m _
-      rcases BinarySymplecticTransvection.zmod_two_cases (Multiplicative.toAdd m) with h | h
+      rcases zmod2_cases (Multiplicative.toAdd m) with h | h
       · have hm : m = 1 := h
         rw [hm]
         exact one_mem _

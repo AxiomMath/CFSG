@@ -72,11 +72,6 @@ theorem exists_torus2_rootDiag {L : Type} [Field L] [IsAlgClosed L] (u2 u3 : Lˣ
     field_simp
     rw [hrr]
 
-theorem rootSL2_single_eq_simple {L : Type} [Field L] (τ : Tag) (i : Fin τ.rank) (A : SL2 L) :
-    rootSL2 τ L (Pi.single i 1) A = simpleRootSL2 τ L i A := by
-  rw [rootSL2_apply, pinnedData_single]
-  simp [pinnedWeyl, pinnedData_single]
-
 theorem f4B2_twist {L : Type} [Field L] [IsAlgClosed L] (Fr : L →+* L) (n : ModGL Tag.F4 L)
     (hnm : n ∈ monomialSubgroup Tag.F4 L) (w₀ : WeylGroup Tag.F4) (hw₀ : MapsRootLines n w₀)
     (hrot : (w₀ • (Pi.single (f4Index 1) 1 : Fin Tag.F4.rank → ℤ) = f4B2Beta ∧
@@ -154,9 +149,9 @@ theorem f4B2_twist {L : Type} [Field L] [IsAlgClosed L] (Fr : L →+* L) (n : Mo
   | mem x hx =>
     obtain ⟨i, hi, c, rfl | rfl⟩ := hx
     · have := hgen i hi (uSL c)
-      rwa [rootSL2_single_eq_simple, simpleRootSL2_uSL] at this
+      rwa [Chevalley.rootSL2_single_apply, simpleRootSL2_uSL] at this
     · have := hgen i hi (vSL c)
-      rwa [rootSL2_single_eq_simple, simpleRootSL2_vSL] at this
+      rwa [Chevalley.rootSL2_single_apply, simpleRootSL2_vSL] at this
   | one => simp
   | mul x y _ _ hx hy =>
     rw [map_mul]

@@ -5,6 +5,7 @@ public import Certificates.Kernel.Co1B.C24513
 public import Certificates.Kernel.Co1B.KZ25172A
 public import Certificates.Kernel.Co1B.KZ25172B
 public import CFSG.Certificates.Kernel.Co1BSound
+import CFSG.Shared.Certificates.Kernel.Co1BSound
 
 public section
 
@@ -16,10 +17,6 @@ open CFSG.KS.SporSch.M24 CFSG.KS.Raw CFSG.Sporadic.Co1Schreier.Native CFSG.Spora
   CFSG.Sporadic.Co1Block.Native CFSG.Sporadic.Co1.TwoBNative CFSG.Sporadic.Co1.InvNative
   CFSG.EvenSporadicStandard.TwoCo1.HypOne CFSG.EvenSporadicStandard.Solomon78
 
-theorem eqU (A B : Nat) : (unpack 24 24 A == unpack 24 24 B) = CFSG.KC.Co1B.eqK A B := by
-  rw [← unpackR_eq_unpack, ← unpackR_eq_unpack]
-  exact CFSG.KC.Co1B.beq_unpack A B
-
 theorem commB_eq (P : Nat) : commutesWithAll
     ((List.range twoBBray.length).map fun i => unpack 24 24 (S2.M i)) (unpack 24 24 P) =
       commB P := by
@@ -29,11 +26,11 @@ theorem commB_eq (P : Nat) : commutesWithAll
   constructor
   · intro h j hj
     have := h _ (List.mem_map.2 ⟨j, List.mem_range.2 hj, rfl⟩)
-    rwa [mul_unpackW, mul_unpackW, eqU] at this
+    rwa [mul_unpackW, mul_unpackW, C25171.eqU] at this
   · rintro h g hg
     obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hg
     have := h j (List.mem_range.1 hj)
-    rwa [mul_unpackW, mul_unpackW, eqU]
+    rwa [mul_unpackW, mul_unpackW, C25171.eqU]
 
 theorem zOK_all {i : Nat} (hi : i < 32768) : zOK (ST.P i) = true := by
   obtain ⟨c, r, hr, rfl⟩ : ∃ c r, r < 4096 ∧ i = 4096 * c + r :=
@@ -57,7 +54,7 @@ theorem center_ok : (bfsTree ST.N ST.P ST.PAR ST.LAB).pts.all (fun p =>
   have hi' : i < 32768 := by simpa [bfsTree, hN.1] using hi
   have h := zOK_all hi'
   simp only [bfsTree, Array.getElem_ofFn]
-  rw [commB_eq, aR_D1, ← MatL.unpack_idM, eqU, eqU]
+  rw [commB_eq, Comm25170.aR_D1, ← MatL.unpack_idM, C25171.eqU, C25171.eqU]
   exact h
 
 theorem bray_valid : ((List.range twoBBray.length).map fun i => unpack 24 24 (S2.M i)).all

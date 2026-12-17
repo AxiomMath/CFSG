@@ -8,7 +8,6 @@ import CFSG.LocalAnalysis.StandardType.GGTriD4LineLocalANormal
 import CFSG.Assembly.OrderReductions.InvertedSubgroup
 import CFSG.Assembly.OrderReductions.OddInversion
 import CFSG.Assembly.QuasithinDefs
-import CFSG.Foundations
 import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -29,6 +28,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,13 +37,7 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 open scoped commutatorElement
 
-private lemma triD4Line_commutatorElement_prod {M N : Type*} [Group M] [Group N]
-    (a₁ a₂ : M) (b₁ b₂ : N) :
-    ⁅(a₁, b₁), (a₂, b₂)⁆ = (⁅a₁, a₂⁆, ⁅b₁, b₂⁆) := by
-  rw [commutatorElement_def, commutatorElement_def]
-  rfl
-
-private lemma triD4Line_commutator_mem_N0 (k K : Type) [Field k] [Field K] [Algebra k K]
+public lemma triD4Line_commutator_mem_N0 (k K : Type) [Field k] [Field K] [Algebra k K]
     (x y : TriD4LineX k K) : ⁅x, y⁆ ∈ triD4LineN0 k K := by
   obtain ⟨g, c, h, rfl⟩ := triD4LineMk_surjective k K x
   obtain ⟨g', c', h', rfl⟩ := triD4LineMk_surjective k K y
@@ -86,15 +80,6 @@ private lemma triD4Line_N0_quasisimple (k K : Type) [Field k] [Field K] [Algebra
       (MulEquiv.subgroupCongr (triD4LineSL3_range k K))
   exact Assembly.IsQuasisimple.of_mulEquiv e.symm hSL3
 
-private lemma triD4Line_perfect_of_isQuasisimple {X : Type*} [Group X] {J : Subgroup X}
-    (h : Assembly.IsQuasisimple ↥J) : ⁅J, J⁆ = J := by
-  have hmap : (commutator ↥J).map J.subtype = ⁅J, J⁆ := by
-    unfold commutator
-    rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-  have htop : (commutator ↥J).map J.subtype = J := by
-    rw [h.1, Subgroup.map_top, Subgroup.range_subtype]
-  rwa [hmap] at htop
-
 theorem triD4LineN0_unique_component (k K : Type) [Field k] [Field K] [Algebra k K] :
     ∀ J : Subgroup (TriD4LineX k K), IsComponentOf J ⊤ ↔ J = triD4LineN0 k K := by
   have hN0q : Assembly.IsQuasisimple ↥(triD4LineN0 k K) := triD4Line_N0_quasisimple k K
@@ -102,7 +87,7 @@ theorem triD4LineN0_unique_component (k K : Type) [Field k] [Field K] [Algebra k
     triD4Line_commutator_le_N0 k K
   refine fun J => ⟨fun hJ => ?_, fun hJ => ?_⟩
   · have hJq : Assembly.IsQuasisimple ↥J := hJ.2.2
-    have hJperf : ⁅J, J⁆ = J := triD4Line_perfect_of_isQuasisimple hJq
+    have hJperf : ⁅J, J⁆ = J := commutator_self_eq_of_isQuasisimple hJq
     have hJne : J ≠ ⊥ := by
       have hnt : Nontrivial ↥J := by
         have : Nontrivial (↥J ⧸ Subgroup.center ↥J) := hJq.2.toNontrivial
@@ -115,7 +100,7 @@ theorem triD4LineN0_unique_component (k K : Type) [Field k] [Field K] [Algebra k
     have hsubN : CFSG.Open.IsSubnormal J (triD4LineN0 k K) := by
       have := CFSG.Open.IsSubnormal.inf_of_le hsubOpen (le_top : triD4LineN0 k K ≤ ⊤)
       rwa [inf_eq_left.2 hJN] at this
-    exact CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53Ns.eq_of_perfect_subnormal_of_quasisimple
+    exact HardMathSupport.Solomon.Coordinator.gfr1_eq_of_subnormal
       hN0q hJN hsubN hJperf hJne
   · rw [hJ]
     exact ⟨le_top, Assembly.IsSubnormal.of_mathlib (triD4LineN0_normal k K).isSubnormal, hN0q⟩

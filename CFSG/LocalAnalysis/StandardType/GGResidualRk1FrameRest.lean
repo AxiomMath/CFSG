@@ -4,14 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResidualRk1Frame
 public import CFSG.LocalAnalysis.StandardType.GGTBJOmTauOm
 public import CFSG.LocalAnalysis.StandardType.GGOrthFrameCore
 public import Certificates.Certificate13604
-public import Certificates.Certificate13605
 public import Certificates.Certificate13691
-public import Certificates.Certificate13720
-public import Certificates.Certificate13721
-public import Certificates.Certificate13722
-public import Certificates.Certificate13723
-public import Certificates.Certificate13724
-public import Certificates.Certificate709545
 public import Certificates.Certificate709548
 public import Certificates.Certificate709549
 public import Certificates.Certificate709590
@@ -45,6 +38,8 @@ import CFSG.LocalAnalysis.StandardType.GGResidualRk1ExcConj
 import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeRankOne
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyQFourTBSmall
 import CFSG.LocalAnalysis.StandardType.GGResidualRk1UnitaryTwoMember
+public import Certificates.Certificate709545Base
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -55,10 +50,6 @@ open CFSG CFSG.Assembly CFSG.LieType.Universal Multiplicative
 namespace SpCoord
 
 variable {p k : ℕ}
-
-private theorem rk1All_sgnAut_self (i : Fin k) (f : Fin k → Multiplicative (ZMod p)) :
-    sgnAut i f i = (f i)⁻¹ := by
-  rw [sgnAut_apply, Function.update_self]
 
 private theorem rk1All_sgnAut_ne {i m : Fin k} (h : m ≠ i) (f : Fin k → Multiplicative (ZMod p)) :
     sgnAut i f m = f m := by
@@ -126,7 +117,7 @@ theorem sgnAut_mul_swap_pow_ne_one (hp : p.Prime) (hp2 : p ≠ 2) {a b : Fin k} 
     rw [hua, hub, hδa] at h1
     have h2 := congrArg toAdd h1
     rw [toAdd_inv, toAdd_ofAdd] at h2
-    exact coord_two_ne_zero hp hp2 (by linear_combination -h2)
+    exact two_ne_zero_zmod hp hp2 (by linear_combination -h2)
   · intro h
     have h1 := congrFun (congrArg (fun φ : MulAut (Fin k → Multiplicative (ZMod p)) => φ δ) h) a
     simp only [pow_three, MulAut.mul_apply, MulAut.one_apply] at h1
@@ -136,15 +127,6 @@ theorem sgnAut_mul_swap_pow_ne_one (hp : p.Prime) (hp2 : p ≠ 2) {a b : Fin k} 
     exact one_ne_zero h2.symm
 
 end SpCoord
-
-theorem ggInducedBy_pow_apply {G : Type} [Group G] {Bs : Subgroup G} {φ : MulAut ↥Bs} {g : G}
-    (h : ∀ b : ↥Bs, ((φ b : ↥Bs) : G) = g * b * g⁻¹) (n : ℕ) (b : ↥Bs) :
-    (((φ ^ n) b : ↥Bs) : G) = g ^ n * b * (g ^ n)⁻¹ := by
-  induction n generalizing b with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ φ n, MulAut.mul_apply, ih, h, pow_succ g n]
-    group
 
 theorem conj_pow_apply_of_forall {R M : Type} [Group R] [Group M] {τ : M →* R} {v : R} {u : MulAut M}
     (h : ∀ f, v * τ f * v⁻¹ = τ (u f)) (n : ℕ) (f : M) : v ^ n * τ f * (v ^ n)⁻¹ = τ ((u ^ n) f) := by
@@ -194,45 +176,6 @@ theorem OrthFrameCore.mem_A_iff (Φ : OrthFrameCore p Bs X) (y : ↥(orthDerived
     exact ⟨b, Subtype.ext hb⟩
   · rintro ⟨b, rfl⟩
     exact Φ.hβA b
-
-theorem OrthFrameCore.mem_range_tauΩ_iff (Φ : OrthFrameCore p Bs X) (y : ↥(orthDerived Φ.Q)) :
-    y ∈ (Φ.Δ.τΩ Φ.hA).range ↔ (y : Φ.V ≃ₗ[Φ.F] Φ.V) ∈ Φ.A := by
-  constructor
-  · rintro ⟨f, rfl⟩
-    rw [tbjA_coe_tauOmega]
-    have h : Φ.Δ.τ f ∈ Φ.Δ.τ.range := MonoidHom.mem_range.mpr ⟨f, rfl⟩
-    rwa [Φ.Δ.τ_range] at h
-  · intro hy
-    rw [← Φ.Δ.τ_range] at hy
-    obtain ⟨f, hf⟩ := hy
-    exact ⟨f, Subtype.ext (by rw [tbjA_coe_tauOmega]; exact hf)⟩
-
-theorem OrthFrameCore.range_beta (Φ : OrthFrameCore p Bs X) : Φ.β.range = (Φ.Δ.τΩ Φ.hA).range := by
-  ext y
-  rw [Φ.mem_range_tauΩ_iff, Φ.mem_A_iff, MonoidHom.mem_range]
-
-theorem OrthFrameCore.beta_conj (Φ : OrthFrameCore p Bs X)
-    (hZ : ∀ z : ↥(orthDerived Φ.Q), (∀ y, z * y = y * z) → z = 1) {w : ↥(orthDerived Φ.Q)}
-    {b b' : ↥Bs} (h : Φ.ψ w * (b : G) * (Φ.ψ w)⁻¹ = (b' : G)) : w * Φ.β b * w⁻¹ = Φ.β b' := by
-  have hc : ∀ y, ((Φ.β b')⁻¹ * (w * Φ.β b * w⁻¹)) * y = y * ((Φ.β b')⁻¹ * (w * Φ.β b * w⁻¹)) := by
-    intro y
-    have h1 : Φ.ψ (w * Φ.β b * w⁻¹ * y * (w * Φ.β b * w⁻¹)⁻¹) = Φ.ψ (Φ.β b' * y * (Φ.β b')⁻¹) := by
-      calc Φ.ψ (w * Φ.β b * w⁻¹ * y * (w * Φ.β b * w⁻¹)⁻¹)
-          = Φ.ψ w * Φ.ψ (Φ.β b * (w⁻¹ * y * w) * (Φ.β b)⁻¹) * (Φ.ψ w)⁻¹ := by
-            simp only [map_mul, map_inv]
-            group
-        _ = Φ.ψ w * ((b : G) * Φ.ψ (w⁻¹ * y * w) * (b : G)⁻¹) * (Φ.ψ w)⁻¹ := by rw [Φ.hcompat]
-        _ = (Φ.ψ w * (b : G) * (Φ.ψ w)⁻¹) * Φ.ψ y * (Φ.ψ w * (b : G) * (Φ.ψ w)⁻¹)⁻¹ := by
-            simp only [map_mul, map_inv]
-            group
-        _ = (b' : G) * Φ.ψ y * (b' : G)⁻¹ := by rw [h]
-        _ = Φ.ψ (Φ.β b' * y * (Φ.β b')⁻¹) := (Φ.hcompat b' y).symm
-    have h2 := Φ.hinj h1
-    calc ((Φ.β b')⁻¹ * (w * Φ.β b * w⁻¹)) * y
-        = (Φ.β b')⁻¹ * (w * Φ.β b * w⁻¹ * y * (w * Φ.β b * w⁻¹)⁻¹) * (w * Φ.β b * w⁻¹) := by group
-      _ = (Φ.β b')⁻¹ * (Φ.β b' * y * (Φ.β b')⁻¹) * (w * Φ.β b * w⁻¹) := by rw [h2]
-      _ = y * ((Φ.β b')⁻¹ * (w * Φ.β b * w⁻¹)) := by group
-  exact (inv_mul_eq_one.mp (hZ _ hc)).symm
 
 theorem OrthFrameCore.aut_eq_of_tau (Φ : OrthFrameCore p Bs X) {w w' : ↥(orthDerived Φ.Q)}
     {a a' : MulAut ↥Bs} (ha : ∀ b : ↥Bs, ((a b : ↥Bs) : G) = Φ.ψ w * b * (Φ.ψ w)⁻¹)
@@ -480,24 +423,6 @@ theorem OrthWeakFrame.rk1ConclEx_of_cfg (hRig : GGLabelRigidInput) [Finite G] {B
   exact Φ.rk1ConclEx_of_coxRefl hRig (ggRouteCfg_prime hcfg).2 hΦ hnsX hpres.1 h3
     (fun a haA haR => ggCoxRefl_of_cfg hcfg (ggAutomizerJoin_le_top L Bs 𝒦) hpres h3 (hXA haA) haR)
     hrA (ggCoxRefl_isReflection hpres.2 hrC) hrC
-
-theorem OrthFrameCore.eq_one_of_center_eq_bot (Φ : OrthFrameCore p Bs X) (hZX : Subgroup.center ↥X = ⊥)
-    {z : ↥(orthDerived Φ.Q)} (hz : ∀ y, z * y = y * z) : z = 1 := by
-  have hmem : ∀ v : ↥(orthDerived Φ.Q), Φ.ψ v ∈ X := fun v => by
-    have h : Φ.ψ v ∈ Φ.ψ.range := MonoidHom.mem_range.mpr ⟨v, rfl⟩
-    rwa [Φ.hrange] at h
-  have hc : (⟨Φ.ψ z, hmem z⟩ : ↥X) ∈ Subgroup.center ↥X := by
-    rw [Subgroup.mem_center_iff]
-    rintro ⟨g, hg⟩
-    have hg' : g ∈ Φ.ψ.range := by rw [Φ.hrange]; exact hg
-    obtain ⟨y, rfl⟩ := hg'
-    apply Subtype.ext
-    show Φ.ψ y * Φ.ψ z = Φ.ψ z * Φ.ψ y
-    rw [← map_mul, ← map_mul, hz y]
-  rw [hZX, Subgroup.mem_bot] at hc
-  apply Φ.hinj
-  rw [map_one]
-  exact congrArg Subtype.val hc
 
 theorem OrthFrameCore.rk1ConclEx_of_cfg_two (hRig : GGLabelRigidInput) [Finite G] {B : Subgroup G} {x : G}
     {L D J : Subgroup G} {𝒦 : Finset (Subgroup G)} (hcfg : GGSecFiveRouteCfg p B Bs x L D J 𝒦) {ι : Type}

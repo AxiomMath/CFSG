@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.LemmaJStar
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.TheoremZ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -70,7 +71,7 @@ theorem false_of_unique_over' (h : AGLPair p M H R) {X X' J : Subgroup G}
   have hT1 : T ≠ ⊥ := fun hbot => CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_pCoreOf_ne_bot H
     h.maxTwoLocal_H.1 (le_bot_iff.mp (hbot ▸ hST))
   have hJT : J ≤ Subgroup.normalizer (T : Set G) := by
-    refine le_normalizer_of_forall_mul_mul_inv_mem fun j hj t ht => ?_
+    refine le_normalizer_of_forall_conj fun j hj t ht => ?_
     have hc := hNJ (Subgroup.commutator_mem_commutator ((GLBPrimeCore p H).inv_mem (hTN ht)) hj)
     rw [commutatorElement_def, inv_inv] at hc
     have e : j * t * j⁻¹ = t * (t⁻¹ * j * t * j⁻¹) := by group

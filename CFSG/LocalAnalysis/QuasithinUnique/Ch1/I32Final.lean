@@ -18,7 +18,7 @@ theorem map_normalClosureLayer (L : Subgroup ↥H) :
       ⨆ g ∈ oddLayer H, CFSG.conjugate (L.map H.subtype) g := by
   unfold normalClosureLayer
   rw [Subgroup.map_iSup]
-  simp_rw [Subgroup.map_iSup, map_conjugate]
+  simp_rw [Subgroup.map_iSup, Quasithin.H13.NQRigid.map_conjugate_hom]
   rw [oddLayer_eq_map]
   apply le_antisymm
   · exact iSup_le fun g => iSup_le fun hg => le_iSup₂_of_le (H.subtype g) ⟨g, hg, rfl⟩ le_rfl
@@ -69,7 +69,7 @@ theorem lemmaI32 : Id2519.LemmaI32 := by
         exact ⟨⟨⟨x.1, x.2.1⟩, x.2⟩, hx, rfl⟩
     exact (TwoComponentTransport.equiv_iff e _).mp (by rw [hmap]; exact h1)
   have hcj : ∀ A : Subgroup ↥H, (CFSG.conjugate A t').map H.subtype =
-      CFSG.conjugate (A.map H.subtype) t := fun A => map_conjugate H.subtype A t'
+      CFSG.conjugate (A.map H.subtype) t := fun A => Quasithin.H13.NQRigid.map_conjugate_hom H.subtype A t'
   have key := abstract_I32 ht1' ht2' hC hLXC hLtwo
   have hK : (⨆ g ∈ oddLayer H, CFSG.conjugate L g) = (normalClosureLayer LX).map H.subtype := by
     rw [map_normalClosureLayer, hLX]
@@ -77,7 +77,7 @@ theorem lemmaI32 : Id2519.LemmaI32 := by
   rcases key with ⟨hK2, hKt⟩ | ⟨JX, hJX, hJne, hKJ, hiso⟩
   · left
     refine ⟨(isTwoComponentIn_map _).mpr hK2, ?_⟩
-    rw [← BenderBranch.conjugate_eq_iff_mem_normalizer, ← hcj, hKt]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, ← hcj, hKt]
   · right
     refine ⟨JX.map H.subtype, (isTwoComponentIn_map JX).mpr hJX, ?_, ?_, ?_⟩
     · intro h

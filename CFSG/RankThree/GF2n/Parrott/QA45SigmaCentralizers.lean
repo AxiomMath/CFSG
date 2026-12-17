@@ -7,6 +7,8 @@ public import CFSG.GroupTheory.ElementaryAbelianBasis
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
 public import CFSG.Sporadic.Recognition.LyonsAS44Quat
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -94,12 +96,6 @@ private theorem nonempty_mulEquiv_dihedralGroup_four_of_elems {G : Type*} [Group
   have h := CFSG.GorensteinWalter.dihedral_of_generators_of_not_mem ρ σ hgen hσ2 hrel hσρ
   rwa [hord] at h
 
-private theorem conj_eq_inv_mul_of_involutions {G : Type*} [Group G] {s w : G} (hs : s * s = 1)
-    (hw : w * w = 1) : s * (s * w) * s⁻¹ = (s * w)⁻¹ := by
-  have hs' : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  have hw' : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw
-  rw [mul_inv_rev, hs', hw', ← mul_assoc, hs, one_mul]
-
 private theorem commute_mul_of_swap {G : Type*} [Group G] {u a b : G} (hu : u * u = 1)
     (h1 : u * a * u⁻¹ = b) (hab : a * b = b * a) : u * (a * b) = (a * b) * u := by
   have hu' : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
@@ -159,7 +155,7 @@ private theorem card_centralizer_s1s2 :
   exact (card_centralizer_QA45_eq_filter (sigma1 * sigma2) hm).trans
     Certificates.certificate946005.centralizer_sigma1sigma2
 
-private theorem card_centralizer_s1s2inv :
+public theorem card_centralizer_s1s2inv :
     Nat.card (Subgroup.centralizer ({s1A * s2A⁻¹} : Set A45)) = 108 := by
   have hm : sigma1 * sigma2⁻¹ ∈ QA45.originalSubgroup :=
     QA45.originalSubgroup.mul_mem sigma1_mem_A (QA45.originalSubgroup.inv_mem sigma2_mem_A)
@@ -206,7 +202,7 @@ theorem qa45_orderThree_subgroup_classes :
   have hb3 : s2A ^ 3 = 1 := by
     have := pow_orderOf_eq_one s2A
     rwa [orderOf_sigma2_subtype] at this
-  have hc : s1A * s2A = s2A * s1A := Subtype.ext sigma1_commute_sigma2
+  have hc : s1A * s2A = s2A * s1A := Subtype.ext CertificateChecks.Parrott946.Alg.sigma1_commute_sigma2
   have hc' : s1A * s2A⁻¹ = s2A⁻¹ * s1A := (Commute.inv_right hc).eq
   let r : Fin 3 → A45 := ![s1A, s1A * s2A, s1A * s2A⁻¹]
   have hcard : ∀ i, Nat.card (Subgroup.centralizer ({r i} : Set A45)) = ![648, 216, 108] i := by
@@ -246,7 +242,7 @@ theorem qa45_orderThree_subgroup_classes :
   obtain ⟨i, hi⟩ := CFSG.GroupTheory.exists_isConj_of_sum_eq r s hs hr hne hsum x hmem
   obtain ⟨c, hc⟩ := isConj_iff.1 hi
   have hconj : QA45SubgroupConj P (Subgroup.zpowers (r i)) :=
-    ⟨c, by rw [hPx, CFSG.GroupTheory.map_conj_zpowers, hc]⟩
+    ⟨c, by rw [hPx, map_conj_zpowers, hc]⟩
   fin_cases i
   · exact Or.inl hconj
   · exact Or.inr (Or.inl hconj)
@@ -304,13 +300,13 @@ private theorem qa45_q8_part :
     · exact Subgroup.mem_centralizer_singleton_iff.2
         (Subtype.ext qa45L1Facts.b2_commutes_sigma1)
   · refine nonempty_mulEquiv_quaternionGroup_two_closure hcard ?_ ?_ ?_ ?_
-    · exact Subtype.ext (by simpa using alpha2_pow_four)
+    · exact Subtype.ext (by simpa using CertificateChecks.Parrott946.Alg.alpha2_pow_four)
     · intro h
-      exact alpha2_sq_ne_one (by simpa [sq] using congrArg Subtype.val h)
+      exact CertificateChecks.Parrott946.Alg.alpha2_sq_ne_one (by simpa [sq] using congrArg Subtype.val h)
     · exact Subtype.ext (by simpa using qa45L1Facts.q8_conj)
     · refine Subtype.ext ?_
       simp only [Subgroup.coe_pow]
-      rw [sq, sq, beta2_sq, alpha2_sq]
+      rw [sq, sq, CertificateChecks.Parrott946.Alg.beta2_sq, CertificateChecks.Parrott946.Alg.alpha2_sq]
 
 end QuaternionPart
 
@@ -324,13 +320,13 @@ private theorem qa45_e4_part :
     Nat.card (Subgroup.closure ({tA, uA * vA} : Set A45)) = 4 := by
   have hA : Nat.card A45 = 51840 := card_QA45
   obtain ⟨hC1, hC2, hC3, hC4⟩ := qa45_involution_centralizers
-  have hut : Commute tA uA := Subtype.ext t_commute_u
-  have hvt : Commute tA vA := Subtype.ext t_commute_v
-  have huv : Commute uA vA := Subtype.ext u_commute_v
+  have hut : Commute tA uA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u
+  have hvt : Commute tA vA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_v
+  have huv : Commute uA vA := Subtype.ext CertificateChecks.Parrott946.Alg.u_commute_v
   have htuv : Commute tA (uA * vA) := hut.mul_right hvt
-  have htt : tA * tA = 1 := Subtype.ext t_sq
-  have huu : uA * uA = 1 := Subtype.ext u_sq
-  have hvv : vA * vA = 1 := Subtype.ext v_sq
+  have htt : tA * tA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
+  have huu : uA * uA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.u_sq
+  have hvv : vA * vA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.v_sq
   have huvsq : (uA * vA) * (uA * vA) = 1 := by
     rw [Commute.mul_mul_mul_comm huv.symm uA vA, huu, hvv, one_mul]
   have ht1 : tA ≠ 1 :=
@@ -366,8 +362,8 @@ private theorem qa45_e4_part :
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
     rcases hy with rfl | rfl
     · refine Subgroup.mem_centralizer_singleton_iff.2 ?_
-      have h1 : Commute tA s1A := Subtype.ext t_commute_sigma1
-      have h2 : Commute tA s2A := Subtype.ext t_commute_sigma2
+      have h1 : Commute tA s1A := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_sigma1
+      have h2 : Commute tA s2A := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_sigma2
       exact (h1.mul_right h2.inv_right).eq
     · exact Subgroup.mem_centralizer_singleton_iff.2
         (Subtype.ext qa45L1Facts.uv_commutes_sigma1_sigma2_inv)
@@ -417,9 +413,9 @@ private theorem qa45_d8_part :
     (Subgroup.center ↥H8).map (Subgroup.subtype H8) = Subgroup.zpowers (uA * tA) := by
   have hA : Nat.card A45 = 51840 := card_QA45
   obtain ⟨hC1, hC2, hC3, hC4⟩ := qa45_involution_centralizers
-  have hut : Commute tA uA := Subtype.ext t_commute_u
-  have htt : tA * tA = 1 := Subtype.ext t_sq
-  have huu : uA * uA = 1 := Subtype.ext u_sq
+  have hut : Commute tA uA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u
+  have htt : tA * tA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
+  have huu : uA * uA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.u_sq
   have hww : (vA * bA) * (vA * bA) = 1 := Subtype.ext qa45L1Facts.vbeta_sq
   have hrr : rD * rD = uA * tA := Subtype.ext qa45L1Facts.tvbeta_sq
   have hutut : (uA * tA) * (uA * tA) = 1 := by
@@ -431,10 +427,10 @@ private theorem qa45_d8_part :
   have hwH : vA * bA ∈ H8 := Subgroup.subset_closure (by simp)
   have hrH : rD ∈ H8 := mul_mem htH hwH
   have hHeq := closure_t_u_vbeta_eq
-  have hts1 : Commute tA s1A := Subtype.ext t_commute_sigma1
-  have hts2 : Commute tA s2A := Subtype.ext t_commute_sigma2
-  have hs12 : s1A * s2A = s2A * s1A := Subtype.ext sigma1_commute_sigma2
-  have huc : uA * s1A * uA⁻¹ = s2A := Subtype.ext sigma1_conj_u
+  have hts1 : Commute tA s1A := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_sigma1
+  have hts2 : Commute tA s2A := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_sigma2
+  have hs12 : s1A * s2A = s2A * s1A := Subtype.ext CertificateChecks.Parrott946.Alg.sigma1_commute_sigma2
+  have huc : uA * s1A * uA⁻¹ = s2A := Subtype.ext CertificateChecks.Parrott946.Alg.sigma1_conj_u
   have hle : H8 ≤ Subgroup.centralizer ({s1A * s2A} : Set A45) := by
     rw [Subgroup.closure_le]
     intro y hy
@@ -457,7 +453,7 @@ private theorem qa45_d8_part :
     ⟨h23, h24, h25, h26, h27⟩, ⟨h34, h35, h36, h37⟩, ⟨h45, h46, h47⟩, ⟨h56, h57⟩, h67, -⟩ := hnd
   have hiso : Nonempty (↥H8 ≃* DihedralGroup 4) :=
     nonempty_mulEquiv_dihedralGroup_four_of_elems H8 tA rD htt (by rw [hrr]; exact hut1)
-      (by rw [hrr]; exact hutut) (conj_eq_inv_mul_of_involutions htt hww) htH hrH hH8
+      (by rw [hrr]; exact hutut) (dihedral_conj htt hww) htH hrH hH8
       (fun h => h04 (congrArg Subtype.val h).symm) (fun h => h14 (congrArg Subtype.val h).symm)
       (fun h => h24 (congrArg Subtype.val h).symm) (fun h => h34 (congrArg Subtype.val h).symm)
   refine ⟨hle, hcard, hiso, ?_⟩

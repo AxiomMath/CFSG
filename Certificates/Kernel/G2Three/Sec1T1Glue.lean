@@ -8,6 +8,10 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.T1Fact
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.TabPred2
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.ModelL
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -142,27 +146,8 @@ theorem gen1_mem {s : ℕ} : gen1 m s ∈ g23H m := by
     rw [e]
     exact one_mem _
 
-omit [Finite G] in
-private theorem getD_mem {K : Subgroup G} {acc : List G} (h : ∀ x ∈ acc, x ∈ K) (i : ℕ) :
-    acc.getD i 1 ∈ K := by
-  rw [List.getD_eq_getElem?_getD]
-  cases hx : acc[i]? with
-  | none => exact K.one_mem
-  | some x => exact h x (List.mem_of_getElem? hx)
-
-omit [Finite G] in
-private theorem mem_fold (K : Subgroup G) :
-    ∀ (ds : List (ℕ × ℕ)) (acc : List G), (∀ x ∈ acc, x ∈ K) → ∀ x ∈ ds.foldl stepU acc, x ∈ K
-  | [], _, h => h
-  | d :: ds, acc, h => mem_fold K ds _ (by
-      intro x hx
-      simp only [stepU, List.mem_append, List.mem_singleton] at hx
-      rcases hx with hx | rfl
-      · exact h x hx
-      · exact K.mul_mem (getD_mem h d.1) (getD_mem h d.2))
-
 theorem uE1_mem (i : ℕ) : uE1 m i ∈ g23H m := by
-  refine getD_mem (mem_fold _ defs1 _ ?_) i
+  refine getD_one_mem (T5Glue.mem_fold _ defs1 _ ?_) i
   intro x hx
   simp only [List.mem_append, List.mem_map, List.mem_range, List.mem_singleton] at hx
   rcases hx with ⟨s, -, rfl⟩ | rfl
@@ -260,22 +245,8 @@ theorem H_inj : ∀ i < 576, ∀ j < 576, R1H i = R1H j → i = j := sort_inj r1
 
 theorem card_H : Nat.card (g23H m) = 576 := tab_card m.inj (tabH' m) (H_inj)
 
-theorem z_ne_one : (frameOf m).z ≠ 1 := by
-  have h := neK_at r1_nrel (by norm_num) 2 (by norm_num)
-  have e2 : R1NA 2 = 11 ∧ R1NB 2 = 7 ∧ R1NC 2 = 7 ∧ R1ND 2 = 7 :=
-    ⟨Nat.eq_of_beq_eq_true (by quickRfl), Nat.eq_of_beq_eq_true (by quickRfl),
-      Nat.eq_of_beq_eq_true (by quickRfl), Nat.eq_of_beq_eq_true (by quickRfl)⟩
-  rw [e2.1, e2.2.1, e2.2.2.1, e2.2.2.2] at h
-  have := mul_ne_of_MULP (enc_uE1 m (i := 11) (by norm_num)) (enc_uE1 m (i := 7) (by norm_num))
-    (enc_uE1 m (i := 7) (by norm_num)) (enc_uE1 m (i := 7) (by norm_num)) h
-  rw [uE1_seven, mul_one, mul_one, uE1_z] at this
-  exact this
-
-theorem z_sq : (frameOf m).z * (frameOf m).z = 1 := by
-  rw [← uE1_z, rl' m 31 11 11 7 (by quickRfl), uE1_seven]
-
 theorem z_order : orderOf (frameOf m).z = 2 :=
-  orderOf_eq_prime (by rw [pow_two]; exact z_sq m) (z_ne_one m)
+  orderOf_eq_prime (by rw [pow_two]; exact T5Glue.z_sq m) (T5Glue.z_ne m)
 
 theorem z_comm_gen : ∀ x ∈ ({(frameOf m).u₁, (frameOf m).b₁, (frameOf m).u₂, (frameOf m).b₂,
     (frameOf m).h₀} : Set G), (frameOf m).z * x = x * (frameOf m).z := by
@@ -414,7 +385,7 @@ theorem card_E : Nat.card (frameOf m).E = 8 := by
 
 theorem elemAb_E : IsElemAbelian 2 (frameOf m).E := by
   rw [← E_eq]
-  refine isElemAbelian_closure ?_ ?_
+  refine RankThree.PartTwo.Sec21.Hering214.isElemAbelian_closure_of_comm_sq ?_ ?_
   · rintro a ⟨s, hs, rfl⟩ b ⟨t, ht, rfl⟩
     exact (E_gens m).1 s hs t ht
   · rintro a ⟨s, hs, rfl⟩
@@ -445,7 +416,7 @@ theorem centIn_H_eq {Gd : ℕ → ℕ} {g : ℕ → G} {k hi : ℕ} {X : Subgrou
 
 theorem E_comm : ∀ x ∈ (frameOf m).E, ∀ y ∈ (frameOf m).E, x * y = y * x := by
   rw [← E_eq]
-  refine closure_comm ?_
+  refine GH74.GLS.Stage2.Signalizer.Odd87.closure_comm ?_
   rintro a ⟨s, hs, rfl⟩ b ⟨t, ht, rfl⟩
   exact (E_gens m).1 s hs t ht
 
@@ -457,27 +428,21 @@ theorem centIn_H_E : centIn (g23H m) (frameOf m).E = (frameOf m).E := by
 
 theorem F_comm : ∀ x ∈ (frameOf m).F, ∀ y ∈ (frameOf m).F, x * y = y * x := by
   rw [← F_eq]
-  refine closure_comm ?_
+  refine GH74.GLS.Stage2.Signalizer.Odd87.closure_comm ?_
   rintro a ⟨s, hs, rfl⟩ b ⟨t, ht, rfl⟩
   exact (F_gens m).1 s hs t ht
-
-theorem card_F : Nat.card (frameOf m).F = 8 := by
-  rw [← F_eq]
-  exact (tabF m).2.1
 
 theorem centIn_H_F : centIn (g23H m) (frameOf m).F = (frameOf m).F := by
   refine centIn_H_eq m (Gd := fun s => R1U (R1FG s)) (g := fun s => uE1 m (R1FG s)) (k := 3) (hi := 9)
     (fun s hs => enc_uE1 m (lt37 r1FG.1 r1FG.2.1 r1FG.2.2 (by norm_num) (by norm_num) (by norm_num)
       s hs)) (F_eq m).symm (F_comm m) (F_le_H m) (by norm_num) ?_
-  rw [card_F, Nat.eq_of_beq_eq_true r1_cF]
+  rw [T5Glue.card_F, Nat.eq_of_beq_eq_true r1_cF]
 
 theorem sigma_rho : m.ρ (frameOf m).σ = wanti 1 1 := m.ρ_gS
 
-theorem sigma_sq : (frameOf m).σ * (frameOf m).σ = 1 := m.gS_sq
-
 theorem enc_sig {x : ℕ} {g : G} (hx : Enc m.ρ x g) :
     Enc m.ρ (SWP x) ((frameOf m).σ * g * (frameOf m).σ⁻¹) :=
-  enc_SWP m.ρ (sigma_rho m) (sigma_sq m) hx
+  enc_SWP m.ρ (sigma_rho m) (OddStandard.HigherRank.G2Three.Sec1Proof.frame_sigma_sq m) hx
 
 theorem sw (q a b : ℕ) (h : (Nat.beq (R1SWA q) a && Nat.beq (R1SWB q) b && Nat.blt q 11 &&
     Nat.blt a 37 && Nat.blt b 37) = true) :
@@ -739,9 +704,6 @@ theorem K2_normal : (frameOf m).K₂ ≤ g23H m ∧ ((frameOf m).K₂.subgroupOf
   · intro c hc
     interval_cases c <;> simp [r1KG.2.2.1, r1KG.2.2.2]
 
-theorem card_Z : Nat.card (frameOf m).Z = 2 := by
-  rw [SFrame.Z, Nat.card_zpowers, z_order]
-
 theorem z_mem_K1 : (frameOf m).z ∈ (frameOf m).K₁ := by
   rw [SFrame.z, SFrame.K₁]
   exact pow_mem (subset_closure (by simp)) _
@@ -769,7 +731,7 @@ theorem K_inter : (frameOf m).K₁ ⊓ (frameOf m).K₂ = (frameOf m).Z := by
       rw [← K1_eq]
       exact subset_closure ⟨s, hs, rfl⟩
     exact K_comm m _ hy x hx.2
-  have hZC := Subgroup.eq_of_le_of_card_ge (hZ.trans hC) (by rw [← hc, card_Z])
+  have hZC := Subgroup.eq_of_le_of_card_ge (hZ.trans hC) (by rw [← hc, T5Glue.card_Z])
   exact le_antisymm (hZC ▸ hC) hZ
 
 theorem r1QG : R1Q1G 0 = 5 ∧ R1Q1G 1 = 1 ∧ R1Q2G 0 = 6 ∧ R1Q2G 1 = 3 :=
@@ -984,7 +946,7 @@ theorem cen_eq_Z {X : Subgroup G} {T Gd : ℕ → ℕ} {g : ℕ → G} {n k hi :
     rw [SFrame.Z, zpowers_le]
     refine ⟨hz, mem_centralizer_iff.mpr fun y hy => (H_cent_z m y (hXH hy))⟩
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-  rw [e, ← h, card_Z]
+  rw [e, ← h, T5Glue.card_Z]
 
 theorem cen_S : cen (frameOf m).S = (frameOf m).Z := by
   refine cen_eq_Z m (T := R1S) (Gd := fun s => R1U (R1SG s)) (g := fun s => uE1 m (R1SG s))
@@ -1123,7 +1085,7 @@ theorem Y3_conj : ∃ h ∈ g23H m, closure {(frameOf m).a₁ * (frameOf m).b₂
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨-, -⟩, h3⟩, h4⟩ := h
   refine ⟨(frameOf m).u₁, u1_mem_H m, (conj_u1 m (tabF m).2.2 (F_eq m).symm (hY ▸ (tabY3 m).1)
-    (by rw [← hY, (tabY3 m).2.1, card_F]) fun q hq =>
+    (by rw [← hY, (tabY3 m).2.1, T5Glue.card_F]) fun q hq =>
       ⟨eqK_at h3 (by norm_num) q hq, ltK_at h4 (by norm_num) q hq⟩).symm⟩
 
 theorem p4 : ∀ j < 4, ∀ i < j, ∃ q < 6, R1P4I q = i ∧ R1P4J q = j := by
@@ -1176,10 +1138,6 @@ theorem card_eq_64 {S N : Subgroup G} (hSN : S ≤ N) (hNH : N ≤ g23H m) (hS :
   have ha1 : a ≤ 2 := by omega
   interval_cases a <;> omega
 
-theorem card_S : Nat.card (frameOf m).S = 64 := by
-  rw [← S_eq]
-  exact (tabS m).2.1
-
 theorem tabS' : TabOf m.ρ R1S 64 ((frameOf m).S : Set G) := by
   rw [← S_eq]
   exact (tabS m).1
@@ -1202,8 +1160,8 @@ theorem normIn_H_S : normIn (g23H m) (frameOf m).S = (frameOf m).S := by
         have e1 : Nat.div (q * 64 + e) 64 = q := by change (q * 64 + e) / 64 = q; omega
         have e2 : Nat.mod (q * 64 + e) 64 = e := by change (q * 64 + e) % 64 = e; omega
         rwa [e1, e2] at this)
-  have hc := card_eq_64 m (S_le_normIn_S m) inf_le_left (card_S m) hle
-  exact (Subgroup.eq_of_le_of_card_ge (S_le_normIn_S m) (by rw [hc, card_S])).symm
+  have hc := card_eq_64 m (S_le_normIn_S m) inf_le_left (T5Glue.card_S m) hle
+  exact (Subgroup.eq_of_le_of_card_ge (S_le_normIn_S m) (by rw [hc, T5Glue.card_S])).symm
 
 theorem r1BG : R1BG 0 = 1 ∧ R1BG 1 = 3 ∧ R1BG 2 = 4 ∧ R1BG 3 = 12 :=
   ⟨Nat.eq_of_beq_eq_true (by quickRfl), Nat.eq_of_beq_eq_true (by quickRfl),
@@ -1263,7 +1221,7 @@ theorem S_le_normIn_B : (frameOf m).S ≤ normIn (g23H m) (frameOf m).B := by
   have hidx : ((frameOf m).B.subgroupOf (frameOf m).S).index = 2 := by
     rw [← Subgroup.relIndex, ← Nat.mul_left_cancel_iff (show 0 < 32 by norm_num)]
     have h := relIndex_mul_card (H := (frameOf m).B) (K := (frameOf m).S)
-    rw [inf_of_le_left hBS, T5Glue.card_B m, card_S] at h
+    rw [inf_of_le_left hBS, T5Glue.card_B m, T5Glue.card_S] at h
     omega
   have hn := Subgroup.normal_of_index_eq_two hidx
   have hle := (Subgroup.normal_subgroupOf_iff_le_normalizer hBS).mp hn
@@ -1284,8 +1242,8 @@ theorem normIn_H_B : normIn (g23H m) (frameOf m).B = (frameOf m).S := by
         have e1 : Nat.div (q * 32 + e) 32 = q := by change (q * 32 + e) / 32 = q; omega
         have e2 : Nat.mod (q * 32 + e) 32 = e := by change (q * 32 + e) % 32 = e; omega
         rwa [e1, e2] at this)
-  have hc := card_eq_64 m (S_le_normIn_B m) inf_le_left (card_S m) hle
-  exact Subgroup.eq_of_le_of_card_ge (S_le_normIn_B m) (by rw [hc, card_S]) |>.symm
+  have hc := card_eq_64 m (S_le_normIn_B m) inf_le_left (T5Glue.card_S m) hle
+  exact Subgroup.eq_of_le_of_card_ge (S_le_normIn_B m) (by rw [hc, T5Glue.card_S]) |>.symm
 
 theorem r1MG : R1MG 0 = 20 ∧ R1MG 1 = 23 :=
   ⟨Nat.eq_of_beq_eq_true (by quickRfl), Nat.eq_of_beq_eq_true (by quickRfl)⟩
@@ -1483,7 +1441,7 @@ theorem g23T1_eq : g23T1 m = closure ({(frameOf m).u₁, (frameOf m).b₁, (fram
   tauto
 
 theorem sigma_inv : (frameOf m).σ⁻¹ = (frameOf m).σ :=
-  (eq_inv_of_mul_eq_one_left (sigma_sq m)).symm
+  (eq_inv_of_mul_eq_one_left (OddStandard.HigherRank.G2Three.Sec1Proof.frame_sigma_sq m)).symm
 
 theorem sigma_conj_H {h : G} (hh : h ∈ g23H m) : (frameOf m).σ * h * (frameOf m).σ⁻¹ ∈ g23H m := by
   have hle : closure ({(frameOf m).σ} : Set G) ≤ normalizer ((g23H m : Subgroup G) : Set G) := by
@@ -1529,7 +1487,7 @@ theorem T1_cases {g : G} (hg : g ∈ g23T1 m) : g ∈ g23H m ∨ g * (frameOf m)
     rcases hx with hx | hx
     · exact Or.inl (by rw [g23H_eq]; exact subset_closure hx)
     · rw [Set.mem_singleton_iff] at hx
-      rw [hx, sigma_sq]
+      rw [hx, OddStandard.HigherRank.G2Three.Sec1Proof.frame_sigma_sq]
       exact Or.inr (one_mem _)
   | one => exact Or.inl (one_mem _)
   | mul x y _ _ hx hy =>
@@ -1635,12 +1593,10 @@ theorem conj3E {x : G} {a b : ℕ} (ha : x * pE m 1 * x⁻¹ = pE m a) (hb : x *
     rw [← pE_mul, ← ha, ← hb, pE_one_two]
     group
 
-theorem Z_elem1 {x : G} (hx : x ∈ (frameOf m).Z) : x = 1 ∨ x = (frameOf m).z := T5Glue.Z_elem m hx
-
 theorem pE_mem_Z_iff {c : ℕ} (hc : c < 8) : pE m c ∈ (frameOf m).Z ↔ c = 0 ∨ c = 4 := by
   constructor
   · intro h
-    rcases Z_elem1 m h with h | h
+    rcases T5Glue.Z_elem m h with h | h
     · rw [← pE_zero m] at h
       exact Or.inl (pE_inj m hc (by norm_num) h)
     · rw [← pE_z m] at h
@@ -1655,7 +1611,7 @@ theorem point_ofE {x : G} (i : Fin 3) {c : ℕ} (hc : c < 8) (hxc : x * pE m (cw
     (j : Fin 3) (hj : (pE m (cw j))⁻¹ * (x * pE m (cw i) * x⁻¹) ∈ (frameOf m).Z) :
     cw j ^^^ c = 0 ∨ cw j ^^^ c = 4 := by
   rw [hxc, pE_inv, pE_mul] at hj
-  exact (pE_mem_Z_iff m (xor_lt (cw_lt j) hc)).mp hj
+  exact (pE_mem_Z_iff m (OddStandard.AltStdSmall4.xor_lt_eight (cw_lt j) hc)).mp hj
 
 theorem r1EMG_vals : R1EMG 0 = 20 ∧ R1EMG 1 = 23 ∧ R1EMG 2 = 5 ∧ R1EMG 3 = 1 ∧ R1EMG 4 = 6 ∧
     R1EMG 5 = 3 ∧ R1EMG 6 = 19 :=
@@ -1675,10 +1631,6 @@ theorem conj01E {s : ℕ} (hs : s < 7) {a b : ℕ}
   exact ⟨h0, h1⟩
 
 theorem perm_two' : ∀ σ : Equiv.Perm (Fin 3), σ 0 = 0 → σ 1 = 2 → σ ^ 2 = 1 ∧ σ ≠ 1 := by decide
-
-theorem card_A : Nat.card (frameOf m).A = 32 := by
-  rw [← A_eq]
-  exact (tabA m).2.1
 
 theorem A_le_M : (frameOf m).A ≤ normIn (g23H m) (frameOf m).E := by
   rw [← A_eq, closure_le]
@@ -1720,7 +1672,7 @@ theorem E_S3 : SecProp (normIn (g23H m) (frameOf m).E) (frameOf m).A
     have h'' : pE m (cw j ^^^ cw i) ∈ (frameOf m).Z := by
       rw [← pE_mul, ← pE_inv]
       exact h
-    have h' := (pE_mem_Z_iff m (xor_lt (cw_lt j) (cw_lt i))).mp h''
+    have h' := (pE_mem_Z_iff m (OddStandard.AltStdSmall4.xor_lt_eight (cw_lt j) (cw_lt i))).mp h''
     exact (cw_unique (cw i) (cw_lt i) j i h' (Or.inl (Nat.xor_self _))).symm
   have hCZ : C ≤ normalizer ((frameOf m).Z : Set G) := M_le_norm_Z m
   have hP : ∀ x ∈ C, ∀ i, ∃ j, (w j)⁻¹ * (x * w i * x⁻¹) ∈ (frameOf m).Z := by
@@ -1751,7 +1703,7 @@ theorem E_S3 : SecProp (normIn (g23H m) (frameOf m).E) (frameOf m).A
     rw [hyc]
     change (pE m (cw j))⁻¹ * pE m c ∈ _
     rw [pE_inv, pE_mul]
-    exact (pE_mem_Z_iff m (xor_lt (cw_lt j) hc)).mpr hj
+    exact (pE_mem_Z_iff m (OddStandard.AltStdSmall4.xor_lt_eight (cw_lt j) hc)).mpr hj
   obtain ⟨φ, hφ⟩ := exists_perm3 w hw hCZ hP
   have hval : ∀ (x : C) (i : Fin 3) {c : ℕ}, c < 8 → (x : G) * pE m (cw i) * (x : G)⁻¹ = pE m c →
       ∀ j : Fin 3, (cw j ^^^ c = 0 ∨ cw j ^^^ c = 4) → φ x i = j := by
@@ -1832,7 +1784,7 @@ theorem E_S3 : SecProp (normIn (g23H m) (frameOf m).E) (frameOf m).A
     have : y = x := Subtype.ext hyx
     rw [← this]
     exact hy
-  · rw [card_normIn_H_E, card_A]
+  · rw [card_normIn_H_E, T5Glue.card_A]
 
 theorem tau_cube : uE1 m 19 ^ 3 = 1 := by
   have h33 := rl' m 54 19 19 33 (by quickRfl)
@@ -1865,12 +1817,12 @@ theorem E_reg : ActsRegularly (zpowers (uE1 m 19)) (frameOf m).E (frameOf m).Z :
   have h3 := conj3E m ha hb 2
   have hT : ∀ i : Fin 4, i ≠ 0 → (![0, 2, 3, 1] : Fin 4 → Fin 4) i ≠ i := by decide
   have hxor : ∀ i j : Fin 4, (j.val ^^^ i.val = 0 ∨ j.val ^^^ i.val = 4) → i = j := by decide
-  refine reg_of_cosets (Z_le_E m) (by rw [card_E, card_Z]) (tau_cube m) (tau_norm_E m)
+  refine reg_of_cosets (Z_le_E m) (by rw [card_E, T5Glue.card_Z]) (tau_cube m) (tau_norm_E m)
     (M_le_norm_Z m (tau_mem_M m)) (fun i => pE m i.val) (fun i => pE_mem m (by omega))
     (by change pE m 0 ∈ _; rw [pE_zero]; exact one_mem _) (fun i j h => ?_) ![0, 2, 3, 1] hT
     (fun i => ?_)
   · rw [pE_inv, pE_mul] at h
-    exact hxor i j ((pE_mem_Z_iff m (xor_lt (by omega) (by omega))).mp h)
+    exact hxor i j ((pE_mem_Z_iff m (OddStandard.AltStdSmall4.xor_lt_eight (by omega) (by omega))).mp h)
   · fin_cases i
     · change (pE m 0)⁻¹ * (uE1 m 19 * pE m 0 * (uE1 m 19)⁻¹) ∈ _
       rw [pE_zero]
@@ -1976,7 +1928,7 @@ theorem A_reg : ActsRegularly (zpowers (uE1 m 19)) (frameOf m).A (frameOf m).E :
     · apply key j i hl
       have := inv_mem h
       rwa [mul_inv_rev, inv_inv] at this
-  refine reg_of_cosets (E_le_A m) (by rw [card_A, card_E]) (tau_cube m)
+  refine reg_of_cosets (E_le_A m) (by rw [T5Glue.card_A, card_E]) (tau_cube m)
     (H_norm_A m (tau_mem_M m).1) (tau_norm_E m) w (fun q => (heA _ (hRl q)).1) hw0 hw T ?_ ?_
   · intro i hi0 hTi
     obtain ⟨q, hq3, hiq⟩ : ∃ q < 3, i.val = q + 1 := ⟨i.val - 1, by omega, by
@@ -2022,13 +1974,13 @@ theorem comm_cases {y g : G} (hy : y ∈ g23T1 m) (_hg : g ∈ g23T1 m) (h : ⁅
     g * y = y * g ∨ g * y = y * (frameOf m).z * g := by
   have hzy : y * (frameOf m).z = (frameOf m).z * y := z_central_T1 m hy
   rw [commutatorElement_def] at h
-  rcases Z_elem1 m h with h | h
+  rcases T5Glue.Z_elem m h with h | h
   · left
     rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h
     exact h.symm
   · right
     rw [mul_inv_eq_iff_eq_mul, mul_inv_eq_iff_eq_mul] at h
-    calc g * y = (frameOf m).z * (frameOf m).z * (g * y) := by rw [z_sq, one_mul]
+    calc g * y = (frameOf m).z * (frameOf m).z * (g * y) := by rw [T5Glue.z_sq, one_mul]
       _ = (frameOf m).z * ((frameOf m).z * g * y) := by group
       _ = (frameOf m).z * (y * g) := by rw [← h]
       _ = y * (frameOf m).z * g := by
@@ -2068,12 +2020,12 @@ theorem commMod_eq {X : Subgroup G} {gX C : ℕ → ℕ} {k : ℕ}
         MULP (R1H i) (SWP (R1U (gX s))) = MULP (R1U (C s)) (R1H i) := by
       intro s hs
       have hsw := enc_sig m (enc_uE1 m (hgX s hs))
-      have hσ : g = g * (frameOf m).σ * (frameOf m).σ := by rw [mul_assoc, sigma_sq, mul_one]
+      have hσ : g = g * (frameOf m).σ * (frameOf m).σ := by rw [mul_assoc, OddStandard.HigherRank.G2Three.Sec1Proof.frame_sigma_sq, mul_one]
       have key : g * (frameOf m).σ * ((frameOf m).σ * uE1 m (gX s) * (frameOf m).σ⁻¹) =
           g * uE1 m (gX s) * (frameOf m).σ := by
         rw [sigma_inv]
         simp only [mul_assoc]
-        rw [← mul_assoc (frameOf m).σ (frameOf m).σ, sigma_sq, one_mul]
+        rw [← mul_assoc (frameOf m).σ (frameOf m).σ, OddStandard.HigherRank.G2Three.Sec1Proof.frame_sigma_sq, one_mul]
       rcases comm_cases m (hXT _ (hgen s hs)) hgT (hg _ (hgen s hs)) with e | e
       · refine Or.inl (enc_inj (enc_mul m.ρ he hsw) ?_)
         rw [key, e, mul_assoc]
@@ -2101,7 +2053,7 @@ theorem commMod_eq {X : Subgroup G} {gX C : ℕ → ℕ} {k : ℕ}
       exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (hia a),
         hPi a (A_le_H m a.2) (hAS a a.2) _ (hia a) (hiae a)⟩
     · rw [hFs, Finset.card_image_of_injective _ hinj, Finset.card_univ, ← Nat.card_eq_fintype_card,
-        card_A]
+        T5Glue.card_A]
   ext g
   constructor
   · rintro ⟨hgT, hg⟩
@@ -2125,7 +2077,7 @@ theorem comm_mul_left {a a' b : G} (ha : a ∈ g23T1 m) (h : ⁅a, b⁆ ∈ (fra
     simp only [commutatorElement_def]
     group
   have hc : a * ⁅a', b⁆ * a⁻¹ = ⁅a', b⁆ := by
-    rcases Z_elem1 m h' with e1 | e1
+    rcases T5Glue.Z_elem m h' with e1 | e1
     · rw [e1, mul_one, mul_inv_cancel]
     · rw [e1, z_central_T1 m ha, mul_inv_cancel_right]
   rw [e, hc]
@@ -2137,7 +2089,7 @@ theorem comm_inv_left {a b : G} (ha : a ∈ g23T1 m) (h : ⁅a, b⁆ ∈ (frameO
     simp only [commutatorElement_def]
     group
   rw [e]
-  rcases Z_elem1 m (inv_mem h) with e1 | e1
+  rcases T5Glue.Z_elem m (inv_mem h) with e1 | e1
   · rw [e1, mul_one, inv_mul_cancel]
     exact one_mem _
   · rw [e1]
@@ -2254,27 +2206,7 @@ theorem r1EFG : R1EFG 0 = 12 ∧ R1EFG 1 = 13 ∧ R1EFG 2 = 15 :=
   ⟨Nat.eq_of_beq_eq_true (by quickRfl), Nat.eq_of_beq_eq_true (by quickRfl),
     Nat.eq_of_beq_eq_true (by quickRfl)⟩
 
-theorem F_le_A : (frameOf m).F ≤ (frameOf m).A := by
-  rw [← F_eq, closure_le]
-  rintro x ⟨s, hs, rfl⟩
-  have hs' : s < 3 := hs
-  obtain ⟨f0, f1, f2⟩ := r1FG
-  have hE : ∀ c, c = 13 ∨ c = 11 → uE1 m c ∈ (frameOf m).A := by
-    rintro c (rfl | rfl)
-    · exact E_le_A m (by rw [← E_eq]; exact subset_closure ⟨0, by norm_num, by simp only [r1EG.1]⟩)
-    · exact E_le_A m (by rw [← E_eq]; exact subset_closure ⟨2, by norm_num, by simp only [r1EG.2.2]⟩)
-  interval_cases s
-  · change uE1 m (R1FG 0) ∈ _
-    rw [f0, uE1_a1a2, SFrame.A]
-    exact mul_mem (subset_closure (by simp)) (subset_closure (by simp))
-  · change uE1 m (R1FG 1) ∈ _
-    rw [f1]
-    exact hE 13 (Or.inl rfl)
-  · change uE1 m (R1FG 2) ∈ _
-    rw [f2]
-    exact hE 11 (Or.inr rfl)
-
-theorem EF_le_A : (frameOf m).E ⊔ (frameOf m).F ≤ (frameOf m).A := sup_le (E_le_A m) (F_le_A m)
+theorem EF_le_A : (frameOf m).E ⊔ (frameOf m).F ≤ (frameOf m).A := sup_le (E_le_A m) (T5Glue.F_le_A m)
 
 theorem commMod_EF : {g : G | g ∈ g23T1 m ∧ ∀ y ∈ (frameOf m).E ⊔ (frameOf m).F,
     ⁅y, g⁆ ∈ (frameOf m).Z} = ((frameOf m).A : Set G) := by
@@ -2283,11 +2215,11 @@ theorem commMod_EF : {g : G | g ∈ g23T1 m ∧ ∀ y ∈ (frameOf m).E ⊔ (fra
     intro s hs
     interval_cases s
     · rw [e0]
-      exact mem_sup_right (by rw [← F_eq]; exact subset_closure ⟨0, by norm_num, by simp only [r1FG.1]⟩)
+      exact Subgroup.mem_sup_right (by rw [← F_eq]; exact subset_closure ⟨0, by norm_num, by simp only [r1FG.1]⟩)
     · rw [e1]
-      exact mem_sup_right (by rw [← F_eq]; exact subset_closure ⟨1, by norm_num, by simp only [r1FG.2.1]⟩)
+      exact Subgroup.mem_sup_right (by rw [← F_eq]; exact subset_closure ⟨1, by norm_num, by simp only [r1FG.2.1]⟩)
     · rw [e2]
-      exact mem_sup_left (by rw [← E_eq]; exact subset_closure ⟨1, by norm_num, by simp only [r1EG.2.1]⟩)
+      exact Subgroup.mem_sup_left (by rw [← E_eq]; exact subset_closure ⟨1, by norm_num, by simp only [r1EG.2.1]⟩)
   refine commMod_eq m (gX := R1EFG) (C := fun s => Nat.add 29 s) (k := 3) hgen
     ((EF_le_A m).trans (A_le_H m)) (fun s hs => by interval_cases s <;> simp [e0, e1, e2])
     (fun s hs => ⟨by change 29 + s < 37; omega, ?_⟩)

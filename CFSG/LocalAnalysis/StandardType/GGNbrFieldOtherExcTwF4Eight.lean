@@ -6,12 +6,12 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherExcTwF4WeylThree
 public import CFSG.LieType.Ree.ReeHolds
 public import Certificates.Certificate117
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate8033
 public import Certificates.Certificate10009
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GFixGapTwF4
 import CFSG.LieType.Multipliers.Tits
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CenterHopf
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -19,34 +19,12 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.LieType.Ree CFSG.LocalAnalysis.GLTheoremA
 
-private theorem sq_mem_commutator_twF4Eight {k : Type} [Field k] [Finite k]
-    [CharP k ReeTag.F4.prime] (hk : Nat.card k = 2) (g : reeFixed ReeTag.F4 k 0) :
-    g ^ 2 ∈ commutator (reeFixed ReeTag.F4 k 0) := by
-  set T := CFSG.LieType.Simplicity.titsData k hk
-  set N := commutator (reeFixed ReeTag.F4 k 0) with hN
-  have htop := T.commutator_sup_zpowers_eq_top hk
-  set Q := QuotientGroup.mk' N with hQ
-  have hzp : Q g ∈ Subgroup.zpowers (Q T.g₁) := by
-    have h1 : Q g ∈ (N ⊔ Subgroup.zpowers T.g₁).map Q :=
-      Subgroup.mem_map_of_mem Q (htop ▸ Subgroup.mem_top g)
-    rwa [Subgroup.map_sup, hQ, QuotientGroup.map_mk'_self, bot_sup_eq,
-      MonoidHom.map_zpowers] at h1
-  obtain ⟨z, hz⟩ := Subgroup.mem_zpowers_iff.mp hzp
-  have hg1 : Q T.g₁ ^ 2 = 1 := by
-    rw [← map_pow, hQ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact T.g₁_sq_mem
-  have h2 : Q (g ^ 2) = 1 := by
-    rw [map_pow, ← hz, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg1,
-      one_zpow]
-  rw [hQ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
-  exact h2
-
 private theorem mem_commutator_of_pow_three_twF4Eight {k : Type} [Field k] [Finite k]
     [CharP k ReeTag.F4.prime] (hk : Nat.card k = 2) (g : reeFixed ReeTag.F4 k 0)
     (hg : g ^ 3 = 1) : g ∈ commutator (reeFixed ReeTag.F4 k 0) := by
   have h : g = (g ^ 2)⁻¹ := by rw [eq_inv_iff_mul_eq_one, ← pow_succ', hg]
   rw [h]
-  exact inv_mem (sq_mem_commutator_twF4Eight hk g)
+  exact inv_mem (T156.sq_mem_commutator_reeFixed hk g)
 
 private theorem two_dvd_card_tits_twF4Eight
     {k : Type} [Field k] [Finite k]
@@ -106,7 +84,7 @@ theorem ggFixDataTwo_twF4Eight_recipe
   have hb0 : b = 0 := by omega
   subst hb0
   have hk2 : Nat.card k = 2 := by simpa using hk
-  have : IsSimpleGroup ↥(commutator ↥(reeFixed ReeTag.F4 k 0)) := gff_isSimpleGroup_tits hk2
+  have : IsSimpleGroup ↥(commutator ↥(reeFixed ReeTag.F4 k 0)) := Sporadic.Schreier.Tits.commutator_reeFixed_simple hk2
   have : Group.IsPerfect ↥(commutator ↥(reeFixed ReeTag.F4 k 0)) :=
     (CFSG.LieType.Simplicity.titsData k hk2).isPerfect hk2
   have hZG : Subgroup.center ↥(reeFixed ReeTag.F4 k 0) = ⊥ := by
@@ -128,7 +106,7 @@ theorem ggFixDataTwo_twF4Eight_recipe
   refine ggFixDataTwo_twF4Eight_of_fixSub hp hZ (fun φ hφ => ?_)
     ((MulEquiv.subgroupCongr (Y10GField.ggFixSub_eq_fixSub f)).trans
       (φ.trans (ReeTag.reeFixedEquivReeGamma k 0).symm)) hZG inferInstance
-    (Y10GField.exists_mul_ne_of_isPerfect _) (mem_commutator_of_pow_three_twF4Eight hk2)
+    (exists_mul_ne_mul_of_perfect_nontrivial _) (mem_commutator_of_pow_three_twF4Eight hk2)
     (two_dvd_card_tits_twF4Eight hk2) (ggCenterPrime_tits_twF4Eight hk2 hp)
     (ggSCWeylIrredTwoLU4_tits_twF4Three hk2)
   obtain ⟨r, hr⟩ := chevIDImage_subset_inn_twF4 le_rfl K hK hφ

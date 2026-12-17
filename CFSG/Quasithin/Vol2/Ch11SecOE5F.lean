@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO11C
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -49,18 +51,12 @@ theorem mem_of_normal {S N : Subgroup Q} {z : Q} (hS2 : IsPGroup 2 S)
   · exact absurd (Subtype.ext (Subtype.ext h)) hy1
   · rwa [← h]
 
-theorem subsingleton_of_perfect_solvable {R : Type*} [Group R] [Group.IsPerfect R]
-    [Group.IsSolvable R] : Subsingleton R := by
-  by_contra h
-  rw [not_subsingleton_iff_nontrivial] at h
-  exact Group.IsPerfect.not_isSolvable R ‹_›
-
 omit [Finite Q] in
 theorem card_eq_sixty_mul {S B : Subgroup Q} (hB : IsL24Sub S B) :
     Nat.card B = 60 * Nat.card (CFSG.pCore 2 ↥B) := by
   obtain ⟨-, -, -, F, _, _, hF, ⟨e⟩⟩ := hB
   rw [(CFSG.pCore 2 ↥B).card_eq_card_quotient_mul_card_subgroup, Nat.card_congr e.toEquiv,
-    O11.card_sl2_four hF]
+    card_sl2_four hF]
 
 theorem card_pCore_le {S B : Subgroup Q} (hQ : Nat.card Q = 126000) (hB : IsL24Sub S B) :
     Nat.card (CFSG.pCore 2 ↥B) ≤ 4 := by
@@ -97,7 +93,7 @@ theorem le_centralizer_of_ne_bot {S B : Subgroup Q} {z : Q}
   have : Group.IsPerfect ↥B := Subgroup.isPerfect_iff.mpr hB.2.1
   have : Group.IsPerfect ↥ψ.range :=
     Group.IsPerfect.ofSurjective (f := ψ.rangeRestrict) ψ.rangeRestrict_surjective
-  have hsub := subsingleton_of_perfect_solvable (R := ↥ψ.range)
+  have hsub := ComponentClassification.SolvableKernelContainment.perfect_solvable_subsingleton (G := ↥ψ.range)
   intro b hb
   have h1 : ψ ⟨b, hb⟩ = 1 := by
     have := hsub.elim ⟨ψ ⟨b, hb⟩, ⟨⟨b, hb⟩, rfl⟩⟩ 1

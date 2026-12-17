@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -23,7 +26,7 @@ theorem U_le_centralizer_S (h : Hyp fr) : fr.U ≤ centralizer (fr.S : Set G) :=
 
 theorem K_le_normalizer_centralizer_S (h : Hyp fr) :
     fr.K ≤ normalizer (centralizer (fr.S : Set G) : Set G) := fun _ hk =>
-  mem_normalizer_centralizer (h.K_le_normalizer_S hk)
+  mem_normalizer_centralizer_of (h.K_le_normalizer_S hk)
 
 theorem centralizer_S_le_centralizer {y : G} (_h : Hyp fr) (hyS : y ∈ fr.S) :
     centralizer (fr.S : Set G) ≤ centralizer ({y} : Set G) :=
@@ -46,7 +49,7 @@ theorem odd_card_centralizer_S (h : Hyp fr) : Odd (Nat.card (centralizer (fr.S :
     rcases (CFSG.Walter.J1.mem_zpowers_of_orderOf_eq_two fr.orderOf_t).mp hx1 with h1 | h1
     · exact h1 ▸ Subgroup.one_mem _
     · exact absurd (h1 ▸ hx2) h.t_not_mem_centralizer_S
-  have hcard := card_sup_of_inf_eq_bot htU hb
+  have hcard := card_sup_mul htU hb
   have h4 : 2 ^ 2 ∣ Nat.card (zpowers fr.t ⊔ U₁ : Subgroup G) := by
     rw [hcard, Nat.card_zpowers, fr.orderOf_t]
     obtain ⟨k, hk⟩ := hodd
@@ -70,7 +73,7 @@ theorem centralizer_S_inf_z (h : Hyp fr) :
   have hEX : fr.E ≤ X₁ :=
     le_inf ((h.E_le_N.trans h.N_le_U).trans h.U_le_centralizer_S) fr.E_le
   have hKX : fr.K ≤ normalizer (X₁ : Set G) := fun k hk =>
-    inf_mem_normalizer (h.K_le_normalizer_centralizer_S hk)
+    mem_normalizer_inf_of_mem (h.K_le_normalizer_centralizer_S hk)
       (mem_normalizer_centralizer_singleton (Subgroup.mem_centralizer_singleton_iff.mp
         (fr.K_le hk)))
   have hXodd : Odd (Nat.card X₁) :=
@@ -81,7 +84,7 @@ theorem centralizer_S_inf_z (h : Hyp fr) :
     exact le_inf hXN inf_le_right
   have hKX₁ : fr.K ⊓ X₁ = ⊥ :=
     le_bot_iff.mp (h.K_inf_centralizer_S ▸ inf_le_inf_left _ inf_le_left)
-  have hprod := card_sup_of_inf_eq_bot hKX hKX₁
+  have hprod := card_sup_mul hKX hKX₁
   have hle := Subgroup.card_le_of_le (sup_le le_sup_right hXEK : fr.K ⊔ X₁ ≤ fr.E ⊔ fr.K)
   rw [hprod, fr.card_K, h.card_E_sup_K] at hle
   exact (Subgroup.eq_of_le_of_card_ge hEX (by rw [fr.card_E]; omega)).symm

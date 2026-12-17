@@ -30,7 +30,7 @@ theorem exists_h1_fixed_conj_E7 (p : ℕ) [Fact p.Prime] [CharP k p] [IsAlgClose
   set db := rootDiagUnit .E7 (thetaDiag thetaE7 c) with hdb
   have hvy' : v * y * v⁻¹ = d := hvy
   have hFd : entrywiseFrobGL .E7 k p e d = d :=
-    entrywiseFrobGL_rootDiagUnit_of_sign p e (thetaDiag_neg_one_sign_E7 δ)
+    LieType.AlgebraicGroups.entrywiseFrobGL_rootDiagUnit p e (thetaDiag_neg_one_sign_E7 δ)
   have hker : ∀ σ ∈ kernelRoots (rootCharHom a'), IsRoot .E7 σ ∧ iform thetaE7 σ = 0 ∧
       rootChar (thetaDiag δ (-1 : kˣ)) σ = 1 := by
     intro σ hσ

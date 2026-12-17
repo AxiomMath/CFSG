@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08RoCloseAux2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,9 +10,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-
-theorem ggQ2s08r4_zmod3_sq
-     : ∀ x : ZMod 3, x ≠ 0 → x * x = 1 := by decide
 
 theorem ggQ2s08r4_zmod3_eq_neg_one
      : ∀ p : ZMod 3, p ≠ 1 → p * p = 1 → p = -1 := by decide
@@ -86,7 +85,7 @@ theorem ggQ2s08r4_final
   have hcard : Nat.card ↥((ggG0 3 B x L D J).map (MulAut.conj g).toMonoidHom) =
       Nat.card ↥(ggG0 3 B x L D J) :=
     Subgroup.card_map_of_injective (MulAut.conj g).injective
-  exact mem_normalizer_iff_map_conj.mpr (Subgroup.eq_of_le_of_card_ge hmap hcard.ge)
+  exact sz32b_mem_normalizer_iff_map.mpr (Subgroup.eq_of_le_of_card_ge hmap hcard.ge)
 
 theorem ggQ2s08r4_reduce
     {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
@@ -123,7 +122,7 @@ theorem ggQ2s08r4_reduce
   ·
     let k₀ : Fin N := ⟨0, Nat.lt_of_lt_of_le (by norm_num) h2⟩
     let s : M.V ≃ₗ[ZMod 3] M.V := ggQ2s08r4_singleEquiv M b k₀
-    have hsquares : ∀ i, ε i * ε i = 1 := fun i => ggQ2s08r4_zmod3_sq (ε i) (hε i)
+    have hsquares : ∀ i, ε i * ε i = 1 := fun i => zmod3_sq_eq_one (ε i) (hε i)
     have hpsq : (∏ i, ε i) * (∏ i, ε i) = 1 := by
       rw [← Finset.prod_mul_distrib]
       simp [hsquares]

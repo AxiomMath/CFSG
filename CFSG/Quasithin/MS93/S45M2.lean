@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S45M0
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -68,8 +69,8 @@ theorem exists_add_add_of_inf_eq_bot {H₁ H₂ H₃ : Submodule F (Fin 3 → F)
 theorem inf_inf_eq_bot_of_ne {H₁ H₂ H₃ : Submodule F (Fin 3 → F)}
     (h₁ : Module.finrank F H₁ = 2) (h₂ : Module.finrank F H₂ = 2) (h₃ : Module.finrank F H₃ = 2)
     (h12 : H₁ ≠ H₂) (h13 : H₁ ≠ H₃) (hne : H₃ ⊓ H₁ ≠ H₂ ⊓ H₁) : H₁ ⊓ H₂ ⊓ H₃ = ⊥ := by
-  have hP : Module.finrank F ↥(H₂ ⊓ H₁) = 1 := finrank_inf_eq_one h₂ h₁ (Ne.symm h12)
-  have hP' : Module.finrank F ↥(H₃ ⊓ H₁) = 1 := finrank_inf_eq_one h₃ h₁ (Ne.symm h13)
+  have hP : Module.finrank F ↥(H₂ ⊓ H₁) = 1 := finrank_inf_of_ne h₂ h₁ (Ne.symm h12)
+  have hP' : Module.finrank F ↥(H₃ ⊓ H₁) = 1 := finrank_inf_of_ne h₃ h₁ (Ne.symm h13)
   have e : H₁ ⊓ H₂ ⊓ H₃ = (H₃ ⊓ H₁) ⊓ (H₂ ⊓ H₁) := by
     ext x
     simp only [Submodule.mem_inf]
@@ -116,8 +117,8 @@ theorem qv_le_normalizer_usup {δ ρ : Vtx (puAmalgam c.hyp.le)} (hδ : IsMVtx _
     rw [Subgroup.map_commutator]
     refine Subgroup.commutator_mono ?_ ?_
     · rw [zv_of_isMVtx _ hδ]
-      exact (map_conj_eq_of_mem_normalizer (stab_le_normalizer_zm _ δ hss)).le
-    · exact (map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hs)).le
+      exact (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_zm _ δ hss)).le
+    · exact (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hs)).le
   intro w
   constructor
   · intro hw
@@ -169,10 +170,10 @@ theorem whv_le_sup_of_branch (hZV : c.HZV) (hp : IsGoodPath _ p N) {a : ℕ} (ha
   set S := (conjCl (stab (puAmalgam h.le) (p (k + 24))) (ZM _ (p (k + 24 + 4))) ⊔ Vh) ⊔
     (conjCl (stab (puAmalgam h.le) (p (k + 24))) (ZM _ (p' (k + 24 + 4))) ⊔ Vh) with hS
   have hKVh : stab (puAmalgam h.le) (p (k + 24)) ≤ Subgroup.normalizer (Vh : Set _) :=
-    le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
+    A1a.le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _)
   have hKS : stab (puAmalgam h.le) (p (k + 24)) ≤ Subgroup.normalizer (S : Set _) :=
-    le_normalizer_sup (le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKVh)
-      (le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKVh)
+    A1a.le_normalizer_sup (A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKVh)
+      (A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) hKVh)
   refine conjCl_le_of_le_normalizer ?_ hKS
   have hγ := c.isMVtx_of_isGoodPath hp (k := k + 26) (by omega) (hk.add (by decide))
   have hα := c.isMVtx_of_isGoodPath hp (k := k + 24) (by omega) (hk.add (by decide))

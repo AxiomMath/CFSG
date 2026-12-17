@@ -2,6 +2,9 @@ module
 import CFSG.FeitThompson.Local.FrattiniQuotientPPowerElementaryAbelian
 public import Mathlib.GroupTheory.Frattini
 import CFSG.FeitThompson.Local.ClassTwoProductPowers
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 namespace CFSG.FeitThompson
 
@@ -26,7 +29,7 @@ theorem commutatorElement_pow_eq_one_of_frattini_le_center (hp : p.Prime)
     (hC : Nat.card C = p ^ n) (hΦ : frattini C ≤ Subgroup.center C) (a b : C) :
     ⁅a, b⁆ ^ p = 1 := by
   rw [← commutatorElement_pow_left_of_mem_center
-    (commutatorElement_mem_center_of_commutator_le_center
+    (central_of_class
       (commutator_le_center_of_frattini_le_center hp hC hΦ) a b) p,
     commutatorElement_eq_one_iff_commute]
   exact (Subgroup.mem_center_iff.mp (pow_mem_center_of_frattini_le_center hp hC hΦ a) b).symm

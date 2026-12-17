@@ -57,7 +57,6 @@ public import Certificates.Certificate3951
 public import Certificates.Certificate3952
 public import CFSG.ClassicalInvolution.Asc77.AscT3TypedMain
 public import CFSG.ClassicalInvolution.RouteD.G2D4T3Free
-public import CFSG.GH74.GLS.Defs
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bHypII
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingPartOne

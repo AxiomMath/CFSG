@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Tim78S48EndSplit
 public import CFSG.RankThree.GF2n.Tim78S48EndAlg
 public import CFSG.RankThree.GF2n.Tim78S42
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -35,7 +38,7 @@ theorem false_of_frame {b' : G} (hb' : b' ∈ conjSubgroup g B) (hb'1 : b' ≠ 1
   have hσ : ∀ a, Θ (σ a) = a := Function.surjInv_eq hsurj
   have hLL : ∀ l ∈ L₀, l ∈ L := fun l hl => E.C_le_L (S.le_C hl)
   let : MulDistribMulAction ↥X ↥L₀ := Subgroup.conjMulDistribMulActionOfLeNormalizer X L₀ hXL₀
-  have hXM : X ≤ M := by rw [← H.normalizer_B]; exact le_normalizer_of_comm hXB
+  have hXM : X ≤ M := by rw [← H.normalizer_B]; exact shift_le_normalizer_of_comm hXB
   let cj : ↥X → ↥P → ↥P := fun x y => ⟨x * y * (x : G)⁻¹,
     (Subgroup.mem_normalizer_iff.mp (H.M_le_normalizer_P (hXM x.2)) y).mp y.2⟩
   have hΘcj : ∀ (x : ↥X) (y : ↥P), Θ (cj x y) = x • Θ y ∧ kp (cj x y) = kp y := by
@@ -139,9 +142,9 @@ theorem false_of_frame {b' : G} (hb' : b' ∈ conjSubgroup g B) (hb'1 : b' ≠ 1
   have hsplit' : ∀ l : ↥L₀, ∃ (v : Fin 2 → GaloisField 2 n) (l₁ : ↥L₀),
       (∀ x : ↥X, x • l₁ = l₁) ∧ l = ν (Multiplicative.ofAdd v) * l₁ := by
     intro l
-    have hnorm : L₁ ≤ Subgroup.normalizer (N₀ : Set G) := le_normalizer_of_comm fun x hx y hy =>
+    have hnorm : L₁ ≤ Subgroup.normalizer (N₀ : Set G) := shift_le_normalizer_of_comm fun x hx y hy =>
       E.comm_L (hLL _ (hL₁ hx)) (hLL _ (hN₀ hy))
-    obtain ⟨m, hm, l₁, hl₁, hml⟩ := exists_mul_of_mem_sup hnorm (hsplit l.2)
+    obtain ⟨m, hm, l₁, hl₁, hml⟩ := exists_mul_of_sup hnorm (hsplit l.2)
     refine ⟨Multiplicative.toAdd (ψ ⟨m, hm⟩), ⟨l₁, hL₁ hl₁⟩, fun x => Subtype.ext ?_,
       Subtype.ext ?_⟩
     · show (x : G) * l₁ * (x : G)⁻¹ = l₁

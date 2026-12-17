@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOrthFrameCore
 public import CFSG.LocalAnalysis.StandardType.GGOrthTorusMixed
 public import CFSG.LocalAnalysis.StandardType.GGBstarLemmaC
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperRestDefs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -123,7 +124,7 @@ theorem OrthFrameCore.card_beta_B (Φ : OrthFrameCore p Bs L)
   have hp : p.Prime := Fact.out
   have hS : LargeEvenSStar p B x L := hC.1.2.2.2.2.2.2.1
   have hcard : Nat.card Bs = p * Nat.card B :=
-    le_antisymm hC.2.1.2.2.1 (mul_card_le_card_of_lt hp hC.2.1.2.1
+    le_antisymm hC.2.1.2.2.1 (LocalAnalysis.GLTheoremA.i314_prime_mul_card_le hp hC.2.1.2.1
       (lt_of_le_of_ne hC.2.1.1 hne))
   have hcBs := Φ.card_beta_range_mul hpZ hS le_rfl hC.2.1.2.1
     (hC.2.1.1 hS.2.1)

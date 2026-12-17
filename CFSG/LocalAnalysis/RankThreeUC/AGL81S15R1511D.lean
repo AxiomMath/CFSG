@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15Oracles
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
 
 public section
 
@@ -9,17 +11,10 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15
 
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbedding CFSG.Open Subgroup
 
-theorem isLThreeTwoPow_of_mulEquiv_aux1 {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    (h : IsLThreeTwoPow T) : IsLThreeTwoPow S := by
-  unfold IsLThreeTwoPow at h ⊢
-  rcases h with ⟨d, hd, ⟨f⟩⟩ | ⟨d, hd, ⟨f⟩⟩
-  · exact Or.inl ⟨d, hd, ⟨e.trans f⟩⟩
-  · exact Or.inr ⟨d, hd, ⟨e.trans f⟩⟩
-
 theorem isLThreeTwoPow_quotient_aux2 {X Y : Type} [Group X] [Group Y] {A : Subgroup X}
     {B : Subgroup Y} (f : A ≃* B) (h : IsLThreeTwoPow (↥B ⧸ CFSG.pPrimeCore 3 ↥B)) :
     IsLThreeTwoPow (↥A ⧸ CFSG.pPrimeCore 3 ↥A) :=
-  isLThreeTwoPow_of_mulEquiv_aux1
+  R1511C.isLThreeTwoPow_of_equiv
     (QuotientGroup.congr (CFSG.pPrimeCore 3 ↥A) (CFSG.pPrimeCore 3 ↥B) f
       (CFSG.pPrimeCore_map_iso 3 f)) h
 
@@ -65,25 +60,6 @@ def normalizer_le_normalizer_of_characteristic_aux1 (T : Subgroup G) {g : G}
     simp [mul_assoc]
 
 omit [Finite G] in
-theorem normalizer_le_normalizer_of_characteristic {T Ti : Subgroup G} (hle : Ti ≤ T)
-    (hchar : (Ti.subgroupOf T).Characteristic) :
-    normalizer (T : Set G) ≤ normalizer (Ti : Set G) := by
-  have key : ∀ g ∈ normalizer (T : Set G), ∀ y ∈ Ti, g * y * g⁻¹ ∈ Ti := by
-    intro g hg y hy
-    have hmap := Subgroup.characteristic_iff_map_le.mp hchar
-      (normalizer_le_normalizer_of_characteristic_aux1 T hg)
-    have hmem := hmap (Subgroup.mem_map.mpr ⟨⟨y, hle hy⟩, Subgroup.mem_subgroupOf.mpr hy, rfl⟩)
-    exact Subgroup.mem_subgroupOf.mp hmem
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact key g hg y
-  · intro hy
-    have h := key g⁻¹ (inv_mem hg) (g * y * g⁻¹) hy
-    simpa [mul_assoc] using h
-
-omit [Finite G] in
 theorem isStronglyPEmbedded_subgroupOf_inf {M H : Subgroup G} {p : ℕ}
     (hM : CFSG.RankThree.PartOne.IsStronglyPEmbedded p M) (hHM : ¬ H ≤ M)
     (hp : p ∣ Nat.card ↥(H ⊓ M)) :
@@ -117,33 +93,6 @@ theorem isStronglyPEmbedded_subgroupOf_inf {M H : Subgroup G} {p : ℕ}
       rw [hcard1]
       exact hdvd
     exact h1.trans hcard2
-
-theorem normalizer_inf_le_of_sylow_aux1 {X : Type} [Group X] {q : ℕ} [Fact q.Prime]
-    (M : Subgroup X) (g : M) (T : Sylow q M) :
-    ((g • T : Sylow q M) : Subgroup M).map M.subtype =
-      ((T : Subgroup M).map M.subtype).map (MulAut.conj (g : X)).toMonoidHom := by
-  ext x
-  simp only [Sylow.coe_subgroup_smul, Subgroup.mem_map,
-    Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨g⁻¹ * y * g, ?_, ?_⟩
-    · refine ⟨g⁻¹ * y * g, ?_, rfl⟩
-      simpa [MulAut.smul_def, MulAut.conj_apply] using hy
-    · simp [MulAut.conj_apply, mul_assoc]
-  · rintro ⟨y, ⟨z, hz, rfl⟩, rfl⟩
-    refine ⟨g * z * g⁻¹, ?_, ?_⟩
-    · simpa [MulAut.smul_def, MulAut.conj_apply, mul_assoc] using hz
-    · simp [MulAut.conj_apply]
-
-theorem normalizer_inf_le_of_sylow_aux2 {X : Type} [Group X] [Finite X] {p : ℕ} [Fact p.Prime]
-    {K P P' : Subgroup X} (h : CFSG.ABGLocalTools.IsSylowOf p P K)
-    (h' : CFSG.ABGLocalTools.IsSylowOf p P' K) :
-    ∃ g ∈ K, P' = P.map (MulAut.conj g).toMonoidHom := by
-  obtain ⟨Q, rfl⟩ := h
-  obtain ⟨Q', rfl⟩ := h'
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K Q Q'
-  exact ⟨(g : X), g.2, by rw [← hg, normalizer_inf_le_of_sylow_aux1]⟩
 
 theorem normalizer_inf_le_of_sylow {M H T S : Subgroup G}
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) (hTH : T ≤ H)

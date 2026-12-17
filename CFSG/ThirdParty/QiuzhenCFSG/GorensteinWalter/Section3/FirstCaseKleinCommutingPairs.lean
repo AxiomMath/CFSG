@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseGlo
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseHhatInvolutionCount
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseKleinVUInvolution
 import Mathlib.Tactic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 namespace CFSG
 end CFSG
@@ -185,7 +186,7 @@ public theorem firstCase_klein_Hhat_outside_commuting_fiber_card_two
   let fInv : C → P := fun v => ⟨s * (v : G), by
     have hv2 : (v : G) * (v : G) = 1 := by
       simpa [pow_two] using congrArg Subtype.val
-        ((firstCase_klein_V_klein c hklein).mul_self ⟨v, v.2.1⟩)
+        ((twoCoreOf_isKleinFour_of_centralizerStructure c hklein).mul_self ⟨v, v.2.1⟩)
     refine ⟨?_, ?_⟩
     · refine ⟨?_, ?_⟩
       · intro h
@@ -255,7 +256,7 @@ public theorem firstCase_klein_Hhat_outside_commuting_fiber_card_two
       have hyI : IsInvolution (y : G) := by
         refine ⟨hy1, ?_⟩
         simpa [pow_two] using congrArg Subtype.val
-          ((firstCase_klein_V_klein c hklein).mul_self ⟨y.1, y.2.1⟩)
+          ((twoCoreOf_isKleinFour_of_centralizerStructure c hklein).mul_self ⟨y.1, y.2.1⟩)
       have yt : (⟨(y : G), hyI, y.2.1, y.2.2.symm⟩ : T) = t0 := ht0 _
       apply Subtype.ext
       simpa [tC] using congrArg Subtype.val yt
@@ -383,7 +384,7 @@ public theorem firstCase_klein_external_commuting_pair_card
   let T : Type u := {x : G // IsInvolution x ∧ x ∈ c.Hhat}
   let W : Type u := {x : G // IsInvolution x ∧ x ∈ V}
   have hW : Nat.card W = 3 := by
-    simpa [W, V] using firstCase_klein_V_involution_count c hklein
+    simpa [W, V] using firstCase_V_nontrivial_involutions_card c hklein
   have hT : Nat.card T = 3 + 6 * k := by simpa [T] using hHhatcount
   have hS : Nat.card S = 6 * k := by
     have hsub : Nat.card {x : T // (x : G) ∈ V} = Nat.card W := by

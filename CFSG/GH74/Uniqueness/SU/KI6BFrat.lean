@@ -1,6 +1,13 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.KI6BComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.LocalCores.Components
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -27,24 +34,8 @@ theorem two_le_pRank_of_order_four (F : KI6BFacts) (h : Cfg H T H₀) {t : H}
     (hcomm : y * x = x * y) (hx : x ∉ zpowers t) (hx2 : ∃ n : ℕ, x ^ (2 ^ n) = 1)
     (hint : ∀ g : H, g ∈ zpowers y → g ∈ zpowers x → g ∈ zpowers t) :
     2 ≤ Open.pRank 2 (zpowers y ⊔ zpowers x) :=
-  two_le_pRank_sup_zpowers (mul_self_eq_one_of_orderOf_two ht2) hy4
+  two_le_pRank_sup_zpowers (mul_self_eq_one_of_orderOf_eq_two ht2) hy4
     (sq_eq_t_of_orderOf_four F h htc ht2 hK hr hyK hy4) hcomm hx hx2 hint
-
-omit [Finite H] in
-theorem commute_of_commutator_eq_bot {A B : Subgroup H} (h : ⁅A, B⁆ = ⊥) :
-    ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := by
-  intro a ha b hb
-  have h1 : ⁅a, b⁆ ∈ ⁅A, B⁆ := Subgroup.commutator_mem_commutator ha hb
-  rw [h] at h1
-  have h2 : a * b * a⁻¹ * b⁻¹ = 1 := Subgroup.mem_bot.mp h1
-  calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-    _ = b * a := by rw [h2, one_mul]
-
-theorem components_commute {K K' : Subgroup H} (hK : IsComponent K) (hK' : IsComponent K')
-    (hne : K ≠ K') : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a := by
-  rcases distinct_components_commute hK hK' with h1 | h1
-  · exact absurd h1 hne
-  · exact commute_of_commutator_eq_bot h1
 
 theorem exists_component (h : Cfg H T H₀) : ∃ K : Subgroup H, IsComponent K := by
   by_contra hcon
@@ -60,8 +51,8 @@ omit [Finite H] in
 theorem not_mem_zpowers_of_orderOf_four {y t : H} (ht2 : orderOf t = 2) (hy4 : orderOf y = 4) :
     y ∉ zpowers t := by
   intro hmem
-  have ht2' : t * t = 1 := mul_self_eq_one_of_orderOf_two ht2
-  rcases LemmaYAux.eq_one_or_eq_of_mem_zpowers ht2' hmem with h1 | h1
+  have ht2' : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht2
+  rcases mem_zpowers_involution ht2' hmem with h1 | h1
   · rw [h1, orderOf_one] at hy4; omega
   · have : orderOf y ∣ 2 := by
       rw [h1]; exact orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact ht2')
@@ -84,7 +75,7 @@ theorem two_le_pRank_generalizedFitting (F : KI6BFacts) (h : Cfg H T H₀)
     by_contra hne
     obtain ⟨y', hy'K', hy'4⟩ := (component_data F h htc ht2 hK' (hr K' hK')).2.2.2
     have hcomm : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a :=
-      components_commute hK hK' (fun h' => hne h'.symm)
+      RankThree.GF2n.Stroth80.comm_of_ne_component hK hK' (fun h' => hne h'.symm)
     have hrank := two_le_pRank_of_order_four F h htc ht2 hK (hr K hK) hyK hy4
       (hcomm y hyK y' hy'K') (not_mem_zpowers_of_orderOf_four ht2 hy'4)
       (exists_two_pow_eq_one_of_orderOf_four hy'4)
@@ -129,16 +120,11 @@ theorem two_le_pRank_generalizedFitting (F : KI6BFacts) (h : Cfg H T H₀)
   obtain ⟨U, hU4, hU2, hUK⟩ := exists_four_group_inf_eq_bot K h.rank (hr K hK)
   exact F.noOuter H K hKnorm hK.1 hrk (h.isPGroup_center_component hK) hC U hU4 hU2 hUK
 
-omit [Finite H] in
-theorem generalizedFitting_normal : (generalizedFitting H).Normal := by
-  have := generalized_fitting_characteristic (G := H)
-  infer_instance
-
 theorem Cfg.generalizedFitting_sup_eq_top (F : KI6BFacts) (h : Cfg H T H₀)
     (hr : ∀ L : Subgroup H, IsComponent L → Open.pRank 2 L ≤ 1) {t : H} (htc : t ∈ center H)
     (ht2 : orderOf t = 2) : generalizedFitting H ⊔ H₀ = ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hFn : (generalizedFitting H).Normal := generalizedFitting_normal
+  have hFn : (generalizedFitting H).Normal := ComponentClassification.AS76b.generalizedFitting_normal
   let P : Sylow 2 ↥(generalizedFitting H) :=
     CFSG.BenderSuzuki.External.hallSylowSubgroupOfNormal T (generalizedFitting H)
   have hPle : ((P : Subgroup ↥(generalizedFitting H)).map (generalizedFitting H).subtype) ≤
@@ -147,7 +133,7 @@ theorem Cfg.generalizedFitting_sup_eq_top (F : KI6BFacts) (h : Cfg H T H₀)
     exact Subgroup.map_comap_le _ _
   have hrank : 2 ≤ Open.pRank 2
       ((P : Subgroup ↥(generalizedFitting H)).map (generalizedFitting H).subtype) := by
-    rw [sylow_image_two_rank_eq]
+    rw [ComponentClassification.InvolutionGeneratedSubgroup.sylow_rank_eq]
     exact two_le_pRank_generalizedFitting F h hr htc ht2
   have hN := two_generated_core_subgroup_normalizer_le T H₀ h.sylow_le h.gamma _
     (hPle.trans h.sylow_le) hrank
@@ -168,14 +154,9 @@ theorem Cfg.generalizedFitting_le_normalizer (h : Cfg H T H₀) {K : Subgroup H}
   exact (h.pCore_comm_layer hq (component_le_layer hK hx)).symm
 
 omit [Finite H] in
-theorem Cfg.pCore_le_T (T : Sylow 2 H) : pCore 2 H ≤ (T : Subgroup H) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.Glauberman.pCore_le_sylow T
-
-omit [Finite H] in
 theorem Cfg.exists_mul_eq (hFH : generalizedFitting H ⊔ H₀ = ⊤) (g : H) :
     ∃ h₀ ∈ H₀, ∃ f ∈ generalizedFitting H, g = h₀ * f := by
-  have hFn : (generalizedFitting H).Normal := generalizedFitting_normal
+  have hFn : (generalizedFitting H).Normal := ComponentClassification.AS76b.generalizedFitting_normal
   have hg : g ∈ H₀ ⊔ generalizedFitting H := by rw [sup_comm, hFH]; trivial
   rw [← SetLike.mem_coe, Subgroup.mul_normal] at hg
   obtain ⟨h₀, hh₀, f, hf, hgf⟩ := Set.mem_mul.mp hg
@@ -190,7 +171,7 @@ theorem Cfg.exists_component_not_le (F : KI6BFacts) (h : Cfg H T H₀)
   have hlayer : layer H ≤ H₀ := sSup_le fun L hL => hcon L hL
   have hfit : fittingSubgroup H ≤ H₀ := by
     rw [Fitting_eq_pcore H 2 h.odd]
-    exact (Cfg.pCore_le_T T).trans h.sylow_le
+    exact (Lemma37.QuasisimpleCore.BaseConfig.twoCore_le_sylow T).trans h.sylow_le
   apply h.ne
   rw [eq_top_iff, ← h.generalizedFitting_sup_eq_top F hr htc ht2]
   exact sup_le (sup_le hfit hlayer) le_rfl

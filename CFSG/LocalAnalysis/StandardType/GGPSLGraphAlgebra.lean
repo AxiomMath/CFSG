@@ -128,7 +128,7 @@ private lemma pslBPF_star_B_mem {n : ℕ} {K : Type} [Field K]
     exact s.2
   exact Subalgebra.smul_mem _ hmem (c : K)
 
-private lemma pslBPF_pslAlg_comm {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
+public lemma pslBPF_pslAlg_comm {n : ℕ} {K : Type} [Field K] (B : GL (Fin n) K) :
     ∀ a ∈ pslAlg B, ∀ b ∈ pslAlg B, a * b = b * a := by
   have hcommS : (Units.val '' ({B} : Set (GL (Fin n) K)) :
       Set (Matrix (Fin n) (Fin n) K)).Pairwise Commute := by

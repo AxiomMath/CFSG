@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.SmithC27RTypeDefs
 public import CFSG.Quasithin.Background.SmithC27RTypeU33
 public import CFSG.Quasithin.Background.SmithC27RLieG2
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -78,7 +79,7 @@ theorem center_eq_bot_of_centralizer_le {Γ : Type} [Group Γ] {X N : Subgroup �
 theorem nonempty_quasithinG2_mulEquiv_adjointGroup_two
     {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2) :
     Nonempty (↥(quasithinG2 F) ≃* ↥(adjointGroup .G2 F)) := by
-  have : CharP F 2 := FFC.charP_two_of_card_pow (n := 1) (by rw [hF, pow_one])
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hF, pow_one])
   have : Finite (ModGL .G2 F) := finite_modGL
   obtain ⟨ψ, -, hψ⟩ := B42G2Id.exists_surjective_adjointGroup_hom_cayleyGroup (F := F)
   have hA : Nat.card ↥(adjointGroup .G2 F) = 12096 := by
@@ -86,7 +87,7 @@ theorem nonempty_quasithinG2_mulEquiv_adjointGroup_two
     rfl
   have hC : Nat.card ↥(Explicit.cayleyGroup F) = 12096 := by
     rw [← Bridge.Alt57Model.quasithinG2_eq_cayleyGroup,
-      card_quasithinG2' (n := 1) (by rw [hF, pow_one]), hF]
+      card_quasithinG2_1527d (n := 1) (by rw [hF, pow_one]), hF]
     norm_num
   have hbij := hψ.bijective_of_nat_card_le (by rw [hA, hC])
   exact ⟨(MulEquiv.subgroupCongr Bridge.Alt57Model.quasithinG2_eq_cayleyGroup).trans
@@ -118,11 +119,11 @@ theorem g2StarData_of
             (g : quasithinZorn F ≃ₗ[F] quasithinZorn F) ∈ ⁅quasithinG2 F, quasithinG2 F⁆) :
     jPStar hV R K = autI hV (K ⊔ R) ∧ G2StarData R K V := by
   obtain ⟨F, _, _, hF, π, hπ, hmem⟩ := hG
-  have : CharP F 2 := FFC.charP_two_of_card_pow (n := 1) (by rw [hF, pow_one])
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by rw [hF, pow_one])
   let e : ↥(quasithinG2 F) ≃* ↥(jPStar hV R K) :=
     FFC.equivOfRealizes (FFC.zornQ_faithful (quasithinG2 F) le_rfl) hπ
   have hJ : Nat.card ↥(jPStar hV R K) = 12096 := by
-    rw [← Nat.card_congr e.toEquiv, card_quasithinG2' (n := 1) (by rw [hF, pow_one]), hF]
+    rw [← Nat.card_congr e.toEquiv, card_quasithinG2_1527d (n := 1) (by rw [hF, pow_one]), hF]
     norm_num
   have hKJ := autI_le_jPStar hV hKT
   have hle : ⁅quasithinG2 F, quasithinG2 F⁆ ≤ quasithinG2 F := by
@@ -159,7 +160,7 @@ theorem g2StarData_of
   have hidx : ((autOn K V).subgroupOf (autOn (K ⊔ R) V)).index = 2 := by
     have h1 := Subgroup.card_mul_index ((autOn K V).subgroupOf (autOn (K ⊔ R) V))
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKX).toEquiv, hXc,
-      SBc11.card_of_isPSU_three_three hpsu] at h1
+      Vol2.Ch11.SecA.card_of_isPSU_three hpsu] at h1
     omega
   have hg2 : IsG2Two ↥(autOn (K ⊔ R) V) :=
     ⟨hXc, center_eq_bot_of_centralizer_le hKX hs.centralizer_le hZK, _,

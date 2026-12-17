@@ -47,7 +47,7 @@ theorem exists_commute_DalphaStar
           obtain ⟨r, hr⟩ := h
           rw [pow_succ] at hr
           omega
-    exact (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one (hD.mul_self_eq_one ha)
+    exact (commute_iff_sq_eq_one (hD.mul_self_eq_one ha)
       (hD.mul_self_eq_one hb)).mpr (orderOf_dvd_iff_pow_eq_one.mp h2)
   have h3 : ∀ w ∈ AalphaStar D hC.alpha, orderOf (hC.d * w) = 3 := by
     intro w hw

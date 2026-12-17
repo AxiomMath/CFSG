@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCProj
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOCore
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -22,15 +24,6 @@ variable {A : Type*} [Ring A] {c : A}
 
 abbrev blkL (c B : A) : A := B * (1 - c) + c
 
-theorem one_sub_mul_self (hc : c * c = c) : (1 - c) * c = 0 := by
-  rw [sub_mul, one_mul, hc, sub_self]
-
-theorem mul_one_sub_self (hc : c * c = c) : c * (1 - c) = 0 := by
-  rw [mul_sub, mul_one, hc, sub_self]
-
-theorem one_sub_mul_one_sub (hc : c * c = c) : (1 - c) * (1 - c) = 1 - c := by
-  rw [mul_sub, mul_one, one_sub_mul_self hc, sub_zero]
-
 theorem comm_one_sub {B : A} (hB : B * c = c * B) : B * (1 - c) = (1 - c) * B := by
   rw [mul_sub, sub_mul, mul_one, one_mul, hB]
 
@@ -38,9 +31,9 @@ theorem idem_rules (hc : c * c = c) :
     (∀ X : A, (1 - c) * ((1 - c) * X) = (1 - c) * X) ∧ (∀ X : A, (1 - c) * (c * X) = 0) ∧
       (∀ X : A, c * ((1 - c) * X) = 0) ∧ (∀ X : A, c * (c * X) = c * X) := by
   refine ⟨fun X => ?_, fun X => ?_, fun X => ?_, fun X => ?_⟩
-  · rw [← mul_assoc, one_sub_mul_one_sub hc]
-  · rw [← mul_assoc, one_sub_mul_self hc, zero_mul]
-  · rw [← mul_assoc, mul_one_sub_self hc, zero_mul]
+  · rw [← mul_assoc, one_sub_idempotent hc]
+  · rw [← mul_assoc, kaU4S3_idem_qp hc, zero_mul]
+  · rw [← mul_assoc, kaU4S3_idem_pq hc, zero_mul]
   · rw [← mul_assoc, hc]
 
 theorem comm_rules {B : A} (hB : B * c = c * B) :
@@ -55,7 +48,7 @@ theorem blkL_mul (hc : c * c = c) {B B' : A} (hB' : B' * c = c * B') :
   obtain ⟨r1, r2, r3, r4⟩ := idem_rules hc
   obtain ⟨s1, s2, s3, s4⟩ := comm_rules hB'
   simp only [blkL, add_mul, mul_add, mul_assoc, s1, s2, 
-    one_sub_mul_one_sub hc, one_sub_mul_self hc, mul_one_sub_self hc, hc, mul_zero, add_zero,
+    one_sub_idempotent hc, kaU4S3_idem_qp hc, kaU4S3_idem_pq hc, hc, mul_zero, add_zero,
     zero_add]
 
 theorem blkL_one : blkL c (1 : A) = 1 := by simp [blkL]
@@ -65,7 +58,7 @@ theorem blkL_mul_blkL_one_sub (hc : c * c = c) {B : A} (hB : B * c = c * B) :
   obtain ⟨r1, r2, r3, r4⟩ := idem_rules hc
   obtain ⟨s1, s2, s3, s4⟩ := comm_rules hB
   simp only [blkL, sub_sub_cancel, add_mul, mul_add, mul_assoc, s1, s2, 
-    one_sub_mul_one_sub hc, one_sub_mul_self hc, mul_one_sub_self hc, hc, mul_zero, add_zero,
+    one_sub_idempotent hc, kaU4S3_idem_qp hc, kaU4S3_idem_pq hc, hc, mul_zero, add_zero,
     zero_add]
   rw [← mul_add, add_sub_cancel, mul_one]
 
@@ -75,7 +68,7 @@ theorem blkL_comm (hc : c * c = c) {B B' : A} (hB : B * c = c * B) (hB' : B' * c
   obtain ⟨s1, s2, s3, s4⟩ := comm_rules hB
   obtain ⟨t1, t2, t3, t4⟩ := comm_rules hB'
   simp only [blkL, sub_sub_cancel, add_mul, mul_add, mul_assoc, s1, s2, 
-    t1, t2, one_sub_mul_one_sub hc, one_sub_mul_self hc, mul_one_sub_self hc, hc,
+    t1, t2, one_sub_idempotent hc, kaU4S3_idem_qp hc, kaU4S3_idem_pq hc, hc,
     mul_zero, add_zero, zero_add]
   abel
 
@@ -89,19 +82,13 @@ theorem blkL_iso (hc : c * c = c) {D B BT : A} (hDc : D * c = c * D) (hBc : B * 
   have hBR' : ∀ X, BT * (D * (B * X)) = D * X := fun X => by
     rw [← mul_assoc, ← mul_assoc, hBR]
   simp only [blkL, add_mul, mul_add, mul_assoc, s1, s2, t3, 
-    u3, u4, one_sub_mul_one_sub hc, one_sub_mul_self hc, mul_one_sub_self hc, hc,
+    u3, u4, one_sub_idempotent hc, kaU4S3_idem_qp hc, kaU4S3_idem_pq hc, hc,
     mul_zero, add_zero, zero_add, hBR']
   rw [← mul_add, sub_add_cancel, mul_one]
 
 end RingBlock
 
 variable {K : Type} [Field K] {d : ℕ}
-
-theorem compInd_mul_self (J : Finset (Fin d)) : compInd K J * compInd K J = compInd K J := by
-  rw [compInd, diagonal_mul_diagonal]
-  congr 1
-  ext i
-  split_ifs <;> simp
 
 theorem compInd_compl (J : Finset (Fin d)) : compInd K Jᶜ = 1 - compInd K J := by
   ext i j
@@ -111,9 +98,6 @@ theorem compInd_compl (J : Finset (Fin d)) : compInd K Jᶜ = 1 - compInd K J :=
   · subst hij; simp [hi]
   · simp [hij]
   · simp [hij]
-
-theorem compInd_transpose (J : Finset (Fin d)) : (compInd K J)ᵀ = compInd K J := by
-  rw [compInd, diagonal_transpose]
 
 theorem inv_mul_comm_of_mul_comm {B : GL (Fin d) K} {c : Matrix (Fin d) (Fin d) K}
     (hB : (B : Matrix (Fin d) (Fin d) K) * c = c * B) :
@@ -149,10 +133,10 @@ theorem coe_blkLGL {c : Matrix (Fin d) (Fin d) K} (hc : c * c = c) (B : GL (Fin 
 theorem blkLGL_mem_oIsoBlock {w : Fin d → K} (hw : ∀ i, w i ≠ 0) (J : Finset (Fin d))
     {B : GL (Fin d) K} (hBI : B ∈ CatalogueBGraphForm.isometryGroup d K (diagGL hw))
     (hB : (B : Matrix (Fin d) (Fin d) K) * compInd K J = compInd K J * B) :
-    blkLGL (compInd_mul_self J) B hB ∈ oIsoBlock K hw J := by
+    blkLGL (GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_mul_self J) B hB ∈ oIsoBlock K hw J := by
   set c := compInd K J with hcdef
-  have hc : c * c = c := compInd_mul_self J
-  have hcT : cᵀ = c := compInd_transpose J
+  have hc : c * c = c := GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_mul_self J
+  have hcT : cᵀ = c := GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_transpose J
   rw [CatalogueBGraphForm.mem_isometryGroup, coe_diagGL] at hBI
   refine ⟨?_, ?_, ?_⟩
   · rw [CatalogueBGraphForm.mem_isometryGroup, coe_diagGL, coe_blkLGL]
@@ -170,9 +154,9 @@ theorem blkLGL_mem_oIsoBlock {w : Fin d → K} (hw : ∀ i, w i ≠ 0) (J : Fins
     rw [hT]
     exact blkL_iso hc hDc hB hBT hBI
   · change c * blkL c (B : Matrix (Fin d) (Fin d) K) = c
-    rw [blkL, mul_add, ← mul_assoc, ← hB, mul_assoc, mul_one_sub_self hc, mul_zero, zero_add, hc]
+    rw [blkL, mul_add, ← mul_assoc, ← hB, mul_assoc, kaU4S3_idem_pq hc, mul_zero, zero_add, hc]
   · change blkL c (B : Matrix (Fin d) (Fin d) K) * c = c
-    rw [blkL, add_mul, mul_assoc, one_sub_mul_self hc, mul_zero, zero_add, hc]
+    rw [blkL, add_mul, mul_assoc, kaU4S3_idem_qp hc, mul_zero, zero_add, hc]
 
 theorem exists_block_mul_of_commute (hK : ringChar K ≠ 2) {w : Fin d → K} (hw : ∀ i, w i ≠ 0)
     (J : Finset (Fin d)) {B : GL (Fin d) K}
@@ -189,11 +173,11 @@ theorem exists_block_mul_of_commute (hK : ringChar K ≠ 2) {w : Fin d → K} (h
     ((commute_signMat_iff h2 J _).1 hBm).symm
   have hc' : (B : Matrix (Fin d) (Fin d) K) * compInd K Jᶜ = compInd K Jᶜ * B := by
     rw [compInd_compl, mul_sub, sub_mul, mul_one, one_mul, hc]
-  refine ⟨blkLGL (compInd_mul_self J) B hc, blkLGL_mem_oIsoBlock hw J hBI hc,
-    blkLGL (compInd_mul_self Jᶜ) B hc', blkLGL_mem_oIsoBlock hw Jᶜ hBI hc', ?_⟩
+  refine ⟨blkLGL (GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_mul_self J) B hc, blkLGL_mem_oIsoBlock hw J hBI hc,
+    blkLGL (GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_mul_self Jᶜ) B hc', blkLGL_mem_oIsoBlock hw Jᶜ hBI hc', ?_⟩
   apply Units.ext
   rw [Units.val_mul, coe_blkLGL, coe_blkLGL, compInd_compl]
-  exact (blkL_mul_blkL_one_sub (compInd_mul_self J) hc).symm
+  exact (blkL_mul_blkL_one_sub (GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_mul_self J) hc).symm
 
 theorem commute_of_mem_oIsoBlock {w : Fin d → K} (hw : ∀ i, w i ≠ 0) {J : Finset (Fin d)}
     {g h : GL (Fin d) K} (hg : g ∈ oIsoBlock K hw J) (hh : h ∈ oIsoBlock K hw Jᶜ) :
@@ -201,7 +185,7 @@ theorem commute_of_mem_oIsoBlock {w : Fin d → K} (hw : ∀ i, w i ≠ 0) {J : 
   obtain ⟨-, hg1, hg2⟩ := hg
   obtain ⟨-, hh1, hh2⟩ := hh
   set c := compInd K J with hcdef
-  have hc : c * c = c := compInd_mul_self J
+  have hc : c * c = c := GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_mul_self J
   rw [compInd_compl] at hh1 hh2
   have hG : (g : Matrix (Fin d) (Fin d) K) = blkL c g := by
     rw [blkL, mul_sub, mul_one, hg2, sub_add_cancel]
@@ -224,23 +208,6 @@ theorem commute_of_mem_oIsoBlock {w : Fin d → K} (hw : ∀ i, w i ≠ 0) {J : 
   apply Units.ext
   rw [Units.val_mul, Units.val_mul, hG, hH]
   exact blkL_comm hc hGc hHc
-
-theorem commutatorElement_mul_mul {G : Type*} [Group G] {M N : Subgroup G}
-    (hMN : ∀ m ∈ M, ∀ n ∈ N, m * n = n * m) {a a' b b' : G} (ha : a ∈ M) (ha' : a' ∈ M)
-    (hb : b ∈ N) (hb' : b' ∈ N) : ⁅a * b, a' * b'⁆ = ⁅a, a'⁆ * ⁅b, b'⁆ := by
-  set φ := MonoidHom.noncommCoprod M.subtype N.subtype
-    (fun m n => (hMN m m.2 n n.2 : Commute (m : G) n)) with hφ
-  have h1 : φ ⁅((⟨a, ha⟩ : M), (⟨b, hb⟩ : N)), ((⟨a', ha'⟩ : M), (⟨b', hb'⟩ : N))⁆ =
-      ⁅a * b, a' * b'⁆ := by
-    rw [map_commutatorElement]
-    rfl
-  have h2 : ⁅((⟨a, ha⟩ : M), (⟨b, hb⟩ : N)), ((⟨a', ha'⟩ : M), (⟨b', hb'⟩ : N))⁆ =
-      (⁅(⟨a, ha⟩ : M), ⟨a', ha'⟩⁆, ⁅(⟨b, hb⟩ : N), ⟨b', hb'⟩⁆) := by
-    refine Prod.ext ?_ ?_
-    · exact map_commutatorElement (MonoidHom.fst M N) _ _
-    · exact map_commutatorElement (MonoidHom.snd M N) _ _
-  rw [← h1, h2]
-  rfl
 
 variable {w : Fin d → K} (hw : ∀ i, w i ≠ 0)
 
@@ -286,9 +253,9 @@ theorem commutator_centralizer_sign_le (hK : ringChar K ≠ 2) (J : Finset (Fin 
   have hcomm : ∀ m ∈ oIsoBlock K hw J, ∀ n ∈ oIsoBlock K hw Jᶜ, m * n = n * m :=
     fun m hm n hn => commute_of_mem_oIsoBlock hw hm hn
   change ⁅(B : GL (Fin d) K), (B' : GL (Fin d) K)⁆ ∈ _
-  rw [hBe, hBe', commutatorElement_mul_mul hcomm hB₁ hB₁' hB₂ hB₂']
-  exact mul_mem (mem_sup_left (commutator_mem_commutator hB₁ hB₁'))
-    (mem_sup_right (commutator_mem_commutator hB₂ hB₂'))
+  rw [hBe, hBe', commutatorElement_mul_ch615 hcomm hB₁ hB₁' hB₂ hB₂']
+  exact mul_mem (Subgroup.mem_sup_left (commutator_mem_commutator hB₁ hB₁'))
+    (Subgroup.mem_sup_right (commutator_mem_commutator hB₂ hB₂'))
 
 theorem le_blockP_sup_of_perfect (hK : ringChar K ≠ 2) (J : Finset (Fin d))
     (hJ : signGL K J ∈ matrixDerived (oQ (diagGL hw)))

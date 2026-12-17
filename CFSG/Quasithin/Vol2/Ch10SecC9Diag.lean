@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC9Irr
 public import CFSG.Quasithin.Vol2.Ch10SecC9S4b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,17 +12,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecC
 open CFSG.Open CFSG.Quasithin.H13 CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] {L W W' Y V : Subgroup G}
-
-theorem exists_mul_of_mem_sup (hc : ∀ a ∈ W, ∀ b ∈ W', a * b = b * a) {y : G}
-    (hy : y ∈ W ⊔ W') : ∃ w ∈ W, ∃ w' ∈ W', w * w' = y := by
-  have hC : W' ≤ Subgroup.centralizer (W : Set G) := fun b hb =>
-    Subgroup.mem_centralizer_iff.mpr fun a ha => hc a ha b hb
-  have hN : W' ≤ Subgroup.normalizer (W : Set G) :=
-    hC.trans (Subgroup.centralizer_le_normalizer _)
-  have hy' : y ∈ (↑(W ⊔ W') : Set G) := hy
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hN] at hy'
-  obtain ⟨w, hw, w', hw', h⟩ := hy'
-  exact ⟨w, hw, w', hw', h⟩
 
 theorem eq_of_mul_mem (hYW' : Y ⊓ W' = ⊥) {w a b : G} (ha : a ∈ W') (hb : b ∈ W')
     (h1 : w * a ∈ Y) (h2 : w * b ∈ Y) : a = b := by
@@ -135,7 +126,7 @@ theorem exists_mul_mem_of_irrG (hc : ∀ a ∈ W, ∀ b ∈ W', a * b = b * a) (
     rwa [inv_inv, show x⁻¹ * (x * w * x⁻¹) * x = w by group] at this
   have hP : P ≠ ⊥ := by
     obtain ⟨⟨y, hy⟩, hy1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hY
-    obtain ⟨w, hw, w', hw', rfl⟩ := exists_mul_of_mem_sup hc (hYs hy)
+    obtain ⟨w, hw, w', hw', rfl⟩ := exists_mul_of_mem_sup' hc (hYs hy)
     intro hPb
     have hwP : w ∈ P := ⟨hw, w', hw', hy⟩
     rw [hPb, Subgroup.mem_bot] at hwP
@@ -199,7 +190,7 @@ theorem mem_normalizer_of_noDiag [Finite G] {r : G} (hinf : W ⊓ W' = ⊥) (hir
     calc x = r * (r⁻¹ * x * r) * r⁻¹ := by group
       _ = 1 := by rw [h2]; group
   rcases hirr'.2 (D ⊓ W') inf_le_right
-      (fun l hl => mem_normalizer_inf' (hLD hl) (hLW' hl)) with h | h
+      (fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLD hl) (hLW' hl)) with h | h
   · have := hnd D hDs hLD hDW h
     exact absurd (by
       have h0 : D = ⊥ := this

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.KG14726LTools
 public import CFSG.Quasithin.H13.KG14726C27C
 public import CFSG.Quasithin.H13.KG14726L115
 public import CFSG.Quasithin.Vol2.F134Orders
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Theory.AutAlternating_2
 
 public noncomputable section
 
@@ -198,7 +199,7 @@ theorem isPGroup_center_of_quotient {L : Type*} [Group L] [Finite L] (hqs : CFSG
       MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   have hle : CFSG.pCore 2 L ≤ center L := by
     rw [← hker]
-    exact ker_le_center_of_surjective hqs _ (surjective_comp_mk' e)
+    exact GH74.GLS.TwoThin.ker_le_center_of_surjective hqs _ (surjective_comp_mk' e)
   have hcard : Nat.card (center L) = Nat.card (CFSG.pCore 2 L) := by
     have h1 := (center L).card_mul_index
     have h2 := (CFSG.pCore 2 L).card_mul_index
@@ -284,11 +285,11 @@ theorem kg14726L115C_of (hspor : KG14726L115Spor) (hL2 : KG115L2Input) (hL3 : KG
     · exact false_of_quotient_center hqs hZp hinner
         (kg115Excluded_of_mulEquiv e₁ (hG2 2 _ (by norm_num) h)) hA hBA hBi hB hF1 hF2 hF2p
   ·
-    exact hord 1440 (by rw [card_mulAut_congr φ]; exact card_mulAut_alternatingGroup_six_dvd)
+    exact hord 1440 (by rw [card_mulAut_congr φ]; exact LocalAnalysis.RankThreeUC.AGL81C.NineSixKFact.card_mulAut_alt_six_dvd)
       (by decide)
   ·
     exact hord (7 : ℕ).factorial (by rw [card_mulAut_congr φ,
-      card_mulAut_alternatingGroup (by norm_num) (by norm_num)]) (by decide)
+      LocalAnalysis.GLTheoremB.MovingAround.Input236gt.card_mulAut_alt (by norm_num) (by norm_num)]) (by decide)
   ·
     rcases hm with h | ⟨p, hp, h⟩
     · have : IsSimpleGroup ↥L := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 3 1 h).2

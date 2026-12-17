@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Main
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4EndGLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -25,7 +26,7 @@ theorem thm4Case1_of_normalIn_chain {Q A B : Subgroup G} (htight : TightlyEmbedd
       ((odd_card_oddCoreIn _).of_dvd_nat (card_dvd_of_le inf_le_right))) ?_
     · exact (le_inf le_normalizer (le_top.trans
         (normalIn_le_normalizer (oddCoreIn_normalIn ⊤)))).trans
-        (inf_normalizer_le_normalizer_inf _ _)
+        (normalizer_inf_le_normalizer_inf _ _)
     · exact le_inf (oddCoreIn_le K) (((oddCoreIn_le_of_normalIn hKA).trans
         (oddCoreIn_le_of_normalIn hAB)).trans (oddCoreIn_le_of_normalIn hBtop))
   have hKsub' : (K.subgroupOf (⊤ : Subgroup G)).IsSubnormal := by
@@ -169,7 +170,7 @@ theorem false_of_index_eq_two
       refine (normal_subgroupOf_iff_le_normalizer hML).mpr ?_
       refine bar_le_normalizer ?_ (inf_le_left.trans hKN')
       intro k hk
-      exact inf_normalizer_le_normalizer_inf _ _ (mem_inf.mpr ⟨le_normalizer hk,
+      exact normalizer_inf_le_normalizer_inf _ _ (mem_inf.mpr ⟨le_normalizer hk,
         by rw [normalizer_eq_top_iff.mpr hN]; exact mem_top k⟩)
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (M.subgroupOf L) with hbot | htop
     · exfalso

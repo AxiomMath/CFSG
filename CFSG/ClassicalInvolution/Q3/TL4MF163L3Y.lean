@@ -33,19 +33,6 @@ theorem conjAut_inv_proj_blkP (Q : GL (Fin 3) K) (A : GL (Fin 2) K) :
   congr 1
   group
 
-theorem conjAut_toGL (g : SL(3, K)) :
-    conjAut 3 K (SpecialLinearGroup.toGL g) = MulAut.conj (proj 3 K g) := by
-  ext x
-  obtain ⟨y, rfl⟩ := proj_surjective 3 K x
-  rw [conjAut_proj, MulAut.conj_apply, ← map_mul, ← map_inv, ← map_mul]
-  congr 1
-  apply Subtype.ext
-  rw [coe_slConjugation]
-  show (g : Matrix (Fin 3) (Fin 3) K) * (y : Matrix (Fin 3) (Fin 3) K) *
-      ((g⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) =
-    ((g * y * g⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K)
-  rfl
-
 theorem commutator_conj {P : Type} [Group P] (x : P) (φ : MulAut P) :
     ⁅MulAut.conj x, φ⁆ = MulAut.conj (x * (φ x)⁻¹) := by
   have h : φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcFrame
 public import CFSG.LocalAnalysis.StandardType.GGTwE6CorootCoreFrame
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,13 +14,6 @@ open CFSG CFSG.Assembly CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.LieType.AlgebraicGroups CFSG.HardMathSupport.Timmesfeld.LangTorus
   CFSG.StandardType.TwE6CorootCore CFSG.StandardType.TableBExcTwo
   CFSG.StandardType.TableBExcTwoFusion CFSG.RankThree.Chevalley CFSG.RankThree.PartOne.KE
-
-private lemma ggKGE6b_HSL_mul {F : Type} [Field F] (s t : Fˣ) :
-    HSL (s * t) = HSL s * HSL t := by
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_HSL, coe_HSL, coe_HSL]
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Units.val_mul, mul_inv_rev, mul_comm]
 
 private lemma ggKGE6b_units_map_fr_eq_inv
     {K L : Type} [Field L]
@@ -98,15 +92,6 @@ private lemma ggKGE6b_torusRootChar_list_prod
       torusRootChar_mul (torusGroup_le_diagonalGroup hx) (torusGroup_le_diagonalGroup hxs),
       ih (fun y hy => hl y (by simp [hy])) α]
 
-private lemma ggKGE6b_conj_list_prod {G : Type*} [Group G] (z : G) (l : List G) :
-    z⁻¹ * l.prod * z = (l.map fun x => z⁻¹ * x * z).prod := by
-  induction l with
-  | nil => simp
-  | cons x xs ih =>
-    rw [List.prod_cons, List.map_cons, List.prod_cons,
-      show z⁻¹ * (x * xs.prod) * z = (z⁻¹ * x * z) * (z⁻¹ * xs.prod * z) by group]
-    rw [ih]
-
 theorem exists_sylow_conj_le_torus
     {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (Fr : AlgebraicClosure K →+* AlgebraicClosure K) (hFr : ∀ c, Fr c = c ^ Nat.card K)
@@ -170,7 +155,7 @@ theorem exists_sylow_conj_le_torus
   have hB_mul : ∀ s t : V, B (s * t) = B s * B t := by
     intro s t
     apply hmap_inj
-    rw [map_mul, hBspec, hBspec, hBspec, Subgroup.coe_mul, ggKGE6b_HSL_mul]
+    rw [map_mul, hBspec, hBspec, hBspec, Subgroup.coe_mul, TypeA.hsl_mul]
     group
   let Bhom : V →* SL2 K :=
     { toFun := B, map_one' := hB_one, map_mul' := hB_mul }
@@ -187,7 +172,7 @@ theorem exists_sylow_conj_le_torus
           funext i
           rw [Pi.mul_apply, hB_mul, map_mul]
         rw [hfun]
-        exact list_prod_ofFn_mul_of_ne _ _
+        exact ofFn_prod_mul_eq _ _
           (fun i j hij => commute_rho corootFrame hij _ _) }
   let gAdj : adjointGroup .E6 L := frameProd L corootFrame g₀
   let nFAdj : adjointGroup .E6 L := frameProd L corootFrame (nSL (1 : Lˣ))
@@ -255,13 +240,13 @@ theorem exists_sylow_conj_le_torus
       (corootFrame.isRoot i)).2.1 (t i : Lˣ)
   have hΦg : Units.map (entrywiseHom Fr) gM = gM * nFM := by
     dsimp only [gM, nFM, gAdj, nFAdj]
-    rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self, ← coe_adjointMap,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, ← coe_adjointMap,
       adjointMap_frameProd, hg₀, frameProd_mul, Subgroup.coe_mul]
   have hΦx : ∀ x : adjointGroup .E6 K,
       Units.map (entrywiseHom Fr) (baseChangeGL (algebraMap K L) (x : ModGL .E6 K)) =
       baseChangeGL (algebraMap K L) (x : ModGL .E6 K) := by
     intro x
-    rw [CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL]
     have hcomp : Fr.comp (algebraMap K L) = algebraMap K L := by
       ext c

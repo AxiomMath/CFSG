@@ -1,7 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RWDel
-public import Certificates.Certificate27823
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Co2Chain.W16Surj27823Facts
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RWSurjCheck
+import CFSG.Shared.Mathlib.Order.SuccPred.Nat_2
 
 public section
 
@@ -24,7 +27,7 @@ open scoped Pointwise
 
 theorem surj_top : omegaClosed = true ∧ g0Check = true ∧ rootsArr.size = 10 ∧
     (List.range 10).all rootCheck = true := by
-  have h := Certificates.certificate27823
+  have h := CertificateChecks.KernelCo2Chain.W16.check
   unfold surjCheck at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc] at h
   obtain ⟨ho, hg, hr, -, -, hL⟩ := h
@@ -101,14 +104,10 @@ theorem G0_le_Stab0 : G0 ≤ Stab0 := by
   rw [hx]
   exact g0Perm_fix hk
 
-theorem rep_sgs {gi : ℕ} (hgi : gi < 36) : Rep 128 sgsArr[gi]! (permOfArr 128 sgsArr[gi]!) := by
-  have hs : sgsArr.size = 36 := by decide
-  exact (rep_permOfArr ((chainCheckFacts chain_check).strong_inv gi (hgi.trans_eq hs.symm))).1
-
 theorem omega_gen_smul {gi : ℕ} (hgi : gi < 36) {j : ℕ} (hj : j < 216) :
     ∃ j' < 216, permOfArr 128 sgsArr[gi]! • omegaFin j = omegaFin j' := by
   obtain ⟨j', hj', h⟩ := omega_facts.2.2 gi hgi j hj
-  exact ⟨j', hj', (smul_finOf_iff (rep_sgs hgi) (omega_lt hj) (omega_lt hj')
+  exact ⟨j', hj', (smul_finOf_iff (CFSG.EvenSporadicStandard.Fin76b.W16.rep_gen hgi) (omega_lt hj) (omega_lt hj')
     ((omega_sz hj).trans (omega_sz hj').symm)).2 h⟩
 
 theorem omega_closure_stable {h : Equiv.Perm (Fin 128)}
@@ -187,16 +186,6 @@ theorem tree_cover {r : ℕ} (hT : treeOK r = true) :
     List.mem_range, and_assoc] at hT
   exact hT.2.2.2
 
-theorem push_getElem!_lt {xs : Array (Array ℕ)} {x : Array ℕ} {c : ℕ} (hc : c < xs.size) :
-    (xs.push x)[c]! = xs[c]! := by
-  rw [getElem!_pos (xs.push x) c (by show c < (xs.push x).size; rw [Array.size_push]; omega),
-    getElem!_pos xs c hc, Array.getElem_push_lt hc]
-
-theorem push_getElem!_size {xs : Array (Array ℕ)} {x : Array ℕ} {c : ℕ} (hc : c = xs.size) :
-    (xs.push x)[c]! = x := by
-  subst hc
-  simp
-
 theorem gen_elt {r : ℕ} (hr : r < 10) (S : Subgroup ↥Pg) (hS0 : G0 ≤ S) (hSg : gamRep r hr ∈ S)
     {c : ℕ} (hc : c < 4) :
     ∃ γ ∈ S, Rep 128 (g0Gens.push gamReps[r]!)[c]! (γ : Equiv.Perm (Fin 128)) := by
@@ -204,11 +193,11 @@ theorem gen_elt {r : ℕ} (hr : r < 10) (S : Subgroup ↥Pg) (hS0 : G0 ≤ S) (h
   · have hgG : (⟨g0Perm c, g0Perm_mem hc3⟩ : ↥Pg) ∈ G0 := g0Perm_mem_G0 hc3
     have hcl : c < g0Gens.size := by rw [g0_size]; exact hc3
     refine ⟨⟨g0Perm c, g0Perm_mem hc3⟩, hS0 hgG, ?_⟩
-    rw [push_getElem!_lt hcl]
+    rw [KC.SuzOut.push_get_lt hcl]
     exact rep_g0 hc3
   · obtain rfl : c = 3 := by omega
     refine ⟨gamRep r hr, hSg, ?_⟩
-    rw [push_getElem!_size g0_size.symm]
+    rw [KC.SuzOut.push_get_last g0_size.symm]
     exact rep_gamRep hr
 
 theorem tree_walk {r : ℕ} (hr : r < 10) (hT : treeOK r = true) (S : Subgroup ↥Pg)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointBorelData
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -73,7 +74,7 @@ theorem le_centralizer_three {P : Sylow 3 G} (hin : PPointThreeInputs) (hS : D1G
       exact ⟨x, mem_zpowers x, rfl⟩
     show g ∈ centralizer ({x} : Set G)
     rw [mem_centralizer_singleton_iff]
-    rcases mem_zpowers_of_pow_three hx3 hmem with h1 | h1 | h1
+    rcases eq_one_or_self_or_inv hx3 hmem with h1 | h1 | h1
     · exfalso
       have : x = 1 := by simpa using h1
       rw [this, orderOf_one] at hxo

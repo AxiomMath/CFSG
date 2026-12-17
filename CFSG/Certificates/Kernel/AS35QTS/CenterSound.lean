@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.AS35QTS.QpowSound
+import CFSG.Init.Data.Bool
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -11,7 +13,7 @@ open CFSG.LargeExtraspecial.AS35QTS (Cd mulC e0 tau0 cgens)
 
 theorem eqP_lane {t c : Nat} (ht : t.testBit c = true) (X Y : PL Nat) :
     (eqP (natOps t) X Y).testBit c = eqP bOps (laneOf c X) (laneOf c Y) := by
-  simp only [eqP, eqV, isEq, bnot, laneOf, mapP, natOps, bOps, tb_land, tb_xor, ht]
+  simp only [eqP, eqV, isEq, bnot, laneOf, mapP, natOps, bOps, tb_land, testBit_nxor, ht]
 
 theorem commP_lane {t c : Nat} (ht : t.testBit c = true) (X C : PL Nat) :
     (commP t X C).testBit c =
@@ -29,9 +31,6 @@ theorem fold_tb (t c : Nat) (f : Nat → Nat) : ∀ L : List Nat,
     rw [tb_land, fold_tb t c f L, List.all_cons, Bool.and_left_comm]
 
 theorem bnot_natOps (t p : Nat) : bnot (natOps t) p = Nat.xor p t := rfl
-
-theorem tb_lor (p q c : Nat) : (Nat.lor p q).testBit c = (p.testBit c || q.testBit c) :=
-  Nat.testBit_or p q c
 
 theorem gensIx_eq : gensIx.map decN = cgens := rfl
 
@@ -51,7 +50,7 @@ theorem centerOK_spec {G : List Nat} (hg : gOK G = true) (hG : G.length = 648)
   have ht : allT.testBit c = true := allT_testBit hc'
   have hX := lane_lanes hG hGb hc'
   unfold centerOK at h
-  rw [frc_eqL, lanesK_eq] at h
+  rw [F4M3B.frc_eq, lanesK_eq] at h
   have hb := congrArg (fun p => Nat.testBit p c) (Nat.eq_of_beq_eq_true h)
   simp only [Nat.zero_testBit] at hb
   rw [tb_land, fold_tb, ht, Bool.true_and] at hb
@@ -61,7 +60,7 @@ theorem centerOK_spec {G : List Nat} (hg : gOK G = true) (hG : G.length = 648)
     rw [commP_lane ht, lane_mulP _ _ hX (lane_cst ht g), lane_mulP _ _ (lane_cst ht g) hX]
     exact (eqP_e _ _).2 (hcomm _ (gensIx_eq ▸ List.mem_map_of_mem hgm))
   rw [hall, Bool.true_and] at hb
-  rw [bnot_natOps, tb_xor, ht, tb_lor, eqP_lane ht, eqP_lane ht, hX, lane_cst ht, lane_cst ht,
+  rw [bnot_natOps, testBit_nxor, ht, tb_lor, eqP_lane ht, eqP_lane ht, hX, lane_cst ht, lane_cst ht,
     decN_ixE, decN_ixT] at hb
   cases h1 : eqP bOps (ofCd _) (ofCd e0)
   · cases h2 : eqP bOps (ofCd _) (ofCd tau0)

@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointSetup
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.GammaQ108Final
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.TwoComponentSylowJoin
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S217U3A
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -32,7 +34,7 @@ theorem le_of_commuting_elemAbelian_of_pRank_three_le
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let W : Subgroup G := CFSG.RankThree.PartOne.omegaOne 3 Q
-  have hW_le_Q : W ≤ Q := CFSG.RankThree.PartOne.K159.omegaOne_le' 3 Q
+  have hW_le_Q : W ≤ Q := omegaOne_le_self 3 Q
   have hW_rank : CFSG.Open.pRank 3 W = 3 := by
     apply le_antisymm
     · exact (CFSG.SectionRank.pRank_mono (p := 3) (by norm_num : 1 < 3) hW_le_Q).trans_eq hQrank
@@ -104,7 +106,7 @@ theorem normalizer_le_of_gammaQ
   let ZP : Subgroup G := (Subgroup.center P).map P.subtype
   let Z : Subgroup G := CFSG.RankThree.PartOne.omegaOne 3 ZP
   have hZP_le_P : ZP ≤ P := Subgroup.map_subtype_le _
-  have hZ_le_ZP : Z ≤ ZP := CFSG.RankThree.PartOne.K159.omegaOne_le' 3 ZP
+  have hZ_le_ZP : Z ≤ ZP := omegaOne_le_self 3 ZP
   have hZ_le_P : Z ≤ P := hZ_le_ZP.trans hZP_le_P
   have hZP_comm : ∀ x ∈ ZP, ∀ y ∈ ZP, x * y = y * x := by
     intro x hx y hy
@@ -172,8 +174,8 @@ theorem normalizer_le_of_gammaQ
     le_of_commuting_elemAbelian_of_pRank_three_le hQM hQrank
       (hZ_le_P.trans hPM) hZ_elem hZ_ne_bot hZ_central_Q hm3
   have hNP_le_NZP : Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (ZP : Set G) :=
-    CFSG.SignalizerFunctorTheorem.McBride.Near.Thm211.normalizer_le_normalizer_map_subtype
-      (Y := P) (Subgroup.center P)
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
+      (M := P) (Subgroup.center P)
   have hNZP_le_NZ : Subgroup.normalizer (ZP : Set G) ≤ Subgroup.normalizer (Z : Set G) := by
     intro g hg
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hg ⊢
@@ -195,7 +197,7 @@ theorem normalizer_le_of_gammaQ
   have hNZ_le_M : Subgroup.normalizer (Z : Set G) ≤ M := by
     have hΓ : CFSG.Open.GLBCore 3 1 Q ≤ M := by
       simpa [CFSG.Open.rankThreeGamma] using hΓQ
-    exact (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore
+    exact (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore'
       (p := 3) (k := 1) hZ_le_Q hZrank_pos).trans hΓ
   exact hNP_le_NZ.trans hNZ_le_M
 
@@ -225,7 +227,7 @@ theorem q8108_explicit
     obtain ⟨g, hgM, hL'map⟩ := hL'conj
     rw [hL'map]
     exact CFSG.LocalAnalysis.UniquenessCase.UC6S846.calC_map S.M (MulAut.conj g)
-      (CFSG.LocalAnalysis.UniquenessCase.UC6S846.mem_normalizer_iff_map_conj.1
+      (sz32b_mem_normalizer_iff_map.1
         (Subgroup.le_normalizer hgM)) hL
   have hSL' : IsSL3Four (Bar2 L') := by
     obtain ⟨g, -, hL'map⟩ := hL'conj

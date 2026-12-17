@@ -54,20 +54,6 @@ private theorem mem_centralizer_of_conj_eq {Q : Subgroup G} {a c : G} (hac : a *
     _ = c⁻¹ * a * w := by group
     _ = a * c⁻¹ * w := by rw [e2]
 
-omit [Finite G] in
-private theorem conjSub_inf_centralizer_singleton (g a : G) (B : Subgroup G) :
-    conjSub g (B ⊓ Subgroup.centralizer ({a} : Set G)) =
-      conjSub g B ⊓ Subgroup.centralizer ({g * a * g⁻¹} : Set G) := by
-  ext x
-  simp only [Subgroup.mem_inf, mem_conjSub_iff, Subgroup.mem_centralizer_singleton_iff]
-  refine and_congr_right fun _ => ⟨fun h2 => ?_, fun h2 => ?_⟩
-  · calc x * (g * a * g⁻¹) = g * (g⁻¹ * x * g * a) * g⁻¹ := by group
-      _ = g * (a * (g⁻¹ * x * g)) * g⁻¹ := by rw [h2]
-      _ = g * a * g⁻¹ * x := by group
-  · calc g⁻¹ * x * g * a = g⁻¹ * (x * (g * a * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * a * g⁻¹ * x) * g := by rw [h2]
-      _ = a * (g⁻¹ * x * g) := by group
-
 namespace Tri
 
 variable {K J M : Subgroup G} {t u : G}

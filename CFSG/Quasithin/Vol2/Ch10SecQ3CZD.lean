@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CZC
 public import CFSG.Quasithin.Background.C1PackSolvBasic
 public import CFSG.Quasithin.Vol2.Ch10SecECase1b
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,15 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.QuasithinUnique
 variable {G : Type} [Group G] [Finite G] {T L I H K : Subgroup G} {n k : ℕ} {b : G}
   {hel : IsElemAbelian 2 (VZ T H)} {I' : Finset (Subgroup (MulAut (IntMod (VZ T H) hel)))}
   {K₀ : Subgroup (MulAut (IntMod (VZ T H) hel))}
-
-omit [Finite G] in
-theorem le_normalizer_E (T : Subgroup G) :
-    T ≤ Subgroup.normalizer (omegaOneCenterOf (thompsonJ T) : Set G) :=
-  (B6.le_normalizer_thompsonJ T).trans (A4.normalizer_le_normalizer_omegaOneCenterOf _)
-
-omit [Finite G] in
-theorem E_le_T (T : Subgroup G) : omegaOneCenterOf (thompsonJ T) ≤ T :=
-  (A4.omegaOneCenterOf_le _).trans (B6.thompsonJ_le T)
 
 namespace Ctx
 
@@ -67,9 +59,9 @@ theorem thompsonJ_le_T0 :
 theorem exists_mem_Z {P : Subgroup G} (hPE : P ≤ omegaOneCenterOf (thompsonJ T))
     (hPN : T ≤ Subgroup.normalizer (P : Set G)) (hP : P ≠ ⊥) :
     ∃ z ∈ P, z ≠ 1 ∧ z ∈ quasithinOmegaOneCenter T := by
-  obtain ⟨z, hz, hz1, hzT⟩ := SecA.exists_ne_one_mem_centralizer c.hyp.fsu.sylow.1
-    (hPE.trans (E_le_T T)) hPN hP
-  exact ⟨z, hz, hz1, Subgroup.subset_closure ⟨⟨E_le_T T (hPE hz), hzT⟩,
+  obtain ⟨z, hz, hz1, hzT⟩ := exists_ne_one_mem_centralizer c.hyp.fsu.sylow.1
+    (hPE.trans (SecF.omegaOneCenterOf_thompsonJ_le T)) hPN hP
+  exact ⟨z, hz, hz1, Subgroup.subset_closure ⟨⟨SecF.omegaOneCenterOf_thompsonJ_le T (hPE hz), hzT⟩,
     A4.sq_eq_one_of_mem_omegaOneCenterOf (hPE hz)⟩⟩
 
 theorem inf_centralizer_L0_eq_bot :
@@ -77,7 +69,7 @@ theorem inf_centralizer_L0_eq_bot :
   by_contra hne
   have hN : T ≤ Subgroup.normalizer ((omegaOneCenterOf (thompsonJ T) ⊓
       Subgroup.centralizer (fsuL0 T L : Set G) : Subgroup G) : Set G) := fun x hx =>
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨le_normalizer_E T hx,
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨CGT.PushingUpLit.BHS6.le_normalizer_omegaOneCenterOf_thompsonJ T hx,
       SecA.le_normalizer_centralizer le_rfl (SecA.le_fsuM T L hx)⟩
   obtain ⟨z, hz, hz1, hzZ⟩ := c.exists_mem_Z inf_le_left hN hne
   exact hz1 (c.eq_one_of_mem_centralizer_L0 hzZ hz.2)
@@ -88,7 +80,7 @@ theorem E_le_V : omegaOneCenterOf (thompsonJ T) ≤ fsuVM T L I := by
   exact h ▸ le_conjClosure _ _
 
 theorem Z_le_V : quasithinOmegaOneCenter T ≤ fsuVM T L I :=
-  (C1Pack.omegaOneCenterOf_le_omegaOneCenterOf_thompsonJ T).trans c.E_le_V
+  (AGLEmbeddingD2.GN.omegaOneCenterOf_le_omegaOneCenterOf_thompsonJ T).trans c.E_le_V
 
 theorem eq_one_of_mem_centralizer_H {z : G}
     (hz : z ∈ quasithinOmegaOneCenter T) (hzH : z ∈ Subgroup.centralizer (H : Set G)) :
@@ -101,7 +93,7 @@ theorem eq_one_of_mem_centralizer_H {z : G}
   have hloc := c.hyp.fsu.maximal.1
   have htM : t ∈ fsuM T L := SecA.le_fsuM T L ht
   have hC0 := c.fsuCVM_eq_bot
-  have hzT := quasithinOmegaOneCenter_le_center T hz
+  have hzT := SzF53B2.B2Base.zb_le_S T hz
   obtain ⟨w₁, hw₁, w₂, hw₂, hw⟩ :=
     SecA.exists_mul_of_mem_fsuVM c.h37 c.h38 c.hyp ht htn (c.Z_le_V hz)
   have h12 : ∀ v, v ∈ fsuUL T L I → v ∈ CFSG.conjugate (fsuUL T L I) t → v = 1 := by
@@ -111,7 +103,7 @@ theorem eq_one_of_mem_centralizer_H {z : G}
   have hzt : t * z * t⁻¹ = z := by
     rw [Subgroup.mem_centralizer_iff.mp hzT.2 t ht, mul_inv_cancel_right]
   have hz12 : z ∈ fsuUL T L I ↔ z ∈ CFSG.conjugate (fsuUL T L I) t := by
-    rw [SecA.mem_conjugate_iff, hzt]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hzt]
   have hw₁1 : w₁ ≠ 1 := by
     rintro rfl
     rw [one_mul] at hw
@@ -152,11 +144,11 @@ theorem eq_one_of_mem_centralizer_H {z : G}
   have hbz : b * z * b⁻¹ = z := by
     rw [Subgroup.mem_centralizer_iff.mp hzH b c.hbHM.1, mul_inv_cancel_right]
   have hN₁ : fsuL0 T L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    SecA.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I)
+    A5.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I)
       (SecA.fsuL0_le_normalizer hloc)
   have hN₂ : fsuL0 T L ≤ Subgroup.normalizer (CFSG.conjugate (fsuUL T L I) t : Set G) := by
     rw [SecA.conjugate_commutator_fsuVM htM]
-    exact SecA.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I)
+    exact A5.le_normalizer_commutator (SecA.fsuL0_le_normalizer_fsuVM T L I)
       (SecA.fsuL0_le_normalizer_conjugate hloc htM)
   have hbw₁ : b * w₁ * b⁻¹ ∈ fsuUL T L I := (Subgroup.mem_normalizer_iff.mp (hN₁ hbL0) _).mp hw₁
   have hbw₂ : b * w₂ * b⁻¹ ∈ CFSG.conjugate (fsuUL T L I) t :=

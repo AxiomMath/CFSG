@@ -28,7 +28,7 @@ theorem footeFamilyType_of_quotient_equiv {X Y : Type} [Group X] [Group Y] {A : 
   let f : B ⧸ Open.fusionZStar B ≃* A ⧸ Open.fusionZStar A := eB.trans (e.symm.trans eA.symm)
   rcases h with ⟨⟨e7⟩⟩ | ⟨p, q, hp, hp2, hq, h5, hL⟩
   · exact Or.inl ⟨f.trans e7⟩
-  · exact Or.inr ⟨p, q, hp, hp2, hq, h5, LieType.CurtisTits.lieModel_of_mulEquiv f.symm hL⟩
+  · exact Or.inr ⟨p, q, hp, hp2, hq, h5, Blueprint.LieModel.of_mulEquiv f.symm hL⟩
 
 namespace Hyp
 

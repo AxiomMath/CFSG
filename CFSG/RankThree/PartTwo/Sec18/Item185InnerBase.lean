@@ -6,6 +6,9 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowTools
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporRankTwo
 public import CFSG.RankThree.PartTwo.Sec18.Item185O23
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429Rows
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -44,16 +47,6 @@ theorem leafInner_of_data
   ∀ (X : Type) [Group X] [Finite X], RankHyp X → ∀ (A B : Subgroup X) (c : X),
     InnerData X A B c → P (X ⧸ Subgroup.center X) → False
 
-private theorem eq_one_of_center_pow_three {G : Type} [Group G] [Finite G]
-    (hZ : ¬ 3 ∣ Nat.card (Subgroup.center G)) {z : G} (hz : z ∈ Subgroup.center G)
-    (h3 : z ^ 3 = 1) : z = 1 := by
-  have hw : (⟨z, hz⟩ : Subgroup.center G) ^ 3 = 1 := Subtype.ext (by simpa using h3)
-  rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hw) with h1 | h1
-  · exact congrArg Subtype.val (orderOf_eq_one_iff.mp h1)
-  · have hdvd := orderOf_dvd_natCard (⟨z, hz⟩ : Subgroup.center G)
-    rw [h1] at hdvd
-    exact absurd hdvd hZ
-
 private theorem four_le_pRank_of_card_eq_81 {G : Type} [Group G] [Finite G] {E : Subgroup G}
     (hE : IsElemAbelian 3 E) (h81 : Nat.card E = 81) :
     4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup G) := by
@@ -69,14 +62,6 @@ private theorem four_le_pRank_of_card_eq_81 {G : Type} [Group G] [Finite G] {E :
     exact hk.le.trans h1
   exact le_csSup hbdd ⟨E, le_top, hE, h81.trans (by norm_num)⟩
 
-private theorem normal_zpowers_of_mem_center {G : Type} [Group G] {z : G}
-    (hz : z ∈ Subgroup.center G) : (Subgroup.zpowers z).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hn
-  have hc : z ^ m ∈ Subgroup.center G := (Subgroup.center G).zpow_mem hz m
-  rw [Subgroup.mem_center_iff.mp hc g, mul_inv_cancel_right]
-  exact Subgroup.mem_zpowers_iff.mpr ⟨m, rfl⟩
-
 private theorem isElemAbelian_sup_zpowers_central {G : Type} [Group G] {A : Subgroup G}
     (hA : IsElemAbelian 3 A) {z : G} (hz : z ∈ Subgroup.center G) (hz3 : z ^ 3 = 1) :
     IsElemAbelian 3 (A ⊔ Subgroup.zpowers z) := by
@@ -88,7 +73,7 @@ private theorem isElemAbelian_sup_zpowers_central {G : Type} [Group G] {A : Subg
     intro k hk
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hk
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hz3, one_zpow]
-  have : (Subgroup.zpowers z).Normal := normal_zpowers_of_mem_center hz
+  have : (Subgroup.zpowers z).Normal := zpowers_normal_of_mem_center hz
   have hsplit : ∀ x ∈ A ⊔ Subgroup.zpowers z,
       ∃ a ∈ A, ∃ k ∈ Subgroup.zpowers z, a * k = x :=
     fun x hx => Subgroup.mem_sup_of_normal_right.mp hx
@@ -111,7 +96,7 @@ private theorem isElemAbelian_sup_zpowers_central {G : Type} [Group G] {A : Subg
 private theorem card_sup_zpowers_eq_81 {G : Type} [Group G] [Finite G] {A : Subgroup G}
     (hA : Nat.card A = 27) {z : G} (hz : z ∈ Subgroup.center G) (hz3 : orderOf z = 3)
     (hzA : z ∉ A) : Nat.card (A ⊔ Subgroup.zpowers z : Subgroup G) = 81 := by
-  have : (Subgroup.zpowers z).Normal := normal_zpowers_of_mem_center hz
+  have : (Subgroup.zpowers z).Normal := zpowers_normal_of_mem_center hz
   have hW : Nat.card (Subgroup.zpowers z) = 3 := by rw [Nat.card_zpowers, hz3]
   have hWA : Subgroup.zpowers z ⊓ A = ⊥ := by
     have hdvd : Nat.card (Subgroup.zpowers z ⊓ A : Subgroup G) ∣ 3 := by
@@ -253,15 +238,6 @@ private theorem conj_mem_centralizer_of_quot {G : Type} [Group G] {c d x : G}
   rw [hh]
   exact final.symm
 
-private theorem map_conj_map_conj_inv {H : Type} [Group H] (K : Subgroup H) (g : H) :
-    (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = K := by
-  rw [Subgroup.map_map]
-  have hcomp : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom =
-      MonoidHom.id H := by
-    ext x
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [hcomp, Subgroup.map_id]
-
 private theorem oTwoP_normal_aux (p : ℕ) (H : Type) [Group H] : (Sec4.oTwoP p H).Normal := by
   unfold Sec4.oTwoP
   exact Subgroup.Normal.comap CFSG.pCore_normal _
@@ -301,7 +277,7 @@ theorem InnerData.three_not_dvd_card_center (hX : RankHyp X) {A B : Subgroup X} 
 
 theorem center_quotient_eq_bot (hX : RankHyp X) :
     Subgroup.center (X ⧸ Subgroup.center X) = ⊥ :=
-  Sec4.RonanK429.center_eq_bot_of_isSimpleGroup hX.quasisimple.2.1 hX.quasisimple.2.2
+  center_eq_bot_of_simple' hX.quasisimple.2.1 hX.quasisimple.2.2
 
 theorem isSimpleGroup_quotient (hX : RankHyp X) : IsSimpleGroup (X ⧸ Subgroup.center X) :=
   hX.quasisimple.2.1
@@ -330,7 +306,7 @@ theorem InnerData.quotient (hX : RankHyp X) {A B : Subgroup X} {c : X} (h : Inne
       (B.map (QuotientGroup.mk' (Subgroup.center X))) (QuotientGroup.mk c) := by
   have hZ : ¬ 3 ∣ Nat.card (Subgroup.center X) := h.three_not_dvd_card_center hX
   have hZ1 : ∀ z ∈ Subgroup.center X, z ^ 3 = 1 → z = 1 :=
-    fun z hz h3 => eq_one_of_center_pow_three hZ hz h3
+    fun z hz h3 => eq_one_of_mem_center_of_pow_three hZ hz h3
   have hZc : Subgroup.center (X ⧸ Subgroup.center X) = ⊥ := center_quotient_eq_bot hX
   have hAc : A ⊓ Subgroup.center X = ⊥ := h.inf_center
   have hBc : B ⊓ Subgroup.center X = ⊥ :=
@@ -495,7 +471,7 @@ theorem noE27_of_autNoE27 {S : Type} [Group S] (hZ : Subgroup.center S = ⊥) (h
     NoE27 S := by
   intro D hD
   have hinj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    Sec4.RonanK429.conj_injective_of_center_eq_bot hZ
+    conj_inj_of_center_bot hZ
   have hA : IsElemAbelian 3 (D.map (MulAut.conj : S →* MulAut S)) :=
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 (MulAut.conj : S →* MulAut S)
       D hD.1
@@ -550,7 +526,7 @@ theorem NormIrred.of_conjModel {H : Type} [Group H] {z : Fin 3 → H} {t s : H}
   obtain ⟨g, rfl⟩ := hconj E hE
   have hE' : ((baseA z).map (MulAut.conj g).toMonoidHom).map
       (MulAut.conj g⁻¹).toMonoidHom = baseA z :=
-    map_conj_map_conj_inv (baseA z) g
+    StandardType.ggQ2s08t1c_map_conj_map_conj_inv (baseA z) g
   have hinj : Function.Injective (MulAut.conj g⁻¹).toMonoidHom := (MulAut.conj g⁻¹).injective
   have hN' := Sec8.Item812Res12.normalizer_map_le (MulAut.conj g⁻¹ : H ≃* H) hN
   rw [hE'] at hN'
@@ -575,12 +551,6 @@ theorem noE27_of_openPRank_le_two {S : Type} [Group S] [Finite S]
   have h' : CFSG.pRank 3 S ≤ 2 := by
     rw [CFSG.SectionRank.pRank_eq_open_pRank_top]; exact h
   exact Sec4.Item434Spor.noE27_of_pRank_le_two h' D hD.1 hD.2
-
-theorem autNoE27_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T) (h : AutNoE27 T) :
-    AutNoE27 S := AutNoE27.of_mulEquiv e h
-
-theorem noE27_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T) (h : NoE27 T) :
-    NoE27 S := Sec4.RonanK429.NoE27.of_mulEquiv e h
 
 theorem isSolvable_oTwoP {H : Type} [Group H] [Finite H] : Group.IsSolvable (Sec4.oTwoP 3 H) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

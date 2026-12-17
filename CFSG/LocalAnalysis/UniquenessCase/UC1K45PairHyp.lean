@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45T
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -10,14 +13,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {p : ℕ} {G : Type} [Group G] [Finite G] {D : Subgroup G}
-
-theorem quaternionGroup_two_not_isMulCommutative :
-    ¬ IsMulCommutative (QuaternionGroup 2) := by
-  intro h
-  have hc := h.is_comm.comm (QuaternionGroup.a 1 : QuaternionGroup 2)
-    (QuaternionGroup.xa 0 : QuaternionGroup 2)
-  simp only [QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a] at hc
-  exact absurd (QuaternionGroup.xa.inj hc) (by decide)
 
 theorem uc45_T_le_ZX_of_le_wker (_c : Pre45 p G D) (hle : D ≤ Wker G) :
     Tof G D ≤ ZXof G := by
@@ -43,7 +38,7 @@ theorem uc45_D_inf_wker (c : Pre45 p G D) : D ⊓ Wker G = ⊥ := by
         apply Subtype.ext
         simpa using (Subgroup.mem_center_iff.mp (c.ZX_le (hTZ a.2)) (b : G)).symm
     obtain ⟨eQ⟩ := c.Q8
-    refine quaternionGroup_two_not_isMulCommutative ?_
+    refine quaternionEight_noncommutative ?_
     refine IsMulCommutative.of_comm fun u v => ?_
     have h := hcommT.is_comm.comm (eQ.symm u) (eQ.symm v)
     have h2 := congrArg (fun t : ↥(Tof G D) => eQ t) h
@@ -124,13 +119,6 @@ theorem uc45_card_D_map (c : Pre45 p G D) :
     exact (by decide : (1 : ℕ) ≠ 3) hc3
   · exact h3
 
-omit [Finite G] in
-theorem uc45_map_conj_zpowers (d g : G) :
-    (Subgroup.zpowers d).map (MulAut.conj g).toMonoidHom =
-      Subgroup.zpowers (g * d * g⁻¹) := by
-  rw [MonoidHom.map_zpowers]
-  simp [MulAut.conj_apply]
-
 theorem uc45_center_Xof_isCyclic (c : Pre45 p G D) :
     IsCyclic ↥(Subgroup.center ↥(Xof G)) := by
   have hcycZX : IsCyclic ↥(ZXof G) := by
@@ -193,7 +181,7 @@ theorem uc45_card_commutator_zpowers_conj (c : Pre45 p G D) {d : G}
 theorem uc45_sup_map_conj (_c : Pre45 p G D) {d : G} (hd : Subgroup.zpowers d = D) (g : G) :
     D ⊔ D.map (MulAut.conj g).toMonoidHom =
       Subgroup.closure ({d, g * d * g⁻¹} : Set G) := by
-  rw [← hd, uc45_map_conj_zpowers d g, Subgroup.zpowers_eq_closure,
+  rw [← hd, zpowers_map_conj d g, Subgroup.zpowers_eq_closure,
     Subgroup.zpowers_eq_closure, ← Subgroup.closure_union]
   congr 1
 

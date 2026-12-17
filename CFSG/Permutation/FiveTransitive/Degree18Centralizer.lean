@@ -59,10 +59,10 @@ theorem sylowSeven_element_centralizer_card_le_fourteen
   have hsum := g.sum_cycleType
   rw [hm, Multiset.sum_replicate, nsmul_eq_mul,
     Nat.cast_id, hgorder] at hsum
-  have hsupportLe : g.support.card ≤ 18 := by
+  have hsupportLe : g.supportFinset.card ≤ 18 := by
     calc
-      g.support.card ≤ Fintype.card X :=
-        Finset.card_le_univ g.support
+      g.supportFinset.card ≤ Fintype.card X :=
+        Finset.card_le_univ g.supportFinset
       _ = 18 := hcard
   have hmTwo : m + 1 = 2 := by
     have hmLe : m + 1 ≤ 2 := by
@@ -71,7 +71,7 @@ theorem sylowSeven_element_centralizer_card_le_fourteen
     · have hgcycle : g.IsCycle := by
         rw [← Equiv.Perm.card_cycleType_eq_one, hm, hmOne]
         simp
-      have hgsupport : g.support.card = 7 := by
+      have hgsupport : g.supportFinset.card = 7 := by
         omega
       exact (hnotAlt
         (alternatingGroup_le_of_sevenCycle
@@ -80,7 +80,7 @@ theorem sylowSeven_element_centralizer_card_le_fourteen
   have hcycleType : g.cycleType = {7, 7} := by
     rw [hm, hgorder, hmTwo]
     norm_num
-  have hgsupport : g.support.card = 14 := by
+  have hgsupport : g.supportFinset.card = 14 := by
     rw [← g.sum_cycleType, hcycleType]
     norm_num
   let C : Subgroup P :=
@@ -202,20 +202,20 @@ theorem sylowSeven_element_centralizer_card_le_fourteen
       change Commute (baseMap vC) c at hcomm
       exact hcomm
     have hvSupport :
-        vPerm.support ⊆ g.supportᶜ := by
+        vPerm.supportFinset ⊆ g.supportFinsetᶜ := by
       intro x hx
       rw [Finset.mem_compl]
       intro hxg
       obtain ⟨c, hc, hxc⟩ :=
-        Equiv.Perm.mem_support_iff_mem_support_of_mem_cycleFactorsFinset.mp
+        Equiv.Perm.mem_supportFinset_iff_mem_supportFinset_of_mem_cycleFactorsFinset.mp
           hxg
       have hcCycle : c.IsCycle :=
         (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).1
       have hcTypeLe :=
         Equiv.Perm.cycleType_le_of_mem_cycleFactorsFinset hc
       rw [hcCycle.cycleType, hcycleType] at hcTypeLe
-      have hcSupport : c.support.card = 7 := by
-        have hmem : c.support.card ∈ ({7, 7} : Multiset ℕ) :=
+      have hcSupport : c.supportFinset.card = 7 := by
+        have hmem : c.supportFinset.card ∈ ({7, 7} : Multiset ℕ) :=
           Multiset.mem_of_le hcTypeLe (by simp)
         simpa using hmem
       have hcOrder : orderOf c = 7 := by
@@ -228,9 +228,9 @@ theorem sylowSeven_element_centralizer_card_le_fourteen
         PermCentralizer.support_le_compl_of_isCycle_of_commute_of_coprime_order
           hcCycle (hvCommutes c hc) hcoprime hx
       exact (Finset.mem_compl.mp houtside) hxc
-    have hvSupportCard : vPerm.support.card ≤ 4 := by
+    have hvSupportCard : vPerm.supportFinset.card ≤ 4 := by
       calc
-        vPerm.support.card ≤ g.supportᶜ.card :=
+        vPerm.supportFinset.card ≤ g.supportFinsetᶜ.card :=
           Finset.card_le_card hvSupport
         _ = 4 := by
           rw [Finset.card_compl, hcard, hgsupport]
@@ -243,7 +243,7 @@ theorem sylowSeven_element_centralizer_card_le_fourteen
     exact hnotAlt
       (Helpers.alternatingGroup_le_of_nontrivial_card_support_le_five
         X P h5 (by omega) (vC : P).prop hvNe (by
-          change vPerm.support.card ≤ 5
+          change vPerm.supportFinset.card ≤ 5
           omega))
   have htwoNotDvd : ¬2 ∣ Nat.card cycleMap.ker :=
     hprimeNotDvd 2 (by norm_num) (Or.inl rfl)

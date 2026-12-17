@@ -33,7 +33,7 @@ theorem isPGroup_rootGroup_trialityD4 (hadm : StatedLieAdmissible .trialityD4 0 
   have hσ := TwistedD4.sigma_three_of_card
     (σ := iterateFrobenius (GaloisField p (3 * e)) p e) (q := p ^ e) hcard
     (fun c => iterateFrobenius_def p e c)
-  exact CFSG.ClassicalInvolution.ModelFacts.isPGroup_twistedRootGroup _ hσ
+  exact LieType.HighestRoot.isPGroup_twistedD4_rootGroup _ hσ
     (TwistedD4.isRoot_of_mem_twistedDatum_roots _ hδ)
 
 theorem exists_orderOf_eq_prime_trialityD4 {n : ℕ} (hadm : StatedLieAdmissible .trialityD4 n p e)

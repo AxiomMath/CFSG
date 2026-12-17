@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIaNotLeBasic
 public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIPushUp3
 public import CFSG.Quasithin.Recognition.Stroth.Str86CaseIIbGen
 public import CFSG.GroupTheory.SteinbergBWAbelianProduct
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -248,8 +250,8 @@ theorem str86_caseIIa_notLe_linear
           Subgroup.commutator_le.mp hWWY x hx y hy
       sq := hsqW }
   have hCY : oTwoUpper H ≤ Subgroup.centralizer (Y : Set G) := by
-    refine CFSG.Quasithin.Vol2.Ch11.SecD.oTwoUpper_le_of_le_sup' (X := H)
-      (Y := Subgroup.centralizer (Y : Set G)) (T := Q) ?_
+    refine SBd2.oTwoUpper_le_of_le_sup_two (X := H)
+      (A := Subgroup.centralizer (Y : Set G)) (B := Q) ?_
       (pCoreOf_isPGroup 2 (P2 L1 L2 S)) ?_
     · have hH : H = Z ⊔ Zg ⊔ Q := hgen.symm
       rw [hH]
@@ -279,7 +281,7 @@ theorem str86_caseIIa_notLe_linear
           exact ⟨j, by rw [Subgroup.mem_bot]; simpa using congrArg Subtype.val hj⟩)
         (by rw [Subgroup.commutator_comm]; exact hle')
         (by rw [le_bot_iff, Subgroup.commutator_eq_bot_iff_le_centralizer]; exact hCY)
-      rw [A4.oTwoUpper_oTwoUpper] at h
+      rw [Vol2.Ch10.SecB.oTwoUpper_oTwoUpper'] at h
       exact le_bot_iff.mp h
     have hO2NX : oTwoUpper H ≤ Subgroup.normalizer (X : Set G) := by
       refine Subgroup.le_normalizer_iff_commutator_le_right.mpr ?_
@@ -305,9 +307,9 @@ theorem str86_caseIIa_notLe_linear
   have hbound : (2 ^ m) ^ 2 ≤ L'.relIndex N' :=
     str86_card_chiefStep_ge hF.toW hm2 hm hstep hnc
   have hidx1 : L'.relIndex N' ≤ L'.relIndex W :=
-    Subgroup.relIndex_le_of_le_right hN'W (D15Proof.relIndex_ne_zero L' W)
+    Subgroup.relIndex_le_of_le_right hN'W (relIndex_ne_zero_of_finite' L' W)
   have hidx2 : L'.relIndex W ≤ Y.relIndex W :=
-    Subgroup.relIndex_le_of_le_left hLL' (D15Proof.relIndex_ne_zero Y W)
+    Subgroup.relIndex_le_of_le_left hLL' (relIndex_ne_zero_of_finite' Y W)
   have hfinal : (2 ^ m) ^ 2 ≤ Y.relIndex W := hbound.trans (hidx1.trans hidx2)
   have hYgoal : Y = Z ⊓ Zg ⊓ Q := by
     rw [hYdef, hXdef, hXgdef]

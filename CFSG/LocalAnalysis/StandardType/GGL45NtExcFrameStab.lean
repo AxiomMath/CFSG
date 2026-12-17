@@ -154,10 +154,10 @@ theorem frobTwistGL_mem_famZ
     have h1 : rootChar (a i) (Matrix.mulVec A α) ^ q = 1 := by
       have := congrArg (fun t => rootChar t α) (hBfix i)
       rw [C14Torus.rootChar_tmap, hαa i, hB, Matrix.smul_mulVec,
-        C14Torus.rootChar_zsmul, zpow_natCast] at this
+        Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast] at this
       exact this
     have h2 : rootChar (a i) (Matrix.mulVec A α) ^ p = 1 := by
-      rw [← C14Torus.rootChar_pow_left, hap i, C14Torus.rootChar_one_left]
+      rw [← LieType.Chevalley.rootChar_pow, hap i, RankThree.PartOne.KE.CTTorus.rootChar_one]
     have h3 := pow_gcd_eq_one.2 ⟨h1, h2⟩
     rwa [hcopq, pow_one] at h3
   have htmap : ∀ (lam : Fin τ.rank → ℤ) (c : Lˣ),

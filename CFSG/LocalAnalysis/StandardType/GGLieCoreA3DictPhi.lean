@@ -103,14 +103,14 @@ private theorem ggLieDP_map_conj_rootSubgroup
     change pinnedX τ GGL (w • δ) c =
       canonicalRep (coxeterSystem τ) GGL w * pinnedX τ GGL δ c *
         (canonicalRep (coxeterSystem τ) GGL w)⁻¹
-    exact (canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hδ c).symm
+    exact (RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hδ c).symm
   · intro hx
     obtain ⟨c, rfl⟩ := (mem_rootSubgroup (τ := τ) (R := GGL) (α := w • δ)).1 hx
     refine Subgroup.mem_map.2 ⟨pinnedX τ GGL δ c,
       (mem_rootSubgroup (τ := τ) (R := GGL) (α := δ)).2 ⟨c, rfl⟩, ?_⟩
     change canonicalRep (coxeterSystem τ) GGL w * pinnedX τ GGL δ c *
         (canonicalRep (coxeterSystem τ) GGL w)⁻¹ = pinnedX τ GGL (w • δ) c
-    exact canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hδ c
+    exact RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 w hδ c
 
 theorem isSteinbergEnd_ggPhi
     {t : StatedLieTag} (ht : GGExcFive t) (f : ℕ) :

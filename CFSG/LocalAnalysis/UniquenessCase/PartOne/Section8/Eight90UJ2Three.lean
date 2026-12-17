@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.J2Residue.KJFixCore
 import CFSG.GroupTheory.SmallFixedTwoGroup.PropBTransfer
 import CFSG.GroupTheory.CentralizerMapMulEquiv
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93d
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,26 +18,17 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 
-private theorem k90uo3_card_J2 :
-    Nat.card CFSG.Blueprint.NativeSporadic.J2 = 604800 :=
-  (Nat.card_congr CFSG.ComponentClassification.J2Cover.nativeEquivP.toEquiv).trans
-    CFSG.RankThree.PartTwo.Sec4.Sporadic.J2.card_GJ
-
-private theorem k90uo3_fact : (604800 : ℕ).factorization 3 = 3 :=
-  CFSG.RankThree.Asc83Table.factorization_eq_of_eq Nat.prime_three
-    (show 604800 = 3 ^ 3 * 22400 by norm_num) (by norm_num)
-
 private theorem k90uo3_nine_dvd
     {a : CFSG.Blueprint.NativeSporadic.J2} (ha : orderOf a = 3) :
     9 ∣ Nat.card (Subgroup.centralizer ({a} : Set CFSG.Blueprint.NativeSporadic.J2)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite CFSG.Blueprint.NativeSporadic.J2 :=
-    Nat.finite_of_card_ne_zero (by rw [k90uo3_card_J2]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [Sporadic.J2.card_J2]; norm_num)
   have hzp : IsPGroup 3 (Subgroup.zpowers a) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ha, pow_one])
   obtain ⟨S, hS⟩ := hzp.exists_le_sylow
   have hScard : Nat.card S = 27 := by
-    rw [Sylow.card_eq_multiplicity S, k90uo3_card_J2, k90uo3_fact]
+    rw [Sylow.card_eq_multiplicity S, Sporadic.J2.card_J2, factorization_three_604800]
     norm_num
   set Z : Subgroup CFSG.Blueprint.NativeSporadic.J2 :=
     (S : Subgroup CFSG.Blueprint.NativeSporadic.J2) ⊓ Subgroup.centralizer (S : Set CFSG.Blueprint.NativeSporadic.J2) with hZdef
@@ -95,7 +89,7 @@ private theorem k90uo3_exists_sylow
       (S : Subgroup CFSG.Blueprint.NativeSporadic.J2) ≤ Subgroup.centralizer {a} := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite CFSG.Blueprint.NativeSporadic.J2 :=
-    Nat.finite_of_card_ne_zero (by rw [k90uo3_card_J2]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [Sporadic.J2.card_J2]; norm_num)
   set C : Subgroup CFSG.Blueprint.NativeSporadic.J2 :=
     Subgroup.centralizer ({a} : Set CFSG.Blueprint.NativeSporadic.J2) with hCdef
   have hC0 : Nat.card C ≠ 0 := Nat.card_pos.ne'
@@ -108,15 +102,15 @@ private theorem k90uo3_exists_sylow
     have hdvd : Nat.card C ∣ Nat.card CFSG.Blueprint.NativeSporadic.J2 := Subgroup.card_subgroup_dvd_card C
     have h := (Nat.factorization_le_iff_dvd hC0 (Nat.card_pos.ne' :
       Nat.card CFSG.Blueprint.NativeSporadic.J2 ≠ 0)).mpr hdvd 3
-    rwa [k90uo3_card_J2, k90uo3_fact] at h
+    rwa [Sporadic.J2.card_J2, factorization_three_604800] at h
   have hfac : (Nat.card C).factorization 3 = 3 := by
     have hC' : (Nat.card C).factorization 3 ≠ 2 := by rw [hCdef]; exact hC
     omega
   obtain ⟨Q⟩ := Sylow.nonempty (p := 3) (G := C)
   set Q' : Subgroup CFSG.Blueprint.NativeSporadic.J2 := (Q : Subgroup C).map C.subtype with hQ'def
   have hQ'card : Nat.card Q' = 3 ^ (Nat.card CFSG.Blueprint.NativeSporadic.J2).factorization 3 := by
-    rw [hQ'def, Subgroup.card_subtype, Sylow.card_eq_multiplicity Q, hfac, k90uo3_card_J2,
-      k90uo3_fact]
+    rw [hQ'def, Subgroup.card_subtype, Sylow.card_eq_multiplicity Q, hfac, Sporadic.J2.card_J2,
+      factorization_three_604800]
   set aC : C := ⟨a, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ with haCdef
   have haCord : orderOf aC = 3 := by
     rw [← orderOf_coe aC]
@@ -151,7 +145,7 @@ private theorem k90uo3_exists_zpowers_of_card_three {X : Type} [Group X] [Finite
   have haA : (a : X) ∈ A := a.2
   have haX1 : (a : X) ≠ 1 := fun h => ha1 (Subtype.ext h)
   obtain ⟨hAz, haord⟩ :=
-    CFSG.LocalAnalysis.UniquenessCase.UC22.F09.eq_zpowers_of_card_eq_three hA haA haX1
+    Quasithin.Vol2.Ch11.SecS.C11AmS.S12.eq_zpowers_of_card_three hA haA haX1
   exact ⟨(a : X), haX1, hAz, haord⟩
 
 private theorem k90uo3_card_centralizer_eq {X : Type} [Group X]
@@ -209,10 +203,6 @@ theorem j2OrderThree_890_holds :
     CFSG.RankThree.PartTwo.J2Residue.exists_map_conj_zpowers_eq_J2 hea1 ⟨SA, hSA, hSAC⟩ heb1
       ⟨SB, hSB, hSBC⟩
   exact k90uo3_exists_conj_of_zpowers hAz hBz ⟨g, hg⟩
-
-private theorem k90ufp_two_nsmul {V : Type} [AddCommGroup V] [Module (ZMod 2) V] (w : V) :
-    (2 : ℕ) • w = 0 := by
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 2) 2 w, ZMod.natCast_self 2, zero_smul]
 
 private theorem k90ufp_nsmul_mod_two {V : Type} [AddCommGroup V] [Module (ZMod 2) V] (n : ℕ)
     (w : V) : n • w = (n % 2) • w :=

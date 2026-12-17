@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -119,14 +120,14 @@ theorem c13_cent_R (hc : Ctx13C t L S x₁ x₂ lam rho tau om) :
             · exact (c13_mem_O hc.toCtx13A).1
             · exact (c13_mem_O hc.toCtx13A).2.1) hh
       exact c13_cent_V hc.toCtx13A h hO k hk
-    obtain ⟨s, hs, v, hv, huv⟩ := exists_mul_of_sup hcomm huX'
+    obtain ⟨s, hs, v, hv, huv⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm huX'
     have hvC : v ∈ centralizer ((ctxR t tau x₁ x₂ : Subgroup G) : Set G) :=
       c13_V_cent_R hc.toCtx13B hv
     have hsC : s ∈ centralizer ((ctxR t tau x₁ x₂ : Subgroup G) : Set G) := by
       have hs_eq : s = u * v⁻¹ := by rw [huv]; group
       rw [hs_eq]
       exact (Subgroup.centralizer _).mul_mem hu ((Subgroup.centralizer _).inv_mem hvC)
-    have hs_cases := (mem_closure_pair_of_invol (S4A.t_mul_self hc.hyp)
+    have hs_cases := (mem_closure_pair_of_invol (p12a_hyp_t_sq hc.hyp)
       (by simpa [pow_two] using hc.l44.1)
       (S4A.mem_invCent_iff.mp (hc.le_invCent hc.tau_mem)).symm).mp hs
     have hnc := c13_not_cent_R hc

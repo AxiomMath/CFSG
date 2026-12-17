@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth23
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.InvolutionsN1
 import CFSG.Monster.B.GSide.TriangleHom1782
 public import CFSG.LieType.Multipliers.U62Sylow
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -33,9 +36,6 @@ theorem pow_three_eq_one_of_labels {j : Fin 2} {x x' : CVert} (ha : IsTriA j (cl
   pow_three_eq_one_of_cycle cv0_ne_cw0 (cv0_ne_cu j) (by rw [cvMul_mul, ha.1, hb.1])
     (by rw [cvMul_mul, ha.2.1, hb.2.2]) (by rw [cvMul_mul, ha.2.2, hb.2.1])
 
-theorem clabelS_mul_self (v : CVert) : clabelS v * clabelS v = 1 :=
-  mul_eq_one_iff_eq_inv.2 (clabelS_inv v).symm
-
 theorem false_of_localData {G : Type*} [Group G] {Φ : Shat → G} {g : G} {y : Shat}
     (hD : LocalData Φ g y) : False := by
   obtain ⟨x₀, hx₀, ha₀⟩ := exists_isTriA_adj
@@ -46,7 +46,7 @@ theorem false_of_localData {G : Type*} [Group G] {Φ : Shat → G} {g : G} {y : 
   have h₁ := pow_three_eq_one_of_labels ha₁ hb₁
   have ha₀H : clabelS x₀ ∈ HS := clabelS_mem_HS_of_adj hx₀
   have ha₁H : clabelS x₁ ∉ HS := clabelS_not_mem_HS_of_dist_three hx₁ (mem_vStab.2 ha₁.1)
-  have hT := inv_mul_mem_HS ha₀ hb₀ ha₁ hb₁ h₀ h₁ (clabelS_mul_self x₀') ha₀H ha₁H
+  have hT := inv_mul_mem_HS ha₀ hb₀ ha₁ hb₁ h₀ h₁ (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS x₀') ha₀H ha₁H
   have hyb₀ : y⁻¹ * clabelS x₀' ∈ HS := by
     by_contra hne
     obtain ⟨k, hk, hkH⟩ := exists_triKer_not_mem 0
@@ -70,16 +70,6 @@ theorem false_of_localData {G : Type*} [Group G] {Φ : Shat → G} {g : G} {y : 
   rw [inv_mul_cancel_left, inv_mul_cancel] at hc
   exact hkH (hc.2 (one_mem _))
 
-theorem mul_mul_self_cancel {X : Type*} [Group X] {a b : X} (h : a * a = 1) :
-    a * (a * b) = b := by
-  rw [← mul_assoc, h, one_mul]
-
-theorem mul_self_of_comm {X : Type*} [Group X] {a b : X} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) : a * b * (a * b) = 1 := by
-  calc a * b * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [hab]
-    _ = 1 := by rw [← mul_assoc, ha, one_mul, hb]
-
 @[expose] noncomputable def hsToComm : HS ≃* commutator (vStab cv0) where
   toFun x := ⟨⟨x, HS_le x.2⟩, (coe_mem_HS_iff ⟨x, HS_le x.2⟩).1 x.2⟩
   invFun y := ⟨y, (coe_mem_HS_iff y).2 y.2⟩
@@ -89,7 +79,7 @@ theorem mul_self_of_comm {X : Type*} [Group X] {a b : X} (ha : a * a = 1) (hb : 
 
 @[expose] noncomputable def hsEquiv : HS ≃* commutator Eam :=
   hsToComm.trans ((MulEquiv.subgroupMap vStabEam (commutator (vStab cv0))).trans
-    (MulEquiv.subgroupCongr (map_commutator_of_mulEquiv vStabEam)))
+    (MulEquiv.subgroupCongr (sk_map_commutator vStabEam)))
 
 theorem hsEquiv_cv0 : hsEquiv ⟨clabelS cv0, clabelS_cv0_mem_HS⟩ = cD :=
   Subtype.ext (Subtype.ext coe_lamV0)
@@ -159,11 +149,11 @@ theorem phiOf_cw0 {G : Type*} [Group G] {L : Subgroup G} [Finite G]
     phiOf ι (clabelS cw0) = dOf ι * zOf ι ∧ zOf ι * zOf ι = 1 := by
   have hΦ := phiData_phiOf hL ι hN
   have e1 : clabelS cv0 * (clabelS cv0 * clabelS cw0) = clabelS cw0 :=
-    mul_mul_self_cancel (clabelS_mul_self cv0)
+    mul_mul_cancel_of_mul_self (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS cv0)
   have hcomm : clabelS cv0 * clabelS cw0 = clabelS cw0 * clabelS cv0 :=
     congrArg Subtype.val lamV0_mul_comm
   have e2 : clabelS cv0 * clabelS cw0 * (clabelS cv0 * clabelS cw0) = 1 :=
-    mul_self_of_comm (clabelS_mul_self cv0) (clabelS_mul_self cw0) hcomm
+    mul_mul_self_eq_one (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS cv0) (HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS cw0) hcomm
   refine ⟨(congrArg (phiOf ι) e1).symm.trans ((hΦ.mul _ clabelS_cv0_mem_HS _ xhatS_mem_HS).trans
     (congrArg₂ (· * ·) (phiOf_cv0 ι) (phiOf_xhat ι))), ?_⟩
   exact (congrArg₂ (· * ·) (phiOf_xhat ι) (phiOf_xhat ι)).symm.trans

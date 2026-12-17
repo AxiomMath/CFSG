@@ -9,6 +9,9 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenSixtyFour
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SigmaRankThree13
 import CFSG.LocalAnalysis.UniquenessCase.UC22P20m
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2121E3R847
+import CFSG.Mathlib.Data.Int.ModEq
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CanonicalLocalObstruction
 
 public section
 
@@ -50,8 +53,8 @@ theorem s21_21For_three_of
   obtain ⟨hpp, hp2⟩ := (PartTwo.Three.dataOfSetup hS S).sig_prime p hp
   have hns : PartTwo.s13_NormalSimple (Bar2 S.M) := PartTwo.s13_normalSimple hThin _ hS13
   have hlay : CFSG.perfectResidual (Bar2 S.M) = CFSG.layer (Bar2 S.M) := hS13.hyp131.layer
-  have hLc := PartTwo.s13_barImage_isComponent hL
-  have hKc := PartTwo.s13_barImage_isComponent hK
+  have hLc := uc22p22l_barImage_isComponent hL
+  have hKc := uc22p22l_barImage_isComponent hK
   have hE2 : CFSG.layer (Bar2 S.M) = barImage S.M L ⊔ barImage S.M K := by
     refine le_antisymm ?_ (sup_le (CFSG.LocalCores.component_le_layer hLc)
       (CFSG.LocalCores.component_le_layer hKc))
@@ -72,9 +75,9 @@ theorem s21_21For_three_of
     Subgroup.comap_map_eq_self_of_injective S.M.subtype_injective _
   have hle1 : Hinf S.M ≤ F13.Lp S.M p := by
     refine uc22p20m_le_of_perfect_sup (uc22p21c_Hinf_perfect S.M) (fun x hx => ?_)
-      ((uc22p21c_pCoreOf_le S.M).trans
+      ((uc22p20b_pCoreOf_le S.M).trans
         ((Subgroup.normal_subgroupOf_iff_le_normalizer hLpM).1 (PartTwo.s13_Lp_normal S.M p)))
-      (uc22p21c_isPGroup_pCoreOf S.M)
+      (Quasithin.H13.I1277.pcore_isPGroup S.M)
     obtain ⟨hxM, hxE⟩ := uc22p21c_mem_barPreimage.1
       ((uc22p21c_Hinf_le_oTwoE_iff S.M).2 hlay.le hx)
     rw [← hLp] at hxE
@@ -83,21 +86,21 @@ theorem s21_21For_three_of
     have hx' : (l : G) * (z : G) = x := by
       rw [← Subgroup.coe_mul, hlz]
     rw [← hx']
-    exact Subgroup.mul_mem_sup hl ((CFSG.mem_openPCoreOf_iff z).2 hz)
+    exact Subgroup.mul_mem_sup hl ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff z).2 hz)
   have hle2 : F13.Lp S.M p ≤ Hinf S.M := by
     refine (Subgroup.closure_le _).2 ?_
     rintro x ⟨hxX, k, hk⟩
     obtain ⟨hxM, hxE⟩ := (uc22p21c_mem_barPreimage (M := S.M)
       (Y := CFSG.layer (Bar2 S.M))).1 hxX
-    refine PartTwo.s13_mem_of_barImage_of_pPart (uc22p21c_Hinf_le S.M)
+    refine PartTwo.s13_mem_of_barImage_of_pPart (uc22s209_hinf_le S.M)
       (by rw [hHM]; infer_instance) hpp hp2 hxM ⟨k, by rw [← hk]; exact pow_orderOf_eq_one x⟩ ?_
     rw [show barImage S.M (Hinf S.M) = CFSG.perfectResidual (Bar2 S.M) from
       (congrArg (Subgroup.map (uc22p21cPi S.M)) hHM).trans
-        (uc22p21c_map_perfectResidual _ (uc22p21c_pi_surjective S.M)), hlay]
+        (GH74.GLS.Stage2.Bender.Thm2.L102.map_perfectResidual_of_surjective _ (uc22p21c_pi_surjective S.M)), hlay]
     exact hxE
   obtain ⟨e₁, -⟩ := uc22p20d_bar2Equiv hLpM
     (CFSG.Open.IsSubnormal.step hLpM (PartTwo.s13_Lp_normal S.M p) (.refl S.M))
-  obtain ⟨e₃⟩ := RankThreeTheoremC.exists_mulEquiv_sup_prod (hns _ hLc).2
+  obtain ⟨e₃⟩ := exists_mulEquiv_sup_prod (hns _ hLc).2
     (Subgroup.isPerfect_iff.mp hLc.1.1)
     (Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
       (PartTwo.s13_components_commute hns hLc hKc hne))
@@ -110,7 +113,7 @@ theorem s21_21For_three_of
     congrArg (fun Y : Subgroup (Bar2 S.M) => Opp p (barPreimage S.M
       (Subgroup.centralizer (Y : Set (Bar2 S.M))))) hLp
   refine ⟨le_antisymm hle1 hle2, hS.rank, n, ?_, hn,
-    PartTwo.S17.zmod_of_dvd_two_pow_add_one hpn, fun r hr => hrB r hr.1 hr.2⟩
+    zmod_of_dvd_two_pow_add_one hpn, fun r hr => hrB r hr.1 hr.2⟩
   rcases hLs with ⟨hL2, h1⟩ | ⟨hU, h0⟩
   · have h1' : CFSG.Open.pRank p (Opp p (barPreimage S.M (centE S.M))) = 1 := by
       rw [← hSp]

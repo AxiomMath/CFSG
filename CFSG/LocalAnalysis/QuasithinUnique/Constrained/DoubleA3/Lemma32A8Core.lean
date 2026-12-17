@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A8Excl
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A4Transport
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma32K
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Remark31
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -40,10 +41,6 @@ theorem two_pow_dvd_card_inf_of_sylow {G : Type} [Group G] [Finite G] {H K S : S
     rw [h2]
     exact hK
   exact hcop.dvd_of_dvd_mul_left hdvd
-
-theorem card_subgroupOf_inf {G : Type} [Group G] (X K : Subgroup G) :
-    Nat.card ↥((X ⊓ K).subgroupOf K) = Nat.card ↥(X ⊓ K) :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : X ⊓ K ≤ K)).toEquiv
 
 theorem k32ExclA8_of_index
     (hidx : ∀ (G : Type) [Group G] [Finite G] (T M H S L : Subgroup G) (s x z₁ z₂ : G),

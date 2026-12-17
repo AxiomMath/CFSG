@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Recognition.JankoWongSec4Cd
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -57,12 +59,6 @@ end Generic
 namespace Setup
 
 variable {G : Type} [Group G] [Finite G] {S : Setup G}
-
-omit [Finite G] in
-theorem mem_zpowers_comm {a x y : G} (hx : x ∈ zpowers a) (hy : a * y = y * a) :
-    x * y = y * x := by
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  exact ((show Commute a y from hy).zpow_left j).eq
 
 omit [Finite G] in
 theorem eq_one_of_mem_zpowers_of_eq_inv {a x : G} (ha3 : a ^ 3 = 1) (hx : x ∈ zpowers a)

@@ -145,3 +145,73 @@ structure Sec15Hyp (G : Type) [Group G] [Finite G] (p : ℕ) (A : Subgroup G) (c
     Outcome152Four p E A I ∨ Outcome152Five p E A I
 
 end CFSG.RankThree.PartOne
+
+end
+
+namespace CFSG.RankThree.PartOne.RefFacts
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {E : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.PartOne.S15K.ReflCtx.mul_self_eq_one_of {t : MulAut E} (ht : IsAutReflection p E t) : t * t = 1 := by
+  have h2 : t ^ 2 = 1 := ht.1 ▸ pow_orderOf_eq_one t
+  rwa [pow_two] at h2
+
+end CFSG.RankThree.PartOne.RefFacts
+
+namespace CFSG.RankThree.PartOne.Q1327T
+open CFSG
+open CFSG.RankThree.PartOne
+variable {Q : Type} [Group Q]
+
+public theorem torusImage_top_eq_range (E : Subgroup Q) :
+    torusImage E ⊤ = E.normalizerMonoidHom.range := by
+  unfold torusImage
+  rw [Subgroup.top_subgroupOf, MonoidHom.range_eq_map]
+
+end CFSG.RankThree.PartOne.Q1327T
+
+namespace CFSG.LocalAnalysis.RankThreeUC
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.LocalAnalysis.RankThreeUC
+
+namespace CFSG.RankThree.PartOne.S13K
+
+public theorem IsKt.le_kZero {G : Type} [Group G] {p : ℕ} {E : Subgroup G} {t : MulAut E}
+    {K : Subgroup G} (h : IsKt p E t K) : K ≤ kZero p E t := by
+  by_cases hex : ∃ f, kExceptional p (kZero p E t) f
+  · obtain ⟨f, hf⟩ := hex
+    exact (h.1 f hf).1
+  · exact (h.2 hex).le
+
+end CFSG.RankThree.PartOne.S13K
+
+namespace CFSG.RankThree.PartOne.KFOUT3
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartOne
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {E : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.PartOne.S13K.kZero_le_centralizer_fixed (p : ℕ) (E : Subgroup G) (t : MulAut E) :
+    kZero p E t ≤ Subgroup.centralizer (autFixedInG E t : Set G) := by
+  unfold kZero pElementSubgroup
+  rw [Subgroup.closure_le]
+  intro x hx
+  exact Subgroup.map_subtype_le _ hx.1
+
+end CFSG.RankThree.PartOne.KFOUT3
+
+namespace CFSG.RankThree.PartOne.Sec12Three
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.GroupTheory
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {A : Subgroup G} {c : G} {L : Subgroup G} {E : Subgroup G}
+
+public theorem L_mem_zeroStar (h : Sec12Hyp G p A c L E) : L ∈ sectionTenZeroStar p A :=
+  h.L_mem.1.1
+
+end CFSG.RankThree.PartOne.Sec12Three

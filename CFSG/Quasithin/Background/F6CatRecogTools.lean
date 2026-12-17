@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.KnownMultL2
 import CFSG.Adapters.StatedPSLTwoNine
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -33,21 +36,11 @@ theorem exists_sylow_quotient_mulEquiv {L : Type*} [Group L] [Finite L] (Z : Sub
   refine (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr ?_)
   rw [Sylow.coe_mapSurjective, MonoidHom.range_comp, Subgroup.range_subtype]
 
-theorem isPerfect_of_isSimpleGroup {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) : Group.IsPerfect G := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer] at h
-    exact hab (Subgroup.mem_centralizer_iff.mp (h (Subgroup.mem_top b)) a (Subgroup.mem_top a))
-  · exact h
-
 theorem not_isCyclic_sylow_two {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) (Q : Sylow 2 G) :
     ¬ IsCyclic (Q : Subgroup G) ∧ 4 ∣ Nat.card (Q : Subgroup G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsPerfect G := isPerfect_of_isSimpleGroup hnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnonab
   have hns : ¬ Group.IsSolvable G := Group.IsPerfect.not_isSolvable G
   have hcyc : ¬ IsCyclic (Q : Subgroup G) := by
     intro hc
@@ -105,16 +98,6 @@ theorem sq_sub_one_div_two {m : ℕ} : ((2 * m + 1) ^ 2 - 1) / 2 = 2 * (m * (m +
     omega
   rw [this, Nat.mul_div_cancel_left _ (by norm_num)]
 
-theorem eight_dvd_card_psl_two {q : ℕ} (hq : q % 8 = 1 ∨ q % 8 = 7) :
-    8 ∣ q * ((q ^ 2 - 1) / 2) := by
-  obtain ⟨m, rfl⟩ : ∃ m, q = 2 * m + 1 := ⟨q / 2, by omega⟩
-  rw [sq_sub_one_div_two]
-  have h4 : 4 ∣ m * (m + 1) := by
-    rcases hq with h | h
-    · exact Dvd.dvd.mul_right (by omega : 4 ∣ m) _
-    · exact Dvd.dvd.mul_left (by omega : 4 ∣ m + 1) _
-  exact Dvd.dvd.mul_left (by obtain ⟨c, hc⟩ := h4; exact ⟨c, by rw [hc]; ring⟩) _
-
 theorem sixteen_dvd_card_psl_two {q : ℕ} (hq : q % 16 = 1 ∨ q % 16 = 15) :
     16 ∣ q * ((q ^ 2 - 1) / 2) := by
   obtain ⟨m, rfl⟩ : ∃ m, q = 2 * m + 1 := ⟨q / 2, by omega⟩
@@ -139,15 +122,6 @@ theorem not_eight_dvd_card_psl_two {q : ℕ} (hq : q % 8 = 3 ∨ q % 8 = 5) :
   have hw : Odd ((2 * m + 1) * u) := Nat.odd_mul.mpr ⟨⟨m, rfl⟩, hu⟩
   obtain ⟨w, hw'⟩ := hw
   rw [show (2 * m + 1) * (2 * (2 * u)) = 4 * ((2 * m + 1) * u) by ring, hw']
-  omega
-
-theorem odd_sq_mod_eight {p : ℕ} (hp : Odd p) : p ^ 2 % 8 = 1 := by
-  obtain ⟨m, rfl⟩ := hp
-  obtain ⟨t, ht⟩ := Nat.even_mul_succ_self m
-  have : (2 * m + 1) ^ 2 = 8 * t + 1 := by
-    have h : (2 * m + 1) ^ 2 = 4 * (m * (m + 1)) + 1 := by ring
-    rw [h, ht]
-    ring
   omega
 
 section PRank
@@ -200,20 +174,6 @@ theorem center_of_quotient_psl_two {L : Type} [Group L] [Finite L] [Group.IsPerf
   have := (h2 h9).2
   rwa [hker] at this
 
-theorem orderOf_dvd_four_hundred_twenty (σ : Equiv.Perm (Fin 7)) : orderOf σ ∣ 420 := by
-  rw [← Equiv.Perm.lcm_cycleType]
-  refine Multiset.lcm_dvd.mpr fun n hn => ?_
-  have h1 := Equiv.Perm.le_card_support_of_mem_cycleType hn
-  have h2 := Equiv.Perm.two_le_of_mem_cycleType hn
-  have h3 : σ.support.card ≤ 7 := by
-    simpa using Finset.card_le_univ σ.support
-  have h7 : n ≤ 7 := h1.trans h3
-  interval_cases n <;> norm_num
-
-theorem card_alternating_seven : Nat.card ↥(alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.card_eq_fintype_card, Nat.factorial]
-
 theorem sylow_three_alternating_seven (Q : Sylow 3 ↥(alternatingGroup (Fin 7))) :
     CFSG.Open.IsElemAbelian 3 (Q : Subgroup ↥(alternatingGroup (Fin 7))) ∧
       Nat.card (Q : Subgroup ↥(alternatingGroup (Fin 7))) = 3 ^ 2 := by
@@ -223,7 +183,7 @@ theorem sylow_three_alternating_seven (Q : Sylow 3 ↥(alternatingGroup (Fin 7))
     simp [Nat.card_eq_fintype_card, Nat.factorial]
   have hQ : Nat.card (Q : Subgroup ↥(alternatingGroup (Fin 7))) = 3 ^ 2 := by
     rw [Sylow.card_eq_multiplicity, hcard, Nat.factorization_mul (by norm_num) (by norm_num),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   refine ⟨⟨IsPGroup.isMulCommutative_of_card_eq_prime_sq hQ, fun x hx => ?_⟩, hQ⟩
   · have h9 : orderOf x ∣ 9 := by

@@ -183,7 +183,7 @@ theorem layerMap_xUnit
     simp only [Subgroup.coe_mul]
     rw [← pinnedX_single, pinnedX_conj_of_isRoot hτ h2 (isRoot_single τ j) hα.1 h₃ h₄
       (by rwa [add_comm]), add_comm, mul_comm c c']
-  · rw [rootVec_of_not hr, smul_zero, layerMap_zero, mul_one]
+  · rw [Blueprint.Chevalley.rootVec_of_not_isRoot hr, smul_zero, layerMap_zero, mul_one]
     congr 1
     refine Subtype.ext ?_
     rw [coe_conjRestrict]
@@ -213,7 +213,7 @@ theorem layerMap_yUnit
     simp only [Subgroup.coe_mul]
     rw [← pinnedX_neg_single, pinnedX_conj_of_isRoot hτ h2 (isRoot_neg_single τ j) hα.1 h₅ h₆
       (by rwa [neg_add_eq_sub]), neg_add_eq_sub, mul_comm c c']
-  · rw [rootVec_of_not hr, smul_zero, layerMap_zero, mul_one]
+  · rw [Blueprint.Chevalley.rootVec_of_not_isRoot hr, smul_zero, layerMap_zero, mul_one]
     congr 1
     refine Subtype.ext ?_
     rw [coe_conjRestrict]
@@ -236,7 +236,7 @@ theorem layerMap_of_basis
     obtain ⟨α, hα, rfl⟩ := mem_layerRoots_of_mem_gradedLabels (hx hb)
     have e : Finsupp.single (Sum.inr ⟨α, hα.1⟩ : Label τ) (x (Sum.inr ⟨α, hα.1⟩)) =
         x (Sum.inr ⟨α, hα.1⟩) • rootVec τ K α := by
-      rw [rootVec_of_isRoot hα.1, Finsupp.smul_single, smul_eq_mul, mul_one]
+      rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα.1, Finsupp.smul_single, smul_eq_mul, mul_one]
     rw [e]
     exact hbasis α hα _
   conv_lhs => rw [← Finsupp.sum_single x]

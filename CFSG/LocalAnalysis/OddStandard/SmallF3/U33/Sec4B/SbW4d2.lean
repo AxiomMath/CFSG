@@ -40,7 +40,7 @@ theorem w4_conj_tau_cases (hc : W4Ctxa t L S x₁ x₂ lam rho tau) {g : G}
     g * tau * g⁻¹ ∈ tau • (fourGrp x₁ x₂ : Set G) ∨
       g * tau * g⁻¹ ∈ (t * tau) • (fourGrp x₁ x₂ : Set G) := by
   have hc4 : Ctx4 t L S x₁ x₂ lam rho tau := hc.toCtx10.toCtx4
-  have ht2 : t * t = 1 := S4A.t_mul_self hc4.hyp
+  have ht2 : t * t = 1 := p12a_hyp_t_sq hc4.hyp
   have htau2 : tau * tau = 1 := by simpa [pow_two] using hc4.l44.1
   have htauX : tau ∈ ctxX t tau x₁ x₂ := Subgroup.subset_closure (by simp)
   have hX : g * tau * g⁻¹ ∈ ctxX t tau x₁ x₂ := (Subgroup.mem_normalizer_iff.mp hg tau).mp htauX
@@ -82,31 +82,6 @@ theorem w4_conj_tau_cases (hc : W4Ctxa t L S x₁ x₂ lam rho tau) {g : G}
           = t * (tau * tau) * t * (g * tau * g⁻¹) := by group
         _ = g * tau * g⁻¹ := by rw [htau2, mul_one, ht2, one_mul]
 
-theorem w4_baseGrp_le_L (h : Ctx0 t L S x₁ x₂ lam rho) : baseGrp x₁ x₂ ≤ L := by
-  rw [baseGrp]
-  refine (Subgroup.closure_le (K := L)).mpr ?_
-  intro a ha
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
-  rcases ha with rfl | rfl
-  · exact (S4A.generators_mem_L h).1
-  · exact (S4A.generators_mem_L h).2.1
-
-theorem w4_fpf (h : Ctx0 t L S x₁ x₂ lam rho) {f : G} (hf : f ∈ fourGrp x₁ x₂)
-    (hcomm : rho * f = f * rho) : f = 1 := by
-  have hfB : f ∈ baseGrp x₁ x₂ := by
-    have hfeq := hf
-    rw [(WreathRel.fourGrp_eq_omega h.wreath).1] at hfeq
-    exact (Subgroup.mem_closure.mp hfeq) (baseGrp x₁ x₂) (fun _ ha => ha.1)
-  have hfL : f ∈ L := w4_baseGrp_le_L h hfB
-  have hfW : f ∈ ctxW t x₁ x₂ := Subgroup.mem_sup_right hfB
-  have hfC : f ∈ Subgroup.centralizer ({rho} : Set G) :=
-    Subgroup.mem_centralizer_singleton_iff.mpr hcomm.symm
-  have hfP : f ∈ twoCore t := by
-    have hmem : f ∈ ctxW t x₁ x₂ ⊓ Subgroup.centralizer ({rho} : Set G) := ⟨hfW, hfC⟩
-    rwa [h.cent_rho] at hmem
-  have hmem : f ∈ twoCore t ⊓ L := ⟨hfP, hfL⟩
-  rwa [h.hyp.twoCore_inf, Subgroup.mem_bot] at hmem
-
 theorem w4_rho_norm (hc : W4Ctxa t L S x₁ x₂ lam rho tau) {a : G} (ha : a ∈ fourGrp x₁ x₂) :
     a * (rho * a * rho⁻¹) * (rho⁻¹ * a * rho) = 1 := by
   have hc4 : Ctx4 t L S x₁ x₂ lam rho tau := hc.toCtx10.toCtx4
@@ -137,7 +112,7 @@ theorem w4_rho_norm (hc : W4Ctxa t L S x₁ x₂ lam rho tau) {a : G} (ha : a �
           _ = (rho * a * rho⁻¹) * (a * (rho⁻¹ * a * rho)) := by rw [hca]
           _ = ((rho * a * rho⁻¹) * a) * (rho⁻¹ * a * rho) := by group
           _ = (a * (rho * a * rho⁻¹)) * (rho⁻¹ * a * rho) := by rw [hba]
-  refine w4_fpf hc0 (mul_mem (mul_mem ha h1) h2) ?_
+  refine p0b_eq_one_of_commute_rho_of_mem_fourGrp hc0 (mul_mem (mul_mem ha h1) h2) ?_
   calc rho * (a * (rho * a * rho⁻¹) * (rho⁻¹ * a * rho)) =
       (rho * (a * (rho * a * rho⁻¹) * (rho⁻¹ * a * rho)) * rho⁻¹) * rho := by group
     _ = (a * (rho * a * rho⁻¹) * (rho⁻¹ * a * rho)) * rho := by rw [hconj]

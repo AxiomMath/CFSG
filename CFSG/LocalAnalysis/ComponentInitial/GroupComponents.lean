@@ -3,6 +3,9 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import CFSG.Assembly.Subnormal
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -13,18 +16,11 @@ open CFSG.Assembly (IsComponentOf IsSubnormal IsElemAbelian pRank)
 
 variable {G : Type*} [Group G]
 
-theorem isElemAbelian_iff_isElementaryAbelian {p : ℕ} {E : Subgroup G} :
-    IsElemAbelian p E ↔ IsElementaryAbelian p E :=
-  CFSG.Open.isElemAbelian_iff_isElementaryAbelian
-
-theorem isPGroup_of_isElemAbelian {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
 theorem isElemAbelian_sup_zpowers {E : Subgroup G} (hE : IsElemAbelian 2 E) {w : G}
     (hw : w ^ 2 = 1) (hwE : ∀ x ∈ E, x * w = w * x) : IsElemAbelian 2 (E ⊔ zpowers w) := by
-  have : IsElementaryAbelian 2 E := isElemAbelian_iff_isElementaryAbelian.mp hE
+  have : IsElementaryAbelian 2 E := Open.isElemAbelian_iff_isElementaryAbelian.mp hE
   have : IsElementaryAbelian 2 (zpowers w) := IsElementaryAbelian.zpowers_of_pow_eq_one hw
-  refine isElemAbelian_iff_isElementaryAbelian.mpr
+  refine Open.isElemAbelian_iff_isElementaryAbelian.mpr
     (IsElementaryAbelian.sup_of_le_centralizer ?_)
   rw [zpowers_le]
   exact mem_centralizer_iff.mpr hwE
@@ -44,12 +40,6 @@ theorem pRank_eq_of_forall_card_le [Finite G] {p : ℕ} (hp : 1 < p) {H A : Subg
   unfold pRank
   exact le_antisymm (csSup_le ⟨r, A, hAH, hA, hcard⟩ hmem) (le_csSup ⟨r, hmem⟩ ⟨A, hAH, hA, hcard⟩)
 
-theorem mem_smul_sylow_iff {H : Type*} [Group H] {p : ℕ} (P : Sylow p H) (g x : H) :
-    x ∈ g • P ↔ g⁻¹ * x * g ∈ P := by
-  change x ∈ ((g • P : Sylow p H) : Subgroup H) ↔ g⁻¹ * x * g ∈ (P : Subgroup H)
-  rw [Sylow.coe_subgroup_smul, mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def,
-    MulAut.conj_inv_apply]
-
 theorem exists_conj_mem_sylow [Finite G] {p : ℕ} [Fact p.Prime] {C E : Subgroup G}
     (hEC : E ≤ C) (hE : IsPGroup p E) (P : Sylow p C) :
     ∃ g : C, ∀ x : C, (x : G) ∈ E → g⁻¹ * x * g ∈ P := by
@@ -59,39 +49,11 @@ theorem exists_conj_mem_sylow [Finite G] {p : ℕ} [Fact p.Prime] {C E : Subgrou
   refine ⟨g, fun x hx => ?_⟩
   have hxQ : x ∈ Q := hQ hx
   rw [← hg] at hxQ
-  exact (mem_smul_sylow_iff P g x).mp hxQ
+  exact (mem_sylow_smul_iff_inv_mul_mul_mem P g x).mp hxQ
 
 theorem isSubnormal_map (φ : MulAut G) {H K : Subgroup G} (h : IsSubnormal H K) :
     IsSubnormal (H.map φ.toMonoidHom) (K.map φ.toMonoidHom) :=
   h.map φ.toMonoidHom
-
-theorem map_centralizer_singleton (φ : MulAut G) (a : G) :
-    (centralizer {a}).map φ.toMonoidHom = centralizer {φ a} := by
-  ext x
-  rw [mem_map_equiv, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' := congrArg φ h
-    rwa [map_mul, map_mul, MulEquiv.apply_symm_apply] at h'
-  · intro h
-    have h' := congrArg φ.symm h
-    rwa [map_mul, map_mul, MulEquiv.symm_apply_apply] at h'
-
-theorem map_conj_eq_of_mem_centralizer {J : Subgroup G} {d : G}
-    (hd : d ∈ centralizer (J : Set G)) : J.map (MulAut.conj d).toMonoidHom = J := by
-  ext x
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    have hc := mem_centralizer_iff.mp hd _ h
-    have hx : d⁻¹ * x * d = x := by
-      apply mul_right_cancel (b := d)
-      rw [hc]
-      group
-    rwa [hx] at h
-  · intro h
-    rw [mul_assoc, mem_centralizer_iff.mp hd x h, inv_mul_cancel_left]
-    exact h
 
 section NoFourGroup
 
@@ -102,17 +64,17 @@ theorem eq_of_commute_of_no_four_group (haC : a ∈ C) (ha : orderOf a = 2)
     {u : G} (huC : u ∈ C) (hu : orderOf u = 2) (hau : a * u = u * a) : u = a := by
   have ha2 : a ^ 2 = 1 := ha ▸ pow_orderOf_eq_one a
   have hu2 : u ^ 2 = 1 := hu ▸ pow_orderOf_eq_one u
-  have hza : IsElemAbelian 2 (zpowers a) := isElemAbelian_iff_isElementaryAbelian.mpr
+  have hza : IsElemAbelian 2 (zpowers a) := Open.isElemAbelian_iff_isElementaryAbelian.mpr
     (IsElementaryAbelian.zpowers_of_pow_eq_one ha2)
   have hEab : IsElemAbelian 2 (zpowers a ⊔ zpowers u) := by
     refine isElemAbelian_sup_zpowers hza hu2 ?_
     rintro _ ⟨k, rfl⟩
     exact ((Commute.zpow_left hau k)).eq
   have hEC : zpowers a ⊔ zpowers u ≤ C := sup_le (zpowers_le.mpr haC) (zpowers_le.mpr huC)
-  have hcard := hE _ hEC hEab (mem_sup_left (mem_zpowers a))
+  have hcard := hE _ hEC hEab (Subgroup.mem_sup_left (mem_zpowers a))
   have heq : zpowers a = zpowers a ⊔ zpowers u :=
     eq_of_le_of_card_ge le_sup_left (by rw [Nat.card_zpowers, ha]; exact hcard)
-  have huA : u ∈ zpowers a := heq ▸ mem_sup_right (mem_zpowers u)
+  have huA : u ∈ zpowers a := heq ▸ Subgroup.mem_sup_right (mem_zpowers u)
   obtain ⟨k, hk⟩ := mem_zpowers_iff.mp huA
   rw [← zpow_mod_orderOf, ha] at hk
   rcases Int.emod_two_eq_zero_or_one k with h0 | h1
@@ -200,10 +162,6 @@ section Components
 
 variable {a : G} {J : Subgroup G}
 
-theorem mem_centralizer_of_le_centralizer_singleton (hJa : J ≤ centralizer {a}) :
-    a ∈ centralizer (J : Set G) :=
-  mem_centralizer_iff.mpr fun _ hj => mem_centralizer_singleton_iff.mp (hJa hj)
-
 variable [Finite G]
 
 theorem pRank_centralizer_eq_one_of_no_four_group (ha : orderOf a = 2)
@@ -211,10 +169,10 @@ theorem pRank_centralizer_eq_one_of_no_four_group (ha : orderOf a = 2)
     (hE : ∀ E : Subgroup G, E ≤ centralizer (J : Set G) → IsElemAbelian 2 E → a ∈ E →
       Nat.card E ≤ 2) :
     pRank 2 (centralizer (J : Set G)) = 1 := by
-  have haC := mem_centralizer_of_le_centralizer_singleton hJ.1
+  have haC := cKind_mem_centralizer hJ.1
   have ha2 : a ^ 2 = 1 := ha ▸ pow_orderOf_eq_one a
   refine pRank_eq_of_forall_card_le one_lt_two (zpowers_le.mpr haC)
-    (isElemAbelian_iff_isElementaryAbelian.mpr (IsElementaryAbelian.zpowers_of_pow_eq_one ha2))
+    (Open.isElemAbelian_iff_isElementaryAbelian.mpr (IsElementaryAbelian.zpowers_of_pow_eq_one ha2))
     (by rw [Nat.card_zpowers, ha, pow_one]) fun E hEC hEab => ?_
   rw [pow_one]
   exact card_le_two_of_no_four_group haC ha hE hEC hEab
@@ -225,7 +183,7 @@ theorem exists_conj_eq_of_component_no_four_group (ha : orderOf a = 2)
       Nat.card E ≤ 2)
     {t : G} (htC : t ∈ centralizer (J : Set G)) (ht : orderOf t = 2) :
     ∃ c ∈ centralizer (J : Set G), c⁻¹ * a * c = t :=
-  exists_conj_eq_of_no_four_group (mem_centralizer_of_le_centralizer_singleton hJ.1) ha hE htC ht
+  exists_conj_eq_of_no_four_group (cKind_mem_centralizer hJ.1) ha hE htC ht
 
 theorem isComponentOf_centralizer_of_no_four_group (ha : orderOf a = 2)
     (hJ : IsComponentOf J (centralizer {a}))
@@ -237,7 +195,7 @@ theorem isComponentOf_centralizer_of_no_four_group (ha : orderOf a = 2)
   refine ⟨fun j hj => mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp htC j hj), ?_,
     hJ.2.2⟩
   have h := isSubnormal_map (MulAut.conj c⁻¹) hJ.2.1
-  rwa [map_conj_eq_of_mem_centralizer (inv_mem hcC), map_centralizer_singleton,
+  rwa [map_conj_eq_of_le_centralizer (inv_mem hcC), map_centralizer_singleton_apply,
     MulAut.conj_apply, inv_inv, hct] at h
 
 theorem no_four_group_witness_universal_component (ha : orderOf a = 2)
@@ -260,12 +218,12 @@ theorem pRank_centralizer_eq_pRank {A : Subgroup G} (hAJ : A ≤ centralizer (J 
     pRank 2 (centralizer (J : Set G)) = pRank 2 A := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set C := centralizer (J : Set G) with hCdef
-  obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hA).exists_card_eq
+  obtain ⟨k, hk⟩ := (Open.IsElemAbelian.isPGroup hA).exists_card_eq
   have hrankA : pRank 2 A = k :=
     pRank_eq_of_forall_card_le one_lt_two le_rfl hA hk fun E hEA _ => hk ▸ card_le_of_le hEA
   rw [hrankA]
   have hA' : IsPGroup 2 (A.subgroupOf C) :=
-    (isPGroup_of_isElemAbelian hA).of_equiv (subgroupOfEquivOfLe hAJ).symm
+    (Open.IsElemAbelian.isPGroup hA).of_equiv (subgroupOfEquivOfLe hAJ).symm
   obtain ⟨P, hP⟩ := hA'.exists_le_sylow
   obtain ⟨a₀, ha₀⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hA1
   have ha₀1 : (a₀ : G) ≠ 1 := fun h => ha₀ (Subtype.ext h)
@@ -290,13 +248,13 @@ theorem pRank_centralizer_eq_pRank {A : Subgroup G} (hAJ : A ≤ centralizer (J 
     have hAz : IsElemAbelian 2 (A ⊔ zpowers w) :=
       isElemAbelian_sup_zpowers hA hw2 fun x hx => hwP ⟨x, hAJ hx⟩ (hP hx)
     have hAzC : A ⊔ zpowers w ≤ C := sup_le hAJ (zpowers_le.mpr hwC)
-    have hcard := hmax _ ha₀2 (hcomp _ a₀.2 ha₀1) _ hAzC hAz (mem_sup_left a₀.2)
+    have hcard := hmax _ ha₀2 (hcomp _ a₀.2 ha₀1) _ hAzC hAz (Subgroup.mem_sup_left a₀.2)
     have heq : A = A ⊔ zpowers w := eq_of_le_of_card_ge le_sup_left hcard
     rw [heq]
-    exact mem_sup_right (mem_zpowers w)
+    exact Subgroup.mem_sup_right (mem_zpowers w)
   have hJw := hcomp w hwA hw1
   refine pRank_eq_of_forall_card_le one_lt_two hAJ hA hk fun E hEC hEab => ?_
-  obtain ⟨g, hg⟩ := exists_conj_mem_sylow hEC (isPGroup_of_isElemAbelian hEab) P
+  obtain ⟨g, hg⟩ := exists_conj_mem_sylow hEC (Open.IsElemAbelian.isPGroup hEab) P
   set E' := E.map (MulAut.conj (g : G)⁻¹).toMonoidHom with hE'
   have hE'C : E' ≤ C := by
     rintro _ ⟨x, hx, rfl⟩
@@ -310,7 +268,7 @@ theorem pRank_centralizer_eq_pRank {A : Subgroup G} (hAJ : A ≤ centralizer (J 
     exact h
   have hE'z := isElemAbelian_sup_zpowers (isElemAbelian_map hEab _) hw2 hE'w
   have hcard := hmax w hword hJw _ (sup_le hE'C (zpowers_le.mpr hwC)) hE'z
-    (mem_sup_right (mem_zpowers w))
+    (Subgroup.mem_sup_right (mem_zpowers w))
   rw [← hk]
   calc Nat.card E = Nat.card E' := (card_map_of_injective (MulAut.conj _).injective).symm
     _ ≤ Nat.card ↥(E' ⊔ zpowers w) := card_le_of_le le_sup_left

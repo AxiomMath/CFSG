@@ -6,7 +6,6 @@ public import CFSG.ClassicalInvolution.Phan.PhanDn.QTwo.WeakFamily
 import CFSG.ClassicalInvolution.Phan.PhanDn.QTwo.A3Mark
 public import CFSG.ClassicalInvolution.Phan.Assembly
 public import CFSG.ClassicalInvolution.Phan.Universal
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 
 public section
 

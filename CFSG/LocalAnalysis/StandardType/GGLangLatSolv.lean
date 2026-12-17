@@ -166,7 +166,7 @@ theorem isSolvable_rationalComponent_of_latSolv
     have hs1' : s = 1 := hs1 hmaps hfin
     have hrk : compRank (componentRoots (rootCharHom a) i) = 2 :=
       compRank_eq_two_of_ncard_eq_six hΨ h6
-    have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+    have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
     obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨσ⟩ :=
       exists_frame_of_typeA_tag_T_of_prime g2LongA2Frame_proved S hp hpL hTp i (by omega)
         (by rw [hrk]; omega)

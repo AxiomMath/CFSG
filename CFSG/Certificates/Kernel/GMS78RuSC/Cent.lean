@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.GMS78RuSCent
 import CFSG.Certificates.Kernel.GMS78RuP.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -33,16 +36,6 @@ private theorem sCentT_eq (m : Nat → Nat → Nat) (u base : Nat) (acc : List N
     · simp
     · simp
 
-private theorem land255 (x : Nat) : Nat.land x 255 = x % 256 := by
-  have := Nat.and_two_pow_sub_one_eq_mod x 8
-  simpa using this
-
-private theorem land7 (x : Nat) : Nat.land x 7 = x % 8 := by
-  have := Nat.and_two_pow_sub_one_eq_mod x 3
-  simpa using this
-
-private theorem shr (x k : Nat) : Nat.shiftRight x k = x / 2 ^ k := Nat.shiftRight_eq_div_pow x k
-
 @[expose] def CommTests (m : Nat → Nat → Nat) (DPR : List Nat) (DM u : Nat) : Prop :=
   ∀ p, m p u = m u p →
     cDTest DM (Nat.land (Nat.shiftRight p 10) 7) (Nat.land (Nat.shiftRight u 10) 7) = true ∧
@@ -70,9 +63,9 @@ private theorem blockT (m : Nat → Nat → Nat) (DPR : List Nat) (DM u pd j bas
   · simp
   · have h := (hm _ (Nat.eq_of_beq_eq_true hg)).2
     have e1 : Nat.land (Nat.shiftRight (pc + (1024 * pd + 256 * j)) 10) 7 = pd := by
-      rw [land7, shr]; omega
+      rw [ru16_land7, sh_div]; omega
     have e2 : Nat.land (pc + (1024 * pd + 256 * j)) 255 = pc := by
-      rw [land255]; omega
+      rw [land_255]; omega
     rw [e1, e2] at h
     simp only [h, Bool.and_self]
 
@@ -88,7 +81,7 @@ private theorem sCentD_eq (m : Nat → Nat → Nat) (DPR : List Nat) (DM u pd : 
     intro p hp
     rw [List.mem_range'_1] at hp
     have e1 : Nat.land (Nat.shiftRight p 10) 7 = pd := by
-      rw [land7, shr]; omega
+      rw [ru16_land7, sh_div]; omega
     cases hg : Nat.beq (m p u) (m u p)
     · simp
     · have h := (hm p (Nat.eq_of_beq_eq_true hg)).1
@@ -149,7 +142,7 @@ private theorem sKey_eq (m : Nat → Nat → Nat) (u : Nat) : ∀ n : Nat,
   | n + 1 => by
     change strictN (sKey m n u) (fun a => Bool.rec (motive := fun _ => Nat) a
       (Nat.add a (keyV m u n)) (Nat.beq (m n u) (m u n))) = _
-    rw [P117.strictN_eq, sKey_eq m u n, List.range_succ, List.filter_append]
+    rw [KS.Ord.strictN_eqO, sKey_eq m u n, List.range_succ, List.filter_append]
     cases h : Nat.beq (m n u) (m u n)
     · simp [h]
     · simp [h, Nat.add_comm]
@@ -159,7 +152,7 @@ private theorem sKeyL_eq (m : Nat → Nat → Nat) (u : Nat) : ∀ C : List Nat,
   | [] => rfl
   | p :: C => by
     change strictN (sKeyL m u C) (fun a => Nat.add a (keyV m u p)) = _
-    rw [P117.strictN_eq, sKeyL_eq m u C, List.map_cons, List.sum_cons]
+    rw [KS.Ord.strictN_eqO, sKeyL_eq m u C, List.map_cons, List.sum_cons]
     exact Nat.add_comm _ _
 
 theorem sKeyL_filter (m : Nat → Nat → Nat) (u : Nat) :

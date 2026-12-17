@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtE217L27Grp
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,8 +12,6 @@ namespace E217L27
 section Word
 
 variable {Γ : Type*} [Group Γ]
-
-theorem inv_eq_of_sq {y : Γ} (h : y * y = 1) : y⁻¹ = y := inv_eq_of_mul_eq_one_right h
 
 theorem word_lemma {av aa ac as as' avsv avs'v : Γ} (T1 : av * aa * ac = 1)
     (T3 : ac * as * as' = 1) (T2 : aa * avsv * avs'v = 1) (c2 : avsv * avs'v = avs'v * avsv)

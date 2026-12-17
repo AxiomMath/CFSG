@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofCentAut
 import CFSG.RankThree.PartTwo.Sec14.Item148RankProofFieldTools
 import CFSG.LieType.SteinbergBRMulEquivCores
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -73,7 +74,7 @@ theorem piCard_mod_three {f₀ : ℕ} (hq : ModThree π (2 ^ (3 * f₀))) :
   have hcube : 2 ^ (3 * f₀) = (2 ^ f₀) ^ 3 := by rw [← pow_mul, mul_comm]
   have hmod : 2 ^ (3 * f₀) % 3 = 2 ^ f₀ % 3 := by
     rw [hcube]
-    exact Sec14.Item148Rank.pow_three_mod_three148 _
+    exact pow_three_mod_three _
   have hne : 2 ^ f₀ % 3 ≠ 0 := by
     intro h0
     have h3 : 3 ∣ 2 ^ f₀ := Nat.dvd_of_mod_eq_zero h0
@@ -157,7 +158,7 @@ theorem not_two_dvd_card_of_block (hK : PiField π 2 m K) (hq : ModThree π (2 ^
       rw [not_nontrivial_iff_subsingleton] at hnt
       have : Subsingleton (Q ⧸ Subgroup.center Q) := QuotientGroup.mk_surjective.subsingleton
       exact not_nontrivial_iff_subsingleton.mpr this hQ.2.1.toNontrivial
-    exact CFSG.LieType.SteinbergBR.not_isSolvable_of_isPerfect hQs
+    exact AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect hQs
   have hRQc : RQ ≤ Subgroup.center Q :=
     CFSG.ComponentClassification.Quasisimple.normal_le_center_of_ne_top
       ⟨hQ.1.commutator_eq_top, hQ.2.1⟩ RQ hRQtop

@@ -5,6 +5,10 @@ import CFSG.RankThree.PartTwo.Sec4.Item424Res6ProofFrame
 import CFSG.RankThree.PartTwo.Sec4.Item417Res2ProofEven
 import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldTwo
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -176,7 +180,7 @@ theorem exists_not_normalizes_of_slPi (hK : PiField π p f K) (hq : ModThree π 
     have : n * a * n⁻¹ = (n * (a * n⁻¹ * a⁻¹)) * a := by group
     rw [this]
     exact A.mul_mem hmA ha
-  refine ⟨n, hnL, mem_normalizer_of_conj_mem hnA, fun hmem => ?_⟩
+  refine ⟨n, hnL, mem_normalizer_of_forall_conj_mem hnA, fun hmem => ?_⟩
   rw [mem_zpowers_iff_mem_range_orderOf, hbo] at hmem
   obtain ⟨j, -, hj⟩ := Finset.mem_image.mp hmem
   have hnbL : n * b * n⁻¹ ∈ L := ‹L.Normal›.conj_mem b hbL n

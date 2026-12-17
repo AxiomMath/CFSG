@@ -12,6 +12,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec12Certified
 public import CFSG.RankThree.GF2n.Stroth80.Sec34ClassicalProof
 public import CFSG.GroupTheory.Fitting.SimpleNormal
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneDXField
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public noncomputable section
 
@@ -70,7 +71,7 @@ theorem lgenBar_eq_fstar_E4_of (h34 : Stroth34Statement) (hGen : StrothGenByBSta
   obtain ⟨t, hD, hE4⟩ := h4
   obtain ⟨hN, f, hf, hLF⟩ :=
     lieModel_of_caseE4_recursion hb (hSt _ hb.1) SubCfg.subConfigE4Statement_holds hc hD hE4
-  have hS : IsSimpleGroup (FStar (SubCfgGroup M Q Z)) := Timmesfeld.isSimpleGroup_of_lieModel hLF
+  have hS : IsSimpleGroup (FStar (SubCfgGroup M Q Z)) := Evidence.isSimpleGroup_of_lieModel hLF
   have hq4 : 4 ≤ Nat.card Z := hc.ctx.hyp.q4
   have hf1 : 1 ≤ f := by
     rcases Nat.eq_zero_or_pos f with rfl | h
@@ -111,7 +112,7 @@ theorem lgenBar_eq_fstar_E4_of (h34 : Stroth34Statement) (hGen : StrothGenByBSta
     exact hn.map _ (QuotientGroup.mk'_surjective _)
   have hne : bar (H0 M Z) Q (Lgen M (LB M Q B)) ≠ ⊥ := by
     intro h
-    have htL : t ∈ Lgen M (LB M Q B) := le_Lgen_self M _ hD.2.1
+    have htL : t ∈ Lgen M (LB M Q B) := le_Lgen_aux M _ hD.2.1
     have hmem : QuotientGroup.mk' (Q.subgroupOf (H0 M Z)) ⟨t, hLH htL⟩ ∈
         bar (H0 M Z) Q (Lgen M (LB M Q B)) := ⟨⟨t, hLH htL⟩, htL, rfl⟩
     rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
@@ -131,7 +132,7 @@ theorem lgenBar_eq_fstar_E4_of (h34 : Stroth34Statement) (hGen : StrothGenByBSta
     intro A hA
     obtain ⟨hcard, -, hLBle⟩ := hpt A hA
     have hbar : Nat.card (bar (H0 M Z) Q (LB M Q A)) * Nat.card Q = Nat.card (LB M Q A) :=
-      bar_card_mul_card_of_le le_sup_left (hLBle.trans hLH)
+      Tim37.card_bar_mul_card_of_le le_sup_left (hLBle.trans hLH)
     rw [hcard] at hbar
     exact Nat.eq_of_mul_eq_mul_right Nat.card_pos (by rw [hbar, mul_comm])
   have hiso : ∀ A : Subgroup G, Ctx M Q Z A → ∀ a ∈ bar (H0 M Z) Q (LB M Q A),

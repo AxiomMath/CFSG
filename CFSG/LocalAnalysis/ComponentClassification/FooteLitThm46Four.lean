@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm46Pair
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm46Inputs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -11,17 +14,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-theorem MulAut.congr_conj {X Y : Type*} [Group X] [Group Y] (ε : X ≃* Y) (x : X) :
-    MulAut.congr ε (MulAut.conj x) = MulAut.conj (ε x) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem eq_one_of_mem_of_odd {P O : Subgroup G} (hP : IsPGroup 2 P) (hO : Odd (Nat.card O))
-    {x : G} (hxP : x ∈ P) (hxO : x ∈ O) : x = 1 := by
-  have h1 := eq_bot_of_le_two_group_of_le_odd hP hO (zpowers_le.mpr hxP) (zpowers_le.mpr hxO)
-  rw [zpowers_eq_bot] at h1
-  exact h1
 
 theorem exists_card_eight_le_coreActionKernel (h : FooteSec4 G L) (hE8 : FooteL2FourgroupE8)
     {M₁ M₂ : Subgroup G} (hM₁ : IsFooteM L M₁) (hM₂ : IsFooteM L M₂)
@@ -51,8 +43,8 @@ theorem exists_card_eight_le_coreActionKernel (h : FooteSec4 G L) (hE8 : FooteL2
     intro m hm hmN
     rw [hΦ, MonoidHom.comp_apply,
       show (⟨m, hmN⟩ : N) = ⟨((⟨m, hm⟩ : M₂) : G), hmN⟩ from rfl,
-      oddBarConj_eq_conj' (⟨m, hm⟩ : M₂) hmN]
-    exact MulAut.congr_conj ε _
+      CatFactsSmall.oddBarConj_of_mem (⟨m, hm⟩ : M₂) hmN]
+    exact congr_conj_eq ε _
   have hF₁N : F₁ ≤ N := hF₁.trans inf_le_right
   set E := (F₁.subgroupOf N).map Φ with hEdef
   have hinjF : ∀ x ∈ F₁.subgroupOf N, Φ x = 1 → x = 1 := by
@@ -62,7 +54,7 @@ theorem exists_card_eight_le_coreActionKernel (h : FooteSec4 G L) (hE8 : FooteL2
     have hxC₁ := (hF₁ hx).1
     have hx2 := hF₁2 _ hx
     have hFp : IsPGroup 2 F₁ := IsPGroup.of_card (n := 3) (by rw [hF₁8]; norm_num)
-    exact eq_one_of_mem_of_odd hFp hodd hx (mem_inf.mpr ⟨hxC₁, hxC₂⟩)
+    exact eq_one_of_pgroup_of_odd hFp hodd hx (mem_inf.mpr ⟨hxC₁, hxC₂⟩)
   have hE2 : ∀ e ∈ E, e * e = 1 := by
     rintro _ ⟨x, hx, rfl⟩
     rw [← map_mul, ← sq, show x ^ 2 = 1 from Subtype.ext (by
@@ -98,7 +90,7 @@ theorem exists_card_eight_le_coreActionKernel (h : FooteSec4 G L) (hE8 : FooteL2
       QuotientGroup.eq_one_iff] at hx
     apply Subtype.ext
     apply Subtype.ext
-    exact eq_one_of_mem_of_odd hWp (odd_card_oddCoreIn M₂) x.2 ⟨_, hx, rfl⟩
+    exact eq_one_of_pgroup_of_odd hWp (odd_card_oddCoreIn M₂) x.2 ⟨_, hx, rfl⟩
   set V := (W.subgroupOf M₂).map f with hVdef
   have hV : IsKleinFour V := by
     refine isKleinFour_of_card_eq_four ?_ ?_
@@ -109,7 +101,7 @@ theorem exists_card_eight_le_coreActionKernel (h : FooteSec4 G L) (hE8 : FooteL2
     · rintro _ ⟨x, hx, rfl⟩
       have hx2 : x ^ 2 = 1 := Subtype.ext (by
         rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
-        exact sq_eq_one_of_isKleinFour hW hx)
+        exact kleinFour_sq hW hx)
       rw [← map_pow, hx2, map_one]
   obtain ⟨F', hF'le, hF'2, hF'8, hVF'⟩ := hfour V hV
   have hM₂N : M₂ ≤ N := le_normalizer
@@ -143,7 +135,7 @@ theorem exists_card_eight_le_coreActionKernel (h : FooteSec4 G L) (hE8 : FooteL2
   have hRker : ∀ r ∈ R, Φ r = 1 → r = 1 := by
     intro r hr hΦr
     apply Subtype.ext
-    exact eq_one_of_mem_of_odd (hRp.map N.subtype) hodd ⟨r, hr, rfl⟩
+    exact eq_one_of_pgroup_of_odd (hRp.map N.subtype) hodd ⟨r, hr, rfl⟩
       (mem_inf.mpr ⟨hYC r (mem_inf.mp (hR.le hr)).1, hker r hΦr⟩)
   have hinjR : Function.Injective (Φ.comp R.subtype) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -177,12 +169,12 @@ theorem exists_card_eight_le_coreActionKernel (h : FooteSec4 G L) (hE8 : FooteL2
   have hWP : W.subgroupOf N ≤ P := by
     intro x hx
     have hxM : (x : G) ∈ M₂ := hWM hx
-    refine mem_inf.mpr ⟨mem_sup_right (show x ∈ M₂.subgroupOf N from hxM), ?_⟩
+    refine mem_inf.mpr ⟨Subgroup.mem_sup_right (show x ∈ M₂.subgroupOf N from hxM), ?_⟩
     show Φ x ∈ F'
     have h1 : Φ x = MulAut.conj (ε ((⟨x, hxM⟩ : M₂) : M₂ ⧸ pPrimeCore 2 M₂)) := hΦM x hxM x.2
     rw [h1]
     exact hVF' ⟨f ⟨x, hxM⟩, ⟨⟨x, hxM⟩, hx, rfl⟩, rfl⟩
-  obtain ⟨k, hkP, hk⟩ := exists_conj_le_of_isSylowOf hR hWP hWp.comap_subtype
+  obtain ⟨k, hkP, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hR hWP hWp.comap_subtype
   have hRC : R.map N.subtype ≤ coreActionKernel M₁ := by
     rintro _ ⟨r, hr, rfl⟩
     exact hYC r (mem_inf.mp (hR.le hr)).1
@@ -191,9 +183,9 @@ theorem exists_card_eight_le_coreActionKernel (h : FooteSec4 G L) (hE8 : FooteL2
     conjugate_le_of_mem hRC hkC⟩
   · rintro _ ⟨r, hr, rfl⟩
     rw [← map_pow, hR2 r hr, map_one]
-  · rw [card_conjugate_eq_card, Subgroup.card_map_of_injective N.subtype_injective, hR8]
+  · rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, Subgroup.card_map_of_injective N.subtype_injective, hR8]
   · intro w hw
-    rw [mem_conjugate_iff, inv_inv]
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv]
     have h1 := hk ⟨w, hWN hw⟩ hw
     exact ⟨_, h1, rfl⟩
 
@@ -210,12 +202,12 @@ theorem normalizer_le_normalizer_of_le (h : FooteSec4 G L) {M₁ M₂ : Subgroup
     exact (foote_lemma_4_5_ii h hM₁ hF2 hF8 hFC).2 W hW hWF
   intro g hg
   have hW₁ : IsKleinFour (conjugate W₀ g) :=
-    isKleinFour_of_card_eq_four (by rw [card_conjugate_eq_card, hW₀.card_four])
-      (sq_eq_one_of_mem_conjugate (fun x hx => sq_eq_one_of_isKleinFour hW₀ hx) g)
+    isKleinFour_of_card_eq_four (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hW₀.card_four])
+      (sq_eq_one_of_mem_conjugate (fun x hx => kleinFour_sq hW₀ hx) g)
   have hW₁U : conjugate W₀ g ≤ U := by
     rw [← conjugate_eq_of_mem_normalizer hg]
     exact map_mono hW₀U
-  apply mem_normalizer_of_conjugate_eq
+  apply CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
   rw [← hLW W₀ hW₀ (hW₀U.trans hUM), ← footeME_conjugate h.huniq,
     hLW _ hW₁ (hW₁U.trans hUM), hLW W₀ hW₀ (hW₀U.trans hUM)]
 
@@ -229,23 +221,23 @@ theorem normalizer_le_normalizer_of_four (h : FooteSec4 G L) {M₁ M₂ : Subgro
   obtain ⟨U, hU⟩ := exists_isSylowOf 2 M₂
   obtain ⟨W₀, hW₀, hW₀M⟩ := hM₂.exists_isKleinFour h
   have hW₀p : IsPGroup 2 W₀ := IsPGroup.of_card (n := 2) (by rw [hW₀.card_four]; norm_num)
-  obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf hU hW₀M hW₀p
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hU hW₀M hW₀p
   have hW₁ : IsKleinFour (conjugate W₀ k) :=
-    isKleinFour_of_card_eq_four (by rw [card_conjugate_eq_card, hW₀.card_four])
-      (sq_eq_one_of_mem_conjugate (fun x hx => sq_eq_one_of_isKleinFour hW₀ hx) k)
+    isKleinFour_of_card_eq_four (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hW₀.card_four])
+      (sq_eq_one_of_mem_conjugate (fun x hx => kleinFour_sq hW₀ hx) k)
   have hNU := normalizer_le_normalizer_of_le h hM₁ hfour hU.le hW₁ (conjugate_le_of_forall hk)
   intro g hg
   have hUg : IsSylowOf 2 (conjugate U g) M₂ := by
     refine isSylowOf_of_card ?_ ?_
     · rw [← conjugate_eq_of_mem_normalizer hg]
       exact map_mono hU.le
-    · rw [card_conjugate_eq_card, hU.card_eq]
+    · rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hU.card_eq]
   obtain ⟨m, hm, hmU⟩ := hU.exists_mem_conj hUg
   have hgm : g * m ∈ normalizer (U : Set G) := by
-    apply mem_normalizer_of_conjugate_eq
-    rw [← UnbalancedLayer.conjugate_conjugate]
+    apply CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     ext x
-    rw [mem_conjugate_iff, hmU]
+    rw [SolAltLit.mem_conjugate_iff_conj, hmU]
     constructor
     · intro hx
       rwa [show m⁻¹ * (m * x * m⁻¹) * m = x by group] at hx

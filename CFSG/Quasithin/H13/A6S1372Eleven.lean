@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.A6S13710c
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -23,18 +28,13 @@ theorem eq_of_le_of_index_two {E W : Subgroup Y} (hE : E.index = 2) (hW : W.inde
   have h1 : E.relIndex W = 1 := by omega
   exact le_antisymm hle (Subgroup.relIndex_eq_one.mp h1)
 
-theorem mul_inv_mem_of_index_two {E : Subgroup Y} (hE : E.index = 2) {a u : Y} (ha : a ∉ E)
-    (hu : u ∉ E) : a * u⁻¹ ∈ E := by
-  rw [Subgroup.mul_mem_iff_of_index_two hE]
-  exact ⟨fun h => absurd h ha, fun h => absurd (E.inv_mem_iff.mp h) hu⟩
-
 theorem comm_of_index_two {E : Subgroup Y} (hE : E.index = 2)
     (hEab : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) {c : Y} (hc : c ∉ E)
     (hcE : ∀ e ∈ E, c * e = e * c) (a b : Y) : a * b = b * a := by
   have hsplit : ∀ x : Y, x ∈ E ∨ x * c⁻¹ ∈ E := fun x => by
     by_cases hx : x ∈ E
     · exact Or.inl hx
-    · exact Or.inr (mul_inv_mem_of_index_two hE hx hc)
+    · exact Or.inr (CFSG.mul_inv_mem_of_index_two hE hx hc)
   have key : ∀ x : Y, ∃ e ∈ E, x = e ∨ x = e * c := fun x => by
     rcases hsplit x with h | h
     · exact ⟨x, h, Or.inl rfl⟩
@@ -80,7 +80,7 @@ theorem eq_of_index_two {W E₁ E₂ : Subgroup Y} (hW2 : W.index = 2) (h12 : E�
     intro E u hEab hu huW c hcE hcW y
     by_cases hy : y ∈ W
     · exact hW c hcW y hy
-    · have h1 := mul_inv_mem_of_index_two hW2 hy huW
+    · have h1 := CFSG.mul_inv_mem_of_index_two hW2 hy huW
       have e : y = (y * u⁻¹) * u := by group
       rw [e]
       calc c * (y * u⁻¹ * u) = (c * (y * u⁻¹)) * u := by group
@@ -104,7 +104,7 @@ theorem eq_of_index_two {W E₁ E₂ : Subgroup Y} (hW2 : W.index = 2) (h12 : E�
     intro e he
     by_cases heW : e ∈ W
     · exact (hcen hE1 hu₁ hu₁W e he heW u₂).symm
-    · have h1 : e * u₁⁻¹ ∈ W := mul_inv_mem_of_index_two hW2 heW hu₁W
+    · have h1 : e * u₁⁻¹ ∈ W := CFSG.mul_inv_mem_of_index_two hW2 heW hu₁W
       have h1E : e * u₁⁻¹ ∈ E₁ := E₁.mul_mem he (E₁.inv_mem hu₁)
       have hc := hcen hE1 hu₁ hu₁W _ h1E h1 u₂
       have e' : e = (e * u₁⁻¹) * u₁ := by group
@@ -121,7 +121,7 @@ theorem eq_of_index_two {W E₁ E₂ : Subgroup Y} (hW2 : W.index = 2) (h12 : E�
     intro x hx
     by_cases hxW : x ∈ W
     · exact hZ x (hcen hE2 hu₂ hu₂W x hx hxW)
-    · have h1 : x * u₂⁻¹ ∈ W := mul_inv_mem_of_index_two hW2 hxW hu₂W
+    · have h1 : x * u₂⁻¹ ∈ W := CFSG.mul_inv_mem_of_index_two hW2 hxW hu₂W
       have h1E : x * u₂⁻¹ ∈ E₂ := E₂.mul_mem hx (E₂.inv_mem hu₂)
       have h2 := hZ _ (hcen hE2 hu₂ hu₂W _ h1E h1)
       have e : x = (x * u₂⁻¹) * u₂ := by group
@@ -135,12 +135,6 @@ section Ambient
 
 variable {X : Type*} [Group X]
 
-theorem comm_of_isElemAbelian {E : Subgroup X} (h : IsElemAbelian 2 E) :
-    ∀ a ∈ E, ∀ b ∈ E, a * b = b * a := fun _ ha _ hb => CFSG.Open.IsElemAbelian.comm h ha hb
-
-theorem sq_of_isElemAbelian {E : Subgroup X} (h : IsElemAbelian 2 E) : ∀ a ∈ E, a * a = 1 :=
-  fun _ ha => by rw [← pow_two]; exact F7.isElemAbelian_pow_eq_one h ha
-
 theorem eq_of_relIndex_two {K W E₁ E₂ : Subgroup X} (hWK : W ≤ K) (h1K : E₁ ≤ K) (h2K : E₂ ≤ K)
     (hW2 : W.relIndex K = 2) (h12 : E₁.relIndex K = 2) (h22 : E₂.relIndex K = 2)
     (hW : IsElemAbelian 2 W) (hE1 : IsElemAbelian 2 E₁) (hE2 : IsElemAbelian 2 E₂)
@@ -151,24 +145,24 @@ theorem eq_of_relIndex_two {K W E₁ E₂ : Subgroup X} (hWK : W ≤ K) (h1K : E
     exact h
   obtain ⟨a, ha, b, hb, hab⟩ := hK
   exact hinj h1K h2K (eq_of_index_two (W := W.subgroupOf K) hW2 h12 h22
-    (fun x hx y hy => Subtype.ext (comm_of_isElemAbelian hW _ hx _ hy))
-    (fun x hx => Subtype.ext (sq_of_isElemAbelian hW _ hx))
-    (fun x hx y hy => Subtype.ext (comm_of_isElemAbelian hE1 _ hx _ hy))
-    (fun x hx => Subtype.ext (sq_of_isElemAbelian hE1 _ hx))
-    (fun x hx y hy => Subtype.ext (comm_of_isElemAbelian hE2 _ hx _ hy))
-    (fun x hx => Subtype.ext (sq_of_isElemAbelian hE2 _ hx))
+    (fun x hx y hy => Subtype.ext (elemAbelian_comm hW _ hx _ hy))
+    (fun x hx => Subtype.ext (elemAbelian_sq hW _ hx))
+    (fun x hx y hy => Subtype.ext (elemAbelian_comm hE1 _ hx _ hy))
+    (fun x hx => Subtype.ext (elemAbelian_sq hE1 _ hx))
+    (fun x hx y hy => Subtype.ext (elemAbelian_comm hE2 _ hx _ hy))
+    (fun x hx => Subtype.ext (elemAbelian_sq hE2 _ hx))
     ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h => hab (congrArg Subtype.val h)⟩
     (fun h => hne1 (hinj h1K hWK h)) (fun h => hne2 (hinj h2K hWK h)))
 
 theorem relIndex_conjSub {W K : Subgroup X} {h : X} (hh : h ∈ Subgroup.normalizer (K : Set X)) :
     (conjSub h W).relIndex K = W.relIndex K := by
   calc (conjSub h W).relIndex K = (conjSub h W).relIndex (conjSub h K) := by
-        rw [F7.conjSub_eq_of_mem_normalizer hh]
+        rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' hh]
     _ = W.relIndex K := Subgroup.relIndex_map_map_of_injective W K (MulAut.conj h).injective
 
 theorem conjSub_le_of_mem_normalizer {W K : Subgroup X} (hWK : W ≤ K) {h : X}
     (hh : h ∈ Subgroup.normalizer (K : Set X)) : conjSub h W ≤ K :=
-  (conjSub_mono h hWK).trans (F7.conjSub_eq_of_mem_normalizer hh).le
+  (conjSub_mono h hWK).trans (SzVB.OddAux.conjSub_eq_of_mem_normalizer' hh).le
 
 theorem mem_normalizer_of_conjSub_eq {W : Subgroup X} {h : X} (he : conjSub h W = W) :
     h ∈ Subgroup.normalizer (W : Set X) := by
@@ -262,7 +256,7 @@ theorem isElemAbelian_W_of_eq
     exact hgx
   have hWA : ∀ {x : G}, x ∈ C.W → (C.g : G) * x * (C.g : G)⁻¹ ∈ conjClosure V H :=
     fun {x} hx => (C.mem_VHg).1 (show x ∈ C.A by rw [hAW]; exact hx).1
-  rw [F7.isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   refine ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
   · have h1 := S.comm_VH_mem_V1 hNS h13315 h1356two hH hab hx.1 hy.1
     have h2 := S.comm_VH_mem_V1 hNS h13315 h1356two hH hab (hWA hx) (hWA hy)
@@ -287,7 +281,7 @@ theorem not_comm_VH (hna : ¬ IsElemAbelian 2 (conjClosure V H))
   by_contra hc
   push Not at hc
   apply hna
-  rw [F7.isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   refine ⟨hc, fun x hx => ?_⟩
   rcases C.VH_split hNS h13315 h1356two hH hab hx with h | h
   · have h1 : ((C.v : G) * x) ^ 2 = 1 := F7.isElemAbelian_pow_eq_one hW h
@@ -305,10 +299,10 @@ omit hab in
 theorem T_le_normalizer_W :
     T ≤ Subgroup.normalizer (C.W : Set G) := by
   have hF := S.hypF91 hNS h13315 h1356two hH
-  refine A5.le_normalizer_of_forall_conj_mem fun t ht x hx => ⟨?_, ?_⟩
+  refine CFSG.le_normalizer_of_conj fun t ht x hx => ⟨?_, ?_⟩
   · exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure V H (hF.T_le_H ht)) x).mp
       hx.1
-  · exact A5.conj_mem_centralizer_of_mem_normalizer (S.frame.T_le ht) hx.2
+  · exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (S.frame.T_le ht) hx.2
 
 section Hat
 
@@ -370,7 +364,7 @@ theorem A_eq_W_of_le (hna : ¬ IsElemAbelian 2 (conjClosure V H))
       exact ⟨ha, hAQ ha⟩
     exact ⟨C.ZI_le_VH h1, ha.2⟩
   have hcard : Nat.card C.A = Nat.card C.W := by
-    rw [C.A_eq_conj hNS h13315 h1356two hH hab hhat, A5.card_conjSub']
+    rw [C.A_eq_conj hNS h13315 h1356two hH hab hhat, GH74.QTGen4.DSGen4.dsa6_card_conjSub]
   exact Subgroup.eq_of_le_of_card_ge hAW hcard.ge
 
 theorem not_UHg_le_QH (hna : ¬ IsElemAbelian 2 (conjClosure V H))
@@ -395,7 +389,7 @@ theorem not_UHg_le_QH (hna : ¬ IsElemAbelian 2 (conjClosure V H))
     obtain ⟨h2K, h22, hE2⟩ := hconj h₁ hh₁
     exact A6Eleven.eq_of_relIndex_two C.W_le h1K h2K hW2 h12 h22 hW hE1 hE2 hK hne hne1
   apply hna
-  refine F7.isElemAbelian_mono hW (conjClosure_le fun h hh x hx => ?_)
+  refine RankThree.PartTwo.Sec5.isElemAbelian_of_le hW (conjClosure_le fun h hh x hx => ?_)
   have hxW : x ∈ C.W := by
     rw [← hAW]
     exact C.ZI_le_A hNS h13315 h1356two hH hab (C.V_le_ZI hx)

@@ -36,8 +36,6 @@ theorem apPowW_one (T : Table) (i : Nat) : apPowW [T] 1 i = ap T i := rfl
 
 theorem apPowW_two (T : Table) (i : Nat) : apPowW [T] 2 i = ap T (ap T i) := rfl
 
-theorem divParts_two : divParts 2 = [1] := by decide
-
 theorem ordTest2_tabP {n w R : Nat} (hR : canonK n w (mask w) (n * w) R = true) :
     ordTest n 2 (tabP n w R) =
       (Nat.beq (pcomp n w (mask w) R R) (pidn n w) && !Nat.beq R (pidn n w)) := by
@@ -47,7 +45,7 @@ theorem ordTest2_tabP {n w R : Nat} (hR : canonK n w (mask w) (n * w) R = true) 
   have hap : ∀ i < n, ap (tabP n w R) i = pg w (mask w) R i :=
     fun i hi => ap_tabP hi (by have := hRr i hi; omega)
   have h2 : powFixW n [tabP n w R] 2 = Nat.beq (pcomp n w (mask w) R R) (pidn n w) := by
-    rw [Bool.eq_iff_iff, powFixW, CFSG.Sporadic.Th.allIn_eq_true, Nat.beq_eq]
+    rw [Bool.eq_iff_iff, powFixW, PK.mth_allIn_iff, Nat.beq_eq]
     constructor
     · intro H
       refine PF.eq_of_fields hw0 (PF.pcomp_shr _ _ hn32 hw0) (PF.pidn_shr hn hw) fun i hi => ?_
@@ -58,7 +56,7 @@ theorem ordTest2_tabP {n w R : Nat} (hR : canonK n w (mask w) (n * w) R = true) 
       rw [apPowW_two, hap i hi, hap _ (hRr i hi), beq_iff_eq, ← PF.pg_pcomp hn32 hi, H,
         PF.pg_pidn hn hw hi]
   have h1 : powFixW n [tabP n w R] 1 = Nat.beq R (pidn n w) := by
-    rw [Bool.eq_iff_iff, powFixW, CFSG.Sporadic.Th.allIn_eq_true, Nat.beq_eq]
+    rw [Bool.eq_iff_iff, powFixW, PK.mth_allIn_iff, Nat.beq_eq]
     constructor
     · intro H
       refine PF.eq_of_fields hw0 hR0 (PF.pidn_shr hn hw) fun i hi => ?_
@@ -188,3 +186,15 @@ theorem invList2_of {n w kS BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
 end CFSG.KC.Child3
 
 end
+
+namespace CFSG.KC.J2Cover.Snd
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Prim
+open CFSG.KC.Child3
+
+public theorem canon_pidn {n w : Nat} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) :
+    canonK n w (mask w) (n * w) (pidn n w) = true :=
+  canonK_of hn hw (PF.pidn_shr hn hw) fun i hi => by rw [PF.pg_pidn hn hw hi]; exact hi
+
+end CFSG.KC.J2Cover.Snd

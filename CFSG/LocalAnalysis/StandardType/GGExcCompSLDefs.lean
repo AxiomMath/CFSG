@@ -48,7 +48,7 @@ theorem ggCompFieldAtSL_of_lieModel
     (h : CFSG.Blueprint.LieModel (↥X ⧸ Subgroup.center ↥X) t n 2 f)
     (ht : t = .PSL ∨ t = .PSU ∨ t = .POmegaPlus ∨ t = .POmegaMinus ∨ t = .E6 ∨ t = .E7 ∨
       t = .E8 ∨ t = .twistedE6 ∨ t = .trialityD4) : GGCompFieldAtSL (2 ^ f) X := by
-  have hZ := CFSG.HardMathSupport.Timmesfeld.SporadicRank.center_quotient_center_eq_bot hq
+  have hZ := LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hq
   obtain ⟨lab, hlab, htag, hrank, hchar, hdeg, hraw⟩ := exists_label_rawDatum_of_lieModel hZ h
   have hsl : GGSLTag lab.tag := by
     obtain ⟨tg, r, n⟩ := lab

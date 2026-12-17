@@ -6,6 +6,7 @@ import CFSG.LieType.Ree.SuzukiBorelHall
 import CFSG.Quasithin.Recognition.Stroth.Str83CartanTools
 public import CFSG.GroupTheory.CommutingConjugatePair
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828E34Suz
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +24,7 @@ theorem borelOf_le_normalizer_of_sz (hF : Hyp111 L1 L2 S)
   have hS1 : S = (S ⊓ L1) ⊔ Q1 L1 L2 S :=
     eq_sup_pCoreOf_of_bender_left hF hB (Or.inl ⟨a, ha, hSz⟩)
   conv_rhs => rw [hS1]
-  refine F1.le_normalizer_sup (F1.borelOf_le_normalizer L1 S) ?_
+  refine A1a.le_normalizer_sup (F1.borelOf_le_normalizer L1 S) ?_
   exact (F1.borelOf_le L1 S).trans
     (le_sup_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (P1 L1 L2 S)))
 
@@ -114,10 +115,10 @@ theorem exists_vertexEquiv_torus {K : Type} [Field K] [Finite K]
     have hmem : ((x * y⁻¹ : ↥Dbar) : ↥H) ∈ pCore 2 ↥H :=
       (QuotientGroup.eq_one_iff _).mp hdiv
     have hmemG : (((x * y⁻¹ : ↥Dbar) : ↥H) : G) ∈ pCoreOf 2 (L1 ⊔ S) :=
-      (F1.mem_pCore_iff_coe _).mp hmem
+      (A38c8.mem_pCore_iff_coe' _).mp hmem
     have hmemD : (((x * y⁻¹ : ↥Dbar) : ↥H) : G) ∈ D := (x * y⁻¹).2
     have hbot : pCoreOf 2 (L1 ⊔ S) ⊓ D = ⊥ :=
-      CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd
+      RankThree.OddKernel.inf_eq_bot_of_odd
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L1 ⊔ S)) hD.2.1
     have hmemInter : (((x * y⁻¹ : ↥Dbar) : ↥H) : G) ∈ pCoreOf 2 (L1 ⊔ S) ⊓ D :=
       ⟨hmemG, hmemD⟩

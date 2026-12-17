@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBOOddNF
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOEvenSliceNF
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOGenCases
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -93,7 +94,7 @@ theorem inner_split_twin (hK : ringChar K ≠ 2) (hd7 : 7 ≤ d)
         ((hNFc (by omega)).blockOK (by omega) fun h => by omega)
     · right
       have hK5 : 5 ≤ Nat.card K := by
-        have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+        have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
         have h1 : 2 ≤ Nat.card K := Finite.one_lt_card
         obtain ⟨k, hk⟩ := hodd
         omega

@@ -54,7 +54,7 @@ theorem inf_centralizer_blockV_le_pCoreOf (hA : Asc81bHyp (L ⊔ S) S)
     exact (QuotientGroup.eq_one_iff k).2 hk
   have hle : (((M ⊓ C).subgroupOf M).map (QuotientGroup.mk' K)) ≤ CFSG.pCore 2 (↥M ⧸ K) :=
     le_sSup ⟨hNbar, hp⟩
-  have hbot : CFSG.pCore 2 (↥M ⧸ K) = ⊥ := Coordinator.StarAux.pCore_quotient_pCore_eq_bot
+  have hbot : CFSG.pCore 2 (↥M ⧸ K) = ⊥ := RankThree.PartTwo.Sec15.SimsBaumann.sbl2cyc_pCore_quotient
   intro z hz
   have hzM : z ∈ M := hz.1
   have h1 : (QuotientGroup.mk' K) ⟨z, hzM⟩ ∈

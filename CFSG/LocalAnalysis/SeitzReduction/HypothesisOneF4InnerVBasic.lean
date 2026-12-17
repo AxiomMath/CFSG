@@ -180,7 +180,7 @@ theorem exists_eq_conj_of_mem_actors_of_fix_heightSeries {β : MulAut (adjointGr
     have h2 : u * pinnedX .F4 K γ ((rootChar c γ : K) * δ s) * u⁻¹ = pinnedX .F4 K γ s := by
       have e : pinnedX .F4 K γ ((rootChar c γ : K) * δ s) = rootDiagUnit .F4 b *
           pinnedX .F4 K γ ((rootChar a γ : K) * δ s) * (rootDiagUnit .F4 b)⁻¹ := by
-        rw [rootDiagUnit_conj_pinnedX b hγr, hc, rootChar_mul_tuple, Units.val_mul, mul_assoc]
+        rw [rootDiagUnit_conj_pinnedX b hγr, hc, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, Units.val_mul, mul_assoc]
       rw [e]
       conv_rhs => rw [← h1]
       group
@@ -196,7 +196,7 @@ theorem exists_eq_conj_of_mem_actors_of_fix_heightSeries {β : MulAut (adjointGr
     have e : orbitCertRoot .F4 p = Pi.single i 1 + orbitCertRoot .F4 q := by
       rw [he, sub_add_cancel]
     have h1 := hchar _ (f4_isRoot_pos hp1).1 hp2
-    rw [e, CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar_add, rootChar_single,
+    rw [e, CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootChar_add, RankThree.PartOne.KE.CTTorus.rootChar_single,
       hchar _ (f4_isRoot_pos hq1).1 hq2, mul_one] at h1
     exact h1
   have hδ : δ = 1 := RingEquiv.ext fun s => by

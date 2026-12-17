@@ -130,26 +130,14 @@ theorem rootChar_eq_one_of_charVal_eq_zero {τ : Tag} {M : Type} [Field M] {ω :
   have h5 : ω ^ ((5 : ℕ) : ℤ) = 1 := by rw [zpow_natCast, ← hω, pow_orderOf_eq_one]
   rw [rootChar_eq_zpow k a ha, hm, zpow_mul, h5, one_zpow]
 
-theorem diagMap_mem_twistedTorusOf {τ : Tag} {K : Type} [Field K] [Finite K]
-    {A : Subgroup (adjointGroup τ K)} (D : LangPlaneData τ K A) {x : adjointGroup τ K}
-    (hx : x ∈ A) :
-    diagMap D x ∈ twistedTorusOf (canonicalRep (coxeterSystem τ) (AlgebraicClosure K) D.w)
-      (Units.map (entrywiseHom D.Fr)) := by
-  obtain ⟨t, ht, hte⟩ := D.hc x hx
-  have : diagMap D x = t := by
-    rw [diagMap_apply, ← hte]
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [this]
-  exact ht
-
 theorem rootChar_smul_eq_pow_of_mem {τ : Tag} {K : Type} [Field K] [Finite K]
     {A : Subgroup (adjointGroup τ K)} (D : LangPlaneData τ K A) {x : adjointGroup τ K}
     (hx : x ∈ A) {a : Fin τ.rank → (AlgebraicClosure K)ˣ} (ha : rootDiagUnit τ a = diagMap D x)
     (v : Fin τ.rank → ℤ) : rootChar a (D.w • v) = rootChar a v ^ Nat.card K := by
-  have hfix := (mem_twistedTorusOf.1 (diagMap_mem_twistedTorusOf D hx)).2
-  rw [← ha, CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit] at hfix
+  have hfix := (mem_twistedTorusOf.1 (HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest5.diagMap_mem_twistedTorus D hx)).2
+  rw [← ha, RankThree.PartOne.KE.qplus_map_rootDiagUnit] at hfix
   rw [(rootDiagUnit_eq_conj_canonicalRep_iff _ _ D.w).1 hfix.symm v,
-    ← CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_rootChar]
+    ← Chevalley.map_rootChar]
   exact Units.ext (by simp [D.hFr])
 
 theorem pow_five_eq_one_of_rootDiagUnit_eq {K : Type} [Field K] [Finite K]
@@ -163,7 +151,7 @@ theorem pow_five_eq_one_of_rootDiagUnit_eq {K : Type} [Field K] [Finite K]
     have e2 : rootDiagUnit Tag.E8 (1 : Fin Tag.E8.rank → (AlgebraicClosure K)ˣ) = 1 :=
       map_one (rootDiagUnitHom Tag.E8 (AlgebraicClosure K))
     rw [e1, ha, e2, ← map_pow, hE₀p x hx, map_one]
-  exact CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective h3
+  exact HardMathSupport.C14W1.rootDiagUnit_injective' h3
 
 theorem exists_planeColumns {K : Type} [Field K] [Finite K] {ω : (AlgebraicClosure K)ˣ}
     (hω : orderOf ω = 5) {E₀ : Subgroup (adjointGroup Tag.E8 K)}
@@ -180,7 +168,7 @@ theorem exists_planeColumns {K : Type} [Field K] [Finite K] {ω : (AlgebraicClos
   have hcol : ∀ x ∈ E₀, ∃ k : Fin Tag.E8.rank → ℕ,
       rootDiagUnit Tag.E8 (fun l => ω ^ k l) = diagMap D x := by
     intro x hx
-    obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
+    obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
     have h5 := pow_five_eq_one_of_rootDiagUnit_eq hE₀p D hx ha
     choose k hk using fun i =>
       exists_pow_eq_of_orderOf_five hω (by simpa using congrFun h5 i)

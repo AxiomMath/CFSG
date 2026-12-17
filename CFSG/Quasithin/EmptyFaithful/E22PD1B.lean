@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.E22PD1A
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -20,8 +21,8 @@ theorem e22pd1_rot_mem_normalizer_iff {k : ℕ} {j i : ZMod (2 ^ (k + 2))} :
     have h1 := (Subgroup.mem_normalizer_iff.mp hx (sr j)).mp hj
     rw [inv_r, r_mul_sr, sr_mul_r, e22pd1_mem_kf] at h1
     rcases h1 with h | h | h | h
-    · exact absurd h (e22pd1_sr_ne_one _)
-    · exact absurd h (e22pd1_sr_ne_r _ _)
+    · exact absurd h (sr_ne_one _)
+    · exact absurd h (sr_ne_r _ _)
     · left
       have := DihedralGroup.sr.inj h
       linear_combination -this
@@ -57,8 +58,8 @@ theorem e22pd1_ref_mem_normalizer_iff {k : ℕ} {j i : ZMod (2 ^ (k + 2))} :
     have h1 := (Subgroup.mem_normalizer_iff.mp hx (sr j)).mp hj
     rw [inv_sr, sr_mul_sr, r_mul_sr, e22pd1_mem_kf] at h1
     rcases h1 with h | h | h | h
-    · exact absurd h (e22pd1_sr_ne_one _)
-    · exact absurd h (e22pd1_sr_ne_r _ _)
+    · exact absurd h (sr_ne_one _)
+    · exact absurd h (sr_ne_r _ _)
     · left
       have := DihedralGroup.sr.inj h
       linear_combination this
@@ -210,8 +211,8 @@ theorem e22pd1_card_normalizer_kf (k : ℕ) (j : ZMod (2 ^ (k + 2))) :
       exact hq0 (DihedralGroup.r.inj h)
     · have := DihedralGroup.r.inj h
       exact hq0 (by linear_combination -this)
-    · exact e22pd1_sr_ne_r _ _ h.symm
-    · exact e22pd1_sr_ne_r _ _ h.symm
+    · exact sr_ne_r _ _ h.symm
+    · exact sr_ne_r _ _ h.symm
   have hne4 : Nat.card N ≠ 4 := by
     intro h4
     have := Subgroup.eq_of_le_of_card_ge hle (by rw [e22pd1_kf_card, h4])
@@ -244,8 +245,8 @@ theorem e22pd1_partner_D {k : ℕ} {W : Subgroup (DihedralGroup (2 ^ (k + 2)))}
       e22pd1_mem_kf.mpr (Or.inr (Or.inr (Or.inl rfl)))
     rw [h, e22pd1_mem_kf] at hmem
     rcases hmem with h1 | h1 | h1 | h1
-    · exact e22pd1_sr_ne_one _ h1
-    · exact e22pd1_sr_ne_r _ _ h1
+    · exact sr_ne_one _ h1
+    · exact sr_ne_r _ _ h1
     · have := DihedralGroup.sr.inj h1
       exact hq0 (by linear_combination this)
     · have := DihedralGroup.sr.inj h1

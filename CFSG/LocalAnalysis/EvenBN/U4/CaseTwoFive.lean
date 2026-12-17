@@ -1,6 +1,16 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.CaseTwoFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -8,8 +18,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo mem_normalizer_inf
-  mem_normalizer_sup card_sup_mul_card_inf_eq)
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo)
 open scoped MatrixGroups Pointwise
 
 namespace Setting
@@ -36,7 +45,7 @@ local notation "𝓦'" => miyamotoRG h L η t Q ⊓ 𝓚
 theorem map_conj_t_RG (hS : Setting h L η t Q T) :
     Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj t)) (miyamotoRG h L η t Q) =
       miyamotoRG h L η t Q :=
-  mem_normalizer_iff_map_conj_eq.1 hS.t_mem_normalizer_RG
+  mem_normalizer_iff_map.1 hS.t_mem_normalizer_RG
 
 
 theorem not_X1_le_centralizer_Yt [Fintype k] (hS : Setting h L η t Q T)
@@ -83,7 +92,7 @@ theorem K1'_inf_centralizer [Fintype k] (hS : Setting h L η t Q T)
   have hxC : x ∈ centralizer ((𝓨t : Subgroup G) : Set G) := by
     rw [mem_centralizer_iff]
     intro y hy
-    have h1 : y * (a * x) = a * x * y := mem_centralizer_iff.1 hzC y (mem_sup_left hy)
+    have h1 : y * (a * x) = a * x * y := mem_centralizer_iff.1 hzC y (Subgroup.mem_sup_left hy)
     have h2 : a * y = y * a := hS.F1_comm (hS.Yt_le_F1 ha) (hS.Yt_le_F1 hy)
     calc y * x = a⁻¹ * (a * y) * x := by group
       _ = a⁻¹ * (y * a) * x := by rw [h2]
@@ -96,7 +105,7 @@ theorem K1'_inf_centralizer [Fintype k] (hS : Setting h L η t Q T)
     refine ⟨fun n hn g => ?_⟩
     rw [hCx, mem_subgroupOf] at hn ⊢
     have hg : (g : G) ∈ normalizer (centralizer ((𝓨t : Subgroup G) : Set G) : Set G) :=
-      mem_normalizer_centralizer (hX1N g.2)
+      mem_normalizer_centralizer_of_mem (hX1N g.2)
     exact (mem_normalizer_iff.1 hg n).1 hn
   have hx1 : x = 1 := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal Cx with h0 | htop
@@ -110,7 +119,7 @@ theorem K1'_inf_centralizer [Fintype k] (hS : Setting h L η t Q T)
   set V₀ := (𝓨t : Subgroup G) ⊓ centralizer (prodFactorOne ψ : Set G) with hV₀
   have hKV : miyamotoF1G h L η t ⊔ prodFactorOne ψ ≤ normalizer (V₀ : Set G) :=
     sup_le (hS.le_normalizer_of_le_F1 (inf_le_left.trans hS.Yt_le_F1) le_rfl) fun x hx =>
-      mem_normalizer_inf (hX1N hx) (mem_normalizer_centralizer (le_normalizer hx))
+      mem_normalizer_inf_of_mem (hX1N hx) (mem_normalizer_centralizer_of_mem (le_normalizer hx))
   rcases (hS.sec5_1_two hk hψA hψt hZ).2 V₀ inf_le_left hKV with h0 | h1
   · have : a ∈ V₀ := mem_inf.2 ⟨ha, centralizer_le
       (SetLike.coe_subset_coe.2 (le_sup_right : prodFactorOne ψ ≤ 𝓚)) hzC'⟩
@@ -157,20 +166,20 @@ theorem sec5_2_one [Fintype k] (hS : Setting h L η t Q T)
     · rw [← (hS.W_eq_sup (ψ := ψ) hk).1] at hw
       have hle : (𝓦 ⊓ prodFactorOne ψ) ⊔ (𝓦 ⊓ prodFactorTwo ψ) ≤
           𝓦' ⊔ miyamotoRG h L η t Q ⊓ (𝓨 ⊔ prodFactorTwo ψ) :=
-        sup_le (fun x hx => mem_sup_left (mem_inf.2 ⟨(mem_inf.1 (mem_inf.1 hx).1).1,
-          mem_sup_right (mem_inf.1 hx).2⟩)) fun x hx => mem_sup_right
-          (mem_inf.2 ⟨(mem_inf.1 (mem_inf.1 hx).1).1, mem_sup_right (mem_inf.1 hx).2⟩)
+        sup_le (fun x hx => Subgroup.mem_sup_left (mem_inf.2 ⟨(mem_inf.1 (mem_inf.1 hx).1).1,
+          Subgroup.mem_sup_right (mem_inf.1 hx).2⟩)) fun x hx => Subgroup.mem_sup_right
+          (mem_inf.2 ⟨(mem_inf.1 (mem_inf.1 hx).1).1, Subgroup.mem_sup_right (mem_inf.1 hx).2⟩)
       exact hle hw
     · have hy' := (hS.sec5_1_one hk hψt hZ).2.1.le hy
       have hle : 𝓨 ⊔ 𝓨t ≤ 𝓦' ⊔ miyamotoRG h L η t Q ⊓ (𝓨 ⊔ prodFactorTwo ψ) :=
-        sup_le (fun x hx => mem_sup_right (mem_inf.2 ⟨hF1R (hYF1 hx), mem_sup_left hx⟩))
-          fun x hx => mem_sup_left (mem_inf.2 ⟨hF1R (hS.Yt_le_F1 hx), mem_sup_left hx⟩)
+        sup_le (fun x hx => Subgroup.mem_sup_right (mem_inf.2 ⟨hF1R (hYF1 hx), Subgroup.mem_sup_left hx⟩))
+          fun x hx => Subgroup.mem_sup_left (mem_inf.2 ⟨hF1R (hS.Yt_le_F1 hx), Subgroup.mem_sup_left hx⟩)
       exact hle hy'
   have hReq : miyamotoRG h L η t Q =
       𝓦' ⊔ Subgroup.map (MulEquiv.toMonoidHom (MulAut.conj t)) 𝓦' :=
     le_antisymm hR (sup_le inf_le_left (hWt ▸ inf_le_left))
   refine ⟨hWt, hC, hinf, hReq, ?_⟩
-  have h1 := card_sup_mul_card_inf_eq (fun x hx => mem_normalizer_of_mem_centralizer' (hC hx))
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (fun x hx => mem_normalizer_of_mem_centralizer' (hC hx))
   rw [hinf, card_bot, mul_one, ← hReq, hS.card_miyamotoRG,
     card_map_of_injective (MulAut.conj t).injective] at h1
   have h2 : (2 ^ f) ^ 12 = (2 ^ f) ^ 6 * (2 ^ f) ^ 6 := by ring
@@ -190,7 +199,7 @@ theorem RG_inf_centralizer_K1'_le [Fintype k] (hS : Setting h L η t Q T)
   intro r hr
   obtain ⟨hrR, hrC⟩ := mem_inf.1 hr
   rw [hReq] at hrR
-  obtain ⟨w, hw, w', hw', rfl⟩ := exists_mul_of_mem_sup_of_commute
+  obtain ⟨w, hw, w', hw', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (fun x hx y hy => mem_centralizer_iff.1 (hC hy) x hx) hrR
   have hw'C : w' ∈ centralizer ((𝓚 : Subgroup G) : Set G) := by
     rw [hWt] at hw'
@@ -216,11 +225,11 @@ theorem RG_le_normalizer_K1' [Fintype k] (hS : Setting h L η t Q T)
   intro r hr
   have hrK : r ∈ normalizer ((miyamotoF1G h L η t ⊔ prodFactorOne ψ : Subgroup G) : Set G) := by
     obtain ⟨w, hw, y, hy, rfl⟩ := hS.exists_mul_of_mem_RG hr
-    refine mul_mem (mem_normalizer_sup (hS.normalizer_RG_le_normalizer_F1 ?_)
+    refine mul_mem (BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hS.normalizer_RG_le_normalizer_F1 ?_)
       (Common.le_normalizer_prodFactorOne ψ (hS.sec3_12_one.2.2.2.2.1 hw))) ?_
     · exact le_normalizer (mem_inf.1 hw).1
-    · exact le_normalizer (mem_sup_left hy)
-  exact mem_normalizer_commutator hrK hrK
+    · exact le_normalizer (Subgroup.mem_sup_left hy)
+  exact mem_normalizer_commutator' hrK hrK
 
 end Setting
 

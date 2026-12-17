@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1511A
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankBase
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15LiftBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 
@@ -17,26 +19,10 @@ variable {X : Type} [Group X] [Finite X]
 
 theorem one_le_pRank_iff_dvd {Y : Type} [Group Y] [Finite Y] (A : Subgroup Y) {q : ℕ}
     (hq : q.Prime) : 1 ≤ CFSG.Open.pRank q A ↔ q ∣ Nat.card A := by
-  refine ⟨fun h => ?_, one_le_pRank_of_dvd A hq⟩
+  refine ⟨fun h => ?_, UniquenessCase.PartTwo.s13_one_le_pRank_of_dvd A hq⟩
   obtain ⟨E, hEA, -, hcard⟩ := CFSG.SectionRank.exists_pRank hq.one_lt A
   have h1 : q ∣ Nat.card E := by rw [hcard]; exact dvd_pow_self q (by omega)
   exact h1.trans (Subgroup.card_dvd_of_le hEA)
-
-theorem mem_normalizer_of_map_conj_eq_s15 {Y : Type*} [Group Y] {A : Subgroup Y} {g : Y}
-    (h : A.map (MulAut.conj g).toMonoidHom = A) : g ∈ Subgroup.normalizer (A : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := by
-      have := congrArg (fun z => g⁻¹ * z * g) hyx
-      simpa [MulAut.conj_apply, mul_assoc] using this
-    rwa [← this]
 
 theorem lift_normal_of_two_le_pRank {T L : Subgroup X} {Ls : Subgroup (X ⧸ gnC T)}
     (hL : LiftOf T L Ls) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
@@ -158,7 +144,7 @@ theorem gnImg_le_normalizer_of_dvd_gnA {T Ti : Subgroup X}
     gnImg T T ≤ Subgroup.normalizer (Ls : Set (X ⧸ gnC T)) := by
   intro g hg
   obtain ⟨t, ht, rfl⟩ := hg
-  apply mem_normalizer_of_map_conj_eq_s15
+  apply mem_normalizer_of_map_conj_eq'
   by_contra hne
   have hKmap : (Subgroup.normalizer (Ti : Set X)).map (MulAut.conj t).toMonoidHom =
       Subgroup.normalizer (Ti : Set X) := by
@@ -303,7 +289,7 @@ theorem mS_mN_eq_one_of_dvd {T Ti : Subgroup X} {q : ℕ}
     (hq : q.Prime) (hq2 : q ≠ 2)
     (hN : CFSG.Open.pRank q (Subgroup.normalizer (Ti : Set X)) ≤ 1) (Ls : Subgroup (X ⧸ gnC T))
     (hA : q ∣ Nat.card (gnA T Ti Ls)) : mS T Ti q Ls = 1 ∧ mN Ti q = 1 := by
-  have h1 : 1 ≤ CFSG.Open.pRank q (gnA T Ti Ls) := one_le_pRank_of_dvd _ hq hA
+  have h1 : 1 ≤ CFSG.Open.pRank q (gnA T Ti Ls) := UniquenessCase.PartTwo.s13_one_le_pRank_of_dvd _ hq hA
   have h2 : CFSG.Open.pRank q (gnA T Ti Ls) ≤ 1 := by
     by_contra hlt
     push Not at hlt
@@ -311,7 +297,7 @@ theorem mS_mN_eq_one_of_dvd {T Ti : Subgroup X} {q : ℕ}
     omega
   have h3 : 1 ≤ CFSG.Open.pRank q (Subgroup.normalizer (Ti : Set X)) := by
     have := dvd_card_normalizer_of_dvd_gnA T Ti Ls hq hA
-    exact one_le_pRank_of_dvd _ hq (this.trans (Subgroup.card_dvd_of_le inf_le_left))
+    exact UniquenessCase.PartTwo.s13_one_le_pRank_of_dvd _ hq (this.trans (Subgroup.card_dvd_of_le inf_le_left))
   exact ⟨le_antisymm h2 h1, le_antisymm hN h3⟩
 
 theorem not_pElementSubgroup_le_centre {Y : Type} [Group Y] [Finite Y] {A Ls : Subgroup Y} {q : ℕ}

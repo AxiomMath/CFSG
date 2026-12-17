@@ -198,7 +198,7 @@ theorem seitzHyperGamma_eq_top_other_nine_char2 (hS : SeitzThreePartTwoChar2) {X
         q.exponent :=
       CFSG.SectionRank.chevalleyExceptionalModel_of_mulEquiv θ
         (Census.bridgeExceptional46.trialityD4 q hv hq2)
-    have hZ := center_eq_bot_of_trialityD4 hq hZ3 hmod
+    have hZ := RonanK429.center_eq_bot_of_trialityD4 hq hZ3 hmod
     refine seitzHyperGamma_eq_top_of_carrier_char2 hS (d := ⟨.trialityD4 q, hv⟩)
       (scope_trialityD4 q) ?_ (not_isD2SeitzException_trialityD4 q)
       (equivOfCenterEqBot hZ θ) hE h9

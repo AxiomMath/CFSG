@@ -3,8 +3,6 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54SporCo3Pair
 import Certificates.Kernel.Asch54.Co3Checks
 import Certificates.Certificate2152
-import Certificates.Certificate2158
-import Certificates.Certificate2162
 import CFSG.Certificates.Kernel.Asch54.Co3Sound
 import CFSG.Certificates.Kernel.Spor.RawTreeSound
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
@@ -18,7 +16,6 @@ import CFSG.Sporadic.Schreier.Co3Faithful
 import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutTables
 import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.LocBSSuzFacts
 import CFSG.Certificates.Kernel.Common.Harness
-import CFSG.Certificates.Kernel.BfsPinSound
 
 set_option maxRecDepth 400000
 
@@ -27,11 +24,6 @@ namespace CertificateChecks.Batch75337
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.Monster.B.Co2 CFSG.Certificates CFSG.Certificates.Native
   CFSG.Sporadic.Schreier.Co3 CFSG.Sporadic.Schreier.Co3.Native CFSG.LocalAnalysis.WeakClosure81.SporCo3
   CertificateChecks.KernelSpor CertificateChecks.KernelAsch54 CertificateChecks.KernelAsch54.Co3
-
-theorem getElem!_append_left {a b : Array (Array ℕ)} {k : ℕ} (hk : k < a.size) :
-    (a ++ b)[k]! = a[k]! := by
-  rw [getElem!_pos (a ++ b) k (by rw [Array.size_append]; omega), getElem!_pos a k hk,
-    Array.getElem_append_left hk]
 
 theorem getElem!_append_right {a b : Array (Array ℕ)} {k : ℕ} (hk : a.size ≤ k)
     (hk' : k < a.size + b.size) : (a ++ b)[k]! = b[k - a.size]! := by
@@ -85,21 +77,19 @@ theorem pairBS_hi {j : ℕ} (h1 : 8 ≤ j) (h2 : j < 18) : pairBS[j]! = pairBArr
   rw [pairBS, getElem!_append_right (by rw [tExt_size]; exact h1)
     (by rw [tExt_size, pairBArrs_size]; omega), tExt_size]
 
-theorem bq {a b : ℕ} (h : Nat.beq a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
 theorem sA_get {j : ℕ} (hj : j < 17) : pairAS[j]! = unpack 276 9 (ch75337a.S j) := by
   rcases Nat.lt_or_ge j 8 with h | h
-  · rw [pairAS_lo h, tArr_get (by omega), bq (Orb.allN_iff.1 lnTA j h)]
+  · rw [pairAS_lo h, tArr_get (by omega), Nat.eq_of_beq_eq_true (Orb.allN_iff.1 lnTA j h)]
   · rw [pairAS_hi h hj, aArr_get (by omega)]
-    have e := bq (Orb.allN_iff.1 lnA (j - 8) (by omega))
+    have e := Nat.eq_of_beq_eq_true (Orb.allN_iff.1 lnA (j - 8) (by omega))
     rw [show 8 + (j - 8) = j by omega, Nat.add_eq, Nat.zero_add] at e
     rw [e]
 
 theorem sB_get {j : ℕ} (hj : j < 18) : pairBS[j]! = unpack 276 9 (ch75337b.S j) := by
   rcases Nat.lt_or_ge j 8 with h | h
-  · rw [pairBS_lo h, tArr_get (by omega), bq (Orb.allN_iff.1 lnTB j h)]
+  · rw [pairBS_lo h, tArr_get (by omega), Nat.eq_of_beq_eq_true (Orb.allN_iff.1 lnTB j h)]
   · rw [pairBS_hi h hj, bArr_get (by omega)]
-    have e := bq (Orb.allN_iff.1 lnB (j - 8) (by omega))
+    have e := Nat.eq_of_beq_eq_true (Orb.allN_iff.1 lnB (j - 8) (by omega))
     rw [show 8 + (j - 8) = j by omega, Nat.add_eq] at e
     rw [e]
 
@@ -118,22 +108,18 @@ theorem bindsA : Binds 276 9 ch75337a.S 17 10 ch75337a.BP pairAS
   refine ⟨by norm_num, by norm_num, by norm_num, pairAS_size, fun j hj => sA_get hj,
     by rw [baseA_eq]; rfl, fun t ht => ?_⟩
   rw [baseA_eq]
-  exact bq (Orb.allN_iff.1 bgetA t ht)
+  exact Nat.eq_of_beq_eq_true (Orb.allN_iff.1 bgetA t ht)
 
 theorem bindsB : Binds 276 9 ch75337b.S 18 11 ch75337b.BP pairBS
     ((co3FinList 276 (by decide) baseBL).map Fin.val).toArray := by
   refine ⟨by norm_num, by norm_num, by norm_num, pairBS_size, fun j hj => sB_get hj,
     by rw [baseB_eq]; rfl, fun t ht => ?_⟩
   rw [baseB_eq]
-  exact bq (Orb.allN_iff.1 bgetB t ht)
-
-theorem and3 {a b c : Bool} (h : (a && b && c) = true) : a = true ∧ b = true ∧ c = true := by
-  simp only [Bool.and_eq_true] at h
-  exact ⟨h.1.1, h.1.2, h.2⟩
+  exact Nat.eq_of_beq_eq_true (Orb.allN_iff.1 bgetB t ht)
 
 theorem mem_P_of {G : ℕ} {g : Array ℕ} (hg : g = unpack 276 9 G) {x : Equiv.Perm (Fin 276)}
     (hx : Rep 276 g x) (h : siftOne G = true) : x ∈ co3P := by
-  have hs := and3 h
+  have hs := KernelCo3Pair.and3 h
   refine mem_co3P_of_sift hx ?_
   rw [hg]
   exact CFSG.KC.B3S3K.siftA_of Co3C.binds Co3C.perm Co3C.hl hs
@@ -234,11 +220,11 @@ theorem SQ_size : SQ.size = 19 := by rw [SQ, Array.size_append, pairAArrs_size, 
 theorem SQ_get {j : ℕ} (hj : j < 19) : SQ[j]! = unpack 276 9 (PQ j) := by
   rcases Nat.lt_or_ge j 9 with h | h
   · rw [SQ, getElem!_append_left (by rw [pairAArrs_size]; exact h), aArr_get h, PQ_lo h,
-      bq (Orb.allN_iff.1 lnA j h), Nat.add_eq, Nat.zero_add]
+      Nat.eq_of_beq_eq_true (Orb.allN_iff.1 lnA j h), Nat.add_eq, Nat.zero_add]
   · rw [SQ, getElem!_append_right (by rw [pairAArrs_size]; exact h)
       (by rw [pairAArrs_size, pairBArrs_size]; exact hj), pairAArrs_size, bArr_get (by omega),
       PQ_hi h]
-    have e := bq (Orb.allN_iff.1 lnB (j - 9) (by omega))
+    have e := Nat.eq_of_beq_eq_true (Orb.allN_iff.1 lnB (j - 9) (by omega))
     rw [show 8 + (j - 9) = j - 1 by omega, Nat.add_eq, show 9 + (j - 9) = j by omega] at e
     rw [e, show 9 + (j - 9) = j by omega]
 

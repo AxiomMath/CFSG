@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Aschbacher.Fpf.AFive
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,10 +20,6 @@ private theorem centerless (x : A5) (hx : ∀ g : A5, x * g = g * x) : x = 1 := 
   have key : ∀ x : A5, (∀ g : A5, x * g = g * x) → x = 1 := by decide +kernel
   exact key x hx
 
-private theorem card_A5 : Nat.card A5 = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card]
-  decide
-
 private def c₃ : A5 := ⟨swap 0 1 * swap 1 2, mem_alternatingGroup.2 (by decide)⟩
 
 private theorem orderOf_c₃ : orderOf c₃ = 3 := by
@@ -34,16 +31,11 @@ private theorem c₃_ne_one : c₃ ≠ 1 := by
   have : Fact (Nat.Prime 3) := ⟨by decide⟩
   exact (orderOf_eq_prime_iff.mp orderOf_c₃).2
 
-private theorem three_not_dvd_two_pow (k : ℕ) : ¬ (3 ∣ 2 ^ k) := by
-  intro h
-  have h2 : (3 : ℕ) ∣ 2 := Nat.Prime.dvd_of_dvd_pow (by decide : Nat.Prime 3) h
-  omega
-
 private theorem c₃_pow_two_pow_ne_one (k : ℕ) : c₃ ^ (2 ^ k) ≠ 1 := by
   intro h
   have hdvd : orderOf c₃ ∣ 2 ^ k := orderOf_dvd_iff_pow_eq_one.mpr h
   rw [orderOf_c₃] at hdvd
-  exact three_not_dvd_two_pow k hdvd
+  exact not_three_dvd_two_pow k hdvd
 
 private abbrev N1 (N : Subgroup (A5 × A5)) : Subgroup A5 := N.comap (MonoidHom.inl A5 A5)
 
@@ -175,7 +167,7 @@ theorem normal_card_sixty (N : Subgroup (A5 × A5)) [N.Normal] (hN : Nat.card N 
           (mem_N2_iff N p.2).mp (by rw [h2]; trivial)
         have hprod := mul_mem hp1 hp2
         rwa [Prod.fst_mul_snd] at hprod
-      rw [htop, Subgroup.card_top, Nat.card_prod, card_A5] at hN
+      rw [htop, Subgroup.card_top, Nat.card_prod, ML1.card_A5] at hN
       omega
 
 private abbrev F1 : Subgroup (A5 × A5) := (MonoidHom.snd A5 A5).ker
@@ -204,7 +196,7 @@ private theorem card_F1 : Nat.card F1 = 60 := by
     · rintro ⟨x, hx⟩
       simpa [MonoidHom.inl_apply] using (congrArg Prod.snd hx).symm
   rw [hmap, Subgroup.card_map_of_injective (K := (⊤ : Subgroup A5))
-        (f := MonoidHom.inl A5 A5) inl_injective, Subgroup.card_top, card_A5]
+        (f := MonoidHom.inl A5 A5) inl_injective, Subgroup.card_top, ML1.card_A5]
 
 private theorem card_F2 : Nat.card F2 = 60 := by
   have hmap : F2 = Subgroup.map (MonoidHom.inr A5 A5) ⊤ := by
@@ -219,7 +211,7 @@ private theorem card_F2 : Nat.card F2 = 60 := by
   rw [hmap, Subgroup.card_map_of_injective (K := (⊤ : Subgroup A5))
         (f := MonoidHom.inr A5 A5) (by
           intro a b h; simpa [MonoidHom.inr_apply] using congrArg Prod.snd h),
-      Subgroup.card_top, card_A5]
+      Subgroup.card_top, ML1.card_A5]
 
 private theorem phi_map_F1_ne_map_F2 (φ : A5 × A5 ≃* A5 × A5) :
     φ.mapSubgroup F1 ≠ φ.mapSubgroup F2 := by

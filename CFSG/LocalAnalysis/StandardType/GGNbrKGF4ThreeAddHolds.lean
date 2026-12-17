@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGIrred937F4Main
 public import CFSG.LocalAnalysis.StandardType.GGIrred937F4Transfer
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylCompDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,20 +12,6 @@ namespace CFSG.StandardType
 namespace Irred937
 
 open CFSG.Assembly TableB NbrInnerRest
-
-private theorem f4t_conj_mem_zpowers {G : Type} [Group G] {a c x : G}
-    (hca : c * a * c⁻¹ ∈ Subgroup.zpowers a) (hx : x ∈ Subgroup.zpowers a) :
-    c * x * c⁻¹ ∈ Subgroup.zpowers a := by
-  have hmap : (Subgroup.zpowers a).map (MulAut.conj c).toMonoidHom ≤ Subgroup.zpowers a := by
-    rw [Subgroup.map_le_iff_le_comap, Subgroup.zpowers_le, Subgroup.mem_comap]
-    change (MulAut.conj c) a ∈ Subgroup.zpowers a
-    rw [MulAut.conj_apply]
-    exact hca
-  have h1 : (MulAut.conj c).toMonoidHom x ∈ Subgroup.zpowers a :=
-    hmap (Subgroup.mem_map_of_mem _ hx)
-  change (MulAut.conj c) x ∈ Subgroup.zpowers a at h1
-  rw [MulAut.conj_apply] at h1
-  exact h1
 
 theorem ggTorusNoLineComp_of_compIrred {R : Type} [Group R] [Finite R] {I : Set (MulAut R)}
     (hZ : Subgroup.center R = ⊥)

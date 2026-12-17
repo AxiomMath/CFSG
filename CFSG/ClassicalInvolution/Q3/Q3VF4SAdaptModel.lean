@@ -125,7 +125,7 @@ theorem stab_of_normal_sp6 {X : Type} [Group X] (ψ : StatedSp 3 F₃ →* X) (h
       (by simp [mem_coords])
     have h2' := longBlock_injective (K := F₃) (n := 3) (2 : Fin 3) (h1.trans (map_one _).symm)
     have := congrArg (fun s : SL(2, F₃) => (s : Matrix (Fin 2) (Fin 2) F₃) 0 1) h2'
-    simp [CFSG.LieType.Steinberg.coe_sl2Upper] at this
+    simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] at this
   have hNtop := eq_top_of_normal_of_not_le_center_sp6 hN
   intro x
   have : x ∈ N := by rw [hNtop]; trivial
@@ -263,7 +263,7 @@ theorem f4AdaptFact3 :
   have hBA : Bm * Am = 1 := by
     rw [hAm, hBm, ← Units.val_mul, inv_mul_cancel, Units.val_one]
   have hsim : ∀ u v, form (Am *ᵥ u) (Am *ᵥ v) = ((multiplier 3 F₃ A : F₃ˣ) : F₃) * form u v :=
-    form_mulVec_of_sim (multiplier_spec A)
+    HardMathSupport.Meierfrankenfeld.LieOdd.form_similitude (multiplier_spec A)
   have hγm : ∀ s : SL(2, F₃), Am * blockMat (Sum.inl (2 : Fin 3)) (Sum.inr (2 : Fin 3))
       (((γ s : SL(2, F₃)) : Matrix (Fin 2) (Fin 2) F₃).map σ) * Bm =
       blockMat (Sum.inl (2 : Fin 3)) (Sum.inr (2 : Fin 3))

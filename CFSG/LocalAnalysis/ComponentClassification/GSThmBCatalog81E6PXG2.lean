@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PXS
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PXRee
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -29,7 +30,7 @@ theorem compOrd_G2_field
     (fun h => by rw [hαg h]; simp only [rootDiagUnit_one, inv_one, mul_one]) hα
     (MulEquiv.refl _) hL
   have hadm : StatedLieAdmissible .G2 0 p e :=
-    ⟨hp, he, rfl, CatLeafProof.three_le_pow_of_odd_prime hp hp2 he⟩
+    ⟨hp, he, rfl, three_le_prime_pow hp hp2 he⟩
   have hLie := CatLeafProof.lieModel_centralQuotient_of_mulEquiv_adjointGroup (t := .G2)
     (Or.inl ⟨rfl, rfl⟩) hadm (CatLeafProof.card_fixSubfield_of_sq_pow hp he hKe δ hδ) E
   rw [GH74.card_of_lieModel_G2 hp2 hLie]
@@ -110,9 +111,9 @@ theorem p211For_G2 :
   intro X _ _ hsimp hC ⟨p', f', hp', hp2', hf', hLie⟩ p f hp hp2 hf a J D _ _ _ _ hJt _ hDJ
     hDsyl hbound b K hb hb1 hKC hK hKt
   exfalso
-  have hmodel := GH74.chevalleyExceptionalModel_of_lieModel (by decide) hLie
+  have hmodel := HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hLie
   have hq'odd : Odd (p' ^ f') := (hp'.odd_of_ne_two hp2').pow
-  have hq'3 := CatLeafProof.three_le_pow_of_odd_prime hp' hp2' hf'
+  have hq'3 := three_le_prime_pow hp' hp2' hf'
   have hn3 := three_le_v2 hq'odd hq'3
   obtain ⟨F, _, _, hFc, ⟨e⟩⟩ := LieType.Chevalley.nonempty_mulEquiv_adjointGroup .G2 hmodel.2
   refine p211_of_outer (n := padicValNat 2 ((p' ^ f') ^ 2 - 1)) hC
@@ -123,7 +124,7 @@ theorem p211For_G2 :
   have hβ' : orderOf (MulAut.congr e β) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective β).trans hβ
   have hout : MulAut.congr e β ∉ (MulAut.conj : adjointGroup .G2 F →* MulAut _).range :=
-    fun h => hin ((LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff e β).1 h)
+    fun h => hin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e β).1 h)
   refine CompOrd.of_mulEquiv (CatLeafProof.fixedSubgroupCongrEquiv e β) ?_
   refine compOrd_G2_outer hp' hp2' hf' hFc hβ' hout (fun e' he' => ?_) (fun k _ _ v hv => ?_)
   · have he1 : 1 ≤ e' := by
@@ -132,7 +133,7 @@ theorem p211For_G2 :
         omega
       · exact h0
     have hq0 : Odd (p' ^ e') := (hp'.odd_of_ne_two hp2').pow
-    have hq03 := CatLeafProof.three_le_pow_of_odd_prime hp' hp2' he1
+    have hq03 := three_le_prime_pow hp' hp2' he1
     show padicValNat 2 (Open.ordG2 (p' ^ e')) < 2 * padicValNat 2 ((p' ^ f') ^ 2 - 1)
     rw [v2_ordG2 hq0 hq03, ← he', v2_sq_sq_sub hq0 hq03]
     omega

@@ -70,7 +70,7 @@ theorem wc_of_delta_pair {V M T X₁ H : Subgroup G} (hV : IsElemAbelian 2 V)
       rw [← Nat.card_eq_fintype_card, hcard, ha, pow_one]
     exact (E1.inE_subgroupOf 1 H).2 (E1.inE_one_top_of_isSolvable (Nat.card ↥H) ↥H le_rfl hsolv)
   have hd : Nat.card V = 2 ^ rk ↥V :=
-    card_eq_two_pow_of_isPGroup (B2F.isPGroup_of_isElemAbelian hV)
+    card_eq_two_pow_of_isPGroup (G92.isPGroup_two_of_elem hV)
   have hWne : ∀ i, i < rk ↥V → E3.wClos V i T ≠ ⊥ := fun i hi hbot =>
     hW0 (le_bot_iff.1 (hbot ▸ SteinbergBS.wClos_le_wClos hV hd (Nat.zero_le i) hi T))
   have hW2 : ∀ i, IsPGroup 2 (E3.wClos V i T) := fun i => hT2.to_le (E3.wClos_le i T)

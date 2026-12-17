@@ -56,7 +56,6 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import CFSG.ClassicalInvolution.MilestoneAssemblyCore
 public import CFSG.ClassicalInvolution.RouteD.TriageP1Rows
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import Certificates.Certificate110
 public import Certificates.Certificate8046
 public import Certificates.Certificate8049
@@ -64,6 +63,8 @@ public import Certificates.Certificate8052
 import CFSG.ClassicalInvolution.Asc77.AscE187Basic
 import CFSG.ClassicalInvolution.Asc77.AscE187Cop
 import CFSG.ClassicalInvolution.Asc77.AscThmABasic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -105,12 +106,6 @@ theorem conjSub_mem_centMembers_of_mem_centralizer {Ω : Set (Subgroup G)}
     group
   have := conjSub_le_centralizer_singleton hN.2 h
   rwa [e] at this
-
-theorem mem_centralizer_singleton_of_conj_eq {h x : G} (e : h * x * h⁻¹ = x) :
-    h ∈ Subgroup.centralizer ({x} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  calc h * x = (h * x * h⁻¹) * h := by group
-    _ = x * h := by rw [e]
 
 end Conj
 
@@ -429,7 +424,7 @@ theorem cover_twin [IsSimpleGroup G] (hnab : ∃ a b : G, a * b ≠ b * a)
     ∀ N ∈ centMembers (𝒞 K) (z * t), ∃ h : G, h ∈ Subgroup.centralizer ({z * t} : Set G) ∧
       InCommonComponent (z * t) N (conjSub h J) := by
   classical
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hUz := ConnectedA2.isUniqueInvolution_of_isClassicalMember S.odd S.five S.cls
   have hUt := ConnectedA2.isUniqueInvolution_of_isClassicalMember S.odd S.five cfg.hJt
   have hUT := ConnectedA2.isUniqueInvolution_of_isClassicalMember S.odd S.five cfg.clsT

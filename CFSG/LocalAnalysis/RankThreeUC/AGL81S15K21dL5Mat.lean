@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dL5Syl
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K21dL5Block
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -255,8 +256,6 @@ theorem dgn_blockTriangular (β : Fin (4 + 1) → ℕ) (M : Mat5) : (dgn β M).B
   intro i j h
   simp [dgn, h.ne']
 
-theorem zmod2_mul_eq_one : ∀ x y : ZMod 2, x * y = 1 → x = 1 ∧ y = 1 := by decide
-
 theorem levi_decomp (c : Bool × Bool × Bool × Bool) {d : SL5} (hd : d ∈ Block c) :
     ∃ q ∈ upperSub5, ∃ n : SL5,
       (∀ i j : Fin (4 + 1), bf c i ≠ bf c j → (n : Mat5) i j = 0) ∧ d = q * n := by
@@ -272,7 +271,7 @@ theorem levi_decomp (c : Bool × Bool × Bool × Bool) {d : SL5} (hd : d ∈ Blo
     rw [← dgn_mul hM' hM, hM'M, dgn_one]
   have hdet := congrArg Matrix.det e1
   rw [Matrix.det_mul, Matrix.det_one] at hdet
-  obtain ⟨hd1, hd2⟩ := zmod2_mul_eq_one _ _ hdet
+  obtain ⟨hd1, hd2⟩ := wd_zmod2_mul_eq_one _ _ hdet
   let n : SL5 := ⟨dgn (bf c) (d : Mat5), hd1⟩
   let n' : SL5 := ⟨dgn (bf c) ((d⁻¹ : SL5) : Mat5), hd2⟩
   have hnn' : n' * n = 1 := Subtype.ext (by

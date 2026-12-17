@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4RealStd
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsReal
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsOutInv
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4OuterStd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -41,7 +42,7 @@ theorem l34OuterInvolutionCenterInvStep_of_local
   have hPJ : S ⊓ J ≤ J := inf_le_right
   have hSN : S ≤ normalizer (J : Set G) := hS.1
   have hSP : ∀ s ∈ S, s ∈ normalizer ((S ⊓ J : Subgroup G) : Set G) := fun s hs =>
-    inf_mem_normalizer (le_normalizer hs) (hSN hs)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hs) (hSN hs)
   have hbN : b ∈ normalizer (J : Set G) := hSN hbS
   have hb1 : b⁻¹ = b := inv_eq_of_mul_eq_one_right hbb
   obtain ⟨q, l, ρ, hρ, hQ, hβ, hT⟩ := exists_outer_standard hJ hL34 hbN hbb hbK hP (hSP b hbS)

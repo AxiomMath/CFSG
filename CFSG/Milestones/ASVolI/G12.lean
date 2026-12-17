@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.G12Final
 public import CFSG.Foundations.HigherElementaryThompson
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -145,7 +147,7 @@ private theorem g12h_exists_pair {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     rw [LinearMap.BilinForm.mem_orthogonal_iff]
     intro n hn
     rw [h.symm' n b]
-    exact (g12_eq_zero_or_one (B b n)).resolve_right (hcon n (mem_perp_iff.1 hn))
+    exact (zmod2_cases (B b n)).resolve_right (hcon n (G11.mem_perp_iff_decomp.1 hn))
   rw [IsSymplectic.orthogonal_perp h w] at hmem
   exact hmem
 
@@ -156,7 +158,7 @@ private theorem g12h_perp_exists {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
   by_contra hcon
   push Not at hcon
   have hle : perp B w ≤ Submodule.span (ZMod 2) {w} :=
-    fun b hb => hcon b (mem_perp_iff.1 hb)
+    fun b hb => hcon b (G11.mem_perp_iff_decomp.1 hb)
   have h1 := Submodule.finrank_mono hle
   rw [finrank_span_singleton hw] at h1
   have h2 := h.finrank_perp hw
@@ -176,7 +178,7 @@ private theorem g12h_fixW {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     (hva : B v a = 0) (hyv : B y v = 1) (hz : radE B v a c y = y + t • v) :
     ∀ w ∈ perp B v, B w a = 0 := by
   intro w hw
-  have hwv : B w v = 0 := by rw [h.symm' w v]; exact mem_perp_iff.1 hw
+  have hwv : B w v = 0 := by rw [h.symm' w v]; exact G11.mem_perp_iff_decomp.1 hw
   rw [radE_apply h hva, hyv, one_smul, mul_one, add_assoc] at hz
   have hz' := add_left_cancel hz
   have := congrArg (B w) hz'
@@ -187,7 +189,7 @@ private theorem g12h_fix_perp {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     (hva : B v a = 0) (hBa : ∀ w ∈ perp B v, B w a = 0) :
     ∀ w ∈ perp B v, radE B v a c w = w := by
   intro w hw
-  have hwv : B w v = 0 := by rw [h.symm' w v]; exact mem_perp_iff.1 hw
+  have hwv : B w v = 0 := by rw [h.symm' w v]; exact G11.mem_perp_iff_decomp.1 hw
   rw [radE_apply h hva, hwv, hBa w hw]
   simp
 
@@ -250,7 +252,7 @@ private theorem g12h_trans_of_all {V : Type} [AddCommGroup V] [Module (ZMod 2) V
     intro y hy
     apply hall
     intro hm
-    have h0 := mem_perp_iff.1 hm
+    have h0 := G11.mem_perp_iff_decomp.1 hm
     rw [h.symm' v y, hy] at h0
     exact one_ne_zero h0
   have hO := orbit_eq_of_far h hG hv0 hfar
@@ -260,12 +262,6 @@ private theorem g12h_trans_of_all {V : Type} [AddCommGroup V] [Module (ZMod 2) V
   refine ⟨g2 * g1⁻¹, G.mul_mem hg2 (G.inv_mem hg1), ?_⟩
   rw [hg1x]
   simp [hg2y]
-
-private theorem g12h_orb_mem {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-    {G : Subgroup (GLV V)} {v : V} {k : GLV V} (hk : k ∈ G) {w : V}
-    (hw : w ∈ orbitSet G v) : k w ∈ orbitSet G v := by
-  obtain ⟨g, hg, rfl⟩ := hw
-  exact ⟨k * g, G.mul_mem hk hg, rfl⟩
 
 @[expose] def G_12_2 : Prop :=
   ∀ (V : Type) [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
@@ -287,7 +283,7 @@ private theorem g12h2_stab_perp {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
     {x : V} (hx : x ∈ perp B v) : g x ∈ perp B v := by
   have hgB : ∀ x y : V, B (g x) (g y) = B x y := hg.1
   have hgv : g v = v := MulAction.mem_stabilizer_iff.1 hg.2
-  rw [mem_perp_iff] at hx ⊢
+  rw [G11.mem_perp_iff_decomp] at hx ⊢
   have h1 := hgB v x
   rw [hgv, hx] at h1
   exact h1
@@ -307,14 +303,14 @@ private theorem g12h2_W_irr {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fin
     (hxS : x ∉ Submodule.span (ZMod 2) {v})
     (hcl : ∀ p ∈ perp B v, x + B x p • p ∈ U) : perp B v ≤ U := by
   obtain ⟨a, hva, hxa⟩ := g12h_exists_pair h hxS
-  have haW : a ∈ perp B v := mem_perp_iff.2 hva
+  have haW : a ∈ perp B v := G11.mem_perp_iff_decomp.2 hva
   have step1 : ∀ p ∈ perp B v, B x p = 1 → p ∈ U := by
     intro p hp hxp
     have h1 := hcl p hp
     rw [hxp, one_smul] at h1
     simpa using U.sub_mem h1 hxU
   intro w hw
-  rcases g12_eq_zero_or_one (B x w) with h0 | h1
+  rcases zmod2_cases (B x w) with h0 | h1
   · have hwa : w + a ∈ perp B v := (perp B v).add_mem hw haW
     have hxwa : B x (w + a) = 1 := by simp [h0, hxa]
     simpa using U.sub_mem (step1 (w + a) hwa hxwa) (step1 a haW hxa)
@@ -387,7 +383,7 @@ private theorem g12h2_radical {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [F
     exact (perp B v).sub_mem (g12h2_stab_perp (hNS hm) hx) hx
   have hcl : ∀ p ∈ perp B v, ∀ y ∈ D, y + B y p • p ∈ D := by
     intro p hp
-    have hpv : B v p = 0 := mem_perp_iff.1 hp
+    have hpv : B v p = 0 := G11.mem_perp_iff_decomp.1 hp
     set t : GLV V := radE B p 0 1 with ht
     have hty : ∀ y, t y = y + B y p • p := fun y => radE_one_apply h y
     have htv : t v = v := by rw [hty, hpv, zero_smul, add_zero]
@@ -413,7 +409,7 @@ private theorem g12h2_radical {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [F
     rwa [hφ] at this
   have hDS : D ≤ Submodule.span (ZMod 2) {v} := by
     by_contra hcon
-    rw [IsConcreteLE.not_le_iff_exists] at hcon
+    rw [not_le_iff_exists_mem_notMem] at hcon
     obtain ⟨d, hdD, hdS⟩ := hcon
     have hWD : perp B v ≤ D := g12h2_W_irr h hdD hdS (fun p hp => hcl p hp d hdD)
     obtain ⟨a, haS, hfix⟩ := g12h2_fixed_coset hv hd N hN
@@ -430,7 +426,7 @@ private theorem g12h2_radical {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [F
         have e4 : m (m⁻¹ a) = a := by simp
         rw [e4] at h4
         exact h4
-      have hvx : B v x = 0 := mem_perp_iff.1 hx
+      have hvx : B v x = 0 := G11.mem_perp_iff_decomp.1 hx
       have e5 : B (a + c • v) x = B a x := by
         rw [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hvx, smul_zero,
           add_zero]
@@ -563,14 +559,14 @@ private theorem g12h2_card {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fini
   have : Module.Finite (ZMod 2) V := (Module.finite_iff_finite (R := ZMod 2)).2 inferInstance
   have hv0 : v ≠ 0 := hv.1
   obtain ⟨x0, hx0⟩ := h.exists_B_eq_one hv0
-  have hvW : v ∈ perp B v := mem_perp_iff.2 (h.1 v)
+  have hvW : v ∈ perp B v := G11.mem_perp_iff_decomp.2 (h.1 v)
   let S0 : Submodule (ZMod 2) (perp B v) := Submodule.span (ZMod 2) {(⟨v, hvW⟩ : perp B v)}
   let pr : V → perp B v := fun y => if hy : y ∈ perp B v then ⟨y, hy⟩ else 0
   have pr_mem : ∀ y (hy : y ∈ perp B v), pr y = ⟨y, hy⟩ := fun y hy => dite_eq_left hy
   have hgB : ∀ g ∈ Qv B G v, ∀ x y : V, B (g x) (g y) = B x y := fun g hg => hG hg.1
   have hWmem : ∀ g ∈ Qv B G v, g x0 - x0 ∈ perp B v := by
     intro g hg
-    rw [mem_perp_iff, map_sub]
+    rw [G11.mem_perp_iff_decomp, map_sub]
     have h1 := hgB g hg v x0
     rw [hg.2.1] at h1
     rw [h1]
@@ -608,15 +604,15 @@ private theorem g12h2_card {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fini
   have hsurj : Function.Surjective ψ := by
     intro z
     obtain ⟨w, hw⟩ := Submodule.Quotient.mk_surjective S0 (Multiplicative.toAdd z)
-    obtain ⟨c, hc⟩ := ((isStarVec_iff_rad h hG).1 hv).2 (w : V) (mem_perp_iff.1 w.2)
-    have hgQ : radE B v (w : V) c ∈ Qv B G v := radE_mem_QSub h (mem_perp_iff.1 w.2) hc
+    obtain ⟨c, hc⟩ := ((isStarVec_iff_rad h hG).1 hv).2 (w : V) (G11.mem_perp_iff_decomp.1 w.2)
+    have hgQ : radE B v (w : V) c ∈ Qv B G v := radE_mem_QSub h (G11.mem_perp_iff_decomp.1 w.2) hc
     refine ⟨⟨radE B v (w : V) c, hgQ⟩, ?_⟩
     apply Multiplicative.toAdd.injective
     show Submodule.Quotient.mk (pr (radE B v (w : V) c x0 - x0)) = Multiplicative.toAdd z
     rw [← hw]
     apply (Submodule.Quotient.eq _).2
     have hgx : radE B v (w : V) c x0 - x0 = (w : V) + (B x0 w + c) • v := by
-      rw [radE_apply h (mem_perp_iff.1 w.2), hx0, one_smul, mul_one]
+      rw [radE_apply h (G11.mem_perp_iff_decomp.1 w.2), hx0, one_smul, mul_one]
       abel
     have hmem : radE B v (w : V) c x0 - x0 ∈ perp B v := hWmem _ hgQ
     rw [pr_mem _ hmem]
@@ -654,7 +650,7 @@ private theorem g12h2_card {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fini
       have := Submodule.sub_mem _ hgs hsa
       rwa [hkey] at this
     obtain ⟨s, hs⟩ := Submodule.mem_span_singleton.1 has
-    have hwv : B w v = 0 := by rw [h.symm' w v]; exact mem_perp_iff.1 hw
+    have hwv : B w v = 0 := by rw [h.symm' w v]; exact G11.mem_perp_iff_decomp.1 hw
     rw [← hs, g12h_span_apply h s c w, hwv, mul_zero, zero_smul, add_zero]
   have hsmall : ∀ g ∈ Qv B G v, (∀ w ∈ perp B v, g w = w) → g = 1 ∨ g = radE B v 0 1 := by
     intro g hg hfix
@@ -662,7 +658,7 @@ private theorem g12h2_card {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fini
     rw [hge] at hfix ⊢
     have hBa : ∀ w ∈ perp B v, B w a = 0 := by
       intro w hw
-      have hwv : B w v = 0 := by rw [h.symm' w v]; exact mem_perp_iff.1 hw
+      have hwv : B w v = 0 := by rw [h.symm' w v]; exact G11.mem_perp_iff_decomp.1 hw
       have e := hfix w hw
       rw [radE_apply h ha, hwv] at e
       simpa [hv0] using e
@@ -672,7 +668,7 @@ private theorem g12h2_card {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fini
     have hae : radE B v a c = radE B v 0 c := by
       rw [← hs]
       exact LinearEquiv.ext fun y => by rw [g12h_span_apply h s c y, radE_zero_apply h y]
-    rcases g12_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · left
       rw [hae, radE_zero_zero h]
     · right
@@ -764,10 +760,10 @@ private theorem g12h2_part1 {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fin
   intro x hx hx1 y hy
   obtain ⟨a, c, ha, hxe⟩ := g12h_qv_rep h hG hv hx
   rw [hxe, radE_apply h ha] at hy
-  rw [mem_perp_iff]
+  rw [G11.mem_perp_iff_decomp]
   by_contra hyv
   have hyv' : B y v ≠ 0 := by rw [h.symm' y v]; exact hyv
-  have hyv1 : B y v = 1 := g12_eq_one_of_ne_zero _ hyv'
+  have hyv1 : B y v = 1 := zmod2_eq_one _ hyv'
   have h3 : B y v • a + (B y a + c * B y v) • v = 0 := by
     have h3a := hy
     rw [add_assoc] at h3a
@@ -778,7 +774,7 @@ private theorem g12h2_part1 {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fin
   have hc0 : c = 0 := by linear_combination h4 - g12_add_self (B y a)
   have ha_eq : a = (B y a + c) • v := by
     calc a = (a + (B y a + c) • v) + (B y a + c) • v := by
-          rw [add_assoc, g12_vadd_self, add_zero]
+          rw [add_assoc, add_self_V, add_zero]
       _ = (B y a + c) • v := by rw [h3, zero_add]
   have has : a ∈ Submodule.span (ZMod 2) {v} := by
     rw [ha_eq]
@@ -796,15 +792,15 @@ private theorem g12h2_part3 {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fin
     FullAxisTransvOnQuot B v (Qv B G v) := by
   refine ⟨fun y hy => ?_, fun c hc => ?_⟩
   · obtain ⟨a, c', ha, hye⟩ := g12h_qv_rep h hG hv hy
-    refine ⟨a, mem_perp_iff.2 ha, fun x => ?_⟩
+    refine ⟨a, G11.mem_perp_iff_decomp.2 ha, fun x => ?_⟩
     rw [hye, radE_apply h ha]
     have e : x + B x v • a + (B x a + c' * B x v) • v - x - B x v • a =
         (B x a + c' * B x v) • v := by abel
     rw [e]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v)
-  · obtain ⟨c', hc'⟩ := ((isStarVec_iff_rad h hG).1 hv).2 c (mem_perp_iff.1 hc)
-    refine ⟨radE B v c c', radE_mem_QSub h (mem_perp_iff.1 hc) hc', fun x => ?_⟩
-    rw [radE_apply h (mem_perp_iff.1 hc)]
+  · obtain ⟨c', hc'⟩ := ((isStarVec_iff_rad h hG).1 hv).2 c (G11.mem_perp_iff_decomp.1 hc)
+    refine ⟨radE B v c c', radE_mem_QSub h (G11.mem_perp_iff_decomp.1 hc) hc', fun x => ?_⟩
+    rw [radE_apply h (G11.mem_perp_iff_decomp.1 hc)]
     have e : x + B x v • c + (B x c + c' * B x v) • v - x - B x v • c =
         (B x c + c' * B x v) • v := by abel
     rw [e]
@@ -820,7 +816,7 @@ private theorem g12h2_part3 {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Fin
 
 theorem as_G_12_3 : G_12_3 := by
   intro V _ _ _ B G u v h
-  have huv : B u v = 1 := (g12_eq_zero_or_one (B u v)).resolve_left h.uv
+  have huv : B u v = 1 := (zmod2_cases (B u v)).resolve_left h.uv
   have hv0 : v ≠ 0 := h.v_mem.1
   have hvu : B v u = 1 := by rw [h.symp.symm' v u]; exact huv
   refine ⟨?_, ?_⟩
@@ -843,11 +839,11 @@ theorem as_G_12_3 : G_12_3 := by
       intro y _
       by_cases hxv : B x0 v = 1
       · exact g12h_top h.symp h.le_sp h.dim h.v_mem hJv hx0J hxv y
-      · have hxv0 : B x0 v = 0 := (g12_eq_zero_or_one (B x0 v)).resolve_right hxv
+      · have hxv0 : B x0 v = 0 := (zmod2_cases (B x0 v)).resolve_right hxv
         have hvJ : v ∈ J := by
           by_cases hxs : x0 ∈ Submodule.span (ZMod 2) {v}
           · obtain ⟨t, rfl⟩ := Submodule.mem_span_singleton.1 hxs
-            rcases g12_eq_zero_or_one t with rfl | rfl
+            rcases zmod2_cases t with rfl | rfl
             · exact absurd (zero_smul (ZMod 2) v) hx00
             · simpa using hx0J
           · obtain ⟨a, ha, hxa⟩ := g12h_exists_pair h.symp hxs
@@ -865,7 +861,7 @@ theorem as_G_12_3 : G_12_3 := by
       have h0 : ∀ a, B u a = 0 → radE B u a 0 ∈ G := by
         intro a ha
         obtain ⟨c, hc⟩ := ((isStarVec_iff_rad h.symp h.le_sp).1 h.u_mem).2 a ha
-        rcases g12_eq_zero_or_one c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · exact hc
         · exact absurd hc (hcon a ha)
       obtain ⟨b, hbu, hbn⟩ := g12h_perp_exists h.symp h.u_mem.1 h.dim
@@ -880,7 +876,7 @@ theorem as_G_12_3 : G_12_3 := by
     obtain ⟨a0, ha0, hg0⟩ := key
     refine ⟨radE B u a0 1, Subgroup.mem_sup_right (radE_mem_QSub h.symp ha0 hg0), ?_⟩
     intro hmem
-    rw [mem_perp_iff, radE_apply h.symp ha0 v] at hmem
+    rw [G11.mem_perp_iff_decomp, radE_apply h.symp ha0 v] at hmem
     simp only [map_add, map_smul, smul_eq_mul,
       h.symp.1 v, hvu] at hmem
     generalize B v a0 = p at hmem
@@ -896,7 +892,7 @@ theorem as_G_12_3 : G_12_3 := by
 
 theorem as_G_12_4 : G_12_4 := by
   intro V _ _ _ B G u v h
-  have huv : B u v = 1 := (g12_eq_zero_or_one (B u v)).resolve_left h.uv
+  have huv : B u v = 1 := (zmod2_cases (B u v)).resolve_left h.uv
   have hv0 : v ≠ 0 := h.v_mem.1
   refine ⟨fun hall => g12h_trans_of_all h.symp h.le_sp hv0 hall, ?_⟩
   intro hW
@@ -919,7 +915,7 @@ theorem as_G_12_4 : G_12_4 := by
     by_cases hw'0 : w' = 0
     · simp [hw'0]
     by_cases hww : w + w' = 0
-    · have hweq : w' = w + (w + w') := by rw [← add_assoc, g12_vadd_self, zero_add]
+    · have hweq : w' = w + (w + w') := by rw [← add_assoc, add_self_V, zero_add]
       rw [hweq]
       simp [h.symp.1 w, hww]
     · have hq1 : q w = 0 := ((hq_orb w).1 (hW w hw hw0)).2
@@ -945,7 +941,7 @@ theorem as_G_12_4 : G_12_4 := by
 
 theorem as_G_12_5 : G_12_5 := by
   intro V _ _ _ B G u v h hnf
-  have huv : B u v = 1 := (g12_eq_zero_or_one (B u v)).resolve_left h.uv
+  have huv : B u v = 1 := (zmod2_cases (B u v)).resolve_left h.uv
   have hv0 : v ≠ 0 := h.v_mem.1
   unfold QFaithfulOnW at hnf
   push Not at hnf
@@ -953,7 +949,7 @@ theorem as_G_12_5 : G_12_5 := by
   obtain ⟨a, c, hva, rfl⟩ := g12h_qv_rep h.symp h.le_sp h.v_mem hx
   have hBa : ∀ w ∈ perp B v, B w a = 0 := by
     intro w hw
-    have hwv : B w v = 0 := by rw [h.symp.symm' w v]; exact mem_perp_iff.1 hw
+    have hwv : B w v = 0 := by rw [h.symp.symm' w v]; exact G11.mem_perp_iff_decomp.1 hw
     have := hfix w hw
     rw [radE_apply h.symp hva, hwv] at this
     simpa [hv0] using this
@@ -961,7 +957,7 @@ theorem as_G_12_5 : G_12_5 := by
   rw [IsSymplectic.orthogonal_perp h.symp v] at hamem
   obtain ⟨t, rfl⟩ := Submodule.mem_span_singleton.1 hamem
   have hc1 : c = 1 := by
-    rcases g12_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exfalso
       apply hne
       exact LinearEquiv.ext fun y => by rw [g12h_span_apply h.symp]; simp
@@ -1007,7 +1003,7 @@ theorem as_G_12_2 : G_12_2 := by
 
 theorem as_G_12_6 : G_12_6 := by
   intro V _ _ _ B G u v h hfaith
-  have huv : B u v = 1 := (g12_eq_zero_or_one (B u v)).resolve_left h.uv
+  have huv : B u v = 1 := (zmod2_cases (B u v)).resolve_left h.uv
   have hv0 : v ≠ 0 := h.v_mem.1
   have hvu : B v u = 1 := by rw [h.symp.symm' v u]; exact huv
   have huv' : B (u + v) v = 1 := by simp [map_add, h.symp.1 v, huv]
@@ -1015,20 +1011,20 @@ theorem as_G_12_6 : G_12_6 := by
       x ∈ orbitSet (Qv B G v) u ∨ x ∈ orbitSet (Qv B G v) (u + v) := by
     intro x hx
     have hxv : B v x = 1 :=
-      (g12_eq_zero_or_one (B v x)).resolve_left (fun h0 => hx (mem_perp_iff.2 h0))
-    have hux : u + (x + u) = x := by rw [add_comm x u, ← add_assoc, g12_vadd_self, zero_add]
+      (zmod2_cases (B v x)).resolve_left (fun h0 => hx (G11.mem_perp_iff_decomp.2 h0))
+    have hux : u + (x + u) = x := by rw [add_comm x u, ← add_assoc, add_self_V, zero_add]
     have ha : B v (x + u) = 0 := by rw [map_add, hxv, hvu]; exact g12_add_self 1
     obtain ⟨c, hc⟩ := ((isStarVec_iff_rad h.symp h.le_sp).1 h.v_mem).2 (x + u) ha
     have hg : radE B v (x + u) c ∈ Qv B G v := radE_mem_QSub h.symp ha hc
     have hgu : radE B v (x + u) c u = x + (B u (x + u) + c) • v := by
       rw [radE_apply h.symp ha, huv, one_smul, mul_one, hux]
-    rcases g12_eq_zero_or_one (B u (x + u) + c) with h0 | h1
+    rcases zmod2_cases (B u (x + u) + c) with h0 | h1
     · left
       refine ⟨radE B v (x + u) c, hg, ?_⟩
       rw [hgu, h0, zero_smul, add_zero]
     · right
       refine ⟨radE B v (x + u) c, hg, ?_⟩
-      rw [map_add, hgu, radE_apply_v h.symp ha, h1, one_smul, add_assoc, g12_vadd_self,
+      rw [map_add, hgu, radE_apply_v h.symp ha, h1, one_smul, add_assoc, add_self_V,
         add_zero]
   have hnot : u + v ∉ orbitSet (Qv B G v) u := by
     rintro ⟨g, hg, hgu⟩
@@ -1047,12 +1043,12 @@ theorem as_G_12_6 : G_12_6 := by
   have part2 : ∀ w : V, w ∈ perp B v → w ≠ 0 → w ≠ v →
       w ∈ orbitSet (Qv B G v) (v + w) ∧ (w ∈ orbitSet G v ↔ w + v ∈ orbitSet G v) := by
     intro w hw hw0 hwv
-    have hvw : B v w = 0 := mem_perp_iff.1 hw
+    have hvw : B v w = 0 := G11.mem_perp_iff_decomp.1 hw
     have hwv0 : B w v = 0 := by rw [h.symp.symm' w v]; exact hvw
     have hwS : w ∉ Submodule.span (ZMod 2) {v} := by
       intro hs
       obtain ⟨t, rfl⟩ := Submodule.mem_span_singleton.1 hs
-      rcases g12_eq_zero_or_one t with rfl | rfl
+      rcases zmod2_cases t with rfl | rfl
       · exact hw0 (by simp)
       · exact hwv (by simp)
     obtain ⟨a, ha, hwa⟩ := g12h_exists_pair h.symp hwS
@@ -1062,7 +1058,7 @@ theorem as_G_12_6 : G_12_6 := by
     have e2 : B (v + w) a = 1 := by rw [map_add, LinearMap.add_apply, ha, hwa, zero_add]
     have hgvw : radE B v a c (v + w) = w := by
       rw [radE_apply h.symp ha, e1, e2, zero_smul, mul_zero, add_zero, add_zero, one_smul,
-        add_right_comm, g12_vadd_self, zero_add]
+        add_right_comm, add_self_V, zero_add]
     have hgG : radE B v a c ∈ G := hg.1
     refine ⟨⟨radE B v a c, hg, hgvw.symm⟩, ?_⟩
     constructor
@@ -1084,7 +1080,7 @@ theorem as_G_12_6 : G_12_6 := by
       obtain ⟨g, hg, hgv⟩ := exists_B_ne h.symp h.le_sp h.u_mem huv h.dim
       have hzW : g v ∉ perp B v := by
         intro hm
-        have h0 := mem_perp_iff.1 hm
+        have h0 := G11.mem_perp_iff_decomp.1 hm
         rw [h.symp.symm' v (g v), hgv] at h0
         exact one_ne_zero h0
       have hU : u ∈ orbitSet G v ∨ u + v ∈ orbitSet G v := by
@@ -1101,8 +1097,8 @@ theorem as_G_12_6 : G_12_6 := by
       · by_cases hQ : u + v ∈ orbitSet G v
         · exact absurd (fun x hx => by
             rcases hcover x hx with ⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩
-            · exact g12h_orb_mem hk.1 hP
-            · exact g12h_orb_mem hk.1 hQ) hall
+            · exact G11.orbitSet_apply_mem hk.1 hP
+            · exact G11.orbitSet_apply_mem hk.1 hQ) hall
         · exact Or.inl ⟨hP, hQ⟩
       · rcases hU with hU | hU
         · exact absurd hU hP

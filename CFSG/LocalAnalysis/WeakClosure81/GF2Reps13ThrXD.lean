@@ -12,22 +12,6 @@ open scoped commutatorElement
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private theorem w16g_conj_mem_centSub_map_iff (U : Subgroup W) (g : MulAut W) (x : MulAut W) :
-    g * x * g⁻¹ ∈ centSub (U.map g.toMonoidHom) ↔ x ∈ centSub U := by
-  rw [mem_centSub, mem_centSub]
-  constructor
-  · intro h u hu
-    have hgu : g u ∈ U.map g.toMonoidHom := Subgroup.mem_map.mpr ⟨u, hu, rfl⟩
-    have h1 : (g * x * g⁻¹) (g u) = g u := h (g u) hgu
-    have h2 : (g * x * g⁻¹) (g u) = g (x u) := by simp [MulAut.mul_apply]
-    rw [h2] at h1
-    exact g.injective h1
-  · intro h u hu
-    obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hu
-    have hv' : x v = v := h v hv
-    simp [MulAut.mul_apply, hv']
-
-omit [Finite W] in
 private theorem w16g_kerOn_map_iff {X : Subgroup (MulAut W)} {U : Subgroup W} {g : MulAut W}
     (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ X) {x : ↥X} :
     g * (x : MulAut W) * g⁻¹ ∈ s13KerOn X (U.map g.toMonoidHom) ↔
@@ -35,28 +19,10 @@ private theorem w16g_kerOn_map_iff {X : Subgroup (MulAut W)} {U : Subgroup W} {g
   rw [s13KerOn, s13KerOn, Subgroup.mem_inf, Subgroup.mem_inf]
   constructor
   · rintro ⟨-, hcent⟩
-    exact ⟨x.2, (w16g_conj_mem_centSub_map_iff U g (x : MulAut W)).mp hcent⟩
+    exact ⟨x.2, (w16n_conj_mem_centSub_map_iff U g (x : MulAut W)).mp hcent⟩
   · rintro ⟨-, hcent⟩
     exact ⟨hg (x : MulAut W) x.2,
-      (w16g_conj_mem_centSub_map_iff U g (x : MulAut W)).mpr hcent⟩
-
-omit [Finite W] in
-private theorem w16g_map_map_inv (U : Subgroup W) (g : MulAut W) :
-    (U.map g.toMonoidHom).map (g⁻¹).toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have h : ((g⁻¹).toMonoidHom.comp g.toMonoidHom) = MonoidHom.id W := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
-
-omit [Finite W] in
-private theorem w16g_map_map_inv' (U : Subgroup W) (g : MulAut W) :
-    (U.map (g⁻¹).toMonoidHom).map g.toMonoidHom = U := by
-  rw [Subgroup.map_map]
-  have h : (g.toMonoidHom.comp (g⁻¹).toMonoidHom) = MonoidHom.id W := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
+      (w16n_conj_mem_centSub_map_iff U g (x : MulAut W)).mpr hcent⟩
 
 private def w16g_conjMulEquiv {X : Subgroup (MulAut W)} {g : MulAut W}
     (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ X) (hg' : ∀ x ∈ X, g⁻¹ * x * g ∈ X) :
@@ -112,10 +78,10 @@ theorem exists_monomial (_hW : ∀ w : W, w * w = 1) {p : ℕ} (hp : p.Prime) (_
   have : Fact p.Prime := ⟨hp⟩
   let φ : ↥X ≃* ↥X := w16g_conjMulEquiv hg hg'
   let σfun : s13IsoComps X → s13IsoComps X := fun U =>
-    ⟨(U : Subgroup W).map g.toMonoidHom, map_mem_s13IsoComps hg hg' U.2⟩
+    ⟨(U : Subgroup W).map g.toMonoidHom, w16g_map_mem_s13IsoComps hg hg' U.2⟩
   let σinv : s13IsoComps X → s13IsoComps X := fun U =>
     ⟨(U : Subgroup W).map (g⁻¹).toMonoidHom,
-      map_mem_s13IsoComps (g := g⁻¹) (by simpa using hg') (by simpa using hg) U.2⟩
+      w16g_map_mem_s13IsoComps (g := g⁻¹) (by simpa using hg') (by simpa using hg) U.2⟩
   let σ : s13IsoComps X ≃ s13IsoComps X :=
     { toFun := σfun
       invFun := σinv

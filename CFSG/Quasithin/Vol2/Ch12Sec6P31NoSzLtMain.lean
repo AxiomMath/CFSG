@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6P31NoSzLtE
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31NoSzLtMod
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31NoSzEq
 public import CFSG.CharacterTheory.Semidihedral.Principal.FreeSixCharacterDefectFourSupport
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -78,7 +79,7 @@ theorem false_of_isSz_lt_w31
     isThreeGroup_of_odd_le_star h1222 F hH h918.T_le_H (le_sup_left.trans h918.L₁T_le_H)
       hH.hyp.sylow.1 hES hEodd
   have hSzN : IsSz n ↥(star H K) := isSz_star_lt h918 hSz
-  have hs : IsSimpleGroup ↥(star H K) := isSimpleGroup_of_psl2_or_sz (Or.inr hSzN)
+  have hs : IsSimpleGroup ↥(star H K) := E2.isSimpleGroup_of_psl_or_sz (Or.inr hSzN)
   obtain ⟨I, hV₁I, hIU, Wa, hWa, hirr⟩ := exists_isIrrPlusTildeU h918
   have hFI := factElem h918 hIU
   have hIT := isIrrPlusTildeT_of_ambient h918 hIU Wa hWa hirr

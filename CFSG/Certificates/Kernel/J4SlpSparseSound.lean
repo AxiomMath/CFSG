@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.J4SlpSparse
 public import CFSG.Certificates.Kernel.SporSch.J4S11Sound
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.SporSch.J4S11.Parse
 
 public section
 
@@ -190,7 +192,7 @@ theorem slpT_sound {n K B Bi : Nat} (hn : 3 ≤ n) {X Y P : Pair} {x1 x2 y1 y2 :
     unfold andB at hab
     cases ha : (codes.map CFSG.KS.SporSch.J4E.decodeK).all (Instr.lt n) <;> rw [ha] at hab
     · cases hab
-    obtain ⟨p, hp1, hp2⟩ := Option.map_eq_some_iff.1 (CFSG.KS.SporSch.J4E.parseK_sound hp)
+    obtain ⟨p, hp1, hp2⟩ := Option.map_eq_some_iff.1 (KS.SporSch.J4E.ParsePf.parseK_sound' hp)
     have e : codes.map CFSG.KS.SporSch.J4E.decodeK = p := by
       rw [← hp2, List.map_map]
       simp only [Function.comp_def, CFSG.KS.SporSch.J4E.decodeK_code, List.map_id']

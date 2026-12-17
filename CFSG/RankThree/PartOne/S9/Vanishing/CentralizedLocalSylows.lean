@@ -6,6 +6,16 @@ public import CFSG.RankThree.GroupTheory.SteinbergBMResidualCommonPlaneSylowTwo
 import CFSG.RankThree.PartOne.S9.Sylow.ResidualLocal
 import CFSG.RankThree.PartOne.S9.Top.ThetaLocal
 import CFSG.RankThree.PartOne.S9.Alpha.UniformVerification
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -18,24 +28,6 @@ namespace Vanish
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem center_eq_bot_of_simple_nonabelian [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) :
-    Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    have ha : a ∈ Subgroup.center G := h ▸ Subgroup.mem_top a
-    exact hab ((Subgroup.mem_center_iff.mp ha b).symm)
-
-theorem not_dvd_card_of_isPGroup_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Subgroup G}
-    (hU : IsPGroup 2 U) : ¬ p ∣ Nat.card U := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hU
-  intro h
-  rw [hk] at h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
-
 theorem exists_hyperplane_not_centralized {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A S : Subgroup G}
     (hchar : IsCharTwoType G) (hA : IsElementaryAbelian p A) (hAcard : Nat.card A = p ^ 3)
     (hS2 : IsPGroup 2 S) (hS1 : S ≠ ⊥) (hSA : ⁅S, A⁆ = ⊥) :
@@ -43,13 +35,13 @@ theorem exists_hyperplane_not_centralized {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
       ⁅inSubgroup (pCore 2) (normalizer (S : Set G)) ⊓ centralizer (D : Set G), A⁆ ≠ ⊥ := by
   set N := normalizer (S : Set G) with hN
   set P := inSubgroup (pCore 2) N with hP
-  have hP2 : IsPGroup 2 P := SteinbergBY.isPGroup_inSubgroup_pCore 2 N
+  have hP2 : IsPGroup 2 P := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 N
   have hASc : A ≤ centralizer (S : Set G) := by
     rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
     exact hSA
   have hAN : A ≤ N := hASc.trans (Subgroup.centralizer_le_normalizer _)
   have hAP : A ≤ normalizer (P : Set G) :=
-    hAN.trans (SteinbergBY.le_normalizer_inSubgroup_pCore 2 N)
+    hAN.trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 N)
   have hNloc : IsTwoLocal N := ⟨S, hS1, hS2, rfl⟩
   have h := hchar N hNloc
   have e : CFSG.Assembly.pCoreOf 2 N = P := by
@@ -73,7 +65,7 @@ theorem exists_hyperplane_not_centralized {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
   apply hPA
   have hcent : P ≤ centralizer (A : Set G) := by
     refine le_of_forall_hyperplane_inf_centralizer_le hp hA hAcard hAP
-      (not_dvd_card_of_isPGroup_two hp hp2 hP2) ?_
+      (out1517_of_bar_aux_not_dvd_card hp hp2 hP2) ?_
     intro D hDA hDcard
     have h1 := hcon D hDA hDcard
     rw [← Subgroup.commutator_eq_bot_iff_le_centralizer] at *
@@ -121,22 +113,22 @@ theorem commutator_eq_bot_of_frattini {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
   have := hA
   set N := normalizer (S : Set G) with hN
   set P := inSubgroup (pCore 2) N with hP
-  have hP2 : IsPGroup 2 P := SteinbergBY.isPGroup_inSubgroup_pCore 2 N
+  have hP2 : IsPGroup 2 P := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 N
   have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
-    SteinbergBY.mul_comm_of_isMulCommutative hx hy
+    suzPlane_mul_comm_of_mem hx hy
   have hASc : A ≤ centralizer (S : Set G) := by
     rw [← Subgroup.commutator_eq_bot_iff_le_centralizer, Subgroup.commutator_comm]
     exact hSA
   have hAN : A ≤ N := hASc.trans (Subgroup.centralizer_le_normalizer _)
   have hAP : A ≤ normalizer (P : Set G) :=
-    hAN.trans (SteinbergBY.le_normalizer_inSubgroup_pCore 2 N)
+    hAN.trans (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 N)
   have hApg : IsPGroup p A := IsPGroup.of_card hAcard
   have hAD : A ≤ centralizer (D : Set G) := fun a ha =>
     Subgroup.mem_centralizer_iff.mpr fun d hd => hcomm d (hDA hd) a ha
   set U := P ⊓ centralizer (D : Set G) with hU
   have hU2 : IsPGroup 2 U := hP2.to_le inf_le_left
   have hAU : A ≤ normalizer (U : Set G) := fun a ha =>
-    SteinbergBY.mem_normalizer_inf (hAP ha) (Subgroup.le_normalizer (hAD ha))
+    mem_normalizer_inf_of_mem (hAP ha) (Subgroup.le_normalizer (hAD ha))
   have hexp : ∀ x ∈ D, x ^ p = 1 := fun x hx => elemPow_eq_one_of_isElementaryAbelian x (hDA hx)
   obtain ⟨c, hcD, hc1, d, hdD, hdc⟩ := exists_two_generators hp hDcard hexp
   have hd1 : d ≠ 1 := fun h => hdc (h ▸ Subgroup.one_mem _)
@@ -148,11 +140,11 @@ theorem commutator_eq_bot_of_frattini {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
     rw [SteinbergBY.card_zpowers_sup_zpowers hp hAcard hcA hc1 hdA hdc, hDcard]
   set H := normalizer (Subgroup.zpowers c : Set G) with hHdef
   have hAH : A ≤ H := fun x hx =>
-    Sec9Top.centralizer_le_normalizer_zpowers c
+    ggSix_centralizer_le_normalizer_zpowers c
       (Subgroup.mem_centralizer_singleton_iff.mpr (hcomm x hx c hcA))
   have hHtop : H ≠ ⊤ := hH c hc1
   have hCDle : centralizer (D : Set G) ≤ H ⊓ centralizer ({d} : Set G) := fun x hx =>
-    ⟨Sec9Top.centralizer_le_normalizer_zpowers c
+    ⟨ggSix_centralizer_le_normalizer_zpowers c
         (Subgroup.mem_centralizer_singleton_iff.mpr
           (Subgroup.mem_centralizer_iff.mp hx c hcD).symm),
       Subgroup.mem_centralizer_singleton_iff.mpr
@@ -161,13 +153,13 @@ theorem commutator_eq_bot_of_frattini {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
     intro h hh
     have h1 : h ∈ normalizer (Subgroup.zpowers c : Set G) := hh.1
     have h2 : h ∈ normalizer (Subgroup.zpowers d : Set G) :=
-      Sec9Top.centralizer_le_normalizer_zpowers d hh.2
+      ggSix_centralizer_le_normalizer_zpowers d hh.2
     have hhD : h ∈ normalizer (D : Set G) := by
       rw [hDeq]
-      refine SteinbergBY.mem_normalizer_of_map_conj_eq ?_
-      rw [Subgroup.map_sup, SteinbergBY.map_conj_eq_of_mem_normalizer h1,
-        SteinbergBY.map_conj_eq_of_mem_normalizer h2]
-    exact GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup _ hhD
+      refine mem_normalizer_of_map_conj_eq' ?_
+      rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' h1,
+        map_conj_eq_of_mem_normalizer' h2]
+    exact normalizer_le_centralizer_normalizer _ hhD
   have hθle : inSubgroup (aschbacherSolvableCore p) (centralizer (D : Set G)) ≤
       inSubgroup (aschbacherSolvableCore p) (H ⊓ centralizer ({d} : Set G)) := by
     rw [CFSG.RankThree.LocalRank.inSubgroup_aschbacherSolvableCore_eq_thetaCoreOf hp,
@@ -211,10 +203,10 @@ theorem commutator_eq_bot_of_frattini {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
     Subgroup.commutator_le.mpr hcommθ
   have hVU : ⁅U, A⁆ ≤ U := Subgroup.le_normalizer_iff_commutator_le_left.mp hAU
   have hAV : A ≤ normalizer ((⁅U, A⁆ : Subgroup G) : Set G) := fun g hg =>
-    SteinbergBY.mem_normalizer_commutator (hAU hg) (Subgroup.le_normalizer hg)
+    mem_normalizer_commutator' (hAU hg) (Subgroup.le_normalizer hg)
   have h0 := hcent c hcA hc1 _ hVθ (hU2.to_le hVU) hAV
   have h1 := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent p hp A U hApg
-    (not_dvd_card_of_isPGroup_two hp hp2 hU2) hAU
+    (out1517_of_bar_aux_not_dvd_card hp hp2 hU2) hAU
   rw [← h1]
   exact h0
 
@@ -234,7 +226,7 @@ theorem centralizedLocalSylowsOddIntersections :
   intro G _ _ _ hnonab hchar p hp hp2 A hA hAcard hres hsyl B hBA hBcard
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hZ : Subgroup.center G = ⊥ := Vanish.center_eq_bot_of_simple_nonabelian hnonab
+  have hZ : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnonab
   have hres' : ∀ D : Subgroup G, D ≤ A → Nat.card D = p ^ 2 → ∀ K : Subgroup G, D ≤ K →
       K ≠ ⊤ → ∀ t : K, (t : G) ∈ D → t ≠ 1 →
         CFSG.Quasithin.twoPrimeResidual

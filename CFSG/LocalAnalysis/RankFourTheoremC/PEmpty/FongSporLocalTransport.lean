@@ -2,36 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalRows
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKFactParabolicLeviSubAbstract
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal
 
 open CFSG.Open Subgroup
-
-theorem normalizer_subtype_eq {A : Type} [Group A] (L : Subgroup A) (U : Subgroup L) :
-    (normalizer ((U.map L.subtype : Subgroup A) : Set A)).subgroupOf L =
-      normalizer (U : Set L) := by
-  have h2 : (U.map L.subtype).subgroupOf L = U :=
-    Subgroup.comap_map_eq_self_of_injective L.subtype_injective U
-  have h := Subgroup.subgroupOf_normalizer_eq (Subgroup.map_subtype_le U)
-  rw [h2] at h
-  exact h
-
-theorem mem_normalizer_subtype_iff {A : Type} [Group A] (L : Subgroup A) (U : Subgroup L) (x : L) :
-    x ∈ normalizer (U : Set L) ↔ (x : A) ∈ normalizer ((U.map L.subtype : Subgroup A) : Set A) := by
-  rw [← normalizer_subtype_eq L U]
-  exact Iff.rfl
-
-theorem pCoreOf_subtype_map {A : Type} [Group A] {K₀ L : Subgroup A} (hK₀L : K₀ ≤ L) :
-    (pCoreOf 2 (K₀.subgroupOf L)).map L.subtype = pCoreOf 2 K₀ := by
-  have hcomp : L.subtype.comp (K₀.subgroupOf L).subtype =
-      K₀.subtype.comp (Subgroup.subgroupOfEquivOfLe hK₀L).toMonoidHom := by
-    ext x
-    rfl
-  unfold pCoreOf
-  rw [Subgroup.map_map, hcomp, ← Subgroup.map_map,
-    CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 (Subgroup.subgroupOfEquivOfLe hK₀L)]
 
 theorem map_inf_ne_bot_of_subgroupOf {A : Type} [Group A] {K₀ L : Subgroup A} (U : Subgroup L)
     (hUK : U ⊓ K₀.subgroupOf L ≠ ⊥) : U.map L.subtype ⊓ K₀ ≠ ⊥ := by

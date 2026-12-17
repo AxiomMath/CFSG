@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.J2Residue.Involution
 import CFSG.RankThree.PartTwo.J2Residue.StepFour
 import CFSG.RankThree.PartTwo.Sec16.Kcd166.FixRank
 import CFSG.RankThree.PartTwo.Sec16.Kcd166.BlackburnScalar
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,15 +21,6 @@ open CFSG CFSG.RankThree CFSG.Blueprint.NativeSporadic
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem mem_centralizer_closure_pair {b d x : G}
-    (hb : x ∈ Subgroup.centralizer ({b} : Set G)) (hd : x ∈ Subgroup.centralizer ({d} : Set G)) :
-    x ∈ Subgroup.centralizer (Subgroup.closure {b, d} : Set G) := by
-  rw [Subgroup.centralizer_closure, Subgroup.mem_centralizer_iff]
-  rintro h (rfl | rfl)
-  · exact Subgroup.mem_centralizer_iff.mp hb h (Set.mem_singleton h)
-  · exact Subgroup.mem_centralizer_iff.mp hd h (Set.mem_singleton h)
 
 omit [Finite G] in
 private theorem le_centralizer_of_mem_thetaComponentsAt {L : Subgroup G} {b : G}
@@ -49,7 +41,7 @@ private theorem alpha_Y_facts {L LB : Subgroup G} {b d : G} (hJ : J2Config L d L
   have hLBL : LB ≤ L := hJ.lB_le.trans inf_le_left
   have hLBd : LB ≤ Subgroup.centralizer ({d} : Set G) := hJ.lB_le.trans inf_le_right
   have hCN : L ⊓ Subgroup.centralizer ({d} : Set G) ≤ Subgroup.normalizer (LB : Set G) :=
-    (inf_le_inf_left L (centralizer_le_normalizer_zpowers d)).trans hJ.normalizer_le
+    (inf_le_inf_left L (ggCentralizer_le_normalizer_zpowers d)).trans hJ.normalizer_le
   have hbLB : b ∈ Subgroup.centralizer (LB : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
@@ -58,21 +50,21 @@ private theorem alpha_Y_facts {L LB : Subgroup G} {b d : G} (hJ : J2Config L d L
     rw [Subgroup.mem_centralizer_iff]
     intro x hx
     exact (Subgroup.mem_centralizer_iff.mp (hLBd hx) d (Set.mem_singleton d)).symm
-  refine ⟨le_inf (fun x hx => mem_centralizer_closure_pair (hLb (hLBL hx)) (hLBd hx))
+  refine ⟨le_inf (fun x hx => mem_centralizer_Z (hLb (hLBL hx)) (hLBd hx))
     Subgroup.le_normalizer, ?_, ?_⟩
   · rw [Subgroup.closure_le]
     rintro x (rfl | rfl)
-    · refine ⟨mem_centralizer_closure_pair ?_ ?_, Subgroup.centralizer_le_normalizer _ hbLB⟩
+    · refine ⟨mem_centralizer_Z ?_ ?_, Subgroup.centralizer_le_normalizer _ hbLB⟩
       · exact Subgroup.mem_centralizer_iff.mpr fun h hh => by rw [Set.mem_singleton_iff.mp hh]
       · exact Subgroup.mem_centralizer_iff.mpr fun h hh => by
           rw [Set.mem_singleton_iff.mp hh]; exact hbd.symm.eq
-    · refine ⟨mem_centralizer_closure_pair ?_ ?_, Subgroup.centralizer_le_normalizer _ hdLB⟩
+    · refine ⟨mem_centralizer_Z ?_ ?_, Subgroup.centralizer_le_normalizer _ hdLB⟩
       · exact Subgroup.mem_centralizer_iff.mpr fun h hh => by
           rw [Set.mem_singleton_iff.mp hh]; exact hbd.eq
       · exact Subgroup.mem_centralizer_iff.mpr fun h hh => by rw [Set.mem_singleton_iff.mp hh]
   · intro x hx
     have hxL : x ∈ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L hx.1
-    exact ⟨mem_centralizer_closure_pair (hLb hxL) hx.2, hCN ⟨hxL, hx.2⟩⟩
+    exact ⟨mem_centralizer_Z (hLb hxL) hx.2, hCN ⟨hxL, hx.2⟩⟩
 
 theorem false_of_alpha (hfix : KJFix) (hsplit : KJSplit) (hcover : KJCover)
     (hrk : ∀ q : ℕ, q.Prime → 3 < q → CFSG.Assembly.RankThreeEven.localRank q G < 3)
@@ -129,7 +121,7 @@ theorem false_of_alpha (hfix : KJFix) (hsplit : KJSplit) (hcover : KJCover)
   have hR2 : ∀ t : ↥Y, t * t = 1 → t ≠ 1 →
       Module.finrank (ZMod r) (LinearMap.ker (ρ t - 1)) ≤ 2 := fun t ht ht1 =>
     hq.finrank_ker_le_two Sec16.Kcd166.blackburnScalarAut_holds hr5 hloc hch hF₁ hσc hσ3 hσ1
-      (isPGroup_zpowers_of_mul_self ht) ht1
+      (isPGroup_two_zpowers_of_mul_self ht) ht1
   have hΛ : Group.IsPerfect (LB.subgroupOf Y) :=
     isPerfect_subgroupOf hJ.isPerfect_lB (hLBY.trans le_rfl)
   have hEn : (Z₀.subgroupOf Y).Normal :=

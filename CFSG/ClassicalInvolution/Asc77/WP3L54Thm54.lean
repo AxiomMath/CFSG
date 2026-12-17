@@ -1,6 +1,10 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3L54Thm53
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -21,15 +25,10 @@ omit [Finite G] in
 theorem alphaOf_eq (A : Subgroup G) :
     alphaOf A = (⨆ a ∈ A, ⨆ (_ : a ≠ 1), ⁅involutionOddCore a, A⁆) ⊔ deltaCore A := rfl
 
-omit [Finite G] in
-theorem centralizer_le_singleton {d : G} (hd : d ∈ D) :
-    Subgroup.centralizer (D : Set G) ≤ Subgroup.centralizer ({d} : Set G) :=
-  Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hd)
-
 theorem commutator_eq_iSup_centralizer {J : Subgroup G} (hDel : IsElemAbelian 2 D)
     (hD4 : Nat.card D = 4) (hDJ : D ≤ Subgroup.normalizer (J : Set G)) (hJ : Odd (Nat.card J)) :
     ⁅J, D⁆ = ⨆ d ∈ D, ⨆ (_ : d ≠ 1), ⁅J ⊓ Subgroup.centralizer ({d} : Set G), D⁆ := by
-  have hDp : IsPGroup 2 D := isPGroup_two hDel
+  have hDp : IsPGroup 2 D := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hDel
   have hgen := CFSG.SignalizerFunctor.Helpers.solvable_normalized_order_fixed_commutator_generation
     2 1 2 Nat.prime_two Nat.prime_two D D J hDel (by rw [hD4]; norm_num) hDp
     (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hJ) hDJ hDJ
@@ -41,45 +40,45 @@ theorem commutator_eq_iSup_centralizer {J : Subgroup G} (hDel : IsElemAbelian 2 
   · refine iSup₂_le fun S hS => ?_
     obtain ⟨d, hdS, hd1⟩ := CFSG.SignalizerFunctorTheorem.exists_ne_one_of_mem_E1 Nat.prime_two hS
     have hzp : Subgroup.zpowers d = S :=
-      CFSG.SignalizerFunctorTheorem.eq_zpowers_of_card_eq_prime Nat.prime_two
+      zpowers_eq_of_card_prime Nat.prime_two
         (by rw [hS.2, pow_one]) hdS hd1
-    rw [← hzp, CFSG.SignalizerFunctorTheorem.centralizer_zpowers]
+    rw [← hzp, centralizer_zpowers']
     exact le_iSup₂_of_le d (hS.1 hdS) (le_iSup_of_le hd1 le_rfl)
   · refine iSup₂_le fun d hd => iSup_le fun hd1 => ?_
     have hz := CFSG.SignalizerFunctorTheorem.zpowers_mem_E1 Nat.prime_two hDel hd hd1
     refine le_iSup₂_of_le (Subgroup.zpowers d) hz ?_
-    rw [CFSG.SignalizerFunctorTheorem.centralizer_zpowers]
+    rw [centralizer_zpowers']
 
 theorem commutator_involutionOddCore_le_alphaOf (hR : RankThreeBalance B) (hAB : A ≤ B)
     (hDB : D ≤ B) (hD4 : Nat.card D = 4) {α : G} (hα : α ∈ B) (hα1 : α ≠ 1) :
     ⁅involutionOddCore α, A⁆ ≤ alphaOf D := by
   have hB := hR.elem
-  have hcomm := comm_of_isElemAbelian hB
+  have hcomm := Quasithin.SimsF5.atElem_comm hB
   have hAel : IsElemAbelian 2 A :=
     CFSG.SignalizerFunctor.Helpers.elementary_abelian_of_le 2 hB hAB
   have hDel : IsElemAbelian 2 D :=
     CFSG.SignalizerFunctor.Helpers.elementary_abelian_of_le 2 hB hDB
-  have hAp : IsPGroup 2 A := isPGroup_two hAel
-  have hDp : IsPGroup 2 D := isPGroup_two hDel
-  have hBO := le_normalizer_involutionOddCore hB hα
+  have hAp : IsPGroup 2 A := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hAel
+  have hDp : IsPGroup 2 D := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hDel
+  have hBO := Q3.le_normalizer_involutionOddCore hB hα
   have hOodd : Odd (Nat.card (involutionOddCore α)) :=
     odd_card_oddCoreIn (Subgroup.centralizer ({α} : Set G))
   have hAO : A ≤ Subgroup.normalizer (involutionOddCore α : Set G) := fun x hx => hBO (hAB hx)
   have hJB := le_normalizer_commutator hB hAB hα
   set J : Subgroup G := ⁅involutionOddCore α, A⁆ with hJ
-  have hJle : J ≤ involutionOddCore α := commutator_le_self hAO
+  have hJle : J ≤ involutionOddCore α := burnsideC121_commutator_le hAO
   have hJodd : Odd (Nat.card J) := hOodd.of_dvd_nat (Subgroup.card_dvd_of_le hJle)
   have hAJ : A ≤ Subgroup.normalizer (J : Set G) := fun x hx => hJB (hAB hx)
   have hDJ : D ≤ Subgroup.normalizer (J : Set G) := fun x hx => hJB (hDB hx)
   have hJA : ⁅J, A⁆ = J := commutator_commutator_eq hAp hAO hOodd
   have hAJD : A ≤ Subgroup.normalizer ((⁅J, D⁆ : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_commutator (hAJ hx) (le_normalizer_of_le hcomm hDB (hAB hx))
+    cf_mem_normalizer_commutator (hAJ hx) (y5x_le_normalizer_of_comm hcomm hDB (hAB hx))
   have hF7 : ⁅J ⊓ Subgroup.centralizer (D : Set G), A⁆ ≤ deltaCore D := by
     refine le_deltaCore fun d hd hd1 => ?_
     calc ⁅J ⊓ Subgroup.centralizer (D : Set G), A⁆
         ≤ ⁅involutionOddCore α ⊓ Subgroup.centralizer ({d} : Set G), B⁆ :=
           Subgroup.commutator_mono (le_inf (inf_le_left.trans hJle)
-            (inf_le_right.trans (centralizer_le_singleton hd))) hAB
+            (inf_le_right.trans (cent_le_cent_of_mem hd))) hAB
       _ ≤ involutionOddCore d := hR.weak α hα hα1 d (hDB hd) hd1
   have hF8 : ⁅J, D⁆ ≤ alphaOf D := by
     rw [commutator_eq_iSup_centralizer hDel hD4 hDJ hJodd]
@@ -88,7 +87,7 @@ theorem commutator_involutionOddCore_le_alphaOf (hR : RankThreeBalance B) (hAB :
       Subgroup.mem_centralizer_singleton_iff.mpr (hcomm x hx d (hDB hd))
     have hZB : B ≤ Subgroup.normalizer
         ((involutionOddCore α ⊓ Subgroup.centralizer ({d} : Set G) : Subgroup G) : Set G) :=
-      fun x hx => mem_normalizer_inf (hBO hx) (Subgroup.le_normalizer (hdC x hx))
+      fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBO hx) (Subgroup.le_normalizer (hdC x hx))
     have hDZ := fun x (hx : x ∈ D) => hZB (hDB hx)
     have hZodd : Odd (Nat.card
         (involutionOddCore α ⊓ Subgroup.centralizer ({d} : Set G) : Subgroup G)) :=
@@ -123,7 +122,7 @@ theorem deltaCore_le_alphaOf (hR : RankThreeBalance B) (hAB : A ≤ B) (hDB : D 
   have hB := hR.elem
   have hDel : IsElemAbelian 2 D :=
     CFSG.SignalizerFunctor.Helpers.elementary_abelian_of_le 2 hB hDB
-  have hDp : IsPGroup 2 D := isPGroup_two hDel
+  have hDp : IsPGroup 2 D := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hDel
   obtain ⟨z, hz, hz1⟩ := exists_ne_one_mem_inf hR.card hA4 hD4 hAB hDB
   have hDK : D ≤ Subgroup.normalizer ((deltaCore A : Subgroup G) : Set G) := fun x hx =>
     normalizer_deltaCore hB.1 hAB (hDB hx)
@@ -134,7 +133,7 @@ theorem deltaCore_le_alphaOf (hR : RankThreeBalance B) (hAB : A ≤ B) (hDB : D 
   · refine (le_deltaCore fun d hd hd1 => ?_).trans (iInf_le_alphaOf D)
     calc deltaCore A ⊓ Subgroup.centralizer (D : Set G)
         ≤ deltaCore A ⊓ Subgroup.centralizer ({d} : Set G) :=
-          inf_le_inf_left _ (centralizer_le_singleton hd)
+          inf_le_inf_left _ (cent_le_cent_of_mem hd)
       _ ≤ involutionOddCore d := hR.two A ⟨hAB, by rw [hA4]; norm_num⟩ d (hDB hd) hd1
 
 theorem alphaOf_le_alphaOf_of_rankThreeBalance (hR : RankThreeBalance B) (hAB : A ≤ B)

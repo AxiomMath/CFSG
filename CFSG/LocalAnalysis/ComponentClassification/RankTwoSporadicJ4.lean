@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicStandard17U
 public import CFSG.LocalAnalysis.SectionRank.SectionAssembly
+import CFSG.Shared.Sporadic.J4
 
 public section
 
@@ -34,7 +35,7 @@ theorem isSporadic_J4_of_quot (hM : J4NoDoubleCover) {A : Type} [Group A] [Finit
     change e (QuotientGroup.mk' (center A) x) = 1 ↔ x ∈ center A
     rw [MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   have hbot : π.ker = ⊥ :=
-    CFSG.SectionRank.J4_perfect_odd_cover_trivial CFSG.SectionRank.j4OrderHyp π hπ hker.le
+    CFSG.SectionRank.J4_perfect_odd_cover_trivial RankThree.OddKernel.j4OrderHyp π hπ hker.le
       (hker ▸ hodd)
   exact ⟨MulEquiv.ofBijective π ⟨(MonoidHom.ker_eq_bot_iff π).mp hbot, hπ⟩⟩
 

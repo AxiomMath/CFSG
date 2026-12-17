@@ -50,11 +50,6 @@ theorem ch10119 : ∀ k < 108, chunkOK CFSG.KD.KDF.F CFSG.KD.KDT.T (words p10119
 theorem ch10123 : ∀ k < 39, chunkOK CFSG.KD.KDF.F CFSG.KD.KDT.T (words p10123) CFSG.KD.Y443.c10123.S
     (CFSG.KD.Y443.c10123.CH k) = true := by kd_all CFSG.KD.Y443.c10123 39
 
-theorem hS_of {S : ℕ → St} (h0 : S 0 = CFSG.KD.KDF.I 0) (h1 : S 1 = CFSG.KD.KDF.I 1)
-    (h2 : S 2 = CFSG.KD.KDF.I 2) : ∀ x < 3, S x = CFSG.KD.KDF.I x := by
-  intro x hx
-  interval_cases x <;> assumption
-
 theorem c10115 : ∀ w ∈ orderWords, wordLin w = 1 :=
   rel_fix3 orderWords lo10115 plan10115 ch10115 (hS_of rfl rfl rfl) (by decide) (by decide)
 

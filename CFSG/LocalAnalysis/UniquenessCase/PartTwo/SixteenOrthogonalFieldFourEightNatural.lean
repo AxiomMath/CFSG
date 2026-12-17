@@ -88,7 +88,7 @@ theorem s168e3_false_of_omega_plus_six_natural_field_four_eight
   let := hF
   let := hFin
   have ha1 : 1 ≤ a := by rcases ha with rfl | rfl <;> norm_num
-  have : CharP K 2 := s16k_charP_two_of_card (a := a) ha1 hK
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (n := a) ha1 hK
   let Γ : Subgroup (GL (Fin 3 ⊕ Fin 3) K) := StatedOmega (StatedQuadPlus 3 K)
   have hRΓ : (FFModel.nat Γ).Realizes (lBar V₀ V hV L) (wTil V₀ V hV L)
       (wTil V₀ V hV L ⊓ fixV (lBar V₀ V hV L)) := by
@@ -275,7 +275,7 @@ theorem s168e3_false_of_omega_minus_eight_natural_field_four_eight
   let := hF
   let := hFin
   have ha1 : 1 ≤ a := by rcases ha with rfl | rfl <;> norm_num
-  have : CharP K 2 := s16k_charP_two_of_card (a := a) ha1 hK
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (n := a) ha1 hK
   let Γ : Subgroup (GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) K) :=
     StatedOmega (StatedQuadMinus 4 K b d)
   have hRΓ : (FFModel.nat Γ).Realizes (lBar V₀ V hV L) (wTil V₀ V hV L)

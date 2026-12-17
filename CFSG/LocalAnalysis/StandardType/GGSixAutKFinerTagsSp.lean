@@ -20,10 +20,10 @@ theorem ggNotExcThree_of_isComponentOf_sp {G : Type*} [Group G] [Finite G] {n : 
   classical
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    exact hker.trans (CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := F) n).le
+    exact hker.trans (LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := F) n).le
   have hZ1 : ∀ g : StatedSp n F, ((1 : G), g) ∈ ggConjPairs ψ → g = 1 := fun g hg => by
     have h := mem_center_of_mem_ggConjPairs_one hinj hg
-    rwa [CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot, Subgroup.mem_bot] at h
+    rwa [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, Subgroup.mem_bot] at h
   have hsp : s ^ p = 1 := hZ1 _ (by
     have h := (ggConjPairs ψ).pow_mem hs p
     rwa [Prod.pow_mk, hx] at h)
@@ -44,7 +44,7 @@ theorem ggNotExcThree_of_isComponentOf_sp {G : Type*} [Group G] [Finite G] {n : 
   rw [ClNonsplit.comap_adjCent_sp s] at hS'
   rw [ClNonsplit.range_inf_centralizer_eq hinj hs] at hK
   obtain ⟨c, rfl⟩ := LayerPDiv.exists_eq_map_of_isComponentOf ψ hker le_rfl
-    (by rw [Subgroup.subgroupOf_self]; infer_instance) (ggCommutator_self_le _) _ hS'.1 hS'.2.1
+    (by rw [Subgroup.subgroupOf_self]; infer_instance) (Subgroup.commutator_le_self _) _ hS'.1 hS'.2.1
     hS'.2.2.1 hS'.2.2.2.1 hK
   rw [ggCQ_map_of_injective ψ hinj,
     ggCQ_comap_of_injective _ (Subgroup.subtype_injective _) ((hS.1 c).trans hle)]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.BasicAux
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.BasicAuxGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -123,13 +124,10 @@ variable {E B : Subgroup G}
 omit [Finite G] in
 theorem Setting.mem_A (hS : Setting p A E B) {b : G} (hb : b ∈ B) : b ∈ A := hS.hB.1 hb
 
-omit [Finite G] in
-theorem ne_one_of_not_mem {b : G} (hbE : b ∉ E) : b ≠ 1 := fun h => hbE (h ▸ one_mem E)
-
 theorem Setting.zpowers_mem (h : Counterexample p A θ) (hS : Setting p A E B) {b : G} (hb : b ∈ B)
     (hbE : b ∉ E) : Subgroup.zpowers b ∈ signalizerFunctorEk p 1 A :=
   zpowers_mem_signalizerFunctorEk_one h.hyp.prime h.hyp.elemAbelian (hS.mem_A hb)
-    (ne_one_of_not_mem hbE)
+    (ne_one_of_not_mem_sup hbE)
 
 theorem Setting.inf_zpowers (h : Counterexample p A θ) (hS : Setting p A E B) {b : G}
     (hb : b ∈ B) (hbE : b ∉ E) : E ⊓ Subgroup.zpowers b = ⊥ :=
@@ -149,7 +147,7 @@ theorem Setting.isDirectPair (h : Counterexample p A θ) (hS : Setting p A E B) 
     (hb : b ∈ B) (hbE : b ∉ E) : IsDirectPair E (Subgroup.zpowers b) B where
   commute x hx y hy := by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact (commute_of_mem h.hyp.elemAbelian.1 (hS.mem_A (hS.hEB hx)) (hS.mem_A hb)).zpow_right k
+    exact (commute_of_mem_comm h.hyp.elemAbelian.1 (hS.mem_A (hS.hEB hx)) (hS.mem_A hb)).zpow_right k
   inf_eq_bot := hS.inf_zpowers h hb hbE
   sup_eq := hS.sup_zpowers h hb hbE
 
@@ -172,7 +170,7 @@ section Components
 theorem Data.cset_apply
     {h : Counterexample p A θ} {E : Subgroup G} (D : Data h E) {b : G}
     (hbA : b ∈ A) (hbE : b ∉ E) : θ b ∈ cset p A θ ⊥ :=
-  h.apply_mem_cset_bot hbA (ne_one_of_not_mem hbE) (D.nonsolv b hbA hbE)
+  h.apply_mem_cset_bot hbA (ne_one_of_not_mem_sup hbE) (D.nonsolv b hbA hbE)
 
 theorem Data.sol_apply
     {h : Counterexample p A θ} {E : Subgroup G} (D : Data h E) {b : G}
@@ -184,13 +182,6 @@ theorem Data.isDirectProduct_lcal
     {b : G} (hbA : b ∈ A) (hbE : b ∉ E) : IsDirectProduct (lcal (θ b)) (kOf (θ b)) :=
   isDirectProduct_lcal_kOf (D.sol_apply hbA hbE)
 
-omit [Finite G] in
-theorem lcal_ne_bot {X L : Subgroup G} (hL : L ∈ lcal X) : L ≠ ⊥ := by
-  intro hbot
-  obtain ⟨-, -, -, hnc⟩ := mem_lcal_iff.mp hL
-  rw [hbot] at hnc
-  exact hnc inferInstance
-
 theorem Data.lcal_nonempty
     {h : Counterexample p A θ} {E : Subgroup G} (D : Data h E) {b : G}
     (hbA : b ∈ A) (hbE : b ∉ E) : (lcal (θ b)).Nonempty := by
@@ -198,7 +189,7 @@ theorem Data.lcal_nonempty
   rw [Set.not_nonempty_iff_eq_empty] at hne
   have hK := (D.isDirectProduct_lcal hbA hbE).sSup_eq
   rw [hne, sSup_empty] at hK
-  exact Counterexample.kOf_ne_bot_of_not_isSolvable (D.nonsolv b hbA hbE) hK.symm
+  exact Thm53B.kOf_ne_bot_of_not_isSolvable (D.nonsolv b hbA hbE) hK.symm
 
 omit [Finite G] in
 theorem map_conj_mem_lcal_apply (hθ : NearFunctor p A θ) {b : G} (hbA : b ∈ A) (hb1 : b ≠ 1)
@@ -212,7 +203,7 @@ theorem Data.E_le_normalizer_lcal
     (hL : L ∈ lcal (θ b)) : E ≤ Subgroup.normalizer (L : Set G) := by
   have hθ := h.hyp.nearFunctor
   have hbA : b ∈ A := hS.hB.1 hb
-  have hb1 := ne_one_of_not_mem hbE
+  have hb1 := ne_one_of_not_mem_sup hbE
   obtain ⟨e, heA, he1, rfl⟩ := exists_zpowers_eq_of_mem_signalizerFunctorEk_one hθ.prime hS.hE
   suffices he : e ∈ Subgroup.normalizer (L : Set G) from Subgroup.zpowers_le.mpr he
   by_contra hnot
@@ -254,7 +245,7 @@ theorem Data.dsub_le_normalizer_lcal
     {b : G} (hbA : b ∈ A) (hbE : b ∉ E) {L : Subgroup G} (hL : L ∈ lcal (θ b)) :
     dsub A θ ≤ Subgroup.normalizer (L : Set G) := by
   intro d hd
-  have hdb : d ∈ θ b := dsub_le_apply hbA (ne_one_of_not_mem hbE) hd
+  have hdb : d ∈ θ b := dsub_le_apply hbA (ne_one_of_not_mem_sup hbE) hd
   have hdk : d ∈ khat (θ b) := by rw [← D.khat_eq b hbA hbE]; exact hdb
   exact Thm53A.normalizer_of_mem_khat (D.sol_apply hbA hbE) hdk L hL
 
@@ -263,7 +254,7 @@ theorem Data.exists_cj_eq
     (hbA : b ∈ A) (hbE : b ∉ E) {L L' : Subgroup G} (hL : L ∈ lcal (θ b))
     (hL' : L' ∈ lcal (θ b)) : ∃ a ∈ A, L' = cj a L := by
   have hθ := h.hyp.nearFunctor
-  have hb1 := ne_one_of_not_mem hbE
+  have hb1 := ne_one_of_not_mem_sup hbE
   have hcs := D.cset_apply hbA hbE
   have hsol := D.sol_apply hbA hbE
   rw [← lcal_kOf_eq_lcal hsol] at hL hL'
@@ -309,7 +300,7 @@ theorem Data.B_le_normalizer_lcal
   rw [← hS.sup_zpowers h hb hbE]
   refine sup_le (D.E_le_normalizer_lcal hS hb hbE hL) (Subgroup.zpowers_le.mpr ?_)
   refine mem_normalizer_of_forall_commute fun x hx => ?_
-  have := hθ.isFunctor.le_centralizer b hbA (ne_one_of_not_mem hbE) (lcal_le hL hx)
+  have := hθ.isFunctor.le_centralizer b hbA (ne_one_of_not_mem_sup hbE) (lcal_le hL hx)
   exact (Subgroup.mem_centralizer_singleton_iff.mp this).symm
 
 theorem eq_or_eq_of_le_of_card {p : ℕ} (hp : p.Prime) {A B N : Subgroup G}
@@ -368,7 +359,7 @@ theorem Data.card_lcal
     Nat.card ↥(lcal (θ b)) = p := by
   have hθ := h.hyp.nearFunctor
   have hbA := hS.mem_A hb
-  have hb1 := ne_one_of_not_mem hbE
+  have hb1 := ne_one_of_not_mem_sup hbE
   obtain ⟨L₀, hL₀⟩ := D.lcal_nonempty hbA hbE
   have hstab := D.inf_normalizer_lcal hS hb hbE hL₀
   let f : A → ↥(lcal (θ b)) := fun a =>

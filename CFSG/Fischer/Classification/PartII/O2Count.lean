@@ -46,7 +46,7 @@ theorem mem_muSet_DU_iff {n : ℕ} (hn : 1 ≤ n) {q : U2 (n + 2)} :
     refine ⟨π n w, fun h => hw0 (by rw [hwι, h, map_zero]), ?_, by rw [← hwι]⟩
     rw [← herm_ι_ι, ← hwι, hw]
   · rintro ⟨z, hz0, hz, rfl⟩
-    have hι0 := ι_ne_zero hz0
+    have hι0 := LargeExtraspecial.AS35ZS.ι_ne_zero' hz0
     have hι : herm frob (ι n z) (ι n z) = 0 := by rw [herm_ι_ι, hz]
     exact ⟨(tqU_mem_localClass_iff (by omega) v₀_ne_zero herm_v₀_v₀ hι0 hι).2
         ⟨herm_v₀_ι z, ι_ne_smul_v₀ hz0⟩,

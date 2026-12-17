@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.FixVZPowersMem
 public import CFSG.Quasithin.Vol2.Ch12Sec5L5a
 public import CFSG.Quasithin.Vol2.Ch12Sec4E61
 public import CFSG.Quasithin.Vol2.Ch12Sec4L5Mbar
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -51,7 +52,7 @@ theorem hypE61_of_hyp (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3)
       unique := ⟨⟨hmax, inf_le_right.trans inf_le_left⟩, fun M' hM' =>
         huniq M' hM'.1 (hLTX.trans hM'.2)⟩ }
   rcases (stmt12_2_6_of h1222 h323 G T L V hyp).1 g hg with h | h
-  · exact absurd (mem_normalizer_of_conjugate_eq h) hgN
+  · exact absurd (CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' h) hgN
   · exact h
 
 theorem autOn_normalizer_eq (h12210 : Stmt12_2_10) (hyp : Hyp1223 G T L V)
@@ -62,11 +63,6 @@ theorem autOn_normalizer_eq (h12210 : Stmt12_2_10) (hyp : Hyp1223 G T L V)
     unfold autOn
     rw [Subgroup.inf_subgroupOf_right]
   rw [h1, (h12210 G T L V hyp).2.2, sup_eq_left.2 (S125St.autOn_T_le F)]
-
-omit [Finite G] in
-theorem mem_fixV_zpowers_iff {W : Type*} [CommGroup W] {a : MulAut W} {v : W} :
-    v ∈ fixV (Subgroup.zpowers a) ↔ a v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
 
 omit [Finite G] in
 theorem fixV_conj {W : Type*} [CommGroup W] (a c : MulAut W) :
@@ -85,7 +81,7 @@ theorem card_fixV_j1 (F : Frame125 T L V) [IsMulCommutative ↥V] :
   rw [S125L5a.card_of_coords F
     (p := fun x => JonesParshall.wedgeMat S125Inv.t1 *ᵥ x = x) fun v => ?_]
   · exact S125L5a.card_fix_t1
-  · rw [mem_fixV_zpowers_iff, S125L5a.j1]
+  · rw [mem_fixV_zpowers_iff_apply, S125L5a.j1]
     exact S125L5a.fix_iff F S125L5a.T1 v
 
 omit [Finite G] in
@@ -95,7 +91,7 @@ theorem card_fixV_j2 (F : Frame125 T L V) [IsMulCommutative ↥V] :
   rw [S125L5a.card_of_coords F
     (p := fun x => JonesParshall.wedgeMat S125Inv.t2 *ᵥ x = x) fun v => ?_]
   · exact S125L5a.card_fix_t2
-  · rw [mem_fixV_zpowers_iff, S125L5a.j2]
+  · rw [mem_fixV_zpowers_iff_apply, S125L5a.j2]
     exact S125L5a.fix_iff F S125L5a.T2 v
 
 omit [Finite G] in

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.K1Norm
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Lemma12_10
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -96,7 +100,7 @@ theorem k1_of_facts (h : HBase G x S T P Q Rd F) (hz : HZ T P z)
       by_cases hs'T : s' ∈ T
       · rw [← hz.z_central s' hs'T]; group
       · have ht : s⁻¹ * s' ∈ T := by
-          rcases pigeon_of_relIndex_two hS2 hsS hs' with e | e | e
+          rcases relIndex_two_pigeon hS2 hsS hs' with e | e | e
           · exact absurd e hsT
           · exact absurd e hs'T
           · exact e
@@ -123,7 +127,7 @@ theorem k1_of_facts (h : HBase G x S T P Q Rd F) (hz : HZ T P z)
       ext u
       constructor
       · rintro ⟨n, hn, rfl⟩
-        have hnE : n * x * n⁻¹ ∈ V ⊔ Subgroup.zpowers x := Ctx.conjE hn.1 Ctx.x_mem_E
+        have hnE : n * x * n⁻¹ ∈ V ⊔ Subgroup.zpowers x := Ctx.conjE hn.1 x_mem_E
         have hnc : ConjTo x (n * x * n⁻¹) := ⟨n, rfl⟩
         rcases c.E_cases hnE with hV' | ⟨w, hw, hw'⟩
         · exact absurd hnc ((c.V_iff hnE).1 hV')
@@ -226,7 +230,7 @@ theorem k1_of_facts (h : HBase G x S T P Q Rd F) (hz : HZ T P z)
     intro e he
     have hc : ∀ u ∈ V ⊔ Subgroup.zpowers x, e ∈ Subgroup.centralizer {u} :=
       fun u hu => Subgroup.mem_centralizer_singleton_iff.2 ((hEab e he).2 u hu)
-    exact ⟨⟨⟨Subgroup.le_normalizer he, hc z (Subgroup.mem_sup_left hzV')⟩, hc x Ctx.x_mem_E⟩,
+    exact ⟨⟨⟨Subgroup.le_normalizer he, hc z (Subgroup.mem_sup_left hzV')⟩, hc x x_mem_E⟩,
       hc v (Subgroup.mem_sup_left hvV)⟩
   have h8 := Subgroup.card_dvd_of_le hE_le
   rw [hE8] at h8

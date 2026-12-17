@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec19.SimsSolSevenTI
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A15
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.DResCSA6
 public import CFSG.Quasithin.Background.B2FactorizationResidual
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -15,11 +17,6 @@ open CFSG CFSG.Quasithin CFSG.QuasithinUnique CFSG.RankThree.PartTwo CFSG.RankTh
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem centralizer_zpowers_eq_centralizer_singleton (w : G) :
-    Subgroup.centralizer (Subgroup.zpowers w : Set G) = Subgroup.centralizer ({w} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 omit [Finite G] in
 theorem commutator_mul_mem_abelian {A : Subgroup G}
@@ -107,16 +104,12 @@ theorem blockU_comm {a b : G} (ha : a ∈ blockU L) (hb : b ∈ blockU L) : a * 
 theorem blockU_sq {v : G} (hv : v ∈ blockU L) : v ^ 2 = 1 := S.elemU.2 v hv
 
 omit [Finite G] S in
-theorem blockQ_isPGroup : IsPGroup 2 (blockQ L) :=
-  CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 L
-
-omit [Finite G] S in
 theorem le_normalizer_blockQ : L ≤ Subgroup.normalizer (blockQ L : Set G) :=
   CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 L
 
 theorem commutator_blockU : ⁅blockU L, L⁆ = blockU L :=
   SimsTheoremC.commutator_commutator_eq_of_twoResidual S.short.eq_twoResidual
-    (CFSG.CGT.Hall82.Setting.blockQ_isPGroup (L := L)) Setting.le_normalizer_blockQ
+    (SolSeven.Setting.Y_isPGroup (X := L)) Setting.le_normalizer_blockQ
 
 theorem exists_order_three_data :
     ∃ (α : ↥L →* alternatingGroup (Fin 6)) (z : ↥L),
@@ -140,7 +133,7 @@ theorem exists_order_three_data :
     exact hk
   have hzP : z ∉ blockQ L := by
     intro hzQ
-    obtain ⟨n, hn⟩ := (CFSG.CGT.Hall82.Setting.blockQ_isPGroup (L := L)) ⟨z, hzQ⟩
+    obtain ⟨n, hn⟩ := (SolSeven.Setting.Y_isPGroup (X := L)) ⟨z, hzQ⟩
     have hdvd : orderOf (⟨z, hzQ⟩ : blockQ L) ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
     have h3 : orderOf (⟨z, hzQ⟩ : blockQ L) = 3 := by
       rw [← Subgroup.orderOf_coe (⟨z, hzQ⟩ : blockQ L)]
@@ -155,7 +148,7 @@ theorem exists_order_three_data :
   have habker : Nat.card ab.ker = 3 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup ab.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective ab habsurj).toEquiv,
-      CFSG.EvenSporadicStandard.M24Std.DRes.card_alt6, S.card_quot] at h1
+      ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, S.card_quot] at h1
     omega
   have hkerne : ab.ker ≠ ⊤ := by
     intro htop
@@ -163,7 +156,7 @@ theorem exists_order_three_data :
     rw [Subgroup.card_top, S.card_quot] at h1
     omega
   have hker_center : ab.ker ≤ Subgroup.center (↥L ⧸ P0) := by
-    rcases CFSG.Quasithin.Vol2.Ch10.SecF.C10E4.normal_le_center_or_eq_top' S.quasisimple
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy S.quasisimple
       ab.ker with h | h
     · exact h
     · exact absurd h hkerne
@@ -187,7 +180,7 @@ theorem exists_order_three_data :
       (QuotientGroup.eq_one_iff _).mp hq
     have hcoe : ((y' * ⟨z, hzL⟩ * y'⁻¹ * ⟨z, hzL⟩⁻¹ : ↥L) : G) = y * z * y⁻¹ * z⁻¹ := rfl
     rw [← hcoe]
-    exact (CFSG.RankThree.PartTwo.Sec19.SolSeven.mem_pCore_iff _).mp hmem
+    exact (Quasithin.szN4_mem_pCore_iff _).mp hmem
   have hcommV : ∀ p ∈ blockQ L, ⁅z, p⁆ ∈ blockU L := by
     intro p hpP
     have h : ⁅p, z⁆ ∈ blockU L := Subgroup.commutator_mem_commutator hpP hzL
@@ -203,7 +196,7 @@ theorem mem_blockU_of_conj {z : G} (hzL : z ∈ L) (hzord : orderOf z = 3)
   set v1 : G := ⁅z, p⁆ with hv1
   have hv1V : v1 ∈ blockU L := hzV p hpP
   set v2 : G := z * v1 * z⁻¹ with hv2
-  have hv2V : v2 ∈ blockU L := CFSG.RankThree.PartTwo.Sec19.SolSeven.conj_mem_blockU hzL hv1V
+  have hv2V : v2 ∈ blockU L := Foote82.TildeULin.conj_mem_blockU_of_mem hzL hv1V
   have hzp : z * p * z⁻¹ = v1 * p := by
     rw [hv1, commutatorElement_def]
     group
@@ -253,7 +246,7 @@ theorem mem_blockU_of_conj {z : G} (hzL : z ∈ L) (hzord : orderOf z = 3)
         _ = v2⁻¹ * (v2 * v2) := by rw [hv2sq]
         _ = v2 := by group
     rwa [hv2inv] at h2
-  obtain ⟨n, hn⟩ := (CFSG.CGT.Hall82.Setting.blockQ_isPGroup (L := L)) ⟨p, hpP⟩
+  obtain ⟨n, hn⟩ := (SolSeven.Setting.Y_isPGroup (X := L)) ⟨p, hpP⟩
   have hpn : p ^ 2 ^ n = 1 := congrArg Subtype.val hn
   have hdvd2 : orderOf p ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hpn
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd2
@@ -326,7 +319,7 @@ private theorem blockFix_bot_and_fpf {z : G} (hzL : z ∈ L) (hzord : orderOf z 
     intro y hy w hw
     rw [hmemFix] at hw ⊢
     obtain ⟨hwV, hwz⟩ := hw
-    refine ⟨CFSG.RankThree.PartTwo.Sec19.SolSeven.conj_mem_blockU hy hwV, ?_⟩
+    refine ⟨Foote82.TildeULin.conj_mem_blockU_of_mem hy hwV, ?_⟩
     have hv1 : y⁻¹ * z * y * z⁻¹ ∈ blockU L := by
       simpa using hzW y⁻¹ (L.inv_mem hy)
     have hv1eq : y⁻¹ * z * y = (y⁻¹ * z * y * z⁻¹) * z := by group
@@ -371,12 +364,12 @@ private theorem blockFix_bot_and_fpf {z : G} (hzL : z ∈ L) (hzord : orderOf z 
       have e : y * z * y⁻¹ = (MulAut.conj y) z := rfl
       rw [e, (MulAut.conj y).orderOf_eq z, hzord]
     have hVnorm : ∀ a ∈ blockU L, z * a * z⁻¹ ∈ blockU L :=
-      fun a ha => CFSG.RankThree.PartTwo.Sec19.SolSeven.conj_mem_blockU hzL ha
+      fun a ha => Foote82.TildeULin.conj_mem_blockU_of_mem hzL ha
     have hv0norm : ∀ a ∈ blockU L, ((y * z * y⁻¹ * z⁻¹) * z) * a *
         ((y * z * y⁻¹ * z⁻¹) * z)⁻¹ ∈ blockU L := by
       intro a ha
       rw [hv0eq]
-      exact CFSG.RankThree.PartTwo.Sec19.SolSeven.conj_mem_blockU
+      exact Foote82.TildeULin.conj_mem_blockU_of_mem
         (L.mul_mem (L.mul_mem hy hzL) (L.inv_mem hy)) ha
     exact commutator_zpowers_mul_eq (fun a ha b hb => S.blockU_comm ha hb)
       hv0 hzord hv0zord hVnorm hv0norm
@@ -398,7 +391,7 @@ private theorem blockFix_bot_and_fpf {z : G} (hzL : z ∈ L) (hzord : orderOf z 
       (Subgroup.normalizer_commutator_ge_right (blockQ L) L)
   have hfixA : (fixV (blockAut L z)).map (blockU L).subtype = blockFix L z := by
     rw [blockAut, CFSG.Quasithin.AutOn.fixV_autOn_eq hLnormW,
-      Subgroup.subgroupOf_map_subtype, centralizer_zpowers_eq_centralizer_singleton, blockFix,
+      Subgroup.subgroupOf_map_subtype, centralizer_zpowers', blockFix,
       inf_comm]
   have hcommA : (commV (blockAut L z)).map (blockU L).subtype = blockComm L z := by
     rw [blockAut, CFSG.Quasithin.AutOn.commV_autOn_eq hLnormW,
@@ -561,7 +554,7 @@ theorem card_blockU : Nat.card (blockU L) = 64 := by
     ((blockZ L).subgroupOf (blockU L))
   rw [show Nat.card (↥(blockU L) ⧸ (blockZ L).subgroupOf (blockU L)) =
       Nat.card (tildeU L) from rfl, hcard,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (blockZ_le_blockU L)).toEquiv, hZ] at h
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (H13.Ch4.G2Ru.blockZ_le_blockU L)).toEquiv, hZ] at h
   omega
 
 
@@ -579,7 +572,7 @@ theorem mem_blockQ_of_forall_conj_eq {y : G} (hy : y ∈ L)
     rw [Subgroup.mem_centralizer_iff] at hx ⊢
     intro v hv
     have hvl : (l : G)⁻¹ * v * (l : G) ∈ blockU L := by
-      simpa using CFSG.RankThree.PartTwo.Sec19.SolSeven.conj_mem_blockU
+      simpa using Foote82.TildeULin.conj_mem_blockU_of_mem
         (L.inv_mem l.2) hv
     have h1 := hx ((l : G)⁻¹ * v * (l : G)) hvl
     show v * ((l : G) * (x : G) * (l : G)⁻¹) = ((l : G) * (x : G) * (l : G)⁻¹) * v
@@ -594,7 +587,7 @@ theorem mem_blockQ_of_forall_conj_eq {y : G} (hy : y ∈ L)
     rw [hN, Subgroup.mem_comap, Subgroup.mem_centralizer_iff]
     intro v hv
     have hxQ : (x : G) ∈ blockQ L :=
-      (CFSG.RankThree.PartTwo.Sec19.SolSeven.mem_pCore_iff x).mp hx
+      (Quasithin.szN4_mem_pCore_iff x).mp hx
     exact (S.blockQ_comm_blockU hxQ hv).symm
   have hyN : (⟨y, hy⟩ : ↥L) ∈ N := by
     rw [hN, Subgroup.mem_comap, Subgroup.mem_centralizer_iff]
@@ -625,7 +618,7 @@ theorem mem_blockQ_of_forall_conj_eq {y : G} (hy : y ∈ L)
     rw [h64] at hcard1
     omega
   have hNbar_center : N.map q ≤ Subgroup.center (↥L ⧸ P0) := by
-    rcases CFSG.Quasithin.Vol2.Ch10.SecF.C10E4.normal_le_center_or_eq_top' S.quasisimple
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy S.quasisimple
       (N.map q) with h | h
     · exact h
     · exact absurd h hNbar_ne_top
@@ -675,7 +668,7 @@ theorem mem_blockQ_of_forall_conj_eq {y : G} (hy : y ∈ L)
       exact Subgroup.eq_of_le_of_card_ge hNK (by rw [hcardN])
   rcases hNK_eq with hNP0 | hNKtop
   · have hyP0 : (⟨y, hy⟩ : ↥L) ∈ P0 := hNP0 ▸ hyN
-    exact (CFSG.RankThree.PartTwo.Sec19.SolSeven.mem_pCore_iff ⟨y, hy⟩).mp hyP0
+    exact (Quasithin.szN4_mem_pCore_iff ⟨y, hy⟩).mp hyP0
   · exfalso
     have hzN : z ∈ N := hNKtop ▸ hzker
     have hzcent : ∀ v ∈ blockU L, (z : G) * v = v * (z : G) := by
@@ -705,7 +698,7 @@ theorem exists_mul_of_mem_blockQ {p : G} (hp : p ∈ blockQ L) :
   have hpL : p ∈ L := hPL hp
   let σ : ↥(blockU L) →* ↥(blockU L) :=
     { toFun := fun v => ⟨z * (v : G) * z⁻¹,
-        CFSG.RankThree.PartTwo.Sec19.SolSeven.conj_mem_blockU zL.2 v.2⟩
+        Foote82.TildeULin.conj_mem_blockU_of_mem zL.2 v.2⟩
       map_one' := by ext; simp
       map_mul' := by
         intro a b
@@ -735,7 +728,7 @@ theorem exists_mul_of_mem_blockQ {p : G} (hp : p ∈ blockQ L) :
       rw [hθ, commutatorElement_def]
       group
     rw [e]
-    simpa using CFSG.RankThree.PartTwo.Sec19.SolSeven.conj_mem_blockU
+    simpa using Foote82.TildeULin.conj_mem_blockU_of_mem
       (L.inv_mem hpL) h1
   obtain ⟨v, hv⟩ := hψsurj ⟨θ⁻¹, (blockU L).inv_mem hθV⟩
   have hθpv : (p * (v : G))⁻¹ * (z * (p * (v : G)) * z⁻¹) = 1 := by
@@ -747,7 +740,7 @@ theorem exists_mul_of_mem_blockQ {p : G} (hp : p ∈ blockQ L) :
       _ = (v : G)⁻¹ * (z * (v : G) * z⁻¹) * θ := by
           rw [← hθ]
           have hvz : z * (v : G) * z⁻¹ ∈ blockU L :=
-            CFSG.RankThree.PartTwo.Sec19.SolSeven.conj_mem_blockU zL.2 v.2
+            Foote82.TildeULin.conj_mem_blockU_of_mem zL.2 v.2
           calc (v : G)⁻¹ * θ * (z * (v : G) * z⁻¹)
               = (v : G)⁻¹ * (θ * (z * (v : G) * z⁻¹)) := by group
             _ = (v : G)⁻¹ * ((z * (v : G) * z⁻¹) * θ) := by rw [S.blockU_comm hθV hvz]

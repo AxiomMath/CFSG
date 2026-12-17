@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.TzConj
 public import CFSG.GroupTheory.ABGLocalTools.PStabilityDGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -11,29 +14,6 @@ open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Asc77
 open CFSG.ClassicalInvolution.Disconnected.AschTight
 
 variable {G : Type} [Group G]
-
-theorem card_sup_mul_card_inf [Finite G] {A C : Subgroup G}
-    (hC : C ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card ↥(A ⊔ C) * Nat.card ↥(A ⊓ C) = Nat.card A * Nat.card C := by
-  have hA : A ≤ A ⊔ C := le_sup_left
-  have hCL : C ≤ A ⊔ C := le_sup_right
-  have : (A.subgroupOf (A ⊔ C)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hA).mpr (sup_le Subgroup.le_normalizer hC)
-  have h1 := Subgroup.relIndex_sup_left (C.subgroupOf (A ⊔ C)) (A.subgroupOf (A ⊔ C))
-  rw [← Subgroup.subgroupOf_sup hA hCL, Subgroup.subgroupOf_self, Subgroup.relIndex_top_right,
-    Subgroup.relIndex_subgroupOf hCL] at h1
-  have h2 := Subgroup.relIndex_mul_card (H := A) (K := A ⊔ C)
-  have h3 := Subgroup.relIndex_mul_card (H := A) (K := C)
-  rw [inf_eq_left.mpr hA] at h2
-  have h4 : A.relIndex (A ⊔ C) = A.relIndex C := by
-    rw [Subgroup.relIndex, ← h1]
-  rw [← h2, ← h3, h4]
-  ring
-
-theorem mem_or_mul_mem_of_closure {B : Subgroup G} {b : G} (hb2 : b * b = 1)
-    (hbB : b ∈ Subgroup.normalizer (B : Set G)) {x : G} (hx : x ∈ B ⊔ Subgroup.zpowers b) :
-    x ∈ B ∨ x * b ∈ B :=
-  mem_or_mul_mem_of_mem_sup_zpowers hb2 hbB hx
 
 theorem exists_wreathBase [Finite G] {P : Subgroup G} (hP : IsWreathed P) :
     ∃ (B D : Subgroup G) (b : G) (n : ℕ), B ≤ P ∧ b ∈ P ∧ b ∉ B ∧ b * b = 1 ∧ 4 ≤ n ∧
@@ -52,7 +32,7 @@ theorem exists_wreathBase [Finite G] {P : Subgroup G} (hP : IsWreathed P) :
     rw [show b * (a ^ i * c ^ j) * b⁻¹ = (b * a * b⁻¹) ^ i * (b * c * b⁻¹) ^ j by
       rw [conj_zpow, conj_zpow]; group, hbac, hbca]
   have hbB : b ∈ Subgroup.normalizer (B : Set G) := by
-    refine mem_normalizer_of_mul_self_eq_one hb2 fun x hx => ?_
+    refine normalizer_of_stable hb2 fun x hx => ?_
     obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_sup hac (hB ▸ hx)
     rw [hconj, ← hB]
     exact Subgroup.mul_mem _
@@ -63,7 +43,7 @@ theorem exists_wreathBase [Finite G] {P : Subgroup G} (hP : IsWreathed P) :
       ← Subgroup.zpowers_eq_closure, ← Subgroup.zpowers_eq_closure, ← Subgroup.zpowers_eq_closure,
       sup_assoc]
   have hPB : ∀ x ∈ P, x ∈ B ∨ x * b ∈ B := fun x hx =>
-    mem_or_mul_mem_of_closure hb2 hbB (hP ▸ hx)
+    mem_or_mul_mem_of_mem_sup hb2 hbB (hP ▸ hx)
   have hBP : B ≤ P := hP ▸ le_sup_left
   have hbP : b ∈ P := hP ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers b)
   have hPcard : Nat.card P ≤ Nat.card B * 2 := by
@@ -185,21 +165,6 @@ theorem exists_wreathBase [Finite G] {P : Subgroup G} (hP : IsWreathed P) :
         _ = (x * b) * (b * y) := by group
     exact mul_left_cancel h4
   rw [hbb, ← h2, mul_assoc, hb2, mul_one]
-
-theorem mul_comm_of_isUniqueInvolution {Q : Subgroup G} {z : G} (hz : IsUniqueInvolution Q z)
-    {q : G} (hq : q ∈ Q) : q * z = z * q := by
-  have hmem : q * z * q⁻¹ ∈ Q := Q.mul_mem (Q.mul_mem hq hz.mem) (Q.inv_mem hq)
-  have hsq : q * z * q⁻¹ * (q * z * q⁻¹) = 1 := by
-    calc q * z * q⁻¹ * (q * z * q⁻¹) = q * (z * z) * q⁻¹ := by group
-      _ = 1 := by rw [hz.sq]; group
-  have hne : q * z * q⁻¹ ≠ 1 := by
-    intro h
-    apply hz.ne_one
-    calc z = q⁻¹ * (q * z * q⁻¹) * q := by group
-      _ = 1 := by rw [h]; group
-  have h1 : q * z * q⁻¹ = z := (hz.unique _ hmem hsq).resolve_left hne
-  calc q * z = q * z * q⁻¹ * q := by group
-    _ = z * q := by rw [h1]
 
 theorem card_inf_le_of_pow [Finite G] {Q B : Subgroup G} {z : G} {n : ℕ} (hn : 0 < n)
     (hQ : IsPGroup 2 Q) (hz : IsUniqueInvolution Q z)
@@ -374,7 +339,7 @@ theorem not_forall_inner_of_isWreathed [Finite G] {P Q : Subgroup G} {z : G}
     omega
   have hzC : z ∈ Q ⊓ C := by
     refine ⟨hz.mem, hQP hz.mem, Subgroup.mem_centralizer_iff.mpr fun q hq => ?_⟩
-    exact mul_comm_of_isUniqueInvolution hz hq
+    exact Q3.Sec13.comm_uniqueInvolution hz hq
   have hinf : 2 ≤ Nat.card ↥(Q ⊓ C) := by
     have hne : Q ⊓ C ≠ ⊥ := by
       intro h
@@ -383,7 +348,7 @@ theorem not_forall_inner_of_isWreathed [Finite G] {P Q : Subgroup G} {z : G}
     exact (Subgroup.one_lt_card_iff_ne_bot _).mpr hne
   have hCN : C ≤ Subgroup.normalizer (Q : Set G) :=
     inf_le_right.trans (Subgroup.centralizer_le_normalizer _)
-  have hprod := card_sup_mul_card_inf hCN
+  have hprod := card_sup_mul_card_inf_ch62 hCN
   have hPle : P ≤ Q ⊔ C := by
     intro w hw
     obtain ⟨q, hq, hqw⟩ := hinner w hw

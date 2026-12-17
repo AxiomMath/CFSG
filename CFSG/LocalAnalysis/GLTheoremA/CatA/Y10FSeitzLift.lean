@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FSimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -145,16 +146,6 @@ theorem exists_fixed_two_lift {K : Type} [Group K] [Finite K] {q : ℕ} (hq : q.
     (⨆ (F : Subgroup (MulAut S)) (_ : F ≤ E ∧ F.relIndex E = q),
       CFSG.GH74.GLS.oPrimeResidualOf 2 (CFSG.LieType.Seitz.fixedPoints F)) = ⊤
 
-theorem isElemAbelian_map_hom {X Y : Type} [Group X] [Group Y] {q : ℕ} (f : X →* Y) {E : Subgroup X}
-    (hE : IsElemAbelian q E) : IsElemAbelian q (E.map f) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨a', ha', ha⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨b', hb', hb⟩ := Subgroup.mem_map.1 b.2
-    show (a : Y) * b = b * a
-    rw [← ha, ← hb, ← map_mul, ← map_mul, isElemAbelian_commute hE ha' hb']
-  · obtain ⟨x', hx', rfl⟩ := Subgroup.mem_map.1 hx
-    rw [← map_pow, hE.2 x' hx', map_one]
-
 theorem eq_one_of_trivial_centerQuot {K : Type} [Group K] (hperf : commutator K = ⊤) (σ : MulAut K)
     (h : centerQuotAut K σ = 1) : σ = 1 := by
   have hz : ∀ k : K, k⁻¹ * σ k ∈ Subgroup.center K := by
@@ -186,20 +177,6 @@ theorem eq_one_of_trivial_centerQuot {K : Type} [Group K] (hperf : commutator K 
   have h3 : k⁻¹ * σ k = 1 := hle (Subgroup.mem_top k)
   exact (inv_mul_eq_one.1 h3).symm
 
-theorem comm_mul_central_left {K : Type} [Group K] {z : K} (hz : z ∈ Subgroup.center K) (x y : K) :
-    (x * z) * y * (x * z)⁻¹ * y⁻¹ = x * y * x⁻¹ * y⁻¹ := by
-  have h := Subgroup.mem_center_iff.1 hz y
-  calc (x * z) * y * (x * z)⁻¹ * y⁻¹ = x * (z * y) * z⁻¹ * x⁻¹ * y⁻¹ := by group
-    _ = x * (y * z) * z⁻¹ * x⁻¹ * y⁻¹ := by rw [h]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
-theorem comm_mul_central_right {K : Type} [Group K] {z : K} (hz : z ∈ Subgroup.center K) (x y : K) :
-    x * (y * z) * x⁻¹ * (y * z)⁻¹ = x * y * x⁻¹ * y⁻¹ := by
-  have h := Subgroup.mem_center_iff.1 hz x⁻¹
-  calc x * (y * z) * x⁻¹ * (y * z)⁻¹ = x * y * (z * x⁻¹) * z⁻¹ * y⁻¹ := by group
-    _ = x * y * (x⁻¹ * z) * z⁻¹ * y⁻¹ := by rw [h]
-    _ = x * y * x⁻¹ * y⁻¹ := by group
-
 theorem eq_top_of_sup_center {K : Type} [Group K] (hperf : commutator K = ⊤) {Θ : Subgroup K}
     (hΘ : ∀ k : K, ∃ θ ∈ Θ, θ⁻¹ * k ∈ Subgroup.center K) : Θ = ⊤ := by
   rw [eq_top_iff, ← hperf, commutator_def, Subgroup.commutator_le]
@@ -208,7 +185,7 @@ theorem eq_top_of_sup_center {K : Type} [Group K] (hperf : commutator K = ⊤) {
   obtain ⟨θb, hθb, hzb⟩ := hΘ b
   have ha : a = θa * (θa⁻¹ * a) := by group
   have hb : b = θb * (θb⁻¹ * b) := by group
-  rw [commutatorElement_def, ha, hb, comm_mul_central_left hza, comm_mul_central_right hzb]
+  rw [commutatorElement_def, ha, hb, mkr_commutatorElement_central hza, mkr_commutatorElement_central_right hzb]
   have := Θ.mul_mem (Θ.mul_mem (Θ.mul_mem hθa hθb) (Θ.inv_mem hθa)) (Θ.inv_mem hθb)
   exact this
 
@@ -231,7 +208,7 @@ theorem seitzGen_of_simple (C : ∀ (S : Type) [Group S], Prop)
       rfl
     · rw [Subgroup.relIndex_self]
       exact hq.one_lt.le
-  · have hEtel : IsElemAbelian q (E.map (centerQuotAut K)) := isElemAbelian_map_hom _ hE
+  · have hEtel : IsElemAbelian q (E.map (centerQuotAut K)) := S9.l94t_isElemAbelian_map _ hE
     have hEt0 : E.map (centerQuotAut K) ≠ ⊥ := by
       intro h
       apply hE0
@@ -254,7 +231,7 @@ theorem seitzGen_of_simple (C : ∀ (S : Type) [Group S], Prop)
       · rintro _ ⟨σ, hσ, rfl⟩ _ ⟨t, ht, rfl⟩
         exact ⟨σ t, hTinv σ hσ t ht, (centerQuotAut_mk K σ t).symm⟩
     have hcardt : Nat.card (E.map (centerQuotAut K)) ≤ q ^ 3 :=
-      (card_map_le_of_finite (centerQuotAut K) E).trans hcard
+      (card_map_le' (centerQuotAut K) E).trans hcard
     have hmain := hS (K ⧸ Subgroup.center K) (hC K hK) q hq hq2 _ hEtel hEt0 hcardt hU
     have hle : (⨆ (Ft : Subgroup (MulAut (K ⧸ Subgroup.center K)))
         (_ : Ft ≤ E.map (centerQuotAut K) ∧ Ft.relIndex (E.map (centerQuotAut K)) = q),
@@ -272,7 +249,7 @@ theorem seitzGen_of_simple (C : ∀ (S : Type) [Group S], Prop)
             Ft.relIndex (E.map (centerQuotAut K)) := Subgroup.relIndex_comap Ft (centerQuotAut K) E
         exact (h1.trans hFti).le
       have hFp : IsPGroup q ↥(Ft.comap (centerQuotAut K)) :=
-        IsPGroup.to_le (isPGroup_of_isElemAbelian hE) hFE
+        IsPGroup.to_le (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE) hFE
       refine le_trans ?_ (Subgroup.map_mono (le_iSup₂_of_le (Ft.comap (centerQuotAut K))
         ⟨hFE, hFi⟩ le_rfl))
       unfold CFSG.GH74.GLS.oPrimeResidualOf CFSG.GH74.GLS.oPrimeResidual

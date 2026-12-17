@@ -61,8 +61,8 @@ theorem ACtx3.end_relation_four {ι : Type} (c : ACtx3 4 Ω K z) (nd : Nodes3 c)
       rw [nd.locImg_eq (by norm_num)] at ha
       obtain ⟨_, ⟨A, rfl⟩, rfl⟩ := ha
       exact hf2 A
-    exact Gaps.commutes_symm ((attach (nd.j 2) (nd.mem 2 (by norm_num)).1
-      (Gaps.commutes_symm (nd.commK 2 (by norm_num)))).mpr hle)
+    exact Commutes.symm ((attach (nd.j 2) (nd.mem 2 (by norm_num)).1
+      (Commutes.symm (nd.commK 2 (by norm_num)))).mpr hle)
   ·
     exfalso
     subst hμ1
@@ -73,7 +73,7 @@ theorem ACtx3.end_relation_four {ι : Type} (c : ACtx3 4 Ω K z) (nd : Nodes3 c)
     have hψu : c.d.ψ (zElt (GaloisField 3 1) (nodePair 4 1 (by norm_num))) =
         locElt Ω z (nd.w 1) (le_centralizingLayer (nd.mem 1 (by norm_num))
           (nd.isCl 1 (by norm_num)).mem) :=
-      psi_root_inv c.hm odd_gf3 c.d (isLongRootSL2_Lc h2 c.hn _) (nd.img 1 (by norm_num))
+      psi_root_inv c.hm Quasithin.Ch3E213M.OLB.odd_card_gf3 c.d (isLongRootSL2_Lc h2 c.hn _) (nd.img 1 (by norm_num))
         (le_centralizingLayer (nd.mem 1 (by norm_num))) (nd.isCl 1 (by norm_num)).mem
         (nd.isCl 1 (by norm_num)).orderOf_eq_two
     have hKne : K ≠ nd.j 1 := (nd.ne_K 1 (by norm_num)).symm

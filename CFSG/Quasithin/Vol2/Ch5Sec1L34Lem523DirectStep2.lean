@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523DirectCoord
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523DirectZero
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,7 +43,7 @@ theorem conj_Z₁_eq_id {L N : Subgroup G} {m : ℕ} (D : NatL2Data L N m)
   rw [NatL2Data.conj_apply]
   have key : conjAct N h x = x := by
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     rcases hZ with h1 | h1
     · rw [h1]
       simp
@@ -62,7 +63,7 @@ theorem false_of_n4 (s : Setup521 G T M L V H B D D₃ Z₁ n) (h5114 : Stmt5_1_
     (hV2 : ∀ v ∈ conjClosure Z₁ D₃, ∃ hv : v ∈ N, ∃ μ : D.K, μ ^ 4 = μ ∧
       coordN D v hv = μ • coordN D z hzN) : False := by
   have hfin : Nat.card D.K = 16 := by rw [D.card]; norm_num
-  have : CharP D.K 2 := CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card D.card
+  have : CharP D.K 2 := char_two_of_card D.card
   obtain ⟨u, hu, v, hv, huv⟩ := exists_noncomm_V₂_U s h5114 hF hU
   have huT : u ∈ T := s.U_le_T h5114 hF hu
   have huN : u ∈ Subgroup.normalizer (N : Set G) := hTN huT
@@ -80,7 +81,7 @@ theorem false_of_n4 (s : Setup521 G T M L V H B D D₃ Z₁ n) (h5114 : Stmt5_1_
     rw [NatL2Data.conj_apply]
     congr 2
     apply Subtype.ext
-    rw [conjAct_apply_coe]
+    rw [Ch4.G2Ru.conjAct_apply_coe]
     exact huz
   have hu2 : (u * u) ∈ Z₁ := by
     rw [← sq]
@@ -123,7 +124,7 @@ theorem false_of_n4 (s : Setup521 G T M L V H B D D₃ Z₁ n) (h5114 : Stmt5_1_
     rw [← NatL2Data.conj_apply]
     exact hfix
   have h2 := congrArg (fun x : ↥N => (x : G)) hconj
-  simp only [conjAct_apply_coe] at h2
+  simp only [Ch4.G2Ru.conjAct_apply_coe] at h2
   calc u * v = (u * v * u⁻¹) * u := by group
     _ = v * u := by rw [h2]
 

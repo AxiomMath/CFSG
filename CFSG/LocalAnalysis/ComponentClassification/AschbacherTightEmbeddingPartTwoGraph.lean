@@ -168,7 +168,7 @@ theorem conjugateQInvolutions_eq_pointClass (Q : Subgroup G)
     (hodd : OddNormalizerOverlaps Q) (hnormal : ¬ Q.Normal)
     (z : G) (hzQ : z ∈ Q) (hz : orderOf z = 2) :
     conjugateQInvolutions Q = involutionPointClass z := by
-  rw [localPointHullClass_eq_conjugatesOf]
+  rw [ShultStronglyClosedTI.localInduction_pointClass_eq_conjugatesOf]
   exact NormalGraph.eq_conjugacy_class (conjugateQInvolutions Q)
     (conjugateQInvolutions_order_two Q) (conjugateQInvolutions_conj_mem Q)
     (conjugateQInvolutions_mul_mem Q hodd)

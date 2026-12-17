@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindOmegaMinus
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotOmegaRowMinusOut
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -100,8 +102,8 @@ theorem sp2mKindType_omegaPlus_of_pieces_of_one_le [Finite G] {f : ℕ} (hm : 1 
   obtain ⟨Ψ, -, hcen, hmodel⟩ := OmegaPilot.exists_weakCT_spinPlus_of_pieces_two_pow
     (n := m + 3) (by omega) (by omega : 1 ≤ f) hKc hK4 U hG₀ hcomm hpair
   have hZ : center (spGlobal e) = ⊥ := by
-    rw [hcen, OmegaPilot.center_spinGroup_quadPlus_eq_bot' (by omega), Subgroup.map_bot]
-  exact LieType.CurtisTits.lieModel_of_mulEquiv
+    rw [hcen, q2Omega_center_spinGroup_quadPlus_eq_bot (by omega), Subgroup.map_bot]
+  exact LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hmodel
 
 theorem sp2mKindType_omegaPlus_three_of_pieces [Finite G] {f : ℕ} (hKc : Nat.card K = 2 ^ f) (hf :
@@ -213,7 +215,7 @@ theorem sp2mKindType_omegaMinus_of_pieces_of_one_le [CharP K 2] {f : ℕ} (hm : 
   have hZ : center G₀ = ⊥ := by
     rw [hcen, CFSG.RankThree.PartOne.CTP.center_spinGroup_quadMinus_eq_bot (by omega) hirr,
       Subgroup.map_bot]
-  exact LieType.CurtisTits.lieModel_of_mulEquiv
+  exact LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hmodel
 
 theorem sp2mKindType_omegaMinus_three_of_pieces [CharP K 2] {f : ℕ} (hKc : Nat.card K = 2 ^ f) (hf
@@ -263,13 +265,13 @@ theorem false_of_spOmegaPlusRow_of_global_of_sign (hset : SeitzSetting G L) {n f
     (hglob : SpOmegaRowGlobal e t f .omegaPlus)
     (huniq : ∀ g : G, g⁻¹ * t * g ∈ normalizer (spGlobal e : Set G) →
       g ∈ normalizer (spGlobal e : Set G)) : False := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_spGlobal e htC
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
   obtain ⟨hty, hact⟩ := hglob
   obtain ⟨hout, hfix⟩ := hact htN
   have hty' : LieModel (spGlobal e) .POmegaPlus (n + 1) 2 f := hty
-  have hC := CFSG.ComponentClassification.EvenOrthSelector.statedModel_of_lieModel
+  have hC := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
     (by decide) hty'
   have hI := (even_orthogonal_involutions_conjugate_into_semilinear_image (spGlobal e)
     .POmegaPlus (Or.inl rfl) (n + 1) f hC).1
@@ -288,10 +290,10 @@ theorem false_of_spOmegaPlusRow_of_global_of_sign (hset : SeitzSetting G L) {n f
   have hαα : MulAut.congr ε θ * MulAut.congr ε θ = 1 := by rw [← map_mul, hθθ, map_one]
   have hαo : MulAut.congr ε θ ∉ inner (matrixProjectiveDerived (coordinateQuadPlus (n + 1) K')) :=
       by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hout
   have hαfix : LieModel (fixedSubgroup (MulAut.congr ε θ)) .PSp n 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv ε θ) hfix
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv ε θ) hfix
   obtain ⟨Ψ, hΨ⟩ := exists_conj_eq_symmetryAut_of_lieModel_PSp hf1 hK' hn4 hreg.1 hreg.2 hE hconj
     hv _ hαα hαo hαfix
   have : IsSimpleGroup G := hset.1
@@ -313,13 +315,13 @@ theorem false_of_spOmegaMinusRow_of_global_of_three_le (hset : SeitzSetting G L)
     (huniq : ∀ g : G, g⁻¹ * t * g ∈ normalizer (spGlobal e : Set G) →
       g ∈ normalizer (spGlobal e : Set G)) : False := by
   have hK4 : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_spGlobal e htC
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
   obtain ⟨hty, hact⟩ := hglob
   obtain ⟨hout, hfix⟩ := hact htN
   have hty' : LieModel (spGlobal e) .POmegaMinus (n + 1) 2 f := hty
-  have hC := CFSG.ComponentClassification.EvenOrthSelector.statedModel_of_lieModel
+  have hC := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical
     (by decide) hty'
   have hI := (even_orthogonal_involutions_conjugate_into_semilinear_image (spGlobal e)
     .POmegaMinus (Or.inr rfl) (n + 1) f hC).1
@@ -339,10 +341,10 @@ theorem false_of_spOmegaMinusRow_of_global_of_three_le (hset : SeitzSetting G L)
   have hαα : MulAut.congr ε θ * MulAut.congr ε θ = 1 := by rw [← map_mul, hθθ, map_one]
   have hαo : MulAut.congr ε θ ∉
       inner (matrixProjectiveDerived (coordinateQuadMinus (n + 1) K' h1n b c)) := by
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hout
   have hαfix : LieModel (fixedSubgroup (MulAut.congr ε θ)) .PSp n 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv ε θ) hfix
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv ε θ) hfix
   obtain ⟨Ψ, hΨ⟩ := exists_conj_eq_symmetryAut_of_lieModel_PSp hf1 hK' hn4 hreg.1 hreg.2 hE hconj
     hv _ hαα hαo hαfix
   have htZ : t ∉ centralizer (spGlobal e : Set G) := by

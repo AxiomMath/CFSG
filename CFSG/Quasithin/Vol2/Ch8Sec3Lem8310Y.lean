@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch8Sec3Lem8310KG
 public import CFSG.RankThree.PartTwo.Sec3.OrderThreeFixedPointFreeModule
 public import CFSG.Quasithin.Vol2.Ch11SecBE22NParam
 public import CFSG.Quasithin.Vol2.Ch11SecB35C
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -65,7 +67,7 @@ theorem mem_uFamHat_map {R T H M : Subgroup Γ} [R.Normal] (hRT : R ≤ T) (hTH 
           exact hcs _ _ hN.1
         have hNM : N ≤ M.map π := by
           rw [← hmc N]
-          exact Subgroup.map_mono (Vol2.Ch11.SecB.le_of_isUniqueMaxOver hU hTN' hNH)
+          exact Subgroup.map_mono (Vol2.Ch10.SecF.C10E4.le_of_isUniqueMaxOver' hU hTN' hNH)
         rcases eq_or_lt_of_le hNM with h | h
         · exact h
         · exact absurd (hN.2 _ h hMbH.le) hMbH.ne
@@ -137,17 +139,6 @@ theorem isUniqueMaxOver_subgroupOf {Y H T M : Subgroup G} (hHY : H ≤ Y)
 
 end Sub
 
-theorem center_eq_bot_of_not_prime {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
-    (h : ¬ (Nat.card S).Prime) : Subgroup.center S = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with hc | hc
-  · exact hc
-  · exfalso
-    apply h
-    let _ : CommGroup S := { (inferInstance : Group S) with
-      mul_comm := fun a b =>
-        (Subgroup.mem_center_iff.mp (hc ▸ Subgroup.mem_top a : a ∈ Subgroup.center S) b).symm }
-    exact IsSimpleGroup.prime_card
-
 section Cases
 
 variable {G : Type} [Group G] [Finite G]
@@ -192,7 +183,7 @@ theorem simple_center_of_alt {Kz : Subgroup G}
       rw [h1]
       norm_num
   have := key.1
-  exact ⟨key.1, center_eq_bot_of_not_prime key.2⟩
+  exact ⟨key.1, center_eq_bot_of_card_not_prime key.2⟩
 
 theorem false_of_case_ii_iii (hLn2 : KG8310MinParLn2)
     (hHe : KG8310MinParHe) {T L : Subgroup G} {z : G} (hT2 : IsPGroup 2 T)
@@ -371,9 +362,9 @@ theorem false_of_case_ii_iii (hLn2 : KG8310MinParLn2)
   have h5P : ¬ 5 ∣ Nat.card ↥(H'.map π) := by
     rcases halt with h | h | he
     · exact hLn2 _ Lx (T'.map π) (H'.map π) hLn
-        (Or.inl (CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv eL h)) hC hS hP
+        (Or.inl (StatedAPI.statedClassicalModel_of_mulEquiv eL h)) hC hS hP
     · exact hLn2 _ Lx (T'.map π) (H'.map π) hLn
-        (Or.inr (CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv eL h)) hC hS hP
+        (Or.inr (StatedAPI.statedClassicalModel_of_mulEquiv eL h)) hC hS hP
     · obtain ⟨e⟩ := he
       exact hHe _ Lx (T'.map π) (H'.map π) hLn ⟨eL.symm.trans e⟩ hC hS hP
   apply h5P
@@ -414,7 +405,7 @@ theorem claim8310Excl_of
   have h39' := a39ForSQTK_of_cat h39
   obtain ⟨hV, hN⟩ := stmtFSUModule_of_eight h3228 G T L I hyp.fsu
   have hTH : T ≤ H := hH.1.1
-  have hTsyl : IsSylowTwoOf T H := Ch837.isSylowTwoOf_of_le hyp.fsu.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo hyp.fsu.sylow hTH
   have hTM : T ≤ fsuM T L := le_normalizer_conjClosure L T
   have hU : IsUniqueMaxOver H T (H ⊓ fsuM T L) := by
     obtain ⟨S, hS⟩ := exists_sylow_coe_eq hyp.fsu.sylow
@@ -470,7 +461,7 @@ theorem claim8310Excl_of
     · exact false_of_case_ii_iii hLn2 hHe hyp.fsu.sylow.1 hyp.fsu.sylow.2 hTz
         (Or.inr (Or.inr hHe')) hTH hHK hU hnn h5
   ·
-    obtain ⟨r, hr, hrd, hr2, hr3⟩ := Ch837.exists_prime_dvd_two_pow_sub_one hn3
+    obtain ⟨r, hr, hrd, hr2, hr3⟩ := exists_prime_dvd_two_pow_sub_one hn3
     obtain ⟨x, ⟨hxM, -⟩, hxo⟩ := Ch837.exists_orderOf_eq_of_isBorelIn hn2 hty hB hr hrd
     exact Ch837.false_of_mem_inf_of_orderOf_prime h326 hyp hrow hV hz2 hzV hloc hxM.1 hxM.2
       (hHGz hxM.1) hr hr2 hr3 hxo

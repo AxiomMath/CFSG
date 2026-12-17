@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.OffenderNilpotent
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
 
 public section
 
@@ -15,17 +16,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique
 namespace Lem22
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_of_sq_mem {K : Subgroup G} {y : G} {p : ℕ} (hpodd : Odd p) (hyp : y ^ p = 1)
-    (h2 : y ^ 2 ∈ K) : y ∈ K := by
-  obtain ⟨k, hk⟩ := hpodd
-  have e : y = (y ^ 2) ^ (k + 1) := by
-    rw [← pow_mul]
-    calc y = y ^ (p + 1) := by rw [pow_succ, hyp, one_mul]
-      _ = y ^ (2 * (k + 1)) := by rw [hk]; ring_nf
-  rw [e]
-  exact K.pow_mem h2 _
 
 theorem false_of_card_le {P A M : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hPc : ∀ x ∈ P, ∀ y ∈ P, x * y = y * x) (hPe : ∀ x ∈ P, x ^ p = 1)
@@ -130,7 +120,7 @@ theorem false_of_card_le {P A M : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p 
         calc y * y * w = y * (y * w * y⁻¹) * y := by group
           _ = y * (y⁻¹ * w * y) * y := by rw [hy2]
           _ = w * (y * y) := by group
-      have hyC := mem_of_sq_mem hpodd (hPe y hy) hsq
+      have hyC := CFSG.mem_of_sq_mem hpodd (hPe y hy) hsq
       exact Subgroup.mem_centralizer_singleton_iff.mp hyC
     have hP1 : (⊥ : Subgroup G) ≠ P := by
       intro h0
@@ -143,22 +133,6 @@ theorem false_of_card_le {P A M : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p 
       rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff] at h1
       exact Subgroup.mem_centralizer_singleton_iff.mpr (h1 y hyP)
     exact hy1 (Subtype.ext (hPM' y hyP (hzM hyz)))
-
-theorem exists_ne_one_mem_centralizer {T U : Subgroup G} (hT : IsPGroup 2 ↥T) (hUT : U ≤ T)
-    (hUn : T ≤ Subgroup.normalizer (U : Set G)) (hU : U ≠ ⊥) :
-    ∃ z ∈ U, z ≠ 1 ∧ z ∈ Subgroup.centralizer (T : Set G) := by
-  have : Group.IsNilpotent ↥T := hT.isNilpotent
-  have hnormal : (U.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hU
-    rw [← Subgroup.map_subgroupOf_eq_of_le hUT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  refine ⟨y, hy.1, fun h0 => hy1 (Subtype.ext (Subtype.ext h0)), ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro t ht
-  exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩)
 
 omit [Finite G] in
 theorem frattini_eq_bot_of_isCyclic [Finite G] {P : Subgroup G} {p : ℕ} (hp : p.Prime)

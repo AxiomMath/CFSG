@@ -199,11 +199,6 @@ section Transport
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem apply_mem_fixV {W : Type*} [CommGroup W] {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ Subgroup.normalizer (L : Set (MulAut W))) {u : W} (hu : u ∈ fixV L) :
-    g u ∈ fixV L :=
-  CFSG.Quasithin.fixV_apply_mem_of_mem_normalizer hg hu
-
 theorem eq_one_of_centralizes {X L V : Subgroup G} {hV : IsElemAbelian 2 V} {m : ℕ}
     (hm : 4 ≤ m) (hF : quasithinGenFitting (autI hV X) = autI hV L)
     {π : ↥(alternatingGroup (Fin m)) →* ↥(autI hV L)} (hπs : Function.Surjective π)

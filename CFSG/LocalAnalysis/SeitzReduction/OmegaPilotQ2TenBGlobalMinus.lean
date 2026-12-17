@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2FieldCTGenMinus
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2TenBField
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -72,9 +76,9 @@ theorem conjugate_eq_of_minusFieldGlobal_of_five_le (hset : SeitzSetting G L) {n
         Φ.range ≤ G₀)
     (h : G) (htM : t ∈ normalizer (CFSG.conjugate G₀ h : Set G)) :
     CFSG.conjugate G₀ h = G₀ := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
-  obtain ⟨f, hf1, hKc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf1, hKc⟩ := spFlag_card_eq_two_pow (K := K)
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_mulEquiv_minus (by omega) hf1 hKc hirr e
   have hF : Nat.card F = 2 ^ (2 * f) :=
@@ -170,9 +174,9 @@ theorem false_of_minusFieldGlobal_of_five_le (hset : SeitzSetting G L) {n : ℕ}
       g ∈ normalizer (G₀ : Set G) :=
     F4Pilot.unique_of_forall_conjugate_eq fun h htM =>
       conjugate_eq_of_minusFieldGlobal_of_five_le hset hn hirr e ht hKt ι hσ hfix ψ₁ hgen₁ h htM
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htt : t * t = 1 := by rw [← _root_.sq, ← ht, pow_orderOf_eq_one]
-  obtain ⟨f, hf1, hKc⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf1, hKc⟩ := spFlag_card_eq_two_pow (K := K)
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_mulEquiv_minus (by omega) hf1 hKc hirr e
   have hF : Nat.card F = 2 ^ (2 * f) :=
@@ -261,7 +265,7 @@ theorem iSup_perfectCore_centralizer_anisoTorus_eq_top_of_three_le {r f : ℕ} (
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx'
       omega
     · rintro _ ⟨x, hx, rfl⟩
-      rw [map_conj_one_eq] at hx
+      rw [map_conj_one'] at hx
       exact minusPlusProjEquiv_mem_suppBar hn hα hαα (minusPlusLin_hM_aniso hn hαα)
         (map_minusFieldEmbed_suppBar_le ι hn 1 c _
           (map_mono (anisoTorus_le_suppBar hn one_ne_zero hirr) hx))
@@ -338,7 +342,7 @@ theorem omegaMinusTwoTenFieldLieInput_of_global (hglob : OmegaMinusTwoTenFieldGl
     exact h0
   obtain ⟨α, hα, -, hβ0⟩ := exists_root_frob_of_irreducible hσ hβ hγ hirrF
   have hαα : α ≠ -ι b - α := root_ne_other_of_ne_zero hβ0
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hXL := UnitaryPilot.modelToG_le e (anisoTorus (K := K) (by norm_num) b c)
   refine false_of_minusFieldGlobal_of_five_le hset (le_refl 5) hirr e ht hKt ι hσ hfix
     (mem_normalizer_anisoNeighbourJoin hXL htC)

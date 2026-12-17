@@ -133,39 +133,6 @@ theorem hdRo7SULCoordAux_inf_center_eq_botCfg
     exact Nat.dvd_one.mp h2
   exact orderOf_eq_one_iff.mp hg1
 
-theorem hdRo7SULCoordAux_modCenter_eq_one {L : Type} [Group L]
-    (hperf : commutator L = ⊤) (g : MulAut L)
-    (hg : ∀ y : L, g y * y⁻¹ ∈ Subgroup.center L) : g = 1 := by
-  let k : L →* L := MonoidHom.mk' (fun y => g y * y⁻¹) (fun y z => by
-    have hc : g z * z⁻¹ ∈ Subgroup.center L := hg z
-    rw [map_mul]
-    calc g y * g z * (y * z)⁻¹ = g y * (g z * z⁻¹) * y⁻¹ := by group
-      _ = g y * ((g z * z⁻¹) * y⁻¹) := by rw [mul_assoc]
-      _ = g y * (y⁻¹ * (g z * z⁻¹)) := by
-            rw [show (g z * z⁻¹) * y⁻¹ = y⁻¹ * (g z * z⁻¹) from
-              (Subgroup.mem_center_iff.mp hc y⁻¹).symm]
-      _ = g y * y⁻¹ * (g z * z⁻¹) := by rw [mul_assoc])
-  have hkker : k.ker = ⊤ := by
-    rw [eq_top_iff]
-    have hle : commutator L ≤ k.ker := by
-      unfold commutator
-      rw [Subgroup.commutator_le]
-      intro x _ z _
-      rw [MonoidHom.mem_ker]
-      have hx : k x ∈ Subgroup.center L := hg x
-      have hz : k z ∈ Subgroup.center L := hg z
-      have hcomm : k x * k z = k z * k x := (Subgroup.mem_center_iff.mp hx (k z)).symm
-      rw [map_commutatorElement]
-      exact commutatorElement_eq_one_iff_commute.mpr hcomm
-    rwa [hperf] at hle
-  ext y
-  have hy : y ∈ k.ker := by rw [hkker]; trivial
-  have h1 : k y = 1 := MonoidHom.mem_ker.mp hy
-  show g y = y
-  have h2 := h1
-  simp only [k, MonoidHom.mk'_apply] at h2
-  exact mul_inv_eq_one.mp h2
-
 noncomputable def hdRo7SULCoordAux_conjAut {G : Type} [Group G] (L : Subgroup G)
     (g : G) (hg : g ∈ Subgroup.normalizer (L : Set G)) : MulAut ↥L where
   toFun y := ⟨g * (y : G) * g⁻¹, (Subgroup.mem_normalizer_iff.mp hg (y : G)).mp y.2⟩
@@ -245,7 +212,7 @@ theorem hdRo7SULCoordAux_innerActionCfg {G : Type} [Group G] [Finite G] {p : ℕ
     show hdRo7SULCoordAux_conjAut L ((l₀ : G) * b) hmem z * z⁻¹ ∈ Subgroup.center ↥L
     rw [show hdRo7SULCoordAux_conjAut L ((l₀ : G) * b) hmem z = a from rfl, h1]
     exact (Subgroup.center ↥L).inv_mem hc'
-  have hg1 := hdRo7SULCoordAux_modCenter_eq_one hperf _ hZ
+  have hg1 := mulAut_eq_one_of_central_diff hperf _ hZ
   have hy1 : (l₀ : G) * b * y * ((l₀ : G) * b)⁻¹ = y := by
     have h := congrArg (fun f : MulAut ↥L => (f yL : G)) hg1
     simp only [MulAut.one_apply] at h

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionTripleSylo
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLocalThetaNormalizerLift
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailurePairConfinementTheta
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddCorePrimeComplementGrowthCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -63,7 +64,7 @@ theorem theta_strict_of_full_sylow
   have hRJ : R ≤ J := hRQ.trans (Subgroup.map_subtype_le _)
   have hRchar : (orderZJ AQ).Characteristic := primeComplementGrowth_order_zj_characteristic
   have hvR : v ∈ Subgroup.normalizer (R : Set G) :=
-    generatedPairGrowth_normalizer_le_characteristic_image AQ (orderZJ AQ) hRchar hvQ
+    normalizer_le_normalizer_characteristic_map AQ (orderZJ AQ) hRchar hvQ
   have hAQne : AQ ≠ ⊥ := by
     intro hbot
     exact hQne ((Subgroup.map_eq_bot_iff_of_injective _ J.subtype_injective).mp hbot)
@@ -92,7 +93,7 @@ theorem theta_strict_of_full_sylow
     have hJR : J ≤ Subgroup.normalizer (R : Set G) := by
       rw [← hmap]
       exact Subgroup.le_normalizer.trans
-        (generatedPairGrowth_normalizer_le_characteristic_image J _ hchar)
+        (normalizer_le_normalizer_characteristic_map J _ hchar)
     let : R.Normal := normal_of_pair_generation z v J R hgen hzZQ hvR hJR
     exact hRne (generatedPairGrowth_normal_subgroup_in_pair_odd_core_eq_bot
       h.local_datum beta R hRJ)
@@ -109,13 +110,13 @@ theorem theta_strict_of_full_sylow
       have hvJ := generatedPairGrowth_flip_normalizes_pair_odd_core h.local_datum hbeta hv
       dsimp only [C]
       rw [hthetaB]
-      exact generatedPairGrowth_normalizer_le_characteristic_image
+      exact normalizer_le_normalizer_characteristic_map
         J (CFSG.pPrimeCore p J) inferInstance hvJ
     have hJC : J ≤ Subgroup.normalizer (C : Set G) := by
       dsimp only [C]
       rw [hthetaB]
       exact Subgroup.le_normalizer.trans
-        (generatedPairGrowth_normalizer_le_characteristic_image J (CFSG.pPrimeCore p J)
+        (normalizer_le_normalizer_characteristic_map J (CFSG.pPrimeCore p J)
           inferInstance)
     have hCJ : C ≤ J := by
       dsimp only [C]

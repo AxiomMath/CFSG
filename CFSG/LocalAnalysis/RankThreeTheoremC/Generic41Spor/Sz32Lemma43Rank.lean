@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.Sz32Defs
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,58 +15,9 @@ section Abstract
 
 variable {X : Type*} [Group X]
 
-theorem szj_pow_comm_aux {f g t : X} (htg : Commute t g)
-    (h : g * f = t * (f * g)) (n : ℕ) : g ^ n * f = t ^ n * (f * g ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc g ^ (n + 1) * f = g * (g ^ n * f) := by rw [pow_succ', mul_assoc]
-      _ = g * (t ^ n * (f * g ^ n)) := by rw [ih]
-      _ = (g * t ^ n) * (f * g ^ n) := by rw [mul_assoc]
-      _ = (t ^ n * g) * (f * g ^ n) := by rw [(htg.symm.pow_right n).eq]
-      _ = t ^ n * ((g * f) * g ^ n) := by simp only [mul_assoc]
-      _ = t ^ n * ((t * (f * g)) * g ^ n) := by rw [h]
-      _ = t ^ (n + 1) * (f * g ^ (n + 1)) := by
-          rw [pow_succ t n, pow_succ' g n]
-          simp only [mul_assoc]
-
-theorem szj_mul_pow_aux {f g t : X} (htf : Commute t f) (htg : Commute t g)
-    (h : g * f = t * (f * g)) (n : ℕ) : (f * g) ^ n = t ^ (n.choose 2) * (f ^ n * g ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have h2 := szj_pow_comm_aux htg h n
-    have hfn : f ^ n * t ^ n = t ^ n * f ^ n := ((htf.pow_pow n n).eq).symm
-    have hc : (n + 1).choose 2 = n.choose 2 + n := by
-      rw [show (2:ℕ) = 1 + 1 from rfl, Nat.choose_succ_succ, Nat.choose_one_right, add_comm]
-    calc (f * g) ^ (n + 1) = (f * g) ^ n * (f * g) := pow_succ _ _
-      _ = (t ^ n.choose 2 * (f ^ n * g ^ n)) * (f * g) := by rw [ih]
-      _ = t ^ n.choose 2 * (f ^ n * (g ^ n * f) * g) := by simp only [mul_assoc]
-      _ = t ^ n.choose 2 * (f ^ n * (t ^ n * (f * g ^ n)) * g) := by rw [h2]
-      _ = t ^ n.choose 2 * (t ^ n * (f ^ n * (f * g ^ n)) * g) := by
-          rw [← mul_assoc (f ^ n) (t ^ n), hfn, mul_assoc (t ^ n)]
-      _ = t ^ (n + 1).choose 2 * (f ^ (n + 1) * g ^ (n + 1)) := by
-          rw [hc, pow_add, pow_succ f n, pow_succ g n]
-          simp only [mul_assoc]
-
 section Facts
 
 variable {Q : Subgroup X} {a c y x : X}
-
-theorem szj_Z_le_Q (hQ : Sz32QFacts Q a c y x) : sz32Z a c ≤ Q :=
-  (le_sup_left : sz32Z a c ≤ sz32Om a c y).trans hQ.Om_le
-
-theorem szj_pow5_mul (hQ : Sz32QFacts Q a c y x) {f g : X} (hf : f ∈ Q) (hg : g ∈ Q) :
-    (f * g) ^ 5 = f ^ 5 * g ^ 5 := by
-  have htmem : ⁅g, f⁆ ∈ sz32Z a c := hQ.comm_eq ▸ Subgroup.commutator_mem_commutator hg hf
-  have htQ : ⁅g, f⁆ ∈ Q := szj_Z_le_Q hQ htmem
-  have hcen : ∀ q ∈ Q, q * ⁅g, f⁆ = ⁅g, f⁆ * q := fun q hq => (hQ.center _ htQ).2 htmem q hq
-  have htf : Commute ⁅g, f⁆ f := (hcen f hf).symm
-  have htg : Commute ⁅g, f⁆ g := (hcen g hg).symm
-  have h : g * f = ⁅g, f⁆ * (f * g) := by simp [commutatorElement_def, mul_assoc]
-  have ht5 : ⁅g, f⁆ ^ 5 = 1 := hQ.Z_elem.2 _ htmem
-  rw [szj_mul_pow_aux htf htg h 5, show Nat.choose 5 2 = 5 * 2 from by decide, pow_mul, ht5]
-  simp
 
 theorem szj_exists_card_pow [Finite X] {E : Subgroup X} (hE : IsElemAbelian 5 E) :
     ∃ k : ℕ, Nat.card E = 5 ^ k := by
@@ -187,16 +140,6 @@ section GLevel
 variable {G : Type} [Group G] [Finite G] {P : Sylow 5 G} {M : Subgroup G} {x : G} {J : Subgroup G}
   {a c y : G}
 
-theorem szj_Z_eq (hP : Sz32Struct P x J a c y) :
-    Subgroup.zpowers (a ^ 5) ⊔ Subgroup.zpowers x = sz32Z a c := by
-  rw [hP.facts.x_eq]
-  rfl
-
-omit [Finite G] in
-theorem szj_mem_map_conj_iff {V : Subgroup G} {l s : G} :
-    s ∈ V.map (MulAut.conj l).toMonoidHom ↔ l⁻¹ * s * l ∈ V := by
-  simp only [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
 theorem szj_rank_conj (hP : Sz32Struct P x J a c y) (hZ : Sz32ZFacts P M x (a ^ 5))
     {U : Subgroup G} (hU : Sz32Plane P x a c y U) (l : G) {A B : Subgroup G}
     (_hUS : U ≤ (P : Subgroup G).map (MulAut.conj l).toMonoidHom)
@@ -208,9 +151,9 @@ theorem szj_rank_conj (hP : Sz32Struct P x J a c y) (hZ : Sz32ZFacts P M x (a ^ 
   have hmem : ∀ (V : Subgroup G) (s : G),
       s ∈ V.map (MulAut.conj l⁻¹).toMonoidHom ↔ l * s * l⁻¹ ∈ V := by
     intro V s
-    rw [szj_mem_map_conj_iff, inv_inv]
+    rw [mem_conj_map, inv_inv]
   have hmemS : ∀ s : G, s ∈ (P : Subgroup G).map (MulAut.conj l).toMonoidHom ↔
-      l⁻¹ * s * l ∈ (P : Subgroup G) := fun s => szj_mem_map_conj_iff
+      l⁻¹ * s * l ∈ (P : Subgroup G) := fun s => mem_conj_map
   have hle : ∀ D : Subgroup G, D ≤ (P : Subgroup G).map (MulAut.conj l).toMonoidHom →
       D.map (MulAut.conj l⁻¹).toMonoidHom ≤ (P : Subgroup G) := by
     intro D hD g hg
@@ -221,7 +164,7 @@ theorem szj_rank_conj (hP : Sz32Struct P x J a c y) (hZ : Sz32ZFacts P M x (a ^ 
       (D.map (MulAut.conj l⁻¹).toMonoidHom).map (MulAut.conj l).toMonoidHom = D := by
     intro D
     ext g
-    rw [szj_mem_map_conj_iff, hmem]
+    rw [mem_conj_map, hmem]
     simp [mul_assoc]
   have hrank : ∀ D : Subgroup G,
       CFSG.Open.pRank 5 (D.map (MulAut.conj l⁻¹).toMonoidHom) ≤ CFSG.Open.pRank 5 D := by

@@ -17,15 +17,6 @@ section Basic
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Φ : Set (Subgroup G)} {a : G}
 
-theorem comp_commute (hN : NormalizesLayer Φ a) (D : LocalLieSystemAt p f Φ a) {i j : Fin D.card}
-    (hij : i ≠ j) (x : (compModel D i).K) (y : (compModel D j).K) :
-    secComponentHom hN D i x * secComponentHom hN D j y =
-      secComponentHom hN D j y * secComponentHom hN D i x := by
-  have h1 := map_mul (sectionQuotientHom hN) (D.hom i x) (D.hom j y)
-  have h2 := map_mul (sectionQuotientHom hN) (D.hom j y) (D.hom i x)
-  have h3 := congrArg (sectionQuotientHom hN) (D.commute i j hij x y)
-  exact h1.symm.trans (h3.trans h2)
-
 theorem exists_component_of_member (hs : SecData p f a Φ) (D : LocalLieSystemAt p f Φ a)
     {M : Subgroup G} (hM : M ∈ centMembers Φ a) :
     ∃ (i : Fin D.card) (R : Subgroup (compModel D i).K),
@@ -57,7 +48,7 @@ theorem le_range_or_commute (hs : SecData p f a Φ) (D : LocalLieSystemAt p f Φ
     rw [← hR] at hx
     obtain ⟨r, -, rfl⟩ := hx
     obtain ⟨s, rfl⟩ := hy
-    exact comp_commute hs.normalizes D hij r s
+    exact NDB.S.secComponentHom_commute hs.normalizes D hij r s
 
 end Basic
 

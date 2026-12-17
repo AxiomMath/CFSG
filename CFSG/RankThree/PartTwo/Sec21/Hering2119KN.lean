@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Hering2119KCoord
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,13 +48,6 @@ theorem Q_le_NQ {Q : Subgroup G} {d : G} (hdc : ∀ q ∈ Q, q * d * q⁻¹ = d)
     rw [e2] at hx
     exact hx
 
-omit [Finite G] in
-theorem isPGroup_zpowers_of_pow {g : G} {n : ℕ} (h : g ^ (3 ^ n) = 1) :
-    IsPGroup 3 (Subgroup.zpowers g) := by
-  have hd : orderOf g ∣ 3 ^ n := orderOf_dvd_of_pow_eq_one h
-  apply IsPGroup.of_card_dvd_pow (n := n)
-  rw [Nat.card_zpowers]; exact hd
-
 namespace SympBasis
 
 variable {A Q : Subgroup G} {d a₀ a₁ f₀ f₁ : G} (h : SympBasis A Q d a₀ a₁ f₀ f₁)
@@ -72,12 +67,12 @@ theorem mem_Q_of_Mg_one {g : G} (hg : g ∈ NQ Q d) (hM : Mg d a₀ a₁ f₀ f�
     have hbQ := h.hAQ hb
     have h1 := h.Mg_apply hg.1 (NQ_conj_d hg) hbQ
     rw [hM, Matrix.one_mulVec] at h1
-    have hz := h.Phi_eq hbQ (CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem hg.1 hbQ) h1.symm
+    have hz := h.Phi_eq hbQ (conj_mem_of_mem_normalizer' hg.1 hbQ) h1.symm
     have : g * b * g⁻¹ = b * (b⁻¹ * (g * b * g⁻¹)) := by group
     rw [this]
     exact A.mul_mem hb (Subgroup.zpowers_le.mpr h.hdA hz)
   have hS3 : IsPGroup 3 (Subgroup.zpowers g ⊔ Q : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow hn) h.hQS.isPGroup
+    IsPGroup.to_sup_of_normal_right' (a6vi_isPGroup_zpowers hn) h.hQS.isPGroup
       (Subgroup.zpowers_le.mpr hg.1)
   have hSA : (Subgroup.zpowers g ⊔ Q : Subgroup G) ≤ Subgroup.normalizer (A : Set G) :=
     sup_le (Subgroup.zpowers_le.mpr hgA) h.hQS.le
@@ -138,7 +133,7 @@ theorem no_fix3 {f g : G} (hfQ : f ∈ Q) (hfd : f ∉ Subgroup.zpowers d)
   by_contra hgQ
   obtain ⟨n, hn⟩ := hg3
   have hz : f⁻¹ * (g * f * g⁻¹) ∈ Subgroup.zpowers d :=
-    h.Phi_eq hfQ (CFSG.RankThree.PartTwo.Sec21.Hering2119S.SympBasis.conj_mem hg.1 hfQ) (by rw [h.Mg_apply hg.1 (NQ_conj_d hg) hfQ, hfix])
+    h.Phi_eq hfQ (conj_mem_of_mem_normalizer' hg.1 hfQ) (by rw [h.Mg_apply hg.1 (NQ_conj_d hg) hfQ, hfix])
   obtain ⟨q, hqQ, hqcm⟩ := h.exists_cm hfQ hfd (Subgroup.inv_mem _ hz)
   set z := f⁻¹ * (g * f * g⁻¹) with hzdef
   have hgf : g * f * g⁻¹ = f * z := by rw [hzdef]; group
@@ -158,7 +153,7 @@ theorem no_fix3 {f g : G} (hfQ : f ∈ Q) (hfd : f ∉ Subgroup.zpowers d)
       _ = (f * z⁻¹) * z := by rw [hqf, hqz]
       _ = f := by group
   have hS3 : IsPGroup 3 (Subgroup.zpowers g ⊔ Q : Subgroup G) :=
-    IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow hn) h.hQS.isPGroup
+    IsPGroup.to_sup_of_normal_right' (a6vi_isPGroup_zpowers hn) h.hQS.isPGroup
       (Subgroup.zpowers_le.mpr hg.1)
   have hg'S : g' ∈ (Subgroup.zpowers g ⊔ Q : Subgroup G) :=
     Subgroup.mul_mem _ (Subgroup.mem_sup_right hqQ) (Subgroup.mem_sup_left (Subgroup.mem_zpowers g))
@@ -250,7 +245,7 @@ theorem isSylow_of_surj {N₁ R : Subgroup G} (hN₁ : N₁ ≤ NQ Q d) (hR3 : I
     (hRN : R ≤ N₁) (hQR : Q ≤ R)
     (hsurj : ∀ n ∈ N₁, ∃ r ∈ R, Mg d a₀ a₁ f₀ f₁ n = Mg d a₀ a₁ f₀ f₁ r) : IsSylowOf 3 R N₁ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨S, hS, hRS⟩ := exists_sylowOf_ge hR3 hRN
+  obtain ⟨S, hS, hRS⟩ := Sec13.F135Last.exists_sylowOf_ge hR3 hRN
   have hSR : S ≤ R := by
     intro s hs
     obtain ⟨r, hr, hsr⟩ := hsurj s (hS.le hs)

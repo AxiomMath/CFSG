@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
 public import CFSG.Quasithin.Recognition.F112WSetup
 public import CFSG.Quasithin.Recognition.GoldschmidtF112RY9
 public import CFSG.Quasithin.EmptyFaithful.F112HypW
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.SubMulAction
 
 public section
 
@@ -289,14 +291,14 @@ section F112Vertices
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem range_f112Completion_φ1 (L1 L2 S : Subgroup G) :
+public theorem range_f112Completion_φ1 (L1 L2 S : Subgroup G) :
     (f112Completion L1 L2 S).φ1.range =
       ((L1 ⊔ bigB L1 L2 S)).subgroupOf ((L1 ⊔ bigB L1 L2 S) ⊔ (L2 ⊔ bigB L1 L2 S)) :=
   Subgroup.inclusion_range (le_sup_left : (L1 ⊔ bigB L1 L2 S) ≤
     (L1 ⊔ bigB L1 L2 S) ⊔ (L2 ⊔ bigB L1 L2 S))
 
 omit [Finite G] in
-private theorem range_f112Completion_φ2 (L1 L2 S : Subgroup G) :
+public theorem range_f112Completion_φ2 (L1 L2 S : Subgroup G) :
     (f112Completion L1 L2 S).φ2.range =
       ((L2 ⊔ bigB L1 L2 S)).subgroupOf ((L1 ⊔ bigB L1 L2 S) ⊔ (L2 ⊔ bigB L1 L2 S)) :=
   Subgroup.inclusion_range (le_sup_right : (L2 ⊔ bigB L1 L2 S) ≤
@@ -481,13 +483,6 @@ end F112Vertices
 
 section Neighbours
 
-private theorem stabilizer_subgroupOf_eq {H : Type*} [Group H] {V : Type*} [MulAction H V]
-    (K : Subgroup H) (x : V) :
-    MulAction.stabilizer ↥K x = (MulAction.stabilizer H x).subgroupOf K := by
-  ext k
-  rw [MulAction.mem_stabilizer_iff, Subgroup.mem_subgroupOf, MulAction.mem_stabilizer_iff]
-  rfl
-
 private theorem natCard_neighborSet_of_graphCovering {Vh V : Type*} {Γh : SimpleGraph Vh}
     {Γ : SimpleGraph V} {θ : Vh → V} (h : GraphCovering Γh Γ θ) (v : Vh) :
     Nat.card (Γh.neighborSet v) = Nat.card (Γ.neighborSet (θ v)) := by
@@ -547,7 +542,7 @@ private theorem natCard_neighborSet_γ₀ {X : Type*} [Group X] (A B : Subgroup 
   have hstab : MulAction.stabilizer ↥(A.subgroupOf (A ⊔ B)) (CosetGeom.γ₁ (A ⊔ B) A B) =
       (MulAction.stabilizer ↥(A ⊔ B) (CosetGeom.γ₁ (A ⊔ B) A B)).subgroupOf
         (A.subgroupOf (A ⊔ B)) :=
-    stabilizer_subgroupOf_eq (H := ↥(A ⊔ B)) (V := CosetGeom (A ⊔ B) A B)
+    restrictedSubgroupStabilizer (H := ↥(A ⊔ B)) (V := CosetGeom (A ⊔ B) A B)
       (A.subgroupOf (A ⊔ B)) (CosetGeom.γ₁ (A ⊔ B) A B)
   rw [hstab, stabilizer_cosetGeom_γ₁]
   have hrel : ((B.subgroupOf (A ⊔ B)).subgroupOf (A.subgroupOf (A ⊔ B))).index =
@@ -584,7 +579,7 @@ private theorem natCard_neighborSet_γ₁ {X : Type*} [Group X] (A B : Subgroup 
   have hstab : MulAction.stabilizer ↥(B.subgroupOf (A ⊔ B)) (CosetGeom.γ₀ (A ⊔ B) A B) =
       (MulAction.stabilizer ↥(A ⊔ B) (CosetGeom.γ₀ (A ⊔ B) A B)).subgroupOf
         (B.subgroupOf (A ⊔ B)) :=
-    stabilizer_subgroupOf_eq (H := ↥(A ⊔ B)) (V := CosetGeom (A ⊔ B) A B)
+    restrictedSubgroupStabilizer (H := ↥(A ⊔ B)) (V := CosetGeom (A ⊔ B) A B)
       (B.subgroupOf (A ⊔ B)) (CosetGeom.γ₀ (A ⊔ B) A B)
   rw [hstab, stabilizer_cosetGeom_γ₀]
   have hrel : ((A.subgroupOf (A ⊔ B)).subgroupOf (B.subgroupOf (A ⊔ B))).index =
@@ -764,15 +759,6 @@ section Core
 
 variable {G : Type} [Group G]
 
-private theorem mem_pCoreOf_iff_mem_pCore {L : Subgroup G} {x : ↥L} :
-    (x : G) ∈ pCoreOf 2 L ↔ x ∈ pCore 2 ↥L := by
-  rw [pCoreOf, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    simpa [Subtype.ext hyx] using hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
 private theorem pCoreOf_le_normalCore_map {L P Q : Subgroup G}
     (hpPL : pCoreOf 2 L ≤ pCoreOf 2 P) (hpPQ : pCoreOf 2 P ≤ Q) :
     pCoreOf 2 L ≤ L ⊓ (Q.subgroupOf P).normalCore.map P.subtype := by
@@ -812,7 +798,7 @@ private theorem inf_normalCore_map_le_pCoreOf {L P Q : Subgroup G}
       Set G) := hLP.trans hPN
   have hNnorm : ((L ⊓ (Q.subgroupOf P).normalCore.map P.subtype).subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-      (Subgroup.le_normalizer_inf Subgroup.le_normalizer hLN)
+      (section13_le_normalizer_inf Subgroup.le_normalizer hLN)
   intro x hx
   set M : Subgroup G := (Q.subgroupOf P).normalCore.map P.subtype with hMdef
   set N : Subgroup ↥L := (L ⊓ M).subgroupOf L with hNdef
@@ -828,7 +814,7 @@ private theorem inf_normalCore_map_le_pCoreOf {L P Q : Subgroup G}
   have hpcle : pCoreOf 2 L ≤ L ⊓ Q := le_inf (pCoreOf_le (r := 2) L) (hpPL.trans hpPQ)
   have hpcle' : pCore 2 ↥L ≤ (L ⊓ Q).subgroupOf L := fun z hz =>
     Subgroup.mem_subgroupOf.mpr
-      (hpcle ((mem_pCoreOf_iff_mem_pCore (L := L) (x := z)).mpr hz))
+      (hpcle ((mem_pCoreOf_iff_mem_pCore (M := L) (x := z)).mpr hz))
   have hproperImg : ((L ⊓ Q).subgroupOf L).map π ≠ ⊤ := by
     intro htop
     have hH' : (L ⊓ Q).subgroupOf L = ⊤ := by
@@ -867,7 +853,7 @@ private theorem inf_normalCore_map_le_pCoreOf {L P Q : Subgroup G}
     have hmem : (⟨x, hx.1⟩ : ↥L) ∈ π.ker := MonoidHom.mem_ker.mpr hxker
     have hπker : π.ker = pCore 2 ↥L := QuotientGroup.ker_mk' (pCore 2 ↥L)
     rwa [hπker] at hmem
-  exact (mem_pCoreOf_iff_mem_pCore (L := L) (x := ⟨x, hx.1⟩)).mpr hxpc
+  exact (mem_pCoreOf_iff_mem_pCore (M := L) (x := ⟨x, hx.1⟩)).mpr hxpc
 
 end Core
 
@@ -963,13 +949,13 @@ theorem f112_exists_normal_iso_oTwoQuot_left {L1 L2 S : Subgroup G}
             L1 ⊓ (f112K1 L1 L2 S).map ((L1 ⊔ bigB L1 L2 S)).subtype :=
           ⟨x.2, ⟨_, hxK, rfl⟩⟩
         rw [f112_inf_map_K1_eq_pCoreOf hF hL1] at hmem
-        exact (mem_pCoreOf_iff_mem_pCore (L := L1) (x := x)).mp hmem
+        exact (mem_pCoreOf_iff_mem_pCore (M := L1) (x := x)).mp hmem
       · intro hxp
         have hmem : ((Subgroup.inclusion (le_sup_left : L1 ≤ (L1 ⊔ bigB L1 L2 S)) x :
             ↥((L1 ⊔ bigB L1 L2 S))) : G) ∈
             L1 ⊓ (f112K1 L1 L2 S).map ((L1 ⊔ bigB L1 L2 S)).subtype := by
           rw [f112_inf_map_K1_eq_pCoreOf hF hL1]
-          exact (mem_pCoreOf_iff_mem_pCore (L := L1) (x := x)).mpr hxp
+          exact (mem_pCoreOf_iff_mem_pCore (M := L1) (x := x)).mpr hxp
         obtain ⟨-, y, hyK, hy⟩ := hmem
         have hy' : y = Subgroup.inclusion (le_sup_left : L1 ≤ (L1 ⊔ bigB L1 L2 S)) x :=
           Subtype.ext hy
@@ -1013,13 +999,13 @@ theorem f112_exists_normal_iso_oTwoQuot_right {L1 L2 S : Subgroup G}
             L2 ⊓ (f112K2 L1 L2 S).map ((L2 ⊔ bigB L1 L2 S)).subtype :=
           ⟨x.2, ⟨_, hxK, rfl⟩⟩
         rw [f112_inf_map_K2_eq_pCoreOf hF hL2] at hmem
-        exact (mem_pCoreOf_iff_mem_pCore (L := L2) (x := x)).mp hmem
+        exact (mem_pCoreOf_iff_mem_pCore (M := L2) (x := x)).mp hmem
       · intro hxp
         have hmem : ((Subgroup.inclusion (le_sup_left : L2 ≤ (L2 ⊔ bigB L1 L2 S)) x :
             ↥((L2 ⊔ bigB L1 L2 S))) : G) ∈
             L2 ⊓ (f112K2 L1 L2 S).map ((L2 ⊔ bigB L1 L2 S)).subtype := by
           rw [f112_inf_map_K2_eq_pCoreOf hF hL2]
-          exact (mem_pCoreOf_iff_mem_pCore (L := L2) (x := x)).mpr hxp
+          exact (mem_pCoreOf_iff_mem_pCore (M := L2) (x := x)).mpr hxp
         obtain ⟨-, y, hyK, hy⟩ := hmem
         have hy' : y = Subgroup.inclusion (le_sup_left : L2 ≤ (L2 ⊔ bigB L1 L2 S)) x :=
           Subtype.ext hy
@@ -1028,3 +1014,18 @@ theorem f112_exists_normal_iso_oTwoQuot_right {L1 L2 S : Subgroup G}
       (QuotientGroup.quotientMulEquivOfEq hker)⟩
 
 end F112Core
+
+end CFSG.Quasithin.Stroth
+end
+
+namespace CFSG.Quasithin.Stroth
+open CFSG.Quasithin
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem lemmaF_bigB_le_normalizer_L2 {L1 L2 S : Subgroup G} (hF : F112Hyp L1 L2 S) :
+    bigB L1 L2 S ≤ Subgroup.normalizer (L2 : Set G) := by
+  have h := bigB_le_normalizer_of_hyp111 hF.1.symm
+  rwa [bigB_comm L1 L2 S] at h
+
+end CFSG.Quasithin.Stroth

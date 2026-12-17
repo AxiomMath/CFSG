@@ -12,11 +12,6 @@ open Subgroup CFSG.Quasithin.OperatorJH
 
 variable {G : Type} [Group G] {n : ℕ}
 
-theorem qv_zero (Q₁ Q₂ : Subgroup G) (x₁ x₂ : G) : qv Q₁ Q₂ x₁ x₂ 0 = Q₁ := by
-  ext y
-  rw [mem_qv_iff]
-  simp [trackElt, trackPar]
-
 theorem win_zero_zero (Q₁ Q₂ : Subgroup G) (x₁ x₂ : G) :
     win Q₁ Q₂ x₁ x₂ 0 0 = Q₁ := by
   rw [win_self, qv_zero]
@@ -100,11 +95,11 @@ variable (c : Conf G n)
 
 theorem d₁_mem_H : c.d₁ ∈ c.H := by
   rw [c.H_eq]
-  exact mem_sup_left (mem_zpowers c.d₁)
+  exact Subgroup.mem_sup_left (mem_zpowers c.d₁)
 
 theorem d₂_mem_H : c.d₂ ∈ c.H := by
   rw [c.H_eq]
-  exact mem_sup_right (mem_zpowers c.d₂)
+  exact Subgroup.mem_sup_right (mem_zpowers c.d₂)
 
 private theorem conj_x₁_d₁ : c.x₁⁻¹ * c.d₁ * c.x₁ = c.d₁⁻¹ := by
   have h1 : c.x₁ * c.d₁⁻¹ * c.x₁⁻¹ = c.d₁ := by

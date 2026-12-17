@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OmegaRadicalIrr
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.RootSystem.Finite.Nondegenerate
 
 public section
 
@@ -59,15 +61,6 @@ private theorem irr4_mem_W_iff {F : Type} [Field F] {b c : F} (i j : Fin 3) (s t
     · simp
     · intro a b _ _ ha hb; rw [polar_add_left, ha, hb, add_zero]
     · intro cc a _ ha; rw [polar_smul_left, ha, smul_zero]
-
-private theorem irr4_b_ne_zero {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
-    (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) : b ≠ 0 := by
-  intro hb
-  refine discr_ne_zero_of_finite (K := F) hirr ?_
-  have h4 : (4 : F) = 0 := by
-    rw [show (4 : F) = 2 * 2 by norm_num, CharTwo.two_eq_zero, zero_mul]
-  rw [hb, h4]
-  ring
 
 private theorem irr4_eq_wVec {F : Type} [Field F] {b c : F} {i j k : Fin 3}
     (hcover : ∀ m : Fin 3, m = i ∨ m = j ∨ m = k) (s t : Bool)
@@ -169,7 +162,7 @@ private theorem irr4_fixed_e {F : Type} [Field F] [Finite F] [CharP F 2] {b c : 
     (hfix : ∀ a : Fin 2 → F,
       eichler (Spin.quadMinus 4 F b c) (Spin.Twisted.eVec 4 k) (Spin.Twisted.planeVec 4 a) x = x) :
     x ∈ Submodule.span F {Spin.Twisted.eVec 4 k} := by
-  have hb : b ≠ 0 := irr4_b_ne_zero (b := b) (c := c) hirr
+  have hb : b ≠ 0 := ne_zero_of_irr (b := b) (c := c) hirr
   set l : F := x (.inl k)
   set p : Fin 2 → F := fun q => x (.inr (.inr q))
   set m : F := x (.inr (.inl k))

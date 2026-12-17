@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SympKill
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SympL4Frame
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL4Cases
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL4Kill
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

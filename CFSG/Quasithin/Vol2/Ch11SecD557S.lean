@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.C3Defs
 public import CFSG.Quasithin.Vol2.Ch11SecD557N
 public import CFSG.Quasithin.Vol2.Ch11SecD557NatA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -131,7 +132,7 @@ theorem mem_of_forall_conj_eq_of_natural {K U V₁ : Subgroup G} {s : ℕ} (W : 
           QuotientGroup.mk' (V₁.subgroupOf U) ⟨w, hW i hw⟩
         rw [quotAct_mk, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, QuotientGroup.mk'_apply,
           QuotientGroup.eq, Subgroup.mem_subgroupOf]
-        simp only [Subgroup.coe_mul, Subgroup.coe_inv, conjAct_coe_apply] at hker ⊢
+        simp only [Subgroup.coe_mul, Subgroup.coe_inv, AutOn.coe_conjAct_apply] at hker ⊢
         exact hker
     intro e
     obtain ⟨u, rfl⟩ := QuotientGroup.mk_surjective e
@@ -143,7 +144,7 @@ theorem mem_of_forall_conj_eq_of_natural {K U V₁ : Subgroup G} {s : ℕ} (W : 
   have h1 : φ (QuotientGroup.mk ⟨c, hc⟩) = φ 1 := by
     show ρ k (QuotientGroup.mk ⟨c, hc⟩) * (QuotientGroup.mk ⟨c, hc⟩)⁻¹ = ρ k 1 * 1⁻¹
     have e : conjAct U ⟨k, hKU k.2⟩ ⟨c, hc⟩ = ⟨c, hc⟩ :=
-      Subtype.ext (by rw [conjAct_coe_apply]; exact hcK k k.2)
+      Subtype.ext (by rw [AutOn.coe_conjAct_apply]; exact hcK k k.2)
     rw [quotAct_mk, e, map_one, inv_one, mul_one, mul_inv_cancel]
   have h3 := hφinj h1
   rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h3

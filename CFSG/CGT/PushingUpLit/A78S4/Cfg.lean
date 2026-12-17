@@ -1,6 +1,10 @@
 module
 
 public import CFSG.CGT.PushingUpLit.A78S4.Pair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -15,14 +19,6 @@ open scoped commutatorElement
 section Helpers
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_sup {X A B : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) : X ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) :
-      Set G) := by
-  intro x hx
-  apply mem_normalizer_of_cj
-  have e1 : cj x (A ⊔ B) = cj x A ⊔ cj x B := Subgroup.map_sup _ _ _
-  rw [e1, cj_eq_of_mem_normalizer_set (hA hx), cj_eq_of_mem_normalizer_set (hB hx)]
 
 end Helpers
 
@@ -44,7 +40,7 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Side.sup_le_normalizer_Z (h : A78Sid
     refine Subgroup.mem_inf.2 ⟨h.conj_V (Subgroup.mem_sup_right ht) hz.1,
       Subgroup.mem_centralizer_iff.2 fun l hl => ?_⟩
     have htl : t⁻¹ * l * t ∈ L := by
-      simpa using conj_mem_of_mem_normalizer (inv_mem (h.sylow.le ht)) hl
+      simpa using conj_mem_of_mem_normalizer' (inv_mem (h.sylow.le ht)) hl
     have hzl := Subgroup.mem_centralizer_iff.1 hz.2 _ htl
     calc l * (t * z * t⁻¹) = t * ((t⁻¹ * l * t) * z) * t⁻¹ := by group
       _ = t * (z * (t⁻¹ * l * t)) * t⁻¹ := by rw [hzl]
@@ -63,15 +59,15 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Side.s4_cent (h : A78Side G L T J e)
   have hLTK : ∀ m ∈ L ⊔ T, m ∈ Subgroup.normalizer (V : Set G) ⊓
       Subgroup.normalizer (Z : Set G) := fun m hm => ⟨hLTV hm, hLTZ hm⟩
   have hTL : ∀ t ∈ T, ∀ l ∈ L, t * l * t⁻¹ ∈ L := fun t ht l hl =>
-    conj_mem_of_mem_normalizer (h.sylow.le ht) hl
+    conj_mem_of_mem_normalizer' (h.sylow.le ht) hl
   let K : Subgroup G :=
     { carrier := {g | g ∈ L ⊔ T ∧ ∀ v ∈ V, D.κ (g * v * g⁻¹) = D.κ v}
       one_mem' := ⟨Subgroup.one_mem _, fun v _ => by simp⟩
       mul_mem' := fun {g k} hg hk => ⟨mul_mem hg.1 hk.1, fun v hv => by
         have e1 : g * k * v * (g * k)⁻¹ = g * (k * v * k⁻¹) * g⁻¹ := by group
-        rw [e1, hg.2 _ (conj_mem_of_mem_normalizer (hLTV hk.1) hv), hk.2 v hv]⟩
+        rw [e1, hg.2 _ (conj_mem_of_mem_normalizer' (hLTV hk.1) hv), hk.2 v hv]⟩
       inv_mem' := fun {g} hg => ⟨inv_mem hg.1, fun v hv => by
-        have hv' : g⁻¹ * v * g⁻¹⁻¹ ∈ V := conj_mem_of_mem_normalizer (hLTV (inv_mem hg.1)) hv
+        have hv' : g⁻¹ * v * g⁻¹⁻¹ ∈ V := conj_mem_of_mem_normalizer' (hLTV (inv_mem hg.1)) hv
         have h1 := hg.2 _ hv'
         rw [show g * (g⁻¹ * v * g⁻¹⁻¹) * g⁻¹ = v by group] at h1
         exact h1.symm⟩ }
@@ -80,9 +76,9 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Side.s4_cent (h : A78Side G L T J e)
     refine le_normalizer_of_conj fun m hm g hg => ⟨mul_mem (mul_mem hm hg.1) (inv_mem hm),
       fun v hv => ?_⟩
     have hv' : m⁻¹ * v * m ∈ V := by
-      simpa using conj_mem_of_mem_normalizer (hLTV (inv_mem hm)) hv
+      simpa using conj_mem_of_mem_normalizer' (hLTV (inv_mem hm)) hv
     have h1 := hg.2 _ hv'
-    have hgv : g * (m⁻¹ * v * m) * g⁻¹ ∈ V := conj_mem_of_mem_normalizer (hLTV hg.1) hv'
+    have hgv : g * (m⁻¹ * v * m) * g⁻¹ ∈ V := conj_mem_of_mem_normalizer' (hLTV hg.1) hv'
     have h2 := NatCoordK.κ_conj_congr (hLTK m hm) hgv hv' h1
     have e1 : m * g * m⁻¹ * v * (m * g * m⁻¹)⁻¹ = m * (g * (m⁻¹ * v * m) * g⁻¹) * m⁻¹ := by group
     rw [e1, h2]
@@ -92,7 +88,7 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Side.s4_cent (h : A78Side G L T J e)
   have hK2 : IsPGroup 2 K := by
     rintro ⟨k, hk⟩
     obtain ⟨l, hl, t, ht, rfl⟩ := (mem_sup_iff_of_normalizes hTL).1 hk.1
-    obtain ⟨l', hl', hpow⟩ := A78L3.exists_pow_mul_eq hTL hl ht (2 ^ n)
+    obtain ⟨l', hl', hpow⟩ := t6_pow_cf hTL hl ht (2 ^ n)
     have ht1 : t ^ 2 ^ n = 1 := by
       have := pow_card_eq_one' (G := T) (x := ⟨t, ht⟩)
       rw [hn] at this
@@ -102,7 +98,7 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Side.s4_cent (h : A78Side G L T J e)
     rw [hpow] at hpK
     have hl'L : l' ∈ L ⊔ V := Subgroup.mem_sup_left hl'
     have hρ : D.ρ l' = 1 := by
-      refine CFSG.CGT.PushingUpLit.T2K.eq_of_forall_mulVec fun w => ?_
+      refine eq_of_forall_mulVec fun w => ?_
       obtain ⟨v, hv, rfl⟩ := D.κ_surj w
       have h1 := hpK.2 v hv
       rw [D.conj l' hl'L v hv] at h1
@@ -113,7 +109,7 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Side.s4_cent (h : A78Side G L T J e)
     simp only [Subgroup.coe_pow, Subgroup.coe_one]
     rw [pow_succ, pow_mul, hpow, pow_two]
     exact (elemAb2_of_isElemAbelian h.elem l' hl'V l' hl'V).2
-  have hKV : K ≤ V := CGT6.le_oTwoIn_of_normal hKLT hKn hK2
+  have hKV : K ≤ V := C2L.le_oTwoIn_of_normal hKLT hKn hK2
   intro t ht hc
   refine hKV ⟨Subgroup.mem_sup_right ht, fun v hv => ?_⟩
   exact (D.κ_eq_iff (h.conj_V (Subgroup.mem_sup_right ht) hv) hv).2 (hc v hv)
@@ -137,7 +133,7 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Cfg.s4Side₀ (cfg : A78Cfg G L₁ L
       sylowJ := cfg.side₁.sylowJ
       J_le_T := cfg.hyg.J_le
       pT := cfg.side₁.sylow.isPGroup
-      T_le_L := le_normalizer_sup cfg.side₁.sylow.le (le_sup_right.trans cfg.hyg.sup₁)
+      T_le_L := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 cfg.side₁.sylow.le (le_sup_right.trans cfg.hyg.sup₁)
       T_le_V := le_sup_right.trans cfg.hyg.sup₁
       T_le_W := le_sup_right.trans cfg.hyg.sup₂
       cent := cfg.side₁.s4_cent D }
@@ -148,10 +144,10 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Cfg.s4Pair₀ (cfg : A78Cfg G L₁ L
       (oTwoIn (L₂ ⊔ T) ⊓ Subgroup.centralizer (L₂ : Set G)) T e where
   side₁ := cfg.s4Side₀
   side₂ := cfg.symm.s4Side₀
-  nl₁ := le_normalizer_sup cfg.hyg.nl₁ le_rfl
-  nl₂ := le_normalizer_sup cfg.hyg.nl₂ le_rfl
+  nl₁ := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 cfg.hyg.nl₁ le_rfl
+  nl₂ := Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 cfg.hyg.nl₂ le_rfl
   O2 := fun P hPT hP2 h₁ h₂ hT => by
-    have hle : P ≤ oTwoIn (L₁ ⊔ L₂ ⊔ T) := CGT6.le_oTwoIn_of_normal (hPT.trans le_sup_right)
+    have hle : P ≤ oTwoIn (L₁ ⊔ L₂ ⊔ T) := C2L.le_oTwoIn_of_normal (hPT.trans le_sup_right)
       (sup_le (sup_le (le_sup_left.trans h₁) (le_sup_left.trans h₂)) hT) hP2
     rw [cfg.hyg.O2_top] at hle
     exact le_bot_iff.1 hle
@@ -161,7 +157,7 @@ theorem _root_.CFSG.CGT.PushingUpLit.A78.A78Cfg.s4_V_le (cfg : A78Cfg G L₁ L�
   have P := cfg.s4Pair₀
   obtain ⟨D⟩ := P.side₁.nat
   have hVL : ∀ v ∈ oTwoIn (L₁ ⊔ T), ∀ l ∈ L₁, v * l * v⁻¹ ∈ L₁ := fun v hv l hl =>
-    conj_mem_of_mem_normalizer (cfg.side₁.sylow.le (cfg.hyg.V₁_le hv)) hl
+    conj_mem_of_mem_normalizer' (cfg.side₁.sylow.le (cfg.hyg.V₁_le hv)) hl
   have hcomm : ⁅oTwoIn (L₁ ⊔ T), oTwoIn (L₂ ⊔ T)⁆ ≤ L₁ := by
     rw [Subgroup.commutator_le]
     intro v hv w hw

@@ -79,7 +79,7 @@ theorem omqnfActs.mul_self_eq_one {n : ℕ} {K : Type*} [Field K] {b c : K}
       rw [← Pi.single_smul']
       simp
     rw [hx]
-    simp only [LinearEquiv.coe_coe, mul_apply_eq_comp, map_smul, hTT, LinearMap.id_apply]
+    simp only [LinearEquiv.coe_toLinearMap, mul_apply_eq_comp, map_smul, hTT, LinearMap.id_apply]
   exact congrArg (fun f : Vm n K →ₗ[K] Vm n K => f v) hlin
 
 end CFSG.LocalAnalysis.WeakClosure81

@@ -112,10 +112,10 @@ theorem exists_adapted {n : ℕ} (hn : 2 ≤ n) (hL : StatedClassicalModel ↥L 
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two
       (by omega) hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hU2, hUidx⟩ := isPGroup_and_not_dvd_index
+  obtain ⟨hU2, hUidx⟩ := AGLEmbedding.L28Parabolic.isPGroup_and_not_dvd_index
     (card_and_isSylowTwoOf_antiUnipotent (K := K)).2
-  have hS0 := isSylowTwoOf_subgroupOf_top_of hS
-  obtain ⟨hP2, hPidx⟩ := isPGroup_and_not_dvd_index hS0
+  have hS0 := isSylowTwoOf_top_subgroupOf hS
+  obtain ⟨hP2, hPidx⟩ := AGLEmbedding.L28Parabolic.isPGroup_and_not_dvd_index hS0
   obtain ⟨e', he'⟩ := exists_equiv_map_eq_sylow ((antiProjEquiv K).trans e.symm)
     (hU2.toSylow hUidx) (hP2.toSylow hPidx)
   have hmap : (antiUnipotent K).map e'.toMonoidHom = S.subgroupOf L := he'
@@ -240,7 +240,7 @@ theorem parabolic {n : ℕ} (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) {φ : ↥L 
     · exact absurd h (ne_of_lt (Sp4X.rootN_lt_top hK hn i))
   have hPi : P = (rootN K i).map (emb φ) := by
     rw [← hP'', map_comap_emb φ hPL]
-  have hSP' : IsSylowTwoOf S P := isSylowTwoOf_of_le hS hSP hPL
+  have hSP' : IsSylowTwoOf S P := ya7_isSylowTwoOf_restrict hS hSP hPL
   refine ⟨i, hWi, hPi, ?_, ?_, ?_, ?_⟩
   ·
     apply le_antisymm

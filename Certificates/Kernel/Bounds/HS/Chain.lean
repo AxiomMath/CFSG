@@ -59,7 +59,7 @@ theorem gX_eq (k : ℕ) : gX k = PresentedGroup.mk relsX (gF k) := by
 
 theorem xrel {r : ℕ} (hr : r < 87) :
     bval gX (wWord (CFSG.KD.HSKM.XRs r)) (wLen (CFSG.KD.HSKM.XRs r)) = 1 := by
-  rw [bval_congr gX_eq, ← bval_map]
+  rw [bval_congr gX_eq, ← McLD.bval_map]
   exact PresentedGroup.one_of_mem ⟨⟨r, hr⟩, rfl⟩
 
 theorem bval_one {G : Type*} [Group G] (gen : ℕ → G) (j : ℕ) (hj : j < 127) :

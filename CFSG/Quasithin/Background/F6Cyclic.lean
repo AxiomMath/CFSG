@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.F6Noncyclic
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -68,7 +71,7 @@ theorem twoResidual_le_centralizer_of_isCyclic (h : IsGoldschmidtTriple G₁ G�
   have key : ∀ {G G' : Subgroup D}, IsGoldschmidtTriple G G' →
       twoResidual G ≤ Subgroup.centralizer (X : Set D) := by
     intro G G' hG
-    rw [twoResidual_eq_oTwoUpper]
+    rw [H13.twoResidual_eq_oTwoUpper_bridge]
     refine (Subgroup.closure_le _).mpr fun x hx => ?_
     have hx3 : x ^ 3 = 1 := orderOf_dvd_iff_pow_eq_one.mp (orderOf_dvd_three_of_odd hG hx.1 hx.2)
     have h1 := conjNormal_eq_one_of_isCyclic hG (X := X) hx.1 hx3
@@ -102,11 +105,11 @@ theorem exists_isComponent_of_isCyclic (h : IsGoldschmidtTriple G₁ G₂)
   rw [hF] at hC
   have hLP : twoResidual (⊤ : Subgroup D) ≤ P :=
     (twoResidual_le_centralizer_of_isCyclic h hcyc).trans hC
-  have hL₁ := card_twoResidual_eq_three_of_le h hP3 ((twoResidual_mono le_top).trans hLP)
-  have hL₂ := card_twoResidual_eq_three_of_le h.symm hP3 ((twoResidual_mono le_top).trans hLP)
+  have hL₁ := card_twoResidual_eq_three_of_le h hP3 ((E1.twoResidual_mono le_top).trans hLP)
+  have hL₂ := card_twoResidual_eq_three_of_le h.symm hP3 ((E1.twoResidual_mono le_top).trans hLP)
   have hL : twoResidual G₁ = twoResidual G₂ := by
-    have h1 : twoResidual G₁ ≤ P := (twoResidual_mono le_top).trans hLP
-    have h2 : twoResidual G₂ ≤ P := (twoResidual_mono le_top).trans hLP
+    have h1 : twoResidual G₁ ≤ P := (E1.twoResidual_mono le_top).trans hLP
+    have h2 : twoResidual G₂ ≤ P := (E1.twoResidual_mono le_top).trans hLP
     rcases A1c.le_total_of_isCyclic_isPGroup (C := P) hP3 h1 h2 with hle | hle
     · exact Subgroup.eq_of_le_of_card_ge hle (by rw [hL₁, hL₂])
     · exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hL₁, hL₂])).symm

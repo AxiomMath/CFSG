@@ -94,10 +94,10 @@ theorem relType_conjSub (hR : IsRootClass R) (X Y : Subgroup G) (g : G) :
   classical
   have hinj : conjSub Y g = conjSub X g ↔ Y = X := ⟨fun h => by
     have := congrArg (fun Z => conjSub Z g⁻¹) h
-    simpa only [ExclNS.conjSub_conjSub_inv] using this, fun h => h ▸ rfl⟩
+    simpa only [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] using this, fun h => h ▸ rfl⟩
   have hl : conjSub Y g ∈ lambdaSet R (conjSub X g) ↔ Y ∈ lambdaSet R X := ⟨fun h => by
     have := conjSub_mem_lambdaSet hR h g⁻¹
-    simpa only [ExclNS.conjSub_conjSub_inv] using this, fun h => conjSub_mem_lambdaSet hR h g⟩
+    simpa only [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] using this, fun h => conjSub_mem_lambdaSet hR h g⟩
   have hc := commuting_conjSub_iff' (X := X) (Y := Y) g
   unfold relType
   simp only [hinj, hl, hc]

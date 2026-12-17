@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62BAll
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KBlkDiag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.GroupTheory.LocalCores.Components
 
 public section
 
@@ -9,7 +13,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62B
 
 open CFSG CFSG.Open CFSG.LocalCores Subgroup
 open CFSG.LocalAnalysis.RankFourTheoremC.Lemma213 (cjComp)
-open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.K62 (mem_normalizer_sup' mem_normalizer_of_conj_mem)
 
 variable {p : ℕ} {Y : Type} [Group Y] [Finite Y] {P : Subgroup Y} {x z : Y}
 
@@ -53,17 +56,17 @@ theorem Cfg.moved_card_and_z (h : Cfg p P x z)
       exact zpowers_le.mpr hg.1 this
     have hEZc : ∀ a ∈ E, ∀ b ∈ zpowers z, a * b = b * a := fun a ha b hb =>
       h.zpowers_central hb (hEP ha)
-    have hFe := isElemAbelian_sup hEe hZe hEZc
+    have hFe := GLTheoremB.MovingAround.Inputs2711e.isElemAbelian_sup_of_forall_commute hEe hZe hEZc
     have hFP : E ⊔ zpowers z ≤ P := sup_le hEP (zpowers_le.mpr h.z_mem)
     have hxZ : x ∈ normalizer (zpowers z : Set Y) := by
-      refine mem_normalizer_of_conj_mem fun s hs => ?_
+      refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
       have : x * s = s * x := h.zpowers_central hs h.x_mem
       rw [this]
       simpa using hs
     have hxF : x ∈ normalizer ((E ⊔ zpowers z : Subgroup Y) : Set Y) :=
-      mem_normalizer_sup' (hEn x h.x_mem) hxZ
+      mem_normalizer_sup_of (hEn x h.x_mem) hxZ
     have hJF := h.card_le_of_normalizes hFP hFe hxF
-    have hcs := card_mul_le_card_sup hEZ
+    have hcs := sa_card_mul_le_sup hEZ
     rw [hZc] at hcs
     have h1 : p ^ p * p ≤ p ^ p := by
       calc p ^ p * p ≤ Nat.card E * p := Nat.mul_le_mul_right p hpp
@@ -162,7 +165,7 @@ theorem Cfg.struct (h : Cfg p P x z) (h64 : KFactCenterCyclicGeFive) (h610 : GL8
       rw [mem_centralizer_iff]
       intro y hy
       have hy' : g'⁻¹ * y * g' ∈ layer Y := by
-        have := (CFSG.LocalAnalysis.RankFourTheoremC.Lemma213.layer_normal Y).conj_mem y hy g'⁻¹
+        have := (ComponentClassification.Asc75T4.layer_normal Y).conj_mem y hy g'⁻¹
         simpa using this
       have hc := mem_centralizer_iff.mp hn.2 _ hy'
       calc y * (g' * n * g'⁻¹) = g' * ((g'⁻¹ * y * g') * n) * g'⁻¹ := by group

@@ -40,8 +40,8 @@ theorem H_le_N_l1_of_comm_F4 (S : Setting147 G T L V H) (h1332 : Stmt13_3_2_F4)
             ((Subgroup.mem_normalizer_iff.mp (hl1N hg) l).mp hl)) (hQn g ?_)
           exact (sup_le (Setting147.l1H' S) (Setting147.TH' S)) hg
   have hO : oTwoUpper (l1 T L V ⊔ pCoreOf 2 H) = l1 T L V :=
-    le_antisymm (oTwoUpper_sup_le_two' (pCoreOf_isPGroup 2 H) hQL)
-      (calc l1 T L V = oTwoUpper (l1 T L V) := (oTwoUpper_oTwoUpper _).symm
+    le_antisymm (oTwoUpper_sup_le_of_two (pCoreOf_isPGroup 2 H) hQL)
+      (calc l1 T L V = oTwoUpper (l1 T L V) := (S15221.oTwoUpper_idem_eq _).symm
         _ ≤ _ := oTwoUpper_mono le_sup_left)
   rw [← hO]
   exact hLQ.trans (normalizer_le_normalizer_oTwoUpper _)
@@ -122,7 +122,7 @@ theorem cube_mem_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1334 : A6.
       intro h
       rw [h, hV8] at hV12
       omega
-    obtain ⟨v, hv, hvn⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hV₁V hne)
+    obtain ⟨v, hv, hvn⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hV₁V hne)
     apply hvn
     have hvU := le_conjClosure V H hv
     have h1 := hyu v hvU

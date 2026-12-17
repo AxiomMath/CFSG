@@ -13,6 +13,12 @@ public import CFSG.LieType.SeitzGeneration.SpF2.Main
 public import CFSG.LieType.SeitzGeneration.OuterSpData
 public import CFSG.LieType.SeitzGeneration.SpPlaneBlocksThree
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapCoverDiag
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.RankThree.PartOne.CTP.SeitzSpClosure
+import CFSG.Shared.RankThree.PartOne.KC.SymplecticFullCentralizerTransvection
 
 public section
 
@@ -25,21 +31,6 @@ open CFSG.RankThree.PartOne.CTP CFSG.RankThree.PartOne.KCSpFull CFSG.RankThree.C
 section SpUni
 
 variable {r : ℕ} {K : Type} [Field K]
-
-theorem spEnd_spTransvection_pow (u : Fin r ⊕ Fin r → K) (t : K) (n : ℕ) (y : Fin r ⊕ Fin r → K) :
-    spEnd (spTransvection u t ^ n) y = y + ((n : K) * t * spForm r K y u) • u := by
-  induction n generalizing y with
-  | zero => simp [spEnd_one]
-  | succ n ih =>
-    rw [pow_succ, spEnd_mul, mul_apply_eq_comp, ih, spEnd_spTransvection, map_add, map_smul,
-      LinearMap.add_apply, LinearMap.smul_apply, spForm_isAlt u, smul_eq_mul, mul_zero, add_zero]
-    push_cast
-    module
-
-theorem spTransvection_pow_ringChar (u : Fin r ⊕ Fin r → K) (t : K) :
-    spTransvection u t ^ ringChar K = 1 := by
-  refine eq_one_of_spEnd_fix fun y => ?_
-  rw [spEnd_spTransvection_pow, ringChar.Nat.cast_ringChar, zero_mul, zero_mul, zero_smul, add_zero]
 
 theorem mixElt_pow_ringChar {z : StatedSp r K} (hz : z ^ 3 = 1) {u : Fin r ⊕ Fin r → K}
     (hu : spForm r K u (spEnd z u) = 0) (c : K) : mixElt z u c ^ ringChar K = 1 := by
@@ -148,7 +139,7 @@ theorem uniClosure_of_planeBlocks [Finite K] (h3 : (3 : K) ≠ 0)
     refine eq_one_of_spEnd_fix fun v => ?_
     have hv : v ∈ P₀ ⊔ P₁ := by rw [B.sup]; trivial
     obtain ⟨p, hp, p', hp', rfl⟩ := Submodule.mem_sup.1 hv
-    have h1 : spEnd (a * b) p = p := by rw [h, spEnd_one_apply]
+    have h1 : spEnd (a * b) p = p := by rw [h, LieType.SeitzGeneration.spEnd_one_apply_aux]
     rw [spEnd_comp_apply, B.fix_b p hp] at h1
     rw [map_add, h1, B.fix_a p' hp']
   have hcube : (a * b) ^ 3 = 1 := by
@@ -301,8 +292,8 @@ theorem exists_mixed_transCenter_uni [Finite K] (h3 : (3 : K) ≠ 0)
   classical
   have : Finite E := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hNL : N ≠ L := fun h => hLN h.symm
-  obtain ⟨a, haL, ha1⟩ := exists_ne_one_of_one_lt_card (M := L) (by rw [hL]; norm_num)
-  obtain ⟨b, hbN, hb1⟩ := exists_ne_one_of_one_lt_card (M := N) (by rw [hN]; norm_num)
+  obtain ⟨a, haL, ha1⟩ := CGT.T75JM.exists_ne_one_of_one_lt_card (E := L) (by rw [hL]; norm_num)
+  obtain ⟨b, hbN, hb1⟩ := CGT.T75JM.exists_ne_one_of_one_lt_card (E := N) (by rw [hN]; norm_num)
   have ha1' : (a : StatedSp r K) ≠ 1 := fun h => ha1 (Subtype.ext h)
   have hb1' : (b : StatedSp r K) ≠ 1 := fun h => hb1 (Subtype.ext h)
   have ha3 : (a : StatedSp r K) ^ 3 = 1 := hexp a a.2
@@ -369,7 +360,7 @@ theorem exists_mixed_transCenter_uni [Finite K] (h3 : (3 : K) ≠ 0)
       rw [this]
       exact L.zpow_mem haL k
     have : b ∈ L ⊓ N := ⟨hbL, hbN⟩
-    rw [inf_eq_bot_of_card_prime Nat.prime_three hL hN hLN, Subgroup.mem_bot] at this
+    rw [inf_eq_bot_of_card_prime' Nat.prime_three hL hN hLN, Subgroup.mem_bot] at this
     exact hb1 this
   have hao : orderOf (a : StatedSp r K) = 3 := orderOf_eq_prime ha3 ha1'
   have hbo : orderOf (b : StatedSp r K) = 3 := orderOf_eq_prime hb3 hb1'
@@ -379,7 +370,7 @@ theorem exists_mixed_transCenter_uni [Finite K] (h3 : (3 : K) ≠ 0)
     · rw [Subgroup.closure_le]
       rintro _ (rfl | rfl)
       exacts [a.2, b.2]
-    · rw [card_closure_pair' Nat.prime_three hcommab hao hbo hind, hcard]
+    · rw [card_closure_pair_sq Nat.prime_three hcommab hao hbo hind, hcard]
       norm_num
   have hstabE : E ≤ spStab (P ⊔ Q) := by
     rw [← hEeq, Subgroup.closure_le]
@@ -413,10 +404,10 @@ theorem transCenter_of_mem_summand_three_uni {E : Subgroup (StatedSp r K)} (hcar
     (i : Option {M : Subgroup ↥E // Nat.card M = 3}) {c : Fin r ⊕ Fin r → K}
     (hc : c ∈ spInnerSummand 3 E i) : TransCenter (spUniSpan E) c := by
   rcases i with _ | ⟨M, hM⟩
-  · obtain ⟨t, htE, ht1⟩ := exists_ne_one_of_one_lt_card (M := E) (by rw [hcard]; norm_num)
+  · obtain ⟨t, htE, ht1⟩ := CGT.T75JM.exists_ne_one_of_one_lt_card (E := E) (by rw [hcard]; norm_num)
     exact transCenter_uni_of_fixed htE ht1
       (CFSG.RankThree.Classical.mem_fixSub.mp hc ⟨t, htE⟩ (Subgroup.mem_top _))
-  · obtain ⟨t, htM, ht1⟩ := exists_ne_one_of_one_lt_card (M := M) (by rw [hM]; norm_num)
+  · obtain ⟨t, htM, ht1⟩ := CGT.T75JM.exists_ne_one_of_one_lt_card (E := M) (by rw [hM]; norm_num)
     exact transCenter_uni_of_fixed t.2 (fun h => ht1 (Subtype.ext h))
       (spEnd_eq_of_mem_spLineSpace htM hc)
 
@@ -424,7 +415,7 @@ theorem transCenter_add_of_mem_summands_three_uni {E : Subgroup (StatedSp r K)}
     (D : SpPlaneDecomp 3 E) {M : Subgroup ↥E} (hM : Nat.card M = 3) {y y' : Fin r ⊕ Fin r → K}
     (hy : y ∈ spPlaneFix E) (hy' : y' ∈ spLineSpace M) :
     TransCenter (spUniSpan E) (y + y') := by
-  obtain ⟨t, htM, ht1⟩ := exists_ne_one_of_one_lt_card (M := M) (by rw [hM]; norm_num)
+  obtain ⟨t, htM, ht1⟩ := CGT.T75JM.exists_ne_one_of_one_lt_card (E := M) (by rw [hM]; norm_num)
   have hker := D.ker_eq M hM t htM ht1
   have hmem : y + y' ∈ spLineFix M := by
     rw [hker.2]
@@ -573,7 +564,7 @@ theorem uniPlaneGen_inner_psp_four_three {d : TauCeti.ValidLieTypeIndex} {ℓ f 
     have h1 := coprime_card_ker_proj (r := 2) (K := K) (by omega) Nat.prime_three (by omega)
     exact Nat.prime_three.one_lt.ne' (Nat.eq_one_of_dvd_coprimes h1 hd (dvd_refl 3))
   · intro E' hc' he' hcd'
-    exact uniClosure_spFour_three h3 (exists_ne_zero_one (by omega)) hc' he'
+    exact uniClosure_spFour_three h3 (exists_ne_zero_ne_one_of_three_le_card (by omega)) hc' he'
       (hcd'.trans (hcard₁.trans (by norm_num)))
 
 theorem uniPlaneGen_inner_sp_three {d : TauCeti.ValidLieTypeIndex} {n ℓ f : ℕ} {K : Type}
@@ -602,7 +593,7 @@ theorem uniPlaneGen_inner_sp_three {d : TauCeti.ValidLieTypeIndex} {n ℓ f : �
     have h1 := coprime_card_ker_proj (r := n) (K := K) (by omega) Nat.prime_three (by omega)
     exact Nat.prime_three.one_lt.ne' (Nat.eq_one_of_dvd_coprimes h1 hd (dvd_refl 3))
   · intro E' hc' he' hcd'
-    exact uniClosure_spPlane_three h3 (exists_ne_zero_one (by omega)) hc' he'
+    exact uniClosure_spPlane_three h3 (exists_ne_zero_ne_one_of_three_le_card (by omega)) hc' he'
       (hcd'.trans (hcard₁.trans (by norm_num)))
 
 theorem uniSeitzPlanes_symplectic_three :
@@ -651,43 +642,6 @@ section G2Root
 open CFSG.Blueprint CFSG.Blueprint.Chevalley
 
 
-theorem xOp_pow_eq (τ : Tag) {R : Type*} [CommRing R] (i : Fin τ.rank) (c : R) (n : ℕ) :
-    xOp τ R i c ^ n = xOp τ R i (n * c) := by
-  induction n with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, xOp_zero]
-  | succ n ih => rw [pow_succ, ih, xOp_mul_xOp (upTransport τ), Nat.cast_succ, add_mul, one_mul]
-
-theorem yOp_pow_eq (τ : Tag) {R : Type*} [CommRing R] (i : Fin τ.rank) (c : R) (n : ℕ) :
-    yOp τ R i c ^ n = yOp τ R i (n * c) := by
-  induction n with
-  | zero => rw [pow_zero, Nat.cast_zero, zero_mul, yOp_zero]
-  | succ n ih => rw [pow_succ, ih, yOp_mul_yOp (downTransport τ), Nat.cast_succ, add_mul, one_mul]
-
-theorem closure_pow_ringChar_adjointGroup (τ : Tag) (K : Type) [Field K] :
-    Subgroup.closure {g : adjointGroup τ K | g ^ ringChar K = 1} = ⊤ := by
-  rw [eq_top_iff]
-  rintro ⟨g, hg⟩ -
-  have key : ∀ (x : ModGL τ K) (hx : x ∈ Subgroup.closure {g : ModGL τ K | ∃ (i : Fin τ.rank) (c : K),
-      (g : Module.End K (RootModule τ K)) = xOp τ K i c ∨
-        (g : Module.End K (RootModule τ K)) = yOp τ K i c}),
-      (⟨x, hx⟩ : adjointGroup τ K) ∈ Subgroup.closure {g : adjointGroup τ K | g ^ ringChar K = 1} := by
-    intro x hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      refine Subgroup.subset_closure ?_
-      show (⟨x, Subgroup.subset_closure hx⟩ : adjointGroup τ K) ^ ringChar K = 1
-      apply Subtype.ext
-      rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
-      apply Units.ext
-      rw [Units.val_pow_eq_pow_val, Units.val_one]
-      obtain ⟨i, c, h | h⟩ := hx
-      · rw [h, xOp_pow_eq, ringChar.Nat.cast_ringChar, zero_mul, xOp_zero]
-      · rw [h, yOp_pow_eq, ringChar.Nat.cast_ringChar, zero_mul, yOp_zero]
-    | one => exact one_mem _
-    | mul x y _ _ ihx ihy => exact mul_mem ihx ihy
-    | inv x _ ih => exact inv_mem ih
-  exact key g hg
-
 end G2Root
 
 theorem fixedSubgroup_le_closure_of_conj {K : Type*} [Group K] {n : ℕ} {α β c : MulAut K}
@@ -712,50 +666,12 @@ theorem fixedSubgroup_le_closure_of_conj {K : Type*} [Group K] {n : ℕ} {α β 
     simp [MulAut.mul_apply, hy]
   · rw [← map_pow, hyn, map_one]
 
-theorem exists_noncomm_of_conj_injective {P : Type*} [Group P] [Nontrivial P]
-    (hinj : Function.Injective (MulAut.conj : P →* MulAut P)) : ∃ a b : P, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨a, ha⟩ := exists_ne (1 : P)
-  apply ha
-  apply hinj
-  ext y
-  rw [MulAut.conj_apply, map_one, MulAut.one_apply, hcon a y, mul_inv_cancel_right]
-
 section G2
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.PartOne
   CFSG.RankThree.PartOne.SEITZ2 CFSG.RankThree.Chevalley CFSG.HardMathSupport.Seitz.G2Noninner
   CFSG.LieType.SeitzGeneration.ExcWideThree CFSG.LieType.Ree
 
-
-theorem g2Fixed_le_closure {K : Type} [Field K] [Finite K] (σ : K ≃+* K) :
-    g2Fixed σ ≤ Subgroup.closure {x : adjointGroup .G2 K |
-      entrywiseAdjointAut .G2 σ x = x ∧ x ^ ringChar K = 1} := by
-  have hchar : ringChar (fixSubfield σ) = ringChar K := by
-    have : CharP (fixSubfield σ) (ringChar K) := inferInstance
-    exact ringChar.eq _ _
-  intro y hy
-  have hz : g2FixedEquiv σ ⟨y, hy⟩ ∈ Subgroup.closure {z : adjointGroup .G2 (fixSubfield σ) |
-      z ^ ringChar (fixSubfield σ) = 1} := by
-    rw [closure_pow_ringChar_adjointGroup]
-    exact Subgroup.mem_top _
-  have h1 : (⟨y, hy⟩ : ↥(g2Fixed σ)) ∈ (Subgroup.closure {z : adjointGroup .G2 (fixSubfield σ) |
-      z ^ ringChar (fixSubfield σ) = 1}).map (g2FixedEquiv σ).symm.toMonoidHom := ⟨_, hz, by simp⟩
-  rw [MonoidHom.map_closure] at h1
-  have h2 := Subgroup.mem_map_of_mem (g2Fixed σ).subtype h1
-  rw [MonoidHom.map_closure] at h2
-  refine Subgroup.closure_mono ?_ h2
-  rintro _ ⟨_, ⟨z, hz, rfl⟩, rfl⟩
-  refine ⟨?_, ?_⟩
-  · have hmem : (((g2FixedEquiv σ).symm z : ↥(g2Fixed σ)) : adjointGroup .G2 K) ∈
-        fixedSubgroup (entrywiseAdjointAut .G2 σ) := by
-      rw [fixedSubgroup_entrywise_eq]
-      exact ((g2FixedEquiv σ).symm z).2
-    exact hmem
-  · have hz' : z ^ ringChar K = 1 := by rw [← hchar]; exact hz
-    simp only [MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
-    rw [← Subgroup.coe_pow, ← map_pow, hz', map_one, Subgroup.coe_one]
 
 theorem exists_conj_entrywise_G2_ne_three {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hℓ3 : ℓ ≠ 3)
     (hf : 1 ≤ f) {K : Type} [Field K] [Finite K] (hK : Nat.card K = ℓ ^ f) (hp : p.Prime)
@@ -994,7 +910,7 @@ theorem le_closure_uniCentSet_of_normalizing {G : Type*} [Group G] [Finite G]
     hpQ (h.trans (index_subgroupOf_sup_dvd_cardU hM'Q))
   have hAxp : IsPGroup p (A.map (MulAut.conj x).toMonoidHom) :=
     (IsElementaryAbelian.isPGroup p A).map _
-  obtain ⟨y, hy, hyA⟩ := CFSG.LieType.Chevalley.exists_conj_le_of_not_dvd_index hAx hAxp hindex
+  obtain ⟨y, hy, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hAx hAxp hindex
   have hmap : A.map (MulAut.conj (y * x)).toMonoidHom =
       (A.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom := by
     rw [Subgroup.map_map, map_mul]
@@ -1011,7 +927,7 @@ theorem le_closure_uniCentSet_of_normalizing {G : Type*} [Group G] [Finite G]
   have hCX : C ≤ Q ⊔ Q' := by
     have hN : C ≤ Subgroup.normalizer ((Q ⊔ Q' : Subgroup G) : Set G) :=
       hgen.trans (sup_le Subgroup.le_normalizer fun m hm =>
-        CFSG.LieType.Chevalley.mem_normalizer_sup_of_mem (hMQ hm) (hMQ' hm))
+        mem_normalizer_sup' (hMQ hm) (hMQ' hm))
     have : ((Q ⊔ Q').subgroupOf C).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hXC).2 hN
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Q ⊔ Q').subgroupOf C) with h | h
@@ -1342,7 +1258,7 @@ theorem uniPlaneGen_outer_F4E78 {τ : Tag} (hτ : τ = .F4 ∨ τ = .E7 ∨ τ =
   have hnab := exists_noncomm_of_conj_injective hinj
   have hd : FieldAutData (adjointGroup τ K) p := by
     rcases hτ with rfl | rfl | rfl
-    · exact fieldAutData_F4_of_maximalOdd subfieldMaximalAllOdd_F4 hp hp2 hpK
+    · exact ExcOuterLeOne.fieldAutData_F4_of_subfieldMaximalAllOdd subfieldMaximalAllOdd_F4 hp hp2 hpK
     · exact fieldAutData_E78_of_maximalOdd .E7 (Or.inl rfl)
         (subfieldMaximalAllOdd_of_E .E7 (Or.inr (Or.inl rfl))) hp hp2 hpK
     · exact fieldAutData_E78_of_maximalOdd .E8 (Or.inr rfl)
@@ -1351,9 +1267,9 @@ theorem uniPlaneGen_outer_F4E78 {τ : Tag} (hτ : τ = .F4 ∨ τ = .E7 ∨ τ =
     rcases hτ with rfl | rfl | rfl
     · exact CFSG.AGLEmbedding.SeitzEqTwo.fieldDescentAt_F4 hℓ n.pos hK hp hp2
     · exact CFSG.AGLEmbedding.SeitzEqTwo.fieldDescentAt_E (Or.inr (Or.inl rfl)) n.pos hK hp hp2
-        (not_dvd_det_cartan_E78 (Or.inl rfl) hp hp2)
+        (CFSG.LieType.SeitzGeneration.ExcOuterLeOne.not_dvd_det_cartan_E_of_odd (Or.inl rfl) hp hp2)
     · exact CFSG.AGLEmbedding.SeitzEqTwo.fieldDescentAt_E (Or.inr (Or.inr rfl)) n.pos hK hp hp2
-        (not_dvd_det_cartan_E78 (Or.inr rfl) hp hp2)
+        (CFSG.LieType.SeitzGeneration.ExcOuterLeOne.not_dvd_det_cartan_E_of_odd (Or.inr rfl) hp hp2)
   have hΓJ : ∀ σ : K ≃+* K, σ ^ p = 1 → entrywiseFixedGroup τ σ = fixedFieldImage τ σ := by
     intro σ hσ
     rcases hτ with rfl | rfl | rfl

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KE6.Phi3Core
 public import CFSG.RankThree.PartOne.KE.E8FiveData
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -13,8 +15,8 @@ open CFSG CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.ComponentClassification.OuterAutomorphisms
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.RankThree.PartOne.KE (twistedTorus mem_twistedTorus adjEmb adjEmb_apply adjEmb_injective
-  adjEmb_mem conj_injective_of_center_eq_bot exists_ne_one_ker_of_card_sq)
-open CFSG.RankThree.PartOne.KE.CTTorus (rootChar_one rootChar_mul rootChar_pow_eq_one)
+  adjEmb_mem)
+open CFSG.RankThree.PartOne.KE.CTTorus (rootChar_one rootChar_pow_eq_one)
 open CFSG.RankThree.Classical2 (torusRootKernel torusRootKernel_rootDiagUnit)
 open scoped Matrix MatrixGroups Pointwise
 
@@ -61,7 +63,7 @@ theorem e6_three_I_trivial (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact �
   have hC : Subgroup.center (adjointGroup Tag.E6 K) = ⊥ := center_adjointGroup_eq_bot
   have hIntinj : Function.Injective
       (MulAut.conj : adjointGroup Tag.E6 K →* MulAut (adjointGroup Tag.E6 K)) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   obtain ⟨g0, hg0C, hg0, hperf, hconj⟩ := e6_three_frame K hf hK hp hp3 hpq L
   set A₀ : Subgroup (adjointGroup Tag.E6 K) :=
     A.comap (MulAut.conj : adjointGroup Tag.E6 K →* MulAut (adjointGroup Tag.E6 K)) with hA₀
@@ -103,8 +105,8 @@ theorem e6_three_I_trivial (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact �
     let χ : A₀ →* Lˣ :=
       { toFun := fun q => rootChar (β q) α
         map_one' := by rw [hβone]; exact rootChar_one α
-        map_mul' := fun q q' => by rw [hβmul]; exact rootChar_mul _ _ α }
-    refine exists_ne_one_ker_of_card_sq hp hA₀card χ fun q => ?_
+        map_mul' := fun q q' => by rw [hβmul]; exact ClassicalInvolution.ModelFacts.Levi.rootChar_mul _ _ α }
+    refine exists_ne_one_ker hp hA₀card χ fun q => ?_
     have h1 : rootDiagUnit Tag.E6 (β q) ^ p = 1 := by
       rw [← hβ, ← map_pow]
       have : q ^ p = 1 := Subtype.ext (hpow q q.2)

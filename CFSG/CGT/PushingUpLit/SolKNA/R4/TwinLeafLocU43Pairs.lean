@@ -151,9 +151,6 @@ theorem repOK_rawValid {r : Rep} (h : repOK r = true) :
     Bool.not_eq_true', and_assoc] at h
   exact ⟨h.1, h.2.1⟩
 
-theorem size_squares (pts : Array (Array ℕ)) : (squares pts).size = pts.size := by
-  simp [squares]
-
 theorem squares_getElem (pts : Array (Array ℕ)) {i : ℕ} (hi : i < pts.size) :
     (squares pts)[i]! = mulRaw pts[i]! pts[i]! := by
   unfold squares

@@ -44,7 +44,7 @@ theorem exists_m22_active_conjugate
   let W := Vtil V₀ V hV
   let H : Subgroup (MulAut W) := lBar V₀ V hV L
   let A : Subgroup (MulAut W) := Mbar D.M V₀ V hV
-  have hW : ∀ w : W, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : W, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hM22H : IsSpor H .M22 := by simpa [H] using hM22
   have hirrH : commSub (⊤ : Subgroup W) H ∈ irrSet H := by simpa [H, W] using hirr
   have hdimH : E3.mQuot (commSub (⊤ : Subgroup W) H)

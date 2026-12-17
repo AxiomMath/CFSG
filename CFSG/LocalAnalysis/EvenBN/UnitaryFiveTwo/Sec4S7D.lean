@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S7C
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S7A
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,7 +25,7 @@ theorem Data.Hyp.exists_mul_of_mem_N₃ {x : G} (hx : x ∈ Data.N₃ h hKU hf) 
   have hx' : x ∈ Data.Lam₁ h hKU hf ⊔ Data.Cv₂ h hKU hf := by
     rw [sup_comm]
     exact hx
-  obtain ⟨g, hg, z, hz, rfl⟩ := PGrp.exists_mul_of_mem_sup_of_le_normalizer
+  obtain ⟨g, hg, z, hz, rfl⟩ := mem_sup_of_normalizer
     (h.Lam₁_le_normalizer_Cv₂ hKU hf) hx'
   exact ⟨g * z * g⁻¹, (mem_normalizer_iff.1 (h.Lam₁_le_normalizer_Cv₂ hKU hf hg) z).1 hz, g, hg,
     by group⟩
@@ -75,7 +76,7 @@ theorem Data.Hyp.tcLam₁_le_normalizer_I₁ :
 include h hKU in
 theorem Data.Hyp.exists_mul_of_mem_Pp {x : G} (hx : x ∈ Data.Pp h hKU hf) :
     ∃ μ ∈ d.tc (Data.Lam₁ h hKU hf), ∃ i ∈ d.Y ⊓ d.tc K₀, x = μ * i :=
-  PGrp.exists_mul_of_mem_sup_of_le_normalizer (h.tcLam₁_le_normalizer_I₁ hKU hf) hx
+  mem_sup_of_normalizer (h.tcLam₁_le_normalizer_I₁ hKU hf) hx
 
 include h hKU in
 theorem Data.Hyp.Pp_le_tc : Data.Pp h hKU hf ≤ d.tc K₀ :=
@@ -97,8 +98,8 @@ theorem Data.Hyp.conj_tcLam₁_mem_Pp {g μ : G} (hg : g ∈ Data.N₃ h hKU hf)
         _ = (a * b) * μ' := by rw [hab]
         _ = a * (b * μ') := by group
     rw [e]
-    exact mul_mem (mem_sup_left ha)
-      (mem_sup_right (mul_mem (mem_sup_right hb) (mem_sup_left hμ')))
+    exact mul_mem (Subgroup.mem_sup_left ha)
+      (Subgroup.mem_sup_right (mul_mem (Subgroup.mem_sup_right hb) (Subgroup.mem_sup_left hμ')))
   have hXP : X ≤ Data.Pp h hKU hf :=
     le_of_perfect_le_sup_of_comm (A := d.Y ⊓ K₀) (B := Data.Pp h hKU hf)
       (fun a ha b hb => hf.comm_elem a ha.2 b (h.Pp_le_tc hKU hf hb))
@@ -120,7 +121,7 @@ theorem Data.Hyp.N₃_le_normalizer_Pp :
   have hgi : g * i * g⁻¹ = i := by rw [h.comm_N₃_I₁ hKU hf hg hi]; group
   have e : g * (μ * i) * g⁻¹ = (g * μ * g⁻¹) * (g * i * g⁻¹) := by group
   rw [e, hgi]
-  exact mul_mem (h.conj_tcLam₁_mem_Pp hKU hf hg hμ) (mem_sup_right hi)
+  exact mul_mem (h.conj_tcLam₁_mem_Pp hKU hf hg hμ) (Subgroup.mem_sup_right hi)
 
 include h hKU in
 theorem Data.Hyp.stable_N₃_Pp :
@@ -158,7 +159,7 @@ theorem Data.Hyp.Nn_le_N₃ : Data.Nn h hKU hf ≤ Data.N₃ h hKU hf :=
 include h hKU in
 theorem Data.Hyp.comm_Nn_tcLam₁ {x μ : G} (hx : x ∈ Data.Nn h hKU hf)
     (hμ : μ ∈ d.tc (Data.Lam₁ h hKU hf)) : x * μ = μ * x :=
-  (mem_centralizer_iff.1 (h.Nn_le_centralizer_Pp hKU hf hx) μ (mem_sup_left hμ)).symm
+  (mem_centralizer_iff.1 (h.Nn_le_centralizer_Pp hKU hf hx) μ (Subgroup.mem_sup_left hμ)).symm
 
 end Stab
 

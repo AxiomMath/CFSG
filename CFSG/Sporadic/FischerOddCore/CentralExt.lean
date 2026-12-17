@@ -9,22 +9,6 @@ namespace CFSG.Sporadic.FischerOddCore
 
 open CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog
 
-theorem oddCore_eq_bot_of_isSimpleGroup {Q : Type*} [Group Q] [Finite Q] [IsSimpleGroup Q]
-    (hQ : Even (Nat.card Q)) : CFSG.oddCore Q = ⊥ := by
-  rcases (CFSG.oddCore_normal (G := Q)).eq_bot_or_eq_top with h | h
-  · exact h
-  · have hodd := odd_card_oddCore (G := Q)
-    rw [h, Subgroup.card_top] at hodd
-    exact absurd hQ (Nat.not_even_iff_odd.2 hodd)
-
-theorem map_oddCore_le {G : Type*} [Group G] [Finite G] (φ : G ≃* G) :
-    (CFSG.oddCore G).map φ.toMonoidHom ≤ CFSG.oddCore G := by
-  apply le_oddCore_of_normal (Subgroup.Normal.map (CFSG.oddCore_normal (G := G)) _ φ.surjective)
-  have hc : Nat.card ((CFSG.oddCore G).map φ.toMonoidHom) = Nat.card (CFSG.oddCore G) :=
-    Nat.card_congr ((CFSG.oddCore G).equivMapOfInjective _ φ.injective).toEquiv.symm
-  rw [hc]
-  exact odd_card_oddCore
-
 variable {G H : Type*} [Group G] [Group H]
 
 theorem map_centralizer_inf_centralizer (e : G ≃* H) (a b : G) :
@@ -114,7 +98,7 @@ theorem oddCore_centralizer_eq_bot_of_central {M Q : Type*} [Group M] [Group Q] 
         right_inv := fun k => Subtype.ext (by simp [mul_assoc])
         map_mul' := fun k l => Subtype.ext (by simp [mul_assoc]) }
     rintro n ⟨k, hk, rfl⟩
-    have := map_oddCore_le φ ⟨k, hk, rfl⟩
+    have := OddStandard.SmallF3.Omega.map_oddCore_le φ ⟨k, hk, rfl⟩
     exact ⟨φ k, this, rfl⟩
   have hNK : N.map κ ≤ Subgroup.centralizer ({κ s} : Set Q) := by
     rintro _ ⟨n, ⟨k, -, rfl⟩, rfl⟩
@@ -146,18 +130,22 @@ theorem oddCore_centralizer_eq_bot_of_central {M Q : Type*} [Group M] [Group Q] 
   rw [Subgroup.card_eq_one, hNdef] at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective).1 h1
 
-theorem card_dvd_of_free {K X : Type*} [Group K] [Finite K] [MulAction K X] [Finite X]
-    (hfree : ∀ (k : K) (x : X), k • x = x → k = 1) : Nat.card K ∣ Nat.card X := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have : Fintype X := Fintype.ofFinite X
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card,
-    MulAction.card_eq_sum_card_group_div_card_stabilizer K X]
-  refine Finset.dvd_sum fun ω _ => ?_
-  have hstab : Fintype.card (MulAction.stabilizer K ω.out) = 1 := by
-    rw [Fintype.card_eq_one_iff]
-    refine ⟨1, fun k => Subtype.ext ?_⟩
-    exact hfree k ω.out (MulAction.mem_stabilizer_iff.mp k.2)
-  rw [hstab, Nat.div_one]
-
 end CFSG.Sporadic.FischerOddCore
+
+end
+
+namespace CFSG.StandardType
+
+public theorem ggKGEd_isQuasisimple_assembly {Q : Type*} [Group Q]
+    (h : CFSG.IsQuasisimple Q) : CFSG.Assembly.IsQuasisimple Q :=
+  ⟨h.1.commutator_eq_top, h.2.1⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma g_assembly_quasisimple_of_cfsg {Q : Type} [Group Q]
+    (h : CFSG.IsQuasisimple Q) : CFSG.Assembly.IsQuasisimple Q :=
+  ⟨h.1.commutator_eq_top, h.2.1⟩
+
+end CFSG.StandardType

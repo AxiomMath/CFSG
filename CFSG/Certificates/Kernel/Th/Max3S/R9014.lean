@@ -14,28 +14,13 @@ private theorem pkMat_e0 {D : CFSG.KC.Th.Gen.Max3Data} {A B : Array V4} (hR : Re
     pkMat (D.ThM3_RB 17) = rowsMatrix (eQ A B 0) := by
   simpa [eQ] using hR.q (0 : Fin 8)
 
-private theorem pkMat_e1 {D : CFSG.KC.Th.Gen.Max3Data} {A B : Array V4} (hE : RegExtra D A B) :
-    pkMat (D.ThM3_RB 554) = rowsMatrix (eQ A B 1) := hE.eQ1
-
-private theorem pkMat_e2 {D : CFSG.KC.Th.Gen.Max3Data} {A B : Array V4} (hE : RegExtra D A B) :
-    pkMat (D.ThM3_RB 555) = rowsMatrix (eQ A B 2) := hE.eQ2
-
 private theorem pkMat_e3 {D : CFSG.KC.Th.Gen.Max3Data} {A B : Array V4} (hR : RegOK D A B) :
     pkMat (D.ThM3_RB 24) = rowsMatrix (eQ A B 3) := by
   simpa [eQ] using hR.q (7 : Fin 8)
 
-private theorem pkMat_f0 {D : CFSG.KC.Th.Gen.Max3Data} {A B : Array V4} (hE : RegExtra D A B) :
-    pkMat (D.ThM3_RB 556) = rowsMatrix (fQ A B 0) := hE.fQ0
-
 private theorem pkMat_f1 {D : CFSG.KC.Th.Gen.Max3Data} {A B : Array V4} (hR : RegOK D A B) :
     pkMat (D.ThM3_RB 20) = rowsMatrix (fQ A B 1) := by
   simpa [fQ] using hR.q (3 : Fin 8)
-
-private theorem pkMat_f2 {D : CFSG.KC.Th.Gen.Max3Data} {A B : Array V4} (hE : RegExtra D A B) :
-    pkMat (D.ThM3_RB 557) = rowsMatrix (fQ A B 2) := hE.fQ2
-
-private theorem pkMat_f3 {D : CFSG.KC.Th.Gen.Max3Data} {A B : Array V4} (hE : RegExtra D A B) :
-    pkMat (D.ThM3_RB 558) = rowsMatrix (fQ A B 3) := hE.fQ3
 
 private theorem eqRows_sq {D : CFSG.KC.Th.Gen.Max3Data} {A B : Array V4} {i : Fin 4} (P : ℕ)
     (hk : BigS.constsOK D.ThS_c D.ThS_rm D.ThS_tm0 D.ThS_tm1 D.ThS_tm2 D.ThS_tm3
@@ -104,9 +89,9 @@ private theorem c9014_sq (D : CFSG.KC.Th.Gen.Max3Data)
   fin_cases i
   · exact eqRows_sq (D.ThM3_RB 17) hk (pkMat_e0 hR) (wf_eQ hA hB 0) hONE
       (eq_of_eqN (segEnd_true h 2 (by rw [segEnd_length]; decide)))
-  · exact eqRows_sq (D.ThM3_RB 554) hk (pkMat_e1 hE) (wf_eQ hA hB 1) hONE
+  · exact eqRows_sq (D.ThM3_RB 554) hk (RegExtra.eQ1 hE) (wf_eQ hA hB 1) hONE
       (eq_of_eqN (segEnd_true h 3 (by rw [segEnd_length]; decide)))
-  · exact eqRows_sq (D.ThM3_RB 555) hk (pkMat_e2 hE) (wf_eQ hA hB 2) hONE
+  · exact eqRows_sq (D.ThM3_RB 555) hk (RegExtra.eQ2 hE) (wf_eQ hA hB 2) hONE
       (eq_of_eqN (segEnd_true h 4 (by rw [segEnd_length]; decide)))
   · exact eqRows_sq (D.ThM3_RB 24) hk (pkMat_e3 hR) (wf_eQ hA hB 3) hONE
       (eq_of_eqN (segEnd_true h 5 (by rw [segEnd_length]; decide)))
@@ -122,10 +107,10 @@ private theorem c9014_ec0 (D : CFSG.KC.Th.Gen.Max3Data)
   · exact eqRows_comm (D.ThM3_RB 17) (D.ThM3_RB 17) hk (pkMat_e0 hR) (pkMat_e0 hR)
       (wf_eQ hA hB 0) (wf_eQ hA hB 0)
       (eq_of_eqN (segEnd_true h 6 (by rw [segEnd_length]; decide)))
-  · exact eqRows_comm (D.ThM3_RB 17) (D.ThM3_RB 554) hk (pkMat_e0 hR) (pkMat_e1 hE)
+  · exact eqRows_comm (D.ThM3_RB 17) (D.ThM3_RB 554) hk (pkMat_e0 hR) (RegExtra.eQ1 hE)
       (wf_eQ hA hB 0) (wf_eQ hA hB 1)
       (eq_of_eqN (segEnd_true h 7 (by rw [segEnd_length]; decide)))
-  · exact eqRows_comm (D.ThM3_RB 17) (D.ThM3_RB 555) hk (pkMat_e0 hR) (pkMat_e2 hE)
+  · exact eqRows_comm (D.ThM3_RB 17) (D.ThM3_RB 555) hk (pkMat_e0 hR) (RegExtra.eQ2 hE)
       (wf_eQ hA hB 0) (wf_eQ hA hB 2)
       (eq_of_eqN (segEnd_true h 8 (by rw [segEnd_length]; decide)))
   · exact eqRows_comm (D.ThM3_RB 17) (D.ThM3_RB 24) hk (pkMat_e0 hR) (pkMat_e3 hR)
@@ -140,16 +125,16 @@ private theorem c9014_ec1 (D : CFSG.KC.Th.Gen.Max3Data)
   have hk := consts_leaf h
   intro j
   fin_cases j
-  · exact eqRows_comm (D.ThM3_RB 554) (D.ThM3_RB 17) hk (pkMat_e1 hE) (pkMat_e0 hR)
+  · exact eqRows_comm (D.ThM3_RB 554) (D.ThM3_RB 17) hk (RegExtra.eQ1 hE) (pkMat_e0 hR)
       (wf_eQ hA hB 1) (wf_eQ hA hB 0)
       (eq_of_eqN (segEnd_true h 10 (by rw [segEnd_length]; decide)))
-  · exact eqRows_comm (D.ThM3_RB 554) (D.ThM3_RB 554) hk (pkMat_e1 hE) (pkMat_e1 hE)
+  · exact eqRows_comm (D.ThM3_RB 554) (D.ThM3_RB 554) hk (RegExtra.eQ1 hE) (RegExtra.eQ1 hE)
       (wf_eQ hA hB 1) (wf_eQ hA hB 1)
       (eq_of_eqN (segEnd_true h 11 (by rw [segEnd_length]; decide)))
-  · exact eqRows_comm (D.ThM3_RB 554) (D.ThM3_RB 555) hk (pkMat_e1 hE) (pkMat_e2 hE)
+  · exact eqRows_comm (D.ThM3_RB 554) (D.ThM3_RB 555) hk (RegExtra.eQ1 hE) (RegExtra.eQ2 hE)
       (wf_eQ hA hB 1) (wf_eQ hA hB 2)
       (eq_of_eqN (segEnd_true h 12 (by rw [segEnd_length]; decide)))
-  · exact eqRows_comm (D.ThM3_RB 554) (D.ThM3_RB 24) hk (pkMat_e1 hE) (pkMat_e3 hR)
+  · exact eqRows_comm (D.ThM3_RB 554) (D.ThM3_RB 24) hk (RegExtra.eQ1 hE) (pkMat_e3 hR)
       (wf_eQ hA hB 1) (wf_eQ hA hB 3)
       (eq_of_eqN (segEnd_true h 13 (by rw [segEnd_length]; decide)))
 
@@ -161,16 +146,16 @@ private theorem c9014_ec2 (D : CFSG.KC.Th.Gen.Max3Data)
   have hk := consts_leaf h
   intro j
   fin_cases j
-  · exact eqRows_comm (D.ThM3_RB 555) (D.ThM3_RB 17) hk (pkMat_e2 hE) (pkMat_e0 hR)
+  · exact eqRows_comm (D.ThM3_RB 555) (D.ThM3_RB 17) hk (RegExtra.eQ2 hE) (pkMat_e0 hR)
       (wf_eQ hA hB 2) (wf_eQ hA hB 0)
       (eq_of_eqN (segEnd_true h 14 (by rw [segEnd_length]; decide)))
-  · exact eqRows_comm (D.ThM3_RB 555) (D.ThM3_RB 554) hk (pkMat_e2 hE) (pkMat_e1 hE)
+  · exact eqRows_comm (D.ThM3_RB 555) (D.ThM3_RB 554) hk (RegExtra.eQ2 hE) (RegExtra.eQ1 hE)
       (wf_eQ hA hB 2) (wf_eQ hA hB 1)
       (eq_of_eqN (segEnd_true h 15 (by rw [segEnd_length]; decide)))
-  · exact eqRows_comm (D.ThM3_RB 555) (D.ThM3_RB 555) hk (pkMat_e2 hE) (pkMat_e2 hE)
+  · exact eqRows_comm (D.ThM3_RB 555) (D.ThM3_RB 555) hk (RegExtra.eQ2 hE) (RegExtra.eQ2 hE)
       (wf_eQ hA hB 2) (wf_eQ hA hB 2)
       (eq_of_eqN (segEnd_true h 16 (by rw [segEnd_length]; decide)))
-  · exact eqRows_comm (D.ThM3_RB 555) (D.ThM3_RB 24) hk (pkMat_e2 hE) (pkMat_e3 hR)
+  · exact eqRows_comm (D.ThM3_RB 555) (D.ThM3_RB 24) hk (RegExtra.eQ2 hE) (pkMat_e3 hR)
       (wf_eQ hA hB 2) (wf_eQ hA hB 3)
       (eq_of_eqN (segEnd_true h 17 (by rw [segEnd_length]; decide)))
 
@@ -185,10 +170,10 @@ private theorem c9014_ec3 (D : CFSG.KC.Th.Gen.Max3Data)
   · exact eqRows_comm (D.ThM3_RB 24) (D.ThM3_RB 17) hk (pkMat_e3 hR) (pkMat_e0 hR)
       (wf_eQ hA hB 3) (wf_eQ hA hB 0)
       (eq_of_eqN (segEnd_true h 18 (by rw [segEnd_length]; decide)))
-  · exact eqRows_comm (D.ThM3_RB 24) (D.ThM3_RB 554) hk (pkMat_e3 hR) (pkMat_e1 hE)
+  · exact eqRows_comm (D.ThM3_RB 24) (D.ThM3_RB 554) hk (pkMat_e3 hR) (RegExtra.eQ1 hE)
       (wf_eQ hA hB 3) (wf_eQ hA hB 1)
       (eq_of_eqN (segEnd_true h 19 (by rw [segEnd_length]; decide)))
-  · exact eqRows_comm (D.ThM3_RB 24) (D.ThM3_RB 555) hk (pkMat_e3 hR) (pkMat_e2 hE)
+  · exact eqRows_comm (D.ThM3_RB 24) (D.ThM3_RB 555) hk (pkMat_e3 hR) (RegExtra.eQ2 hE)
       (wf_eQ hA hB 3) (wf_eQ hA hB 2)
       (eq_of_eqN (segEnd_true h 20 (by rw [segEnd_length]; decide)))
   · exact eqRows_comm (D.ThM3_RB 24) (D.ThM3_RB 24) hk (pkMat_e3 hR) (pkMat_e3 hR)
@@ -216,16 +201,16 @@ private theorem c9014_fz (D : CFSG.KC.Th.Gen.Max3Data)
   intro i
   fin_cases i
   · exact eqRows_fz (D.ThM3_RB 556) (D.ThM3_RB 17) (D.ThM3_RB 16) hk
-      (pkMat_f0 hE) (pkMat_e0 hR) hR.z (wf_fQ hA hB 0) (wf_eQ hA hB 0) (wf_z hA hB)
+      (RegExtra.fQ0 hE) (pkMat_e0 hR) hR.z (wf_fQ hA hB 0) (wf_eQ hA hB 0) (wf_z hA hB)
       (eq_of_eqN (segEnd_true h 22 (by rw [segEnd_length]; decide)))
   · exact eqRows_fz (D.ThM3_RB 20) (D.ThM3_RB 554) (D.ThM3_RB 16) hk
-      (pkMat_f1 hR) (pkMat_e1 hE) hR.z (wf_fQ hA hB 1) (wf_eQ hA hB 1) (wf_z hA hB)
+      (pkMat_f1 hR) (RegExtra.eQ1 hE) hR.z (wf_fQ hA hB 1) (wf_eQ hA hB 1) (wf_z hA hB)
       (eq_of_eqN (segEnd_true h 23 (by rw [segEnd_length]; decide)))
   · exact eqRows_fz (D.ThM3_RB 557) (D.ThM3_RB 555) (D.ThM3_RB 16) hk
-      (pkMat_f2 hE) (pkMat_e2 hE) hR.z (wf_fQ hA hB 2) (wf_eQ hA hB 2) (wf_z hA hB)
+      (RegExtra.fQ2 hE) (RegExtra.eQ2 hE) hR.z (wf_fQ hA hB 2) (wf_eQ hA hB 2) (wf_z hA hB)
       (eq_of_eqN (segEnd_true h 24 (by rw [segEnd_length]; decide)))
   · exact eqRows_fz (D.ThM3_RB 558) (D.ThM3_RB 24) (D.ThM3_RB 16) hk
-      (pkMat_f3 hE) (pkMat_e3 hR) hR.z (wf_fQ hA hB 3) (wf_eQ hA hB 3) (wf_z hA hB)
+      (RegExtra.fQ3 hE) (pkMat_e3 hR) hR.z (wf_fQ hA hB 3) (wf_eQ hA hB 3) (wf_z hA hB)
       (eq_of_eqN (segEnd_true h 25 (by rw [segEnd_length]; decide)))
 
 private theorem c9014_fe0 (D : CFSG.KC.Th.Gen.Max3Data)
@@ -237,13 +222,13 @@ private theorem c9014_fe0 (D : CFSG.KC.Th.Gen.Max3Data)
   intro i hi
   fin_cases i
   · exact absurd rfl hi
-  · exact eqRows_fcomm (D.ThM3_RB 554) (D.ThM3_RB 556) hk (pkMat_e1 hE) (pkMat_f0 hE)
+  · exact eqRows_fcomm (D.ThM3_RB 554) (D.ThM3_RB 556) hk (RegExtra.eQ1 hE) (RegExtra.fQ0 hE)
       (wf_eQ hA hB 1) (wf_fQ hA hB 0)
       (eq_of_eqN (segEnd_true h 29 (by rw [segEnd_length]; decide)))
-  · exact eqRows_fcomm (D.ThM3_RB 555) (D.ThM3_RB 556) hk (pkMat_e2 hE) (pkMat_f0 hE)
+  · exact eqRows_fcomm (D.ThM3_RB 555) (D.ThM3_RB 556) hk (RegExtra.eQ2 hE) (RegExtra.fQ0 hE)
       (wf_eQ hA hB 2) (wf_fQ hA hB 0)
       (eq_of_eqN (segEnd_true h 32 (by rw [segEnd_length]; decide)))
-  · exact eqRows_fcomm (D.ThM3_RB 24) (D.ThM3_RB 556) hk (pkMat_e3 hR) (pkMat_f0 hE)
+  · exact eqRows_fcomm (D.ThM3_RB 24) (D.ThM3_RB 556) hk (pkMat_e3 hR) (RegExtra.fQ0 hE)
       (wf_eQ hA hB 3) (wf_fQ hA hB 0)
       (eq_of_eqN (segEnd_true h 35 (by rw [segEnd_length]; decide)))
 
@@ -259,7 +244,7 @@ private theorem c9014_fe1 (D : CFSG.KC.Th.Gen.Max3Data)
       (wf_eQ hA hB 0) (wf_fQ hA hB 1)
       (eq_of_eqN (segEnd_true h 26 (by rw [segEnd_length]; decide)))
   · exact absurd rfl hi
-  · exact eqRows_fcomm (D.ThM3_RB 555) (D.ThM3_RB 20) hk (pkMat_e2 hE) (pkMat_f1 hR)
+  · exact eqRows_fcomm (D.ThM3_RB 555) (D.ThM3_RB 20) hk (RegExtra.eQ2 hE) (pkMat_f1 hR)
       (wf_eQ hA hB 2) (wf_fQ hA hB 1)
       (eq_of_eqN (segEnd_true h 33 (by rw [segEnd_length]; decide)))
   · exact eqRows_fcomm (D.ThM3_RB 24) (D.ThM3_RB 20) hk (pkMat_e3 hR) (pkMat_f1 hR)
@@ -274,14 +259,14 @@ private theorem c9014_fe2 (D : CFSG.KC.Th.Gen.Max3Data)
   have hk := consts_leaf h
   intro i hi
   fin_cases i
-  · exact eqRows_fcomm (D.ThM3_RB 17) (D.ThM3_RB 557) hk (pkMat_e0 hR) (pkMat_f2 hE)
+  · exact eqRows_fcomm (D.ThM3_RB 17) (D.ThM3_RB 557) hk (pkMat_e0 hR) (RegExtra.fQ2 hE)
       (wf_eQ hA hB 0) (wf_fQ hA hB 2)
       (eq_of_eqN (segEnd_true h 27 (by rw [segEnd_length]; decide)))
-  · exact eqRows_fcomm (D.ThM3_RB 554) (D.ThM3_RB 557) hk (pkMat_e1 hE) (pkMat_f2 hE)
+  · exact eqRows_fcomm (D.ThM3_RB 554) (D.ThM3_RB 557) hk (RegExtra.eQ1 hE) (RegExtra.fQ2 hE)
       (wf_eQ hA hB 1) (wf_fQ hA hB 2)
       (eq_of_eqN (segEnd_true h 30 (by rw [segEnd_length]; decide)))
   · exact absurd rfl hi
-  · exact eqRows_fcomm (D.ThM3_RB 24) (D.ThM3_RB 557) hk (pkMat_e3 hR) (pkMat_f2 hE)
+  · exact eqRows_fcomm (D.ThM3_RB 24) (D.ThM3_RB 557) hk (pkMat_e3 hR) (RegExtra.fQ2 hE)
       (wf_eQ hA hB 3) (wf_fQ hA hB 2)
       (eq_of_eqN (segEnd_true h 37 (by rw [segEnd_length]; decide)))
 
@@ -293,13 +278,13 @@ private theorem c9014_fe3 (D : CFSG.KC.Th.Gen.Max3Data)
   have hk := consts_leaf h
   intro i hi
   fin_cases i
-  · exact eqRows_fcomm (D.ThM3_RB 17) (D.ThM3_RB 558) hk (pkMat_e0 hR) (pkMat_f3 hE)
+  · exact eqRows_fcomm (D.ThM3_RB 17) (D.ThM3_RB 558) hk (pkMat_e0 hR) (RegExtra.fQ3 hE)
       (wf_eQ hA hB 0) (wf_fQ hA hB 3)
       (eq_of_eqN (segEnd_true h 28 (by rw [segEnd_length]; decide)))
-  · exact eqRows_fcomm (D.ThM3_RB 554) (D.ThM3_RB 558) hk (pkMat_e1 hE) (pkMat_f3 hE)
+  · exact eqRows_fcomm (D.ThM3_RB 554) (D.ThM3_RB 558) hk (RegExtra.eQ1 hE) (RegExtra.fQ3 hE)
       (wf_eQ hA hB 1) (wf_fQ hA hB 3)
       (eq_of_eqN (segEnd_true h 31 (by rw [segEnd_length]; decide)))
-  · exact eqRows_fcomm (D.ThM3_RB 555) (D.ThM3_RB 558) hk (pkMat_e2 hE) (pkMat_f3 hE)
+  · exact eqRows_fcomm (D.ThM3_RB 555) (D.ThM3_RB 558) hk (RegExtra.eQ2 hE) (RegExtra.fQ3 hE)
       (wf_eQ hA hB 2) (wf_fQ hA hB 3)
       (eq_of_eqN (segEnd_true h 34 (by rw [segEnd_length]; decide)))
   · exact absurd rfl hi

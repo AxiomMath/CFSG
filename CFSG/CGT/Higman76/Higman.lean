@@ -53,7 +53,7 @@ private theorem not_a7_quotient {a b : G}
   have hOn : O.Normal := CFSG.pPrimeCore_normal
   have hOodd : Odd (Nat.card O) := by
     dsimp [O]
-    exact CFSG.Walter.W67.odd_card_pPrimeCore G
+    exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore G
   have ha_inv : BenderSuzuki.PFAppendixIII.IsInvolution a :=
     CFSG.Semidihedral.ParameterFive.isInvolution_of_orderOf_eq_two ha
   have hz_inv : BenderSuzuki.PFAppendixIII.IsInvolution (a * b) :=

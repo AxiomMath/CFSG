@@ -11,10 +11,6 @@ namespace CFSG.ComponentClassification.AutL2Facts
 
 open CFSG GorensteinWalter CatalogueSchreierLinearTwo Subgroup
 
-theorem mem_psl2Range_of_odd {F : Type} [Field F] (t : PGL2 F) (ht : Odd (orderOf t)) :
-    t ∈ (Matrix.ProjectiveSpecialLinearGroup.toPGL (n := Fin 2) (R := F)).range :=
-  CFSG.GorensteinWalter.pgl2_mem_psl2Range_of_odd_orderOf ht
-
 theorem footeNineOddInner :
     ∀ (S : Type) [Group S] [Finite S], Blueprint.LieModel S .PSL 2 3 2 →
       FooteLit.OddOuterInner S := by
@@ -35,7 +31,7 @@ theorem footeNineOddInner :
   have hlo : Odd (orderOf (autEquiv e σ).left) := by
     rw [hx, orderOf_injective _ SemidirectProduct.inl_injective] at hxo
     exact hxo
-  obtain ⟨z, hz⟩ := mem_psl2Range_of_odd _ hlo
+  obtain ⟨z, hz⟩ := GH74.Generic.BProg.B2.GenLocL2Small.mem_psl2Range_of_odd _ hlo
   refine ⟨e.symm z, (autEquiv e).injective ?_⟩
   rw [autEquiv_conj, MulEquiv.apply_symm_apply, incl_apply, hz]
   exact hx

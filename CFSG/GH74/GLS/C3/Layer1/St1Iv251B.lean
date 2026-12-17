@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1Iv251
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -89,7 +90,7 @@ theorem exists_trivData {x z : G} {K K' : Subgroup G}
     rw [← hbar₀] at hw
     exact hcent₀ q hqY hqC w hw
   have hxC : x ∈ CxK z K' :=
-    hR3 x (PumpRigid.x_mem_CxK hKc.1)
+    hR3 x (Generic.BProg.mem_CxK_self hKc.1)
       (mem_centralizer_singleton_iff.mp hlt.2.2.1)
   obtain ⟨Λ', hΛ'⟩ := exists_isLam (z := z) hx2 hK'c (Subgroup.mem_inf.mp hxC).2
   have hΛΛ' : Λ = Λ' := by
@@ -166,7 +167,7 @@ theorem kQ_cover (T : TrivData x z K K' Λ) (hK'c : IsPCompIn 2 (centralizer ({z
     PumpRigid.mem_normalizer_lam T.lam (mem_centralizer_singleton_iff.mpr (hzc q hq).symm)
       (hQC hq).2.1
   have hodd : Odd (Nat.card N₀) :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd K') (Subgroup.card_dvd_of_le inf_le_right)
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O K') (Subgroup.card_dvd_of_le inf_le_right)
   have hPN : ∀ p ∈ Q, ∀ n ∈ N₀, p * n * p⁻¹ ∈ N₀ := fun p hp n hn =>
     ⟨(Subgroup.mem_normalizer_iff.mp (hQΛ p hp) n).mp hn.1,
       (Subgroup.mem_normalizer_iff.mp (mem_normalizer_pPrimeCoreOf (hQcent p hp).2.1) n).mp hn.2⟩
@@ -225,7 +226,7 @@ theorem mem_CxK_of_mem_bigC (T : TrivData x z K K' Λ)
   obtain ⟨p, hp, o, ho, rfl⟩ := hcov k hk
   have hpK' : p ∈ K' := hkK' hp
   have h1 : ⁅p, s⁆ ∈ pPrimeCoreOf 2 K' :=
-    pPrimeCoreOf_le_of_cover hkK' hcov (hs.2.2.2 p hp)
+    Bg.Iii2.L41.pPrimeCoreOf_le_of_cover hkK' hcov (hs.2.2.2 p hp)
   have h2 : ⁅o, s⁆ ∈ pPrimeCoreOf 2 K' := by
     have e : ⁅o, s⁆ = o * (s * o⁻¹ * s⁻¹) := by simp only [commutatorElement_def]; group
     rw [e]
@@ -240,7 +241,7 @@ theorem mem_bigC_of_mem_CxK (T : TrivData x z K K' Λ) (hxQ : x ∈ Q) (hzQ : z 
   have hkK' : kQ K Q ≤ K' := kQ_le_of_trivData T hxQ hzQ
   have hsK' : s ∈ normalizer (K' : Set G) := hs.2.1
   have hsX : s ∈ normalizer ((K' ⊓ centralizer (Q : Set G) : Subgroup G) : Set G) :=
-    TwoThin.mem_normalizer_inf hsK' (mem_normalizer_centralizer hsN)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hsK' (mem_normalizer_centralizer_of_mem_normalizer hsN)
   have hsQ : s ∈ normalizer (kQ K Q : Set G) := by
     rw [kQ_eq T hxQ hzQ]
     exact le_normalizer_oPrimeResidualOf (H := Subgroup.zpowers s)
@@ -251,7 +252,7 @@ theorem mem_bigC_of_mem_CxK (T : TrivData x z K K' Λ) (hxQ : x ∈ Q) (hzQ : z 
     have e : ⁅k, s⁆ = k * (s * k⁻¹ * s⁻¹) := by simp only [commutatorElement_def]; group
     rw [e]
     exact mul_mem hk ((Subgroup.mem_normalizer_iff.mp hsQ _).mp (inv_mem hk))
-  exact inf_pPrimeCoreOf_le hkK' ⟨h2, h1⟩
+  exact OddStandard.Solomon75.inf_pPrimeCoreOf_le_pPrimeCoreOf hkK' ⟨h2, h1⟩
 
 end Pumpup
 
@@ -263,7 +264,7 @@ theorem le_normalizer_bigC {V : Subgroup G} (hVK : V ≤ normalizer (K : Set G))
     (hVQ : V ≤ normalizer (Q : Set G)) : V ≤ normalizer ((bigC K Q : Subgroup G) : Set G) := by
   intro v hv
   have hvX : v ∈ normalizer ((K ⊓ centralizer (Q : Set G) : Subgroup G) : Set G) :=
-    TwoThin.mem_normalizer_inf (hVK hv) (mem_normalizer_centralizer (hVQ hv))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hVK hv) (mem_normalizer_centralizer_of_mem_normalizer (hVQ hv))
   have hvkQ : v ∈ normalizer (kQ K Q : Set G) :=
     le_normalizer_oPrimeResidualOf (H := Subgroup.zpowers v)
       (Subgroup.zpowers_le.mpr hvX) (Subgroup.mem_zpowers v)
@@ -279,7 +280,7 @@ theorem le_normalizer_bigC {V : Subgroup G} (hVK : V ≤ normalizer (K : Set G))
     · intro hc
       have := conj_mem_cSec (inv_mem hvkQ) hc
       simpa [mul_assoc] using this
-  exact TwoThin.mem_normalizer_inf hvN hvS
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hvN hvS
 
 end Normalizer
 

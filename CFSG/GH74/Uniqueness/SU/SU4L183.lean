@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.SU4L181
 public import CFSG.GH74.Uniqueness.SU.SU4Stmts
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -54,7 +57,7 @@ theorem normalizer_le_stabComp {S : Sylow 2 G} {U : Subgroup G} (h : Setup18Core
   have hrel := (SU1.ig10_20_ii Nat.prime_two h.isPGroup h.isNormalEp2).2.1
   have hFS : F ≤ (S : Subgroup G) := hFle.trans inf_le_right
   have hrelF : (centralizer (U : Set G)).relIndex F ≤ 2 :=
-    (Subgroup.relIndex_le_of_le_right hFS (SU1.relIndex_ne_zero_of_finite _ _)).trans hrel
+    (Subgroup.relIndex_le_of_le_right hFS (relIndex_ne_zero_of_finite' _ _)).trans hrel
   have hmul := Subgroup.relIndex_mul_card (H := centralizer (U : Set G)) (K := F)
   have h4 : 4 ≤ Nat.card ↥(centralizer (U : Set G) ⊓ F) := by
     rw [hFcard] at hmul
@@ -62,7 +65,7 @@ theorem normalizer_le_stabComp {S : Sylow 2 G} {U : Subgroup G} (h : Setup18Core
         2 * Nat.card ↥(centralizer (U : Set G) ⊓ F) := Nat.mul_le_mul_right _ hrelF
     omega
   obtain ⟨V, hVle, hVel, hVcard⟩ := SU1.exists_vertex_le Nat.prime_two
-    (SU1.IsElemAbelian.mono inf_le_right hF) (by simpa using h4)
+    (RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono inf_le_right hF) (by simpa using h4)
   have hVU : IsFour ⊤ V := ⟨le_top, hVel, hVcard⟩
   have hU4 : IsFour ⊤ U := ⟨le_top, h.four.2.1, h.four.2.2⟩
   have hVcomp : V ∈ compSet ⊤ U := by
@@ -84,30 +87,6 @@ theorem normalizer_le_stabComp {S : Sylow 2 G} {U : Subgroup G} (h : Setup18Core
   exact conjSub_mono hE₀E
 
 variable {G : Type} [Group G]
-
-theorem normal_oResidual (Y : Type*) [Group Y] : (GLS.oResidual 2 Y).Normal := by
-  constructor
-  intro n hn g
-  unfold GLS.oResidual at hn ⊢
-  induction hn using Subgroup.closure_induction with
-  | mem x hx =>
-    apply Subgroup.subset_closure
-    have h1 : orderOf ((MulAut.conj g).toMonoidHom x) = orderOf x :=
-      orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-    have h2 : (MulAut.conj g).toMonoidHom x = g * x * g⁻¹ := rfl
-    rw [h2] at h1
-    show Nat.Coprime (orderOf (g * x * g⁻¹)) 2
-    rw [h1]
-    exact hx
-  | one => simp
-  | mul a b _ _ iha ihb =>
-    have : g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ iha ihb
-  | inv a _ iha =>
-    have : g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ iha
 
 section Finite
 
@@ -170,10 +149,10 @@ theorem exists_conj_mem_compSet {X S U A : Subgroup G} (hS : IsSylowIn X S)
     push Not at hcon
     exact hAnon (isIsolatedVertex_iff.mpr ⟨hA, hcon⟩)
   obtain ⟨B, hB4, hBc, hBne⟩ := hB
-  have hABel : Open.IsElemAbelian 2 (A ⊔ B) := SU1.IsElemAbelian.sup hA.2.1 hB4.2.1 hBc
+  have hABel : Open.IsElemAbelian 2 (A ⊔ B) := Open.IsElemAbelian.sup_of_commute hA.2.1 hB4.2.1 hBc
   have hABX : A ⊔ B ≤ X := sup_le hA.1 hB4.1
   have hABp : IsPGroup 2 ↥(A ⊔ B) := by
-    obtain ⟨k, hk⟩ := SU1.IsElemAbelian.exists_card Nat.prime_two hABel
+    obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_two hABel
     exact IsPGroup.of_card hk
   obtain ⟨S', hS', hABS'⟩ := exists_isSylowIn_ge hABX hABp
   obtain ⟨c, hcX, hSc⟩ := hS.exists_conj_eq hS'

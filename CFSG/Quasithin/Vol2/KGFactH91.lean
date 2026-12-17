@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactH91C
 public import CFSG.Quasithin.Vol2.Ch12Sec1H91
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,7 +46,7 @@ theorem exists_normal_form (hn : 2 ≤ n) {x f : Fin n → ZMod 2} (hx : x ≠ 0
     refine ⟨g, hg, ?_⟩
     rw [ite_eq_left h]
     exact graph_mulVec_of_vecMul hgf
-  · have h0 : f ⬝ᵥ x = 0 := (zmod_two_cases _).resolve_right h
+  · have h0 : f ⬝ᵥ x = 0 := (zmod2_cases _).resolve_right h
     obtain ⟨g, hg, hgf⟩ := exists_incident hn hx hf h0
     refine ⟨g, hg, ?_⟩
     rw [ite_eq_right h]
@@ -180,8 +181,8 @@ theorem orbit_iff {v w : G} (hv : v ∈ V) (hw : w ∈ V) (hv1 : v ≠ 1) (hw1 :
       rw [S.mem_union_iff ha' hc', not_or] at hwU
       rw [S.nonsing_iff ha hc, S.nonsing_iff ha' hc'] at hN
       have hβ : pairing S.C₁ S.C₂ a c = pairing S.C₁ S.C₂ a' c' := by
-        rcases zmod_two_cases (pairing S.C₁ S.C₂ a c) with h0 | h1
-        · rcases zmod_two_cases (pairing S.C₁ S.C₂ a' c') with h0' | h1'
+        rcases zmod2_cases (pairing S.C₁ S.C₂ a c) with h0 | h1
+        · rcases zmod2_cases (pairing S.C₁ S.C₂ a' c') with h0' | h1'
           · rw [h0, h0']
           · exact absurd (hN.2 h1') (by rw [h0]; exact zero_ne_one)
         · rw [h1, hN.1 h1]

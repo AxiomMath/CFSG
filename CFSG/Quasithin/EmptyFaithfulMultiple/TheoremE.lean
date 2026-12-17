@@ -47,40 +47,6 @@ theorem isSQTKCat_of_hyp {G : Type} [Group G] [Finite G] {T : Subgroup G}
   haveI := hyp.simple
   (CFSG.QuasithinUnique.qtkeCore_of_cat hyp.nonabelian hyp.qtke).1 H hH
 
-theorem pRank_le_two_of_isTwoLocal_cat {G : Type} [Group G] [Finite G]
-    (hK : CFSG.QuasithinUnique.quasithinIsQTKECat G) {H : Subgroup G}
-    (hH : IsTwoLocal H) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : CFSG.Open.pRank p H ≤ 2 := by
-  have hbdd : BddAbove {k | ∃ (p : ℕ) (H : Subgroup G), p.Prime ∧ p ≠ 2 ∧ IsTwoLocal H ∧
-      CFSG.Open.pRank p H = k} := by
-    refine ⟨Nat.card G, ?_⟩
-    rintro k ⟨q, K, hq, -, -, rfl⟩
-    obtain ⟨E, -, -, hE⟩ := CFSG.SectionRank.exists_pRank hq.one_lt K
-    have h1 : CFSG.Open.pRank q K < q ^ CFSG.Open.pRank q K := Nat.lt_pow_self hq.one_lt
-    have h2 : Nat.card E ≤ Nat.card G := Subgroup.card_le_card_group E
-    omega
-  have h : CFSG.Open.evenRank G ≤ 2 := hK.2.2
-  unfold CFSG.Open.evenRank at h
-  exact (le_csSup hbdd ⟨p, H, hp, hp2, hH, rfl⟩).trans h
-
-theorem pRank_le_two_of_pCoreOf_ne_bot_cat {G : Type} [Group G] [Finite G]
-    (hK : CFSG.QuasithinUnique.quasithinIsQTKECat G) {H : Subgroup G}
-    (hH : pCoreOf 2 H ≠ ⊥) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : CFSG.Open.pRank p H ≤ 2 := by
-  have hloc : IsTwoLocal (Subgroup.normalizer (pCoreOf 2 H : Set G)) :=
-    ⟨pCoreOf 2 H, hH, CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H, rfl⟩
-  exact (CFSG.SectionRank.pRank_mono hp.one_lt
-    (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)).trans
-      (pRank_le_two_of_isTwoLocal_cat hK hloc hp hp2)
-
-theorem exists_maxTwoLocal_ge {G : Type} [Group G] [Finite G] {H : Subgroup G}
-    (hH : IsTwoLocal H) :
-    ∃ M : Subgroup G, quasithinIsMaxTwoLocal M ∧ H ≤ M := by
-  classical
-  let s : Set (Subgroup G) := {K | IsTwoLocal K ∧ H ≤ K}
-  have hfin : s.Finite := Set.toFinite s
-  obtain ⟨M, ⟨hM2, hHM⟩, hmax⟩ := hfin.exists_maximal ⟨H, hH, le_rfl⟩
-  refine ⟨M, ⟨hM2, fun K hK hMK => ?_⟩, hHM⟩
-  exact (hmax ⟨hK, hHM.trans hMK⟩ hMK).antisymm hMK
-
 theorem sylow_ne_bot {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (hnonab : ∃ a b : G, a * b ≠ b * a) (T : Sylow 2 G) : (T : Subgroup G) ≠ ⊥ := by
   intro hT

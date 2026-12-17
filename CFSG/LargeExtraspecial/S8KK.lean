@@ -2,12 +2,13 @@ module
 
 public import CFSG.LargeExtraspecial.S8KJ
 public import CFSG.LargeExtraspecial.S7Four
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -51,7 +52,7 @@ theorem conj_mem_Lbar_of_cl_mem_commSpace {D : Std H C ht ht1 hVQ} (R : Red4 D) 
     (hz : S.cl (g * S.z * g⁻¹) ∈ commSpace ((z * t * z⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt)) :
     z * t * z⁻¹ ∈ S.Lbar g := by
   have haQ := H.conj_mem
-  rw [S7.commSpace_conj, (commSpace_t_eq H C ht ht1 hVQ).1] at hz
+  rw [commSpace_conj, (commSpace_t_eq H C ht ht1 hVQ).1] at hz
   obtain ⟨v, hv, hzv⟩ := hz
   have hv' : ((z⁻¹ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) (S.cl (g * S.z * g⁻¹)) = v := by
     rw [← hzv]
@@ -137,7 +138,7 @@ theorem mem_N1bar_of_mem_Nbar {ρ : S.O} (hρ : ρ ∈ conjCentM S t) (hρN : ρ
     calc t = x⁻¹ * (x * t * x⁻¹) * x := by group
       _ = 1 := by rw [← hxρ, h]; group
   have hρz : ρ ∉ zpowers t := fun h => by
-    rcases eq_one_or_eq_of_mem_zpowers htt h with h | h
+    rcases mem_zpowers_involution htt h with h | h
     · exact hρ1 h
     · exact hρt h
   obtain ⟨n, hn, hnρ⟩ : ∃ n ∈ Nbar S g t, n * ρ * n⁻¹ = t * ρ := by
@@ -146,7 +147,7 @@ theorem mem_N1bar_of_mem_Nbar {ρ : S.O} (hρ : ρ ∈ conjCentM S t) (hρN : ρ
     push Not at hnc
     obtain ⟨n, hn, hnρ⟩ := hnc
     refine ⟨n, hn, ?_⟩
-    rcases eq_one_or_eq_of_mem_zpowers htt (D.hNc n hn ρ hρN) with h | h
+    rcases mem_zpowers_involution htt (D.hNc n hn ρ hρN) with h | h
     · exfalso
       apply hnρ
       calc n * ρ = (n * ρ * n⁻¹ * ρ⁻¹) * (ρ * n) := by group
@@ -186,7 +187,7 @@ theorem mem_N1bar_of_mem_Nbar {ρ : S.O} (hρ : ρ ∈ conjCentM S t) (hρN : ρ
     have e1 : ((r : S.O)⁻¹ * x) * t * ((r : S.O)⁻¹ * x)⁻¹ =
         (r : S.O)⁻¹ * ρ * (r : S.O)⁻¹⁻¹ := by
       rw [hxρ]; group
-    rw [e1, S7.commSpace_conj]
+    rw [e1, commSpace_conj]
     refine ⟨_, hcρ, ?_⟩
     rw [hcr]
     exact inv_apply_apply_O _ _
@@ -241,7 +242,7 @@ theorem map_eq_of_commSpace_le {y : S.O} (hyM : y ∈ S.Mbar)
           _ = t * (y⁻¹ * (w * t * w⁻¹) * y⁻¹⁻¹) := by group
     have h1 := B.commSpace_le hmem
     have e1 : w * t * w⁻¹ = y * (y⁻¹ * (w * t * w⁻¹) * y⁻¹⁻¹) * y⁻¹ := by group
-    rw [e1, S7.commSpace_conj]
+    rw [e1, commSpace_conj]
     exact Submodule.map_mono h1
   have hle : Y ≤ Y.map ((y : S.Qt ≃ₗ[ZMod 2] S.Qt) : S.Qt →ₗ[ZMod 2] S.Qt) := by
     refine sup_le ?_ ?_

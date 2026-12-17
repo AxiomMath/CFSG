@@ -21,7 +21,7 @@ theorem ffE8Stab_repr_inl_of_neg {ε : ZMod 3} (fr : PFrame Q FFE8Idx (ffE8Norm 
     (i : Fin 2) : fr.b.repr u (Sum.inl i) = 0 := by
   have h := congrArg (fun x => fr.b.repr x (Sum.inl i)) hu
   have hnot : (Sum.inl i : FFE8Idx) ∉ ffE8Hat Finset.univ := by simp [ffE8Hat]
-  simp only [fr.repr_signChange, hnot, ite_false, map_neg, Finsupp.coe_neg, Pi.neg_apply] at h
+  simp only [fr.repr_signChange, hnot, ite_false, map_neg, FunLike.coe_neg, Pi.neg_apply] at h
   revert h
   generalize fr.b.repr u (Sum.inl i) = c
   revert c

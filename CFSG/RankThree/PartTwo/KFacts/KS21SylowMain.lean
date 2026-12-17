@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.KFacts.KS21SylowSp64
 public import CFSG.RankThree.PartTwo.KFacts.KS21SylowU58
 public import CFSG.RankThree.PartTwo.Sec21.Item22Tools
 public import CFSG.Timmesfeld.Transvection.PresSp
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -15,30 +17,11 @@ open CFSG.Assembly (IsElemAbelian)
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 
 theorem center_projSL : Subgroup.center (projSL 4 (GaloisField 2 2)) = ⊥ :=
-  center_eq_bot_of_mulEquiv L44.equivSL.symm L44.center_M
+  kdSporC_center_eq_bot_of_equiv L44.equivSL.symm L44.center_M
 
 theorem center_projSp : Subgroup.center (projSp 3 (GaloisField 2 2)) = ⊥ :=
-  center_eq_bot_of_mulEquiv Sp64.equivSp.symm
+  kdSporC_center_eq_bot_of_equiv Sp64.equivSp.symm
     (CFSG.Timmesfeld.Transvection.center_statedSp_eq_bot (by norm_num))
-
-theorem center_eq_bot_of_isSimpleGroup {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
-    (h3 : 3 ∣ Nat.card X) (hne : Nat.card X ≠ 3) : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : X, a * b = b * a := fun a b => by
-      have ha : a ∈ Subgroup.center X := by rw [h]; exact Subgroup.mem_top a
-      exact ((Subgroup.mem_center_iff.mp ha) b).symm
-    have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := X) 3 h3
-    have hnorm : (Subgroup.zpowers x).Normal :=
-      ⟨fun a _ g => by rwa [hcomm g a, mul_inv_cancel_right]⟩
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.zpowers x) with h' | h'
-    · rw [Subgroup.zpowers_eq_bot] at h'
-      rw [h', orderOf_one] at hx
-      omega
-    · apply hne
-      rw [← hx, ← Nat.card_zpowers, h', Subgroup.card_top]
 
 theorem center_projSU : Subgroup.center (projSU 5 2 3) = ⊥ := by
   have := CFSG.RankThree.PartTwo.Sec21.isSimpleGroup_projSU (m := 5) (n := 3) (by norm_num)
@@ -220,7 +203,7 @@ theorem exists_sylow_eq_of_autThree {G : Type} [Group G] [Finite G] {I N A : Sub
       exact this
     have hnil : Group.IsNilpotent (Q : Subgroup N) := Q.isPGroup.isNilpotent
     obtain ⟨z, hz, hzH⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent H hHtop)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent H hHtop)
     obtain ⟨k, hk⟩ := Q.isPGroup z
     have hzk : (((z : N) : G)) ^ 3 ^ k = 1 := by
       have := congrArg (fun w : (Q : Subgroup N) => ((w : N) : G)) hk
@@ -242,14 +225,14 @@ theorem terminalSylowThree_of_autThree (h : TerminalAutThree) : TerminalSylowThr
   · exact ⟨Or.inr ((U58.sylowModel_projSU.of_mulEquiv e.symm).nonempty_mulEquiv P),
       elemThompson_eq_of_maxEA (U58.maxEA_projSU.of_mulEquiv e.symm) P hA hAP hcard,
       exists_sylow_eq_of_autThree hIN hN hAI hA hcard hcent
-        (center_eq_bot_of_mulEquiv e.symm center_projSU) (h.1.of_mulEquiv e.symm) P hAP⟩
+        (kdSporC_center_eq_bot_of_equiv e.symm center_projSU) (h.1.of_mulEquiv e.symm) P hAP⟩
   · exact ⟨Or.inl ((L44.sylowModel_projSL.of_mulEquiv e.symm).nonempty_mulEquiv P),
       elemThompson_eq_of_maxEA (L44.maxEA_projSL.of_mulEquiv e.symm) P hA hAP hcard,
       exists_sylow_eq_of_autThree hIN hN hAI hA hcard hcent
-        (center_eq_bot_of_mulEquiv e.symm center_projSL) (h.2.1.of_mulEquiv e.symm) P hAP⟩
+        (kdSporC_center_eq_bot_of_equiv e.symm center_projSL) (h.2.1.of_mulEquiv e.symm) P hAP⟩
   · exact ⟨Or.inl ((Sp64.sylowModel_projSp.of_mulEquiv e.symm).nonempty_mulEquiv P),
       elemThompson_eq_of_maxEA (Sp64.maxEA_projSp.of_mulEquiv e.symm) P hA hAP hcard,
       exists_sylow_eq_of_autThree hIN hN hAI hA hcard hcent
-        (center_eq_bot_of_mulEquiv e.symm center_projSp) (h.2.2.of_mulEquiv e.symm) P hAP⟩
+        (kdSporC_center_eq_bot_of_equiv e.symm center_projSp) (h.2.2.of_mulEquiv e.symm) P hAP⟩
 
 end CFSG.RankThree.PartTwo.KFacts.KS21

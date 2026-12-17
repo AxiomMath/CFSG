@@ -24,13 +24,13 @@ theorem sec12Omega6PlusQStatement_of_zcard
   obtain ⟨Z0, hZ0⟩ := hc.exists_centre ht
   have hZN := sec7ctr_Z0_le_CN hc hs hZ0
   have hZc := hZcard G M Q Z B hc n t hs Z0 hZ0
-  have hQN : Q ≤ hc.CN t := sec8_Q_le_CN hc ht
+  have hQN : Q ≤ hc.CN t := endgO_Q_le_CN hc ht
   have hCNR : hc.CN t ≤ Rt M (LB M Q B) t := fun x hx => (Ctx.mem_CN.mp hx).1
   have hRH0 : Rt M (LB M Q B) t ≤ H0 M Z := hc.Rt_le_H0 t
   have hZ0H0 : Z0 ≤ H0 M Z := hZ0.le.trans hRH0
   have hQZ0 : Q ≤ Z0 := hc.Q_le_centre ht hZ0
   have hQpos : 0 < Nat.card Q := Nat.card_pos
-  have hbarZ := bar_card_mul_card_of_le (M := H0 M Z) hQZ0 hZ0H0
+  have hbarZ := Tim37.card_bar_mul_card_of_le (M := H0 M Z) hQZ0 hZ0H0
   have hbarZq : Nat.card (bar (H0 M Z) Q Z0) = Nat.card Z := by
     rw [hZc] at hbarZ
     exact Nat.eq_of_mul_eq_mul_right hQpos (by rw [hbarZ]; ring)

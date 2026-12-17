@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.Misc.Perm.J2Enum
 public import CFSG.Certificates.Kernel.Misc.ArrEnumOps
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 set_option maxRecDepth 400000
 
@@ -33,43 +35,27 @@ theorem any_map_congr {l : List ℕ} {F : Array ℕ → Bool} {g : ℕ → Bool}
     simp only [List.map_cons, List.any_cons]
     rw [h a List.mem_cons_self, ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
 
-theorem all_congr_mem {l : List ℕ} {f g : ℕ → Bool} (h : ∀ x ∈ l, f x = g x) :
-    l.all f = l.all g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.all_cons]
-    rw [h a List.mem_cons_self, ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
-
-theorem any_congr_mem {l : List ℕ} {f g : ℕ → Bool} (h : ∀ x ∈ l, f x = g x) :
-    l.any f = l.any g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.any_cons]
-    rw [h a List.mem_cons_self, ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
-
 theorem mem3 {i : ℕ} (hi : i ∈ [0, 1, 2]) : i < 3 := by
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hi
   omega
 
 theorem pcm {p q : ℕ} (hp : permB 315 9 p = true) (hq : permB 315 9 q = true) :
-    permB 315 9 (cm p q) = true := permB_pcomp hw hp hq
+    permB 315 9 (cm p q) = true := CFSG.KC.Wit3.permB_mul hw hp hq
 
 theorem ppw {p : ℕ} (hp : permB 315 9 p = true) (e : ℕ) : permB 315 9 (pw p e) = true :=
   permB_ppow hw hp e
 
 theorem pcj {f p : ℕ} (hf : permB 315 9 f = true) (hp : permB 315 9 p = true) :
-    permB 315 9 (cj f p) = true := pcm hf (pcm hp (permB_pinvS hw hf))
+    permB 315 9 (cj f p) = true := pcm hf (pcm hp (CFSG.KC.Wit3.permB_inv hw hf))
 
 theorem eqU {p q : ℕ} (hp : permB 315 9 p = true) (hq : permB 315 9 q = true) :
-    eqA 315 (unpack 315 9 p) (unpack 315 9 q) = Nat.beq p q := eqA_unpack hw hp hq
+    eqA 315 (unpack 315 9 p) (unpack 315 9 q) = Nat.beq p q := CFSG.KC.Misc.ArrEnum.eqA_unpack' hw hp hq
 
 theorem compU {p q : ℕ} (hp : permB 315 9 p = true) (hq : permB 315 9 q = true) :
     compA 315 (unpack 315 9 p) (unpack 315 9 q) = unpack 315 9 (cm p q) := comp_unpack hw hp hq
 
 theorem conjU {f p : ℕ} (hf : permB 315 9 f = true) (hp : permB 315 9 p = true) :
-    conjA 315 (unpack 315 9 f) (unpack 315 9 p) = unpack 315 9 (cj f p) := conj_unpack hw hf hp
+    conjA 315 (unpack 315 9 f) (unpack 315 9 p) = unpack 315 9 (cj f p) := CFSG.KC.Misc.ArrEnum.conj_unpack' hw hf hp
 
 theorem powU {p : ℕ} (hp : permB 315 9 p = true) (e : ℕ) :
     powArr 315 (unpack 315 9 p) e = unpack 315 9 (pw p e) := pow_unpack hw hp e
@@ -125,7 +111,7 @@ theorem inE0U {p : ℕ} (hp : permB 315 9 p = true) : inE 0 (unpack 315 9 p) = m
   unfold inE bArr memL AEK
   rw [ite_eq_left rfl]
   simp only [aeU, List.any_flatMap, List.any_map, Function.comp_def]
-  exact any_congr_mem fun a _ => any_congr_mem fun c _ => eqU hp (pcm (ppw pZ a) (ppw pX c))
+  exact CFSG.any_mem fun a _ => CFSG.any_mem fun c _ => eqU hp (pcm (ppw pZ a) (ppw pX c))
 
 theorem involU {p : ℕ} (hp : permB 315 9 p = true) : isInvolA (unpack 315 9 p) = involK p := by
   unfold isInvolA
@@ -177,7 +163,7 @@ theorem wAU (i : ℕ) (hi : i < 3) :
           eqU (pcj (pAE f hf) (pWE i hi u hu)) p1]]
   have e3 : ([0, 1, 2].all fun j => j == i || !(inW j (unpack 315 9 (WG (2 * i + 0))))) =
       [0, 1, 2].all fun j => j == i || !(memL (WEK j) (WG (2 * i + 0))) :=
-    all_congr_mem fun j hj => by rw [inWU j (mem3 hj) p0]
+    CFSG.all_congr_mem fun j hj => by rw [inWU j (mem3 hj) p0]
   rw [e1, e2, e3]
   rfl
 
@@ -200,13 +186,13 @@ theorem wBU (k : ℕ) (hk : k < 1080) :
         commK (CertificateChecks.KernelMisc.J2C3.CzP.F k) (WG (2 * i + 1))) ||
         (WEK i).any fun w => (List.range 3).any fun e =>
           Nat.beq (CertificateChecks.KernelMisc.J2C3.CzP.F k) (cm w (pw Z e)) :=
-    all_congr_mem fun i hi => by
+    CFSG.all_congr_mem fun i hi => by
       have h3 := mem3 hi
       have p0 := pWG (2 * i + 0) (by omega)
       have p1 := pWG (2 * i + 1) (by omega)
       unfold inWZ
       rw [hwgU i 0 (by omega), hwgU i 1 (by omega), commU hp p0, commU hp p1, hwe i h3,
-        any_map_congr fun w hw' => any_congr_mem fun e _ => by
+        any_map_congr fun w hw' => CFSG.any_mem fun e _ => by
           rw [hz, powU pZ, compU (pWE i h3 w hw') (ppw pZ e),
             eqU hp (pcm (pWE i h3 w hw') (ppw pZ e))]]
   rw [e]
@@ -222,7 +208,7 @@ theorem chkW_true : chkW = true := by
           ((aElts.any fun f => eqA 315 (conjA 315 f u) (wg i 0)) &&
             (aElts.any fun f => eqA 315 (conjA 315 f u) (wg i 1)))) &&
         ([0, 1, 2].all fun j => j == i || !(inW j (wg i 0)))) = true := by
-    rw [all_congr_mem fun i hi => wAU i (mem3 hi)]
+    rw [CFSG.all_congr_mem fun i hi => wAU i (mem3 hi)]
     simp only [List.all_cons, List.all_nil, wA0, wA1, wA2]
     rfl
   have hB : (allLt cCz.pts.size fun k =>
@@ -254,7 +240,7 @@ theorem inNEL {p : ℕ} (hp : permB 315 9 p = true) :
     inCert cNEL (unpack 315 9 p) = memK 54 (lget NEP) p := by
   have b := certL_bound 54 3 NEP NEE NER NEL
   unfold inCert
-  exact any_eqA_unpack hw b.1 b.2.1 nep hp
+  exact CFSG.KC.Misc.ArrEnum.any_eqA_unpack' hw b.1 b.2.1 nep hp
 
 theorem chkE0N_lit : (allLt cNZ.pts.size fun k => !(inE 0 (conjA 315 cNZ.pts[k]! zArr) &&
     inE 0 (conjA 315 cNZ.pts[k]! xArr)) || inCert cNEL cNZ.pts[k]!) = true := by
@@ -275,8 +261,8 @@ theorem pphi (a b c : ℕ) : permB 315 9 (phiK a b c) = true := by
   have p2 := pU4 2 (by norm_num)
   have p3 := pU4 3 (by norm_num)
   exact pcm (pcm (ppw p0 _) (ppw p1 _)) (pcm (pcm (ppw p2 _) (ppw p3 _))
-    (pcm (ppw (pcm (pcm p0 p2) (pcm (permB_pinvS hw p0) (permB_pinvS hw p2))) _)
-      (ppw (pcm (pcm p0 p3) (pcm (permB_pinvS hw p0) (permB_pinvS hw p3))) _)))
+    (pcm (ppw (pcm (pcm p0 p2) (pcm (CFSG.KC.Wit3.permB_inv hw p0) (CFSG.KC.Wit3.permB_inv hw p2))) _)
+      (ppw (pcm (pcm p0 p3) (pcm (CFSG.KC.Wit3.permB_inv hw p0) (CFSG.KC.Wit3.permB_inv hw p3))) _)))
 
 theorem phiKU (a b c : ℕ) : phiA a b c = unpack 315 9 (phiK a b c) := by
   have p0 := pU4 0 (by norm_num)
@@ -284,9 +270,9 @@ theorem phiKU (a b c : ℕ) : phiA a b c = unpack 315 9 (phiK a b c) := by
   have p2 := pU4 2 (by norm_num)
   have p3 := pU4 3 (by norm_num)
   have c2 : permB 315 9 (cm (cm (U4 0) (U4 2)) (cm (inv (U4 0)) (inv (U4 2)))) = true :=
-    pcm (pcm p0 p2) (pcm (permB_pinvS hw p0) (permB_pinvS hw p2))
+    pcm (pcm p0 p2) (pcm (CFSG.KC.Wit3.permB_inv hw p0) (CFSG.KC.Wit3.permB_inv hw p2))
   have c3 : permB 315 9 (cm (cm (U4 0) (U4 3)) (cm (inv (U4 0)) (inv (U4 3)))) = true :=
-    pcm (pcm p0 p3) (pcm (permB_pinvS hw p0) (permB_pinvS hw p3))
+    pcm (pcm p0 p3) (pcm (CFSG.KC.Wit3.permB_inv hw p0) (CFSG.KC.Wit3.permB_inv hw p3))
   unfold phiA sA tB wC
   rw [hu4 0 (by norm_num), hu4 1 (by norm_num), hu4 2 (by norm_num), hu4 3 (by norm_num),
     commtU p0 p2, commtU p0 p3, powU p0, powU p1, powU p2, powU p3, powU c2, powU c3,
@@ -304,9 +290,6 @@ theorem phTeq {a b c : ℕ} (ha : a < 4) (hb : b < 4) (hc : c < 4) : phT a b c =
   rw [e1, e2, e3] at h
   exact Nat.eq_of_beq_eq_true h
 
-theorem xor4 {a b : ℕ} (ha : a < 4) (hb : b < 4) : a ^^^ b < 4 := by
-  interval_cases a <;> interval_cases b <;> decide
-
 theorem mc4 {a b : ℕ} (ha : a < 4) (hb : b < 4) : mulCode4 a b < 4 := by
   interval_cases a <;> interval_cases b <;> decide
 
@@ -316,13 +299,13 @@ theorem chkSLaw_true : chkSLaw = true := by
   rw [List.mem_range] at ha
   have hl := lawAll a ha
   unfold lawK at hl
-  refine Eq.trans (all_congr_mem fun b hb => all_congr_mem fun c hc =>
-    all_congr_mem fun a' ha' => all_congr_mem fun b' hb' => all_congr_mem fun c' hc' => ?_) hl
+  refine Eq.trans (CFSG.all_congr_mem fun b hb => CFSG.all_congr_mem fun c hc =>
+    CFSG.all_congr_mem fun a' ha' => CFSG.all_congr_mem fun b' hb' => CFSG.all_congr_mem fun c' hc' => ?_) hl
   rw [List.mem_range] at hb hc ha' hb' hc'
   dsimp only
   rw [phiKU, phiKU, phiKU, compU (pphi a b c) (pphi a' b' c'),
     eqU (pcm (pphi a b c) (pphi a' b' c')) (pphi _ _ _), phTeq ha hb hc, phTeq ha' hb' hc',
-    phTeq (xor4 ha ha') (xor4 hb hb') (xor4 (xor4 hc hc') (mc4 ha' hb))]
+    phTeq (CFSG.xor_lt ha ha') (CFSG.xor_lt hb hb') (CFSG.xor_lt (CFSG.xor_lt hc hc') (mc4 ha' hb))]
 
 end CertificateChecks.KernelMisc.J2En
 

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S12.Sec1511Y2Aut
 public import CFSG.RankThree.PartOne.S12.Sec1511Y2W
 public import CFSG.RankThree.PartOne.S12.Sec1511Y1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -48,7 +49,7 @@ theorem y2Cfg_of_y1Out [Finite G] {p : ℕ} {E N Y' P : Subgroup G} (hS : Settin
     simpa [Subgroup.relIndex] using hY1.syl.2.2
   · rw [omegaOne_subgroupOf p hPY, hY1.omega]
   · have := hS.Eel
-    have h1 : IsElementaryAbelian p ↥(P ⊓ E) := elemAbelian_of_le hS.Eel inf_le_right
+    have h1 : IsElementaryAbelian p ↥(P ⊓ E) := AlphaTheory.isElementaryAbelian_of_le_alpha hS.Eel inf_le_right
     exact IsElementaryAbelian.subgroupOf hBY
   · have := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBY).toEquiv
     rw [this]
@@ -83,7 +84,7 @@ theorem y2Aut_of_weyl [Finite G] (hKW : KFW4Plane) {p : ℕ} {E N Y' P : Subgrou
   have hN : ∀ n : ↥Y', n ∈ Subgroup.normalizer (((P ⊓ E).subgroupOf Y' : Subgroup ↥Y') : Set ↥Y') →
       (n : G) ∈ Subgroup.normalizer ((P ⊓ E : Subgroup G) : Set G) := by
     intro n hn
-    have := mem_normalizer_map_subtype hn
+    have := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn
     rwa [Subgroup.map_subgroupOf_eq_of_le hBY] at this
   have hC : ∀ n : ↥Y', (n : G) ∈ Subgroup.centralizer ((P ⊓ E : Subgroup G) : Set G) →
       n ∈ Subgroup.centralizer (((P ⊓ E).subgroupOf Y' : Subgroup ↥Y') : Set ↥Y') := by

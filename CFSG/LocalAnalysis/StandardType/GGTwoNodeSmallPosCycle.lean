@@ -9,16 +9,6 @@ namespace CFSG.TwoNodeSmall
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem pcy_getD_eq_getElem {α : Type*} {l : List α} {i : ℕ} {d : α}
-    (h : i < l.length) : l.getD i d = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  rfl
-
-private theorem pcy_getD_mem {α : Type*} {l : List α} {i : ℕ} {d : α}
-    (h : i < l.length) : l.getD i d ∈ l := by
-  rw [pcy_getD_eq_getElem h]
-  exact List.mem_iff_getElem.mpr ⟨i, h, rfl⟩
-
 private noncomputable def pcy_conjMulEquiv {p : ℕ} [Fact p.Prime] {V W : Type*}
     [AddCommGroup V] [Module (ZMod p) V] [AddCommGroup W] [Module (ZMod p) W]
     (e : V ≃ₗ[ZMod p] W) : (V ≃ₗ[ZMod p] V) ≃* (W ≃ₗ[ZMod p] W) where
@@ -86,13 +76,13 @@ theorem cycleAt_models {P : Pt} [Fact P.p.Prime] {V : Type} [AddCommGroup V] [Mo
     exact Nat.lt_succ_of_lt i.isLt
   have hgen_mem : ∀ i : Fin n, pcy_conjMulEquiv e (r i) ∈ P.genSet := by
     intro i
-    refine ⟨P.gens.getD (i : ℕ) ⟨[], []⟩, pcy_getD_mem (hgetD_lt i), ?_⟩
+    refine ⟨P.gens.getD (i : ℕ) ⟨[], []⟩, getD_mem_of_lt (hgetD_lt i), ?_⟩
     intro w
     rw [pcy_conj_refl e (r i) (h i) (α i) (hr i)]
     rw [hgen_α i (e.symm w), hgen_h i, LinearEquiv.apply_symm_apply]
   have ht_mem : pcy_conjMulEquiv e t ∈ P.genSet := by
     refine ⟨P.gens.getD n ⟨[], []⟩, ?_, ?_⟩
-    · apply pcy_getD_mem
+    · apply getD_mem_of_lt
       rw [hlen]
       exact Nat.lt_succ_self n
     · intro w

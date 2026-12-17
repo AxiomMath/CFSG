@@ -15,7 +15,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K} [AnisoPair b c]
 
 theorem isElementaryAbelian_iff_elemAb {A : Subgroup ↥(U0 b c)} :
     IsElementaryAbelian 2 A ↔ ElemAb A := by
-  rw [CFSG.Quasithin.BlueprintB2.isElementaryAbelian_iff]
+  rw [Sec9B.isElementaryAbelian_iff_forall]
   constructor
   · rintro ⟨hc, hp⟩
     exact ⟨hc, fun x hx => by simpa [pow_two] using hp x hx⟩

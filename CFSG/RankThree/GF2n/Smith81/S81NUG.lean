@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.S81A5KerRho
 public import CFSG.RankThree.GF2n.Smith81.S81A5Cent
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -9,24 +11,15 @@ namespace CFSG.RankThree.GF2n.Smith81.A5Cube
 
 variable {K : Type*} [Field K]
 
-private lemma two_eq_zero_K [CharP K 2] : (2 : K) = 0 := by
-  exact_mod_cast CharP.cast_eq_zero K 2
-
-private lemma add_self_eq_zero_K [CharP K 2] (x : K) : x + x = 0 := by
-  rw [← two_mul, two_eq_zero_K (K := K), zero_mul]
-
 private lemma matrix_add_self_eq_zero [CharP K 2] (M : Matrix (Fin 6) (Fin 6) K) :
     M + M = 0 := by
   ext i j
   simp only [Matrix.add_apply, Matrix.zero_apply]
-  exact add_self_eq_zero_K _
+  exact four_add_self _
 
-private lemma cube_add_self_eq_zero [CharP K 2] (s : Cube K) : s + s = 0 := by
+public lemma cube_add_self_eq_zero [CharP K 2] (s : Cube K) : s + s = 0 := by
   have h : (2 : K) • s = 0 := by rw [two_eq_zero_K (K := K), zero_smul]
   rwa [two_smul] at h
-
-private lemma s81n_rho_one : rho K (1 : GL (Fin 6) K) = 1 :=
-  map_one (TauCeti.extPowerRep K 6 3)
 
 private def IsUMat (lev : Fin 6 → ℕ) (m : Matrix (Fin 6) (Fin 6) K) : Prop :=
   ∀ i j, ¬ lev i < lev j → m i j = 0
@@ -151,7 +144,7 @@ theorem exists_fixed_vec [Finite K] [CharP K 2] (H : Subgroup (GL (Fin 6) K))
     { smul := fun g s => ⟨rho K (g : GL (Fin 6) K) s.1, hinv (g : GL (Fin 6) K) g.2 s.1 s.2⟩
       one_smul := fun s => Subtype.ext (by
         show rho K (1 : GL (Fin 6) K) s.1 = s.1
-        rw [s81n_rho_one (K := K), one_apply_eq_self])
+        rw [rho_one_scr (K := K), one_apply_eq_self])
       mul_smul := fun g g' s => Subtype.ext (by
         show rho K ((g : GL (Fin 6) K) * (g' : GL (Fin 6) K)) s.1 =
           rho K (g : GL (Fin 6) K) (rho K (g' : GL (Fin 6) K) s.1)
@@ -198,7 +191,7 @@ theorem exists_fixed_vec_of_gens [Finite K] [CharP K 2] (lev : Fin 6 → ℕ) (h
       exact hinv i j hij c hP
     | one =>
       intro s hs
-      rw [s81n_rho_one (K := K), one_apply_eq_self]
+      rw [rho_one_scr (K := K), one_apply_eq_self]
       exact hs
     | mul x y _ _ hx hy =>
       intro s hs

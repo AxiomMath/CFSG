@@ -1,10 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Real
-public import Certificates.Certificate22244
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsOddFour
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SKuActDefs
+import Certificates.Kernel.LocalComp.L34KuFinal
+public import Certificates.Data.GrSLitL34Sec5SKuActCheck
 
 public section
 
@@ -25,7 +26,7 @@ theorem pow32_eq_one_of_commute_sq
     simpa only [KuAct.centR₄, centTabs, Array.toList_filter] using this
   obtain ⟨t, ht, hrep⟩ := hE.complete ρ
     ⟨Subgroup.mem_centralizer_singleton_iff.mpr hρr, hρR⟩
-  have hall := Array.all_eq_true_iff_forall_mem.mp Certificates.certificate22244 t
+  have hall := Array.all_eq_true_iff_forall_mem.mp CertificateChecks.KernelLC.L34Scan.kuAct_true t
     (Array.mem_toList_iff.mp ht)
   have hsqall : (KuAct.sqC₄.all fun q => comp 42 t q == comp 42 q t) = true := by
     rw [Array.all_eq_true_iff_forall_mem]

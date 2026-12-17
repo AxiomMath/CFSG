@@ -17,7 +17,7 @@ variable {τ : Tag} {K : Type} [Field K]
 theorem torusElt_eq_rootDiagUnit
     (i : Fin τ.rank) (u : Kˣ) :
     torusElt τ K i u = rootDiagUnit τ (fun j => u ^ τ.cartan i j) := by
-  refine Units.ext (rootModule_end_ext (fun j => ?_) fun α hα => ?_)
+  refine Units.ext (Chevalley.end_ext (fun j => ?_) fun α hα => ?_)
   · rw [torusElt_hVec]
     exact (rootDiag_hVec _ j).symm
   · rw [torusElt_rootVec _ _ hα]
@@ -507,7 +507,7 @@ theorem exists_rootDiagUnit_eq_of_mem_torusGroup
     {τ : Tag} {h : ModGL τ K}
     (hh : h ∈ torusGroup τ K) : ∃ l : Fin τ.rank → Kˣ, h = rootDiagUnit τ l := by
   obtain ⟨l, hl⟩ := exists_torus_characters hh
-  refine ⟨l, Units.ext (rootModule_end_ext (fun j => ?_) fun α hα => ?_)⟩
+  refine ⟨l, Units.ext (Chevalley.end_ext (fun j => ?_) fun α hα => ?_)⟩
   · rw [((triangular_borel_structure.{0, 0} τ K).2.1 _ hh).1 j]
     exact (rootDiag_hVec l j).symm
   · rw [(hl α hα).1]
@@ -738,3 +738,202 @@ theorem even_triality_fixed_group_eq_root_group
     exact ⟨s, t, hs, hts, huniq, torusWord_D4_conj σ a t b s heq⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Pointwise
+variable {τ : Tag} {K : Type} [Field K] {σ : K ≃+* K}
+
+variable (σ) in
+public theorem entrywise_torusElt
+    (i : Fin τ.rank) (t : Kˣ) :
+    Units.map (entrywiseHom σ.toRingHom) (torusElt τ K i t) =
+      torusElt τ K i (Units.map σ.toRingHom.toMonoidHom t) := by
+  rw [torusElt_eq_rootDiagUnit, torusElt_eq_rootDiagUnit]
+  refine Units.ext ?_
+  rw [Units.coe_map]
+  change entrywise σ.toRingHom (rootDiag _) = rootDiag _
+  rw [entrywise_rootDiag]
+  congr 1
+  funext j
+  rw [map_zpow]
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Matrix
+variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ}
+
+omit [IsAlgClosed L] in
+public theorem _root_.CFSG.StandardType.LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit {a : Fin τ.rank → Lˣ}
+    (hTp : rootDiagUnit τ a ^ p = 1) : ∀ i, a i ^ p = 1 := by
+  have h1 : rootDiagUnit τ (a ^ p) = 1 := by
+    have e : rootDiagUnit τ (a ^ p) = rootDiagUnit τ a ^ p :=
+      map_pow (rootDiagUnitHom τ L) a p
+    rw [e]
+    exact hTp
+  have h2 : a ^ p = 1 :=
+    CFSG.LieType.Chevalley.rootDiagUnit_injective (h1.trans rootDiagUnit_one.symm)
+  exact fun i => congrFun h2 i
+
+end CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+namespace CFSG.RankThree.PartOne.KE6
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Matrix MatrixGroups Pointwise commutatorElement
+
+public theorem _root_.CFSG.RankThree.PartOne.KE6.phi3_torusGroup_comm {Ω : Type} [Field Ω] :
+    ∀ a ∈ torusGroup Tag.E6 Ω, ∀ b ∈ torusGroup Tag.E6 Ω, a * b = b * a := by
+  intro a ha b hb
+  obtain ⟨a', rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ha
+  obtain ⟨b', rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hb
+  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
+
+end CFSG.RankThree.PartOne.KE6
+
+namespace CFSG.SeitzReduction
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K]
+
+public theorem twistedE6_cartanChar_mul {τ : Tag} (c c' : Fin τ.rank → Kˣ) :
+    cartanChar (c * c') = cartanChar c * cartanChar c' := by
+  funext l
+  simp only [cartanChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
+
+end CFSG.SeitzReduction
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I2015
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem td4n_graphFixedRootTorus_comm {K : Type} [Field K] (σ : K →+* K)
+    {x y : ModGL TwistTag.D4.tag K} (hx : x ∈ graphFixedRootTorus TwistTag.D4 K σ)
+    (hy : y ∈ graphFixedRootTorus TwistTag.D4 K σ) : x * y = y * x := by
+  obtain ⟨⟨hxT, -, -⟩, -⟩ := hx
+  obtain ⟨⟨hyT, -, -⟩, -⟩ := hy
+  obtain ⟨l, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hxT
+  obtain ⟨l', rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hyT
+  change rootDiagUnitHom TwistTag.D4.tag K l * rootDiagUnitHom TwistTag.D4.tag K l' =
+    rootDiagUnitHom TwistTag.D4.tag K l' * rootDiagUnitHom TwistTag.D4.tag K l
+  rw [← map_mul, ← map_mul, mul_comm]
+
+end CFSG.LocalAnalysis.GLTheoremA.I2015
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311j
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Matrix Pointwise MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem eq_one_of_mem_torusGroup_of_pow_char_j {τ : Tag} {L : Type} [Field L] {ℓ : ℕ} [Fact ℓ.Prime]
+    [CharP L ℓ] {u : ModGL τ L} (hu : u ∈ torusGroup τ L) (huℓ : u ^ ℓ = 1) : u = 1 := by
+  obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hu
+  have hb : b ^ ℓ = 1 := by
+    apply rootDiagUnit_injective (τ := τ) (K := L)
+    have h1 : rootDiagUnit τ (b ^ ℓ) = rootDiagUnit τ b ^ ℓ := (rootDiagUnitHom τ L).map_pow b ℓ
+    rw [h1, huℓ, rootDiagUnit_one]
+  have hb1 : b = 1 := by
+    funext i
+    have h := congrFun hb i
+    simp only [Pi.pow_apply, Pi.one_apply] at h
+    apply Units.ext
+    apply frobenius_inj L ℓ
+    simp only [frobenius_def, Pi.one_apply, Units.val_one, one_pow]
+    rw [← Units.val_pow_eq_pow_val, h, Units.val_one]
+  rw [hb1, rootDiagUnit_one]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311j
+
+namespace CFSG.LieType.SeitzGeneration.ExcHighThree
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+
+public theorem _root_.CFSG.StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup {τ : Tag} {L : Type} [Field L] {h : ModGL τ L}
+    (hh : h ∈ torusGroup τ L) : ∃ a : Fin τ.rank → Lˣ, rootDiagUnit τ a = h := by
+  have hle : torusGroup τ L ≤ (rootDiagUnitHom τ L).range := by
+    refine (Subgroup.closure_le _).2 ?_
+    rintro _ ⟨⟨i, u⟩, rfl⟩
+    exact ⟨fun j => u ^ τ.cartan i j, (torusElt_eq_rootDiagUnit i u).symm⟩
+  obtain ⟨a, ha⟩ := hle hh
+  exact ⟨a, ha⟩
+
+end CFSG.LieType.SeitzGeneration.ExcHighThree
+
+namespace CFSG.HardMathSupport.Malle.E27Lie.ExcCross
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {L : Type} [Field L]
+
+end CFSG.HardMathSupport.Malle.E27Lie.ExcCross
+
+namespace CFSG.RankThree.PartTwo.Census.Carrier.D4Even
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem _root_.CFSG.HardMathSupport.Timmesfeld.CrossChar.torusGroup_le_range_rootDiagUnitHom : torusGroup τ K ≤ (rootDiagUnitHom τ K).range := by
+  refine (Subgroup.closure_le _).2 ?_
+  rintro _ ⟨⟨i, u⟩, rfl⟩
+  exact ⟨_, (torusElt_eq_rootDiagUnit i u).symm⟩
+
+end CFSG.RankThree.PartTwo.Census.Carrier.D4Even
+
+namespace CFSG.RankThree.Classical2
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped Matrix commutatorElement MatrixGroups Pointwise
+variable {Ω : Type} [Field Ω]
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.torusGroup_le_normalizer_rootSpan_e6 {S : Set (Fin Tag.E6.rank → ℤ)}
+    (hS : ∀ α ∈ S, IsRoot Tag.E6 α) :
+    torusGroup Tag.E6 Ω ≤ Subgroup.normalizer (rootSpan Tag.E6 Ω S : Set (ModGL Tag.E6 Ω)) := by
+  intro h hh
+  obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hh
+  have hmap := map_rootSpan_of_forall (f := (MulAut.conj (rootDiagUnit Tag.E6 a)).toMonoidHom)
+    (S := S) fun α hα => map_conj_rootDiagUnit_rootSubgroup a (hS α hα)
+  rw [Subgroup.mem_normalizer_iff]
+  intro y
+  constructor
+  · intro hy
+    rw [← hmap]
+    exact ⟨y, hy, rfl⟩
+  · intro hy
+    rw [← hmap] at hy
+    obtain ⟨z, hz, hzy⟩ := hy
+    have : z = y := (MulAut.conj (rootDiagUnit Tag.E6 a)).injective hzy
+    rw [← this]
+    exact hz
+
+end CFSG.RankThree.Classical2

@@ -20,8 +20,6 @@ namespace CFSG.QuasithinUnique.DoubleA3
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Id2519
 
-theorem in2436_i32 : LemmaI32 := I32.lemmaI32
-
 theorem in2436_p121_3
     : Prop121Three :=
   Vol2Native.prop121Three_of_a3 Vol2Native.a37ForSQTKCat_proved
@@ -45,6 +43,6 @@ theorem in2436_list115
 theorem inputs2436Core_of_ident
     (hJ4 : Ch1.J4OutOdd) (hTC : Ch1.TitsTwoCoverTrivial)
     (hident : TabIdentA6) : Inputs2436Core :=
-  ⟨in2436_i32, in2436_p121_3, in2436_p121_5, in2436_list115 hJ4 hTC, in2436_threeRank, hident⟩
+  ⟨CFSG.QuasithinUnique.I32.lemmaI32, in2436_p121_3, in2436_p121_5, in2436_list115 hJ4 hTC, in2436_threeRank, hident⟩
 
 end CFSG.QuasithinUnique.DoubleA3

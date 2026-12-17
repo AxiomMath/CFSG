@@ -50,7 +50,7 @@ theorem finrank_range_sub_eq_four {K : Type} [Field K] (S : QSpace K)
     apply LinearMap.ext
     intro e
     simp only [mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
-      LinearMap.zero_apply, LinearEquiv.coe_coe, map_sub, hT2]
+      LinearMap.zero_apply, LinearEquiv.coe_toLinearMap, map_sub, hT2]
     have hab : ∀ x y : S.E, x - y - (y - x) = (x - y) + (x - y) := fun x y => by abel
     rw [hab]
     exact hdouble _
@@ -63,7 +63,7 @@ theorem finrank_range_sub_eq_four {K : Type} [Field K] (S : QSpace K)
       apply LinearMap.ext
       intro e
       simp only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.smul_apply,
-        LinearEquiv.coe_coe]
+        LinearEquiv.coe_toLinearMap]
       rw [hc e]
       abel
     rw [hN, LinearMap.range_smul β c hc0, ctS_beta_range_eq S h8 hV4 hβ]
@@ -73,7 +73,8 @@ theorem finrank_range_sub_eq_four {K : Type} [Field K] (S : QSpace K)
     have hr0 : (A - 1).rank ≠ 0 := by
       intro h0
       apply hA1'
-      have h0' : Module.finrank K (LinearMap.range (A - 1).mulVecLin) = 0 := h0
+      have h0' : Module.finrank K (LinearMap.range (A - 1).mulVecLin) = 0 := by
+        rw [Matrix.finrank_range_mulVecLin]; exact h0
       rw [Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h0'
       have h3 : Matrix.toLin' (A - 1) = 0 := h0'
       exact sub_eq_zero.mp (Matrix.toLin'.map_eq_zero_iff.mp h3)

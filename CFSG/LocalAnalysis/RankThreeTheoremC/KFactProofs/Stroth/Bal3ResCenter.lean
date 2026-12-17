@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GL83PartI.I_24_3.List
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.LinHighCover
 public import CFSG.HardMathSupport.Timmesfeld.LieRank.U43
 import CFSG.LocalAnalysis.GL83PartI.I_24_3.ListLieModels
+import CFSG.Models.Transport
 
 public section
 
@@ -67,7 +68,7 @@ theorem sub_one_le_pRank_psl (hGA : GriessAllModelsStatement) (hperf : Group.IsP
       (Nat.card K' = (r ^ f) ^ 2 ∧ StatedSL n K' = StatedSU n (r ^ f) K' ∧ 3 ∣ r ^ f + 1) :=
     Or.inl ⟨hK, rfl, hpq⟩
   have hmm : CFSG.Models.LieModel (StatedProj (StatedSL n K')) .PSL n r f :=
-    CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical
+    Quasithin.B69K.OddCovers.lieModel_of_stated
       ⟨hadm, K', inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
   obtain ⟨hfin, hcard⟩ :=
     CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.finite_and_card_hopf hGA hmm
@@ -103,7 +104,7 @@ theorem sub_one_le_pRank_psu (hGA : GriessAllModelsStatement) (hperf : Group.IsP
         3 ∣ r ^ f + 1) :=
     Or.inr ⟨hK, rfl, hpq⟩
   have hmm : CFSG.Models.LieModel (StatedProj (StatedSU n (r ^ f) K')) .PSU n r f :=
-    CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_of_classical
+    Quasithin.B69K.OddCovers.lieModel_of_stated
       ⟨hadm, K', inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
   obtain ⟨hfin, hcard⟩ :=
     CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.finite_and_card_hopf hGA hmm
@@ -156,7 +157,7 @@ theorem bal3ThreeCenter_of_tables (hGA : GriessAllModelsStatement)
     (hSpor : CFSG.RankThree.PartTwo.Sec4.Census.SporadicMultipliers) : Bal3ThreeCenter := by
   intro K _ _ hq hcat hZne hZp hrk
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hq' : CFSG.IsQuasisimple K := isQuasisimple_of_open' hq
+  have hq' : CFSG.IsQuasisimple K := Quasithin.B1Red.isQuasisimple_of_open hq
   have hperf : Group.IsPerfect K := ⟨hq.1⟩
   have h3 : 3 ∣ Nat.card (center K) := by
     have h1 : 1 < Nat.card (center K) := (Subgroup.one_lt_card_iff_ne_bot _).2 hZne
@@ -177,12 +178,12 @@ theorem bal3ThreeCenter_of_tables (hGA : GriessAllModelsStatement)
     split_ifs <;> norm_num
   | sporadic s =>
     have hdvd := (GL83.I243.CoverList.card_center_dvd_sporadic hSpor hq' e).trans
-      (GL83.I243.CoverList.sporadicMultiplierOrder_dvd_twelve s)
+      (RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultiplierOrder_dvd_twelve s)
     exact card_eq_three_of_dvd hZp h3 hdvd (by norm_num)
   | lie d =>
     obtain ⟨t, n, p0, f, hm, -, -, -, -⟩ := GL83.I243.CoverList.exists_lieModel_spec d
     have htab := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.center_dvd_table hGA hq' e hm
-    have hmK := models_lieModel_of_mulEquiv e.symm hm
+    have hmK := Models.LieModel.of_mulEquiv e.symm hm
     rcases case_of_dvd_table Nat.prime_three (by norm_num) (h3.trans htab) with
       ⟨rfl, hg⟩ | ⟨rfl, hg⟩ | ⟨⟨rfl, -, hd⟩ | ⟨rfl, -, hd⟩⟩ | ⟨-, hx⟩
     ·

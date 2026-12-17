@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchKillD
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchSPrime
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -24,23 +25,6 @@ variable (mul : ℕ → ℕ → ℕ) (inv : ℕ → ℕ) (gens : List ℕ) (N : 
 
 end Data
 
-theorem chain_of_zip_tail' {C : List ℕ} (h : ∀ p ∈ C.zip C.tail, p.1 < p.2) :
-    C.IsChain (· < ·) := by
-  induction C with
-  | nil => exact List.isChain_nil
-  | cons a l ih =>
-    refine List.isChain_cons.2 ⟨fun y hy => ?_, ih fun p hp => h p ?_⟩
-    · cases l with
-      | nil => simp at hy
-      | cons b l =>
-        obtain rfl : b = y := by simpa using hy
-        exact h (a, b) (by simp)
-    · cases l with
-      | nil => simp at hp
-      | cons b l =>
-        simp only [List.tail_cons, List.zip_cons_cons, List.mem_cons]
-        exact Or.inr hp
-
 section Spec
 
 variable {H : Type*} [Group H] {N : ℕ} {mul : ℕ → ℕ → ℕ} (Φ : CodeIso H N mul) {inv : ℕ → ℕ}
@@ -57,7 +41,7 @@ theorem centOK3_spec {B : ℕ} {e : ℕ × List ℕ × ℕ × ℕ} (hc : centOK3
   have hCl' := orbClosed_of_M mul inv gens hCl
   have hu : Φ.f (Φ.g e.1) = e.1 := Φ.f_g hlt
   have hnd : e.2.1.Nodup :=
-    (List.isChain_iff_pairwise.1 (chain_of_zip_tail' hsort)).imp ne_of_lt
+    (List.isChain_iff_pairwise.1 (isChain_of_zip_tail hsort)).imp ne_of_lt
   refine ⟨?_, ?_⟩
   · have key := count_comm_eq Φ (Φ.g e.1) hnd (fun c hc => by
       rw [hu]; exact hcomm c hc) (by

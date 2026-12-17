@@ -11,14 +11,11 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroup
   CFSG.LieType.Chevalley.ToralSign
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootChar rootDiagUnit)
 
-private lemma ne_of_list_ne {α β : Fin Tag.E7.rank → ℤ}
-    (h : List.ofFn α ≠ List.ofFn β) : α ≠ β := fun e => h (by rw [e])
-
 
 private lemma theta_E7_delta (γ : Fin Tag.E7.rank → ℤ) (hγ : γ = ![0,-1,-1,-1,0,0,0]) :
     wordElt .E7 e7Word2_1 • γ = ![0,1,1,2,2,1,0] := by
   rw [ToralSign.wordElt]
-  simp only [CFSG.LieType.Ree.wordProd_smul]
+  simp only [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rw [hγ]
   ext i
   fin_cases i <;> decide
@@ -27,7 +24,7 @@ private lemma theta_E7_thetadelta (γ : Fin Tag.E7.rank → ℤ)
     (hγ : γ = ![0,1,1,2,2,1,0]) :
     wordElt .E7 e7Word2_1 • γ = ![0,-1,-1,-1,0,0,0] := by
   rw [ToralSign.wordElt]
-  simp only [CFSG.LieType.Ree.wordProd_smul]
+  simp only [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rw [hγ]
   ext i
   fin_cases i <;> decide
@@ -35,7 +32,7 @@ private lemma theta_E7_thetadelta (γ : Fin Tag.E7.rank → ℤ)
 private lemma theta_E7_eps (γ : Fin Tag.E7.rank → ℤ) (hγ : γ = ![1,0,0,0,0,0,0]) :
     wordElt .E7 e7Word2_1 • γ = ![1,2,2,3,2,1,0] := by
   rw [ToralSign.wordElt]
-  simp only [CFSG.LieType.Ree.wordProd_smul]
+  simp only [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rw [hγ]
   ext i
   fin_cases i <;> decide
@@ -44,7 +41,7 @@ private lemma theta_E7_thetaeps (γ : Fin Tag.E7.rank → ℤ)
     (hγ : γ = ![1,2,2,3,2,1,0]) :
     wordElt .E7 e7Word2_1 • γ = ![1,0,0,0,0,0,0] := by
   rw [ToralSign.wordElt]
-  simp only [CFSG.LieType.Ree.wordProd_smul]
+  simp only [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rw [hγ]
   ext i
   fin_cases i <;> decide
@@ -52,7 +49,7 @@ private lemma theta_E7_thetaeps (γ : Fin Tag.E7.rank → ℤ)
 private lemma theta_E7_gamma1 (γ : Fin Tag.E7.rank → ℤ) (hγ : γ = ![0,0,0,1,1,1,0]) :
     wordElt .E7 e7Word2_1 • γ = ![0,0,0,1,1,1,0] := by
   rw [ToralSign.wordElt]
-  simp only [CFSG.LieType.Ree.wordProd_smul]
+  simp only [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rw [hγ]
   ext i
   fin_cases i <;> decide
@@ -60,7 +57,7 @@ private lemma theta_E7_gamma1 (γ : Fin Tag.E7.rank → ℤ) (hγ : γ = ![0,0,0
 private lemma theta_E7_gamma2 (γ : Fin Tag.E7.rank → ℤ) (hγ : γ = ![1,1,1,1,1,0,0]) :
     wordElt .E7 e7Word2_1 • γ = ![1,1,1,1,1,0,0] := by
   rw [ToralSign.wordElt]
-  simp only [CFSG.LieType.Ree.wordProd_smul]
+  simp only [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rw [hγ]
   ext i
   fin_cases i <;> decide
@@ -68,7 +65,7 @@ private lemma theta_E7_gamma2 (γ : Fin Tag.E7.rank → ℤ) (hγ : γ = ![1,1,1
 private lemma theta_E7_alpha (γ : Fin Tag.E7.rank → ℤ) (hγ : γ = ![1,1,1,2,2,1,0]) :
     wordElt .E7 e7Word2_1 • γ = ![1,1,1,2,2,1,0] := by
   rw [ToralSign.wordElt]
-  simp only [CFSG.LieType.Ree.wordProd_smul]
+  simp only [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   rw [hγ]
   ext i
   fin_cases i <;> decide

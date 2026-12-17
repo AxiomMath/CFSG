@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.CTP.UnitaryTransfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -76,7 +77,7 @@ include h in
 theorem center_suid_four_eq_bot (hq : 4 ≤ 2 ^ f) :
     Subgroup.center (SUid (unitaryInvolution K 2 f) 4) = ⊥ := by
   ext x
-  rw [← mem_center_iff_of_mulEquiv (suEquivFour h), center_gramSU_one_eq_four h,
+  rw [← mem_center_iff_equiv (suEquivFour h), center_gramSU_one_eq_four h,
     normOneScalars_four_eq_bot h hq, Subgroup.mem_bot, Subgroup.mem_bot]
   exact map_eq_one_iff _ (suEquivFour h).injective
 

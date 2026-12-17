@@ -1,16 +1,13 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.BaseAndDerived
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public noncomputable section
 
 namespace CFSG.Wreathed
 
 open scoped Classical
-
-theorem half_modulus_add_self (h : ℕ) :
-    (h : ZMod (2 * h)) + h = 0 := by
-  rw [← Nat.cast_add, ← two_mul, ZMod.natCast_self]
 
 theorem half_modulus_neg (h : ℕ) : -(h : ZMod (2 * h)) = h := by
   have hs := half_modulus_add_self h

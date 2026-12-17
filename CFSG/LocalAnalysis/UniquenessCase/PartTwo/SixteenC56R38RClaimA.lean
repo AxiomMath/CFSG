@@ -5,6 +5,7 @@ import CFSG.Quasithin.Background.A1cRankLemmas
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R38RThetaQ
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R38RCoprime
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC56R38RFiveCount
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
 
 public section
 
@@ -112,7 +113,7 @@ theorem OmegaModel.exists_subgroup_card_nine_two_le_pRank_five {W : Type} [CommG
       have h25 : 5 ^ 2 ∣ 60 := (pow_dvd_pow 5 h2).trans (hi ▸ hBdvd)
       exact absurd h25 (by norm_num)
     calc Nat.card B = 5 ^ i := hi
-      _ ≤ 5 ^ 1 := pow_le_pow_right' (by norm_num) hi1
+      _ ≤ 5 ^ 1 := pow_le_pow_right (by norm_num) hi1
       _ = 5 := by norm_num
   have hFL : F₅.map π ≤ S.factor 0 ⊔ S.factor 1 := by
     rw [← hΩ0]

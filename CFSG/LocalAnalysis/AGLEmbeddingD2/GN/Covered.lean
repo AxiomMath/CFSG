@@ -12,6 +12,8 @@ public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Background.Equivariance
 import CFSG.Adapters.GeneralizedFittingTop
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -83,7 +85,7 @@ theorem normalizer_gnImg_eq (hX : GNSetting X T) {W : Subgroup X} (hWT : W ≤ T
 theorem normalizer_gnImg_thompsonJ (hX : GNSetting X T) :
     Subgroup.normalizer (gnImg T (thompsonJ T) : Set (X ⧸ gnC T)) =
       gnImg T (Subgroup.normalizer (thompsonJ T : Set X)) :=
-  normalizer_gnImg_eq hX (C1GN.thompsonJ_le T)
+  normalizer_gnImg_eq hX (Setup.Campbell.thompsonJ_le_self' T)
     (Subgroup.le_normalizer.trans (normalizer_le_normalizer_thompsonJ T))
     fun R hWR hRT => (normalizer_le_normalizer_thompsonJ R).trans
       (by rw [thompsonJ_eq_of_le hWR hRT])
@@ -95,12 +97,6 @@ theorem normalizer_gnImg_baum (hX : GNSetting X T) :
     (Subgroup.le_normalizer.trans (normalizer_le_normalizer_baum T))
     fun R hWR hRT => (normalizer_le_normalizer_baum R).trans
       (by rw [baum_eq_of_le hWR hRT])
-
-theorem omegaOneCenterOf_le_omegaOneCenterOf_thompsonJ (T : Subgroup X) :
-    omegaOneCenterOf T ≤ omegaOneCenterOf (thompsonJ T) := by
-  rw [← (omegaOne_centralizer_thompsonJ T).1]
-  refine (Subgroup.closure_le _).2 fun z hz => Subgroup.subset_closure ⟨⟨hz.1.1, ?_⟩, hz.2⟩
-  exact Subgroup.centralizer_le (C1GN.thompsonJ_le T) hz.1.2
 
 theorem covered_isComponentOf (hX : GNSetting X T) {C₁ C₂ : Subgroup X}
     (h1 : C₁ ≤ omegaOneCenterOf T) (h2 : C₂ ≤ baum T)
@@ -119,7 +115,7 @@ theorem covered_isComponentOf (hX : GNSetting X T) {C₁ C₂ : Subgroup X}
     normalizer_le_normalizer_of_map_mulEquiv omegaOneCenterOf_map_mulEquiv J
   have hNK : N ≤ Subgroup.normalizer (K : Set X) := fun n hn =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hn,
-      GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup E (hNE hn)⟩
+      normalizer_le_centralizer_normalizer E (hNE hn)⟩
   have hKN : gnImg T K ≤ gnImg T N := Subgroup.map_mono inf_le_left
   have hKnormal : ((gnImg T K).subgroupOf (gnImg T N)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hKN]
@@ -183,19 +179,13 @@ theorem commutator_eq_of_gnYComponent (hX : GNSetting X T) {C₁ C₂ : Subgroup
     · exact hn1 h
     · exact hn2 h
   ·
-    exact commutator_eq_of_ne_bot ((CFSG.isComponent_iff_open L).2 hL).1 hJ hb
+    exact Setup.Layer.comm_eq_of_quasisimple ((CFSG.isComponent_iff_open L).2 hL).1 hJ hb
 
 end JNormalizes
 
 section AlternatingRank
 
 open Equiv
-
-private theorem sign_viaEmbeddingHom {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α]
-    [DecidableEq β] (ι : α ↪ β) (e : Perm α) :
-    Perm.sign (Perm.viaEmbeddingHom ι e) = Perm.sign e :=
-  @Perm.sign_extendDomain α _ β _ _ _ e (fun b => b ∈ Set.range ι)
-    (fun _ => Classical.propDecidable _) (Equiv.ofInjective ι.1 ι.2)
 
 private theorem exists_injective_alt_three_prod {n : ℕ} (hn : 6 ≤ n) :
     ∃ f : alternatingGroup (Fin 3) × alternatingGroup (Fin 3) →* alternatingGroup (Fin n),
@@ -292,3 +282,13 @@ theorem glaubermanNiles_of_yFacts
   exact ⟨C₁, C₂, isGNPair_of_isC118Pair hC, hP, h3, hc, h7, hB⟩
 
 end CFSG.AGLEmbeddingD2.GN
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.GN15
+open CFSG.Quasithin
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.GN15

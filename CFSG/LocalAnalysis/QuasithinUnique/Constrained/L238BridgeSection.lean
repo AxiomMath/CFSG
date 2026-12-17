@@ -83,11 +83,6 @@ omit [Finite V] in
 theorem normX : ∀ g ∈ L ⊔ A, ∀ l ∈ L, g * l * g⁻¹ ∈ L :=
   H.toSecHypS.normX
 
-omit [Finite V] H in
-theorem conj_mem_centSec {g k : MulAut V} (hg : g ∈ stabSub U ⊓ stabSub Z) (hk : k ∈ centSec U Z) :
-    g * k * g⁻¹ ∈ centSec U Z :=
-  L2Block.SecHypS.conj_mem_centSec hg hk
-
 omit [Finite V] in
 theorem not_le_centSec : ¬ L ≤ centSec U Z :=
   H.toSecHypS.not_le_centSec
@@ -148,10 +143,6 @@ omit [Finite V] in
 theorem sqG (hA2 : ∀ a ∈ A, a ^ 2 = 1) : ∀ y ∈ autSec (L ⊔ A) U Z, y ^ 2 ∈ autSec L U Z :=
   H.toSecHypS.sqG hA2
 
-omit [Finite V] H in
-theorem le_autSec : autSec L U Z ≤ autSec (L ⊔ A) U Z :=
-  L2Block.SecHypS.le_autSec
-
 omit [Finite V] in
 theorem exists_noncomm_autSec : ∃ a b : ↥(autSec L U Z), a * b ≠ b * a :=
   H.toSecHypS.exists_noncomm_autSec
@@ -159,12 +150,6 @@ theorem exists_noncomm_autSec : ∃ a b : ↥(autSec L U Z), a * b ≠ b * a :=
 omit [Finite V] in
 theorem isIrrSec : XMod.IsIrrSec ↥(autSec L U Z) (⊥ : Subgroup (Sec U Z)) ⊤ :=
   H.toSecHypS.isIrrSec
-
-omit [Finite V] H in
-theorem eq_one_of_commOf_eq_bot
-    (h : XMod.commOf ↥(autSec L U Z) (⊤ : Subgroup (Sec U Z)) = ⊥) (a : ↥(autSec L U Z)) :
-    a = 1 :=
-  L2Block.SecHypS.eq_one_of_commOf_eq_bot h a
 
 omit [Finite V] in
 theorem commOf_top : XMod.commOf ↥(autSec L U Z) (⊤ : Subgroup (Sec U Z)) = ⊤ :=
@@ -191,7 +176,7 @@ theorem stronglyQuasithin (hA2 : ∀ a ∈ A, a ^ 2 = 1) (hm8 : m ≤ 8) :
   obtain ⟨e⟩ := H.iso_autSec
   exact pRank_top_le_two_of_sq_mem (L := (autSec L U Z).subgroupOf (autSec (L ⊔ A) U Z))
     (fun y => Subgroup.mem_subgroupOf.2 (H.sqG hA2 y y.2)) hm8
-    ((Subgroup.subgroupOfEquivOfLe (le_autSec (A := A))).trans e) hp hp2
+    ((Subgroup.subgroupOfEquivOfLe (L2Block.SecHypS.le_autSec (A := A))).trans e) hp hp2
 
 omit [Finite V] in
 theorem kGroup {KP : ∀ (Y : Type) [Group Y], Prop} (hK : KClosed KP) {G : Subgroup (MulAut V)}
@@ -211,7 +196,7 @@ theorem b4Hyp {KP : ∀ (Y : Type) [Group Y], Prop} (hK : KClosed KP) {G : Subgr
   refine ⟨⟨⟨H.stronglyQuasithin hA2 hm8, H.kGroup hK hKG hLA⟩,
     (H.genFitting_eq hA2 hV).symm, (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup ⟨a, b, hab⟩).1,
     H.isIrrSec⟩, ?_⟩
-  exact ((B1_4_5 (sec_sq_eq_one hV U Z) (autSec (L ⊔ A) U Z)).out 1 2).1 (H.isFFModule hA)
+  exact ((B1_4_5 (CGT.PushingUpLit.BHS.sec_sq_eq_one' hV U Z) (autSec (L ⊔ A) U Z)).out 1 2).1 (H.isFFModule hA)
 
 end SecHyp
 

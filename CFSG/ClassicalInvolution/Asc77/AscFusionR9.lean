@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR8
 public import CFSG.ClassicalInvolution.Asc77.AscHypOmegaTwin
 public import CFSG.ClassicalInvolution.Asc77.AscSixModCent
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -116,24 +118,6 @@ theorem exists_conj_of_odd_coset {N : Subgroup G} (hodd : Odd (Nat.card N)) {x y
   · rw [hyG, hxj]
 
 omit [Finite G] in
-theorem isPGroup_zpowers_of_sq_sq {x : G} (h : (x * x) * (x * x) = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  have h4 : x ^ 2 ^ 2 = 1 := by simpa [pow_succ, mul_assoc] using h
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h4)
-  exact IsPGroup.of_card (n := i) (by rw [Nat.card_zpowers, hi])
-
-omit [Finite G] in
-theorem mem_normalizer_oddCoreOf_of_mem_normalizer' {K : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (K : Set G)) :
-    n ∈ Subgroup.normalizer (oddCoreOf K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => mem_normalizer_oddCoreOf_of_mem_normalizer hn hh, fun hh => ?_⟩
-  have := mem_normalizer_oddCoreOf_of_mem_normalizer
-    ((Subgroup.normalizer (K : Set G)).inv_mem hn) hh
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
 theorem exists_chart_of_classical {K : Subgroup G} {z : G} (hK : IsClassicalMember p f K z) :
     ∃ φ : ↥K →* SL(2, GaloisField p f), Function.Surjective φ ∧
       ∀ x : ↥K, φ x = 1 ↔ x ∈ classicalInvolutionOddCore ↥K := by
@@ -148,7 +132,7 @@ theorem exists_conj_in_member (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K : Subgroup G
     (h₁ : k₁ * k₁ = z) (h₂ : k₂ * k₂ = z) : ∃ g ∈ K, g * k₁ * g⁻¹ = k₂ := by
   obtain ⟨φ, hφs, hφk⟩ := exists_chart_of_classical hK
   have hKz := ConnectedA2.isUniqueInvolution_of_isClassicalMember hp2 hq hK
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp2 hq
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp2 hq
   have h2 : (2 : GaloisField p f) ≠ 0 :=
     CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card _ hodd
   have hzK : z ∈ K := hKz.mem
@@ -204,7 +188,7 @@ theorem exists_conj_in_member (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K : Subgroup G
     rw [e]
     exact (hφk _).mp hker
   obtain ⟨h, hh, hconj⟩ := exists_conj_of_odd_coset (oddCoreOf_odd_natCard K) hx₀2 hk₂2
-    (mem_normalizer_oddCoreOf_of_mem_normalizer' (Subgroup.le_normalizer hx₀K)) hcoset
+    (mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hx₀K)) hcoset
   have hhK : h ∈ K := by
     exact (sup_le (oddCoreOf_le_self K) (Subgroup.zpowers_le.mpr hx₀K)) hh
   refine ⟨h * (g : G), K.mul_mem hhK g.2, ?_⟩

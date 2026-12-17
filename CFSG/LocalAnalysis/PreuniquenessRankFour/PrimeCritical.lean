@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.CharacteristicAbelian
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,22 +11,6 @@ open scoped commutatorElement
 namespace CFSG.PreuniquenessRankFour.Helpers
 
 universe u
-
-theorem class_two_commutator_pow_left
-    {source : Type u} [Group source]
-    (hcommutator : commutator source ≤ Subgroup.center source)
-    (first second : source) (exponent : ℕ) :
-    ⁅first ^ exponent, second⁆ = ⁅first, second⁆ ^ exponent := by
-  induction exponent with
-  | zero => simp
-  | succ exponent hinduction =>
-    rw [pow_succ, commutatorElement_mul_left_eq_conj_mul, hinduction]
-    have hcentral := hcommutator (Subgroup.commutator_mem_commutator
-      (Subgroup.mem_top first) (Subgroup.mem_top second))
-    have hconjugate : first ^ exponent * ⁅first, second⁆ * (first ^ exponent)⁻¹ =
-        ⁅first, second⁆ := by
-      rw [Subgroup.mem_center_iff.mp hcentral, mul_inv_cancel_right]
-    rw [hconjugate, ← pow_succ', pow_succ]
 
 theorem commutator_pow_prime_eq_one_of_powers_central
     {source : Type u} [Group source] (prime : ℕ)

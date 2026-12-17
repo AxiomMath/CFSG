@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.NPStep4d
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.NPQuot
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -64,7 +66,7 @@ theorem conj_central_lift (hNP : KDNP) (h15 : FS79Lemma15Sec G) (hh : IsNPCentra
     intro hzero
     exact hS.bar_ne_one hh ((conjOddQuot (npD X x) hnD).injective (by rw [hzero, map_one]))
   have halpha : conjOddQuot (npD X x) hnD hh.bar = hh.bar :=
-    eq_of_mem_zpowers_of_orderOf_eq_two hbar_ord hmem hne
+    eq_of_mem_zpowers_of_ne_one hbar_ord hmem hne
   have hconj : Subgroup.inclusion (npY_le_npD X u x) y₂ =
       (conjOn (npD X x) hnD ⟨h, hh.mem_D⟩ : ↥(npD X x)) := by
     apply Subtype.ext

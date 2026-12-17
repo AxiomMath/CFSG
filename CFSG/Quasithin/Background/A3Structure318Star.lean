@@ -16,26 +16,6 @@ namespace A318
 open CFSG.Open CFSG.SectionRank CFSG.Quasithin.A320
 open scoped commutatorElement
 
-theorem pCore_two_le_pPrimeCore {H : Type*} [Group H] [Finite H] {p : ℕ} [hp : Fact p.Prime]
-    (hp2 : p ≠ 2) : CFSG.pCore 2 H ≤ CFSG.pPrimeCore p H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcop : Nat.Coprime p (Nat.card (CFSG.pCore 2 H)) := by
-    obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (CFSG.pCore_isPGroup (G := H) (p := 2))
-    rw [hn]
-    exact ((Nat.coprime_primes hp.out Nat.prime_two).2 hp2).pow_right n
-  exact le_sSup ⟨inferInstance, hcop⟩
-
-theorem map_pCore_le_pCore {H : Type*} [Group H] {p : ℕ} (L : Subgroup H) [L.Normal] :
-    (CFSG.pCore p ↥L).map L.subtype ≤ CFSG.pCore p H := by
-  have hn : ((CFSG.pCore p ↥L).map L.subtype).Normal := ⟨fun n hn g => by
-    obtain ⟨x, hx, rfl⟩ := hn
-    refine ⟨MulAut.conjNormal g x, ?_, ?_⟩
-    · have := CFSG.pCore_map_iso p (MulAut.conjNormal g : ↥L ≃* ↥L)
-      rw [← this]
-      exact ⟨x, hx, rfl⟩
-    · rfl⟩
-  exact le_sSup ⟨hn, IsPGroup.map CFSG.pCore_isPGroup L.subtype⟩
-
 theorem isSolvable_ker_comp {A B C : Type*} [Group A] [Group B] [Group C] (φ : A →* B)
     (ρ : B →* C) (hφ : Group.IsSolvable φ.ker) (hρ : ρ.ker ≤ Subgroup.center B) :
     Group.IsSolvable (ρ.comp φ).ker := by
@@ -53,10 +33,6 @@ theorem isSolvable_ker_comp {A B C : Type*} [Group A] [Group B] [Group C] (φ : 
   have hx1 : φ x = 1 := congrArg Subtype.val (MonoidHom.mem_ker.1 hx)
   exact ⟨⟨(x : A), hx1⟩, rfl⟩
 
-theorem generalizedFitting_eq_top_of_quasisimple {X : Type*} [Group X]
-    (hQ : CFSG.IsQuasisimple X) : CFSG.generalizedFitting X = ⊤ :=
-  CFSG.WholeGroup.generalizedFitting_eq_top_of_isQuasisimple hQ
-
 theorem specialLinear_two_nontrivial (p : ℕ) [Fact p.Prime] :
     ∃ m : Matrix.SpecialLinearGroup (Fin 2) (ZMod p), m ≠ 1 := by
   refine ⟨⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩, fun h => ?_⟩
@@ -66,7 +42,7 @@ theorem specialLinear_two_nontrivial (p : ℕ) [Fact p.Prime] :
 
 theorem not_case34_of_quasisimple {X : Type} [Group X] (hQ : CFSG.IsQuasisimple X) :
     ¬ (A36Case3 X ∨ A36Case4 X) := by
-  have hF := generalizedFitting_eq_top_of_quasisimple hQ
+  have hF := WholeGroup.generalizedFitting_eq_top_of_isQuasisimple hQ
   rintro (⟨p, hp, hp3, hgf, -, e, ψ, hψs, hψk, -⟩ | ⟨hgf, -, ⟨e⟩, -⟩)
   · have : Fact p.Prime := ⟨hp⟩
     have hFtop : CFSG.fittingSubgroup X = ⊤ := hgf ▸ hF
@@ -105,7 +81,7 @@ theorem lBar_structure {H : Type} [Group H] [Finite H] (h36 : A36Statement (H �
     intro x hx
     rw [MonoidHom.mem_ker]
     apply Subtype.ext
-    have h1 : (x : H) ∈ CFSG.pCore 2 H := map_pCore_le_pCore L ⟨x, hx, rfl⟩
+    have h1 : (x : H) ∈ CFSG.pCore 2 H := AGLEmbeddingD2.map_pCore_le_pCore_of_normal L ⟨x, hx, rfl⟩
     exact (QuotientGroup.eq_one_iff _).2 h1
   let ψ : (↥L ⧸ CFSG.pCore 2 ↥L) →* ↥(L.map π) := QuotientGroup.lift _ (π.subgroupMap L) hker
   have hψ : Function.Surjective ψ := fun y => by

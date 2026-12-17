@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79KTypeLnHolds
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,21 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79.S3
 open CFSG CFSG.RankThree.PartTwo.Sec21 TLn Hering214
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem lift_conj {J P : Subgroup G} {S : Type} [Group S] {R : Subgroup S}
-    (L : LiftData J P S R) {j : ↥J} (hj : L.ϕ j ∈ Subgroup.normalizer (R : Set S)) {x y : G}
-    (hx : x ∈ P) (hy : y ∈ P)
-    (h : L.ϕ j * L.ϕ ⟨x, L.le hx⟩ * (L.ϕ j)⁻¹ = L.ϕ ⟨y, L.le hy⟩) :
-    (j : G) * x * (j : G)⁻¹ = y := by
-  have hc : (j : G) * x * (j : G)⁻¹ ∈ P := L.conj_mem_of_image hj hx
-  refine L.inj_on_P hc hy ?_
-  rw [← h, ← map_inv, ← map_mul, ← map_mul]
-  rfl
-
-omit [Finite G] in
-private theorem conj_to_mul {r x y : G} (h : r * x * r⁻¹ = y) : r * x = y * r := by
-  rw [← h]; group
 
 theorem exists_normData5
     {J P : Subgroup G} (hq : CFSG.IsQuasisimple ↥J)
@@ -36,8 +23,8 @@ theorem exists_normData5
     Nat.Coprime.coprime_dvd_right hZ (by norm_num)
   obtain ⟨e'⟩ : Nonempty ((↥J ⧸ Subgroup.center ↥J) ≃*
       Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)) := by
-    obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Hering214.exists_mulEquiv_projectiveSL_of_psl_two_one hm
-    have := Hering214.charP_two_of_natCard_eq_two hK
+    obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Quasithin.H13.OddSyl.exists_projectiveSL_of_psl_two_one hm
+    have := charP_two_of_card_two hK
     exact ⟨e.trans (MulEquiv.ofBijective (Hering214.embedTwo K 5)
       (embedTwo_bijective hK (Or.inr rfl))).symm⟩
   obtain ⟨⟨L⟩, hc⟩ := liftData_of_equiv hq hP hcop e' card_R_sylow5

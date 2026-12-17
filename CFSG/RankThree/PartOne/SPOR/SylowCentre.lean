@@ -122,7 +122,7 @@ theorem no_sylow_five_centre {T : Type*} [Group T] [Finite T] {m : ℕ}
     norm_num
   have hfac : (Nat.card T).factorization 5 = 4 := by
     have hm0 : m ≠ 0 := fun h => hm (h ▸ dvd_zero 5)
-    rw [hT, Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
+    rw [hT, Nat.factorization_mul (by positivity) hm0, add_apply,
       Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hm]
   let SP : Sylow 5 T := Sylow.ofCard P (by rw [hP, hfac])

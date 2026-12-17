@@ -15,33 +15,19 @@ section Adjacent
 variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀]
   [IsAlgClosed k] {M : Type} [CommGroup M] (D : GenFixedRootDatum τ p₀ k M)
 
-omit [IsAlgClosed k] in
-theorem rootSL2_single' (j : Fin τ.rank) (A : SL2 k) :
-    rootSL2 τ k (Pi.single j 1) A = simpleRootSL2 τ k j A := by
-  rw [rootSL2_apply, pinnedData_single]
-  simp [pinnedWeyl, pinnedData_single]
-
 theorem orbitX_eq_xUnit {O : Set (Fin τ.rank → ℤ)} (h1 : GenFixedRootDatum.orbitCard O = 1)
     {i : Fin τ.rank} (hi : GenFixedRootDatum.orbitRoot O = Pi.single i 1) (c : D.orbitField O) :
     D.orbitX O c = xUnit τ k i (c : k) := by
   rw [GenFixedRootDatum.orbitX, GenFixedRootDatum.orbitMap_eq_prod, h1,
     show List.range 1 = [0] from rfl, List.map_singleton, List.prod_singleton, D.orbitFactor_uSL,
-    pow_zero, pow_one, D.orbitVec_zero, hi, rootSL2_single', simpleRootSL2_uSL]
+    pow_zero, pow_one, D.orbitVec_zero, hi, KD4T.rootSL2_single_apply', simpleRootSL2_uSL]
 
 theorem orbitY_eq_yUnit {O : Set (Fin τ.rank → ℤ)} (h1 : GenFixedRootDatum.orbitCard O = 1)
     {i : Fin τ.rank} (hi : GenFixedRootDatum.orbitRoot O = Pi.single i 1) (c : D.orbitField O) :
     D.orbitY O c = yUnit τ k i (c : k) := by
   rw [GenFixedRootDatum.orbitY, GenFixedRootDatum.orbitMap_eq_prod, h1,
     show List.range 1 = [0] from rfl, List.map_singleton, List.prod_singleton, D.orbitFactor_vSL,
-    pow_zero, pow_one, D.orbitVec_zero, hi, rootSL2_single', simpleRootSL2_vSL]
-
-theorem orbitX_mem_orbitGroup {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) (c : D.orbitField O) :
-    D.orbitX O c ∈ D.orbitGroup :=
-  Subgroup.subset_closure ⟨O, hO, c, Or.inl rfl⟩
-
-theorem orbitY_mem_orbitGroup {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits) (c : D.orbitField O) :
-    D.orbitY O c ∈ D.orbitGroup :=
-  Subgroup.subset_closure ⟨O, hO, c, Or.inr rfl⟩
+    pow_zero, pow_one, D.orbitVec_zero, hi, KD4T.rootSL2_single_apply', simpleRootSL2_vSL]
 
 theorem eq_commutatorElement_conj {G : Type*} [Group G] {a x y n : G}
     (h : ⁅a, x⁆ = n * y * n⁻¹) : y = ⁅n⁻¹ * a * n, n⁻¹ * x * n⁆ := by
@@ -61,19 +47,19 @@ theorem orbitXY_mem_commutator_of_adjacent {O P : Set (Fin τ.rank → ℤ)} (hO
       rw [weylElt_eq_xUnit_mul, orbitX_eq_xUnit D h1O hOi, orbitY_eq_yUnit D h1O hOi]
       simp
     rw [e]
-    exact mul_mem (mul_mem (orbitX_mem_orbitGroup D hO _) (orbitY_mem_orbitGroup D hO _))
-      (orbitX_mem_orbitGroup D hO _)
+    exact mul_mem (mul_mem (HardMathSupport.Dickson.Sec6.Up34Chev2.orbitX_mem_orbitGroup' D hO _) (HardMathSupport.Dickson.Sec6.Up34Chev2.orbitY_mem_orbitGroup' D hO _))
+      (HardMathSupport.Dickson.Sec6.Up34Chev2.orbitX_mem_orbitGroup' D hO _)
   have hxi : (xUnit τ k i 1 : ModGL τ k) ∈ D.orbitGroup := by
-    have := orbitX_mem_orbitGroup D hO 1
+    have := HardMathSupport.Dickson.Sec6.Up34Chev2.orbitX_mem_orbitGroup' D hO 1
     rwa [orbitX_eq_xUnit D h1O hOi] at this
   have hyi : (yUnit τ k i 1 : ModGL τ k) ∈ D.orbitGroup := by
-    have := orbitY_mem_orbitGroup D hO 1
+    have := HardMathSupport.Dickson.Sec6.Up34Chev2.orbitY_mem_orbitGroup' D hO 1
     rwa [orbitY_eq_yUnit D h1O hOi] at this
   have hxa : (xUnit τ k j (a : k) : ModGL τ k) ∈ D.orbitGroup := by
-    have := orbitX_mem_orbitGroup D hP a
+    have := HardMathSupport.Dickson.Sec6.Up34Chev2.orbitX_mem_orbitGroup' D hP a
     rwa [orbitX_eq_xUnit D h1P hPj] at this
   have hya : (yUnit τ k j (-(a : k)) : ModGL τ k) ∈ D.orbitGroup := by
-    have := orbitY_mem_orbitGroup D hP (-a)
+    have := HardMathSupport.Dickson.Sec6.Up34Chev2.orbitY_mem_orbitGroup' D hP (-a)
     rwa [orbitY_eq_yUnit D h1P hPj, Subfield.coe_neg] at this
   have hn' : (weylElt τ k i 1 : ModGL τ k)⁻¹ ∈ D.orbitGroup := inv_mem hn
   obtain ⟨hcx, -⟩ := a2_simple_root_commutatorElement k hij hji (1 : k) (a : k)
@@ -100,7 +86,7 @@ theorem torusElt_mem_orbitGroup_of_single {O : Set (Fin τ.rank → ℤ)} (hO : 
   have hu : D.orbitMap O (HSL u) = torusElt τ k i s := by
     rw [GenFixedRootDatum.orbitMap_eq_prod, h1, show List.range 1 = [0] from rfl,
       List.map_singleton, List.prod_singleton, GenFixedRootDatum.orbitFactor_apply,
-      D.orbitVec_zero, hi, rootSL2_single', map_HSL, map_HSL, simpleRootSL2_HSL]
+      D.orbitVec_zero, hi, KD4T.rootSL2_single_apply', map_HSL, map_HSL, simpleRootSL2_HSL]
     congr 1
     refine Units.ext ?_
     simp [u]
@@ -119,7 +105,7 @@ theorem torusElt_pair_mem_orbitGroup {O : Set (Fin τ.rank → ℤ)} (hO : O ∈
     rw [GenFixedRootDatum.orbitMap_eq_prod, h2, show List.range 2 = [0, 1] from rfl,
       List.map_cons, List.map_cons, List.map_nil, List.prod_cons, List.prod_cons, List.prod_nil,
       mul_one, GenFixedRootDatum.orbitFactor_apply, GenFixedRootDatum.orbitFactor_apply, hi, hi',
-      rootSL2_single', rootSL2_single']
+      KD4T.rootSL2_single_apply', KD4T.rootSL2_single_apply']
     simp only [map_HSL, simpleRootSL2_HSL]
     congr 2
     · refine Units.ext ?_

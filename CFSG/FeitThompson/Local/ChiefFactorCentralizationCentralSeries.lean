@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
-public import CFSG.FeitThompson.Foundations.CommutatorMonotone
 
 public section
 

@@ -5,6 +5,8 @@ public import CFSG.CGT.Stroth77.Extension218Parity
 public import CFSG.CGT.Stroth77.Extension22Four
 public import CFSG.CGT.Stroth77.Extension218Assembly
 public import CFSG.CGT.Stroth77.Extension218Square
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -27,22 +29,6 @@ theorem exists_ne_ne_of_card_eq_four218 {Q : Type*} [Finite Q] (hQ : Nat.card Q 
       · simp [h q hq]
   have h2 := Finset.card_le_two (a := a) (b := b)
   rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hQ] at hle
-  omega
-
-theorem eq_or_of_card_eq_four218 {Q : Type*} [Finite Q] (hQ : Nat.card Q = 4) {q₀ q₁ q₂ q₃ : Q}
-    (h01 : q₀ ≠ q₁) (h02 : q₀ ≠ q₂) (h03 : q₀ ≠ q₃) (h12 : q₁ ≠ q₂) (h13 : q₁ ≠ q₃)
-    (h23 : q₂ ≠ q₃) (q : Q) : q = q₀ ∨ q = q₁ ∨ q = q₂ ∨ q = q₃ := by
-  classical
-  by_contra hq
-  push Not at hq
-  obtain ⟨hq0, hq1, hq2, hq3⟩ := hq
-  have := Fintype.ofFinite Q
-  have h5 : ({q, q₀, q₁, q₂, q₃} : Finset Q).card = 5 := by
-    rw [Finset.card_insert_of_notMem (by simp [hq0, hq1, hq2, hq3]),
-      Finset.card_insert_of_notMem (by simp [h01, h02, h03]),
-      Finset.card_insert_of_notMem (by simp [h12, h13]), Finset.card_pair h23]
-  have hle := Finset.card_le_univ ({q, q₀, q₁, q₂, q₃} : Finset Q)
-  rw [h5, ← Nat.card_eq_fintype_card, hQ] at hle
   omega
 
 section Sigma
@@ -275,7 +261,7 @@ theorem false_of_index_four_t221_of_data {B C S' : Subgroup S} {s : ℕ} {hs : 1
         apply Subtype.ext
         simp
       rw [hy, hσmul, hσB, add_zero]
-    rcases eq_or_of_card_eq_four218 hQ h01 h02 h03 h12 h13 h23 (QuotientGroup.mk y) with
+    rcases eq_or_eq_or_eq_or_eq_of_card_four hQ h01 h02 h03 h12 h13 h23 (QuotientGroup.mk y) with
       h | h | h | h
     · left
       rw [hval 1 h]

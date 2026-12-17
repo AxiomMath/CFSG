@@ -3,7 +3,6 @@ module
 public import CFSG.Certificates.Kernel.BabyMonster.PairSound
 public import Certificates.Kernel.BabyMonster.Chain2
 public import Certificates.Kernel.BabyMonster.MemChain
-public import CFSG.Certificates.Kernel.BabyMonster.Three.All
 public import CFSG.Certificates.Kernel.Common.ClassTwo
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.Heisenberg
@@ -132,7 +131,6 @@ public import CFSG.Certificates.Kernel.BabyMonster.Three.Check96
 public import CFSG.Certificates.Kernel.BabyMonster.Three.Check97
 public import CFSG.Certificates.Kernel.BabyMonster.Three.Check98
 public import CFSG.Certificates.Kernel.BabyMonster.Three.Check99
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 
 public section
@@ -241,23 +239,6 @@ theorem p20 {A B B' C : List Nat} (wA : wfMat A = true) (wB : wfMat B = true)
   simpa using stripMat_mul_eq_of_allStrips2 (Ws := [B, B']) (Ds := []) (by simp [wB, wB'])
     (by simp) wA wC h
 
-theorem p11 {A B C D : List Nat} (wA : wfMat A = true) (wB : wfMat B = true) (wC : wfMat C = true)
-    (wD : wfMat D = true) (h : AllStrips2 [B] [D] A C) : sm A * sm B = sm C * sm D := by
-  simpa using stripMat_mul_eq_of_allStrips2 (Ws := [B]) (Ds := [D]) (by simp [wB]) (by simp [wD])
-    wA wC h
-
-theorem p12 {A B C D D' : List Nat} (wA : wfMat A = true) (wB : wfMat B = true)
-    (wC : wfMat C = true) (wD : wfMat D = true) (wD' : wfMat D' = true)
-    (h : AllStrips2 [B] [D, D'] A C) : sm A * sm B = sm C * sm D * sm D' := by
-  simpa using stripMat_mul_eq_of_allStrips2 (Ws := [B]) (Ds := [D, D']) (by simp [wB])
-    (by simp [wD, wD']) wA wC h
-
-theorem p21 {A B B' C D : List Nat} (wA : wfMat A = true) (wB : wfMat B = true)
-    (wB' : wfMat B' = true) (wC : wfMat C = true) (wD : wfMat D = true)
-    (h : AllStrips2 [B, B'] [D] A C) : sm A * sm B * sm B' = sm C * sm D := by
-  simpa using stripMat_mul_eq_of_allStrips2 (Ws := [B, B']) (Ds := [D]) (by simp [wB, wB'])
-    (by simp [wD]) wA wC h
-
 theorem p1I {A B : List Nat} (wA : wfMat A = true) (wB : wfMat B = true)
     (h : AllStrips2 [B] [] A idStrips) : sm A * sm B = 1 := by
   simpa using stripMat_mul_eq_one (Ws := [B]) (by simp [wB]) wA (MemChain.allStrips_of_nil h)
@@ -295,25 +276,25 @@ theorem y20 : sm t79_sq2 * sm t79_sq4 = sm Y20 :=
 theorem oxt : sm ox_p * sm t79 = 1 := p1I wf_ox_p wf_t79 (by bm_strips2 CFSG.KC.BM.Three.ox_pow 69)
 theorem oht : sm oh_p * sm t58 = 1 := p1I wf_oh_p wf_t58 (by bm_strips2 CFSG.KC.BM.Three.oh_pow 69)
 theorem y20h : sm t58 * sm Y20h = sm Y20 * sm t58 :=
-  p11 wf_t58 wf_Y20h wf_Y20 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.cY20h 69)
+  Fi23Mem.conj1 wf_t58 wf_Y20h wf_Y20 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.cY20h 69)
 theorem q1 : sm Y20 * sm Y20h = sm Q1 :=
   p10 wf_Y20 wf_Y20h wf_Q1 (by bm_strips2 CFSG.KC.BM.Three.cQ1 69)
 theorem q2 : sm t79 * sm Q2 = sm Q1 * sm t79 :=
-  p11 wf_t79 wf_Q2 wf_Q1 wf_t79 (by bm_strips2 CFSG.KC.BM.Three.cQ2 69)
+  Fi23Mem.conj1 wf_t79 wf_Q2 wf_Q1 wf_t79 (by bm_strips2 CFSG.KC.BM.Three.cQ2 69)
 theorem q3 : sm t58 * sm Q3 = sm Q1 * sm t58 :=
-  p11 wf_t58 wf_Q3 wf_Q1 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.cQ3 69)
+  Fi23Mem.conj1 wf_t58 wf_Q3 wf_Q1 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.cQ3 69)
 theorem q4 : sm t79 * sm Q4 = sm Q2 * sm t79 :=
-  p11 wf_t79 wf_Q4 wf_Q2 wf_t79 (by bm_strips2 CFSG.KC.BM.Three.cQ4 69)
+  Fi23Mem.conj1 wf_t79 wf_Q4 wf_Q2 wf_t79 (by bm_strips2 CFSG.KC.BM.Three.cQ4 69)
 theorem q5 : sm t58 * sm Q5 = sm Q2 * sm t58 :=
-  p11 wf_t58 wf_Q5 wf_Q2 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.cQ5 69)
+  Fi23Mem.conj1 wf_t58 wf_Q5 wf_Q2 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.cQ5 69)
 theorem q6 : sm t79 * sm Q6 = sm Q3 * sm t79 :=
-  p11 wf_t79 wf_Q6 wf_Q3 wf_t79 (by bm_strips2 CFSG.KC.BM.Three.cQ6 69)
+  Fi23Mem.conj1 wf_t79 wf_Q6 wf_Q3 wf_t79 (by bm_strips2 CFSG.KC.BM.Three.cQ6 69)
 theorem q7 : sm t58 * sm Q7 = sm Q3 * sm t58 :=
-  p11 wf_t58 wf_Q7 wf_Q3 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.cQ7 69)
+  Fi23Mem.conj1 wf_t58 wf_Q7 wf_Q3 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.cQ7 69)
 theorem q8 : sm t79 * sm Q8 = sm Q4 * sm t79 :=
-  p11 wf_t79 wf_Q8 wf_Q4 wf_t79 (by bm_strips2 CFSG.KC.BM.Three.cQ8 69)
+  Fi23Mem.conj1 wf_t79 wf_Q8 wf_Q4 wf_t79 (by bm_strips2 CFSG.KC.BM.Three.cQ8 69)
 theorem zdef : sm Q2 * sm Q1 * sm Z = sm Q1 * sm Q2 :=
-  p21 wf_Q2 wf_Q1 wf_Z wf_Q1 wf_Q2 (by bm_strips2 CFSG.KC.BM.Three.cZ 69)
+  CertificateChecks.KernelBM.FiveA.eq21 wf_Q2 wf_Q1 wf_Z wf_Q1 wf_Q2 (by bm_strips2 CFSG.KC.BM.Three.cZ 69)
 theorem oq1 : sm Q1 * sm Q1 = sm oq_p := p10 wf_Q1 wf_Q1 wf_oq_p (by bm_strips2 CFSG.KC.BM.Three.coq_p 69)
 theorem oq2 : sm oq_p * sm Q1 = 1 := p1I wf_oq_p wf_Q1 (by bm_strips2 CFSG.KC.BM.Three.oq_pow 69)
 theorem oz1 : sm Z * sm Z = sm oz_p := p10 wf_Z wf_Z wf_oz_p (by bm_strips2 CFSG.KC.BM.Three.coz_p 69)
@@ -327,71 +308,71 @@ theorem e5 : sm Q5 * sm Q5 = sm Q5e2 := p10 wf_Q5 wf_Q5 wf_Q5e2 (by bm_strips2 C
 theorem e6 : sm Q6 * sm Q6 = sm Q6e2 := p10 wf_Q6 wf_Q6 wf_Q6e2 (by bm_strips2 CFSG.KC.BM.Three.cQ6e2 69)
 theorem e7 : sm Q7 * sm Q7 = sm Q7e2 := p10 wf_Q7 wf_Q7 wf_Q7e2 (by bm_strips2 CFSG.KC.BM.Three.cQ7e2 69)
 theorem e8 : sm Q8 * sm Q8 = sm Q8e2 := p10 wf_Q8 wf_Q8 wf_Q8e2 (by bm_strips2 CFSG.KC.BM.Three.cQ8e2 69)
-theorem cz1 : sm Q1 * sm Z = sm Z * sm Q1 := p11 wf_Q1 wf_Z wf_Z wf_Q1 (by bm_strips2 CFSG.KC.BM.Three.cz_Q1 69)
-theorem cz2 : sm Q2 * sm Z = sm Z * sm Q2 := p11 wf_Q2 wf_Z wf_Z wf_Q2 (by bm_strips2 CFSG.KC.BM.Three.cz_Q2 69)
-theorem cz3 : sm Q3 * sm Z = sm Z * sm Q3 := p11 wf_Q3 wf_Z wf_Z wf_Q3 (by bm_strips2 CFSG.KC.BM.Three.cz_Q3 69)
-theorem cz4 : sm Q4 * sm Z = sm Z * sm Q4 := p11 wf_Q4 wf_Z wf_Z wf_Q4 (by bm_strips2 CFSG.KC.BM.Three.cz_Q4 69)
-theorem cz5 : sm Q5 * sm Z = sm Z * sm Q5 := p11 wf_Q5 wf_Z wf_Z wf_Q5 (by bm_strips2 CFSG.KC.BM.Three.cz_Q5 69)
-theorem cz6 : sm Q6 * sm Z = sm Z * sm Q6 := p11 wf_Q6 wf_Z wf_Z wf_Q6 (by bm_strips2 CFSG.KC.BM.Three.cz_Q6 69)
-theorem cz7 : sm Q7 * sm Z = sm Z * sm Q7 := p11 wf_Q7 wf_Z wf_Z wf_Q7 (by bm_strips2 CFSG.KC.BM.Three.cz_Q7 69)
-theorem cz8 : sm Q8 * sm Z = sm Z * sm Q8 := p11 wf_Q8 wf_Z wf_Z wf_Q8 (by bm_strips2 CFSG.KC.BM.Three.cz_Q8 69)
+theorem cz1 : sm Q1 * sm Z = sm Z * sm Q1 := Fi23Mem.conj1 wf_Q1 wf_Z wf_Z wf_Q1 (by bm_strips2 CFSG.KC.BM.Three.cz_Q1 69)
+theorem cz2 : sm Q2 * sm Z = sm Z * sm Q2 := Fi23Mem.conj1 wf_Q2 wf_Z wf_Z wf_Q2 (by bm_strips2 CFSG.KC.BM.Three.cz_Q2 69)
+theorem cz3 : sm Q3 * sm Z = sm Z * sm Q3 := Fi23Mem.conj1 wf_Q3 wf_Z wf_Z wf_Q3 (by bm_strips2 CFSG.KC.BM.Three.cz_Q3 69)
+theorem cz4 : sm Q4 * sm Z = sm Z * sm Q4 := Fi23Mem.conj1 wf_Q4 wf_Z wf_Z wf_Q4 (by bm_strips2 CFSG.KC.BM.Three.cz_Q4 69)
+theorem cz5 : sm Q5 * sm Z = sm Z * sm Q5 := Fi23Mem.conj1 wf_Q5 wf_Z wf_Z wf_Q5 (by bm_strips2 CFSG.KC.BM.Three.cz_Q5 69)
+theorem cz6 : sm Q6 * sm Z = sm Z * sm Q6 := Fi23Mem.conj1 wf_Q6 wf_Z wf_Z wf_Q6 (by bm_strips2 CFSG.KC.BM.Three.cz_Q6 69)
+theorem cz7 : sm Q7 * sm Z = sm Z * sm Q7 := Fi23Mem.conj1 wf_Q7 wf_Z wf_Z wf_Q7 (by bm_strips2 CFSG.KC.BM.Three.cz_Q7 69)
+theorem cz8 : sm Q8 * sm Z = sm Z * sm Q8 := Fi23Mem.conj1 wf_Q8 wf_Z wf_Z wf_Q8 (by bm_strips2 CFSG.KC.BM.Three.cz_Q8 69)
 
 theorem r01 : sm Q1 * sm Q2 = sm Q2 * sm Q1 * sm Z :=
-  p12 wf_Q1 wf_Q2 wf_Q2 wf_Q1 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr0_1 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q1 wf_Q2 wf_Q2 wf_Q1 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr0_1 69)
 theorem r02 : sm Q1 * sm Q3 = sm Q3 * sm Q1 :=
-  p11 wf_Q1 wf_Q3 wf_Q3 wf_Q1 (by bm_strips2 CFSG.KC.BM.Three.pr0_2 69)
+  Fi23Mem.conj1 wf_Q1 wf_Q3 wf_Q3 wf_Q1 (by bm_strips2 CFSG.KC.BM.Three.pr0_2 69)
 theorem r03 : sm Q1 * sm Q4 = sm Q4 * sm Q1 * sm Z :=
-  p12 wf_Q1 wf_Q4 wf_Q4 wf_Q1 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr0_3 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q1 wf_Q4 wf_Q4 wf_Q1 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr0_3 69)
 theorem r04 : sm Q1 * sm Q5 = sm Q5 * sm Q1 * sm Z :=
-  p12 wf_Q1 wf_Q5 wf_Q5 wf_Q1 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr0_4 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q1 wf_Q5 wf_Q5 wf_Q1 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr0_4 69)
 theorem r05 : sm Q1 * sm Q6 = sm Q6 * sm Q1 :=
-  p11 wf_Q1 wf_Q6 wf_Q6 wf_Q1 (by bm_strips2 CFSG.KC.BM.Three.pr0_5 69)
+  Fi23Mem.conj1 wf_Q1 wf_Q6 wf_Q6 wf_Q1 (by bm_strips2 CFSG.KC.BM.Three.pr0_5 69)
 theorem r06 : sm Q1 * sm Q7 = sm Q7 * sm Q1 :=
-  p11 wf_Q1 wf_Q7 wf_Q7 wf_Q1 (by bm_strips2 CFSG.KC.BM.Three.pr0_6 69)
+  Fi23Mem.conj1 wf_Q1 wf_Q7 wf_Q7 wf_Q1 (by bm_strips2 CFSG.KC.BM.Three.pr0_6 69)
 theorem r07 : sm Q1 * sm Q8 = sm Q8 * sm Q1 :=
-  p11 wf_Q1 wf_Q8 wf_Q8 wf_Q1 (by bm_strips2 CFSG.KC.BM.Three.pr0_7 69)
+  Fi23Mem.conj1 wf_Q1 wf_Q8 wf_Q8 wf_Q1 (by bm_strips2 CFSG.KC.BM.Three.pr0_7 69)
 theorem r12 : sm Q2 * sm Q3 = sm Q3 * sm Q2 * sm Zp2 :=
-  p12 wf_Q2 wf_Q3 wf_Q3 wf_Q2 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr1_2 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q2 wf_Q3 wf_Q3 wf_Q2 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr1_2 69)
 theorem r13 : sm Q2 * sm Q4 = sm Q4 * sm Q2 * sm Zp2 :=
-  p12 wf_Q2 wf_Q4 wf_Q4 wf_Q2 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr1_3 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q2 wf_Q4 wf_Q4 wf_Q2 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr1_3 69)
 theorem r14 : sm Q2 * sm Q5 = sm Q5 * sm Q2 * sm Zp2 :=
-  p12 wf_Q2 wf_Q5 wf_Q5 wf_Q2 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr1_4 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q2 wf_Q5 wf_Q5 wf_Q2 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr1_4 69)
 theorem r15 : sm Q2 * sm Q6 = sm Q6 * sm Q2 :=
-  p11 wf_Q2 wf_Q6 wf_Q6 wf_Q2 (by bm_strips2 CFSG.KC.BM.Three.pr1_5 69)
+  Fi23Mem.conj1 wf_Q2 wf_Q6 wf_Q6 wf_Q2 (by bm_strips2 CFSG.KC.BM.Three.pr1_5 69)
 theorem r16 : sm Q2 * sm Q7 = sm Q7 * sm Q2 * sm Zp2 :=
-  p12 wf_Q2 wf_Q7 wf_Q7 wf_Q2 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr1_6 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q2 wf_Q7 wf_Q7 wf_Q2 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr1_6 69)
 theorem r17 : sm Q2 * sm Q8 = sm Q8 * sm Q2 * sm Zp2 :=
-  p12 wf_Q2 wf_Q8 wf_Q8 wf_Q2 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr1_7 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q2 wf_Q8 wf_Q8 wf_Q2 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr1_7 69)
 theorem r23 : sm Q3 * sm Q4 = sm Q4 * sm Q3 * sm Zp2 :=
-  p12 wf_Q3 wf_Q4 wf_Q4 wf_Q3 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr2_3 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q3 wf_Q4 wf_Q4 wf_Q3 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr2_3 69)
 theorem r24 : sm Q3 * sm Q5 = sm Q5 * sm Q3 * sm Zp2 :=
-  p12 wf_Q3 wf_Q5 wf_Q5 wf_Q3 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr2_4 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q3 wf_Q5 wf_Q5 wf_Q3 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr2_4 69)
 theorem r25 : sm Q3 * sm Q6 = sm Q6 * sm Q3 * sm Zp2 :=
-  p12 wf_Q3 wf_Q6 wf_Q6 wf_Q3 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr2_5 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q3 wf_Q6 wf_Q6 wf_Q3 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr2_5 69)
 theorem r26 : sm Q3 * sm Q7 = sm Q7 * sm Q3 :=
-  p11 wf_Q3 wf_Q7 wf_Q7 wf_Q3 (by bm_strips2 CFSG.KC.BM.Three.pr2_6 69)
+  Fi23Mem.conj1 wf_Q3 wf_Q7 wf_Q7 wf_Q3 (by bm_strips2 CFSG.KC.BM.Three.pr2_6 69)
 theorem r27 : sm Q3 * sm Q8 = sm Q8 * sm Q3 * sm Z :=
-  p12 wf_Q3 wf_Q8 wf_Q8 wf_Q3 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr2_7 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q3 wf_Q8 wf_Q8 wf_Q3 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr2_7 69)
 theorem r34 : sm Q4 * sm Q5 = sm Q5 * sm Q4 * sm Zp2 :=
-  p12 wf_Q4 wf_Q5 wf_Q5 wf_Q4 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr3_4 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q4 wf_Q5 wf_Q5 wf_Q4 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr3_4 69)
 theorem r35 : sm Q4 * sm Q6 = sm Q6 * sm Q4 * sm Z :=
-  p12 wf_Q4 wf_Q6 wf_Q6 wf_Q4 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr3_5 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q4 wf_Q6 wf_Q6 wf_Q4 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr3_5 69)
 theorem r36 : sm Q4 * sm Q7 = sm Q7 * sm Q4 :=
-  p11 wf_Q4 wf_Q7 wf_Q7 wf_Q4 (by bm_strips2 CFSG.KC.BM.Three.pr3_6 69)
+  Fi23Mem.conj1 wf_Q4 wf_Q7 wf_Q7 wf_Q4 (by bm_strips2 CFSG.KC.BM.Three.pr3_6 69)
 theorem r37 : sm Q4 * sm Q8 = sm Q8 * sm Q4 * sm Z :=
-  p12 wf_Q4 wf_Q8 wf_Q8 wf_Q4 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr3_7 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q4 wf_Q8 wf_Q8 wf_Q4 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr3_7 69)
 theorem r45 : sm Q5 * sm Q6 = sm Q6 * sm Q5 * sm Z :=
-  p12 wf_Q5 wf_Q6 wf_Q6 wf_Q5 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr4_5 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q5 wf_Q6 wf_Q6 wf_Q5 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr4_5 69)
 theorem r46 : sm Q5 * sm Q7 = sm Q7 * sm Q5 * sm Z :=
-  p12 wf_Q5 wf_Q7 wf_Q7 wf_Q5 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr4_6 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q5 wf_Q7 wf_Q7 wf_Q5 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr4_6 69)
 theorem r47 : sm Q5 * sm Q8 = sm Q8 * sm Q5 * sm Z :=
-  p12 wf_Q5 wf_Q8 wf_Q8 wf_Q5 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr4_7 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q5 wf_Q8 wf_Q8 wf_Q5 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr4_7 69)
 theorem r56 : sm Q6 * sm Q7 = sm Q7 * sm Q6 * sm Zp2 :=
-  p12 wf_Q6 wf_Q7 wf_Q7 wf_Q6 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr5_6 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q6 wf_Q7 wf_Q7 wf_Q6 wf_Zp2 (by bm_strips2 CFSG.KC.BM.Three.pr5_6 69)
 theorem r57 : sm Q6 * sm Q8 = sm Q8 * sm Q6 * sm Z :=
-  p12 wf_Q6 wf_Q8 wf_Q8 wf_Q6 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr5_7 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q6 wf_Q8 wf_Q8 wf_Q6 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr5_7 69)
 theorem r67 : sm Q7 * sm Q8 = sm Q8 * sm Q7 * sm Z :=
-  p12 wf_Q7 wf_Q8 wf_Q8 wf_Q7 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr6_7 69)
+  CertificateChecks.KernelBM.FiveA.eq12 wf_Q7 wf_Q8 wf_Q8 wf_Q7 wf_Z (by bm_strips2 CFSG.KC.BM.Three.pr6_7 69)
 
 theorem tx4_0 : sm Q2 * sm Q4 * sm Q5 = sm Tx4_0 :=
   p20 wf_Q2 wf_Q4 wf_Q5 wf_Tx4_0 (by bm_strips2 CFSG.KC.BM.Three.cTx4_0 69)
@@ -418,15 +399,15 @@ theorem tx7_2 : sm Tx7_1 * sm Q7 * sm Q8 = sm Tx7_2 :=
 theorem tx7 : sm Tx7_2 * sm Z = sm Tx7 :=
   p10 wf_Tx7_2 wf_Z wf_Tx7 (by bm_strips2 CFSG.KC.BM.Three.cTx7 69)
 theorem ax4 : sm t79 * sm Tx4 = sm Q5 * sm t79 :=
-  p11 wf_t79 wf_Tx4 wf_Q5 wf_t79 (by bm_strips2 CFSG.KC.BM.Three.actx4 69)
+  Fi23Mem.conj1 wf_t79 wf_Tx4 wf_Q5 wf_t79 (by bm_strips2 CFSG.KC.BM.Three.actx4 69)
 theorem ax5 : sm t79 * sm Tx5 = sm Q6 * sm t79 :=
-  p11 wf_t79 wf_Tx5 wf_Q6 wf_t79 (by bm_strips2 CFSG.KC.BM.Three.actx5 69)
+  Fi23Mem.conj1 wf_t79 wf_Tx5 wf_Q6 wf_t79 (by bm_strips2 CFSG.KC.BM.Three.actx5 69)
 theorem ax6 : sm t79 * sm Tx6 = sm Q7 * sm t79 :=
-  p11 wf_t79 wf_Tx6 wf_Q7 wf_t79 (by bm_strips2 CFSG.KC.BM.Three.actx6 69)
+  Fi23Mem.conj1 wf_t79 wf_Tx6 wf_Q7 wf_t79 (by bm_strips2 CFSG.KC.BM.Three.actx6 69)
 theorem ax7 : sm t79 * sm Tx7 = sm Q8 * sm t79 :=
-  p11 wf_t79 wf_Tx7 wf_Q8 wf_t79 (by bm_strips2 CFSG.KC.BM.Three.actx7 69)
+  Fi23Mem.conj1 wf_t79 wf_Tx7 wf_Q8 wf_t79 (by bm_strips2 CFSG.KC.BM.Three.actx7 69)
 theorem axz : sm t79 * sm Zp2 = sm Z * sm t79 :=
-  p11 wf_t79 wf_Zp2 wf_Z wf_t79 (by bm_strips2 CFSG.KC.BM.Three.zx 69)
+  Fi23Mem.conj1 wf_t79 wf_Zp2 wf_Z wf_t79 (by bm_strips2 CFSG.KC.BM.Three.zx 69)
 theorem th3_0 : sm Q1e2 * sm Q2 * sm Q3e2 = sm Th3_0 :=
   p20 wf_Q1e2 wf_Q2 wf_Q3e2 wf_Th3_0 (by bm_strips2 CFSG.KC.BM.Three.cTh3_0 69)
 theorem th3_1 : sm Th3_0 * sm Q4 * sm Q6e2 = sm Th3_1 :=
@@ -456,20 +437,25 @@ theorem th7_0 : sm Q1 * sm Q2e2 * sm Q4 = sm Th7_0 :=
 theorem th7 : sm Th7_0 * sm Q5e2 * sm Q6e2 = sm Th7 :=
   p20 wf_Th7_0 wf_Q5e2 wf_Q6e2 wf_Th7 (by bm_strips2 CFSG.KC.BM.Three.cTh7 69)
 theorem ah3 : sm t58 * sm Th3 = sm Q4 * sm t58 :=
-  p11 wf_t58 wf_Th3 wf_Q4 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.acth3 69)
+  Fi23Mem.conj1 wf_t58 wf_Th3 wf_Q4 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.acth3 69)
 theorem ah4 : sm t58 * sm Th4 = sm Q5 * sm t58 :=
-  p11 wf_t58 wf_Th4 wf_Q5 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.acth4 69)
+  Fi23Mem.conj1 wf_t58 wf_Th4 wf_Q5 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.acth4 69)
 theorem ah5 : sm t58 * sm Th5 = sm Q6 * sm t58 :=
-  p11 wf_t58 wf_Th5 wf_Q6 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.acth5 69)
+  Fi23Mem.conj1 wf_t58 wf_Th5 wf_Q6 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.acth5 69)
 theorem ah6 : sm t58 * sm Th6 = sm Q7 * sm t58 :=
-  p11 wf_t58 wf_Th6 wf_Q7 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.acth6 69)
+  Fi23Mem.conj1 wf_t58 wf_Th6 wf_Q7 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.acth6 69)
 theorem ah7 : sm t58 * sm Th7 = sm Q8 * sm t58 :=
-  p11 wf_t58 wf_Th7 wf_Q8 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.acth7 69)
+  Fi23Mem.conj1 wf_t58 wf_Th7 wf_Q8 wf_t58 (by bm_strips2 CFSG.KC.BM.Three.acth7 69)
 theorem ahz : sm t58 * sm Zp2 = sm Z * sm t58 :=
-  p11 wf_t58 wf_Zp2 wf_Z wf_t58 (by bm_strips2 CFSG.KC.BM.Three.zh 69)
+  Fi23Mem.conj1 wf_t58 wf_Zp2 wf_Z wf_t58 (by bm_strips2 CFSG.KC.BM.Three.zh 69)
 
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 1000000 in
 theorem z_ne_one : sm Z ≠ 1 := by
-  have := orbOK_sound (V := Voz) (m := 3) (m₁ := 2) rfl (by norm_num) wf_Z oz_orb 1
+  have hoz : orbOK Voz Z 3 2 = true := by
+    unfold orbOK
+    exact oz_orb
+  have := orbOK_sound (V := Voz) (A := Z) (m := 3) (m₁ := 2) rfl (by norm_num) wf_Z hoz 1
     (by norm_num) (by norm_num)
   simpa using this
 

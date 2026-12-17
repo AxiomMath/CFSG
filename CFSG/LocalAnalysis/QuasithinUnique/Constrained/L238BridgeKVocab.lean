@@ -38,9 +38,6 @@ theorem alt_exists_noncomm {m : ℕ} (hm : 5 ≤ m) :
   rw [hc] at hxc
   exact hx (Subgroup.mem_bot.1 hxc)
 
-theorem alt_isSimple {m : ℕ} (hm : 5 ≤ m) : IsSimpleGroup (alternatingGroup (Fin m)) :=
-  alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hm)
-
 structure KClosed (KP : ∀ (Y : Type) [Group Y], Prop) : Prop where
   inj : ∀ {A B : Type} [Group A] [Group B] (f : A →* B), Function.Injective f → KP B → KP A
   quot : ∀ {Y : Type} [Group Y] (N : Subgroup Y) [N.Normal], KP Y → KP (Y ⧸ N)

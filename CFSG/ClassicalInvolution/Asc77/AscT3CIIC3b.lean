@@ -6,6 +6,10 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3CLateSwap
 public import CFSG.ClassicalInvolution.AschTight.Hall196XG
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIC5Eng
 public import CFSG.ClassicalInvolution.Asc77.AscT3CIIExact
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.ClassicalInvolution.AschTight.E2StarTargets
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -19,18 +23,6 @@ open scoped MatrixGroups commutatorElement
 section Generic
 
 variable {G : Type} [Group G]
-
-theorem conj_centralizer_of_mem_normalizer {M : Subgroup G} {x e : G}
-    (hx : x ∈ Subgroup.normalizer (M : Set G)) (he : ∀ m ∈ M, m * e = e * m) :
-    ∀ m ∈ M, m * (x * e * x⁻¹) = (x * e * x⁻¹) * m := by
-  intro m hm
-  have hm' : x⁻¹ * m * x ∈ M := by
-    have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (M : Set G)).inv_mem hx) m).mp hm
-    simpa using this
-  have h := he _ hm'
-  calc m * (x * e * x⁻¹) = x * ((x⁻¹ * m * x) * e) * x⁻¹ := by group
-    _ = x * (e * (x⁻¹ * m * x)) * x⁻¹ := by rw [h]
-    _ = (x * e * x⁻¹) * m := by group
 
 end Generic
 
@@ -84,14 +76,14 @@ theorem centE_le (c7 : Concl20_7 S K K' z) :
   have hXC := d.sec20X_le_C
   have hXN := d.sec20X_le_normalizers
   have hMN : ∀ x ∈ X, x ∈ Subgroup.normalizer ((K ⊔ K' : Subgroup G) : Set G) := fun x hx =>
-    late_mem_normalizer_sup (hXN hx).1 (hXN hx).2
+    mem_normalizer_sup_of_mem (hXN hx).1 (hXN hx).2
   have hXE : X ≤ Subgroup.normalizer (E : Set G) := by
     intro x hx
-    refine mem_normalizer_of_conjSub_le ?_
+    refine Thompson.mem_normalizer_of_conjSub_le ?_
     rintro _ ⟨y, hy, rfl⟩
     refine ⟨X.mul_mem (X.mul_mem hx hy.1) (X.inv_mem hx), ?_⟩
     exact Subgroup.mem_centralizer_iff.mpr
-      (conj_centralizer_of_mem_normalizer (hMN x hx) (Subgroup.mem_centralizer_iff.mp hy.2))
+      (conj_comm_of_mem_normalizer (hMN x hx) (Subgroup.mem_centralizer_iff.mp hy.2))
   have hzE : z ∈ E := by
     refine ⟨le_sec20X_left d.viol.hzK.mem, Subgroup.mem_centralizer_iff.mpr fun m hm => ?_⟩
     exact Subgroup.mem_centralizer_singleton_iff.mp (d.sup_le_centralizer_z hm)
@@ -103,7 +95,7 @@ theorem centE_le (c7 : Concl20_7 S K K' z) :
     have hcS : c * x * c⁻¹ ∈ (S : Subgroup G) := hcU hcx
     have hMc : c ∈ Subgroup.normalizer ((K ⊔ K' : Subgroup G) : Set G) :=
       d.late_cent_le_normalizer_sup hc
-    have hcomm := conj_centralizer_of_mem_normalizer hMc hxC
+    have hcomm := conj_comm_of_mem_normalizer hMc hxC
     have hSN : (S : Subgroup G) ≤ Subgroup.normalizer ((K ⊔ K' : Subgroup G) : Set G) :=
       d.hSz.trans d.late_cent_le_normalizer_sup
     have hA : c * x * c⁻¹ ∈ centralizerModOdd (S : Subgroup G) (K ⊔ K') := by
@@ -162,7 +154,7 @@ theorem concl20_3_of_res_pt (hH : Hex20 (CoreAssembly.conjClass K) K J W)
   · have h1 : conjSub c U ≤ V ⊔ K :=
       h.trans ((d.W_le_V_sup_K hH).trans (sup_le_sup_left inf_le_right V))
     have h2 := conjSub_mono (n := c⁻¹) h1
-    rw [conjSub_inv_conjSub, conjSub_sup'] at h2
+    rw [conjSub_inv_conjSub, Sec7.conjSub_sup_eq] at h2
     exact h2.trans (sup_le (hres c⁻¹ hc') ((hKconj c⁻¹ hc').trans hMN))
   · have h2 := conjSub_mono (n := c⁻¹) h
     rw [conjSub_inv_conjSub] at h2
@@ -249,7 +241,7 @@ theorem concl20_3_of_exact (hH : Hex20 (CoreAssembly.conjClass K) K J W)
     have h2 := conjSub_mono (n := c * u⁻¹) h1
     rw [hcu]
     refine h2.trans ?_
-    rw [conjSub_sup', mem_normalizer_iff_conjSub_eq.mp hc₁N]
+    rw [Sec7.conjSub_sup_eq, mem_normalizer_iff_conjSub_eq.mp hc₁N]
     exact sup_le (step _ hc₁ hc₁N) (le_trans le_sup_left hMN)
 
 end Std20

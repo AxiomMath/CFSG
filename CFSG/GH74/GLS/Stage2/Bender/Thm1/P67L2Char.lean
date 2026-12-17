@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67CoreTools
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL2Char
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL2Cent
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoUnipotentCentralizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -93,7 +94,7 @@ theorem exists_std_centralizer (hF : L2Field F) (e : K ≃* L2 F) {r : ℕ} (hr 
     ∃ (n : ℕ) (ψ : K ≃* PSL(2, F)), Nat.card F = r ^ n ∧
       ∀ g : K, g * u = u * g ↔ ψ g ∈ unipotent F := by
   classical
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd hF.1
+  have hF2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hF.1
   have h2 : (2 : F) ≠ 0 := Ring.two_ne_zero hF2
   have hY : IsPGroup r ↥(Subgroup.zpowers u) :=
     (IsElementaryAbelian.zpowers_of_pow_eq_one hur).isPGroup r _
@@ -138,7 +139,7 @@ theorem cf67_L2_char (hF : L2Field F) (e : K ≃* L2 F) {r : ℕ} {V Z : Subgrou
     apply conj_injective_of_L2 e
     rw [map_pow, hu, hvr, map_one]
   obtain ⟨n, ψ, hn, hψ⟩ := exists_std_centralizer hF e hrp hr hu1 hur
-  have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd hF.1
+  have hF2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hF.1
   have h2' : (2 : F) ≠ 0 := Ring.two_ne_zero hF2
   have : Fintype F := Fintype.ofFinite F
   have hcardU : Nat.card (unipotent F) = r ^ n := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three.OmegaSevenGeoDefs
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.Representation
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -11,28 +13,6 @@ public section
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.Three
 
 open CFSG.LieType.Universal.Spin CFSG.ClassicalGroups.Orthogonal CFSG.Open QuadraticMap
-
-private theorem omSevenGI_two_ne_zero {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 3) :
-    (2 : K) ≠ 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 3 := by rwa [Nat.card_eq_fintype_card] at hK
-  let e : ZMod 3 ≃+* K := ZMod.ringEquivOfPrime (R := K) (p := 3) (by norm_num) hcard
-  intro h2
-  have h2' : e (2 : ZMod 3) = e 0 := by
-    rw [map_zero, map_ofNat]
-    exact h2
-  have h : (2 : ZMod 3) = 0 := e.injective h2'
-  exact absurd h (by decide)
-
-private theorem omSevenGI_three_eq_zero {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 3) :
-    (3 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 3 := by rwa [Nat.card_eq_fintype_card] at hK
-  let e : ZMod 3 ≃+* K := ZMod.ringEquivOfPrime (R := K) (p := 3) (by norm_num) hcard
-  have h3 : (3 : ZMod 3) = 0 := by decide
-  calc (3 : K) = e (3 : ZMod 3) := (map_ofNat e 3).symm
-    _ = e 0 := by rw [h3]
-    _ = 0 := map_zero e
 
 private theorem omSevenGI_sq_eq_one {K : Type*} [Field K] [Finite K] (hK : Nat.card K = 3)
     {a : K} (ha : a ≠ 0) : a ^ 2 = 1 := by
@@ -112,7 +92,7 @@ private theorem omSevenGI_exists_orthogonal_basis {K M : Type*} [Field K] [Finit
     {q : QuadraticForm K M} (hq : q.Nondegenerate) :
     ∃ b : Module.Basis (Fin (Module.finrank K M)) K M,
       (∀ i j, i ≠ j → q.IsOrtho (b i) (b j)) ∧ ∀ i, q (b i) ≠ 0 := by
-  have h2 : (2 : K) ≠ 0 := omSevenGI_two_ne_zero hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq_three hK
   let : Invertible (2 : K) := invertibleOfNonzero h2
   exact hq.exists_orthogonal_basis
 
@@ -206,7 +186,7 @@ private theorem omSevenGI_exists_hypPair {K M : Type*} [Field K] [Finite K]
     (q : QuadraticForm K M) (hq : q.Nondegenerate) (hrank : 3 ≤ Module.finrank K M) :
     ∃ e f : M, q e = 0 ∧ q f = 0 ∧ polar q e f = 1 := by
   obtain ⟨u, hu0, huq⟩ := omSevenGI_exists_singular hK q hq hrank
-  have h2 : (2 : K) ≠ 0 := omSevenGI_two_ne_zero hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq_three hK
   let : Invertible (2 : K) := invertibleOfNonzero h2
   have hiso : ¬ q.Anisotropic := not_anisotropic_iff_exists q |>.mpr ⟨u, hu0, huq⟩
   obtain ⟨x, y, hx, hxq, hyq, hxy⟩ :=
@@ -420,7 +400,7 @@ private theorem omSevenGI_polarNondegOn_orthogonal_line {K : Type*} [Field K]
   apply eq_zero_of_polar_eq_zero (nondegenerate_polarBilin_quadOdd (K := K) (n := 3) h2)
   intro z
   have hBvv : polarBilin (quadOdd 3 K) v v ≠ 0 := by
-    rw [polarBilin_apply_apply, polar_self_eq_two_mul]
+    rw [polarBilin_apply_apply, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     exact mul_ne_zero h2 hQv
   have hcompl := LinearMap.BilinForm.isCompl_span_singleton_orthogonal
     (B := polarBilin (quadOdd 3 K)) hBvv
@@ -460,7 +440,7 @@ private theorem omSevenGI_eichler_pair_apply {K : Type*} [Field K]
     eichler q f ((2 * q v) • v) (eichler q e v v) = q v • e + f := by
   have hve : polar q v e = 0 := by rw [polar_comm]; exact hev
   have hvf : polar q v f = 0 := by rw [polar_comm]; exact hfv
-  have hvv : polar q v v = 2 * q v := polar_self_eq_two_mul q v
+  have hvv : polar q v v = 2 * q v := HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq q v
   have hf2 : polar q f ((2 * q v) • v) = 0 := by
     rw [polar_smul_right_eq, hfv, mul_zero]
   rw [eichler_apply hQe hev]
@@ -544,8 +524,8 @@ private theorem omSevenGI_line_case {K : Type} [Field K] [Finite K] (hK : Nat.ca
       ∃ u w : OmegaSevenIdx → K, quadOdd 3 K u = 0 ∧ u ≠ 0 ∧ polar (quadOdd 3 K) u w = 0 ∧
         quadOdd 3 K w ≠ 0 ∧ ((A u = -u ∧ A w = w) ∨ (A u = u ∧ A w = -w)) ∧
         (g * A * g⁻¹) u = A u ∧ (g * A * g⁻¹) w = -(A w)) := by
-  have h2 : (2 : K) ≠ 0 := omSevenGI_two_ne_zero hK
-  have h3 : (3 : K) = 0 := omSevenGI_three_eq_zero hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq_three hK
+  have h3 : (3 : K) = 0 := three_eq_zero_of_card_eq_three hK
   let : Invertible (2 : K) := invertibleOfNonzero h2
   have hε2 : ε * ε = 1 := by rcases hε with rfl | rfl <;> norm_num
   have hε2neg : -ε * ε = -1 := by rw [neg_mul, hε2]
@@ -648,9 +628,9 @@ private theorem omSevenGI_line_case {K : Type} [Field K] [Finite K] (hK : Nat.ca
       have hxv : polar (quadOdd 3 K) x v = 0 := hxorth v hvP
       have hxgv : polar (quadOdd 3 K) x (g v) = 0 := hxorth (g v) hgvP
       rw [← hab] at hxv hxgv
-      have hvv : polar (quadOdd 3 K) v v = 2 * quadOdd 3 K v := polar_self_eq_two_mul _ _
+      have hvv : polar (quadOdd 3 K) v v = 2 * quadOdd 3 K v := HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq _ _
       have hgvgv : polar (quadOdd 3 K) (g v) (g v) = 2 * quadOdd 3 K (g v) :=
-        polar_self_eq_two_mul _ _
+        HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq _ _
       have hgvv : polar (quadOdd 3 K) (g v) v = 0 := by rw [polar_comm]; exact hgv_perp
       rw [polar_add_left, polar_smul_left, polar_smul_left, hvv, hgvv, smul_zero,
         add_zero] at hxv
@@ -673,7 +653,7 @@ private theorem omSevenGI_line_case {K : Type} [Field K] [Finite K] (hK : Nat.ca
     have hvgv : v ≠ g v := by
       intro h
       have hp : polar (quadOdd 3 K) v (g v) = 2 * quadOdd 3 K v := by
-        rw [← h, polar_self_eq_two_mul]
+        rw [← h, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
       rw [hgv_perp] at hp
       exact (mul_ne_zero h2 hQv) hp.symm
     have hPfin : Module.finrank K P ≤ 2 := by
@@ -816,7 +796,7 @@ private theorem omSevenGI_perp_of_span_plus {K : Type} [Field K]
       have hpk : p ∈ K ∙ v := by rwa [← hspan]
       obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hpk
       have hcv : c * (2 * quadOdd 3 K v) = 0 := by
-        rw [polar_smul_left, polar_self_eq_two_mul] at hpv
+        rw [polar_smul_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at hpv
         simpa [mul_assoc] using hpv
       have hc : c = 0 := (mul_eq_zero.mp hcv).resolve_right (mul_ne_zero h2 hQv)
       rw [hc, zero_smul, zero_add] at hsum
@@ -851,7 +831,7 @@ private theorem omSevenGI_perp_of_span_minus {K : Type} [Field K]
       have hyk : y ∈ K ∙ v := by rwa [← hspan]
       obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hyk
       have hcv : c * (2 * quadOdd 3 K v) = 0 := by
-        rw [polar_smul_left, polar_self_eq_two_mul] at hyv
+        rw [polar_smul_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at hyv
         simpa [mul_assoc] using hyv
       have hc : c = 0 := (mul_eq_zero.mp hcv).resolve_right (mul_ne_zero h2 hQv)
       rw [hc, zero_smul, add_zero] at hsum
@@ -876,7 +856,7 @@ theorem involution_geometry {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3
       ∃ u w : OmegaSevenIdx → K, quadOdd 3 K u = 0 ∧ u ≠ 0 ∧ polar (quadOdd 3 K) u w = 0 ∧
         quadOdd 3 K w ≠ 0 ∧ ((A u = -u ∧ A w = w) ∨ (A u = u ∧ A w = -w)) ∧
         (g * A * g⁻¹) u = A u ∧ (g * A * g⁻¹) w = -(A w)) := by
-  have h2 : (2 : K) ≠ 0 := omSevenGI_two_ne_zero hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_eq_three hK
   by_cases hp1 : Module.finrank K (omSevenGI_plus A) = 1
   ·
     obtain ⟨v, hv, hv0⟩ :=

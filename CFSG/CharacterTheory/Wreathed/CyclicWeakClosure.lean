@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.OddCoreQuotient
 public import CFSG.Adapters.Involutions
 public import CFSG.GroupTheory.NormalizerSylow
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalizerComplement
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public noncomputable section
 
@@ -12,12 +13,6 @@ namespace CFSG.Wreathed
 open scoped Pointwise
 
 universe u v
-
-theorem weakClosure_oddCore_eq_pPrimeCore (G : Type u) [Group G] :
-    CFSG.oddCore G = CFSG.pPrimeCore 2 G := by
-  apply le_antisymm
-  · exact sSup_le fun N hN => le_sSup ⟨hN.1, Nat.coprime_two_left.mpr hN.2⟩
-  · exact sSup_le fun N hN => le_sSup ⟨hN.1, Nat.coprime_two_left.mp hN.2⟩
 
 theorem oddCore_quotient_eq_bot_of_central_two
     {G : Type u} [Group G] [Finite G] (A : Subgroup G)
@@ -28,7 +23,7 @@ theorem oddCore_quotient_eq_bot_of_central_two
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let : A.Normal := Subgroup.normal_of_le_center hA
   change CFSG.oddCore (G ⧸ A) = ⊥
-  rw [weakClosure_oddCore_eq_pPrimeCore] at hcore ⊢
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at hcore ⊢
   exact CFSG.Semidihedral.OddCoreQuotient.pPrimeCore_quotient_eq_bot_of_central
     2 A hA hAtwo hcore
 
@@ -96,35 +91,6 @@ theorem weakClosure_map_quotient
   have heq := congrArg q (hwc b hb (h * r) hmem)
   have hqr : q r = 1 := (QuotientGroup.eq_one_iff r).mpr hr
   simpa only [map_mul, map_inv, hqr, mul_one] using heq
-
-theorem weakClosure_oddCore_card (G : Type u) [Group G] [Finite G] :
-    Odd (Nat.card (CFSG.oddCore G)) := by
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [weakClosure_oddCore_eq_pPrimeCore]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
-
-theorem weakClosure_oddCore_quotient_eq_bot (G : Type u) [Group G] [Finite G] :
-    CFSG.oddCore (G ⧸ CFSG.oddCore G) = ⊥ := by
-  let R := CFSG.oddCore G
-  let q := QuotientGroup.mk' R
-  let B := CFSG.oddCore (G ⧸ R)
-  let D := B.comap q
-  have hcard : Nat.card R * Nat.card B = Nat.card D := by
-    have h := (R.subgroupOf D).card_mul_index
-    simpa only [R, D, B, q,
-      CFSG.Semidihedral.OddCoreQuotient.quotient_preimage_kernel_card,
-      CFSG.Semidihedral.OddCoreQuotient.quotient_preimage_kernel_index] using h
-  have hodd : Odd (Nat.card D) := by
-    rw [← hcard]
-    exact (weakClosure_oddCore_card G).mul (weakClosure_oddCore_card (G ⧸ R))
-  have hDR : D ≤ R := le_sSup ⟨inferInstance, hodd⟩
-  have hmap : D.map q = B := Subgroup.map_comap_eq_self_of_surjective
-    (QuotientGroup.mk'_surjective R) B
-  change B = ⊥
-  apply le_antisymm _ bot_le
-  rw [← hmap]
-  rintro x ⟨y, hy, rfl⟩
-  exact Subgroup.mem_bot.mpr ((QuotientGroup.eq_one_iff y).mpr (hDR hy))
 
 theorem normal_cyclic_two_subgroup_central_of_sylow
     {G : Type u} [Group G] [Finite G] (S : Sylow 2 G)
@@ -306,7 +272,7 @@ theorem cyclic_weakClosure_central_of_oddCore_eq_bot_universe
       Sylow.coe_mapSurjective (f := e.toMonoidHom) e.surjective S]
     exact weakClosure_map_centralizes e.toMonoidHom A (S : Subgroup G) hAC
   have hHcore : CFSG.oddCore H = ⊥ := by
-    rw [weakClosure_oddCore_eq_pPrimeCore] at hcore ⊢
+    rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at hcore ⊢
     rw [← CFSG.pPrimeCore_map_iso 2 e, hcore, Subgroup.map_bot]
   have hcentral := cyclic_weakClosure_central_of_oddCore_eq_bot T D hDT hDC
     (weakClosure_transport_equiv e S A hwc) hHcore
@@ -345,7 +311,7 @@ theorem cyclic_weakClosure_image_central_mod_oddCore
       Sylow.coe_mapSurjective (QuotientGroup.mk'_surjective R) S]
     exact weakClosure_map_centralizes q A (S : Subgroup G) hAC
   exact cyclic_weakClosure_central_of_oddCore_eq_bot_universe T D hDT hDC
-    (weakClosure_map_quotient S R A hAS hwc) (weakClosure_oddCore_quotient_eq_bot G)
+    (weakClosure_map_quotient S R A hAS hwc) (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot G)
 
 theorem weakClosure_normal_centralizer_factorization
     {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]

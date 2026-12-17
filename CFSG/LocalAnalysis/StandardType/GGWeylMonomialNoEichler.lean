@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2EichlerDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoBCZ1
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,8 +12,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly Module QTwoLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma ggMonoE_zmod3_sq : ∀ a : ZMod 3, a ≠ 0 → a * a = 1 := by decide
 
 private lemma ggMonoE_zmod3_cube : ∀ a : ZMod 3, a * a * a = 1 → a = 1 := by decide
 
@@ -159,14 +159,14 @@ private lemma ggMonoE_dot_self_smul_single {n : ℕ} (k : Fin n) (a : ZMod 3) (h
     (a • Pi.single k 1 : GGBCV n) ⬝ᵥ (a • Pi.single k 1) = 1 := by
   rw [smul_dotProduct, dotProduct_smul, dotProduct_single_one, Pi.single_eq_same]
   simp only [smul_eq_mul, mul_one]
-  exact ggMonoE_zmod3_sq a ha
+  exact zmod3_sq_eq_one a ha
 
 private lemma ggMonoE_dot_self_pair {n : ℕ} (i j : Fin n) (hij : i ≠ j) (a b : ZMod 3)
     (ha : a ≠ 0) (hb : b ≠ 0) :
     (a • Pi.single i 1 + b • Pi.single j 1 : GGBCV n) ⬝ᵥ
       (a • Pi.single i 1 + b • Pi.single j 1) = 2 := by
   simp [dotProduct_add, dotProduct_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul, hij,
-    Ne.symm hij, ggMonoE_zmod3_sq a ha, ggMonoE_zmod3_sq b hb]
+    Ne.symm hij, zmod3_sq_eq_one a ha, zmod3_sq_eq_one b hb]
   decide
 
 private lemma ggMonoE_dot_pair {n : ℕ} (i j m : Fin n) (hij : i ≠ j) (a b : ZMod 3) :
@@ -202,7 +202,7 @@ private lemma ggMonoE_monomial_refl_weight_one {n : ℕ} {c : GGBCV n} (hc : c �
     by_cases hik : i = k
     · rw [ite_eq_left hik, hc_eq, smul_smul]
       simp only [Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one]
-      rw [ggMonoE_zmod3_sq (c k) hk, one_smul, hik]
+      rw [zmod3_sq_eq_one (c k) hk, one_smul, hik]
       rw [ite_eq_left rfl, ← ggMonoE_zmod3_one_add_one, add_smul, one_smul]
     · rw [ite_eq_right hik, zero_smul, add_zero, ite_eq_right hik, one_smul]
 
@@ -214,7 +214,7 @@ private lemma ggMonoE_refl_single_left {n : ℕ} {c : GGBCV n} (hc : c ⬝ᵥ c 
     rw [hc_eq]; exact ggMonoE_dot_self_pair i j hij (c i) (c j) hi hj
   rw [ggQ2x_ggBCRefl_apply, hcc, dotProduct_single_one, ggMonoE_zmod3_mul_two, hc_eq]
   simp [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hij, Ne.symm hij]
-  have hX : c i * c i = 1 := ggMonoE_zmod3_sq (c i) hi
+  have hX : c i * c i = 1 := zmod3_sq_eq_one (c i) hi
   rw [smul_smul, smul_smul, hX]
   simp
 
@@ -226,7 +226,7 @@ private lemma ggMonoE_refl_single_right {n : ℕ} {c : GGBCV n} (hc : c ⬝ᵥ c
     rw [hc_eq]; exact ggMonoE_dot_self_pair i j hij (c i) (c j) hi hj
   rw [ggQ2x_ggBCRefl_apply, hcc, dotProduct_single_one, ggMonoE_zmod3_mul_two, hc_eq]
   simp [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hij, Ne.symm hij]
-  have hX : c j * c j = 1 := ggMonoE_zmod3_sq (c j) hj
+  have hX : c j * c j = 1 := zmod3_sq_eq_one (c j) hj
   rw [smul_smul, smul_smul, hX, mul_comm (c j) (c i)]
   simp
 

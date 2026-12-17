@@ -31,7 +31,7 @@ theorem comm_pCore_le_fitting {p : ℕ} [Fact p.Prime] {A : Subgroup (MulAut V)}
     have hg₂J : g₂ ∈ Jhat X := hAJ hg₂
     have hg₂X : g₂ ∈ X := hJX hg₂J
     rw [commutatorElement_def]
-    refine ⟨(Jhat X).mul_mem (conj_mem_Jhat hg₁X hg₂J) ((Jhat X).inv_mem hg₂J), ?_⟩
+    refine ⟨(Jhat X).mul_mem (mem_Jhat_conj hg₁X hg₂J) ((Jhat X).inv_mem hg₂J), ?_⟩
     have e : g₁ * g₂ * g₁⁻¹ * g₂⁻¹ = g₁ * (g₂ * g₁⁻¹ * g₂⁻¹) := by group
     rw [e]
     exact (pCoreOf p X).mul_mem hg₁P (hPn g₂ hg₂X g₁⁻¹ ((pCoreOf p X).inv_mem hg₁P))
@@ -39,7 +39,7 @@ theorem comm_pCore_le_fitting {p : ℕ} [Fact p.Prime] {A : Subgroup (MulAut V)}
     (pCoreOf_isPGroup p X).to_le inf_le_right
   have hn : ∀ x ∈ Jhat X, ∀ g ∈ Jhat X ⊓ pCoreOf p X, x * g * x⁻¹ ∈ Jhat X ⊓ pCoreOf p X := by
     intro x hx g hg
-    exact ⟨conj_mem_Jhat (hJX hx) hg.1, hPn x (hJX hx) g hg.2⟩
+    exact ⟨mem_Jhat_conj (hJX hx) hg.1, hPn x (hJX hx) g hg.2⟩
   exact hle.trans (le_fittingOf_of_normal inf_le_left hP'p hn)
 
 end Fitting

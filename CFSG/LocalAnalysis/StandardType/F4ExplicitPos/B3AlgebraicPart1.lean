@@ -47,27 +47,6 @@ theorem short_fixes_of_bcGL_short_fixes
   intro v hv
   exact congrArg (fun (φ : t.shortModule E →ₗ[E] RootModule t.tag E) => φ ⟨v, hv⟩) hmap
 
-theorem rootSpanOver_eq_map_rootSpan_narrow
-    {K : Type} [Field K] (F : Subfield K)
-    (Ψ : Set (Fin (Tag.rank .F4) → ℤ)) :
-    rootSpanOver K F Ψ = (rootSpan .F4 F Ψ).map (bcGL (τ := .F4) F.subtype) := by
-  refine le_antisymm ?_ ?_
-  · rw [rootSpanOver, Subgroup.closure_le]
-    rintro x ⟨α, hα, c, rfl⟩
-    exact Subgroup.mem_map.2 ⟨pinnedX .F4 F α c, by
-      rw [rootSpan]
-      exact Subgroup.mem_iSup_of_mem α
-        (Subgroup.mem_iSup_of_mem hα (Subgroup.subset_closure ⟨c, rfl⟩)),
-      bcGL_pinnedX F.subtype α c⟩
-  · rw [rootSpanOver, Subgroup.map_le_iff_le_comap, rootSpan]
-    refine iSup_le fun α => iSup_le fun hα => ?_
-    rw [← Subgroup.map_le_iff_le_comap, rootSubgroup, MonoidHom.map_closure]
-    rw [Subgroup.closure_le]
-    rintro x ⟨c, hc, rfl⟩
-    obtain ⟨d, rfl⟩ := hc
-    rw [bcGL_pinnedX]
-    exact Subgroup.subset_closure ⟨α, hα, d, rfl⟩
-
 theorem adjointGroup_le_rootSpan_isRoot
     (K : Type) [Field K] :
     adjointGroup .F4 K ≤ rootSpan .F4 K {α | IsRoot .F4 α} := by
@@ -109,7 +88,7 @@ theorem f4_exists_finite_subfield_preimage
     Subfield.charP (TauCeti.frobeniusFixedSubfield Ω 2 k) 2
   have hmemRoot : (g : ModGL .F4 Ω) ∈ CFSG.StandardType.F4ExplicitPos.FiniteAction.rootSpanOver Ω
       (TauCeti.frobeniusFixedSubfield Ω 2 k) {α | IsRoot .F4 α} := hT _ hmem
-  rw [rootSpanOver_eq_map_rootSpan_narrow] at hmemRoot
+  rw [B2Finite.rootSpanOver_eq_map_rootSpan] at hmemRoot
   obtain ⟨gE, hgE, hgEeq⟩ := Subgroup.mem_map.mp hmemRoot
   refine ⟨k, hk, ⟨gE, (ReeTag.rootSpan_le_adjointGroup (t := ReeTag.F4)
     (S := {α : Fin F4.tag.rank → ℤ | IsRoot F4.tag α})) hgE⟩, ?_⟩
@@ -221,7 +200,7 @@ theorem f4Endo_natural
           (CFSG.StandardType.F4ExplicitPos.B3Exact.Narrow.F4_prime_cast_eq_zero Ω)
           (f4_shortFaithful_algebraic Ω) i (f c)
       rw [h2, map_pow]
-  have hgen := B3Exact.Narrow.closure_xElement_yElement_narrow (τ := F4.tag) (K := E)
+  have hgen := Ree.closure_xElement_yElement (τ := F4.tag) (K := E)
   have hg : g ∈ Subgroup.closure S := hgen.symm ▸ Subgroup.mem_top g
   exact hle hg
 

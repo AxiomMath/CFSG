@@ -89,19 +89,6 @@ theorem commSpace_le_fixSpace_rt (h65 : S.SixFiveConcl) {r s t : G} (hr : r ∈ 
   rw [mem_fixSpace] at h1 h2 ⊢
   rw [S.rhoL_mul_mem hrM htM, mul_apply_eq_comp, h2, h1]
 
-omit [Finite G] in
-theorem conj_mem_Qa_of_commute_asc {h b y : G} (hb : b * (h * S.z * h⁻¹) = h * S.z * h⁻¹ * b)
-    (hy : y ∈ S.Qa h) : b * y * b⁻¹ ∈ S.Qa h := by
-  rw [S.mem_Qa_iff_inv_conj_mem] at hy ⊢
-  have hbM : h⁻¹ * b * h ∈ S.M := by
-    rw [S.mem_M_iff]
-    calc h⁻¹ * b * h * S.z = h⁻¹ * (b * (h * S.z * h⁻¹)) * h := by group
-      _ = h⁻¹ * (h * S.z * h⁻¹ * b) * h := by rw [hb]
-      _ = S.z * (h⁻¹ * b * h) := by group
-  have := S.conj_mem_QG hbM hy
-  rwa [show h⁻¹ * b * h * (h⁻¹ * y * h) * (h⁻¹ * b * h)⁻¹ = h⁻¹ * (b * y * b⁻¹) * h by group]
-    at this
-
 theorem conj_eq_of_mem_inf_Qa (hS : S.SixHyp) {s h x : G} (hs : s ∈ S.DSet)
     (hh : h * S.z * h⁻¹ = s) (hsM : s ∈ S.M) (hxM : x ∈ S.M) (hx3 : x ^ 3 = 1)
     (hfix : commSpace (S.rhoL hsM) ≤ fixSpace (S.rhoL hxM)) {a : G}

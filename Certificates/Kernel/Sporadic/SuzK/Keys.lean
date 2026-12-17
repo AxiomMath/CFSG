@@ -21,6 +21,7 @@ import Certificates.Kernel.Sporadic.ON.Gen
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import CFSG.Certificates.Kernel.Spor.ConjIndexSound
 public import Certificates.Kernel.Sporadic.SuzK.Orb
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -138,7 +139,7 @@ theorem edge_facts {g k : Nat} (hg : g < 2) (hk : k < 22880) :
   rw [hi] at h2
   exact Nat.eq_of_beq_eq_true h2
 
-theorem LO_eq : LO = 2 ^ 4096 - 1 := pow_sub_one_eq 4096
+theorem LO_eq : LO = 2 ^ 4096 - 1 := CFSG.KC.KDenseP.ListAux.M_eq 4096
 
 theorem canon_kx {k : Nat} (hk : k < 22880) : Canon3 4096 (kx k) :=
   (valid3_iff LO_eq).1 (edge_facts (g := 0) (by norm_num) hk).1

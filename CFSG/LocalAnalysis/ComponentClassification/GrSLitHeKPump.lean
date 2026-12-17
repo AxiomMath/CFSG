@@ -49,7 +49,7 @@ theorem exists_pump (hS : SchreierFor Blueprint.Catalog)
     exact hTpc
   have hKHb : SectionRank.IsKGroupCat ↥Hb :=
     UnbalancingLocal.kGroupOver_of_kProper (fun e h => SectionRank.catalog_of_mulEquiv e h)
-      (fun S _ _ _ hcomm => UnbalancingLocal.catalog_of_abelian_simple S hcomm) hK Hb hbtop
+      (fun S _ _ _ hcomm => QuasithinUnique.catalog_of_commutative S hcomm) hK Hb hbtop
   have hT'E : T.subgroupOf Hb ≤ pLayer Hb 2 :=
     (kGroup_involution_fixed_two_layer_containment_of_schreier hS hKHb ha').1 _ hT'C hT'pc
   obtain ⟨M', hM', hT'K, hT'Kpc⟩ := two_layer_fixed_component_orbit_location ha' hT'C hT'pc hT'E

@@ -33,7 +33,7 @@ theorem Sec4Hyp.fixed_eq_one (h : Sec4Hyp T T₁ a T₂) {t t₁ t₂ f : G} (ht
   have hNN := h.sec4Y_le_normalizer
   have hNconj : ∀ n ∈ sec4N T T₁ T₂, ∀ y ∈ sec4Y T T₁ T₂, y * n * y⁻¹ ∈ sec4N T T₁ T₂ :=
     fun n hn y hy => conj_mem_of_mem_normalizer (hNN hy) hn
-  have htt : t * t = 1 := elemAbelian_mul_self h.pair.wc.1 ht
+  have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.pair.wc.1 ht
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   set V : Subgroup G := conjSubgroup t T₁ with hV
   obtain ⟨x, hx⟩ := h.pair.conj
@@ -85,7 +85,7 @@ theorem Sec4Hyp.fixed_eq_one (h : Sec4Hyp T T₁ a T₂) {t t₁ t₂ f : G} (ht
     h.pair.card_normIn_le hVconj hT₂conj hne.symm
   have hnormV : normIn V T₂ = conjSubgroup t (normIn T₁ T) :=
     (Subgroup.eq_of_le_of_card_ge hL₁V (by
-      rw [card_conjSubgroup, h.card_normIn₁]; exact hcard2)).symm
+      rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup, h.card_normIn₁]; exact hcard2)).symm
   have hsV : t * t₁ * t⁻¹ ∈ V := conj_mem_conjSubgroup t ht₁
   have hst : t * t₁ * t = t * t₁ * t⁻¹ := by rw [hti]
   have hsM : t * t₁ * t ∉ cfgM T₂ V := fun hM => ht₁L (by
@@ -110,8 +110,8 @@ theorem Sec4Hyp.fixed_eq_one (h : Sec4Hyp T T₁ a T₂) {t t₁ t₂ f : G} (ht
     exact hne.symm
   have hC := hS''.cfgM_inf_centralizer_inf_centralizer (x := 1) (y := y₀)
     (T₂ ⊔ V).one_mem hy₀X hxy (by rw [conjSubgroup_one]; exact ht₂) ht₂M hsy hsM
-  have ht₂t₂ : t₂ * t₂ = 1 := elemAbelian_mul_self h.isWC₂.1 ht₂
-  have ht₁t₁ : t₁ * t₁ = 1 := elemAbelian_mul_self h.isWC₁.1 ht₁
+  have ht₂t₂ : t₂ * t₂ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.isWC₂.1 ht₂
+  have ht₁t₁ : t₁ * t₁ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.isWC₁.1 ht₁
   have hss : (t * t₁ * t) * (t * t₁ * t) = 1 := by
     have : t * t₁ * t * (t * t₁ * t) = t * (t₁ * (t * t) * t₁) * t := by group
     rw [this, htt, mul_one, ht₁t₁, mul_one, htt]

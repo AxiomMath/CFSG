@@ -78,12 +78,12 @@ theorem genRel8_conj {X Y k k' : Matrix (Fin 3) (Fin 3) (ZMod 8)} (h : k' * k = 
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp only [e, ← map_mul, ← map_pow, h1, h2, h3, h4, map_one]
 
 theorem complement8A_holds : complement8A := by
-  have h := Certificates.certificate36406
+  have h := CertificateChecks.Batch36406.lift8Check_36406
   simp only [lift8Check, Bool.and_eq_true, decide_eq_true_eq] at h
   exact h.1
 
 theorem complement8B_holds : complement8B := by
-  have h := Certificates.certificate36406
+  have h := CertificateChecks.Batch36406.lift8Check_36406
   simp only [lift8Check, Bool.and_eq_true, decide_eq_true_eq] at h
   exact h.2
 

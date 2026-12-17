@@ -42,7 +42,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.SLnShape
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
@@ -52,10 +51,7 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcSuNHom
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterField
 
@@ -275,7 +271,7 @@ theorem langRatB_aut_split
       apply Subtype.ext
       ext i j
       simp only [Matrix.SpecialLinearGroup.map_apply_coe,
-        Matrix.map_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+        Matrix.map_apply, RingEquiv.toRingHom_eq_coe]
       exact σQ.apply_symm_apply ((Y : Matrix (Fin ν) (Fin ν) L) i j))
   let Φ' : SL(ν, L) ≃* SL(ν, L) := e1.trans (MulAut.conj B⁻¹)
   have hΦ' : ∀ X : SL(ν, L),

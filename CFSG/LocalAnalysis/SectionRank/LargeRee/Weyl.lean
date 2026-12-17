@@ -106,8 +106,8 @@ theorem length_blockElt_mul_or
   obtain ⟨ω', hω', hact, hlen⟩ := relWords_mul_length i ω hω
   have he : ReeTag.F4.blockElt i * (coxeterSystem ReeTag.F4.tag).wordProd ω =
       (coxeterSystem ReeTag.F4.tag).wordProd ω' := ext_single fun k => by
-    rw [blockElt, ← CoxeterSystem.wordProd_append, CFSG.LieType.Ree.wordProd_smul,
-      CFSG.LieType.Ree.wordProd_smul]
+    rw [blockElt, ← CoxeterSystem.wordProd_append, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul',
+      HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact hact k
   rw [he, (isReduced_of_mem_relWords hω).eq, (isReduced_of_mem_relWords hω').eq, blockElt,
     (isReduced_reeOrbitWord ReeTag.F4 i).eq]
@@ -116,7 +116,7 @@ theorem length_blockElt_mul_or
 theorem blockElt_mul_blockElt_pow_eight :
     (ReeTag.F4.blockElt (0 : Fin 4) * ReeTag.F4.blockElt (1 : Fin 4)) ^ 8 = 1 := by
   refine ext_single fun k => ?_
-  simp only [pow_succ, pow_zero, one_mul, mul_smul, CFSG.LieType.Ree.wordProd_smul, one_smul]
+  simp only [pow_succ, pow_zero, one_mul, mul_smul, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', one_smul]
   revert k
   decide +kernel
 
@@ -125,7 +125,7 @@ theorem blockElt_zero_ne_blockElt_one :
   intro h
   have := congrArg (fun w : WeylGroup ReeTag.F4.tag =>
     w • (Pi.single (0 : Fin 4) 1 : Fin ReeTag.F4.tag.rank → ℤ)) h
-  simp only [CFSG.LieType.Ree.wordProd_smul] at this
+  simp only [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul'] at this
   revert this
   decide +kernel
 

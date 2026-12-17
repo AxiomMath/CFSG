@@ -74,7 +74,7 @@ theorem exists_pairFrame [CharP F 2] (hσ : ∀ c, σ (σ c) = c)
       rwa [hd, smul_smul] at h
     exact (IsUTransGroup.of_smul hσ hc h').eq hTw
   let Ψ : SU σ (m + 2) →* K := Φ.comp (MulAut.conj x).toMonoidHom
-  refine ⟨Ψ, CaseMSU.ker_comp_conj_le_center hker x, range_comp_conj Φ x, ?_, T₀, T₁,
+  refine ⟨Ψ, lfc_ker_comp_conj hker x, lfc_range_comp_conj Φ x, ?_, T₀, T₁,
     hT₀, hT₁, ?_, ?_⟩
   · intro U
     rw [hΔ U]
@@ -97,7 +97,7 @@ theorem map_le_centralizer_ends (hσ : ∀ c, σ (σ c) = c) (Φ : SU σ (m + 2)
   have h1 : Commuting T T₁ := hT.commuting hσ hT₁ (uForm_eq_zero_comm hσ hu.2)
   have hcomm : Commuting (T.map Φ) (T₀.map Φ ⊔ T₁.map Φ) := by
     rw [← Subgroup.map_sup]
-    exact commuting_map Φ (commuting_sup h0 h1)
+    exact commuting_map Φ (Commuting.sup_right h0 h1)
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
   intro y hy

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23c.LineCh
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront09R93a
 public import CFSG.CGT.PushingUpLit.CGT6K1.InnerEven
 public import CFSG.LocalAnalysis.GL83PartI.I_24_3.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
+import CFSG.Shared.Open.Defs_2
 
 public section
 
@@ -54,7 +56,7 @@ theorem nonempty_bar2_opp_equiv_of_surjective {G S : Type} [Group G] [Group S] [
     rw [← hc₀, ← map_pow]
     rfl⟩
   have htop : g'.range = ⊤ := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hS g'.range with
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hS g'.range with
       h | h
     · exact absurd (h hmem) hxm
     · exact h
@@ -174,7 +176,7 @@ theorem nonempty_bar2_opp_equiv_of_le_range {G T : Type} [Group G] [Group T] [Fi
   have hmem : x ^ m ∈ g'.range := ⟨⟨_, hcO⟩, Subtype.ext (by
     rw [hg', hincl, map_pow, hc₀, Subgroup.coe_pow])⟩
   have htop : g'.range = ⊤ := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hS g'.range with
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hS g'.range with
       h | h
     · exact absurd (h hmem) hxm
     · exact h
@@ -221,7 +223,7 @@ theorem sl2_inputs {F : Type} [Field F] [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.c
       (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h4)
     exact CFSG.CGT.PushingUpLit.BHS.isQuasisimple_special_linear_two ⟨s, hs⟩
   have hZ : Subgroup.center SL(2, F) = ⊥ :=
-    CFSG.CGT.PushingUpLit.CGT6K1.center_SL_two_eq_bot_of_charTwo
+    ShultStronglyClosedTI.linearCover_sl_center_eq_bot
   refine ⟨hq, le_bot_iff.mp (hZ ▸ GL83.I243.pCore_le_center Nat.prime_two hq), ?_⟩
   have : Fact p.Prime := ⟨hp⟩
   have hq1 : 1 ≤ Nat.card F := Nat.card_pos

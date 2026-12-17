@@ -29,13 +29,6 @@ theorem tw_codes (k : ℕ) : (tw k).map letterCode = TwC.codes.getD k [] := by
   rw [(tw_eq k).1]
   exact map_letterCode_decL (tw_eq k).2
 
-theorem zw_eq_zHom (a b c : ℕ) :
-    z₁ ^ a * z₂ ^ b * z₃ ^ c = zHom (Multiplicative.ofAdd (a : ZMod 4),
-      Multiplicative.ofAdd (b : ZMod 4), Multiplicative.ofAdd (c : ZMod 3)) := by
-  rw [zHom_apply, mul_assoc]
-  simp only [toAdd_ofAdd, ZMod.val_natCast]
-  rw [← pow_eq_pow_mod a z₁_pow, ← pow_eq_pow_mod b z₂_pow, ← pow_eq_pow_mod c z₃_pow]
-
 theorem zw_mem_center (a b c : ℕ) :
     z₁ ^ a * z₂ ^ b * z₃ ^ c ∈ center Cover :=
   mul_mem (mul_mem (pow_mem z₁_mem_center _) (pow_mem z₂_mem_center _)) (pow_mem z₃_mem_center _)
@@ -89,7 +82,7 @@ theorem t1_spec_k :
     (fun k hk g hg => by
       have hc := ch22219t1c_all k hk
       unfold t1colsOK at hc
-      simp only [andB_eq, Bool.and_eq_true] at hc
+      simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at hc
       have hg' : t1colOK VT CFSG.KD.L34F4a.Tab CFSG.KD.L34F4b.Tab T1X.F TwC.codes k g = true := by
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
         rcases hg with rfl | rfl | rfl | rfl
@@ -118,7 +111,7 @@ theorem t1_spec_k :
       have hg64 := gens_lt g hg
       have ha := CFSG.Certificates.Mono.allR_spec (ch22219t1a_all k hk) l (Nat.zero_le _) hl
       unfold t1clsOK at ha
-      simp only [andB_eq, Bool.and_eq_true] at ha
+      simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at ha
       have hg' : t1clOK T1X.F k l g = true := by
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
         rcases hg with rfl | rfl | rfl | rfl
@@ -127,10 +120,10 @@ theorem t1_spec_k :
         · exact ha.2.2.1
         · exact ha.2.2.2
       unfold t1clOK at hg'
-      simp only [bindB_eq, andB_eq, Bool.and_eq_true] at hg'
+      simp only [bindB_eq, Fi24G2eS.andB_eqE, Bool.and_eq_true] at hg'
       obtain ⟨hidx, hz⟩ := hg'
       unfold zEqOK at hz
-      simp only [andB_eq, Bool.and_eq_true] at hz
+      simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at hz
       obtain ⟨z1, z2, z3⟩ := hz
       have hkl := t1_lt' hk hl
       have hlg := t1_lt' hl hg64

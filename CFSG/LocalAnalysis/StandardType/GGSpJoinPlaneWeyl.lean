@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinPlaneTorusDefs
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylBSp
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylBLevi
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -48,7 +50,7 @@ private theorem sl2TransUp_mul_low_mul_self :
 private theorem sl2W_inv_self_of_two (h2 : (2 : F) = 0) :
     (sl2W : SpecialLinearGroup (Fin 2) F)⁻¹ = sl2W := by
   apply inv_eq_of_mul_eq_one_right
-  rw [sl2W_mul_sl2W, sp_units_neg_one_eq_one_of_two h2, map_one]
+  rw [sl2W_mul_sl2W, neg_one_units_of_two h2, map_one]
 
 private theorem pairMat_add_single_inl_inr {ι : Type*} [DecidableEq ι] {a b : ι} (hab : a ≠ b)
     (c : F) : pairMat a b (1 + Matrix.single (0 : Fin 2) 1 c) = 1 + Matrix.single a b c := by
@@ -149,15 +151,6 @@ theorem weylRep_conj_lam_long_of_ne (_h2 : (2 : F) = 0) {n : ℕ} (k : Fin n) (h
   have hcomm := commute_lam_lam (k := F) hik.symm (sl2W⁻¹) g
   rw [hcomm.eq, mul_assoc, mul_inv_cancel, mul_one]
 
-private theorem involution_conj_mul_inv {G : Type*} [Group G] {x y : G} (hx : x * x = 1) :
-    x * (x * y * x⁻¹) * x⁻¹ = y := by
-  calc x * (x * y * x⁻¹) * x⁻¹
-      = (x * x) * y * (x⁻¹ * x⁻¹) := by group
-    _ = y := by
-        rw [hx, one_mul]
-        have h : x⁻¹ * x⁻¹ = 1 := by rw [← _root_.mul_inv_rev, hx, inv_one]
-        rw [h, mul_one]
-
 private def reindexHom {n : ℕ} (e : Equiv.Perm (Fin n)) :
     (Fin n → Multiplicative (ZMod p)) →* (Fin n → Multiplicative (ZMod p)) where
   toFun f := f ∘ e
@@ -233,7 +226,7 @@ theorem weylRep_conj_spPlaneTorus (h2 : (2 : F) = 0) {n : ℕ}
         exact weylRep_conj_lam_swap h2 k hk (ζ a)
       · by_cases hik' : i = k'
         · rw [hik', Equiv.swap_apply_right, ← weylRep_conj_lam_swap h2 k hk (ζ a)]
-          exact involution_conj_mul_inv (spWeylRep_mul_self n h2 k)
+          exact gconj_cancel (spWeylRep_mul_self n h2 k)
         · rw [Equiv.swap_apply_of_ne_of_ne hik hik']
           exact weylRep_conj_lam_of_ne h2 k hk hik hik' (ζ a))
     have h := congrArg (fun φ => φ f) hAB
@@ -271,7 +264,7 @@ theorem weylRep_mem_normalizer_spPlaneTorus (h2 : (2 : F) = 0) {n : ℕ}
           (weylRep_conj_spPlaneTorus h2 ζ hζ k f').symm
       _ = h := by
           rw [hf']
-          exact involution_conj_mul_inv (spWeylRep_mul_self n h2 k)
+          exact gconj_cancel (spWeylRep_mul_self n h2 k)
 
 end CFSG.StandardType.SpJoin
 

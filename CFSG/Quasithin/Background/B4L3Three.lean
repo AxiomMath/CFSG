@@ -111,7 +111,7 @@ theorem fixV_rho_three (hV : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card V = 16)
     intro v hv
     rw [D.mem_pre]
     refine ⟨hFU hv, ?_⟩
-    have h1 := mem_fixV_zpowers_iff.mp hv
+    have h1 := mem_fixV_zpowers_iff_apply.mp hv
     have hmem : D.rho δ v ∈ U := D.inv_U _ haG _ (hFU hv)
     have h2 := D.β_rho δ v (hFU hv) hmem
     have h3 : (⟨D.rho δ v, hmem⟩ : ↥U) = ⟨v, hFU hv⟩ := Subtype.ext h1
@@ -214,7 +214,7 @@ theorem eqFix_eq_centSub_three (hV : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card V =
     rcases hg' with rfl | ⟨hg2, hgfix⟩
     · rfl
     · rw [← hgfix] at hv
-      exact mem_fixV_zpowers_iff.mp hv
+      exact mem_fixV_zpowers_iff_apply.mp hv
   · rintro ⟨hgG, hgc⟩
     refine (hE g).2 ⟨hgG, ?_⟩
     by_cases hg1 : g = 1

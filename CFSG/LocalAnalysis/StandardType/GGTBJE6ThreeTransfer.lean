@@ -17,10 +17,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley TableBEx
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem e6c3t_cartan_symm (i j : Fin Tag.E6.rank) :
-    Tag.cartan Tag.E6 i j = Tag.cartan Tag.E6 j i := by
-  fin_cases i <;> fin_cases j <;> decide
-
 private theorem e6c3t_cartan_mul_single (i k : Fin Tag.E6.rank) :
     (∑ l, Tag.cartan Tag.E6 i l * (Pi.single k 1 : Fin Tag.E6.rank → ℤ) l) =
       Tag.cartan Tag.E6 i k := by
@@ -45,7 +41,7 @@ private theorem e6c3t_cartan_sum_inv (w : WeylGroup Tag.E6) :
   refine weyl_induction P ?_ ?_ w
   · intro i j
     simp only [inv_one, one_smul]
-    rw [e6c3t_cartan_mul_single j i, e6c3t_cartan_mul_single i j, e6c3t_cartan_symm i j]
+    rw [e6c3t_cartan_mul_single j i, e6c3t_cartan_mul_single i j, LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm i j]
   · intro m u ih i j
     have hinv : (simple Tag.E6 m * u)⁻¹ = u⁻¹ * simple Tag.E6 m := by
       rw [mul_inv_rev,
@@ -89,7 +85,7 @@ private theorem e6c3t_cartan_sum_inv (w : WeylGroup Tag.E6) :
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl fun x _ => by ring]
       rw [e6c3t_cartan_mul_single i m]
-    rw [hL, hR, e6c3t_cartan_symm m i]
+    rw [hL, hR, LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm m i]
     ring
 
 private theorem e6c3t_conj_simple_eq_of_smul {w : WeylGroup Tag.E6} {j k : Fin Tag.E6.rank}
@@ -100,20 +96,12 @@ private theorem e6c3t_conj_simple_eq_of_smul {w : WeylGroup Tag.E6} {j k : Fin T
   rw [smul_conj_simple w j (Pi.single i 1), hwj, simple_smul, reflect,
     e6c3t_cartan_mul_single k i]
   rw [e6c3t_cartan_sum_inv w i j, hwj, e6c3t_cartan_mul_single i k,
-    e6c3t_cartan_symm i k]
-
-private theorem e6c3t_rootReflection_single (k : Fin Tag.E6.rank) :
-    rootReflection (Pi.single k 1 : Fin Tag.E6.rank → ℤ) = simple Tag.E6 k := by
-  unfold rootReflection
-  rw [dite_eq_left (isRoot_single Tag.E6 k)]
-  exact e6c3t_conj_simple_eq_of_smul
-    (Classical.choose_spec
-      (Classical.choose_spec (isRoot_iff_exists_smul_single.1 (isRoot_single Tag.E6 k))))
+    LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm i k]
 
 private theorem e6c3t_excRefl_single (k : Fin Tag.E6.rank) (x : Fin Tag.E6.rank → ZMod 3) :
     ExcSplitRootGen.excRefl (p := 3) (Pi.single k 1 : Fin Tag.E6.rank → ℤ) x =
       adRefl Tag.E6 3 k x := by
-  rw [ExcSplitRootGen.excRefl, e6c3t_rootReflection_single k, adAct_simple]
+  rw [ExcSplitRootGen.excRefl, SCFourCover.e6_rootReflection_single k, adAct_simple]
 
 theorem ggE6Three_coordData_of_frameA
     {G : Type} [Group G] [Finite G] {Bs J X : Subgroup G} {g : G}

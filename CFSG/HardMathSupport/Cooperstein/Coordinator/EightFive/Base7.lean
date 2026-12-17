@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Base7Nat
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Base7Four
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Bookkeeping
 import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Perfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -39,7 +40,7 @@ theorem tperm_seven : TPerm 7 := by
       exact hσ.ne_one (congrArg Subtype.val h3)
     apply hl1
     ext v
-    have hmem : (l : MulAut V) v * v⁻¹ ∈ commV L := mul_inv_mem_commV l.2 v
+    have hmem : (l : MulAut V) v * v⁻¹ ∈ commV L := H13.M338.gen_mem_commV l.2 v
     rw [h, Subgroup.mem_bot, mul_inv_eq_one] at hmem
     exact hmem
   obtain ⟨hU, hUL, -, -⟩ := u1_altPre (by norm_num) hψ hA hVL hone

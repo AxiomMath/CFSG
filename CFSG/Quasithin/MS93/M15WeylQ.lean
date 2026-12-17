@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.M15G2Off
 public import CFSG.Quasithin.Vol2.Ch12Sec4G2Off
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -33,16 +36,8 @@ theorem weylMk_congr {x y : quasithinZorn F} (h : x = y) (hx : cayleyTr x = 0)
   subst h
   rfl
 
-theorem cayleyTr_add' (x y : quasithinZorn F) : cayleyTr (x + y) = cayleyTr x + cayleyTr y := by
-  simp only [cayleyTr, Prod.fst_add, Prod.snd_add]
-  ring
-
 theorem cayleyTr_neg' (x : quasithinZorn F) : cayleyTr (-x) = -cayleyTr x := by
   simp only [cayleyTr, Prod.fst_neg, Prod.snd_neg]
-  ring
-
-theorem cayleyTr_sub' (x y : quasithinZorn F) : cayleyTr (x - y) = cayleyTr x - cayleyTr y := by
-  simp only [cayleyTr, Prod.fst_sub, Prod.snd_sub]
   ring
 
 theorem weylMk_zero (h : cayleyTr (0 : quasithinZorn F) = 0) : weylMk Z 0 h = 1 := rfl
@@ -64,7 +59,7 @@ theorem weylMk_eq_one_iff {x : quasithinZorn F} (hx : cayleyTr x = 0) :
 
 theorem weylMk_eq_iff {x y : quasithinZorn F} (hx : cayleyTr x = 0) (hy : cayleyTr y = 0) :
     weylMk Z x hx = weylMk Z y hy ↔ Multiplicative.ofAdd (x - y) ∈ Z := by
-  rw [← weylMk_eq_one_iff ((cayleyTr_sub' x y).trans (by rw [hx, hy, sub_zero])),
+  rw [← weylMk_eq_one_iff ((B5.G2D.cayleyTr_sub x y).trans (by rw [hx, hy, sub_zero])),
     weylMk_sub hx hy, mul_inv_eq_one]
 
 @[expose] def rbar (Z : Subgroup (Multiplicative (quasithinZorn F))) : Subgroup (WeylQ F Z) :=
@@ -75,7 +70,7 @@ theorem weylMk_eq_iff {x y : quasithinZorn F} (hx : cayleyTr x = 0) (hy : cayley
   carrier := {q | ∃ t ∈ T, ∃ ht : cayleyTr t = 0, q = weylMk Z t ht}
   mul_mem' := by
     rintro _ _ ⟨t, ht, htr, rfl⟩ ⟨t', ht', htr', rfl⟩
-    exact ⟨t + t', T.add_mem ht ht', by rw [cayleyTr_add', htr, htr', add_zero],
+    exact ⟨t + t', T.add_mem ht ht', by rw [B5.G2D.cayleyTr_add, htr, htr', add_zero],
       (weylMk_add htr htr' _).symm⟩
   one_mem' := ⟨0, T.zero_mem, by simp [cayleyTr], (weylMk_zero _).symm⟩
   inv_mem' := by
@@ -113,22 +108,6 @@ theorem weylProj_mk (hZ : Z ≤ zornR F) {x : quasithinZorn F} (hx : cayleyTr x 
 
 theorem weylProj_surjective (hZ : Z ≤ zornR F) : Function.Surjective (weylProj hZ) := fun w =>
   ⟨weylMk Z (zI (Multiplicative.toAdd w)) (cayleyTr_zI _), by rw [weylProj_mk, zP_zI]; rfl⟩
-
-theorem card_comap_eq_mul {G H : Type*} [Group G] [Group H] [Finite G] {f : G →* H}
-    (hf : Function.Surjective f) (S : Subgroup H) :
-    Nat.card (S.comap f) = Nat.card S * Nat.card f.ker := by
-  have : Finite H := Finite.of_surjective f hf
-  have h1 := Subgroup.card_mul_index (S.comap f)
-  have h2 := Subgroup.card_mul_index S
-  rw [Subgroup.index_comap_of_surjective S hf] at h1
-  have h3 : Nat.card G = Nat.card H * Nat.card f.ker := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv]
-  have hi : S.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have h4 : Nat.card (S.comap f) * S.index = Nat.card S * Nat.card f.ker * S.index := by
-    rw [h1, h3, ← h2]
-    ring
-  exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hi) h4
 
 variable [CharP F 2]
 
@@ -182,7 +161,7 @@ theorem ker_weylProj (hZ : Z ≤ zornR F) : (weylProj hZ).ker = rbar Z := by
 
 theorem card_weylQ [Finite F] (hZ : Z ≤ zornR F) :
     Nat.card (WeylQ F Z) = Nat.card F ^ 6 * Nat.card (rbar Z) := by
-  have := card_comap_eq_mul (weylProj_surjective hZ) ⊤
+  have := FeitThompson.natCard_comap_of_surjective (weylProj_surjective hZ) ⊤
   rw [Subgroup.comap_top, Subgroup.card_top, Subgroup.card_top, ker_weylProj] at this
   rw [this]
   congr 1
@@ -194,7 +173,7 @@ omit [CharP F 2] in
 theorem IsWeylAct.comm (hρ : IsWeylAct Z ρ) (γ : ↥(cayleyGroup F)) {x : quasithinZorn F}
     (hx : cayleyTr x = 0) :
     ρ γ (weylMk Z x hx) * (weylMk Z x hx)⁻¹ =
-      weylMk Z (cgE γ x - x) ((cayleyTr_sub' _ _).trans (by rw [cg_tr, hx, sub_zero])) := by
+      weylMk Z (cgE γ x - x) ((B5.G2D.cayleyTr_sub _ _).trans (by rw [cg_tr, hx, sub_zero])) := by
   rw [hρ, weylMk_sub]
 
 theorem IsWeylAct.fix_rbar (hρ : IsWeylAct Z ρ) (γ : ↥(cayleyGroup F)) {q : WeylQ F Z}
@@ -290,7 +269,7 @@ theorem weyl_comm_char {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : 1 ≤ n) (hZ : 
       obtain ⟨γ, hγ, rfl⟩ := (hmemB b).1 hb
       exact (comm_mem_rbar_iff hZ hρ γ q).2 (h γ hγ)
   have hcfix : Nat.card (fixQuot B (rbar Z)) = Nat.card (fixSub Γ) * Nat.card (rbar Z) := by
-    rw [hfix, card_comap_eq_mul (weylProj_surjective hZ), ker_weylProj]
+    rw [hfix, FeitThompson.natCard_comap_of_surjective (weylProj_surjective hZ), ker_weylProj]
     rfl
   have hoff' : Nat.card F ^ 6 ≤ Nat.card ↥Γ * Nat.card (fixSub Γ) := by
     have hpos : 0 < Nat.card (rbar Z) := Nat.card_pos
@@ -299,7 +278,7 @@ theorem weyl_comm_char {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : 1 ≤ n) (hZ : 
   obtain ⟨g, hg⟩ := eq_conj_A1_of_offender hF hn hΓ1 hΓc hΓne hoff'
   have htr : ∀ t ∈ o0Comm Γ, cayleyTr t = 0 := by
     rintro _ ⟨γ, -, y, hy, rfl⟩
-    rw [cayleyTr_sub', cg_tr, hy, sub_zero]
+    rw [B5.G2D.cayleyTr_sub, cg_tr, hy, sub_zero]
   have hsingle : ∀ t ∈ o0Comm Γ, ∀ ht : cayleyTr t = 0,
       ∃ b ∈ B, ∃ w, b w * w⁻¹ = weylMk Z t ht := by
     rintro _ ⟨γ, hγ, y, hy, rfl⟩ ht
@@ -323,7 +302,7 @@ theorem weyl_comm_char {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : 1 ≤ n) (hZ : 
       have h2 := hconj t₂ ht₂
       have e : zmk c 0 0 0 0 0 0 c = cgE g t₁ - cgE g t₂ := by
         rw [← map_sub, ← he, cgE_R]
-      rw [weylMk_congr e _ ((cayleyTr_sub' _ _).trans (by rw [htr _ h1, htr _ h2, sub_zero])),
+      rw [weylMk_congr e _ ((B5.G2D.cayleyTr_sub _ _).trans (by rw [htr _ h1, htr _ h2, sub_zero])),
         weylMk_sub (htr _ h1) (htr _ h2)]
       obtain ⟨b₁, hb₁, w₁, hw₁⟩ := hsingle _ h1 (htr _ h1)
       obtain ⟨b₂, hb₂, w₂, hw₂⟩ := hsingle _ h2 (htr _ h2)
@@ -386,11 +365,11 @@ theorem comm_char_of_equiv {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : 1 ≤ n) (h
     rw [Subgroup.mem_map_equiv, mem_fixQuot, mem_fixQuot]
     constructor
     · intro h a ha
-      rw [hC, map_mul, map_inv, ← H13.congr_apply_eq e a, MulEquiv.apply_symm_apply]
+      rw [hC, map_mul, map_inv, ← spinAt_congr_apply e a, MulEquiv.apply_symm_apply]
       exact h _ ⟨a, ha, rfl⟩
     · rintro h _ ⟨a, ha, rfl⟩
       have h1 := (hC _).1 (h a ha)
-      rw [map_mul, map_inv, ← H13.congr_apply_eq e a, MulEquiv.apply_symm_apply] at h1
+      rw [map_mul, map_inv, ← spinAt_congr_apply e a, MulEquiv.apply_symm_apply] at h1
       exact h1
   have hoffB : Nat.card (WeylQ F Z) ≤ Nat.card (A.map (MulAut.congr e).toMonoidHom) *
       Nat.card (fixQuot (A.map (MulAut.congr e).toMonoidHom) (rbar Z)) := by
@@ -407,11 +386,11 @@ theorem comm_char_of_equiv {n : ℕ} (hF : Nat.card F = 2 ^ n) (hn : 1 ≤ n) (h
     · intro h a ha w hw
       apply h _ ⟨a, ha, rfl⟩ (e w)
       change MulAut.congr e a (e w) * (e w)⁻¹ = e v
-      rw [H13.congr_apply_eq, ← map_inv, ← map_mul, hw]
+      rw [spinAt_congr_apply, ← map_inv, ← map_mul, hw]
     · rintro h _ ⟨a, ha, rfl⟩ w hw
       apply h a ha (e.symm w)
       apply e.injective
-      rw [map_mul, map_inv, ← H13.congr_apply_eq, MulEquiv.apply_symm_apply]
+      rw [map_mul, map_inv, ← spinAt_congr_apply, MulEquiv.apply_symm_apply]
       exact hw
   exact (and_congr (hC v) (not_congr (MulEquiv.map_eq_one_iff e)).symm).trans
     (key.trans (and_congr hcomm hsing))

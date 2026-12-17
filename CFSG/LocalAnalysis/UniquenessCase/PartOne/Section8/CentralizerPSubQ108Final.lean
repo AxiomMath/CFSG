@@ -10,6 +10,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.L34SylowExtrasp
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Q8108
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.R69Setup4
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S217U3A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -24,32 +29,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.PartOne (IsSL3Four)
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_mem_center_map_of_mem_normalizer {R : Subgroup G} {a z : G}
-    (han : a ∈ Subgroup.normalizer (R : Set G))
-    (hz : z ∈ (Subgroup.center ↥R).map R.subtype) :
-    a * z * a⁻¹ ∈ (Subgroup.center ↥R).map R.subtype := by
-  obtain ⟨c, hc, rfl⟩ := Subgroup.mem_map.mp hz
-  have hazR : a * (c : G) * a⁻¹ ∈ R :=
-    (Subgroup.mem_normalizer_iff.mp han (c : G)).1 c.2
-  refine Subgroup.mem_map.mpr ⟨⟨a * (c : G) * a⁻¹, hazR⟩, ?_, rfl⟩
-  rw [Subgroup.mem_center_iff]
-  intro s
-  apply Subtype.ext
-  have h1 : a⁻¹ * (s : G) * a ∈ R := by
-    have h := (Subgroup.mem_normalizer_iff.mp
-      ((Subgroup.normalizer (R : Set G)).inv_mem han) (s : G)).1 s.2
-    simpa using h
-  have h2 : (a⁻¹ * (s : G) * a) * (c : G) = (c : G) * (a⁻¹ * (s : G) * a) := by
-    have h := congrArg Subtype.val
-      (Subgroup.mem_center_iff.mp hc ⟨a⁻¹ * (s : G) * a, h1⟩)
-    simpa using h
-  show (s : G) * (a * (c : G) * a⁻¹) = (a * (c : G) * a⁻¹) * (s : G)
-  calc (s : G) * (a * (c : G) * a⁻¹)
-      = a * ((a⁻¹ * (s : G) * a) * (c : G)) * a⁻¹ := by group
-    _ = a * ((c : G) * (a⁻¹ * (s : G) * a)) * a⁻¹ := by rw [h2]
-    _ = (a * (c : G) * a⁻¹) * (s : G) := by group
 
 omit [Finite G] in
 theorem le_normalizer_center_map (R : Subgroup G) :
@@ -176,7 +155,7 @@ theorem exists_elemAbelian_27_and_nine_le_centralizer_of_two_extraspecial_order_
   have hB_ea : CFSG.Open.IsElemAbelian 3 B := by
     rw [hBdef]
     exact CFSG.Open.IsElemAbelian.sup_of_commute hW_ea
-      (CFSG.Open.isElemAbelian_zpowers hx'3) hWcomm_x'
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx'3) hWcomm_x'
   have hBcard : Nat.card B = 27 := by
     have hBinf : (Z ⊔ Subgroup.zpowers x) ⊓ Subgroup.zpowers x' = ⊥ := by
       have hdvd : Nat.card ↥((Z ⊔ Subgroup.zpowers x) ⊓ Subgroup.zpowers x') ∣ 3 := by
@@ -192,7 +171,7 @@ theorem exists_elemAbelian_27_and_nine_le_centralizer_of_two_extraspecial_order_
         have hx'mem : x' ∈ (Z ⊔ Subgroup.zpowers x) ⊓ Subgroup.zpowers x' := by
           rw [hle]; exact Subgroup.mem_zpowers x'
         exact hx'W hx'mem.1
-    have h := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute
+    have h := card_sup_mul_card_inf_of_comm
       (A := Z ⊔ Subgroup.zpowers x) (B := Subgroup.zpowers x') hWcomm_x'
     rw [hBinf, Subgroup.card_bot, hWcard, Nat.card_zpowers, hx'ord] at h
     rw [hBdef]
@@ -220,7 +199,7 @@ theorem exists_elemAbelian_27_and_nine_le_centralizer_of_two_extraspecial_order_
     obtain ⟨cu, hcu, rfl⟩ := Subgroup.mem_map.mp (hZdef ▸ hu)
     obtain ⟨cv, hcv, rfl⟩ := Subgroup.mem_map.mp (hZdef ▸ hv)
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hcv ⟨cu, cu.2⟩)
-  have hcardAZ := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf
+  have hcardAZ := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := Z) (B := A) hANZ
   rw [hZcard, hAcard] at hcardAZ
   have hinf_dvd : Nat.card ↥(Z ⊓ A) ∣ 3 := by
@@ -314,7 +293,7 @@ theorem exists_elemAbelian_27_and_nine_le_centralizer_of_two_extraspecial_order_
     by_cases ha'1 : a' = 1
     · subst ha'1
       simp [commutatorElement_def]
-    · rcases CFSG.GroupTheory.eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
+    · rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three
         haord (hagen ▸ ha') ha'1 with h | h
       · subst h
         exact hab
@@ -452,7 +431,7 @@ theorem exists_two_extraspecial_and_abelian_data
     obtain ⟨g, hgM, hL'map⟩ := hL'conj
     rw [hL'map]
     exact CFSG.LocalAnalysis.UniquenessCase.UC6S846.calC_map S.M (MulAut.conj g)
-      (CFSG.LocalAnalysis.UniquenessCase.UC6S846.mem_normalizer_iff_map_conj.1
+      (sz32b_mem_normalizer_iff_map.1
         (Subgroup.le_normalizer hgM)) hL
   have hSL' : IsSL3Four (Bar2 L') := by
     obtain ⟨g, -, hL'map⟩ := hL'conj
@@ -619,7 +598,7 @@ theorem exists_two_extraspecial_and_abelian_data
       calc ER ⊓ ER' ≤ R ⊓ R' := inf_le_inf hERle hER'le
         _ = ⊥ := hbot
     have hE81card : Nat.card ↥(ER ⊔ ER') = 81 := by
-      have h := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute
+      have h := card_sup_mul_card_inf_of_comm
         (A := ER) (B := ER') hEcomm
       rw [hEinf, Subgroup.card_bot, hERcard, hER'card] at h
       omega
@@ -794,7 +773,7 @@ theorem centralizer_le_of_order_three_of_P_sub_Q_of_ne
     exact B.mul_mem (hZleB' (hABZ' a ha b hb)) hb
   have hZcentral : ∀ z ∈ Z, ∀ y ∈ A ⊔ B, z * y = y * z := by
     intro z hz y hy
-    obtain ⟨a, ha, b, hb, hxy⟩ := CFSG.Walter.mem_sup_of_le_normalizer hANB hy
+    obtain ⟨a, ha, b, hb, hxy⟩ := gmh_exists_mul_of_mem_sup hANB hy
     rw [← hxy]
     have hzB : z ∈ B := hZleB' hz
     calc z * (a * b) = (z * a) * b := by group
@@ -810,7 +789,7 @@ theorem centralizer_le_of_order_three_of_P_sub_Q_of_ne
     exact (hZcentral (z : G) (Subgroup.mem_subgroupOf.mp hz) (y : G) y.2).symm
   have hbZ : ∀ b ∈ B, ∀ y ∈ A ⊔ B, ⁅b, y⁆ ∈ Z := by
     intro b hb y hy
-    obtain ⟨a, ha, b', hb', hxy⟩ := CFSG.Walter.mem_sup_of_le_normalizer hANB hy
+    obtain ⟨a, ha, b', hb', hxy⟩ := gmh_exists_mul_of_mem_sup hANB hy
     rw [← hxy]
     have hbb' : ⁅b, b'⁆ = 1 := by
       rw [commutatorElement_eq_one_iff_mul_comm]
@@ -844,7 +823,7 @@ theorem centralizer_le_of_order_three_of_P_sub_Q_of_ne
     have h := pow_card_eq_one' (G := ↥A) (x := ⟨x, hx⟩)
     simpa [hAcard] using congrArg Subtype.val h
   have hcardAUB : Nat.card ↥(A ⊔ B) = 81 := by
-    have h := CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.card_sup_mul_card_inf_of_commute
+    have h := card_sup_mul_card_inf_of_comm
       (A := A) (B := B) hAB_comm
     rw [hAinfB, Subgroup.card_bot, hAcard, hBcard] at h
     omega

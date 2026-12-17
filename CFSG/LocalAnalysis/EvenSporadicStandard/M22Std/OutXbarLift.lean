@@ -4,6 +4,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutSetup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.XbarSetup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -24,7 +26,7 @@ theorem mem_L1_of_mem_centralizer {P : Subgroup G} (hP : IsPGroup 2 P) (hL1P : L
   have hLN : ∀ l ∈ L1, ∀ y ∈ N, l * y * l⁻¹ ∈ N := fun l hl y hy =>
     S.N_norm l (mem_centralizer_iff.2 fun w hw => S.L1_comm w hw l hl) y hy
   have hc : p ∈ N ⊔ L1 := by rw [S.N_sup]; exact hpC
-  obtain ⟨n, hn, l, hl, rfl⟩ := exists_mul_of_normalizes hLN hc
+  obtain ⟨n, hn, l, hl, rfl⟩ := mem_sup_of_normalizes hLN hc
   have hnP : n ∈ P := by
     have : n = n * l * l⁻¹ := by group
     rw [this]

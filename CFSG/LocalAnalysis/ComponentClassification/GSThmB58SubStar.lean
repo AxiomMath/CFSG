@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S3c
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7SuzTau
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58NFb
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7OS1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -63,15 +67,6 @@ theorem normalizer_eq_centralizer_of_card_two {E : Subgroup G} (hE : Nat.card E 
       exact hzE
 
 variable [Finite G]
-
-omit [Finite G] in
-theorem orderOf_eq_two_of_card_two {E : Subgroup G} (hE : Nat.card E = 2) {e : G}
-    (he : e ∈ E) (he1 : e ≠ 1) : orderOf e = 2 := by
-  have h1 := orderOf_dvd_natCard (⟨e, he⟩ : ↥E)
-  rw [Subgroup.orderOf_mk, hE] at h1
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h2 | h2
-  · exact absurd (orderOf_eq_one_iff.mp h2) he1
-  · exact h2
 
 theorem layerIn_eq_self_of_isPComponent {L Y : Subgroup G} (hLY : L ≤ Y)
     (hL : IsPComponent 2 (L.subgroupOf Y)) : layerIn L = L := by
@@ -131,7 +126,7 @@ theorem dihedral_step {G : Type} [Group G] [Finite G] {S' P E B' : Subgroup G} {
     normalizer_eq_centralizer_of_card_two hB' hbB hb1
   have hb2 : orderOf b = 2 := orderOf_eq_two_of_card_two hB' hbB hb1
   have hcb₀ : Nat.card (centralizer ({(⟨b, hB'P hbB⟩ : ↥P)} : Set ↥P)) = 4 := by
-    rw [centralizer_singleton_subgroupOf, Six.card_subgroupOf_eq, inf_comm, ← hNB]
+    rw [centralizer_subtype_eq, natCard_subgroupOf_eq_inf, inf_comm, ← hNB]
     exact hcb
   obtain ⟨p₀, r₀, hcl₀, hc₀, hr₀, hrel₀⟩ := suzukiTausskyInput ↥P hP2 h8 ⟨b, hB'P hbB⟩
     (by rw [Subgroup.orderOf_mk]; exact hb2) hcb₀
@@ -198,8 +193,8 @@ theorem dihedral_step {G : Type} [Group G] [Finite G] {S' P E B' : Subgroup G} {
     exact mem_inf.mpr ⟨haP, mem_centralizer_singleton_iff.mpr (haC p (hPS hpP)).symm⟩
   have hinvZ : ∀ u ∈ zpowers p, orderOf u = 2 → u = a := by
     intro u hu hu2
-    have h3 := eq_of_orderOf_eq_two_of_isCyclic (C := ↥(zpowers p)) (w := ⟨u, hu⟩)
-      (w' := ⟨a, haZ⟩) (by rw [Subgroup.orderOf_mk]; exact hu2)
+    have h3 := eq_of_orderOf_two_of_isCyclic (A := ↥(zpowers p)) (x := ⟨u, hu⟩)
+      (y := ⟨a, haZ⟩) (by rw [Subgroup.orderOf_mk]; exact hu2)
       (by rw [Subgroup.orderOf_mk]; exact ha)
     exact congrArg Subtype.val h3
   have hbig : ∀ F : Subgroup G, F ≤ P → 2 < Nat.card F → a ∈ F := by
@@ -301,7 +296,7 @@ theorem inf_normalizer_B_eq_Q (hCN : centralizer ({h.a} : Set X) ≤ normalizer 
   set c := g⁻¹ with hcdef
   set S' := conjugate h.S c with hS'
   have hconjS' : conjugate S' g = h.S := by
-    rw [hS', conjugate_conjugate, hcdef, inv_mul_cancel, conjugate_one]
+    rw [hS', Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hcdef, inv_mul_cancel, LiteratureLocal.conjugate_one']
   have hconjInf : ∀ A A' : Subgroup X, conjugate (A ⊓ A') g = conjugate A g ⊓ conjugate A' g :=
     fun A A' => Subgroup.map_inf _ _ _ (MulAut.conj g⁻¹).injective
   have hconjN : ∀ F : Subgroup X,
@@ -312,9 +307,9 @@ theorem inf_normalizer_B_eq_Q (hCN : centralizer ({h.a} : Set X) ≤ normalizer 
   have hUS' : U ≤ S' := by
     intro t ht
     have h1 : g⁻¹ * t * g ∈ h.S := (mem_inf.mp (hgU (by
-      rw [mem_conjugate_iff, show g * (g⁻¹ * t * g) * g⁻¹ = t by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * t * g) * g⁻¹ = t by group]
       exact ht))).1
-    rw [hS', mem_conjugate_iff, hcdef, inv_inv]
+    rw [hS', SolAltLit.mem_conjugate_iff_conj, hcdef, inv_inv]
     exact h1
   have hBU : h.B ≤ U := h.B_le_Q.trans hQU
   have hBC : h.B ≤ coreActionKernel h.J := h.B_le.trans inf_le_right
@@ -326,17 +321,17 @@ theorem inf_normalizer_B_eq_Q (hCN : centralizer ({h.a} : Set X) ≤ normalizer 
     have hE'C : E' ≤ coreActionKernel h.J := by
       rw [← hconjC]
       exact map_mono hBC
-    have hE'card : Nat.card E' = Nat.card h.B := GSLit.card_conjugate h.B g
+    have hE'card : Nat.card E' = Nat.card h.B := LocalAnalysis.GorensteinLyons.card_conjugate_wc h.B g
     have hNE' : conjugate (S' ⊓ normalizer (h.B : Set X)) g =
         h.S ⊓ normalizer (E' : Set X) := by
       rw [hconjInf, hconjS', hconjN]
     have hlt' : Nat.card ↥(h.S ⊓ normalizer (h.B : Set X)) <
         Nat.card ↥(h.S ⊓ normalizer (E' : Set X)) := by
-      rw [← hNE', GSLit.card_conjugate]
+      rw [← hNE', LocalAnalysis.GorensteinLyons.card_conjugate_wc]
       exact hlt
     obtain ⟨L, hL⟩ := h.isoCorr_of_lt E' (le_inf hE'S hE'C) (Or.inr ⟨hE'card, hlt'⟩)
     have hL' := Six.isoCorrSub_conjugate hca hcJ hL
-    rw [hE', conjugate_conjugate, mul_inv_cancel, conjugate_one] at hL'
+    rw [hE', Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, LiteratureLocal.conjugate_one'] at hL'
     exact h.not_isoCorrSub_B _ hL'
   have hQN : h.Q ≤ U ⊓ normalizer (h.B : Set X) := le_inf hQU inf_le_right
   have heq : h.Q = S' ⊓ normalizer (h.B : Set X) :=
@@ -393,7 +388,7 @@ theorem inf_normalizer_subB_eq (hc : h.SecCond y)
   have hw₁N : w₁ ∈ N := (mem_inf.mp w.2).2
   have hw₁Q : w₁ ∉ Q' := fun h0 => hwQ h0
   have hw₁NQ : w₁ ∈ normalizer (Q' : Set ↥(h.secSubImg y)) :=
-    (B5a.mem_normalizer_subgroupOf_iff hQ'le).mp hwN
+    (qdd_mem_normalizer_subgroupOf_iff hQ'le).mp hwN
   obtain ⟨g₀, -, hg₀w⟩ := mem_map.mp w₁.2
   have hgB : (g₀ : X) ∈ normalizer (h.B : Set X) := by
     have h1 : (w₁ : h.secBar y) ∈ normalizer (h.secImage y h.B : Set (h.secBar y)) := by
@@ -409,7 +404,7 @@ theorem inf_normalizer_subB_eq (hc : h.SecCond y)
       rw [hQ', ← subgroupOf_normalizer_eq hQH, mem_subgroupOf] at h2
       exact h2
     rw [← hg₀w] at h1
-    exact OS1.mem_normalizer_of_secMk ((h.secB0_le_B y).trans h.B_le_Q) hc.Q_le h1
+    exact SubSylAux.mem_normalizer_of_secMk ((h.secB0_le_B y).trans h.B_le_Q) hc.Q_le h1
   have hcomm : w₁ * hc.subA = hc.subA * w₁ := mem_centralizer_singleton_iff.mp (hS'a hw₁S)
   have hβ : (g₀ : X) * h.a * (g₀ : X)⁻¹ * h.a⁻¹ ∈ h.secB0 y := by
     have h1 : h.secMk y (g₀ * ⟨h.a, haG⟩ * g₀⁻¹ * (⟨h.a, haG⟩ : ↥(h.secG0 y))⁻¹) = 1 := by
@@ -480,7 +475,7 @@ theorem isoCorr_subStar (hc : h.SecCond y)
     apply Nat.eq_of_mul_eq_mul_right hB0pos
     rw [card_secImage hB0B hc.B_le_G0, hB2]
   have hcT : Nat.card (h.secImage y h.T) = 4 := by
-    have h1 := card_secImage (hB0B.trans (B5a.B_le_T h)) hc.T_le_G0
+    have h1 := card_secImage (hB0B.trans (B_le_T' h)) hc.T_le_G0
     have h2 := h.card_T (nP_of_T_eq hT)
     apply Nat.eq_of_mul_eq_mul_right hB0pos
     rw [h1, h2, hB2]
@@ -488,9 +483,9 @@ theorem isoCorr_subStar (hc : h.SecCond y)
   have hTH : h.secImage y h.T ≤ h.secSubImg y :=
     (secImage_mono (inf_le_left.trans inf_le_left : h.T ≤ h.S)).trans (h.secImage_S_le y)
   have hPN : P' ⊓ N = (h.secImage y h.T).subgroupOf (h.secSubImg y) := by
-    rw [hP', inf_right_comm, hQ', coreActionKernel_subJ, ← Sub58.inf_subgroupOf, hc.secImage_T_eq]
+    rw [hP', inf_right_comm, hQ', coreActionKernel_subJ, ← inf_subgroupOf, hc.secImage_T_eq]
   have hcardPN : Nat.card ↥(P' ⊓ N) = 4 := by
-    rw [hPN, Six.card_subgroupOf_eq, inf_eq_left.mpr hTH, hcT]
+    rw [hPN, natCard_subgroupOf_eq_inf, inf_eq_left.mpr hTH, hcT]
   have hPS : ∀ g : ↥(h.secG0 y), (g : X) ∈ h.P →
       h.secMk y g ∈ h.secImage y h.P := fun g hg =>
     mem_map_of_mem _ (show g ∈ h.P.subgroupOf (h.secG0 y) from hg)
@@ -501,7 +496,7 @@ theorem isoCorr_subStar (hc : h.SecCond y)
   have hxT : hc.subX ∉ P' ⊓ N := by
     rw [hPN, mem_subgroupOf]
     intro hx
-    exact hc.not_mem_T ((secMk_mem_secImage_iff (hB0B.trans (B5a.B_le_T h)) _).mp hx)
+    exact hc.not_mem_T ((secMk_mem_secImage_iff (hB0B.trans (B_le_T' h)) _).mp hx)
   have h8 : 8 ≤ Nat.card P' := by
     have hlt : P' ⊓ N < P' := lt_of_le_of_ne inf_le_left (fun he => hxT (by rw [he]; exact hxP))
     have h1 := Subgroup.card_lt_of_lt hlt

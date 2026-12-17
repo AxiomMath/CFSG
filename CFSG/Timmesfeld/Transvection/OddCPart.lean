@@ -191,7 +191,7 @@ variable
   {m : ℕ} (hFn : Nat.card F = (2 ^ n) ^ 2) (he : Even m) (hm : 4 ≤ m)
   (R : SURelations (m / 2) (unitaryInvolution F 2 n) H)
 
-private theorem conj_ξL_levelWeyl {ζ : traceZero (unitaryInvolution F 2 n)}
+public theorem conj_ξL_levelWeyl {ζ : traceZero (unitaryInvolution F 2 n)}
     (hζ : (ζ : F) ≠ 0) {j : Fin (m / 2)} (hj : j.val + 1 < m / 2)
     (a : Fin (m / 2) ⊕ Fin (m / 2)) {c : F} (hc : unitaryInvolution F 2 n c = c) :
     R.toHom hFn he hm (levelWeyl (unitaryInvolution_involutive hFn) ζ j) * R.ξL a c *

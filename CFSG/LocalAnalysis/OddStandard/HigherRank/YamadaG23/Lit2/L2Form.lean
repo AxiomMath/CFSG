@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit.LitTrans
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Lit2.L2Setup
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,12 +10,6 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 
 open Subgroup
 open scoped commutatorElement
-
-private lemma pow_eq_one_or_self {G : Type*} [Group G] {x : G} (hx : x ^ 2 = 1) (n : ℕ) :
-    x ^ n = 1 ∨ x ^ n = x := by
-  rcases Nat.even_or_odd' n with ⟨m, hm | hm⟩
-  · left; rw [hm, pow_mul, hx, one_pow]
-  · right; rw [hm, pow_succ, pow_mul, hx, one_pow, one_mul]
 
 private lemma sq_pow_eq {G : Type*} [Monoid G] (x : G) (n : ℕ) : (x ^ n) ^ 2 = (x ^ 2) ^ n := by
   rw [pow_two, ← pow_add, ← two_mul, pow_mul]
@@ -55,14 +50,14 @@ theorem l2_iota (h : LitCtx Z A) (h4 : ∃ z ∈ Z, orderOf z = 4) : ∃ ι : X,
     obtain ⟨m, hm⟩ := h2dvd_n
     have hz_eq : (z0 ^ 2) ^ m = z := by
       rw [← pow_mul, ← hm, hn]
-    rcases pow_eq_one_or_self hι2 m with h1 | h1
+    rcases pow_of_involution hι2 m with h1 | h1
     · left; rw [← hz_eq]; exact h1
     · right; rw [← hz_eq]; exact h1
   · intro z hz
     obtain ⟨n, hn⟩ := hmemZp z hz
     have hzsq : z ^ 2 = (z0 ^ 2) ^ n := by
       rw [← hn, sq_pow_eq]
-    rcases pow_eq_one_or_self hι2 n with h1 | h1
+    rcases pow_of_involution hι2 n with h1 | h1
     · left; rw [hzsq, h1]
     · right; rw [hzsq, h1]
 

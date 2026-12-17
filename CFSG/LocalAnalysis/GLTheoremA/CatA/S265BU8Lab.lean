@@ -25,6 +25,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011U64Types
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Bridge
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs119
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -46,9 +48,9 @@ private theorem lieModel_of_unTwo {R : Type} [Group R]
     rename_i r q
     rcases r with _ | _ | _ | _ | _ | r <;> try exact hP.elim
     have hq : q.card = 2 := hP
-    obtain ⟨h1, h1'⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+    obtain ⟨h1, h1'⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
       (hq.trans (by norm_num))
-    have hm := CFSG.Models.LieModel.toBlueprint (by decide) (lieModel_twistedA' 4 q hv e)
+    have hm := CFSG.Models.LieModel.toBlueprint (by decide) (lieModel_twistedA_pp 4 q hv e)
     rw [h1, h1'] at hm
     exact ⟨4, Or.inl rfl, hm⟩
   · obtain ⟨d, hv, hP, ⟨e⟩⟩ := CatB.exists_lieIndex h
@@ -56,9 +58,9 @@ private theorem lieModel_of_unTwo {R : Type} [Group R]
     rename_i r q
     rcases r with _ | _ | _ | _ | _ | _ | r <;> try exact hP.elim
     have hq : q.card = 2 := hP
-    obtain ⟨h1, h1'⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+    obtain ⟨h1, h1'⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
       (hq.trans (by norm_num))
-    have hm := CFSG.Models.LieModel.toBlueprint (by decide) (lieModel_twistedA' 5 q hv e)
+    have hm := CFSG.Models.LieModel.toBlueprint (by decide) (lieModel_twistedA_pp 5 q hv e)
     rw [h1, h1'] at hm
     exact ⟨5, Or.inr rfl, hm⟩
 
@@ -95,13 +97,13 @@ theorem exists_label_of_fieldOn_unTwo {G : Type} [Group G] [Finite G] {X S : Sub
   obtain ⟨E, hEC, hE, hna, hperf, -, -⟩ := hcore
   obtain ⟨J₀, hJ₀, hIeq, hTE⟩ := FR.ipart_single hp3 hF.1 hb3 hE hEC hperf hI
   subst hTE
-  have hap : IsPGroup 3 (Subgroup.zpowers b) := isPGroup_zpowers_of_pow_eq_one hb3
+  have hap : IsPGroup 3 (Subgroup.zpowers b) := ggIsPGroup_zpowers hb3
   have hEc := glaPComponent_chevTransfer hp3 hF.1 hap hJ₀
   obtain ⟨e₁⟩ := nonempty_pSimple_equiv_chevTransfer hp3 hF.1 hap hJ₀
   obtain ⟨e₂⟩ := FR.nonempty_pSimple_equiv_of_simple hp3 hE hna hEc
   have := hE
   obtain ⟨u, v, huv⟩ := hna
-  have hZE : Subgroup.center ↥(chevTransfer 3 S J₀) = ⊥ := FR.center_eq_bot_of_simple_nonab huv
+  have hZE : Subgroup.center ↥(chevTransfer 3 S J₀) = ⊥ := center_eq_bot_of_ne huv
   have hEtop : commutator ↥(chevTransfer 3 S J₀) = ⊤ := by
     apply Subgroup.map_injective (chevTransfer 3 S J₀).subtype_injective
     rw [map_commutator_eq, ← MonoidHom.range_eq_map, Subgroup.range_subtype,

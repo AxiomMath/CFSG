@@ -24,7 +24,7 @@ theorem factorization_prime_mul_once
     · exact ha hd
     · exact hh hd
   rw [Nat.mul_assoc, Nat.factorization_mul hp.ne_zero (Nat.mul_ne_zero ha0 hh0),
-    Finsupp.add_apply, hp.factorization, Finsupp.single_eq_same,
+    add_apply, hp.factorization, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hmul]
 
 private theorem divisor_twenty_two_cases (r : ℕ) (hr : r ∣ 22) :

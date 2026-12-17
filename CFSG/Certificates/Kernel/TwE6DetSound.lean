@@ -11,6 +11,10 @@ public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.SeitzGeneration.Lift
 public import CFSG.LieType.SeitzGeneration.RegimesExcFamilies
 public import CFSG.RankThree.PartOne.KE.EDualStabilizer
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.List.Basic
 
 set_option exponentiation.threshold 4096
 
@@ -25,17 +29,13 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
   CFSG.LieType.SeitzGeneration.ExcWideThree.E6DiagRegular
 open scoped Matrix
 
-theorem e6Rho_apply_apply (k : Fin Tag.E6.rank) : e6Rho (e6Rho k) = k := by
-  revert k
-  decide
-
 theorem charMatrix_eq {t : List ℕ} {v : WeylGroup Tag.E6} (hrep : e6Certificate.Represents t v)
     {M : Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ}
     (hv : ∀ x, v • x = M *ᵥ permLattice e6Rho x) :
     charMatrix t = M - (2 : ℤ) • (1 : Matrix (Fin Tag.E6.rank) (Fin Tag.E6.rank) ℤ) := by
   ext i k
   have h1 : (v • (Pi.single (e6Rho k) 1 : Fin Tag.E6.rank → ℤ)) i = M i k := by
-    rw [hv, permLattice_single, e6Rho_apply_apply, Matrix.mulVec_single_one]
+    rw [hv, permLattice_single, LieType.ChevTwo.Inversion.e6Rho_involutive, Matrix.mulVec_single_one]
     rfl
   rw [charMatrix, Matrix.of_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, ← h1,
     ← (hrep.2 (e6Rho k)).2]
@@ -50,16 +50,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmes
   CFSG.StandardType.TableCRes CFSG.LieType.SeitzGeneration
   CFSG.LieType.SeitzGeneration.ExcWideThree.E6DiagRegular CFSG.RankThree.E6
 open scoped Matrix
-
-theorem nland (x n : ℕ) : Nat.land x (2 ^ n - 1) = x % 2 ^ n := Nat.and_two_pow_sub_one_eq_mod x n
-
-theorem nshr (x n : ℕ) : Nat.shiftRight x n = x / 2 ^ n := Nat.shiftRight_eq_div_pow x n
-
-theorem nshl (x n : ℕ) : Nat.shiftLeft x n = x * 2 ^ n := Nat.shiftLeft_eq x n
-
-theorem nmul (a b : ℕ) : Nat.mul a b = a * b := rfl
-
-theorem nadd (a b : ℕ) : Nat.add a b = a + b := rfl
 
 theorem letN_eq {α : Sort u} (y : ℕ) (k : ℕ → α) : letN y k = k y := by
   cases y <;> rfl
@@ -252,7 +242,7 @@ theorem tab_foldr (RT p v : ℕ) : ∀ N c, (List.range N).foldr (fun k acc =>
   | N + 1, c => by
     rw [List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil, tab_foldr RT p v N,
       Finset.sum_range_succ, letN_eq, letN_eq]
-    simp only [nland, nshr, nshl, nmul, nadd]
+    simp only [ps_land, sh_div, k7_shl, CFSG.r_mul, CFSG.r_add]
     unfold rIdx
     ring
 
@@ -300,14 +290,6 @@ theorem getD_eraseIdx (l : List (Fin 6)) (j k : ℕ) :
   simp only [List.getD_eq_getElem?_getD, List.getElem?_eraseIdx]
   split_ifs <;> rfl
 
-theorem val_succAbove {m : ℕ} (j : Fin (m + 1)) (k : Fin m) :
-    (j.succAbove k : ℕ) = if (k : ℕ) < j then (k : ℕ) else (k : ℕ) + 1 := by
-  rcases lt_or_ge (k : ℕ) j with h | h
-  · rw [Fin.succAbove_of_castSucc_lt _ _ (by rw [Fin.lt_def]; exact h), ite_eq_left h]
-    rfl
-  · rw [Fin.succAbove_of_le_castSucc _ _ (by rw [Fin.le_def]; exact h), ite_eq_right (by omega)]
-    rfl
-
 theorem Dl_succ (A : Matrix (Fin 6) (Fin 6) R) {m : ℕ} (hm : m + 1 ≤ 6) (l : List (Fin 6)) :
     Dl A (m + 1) l = ∑ j : Fin (m + 1),
       (-1) ^ (j : ℕ) * A ⟨5 - m, by omega⟩ (l.getD j 0) * Dl A m (l.eraseIdx j) := by
@@ -319,7 +301,7 @@ theorem Dl_succ (A : Matrix (Fin 6) (Fin 6) R) {m : ℕ} (hm : m + 1 ≤ 6) (l :
   simp only [Matrix.of_apply, hrow]
   congr 2
   ext i k
-  simp only [Matrix.submatrix_apply, Matrix.of_apply, getD_eraseIdx, val_succAbove]
+  simp only [Matrix.submatrix_apply, Matrix.of_apply, getD_eraseIdx, Fin.val_succAbove]
   congr 1
   exact Fin.ext (by simp only [Fin.val_succ]; omega)
 
@@ -369,14 +351,6 @@ theorem dotT_cast (T : ℕ) : ∀ ts : List ℕ,
     change ((dotT T ts + lnT T (t % 128) * lnT T (72 + t / 128) : ℕ) : Z) = _
     push_cast
     ring
-
-theorem sum_map_range {M : Type*} [AddCommMonoid M] (f : ℕ → M) : ∀ n,
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i
-  | 0 => by simp
-  | n + 1 => by
-    rw [List.range_succ, List.map_append, List.sum_append, sum_map_range f n,
-      Finset.sum_range_succ]
-    simp
 
 theorem length_bitsOf (S : ℕ) : (bitsOf S).length ≤ 6 := by
   unfold bitsOf
@@ -546,7 +520,7 @@ theorem exists_tuple
     have hj6 : (j : ℕ) < 6 := j.2
     have h1 := (hurep.2 j).2
     rw [getD_decodeT hj6, lane_mod_pow hj6] at h1
-    rw [← h1, (hg j (by omega)).2, root_single]
+    rw [← h1, (hg j (by omega)).2, Monster.B.E6.StdF4.certRoot_simple]
   subst hug
   refine ⟨p, hp, c, hc, ?_⟩
   have hvlt := lt_of_represents hvrep
@@ -558,7 +532,7 @@ theorem exists_tuple
       ← List.getD_eq_getElem _ 0 hj]
   have hy := hvlt _ (getD_mem' 0 hj)
   rw [hget]
-  refine ⟨by rw [roots_length]; exact (hg _ hy).1, ?_⟩
+  refine ⟨by rw [C2E6Std.length_e6Certificate]; exact (hg _ hy).1, ?_⟩
   rw [(hg _ hy).2, (hvrep.2 j).2, mul_smul]
 
 theorem rIdx_eq (p c : ℕ) (k : Fin TwistTag.E6.tag.rank) :
@@ -614,7 +588,7 @@ theorem absK_lnT {vp p v T : ℕ} {done : List ℕ}
 
 theorem graft_eq (G T : ℕ) : graft G T = G % 2 ^ 2368 + T / 2 ^ 2368 * 2 ^ 2368 := by
   unfold graft
-  rw [nadd, nland, nshl, nshr]
+  rw [r_add, ps_land, k7_shl, sh_div]
 
 theorem lnT_graft (G T L : ℕ) : lnT (graft G T) L = if L < 72 then lnT G L else lnT T L := by
   simp only [graft_eq, lnT_eq]
@@ -739,7 +713,7 @@ theorem charpoly_two_of_checks
       rfl
     rw [e, rIdx_eq]
     have h := (hrep.2 (TwistTag.E6.perm ⟨k, hk⟩)).1
-    rwa [roots_length] at h
+    rwa [C2E6Std.length_e6Certificate] at h
   have hmem := List.all_eq_true.1 hcov c hc
   simp only [memVT, List.any_eq_true, Bool.and_eq_true, beq_iff_eq, List.contains_iff_mem] at hmem
   obtain ⟨g1, hg1, -, g2, hg2, -, g3, hg3, hcg3⟩ := hmem

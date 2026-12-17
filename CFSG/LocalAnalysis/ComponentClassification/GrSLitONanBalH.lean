@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitONanBalL34
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitONanBalOne
+import CFSG.Shared.Certificates.Kernel.ONanF2.Glue
 
 public section
 
@@ -252,7 +253,7 @@ theorem oneClass_and_centralizer_x_le
   let DH : FusCtx H w1 w2 w3 ws wt :=
     { fr := hfr
       E := hfr.emb' hz alpBound_cert
-      hF := f2Check_cert
+      hF := KC.ONanF2.Glue.f2Check_true
       P := D.P.subtype hPle
       hP := hP'
       noIdx := noIdx_of_le D hH }

@@ -46,7 +46,7 @@ theorem nf_conjClosure_le_centralizer_Z (h36 : A36ForSQTK) (h : Hyp331 G T M L D
     (hKf : ¬ quasithinIsFaithfulLocal T K) :
     conjClosure K T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
   have hKC := nf_le_centralizer_Z h36 h hH₀ hK hKf
-  have hTC := CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+  have hTC := A5.T_le_centralizer_omegaOneCenter T
   refine conjClosure_le fun t ht k hk => ?_
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (hTC ht) (hKC hk)) (Subgroup.inv_mem _ (hTC ht))
 
@@ -118,7 +118,7 @@ theorem inf_centralizer_mPlus_eq_bot (h36 : A36ForSQTK)
   by_contra hne
   set P := quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (mPlus L T : Set G) with hP
   have hZT : quasithinOmegaOneCenter T ≤ T := (Subgroup.closure_le _).2 fun _ hz => hz.1.1
-  have hTC := CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T
+  have hTC := A5.T_le_centralizer_omegaOneCenter T
   have hKC := nf_le_centralizer_Z h36 c.hyp c.inH_H₀ c.K_comp c.nonfaithful
   have hP2 : IsPGroup 2 P := c.hyp.sylow.1.to_le (inf_le_left.trans hZT)
   have hcentP : ∀ X : Subgroup G, X ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) →
@@ -135,7 +135,7 @@ theorem inf_centralizer_mPlus_eq_bot (h36 : A36ForSQTK)
     intro p hp
     exact (Subgroup.mem_centralizer_iff.mp hp.2 x hx).symm
   have hloc : IsTwoLocal (Subgroup.normalizer (P : Set G)) := ⟨P, hne, hP2, rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hKT : K ⊔ T ≤ Subgroup.normalizer (P : Set G) := sup_le (hcentP K hKC) (hcentP T hTC)
   have hM'eq : M' = Subgroup.normalizer (conjClosure K T : Set G) :=
     (c.uniqueM h128 h37 h38 h39).2 M' ⟨hM', hKT.trans hle⟩

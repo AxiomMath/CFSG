@@ -368,7 +368,7 @@ theorem tI1 : tableI1OK = true := by
     intro i hi
     have hi' : i < TI1.cnt := by simpa [hRec] using hi
     have hv := allN_spec t10 i (by rw [← (headI_spec kH1).2.2.1]; exact hi')
-    simp only [CFSG.KC.BfsPin.strictB_app, bAnd_iff] at hv
+    simp only [CFSG.KS.Raw.strictB_eq, bAnd_iff] at hv
     obtain ⟨hq, he⟩ := hv
     have epc : pcomp 1408 11 (mask 11) (TI1.T i) (TI1.T i) = pc (TI1.T i) (TI1.T i) := rfl
     rw [← getElem!_pos _ i hi, hRec_get hi', compT_unpack (hT i hi') (hT i hi'), epc,
@@ -393,7 +393,7 @@ theorem tI3 : tableI3OK = true := by
   have t := kT3
   simp only [bAnd_iff] at t
   obtain ⟨t1, t3, t5, t6⟩ := t
-  simp only [CFSG.KC.BfsPin.strictB_app] at t6
+  simp only [CFSG.KS.Raw.strictB_eq] at t6
   have t3' : ∀ j < 4, blkTrivK 1408 11 4 (TB.F 2) (TI4.GI j) = true ∧
       Nat.blt (TW3 j) TI3.cnt = true ∧ Nat.beq (TI3.T (TW3 j)) (TI4.GI j) = true := by
     intro j hj
@@ -462,3 +462,9 @@ theorem tI3 : tableI3OK = true := by
 end CFSG.KD.HN1408
 
 end
+
+namespace CFSG.KD.HN1408.Lift
+
+public theorem hcnt : TI1.cnt = 256 := (headI_spec kH1).2.2.1
+
+end CFSG.KD.HN1408.Lift

@@ -26,7 +26,7 @@ theorem kBT : allN 4 (fun j => Nat.beq (SuzBtT0.G j)
 theorem hgT : ∀ j < 4, ∀ x : Fin 1782, pg 11 (mask 11) (SuzBtT0.G j) x = t0Gen j x :=
   fun j hj x => by
     rw [Nat.eq_of_beq_eq_true (allN_spec kBT j hj)]
-    exact pg_decK (C1Model.t0Decs_ok hj).1 (C1Model.t0Decs_ok hj).2 x
+    exact pg_decK (SuzC1EG.t0Decs_ok hj).1 (SuzC1EG.t0Decs_ok hj).2 x
 
 theorem hbT : ∀ t : Fin 3, pg 11 (mask 11) SuzBtT0.B t = c1Base t := by
   intro t
@@ -120,7 +120,7 @@ theorem fixed_t0 {x : Equiv.Perm (Fin 1782)} (hx : x ∈ T0) (h2 : x * x = 1) (h
       refine ⟨⟨p, hp⟩, Fin.ext ?_, rfl⟩
       rw [← btWalk_spec hgT hpT hfixT hbT hi hx he ⟨p, hp⟩]
       exact Nat.beq_eq.mp hb
-  rw [fixedCard_eq_filter, ← Finset.card_map Fin.valEmbedding, hm, ← btCntN_eq, hc]
+  rw [CFSG.Sporadic.SuzRecog.SuzL34Cert.fixedCard_eq_card_filter, ← Finset.card_map Fin.valEmbedding, hm, ← btCntN_eq, hc]
 
 theorem sq_val {H : Subgroup (Equiv.Perm (Fin 1782))} {x : H} (h : x * x = 1) :
     (x : Equiv.Perm (Fin 1782)) * x = 1 := congrArg Subtype.val h

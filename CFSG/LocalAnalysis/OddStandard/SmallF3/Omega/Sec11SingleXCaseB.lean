@@ -60,7 +60,7 @@ theorem caseB_e {s b e : G} (hQ1 : ∀ q ∈ twoCoreIn K1, s * q * s⁻¹ ∈ tw
   have hc1Q : c1 ∈ twoCoreIn K1 := by
     rw [hc1]
     exact mul_mem (hQ1 b hb) (inv_mem hb)
-  have hc1K1 : c1 ∈ K1 := twoCoreIn_le_self K1 hc1Q
+  have hc1K1 : c1 ∈ K1 := twoCoreIn_le K1 hc1Q
   have hc1sq : c1 * c1 = z := c.sq_eq_z1 hc1Q hsb
   have hc2B : c2 ∈ K2.subgroupOf (K1 ⊔ K2) := by
     rw [hc2]
@@ -110,7 +110,7 @@ theorem caseB_u {s b : G} (hsR : s ∈ R) (hs2 : s * s = 1)
   set ω : ↥(K1 ⊔ K2) := c.pair.embB (K5.k5g 0) with hω
   set ω' : ↥(K1 ⊔ K2) := c.pair.embB q * ω * (c.pair.embB q)⁻¹ with hω'
   set b' : ↥(K1 ⊔ K2) :=
-    ⟨b⁻¹, Subgroup.mem_sup_left (twoCoreIn_le_self K1 (inv_mem hb))⟩ with hb'
+    ⟨b⁻¹, Subgroup.mem_sup_left (twoCoreIn_le K1 (inv_mem hb))⟩ with hb'
   set κ : ↥(K1 ⊔ K2) := b' * ω with hκ
   obtain ⟨k, hk, n, hn, hkn⟩ := c.rho.lift κ
   obtain ⟨n', hn', hact⟩ := c.rho.act ⟨s, hsR⟩ k n κ hk hn hkn
@@ -142,8 +142,8 @@ theorem caseB_u {s b : G} (hsR : s ∈ R) (hs2 : s * s = 1)
     simpa only [mul_inv_rev, inv_inv, mul_assoc] using h
   have hk' : k = n * (b⁻¹ * (ω : G)) := by
     rw [hkn, hκ, Subgroup.coe_mul, hb']
-  have hA2K1 : s * b * s⁻¹ ∈ K1 := twoCoreIn_le_self K1 (hQ1 b hb)
-  have hA4K1 : b⁻¹ ∈ K1 := twoCoreIn_le_self K1 (inv_mem hb)
+  have hA2K1 : s * b * s⁻¹ ∈ K1 := twoCoreIn_le K1 (hQ1 b hb)
+  have hA4K1 : b⁻¹ ∈ K1 := twoCoreIn_le K1 (inv_mem hb)
   have hA1K2 : (ω' : G)⁻¹ ∈ K2 := K2.inv_mem hW'K2
   have hA2K : s * b * s⁻¹ ∈ K1 ⊔ K2 := Subgroup.mem_sup_left hA2K1
   have hA1K : (ω' : G)⁻¹ ∈ K1 ⊔ K2 := Subgroup.mem_sup_right hA1K2
@@ -197,7 +197,7 @@ theorem caseB {h s b : G} (hh : h ∈ centralizer ({z} : Set G)) (hs : s = h⁻�
     intro y hy
     have hyz : y = z := by simpa using hy
     rw [hyz]
-    exact Subgroup.mem_centralizer_iff.mp (sec11c_oTwoRes_le _ hk) z c.z_D
+    exact Subgroup.mem_centralizer_iff.mp (PspFrame.oTwoRes_le _ hk) z c.z_D
   have hsC : s ∈ centralizer ({z} : Set G) := c.R_H hsR
   have huC : s * k⁻¹ * s * k ∈ centralizer ({z} : Set G) :=
     mul_mem (mul_mem (mul_mem hsC (inv_mem hkC)) hsC) hkC

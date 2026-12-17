@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JD3A
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,17 +11,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {H : Type} [Group H] [Finite H] {Q Y V V' B : Subgroup H} {ρ t τ l y z v₁ v₂ : H}
-
-private theorem mul_self_mul_self_eq_one_of_pow_three {G : Type*} [Group G] {r : G}
-    (h : r ^ 3 = 1) : r * (r * r) = 1 := by
-  rw [show r * (r * r) = r ^ 3 by
-    rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_add, pow_two, pow_one]
-    group]
-  exact h
-
-private theorem mul_self_eq_inv_of_pow_three {G : Type*} [Group G] {r : G} (h : r ^ 3 = 1) :
-    r * r = r⁻¹ :=
-  (inv_eq_of_mul_eq_one_right (mul_self_mul_self_eq_one_of_pow_three h)).symm
 
 
 namespace ZJData

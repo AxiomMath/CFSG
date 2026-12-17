@@ -53,16 +53,6 @@ section Matrix
 @[expose] def reeB : Matrix (Fin ReeTag.F4.tag.rank) (Fin ReeTag.F4.tag.rank) ℤ :=
   Matrix.of fun i k => if i = ReeTag.F4.perm k then ((ReeTag.F4.relationExponent 0 i : ℕ) : ℤ) else 0
 
-theorem relationExponent_eq_two_pow_mul (a : ℕ) (j : Fin ReeTag.F4.tag.rank) :
-    ((ReeTag.F4.relationExponent a j : ℕ) : ℤ) = 2 ^ a * ((ReeTag.F4.relationExponent 0 j : ℕ) : ℤ) := by
-  by_cases hj : j ∈ ReeTag.F4.longSet
-  · rw [relExp_long a j hj, relExp_long 0 j hj]
-    push_cast
-    ring
-  · rw [relExp_short a j hj, relExp_short 0 j hj]
-    push_cast
-    ring
-
 variable {L : Type} [Field L] {a : ℕ}
 
 theorem reeTuple_eq_zpowMatrix [CharP L 2] (b : Fin ReeTag.F4.tag.rank → Lˣ) :
@@ -132,7 +122,7 @@ theorem exists_reeFrob_lift (hF : IsReeFrob a F) (w : WeylGroup ReeTag.F4.tag)
   obtain ⟨c, hc⟩ := exists_reeFrob_correction hF w hdet a'
   rw [← ha'] at hc
   have hTadj : rootDiagUnit ReeTag.F4.tag c ∈ adjointGroup ReeTag.F4.tag L :=
-    torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup c)
+    RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup c)
   have hnuadj : nu ∈ adjointGroup ReeTag.F4.tag L := canonicalRep_mem_adjointGroup _ L u
   have hF' : n₀ * Fext F (rootDiagUnit ReeTag.F4.tag c) * n₀⁻¹ ∈ torusGroup ReeTag.F4.tag L := by
     rw [hF.fext_rootDiagUnit c, canonicalRep_conj_rootDiagUnit]

@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalLowDimCoverage
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalFourSplitQuotient
 public import CFSG.Quasithin.Background.C118BridgeAlg
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
@@ -25,6 +24,8 @@ public import CFSG.Quasithin.Background.C1Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+public import CFSG.Foundations.Catalog
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -36,14 +37,6 @@ namespace CFSG.StandardType
 namespace OrthTorus
 
 open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
-
-private theorem tbjQ2Aux_isSolvable_of_prime_dvd {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (h : ∀ r : ℕ, r.Prime → r ∣ Nat.card G → r = a ∨ r = b) : Group.IsSolvable G := by
-  refine CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two ?_
-  refine (Finset.card_le_card ?_).trans (Finset.card_le_two (a := a) (b := b))
-  intro r hr
-  rw [Finset.mem_insert, Finset.mem_singleton]
-  exact h r (Nat.prime_of_mem_primeFactors hr) (Nat.dvd_of_mem_primeFactors hr)
 
 theorem tbjQ2_isSolvable_orthogonalGroup_split_four {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK2 : Nat.card K = 2) {W : Type} [AddCommGroup W] [Module K W] [FiniteDimensional K W]
@@ -67,26 +60,7 @@ theorem tbjQ2_isSolvable_orthogonalGroup_split_four {K : Type} [Field K] [Finite
     CFSG.LocalAnalysis.ComponentInitial.orthogonal_low_dimensional_fixed_derived_component_coverage
       R hR hcase
   have hprime := (hcov.1 (Or.inr ⟨⟨h4, hsplit⟩, Or.inl hK2⟩)).1
-  exact tbjQ2Aux_isSolvable_of_prime_dvd hprime
-
-private theorem tbjQ2Aux_exists_unit_sq {K : Type} [Field K] [Finite K] [CharP K 2]
-    (δ : Kˣ) : ∃ c : Kˣ, c ^ 2 = δ := by
-  obtain ⟨r, hr⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) (δ : K)
-  have hr0 : r ≠ 0 := by
-    rintro rfl
-    simp at hr
-  exact ⟨Units.mk0 r hr0, Units.ext (by simp [hr, pow_two])⟩
-
-private theorem tbjQ2Aux_rho_mem_specialImage {K : Type} [Field K] [Finite K] [CharP K 2]
-    (z : equalDeterminants K) : rho z ∈ specialImage K := by
-  obtain ⟨c, hc⟩ := tbjQ2Aux_exists_unit_sq (commonDeterminant z)⁻¹
-  have hdet : commonDeterminant (scalarPair c) = c ^ 2 := by
-    apply Units.ext
-    simp [commonDeterminant, scalarPair, Matrix.GeneralLinearGroup.det, pow_two]
-  have h1 : commonDeterminant (z * scalarPair c) = 1 := by
-    rw [map_mul, hdet, hc, mul_inv_cancel]
-  have h2 := rho_mem_specialImage_of_commonDeterminant (z * scalarPair c) h1
-  rwa [map_mul, rho_scalarPair, mul_one] at h2
+  exact Quasithin.SzG11G94.isSolvable_of_prime_divisors hprime
 
 private theorem tbjQ2Aux_sl2_sq_mem_commutator {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK2 : Nat.card K = 2) :
@@ -114,7 +88,7 @@ private theorem tbjQ2Aux_rho_sq_mem_commutator {K : Type} [Field K] [Finite K] [
     (hK2 : Nat.card K = 2) (z : equalDeterminants K) :
     (rho z) ^ 2 ∈ commutator (DeterminantIsometries K) := by
   classical
-  have hmem : rho z ∈ specialImage K := tbjQ2Aux_rho_mem_specialImage z
+  have hmem : rho z ∈ specialImage K := RankThree.PartOne.rho_mem_specialImage_char2 z
   obtain ⟨w, hw⟩ := hmem
   rw [← hw]
   rw [← map_pow]

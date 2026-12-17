@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.TabX
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.TwoFourAbstract
 import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeKAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -56,32 +58,15 @@ theorem not_mem_rK (hP : Nat.card ↥P1408 = 177408000) {c p : ℕ} (hc : c < 30
     (h : gapK (cdOf RR) 256 c p = true) : elC c ∉ rK :=
   not_mem_of_gapK hP (by norm_num) rRows rGen_lt hc h
 
-theorem conj_mem_closure {G : Type} [Group G] {s : Set G} {u : G}
-    (h : ∀ g ∈ s, u * g * u⁻¹ ∈ closure s) : ∀ d ∈ closure s, u * d * u⁻¹ ∈ closure s := by
-  intro d hd
-  induction hd using Subgroup.closure_induction with
-  | mem g hg => exact h g hg
-  | one =>
-    rw [mul_one, mul_inv_cancel]
-    exact one_mem _
-  | mul a b _ _ ha hb =>
-    have e : u * (a * b) * u⁻¹ = (u * a * u⁻¹) * (u * b * u⁻¹) := by group
-    rw [e]
-    exact mul_mem ha hb
-  | inv a _ ha =>
-    have e : u * a⁻¹ * u⁻¹ = (u * a * u⁻¹)⁻¹ := by group
-    rw [e]
-    exact inv_mem ha
-
 theorem dgens_parts (hP : Nat.card ↥P1408 = 177408000) {m : ℕ} (hm : m < 3) :
     ∃ x y, x < 30720 ∧ y < 30720 ∧ elC (dGen m) = elC x * elC y * (elC x)⁻¹ * (elC y)⁻¹ := by
   have h0 := dgens_ok
   unfold dGensK at h0
   have h := allN_spec h0 m hm
-  simp only [strictB_x] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, e⟩ := mkA h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, e⟩ := SporSch.Pf.band_t h
   have hd := Nat.blt_eq.mp a
   have hx := Nat.blt_eq.mp b
   have hy := Nat.blt_eq.mp c
@@ -97,11 +82,11 @@ theorem norm_parts (hP : Nat.card ↥P1408 = 177408000) {l m : ℕ} (hl : l < 2)
   have h0 := norm_ok
   unfold normK at h0
   have h1 := allN_spec h0 l hl
-  simp only [strictB_x] at h1
+  simp only [CFSG.KS.PF.strictB_eqP] at h1
   have h := allN_spec h1 m hm
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨e1, e2⟩ := mkA h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨e1, e2⟩ := SporSch.Pf.band_t h
   have ha := Nat.blt_eq.mp a
   have hb := Nat.blt_eq.mp b
   have hU := repC_G hl
@@ -142,7 +127,7 @@ theorem conj_mem_dK (hP : Nat.card ↥P1408 = 177408000) :
       rcases hw' with rfl | rfl
       · exact ⟨0, by norm_num, rfl⟩
       · exact ⟨1, by norm_num, rfl⟩
-    refine ⟨conj_mem_closure ?_, conj_mem_closure ?_⟩
+    refine ⟨fh7_closure_conj ?_, fh7_closure_conj ?_⟩
     · rintro _ ⟨m, hm, rfl⟩
       exact (norm_parts hP hl hm).1
     · rintro _ ⟨m, hm, rfl⟩
@@ -157,21 +142,21 @@ theorem quot_parts (hP : Nat.card ↥P1408 = 177408000) :
     uK 0 * uK 0 ∈ dK ∧ uK 1 * uK 1 ∈ dK ∧ uK 0 ∉ dK ∧ uK 1 ∉ dK ∧ uK 0 * (uK 1)⁻¹ ∉ dK := by
   have h := quot_ok
   unfold quotK at h
-  simp only [strictB_x] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   generalize hN : nm = N at h
   generalize hG : G = Gt at h
-  obtain ⟨a1, h⟩ := mkA h
-  obtain ⟨a2, h⟩ := mkA h
-  obtain ⟨a3, h⟩ := mkA h
-  obtain ⟨e1, h⟩ := mkA h
-  obtain ⟨e2, h⟩ := mkA h
-  obtain ⟨b1, h⟩ := mkA h
-  obtain ⟨b2, h⟩ := mkA h
-  obtain ⟨s1, h⟩ := mkA h
-  obtain ⟨s2, h⟩ := mkA h
-  obtain ⟨v1, h⟩ := mkA h
-  obtain ⟨g1, h⟩ := mkA h
-  obtain ⟨g2, g3⟩ := mkA h
+  obtain ⟨a1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨a2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨a3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨e1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨e2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨s1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨s2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨v1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨g1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨g2, g3⟩ := SporSch.Pf.band_t h
   subst hN hG
   have h1 := Nat.blt_eq.mp a1
   have h2 := Nat.blt_eq.mp a2
@@ -227,7 +212,7 @@ theorem dK_eq (hP : Nat.card ↥P1408 = 177408000) : derivedOf xK = dK := by
     obtain ⟨x, y, hx, hy, e⟩ := dgens_parts hP hm
     beta_reduce
     rw [e]
-    exact commutator_mem_derivedOf (elC_mem hP hx) (elC_mem hP hy)
+    exact Section4.XModel.mem_derivedOf_comm (elC_mem hP hx) (elC_mem hP hy)
 
 theorem named_facts (hP : Nat.card ↥P1408 = 177408000) :
     nm 62 < 30720 ∧ elC (nm 62) = elemB ∧ elemB ∈ rK ∧ nm 63 < 30720 ∧
@@ -236,20 +221,20 @@ theorem named_facts (hP : Nat.card ↥P1408 = 177408000) :
         m₂ * elC (nm 63) = elC (nm 63) * m₂ ∧ m₁ * m₂ * m₁⁻¹ * m₂⁻¹ ∉ rK := by
   have h := named_ok
   unfold namedK at h
-  simp only [strictB_x] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   generalize hN : nm = N at h
   generalize hW : WK wordB = Wb at h
-  obtain ⟨a1, h⟩ := mkA h
-  obtain ⟨a2, h⟩ := mkA h
-  obtain ⟨a3, h⟩ := mkA h
-  obtain ⟨eb, h⟩ := mkA h
-  obtain ⟨at0, h⟩ := mkA h
-  obtain ⟨g1, h⟩ := mkA h
-  obtain ⟨b1, h⟩ := mkA h
-  obtain ⟨b2, h⟩ := mkA h
-  obtain ⟨k1, h⟩ := mkA h
-  obtain ⟨k2, h⟩ := mkA h
-  obtain ⟨ec, g2⟩ := mkA h
+  obtain ⟨a1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨a2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨a3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨eb, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨at0, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨g1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨k1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨k2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨ec, g2⟩ := SporSch.Pf.band_t h
   subst hN hW
   have h0 := Nat.blt_eq.mp a1
   have h1 := Nat.eq_of_beq_eq_true a2
@@ -303,15 +288,15 @@ theorem sig_facts (hP : Nat.card ↥P1408 = 177408000) :
       ∀ k < 8, zc k < 30720 → elC (zc k) * elC (nm 60) = elC (nm 60) * elC (zc k) := by
   have h := sig_ok
   unfold sigK at h
-  simp only [strictB_x] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   generalize hN : nm = N at h
-  obtain ⟨a1, h⟩ := mkA h
-  obtain ⟨a2, h⟩ := mkA h
-  obtain ⟨n0, h⟩ := mkA h
-  obtain ⟨e3, h⟩ := mkA h
-  obtain ⟨et, h⟩ := mkA h
-  obtain ⟨cb, h⟩ := mkA h
-  obtain ⟨-, hz⟩ := mkA h
+  obtain ⟨a1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨a2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨n0, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨e3, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨et, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨cb, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨-, hz⟩ := SporSch.Pf.band_t h
   subst hN
   have hs := Nat.blt_eq.mp a1
   have ht := Nat.blt_eq.mp a2
@@ -355,10 +340,10 @@ theorem inD_iff (hP : Nat.card ↥P1408 = 177408000) {r : ℕ} (hr : r < 256) :
     inD r = true ↔ elC (cdOf RR r) ∈ dK := by
   have h0 := r_ok
   unfold rAll at h0
-  have hp := (mkA (allN_spec h0 r hr)).2
+  have hp := (SporSch.Pf.band_t (allN_spec h0 r hr)).2
   unfold posK at hp
   unfold inD
-  simp only [strictB_x] at hp ⊢
+  simp only [CFSG.KS.PF.strictB_eqP] at hp ⊢
   constructor
   · intro h
     exact mem_of_atK hP (by norm_num) dRows dGen_lt h
@@ -452,7 +437,7 @@ theorem sq_c1R (hP : Nat.card ↥P1408 = 177408000) :
   have h0 := sq_ok
   unfold sqK at h0
   have h := allN_spec h0 r hr'
-  simp only [strictB_x] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   have hcc : commC (cdOf RR r) (nm 63) = true := (commQ hP h63 hr').2 hc
   rw [hcc] at h
   exact eq_of_eqB hP (mul_mem (elC_mem hP (cd_lt_R hr')) (elC_mem hP (cd_lt_R hr'))) (one_mem _)
@@ -495,57 +480,8 @@ theorem card_sig (hP : Nat.card ↥P1408 = 177408000) :
     (fun r hr => by rw [bAnd_iff, inD_iff hP hr, commQ hP hs hr])
   exact ⟨a.trans (cnt_eq 8 ch441697.cnt8), b.trans (cnt_eq 9 ch441697.cnt9)⟩
 
-private theorem allBlk_of' {b : Nat} {f : Nat → Bool} : ∀ {len : Nat},
-    (∀ l < len, f (Nat.add b l) = true) → allBlk b f len = true
-  | 0, _ => rfl
-  | len + 1, h => by
-    change Bool.rec (motive := fun _ => Bool) false (allBlk b f len) (f (Nat.add b len)) = true
-    rw [h len (Nat.lt_succ_self len), allBlk_of' (fun l hl => h l (Nat.lt_succ_of_lt hl))]
-
-private theorem rec_blocks_of' {f : Nat → Bool} : ∀ {q : Nat},
-    (∀ h < q, allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64) = true) →
-    Nat.rec (motive := fun _ => Bool) true
-      (fun h ih => Bool.rec (motive := fun _ => Bool) false ih
-        (allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64))) q = true
-  | 0, _ => rfl
-  | q + 1, h => by
-    change Bool.rec (motive := fun _ => Bool) false
-      (Nat.rec (motive := fun _ => Bool) true
-        (fun h ih => Bool.rec (motive := fun _ => Bool) false ih
-          (allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64))) q)
-      (allBlk (Nat.shiftLeft q (nat_lit 6)) f (nat_lit 64)) = true
-    rw [h q (Nat.lt_succ_self q), rec_blocks_of' (fun h' hh => h h' (Nat.lt_succ_of_lt hh))]
-
-private theorem allN_of_forall' {n : Nat} {f : Nat → Bool} (h : ∀ i < n, f i = true) :
-    allN n f = true := by
-  have e6 : ∀ x : Nat, Nat.shiftLeft x (nat_lit 6) = x * 64 := fun x => by
-    change x <<< 6 = x * 64
-    rw [Nat.shiftLeft_eq]
-  have e64 : Nat.shiftRight n (nat_lit 6) = n / 64 := by
-    change n >>> 6 = n / 64
-    rw [Nat.shiftRight_eq_div_pow]
-  have er : Nat.land n (nat_lit 63) = n % 64 := by
-    change n &&& (2 ^ 6 - 1) = n % 2 ^ 6
-    exact Nat.and_two_pow_sub_one_eq_mod n 6
-  change Bool.rec (motive := fun _ => Bool) false
-      (Nat.rec (motive := fun _ => Bool) true
-        (fun h ih => Bool.rec (motive := fun _ => Bool) false ih
-          (allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64))) (Nat.shiftRight n (nat_lit 6)))
-      (allBlk (Nat.shiftLeft (Nat.shiftRight n (nat_lit 6)) (nat_lit 6)) f
-        (Nat.land n (nat_lit 63))) = true
-  have hd := Nat.div_add_mod n 64
-  rw [allBlk_of' (fun l hl => h _ (by rw [e6, e64, Nat.add_eq]; rw [er] at hl; omega)),
-    rec_blocks_of' (fun q hq => allBlk_of' (fun l hl => h _ (by
-      have hl' : l < 64 := hl
-      rw [e6, Nat.add_eq]; rw [e64] at hq; omega)))]
-
 private theorem allN_iffT {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true :=
-  ⟨allN_spec, allN_of_forall'⟩
-
-theorem eq_false_of_bIf {b : Bool} (h : bIf(b, false, true) = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h Bool.false_ne_true
+  ⟨allN_spec, Raw.allN_of_forall⟩
 
 theorem comm_of_gens {s : Set (Equiv.Perm (Fin 1408))} {x : Equiv.Perm (Fin 1408)}
     (h : ∀ g ∈ s, g * x = x * g) : ∀ d ∈ closure s, d * x = x * d := by
@@ -590,34 +526,34 @@ theorem z_parts :
       eqB (fun x => ev (zc (nm 59)) x) (fun x => ev (zc (nm 58)) (ev (zc (nm 58)) x)) = false := by
   have h := z_ok
   unfold zK at h
-  simp only [strictB_x] at h
+  simp only [CFSG.KS.PF.strictB_eqP] at h
   generalize hN : nm = N at h
   generalize hZ : ZG = Zg at h
-  obtain ⟨hA, h⟩ := mkA h
-  obtain ⟨hB, h⟩ := mkA h
-  obtain ⟨b58, h⟩ := mkA h
-  obtain ⟨b59, h⟩ := mkA h
-  obtain ⟨n4, h⟩ := mkA h
-  obtain ⟨p4, h⟩ := mkA h
-  obtain ⟨n2, h⟩ := mkA h
-  obtain ⟨p2, q2⟩ := mkA h
+  obtain ⟨hA, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hB, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b58, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b59, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨n4, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨p4, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨n2, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨p2, q2⟩ := SporSch.Pf.band_t h
   subst hN hZ
   refine ⟨fun k hk => ?_, fun k hk => ?_, Nat.blt_eq.mp b58, Nat.blt_eq.mp b59,
-    eq_false_of_bIf n4, p4, fun e => ?_, p2, eq_false_of_bIf q2⟩
-  · obtain ⟨a, b⟩ := mkA (allN_spec hA k hk)
+    MaxD2.bnot_e n4, p4, fun e => ?_, p2, MaxD2.bnot_e q2⟩
+  · obtain ⟨a, b⟩ := SporSch.Pf.band_t (allN_spec hA k hk)
     exact ⟨Nat.blt_eq.mp a, b⟩
   · have h1 := allN_spec hB k hk
-    obtain ⟨a, h1⟩ := mkA h1
-    obtain ⟨b, h1⟩ := mkA h1
-    obtain ⟨c, h1⟩ := mkA h1
-    obtain ⟨d, e⟩ := mkA h1
+    obtain ⟨a, h1⟩ := SporSch.Pf.band_t h1
+    obtain ⟨b, h1⟩ := SporSch.Pf.band_t h1
+    obtain ⟨c, h1⟩ := SporSch.Pf.band_t h1
+    obtain ⟨d, e⟩ := SporSch.Pf.band_t h1
     refine ⟨Nat.blt_eq.mp a, fun hk7 => ?_, allN_spec c, d, fun he => ?_⟩
     · rw [Nat.blt_eq.mpr hk7] at b
       exact Nat.blt_eq.mp b
-    · have e' := eq_false_of_bIf e
+    · have e' := MaxD2.bnot_e e
       rw [he, Nat.beq_refl] at e'
       exact Bool.false_ne_true e'.symm
-  · have e' := eq_false_of_bIf (b := Nat.beq (zc (nm 59)) 0) n2
+  · have e' := MaxD2.bnot_e (c := Nat.beq (zc (nm 59)) 0) n2
     rw [e, Nat.beq_refl] at e'
     exact Bool.false_ne_true e'.symm
 

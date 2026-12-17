@@ -15,14 +15,6 @@ open Module Module.End CFSG.LocalAnalysis.ComponentInitial
 variable {ℓ f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData ℓ f K)
   {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
 
-theorem bar_eq_inv_of_pow_eq_one {p : ℕ} (hpq : p ∣ ℓ ^ f + 1) {μ : K} (hμ : μ ^ p = 1) :
-    h.bar μ * μ = 1 := by
-  have h1 : μ ^ (ℓ ^ f + 1) = 1 := by
-    obtain ⟨k, hk⟩ := hpq
-    rw [hk, pow_mul, hμ, one_pow]
-  rw [UnitaryFieldData.bar_apply, ← pow_succ]
-  exact h1
-
 theorem exists_orthonormal_common_eigenbasis {p : ℕ} [NeZero p] {ζ : K} (hζ : IsPrimitiveRoot ζ p)
     (hpq : p ∣ ℓ ^ f + 1) {B : V →ₛₗ[h.bar] V →ₗ[K] K} (hB : B.IsSymm) (hBl : B.SeparatingLeft)
     {ι : Type*} [Finite ι] (g : ι → End K V) (hcomm : ∀ i j, Commute (g i) (g j))
@@ -64,7 +56,7 @@ theorem exists_orthonormal_common_eigenbasis {p : ℕ} [NeZero p] {ζ : K} (hζ 
       rw [hmem χ i hv, hmem ψ i hw] at h3
       simp only [map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul, RingHom.id_apply] at h3
       linear_combination -h3
-    have hbar := bar_eq_inv_of_pow_eq_one h hpq hpv
+    have hbar := GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq hpv
     have h4 : (χ i - ψ i) * B v w = 0 := by
       linear_combination (χ i) * e1 + (ψ i * B v w) * hbar
     exact (mul_eq_zero.mp h4).resolve_left (sub_ne_zero.mpr hi)
@@ -201,3 +193,47 @@ theorem exists_orthonormal_common_eigenbasis_of_pow_eq_scalar {p : ℕ} [NeZero 
       exact zero_ne_one hμij)
 
 end CFSG.RankThree.PartOne.KCUnitaryPlane
+
+end
+
+namespace CFSG.EvenSporadicStandard.M24Std.CResH3
+open CFSG.LocalAnalysis.ComponentInitial
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.StandardType.ggK1As_exists_primitiveRoot (h : UnitaryFieldData 2 1 K) : ∃ ω : K, IsPrimitiveRoot ω 3 := by
+  classical
+  have hfin := h.finite
+  have : Fintype K := Fintype.ofFinite K
+  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
+  have hord : orderOf g = 3 := by
+    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_eq_fintype_card, Fintype.card_units,
+      ← Nat.card_eq_fintype_card, h.card]
+    norm_num
+  exact ⟨g, IsPrimitiveRoot.coe_units_iff.mpr (hord ▸ IsPrimitiveRoot.orderOf g)⟩
+
+end CFSG.EvenSporadicStandard.M24Std.CResH3
+
+namespace CFSG.RankThree.PartOne.KFU
+open CFSG.LocalAnalysis.ComponentInitial
+variable {ℓ : ℕ} {f : ℕ} {p : ℕ} {K : Type} [Field K] (h : UnitaryFieldData ℓ f K)
+
+include h in
+public theorem exists_isPrimitiveRoot (hp : p.Prime) (hpq : p ∣ ℓ ^ f + 1) :
+    ∃ ζ : K, IsPrimitiveRoot ζ p := by
+  have hfin := h.finite
+  have hdvd : p ∣ Nat.card Kˣ := by
+    rw [Nat.card_units, h.card]
+    have h2 : ℓ ^ (2 * f) = ℓ ^ f * ℓ ^ f := by rw [two_mul, pow_add]
+    have h3 : ℓ ^ f * ℓ ^ f - 1 = (ℓ ^ f + 1) * (ℓ ^ f - 1) := by
+      have := Nat.mul_self_sub_mul_self_eq (ℓ ^ f) 1
+      simpa using this
+    rw [h2, h3]
+    exact Dvd.dvd.mul_right hpq _
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' p hdvd
+  have hzp : IsPrimitiveRoot z p := by
+    have := IsPrimitiveRoot.orderOf z
+    rwa [hz] at this
+  exact ⟨(z : K), IsPrimitiveRoot.coe_units_iff.mpr hzp⟩
+
+end CFSG.RankThree.PartOne.KFU

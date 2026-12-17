@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAutUCentralizer
 public import CFSG.LocalAnalysis.SeitzReduction.FusionGenericAutU2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,7 +27,7 @@ theorem exists_conj_eq_mul_transvection_twoSided {G : Type} [Group G] [Finite G]
     (show t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) from hKt ▸ mem_zpowers t).1
   have hCN := CFSG.EvenSmallLie.centralizer_le_normalizer_of_standard
     hset.standardSetting.standard htC ht
-  have hLt : L ≤ centralizer ({t} : Set G) := SeitzQ2.le_centralizer_singleton_of_mem_centralizer htC
+  have hLt : L ≤ centralizer ({t} : Set G) := le_centralizer_of_mem_centralizer htC
   have hq : ¬(n = 3 ∧ 2 ^ f = 2) := fun h3 => by omega
   obtain ⟨x, z, hz, hxz, hz1, ⟨U, hU⟩, ⟨U', hU'⟩, hact⟩ :=
     exists_conj_eq_mul_twoSided_of_commutator_eq_top_of_autU2

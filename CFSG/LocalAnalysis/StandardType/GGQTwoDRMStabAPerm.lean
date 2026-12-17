@@ -14,40 +14,18 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {m : ℕ}
 
-private lemma p9uRMAP_sum_basis (v : DVec m) : (∑ i : Fin m, v i • dBasis m i) = v := by
+public lemma p9uRMAP_sum_basis (v : DVec m) : (∑ i : Fin m, v i • dBasis m i) = v := by
   conv_rhs => rw [← Module.Basis.sum_repr (dBasis m) v]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Pi.basisFun_repr]
 
-private lemma p9uRMAP_one_eq_sum : (1 : DVec m) = ∑ i, dBasis m i := by
+public lemma p9uRMAP_one_eq_sum : (1 : DVec m) = ∑ i, dBasis m i := by
   funext k
   rw [Finset.sum_apply, Finset.sum_eq_single k]
   · simp [dBasis, Pi.basisFun_apply]
   · intro i _ hi
     simp [dBasis, Pi.basisFun_apply, hi]
   · intro hk; exact absurd (Finset.mem_univ k) hk
-
-private lemma p9uRMAP_dPerm_eval (σ : Equiv.Perm (Fin m)) (v : DVec m) (i : Fin m) :
-    dPerm m σ v i = v (σ.symm i) := by
-  have hlin : (LinearMap.proj i).comp (dPerm m σ : DVec m →ₗ[ZMod 3] DVec m) =
-      LinearMap.proj (σ.symm i) := by
-    refine (dBasis m).ext fun k => ?_
-    change (dPerm m σ (dBasis m k)) i = (dBasis m k) (σ.symm i)
-    rw [dPerm_apply]
-    simp only [dBasis, Pi.basisFun_apply]
-    by_cases h : σ k = i
-    · have hk : σ.symm i = k := by rw [← h, Equiv.symm_apply_apply]
-      rw [h, hk, Pi.single_eq_same, Pi.single_eq_same]
-    · have hk : σ.symm i ≠ k := fun hh => h (by rw [← hh]; exact Equiv.apply_symm_apply σ i)
-      rw [Pi.single_eq_of_ne (show i ≠ σ k from fun hh => h hh.symm),
-        Pi.single_eq_of_ne hk]
-  have := congrArg (fun f : DVec m →ₗ[ZMod 3] ZMod 3 => f v) hlin
-  simpa [LinearMap.comp_apply, LinearMap.proj_apply] using this
-
-theorem qtwoDRMStab_dPerm_const (σ : Equiv.Perm (Fin m)) (c : ZMod 3) :
-    dPerm m σ (fun _ => c) = fun _ => c := by
-  funext j
-  rw [p9uRMAP_dPerm_eval]
 
 private lemma p9uRMAP_dPerm_inv (ρ : Equiv.Perm (Fin m)) :
     (dPerm m ρ)⁻¹ = dPerm m ρ⁻¹ := by
@@ -286,26 +264,26 @@ private lemma p9uRMAP_conjPerm_isSwap {b : DVec m ≃ₗ[ZMod 3] DVec m}
     rw [← hv]
     rw [← map_sub, p9uRMAP_dPerm_swap_sub hab, map_smul]
   by_contra hns
-  have hcard : 3 ≤ τ.support.card := by
-    have h0 : τ.support.card ≠ 0 := by
-      rw [Ne, Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff]
+  have hcard : 3 ≤ τ.supportFinset.card := by
+    have h0 : τ.supportFinset.card ≠ 0 := by
+      rw [Ne, Finset.card_eq_zero, Equiv.Perm.supportFinset_eq_empty_iff]
       exact hτ1
-    have h1 : τ.support.card ≠ 1 := Equiv.Perm.card_support_ne_one τ
-    have h2 : τ.support.card ≠ 2 := fun h => hns (Equiv.Perm.card_support_eq_two.mp h)
+    have h1 : τ.supportFinset.card ≠ 1 := Equiv.Perm.card_supportFinset_ne_one τ
+    have h2 : τ.supportFinset.card ≠ 2 := fun h => hns (Equiv.Perm.card_supportFinset_eq_two.mp h)
     omega
-  obtain ⟨a, ha⟩ : τ.support.Nonempty := Finset.card_pos.mp (by omega)
-  have ha' : τ a ≠ a := Equiv.Perm.mem_support.mp ha
-  obtain ⟨c, hc⟩ : ((τ.support.erase a).erase (τ a)).Nonempty := by
+  obtain ⟨a, ha⟩ : τ.supportFinset.Nonempty := Finset.card_pos.mp (by omega)
+  have ha' : τ a ≠ a := Equiv.Perm.mem_supportFinset_iff.mp ha
+  obtain ⟨c, hc⟩ : ((τ.supportFinset.erase a).erase (τ a)).Nonempty := by
     apply Finset.card_pos.mp
-    have hτa : τ a ∈ τ.support.erase a := by
-      refine Finset.mem_erase.mpr ⟨ha', Equiv.Perm.mem_support.mpr ?_⟩
+    have hτa : τ a ∈ τ.supportFinset.erase a := by
+      refine Finset.mem_erase.mpr ⟨ha', Equiv.Perm.mem_supportFinset_iff.mpr ?_⟩
       rw [hτ2]
       exact ha'.symm
     rw [Finset.card_erase_of_mem hτa, Finset.card_erase_of_mem ha]
     omega
   obtain ⟨hca', hc1⟩ := Finset.mem_erase.mp hc
   obtain ⟨hca, hc2⟩ := Finset.mem_erase.mp hc1
-  have hc' : τ c ≠ c := Equiv.Perm.mem_support.mp hc2
+  have hc' : τ c ≠ c := Equiv.Perm.mem_supportFinset_iff.mp hc2
   obtain ⟨k₁, hk₁⟩ := hmove (Pi.single a 1)
   obtain ⟨k₂, hk₂⟩ := hmove (Pi.single c 1)
   have hPa : dPerm m τ (Pi.single a 1) = Pi.single (τ a) 1 := by

@@ -65,7 +65,7 @@ theorem y54_K_le_M3 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
   have hv2 : f3phi c.s (κ * (κ * k * κ⁻¹) * κ⁻¹)
       = κ * f3phi c.s (κ * k * κ⁻¹) * κ⁻¹ :=
     y54_phi_conj hH κ hκN' (κ * k * κ⁻¹)
-  have hcycle := y54_V_cycle (V := cen c.s.fr.B) (y54_V_sq hH) (y54_V_card hH) hκV hκ3 hκfpf
+  have hcycle := y54_V_cycle (V := cen c.s.fr.B) (y52_V_sq hH) (y4_card_V hH) hκV hκ3 hκfpf
   have hvPhiV : f3phi c.s k ∈ cen c.s.fr.B := y54_K_phi_mem c hH k hkK
   have hvv1 : f3phi c.s k * f3phi c.s (κ * k * κ⁻¹)
       = f3phi c.s (κ * (κ * k * κ⁻¹) * κ⁻¹) := by

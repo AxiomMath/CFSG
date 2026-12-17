@@ -75,7 +75,7 @@ theorem agree_of_autSub_eq {Lb N : Subgroup (MulAut X)} {V₁ : Subgroup X}
 
 theorem conj_mem_stabSub_of_mem_stabSub_map {t a : MulAut X} {V₁ : Subgroup X}
     (ha : a ∈ stabSub (V₁.map t.toMonoidHom)) : t⁻¹ * a * t ∈ stabSub V₁ := by
-  rw [mem_stabSub_iff_map_eq] at ha ⊢
+  rw [StabLat.mem_stabSub_iff_map] at ha ⊢
   rw [map_mul_aut', map_mul_aut', ha, ← map_mul_aut', inv_mul_cancel]
   ext v
   simp
@@ -274,7 +274,7 @@ theorem inner_case_false [Finite X] {Mb Tb Lb : Subgroup (MulAut X)} {V₁ : Sub
     exact hk.symm
   have heq := hZ.homog 1 Tb.one_mem t ht hiso
   rw [hmap1] at heq
-  exact htV (mem_stabSub_iff_map_eq.mpr heq.symm)
+  exact htV (StabLat.mem_stabSub_iff_map.mpr heq.symm)
 
 theorem le_stabSub_map_of_conj {Lb : Subgroup (MulAut X)} {V₁ : Subgroup X} {t : MulAut X}
     (hLV : Lb ≤ stabSub V₁) (h1 : ∀ l ∈ Lb, t⁻¹ * l * t ∈ Lb) :
@@ -317,11 +317,6 @@ theorem card_map_le_of_ker_le {G H₁ H₂ : Type*} [Group G] [Group H₁] [Grou
   have h3 := Subgroup.relIndex_dvd_of_le_left Q h
   rw [h1, h2] at h3
   exact Nat.le_of_dvd Nat.card_pos h3
-
-omit [CommGroup X] in
-theorem fixV_bot_eq_top_aut {V : Type*} [CommGroup V] : fixV (⊥ : Subgroup (MulAut V)) = ⊤ := by
-  ext v
-  simp [mem_fixV, Subgroup.mem_bot]
 
 theorem graph_case_false [Finite X] {Mb Tb Lb : Subgroup (MulAut X)} {V₁ : Subgroup X} {t : MulAut X}
     {A : Subgroup (MulAut X)} (hU : D35InspExtSq)
@@ -446,11 +441,11 @@ theorem graph_case_false [Finite X] {Mb Tb Lb : Subgroup (MulAut X)} {V₁ : Sub
       exact Subtype.ext (Θ₂.injective (congrArg Subtype.val h))
   have hb1 : 2 ^ 10 ≤ Nat.card ↥(autSub A V₁) * Nat.card ↥(fixV (autSub A V₁)) := by
     have h0 := hoff₁.2.2.2 ⊥ bot_le
-    rwa [Subgroup.card_bot, fixV_bot_eq_top_aut, Subgroup.card_top, one_mul, hcard] at h0
+    rwa [Subgroup.card_bot, S146zU.UF0.fixV_bot, Subgroup.card_top, one_mul, hcard] at h0
   have hb2 : 2 ^ 10 ≤ Nat.card ↥(autSub A (V₁.map t.toMonoidHom)) *
       Nat.card ↥(fixV (autSub A (V₁.map t.toMonoidHom))) := by
     have h0 := hoff₂.2.2.2 ⊥ bot_le
-    rw [Subgroup.card_bot, fixV_bot_eq_top_aut, Subgroup.card_top, one_mul] at h0
+    rw [Subgroup.card_bot, S146zU.UF0.fixV_bot, Subgroup.card_top, one_mul] at h0
     have hV2 : Nat.card ↥(V₁.map t.toMonoidHom) = 2 ^ 10 := by
       rw [← hcard]
       exact (Nat.card_congr (restrictAutEquiv t V₁).toEquiv).symm
@@ -492,7 +487,7 @@ theorem d35InspUniq11_of_extSq (hU : D35InspExtSq) : D35InspUniq11 := by
   intro X _ _ Mb Tb Lb V₁ A t hZ hML ht htV hAN hAV₂ hcase hoff₁ hoff₂
   obtain ⟨A₀, hGJ, hJL, hcard, -, π, hπ, -⟩ := hcase
   have hGL : autSub (Lb ⊔ (Tb ⊓ stabSub V₁)) V₁ = autSub Lb V₁ := hGJ.trans hJL
-  have hLV : Lb ≤ stabSub V₁ := z35_le_stabSub hZ hML
+  have hLV : Lb ≤ stabSub V₁ := n7_Lb_le_stabSub hZ hML
   obtain ⟨θ, Θ, hθs, hΘ⟩ :=
     exists_modelData extSq5_equiv_alt (fun _ h => altMulAct_faithful h) hLV π hπ
   have h1 : ∀ x ∈ Lb, t⁻¹ * x * t ∈ Lb := fun x hx => by

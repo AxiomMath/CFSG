@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxHeGenD
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Sporadic.HeldB.AutModel
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -35,33 +36,6 @@ theorem nonempty_coreQuot_held
     Sporadic.Recognition.HeMultiplier.heldTrivialMultiplier_of_certificate _ hq ⟨eZ⟩
   exact ⟨(QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)).trans
     eZ⟩
-
-theorem card_inf_centralizer_conj {M : Type*} [Group M] {H : Subgroup M} {g : M} (hg : g ∈ H)
-    (y : M) :
-    Nat.card ↥(H ⊓ centralizer ({g * y * g⁻¹} : Set M)) =
-      Nat.card ↥(H ⊓ centralizer ({y} : Set M)) := by
-  have h1 : (H ⊓ centralizer ({y} : Set M)).map (MulAut.conj g).toMonoidHom =
-      H ⊓ centralizer ({g * y * g⁻¹} : Set M) := by
-    ext z
-    rw [mem_map, mem_inf, mem_centralizer_singleton_iff]
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      obtain ⟨hwH, hwy⟩ := mem_inf.mp hw
-      rw [mem_centralizer_singleton_iff] at hwy
-      refine ⟨mul_mem (mul_mem hg hwH) (inv_mem hg), ?_⟩
-      change g * w * g⁻¹ * (g * y * g⁻¹) = g * y * g⁻¹ * (g * w * g⁻¹)
-      calc g * w * g⁻¹ * (g * y * g⁻¹) = g * (w * y) * g⁻¹ := by group
-        _ = g * (y * w) * g⁻¹ := by rw [hwy]
-        _ = g * y * g⁻¹ * (g * w * g⁻¹) := by group
-    · rintro ⟨hzH, hzy⟩
-      refine ⟨g⁻¹ * z * g, mem_inf.mpr ⟨mul_mem (mul_mem (inv_mem hg) hzH) hg, ?_⟩, ?_⟩
-      · rw [mem_centralizer_singleton_iff]
-        calc g⁻¹ * z * g * y = g⁻¹ * (z * (g * y * g⁻¹)) * g := by group
-          _ = g⁻¹ * ((g * y * g⁻¹) * z) * g := by rw [hzy]
-          _ = y * (g⁻¹ * z * g) := by group
-      · change g * (g⁻¹ * z * g) * g⁻¹ = z
-        group
-  rw [← h1, card_map_of_injective (MulAut.conj g).injective]
 
 theorem two_pow_nine_dvd_card_fixed_of_inner
     {G : Type} [Group G] [Finite G] (Θ : G ≃* heP) (s : MulAut G) (hs2 : s * s = 1)
@@ -93,12 +67,12 @@ theorem two_pow_nine_dvd_card_fixed_of_inner
       refine orderOf_eq_prime ?_ hx1
       rw [sq, ← Subgroup.coe_mul, hxx, Subgroup.coe_one]
     rcases involution_conj_cases hxP hx2 with ⟨c, hc, hxc⟩ | ⟨c, hc, hxc⟩
-    · rw [hxc, card_inf_centralizer_conj hc]
+    · rw [hxc, ru_card_inf_centralizer_conj hc]
       have h3 := card_heP_cent0
       rw [centralizerIn] at h3
       rw [h3]
       norm_num
-    · rw [hxc, card_inf_centralizer_conj hc]
+    · rw [hxc, ru_card_inf_centralizer_conj hc]
       have h3 := card_heP_cent1
       rw [centralizerIn] at h3
       rw [h3]

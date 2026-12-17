@@ -31,7 +31,7 @@ theorem InvolutionFixedB.of_mulEquiv {M N : Type*} [Group M] [Finite M] [Group N
     CatalogueRelativeB.fixedSubgroupEquivalence e α
   have h1 : TwoComponents.IsTwoComponent (T.map f.toMonoidHom) :=
     (TwoComponentTransport.equiv_iff f T).mpr hT
-  exact Components.quasisimple_of_equiv (T.equivMapOfInjective f.toMonoidHom f.injective)
+  exact Open.IsQuasisimple.of_mulEquiv (T.equivMapOfInjective f.toMonoidHom f.injective)
     (h β hβ _ h1)
 
 variable {L : Type*} [Group L] [Finite L]
@@ -52,7 +52,7 @@ theorem isQuasisimple_of_quotient (Z : Subgroup L) [Z.Normal] (hcentral : Z ≤ 
   have h2 := CatalogueBAlternating.pComponent_of_normal_subgroup 2 (fixedImage Z ψ hinvariant) _ h1
   have h3 := hquot _ ((CatalogueBAlternating.pComponent_two_iff _).mp h2)
   have h4 : CFSG.Open.IsQuasisimple (T.map (fixedImageProjection Z ψ hinvariant)) :=
-    Components.quasisimple_of_equiv
+    Open.IsQuasisimple.of_mulEquiv
       ((T.map (fixedImageProjection Z ψ hinvariant)).equivMapOfInjective
         (fixedImage Z ψ hinvariant).subtype (fixedImage Z ψ hinvariant).subtype_injective) h3
   have h5 := ((CatalogueBCentralQuotient.central_quotient_p_component_bijection 2 Nat.prime_two
@@ -120,7 +120,7 @@ theorem involutionCentralizerB_of_involutionFixedB {L : Subgroup X}
   let e := centralizerEquivFixed L f hfn
   have h1 : TwoComponents.IsTwoComponent (M.map e.toMonoidHom) :=
     (TwoComponentTransport.equiv_iff e M).mpr hM
-  exact Components.quasisimple_of_equiv (M.equivMapOfInjective e.toMonoidHom e.injective)
+  exact Open.IsQuasisimple.of_mulEquiv (M.equivMapOfInjective e.toMonoidHom e.injective)
     (hfix _ h1)
 
 end Involutions

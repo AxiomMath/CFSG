@@ -8,22 +8,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven
 
 open Subgroup
 
-private lemma centralizer_zpowers_eq_subgroup {G : Type} [Group G] (a : G) :
-    Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) =
-      Subgroup.centralizer ({a} : Set G) := by
-  apply le_antisymm
-  · intro x hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (Subgroup.mem_centralizer_iff.mp hx a (Subgroup.mem_zpowers a)).symm
-  · intro x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    have hxa : a ∈ Subgroup.centralizer ({x} : Set G) := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      exact (Subgroup.mem_centralizer_singleton_iff.mp hx).symm
-    have hbx := Subgroup.zpowers_le.mpr hxa hb
-    rwa [Subgroup.mem_centralizer_singleton_iff] at hbx
-
 private lemma inverts_of_le_centralizer {G : Type} [Group G] {H B : Subgroup G} {y u : G}
     (hBH : B ≤ H) (hHab : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a)
     (hCB : Subgroup.centralizer (B : Set G) = H)
@@ -188,7 +172,7 @@ theorem ree_seven_eq_top_of_sq_dvd
   have hX7'N : X7.subgroupOf M ≤ normalizer ((S : Subgroup ↥M) : Set ↥M) := by
     rw [hS]
     intro x hx
-    refine CFSG.Walter.JT.mem_normalizer_of_conj_mem (H := T.subgroupOf M) ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem (D := T.subgroupOf M) ?_
     intro y hy
     rw [Subgroup.mem_subgroupOf] at hy ⊢
     have hb : (x : X) ∈ normalizer (T : Set X) := hX7N hx
@@ -206,7 +190,7 @@ theorem ree_seven_eq_top_of_sq_dvd
     rw [Subgroup.orderOf_coe, hx7ord] at h2
     norm_num at h2
   have hCX7 : centralizer (X7 : Set X) = H := by
-    rw [hX7def, centralizer_zpowers_eq_subgroup]
+    rw [hX7def, centralizer_zpowers']
     exact hHC (x7 : X) hx7H hx7ne
   have hHodd : Odd (Nat.card H) := by
     rcases hHcard with h | h

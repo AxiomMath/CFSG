@@ -5,6 +5,13 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8Cases
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem8Star
 public import CFSG.Quasithin.Background.A3Structure318
 public import CFSG.Quasithin.Vol2.Ch1Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,24 +21,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped IsMulCommutative commutatorElement
 
 namespace L619
-
-theorem commute_closure {D : Type*} [Group D] {S T : Set D}
-    (h : ∀ a ∈ S, ∀ b ∈ T, a * b = b * a) :
-    ∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure T, a * b = b * a := by
-  have h1 : Subgroup.closure T ≤ Subgroup.centralizer S := by
-    rw [Subgroup.closure_le]
-    intro b hb
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro a ha
-    exact h a ha b hb
-  have h2 : Subgroup.closure S ≤ Subgroup.centralizer (Subgroup.closure T : Set D) := by
-    rw [Subgroup.closure_le]
-    intro a ha
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro b hb
-    exact ((Subgroup.mem_centralizer_iff.mp (h1 hb)) a ha).symm
-  intro a ha b hb
-  exact ((Subgroup.mem_centralizer_iff.mp (h2 ha)) b hb).symm
 
 theorem closure_pair_maximal {D : Type*} [Group D] [Finite D] {x y : D} (hxy : x * y = y * x)
     (hx3 : x ^ 3 = 1) (hy3 : y ^ 3 = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) (hxy1 : x ≠ y)
@@ -72,7 +61,7 @@ theorem closure_pair_maximal {D : Type*} [Group D] [Finite D] {x y : D} (hxy : x
       · exact hxy1 (by rw [← hkx, pow_one])
       · exact hxy2 hkx.symm
   have hcard : Nat.card ↥(Subgroup.closure ({x, y} : Set D)) = 3 ^ 2 := by
-    rw [heq, card_sup_of_commute hc hd, Nat.card_zpowers, Nat.card_zpowers, hox, hoy]
+    rw [heq, reduce_card_sup hc hd, Nat.card_zpowers, Nat.card_zpowers, hox, hoy]
     norm_num
   intro R hR hBR
   obtain ⟨j, hj⟩ := (IsPGroup.iff_card).mp hR
@@ -97,7 +86,7 @@ theorem exists_abelian_sylow_three_of_pairs {E D : Type*} [Group E] [Finite E] [
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   set X := Subgroup.closure ({a, b} : Set D) with hX
   set Y := Subgroup.closure ({c, e} : Set D) with hY
-  have hXY : ∀ u ∈ X, ∀ v ∈ Y, u * v = v * u := commute_closure (by
+  have hXY : ∀ u ∈ X, ∀ v ∈ Y, u * v = v * u := LieType.Chevalley.closure_commute (by
     rintro u (rfl | rfl) v (rfl | rfl) <;> assumption)
   have ha : a ∈ X := Subgroup.subset_closure (Set.mem_insert a _)
   have hb : b ∈ X := Subgroup.subset_closure (Set.mem_insert_of_mem a rfl)
@@ -298,35 +287,6 @@ theorem rankTwoType_GL {m : ℕ} (hm : m = 4 ∨ m = 5) :
     · exact Lem8.rankTwoFacts_sl_four e₁
     · exact Lem8.rankTwoFacts_sl_five e₁
 
-theorem isQuasisimple_of_simple {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hnab : ∃ a b : Q, a * b ≠ b * a) : CFSG.IsQuasisimple Q := by
-  have hZ : Subgroup.center Q = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  have hcomm : commutator Q = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      have : ⁅a, b⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      exact hab (commutatorElement_eq_one_iff_mul_comm.mp this)
-    · exact h
-  let e : Q ⧸ Subgroup.center Q ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨⟨hcomm⟩, e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := hnab
-  refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
-  have := congrArg e h
-  simpa using this
-
-theorem eq_bot_or_top_of_subnormal {Q : Type*} [Group Q] [IsSimpleGroup Q] {H : Subgroup Q}
-    (hH : IsSubnormal H ⊤) : H = ⊥ ∨ H = ⊤ :=
-  hH.eq_bot_or_top
-
 variable {G : Type} [Group G]
 
 theorem eq_of_subnormal_of_le_sup {A O H : Subgroup G} (hO2 : IsPGroup 2 O)
@@ -514,7 +474,7 @@ theorem false_of_rankTwo (h : Hyp6116 G T M L V n)
       have hXS : IsSubnormal ((X.subgroupOf A).map ψA) ⊤ := by
         have h1 := A3.subnormal_map ψA (A4.subnormal_subgroupOf A hXA')
         rwa [Subgroup.subgroupOf_self, Subgroup.map_top_of_surjective ψA hψAs] at h1
-      rcases L619.eq_bot_or_top_of_subnormal hXS with hb | ht
+      rcases IsSubnormal.eq_bot_or_top hXS with hb | ht
       ·
         apply hX0
         have hX2 : IsPGroup 2 (X.subgroupOf A) := hψAker.to_le fun u hu => by
@@ -546,7 +506,7 @@ theorem false_of_rankTwo (h : Hyp6116 G T M L V n)
       (QuotientGroup.quotientKerEquivOfSurjective ψA' hψA's)
   have hQ' : CFSG.IsQuasisimple (↥A' ⧸ CFSG.pCore 2 ↥A') :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv eA.symm
-      (L619.isQuasisimple_of_simple ⟨sa, sb, hsab⟩)
+      (LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple ⟨sa, sb, hsab⟩)
   have h2A : ¬ 3 ∣ Nat.card (CFSG.pCore 2 ↥A') := by
     obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 (CFSG.pCore_isPGroup (G := ↥A') (p := 2))
     rw [hm]
@@ -562,9 +522,9 @@ theorem false_of_rankTwo (h : Hyp6116 G T M L V n)
     apply h.toHyp611Nat.ZS_ne_bot
     rw [eq_bot_iff, ← h0]
     have hZel : IsElemAbelian 2 (ch6ZS T L V) :=
-      B2F.isElemAbelian_mono inf_le_left h.toHyp611.isElemAbelian
+      Fan86.Sigma3.elem_mono inf_le_left h.toHyp611.isElemAbelian
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl
-      (B2F.isPGroup_of_isElemAbelian hZel)
+      (G92.isPGroup_two_of_elem hZel)
   have hsqtk : SQTKGroup ↥H₀ :=
     sqtkGroup_of_pCoreOf_ne_bot h.toHyp5_0_1.qtke h.toHyp5_0_1.simple h.toHyp5_0_1.nonabelian
       hO2H₀
@@ -585,9 +545,9 @@ theorem false_of_rankTwo (h : Hyp6116 G T M L V n)
   have hdo : orderOf d = 3 := orderOf_eq_prime hd3 hd1
   have : A'.Normal := A318.normal_of_pRank_gt_one hsqtk (h38 _ hhyp) hA'c Nat.prime_three
     (by norm_num) hrank
-  have hZS : Subgroup.center ↥S = ⊥ := Lem8.center_eq_bot_of_nonabelian ⟨sa, sb, hsab⟩
+  have hZS : Subgroup.center ↥S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ⟨sa, sb, hsab⟩
   have hZQ : Nat.card (Subgroup.center (↥A' ⧸ CFSG.pCore 2 ↥A')) ∣ 3 := by
-    rw [Lem8.card_center_eq_of_mulEquiv eA, hZS, Subgroup.card_bot]
+    rw [card_center_congr eA, hZS, Subgroup.card_bot]
     exact one_dvd 3
   obtain ⟨eS⟩ := Lem8.nonempty_mulEquiv_starImage A' hQ' hZQ
     ⟨eA.symm g3, by rw [MulEquiv.orderOf_eq]; exact hg3⟩
@@ -600,7 +560,7 @@ theorem false_of_rankTwo (h : Hyp6116 G T M L V n)
     obtain ⟨e8⟩ := hKt.facts.a8 (by rw [Nat.card_congr e.toEquiv]; exact h20)
     exact ⟨e.symm.trans e8⟩
   have hZX : Nat.card (Subgroup.center ↥(starImage 3 A')) = 1 := by
-    rw [← Lem8.card_center_eq_of_mulEquiv e, hZS, Subgroup.card_bot]
+    rw [← card_center_congr e, hZS, Subgroup.card_bot]
   rcases a318 hF hsqtk (h36 _ hhyp) (h38 _ hhyp) hA'c hQ' Nat.prime_three (by norm_num) hrank
     with h1 | ⟨-, s, q, hq, hpsl, -⟩ | ⟨-, h3g, -⟩
   ·

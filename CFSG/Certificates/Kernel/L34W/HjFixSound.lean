@@ -74,8 +74,8 @@ theorem one_spec (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true) (hG : Ge
     (!sq1M t i || !eqC2 (betaYM t i hjTau) hjTau || hjFixM t i) = true := by
   rw [sq1M_eq hG hy ht hi]
   unfold hjOne at h
-  simp only [strictB_eq] at h
-  rcases bIf_iff.1 h with ⟨hq, h⟩ | ⟨hq, -⟩
+  simp only [CFSG.KS.PF.strictB_eqP] at h
+  rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h with ⟨hq, h⟩ | ⟨hq, -⟩
   swap
   · rw [hq]
     rfl
@@ -92,15 +92,15 @@ theorem one_spec (hT : T1Of T) (hA : AlOf A) (hb : boundsOK T A = true) (hG : Ge
       ((64 * i + t) / 64) x = _
     rw [e1, e2]
     rfl
-  rcases bIf_iff.1 h with ⟨-, h⟩ | ⟨hτ, -⟩
+  rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h with ⟨-, h⟩ | ⟨hτ, -⟩
   · have key : hjFixM t i = true := by
       unfold hjFixM
       rw [hjGood_eq]
       simp only [List.any_cons, List.any_nil, Bool.or_false]
-      rcases bIf_iff.1 h with ⟨h68, -⟩ | ⟨-, h⟩
+      rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h with ⟨h68, -⟩ | ⟨-, h⟩
       · rw [lab_spec hT hA hb ht hi (by norm_num) (by decide) w4 eb h68]
         rfl
-      rcases bIf_iff.1 h with ⟨h133, -⟩ | ⟨-, h197⟩
+      rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h with ⟨h133, -⟩ | ⟨-, h197⟩
       · rw [lab_spec hT hA hb ht hi (by norm_num) (by decide) w8 eb h133]
         simp
       · rw [lab_spec hT hA hb ht hi (by norm_num) (by decide) w12 eb h197]

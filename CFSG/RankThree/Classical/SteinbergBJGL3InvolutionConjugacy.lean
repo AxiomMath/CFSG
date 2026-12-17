@@ -2,16 +2,14 @@ module
 
 public import CFSG.RankThree.Classical.SteinbergBJGL3AlternatingZero
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.RankThree.Classical.GL3
 
 variable {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
-
-theorem eq_one_of_ne_zero_zmod_two {a : ZMod 2} (ha : a ≠ 0) : a = 1 := by
-  revert a
-  decide
 
 omit [AddCommGroup W] [Module (ZMod 2) W] in
 theorem basisInvolution_apply_apply {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] {n : ℕ}
@@ -64,7 +62,7 @@ theorem exists_basis_of_involution (hW : Module.finrank (ZMod 2) W = 3)
       exact hv₂k
     · rw [finrank_span_singleton hv₂0, hk2]
       omega
-  obtain ⟨v₁, hv₁, hv₁s⟩ := IsConcreteLE.exists_of_lt hspan
+  obtain ⟨v₁, hv₁, hv₁s⟩ := exists_mem_notMem_of_lt hspan
   have hNv₁ : N v₁ = 0 := hv₁
   have hNv₂ : N v₂ = 0 := hv₂k
   have hli : LinearIndependent (ZMod 2) ![v₁, v₂, v₃] := by
@@ -80,7 +78,7 @@ theorem exists_basis_of_involution (hW : Module.finrank (ZMod 2) W = 3)
     rw [h2, zero_smul, add_zero] at hg
     have h0 : g 0 = 0 := by
       by_contra h0
-      rw [eq_one_of_ne_zero_zmod_two h0, one_smul] at hg
+      rw [zmod_two_eq_one h0, one_smul] at hg
       apply hv₁s
       rw [eq_neg_of_add_eq_zero_left hg]
       exact neg_mem (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v₂))

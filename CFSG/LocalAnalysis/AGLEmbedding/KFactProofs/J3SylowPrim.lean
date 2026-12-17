@@ -28,7 +28,7 @@ theorem isCoatom_stabilizer {X Ω : Type*} [Group X] [MulAction X Ω] (ω₀ : �
     obtain ⟨g, hg⟩ := htrans ω
     have : g ∈ H := htop ▸ Subgroup.mem_top g
     exact hω (hg.symm.trans ((MulAction.mem_stabilizer_iff).1 this))
-  · obtain ⟨y, hyY, hyH⟩ := IsConcreteLE.exists_of_lt hY
+  · obtain ⟨y, hyY, hyH⟩ := exists_mem_notMem_of_lt hY
     rw [eq_top_iff]
     intro x _
     obtain ⟨r, hrR, h, hh, hhr⟩ := hcover (y • ω₀)

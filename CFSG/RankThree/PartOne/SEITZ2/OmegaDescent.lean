@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.SEITZ2.OmegaTail
 public import CFSG.RankThree.PartOne.S11c.Sec66Orth
 public import CFSG.RankThree.PartOne.SEITZ2.OmegaSetup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

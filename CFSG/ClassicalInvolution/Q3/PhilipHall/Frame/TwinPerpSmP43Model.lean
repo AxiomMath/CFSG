@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpSmP43Sound
 public import CFSG.ClassicalInvolution.Q3.TA3SmallConcrete
 public import CFSG.ClassicalInvolution.SmallCases.NobqSmall
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43Model
+import Certificates.Kernel.Sporadic.PSp45.Facts
+import CFSG.Shared.Certificates.Kernel.Sporadic.PSp45.Facts
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -15,17 +18,6 @@ open CFSG.ComponentClassification.CatFactsSmall CFSG.ComponentClassification.Cat
   CFSG.GH74.KGroups
 
 local notation "P45" => Equiv.Perm (Fin 45)
-
-theorem card_L0 : Nat.card QP45.originalSubgroup = 25920 := by
-  rw [card_group QP45 QP45_ok, QP45_valid.2]
-
-theorem card_A0 : Nat.card QA45.originalSubgroup = 51840 := by
-  rw [card_group QA45 QA45_ok, QA45_valid.2]
-
-theorem L0_le_A0 : QP45.originalSubgroup ≤ QA45.originalSubgroup := by
-  rw [QP45_closure, QA45_closure]
-  exact Subgroup.closure_mono
-    (Set.insert_subset_insert (Set.singleton_subset_iff.2 (Set.mem_insert _ _)))
 
 section Emb
 
@@ -39,7 +31,7 @@ theorem emb_coe (hPA : M.P ≤ M.A) (k : ↥N) : emb N M (k : Y) = (M.e k : G) :
     ext x
     simp [MulAut.conjNormal_apply]
   show (M.Φ (MulAut.conjNormal (k : Y)) : G) = _
-  rw [hconj, autModel_Φ_conj_eq M hPA k]
+  rw [hconj, OddStandard.SmallF3.Omega.autModel_phi_conj M hPA k]
 
 theorem emb_mem (y : Y) : emb N M y ∈ M.A := M.ι_mem _
 
@@ -67,11 +59,11 @@ theorem model_embedding {Y : Type} [Group Y] [Finite Y]
     ∃ f : Y →* P45, Function.Injective f ∧ (∀ y, f y ∈ QA45.originalSubgroup) ∧
       (∀ y, y ∈ genFittingFStar Y ↔ f y ∈ QP45.originalSubgroup) ∧
       ∀ p ∈ QP45.originalSubgroup, ∃ y, f y = p := by
-  have : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   obtain ⟨e⟩ := PSp43.equiv_of_lieModel hF
   obtain ⟨M, hMP, hMA⟩ := PSp43.exists_model e
-  have hPA : M.P ≤ M.A := by rw [hMP, hMA]; exact L0_le_A0
-  have hinj := emb_injective (genFittingFStar Y) M (Nobq.centralizer_genFittingFStar_eq_bot hnab)
+  have hPA : M.P ≤ M.A := by rw [hMP, hMA]; exact CertificateChecks.KernelSpor.PSp45.c6129P_le_A
+  have hinj := emb_injective (genFittingFStar Y) M (centralizer_genFittingFStar_eq_bot hnab)
   refine ⟨emb _ M, hinj, fun y => hMA ▸ emb_mem _ M y, fun y => ⟨fun hy => ?_, fun hy => ?_⟩,
     fun p hp => ?_⟩
   · have h1 := emb_coe _ M hPA ⟨y, hy⟩
@@ -98,8 +90,8 @@ theorem range_cases {Y : Type} [Group Y] [Finite Y] {f : Y →* P45}
   have h2 : f.range ≤ QA45.originalSubgroup := by
     rintro _ ⟨y, rfl⟩
     exact hA y
-  have d1 : 25920 ∣ Nat.card Y := by rw [hcY, ← card_L0]; exact Subgroup.card_dvd_of_le h1
-  have d2 : Nat.card Y ∣ 51840 := by rw [hcY, ← card_A0]; exact Subgroup.card_dvd_of_le h2
+  have d1 : 25920 ∣ Nat.card Y := by rw [hcY, ← OddStandard.SmallF3.Omega.card_QP45]; exact Subgroup.card_dvd_of_le h1
+  have d2 : Nat.card Y ∣ 51840 := by rw [hcY, ← RankThree.GF2n.Parrott.card_QA45]; exact Subgroup.card_dvd_of_le h2
   obtain ⟨k, hk⟩ := d1
   obtain ⟨j, hj⟩ := d2
   have hkj : k * j = 2 := by
@@ -116,11 +108,11 @@ theorem range_cases {Y : Type} [Group Y] [Finite Y] {f : Y →* P45}
   rcases hk2 with rfl | rfl
   · refine Or.inl ⟨by omega, fun m => ?_⟩
     have heq : QP45.originalSubgroup = f.range :=
-      Subgroup.eq_of_le_of_card_ge h1 (by rw [← hcY, card_L0]; omega)
+      Subgroup.eq_of_le_of_card_ge h1 (by rw [← hcY, OddStandard.SmallF3.Omega.card_QP45]; omega)
     rw [mem_elemsT QP45 QP45_ok, heq, MonoidHom.mem_range]
   · refine Or.inr ⟨by omega, fun m => ?_⟩
     have heq : f.range = QA45.originalSubgroup :=
-      Subgroup.eq_of_le_of_card_ge h2 (by rw [← hcY, card_A0]; omega)
+      Subgroup.eq_of_le_of_card_ge h2 (by rw [← hcY, RankThree.GF2n.Parrott.card_QA45]; omega)
     rw [mem_elemsT QA45 QA45_ok, ← heq, MonoidHom.mem_range]
 
 theorem normalize {Y : Type} [Group Y] {N : Subgroup Y} [N.Normal] {f₀ : Y →* P45}

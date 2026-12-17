@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
 public import CFSG.HardMathSupport.Curtis.Coordinator.PlaneAut
 public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Init.Core
+import CFSG.Shared.Init.Data.Nat.Lemmas
 
 public section
 
@@ -184,14 +186,8 @@ theorem lineElt_pow_eq_one (i : Fin 3) {a : K} (ha : a ≠ 0) {p : ℕ} (hp : a 
   rw [lineElt_pow]
   exact lineElt_eq_one i _ (by simpa using hp)
 
-theorem exists_two_ne (i : Fin 3) : ∃ j j' : Fin 3, j ≠ j' ∧ j ≠ i ∧ j' ≠ i := by
-  revert i; decide
-
 theorem fin_cases_ne : ∀ i j : Fin 3, i ≠ j → (i = 0 ∧ j = 1) ∨ (i = 0 ∧ j = 2) ∨
     (i = 1 ∧ j = 0) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 0) ∨ (i = 2 ∧ j = 1) := by decide
-
-theorem exists_third (i j : Fin 3) (hij : i ≠ j) : ∃ k, k ≠ i ∧ k ≠ j := by
-  revert i j; decide
 
 theorem proj_lineElt_ne_one (i : Fin 3) {a : K} (ha : a ≠ 0) (ha3 : a ^ 3 ≠ 1) :
     proj 3 K (lineElt i a ha) ≠ 1 := by
@@ -348,7 +344,7 @@ theorem plane_diag_aut {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     rw [hm, lineElt_eq_one i _ h1, map_one]
   · intro i g hg hg1
     obtain ⟨m, rfl⟩ := (hnat i g).mp hg
-    obtain ⟨j, j', hjj', hji, hji'⟩ := exists_two_ne i
+    obtain ⟨j, j', hjj', hji, hji'⟩ := exists_complement i
     exact nonabCent_proj_diagElt j j' hjj' _ _ (by simp [lineFun, hji, hji'])
   · intro g hg hg1 hnon
     obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.mp hg

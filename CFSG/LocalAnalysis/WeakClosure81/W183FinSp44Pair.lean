@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W183FinSp44Dyn
 public import CFSG.LocalAnalysis.WeakClosure81.W183B2Fin
 import CFSG.LocalAnalysis.WeakClosure81.W183FinSp44PairAux1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -86,10 +87,6 @@ private theorem w183finSp44Pair_g45Body_map {M M' : Type} [Group M] [Group M']
         rw [hAc, (Subgroup.map_inf Q₁ Q₂ σ.toMonoidHom σ.injective).symm] at hc
         exact (Subgroup.map_le_map_iff_of_injective σ.injective).mp hc
 
-theorem pairViolation_map {G H : Type} [Group G] [Group H] (σ : G ≃* H) (A : Subgroup G)
-    (y : G) : PairViolation (A.map σ.toMonoidHom) (σ y) ↔ PairViolation A y :=
-  w183finSp44Pair_pairViolation_map σ A y
-
 theorem g45Body_equiv {M M' : Type} [Group M] [Group M'] (σ : MulAut M ≃* MulAut M')
     (hI : (innAutOf M).map σ.toMonoidHom = innAutOf M')
     (hD : ∀ τ : MulAut M, ActsOnDynkinMod ⊥ (innAutOf M) τ ↔
@@ -110,7 +107,7 @@ theorem g45Body_equiv {M M' : Type} [Group M] [Group M'] (σ : MulAut M ≃* Mul
     rw [MulEquiv.apply_symm_apply] at hh
     exact hh.symm
   have hback := w183finSp44Pair_g45Body_map σ.symm hI' hD' (P.map σ.toMonoidHom) h
-  rwa [w183finSp44Pair_map_symm_map σ P] at hback
+  rwa [map_symm_map_equiv σ P] at hback
 
 theorem congr_innAutOf {M M' : Type} [Group M] [Group M'] (e : M ≃* M') :
     (innAutOf M).map (MulAut.congr e).toMonoidHom = innAutOf M' ∧

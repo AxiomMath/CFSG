@@ -10,6 +10,7 @@ import CFSG.Certificates.Kernel.Common.JsonGz
 import CFSG.Certificates.Kernel.Common.Repo
 public import CFSG.Certificates.Kernel.LocalQT.RunF3Sound
 import Certificates.Kernel.LocalComp.LayF3Cuts
+import CFSG.Shared.Certificates.Kernel.TcGen.Fi23
 
 set_option maxRecDepth 400000
 set_option Elab.async false
@@ -63,7 +64,7 @@ theorem f3vr1 : (allValid lay (Q.SL.getD 1 []) && allValid lay (Q.SL.getD (1 + 1
   quickRfl
 
 theorem rc1 : rc (nat_lit 1) = true :=
-  chunkV_of_F3 f3good (chunkV3_intro f3vr1
+  chunkV_of_F3 KernelAM.Fi23.f3good (chunkV3_intro f3vr1
     (runV_split (by decide) f3pr1_0
       (runV_split (by decide) f3pr1_1
       f3pr1_2)))
@@ -88,7 +89,7 @@ theorem f3vr2 : (allValid lay (Q.SL.getD 2 []) && allValid lay (Q.SL.getD (2 + 1
   quickRfl
 
 theorem rc2 : rc (nat_lit 2) = true :=
-  chunkV_of_F3 f3good (chunkV3_intro f3vr2
+  chunkV_of_F3 KernelAM.Fi23.f3good (chunkV3_intro f3vr2
     (runV_split (by decide) f3pr2_0
       (runV_split (by decide) f3pr2_1
       f3pr2_2)))
@@ -108,7 +109,7 @@ theorem f3vr3 : (allValid lay (Q.SL.getD 3 []) && allValid lay (Q.SL.getD (3 + 1
   quickRfl
 
 theorem rc3 : rc (nat_lit 3) = true :=
-  chunkV_of_F3 f3good (chunkV3_intro f3vr3
+  chunkV_of_F3 KernelAM.Fi23.f3good (chunkV3_intro f3vr3
     (runV_split (by decide) f3pr3_0
       f3pr3_1))
 

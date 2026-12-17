@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.KE.CoreInner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -20,7 +23,7 @@ theorem core_fixes_of_normal_quasisimple {C : Type*} [Group C] [Finite C] {p : �
         ∀ k ∈ K, η k = k := by
   classical
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   set Int : C →* MulAut C := MulAut.conj with hInt
   set D : Subgroup C := Subgroup.centralizer ({x} : Set C) with hD
   obtain ⟨M, hM⟩ : ∃ M : Subgroup (MulAut C), M =
@@ -56,7 +59,7 @@ theorem core_fixes_of_normal_quasisimple {C : Type*} [Group C] [Finite C] {p : �
     refine ⟨(g : MulAut C) d, hmD _ g.2 d hd, ?_⟩
     change Int ((g : MulAut C) d) = (g : MulAut C) * (n : MulAut C) * (g : MulAut C)⁻¹
     rw [← hdn]
-    exact (aut_mul_conj_mul_inv (g : MulAut C) d).symm⟩
+    exact (Fischer.mul_conj_mul_inv (g : MulAut C) d).symm⟩
   set K' : Subgroup ↥M := (K.map Int).subgroupOf M with hK'
   have hKM : K.map Int ≤ M := by
     rintro _ ⟨k, hk, rfl⟩

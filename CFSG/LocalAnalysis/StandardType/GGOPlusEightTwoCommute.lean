@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGOPlusEightTwoCount
 public import CFSG.LocalAnalysis.StandardType.GGOPlusEightTwoTri
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -94,19 +97,13 @@ theorem card_sub [Finite K] (hcard : Nat.card K = 2) (S : Submodule K V) :
   rw [Module.card_eq_pow_finrank (K := K) (V := S), ← Nat.card_eq_fintype_card, hcard]
 
 omit [CharP K 2] [FiniteDimensional K V] [Fintype V] in
-theorem pow_apply_of_fixed {g : V ≃ₗ[K] V} {v : V} (h : g v = v) (n : ℕ) : (g ^ n) v = v := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, mul_apply_eq_comp, h, ih]
-
-omit [CharP K 2] [FiniteDimensional K V] [Fintype V] in
 theorem fix_of_coprime {g : V ≃ₗ[K] V} {v : V} {a b : ℕ} (hgb : g ^ b = 1)
     (hab : Nat.Coprime a b) (hb : 1 < b) (h : (g ^ a) v = v) : g v = v := by
   obtain ⟨m, -, hm⟩ := Nat.exists_mul_mod_eq_one_of_coprime hab hb
   have h1 : g ^ (a * m) = g := by rw [pow_eq_pow_mod _ hgb, hm, pow_one]
   have h2 : (g ^ (a * m)) v = v := by
     rw [pow_mul]
-    exact pow_apply_of_fixed h m
+    exact LocalAnalysis.GLTheoremA.T173U.exists_mem_normalizer_map_eq_aux20 h m
   rwa [h1] at h2
 
 omit [CharP K 2] [FiniteDimensional K V] [Fintype V] in
@@ -122,7 +119,7 @@ theorem fixed_mul_eq {x y : V ≃ₗ[K] V} (hxy : x * y = y * x) {q : ℕ} (hq :
     rw [mul_apply_eq_comp, h2, h1]
   · intro h
     have hxyc : Commute x y := hxy
-    have hpow := pow_apply_of_fixed h
+    have hpow := LocalAnalysis.GLTheoremA.T173U.exists_mem_normalizer_map_eq_aux20 h
     have h3 : (x * y) ^ 3 = y ^ 3 := by rw [hxyc.mul_pow, hx3, one_mul]
     have hq' : (x * y) ^ q = x ^ q := by rw [hxyc.mul_pow, hyq, mul_one]
     refine ⟨fix_of_coprime hx3 hcop.symm (by norm_num) (by rw [← hq']; exact hpow q), ?_⟩
@@ -139,8 +136,8 @@ theorem no_commuting_prime [Finite K] (hcard : Nat.card K = 2) (Q : QuadraticFor
   have hK := eq_zero_or_one_of_card_two hcard
   have : Fact q.Prime := ⟨hq⟩
   have hq2 : q ≠ 2 := by omega
-  have h3K : ((3 : ℕ) : K) ≠ 0 := OrthRestOdd.natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
-  have hqK : ((q : ℕ) : K) ≠ 0 := OrthRestOdd.natCast_ne_zero_of_odd hq hq2
+  have h3K : ((3 : ℕ) : K) ≠ 0 := natCast_ne_zero_of_odd Nat.prime_three (by norm_num)
+  have hqK : ((q : ℕ) : K) ≠ 0 := natCast_ne_zero_of_odd hq hq2
   have hreg : ∀ v, (∀ w, QuadraticMap.polar Q v w = 0) → v = 0 := fun v hv => hQ.1 v fun w => by
     rw [QuadraticMap.polarBilin_apply_apply]; exact hv w
   have hx : OddOrderIsometry Q 3 x := ⟨hxO, hx3, h3K, hreg⟩

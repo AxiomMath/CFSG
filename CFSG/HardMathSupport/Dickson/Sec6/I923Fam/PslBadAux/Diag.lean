@@ -6,6 +6,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagProxy
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InverseTranspose
 
 public section
 
@@ -58,13 +59,6 @@ end Abstract
 section Psl
 
 variable {n : ℕ} {K : Type} [Field K]
-
-theorem det_inverseTranspose_psl (A : GL (Fin n) K) :
-    GeneralLinearGroup.det (GeneralLinearGroup.inverseTranspose A) =
-      (GeneralLinearGroup.det A)⁻¹ := by
-  refine Units.ext ?_
-  rw [GeneralLinearGroup.val_det_apply, GeneralLinearGroup.coe_inverseTranspose, det_transpose,
-    ← GeneralLinearGroup.val_det_apply, map_inv]
 
 theorem isInnerAut_dual_conj_mul (A : GL (Fin n) K) :
     IsInnerAut (dualAut n K * conjAut n K A * (dualAut n K)⁻¹ * conjAut n K A) := by

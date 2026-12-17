@@ -165,8 +165,8 @@ theorem single_toW_central (a : P) :
     (Finsupp.single (toW P hPab a) (1 : ℂ)) v
   rw [Finsupp.single_apply, Finsupp.single_apply]
   by_cases hv : toW P hPab a = v
-  · rw [ite_eq_left hv, ite_eq_left (hiff.mpr hv)]
-  · rw [ite_eq_right hv, ite_eq_right fun h => hv (hiff.mp h)]
+  · rw [ite_eq_left hv.symm, ite_eq_left (hiff.mpr hv).symm]
+  · rw [ite_eq_right (Ne.symm hv), ite_eq_right fun h => hv (hiff.mp (Eq.symm h))]
 
 omit [Fintype H] in
 include hW in
@@ -247,7 +247,7 @@ theorem decomposition (z : MonoidAlgebra ℂ (Subgroup.centralizer (P : Set H)))
   ext v
   obtain ⟨b, hb, x, hx, hv⟩ := hW v v.property
   have hv' : v = toW P hPab ⟨b, hb⟩ * Subgroup.inclusion hEW ⟨x, hx⟩ := Subtype.ext hv
-  rw [MonoidAlgebra.coeff_sum, Finset.sum_apply' (s := Finset.univ)]
+  rw [MonoidAlgebra.coeff_sum, sum_apply (s := Finset.univ)]
   rw [Finset.sum_eq_single (⟨b, hb⟩ : P)]
   · rw [MonoidAlgebra.coeff_single_mul_apply, one_mul, hv']
     have hmem := (mem_inclusion_range_iff P E hPab hEW hPE ⟨b, hb⟩ ⟨b, hb⟩ ⟨x, hx⟩).mpr rfl
@@ -646,7 +646,7 @@ theorem support_unique {μ ν : eb.index} {θ : wb.index}
 
 include hW in
 theorem support_nonempty (μ : eb.index) : (idempotentSupport P E hEW wb eb μ).Nonempty := by
-  rw [Finset.nonempty_iff_ne_empty]
+  rw [← Finset.ne_empty_iff_nonempty]
   intro hempty
   have h := embeddedIdempotent_eq_support P E hEW hW wb eb μ
   rw [hempty, characterSubsetIdempotent_empty] at h
@@ -656,7 +656,7 @@ theorem support_nonempty (μ : eb.index) : (idempotentSupport P E hEW wb eb μ).
     rw [h, characterSubsetIdempotent_empty, map_zero]
   unfold embeddedIdempotent at h'
   rw [← characterSubsetIdempotent_singleton] at h'
-  exact Finset.singleton_ne_empty μ (characterSubsetIdempotent_injective eb
+  exact (Finset.singleton_nonempty μ).ne_empty (characterSubsetIdempotent_injective eb
     (MonoidAlgebra.mapDomain_injective (R := ℂ) (Subgroup.inclusion_injective hEW) h'))
 
 include hPab hPE hW in
@@ -932,7 +932,10 @@ theorem orbit_blockIdempotent [P.Normal] [E.Normal] (hb : FiniteIrreducibleChara
       split_ifs <;> simp
     have h3 : χ' ∈ T ↔ μ'' ∈ Ω := by
       have h12 := h1.symm.trans h2
-      by_cases hT' : χ' ∈ T <;> by_cases hΩ' : μ'' ∈ Ω <;> simp [hT', hΩ'] at h12 ⊢
+      have h01 : (0 : ComplexAlgebraicIntegers ⧸ ideal) ≠ 1 :=
+        Ideal.Quotient.zero_ne_one_iff.mpr (Ideal.IsMaximal.ne_top inferInstance)
+      by_cases hT' : χ' ∈ T <;> by_cases hΩ' : μ'' ∈ Ω <;>
+        simp [hT', hΩ', h01, h01.symm] at h12 ⊢
     rw [h3, sameCoefficientBlock_iff_centralCharacterResidueHom_eq, ← hχ, ← hβ',
       brauer_eq_iff P E hPab hEW hPE hW wb eb hb ideal hPp hEp hβ hβ'idem]
     simp only [hΩ, Finset.mem_filter, Finset.mem_univ, true_and]

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLGraph
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOrthNormal
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherGraphFieldInvolution
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -13,32 +17,6 @@ open CFSG.ComponentClassification.TBLit
 open scoped MatrixGroups commutatorElement
 
 variable {n : ℕ} {K : Type} [Field K]
-
-theorem inv_of_fixedPointFree {G : Type*} [Group G] {O : Subgroup G} [Finite O] {s : G}
-    (hs : s * s = 1) (hn : ∀ x ∈ O, s * x * s⁻¹ ∈ O)
-    (hC : ∀ x ∈ O, s * x = x * s → x = 1) : ∀ x ∈ O, s * x * s⁻¹ = x⁻¹ := by
-  have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  set f : O → O := fun x => ⟨(x : G)⁻¹ * (s * x * s⁻¹), mul_mem (inv_mem x.2) (hn x x.2)⟩ with hf
-  have hinj : Function.Injective f := by
-    intro x y hxy
-    have h1 : (x : G)⁻¹ * (s * x * s⁻¹) = (y : G)⁻¹ * (s * y * s⁻¹) := congrArg Subtype.val hxy
-    have hmem : (y : G) * (x : G)⁻¹ ∈ O := mul_mem y.2 (inv_mem x.2)
-    have hfix : s * ((y : G) * (x : G)⁻¹) = (y : G) * (x : G)⁻¹ * s := by
-      calc s * ((y : G) * (x : G)⁻¹) = (y : G) * ((y : G)⁻¹ * (s * y * s⁻¹)) * s * (x : G)⁻¹ := by
-            group
-        _ = (y : G) * ((x : G)⁻¹ * (s * x * s⁻¹)) * s * (x : G)⁻¹ := by rw [← h1]
-        _ = (y : G) * (x : G)⁻¹ * s := by group
-    have := hC _ hmem hfix
-    exact Subtype.ext (mul_inv_eq_one.1 this).symm
-  have hsurj : Function.Surjective f := Finite.injective_iff_surjective.1 hinj
-  intro z hz
-  obtain ⟨x, hx⟩ := hsurj ⟨z, hz⟩
-  have hz' : z = (x : G)⁻¹ * (s * x * s⁻¹) := (congrArg Subtype.val hx).symm
-  rw [hz', hsi]
-  calc s * ((x : G)⁻¹ * (s * x * s)) * s = s * (x : G)⁻¹ * s * x * (s * s) := by group
-    _ = s * (x : G)⁻¹ * s * x := by rw [hs, mul_one]
-    _ = s⁻¹ * (x : G)⁻¹ * s⁻¹ * x := by rw [hsi]
-    _ = ((x : G)⁻¹ * (s * x * s))⁻¹ := by group
 
 theorem eq_bot_of_four_group {G : Type*} [Group G] {O : Subgroup G} [Finite O] {s₁ s₂ : G}
     (h1 : s₁ * s₁ = 1) (h2 : s₂ * s₂ = 1)
@@ -170,7 +148,7 @@ theorem pow_eight_eq_one_of_commute_sign [Finite K] (h3 : Nat.card K = 3) (hn3 :
     (hn4 : n ≤ 4) {D : Matrix (Fin n) (Fin n) K} {a : Fin n → K} (ha : ∀ x, a x ≠ 0) {l : K}
     (hl : l ≠ 0) (hsim : D * diagonal a * Dᵀ = diagonal fun x => l * a x) {i j : Fin n}
     (hij : i ≠ j) (hcomm : D * signMat K {i, j} = signMat K {i, j} * D) : D ^ 8 = 1 := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_three h3
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three h3
   set J : Finset (Fin n) := {i, j} with hJ
   have hblock : ∀ x y, (x ∈ J ↔ y ∉ J) → D x y = 0 := by
     intro x y hxy
@@ -301,7 +279,7 @@ theorem orth_oddCoreIn_eq_bot_three [Finite K] (h3 : Nat.card K = 3) (hn3 : 3 �
       split_ifs <;> ring
     refine ⟨hB ⟨_, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
     have h1 : t * conjProj n K (signSL K J hJ) * t⁻¹ = conjProj n K (signSL K J hJ) := by
-      rw [MonoidHom.comp_apply, mul_conj_mul_inv, ht, conjAut_mul_dualAut_proj, hfix]
+      rw [MonoidHom.comp_apply, Fischer.mul_conj_mul_inv, ht, conjAut_mul_dualAut_proj, hfix]
     calc conjProj n K (signSL K J hJ) * t = t * conjProj n K (signSL K J hJ) * t⁻¹ * t := by
           rw [h1]
       _ = t * conjProj n K (signSL K J hJ) := by group

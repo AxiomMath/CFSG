@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.Models
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LinearModelSubgroupTorus
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,19 +10,6 @@ namespace CFSG.GH74.Uniqueness.Bender
 
 open Subgroup CFSG.ShultStronglyClosedTI.TwoCoreGrowth CFSG.ShultStronglyClosedTI.LinearModel
   CFSG.BenderSuzuki.MatrixGroups
-
-theorem map_centralizer_singleton {K G : Type*} [Group K] [Group G] (e : K ≃* G) (x : K) :
-    (centralizer ({x} : Set K)).map e.toMonoidHom = centralizer ({e x} : Set G) := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  simp only [Set.mem_singleton_iff, forall_eq]
-  constructor
-  · intro h
-    have := congrArg e h
-    simpa using this
-  · intro h
-    apply e.injective
-    simpa using h
 
 theorem BenderType.linear_odd_element {K : Type*} [Group K] {n : ℕ} (h : BenderType K n 1 1)
     {x : K} (hx : x ≠ 1) (hxodd : Odd (orderOf x)) :
@@ -41,7 +29,7 @@ theorem BenderType.linear_odd_element {K : Type*} [Group K] {n : ℕ} (h : Bende
       psl2_even_odd_element_full_centralizer n hn hcard (e x) hx' hxodd'
     obtain ⟨w', hw'sq, hw'inv, hw'N⟩ :=
       psl2_even_odd_element_torus_normalizer n hn hcard (e x) hx' hxodd'
-    have hmap := map_centralizer_singleton e x
+    have hmap := map_centralizer_singleton_eq e x
     refine ⟨?_, ?_, ?_, e.symm w', ?_, ?_, ?_⟩
     · have : IsCyclic ↥((centralizer ({x} : Set K)).map e.toMonoidHom) := by rw [hmap]; exact hcyc
       exact (MulEquiv.isCyclic (MulEquiv.subgroupMap e (centralizer ({x} : Set K)))).mpr this

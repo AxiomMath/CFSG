@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.RankFourTheoremC.PPointAutRank
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointEndgameAux
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Quot
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5Reduced3
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.LocalAnalysis.SectionRank.TwoGenerators
 
 public section
 
@@ -51,7 +54,7 @@ theorem Case2DataTwo.le_pCore {Y : Type} [Group Y] [Finite Y] {x : Y} {Z : Subgr
   have hxK : x ∈ K := hd.base.mem_of_decomp hK hxQ hP hP1 hPc hrQK hc hro
   have hrank : CFSG.Open.pRank 3 (⊤ : Subgroup K) ≤ 1 := by
     rw [← CFSG.PreuniquenessRankFour.Helpers.pRank_sylow_eq_globalRank 3 Nat.prime_three P]
-    exact CFSG.LocalAnalysis.RankFourTheoremC.pRank_le_one_of_isCyclic Nat.prime_three hPc
+    exact SectionRank.pRank_le_one_of_isCyclic Nat.prime_three hPc
   have hSN : ∀ s ∈ S, s ∈ normalizer (K : Set Y) := fun s hs =>
     hd.base.mem_normalizer_of_mem hK hxK (hd.centralizes s hs)
   have hKZ : center K = ⊥ := hd.base.center_eq_bot hK
@@ -158,7 +161,7 @@ theorem Case2DataTwo.le_pCore {Y : Type} [Group Y] [Finite Y] {x : Y} {Z : Subgr
     have e1 : inner K = (⊤ : Subgroup K).map (MulAut.conj : K →* MulAut K) :=
       MonoidHom.range_eq_map _
     rw [e1, CFSG.PreuniquenessRankFour.Helpers.pRank_map_of_injective 3 Nat.prime_three _
-      (CFSG.LocalAnalysis.RankFourTheoremC.conj_injective_of_center_eq_bot hKZ)]
+      (conj_injective_of_center_bot hKZ)]
   omega
 
 theorem case2Hyp_quotient_of_isKProper {G : Type} [Group G] [Finite G]
@@ -178,7 +181,7 @@ theorem case2Hyp_quotient_of_isKProper {G : Type} [Group G] [Finite G]
     CFSG.AGLEmbedding.orderOf_mk_of_coprime hp O (primeComplementCore_coprime 3) hxo'
   have hab : ∀ S : Sylow 3 (M ⧸ O), IsMulCommutative (S : Subgroup (M ⧸ O)) :=
     isMulCommutative_sylow_quotient (N := M) fun _ hQ =>
-      CFSG.LocalAnalysis.RankFourTheoremC.isMulCommutative_of_isPGroup hPab hQ
+      isMulCommutative_of_isPGroup hPab hQ
   exact
     { core_eq_bot := primeComplementCore_quotient_eq_bot 3
       catalog := (CFSG.AGLEmbedding.catalogSimpleSections_of_isKProper hK M hMtop).quotient O
@@ -189,6 +192,6 @@ theorem case2Hyp_quotient_of_isKProper {G : Type} [Group G] [Finite G]
       pow_eq_one := by simpa only [hxo''] using pow_orderOf_eq_one (QuotientGroup.mk' O ⟨x, hxM⟩)
       weakClosed := fun Q hxQ g hg => weaklyClosed_map_mk hxo' hab
         (fun Q' hxQ' g' hg' =>
-          CFSG.LocalAnalysis.RankFourTheoremC.weakClosed_sylow hwc Q' hxQ' g' hg') Q hxQ g hg }
+          weakClosed_sylow hwc Q' hxQ' g' hg') Q hxQ g hg }
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

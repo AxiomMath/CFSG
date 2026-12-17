@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec15.HypS
 import CFSG.RankThree.PartTwo.Late.GammaZero
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -55,7 +56,7 @@ theorem sectionCentralizer_subset_of_center_eq_bot {L E : Subgroup G} (hEL : E �
     exact h1.symm
   rw [hZ, Subgroup.mem_bot] at hcen
   have hθê : ê ∈ aschbacherSolvableCore 3 ↥L := (QuotientGroup.eq_one_iff _).mp hcen
-  have hê1 : ê = 1 := eq_one_of_mem_of_pow_three hθ3 hθê (Subtype.ext (hE3 e he))
+  have hê1 : ê = 1 := eq_one_of_pow_three_of_not_dvd hθ3 hθê (Subtype.ext (hE3 e he))
   exact congrArg Subtype.val hê1
 
 theorem exists_le_isElemAbelian_card_nine_of_quotient {L : Subgroup G}
@@ -69,18 +70,11 @@ theorem exists_le_isElemAbelian_card_nine_of_quotient {L : Subgroup G}
   have h2 : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (↥L ⧸ aschbacherSolvableCore 3 ↥L)) :=
     CFSG.SectionRank.le_pRank (by norm_num) le_top hE' (by rw [h9]; norm_num)
   rw [CFSG.SectionRank.pRank_quotient_eq _ hθ3] at h2
-  obtain ⟨E₀, -, hE₀, hcard⟩ := Late.exists_elemAbelian_le_of_le_pRank_three h2
+  obtain ⟨E₀, -, hE₀, hcard⟩ := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.d4r_exists_elem h2
   refine ⟨E₀.map L.subtype, Subgroup.map_subtype_le _,
     CFSG.SectionRank.isElemAbelian_map hE₀ _, ?_⟩
   rw [Subgroup.card_map_of_injective L.subtype_injective, hcard]
   norm_num
-
-theorem exists_e9_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∃ E : Subgroup Y, CFSG.Assembly.IsElemAbelian 3 E ∧ Nat.card E = 9) :
-    ∃ E : Subgroup X, CFSG.Assembly.IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-  obtain ⟨E, hE, h9⟩ := h
-  exact ⟨E.map e.symm.toMonoidHom, CFSG.SectionRank.isElemAbelian_map hE _, by
-    rw [Subgroup.card_map_of_injective e.symm.injective, h9]⟩
 
 theorem hasFaithfulE9_of_mulEquiv {Y : Subgroup G} {K : Type*} [Group K]
     (hq : CFSG.IsQuasisimple (↥Y ⧸ CFSG.pCore 2 ↥Y)) (φ : ↥Y ⧸ CFSG.pCore 2 ↥Y ≃* K)
@@ -93,7 +87,7 @@ theorem hasFaithfulE9_of_mulEquiv {Y : Subgroup G} {K : Type*} [Group K]
     have hmap := Subgroup.map_center_eq φ
     rw [hZ] at hmap
     exact (Subgroup.map_eq_bot_iff_of_injective _ φ.injective).mp hmap
-  obtain ⟨E', hE', h9'⟩ := exists_e9_of_mulEquiv φ hE
+  obtain ⟨E', hE', h9'⟩ := Sylow155R1.res1Cent_exists_e9_of_mulEquiv φ hE
   have hP3 : ¬ 3 ∣ Nat.card (CFSG.pCore 2 ↥Y) := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (p := 2) (G := ↥Y))
     rw [hn]
@@ -104,7 +98,7 @@ theorem hasFaithfulE9_of_mulEquiv {Y : Subgroup G} {K : Type*} [Group K]
   have h2 : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (↥Y ⧸ CFSG.pCore 2 ↥Y)) :=
     CFSG.SectionRank.le_pRank (by norm_num) le_top hE' (by rw [h9']; norm_num)
   rw [CFSG.SectionRank.pRank_quotient_eq _ hP3] at h2
-  obtain ⟨E₀, -, hE₀, hcard⟩ := Late.exists_elemAbelian_le_of_le_pRank_three h2
+  obtain ⟨E₀, -, hE₀, hcard⟩ := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.d4r_exists_elem h2
   refine ⟨E₀.map Y.subtype, Subgroup.map_subtype_le _,
     CFSG.SectionRank.isElemAbelian_map hE₀ _, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective Y.subtype_injective, hcard]
@@ -154,7 +148,7 @@ theorem hasFaithfulE9_of_mulEquiv {Y : Subgroup G} {K : Type*} [Group K]
     exact h2.symm
   rw [hZQ, Subgroup.mem_bot] at hcen
   have hêP : ê ∈ CFSG.pCore 2 ↥Y := (QuotientGroup.eq_one_iff _).mp hcen
-  have hê1 : ê = 1 := eq_one_of_mem_of_pow_three hP3 hêP (hE₀.2 ê hê)
+  have hê1 : ê = 1 := eq_one_of_pow_three_of_not_dvd hP3 hêP (hE₀.2 ê hê)
   rw [hê1]
   exact Set.mem_singleton _
 

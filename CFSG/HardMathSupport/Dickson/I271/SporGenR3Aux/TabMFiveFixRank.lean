@@ -72,7 +72,8 @@ theorem card_fixed_le_of_rank {K : Type} [Field K] [Finite K] {M : Matrix (Fin 2
         sub_eq_zero]
   have h5 := LinearMap.finrank_range_add_finrank_ker (M - 1).mulVecLin
   rw [Module.finrank_fin_fun] at h5
-  have h6 : (M - 1).rank = Module.finrank K (LinearMap.range (M - 1).mulVecLin) := rfl
+  have h6 : (M - 1).rank = Module.finrank K (LinearMap.range (M - 1).mulVecLin) :=
+    (Matrix.finrank_range_mulVecLin _).symm
   rw [Nat.card_congr e, Module.natCard_eq_pow_finrank (K := K)]
   exact Nat.pow_le_pow_right Nat.card_pos (by omega)
 

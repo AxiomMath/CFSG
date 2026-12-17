@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallConfA8Inpu
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3A8Data
 public import Certificates.Data.Kernel.Census.CatFacts.PkDefs
 public import Certificates.Kernel.Census.CatFacts.OrbPre
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -36,12 +37,6 @@ open CFSG.ComponentClassification.CatFactsSmall CFSG.ComponentClassification.Cat
   certificate (by decide) ([List.formPerm [0, 1], List.formPerm [1, 6], List.formPerm [6, 7],
     List.formPerm [2, 3], List.formPerm [3, 4], List.formPerm [4, 5], sH].map tab) []
     #v[0, 1, 6, 2, 3, 4] (by decide)
-
-theorem fin8_cases {P : Fin 8 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) (h4 : P 4)
-    (h5 : P 5) (h6 : P 6) (h7 : P 7) : ∀ i, P i := by
-  intro i
-  fin_cases i
-  exacts [h0, h1, h2, h3, h4, h5, h6, h7]
 
 theorem WQ_sch : schP WQ = true := by decide +kernel
 
@@ -92,7 +87,7 @@ theorem young_Q {x : Equiv.Perm (Fin 8)} (h1 : labQ0 (x 1) = labQ0 (x 0))
       labQ0 (x i) = labQ0 (x 6) := by
     intro i
     revert i
-    apply fin8_cases <;> omega
+    apply CFSG.fin8_cases <;> omega
   have hz := hc (x.symm 0)
   have ht := hc (x.symm 6)
   rw [Equiv.apply_symm_apply, v0] at hz
@@ -107,14 +102,14 @@ theorem young_Q {x : Equiv.Perm (Fin 8)} (h1 : labQ0 (x 1) = labQ0 (x 0))
     apply Fin.ext
     change labQ0 (x i) = labQ0 i
     revert i
-    apply fin8_cases <;> omega
+    apply CFSG.fin8_cases <;> omega
   · right
     intro i
     apply Fin.ext
     change labQ0 (sQ (x i)) = labQ0 i
     rw [hsw]
     revert i
-    apply fin8_cases <;> omega
+    apply CFSG.fin8_cases <;> omega
 
 theorem young_H {x : Equiv.Perm (Fin 8)} (h1 : labH (x 1) = labH (x 0))
     (h6 : labH (x 6) = labH (x 0)) (h7 : labH (x 7) = labH (x 0))
@@ -129,7 +124,7 @@ theorem young_H {x : Equiv.Perm (Fin 8)} (h1 : labH (x 1) = labH (x 0))
   have hc : ∀ i, labH (x i) = labH (x 0) ∨ labH (x i) = labH (x 2) := by
     intro i
     revert i
-    apply fin8_cases <;> omega
+    apply CFSG.fin8_cases <;> omega
   have hz := hc (x.symm 0)
   have ho := hc (x.symm 2)
   rw [Equiv.apply_symm_apply, v0] at hz
@@ -144,14 +139,14 @@ theorem young_H {x : Equiv.Perm (Fin 8)} (h1 : labH (x 1) = labH (x 0))
     apply Fin.ext
     change labH (x i) = labH i
     revert i
-    apply fin8_cases <;> omega
+    apply CFSG.fin8_cases <;> omega
   · right
     intro i
     apply Fin.ext
     change labH (sH (x i)) = labH i
     rw [hsw]
     revert i
-    apply fin8_cases <;> omega
+    apply CFSG.fin8_cases <;> omega
 
 theorem memWQ_of {x : Equiv.Perm (Fin 8)}
     (h : (∀ i, fQ (x i) = fQ i) ∨ (∀ i, fQ (sQ (x i)) = fQ i)) : x ∈ WQ.originalSubgroup := by

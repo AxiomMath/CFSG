@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Background.InternalSecAutOn
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem322Eight
 public import CFSG.Quasithin.Vol2.Ch3T325A
 public import CFSG.Quasithin.Vol2.Ch3T325F
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Quasithin.Background.AutOnBasics
+import CFSG.Shared.Quasithin.Background.F918P6
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -27,17 +31,17 @@ theorem actCompat_inclusion_autOn (hAB : A ≤ B) (hXA : X ≤ Subgroup.normaliz
     (hXB : X ≤ Subgroup.normalizer (B : Set G)) :
     ActCompat (Subgroup.inclusion hAB) (onA A X) (autOn X B) := by
   refine ⟨fun b hb => ⟨conjAct B ⟨b, hXB (Subgroup.mem_subgroupOf.mp hb)⟩,
-    Setup.mem_autOn_iff.mpr ⟨_, Subgroup.mem_subgroupOf.mp hb, rfl⟩, fun p => ?_⟩,
+    CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨_, Subgroup.mem_subgroupOf.mp hb, rfl⟩, fun p => ?_⟩,
     fun a ha => ?_⟩
   · apply Subtype.ext
     show (b : G) * (p : G) * (b : G)⁻¹ = _
-    rw [MulAut.smul_def, InternalSec.coe_conjAct_apply]
+    rw [MulAut.smul_def, Ch4.G2Ru.conjAct_apply_coe]
     rfl
-  · obtain ⟨g, hgX, rfl⟩ := Setup.mem_autOn_iff.mp ha
+  · obtain ⟨g, hgX, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp ha
     refine ⟨⟨g, hXA hgX⟩, Subgroup.mem_subgroupOf.mpr hgX, fun p => ?_⟩
     apply Subtype.ext
     show (g : G) * (p : G) * (g : G)⁻¹ = _
-    rw [MulAut.smul_def, InternalSec.coe_conjAct_apply]
+    rw [MulAut.smul_def, Ch4.G2Ru.conjAct_apply_coe]
     rfl
 
 omit [IsMulCommutative ↥A] [IsMulCommutative ↥B] in
@@ -130,7 +134,7 @@ theorem irrT [IsMulCommutative ↥(conjClosure V₀ T)]
   have hWtop : W = ⊤ := by
     apply Subgroup.map_injective V.subtype_injective
     rw [map_biSup_smul (T_le_NV T V₀), Subgroup.map_subgroupOf_eq_of_le (V₀_le_V T V₀),
-      map_subtype_top]
+      CFSG.map_top_subtype]
   have hVT : orbSup (autOn T VM) (V₀.subgroupOf VM) = V.subgroupOf VM := by
     rw [orbSup_eq_biSup_smul, biSup_smul_eq_of_actCompat (actCompat_autOn_onA T)]
     apply Subgroup.map_injective VM.subtype_injective

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftFieldSemi
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaSL3LiftInner
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -155,7 +156,7 @@ theorem closure_fixed_eq_top_of_field
     rw [hf₂] at hfix
     obtain ⟨i, j, hij⟩ : ∃ i j, (y : Matrix (Fin 3) (Fin 3) k) i j ≠ 0 := by
       by_contra hcon
-      exact GL_ne_zero y (by ext i j; by_contra hij; exact hcon ⟨i, j, hij⟩)
+      exact gl_ne_zero y (by ext i j; by_contra hij; exact hcon ⟨i, j, hij⟩)
     have h1 : F.τ ((s : Matrix (Fin 3) (Fin 3) k) i j) = (s : Matrix (Fin 3) (Fin 3) k) i j :=
       congrFun (congrFun (congrArg Subtype.val hfix) i) j
     rw [hs] at h1

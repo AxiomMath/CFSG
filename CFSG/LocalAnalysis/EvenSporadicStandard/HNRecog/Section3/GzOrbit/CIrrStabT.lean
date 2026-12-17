@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzOrbit.CIrrCenter
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -14,14 +15,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog
 
 open scoped commutatorElement
-
-private lemma eq_of_mem_center_card_two {Q : Type*} [Group Q]
-    (hcard : Nat.card (Subgroup.center Q) = 2) {u v : Q}
-    (hu : u ∈ Subgroup.center Q) (hv : v ∈ Subgroup.center Q) (hu1 : u ≠ 1) (hv1 : v ≠ 1) :
-    u = v := by
-  obtain ⟨m, hm, huniq⟩ := (Nat.card_eq_two_iff' (1 : Subgroup.center Q)).mp hcard
-  exact Subtype.ext_iff.mp ((huniq ⟨u, hu⟩ (by simpa using hu1)).trans
-    (huniq ⟨v, hv⟩ (by simpa using hv1)).symm)
 
 private lemma eq_of_mem_centerOf_card_two {C : Type*} [Group C] {Q : Subgroup C}
     (hcard : Nat.card (Subgroup.center ↥Q) = 2) {u v : C}
@@ -45,7 +38,7 @@ private lemma eq_of_mem_centerOf_card_two {C : Type*} [Group C] {Q : Subgroup C}
   have hv_ne : (⟨v, hvQ⟩ : ↥Q) ≠ 1 := by
     intro h
     exact hv1 (by simpa using congrArg Subtype.val h)
-  have hEq := eq_of_mem_center_card_two hcard hu_center hv_center hu_ne hv_ne
+  have hEq := eq_of_mem_center_of_card_two hcard hu_center hv_center hu_ne hv_ne
   simpa using congrArg Subtype.val hEq
 
 theorem exists_mul_mem_centralizer {C : Type} [Group C] {Q : Subgroup C} [Q.Normal]

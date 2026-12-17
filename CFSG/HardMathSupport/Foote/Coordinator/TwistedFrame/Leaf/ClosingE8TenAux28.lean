@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.ClosingE8TenAux27
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -193,8 +194,8 @@ theorem exists_u0 (hK : Nat.card K = 2) {ω : D.L} (hω : ω ^ 2 + ω + 1 = 0) {
     group
   have hβ₀D : nuW (2 * k) ∈ Deg1 Tag.E8 := mRoots_deg1 (nuW_data _ (List.mem_range.2 h1)).1
   have hβ₁D : nuW (2 * k + 1) ∈ Deg1 Tag.E8 := mRoots_deg1 (nuW_data _ (List.mem_range.2 h2)).1
-  have hQ₀ := pinnedX_mem_Qθ_of_mem_Deg1 hβ₀D (emb ω a)
-  have hQ₁ := pinnedX_mem_Qθ_of_mem_Deg1 hβ₁D (emb ω a ^ 2)
+  have hQ₀ := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ₀D (emb ω a)
+  have hQ₁ := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ₁D (emb ω a ^ 2)
   have hlQ : l ∈ Qθ Tag.E8 K := by
     refine mem_Qθ_of_bc D hK hlA ?_
     rw [hl']
@@ -250,8 +251,8 @@ theorem N_rat (hK : Nat.card K = 2) {ω : D.L} (hω : ω ^ 2 + ω + 1 = 0) {k : 
   rw [sign_eq_one hε₀, sign_eq_one hε₁] at hNc
   simp only [one_mul] at hNc
   rw [hNc] at hΨN
-  have hQ₀ := pinnedX_mem_Qθ_of_mem_Deg1 hβ₀D (t₁ * t₂ * emb ω a)
-  have hQ₁ := pinnedX_mem_Qθ_of_mem_Deg1 hβ₁D (t₁ * t₂ * emb ω a ^ 2)
+  have hQ₀ := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ₀D (t₁ * t₂ * emb ω a)
+  have hQ₁ := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hβ₁D (t₁ * t₂ * emb ω a ^ 2)
   have hNadj : N ∈ adjointGroup Tag.E8 K := by
     have h1' : pinnedX Tag.E8 K (highRoot Tag.E8) 1 ∈ adjointGroup Tag.E8 K :=
       rootSubgroup_le_adjointGroup _ (mem_rootSubgroup.2 ⟨1, rfl⟩)

@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectBridge
 public import CFSG.ClassicalInvolution.ModelFacts.FundNoncentralBridge
 public import CFSG.ClassicalInvolution.Generic.TypeA
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -200,7 +201,7 @@ theorem same_involution_of_twin (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (hn 
   have hθr' : spinAction (quadMinus n F b c) r' = i' :=
     spinAction_eq_of_central rfl hR' hncR' hr' hr'1 hcR'
   have hc : r * r' ∈ Subgroup.center (spinGroup (quadMinus n F b c)) :=
-    CFSG.ClassicalInvolution.RouteD.mem_center_of_comm_mem_center (fun s => hcen s)
+    CFSG.mem_center_of_forall_commutator_mem_center (fun s => hcen s)
   have hrange := CFSG.LieType.Universal.Spin.range_spinAction_quadMinus (by omega : 4 ≤ n) hirr
   have hmem : spinAction (quadMinus n F b c) (r * r') ∈
       CFSG.ClassicalGroups.Orthogonal.elementaryGroup (quadMinus n F b c) :=
@@ -572,7 +573,7 @@ theorem exists_standardPair_R0_R1 (hn : 4 ≤ n) (h2 : (2 : F) ≠ 0) :
 theorem exists_standardPair_R1_twin (hn : 4 ≤ n) (h2 : (2 : F) ≠ 0) :
     ∃ W, LinearBlockStandardPair F W (twinR1 hirr hn) (twinR0' hirr (by omega : 3 ≤ n)) := by
   obtain ⟨W, hW⟩ := exists_standardPair_R0_R1 hirr hn h2
-  have h := CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW
+  have h := StandardType.ggLinearBlockPair_map_conj hW
     (shortWeyl n hirr (twIdx1 (by omega : 3 ≤ n)) * shortWeyl n hirr (twIdx2 hn))
   have e0 : conjSub (shortWeyl n hirr (twIdx1 (by omega : 3 ≤ n)) * shortWeyl n hirr (twIdx2 hn))
       (twinR0 hirr (by omega : 3 ≤ n)) = twinR0' hirr (by omega : 3 ≤ n) := by
@@ -650,10 +651,10 @@ theorem twin_partner_spin (hn : 5 ≤ n) (hodd : Odd (Nat.card F)) (h4 : 4 ≤ N
   refine ⟨conjSub g (twinR1 hirr hn4), conjSub_mem_fundamentalSubgroups hR₁mem g, ?_, ?_⟩
   · obtain ⟨W, hW⟩ := exists_standardPair_R0_R1 hirr hn4 h2
     rw [hg]
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW g⟩
   · obtain ⟨W, hW⟩ := exists_standardPair_R1_twin hirr hn4 h2
     rw [hR'eq]
-    exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW g⟩
+    exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW g⟩
 
 end Twin
 

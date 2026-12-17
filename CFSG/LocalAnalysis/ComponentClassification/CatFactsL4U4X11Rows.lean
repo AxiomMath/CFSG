@@ -11,7 +11,7 @@ open CFSG Subgroup CFSG.Assembly.LowTwoRank
 
 theorem admissible_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ} (hn : n ≠ 0)
     (h : Blueprint.LieModel X t n p f) : StatedLieAdmissible t n p f :=
-  (GH74.statedClassicalModel_of_lieModel hn h).1
+  (Blueprint.LieModel.statedClassicalModel_of_ne_zero hn h).1
 
 theorem recognition_of_rows
     (hGLS : CatLeaf.GLS3OddLieAutComponentsInput) (hO : CatLeaf.LieOrderFormulasInput)

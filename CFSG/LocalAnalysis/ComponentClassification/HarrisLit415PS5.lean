@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415PS4
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL3U3Inputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -106,12 +107,12 @@ theorem not_L3U3 [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
     group
   have hCC : (centralizer {z₁} ⊓ centralizer {t * z₁ * t⁻¹}).map (MulAut.conj t).toMonoidHom =
       centralizer {t * z₁ * t⁻¹} ⊓ centralizer {z₁} := by
-    rw [Subgroup.map_inf _ _ _ (MulAut.conj t).injective, L415.map_conj_centralizer,
-      L415.map_conj_centralizer, htt]
+    rw [Subgroup.map_inf _ _ _ (MulAut.conj t).injective, conjugation_centralizer_singleton_eq,
+      conjugation_centralizer_singleton_eq, htt]
   have hJt := L415.isTwoComponentIn_map_mulEquiv (MulAut.conj t) hJc
   rw [hCC] at hJt
   have hz₁J : z₁ ∈ J.map (MulAut.conj t).toMonoidHom := ⟨_, hz₂J, htt⟩
-  have hKF := UnbalancedCorr.isKGroupCat_of_ne_top hK (hD.centralizer_z₁_ne_top hnab)
+  have hKF := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK (hD.centralizer_z₁_ne_top hnab)
   have hSchF := GSThmB.schreierSections_of_isKGroupCat hSch hKF
   have hz₁L := L415.le_layerIn_of_balance hD.z₂_mem_F hz₂o hSchF hJt hz₁J
   obtain ⟨y, hyL, hyz⟩ := hz₁L

@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431D3Lie
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TitsEnd
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42Am
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4D3Top
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -121,7 +122,7 @@ theorem d3_clause_of_inputs (hs : IsSimpleGroup D)
     (d3_F431LieI_G0 hK (d3_F431LieI hs hCU hodd)) hb hnc h442
     (fun hle => hF424 _ (d3Clauseβ e) hβ hle)
   obtain ⟨ν, hνinj, hνnorm, -⟩ := hext
-  have hD0 : Nat.card D = 211341312 := card_trialityGroup8
+  have hD0 : Nat.card D = 211341312 := CertificateChecks.KernelD4.card8078
   have hYb : Nat.card d3Setting.Yb = 3 * Nat.card D := (d3_card_Yb hK).trans (d4_card_aut hD').1
   have hN : Nat.card d3Setting.N = Nat.card D := d3_card_N hK hinj
   have hNcard : Nat.card d3Setting.N = Nat.card ν.range :=

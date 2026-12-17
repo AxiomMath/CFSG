@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5SecOdd
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerFusionHS
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerI1I2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -17,7 +19,7 @@ theorem eight_dvd_card_centralizer_of_sigma {X : Type} [Group X] [Finite X] {t y
     (ht : orderOf t = 2) (hS : SigmaConfig t y c k) :
     8 ∣ Nat.card ↥(centralizer ({y} : Set X)) := by
   obtain ⟨-, hyL, hc3, hk2, hk1, -, -, -, hyk, -, hkc, hkc', hkk'⟩ := hS
-  have ht2 : t * t = 1 := mul_self_of_orderOf_two ht
+  have ht2 : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht
   have hty : y * t = t * y := by
     obtain ⟨l, -, rfl⟩ := hyL
     exact mem_centralizer_singleton_iff.1 l.2

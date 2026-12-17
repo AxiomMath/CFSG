@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartOne.KE6.Phi6Actor
 public import CFSG.RankThree.PartOne.KE6.Phi6Excl
 public import CFSG.RankThree.PartOne.KE6.Phi6Layer
 public import CFSG.RankThree.PartOne.KE6.Phi6Std
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.FieldTheory.KummerExtension
 
 public noncomputable section
 
@@ -20,13 +22,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 open CFSG.RankThree.PartOne.KE (twistedTorus mem_twistedTorus adjEmb adjEmb_injective adjEmb_mem
   adjEmb_frobenius twistedFixedPoints mem_twistedFixedPoints)
 open scoped Matrix MatrixGroups Pointwise commutatorElement
-
-theorem torusGroup_comm {Ω : Type} [Field Ω] :
-    ∀ a ∈ torusGroup Tag.E6 Ω, ∀ b ∈ torusGroup Tag.E6 Ω, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨a', rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ha
-  obtain ⟨b', rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hb
-  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
 
 theorem e6_six_core_odd (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.Prime]
     [CharP K ℓ] (hf : 1 ≤ f) (hK : Nat.card K = ℓ ^ f) {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
@@ -63,7 +58,7 @@ theorem e6_six_core_odd (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.
   have hpq' : (p : ℤ) ∣ ((ℓ ^ f : ℕ) : ℤ) ^ 2 - ((ℓ ^ f : ℕ) : ℤ) + 1 := by
     rw [hK] at hpq
     exact hpq
-  obtain ⟨hpL, ⟨ζ, hζ⟩, hr⟩ := phi6_prime_setup hq0 hp hpq'
+  obtain ⟨hpL, ⟨ζ, hζ⟩, hr⟩ := tw6_prime_setup hq0 hp hpq'
   have hp7 : 7 ≤ p := (e6Six_data hp hp3 hpq').2.2.2.2.1
   have hC : Subgroup.center (adjointGroup Tag.E6 K) = ⊥ := center_adjointGroup_eq_bot
   set ι : adjointGroup Tag.E6 K →* ModGL Tag.E6 L := adjEmb Tag.E6 K L with hιdef
@@ -86,8 +81,8 @@ theorem e6_six_core_odd (K : Type) [Field K] [Finite K] {ℓ f : ℕ} [Fact ℓ.
   set P : Subgroup (ModGL Tag.E6 L) := phi6P L Fr (torusRootKernel y) with hPdef
   have hHN : torusGroup Tag.E6 L ≤
       Subgroup.normalizer (rootSpan Tag.E6 L (torusRootKernel y) : Set (ModGL Tag.E6 L)) :=
-    CFSG.RankThree.Classical2.torusGroup_le_normalizer_rootSpan fun α hα => hα.1
-  have hcomm := commutator_sup_le_of_comm (torusGroup_comm (Ω := L)) hHN
+    HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.torusGroup_le_normalizer_rootSpan_e6 fun α hα => hα.1
+  have hcomm := shift_commutator_sup_le (phi3_torusGroup_comm (Ω := L)) hHN
   have hψR : ψ.range ≤ torusGroup Tag.E6 L ⊔ rootSpan Tag.E6 L (torusRootKernel y) := by
     rintro _ ⟨d, rfl⟩
     exact hψHQ d

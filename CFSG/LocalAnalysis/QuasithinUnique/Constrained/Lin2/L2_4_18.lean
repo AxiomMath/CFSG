@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Statements
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesConfining
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -29,7 +31,7 @@ theorem lemma2_4_18 (h8 : Lemma2_4_8) (h11 : Lemma2_4_11) (h14 : Lemma2_4_14)
     h8 G T M H S L D n hcfg
   obtain ⟨-, -, h113⟩ := h11 G T M H S L D n hcfg
   have hST : S ≤ T := hcfg.S_le_T
-  have hRS : thompsonJ S ≤ S := thompsonJ_le_self S
+  have hRS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hRT : thompsonJ S ≤ T := hRS.trans hST
   have hset := hcfg.cs.setting
   have hTM : T ≤ M := hset.le
@@ -96,7 +98,7 @@ theorem lemma2_4_18 (h8 : Lemma2_4_8) (h11 : Lemma2_4_11) (h14 : Lemma2_4_14)
         have hJP : thompsonJ (pCoreOf 2 M) = thompsonJ S := by
           have h1 : thompsonJ T ≤ pCoreOf 2 M := hJT ▸ hRP
           rw [← hJT]
-          exact thompsonJ_eq_of_le h1 hPT
+          exact GammaExtra.thompsonJ_eq_of_le h1 hPT
         intro m hm
         rw [← conjR_eq_self_iff, hZe, ← hJP, conjR_centerOf, conjR_thompsonJ,
           conjR_eq_of_mem_normalizer (hPN hm)]
@@ -135,7 +137,7 @@ theorem lemma2_4_18 (h8 : Lemma2_4_8) (h11 : Lemma2_4_11) (h14 : Lemma2_4_14)
           have hE : IsElemAbelian 2 (Subgroup.zpowers r) := by
             refine ⟨inferInstance, fun y hy => ?_⟩
             obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-            rcases zpow_of_sq_eq_one hr2 k with hk | hk <;> simp [hk, hr2]
+            rcases zpow_sq_eq hr2 k with hk | hk <;> simp [hk, hr2]
           have hEle : Subgroup.zpowers r ≤ thompsonJ S := Subgroup.zpowers_le.2 hr.1
           rcases (h7 x₀ hx₀T hx₀S).2.2 _ hEle hE with h | h
           · have : r ∈ blockU L ⊓ pCoreOf 2 M := ⟨h (Subgroup.mem_zpowers r), hr.2⟩
@@ -181,7 +183,7 @@ theorem lemma2_4_18 (h8 : Lemma2_4_8) (h11 : Lemma2_4_11) (h14 : Lemma2_4_14)
             rw [Subgroup.commutator_le]
             intro r hr y hy
             obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-            rcases zpow_of_sq_eq_one ht2 k with hk | hk
+            rcases zpow_sq_eq ht2 k with hk | hk
             · rw [hk]; simp
             · rw [hk]
               have hrN : r ∈ Subgroup.normalizer (centerOf (pCoreOf 2 M) : Set G) := by

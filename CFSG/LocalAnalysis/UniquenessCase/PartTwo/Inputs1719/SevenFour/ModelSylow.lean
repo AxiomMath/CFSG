@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
 import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.L2Dim
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 import CFSG.CharacterTheory.PSL2Table.Classes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -48,23 +49,13 @@ theorem exists_isSylowIn (hM : LieModel ↥L .PSL 2 p e) : ∃ E : Subgroup G, I
   rw [hpd]
   exact P.not_dvd_index
 
-private theorem unip_pow' {F : Type} [Field F] (t : F) (n : ℕ) :
-    CFSG.PSL2Table.unip t ^ n = CFSG.PSL2Table.unip ((n : F) * t) := by
-  induction n with
-  | zero => simp [CFSG.PSL2Table.unip_zero]
-  | succ n ih =>
-    rw [pow_succ, ih, ← CFSG.PSL2Table.unip_add]
-    push_cast
-    congr 1
-    ring
-
 private theorem isElemAbelian_unipotent {F : Type} [Field F] {p : ℕ} [CharP F p] :
     CFSG.Open.IsElemAbelian p (CFSG.PSL2Table.unipotent F) := by
   refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
   · exact Subtype.ext (CFSG.PSL2Table.unipotent_mul_comm a.2 b.2)
   · obtain ⟨t, rfl⟩ :=
       (CFSG.PSL2Table.mem_unipotent_iff_exists (x : CFSG.GorensteinWalter.PSL2 F)).mp hx
-    rw [← map_pow, unip_pow' t p, CharP.cast_eq_zero, zero_mul, CFSG.PSL2Table.unip_zero,
+    rw [← map_pow, Glauberman.Dickson.MaxNode.unip_pow t p, CharP.cast_eq_zero, zero_mul, CFSG.PSL2Table.unip_zero,
       map_one]
 
 private theorem exists_conj_sylow_image {F : Type} [Field F] [Finite F] {p n : ℕ}
@@ -92,7 +83,7 @@ private theorem diag_conj_unipotent_pow {F : Type} [Field F] {a : Fˣ} {m : ℕ}
     CFSG.PSL2Table.mk (CFSG.PSL2Table.diag a) * u *
         (CFSG.PSL2Table.mk (CFSG.PSL2Table.diag a))⁻¹ = u ^ m := by
   obtain ⟨t, rfl⟩ := (CFSG.PSL2Table.mem_unipotent_iff_exists u).mp hu
-  rw [← map_pow, unip_pow' t m, CFSG.PSL2Table.mk_conj, CFSG.PSL2Table.diag_conj_unip, ← hm]
+  rw [← map_pow, Glauberman.Dickson.MaxNode.unip_pow t m, CFSG.PSL2Table.mk_conj, CFSG.PSL2Table.diag_conj_unip, ← hm]
 
 theorem isElemAbelian_of_isSylowIn (hM : LieModel ↥L .PSL 2 p e) (hp2 : p ≠ 2)
     {E : Subgroup G} (hE : IsSylowIn p E L) :
@@ -305,15 +296,6 @@ private theorem modelD_normalizes {F : Type} [Field F] {p : ℕ} [Fact p.Prime]
     rw [he] at h
     exact h
 
-private theorem subgroup_map_conj_mul {G : Type*} [Group G] (D : Subgroup G) (x y : G) :
-    Subgroup.map (MulAut.conj (x * y)).toMonoidHom D =
-      Subgroup.map (MulAut.conj x).toMonoidHom
-        (Subgroup.map (MulAut.conj y).toMonoidHom D) := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp [MulAut.conj_apply, mul_assoc]
-
 theorem orbLen_le_ncard_hypOrbit (hM : LieModel ↥L .PSL 2 p e) (hp2 : p ≠ 2)
     {E : Subgroup G} (hE : IsSylowIn p E L) {D : Subgroup G} (hD : D ∈ hyperplanes p E) :
     orbLen p e ≤ (hypOrbit (L ⊓ normalizer (E : Set G)) D).ncard := by
@@ -360,7 +342,7 @@ theorem orbLen_le_ncard_hypOrbit (hM : LieModel ↥L .PSL 2 p e) (hp2 : p ≠ 2)
       Subgroup.map (MulAut.conj (modelD (L := L) θ c a)).toMonoidHom (f b) := by
     intro a b
     simp only [hf]
-    rw [map_mul, subgroup_map_conj_mul]
+    rw [map_mul, map_conj_mul_eq]
   have hfiber : ∀ a₀ : Fˣ, Nat.card {a : Fˣ // f a = f a₀} ≤
       Nat.card {b : Fˣ // f b = D} := by
     intro a₀

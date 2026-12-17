@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2FieldCT
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,7 +52,7 @@ theorem le_nsGlobal_of_injective_commute (hset : SeitzSetting G L) {m : ℕ} (hK
     (φ : nsGlobal e →* G) (hφ : Function.Injective φ)
     (hφt : ∀ x : nsGlobal e, (x : G) * t = t * x → φ x * t = t * φ x) :
     φ.range ≤ nsGlobal e := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hLS : L ≤ nsGlobal e := le_nsGlobal hK hm e
   have hOut : Group.IsSolvable (Outer L) :=
     isSolvable_outer_of_isCyclic (isCyclic_outer_of_mulEquiv_statedSp (by omega : 3 ≤ m + 1) e)

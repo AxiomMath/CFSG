@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3EWord
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Ord
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -42,15 +44,15 @@ omit [Finite D] in
 theorem N_normal (_c : Ctx A B z V) {x n : D} (hx : x ∈ B) (hn : n ∈ Nsub A B V) :
     x * n * x⁻¹ ∈ Nsub A B V := by
   have hK : conjSub x (Ksub A B) = Ksub A B :=
-    conjSub_eq_of_mem_normalizer (le_normalizer_coreIn _ _ hx)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_coreIn _ _ hx)
   have hU : conjSub x (conjClosure V B) = conjClosure V B :=
-    conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure V B hx)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure V B hx)
   have hN : conjSub x (Nsub A B V) = Nsub A B V := by
     unfold Nsub conjSub
     rw [Subgroup.map_sup, Subgroup.map_commutator]
     unfold conjSub at hK hU
     rw [hK, hU]
-  have hmem : x ∈ Subgroup.normalizer (Nsub A B V : Set D) := mem_normalizer_of_conjSub_eq hN
+  have hmem : x ∈ Subgroup.normalizer (Nsub A B V : Set D) := SBc13.mem_normalizer_of_conjSub_eq_self hN
   exact (Subgroup.mem_normalizer_iff.mp hmem n).mp hn
 
 omit [Finite D] in
@@ -150,7 +152,7 @@ theorem P_eq_Trivk : c.Trivk (pCoreOf 2 B) (c.P_le_T.trans inf_le_right) = pCore
   have hR : pCoreOf 2 A ⊓ pCoreOf 2 B ≤ SB := fun r hr =>
     ⟨hr.2, fun k hk => g.Q_step hr.1 hk⟩
   have hnorm : B ≤ Subgroup.normalizer (SB : Set D) :=
-    c.Trivk_normal fun x hx y hy => pCoreOf_conj_mem (A := B) hx hy
+    c.Trivk_normal fun x hx y hy => EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (P := B) hx hy
   by_contra hne
   have hKpos : 0 < Nat.card ↥(Ksub A B) := Nat.card_pos
   have hcardR : Nat.card ↥(pCoreOf 2 A ⊓ pCoreOf 2 B) = 2 * Nat.card ↥(Ksub A B) :=
@@ -200,37 +202,27 @@ theorem T_step {t k : D} (ht : t ∈ A ⊓ B) (hk : k ∈ Ksub A B) :
 end Gen
 
 omit [Finite D] in
-theorem le_normalizer_of_conj {X H : Subgroup D} (h : ∀ x ∈ X, ∀ n ∈ H, x * n * x⁻¹ ∈ H) :
-    X ≤ Subgroup.normalizer (H : Set D) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨fun hn => h x hx n hn, fun hn => ?_⟩
-  have := h x⁻¹ (X.inv_mem hx) _ hn
-  simpa [mul_assoc] using this
-
-omit [Finite D] in
 theorem conj_mem_sup {X H₁ H₂ : Subgroup D} (h₁ : X ≤ Subgroup.normalizer (H₁ : Set D))
     (h₂ : X ≤ Subgroup.normalizer (H₂ : Set D)) {x n : D} (hx : x ∈ X) (hn : n ∈ H₁ ⊔ H₂) :
     x * n * x⁻¹ ∈ H₁ ⊔ H₂ := by
   have e : conjSub x (H₁ ⊔ H₂) = H₁ ⊔ H₂ := by
-    have e1 : conjSub x H₁ = H₁ := conjSub_eq_of_mem_normalizer (h₁ hx)
-    have e2 : conjSub x H₂ = H₂ := conjSub_eq_of_mem_normalizer (h₂ hx)
+    have e1 : conjSub x H₁ = H₁ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h₁ hx)
+    have e2 : conjSub x H₂ = H₂ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h₂ hx)
     unfold conjSub at e1 e2 ⊢
     rw [Subgroup.map_sup, e1, e2]
   have hmem : x ∈ Subgroup.normalizer ((H₁ ⊔ H₂ : Subgroup D) : Set D) :=
-    mem_normalizer_of_conjSub_eq e
+    SBc13.mem_normalizer_of_conjSub_eq_self e
   exact (Subgroup.mem_normalizer_iff.mp hmem n).mp hn
 
 namespace Ctx
 
 omit [Finite D] in
 theorem W_le_normalizer (c : Ctx A B z V) : A ≤ Subgroup.normalizer (Wsub A B V : Set D) :=
-  le_normalizer_of_conj fun _ hx _ hn => c.W_normal hx hn
+  le_normalizer_of_forall_conj fun _ hx _ hn => c.W_normal hx hn
 
 omit [Finite D] in
 theorem M_le_normalizer (c : Ctx A B z V) : A ≤ Subgroup.normalizer (Msub A B V : Set D) :=
-  le_normalizer_of_conj fun _ hx _ hn => c.M_normal hx hn
+  le_normalizer_of_forall_conj fun _ hx _ hn => c.M_normal hx hn
 
 omit [Finite D] in
 theorem WM_normal (c : Ctx A B z V) {x n : D} (hx : x ∈ A) (hn : n ∈ Wsub A B V ⊔ Msub A B V) :
@@ -250,7 +242,7 @@ theorem WM_normal (c : Ctx A B z V) {x n : D} (hx : x ∈ A) (hn : n ∈ Wsub A 
   inv_mem' := by
     rintro a ⟨haA, ha⟩
     refine ⟨A.inv_mem haA, fun q hq => ?_⟩
-    have hq' : a⁻¹ * q * a⁻¹⁻¹ ∈ pCoreOf 2 A := pCoreOf_conj_mem (A.inv_mem haA) hq
+    have hq' : a⁻¹ * q * a⁻¹⁻¹ ∈ pCoreOf 2 A := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (A.inv_mem haA) hq
     have h1 := ha _ hq'
     have e : a⁻¹ * q * a⁻¹⁻¹ * q⁻¹ =
         (a * (a⁻¹ * q * a⁻¹⁻¹) * a⁻¹ * (a⁻¹ * q * a⁻¹⁻¹)⁻¹)⁻¹ := by group
@@ -259,10 +251,10 @@ theorem WM_normal (c : Ctx A B z V) {x n : D} (hx : x ∈ A) (hn : n ∈ Wsub A 
 
 omit [Finite D] in
 theorem Triva_normal (c : Ctx A B z V) : A ≤ Subgroup.normalizer (c.Triva : Set D) := by
-  refine le_normalizer_of_conj fun x hx s hs => ?_
+  refine le_normalizer_of_forall_conj fun x hx s hs => ?_
   obtain ⟨hsA, hs⟩ := hs
   refine ⟨A.mul_mem (A.mul_mem hx hsA) (A.inv_mem hx), fun q hq => ?_⟩
-  have hq' : x⁻¹ * q * x⁻¹⁻¹ ∈ pCoreOf 2 A := pCoreOf_conj_mem (A.inv_mem hx) hq
+  have hq' : x⁻¹ * q * x⁻¹⁻¹ ∈ pCoreOf 2 A := EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (A.inv_mem hx) hq
   have e : x * s * x⁻¹ * q * (x * s * x⁻¹)⁻¹ * q⁻¹ =
       x * (s * (x⁻¹ * q * x⁻¹⁻¹) * s⁻¹ * (x⁻¹ * q * x⁻¹⁻¹)⁻¹) * x⁻¹ := by group
   rw [e]

@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Crit
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SRowM24
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SRowJ2
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census219.HeKFact
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,18 +17,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.RankThree.PartTwo.Sec4.RonanK429 CFSG.RankThree.PartTwo.Sec4.RonanK429H
 open CFSG.RankThree.PartTwo.Sec4.Ronan148S
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
-
-theorem card_alternatingGroup_six' : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
-
-theorem card_alternatingGroup_seven' : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
-
-theorem isSimpleGroup_alternatingGroup_fin {n : ℕ} (hn : 5 ≤ n) :
-    IsSimpleGroup (alternatingGroup (Fin n)) :=
-  alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; exact hn)
 
 section M24
 
@@ -36,8 +28,8 @@ theorem good427_m24y :
     Good427 (Subgroup.centralizer ({m24y} : Set Blueprint.NativeSporadic.M24)) := by
   obtain ⟨-, ⟨e'⟩, hQ⟩ := m24_layer
   exact good427_of_isExtOf (isExtOf_congr e'.symm hQ.isExtOf)
-    (isSimpleGroup_alternatingGroup_fin (by norm_num)) inferInstance
-    (not_dvd_sixty_of_nine_dvd (by rw [card_alternatingGroup_six']; norm_num))
+    (QuasithinUnique.Bridge.alt_isSimple (by norm_num)) inferInstance
+    (not_dvd_sixty_of_nine_dvd (by rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num))
 
 theorem good427_m24 (s : Blueprint.NativeSporadic.M24) (hs : orderOf s = 3) :
     Good427 (Subgroup.centralizer ({s} : Set Blueprint.NativeSporadic.M24)) := by
@@ -68,7 +60,7 @@ theorem noCfgS427_m24 :
   have hcard : Nat.card S = 244823040 :=
     (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Mathieu.card_M24
   refine ⟨noCfgS427_of_model (G' := ↥Blueprint.NativeSporadic.M24) e
-    (RonanK429H.center_eq_bot_of_simple_nonab hna)
+    (center_eq_bot_of_nonabelian hna)
     (CFSG.Quasithin.A318P.not_dvd_outer_M24 e Nat.prime_three (by norm_num)) good427_m24,
     noONS427_of_card (by rw [hcard]; norm_num)⟩
 
@@ -83,8 +75,8 @@ open CFSG.Sporadic.HeldB
 theorem good427_heY : Good427 (Subgroup.centralizer ({heY} : Set heP)) := by
   obtain ⟨-, ⟨e'⟩, hQ⟩ := he_layer
   exact good427_of_isExtOf (isExtOf_congr e'.symm hQ.isExtOf)
-    (isSimpleGroup_alternatingGroup_fin (by norm_num)) inferInstance
-    (not_dvd_sixty_of_nine_dvd (by rw [card_alternatingGroup_seven']; norm_num))
+    (QuasithinUnique.Bridge.alt_isSimple (by norm_num)) inferInstance
+    (not_dvd_sixty_of_nine_dvd (by rw [card_alt7]; norm_num))
 
 theorem good427_heP (y : heP) (hy : orderOf y = 3) :
     Good427 (Subgroup.centralizer ({y} : Set heP)) := by
@@ -118,7 +110,7 @@ theorem noCfgS427_he :
   have b' : Blueprint.NativeSporadic.Carrier .He ≃* Spor .He := b
   let e' : S ≃* heP := (e.trans b'.symm).trans heEquivP
   have hcard : Nat.card S = 4030387200 := (Nat.card_congr e'.toEquiv).trans card_heP
-  refine ⟨noCfgS427_of_model (G' := ↥heP) e' (RonanK429H.center_eq_bot_of_simple_nonab hna)
+  refine ⟨noCfgS427_of_model (G' := ↥heP) e' (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e spor_he.1) good427_heP,
     noONS427_of_card (by rw [hcard]; norm_num)⟩
 
@@ -126,18 +118,6 @@ end He
 
 section J2
 
-
-theorem centralizer_zpowers_eq {G : Type*} [Group G] (y : G) :
-    Subgroup.centralizer ((Subgroup.zpowers y : Subgroup G) : Set G) =
-      Subgroup.centralizer ({y} : Set G) := by
-  ext x
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact (h y (Subgroup.mem_zpowers y)).symm
-  · intro h z hz
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-    exact ((Commute.zpow_right (show Commute x y from h) k)).eq.symm
 
 theorem noCfgS427_j2 :
     ∀ (S : Type) [Group S] [Finite S], IsSimpleGroup S → (∃ a b : S, a * b ≠ b * a) →
@@ -147,7 +127,7 @@ theorem noCfgS427_j2 :
   have b' : Blueprint.NativeSporadic.J2 ≃* Spor .J2 := b
   have hcard : Nat.card S = 604800 :=
     (Nat.card_congr (e.trans b'.symm).toEquiv).trans CFSG.Sporadic.J2.card_J2
-  refine ⟨noCfgS427_of_inner (RonanK429H.center_eq_bot_of_simple_nonab hna)
+  refine ⟨noCfgS427_of_inner (center_eq_bot_of_nonabelian hna)
     (not_three_dvd_outer_of_mulEquiv e spor_j2.1) fun y hy => ?_,
     noONS427_of_card (by rw [hcard]; norm_num)⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -160,15 +140,15 @@ theorem noCfgS427_j2 :
     with hZdef
   obtain ⟨⟨hHeis, -⟩, -, ⟨-, hext, -⟩, h4, -⟩ :=
     CFSG.RankThree.PartTwo.Sec4.Sporadic.rank3II_4_15 S ⟨e.trans b'.symm⟩ P Z hZdef _ rfl
-  have hZcard : Nat.card Z = 3 := card_inf_centralizer_of_isHeisThree hHeis
+  have hZcard : Nat.card Z = 3 := Sec13.Item134Arg128Fail.card_inf_centralizer_of_heis hHeis
   by_cases hyZ : y ∈ Z
   ·
     have hZeq : Subgroup.zpowers y = Z := by
       apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hyZ)
       exact le_of_eq (by rw [Nat.card_zpowers, hy, hZcard])
-    rw [← centralizer_zpowers_eq, hZeq]
-    exact good427_of_isExtOf hext (isSimpleGroup_alternatingGroup_fin (by norm_num)) inferInstance
-      (not_dvd_sixty_of_nine_dvd (by rw [card_alternatingGroup_six']; norm_num))
+    rw [← centralizer_zpowers_om, hZeq]
+    exact good427_of_isExtOf hext (QuasithinUnique.Bridge.alt_isSimple (by norm_num)) inferInstance
+      (not_dvd_sixty_of_nine_dvd (by rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num))
   ·
     have hcomm : ∀ a ∈ Z, ∀ c ∈ Subgroup.zpowers y, a * c = c * a := by
       intro a ha c hc
@@ -201,7 +181,7 @@ theorem noCfgS427_j2 :
       rfl
     have hle : Subgroup.centralizer ({y} : Set S) ≤
         Subgroup.normalizer ((Subgroup.zpowers y : Subgroup S) : Set S) := by
-      rw [← centralizer_zpowers_eq]
+      rw [← centralizer_zpowers_om]
       exact Subgroup.centralizer_le_normalizer _
     exact good427_of_card_dvd (M := 72)
       (hNcard ▸ Subgroup.card_dvd_of_le hle) (by norm_num)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuSModelD8
+import CFSG.Certificates.Kernel.GMS78RuSoundS
 
 public section
 
@@ -206,7 +207,7 @@ theorem exists_sModel [Finite G]
       have e1 := hDA d _ hb'
       rw [show D d * ((D d)⁻¹ * b * D d) * (D d)⁻¹ = b by group] at e1
       rw [show x * b * x⁻¹ = g * ((D d)⁻¹ * b * D d) * g⁻¹ by rw [hx]; group, hgd _ hb',
-        RuSimCode.linApply_linId, e1]
+        KC.GMS.Snd.linApply_id, e1]
     set c := cOf (μ x) with hcdef
     have hc : c < 256 := RuSModel.cOf_lt _
     have hyR : (secN ℓ c 8)⁻¹ * x ∈ R := mul_mem (inv_mem (hPR c)) hxR

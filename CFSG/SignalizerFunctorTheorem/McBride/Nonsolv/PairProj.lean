@@ -10,7 +10,7 @@ variable {G : Type*} [Group G] {K L W : Subgroup G}
 
 theorem exists_mul_of_isDirectPair (h : IsDirectPair K L W) {w : G} (hw : w ∈ W) :
     ∃ k ∈ K, ∃ l ∈ L, k * l = w :=
-  (mem_sup_iff_of_commute h.commute).mp (h.sup_eq ▸ hw)
+  (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute h.commute).mp (h.sup_eq ▸ hw)
 
 theorem eq_of_mul_eq_of_isDirectPair (h : IsDirectPair K L W) {k k' l l' : G} (hk : k ∈ K)
     (hk' : k' ∈ K) (hl : l ∈ L) (hl' : l' ∈ L) (hkl : k * l = k' * l') : k = k' ∧ l = l' := by

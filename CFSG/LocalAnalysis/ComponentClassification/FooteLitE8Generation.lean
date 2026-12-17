@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitGenerationM
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -22,7 +27,7 @@ theorem centralizer_range_conj_eq_bot {S : Type*} [Group S] (hS : center S = ⊥
       simp [MulAut.conj_apply, MulAut.mul_apply]
     rw [h3, ← h1]
     group
-  exact congrArg (fun x => x) (injective_mulAut_conj hS h2)
+  exact congrArg (fun x => x) (conj_injective_of_center_bot hS h2)
 
 theorem footeL2_fix_generation_e8 (hK : AschbacherKnownGroup.AschbacherKnownGroupFacts)
     {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
@@ -31,9 +36,9 @@ theorem footeL2_fix_generation_e8 (hK : AschbacherKnownGroup.AschbacherKnownGrou
     (hE8 : Nat.card E = 8) :
     ⨆ (τ : MulAut S) (_ : τ ∈ E) (_ : orderOf τ = 2),
       MonoidHom.eqLocus τ.toMonoidHom (MonoidHom.id S) = ⊤ := by
-  obtain ⟨-, hZ⟩ := open_isQuasisimple_of_isSimpleGroup hnc
+  obtain ⟨-, hZ⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hnc
   set c : S →* MulAut S := MulAut.conj with hc
-  have hcinj : Function.Injective c := injective_mulAut_conj hZ
+  have hcinj : Function.Injective c := conj_injective_of_center_bot hZ
   set Inn := c.range with hInn
   obtain ⟨e₁, he₁E, he₁I⟩ : ∃ e₁ ∈ E, e₁ ∉ Inn := by
     by_contra hall
@@ -74,16 +79,16 @@ theorem footeL2_fix_generation_e8 (hK : AschbacherKnownGroup.AschbacherKnownGrou
   have hInnc : ∃ a b : Inn, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hnc
     exact ⟨eInn a, eInn b, fun h1 => hab (eInn.injective (by rw [map_mul, map_mul, h1]))⟩
-  obtain ⟨hqI, hZI⟩ := open_isQuasisimple_of_isSimpleGroup hInnc
+  obtain ⟨hqI, hZI⟩ := SeitzReduction.RankOne.isQuasisimple_and_center_eq_bot_of_isSimpleGroup hInnc
   let eQ : Inn ⧸ center Inn ≃* S :=
     ((QuotientGroup.quotientMulEquivOfEq hZI).trans QuotientGroup.quotientBot).trans eInn.symm
   have hDI : AschbacherKnownGroup.HasDihedralSylowTwo (Inn ⧸ center Inn) :=
-    hasDihedralSylowTwo_of_equiv eQ.symm hD
+    CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer eQ.symm hD
   have hfact : (Nat.card (center Inn)).factorization 2 ≤ 1 := by
     rw [hZI, card_bot]
     simp
   have hU4 : AschbacherKnownGroup.IsFourGroup U :=
-    ⟨⟨@IsKleinFour.isMulCommutative U _ hU, fun x hx => sq_eq_one_of_isKleinFour hU hx⟩,
+    ⟨⟨@IsKleinFour.isMulCommutative U _ hU, fun x hx => kleinFour_sq hU hx⟩,
       hU.card_four⟩
   have hgen := hK.dihedral_cover_generation (MulAut S) Inn U hqI hDI hfact
     (le_normalizer_range_conj U) hU4
@@ -91,7 +96,7 @@ theorem footeL2_fix_generation_e8 (hK : AschbacherKnownGroup.AschbacherKnownGrou
     by_contra hle
     have h1 := (hgen hle).2
     rw [centralizer_range_conj_eq_bot hZ, sup_bot_eq] at h1
-    exact he₁I (h1 (mem_sup_left (mem_zpowers e₁)))
+    exact he₁I (h1 (Subgroup.mem_sup_left (mem_zpowers e₁)))
   have hjoin : AschbacherKnownGroup.centralizerJoin U Inn =
       (⨆ (u : MulAut S) (_ : u ∈ U) (_ : u ≠ 1),
         MonoidHom.eqLocus u.toMonoidHom (MonoidHom.id S)).map c := by
@@ -107,7 +112,7 @@ theorem footeL2_fix_generation_e8 (hK : AschbacherKnownGroup.AschbacherKnownGrou
       ⨆ (τ : MulAut S) (_ : τ ∈ E) (_ : orderOf τ = 2),
         MonoidHom.eqLocus τ.toMonoidHom (MonoidHom.id S) := by
     refine iSup₂_le fun u hu => iSup_le fun hu1 => ?_
-    have hu2 : orderOf u = 2 := orderOf_eq_prime (sq_eq_one_of_isKleinFour hU hu) hu1
+    have hu2 : orderOf u = 2 := orderOf_eq_prime (kleinFour_sq hU hu) hu1
     exact le_iSup₂_of_le (f := fun τ (_ : τ ∈ E) => ⨆ (_ : orderOf τ = 2),
       MonoidHom.eqLocus τ.toMonoidHom (MonoidHom.id S)) u (hUE hu)
       (le_iSup (fun _ : orderOf u = 2 => MonoidHom.eqLocus u.toMonoidHom (MonoidHom.id S)) hu2)
@@ -126,7 +131,7 @@ theorem le_of_forall_centralizer_le_e8 (h : FooteSec4 G L)
     refine le_of_isKleinFour_inf_centralizer_le hV
       (fun x hx => mem_normalizer_oddCoreIn (hFN (hVF hx))) (odd_card_oddCoreIn M)
       fun w hw hw1 => inf_le_right.trans (hC w (hVF hw) ?_)
-    exact orderOf_eq_prime (sq_eq_one_of_isKleinFour hV hw) hw1
+    exact orderOf_eq_prime (kleinFour_sq hV hw) hw1
   have hMres := hM.le_oddResidualIn h
   by_cases hA : ∃ t ∈ F, orderOf t = 2 ∧ t ∈ coreActionKernel M
   ·
@@ -134,7 +139,7 @@ theorem le_of_forall_centralizer_le_e8 (h : FooteSec4 G L)
     have ht2 : IsPGroup 2 (zpowers t) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht, pow_one])
     have h1 := le_oddResidualIn_inf_centralizer_sup ht2 (zpowers_le.mpr htC) hMres
-    rw [centralizer_zpowers_eq] at h1
+    rw [centralizer_zpowers'] at h1
     exact h1.trans (sup_le ((oddResidualIn_le _).trans (inf_le_right.trans (hC t htF ht))) hO)
   push Not at hA
   have hFC : ∀ x ∈ F, x ∈ coreActionKernel M → x = 1 := by
@@ -218,7 +223,7 @@ theorem le_of_forall_centralizer_le_e8 (h : FooteSec4 G L)
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hkm
     have h3 : m = k * (k⁻¹ * m) := by group
     rw [h3]
-    refine mul_mem (mem_sup_left hkK) (mem_sup_right ⟨_, hkm, ?_⟩)
+    refine mul_mem (Subgroup.mem_sup_left hkK) (Subgroup.mem_sup_right ⟨_, hkm, ?_⟩)
     simp
   exact hMK.trans (sup_le hKH hO)
 

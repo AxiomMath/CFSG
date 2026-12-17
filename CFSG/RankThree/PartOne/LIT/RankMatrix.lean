@@ -36,7 +36,7 @@ theorem coe_glAut (g : GL ι K) :
 theorem det_glAut (g : GL ι K) :
     LinearMap.det ((glAut ι K g : (ι → K) ≃ₗ[K] (ι → K)) : (ι → K) →ₗ[K] (ι → K)) =
       (g : Matrix ι ι K).det := by
-  rw [coe_glAut, LinearMap.det_toLin']
+  rw [coe_glAut, Matrix.toLin'_apply', Matrix.det_mulVecLin]
 
 theorem card_map_glAut (E : Subgroup (GL ι K)) : Nat.card (E.map (glAut ι K)) = Nat.card E :=
   Subgroup.card_map_of_injective glAut_injective
@@ -178,12 +178,6 @@ theorem mem_closure_det {S : Set (GL ι K)}
     have : (x : Matrix ι ι K).det * ((x⁻¹ : GL ι K) : Matrix ι ι K).det = 1 := by
       rw [← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one]
     rwa [hx, one_mul] at this
-
-theorem natCast_ne_zero_of_charTwo {F : Type*} [Field F] [CharP F 2] {r : ℕ} (hr : r.Prime)
-    (hr2 : r ≠ 2) : (r : F) ≠ 0 := by
-  intro h
-  have h2 : 2 ∣ r := (CharP.cast_eq_zero_iff F 2 r).mp h
-  exact hr2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hr).mp h2).symm
 
 theorem evenRank_le_two_of_pRank_le_two {G : Type} [Group G] [Finite G]
     (h : ∀ p : ℕ, p.Prime → p ≠ 2 → CFSG.Open.pRank p (⊤ : Subgroup G) ≤ 2) :

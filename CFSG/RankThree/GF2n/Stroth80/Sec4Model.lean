@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec41
 public import CFSG.RankThree.GF2n.Stroth80.Sec34Trans
 public import CFSG.RankThree.GF2n.Stroth80.Sec34Wc
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Stmt
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec34Trans
 
 public section
 
@@ -12,23 +13,6 @@ namespace CFSG.RankThree.GF2n.Stroth80
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement Matrix
-
-theorem bar_card_mul_card_of_le {G : Type} [Group G] {M Q : Subgroup G}
-    [(Q.subgroupOf M).Normal] {S : Subgroup G} (hQS : Q ≤ S) (hSM : S ≤ M) :
-    Nat.card (bar M Q S) * Nat.card Q = Nat.card S := by
-  have hQM : Q ≤ M := hQS.trans hSM
-  have hle : Q.subgroupOf M ≤ S.subgroupOf M := fun x hx => hQS hx
-  have hS' : Nat.card (S.subgroupOf M) = Nat.card S :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSM).toEquiv
-  have hQ' : Nat.card ((Q.subgroupOf M).subgroupOf (S.subgroupOf M)) = Nat.card Q :=
-    (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv).trans
-      (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQM).toEquiv)
-  have h1 := Subgroup.card_ker_mul_card_range
-    ((QuotientGroup.mk' (Q.subgroupOf M)).domRestrict (S.subgroupOf M))
-  rw [MonoidHom.domRestrict_range, MonoidHom.ker_domRestrict, QuotientGroup.ker_mk', hQ',
-    hS'] at h1
-  rw [Nat.mul_comm]
-  exact h1
 
 theorem Ctx.normal_bar_H0 {G : Type} [Group G] [Finite G]
     {M Q Z B : Subgroup G} [(Q.subgroupOf M).Normal]
@@ -56,7 +40,7 @@ theorem Ctx.card_bar_LB_of_34 {G : Type} [Group G] [Finite G]
     (hgen : GenByB M Q B) :
     Nat.card (bar M Q (LB M Q B)) = Nat.card Z ^ (n - 1) := by
   have hLB := (stroth_3_5 h34 hc hw hn hno hgen).2.2.1
-  have h := bar_card_mul_card_of_le (M := M) (S := LB M Q B) le_sup_left hc.LB_le_M
+  have h := Tim37.card_bar_mul_card_of_le (M := M) (S := LB M Q B) le_sup_left hc.LB_le_M
   rw [hLB] at h
   have : Nat.card (bar M Q (LB M Q B)) * Nat.card Q = Nat.card Z ^ (n - 1) * Nat.card Q := by
     rw [h, mul_comm]
@@ -204,15 +188,6 @@ theorem Ctx.eq_bot_of_comm_odd [hN : (Q.subgroupOf M).Normal] (hc : Ctx M Q Z B)
     hb0 hfix hcomm' ⟨x, hx⟩
   exact congrArg Subtype.val this
 
-theorem Ctx.weaklyClosed_bar_LB [(Q.subgroupOf M).Normal] (hc : Ctx M Q Z B) {n : ℕ}
-    (hw : Width Q Z n) (hn : 2 < n) (hno : NoA2 Q Z (LB M Q B)) (x : Mbar M Q)
-    (hx : conjSubgroup x (bar M Q (LB M Q B)) ≤
-      Subgroup.normalizer ((bar M Q (LB M Q B) : Subgroup (Mbar M Q)) : Set (Mbar M Q))) :
-    conjSubgroup x (bar M Q (LB M Q B)) = bar M Q (LB M Q B) := by
-  have h := weaklyClosed_bar_of_weaklyClosed (le_sup_left : Q ≤ LB M Q B) hc.LB_le_M
-    (fun _ hm h => hc.weaklyClosed_of_3_1 hw hn hno hm h) x⁻¹ (by rwa [inv_inv])
-  rwa [inv_inv] at h
-
 theorem Ctx.inter_bar_LB_ne_bot [(Q.subgroupOf M).Normal] (h34 : Stroth34Statement)
     (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n) (hn : 2 < n) (hno : NoA2 Q Z (LB M Q B))
     (hgen : GenByB M Q B) {X : Subgroup (Mbar M Q)} (hXq : CFSG.IsQuasisimple X)
@@ -226,28 +201,5 @@ theorem Ctx.inter_bar_LB_ne_bot [(Q.subgroupOf M).Normal] (h34 : Stroth34Stateme
     hcomm x hx _ (Subgroup.mem_map_of_mem _ (show t ∈ (LB M Q B).subgroupOf M from ht))
 
 end
-
-theorem mk_mem_bar_iff_sec4 {G : Type} [Group G] {M Q : Subgroup G}
-    [(Q.subgroupOf M).Normal] {S : Subgroup G} (hQS : Q ≤ S) (y : M) :
-    QuotientGroup.mk' (Q.subgroupOf M) y ∈ bar M Q S ↔ (y : G) ∈ S := by
-  constructor
-  · intro hy
-    obtain ⟨s, hs, hsy⟩ := Subgroup.mem_map.mp hy
-    have h1 : s⁻¹ * y ∈ Q.subgroupOf M := QuotientGroup.eq.mp hsy
-    have h2 : (s : G)⁻¹ * y ∈ S := hQS h1
-    have e : (y : G) = s * ((s : G)⁻¹ * y) := by group
-    rw [e]
-    exact S.mul_mem hs h2
-  · intro hy
-    exact Subgroup.mem_map.mpr ⟨y, hy, rfl⟩
-
-theorem mk_mem_conj_bar_iff_sec4 {G : Type} [Group G] {M Q : Subgroup G}
-    [(Q.subgroupOf M).Normal] {S : Subgroup G} (hQS : Q ≤ S) (m y : M) :
-    QuotientGroup.mk' (Q.subgroupOf M) y ∈
-        conjSubgroup (QuotientGroup.mk' (Q.subgroupOf M) m) (bar M Q S) ↔
-      (y : G) ∈ conjSubgroup (m : G) S := by
-  rw [mem_conjSubgroup, mem_conjSubgroup, ← map_inv, ← map_mul, ← map_mul,
-    mk_mem_bar_iff_sec4 hQS]
-  rfl
 
 end CFSG.RankThree.GF2n.Stroth80

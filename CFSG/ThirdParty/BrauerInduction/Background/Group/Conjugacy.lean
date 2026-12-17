@@ -9,7 +9,11 @@ public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.GroupTheory.Rank
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.GCD
+public import TauCeti.GroupTheory.OrderOfElement.Basic
+public import TauCeti.Algebra.Group.Conj
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -48,59 +52,13 @@ lemma IsConj.inv {a b : G} : IsConj a b ↔ IsConj a⁻¹ b⁻¹  := by
     simp only [mul_inv_rev, inv_inv, ← mul_assoc] at h
     exact h
 
-/--
-Conjugacy in a subgroup implies conjugacy in the ambient group.
--/
-lemma IsConj.of_subgroup {H : Subgroup G} {x y : H} (h : IsConj x y) :
-    IsConj (x : G) (y : G) := by
-  rcases h with ⟨c, hc⟩
-  use Units.map H.subtype c
-  simp only [Units.coe_map, Subgroup.subtype_apply]
-  unfold SemiconjBy at *
-  -- Now norm_cast can see "↑(c * x) = ↑(y * c)" and pull the arrows out
-  norm_cast
-
-/-- Conjugate elements have the same order. -/
-lemma IsConj.orderOf_eq
-   {a b : G} (h : IsConj a b) : orderOf a = orderOf b := by
-  rw [isConj_iff] at h
-  obtain ⟨c, hc⟩ := h
-  apply SemiconjBy.orderOf_eq c
-  simp only [SemiconjBy, ← hc, inv_mul_cancel_right]
-
-/--
-The chosen representative of a conjugacy class maps back to that conjugacy
-class.
--/
-@[simp]
-lemma ConjClasses.mk_out (C : ConjClasses G) :
-    ConjClasses.mk C.out = C := by
-      apply Quotient.out_eq C
 
 namespace Subgroup
-
-/--
-The centralizer of the singleton `{1}` is the whole group.
--/
-lemma centralizer_singleton_one :
-    Subgroup.centralizer ({1} : Set G) = ⊤ := by
-  ext x
-  simp [Subgroup.mem_centralizer_iff]
-
-/--
-The centralizer of `g⁻¹` is the same as the centralizer of `g`.
--/
-lemma centralizer_singleton_inv (g : G) :
-    Subgroup.centralizer ({g⁻¹} : Set G) =
-      Subgroup.centralizer ({g} : Set G) := by
-  ext x
-  simp only [Subgroup.mem_centralizer_singleton_iff]
-  exact Commute.inv_right_iff
 
 lemma card_centralizer_inv (g : G) :
     Nat.card (Subgroup.centralizer ({g⁻¹} : Set G)) =
       Nat.card (Subgroup.centralizer ({g} : Set G)) := by
-  rw [Subgroup.centralizer_singleton_inv]
+  rw [CFSG.centralizer_inv_singleton]
 
 
 /--

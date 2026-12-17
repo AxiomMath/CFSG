@@ -108,7 +108,7 @@ variable {E W : Subgroup G} {t y : G}
 omit [Finite G] in
 theorem WData.inf_sup (h : WData E W t y) {g : G} (hgW : g ∈ W) (hg : g ∈ zpowers t ⊔ E) :
     g ∈ E := by
-  obtain ⟨n, e, he, rfl⟩ := exists_zpow_mul_of_mem_sup h.E_t hg
+  obtain ⟨n, e, he, rfl⟩ := S5.exists_zpow_mul_of_mem_sup' h.E_t hg
   rcases zpow_involution t h.t_sq n with h1 | h1
   · rw [h1, one_mul]
     exact he

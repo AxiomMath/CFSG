@@ -3,6 +3,10 @@ module
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
 public import CFSG.Quasithin.EmptyFaithful.S151ZA
 public import CFSG.Quasithin.EmptyFaithful.S151ZB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -16,7 +20,7 @@ variable {G : Type} [Group G]
 theorem zb_two_pow {P S : Subgroup G} (hSP : S ≤ Subgroup.normalizer (P : Set G)) (hS2 : IsPGroup 2 ↥S) :
     ∀ x ∈ P ⊔ S, ∃ k : ℕ, x ^ 2 ^ k ∈ P := by
   intro x hx
-  obtain ⟨p, hp, s, hs, rfl⟩ := zb_mem_sup hSP hx
+  obtain ⟨p, hp, s, hs, rfl⟩ := SBd8.mem_sup_of_le_normalizer hSP hx
   obtain ⟨k, hk⟩ := hS2 ⟨s, hs⟩
   refine ⟨k, ?_⟩
   obtain ⟨q, hq, hqe⟩ := zb_mul_pow_mem (hSP hs) hp (2 ^ k)
@@ -25,10 +29,6 @@ theorem zb_two_pow {P S : Subgroup G} (hSP : S ≤ Subgroup.normalizer (P : Set 
     simpa using this
   rw [hqe, hsk, mul_one]
   exact hq
-
-theorem zb_charTwo_sup [Finite G] {P S : Subgroup G} (hSP : S ≤ Subgroup.normalizer (P : Set G))
-    (hS2 : IsPGroup 2 ↥S) (hP : CharTwo P) : CharTwo (P ⊔ S) :=
-  CFSG.QuasithinUnique.CharTwo.sup_of_le_normalizer hP hS2 hSP
 
 theorem zb_charTwo_of_le [Finite G] {L P : Subgroup G} (hL : CharTwo L) (hRP : pCoreOf 2 L ≤ P)
     (hPL : P ≤ L) : CharTwo P := CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hL hPL hRP
@@ -72,13 +72,13 @@ theorem SMin.S_maximal (h : SMin L S P) {K : Subgroup G} (hSK : S ≤ K) (hKH : 
     K = S ∨ K = P ⊔ S := by
   have hSKn : S ≤ Subgroup.normalizer ((K ⊓ P : Subgroup G) : Set G) := by
     intro s hs
-    exact zb_mem_normalizer_inf (show s ∈ Subgroup.normalizer (K : Set G) from
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (show s ∈ Subgroup.normalizer (K : Set G) from
       Subgroup.le_normalizer (hSK hs)) (h.sP hs)
   have hBK : S ⊓ L ≤ K ⊓ P := le_inf (inf_le_left.trans hSK) h.sl
   rcases h.minimal (K ⊓ P) hSKn hBK inf_le_right with h1 | h1
   · left
     refine le_antisymm (fun k hk => ?_) hSK
-    obtain ⟨p, hp, s, hs, rfl⟩ := zb_mem_sup h.sP (hKH hk)
+    obtain ⟨p, hp, s, hs, rfl⟩ := SBd8.mem_sup_of_le_normalizer h.sP (hKH hk)
     have hpK : p ∈ K := by
       have := K.mul_mem hk (K.inv_mem (hSK hs))
       simpa [mul_assoc] using this
@@ -123,7 +123,7 @@ theorem SMin.isMinParabolic [Finite G] (h : SMin L S P) (hS2 : IsPGroup 2 ↥S)
   intro hH
   apply h.ne
   have hPN : P ≤ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) :=
-    fun x hx => zb_mem_normalizer_inf (hH (Subgroup.mem_sup_left hx)) (Subgroup.le_normalizer (h.le hx))
+    fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hH (Subgroup.mem_sup_left hx)) (Subgroup.le_normalizer (h.le hx))
   exact le_antisymm h.sl (fun x hx => (hselfN ⟨h.le hx, hPN hx⟩))
 
 theorem bang_of_good [Finite G] (h118 : TheoremC118) (h126 : TheoremC126)
@@ -154,13 +154,13 @@ theorem centS15122_of [Finite G] {T Mc M Z₁ Z₂ V₁ V₂ L P : Subgroup G}
   have hSM : S ≤ M := (s1516_le T Z₁).trans hMf.1.1.2
   have hZ₁T : Z₁ ≤ T := hSet.z1_le_T hq hMf
   have hZS : quasithinOmegaOneCenter T ≤ S := fun z hz =>
-    ⟨(zb_omega_le_center T hz).1, Subgroup.mem_centralizer_iff.mpr fun y hy =>
-      Subgroup.mem_centralizer_iff.mp (zb_omega_le_center T hz).2 y (hZ₁T hy)⟩
+    ⟨(SzF53B2.B2Base.zb_le_S T hz).1, Subgroup.mem_centralizer_iff.mpr fun y hy =>
+      Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 y (hZ₁T hy)⟩
   have hZc : ∀ z ∈ quasithinOmegaOneCenter T, ∀ c ∈ S, z * c = c * z := fun z hz c hc' =>
-    (Subgroup.mem_centralizer_iff.mp (zb_omega_le_center T hz).2 c (s1516_le T Z₁ hc')).symm
+    (Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 c (s1516_le T Z₁ hc')).symm
   have hSX : S ≤ Subgroup.normalizer ((oPrimeResidualOf 3 (M ⊓ L) : Subgroup G) : Set G) := by
     intro s hs
-    exact zb_normalizes_oPrime (zb_mem_normalizer_inf (Subgroup.le_normalizer (hSM hs)) (hSN hs))
+    exact zb_normalizes_oPrime (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hSM hs)) (hSN hs))
   have hX : ¬ ∀ x ∈ oPrimeResidualOf 3 (M ⊓ L), ∀ z ∈ quasithinOmegaOneCenter T, x * z = z * x := by
     intro hall
     apply hnot

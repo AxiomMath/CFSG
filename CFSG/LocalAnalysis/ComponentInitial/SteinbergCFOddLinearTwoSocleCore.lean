@@ -15,6 +15,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoActionInvariantSylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -28,20 +30,6 @@ open CFSG.ComponentClassification.CatalogueBLinearTwoFixed (fixedField subfieldC
 open CFSG.ComponentClassification.UnbalancedCatalog.EvenCatalog (subfieldGImage)
 open CFSG.ComponentClassification.UnbalancedGS.SubfieldCentralizer (subfieldD
   subfieldD_injective)
-
-theorem exists_not_isSquare_unit (k : Type*) [Field k] [Finite k] (hk : Odd (Nat.card k)) :
-    ∃ t : kˣ, ¬ IsSquare t := by
-  have : Fintype k := Fintype.ofFinite k
-  have hchar : ringChar k ≠ 2 := by
-    intro h
-    have h2 := (FiniteField.even_card_iff_char_two (F := k)).mp h
-    rw [← Nat.card_eq_fintype_card] at h2
-    exact Nat.not_even_iff_odd.mpr hk (Nat.even_iff.mpr h2)
-  obtain ⟨b, hb⟩ := FiniteField.exists_nonsquare hchar
-  have hb0 : b ≠ 0 := fun h => hb (h ▸ ⟨0, by rw [mul_zero]⟩)
-  refine ⟨Units.mk0 b hb0, ?_⟩
-  rw [CFSG.Semidihedral.SemilinearOuterQuotient.isSquare_unit_iff]
-  exact hb
 
 theorem subgroupOf_coordinateD_ne_top (k : Type) [Field k] [Finite k] (hk : Odd (Nat.card k)) :
     (coordinateG k).subgroupOf (coordinateD k) ≠ ⊤ := by
@@ -151,31 +139,6 @@ theorem not_lieModel_psl_two_of_centralizer_le_zpowers_sup {Y : Type} [Group Y] 
     exact heq.symm
   exact subgroupOf_coordinateD_ne_top k (by rw [hk]; exact hp.pow) htop
 
-theorem isQuasisimple_of_isSimpleGroup' {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hQ : ∃ a b : Q, a * b ≠ b * a) : CFSG.Assembly.IsQuasisimple Q := by
-  obtain ⟨a, b, hab⟩ := hQ
-  have hZ : center Q = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Q) with h | h
-    · exact h
-    · exact absurd (mem_center_iff.mp (by rw [h]; exact mem_top b) a) hab
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-    · refine absurd ?_ hab
-      rw [← commutatorElement_eq_one_iff_mul_comm, ← mem_bot, ← h, commutator_def]
-      exact commutator_mem_commutator (mem_top a) (mem_top b)
-    · exact h
-  · let e : Q ⧸ center Q ≃* Q :=
-      (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-    exact e.isSimpleGroup
-
-theorem exists_ne_GL_three_two : ∃ a b : GL (Fin 3) (ZMod 2), a * b ≠ b * a := by
-  refine ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero !![1, 1, 0; 0, 1, 0; 0, 0, 1] (by decide),
-    Matrix.GeneralLinearGroup.mkOfDetNeZero !![1, 0, 0; 1, 1, 0; 0, 0, 1] (by decide), ?_⟩
-  intro h
-  have := congrArg (fun g : GL (Fin 3) (ZMod 2) => (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 0 0) h
-  revert this
-  decide
-
 theorem not_lieModel_psl_two_of_centralizer_eq_zpowers_sup {Y : Type} [Group Y] [Finite Y]
     {D : Subgroup Y} [D.Normal] (hDsimple : IsSimpleGroup D) (hDnonab : ∃ x y : D, x * y ≠ y * x)
     (hCD : centralizer (D : Set Y) = ⊥) {a : Y} (ha : orderOf a = 2) {J : Subgroup Y}
@@ -184,10 +147,10 @@ theorem not_lieModel_psl_two_of_centralizer_eq_zpowers_sup {Y : Type} [Group Y] 
     {p f : ℕ} (hp : Odd p) : ¬ CFSG.Blueprint.LieModel D .PSL 2 p f := by
   obtain ⟨eJ⟩ := hJ
   have : IsSimpleGroup J := by
-    have := BinarySymplecticSix.FusionOrbits.isSimpleGroup_GL_three_two
+    have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     exact eJ.symm.isSimpleGroup
   have hJnonab : ∃ x y : J, x * y ≠ y * x := by
-    obtain ⟨x, y, hxy⟩ := exists_ne_GL_three_two
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_mul_GL_three_two
     exact ⟨eJ x, eJ y, fun h => hxy (eJ.injective (by rw [map_mul, map_mul, h]))⟩
   have hcJ : ∀ h ∈ J, a * h = h * a := fun h hh =>
     mem_centralizer_iff.mp (hJa hh) a (Set.mem_singleton a)
@@ -213,7 +176,7 @@ theorem not_lieModel_psl_two_of_centralizer_eq_zpowers_sup {Y : Type} [Group Y] 
     (normal_subgroupOf_iff_le_normalizer hJa).mpr hCN
   have hcomp : CFSG.Assembly.IsComponentOf J (centralizer ({a} : Set Y)) :=
     ⟨hJa, CFSG.Assembly.IsSubnormal.step hJa hJn (CFSG.Assembly.IsSubnormal.refl _),
-      isQuasisimple_of_isSimpleGroup' hJnonab⟩
+      StandardType.ggIsQuasisimple_of_simple hJnonab⟩
   exact not_lieModel_psl_two_of_centralizer_le_zpowers_sup hDsimple hDnonab hCD ha hJD hcomp
     hCa.le hp
 

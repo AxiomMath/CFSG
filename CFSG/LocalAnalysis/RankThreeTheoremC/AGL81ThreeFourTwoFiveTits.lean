@@ -35,20 +35,11 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate19760
-public import Certificates.Certificate19761
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimGeneric
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.TitsFiveLocal
@@ -71,15 +62,11 @@ public import CFSG.GroupTheory.RegularModuleThree
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.AThreePLiftAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaBlock
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMSide
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
@@ -148,6 +135,12 @@ import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 import CFSG.Sporadic.Schreier.TitsOther
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import Certificates.Data.TitsFiveLocal
+public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -173,7 +166,7 @@ private theorem tits_simple {d : TauCeti.ValidLieTypeIndex} (hd : d.1 = .tits) {
   have h25 : 5 ^ 2 ∣ Nat.card A := by
     rw [Nat.card_congr eD.toEquiv, CFSG.Sporadic.Schreier.Tits.card_titsD]
     norm_num
-  refine ⟨inferInstance, hs, CFSG.AGLEmbedding.nonabelian_of_simple_of_sq_dvd Nat.prime_five h25,
+  refine ⟨inferInstance, hs, nonabelian_of_simple_of_sq_dvd Nat.prime_five h25,
     ?_⟩
   have hO : Nat.card (Outer A) = 2 := CFSG.AGLEmbeddingD2.card_outer_tits_of_mulEquiv d hd e
   have : Finite (Outer A) := Nat.finite_of_card_ne_zero (by rw [hO]; norm_num)
@@ -191,10 +184,10 @@ theorem threeFourTwoNoneAt_tits {d : TauCeti.ValidLieTypeIndex} (hd : d.1 = .tit
   obtain ⟨e⟩ := hKX
   obtain ⟨-, hKs, hKnab, -⟩ := tits_simple hd e
   have hZK : center K = ⊥ := CFSG.ComponentClassification.Helpers.center_eq_bot K hKnab
-  obtain ⟨T', hT'⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T', hT'⟩ := exists_sylow_inf_normal R K
   set T : Subgroup Y := (R : Subgroup Y) ⊓ K with hTdef
   set C : Subgroup Y := centralizer (K : Set Y) with hCdef
-  have hKC : K ⊓ C = ⊥ := inf_centralizer_self_eq_bot_of_center hZK
+  have hKC : K ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center hZK
   have hTR : T ≤ R := inf_le_left
   have hTK : T ≤ K := inf_le_right
   have hKc : centralizer (((⊤ : Subgroup K) : Subgroup K) : Set K) = ⊥ := by
@@ -246,7 +239,7 @@ theorem threeFourTwoNoneAt_tits {d : TauCeti.ValidLieTypeIndex} (hd : d.1 = .tit
         normalizer (E : Set Y) ≤ CFSG.Open.GLBCore 5 1 E).trans hcore
     ·
       obtain ⟨c, hcRC, hc5, -⟩ := exists_orderOf_eq_mem_center_of_le_sylow R.isPGroup
-        inf_le_left (self_le_normalizer_inf_normal (N := C)) hRC
+        inf_le_left (self_le_normalizer_inf_normal (L := C)) hRC
       have hcC : c ∈ C := (Subgroup.mem_inf.mp hcRC).2
       have hcR : c ∈ (R : Subgroup Y) := (Subgroup.mem_inf.mp hcRC).1
       have hTc : ∀ a ∈ T, ∀ b ∈ zpowers c, a * b = b * a := fun a ha b hb =>
@@ -257,7 +250,7 @@ theorem threeFourTwoNoneAt_tits {d : TauCeti.ValidLieTypeIndex} (hd : d.1 = .tit
         have hx' : x ∈ K ⊓ C := ⟨hTK hx.1, (zpowers_le.mpr hcC) hx.2⟩
         rwa [hKC] at hx'
       have hcE : CFSG.Open.IsElemAbelian 5 (zpowers c) :=
-        CFSG.Open.isElemAbelian_zpowers (hc5 ▸ pow_orderOf_eq_one c)
+        Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hc5 ▸ pow_orderOf_eq_one c)
       have hcc : Nat.card (zpowers c) = 5 ^ 1 := by rw [Nat.card_zpowers, hc5, pow_one]
       have hcT : c ∈ centralizer (T : Set Y) :=
         Subgroup.mem_centralizer_iff.mpr fun h hh =>

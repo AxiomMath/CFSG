@@ -10,7 +10,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.ClassicalInvolution.QuaternionStructure
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -77,7 +76,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
@@ -90,6 +88,7 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -124,7 +123,7 @@ theorem isQuasisimple_specialLinear {ι Q : Type} [Fintype ι] [DecidableEq ι] 
     (h22 : Fintype.card ι ≠ 2 ∨ Nat.card Q ≠ 2) :
     CFSG.Assembly.IsQuasisimple (Matrix.SpecialLinearGroup ι Q) := by
   have h23 : Fintype.card ι ≠ 2 ∨ Nat.card Q ≠ 3 :=
-    Or.inr LinSemisimple.natCard_ne_three
+    Or.inr card_ne_three
   have h : CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin (Fintype.card ι)) Q) :=
     CFSG.ComponentClassification.CatalogueBGeneralLinear.specialLinear_quasisimple
       (Fintype.card ι) Q h2 h22 h23
@@ -187,7 +186,7 @@ theorem card_eq_four_of_ker_le_center_of_lieModel {G : Type} [Group G] {ι Q : T
     rw [MonoidHom.ker_rangeRestrict]
     exact hker
   have hcenter : (Subgroup.center ↥ρ.range).comap ρ.rangeRestrict = Subgroup.center S :=
-    CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel
+    comap_center_eq_center
       ρ.rangeRestrict hρsurj hker'
   let π : S →* (↥ρ.range ⧸ Subgroup.center ↥ρ.range) :=
     (QuotientGroup.mk' (Subgroup.center ↥ρ.range)).comp ρ.rangeRestrict
@@ -231,7 +230,7 @@ theorem card_eq_four_of_isQuasisimple_range_of_lieModel {G : Type} [Group G] {ι
     Fintype.card ι = 4 ∧ Nat.card Q = 2 := by
   obtain ⟨h2a, -, hS⟩ := isQuasisimple_specialLinear_of_quasisimple_range ρ hq
   have hker : ρ.ker ≤ Subgroup.center (Matrix.SpecialLinearGroup ι Q) := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hS ρ.ker with
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hS ρ.ker with
       h | h
     · exact h
     · exfalso

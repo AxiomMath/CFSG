@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KE.E8TwelveLattice
 public import CFSG.RankThree.PartOne.KE.E8FiveBlock
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -193,7 +194,7 @@ theorem e8T12_card_sup {L : Type} [Field L] [IsAlgClosed L] (Fr : L →+* L) {q 
   have : Finite ↥(fixedBlockTuples e8T12V Fr
       (e8T12Bas e8T12B2List e8T12B1List '' {i : Fin Tag.E8.rank | (i : ℕ) < 4})) :=
     Nat.finite_of_card_ne_zero (by rw [h2]; exact hne)
-  rw [card_sup_of_inf_eq_bot (e8T12_inf_eq_bot Fr), h1, h2]
+  rw [card_sup_of_inf_eq_bot_E6 (e8T12_inf_eq_bot Fr), h1, h2]
   exact (sq _).symm
 
 theorem e8T12_zpow_eq_one {L : Type} [Field L] (Fr : L →+* L) {q : ℕ}

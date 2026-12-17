@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec83Main
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,23 +11,6 @@ open CFSG CFSG.CGT.Timmesfeld75 CFSG.Open
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem sec8_le_normalizer_of_conj {S H : Subgroup G}
-    (h : ∀ s ∈ S, ∀ x ∈ H, s * x * s⁻¹ ∈ H) : S ≤ Subgroup.normalizer (H : Set G) := by
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h s hs x, fun hx => ?_⟩
-  have h' := h s⁻¹ (S.inv_mem hs) _ hx
-  rwa [show s⁻¹ * (s * x * s⁻¹) * s⁻¹⁻¹ = x by group] at h'
-
-theorem sec8_conjSubgroup_eq_of_mem_normalizer {H : Subgroup G} {ρ : G}
-    (hρ : ρ ∈ Subgroup.normalizer (H : Set G)) : conjSubgroup ρ H = H := by
-  ext x
-  rw [mem_conjSubgroup]
-  have h := (Subgroup.mem_normalizer_iff.mp hρ (ρ⁻¹ * x * ρ))
-  rw [show ρ * (ρ⁻¹ * x * ρ) * ρ⁻¹ = x by group] at h
-  exact h
 
 theorem sec8_Wt_mem_normalizer {Q V : Subgroup G} {ρ : G}
     (hQ : ρ ∈ Subgroup.normalizer (Q : Set G)) (hV : ρ ∈ Subgroup.normalizer (V : Set G)) :
@@ -44,7 +28,7 @@ theorem sec8_Wt_mem_normalizer {Q V : Subgroup G} {ρ : G}
     calc v * (g * x * g⁻¹) = g * ((g⁻¹ * v * g) * x) * g⁻¹ := by group
       _ = g * (x * (g⁻¹ * v * g)) * g⁻¹ := by rw [hc]
       _ = g * x * g⁻¹ * v := by group
-  exact sec8_le_normalizer_of_conj (S := Subgroup.zpowers ρ ⊓ (Subgroup.normalizer
+  exact le_normalizer_of_conj (T := Subgroup.zpowers ρ ⊓ (Subgroup.normalizer
     (Q : Set G) ⊓ Subgroup.normalizer (V : Set G))) (fun s hs => key s hs.2.1 hs.2.2)
     ⟨Subgroup.mem_zpowers ρ, hQ, hV⟩
 
@@ -55,7 +39,7 @@ theorem sec8_conj_mem_of_QB {X V W : Subgroup G} (hX : Ctx M Q Z X) (hXV : X ≤
     (hgV : g ∈ Subgroup.normalizer (V : Set G)) {y : G} (hy : y ∈ (Q ⊓ QB X) ⊔ V)
     (hyW : y ∈ W) : g * y * g⁻¹ ∈ W := by
   have hnorm : Q ⊓ QB X ≤ Subgroup.normalizer (V : Set G) := by
-    refine sec8_le_normalizer_of_conj fun a ha v hv => ?_
+    refine le_normalizer_of_conj fun a ha v hv => ?_
     have hc : ⁅a, v⁆ ∈ Z := hX.hyp.toHyp79.comm_mem_V ha.1 (hVQ hv)
     rw [show a * v * a⁻¹ = ⁅a, v⁆ * v by rw [commutatorElement_def]; group]
     exact V.mul_mem (hZV hc) hv
@@ -72,11 +56,11 @@ theorem sec8InvStatement_holds : Sec8InvStatement := by
   have hrM : r ∈ M := hc.Rt_le_M t hA.mem
   have hC : Ctx M Q Z (conjSubgroup r B) := hc.conj_of_mem hrM
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hRV : Rt M (LB M Q B) t ≤ Subgroup.normalizer (Vt M (LB M Q B) B Z t : Set G) :=
     hc.Rt_normalizes_Vt ht
   have hBV : B ≤ Vt M (LB M Q B) B Z t := by
-    have h1 := sec39_conjB_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t) M.one_mem
+    have h1 := aux_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t) M.one_mem
       (by rw [conjSubgroup_one]; exact ht)
     rwa [conjSubgroup_one] at h1
   have hCV : conjSubgroup r B ≤ Vt M (LB M Q B) B Z t := by
@@ -87,16 +71,16 @@ theorem sec8InvStatement_holds : Sec8InvStatement := by
   have hV1V : Vt M (LB M Q B) B Z t ≤ Sec8V1 M Q Z B t r := le_inf le_sup_right le_sup_right
   have hV1Q : Sec8V1 M Q Z B t r ≤ Q := inf_le_left.trans (sup_le inf_le_left hVQ)
   have hQN : Q ≤ Subgroup.normalizer (Sec8V1 M Q Z B t r : Set G) := by
-    refine sec8_le_normalizer_of_conj fun x hx y hy => ?_
+    refine le_normalizer_of_conj fun x hx y hy => ?_
     have hc' : ⁅x, y⁆ ∈ Z := hc.hyp.toHyp79.comm_mem_V hx (hV1Q hy)
     rw [show x * y * x⁻¹ = ⁅x, y⁆ * y by rw [commutatorElement_def]; group]
     exact (Sec8V1 M Q Z B t r).mul_mem (hV1V (hZV hc')) hy
   have hBN : QB B ⊓ M ≤ Subgroup.normalizer (Sec8V1 M Q Z B t r : Set G) := by
-    refine sec8_le_normalizer_of_conj fun g hg y hy => ?_
+    refine le_normalizer_of_conj fun g hg y hy => ?_
     have hgR : g ∈ Rt M (LB M Q B) t := le_Rt (LB M Q B) ht (le_sup_right (a := Q) hg)
     exact sec8_conj_mem_of_QB hc hBV hVQ hZV hV1V hg.1 (hRV hgR) hy.1 hy
   have hCN : QB (conjSubgroup r B) ⊓ M ≤ Subgroup.normalizer (Sec8V1 M Q Z B t r : Set G) := by
-    refine sec8_le_normalizer_of_conj fun g hg y hy => ?_
+    refine le_normalizer_of_conj fun g hg y hy => ?_
     have hgR : g ∈ Rt M (LB M Q B) t := by
       rw [hA.gen]
       exact Subgroup.mem_sup_right (le_sup_right (a := Q) hg)

@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Helpers
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Stmt6
 public import CFSG.GH74.GLS.Stage2.Signalizer.Defs
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Choice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -17,35 +19,6 @@ section Gen
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_commutator {g : G} {P Q : Subgroup G} (hP : g ∈ normalizer (P : Set G))
-    (hQ : g ∈ normalizer (Q : Set G)) : g ∈ normalizer ((⁅P, Q⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    mem_normalizer_iff_map_conj_eq.mp hP, mem_normalizer_iff_map_conj_eq.mp hQ]
-
-theorem le_normalizer_commutator {H P Q : Subgroup G} (hP : H ≤ normalizer (P : Set G))
-    (hQ : H ≤ normalizer (Q : Set G)) : H ≤ normalizer ((⁅P, Q⁆ : Subgroup G) : Set G) :=
-  fun _ hg => mem_normalizer_commutator (hP hg) (hQ hg)
-
-theorem commutator_le_left_of_le_normalizer {X Y : Subgroup G} (hY : Y ≤ normalizer (X : Set G)) :
-    ⁅X, Y⁆ ≤ X := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [show ⁅x, y⁆ = x * (y * x⁻¹ * y⁻¹) by rw [commutatorElement_def]; group]
-  exact X.mul_mem hx ((mem_normalizer_iff.mp (hY hy) x⁻¹).mp (X.inv_mem hx))
-
-theorem commutator_le_right_of_le_normalizer {X Y : Subgroup G} (hX : X ≤ normalizer (Y : Set G)) :
-    ⁅X, Y⁆ ≤ Y := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [show ⁅x, y⁆ = (x * y * x⁻¹) * y⁻¹ by rw [commutatorElement_def]]
-  exact Y.mul_mem ((mem_normalizer_iff.mp (hX hx) y).mp hy) (Y.inv_mem hy)
-
-theorem commutator_le_of_le {X Y K : Subgroup G} (hX : X ≤ K) (hY : Y ≤ K) : ⁅X, Y⁆ ≤ K := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [commutatorElement_def]
-  exact K.mul_mem (K.mul_mem (K.mul_mem (hX hx) (hY hy)) (K.inv_mem (hX hx))) (K.inv_mem (hY hy))
-
 theorem le_commutator_sup_inf_centralizer {p : ℕ} (hp : p.Prime) {P R : Subgroup G} (hP : IsPGroup p ↥P)
     (hPR : P ≤ normalizer (R : Set G)) (hR : ¬ p ∣ Nat.card ↥R) :
     R ≤ ⁅R, P⁆ ⊔ R ⊓ centralizer (P : Set G) := by
@@ -53,7 +26,7 @@ theorem le_commutator_sup_inf_centralizer {p : ℕ} (hp : p.Prime) {P R : Subgro
   have : Fact p.Prime := ⟨hp⟩
   set K : Subgroup G := ⁅R, P⁆ with hK
   have hKR : K ≤ R := commutator_le_left_of_le_normalizer hPR
-  have hPK : P ≤ normalizer (K : Set G) := le_normalizer_commutator hPR Subgroup.le_normalizer
+  have hPK : P ≤ normalizer (K : Set G) := le_normalizer_commutator_of hPR Subgroup.le_normalizer
   intro x hx
   let T : Type := {y : G // y * x⁻¹ ∈ K}
   have hmem : ∀ (a : ↥P) (y : T), (a : G) * y.1 * (a : G)⁻¹ * x⁻¹ ∈ K := by
@@ -226,10 +199,10 @@ theorem B_le_E1 (h : Hyp62 z M N A B r) : B ≤ E1 M N r := le_inf h.B_le_E h.B_
 
 theorem P1_le_Op (hz : z ∈ M) : P1 z M N r ≤ Op r M :=
   (Subgroup.commutator_mono inf_le_left le_rfl).trans
-    (commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr (le_normalizer_Op r M hz)))
+    (commutator_le_left_of_le_normalizer (Subgroup.zpowers_le.mpr (Thm2.le_normalizer_Op' r M hz)))
 
 theorem P1_le_N (hz : z ∈ N) : P1 z M N r ≤ N :=
-  commutator_le_of_le inf_le_right (Subgroup.zpowers_le.mpr hz)
+  commutator_le_of_le_of_le inf_le_right (Subgroup.zpowers_le.mpr hz)
 
 theorem E1_le_Ep : E1 M N r ≤ Ep r M := inf_le_left
 
@@ -247,12 +220,12 @@ theorem P1_ne_bot (h : Hyp62 z M N A B r) : P1 z M N r ≠ ⊥ := fun hbot =>
 theorem mem_normalizer_P1 {c : G} (hcM : c ∈ M) (hcN : c ∈ N) (hcz : c ∈ Cen z) :
     c ∈ normalizer ((P1 z M N r : Subgroup G) : Set G) := by
   have h1 : c ∈ normalizer ((Op r M ⊓ N : Subgroup G) : Set G) :=
-    Subgroup.inf_normalizer_le_normalizer_inf ⟨le_normalizer_Op r M hcM, Subgroup.le_normalizer hcN⟩
+    Subgroup.inf_normalizer_le_normalizer_inf ⟨Thm2.le_normalizer_Op' r M hcM, Subgroup.le_normalizer hcN⟩
   have h2 : c ∈ normalizer ((zpowers z : Subgroup G) : Set G) := by
     refine Subgroup.centralizer_le_normalizer _ ?_
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     exact hcz
-  exact mem_normalizer_commutator h1 h2
+  exact cf_mem_normalizer_commutator h1 h2
 
 theorem mem_normalizer_E1 {c : G} (hcM : c ∈ M) (hcN : c ∈ N) :
     c ∈ normalizer ((E1 M N r : Subgroup G) : Set G) :=
@@ -297,7 +270,7 @@ theorem sig4Sub (ctx : Ctx6 G z k S M p) (h : Hyp62 z M N A B r) :
   · have hP : IsPGroup r ↥(Op r M ⊓ N) := (isPGroup_Op r h.prime M).to_le inf_le_left
     have hz : z ∈ normalizer ((Op r M ⊓ N : Subgroup G) : Set G) :=
       Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨le_normalizer_Op r M ctx.z_mem, Subgroup.le_normalizer h.z_mem⟩
+        ⟨Thm2.le_normalizer_Op' r M ctx.z_mem, Subgroup.le_normalizer h.z_mem⟩
     exact commutator_zpowers_idem ctx.orderOf_z h.prime hr2 hP hz
 
 theorem inf_Cen_le_normalizer_P1 (ctx : Ctx6 G z k S M p) :

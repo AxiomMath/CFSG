@@ -57,7 +57,7 @@ theorem centGenI_le_rankThreeGamma {X : Type} [Group X] [Finite X] {E : Subgroup
   change GL83.CompFam.centGenI 3 E L ≤ CFSG.Open.GLBCore 3 1 E
   refine iSup_le fun A => ?_
   obtain ⟨hAE, hAc⟩ := A.2
-  have hAel : CFSG.Open.IsElemAbelian 3 A.1 := GL83.CompFam.elem_mono hE hAE
+  have hAel : CFSG.Open.IsElemAbelian 3 A.1 := IsElemAbelian.mono hE hAE
   obtain ⟨j, hj⟩ := GL83.CompFam.exists_card_eq_pow hAel
   have hj1 : 1 ≤ j := by
     have h9 : 9 ≤ 3 * Nat.card A.1 := by
@@ -69,7 +69,7 @@ theorem centGenI_le_rankThreeGamma {X : Type} [Group X] [Finite X] {E : Subgroup
   have hrk : 1 ≤ CFSG.Open.pRank 3 A.1 :=
     hj1.trans (CFSG.SectionRank.le_pRank (p := 3) (by norm_num) le_rfl hAel hj)
   exact inf_le_right.trans ((Subgroup.centralizer_le_normalizer (A.1 : Set X)).trans
-    (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore hAE hrk))
+    (GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' hAE hrk))
 
 theorem le_rankThreeGamma_of_forall_seitzHyperGamma {X : Type} [Group X] [Finite X]
     {K E : Subgroup X} (hE : CFSG.Open.IsElemAbelian 3 E) (hE9 : Nat.card E = 9)

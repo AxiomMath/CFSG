@@ -3,6 +3,12 @@ module
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.EightQuaternionCandidates
 public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.M11Order
 public import CFSG.Adapters.FrobeniusKernel
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -20,11 +26,6 @@ variable {G : Type*} {Ω : Type*} [Group G] [MulAction G Ω]
 @[expose] def SharplyFourTransitive (G Ω : Type*) [Group G] [MulAction G Ω] : Prop :=
   ∀ a b : Fin 4 → Ω, Function.Injective a → Function.Injective b → ∃! g : G, ∀ i, g • a i = b i
 
-theorem injective_vec4 {a b c d : Ω} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) (hcd : c ≠ d) : Function.Injective ![a, b, c, d] := by
-  intro i j h
-  fin_cases i <;> fin_cases j <;> simp_all
-
 theorem SharplyFourTransitive.eq_one (h : SharplyFourTransitive G Ω) {g : G} {a : Fin 4 → Ω}
     (ha : Function.Injective a) (hg : ∀ i, g • a i = a i) : g = 1 :=
   (h a a ha ha).unique hg fun i => one_smul G (a i)
@@ -32,33 +33,26 @@ theorem SharplyFourTransitive.eq_one (h : SharplyFourTransitive G Ω) {g : G} {a
 theorem SharplyFourTransitive.eq_one_of_fix (h : SharplyFourTransitive G Ω) {g : G}
     {a b c d : Ω} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d)
     (hcd : c ≠ d) (ha : g • a = a) (hb : g • b = b) (hc : g • c = c) (hd : g • d = d) : g = 1 :=
-  h.eq_one (injective_vec4 hab hac had hbc hbd hcd) fun i => by fin_cases i <;> assumption
+  h.eq_one (vec_injective hab hac had hbc hbd hcd) fun i => by fin_cases i <;> assumption
 
 theorem SharplyFourTransitive.existsUnique_vec4 (h : SharplyFourTransitive G Ω)
     {a b c d a' b' c' d' : Ω} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
     (hbd : b ≠ d) (hcd : c ≠ d) (hab' : a' ≠ b') (hac' : a' ≠ c') (had' : a' ≠ d')
     (hbc' : b' ≠ c') (hbd' : b' ≠ d') (hcd' : c' ≠ d') :
     ∃! g : G, g • a = a' ∧ g • b = b' ∧ g • c = c' ∧ g • d = d' := by
-  obtain ⟨g, hg, huniq⟩ := h _ _ (injective_vec4 hab hac had hbc hbd hcd)
-    (injective_vec4 hab' hac' had' hbc' hbd' hcd')
+  obtain ⟨g, hg, huniq⟩ := h _ _ (vec_injective hab hac had hbc hbd hcd)
+    (vec_injective hab' hac' had' hbc' hbd' hcd')
   refine ⟨g, ⟨hg 0, hg 1, hg 2, hg 3⟩, fun g' hg' => huniq g' fun i => ?_⟩
   fin_cases i
   exacts [hg'.1, hg'.2.1, hg'.2.2.1, hg'.2.2.2]
-
-theorem exists_notMem [Finite Ω] (s : Finset Ω) (hs : s.card < Nat.card Ω) : ∃ ω, ω ∉ s := by
-  classical
-  let := Fintype.ofFinite Ω
-  rw [Nat.card_eq_fintype_card, ← Finset.card_univ] at hs
-  obtain ⟨ω, -, hω⟩ := Finset.exists_mem_notMem_of_card_lt_card hs
-  exact ⟨ω, hω⟩
 
 theorem SharplyFourTransitive.exists_triple [Finite Ω] (h : SharplyFourTransitive G Ω)
     (hΩ : 7 ≤ Nat.card Ω) {a b c a' b' c' : Ω} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (hab' : a' ≠ b') (hac' : a' ≠ c') (hbc' : b' ≠ c') :
     ∃ g : G, g • a = a' ∧ g • b = b' ∧ g • c = c' := by
   classical
-  obtain ⟨d, hd⟩ := exists_notMem {a, b, c} ((Finset.card_le_three).trans_lt (by omega))
-  obtain ⟨d', hd'⟩ := exists_notMem {a', b', c'} ((Finset.card_le_three).trans_lt (by omega))
+  obtain ⟨d, hd⟩ := exists_avoid {a, b, c} ((Finset.card_le_three).trans_lt (by omega))
+  obtain ⟨d', hd'⟩ := exists_avoid {a', b', c'} ((Finset.card_le_three).trans_lt (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hd hd'
   obtain ⟨g, ⟨h1, h2, h3, -⟩, -⟩ := h.existsUnique_vec4 hab hac (Ne.symm hd.1) hbc
     (Ne.symm hd.2.1) (Ne.symm hd.2.2) hab' hac' (Ne.symm hd'.1) hbc' (Ne.symm hd'.2.1)
@@ -138,7 +132,7 @@ theorem exists_kernel [Finite G] [Finite Ω] (h : SharplyFourTransitive G Ω)
       ⟨⟨⟨p, hPH p.2⟩, Subgroup.mem_subgroupOf.2 p.2⟩, fun h1 => hp1 ?_⟩
     have := congrArg (fun q => ((q : stab2 G x y) : G)) (congrArg Subtype.val h1)
     exact Subtype.ext this
-  obtain ⟨u, hu⟩ := exists_notMem {x, y, z} ((Finset.card_le_three).trans_lt (by omega))
+  obtain ⟨u, hu⟩ := exists_avoid {x, y, z} ((Finset.card_le_three).trans_lt (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hu
   obtain ⟨g₀, hg₀x, hg₀y, hg₀z⟩ := h.exists_triple (by omega) hxy hxz hyz hxy (Ne.symm hu.1)
     (Ne.symm hu.2.1)
@@ -324,10 +318,6 @@ variable {G : Type*} [Group G]
 
 @[expose] def coordElem (l₁ l₂ : G) (v : Fin 2 → ZMod 3) : G := l₁ ^ (v 0).val * l₂ ^ (v 1).val
 
-theorem pow_val_add {l : G} (hl : l ^ 3 = 1) (a b : ZMod 3) :
-    l ^ (a + b).val = l ^ a.val * l ^ b.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod _ hl, pow_add]
-
 theorem pow_val_mul {l : G} (hl : l ^ 3 = 1) (a b : ZMod 3) :
     l ^ (a * b).val = (l ^ b.val) ^ a.val := by
   rw [ZMod.val_mul, ← pow_eq_pow_mod _ hl, mul_comm, pow_mul]
@@ -337,7 +327,7 @@ variable {l₁ l₂ : G}
 theorem coordElem_add (h₁ : l₁ ^ 3 = 1) (h₂ : l₂ ^ 3 = 1) (hc : Commute l₁ l₂)
     (v w : Fin 2 → ZMod 3) :
     coordElem l₁ l₂ (v + w) = coordElem l₁ l₂ v * coordElem l₁ l₂ w := by
-  simp only [coordElem, Pi.add_apply, pow_val_add h₁, pow_val_add h₂]
+  simp only [coordElem, Pi.add_apply, pow_val_add_of_pow_three h₁, pow_val_add_of_pow_three h₂]
   exact (hc.pow_pow _ _).mul_mul_mul_comm _ _
 
 theorem coordElem_smul (h₁ : l₁ ^ 3 = 1) (h₂ : l₂ ^ 3 = 1) (hc : Commute l₁ l₂) (a : ZMod 3)
@@ -427,7 +417,7 @@ theorem exists_matrixRep {P L : Subgroup G} (h₁ : l₁ ^ 3 = 1) (h₂ : l₂ ^
   have hinj := coordElem_injective h₁ h₂ hc hl₁ hl₂
   have hext : ∀ M N : Matrix (Fin 2) (Fin 2) (ZMod 3), (∀ v, M *ᵥ v = N *ᵥ v) → M = N :=
     fun M N hMN => Matrix.toLin'.injective (LinearMap.ext fun v => by
-      simp only [Matrix.toLin'_apply, hMN v])
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hMN v])
   have hA₀one : colMatrix (u₁ 1) (u₂ 1) = 1 := hext _ _ fun v => hinj (by
     rw [← hA₀, one_mulVec]
     simp)
@@ -608,19 +598,6 @@ section Affine
 
 variable {G : Type*} {Ω : Type*} [Group G] [MulAction G Ω]
 
-theorem eq_of_mem_zpowers_of_pow_three {l m : G} (hl : l ^ 3 = 1)
-    (hm : m ∈ Subgroup.zpowers l) : m = 1 ∨ m = l ∨ m = l ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hm
-  rw [zpow_eq_zpow_emod' k hl]
-  obtain ⟨r, hr⟩ : ∃ r, k % ((3 : ℕ) : ℤ) = r := ⟨_, rfl⟩
-  have h0 : 0 ≤ r := hr ▸ Int.emod_nonneg k (by norm_num)
-  have h3 : r < 3 := hr ▸ Int.emod_lt_of_pos k (by norm_num)
-  rw [hr]
-  interval_cases r
-  · exact Or.inl (zpow_zero l)
-  · exact Or.inr (Or.inl (zpow_one l))
-  · exact Or.inr (Or.inr ((zpow_two l).trans (pow_two l).symm))
-
 theorem exists_affine [FaithfulSMul G Ω] [Finite Ω] (hΩ : Nat.card Ω = 11) {x y z : Ω}
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) {L : Subgroup G} (hLH : L ≤ stab2 G x y)
     (hfree : ∀ l ∈ L, l • z = z → l = 1) (hL9 : Nat.card L = 9)
@@ -646,10 +623,10 @@ theorem exists_affine [FaithfulSMul G Ω] [Finite Ω] (hΩ : Nat.card Ω = 11) {
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at h2
     exact absurd h2 (by decide)
   have h3 := pow_three_eq_one hL9 htrans hnorm hnc
-  obtain ⟨w, hw⟩ := exists_notMem {x, y, z} ((Finset.card_le_three).trans_lt (by omega))
+  obtain ⟨w, hw⟩ := exists_avoid {x, y, z} ((Finset.card_le_three).trans_lt (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hw
   obtain ⟨l₁, hl₁L, hl₁z⟩ := htrans w hw.1 hw.2.1
-  obtain ⟨w', hw'⟩ := exists_notMem {x, y, z, w, l₁ • w}
+  obtain ⟨w', hw'⟩ := exists_avoid {x, y, z, w, l₁ • w}
     ((Finset.card_le_five).trans_lt (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hw'
   obtain ⟨l₂, hl₂L, hl₂z⟩ := htrans w' hw'.1 hw'.2.1
@@ -659,7 +636,7 @@ theorem exists_affine [FaithfulSMul G Ω] [Finite Ω] (hΩ : Nat.card Ω = 11) {
     exact hw.2.2 hl₁z.symm
   have hl₂ : l₂ ∉ Subgroup.zpowers l₁ := by
     intro hmem
-    rcases eq_of_mem_zpowers_of_pow_three (h3 l₁ hl₁L) hmem with rfl | rfl | rfl
+    rcases mem_zpowers_cube (h3 l₁ hl₁L) hmem with rfl | rfl | rfl
     · rw [one_smul] at hl₂z
       exact hw'.2.2.1 hl₂z.symm
     · exact hw'.2.2.2.1 (hl₂z.symm.trans hl₁z)

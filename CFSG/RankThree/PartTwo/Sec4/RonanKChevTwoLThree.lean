@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoBasic
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoLinAlg
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Fix
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,10 +19,6 @@ open Matrix
 section Linear
 
 variable {K : Type} [Field K]
-
-theorem center_sl_three_eq_bot (hK : Nat.card K % 3 = 2) :
-    Subgroup.center (SpecialLinearGroup (Fin 3) K) = ⊥ := by
-  rw [← scalars_eq_center, KFacts.scalars_three_eq_bot_of_mod_three hK]
 
 theorem nonempty_sl_three_mulEquiv_projSL (hK : Nat.card K % 3 = 2) :
     Nonempty (SpecialLinearGroup (Fin 3) K ≃* projSL 3 K) :=
@@ -58,7 +57,7 @@ theorem sl_three_eq_one_of_commute [CharP K 2] (hK : Nat.card K % 3 = 2)
 theorem sl_three_not_pullDatum [Finite K] [CharP K 2] (hK : Nat.card K % 3 = 2)
     (β : MulAut (SpecialLinearGroup (Fin 3) K)) (hβ : orderOf β = 3) : ¬ PullDatum β := by
   intro hD
-  have hinj := conj_injective_of_center_eq_bot (center_sl_three_eq_bot hK)
+  have hinj := conj_injective_of_center_bot (Item424Res3.center_sl_three_eq_bot hK)
   by_cases hin : KFacts.IsInnerAut β
   · obtain ⟨x, rfl, hx3, hx1⟩ := exists_conj_of_isInnerAut hinj hβ hin
     refine hD.false_of_no_involution fun c hc hc2 => ?_
@@ -75,11 +74,6 @@ theorem sl_three_not_pullDatum [Finite K] [CharP K 2] (hK : Nat.card K % 3 = 2)
 
 end Linear
 
-private theorem two_pow_mod_three_of_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem kChevTwo_projSL_three (n : ℕ) (hn : Odd n) :
     ∀ (X : Type) [Group X] [Finite X], IsQuasisimple X →
       Nonempty (X ≃* projSL 3 (GaloisField 2 n)) →
@@ -90,11 +84,11 @@ theorem kChevTwo_projSL_three (n : ℕ) (hn : Odd n) :
     exact (Nat.not_odd_zero hn).elim
   have hK : Nat.card (GaloisField 2 n) % 3 = 2 := by
     rw [GaloisField.card 2 n hn0]
-    exact two_pow_mod_three_of_odd hn
+    exact two_pow_mod_three_odd hn
   let e' : X ≃* SpecialLinearGroup (Fin 3) (GaloisField 2 n) :=
     e.trans (nonempty_sl_three_mulEquiv_projSL hK).some.symm
   exact not_innThetaNoncyclic_of_mulEquiv e'
-    (KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e' (center_sl_three_eq_bot hK))
+    (GorensteinWalter.center_eq_bot_of_mulEquiv e' (Item424Res3.center_sl_three_eq_bot hK))
     (sl_three_not_pullDatum hK) β hβ
 
 end CFSG.RankThree.PartTwo.Sec4.RonanKChevTwo

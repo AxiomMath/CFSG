@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherMaximal
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 
 public noncomputable section
 
@@ -174,17 +176,11 @@ theorem conj_tv_mulVec (g : StatedSp 2 K) (a : K) (v : Fin 2 ⊕ Fin 2 → K) :
   rw [hw, pairedSympForm_single_inl] at h1
   rw [h1]
 
-theorem matrix_ext_mulVec {M N : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K}
-    (h : ∀ v, M *ᵥ v = N *ᵥ v) : M = N := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one, Matrix.col] using this
-
 theorem conj_tv_of_mulVec_eq (g : StatedSp 2 K) (a c : K) (hg : mat g *ᵥ eOne = c • eOne) :
     g * tv a * g⁻¹ = tv (c * c * a) := by
   apply SymplecticTorusWeyl.statedSp_ext
   show mat (g * tv a * g⁻¹) = mat (tv (c * c * a))
-  apply matrix_ext_mulVec
+  apply matrix_eq_of_mulVec_sp
   intro v
   rw [conj_tv_mulVec, tv_mulVec, hg, map_smul, LinearMap.smul_apply, smul_smul,
     pairedSympForm_single_inl]

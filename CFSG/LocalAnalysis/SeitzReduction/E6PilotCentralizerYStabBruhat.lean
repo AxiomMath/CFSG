@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerYStab
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerYParabolic
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCentralizerYF3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -444,8 +445,8 @@ theorem exists_bruhat_factors_of_mem_centralizer [CharP K 2] {g : ModGL .E6 K}
     rw [hy]
     have e : n * (pinnedX .E6 K yAlphaAS 1 * pinnedX .E6 K yBetaAS 1) * n⁻¹ =
         (n * pinnedX .E6 K yAlphaAS 1 * n⁻¹) * (n * pinnedX .E6 K yBetaAS 1 * n⁻¹) := by group
-    rw [e, hn, canonicalRep_mul_pinnedX_mul_inv_of_charTwo w hαr,
-      canonicalRep_mul_pinnedX_mul_inv_of_charTwo w hβr]
+    rw [e, hn, QuasithinUnique.K1.canonicalRep_conj_charTwo w hαr,
+      QuasithinUnique.K1.canonicalRep_conj_charTwo w hβr]
     rcases hpair with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [h1, h2]
     · rw [h1, h2]; exact (hcommαβ 1 1).eq.symm
@@ -546,7 +547,7 @@ theorem mem_parabolicLeviUnipotent_of_mem_posUnipotent (J : Set (Fin Tag.E6.rank
     {u : ModGL .E6 K} (hu : u ∈ posUnipotent .E6 K) (huL : u ∈ parabolicLevi .E6 K J) :
     u ∈ parabolicLeviUnipotent .E6 K J := by
   obtain ⟨-, -, -, hML, hQM, -, -, hB, -, hVM, -⟩ := parabolic_root_radical_Levi_factors .E6 K J
-  have huB : u ∈ (borelGroup .E6 K : Set (ModGL .E6 K)) := mem_sup_right hu
+  have huB : u ∈ (borelGroup .E6 K : Set (ModGL .E6 K)) := Subgroup.mem_sup_right hu
   rw [hB] at huB
   obtain ⟨q, hq, tv, htv, rfl⟩ := huB
   obtain ⟨t, ht, v, hv, rfl⟩ := htv
@@ -600,7 +601,7 @@ theorem leviStabilizerAS_of_unipotent [CharP K 2]
   have hn' := hP5 w hwJ hab
   have e : h * u * n * v = h * (u * n * v) := by group
   rw [e]
-  exact mul_mem (mem_sup_right hh) (mem_sup_left (mul_mem (mul_mem hu' hn') hv'))
+  exact mul_mem (Subgroup.mem_sup_right hh) (Subgroup.mem_sup_left (mul_mem (mul_mem hu' hn') hv'))
 
 end U3
 

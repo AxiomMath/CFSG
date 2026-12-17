@@ -29,11 +29,11 @@ import CFSG.LocalAnalysis.GLTheoremA.S11.InputsCE
 import CFSG.LocalAnalysis.GLTheoremA.S11.InputsElim
 import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma35
 import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.RankThree.PartOne.CTP.SeitzLinear
 import CFSG.RankThree.PartOne.FOC.CompCommutator
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -131,7 +131,7 @@ omit [Finite F] [FiniteDimensional F V] in
 private theorem quad_swapParam (hF : IsCoherentFrame Q p U e E u c t)
     (hab : a ≠ b) :
     Q ((t * c)⁻¹ • (eu e u a + eu e u b)) = 0 := by
-  rw [map_smul_eq_sq, quad_eu_add hF hab, mul_zero]
+  rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, quad_eu_add hF hab, mul_zero]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 private theorem polar_u_swapParam_left (hF : IsCoherentFrame Q p U e E u c t)
@@ -148,14 +148,14 @@ private theorem polar_u_swapParam_right (hF : IsCoherentFrame Q p U e E u c t)
 omit [Finite F] [FiniteDimensional F V] in
 private theorem polar_eu_swapParam_left (hF : IsCoherentFrame Q p U e E u c t)
     (hab : a ≠ b) : polar Q (eu e u a) ((t * c)⁻¹ • (eu e u a + eu e u b)) = 0 := by
-  rw [polar_smul_right_eq, polar_add_right, polar_self_eq_two_mul, quad_eu hF a,
+  rw [polar_smul_right_eq, polar_add_right, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, quad_eu hF a,
     CharTwo.two_eq_zero, zero_mul, polar_eu_eu_of_ne hF hab, add_zero, mul_zero]
 
 omit [Finite F] [FiniteDimensional F V] in
 private theorem polar_eu_swapParam_right (hF : IsCoherentFrame Q p U e E u c t)
     (hab : a ≠ b) : polar Q (eu e u b) ((t * c)⁻¹ • (eu e u a + eu e u b)) = 0 := by
   rw [polar_smul_right_eq, polar_add_right, polar_eu_eu_of_ne hF hab.symm,
-    polar_self_eq_two_mul, quad_eu hF b, CharTwo.two_eq_zero, zero_mul, zero_add, mul_zero]
+    HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, quad_eu hF b, CharTwo.two_eq_zero, zero_mul, zero_add, mul_zero]
 
 omit [Finite F] in
 private theorem span_u_eu (hF : IsCoherentFrame Q p U e E u c t) (a : Fin k) :
@@ -169,7 +169,7 @@ private theorem span_u_eu (hF : IsCoherentFrame Q p U e E u c t) (a : Fin k) :
     intro s r h
     have h1 : polar Q (u a) (s • u a + r • eu e u a) = 0 := by
       rw [h]; simp
-    rw [polar_add_right, polar_smul_right_eq, polar_smul_right_eq, polar_self_eq_two_mul,
+    rw [polar_add_right, polar_smul_right_eq, polar_smul_right_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
       hF.quad_eq a, CharTwo.two_eq_zero, zero_mul, hF.polar_eq a] at h1
     simp only [mul_zero, zero_add] at h1
     have htc : t * c ≠ 0 := mul_ne_zero hF.t_ne_zero hF.c_ne_zero
@@ -189,23 +189,6 @@ private theorem span_u_eu (hF : IsCoherentFrame Q p U e E u c t) (a : Fin k) :
     · exact eu_mem hF a
   exact Submodule.eq_of_le_of_finrank_eq hle (by rw [hspan2, hF.finrank_eq a])
 
-omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
-private theorem nondeg_sup (hF : IsCoherentFrame Q p U e E u c t) :
-    (QuadraticMap.polarBilin (Q.comp (U a ⊔ U b).subtype)).Nondegenerate := by
-  have h := hF.toIsPlaneSystem.nondeg_biSup ({a, b} : Finset (Fin k))
-  have hsup : (⨆ j ∈ ({a, b} : Finset (Fin k)), U j) = U a ⊔ U b := by
-    rw [Finset.insert_eq, Finset.iSup_union, Finset.iSup_singleton, Finset.iSup_singleton]
-  rwa [hsup] at h
-
-private theorem add_self_eq_zero_v {F : Type} [Field F] [CharP F 2] {V : Type} [AddCommGroup V]
-    [Module F V] (x : V) : x + x = 0 := by
-  have h : x + x = ((1 : F) + 1) • x := by rw [add_smul, one_smul]
-  rw [h, one_add_one_eq_two, CharTwo.two_eq_zero, zero_smul]
-
-private theorem neg_eq_v {F : Type} [Field F] [CharP F 2] {V : Type} [AddCommGroup V]
-    [Module F V] (x : V) : -x = x :=
-  neg_eq_of_add_eq_zero_right (add_self_eq_zero_v (F := F) x)
-
 theorem frameSwap_mem_orthDerived (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) {ℓ : ℕ}
     (hdim : Module.finrank F V = 2 * ℓ) (hℓ : 3 ≤ ℓ) :
     frameSwap Q e u c t a b ∈ orthDerived Q := by
@@ -222,26 +205,26 @@ theorem frameSwap_apply_left (hF : IsCoherentFrame Q p U e E u c t) (hab : a ≠
     frameSwap Q e u c t a b (u a) = u b := by
   rw [frameSwap, eichler_apply (quad_u_add hF hab) (polar_u_add_swapParam hF hab)]
   have h1 : polar Q (u a) (u a + u b) = 0 := by
-    rw [polar_add_right, polar_self_eq_two_mul, hF.quad_eq a, CharTwo.two_eq_zero, zero_mul,
+    rw [polar_add_right, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hF.quad_eq a, CharTwo.two_eq_zero, zero_mul,
       polar_u_u_of_ne hF hab, add_zero]
   rw [h1, polar_u_swapParam_left hF hab, quad_swapParam hF hab]
   simp only [zero_smul, zero_mul, add_zero, one_smul]
-  rw [sub_eq_add_neg, neg_add_rev, neg_eq_v (F := F), neg_eq_v (F := F)]
+  rw [sub_eq_add_neg, neg_add_rev, neg_eq_v (K := F), neg_eq_v (K := F)]
   calc u a + (u b + u a) = (u a + u a) + u b := by abel
-    _ = u b := by rw [add_self_eq_zero_v (F := F), zero_add]
+    _ = u b := by rw [TorDNs.dnsRot_add_self (F := F), zero_add]
 
 omit [Finite F] [FiniteDimensional F V] in
 theorem frameSwap_apply_right (hF : IsCoherentFrame Q p U e E u c t) (hab : a ≠ b) :
     frameSwap Q e u c t a b (u b) = u a := by
   rw [frameSwap, eichler_apply (quad_u_add hF hab) (polar_u_add_swapParam hF hab)]
   have h1 : polar Q (u b) (u a + u b) = 0 := by
-    rw [polar_add_right, polar_u_u_of_ne (a := b) (b := a) hF hab.symm, polar_self_eq_two_mul,
+    rw [polar_add_right, polar_u_u_of_ne (a := b) (b := a) hF hab.symm, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
       hF.quad_eq b, CharTwo.two_eq_zero, zero_mul, zero_add]
   rw [h1, polar_u_swapParam_right hF hab, quad_swapParam hF hab]
   simp only [zero_smul, zero_mul, add_zero, one_smul]
-  rw [sub_eq_add_neg, neg_add_rev, neg_eq_v (F := F), neg_eq_v (F := F)]
+  rw [sub_eq_add_neg, neg_add_rev, neg_eq_v (K := F), neg_eq_v (K := F)]
   calc u b + (u b + u a) = (u b + u b) + u a := by abel
-    _ = u a := by rw [add_self_eq_zero_v (F := F), zero_add]
+    _ = u a := by rw [TorDNs.dnsRot_add_self (F := F), zero_add]
 
 omit [Finite F] [FiniteDimensional F V] in
 theorem frameSwap_apply_e_left (hF : IsCoherentFrame Q p U e E u c t) (hab : a ≠ b) :
@@ -254,7 +237,7 @@ theorem frameSwap_apply_e_left (hF : IsCoherentFrame Q p U e E u c t) (hab : a �
   simp only [zero_smul, zero_mul, add_zero, sub_zero]
   rw [smul_smul, mul_inv_cancel₀ (mul_ne_zero hF.t_ne_zero hF.c_ne_zero), one_smul]
   calc eu e u a + (eu e u a + eu e u b) = (eu e u a + eu e u a) + eu e u b := by abel
-    _ = eu e u b := by rw [add_self_eq_zero_v (F := F), zero_add]
+    _ = eu e u b := by rw [TorDNs.dnsRot_add_self (F := F), zero_add]
 
 omit [Finite F] [FiniteDimensional F V] in
 theorem frameSwap_apply_e_right (hF : IsCoherentFrame Q p U e E u c t) (hab : a ≠ b) :
@@ -268,7 +251,7 @@ theorem frameSwap_apply_e_right (hF : IsCoherentFrame Q p U e E u c t) (hab : a 
   simp only [zero_smul, zero_mul, add_zero, sub_zero]
   rw [smul_smul, mul_inv_cancel₀ (mul_ne_zero hF.t_ne_zero hF.c_ne_zero), one_smul]
   calc eu e u b + (eu e u a + eu e u b) = (eu e u b + eu e u b) + eu e u a := by abel
-    _ = eu e u a := by rw [add_self_eq_zero_v (F := F), zero_add]
+    _ = eu e u a := by rw [TorDNs.dnsRot_add_self (F := F), zero_add]
 
 omit [Finite F] [CharP F 2] [FiniteDimensional F V] in
 theorem frameSwap_apply_of_mem_polarPerp (hF : IsCoherentFrame Q p U e E u c t) {x : V}
@@ -490,13 +473,13 @@ theorem reflect_conj_self (hF : IsCoherentFrame Q p U e E u c t) :
   rw [Subgroup.coe_inv]
   have hρu : reflect Q (u a) (u a) = u a :=
     reflect_apply_of_polar_eq_zero (by
-      rw [polar_self_eq_two_mul, hF.quad_eq a, CharTwo.two_eq_zero, zero_mul])
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hF.quad_eq a, CharTwo.two_eq_zero, zero_mul])
   have hρeu : reflect Q (u a) (eu e u a) = eu e u a + t • u a := by
     rw [reflect_apply (by rw [hF.quad_eq a]; exact hF.c_ne_zero), hF.polar_eq a, hF.quad_eq a,
-      mul_div_cancel_right₀ t hF.c_ne_zero, sub_eq_add_neg, neg_eq_v (F := F)]
+      mul_div_cancel_right₀ t hF.c_ne_zero, sub_eq_add_neg, neg_eq_v (K := F)]
   have hsum : (t • eu e u a + u a) + t • eu e u a = u a := by
     calc (t • eu e u a + u a) + t • eu e u a = (t • eu e u a + t • eu e u a) + u a := by abel
-      _ = u a := by rw [add_self_eq_zero_v (F := F), zero_add]
+      _ = u a := by rw [TorDNs.dnsRot_add_self (F := F), zero_add]
   have hea : (↑(e a) : V ≃ₗ[F] V) (eu e u a + t • u a) = u a := by
     rw [map_add, map_smul, hF.rot a, hsum]
   have hinv : (↑((e a)⁻¹) : V ≃ₗ[F] V) (u a) = eu e u a + t • u a := by

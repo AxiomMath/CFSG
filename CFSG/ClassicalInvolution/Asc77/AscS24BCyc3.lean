@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscS24BCyc2
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -46,7 +47,7 @@ theorem exists_gen_I [IsSimpleGroup G] (h3 : H3 p f) (hng : NoGraph p f)
       have e : (a * C.D.x₂⁻¹)⁻¹ * a = C.D.x₂ := by group
       rw [e]
       exact hx₂P
-  obtain ⟨y, hyS, hyM⟩ := IsConcreteLE.not_le_iff_exists.mp hSP
+  obtain ⟨y, hyS, hyM⟩ := not_le_iff_exists_mem_notMem.mp hSP
   obtain ⟨x, hxP, a, ha, rfl⟩ := C.exists_mem_A hng hyS
   obtain ⟨d, hd, hda⟩ := hdec a ha
   have hdS : d ∈ (S : Subgroup G) := C.A_le_S (C.Dg_le_A hd)
@@ -86,7 +87,7 @@ theorem exists_gen_II [IsSimpleGroup G] (h3 : H3 p f) (hng : NoGraph p f) {a : G
   have hy₀mem : y₀ ∈ Subgroup.zpowers C.D.x₂ := hy₀ ▸ (C.lam ⟨a, ha⟩).2
   have hy₀sq : y₀ * y₀ ≠ 1 := by
     intro h
-    rcases eq_one_or_eq_sq_of_mem_zpowers C.orderOf_x₂ hy₀mem h with h' | h'
+    rcases pt_eq_one_or_sq_of_mem_zpowers C.orderOf_x₂ hy₀mem h with h' | h'
     · exact h1 (hy₀ ▸ h')
     · exact hz (hy₀ ▸ h'.trans C.x₂_sq)
   obtain ⟨hsq, hgen⟩ := sq_and_gen_of_mem_zpowers C.orderOf_x₂ hy₀mem hy₀sq

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs16a
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -20,41 +22,6 @@ private theorem s16e_cm_stabSub_top :
 private theorem s16e_cm_inf_stabSub_top (A : Subgroup (MulAut W)) :
     A ⊓ stabSub (⊤ : Subgroup W) = A := by
   rw [s16e_cm_stabSub_top, inf_top_eq]
-
-private theorem s16e_cm_comm_of_elem {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : ∀ a b : X, a * b = b * a := by
-  obtain ⟨e⟩ := h
-  intro a b
-  exact e.injective (by rw [map_mul, map_mul, mul_comm])
-
-private theorem s16e_cm_pow_eq_one_of_elem {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) (x : X) : x ^ p = 1 := by
-  obtain ⟨e⟩ := h
-  apply e.injective
-  rw [map_pow, map_one]
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext i
-  simp
-
-private theorem s16e_cm_card_of_elem {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
-  obtain ⟨e⟩ := h
-  have h1 : Nat.card X = Nat.card (Multiplicative (Fin n → ZMod p)) := Nat.card_congr e.toEquiv
-  rw [h1, show Nat.card (Multiplicative (Fin n → ZMod p)) = Nat.card (Fin n → ZMod p) from rfl,
-    Nat.card_fun]
-  simp [Nat.card_eq_fintype_card, Fintype.card_fin]
-
-private theorem s16e_cm_pow_val_add {X : Type*} [Group X] {p : ℕ} (hp : p.Prime) {x : X}
-    (hx : x ^ p = 1) (a b : ZMod p) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  have : NeZero p := ⟨hp.ne_zero⟩
-  have hmod : (a + b).val ≡ a.val + b.val [MOD p] := by
-    rw [ZMod.val_add]
-    exact Nat.mod_modEq _ _
-  have hdvd : orderOf x ∣ p := orderOf_dvd_iff_pow_eq_one.mpr hx
-  calc x ^ (a + b).val = x ^ (a.val + b.val) := pow_eq_pow_iff_modEq.mpr (hmod.of_dvd hdvd)
-    _ = x ^ a.val * x ^ b.val := pow_add x a.val b.val
 
 private def s16e_cm_supp {r : ℕ} (Δ : Fin (r + 1) → Subgroup W) (l : MulAut W) :
     Set (Fin (r + 1)) :=
@@ -131,7 +98,7 @@ private theorem s16e_cm_dvd_of_pow_mem_centSub [Finite W] {L : Subgroup (MulAut 
     obtain ⟨x, -, hne⟩ := hi
     exact hne rfl
   have hpow : l ^ p = 1 := by
-    have h := s16e_cm_pow_eq_one_of_elem hE (⟨l, hl⟩ : ↥L)
+    have h := s16h_dc_pow_eq_one_of_elem hE (⟨l, hl⟩ : ↥L)
     simpa using congrArg Subtype.val h
   have horder : orderOf l = p := by
     have hdvd : orderOf l ∣ p := orderOf_dvd_iff_pow_eq_one.mpr hpow
@@ -156,30 +123,6 @@ private theorem s16e_cm_dvd_of_pow_mem_centSub [Finite W] {L : Subgroup (MulAut 
     have hlK : l ∈ Subgroup.zpowers l ⊓ centSub (Δ i) := heq.ge (Subgroup.mem_zpowers l)
     exact (s16e_cm_notMem_supp_iff.mpr hlK.2) hi
 
-private theorem s16e_cm_exists_commutator_ne_one {G : Type*} [Group G] {L Z : Subgroup G}
-    (h : ⁅L, Z⁆ ≠ ⊥) : ∃ l ∈ L, ∃ z ∈ Z, ⁅l, z⁆ ≠ 1 := by
-  by_contra h'
-  have h'' : ∀ l, l ∈ L → ∀ z, z ∈ Z → ⁅l, z⁆ = 1 := by
-    intro l hl z hz
-    by_contra hne
-    exact h' ⟨l, hl, z, hz, hne⟩
-  have hbot : ⁅L, Z⁆ = ⊥ := by
-    rw [eq_bot_iff, Subgroup.commutator_le]
-    intro l hl z hz
-    rw [Subgroup.mem_bot]
-    exact h'' l hl z hz
-  exact h hbot
-
-private theorem s16e_cm_exists_commutator_ne_one_zpowers {G : Type*} [Group G] {L : Subgroup G}
-    {t : G} (h : ⁅L, Subgroup.zpowers t⁆ ≠ ⊥) : ∃ l ∈ L, ⁅l, t⁆ ≠ 1 := by
-  obtain ⟨l, hl, z, hz, hne⟩ := s16e_cm_exists_commutator_ne_one h
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hz
-  refine ⟨l, hl, fun hlt => ?_⟩
-  refine hne ?_
-  rw [← hk]
-  exact commutatorElement_eq_one_iff_commute.mpr
-    ((commutatorElement_eq_one_iff_commute.mp hlt).zpow_right k)
-
 private theorem s16e_cm_triangular_card [Finite W] {L : Subgroup (MulAut W)} {p r : ℕ}
     (hp : p.Prime) (hE : IsElemAbelianOfRank p r ↥L) {s : ℕ}
     {Δ : Fin (r + 1) → Subgroup W} {v : Fin s → MulAut W} {i : Fin s → Fin (r + 1)}
@@ -195,12 +138,12 @@ private theorem s16e_cm_triangular_card [Finite W] {L : Subgroup (MulAut W)} {p 
     IsMulCommutative.of_comm fun a b => by
       refine Subtype.ext ?_
       rw [Subgroup.coe_mul, Subgroup.coe_mul]
-      exact congrArg Subtype.val (s16e_cm_comm_of_elem hE
+      exact congrArg Subtype.val (s16e_comm_of_elem hE
         (⟨(a : MulAut W), hclos_le a.2⟩ : ↥L) (⟨(b : MulAut W), hclos_le b.2⟩ : ↥L))
   have hxpow : ∀ k, (x k) ^ p = 1 := fun k => by
     apply Subtype.ext
     show (v k) ^ p = 1
-    have h := s16e_cm_pow_eq_one_of_elem hE (⟨v k, hv k⟩ : ↥L)
+    have h := s16h_dc_pow_eq_one_of_elem hE (⟨v k, hv k⟩ : ↥L)
     simpa using congrArg Subtype.val h
   let φ : Multiplicative (Fin s → ZMod p) →* ↥(Subgroup.closure (Set.range v)) :=
     { toFun := fun e => ∏ k, x k ^ (Multiplicative.toAdd e k).val
@@ -216,7 +159,7 @@ private theorem s16e_cm_triangular_card [Finite W] {L : Subgroup (MulAut W)} {p 
         have hk : Multiplicative.toAdd (e * f) k =
             Multiplicative.toAdd e k + Multiplicative.toAdd f k := rfl
         rw [hk]
-        exact s16e_cm_pow_val_add hp (hxpow k) _ _ }
+        exact s16h_dc_pow_val_add hp (hxpow k) _ _ }
   have hker : ∀ e : Multiplicative (Fin s → ZMod p), φ e = 1 → e = 1 := by
     intro e he
     by_contra hne
@@ -334,7 +277,7 @@ private theorem s16e_cm_supp_not_singleton [Finite W] {A L : Subgroup (MulAut W)
     (Subgroup.closure_le L).mpr (by rintro _ ⟨k, rfl⟩; exact hzmem k)
   have hleL : Nat.card ↥(Subgroup.closure (Set.range z)) ≤ Nat.card ↥L :=
     Subgroup.card_le_of_le hclos_le
-  have hLcard : Nat.card ↥L = p ^ r := s16e_cm_card_of_elem hE
+  have hLcard : Nat.card ↥L = p ^ r := He16.card_isElemAbelianOfRank hE
   have hlt : p ^ r < p ^ (r + 1) := Nat.pow_lt_pow_succ hp.one_lt
   have : p ^ (r + 1) ≤ p ^ r := le_trans hcard (le_trans hleL (le_of_eq hLcard))
   exact absurd this (not_le.mpr hlt)
@@ -368,7 +311,7 @@ theorem s16e_comm_le_commutator {W : Type} [CommGroup W] [Finite W]
     congr 1
     refine Subtype.ext ?_
     show (a' : MulAut W) * (b' : MulAut W) = (b' : MulAut W) * (a' : MulAut W)
-    exact congrArg Subtype.val (s16e_cm_comm_of_elem hE
+    exact congrArg Subtype.val (s16e_comm_of_elem hE
       (⟨(a' : MulAut W), Subgroup.mem_subgroupOf.mp ha'⟩ : ↥L)
       (⟨(b' : MulAut W), Subgroup.mem_subgroupOf.mp hb'⟩ : ↥L))
   have hNbot : N = ⊥ := by
@@ -400,7 +343,7 @@ theorem s16e_comm_le_commutator {W : Type} [CommGroup W] [Finite W]
     have h := hσact ⟨l, hd⟩ i
     rw [hσL ⟨l, hd⟩ hl, Equiv.Perm.one_apply] at h
     simpa using h
-  obtain ⟨l, hlL, hly⟩ := s16e_cm_exists_commutator_ne_one_zpowers hLt
+  obtain ⟨l, hlL, hly⟩ := s16h_dc_exists_commutator_ne_one_zpowers hLt
   let y : MulAut W := ⁅l, t⁆
   have hy_ne : y ≠ 1 := hly
   have hyL : y ∈ L := by
@@ -456,7 +399,7 @@ theorem s16e_comm_le_commutator {W : Type} [CommGroup W] [Finite W]
         rcases hy_supp_sub hz with hza | hzb
         · exact absurd (hza ▸ hz) ha
         · exact hzb⟩⟩ hy_not_singleton
-    · obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.mpr hy_supp_ne
+    · obtain ⟨x, hx⟩ := Set.ne_empty_iff_nonempty.mp hy_supp_ne
       rcases hy_supp_sub hx with hxa | hxb
       · exact absurd (hxa ▸ hx) ha
       · exact absurd (hxb ▸ hx) hb
@@ -528,7 +471,7 @@ theorem s16e_comm_le_commutator {W : Type} [CommGroup W] [Finite W]
       omega
   have hcard_u : p ^ r ≤ Nat.card ↥(Subgroup.closure (Set.range u)) :=
     s16e_cm_triangular_card (L := L) (s := r) (i := Fin.castSucc) hp hE huL hu_mem hu_tri
-  have hLcard : Nat.card ↥L = p ^ r := s16e_cm_card_of_elem hE
+  have hLcard : Nat.card ↥L = p ^ r := He16.card_isElemAbelianOfRank hE
   have hclosure_le_L : Subgroup.closure (Set.range u) ≤ L :=
     (Subgroup.closure_le L).mpr (by rintro _ ⟨m, rfl⟩; exact huL m)
   have hclosure_le_comm : Subgroup.closure (Set.range u) ≤ ⁅A, A⁆ :=

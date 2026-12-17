@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolK.TwoD
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,7 +21,7 @@ theorem centInM_of_four_le (hT : TightData S) (hQe : QElem S) (hR : RSmall S) (h
   intro x hx hx1 k hk
   obtain ⟨l, hl⟩ := S.exists_hasLen hx
   have hkC : k ∈ CGOf x := by
-    rw [CGOf, ← centralizer_singleton_eq_zpowers]
+    rw [CGOf, ← y10xA_centralizer_singleton_eq]
     exact hk
   by_cases hl2 : l = 2
   · subst hl2

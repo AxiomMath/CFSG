@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1K45XGen
 public import CFSG.GroupTheory.PCore.PrimeSetCore
 public import CFSG.LocalAnalysis.LargeEvenClassification.CoprimeCommutators
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -72,12 +73,6 @@ theorem fixesSylow_of_not_dvd (H : Subgroup G) (σ : MulAut ↥H) {q : ℕ} [Fac
     simpa using this
   simp [hx1]
 
-theorem not_dvd_card_pPrimeCore_three :
-    ¬ 3 ∣ Nat.card ↥(CFSG.pPrimeCore 3 G) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp
-    (CFSG.pPrimeCore_coprime_card (p := 3) (G := G))
-
 omit [Finite G] in
 theorem conjNormal_pow_three (H : Subgroup G) [H.Normal] {d : G} (hd : d ^ 3 = 1) :
     (MulAut.conjNormal d : MulAut ↥H) ^ 3 = 1 := by
@@ -101,10 +96,10 @@ theorem commutator_normalized_prime_eq_bot (h : Base45 p G D) {q : ℕ} (hq : q.
     (hDnorm : D ≤ Subgroup.normalizer (Q' : Set G)) (hQ'coprime : ¬ 3 ∣ Nat.card Q')
     (hD3 : IsPGroup 3 ↥D) : ⁅Q', D⁆ = ⊥ := by
   have hRQ' : (⁅Q', D⁆ : Subgroup G) ≤ Q' :=
-    CFSG.LargeEvenClassification.Helpers.commutator_le_of_normalized Q' D hDnorm
+    commutator_le_of_normalized Q' D hDnorm
   have hRq : IsPGroup q (⁅Q', D⁆ : Subgroup G) := hQ'q.to_le hRQ'
   have hDnormR : D ≤ Subgroup.normalizer ((⁅Q', D⁆ : Subgroup G) : Set G) :=
-    CFSG.LargeEvenClassification.Helpers.normalizes_commutator_pair D Q' D hDnorm
+    normalizes_commutator_pair D Q' D hDnorm
       (Subgroup.le_normalizer (H := D))
   have hRidem : ⁅⁅Q', D⁆, D⁆ = (⁅Q', D⁆ : Subgroup G) :=
     CFSG.LargeEvenClassification.Helpers.coprime_normalized_commutator_idempotent
@@ -121,7 +116,7 @@ theorem fixesSylow_conjNormal_of_dvd_card (h : Base45 p G D) (H : Subgroup G) [H
   have hq3 : q ≠ 3 := fun hq3 => hnotdvd (hq3 ▸ hqdiv)
   have hD3 : IsPGroup 3 ↥D := IsPGroup.of_card (n := 1) (by rw [h.card_three]; norm_num)
   obtain ⟨Q, hQinv⟩ :=
-    CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime
+    exists_invariant
       3 q hD3 hnotdvd ((MulAut.conjNormal (H := H)).comp D.subtype)
   let Q' : Subgroup G := (Q : Subgroup ↥H).map H.subtype
   have hQ'q : IsPGroup q Q' := Q.isPGroup.map H.subtype

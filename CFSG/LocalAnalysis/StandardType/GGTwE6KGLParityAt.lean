@@ -6,26 +6,13 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBStdSub
 import CFSG.LocalAnalysis.StandardType.GGTableB
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase
 import TauCeti.GroupTheory.DerivedCentralQuotient
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.StandardType.SCFourCover
 
 open CFSG CFSG.Assembly CFSG.Blueprint TableB
-
-private theorem largeEvenLabelAll_rawDatum_self (lab : LargeEvenLabel) :
-    LargeEvenLabelAll lab fun R _ I F =>
-      ∀ Φ : LargeEvenRawCont, Φ R I F → LargeEvenRawDatum lab Φ := by
-  intro Q h
-  obtain ⟨t, l, n⟩ := lab
-  cases t
-  all_goals dsimp only [LargeEvenRawDatum] at h ⊢
-  all_goals try split_ifs at h ⊢
-  all_goals first
-    | (obtain ⟨K, i1, i2, hK, b, c, hbc, hq⟩ := h
-       exact ⟨K, i1, i2, hK, b, c, hbc, hq, fun Φ hΦ => ⟨K, i1, i2, hK, b, c, hbc, hΦ⟩⟩)
-    | (obtain ⟨K, i1, i2, hK, hq⟩ := h
-       exact ⟨K, i1, i2, hK, hq, fun Φ hΦ => ⟨K, i1, i2, hK, hΦ⟩⟩)
 
 private theorem canonical_rawDatum_of_two_le {lab : LargeEvenLabel}
     (hlab : LargeEvenInLambda2 lab) (hn : 2 ≤ lab.n) {Φ : LargeEvenRawCont}
@@ -43,11 +30,6 @@ private theorem canonical_rawDatum_of_two_le {lab : LargeEvenLabel}
     exact ⟨K, i1, i2, hK, by rwa [ite_eq_right (by omega)]⟩
   all_goals exact h
 
-private theorem mulAut_mul_conj_mul_inv {R : Type} [Group R] (a : MulAut R) (r : R) :
-    a * MulAut.conj r * a⁻¹ = MulAut.conj (a r) := by
-  ext x
-  simp [MulAut.conj_apply]
-
 
 theorem largeEvenLabelAll_n_dvd_of_isComponentOf_ggFix {lab : LargeEvenLabel}
     (hlab : LargeEvenInLambda2 lab) :
@@ -56,7 +38,7 @@ theorem largeEvenLabelAll_n_dvd_of_isComponentOf_ggFix {lab : LargeEvenLabel}
         ∀ J₁ : Subgroup R, IsComponentOf J₁ (ggFix s) → ∀ lab' : LargeEvenLabel,
           (lab'.tag = .twD → 3 ≤ lab'.rank) →
           LargeEvenMarking ↥J₁ (fun l _ _ _ _ _ => l = lab') → lab.n ∣ lab'.n := by
-  refine (largeEvenLabelAll_rawDatum_self lab).mono
+  refine (largeEvenLabelAll_self lab).mono
     fun R _ I _ hself hR hna hfin p hp hp2 s hsI hsp hs1 J₁ hJ₁ lab' htwD hmark => ?_
   rcases Nat.lt_or_ge lab.n 2 with hn | hn
   · rw [show lab.n = 1 by have := hlab.1; omega]
@@ -83,7 +65,7 @@ theorem largeEvenLabelAll_n_dvd_of_isComponentOf_ggFix {lab : LargeEvenLabel}
   have he : ∀ r : R, ((e r : ↥L) : MulAut R) = MulAut.conj r := fun _ => rfl
   have hfixc : ∀ r : R, MulAut.conj r * s⁻¹ = s⁻¹ * MulAut.conj r ↔ s r = r := by
     intro r
-    rw [← hinj.eq_iff, ← mulAut_mul_conj_mul_inv]
+    rw [← hinj.eq_iff, ← mul_conj_mul_inv]
     constructor
     · intro h
       rw [mul_assoc, h, ← mul_assoc, mul_inv_cancel, one_mul]
@@ -91,7 +73,7 @@ theorem largeEvenLabelAll_n_dvd_of_isComponentOf_ggFix {lab : LargeEvenLabel}
       calc MulAut.conj r * s⁻¹ = s⁻¹ * (s * MulAut.conj r * s⁻¹) := by group
         _ = s⁻¹ * MulAut.conj r := by rw [h]
   have : Group.IsPerfect R := TauCeti.IsSimpleGroup.isPerfect_of_not_isMulCommutative hnc
-  have hZL : Subgroup.center ↥L = ⊥ := CFSG.StandardType.center_eq_bot_of_mulEquiv e.symm hcen
+  have hZL : Subgroup.center ↥L = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e.symm hcen
   let θ : ↥L ⧸ Subgroup.center ↥L ≃* R :=
     (QuotientGroup.quotientMulEquivOfEq hZL).trans (QuotientGroup.quotientBot.trans e.symm)
   have hind : LargeEvenInduces θ (fun l l' : ↥L => (l' : MulAut R) = s⁻¹⁻¹ * l * s⁻¹) s := by
@@ -100,7 +82,7 @@ theorem largeEvenLabelAll_n_dvd_of_isComponentOf_ggFix {lab : LargeEvenLabel}
     obtain ⟨r', rfl⟩ := e.surjective l'
     change s (e.symm (e r)) = e.symm (e r')
     rw [e.symm_apply_apply, e.symm_apply_apply]
-    rw [he, he, inv_inv, mulAut_mul_conj_mul_inv] at h
+    rw [he, he, inv_inv, mul_conj_mul_inv] at h
     exact (hinj h).symm
   have hM : CFSG.LocalAnalysis.GLTheoremA.MarkedInnDiag L s⁻¹ lab :=
     ⟨(Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective).commutator_eq_top, lab,
@@ -110,10 +92,10 @@ theorem largeEvenLabelAll_n_dvd_of_isComponentOf_ggFix {lab : LargeEvenLabel}
     intro x
     constructor
     · rintro ⟨r, rfl⟩
-      exact ⟨s⁻¹ r, (mulAut_mul_conj_mul_inv s⁻¹ r).symm⟩
+      exact ⟨s⁻¹ r, (mul_conj_mul_inv s⁻¹ r).symm⟩
     · rintro ⟨r, hr⟩
       refine ⟨s r, ?_⟩
-      rw [← mulAut_mul_conj_mul_inv, hr]
+      rw [← mul_conj_mul_inv, hr]
       group
   have hyC : s⁻¹ ∉ Subgroup.centralizer (L : Set (MulAut R)) := fun h => hs1 <| by
     ext r

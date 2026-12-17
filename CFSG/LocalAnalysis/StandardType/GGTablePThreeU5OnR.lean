@@ -14,6 +14,10 @@ import CFSG.LocalAnalysis.StandardType.GGL45FixA2Arith
 import CFSG.Assembly.E6FourLabelArith
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 import CFSG.LocalAnalysis.ComponentInitial.FieldUnitaryNorm
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.LinearAlgebra.Eigenspace.Basic
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.Tactic.NormNum.Result
 
 public section
 
@@ -27,16 +31,10 @@ open CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
   CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher CFSG.RankThree.PartOne.KCUnitaryModel
   CFSG.RankThree.PartOne.KFU CFSG.StandardType CFSG.LinearGroups
 
-private theorem isHermIso_iff_stdHerm {K : Type} [Field K] {f n : ℕ} (h : UnitaryFieldData 2 f K)
-    {A : Matrix (Fin n) (Fin n) K} :
-    IsHermIsometry (2 ^ f) A ↔
-      ∀ x y, stdHermForm h n (A *ᵥ x) (A *ᵥ y) = stdHermForm h n x y := by
-  simp only [IsHermIsometry, stdHermForm_apply, h.bar_apply]
-
 private theorem unitary_of_isHerm {K : Type} [Field K] {f n : ℕ} (h : UnitaryFieldData 2 f K)
     {g : GL (Fin n) K} (hg : IsHermIsometry (2 ^ f) (g : Matrix (Fin n) (Fin n) K)) :
     g ∈ primeFormUnitary h (idGram K n) := by
-  have hM := SUTB.map_bar_transpose_mul_of_isometry h ((isHermIso_iff_stdHerm h).mp hg)
+  have hM := SUTB.map_bar_transpose_mul_of_isometry h ((isHermIsometry_iff_stdHermForm h).mp hg)
   rw [mem_primeFormUnitary, idGram]
   simpa using hM
 
@@ -54,92 +52,6 @@ private theorem isometry_normalizes_SU {K : Type} [Field K] {f n : ℕ} (h : Uni
   have hk' : k ∈ unitarySU 2 f K n := hk
   exact conj_mem_unitarySU h hmem hk'
 
-private theorem isConjBy_mul {n q : ℕ} {K : Type} [Field K] {g g' : GL (Fin n) K}
-    {a a' : MulAut (PSUg n K q)}
-    (hnorm : ∀ k ∈ LargeEvenSUGroup (Fin n) K q, g' * k * g'⁻¹ ∈ LargeEvenSUGroup (Fin n) K q)
-    (h1 : IsConjBy g a) (h2 : IsConjBy g' a') : IsConjBy (g * g') (a * a') := by
-  intro x x' hx
-  let x'' : ↥(LargeEvenSUGroup (Fin n) K q) :=
-    ⟨g' * (x : GL (Fin n) K) * g'⁻¹, hnorm x x.2⟩
-  have hx'' : (x'' : GL (Fin n) K) = g' * (x : GL (Fin n) K) * g'⁻¹ := rfl
-  have h2' : a' (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x) =
-      LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x'' := h2 x x'' hx''
-  have h1' : a (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x'') =
-      LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x' :=
-    h1 x'' x' (by
-      show (x' : GL (Fin n) K) = g * (x'' : GL (Fin n) K) * g⁻¹
-      rw [hx, hx'']
-      group)
-  calc (a * a') (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x)
-      = a (a' (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x)) := rfl
-    _ = a (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x'') := by rw [h2']
-    _ = LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x' := h1'
-
-private theorem isConjBy_inv {n q : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
-    {a : MulAut (PSUg n K q)} (h1 : IsConjBy g a) : IsConjBy g⁻¹ a⁻¹ := by
-  intro x x' hx
-  have hrel : (x : GL (Fin n) K) = g * (x' : GL (Fin n) K) * g⁻¹ := by rw [hx]; group
-  have h := h1 x' x hrel
-  calc a⁻¹ (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x)
-      = a⁻¹ (a (LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x')) := by rw [← h]
-    _ = LargeEvenProjMk (LargeEvenSUGroup (Fin n) K q) x' := by
-          rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]
-
-private theorem isConjBy_one {n q : ℕ} {K : Type} [Field K] :
-    IsConjBy (1 : GL (Fin n) K) (1 : MulAut (PSUg n K q)) := by
-  intro x x' hx
-  have hxx : x' = x := Subtype.ext (by simpa using hx)
-  subst hxx
-  rw [MulAut.one_apply]
-
-private theorem isConjBy_eq {n q : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
-    {a a' : MulAut (PSUg n K q)}
-    (hnorm : ∀ k ∈ LargeEvenSUGroup (Fin n) K q, g * k * g⁻¹ ∈ LargeEvenSUGroup (Fin n) K q)
-    (h : IsConjBy g a) (h' : IsConjBy g a') : a = a' := by
-  ext y
-  obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective
-    ((LargeEvenScalars (Fin n) K).subgroupOf (LargeEvenSUGroup (Fin n) K q)) y
-  subst hx
-  let x' : ↥(LargeEvenSUGroup (Fin n) K q) :=
-    ⟨g * (x : GL (Fin n) K) * g⁻¹, hnorm x x.2⟩
-  have hx' : (x' : GL (Fin n) K) = g * (x : GL (Fin n) K) * g⁻¹ := rfl
-  rw [h x x' hx', h' x x' hx']
-
-private theorem isConjBy_mul_central_iff {n q : ℕ} {K : Type} [Field K] {s : GL (Fin n) K}
-    (hs : ∀ x : GL (Fin n) K, s * x = x * s) {A : GL (Fin n) K} {a : MulAut (PSUg n K q)} :
-    IsConjBy (s * A) a ↔ IsConjBy A a := by
-  have hrel_eq : ∀ x : GL (Fin n) K, (s * A) * x * (s * A)⁻¹ = A * x * A⁻¹ := by
-    intro x
-    rw [_root_.mul_inv_rev]
-    calc (s * A) * x * (A⁻¹ * s⁻¹) = s * (A * x * A⁻¹) * s⁻¹ := by group
-      _ = A * x * A⁻¹ := by rw [hs]; group
-  constructor
-  · intro h x x' hx
-    exact h x x' (by
-      show (x' : GL (Fin n) K) = (s * A) * (x : GL (Fin n) K) * (s * A)⁻¹
-      rw [hx, hrel_eq x])
-  · intro h x x' hx
-    exact h x x' (by
-      show (x' : GL (Fin n) K) = A * (x : GL (Fin n) K) * A⁻¹
-      rw [hx, ← hrel_eq x])
-
-private theorem isConjBy_scalar_one {n q : ℕ} {K : Type} [Field K] (c : Kˣ) :
-    IsConjBy (GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K)
-      (1 : MulAut (PSUg n K q)) := by
-  simpa using (isConjBy_mul_central_iff (s := GeneralLinearGroup.scalar (Fin n) c)
-    (fun x => (commute_scalar c x).eq.symm) (A := (1 : GL (Fin n) K))
-    (a := (1 : MulAut (PSUg n K q)))).mpr isConjBy_one
-
-private theorem isConjBy_pow {n q : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
-    {a : MulAut (PSUg n K q)}
-    (hnorm : ∀ k ∈ LargeEvenSUGroup (Fin n) K q, g * k * g⁻¹ ∈ LargeEvenSUGroup (Fin n) K q)
-    (h : IsConjBy g a) (m : ℕ) : IsConjBy (g ^ m) (a ^ m) := by
-  induction m with
-  | zero => simpa using (isConjBy_one (n := n) (q := q) (K := K))
-  | succ m ih =>
-      rw [pow_succ, pow_succ]
-      exact isConjBy_mul hnorm ih h
-
 private theorem isConjBy_zpow {n q : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
     {a : MulAut (PSUg n K q)}
     (hnorm : ∀ k ∈ LargeEvenSUGroup (Fin n) K q, g * k * g⁻¹ ∈ LargeEvenSUGroup (Fin n) K q)
@@ -153,110 +65,7 @@ private theorem isConjBy_zpow {n q : ℕ} {K : Type} [Field K] {g : GL (Fin n) K
     have h2 : a ^ (-(m : ℤ)) = (a ^ m)⁻¹ := by
       rw [_root_.zpow_neg, zpow_natCast]
     rw [h1, h2]
-    exact isConjBy_inv (isConjBy_pow hnorm h m)
-
-private lemma mod_three_eq_two_of_dvd_add_one {q : ℕ} (h : 3 ∣ q + 1) : q % 3 = 2 := by
-  obtain ⟨k, hk⟩ := h
-  omega
-
-private lemma pow_two_pow_eq_sq_of_cube {K : Type} [Field K] {μ : K} (hμ : μ ^ 3 = 1) {f : ℕ}
-    (hf : 2 ^ f % 3 = 2) : μ ^ (2 ^ f) = μ ^ 2 := by
-  obtain ⟨m, hm⟩ : ∃ m, 2 ^ f = 3 * m + 2 := ⟨2 ^ f / 3, by omega⟩
-  rw [hm, pow_add, pow_mul, hμ, one_pow, one_mul]
-
-private lemma eigenspace_orthogonal_of_unitary {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ}
-    (hKf : Nat.card K = (2 ^ f) ^ 2)
-    {D : Module.End K (Fin n → K)}
-    (hD : ∀ u v : Fin n → K,
-      (CFSG.LieType.BorelTits.unitaryForm 2 f hKf n).β (D u) (D v) =
-      (CFSG.LieType.BorelTits.unitaryForm 2 f hKf n).β u v)
-    {μ ν : K} (hμ3 : μ ^ 3 = 1) (_hν3 : ν ^ 3 = 1) (hμν : μ ≠ ν) (hq3 : 3 ∣ 2 ^ f + 1)
-    {u v : Fin n → K} (hu : u ∈ D.eigenspace μ) (hv : v ∈ D.eigenspace ν) :
-    (CFSG.LieType.BorelTits.unitaryForm 2 f hKf n).β u v = 0 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set F := CFSG.LieType.BorelTits.unitaryForm 2 f hKf n with hF
-  rw [Module.End.mem_eigenspace_iff] at hu hv
-  have h1 : F.β (D u) (D v) = F.β u v := hD u v
-  rw [hu, hv, F.smul_left, F.smul_right] at h1
-  have hσ : F.σ μ = μ ^ (2 ^ f) := by
-    rw [hF]
-    exact CFSG.LieType.BorelTits.unitaryInvolution_apply K 2 f μ
-  rw [hσ] at h1
-  have hpow : μ ^ (2 ^ f) = μ ^ 2 :=
-    pow_two_pow_eq_sq_of_cube hμ3 (mod_three_eq_two_of_dvd_add_one hq3)
-  rw [hpow] at h1
-  have hcoef : μ ^ 2 * ν ≠ 1 := by
-    intro hc
-    apply hμν
-    have hμμ : μ * μ ^ 2 = μ ^ 3 := by
-      rw [← pow_succ']
-    have h2 : μ * (μ ^ 2 * ν) = μ := by rw [hc, mul_one]
-    rw [← mul_assoc, hμμ, hμ3, one_mul] at h2
-    exact h2.symm
-  have h2 : μ ^ 2 * ν * F.β u v = F.β u v := by
-    rw [mul_assoc]; exact h1
-  have : (μ ^ 2 * ν - 1) * F.β u v = 0 := by
-    rw [sub_mul, one_mul, h2, sub_self]
-  exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hcoef)
-
-private lemma eigenspace_disjoint_of_ne {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] (D : Module.End K V) {μ ν : K} (h : μ ≠ ν) :
-    Disjoint (D.eigenspace μ) (D.eigenspace ν) := by
-  refine disjoint_iff_inf_le.mpr ?_
-  intro x hx
-  rw [Submodule.mem_bot]
-  rw [Submodule.mem_inf] at hx
-  obtain ⟨hμ, hν⟩ := hx
-  rw [Module.End.mem_eigenspace_iff] at hμ hν
-  have : (μ - ν) • x = 0 := by rw [sub_smul, ← hμ, ← hν, sub_self]
-  rcases smul_eq_zero.mp this with h0 | h0
-  · exact absurd (sub_eq_zero.mp h0) h
-  · exact h0
-
-private lemma finrank_sup_of_disjoint {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {W1 W2 : Submodule K V}
-    (h : Disjoint W1 W2) :
-    Module.finrank K ↥(W1 ⊔ W2) = Module.finrank K ↥W1 + Module.finrank K ↥W2 := by
-  have h1 := Submodule.finrank_sup_add_finrank_inf_eq W1 W2
-  have h2 : W1 ⊓ W2 = ⊥ := le_bot_iff.mp h.le_bot
-  rw [h2, finrank_bot] at h1
-  omega
-
-private lemma eigenspace_sup_disjoint_of_ne {K : Type} [Field K] {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] (D : Module.End K V)
-    {μ ν κ : K} (hμν : μ ≠ ν) (hμκ : μ ≠ κ) (hνκ : ν ≠ κ) :
-    Disjoint (D.eigenspace μ ⊔ D.eigenspace ν) (D.eigenspace κ) := by
-  rw [disjoint_iff_inf_le]
-  intro v hv
-  rw [Submodule.mem_bot]
-  rw [Submodule.mem_inf] at hv
-  obtain ⟨hv1, hvκ⟩ := hv
-  obtain ⟨x, hx, y, hy, rfl⟩ := Submodule.mem_sup.mp hv1
-  rw [Module.End.mem_eigenspace_iff] at hvκ hx hy
-  have hrel : (μ - κ) • x = (κ - ν) • y := by
-    have h := hvκ
-    rw [map_add, hx, hy, smul_add] at h
-    rw [sub_smul, sub_smul, sub_eq_sub_iff_add_eq_add]
-    rw [add_comm (κ • y) (κ • x)]
-    exact h
-  have hxμ : (μ - κ) • x ∈ D.eigenspace μ :=
-    Module.End.mem_eigenspace_iff.mpr (by
-      rw [map_smul, hx, smul_smul, smul_smul, mul_comm])
-  have hyν : (κ - ν) • y ∈ D.eigenspace ν :=
-    Module.End.mem_eigenspace_iff.mpr (by
-      rw [map_smul, hy, smul_smul, smul_smul, mul_comm])
-  have hx0 : x = 0 := by
-    have hbot : D.eigenspace μ ⊓ D.eigenspace ν = ⊥ :=
-      le_bot_iff.mp (eigenspace_disjoint_of_ne D hμν).le_bot
-    have hmem : (μ - κ) • x ∈ D.eigenspace μ ⊓ D.eigenspace ν :=
-      ⟨hxμ, hrel.symm ▸ hyν⟩
-    rw [hbot, Submodule.mem_bot] at hmem
-    rcases smul_eq_zero.mp hmem with h | h
-    · exact absurd (sub_eq_zero.mp h) hμκ
-    · exact h
-  have hy0 : y = 0 := by
-    have : (κ - ν) • y = 0 := by rw [← hrel, hx0, smul_zero]
-    rcases smul_eq_zero.mp this with h | h
-    · exact absurd (sub_eq_zero.mp h) hνκ.symm
-    · exact h
-  rw [hx0, hy0, zero_add]
+    exact uniCubeRank_isConjBy_inv (isConjBy_pow hnorm h m)
 
 end Uni5OnRAux
 
@@ -386,8 +195,8 @@ theorem uni5_kg7_on_R_holds :
             ((GeneralLinearGroup.scalar (Fin 5) (c : Kˣ) : GL (Fin 5) K)⁻¹)⁻¹ ∈
               LargeEvenSUGroup (Fin 5) K (2 ^ f) :=
         fun k hk => conj_mem_unitarySU h ((primeFormUnitary h (idGram K 5)).inv_mem hscU) hk
-      have hh := isConjBy_mul (n := 5) (q := 2 ^ f) (K := K) hnorm_sc hgconj
-        (isConjBy_inv (isConjBy_scalar_one (n := 5) (q := 2 ^ f) (K := K) (c : Kˣ)))
+      have hh := uniCubeRank_isConjBy_mul (n := 5) (q := 2 ^ f) (K := K) hnorm_sc hgconj
+        (uniCubeRank_isConjBy_inv (isConjBy_scalar_one (n := 5) (q := 2 ^ f) (K := K) (c : Kˣ)))
       simpa [g'] using hh
     have hψ' : IsConjBy g' ((ψ ⟨g', hg'A⟩ : Ā) : MulAut (PSUg 5 K (2 ^ f))) := by
       simpa using hψ ⟨g', hg'A⟩
@@ -403,7 +212,7 @@ theorem uni5_kg7_on_R_holds :
       isometry_normalizes_SU h (hL.iso (y : GL (Fin 5) K)⁻¹ (Ahat.inv_mem (hAleAhat y.2)))
     have h1 : IsConjBy ((x : GL (Fin 5) K) * (y : GL (Fin 5) K)⁻¹)
         ((ψ x) * (ψ y)⁻¹ : MulAut (PSUg 5 K (2 ^ f))) :=
-      isConjBy_mul hnorm_yinv (hψ x) (isConjBy_inv (hψ y))
+      uniCubeRank_isConjBy_mul hnorm_yinv (hψ x) (uniCubeRank_isConjBy_inv (hψ y))
     have h3 : IsConjBy ((x : GL (Fin 5) K) * (y : GL (Fin 5) K)⁻¹)
         (1 : MulAut (PSUg 5 K (2 ^ f))) := by
       have hxy' : ((ψ x : Ā) : MulAut (PSUg 5 K (2 ^ f))) =
@@ -424,11 +233,11 @@ theorem uni5_kg7_on_R_holds :
       apply Subtype.ext
       have hxy : IsConjBy ((x : GL (Fin 5) K) * (y : GL (Fin 5) K))
           ((ψ x) * (ψ y) : MulAut (PSUg 5 K (2 ^ f))) :=
-        isConjBy_mul (isometry_normalizes_SU h (hL.iso (y : GL (Fin 5) K) (hAleAhat y.2)))
+        uniCubeRank_isConjBy_mul (isometry_normalizes_SU h (hL.iso (y : GL (Fin 5) K) (hAleAhat y.2)))
           (hψ x) (hψ y)
       have hyx : IsConjBy ((y : GL (Fin 5) K) * (x : GL (Fin 5) K))
           ((ψ y) * (ψ x) : MulAut (PSUg 5 K (2 ^ f))) :=
-        isConjBy_mul (isometry_normalizes_SU h (hL.iso (x : GL (Fin 5) K) (hAleAhat x.2)))
+        uniCubeRank_isConjBy_mul (isometry_normalizes_SU h (hL.iso (x : GL (Fin 5) K) (hAleAhat x.2)))
           (hψ y) (hψ x)
       have hcommψ : (ψ x) * (ψ y) = (ψ y) * (ψ x) := hRD.elem.1.is_comm.comm (ψ x) (ψ y)
       have hC : IsConjBy (((x : GL (Fin 5) K) * (y : GL (Fin 5) K)) *
@@ -439,7 +248,7 @@ theorem uni5_kg7_on_R_holds :
                 LargeEvenSUGroup (Fin 5) K (2 ^ f) :=
           isometry_normalizes_SU h (hL.iso _ (Ahat.inv_mem
             (Ahat.mul_mem (hAleAhat y.2) (hAleAhat x.2))))
-        have hh := isConjBy_mul hnorm hxy (isConjBy_inv hyx)
+        have hh := uniCubeRank_isConjBy_mul hnorm hxy (uniCubeRank_isConjBy_inv hyx)
         have hcommψ' : ((ψ x : Ā) : MulAut (PSUg 5 K (2 ^ f))) * ((ψ y : Ā) : MulAut (PSUg 5 K (2 ^ f))) =
             ((ψ y : Ā) : MulAut (PSUg 5 K (2 ^ f))) * ((ψ x : Ā) : MulAut (PSUg 5 K (2 ^ f))) := by
           simpa using congrArg (fun z : Ā => (z : MulAut (PSUg 5 K (2 ^ f)))) hcommψ
@@ -579,7 +388,7 @@ theorem uni5_kg7_on_R_holds :
         ∀ (μ : K) v, v ∈ D.eigenspace μ → (b : Matrix (Fin 5) (Fin 5) K) *ᵥ v ∈ D.eigenspace μ := by
       intro b hb hbd μ v hv
       have hvd : (d : Matrix (Fin 5) (Fin 5) K) *ᵥ v = μ • v := by
-        simpa [D, Matrix.toLin'_apply] using (Module.End.mem_eigenspace_iff.mp hv)
+        simpa [D, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using (Module.End.mem_eigenspace_iff.mp hv)
       have hbdM : (d : Matrix (Fin 5) (Fin 5) K) * (b : Matrix (Fin 5) (Fin 5) K) =
           (b : Matrix (Fin 5) (Fin 5) K) * (d : Matrix (Fin 5) (Fin 5) K) := by
         simpa using congrArg (fun z : GL (Fin 5) K => (z : Matrix (Fin 5) (Fin 5) K)) hbd.symm
@@ -587,7 +396,7 @@ theorem uni5_kg7_on_R_holds :
       have hgoal : (d : Matrix (Fin 5) (Fin 5) K) *ᵥ ((b : Matrix (Fin 5) (Fin 5) K) *ᵥ v) =
           μ • ((b : Matrix (Fin 5) (Fin 5) K) *ᵥ v) := by
         rw [Matrix.mulVec_mulVec, hbdM, ← Matrix.mulVec_mulVec, hvd, Matrix.mulVec_smul]
-      simpa [D, Matrix.toLin'_apply] using hgoal
+      simpa [D, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hgoal
     have hapres_inv : ∀ (μ : K) v, v ∈ D.eigenspace μ →
         (((a : GL (Fin 5) K)⁻¹ : GL (Fin 5) K) : Matrix (Fin 5) (Fin 5) K) *ᵥ v ∈ D.eigenspace μ := by
       have hcomm_inv : (a : GL (Fin 5) K)⁻¹ * d = d * (a : GL (Fin 5) K)⁻¹ := by
@@ -707,7 +516,7 @@ theorem uni5_kg7_on_R_holds :
       hψ ⟨a, ha⟩
     have h1 : IsConjBy ((a : GL (Fin 5) K) * (d ^ k)⁻¹)
         (1 : MulAut (PSUg 5 K (2 ^ f))) := by
-      have hh := isConjBy_mul hnorm_dk_inv hconj_a (isConjBy_inv hdk)
+      have hh := uniCubeRank_isConjBy_mul hnorm_dk_inv hconj_a (uniCubeRank_isConjBy_inv hdk)
       rwa [hk, mul_inv_cancel] at hh
     have hmemAhat : (a : GL (Fin 5) K) * (d ^ k)⁻¹ ∈ Ahat :=
       Ahat.mul_mem (hAleAhat ha) (Ahat.inv_mem (Ahat.zpow_mem (hAleAhat hdA) k))

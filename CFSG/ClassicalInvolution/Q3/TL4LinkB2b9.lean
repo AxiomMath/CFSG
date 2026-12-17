@@ -5,6 +5,9 @@ public import CFSG.ClassicalInvolution.Q3.TL4OddBadW
 public import CFSG.ClassicalInvolution.Q3.TL4ConnBend
 public import CFSG.ClassicalInvolution.Q3.Q3AMDB04
 public import CFSG.Holt.PointHullTwoGroupBasic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -72,19 +75,11 @@ theorem isBenderGroup_or_fourGenerated {L : Type} [Group L] [Finite L]
       rw [Finset.coe_map]
       exact e.symm
 
-private theorem bender_of_fusionIsBenderGroup {X : Type} [Group X]
-    (h : fusionIsBenderGroup X) : CFSG.BenderSuzuki.IsBenderGroup X := by
-  rcases h with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
-  · exact .isPSL2 f hf e
-  · exact .isPSU3 f hf
-      (e.trans (MulEquiv.subgroupCongr (CFSG.Models.benderPSU3Model_eq_psu3 f).symm))
-  · exact .isSuzuki a ha (e.trans (MulEquiv.subgroupCongr (CFSG.GH74.Bender.szModel_eq_sz a).symm))
-
 private theorem genFittingFStar_le_of_normal_of_ne_bot {Y : Type} [Group Y]
     (hs : IsSimpleGroup ↥(genFittingFStar Y))
     (hC : Subgroup.centralizer ((genFittingFStar Y : Subgroup Y) : Set Y) = ⊥) {N : Subgroup Y}
     (hN : N.Normal) (hN1 : N ≠ ⊥) : genFittingFStar Y ≤ N := by
-  have hFn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hFn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hNF : (N.subgroupOf (genFittingFStar Y)).Normal := Subgroup.normal_subgroupOf
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf (genFittingFStar Y)) with h | h
   · exfalso
@@ -118,7 +113,7 @@ theorem eq_bot_of_stronglyClosed_of_large (hgold : CFSG.Goldschmidt.TopStatement
   by_contra hA1
   obtain ⟨hFs, hFnab, hFc⟩ := TL4.TightLargeHypR.isSimpleGroup_genFittingFStar hL
   set F : Subgroup Y := genFittingFStar Y with hFdef
-  have hFn : F.Normal := genFittingFStar_normal Y
+  have hFn : F.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   set M : Subgroup Y := Subgroup.normalClosure (A : Set Y) with hMdef
   have hMn : M.Normal := Subgroup.normalClosure_normal
   have hAM : A ≤ M := Subgroup.le_normalClosure
@@ -142,10 +137,10 @@ theorem eq_bot_of_stronglyClosed_of_large (hgold : CFSG.Goldschmidt.TopStatement
     rw [map_mul, map_mul, h']
   have hcK : IsComponentOf K ⊤ :=
     ⟨le_top, CFSG.Open.IsSubnormal.step le_top inferInstance (CFSG.Open.IsSubnormal.refl ⊤),
-      CFSG.Holt.PointHull.isQuasisimple_of_isSimpleGroup hKnab⟩
-  have hZ : Subgroup.center ↥K = ⊥ := CFSG.Holt.PointHull.center_eq_bot_of_isSimpleGroup hKnab
+      HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hKnab⟩
+  have hZ : Subgroup.center ↥K = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hKnab
   have htype : goldschmidtSimpleType ↥F :=
-    CFSG.ComponentClassification.AschbacherTheorem3.goldschmidtSimpleType_of_mulEquiv
+    ComponentClassification.AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv
       (e.symm.trans ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm)
       (hcomp K hcK)
   rcases isBenderGroup_or_fourGenerated htype with hB | h4

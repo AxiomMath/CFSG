@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.F134LieOddModel
 public import CFSG.Quasithin.Vol2.F134LieOddMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 section
 
@@ -35,7 +36,7 @@ include h
 theorem cube_eq_one_of_scalar {x : H} {c : Kˣ}
     (hc : (x : GL (Fin 3) K) = Matrix.GeneralLinearGroup.scalar (Fin 3) c) : c ^ 3 = 1 := by
   have := h.mono.det_eq_one x x.2
-  rw [hc, det_scalar] at this
+  rw [hc, det_scalar_val] at this
   exact Units.ext (by rw [Units.val_pow_eq_pow_val, this, Units.val_one])
 
 theorem pow_three_of_mem_scal {x : H} (hx : x ∈ scal H) : x ^ 3 = 1 := by
@@ -180,9 +181,6 @@ open Matrix CFSG.SectionRank.OddCover CFSG.Assembly.LowTwoRank CFSG.Quasithin.F1
 
 variable {K : Type} [Field K] {H : Subgroup (GL (Fin 3) K)} {M : Subgroup Kˣ} {p : ℕ}
 
-theorem diagHom_pow' (d : Fin 3 → Kˣ) (n : ℕ) : diagHom 3 d ^ n = diagHom 3 (d ^ n) :=
-  (map_pow _ _ _).symm
-
 theorem pow_eq_pow_iff {ζ : Kˣ} (hζ : orderOf ζ = p) {m n : ℕ} :
     ζ ^ m = ζ ^ n ↔ (m : ZMod p) = n := by
   rw [pow_eq_pow_iff_modEq, hζ, ZMod.natCast_eq_natCast_iff]
@@ -200,7 +198,7 @@ variable {ζ : Kˣ}
 
 theorem dd_pow (n a b : ℕ) : dd ζ a b ^ n = dd ζ (n * a) (n * b) := by
   unfold dd
-  rw [diagHom_pow']
+  rw [F134.LieOdd.diagHom_pow]
   congr 1
   funext i
   fin_cases i
@@ -249,7 +247,7 @@ theorem exists_dd_of_mem_omegaP [hp : Fact p.Prime] (hζ : orderOf ζ = p) {y : 
   have : NeZero p := ⟨hp.out.ne_zero⟩
   obtain ⟨hyT, hyp⟩ := hy
   obtain ⟨d, -, hd, rfl⟩ := (mem_torus3 M).1 hyT
-  rw [diagHom_pow'] at hyp
+  rw [F134.LieOdd.diagHom_pow] at hyp
   have hdp : d ^ p = 1 := diagHom_injective 3 (hyp.trans (map_one _).symm)
   have hroot : ∀ i, ∃ k < p, ζ ^ k = d i := fun i => by
     apply hprim.eq_pow_of_mem_rootsOfUnity

@@ -49,7 +49,7 @@ theorem externalTransfer_holds
       group
     have hLeq : L.normalizerMonoidHom ⟨b, hN b.2⟩ ⟨j, hjL⟩ = ⟨j, hjL⟩ := by
       apply Subtype.ext
-      rw [normalizerMonoidHom_coe]
+      rw [nmh_coe]
       exact hbj
     change ggBeta L θ hN b r = r
     rw [ggBeta_eq]

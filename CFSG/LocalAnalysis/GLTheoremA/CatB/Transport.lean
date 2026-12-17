@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,18 +13,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
 section Core
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_primeCoreOf_iff {p : ℕ} {L : Subgroup G} (x : ↥L) :
-    (x : G) ∈ GLAPPrimeCoreOf p L ↔ x ∈ GLAPPrimeCore p ↥L :=
-  ⟨fun ⟨c', hc', hv⟩ => by
-    have : c' = x := Subtype.ext hv
-    rwa [this] at hc', fun h => ⟨x, h, rfl⟩⟩
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_primeCoreOf (p : ℕ) (L : Subgroup G) :
-    Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (GLAPPrimeCoreOf p L : Set G) :=
-  normalizer_le_normalizer_glaPPrimeCoreOf p L
 
 @[expose] def conjL (L : Subgroup G) (b : G) (hb : b ∈ Subgroup.normalizer (L : Set G)) :
     MulAut ↥L where
@@ -43,22 +32,22 @@ theorem conjL_apply (L : Subgroup G) (b : G) (hb : b ∈ Subgroup.normalizer (L 
 omit [Finite G] in
 theorem conjL_core (L : Subgroup G) (b : G) (hb : b ∈ Subgroup.normalizer (L : Set G)) :
     (GLAPPrimeCore 3 ↥L).map (conjL L b hb).toMonoidHom = GLAPPrimeCore 3 ↥L := by
-  have hN := Subgroup.mem_normalizer_iff.1 (normalizer_le_normalizer_primeCoreOf 3 L hb)
+  have hN := Subgroup.mem_normalizer_iff.1 (normalizer_le_normalizer_glaPPrimeCoreOf 3 L hb)
   have hN' := Subgroup.mem_normalizer_iff.1
-    (normalizer_le_normalizer_primeCoreOf 3 L ((Subgroup.normalizer (L : Set G)).inv_mem hb))
+    (normalizer_le_normalizer_glaPPrimeCoreOf 3 L ((Subgroup.normalizer (L : Set G)).inv_mem hb))
   ext y
   constructor
   · rintro ⟨x, hx, rfl⟩
-    have h1 : (x : G) ∈ GLAPPrimeCoreOf 3 L := (mem_primeCoreOf_iff x).2 hx
+    have h1 : (x : G) ∈ GLAPPrimeCoreOf 3 L := (HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff x).2 hx
     have h2 := (hN' x).1 h1
-    rw [← mem_primeCoreOf_iff]
+    rw [← HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff]
     simpa [conjL_apply] using h2
   · intro hy
     refine ⟨(conjL L b hb).symm y, ?_, MulEquiv.apply_symm_apply _ _⟩
-    have h1 : (y : G) ∈ GLAPPrimeCoreOf 3 L := (mem_primeCoreOf_iff y).2 hy
+    have h1 : (y : G) ∈ GLAPPrimeCoreOf 3 L := (HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff y).2 hy
     have h2 := (hN y).1 h1
     show (conjL L b hb).symm y ∈ GLAPPrimeCore 3 ↥L
-    rw [← mem_primeCoreOf_iff]
+    rw [← HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff]
     exact h2
 
 @[expose] noncomputable def barAut (L : Subgroup G) (b : G)
@@ -104,7 +93,7 @@ theorem inducesInnerMod_of_inner {L : Subgroup G} {b : G}
     rw [← h1]
     rfl
   have h3 := (QuotientGroup.eq (s := GLAPPrimeCore 3 ↥L)).1 h2.symm
-  rw [← mem_primeCoreOf_iff] at h3
+  rw [← HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff] at h3
   simpa [conjL_apply, mul_assoc] using h3
 
 theorem forall_cube_inner_of_card_outer {M : Type*} [Group M]
@@ -148,43 +137,6 @@ theorem piOf_surjective (L : Subgroup G) {M : Type*} [Group M] (e : PQuot 3 L �
     Function.Surjective (piOf L e) :=
   e.surjective.comp (QuotientGroup.mk'_surjective _)
 
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {p : ℕ} {E L : Subgroup G} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.subgroupOf L) := by
-  have := hE.1
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · apply Subtype.ext
-    apply Subtype.ext
-    have h := mul_comm' (⟨(a : G), a.2⟩ : E) ⟨(b : G), b.2⟩
-    exact congrArg (fun z : ↥E => (z : G)) h
-  · apply Subtype.ext
-    have := hE.2 (x : G) hx
-    simpa using this
-
-omit [Finite G] in
-theorem map_le_normalizer_map {K : Subgroup G} {M : Type*} [Group M] (π : ↥K →* M)
-    {A B : Subgroup G} (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
-    (A.subgroupOf K).map π ≤ Subgroup.normalizer (((B.subgroupOf K).map π : Subgroup M) : Set M) := by
-  have hn : ∀ x ∈ A.subgroupOf K, ∀ y : ↥K, y ∈ B.subgroupOf K ↔ x * y * x⁻¹ ∈ B.subgroupOf K := by
-    intro x hx y
-    have hxE : (x : G) ∈ A := hx
-    exact (Subgroup.mem_normalizer_iff.1 (hAB hxE)) (y : G)
-  intro g hg
-  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨x * t * x⁻¹, (hn x hx t).1 ht, by simp⟩
-  · rintro ⟨t, ht, hty⟩
-    refine ⟨x⁻¹ * t * x, ?_, ?_⟩
-    · have := (hn x⁻¹ ((A.subgroupOf K).inv_mem hx) t).1 ht
-      simpa using this
-    · have : π x * y * (π x)⁻¹ = π t := hty.symm
-      calc π (x⁻¹ * t * x) = (π x)⁻¹ * π t * π x := by simp
-        _ = (π x)⁻¹ * (π x * y * (π x)⁻¹) * π x := by rw [this]
-        _ = y := by group
-
 theorem rankFine_transport {L : Subgroup G} {M : Type*} [Group M] (e : PQuot 3 L ≃* M) {B : ℕ}
     (h : ∀ E T : Subgroup M, IsElemAbelian 3 E → IsPGroup 2 T → T ≠ ⊥ →
       E ≤ Subgroup.normalizer (T : Set M) → Nat.card E ≤ B) :
@@ -195,7 +147,7 @@ theorem rankFine_transport {L : Subgroup G} {M : Type*} [Group M] (e : PQuot 3 L
   have hker := piOf_ker L e
   let E' : Subgroup ↥L := E.subgroupOf L
   let T' : Subgroup ↥L := T.subgroupOf L
-  have hE' : IsElemAbelian 3 E' := isElemAbelian_subgroupOf hE
+  have hE' : IsElemAbelian 3 E' := RankThreeTheoremC.thg_isElemAbelian_subgroupOf hE
   have hT' : IsPGroup 2 T' := hT.of_equiv (Subgroup.subgroupOfEquivOfLe hTL).symm
   have hinj : Function.Injective (π.comp E'.subtype) := by
     rw [injective_iff_map_eq_one]
@@ -219,8 +171,8 @@ theorem rankFine_transport {L : Subgroup G} {M : Type*} [Group M] (e : PQuot 3 L
     rw [hbot, Subgroup.mem_bot] at this
     have hk : (⟨t, htL⟩ : ↥L) ∈ π.ker := this
     rw [hker] at hk
-    exact (mem_primeCoreOf_iff ⟨t, htL⟩).2 hk
-  · exact map_le_normalizer_map π hET
+    exact (HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff ⟨t, htL⟩).2 hk
+  · exact map_subgroupOf_le_normalizer π hET
 
 end Core
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Milestones.ASVolI.C61.PBasic245Lin2Final
 public import CFSG.Milestones.ASVolI.C61.PBasic245Tail
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -42,7 +43,7 @@ theorem c61_single
   · intro x hxN hxS
     rw [hNT] at hxN
     obtain ⟨-, c8, -⟩ := hx x hxN hxS
-    exact ⟨c6.symm, baum_eq_sup_conj (normalizer_of_relIndex_two hSM h2 hxN) c4 c8⟩
+    exact ⟨c6.symm, baum_eq_sup_conj (le_normalizer_of_relIndex_two hSM h2 hxN) c4 c8⟩
   · intro _ _
     refine ⟨fun x hxN hxS => ?_, hT3⟩
     rw [hNT] at hxN

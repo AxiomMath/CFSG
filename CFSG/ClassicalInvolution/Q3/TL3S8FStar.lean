@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.TL3S8Four
 public import CFSG.ClassicalInvolution.Q3.TL3S8Mu
 public import CFSG.ClassicalInvolution.Q3.TL3S8Setup
 public import CFSG.ClassicalInvolution.Q3.TL3S8Zstar
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -37,7 +38,7 @@ theorem genFittingFStar_le_of_normal_of_quasisimple [Finite G] {t : G}
     (htN : t ∈ N) : genFittingFStar G ≤ N := by
   classical
   set F : Subgroup G := genFittingFStar G with hFdef
-  have hFn : F.Normal := genFittingFStar_normal G
+  have hFn : F.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal G
   set Z : Subgroup ↥F := Subgroup.center ↥F with hZdef
   have hMn : ((N ⊓ F).subgroupOf F).Normal := by
     refine ⟨fun n hn g => ?_⟩

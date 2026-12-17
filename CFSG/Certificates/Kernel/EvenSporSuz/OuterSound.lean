@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.EvenSporSuz.Sound
 public import Certificates.Data.Kernel.EvenSporSuz.Outer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.OuterCheck
+import CFSG.Init.Data.String.Bootstrap
 
 public section
 

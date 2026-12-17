@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LieType.Chevalley.ParabolicRadicalSelfCentralizing
 public import CFSG.LieType.Chevalley.ParabolicRadicalNormalizer
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
+import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinTools
 
 public section
 
@@ -13,16 +14,6 @@ namespace CFSG.Quasithin.LieOver
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Blueprint.Chevalley
 open CFSG.LieType.Chevalley CFSG.QuasithinUnique.Setup.X6 CFSG.QuasithinUnique.B113Lie
-
-theorem lb_charTwo {G : Type*} [Group G] {P Q : Subgroup G} (hQP : Q ≤ P)
-    (hPN : P ≤ Subgroup.normalizer (Q : Set G)) (hQ2 : IsPGroup 2 Q)
-    (hsc : P ⊓ Subgroup.centralizer (Q : Set G) ≤ Q) : CharTwo P := by
-  have hQle : Q ≤ pCoreOf 2 P :=
-    CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQP hPN hQ2
-  intro x hx
-  have hxC : x ∈ Subgroup.centralizer (Q : Set G) :=
-    Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hQle) hx.2
-  exact hQle (hsc ⟨hx.1, hxC⟩)
 
 section Chevalley
 
@@ -51,15 +42,11 @@ theorem lb_subgroupOf_ne_top (i : Fin τ.rank) :
     exact Subgroup.mem_top _
   exact Subgroup.mem_subgroupOf.1 hx
 
-theorem lb_U_le_C : posUnipotent τ K ≤ adjointGroup τ K :=
-  (posUnipotent_le_parabolicSubgroup (τ := τ) (K := K) Set.univ).trans
-    (parabolicSubgroup_le_adjointGroup τ K Set.univ)
-
 theorem lb_Q_le_U (J : Set (Fin τ.rank)) : parabolicRadical τ K J ≤ posUnipotent τ K :=
   parabolicRadical_le_posUnipotent (τ := τ) (K := K) J
 
 theorem lb_Q_le_C (J : Set (Fin τ.rank)) : parabolicRadical τ K J ≤ adjointGroup τ K :=
-  (lb_Q_le_U τ K J).trans (lb_U_le_C τ K)
+  (lb_Q_le_U τ K J).trans (GH74.GLS.IVK.Proofs2.Ivk47.posUnipotent_le_adjointGroup' τ K)
 
 theorem lb_Q_le_P (J : Set (Fin τ.rank)) : parabolicRadical τ K J ≤ parabolicSubgroup τ K J :=
   (lb_Q_le_U τ K J).trans (posUnipotent_le_parabolicSubgroup (τ := τ) (K := K) J)
@@ -86,7 +73,7 @@ theorem lb_cover : ∀ A : Subgroup ↥(adjointGroup τ K),
     rintro _ ⟨x, -, rfl⟩
     exact x.2
   have hUAM : posUnipotent τ K ≤ A.map (adjointGroup τ K).subtype := by
-    rw [← Subgroup.map_subgroupOf_eq_of_le (lb_U_le_C τ K)]
+    rw [← Subgroup.map_subgroupOf_eq_of_le (GH74.GLS.IVK.Proofs2.Ivk47.posUnipotent_le_adjointGroup' τ K)]
     exact Subgroup.map_mono hUA
   have hAM_ne : A.map (adjointGroup τ K).subtype ≠ adjointGroup τ K := by
     intro h
@@ -116,7 +103,7 @@ theorem lb_charTwo_coatom [Finite K] [CharP K 2] (i : Fin τ.rank) :
   have hQP : (parabolicRadical τ K {j | j ≠ i}).subgroupOf (adjointGroup τ K) ≤
       (parabolicSubgroup τ K {j | j ≠ i}).subgroupOf (adjointGroup τ K) :=
     Subgroup.subgroupOf_mono _ (lb_Q_le_P τ K _)
-  refine lb_charTwo hQP ?_ hQ2 ?_
+  refine Unc25G2.charTwo_of_normal_pGroup hQP ?_ hQ2 ?_
   · exact le_of_eq (by
       rw [CFSG.QuasithinUnique.Setup.X6.normalizer_subgroupOf_eq' hQC,
         adjointGroup_inf_normalizer_parabolicRadical])

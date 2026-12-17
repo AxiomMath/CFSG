@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec10.Item108
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
 public import CFSG.RankThree.PartTwo.KFacts.K73Lines
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,25 +14,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 section Core
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem centralizer_singleton_eq_of_zpowers_eq {x y : G}
-    (h : Subgroup.zpowers x = Subgroup.zpowers y) :
-    Subgroup.centralizer ({x} : Set G) = Subgroup.centralizer ({y} : Set G) := by
-  have key : ∀ {u v : G}, u ∈ Subgroup.zpowers v → ∀ g : G,
-      g ∈ Subgroup.centralizer ({v} : Set G) → g ∈ Subgroup.centralizer ({u} : Set G) := by
-    intro u v hu g hg
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-    rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-    exact Commute.zpow_right hg k
-  have hy : y ∈ Subgroup.zpowers x := by
-    rw [h]
-    exact Subgroup.mem_zpowers y
-  have hx : x ∈ Subgroup.zpowers y := by
-    rw [← h]
-    exact Subgroup.mem_zpowers x
-  ext g
-  exact ⟨key hy g, key hx g⟩
 
 omit [Finite G] in
 theorem card_closure_pair_le {c a : G} (hca : c * a = a * c) (hc3 : c ^ 3 = 1) (ha3 : a ^ 3 = 1) :
@@ -161,3 +143,38 @@ theorem item108_of_item97 (h107 : Item107) (h103 : Item103) (h97 : Sec9.Item97) 
   item108_of h107 h103 (hwNormalizesL_of h97)
 
 end CFSG.RankThree.PartTwo.Sec10
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec11.Item1115Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G} {a : G} {R : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.PartTwo.Sec11.le_R_of_hyp91 [Finite G] (h : Sec9.Hyp91 G A c L a R) : A ≤ R := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  set K := Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
+    Subgroup.normalizer (A : Set G) with hK
+  have hAe := h.mem_partTwoF.1
+  have hcomm : ∀ y ∈ A, ∀ z ∈ A, y * z = z * y := fun y hy z hz =>
+    congrArg Subtype.val (hAe.1.is_comm.comm ⟨y, hy⟩ ⟨z, hz⟩)
+  have hAK : A ≤ K := by
+    refine le_inf (fun y hy => Subgroup.centralizer_le_normalizer _ ?_) Subgroup.le_normalizer
+    rw [← centralizer_singleton_eq_centralizer_zpowers]
+    exact Subgroup.mem_centralizer_singleton_iff.mpr (hcomm y hy c h.mem_A)
+  have hA3 : IsPGroup 3 A := fun y => ⟨1, Subtype.ext (by simpa using hAe.2 y y.2)⟩
+  have hN : (Subgroup.comap K.subtype A).Normal :=
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hAK).mpr inf_le_right
+  obtain ⟨Q, hQ⟩ := h.isSylowOf_inf
+  have hle := @IsPGroup.le_sylow_of_normal 3 K _ _ hN (hA3.comap_subtype (K := K)) Q
+  intro y hy
+  have h1 : (⟨y, hAK hy⟩ : K) ∈ (Q : Subgroup K) := hle (Subgroup.mem_subgroupOf.mpr hy)
+  have h2 : y ∈ (Q : Subgroup K).map K.subtype := ⟨_, h1, rfl⟩
+  rw [hQ] at h2
+  exact h2.1
+
+end CFSG.RankThree.PartTwo.Sec11.Item1115Proof

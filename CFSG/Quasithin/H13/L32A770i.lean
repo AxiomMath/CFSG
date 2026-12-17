@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A770e
 public import CFSG.Quasithin.H13.L32A770f
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,8 +31,8 @@ theorem normalizer_sup_u0_le (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 :
   have hU0U : u0 T V ≤ fsuU T V := centralizerMod_le_left _ _ _
   have hPN : P ≤ N := by
     refine le_inf hPH fun l hl => ?_
-    rw [← conjSub_eq_self_iff, conjSub_sup, conjSub_eq_self_iff.mpr (hF.L₁T_normalizes_Vp hl),
-      conjSub_eq_self_iff.mpr (hz_le_normalizer_u0 h hMod (hPH hl))]
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff, conjSub_sup, ASVolI.burnsideF437_conjSub_eq_iff.mpr (hF.L₁T_normalizes_Vp hl),
+      ASVolI.burnsideF437_conjSub_eq_iff.mpr (hz_le_normalizer_u0 h hMod (hPH hl))]
   have hQT : Q ≤ T := pCoreOf_le_of_le h hTH
   have hQP : Q ≤ P := hQT.trans le_sup_right
   have hNH : N ≤ hz T V := inf_le_left
@@ -50,7 +51,7 @@ theorem normalizer_sup_u0_le (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 :
     exact dvd_mul_right 8 _
   obtain ⟨x, hxL1, hx3, hx1⟩ := exists_x3_l1 h hMod h1222 h1332 h1334
   have hxP : x ∈ P := Subgroup.mem_sup_left hxL1
-  have hxQ : x ∉ Q := fun hxQ => hx1 (eq_one_of_pow_three_of_isPGroup
+  have hxQ : x ∉ Q := fun hxQ => hx1 (eq_one_of_pow_three
     (pCoreOf_isPGroup 2 _) hxQ hx3)
   have hd3 : 3 ∣ Q.relIndex P := by
     rw [← card_map_phi hk hPH]
@@ -64,7 +65,7 @@ theorem normalizer_sup_u0_le (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 :
       · intro e
         apply hxQ
         rw [← MonoidHom.mem_ker, hk] at e
-        exact mem_pCoreOf_iff'.mpr e
+        exact Stroth.mem_pCoreOf_iff_mem_pCore.mpr e
     have := Subgroup.orderOf_dvd_natCard _ hmem
     rwa [hord] at this
   have hd24 : 24 ∣ Q.relIndex P :=
@@ -133,11 +134,11 @@ theorem T_le_normalizer_F (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Th
   have hWs := N.mem_or_mul_mem h hMod hF h2 hsW hsQ
   intro t ht
   have htH : t ∈ hz T V := hF.T_le_H ht
-  rw [← conjSub_eq_self_iff, hFeq, ← conjSub_commutator,
-    conjSub_eq_self_iff.mpr (hz_le_normalizer_U h hMod htH)]
+  rw [← ASVolI.burnsideF437_conjSub_eq_iff, hFeq, ← conjSub_commutator,
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (hz_le_normalizer_U h hMod htH)]
   congr 1
   refine conjSub_eq_of_le ?_
-  rw [conjSub_sup, conjSub_eq_self_iff.mpr (le_normalizer_pCoreOf 2 _ htH)]
+  rw [conjSub_sup, ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_pCoreOf 2 _ htH)]
   refine sup_le ?_ le_sup_right
   rintro _ ⟨w, hw, rfl⟩
   show t * w * t⁻¹ ∈ W ⊔ Q

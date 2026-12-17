@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,10 +11,6 @@ namespace CFSG.ProperTwoGeneratedCore.InvolutionCosetFusion
 open CFSG.Open CFSG.ProperTwoGeneratedCore.Assembly
 
 variable {G : Type} [Group G]
-
-theorem orderOf_eq_of_isConj {x y : G} (h : IsConj x y) : orderOf x = orderOf y := by
-  obtain ⟨c, hc⟩ := h
-  exact hc.orderOf_eq
 
 theorem isConj_inv_conj (x g : G) : IsConj x (g⁻¹ * x * g) :=
   isConj_iff.mpr ⟨g⁻¹, by rw [inv_inv]⟩
@@ -35,9 +33,9 @@ theorem commuting_class_product_isConj [Finite G] {u z : G} (hu : orderOf u = 2)
       _ = g⁻¹ * ((g * u * g⁻¹) * b) * g := by rw [← h]
       _ = u * b' := by rw [hb']; group
   have hb'conj : IsConj u b' := hb.trans (isConj_inv_conj b g)
-  have hb'order : orderOf b' = 2 := (orderOf_eq_of_isConj hb'conj).symm.trans hu
+  have hb'order : orderOf b' = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hb'conj).symm.trans hu
   obtain ⟨c, hcC, hcT⟩ := exists_conj_mem_of_card_le hTC hT hTmax
-    (Subgroup.zpowers_le.mpr hb'u) (isPGroup_zpowers_of_orderOf_eq_two hb'order)
+    (Subgroup.zpowers_le.mpr hb'u) (isPGroup_zpowers_of_two hb'order)
   have hcb' : c⁻¹ * b' * c ∈ T := hcT b' (Subgroup.mem_zpowers b')
   obtain ⟨w, hwU, hw⟩ := hclass _ hcb' (hb'conj.trans (isConj_inv_conj b' c))
   have hcu : c⁻¹ * u * c = u := by
@@ -179,7 +177,7 @@ theorem transitive_quotient_cosets_exclude_class [Finite G] {u z : G}
     intro x hxV
     by_cases hxU : x ∈ U
     · exact hUsq x hxU
-    · have hord := (orderOf_eq_of_isConj (hVU x hxV hxU)).symm.trans hu
+    · have hord := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class (hVU x hxV hxU)).symm.trans hu
       simpa only [hord, pow_two] using pow_orderOf_eq_one x
   have hcommV : ∀ x ∈ V, ∀ y ∈ V, Commute x y := by
     intro x hxV y hyV

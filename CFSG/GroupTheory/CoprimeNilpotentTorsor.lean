@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Nilpotent
 public import CFSG.GroupTheory.FixedPointQuotientCard
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -105,18 +106,10 @@ theorem exists_inv_mul_aut_of_mul_comm
         group
   exact (hcube.1 hmain).symm
 
-theorem apply_three_eq_self_of_pow_three_eq_one
-    (α : MulAut G) (hα : α ^ 3 = 1) (x : G) :
-    α (α (α x)) = x := by
-  have h := congrArg (fun f : MulAut G => f x) hα
-  rw [show α ^ 3 = α * α * α by rw [pow_succ, pow_succ, pow_one],
-    MulAut.mul_apply, MulAut.mul_apply] at h
-  simpa using h
-
 theorem norm_inv_mul_aut (α : MulAut G) (hα : α ^ 3 = 1) (v : G) :
     (v⁻¹ * α v) * α (v⁻¹ * α v) * α (α (v⁻¹ * α v)) = 1 := by
   rw [map_mul, map_inv, map_mul, map_inv,
-    apply_three_eq_self_of_pow_three_eq_one α hα v]
+    alpha_three_apply α hα v]
   group
 
 theorem norm_mul_of_mem_center
@@ -192,7 +185,7 @@ theorem exists_inv_mul_aut_of_nilpotencyClass_le (n : ℕ) :
             (QuotientGroup.mk' (Subgroup.center G) x))) =
             QuotientGroup.mk' (Subgroup.center G) x
           simp only [CFSG.quotientAut_mk]
-          rw [apply_three_eq_self_of_pow_three_eq_one α hα x]
+          rw [alpha_three_apply α hα x]
       have hcubeQ : Function.Bijective (fun q : Q => q ^ 3) := by
         dsimp [Q, Z]
         exact bijective_pow_three_quotient_center hcube
@@ -260,7 +253,7 @@ theorem exists_inv_mul_aut_of_nilpotencyClass_le (n : ℕ) :
               rw [pow_succ, pow_succ, pow_one]]
         rw [MulAut.mul_apply, MulAut.mul_apply]
         simpa [CFSG.centerAut_coe] using
-          apply_three_eq_self_of_pow_three_eq_one α hα (z : G)
+          alpha_three_apply α hα (z : G)
       have hcZ_norm : (⟨c, hc_mem⟩ : ↥Z) * CFSG.centerAut α ⟨c, hc_mem⟩ *
           CFSG.centerAut α (CFSG.centerAut α ⟨c, hc_mem⟩) = 1 := by
         apply Subtype.ext

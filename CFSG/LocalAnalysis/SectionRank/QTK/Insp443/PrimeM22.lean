@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.HexadZ3
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.ConclOf
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.KConfOf
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.LeafM22
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -32,10 +35,10 @@ theorem conclK'_of_threeA6
   have hq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L) := by
     have hsimple : IsSimpleGroup ((↥L ⧸ CFSG.pCore 2 ↥L) ⧸
         Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) := by
-      have := Hex.alt6_simple
+      have := isSimpleGroup_alt6
       exact φ.isSimpleGroup
     refine ⟨hperf, hsimple, ?_⟩
-    obtain ⟨x, y, hxy⟩ := Hex.alt6_nonabelian
+    obtain ⟨x, y, hxy⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     exact ⟨φ.symm x, φ.symm y,
       fun h => hxy (by simpa only [map_mul, MulEquiv.apply_symm_apply] using congrArg φ h)⟩
   have hshape : Shape443 (↥L ⧸ CFSG.pCore 2 ↥L) :=

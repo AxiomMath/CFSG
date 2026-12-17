@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylUData
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylAbelData
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Certificates.Kernel.Spor.RawTreeDefs
 
 public section
 
@@ -25,7 +28,7 @@ theorem eqA_code {a b : ℕ} (ha : okC a = true) (hb : okC b = true) {t u : Arra
   · subst h
     rw [Nat.beq_refl]
     exact (eqA_iff ht hu).2 rfl
-  · rw [beq_false h]
+  · rw [CFSG.nbeqF h]
     exact Bool.eq_false_iff.2 fun e => h (Φ_inj ha hb ((eqA_iff ht hu).1 e))
 
 theorem rep_mul {a b : ℕ} (ha : okC a = true) (hb : okC b = true) {t u : Array ℕ}
@@ -42,10 +45,6 @@ theorem memE1_code {c : ℕ} (hc : okC c = true) {t : Array ℕ} (ht : Rep 240 t
   rw [memE1_congr ((eqA_iff ht (rep_Φ hc)).2 rfl)]
   change memE1L rootList keyPts (frameArrsL rootList) (spArrC rootList c) = _
   exact spC_memE1 hSP hc
-
-theorem allLt_eq_allN {n : ℕ} {p q : ℕ → Bool} (h : ∀ i < n, p i = q i) : allLt n p = allN n q := by
-  rw [Bool.eq_iff_iff, allLt_iff, allN_iff]
-  exact ⟨fun h' i hi => h i hi ▸ h' i hi, fun h' i hi => (h i hi).symm ▸ h' i hi⟩
 
 theorem signC_eq (m : ℕ) : signC m = m * 2 ^ 24 + spId := by
   change m <<< 24 + spId = _
@@ -83,7 +82,7 @@ theorem cGens_length : cGens.length = 6 := rfl
 
 theorem cGens_all_eq (f : Equiv.Perm (Fin 8) → Bool) :
     cGens.all f = allN 6 (fun k => f (cGens.getD k 1)) := by
-  rw [Bool.eq_iff_iff, List.all_eq_true, allN_iff]
+  rw [Bool.eq_iff_iff, List.all_eq_true, Raw.Orb.allN_iff]
   constructor
   · intro h k hk
     exact h _ (by rw [List.getD_eq_getElem _ _ (by rw [cGens_length]; exact hk)]; exact
@@ -97,16 +96,10 @@ theorem u_at {i : ℕ} (hi : i < 8192) (b : Bool) :
     uniqueAt GC (tcB i b) = true ∧ centerCAt GC CGC (tcB i b) = true ∧
       centerModAt GC CGC (tcB i b) = true := by
   have h := range_all kU i hi
-  simp only [uAt, strictB_eq', bAnd_eq, Bool.and_eq_true] at h
+  simp only [uAt, CFSG.KC.C690.gcSB, Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   cases b
   · exact ⟨h.1, h.2.2.1, h.2.2.2.2.1⟩
   · exact ⟨h.2.1, h.2.2.2.1, h.2.2.2.2.2⟩
-
-theorem rec_true_eq (c t : Bool) : Bool.rec (motive := fun _ => Bool) true t c = (!c || t) := by
-  cases c <;> rfl
-
-theorem rec_true_left (c e : Bool) : Bool.rec (motive := fun _ => Bool) e true c = (c || e) := by
-  cases c <;> rfl
 
 theorem s0_sq : spMul s0C s0C = spId := by decide +kernel
 
@@ -116,10 +109,8 @@ theorem okS0 : okC s0C = true := gens_facts.2.1
 
 theorem rep_inv_inv {g : ℕ} (hg : okC g = true) (hgg : spMul g g = spId) {a : Array ℕ}
     (ha : Rep 240 a (Φ g)) : Rep 240 (invCand 240 a) (Φ g) := by
-  have h := rep_invCand' ha
+  have h := Raw.rep_invCand ha
   rwa [inv_eq_of_mul_eq_one_right (by rw [Φ_mul hg hg, hgg, Φ_id])] at h
-
-theorem rep_GC {k : ℕ} (hk : k < 13) : Rep 240 tPlusGensArr[k]! (Φ (e32 GC k)) := rep_gen hk
 
 theorem stab_code {x g : ℕ} (hx : okC x = true) (hg : okC g = true) (hgg : spMul g g = spId)
     {t a : Array ℕ} (ht : Rep 240 t (Φ x)) (ha : Rep 240 a (Φ g)) :
@@ -130,7 +121,7 @@ theorem stab_code {x g : ℕ} (hx : okC x = true) (hg : okC g = true) (hgg : spM
   have h3 := okC_mul hx okNeg
   have hc := rep_mul h1 hg (rep_mul hg hx ha ht) (rep_inv_inv hg hgg ha)
   rw [eqA_code h2 hx hc ht, eqA_code h2 h3 hc (rep_mul hx okNeg ht rep_negArr'), stabB,
-    strictB_eq', strictB_eq', rec_true_left]
+    CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.B3M.mmBOr]
 
 theorem s0_stab_code {x : ℕ} (hx : okC x = true) {t : Array ℕ}
     (ht : Rep 240 t (Φ x)) :
@@ -141,7 +132,7 @@ theorem s0_stab_code {x : ℕ} (hx : okC x = true) {t : Array ℕ}
   have h3 := okC_mul hx okNeg
   have hc := rep_mul h1 okS0 (rep_mul okS0 hx rep_s0Arr' ht) rep_s0Arr'
   rw [eqA_code h2 hx hc ht, eqA_code h2 h3 hc (rep_mul hx okNeg ht rep_negArr'), stabB,
-    strictB_eq', strictB_eq', rec_true_left]
+    CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB, CFSG.KC.B3M.mmBOr]
 
 theorem unique_ok : uniqueCheck = true := by
   rw [uniqueCheck, allLt_iff]
@@ -158,8 +149,8 @@ theorem unique_ok : uniqueCheck = true := by
   have e4 : conjStable t = (allN 13 (fun k => stabB x (e32 GC k)) && stabB x s0C) := by
     rw [conjStable]
     congr 1
-    · exact allLt_eq_allN fun k hk => stab_code hok (gens_facts.1 k hk).1 (gens_facts.1 k hk).2
-        hrep (rep_GC hk)
+    · exact KernelU6.Sec3.allLt_congrN fun k hk => stab_code hok (gens_facts.1 k hk).1 (gens_facts.1 k hk).2
+        hrep (CertificateChecks.KernelLC.W3186.rep_gen hk)
     · exact s0_stab_code hok hrep
   have e1 : isId (compA 240 t t) = Nat.beq (spMul x x) spId :=
     eqA_code h2 okId (rep_mul hok hok hrep hrep) rep_id'
@@ -170,7 +161,7 @@ theorem unique_ok : uniqueCheck = true := by
   have e6 : eqA 240 t signArrs[240]! = Nat.beq x (signC 240) :=
     eqA_code hok (okSign 240 (by simp)) hrep (rep_sign' (by simp))
   rw [e1, e2, e3, e4, e5, e6]
-  simp only [bAnd_eq, notB'_eq, rec_true_eq, rec_true_left] at hU
+  simp only [Raw.Orb.bAnd_eq, notB'_eq, CFSG.KC.B3M.tmBImp, CFSG.KC.B3M.mmBOr] at hU
   revert hU
   cases Nat.beq (spMul x x) spId <;> cases Nat.beq x spId <;> cases Nat.beq x negC <;>
     cases allN 13 (fun k => stabB x (e32 GC k)) <;> cases stabB x s0C <;>
@@ -214,18 +205,18 @@ theorem centerC_ok : centerCCheck = true := by
   rw [commGensC, Bool.and_eq_true, Bool.and_eq_true, List.all_eq_true] at hcomm
   obtain ⟨⟨c15, cE⟩, cC⟩ := hcomm
   rw [comm_eq hok ok15 hrep rep_s15] at c15
-  have cE' : allN 7 (fun k => commB x (e32 GC k)) = true := allN_of_forall fun k hk => by
+  have cE' : allN 7 (fun k => commB x (e32 GC k)) = true := Raw.allN_of_forall fun k hk => by
     have h := cE _ (even_gc hk).1
     rw [(even_gc hk).2, Bool.false_or] at h
     rwa [comm_eq hok (gens_facts.1 k (by omega)).1 hrep (rep_sign_gc hk)] at h
-  have cC' : allN 6 (fun k => commB x (e32 CGC k)) = true := allN_of_forall fun k hk => by
+  have cC' : allN 6 (fun k => commB x (e32 CGC k)) = true := Raw.allN_of_forall fun k hk => by
     rw [cGens_all_eq] at cC
     have h := allN_spec cC k hk
     rwa [comm_eq hok (okCG hk) hrep (rep_cg hk)] at h
   have c3 : commB x (e32 GC (nat_lit 3)) = true := allN_spec cE' 3 (by omega)
   have c9 : commB x (e32 CGC (nat_lit 2)) = true := allN_spec cC' 2 (by omega)
   rw [c15, c3, c9, cE', cC'] at hC
-  simp only [rec_true_left] at hC
+  simp only [CFSG.KC.B3M.mmBOr] at hC
   have e1 : isId t = Nat.beq x spId := eqA_code hok okId hrep rep_id'
   rw [e1, eqA_code hok ok15 hrep rep_s15,
     eqA_code hok ok240 hrep (rep_sign' (by simp)), eqA_code hok okNeg hrep rep_negArr']
@@ -238,7 +229,7 @@ theorem spInvK_spec {x : ℕ} (hx : okC x = true) (hxi : okC (spInvK x) = true)
 
 theorem rep_tInv' {i : ℕ} (hi : i < 8192) (b : Bool) :
     Rep 240 (tInv tPlusCert i b) (Φ (tcB i b))⁻¹ := by
-  have h0 := rep_invCand' (rep_tElt hi)
+  have h0 := Raw.rep_invCand (rep_tElt hi)
   simp only [tElt, Bool.false_eq_true, ite_false] at h0
   cases b
   · rw [tInv, ite_eq_right_iff.2 (fun h => absurd h Bool.false_ne_true)]
@@ -256,7 +247,7 @@ theorem cf_eq {x xi d : ℕ} (hx : okC x = true) (hd : okC d = true) (hxi : okC 
   have h2 := okC_mul h1 hxi
   have h3 := okC_mul h2 hd
   rw [cfB]
-  simp only [strictB_eq']
+  simp only [CFSG.KC.C690.gcSB]
   exact memE1_code h3 (rep_mul h2 hd (rep_mul h1 hxi (rep_mul hx hd ht ha) hti) ha)
 
 theorem centerMod_ok : centerModCheck = true := by
@@ -272,7 +263,7 @@ theorem centerMod_ok : centerModCheck = true := by
   generalize tElt tPlusCert i b = t at hrep
   generalize tInv tPlusCert i b = ti at hti
   unfold centerModAt at hM
-  simp only [strictB_eq'] at hM
+  simp only [CFSG.KC.C690.gcSB] at hM
   have ok15 := okSign 15 (by simp)
   have ok5 := okSign 5 (by simp)
   have ok80 := okSign 80 (by simp)
@@ -297,7 +288,7 @@ theorem centerMod_ok : centerModCheck = true := by
     have h := allN_spec cC 2 (by omega)
     rwa [cf_eq hok (okCG (by omega)) hxi hrep hti (rep_cg (by omega))] at h
   rw [cE', cC'] at hM
-  simp only [rec_true_left] at hM
+  simp only [CFSG.KC.B3M.mmBOr] at hM
   have r5 := rep_mul hok ok5 hrep (rep_sign' (by simp))
   have r80 := rep_mul hok ok80 hrep (rep_sign' (by simp))
   have r580 := rep_mul ha ok80 r5 (rep_sign' (by simp))
@@ -309,7 +300,7 @@ theorem frameArrs_eqL : frameArrs = frameArrsL rootList := rfl
 theorem rep_frame {v : ℕ} (hv : v < 256) : Rep 240 frameArrs[v]! (Φ (frameCodeK DPK E8.FR v)) := by
   have hf : okC (frameCodeK DPK E8.FR v) = true := by
     have h := kFr
-    simp only [framesOK, bAnd_eq, Bool.and_eq_true] at h
+    simp only [framesOK, Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
     exact allN_spec h.2 v hv
   have h := spC_frame hSP (by rw [← dpk]; exact kFr) hv
   rw [← dpk, ← frameArrs_eqL] at h
@@ -321,12 +312,12 @@ theorem fsC_rep {S : ℕ} (hS : okC S = true) {s : Array ℕ} (hs : Rep 240 s (�
   have hF := rep_frame hv
   have hf : okC (frameCodeK DPK E8.FR v) = true := by
     have h := kFr
-    simp only [framesOK, bAnd_eq, Bool.and_eq_true] at h
+    simp only [framesOK, Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
     exact allN_spec h.2 v hv
   have e : fsC DPK E8.FR S v =
       spMul (spMul (spMul (frameCodeK DPK E8.FR v) S) (frameCodeK DPK E8.FR v)) S := by
     unfold fsC
-    rw [strictN_eq']
+    rw [QMdlK.strictN_q]
   generalize frameCodeK DPK E8.FR v = F at e hF hf
   rw [e]
   have h1 := okC_mul hf hS
@@ -366,7 +357,7 @@ theorem commSet_of {S W n : ℕ} {ws : List ℕ} (hS : okC S = true) {s : Array 
   · intro w hw
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hw
     have h := allN_spec k1 j (by omega)
-    simp only [hitK, bAnd_eq, Bool.and_eq_true] at h
+    simp only [hitK, Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
     obtain ⟨v, hv, hv'⟩ := not_allN h.2
     rw [notB'_eq, Bool.not_eq_false'] at hv'
     have he := Nat.eq_of_beq_eq_true hv'

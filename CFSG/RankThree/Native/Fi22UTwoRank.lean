@@ -42,8 +42,6 @@ theorem range_isElementaryAbelian_of_injective_pi {S : Type*} [Group S] {p m : �
 @[expose] def fi22GMat (A : Matrix (Fin 3) (Fin 3) F4) : Matrix (Fin 6) (Fin 6) F4 :=
   1 + fi22NMat A
 
-theorem fi22F4_two : (2 : F4) = 0 := F4.two_eq_zero
-
 theorem fi22NMat_mul (A B : Matrix (Fin 3) (Fin 3) F4) : fi22NMat A * fi22NMat B = 0 := by
   ext k m
   simp only [Matrix.mul_apply, fi22NMat, Matrix.of_apply, Fin.sum_univ_six, Matrix.zero_apply]
@@ -55,7 +53,7 @@ theorem fi22NMat_mul (A B : Matrix (Fin 3) (Fin 3) F4) : fi22NMat A * fi22NMat B
   have h5 : fi22Half 5 = 2 := rfl
   rw [h0, h1, h2, h3, h4, h5]
   linear_combination (A (fi22Half k) 0 * B 0 (fi22Half m) + A (fi22Half k) 1 * B 1 (fi22Half m) +
-    A (fi22Half k) 2 * B 2 (fi22Half m)) * fi22F4_two
+    A (fi22Half k) 2 * B 2 (fi22Half m)) * CFSG.Fischer.F4.two_eq_zero
 
 theorem fi22NMat_add (A B : Matrix (Fin 3) (Fin 3) F4) :
     fi22NMat (A + B) = fi22NMat A + fi22NMat B := by
@@ -73,10 +71,6 @@ theorem fi22GMat_zero : fi22GMat 0 = 1 := by
   ext k l
   simp [fi22NMat]
 
-theorem fi22Mat3_add_self (A : Matrix (Fin 3) (Fin 3) F4) : A + A = 0 := by
-  ext i j
-  exact CharTwo.add_self_eq_zero (A i j)
-
 theorem fi22GMat_mul_self (A : Matrix (Fin 3) (Fin 3) F4) : fi22GMat A * fi22GMat A = 1 := by
   rw [fi22GMat_mul, fi22Mat3_add_self, fi22GMat_zero]
 
@@ -91,13 +85,11 @@ theorem fi22GGL_zero : fi22GGL 0 = 1 := Units.ext fi22GMat_zero
 
 @[expose] def Fi22IsHerm (A : Matrix (Fin 3) (Fin 3) F4) : Prop := ∀ i j, A j i = A i j ^ 2
 
-theorem fi22_add_sq (x y : F4) : (x + y) ^ 2 = x ^ 2 + y ^ 2 := CharTwo.add_sq x y
-
 theorem fi22GMat_conjTranspose {A : Matrix (Fin 3) (Fin 3) F4} (hA : Fi22IsHerm A) :
     ((fi22GMat A).map (· ^ 2))ᵀ = fi22GMat A := by
   ext k l
   simp only [Matrix.transpose_apply, Matrix.map_apply, fi22GMat, fi22NMat, Matrix.add_apply,
-    Matrix.of_apply, Matrix.one_apply, fi22_add_sq]
+    Matrix.of_apply, Matrix.one_apply, Monster.B.Classical.ThreePlane.sq_add_F4]
   rw [← hA]
   congr 1
   · by_cases h : k = l
@@ -105,18 +97,10 @@ theorem fi22GMat_conjTranspose {A : Matrix (Fin 3) (Fin 3) F4} (hA : Fi22IsHerm 
       simp
     · simp [h, Ne.symm h]
 
-theorem fi22_sq_eq_one {d : F4} (hd : d ^ 2 = 1) : d = 1 := by
-  have h : (d + 1) ^ 2 = 0 := by
-    rw [fi22_add_sq, hd, one_pow]
-    exact CharTwo.add_self_eq_zero 1
-  have h' : d + 1 = 0 := pow_eq_zero_iff (two_ne_zero) |>.1 h
-  calc d = d + 1 + 1 := by rw [add_assoc, CharTwo.add_self_eq_zero, add_zero]
-    _ = 1 := by rw [h', zero_add]
-
 theorem fi22GGL_mem {A : Matrix (Fin 3) (Fin 3) F4} (hA : Fi22IsHerm A) :
     fi22GGL A ∈ StatedSU 6 (2 ^ 1) F4 := by
   rw [mem_fi22S_iff]
-  refine ⟨fi22_sq_eq_one ?_, ?_⟩
+  refine ⟨Quasithin.H13.NQCat.A314D.f4_eq_one_of_sq ?_, ?_⟩
   · change (fi22GMat A).det ^ 2 = 1
     rw [pow_two, ← Matrix.det_mul, fi22GMat_mul_self, Matrix.det_one]
   · change ((fi22GMat A).map (· ^ 2))ᵀ * fi22GMat A = 1
@@ -161,10 +145,10 @@ theorem fi22_omega_sq_add : F4.ω ^ 2 + F4.ω = 1 := by decide
 theorem fi22HermOf_isHerm (a : Fin 9 → ZMod 2) : Fi22IsHerm (fi22HermOf a) := by
   have hpair : ∀ x y : ZMod 2, (fi22Cast x + fi22Cast y * F4.ω) ^ 2 =
       fi22Cast x + fi22Cast y * F4.ω ^ 2 := fun x y => by
-    rw [fi22_add_sq, mul_pow, fi22Cast_sq, fi22Cast_sq]
+    rw [Monster.B.Classical.ThreePlane.sq_add_F4, mul_pow, fi22Cast_sq, fi22Cast_sq]
   have hpair' : ∀ x y : ZMod 2, (fi22Cast x + fi22Cast y * F4.ω ^ 2) ^ 2 =
       fi22Cast x + fi22Cast y * F4.ω := fun x y => by
-    rw [fi22_add_sq, mul_pow, fi22Cast_sq, fi22Cast_sq, ← pow_mul, fi22_omega_four]
+    rw [Monster.B.Classical.ThreePlane.sq_add_F4, mul_pow, fi22Cast_sq, fi22Cast_sq, ← pow_mul, fi22_omega_four]
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [fi22HermOf, fi22Cast_sq, hpair, hpair']
@@ -189,7 +173,7 @@ theorem fi22HermOf_eq_zero {a : Fin 9 → ZMod 2} (h : fi22HermOf a = 0) : a = 0
       have := congrArg₂ (· + ·) h1 h2
       simp only [add_zero] at this
       calc fi22Cast y = fi22Cast y * (F4.ω ^ 2 + F4.ω) := by rw [fi22_omega_sq_add, mul_one]
-        _ = 0 := by linear_combination this - (fi22Cast x) * fi22F4_two
+        _ = 0 := by linear_combination this - (fi22Cast x) * CFSG.Fischer.F4.two_eq_zero
     refine ⟨hc x ?_, hc y hy⟩
     rw [hy, zero_mul, add_zero] at h1
     exact h1

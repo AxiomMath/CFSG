@@ -86,7 +86,7 @@ theorem exists_comm_of_card (hY : ∀ y : Y, y ^ 2 = 1) {F₁ F₂ : Subgroup Y}
     · intro hu
       rw [hD _ hu]
       simp
-  have hcard := B1More.card_map_mul_card_inf_ker (⊤ : Subgroup ↥F₂) (commHomOn r F₂)
+  have hcard := S143.card_map_mul_card_inf_ker_of_hom (⊤ : Subgroup ↥F₂) (commHomOn r F₂)
   rw [Subgroup.map_top, top_inf_eq, Subgroup.card_top, hker,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDF₂).toEquiv,
     card_eq_two_pow hY, card_eq_two_pow hY, card_eq_two_pow hY] at hcard

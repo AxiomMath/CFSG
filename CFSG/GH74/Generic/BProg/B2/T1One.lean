@@ -119,8 +119,8 @@ theorem O_ne_of_pre (hFam : ListedWeakSigMinFamG5) (hL4m : TA7.RefinePuL4) (hG2r
     (h1 : Stage2Concl1Pre x K M Q H) : pPrimeCoreOf 2 M ≠ ⊥ := by
   apply O_ne_of_barIn_theta_eq_bot hs
   obtain ⟨hDel, hDrank, hWodd, hDW, hCW⟩ := thetaBar_data hs
-  have hO : CFSG.pPrimeCore 2 (Mbar M) = ⊥ := GLS.pPrimeCore_quotient_eq_bot ↥M
-  have hY4 := sectionalTwoRankLE_Mbar hs
+  have hO : CFSG.pPrimeCore 2 (Mbar M) = ⊥ := Uniqueness.pPrimeCore_quotient_pPrimeCore ↥M
+  have hY4 := SD2.SDCheap.sectionalTwoRankLE_Mbar hs
   have hcore := thetaBar_le_iSup_core hs
   have hrk : pRank 2 ↥(barIn M A) = 2 ∨ pRank 2 ↥(barIn M A) = 3 := Or.inr hDrank
   refine ClassicalInvolution.Balance.LocalBalance.eq_bot_of_centralizes_pCore_of_centralizes_components

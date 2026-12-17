@@ -59,15 +59,15 @@ theorem d_A₁_inf_A₂ : (sec3DData e t).A₁ ⊓ (sec3DData e t).A₂ ≤
     rw [d_Z₂S_eq]
     exact gw_mem_ch fun k' hk' => by rw [List.mem_singleton.1 hk']; exact ⟨hlt, hk⟩
   rcases hw' with rfl | rfl | h
-  · refine mem_sup_right ⟨gw e [12], hZ (by decide) (by decide), ?_⟩
+  · refine Subgroup.mem_sup_right ⟨gw e [12], hZ (by decide) (by decide), ?_⟩
     show (MulAut.conj (sec3DData e t).w₂).toMonoidHom (gw e [12]) = gw e [9]
     rw [d_w₂_eq, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← gw_cjW (by decide)]
     exact gw_eq_xId (by decide) (by decide) (by decide)
-  · refine mem_sup_right ⟨gw e [13], hZ (by decide) (by decide), ?_⟩
+  · refine Subgroup.mem_sup_right ⟨gw e [13], hZ (by decide) (by decide), ?_⟩
     show (MulAut.conj (sec3DData e t).w₂).toMonoidHom (gw e [13]) = gw e [10]
     rw [d_w₂_eq, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← gw_cjW (by decide)]
     exact gw_eq_xId (by decide) (by decide) (by decide)
-  · exact mem_sup_left (by rw [d_Z₂S_eq]; exact gw_mem_ch h)
+  · exact Subgroup.mem_sup_left (by rw [d_Z₂S_eq]; exact gw_mem_ch h)
 
 theorem gP16_comm_chZ {y : Equiv.Perm (Fin 693)} (hy : y ∈ chZ.grp) : gP 16 * y = y * gP 16 := by
   have h : wP [16] ∈ centralizer (chZ.grp : Set (Equiv.Perm (Fin 693))) :=
@@ -141,7 +141,7 @@ theorem d_CA₁e : ∀ a ∈ (sec3DData e t).A₁, a * (sec3DData e t).e = (sec3
       have hc := d_comm_X₁_Z₂ x hx b hb
       have e1 : x * b * x⁻¹ = (x * b * x⁻¹ * b⁻¹) * b := by group
       rw [e1]
-      exact mul_mem (mem_sup_right hc) hb
+      exact mul_mem (Subgroup.mem_sup_right hc) hb
     · intro hb
       have hb' : b = x⁻¹ * (x * b * x⁻¹) * x := by group
       have hc := d_comm_X₁_Z₂ x⁻¹ (inv_mem hx) _ hb
@@ -149,7 +149,7 @@ theorem d_CA₁e : ∀ a ∈ (sec3DData e t).A₁, a * (sec3DData e t).e = (sec3
       have e1 : x⁻¹ * (x * b * x⁻¹) * x = (x⁻¹ * (x * b * x⁻¹) * x⁻¹⁻¹ * (x * b * x⁻¹)⁻¹) *
           (x * b * x⁻¹) := by group
       rw [e1]
-      exact mul_mem (mem_sup_right hc) hb
+      exact mul_mem (Subgroup.mem_sup_right hc) hb
   have hmem' : a ∈ (((sec3DData e t).X₁ ⊔ ((sec3DData e t).X₈ ⊔ zpowers (sec3DData e t).z) :
       Subgroup G) : Set G) := hmem
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hnorm] at hmem'

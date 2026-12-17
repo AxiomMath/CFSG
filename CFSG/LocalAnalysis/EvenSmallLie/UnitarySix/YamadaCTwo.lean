@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaCTwoCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,7 +12,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.EvenSmallLie.UnitarySix.Yamada
 
 open Subgroup CFSG.Quasithin CFSG.Sporadic.Schreier
-open SolomonWong (mul_comm_of_sq_eq_one)
 
 @[expose] def yamadaC2 {G : Type} [Group G] {L : Subgroup G} (D : ToddParabolic L) (t : G) :
     Subgroup G :=
@@ -65,7 +66,7 @@ theorem conj_mem_inf_centralizer_toddA (hΩ : omegaSet D t = {e | ∃ a ∈ todd
 theorem toddE_le_inf_centralizer_toddA (h : Setting G L D t) :
     toddE D t ≤ normalizer (toddE D t : Set G) ⊓ centralizer (toddA D : Set G) :=
   le_inf le_normalizer fun _ he => mem_centralizer_iff.2 fun _ ha =>
-    mul_comm_of_sq_eq_one h.toddE_sq (toddA_le_toddE D t ha) he
+    ComponentClassification.FooteLit.commute_of_sq_eq_one h.toddE_sq (toddA_le_toddE D t ha) he
 
 theorem conj_t_mul_t_mul (h : Setting G L D t) (hΩ : omegaSet D t = {e | ∃ a ∈ toddA D, e = a * t})
     {c d : G} (hc : c ∈ normalizer (toddE D t : Set G) ⊓ centralizer (toddA D : Set G))

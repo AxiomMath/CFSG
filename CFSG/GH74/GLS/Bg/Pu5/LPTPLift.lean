@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Bg.Pu5.LPTPBasic
 public import CFSG.GH74.GLS.Bg.Pu5.LPTPAbs
 public import CFSG.GH74.GLS.Bg.Pu5.Statements
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,13 +21,13 @@ theorem l292lp_of : L292LP := by
   have hlam : IsLam a b K Λ := hΛ.lam
   have hle : bar b Λ ≤ bar b (rigidProduct b) := bar_lam_le_rigidProduct hxY hK hJ hΛ
   set Y := centralizer ({b} : Set G) with hY
-  have hRY : rigidProduct b ≤ Y := rigidProduct_le_centralizer b
+  have hRY : rigidProduct b ≤ Y := rigidProduct_le_cent b
   have hRsub := rigidProduct_isSubnormal b
   obtain ⟨hyK, -, -, hyc⟩ := hyZ
   set yq : barQ ↥Y := barMk ↥Y ⟨y, hyb⟩ with hyq
   have hyΛ : y ∈ Λ := hlam.twoElt y (Subgroup.mem_inf.mpr ⟨hyK, hyb⟩) hy2
   have hyqΛ : yq ∈ bar b Λ := ⟨⟨y, hyb⟩, Subgroup.mem_subgroupOf.mpr hyΛ, rfl⟩
-  have hJc : CFSG.IsComponent (bar b J) := isComponent_bar (rr_pcomp hJ)
+  have hJc : CFSG.IsComponent (bar b J) := isComponent_bar (IVK.Lifted.rigid_isPCompIn hJ)
   have hqs : CFSG.IsQuasisimple ↥(bar b Λ) := by
     rcases hΛ.cases with ⟨-, hv⟩ | ⟨-, hAB, hD⟩
     · rw [hv]
@@ -50,7 +51,7 @@ theorem l292lp_of : L292LP := by
     commute_of_odd_commutators hqs (Subgroup.le_normalizer hyqΛ) hM hcommΛ
   have hcentRig : ∀ J'' : Subgroup G, IsRigidRankOneComp b J'' → ∀ w ∈ bar b J'', w * yq = yq * w := by
     intro J'' hJ'' w hw
-    have hXc : CFSG.IsComponent (bar b J'') := isComponent_bar (rr_pcomp hJ'')
+    have hXc : CFSG.IsComponent (bar b J'') := isComponent_bar (IVK.Lifted.rigid_isPCompIn hJ'')
     rcases hΛ.cases with ⟨-, hv⟩ | ⟨-, hAB, hD⟩
     ·
       have hyqJ : yq ∈ bar b J := hv ▸ hyqΛ
@@ -71,7 +72,7 @@ theorem l292lp_of : L292LP := by
       have hJ' : IsRigidRankOneComp b (cmap a J) := isRigidRankOneComp_cmap hJ hxY
       have hbarJ' : bar b (cmap a J) = conjSub t⁻¹ (bar b J) := by
         rw [bar_cmap hxY, hsinv]
-      have hBc' : CFSG.IsComponent (conjSub t⁻¹ (bar b J)) := hbarJ' ▸ isComponent_bar (rr_pcomp hJ')
+      have hBc' : CFSG.IsComponent (conjSub t⁻¹ (bar b J)) := hbarJ' ▸ isComponent_bar (IVK.Lifted.rigid_isPCompIn hJ')
       rcases CFSG.LocalCores.distinct_components_commute hXc hJc with h | h
       · rw [h] at hw
         exact hAc w hw
@@ -107,9 +108,9 @@ theorem l292lp_of : L292LP := by
   have hyR : y ∈ rigidProduct b := by
     have hX : IsPGroup 2 ↥(Subgroup.zpowers (⟨y, hyb⟩ : ↥Y)) := by
       obtain ⟨n, hn⟩ := hy2
-      exact TwoThin.isPGroup_zpowers_of_pow_eq_one (n := n) (Subtype.ext (by simpa using hn))
+      exact Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := n) (Subtype.ext (by simpa using hn))
     have hS : CFSG.Open.IsSubnormal ((rigidProduct b).subgroupOf Y) ⊤ :=
-      Components.chain_of_mathlib_subnormal hRsub
+      Open.IsSubnormal.of_mathlib hRsub
     have himg : (Subgroup.zpowers (⟨y, hyb⟩ : ↥Y)).map (barMk ↥Y) ≤
         ((rigidProduct b).subgroupOf Y).map (barMk ↥Y) := by
       rw [MonoidHom.map_zpowers, Subgroup.zpowers_le]

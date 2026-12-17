@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.GroupAction.MultipleTransitivity
 public import Mathlib.RepresentationTheory.FinGroupCharZero
 public import Mathlib.RingTheory.PicardGroup
 public import Mathlib.Tactic.ENatToNat
+import Mathlib.Data.Fintype.CardEmbedding
 
 public section
 

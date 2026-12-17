@@ -93,7 +93,7 @@ theorem compIdxAt_statedProj {p r ℓ f : ℕ} {K : Type} [Field K] [Finite K]
       push Not at h
       exact Group.IsPerfect.not_isMulCommutative _
         ⟨⟨fun u v => h u v⟩⟩
-    exact CFSG.mulAutConj_injective_of_center_eq_bot (b3Lie_center_eq_bot hnc)
+    exact conj_injective_of_center_bot (b3Lie_center_eq_bot hnc)
       (by rw [map_pow, ht, hβp, map_one])
   obtain ⟨x, hx, hxp⟩ := LieSemisimple.exists_proj_eq_pow_eq_one_sp (r := r) (K := K)
     (by omega) hp hp2 ht_p
@@ -131,7 +131,7 @@ theorem exists_mulEquiv_statedProj_of_isSymplecticIdx {d : TauCeti.ValidLieTypeI
       · subst hr2
         let dd : TauCeti.ValidLieTypeIndex := ⟨TauCeti.LieTypeIndex.B 2 q, hv⟩
         let K := ↥dd.fixedField
-        have : Finite K := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField dd
+        have : Finite K := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField dd
         have hK : Nat.card K = dd.characteristic ^ dd.fieldExponent := by
           rw [TauCeti.ValidLieTypeIndex.card_fixedField,
             TauCeti.ValidLieTypeIndex.fieldOrder_eq_characteristic_pow]
@@ -169,7 +169,7 @@ theorem exists_mulEquiv_statedProj_of_isSymplecticIdx {d : TauCeti.ValidLieTypeI
           omega
         let dd : TauCeti.ValidLieTypeIndex := ⟨TauCeti.LieTypeIndex.B r q, hv⟩
         let K := ↥dd.fixedField
-        have : Finite K := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField dd
+        have : Finite K := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField dd
         have hK : Nat.card K = dd.characteristic ^ dd.fieldExponent := by
           rw [TauCeti.ValidLieTypeIndex.card_fixedField,
             TauCeti.ValidLieTypeIndex.fieldOrder_eq_characteristic_pow]
@@ -195,7 +195,7 @@ theorem exists_mulEquiv_statedProj_of_isSymplecticIdx {d : TauCeti.ValidLieTypeI
   | C r q =>
       let dd : TauCeti.ValidLieTypeIndex := ⟨TauCeti.LieTypeIndex.C r q, hv⟩
       let K := ↥dd.fixedField
-      have : Finite K := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField dd
+      have : Finite K := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField dd
       have hK : Nat.card K = dd.characteristic ^ dd.fieldExponent := by
         rw [TauCeti.ValidLieTypeIndex.card_fixedField,
           TauCeti.ValidLieTypeIndex.fieldOrder_eq_characteristic_pow]
@@ -226,7 +226,7 @@ theorem compIdxAt_psp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {d : TauCeti.ValidLieTypeIndex} (hd : isSymplecticIdx d.1) (hpc : p ≠ d.1.characteristic) :
     CompIdxAt p d.1 (TauCeti.CFSGIndex.lie d).Group := by
   obtain ⟨r, hr, hne, hcard, ⟨e⟩⟩ := exists_mulEquiv_statedProj_of_isSymplecticIdx hd
-  have : Finite ↥d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite ↥d.fixedField := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have hℓ : d.characteristic.Prime := d.characteristic_prime
   have hf : 1 ≤ d.fieldExponent := d.fieldExponent_pos
   have hK : Nat.card ↥d.fixedField = d.characteristic ^ d.fieldExponent := by
@@ -249,7 +249,7 @@ theorem compAlgAt_psp (h : SymplecticCompAlgEight) {d : TauCeti.ValidLieTypeInde
     (hd : isSymplecticIdx d.1) (hfield : fieldSize d.1 = 8) :
     CompAlgAt (TauCeti.CFSGIndex.lie d).Group := by
   obtain ⟨r, hr, hne, hcard, ⟨e⟩⟩ := exists_mulEquiv_statedProj_of_isSymplecticIdx hd
-  have : Finite ↥d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite ↥d.fixedField := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have hK8 : Nat.card ↥d.fixedField = 8 := hcard.trans hfield
   have hne' : ¬ (r = 2 ∧ Nat.card ↥d.fixedField = 2) := by
     rintro ⟨h1, h2⟩

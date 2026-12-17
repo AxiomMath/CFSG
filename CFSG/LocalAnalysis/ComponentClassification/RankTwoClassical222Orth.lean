@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222Sp
 public import CFSG.RankThree.OrthogonalInvolutions.OmegaClasses
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -32,12 +33,13 @@ theorem natCast_commRank_mul (hQ : Q.polarBilin.Nondegenerate) {M M' : GL ι K}
     ext v
     simp [hφ]
   have h1 := natCast_finrank_commSpace_mul hQ (hO M hM) (hO M' hM')
-  rw [← map_mul, hrange, hrange, hrange] at h1
+  rw [← map_mul, hrange, hrange, hrange, Matrix.finrank_range_mulVecLin,
+    Matrix.finrank_range_mulVecLin, Matrix.finrank_range_mulVecLin] at h1
   exact h1
 
 theorem rank_polMat_self (hQ : Q.polarBilin.Nondegenerate) {w : ι → K} (hw : w ≠ 0) :
     (polMat Q w w).rank = 1 := by
-  rw [Matrix.rank]
+  rw [← Matrix.finrank_range_mulVecLin]
   have hR : LinearMap.range (polMat Q w w).mulVecLin = K ∙ w := by
     apply le_antisymm
     · rintro _ ⟨v, rfl⟩
@@ -60,7 +62,8 @@ theorem exists_mem_range_perp_not_mem (N : Matrix ι ι K) (w : ι → K)
   have h4 := Submodule.finrank_le (LinearMap.range φ)
   rw [Module.finrank_fintype_fun_eq_card] at h2 h3
   rw [Module.finrank_self] at h4
-  have h5 : N.rank = finrank K (LinearMap.range N.mulVecLin) := rfl
+  have h5 : N.rank = finrank K (LinearMap.range N.mulVecLin) :=
+    (Matrix.finrank_range_mulVecLin N).symm
   by_contra hcon
   push Not at hcon
   have hle : LinearMap.range N.mulVecLin ⊓ LinearMap.ker φ ≤ T := fun x hx => by
@@ -186,20 +189,6 @@ section Scalars
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem exists_ne_zero_ne_one_of_three_le_card (hK : 3 ≤ Nat.card K) : ∃ μ : K, μ ≠ 0 ∧ μ ≠ 1 := by
-  classical
-  have := Fintype.ofFinite K
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := fun x _ => by
-    by_cases hx : x = 0
-    · simp [hx]
-    · simp [h x hx]
-  have h1 := Finset.card_le_card hsub
-  have h2 : ({0, 1} : Finset K).card ≤ 2 := (Finset.card_insert_le _ _).trans (by simp)
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  omega
-
 omit [Field K] in
 theorem exists_two_ne (hK : 4 ≤ Nat.card K) (a b : K) :
     ∃ t₁ t₂ : K, t₁ ≠ t₂ ∧ t₁ ≠ a ∧ t₁ ≠ b ∧ t₂ ≠ a ∧ t₂ ≠ b := by
@@ -252,7 +241,7 @@ theorem conj_transvection_pair {N : Matrix ι ι K}
       1 + N + cTwoX Q (N *ᵥ w₁) w₁ + cTwoX Q (N *ᵥ w₂) w₂ := by
   have hsq : ∀ w : ι → K, (1 + polMat Q w w) * (1 + polMat Q w w) = 1 := fun w => by
     rw [Matrix.add_mul, Matrix.one_mul, Matrix.mul_add, Matrix.mul_one, polMat_self_mul_self,
-      add_zero, add_assoc, matrix_add_self, add_zero]
+      add_zero, add_assoc, matrix_add_self_wedge, add_zero]
   have hconj : ∀ w : ι → K, (1 + polMat Q w w) * (1 + N) * (1 + polMat Q w w) =
       1 + N + cTwoX Q (N *ᵥ w) w := fun w => by
     calc (1 + polMat Q w w) * (1 + N) * (1 + polMat Q w w)
@@ -295,7 +284,7 @@ theorem commute_cTwoX_pair [Finite K] (hQ : Q.polarBilin.Nondegenerate)
   have hinv : ∀ w : ι → K, (((sqZeroGL (polMat Q w w) (polMat_self_mul_self w))⁻¹ : GL ι K) :
       Matrix ι ι K) = 1 + polMat Q w w := fun w => by
     show 1 - polMat Q w w = 1 + polMat Q w w
-    rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (matrix_add_self _)]
+    rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_left (matrix_add_self_wedge _)]
   set S := sqZeroGL (polMat Q w₁ w₁) (polMat_self_mul_self w₁) *
     sqZeroGL (polMat Q w₂ w₂) (polMat_self_mul_self w₂) with hS
   have hg : ((S * M * S⁻¹ : GL ι K) : Matrix ι ι K) =
@@ -414,7 +403,7 @@ theorem commute_cTwoX_of_ker_singular [Finite K] (hQ : Q.polarBilin.Nondegenerat
       fun x hx => hker x (by simpa using hx)
     have h2 := LinearMap.finrank_range_add_finrank_ker N.mulVecLin
     rw [Module.finrank_fintype_fun_eq_card] at h1 h2
-    show 4 ≤ finrank K (LinearMap.range N.mulVecLin)
+    rw [← Matrix.finrank_range_mulVecLin]
     omega
   have hNw : ∀ {w : ι → K}, Q w = 1 → N *ᵥ w ≠ 0 := fun hw h0 => by
     rw [hker _ h0] at hw
@@ -432,7 +421,7 @@ theorem commute_cTwoX_of_ker_singular [Finite K] (hQ : Q.polarBilin.Nondegenerat
     have h := commute_cTwoX_pair hQ hT hMN hN hadj halt hXN hXg hw hQ₂ h21
     have hsum : cTwoX Q (N *ᵥ w) w + cTwoX Q (N *ᵥ w) (w + u) = cTwoX Q (N *ᵥ w) u := by
       rw [show w + u = w + (1 : K) • u by rw [one_smul], cTwoX_add_smul_right, one_smul,
-        ← add_assoc, matrix_add_self, zero_add]
+        ← add_assoc, matrix_add_self_wedge, zero_add]
     rwa [hN₂, hsum] at h
   have heig : ∀ y, ∃ c : K, (X : Matrix ι ι K) *ᵥ (N *ᵥ y) = c • (N *ᵥ y) := by
     intro y
@@ -613,7 +602,7 @@ theorem deltaAlpha_orthPlus : DeltaAlpha .orthPlus := by
   intro G _ _ A D hD _ hZ hq p hp
   cases D with
   | orthPlus n m hn hm K hK e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨ℓ, hpℓ⟩ := hp
     show DeltaCentral A p (alphaGroup e p)
     exact deltaCentral_of_typeA_orth (quadPlus n K) (StatedQuadPlus n K) (coe_quadPlus n K)
@@ -628,7 +617,7 @@ theorem deltaAlpha_orthMinus : DeltaAlpha .orthMinus := by
   intro G _ _ A D hD _ hZ hq p hp
   cases D with
   | orthMinus n m hn hm K hK b c hbc e =>
-    have := charP_two_of_card hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨ℓ, hpℓ⟩ := hp
     show DeltaCentral A p (alphaGroup e p)
     exact deltaCentral_of_typeA_orth (quadMinus n K b c) (StatedQuadMinus n K b c)

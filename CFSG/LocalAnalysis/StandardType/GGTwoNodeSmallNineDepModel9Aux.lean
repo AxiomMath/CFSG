@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import Certificates.Data.CFSGNative.TwoNodeSmall.Check
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -59,39 +61,6 @@ private lemma pk4_foldl_range (n : ℕ) (g : ℕ → ZMod 3) :
       simp only [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil,
         Fin.val_castSucc, Fin.val_last]
 
-lemma pk4_pi_single_expand (y : Fin 9 → ZMod 3) :
-    y = ∑ j : Fin 9, y j • (Pi.single j 1 : Fin 9 → ZMod 3) := by
-  ext k
-  rw [Finset.sum_apply]
-  simp only [Pi.smul_apply, smul_eq_mul]
-  rw [Finset.sum_eq_single k]
-  · simp
-  · intro j _ hj
-    simp only [Pi.single_apply]
-    rw [ite_eq_right (Ne.symm hj), mul_zero]
-  · intro hk; exact absurd (Finset.mem_univ k) hk
-
-private lemma pk4_getD_eq_getElem (l : List ℕ) {i : ℕ} (h : i < l.length) :
-    l.getD i 0 = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  rfl
-
-lemma pk4_getD_append_left (l₁ l₂ : List ℕ) (i : ℕ) (h : i < l₁.length) :
-    (l₁ ++ l₂).getD i 0 = l₁.getD i 0 := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-  rw [List.getElem?_eq_getElem (by rw [List.length_append]; omega), List.getElem?_eq_getElem h]
-  congr 1
-  rw [List.getElem_append_left h]
-
-lemma pk4_getD_append_right (l₁ l₂ : List ℕ) (i : ℕ) (h : l₁.length ≤ i)
-    (hi : i < (l₁ ++ l₂).length) :
-    (l₁ ++ l₂).getD i 0 = l₂.getD (i - l₁.length) 0 := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD]
-  rw [List.getElem?_eq_getElem hi,
-    List.getElem?_eq_getElem (by rw [List.length_append] at hi; omega)]
-  congr 1
-  rw [List.getElem_append_right h]
-
 lemma pk4_dotv_cast (a b : Vec) (ha : a.length = 9) (hb : b.length = 9) :
     ((dotv a b : ℕ) : ZMod 3) =
       ∑ i : Fin 9, (a.getD i 0 : ZMod 3) * (b.getD i 0 : ZMod 3) := by
@@ -107,8 +76,8 @@ lemma pk4_dotv_cast (a b : Vec) (ha : a.length = 9) (hb : b.length = 9) :
       have hbi : b[i]? = some b[i] := List.getElem?_eq_getElem hib
       have hzi : (a.zip b)[i]? = some (a[i], b[i]) :=
         List.getElem?_zip_eq_some.mpr ⟨hai, hbi⟩
-      have hga := pk4_getD_eq_getElem a hia
-      have hgb := pk4_getD_eq_getElem b hib
+      have hga := getD_eq_getK a hia
+      have hgb := getD_eq_getK b hib
       have hri : (List.range 9)[i]? = some i := List.getElem?_range h
       rw [hzi, hri]
       simp only [Option.map_some, hga, hgb]
@@ -195,10 +164,6 @@ lemma pk4_Slm_Tlm (c : Fin 9 → ZMod 3) (d : ZMod 3) (hd : d ≠ 0)
     rw [ite_eq_right h, pk4_Slm_apply c d y j, pk4_Slm_apply c d y (8 : Fin 9),
       ite_eq_right h, ite_eq_left (rfl : (8 : Fin 9) = 8), hz]
     ring
-
-lemma pk4_hvec8_length (k : ℕ) : (hvec8 k).length = 8 := by
-  unfold hvec8
-  split <;> simp
 
 @[expose] def pk4_nonJ (e : ℕ) : List ℕ := (List.range 8).filter fun k => !(embJ e).contains k
 

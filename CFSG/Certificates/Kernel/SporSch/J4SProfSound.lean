@@ -8,20 +8,17 @@ import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.F4M3BSound
 import CFSG.Certificates.Kernel.AS35QTS.CountSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
 namespace CFSG.KS.SporSch.C11
 
 open CFSG.KC.Enum CFSG.Sporadic.J4Schreier
-
-private theorem bit_and_one (x j : Nat) :
-    Nat.land (Nat.shiftRight x j) 1 = if x.testBit j then 1 else 0 := by
-  have e : Nat.land (Nat.shiftRight x j) 1 = x / 2 ^ j % 2 := by
-    change (x >>> j) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rw [e, Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ j) with h | h <;> simp [h]
 
 private theorem par_rec (x : Nat) : ∀ n,
     Nat.rec (motive := fun _ => Nat) (nat_lit 0)
@@ -30,8 +27,8 @@ private theorem par_rec (x : Nat) : ∀ n,
   | 0 => rfl
   | n + 1 => by
     change strictN _ _ = _
-    rw [CFSG.KS.Raw.Orb.strictN_eq, par_rec x n, List.range_succ, List.foldl_append,
-      List.foldl_cons, List.foldl_nil, bit_and_one]
+    rw [QMdlK.strictN_q, par_rec x n, List.range_succ, List.foldl_append,
+      List.foldl_cons, List.foldl_nil, ExcExtK.land_one_bit]
     rfl
 
 private theorem par_lt (x : Nat) : ∀ n,
@@ -67,7 +64,7 @@ private theorem kR_succ (E SQ : Nat → Nat) (k n e m : Nat) :
   change Bool.rec (motive := fun _ => Nat)
     (strictN (Nat.xor n (appK (E e) n)) (fun n' => kR E SQ k n' (SQ e) (Nat.succ m))) m
     (Bool.rec (motive := fun _ => Bool) false (Nat.beq e 0) (Nat.beq n 0)) = _
-  rw [CFSG.KS.Raw.Orb.strictN_eq]
+  rw [QMdlK.strictN_q]
   by_cases h : n = 0 ∧ e = 0
   · obtain ⟨rfl, rfl⟩ := h
     rfl
@@ -101,7 +98,7 @@ private theorem kR_spec {E SQ : Nat → Nat} (hE : ∀ e < 1024, elementColumns[
     have hstep : stepNF (n, e) = (n ^^^ appK (E e) n, SQ e) := by
       unfold stepNF
       dsimp only
-      rw [hE e he, app_eq, hSQ, tabA_get he]
+      rw [hE e he, app_eq', hSQ, tabA_get he]
     rw [kR_succ, find_succ, hstep]
     by_cases h : n = 0 ∧ e = 0
     · obtain ⟨rfl, rfl⟩ := h
@@ -133,20 +130,9 @@ private theorem kfun_le (n e : Nat) : kfun n e ≤ 5 := by
     simp only [Option.getD_some]
     omega
 
-private theorem foldr_add (g : Nat → Nat) : ∀ (n s : Nat),
-    (List.range n).foldr (fun i s => Nat.add s (g i)) s = s + ∑ i ∈ Finset.range n, g i
-  | 0, s => by simp
-  | n + 1, s => by
-    rw [List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil, foldr_add g n,
-      Finset.sum_range_succ]
-    show s + g n + _ = _
-    omega
-
 private theorem foldN_add (g : Nat → Nat) (n : Nat) :
     foldN n (fun i s => Nat.add s (g i)) 0 = ∑ i ∈ Finset.range n, g i := by
-  rw [CFSG.KS.Raw.Orb.foldN_eq, foldr_add, Nat.zero_add]
-
-private theorem shl_one (x : Nat) : Nat.shiftLeft 1 x = 2 ^ x := Nat.one_shiftLeft x
+  rw [CFSG.KS.Raw.Orb.foldN_eq, foldr_sum, Nat.zero_add]
 
 private def idx (CT : Nat → Nat) (n e : Nat) : Nat := 6 * (ell n + 2 * CT e) + kfun n e
 
@@ -155,7 +141,7 @@ private theorem cntE_eq {E SQ CT : Nat → Nat}
     (hSQb : ∀ e < 1024, SQ e < 1024) {e : Nat} (he : e < 1024) :
     cntE E SQ CT e = ∑ n ∈ Finset.range 2048, 2 ^ (24 * idx CT n e) := by
   unfold cntE
-  simp only [CFSG.KS.Raw.Orb.strictN_eq]
+  simp only [QMdlK.strictN_q]
   rw [foldN_add]
   refine Finset.sum_congr rfl fun n _ => ?_
   rw [shl_one, ellK_eq, kfunK_eq hE hSQ hSQb he]
@@ -201,11 +187,6 @@ private theorem bo_iff (g : ℕ → Bool) : ∀ k, bo g k = true ↔ ∃ j < k, 
       · exact Or.inl ⟨j, hj, h⟩
       · exact Or.inr h
 
-private theorem bit_beq (a j : Nat) :
-    Nat.beq (Nat.land (Nat.shiftRight a j) 1) 1 = a.testBit j := by
-  rw [bit_and_one]
-  cases a.testBit j <;> rfl
-
 private abbrev Lo (x : ℕ) : Prop := ∀ i, 2048 ≤ i → x.testBit i = false
 
 private abbrev Rep (V : ℕ) (x : ℕ → ℕ) : Prop :=
@@ -213,19 +194,15 @@ private abbrev Rep (V : ℕ) (x : ℕ → ℕ) : Prop :=
 
 private abbrev Hi (x : ℕ → ℕ) : Prop := ∀ n < 2048, ∀ i, 11 ≤ i → (x n).testBit i = false
 
-private theorem mask_bit (W i : ℕ) : (Nat.sub (Nat.shiftLeft 1 W) 1).testBit i = decide (i < W) := by
-  change ((1 <<< W) - 1).testBit i = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow_sub_one]
-
 private theorem plB_bit (V r : ℕ) {n : ℕ} (hn : n < 2048) :
     (plB V r).testBit n = V.testBit (2048 * r + n) := by
   change ((V >>> (2048 * r)) &&& Nat.sub (Nat.shiftLeft 1 2048) 1).testBit n = _
-  rw [Nat.testBit_and, Nat.testBit_shiftRight, mask_bit, decide_eq_true hn, Bool.and_true]
+  rw [Nat.testBit_and, Nat.testBit_shiftRight, testBit_onesY, decide_eq_true hn, Bool.and_true]
 
 private theorem plB_lo (V r : ℕ) : Lo (plB V r) := by
   intro i hi
   change ((V >>> (2048 * r)) &&& Nat.sub (Nat.shiftLeft 1 2048) 1).testBit i = false
-  rw [Nat.testBit_and, mask_bit, decide_eq_false (by omega), Bool.and_false]
+  rw [Nat.testBit_and, testBit_onesY, decide_eq_false (by omega), Bool.and_false]
 
 private theorem lo_xor {a b : ℕ} (ha : Lo a) (hb : Lo b) : Lo (a ^^^ b) := by
   intro i hi
@@ -240,7 +217,7 @@ private theorem pR_succ (Q : ℕ → ℕ) (k : ℕ) :
     pR Q (k + 1) = pR Q k ||| (Q k <<< (2048 * k)) := by
   change strictN (pR Q k)
     (fun s => Nat.lor s (Nat.shiftLeft (Q k) (Nat.mul (nat_lit 2048) k))) = _
-  rw [CFSG.KS.Raw.Orb.strictN_eq]
+  rw [QMdlK.strictN_q]
   rfl
 
 private theorem pR_bit (Q : ℕ → ℕ) (hQ : ∀ r, Lo (Q r)) {n : ℕ} (hn : n < 2048) :
@@ -270,7 +247,7 @@ private noncomputable def sR (V : ℕ) (f : ℕ → Bool) : ℕ → ℕ :=
 private theorem sR_succ (V : ℕ) (f : ℕ → Bool) (k : ℕ) :
     sR V f (k + 1) = if f k then sR V f k ^^^ plB V k else sR V f k := by
   change strictN (sR V f k) (fun s => nIf(f k, Nat.xor s (plB V k), s)) = _
-  rw [CFSG.KS.Raw.Orb.strictN_eq]
+  rw [QMdlK.strictN_q]
   cases f k <;> rfl
 
 private theorem sR_bit {V : ℕ} {f : ℕ → Bool} {n x : ℕ}
@@ -304,7 +281,7 @@ private theorem aR_succ (P a k : ℕ) :
     aR P a (k + 1) = if a.testBit k then aR P a k ^^^ colK P k else aR P a k := by
   change strictN (aR P a k) (fun s => nIf(Nat.beq (Nat.land (Nat.shiftRight a k) (nat_lit 1))
     (nat_lit 1), Nat.xor s (colK P k), s)) = _
-  rw [CFSG.KS.Raw.Orb.strictN_eq, bit_beq]
+  rw [QMdlK.strictN_q, beq_bit]
   cases a.testBit k <;> rfl
 
 private theorem aR_bit (P a r : ℕ) : ∀ k,
@@ -342,7 +319,7 @@ private theorem step_rep {P V : ℕ} {x : ℕ → ℕ} (hV : Rep V x) :
   rw [Nat.testBit_xor, Nat.testBit_xor, hV n hn r hr, appK_bit, sR_bit (hV n hn) 11 le_rfl]
   congr 1
   refine bx_congr fun j _ => ?_
-  rw [bit_beq, Bool.and_comm]
+  rw [beq_bit, Bool.and_comm]
 
 private theorem step_hi {P : ℕ} {x : ℕ → ℕ} (hx : Hi x) : Hi (fun n => x n ^^^ appK P (x n)) := by
   intro n hn i hi
@@ -360,7 +337,7 @@ private theorem oR_bit (V n : ℕ) : ∀ k, (oR V k).testBit n = bo (fun r => (p
     simp [bo]
   | k + 1 => by
     change (strictN (oR V k) (fun s => Nat.lor s (plB V k))).testBit n = _
-    rw [CFSG.KS.Raw.Orb.strictN_eq]
+    rw [QMdlK.strictN_q]
     change (oR V k ||| plB V k).testBit n = _
     rw [Nat.testBit_or, oR_bit V n k]
     rfl
@@ -401,7 +378,7 @@ private theorem cntZ_eq {L : ℕ} (hL : ∀ n < 2048, L.testBit n = decide (ellK
     change (0 : ℕ) = _
     simp
   · rw [show Nat.beq Z 0 = false from Bool.eq_false_iff.2 fun h => hZ (Nat.eq_of_beq_eq_true h)]
-    simp only [CFSG.KS.Raw.Orb.strictN_eq]
+    simp only [QMdlK.strictN_q]
     change CFSG.KC.popcount (Z &&& L) 2048 <<< (24 * (6 * (1 + 2 * c) + f)) +
         CFSG.KC.popcount (Z ^^^ (Z &&& L)) 2048 <<< (24 * (6 * (0 + 2 * c) + f)) = _
     rw [pc_eq, pc_eq, Nat.shiftLeft_eq, Nat.shiftLeft_eq, Finset.sum_mul, Finset.sum_mul,
@@ -423,7 +400,7 @@ private theorem loopB_succ (E SQ : ℕ → ℕ) (c L k V e D m : ℕ) :
         (fun Z => Nat.add (cntZ c L Z m)
           (loopB E SQ c L k (stepB (E e) V') (SQ e) (Nat.xor D Z) (Nat.succ m))))) 0
       (Nat.beq D 0) = _
-  simp only [CFSG.KS.Raw.Orb.strictN_eq]
+  simp only [QMdlK.strictN_q]
   by_cases hD : D = 0
   · subst hD
     rfl
@@ -487,7 +464,7 @@ private theorem par_bx (a : ℕ) : ∀ k, Nat.rec (motive := fun _ => ℕ) (nat_
     change strictN (Nat.rec (motive := fun _ => ℕ) (nat_lit 0)
       (fun j acc => strictN acc (fun s => Nat.xor s (Nat.land (Nat.shiftRight a j) (nat_lit 1)))) k)
       (fun s => Nat.xor s (Nat.land (Nat.shiftRight a k) (nat_lit 1))) = _
-    rw [CFSG.KS.Raw.Orb.strictN_eq, par_bx a k, bit_and_one, xor_ite]
+    rw [QMdlK.strictN_q, par_bx a k, ExcExtK.land_one_bit, xor_ite]
     rfl
 
 private theorem ellB_bit {n : ℕ} (hn : n < 2048) : ellB.testBit n = decide (ellK n = 1) := by
@@ -499,7 +476,7 @@ private theorem ellB_bit {n : ℕ} (hn : n < 2048) : ellB.testBit n = decide (el
     par_bx (n &&& 300) 11]
   have e : bx (fun j => Nat.beq (Nat.land (Nat.shiftRight 300 j) 1) 1 && n.testBit j) 11 =
       bx (fun j => (n &&& 300).testBit j) 11 :=
-    bx_congr fun j _ => by rw [bit_beq, Nat.testBit_and, Bool.and_comm]
+    bx_congr fun j _ => by rw [beq_bit, Nat.testBit_and, Bool.and_comm]
   rw [e]
   cases bx (fun j => (n &&& 300).testBit j) 11 <;> rfl
 
@@ -509,11 +486,11 @@ private theorem cntB_eq {E SQ CT : Nat → Nat}
     cntB E SQ CT e = cntE E SQ CT e := by
   rw [cntE_eq hE hSQ hSQb he]
   unfold cntB
-  simp only [CFSG.KS.Raw.Orb.strictN_eq]
+  simp only [QMdlK.strictN_q]
   rw [loopB_spec (fun n hn => ellB_bit hn) 5 idB e _ 0 (fun n => n) idB_rep idB_hi]
   refine Finset.sum_congr rfl fun n hn => ?_
   have hD : (Nat.sub (Nat.shiftLeft 1 2048) 1).testBit n = true := by
-    rw [mask_bit, decide_eq_true (Finset.mem_range.1 hn)]
+    rw [testBit_onesY, decide_eq_true (Finset.mem_range.1 hn)]
   rw [hD, ite_eq_left rfl, ← kfunK_eq_kR, kfunK_eq hE hSQ hSQb he, ellK_eq]
   rfl
 

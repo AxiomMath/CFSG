@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item226Config
 public import CFSG.RankThree.PartTwo.Sec21.Item226LocalRank
 import CFSG.RankThree.PartOne.FIS.SymBuild
 public import CFSG.RankThree.PartTwo.Sec21.Item226Coord
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -542,10 +543,10 @@ theorem nonempty_closure_dStar_mulEquiv_perm_five [Finite G] (h2130 : Item2130) 
     Nonempty (Subgroup.closure (dStar A) ≃* Equiv.Perm (Fin 5)) := by
   obtain ⟨F, τ, hτD, -, hτM, -, -⟩ := exists_coord_sec21 h222 hpair hA81
   rcases dStar_matrices_eq_s5 h2130 h222 h223 hpair hA81 hK htr F hτD hτM with hD | hD
-  · exact nonempty_mulEquiv_perm_five_of_chain F s5aL 0 1 5 43 s5aChainCert s5aChain_spec
-      s5aChain_gen hD (by decide)
-  · exact nonempty_mulEquiv_perm_five_of_chain F s5bL 0 1 5 38 s5bChainCert s5bChain_spec
-      s5bChain_gen hD (by decide)
+  · exact nonempty_mulEquiv_perm_five_of_chain F s5aL 0 1 5 43 s5aChainCert CertificateChecks.Batch12950.s5aChain_spec_71
+      CertificateChecks.Batch12950.s5aChain_gen_72 hD (by decide)
+  · exact nonempty_mulEquiv_perm_five_of_chain F s5bL 0 1 5 38 s5bChainCert CertificateChecks.Batch12950.s5bChain_spec_73
+      CertificateChecks.Batch12950.s5bChain_gen_74 hD (by decide)
 
 theorem reflAt_central : ∀ i ∈ List.range 45, (∀ j ∈ List.range 6, CommAt i j) → i = 36 := by
   decide +kernel
@@ -778,7 +779,7 @@ theorem rank3II_22_6_localSetS3 (h2130 : Item2130) (h222 : Item222) (h223 : Item
       simp
     · rintro _ ⟨y, hy, rfl⟩
       have hy2 := hD3.1.2.1 y hy
-      refine ⟨by rw [← map_mul, Sec7.mul_self_eq_one_of_orderOf_eq_two hy2, map_one],
+      refine ⟨by rw [← map_mul, mul_self_of_orderOf_eq_two hy2, map_one],
         fun h => ?_⟩
       rw [MulEquiv.map_eq_one_iff] at h
       rw [h, orderOf_one] at hy2

@@ -7,17 +7,18 @@ public import CFSG.GF2Type.Aschbacher1976Full.HSGL3Simple
 public import CFSG.HardMathSupport.Dickson.I271.Support.CyclicSylow
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixFusionOrbitsGroup
 public import CFSG.RankThree.PartTwo.Sec13.K135G1Out
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 
 open Subgroup
-open CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.FusionOrbits
-  (restrictAut coe_restrictAut_pow eq_top_of_forall_sylow_le eq_one_of_pow_seven_of_modEq
-    isPGroup_zpowers_of_pow_seven)
-open CFSG.HardMathSupport.Dickson.I271
-  (fixedSubgroupOf mem_fixedSubgroupOf card_fixedSubgroupOf_modEq exists_fixed_orderOf_eq_prime)
+open CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.FusionOrbits (restrictAut
+  coe_restrictAut_pow eq_one_of_pow_seven_of_modEq isPGroup_zpowers_of_pow_seven)
+open CFSG.HardMathSupport.Dickson.I271 (fixedSubgroupOf mem_fixedSubgroupOf
+  card_fixedSubgroupOf_modEq)
 
 namespace L2Small
 
@@ -74,7 +75,7 @@ theorem mulAut_eq_one_of_prime_pow_lt {K : Type*} [Group K] [Finite K] {r : ℕ}
     simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
     rw [← hm, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hα, one_zpow]
   have htop : MonoidHom.eqLocus (α : K →* K) (MonoidHom.id K) = ⊤ := by
-    refine eq_top_of_forall_sylow_le _ fun p hp => ?_
+    refine eq_top_of_forall_prime_sylow_le _ fun p hp => ?_
     have := Fact.mk hp
     have hrn : ¬ r ∣ Nat.card (Sylow p K) := fun h => hrK (h.trans
       ((Classical.arbitrary (Sylow p K)).card_dvd_index.trans (index_dvd_card _)))
@@ -89,7 +90,7 @@ theorem mulAut_eq_one_of_prime_pow_lt {K : Type*} [Group K] [Finite K] {r : ℕ}
     have hPlt : Nat.card (P : Subgroup K) < r := by
       rw [hk]
       exact hlt p k hp (by rw [← hk]; exact card_subgroup_dvd_card _)
-    have h1 := CFSG.RankThree.PartTwo.Sec13.F135Last.g1o_aut_eq_one_of_card_lt hr hPlt _ hβ
+    have h1 := mulAut_eq_one_of_card_lt_of_pow_eq_one hr hPlt _ hβ
     exact ⟨P, fun x hx => congrArg (fun γ : MulAut (P : Subgroup K) => (γ ⟨x, hx⟩ : K)) h1⟩
   ext x
   have hx : x ∈ MonoidHom.eqLocus (α : K →* K) (MonoidHom.id K) := htop ▸ mem_top x

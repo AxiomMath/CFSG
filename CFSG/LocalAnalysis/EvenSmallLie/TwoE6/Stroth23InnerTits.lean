@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.Stroth23InnerKer
 public import CFSG.Monster.B.GSide.NativeTrianglePresentation
 public import CFSG.Monster.B.GSide.EdgeAut
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -80,8 +83,6 @@ theorem chiA_cEdgeSigma {s : Shat} (hs0 : cvMul cv0 s = cw0) (hs1 : cvMul cw0 s 
   rw [← coe_mem_HS_iff, ← coe_mem_HS_iff]
   exact conj_mem_HS_iff (swap_mem_cEdgeStab hs0 hs1) a.2
 
-theorem mul_self_C2 : ∀ x : Multiplicative (ZMod 2), x * x = 1 := by decide
-
 theorem exists_chiE {b : Shat} (hb0 : cvMul cv0 b = cw0) (hb1 : cvMul cw0 b = cv0)
     (hb2 : b * b = 1) : ∃ f : cEdgeStab →* Multiplicative (ZMod 2),
       (∀ a : cEdgeFix, f (cEdgeIncl a) = chiA a) ∧ f (swapE hb0 hb1) = 1 := by
@@ -149,7 +150,7 @@ theorem exists_triangle_ext (j : Fin 2) {a b : Shat} (ha : IsTriA j a) (hb : IsT
     calc (chiT j ⟨a, h₁⟩ * phiT j φe ⟨b, h₂⟩) ^ 3
         = (phiT j φe ⟨b, h₂⟩ * phiT j φe ⟨b, h₂⟩) ^ 3 :=
           congrArg (fun x => (x * phiT j φe ⟨b, h₂⟩) ^ 3) e1
-      _ = 1 := (congrArg (· ^ 3) (mul_self_C2 _)).trans (one_pow 3)
+      _ = 1 := (congrArg (· ^ 3) (z2_mul_self _)).trans (one_pow 3)
       _ = chiT j ⟨(a * b) ^ 3, h₃⟩ := ((congrArg (chiT j) e2).trans (map_one _)).symm
   obtain ⟨f, ⟨hf1, hf2⟩, -⟩ :=
     exists_unique_extend_cvTriangle (isCTriangle_cu j) (chiT j) (phiT j φe) hf ha hb hrel
@@ -197,7 +198,7 @@ theorem inv_mul_mem_HS {a₀ b₀ a₁ b₁ : Shat} (ha₀ : IsTriA 0 a₀) (hb�
   obtain ⟨Φ, ⟨hΦv, -, -⟩, -⟩ := native_universal_completion_of_ambient_cu ambientRootOrbitsHyp
     chiH φe φt (fun x ha hb => (hφ x (mem_cEdgeFix_of_mem ha hb)).symm)
     (fun j x ha hb => (hφt₁ j x hb ha).symm) (fun j x ha hb => (hφt₂ j x hb ha).symm)
-  have : IsSimpleGroup Shat := CFSG.Monster.B.GSide.isSimpleGroup_Shat
+  have : IsSimpleGroup Shat := CFSG.Monster.B.TwoA.isSimpleGroup_Shat
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal Φ.ker with hk | hk
   · have h1 : (cV0 : Shat) ∈ Φ.ker := by
       rw [MonoidHom.mem_ker, hΦv cV0]

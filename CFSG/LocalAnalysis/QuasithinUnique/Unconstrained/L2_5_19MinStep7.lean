@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19MinSwap
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20A6Facts
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20Aux
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Small
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -49,7 +50,7 @@ theorem isL2pType_of_K0_ne (h : Lv2518 N t zK) (hne : N.K0 ≠ N.K) : IsL2pType 
     let e : ↥N.K ≃* ↥(CFSG.conjugate N.K s₀) :=
       Subgroup.equivMapOfInjective N.K (MulAut.conj s₀⁻¹).toMonoidHom (MulAut.conj s₀⁻¹).injective
     have hAB : ∀ a ∈ N.K, ∀ b ∈ CFSG.conjugate N.K s₀, a * b = b * a := fun a ha b hb =>
-      BenderBranch.commute_of_commutator_eq_bot hcomm ha hb
+      commute_of_commutator_eq_bot hcomm ha hb
     exact false_of_A6_pair he a6RankFacts (A := N.K) (B := CFSG.conjugate N.K s₀) h3
       ⟨e.symm.trans h3.some⟩ hAB
 
@@ -61,7 +62,7 @@ theorem Ident2519.t_not_mem_centralizer (hid : Ident2519 N t i Ki KP R2) :
   · apply hne1
     have hKi : Ki ≤ KP := hKPeq ▸ le_sup_left
     symm
-    rw [BenderBranch.conjugate_eq_iff_mem_normalizer]
+    rw [OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff]
     exact Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun x hx => hcomm x (hKi hx))
   · apply hid.comp.ne_bot'
@@ -90,15 +91,15 @@ theorem Ident2519.false_of_claim (hL2p : L2pFacts) (hGen : L2pGen)
   obtain ⟨s₀, hs₀S, hne₁, hK0, hcomm⟩ := (h.facts254.shape).resolve_left hne
   set K₂ : Subgroup G := CFSG.conjugate N.K s₀ with hK₂
   have hAB : ∀ a ∈ N.K, ∀ b ∈ K₂, a * b = b * a := fun a ha b hb =>
-    BenderBranch.commute_of_commutator_eq_bot hcomm ha hb
+    commute_of_commutator_eq_bot hcomm ha hb
   have hK₂type : IsL2pType ↥K₂ := isL2pType_conjugate s₀ hKtype
   have hamb : L2pAmb K₂ := L2pAmb.of_data _ (hL2p _ hK₂type)
   have hSB : IsSylowTwoOf (N.S ⊓ K₂) K₂ := by
     have h1 := N.SK_sylow.map_equiv (MulAut.conj s₀⁻¹)
     have hS : CFSG.conjugate N.S s₀ = N.S :=
-      BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer hs₀S)
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer hs₀S)
     have h2 : IsSylowTwoOf (CFSG.conjugate (N.S ⊓ N.K) s₀) (CFSG.conjugate N.K s₀) := h1
-    rwa [BenderBranch.conjugate_inf, hS] at h2
+    rwa [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hS] at h2
   have hK₂K0 : K₂ ≤ N.K0 := by rw [hK0]; exact le_sup_right
   have hK₂cent : K₂ ≤ Subgroup.centralizer (N.K : Set G) := fun y hy =>
     Subgroup.mem_centralizer_iff.mpr fun k hk => hAB k hk y hy

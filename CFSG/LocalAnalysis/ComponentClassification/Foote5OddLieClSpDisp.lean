@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpNs
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClSpThree
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpInner
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -53,7 +54,7 @@ theorem commute_of_transfer (hr : 1 ≤ r) {A A' : gsp r K} (H : StatedSp r K) {
   set Hg : gsp r K := ⟨H, statedSp_le_gsp H.2⟩ with hHg
   refine commute_of_congr (conjAut r K Hg)⁻¹ (fun R' hR'odd hR'i hR'c => ?_) hRodd hRi hRc
   have hcg : MulAut.congr (conjAut r K Hg)⁻¹ (conjAut r K A) = conjAut r K A' := by
-    rw [congr_eq_conj, inv_inv, ← map_inv, ← map_mul, ← map_mul]
+    rw [congr_self_eq, inv_inv, ← map_inv, ← map_mul, ← map_mul]
     refine conjAut_eq_of_eq_smul hr hc ?_
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, Units.val_mul, Units.val_mul]
     exact hH
@@ -106,7 +107,7 @@ theorem commute_inner {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf :
       (((linA A : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
         Module.End K (Fin r ⊕ Fin r → K)) w) = μ * pairedSympForm K r v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude hJμ]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ hJμ]
   have hratio := UnitaryHigher.multiplier_ratio SymplecticFlag.pairedSympForm_nondegenerate hd0
     (linA_mul_self hAA) hAμ
   have hμd : μ = d ∨ μ = -d := by

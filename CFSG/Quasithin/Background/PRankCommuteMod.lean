@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Classical2.TwoLocalRankCoprimeQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,26 +14,6 @@ variable {G : Type*} [Group G]
 
 namespace CommMod
 
-theorem mem_of_pow_mem {N : Subgroup G} {x : G} {a b : ℕ} (hab : Nat.Coprime a b)
-    (ha : x ^ a ∈ N) (hb : x ^ b = 1) : x ∈ N := by
-  have h := Nat.gcd_eq_gcd_ab a b
-  rw [hab.gcd_eq_one, Nat.cast_one] at h
-  have e : x = (x ^ a) ^ (Nat.gcdA a b) * (x ^ b) ^ (Nat.gcdB a b) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h, zpow_one]
-  rw [e, hb, one_zpow, mul_one]
-  exact N.zpow_mem ha _
-
-theorem exists_pow_eq_mul {C : Subgroup G} {c t : G} (hc : c ∈ C)
-    (ht : t ∈ Subgroup.normalizer (C : Set G)) (k : ℕ) : ∃ c' ∈ C, (c * t) ^ k = c' * t ^ k := by
-  induction k with
-  | zero => exact ⟨1, C.one_mem, by rw [pow_zero, pow_zero, mul_one]⟩
-  | succ k ih =>
-    obtain ⟨c', hc', e⟩ := ih
-    refine ⟨c' * (t ^ k * c * (t ^ k)⁻¹), C.mul_mem hc'
-      ((Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ ht k) c).mp hc), ?_⟩
-    rw [pow_succ, e, pow_succ]
-    group
-
 end CommMod
 
 theorem mem_of_mem_sup_of_pow_eq_one {C T : Subgroup G}
@@ -44,7 +25,7 @@ theorem mem_of_mem_sup_of_pow_eq_one {C T : Subgroup G}
   have htm : t ^ 2 ^ m = 1 := by
     have := congrArg Subtype.val hm
     rwa [Subgroup.coe_pow, Subgroup.coe_one] at this
-  obtain ⟨c', hc', e⟩ := CommMod.exists_pow_eq_mul hc (hTC ht) (2 ^ m)
+  obtain ⟨c', hc', e⟩ := mul_pow_mem_of_normalizes hc (hTC ht) (2 ^ m)
   refine CommMod.mem_of_pow_mem (a := 2 ^ m) (b := n)
     (Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hn)) ?_ hxn
   rw [e, htm, mul_one]

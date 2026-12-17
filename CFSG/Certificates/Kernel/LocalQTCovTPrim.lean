@@ -11,45 +11,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.PF CFSG.KS.Raw CFSG.Monster.B.Co2.Native CFSG.
 open CFSG.KS.Mathieu (icode)
 open CFSG.Sporadic.Schreier.Tits
 
-private theorem compA_getElem {n i : Nat} {t u : Array Nat} (h : i < (compA n t u).size) :
-    (compA n t u)[i] = t[u[i]!]! := by
-  simp [compA]
-
-private theorem unpack_getElem {n w p i : Nat} (h : i < (unpack n w p).size) :
-    (unpack n w p)[i] = CFSG.KC.Enum.pg w (mask w) p i := by
-  rw [← getElem!_pos _ i h]
-  exact CFSG.KS.Raw.Orb.unpack_get (by simpa [unpack] using h)
-
-private theorem foldl_scatter {n : Nat} {t : Array Nat} {R : Nat → Nat}
-    (ht : ∀ i < n, t[i]! < n ∧ R t[i]! = i) : ∀ k ≤ n,
-    (List.foldl (fun b a => b.setIfInBounds t[a]! a) (Array.replicate n 0) (List.range' 0 k)).size = n ∧
-    ∀ i < k, (List.foldl (fun b a => b.setIfInBounds t[a]! a) (Array.replicate n 0)
-      (List.range' 0 k))[t[i]!]! = i := by
-  intro k
-  induction k with
-  | zero => intro _; simp
-  | succ k ih =>
-    intro hk
-    obtain ⟨hs, hv⟩ := ih (by omega)
-    rw [List.range'_concat, List.foldl_append, List.foldl_cons, List.foldl_nil, Nat.zero_add,
-      Nat.one_mul]
-    refine ⟨by simp [hs], fun i hi => ?_⟩
-    have htk := ht k (by omega)
-    have hti := ht i (by omega)
-    rw [getElem!_pos _ _ (by simp [hs]; exact hti.1),
-      Array.getElem_setIfInBounds (by rw [hs]; exact hti.1)]
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | h
-    · have hne : t[k]! ≠ t[i]! := by
-        intro e
-        have := htk.2
-        rw [e, hti.2] at this
-        omega
-      simp only [hne, ↓reduceIte]
-      rw [← getElem!_pos _ _ (by rw [hs]; exact hti.1)]
-      exact hv i h
-    · subst h
-      simp
-
 theorem compA_unpack {n w p q : Nat} (hn : n < 2 ^ 32)
     (hq : ∀ i < n, CFSG.KC.Enum.pg w (mask w) q i < n) :
     compA n (unpack n w p) (unpack n w q) = unpack n w (pcomp n w (mask w) p q) := by
@@ -57,17 +18,8 @@ theorem compA_unpack {n w p q : Nat} (hn : n < 2 ^ 32)
   · simp [compA, unpack]
   · intro i h1 _
     have hi : i < n := by simpa [compA] using h1
-    rw [compA_getElem, CFSG.KS.Raw.Orb.unpack_get hi,
-      CFSG.KS.Raw.Orb.unpack_get (hq i hi), unpack_getElem, CFSG.KS.PF.pg_pcomp hn hi]
-
-theorem unpack_pidn {n w : Nat} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) :
-    unpack n w (pidn n w) = idA n := by
-  apply Array.ext
-  · simp [unpack, idA]
-  · intro i h1 _
-    have hi : i < n := by simpa [unpack] using h1
-    rw [unpack_getElem, show (idA n)[i] = i from by simp [idA],
-      CFSG.KS.PF.pg_pidn hn hw hi]
+    rw [compA_getElem, SporSch.unpack_getT hi,
+      SporSch.unpack_getT (hq i hi), CertificateChecks.KernelSpor.Q3AG.unpack_getElem, CFSG.KS.PF.pg_pcomp hn hi]
 
 theorem perm_facts {n w p r : Nat} (h : permOK n w (mask w) (n * w) p r = true) :
     (∀ i < n, CFSG.KC.Enum.pg w (mask w) p i < n ∧
@@ -111,7 +63,7 @@ theorem invCand_unpack {n w p r : Nat} (h : permOK n w (mask w) (n * w) p r = tr
   have ht : ∀ i < n, (unpack n w p)[i]! < n ∧
       CFSG.KC.Enum.pg w (mask w) r (unpack n w p)[i]! = i := by
     intro i hi
-    rw [CFSG.KS.Raw.Orb.unpack_get hi]
+    rw [SporSch.unpack_getT hi]
     exact hpr i hi
   obtain ⟨hs, hv⟩ := foldl_scatter ht n le_rfl
   have e : invCand n (unpack n w p) = List.foldl (fun b a => b.setIfInBounds (unpack n w p)[a]! a)
@@ -125,8 +77,8 @@ theorem invCand_unpack {n w p r : Nat} (h : permOK n w (mask w) (n * w) p r = tr
     have hj : j < n := by simpa [hsizeR] using h2
     obtain ⟨i, hi', e⟩ := hsurj j hj
     have := hv i hi'
-    rw [CFSG.KS.Raw.Orb.unpack_get hi', e, getElem!_pos _ _ (by rw [hs]; exact hj)] at this
-    rw [this, unpack_getElem (by rw [hsizeR]; exact hj), ← e, (hpr i hi').2]
+    rw [SporSch.unpack_getT hi', e, getElem!_pos _ _ (by rw [hs]; exact hj)] at this
+    rw [this, CertificateChecks.KernelSpor.Q3AG.unpack_getElem (by rw [hsizeR]; exact hj), ← e, (hpr i hi').2]
 
 @[expose] noncomputable def letK (S SI : Nat → Nat) (c : Nat) : Nat :=
   nIf(Nat.beq (Nat.land c (nat_lit 1)) (nat_lit 0), S (Nat.sub (Nat.shiftRight c (nat_lit 1)) (nat_lit 1)),
@@ -145,14 +97,6 @@ private theorem letK_odd {S SI : Nat → Nat} {c : Nat} (hc : c % 2 = 1) :
   unfold letK
   rw [e, hc, CFSG.KS.PF.shr_eq, Nat.pow_one]
   rfl
-
-private theorem icode_ofNat (k : Nat) : icode (Int.ofNat k) = k + k := rfl
-
-private theorem icode_negSucc (k : Nat) : icode (Int.negSucc k) = k + 1 + (k + 1) + 1 := rfl
-
-private theorem map_get! {S : Array (Array Nat)} {f : Array Nat → Array Nat} {k : Nat}
-    (hk : k < S.size) : (S.map f)[k]! = f S[k]! := by
-  rw [getElem!_pos (S.map f) k (by simpa using hk), Array.getElem_map, getElem!_pos S k hk]
 
 theorem letter_sound {n w kS : Nat} {PS PSI : Nat → Nat} {S : Array (Array Nat)}
     (hS : S.size = kS ∧ ∀ j < kS, S[j]! = unpack n w (PS j))
@@ -193,7 +137,7 @@ theorem letter_sound {n w kS : Nat} {PS PSI : Nat → Nat} {S : Array (Array Nat
     rw [hL]
     refine ⟨?_, perm_inv_lt (hperm _ hj)⟩
     unfold letterA
-    rw [iteF h0, et, Nat.add_sub_cancel, rawInvs, map_get! (by rw [hS.1]; exact hj), hS.2 _ hj,
+    rw [iteF h0, et, Nat.add_sub_cancel, rawInvs, CertificateChecks.KernelOm2.get_map (by rw [hS.1]; exact hj), hS.2 _ hj,
       invCand_unpack (hperm _ hj)]
 
 end CFSG.KC.LQT.Cov.T

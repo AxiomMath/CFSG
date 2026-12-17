@@ -32,6 +32,10 @@ public import CFSG.RankThree.PartOne.KF.UnitaryModel
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -67,46 +71,15 @@ theorem exists_conj_mem_of_odd_index {C : Type*} [Group C] [Finite C] {J : Subgr
   obtain ⟨y, -, hy⟩ := hxS
   exact ⟨g, hy ▸ y.2⟩
 
-theorem center_eq_bot_of_isSimpleGroup' {X : Type*} [Group X] (hX : IsSimpleGroup X)
-    (hna : ¬ ∀ a b : X, a * b = b * a) : center X = ⊥ := by
-  rcases hX.eq_bot_or_eq_top_of_normal (center X) with h | h
-  · exact h
-  · exfalso
-    apply hna
-    intro a b
-    exact (mem_center_iff.1 (h ▸ mem_top a : a ∈ center X) b).symm
-
-theorem card_centralizer_conj {C : Type*} [Group C] (g c : C) :
-    Nat.card (centralizer ({g * c * g⁻¹} : Set C)) = Nat.card (centralizer ({c} : Set C)) := by
-  refine (Nat.card_congr ((MulAut.conj g).toEquiv.subtypeEquiv fun y => ?_)).symm
-  simp only [mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe,
-    MulAut.conj_apply]
-  constructor
-  · intro h
-    calc g * y * g⁻¹ * (g * c * g⁻¹) = g * (y * c) * g⁻¹ := by group
-      _ = g * (c * y) * g⁻¹ := by rw [h]
-      _ = g * c * g⁻¹ * (g * y * g⁻¹) := by group
-  · intro h
-    have h' : g * (y * c) * g⁻¹ = g * (c * y) * g⁻¹ := by
-      calc g * (y * c) * g⁻¹ = g * y * g⁻¹ * (g * c * g⁻¹) := by group
-        _ = g * c * g⁻¹ * (g * y * g⁻¹) := h
-        _ = g * (c * y) * g⁻¹ := by group
-    rwa [mul_left_inj, mul_right_inj] at h'
-
-theorem sixteen_dvd_seven_pow_sq_sub_one' (f : ℕ) : 2 ^ 4 ∣ (7 ^ f) ^ 2 - 1 := by
-  have h := Nat.sub_dvd_pow_sub_pow (7 ^ 2) 1 f
-  rw [one_pow, ← pow_mul, mul_comm, pow_mul] at h
-  exact (by norm_num : 2 ^ 4 ∣ 7 ^ 2 - 1).trans h
-
 section Cert
 
 theorem involutionTwoPart_G2_adjoint {K : Type} [Field K] [Finite K] {p f k s : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) (hK : Nat.card K = p ^ f)
     (hs : 2 ^ s ∣ (p ^ f) ^ 2 - 1) (hks : k ≤ 2 * s - 1) (hk : k ≤ 6) :
     SeitzReduction.RankOne.InvolutionTwoPart (adjointGroup .G2 K) k := by
-  have hKodd := SeitzReduction.RankOne.FiveEx.odd_card hp hp2 hK
+  have hKodd := odd_card hp hp2 hK
   refine SeitzReduction.RankOne.involutionTwoPart_F4_E8_G2_of_innerDiag (Or.inr (Or.inr rfl)) hp
-    hp2 (fun _ => hp3) (SeitzReduction.RankOne.FiveEx.one_le_of_card hK) hK hk
+    hp2 (fun _ => hp3) (one_le_of_card_eq_pow hK) hK hk
     fun α g a hαg hα => ?_
   have hα2 : α ^ 2 = 1 := hα ▸ pow_orderOf_eq_one α
   have hα1 : α ≠ 1 := fun h => by
@@ -124,7 +97,7 @@ theorem trialityInnerTwoPartInput_of_pow {p f k s : ℕ} (hp : p.Prime) (hp2 : p
     SeitzReduction.RankOne.TrialityInnerTwoPartInput p f k := by
   classical
   intro J _ hm α hα hαi
-  have hadm := SeitzReduction.CrossChar.statedLieAdmissible_of_lieModel hm
+  have hadm := LieModel.admissible hm
   have hf : 1 ≤ f := hadm.2.1
   have htw : TwistedChevalleyModel J .D4 (p ^ f) := by
     rcases hm with ⟨ht, -⟩ | ⟨-, -, h⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
@@ -160,7 +133,7 @@ theorem trialityInnerTwoPartInput_of_pow {p f k s : ℕ} (hp : p.Prime) (hp2 : p
       Nat.card (centralizer ({c} : Set C)) := by
     rw [Nat.card_congr
       (ComponentClassification.CatLeafProof.fixedSubgroupCongrEquiv e (MulAut.conj a)).toEquiv,
-      hβc, SeitzReduction.SporadicRefine.fixedSubgroup_conj_eq_centralizerOf]
+      hβc, ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
   rw [hfix]
   have hσ3 := ringEquiv_cube_apply_eq hK3 hσ
   have hJC := GH74.GLS.Stage2.Bender.Thm1.d4_trialityFieldImage_self_le σ
@@ -227,7 +200,7 @@ theorem trialityInnerTwoPartInput_of_pow {p f k s : ℕ} (hp : p.Prime) (hp2 : p
     refine orderOf_eq_prime (by rw [← map_pow, hx2, map_one]) fun h1 => hx1 ?_
     exact mulAut_conj_injective_of_center_eq_bot hZJ (by rw [h1, map_one])
   have h2x := hG2 _ hαx
-  rw [SeitzReduction.SporadicRefine.fixedSubgroup_conj_eq_centralizerOf] at h2x
+  rw [ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at h2x
   have hle : (centralizer ({x} : Set Jg)).map Jg.subtype ≤
       centralizer ({g * c * g⁻¹} : Set C) := by
     rintro _ ⟨y, hy, rfl⟩
@@ -238,7 +211,7 @@ theorem trialityInnerTwoPartInput_of_pow {p f k s : ℕ} (hp : p.Prime) (hp2 : p
       Nat.card (centralizer ({g * c * g⁻¹} : Set C)) := by
     rw [← card_map_of_injective Jg.subtype_injective]
     exact card_dvd_of_le hle
-  rw [← card_centralizer_conj g c]
+  rw [← natCard_centralizer_conj g c]
   exact h2x.trans hdvd
 
 end Cert

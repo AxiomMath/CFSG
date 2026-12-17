@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.GMS78RuNE
 public import CFSG.Certificates.Kernel.GMS78RuGenNE
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -9,43 +11,12 @@ namespace CFSG.KC.GMS
 
 open CFSG.KLie.CT CFSG.KC.Loop
 
-private theorem andB_eq' (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-private theorem orB_eq' (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-private theorem notB_eq' (a : Bool) : notB a = !a := by cases a <;> rfl
-private theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-private theorem neStrictB_eq (y : Nat) (k : Nat → Bool) : neStrictB y k = k y := by
-  cases y <;> rfl
-
 private theorem pw2_eq' (w : Nat) : pw2 w = 2 ^ w := by
   simp [pw2, Nat.shiftLeft_eq]
 
-private theorem maskN_eq' (w : Nat) : maskN w = 2 ^ w - 1 := by
-  simp [maskN, pw2_eq']
-
 private theorem fget_eq' (X i w : Nat) : fget X i w = X / 2 ^ (i * w) % 2 ^ w := by
   change (X >>> (i * w)) &&& maskN w = _
-  rw [maskN_eq', Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
-private theorem testBit_fget' (X i w j : Nat) :
-    (fget X i w).testBit j = (decide (j < w) && X.testBit (i * w + j)) := by
-  change ((X >>> (i * w)) &&& maskN w).testBit j = _
-  rw [maskN_eq', Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one,
-    Bool.and_comm]
-
-private theorem allN_iff' {n : Nat} {f : Nat → Bool} :
-    allN n f = true ↔ ∀ i < n, f i = true := by
-  induction n with
-  | zero => exact ⟨fun _ _ hi => absurd hi (Nat.not_lt_zero _), fun _ => rfl⟩
-  | succ n ih =>
-    change andB (f n) (allN n f) = true ↔ _
-    rw [andB_eq', Bool.and_eq_true, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | h
-      · exact h2 i h
-      · exact h ▸ h1
-    · intro h
-      exact ⟨h n (Nat.lt_succ_self n), fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
+  rw [U6.CountPf.maskN_eq, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
 
 private theorem orN_testBit' {n : Nat} {f : Nat → Nat} {j : Nat} :
     (orN n f).testBit j = true ↔ ∃ i < n, (f i).testBit j = true := by
@@ -65,19 +36,11 @@ private theorem orN_testBit' {n : Nat} {f : Nat → Nat} {j : Nat} :
       · exact Or.inr ⟨i, h', h⟩
       · exact Or.inl (h' ▸ h)
 
-private theorem orN_congr {n : Nat} {f g : Nat → Nat} (h : ∀ i < n, f i = g i) :
-    orN n f = orN n g := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change f n ||| orN n f = g n ||| orN n g
-    rw [h n (Nat.lt_succ_self n), ih fun i hi => h i (Nat.lt_succ_of_lt hi)]
-
 private theorem fget_orN {n w : Nat} {f : Nat → Nat} (hf : ∀ i < n, f i < 2 ^ w) {j : Nat}
     (hj : j < n) : fget (orN n fun i => f i <<< (w * i)) j w = f j := by
   apply Nat.eq_of_testBit_eq
   intro b
-  rw [testBit_fget', Nat.mul_comm j w]
+  rw [S17.testBit_fget, Nat.mul_comm j w]
   by_cases hb : b < w
   · rw [decide_eq_true hb, Bool.true_and]
     apply Bool.eq_iff_iff.mpr
@@ -111,24 +74,8 @@ private theorem neAllL_eq {α : Type} (p : α → Bool) : ∀ l : List α, neAll
   | [] => rfl
   | a :: l => by
     change andB (p a) (neAllL p l) = _
-    rw [andB_eq', neAllL_eq p l]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, neAllL_eq p l]
     rfl
-
-private theorem neLen_eq {α : Type} : ∀ l : List α, neLen l = l.length
-  | [] => rfl
-  | _ :: l => by
-    change strictN (neLen l) Nat.succ = _
-    rw [strictN_eq', neLen_eq l]
-    rfl
-
-private theorem neGet_eq {α : Type} (d : α) : ∀ (l : List α) (k : Nat), neGet d l k = l.getD k d
-  | [], k => by simp [neGet]
-  | a :: l, 0 => by
-    change a = _
-    rw [List.getD_cons_zero]
-  | a :: l, k + 1 => by
-    change neGet d l k = _
-    rw [neGet_eq d l k, List.getD_cons_succ]
 
 private theorem neIdx_eq (l : Fin 7) : ∀ L : List (Fin 7), neIdx L l.val = L.idxOf l
   | [] => rfl
@@ -159,12 +106,6 @@ private theorem getD_bound {T : List (List Nat)} (hb : ∀ r ∈ T, ∀ x ∈ r,
   cases h : T[k]? with
   | none => simp
   | some r => exact hb r (List.mem_of_getElem? h)
-
-private theorem entry_lt {r : List Nat} (hr : ∀ x ∈ r, x < 64) (i : Nat) : r.getD i 0 < 64 := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : r[i]? with
-  | none => simp
-  | some x => exact hr x (List.mem_of_getElem? h)
 
 private noncomputable def packF (r : List Nat) : Nat → Nat → Nat :=
   List.rec (motive := fun _ => Nat → Nat → Nat) (fun _ _ => nat_lit 0)
@@ -223,6 +164,7 @@ private theorem nePack_eq {r : List Nat} (hr : ∀ x ∈ r, x < 64) :
   change packF r 64 0 = _
   rw [packF_eq r hr, Nat.shiftLeft_zero]
 
+set_option exponentiation.threshold 400 in
 private theorem nePack_lt {r : List Nat} (hr : ∀ x ∈ r, x < 64) : nePack r < 2 ^ 384 := by
   rw [nePack_eq hr]
   have hT : ∀ x ∈ r.take 64, x < 64 := fun x hx => hr x (List.mem_of_mem_take hx)
@@ -242,8 +184,8 @@ variable {conjTab : List (List Nat)} {L : List (Fin 7)}
 private theorem fget_neRows (hb : ∀ r ∈ conjTab, ∀ x ∈ r, x < 64) (l : Fin 7) :
     fget (neRows conjTab L) l.val 384 = nePack (conjTab.getD (L.idxOf l) []) := by
   change fget (orN 7 fun v => nePack (neGet [] conjTab (neIdx L v)) <<< (384 * v)) l.val 384 = _
-  rw [fget_orN (fun i _ => by rw [neGet_eq]; exact nePack_lt (getD_bound hb _)) l.isLt,
-    neIdx_eq, neGet_eq]
+  rw [fget_orN (fun i _ => by rw [CzJ.neGet_eq]; exact nePack_lt (getD_bound hb _)) l.isLt,
+    neIdx_eq, CzJ.neGet_eq]
 
 private theorem fget_row (hb : ∀ r ∈ conjTab, ∀ x ∈ r, x < 64) (l : Fin 7) {j : Nat}
     (hj : j < 64) :
@@ -253,7 +195,7 @@ private theorem fget_row (hb : ∀ r ∈ conjTab, ∀ x ∈ r, x < 64) (l : Fin 
 
 private theorem conjPerm_lt (hb : ∀ r ∈ conjTab, ∀ x ∈ r, x < 64) (l : Fin 7) (j : Nat) :
     Gen.neConjPermG conjTab L l j < 64 :=
-  entry_lt (getD_bound hb _) j
+  getD_lt64 (getD_bound hb _) j
 
 private theorem foldr_lt (hb : ∀ r ∈ conjTab, ∀ x ∈ r, x < 64) :
     ∀ (u : List (Fin 7)) {i : Nat}, i < 64 → u.foldr (Gen.neConjPermG conjTab L) i < 64
@@ -267,8 +209,8 @@ private theorem nePermW_eq (hb : ∀ r ∈ conjTab, ∀ x ∈ r, x < 64) :
   | l :: u => by
     change strictN (nePermW (neRows conjTab L) u) (fun P => orN 64 fun i =>
         fget (fget (neRows conjTab L) l.val 384) (fget P i 6) 6 <<< (6 * i)) = _
-    rw [strictN_eq', nePermW_eq hb u]
-    apply orN_congr
+    rw [KS.Ord.strictN_eqO, nePermW_eq hb u]
+    apply CTIBq.Aux.orN_congr
     intro i hi
     rw [fget_orN (fun i hi => foldr_lt hb u hi) hi, fget_row hb l (foldr_lt hb u hi)]
     rfl
@@ -282,7 +224,7 @@ private noncomputable def gpack (lst : List Nat) : Nat := orN 64 fun i => lst.ge
 private theorem nePermW_gpack (hb : ∀ r ∈ conjTab, ∀ x ∈ r, x < 64) (u : List (Fin 7)) :
     nePermW (neRows conjTab L) u = gpack (Gen.neActPermG conjTab L u) := by
   rw [nePermW_eq hb u]
-  apply orN_congr
+  apply CTIBq.Aux.orN_congr
   intro i hi
   rw [actPerm_getD u hi]
 
@@ -300,10 +242,10 @@ private theorem neNodup_spec : ∀ Vs : List Nat, neNodup Vs = true → Vs.Nodup
   | [], _ => List.nodup_nil
   | U :: rest, h => by
     change andB (neAllL (fun V => notB (Nat.beq U V)) rest) (neNodup rest) = true at h
-    rw [andB_eq', Bool.and_eq_true, neAllL_eq, List.all_eq_true] at h
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, neAllL_eq, List.all_eq_true] at h
     refine List.nodup_cons.2 ⟨fun hm => ?_, neNodup_spec rest h.2⟩
     have := h.1 U hm
-    rw [notB_eq', Nat.beq_refl] at this
+    rw [O8.PA.ctNotB_eq, Nat.beq_refl] at this
     exact Bool.false_ne_true this
 
 private noncomputable def hitF (r : List Nat) : Nat → Nat :=
@@ -344,7 +286,7 @@ private theorem witMask_spec : ∀ (wit : List (ℕ × ℕ × ℕ)) (m : Nat),
       · rw [hc] at h
         change (pw2 (20 * a + b)).testBit m = true at h
         rw [pw2_eq', Nat.testBit_two_pow, decide_eq_true_eq] at h
-        rw [andB_eq', Bool.and_eq_true] at hc
+        rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hc
         exact ⟨(a, b, c), List.mem_cons_self, Nat.blt_eq.mp hc.1, Nat.blt_eq.mp hc.2, h⟩
     · obtain ⟨t, ht, h⟩ := witMask_spec wit m h
       exact ⟨t, List.mem_cons_of_mem _ ht, h⟩
@@ -381,7 +323,7 @@ theorem ne_sound (mulTab conjTab : List (List ℕ)) (L : List (Fin 7))
     (h1 : kAct mulTab conjTab L actWords orbitWords wit = true) (h2 : kW0 conjTab L w = true) :
     Gen.neActCheckG conjTab L mulTab actWords orbitWords wit = true ∧
       Gen.neW0CheckG conjTab L w = true := by
-  simp only [kAct, andB_eq', Bool.and_eq_true, neStrictB_eq] at h1
+  simp only [kAct, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, CzJ.neStrictB_eq] at h1
   obtain ⟨hbM, hbC, hhit, hact, horb, hnd, hlen1, hlen2, hwit⟩ := h1
   have hbM' := neBoundK_spec hbM
   have hbC' := neBoundK_spec hbC
@@ -390,15 +332,15 @@ theorem ne_sound (mulTab conjTab : List (List ℕ)) (L : List (Fin 7))
     simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq]
     refine ⟨⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
     · intro j _ i _
-      exact ⟨entry_lt (getD_bound hbM' j) i, entry_lt (getD_bound hbC' j) i⟩
+      exact ⟨getD_lt64 (getD_bound hbM' j) i, getD_lt64 (getD_bound hbC' j) i⟩
     · intro k hk j hj
-      have e := Nat.eq_of_beq_eq_true (allN_iff'.mp hhit k hk)
+      have e := Nat.eq_of_beq_eq_true (FixBoundK.Pair.fbkP_allN.mp hhit k hk)
       have hbit : (hitF (neGet [] conjTab k) 64).testBit j = true := by
         change (neHit (neGet [] conjTab k)).testBit j = true
-        rw [e, maskN_eq', Nat.testBit_two_pow_sub_one, decide_eq_true_eq]
+        rw [e, U6.CountPf.maskN_eq, Nat.testBit_two_pow_sub_one, decide_eq_true_eq]
         exact hj
       obtain ⟨i, hi, hv⟩ := hitF_spec _ 64 j hbit
-      rw [neGet_eq] at hv
+      rw [CzJ.neGet_eq] at hv
       rw [List.any_eq_true]
       exact ⟨i, List.mem_range.2 hi, beq_iff_eq.2 hv⟩
     · intro u hu l hl
@@ -411,13 +353,13 @@ theorem ne_sound (mulTab conjTab : List (List ℕ)) (L : List (Fin 7))
         rw [List.map_map]
         exact List.map_congr_left fun u _ => nePermW_gpack hbC' u] at h
       exact List.Pairwise.of_map gpack (fun a b hab e => hab (congrArg gpack e)) h
-    · rw [← neLen_eq]
+    · rw [← S17.neLen_eq]
       exact hlen1
-    · rw [← neLen_eq]
+    · rw [← S17.neLen_eq]
       exact hlen2
     · intro k hk l hl
-      have hh := allN_iff'.mp (allN_iff'.mp hwit k hk) l hl
-      rw [orB_eq', notB_eq', Bool.or_eq_true] at hh
+      have hh := FixBoundK.Pair.fbkP_allN.mp (FixBoundK.Pair.fbkP_allN.mp hwit k hk) l hl
+      rw [HeAutK.oB_eq, O8.PA.ctNotB_eq, Bool.or_eq_true] at hh
       rw [Bool.or_eq_true]
       by_cases hkl : k < l
       · right
@@ -434,15 +376,15 @@ theorem ne_sound (mulTab conjTab : List (List ℕ)) (L : List (Fin 7))
         omega
       · left
         simp [hkl]
-  · simp only [kW0, andB_eq', Bool.and_eq_true, neStrictB_eq] at h2
+  · simp only [kW0, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, CzJ.neStrictB_eq] at h2
     obtain ⟨-, h2⟩ := h2
     unfold Gen.neW0CheckG
     simp only [List.all_eq_true, List.mem_range]
     intro i hi
     rcases i with _ | i
     · simp
-    · have hh := allN_iff'.mp h2 i (by omega)
-      rw [notB_eq'] at hh
+    · have hh := FixBoundK.Pair.fbkP_allN.mp h2 i (by omega)
+      rw [O8.PA.ctNotB_eq] at hh
       have key : fget (nePermW (neRows conjTab L) w) (i + 1) 6 =
           (Gen.neActPermG conjTab L w).getD (i + 1) 0 := by
         rw [nePermW_eq hbC', fget_orN (fun j hj => foldr_lt hbC' w hj) hi, actPerm_getD w hi]

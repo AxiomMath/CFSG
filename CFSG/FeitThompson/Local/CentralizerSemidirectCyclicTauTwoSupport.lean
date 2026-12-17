@@ -11,6 +11,9 @@ import CFSG.FeitThompson.Local.QuotientFittingInvariantComplement
 import CFSG.FeitThompson.Local.ControlledPlaneCentralizersPrimeCore
 import CFSG.FeitThompson.Foundations.SolvableHallExistence
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -43,7 +46,7 @@ theorem isHallSubgroup_subgroupOf_sigmaCore_inf_centralizer
   have hDC : sigmaCore M ⊓ centralizer (H : Set G) ≤ M ⊓ centralizer (H : Set G) := by
     rw [hDeq]; exact inf_le_right
   constructor
-  · rw [natCard_subgroupOf_of_le hDC]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hDC]
     exact isPiNumber_iff.2 fun p hp => isPiSubgroup_iff.1 hS.isPiSubgroup p
       (Nat.primeFactors_mono (Subgroup.card_dvd_of_le inf_le_left) Nat.card_pos.ne' hp)
   · refine isPiNumber_iff.2 fun p hp => ?_
@@ -91,7 +94,7 @@ theorem exists_isCyclic_tauTwoPrimes_internalSemidirectProduct_centralizer
       (sigmaCore M ⊓ centralizer (H : Set G)) X :=
     ⟨hsup, le_normalizer_sigmaCore_inf_centralizer M H, disjoint_iff.2 hinf⟩
   have hXσ : ∀ p ∈ (Nat.card ↥X).primeFactors, p ∉ sigmaPrimes M := fun p hp =>
-    isPiNumber_iff.1 hX₀.natCard p (by rwa [← hXsub, natCard_subgroupOf_of_le hXC])
+    isPiNumber_iff.1 hX₀.natCard p (by rwa [← hXsub, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hXC])
   have hXκ : ∀ p ∈ (Nat.card ↥X).primeFactors, p ∉ kappaPrimes M := fun p hp =>
     @FBG_sigma_hall_centralizer_excludes_kappa h₁ h₃ h₄ h₆ G _ (Fintype.ofFinite G) hG M hM π H
       hHbot hHall p (Nat.primeFactors_mono (Subgroup.card_dvd_of_le hXC) Nat.card_pos.ne' hp)
@@ -100,7 +103,7 @@ theorem exists_isCyclic_tauTwoPrimes_internalSemidirectProduct_centralizer
       simp only [Set.mem_compl_iff, Set.mem_union, not_or]
       exact ⟨hXσ p hp, hXκ p hp⟩
   have hHX : H ≤ sigmaCore M ⊓ centralizer (X : Set G) :=
-    le_inf hHall.le (le_centralizer_of_le_centralizer
+    le_inf hHall.le (CFSG.le_centralizer_comm
       (hXC.trans (inf_le_right : C ≤ centralizer (H : Set G))))
   have hCX : sigmaCore M ⊓ centralizer (X : Set G) ≠ ⊥ := fun h =>
     hHbot (le_bot_iff.1 (h ▸ hHX))

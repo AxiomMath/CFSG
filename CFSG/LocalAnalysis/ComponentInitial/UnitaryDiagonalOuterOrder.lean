@@ -203,3 +203,27 @@ theorem unitary_full_diagonal_outer_order (h : UnitaryFieldData p f K) (hn : 3 �
     exact (QuotientGroup.eq_one_iff x).1 h3
 
 end CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B2.T4.T4OutCore
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
+open CFSG.ComponentClassification.OuterAutomorphisms (inner)
+variable {p : ℕ} {f : ℕ} {K : Type} [Field K] {n : ℕ} (h : UnitaryFieldData p f K)
+
+public theorem commutator_mem_primeFormD' (hn : 3 ≤ n) (hq : ¬(n = 3 ∧ p ^ f = 2))
+    (α β : MulAut (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))) :
+    α * β * α⁻¹ * β⁻¹ ∈ primeFormD h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
+  have : Finite K := h.finite
+  have : IsCyclic (K ≃+* K) := (card_ringAut_and_isCyclic h.prime K h.card).2
+  obtain ⟨-, -, -, -, -, -, -, hFker, -, -, -⟩ :=
+    unitary_prime_form_full_semilinear_realization h isPrimeFormGram_one hn hq
+  set F := primeFormFieldFactor h (isPrimeFormGram_one (n := n) (K := K)) hn hq
+  rw [← hFker, MonoidHom.mem_ker, map_mul F, map_mul F, map_mul F, map_inv F, map_inv F,
+    (IsCyclic.isMulCommutative (α := K ≃+* K)).is_comm.comm (F α) (F β), mul_inv_cancel_right,
+    mul_inv_cancel]
+
+end CFSG.GH74.Generic.BProg.B2.T4.T4OutCore

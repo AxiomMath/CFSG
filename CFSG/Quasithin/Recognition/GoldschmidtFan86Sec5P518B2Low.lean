@@ -13,12 +13,6 @@ open SimpleGraph
 
 variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
 
-theorem normal_subgroupOf_of_conj {M N : Subgroup G}
-    (h : ∀ m ∈ M, ∀ n ∈ N, m * n * m⁻¹ ∈ N) : (N.subgroupOf M).Normal :=
-  ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    exact h g g.2 n hn⟩
-
 theorem ballStab_two_le_nbr (v : V) : ballStab Γ G 2 v ≤ nbrStab Γ G v := by
   intro g hg
   rw [mem_ballStab] at hg
@@ -47,8 +41,8 @@ theorem lowerBound_of_layers (F : FanTree Γ G) {v : V} {x : G}
     rwa [show g • v = v from hg] at this
   have hx5 : x ^ 5 = 1 := by rw [← hxo]; exact pow_orderOf_eq_one x
   exact three_layers (F.nbrStab_isPGroup v) hx5 hB1 hN
-    (normal_subgroupOf_of_conj fun m hm n hn => hBconj m (hKst hm) n hn)
-    (normal_subgroupOf_of_conj fun m hm n hn => hNn m (hBst hm) n hn)
+    (LargeExtraspecial.S4.normal_subgroupOf_of_conj fun m hm n hn => hBconj m (hKst hm) n hn)
+    (LargeExtraspecial.S4.normal_subgroupOf_of_conj fun m hm n hn => hNn m (hBst hm) n hn)
     (fun q hq => nbrStab_conj_mem F hxv hq)
     (fun n hn => hBconj x hx n hn)
     (fun n hn => hNn x hx n hn) e1 e2 e3

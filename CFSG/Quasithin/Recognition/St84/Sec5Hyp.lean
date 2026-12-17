@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.St84.Sec4Local
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -419,7 +420,7 @@ private theorem card_pCoreOf_eq_pow_of_odd (Y : Setup Γ G) (i : ℤ) {A H : Sub
   have : Finite ↥(pCoreOf 2 A) :=
     Finite.of_injective (Subgroup.inclusion (CFSG.LieType.BorelTits.pCoreOf_le 2 A))
       (Subgroup.inclusion_injective (CFSG.LieType.BorelTits.pCoreOf_le 2 A))
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (pCoreOf_isPGroup' A)
+  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (ASVolI.burnsideI23x_pCoreOf_isPGroup A)
   have hKodd : Odd (Nat.card Y.K) := Y.odd_card_K
   have hseq : Nat.card Y.K * 2 ^ m = Nat.card H * 2 ^ j := by
     rw [mul_comm (Nat.card H) (2 ^ j), ← hcard, hKcard, hm]
@@ -453,7 +454,7 @@ private theorem card_pCoreOf_eq_one_of_arcStab_eq_GT (Y : Setup Γ G)
     (hodd : Odd (Nat.card Y.GT)) {a b : ℤ} (h : Y.arcStab a b = Y.GT) :
     Nat.card (pCoreOf 2 (Y.arcStab a b)) = 1 := by
   rw [h]
-  have h2 : IsPGroup 2 (pCoreOf 2 Y.GT) := pCoreOf_isPGroup' Y.GT
+  have h2 : IsPGroup 2 (pCoreOf 2 Y.GT) := ASVolI.burnsideI23x_pCoreOf_isPGroup Y.GT
   rcases h2.card_eq_or_dvd with h' | h'
   · exact h'
   · exact absurd (h'.trans (Subgroup.card_dvd_of_le

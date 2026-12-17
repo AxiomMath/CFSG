@@ -93,8 +93,8 @@ theorem subset_rootBlock_and_ne_of_isSymplecticTransvection {X : Type} [Group X]
     intro x hx
     obtain ⟨g, rfl⟩ := isConj_iff.mp ((hEs x).mp hx)
     refine ⟨spEnd (ψ g) u, fun h0 => hu ?_, ?_⟩
-    · rw [← spEnd_spEnd_inv_apply (ψ g)⁻¹ u, inv_inv, h0, map_zero]
-    · rw [map_mul, map_mul, map_inv, hψs, conj_spTransvection]
+    · rw [← RankThree.PartOne.CTP.spEnd_spEnd_inv (ψ g)⁻¹ u, inv_inv, h0, map_zero]
+    · rw [map_mul, map_mul, map_inv, hψs, RankThree.PartOne.CTP.spTransvection_conj]
   have hroot : ∀ t ∈ E, ∀ c' : F, c' ≠ 0 → ψ t = spTransvection u c' → t ∈ rootBlock E s := by
     intro t ht c' hc' htc
     refine ⟨ht, fun y hy => ?_⟩
@@ -111,7 +111,7 @@ theorem subset_rootBlock_and_ne_of_isSymplecticTransvection {X : Type} [Group X]
     have hx : g * s * g⁻¹ ∈ E := hconjE g s hs
     rw [← hEq] at hx
     have h1 := (hx.2 s hs).mpr (Commute.refl s)
-    rw [hcomm, map_mul, map_mul, map_inv, hψs, hg, conj_spTransvection,
+    rw [hcomm, map_mul, map_mul, map_inv, hψs, hg, RankThree.PartOne.CTP.spTransvection_conj,
       commute_spTransvection_iff hc hc, spEnd_spTransvection] at h1
     simp only [map_add, map_smul, smul_eq_mul,
       spForm_isAlt u, one_mul, zero_add] at h1
@@ -125,7 +125,7 @@ theorem subset_rootBlock_and_ne_of_isSymplecticTransvection {X : Type} [Group X]
       rintro rfl
       exact hw (zero_smul _ _)
     exact hroot t htE (a * a * c) (mul_ne_zero (mul_ne_zero ha ha) hc)
-      (by rw [htw, spTransvection_smul_eq])
+      (by rw [htw, RankThree.PartOne.CTP.spTransvection_smul])
   exfalso
   push Not at hprop
   have hCN : ∀ x ∈ β, ∀ g : X, Commute g x → g ∈ Subgroup.normalizer β := by
@@ -158,7 +158,7 @@ theorem subset_rootBlock_and_ne_of_isSymplecticTransvection {X : Type} [Group X]
       obtain ⟨x, hxw, hxu⟩ := exists_spForm_eq_zero_ne_zero hw hwu
       obtain ⟨g, hgN, hg⟩ := hcen t htβ w htw x hxw 1
       have hψt' : ψ (g * s * g⁻¹) = spTransvection (spEnd (spTransvection x 1) u) c := by
-        rw [map_mul, map_mul, map_inv, hg, hψs, conj_spTransvection]
+        rw [map_mul, map_mul, map_inv, hg, hψs, RankThree.PartOne.CTP.spTransvection_conj]
       have hB : spForm k F u (spEnd (spTransvection x 1) u) ≠ 0 := by
         rw [spEnd_spTransvection]
         simp only [map_add, map_smul, smul_eq_mul, spForm_isAlt u, one_mul, zero_add]

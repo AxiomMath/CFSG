@@ -54,7 +54,7 @@ theorem stepC_proved {n : ℕ} : StepC n := by
         (sig Rd hsa hW)).map (orbW Rd (u * t)).subtype := by
       refine iSup₂_le fun M hM => ?_
       obtain ⟨c, hc, e⟩ := h.exists_conj_of_nbr hs hM.1 hM.2
-      have hfixM := secAct_eq_of_le_centralizer (conjInvariant_conjClass (tightCore Rd)) hsa
+      have hfixM := secAct_eq_of_le_centralizer (Asc77.conjInvariant_conjClass (tightCore Rd)) hsa
         (h.le_centralizer_of_mem' hs hM.1)
       have hle : conjSub (⟨c, hc⟩ : ↥(orbW Rd (u * t))) (imgW Rd (u * t) (tightCore Rd)) ≤
           sigmaFixGen (imgW Rd (u * t) (tightCore Rd)) (sig Rd hsa hW) := by

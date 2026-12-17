@@ -11,6 +11,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3WAStarMain
 public import CFSG.ClassicalInvolution.Q3.Q3WMain
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieDefs
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoStandardDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -40,7 +41,7 @@ theorem twinInvolutionRow3 {tY : StatedLieTag} {nY : ℕ} (rf : TwinRowFacts3 tY
     rintro rfl
     exact hnot hw
   have hKΩ : K ∈ centralizingMembers (conjClass3 K) {z} :=
-    ⟨hK, isSubnormal_le hR.cls.subnormal⟩
+    ⟨hK, Open.IsSubnormal.le hR.cls.subnormal⟩
   have hFT : FalseTwinPure (conjClass3 K) K T z w :=
     { conj := hR.inClass.conjInvariant
       trans := fun M ⟨g, hg⟩ => ⟨g, hg⟩
@@ -50,8 +51,8 @@ theorem twinInvolutionRow3 {tY : StatedLieTag} {nY : ℕ} (rf : TwinRowFacts3 tY
       hw := isUniqueInvolution_of_exact3 (hex T hT.mem.1) hw
       hwz := hwz
       hKT := Ne.symm hT.ne
-      hKc := isSubnormal_le hR.cls.subnormal
-      hTc := isSubnormal_le hw.subnormal
+      hKc := Open.IsSubnormal.le hR.cls.subnormal
+      hTc := Open.IsSubnormal.le hw.subnormal
       hTz := hT.mem.2
       commK := hT.comm_K
       commT := hT.comm_T
@@ -155,7 +156,7 @@ theorem twinInvolutionRow3 {tY : StatedLieTag} {nY : ℕ} (rf : TwinRowFacts3 tY
       · calc g * u₀ = (g * u₀ * g⁻¹) * g := by group
           _ = ε * g := by rw [h1]
           _ = u₀ * g := by rw [hεu]
-    rw [CoreAssembly.center_eq_bot hnab, Subgroup.mem_bot] at hcen
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hcen
     exact hu1 hcen
   ·
     have hnorm : (Subgroup.centralizer ({u₀} : Set G)).Normal := by

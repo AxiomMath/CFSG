@@ -20,12 +20,12 @@ theorem uc22p2214_pCoreOf_inf_le {M X : Subgroup G} (hXM : X ≤ M) : pCoreOf 2 
     intro y
     constructor
     · rintro ⟨hy1, hy2⟩
-      refine ⟨uc22br4_conj_mem_map_of_characteristic (D := CFSG.pCore 2 ↥M) (le_normalizer (hXM hx)) hy1,
+      refine ⟨conj_mem_map_of_characteristic' (D := CFSG.pCore 2 ↥M) (le_normalizer (hXM hx)) hy1,
         X.mul_mem (X.mul_mem hx hy2) (X.inv_mem hx)⟩
     · rintro ⟨hy1, hy2⟩
       have e : y = x⁻¹ * (x * y * x⁻¹) * x⁻¹⁻¹ := by group
       rw [e]
-      refine ⟨uc22br4_conj_mem_map_of_characteristic (D := CFSG.pCore 2 ↥M) (le_normalizer (M.inv_mem (hXM hx)))
+      refine ⟨conj_mem_map_of_characteristic' (D := CFSG.pCore 2 ↥M) (le_normalizer (M.inv_mem (hXM hx)))
         hy1, X.mul_mem (X.mul_mem (X.inv_mem hx) hy2) (X.inv_mem (X.inv_mem hx))⟩
   · exact (CFSG.pCore_isPGroup.map M.subtype).to_le inf_le_left
 
@@ -36,7 +36,7 @@ theorem uc22p2214_centralizesBar_conjClosure {M K : Subgroup G} {a : G}
     CentralizesBar a (conjClosure M K) := by
   set X := conjClosure M K
   have hnorm : ∀ x ∈ X, ∀ y ∈ pCoreOf 2 X, x * y * x⁻¹ ∈ pCoreOf 2 X := fun x hx y hy =>
-    uc22br4_conj_mem_map_of_characteristic (D := CFSG.pCore 2 ↥X) (le_normalizer hx) hy
+    conj_mem_map_of_characteristic' (D := CFSG.pCore 2 ↥X) (le_normalizer hx) hy
   let H : Subgroup G :=
     { carrier := {x | x ∈ X ∧ a * x * a⁻¹ * x⁻¹ ∈ pCoreOf 2 X}
       mul_mem' := by

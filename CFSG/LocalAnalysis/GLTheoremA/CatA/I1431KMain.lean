@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS05I1416Spor
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.LieCompHolds
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Inputs122
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.CrossCharOdd
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
 
 public section
 
@@ -19,14 +20,6 @@ open CFSG.HardMathSupport.Solomon.LocalBalance (barAut)
 open CFSG.HardMathSupport.Dickson.Sec6.I1431 (RkY)
 
 open scoped commutatorElement
-
-private theorem i1431_char_prime (d : TauCeti.LieTypeIndex) : d.characteristic.Prime := by
-  cases d <;> simp <;> first | exact ‹TauCeti.PrimePower›.prime_p | exact Nat.prime_two | exact Nat.prime_three
-
-private theorem i1431_catalogIs_congr {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    {Q : TauCeti.CFSGIndex → Prop} (h : catalogIs T Q) : catalogIs S Q :=
-  let ⟨i, hi, ⟨f⟩⟩ := h
-  ⟨i, hi, ⟨e.trans f⟩⟩
 
 section MainCerts
 
@@ -42,7 +35,7 @@ theorem i1431ClAt_of_XK (hSpor : I1431SporSK) (hChev : I1431ChevTwoS) (G : Type)
     intro h
     rw [h, orderOf_one] at ha
     omega
-  have hap : IsPGroup 3 (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hx3
+  have hap : IsPGroup 3 (Subgroup.zpowers x) := ggIsPGroup_zpowers hx3
   have hncent : ¬ CentMod 3 K x := fun h => hnot (i1431_le_sup_of_centMod hp hK hap h hJ)
   have haK : a ∈ Subgroup.centralizer (K : Set G) :=
     Subgroup.mem_centralizer_iff.2 fun k hk => Subgroup.mem_centralizer_singleton_iff.1 (hK.1 hk)
@@ -69,11 +62,11 @@ theorem i1431ClAt_of_XK (hSpor : I1431SporSK) (hChev : I1431ChevTwoS) (G : Type)
       obtain ⟨g⟩ := nonempty_pSimple_equiv_chevTransfer hp hxN hap hJ
       exact hSpor (PSimple 3 K) s ⟨e⟩ hKPS (chevAut 3 K ⟨x, hxN⟩) (chevAut_pow_eq_one 3 K hxN hx3)
         (fun h => hncent ((chevAut_eq_one_iff hp hK hxN).1 h)) (chevTransfer 3 K J)
-        (glaPComponent_chevTransfer hp hxN hap hJ) (i1431_catalogIs_congr g.symm hJU)
+        (glaPComponent_chevTransfer hp hxN hap hJ) (MovingAround.Lemma1315b.catalogIs_of_equiv g.symm hJU)
     subst hs
     exact ⟨TauCeti.CFSGIndex.sporadic .Co2, (i1431List_iff _).2 (Or.inl rfl), ⟨e⟩⟩
   | lie d =>
-    have hr : d.1.characteristic.Prime := i1431_char_prime d.1
+    have hr : d.1.characteristic.Prime := TauCeti.LieTypeIndex.characteristic_prime d.1
     have hKr : IsChevSimple d.1.characteristic (PSimple 3 K) :=
       Or.inl ⟨TauCeti.CFSGIndex.lie d, by simp [onLie], ⟨e⟩⟩
     have hxN' : Subgroup.zpowers x ≤ Subgroup.normalizer (K : Set G) := Subgroup.zpowers_le.2 hxN
@@ -91,7 +84,7 @@ theorem i1431ClAt_of_XK (hSpor : I1431SporSK) (hChev : I1431ChevTwoS) (G : Type)
       (chevClosureQAt_of_lieComp_lieComps (G := G) lieComp_holds
         (fun _ hq' h5 => lieCompsOn_holds hq' h5) hp hp2)
         hp hp2 d.1.characteristic hr (S9.cx a) K (Subgroup.zpowers x) hX hK hKr
-        (i1431_isElemAbelian_zpowers hx3) hxN' J (by rw [hcen]; exact hJ)
+        (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers hx3) hxN' J (by rw [hcen]; exact hJ)
     rcases i1431_char_two_or_three CFSG.LocalAnalysis.GLTheoremB.MovingAround.CrossCharOdd.input3_3_OddChar_holds
       hJr hJU with h2 | h3
     ·
@@ -107,7 +100,7 @@ theorem i1431ClAt_of_XK (hSpor : I1431SporSK) (hChev : I1431ChevTwoS) (G : Type)
       obtain ⟨i, hi, f⟩ := hChev (PQuot 3 K) (isQuasisimple_pQuot_of_glaPComponent hp hK)
         (glaPPrimeCore_quotient_eq_bot hp) hRk hY (barAut 3 K ⟨x, hxN⟩) hξ3 hξ1
         ((J.subgroupOf K).map (pQuotHom 3 K)) (glaPComponent_map_pQuotHom hp hxN hap hJ)
-        (i1431_catalogIs_congr g.symm hJU)
+        (MovingAround.Lemma1315b.catalogIs_of_equiv g.symm hJU)
       exact ⟨i, (i1431List_iff i).2 (Or.inr hi), f⟩
     ·
       rw [h3] at hKr

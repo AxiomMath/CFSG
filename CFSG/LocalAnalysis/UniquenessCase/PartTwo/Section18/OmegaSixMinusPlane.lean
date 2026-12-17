@@ -67,7 +67,7 @@ theorem exists_fixed_singular_plane_of_mem_aSet {W : Type} [CommGroup W] [Finite
   have hE'O : ∀ g ∈ E', ∀ v : OW F, quadMinus 3 F b c (gv g v) = quadMinus 3 F b c v := by
     intro g hg v
     have h :=
-      CFSG.ComponentClassification.CatFC.KGHS3.isometryCore_preserves Q (hΩ (hE'Ω hg)) v
+      RankThree.GF2n.Smith81.Smith23E1.CaseASylowAb.core_isometry_prop Q (hΩ (hE'Ω hg)) v
     have h' : quadMinus 3 F b c (((g : Matrix (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2)
         (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F)).mulVec v) = quadMinus 3 F b c v := by
       rw [coe_quadMinus]

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S38PU
 public import CFSG.Quasithin.Vol2.Ch12Sec4G2NormZorn
 public import CFSG.Quasithin.MS93.SkItems
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -77,7 +78,7 @@ theorem PUHyp.exists_g2Rep
   set hU := h.isElemAbelian_Uq
   obtain ⟨K, _, _, hK, hR⟩ := hX
   have hK2 : Nat.card K = 2 := by rw [hK, pow_one]
-  have := charP_two_of_natCard_two hK2
+  have := charP_two_of_card_two hK2
   obtain ⟨π, β, hβ⟩ := (H.Mathieu.realizes_iff _ _ ⊤ _).1 hR
   let f₀ : IntMod (Uq M T L) hU →* (FFModel.zornQ (quasithinG2 K)).Mod :=
     β.comp (Subgroup.topEquiv.symm : IntMod (Uq M T L) hU ≃* ↥(⊤ : Subgroup _)).toMonoidHom
@@ -187,11 +188,6 @@ theorem PUHyp.exists_g2Rep
   · obtain ⟨l, hl, hle⟩ := hLσ δ hδ
     exact ⟨l, hl, g2QAct_injective (by rw [hφ, hle])⟩
 
-theorem pCoreOf_le_centralizer_Uq' (h : PUHyp M T L) :
-    pCoreOf 2 M ≤ Subgroup.centralizer (Uq M T L : Set G) := by
-  rw [← Subgroup.le_centralizer_iff]
-  exact h.Uq_le_Xq.trans ((PU.omegaOneCenterOf_le_centerOf _).trans inf_le_right)
-
 omit [Finite G] in
 theorem isPGroup_map_subgroupOf {X : Type*} [Group X] (φ : ↥M →* X) {P : Subgroup G}
     (hP : IsPGroup 2 ↥P) : IsPGroup 2 ↥((P.subgroupOf M).map φ) :=
@@ -232,7 +228,7 @@ theorem eq_one_iff (hR : G2Rep h f φ) (m : ↥M) :
 
 theorem map_pCoreOf (hR : G2Rep h f φ) {m : ↥M} (hm : (m : G) ∈ pCoreOf 2 M) : φ m = 1 := by
   refine (hR.eq_one_iff m).2 fun u hu => ?_
-  have hc := Subgroup.mem_centralizer_iff.mp (pCoreOf_le_centralizer_Uq' h hm) u hu
+  have hc := Subgroup.mem_centralizer_iff.mp (S38H.pCoreOf_le_centralizer_Uq h hm) u hu
   have e : ⁅u, (m : G)⁆ = 1 := by rw [commutatorElement_def, hc]; group
   rw [e]
   exact (Zq M L).one_mem

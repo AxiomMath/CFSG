@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCentral
 public import CFSG.LocalAnalysis.ComponentClassification.UGSChainKGroupTwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancingLocalKProper
 public import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,20 +27,6 @@ section Lift
 variable {G : Type} [Group G] [Finite G]
 
 local notation "π" => QuotientGroup.mk' (pPrimeCore 2 G)
-
-omit [Finite G] in
-theorem isPGroup_closure_pair {u v : G} (hu : u * u = 1) (hv : v * v = 1) (huv : u * v = v * u) :
-    IsPGroup 2 (closure ({u, v} : Set G)) := by
-  intro w
-  refine ⟨1, Subtype.ext ?_⟩
-  have key : (w : G) * w = 1 := by
-    rcases Six.mem_closure_pair_cases hu hv huv.symm w.2 with h | h | h | h <;> rw [h]
-    · exact one_mul 1
-    · exact hu
-    · exact hv
-    · rw [show u * v * (u * v) = u * (v * u) * v by group, ← huv,
-        show u * (u * v) * v = (u * u) * (v * v) by group, hu, hv, one_mul]
-  simpa [pow_two] using key
 
 omit [Finite G] in
 theorem isPGroup_closure_pair_sup {u v r : G} (hu : u * u = 1) (hv : v * v = 1)
@@ -91,8 +78,8 @@ theorem lift_swap {t z : G} (ht : t * t = 1) (hz : z * z = 1) (htz : t * z = z *
     rw [closure_le]
     intro w hw
     rcases hw with rfl | rfl
-    · exact mem_sup_left (subset_closure (by simp))
-    · exact mem_sup_left (subset_closure (by simp))
+    · exact Subgroup.mem_sup_left (subset_closure (by simp))
+    · exact Subgroup.mem_sup_left (subset_closure (by simp))
   have hE02 : IsPGroup 2 ((closure ({t, z} : Set G)).subgroupOf Et) :=
     (isPGroup_closure_pair ht hz htz).comap_subtype
   obtain ⟨P, hP⟩ := hE02.exists_le_sylow
@@ -103,7 +90,7 @@ theorem lift_swap {t z : G} (ht : t * t = 1) (hz : z * z = 1) (htz : t * z = z *
     (P.mapSurjective hπ').maximal_isPGroup.eq_of_le (hEm2.to_subgroup ⊤) le_top
   rw [Sylow.coe_mapSurjective] at htop
   obtain ⟨r₀, hr₀⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 G) rb
-  have hrbE : rb ∈ Eb := mem_sup_right (mem_zpowers rb)
+  have hrbE : rb ∈ Eb := Subgroup.mem_sup_right (mem_zpowers rb)
   have hrbm : rb ∈ Et.map π := ⟨r₀, show π r₀ ∈ Eb by rw [hr₀]; exact hrbE, hr₀⟩
   obtain ⟨⟨r, hrE⟩, hrP, hrr⟩ := mem_map.mp (htop ▸ mem_top (⟨rb, hrbm⟩ : ↥(Et.map π)))
   have hrr' : π r = rb := congrArg Subtype.val hrr

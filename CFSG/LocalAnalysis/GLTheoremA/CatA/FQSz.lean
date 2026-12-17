@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KE.SuzukiFinal
 public import CFSG.LieType.Ree.SuzukiOrder
 public import CFSG.LocalAnalysis.StandardType.MarkingChevalley
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenExcOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -23,10 +24,10 @@ theorem nonempty_szQuot_equiv {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Fin
     Nonempty (LargeEvenCenterQuot (LargeEvenSzGroup a K) ≃* suzukiGroup a K) := by
   suffices h : ∀ S : Subgroup (GL (Fin 4) K), S = suzukiGroup a K →
       Nonempty (LargeEvenCenterQuot S ≃* suzukiGroup a K) from
-    h _ (largeEvenSzGroup_eq a K)
+    h _ (Assembly.largeEvenSzGroup_eq_suzukiGroup a K)
   intro S hS
   subst hS
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq (suzuki_center_eq_bot ha hK)).trans
+  exact ⟨(QuotientGroup.quotientMulEquivOfEq (Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK)).trans
     QuotientGroup.quotientBot⟩
 
 theorem stOrderBody_suzuki {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
@@ -39,7 +40,7 @@ theorem stOrderBody_suzuki {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite
     rw [MulEquiv.orderOf_eq (MulAut.congr e) f, hord]
   have hαinn : MulAut.congr e f ∉
       CFSG.ComponentClassification.OuterAutomorphisms.inner (suzukiGroup a K) :=
-    fun h => hF f hf hord ((congr_mem_range_conj e f).1 h)
+    fun h => hF f hf hord ((congr_mem_range_conj_iff e f).1 h)
   obtain ⟨σ, h, b, k, _, _, hσp, hbp, hkcard, hconj, ⟨eH⟩⟩ :=
     suzukiPrimeFieldCosetDescent a ha K hK p hp hp2 (MulAut.congr e f) hαord hαinn
   have h1 : fixNum f = Nat.card (suzukiGroup b k) := by

@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 public section
 
@@ -9,19 +11,6 @@ namespace CFSG.ClassicalInvolution.Sp62Rec
 open Subgroup
 open scoped Pointwise
 
-theorem natCard_comap_mk {H : Type*} [Group H] [Finite H] (Q : Subgroup H) [Q.Normal]
-    (S : Subgroup (H ⧸ Q)) :
-    Nat.card (S.comap (QuotientGroup.mk' Q)) = Nat.card S * Nat.card Q := by
-  have hidx : (S.comap (QuotientGroup.mk' Q)).index = S.index :=
-    S.index_comap_of_surjective (QuotientGroup.mk'_surjective Q)
-  have hpos : 0 < S.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  refine Nat.eq_of_mul_eq_mul_right hpos ?_
-  calc Nat.card (S.comap (QuotientGroup.mk' Q)) * S.index
-      = Nat.card H := by rw [← hidx]; exact Subgroup.card_mul_index _
-    _ = Nat.card (H ⧸ Q) * Nat.card Q := Subgroup.card_eq_card_quotient_mul_card_subgroup Q
-    _ = (Nat.card S * S.index) * Nat.card Q := by rw [Subgroup.card_mul_index S]
-    _ = Nat.card S * Nat.card Q * S.index := by ring
-
 theorem exists_four_isConj_of_quotient {H : Type*} [Group H] [Finite H] (Q : Subgroup H) [Q.Normal]
     (hQ : Odd (Nat.card Q)) {z : H} (hz : z * z = 1) (D : Subgroup (H ⧸ Q)) (hD4 : Nat.card D = 4)
     (hD2 : ∀ d ∈ D, d * d = 1) (hDz : ∀ d ∈ D, d ≠ 1 → IsConj d (z : H ⧸ Q)) :
@@ -29,7 +18,7 @@ theorem exists_four_isConj_of_quotient {H : Type*} [Group H] [Finite H] (Q : Sub
       ∀ d ∈ D₀, d ≠ 1 → IsConj d z := by
   set π : H →* H ⧸ Q := QuotientGroup.mk' Q
   have hDt : 2 ^ 2 ∣ Nat.card (D.comap π) := by
-    rw [natCard_comap_mk, hD4]
+    rw [card_comap_mk, hD4]
     exact dvd_mul_right _ _
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := D.comap π) 2 hDt
   obtain ⟨D₀, hD₀card, hD₀le⟩ : ∃ D₀ : Subgroup H, Nat.card D₀ = 4 ∧ D₀ ≤ D.comap π :=
@@ -76,11 +65,11 @@ theorem exists_four_isConj_of_quotient {H : Type*} [Group H] [Finite H] (Q : Sub
   have hord : orderOf (π d) = 2 := orderOf_eq_prime hπd_sq hπd1
   set M : Subgroup H := (zpowers (π d)).comap π with hM
   have hMcard : Nat.card M = 2 * Nat.card Q := by
-    rw [hM, natCard_comap_mk, Nat.card_zpowers, hord]
+    rw [hM, card_comap_mk, Nat.card_zpowers, hord]
   have hdM : d ∈ M := by rw [hM, mem_comap]; exact mem_zpowers _
   have hz'M : z' ∈ M := by rw [hM, mem_comap, hπz']; exact mem_zpowers _
   have hfac : (Nat.card M).factorization 2 = 1 := by
-    rw [hMcard, Nat.factorization_mul (by norm_num) (Nat.card_pos (α := Q)).ne', Finsupp.add_apply,
+    rw [hMcard, Nat.factorization_mul (by norm_num) (Nat.card_pos (α := Q)).ne', add_apply,
       Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd hQ.not_two_dvd_nat]
   have hcardP : ∀ y ∈ M, y * y = 1 → y ≠ 1 → Nat.card ((zpowers y).subgroupOf M) = 2 ^

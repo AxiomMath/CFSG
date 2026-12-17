@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB42Sp4Excl
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -272,7 +273,7 @@ theorem twoF_label {f : ℕ} (hf : 2 ≤ f)
   have hπ'nt : ∃ g, repOf π g ≠ 1 :=
     ⟨invX F, fun h1 => invX_ne_one (hπ'inj (h1.trans (map_one (repOf π)).symm))⟩
   obtain ⟨hnontriv, hirr⟩ :=
-    (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff (repOf π)).mp Fact.out
+    (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff (repOf π)).mp Fact.out
   have hsum : SimpleSummandsStable π A := by
     obtain ⟨g, hg⟩ := hπ'nt
     obtain ⟨x, hx⟩ : ∃ x, repOf π g x ≠ x := by

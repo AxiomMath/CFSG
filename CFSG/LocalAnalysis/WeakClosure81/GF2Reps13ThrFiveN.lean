@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrIso
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.Frobenius
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.Numerics
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13FoundC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -75,7 +76,7 @@ theorem s13_case_five_N (h : Cfg133 A t 5) :
   have hPodd : Odd (Nat.card P) := by rw [hcardP]; norm_num
   have hUfixX : U ⊓ fixV (Subgroup.zpowers x) = ⊥ := by
     rw [inf_comm, hzeq]
-    exact CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' hW2 hPodd
+    exact EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW2 hPodd
   have hUfixP : U ⊓ fixV P = ⊥ := by
     rw [hzeq] at hUfixX
     exact hUfixX
@@ -160,7 +161,7 @@ theorem s13_case_five_N (h : Cfg133 A t 5) :
   have hsSup : sSupIndep (conjSubs A U) :=
     sSupIndep_conjSubs_of_isotypic h.hW A O P (s13_pCore_facts A 5).2.1
       (s13_pCore_facts A 5).1 hPO U hirr hiso
-  refine ⟨P, hPO, ?_, ⟨hcycP, hcardP⟩, hrkU, fun n hn => s13_map_conj_eq_of_normalizes hOn hn⟩
+  refine ⟨P, hPO, ?_, ⟨hcycP, hcardP⟩, hrkU, fun n hn => s16t_ten_map_conj_eq hOn hn⟩
   exact ⟨5, Nat.prime_five, hPO, hcne, hsSup, Or.inr (Or.inl ⟨⟨hcycP, hcardP⟩, hrkU⟩)⟩
 
 end CFSG.LocalAnalysis.WeakClosure81

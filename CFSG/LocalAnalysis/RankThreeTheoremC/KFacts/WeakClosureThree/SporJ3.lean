@@ -3,21 +3,13 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureThree.Witness
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3Sylow
 public import CFSG.LocalAnalysis.AGLEmbedding.J3Target
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureThree
 
 open CFSG.Open CFSG.Blueprint
-
-theorem mem_normalizer_of_map_eq {G : Type*} [Group G] {A : Subgroup G} {g : G}
-    (h : A.map (MulAut.conj g).toMonoidHom = A) : g ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  have key : g * x * g⁻¹ ∈ A.map (MulAut.conj g).toMonoidHom ↔ x ∈ A :=
-    Subgroup.mem_map_iff_mem (MulAut.conj g).injective
-  rw [h] at key
-  exact key.symm
 
 theorem centralFusionAt_of_J3
     {K : Type} [Group K] [Finite K] (e : K ≃* (TauCeti.CFSGIndex.sporadic .J3).Group) :
@@ -33,7 +25,7 @@ theorem centralFusionAt_of_J3
   push Not at hcon
   have hle : Subgroup.normalizer ((T : Subgroup K) : Set K) ≤
       Subgroup.normalizer ((A : Subgroup K) : Set K) := fun g hg =>
-    mem_normalizer_of_map_eq (hcon g hg)
+    mem_normalizer_of_map_conj_eq' (hcon g hg)
   have hAZ : A ≤ CFSG.Quasithin.centerOf (T : Subgroup K) := by
     intro a ha
     refine Subgroup.mem_inf.2 ⟨hAT ha, ?_⟩

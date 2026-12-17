@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1K326Crit
 public import CFSG.GH74.GLS.Basic
 public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.LocalAnalysis.SteinbergCERankTwoActionIndex
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Shared.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -12,13 +14,6 @@ open scoped IsMulCommutative
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC326
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem frattini_ne_top_of_nontrivial {X : Type*} [Group X] [Finite X] [Nontrivial X] :
-    frattini X ≠ ⊤ := by
-  rcases eq_top_or_exists_le_coatom (⊥ : Subgroup X) with h | ⟨M, hM, -⟩
-  · exact absurd h bot_ne_top
-  · intro htop
-    exact hM.1 (top_le_iff.mp (htop ▸ frattini_le_coatom hM))
 
 theorem frattini_ne_bot_of_not_isMulCommutative {Q : Type*} [Group Q] [Finite Q]
     (hQp : IsPGroup 3 Q) (hnab : ¬ IsMulCommutative Q) : frattini Q ≠ ⊥ := by
@@ -63,7 +58,7 @@ theorem card_frattini_quotient_eq_nine {Q : Type*} [Group Q] [Finite Q]
     CFSG.GroupTheory.frattini_elementary_quotient (p := 3) hQp
   have : Nontrivial Q :=
     Finite.one_lt_card_iff_nontrivial.mp (by rw [hQ27]; norm_num)
-  have hΦtop : frattini Q ≠ ⊤ := frattini_ne_top_of_nontrivial
+  have hΦtop : frattini Q ≠ ⊤ := GLTheoremA.S2019.Three.frattini_ne_top
   have hΦbot : frattini Q ≠ ⊥ := frattini_ne_bot_of_not_isMulCommutative hQp hnab
   have hcardmul : 3 ^ d * Nat.card (frattini Q) = 27 := by
     have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (frattini Q)

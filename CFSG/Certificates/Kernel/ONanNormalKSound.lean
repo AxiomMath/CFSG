@@ -3,6 +3,7 @@ module
 
 public import Certificates.Data.Kernel.ONanNormalK
 public import CFSG.Certificates.Kernel.ONanB2KSound
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -210,7 +211,7 @@ theorem normal2_of (H : Hyp) {gs : List (List ℕ)} {ws : List (List (List ℕ))
     obtain ⟨hlt, he⟩ := (hEi i hi).2.2.1 j hj
     have hk := (hEi _ hlt).1
     rw [← hk] at he
-    have e := key3_eq H (lt12_append (hW i hi) (hG j hj)) (hW _ hlt) he
+    have e := key3_eq H (msg_lt_app (hW i hi) (hG j hj)) (hW _ hlt) he
     rwa [wordPerm_append] at e
   have hinj : ∀ i < 512, ∀ i' < 512, elt i = elt i' → i = i' := by
     intro i hi i' hi' he

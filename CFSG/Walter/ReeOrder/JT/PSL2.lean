@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2KleinFourCentralizerEqSelf
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2CoprimeSylowCyclic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -185,7 +186,7 @@ theorem factorization_two_psl2_card_eq_two_iff {q : ℕ} (hq : Odd q) (hq1 : 1 <
           omega
         · exact h
       have : (q - 1) / 2 = 2 * ((q - 1) / 4) := by omega
-      rw [this, Nat.factorization_mul (by norm_num) (by omega), Finsupp.add_apply,
+      rw [this, Nat.factorization_mul (by norm_num) (by omega), add_apply,
         Nat.Prime.factorization_self Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by omega)]
   · rw [GorensteinWalter.psl2_order_two_factorization_nonsplit hq hq1 ho]
@@ -202,7 +203,7 @@ theorem factorization_two_psl2_card_eq_two_iff {q : ℕ} (hq : Odd q) (hq1 : 1 <
           have := Nat.odd_iff.mp ho
           omega
       have : (q + 1) / 2 = 2 * ((q + 1) / 4) := by omega
-      rw [this, Nat.factorization_mul (by norm_num) (by omega), Finsupp.add_apply,
+      rw [this, Nat.factorization_mul (by norm_num) (by omega), add_apply,
         Nat.Prime.factorization_self Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by omega)]
 
@@ -233,9 +234,6 @@ theorem psl2_mod_eight_of_isMulCommutative
   have : (4 : ℕ) = 2 ^ 2 := by norm_num
   rw [this] at hmult
   exact (Nat.pow_right_injective le_rfl hmult).symm
-
-theorem gcd_sub_one_two_of_odd {q : ℕ} (hq : Odd q) : Nat.gcd (q - 1) 2 = 2 :=
-  Nat.gcd_eq_right (by obtain ⟨k, rfl⟩ := hq; exact ⟨k, by omega⟩)
 
 theorem psl2_even_torus {p f : ℕ} [Fact p.Prime] (hKcard : Nat.card K = p ^ f)
     (hq : Odd (Nat.card K)) :

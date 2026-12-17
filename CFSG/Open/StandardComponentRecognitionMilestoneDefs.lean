@@ -83,3 +83,57 @@ theorem standardComponentIsStandard_eq_fullStandardCore {G : Type*} [Group G] (L
     {m | ∃ k : ℕ, 1 ≤ k ∧ m = ordTwistedF4 (2 ^ (2 * k + 1))} ∪ {ordTits}
 
 end CFSG.Open
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoSporadic
+open Subgroup
+open CFSG.Open
+variable {G : Type*} [Group G]
+
+public theorem le_standardComponentOddCore {N : Subgroup G} (hN : N.Normal) (hodd : Odd (Nat.card N)) :
+    N ≤ standardComponentOddCore G :=
+  le_sSup ⟨hN, hodd⟩
+
+end CFSG.ComponentClassification.RankTwoSporadic
+
+namespace CFSG.EvenSporadicStandard.TwoB
+
+public theorem standardComponentOddCore_eq_pPrimeCore (H : Type*) [Group H] :
+    CFSG.Open.standardComponentOddCore H = pPrimeCore 2 H := by
+  unfold CFSG.Open.standardComponentOddCore pPrimeCore
+  congr 1
+  ext N
+  simp [Nat.coprime_two_left]
+
+end CFSG.EvenSporadicStandard.TwoB
+
+namespace CFSG.EvenSporadicStandard.M22Std
+open Subgroup
+open CFSG.Open
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem standardComponentOddCore_eq_bot_of_simple [Finite G] [IsSimpleGroup G]
+    (heven : Even (Nat.card G)) : standardComponentOddCore G = ⊥ := by
+  refine le_antisymm (sSup_le fun N hN => ?_) bot_le
+  have := hN.1
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
+  · exact h ▸ le_rfl
+  · exfalso
+    have h1 := hN.2
+    rw [h, Subgroup.card_top] at h1
+    exact (Nat.not_even_iff_odd.2 h1) heven
+
+end CFSG.EvenSporadicStandard.M22Std
+
+namespace CFSG.LocalAnalysis.EvenBN.GMSK
+
+public theorem pPrimeCore_eq_bot_of_oddCore_eq_bot {X : Type*} [Group X]
+    (hO : CFSG.Open.standardComponentOddCore X = ⊥) : CFSG.pPrimeCore 2 X = ⊥ := by
+  rw [eq_bot_iff]
+  refine sSup_le fun N hN => ?_
+  rw [← hO]
+  exact le_sSup ⟨hN.1, Nat.coprime_two_left.mp hN.2⟩
+
+end CFSG.LocalAnalysis.EvenBN.GMSK

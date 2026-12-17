@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankTwoPerOffenderNat
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpMinor
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpCommon
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -44,16 +46,6 @@ private lemma sp4e0_hMat_one {F : Type} [Field F] :
     sp4e0_hMat (1 : Matrix (Fin 2) (Fin 2) F) = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [sp4e0_hMat]
-
-private lemma sp4e0_sl2_det {F : Type} [Field F] [CharP F 2]
-    (m : Matrix.SpecialLinearGroup (Fin 2) F) :
-    (m : Matrix (Fin 2) (Fin 2) F) 0 0 * (m : Matrix (Fin 2) (Fin 2) F) 1 1 +
-      (m : Matrix (Fin 2) (Fin 2) F) 0 1 * (m : Matrix (Fin 2) (Fin 2) F) 1 0 = 1 := by
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have h := m.2
-  rw [Matrix.det_fin_two] at h
-  linear_combination h + ((m : Matrix (Fin 2) (Fin 2) F) 0 1 *
-    (m : Matrix (Fin 2) (Fin 2) F) 1 0) * h2
 
 private lemma sp4e0_hMat_mul_inv {F : Type} [Field F] (m : Matrix.SpecialLinearGroup (Fin 2) F) :
     sp4e0_hMat (m : Matrix (Fin 2) (Fin 2) F) *
@@ -251,25 +243,6 @@ private lemma sp4e0_middle_det {F : Type} [Field F] [CharP F 2]
   rw [Matrix.det_fin_two]
   change M 1 1 * M 2 2 - M 1 2 * M 2 1 = 1
   linear_combination h - (M 1 2 * M 2 1) * h2
-
-private lemma sp4e0_exists_ne_zero_one {F : Type} [Field F] [Finite F] (h4 : 4 ≤ Nat.card F) :
-    ∃ a : F, a ≠ 0 ∧ a ≠ 1 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  by_contra h
-  push Not at h
-  have huniv : (Finset.univ : Finset F) ⊆ ({0, 1} : Finset F) := by
-    intro a _
-    by_cases h0 : a = 0
-    · simp [h0]
-    · simp [h a h0]
-  have hcard : Fintype.card F ≤ 2 := by
-    have := Finset.card_le_card huniv
-    rw [Finset.card_univ] at this
-    simpa using this
-  have h4' : 4 ≤ Fintype.card F := by
-    rwa [Nat.card_eq_fintype_card] at h4
-  omega
 
 private lemma sp4e0_sl2_perfect {F : Type} [Field F] [Finite F] [CharP F 2] (h4 : 4 ≤ Nat.card F) :
     Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) F) := by

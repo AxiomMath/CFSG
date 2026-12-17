@@ -107,7 +107,7 @@ theorem twE6_isComponentOf_and_glaLayer_eq_centralizer (hf : 2 ≤ f)
     exact ⟨(twE6_isQuasisimple_omega1 hf hK hσ hFr hq hq2 hqdvd hζq hζ1 i).1.commutator_eq_top,
       (twE6_isQuasisimple_omega1 hf hK hσ hFr hq hq2 hqdvd hζq hζ1 i).2.1⟩
   have hfixmap : (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x)).map C.subtype = H := by
-    rw [map_fixSubgroup_eq_of_conj C.subtype C.subtype_injective (MulAut.conj x) d hβ, hrange]
+    rw [S267.Gen.map_fixSubgroup_eq_of_embedding C.subtype C.subtype_injective (MulAut.conj x) d hβ, hrange]
   have hcomapfix : H.comap C.subtype = CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x) := by
     rw [← hfixmap]
     exact Subgroup.comap_map_eq_self_of_injective C.subtype_injective _

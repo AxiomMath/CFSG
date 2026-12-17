@@ -3,6 +3,9 @@ module
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,8 +21,6 @@ theorem eps_add (s t : ZMod 2) : eps (s + t) = eps s * eps t := by
 theorem eps_one : eps 1 = -1 := by decide
 
 theorem eps_zero : eps 0 = 1 := by decide
-
-theorem zmod2_eq_one : ∀ t : ZMod 2, t ≠ 0 → t = 1 := by decide
 
 section Dual
 
@@ -46,12 +47,6 @@ theorem sum_eps_ne {z : V} (hz : z ≠ 0) :
   simp only [LinearMap.add_apply, eps_add, hg1] at e
   rw [eps_one, ← Finset.sum_mul] at e
   linarith
-
-theorem card_dual : Nat.card (Module.Dual (ZMod 2) V) = Nat.card V := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Module.Free (ZMod 2) V := Module.Free.of_divisionRing (ZMod 2) V
-  have : Module.Finite (ZMod 2) V := Module.Finite.of_finite
-  exact Nat.card_congr (Module.Free.chooseBasis (ZMod 2) V).toDualEquiv.toEquiv.symm
 
 theorem sum_eps_zero : ∑ f : Module.Dual (ZMod 2) V, eps (f 0) = Nat.card V := by
   simp only [map_zero, eps_zero, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]

@@ -42,39 +42,13 @@ open CFSG.Adapters.RankTwoModelTransports
   (glCongr glCongr_statedScalars statedProjCongr glCongr_statedSL glCongr_statedSp glCongr_statedSU)
 open CFSG.ClassicalInvolution.Upgrade (fieldIsoOfCard map_statedOmega statedQuadPlus_comp)
 
-theorem statedClassicalModel_unique_even {X Y : Type} [Group X] [Group Y] {t : StatedLieTag}
-    {n r e : ℕ} (ht : t = .PSL ∨ t = .PSU ∨ t = .PSp ∨ t = .POmegaPlus)
-    (hX : StatedClassicalModel X t n r e) (hY : StatedClassicalModel Y t n r e) :
-    Nonempty (X ≃* Y) := by
-  rcases ht with rfl | rfl | rfl | rfl
-  · obtain ⟨-, K₁, _, _, hc₁, ⟨e₁⟩⟩ := hX
-    obtain ⟨-, K₂, _, _, hc₂, ⟨e₂⟩⟩ := hY
-    let φ := fieldIsoOfCard (hc₁.trans hc₂.symm)
-    exact ⟨e₁.trans ((statedProjCongr (glCongr φ) (glCongr_statedSL φ n)
-      (glCongr_statedScalars φ)).trans e₂.symm)⟩
-  · obtain ⟨-, K₁, _, _, hc₁, ⟨e₁⟩⟩ := hX
-    obtain ⟨-, K₂, _, _, hc₂, ⟨e₂⟩⟩ := hY
-    let φ := fieldIsoOfCard (hc₁.trans hc₂.symm)
-    exact ⟨e₁.trans ((statedProjCongr (glCongr φ) (glCongr_statedSU φ n (r ^ e))
-      (glCongr_statedScalars φ)).trans e₂.symm)⟩
-  · obtain ⟨-, K₁, _, _, hc₁, ⟨e₁⟩⟩ := hX
-    obtain ⟨-, K₂, _, _, hc₂, ⟨e₂⟩⟩ := hY
-    let φ := fieldIsoOfCard (hc₁.trans hc₂.symm)
-    exact ⟨e₁.trans ((statedProjCongr (glCongr φ) (glCongr_statedSp φ n)
-      (glCongr_statedScalars φ)).trans e₂.symm)⟩
-  · obtain ⟨-, K₁, _, _, hc₁, ⟨e₁⟩⟩ := hX
-    obtain ⟨-, K₂, _, _, hc₂, ⟨e₂⟩⟩ := hY
-    let φ := fieldIsoOfCard (hc₁.trans hc₂.symm)
-    exact ⟨e₁.trans ((statedProjCongr (glCongr φ) (map_statedOmega φ (statedQuadPlus_comp φ))
-      (glCongr_statedScalars φ)).trans e₂.symm)⟩
-
 theorem lieModel_unique_even {X Y : Type} [Group X] [Group Y] {t : StatedLieTag} (ht : EvenTag t)
     {n f : ℕ} (hX : CFSG.Blueprint.LieModel X t n 2 f) (hY : CFSG.Blueprint.LieModel Y t n 2 f) :
     Nonempty (X ≃* Y) := by
   by_cases hcl : t ∈ classicalTags
   · have h4 : t = .PSL ∨ t = .PSU ∨ t = .PSp ∨ t = .POmegaPlus := by
       cases t <;> simp_all [EvenTag, classicalTags]
-    exact statedClassicalModel_unique_even h4 (hX.statedClassicalModel hcl)
+    exact ClassicalInvolution.Upgrade.statedClassicalModel_unique_four h4 (hX.statedClassicalModel hcl)
       (hY.statedClassicalModel hcl)
   · have hch : t ∈ chevalleyExceptionalTags := by
       cases t <;> simp_all [EvenTag, classicalTags, chevalleyExceptionalTags]
@@ -187,7 +161,7 @@ theorem blueprintLieModel_cat_twistedE6 {q : PrimePower} (hv : (LieTypeIndex.twi
   rw [PrimePower.card_def] at hK
   obtain ⟨σ, hσ, -⟩ := finite_graph_field_parameter_fields TwistTag.E6 q.prime_p q.exponent_pos K hK
   have hσ'' : ∀ x, σ.toRingHom x = x ^ (q.p ^ q.exponent) := fun x => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ]
   have hσ' : ∀ x, σ.toRingHom x = x ^ q.card := fun x => by
     rw [PrimePower.card_def]
     exact hσ'' x

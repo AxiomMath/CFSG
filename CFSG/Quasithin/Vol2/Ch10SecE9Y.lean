@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecA1012P5VecAux
 public import CFSG.Quasithin.Vol2.Ch10SecB6Syl
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,21 +13,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecB
 open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13 CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_pow_eq {W : Subgroup G} {n c : G} (hc : c ∈ Subgroup.normalizer (W : Set G))
-    (h : ∀ w ∈ W, n * w * n⁻¹ = c * w * c⁻¹) :
-    ∀ k : ℕ, ∀ w ∈ W, n ^ k * w * (n ^ k)⁻¹ = c ^ k * w * (c ^ k)⁻¹ := by
-  intro k
-  induction k with
-  | zero => intro w _; simp
-  | succ k ih =>
-    intro w hw
-    have hcw : c * w * c⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp hc w).mp hw
-    calc n ^ (k + 1) * w * (n ^ (k + 1))⁻¹ = n ^ k * (n * w * n⁻¹) * (n ^ k)⁻¹ := by group
-      _ = n ^ k * (c * w * c⁻¹) * (n ^ k)⁻¹ := by rw [h w hw]
-      _ = c ^ k * (c * w * c⁻¹) * (c ^ k)⁻¹ := ih _ hcw
-      _ = c ^ (k + 1) * w * (c ^ (k + 1))⁻¹ := by group
 
 theorem exists_acts_of_odd {N M W : Subgroup G} (hNW : N ≤ Subgroup.normalizer (W : Set G))
     (hcop : ∀ d ∈ N, Nat.Coprime (orderOf d) 6 → d ∈ M)
@@ -62,7 +49,7 @@ theorem exists_acts_of_odd {N M W : Subgroup G} (hNW : N ≤ Subgroup.normalizer
     refine ⟨(c ^ 2 ^ a) ^ e, ⟨N.pow_mem (N.pow_mem hcN _) e, M.pow_mem hdM e⟩, fun w hw => ?_⟩
     have hne : n ^ (2 ^ a * e) = n := by
       rw [← pow_mod_orderOf, ← hm₀, he, pow_one]
-    rw [← pow_mul, ← conj_pow_eq (hNW hcN) hnc (2 ^ a * e) w hw, hne]
+    rw [← pow_mul, ← forall_conj_pow_eq (hNW hcN) hnc (2 ^ a * e) w hw, hne]
   · have hn1 : n = 1 := by
       have h0 : m₀ ≠ 0 := (orderOf_pos n).ne'
       exact orderOf_eq_one_iff.mp (by omega)
@@ -140,7 +127,7 @@ theorem isSylowTwoOf_centralizer (h37 : Vol2Native.A37ForSQTKCat)
   obtain ⟨S, hT1S, hS⟩ := exists_isSylowTwoOf_of_le hvT hT1p
   by_contra hns
   have hlt : T1 T L < S := lt_of_le_of_ne hT1S fun h => hns (h ▸ hS)
-  obtain ⟨x, hxS, hxT1, hxN⟩ := exists_mem_normalizer_not_mem_of_lt hS.isPGroup hlt
+  obtain ⟨x, hxS, hxT1, hxN⟩ := exists_mem_normalizer_of_lt hS.isPGroup hlt
   have hTN := T1_normal h37 h38 hyp
   have hTsyl : IsSylowTwoOf T (Subgroup.normalizer (T1 T L : Set G)) :=
     ⟨hTN, hyp.fsu.sylow.1, SecA.not_two_dvd_index_of_le hyp.fsu.sylow hTN⟩
@@ -176,7 +163,7 @@ theorem isSylowTwoOf_centralizer (h37 : Vol2Native.A37ForSQTKCat)
   have hum : u = m * v * m⁻¹ := hmv v hvW
   have hmM : m⁻¹ ∈ fsuM T L := (fsuM T L).inv_mem hm.2
   have huV : u ∈ CFSG.conjugate (fsuUL T L I) m⁻¹ := by
-    rw [SecA.mem_conjugate_iff, hum, show m⁻¹ * (m * v * m⁻¹) * m⁻¹⁻¹ = v by group]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, hum, show m⁻¹ * (m * v * m⁻¹) * m⁻¹⁻¹ = v by group]
     exact hv
   rw [SecA.conjugate_commutator_fsuVM hmM] at huV
   obtain ⟨hV1, hV2⟩ := conjugate_fsuUL_of_not_mem h37 h38 hyp ht htn hτ hτn
@@ -185,11 +172,11 @@ theorem isSylowTwoOf_centralizer (h37 : Vol2Native.A37ForSQTKCat)
     · rw [h1] at huV
       refine ⟨huV, ?_⟩
       rw [← hV1]
-      exact SecA.mem_conjugate_iff.mpr (hτu.symm ▸ huV)
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (hτu.symm ▸ huV)
     · rw [h1, ← SecA.conjugate_commutator_fsuVM (SecA.le_fsuM T L ht)] at huV
       refine ⟨?_, huV⟩
       rw [← hV2]
-      exact SecA.mem_conjugate_iff.mpr (hτu.symm ▸ huV)
+      exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (hτu.symm ▸ huV)
   have h0 := SecA.inf_conjugate_le_fsuCVM hyp ht htn hcap
   rw [hC0, Subgroup.mem_bot, hu] at h0
   apply hv1

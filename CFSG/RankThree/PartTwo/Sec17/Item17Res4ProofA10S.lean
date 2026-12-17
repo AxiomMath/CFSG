@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec17.Item1721StepsProofDefs
 import CFSG.RankThree.PartTwo.Sec17.Item171ProofTools
 import CFSG.RankThree.PartTwo.Sec17.Item171GenProofPerm
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -33,11 +35,11 @@ theorem kOne_kTwo_le {K : Subgroup (Perm (Fin 10))} (hK : K = kOne ∨ K = kTwo)
     K ≤ Subgroup.centralizer ({dThree} : Set (Perm (Fin 10))) ⊓ alternatingGroup (Fin 10) ∧
       ¬ 3 ∣ Nat.card K := by
   rcases hK with rfl | rfl
-  · refine ⟨?_, Proof171.not_three_dvd_of_isPGroup_two isPGroup_kOne⟩
+  · refine ⟨?_, Sec21.FF84.S4.not_three_dvd_of_isPGroup_two isPGroup_kOne⟩
     rintro _ ⟨m, rfl⟩
     exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr (kOneF_kTwoF_comm_dThree m).1,
       (kF_sign m).1⟩
-  · refine ⟨?_, Proof171.not_three_dvd_of_isPGroup_two isPGroup_kTwo⟩
+  · refine ⟨?_, Sec21.FF84.S4.not_three_dvd_of_isPGroup_two isPGroup_kTwo⟩
     rintro _ ⟨m, rfl⟩
     exact ⟨Subgroup.mem_centralizer_singleton_iff.mpr (kOneF_kTwoF_comm_dThree m).2,
       (kF_sign m).2.1⟩
@@ -70,7 +72,7 @@ variable {A : Subgroup G} {c : G} {L : Subgroup G}
 omit [Finite G] in
 theorem projTen_eq_one_of_mem {y : ↥Y₀} (hy : (y : G) ∈ CFSG.Open.pCoreOf 2 Y₀) :
     projTen Y₀ φ y = 1 :=
-  (projTen_eq_one_iff Y₀ φ y).mpr ((Step163Alt.mem_pCore_two_iff y).mpr hy)
+  (projTen_eq_one_iff Y₀ φ y).mpr ((Quasithin.szN4_mem_pCore_iff y).mpr hy)
 
 omit [Finite G] in
 theorem inv_mul_mem_of_projTen_eq {y y' : ↥Y₀} (h : projTen Y₀ φ y = projTen Y₀ φ y') :
@@ -81,7 +83,7 @@ omit [Finite G] in
 theorem eTwentySeven_le_normalizer_cimg (hP : A10Pic A c L Y₀ φ g) {X : Subgroup G}
     (hAX : A ≤ Subgroup.normalizer (X : Set G)) :
     eTwentySeven ≤ Subgroup.normalizer (cimg Y₀ φ g X : Set (Perm (Fin 10))) := by
-  refine le_normalizer_of_conj fun x hx z hz => ?_
+  refine le_normalizer_of_forall_conj fun x hx z hz => ?_
   obtain ⟨a, ha, rfl⟩ := hP.surj x hx
   obtain ⟨y, hy, rfl⟩ := mem_cimg.mp hz
   refine mem_cimg.mpr ⟨a * y * a⁻¹, ?_, ?_⟩
@@ -127,7 +129,7 @@ theorem false_of_inf_L_le {Y₁ S : Subgroup G} {p : ℕ} {P : Subgroup G}
       (Res162b.projTen_ker_isPGroup Y₀ φ)).map Y₀.subtype
   have hL₁2 : IsPGroup 2 L₁ := hT2.to_le inf_le_right
   have hAT : A ≤ Subgroup.normalizer (T : Set G) := by
-    refine le_normalizer_of_conj fun a ha t ht => ?_
+    refine le_normalizer_of_forall_conj fun a ha t ht => ?_
     obtain ⟨y, hy, rfl⟩ := ht
     have haY : a ∈ Y₀ := hP.le_y0 ha
     have hy' : g * π y * g⁻¹ ∈ kOne := hy
@@ -139,13 +141,13 @@ theorem false_of_inf_L_le {Y₁ S : Subgroup G} {p : ℕ} {P : Subgroup G}
       group
     have hmem := (hmemT (⟨a, haY⟩ * y * ⟨a, haY⟩⁻¹)).mpr (by rw [hya]; exact hk)
     simpa using hmem
-  have hAL₁ : A ≤ Subgroup.normalizer (L₁ : Set G) := Late.le_normalizer_inf hD.le_normalizer hAT
+  have hAL₁ : A ≤ Subgroup.normalizer (L₁ : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hD.le_normalizer hAT
   have hL₁H : L₁ ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    inf_le_left.trans (h.le_centralizer_c.trans (centralizer_singleton_le_normalizer_zpowers c))
+    inf_le_left.trans (h.le_centralizer_c.trans (ggCentralizer_le_normalizer_zpowers c))
   have hL₁inv : L₁ ∈ invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers c : Set G)) A
       (piCompl 3) :=
     ⟨hL₁H, (isPiSubgroup_piCompl_iff Nat.prime_three _).mpr
-      (Proof171.not_three_dvd_of_isPGroup_two hL₁2), hAL₁⟩
+      (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hL₁2), hAL₁⟩
   obtain ⟨Q, hQ, hL₁Q⟩ := exists_le_mem_maxInvariantPiSubgroups hL₁inv
   have hQQ := (h142 c h.zpowers_mem_omegaA Q hQ).1
   have hL₁P : L₁ ∈ scriptQPi A (lB A) L (piOf 2) :=
@@ -175,9 +177,9 @@ theorem cimg_eq {Y₁ S : Subgroup G} {p : ℕ} {P : Subgroup G}
   set R := cimg Y₀ φ g (S ⊓ Y₀) with hR
   have hS2 : IsPGroup 2 S := (isPiSubgroup_piOf_iff Nat.prime_two S).mp h.mem_qStar_two.prop.2
   have hR3 : ¬ 3 ∣ Nat.card R := not_three_dvd_card_cimg inf_le_right
-    (Proof171.not_three_dvd_of_isPGroup_two (hS2.to_le inf_le_left))
+    (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two (hS2.to_le inf_le_left))
   have hAS : A ≤ Subgroup.normalizer ((S ⊓ Y₀ : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf h.mem_qStar_two.prop.1.1.1.2.2 h.le_normalizer_y0
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf h.mem_qStar_two.prop.1.1.1.2.2 h.le_normalizer_y0
   have hER := eTwentySeven_le_normalizer_cimg hP hAS
   have hbad : ¬ R ≤ kThree := fun h3 => false_of_inf_L_le h hP h142 (inf_L_le_of_le_kThree hP h3)
   have hR0 : R ≠ ⊥ := fun h0 => hbad (h0 ▸ bot_le)

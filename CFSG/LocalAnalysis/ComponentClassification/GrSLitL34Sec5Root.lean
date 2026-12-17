@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 import all CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -13,16 +15,6 @@ open CFSG.ComponentClassification.PSL3Four CFSG.ComponentClassification.PSL3Four
 section Central
 
 variable {E P : Type*} [Group E] [Group P]
-
-theorem commutator_mul_central {a b z w : E} (hz : ∀ g : E, z * g = g * z)
-    (hw : ∀ g : E, w * g = g * w) :
-    a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  calc a * z * (b * w) * (a * z)⁻¹ * (b * w)⁻¹
-      = a * (z * (b * w * z⁻¹)) * a⁻¹ * (w⁻¹ * b⁻¹) := by group
-    _ = a * (b * w * z⁻¹ * z) * a⁻¹ * (w⁻¹ * b⁻¹) := by rw [hz (b * w * z⁻¹)]
-    _ = a * (b * (w * (a⁻¹ * w⁻¹))) * b⁻¹ := by group
-    _ = a * (b * (a⁻¹ * w⁻¹ * w)) * b⁻¹ := by rw [hw (a⁻¹ * w⁻¹)]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem central_of_map_commute {π : E →* P} (hK : π.ker ≤ center E) {c y : E}
     (hc : π c * π y = π y * π c) : ∀ g : E, c⁻¹ * y⁻¹ * c * y * g = g * (c⁻¹ * y⁻¹ * c * y) := by
@@ -39,7 +31,7 @@ theorem commute_commutator_of_map {π : E →* P} (hK : π.ker ≤ center E) {a 
     have h1 : y⁻¹ * (a * b * a⁻¹ * b⁻¹) * y =
         a * (a⁻¹ * y⁻¹ * a * y) * (b * (b⁻¹ * y⁻¹ * b * y)) * (a * (a⁻¹ * y⁻¹ * a * y))⁻¹ *
           (b * (b⁻¹ * y⁻¹ * b * y))⁻¹ := by group
-    rw [h1, commutator_mul_central (central_of_map_commute hK ha)
+    rw [h1, od_comm_scalar (central_of_map_commute hK ha)
       (central_of_map_commute hK hb)]
   calc a * b * a⁻¹ * b⁻¹ * y = y * (y⁻¹ * (a * b * a⁻¹ * b⁻¹) * y) := by group
     _ = y * (a * b * a⁻¹ * b⁻¹) := by rw [key]
@@ -66,16 +58,6 @@ theorem comap_comm_of_commutators {π : E →* P} (hπ : Function.Surjective π)
     _ = a * b * a⁻¹ * b⁻¹ * y * ((a * b * a⁻¹ * b⁻¹)⁻¹ * x) := (mul_assoc _ _ _).symm
     _ = y * (a * b * a⁻¹ * b⁻¹) * ((a * b * a⁻¹ * b⁻¹)⁻¹ * x) := by rw [hcomm]
     _ = y * (a * b * a⁻¹ * b⁻¹ * ((a * b * a⁻¹ * b⁻¹)⁻¹ * x)) := mul_assoc _ _ _
-
-theorem mul_rearrange_six {a b c d e f : E} (hbc : b * c = c * b) (hbe : b * e = e * b)
-    (hde : d * e = e * d) : a * b * (c * d) * (e * f) = a * c * e * (b * d * f) := by
-  calc a * b * (c * d) * (e * f) = a * (b * c) * d * e * f := by group
-    _ = a * (c * b) * d * e * f := by rw [hbc]
-    _ = a * c * b * (d * e) * f := by group
-    _ = a * c * b * (e * d) * f := by rw [hde]
-    _ = a * c * (b * e) * d * f := by group
-    _ = a * c * (e * b) * d * f := by rw [hbe]
-    _ = a * c * e * (b * d * f) := by group
 
 theorem exists_cube [Finite E] (K : Subgroup E) (hcomm : ∀ x ∈ K, ∀ y ∈ K, x * y = y * x)
     (h3 : ∀ z ∈ K, z ^ 3 = 1 → z = 1) : ∀ z ∈ K, ∃ c ∈ K, c ^ 3 = z := by
@@ -114,7 +96,7 @@ theorem exists_split [Finite E] {π : E →* P} (hπ : Function.Surjective π)
         k * (k * x * k⁻¹) * k⁻¹ * (k * (k * y * k⁻¹) * k⁻¹) := by group
     simp only [hNdef]
     rw [e1, e2]
-    exact mul_rearrange_six (hab _ hy _ (hσV _ hx)) (hab _ hy _ (hσV _ (hσV _ hx)))
+    exact tri_comm (hab _ hy _ (hσV _ hx)) (hab _ hy _ (hσV _ (hσV _ hx)))
       (hab _ (hσV _ hy) _ (hσV _ (hσV _ hx)))
   have hNker : ∀ x ∈ V.comap π, N x ∈ π.ker := by
     intro x hx

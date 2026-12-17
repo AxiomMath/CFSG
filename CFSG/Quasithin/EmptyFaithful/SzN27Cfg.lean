@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c11Cl
 public import CFSG.Quasithin.EmptyFaithful.R3c14Red
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.RankThree.PartTwo.Census.Criteria
 
 public section
 
@@ -30,14 +34,14 @@ theorem ElDataPlus.map {T V H : Subgroup X} {ζ : MulAut X} (φ : X ≃* X') (h 
     refine ⟨P.map φ.toMonoidHom, Subgroup.map_mono hPH, ?_, hP2.map φ.toMonoidHom, ?_⟩
     · intro t ht
       obtain ⟨t₀, ht₀, rfl⟩ := ht
-      exact (R3c11.mem_normalizer_map_equiv_iff φ P t₀).mpr (hHP ht₀)
+      exact (mem_normalizer_map_mulEquiv φ P t₀).mpr (hHP ht₀)
     · rintro _ ⟨h₀, hh₀, rfl⟩
       exact ⟨h₀ ^ 3, hP3 h₀ hh₀, by simp⟩
   theta := by
     intro x' hx' hx3
     obtain ⟨x, rfl⟩ := φ.surjective x'
     have hxN : x ∈ Subgroup.normalizer (H : Set X) :=
-      (R3c11.mem_normalizer_map_equiv_iff φ H x).mp hx'
+      (mem_normalizer_map_mulEquiv φ H x).mp hx'
     have hx3' : x ^ 3 = 1 := φ.injective (by rw [map_pow, hx3, map_one])
     exact ⟨x, h.theta x hxN hx3', rfl⟩
 
@@ -57,7 +61,7 @@ theorem ElConfigPlus.of_sylow [Finite X] {T₀ : Subgroup X} (hT₀ : IsSylowTwo
     (h : ElConfigPlus X) :
     ∃ (V H : Subgroup X) (ζ : MulAut X), ElDataPlus T₀ V H ζ := by
   obtain ⟨T, V, H, ζ, hT, hd⟩ := h
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top hT hT₀
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hT hT₀
   subst hg
   exact ⟨_, _, _, hd.map (MulAut.conj g)⟩
 
@@ -66,13 +70,6 @@ end Cfg
 section Image
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_mem_pCoreOf {Y : Subgroup G} {y u : G} (hy : y ∈ Y) (hu : u ∈ pCoreOf 2 Y) :
-    y * u * y⁻¹ ∈ pCoreOf 2 Y := by
-  obtain ⟨u', hu', rfl⟩ := hu
-  have hn : (CFSG.Open.pCore 2 ↥Y).Normal := CFSG.LieType.BorelTits.pCore_normal 2
-  exact ⟨⟨y, hy⟩ * u' * ⟨y, hy⟩⁻¹, hn.conj_mem u' hu' ⟨y, hy⟩, by simp⟩
 
 theorem quot3_image {L Yp : Subgroup G} (hYL : Yp ≤ L)
     (hY3 : ∀ y ∈ Yp, y ^ 3 ∈ pCoreOf 2 Yp) :
@@ -95,7 +92,7 @@ theorem quot3_image {L Yp : Subgroup G} (hYL : Yp ≤ L)
     refine ⟨y * u * y⁻¹, Subgroup.mem_subgroupOf.mpr ?_, by simp [map_mul, map_inv]⟩
     have : ((y * u * y⁻¹ : ↥L) : G) = (y : G) * (u : G) * (y : G)⁻¹ := rfl
     rw [this]
-    exact conj_mem_pCoreOf hyY (Subgroup.mem_subgroupOf.mp hu)
+    exact H13.kzPCoreOfConj_kz3 hyY (Subgroup.mem_subgroupOf.mp hu)
   · have h2 : IsPGroup 2 ↥(pCoreOf 2 Yp) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Yp
     have h2' : IsPGroup 2 ↥((pCoreOf 2 Yp).subgroupOf L) :=
       h2.of_equiv (Subgroup.subgroupOfEquivOfLe hO).symm
@@ -104,34 +101,9 @@ theorem quot3_image {L Yp : Subgroup G} (hYL : Yp ≤ L)
     have hyY : (y : G) ∈ Yp := Subgroup.mem_subgroupOf.mp hy
     exact ⟨y ^ 3, Subgroup.mem_subgroupOf.mpr (hY3 y hyY), by simp [map_pow]⟩
 
-theorem mem_normalizer_of_conj_le {U : Subgroup G} {y : G}
-    (h : ∀ u ∈ U, y * u * y⁻¹ ∈ U) : y ∈ Subgroup.normalizer (U : Set G) := by
-  let f : ↥U → ↥U := fun u => ⟨y * u * y⁻¹, h u u.2⟩
-  have hinj : Function.Injective f := by
-    intro a b hab
-    have := congrArg Subtype.val hab
-    simp only [f, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  have hsurj := Finite.injective_iff_surjective.mp hinj
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨fun hg => h g hg, fun hg => ?_⟩
-  obtain ⟨w, hw⟩ := hsurj ⟨y * g * y⁻¹, hg⟩
-  have := congrArg Subtype.val hw
-  simp only [f, mul_left_inj, mul_right_inj] at this
-  rw [← this]
-  exact w.2
-
 theorem four_pow_eq (m : ℕ) : 4 ^ m = 2 ^ m * 2 ^ m := by
   rw [← mul_pow]
   norm_num
-
-theorem pow_four_pow_eq {M : Type*} [Monoid M] {v : M} (hv : v ^ 3 = 1) (m : ℕ) :
-    v ^ 4 ^ m = v := by
-  have h1 : 4 ^ m % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  conv_lhs => rw [← Nat.div_add_mod (4 ^ m) 3, h1, pow_add, pow_mul, hv, one_pow, one_mul, pow_one]
 
 theorem theta_image {L Yp : Subgroup G}
     (hZ : centerOf L = CFSG.Open.pCoreOf 2 L) (hYL : Yp ≤ L)
@@ -146,7 +118,7 @@ theorem theta_image {L Yp : Subgroup G}
   have hker : π.ker = Z := QuotientGroup.ker_mk' Z
   have hZ2 : ∀ z : ↥L, z ∈ Z → ∃ m : ℕ, z ^ 2 ^ m = 1 := by
     intro z hz
-    have hzc : (z : G) ∈ centerOf L := SBc2.mem_centerOf_iff_center.mpr hz
+    have hzc : (z : G) ∈ centerOf L := C35Pf.mem_centerOf_iff.mpr hz
     rw [hZ] at hzc
     obtain ⟨z', hz', hzz⟩ := hzc
     have hzz' : z' = z := Subtype.ext hzz
@@ -218,7 +190,7 @@ theorem theta_image {L Yp : Subgroup G}
       rw [this]
       exact Yp.inv_mem iha
   have hconj : ∀ w ∈ Yp, (x' : G) * w * (x' : G)⁻¹ ∈ Yp := fun w hw => hconj' w (hgen3 hw)
-  have hx'N : (x' : G) ∈ Subgroup.normalizer (Yp : Set G) := mem_normalizer_of_conj_le hconj
+  have hx'N : (x' : G) ∈ Subgroup.normalizer (Yp : Set G) := mem_normalizer_of_forall_conj_mem hconj
   have hx'3G : (x' : G) ^ 3 = 1 := by
     have := congrArg Subtype.val hx'3
     simpa using this
@@ -277,7 +249,7 @@ theorem elConfigPlus_of_data {S Q V₂ Yp L : Subgroup G} [Group.IsPerfect ↥L]
       rw [← hker]
       exact h1
     have h3 : ((a₀ * v₀ * a₀⁻¹ * v₀⁻¹ : ↥L) : G) ∈ centerOf L :=
-      SBc2.mem_centerOf_iff_center.mpr h2
+      C35Pf.mem_centerOf_iff.mpr h2
     have h4 : ((a₀ * v₀ * a₀⁻¹ * v₀⁻¹ : ↥L) : G) ∈ V₂ := by
       have h5 : (a₀ : G) * v₀ * (a₀ : G)⁻¹ ∈ V₂ :=
         (Subgroup.mem_normalizer_iff.mp (hYN ha) (v₀ : G)).mp hv
@@ -300,7 +272,7 @@ theorem elConfigPlus_of_data {S Q V₂ Yp L : Subgroup G} [Group.IsPerfect ↥L]
     have hkZ : (k : ↥L) ∈ Z := by
       rw [← hker]
       exact hk'
-    have hkc : ((k : ↥L) : G) ∈ centerOf L := SBc2.mem_centerOf_iff_center.mpr hkZ
+    have hkc : ((k : ↥L) : G) ∈ centerOf L := C35Pf.mem_centerOf_iff.mpr hkZ
     have hkV : ((k : ↥L) : G) ∈ V₂ := Subgroup.mem_subgroupOf.mp k.2
     exact Subtype.ext (Subtype.ext (hVz _ hkV hkc))
   have hVbar4 : Nat.card ((V₂.subgroupOf L).map π) = 4 := by
@@ -461,22 +433,12 @@ theorem pow_three_mem_pCoreOf {Yp : Subgroup G} (h : ∀ q : OTwoQuot Yp, q ^ 3 
   exact ⟨⟨y, hy⟩ ^ 3, h1, rfl⟩
 
 omit [Finite G] in
-theorem pow_three_of_isElemAbelianOfRank {Q : Type*} [Group Q] (h : IsElemAbelianOfRank 3 2 Q) (q : Q) :
-    q ^ 3 = 1 := by
-  obtain ⟨e⟩ := h
-  apply e.injective
-  rw [map_pow, map_one]
-  ext i
-  have h3 : (3 : ZMod 3) = 0 := by decide
-  simp [h3]
-
-omit [Finite G] in
 theorem exp3_of_struct {Yp : Subgroup G}
     (h : IsElemAbelianOfRank 3 2 (OTwoQuot Yp) ∨ IsPOnePlusTwo 3 (OTwoQuot Yp)) :
     ∀ y ∈ Yp, y ^ 3 ∈ pCoreOf 2 Yp := by
   refine pow_three_mem_pCoreOf fun q => ?_
   rcases h with h | h
-  · exact pow_three_of_isElemAbelianOfRank h q
+  · exact pow_three_eq_one_of_rank_two h q
   · exact h.2.2 q
 
 theorem theta_data {T M V₁ Yp I L : Subgroup G} (hLI : L ≤ I) (f : Facts153 T M V₁ Yp I) :

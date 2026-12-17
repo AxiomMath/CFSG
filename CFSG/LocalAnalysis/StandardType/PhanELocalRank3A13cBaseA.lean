@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.PhanELocalRank3A13cT
 public import CFSG.LocalAnalysis.StandardType.PhanELocalRank3A13cNonrat
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -10,42 +12,6 @@ namespace CFSG.ClassicalInvolution.Phan.PhanE
 open CFSG.Monster.B.Geometry Module
 
 variable {K : Type} [Field K] [Finite K] (f : ℕ) [CharP K 2]
-
-private lemma plh_sgS_le_Vtail {Y : Submodule K (Fin 4 → K)} (hY : Y ≤ Vtail) :
-    sgS K f 4 Y ≤ Vtail := by
-  intro v hv
-  show v 0 = 0
-  have hv' : sgv K f 4 v ∈ Y := hv
-  have h0 : (sgv K f 4 v) 0 = 0 := hY hv'
-  have h1 : sg K f (v 0) = 0 := h0
-  exact (sg K f).map_eq_zero_iff.mp h1
-
-omit [Finite K] [CharP K 2] in
-private lemma plh_inf_eq_bot_iff {A B : Submodule K (Fin 4 → K)} (hA : finrank K A = 1) :
-    A ⊓ B = ⊥ ↔ ¬ A ≤ B := by
-  constructor
-  · intro h hle
-    have hAle : A ≤ ⊥ := by
-      rw [← h]
-      exact le_inf le_rfl hle
-    have hbot : A = ⊥ := le_bot_iff.mp hAle
-    have hfin : finrank K A = 0 := by rw [hbot, finrank_bot]
-    omega
-  · intro h
-    by_contra hne
-    have hle1 : finrank K ↥(A ⊓ B) ≤ 1 := by
-      rw [← hA]
-      exact Submodule.finrank_mono inf_le_left
-    have hne1 : finrank K ↥(A ⊓ B) ≠ 1 := by
-      intro heq
-      have hAB : A ≤ B := by
-        have he : A ⊓ B = A :=
-          Submodule.eq_of_le_of_finrank_eq inf_le_left (by rw [heq, hA])
-        rw [← he]
-        exact inf_le_right
-      exact h hAB
-    have h0 : finrank K ↥(A ⊓ B) = 0 := by omega
-    exact hne (Submodule.finrank_eq_zero.mp h0)
 
 private lemma plh_okL_iff (hK : Nat.card K = (2 ^ f) ^ 2) {p L : Submodule K (Fin 4 → K)}
     (hp : finrank K p = 1) :
@@ -149,26 +115,6 @@ private lemma plh_sum_vol (s : Finset (Submodule K (Fin 4 → K)))
     (h : ∀ T ∈ s, finrank K T = 2) :
     ∑ T ∈ s, Nat.card K ^ finrank K T = s.card * Nat.card K ^ 2 :=
   Finset.sum_const_nat fun T hT => by rw [h T hT]
-
-private lemma plh_card_three {α : Type*} [DecidableEq α] (a b c : α) :
-    ({a, b, c} : Finset α).card ≤ 3 := by
-  have h1 : ({a, b, c} : Finset α).card ≤ ({b, c} : Finset α).card + 1 :=
-    Finset.card_insert_le a {b, c}
-  have h2 : ({b, c} : Finset α).card ≤ ({c} : Finset α).card + 1 :=
-    Finset.card_insert_le b {c}
-  have h3 : ({c} : Finset α).card = 1 := by simp
-  omega
-
-private lemma plh_card_four {α : Type*} [DecidableEq α] (a b c d : α) :
-    ({a, b, c, d} : Finset α).card ≤ 4 := by
-  have h1 : ({a, b, c, d} : Finset α).card ≤ ({b, c, d} : Finset α).card + 1 :=
-    Finset.card_insert_le a {b, c, d}
-  have h2 : ({b, c, d} : Finset α).card ≤ ({c, d} : Finset α).card + 1 :=
-    Finset.card_insert_le b {c, d}
-  have h3 : ({c, d} : Finset α).card ≤ ({d} : Finset α).card + 1 :=
-    Finset.card_insert_le c {d}
-  have h4 : ({d} : Finset α).card = 1 := by simp
-  omega
 
 theorem a13c_link (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f) :
     ∀ p L : Submodule K (Fin 4 → K), BFl p L → (D13c (K := K) f).okL p L →
@@ -360,7 +306,7 @@ theorem a13c_nbr (hK : Nat.card K = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f) :
       · exact ⟨hc, hnc⟩
       · exact ⟨hd, hnd⟩
     have hcard : ({a, b, c, d} : Finset (Submodule K (Fin 4 → K))).card ≤ 6 := by
-      have := plh_card_four a b c d
+      have := plh_card_insert_four a b c d
       omega
     obtain ⟨w, hwBPt, hwnt, hw⟩ := plh_exists_nonrat_avoid f hK hq {a, b, c, d} hs hcard
     exact ⟨w, hwBPt,

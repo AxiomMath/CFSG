@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.HNFiveNoComp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -148,15 +149,6 @@ section NoComp
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem odd_card_oddCore_of_finite (H : Type*) [Group H] [Finite H] :
-    Odd (Nat.card (CFSG.oddCore H)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hle : CFSG.oddCore H ≤ CFSG.pPrimeCore 2 H :=
-    sSup_le fun N hN => le_sSup ⟨hN.1, Nat.coprime_two_left.mpr hN.2⟩
-  exact Nat.coprime_two_left.mp
-    ((CFSG.pPrimeCore_coprime_card (p := 2) (G := H)).of_dvd_right
-      (Subgroup.card_dvd_of_le hle))
-
 private theorem factorization_seven_le_of_le_centralizer
     (hinv : ∀ v : G, orderOf v = 2 → ∀ R : Subgroup G, IsPGroup 7 R →
       R ≤ Subgroup.centralizer ({v} : Set G) → Nat.card R ≤ 7 ^ 2)
@@ -168,24 +160,6 @@ private theorem factorization_seven_le_of_le_centralizer
     ((Subgroup.map_subtype_le _).trans hL)
   rw [Subgroup.card_map_of_injective L.subtype_injective, Sylow.card_eq_multiplicity] at h
   exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h
-
-private theorem mul_comm_of_mem_normalizer_zpowers {H : Type*} [Group H] {u g : H}
-    (hu : orderOf u = 2) (hg : g ∈ Subgroup.normalizer (Subgroup.zpowers u : Set H)) :
-    g * u = u * g := by
-  have h1 : g * u * g⁻¹ ∈ Subgroup.zpowers u :=
-    (Subgroup.mem_normalizer_iff.1 hg u).1 (Subgroup.mem_zpowers u)
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 h1
-  rw [← zpow_mod_orderOf, hu, Nat.cast_ofNat] at hk
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h0
-  · rw [h0, zpow_zero] at hk
-    have hu1 : u = 1 := by
-      have := congrArg (fun x => g⁻¹ * x * g) hk
-      simpa [mul_assoc] using this.symm
-    rw [hu1, orderOf_one] at hu
-    exact absurd hu (by norm_num)
-  · rw [h0, zpow_one] at hk
-    calc g * u = g * u * g⁻¹ * g := by group
-      _ = u * g := by rw [← hk]
 
 theorem tabMSeven_noComp {C : Subgroup G} (hO : GLAPPrimeCoreOf 7 C = ⊥)
     (hQ : ∃ P : Sylow 2 ↥C, Nonempty ((P : Subgroup ↥C) ≃* QuaternionGroup 4))
@@ -211,7 +185,7 @@ theorem tabMSeven_noComp {C : Subgroup G} (hO : GLAPPrimeCoreOf 7 C = ⊥)
     Group.IsPerfect.not_isSolvable (↥J) (CFSG.FeitThompson.isSolvable_of_odd_natCard _ h)
   set O : Subgroup ↥C := CFSG.oddCore ↥C
   have hOn : O.Normal := CFSG.oddCore_normal _
-  have hOodd : Odd (Nat.card O) := odd_card_oddCore_of_finite ↥C
+  have hOodd : Odd (Nat.card O) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥C
   set OG : Subgroup G := O.map C.subtype
   have hOGcard : Nat.card OG = Nat.card O := Subgroup.card_map_of_injective C.subtype_injective
   have hOGC : OG ≤ C := Subgroup.map_subtype_le O
@@ -222,7 +196,7 @@ theorem tabMSeven_noComp {C : Subgroup G} (hO : GLAPPrimeCoreOf 7 C = ⊥)
     rw [h]
     exact hOn
   have hJOG : ⁅J, OG⁆ = ⊥ := by
-    rcases hnComp_le_or_commute hcomp hOGC hNOG with h | h
+    rcases LocalAnalysis.GLTheoremB.MovingAround.Input183.comp_le_or_comm hcomp hOGC hNOG with h | h
     · have hOGodd : Odd (Nat.card OG) := by rw [hOGcard]; exact hOodd
       exact absurd (hOGodd.of_dvd_nat (Subgroup.card_dvd_of_le h)) hJodd
     · exact h
@@ -265,7 +239,7 @@ theorem tabMSeven_noComp {C : Subgroup G} (hO : GLAPPrimeCoreOf 7 C = ⊥)
   have huK : u ∈ K := Subgroup.mem_zpowers _
   have hfacK : (Nat.card K).factorization 2 = 1 := by
     rw [hKcard, Nat.factorization_mul (Nat.card_pos (α := ↥O)).ne' two_ne_zero,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd fun h =>
+      add_apply, Nat.factorization_eq_zero_of_not_dvd fun h =>
         Nat.not_even_iff_odd.2 hOodd (even_iff_two_dvd.2 h), Nat.prime_two.factorization_self]
   have hFr := Sylow.normalizer_sup_eq_top (p := 2) (N := K)
     (Sylow.ofCard (Subgroup.zpowers ⟨u, huK⟩)
@@ -289,7 +263,7 @@ theorem tabMSeven_noComp {C : Subgroup G} (hO : GLAPPrimeCoreOf 7 C = ⊥)
   have hNG : N.map C.subtype ≤ Subgroup.centralizer ({(u : G)} : Set G) := by
     rintro _ ⟨g, hg, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact congrArg Subtype.val (mul_comm_of_mem_normalizer_zpowers hu hg)
+    exact congrArg Subtype.val (comm_of_mem_normalizer_zpowers hu hg)
   have huG : orderOf (u : G) = 2 := by rw [Subgroup.orderOf_coe]; exact hu
   have hfN : (Nat.card N).factorization 7 ≤ 2 := by
     have := factorization_seven_le_of_le_centralizer hinv huG hNG
@@ -300,7 +274,7 @@ theorem tabMSeven_noComp {C : Subgroup G} (hO : GLAPPrimeCoreOf 7 C = ⊥)
   have hle := (Nat.factorization_le_iff_dvd hC0
     (Nat.mul_ne_zero (Nat.card_pos (α := ↥N)).ne' (Nat.card_pos (α := ↥O)).ne')).2 hCdvd 7
   rw [Nat.factorization_mul (Nat.card_pos (α := ↥N)).ne' (Nat.card_pos (α := ↥O)).ne',
-    Finsupp.add_apply] at hle
+    add_apply] at hle
   omega
 
 end NoComp
@@ -331,7 +305,7 @@ theorem tabMSeven_isConj_zpowers_of_quot {E : Subgroup H} [E.Normal] {p : ℕ} (
     rw [← hwb, ← Nat.card_zpowers]
     exact QuotientGroup.card_preimage_mk E (Subgroup.zpowers (QuotientGroup.mk w : H ⧸ E) : Set _)
   have hfac : (Nat.card L).factorization p = 1 := by
-    rw [hL, Nat.factorization_mul (Nat.card_pos (α := ↥E)).ne' hp.ne_zero, Finsupp.add_apply,
+    rw [hL, Nat.factorization_mul (Nat.card_pos (α := ↥E)).ne' hp.ne_zero, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hpE, hp.factorization_self]
   have hwL : w ∈ L := Subgroup.mem_zpowers _
   have hyL : c * y * c⁻¹ ∈ L := by

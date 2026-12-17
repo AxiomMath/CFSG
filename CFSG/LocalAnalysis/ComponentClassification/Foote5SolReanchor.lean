@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolPiece
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5SolAscent
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,8 +30,8 @@ theorem reanchor {J K : Subgroup G} {w c : G} (hML : GSMirrorMaximal J)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Cw := centralizer ({w} : Set G) with hCw
   set Cc := centralizer ({c} : Set G) with hCc
-  have hA2 : IsPGroup 2 (zpowers w) := isPGroup_zpowers_of_orderOf hw
-  have hc2 : IsPGroup 2 (zpowers c) := isPGroup_zpowers_of_orderOf hc
+  have hA2 : IsPGroup 2 (zpowers w) := isPGroup_zpowers_of_two hw
+  have hc2 : IsPGroup 2 (zpowers c) := isPGroup_zpowers_of_two hc
   have hcA : c ∈ normalizer ((zpowers w : Subgroup G) : Set G) := by
     refine centralizer_le_normalizer _ ?_
     rw [centralizer_zpowers', mem_centralizer_singleton_iff]
@@ -72,7 +75,7 @@ theorem reanchor {J K : Subgroup G} {w c : G} (hML : GSMirrorMaximal J)
   rw [hCB] at hJ₂c hJ₂r hJ₂sup eJ₂
   have hJ₂perf : ⁅J₂, J₂⁆ = J₂ := by
     rw [hJ₂, hJ₂r]
-    exact UnbalancedCorr.commutator_eq_of_isPComponent hJ₂c.1 hJ₂c.2
+    exact GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJ₂c.1 hJ₂c.2
   have hJ₂q : IsQuasisimple (↥J₂ ⧸ pPrimeCore 2 ↥J₂) := by
     rw [hJ₂, hJ₂r]
     exact LocalCores.isQuasisimple_of_mulEquiv eJ₂.symm hKq
@@ -94,7 +97,7 @@ theorem reanchor {J K : Subgroup G} {w c : G} (hML : GSMirrorMaximal J)
   rw [centralizer_zpowers'] at hKcc hKcr
   have hKcperf : ⁅twoLayerIn (K ⊓ Cc), twoLayerIn (K ⊓ Cc)⁆ = twoLayerIn (K ⊓ Cc) := by
     rw [hKcr]
-    exact UnbalancedCorr.commutator_eq_of_isPComponent hKcc.1 hKcc.2
+    exact GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKcc.1 hKcc.2
   have hKcK : twoLayerIn (K ⊓ Cc) ≤ K := (map_subtype_le _).trans inf_le_left
   have hJ₂M : ¬ J₂ ≤ coreActionKernel M := fun h => hmove
     (le_coreActionKernel_of_cover hJ₂Kc hKcK hJ₂sup' hKcperf
@@ -154,8 +157,8 @@ theorem reanchor {J K : Subgroup G} {w c : G} (hML : GSMirrorMaximal J)
     have hJ₂Cw : J₂ ≤ Cw := hJ₂Kw.trans ((map_subtype_le _).trans inf_le_right)
     have hJ₂NP : J₂ ≤ normalizer (P : Set G) := hstarB.trans (twoLayerIn_le_normalizer hP)
     have hcc : conjugate (conjugate V c) c = V := by
-      rw [UnbalancedLayer.conjugate_conjugate, ← pow_two, ← hc, pow_orderOf_eq_one,
-        UnbalancedLayer.conjugate_one]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← pow_two, ← hc, pow_orderOf_eq_one,
+        LiteratureLocal.conjugate_one']
     have key : ∃ V' : Subgroup G, IsTwoComponentIn V' Cw ∧ P ≤ V' ⊔ conjugate V' c ∧
         ¬ J₂ ≤ coreActionKernel V' := by
       by_cases h1 : J₂ ≤ coreActionKernel V
@@ -174,7 +177,7 @@ theorem reanchor {J K : Subgroup G} {w c : G} (hML : GSMirrorMaximal J)
         Nat.card (↥V' ⧸ Open.fusionZStar ↥V') := by
       rw [hJ₂card, hKZ, card_eq_of_reach hML hV'cls]
     have hmf := (moved_facts hJ₂L hJ₂perf hJ₂q hV' hmvV').2 hcard
-    refine hmf.2 c hcw (fun r hr => ?_) (UnbalancedLayer.mem_normalizer_of_conjugate_eq hV'c)
+    refine hmf.2 c hcw (fun r hr => ?_) (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hV'c)
     have hr' : r ∈ Cc := (mem_inf.mp (mem_inf.mp ((map_subtype_le _) hr)).2).2
     exact (mem_centralizer_singleton_iff.mp hr').symm
   have hJ₂D := le_iSup_of_moved Pk (fun P _ x hx h => hPk_inv P x hx h) hstarB hJ₂perf hmovP

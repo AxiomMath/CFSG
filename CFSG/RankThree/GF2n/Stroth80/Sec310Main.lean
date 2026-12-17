@@ -37,7 +37,7 @@ theorem sympRep_two_of_not_le_QB (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n
   have hm1 : m = 1 := by omega
   subst hm1
   apply hnot
-  have hcardV := card_eq_of_sectionAct (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t))
+  have hcardV := card_eq_of_sectionAct (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t))
     hsec
   have hV3 : Nat.card (Vt M (LB M Q B) B Z t) = Nat.card Z ^ 3 := by
     rw [hcardV, hK]

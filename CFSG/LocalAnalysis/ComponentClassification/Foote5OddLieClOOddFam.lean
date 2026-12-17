@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClOOddInner
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClOField
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOFieldNF
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -78,10 +80,10 @@ theorem oddLieCoreFamilyInput_pomegaOdd : OddLieCoreFamilyInput .POmegaOdd := by
   have hker := hker₀.transport 1 1 hS₁
   have hsurj := hsurj₀.transport 1 1 hS₁
   set θ := (coordinateOddWitnessEquiv K e).trans (oTransport 1 1 hS₁) with hθ
-  have hZ := center_eq_bot_of_simple hna
+  have hZ := center_eq_bot_of_nonabelian hna
   have hinj : Function.Injective (MulAut.conj : StatedProj (matrixDerived (oQ R)) →*
       MulAut (StatedProj (matrixDerived (oQ R)))) :=
-    ClO.conj_injective_of_mulEquiv θ (conj_injective hZ)
+    ClO.conj_injective_of_mulEquiv θ (conj_inj_of_center_bot hZ)
   refine commute_of_congr θ (fun R' hR'odd hR'i hR'c => ?_) hRodd hRi hRc
   obtain ⟨g, hg⟩ := hsurj (MulAut.congr θ i)
   have hi' : orderOf (oκ _ g) = 2 := by

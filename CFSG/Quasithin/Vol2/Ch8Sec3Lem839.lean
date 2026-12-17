@@ -101,7 +101,7 @@ theorem stmt8_3_9_of (hmod : StmtFSUModule) (huniq : Input7_0_2_unique) (h832 : 
   have h0 : E1.nParam H ≠ 0 := by
     intro h
     have hodd := E1.odd_of_nParam_le_zero (le_of_eq h)
-    have hV2 : IsPGroup 2 ↥(fsuV T I) := B2F.isPGroup_of_isElemAbelian hV
+    have hV2 : IsPGroup 2 ↥(fsuV T I) := G92.isPGroup_two_of_elem hV
     have h2V : 2 ∣ Nat.card ↥(fsuV T I) := by
       rw [card_eq_two_pow_of_isPGroup hV2]
       exact dvd_pow_self 2 (by omega)

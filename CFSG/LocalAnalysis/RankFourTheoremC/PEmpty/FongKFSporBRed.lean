@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongKFHeis
 public import CFSG.LargeExtraspecial.OutSixBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -24,11 +25,11 @@ theorem OneClassE.of_mulEquiv {p : ℕ} {G H : Type*} [Group G] [Group H] (e : G
   obtain ⟨g, hg⟩ := h _ _ hB0 hU0
   refine ⟨e g, ?_⟩
   ext x
-  rw [Heis.mem_map_conj]
+  rw [ffTorus_mem_map_conj_iff]
   have hx : x ∈ U ↔ e.symm x ∈ U.map e.symm.toMonoidHom := by
     rw [Subgroup.mem_map_equiv]
     simp
-  rw [hx, ← hg, Heis.mem_map_conj, Subgroup.mem_map_equiv]
+  rw [hx, ← hg, ffTorus_mem_map_conj_iff, Subgroup.mem_map_equiv]
   simp [map_mul, mul_assoc]
 
 theorem le_of_card_sq {p : ℕ} {Z : Type*} [Group Z] [Finite Z] (K : Subgroup Z)

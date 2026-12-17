@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.CTP.StdExist
 public import CFSG.RankThree.PartOne.CTP.StdBlocks
 public import CFSG.RankThree.PartOne.KF.U4Model
 public import CFSG.RankThree.PartOne.CTP.StdFacts
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -76,7 +77,7 @@ theorem cfg_center_bot (hGA : CFSG.Open.GriessAllModelsStatement)
 
 theorem cfg_I_model (hGA : CFSG.Open.GriessAllModelsStatement)
     (cfg : IConfig c f₀ I K BK J) : StatedClassicalModel ↥I .PSU 3 2 (5 * f₀) :=
-  statedClassicalModel_of_equiv
+  Open.StatedAPI.statedClassicalModel_of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq (cfg_center_bot hGA cfg)).trans
       QuotientGroup.quotientBot) cfg.model
 
@@ -98,7 +99,7 @@ noncomputable def pairLayerEquiv {a b : Fin 3} (hab : a ≠ b) :
 
 theorem cfg_M_model {a b : Fin 3} (hab : a ≠ b) :
     StatedClassicalModel ↥(pairLayer I BK (J a b)) .PSL 2 2 (5 * f₀) :=
-  statedClassicalModel_of_equiv (pairLayerEquiv cfg pic hab).symm
+  Open.StatedAPI.statedClassicalModel_of_mulEquiv (pairLayerEquiv cfg pic hab).symm
     (blk_model pic.hF (cfg_two_le_five_mul cfg) hab).2.2
 
 theorem cfg_M_quasi {a b : Fin 3} (hab : a ≠ b) :

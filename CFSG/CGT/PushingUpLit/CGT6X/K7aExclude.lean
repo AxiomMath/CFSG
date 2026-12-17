@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartOne.KC.LinearSubfieldFixedPoints
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 public import CFSG.ClassicalGroups.UnitaryFlag.GramForm
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_13
 
 public section
 
@@ -155,11 +157,6 @@ variable {K : Type} [Field K] {e : ℕ} (h : UnitaryFieldData 2 e K)
     gramSU h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) →* projectiveSL 3 K :=
   (proj 3 K).comp (gramToSL h)
 
-theorem scalar_eq_smul_one' (a : K) :
-    scalar (Fin 3) a = a • (1 : Matrix (Fin 3) (Fin 3) K) := by
-  rw [Matrix.smul_one_eq_diagonal]
-  rfl
-
 theorem graphField_fixed (σ : K ≃+* K) (hσ : ∀ x, σ x = h.bar x) (x : projectiveSL 3 K)
     (hx : (fieldAut 3 K σ * dualAut 3 K) x = x) :
     ∃ g : gramSU h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K), toP h g = x := by
@@ -188,7 +185,7 @@ theorem graphField_fixed (σ : K ≃+* K) (hσ : ∀ x, σ x = h.bar x) (x : pro
   have hMt : Mᵀ = (c : K) • N.map σ := by
     have h1 := congrArg Matrix.transpose hgm
     rw [transpose_mul, hamat, transpose_transpose] at h1
-    rw [h1, scalar_eq_smul_one', transpose_smul, transpose_one, Matrix.smul_mul, Matrix.one_mul]
+    rw [h1, scalar_eq_smul_one, transpose_smul, transpose_one, Matrix.smul_mul, Matrix.one_mul]
   have E1 : Mᵀ * M.map σ = (c : K) • (1 : Matrix (Fin 3) (Fin 3) K) := by
     rw [hMt, Matrix.smul_mul, ← Matrix.map_mul, hNM, Matrix.map_one _ (map_zero σ) (map_one σ)]
   have E2 : (M.map σ)ᵀ * M = (c : K) • (1 : Matrix (Fin 3) (Fin 3) K) := by
@@ -211,7 +208,7 @@ theorem graphField_fixed (σ : K ≃+* K) (hσ : ∀ x, σ x = h.bar x) (x : pro
   have hc3' : (c : K) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hc3, Units.val_one]
   set gs : Matrix.SpecialLinearGroup (Fin 3) K := scalarElement c hc3 * g with hgs
   have hgsm : (gs : Matrix (Fin 3) (Fin 3) K) = (c : K) • M := by
-    rw [hgs, Matrix.SpecialLinearGroup.coe_mul, coe_scalarElement, scalar_eq_smul_one',
+    rw [hgs, Matrix.SpecialLinearGroup.coe_mul, coe_scalarElement, scalar_eq_smul_one,
       Matrix.smul_mul, Matrix.one_mul]
   have hgram : ((gs : Matrix (Fin 3) (Fin 3) K).map h.bar)ᵀ * (gs : Matrix (Fin 3) (Fin 3) K) =
       1 := by
@@ -236,29 +233,6 @@ theorem graphField_fixed (σ : K ≃+* K) (hσ : ∀ x, σ x = h.bar x) (x : pro
   have hz : proj 3 K (scalarElement c hc3) = 1 :=
     (MonoidHom.mem_ker).1 (by rw [ker_proj]; exact scalarElement_mem_scalars c hc3)
   rw [hgs, map_mul, hz, one_mul]
-
-theorem card_gramSU_one :
-    Nat.card (gramSU h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) =
-      (2 ^ e) ^ 3 * ((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 3 + 1) := by
-  have hfin : Finite K := h.finite
-  have : Fintype K := Fintype.ofFinite K
-  have h1 : ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 := Units.val_one
-  have hB : (gramForm h (1 : Matrix (Fin 3) (Fin 3) K)).IsSymm :=
-    gramForm_isSymm h (by simp)
-  have hBl : (gramForm h (1 : Matrix (Fin 3) (Fin 3) K)).SeparatingLeft :=
-    gramForm_separatingLeft h (by simp)
-  have hSU := (unitary_full_group_order h hB hBl (Module.finrank_fin_fun K) (by norm_num)).2.1
-  rw [h1, card_gramSU]
-  have hIcc : Finset.Icc 2 3 = {2, 3} := by decide
-  rw [hIcc, Finset.prod_pair (by norm_num)] at hSU
-  have hr1 : 1 ≤ (2 ^ e) ^ 2 := Nat.one_le_pow _ _ (by positivity)
-  have : ((Nat.card (sesqSpecialUnitaryGroup (gramForm h (1 : Matrix (Fin 3) (Fin 3) K))) : ℕ) :
-      ℤ) = (((2 ^ e) ^ 3 * ((2 ^ e) ^ 2 - 1) * ((2 ^ e) ^ 3 + 1) : ℕ) : ℤ) := by
-    rw [hSU]
-    push_cast [Nat.cast_sub hr1]
-    norm_num
-    ring
-  exact_mod_cast this
 
 theorem no_SL2_graphField {K : Type} [Field K] [Finite K] {f : ℕ} (hf : 1 ≤ f)
     (hK : Nat.card K = 2 ^ f) (A : GL (Fin 3) K)

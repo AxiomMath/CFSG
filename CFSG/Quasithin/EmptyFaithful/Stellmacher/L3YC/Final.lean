@@ -41,7 +41,7 @@ theorem l3YCCommNotCentral_of
   subst hcc
   have hu₀S : ∀ s ∈ Sgp153 T V₁, s * u₀ = u₀ * s := fun s hs' => (hSc s hs').2
   have hnorm : (L₁.subgroupOf (Subgroup.centralizer ({c₁} : Set G))).Normal :=
-    lemma_1_2_4_normal hQ hs hnab h37 h38 (CD.L3YC.pCoreOf_centralizer_ne_bot hc1 hc2) hSyl
+    lemma_1_2_4_normal hQ hs hnab h37 h38 (H13.L32A.pCoreOf_centralizer_ne_bot hc1 hc2) hSyl
       (CD.L3YC.lFamily_of_ctx c hSL) hLL₁ hL₁ hSL
   rcases hbad with hsurv | h21
   · rcases hsurv with ⟨h45, P, hpar, hBP⟩ | h6 | h8' | h9' | h13 | h14 | h17 | h18 | h19 | h20

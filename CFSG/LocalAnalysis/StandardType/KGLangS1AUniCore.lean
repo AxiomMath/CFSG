@@ -5,59 +5,15 @@ public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldUnitary
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagUnitary
 import CFSG.LocalAnalysis.StandardType.KGLangTorAFields
 import CFSG.LocalAnalysis.StandardType.GGL45TGSU
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.LocalAnalysis.ComponentInitial
-
-private theorem kgLangS1AUniCoreAux_prod_zpow_eq_zpow_sum {ι G : Type*} [CommGroup G]
-    (s : Finset ι) (y : G) (e : ι → ℤ) :
-    s.prod (fun i => y ^ e i) = y ^ s.sum e := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-      rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, ← zpow_add]
-
-private theorem kgLangS1AUniCoreAux_zpow_pow_eq_one {G : Type*} [Group G] (u : G) {p : ℕ}
-    (hp : u ^ p = 1) (n : ℤ) : (u ^ n) ^ p = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hp, one_zpow]
-
-private theorem kgLangS1AUniCoreAux_dvd_add_one {p x : ℕ} (hp : p.Prime)
-    (h : p ∣ x ^ p + 1) : p ∣ x + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h1 : ((x ^ p + 1 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr h
-  rw [Nat.cast_add, Nat.cast_pow, ZMod.pow_card, Nat.cast_one] at h1
-  rw [← ZMod.natCast_eq_zero_iff]
-  simpa using h1
-
-private theorem kgLangS1AUniCoreAux_blockScalar_commute {d : ℕ} {F : Type} [Field F]
-    {a : Fin d → ℤ} {w : Fin d → F} {D E : GL (Fin d) F}
-    (hD : ∀ i j, a i ≠ a j → (D : Matrix (Fin d) (Fin d) F) i j = 0)
-    (hE : (E : Matrix (Fin d) (Fin d) F) = Matrix.diagonal w)
-    (hw : ∀ i j, a i = a j → w i = w j) :
-    D * E = E * D := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, hE]
-  ext i j
-  have h1 : ((D : Matrix (Fin d) (Fin d) F) * Matrix.diagonal w) i j =
-      (D : Matrix (Fin d) (Fin d) F) i j * w j := by
-    rw [Matrix.mul_apply, Finset.sum_eq_single j]
-    · rw [Matrix.diagonal_apply_eq]
-    · intro k _ hk; rw [Matrix.diagonal_apply_ne _ hk, mul_zero]
-    · intro hj; exact absurd (Finset.mem_univ j) hj
-  have h2 : (Matrix.diagonal w * (D : Matrix (Fin d) (Fin d) F)) i j =
-      w i * (D : Matrix (Fin d) (Fin d) F) i j := by
-    rw [Matrix.mul_apply, Finset.sum_eq_single i]
-    · rw [Matrix.diagonal_apply_eq]
-    · intro k _ hk; rw [Matrix.diagonal_apply_ne _ (Ne.symm hk), zero_mul]
-    · intro hi; exact absurd (Finset.mem_univ i) hi
-  rw [h1, h2]
-  by_cases hij : a i = a j
-  · rw [hw i j hij, mul_comm]
-  · rw [hD i j hij, zero_mul, mul_zero]
 
 private theorem kgLangS1AUniCoreAux_map_diagHom {d : ℕ} {F : Type} [Field F]
     (σ : F →+* F) (w : Fin d → Fˣ) :
@@ -129,13 +85,13 @@ theorem kgLangS1A_uni_core {d n p : ℕ} {F : Type} [Field F] [Finite F]
     rw [hk, hq₀, hk', ← pow_mul, mul_comm]
   have hpq₀ : p ∣ q₀ + 1 := by
     have h' : p ∣ q₀ ^ p + 1 := by rwa [← h2np]
-    exact kgLangS1AUniCoreAux_dvd_add_one hp h'
+    exact dvd_succ_of_dvd_pow_succ hp h'
   have hcard0' : Nat.card
       (CFSG.GroupTheory.SteinbergBK.semilinearFixedSubfield σ) = q₀ ^ 2 := by
     rw [hcard0, hq₀]
   let h₀ : UnitaryFieldData 2 (n / p)
       (CFSG.GroupTheory.SteinbergBK.semilinearFixedSubfield σ) :=
-    unitaryFieldData_of_card hnpad hcard0'
+    SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hnpad hcard0'
   obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.KFU.exists_isPrimitiveRoot h₀ hp hpq₀
   let ω₀ : (CFSG.GroupTheory.SteinbergBK.semilinearFixedSubfield σ)ˣ :=
     Units.mk0 ζ (hζ.ne_zero hp.ne_zero)
@@ -179,21 +135,21 @@ theorem kgLangS1A_uni_core {d n p : ℕ} {F : Type} [Field F] [Finite F]
   let ws : Fin d → Fˣ := fun i => cF ^ (a i)
   have hwe : ∏ i, we i = 1 := by
     change Finset.univ.prod (fun i => ωF ^ (a i)) = 1
-    rw [kgLangS1AUniCoreAux_prod_zpow_eq_zpow_sum Finset.univ ωF a, hsum, zpow_zero]
+    rw [kgLangS1ALinCoreAux_prod_zpow_eq_zpow_sum Finset.univ ωF a, hsum, zpow_zero]
   have hws : ∏ i, ws i = 1 := by
     change Finset.univ.prod (fun i => cF ^ (a i)) = 1
-    rw [kgLangS1AUniCoreAux_prod_zpow_eq_zpow_sum Finset.univ cF a, hsum, zpow_zero]
+    rw [kgLangS1ALinCoreAux_prod_zpow_eq_zpow_sum Finset.univ cF a, hsum, zpow_zero]
   have hwe_pow : ∀ i, we i ^ p = 1 :=
-    fun i => kgLangS1AUniCoreAux_zpow_pow_eq_one ωF hωFp (a i)
+    fun i => kgLangS1ALinCoreAux_zpow_pow_eq_one ωF hωFp (a i)
   have hwe_norm : ∀ i, (we i : F) ^ (2 ^ n + 1) = 1 := by
     intro i
     have h1 : we i ^ (2 ^ n + 1) = 1 :=
-      kgLangS1AUniCoreAux_zpow_pow_eq_one ωF hωFqU (a i)
+      kgLangS1ALinCoreAux_zpow_pow_eq_one ωF hωFqU (a i)
     rw [← Units.val_pow_eq_pow_val, h1, Units.val_one]
   have hws_norm : ∀ i, (ws i : F) ^ (2 ^ n + 1) = 1 := by
     intro i
     have h1 : ws i ^ (2 ^ n + 1) = 1 :=
-      kgLangS1AUniCoreAux_zpow_pow_eq_one cF hcFqU (a i)
+      kgLangS1ALinCoreAux_zpow_pow_eq_one cF hcFqU (a i)
     rw [← Units.val_pow_eq_pow_val, h1, Units.val_one]
   have hwe_fixed : ∀ i, σ (we i : F) = (we i : F) := by
     intro i
@@ -316,11 +272,11 @@ theorem kgLangS1A_uni_core {d n p : ℕ} {F : Type} [Field F] [Finite F]
   intro B hB
   have hB_eq : B = U * (U⁻¹ * B * U) * U⁻¹ := by group
   have hcommDe : (U⁻¹ * B * U) * Dwe = Dwe * (U⁻¹ * B * U) :=
-    kgLangS1AUniCoreAux_blockScalar_commute hB
+    kgLangS1ALinCoreAux_blockScalar_commute hB
       (CFSG.SectionRank.OddCover.coe_diagHom we)
       (fun i j hij => by dsimp only [we]; rw [hij])
   have hcommDs : (U⁻¹ * B * U) * Dws = Dws * (U⁻¹ * B * U) :=
-    kgLangS1AUniCoreAux_blockScalar_commute hB
+    kgLangS1ALinCoreAux_blockScalar_commute hB
       (CFSG.SectionRank.OddCover.coe_diagHom ws)
       (fun i j hij => by dsimp only [ws]; rw [hij])
   constructor

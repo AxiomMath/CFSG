@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.S3Lift
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.S3ChainN
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.S3Fus
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.S3NF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,19 +16,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_involution {y : G} (hy : y * y = 1) {N : Subgroup G}
-    (h : ∀ g ∈ N, y * g * y⁻¹ ∈ N) : y ∈ normalizer (N : Set G) := by
-  rw [mem_normalizer_iff]
-  intro g
-  refine ⟨h g, fun hg => ?_⟩
-  have := h _ hg
-  have e : y * (y * g * y⁻¹) * y⁻¹ = g := by
-    have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-    rw [hyi]
-    calc y * (y * g * y) * y = (y * y) * g * (y * y) := by group
-      _ = g := by rw [hy]; group
-  rwa [e] at this
 
 theorem four_mul_le_card_cent' [Finite G] {S P : Subgroup G} (hPS : P ≤ S) {y : G}
     (e₁ e₂ e₃ : G) (h₁ : e₁ ∈ S ⊓ centralizer ({y} : Set G))
@@ -125,11 +113,11 @@ theorem phase1 [Finite G] (h9 : IG_9_16) (h10 : IG_10_31) (h15 : IG_15_15)
     intro i hi
     rcases Nat.eq_zero_or_pos i with h0' | hpos
     · rw [h0', h0]
-      exact mem_normalizer_of_involution hy2 (fun g hg => by
+      exact normalizes_of_sq_one hy2 (fun g hg => by
         rw [Subgroup.mem_bot] at hg ⊢
         rw [hg]; group)
     · obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
-      exact mem_normalizer_of_involution hy2 (hfree j (by omega)).2.2.2.2.1
+      exact normalizes_of_sq_one hy2 (hfree j (by omega)).2.2.2.2.1
   have hconj : ∀ i ≤ n', ∀ p ∈ Pi i, (p * y) * (p * y) = 1 → ∃ q ∈ Pi i, p * y = q * y * q⁻¹ :=
     fun i hi => h10 G (Pi i) y i Pi hy2 (hyN i hi) (hynot i hi) h0 rfl
       (fun j hj => hfree j (lt_of_lt_of_le hj hi))

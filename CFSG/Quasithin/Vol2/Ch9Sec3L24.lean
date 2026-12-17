@@ -44,7 +44,7 @@ theorem sup_eq_inf_of_hall {H K B : Subgroup G} (hH : IsHStar T (fsuM T L) H)
     obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h3
     exact ⟨j, hj⟩
   have hTKs' : IsSylowTwoOf (T ⊓ K) (K ⊓ (H ⊓ M)) :=
-    Lin2.isSylowTwoOf_of_le_of_le hTKs
+    SmithC27.isSylowTwoOf_of_le_of_le'' hTKs
       (le_inf inf_le_right (le_inf (inf_le_left.trans hTH) (inf_le_left.trans hTM))) inf_le_left
   exact sup_eq_of_isHall_isSylow hBh' hTKs'
 

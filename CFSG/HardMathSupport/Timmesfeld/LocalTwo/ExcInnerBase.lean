@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossOrthBase
 public import CFSG.LieType.SeitzGeneration.ExcRankVacuous
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -76,9 +77,6 @@ theorem innerPlaneBalance_of_rankLE1 {K : Type*} [Group K] {p : ℕ} (hp : p.Pri
     InnerPlaneBalance p K := fun _ hEin hE hEc _ _ =>
   (false_of_inner_plane_of_rankLE1 hp hinj hr hE hEc hEin).elim
 
-theorem isElemAbelian_zpowers_of_orderOf' {K : Type*} [Group K] {p : ℕ} {g : K}
-    (hg : g ^ p = 1) : IsElemAbelian p (Subgroup.zpowers g) := CFSG.Open.isElemAbelian_zpowers hg
-
 theorem outerFields_of_hom {K Q : Type*} [Group K] [Finite K] [Group Q] [IsCyclic Q]
     (Θ : MulAut K →* Q) {p : ℕ} (hp : p.Prime)
     (hinj : Function.Injective (MulAut.conj : K →* MulAut K))
@@ -92,7 +90,7 @@ theorem outerFields_of_hom {K Q : Type*} [Group K] [Finite K] [Group Q] [IsCycli
     have : Fact p.Prime := ⟨hp⟩
     have : Finite D := Nat.finite_of_card_ne_zero (by rw [hcard]; exact pow_ne_zero 2 hp.ne_zero)
     let α : D →* Q := Θ.comp D.subtype
-    have hle := card_le_mul_card_ker' hp (fun h : D => Subtype.ext (hD.2 h h.2)) α
+    have hle := card_le_mul_card_ker hp (fun h : D => Subtype.ext (hD.2 h h.2)) α
     rw [hcard] at hle
     have hker : p ≤ Nat.card α.ker := by
       have h2 : p * p ≤ p * Nat.card α.ker := by nlinarith [hle]
@@ -112,10 +110,10 @@ theorem outerFields_of_hom {K Q : Type*} [Group K] [Finite K] [Group Q] [IsCycli
       rw [← hg, h, map_one]
       rfl)
     have hord : orderOf g = p := orderOf_eq_prime hgp hg1
-    have hcz := hvac _ (isElemAbelian_zpowers_of_orderOf' hgp)
+    have hcz := hvac _ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hgp)
     rw [Nat.card_zpowers, hord] at hcz
     exact hp.one_lt.ne' hcz
-  · obtain ⟨x, hxD, hxin⟩ := IsConcreteLE.not_le_iff_exists.1 hDin
+  · obtain ⟨x, hxD, hxin⟩ := not_le_iff_exists_mem_notMem.1 hDin
     exact ⟨x, hxD, hxin, hfc x (hD.2 x hxD) hxin⟩
 
 theorem elemAbelian_card_eq_one_of_not_dvd {K : Type*} [Group K] [Finite K] {p : ℕ}

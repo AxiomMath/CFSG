@@ -12,13 +12,6 @@ open CFSG.QuasithinUnique.Setup.X7b
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (antiUnipotent minorAut)
 open CFSG.RankThree.PartOne.KCRootAxis
 
-theorem rad_c12 :
-    (⨆ p ∈ innAutOf S4 ⊓ Subgroup.normalizer (Q1sub : Set (MulAut S4)),
-        autConj p (Psub ⊓ innAutOf S4)) ⊔
-      (⨆ p ∈ innAutOf S4 ⊓ Subgroup.normalizer (Q2sub : Set (MulAut S4)),
-        autConj p (Psub ⊓ innAutOf S4)) = innAutOf S4 := by
-  exact w183finSp44rg_rad_c12
-
 theorem rad_c13 : ∀ E : Subgroup (MulAut S4), E ≤ Q1sub → 8 ≤ Nat.card E →
     ¬ E ≤ Q1sub ⊓ Q2sub →
       (⨆ p ∈ innAutOf S4 ⊓ Subgroup.normalizer (Q1sub : Set (MulAut S4)), autConj p E) = Q1sub := by
@@ -156,7 +149,7 @@ theorem rad_c15 :
 
 theorem br2TwoRadicals_Psub : Br2TwoRadicals S4 (Psub ⊓ innAutOf S4) Q1sub Q2sub :=
   ⟨rad_c1, rad_c2, rad_c3, rad_c4, rad_c5, rad_c6, rad_c7, rad_c8, rad_c9, rad_c10, rad_c11,
-    rad_c12, rad_c13, rad_c14, rad_c15⟩
+    w183finSp44rg_rad_c12, rad_c13, rad_c14, rad_c15⟩
 
 end CFSG.LocalAnalysis.WeakClosure81.Sp44
 

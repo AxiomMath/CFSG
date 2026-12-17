@@ -7,6 +7,9 @@ public import CFSG.RankThree.GF2n.Stroth80.HeringSec91Cent
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec91CentreL
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec91CentreW
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec91QB
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -142,7 +145,7 @@ theorem false_of_nonsingular91 (h34 : Stroth34Statement) (h311a : Stroth311aStat
     exact hu
   have hD : Ctx M Q Z (conjSubgroup m B) := hc.conj_of_mem hm
   have hcA : Ctx M Q Z (conjSubgroup r B) := hc.conj_of_mem hrM
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
   have hVn := hc.Rt_normalizes_Vt ht
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
@@ -172,7 +175,7 @@ theorem false_of_nonsingular91 (h34 : Stroth34Statement) (h311a : Stroth311aStat
   have hBD : B ≠ conjSubgroup m B := by
     intro hBD
     obtain ⟨c, hcc⟩ := (hDiff u).mp ⟨b₀, hBD ▸ hb₀B, hb₀⟩
-    have h0 : quadPlus 2 K u = c ^ 2 * quadPlus 2 K d₀ := by rw [hcc, map_smul_eq_sq]
+    have h0 : quadPlus 2 K u = c ^ 2 * quadPlus 2 K d₀ := by rw [hcc, ClassicalGroups.Orthogonal.map_smul_eq_sq]
     rw [hu] at h0
     have hc0 : c = 0 := by
       by_contra hc0
@@ -181,7 +184,7 @@ theorem false_of_nonsingular91 (h34 : Stroth34Statement) (h311a : Stroth311aStat
   have hAD : conjSubgroup r B ≠ conjSubgroup m B := by
     intro hAD
     obtain ⟨c, hcc⟩ := (hDiff u').mp ⟨a₀V, hAD ▸ ha₀A, ha₀vec⟩
-    have h0 : quadPlus 2 K u' = c ^ 2 * quadPlus 2 K d₀ := by rw [hcc, map_smul_eq_sq]
+    have h0 : quadPlus 2 K u' = c ^ 2 * quadPlus 2 K d₀ := by rw [hcc, ClassicalGroups.Orthogonal.map_smul_eq_sq]
     rw [hu'] at h0
     have hc0 : c = 0 := by
       by_contra hc0
@@ -223,7 +226,7 @@ theorem false_of_nonsingular91 (h34 : Stroth34Statement) (h311a : Stroth311aStat
   have hlM : l ∈ M := hD.LB_le_M hl
   have h35 := (stroth_3_5 h34 hc hs5.width hs5.n_gt hs5.noA2 hs5.gen).2.1
   have hBZ : ∀ y ∈ B ⊔ Z, ∃ b ∈ B, ∃ z ∈ Z, y = b * z := fun y hy =>
-    exists_mul_of_mem_sup (fun b hb z hz => by
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun b hb z hz => by
       have := hc.conj_Z_of_mem_Q (hc.le hb) hz
       calc b * z = (b * z * b⁻¹) * b := by group
         _ = z * b := by rw [this]) hy
@@ -261,7 +264,7 @@ theorem false_of_nonsingular91 (h34 : Stroth34Statement) (h311a : Stroth311aStat
   have hs₀'Q : l * s₀ * l⁻¹ ∉ Q := by
     intro h
     apply hs₀Q
-    have h2 := conj_mem_Q91 hc (M.inv_mem hlM) h
+    have h2 := HS93.norm_Q hc (M.inv_mem hlM) h
     have e : l⁻¹ * (l * s₀ * l⁻¹) * l⁻¹⁻¹ = s₀ := by group
     rwa [e] at h2
   have hUs' : Ut Q Z (l * s₀ * l⁻¹) = Vt M (LB M Q B) B Z t :=
@@ -301,7 +304,7 @@ theorem false_of_nonsingular91 (h34 : Stroth34Statement) (h311a : Stroth311aStat
       exact hc₁eq
     rw [h1, secVec_mul, ha₀vec, hκ]
   have hQa₁ : quadPlus 2 K (u' + κ • d₀) = κ ^ 2 * quadPlus 2 K d₀ := by
-    rw [QuadraticMap.map_add (quadPlus 2 K) u' (κ • d₀), map_smul_eq_sq, hu', polar_smul_right_eq,
+    rw [QuadraticMap.map_add (quadPlus 2 K) u' (κ • d₀), ClassicalGroups.Orthogonal.map_smul_eq_sq, hu', polar_smul_right_eq,
       hperp₂]
     ring
   have hQa₁ne : quadPlus 2 K (u' + κ • d₀) ≠ 0 := by
@@ -333,7 +336,7 @@ theorem false_of_nonsingular91 (h34 : Stroth34Statement) (h311a : Stroth311aStat
     exact h2
   have hLA'R : LB M Q (conjSubgroup (l * r) B) ≤ Rt M (LB M Q B) t := by
     rw [hc.LB_conj hlrM]
-    have h1 := conjSubgroup_le_Rt (M := M) (L := LB M Q B) hlrM hs₀'A'
+    have h1 := aux_le_Rt (M := M) (L := LB M Q B) hlrM hs₀'A'
     rwa [Rt_eq_of_mem_Z091 h34 h311a h311bComm h312b hs hr hZ0 hs₀'Z hs₀'Q] at h1
   let U₀ : Subgroup (GL (Fin 2 ⊕ Fin 2) K) :=
     ((LB M Q (conjSubgroup (l * r) B)).subgroupOf (Rt M (LB M Q B) t)).map φ
@@ -379,7 +382,7 @@ theorem false_of_nonsingular91 (h34 : Stroth34Statement) (h311a : Stroth311aStat
     have := hcA'.conj_Z_of_mem_Q (hcA'.le ha) hz
     calc a * z = (a * z * a⁻¹) * a := by group
       _ = z * a := by rw [this]
-  obtain ⟨a, haA, z, hzZ, hwaz⟩ := exists_mul_of_mem_sup hcommA hwA
+  obtain ⟨a, haA, z, hzZ, hwaz⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcommA hwA
   have haV : a ∈ Vt M (LB M Q B) B Z t := hA'V haA
   have hwa : secVec ψ w = secVec ψ ⟨a, haV⟩ := by
     rw [secVec_eq_iff]
@@ -393,11 +396,11 @@ theorem false_of_nonsingular91 (h34 : Stroth34Statement) (h311a : Stroth311aStat
   have hQd : quadPlus 2 K (secVec ψ d'') ≠ 0 := by
     intro h0
     apply hQa₁ne
-    rw [← hvec₁, hc'', map_smul_eq_sq, h0, mul_zero]
+    rw [← hvec₁, hc'', ClassicalGroups.Orthogonal.map_smul_eq_sq, h0, mul_zero]
   have hc'0 : c' = 0 := by
     by_contra hne'
     have h1 : quadPlus 2 K p = c' ^ 2 * quadPlus 2 K (secVec ψ d'') := by
-      rw [← hwp, hwa, hc', map_smul_eq_sq]
+      rw [← hwp, hwa, hc', ClassicalGroups.Orthogonal.map_smul_eq_sq]
     rw [hpsing] at h1
     exact mul_ne_zero (pow_ne_zero 2 hne') hQd h1.symm
   apply hp0
@@ -418,7 +421,7 @@ theorem step93One_of (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   have hq4 : 4 ≤ Nat.card K := by
     rw [P.card]
     exact hc.hyp.q4
-  obtain ⟨c0, hc0, hc1⟩ := exists_ne_zero_ne_one_of_nat_card_ge_four hq4
+  obtain ⟨c0, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq4
   have hX := addCommutantScalar_statedOmegaPlus_two ⟨c0, hc0, hc1⟩
   obtain ⟨nn, γ, M₀, hglob, θ, hθ⟩ := hc.exists_globalRingEquiv ht P.card hX φ P.range ψ P.act
   have hQ := nondegenerate_polarBilin_quadPlus 2 K

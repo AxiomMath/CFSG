@@ -13,16 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] {N : ℕ}
 
-theorem altHeart_add_self (a : altHeart N) : a + a = 0 := by
-  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective a
-  rw [← QuotientAddGroup.mk_add]
-  have : x + x = 0 := by
-    apply Subtype.ext
-    funext p
-    have h2 : ∀ c : ZMod 2, c + c = 0 := by decide
-    exact h2 _
-  rw [this]; rfl
-
 theorem pairEW_twist_id (σ : Perm (Fin N)) (a b : Fin N) :
     (pairEW (σ b) (σ a) : altHeart N) + (pairEW b a : altHeart N) + (pairEW (σ a) a : altHeart N) =
       (pairEW (σ b) b : altHeart N) := by

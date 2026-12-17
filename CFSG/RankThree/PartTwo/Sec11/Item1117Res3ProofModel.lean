@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec12.Item125Act
 public import CFSG.RankThree.PartTwo.Sec11.Item1115Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1117ProofBasic
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -24,7 +25,7 @@ theorem eq_one_of_mk_eq_one (h : Sec11Data G A c L a R Y d x s r g) {w : G}
     (hw : QuotientGroup.mk' (aschbacherSolvableCore 3 Y) ⟨w, hwY⟩ = 1) : w = 1 := by
   obtain ⟨k, hk⟩ := h.isPGroup_sec11P ⟨w, hwP⟩
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hw
-  have h2 := eq_one_of_mem_theta_of_pow_eq_one hw (k := k) (by
+  have h2 := eq_one_of_mem_theta_of_pow_eq_one hw (e := k) (by
     apply Subtype.ext
     simpa using congrArg Subtype.val hk)
   simpa using congrArg Subtype.val h2
@@ -85,7 +86,7 @@ theorem exists_inner_model (h117 : Item117)
   have hdpow : ∀ n : ℤ, π ⟨d ^ n, Y.zpow_mem hdY n⟩ = 1 → d ^ n = 1 := by
     intro n h1
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (k := 1) (by
+    have h2 := eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1) (by
       apply Subtype.ext
       simp only [pow_one, SubgroupClass.coe_pow, Subgroup.coe_one]
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hd3, one_zpow])
@@ -119,7 +120,7 @@ theorem exists_inner_model (h117 : Item117)
   have hcomm' : gb * z * gb⁻¹ * z⁻¹ = v ^ j := by
     have h1 : MulAut.conj ((v ^ j)⁻¹ * (gb * z * gb⁻¹ * z⁻¹)) = 1 := by
       rw [map_mul, map_inv, hcomm, inv_mul_cancel]
-    have h2 := Sec12.mem_center_of_conj_eq_one h1
+    have h2 := mem_center_of_conj_eq_one h1
     rw [hcen, Subgroup.mem_bot] at h2
     calc gb * z * gb⁻¹ * z⁻¹ = v ^ j * ((v ^ j)⁻¹ * (gb * z * gb⁻¹ * z⁻¹)) := by group
       _ = v ^ j := by rw [h2, mul_one]
@@ -134,7 +135,7 @@ theorem exists_inner_model (h117 : Item117)
       rfl
     have h4 := hdpow j h3
     apply h.g_not_mem
-    apply Sec10.mem_normalizer_zpowers_of_conj_mem
+    apply mem_normalizer_zpowers
     have : g * c * g⁻¹ = c := by
       calc g * c * g⁻¹ = g * c * g⁻¹ * c⁻¹ * c := by group
         _ = c := by rw [← hj, h4, one_mul]

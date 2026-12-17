@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdCycTwoStageFBasic
 public import CFSG.LocalAnalysis.OddStandard.AltStdWeakTop
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootS1
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecRootS2a
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -15,7 +16,7 @@ open scoped Pointwise
 section Parity
 
 theorem four_dvd_card_support {α : Type*} [Fintype α] [DecidableEq α] {t : Perm α}
-    (ht : orderOf t = 2) (hs : Perm.sign t = 1) : 4 ∣ t.support.card := by
+    (ht : orderOf t = 2) (hs : Perm.sign t = 1) : 4 ∣ t.supportFinset.card := by
   have hcyc : ∀ n ∈ t.cycleType, n = 2 := fun n hn => by
     have h1 := Perm.dvd_of_mem_cycleType hn
     have h2 := Perm.two_le_of_mem_cycleType hn
@@ -23,7 +24,7 @@ theorem four_dvd_card_support {α : Type*} [Fintype α] [DecidableEq α] {t : Pe
     exact le_antisymm (Nat.le_of_dvd (by norm_num) h1) h2
   obtain ⟨c, hrep⟩ : ∃ c, t.cycleType = Multiset.replicate c 2 :=
     ⟨_, Multiset.eq_replicate_card.2 hcyc⟩
-  have hsum : t.support.card = 2 * c := by
+  have hsum : t.supportFinset.card = 2 * c := by
     rw [← Perm.sum_cycleType, hrep, Multiset.sum_replicate, smul_eq_mul, mul_comm]
   have hsign := Perm.sign_of_cycleType t
   rw [hrep, hs, Multiset.sum_replicate, Multiset.card_replicate, smul_eq_mul] at hsign
@@ -35,28 +36,12 @@ theorem four_dvd_card_support {α : Type*} [Fintype α] [DecidableEq α] {t : Pe
   obtain ⟨k, hk⟩ := heven
   exact ⟨k, by omega⟩
 
-theorem card_fixFin_add_card_support {n : ℕ} (σ : Perm (Fin n)) :
-    (fixFin σ).card + σ.support.card = n := by
-  have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n)))
-    (fun i => σ i = i)
-  simp only [Finset.card_univ, Fintype.card_fin] at h
-  have hs : σ.support = Finset.univ.filter (fun i => ¬ σ i = i) := by
-    ext i
-    simp [Perm.mem_support]
-  rw [hs]
-  exact h
-
 theorem odd_card_fixFin {n : ℕ} (hn : Odd n) {σ : Perm (Fin n)} (hσ : orderOf σ = 2)
     (hs : Perm.sign σ = 1) : Odd (fixFin σ).card := by
   obtain ⟨k, hk⟩ := four_dvd_card_support hσ hs
   have h := card_fixFin_add_card_support σ
   obtain ⟨m, hm⟩ := hn
   exact ⟨m - 2 * k, by omega⟩
-
-theorem orderOf_perm_of_mem {G : Type} [Group G] {L : Subgroup G} {n : ℕ}
-    (e : L ≃* alternatingGroup (Fin n)) {y : G} (hy : y ∈ L) (hy2 : orderOf y = 2) :
-    orderOf ((e ⟨y, hy⟩ : alternatingGroup (Fin n)) : Perm (Fin n)) = 2 := by
-  rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hy2]
 
 end Parity
 
@@ -73,7 +58,7 @@ theorem Inner.centralizer_ne_top (c : Inner G L Q n z) {R : Subgroup G}
     intro g
     have : g ∈ centralizer (R : Set G) := htop ▸ Subgroup.mem_top g
     exact (mem_centralizer_iff.1 this r hr).symm
-  rw [center_eq_bot_of_simple_nonabelian c.std.simple c.std.nonab, Subgroup.mem_bot] at hc
+  rw [center_eq_bot_of_simple' c.std.simple c.std.nonab, Subgroup.mem_bot] at hc
   exact hr1 hc
 
 theorem Inner.centralizer_sec_le (c : Inner G L Q n z) {R B : Subgroup G} {m : ℕ}
@@ -114,7 +99,7 @@ theorem Inner.centralizer_sec_le (c : Inner G L Q n z) {R B : Subgroup G} {m : �
     congr 1
     exact Subtype.ext hlk.symm
   rw [hsplit]
-  refine mul_mem (mem_sup_left (hRD.mk_mem ⟨l, hlR⟩ hl)) (mem_sup_right ?_)
+  refine mul_mem (Subgroup.mem_sup_left (hRD.mk_mem ⟨l, hlR⟩ hl)) (Subgroup.mem_sup_right ?_)
   rw [← hRD.shape.cent_cent]
   refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
   · rw [mem_centralizer_iff]
@@ -135,7 +120,7 @@ theorem Inner.zstar_or_wreath_of_rootData (hlookup : AltComponentLookup)
     (hm : 9 ≤ m) (hR1 : ∃ r ∈ R, r ≠ 1) :
     IsZStar R z ∨ WreathOutcome (QuotientGroup.mk ⟨z, hRD.hz⟩ : Sec G R) (secImage R B) m := by
   have hKcat : CFSG.SectionRank.IsKGroupCat (Sec G R) :=
-    isKGroupCat_sec (isKGroupCat_of_kProper c.std.kProper) (c.centralizer_ne_top hR1)
+    isKGroupCat_sec (EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper c.std.kProper) (c.centralizer_ne_top hR1)
   have hO : CFSG.oddCore (Sec G R) = ⊥ := oddCore_sec_eq_bot R
   rcases section_dichotomy hO hRD.shape (by omega) with h1 | h2 | h3
   · exact Or.inl (isZStar_iff_mem_center.2 ⟨hRD.hz, h1⟩)

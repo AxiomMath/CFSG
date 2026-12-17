@@ -22,7 +22,7 @@ theorem pCoreOf_le_sylow {T M : Subgroup G} (hT : CFSG.ABGLocalTools.IsSylowOf 2
   obtain ⟨P, rfl⟩ := hT
   have hn : ((CFSG.Open.pCoreOf 2 M).subgroupOf M).Normal := by
     have e : (CFSG.Open.pCoreOf 2 M).subgroupOf M = CFSG.Assembly.pCore 2 M :=
-      CFSG.RankThree.PartOne.SectionalRank.pCoreOf_subgroupOf 2 M
+      openPCoreOf_subgroupOf 2 M
     rw [e]
     exact CFSG.Assembly.Dichotomy.CentralizerContainment.pCore_normal_assembly 2 M
   have hp : IsPGroup 2 ((CFSG.Open.pCoreOf 2 M).subgroupOf M) :=

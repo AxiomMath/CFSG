@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofEven
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofD4
 public import CFSG.RankThree.PartTwo.Sec21.LangTwisted2ProofD4
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.Basic
 
 public noncomputable section
 
@@ -20,21 +22,6 @@ open scoped MatrixGroups
 namespace Item8KFacts2Proof
 
 variable {L : Type} [Field L] [CharP L 2]
-
-theorem twistHom_secZ_even {μ : Lˣ} {Fr : L →+* L} (hFr : Fr (μ : L) = (μ : L)) :
-    twistHom TwistTag.D4 L Fr (yUnit TwistTag.D4.tag L 2 μ * xUnit TwistTag.D4.tag L 2 1) =
-      yUnit TwistTag.D4.tag L 2 μ * xUnit TwistTag.D4.tag L 2 1 := by
-  have hp2 : TwistTag.D4.perm 2 = 2 := by decide
-  rw [map_mul, twistHom_xUnit, twistHom_yUnit, hp2, hFr, map_one]
-
-theorem pow_two_pow_even {μ : Lˣ} (hμ : (μ : L) ^ 2 + μ + 1 = 0) {n : ℕ} (hn : Even n) :
-    (μ : L) ^ 2 ^ n = (μ : L) := by
-  have h3 : (μ : L) ^ 3 = 1 := by linear_combination ((μ : L) - 1) * hμ
-  obtain ⟨k, rfl⟩ := hn
-  have hmod : 2 ^ (k + k) % 3 = 1 := by
-    rw [← two_mul, pow_mul, Nat.pow_mod]
-    norm_num
-  rw [← Nat.div_add_mod (2 ^ (k + k)) 3, hmod, pow_add, pow_mul, h3, one_pow, one_mul, pow_one]
 
 theorem nonempty_autFix_equiv_secFixEvenG {n : ℕ} (hn1 : 1 ≤ n) {K : Type} [Field K] [Finite K]
     [CharP K 2] {σ : K ≃+* K} (hK : Nat.card K = (2 ^ n) ^ 3) (hσ : ∀ c, σ c = c ^ 2 ^ n)
@@ -67,7 +54,7 @@ theorem nonempty_autFix_equiv_secFixEvenG {n : ℕ} (hn1 : 1 ≤ n) {K : Type} [
   have hFr : ∀ c, Fr c = c ^ (2 ^ n) := fun c => iterateFrobenius_def 2 n c
   have hcomm : ι.comp σ.toRingHom = Fr.comp ι := by
     ext c
-    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
     rw [hFr, hσ, map_pow]
   set z := yUnit TwistTag.D4.tag L 2 μ * xUnit TwistTag.D4.tag L 2 1 with hz
   have hzG : z ∈ adjointGroup TwistTag.D4.tag L :=
@@ -78,7 +65,7 @@ theorem nonempty_autFix_equiv_secFixEvenG {n : ℕ} (hn1 : 1 ≤ n) {K : Type} [
   have hcent : graphCentralizer TwistTag.D4.tag L (d4TrialityY0 L * PL⁻¹) =
       (secM μ).map (MulAut.conj z).toMonoidHom := by
     rw [hy0, graphCentralizer_conj hzG, graphCentralizer_inv, graphCentralizer_secElt_eq h2L hμ]
-  have hFz : twistHom TwistTag.D4 L Fr z = z := twistHom_secZ_even hFrμ
+  have hFz : twistHom TwistTag.D4 L Fr z = z := HardMathSupport.Lang.E6Descent.Tri2Pgl.twistHom_secZ_even hFrμ
   have hrange := CFSG.RankThree.PartOne.KGD.triEmb_range (σ := σ) (L := L) Nat.prime_two hn1 hK
     hσ Fr hFr
   set y₀ := d4TrialityY0Elt K σ with hy₀
@@ -179,12 +166,12 @@ theorem kF82D4SecondCentY0Even_holds : KF82D4SecondCentY0Even := by
       (by rw [← Nat.card_eq_fintype_card, hK, ← pow_mul])
   have : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
-  obtain ⟨μ, hμ⟩ := exists_cube_root_unit (L := AlgebraicClosure K)
+  obtain ⟨μ, hμ⟩ := exists_sq_add_self_add_one (L := AlgebraicClosure K)
   set Fr := iterateFrobenius (AlgebraicClosure K) 2 n with hFrdef
   have hFr : ∀ c, Fr c = c ^ 2 ^ n := fun c => iterateFrobenius_def 2 n c
   have hFrμ : Fr (μ : AlgebraicClosure K) = (μ : AlgebraicClosure K) := by
     rw [hFr]
-    exact Item8KFacts2Proof.pow_two_pow_even hμ hn
+    exact pow_two_pow_even hμ hn
   obtain ⟨e₁⟩ := Item8KFacts2Proof.nonempty_autFix_equiv_secFixEvenG hn1 hK hσ hμ hFrμ
   have e₂ := Item8KFacts2Proof.secFixEvenEquiv hμ hFrμ
   have hcard : Nat.card (GaloisField 2 n) = 2 ^ n := GaloisField.card 2 n (by omega)

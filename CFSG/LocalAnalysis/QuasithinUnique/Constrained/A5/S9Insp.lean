@@ -4,8 +4,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S9InspV
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S9InspC
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma32LeKOut
 import Mathlib.Tactic.Group
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate13
 public import Certificates.Certificate14
 public import Certificates.Certificate15
@@ -38,15 +36,9 @@ public import Certificates.Certificate41
 public import Certificates.Certificate43
 public import Certificates.Certificate110
 public import Certificates.Certificate113
-public import Certificates.Certificate2191
 public import Certificates.Certificate2192
 public import Certificates.Certificate2195
-public import Certificates.Certificate2196
 public import Certificates.Certificate2197
-public import Certificates.Certificate2199
-public import Certificates.Certificate2202
-public import Certificates.Certificate2204
-public import Certificates.Certificate3029
 public import Certificates.Certificate3120
 public import Certificates.Certificate3157
 public import Certificates.Certificate4041
@@ -72,6 +64,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalFamily
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearStrong
 public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
 public import CFSG.StronglyEmbedded
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

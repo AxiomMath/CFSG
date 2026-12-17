@@ -222,34 +222,6 @@ theorem secSub_irred_of_irred (hκ : IsSecMod R P I Md κ) (hIV : I ≤ V) (hVP 
   · right
     rw [← hUT, h]
 
-omit [Finite G] in
-theorem commutator_zpowers_le {Q U : Subgroup G} {s : G}
-    (hs : s ∈ Subgroup.normalizer (U : Set G)) (hsU : ∀ x ∈ Q, ⁅x, s⁆ ∈ U) :
-    ⁅Q, Subgroup.zpowers s⁆ ≤ U := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  have key : y ∈ Subgroup.normalizer (U : Set G) ∧ ∀ x ∈ Q, ⁅x, y⁆ ∈ U := by
-    rw [Subgroup.zpowers_eq_closure] at hy
-    induction hy using Subgroup.closure_induction with
-    | mem y hy =>
-      rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact ⟨hs, hsU⟩
-    | one => exact ⟨Subgroup.one_mem _, fun x _ => by simp [commutatorElement_def]⟩
-    | mul y y' _ _ hy hy' =>
-      refine ⟨Subgroup.mul_mem _ hy.1 hy'.1, fun x hx => ?_⟩
-      have e : ⁅x, y * y'⁆ = ⁅x, y⁆ * (y * ⁅x, y'⁆ * y⁻¹) := by
-        simp only [commutatorElement_def]; group
-      rw [e]
-      exact U.mul_mem (hy.2 x hx) ((Subgroup.mem_normalizer_iff.mp hy.1 _).mp (hy'.2 x hx))
-    | inv y _ hy =>
-      refine ⟨Subgroup.inv_mem _ hy.1, fun x hx => ?_⟩
-      have e : ⁅x, y⁻¹⁆ = y⁻¹ * ⁅x, y⁆⁻¹ * y⁻¹⁻¹ := by
-        simp only [commutatorElement_def]; group
-      rw [e]
-      exact (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hy.1) _).mp (U.inv_mem (hy.2 x hx))
-  exact key.2 x hx
-
 end Section
 
 end CFSG.RankThree.GF2n.Stroth80

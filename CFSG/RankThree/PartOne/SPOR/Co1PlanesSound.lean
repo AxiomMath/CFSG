@@ -40,10 +40,6 @@ theorem ne_of_rows {X Y : Native.Rows} {g h : GL24} (hX : MRep X g) (hY : MRep Y
   rw [e] at hX
   exact hne (CFSG.Sporadic.Co1.Module.rowsMatrix_injective_of_valid hvX hvY (hX.trans hY.symm))
 
-theorem rep_comm {X Y : Native.Rows} {g h : GL24} (hX : MRep X g) (hY : MRep Y h)
-    (e : Native.mul X Y = Native.mul Y X) : g * h = h * g :=
-  (hX.mul hY).eq (e ▸ hY.mul hX)
-
 end Rows
 
 section Sound

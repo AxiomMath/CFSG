@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightAutNormal
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightUnique
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFiveFlip
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -274,22 +275,6 @@ section TriRoot
 
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData (projectivePointFamily)
 open scoped Pointwise
-
-theorem map_map_conj_eq_mulAut {X : Type*} [Group X] (δ : MulAut X) (x : X) (H : Subgroup X) :
-    (H.map (MulAut.conj x).toMonoidHom).map δ.toMonoidHom =
-      (H.map δ.toMonoidHom).map (MulAut.conj (δ x)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext y
-  simp [MulAut.conj_apply]
-
-theorem map_conj_map_conj_mulAut {X : Type*} [Group X] (x y : X) (H : Subgroup X) :
-    (H.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      H.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp [MulAut.conj_apply, mul_assoc]
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
 

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.VZeroSmallPerm
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFifteenOuter
 public import CFSG.Quasithin.EmptyFaithful.S152He16C
 import CFSG.GroupTheory.PerfectCoreSup
+import CFSG.Shared.Quasithin.Background.C2Defs
 
 public section
 

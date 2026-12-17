@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQPlusSigned
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -28,23 +30,6 @@ private def c2slomqmv_c2 (n : ℕ) (hn : 5 ≤ n) (i : Fin 7) : Fin n :=
         _ = 1 := by norm_num
     omega⟩
 
-private lemma c2slomqmv_one_ne_neg_one {m : ℕ} (hm3 : 3 ≤ m) : (1 : ZMod m) ≠ -1 := by
-  intro h
-  rcases (ZMod.neg_one_eq_one_iff.mp h.symm) with h1 | h2 <;> omega
-
-private lemma c2slomqmv_one_ne_zero {m : ℕ} (hm3 : 3 ≤ m) : (1 : ZMod m) ≠ 0 := by
-  intro h
-  exact absurd (ZMod.one_eq_zero_iff.mp h) (by omega)
-
-private lemma c2slomqmv_neg_one_ne_zero {m : ℕ} (hm3 : 3 ≤ m) : (-1 : ZMod m) ≠ 0 :=
-  neg_ne_zero.mpr (c2slomqmv_one_ne_zero hm3)
-
-private lemma c2slomqmv_pm_cast_ne_zero {m : ℕ} (hm3 : 3 ≤ m) {z : ℤ}
-    (hz : z = 1 ∨ z = -1) : (z : ZMod m) ≠ 0 := by
-  rcases hz with h | h <;> rw [h]
-  · simpa using c2slomqmv_one_ne_zero hm3
-  · simpa using c2slomqmv_neg_one_ne_zero hm3
-
 private lemma c2slomqmv_sgn_eq (i : Fin 7) :
     c2slomqmv_sgn i = 1 ∨ c2slomqmv_sgn i = -1 := by
   unfold c2slomqmv_sgn; split_ifs <;> simp
@@ -53,26 +38,10 @@ private lemma c2slomqmv_sgn2_eq (i : Fin 7) :
     c2slomqmv_sgn2 i = 1 ∨ c2slomqmv_sgn2 i = -1 := by
   unfold c2slomqmv_sgn2; split_ifs <;> simp
 
-private lemma c2slomqmv_mul_pm {a b : ℤ} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
-    a * b = 1 ∨ a * b = -1 := by
-  rcases ha with h | h <;> rcases hb with h' | h' <;> rw [h, h'] <;> norm_num
-
-private lemma c2slomqmv_intCast_mul_self {m : ℕ} {δ : ℤ} (hδ : δ = 1 ∨ δ = -1) :
-    (δ : ZMod m) * (δ : ZMod m) = 1 := by
-  rcases hδ with h | h <;> rw [h] <;> norm_num
-
-private lemma c2slomqmv_cast_mul {m : ℕ} {σ δ : ℤ} (hδ : δ = 1 ∨ δ = -1) :
-    ((σ * δ : ℤ) : ZMod m) * (δ : ZMod m) = (σ : ZMod m) := by
-  rw [Int.cast_mul]
-  calc (σ : ZMod m) * (δ : ZMod m) * (δ : ZMod m)
-      = (σ : ZMod m) * ((δ : ZMod m) * (δ : ZMod m)) := by ring
-    _ = (σ : ZMod m) * 1 := by rw [c2slomqmv_intCast_mul_self hδ]
-    _ = (σ : ZMod m) := by ring
-
 private lemma c2slomqmv_pm_mul_cast_ne_zero {m : ℕ} (hm3 : 3 ≤ m) {a b : ℤ}
     (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) : (a : ZMod m) * (b : ZMod m) ≠ 0 := by
   rw [← Int.cast_mul]
-  exact c2slomqmv_pm_cast_ne_zero hm3 (c2slomqmv_mul_pm ha hb)
+  exact c2slomqmv_pm_cast_ne_zero hm3 (sign_mul_sign ha hb)
 
 private lemma c2slomqmv_pair1_inj :
     Function.Injective (fun i : Fin 7 => (i.val / 2, i.val % 2)) := by decide
@@ -164,7 +133,7 @@ theorem omq_exists_seven_orbit_roots {n : ℕ} (hn : 5 ≤ n) {m : ℕ} (hm3 : 3
         omq_exists_signed_perm_two_coord (n := n) (m := m) (hn := hn3)
           (a := a) (b := b) (a' := z0) (b' := c i) hab hzi
           (e := δ) (he := hδ) (e' := c2slomqmv_sgn i * δ')
-          (he' := c2slomqmv_mul_pm (c2slomqmv_sgn_eq i) hδ')
+          (he' := sign_mul_sign (c2slomqmv_sgn_eq i) hδ')
           (δ : ZMod m) (δ' : ZMod m)
       refine ⟨π', s', hs', hprod, ?_⟩
       rw [hact]
@@ -230,8 +199,8 @@ theorem omq_exists_seven_orbit_roots {n : ℕ} (hn : 5 ≤ n) {m : ℕ} (hm3 : 3
       obtain ⟨π', s', hs', hprod, hact⟩ :=
         omq_exists_signed_perm_two_coord (n := n) (m := m) (hn := hn3)
           (a := a) (b := b) (a' := z0) (b' := c i) hab hzi
-          (e := c2slomqmv_sgn i * δ) (he := c2slomqmv_mul_pm (c2slomqmv_sgn_eq i) hδ)
-          (e' := c2slomqmv_sgn2 i * δ') (he' := c2slomqmv_mul_pm (c2slomqmv_sgn2_eq i) hδ')
+          (e := c2slomqmv_sgn i * δ) (he := sign_mul_sign (c2slomqmv_sgn_eq i) hδ)
+          (e' := c2slomqmv_sgn2 i * δ') (he' := sign_mul_sign (c2slomqmv_sgn2_eq i) hδ')
           (δ : ZMod m) (δ' : ZMod m)
       refine ⟨π', s', hs', hprod, ?_⟩
       rw [hact]

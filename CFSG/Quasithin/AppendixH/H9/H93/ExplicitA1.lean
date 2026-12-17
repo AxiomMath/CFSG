@@ -5,6 +5,7 @@ public import CFSG.Quasithin.AppendixH.H9.H93.H93Defs
 public import CFSG.Quasithin.AppendixH.H9.ModelBasic
 import CFSG.Quasithin.AppendixH.H9.H93.TvMatrix
 import CFSG.Quasithin.AppendixH.H9.H93.A1Basic.A1Structure
+import CFSG.Shared.Quasithin.AppendixH.H9.ModelBasic
 
 public section
 
@@ -53,7 +54,7 @@ theorem pairActN_gZJ_mem_A1g : pairActN 4 gZJ ∈ A1g :=
 theorem isTvElt_pairActN_gZJ : IsTvElt (pairActN 4 gZJ) := by
   refine (isTvElt_iff_vec (pairActN_mem_Lg gZJ)).mpr
     ⟨![1, 1, 1, 1], ![1, 1, 1, 1], by decide, by decide, fun a => ?_⟩
-  rw [A1_pairActN_gZJ_pairVec, A1_vZJ_zero]
+  rw [A1FixedPoints.pairActN_gZJ_pairVec, A1_vZJ_zero]
   exact congrArg (fun v => pairVec v 0) (A1_vZJ_eq_transvection a)
 
 theorem ncard_tv_A1g : Set.ncard {g : MulAut (PairN 4) | g ∈ A1g ∧ IsTvElt g} = 1 := by
@@ -81,7 +82,7 @@ theorem ncard_tv_A1g : Set.ncard {g : MulAut (PairN 4) | g ∈ A1g ∧ IsTvElt g
       · apply MulEquiv.ext
         intro x
         obtain ⟨a, b, rfl⟩ := pairVec_surj x
-        rw [hact ε a b, A1_pairActN_gZJ_pairVec]
+        rw [hact ε a b, A1FixedPoints.pairActN_gZJ_pairVec]
         have hε : ε = Pi.single 2 1 := by
           funext i
           fin_cases i

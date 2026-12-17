@@ -144,7 +144,7 @@ theorem ggClauseA_of_langData
           rw [hρα, hε, neg_one_smul]
       have hT : rootDiagUnit B.τ (fun j => B.ζ ^ corootPair α (Pi.single j 1)) ∈
           B.setup.D.torus :=
-        LangRat.langCorootFactor_mem_torus B.setup B.tag_five B.ε_cases hpε hζ hα hρα
+        LangRat.torOrb_mem_torus_single B.setup B.tag_five B.ε_cases hpε hζ hα hρα
       exact LangRat.langCorootFactor B.setup B.tag_five B.q_eq hAlg hp hp2 i hαT hραOr hζ hT
     · have hπαroot : IsRoot B.τ (latPerm (ggLangPerm B.rank_eq π) α) := by
         have h := hρ α hα

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP8IotaBN1
 public import Mathlib.GroupTheory.Index
+import Batteries.Data.List.Pairwise
 
 public section
 

@@ -33,7 +33,7 @@ theorem false_of_sl2_case (hC : Ctx9 G z k S M p) (h : Hyp95 z M p N A B) (hO2 :
   have hp2 : p ≠ 2 := hC.odd
   have hO2' : pCore 2 ↥N = ⊥ := by
     have := hO2
-    rw [Op_eq_map, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
+    rw [Final.Thm4.Op_eq, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
     exact le_bot_iff.mp this
   obtain ⟨J, hJ, hAJ⟩ := exists_component_noncentral_of_Em h.A_N hAE
   have hJ' : IsComponent (J.map (QuotientGroup.mk' (pCore p ↥N))) :=

@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.ThmB
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellJ.JBasic
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMixed
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellLocal
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -49,7 +51,7 @@ private theorem w_calculusJ_WPZa_Six4b (h : IsSeed S ρ (Ecore G) ψ)
       (cj (aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α.symm
         (cj (aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Fcore G)) g)) hh) ≤
       CFSG.Quasithin.thompsonJ (CFSG.pCore 2 G) :=
-    hle.trans (maxElem_le_thompsonJ hA)
+    hle.trans (Quasithin.B6.le_thompsonJ hA)
   calc ⁅aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α
         (cj (aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α.symm
           (cj (aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Fcore G)) g)) hh),
@@ -84,7 +86,7 @@ private theorem w_calculusJ_le_Da_Six4b (h : IsSeed S ρ (Ecore G) ψ)
   have hUS : U ≤ CFSG.Quasithin.thompsonJ (S : Subgroup G) := aimg_le (S :=
     CFSG.Quasithin.thompsonJ (S : Subgroup G)) (α := α.symm) (Y := P)
   have hLS : ⁅cj U hh, U⁆ ≤ CFSG.Quasithin.thompsonJ (S : Subgroup G) :=
-    commutator_le_of_le hUhT hUS
+    Subgroup.commutator_le_of_le hUhT hUS
   have hαL : aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α ⁅cj U hh, U⁆ =
       ⁅W, P⁆ := by
     rw [aimg_commutator hUhT hUS, ← hW, hU,
@@ -123,7 +125,7 @@ private theorem w_calculusJ_W_le_cj_Six4b (h : IsSeed S ρ (Ecore G) ψ)
         (cj (aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Fcore G)) g)) hh) ≤
       CFSG.Quasithin.thompsonJ (CFSG.pCore 2 G) := by
     obtain ⟨A, hA, hle⟩ := hWAdm
-    exact hle.trans (maxElem_le_thompsonJ hA)
+    exact hle.trans (Quasithin.B6.le_thompsonJ hA)
   have hRcj : CFSG.Quasithin.thompsonJ (CFSG.pCore 2 G) ≤
       cj (CFSG.Quasithin.thompsonJ (S : Subgroup G)) g := by
     have h1 := cj_mono (g := g) h.thompsonJ_core_le_thompsonJ_sylow
@@ -220,7 +222,7 @@ private theorem w_calculusJ_centralizer_Six4b (h : IsSeed S ρ (Ecore G) ψ)
   have hsup : cj (aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (Vmod G)) g ⊔
       (P ⊓ Subgroup.centralizer (W : Set G)) ≤ Subgroup.centralizer (W : Set G) :=
     sup_le (fun w hw => Subgroup.mem_centralizer_iff.mpr fun s hs =>
-      mul_comm_of_comm_eq_one (S7 s hs w hw)) inf_le_right
+      Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one (S7 s hs w hw)) inf_le_right
   intro x hx
   exact hsup (hrepW.le hx)
 
@@ -240,14 +242,14 @@ private theorem w_calculusJ_commutator_eq_bot_Six4b (h : IsSeed S ρ (Ecore G) �
   set W := aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α (cj U hh) with hW
   have hPCW := w_calculusJ_centralizer_Six4b h hΛ hα hF hgH hg2 hhH hhM hh2
   have hWPbot : ⁅W, P⁆ = ⊥ :=
-    commutator_eq_bot_of_commute fun a ha b hb =>
+    ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun a ha b hb =>
       Subgroup.mem_centralizer_iff.mp (hPCW hb) a ha
   obtain ⟨hPT, hUhT⟩ :=
     (mixed_conjugation_calculusJ_abc h hΛ hα hgH hg2 hhH hhM hh2).2
   have hUS : U ≤ CFSG.Quasithin.thompsonJ (S : Subgroup G) := aimg_le (S :=
     CFSG.Quasithin.thompsonJ (S : Subgroup G)) (α := α.symm) (Y := P)
   have hLS : ⁅cj U hh, U⁆ ≤ CFSG.Quasithin.thompsonJ (S : Subgroup G) :=
-    commutator_le_of_le hUhT hUS
+    Subgroup.commutator_le_of_le hUhT hUS
   have hαL : aimg (CFSG.Quasithin.thompsonJ (S : Subgroup G)) α ⁅cj U hh, U⁆ =
       ⁅W, P⁆ := by
     rw [aimg_commutator hUhT hUS, ← hW, hU,
@@ -287,8 +289,8 @@ theorem mixed_conjugation_calculusJ_d (h : IsSeed S ρ (Ecore G) ψ)
         Fcore G := by
       rw [hU, cj_eq_self_of_normal (Y := Fcore G)]
     rw [hcjU, hU]
-    exact commutator_eq_bot_of_commute fun a ha b hb =>
-      (isElemAbelian_iff.mp (isElemAbelian_Fcore (G := G))).1 a ha b hb
+    exact ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun a ha b hb =>
+      (Quasithin.B6.isElemAbelian_iff.mp (isElemAbelian_Fcore (G := G))).1 a ha b hb
   · exact w_calculusJ_commutator_eq_bot_Six4b h hΛ hα hF hgH hg2 hhH hhM hh2
 
 omit [Finite G] in
@@ -358,9 +360,9 @@ private theorem w_calculusJ_f_comm_Six4b (h : IsSeed S ρ (Ecore G) ψ)
     (mixed_conjugation_calculusJ_abc h hΛ hα hgH hg2 h₀H h₀M h₀2).1
   have hW₀R : W₀ ≤ CFSG.Quasithin.thompsonJ (CFSG.pCore 2 G) := by
     obtain ⟨A, hA, hle⟩ := hW₀Adm
-    exact hle.trans (maxElem_le_thompsonJ hA)
+    exact hle.trans (Quasithin.B6.le_thompsonJ hA)
   have hWF₀ : ⁅W₀, Fcore G⁆ = ⊥ :=
-    commutator_eq_bot_of_commute fun a ha b hb =>
+    ClassicalInvolution.ModelFacts.Orth15.commutator_eq_bot_of_comm fun a ha b hb =>
       Fcore_commute_thompsonJ_core hb (hW₀R ha)
   have hFiT : Fi ≤ CFSG.Quasithin.thompsonJ (S : Subgroup G) := by
     rw [hFi]
@@ -372,7 +374,7 @@ private theorem w_calculusJ_f_comm_Six4b (h : IsSeed S ρ (Ecore G) ψ)
   rw [aimg_aimg_symm (S := CFSG.Quasithin.thompsonJ (S : Subgroup G)) (α := α)
     (Fcore_le_JS h)] at h1
   rw [← hW₀, hWF₀] at h1
-  exact (aimg_eq_bot_iff α (commutator_le_of_le hUh₀T hFiT)).mp h1
+  exact (aimg_eq_bot_iff α (Subgroup.commutator_le_of_le hUh₀T hFiT)).mp h1
 
 private theorem mixed_conjugation_calculusJ_f_Six4b (h : IsSeed S ρ (Ecore G) ψ)
     {Λ : Subgroup (MulAut ↥(CFSG.Quasithin.thompsonJ (S : Subgroup G)))} (hΛ : LamHyp S Λ)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeCThreeLayers
 public import CFSG.ClassicalInvolution.RouteD.TypeCChain
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -21,7 +22,7 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (S
 theorem exists_local_pairIW (S : CSetupW p f 2 Ω K z) (Fr : Frame p f 2 Ω K z) {i j : Fin 3}
     (hij : i ≠ j) : ∃ (l : Fin 3) (a b : Fin 2), a ≠ b ∧ l.succAbove a = i ∧
       l.succAbove b = j ∧ Nonempty (LocalFrameI Fr l) := by
-  obtain ⟨l, hli, hlj⟩ := Models.SymplecticPairs.exists_ne_ne (show 3 ≤ 2 + 1 by omega) i j
+  obtain ⟨l, hli, hlj⟩ := CFSG.exists_ne_ne (show 3 ≤ 2 + 1 by omega) i j
   obtain ⟨a, ha⟩ := Fin.exists_succAbove_eq (Ne.symm hli)
   obtain ⟨b, hb⟩ := Fin.exists_succAbove_eq (Ne.symm hlj)
   refine ⟨l, a, b, ?_, ha, hb, exists_localFrameIW S Fr l⟩

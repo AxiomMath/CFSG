@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch11SecCB213
 public import CFSG.Quasithin.Vol2.Ch3Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -17,7 +19,7 @@ variable {G : Type} [Group G] {Γ : Type} [Group Γ]
 theorem exists_mul_of_le_sup {K T X : Subgroup G} (hTK : T ≤ normalizer (K : Set G))
     (hTX : T ≤ X) (hXKT : X ≤ K ⊔ T) {x : G} (hx : x ∈ X) :
     ∃ k ∈ X ⊓ K, ∃ t ∈ T, x = k * t := by
-  obtain ⟨k, hk, t, ht, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hTK (hXKT hx)
+  obtain ⟨k, hk, t, ht, rfl⟩ := SBd8.mem_sup_of_le_normalizer hTK (hXKT hx)
   refine ⟨k, mem_inf.2 ⟨?_, hk⟩, t, ht, rfl⟩
   have e : k = k * t * t⁻¹ := by group
   rw [e]
@@ -110,7 +112,7 @@ theorem existsUnique_isHStar [Finite G] {M : Subgroup G} (hL1TM : L1T ≤ M)
     exact D.mem_of_img' hTX (g := ⟨g', hg'U⟩) hgK (h hg'P)
   have hP₂H₂ : P₂ ≤ D.img' H₂ := fun γ hγ => by
     obtain ⟨g, hgK, rfl⟩ := D.img γ (hP₂Q hγ)
-    exact D.mem_img' (mem_inf.2 ⟨mem_sup_left (mem_inf.2 ⟨⟨g, hγ, rfl⟩, hgK⟩), hgK⟩)
+    exact D.mem_img' (mem_inf.2 ⟨Subgroup.mem_sup_left (mem_inf.2 ⟨⟨g, hγ, rfl⟩, hgK⟩), hgK⟩)
   have hnotP : ∀ {X : Subgroup G}, T ≤ X → X ≤ K ⊔ T → ¬ X ≤ M → ¬ D.img' X ≤ P :=
     fun {X} hTX hXKT hXM h => hXM ((D.le_of_img'_le hTX hXKT h).trans hL1TM)
   have hInH : InH T H₂ := by

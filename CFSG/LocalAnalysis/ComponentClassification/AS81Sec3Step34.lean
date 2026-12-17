@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step33Syl
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3G2V
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step33
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -37,7 +39,7 @@ theorem commutator_g2ShortParabolicRadical_g2TorusR
   · have hV : g2V K ≤ ⁅g2ShortParabolicRadical K, g2TorusR K⁆ := by
       rw [← commutator_g2V0_g2TorusR hK]
       exact commutator_mono g2V0_le_g2ShortParabolicRadical le_rfl
-    obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_ne_one hK
+    obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_one_of_card_four hK
     have hω := sq_add_self_add_one_of_ne hK hω0 hω1
     have hω4 := pow_four_eq_self hK ω
     set t : Kˣ := Units.mk0 ω hω0 with ht
@@ -101,7 +103,7 @@ theorem P_le_normalizer_D
   obtain ⟨-, -, -, hN⟩ := DR_facts hD
   obtain ⟨hDxA, -, -⟩ := sec3D_model hD
   have hRA : R ≤ centralizer (A : Set G) := hS.sylowR.le
-  have hxA : x ∈ A := (hDxA (mem_sup_right (mem_zpowers x))).1
+  have hxA : x ∈ A := (hDxA (Subgroup.mem_sup_right (mem_zpowers x))).1
   have hDA : D ≤ A := (le_sup_left.trans hDxA).trans inf_le_left
   have hDR : D = ⁅D ⊔ R, zpowers x⁆ := by
     refine le_antisymm ((D_eq_commutator hD).le.trans (commutator_mono le_sup_left le_rfl)) ?_

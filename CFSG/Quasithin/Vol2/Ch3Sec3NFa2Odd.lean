@@ -19,14 +19,9 @@ variable [Finite G]
   mIdx X (X ⊓ Subgroup.centralizer (Y : Set G))
 
 omit [Finite G] in
-theorem mIdx_conjSub (g : G) (X Y : Subgroup G) : mIdx (conjSub g X) (conjSub g Y) = mIdx X Y := by
-  unfold mIdx conjSub
-  rw [Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective]
-
-omit [Finite G] in
 theorem off_conjSub (g : G) (X Y : Subgroup G) : off (conjSub g X) (conjSub g Y) = off X Y := by
   unfold off
-  rw [conjSub_centralizer, ← conjSub_inf, mIdx_conjSub]
+  rw [conjSub_centralizer, ← conjSub_inf, A6.mIdx_conjSub]
 
 omit [Finite G] in
 theorem noOffender_conj {G₁ G₂ V : Subgroup G} (hN : G₁ ≤ Subgroup.normalizer (V : Set G))
@@ -34,7 +29,7 @@ theorem noOffender_conj {G₁ G₂ V : Subgroup G} (hN : G₁ ≤ Subgroup.norma
       off A V < off V A)
     {y : G} (hy : y ∈ G₁) {A : Subgroup G} (hA : A ≤ pCoreOf 2 (conjSub y (G₁ ⊓ G₂)))
     (hAV : ¬ A ≤ Subgroup.centralizer (V : Set G)) : off A V < off V A := by
-  have hVy : conjSub y V = V := F7.conjSub_eq_of_mem_normalizer (hN hy)
+  have hVy : conjSub y V = V := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hN hy)
   have hA₀ : conjSub y⁻¹ A ≤ pCoreOf 2 (G₁ ⊓ G₂) := by
     rw [pCoreOf_conjSub] at hA
     exact (le_conjSub_iff y).mp hA

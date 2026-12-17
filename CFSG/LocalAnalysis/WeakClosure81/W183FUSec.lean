@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183Cited
 import CFSG.LocalAnalysis.WeakClosure81.W183Br1Comp2
 import CFSG.LocalAnalysis.EvenBN.GMSK.U3Facts
 import CFSG.Holt.PointHullTwoGroupBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,35 +16,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsU3)
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem w183fu_inf_eq_bot_of_commute {Y : Type} [Group Y] {A₁ A₂ : Subgroup Y}
-    [IsSimpleGroup ↥A₁] (hnab : ∃ a b : ↥A₁, a * b ≠ b * a)
-    (hcomm : ∀ a ∈ A₁, ∀ b ∈ A₂, a * b = b * a) : A₁ ⊓ A₂ = ⊥ := by
-  let N : Subgroup ↥A₁ := (A₁ ⊓ A₂).subgroupOf A₁
-  have hNnormal : N.Normal := ⟨fun n hn g => by
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf] at hn ⊢
-    refine ⟨?_, ?_⟩
-    · exact A₁.mul_mem (A₁.mul_mem g.2 hn.1) (A₁.inv_mem g.2)
-    · have hgn : (g : Y) * (n : Y) = (n : Y) * (g : Y) := hcomm g g.2 n hn.2
-      have he : ((g * n * g⁻¹ : ↥A₁) : Y) = (n : Y) := by
-        simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-        rw [hgn]; group
-      rw [he]; exact hn.2⟩
-  have := hNnormal
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with hbot | htop
-  · rw [eq_bot_iff]
-    intro x hx
-    rw [Subgroup.mem_inf] at hx
-    have hxN : (⟨x, hx.1⟩ : ↥A₁) ∈ N := by
-      rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf]; exact hx
-    rw [hbot, Subgroup.mem_bot] at hxN
-    exact Subgroup.mem_bot.mpr (by simpa using congrArg Subtype.val hxN)
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have haN : a ∈ N := by rw [htop]; trivial
-    have hbN : b ∈ N := by rw [htop]; trivial
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf] at haN hbN
-    exact hab (Subtype.ext (hcomm (a : Y) a.2 (b : Y) hbN.2))
 
 omit [Finite G] in
 private theorem w183fu_isU3_image_quotient {K H L : Subgroup G}
@@ -103,11 +76,11 @@ theorem w183fu_prod_layer_rank {S : Type} [Group S] [Finite S] {A₁ A₂ : Subg
   have hcomp₁ : CFSG.IsComponent A₁ :=
     CFSG.Quasithin.A3.isComponentOf_top_iff.mp
       ⟨le_top, CFSG.Open.IsSubnormal.of_mathlib hn₁.isSubnormal,
-        CFSG.Holt.PointHull.isQuasisimple_of_isSimpleGroup hnab₁⟩
+        HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab₁⟩
   have hcomp₂ : CFSG.IsComponent A₂ :=
     CFSG.Quasithin.A3.isComponentOf_top_iff.mp
       ⟨le_top, CFSG.Open.IsSubnormal.of_mathlib hn₂.isSubnormal,
-        CFSG.Holt.PointHull.isQuasisimple_of_isSimpleGroup hnab₂⟩
+        HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab₂⟩
   have hle₁ : A₁ ≤ CFSG.layer S := by
     rw [CFSG.layer.eq_sSup S]
     exact le_sSup hcomp₁
@@ -180,12 +153,6 @@ theorem w183fu_prod_layer_rank {S : Type} [Group S] [Finite S] {A₁ A₂ : Subg
     CFSG.SectionRank.le_pRank_of_injective (p := 5) (A := (↥E₁) × (↥E₂)) (H := ⊤)
       (by norm_num) hcomm' hpow' hcard f hf le_top
   exact ⟨hlayer, by omega⟩
-
-omit [Finite G] in
-theorem w183fu_normal_subgroupOf {K H M : Subgroup G} (hK : (K.subgroupOf H).Normal)
-    (hKM : K ≤ M) (hMH : M ≤ H) : (K.subgroupOf M).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer hKM]
-  exact hMH.trans ((Subgroup.normal_subgroupOf_iff_le_normalizer (hKM.trans hMH)).mp hK)
 
 theorem w183fu_section {K L₁ L₂ H : Subgroup G} (h₁ : IsComponentModN K H L₁)
     (h₂ : IsComponentModN K H L₂) (hne : L₁ ≠ L₂)

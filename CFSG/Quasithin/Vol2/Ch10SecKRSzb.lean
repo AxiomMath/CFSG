@@ -33,7 +33,7 @@ theorem Conf.VI_le_of (c : Conf T L I t w J) {X : Subgroup G}
 theorem Conf.u_mem_fsuUL (c : Conf T L I t w J) : t * w * t⁻¹ ∈ fsuUL T L I := by
   have h1 := c.claim.1
   rw [← SecA.conjugate_commutator_fsuVM (I := I) (SecA.le_fsuM T L c.ht),
-    SecA.mem_conjugate_iff] at h1
+    ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at h1
   exact h1
 
 theorem Conf.u_ne_one (c : Conf T L I t w J) : t * w * t⁻¹ ≠ 1 := fun h => c.w_ne_one (by

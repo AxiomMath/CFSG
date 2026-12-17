@@ -116,7 +116,7 @@ theorem exists_s (haa : bf M a a = 0) (hab : bf M a b = 0) (hbb : bf M b b = 0)
     exact this
   refine ⟨piW M a b v + tauV M (piW M a b v), hwW.add hwW.tau, ?_, ?_⟩
   · rw [tauV_add, tauV_tauV, add_comm]
-  · rw [bf_add_right, hrw, htw, one_add_one_eq_two]
+  · rw [D.bf_add_right, hrw, htw, one_add_one_eq_two]
 
 theorem exists_f (haa : bf M a a = 0) (hab : bf M a b = 0) (hbb : bf M b b = 0)
     (hD : gram M a b ≠ 0) (hr : InW M a b r) (hrr : bf M r r = 0) (hτr : tauV M r = r)
@@ -132,10 +132,10 @@ theorem exists_f (haa : bf M a a = 0) (hab : bf M a b = 0) (hbb : bf M b b = 0)
   have hs1r : bf M s1 r = 1 := by rw [bf_comm]; exact hrs1
   refine ⟨s1 + (-((2 : K)⁻¹ * bf M s1 s1)) • r, hs1W.add (hr.smul _), ?_, ?_, ?_⟩
   · rw [tauV_add, hτs1, tauV_smul, hτr, map_neg, map_mul, map_inv₀, map_ofNat, hτσ]
-  · simp only [bf_add_left, bf_add_right, bf_smul_left, bf_smul_right, hrr, hs1r, hrs1]
+  · simp only [bf_add_left, D.bf_add_right, bf_smul_left, bf_smul_right, hrr, hs1r, hrs1]
     field_simp
     ring
-  · rw [bf_add_right, bf_smul_right, hrs1, hrr]
+  · rw [D.bf_add_right, bf_smul_right, hrs1, hrr]
     ring
 
 theorem exists_z [Finite K] (hq : 1 < M.q) {f : Vec K} (hτr : tauV M r = r)
@@ -227,7 +227,7 @@ theorem zeta_ne {f z : Vec K} (hFa : IsFF M a) (hab : bf M a b = 0) (hbb : bf M 
   rw [h0, h1, zero_smul, zero_smul, zero_add, zero_add] at hg'
   have h2 : g 2 = 0 := by
     have := congrArg (fun x => bf M x f) hg'
-    simp only [bf_add_left, bf_smul_left, bf_zero_left, hzf] at this
+    simp only [bf_add_left, bf_smul_left, D.bf_zero_left, hzf] at this
     rw [hrf] at this
     simpa using this
   rw [h2, zero_smul, zero_add] at hg'

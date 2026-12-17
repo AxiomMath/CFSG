@@ -6,6 +6,7 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import CFSG.Sporadic.Mathieu.M22
 public import Certificates.Data.CFSGNative.Co2Heavy.Core
 public import Certificates.Data.Kernel.Co2HeavyK
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -30,12 +31,12 @@ theorem unpack_letterP (A B Ai Bi : ℕ) (l : ℕ × Bool) :
   by_cases hi : i = 0
   · subst hi
     cases s <;> rfl
-  · rw [beq_false hi]
+  · rw [nbeqF hi]
     cases s <;> simp only [selN_eq, hi, ite_false, ite_true, Bool.false_eq_true]
 
 theorem wordP_cons (A B Ai Bi : ℕ) (l : ℕ × Bool) (w : List (ℕ × Bool)) (acc : ℕ) :
     wordP A B Ai Bi (l :: w) acc = wordP A B Ai Bi w (mulV acc (letterP A B Ai Bi l)) :=
-  strictN_eq' _ _
+  CFSG.KC.F2W.strictN_eq _ _
 
 theorem unpack_wordP (A B Ai Bi : ℕ) (w : List (ℕ × Bool)) :
     ∀ acc, unpackR 22 (wordP A B Ai Bi w acc) =

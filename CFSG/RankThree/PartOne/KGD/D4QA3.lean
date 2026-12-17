@@ -40,10 +40,6 @@ theorem d4Q_sum_check :
       List.ofFn (d4Qr₂ - d4Qr₃) ∉ TwistTag.D4.tag.artifactRoots := by
   decide +kernel
 
-theorem d4Q_not_isRoot {v : Fin TwistTag.D4.tag.rank → ℤ}
-    (h : List.ofFn v ∉ TwistTag.D4.tag.artifactRoots) : ¬IsRoot TwistTag.D4.tag v :=
-  fun hv => h (isRoot_iff_mem_artifactRoots.1 hv)
-
 variable {L : Type} [Field L]
 
 theorem d4Q_commute₁₂ (A B : SL2 L) :

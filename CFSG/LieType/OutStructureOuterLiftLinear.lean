@@ -31,7 +31,7 @@ theorem OuterPElementLifts.of_mulEquiv {A B : Type} [Group A] [Finite A] [Group 
   rw [hmk] at hf hford
   refine ⟨(MulAut.congr e).symm f, ?_, ?_⟩
   · rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-    rw [← congr_mem_inner_iff e, map_mul, map_inv, MulEquiv.apply_symm_apply]
+    rw [← HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e, map_mul, map_inv, MulEquiv.apply_symm_apply]
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hf
     exact hf
   · rw [MulEquiv.orderOf_eq, hford, ← hmk]
@@ -156,7 +156,7 @@ theorem exists_orderOf_eq_not_mem_of_outerPElementLifts {X : Type} [Group X] [Fi
     intro z
     change centerQuotientHom ↥L (MulAut.conjNormal (H := L) (z : X)) = _
     rw [MulAut.conjNormal_val (H := L) (h := z)]
-    exact centerQuotient_conj z
+    exact ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj z
   obtain ⟨s, hs⟩ := hfy
   obtain ⟨z, hz⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥L) s⁻¹
   obtain ⟨x₀, hx₀⟩ : ∃ x₀ : X, conjHom (L := L) x₀ = f := by

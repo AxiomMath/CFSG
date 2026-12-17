@@ -231,7 +231,7 @@ theorem stage2Hyp [Finite G] (hB : BridgeCore t Q R W P U ψ pr p ur u)
     (hM : BridgeModel M pr ur) :
     Stage2Hyp M t (U ⊔ zpowers t) W hB.coord.coordEquiv where
   orderOf_t := hB.orderOf_t
-  t_mem := mem_sup_right (mem_zpowers t)
+  t_mem := Subgroup.mem_sup_right (mem_zpowers t)
   TH_le := sup_le (hB.U_le_P.trans hB.P_le_centralizer)
     ((zpowers_le).2 (mem_centralizer_singleton_iff.2 rfl))
   TH_pgroup := hB.TH_pgroup
@@ -249,9 +249,9 @@ theorem stage2Hyp [Finite G] (hB : BridgeCore t Q R W P U ψ pr p ur u)
       rintro x (hx | ⟨k, hk⟩)
       · rw [Set.mem_singleton_iff] at hx
         rw [hx, ← hB.coord.rhoG_t_eq]
-        exact rhoG_mem_rhoImg hTN (mem_sup_right (mem_zpowers t))
+        exact rhoG_mem_rhoImg hTN (Subgroup.mem_sup_right (mem_zpowers t))
       · rw [hk.unique (hB.rep_u k)]
-        exact rhoG_mem_rhoImg hTN (mem_sup_left (hB.u_mem k))
+        exact rhoG_mem_rhoImg hTN (Subgroup.mem_sup_left (hB.u_mem k))
     exact fun y hy => (mem_rhoImg hTN).1 (hle hy)
   CC_le := by
     have hle : M.CC ≤ Xof W hB.coord.coordEquiv := by

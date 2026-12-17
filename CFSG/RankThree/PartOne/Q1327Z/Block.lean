@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -154,14 +155,6 @@ section Central
 
 variable {X : Type*} [Group X]
 
-theorem eq_one_of_mem_center {p : ℕ} (hp : p.Prime)
-    (hZ : ¬ p ∣ Nat.card (Subgroup.center X)) {z : X} (hz : z ∈ Subgroup.center X)
-    (hzp : z ^ p = 1) : z = 1 := by
-  have hord : orderOf z ∣ p := orderOf_dvd_of_pow_eq_one hzp
-  have hord2 : orderOf z ∣ Nat.card (Subgroup.center X) := Subgroup.orderOf_dvd_natCard _ hz
-  have hcop : Nat.Coprime p (Nat.card (Subgroup.center X)) := (hp.coprime_iff_not_dvd).2 hZ
-  exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop hord hord2)
-
 theorem commute_of_commutator_mem_center {p : ℕ} (hp : p.Prime)
     (hZ : ¬ p ∣ Nat.card (Subgroup.center X)) {x y : X} (hx : x ^ p = 1)
     (hz : y * x * y⁻¹ * x⁻¹ ∈ Subgroup.center X) : y * x * y⁻¹ = x := by
@@ -175,7 +168,7 @@ theorem commute_of_commutator_mem_center {p : ℕ} (hp : p.Prime)
     have h1 : (z * x) ^ p = z ^ p * x ^ p := hzc.mul_pow p
     rw [← hzx, hpow, hx, mul_one] at h1
     exact h1.symm
-  rw [hzx, eq_one_of_mem_center hp hZ hz hzp, one_mul]
+  rw [hzx, eq_one_of_mem_center_of_not_dvd hp hZ hz hzp, one_mul]
 
 end Central
 

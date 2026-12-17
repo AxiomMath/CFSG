@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4IOrd
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OutSeven
 import CFSG.OddTranspositions.PartFour.ThirteenThreeRefl
 import CFSG.OddTranspositions.PartFour.ThirteenListThreeRefl
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -21,7 +22,7 @@ theorem natCard_R3_seven_ge {f : LinearMap.BilinForm (ZMod 3) (Fin 7 → ZMod 3)
     (hf : IsF3Form f) : 4585351680 ≤ Nat.card (R3 f) := by
   let Q : QuadraticForm (ZMod 3) (Fin 7 → ZMod 3) := LinearMap.BilinMap.toQuadraticMap f
   have hpolar : Q.polarBilin.Nondegenerate :=
-    CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv => hf.nondeg v
+    nondegenerate_polarBilin fun v hv => hf.nondeg v
       fun w => by
         have := hv w
         rw [LinearMap.BilinMap.polar_toQuadraticMap, hf.symm w v, ← two_mul] at this
@@ -89,7 +90,7 @@ theorem natCard_reflGroup_seven_le {f : LinearMap.BilinForm (ZMod 3) (Fin 7 → 
   classical
   let Q : QuadraticForm (ZMod 3) (Fin 7 → ZMod 3) := LinearMap.BilinMap.toQuadraticMap f
   have hpolar : Q.polarBilin.Nondegenerate :=
-    CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv => hf.nondeg v
+    nondegenerate_polarBilin fun v hv => hf.nondeg v
       fun w => by
         have := hv w
         rw [LinearMap.BilinMap.polar_toQuadraticMap, hf.symm w v, ← two_mul] at this
@@ -134,7 +135,7 @@ theorem natCard_reflGroup_seven_le {f : LinearMap.BilinForm (ZMod 3) (Fin 7 → 
     have hsc : squareClass (-1 : (ZMod 3)ˣ) = 0 := by
       have h := (squareClassHom_eq_iff (-1 : (ZMod 3)ˣ) 1).mp (by simpa using hmem)
       simpa using h
-    exact aux_squareClass_neg_one_ne_zero hsc
+    exact OddStandard.SmallF3.Omega.sqNegOne_ne_zero hsc
   have hindex := Subgroup.one_lt_index_of_ne_top hproper
   have hcard := (orthogonalSpinorNorm Q hQ).ker.card_mul_index
   rw [natCard_oGroup_seven hQ hdim] at hcard

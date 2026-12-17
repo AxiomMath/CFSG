@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Inner
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -29,11 +30,6 @@ theorem actS_apply {L E : Subgroup (MulAut W)}
       MulAut.congr e (actionOnCQ (le_sup_left : L ≤ L ⊔ E) (normal_sup_of_le_normalizer hE) h) :=
   rfl
 
-theorem congr_conj {G H : Type*} [Group G] [Group H] (ψ : G ≃* H) (q : G) :
-    MulAut.congr ψ (MulAut.conj q) = MulAut.conj (ψ q) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem actS_of_mem {L E : Subgroup (MulAut W)}
     (hE : E ≤ Subgroup.normalizer (L : Set (MulAut W))) {S : Type} [Group S] (e : CQ L ≃* S)
     (l : ↥L) : actS hE e ⟨(l : MulAut W), Subgroup.mem_sup_left l.2⟩ = MulAut.conj (redHom L e l) := by
@@ -47,7 +43,7 @@ theorem actS_of_mem {L E : Subgroup (MulAut W)}
       show _ = (QuotientGroup.mk l * QuotientGroup.mk y * (QuotientGroup.mk l)⁻¹ : CQ L)
       rw [← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
       congr 1
-  rw [this, congr_conj, redHom_apply]
+  rw [this, congr_conj_eq, redHom_apply]
 
 theorem conj_mem_range_actS {L E : Subgroup (MulAut W)}
     (hE : E ≤ Subgroup.normalizer (L : Set (MulAut W))) {S : Type} [Group S] (e : CQ L ≃* S)

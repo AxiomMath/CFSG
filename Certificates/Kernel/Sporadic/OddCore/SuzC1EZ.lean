@@ -9,6 +9,11 @@ public import Certificates.Kernel.Sporadic.OddCore.SuzC1EZ2
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -63,7 +68,7 @@ theorem negA4 : Bool.not (Nat.beq (cntK a4q 3) 13) = true := by
   rfl
 
 theorem pH {i : Nat} (hi : i < 2) : P ce3Tabs[i]! (SuzC1EH i) := by
-  rw [show ce3Tabs[i]! = ce3Tab i from ofFn_get _ hi]
+  rw [show ce3Tabs[i]! = ce3Tab i from CFSG.KC.Co3Bfs.ofFn_get _ hi]
   exact p_eq (pCE3 i) (allN_spec kBindH i hi)
 
 theorem pHs : ∀ k < ce3Tabs.size, P ce3Tabs[k]! (SuzC1EH k) := fun k hk =>
@@ -82,8 +87,8 @@ theorem cosWords_ok (a : Nat) : ∀ k ∈ cosWords.getD a [], k < 2 := by
     decide
 
 theorem pQG {i : Nat} (hi : i < 3) : P ct0Gens[i]! (SuzC1EQ.G i) := by
-  rw [show ct0Gens[i]! = ct0Tab i from ofFn_get _ hi]
-  exact p_eq (wP pHs _ (letters_ok (ct0Words_ok hi))) (and2 (allN_spec kBindQ i hi)).1
+  rw [show ct0Gens[i]! = ct0Tab i from CFSG.KC.Co3Bfs.ofFn_get _ hi]
+  exact p_eq (wP pHs _ (letters_ok (ct0Words_ok hi))) (CFSG.and_of (allN_spec kBindQ i hi)).1
 
 theorem gQ : GensOK 1782 11 3 SuzC1EQ.G ct0Gens := ⟨by simp [ct0Gens], fun _ hj => pQG hj⟩
 
@@ -97,7 +102,7 @@ theorem ptQ : ∀ i < SuzC1EQ.cnt, penumPtK 1782 11 (mask 11) (1782 * 11) false 
 
 theorem ct0E : ct0Enum = penumRec 1782 11 SuzC1EQ.cnt SuzC1EQ.T SuzC1EQ.PL ∧
     enumOK 1782 ct0Gens (penumRec 1782 11 SuzC1EQ.cnt SuzC1EQ.T SuzC1EQ.PL) = true :=
-  penumK_left_sound kSz gQ kHdQ ptQ
+  penumK_left_sound KernelLC.CF23Suz.szOK1782 gQ kHdQ ptQ
 
 theorem ptA : ∀ i < SuzC1EA.cnt, penumPtK 1782 11 (mask 11) (1782 * 11) false SuzC1EA.G SuzC1EA.GI
     2 SuzC1EA.cnt SuzC1EA.T SuzC1EA.PL SuzC1EA.POS SuzC1EA.SRT SuzC1EA.SRI i = true :=
@@ -105,17 +110,17 @@ theorem ptA : ∀ i < SuzC1EA.cnt, penumPtK 1782 11 (mask 11) (1782 * 11) false 
 
 theorem a4E : a4Enum = penumRec 1782 11 SuzC1EA.cnt SuzC1EA.T SuzC1EA.PL ∧
     enumOK 1782 #[w0T, rhoT] (penumRec 1782 11 SuzC1EA.cnt SuzC1EA.T SuzC1EA.PL) = true :=
-  penumK_left_sound kSz gA4 kHdA ptA
+  penumK_left_sound KernelLC.CF23Suz.szOK1782 gA4 kHdA ptA
 
 theorem pJ {a : Nat} (ha : a < 48) : P cosTabs[a]! (SuzC1EJ a) := by
-  rw [show cosTabs[a]! = cosTab a from ofFn_get _ ha]
+  rw [show cosTabs[a]! = cosTab a from CFSG.KC.Co3Bfs.ofFn_get _ ha]
   have h := allN_spec kCos a ha
   unfold cosK at h
   simp only [Bool.and_eq_true] at h
   exact p_eq (wP pHs _ (letters_ok (cosWords_ok a))) h.1.1.1
 
 theorem pJI {a : Nat} (ha : a < 48) : P cosInvs[a]! (SuzC1EJI a) := by
-  rw [show cosInvs[a]! = invTab 1782 cosTabs[a]! from map_get _ (by simpa [cosTabs] using ha)]
+  rw [show cosInvs[a]! = invTab 1782 cosTabs[a]! from CFSG.getElem!_map_g _ (by simpa [cosTabs] using ha)]
   have h := allN_spec kCos a ha
   unfold cosK at h
   simp only [Bool.and_eq_true] at h
@@ -128,7 +133,7 @@ theorem pKey {a i : Nat} (ha : a < 48) (hi : i < 4) : P (cosKey a i) (SuzC1EY (4
 theorem pQT {i : Nat} (hi : i < 192) : P ct0Enum.tabs[i]! (SuzC1EQ.T i) := by
   refine ⟨?_, penumPt_canon (ptQ i (by rw [kCnt.1]; exact hi))⟩
   rw [ct0E.1]
-  exact ofFn_get (fun i => unpack 1782 11 (SuzC1EQ.T i)) (by rw [kCnt.1]; exact hi)
+  exact CFSG.KC.Co3Bfs.ofFn_get (fun i => unpack 1782 11 (SuzC1EQ.T i)) (by rw [kCnt.1]; exact hi)
 
 theorem filter_size {p : Tab → Bool} {q : Nat → Bool}
     (hq : ∀ i < 192, p (unpack 1782 11 (SuzC1EQ.T i)) = q i) :
@@ -142,11 +147,6 @@ theorem filter_size {p : Tab → Bool} {q : Nat → Bool}
   apply List.countP_congr
   intro i hi
   rw [hq i (List.mem_range.1 hi)]
-
-theorem nat_beq (a b : Nat) : (a == b) = Nat.beq a b := by
-  by_cases h : a = b
-  · rw [h, beq_self_eq_true, Nat.beq_refl]
-  · rw [beq_eq_false_iff_ne.2 h, beq_false h]
 
 theorem a4_size : a4Tabs.size = 12 := by
   unfold a4Tabs
@@ -163,13 +163,13 @@ theorem y_size : yTabs.size = 24 := by
   have hP : P (unpack 1782 11 (SuzC1EQ.T i)) (SuzC1EQ.T i) :=
     ⟨rfl, penumPt_canon (ptQ i (by rw [kCnt.1]; exact hi))⟩
   unfold yq isY
-  rw [CFSG.KS.Raw.Orb.strictB_eq, beqP (pc' hP hP) pId', beqP hP pId', fixedCount_eq', nat_beq]
+  rw [CFSG.KS.Raw.Orb.strictB_eq, beqP (pc' hP hP) pId', beqP hP pId', OddCore.fixedCount_unpack, CFSG.KC.NatBuckets.beqN]
 
 theorem centCheck_true : centCheck = true := by
   unfold centCheck
-  refine andT (andT (andT (andT (andT (andT (andT (andT (andT (andT (andT ?_ ?_) ?_) ?_) ?_) ?_)
+  refine Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro ?_ ?_) ?_) ?_) ?_) ?_)
     ?_) ?_) ?_) ?_) ?_) ?_
-  · refine allBelow_of fun i hi => ?_
+  · refine CFSG.KD.LQT.TA.allBelow_of fun i hi => ?_
     rw [beqP (pc' (pH hi) pe3) (pc' pe3 (pH hi))]
     have h := allN_spec kE3 i hi
     rwa [CFSG.KS.Raw.Orb.strictB_eq] at h
@@ -177,21 +177,21 @@ theorem centCheck_true : centCheck = true := by
     exact ct0E.2
   · rw [ct0E.1]
     simp [penumRec, kCnt.1]
-  · refine allBelow_of fun i hi => ?_
+  · refine CFSG.KD.LQT.TA.allBelow_of fun i hi => ?_
     rw [(pQG hi).1, commT0_unpack (pQG hi).2]
-    exact (and2 (allN_spec kBindQ i hi)).2
+    exact (CFSG.and_of (allN_spec kBindQ i hi)).2
   · refine invsOK_of (by simp [cosTabs]) (by simp [cosInvs, cosTabs]) (fun _ ha => pJ ha)
       (fun _ ha => pJI ha) (allN_of fun a ha => ?_)
     have h := allN_spec kCos a ha
     unfold cosK at h
     simp only [Bool.and_eq_true] at h
     exact h.2
-  · refine allBelow_of fun a ha => allBelow_of fun b hb => ?_
+  · refine CFSG.KD.LQT.TA.allBelow_of fun a ha => CFSG.KD.LQT.TA.allBelow_of fun b hb => ?_
     have hb' : b < 48 := by omega
     have e : (allBelow 4 fun i => cosKey a i == cosKey b i) =
         allBelow 4 fun i => Nat.beq (SuzC1EY (4 * a + i)) (SuzC1EY (4 * b + i)) := by
       unfold allBelow
-      exact all_congr' fun i hi =>
+      exact CFSG.all_congr_mem fun i hi =>
         beqP (pKey ha (List.mem_range.1 hi)) (pKey hb' (List.mem_range.1 hi))
     rw [e]
     exact allN_spec (allN_spec kDist a ha) b hb
@@ -201,7 +201,7 @@ theorem centCheck_true : centCheck = true := by
     rfl
   · rw [c0_size]
     rfl
-  · refine allBelow_of fun i hi => ?_
+  · refine CFSG.KD.LQT.TA.allBelow_of fun i hi => ?_
     rw [beqP (pc' (pC0 hi) pr1) (pc' pr1 (pC0 hi))]
     have h := allN_spec kR1 i hi
     rwa [CFSG.KS.Raw.Orb.strictB_eq] at h
@@ -213,3 +213,20 @@ theorem centCheck_true : centCheck = true := by
 end CertificateChecks.KernelSpor.SuzC1EZ
 
 end
+
+namespace CertificateChecks.KernelSpor.SuzGl
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.PEnum
+open CFSG.Sporadic.SuzRecog.C1Model
+open CFSG.PSL3Four.Native
+open CertificateChecks.KernelSpor
+open CertificateChecks.KernelSpor.SuzC1EZ
+set_option maxRecDepth 400000
+set_option Elab.async false
+
+public theorem _root_.CFSG.Sporadic.SuzRecog.C1Model.cent_a4Size : a4Enum.tabs.size = 12 := by
+  rw [a4E.1]
+  simp [penumRec, kCnt.2]
+
+end CertificateChecks.KernelSpor.SuzGl

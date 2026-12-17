@@ -4,6 +4,7 @@ public import CFSG.LieType.BorelTits.Basic
 public import CFSG.Assembly.Subnormal
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,44 +13,6 @@ namespace CFSG.QuasithinUnique.A5.Kc3Gen
 open CFSG.Open CFSG.QuasithinUnique
 
 variable {G : Type*} [Group G]
-
-theorem isSubnormal_le {A B : Subgroup G} (h : IsSubnormal A B) : A ≤ B :=
-  h.le
-
-theorem isSubnormal_map {Γ Γ' : Type*} [Group Γ] [Group Γ'] (f : Γ →* Γ') {A B : Subgroup Γ}
-    (h : IsSubnormal A B) : IsSubnormal (A.map f) (B.map f) :=
-  h.map f
-
-theorem isSubnormal_subgroupOf {A B : Subgroup G} (N : Subgroup G) (h : IsSubnormal A B) :
-    IsSubnormal (A.subgroupOf N) (B.subgroupOf N) :=
-  h.comap N.subtype
-
-theorem exists_pow_mem {K T₀ : Subgroup G} (hT : IsPGroup 2 T₀)
-    (hTK : T₀ ≤ Subgroup.normalizer (K : Set G)) {c : G} (hc : c ∈ K ⊔ T₀) :
-    ∃ m : ℕ, c ^ (2 ^ m) ∈ K := by
-  rw [sup_comm] at hc
-  have hmul := Subgroup.coe_mul_of_left_le_normalizer_right T₀ K hTK
-  have hc' : c ∈ ((T₀ ⊔ K : Subgroup G) : Set G) := hc
-  rw [hmul] at hc'
-  obtain ⟨t, ht, k, hk, rfl⟩ := hc'
-  obtain ⟨m, hm⟩ := hT ⟨t, ht⟩
-  refine ⟨m, ?_⟩
-  have hm' : t ^ (2 ^ m) = 1 := congrArg Subtype.val hm
-  have key : ∀ n : ℕ, ∃ k' ∈ K, (t * k) ^ n = t ^ n * k' := by
-    intro n
-    induction n with
-    | zero => exact ⟨1, K.one_mem, by simp⟩
-    | succ n ih =>
-      obtain ⟨k', hk', h⟩ := ih
-      have hconj : t⁻¹ * k' * t ∈ K := by
-        have := (Subgroup.mem_normalizer_iff.1 (hTK (T₀.inv_mem ht)) k').1 hk'
-        simpa using this
-      refine ⟨t⁻¹ * k' * t * k, K.mul_mem hconj hk, ?_⟩
-      rw [pow_succ, h, pow_succ]
-      group
-  obtain ⟨k', hk', h⟩ := key (2 ^ m)
-  rw [h, hm', one_mul]
-  exact hk'
 
 theorem charTwo_normalizer [Finite G] {K T₀ R : Subgroup G} (hT : IsPGroup 2 T₀)
     (hTK : T₀ ≤ Subgroup.normalizer (K : Set G)) (hR : IsPGroup 2 R) (hRK : R ≤ K)

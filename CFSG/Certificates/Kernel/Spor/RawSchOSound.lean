@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.RawSch4OSound
 import all CFSG.Certificates.Kernel.Spor.RawSch3GSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -35,7 +36,7 @@ theorem gens_mem_of {n w kS kO nb BP : Nat} {S SI : Nat → Nat} {D : List (List
       have hSj : PRep n w (wordK n w (mask w) (pidn n w) S SI (dword D kO j)) (pp n w (S j)) := by
         rw [← he]
         exact (prep_pp (allN_iff.1 hperm j hj)).1
-      rw [prep_unique hSj hg]
+      rw [Suz27216.suzPrep_eq hSj hg]
       exact hgm
 
 theorem gens_mem_wds {n w kS kO nb BP TJ TS : Nat} {S SI : Nat → Nat} {D : List (List Int)}
@@ -54,7 +55,7 @@ theorem gens_mem_wds {n w kS kO nb BP TJ TS : Nat} {S SI : Nat → Nat} {D : Lis
   have hsub : LJ n w S kO TJ ⊆ LT n w S kS TS := by
     rintro g ⟨a, ha, hak, rfl⟩
     have ha' : a < stCnt TJ := by
-      rw [shr_eq] at ha
+      rw [sh_div] at ha
       exact Nat.lt_of_lt_of_le ha (Nat.div_le_self _ _)
     have e : lp n w S kO (stAt TJ a) = lp n w S kS (stAt TJ a) := by
       unfold lp

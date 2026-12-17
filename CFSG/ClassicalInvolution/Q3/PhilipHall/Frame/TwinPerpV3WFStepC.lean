@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFDefs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFCore
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFF4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -246,7 +249,7 @@ theorem WFFrame.G1 (hB : WFB0 n) (h : WFIn n R S t K K' K₃ u₁ u₂ u₃ K₄
       _ = (d * t * d⁻¹) * ((d * s * d⁻¹) * E) := by rw [hdE']
   have hEt' : t * E = E * t := hEt.symm
   have htt : d * t * d⁻¹ = t := by
-    rcases klein_closure ht hs2 hts _ hs' with e | e | e | e
+    rcases RankThree.PartTwo.Sec21.Hering214.klein_closure ht hs2 hts _ hs' with e | e | e | e
     · exact absurd (by
         have : s = d⁻¹ * (d * s * d⁻¹) * d := by group
         rw [this, e]; group) hsne.1

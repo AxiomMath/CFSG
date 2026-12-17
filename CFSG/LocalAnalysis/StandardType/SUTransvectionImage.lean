@@ -7,6 +7,7 @@ import CFSG.RankThree.OddKernel.OddLift
 import CFSG.Alternating.Multipliers.OddKernel
 import CFSG.LocalAnalysis.StandardType.SUCenterOdd
 import CFSG.LieType.CurtisTits.Recognition
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,7 +25,7 @@ theorem range_forall_normal_of_isQuasisimple {Q X : Type*} [Group Q] [Group X] (
     show ψ (g * n * g⁻¹) ∈ H
     rw [map_mul, map_mul, map_inv]
     exact hHn _ ⟨g, rfl⟩ _ hn⟩
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ (H.comap ψ) with hc | ht
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ (H.comap ψ) with hc | ht
   · left
     intro x hx
     obtain ⟨q, rfl⟩ := hH hx

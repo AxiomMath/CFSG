@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.AUTSL.KF1514P
 public import CFSG.RankThree.PartOne.AUTSL.KF1514Model
 public import CFSG.RankThree.PartOne.S12.Sec1514Five
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -229,7 +230,7 @@ theorem clauses_of_model (hIK : I ≤ K) (hKN : K ≤ Subgroup.normalizer (I : S
     (U5K.rm_pushingUpS hTK hfaith).1
   have hΩ : U5K.rm K ρ (omegaOneCenterIn T) = omegaOneCenterIn (U5K.rm K ρ T) :=
     Sec1514Five.rm_omegaOneCenterIn hTK hfaith
-  have hSK : pushingUpS T ≤ K := (U5K.pushingUpS_le T).trans hTK
+  have hSK : pushingUpS T ≤ K := (CGT.PushingUp.pushingUpS_le T).trans hTK
   have hcardA : Nat.card (U5K.rm K ρ A₀) = Nat.card A₀ :=
     U5K.card_rm hAK (U5K.injective_comp_subtype (faithful_of_injective ρ hρ))
   have hlift : ∀ Bt : Subgroup Â, Bt ≤ U5K.rm K ρ A₀ →
@@ -417,14 +418,6 @@ section Rows12
 
 variable {G : Type} [Group G] [Finite G] {L : Type} [Group L]
 
-omit [Finite G] in
-theorem map_conj_one' {Â : Type} [Group Â] (B : Subgroup Â) :
-    B.map (MulAut.conj (1 : Â)).toMonoidHom = B := by
-  have : (MulAut.conj (1 : Â)).toMonoidHom = MonoidHom.id Â := by
-    ext y
-    simp
-  rw [this, Subgroup.map_id]
-
 theorem cl_of_autGen {p : ℕ} {I H T A₀ : Subgroup G} (hcfg : Config1514 p I H T A₀)
     (e : ↥I ≃* L) (hgen : KF1514PAutGen L p) : Cl1 p I H T A₀ ∧ Cl2 p I H T A₀ := by
   classical
@@ -448,8 +441,8 @@ theorem cl_of_autGen {p : ℕ} {I H T A₀ : Subgroup G} (hcfg : Config1514 p I 
     hgen ρ.range (U5K.rm H ρ A₀) hInn hAinn (U5K.isElementaryAbelian_rm hcfg.A_elem) hcard
   obtain ⟨T'', hT'', rfl⟩ := Sec1514Five.exists_isSylowOf_rm_eq (N := H) (ρ := ρ) hTt
   have hcl := clauses_of_model ρ hcfg.le_H hcfg.H_le_N hT'' hcfg.A_le hρ
-    ⟨1, one_mem _, B1, hB1, hc1, by rw [map_conj_one']; exact hn1⟩
-    ⟨x, hx, hx1, 1, one_mem _, B2, hB2, hc2, by rw [map_conj_one']; exact hn2⟩
+    ⟨1, one_mem _, B1, hB1, hc1, by rw [conj_map_one]; exact hn1⟩
+    ⟨x, hx, hx1, 1, one_mem _, B2, hB2, hc2, by rw [conj_map_one]; exact hn2⟩
   obtain ⟨g, hg, hgT⟩ := exists_conj_isSylowOf hT'' hcfg.sylow
   exact ⟨cl1_of_conj hcfg.H_le_N hg hgT hcl.1, cl2_of_conj hcfg.H_le_N hg hgT hcl.2⟩
 

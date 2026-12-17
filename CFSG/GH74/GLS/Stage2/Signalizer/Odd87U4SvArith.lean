@@ -288,18 +288,18 @@ theorem padicValNat_card_hypSU_lt (h : UnitaryFieldData p₀ f₀ K) (hodd : Odd
     (h5 : 5 ≤ p₀ ^ f₀) (hp2 : p ≠ 2) (hpq : ¬ p ∣ p₀ ^ f₀)
     (hexc : ¬ (p₀ ^ f₀ = 5 ∧ p = 3)) :
     padicValNat p (Nat.card ↥(hypSU h 2 0)) < (p₀ ^ f₀ - 1) / 2 := by
-  rw [card_hypSU_four]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_card_hypSU_four]
   exact padicValNat_su4_order_lt hodd h5 hp2 hpq hexc
 
 theorem padicValNat_card_hypSU_lt_sq (h : UnitaryFieldData p₀ f₀ K) (hodd : Odd (p₀ ^ f₀))
     (h3 : 3 ≤ p₀ ^ f₀) (hp2 : p ≠ 2) (hpq : ¬ p ∣ p₀ ^ f₀) :
     padicValNat p (Nat.card ↥(hypSU h 2 0)) < ((p₀ ^ f₀) ^ 2 - 1) / 2 := by
-  rw [card_hypSU_four]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_card_hypSU_four]
   exact padicValNat_su4_order_lt_sq hodd h3 hp2 hpq
 
 theorem padicValNat_three_card_hypSU_five (h : UnitaryFieldData p₀ f₀ K) (hq : p₀ ^ f₀ = 5) :
     padicValNat 3 (Nat.card ↥(hypSU h 2 0)) = 4 := by
-  rw [card_hypSU_four, hq]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_card_hypSU_four, hq]
   exact padicValNat_three_su4_five
 
 end FieldLevel

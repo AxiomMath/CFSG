@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.RootF1Elem
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.AutSection
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -9,7 +12,7 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (mem_normalizer_inf exists_mem_ne_ne)
+open CFSG.LocalAnalysis.EvenBN.Common (exists_mem_ne_ne)
 open scoped commutatorElement
 
 section ModelFacts
@@ -117,7 +120,7 @@ theorem EA2_comm_E (hS : Setting h L η t Q T) {w e : G}
     (hw : w ∈ miyamotoEG h L η Q ⊔ miyamotoA2G h L η) (he : e ∈ miyamotoEG h L η Q) :
     w * e = e * w := by
   obtain ⟨e', he', a, ha, rfl⟩ :=
-    exists_mul_of_mem_sup_of_commute (fun e he a ha => hS.E_comm_A2 he ha) hw
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun e he a ha => hS.E_comm_A2 he ha) hw
   rw [mul_assoc, ← hS.E_comm_A2 he ha, ← mul_assoc, hS.E_comm he' he, mul_assoc]
 
 theorem conj_E_eq_or (hS : Setting h L η t Q T) {e m : G} (he : e ∈ miyamotoEG h L η Q)
@@ -145,7 +148,7 @@ theorem exists_conj_ne_of_not_mem_E (hS : Setting h L η t Q T) {x : G} (hx : x 
     · exact ⟨1, Or.inl rfl, x, h1, (one_mul x).symm⟩
     · exact ⟨t, Or.inr rfl, t⁻¹ * x, h1, by group⟩
   obtain ⟨e, he, a, ha, rfl⟩ :=
-    exists_mul_of_mem_sup_of_commute (fun e he a ha => hS.E_comm_A2 he ha) hw
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun e he a ha => hS.E_comm_A2 he ha) hw
   by_cases haZ : a ∈ miyamotoZG h L η
   · have hea : e * a ∈ miyamotoEG h L η Q := mul_mem he (hS.ZP_le_E haZ)
     rcases hs with hs1 | hst
@@ -277,7 +280,7 @@ theorem normalizer_M_inf_C_le_H (hS : Setting h L η t Q T) :
   obtain ⟨-, -, hMC, -, -⟩ := hS.two_core_M
   intro c hc
   rw [← hS.sec3_2.2.2.2.2, ← hMC]
-  exact mem_normalizer_inf hc.1 (le_normalizer hc.2)
+  exact mem_normalizer_inf_of_mem hc.1 (le_normalizer hc.2)
 
 theorem normalizer_EB2_inf_C (hS : Setting h L η t Q T) :
     normalizer ((miyamotoEG h L η Q ⊔ miyamotoB2 h L η t : Subgroup G) : Set G) ⊓
@@ -324,7 +327,7 @@ theorem exists_mul_of_crossed_mem_E (hS : Setting h L η t Q T) {n : G}
 
 theorem E_inf_A2 (hS : Setting h L η t Q T) :
     miyamotoEG h L η Q ⊓ miyamotoA2G h L η = miyamotoZG h L η :=
-  le_antisymm (fun x hx => by rw [← hS.E_inf_B2]; exact ⟨hx.1, mem_sup_right hx.2⟩)
+  le_antisymm (fun x hx => by rw [← hS.E_inf_B2]; exact ⟨hx.1, Subgroup.mem_sup_right hx.2⟩)
     (le_inf hS.ZP_le_E hS.ZP_le_A2)
 
 theorem mem_B2_of_fixes_mod_ZP (hS : Setting h L η t Q T) {c : G}
@@ -363,7 +366,7 @@ theorem mem_B2_of_fixes_mod_ZP (hS : Setting h L η t Q T) {c : G}
     exact ⟨hkL, hkC⟩
   have haA : ((η.symm a₀ : L) : G) ∈ miyamotoA2G h L η := (symm_mem_miyamotoPull_iff h L η).2 ha₀
   rw [hck', miyamotoB2]
-  exact mul_mem (mem_sup_right haA) (mem_sup_left hkt)
+  exact mul_mem (Subgroup.mem_sup_right haA) (Subgroup.mem_sup_left hkt)
 
 theorem C0_inf_C_le_B2 (hS : Setting h L η t Q T) :
     miyamotoC0 (miyamotoM0 Q) (miyamotoEG h L η Q) (miyamotoEG h L η Q ⊔ miyamotoA2G h L η) ⊓
@@ -374,7 +377,7 @@ theorem C0_inf_C_le_B2 (hS : Setting h L η t Q T) :
   have hA : c * a * c⁻¹ * a⁻¹ ∈ miyamotoA2G h L η :=
     mul_mem ((mem_normalizer_iff.1 (hS.H_le_normalizer_A2 hcH) a).1 ha) (inv_mem ha)
   rw [← hS.E_inf_A2]
-  exact mem_inf.2 ⟨hc0.2.2.2 a (mem_sup_right ha), hA⟩
+  exact mem_inf.2 ⟨hc0.2.2.2 a (Subgroup.mem_sup_right ha), hA⟩
 
 theorem M_le_C0 (hS : Setting h L η t Q T) :
     miyamotoM0 Q ≤ miyamotoC0 (miyamotoM0 Q) (miyamotoEG h L η Q)
@@ -386,7 +389,7 @@ theorem M_le_C0 (hS : Setting h L η t Q T) :
       (hS.H_le_normalizers (hS.M_le_H hx)).2.2, hw⟩
   have hdec : ∀ w ∈ miyamotoEG h L η Q ⊔ miyamotoA2G h L η, ∃ e ∈ miyamotoEG h L η Q,
       ∃ a ∈ miyamotoA2G h L η, w = e * a := fun w hw =>
-    exists_mul_of_mem_sup_of_commute (fun e he a ha => hS.E_comm_A2 he ha) hw
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun e he a ha => hS.E_comm_A2 he ha) hw
   intro x hx
   rw [← hS.E_sup_B2, miyamotoB2] at hx
   refine (sup_le (fun e he => hmem e (hS.E_le_M he) fun w hw => ?_)
@@ -550,7 +553,7 @@ theorem D2_inf_C_le_B2 (hS : Setting h L η t Q T) :
     hS.normalizer_M_inf_C_le_H ⟨CFSG.EvenSmallLie.UnitarySix.YamadaD.oTwo_le _ hr.1, hr.2⟩
   have hRn : normalizer (CFSG.centerIn Q : Set G) ⊓ centralizer ({t} : Set G) ≤
       normalizer (R : Set G) := fun c hc =>
-    mem_normalizer_inf (CFSG.EvenSmallLie.UnitarySix.YamadaD.le_normalizer_oTwo _
+    mem_normalizer_inf_of_mem (CFSG.EvenSmallLie.UnitarySix.YamadaD.le_normalizer_oTwo _
       (hS.H_le_normalizer_M hc.1)) (le_normalizer hc.2)
   have hR2 : IsPGroup 2 R :=
     (CFSG.EvenSmallLie.UnitarySix.YamadaD.isPGroup_oTwo _).to_le inf_le_left
@@ -637,7 +640,7 @@ theorem crossed_mem_E_iff_of_mem_D2 (hS : Setting h L η t Q T) {d : G}
   · intro hδ
     obtain ⟨c, hc, e, he, rfl⟩ := hS.exists_mul_of_crossed_mem_E (hS.D2_le_normalizer_M hd) hδ
     have hcD : c ∈ miyamotoD2G h L η t Q := by
-      have := mul_mem hd (inv_mem (hS.EB2_le_D2 (mem_sup_left he)))
+      have := mul_mem hd (inv_mem (hS.EB2_le_D2 (Subgroup.mem_sup_left he)))
       rwa [mul_inv_cancel_right] at this
     exact mul_mem (hS.B2_le_M (hS.D2_inf_C_le_B2 ⟨hcD, hc.2⟩)) (hS.E_le_M he)
   · intro hdM
@@ -645,7 +648,7 @@ theorem crossed_mem_E_iff_of_mem_D2 (hS : Setting h L η t Q T) {d : G}
 
 theorem exists_D2_crossed_eq (hS : Setting h L η t Q T) {a : G} (ha : a ∈ miyamotoA2G h L η) :
     ∃ d ∈ miyamotoD2G h L η t Q, ∃ e ∈ miyamotoEG h L η Q, d⁻¹ * t * d * t = e * a := by
-  obtain ⟨g, hg, hga⟩ := hS.C0_surj a (mem_sup_right ha)
+  obtain ⟨g, hg, hga⟩ := hS.C0_surj a (Subgroup.mem_sup_right ha)
   set e₀ := a⁻¹ * (t⁻¹ * (g * t * g⁻¹)) with he₀
   have hat : a * t = t * a := mem_centralizer_singleton_iff.1 (hS.PG_le_C (hS.A2G_le_PG ha))
   have he₁ : t * e₀ * t⁻¹ ∈ miyamotoEG h L η Q :=
@@ -720,11 +723,11 @@ theorem exists_mulEquiv_D2 (hS : Setting h L η t Q T)
   let ψ₂ : miyamotoA2G h L η →* EA ⧸ E.subgroupOf EA :=
     (QuotientGroup.mk' _).comp (inclusion le_sup_right)
   have hψ₂ : ∀ a : miyamotoA2G h L η,
-      ψ₂ a = QuotientGroup.mk (⟨a, mem_sup_right a.2⟩ : EA) := fun _ => rfl
+      ψ₂ a = QuotientGroup.mk (⟨a, Subgroup.mem_sup_right a.2⟩ : EA) := fun _ => rfl
   have hdec : ∀ w ∈ EA, ∃ e ∈ E, ∃ a ∈ miyamotoA2G h L η, w = e * a := fun w hw =>
-    exists_mul_of_mem_sup_of_commute (fun e he a ha => hS.E_comm_A2 he ha) hw
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun e he a ha => hS.E_comm_A2 he ha) hw
   have hconj : ∀ a ∈ miyamotoA2G h L η, ∀ e ∈ E, a⁻¹ * e * a ∈ E := fun a ha e he => by
-    have := (mem_normalizer_iff.1 (hEAE _ (inv_mem (mem_sup_right ha))) e).1 he
+    have := (mem_normalizer_iff.1 (hEAE _ (inv_mem (Subgroup.mem_sup_right ha))) e).1 he
     rwa [inv_inv] at this
   have hker₁ : ψ₁.ker = (miyamotoEG h L η Q ⊔ miyamotoB2 h L η t).subgroupOf
       (miyamotoD2G h L η t Q) := by

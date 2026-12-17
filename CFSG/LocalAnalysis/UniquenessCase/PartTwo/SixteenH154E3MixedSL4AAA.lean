@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL4AAAA
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_4
 
 public section
 
@@ -49,7 +50,7 @@ theorem s16h_sl4_scalar_element
   have hV := h.hyp151.isElemAbelian
   have hZeq : wSub ⊥ V hV L ⊓ Subgroup.centralizer (L : Set G) =
       preTil ⊥ V hV (commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L)) :=
-    s16h_wSub_inf_centralizer_eq_preTil D h
+    s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h
   obtain ⟨q, hq1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hZ
   obtain ⟨x, hx⟩ := mkTil_surjective ⊥ V hV (q : Vtil ⊥ V hV)
   have hxmem : x.val ∈ wSub ⊥ V hV L ⊓ Subgroup.centralizer (L : Set G) := by

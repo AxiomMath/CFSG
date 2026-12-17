@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T41
 public import CFSG.ClassicalInvolution.Q3.TL3T39
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -47,7 +48,7 @@ theorem exists_aeIdent_span {r : ℕ} {Ω : Set (Subgroup G)} (hD : ThmDHyp r Ω
     rw [hQ.gen]
     exact classicalInvolutionOddCore_eq_bot_of_mulEquiv Subgroup.topEquiv.symm
       (QuaternionStructure.oddCore_quotient_oddCore_eq_bot _)
-  have hc2 := isPGroup_center_of_oddCore hodd
+  have hc2 := Generic.isPGroup_center_of_corefree hodd
   have hxbar : q ⟨x, hxY⟩ ∈ pSpan (quotFamZ R (restrictFamily P Y)) := by
     rw [hQ.gen]
     exact Subgroup.mem_top _

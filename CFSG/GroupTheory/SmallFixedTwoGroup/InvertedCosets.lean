@@ -16,7 +16,7 @@ private lemma card_inverted_bound_le_centralizer {θ : MulAut G} {P : Subgroup G
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
-  exact (mul_comm_of_apply_eq_inv hPS x hx y hy).symm
+  exact (commute_of_aut_inv hPS x hx y hy).symm
 
 private lemma card_inverted_bound_fibre [Finite G] {θ : MulAut G} {p : ℕ} [Fact p.Prime]
     {P : Subgroup G} (hP : IsPGroup p P) (hPS : ∀ x ∈ P, θ x = x⁻¹)

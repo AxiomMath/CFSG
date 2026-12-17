@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.Sec17.Item17ParaTools
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec13.Item136Pair
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -22,7 +26,7 @@ theorem theta_eq_bot_of_isSimpleGroup {L : Subgroup G} (hL : IsSimpleGroup ↥L)
     (hn : 1 ≤ n) (hiso : Sec4.IsoLThreePi (↥L ⧸ aschbacherSolvableCore 3 ↥L) 2 n) :
     aschbacherSolvableCore 3 ↥L = ⊥ := by
   have h3 := Sec19.Step1914TriProof.three_dvd_card_of_isoLThreePi hn hiso
-  have := Sec4.aschbacherSolvableCore_characteristic ↥L
+  have := Ronan148B.PS.theta_characteristic ↥L
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (aschbacherSolvableCore 3 ↥L) with
     hbot | htop
   · exact hbot
@@ -37,7 +41,7 @@ theorem isoLThreePi_of_isSimpleGroup {L : Subgroup G} (hL : IsSimpleGroup ↥L) 
     (hn : 1 ≤ n) (hiso : Sec4.IsoLThreePi (↥L ⧸ aschbacherSolvableCore 3 ↥L) 2 n) :
     Sec4.IsoLThreePi ↥L 2 n := by
   have hθ := theta_eq_bot_of_isSimpleGroup hL hn hiso
-  exact Proof169.isoLThreePi_of_mulEquiv
+  exact Sec15.isoLThreePi_of_mulEquiv'
     ((QuotientGroup.quotientMulEquivOfEq hθ).trans QuotientGroup.quotientBot) hiso
 
 theorem facts_of_isZ3 {A L : Subgroup G} {c : G} (h : Ctx169 G A c L) {n : ℕ}
@@ -48,11 +52,11 @@ theorem facts_of_isZ3 {A L : Subgroup G} {c : G} (h : Ctx169 G A c L) {n : ℕ}
     (Sec6.isQuasisimple_of_mem_thetaComponentsAt h.mem_thetaComponentsAt).1
   obtain ⟨hsimp, h2⟩ := Sec19.Step1914TriProof.isSimpleGroup_of_isoLThreePi hn hiso
   have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ := by
-    obtain ⟨π, K, _, hKf, hq, ⟨φ⟩⟩ := exists_projImage_model hn hiso
+    obtain ⟨π, K, _, hKf, hq, ⟨φ⟩⟩ := L3Proof.exists_model_of_isoLThreePi hn hiso
     have hq2 : 2 < 2 ^ n := by
       have : 2 ≤ 2 ^ n := Nat.le_self_pow (by omega) 2
       omega
-    exact center_eq_bot_of_mulEquiv φ (center_projImage_slPi hKf hq hq2)
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv φ (center_projImage_slPi hKf hq hq2)
   have hcL : c ∉ L := not_mem_of_center_eq_bot h.toSec13Data hZ
   have h9 : Nat.card (A ⊓ L : Subgroup G) = 9 :=
     card_inf_eq_nine h.toSec13Data (isPerfect_lBar h.toSec13Data) hprod.some
@@ -82,7 +86,7 @@ theorem eq_zpowers_sup_inf {A L : Subgroup G} {c : G} (hcA : c ∈ A)
 theorem not_three_dvd_of_isZ3 {A L : Subgroup G} {c : G} (h : Ctx169 G A c L)
     (h138 : Item138N) {n : ℕ} (hz : IsZ3LThreeTwo A c L n) : ¬ 3 ∣ n := fun h3 =>
   Sec15.not_modNine_of_inner h.toSec15R h138 KFacts.kSL3PiOrder3TypeC hz.1 hz.2.1 hz.2.2
-    (Sec15.two_pow_mod_nine_of_three_dvd h3)
+    (two_pow_mod_nine_of_three_dvd h3)
 
 omit [Finite G] in
 theorem three_dvd_card_L {A L : Subgroup G} {c : G} {n : ℕ} (hz : IsZ3LThreeTwo A c L n) :

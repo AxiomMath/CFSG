@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.K159.BorelConj
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagData
 public import TauCeti.LinearAlgebra.BilinearForm.Isometry
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -16,13 +18,6 @@ section Centralizer
 variable {K : Type} [Field K] [CharP K 2]
 
 omit [CharP K 2] in
-theorem mul_apply_sp (M N : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) (a b : Fin 2 ⊕ Fin 2) :
-    (M * N) a b = M a (.inl 0) * N (.inl 0) b + M a (.inl 1) * N (.inl 1) b +
-      M a (.inr 0) * N (.inr 0) b + M a (.inr 1) * N (.inr 1) b := by
-  simp [Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two]
-  ring
-
-omit [CharP K 2] in
 theorem blockMat_one_apply (C : Matrix (Fin 2) (Fin 2) K) :
     (∀ i j : Fin 2, blockMat (1 : Matrix (Fin 2) (Fin 2) K) C (.inl i) (.inl j) =
       (1 : Matrix (Fin 2) (Fin 2) K) i j) ∧
@@ -32,13 +27,6 @@ theorem blockMat_one_apply (C : Matrix (Fin 2) (Fin 2) K) :
       (1 : Matrix (Fin 2) (Fin 2) K) i j) := by
   refine ⟨fun i j => rfl, fun i j => by simp [blockMat], fun i j => rfl, fun i j => ?_⟩
   simp [blockMat]
-
-theorem eq_one_of_sq_eq_one_char_two {c : K} (hc : c ^ 2 = 1) : c = 1 := by
-  have e : (c + 1) ^ 2 = c ^ 2 + 1 ^ 2 := CharTwo.add_sq c 1
-  have h0 : (c + 1) ^ 2 = 0 := by
-    rw [e, hc]
-    simpa using CharTwo.add_self_eq_zero (1 : K)
-  exact CharTwo.add_eq_zero.1 ((pow_eq_zero_iff (by norm_num)).1 h0)
 
 theorem exists_noncomm_unipotent_sp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (x : StatedSp 2 K)
     (hx : orderOf x = p) : ∃ t ∈ unipotent 2 K, x * t ≠ t * x := by
@@ -148,7 +136,7 @@ theorem exists_noncomm_unipotent_sp {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (x 
       rw [Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, ← hMscal]
       exact hsymp
     exact (CFSG.ClassicalGroups.Symplectic.scalar_mem_symplecticGroup_iff (by norm_num) _).1 hscal
-  have hν1 : (lam ^ 2) ^ (k + 1) = 1 := eq_one_of_sq_eq_one_char_two hν
+  have hν1 : (lam ^ 2) ^ (k + 1) = 1 := eq_one_of_sq_eq_one hν
   have hM1 : M = 1 := by rw [hMscal, hν1, one_smul]
   have hx1 : x = 1 := Subtype.ext (Units.ext hM1)
   rw [hx1, orderOf_one] at hx
@@ -230,7 +218,7 @@ omit [Finite K] in
 theorem nonempty_isometryGroup_mulEquiv_statedSp {V : Type*} [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] (B : LinearMap.BilinForm K V) (hB : B.IsAlt) (hnd : B.Nondegenerate)
     {m : ℕ} (hdim : Module.finrank K V = 2 * m) :
-    Nonempty (↥(LinearMap.BilinForm.isometryGroup B) ≃* StatedSp m K) := by
+    Nonempty (↥(LinearMap.isometryGroup B) ≃* StatedSp m K) := by
   obtain ⟨m', b, hm', hb⟩ :=
     CFSG.ComponentClassification.CatalogueBAlternatingIsometry.exists_symplectic_basis B hB hnd
   have hmm : m' = m := by omega
@@ -239,7 +227,7 @@ theorem nonempty_isometryGroup_mulEquiv_statedSp {V : Type*} [AddCommGroup V] [M
     rw [CFSG.ClassicalGroups.Symplectic.blueprintGram_eq_neg_J]
     ext i j
     simp [CharTwo.neg_eq]
-  have hmap : (LinearMap.BilinForm.isometryGroup B).map
+  have hmap : (LinearMap.isometryGroup B).map
       (CFSG.ComponentClassification.CatalogueBAlternatingIsometry.basisMatrixEquiv b).toMonoidHom =
       StatedSp m' K := by
     ext M

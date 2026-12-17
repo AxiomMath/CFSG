@@ -168,7 +168,7 @@ theorem false_of_kleinFree {τ : StatedLieTag} {n f : ℕ}
       rw [← map_subgroupOf_subgroupMap hle π]
       exact hsub.map (MonoidHom.subgroupMap_surjective _ _)
     rw [hR]
-    exact CFSG.GroupTheory.isSubnormal_subgroupOf_trans (map_mono hle) hCle h1 hN.isSubnormal
+    exact fj_isSubnormal_subgroupOf_trans (map_mono hle) hCle h1 hN.isSubnormal
   exact hfree _ hmX (π t) ht2 _ hRC hRsub htR hR4
 
 end P58b3L

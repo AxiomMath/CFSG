@@ -1,24 +1,13 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Balance
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG
 
 open CFSG.Open
-
-theorem mulAutConj_injective_of_center_eq_bot {S : Type*} [Group S]
-    (hZ : Subgroup.center S = ⊥) : Function.Injective (MulAut.conj : S →* MulAut S) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro z hz
-  rw [MonoidHom.mem_ker] at hz
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro g
-  have h := congrArg (fun φ : MulAut S => φ g) hz
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc g * z = z * g * z⁻¹ * z := by rw [h]
-    _ = z * g := by group
 
 theorem eqLocus_congr_map {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     (α : MulAut G) :
@@ -42,7 +31,7 @@ theorem innerAut_inf_centralizer_eq_map_eqLocus {S : Type*} [Group S]
         Subgroup.centralizer ({α} : Set (MulAut S)) =
       ((α : S →* S).eqLocus (MonoidHom.id S)).map
         (MulAut.conj : S →* MulAut S) := by
-  have hinj := mulAutConj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   apply le_antisymm
   · rintro φ ⟨⟨t, rfl⟩, hφ⟩
     refine Subgroup.mem_map.mpr ⟨t, ?_, rfl⟩
@@ -112,6 +101,6 @@ theorem odd_card_gLAPPrimeCoreOf_innerAut_inf_centralizer_iff {S : Type*} [Group
         ((α : S →* S).eqLocus (MonoidHom.id S)))) := by
   rw [innerAut_inf_centralizer_eq_map_eqLocus hZ,
     card_gLAPPrimeCoreOf_map_of_injective p _
-      (mulAutConj_injective_of_center_eq_bot hZ)]
+      (conj_injective_of_center_bot hZ)]
 
 end CFSG

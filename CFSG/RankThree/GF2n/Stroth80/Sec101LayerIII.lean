@@ -65,7 +65,7 @@ theorem Sec10Hyp.false_of_three_factors [(Q.subgroupOf M).Normal] (h34 : Stroth3
   obtain ⟨t, hc₂, hc₃, htLB, htQ, hR₂, hR₃⟩ :=
     exists_Rt_of_three_factors h34 hc H hcs hc12 hc3 h1 h2 h3
   obtain ⟨m, hm2, hm⟩ := H.exists_SLMNat_of_le_bar_Rt htLB htQ hR₂
-    (exists_noncomm_of_isComponent hc₂)
+    (LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hc₂)
   obtain ⟨K, fK, finK, hK, π, hπsurj, hπker⟩ := hc.exists_bar_hom_of_SLMNat htLB hm
   have h4 : 4 ≤ Nat.card K := by rw [hK]; exact hc.hyp.q4
   have hSL : CFSG.IsQuasisimple ↥(StatedSL m K) := statedSL_quasisimple_of_card m K hm2 h4
@@ -88,6 +88,6 @@ theorem Sec10Hyp.false_of_three_factors [(Q.subgroupOf M).Normal] (h34 : Stroth3
   exact false_of_commuting_in_quasisimple (Gc := ↥(StatedSL m K))
     (R := bar M Q (Rt M (LB M Q B) (t : G))) (N := bar M Q (hc.CN t))
     (X₂ := X₂) (X₃ := X₃) hSL π hπsurj hπker hR₂ hR₃ hX₂n hN₂ hN₃ hcomm
-    (exists_noncomm_of_isComponent hc₂) (exists_noncomm_of_isComponent hc₃)
+    (LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hc₂) (LocalAnalysis.UniquenessCase.PartTwo.s13_Layer13_component_not_commutative hc₃)
 
 end CFSG.RankThree.GF2n.Stroth80

@@ -2,25 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46b
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitDihedralSwap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public noncomputable section
 
 namespace CFSG.ComponentClassification.HarrisLit
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer CFSG.ABGLocalTools
-
-theorem two_mul_card_le_of_lt {G : Type*} [Group G] [Finite G] {H K : Subgroup G} (h : H < K) :
-    2 * Nat.card H ≤ Nat.card K := by
-  obtain ⟨c, hc⟩ := card_dvd_of_le h.le
-  have hlt := card_lt_of_lt h
-  rw [hc] at hlt ⊢
-  have h2 : 2 ≤ c := by
-    rcases c with _ | _ | c
-    · simp at hlt
-    · simp at hlt
-    · omega
-  calc 2 * Nat.card H ≤ c * Nat.card H := Nat.mul_le_mul_right _ h2
-    _ = Nat.card H * c := mul_comm _ _
 
 theorem card_le_four_of_cyclic_index_two {G : Type*} [Group G] [Finite G] {Z : Subgroup G}
     (hZ : IsCyclic Z) (hind : Z.index ≤ 2) {E : Subgroup G} (hE : ∀ x ∈ E, x ^ 2 = 1) :
@@ -70,13 +60,6 @@ theorem card_le_four_of_mulEquiv {G Y : Type*} [Group G] [Finite G] [Group Y] {R
   have : x ^ 2 = 1 := Subtype.ext (by simpa using hE _ hx)
   rw [this, map_one]
 
-theorem index_zpowers_r_one {n : ℕ} [NeZero n] :
-    (zpowers (DihedralGroup.r 1 : DihedralGroup n)).index = 2 := by
-  have h1 := (zpowers (DihedralGroup.r 1 : DihedralGroup n)).card_mul_index
-  rw [Nat.card_zpowers, DihedralGroup.orderOf_r_one, DihedralGroup.nat_card] at h1
-  have hn : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-  exact Nat.eq_of_mul_eq_mul_left hn (by rw [h1, mul_comm])
-
 theorem card_le_four_of_sylow_shape {G : Type*} [Group G] [Finite G] {C : Subgroup G}
     (hC : ∀ R : Subgroup G, IsSylowOf 2 R C →
       Nat.card R = 4 ∨ (∃ k : ℕ, 2 ≤ k ∧ Nonempty (↥R ≃* DihedralGroup (2 ^ k))) ∨
@@ -84,7 +67,7 @@ theorem card_le_four_of_sylow_shape {G : Type*} [Group G] [Finite G] {C : Subgro
     {E : Subgroup G} (hEC : E ≤ C) (hE : ∀ x ∈ E, x ^ 2 = 1) : Nat.card E ≤ 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hE2 : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by simpa using hE _ x.2)⟩
-  obtain ⟨R, hR, hER⟩ := exists_isSylowOf_ge hE2 hEC
+  obtain ⟨R, hR, hER⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hE2 hEC
   rcases hC R hR with h4 | ⟨k, -, ⟨e⟩⟩ | ⟨n, hn, ⟨e⟩⟩
   · rw [← h4]
     exact card_le_of_le hER
@@ -124,13 +107,13 @@ theorem dihedral_centralizer_sr_zero {m : ℕ} (hm : 1 ≤ m) :
     have hbC := (hmem (sr 0)).mpr (Or.inr (Or.inr (Or.inl rfl)))
     have hbZ : (sr 0 : DihedralGroup (2 ^ m)) ∉ zpowers a := by
       intro hb
-      rcases eq_one_or_eq_of_mem_zpowers hao hb with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_two hao hb with h1 | h1
       · rw [one_def] at h1
         cases h1
       · rw [ha] at h1
         cases h1
     have h2 := two_mul_card_le_of_lt
-      (IsConcreteLE.lt_iff_le_and_exists.mpr ⟨zpowers_le.mpr haC, sr 0, hbC, hbZ⟩)
+      (lt_iff_le_and_exists_mem_notMem.mpr ⟨zpowers_le.mpr haC, sr 0, hbC, hbZ⟩)
     rwa [Nat.card_zpowers, hao] at h2
 
 variable {X : Type} [Group X] [Finite X] {t : X} {L : Subgroup X} {p f : ℕ}
@@ -217,8 +200,8 @@ theorem commutator_KBar_conj_ne_bot (hFC : AutPSL2FieldCentralizerInput)
   have hEK : V ⊔ zpowers (betaBar β) ≤ centralizer (KBar L β : Set (MBar β)) :=
     sup_le hVK (zpowers_le.mpr (betaBar_mem_centralizer_K β))
   have h8 : 2 * Nat.card V ≤ Nat.card ↥(V ⊔ zpowers (betaBar β)) :=
-    two_mul_card_le_of_lt (IsConcreteLE.lt_iff_le_and_exists.mpr
-      ⟨le_sup_left, betaBar β, mem_sup_right (mem_zpowers _), hβV⟩)
+    two_mul_card_le_of_lt (lt_iff_le_and_exists_mem_notMem.mpr
+      ⟨le_sup_left, betaBar β, Subgroup.mem_sup_right (mem_zpowers _), hβV⟩)
   have h4 : Nat.card ↥(V ⊔ zpowers (betaBar β)) ≤ 4 :=
     card_le_four_of_sylow_shape (hσ.lemma46b hFC hKC i j).2 hEK hEexp
   omega

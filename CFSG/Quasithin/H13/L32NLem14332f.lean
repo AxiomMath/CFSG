@@ -61,7 +61,7 @@ theorem natural_of_case_ii
     { toFun := fun u => Multiplicative.ofAdd (ψ' (D.π u))
       map_one' := by
         show Multiplicative.ofAdd (ψ' (D.π 1)) = Multiplicative.ofAdd 0
-        rw [L128A.HatU.π_one D, map_zero]
+        rw [HatModelU.π_one D, map_zero]
       map_mul' := fun u w => by
         show Multiplicative.ofAdd (ψ' (D.π ((u : G) * w))) =
           Multiplicative.ofAdd (ψ' (D.π u)) * Multiplicative.ofAdd (ψ' (D.π w))

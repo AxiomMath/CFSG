@@ -12,6 +12,7 @@ public import CFSG.Quasithin.H13.NQTermAmbientQuotient
 public import CFSG.GroupTheory.PCoreSurjective
 public import CFSG.RankThree.S4Free.StellmacherW
 public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1412L3F3U3Core
+import CFSG.Shared.LocalAnalysis.ComponentClassification.J2CoverAut
 
 public section
 
@@ -126,7 +127,7 @@ theorem k_J2_threeCentral_holds :
   obtain ⟨e0⟩ := hX
   let θ : X ≃* ↥P := e0.trans nativeEquivP
   have hS2 : CFSG.QuasithinUnique.IsSylowTwoOf S ⊤ := ⟨hS.1, hS.2.1, hS.2.2⟩
-  have hT2 := CFSG.Quasithin.ModH.isSylowTwoOf_map_equiv θ hS2
+  have hT2 := AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv θ hS2
   obtain ⟨hp, hidx⟩ := CFSG.QuasithinUnique.K1.isSylowTwoOf_top_iff.1 hT2
   let T : Sylow 2 ↥P := hp.toSylow hidx
   have hT : (T : Subgroup ↥P) = S.map θ.toMonoidHom := IsPGroup.toSylow_coe hp hidx
@@ -236,8 +237,8 @@ theorem k_J2_involution_product_holds :
   have := hKn
   obtain ⟨e0⟩ := hK
   let θ : ↥K ≃* ↥P := e0.trans nativeEquivP
-  let ρ : Y →* Equiv.Perm (Fin 315) := j2Cover_autModel.embed K θ
-  have hρK : ∀ s : ↥K, ρ s = θ s := fun s => j2Cover_autModel.embed_coe K θ s
+  let ρ : Y →* Equiv.Perm (Fin 315) := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SP1.j2SmallAutModel.embed K θ
+  have hρK : ∀ s : ↥K, ρ s = θ s := fun s => ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SP1.j2SmallAutModel.embed_coe K θ s
   have hρa2 : ρ a * ρ a = 1 := by rw [← map_mul, ha2, map_one]
   have hρa1 : ρ a ≠ 1 := by
     intro h
@@ -247,7 +248,7 @@ theorem k_J2_involution_product_holds :
   have hρord : orderOf (ρ a) = 2 := orderOf_eq_prime (by rw [pow_two, hρa2]) hρa1
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hcls, -⟩ :=
     CFSG.ComponentClassification.J2Cover.ctuc_j2_all_involution_fixed_subgroups_odd_core_trivial
-  obtain ⟨r, hr, c, hc, e⟩ := hcls (ρ a) (j2Cover_autModel.embed_mem K θ a) hρord
+  obtain ⟨r, hr, c, hc, e⟩ := hcls (ρ a) (ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp.Small.SP1.j2SmallAutModel.embed_mem K θ a) hρord
   obtain ⟨y₀, hy₀, hord⟩ := exists_conj_orderOf_four r hr
   let w : ↥P := ⟨c * y₀ * c⁻¹, P.mul_mem (P.mul_mem hc hy₀) (P.inv_mem hc)⟩
   let y : Y := (θ.symm w : ↥K)

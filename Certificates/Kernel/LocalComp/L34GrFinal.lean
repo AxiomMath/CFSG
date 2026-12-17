@@ -10,6 +10,8 @@ import CFSG.Certificates.Kernel.BfsPinSetSound
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.L34ScanSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 
 public section
 
@@ -25,21 +27,10 @@ open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four Certificates.L34
 open CFSG.KLie.CT (andB orB notB anyN)
 
 theorem orB_not {a b : Bool} (h : orB (notB a) b = true) (ha : a = true) : b = true := by
-  rcases CFSG.KC.L34KSnd.orB_iff.1 h with h | h
-  · rw [CFSG.KC.L34KSnd.notB_iff, ha] at h
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
+  · rw [CFSG.KC.U45.notB45, ha] at h
     exact Bool.noConfusion h
   · exact h
-
-theorem exists_of_notB_allN {n : ℕ} {f : ℕ → Bool} (h : notB (allN n f) = true) :
-    ∃ i < n, f i = false := by
-  by_contra hc
-  push Not at hc
-  have hall : allN n f = true := CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => by
-    cases e : f i
-    · exact absurd e (hc i hi)
-    · rfl
-  rw [CFSG.KC.L34KSnd.notB_iff, hall] at h
-  exact Bool.noConfusion h
 
 theorem beqP {p q : ℕ} {a b : Equiv.Perm (Fin 42)} (hp : canonK 42 6 (mask 6) (42 * 6) p = true)
     (hq : canonK 42 6 (mask 6) (42 * 6) q = true) (ha : TabRep (unpack 42 6 p) a)
@@ -62,22 +53,13 @@ theorem sqP {p : ℕ} {a : Equiv.Perm (Fin 42)} (hp : canonK 42 6 (mask 6) (42 *
     (ha : TabRep (unpack 42 6 p) a) :
     canonK 42 6 (mask 6) (42 * 6) (sq p) = true ∧ TabRep (unpack 42 6 (sq p)) (a * a) := by
   unfold sq
-  rw [← CFSG.KC.L34KSnd.comp_unpack' hp hp]
+  rw [← CFSG.KD.LQT.HO.comp_unp hp hp]
   exact ⟨canonK_pcomp hp hp, ha.comp ha⟩
 
 theorem idP : canonK 42 6 (mask 6) (42 * 6) (pidn 42 6) = true ∧
     TabRep (unpack 42 6 (pidn 42 6)) (1 : Equiv.Perm (Fin 42)) := by
-  rw [← CFSG.KC.L34KSnd.idTab_unpack' hsz42]
+  rw [← PEnum.idTab_unpack hsz42]
   exact ⟨CFSG.KC.L34KSnd.canon_pidn hsz42, TabRep.idTab⟩
-
-theorem S_rep {q : ℕ} (hq : q < 20160) :
-    ∃ g ∈ S, TabRep (unpack 42 6 (L34S.T q)) g := by
-  refine enumerates_S.sound _ ?_
-  have e : (enumBFS 42 gensS 20160).tabs[q]! = unpack 42 6 (L34S.T q) := by
-    rw [hS.1]
-    exact CFSG.KC.L34KSnd.pts_get hq
-  rw [← e]
-  exact getElem!_mem (by rw [hS.1, size_pts]; exact hq)
 
 theorem exists_S {x : Equiv.Perm (Fin 42)} (hx : x ∈ S) :
     ∃ k < 20160, TabRep (unpack 42 6 (L34S.T k)) x := by
@@ -99,17 +81,17 @@ theorem topF : L34Bo.inS X0 = true ∧ L34Bo.fa 0 = 1 ∧ L34Bo.fb 0 = 27 ∧
     ∀ p < 42, p = 1 ∨ p = 27 ∨ ∃ i < 4, Nat.beq (pg 6 (mask 6) (L34Bo.syG 0 i) p) p = false := by
   have h := kTop
   unfold top at h
-  obtain ⟨h1, h⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
-  obtain ⟨h2, h⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
-  obtain ⟨h3, h⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h3, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   refine ⟨h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3, fun p hp => ?_⟩
   have hq := CFSG.KS.Raw.Orb.allN_iff.1 h p hp
   beta_reduce at hq
-  rcases CFSG.KC.L34KSnd.orB_iff.1 hq with e | hq
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 hq with e | hq
   · exact Or.inl (Nat.eq_of_beq_eq_true e)
-  rcases CFSG.KC.L34KSnd.orB_iff.1 hq with e | hq
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 hq with e | hq
   · exact Or.inr (Or.inl (Nat.eq_of_beq_eq_true e))
-  · exact Or.inr (Or.inr (exists_of_notB_allN hq))
+  · exact Or.inr (Or.inr (L34Fix.exists_of_notB_allN hq))
 
 theorem x0_rep : canonK 42 6 (mask 6) (42 * 6) X0 = true ∧
     ∃ x₀ ∈ S, TabRep (unpack 42 6 X0) x₀ := by
@@ -155,14 +137,14 @@ theorem fix_T0 {t : Equiv.Perm (Fin 42)} (ht : t ∈ T0) :
   rw [F.get k hk] at h
   have hf := CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 L34Bo.k_fix 0 (by decide)) k hk
   beta_reduce at hf
-  obtain ⟨h1, h2⟩ := CFSG.KC.L34KSnd.andB_iff.1 hf
+  obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 hf
   rw [topF.2.1] at h1
   rw [topF.2.2.1] at h2
   have e1 : (unpack 42 6 (L34Bo.syT 0 k))[1]! = (t ⟨1, by decide⟩ : ℕ) := h.apply ⟨1, by decide⟩
   have e27 : (unpack 42 6 (L34Bo.syT 0 k))[27]! = (t ⟨27, by decide⟩ : ℕ) :=
     h.apply ⟨27, by decide⟩
-  rw [CFSG.KC.BfsPin.unpack_get' (n := 42) (p := 1) (by decide)] at e1
-  rw [CFSG.KC.BfsPin.unpack_get' (n := 42) (p := 27) (by decide)] at e27
+  rw [SporSch.unpack_getT (n := 42) (i := 1) (by decide)] at e1
+  rw [SporSch.unpack_getT (n := 42) (i := 27) (by decide)] at e27
   exact ⟨e1.symm.trans (Nat.eq_of_beq_eq_true h1), e27.symm.trans (Nat.eq_of_beq_eq_true h2)⟩
 
 theorem fixed_pt {p : Fin 42} (h : ∀ t ∈ T0, t p = p) :
@@ -174,7 +156,7 @@ theorem fixed_pt {p : Fin 42} (h : ∀ t ∈ T0, t p = p) :
     obtain ⟨a, -, ha⟩ := gen_rep hi
     have haT : a ∈ T0 := Subgroup.subset_closure ⟨i, hi, ha⟩
     have e := ha.apply p
-    rw [CFSG.KC.BfsPin.unpack_get' p.isLt, h a haT] at e
+    rw [SporSch.unpack_getT p.isLt, h a haT] at e
     rw [e, Nat.beq_refl] at hb
     exact Bool.noConfusion hb
 
@@ -268,7 +250,7 @@ theorem inY_of {q : ℕ} {x₀ ρ : Equiv.Perm (Fin 42)} (cX0 : canonK 42 6 (mas
     (hrep : TabRep (unpack 42 6 (L34R.T (L34N.J q / 32))) ρ) (hρx : ρ * x₀ = x₀ * ρ) :
     inY X0 (L34N.J q) = true := by
   unfold inY
-  rw [CFSG.KC.L34KSnd.andB_iff]
+  rw [CFSG.KC.SortTree.andB_true_iff]
   exact ⟨Nat.beq_eq.mpr hb, (commP (L34N.canonT hi) cX0 hrep hx₀).2 hρx⟩
 
 theorem Y_facts {x₀ : Equiv.Perm (Fin 42)}
@@ -286,11 +268,11 @@ theorem Y_facts {x₀ : Equiv.Perm (Fin 42)}
   unfold grY at hY
   have hYq := CFSG.KS.Raw.Orb.allN_iff.1 hY q hq
   beta_reduce at hYq
-  rw [CFSG.KC.L34Norm.strictB_eq] at hYq
+  rw [CFSG.KS.PF.strictB_eqP] at hYq
   rw [inY_of cX0 hx₀ hb hi hrep hρx] at hYq
   have hP : yPt (pidn 42 6) X0 (L34R.T (L34N.J q / 32)) = true := hYq
   unfold yPt at hP
-  obtain ⟨hA, hBC⟩ := CFSG.KC.L34KSnd.andB_iff.1 hP
+  obtain ⟨hA, hBC⟩ := CFSG.KC.SortTree.andB_true_iff.1 hP
   obtain ⟨cs, hs⟩ := sqP cr hrep
   obtain ⟨css, hss⟩ := sqP cs hs
   have e2 : ρ ^ 2 = ρ * ρ := pow_two ρ
@@ -299,37 +281,37 @@ theorem Y_facts {x₀ : Equiv.Perm (Fin 42)}
   · rw [e2]
     exact (beqP cs cE hs hE).1 (orB_not hA ((beqP css cE hss hE).2 (by rw [← e4]; exact h4)))
   have hBC' := orB_not hBC ((beqP cs cE hs hE).2 (by rw [← e2]; exact h2))
-  rcases CFSG.KC.L34KSnd.orB_iff.1 hBC' with h | h
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 hBC' with h | h
   · exact absurd ((beqP cr cE hrep hE).1 h) h1
-  obtain ⟨hB, hC⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
+  obtain ⟨hB, hC⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   refine ⟨fun ρ' hρ'R hρ'S hρ'x h2' h1' hc => ?_, fun τ hτS hτx hτρ => ?_⟩
   · obtain ⟨q', hq', hb', hi', hrep'⟩ := listed_of_PairSt hρ'R hρ'S
     have cr' := L34N.canonT hi'
     obtain ⟨cs', hs'⟩ := sqP cr' hrep'
     have hBq := CFSG.KS.Raw.Orb.allN_iff.1 hB q' hq'
     beta_reduce at hBq
-    rw [CFSG.KC.L34Norm.strictB_eq] at hBq
+    rw [CFSG.KS.PF.strictB_eqP] at hBq
     rw [inY_of cX0 hx₀ hb' hi' hrep' hρ'x] at hBq
     have hBq' : strictB (L34R.T (L34N.J q' / 32)) (fun r' =>
         orB (notB (Nat.beq (sq r') (pidn 42 6))) (orB (Nat.beq r' (pidn 42 6))
           (orB (notB (commPt 42 6 (L34R.T (L34N.J q / 32)) r'))
             (Nat.beq (L34R.T (L34N.J q / 32)) r')))) = true := hBq
-    rw [CFSG.KC.L34Norm.strictB_eq] at hBq'
+    rw [CFSG.KS.PF.strictB_eqP] at hBq'
     have h3 := orB_not hBq' ((beqP cs' cE hs' hE).2 (by rw [← pow_two]; exact h2'))
-    rcases CFSG.KC.L34KSnd.orB_iff.1 h3 with h | h
+    rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h3 with h | h
     · exact absurd ((beqP cr' cE hrep' hE).1 h) h1'
     exact (beqP cr cr' hrep hrep').1 (orB_not h ((commP cr cr' hrep hrep').2 hc))
   · obtain ⟨k, hk, hτrep⟩ := exists_S hτS
     have ct := pinS.canon k hk
     have hCk := CFSG.KS.Raw.Orb.allN_iff.1 hC k hk
     beta_reduce at hCk
-    rw [CFSG.KC.L34Norm.strictB_eq] at hCk
-    have h3 := orB_not hCk (CFSG.KC.L34KSnd.andB_iff.2
+    rw [CFSG.KS.PF.strictB_eqP] at hCk
+    have h3 := orB_not hCk (CFSG.KC.SortTree.andB_true_iff.2
       ⟨(commP ct cX0 hτrep hx₀).2 hτx, (commP ct cr hτrep hrep).2 hτρ⟩)
     obtain ⟨csx, hsx⟩ := sqP cX0 hx₀
-    rcases CFSG.KC.L34KSnd.orB_iff.1 h3 with h | h
+    rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h3 with h | h
     · exact Or.inl ((beqP ct cE hτrep hE).1 h)
-    rcases CFSG.KC.L34KSnd.orB_iff.1 h with h | h
+    rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
     · exact Or.inr (Or.inl ((beqP ct cX0 hτrep hx₀).1 h))
     · exact Or.inr (Or.inr ((beqP ct csx hτrep hsx).1 h))
 
@@ -337,7 +319,7 @@ theorem grS_at {k : ℕ} (hk : k < 20160) : grS (pidn 42 6) X0 (L34S.T k) = true
   scanSl_spec (L := 1120) (K := 18) (by decide) (by decide) (fun s hs => by
     have h1 := grSlAll s hs
     unfold grSl at h1
-    rwa [CFSG.KC.L34Scan.strictB_app] at h1) k hk
+    rwa [CFSG.KS.PF.strictB_eqP] at h1) k hk
 
 theorem conj_x0 {x₀ : Equiv.Perm (Fin 42)}
     (cX0 : canonK 42 6 (mask 6) (42 * 6) X0 = true) (hx₀ : TabRep (unpack 42 6 X0) x₀)
@@ -347,7 +329,7 @@ theorem conj_x0 {x₀ : Equiv.Perm (Fin 42)}
   have ck := pinS.canon k hk
   have hg := grS_at hk
   unfold grS at hg
-  rcases CFSG.KC.L34KSnd.orB_iff.1 hg with h | h
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 hg with h | h
   · exfalso
     have hx := PairSt_of_norm hxN
     unfold PairSt at hx
@@ -357,18 +339,18 @@ theorem conj_x0 {x₀ : Equiv.Perm (Fin 42)}
     have hp : pairPt 6 1 27 (L34S.T k) = true := by
       rw [pairPt_iff (n := 42) (by decide) (by decide), a1, a27]
       exact hx
-    rw [CFSG.KC.L34KSnd.notB_iff, hp] at h
+    rw [CFSG.KC.U45.notB45, hp] at h
     exact Bool.noConfusion h
-  rcases CFSG.KC.L34KSnd.orB_iff.1 h with h | h
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h | h
   · exfalso
     have ho : o3Pt 42 6 (pidn 42 6) (L34S.T k) = true := (o3Pt_iff ck).2
       ⟨fun e => hx1 ((hxrep.eq_iff TabRep.idTab).1 e),
         ((hxrep.comp (hxrep.comp hxrep)).eq_iff TabRep.idTab).2 (by rw [← pow_three]; exact hx3)⟩
-    rw [CFSG.KC.L34KSnd.notB_iff, ho] at h
+    rw [CFSG.KC.U45.notB45, ho] at h
     exact Bool.noConfusion h
-  obtain ⟨q, hq, h⟩ := CFSG.KC.L34Norm.anyN_iff.1 h
-  rw [CFSG.KC.L34Norm.strictB_eq] at h
-  obtain ⟨hb, hc⟩ := CFSG.KC.L34KSnd.andB_iff.1 h
+  obtain ⟨q, hq, h⟩ := CFSG.KC.O8.PA.ctAnyN_iff.1 h
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨hb, hc⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   have hi := J_lt hq
   have hb' : L34N.J q / 4 % 2 = 1 := Nat.eq_of_beq_eq_true hb
   have hc' : conjPt 42 6 (L34R.T (L34N.J q / 32)) X0 (L34S.T k) = true := hc

@@ -35,7 +35,7 @@ theorem mem_centralizer_of_rho {j : ↥J} (hj : C.ρ j = 1) :
 
 theorem ker_two [Finite G] (hCJ : J ⊓ Subgroup.centralizer (W : Set G) = pCoreOf 2 J) {j : ↥J}
     (hj : C.ρ j = 1) : ∃ m : ℕ, (j : G) ^ 2 ^ m = 1 :=
-  C10P4F.exists_two_pow_of_mem_pCoreOf (L := J) (hCJ ▸
+  H13.A6.L32HatC3.two_pow_of_mem_pCoreOf (K := J) (hCJ ▸
     (⟨j.2, C.mem_centralizer_of_rho hj⟩ : (j : G) ∈ J ⊓ Subgroup.centralizer (W : Set G)))
 
 theorem E_eq_B0 {u : G} (huW : u ∈ W) (hu1 : u ≠ 1)

@@ -208,3 +208,16 @@ structure Z2SetR (r n : ℕ) {Y : Type} [Group Y] [Finite Y] (R : Subgroup Y) (S
 end Cit3
 
 end CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big
+
+end
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big
+
+public theorem quatInvolution_equivMapOfInjective {r : ℕ} {A B : Type} [Group A] [Group B]
+    (φ : A ≃* B) (Q : Subgroup A) (e : ↥Q ≃* QuaternionGroup (2 ^ (r - 2))) :
+    quatInvolution r ((Q.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans e) =
+      φ (quatInvolution r e) := by
+  simp only [quatInvolution, MulEquiv.symm_trans_apply, MulEquiv.symm_symm]
+  exact Subgroup.coe_equivMapOfInjective_apply Q φ.toMonoidHom φ.injective (e.symm _)
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big

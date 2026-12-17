@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerChoiceTwoKey
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitSpNsComp
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 
@@ -28,7 +30,7 @@ theorem spFixedFactor_inf_spSupported_phi3 (hK : Nat.card K = 2) {w : StatedSp n
   refine le_antisymm ?_ bot_le
   rintro g ⟨hg₁, hg₂⟩
   rw [Subgroup.mem_bot]
-  refine eq_of_spEnd_eq' fun v => ?_
+  refine LocalAnalysis.GLTheoremA.T173O.eq_of_spEnd_eq_of_apply fun v => ?_
   set T : Module.End K (Fin n ⊕ Fin n → K) := spEnd w with hT
   have hT3 : ∀ x, T (T (T x)) = x := fun x => by
     rw [hT, ← spEnd_mul_apply, ← spEnd_mul_apply, ← pow_three', hw, spEnd_one_apply]
@@ -128,12 +130,12 @@ theorem exists_mul_eq_of_mem_centralizer (hK : Nat.card K = 2) (hζo : IsPrimiti
     have hw : F.tor f ^ 3 = 1 := F.tor_pow_three hζo.pow_eq_one f
     have blocks := F.blocks_tor hK hζo hf
     have hT3 : spEnd (F.tor f) ^ 3 = 1 := by
-      rw [← ChoiceTwo.spEnd_pow, hw, spEnd_one]
+      rw [← WitSpNs.spEnd_pow, hw, spEnd_one]
     set A := spFixedFactor (F.tor f)
     set B := spSupported (F.tor f) {phi3 K}
     have hA : A ≤ Subgroup.centralizer {F.tor f} := spFixedFactor_le_centralizer (F.tor f)
     have hB : B ≤ Subgroup.centralizer {F.tor f} :=
-      SevSpNs.spSupported_le_centralizer (F.tor f) {phi3 K}
+      HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.spSupported_le_centralizer (F.tor f) {phi3 K}
     have hfac : ∀ O : reciprocalOrbits (spEnd (F.tor f)),
         spSupported (F.tor f) (O : Set K[X]) ≤ A ⊔ B := by
       rintro ⟨O, k, hk, rfl⟩

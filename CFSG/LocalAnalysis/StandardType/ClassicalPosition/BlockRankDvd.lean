@@ -3,112 +3,18 @@ module
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.BlockDegreeParity
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.GeoDualPair
 public import Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.Rank
 
 public section
 
 namespace CFSG.StandardType.ClassicalPosition
 
-private lemma brd_rank_fromBlocks_one_zero (F : Type) [Field F] (r s : ℕ) :
-    (Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) F) 0 0
-      (0 : Matrix (Fin s) (Fin s) F)).rank = r := by
-  classical
-  have h : (Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) F) 0 0
-      (0 : Matrix (Fin s) (Fin s) F)) =
-      Matrix.diagonal (Sum.elim (fun _ : Fin r => (1 : F)) (fun _ : Fin s => (0 : F))) := by
-    rw [← Matrix.fromBlocks_diagonal, Matrix.diagonal_one, Matrix.diagonal_zero]
-  rw [h, Matrix.rank_diagonal, Fintype.card_subtype, Finset.card_filter, Fintype.sum_sum_type]
-  simp
-
-private lemma brd_rank_map_ringHom {F E : Type} [Field F] [Field E] (φ : F →+* E) {m : Type}
-    [Fintype m] [DecidableEq m] (M : Matrix m m F) : (M.map φ).rank = M.rank := by
-  classical
-  obtain ⟨V, U, e, hV, hU, h⟩ := Matrix.exists_rank_normal_form M
-  have hVf : IsUnit (V.map φ).det := (Matrix.isUnit_iff_isUnit_det _).mp (hV.map φ.mapMatrix)
-  have hUf : IsUnit (U.map φ).det := (Matrix.isUnit_iff_isUnit_det _).mp (hU.map φ.mapMatrix)
-  have hE : (M.map φ).rank = ((V.map φ) * (M.map φ) * (U.map φ)).rank := by
-    rw [Matrix.rank_mul_eq_left_of_isUnit_det _ _ hUf,
-      Matrix.rank_mul_eq_right_of_isUnit_det _ _ hVf]
-  have h1 : (V * M * U).map φ =
-      ((Matrix.fromBlocks (1 : Matrix (Fin M.rank) (Fin M.rank) F) 0 0
-        (0 : Matrix (Fin (Fintype.card m - M.rank)) (Fin (Fintype.card m - M.rank)) F)).submatrix
-          e e).map φ := by rw [h]
-  simp only [Matrix.map_mul, ← Matrix.submatrix_map, Matrix.fromBlocks_map,
-    Matrix.map_one _ (map_zero φ) (map_one φ), Matrix.map_zero _ (map_zero φ)] at h1
-  rw [hE, h1, Matrix.rank_submatrix, brd_rank_fromBlocks_one_zero]
-
-private lemma brd_rank_formAdj {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] (σ : F →+* F)
-    {G : Matrix ι ι F} (hG : IsUnit G.det) (M : Matrix ι ι F) :
-    Matrix.rank (formAdj σ G M) = Matrix.rank M := by
-  have hX : (G⁻¹ * Matrix.transpose (M.map σ)).rank = M.rank := by
-    rw [Matrix.rank_mul_eq_right_of_isUnit_det G⁻¹ (Matrix.transpose (M.map σ))
-      (Matrix.isUnit_nonsing_inv_det G hG), Matrix.rank_transpose, brd_rank_map_ringHom σ M]
-  unfold formAdj
-  rw [Matrix.rank_mul_eq_left_of_isUnit_det G (G⁻¹ * Matrix.transpose (M.map σ)) hG, hX]
-
-private lemma brd_adjoin_comm {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ a ∈ Algebra.adjoin F (Units.val '' S), ∀ b ∈ Algebra.adjoin F (Units.val '' S),
-      Commute a b := by
-  intro a ha b hb
-  have hgen : (Units.val '' S : Set (Matrix ι ι F)) ⊆
-      (Subalgebra.centralizer F (Units.val '' S) : Set (Matrix ι ι F)) := by
-    rintro x ⟨s, hs, rfl⟩
-    refine (Subalgebra.mem_centralizer_iff F).mpr ?_
-    intro y hy
-    rcases hy with ⟨s', hs', rfl⟩
-    have h := congrArg (fun u : GL ι F => (u : Matrix ι ι F)) (hS s' hs' s hs).eq
-    simpa [Units.val_mul] using h
-  have hA : Algebra.adjoin F (Units.val '' S) ≤ Subalgebra.centralizer F (Units.val '' S) :=
-    Algebra.adjoin_le hgen
-  have ha' : a ∈ Subalgebra.centralizer F (Units.val '' S) := hA ha
-  have hgen2 : (Units.val '' S : Set (Matrix ι ι F)) ⊆
-      (Subalgebra.centralizer F ({a} : Set (Matrix ι ι F)) : Set (Matrix ι ι F)) := by
-    rintro x ⟨s, hs, rfl⟩
-    refine (Subalgebra.mem_centralizer_iff F).mpr ?_
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    have h := (Subalgebra.mem_centralizer_iff F).mp ha' (s : Matrix ι ι F) ⟨s, hs, rfl⟩
-    exact h.symm
-  have hA2 : Algebra.adjoin F (Units.val '' S) ≤
-      Subalgebra.centralizer F ({a} : Set (Matrix ι ι F)) := Algebra.adjoin_le hgen2
-  have hb' : b ∈ Subalgebra.centralizer F ({a} : Set (Matrix ι ι F)) := hA2 hb
-  exact (Subalgebra.mem_centralizer_iff F).mp hb' a (Set.mem_singleton a)
-
-private lemma brd_commute_adjoin {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {S : Set (GL ι F)} {g : GL ι F}
-    (hg : ∀ s ∈ S, (g : Matrix ι ι F) * (s : Matrix ι ι F) =
-      (s : Matrix ι ι F) * (g : Matrix ι ι F)) :
-    ∀ a ∈ Algebra.adjoin F (Units.val '' S),
-      (g : Matrix ι ι F) * a = a * (g : Matrix ι ι F) := by
-  intro a ha
-  refine Algebra.adjoin_induction
-    (p := fun x _ => (g : Matrix ι ι F) * x = x * (g : Matrix ι ι F)) ?_ ?_ ?_ ?_ ha
-  · rintro x ⟨s, hs, rfl⟩
-    exact hg s hs
-  · intro r
-    rw [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul, mul_one, one_mul]
-  · intro x y _ _ hx hy
-    rw [mul_add, add_mul, hx, hy]
-  · intro x y _ _ hx hy
-    rw [← mul_assoc, hx, mul_assoc, hy, ← mul_assoc]
-
 private lemma brd_neg_eq_self {ι F : Type}   [Ring F] [CharP F 2]
     (M : Matrix ι ι F) : -M = M := by
   ext i j
   rw [Matrix.neg_apply, CharTwo.neg_eq]
-
-private lemma brd_formAdj_neg {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] (σ : F →+* F)
-    (G a : Matrix ι ι F) : formAdj σ G (-a) = -formAdj σ G a := by
-  have h : formAdj σ G (-a) + formAdj σ G a = 0 := by
-    rw [← Geo.formAdj_add, neg_add_cancel]
-    unfold formAdj
-    rw [Matrix.map_zero σ (map_zero σ), Matrix.transpose_zero, Matrix.mul_zero, Matrix.zero_mul]
-  exact eq_neg_of_add_eq_zero_left h
-
-private lemma brd_formAdj_sub {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] (σ : F →+* F)
-    (G a b : Matrix ι ι F) : formAdj σ G (a - b) = formAdj σ G a - formAdj σ G b := by
-  rw [sub_eq_add_neg, Geo.formAdj_add, brd_formAdj_neg, sub_eq_add_neg]
 
 private lemma brd_core {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Finite F] [CharP F 2]
     {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
@@ -131,7 +37,7 @@ private lemma brd_core {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Fi
     rw [Matrix.mul_sub, ← Matrix.mul_assoc, ← hgm e he.1, Matrix.mul_assoc, he.2.1.eq]
   have hcommT : ∀ a ∈ A, T * a = a * T := by
     intro a ha
-    have hea : e * a = a * e := (brd_adjoin_comm hS e he.1 a ha).eq
+    have hea : e * a = a * e := (adjoin_comm hS e he.1 a ha).eq
     have hga : gM * a = a * gM := hgm a ha
     have h1 : gM * e * a = a * (gM * e) := by
       rw [Matrix.mul_assoc, hea, ← Matrix.mul_assoc, hga, Matrix.mul_assoc]
@@ -171,7 +77,8 @@ private lemma brd_core {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Fi
     intro x hx
     obtain ⟨u, rfl⟩ := hx
     exact hrange (LinearMap.mem_range_self T.mulVecLin u)
-  have hLrank : Module.finrank F L = Matrix.rank T := rfl
+  have hLrank : Module.finrank F L = Matrix.rank T :=
+    (Matrix.finrank_range_mulVecLin T)
   let gmap : A →ₐ[F] Module.End F L := Algebra.lsmul (R := F) (A := A) (B := F) (M := L)
   have hker : ∀ a ∈ I, gmap a = 0 := by
     intro a ha
@@ -230,7 +137,7 @@ theorem blockDegree_dvd_rank_sub_one_of_glFixing {ι F : Type} [Fintype ι] [Dec
     have h := congrArg (fun u : GL ι F => (u : Matrix ι ι F))
       (Subgroup.mem_centralizer_iff.mp hgS s hs)
     simpa [Units.val_mul] using h.symm
-  have hgm := brd_commute_adjoin hg
+  have hgm := commute_adjoin_of_commute_gens hg
   have hdecomp : (g : Matrix ι ι F) - 1 = (g : Matrix ι ι F) * e - e := by
     have h : (g : Matrix ι ι F) * (1 - e) = 1 - e := hge
     rw [Matrix.mul_sub, Matrix.mul_one] at h
@@ -265,17 +172,17 @@ theorem two_mul_blockDegree_dvd_rank_sub_one_of_formAdj_ne {ι F : Type} [Fintyp
     have h := congrArg (fun u : GL ι F => (u : Matrix ι ι F))
       (Subgroup.mem_centralizer_iff.mp hgS s hs)
     simpa [Units.val_mul, gM] using h.symm
-  have hgm : ∀ a ∈ A, gM * a = a * gM := brd_commute_adjoin hg
+  have hgm : ∀ a ∈ A, gM * a = a * gM := commute_adjoin_of_commute_gens hg
   have hgInv_mem : g⁻¹ ∈ Subgroup.centralizer S := (Subgroup.centralizer S).inv_mem hgS
   have hg_inv : ∀ s ∈ S, gInv * (s : Matrix ι ι F) = (s : Matrix ι ι F) * gInv := by
     intro s hs
     have h := congrArg (fun u : GL ι F => (u : Matrix ι ι F))
       (Subgroup.mem_centralizer_iff.mp hgInv_mem s hs)
     simpa [Units.val_mul, gInv] using h.symm
-  have hgm_inv : ∀ a ∈ A, gInv * a = a * gInv := brd_commute_adjoin hg_inv
+  have hgm_inv : ∀ a ∈ A, gInv * a = a * gInv := commute_adjoin_of_commute_gens hg_inv
   have he'A : e' ∈ A := Geo.formAdj_mem_adjoin σ hG hSU he.1
   have horth : e * e' = 0 ∧ e' * e = 0 :=
-    Geo.mul_formAdj_eq_zero_of_dualPair σ hσ hG hGh hSU hS he hpair
+    Geo.gDP_mul_formAdj_eq_zero σ hσ hG hGh hSU hS he hpair
   have he'_idem : e' * e' = e' := by
     show formAdj σ G e * formAdj σ G e = formAdj σ G e
     rw [← Geo.formAdj_mul σ hG, he.2.1.eq]
@@ -374,6 +281,8 @@ theorem two_mul_blockDegree_dvd_rank_sub_one_of_formAdj_ne {ι F : Type} [Fintyp
     have h := Submodule.finrank_sup_add_finrank_inf_eq
       (LinearMap.range Te.mulVecLin) (LinearMap.range Ts.mulVecLin)
     rw [hbotT, ← hsup, finrank_bot, add_zero] at h
+    rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin,
+      ← Matrix.finrank_range_mulVecLin]
     exact h
   have hdecomp : gM - 1 = Te + Ts := by
     have h : gM * (1 - (e + e')) = 1 - (e + e') := hge
@@ -390,3 +299,29 @@ theorem two_mul_blockDegree_dvd_rank_sub_one_of_formAdj_ne {ι F : Type} [Fintyp
   exact Nat.mul_dvd_mul_left 2 hcore
 
 end CFSG.StandardType.ClassicalPosition
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition.NbrLeaf
+
+public lemma notSL {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F] [Finite F] (G : Matrix ι ι F)
+    (hG : IsUnit G.det) {S S' : Set (GL ι F)} (hSe : S' ⊆ S)
+    (hSiso : ∀ s ∈ S, Matrix.transpose ((s : Matrix ι ι F).map (RingHom.id F)) * G *
+      (s : Matrix ι ι F) = G)
+    (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s')
+    {e_J e' ε' : Matrix ι ι F} (heJ : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S)) e_J)
+    (hadjJ : formAdj (RingHom.id F) G e_J = e_J)
+    (he' : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S')) e')
+    (hsplit' : e' ≠ ε' ∧ formAdj (RingHom.id F) G e' ≠ e' ∧
+      ε' = e' + formAdj (RingHom.id F) G e')
+    (htie : e_J * ε' = e_J) : False := by
+  have he'A : e' ∈ Algebra.adjoin F (Units.val '' S) :=
+    Algebra.adjoin_mono (Set.image_mono hSe) he'.1
+  have hstarA : formAdj (RingHom.id F) G e' ∈ Algebra.adjoin F (Units.val '' S) :=
+    Geo.formAdj_mem_adjoin (RingHom.id F) hG hSiso he'A
+  have hle : e_J * (e' + formAdj (RingHom.id F) G e') = e_J := by
+    rw [← hsplit'.2.2]; exact htie
+  exact selfDual_not_below_dualPair G hG (fun a b ha hb => (adjoin_comm hS a ha b hb).eq) heJ
+    hadjJ he'A hstarA he'.2.1 hle
+
+end CFSG.StandardType.ClassicalPosition.NbrLeaf

@@ -152,12 +152,12 @@ theorem e8T3_D4_cert (hcols : [colT T 1, colT T 2, colT T 3, colT T 4] ∈ d4Col
   · refine ⟨(coxeterSystem Tag.E8).wordProd ent.2.1, wordProd_mem_parabolicWeylGroup h7, ?_⟩
     intro α hα
     obtain ⟨l, hl, rfl⟩ := isRoot_iff_exists_mem.1 hα.1
-    rw [one_smul, wordProd_smul]
+    rw [one_smul, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact (hmk l hl hα.1 hα.2).1
   · refine ⟨(coxeterSystem Tag.E8).wordProd ent.2.2.1, wordProd_mem_parabolicWeylGroup h8, ?_⟩
     intro α hα
     obtain ⟨l, hl, rfl⟩ := isRoot_iff_exists_mem.1 hα.1
-    rw [neg_one_smul, wordProd_smul]
+    rw [neg_one_smul, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     exact (hmk l hl hα.1 hα.2).2
 
 end CFSG.RankThree.PartOne.KE6

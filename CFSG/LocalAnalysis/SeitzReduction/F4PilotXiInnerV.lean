@@ -70,11 +70,6 @@ section Diagonal
 
 variable {K : Type} [Field K]
 
-theorem not_isRoot_of_twistedE6TwoRootB_eq_false {α : Fin TwistTag.E6.tag.rank → ℤ}
-    (h : twistedE6TwoRootB α = false) : ¬ IsRoot TwistTag.E6.tag α := by
-  rw [isRoot_iff_twistedE6TwoRootB, h]
-  exact Bool.false_ne_true
-
 theorem commute_xiVDiag_twistedE6ClassV [CharP K 2] (l : Fin 3) (c : K) :
     Commute (pinnedX TwistTag.E6.tag K (xiVD l) c * pinnedX TwistTag.E6.tag K (xiVD' l) c)
       (twistedE6ClassV K) := by
@@ -94,20 +89,20 @@ theorem commute_xiVDiag_twistedE6ClassV [CharP K 2] (l : Fin 3) (c : K) :
   set a := pinnedX TwistTag.E6.tag K twistedE6ClassRootA 1 with ha
   set a' := pinnedX TwistTag.E6.tag K twistedE6ClassRootA' 1 with ha'
   set b := pinnedX TwistTag.E6.tag K twistedE6ClassRootB 1 with hb
-  have cxb : Commute x b := commute_pinnedX_of_not_isRoot_add_E6 hβ hB d1 e1
-    (not_isRoot_of_twistedE6TwoRootB_eq_false n1) c 1
-  have cyb : Commute y b := commute_pinnedX_of_not_isRoot_add_E6 hβ' hB d2 e2
-    (not_isRoot_of_twistedE6TwoRootB_eq_false n2) c 1
-  have cxa' : Commute x a' := commute_pinnedX_of_not_isRoot_add_E6 hβ hA' d3 e3
-    (not_isRoot_of_twistedE6TwoRootB_eq_false n3) c 1
-  have cya : Commute y a := commute_pinnedX_of_not_isRoot_add_E6 hβ' hA d4 e4
-    (not_isRoot_of_twistedE6TwoRootB_eq_false n4) c 1
-  have cxz : Commute x z := commute_pinnedX_of_not_isRoot_add_E6 hβ hγ d5 e5
-    (not_isRoot_of_twistedE6TwoRootB_eq_false n5) c c
-  have cyz : Commute y z := commute_pinnedX_of_not_isRoot_add_E6 hβ' hγ d6 e6
-    (not_isRoot_of_twistedE6TwoRootB_eq_false n6) c c
-  have cza : Commute z a := commute_pinnedX_of_not_isRoot_add_E6 hγ hA d7 e7
-    (not_isRoot_of_twistedE6TwoRootB_eq_false n7) c 1
+  have cxb : Commute x b := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hβ hB d1 e1
+    (not_isRoot_of_twistedE6TwoRootB n1) c 1
+  have cyb : Commute y b := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hβ' hB d2 e2
+    (not_isRoot_of_twistedE6TwoRootB n2) c 1
+  have cxa' : Commute x a' := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hβ hA' d3 e3
+    (not_isRoot_of_twistedE6TwoRootB n3) c 1
+  have cya : Commute y a := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hβ' hA d4 e4
+    (not_isRoot_of_twistedE6TwoRootB n4) c 1
+  have cxz : Commute x z := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hβ hγ d5 e5
+    (not_isRoot_of_twistedE6TwoRootB n5) c c
+  have cyz : Commute y z := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hβ' hγ d6 e6
+    (not_isRoot_of_twistedE6TwoRootB n6) c c
+  have cza : Commute z a := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TenFive.pinnedX_commute_E6 hγ hA d7 e7
+    (not_isRoot_of_twistedE6TwoRootB n7) c 1
   have s1 : a' * y * a'⁻¹ = y * z :=
     E6Pilot.conj_pinnedX_eq_mul_of_charTwo hA' hβ' f3 f4 ((add_comm _ _).trans h2) hγ c cyz
   have s2 : a * x * a⁻¹ = x * z :=

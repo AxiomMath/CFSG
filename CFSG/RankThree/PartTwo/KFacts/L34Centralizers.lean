@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.L34Automizer
 public import CFSG.RankThree.PartTwo.KFacts.L34Aut
 public import CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModelCases
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -24,7 +26,7 @@ theorem map_conj_autFixed (hinj : Function.Injective (MulAut.conj : G →* MulAu
   apply le_antisymm
   · rintro _ ⟨x, hx, rfl⟩
     refine ⟨⟨x, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    have h := CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv α x
+    have h := Fischer.mul_conj_mul_inv α x
     rw [(mem_autFixed).mp hx] at h
     calc MulAut.conj x * α = α * MulAut.conj x * α⁻¹ * α := by rw [h]
       _ = α * MulAut.conj x := by group
@@ -32,7 +34,7 @@ theorem map_conj_autFixed (hinj : Function.Injective (MulAut.conj : G →* MulAu
     refine ⟨x, ?_, rfl⟩
     change α x = x
     apply hinj
-    rw [← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv,
+    rw [← Fischer.mul_conj_mul_inv,
       ← (Subgroup.mem_centralizer_singleton_iff.mp hc)]
     group
 
@@ -483,3 +485,27 @@ theorem not_isGraph_and_isGraphField (hk : Nat.card k = 4) {τ : MulAut (project
 end Kinds
 
 end CFSG.RankThree.PartTwo.KFacts.L34
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.RankThree.PartTwo.KFacts.L34
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModel (autFixed mem_autFixed)
+open CFSG.ComponentClassification.CatalogueBHigherLinearField
+
+public theorem wccl_isSimpleGroup_fieldAut {k : Type} [Field k] {σ : k ≃+* k}
+    (hk : Nat.card k = 4) (hσ : ∀ a : k, σ a = a ^ 2) :
+    IsSimpleGroup (autFixed (fieldAut 3 k σ)) := by
+  have : Finite k := LinearFieldFour.finite_of_card_eq_four hk
+  have : IsSimpleGroup (projectiveSL 3 (fixedField k σ)) := by
+    have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 3) (fixedField k σ)) :=
+      (CFSG.LinearGroups.linear_projective_simple (n := 3) (K := fixedField k σ)
+        (by norm_num) (Or.inl (by norm_num))).2.1
+    exact (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3
+      (fixedField k σ)).symm.isSimpleGroup
+  obtain ⟨e1⟩ := nonempty_autFixed_fieldAut_equiv hk hσ
+  exact e1.isSimpleGroup
+
+end CFSG.LocalAnalysis.WeakClosure81

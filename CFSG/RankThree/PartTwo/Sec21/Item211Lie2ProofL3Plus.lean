@@ -8,6 +8,10 @@ import CFSG.Quasithin.EmptyFaithful.E22SUFrame
 import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Quasithin.EmptyFaithful.E22SLift
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -318,7 +322,7 @@ theorem eq_bot_of_commute_centralizer {Y : Type*} [Group Y] [Finite Y]
   have hDC : ∀ d ∈ D, ∀ c ∈ C, d * c * d⁻¹ ∈ C := by
     intro d hd c hc
     obtain ⟨⟨y, rfl⟩, hcT⟩ := Subgroup.mem_inf.mp hc
-    refine Subgroup.mem_inf.mpr ⟨⟨d y, (mul_conj_mul_inv' d y).symm⟩, ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨⟨d y, (Fischer.mul_conj_mul_inv d y).symm⟩, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro s hs
     have hds : d * s = s * d :=
@@ -397,7 +401,7 @@ theorem exists_inn_ne_comm {Y : Type*} [Group Y] [Nontrivial Y]
     intro a b
     have h1 := h _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
     rw [← map_mul, ← map_mul] at h1
-    exact conj_injective' hZ h1
+    exact conj_injective_of_center_bot hZ h1
   have htop : Subgroup.center Y = ⊤ := by
     ext x
     simp only [Subgroup.mem_top, iff_true, Subgroup.mem_center_iff]
@@ -468,7 +472,7 @@ theorem l3PlusFor_projectiveSL [Finite K] {p : ℕ} [Fact p.Prime] [CharP K p] (
   refine l3PlusFor_of_core (fun F hF hFe => ?_) (exists_inn_ne_comm hZ) hcore
   rw [← Item211LieProof.card_comap_conj hZ hF]
   exact card_elemAbelian_le_four_projectiveSL hp2
-    (Item211LieProof.isElemAbelian_comap_of_injective (conj_injective' hZ) hFe)
+    (AGLEmbedding.isElemAbelian_comap_of_injective (conj_injective_of_center_bot hZ) hFe)
 
 end Linear
 
@@ -489,13 +493,13 @@ theorem isSimpleGroup_unitaryPSU_three (hq : 2 < p ^ f) : IsSimpleGroup (unitary
 theorem l3PlusFor_unitaryPSU (hp2 : p ≠ 2) (hq : 2 < p ^ f)
     (hcore : L3PlusCoreFor (unitaryPSU h 3)) : L3PlusFor (unitaryPSU h 3) := by
   have := h.finite
-  have hZ := center_unitaryPSU_three_eq_bot h hq
+  have hZ := KFacts.center_unitaryPSU_three_eq_bot h hq
   have : IsSimpleGroup (unitaryPSU h 3) := isSimpleGroup_unitaryPSU_three h hq
   refine l3PlusFor_of_core (fun F hF hFe => ?_) (exists_inn_ne_comm hZ) hcore
   rw [← Item211LieProof.card_comap_conj hZ hF]
   set A := F.comap (MulAut.conj : unitaryPSU h 3 →* MulAut (unitaryPSU h 3)) with hA
   have hAe : IsElemAbelian 2 A :=
-    Item211LieProof.isElemAbelian_comap_of_injective (conj_injective' hZ) hFe
+    AGLEmbedding.isElemAbelian_comap_of_injective (conj_injective_of_center_bot hZ) hFe
   set Eq := unitaryPSUEquiv h (n := 3) (by norm_num) with hEq
   have hA'e : IsElemAbelian 2 (A.map Eq.toMonoidHom) := by
     refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩

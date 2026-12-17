@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64P
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -28,11 +29,11 @@ theorem rho_cube_ne (hA : ∀ y ∈ pairNormalizers K J z j, conjSub y K ≠ J) 
   have hρiY : (r * t)⁻¹ ∈ pairNormalizers K J z j := Subgroup.inv_mem _ d.rho_mem_Y
   have hT'2 : IsPGroup 2 ↥(conjSub (r * t)⁻¹ T) := isPGroup_conjSub _ d.c.hT.2.1
   obtain ⟨P', hP', hT'P'⟩ := IsSylow2In.exists_ge hT'2 (d.conjSub_T_le_XR h3)
-  obtain ⟨x, hxH, hxP⟩ := exists_conjSub_eq_of_isSylow2In hP' d.RUV_sylow
+  obtain ⟨x, hxH, hxP⟩ := Thompson.exists_conj_of_isSylow2In hP' d.RUV_sylow
   have hxY : x ∈ pairNormalizers K J z j := (sup_le d.c.X_le_Y d.c.R_le_Y) hxH
   have hxz : x * z * x⁻¹ = z := by
     have hc : x ∈ Subgroup.centralizer ({z} : Set G) := (sup_le d.c.X_le_centralizer_z
-      (d.c.hR.1.trans (le_centralizer_of_isUniqueInvolution d.c.hz))) hxH
+      (d.c.hR.1.trans (Q3.PhilipHall.Frame.le_centralizer_of_unique d.c.hz))) hxH
     rw [Subgroup.mem_centralizer_singleton_iff.mp hc]
     group
   have hLΩ : conjSub (x * (r * t)⁻¹) J ∈ Ω := hΩ.conjInvariant _ J d.c.hJ
@@ -61,7 +62,7 @@ theorem rho_cube_ne (hA : ∀ y ∈ pairNormalizers K J z j, conjSub y K ≠ J) 
   have hRS2 : Nat.card ↥(R ⊓ conjSub (x * (r * t)⁻¹) T) ≤ 2 :=
     card_le_two_of_le_inf hΩ d.c.hK hLΩ hKL (d.c.hR.2.1.to_le inf_le_left)
       (inf_le_left.trans d.c.hR.1) (inf_le_right.trans hSsyl.1)
-  have hprod := card_sup_mul_card_inf_of_le_normalizer (AscL62.le_normalizer_of_commutes hcomm)
+  have hprod := nfCard_sup_mul_card_inf (AscL62.le_normalizer_of_commutes hcomm)
   rw [hSR, d.c.natCard_R] at hprod
   have hsup : R ⊔ conjSub (x * (r * t)⁻¹) T = R ⊔ (Subgroup.zpowers u ⊔ Subgroup.zpowers v) := by
     refine Subgroup.eq_of_le_of_card_ge (sup_le hRB hSB) ?_

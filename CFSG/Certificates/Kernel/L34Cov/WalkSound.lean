@@ -14,7 +14,7 @@ open CFSG.Certificates.CosetEnumeration CFSG.CosetTable
 theorem rwalk_nil (V v : ℕ) : rwalk V [] v = v := rfl
 
 theorem rwalk_cons (V c : ℕ) (w : List ℕ) (v : ℕ) : rwalk V (c :: w) v = rwalk V w (vtOf V v c) :=
-  Mono.MonoP.strictN_eq _ _
+  KS.Ord.strictN_eqO _ _
 
 theorem vecMulM_mul (x : F4 × F4 × F4) (M N : Mat3) :
     vecMulM (vecMulM x M) N = vecMulM x (M.mul N) := by
@@ -53,8 +53,6 @@ theorem letterCode_lt (l : Fin 2 × Bool) : letterCode l < 4 := by
   obtain ⟨i, b⟩ := l
   fin_cases i <;> cases b <;> decide
 
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
 theorem vtOf_spec {V : ℕ} (hV : vtOK V = true) (x : F4 × F4 × F4) (l : Fin 2 × Bool) :
     vtOf V (encV x) (letterCode l) = encV (vecMulM x (letterMat l)) := by
   have h1 := Mono.allR_spec hV (encV x) (Nat.zero_le _) (encV_lt x)
@@ -73,7 +71,7 @@ theorem wordMat_eq_scalar {V : ℕ} (hV : vtOK V = true) {w : List (Fin 2 × Boo
     (hs : s < 4) (h : rowsOK V (w.map letterCode) s = true) :
     wordMat w = Mat3.scalar ⟨⟨s, hs⟩⟩ := by
   unfold rowsOK at h
-  simp only [andB_eq, Bool.and_eq_true] at h
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
   obtain ⟨h0, h1, h2⟩ := h
   have r0 := rwalk_spec hV w (1, 0, 0)
   have r1 := rwalk_spec hV w (0, 1, 0)
@@ -113,17 +111,17 @@ theorem mono_model {m N n : ℕ} (R : List (List (Fin m × Bool))) (w : Fin m �
           ((ψ (PresentedGroup.mk _ (FreeGroup.mk u))).unop (x, 0)).1.val +
             Nat.shiftLeft ((ψ (PresentedGroup.mk _ (FreeGroup.mk u))).unop (x, 0)).2.val 16 := by
   unfold paramsOK at hp
-  simp only [Mono.MonoP.andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at hp
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at hp
   obtain ⟨hN0, hN, hn0, hC⟩ := hp
   have hC' := Mono.allR_spec hC
   have : NeZero N := ⟨by omega⟩
   have : NeZero n := ⟨by omega⟩
   have hpt : ∀ x : Fin N, _ := fun x => h x.val x.isLt
-  simp only [pointOK, Mono.MonoP.andB_eq, Bool.and_eq_true, Nat.add_eq] at hpt
+  simp only [pointOK, Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.add_eq] at hpt
   have hr : ∀ x : Fin N, ∀ c < m + m, img (ent T (m + m) x c) < N := by
     intro x c hc
     have := Mono.allR_spec (hpt x).1 c (Nat.zero_le _) (by change c < 0 + (m + m); omega)
-    rw [Mono.MonoP.andB_eq, Bool.and_eq_true, Nat.blt_eq] at this
+    rw [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.blt_eq] at this
     exact this.1
   have hcodes : ∀ u : List (Fin m × Bool), ∀ c ∈ u.map letterCode, c < m + m := by
     intro u c hc
@@ -145,7 +143,7 @@ theorem mono_model {m N n : ℕ} (R : List (List (Fin m × Bool))) (w : Fin m �
         walk T (m + m) n [2 * i + 1, 2 * i] x = x := by
       intro x
       have := Mono.allR_spec (hpt x).2.1 i.val (Nat.zero_le _) (by omega)
-      rw [Mono.MonoP.andB_eq, Bool.and_eq_true] at this
+      rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at this
       obtain ⟨a, b⟩ := this
       unfold pairOK at a b
       rw [two_mul]

@@ -13,6 +13,10 @@ import Certificates.Kernel.HSA312.Y1
 import Certificates.Kernel.HSA312.Y2
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHS
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import Certificates.Kernel.HSDc.Facts
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -30,23 +34,23 @@ section HS
 theorem hs_V1 :
     IsZ4StarExtra2 ↥(Subgroup.closure {x | x ∈ hsZ4Elt hsLat_of_cert :: hsEElts hsLat_of_cert}) ∧
       Nat.card (Subgroup.closure {x | x ∈ hsZ4Elt hsLat_of_cert :: hsEElts hsLat_of_cert}) = 64 :=
-  ⟨(Certificates.certificate4102.2.2.2.2.1).1,
-    (Certificates.certificate4102.2.2.2.2.1).2.1⟩
+  ⟨(CertificateChecks.HSF.facts.2.2.2.2.1).1,
+    (CertificateChecks.HSF.facts.2.2.2.2.1).2.1⟩
 
 theorem hs_O2Y1 :
     CFSG.Open.pCoreOf 2 ((hsCtx hsLat_of_cert).Y 1) = Subgroup.closure {x | x ∈ hsZ4Elt hsLat_of_cert :: hsEElts hsLat_of_cert} :=
-  (Certificates.certificate4102.2.2.2.2.1).2.2
+  (CertificateChecks.HSF.facts.2.2.2.2.1).2.2
 
 theorem hsE2_size :
     (hsE2 hsLat_of_cert).toArray.size = 4 := by
   rw [List.size_toArray]
-  exact (Certificates.certificate4102.2.2.2.2.2).1
+  exact (CertificateChecks.HSF.facts.2.2.2.2.2).1
 
 theorem hs_e8 :
     E8Basis (hsV hsLat_of_cert) ∧ ∀ l < 4, ∀ i : Fin 3,
       hsLetter hsLat_of_cert l * hsV hsLat_of_cert i * (hsLetter hsLat_of_cert l)⁻¹ = e8Elt (hsV hsLat_of_cert) fun r => hsMat l r i :=
-  ⟨(Certificates.certificate4102.2.2.2.2.2).2.1,
-    (Certificates.certificate4102.2.2.2.2.2).2.2.1⟩
+  ⟨(CertificateChecks.HSF.facts.2.2.2.2.2).2.1,
+    (CertificateChecks.HSF.facts.2.2.2.2.2).2.2.1⟩
 
 theorem hsLetter_mem
     {l : ℕ} (hl : l < 4) :
@@ -120,9 +124,9 @@ theorem hsPsi_surjective :
 
 theorem hsPsi_ker_card :
     Nat.card hsPsi.ker = 64 := by
-  have h1 := card_eq_card_ker_mul_card_range hsPsi
+  have h1 := elation_count_card hsPsi
   rw [MonoidHom.range_eq_top.mpr hsPsi_surjective, Subgroup.card_top,
-    CFSG.QuasithinUnique.Vol2Native.A312L.Seven.card_slThree, hs_member_card hsLat_of_cert 2 (by norm_num)] at h1
+    E9P2.FinL3.card_sl3, hs_member_card hsLat_of_cert 2 (by norm_num)] at h1
   have h2 : (#[1, 15, 21, 3, 3] : Array ℕ)[2]! * 512 = 64 * 168 := rfl
   rw [h2] at h1
   exact (Nat.eq_of_mul_eq_mul_right (by norm_num) h1).symm

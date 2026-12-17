@@ -64,7 +64,7 @@ theorem s16h_pRank_three_eq_one_of_thin_cover (D : Data G)
   · exact s16h_pRank_cover_le_one_of_cyclic_sylow D h.hyp151.hyp125 hK hne
       Nat.prime_three (by norm_num) hcyc
   · rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := 3) K]
-    exact CFSG.one_le_pRank_of_dvd_card Nat.prime_three h3K
+    exact s15_Three_one_le_pRank_of_dvd Nat.prime_three h3K
 
 theorem s16h_sig_dvd_or_strong_three_of_component (D : Data G) (S : s16h_Std D)
     (h880 : F08.R880 D) (h163 : R16_3FComp D) (hSchur : RSchur153)

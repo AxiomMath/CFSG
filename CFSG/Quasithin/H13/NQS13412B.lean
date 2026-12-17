@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.NQS13412A
 public import CFSG.Quasithin.H13.NQS13410P
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -129,7 +132,7 @@ theorem chief_of_action {X K W : Subgroup G} [IsMulCommutative ↥W] {Γ : Type}
       exact h3
     rw [Subgroup.coe_pow, h4, Subgroup.coe_one]
   have hXA : X ≤ normalizer (A : Set G) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun k hk a ha => ?_
+    refine CFSG.le_normalizer_of_conj fun k hk a ha => ?_
     have haX : a ∈ X := (mem_inf.1 ha).2
     refine hmemA ⟨k * a * k⁻¹, hXW (mul_mem (mul_mem hk haX) (inv_mem hk))⟩
       (mul_mem (mul_mem hk haX) (inv_mem hk)) ?_
@@ -138,7 +141,7 @@ theorem chief_of_action {X K W : Subgroup G} [IsMulCommutative ↥W] {Γ : Type}
       map_mul, map_mul, map_inv]
     exact hE _ (hρP _ hk) _ (hρA ha)
   have hXB : X ≤ normalizer (B : Set G) := fun g hg =>
-    inf_normalizer_le_normalizer_inf ⟨hXA hg, le_normalizer_centralizer_of hXW hg⟩
+    inf_normalizer_le_normalizer_inf ⟨hXA hg, CFSG.le_normalizer_centralizer_of_le hXW hg⟩
   have ha : k₁ * k₂ * k₁⁻¹ * k₂⁻¹ ∈ A := by
     have hX' : k₁ * k₂ * k₁⁻¹ * k₂⁻¹ ∈ X :=
       mul_mem (mul_mem (mul_mem hk₁ hk₂) (inv_mem hk₁)) (inv_mem hk₂)

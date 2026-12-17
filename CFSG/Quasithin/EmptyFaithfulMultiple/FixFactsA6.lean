@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.FixFactsA7
 public import CFSG.Quasithin.EmptyFaithfulMultiple.FFLinear
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -74,21 +75,15 @@ variable {K : Type} [Field K]
 
 theorem mem_fixSub3 {A : Matrix (Fin 3) (Fin 3) K} {v : Fin 3 → K} :
     v ∈ fixSub3 A ↔ A *ᵥ v = v := by
-  rw [fixSub3, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply, LinearMap.id_apply,
+  rw [fixSub3, LinearMap.mem_ker, LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, LinearMap.id_apply,
     sub_eq_zero]
-
-theorem eq_one_of_forall_mulVec {A : Matrix (Fin 3) (Fin 3) K} (h : ∀ v, A *ᵥ v = v) : A = 1 := by
-  apply Matrix.toLin'.injective
-  apply LinearMap.ext
-  intro v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, one_mulVec, h]
 
 theorem finrank_fixSub3_le {A : Matrix (Fin 3) (Fin 3) K} (hA : A ≠ 1) :
     Module.finrank K ↥(fixSub3 A) ≤ 2 := by
   have hne : fixSub3 A ≠ ⊤ := by
     intro h
     apply hA
-    apply eq_one_of_forall_mulVec
+    apply matOf_eq_one_of_fix
     intro v
     exact mem_fixSub3.1 (h ▸ Submodule.mem_top)
   have h := Submodule.finrank_lt hne
@@ -134,10 +129,10 @@ theorem comm_of_fix_eq {B C : Matrix (Fin 3) (Fin 3) K} (hB : B * B = 1) (hC : C
       A *ᵥ (A *ᵥ v + v) = A *ᵥ v + v := by
     intro A hA v
     rw [mulVec_add, mulVec_mulVec, hA, one_mulVec, add_comm]
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, ← mulVec_mulVec, ← mulVec_mulVec]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← mulVec_mulVec, ← mulVec_mulVec]
   have h1 : B *ᵥ (C *ᵥ v + v) = C *ᵥ v + v := (h _).2 (hfix hC v)
   have h2 : C *ᵥ (B *ᵥ v + v) = B *ᵥ v + v := (h _).1 (hfix hB v)
   rw [mulVec_add] at h1 h2
@@ -301,7 +296,7 @@ theorem fixTripleA6_holds : FixTripleA6 := by
   intro K _ _ hK Γ₀ _ hhat hcen
   have : Fintype K := Fintype.ofFinite K
   have hK' : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card, hK]
-  have : CharP K 2 := charP_two_of_card (n := 2) (by rw [hK]; norm_num)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2) (by rw [hK]; norm_num)
   obtain ⟨-, hZ3, ⟨e⟩⟩ := hhat
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17⟩ :=
     a6_relations
@@ -364,7 +359,7 @@ theorem fixTripleA6_holds : FixTripleA6 := by
       ∃ T₀ : Subgroup ↥Γ₀, IsPGroup 2 ↥T₀ ∧ ∃ γ : ↥Γ₀, γ ^ 3 = 1 ∧ γ ≠ 1 ∧
         FFL.FixesFixed (FFModel.nat Γ₀) T₀ γ := by
     intro s hs hts γ hγ3 hγ1 hγ
-    refine ⟨Subgroup.closure {t₁, s}, isPGroup_closure_pair ht₁ hs hts, γ, hγ3, hγ1, ?_⟩
+    refine ⟨Subgroup.closure {t₁, s}, isPGroup_two_closure_pair ht₁ hs hts, γ, hγ3, hγ1, ?_⟩
     intro (m : Multiplicative (Fin 3 → K)) _ hm
     have hfix : ∀ τ ∈ Subgroup.closure {t₁, s},
         glMat τ *ᵥ Multiplicative.toAdd m = Multiplicative.toAdd m := by

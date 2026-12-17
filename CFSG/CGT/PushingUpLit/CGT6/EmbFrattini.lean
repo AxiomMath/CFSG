@@ -65,7 +65,7 @@ theorem isSubnormal_normalizer {G T Y : Subgroup (MulAut V)} (hYG : Y ≤ G)
   have h2 : ((conjClosure Y A).subgroupOf A).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (conjClosure_le hYA)).2
       le_normalizer_conjClosure
-  exact CFSG.GroupTheory.isSubnormal_subgroupOf_trans le_conjClosure (conjClosure_le hYA)
+  exact fj_isSubnormal_subgroupOf_trans le_conjClosure (conjClosure_le hYA)
     h1 h2.isSubnormal
 
 theorem normalizer_barW_le {T Y : Subgroup (MulAut V)} [Finite V] (hTG : T ≤ G)

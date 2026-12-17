@@ -44,20 +44,9 @@ theorem step_pinnedX_F4
           D.n * D.Φ (pinnedX Tag.F4 Ω γ c) * D.n⁻¹ := by
         simp [LangDatum.step, MulAut.conj_apply]
       have he : Units.map (entrywiseHom Fr) (pinnedX Tag.F4 Ω γ c) =
-          pinnedX Tag.F4 Ω γ (Fr c) := Units.ext (entrywise_pinnedX_native Fr γ c)
+          pinnedX Tag.F4 Ω γ (Fr c) := Units.ext (LieType.Chevalley.entrywise_pinnedX Fr γ c)
       rw [hs, hΦ, hP1, one_mul, inv_one, mul_one, hn, he, hFr, h]
       rfl
-
-theorem map_rootSpan_le_of_forall_native
-    {τ : Tag} {L : Type} [Field L]
-    {φ : ModGL τ L →* ModGL τ L} {S T : Set (Fin τ.rank → ℤ)}
-    (h : ∀ γ ∈ S, ∀ c : L, φ (pinnedX τ L γ c) ∈ rootSpan τ L T) :
-    (rootSpan τ L S).map φ ≤ rootSpan τ L T := by
-  simp only [rootSpan, Subgroup.map_iSup]
-  refine iSup₂_le fun γ hγ => ?_
-  rw [rootSubgroup, MonoidHom.map_closure, Subgroup.closure_le]
-  rintro _ ⟨_, ⟨c, rfl⟩, rfl⟩
-  exact h γ hγ c
 
 theorem langDatum_q_pos
     {τ : Tag} {Ω : Type} [Field Ω] (D : LangDatum τ Ω) : 0 < D.q := by
@@ -146,11 +135,11 @@ theorem frobTwistGL_F4_stable
     exact ⟨t, ht, rfl⟩
   · have hmap : (rootSpan Tag.F4 Ω (kernelRoots χ)).map D.step ≤
         rootSpan Tag.F4 Ω (kernelRoots χ) := by
-      refine map_rootSpan_le_of_forall_native fun γ hγ c => ?_
+      refine HardMathSupport.Timmesfeld.LangTorus.map_rootSpan_le_of_forall fun γ hγ c => ?_
       have hmem : D.step (pinnedX Tag.F4 Ω γ c) ∈ (rootSubgroup Tag.F4 Ω γ).map D.step :=
         Subgroup.mem_map_of_mem _ (mem_rootSubgroup.2 ⟨c, rfl⟩)
       rw [hρ.map_rootSubgroup γ (isRoot_of_mem_kernelRoots (L := Ω) hγ)] at hmem
-      exact rootSubgroup_le_rootSpan (hker γ hγ) hmem
+      exact HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (hker γ hγ) hmem
     exact hmap ⟨r, hr, rfl⟩
 
 theorem exists_pin_F4_rho_native
@@ -331,7 +320,7 @@ theorem Zsub_le_adjointGroup
     (χ : Multiplicative (Fin Tag.F4.rank → ℤ) →* M) :
     Zsub χ ≤ adjointGroup Tag.F4 Ω := by
   rw [Zsub_eq]
-  exact sup_le CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup'
+  exact sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
     (CFSG.LieType.Chevalley.rootSpan_le_adjointGroup Ω (kernelRoots χ))
 
 theorem normalizesAll_iff

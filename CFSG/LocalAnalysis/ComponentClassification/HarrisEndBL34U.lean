@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Wit
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34E4
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34Q8
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -42,7 +43,7 @@ theorem eq_of_mem_layer_pCore (hL : LLayer hs π)
     refine Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hb) ?_
     rw [h2, Nat.card_zpowers, orderOf_eq_prime hb2 hb1]
   rw [← hzb] at hyZ
-  rcases EndB.eq_one_or_eq_of_mem_zpowers_sq hb2 hyZ with h | h
+  rcases mem_zpowers_of_sq hb2 hyZ with h | h
   · left
     exact congrArg Subtype.val h
   · right
@@ -86,7 +87,7 @@ theorem unitary_layer_facts
     simp only [mem_inf]
     exact ⟨fun h => ⟨h.1, h.2.1⟩, fun h => ⟨h.1, h.2, hU.le h.1⟩⟩
   rw [hAeq] at hA
-  obtain ⟨Ŝ, hŜ, hUŜ⟩ := exists_isSylowOf_ge hU.isPGroup (le_top : U ≤ ⊤)
+  obtain ⟨Ŝ, hŜ, hUŜ⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hU.isPGroup (le_top : U ≤ ⊤)
   have hPE := hŜ.inf_of_le_normalizer (le_top :
     layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) ≤ ⊤) (fun x _ => by
       rw [mem_normalizer_iff]
@@ -241,7 +242,7 @@ theorem witnesses_of_unitary
     have hqB : q ∈ zpowers (betaBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) := by
       rw [← hL.h412.pCore_inf_centralizer]
       exact mem_inf.mpr ⟨hq, mem_centralizer_singleton_iff.mpr hqt⟩
-    exact EndB.eq_one_or_eq_of_mem_zpowers_sq hs.betaBar_sq hqB
+    exact mem_zpowers_of_sq hs.betaBar_sq hqB
   have h16 := hL.card_le_four_mul hU.isPGroup
   exact EndB.unitary_witnesses inferInstance pCore_normal hL.rho hL.rho_eq_one_iff
     pCore_isPGroup hEQc hβE hs.betaBar_mem_pCore

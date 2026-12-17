@@ -42,29 +42,6 @@ noncomputable def burnsideC137_autIEquiv {X U V : Subgroup G} (hU : IsElemAbelia
         ((QuotientGroup.quotientKerEquivRange (convHom hV X hXV)).trans
           (MulEquiv.subgroupCongr (range_convHom hV X hXV)))))
 
-theorem burnsideC137_mem_normalizer_centralizer {L : Subgroup G} {x : G}
-    (hx : x ∈ normalizer (L : Set G)) :
-    x ∈ normalizer ((centralizer (L : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  have key : ∀ g y : G, g ∈ normalizer (L : Set G) → y ∈ centralizer (L : Set G) →
-      g * y * g⁻¹ ∈ centralizer (L : Set G) := by
-    intro g y hg hy
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro l hl
-    have hl' : g⁻¹ * l * g ∈ L := by
-      have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hg) l).1 hl
-      simpa using this
-    have h1 := hy _ hl'
-    calc l * (g * y * g⁻¹) = g * ((g⁻¹ * l * g) * y) * g⁻¹ := by group
-      _ = g * (y * (g⁻¹ * l * g)) * g⁻¹ := by rw [h1]
-      _ = g * y * g⁻¹ * l := by group
-  constructor
-  · exact key x y hx
-  · intro h
-    have := key x⁻¹ _ (Subgroup.inv_mem _ hx) h
-    simpa [mul_assoc] using this
-
 theorem burnsideC137_isIrrSection_of_isIrrSec {X L U : Subgroup G} (hU : IsElemAbelian 2 U)
     (hLX : L ≤ X) (hXU : X ≤ normalizer (U : Set G)) (hXL : X ≤ normalizer (L : Set G))
     (hirr : XMod.IsIrrSec ↥(autI hU L) (XMod.fixed ↥(autI hU L) (⊤ : Subgroup (IntMod U hU)))
@@ -92,7 +69,7 @@ theorem burnsideC137_isIrrSection_of_isIrrSec {X L U : Subgroup G} (hU : IsElemA
     rw [Subgroup.mem_normalizer_iff]
     intro y
     have h1 := Subgroup.mem_normalizer_iff.1 (hXU hx) y
-    have h2 := Subgroup.mem_normalizer_iff.1 (burnsideC137_mem_normalizer_centralizer (hXL hx)) y
+    have h2 := Subgroup.mem_normalizer_iff.1 (mem_normalizer_centralizer_of_mem_normalizer (hXL hx)) y
     simp only [Subgroup.mem_inf]
     rw [h1, h2]
   refine ⟨?_, hXZ, hXU, ?_⟩

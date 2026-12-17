@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6R77E3
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614IIndex
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.CentralizingRank
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65N2Omega
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -102,7 +107,7 @@ theorem rankThreeGamma_le_of_elemAbelian_cube {p r : ℕ} [hp : Fact p.Prime] [h
       omega
     obtain ⟨z, hz1, hzp, k, hzk⟩ := exists_powAut hpr1 hX hXcard (by norm_num)
     have hBel : IsElemAbelian p (φ.range ⊔ zpowers z) :=
-      hAel.sup_of_commute (isElemAbelian_zpowers hzp) fun a _ b hb => by
+      hAel.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hzp) fun a _ b hb => by
         obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hb
         exact (Commute.zpow_right (mul_comm_of_pow hzk a) n).eq
     have hAB : φ.range = φ.range ⊔ zpowers z :=
@@ -111,7 +116,7 @@ theorem rankThreeGamma_le_of_elemAbelian_cube {p r : ℕ} [hp : Fact p.Prime] [h
         exact card_le_pow_of_mulAut hp.out hpr hX hXcard hBel)
     have hzA : z ∈ φ.range := by
       rw [hAB]
-      exact mem_sup_right (mem_zpowers z)
+      exact Subgroup.mem_sup_right (mem_zpowers z)
     obtain ⟨a, ha⟩ := hzA
     have haE : ∀ e : X, (a : G) * e * (a : G)⁻¹ = ((e ^ k : X) : G) := fun e => by
       rw [← hφ, ha, hzk]
@@ -119,7 +124,7 @@ theorem rankThreeGamma_le_of_elemAbelian_cube {p r : ℕ} [hp : Fact p.Prime] [h
     have hap : orderOf (a : G) = p :=
       orderOf_eq_prime (hPel.2 a a.2) fun h => haC (h ▸ one_mem _)
     have haN : (a : G) ∈ M ⊓ normalizer (L : Set G) := by
-      refine mem_inf.2 ⟨hPM a.2, mem_normalizer_of_conj_mem fun x hx => ?_⟩
+      refine mem_inf.2 ⟨hPM a.2, mem_normalizer_of_forall_conj_mem fun x hx => ?_⟩
       rw [haE ⟨x, hLX hx⟩, coe_pow]
       exact L.pow_mem hx k
     have hca : Commute c (a : G) := hPel.comm hcP a.2
@@ -145,9 +150,9 @@ theorem rankThreeGamma_le_of_elemAbelian_cube {p r : ℕ} [hp : Fact p.Prime] [h
     zpowers_le.mpr (mem_inf.2 ⟨hPM hcP, centralizer_le hEX hcC⟩)
   have hΓ := h76 r hr.out _ (hEX.trans hXM) hEel hEcard
     (lt_of_lt_of_le zero_lt_one (CFSG.SectionRank.le_pRank hp.out.one_lt hcE
-      (isElemAbelian_zpowers (hKel.2 c hcK)) (by rw [Nat.card_zpowers, hcp, pow_one])))
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hKel.2 c hcK)) (by rw [Nat.card_zpowers, hcp, pow_one])))
     fun L hLE _ => hline L (hLE.trans hEX)
-  exact (normalizer_zpowers_le_rankThreeGamma (mem_sup_left (mem_zpowers y)) hyr hy1).trans hΓ
+  exact (normalizer_zpowers_le_rankThreeGamma (Subgroup.mem_sup_left (mem_zpowers y)) hyr hy1).trans hΓ
 
 theorem rankThreeGamma_le_of_not_isCyclic_center {p r : ℕ} [hp : Fact p.Prime]
     [hr : Fact r.Prime] (hpr : p ≠ r) {M X : Subgroup G}
@@ -176,7 +181,7 @@ theorem rankThreeGamma_le_of_not_isCyclic_center {p r : ℕ} [hp : Fact p.Prime]
       exact isCyclic_of_prime_card hk
   have hZa : Z ⊔ zpowers a ≤ X := sup_le hZX (zpowers_le.mpr ha)
   have hZael : IsElemAbelian r (Z ⊔ zpowers a) :=
-    hZel.sup_of_commute (isElemAbelian_zpowers (hexp a ha)) fun z hz w hw => by
+    hZel.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hexp a ha)) fun z hz w hw => by
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hw
       exact (Commute.zpow_right
         (show Commute z a from ((mem_centralizer_iff.1 (mem_inf.1 hz).2) a ha).symm) n).eq
@@ -189,7 +194,7 @@ theorem rankThreeGamma_le_of_not_isCyclic_center {p r : ℕ} [hp : Fact p.Prime]
     refine lt_of_le_of_ne ((Nat.pow_dvd_pow_iff_le_right hr.out.one_lt).1 hdvd) fun hkl => haZ ?_
     have : Z = Z ⊔ zpowers a := eq_of_le_of_card_ge le_sup_left (by rw [hk, hl, hkl])
     rw [this]
-    exact mem_sup_right (mem_zpowers a)
+    exact Subgroup.mem_sup_right (mem_zpowers a)
   have hZcard : Nat.card Z = r ^ 2 := by rw [hk, show k = 2 by omega]
   have hNZ : M ⊓ normalizer (X : Set G) ≤ M ⊓ normalizer (Z : Set G) :=
     inf_le_inf_left _ (normalizer_le_normalizer_inf_centralizer X)
@@ -203,7 +208,7 @@ theorem rankThreeGamma_le_of_not_isCyclic_center {p r : ℕ} [hp : Fact p.Prime]
   · by_contra h
     push Not at h
     exact hyZ (mem_inf.2 ⟨hyX, mem_centralizer_iff.2 fun w hw => (h w hw).symm⟩)
-  · exact fun z hz => centralizer_le_normalizer_zpowers y
+  · exact fun z hz => ggCentralizer_le_normalizer_zpowers y
       (mem_centralizer_singleton_iff.2 ((mem_centralizer_iff.1 (mem_inf.1 hz).2) y hyX).symm)
 
 theorem rankThreeGamma_le_of_isCyclic_center {p r : ℕ} [hp : Fact p.Prime] [hr : Fact r.Prime]
@@ -277,9 +282,9 @@ theorem rankThreeGamma_le_of_isCyclic_center {p r : ℕ} [hp : Fact p.Prime] [hr
     CFSG.GroupTheory.isElemAbelian_sup_zpowers_of_commute hZcard huo huZ (hZcomm u huX)
   have hE₀X : Z ⊔ zpowers u ≤ X := sup_le hZX (zpowers_le.mpr huX)
   have hHN : H ≤ M ⊓ normalizer ((Z ⊔ zpowers u : Subgroup G) : Set G) := fun h hh =>
-    mem_inf.2 ⟨hPM (hHP hh), mem_normalizer_sup
+    mem_inf.2 ⟨hPM (hHP hh), mem_normalizer_sup_of_mem
       (normalizer_le_normalizer_inf_centralizer X (hPX (hHP hh)))
-      (centralizer_le_normalizer_zpowers u (mem_centralizer_singleton_iff.2 (huH h hh)))⟩
+      (ggCentralizer_le_normalizer_zpowers u (mem_centralizer_singleton_iff.2 (huH h hh)))⟩
   have hHcard' : Nat.card H = p ^ 3 :=
     Nat.eq_of_mul_eq_mul_right hp.out.pos (hHcard.trans (hPcard.trans (pow_succ p 3)))
   have hΓ₀ : rankThreeGamma 1 r (Z ⊔ zpowers u) ≤ M :=
@@ -287,7 +292,7 @@ theorem rankThreeGamma_le_of_isCyclic_center {p r : ℕ} [hp : Fact p.Prime] [hr
       (lt_of_lt_of_le (by norm_num)
         (CFSG.SectionRank.le_pRank hp.out.one_lt hHN (hPel.mono hHP) hHcard'))
   have hcent : ∀ w ∈ Z, w ≠ 1 → normalizer (zpowers w : Set G) ≤ M := fun w hw hw1 =>
-    (normalizer_zpowers_le_rankThreeGamma (mem_sup_left hw) (hexp w (hZX hw)) hw1).trans hΓ₀
+    (normalizer_zpowers_le_rankThreeGamma (Subgroup.mem_sup_left hw) (hexp w (hZX hw)) hw1).trans hΓ₀
   have hnc : ∀ w ∈ X, w ∉ Z → ∃ y ∈ X, w * y ≠ y * w := by
     intro w hwX hwZ
     by_contra h
@@ -297,7 +302,7 @@ theorem rankThreeGamma_le_of_isCyclic_center {p r : ℕ} [hp : Fact p.Prime] [hr
     intro w hwX hwu hwZ
     refine h69 _ (hE₀X.trans hXM) hE₀el hE₀card hΓ₀ w hwX (hnc w hwX hwZ) ?_
     exact le_trans (sup_le (hZC w hwX) (zpowers_le.mpr (mem_centralizer_singleton_iff.2 hwu.symm)))
-      (centralizer_le_normalizer_zpowers w)
+      (ggCentralizer_le_normalizer_zpowers w)
   have hgen : ∀ y ∈ X, y ∉ Z → normalizer (zpowers y : Set G) ≤ M := by
     intro y hyX hyZ
     have hidx : ∀ w ∈ X, (centralizer ({w} : Set G)).relIndex X ≤ r := fun w hw =>
@@ -335,7 +340,7 @@ theorem rankThreeGamma_le_of_isCyclic_center {p r : ℕ} [hp : Fact p.Prime] [hr
       · exact hcent w hwZ hw1
       · exact hCu w (hBX hwB) (mem_centralizer_singleton_iff.1 (hBu hwB)) hwZ
     refine h69 _ (hBX.trans hXM) hBel hBcard hΓB y hyX (hnc y hyX hyZ) ?_
-    exact le_trans (sup_le (hZC y hyX) (zpowers_le.mpr hxy)) (centralizer_le_normalizer_zpowers y)
+    exact le_trans (sup_le (hZC y hyX) (zpowers_le.mpr hxy)) (ggCentralizer_le_normalizer_zpowers y)
   refine rankThreeGamma_le_of_forall_normalizer_zpowers_le hM hX hcX hc fun y hyX hy1 => ?_
   by_cases hyZ : y ∈ Z
   · exact hcent y hyZ hy1

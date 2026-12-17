@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.AS35WCheck
 public import CFSG.LargeExtraspecial.AS35WList
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.M12
+import Certificates.Kernel.SmallSpor.M12Glue
+import Certificates.Kernel.SporSch.Mathieu.M12Facts
 
 public section
 
@@ -66,10 +68,10 @@ theorem m12W2Input :
     dsimp only at hwc
     have hz'' := hz'.map (MulAut.conj (⟨c, hcH⟩ : H)⁻¹)
     rw [hconj hwc] at hz''
-    have hQ1 := (m12_oddcore_cent1).1
+    have hQ1 := (CertificateChecks.KernelSporSch.M12OC.cent1).1
     have h1 : centralizerIn H m12Rep1 = m12CentQ1.originalSubgroup :=
       hcent (m12Rep1, m12CentQ1.originalSubgroup) (by simp)
-    refine hz''.false_of_check (KL := enumerationTab m12CentQ1) ?_ m12_U1_check m12X_mem
+    refine hz''.false_of_check (KL := enumerationTab m12CentQ1) ?_ CertificateChecks.KernelSmallSpor.M12.check9311a m12X_mem
       m12X_ne m12C_mem m12C_conj
     intro g
     rw [mem_enumerationTab_iff m12CentQ1 hQ1 g, ← h1]
@@ -83,11 +85,11 @@ theorem m12W2Input :
       have hic : IsConj (⟨m12Rep2, hdH hwc⟩ : H) (e' z) :=
         isConj_iff.2 ⟨(⟨c, hcH⟩ : H), Subtype.ext (by
           simp only [Subgroup.coe_mul, Subgroup.coe_inv]; exact hwc.symm)⟩
-      rw [← card_centralizer_of_isConj hic, card_centralizer_subtype (hdH hwc)]
+      rw [← ASVolI.burnsideF4ja_card_centralizer_of_isConj hic, ComponentClassification.AschbacherTheorem3.card_centralizer_subtype (hdH hwc)]
       rw [show (H ⊓ centralizer ({m12Rep2} : Set (Perm (Fin 12)))) = centralizerIn H m12Rep2
         from rfl, h2, hc240]
     have hH : Nat.card H = 95040 := by
-      rw [show H = NativeSporadic.M12 from m12Certificate_originalSubgroup, m12_card]
+      rw [show H = NativeSporadic.M12 from m12Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M12]
     have := hz'.pow_dvd (k := 6) (by rw [hH]; norm_num)
     rw [hcard] at this
     revert this

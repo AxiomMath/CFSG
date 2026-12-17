@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeToralPlane
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFiveLang
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeLarge
 public import CFSG.LieType.Steinberg.CentralExt.TwistedE6Center
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -62,11 +63,6 @@ theorem comap_conj_props {C : Type*} [Group C]
   refine ⟨fun x hx => hinj (by rw [map_pow, map_one]; exact hE3 _ hx), ?_, hmap⟩
   rw [← Subgroup.card_map_of_injective hinj, hmap]
   omega
-
-theorem sigma_sigma_of_card {K : Type} [Field K] [Finite K] {q : ℕ} (hK : Nat.card K = q ^ 2)
-    {σ : K ≃+* K} (hσ : ∀ c, σ c = c ^ q) (c : K) : σ (σ c) = c := by
-  have : Fintype K := Fintype.ofFinite K
-  rw [hσ, hσ, ← pow_mul, ← sq, ← hK, Nat.card_eq_fintype_card, FiniteField.pow_card]
 
 theorem exists_plane_le {G : Type*} [Group G] {E₀ : Subgroup G} (hexp : ∀ x ∈ E₀, x ^ 3 = 1)
     (hcard : 3 < Nat.card E₀) : ∃ E₁ : Subgroup G, E₁ ≤ E₀ ∧ Nat.card E₁ = 3 ^ 2 := by

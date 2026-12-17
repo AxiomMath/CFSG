@@ -41,7 +41,7 @@ theorem t_mem_of_inverts_of_gamma
     CFSG.SectionRank.le_pRank (p := 3) (by norm_num) le_rfl hZel
       (by rw [hZcard]; norm_num)
   have h1 : t ∈ CFSG.Open.rankThreeGamma 1 3 Q :=
-    CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore (p := 3) (k := 1) hZQ hrank hnorm
+    GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' (p := 3) (k := 1) hZQ hrank hnorm
   exact hΓ h1
 
 theorem t_mem_and_map_conj_of_inverts_of_gamma

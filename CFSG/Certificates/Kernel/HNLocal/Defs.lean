@@ -51,3 +51,15 @@ theorem cvec_inj {x y : Nat} (hx : CCanon x) (hy : CCanon y) (h : cvec x = cvec 
 end CFSG.KS.HNLocal
 
 end
+
+namespace CFSG.KS.HNLocal.MatPf
+open CFSG.KS.Ord
+open CFSG.KS.HNLocal
+
+public theorem OM_lane (X : Nat) (i j : Fin 133) :
+    OM X i j = ((lane 13 X (133 * i.val + j.val) : Nat) : ZMod 5) := by
+  show ((X / 2 ^ (1729 * i.val + 13 * j.val) % 2 ^ 13 : Nat) : ZMod 5) = _
+  unfold lane
+  rw [show 13 * (133 * i.val + j.val) = 1729 * i.val + 13 * j.val by ring]
+
+end CFSG.KS.HNLocal.MatPf

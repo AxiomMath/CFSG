@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.Fi24Inputs
+import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.EvenSporadicStandard.TwoFi22.DS81.Glue
 open Subgroup
 
 variable {G : Type} [Group G] {C R : Subgroup G}
-
-theorem le_pCore_of_normal {p : ℕ} {Q : Type*} [Group Q] {S : Subgroup Q} (hS : S.Normal)
-    (hp : IsPGroup p S) : S ≤ CFSG.pCore p Q :=
-  le_sSup ⟨hS, hp⟩
 
 theorem pCore_two_eq (h : O2In C = R) : CFSG.pCore 2 ↥C = R.subgroupOf C := by
   rw [← h]
@@ -67,6 +64,6 @@ theorem le_O23In_of_pow_mem (h : O2In C = R) {V : Subgroup G} (hVC : V ≤ C)
     rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, pCore_two_eq h,
       mem_subgroupOf]
     simpa using hk
-  exact le_pCore_of_normal hnorm' hp (mem_map_of_mem _ (mem_subgroupOf.2 hv))
+  exact Assembly.Dichotomy.CentralizerContainment.le_pCore_assembly hnorm' hp (mem_map_of_mem _ (mem_subgroupOf.2 hv))
 
 end CFSG.EvenSporadicStandard.TwoFi22.DS81.Glue

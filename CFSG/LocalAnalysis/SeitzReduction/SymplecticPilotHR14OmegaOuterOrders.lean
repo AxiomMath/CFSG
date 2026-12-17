@@ -5,6 +5,9 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -83,37 +86,15 @@ theorem prod_pow_two_mul_sub_one_ne_zero {r : ℕ} (hr : 2 ≤ r) (m : ℕ) :
       _ ≤ r ^ (2 * i) := Nat.pow_le_pow_right (by omega) (by omega)
   omega
 
-theorem odd_pow_two_pow_sub_one {g m : ℕ} (hg : 1 ≤ g) (hm : 1 ≤ m) : Odd ((2 ^ g) ^ m - 1) := by
-  rw [← pow_mul]
-  have h2 : 2 ∣ 2 ^ (g * m) := dvd_pow_self 2 (by positivity)
-  have h1 : 1 ≤ 2 ^ (g * m) := Nat.one_le_two_pow
-  obtain ⟨c, hc⟩ := h2
-  refine ⟨c - 1, ?_⟩
-  have : 1 ≤ c := by
-    rcases Nat.eq_zero_or_pos c with rfl | h
-    · omega
-    · exact h
-  omega
-
-theorem odd_pow_two_pow_add_one {g m : ℕ} (hg : 1 ≤ g) (hm : 1 ≤ m) : Odd ((2 ^ g) ^ m + 1) := by
-  rw [← pow_mul]
-  have h2 : 2 ∣ 2 ^ (g * m) := dvd_pow_self 2 (by positivity)
-  obtain ⟨c, hc⟩ := h2
-  exact ⟨c, by omega⟩
-
-theorem gcd_four_of_odd {x : ℕ} (hx : Odd x) : Nat.gcd 4 x = 1 := by
-  have : Nat.Coprime (2 ^ 2) x := Nat.Coprime.pow_left 2 (Nat.coprime_two_left.2 hx)
-  simpa using this
-
 theorem ordD_two_pow_eq {g N : ℕ} (hg : 1 ≤ g) (hN : 1 ≤ N) :
     ordD N (2 ^ g) = (2 ^ g) ^ (N * (N - 1)) * ((2 ^ g) ^ N - 1) *
       ∏ i ∈ Finset.Icc 1 (N - 1), ((2 ^ g) ^ (2 * i) - 1) := by
-  rw [ordD, gcd_four_of_odd (odd_pow_two_pow_sub_one hg hN), Nat.div_one]
+  rw [ordD, CFSG.Timmesfeld.ClassicalOrders.gcd_four_eq_one (odd_pow_sub_one_two_pow hg hN), Nat.div_one]
 
 theorem ordTwistedD_two_pow_eq {g N : ℕ} (hg : 1 ≤ g) (hN : 1 ≤ N) :
     ordTwistedD N (2 ^ g) = (2 ^ g) ^ (N * (N - 1)) * ((2 ^ g) ^ N + 1) *
       ∏ i ∈ Finset.Icc 1 (N - 1), ((2 ^ g) ^ (2 * i) - 1) := by
-  rw [ordTwistedD, gcd_four_of_odd (odd_pow_two_pow_add_one hg hN), Nat.div_one]
+  rw [ordTwistedD, CFSG.Timmesfeld.ClassicalOrders.gcd_four_eq_one (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hg hN), Nat.div_one]
 
 variable {K : Type} [Field K] [Finite K]
 

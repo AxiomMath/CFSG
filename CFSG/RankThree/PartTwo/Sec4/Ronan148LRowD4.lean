@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Ronan148LRowCover
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieD4
 public import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res5ProofOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,7 +33,7 @@ theorem rowU3_D4 {S : Type} [Group S] [Finite S] (_hs : IsSimpleGroup S)
   have hnaC : ∃ a b : graphFixedRootGroup TwistTag.D4 F σF.toRingHom, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hna
     exact ⟨φ a, φ b, fun h => hab (φ.injective (by rw [map_mul, map_mul, h]))⟩
-  have hZ := RonanK429Lie.center_trivial_of_isSimpleGroup hsimp hnaC
+  have hZ := centerless_of_simple hsimp hnaC
   have hF' : Nat.card F = (2 ^ f) ^ TwistTag.D4.order := hF
   set α := MulAut.congr φ σ with hα
   have hα3 : α ^ 3 = 1 := by rw [hα, ← map_pow, hσ3, map_one]
@@ -75,7 +76,7 @@ theorem rowU3_D4 {S : Type} [Group S] [Finite S] (_hs : IsSimpleGroup S)
           exact ⟨((RonanK429Lie.autFixConjEquiv β _).trans (MulEquiv.subgroupCongr hγ)).trans eG⟩
         · rw [hβ]
           exact ⟨(((RonanK429Lie.autFixConjEquiv β _).trans
-            (MulEquiv.subgroupCongr (RonanK429Lie.autFix_inv _))).trans
+            (MulEquiv.subgroupCongr (Sec8.Item8ModelProof.autFix_inv _))).trans
               (MulEquiv.subgroupCongr hγ)).trans eG⟩
       obtain ⟨eα⟩ := hfixG
       exact false_of_g2_cover (card_fixSubfield_of_cube hf1 hF hσF) hf1 (hεσ.trans eα) hYC hsub

@@ -5,6 +5,7 @@ public import Certificates.Kernel.HN1408.AKGlue
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.R0Parts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.Coe
 public import Certificates.Certificate441665Base
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -70,7 +71,7 @@ theorem bil_iff (k : Nat) : bilC k 1 = 0 ↔ bil (vecOfCode k) (Pi.single 0 1) =
 
 theorem eta_mem {u : Nat} (hu : u < 64) (he : etaB u = true) : u ∈ etaCodes := by
   unfold etaB at he
-  obtain ⟨a, b⟩ := mkA he
+  obtain ⟨a, b⟩ := SporSch.Pf.band_t he
   unfold etaCodes
   rw [List.mem_filter]
   refine ⟨List.mem_range.2 hu, ?_⟩
@@ -141,7 +142,7 @@ theorem r0FactsK (hP : Nat.card ↥P1408 = 177408000) : Certificates.R0Facts whe
   f_le_centralizer _ hx :=
     mem_centralizer_singleton_P.2 (Subgroup.mem_centralizer_singleton_iff.1 (mem_inf.1 (f_le hx)).2)
   f_iso := by
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_cayleyOK f_cay card_target_A5
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_cayleyOK f_cay card_alternatingGroup_fin_five
     exact ⟨(Subgroup.subgroupOfEquivOfLe (wordSubgroup_le fWords)).trans e⟩
 
 end CFSG.KD.HN1408.R0K

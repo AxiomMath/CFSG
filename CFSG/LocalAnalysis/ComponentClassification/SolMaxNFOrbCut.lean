@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxNFOrbRel
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -141,7 +142,7 @@ theorem false_of_cut [Fintype Ω] [DecidableEq Ω] (ht : ∀ c d e, t c d * t d 
       · exact ⟨p₁, p₃, Ne.symm h31, e13, h1z, h1y, h3z, h3y⟩
       · exact ⟨p₂, p₃, Ne.symm h32, by tauto, h2z, h2y, h3z, h3y⟩
     set τ := swap z y * swap u v with hτ
-    have hτA : τ ∈ alternatingGroup ι := swap_mul_swap_mem_alternatingGroup hzy huv
+    have hτA : τ ∈ alternatingGroup ι := CFSG.swap_mul_swap_mem_alternatingGroup hzy huv
     obtain ⟨π, hπ⟩ := hequiv τ hτA
     have hτinv : ∀ p, side (τ⁻¹ p) ↔ side (swap z y p) := by
       intro p

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.OddTranspMain
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -20,7 +21,7 @@ abbrev mk (z : X) [(Subgroup.zpowers z).Normal] : X →* X ⧸ Subgroup.zpowers 
 theorem mk_ne_one (hzz : z * z = 1) {E : Set X} (hE : IsOddTransp E) (hzE : z ∉ E) {d : X}
     (hd : d ∈ E) : mk z d ≠ 1 := by
   intro h
-  rcases (mem_zpowers_of_mul_self hzz).mp ((QuotientGroup.eq_one_iff d).mp h) with h1 | h1
+  rcases (mem_zpowers_sq hzz).mp ((QuotientGroup.eq_one_iff d).mp h) with h1 | h1
   · exact hE.ne_one hd h1
   · exact hzE (h1 ▸ hd)
 
@@ -31,7 +32,7 @@ theorem setup_mk (hzz : z * z = 1) {E : Set X} (hS : Setup X E) (hzE : z ∉ E) 
 omit [(Subgroup.zpowers z).Normal] in
 theorem commute_of_inv_mul_mem (hzc : z ∈ Subgroup.center X) (hzz : z * z = 1) {a b : X}
     (h : a⁻¹ * b ∈ Subgroup.zpowers z) : Commute a b := by
-  rcases (mem_zpowers_of_mul_self hzz).mp h with h1 | h1
+  rcases (mem_zpowers_sq hzz).mp h with h1 | h1
   · rw [show b = a by rw [← mul_inv_cancel_left a b, h1, mul_one]]
   · have hb : b = a * z := by rw [← h1, mul_inv_cancel_left]
     rw [hb]
@@ -52,7 +53,7 @@ theorem meetsSq_mk (hzz : z * z = 1) {E : Set X} (hE : IsOddTransp E) {a b : X} 
   ·
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
       hE.inv_eq ha] at h
-    rcases (mem_zpowers_of_mul_self hzz).mp h with h1 | h1
+    rcases (mem_zpowers_sq hzz).mp h with h1 | h1
     · exact hab (hE.eq_of_mul_eq_one ha h1)
     · rw [h1, hzz] at habz
       exact hE.ne_one habz rfl
@@ -80,7 +81,7 @@ theorem pCore_eq_comap (hzz : z * z = 1) :
         exact congrArg Subtype.val hk
       refine ⟨k + 1, Subtype.ext ?_⟩
       show x ^ 2 ^ (k + 1) = 1
-      rcases (mem_zpowers_of_mul_self hzz).mp ((QuotientGroup.eq_one_iff _).mp hk') with h | h
+      rcases (mem_zpowers_sq hzz).mp ((QuotientGroup.eq_one_iff _).mp hk') with h | h
       · rw [pow_succ, pow_mul, h, one_pow]
       · rw [pow_succ, pow_mul, h, pow_two, hzz]
     exact le_sSup ⟨hn, hp⟩
@@ -119,11 +120,7 @@ theorem isBenderGroup_zStar (hzz : z * z = 1)
   have e : X ⧸ zStar X ≃* (X ⧸ Subgroup.zpowers z) ⧸ zStar (X ⧸ Subgroup.zpowers z) :=
     (QuotientGroup.quotientQuotientEquivQuotient (Subgroup.zpowers z) (zStar X) hz2).symm.trans
       (QuotientGroup.quotientMulEquivOfEq hmap)
-  exact isBenderGroup_of_mulEquiv e hB
-
-theorem map_commutator_of_surjective {Y : Type*} [Group Y] {f : X →* Y}
-    (hf : Function.Surjective f) : (commutator X).map f = commutator Y := by
-  rw [map_commutator_eq, MonoidHom.range_eq_top.mpr hf, commutator_def]
+  exact CGT.Timmesfeld75.isBenderGroup_of_mulEquiv e hB
 
 theorem pCore_le_center_of_commute {E : Set X} (hS : Setup X E) {a : X} (ha : a ∈ E)
     (hcon : ∀ q ∈ CFSG.pCore 2 X, Commute q a) : CFSG.pCore 2 X ≤ Subgroup.center X := by
@@ -148,7 +145,7 @@ theorem mem_pCore (hzz : z * z = 1) : z ∈ CFSG.pCore 2 X := by
   have h2 : IsPGroup 2 (Subgroup.zpowers z) := by
     rintro ⟨g, hg⟩
     refine ⟨1, Subtype.ext ?_⟩
-    rcases (mem_zpowers_of_mul_self hzz).mp hg with rfl | rfl
+    rcases (mem_zpowers_sq hzz).mp hg with rfl | rfl
     · simp
     · simp [pow_two, hzz]
   have hle2 : Subgroup.zpowers z ≤ CFSG.pCore 2 X := le_sSup ⟨hn, h2⟩
@@ -182,12 +179,12 @@ theorem noPerfectCentralExt : NoPerfectCentralExt X (CFSG.pCore 2 X) := by
     rw [eq_top_iff]
     intro g _
     have hg : mk z g ∈ (commutator X).map (mk z) := by
-      rw [map_commutator_of_surjective (QuotientGroup.mk'_surjective _), hperf']
+      rw [map_commutator_eq_of_surjective (QuotientGroup.mk'_surjective _), hperf']
       exact Subgroup.mem_top _
     obtain ⟨c, hcX, hcg⟩ := hg
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hcg
     rw [show g = c * (c⁻¹ * g) by group]
-    rcases (mem_zpowers_of_mul_self hzz).mp hcg with h1 | h1
+    rcases (mem_zpowers_sq hzz).mp hcg with h1 | h1
     · rw [h1, mul_one]
       exact hcX
     · rw [h1]
@@ -207,7 +204,7 @@ theorem noPerfectCentralExt : NoPerfectCentralExt X (CFSG.pCore 2 X) := by
     rw [commutator_def]
     exact Subgroup.commutator_mono le_top le_rfl hcN
   rw [show x = c * (c⁻¹ * x) by group]
-  rcases (mem_zpowers_of_mul_self hzz).mp hcx with h1 | h1
+  rcases (mem_zpowers_sq hzz).mp hcx with h1 | h1
   · rw [h1, mul_one]
     exact hQ₀ hcN
   · exfalso
@@ -237,7 +234,7 @@ theorem pCore_eq_zpowers (hcon : ∀ q ∈ CFSG.pCore 2 X, Commute q a) :
   have hzQ := mem_pCore (X := X) hzz
   refine le_antisymm (fun x hx => ?_) (Subgroup.zpowers_le.mpr hzQ)
   have hg : mk z x ∈ (commutator X).map (mk z) := by
-    rw [map_commutator_of_surjective (QuotientGroup.mk'_surjective _), hperf']
+    rw [map_commutator_eq_of_surjective (QuotientGroup.mk'_surjective _), hperf']
     exact Subgroup.mem_top _
   obtain ⟨c, hcX, hcx⟩ := hg
   rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hcx

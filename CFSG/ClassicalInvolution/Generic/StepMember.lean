@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Generic.Induction
 public import CFSG.ClassicalInvolution.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,7 +37,7 @@ theorem IsClassicalMember.not_le_center {L : Subgroup Y} {z : Y} (h : IsClassica
 
 theorem IsClassicalMember.conj {L : Subgroup Y} {z : Y} (h : IsClassicalMember p f L z) (g : Y) :
     IsClassicalMember p f (conjSub g L) (g * z * g⁻¹) where
-  orderOf_eq_two := by rw [orderOf_conj_eq]; exact h.orderOf_eq_two
+  orderOf_eq_two := by rw [Monster.GMS.orderOf_conj_aux]; exact h.orderOf_eq_two
   mem := conj_mem_conjSub h.mem
   perfect := by
     have := h.perfect
@@ -56,14 +57,5 @@ theorem IsClassicalMember.card_ge [Finite Y] {L : Subgroup Y} {z : Y}
   obtain ⟨e⟩ := h.nonempty_equiv
   rw [← Nat.card_congr e.toEquiv]
   exact Nat.card_le_card_of_surjective _ (QuotientGroup.mk'_surjective _)
-
-theorem card_lt_of_ne_top {G : Type*} [Group G] [Finite G] {H : Subgroup G} (h : H ≠ ⊤) :
-    Nat.card H < Nat.card G := by
-  have hmul := Subgroup.card_mul_index H
-  have hidx : H.index ≠ 1 := fun h1 => h (Subgroup.index_eq_one.mp h1)
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  have hidx0 : H.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have : 2 ≤ H.index := by omega
-  nlinarith
 
 end CFSG.ClassicalInvolution.Generic

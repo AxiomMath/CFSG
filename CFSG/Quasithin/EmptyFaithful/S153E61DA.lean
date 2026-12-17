@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -46,14 +47,6 @@ section Pigeon
 
 variable {V : Subgroup Γ} {d : Γ}
 
-theorem pow_three_aux (hd3 : d ^ 3 = 1) : d * d = d⁻¹ ∧ d⁻¹ * d⁻¹ = d := by
-  have h1 : d * d * d = 1 := by simpa [pow_succ, mul_assoc] using hd3
-  have h2 : d * d = d⁻¹ := eq_inv_of_mul_eq_one_left h1
-  refine ⟨h2, ?_⟩
-  calc d⁻¹ * d⁻¹ = (d * d) * (d * d) := by rw [h2]
-    _ = (d * d * d) * d := by group
-    _ = d := by rw [h1, one_mul]
-
 theorem comm3 {a b v : Γ} (hbv : b * v = v * b) (hav : a * v = v * a) :
     a * b * v = v * a * b := by
   calc a * b * v = a * (b * v) := mul_assoc _ _ _
@@ -64,7 +57,7 @@ theorem comm3 {a b v : Γ} (hbv : b * v = v * b) (hav : a * v = v * a) :
 theorem pigeon_eq_one (hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a) (hd3 : d ^ 3 = 1)
     (hdV : ∀ v ∈ V, d * v * d⁻¹ ∈ V) (hdfix : ∀ v ∈ V, d * v * d⁻¹ = v → v = 1) {v : Γ}
     (hv : v ∈ V) : d⁻¹ * v * d ∈ V ∧ v * (d * v * d⁻¹) * (d⁻¹ * v * d) = 1 := by
-  obtain ⟨h2, h2'⟩ := pow_three_aux hd3
+  obtain ⟨h2, h2'⟩ := k18A_rho_sq hd3
   have hv1 : d * v * d⁻¹ ∈ V := hdV v hv
   have e2 : d * (d * v * d⁻¹) * d⁻¹ = d⁻¹ * v * d := by
     calc d * (d * v * d⁻¹) * d⁻¹ = (d * d) * v * (d⁻¹ * d⁻¹) := by group
@@ -134,7 +127,7 @@ theorem star_abstract (hVB : V ≤ B) (hVc : ∀ v ∈ V, ∀ x ∈ B, v * x = x
     ∀ x ∈ B, ∃ γ ∈ I, γ * x * γ⁻¹ ∈ U := by
   have hVab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb => hVc a ha b (hVB hb)
   have hdI' : d⁻¹ ∈ I := I.inv_mem hdI
-  obtain ⟨h2, h2'⟩ := pow_three_aux hd3
+  obtain ⟨h2, h2'⟩ := k18A_rho_sq hd3
   have hbit : ∀ v ∈ V, parityBit U v + parityBit U (d * v * d⁻¹) +
       parityBit U (d⁻¹ * v * d) = 0 := by
     intro v hv

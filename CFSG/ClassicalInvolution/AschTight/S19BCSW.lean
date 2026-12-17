@@ -18,7 +18,7 @@ theorem exists_mem_V_mul_inv_mem_centralizer (hd : Sec19DataT p f K z S W L t V)
     ∃ c ∈ V, x * c⁻¹ ∈ Subgroup.centralizer (((S : Subgroup G) ⊓ K : Subgroup G) : Set G) := by
   have hd0 := hd.toSec19Data
   have hNK : (S : Subgroup G) ≤ Subgroup.normalizer (K : Set G) := by
-    rw [normalizer_eq_centralizer_of_tight hd.tight.toTightBranch]
+    rw [S19R.TightStdDelta.normEq hd.tight.toTightBranch]
     exact hd.hSz
   have hUR : K ⊓ W ≤ (S : Subgroup G) ⊓ K := fun u hu => ⟨hd.hWS hu.2, hu.1⟩
   have hcard := S1911.card_inf_eq hd0

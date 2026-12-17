@@ -3,6 +3,9 @@ module
 public import CFSG.Sporadic.Recognition.McLASThreeLocal
 public import CFSG.Sporadic.Recognition.McLASThreeCentral
 public import CFSG.Sporadic.Recognition.McLASTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,65 +13,6 @@ namespace CFSG.Sporadic.Recognition.McLAS
 
 open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
   CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native
-
-theorem le_of_abelian_card_ge {G : Type*} [Group G] [Finite G] {T A : Subgroup G}
-    (hAT : A ≤ T) (hAab : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
-    (hcardT : Nat.card ↥T = 729) (hcardA : Nat.card ↥A = 81)
-    (hC : ∀ t ∈ T, t ∉ A → Nat.card ↥(A ⊓ centralizer ({t} : Set G)) ≤ 9)
-    (hZ : Nat.card ↥(T ⊓ centralizer (T : Set G)) ≤ 3) {B : Subgroup G} (hBT : B ≤ T)
-    (hBab : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a) (hB : 81 ≤ Nat.card ↥B) : B ≤ A := by
-  by_contra hBA
-  obtain ⟨b, hbB, hbA⟩ := IsConcreteLE.not_le_iff_exists.1 hBA
-  have hDle : A ⊓ B ≤ A ⊓ centralizer ({b} : Set G) := by
-    intro d hd
-    exact mem_inf.2 ⟨(mem_inf.1 hd).1,
-      mem_centralizer_singleton_iff.2 (hBab d (mem_inf.1 hd).2 b hbB)⟩
-  have hD9 : Nat.card ↥(A ⊓ B) ≤ 9 := (card_le_of_le hDle).trans (hC b (hBT hbB) hbA)
-  have hAC : A ≤ T ⊓ centralizer ((A ⊓ B : Subgroup G) : Set G) := fun a ha =>
-    mem_inf.2 ⟨hAT ha, mem_centralizer_iff.2 fun d hd => hAab d (mem_inf.1 hd).1 a ha⟩
-  have hBC : B ≤ T ⊓ centralizer ((A ⊓ B : Subgroup G) : Set G) := fun c hc =>
-    mem_inf.2 ⟨hBT hc, mem_centralizer_iff.2 fun d hd => hBab d (mem_inf.1 hd).2 c hc⟩
-  set C : Subgroup G := T ⊓ centralizer ((A ⊓ B : Subgroup G) : Set G) with hCdef
-  have h2 := Subgroup.relIndex_mul_card (H := B) (K := C)
-  rw [inf_of_le_left hBC] at h2
-  have hCpos : 0 < Nat.card ↥C := Nat.card_pos
-  have hne : B.relIndex C ≠ 0 := by
-    intro h0
-    rw [h0, zero_mul] at h2
-    omega
-  have hle := Subgroup.relIndex_le_of_le_right hAC hne
-  have h1 := Subgroup.relIndex_mul_card (H := B) (K := A)
-  rw [inf_comm] at h1
-  have hkey : Nat.card ↥A * Nat.card ↥B ≤ Nat.card ↥C * Nat.card ↥(A ⊓ B) := by
-    calc Nat.card ↥A * Nat.card ↥B
-        = (B.relIndex A * Nat.card ↥(A ⊓ B)) * Nat.card ↥B := by rw [h1]
-      _ ≤ (B.relIndex C * Nat.card ↥(A ⊓ B)) * Nat.card ↥B := by gcongr
-      _ = (B.relIndex C * Nat.card ↥B) * Nat.card ↥(A ⊓ B) := by ring
-      _ = Nat.card ↥C * Nat.card ↥(A ⊓ B) := by rw [h2]
-  have hC729 : Nat.card ↥C ≤ 729 := hcardT ▸ card_le_of_le (inf_le_left : C ≤ T)
-  have h6561 : 6561 ≤ Nat.card ↥C * Nat.card ↥(A ⊓ B) := by
-    calc 6561 = 81 * 81 := by norm_num
-      _ ≤ Nat.card ↥A * Nat.card ↥B := by rw [hcardA]; exact Nat.mul_le_mul_left 81 hB
-      _ ≤ _ := hkey
-  have hCeq : Nat.card ↥C = 729 := by
-    by_contra hne'
-    have h728 : Nat.card ↥C ≤ 728 := by omega
-    have := Nat.mul_le_mul h728 hD9
-    omega
-  have hDeq : Nat.card ↥(A ⊓ B) = 9 := by
-    by_contra hne'
-    have h8 : Nat.card ↥(A ⊓ B) ≤ 8 := by omega
-    have := Nat.mul_le_mul hC729 h8
-    omega
-  have hCT : C = T :=
-    Subgroup.eq_of_le_of_card_ge (inf_le_left : C ≤ T) (by rw [hCeq, hcardT])
-  have hDZ : A ⊓ B ≤ T ⊓ centralizer (T : Set G) := by
-    intro d hd
-    refine mem_inf.2 ⟨hAT (mem_inf.1 hd).1, mem_centralizer_iff.2 fun t ht => ?_⟩
-    have htC : t ∈ C := hCT ▸ ht
-    exact (mem_centralizer_iff.1 (mem_inf.1 htC).2 d hd).symm
-  have := card_le_of_le hDZ
-  omega
 
 structure ThreeLocal (G : Type*) [Group G] (x : G) (R T A : Subgroup G) : Prop where
   order_x : orderOf x = 3
@@ -125,10 +69,10 @@ theorem threeLocal_of_embedding
   have hmapT : (sylowT.comap ι).map ι = sylowT := Subgroup.map_comap_eq_self hTr
   have hmapA : (subA3.comap ι).map ι = subA3 := Subgroup.map_comap_eq_self hAr
   have hmapN : (normalizer (zpowers x : Set G)).map ι = gx := by
-    rw [map_normalizer_eq_inf_of_injective hι, hrange, MonoidHom.map_zpowers, hxι]
+    rw [map_normalizer_of_injective hι, hrange, MonoidHom.map_zpowers, hxι]
   have hmapC : (centralizer ({x} : Set G)).map ι =
       mclP ⊓ centralizer ({three₁} : Set (Equiv.Perm (Fin 275))) := by
-    rw [map_centralizer_eq_inf_of_injective hι, hrange, Set.image_singleton, hxι]
+    rw [SmallOddCore.map_centralizer_eq_inf hι, hrange, Set.image_singleton, hxι]
   have hcardN : Nat.card ↥(normalizer (zpowers x : Set G)) = 58320 := by
     rw [← Subgroup.card_map_of_injective hι, hmapN]
     exact hcardgx
@@ -154,7 +98,7 @@ theorem threeLocal_of_embedding
   have hcentR : (subR3.comap ι) ⊓ centralizer ((subR3.comap ι : Subgroup G) : Set G) =
       zpowers x := by
     apply Subgroup.map_injective hι
-    rw [Subgroup.map_inf _ _ _ hι, map_centralizer_eq_inf_of_injective hι, hmapR,
+    rw [Subgroup.map_inf _ _ _ hι, SmallOddCore.map_centralizer_eq_inf hι, hmapR,
       MonoidHom.map_zpowers, hxι, ← Subgroup.coe_map, hmapR, ← hRcenter]
     ext y
     simp only [mem_inf, MonoidHom.mem_range]
@@ -171,7 +115,7 @@ theorem threeLocal_of_embedding
     exact hT.card
   have hfac : (Nat.card ↥(normalizer (zpowers x : Set G))).factorization 3 = 6 := by
     rw [hcardN, show (58320 : ℕ) = 3 ^ 6 * 80 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num : Nat.Prime 3), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
@@ -200,7 +144,7 @@ theorem threeLocal_of_embedding
     intro t ht htA
     have hmap : (subA3.comap ι ⊓ centralizer ({t} : Set G)).map ι =
         subA3 ⊓ centralizer ({ι t} : Set (Equiv.Perm (Fin 275))) := by
-      rw [Subgroup.map_inf _ _ _ hι, map_centralizer_eq_inf_of_injective hι, hmapA,
+      rw [Subgroup.map_inf _ _ _ hι, SmallOddCore.map_centralizer_eq_inf hι, hmapA,
         Set.image_singleton]
       ext y
       simp only [mem_inf, MonoidHom.mem_range]
@@ -211,7 +155,7 @@ theorem threeLocal_of_embedding
       3 := by
     have hmap : (sylowT.comap ι ⊓ centralizer ((sylowT.comap ι : Subgroup G) : Set G)).map ι =
         sylowT ⊓ centralizer (sylowT : Set (Equiv.Perm (Fin 275))) := by
-      rw [Subgroup.map_inf _ _ _ hι, map_centralizer_eq_inf_of_injective hι, hmapT,
+      rw [Subgroup.map_inf _ _ _ hι, SmallOddCore.map_centralizer_eq_inf hι, hmapT,
         ← Subgroup.coe_map, hmapT]
       ext y
       simp only [mem_inf, MonoidHom.mem_range]
@@ -283,17 +227,6 @@ theorem threeLocal_of_embedding
       exact ⟨hle, fun h81 => Subgroup.eq_of_le_of_card_ge hBA (by rw [hcardA, h81])⟩
     · exact ⟨by omega, fun h81 => absurd (by omega) hB⟩
 
-theorem ne_inv_of_orderOf_eq_three {G : Type*} [Group G] {y : G} (hy : orderOf y = 3) :
-    y ≠ y⁻¹ := by
-  intro h
-  have h2 : y ^ 2 = 1 := by
-    rw [pow_two]
-    calc y * y = y * y⁻¹ := by rw [← h]
-      _ = 1 := mul_inv_cancel y
-  have := orderOf_dvd_of_pow_eq_one h2
-  rw [hy] at this
-  exact absurd (Nat.le_of_dvd (by norm_num) this) (by norm_num)
-
 theorem ncard_eq_two_mul_ncard_zpowers {G : Type*} [Group G] [Finite G] {S : Set G}
     (hS3 : ∀ y ∈ S, orderOf y = 3) (hSinv : ∀ y ∈ S, y⁻¹ ∈ S) :
     S.ncard = 2 * ((fun y => zpowers y) '' S).ncard := by
@@ -320,7 +253,7 @@ theorem ncard_eq_two_mul_ncard_zpowers {G : Type*} [Group G] [Finite G] {S : Set
       · rintro ⟨hz, hzy⟩
         have hzS : z ∈ S := (hmem z).1 hz
         have hzm : z ∈ zpowers y := hzy ▸ mem_zpowers z
-        exact eq_or_eq_inv_of_mem_zpowers hy3 hzm (hS3 z hzS)
+        exact eq_or_eq_inv_of_mem_zpowers_of_orderOf hy3 hzm (hS3 z hzS)
       · rintro (rfl | rfl)
         · exact ⟨hyS, rfl⟩
         · exact ⟨(hmem _).2 (hSinv _ hy), by simp⟩
@@ -386,7 +319,7 @@ theorem delta_of_embedding
   have hmapT₀ : (T₀.comap ι).map ι = T₀ := Subgroup.map_comap_eq_self hT₀r
   have hcenmap : (T₀.comap ι ⊓ centralizer ((T₀.comap ι : Subgroup G) : Set G)).map ι =
       T₀ ⊓ centralizer (T₀ : Set (Equiv.Perm (Fin 275))) := by
-    rw [Subgroup.map_inf _ _ _ hι, map_centralizer_eq_inf_of_injective hι, hmapT₀,
+    rw [Subgroup.map_inf _ _ _ hι, SmallOddCore.map_centralizer_eq_inf hι, hmapT₀,
       ← Subgroup.coe_map, hmapT₀]
     ext y
     simp only [mem_inf, MonoidHom.mem_range]
@@ -397,7 +330,7 @@ theorem delta_of_embedding
     exact card_mclP
   have hfacG : (Nat.card G).factorization 3 = 6 := by
     rw [hcardG, show (898128000 : ℕ) = 3 ^ 6 * 1232000 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num : Nat.Prime 3), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have hT₀' : Nat.card ↥(T₀.comap ι) = 3 ^ (Nat.card G).factorization 3 := by

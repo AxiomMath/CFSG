@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotOuterFusionBasic
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotClassRepsCenter
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR4Model
 public import CFSG.LocalAnalysis.SeitzReduction.Fusion
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -76,7 +77,7 @@ theorem twoCentralTwistedFusion_field {e : ℕ} (he : 1 ≤ e) (hK : Nat.card K 
     CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
       Nat.prime_two (by omega : 1 ≤ 2 * e) hK
   set σ : K ≃+* K := fr ^ e
-  have hσ : ∀ c, σ c = c ^ 2 ^ e := ringAut_pow_apply_of_frobenius hfr e
+  have hσ : ∀ c, σ c = c ^ 2 ^ e := pow_apply_eq_pow_of_frobenius hfr e
   obtain ⟨hk, -, hFr, hent, -, hfix, -⟩ := even_F4_canonical_field_full_centralizer he K hK σ hσ
   set η := ReeTag.F4.finiteExceptionalAut K ^ (2 * e) with hηdef
   have hη : η = entrywiseAdjointAut ReeTag.F4.tag σ := by rw [hent, hFr]
@@ -247,7 +248,7 @@ theorem twoCentralTwistedFusion_ree {a : ℕ} (ha : 1 ≤ a) (hK : Nat.card K = 
     have hperf : commutator (reeFixed ReeTag.F4 K a) = ⊤ :=
       CFSG.LieType.Simplicity.commutator_reeFixed_F4 a ha hK
     have hFR : F = ReeTag.F4.finiteReeFixedGroup K a := rfl
-    rw [hFR, finiteReeFixedGroup_eq_reeFixed_F4, ← map_subtype_commutator, hperf,
+    rw [hFR, ComponentClassification.RankTwoExcHypII.finiteReeFixedGroup_eq_reeFixed, ← map_subtype_commutator, hperf,
       ← MonoidHom.range_eq_map, range_subtype]
   refine ⟨hFperf, xr, ⟨xs * xr, hy₀F⟩, fun h1 => ?_, ?_, fun β => ?_⟩
   · have h3 : ((xs * xr : adjointGroup ReeTag.F4.tag K) : ModGL ReeTag.F4.tag K) = 1 := by

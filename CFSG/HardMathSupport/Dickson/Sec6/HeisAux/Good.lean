@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.HeisAux.CoreGen
 public import CFSG.HardMathSupport.Dickson.Sec6.HeisAux.NormalForm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -40,7 +42,7 @@ theorem core_gen_conj (hK : Nat.card K = 64) (hσ : orderOf σ = 3) (hω : ω ^ 
     refine ⟨LinearFlag.fieldAut 3 K σ, hf, ?_⟩
     show τ * LinearFlag.fieldAut 3 K σ * τ⁻¹ = LinearFlag.fieldAut 3 K σ
     rw [hτ, inv_inv, mul_assoc, ← hBf, inv_mul_cancel_left]
-  have hel : IsElemAbelian 3 A' := isElemAbelian_map _ hAel
+  have hel : IsElemAbelian 3 A' := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hAel
   have hcard : Nat.card A' = 27 := by
     rw [hA', Subgroup.card_map_of_injective (MulAut.conj τ).injective, hA27]
   have hcj : ∀ g : GL (Fin 3) K, LinearFlag.conjAut 3 K g ∈ A →
@@ -60,7 +62,7 @@ theorem core_gen_conj (hK : Nat.card K = 64) (hσ : orderOf σ = 3) (hω : ω ^ 
 omit [Finite K] in
 theorem exists_good_code (hω : ω ^ 2 + ω + 1 = 0) {ζ : K} (hζ : ζ ^ 2 + ζ + 1 = 0) :
     ∃ z : Fin 4, (z = 2 ∨ z = 3) ∧ ev ω z = ζ := by
-  have h2 : (2 : K) = 0 := two_eq_zero_K
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   have h : (ζ - ω) * (ζ - (ω + 1)) = 0 := by
     linear_combination hζ + hω - (ω * ζ + ζ + 1) * h2
   rcases mul_eq_zero.1 h with h | h
@@ -78,7 +80,7 @@ theorem good_gen (hK : Nat.card K = 64) (hσ : orderOf σ = 3) (hω : ω ^ 2 + �
     (hcube1 : (g1 : Matrix (Fin 3) (Fin 3) K) ^ 3 = μ • (1 : Matrix (Fin 3) (Fin 3) K))
     (hcomm : (g0 : Matrix (Fin 3) (Fin 3) K) * g1 = ζ • ((g1 : Matrix (Fin 3) (Fin 3) K) * g0))
     (hd : LinearFlag.conjAut 3 K g0 ∈ A) (hC : LinearFlag.conjAut 3 K g1 ∈ A) : GenP A := by
-  have h2 : (2 : K) = 0 := two_eq_zero_K
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.seg_two
   obtain ⟨z, hz, hzζ⟩ := exists_good_code hω hζ
   obtain ⟨m, hm, hmμ⟩ := exists_good_code hω hμ
   have hg : GoodPar z m := ⟨hz, hm⟩

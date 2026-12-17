@@ -25,11 +25,6 @@ theorem tup_pow_three {K : Type} [Field K] {ω : Kˣ} (hω3 : ω ^ 3 = 1) (β : 
   simp only [tup, Pi.pow_apply, Pi.one_apply]
   rw [← pow_mul, mul_comm, pow_mul, hω3, one_pow]
 
-theorem rootDiagUnit_pow'
-    {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ) (n : ℕ) :
-    rootDiagUnit τ (a ^ n) = rootDiagUnit τ a ^ n :=
-  map_pow (rootDiagUnitHom τ K) a n
-
 theorem rhoExp_eq_of_twistHom_fixed
     {K : Type} [Field K] {σ : K →+* K} {ω : Kˣ} (hω : orderOf ω = 3)
     (hσω : Units.map σ.toMonoidHom ω = ω) {γ : Exp3}

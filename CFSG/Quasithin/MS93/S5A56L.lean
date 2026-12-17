@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.S5A56W2
 public import CFSG.Quasithin.MS93.S5A54Sp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -93,7 +96,7 @@ theorem exists_caseLb {l : Submodule F (V4 F)} (hl : IsLine l) {J : Subgroup (Sp
     rw [hS]
     have hw2 := commutator_le_sup_w2 hq h₁ h₂
     have hσ := Subgroup.map_mono (f := (MulAut.conj (sig F)).toMonoidHom) hw2
-    rw [Subgroup.map_sup, Subgroup.map_sup, map_conj_map_conj', sig_mul_self, map_conj_one]
+    rw [Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_conj_map_conj, sig_mul_self, map_conj_one']
       at hσ
     refine le_trans ?_ (hσ.trans (le_of_eq ?_))
     · intro x hx
@@ -121,8 +124,8 @@ theorem exists_caseLb {l : Submodule F (V4 F)} (hl : IsLine l) {J : Subgroup (Sp
         have hds := nuE_mem_stab a
         refine ⟨xAlt F * nuE a, ?_, mul_mem (fixer_le_stab _ xAlt_mem_Q₁) hds, xAltNu_opp a, g,
           hg, by rwa [hcomm hds g hg]⟩
-        rcases card_eq_two_or_four_le (F := F) with h2 | h4
-        · rcases eq_zero_or_eq_one_of_card_two h2 a with rfl | rfl
+        rcases spFlag_card_eq_two_or_four_le (K := F) with h2 | h4
+        · rcases eq_zero_or_eq_one_of_card h2 a with rfl | rfl
           · exfalso
             refine hmv ?_
             have h0 : nuE (0 : F) = 1 := by

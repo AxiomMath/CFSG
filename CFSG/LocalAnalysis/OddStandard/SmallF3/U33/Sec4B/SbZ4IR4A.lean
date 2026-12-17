@@ -89,3 +89,15 @@ theorem z4i_sup_sub (hz : Ctx4Z t L S x₁ x₂ lam rho tau) {Ng : Subgroup G}
 end Ctx4Z
 
 end CFSG.OddStandard.SmallF3.HarrisU33
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Z
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G} {S : Subgroup G} {x₁ : G} {x₂ : G} {lam : G} {rho : G} {tau : G}
+
+public lemma z4iSub_inf (hz : Ctx4Z t L S x₁ x₂ lam rho tau) (A B : Subgroup G) :
+    hz.z4iSub (A ⊓ B) = hz.z4iSub A ⊓ hz.z4iSub B := by
+  ext x; exact Iff.rfl
+
+end CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Z

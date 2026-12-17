@@ -43,7 +43,7 @@ theorem ggExcReflTBWeylDatumQFourOn_of_bFrame {S : ℕ → LargeEvenLabel → Pr
     rw [CartanMatrix.C_det (by omega : 0 < k)]
     have h2 : ((2 : ℤ) : ZMod p) ≠ 0 := by
       have : Fact p.Prime := ⟨hp⟩
-      exact_mod_cast zmod_two_ne_zero hp2
+      exact_mod_cast two_ne_zero_of_ne_two hp2
     exact h2
   have hS : LargeEvenSStar p B x L := hcfg.1.2.2.2.2.2.2.1
   have hmul := card_range_ggGamma_mul_of hp hBs hxBs hS.2.2.1 hLx hS.2.2.2.2 hNL

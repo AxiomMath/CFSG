@@ -84,8 +84,8 @@ theorem mem_dsub_iff {g : G} : g ∈ dsub w t ↔ ∃ i : ℤ, g = w ^ i ∨ g =
       · rw [zpowers_le]; exact ⟨0, Or.inr (by simp)⟩
     exact hle hg
   · rintro ⟨i, rfl | rfl⟩
-    · exact mem_sup_left (zpow_mem_zpowers w i)
-    · exact mul_mem (mem_sup_left (zpow_mem_zpowers w i)) (mem_sup_right (mem_zpowers t))
+    · exact Subgroup.mem_sup_left (zpow_mem_zpowers w i)
+    · exact mul_mem (Subgroup.mem_sup_left (zpow_mem_zpowers w i)) (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem w_pow_order : w ^ (2 ^ (e + 1)) = 1 := by
   rw [← hd.order_w]; exact pow_orderOf_eq_one w
@@ -141,8 +141,8 @@ theorem nonempty_mulEquiv_dihedral [Finite G] :
     Nonempty (dsub w t ≃* DihedralGroup (2 ^ (e + 1))) := by
   classical
   let D : Subgroup G := dsub w t
-  have hw : w ∈ D := mem_sup_left (mem_zpowers w)
-  have ht : t ∈ D := mem_sup_right (mem_zpowers t)
+  have hw : w ∈ D := Subgroup.mem_sup_left (mem_zpowers w)
+  have ht : t ∈ D := Subgroup.mem_sup_right (mem_zpowers t)
   let ρ : D := ⟨w, hw⟩
   let σ : D := ⟨t, ht⟩
   have hgen : (⊤ : Subgroup D) = zpowers ρ ⊔ zpowers σ := by

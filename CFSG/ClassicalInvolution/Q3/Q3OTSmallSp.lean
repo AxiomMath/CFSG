@@ -18,10 +18,6 @@ open CFSG.Assembly.LowTwoRank CFSG.ClassicalInvolution.Generic CFSG.ClassicalInv
 
 section Sp
 
-theorem card_gf3 : Nat.card (GaloisField 3 1) = 3 := by
-  rw [GaloisField.card 3 1 one_ne_zero]
-  norm_num
-
 theorem psp4_autSq3 {R R' : Subgroup (StatedSp 2 (GaloisField 3 1))}
     (hR : ∃ i, IsLongRootSp2 R i) (hR' : ∃ i, IsLongRootSp2 R' i) (hne : R ≠ R')
     {x x' : StatedSp 2 (GaloisField 3 1)} (hxR : x ∈ R) (hx2 : x * x = 1) (hx1 : x ≠ 1)
@@ -32,7 +28,7 @@ theorem psp4_autSq3 {R R' : Subgroup (StatedSp 2 (GaloisField 3 1))}
     (hβ' : ∀ r ∈ R', β (proj 2 (GaloisField 3 1) r) = proj 2 (GaloisField 3 1) r) :
     β * β = 1 := by
   have h2 : (2 : GaloisField 3 1) ≠ 0 := ModelFacts.two_ne_zero_galoisField 1 (by norm_num)
-  rcases Q3T8.Asc77.C25W.Sp.psp4_cent h2 card_gf3 hR hR' hne hxR hx2 hx1 hx'R' hx'2 hx'1 hc β
+  rcases Q3T8.Asc77.C25W.Sp.psp4_cent h2 Q3Z.natCard_galoisField_three hR hR' hne hxR hx2 hx1 hx'R' hx'2 hx'1 hc β
       hβ hβ' with h | h
   · rw [h, mul_one]
   · rw [h, ← map_mul, ← map_mul, hx2, map_one, map_one]
@@ -45,7 +41,7 @@ theorem twinSqAlpha3_psp (hadm : StatedLieAdmissible .PSp 2 3 1) : TwinSqAlpha 3
   refine twinSqAlphaOn_of_autSq (t := .PSp) (modelUniv .PSp 2 3 1 Fact.out)
     (proj 2 (GaloisField 3 1)) proj_surjective ?_ ?_ ?_
   · exact ker_proj.trans (CFSG.LieType.Universal.Symplectic.center_eq 2 _).symm
-  · exact fund_noncentral_modelUniv trivial hadm (by simp)
+  · exact S28.fund_noncentral_center trivial hadm (by simp)
   · intro R R' x x' hR hR' hne _ hxR hx2 hx1 hx'R' hx'2 hx'1 hc β hβ hβ' _
     exact psp4_autSq3
       ((exists_isLongRootSp2_iff h2 R).mpr ((mem_fundamentalSubgroups_PSp_iff hadm R).mp hR))

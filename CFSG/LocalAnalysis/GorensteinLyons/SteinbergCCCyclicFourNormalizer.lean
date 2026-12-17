@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCExponentObstruction
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCSymplecticCore
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergCCElementaryCoset
 public import CFSG.GroupTheory.FrattiniQuotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,28 +19,6 @@ open Subgroup
 open scoped IsMulCommutative commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem commutator_zpowers_eq_of_not_commute {L : Subgroup G} {z : G}
-    (hLz : ⁅L, L⁆ = zpowers z) (hz : orderOf z = 2) {b : G} (hb : b ∈ L)
-    (hbnc : ∃ y ∈ L, b * y ≠ y * b) : ⁅zpowers b, L⁆ = zpowers z := by
-  apply le_antisymm
-  · rw [← hLz]
-    exact commutator_mono (zpowers_le.mpr hb) le_rfl
-  · obtain ⟨y, hy, hby⟩ := hbnc
-    have hne : ⁅zpowers b, L⁆ ≠ ⊥ := by
-      intro h
-      apply hby
-      have hle := commutator_eq_bot_iff_le_centralizer.mp h
-      exact (mem_centralizer_iff.mp (hle (mem_zpowers b)) y hy).symm
-    obtain ⟨⟨c, hc⟩, hc1⟩ := ne_bot_iff_exists_ne_one.mp hne
-    have hc1' : c ≠ 1 := fun h => hc1 (Subtype.ext h)
-    have hcz : c ∈ zpowers z := by
-      rw [← hLz]
-      exact commutator_mono (zpowers_le.mpr hb) le_rfl hc
-    rcases eq_one_or_eq_of_mem_zpowers hz hcz with h | h
-    · exact absurd h hc1'
-    · rw [zpowers_le, ← h]
-      exact hc
 
 theorem eq_or_eq_of_mem_zpowers_of_orderOf_eq_four {t x : G} (ht : orderOf t = 4)
     (hx : x ∈ zpowers t) (hxo : orderOf x = 4) : x = t ∨ x = t ^ 3 := by
@@ -57,12 +38,6 @@ theorem eq_or_eq_of_mem_zpowers_of_orderOf_eq_four {t x : G} (ht : orderOf t = 4
     norm_num at hxo
   · right
     rw [h, show ((3 : ℤ)) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast]
-
-theorem natCard_eq_two_pow_finrank (W : Type*) [AddCommGroup W] [Module (ZMod 2) W] [Finite W] :
-    Nat.card W = 2 ^ Module.finrank (ZMod 2) W := by
-  classical
-  have : Fintype W := Fintype.ofFinite W
-  rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod 2), ZMod.card]
 
 theorem cyclic_four_normalizer_forces_small_quadratic_action [Finite G] {Q : Subgroup G}
     (hQ2 : IsPGroup 2 Q) {z : G} (hΦ : (frattini Q).map Q.subtype = zpowers z)
@@ -107,7 +82,7 @@ theorem cyclic_four_normalizer_forces_small_quadratic_action [Finite G] {Q : Sub
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hz1 : z ≠ 1 := ne_one_of_orderOf_eq_two hz
-  have hzsq : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two hz
+  have hzsq : z * z = 1 := sq_of_order_two hz
   have hzQ : z ∈ Q := commutator_le_self Q (hQ' ▸ mem_zpowers z)
   have hzc : ∀ g ∈ normalizer (Q : Set G), g * z = z * g := fun g hg => by
     have h := conj_eq_of_mem_normalizer_of_commutator_eq hQ' hz hg
@@ -121,13 +96,13 @@ theorem cyclic_four_normalizer_forces_small_quadratic_action [Finite G] {Q : Sub
       exact hpow _
     have h2 : ((x ^ 2 : Q) : G) ∈ zpowers z := hΦ ▸ mem_map_of_mem Q.subtype h1
     rw [Subgroup.coe_pow] at h2
-    exact eq_one_or_eq_of_mem_zpowers hz h2
+    exact ProperTwoGeneratedCore.involution_zpowers_elements hz h2
   have hcm : ∀ x y : Q, ((⁅x, y⁆ : Q) : G) = 1 ∨ ((⁅x, y⁆ : Q) : G) = z := by
     intro x y
     have h1 : ((⁅x, y⁆ : Q) : G) = ⁅(x : G), (y : G)⁆ := map_commutatorElement Q.subtype _ _
     have h2 : ⁅(x : G), (y : G)⁆ ∈ zpowers z := hQ' ▸ commutator_mem_commutator x.2 y.2
     rw [h1]
-    exact eq_one_or_eq_of_mem_zpowers hz h2
+    exact ProperTwoGeneratedCore.involution_zpowers_elements hz h2
   set z' : Q := ⟨z, hzQ⟩ with hz'def
   have hz'Z : z' ∈ center Q := by
     rw [mem_center_iff]
@@ -202,7 +177,7 @@ theorem cyclic_four_normalizer_forces_small_quadratic_action [Finite G] {Q : Sub
     norm_num
   obtain ⟨q₁, hq₁, hq₁ne⟩ := haZ
   have haL : ⁅zpowers (t ^ 2), Q⁆ = zpowers z :=
-    commutator_zpowers_eq_of_not_commute hQ' hz haQ ⟨q₁, hq₁, hq₁ne⟩
+    SteinbergBK.commutator_zpowers_eq_of_noncentral hQ' hz haQ ⟨q₁, hq₁, hq₁ne⟩
   obtain ⟨⟨q₀, hq₀Q, hX₁ne, htwo, hcommX, hinf, hLN, hiso⟩, hdclaim, -, -⟩ :=
     cyclic_involution_normalizer_exponent_obstruction hQ2 ⟨t ^ 2, haQ, q₁, hq₁, hq₁ne⟩ hQ' hz
       (by norm_num : 1 ≤ 2) hexp hXL hX1 hX2 haX hao haL hNX
@@ -216,9 +191,9 @@ theorem cyclic_four_normalizer_forces_small_quadratic_action [Finite G] {Q : Sub
         inv_mul_mul_mem_conjugate (mem_zpowers t)
       rcases htwo q hq with h | h
       · rw [h] at h1
-        exact mem_sup_left h1
+        exact Subgroup.mem_sup_left h1
       · rw [h] at h1
-        exact mem_sup_right h1
+        exact Subgroup.mem_sup_right h1
     · apply sup_le
       · rw [zpowers_le]
         exact subset_closure ⟨1, one_mem _, by group⟩
@@ -512,9 +487,9 @@ theorem cyclic_four_normalizer_forces_small_quadratic_action [Finite G] {Q : Sub
     rw [card_eq_card_quotient_mul_card_subgroup (center Q), mul_comm]
   have hVcard : Nat.card (Q ⧸ center Q) =
       2 ^ Module.finrank (ZMod 2) (Additive (Q ⧸ center Q)) :=
-    natCard_eq_two_pow_finrank (Additive (Q ⧸ center Q))
+    Quasithin.H.SL3Rep.natCard_eq_two_pow (Additive (Q ⧸ center Q))
   have hKcard : Nat.card (LinearMap.ker (T - 1)) =
-      2 ^ Module.finrank (ZMod 2) (LinearMap.ker (T - 1)) := natCard_eq_two_pow_finrank _
+      2 ^ Module.finrank (ZMod 2) (LinearMap.ker (T - 1)) := Quasithin.H.SL3Rep.natCard_eq_two_pow _
   have hrn := LinearMap.finrank_range_add_finrank_ker (T - 1)
   set m := Module.finrank (ZMod 2) (LinearMap.range (T - 1)) with hm
   have hidx : CQt.index = 2 ^ m := by
@@ -555,7 +530,7 @@ theorem cyclic_four_normalizer_forces_small_quadratic_action [Finite G] {Q : Sub
         · exact Or.inl h7
         · exact Or.inr (Or.inl h7)
       · rw [h] at h1
-        have h8 : q₀ * (q⁻¹ * t * q) * q₀⁻¹ ∈ zpowers t := mem_conjugate_iff_conj_mem.mp h1
+        have h8 : q₀ * (q⁻¹ * t * q) * q₀⁻¹ ∈ zpowers t := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp h1
         have h9 : orderOf (q₀ * (q⁻¹ * t * q) * q₀⁻¹) = 4 := by
           rw [← h6]
           have h := MulEquiv.orderOf_eq (MulAut.conj q₀) (q⁻¹ * t * q)

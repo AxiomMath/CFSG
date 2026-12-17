@@ -68,16 +68,6 @@ private theorem g5_smul_eq_neg_perm_of_single {τ : Tag} {π : Equiv.Perm (Fin �
       smul_neg]
   rw [smul_def, hlin, LinearMap.neg_apply, g5_permLin_apply]
 
-private theorem g5_list_map_rootReflection_prod_smul
-    {τ : Tag} (l : List (Fin τ.rank → ℤ))
-    (hl : ∀ β ∈ l, IsRoot τ β) (v : Fin τ.rank → ℤ) :
-    (l.map rootReflection).prod • v = l.foldr (fun β u => u - corootPair β u • β) v := by
-  induction l with
-  | nil => simp
-  | cons β l ih =>
-    rw [List.map_cons, List.prod_cons, mul_smul, ih fun γ hγ => hl γ (List.mem_cons_of_mem _ hγ),
-      rootReflection_smul (hl β List.mem_cons_self), List.foldr_cons]
-
 private theorem g5_e6_foldr_single : ∀ j : Fin (langTag .E6).rank,
     (List.ofFn g5_betaE6).foldr (fun β u => u - corootPair β u • β)
       (Pi.single j 1 : Fin (langTag .E6).rank → ℤ) =
@@ -94,7 +84,7 @@ private theorem g5_e6_reflections
       (List.ofFn g5_betaE6).map rootReflection := by
     rw [List.map_ofFn]
     rfl
-  have hstep := g5_list_map_rootReflection_prod_smul (τ := langTag .E6)
+  have hstep := LocalAnalysis.GLTheoremA.KD264Lie.X1F4Conj.prod_map_rootReflection_smul (τ := langTag .E6)
     (l := List.ofFn g5_betaE6)
     (fun β hβ => by
       obtain ⟨i, hi⟩ := (List.mem_ofFn' g5_betaE6 β).1 hβ
@@ -136,24 +126,11 @@ private theorem g5_permCongr_e6
   rw [he]
   rfl
 
-private theorem g5_ggLangReidx_roundtrip {R N : ℕ} (h : R = N) (v : Fin N → ℤ) :
-    ggLangReidx h (ggLangReidx h.symm v) = v := by
-  subst h
-  funext j
-  simp [ggLangReidx]
-
 private theorem g5_ggLangReidx_symm_roundtrip {R N : ℕ} (h : R = N) (v : Fin R → ℤ) :
     ggLangReidx h.symm (ggLangReidx h v) = v := by
   subst h
   funext j
   simp [ggLangReidx]
-
-private theorem g5_permLattice_permCongr_one {τ : Tag} {R : ℕ} (h : R = τ.rank)
-    (v : Fin τ.rank → ℤ) :
-    permLattice ((finCongr h).permCongr (1 : Equiv.Perm (Fin R))) v = v := by
-  change permLattice (Equiv.permCongr (finCongr h) (Equiv.refl _)) v = v
-  rw [Equiv.permCongr_refl]
-  rfl
 
 private theorem g5_GGCommPi_E6_of_twist
     {p f : ℕ} (ht : GGExcFive .E6)
@@ -173,8 +150,8 @@ private theorem g5_GGCommPi_twistedE6
     GGCommPi .twistedE6 p f ht u := by
   intro v
   rw [piB_twistedE6_of_dvd f hdvd,
-    g5_permLattice_permCongr_one (rank_eq_langTag f ht) v,
-    g5_permLattice_permCongr_one (rank_eq_langTag f ht) (u • v)]
+    permLattice_permCongr_one_aux (rank_eq_langTag f ht) v,
+    permLattice_permCongr_one_aux (rank_eq_langTag f ht) (u • v)]
 
 theorem ggG5_frame_neg_E6
     {p f : ℕ} (ht : GGExcFive .E6) (hf : 1 ≤ f) (hε : eps p f = -1) :
@@ -190,7 +167,7 @@ theorem ggG5_frame_neg_E6
   let β : Fin 4 → (Fin (ggU (absTag .E6) 6 f).D.rank → ℤ) :=
     fun i => ggLangReidx hR.symm (g5_betaE6 i)
   have hβreidx : ∀ i, ggLangReidx hR (β i) = g5_betaE6 i := fun i =>
-    g5_ggLangReidx_roundtrip hR (g5_betaE6 i)
+    dictOrb_reidx_symm hR (g5_betaE6 i)
   have hroot : ∀ i, β i ∈ (ggU (absTag .E6) 6 f).D.roots := by
     intro i
     rw [mem_roots_iff_isRoot f ht, hβreidx i]
@@ -267,7 +244,7 @@ theorem ggG5_frame_neg_twistedE6
   let β : Fin 4 → (Fin (ggU (absTag .twistedE6) 6 f).D.rank → ℤ) :=
     fun i => ggLangReidx hR.symm (g5_betaE6 i)
   have hβreidx : ∀ i, ggLangReidx hR (β i) = g5_betaE6 i := fun i =>
-    g5_ggLangReidx_roundtrip hR (g5_betaE6 i)
+    dictOrb_reidx_symm hR (g5_betaE6 i)
   have hroot : ∀ i, β i ∈ (ggU (absTag .twistedE6) 6 f).D.roots := by
     intro i
     rw [mem_roots_iff_isRoot f ht, hβreidx i]
@@ -299,7 +276,7 @@ theorem ggG5_frame_neg_twistedE6
     rw [show ggGraphLat .twistedE6 u =
         permLattice (τ := langTag .twistedE6) (TwistTag.perm .E6) u from rfl]
     rw [g5_e6_reflections_tw (permLattice (τ := langTag .twistedE6) (TwistTag.perm .E6) u), hε]
-    rw [piB_twistedE6_of_dvd f hdvd, g5_permLattice_permCongr_one hR u]
+    rw [piB_twistedE6_of_dvd f hdvd, permLattice_permCongr_one_aux hR u]
     rw [g5_permLattice_self_tw]
     simp
   have hrf : ∀ α ∈ (ggU (absTag .twistedE6) 6 f).D.roots, latPerm (piB .twistedE6 p f) α = α →

@@ -30,7 +30,7 @@ open scoped Matrix commutatorElement
 
 theorem card_Q11_sylow :
     Nat.card Q11 = 11 ^ (Nat.card J).factorization 11 := by
-  rw [card_Q11, card_J_eq]
+  rw [card_Q11, QT2.card_J_factored]
   have h2 : Nat.Prime 2 := Nat.prime_two
   have h3 : Nat.Prime 3 := Nat.prime_three
   have h5 : Nat.Prime 5 := by norm_num
@@ -42,7 +42,7 @@ theorem card_Q11_sylow :
   have h37 : Nat.Prime 37 := by norm_num
   have h43 : Nat.Prime 43 := by norm_num
   repeat rw [Nat.factorization_mul (by positivity) (by positivity)]
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_pow h2, Nat.Prime.factorization_pow h3,
+  simp only [add_apply, Nat.Prime.factorization_pow h2, Nat.Prime.factorization_pow h3,
     Nat.Prime.factorization h5, Nat.Prime.factorization h7, Nat.Prime.factorization_pow h11,
     Nat.Prime.factorization h23, Nat.Prime.factorization h29, Nat.Prime.factorization h31,
     Nat.Prime.factorization h37, Nat.Prime.factorization h43, Finsupp.single_apply]

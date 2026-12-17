@@ -20,6 +20,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yDefs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -96,7 +97,7 @@ theorem not_dvd_card_torus {Y : Type} [Group Y] [Finite K] {π : K →* Y} {M : 
     rw [← Subgroup.iSup_eq_closure]
     exact t.2
   have hpow : (t : K) ^ M = 1 := by
-    refine pow_eq_one_of_mem_closure ?_ ?_ hmem
+    refine pow_eq_one_of_mem_closure_of_pairwise_commute ?_ ?_ hmem
     · intro a ha b hb _
       obtain ⟨i, hi⟩ := Set.mem_iUnion.mp ha
       obtain ⟨j, hj⟩ := Set.mem_iUnion.mp hb

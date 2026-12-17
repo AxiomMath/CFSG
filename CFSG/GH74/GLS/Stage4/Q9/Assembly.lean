@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage4.Q9.CharGlue
 public import CFSG.GH74.GLS.Stage4.Q9.FrobCount
 public import CFSG.GH74.GLS.Stage4.Q9.Numerics
 public import CFSG.GH74.GLS.Stage4.Q9.SylowEnd
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -61,41 +64,10 @@ theorem coprime_thirty {F G' : ℕ} (hG : G' = 518400 * F) (hG0 : G' ≠ 0)
   rw [this]
   exact Nat.Coprime.mul_right (Nat.Coprime.mul_right h2 h3) h5
 
-theorem card_centralizer_eq_of_isConj' {G : Type*} [Group G] {a b : G} (h : IsConj a b) :
-    Nat.card (centralizer ({a} : Set G)) = Nat.card (centralizer ({b} : Set G)) := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  subst hc
-  refine Nat.card_congr ?_
-  refine
-    { toFun := fun x => ⟨c * x * c⁻¹, ?_⟩
-      invFun := fun y => ⟨c⁻¹ * y * c, ?_⟩
-      left_inv := fun x => ?_
-      right_inv := fun y => ?_ }
-  · have hx := x.2
-    rw [mem_centralizer_iff] at hx ⊢
-    intro k hk
-    rw [Set.mem_singleton_iff] at hk
-    rw [hk]
-    have := hx a rfl
-    calc c * a * c⁻¹ * (c * (x : G) * c⁻¹) = c * (a * x) * c⁻¹ := by group
-      _ = c * (x * a) * c⁻¹ := by rw [this]
-      _ = c * x * c⁻¹ * (c * a * c⁻¹) := by group
-  · have hy := y.2
-    rw [mem_centralizer_iff] at hy ⊢
-    intro k hk
-    rw [Set.mem_singleton_iff] at hk
-    rw [hk]
-    have := hy (c * a * c⁻¹) rfl
-    calc a * (c⁻¹ * (y : G) * c) = c⁻¹ * (c * a * c⁻¹ * y) * c := by group
-      _ = c⁻¹ * (y * (c * a * c⁻¹)) * c := by rw [this]
-      _ = c⁻¹ * y * c * a := by group
-  · apply Subtype.ext; show c⁻¹ * (c * (x : G) * c⁻¹) * c = x; group
-  · apply Subtype.ext; show c * (c⁻¹ * (y : G) * c) * c⁻¹ = y; group
-
 theorem fac518400_2 : (518400 : ℕ).factorization 2 = 8 := by
   have : (518400 : ℕ) = 2 ^ 8 * (3 ^ 4 * 5 ^ 2) := by norm_num
   rw [this, Nat.factorization_mul (by norm_num) (by norm_num),
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply, Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply, add_apply,
     Nat.factorization_pow, Nat.factorization_pow, Nat.factorization_pow,
     Nat.prime_two.factorization, Nat.prime_three.factorization, Nat.prime_five.factorization]
   simp
@@ -103,14 +75,10 @@ theorem fac518400_2 : (518400 : ℕ).factorization 2 = 8 := by
 theorem fac518400_3 : (518400 : ℕ).factorization 3 = 4 := by
   have : (518400 : ℕ) = 2 ^ 8 * (3 ^ 4 * 5 ^ 2) := by norm_num
   rw [this, Nat.factorization_mul (by norm_num) (by norm_num),
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply, Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply, add_apply,
     Nat.factorization_pow, Nat.factorization_pow, Nat.factorization_pow,
     Nat.prime_two.factorization, Nat.prime_three.factorization, Nat.prime_five.factorization]
   simp
-
-theorem orderOf_conj_eq' {G : Type*} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq g
-    (show SemiconjBy g x (g * x * g⁻¹) by simp [SemiconjBy, mul_assoc])).symm
 
 @[expose] def ThetaData (G : Type) [Group G] (z : G) (K₁ K₂ : Subgroup G)
     [Fintype ↥(centralizer ({z} : Set G))] : Prop :=
@@ -209,20 +177,20 @@ theorem q9_false_of_facts {G : Type} [Group G] [Finite G] {z : G} (K₁ K₂ : S
     intro w hw hd
     exact h1039 (hC ▸ hd.trans (Subgroup.card_dvd_of_le hw))
   rcases hy with h2 | h3 | h5
-  · rw [← card_centralizer_eq_of_isConj' (a := z) (b := y) (hone y h2), hC]
+  · rw [← natCard_centralizer_eq_of_isConj (x := z) (y := y) (hone y h2), hC]
     exact h1039
   · have hy1 : y ≠ 1 := by
       rintro rfl
       simp at h3
     obtain ⟨a', ha'⟩ := cover_three hcard3 K₁ K₂ y hy1 ⟨1, by rw [h3]; simp⟩
     have hmem := ha'.1
-    have hord' : orderOf (a' * y * a'⁻¹) = 3 := by rw [orderOf_conj_eq', h3]
+    have hord' : orderOf (a' * y * a'⁻¹) = 3 := by rw [Monster.GMS.orderOf_conj_aux, h3]
     have hC' := hSC _ hmem
-    rw [card_centralizer_eq_of_isConj' (a := y) (b := a' * y * a'⁻¹) (isConj_iff.mpr ⟨a', rfl⟩)]
+    rw [natCard_centralizer_eq_of_isConj (x := y) (y := a' * y * a'⁻¹) (isConj_iff.mpr ⟨a', rfl⟩)]
     exact hdvdC _ (hK3 _ hC' hord').1
   · obtain ⟨h', hh'⟩ := h5conj y h5
-    have hord' : orderOf (h' * y * h'⁻¹) = 5 := by rw [orderOf_conj_eq', h5]
-    rw [card_centralizer_eq_of_isConj' (a := y) (b := h' * y * h'⁻¹) (isConj_iff.mpr ⟨h', rfl⟩)]
+    have hord' : orderOf (h' * y * h'⁻¹) = 5 := by rw [Monster.GMS.orderOf_conj_aux, h5]
+    rw [natCard_centralizer_eq_of_isConj (x := y) (y := h' * y * h'⁻¹) (isConj_iff.mpr ⟨h', rfl⟩)]
     exact hdvdC _ (hK5 _ hh' hord').1
 
 end CFSG.GH74.GLS.Stage4.Q9

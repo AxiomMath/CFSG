@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQS134108F
 public import CFSG.Quasithin.H13.NQS134108D
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,7 +61,7 @@ theorem eight (hC137 : U3.C137StatementFiveZ)
       intro h
       apply D.zL
       have hzc : z ∈ U3.cZ T (U3.l2Of S ⊔ T) :=
-        mem_inf.2 ⟨D.zV1.2, U3.mem_centralizer_of_le_centralizer (h.trans (hH₂H.trans D.Hz))⟩
+        mem_inf.2 ⟨D.zV1.2, mem_centralizer_of_le_centralizer (h.trans (hH₂H.trans D.Hz))⟩
       rw [U3.s134_cZ_L2T S hZcard] at hzc
       exact (mem_inf.1 hzc).2
     exact Or.inr ⟨hii, eight_ii S h1345 hstar hL2TM h2T hL2H₂ hInH0 hH0M hii hmax⟩

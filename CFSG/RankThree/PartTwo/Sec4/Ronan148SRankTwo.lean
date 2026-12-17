@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SSplit
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SRows
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -9,31 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Ronan148S
 
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.Sec4 CFSG.RankThree.PartTwo.Sec4.RonanK429
-
-theorem card_le_of_pRank_le {G : Type} [Group G] [Finite G] {n : ℕ}
-    (h : CFSG.Open.pRank 3 (⊤ : Subgroup G) ≤ n) {E : Subgroup G}
-    (hE : CFSG.Assembly.IsElemAbelian 3 E) : Nat.card E ≤ 3 ^ n := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hp : IsPGroup 3 E := by
-    refine IsPGroup.iff_orderOf.mpr fun x => ?_
-    have hx : (x : G) ^ 3 = 1 := hE.2 x x.2
-    have hd : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hx))
-    rcases (Nat.dvd_prime Nat.prime_three).mp hd with h1 | h3
-    · exact ⟨0, by rw [h1, pow_zero]⟩
-    · exact ⟨1, by rw [h3, pow_one]⟩
-  obtain ⟨k, hk⟩ := hp.exists_card_eq
-  have hbdd : BddAbove {k | ∃ E : Subgroup G, E ≤ ⊤ ∧ CFSG.Open.IsElemAbelian 3 E ∧
-      Nat.card E = 3 ^ k} := by
-    refine ⟨Nat.card G, fun j hj => ?_⟩
-    obtain ⟨F, -, -, hF⟩ := hj
-    have h1 : 3 ^ j ≤ Nat.card G := hF ▸ Subgroup.card_le_card_group F
-    have h2 : j < 3 ^ j := Nat.lt_pow_self (by norm_num)
-    omega
-  have hmem : k ∈ {k | ∃ E : Subgroup G, E ≤ ⊤ ∧ CFSG.Open.IsElemAbelian 3 E ∧
-      Nat.card E = 3 ^ k} := ⟨E, le_top, hE, hk⟩
-  have hkn : k ≤ n := (le_csSup hbdd hmem).trans h
-  rw [hk]
-  exact Nat.pow_le_pow_right (by norm_num) hkn
 
 section Transport
 
@@ -63,12 +42,6 @@ theorem isElemAbelian_map {E : Subgroup X} (f : X →* Y)
     exact congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨z, hz⟩)
   · obtain ⟨x, hx, rfl⟩ := hy
     rw [← map_pow, hE.2 x hx, map_one]
-
-theorem isElemAbelian_mono {E F : Subgroup X} (hEF : E ≤ F)
-    (hF : CFSG.Assembly.IsElemAbelian 3 F) : CFSG.Assembly.IsElemAbelian 3 E := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => hF.2 x (hEF hx)⟩
-  show (a : X) * b = b * a
-  exact congrArg Subtype.val (hF.1.is_comm.comm ⟨a, hEF a.2⟩ ⟨b, hEF b.2⟩)
 
 theorem isElemAbelian_comap {E : Subgroup Y} (f : X →* Y) (hf : Function.Injective f)
     (hE : CFSG.Assembly.IsElemAbelian 3 E) : CFSG.Assembly.IsElemAbelian 3 (E.comap f) := by
@@ -155,28 +128,6 @@ theorem mem_normalizer_of_split {L A : Subgroup G}
     obtain ⟨y, hy, hyx⟩ := hx'
     rwa [hinj hyx] at hy
 
-omit [Finite G] in
-theorem zpowers_subgroupOf {L : Subgroup G} {c : G} (hcL : c ∈ L) :
-    (Subgroup.zpowers c).subgroupOf L = Subgroup.zpowers (⟨c, hcL⟩ : L) := by
-  have hmap : (Subgroup.zpowers (⟨c, hcL⟩ : L)).map L.subtype = Subgroup.zpowers c :=
-    MonoidHom.map_zpowers _ _
-  rw [← hmap]
-  exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
-
-omit [Finite G] in
-theorem mem_normalizer_of_subgroupOf {L H : Subgroup G} (hHL : H ≤ L) {n : L}
-    (hn : n ∈ Subgroup.normalizer ((H.subgroupOf L : Subgroup L) : Set L)) :
-    (n : G) ∈ Subgroup.normalizer (H : Set G) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hHL] at hn
-  exact hn
-
-omit [Finite G] in
-theorem mem_normalizer_subgroupOf {L H : Subgroup G} (hHL : H ≤ L) {n : L}
-    (hn : (n : G) ∈ Subgroup.normalizer (H : Set G)) :
-    n ∈ Subgroup.normalizer ((H.subgroupOf L : Subgroup L) : Set L) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hHL]
-  exact hn
-
 theorem false_of_e9Move {L A : Subgroup G} (hZ : Subgroup.center L = ⊥) (hcube : CubeInner L)
     (hAN : A ≤ Subgroup.normalizer (L : Set G)) (hA : Late.IsE27 A)
     (h3 : CFSG.Open.pRank 3 (⊤ : Subgroup G) = 3)
@@ -188,7 +139,7 @@ theorem false_of_e9Move {L A : Subgroup G} (hZ : Subgroup.center L = ⊥) (hcube
   obtain ⟨hAL9, -, hsplit⟩ := inner_split_of hZ hcube hAN hA h3 h9 hE9
   set E : Subgroup L := (A ⊓ L).subgroupOf L with hE
   have hEab : CFSG.Assembly.IsElemAbelian 3 E :=
-    isElemAbelian_comap L.subtype L.subtype_injective (isElemAbelian_mono inf_le_left hA.1)
+    isElemAbelian_comap L.subtype L.subtype_injective (Sec19.SimsC198.isElemAbelian_of_le inf_le_left hA.1)
   have hEcard : Nat.card E = 9 := by
     rw [hE, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_right : A ⊓ L ≤ L)).toEquiv,
       hAL9]
@@ -196,66 +147,11 @@ theorem false_of_e9Move {L A : Subgroup G} (hZ : Subgroup.center L = ⊥) (hcube
   have hs1 : (⟨c, hcL⟩ : L) ≠ 1 := fun h => hc1 (congrArg Subtype.val h)
   obtain ⟨n, hn, hns⟩ := hmove E hEab hEcard _ hsE hs1
   have hnA : (n : G) ∈ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) :=
-    mem_normalizer_of_subgroupOf inf_le_right hn
+    OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf inf_le_right hn
   have hnAA := mem_normalizer_of_split hsplit n.2 hnA
   apply hns
-  rw [← zpowers_subgroupOf hcL]
-  exact mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr hcL) (hN hnAA)
-
-omit [Finite G] in
-theorem mem_normalizer_sup {H K : Subgroup G} {n : G}
-    (hH : n ∈ Subgroup.normalizer (H : Set G)) (hK : n ∈ Subgroup.normalizer (K : Set G)) :
-    n ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have hmap : ∀ {X : Subgroup G}, n ∈ Subgroup.normalizer (X : Set G) →
-      X.map (MulAut.conj n).toMonoidHom = X := by
-    intro X hX
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp hX y).mp hy
-    · intro hx
-      refine ⟨n⁻¹ * x * n⁻¹⁻¹, (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hX) x).mp hx,
-        ?_⟩
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-      group
-  have heq : (H ⊔ K).map (MulAut.conj n).toMonoidHom = H ⊔ K := by
-    rw [Subgroup.map_sup, hmap hH, hmap hK]
-  have hinj : Function.Injective (MulAut.conj n).toMonoidHom := (MulAut.conj n).injective
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : (MulAut.conj n).toMonoidHom x ∈ (H ⊔ K).map (MulAut.conj n).toMonoidHom := ⟨x, hx, rfl⟩
-    rw [heq] at this
-    simpa using this
-  · intro hx
-    have hx' : (MulAut.conj n).toMonoidHom x ∈ (H ⊔ K).map (MulAut.conj n).toMonoidHom := by
-      rw [heq]
-      simpa using hx
-    obtain ⟨y, hy, hyx⟩ := hx'
-    rwa [hinj hyx] at hy
-
-omit [Finite G] in
-theorem mem_normalizer_of_le_centralizer {L B : Subgroup G}
-    (hB : B ≤ Subgroup.centralizer (L : Set G)) {n : G} (hn : n ∈ L) :
-    n ∈ Subgroup.normalizer (B : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hc : n * x = x * n := Subgroup.mem_centralizer_iff.mp (hB hx) n hn
-    rw [hc, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have hc : n * x * n⁻¹ * n = n * (n * x * n⁻¹) := by
-      have := Subgroup.mem_centralizer_iff.mp (hB hx) n hn
-      rw [this]
-    have : x = n * x * n⁻¹ := by
-      calc x = n⁻¹ * (n * x * n⁻¹ * n) := by group
-        _ = n⁻¹ * (n * (n * x * n⁻¹)) := by rw [hc]
-        _ = n * x * n⁻¹ := by group
-    rw [this]
-    exact hx
+  rw [← main_subgroupOf_zpowers hcL]
+  exact Quasithin.S152T.mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr hcL) (hN hnAA)
 
 theorem exists_e27_of_move {L A K' F : Subgroup G} (hZ : Subgroup.center L = ⊥) (hK'L : K' ≤ L)
     (hA : Late.IsE27 A)
@@ -271,7 +167,7 @@ theorem exists_e27_of_move {L A K' F : Subgroup G} (hZ : Subgroup.center L = ⊥
     inf_le_inf_left _ (Subgroup.centralizer_le hK'L)
   have hcomm : ∀ x ∈ F, ∀ y ∈ B, x * y = y * x := fun x hx y hy =>
     (Subgroup.mem_centralizer_iff.mp hy.2 x (hFL hx))
-  have hBab : CFSG.Assembly.IsElemAbelian 3 B := isElemAbelian_mono inf_le_left hA.1
+  have hBab : CFSG.Assembly.IsElemAbelian 3 B := Sec19.SimsC198.isElemAbelian_of_le inf_le_left hA.1
   have hinf : F ⊓ B = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxF, hxB⟩
@@ -288,7 +184,7 @@ theorem exists_e27_of_move {L A K' F : Subgroup G} (hZ : Subgroup.center L = ⊥
     rw [hinf, Subgroup.card_bot, mul_one, hF9, hB3] at h1
     exact h1
   · intro hle
-    exact hnc (hle (mem_normalizer_sup hnF (mem_normalizer_of_le_centralizer inf_le_right hnL)))
+    exact hnc (hle (mem_normalizer_sup_of_mem hnF (GH74.GLS.Th2SigHalf.mem_normalizer_of_le_centralizer inf_le_right hnL)))
 
 end Split
 
@@ -371,7 +267,7 @@ theorem row425_of_e9Move
   intro G _ _ hG A hA h3 hθ L hL ⟨e⟩ c hLc K hK K' hK' htype hAZ hN
   exfalso
   have hZ : Subgroup.center L = ⊥ :=
-    hZS L (sectionFourHyp_subgroup hG L) hL.1 (isPGroup_center_of_isComponent hθ hL) ⟨e⟩
+    hZS L (Census.sectionFourHyp_subgroup hG L) hL.1 (isPGroup_center_of_isComponent hθ hL) ⟨e⟩
   set eL : L ≃* S := (quotCenterEquivOfEqBot hZ).trans e
   obtain ⟨hcL, -⟩ := cc425_of_row hθ hA hL hZ e hLc hK hK' htype hAZ
   have hcA : c ∈ A := (hAZ ▸ Subgroup.mem_zpowers c :
@@ -391,7 +287,7 @@ theorem row425_of_survJ2
     (hX : Nonempty (S ≃* Blueprint.NativeSporadic.J2)) (hsurv : SurvJ2 S) : Row425 S := by
   intro G _ _ hG A hA h3 hθ L hL ⟨e⟩ c hLc K hK K' hK' htype hAZ hN
   have hZ : Subgroup.center L = ⊥ :=
-    hZS L (sectionFourHyp_subgroup hG L) hL.1 (isPGroup_center_of_isComponent hθ hL) ⟨e⟩
+    hZS L (Census.sectionFourHyp_subgroup hG L) hL.1 (isPGroup_center_of_isComponent hθ hL) ⟨e⟩
   set eL : L ≃* S := (quotCenterEquivOfEqBot hZ).trans e
   obtain ⟨hcL, hcc⟩ := cc425_of_row hθ hA hL hZ e hLc hK hK' htype hAZ
   have hK'L : K' ≤ L := hK' ▸ (Subgroup.map_subtype_le K).trans inf_le_left
@@ -428,11 +324,11 @@ theorem exists_move_of_image
     exact hFLK hy
   · rw [hFG, Subgroup.card_map_of_injective L.subtype_injective, hFL,
       Subgroup.card_map_of_injective eL.symm.injective, hF9]
-  · exact mem_normalizer_of_subgroupOf hFGL (by rw [hFGsub]; exact hmFL)
+  · exact OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hFGL (by rw [hFGsub]; exact hmFL)
   · intro hmc
     have h1 : m ∈ Subgroup.normalizer ((Subgroup.zpowers (⟨c, hcL⟩ : L)) : Set L) := by
-      rw [← zpowers_subgroupOf hcL]
-      exact mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr hcL) hmc
+      rw [← main_subgroupOf_zpowers hcL]
+      exact Quasithin.S152T.mem_normalizer_subgroupOf (Subgroup.zpowers_le.mpr hcL) hmc
     apply hns
     have h := Subgroup.map_equiv_normalizer_eq (Subgroup.zpowers (⟨c, hcL⟩ : L)) eL
     have hZ : (Subgroup.zpowers (⟨c, hcL⟩ : L)).map eL.toMonoidHom =
@@ -452,7 +348,7 @@ theorem row425_of_survE
     Row425 S := by
   intro G _ _ hG A hA h3 hθ L hL ⟨e⟩ c hLc K hK K' hK' htype hAZ hN
   have hZ : Subgroup.center L = ⊥ :=
-    hZS L (sectionFourHyp_subgroup hG L) hL.1 (isPGroup_center_of_isComponent hθ hL) ⟨e⟩
+    hZS L (Census.sectionFourHyp_subgroup hG L) hL.1 (isPGroup_center_of_isComponent hθ hL) ⟨e⟩
   set eL : L ≃* S := (quotCenterEquivOfEqBot hZ).trans e
   obtain ⟨hcL, hcc⟩ := cc425_of_row hθ hA hL hZ e hLc hK hK' htype hAZ
   have hK'L : K' ≤ L := hK' ▸ (Subgroup.map_subtype_le K).trans inf_le_left

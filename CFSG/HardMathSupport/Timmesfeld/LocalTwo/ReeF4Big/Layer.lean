@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ReeF4Big.Plane
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ReeF4Big.Decomp
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -15,27 +17,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.Blueprint CFSG.Blu
   CFSG.HardMathSupport.Malle.LocalAction CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross
 
 section Generic
-
-theorem mem_sup_of_commute' {G : Type*} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  let T : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [h a' ha' b hb]
-          _ = a * b * (a' * b') := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, one_mul 1⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-          _ = (a * b)⁻¹ := by rw [← h a ha b hb] }
-  have hle : A ⊔ B ≤ T := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, mul_one a⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, one_mul b⟩)
-  exact hle hx
 
 end Generic
 
@@ -153,7 +134,7 @@ theorem plane_layer_dvd (_ha : 1 ≤ a) (_hK : Nat.card K = 2 ^ (2 * a + 1)) (hp
   have hL2 : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   obtain ⟨hAm, hcAS, hinf, hsup, -, -⟩ := hd
-  obtain ⟨β, hβ⟩ := Set.nonempty_iff_ne_empty.2 hne
+  obtain ⟨β, hβ⟩ := Set.ne_empty_iff_nonempty.1 hne
   obtain ⟨ξ, hξ⟩ := exists_primitive_root_two (L := AlgebraicClosure K) hp (by omega)
   obtain ⟨s, t, hst⟩ : ∃ s t : ℕ, ¬ ((((s : ℤ) * ∑ i, P.U 0 i * β i +
       (t : ℤ) * ∑ i, P.U 1 i * β i : ℤ) : ZMod p)) = 0 := by
@@ -172,7 +153,7 @@ theorem plane_layer_dvd (_ha : 1 ≤ a) (_hK : Nat.card K = 2 ^ (2 * a + 1)) (hp
     rw [Subgroup.mem_centralizer_singleton_iff, Commute, SemiconjBy, hy, ← map_mul, ← map_mul,
       mul_comm]
   rw [← hsup] at hyC
-  obtain ⟨α, hα, s', hs', hαs⟩ := mem_sup_of_commute' hcAS hyC
+  obtain ⟨α, hα, s', hs', hαs⟩ := mem_sup_of_comm hcAS hyC
   have hy1 : y ^ p = 1 := by
     rw [hy, ← map_pow]
     have : planeElt hξ s t ^ p = 1 := by
@@ -225,7 +206,7 @@ theorem isPLayer_of_layer (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) (hp
   have : Finite (ReeTag.F4.reeGamma K a) := Subtype.finite
   have hinj : Function.Injective
       (MulAut.conj : ReeTag.F4.reeGamma K a →* MulAut (ReeTag.F4.reeGamma K a)) :=
-    CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+    LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
       (ReeTag.large_Ree_fixed_group_center_trivial a K hK)
   have hdvd := plane_layer_dvd ha hK hp hp3 P hne hd
   obtain ⟨hquasi, -, -⟩ := layerType_props ha hK hd.2.2.2.2.2
@@ -264,7 +245,7 @@ theorem isPLayer_of_layer (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) (hp
         _ = γ⁻¹ * ((γ * P.Ψ z * γ⁻¹) * f) * γ := by rw [hfc]
         _ = P.Ψ z * (γ⁻¹ * f * γ) := by group
     rw [← hsup] at hf₀
-    obtain ⟨α, hα, s', hs, hαs⟩ := mem_sup_of_commute' hcAS hf₀
+    obtain ⟨α, hα, s', hs, hαs⟩ := mem_sup_of_comm hcAS hf₀
     refine ⟨s' * t₀ * s'⁻¹, Sg.mul_mem (Sg.mul_mem hs ht₀) (Sg.inv_mem hs), ?_⟩
     have hfeq : f = γ * (α * s') * γ⁻¹ := by
       rw [hαs]; group

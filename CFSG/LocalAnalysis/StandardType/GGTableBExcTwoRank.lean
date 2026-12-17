@@ -16,18 +16,10 @@ section BaseChange
 variable
   {τ : Tag} {K K' : Type} [Field K] [Field K']
 
-theorem baseChangeGL_mem_adjointGroup (f : K →+* K') {g : ModGL τ K}
-    (hg : g ∈ adjointGroup τ K) : baseChangeGL f g ∈ adjointGroup τ K' := by
-  have hle : (adjointGroup τ K).map (baseChangeGL f) ≤ adjointGroup τ K' := by
-    rw [map_baseChangeGL_adjointGroup, Subgroup.closure_le]
-    rintro _ ⟨i, c, rfl | rfl⟩
-    exacts [xUnit_mem_adjointGroup i _, yUnit_mem_adjointGroup i _]
-  exact hle (Subgroup.mem_map_of_mem _ hg)
-
 variable (τ) in
 @[expose] noncomputable def adjointMap (f : K →+* K') : adjointGroup τ K →* adjointGroup τ K' :=
   ((baseChangeGL f).comp (adjointGroup τ K).subtype).codRestrict _ fun g =>
-    baseChangeGL_mem_adjointGroup f g.2
+    Quasithin.R3c18.baseChangeGL_mem_adj f g.2
 
 theorem coe_adjointMap (f : K →+* K') (g : adjointGroup τ K) :
     (adjointMap τ f g : ModGL τ K') = baseChangeGL f (g : ModGL τ K) :=

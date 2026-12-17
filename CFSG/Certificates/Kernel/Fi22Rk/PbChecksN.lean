@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.Fi22Rk.PbN
 public import CFSG.Certificates.Kernel.Fi22Rk.PbChecks
 import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Certificates.Kernel.MonsterB.U6OrbSound
+import CFSG.Init.Prelude
+import CFSG.Shared.Monster.B.Co2.PermArr
 
 public section
 
@@ -38,7 +42,7 @@ theorem mt_factsN {k l : Nat} (hk : k < N) (hl : l < N) :
     mt MTK k l < N ∧ LK (mt MTK k l) = ps (LK k) (LK l) := by
   unfold mtKN at hmt
   have h3 := allN_spec (allN_spec hmt k hk) l hl
-  rw [strictB_eq] at h3
+  rw [CFSG.KS.PF.strictB_eqP] at h3
   obtain ⟨h4, h5⟩ := (bAnd_iff _ _).1 h3
   exact ⟨Nat.blt_eq.mp h4, Nat.eq_of_beq_eq_true h5⟩
 
@@ -58,7 +62,7 @@ theorem commA_idxN {k l : Nat} (hk : k < N) (hl : l < N) :
     commA (LAN N LK)[k]! (LAN N LK)[l]! = cm MTK k l := by
   unfold commA cm
   rw [comp_idxN hP hmt hk hl, comp_idxN hP hmt hl hk,
-    eqA_idxN hP hinj (mt_factsN hmt hk hl).1 (mt_factsN hmt hl hk).1, nbeq']
+    eqA_idxN hP hinj (mt_factsN hmt hk hl).1 (mt_factsN hmt hl hk).1, nbeq_eq]
 
 include hP hL0 hmt in
 theorem pow_idxN (hN1 : 0 < N) {k i : Nat} (hk : k < N) (hi : i < 3) :
@@ -95,7 +99,7 @@ theorem fix2_eqN {k l : Nat} (hk : k < N) (hl : l < N) :
   rw [pop_eq, la_getN hk, la_getN hl]
   unfold fix2
   exact countP_congr' fun v => by
-    rw [testBit_land, fm_bit (hFM k hk) v.2, fm_bit (hFM l hl) v.2]
+    rw [tb_land, fm_bit (hFM k hk) v.2, fm_bit (hFM l hl) v.2]
 
 include hFM in
 theorem fix3_eqN {k l r : Nat} (hk : k < N) (hl : l < N) (hr : r < N) :
@@ -104,7 +108,7 @@ theorem fix3_eqN {k l r : Nat} (hk : k < N) (hl : l < N) (hr : r < N) :
   rw [pop_eq, la_getN hk, la_getN hl, la_getN hr]
   unfold fix3
   exact countP_congr' fun v => by
-    rw [testBit_land, testBit_land, fm_bit (hFM k hk) v.2, fm_bit (hFM l hl) v.2,
+    rw [tb_land, tb_land, fm_bit (hFM k hk) v.2, fm_bit (hFM l hl) v.2,
       fm_bit (hFM r hr) v.2]
 
 theorem tree_factsN (h : treeKN N MUK LK PLK MTK FMK = true) :
@@ -120,19 +124,19 @@ theorem tree_factsN (h : treeKN N MUK LK PLK MTK FMK = true) :
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h
   refine ⟨fun k hk hk0 => ?_, fun l hl => ?_, fun k hk => ?_, fun k hk => ?_⟩
   · have a := allN_spec h1 k hk
-    rw [orB_eq', nbeq', Bool.or_eq_true, beq_iff_eq] at a
+    rw [HeAutK.oB_eq, nbeq_eq, Bool.or_eq_true, beq_iff_eq] at a
     rcases a with a | a
     · exact absurd a hk0
-    · rw [strictB_eq, strictB_eq] at a
+    · rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at a
       obtain ⟨b1, b⟩ := (bAnd_iff _ _).1 a
       obtain ⟨b2, b3⟩ := (bAnd_iff _ _).1 b
       exact ⟨Nat.blt_eq.mp b1, Nat.blt_eq.mp b2, Nat.eq_of_beq_eq_true b3⟩
-  · obtain ⟨r, hr, e⟩ := anyN_iff.1 (allN_spec h2 l hl)
+  · obtain ⟨r, hr, e⟩ := O8.PA.ctAnyN_iff.1 (allN_spec h2 l hl)
     exact ⟨r, hr, Nat.eq_of_beq_eq_true e⟩
-  · obtain ⟨r, hr, e⟩ := anyN_iff.1 (allN_spec h3 k hk)
+  · obtain ⟨r, hr, e⟩ := O8.PA.ctAnyN_iff.1 (allN_spec h3 k hk)
     exact ⟨r, hr, Nat.eq_of_beq_eq_true e⟩
   · have a := allN_spec h4 k hk
-    rw [strictB_eq, strictB_eq] at a
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at a
     obtain ⟨b1, b2⟩ := (bAnd_iff _ _).1 a
     exact ⟨Nat.eq_of_beq_eq_true b1, fun v hv => Nat.eq_of_beq_eq_true (allN_spec b2 v hv)⟩
 
@@ -212,7 +216,7 @@ theorem fixOK_ofN (h : ∀ k < N, fixAtN N MTK FMK k = true) : fixOK mus N = tru
     unfold pairEx exK
     rw [hid, heq k hk 0 hN1, heq l hl 0 hN1, heq l hl k hk,
       comp_idxN hP hmt hk hk, heq l hl _ (mt_factsN hmt hk hk).1, commA_idxN hP hinj hmt hk hl,
-      orB_eq', orB_eq', orB_eq', orB_eq', notB_eq, nbeq', nbeq', nbeq', nbeq']
+      HeAutK.oB_eq, HeAutK.oB_eq, HeAutK.oB_eq, HeAutK.oB_eq, O8.PA.ctNotB_eq, nbeq_eq, nbeq_eq, nbeq_eq, nbeq_eq]
     simp only [Bool.or_assoc]
   unfold fixOK
   rw [pbBFS_eqN hMs hM hMc hrun hN1 hN2]
@@ -224,27 +228,27 @@ theorem fixOK_ofN (h : ∀ k < N, fixAtN N MTK FMK k = true) : fixOK mus N = tru
     intro k hk
     have a := h k hk
     unfold fixAtN at a
-    rw [strictB_eq] at a
+    rw [CFSG.KS.PF.strictB_eqP] at a
     obtain ⟨a1, a2⟩ := (bAnd_iff _ _).1 a
-    rw [orB_eq', Bool.or_eq_true, nbeq', beq_iff_eq, Nat.ble_eq] at a1
+    rw [HeAutK.oB_eq, Bool.or_eq_true, nbeq_eq, beq_iff_eq, Nat.ble_eq] at a1
     refine ⟨a1, fun l hl => ?_⟩
     have b := allN_spec a2 l hl
-    rw [orB_eq', Bool.or_eq_true, strictB_eq] at b
+    rw [HeAutK.oB_eq, Bool.or_eq_true, CFSG.KS.PF.strictB_eqP] at b
     rcases b with b | b
     · exact Or.inl b
     · rw [bAnd_iff] at b
       obtain ⟨b1, b2⟩ := b
       refine Or.inr ⟨Nat.ble_eq.mp b1, fun r hr => ?_⟩
       have c := allN_spec b2 r hr
-      simp only [orB_eq', notB_eq, Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at c
+      simp only [HeAutK.oB_eq, O8.PA.ctNotB_eq, Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at c
       rcases c with c | c | c | c
       · exact Or.inl c
       · exact Or.inr (Or.inl c)
       · right
         right
         left
-        obtain ⟨i, hi, c⟩ := anyN_iff.1 c
-        obtain ⟨j, hj, c⟩ := anyN_iff.1 c
+        obtain ⟨i, hi, c⟩ := O8.PA.ctAnyN_iff.1 c
+        obtain ⟨j, hj, c⟩ := O8.PA.ctAnyN_iff.1 c
         exact ⟨i, hi, j, hj, Nat.eq_of_beq_eq_true c⟩
       · exact Or.inr (Or.inr (Or.inr c))
   refine ⟨⟨fun k hk => ?_, fun k hk l hl => ?_⟩, fun k hk l hl => ?_⟩

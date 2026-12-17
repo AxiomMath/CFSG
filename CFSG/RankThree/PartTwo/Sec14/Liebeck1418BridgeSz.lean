@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item41PRankNarrow41
 public import CFSG.RankThree.PartTwo.Sec4.Item413Setup
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -50,7 +51,7 @@ theorem false_of_section_pRank_five {X : Type} [Group X] [Finite X] (hX : Sectio
   have hTs1 : Ts ≠ ⊥ := fun h =>
     hT₀1 ((Subgroup.map_eq_bot_iff_of_injective _ D.subtype_injective).mp h)
   set G' : Subgroup X := Subgroup.normalizer (Ts : Set X)
-  have hG'S : SectionFourHyp G' := Sec4.sectionFourHyp_subgroup hX G'
+  have hG'S : SectionFourHyp G' := Sec4.Census.sectionFourHyp_subgroup hX G'
   have h5 : CFSG.Open.pRank 5 (⊤ : Subgroup G') ≤ 2 := pRank_five_normalizer_le_two hX hTs1 hTs2
   set M₀ : Subgroup D := Subgroup.normalizer (T₀ : Set D) ⊓ W.comap (QuotientGroup.mk' S)
   have hmem : ∀ m : M₀, ((m : D) : X) ∈ G' := fun m => by
@@ -69,16 +70,6 @@ theorem false_of_section_pRank_five {X : Type} [Group X] [Finite X] (hX : Sectio
     exact ⟨⟨y, hy, by have := w.2; rwa [← hyw] at this⟩, Subtype.ext hyw⟩
   have := pRank_five_le_of_section hG'S h41 (h5.trans (by norm_num)) ι hι g hg hWl
   omega
-
-private theorem comm_of_ne {Ω : Type*} [Group Ω] [Finite Ω] {K L : Subgroup Ω}
-    (hK : IsComponent K) (hL : IsComponent L) (hne : K ≠ L) :
-    ∀ a ∈ K, ∀ b ∈ L, a * b = b * a := by
-  rcases CFSG.LocalCores.distinct_components_commute hK hL with h | h
-  · exact absurd h hne
-  · intro a ha b hb
-    have hle : K ≤ Subgroup.centralizer (L : Set Ω) :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
-    exact (Subgroup.mem_centralizer_iff.mp (hle ha) b hb).symm
 
 private theorem eq_one_of_forall_commute {Ω : Type*} [Group Ω] {K : Subgroup Ω}
     (hK : IsComponent K) (hs : IsSimpleGroup K) :
@@ -107,7 +98,7 @@ theorem false_of_four_components {X : Type} [Group X] [Finite X] (hX : SectionFo
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hcomm : ∀ i j : Fin 4, i ≠ j → ∀ a ∈ Y i, ∀ b ∈ Y j, a * b = b * a := fun i j hij =>
-    comm_of_ne (hY i) (hY j) fun h => hij (hinj h)
+    ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne (hY i) (hY j) fun h => hij (hinj h)
   have hZ : ∀ i : Fin 4, ∀ x ∈ Y i, (∀ y ∈ Y i, x * y = y * x) → x = 1 := fun i =>
     eq_one_of_forall_commute (hY i) (hsimple i)
   set W : Subgroup (D ⧸ S) := Y 1 ⊔ Y 2 ⊔ Y 3

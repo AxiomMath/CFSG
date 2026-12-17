@@ -23,7 +23,7 @@ theorem exists_image_equiv' [Finite X] {M Je : Subgroup X} {r k : ℕ} (hk : 5 �
     (hcase : r = k ∨ ∃ t : X, t ∈ normalizer (M : Set X) ∧ t * t = 1 ∧ Je ≤ M ∧
       Je ≤ centralizer ({t} : Set X) ∧
       IsPComponent 2 (Je.subgroupOf (M ⊓ centralizer ({t} : Set X)))) :
-    ∃ τ : Perm (Fin r), r - τ.support.card = k ∧
+    ∃ τ : Perm (Fin r), r - τ.supportFinset.card = k ∧
       ∃ ψ : ↥Je ⧸ pPrimeCore 2 ↥Je ≃* fixAlt τ, ∀ x : ↥Je,
         (((ψ (x : ↥Je ⧸ pPrimeCore 2 ↥Je) : fixAlt τ) : alternatingGroup (Fin r)) :
           Perm (Fin r)) = ρ ⟨x, hJeN x.2⟩ := by
@@ -90,17 +90,17 @@ theorem le_coreActionKernel_of_commute_pump' [Finite X] {r e₀ : X} {A B N : Su
   have hYN : N ⊔ Nx ≤ normalizer (N : Set X) := sup_le le_normalizer hNxN
   have hAN' : A ≤ normalizer (N : Set X) := hAN.trans hYN
   obtain ⟨ρ, hρ⟩ := exists_isPermAction (M := N) (by omega) hm6 θN
-  have hAperf : ⁅A, A⁆ = A := UnbalancedCorr.commutator_eq_of_isPComponent hAC hApc
+  have hAperf : ⁅A, A⁆ = A := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hAC hApc
   obtain ⟨-, hAres, hAq⟩ := (CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 A _ hAC).mp hApc
   have hne := exists_ne_one_of_pump hNC hNpc he₀r hAN (hAC.trans inf_le_right) hAperf
     (LocalCores.isQuasisimple_nontrivial hAq) (r := m) (by omega) hρ hAN'
   obtain ⟨τ, hτk, ψ, hψ⟩ := exists_image_equiv' (M := N) (Je := A) hk hkm hm6 θN hρ hAN' hAres
     hAperf χ hne hcase'
-  have hsm : τ.support.card ≤ m := by
-    have h1 := Finset.card_le_univ τ.support
+  have hsm : τ.supportFinset.card ≤ m := by
+    have h1 := Finset.card_le_univ τ.supportFinset
     rwa [Fintype.card_fin] at h1
-  have h4 : τ.support.card ≤ 4 := by omega
-  have h5 : 5 ≤ m - τ.support.card := by omega
+  have h4 : τ.supportFinset.card ≤ 4 := by omega
+  have h5 : 5 ≤ m - τ.supportFinset.card := by omega
   have hρO : ∀ (w : X) (hw : w ∈ (pPrimeCore 2 ↥A).map A.subtype),
       ρ ⟨w, hAN' (map_subtype_le _ hw)⟩ = 1 := by
     rintro _ ⟨w, hw, rfl⟩
@@ -135,7 +135,7 @@ theorem le_coreActionKernel_of_commute_pump' [Finite X] {r e₀ : X} {A B N : Su
       rw [h1, h, sup_comm] at hBN₃
       exact hBN₃.trans hYN
   set φ : ↥B →* Perm (Fin m) := ρ.comp (inclusion hBN) with hφdef
-  have hBperf : ⁅B, B⁆ = B := UnbalancedCorr.commutator_eq_of_isPComponent hBC hBpc
+  have hBperf : ⁅B, B⁆ = B := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hBC hBpc
   have htop : ⁅(⊤ : Subgroup ↥B), (⊤ : Subgroup ↥B)⁆ = ⊤ := by
     apply Subgroup.map_injective B.subtype_injective
     rw [map_commutator, ← MonoidHom.range_eq_map, range_subtype, hBperf]

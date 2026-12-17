@@ -40,24 +40,6 @@ theorem ne_of_ncard_eq_three {α : Type*} {a b c : α} (h : ({a, b, c} : Set α)
     rw [Set.ncard_singleton] at this
     omega
 
-theorem le_normalizer_of_le_of_isMulCommutative {X H K : Subgroup G} (hX : IsMulCommutative X)
-    (hH : H ≤ X) (hK : K ≤ X) : K ≤ Subgroup.normalizer (H : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have hc : k * y = y * k := congrArg Subtype.val (hX.is_comm.comm ⟨k, hK hk⟩ ⟨y, hH hy⟩)
-    rw [hc, mul_inv_cancel_right]
-    exact hy
-  · intro hy
-    have hyX : y ∈ X := by
-      have := X.mul_mem (X.mul_mem (X.inv_mem (hK hk)) (hH hy)) (hK hk)
-      simpa [mul_assoc] using this
-    have hc : k * y = y * k := congrArg Subtype.val (hX.is_comm.comm ⟨k, hK hk⟩ ⟨y, hyX⟩)
-    rw [hc, mul_inv_cancel_right] at hy
-    exact hy
-
 theorem disjoint_sup_sup_of_isMulCommutative {ι : Type*} {X : Subgroup G}
     (hX : IsMulCommutative X) (f : ι → Subgroup G) (hf : ∀ i, f i ≤ X) (hind : iSupIndep f)
     {s t : Finset ι} (hst : Disjoint s t) : Disjoint (s.sup f) (t.sup f) := by

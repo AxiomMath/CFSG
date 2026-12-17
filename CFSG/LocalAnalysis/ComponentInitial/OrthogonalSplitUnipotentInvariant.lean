@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitUnipotent
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalWittFlags
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -19,7 +21,7 @@ theorem eichler_inl_inr_apply {i j : Fin r} (hij : i ≠ j) (t : K) (v : Fin r �
   have hv : polar (quadPlus r K) (Pi.single (Sum.inl i) 1) ((-t) • Pi.single (Sum.inr j) 1) = 0 :=
     polar_single_smul_single (by simpa using Ne.symm hij) _
   rw [eichler_apply (quadPlus_single (Sum.inl i)) hv, polar_single, polar_smul_right_eq,
-    polar_single, map_smul_eq_sq, quadPlus_single]
+    polar_single, ClassicalGroups.Orthogonal.map_smul_eq_sq, quadPlus_single]
   simp only [Sum.swap_inl, Sum.swap_inr, mul_zero, zero_mul, add_zero, neg_mul, neg_smul,
     smul_neg, smul_smul, sub_neg_eq_add]
   rw [mul_comm (v (Sum.inr i)) t]
@@ -32,7 +34,7 @@ theorem eichler_inl_inl_apply {i j : Fin r} (t : K) (v : Fin r ⊕ Fin r → K) 
   have hv : polar (quadPlus r K) (Pi.single (Sum.inl i) 1) ((-t) • Pi.single (Sum.inl j) 1) = 0 :=
     polar_single_smul_single (by simp) _
   rw [eichler_apply (quadPlus_single (Sum.inl i)) hv, polar_single, polar_smul_right_eq,
-    polar_single, map_smul_eq_sq, quadPlus_single]
+    polar_single, ClassicalGroups.Orthogonal.map_smul_eq_sq, quadPlus_single]
   simp only [Sum.swap_inl, mul_zero, zero_mul, add_zero, neg_mul, neg_smul, smul_neg, smul_smul,
     sub_neg_eq_add]
   rw [mul_comm (v (Sum.inr i)) t]
@@ -75,7 +77,7 @@ theorem mem_Xstar (hr : 0 < r) {v : Fin r ⊕ Fin r → K} :
   · intro hv
     obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 hv
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hb
-    rw [mem_flag_iff_coord] at ha
+    rw [mem_flag] at ha
     refine ⟨?_, fun k hk => ?_⟩
     · simp [ha.2 ⟨r - 1, by omega⟩ le_rfl]
     · have hk' : (Sum.inr k : Fin r ⊕ Fin r) ≠ Sum.inr ⟨r - 1, by omega⟩ := by simpa using hk
@@ -85,7 +87,7 @@ theorem mem_Xstar (hr : 0 < r) {v : Fin r ⊕ Fin r → K} :
         v (Sum.inr ⟨r - 1, by omega⟩) • Pi.single (Sum.inr ⟨r - 1, by omega⟩) 1 := by abel
     rw [hdec]
     refine Submodule.add_mem_sup ?_ (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _))
-    rw [mem_flag_iff_coord]
+    rw [mem_flag]
     refine ⟨fun k => ?_, fun k hk => ?_⟩
     · by_cases hk : k = ⟨r - 1, by omega⟩
       · subst hk
@@ -140,7 +142,7 @@ theorem classify_invariant_singular (hr : 0 < r) {W : Submodule K (Fin r ⊕ Fin
     · exact Nat.not_lt_zero _ hj
   have hmr' : m < r := by
     refine lt_of_le_of_ne hmr fun hmr' => hWm fun w hw => ?_
-    rw [mem_flag_iff_coord]
+    rw [mem_flag]
     refine ⟨fun k => ?_, fun k hk => ?_⟩
     · have := horth w hw (Sum.inl k)
         (hmW (Submodule.subset_span ⟨k, show (k : ℕ) < m by have := k.2; omega, rfl⟩))
@@ -189,7 +191,7 @@ theorem classify_invariant_singular (hr : 0 < r) {W : Submodule K (Fin r ⊕ Fin
     · have hk' : (k : ℕ) < m := by rw [hm1]; exact hzlt k (by rw [hz']; exact hk)
       have := horth v hv (Sum.inl k) (hF k hk')
       simpa using this
-  rw [mem_flag_iff_coord] at hwF
+  rw [mem_flag] at hwF
   push Not at hwF
   by_cases hA : ∃ k, w (Sum.inr k) ≠ 0
   · obtain ⟨k, hk⟩ := hA
@@ -385,7 +387,7 @@ theorem orthogonal_geometry_split_unipotent_invariant_singular_subspaces (hr : 2
       obtain ⟨z, hz⟩ : ∃ z : Fin r, (z : ℕ) = r - 1 := ⟨⟨r - 1, by omega⟩, rfl⟩
       let o : Fin r := ⟨0, hr0⟩
       have hoz : o < z := by rw [Fin.lt_def, hz]; simp [o]; omega
-      rw [mem_flag_iff_coord]
+      rw [mem_flag]
       have hx : ∀ i j : Fin r, i < j → v (Sum.inl j) = 0 ∧ v (Sum.inr i) = 0 := by
         intro i j hij
         have h := hv _ (eichler_inl_inr_mem_posUnip hij 1)
@@ -412,7 +414,7 @@ theorem orthogonal_geometry_split_unipotent_invariant_singular_subspaces (hr : 2
           omega)).2
     · intro hv g hg
       obtain ⟨A, C, hA, h1, -, -, hgM⟩ := mem_posUnip_iff.1 hg
-      rw [mem_flag_iff_coord] at hv
+      rw [mem_flag] at hv
       have hy : v ∘ Sum.inr = 0 := funext hv.1
       rw [apply_eq_of_toMatrix' hgM, hy, Matrix.mulVec_zero, Matrix.mulVec_zero, add_zero]
       ext c
@@ -446,7 +448,7 @@ theorem orthogonal_geometry_split_unipotent_invariant_singular_subspaces (hr : 2
             Fin r ⊕ Fin r → K) ∈ flag r K (r - 1) := by
           rw [heq]
           exact Submodule.mem_sup_right (Submodule.mem_span_singleton_self _)
-        have := (mem_flag_iff_coord.1 hf).1 ⟨r - 1, by omega⟩
+        have := (mem_flag.1 hf).1 ⟨r - 1, by omega⟩
         simp at this
       have := Submodule.finrank_lt_finrank_of_lt hlt
       rw [finrank_flag_of_le (by omega), ← h, hdim] at this

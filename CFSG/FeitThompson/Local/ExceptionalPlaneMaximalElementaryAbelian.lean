@@ -8,6 +8,7 @@ import Mathlib.Analysis.Complex.Order
 import Mathlib.CategoryTheory.Category.Init
 import Mathlib.Tactic.ContinuousFunctionalCalculus
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -110,7 +111,7 @@ theorem exceptional_maximal_plane_mulEquiv [Finite G] [IsSimpleGroup G]
   obtain ⟨e⟩ := hA
   exact exceptional_maximal_plane hna hodd hsolv hM hp hpM hA₀ hA₀A hAP hPM hPcard
     (isElementaryAbelian_of_nonempty_mulEquiv_pi ⟨e⟩)
-    (by rw [Nat.card_congr e.toEquiv, card_pi_multiplicative_zmod]) hNA₀
+    (by rw [Nat.card_congr e.toEquiv, StandardType.FrameBs.card_zmodFrame]) hNA₀
 
 end
 

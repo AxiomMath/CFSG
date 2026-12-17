@@ -16,7 +16,7 @@ variable {G : Type} [Group G] [Finite G]
 
 private theorem uc22s23sl3_Z_le_E {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D Ch) :
     D.Z ≤ c.E :=
-  (uc22p22v_le_conjClosure c.N D.Z).trans (uc22p22v_le_conjClosure D.M c.V)
+  (InS3.Campbell340.le_conjClosure_self c.N D.Z).trans (InS3.Campbell340.le_conjClosure_self D.M c.V)
 
 theorem s23_12_of (D : Data G) (Ch : Choice2011 G) (h8 : S23_8 D Ch)
     (h91 : S23_9_1 D Ch) : S23_12 D Ch := by

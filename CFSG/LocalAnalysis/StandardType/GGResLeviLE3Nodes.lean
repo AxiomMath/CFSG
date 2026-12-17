@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTWPositions
 public import CFSG.LocalAnalysis.StandardType.GGResXDatumA
 public import CFSG.LocalAnalysis.StandardType.GGResLeviLE3Defs
 public import CFSG.LocalAnalysis.StandardType.GGRCWeylConnected
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -13,27 +14,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l05nJ_reindex_trans {α β γ : Type} (M : CoxeterMatrix α) (e : α ≃ β)
-    (f : β ≃ γ) : (M.reindex e).reindex f = M.reindex (e.trans f) := by
-  apply CoxeterMatrix.ext
-  funext x y
-  simp only [CoxeterMatrix.reindex_apply, Equiv.symm_trans_apply]
-
-private theorem l05nJ_weyl_reindex {ι κ : Type} {M : CoxeterMatrix ι}
-    (h : GGIsWeylMatrix M) (f : ι ≃ κ) : GGIsWeylMatrix (M.reindex f) := by
-  rcases h with ⟨n, e, hn, h | ⟨hn, h⟩ | ⟨hn, h⟩⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩
-  · exact Or.inl ⟨n, e.trans f, hn, Or.inl (by rw [h, l05nJ_reindex_trans])⟩
-  · exact Or.inl ⟨n, e.trans f, by omega, Or.inr (Or.inl ⟨hn, by rw [h, l05nJ_reindex_trans]⟩)⟩
-  · exact Or.inl ⟨n, e.trans f, by omega,
-      Or.inr (Or.inr ⟨hn, by rw [h, l05nJ_reindex_trans]⟩)⟩
-  · exact Or.inr (Or.inl ⟨e.trans f, by rw [h, l05nJ_reindex_trans]⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨e.trans f, by rw [h, l05nJ_reindex_trans]⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨e.trans f, by rw [h, l05nJ_reindex_trans]⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e.trans f,
-      by rw [h, l05nJ_reindex_trans]⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.trans f,
-      by rw [h, l05nJ_reindex_trans]⟩))))
 
 private def l05nJ_shift (N : ℕ) : GGTWPos → Fin (N - 3) → Fin (N - 1)
   | .ends, i => ⟨i.val + 1, by omega⟩
@@ -192,7 +172,7 @@ theorem ggResTwoNodeSideDatum_of_leviLE3_card_two {G : Type} [Group G] [Finite G
       left_inv := fun x => by apply Subtype.ext; rfl
       right_inv := fun x => by apply Subtype.ext; rfl }
   let MJ' : CoxeterMatrix {j : Λ // j ≠ b₁ ∧ j ≠ b₂} := MJ.reindex σ
-  have hWMJ' : GGIsWeylMatrix MJ' := l05nJ_weyl_reindex hWMJ σ
+  have hWMJ' : GGIsWeylMatrix MJ' := l05nTn_weyl_reindex hWMJ σ
   have hMJ' : ∀ j j' : {j : Λ // j ≠ b₁ ∧ j ≠ b₂}, MJ'.M j j' = M.M j j' := by
     intro j j'
     rw [CoxeterMatrix.reindex_apply]

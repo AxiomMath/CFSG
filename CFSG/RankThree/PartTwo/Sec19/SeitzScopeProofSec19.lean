@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res3ProofStep1917
 public import CFSG.RankThree.PartTwo.Sec19.Item19ResProofSeitz199
 public import CFSG.RankThree.PartTwo.Sec19.Step199Proof
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -102,7 +105,7 @@ theorem seitz199Outer_linear_scope (hA : SeitzThreeLThreePi)
     obtain ⟨hgen, hZ3⟩ := SeitzScopeProof.kGenTwoMod_and_card_center_sl_scope hA hX hKq hq1 hq4 ι
     obtain ⟨e, he, s, hs3, hsD, hes⟩ := hnfix
     have hs'E : MulAut.conj (ψ s) ∈ mapAut ψ D := by
-      rw [← congr_conj]; exact ⟨_, hsD, rfl⟩
+      rw [← congr_conj_eq]; exact ⟨_, hsD, rfl⟩
     have hcomm : MulAut.conj (ψ s) * φ = φ * MulAut.conj (ψ s) :=
       congrArg Subtype.val (hE.1.is_comm.comm ⟨_, hs'E⟩ ⟨φ, hφ⟩)
     have hs'3 : (ψ s) ^ 3 = 1 := by rw [← map_pow, hs3, map_one]

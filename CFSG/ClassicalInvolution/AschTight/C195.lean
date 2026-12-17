@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.AschTight.C195Field
 public import CFSG.ClassicalInvolution.AschTight.E3ModAut
 public import CFSG.ClassicalInvolution.AschTight.TzFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -65,20 +66,6 @@ section Image
 
 variable {G : Type} [Group G]
 
-theorem card_map_of_inf_ker_eq_bot {A B : Type*} [Group A] [Group B] (φ : A →* B)
-    {H : Subgroup A} (h : H ⊓ φ.ker = ⊥) : Nat.card ↥(H.map φ) = Nat.card H := by
-  refine (Nat.card_eq_of_bijective (fun x : H => (⟨φ x, x, x.2, rfl⟩ : ↥(H.map φ)))
-    ⟨fun x y hxy => ?_, ?_⟩).symm
-  · have h1 : φ ((x : A)⁻¹ * y) = 1 := by
-      have h2 := congrArg Subtype.val hxy
-      simp only at h2
-      rw [map_mul, map_inv, h2, inv_mul_cancel]
-    have h2 : (x : A)⁻¹ * y ∈ H ⊓ φ.ker := ⟨H.mul_mem (H.inv_mem x.2) y.2, h1⟩
-    rw [h, Subgroup.mem_bot] at h2
-    exact Subtype.ext (inv_mul_eq_one.mp h2)
-  · rintro ⟨_, x, hx, rfl⟩
-    exact ⟨⟨x, hx⟩, rfl⟩
-
 theorem inf_oddCore_eq_bot {L : Type} [Group L] [Finite L] {H : Subgroup L} (hH : IsPGroup 2 H) :
     H ⊓ classicalInvolutionOddCore L = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -112,7 +99,7 @@ theorem centralizer_le_normalizer_conjSub (ht : S19R.TightStdDelta p f K z) (g :
       Subgroup.normalizer ((conjSub g K : Subgroup G) : Set G) := by
   intro c hc
   have h1 : g⁻¹ * c * g ∈ Subgroup.normalizer (K : Set G) := by
-    rw [normalizer_eq_centralizer_of_tight ht, Subgroup.mem_centralizer_singleton_iff]
+    rw [S19R.TightStdDelta.normEq ht, Subgroup.mem_centralizer_singleton_iff]
     have h2 := Subgroup.mem_centralizer_singleton_iff.mp hc
     calc g⁻¹ * c * g * z = g⁻¹ * (c * (g * z * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * z * g⁻¹) * c) * g := by rw [h2]
@@ -195,11 +182,11 @@ theorem mem_range_inl_of_centralizes (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hfe : Ev
   have hD₁card : Nat.card P₁ ≤ 2 * Nat.card D₁ := by
     have h1 : Nat.card P₁ = Nat.card R₀ := by
       change Nat.card ↥((R₀.subgroupOf K).map φ) = _
-      rw [card_map_of_inf_ker_eq_bot φ hk1]
+      rw [LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot φ hk1]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hR₀K).toEquiv
     have h2 : Nat.card D₁ = Nat.card ↥(R₀ ⊓ B) := by
       change Nat.card ↥(((R₀ ⊓ B).subgroupOf K).map φ) = _
-      rw [card_map_of_inf_ker_eq_bot φ hk2]
+      rw [LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot φ hk2]
       exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hR₀K)).toEquiv
     omega
   have hfix : ∀ x ∈ D₁,

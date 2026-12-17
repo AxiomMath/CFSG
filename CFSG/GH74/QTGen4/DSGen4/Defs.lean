@@ -186,7 +186,7 @@ theorem DSBHyp.bnorm [Finite G] {L1 L2 S : Subgroup G} (h : DSBHyp L1 L2 S) :
   have h1 := (F1.bigB_le_normalizer_sylow h.hyp).1
   have h2 := (F1.bigB_le_normalizer_sylow h.hyp).2
   have h3 : bigB L1 L2 S ≤ Subgroup.normalizer ((S ⊓ L1 ⊔ S ⊓ L2 : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup h1 h2
+    A1a.le_normalizer_sup h1 h2
   rwa [← h.red] at h3
 
 structure L34Model where
@@ -222,5 +222,140 @@ structure L34ModelFacts (Mdl : L34Model) : Prop where
   le2 : pCoreOf 2 Mdl.M2 ≤ Mdl.T0
   only : ∀ E : Subgroup Mdl.Y, E ≤ Mdl.T0 → IsElemAbelian 2 E → Nat.card E = 16 →
     E = pCoreOf 2 Mdl.M1 ∨ E = pCoreOf 2 Mdl.M2
+
+end CFSG.GH74.QTGen4.DSGen4
+
+end
+
+namespace CFSG.Quasithin.St84
+open CFSG.GH74.QTGen4.DSGen4
+open scoped Pointwise commutatorElement
+
+public theorem isElemSec_subgroupOf {G : Type} [Group G] {H Z V : Subgroup G}
+    (h : IsElemSec Z V) : IsElemSec (Z.subgroupOf H) (V.subgroupOf H) := by
+  refine ⟨fun x hx => h.1 (Subgroup.mem_subgroupOf.mp hx), ?_, ?_⟩
+  · rw [Subgroup.commutator_le]
+    intro x hx y hy
+    rw [Subgroup.mem_subgroupOf]
+    exact h.2.1 (Subgroup.commutator_mem_commutator
+      (Subgroup.mem_subgroupOf.mp hx) (Subgroup.mem_subgroupOf.mp hy))
+  · intro x hx
+    rw [Subgroup.mem_subgroupOf]
+    exact h.2.2 _ (Subgroup.mem_subgroupOf.mp hx)
+
+end CFSG.Quasithin.St84
+
+namespace CFSG.GH74.QTGen4.DSGen4.DSBS3
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem mem_centMod {P L Q : Subgroup G} {p : G} :
+    p ∈ dsCentMod P L Q ↔ p ∈ P ∧ p ∈ Subgroup.normalizer (Q : Set G) ∧ ∀ l ∈ L, ⁅p, l⁆ ∈ Q :=
+  Iff.rfl
+
+end CFSG.GH74.QTGen4.DSGen4.DSBS3
+
+namespace CFSG.GH74.QTGen4.DSGen4.DSBA5
+
+public theorem le_of_sup_dsFrattini_eq {G : Type} [Group G] [Finite G] {Q M : Subgroup G}
+    (hM : M ≤ Q) (h : M ⊔ dsFrattini Q = Q) : Q ≤ M := by
+  have hA : M.subgroupOf Q ⊔ frattini ↥Q = ⊤ := by
+    apply Subgroup.map_injective (f := Q.subtype) Q.subtype_injective
+    rw [Subgroup.map_sup, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hM,
+      ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+    exact h
+  have hAtop : M.subgroupOf Q = ⊤ := frattini_nongenerating hA
+  intro x hx
+  have hmem : (⟨x, hx⟩ : ↥Q) ∈ M.subgroupOf Q := by
+    rw [hAtop]
+    exact Subgroup.mem_top _
+  exact Subgroup.mem_subgroupOf.mp hmem
+
+end CFSG.GH74.QTGen4.DSGen4.DSBA5
+
+namespace CFSG.GH74.QTGen4.DSGen4.DSBJZ2
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem omega_le_of_inv {X K : Subgroup G} (h : ∀ x ∈ X, x ^ 2 = 1 → x ∈ K) :
+    dsOmega1 X ≤ K := by
+  unfold dsOmega1
+  exact (Subgroup.closure_le K).2 fun _ hx => h _ hx.1 hx.2
+
+end CFSG.GH74.QTGen4.DSGen4.DSBJZ2
+
+namespace CFSG.GH74.QTGen4.DSGen4.DSBJZ2
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem conj_mem_dsConjClosure {Y X : Subgroup G} {y z : G} (hy : y ∈ Y) (hz : z ∈ X) :
+    y * z * y⁻¹ ∈ dsConjClosure Y X := by
+  have hmem : y * z * y⁻¹ ∈ X.map (MulAut.conj y).toMonoidHom :=
+    Subgroup.mem_map.mpr ⟨z, hz, rfl⟩
+  have hle : X.map (MulAut.conj y).toMonoidHom ≤ dsConjClosure Y X :=
+    le_iSup₂ (f := fun w (_ : w ∈ Y) => X.map (MulAut.conj w).toMonoidHom) y hy
+  exact hle hmem
+
+end CFSG.GH74.QTGen4.DSGen4.DSBJZ2
+
+namespace CFSG.GH74.QTGen4.DSGen4
+
+public theorem zs_dsConjClosure_le {G : Type} [Group G] {Y X K : Subgroup G}
+    (h : ∀ y ∈ Y, ∀ z ∈ X, y * z * y⁻¹ ∈ K) : dsConjClosure Y X ≤ K := by
+  unfold dsConjClosure
+  refine iSup₂_le fun y hy => ?_
+  rintro _ ⟨z, hz, rfl⟩
+  exact h y hy z hz
+
+end CFSG.GH74.QTGen4.DSGen4
+
+namespace CFSG.GH74.QTGen4.DSGen4
+open CFSG.Quasithin
+open scoped commutatorElement
+
+public theorem oi_omega_le_centerOf {G : Type} [Group G] (Q : Subgroup G) :
+    dsOmega1 (centerOf Q) ≤ centerOf Q := by
+  unfold dsOmega1
+  exact (Subgroup.closure_le _).2 fun _ hx => hx.1
+
+end CFSG.GH74.QTGen4.DSGen4
+
+namespace CFSG.GH74.QTGen4.DSGen4.DSBJZ2
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem mem_omega_of {X : Subgroup G} {x : G} (hx : x ∈ X) (hx2 : x ^ 2 = 1) :
+    x ∈ dsOmega1 X := by
+  unfold dsOmega1
+  exact Subgroup.subset_closure ⟨hx, hx2⟩
+
+end CFSG.GH74.QTGen4.DSGen4.DSBJZ2
+
+namespace CFSG.GH74.QTGen4.DSGen4.DSACaseIIQQ
+open CFSG.Quasithin
+open scoped commutatorElement
+
+public theorem dsOmega1_centerOf_le {G : Type} [Group G] (X : Subgroup G) :
+    dsOmega1 (centerOf X) ≤ X := by
+  have hc : centerOf X ≤ X := inf_le_left
+  exact (Subgroup.closure_le X).2 fun _ hx => hc hx.1
+
+end CFSG.GH74.QTGen4.DSGen4.DSACaseIIQQ
+
+namespace CFSG.GH74.QTGen4.DSGen4.DSBJV1
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem dsOmega1_le (X : Subgroup G) : CFSG.GH74.QTGen4.DSGen4.dsOmega1 X ≤ X := by
+  unfold CFSG.GH74.QTGen4.DSGen4.dsOmega1
+  rw [Subgroup.closure_le]
+  exact fun _ hx => hx.1
+
+end CFSG.GH74.QTGen4.DSGen4.DSBJV1
+
+namespace CFSG.GH74.QTGen4.DSGen4
+
+public theorem dsFrattini_eq_map {G : Type} [Group G] (R : Subgroup G) :
+    dsFrattini R = (frattini ↥R).map R.subtype := rfl
 
 end CFSG.GH74.QTGen4.DSGen4

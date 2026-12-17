@@ -137,7 +137,7 @@ theorem comm_of_mem_corr_of_permOf_fix (h : Setting G L n) (d : Cyc L Q z)
   obtain ⟨hwL, hwT⟩ := mem_corr.1 hw
   have hxN : x ∈ normalizer (L : Set G) := AltStdBal.centralizer_le_normalizer h d hx
   have hxw : x * w * x⁻¹ ∈ L := (mem_normalizer_iff.1 hxN w).1 hwL
-  have h1 := rho_conj_apply e h.hn hxN ⟨w, hwL⟩ ⟨x * w * x⁻¹, hxw⟩ rfl
+  have h1 := AltStdSmall4.rho_conj_eq e h.hn hxN ⟨w, hwL⟩ ⟨x * w * x⁻¹, hxw⟩ rfl
   have hfix : permOf h d e hx ∈ fixSub F := hF
   have h2 := comm_altSub_fixSub hwT hfix
   have h3 : (e ⟨x * w * x⁻¹, hxw⟩ : alternatingGroup (Fin n)) = e ⟨w, hwL⟩ := by

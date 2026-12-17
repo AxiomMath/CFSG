@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Co2Syl.Words
 public import Certificates.Kernel.Co2Syl.Bind
 public import Certificates.Kernel.Co2Syl.Lab6
 public import Certificates.Kernel.Co2Syl.Lab8
+import CFSG.Shared.Certificates.Kernel.Co2Syl.Words
 
 public section
 
@@ -15,9 +16,6 @@ open CFSG.KC.Co2InvS CFSG.KC.Co2Syl CFSG.KC.TabMatGrp CFSG.RankThree.Co2
 
 theorem MatP_letter {l : ℕ} (hl : l < 42) : MatP 22 (lAt LT l) = rowsMat (letterRows l) :=
   (rowsMat_eq_MatP (letters l hl)).symm
-
-theorem MatP_wordK {w : List ℕ} (hw : ∀ l ∈ w, l < 42) : MatP 22 (wordK w) = wordMat w :=
-  MatP_foldR_eq (f := lAt LT) fun l hl => MatP_letter (hw l hl)
 
 theorem wordK_lt : ∀ w : List ℕ, wordK w < 2 ^ 484
   | [] => IDP_lt
@@ -32,14 +30,14 @@ theorem RP_lt {j : ℕ} (hj : j < 10) : RP j < 2 ^ 484 := by
   exact wordK_lt _
 
 theorem repMat_eq {j : ℕ} (hj : j < 10) : repMat j = MatP 22 (RP j) := by
-  rw [RP_eq hj, MatP_wordK (repWords_lt j hj)]
+  rw [RP_eq hj, Co2J.MatP_wordK' (repWords_lt j hj)]
   rfl
 
 theorem genMon_five {G : ℕ → ℕ} {ws : Array (List ℕ)} (hs : ws.size = 5)
     (hw : ∀ k < 5, ∀ l ∈ ws[k]!, l < 42) (hg : ∀ j < 5, Nat.beq (G j) (wordK ws[j]!) = true) :
     genMon G = matGrp ws := by
   have e : ∀ j < 5, MatP 22 (G j) = wordMat ws[j]! := fun j hj => by
-    rw [Nat.eq_of_beq_eq_true (hg j hj), MatP_wordK (hw j hj)]
+    rw [Nat.eq_of_beq_eq_true (hg j hj), Co2J.MatP_wordK' (hw j hj)]
   exact genMon_eq_matGrp (fun j hj => ⟨j, by omega, e j hj⟩) (fun k hk => ⟨k, by omega, e k (by omega)⟩)
 
 theorem genMon1 : genMon G1 = matGrp pWords1 := genMon_five pWords1_size pWords1_lt gens1
@@ -50,7 +48,7 @@ theorem genMon8 : genMon G8 = matGrp pWords8 := genMon_five pWords8_size pWords8
 
 theorem genMon4 : genMon G4 = matGrp pWords4 := by
   have e : ∀ j < 4, MatP 22 (G4 j) = wordMat pWords4[j]! := fun j hj => by
-    rw [Nat.eq_of_beq_eq_true (gens4 j hj), MatP_wordK (pWords4_lt j hj)]
+    rw [Nat.eq_of_beq_eq_true (gens4 j hj), Co2J.MatP_wordK' (pWords4_lt j hj)]
   have hs := pWords4_size
   refine genMon_eq_matGrp (fun j hj => ?_) fun k hk => ⟨k, by omega, e k (by omega)⟩
   rcases Nat.lt_or_ge j 4 with h | h
@@ -69,13 +67,13 @@ theorem tree4 : TreeRecs E4.CF G4 32768 :=
   ⟨blk_ok (nb := 512) (by norm_num) blks4, Nat.eq_of_beq_eq_true zero4, Nat.eq_of_beq_eq_true one4,
     by decide⟩
 theorem tree5 : TreeRecs E5.CF G5 16384 :=
-  ⟨blk_ok (nb := 256) (by norm_num) blks5, Nat.eq_of_beq_eq_true zero5, Nat.eq_of_beq_eq_true one5,
+  ⟨blk_ok (nb := 256) (by norm_num) blk5, Nat.eq_of_beq_eq_true zero5, Nat.eq_of_beq_eq_true one5,
     by decide⟩
 theorem tree6 : TreeRecs E6.CF G6 16384 :=
-  ⟨blk_ok (nb := 256) (by norm_num) blks6, Nat.eq_of_beq_eq_true zero6, Nat.eq_of_beq_eq_true one6,
+  ⟨blk_ok (nb := 256) (by norm_num) blk6, Nat.eq_of_beq_eq_true zero6, Nat.eq_of_beq_eq_true one6,
     by decide⟩
 theorem tree8 : TreeRecs E8.CF G8 16384 :=
-  ⟨blk_ok (nb := 256) (by norm_num) blks8, Nat.eq_of_beq_eq_true zero8, Nat.eq_of_beq_eq_true one8,
+  ⟨blk_ok (nb := 256) (by norm_num) blk8, Nat.eq_of_beq_eq_true zero8, Nat.eq_of_beq_eq_true one8,
     by decide⟩
 
 theorem facts1 : SylGrp pWords1 (2 ^ 17) [1] ∧ SqCount pWords1 (2 ^ 17) 1 2304 ∧
@@ -120,7 +118,7 @@ theorem facts4 : SylGrp pWords4 (2 ^ 15) [4] ∧ SqCount pWords4 (2 ^ 15) 4 128 
 theorem facts5 : SylGrp pWords5 (2 ^ 14) [5, 6] ∧ SqCount pWords5 (2 ^ 14) 5 256 ∧
     SqCount pWords5 (2 ^ 14) 0 0 := by
   obtain ⟨s1, s0⟩ := sqCounts_of (hi := 4) tree5 genMon5 (RP_lt (by norm_num)) (RP_lt (by norm_num))
-    (repMat_eq (by norm_num)) (repMat_eq (by norm_num)) (by norm_num) blks5
+    (repMat_eq (by norm_num)) (repMat_eq (by norm_num)) (by norm_num) blk5
   rw [Nat.eq_of_beq_eq_true cnt5A] at s1
   rw [Nat.eq_of_beq_eq_true cnt5B] at s0
   refine ⟨sylGrp_of (Rp := RP) tree5 genMon5 ut5 ?_ ?_ ?_, s1, s0⟩ <;> intro j hj <;>

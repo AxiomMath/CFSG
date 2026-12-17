@@ -501,10 +501,6 @@ end Run
 
 @[expose] noncomputable def litV (L : List (List ℕ)) (i : ℕ) : Mat := stripMat (L.getD i idStrips)
 
-theorem stripMat_idStrips : stripMat idStrips = 1 := by
-  rw [stripMat_eq]
-  exact stripMatG_id (by norm_num) idStrips_eq
-
 theorem mulW_nil (a : ℕ) : mulW [] a = a := rfl
 
 theorem allStrips_map (Ds : List (List ℕ)) : ∀ C : List ℕ, AllStrips Ds C (C.map (mulW Ds))

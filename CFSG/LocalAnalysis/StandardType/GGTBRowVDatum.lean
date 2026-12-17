@@ -14,16 +14,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly TableB
 
-private theorem ggTBRowV_two_dvd_natCard_of_isSimpleGroup {R : Type} [Group R]
-    (hs : IsSimpleGroup R) (hna : ∃ a b : R, a * b ≠ b * a) : 2 ∣ Nat.card R := by
-  rcases finite_or_infinite R with hR | hR
-  · obtain ⟨a, b, hab⟩ := hna
-    by_contra h2
-    have hodd : Odd (Nat.card R) := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp h2)
-    exact hab ((IsSimpleGroup.comm_iff_isSolvable).2 (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd) a b)
-  · rw [Nat.card_eq_zero_of_infinite]
-    exact dvd_zero 2
-
 theorem ggTBRowV_false
     {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     (hHyp : GGCorFiveTwentyHyp p B Bs x L D J)
@@ -49,7 +39,7 @@ theorem ggTBRowV_false
     (fun _ _ _ _ _ _ hP => hP.1) hL
   obtain ⟨R, _, I, F, hs, hna, θ, ⟨-, hBsN, h3I⟩, hBound⟩ := largeEvenRawDatum_exists hraw
   have hLift : GGTorusLift p 0 R :=
-    TypeA.ggTorusLift_zero (ggTBRowV_two_dvd_natCard_of_isSimpleGroup hs hna)
+    TypeA.ggTorusLift_zero (two_dvd_natCard_of_isSimpleGroup hs hna)
   have hBsI : ∀ (b : G) (hb : b ∈ Bs), ggLAut L θ ⟨b, hBsN hb⟩ ∈ I :=
     fun b hb => ggLAut_mem_of_induces L θ hBsN h3I hb
   obtain ⟨hr, h3⟩ := card_range_ggGamma_bstar_ge hcfg hXc θ hBsN hLift

@@ -76,7 +76,7 @@ theorem S18_sec (D : Dict5 X P Z) (hsec : IsSec X L N) (hQ : ⁅N, pCoreOf 2 X�
       ((Subgroup.commutator_mono hFN le_rfl).trans hQ)).Iso orth :=
     (eR.trans (EvenMod.restrictCongr W hsF _ _)).trans eF
   have hcF : cSecIn X L F ≤ pCoreOf 2 X :=
-    (secMod_faithful_iff D _ _).mp (EvenMod.faithful_of_iso eO.symm EvenMod.orth_faithful)
+    (secMod_faithful_iff D _ _).mp (EvenMod.faithful_of_iso eO.symm CFSG.Quasithin.F53Mod.orth_faithful)
   exact ⟨hsw, hCeq, hFeq, hinf, hsup, hCidx, hFcard, hNL,
     isModelSec_of_iso_secMod D _ _ eO.symm hcF⟩
 
@@ -100,7 +100,7 @@ theorem iso_orth_of_isOrthSec (D : Dict5 X P Z) (hsec : IsSec X L N)
     have h1 : D.ψ.ker.relIndex θ.ker = 1 := by omega
     have h2 := Subgroup.relIndex_eq_one.mp h1
     intro g hg
-    have hgX : g ∈ X := EvenMod.cSecIn_le X L N hg
+    have hgX : g ∈ X := S152Fin.cSecIn_le_left X L N hg
     have h3 : (⟨g, hgX⟩ : ↥X) ∈ θ.ker := by rw [hθk]; exact hg
     have h4 := h2 h3
     rw [MonoidHom.mem_ker, D.ker_iff] at h4

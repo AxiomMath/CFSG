@@ -2,71 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Fpf
 public import CFSG.Quasithin.EmptyFaithful.S151bModule
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
-
-private theorem s16h_conj_mem_centerOf {X : Type*} [Group X] {L : Subgroup X} {x z : X}
-    (hx : x ∈ Subgroup.normalizer (L : Set X)) (hz : z ∈ centerOf L) :
-    x * z * x⁻¹ ∈ centerOf L := by
-  obtain ⟨hzL, hzC⟩ := Subgroup.mem_inf.mp hz
-  refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hx z).mp hzL, ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hzC ⊢
-  intro l hl
-  have hl' : x⁻¹ * l * x ∈ L :=
-    (Subgroup.mem_normalizer_iff.mp hx (x⁻¹ * l * x)).mpr (by
-      have h : x * (x⁻¹ * l * x) * x⁻¹ = l := by group
-      rwa [h])
-  calc l * (x * z * x⁻¹) = x * ((x⁻¹ * l * x) * z) * x⁻¹ := by group
-    _ = x * (z * (x⁻¹ * l * x)) * x⁻¹ := by rw [hzC _ hl']
-    _ = (x * z * x⁻¹) * l := by group
-
-private theorem s16h_card_modEq_card_inf_centralizer {X : Type*} [Group X] [Finite X]
-    {p : ℕ} [hp : Fact p.Prime] {x : X} (hx : x ^ p = 1)
-    {Y : Subgroup X} (hxY : x ∈ Subgroup.normalizer (Y : Set X)) :
-    Nat.card Y ≡ Nat.card (Y ⊓ Subgroup.centralizer ({x} : Set X) : Subgroup X) [MOD p] := by
-  classical
-  set R := Subgroup.zpowers x with hR
-  have hRY : R ≤ Subgroup.normalizer (Y : Set X) := Subgroup.zpowers_le.mpr hxY
-  let := Subgroup.conjMulDistribMulActionOfLeNormalizer R Y hRY
-  have hRp : IsPGroup p R := by
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow (p := p) hp.out (m := 1) (i := orderOf x)).mp
-      (orderOf_dvd_of_pow_eq_one (show x ^ p ^ 1 = 1 by rw [pow_one]; exact hx))
-    exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-  have hmod := hRp.card_modEq_card_fixedPoints Y
-  have hsmul : ∀ (r : R) (y : Y), ((r • y : Y) : X) = (r : X) * y * (r : X)⁻¹ := fun r y =>
-    Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe_explicit R Y hRY r y
-  let e : MulAction.fixedPoints R Y ≃
-      (Y ⊓ Subgroup.centralizer ({x} : Set X) : Subgroup X) :=
-    { toFun := fun y => ⟨((y : Y) : X), Subgroup.mem_inf.mpr ⟨(y : Y).2, by
-        rw [Subgroup.mem_centralizer_singleton_iff]
-        have h1 := congrArg Subtype.val (y.2 ⟨x, Subgroup.mem_zpowers x⟩)
-        rw [hsmul] at h1
-        calc ((y : Y) : X) * x = x * (y : Y) * x⁻¹ * x := by rw [h1]
-          _ = x * (y : Y) := by group⟩⟩
-      invFun := fun z => ⟨⟨z, (Subgroup.mem_inf.mp z.2).1⟩, fun r => by
-        apply Subtype.ext
-        rw [hsmul]
-        obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp r.2
-        have hc : Commute x (z : X) :=
-          (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp z.2).2).symm
-        have hcj : Commute (x ^ j) (z : X) := hc.zpow_left j
-        rw [← hj]
-        change x ^ j * (z : X) * (x ^ j)⁻¹ = z
-        rw [hcj.eq, mul_inv_cancel_right]⟩
-      left_inv := fun y => rfl
-      right_inv := fun z => rfl }
-  rwa [Nat.card_congr e] at hmod
-
-private theorem s16h_not_dvd_two_pow_mul_three_pow {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
-    (hq3 : q ≠ 3) (a b : ℕ) : ¬ q ∣ 2 ^ a * 3 ^ b := by
-  intro h
-  rcases hq.dvd_mul.mp h with h2 | h3
-  · exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp (hq.dvd_of_dvd_pow h2))
-  · exact hq3 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp (hq.dvd_of_dvd_pow h3))
 
 private theorem s16h_card_eq_of_dvd_modEq_nine {q c : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     (hq3 : q ≠ 3) (hdiv : c ∣ 9) (hmod : 9 ≡ c [MOD q]) : c = 9 := by
@@ -79,13 +22,13 @@ private theorem s16h_card_eq_of_dvd_modEq_nine {q c : ℕ} (hq : q.Prime) (hq2 :
     have hle : 3 ^ 0 ≤ 9 := by norm_num
     have hdvd : q ∣ 9 - 3 ^ 0 := (Nat.modEq_iff_dvd' hle).mp hmod.symm
     norm_num at hdvd
-    exact s16h_not_dvd_two_pow_mul_three_pow hq hq2 hq3 3 0 (by
+    exact not_dvd_two_pow_mul_three_pow hq hq2 hq3 3 0 (by
       rw [show (2 : ℕ) ^ 3 * 3 ^ 0 = 8 by norm_num]; exact hdvd)
   · exfalso
     have hle : 3 ^ 1 ≤ 9 := by norm_num
     have hdvd : q ∣ 9 - 3 ^ 1 := (Nat.modEq_iff_dvd' hle).mp hmod.symm
     norm_num at hdvd
-    exact s16h_not_dvd_two_pow_mul_three_pow hq hq2 hq3 1 1 (by
+    exact not_dvd_two_pow_mul_three_pow hq hq2 hq3 1 1 (by
       rw [show (2 : ℕ) ^ 1 * 3 ^ 1 = 6 by norm_num]; exact hdvd)
   · norm_num
 
@@ -105,49 +48,15 @@ private theorem s16h_card_eq_of_dvd_modEq_twentyseven {q c : ℕ} (hq : q.Prime)
     have hle : 3 ^ 1 ≤ 27 := by norm_num
     have hdvd : q ∣ 27 - 3 ^ 1 := (Nat.modEq_iff_dvd' hle).mp hmod.symm
     norm_num at hdvd
-    exact s16h_not_dvd_two_pow_mul_three_pow hq hq2 hq3 3 1 (by
+    exact not_dvd_two_pow_mul_three_pow hq hq2 hq3 3 1 (by
       rw [show (2 : ℕ) ^ 3 * 3 ^ 1 = 24 by norm_num]; exact hdvd)
   · exfalso
     have hle : 3 ^ 2 ≤ 27 := by norm_num
     have hdvd : q ∣ 27 - 3 ^ 2 := (Nat.modEq_iff_dvd' hle).mp hmod.symm
     norm_num at hdvd
-    exact s16h_not_dvd_two_pow_mul_three_pow hq hq2 hq3 1 2 (by
+    exact not_dvd_two_pow_mul_three_pow hq hq2 hq3 1 2 (by
       rw [show (2 : ℕ) ^ 1 * 3 ^ 2 = 18 by norm_num]; exact hdvd)
   · norm_num
-
-private theorem s16h_card_of_isElemAbelianOfRank_two {G : Type*} [Group G]
-    (h : IsElemAbelianOfRank 3 2 G) : Nat.card G = 9 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
-  simp [ZMod.card]
-
-private theorem s16h_three_le_orderOf_two_zmod {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
-    (hq3 : q ≠ 3) : 3 ≤ orderOf (2 : ZMod q) := by
-  have : Fact q.Prime := ⟨hq⟩
-  have h2ne0 : (2 : ZMod q) ≠ 0 := by
-    intro h
-    have : q ∣ 2 := (ZMod.natCast_eq_zero_iff 2 q).mp h
-    exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp this)
-  have hpos : 0 < orderOf (2 : ZMod q) := by
-    have h := orderOf_pos (Units.mk0 (2 : ZMod q) h2ne0)
-    rw [← orderOf_units, Units.val_mk0] at h
-    exact h
-  have hle : 1 ≤ 2 ^ orderOf (2 : ZMod q) := Nat.one_le_pow _ 2 (by norm_num)
-  have hdvd : q ∣ 2 ^ orderOf (2 : ZMod q) - 1 := by
-    have h2 : ((2 ^ orderOf (2 : ZMod q) : ℕ) : ZMod q) = 1 := by
-      rw [Nat.cast_pow]; exact pow_orderOf_eq_one (2 : ZMod q)
-    have h3 : ((2 ^ orderOf (2 : ZMod q) - 1 : ℕ) : ZMod q) = 0 := by
-      rw [Nat.cast_sub hle, h2]; simp
-    exact (ZMod.natCast_eq_zero_iff (2 ^ orderOf (2 : ZMod q) - 1) q).mp h3
-  by_contra h
-  have hd : orderOf (2 : ZMod q) = 1 ∨ orderOf (2 : ZMod q) = 2 := by omega
-  rcases hd with h1 | h2
-  · rw [h1] at hdvd
-    norm_num at hdvd
-    exact hq.ne_one hdvd
-  · rw [h2] at hdvd
-    norm_num at hdvd
-    exact hq3 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp hdvd)
 
 private theorem s16h_isElemAbelianOfRank_comm {G : Type*} [Group G] {p n : ℕ}
     (h : IsElemAbelianOfRank p n G) :
@@ -170,49 +79,6 @@ section Helpers
 
 variable {V : Type*} [CommGroup V]
 
-private lemma s16h_commute_zpowers {x g : MulAut V} (hxg : g * x = x * g) {y : MulAut V}
-    (hy : y ∈ Subgroup.zpowers x) : g * y = y * g := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  exact (show Commute g x from hxg).zpow_right n
-
-private lemma s16h_commSub_zpowers_invariant {x g : MulAut V} {U : Subgroup V}
-    (hxg : g * x = x * g) (hU : ∀ u ∈ U, g u ∈ U) {c : V}
-    (hc : c ∈ commSub U (Subgroup.zpowers x)) :
-    g c ∈ commSub U (Subgroup.zpowers x) := by
-  refine Subgroup.closure_induction (p := fun c _ => g c ∈ commSub U (Subgroup.zpowers x))
-    ?_ ?_ ?_ ?_ hc
-  · rintro _ ⟨y, hy, w, hw, rfl⟩
-    have hyg : g * y = y * g := s16h_commute_zpowers hxg hy
-    have h1 : g (y w) = y (g w) := by rw [← MulAut.mul_apply, hyg, MulAut.mul_apply]
-    rw [map_mul, map_inv, h1]
-    exact Subgroup.subset_closure ⟨y, hy, g w, hU w hw, rfl⟩
-  · rw [map_one]; exact Subgroup.one_mem _
-  · intro a b _ _ ha hb
-    rw [map_mul]; exact Subgroup.mul_mem _ ha hb
-  · intro a _ ha
-    rw [map_inv]; exact Subgroup.inv_mem _ ha
-
-private lemma s16h_inf_fixV_zpowers_invariant {x g : MulAut V} {U : Subgroup V}
-    (hxg : g * x = x * g) (hU : ∀ u ∈ U, g u ∈ U) {c : V}
-    (hc : c ∈ U ⊓ fixV (Subgroup.zpowers x)) :
-    g c ∈ U ⊓ fixV (Subgroup.zpowers x) := by
-  obtain ⟨hcU, hcfix⟩ := Subgroup.mem_inf.mp hc
-  refine Subgroup.mem_inf.mpr ⟨hU c hcU, ?_⟩
-  rw [mem_fixV] at hcfix ⊢
-  intro y hy
-  have hyg : y * g = g * y := (s16h_commute_zpowers hxg hy).symm
-  rw [← MulAut.mul_apply, hyg, MulAut.mul_apply, hcfix y hy]
-
-private lemma s16h_centSub_sup (U₁ U₂ : Subgroup V) :
-    centSub (U₁ ⊔ U₂) = centSub U₁ ⊓ centSub U₂ := by
-  ext g
-  rw [mem_centSub, Subgroup.mem_inf, mem_centSub, mem_centSub]
-  exact ⟨fun h => ⟨fun u hu => h u (Subgroup.mem_sup_left hu),
-      fun u hu => h u (Subgroup.mem_sup_right hu)⟩,
-    fun h u hu => by
-      obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.mp hu
-      rw [map_mul, h.1 a ha, h.2 b hb]⟩
-
 end Helpers
 
 theorem s16h_commute_of_normalizes_nine {X : Type*} [Group X] [Finite X] {L E : Subgroup X}
@@ -228,7 +94,7 @@ theorem s16h_commute_of_normalizes_nine {X : Type*} [Group X] [Finite X] {L E : 
   have hCdiv : Nat.card C ∣ Nat.card L := by
     rw [hC]; exact Subgroup.card_dvd_of_le inf_le_left
   have hmod : Nat.card L ≡ Nat.card C [MOD q] := by
-    rw [hC]; exact s16h_card_modEq_card_inf_centralizer hxq hxL
+    rw [hC]; exact CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16h_card_modEq_card_inf_centralizer hxq hxL
   have hCL : C = L := by
     rcases hL with hE9 | h312
     · have hcardL : Nat.card ↥L = 9 := by
@@ -263,11 +129,11 @@ theorem s16h_commute_of_normalizes_nine {X : Type*} [Group X] [Finite X] {L E : 
         rw [Subgroup.mem_normalizer_iff]
         intro z
         constructor
-        · intro hz; exact s16h_conj_mem_centerOf hxL hz
+        · intro hz; exact F112R.St84.conj_mem_centerOf_tor hxL hz
         · intro hz
-          have h := s16h_conj_mem_centerOf (Subgroup.inv_mem _ hxL) hz
+          have h := F112R.St84.conj_mem_centerOf_tor (Subgroup.inv_mem _ hxL) hz
           simpa [mul_assoc] using h
-      have hZmod := s16h_card_modEq_card_inf_centralizer (Y := centerOf L) hxq hxZ
+      have hZmod := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16h_card_modEq_card_inf_centralizer (Y := centerOf L) hxq hxZ
       have hCz_dvd : Nat.card ↥(centerOf L ⊓ Subgroup.centralizer ({x} : Set X)) ∣ 3 := by
         rw [← hZcard]
         exact Subgroup.card_dvd_of_le inf_le_left
@@ -282,7 +148,7 @@ theorem s16h_commute_of_normalizes_nine {X : Type*} [Group X] [Finite X] {L E : 
           have hle : 3 ^ 0 ≤ 3 := by norm_num
           have hdvd : q ∣ 3 - 3 ^ 0 := (Nat.modEq_iff_dvd' hle).mp hZmod.symm
           norm_num at hdvd
-          exact s16h_not_dvd_two_pow_mul_three_pow hq hq2 hq3 1 0 (by
+          exact not_dvd_two_pow_mul_three_pow hq hq2 hq3 1 0 (by
             rw [show (2 : ℕ) ^ 1 * 3 ^ 0 = 2 by norm_num]; exact hdvd)
         · rw [hk]; norm_num
       have hZleC : centerOf L ≤ C := by
@@ -321,7 +187,7 @@ theorem s16h_card_le_mul_cent_of_six {W : Type} [CommGroup W] [Finite W]
   have hB : IsPGroup 3 ↥L := by
     rcases hL with hE9 | h312
     · exact IsPGroup.of_card (n := 2) (by
-        rw [s16h_card_of_isElemAbelianOfRank_two hE9]; norm_num)
+        rw [A38c10.card_eq_nine_of_elemAbelian hE9]; norm_num)
     · exact IsPGroup.of_card (n := 3) h312.2.1
   let U : Subgroup W := commSub (⊤ : Subgroup W) L
   have hUB : ∀ b ∈ L, ∀ u ∈ U, b u ∈ U := fun b hb u hu =>
@@ -370,7 +236,7 @@ theorem s16h_card_le_mul_cent_of_E9_eight {W : Type} [CommGroup W] [Finite W]
   have hBE : ∀ b ∈ L, ∀ x ∈ E, b * x = x * b := fun b hb x hx =>
     (s16h_commute_of_normalizes_nine (X := MulAut W) hq hq2 hq3 (Or.inl hL) hEn hE.2
       x hx b hb).symm
-  have hcardL : Nat.card ↥L = 9 := s16h_card_of_isElemAbelianOfRank_two hL
+  have hcardL : Nat.card ↥L = 9 := A38c10.card_eq_nine_of_elemAbelian hL
   have hB : IsPGroup 3 ↥L :=
     IsPGroup.of_card (n := 2) (by rw [hcardL]; norm_num)
   obtain ⟨hcommL, hpowL⟩ := s16h_comm_pow_of_isElemAbelianOfRank_two hL

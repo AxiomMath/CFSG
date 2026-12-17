@@ -57,9 +57,9 @@ theorem commute_rootSL2 (F : Type) [Field F] {i j : Fin 4} (hij : i ≠ j)
   have hri : IsRoot Tag.E6 (fourRoots i) := RootOps.isRootB_iff.1 (hroot i)
   have hrj : IsRoot Tag.E6 (fourRoots j) := RootOps.isRootB_iff.1 (hroot j)
   refine commute_of_mem_rootPair F hij ?_ ?_
-  · rw [← range_rootSL2_of_isRoot hri]
+  · rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hri]
     exact MonoidHom.mem_range.2 ⟨A, rfl⟩
-  · rw [← range_rootSL2_of_isRoot hrj]
+  · rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hrj]
     exact MonoidHom.mem_range.2 ⟨B, rfl⟩
 
 theorem exists_inverter_data_adjoint (F : Type) [Field F] [Finite F] (h3 : (3 : F) ≠ 0) :

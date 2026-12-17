@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.F134LieG2Power
 public import CFSG.RankThree.Chevalley.EvenRealThreeCentralizingInvolution
 public import CFSG.Quasithin.Vol2.F134LieG2Borel
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -53,17 +55,6 @@ theorem false_of_forall_conj_eq_pow {A : Type} [Group A] [Finite A] {L P T : Sub
     rw [← hP, Nat.card_zpowers, hx3] at h9
     norm_num at h9
 
-theorem exists_mulEquiv_map_eq {X Y : Type*} [Group X] [Group Y] [Finite X] {p : ℕ}
-    [Fact p.Prime] (e₀ : X ≃* Y) (S : Sylow p X) (S' : Sylow p Y) :
-    ∃ e : X ≃* Y, (S : Subgroup X).map e.toMonoidHom = S' := by
-  have : Finite Y := Finite.of_equiv X e₀.toEquiv
-  have hsurj : Function.Surjective e₀.toMonoidHom := e₀.surjective
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y (S.mapSurjective hsurj) S'
-  refine ⟨e₀.trans (MulAut.conj g), ?_⟩
-  rw [← hg, CFSG.LieType.Chevalley.coe_smul_sylow_eq_map, Sylow.coe_mapSurjective,
-    Subgroup.map_map]
-  rfl
-
 end CFSG.Quasithin.F134.LieG2
 
 namespace CFSG.Quasithin.P134
@@ -90,10 +81,10 @@ theorem facts134E9_g2Even :
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two (by omega) hK
   have hUcard : Nat.card (posUnipotent .G2 K) = 2 ^ (6 * n) := by
-    rw [card_posUnipotent, ncard_posRoots_G2, hK, ← pow_mul, mul_comm]
+    rw [card_posUnipotent, CFSG.Timmesfeld.ExceptionalOrders.ncard_posRoots_G2, hK, ← pow_mul, mul_comm]
   obtain ⟨hUp, hUi⟩ := isPGroup_and_not_dvd_index 2 hUC card_posUnipotent
   have hS := E9Config.isSylowTwoOf_inf hcfg
-  obtain ⟨e, he⟩ := exists_mulEquiv_map_eq e₀ (hUp.toSylow hUi)
+  obtain ⟨e, he⟩ := exists_mulEquiv_map_sylow_eq e₀ (hUp.toSylow hUi)
     ((hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm).toSylow hS.2.2)
   replace he : ((posUnipotent .G2 K).subgroupOf (adjointGroup .G2 K)).map e.toMonoidHom =
       (T ⊓ L).subgroupOf L := he
@@ -105,7 +96,7 @@ theorem facts134E9_g2Even :
     rw [← he, Subgroup.mem_map_equiv] at hw
     exact hw
   have hcardU' : Nat.card ((T ⊓ L).subgroupOf L) = Nat.card (posUnipotent .G2 K) := by
-    rw [← he, Subgroup.card_map_of_injective he_inj, card_subgroupOf_of_le hUC]
+    rw [← he, Subgroup.card_map_of_injective he_inj, natCard_subgroupOf_eq_natCard_of_le hUC]
   have hcomap : ∀ S : Subgroup L, Nat.card (S.comap e.toMonoidHom) = Nat.card S := by
     intro S
     rw [← Subgroup.card_map_of_injective he_inj,
@@ -116,7 +107,7 @@ theorem facts134E9_g2Even :
     change ((e x : L) : A) ∈ P ⊔ T ⊓ L
     exact le_sup_left (α := Subgroup A) hx
   have hPCcard : Nat.card PC = 9 := by
-    rw [hPC, hcomap, card_subgroupOf_of_le hcfg.le, hcfg.card]
+    rw [hPC, hcomap, natCard_subgroupOf_eq_natCard_of_le hcfg.le, hcfg.card]
   have hHm : HC.map (adjointGroup .G2 K).subtype ≤ borelGroup .G2 K := by
     refine le_borelGroup_of_card_eq hK hn (Subgroup.map_subtype_le HC) (fun u hu => ?_) ?_
       (Subgroup.map_mono hPHC) ?_ ?_
@@ -126,8 +117,8 @@ theorem facts134E9_g2Even :
       change ((e ⟨u, hUC hu⟩ : L) : A) ∈ P ⊔ T ⊓ L
       exact le_sup_right (α := Subgroup A) h1
     · rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hHC, hcomap,
-        card_subgroupOf_of_le (E9Config.sup_inf_le hcfg), E9Config.card_sup_inf hcfg,
-        ← card_subgroupOf_of_le hS.1, hcardU']
+        natCard_subgroupOf_eq_natCard_of_le (E9Config.sup_inf_le hcfg), E9Config.card_sup_inf hcfg,
+        ← natCard_subgroupOf_eq_natCard_of_le hS.1, hcardU']
     · rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hPCcard]
     · rintro _ ⟨y, hy, rfl⟩
       have hy3 : e (y ^ 3) = 1 := by
@@ -136,7 +127,7 @@ theorem facts134E9_g2Even :
       rw [← map_pow, (MulEquiv.map_eq_one_iff e).1 hy3, map_one]
   have hdisj : Disjoint PC ((posUnipotent .G2 K).subgroupOf (adjointGroup .G2 K)) := by
     refine Subgroup.disjoint_of_coprime_natCard ?_
-    rw [hPCcard, card_subgroupOf_of_le hUC, hUcard]
+    rw [hPCcard, natCard_subgroupOf_eq_natCard_of_le hUC, hUcard]
     exact Nat.Coprime.pow_right _ (by norm_num)
   refine false_of_forall_conj_eq_pow hcfg fun t ht => ?_
   set β : MulAut L := MulAut.conjNormal t with hβ

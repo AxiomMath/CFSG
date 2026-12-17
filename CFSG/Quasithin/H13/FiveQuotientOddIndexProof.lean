@@ -7,6 +7,16 @@ public import CFSG.Quasithin.Recognition.CertU33Psu
 public import CFSG.Quasithin.Recognition.CertU33Wreath
 public import CFSG.Timmesfeld.Final.PSU33
 public import CFSG.Quasithin.Background.F2Equiv
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -57,35 +67,6 @@ theorem eq_top_of_toPermHom_eq_one {X : Subgroup Q}
   rw [MulAction.Quotient.smul_mk, smul_eq_mul, mul_one, QuotientGroup.eq, inv_inv, mul_one] at hg
   exact hg
 
-theorem eq_top_of_index_le_four [Finite Q] [Group.IsPerfect Q] {X : Subgroup Q}
-    (hX : X.index ≤ 4) : X = ⊤ := by
-  classical
-  let φ := MulAction.toPermHom Q (Q ⧸ X)
-  have hsolv : Group.IsSolvable (Perm (Q ⧸ X)) :=
-    Perm.isSolvable (by rw [← Subgroup.index_eq_card]; exact hX)
-  have hrange : Group.IsSolvable φ.range := inferInstance
-  have hperf : Group.IsPerfect φ.range :=
-    Group.IsPerfect.ofSurjective (f := φ.rangeRestrict) φ.rangeRestrict_surjective
-  have hsub : Subsingleton φ.range := by
-    by_contra hnt
-    rw [not_subsingleton_iff_nontrivial] at hnt
-    exact Group.IsPerfect.not_isSolvable φ.range hrange
-  apply eq_top_of_toPermHom_eq_one
-  intro g
-  have := Subsingleton.elim (φ.rangeRestrict g) 1
-  exact congrArg Subtype.val this
-
-theorem isPerfect_of_simple [IsSimpleGroup Q] (hnonab : ∃ a b : Q, a * b ≠ b * a) :
-    Group.IsPerfect Q := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnonab
-    have h' : ⁅(⊤ : Subgroup Q), (⊤ : Subgroup Q)⁆ = ⊥ := by rw [← commutator_def]; exact h
-    have hc := (Subgroup.commutator_eq_bot_iff_le_centralizer).1 h'
-    exact hab (Subgroup.mem_centralizer_iff.1 (hc (Subgroup.mem_top b)) a (Subgroup.mem_top a))
-  · exact h
-
 theorem nonabelian_of_simple_of_orderOf_eq_eight [Finite Q] [IsSimpleGroup Q] {g : Q}
     (hg : orderOf g = 8) : ∃ a b : Q, a * b ≠ b * a := by
   by_contra hcomm
@@ -115,7 +96,7 @@ theorem index_ne_nine_of_simple [Finite Q] [IsSimpleGroup Q] {g : Q} (hg : order
       norm_num at h9
   have hinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).1 hker
   have hord : orderOf (φ g) = 8 := by rw [orderOf_injective φ hinj, hg]
-  have hperf := isPerfect_of_simple (nonabelian_of_simple_of_orderOf_eq_eight hg)
+  have hperf := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup (nonabelian_of_simple_of_orderOf_eq_eight hg)
   let _ : Fintype (Q ⧸ X) := Fintype.ofFinite _
   have hsign : Perm.sign (φ g) = 1 := by
     have hle : commutator Q ≤ (Perm.sign.comp φ).ker := Group.Abelianization.commutator_le_ker _
@@ -126,24 +107,11 @@ theorem index_ne_nine_of_simple [Finite Q] [IsSimpleGroup Q] {g : Q} (hg : order
   rw [sign_eq_neg_one_of_orderOf_eq_eight hcard hord] at hsign
   exact absurd hsign (by decide)
 
-theorem isSolvable_of_card {X : Type*} [Group X] [Finite X] {p q a b : ℕ} (hp : p.Prime)
-    (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card X = p ^ a * q ^ b) : Group.IsSolvable X := by
-  let _ := Fintype.ofFinite X
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rw [← Nat.card_eq_fintype_card]; exact h)
-
 end CFSG.Quasithin.H13.FiveQuotientOddIndex
 
 namespace CFSG.Quasithin.H13.FiveQuotientOddIndex
 
 variable {Q : Type*} [Group Q]
-
-theorem nonabelian_of_simple_of_not_prime [Finite Q] [IsSimpleGroup Q]
-    (hn : ¬ (Nat.card Q).Prime) : ∃ a b : Q, a * b ≠ b * a := by
-  by_contra hcomm
-  push Not at hcomm
-  let _ : CommGroup Q := { ‹Group Q› with mul_comm := hcomm }
-  exact hn (IsSimpleGroup.prime_card (α := Q))
 
 theorem dvd_of_odd_dvd {i k m : ℕ} (hi : ¬ 2 ∣ i) (h : i ∣ 2 ^ k * m) : i ∣ m :=
   (Nat.Coprime.pow_right k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hi).symm).dvd_of_dvd_mul_left h
@@ -192,7 +160,7 @@ theorem fiveQuotientOddIndexSolvable_holds :
   rcases hQ with ⟨⟨e⟩⟩ | hL | ⟨⟨e⟩⟩ | ⟨hperf, hZ, ⟨e⟩⟩ | hU
   ·
     have h : Nat.card Q = 60 := by
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin 5 (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 5 (by norm_num)]
       decide
     rw [h, show (60 : ℕ) = 2 ^ 2 * 15 by norm_num] at hdvdQ
     have hi := Nat.mem_divisors.2 ⟨dvd_of_odd_dvd hodd hdvdQ, by norm_num⟩
@@ -201,13 +169,13 @@ theorem fiveQuotientOddIndexSolvable_holds :
     rw [h] at hmul
     rcases hi with hi | hi | hi | hi <;> rw [hi] at hmul
     · exact absurd hi hidx1
-    · exact isSolvable_of_card p2 p5 (by norm_num) (a := 2) (b := 1) (by omega)
-    · exact isSolvable_of_card p2 p3 (by norm_num) (a := 2) (b := 1) (by omega)
-    · exact isSolvable_of_card p2 p3 (by norm_num) (a := 2) (b := 0) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p5 (by norm_num) (a := 2) (b := 1) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p3 (by norm_num) (a := 2) (b := 1) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p3 (by norm_num) (a := 2) (b := 0) (by omega)
   ·
     have h : Nat.card Q = 168 := by
-      obtain ⟨e⟩ := nonempty_mulEquiv_sl_two_of_lieModel hL
-      rw [Nat.card_congr e.toEquiv, card_sl_three_zmod_two]
+      obtain ⟨e⟩ := Vol2.Ch11.OE2.nonempty_sl_of_lieModel hL
+      rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3]
     rw [h, show (168 : ℕ) = 2 ^ 3 * 21 by norm_num] at hdvdQ
     have hi := Nat.mem_divisors.2 ⟨dvd_of_odd_dvd hodd hdvdQ, by norm_num⟩
     rw [show Nat.divisors 21 = {1, 3, 7, 21} by decide] at hi
@@ -215,18 +183,18 @@ theorem fiveQuotientOddIndexSolvable_holds :
     rw [h] at hmul
     rcases hi with hi | hi | hi | hi <;> rw [hi] at hmul
     · exact absurd hi hidx1
-    · exact isSolvable_of_card p2 p7 (by norm_num) (a := 3) (b := 1) (by omega)
-    · exact isSolvable_of_card p2 p3 (by norm_num) (a := 3) (b := 1) (by omega)
-    · exact isSolvable_of_card p2 p3 (by norm_num) (a := 3) (b := 0) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p7 (by norm_num) (a := 3) (b := 1) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p3 (by norm_num) (a := 3) (b := 1) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p3 (by norm_num) (a := 3) (b := 0) (by omega)
   ·
     have h : Nat.card Q = 360 := by
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin 6 (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
       decide
     have : IsSimpleGroup (alternatingGroup (Fin 6)) :=
       alternatingGroup.isSimpleGroup (by simp)
     have : IsSimpleGroup Q := e.isSimpleGroup
     have : Group.IsPerfect Q :=
-      isPerfect_of_simple (nonabelian_of_simple_of_not_prime (by rw [h]; norm_num))
+      Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [h]; norm_num))
     rw [h, show (360 : ℕ) = 2 ^ 3 * 45 by norm_num] at hdvdQ
     have hi := Nat.mem_divisors.2 ⟨dvd_of_odd_dvd hodd hdvdQ, by norm_num⟩
     rw [show Nat.divisors 45 = {1, 3, 5, 9, 15, 45} by decide] at hi
@@ -236,14 +204,14 @@ theorem fiveQuotientOddIndexSolvable_holds :
     · exact absurd hi hidx1
     · exact absurd (eq_top_of_index_le_four (by omega)) hne
     all_goals rw [hi] at hmul
-    · exact isSolvable_of_card p2 p3 (by norm_num) (a := 3) (b := 2) (by omega)
-    · exact isSolvable_of_card p2 p5 (by norm_num) (a := 3) (b := 1) (by omega)
-    · exact isSolvable_of_card p2 p3 (by norm_num) (a := 3) (b := 1) (by omega)
-    · exact isSolvable_of_card p2 p3 (by norm_num) (a := 3) (b := 0) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p3 (by norm_num) (a := 3) (b := 2) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p5 (by norm_num) (a := 3) (b := 1) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p3 (by norm_num) (a := 3) (b := 1) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p3 (by norm_num) (a := 3) (b := 0) (by omega)
   ·
     have h : Nat.card Q = 1080 := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Q),
-        Nat.card_congr e.toEquiv, card_alternatingGroup_fin 6 (by norm_num), hZ]
+        Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num), hZ]
       decide
     rw [h, show (1080 : ℕ) = 2 ^ 3 * 135 by norm_num] at hdvdQ
     have hi := Nat.mem_divisors.2 ⟨dvd_of_odd_dvd hodd hdvdQ, by norm_num⟩
@@ -254,7 +222,7 @@ theorem fiveQuotientOddIndexSolvable_holds :
     · exact absurd hi hidx1
     · exact absurd (eq_top_of_index_le_four (by omega)) hne
     · rw [hi] at hmul
-      exact isSolvable_of_card p2 p3 (by norm_num) (a := 3) (b := 3) (by omega)
+      exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p3 (by norm_num) (a := 3) (b := 3) (by omega)
     ·
       have hX120 : Nat.card X = 120 := by rw [hi] at hmul; omega
       by_cases hZX : Subgroup.center Q ≤ X
@@ -268,7 +236,7 @@ theorem fiveQuotientOddIndexSolvable_holds :
           rw [hX120, hZX3] at this
           omega
         have : Group.IsSolvable (X ⧸ ZX) :=
-          isSolvable_of_card p2 p5 (by norm_num) (a := 3) (b := 1) (by rw [hq]; norm_num)
+          SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p5 (by norm_num) (a := 3) (b := 1) (by rw [hq]; norm_num)
         have : Group.IsSolvable ZX := Group.isSolvable_of_comm fun a b => by
           have ha : ((a : X) : Q) ∈ Subgroup.center Q := Subgroup.mem_subgroupOf.1 a.2
           exact Subtype.ext (Subtype.ext (Subgroup.mem_center_iff.1 ha _).symm)
@@ -303,21 +271,21 @@ theorem fiveQuotientOddIndexSolvable_holds :
               (IsPGroup.isMulCommutative_of_card_eq_prime_sq hQX)
           rw [Group.IsPerfect.commutator_eq_top] at hle
           exact hne (top_le_iff.1 hle)
-        · have hYt := eq_top_of_index_le_four (X := Y) (by omega)
+        · have hYt := eq_top_of_index_le_four (H := Y) (by omega)
           rw [hYt, Subgroup.index_top] at hY3
           omega
         · rw [hY9] at hrel
           exact hrel1 (by omega)
     all_goals rw [hi] at hmul
-    · exact isSolvable_of_card p2 p3 (by norm_num) (a := 3) (b := 2) (by omega)
-    · exact isSolvable_of_card p2 p5 (by norm_num) (a := 3) (b := 1) (by omega)
-    · exact isSolvable_of_card p2 p3 (by norm_num) (a := 3) (b := 1) (by omega)
-    · exact isSolvable_of_card p2 p3 (by norm_num) (a := 3) (b := 0) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p3 (by norm_num) (a := 3) (b := 2) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p5 (by norm_num) (a := 3) (b := 1) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p3 (by norm_num) (a := 3) (b := 1) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p3 (by norm_num) (a := 3) (b := 0) (by omega)
   ·
-    have h : Nat.card Q = 6048 := card_of_statedClassicalModel_psu_three_three
-      (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hU)
+    have h : Nat.card Q = 6048 := Open.StatedAPI.card_of_statedClassicalModel_psu_three_three
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hU)
     obtain ⟨hsimple, g, hg⟩ := psu33_simple_and_order_eight hU
-    have : Group.IsPerfect Q := isPerfect_of_simple (nonabelian_of_simple_of_orderOf_eq_eight hg)
+    have : Group.IsPerfect Q := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup (nonabelian_of_simple_of_orderOf_eq_eight hg)
     rw [h, show (6048 : ℕ) = 2 ^ 5 * 189 by norm_num] at hdvdQ
     have hi := Nat.mem_divisors.2 ⟨dvd_of_odd_dvd hodd hdvdQ, by norm_num⟩
     rw [show Nat.divisors 189 = {1, 3, 7, 9, 21, 27, 63, 189} by decide] at hi
@@ -327,12 +295,12 @@ theorem fiveQuotientOddIndexSolvable_holds :
     · exact absurd hi hidx1
     · exact absurd (eq_top_of_index_le_four (by omega)) hne
     · rw [hi] at hmul
-      exact isSolvable_of_card p2 p3 (by norm_num) (a := 5) (b := 3) (by omega)
+      exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p3 (by norm_num) (a := 5) (b := 3) (by omega)
     · exact absurd hi (index_ne_nine_of_simple hg X)
     all_goals rw [hi] at hmul
-    · exact isSolvable_of_card p2 p3 (by norm_num) (a := 5) (b := 2) (by omega)
-    · exact isSolvable_of_card p2 p7 (by norm_num) (a := 5) (b := 1) (by omega)
-    · exact isSolvable_of_card p2 p3 (by norm_num) (a := 5) (b := 1) (by omega)
-    · exact isSolvable_of_card p2 p3 (by norm_num) (a := 5) (b := 0) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p3 (by norm_num) (a := 5) (b := 2) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p7 (by norm_num) (a := 5) (b := 1) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p3 (by norm_num) (a := 5) (b := 1) (by omega)
+    · exact SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard p2 p3 (by norm_num) (a := 5) (b := 0) (by omega)
 
 end CFSG.Quasithin.H13

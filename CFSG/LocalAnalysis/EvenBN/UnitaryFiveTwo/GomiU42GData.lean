@@ -86,7 +86,7 @@ theorem centralizer_e₂_inf_H (h : d.Hyp) :
         rw [← d.inf_centralizer_e₂]
         exact mem_inf.2 ⟨hl, hlC⟩
       rw [hxlc]
-      exact mul_mem (mem_sup_right hl') (mem_sup_left hc')
+      exact mul_mem (Subgroup.mem_sup_right hl') (Subgroup.mem_sup_left hc')
     · exfalso
       have hσ' : UnitaryFiveTwo.fieldFactor (h.act ⟨x, hxH⟩) ≠ 1 := hσ
       obtain ⟨s, hs⟩ := exists_eq_conj_mul_fld hσ'

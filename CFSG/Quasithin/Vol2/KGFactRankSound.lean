@@ -113,7 +113,7 @@ theorem nodeCheck_sound (h : Cayley N g gi par cl gens ι) {Q : Subgroup Γ}
         rintro _ ⟨e, he, rfl⟩
         show ι c * e * (ι c)⁻¹ ∈ Q
         exact Q.mul_mem (Q.mul_mem (hιQ c hcN) (hEQ he)) (Q.inv_mem (hιQ c hcN))
-      have hE'ab : IsElemAbelian 2 E' := CFSG.QuasithinUnique.Lin2.isElemAbelian_map' hE _
+      have hE'ab : IsElemAbelian 2 E' := LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hE _
       have hFE' : ∀ f ∈ rc.1 :: F, ι f ∈ E' := by
         intro f hf
         rcases List.mem_cons.mp hf with rfl | hf
@@ -180,7 +180,7 @@ theorem elemAbelianLt_of_le_sylow {Γ : Type} [Group Γ] [Finite Γ] {Q : Subgro
     exact Subgroup.pointwise_smul_le_pointwise_smul_iff.mpr hP'
   have hab : IsElemAbelian 2 (MulAut.conj g • E) := by
     rw [Subgroup.pointwise_smul_def]
-    exact CFSG.QuasithinUnique.Lin2.isElemAbelian_map' hE _
+    exact LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hE _
   have hcard : Nat.card ↥(MulAut.conj g • E) = Nat.card E :=
     (Nat.card_congr (Subgroup.equivSMul _ _).toEquiv).symm
   rw [← hcard]

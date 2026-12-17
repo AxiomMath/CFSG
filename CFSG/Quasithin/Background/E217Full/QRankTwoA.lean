@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.D2Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,52 +12,22 @@ open CFSG.Quasithin
 
 variable {V : Type*} [CommGroup V]
 
-private theorem mem_fixV_zpowers_iff' {g : MulAut V} {v : V} :
-    v ∈ fixV (Subgroup.zpowers g) ↔ g v = v := by
-  constructor
-  · intro h
-    exact h g (Subgroup.mem_zpowers g)
-  · intro h x hx
-    have : Subgroup.zpowers g ≤ MulAction.stabilizer (MulAut V) v := by
-      rw [Subgroup.zpowers_le]
-      exact h
-    exact this hx
-
 private theorem comm_apply' {z x : MulAut V} (hxz : x * z = z * x) (u : V) :
     x (z u) = z (x u) := by
   have h := DFunLike.congr_fun hxz u
   rwa [MulAut.mul_apply, MulAut.mul_apply] at h
 
-private theorem zz_apply' {z : MulAut V} (hz : z * z = 1) (u : V) : z (z u) = u := by
-  have h := DFunLike.congr_fun hz u
-  rwa [MulAut.mul_apply, MulAut.one_apply] at h
-
-private theorem inv_self' (hV : ∀ v : V, v ^ 2 = 1) (v : V) : v⁻¹ = v := by
-  have := hV v
-  rw [pow_two, mul_eq_one_iff_eq_inv] at this
-  exact this.symm
-
-private theorem cancel_aux {p q r s : V} (h : p * q⁻¹ = r * s⁻¹) : p * r⁻¹ = q * s⁻¹ := by
-  rw [mul_inv_eq_iff_eq_mul] at h ⊢
-  rw [h]
-  ac_rfl
-
-theorem fixV_zpowers_invariant {z x : MulAut V} (hxz : x * z = z * x) {w : V}
-    (hw : w ∈ fixV (Subgroup.zpowers z)) : x w ∈ fixV (Subgroup.zpowers z) := by
-  rw [mem_fixV_zpowers_iff'] at hw ⊢
-  rw [← comm_apply' hxz w, hw]
-
 theorem commutator_mem_of_fix (hV : ∀ v : V, v ^ 2 = 1) {z x : MulAut V} (hz : z * z = 1)
     (hxz : x * z = z * x) (hx : x ∈ centSub (fixV (Subgroup.zpowers z))) (v : V) :
     x v * v⁻¹ ∈ fixV (Subgroup.zpowers z) := by
   have hb : z v * v⁻¹ ∈ fixV (Subgroup.zpowers z) := by
-    rw [mem_fixV_zpowers_iff', map_mul, map_inv, zz_apply' hz, inv_self' hV (z v),
-      inv_self' hV v, mul_comm]
+    rw [mem_fixV_zpowers_iff_apply, map_mul, map_inv, mulAut_apply_apply_of_mul_self hz, inv_eq_self_of hV (z v),
+      inv_eq_self_of hV v, mul_comm]
   have hxb : x (z v * v⁻¹) = z v * v⁻¹ := mem_centSub.1 hx _ hb
   have h1 : x (z v) * (x v)⁻¹ = z v * v⁻¹ := by
     rw [← hxb, map_mul, map_inv]
-  rw [mem_fixV_zpowers_iff', map_mul, map_inv, ← comm_apply' hxz v]
-  exact cancel_aux h1
+  rw [mem_fixV_zpowers_iff_apply, map_mul, map_inv, ← comm_apply' hxz v]
+  exact szd_div_swap h1
 
 theorem isElemAbelian2_inf_centSub (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (MulAut V)}
     {z : MulAut V} (hz : z * z = 1) (hzc : ∀ x ∈ X, x * z = z * x) :
@@ -90,7 +62,7 @@ theorem isElemAbelian2_inf_centSub (hV : ∀ v : V, v ^ 2 = 1) {X : Subgroup (Mu
     have hsq : a v * a v = 1 := by
       rw [← pow_two]
       exact hV _
-    rw [h2, inv_self' hV v]
+    rw [h2, inv_eq_self_of hV v]
     calc a v * v * a v = (a v * a v) * v := by ac_rfl
       _ = v := by rw [hsq, one_mul]
 

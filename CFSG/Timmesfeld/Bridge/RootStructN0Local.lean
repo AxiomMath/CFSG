@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.RootStructN0Bad
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,7 +65,7 @@ theorem ThinAllBad.false_of_special_of_collinear (h : Hyp G D) (hc : RootClosure
     exact mul_sq_mem_of_orderOf_eq_four hclass hD hv₂ hv₁ (by rwa [orderOf_mul_comm_eq])
   obtain ⟨w, hw⟩ : ∃ w : G, w = (v₁ * v₂) ^ 2 := ⟨_, rfl⟩
   rw [← hw] at hwD hv₁w hv₂w hv₁wD hv₂wD
-  have hv₁v₂ : ¬ Commute v₁ v₂ := not_commute_of_orderOf_mul_eq_four hv₁2 hv₂2 h4v
+  have hv₁v₂ : ¬ Commute v₁ v₂ := Moufang.not_commute_of_orderOf_eq_four hv₁2 hv₂2 h4v
   have hwT₁ : w ∉ rootSet D v₁ := fun hT => hv₁v₂ ((hT.2 v₂ hv₂).1 hv₂w.symm)
   have hwT₂ : w ∉ rootSet D v₂ := fun hT => hv₁v₂ ((hT.2 v₁ hv₁).1 hv₁w.symm).symm
   have hwv₁D : w * v₁ ∈ D := by rw [← hv₁w.eq]; exact hv₁wD
@@ -74,7 +75,7 @@ theorem ThinAllBad.false_of_special_of_collinear (h : Hyp G D) (hc : RootClosure
   have hwL₂ := hbad.mem_line_of_oneOpposite h hc hs hconn hAll h3 hv₂ hc₂ hx₂ hv₂x₂ hoddv₂x₂
     hv₂c₂ hv₂c₂D h4c₂x₂ hwD hv₂w hv₂wD hwT₂ hv₁ hv₁w.symm hwv₁D h4v₁x₂
   have hc₁c₂ : ¬ Commute c₁ c₂ :=
-    not_commute_of_orderOf_mul_eq_four (hD.mul_self_eq_one hc₁) (hD.mul_self_eq_one hc₂) h4c
+    Moufang.not_commute_of_orderOf_eq_four (hD.mul_self_eq_one hc₁) (hD.mul_self_eq_one hc₂) h4c
   have hwc₁ : Commute w c₁ :=
     commute_of_mem_sup_rootGroup hv₁ hc₁ hv₁c₁ hwL₁ (right_mem_line hc₁)
   have hwc₂ : Commute w c₂ :=

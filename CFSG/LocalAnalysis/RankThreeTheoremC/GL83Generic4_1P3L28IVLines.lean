@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28WC
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3L28InvProved
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Lemma42
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -64,7 +65,7 @@ theorem l28iv_conj_cases (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theorem
     set z : G := t₀ * (y * t₀ * y⁻¹)⁻¹ with hz
     have hzTT : z ∈ T := by rw [hT]; exact hzT
     have hyz : y ∉ zpowers z := fun h =>
-      hyTZ (mem_sup_left ((zpowers_le.mpr hzTT) h))
+      hyTZ (Subgroup.mem_sup_left ((zpowers_le.mpr hzTT) h))
     have hwz : t₀ * z * t₀⁻¹ = z := by
       obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hzT
       rw [← hk, mul_inv_eq_iff_eq_mul, ← zpow_one_add, ← zpow_add_one, add_comm]
@@ -83,7 +84,7 @@ theorem l28iv_conj_cases (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theorem
     refine ⟨h3, ?_⟩
     rw [h3] at h2
     exact inv_eq_one.mp h2.symm
-  have hcx : c ∈ zpowers x := mem_zpowers_of_isCyclic_of_pow_three hZc hxZ hcZ hx1 hx3 hac3.2
+  have hcx : c ∈ zpowers x := mem_zpowers_of_isCyclic hZc hxZ hcZ hx1 hx3 hac3.2
   have huT : u ∈ T := by rw [hT]; exact pow_mem (mem_zpowers t₀) 3
   have hu3 : u ^ 3 = 1 := by rw [hu, ← pow_mul, show 3 * 3 = 9 from rfl, h9]
   have hu1 : u ≠ 1 := by
@@ -91,7 +92,7 @@ theorem l28iv_conj_cases (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theorem
     have := orderOf_le_of_pow_eq_one (by norm_num : 0 < 3) h
     omega
   have hTcyc : IsCyclic ↥T := by rw [hT]; infer_instance
-  have hau : a ∈ zpowers u := mem_zpowers_of_isCyclic_of_pow_three hTcyc huT haT hu1 hu3 hac3.1
+  have hau : a ∈ zpowers u := mem_zpowers_of_isCyclic hTcyc huT haT hu1 hu3 hac3.1
   by_cases ha1 : a = 1
   · left
     rw [hac, ha1, one_mul]
@@ -124,7 +125,7 @@ theorem l28iv_conj_cases (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theorem
       rw [← conj_zpow]
       exact zpow_mem hmx j
     rw [show m * (t * c') * m⁻¹ = (m * t * m⁻¹) * (m * c' * m⁻¹) by group]
-    exact Subgroup.mul_mem _ (mem_sup_left h1) (mem_sup_right h2)
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right h2)
   have hnU : n ∈ normalizer ((zpowers u ⊔ zpowers x : Subgroup G) : Set G) := by
     rw [mem_normalizer_iff]
     intro w
@@ -156,7 +157,7 @@ theorem l28iv_conj_cases (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Theorem
   have hax : a * x = x * a := hTZc a haT x hxZ
   have hyD : y ∈ zpowers a ⊔ zpowers x := by
     rw [hac]
-    exact Subgroup.mul_mem _ (mem_sup_left (mem_zpowers a)) (mem_sup_right hcx)
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (mem_zpowers a)) (Subgroup.mem_sup_right hcx)
   have hya : y ∉ zpowers a := fun h => by
     have hc' : c ∈ zpowers a := by
       rw [hac] at h

@@ -17,7 +17,6 @@ public import CFSG.Quasithin.Background.B1More13Defs
 public import CFSG.Quasithin.Background.B1MoreEleven
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E1ElevenIso
 public import CFSG.Quasithin.Background.E3OffenderB
@@ -41,6 +40,8 @@ public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS2
 public import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.StronglyEmbedded.ParityCriterion
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 

@@ -61,7 +61,7 @@ theorem false_of_cover_involution
     le_of_conj_eq_inv hz₁K (fun d hd => hDN (hYD hd)) (fun d hd => hinv d (mem_inf.mp hd).1)
       hYodd
   exact false_of_oddIn_inf_le_component hS hU hheld hSol hGW h58 hERank hMaxE hset hmax hperf₁
-    hO (fun h => hunit.2.2.1 (mem_sup_right h)) hrk hXK
+    hO (fun h => hunit.2.2.1 (Subgroup.mem_sup_right h)) hrk hXK
 
 theorem l34Lemma510BadEightStep_of_cover
     (hS : SchreierFor Blueprint.Catalog)

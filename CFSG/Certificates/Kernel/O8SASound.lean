@@ -7,6 +7,10 @@ public import CFSG.Certificates.Kernel.Misc.PairCountSound
 public import CFSG.Certificates.Kernel.LocalCompAglSound
 public import Certificates.Data.Kernel.O8.Ord
 import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Tactic.NormNum.Pow
 
 public section
 
@@ -14,26 +18,12 @@ namespace CFSG.KC.O8
 
 open CFSG.KC.Enum CFSG.EvenSmallLie.OmegaEight
 
-theorem colK_eq (M c : Nat) : colK M c = M / 256 ^ c % 256 := by
-  change (M >>> (8 * c)) &&& (2 ^ 8 - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow, pow_mul]
-  norm_num
-
-theorem bit_eq (v c : Nat) :
-    Nat.beq (Nat.land (Nat.shiftRight v c) 1) 1 = v.testBit c := by
-  change ((v >>> c) &&& 1 == 1) = _
-  rw [Nat.testBit, Nat.and_one_is_mod]
-  rcases Nat.mod_two_eq_zero_or_one (v >>> c) with h | h <;> simp [h]
-
-theorem nIf_eq (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by cases c <;> rfl
-
 theorem xor_def (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
 
 theorem matAppK_eq (M v : Nat) : matAppK M v = matApp M v := by
   rw [matApp_eq, range8]
   simp only [matAppK, List.range'_succ, List.range'_zero, List.foldr_cons, List.foldr_nil,
-    bit_eq, nIf_eq, colK_eq, xor_def, Nat.zero_add, Nat.reduceAdd, Nat.zero_xor, Nat.xor_zero]
+    Mat.bit_eq, SlpM.chk_nIf, Mat.colK_eq, xor_def, Nat.zero_add, Nat.reduceAdd, Nat.zero_xor, Nat.xor_zero]
   ac_rfl
 
 @[expose] def horner (d : Nat → Nat) (s n : Nat) : Nat :=
@@ -129,7 +119,7 @@ theorem maskMul_eq (A B : Nat) {c : Nat} (hc : c < 8) :
         Nat.testBit_lt_two_pow (Nat.one_lt_two_pow (by omega))
       rw [hne, Bool.and_false, Bool.and_false]
       split <;> simp [h1]
-  rw [hm, colK_eq]
+  rw [hm, Mat.colK_eq]
   generalize A / 256 ^ c % 256 = a at hd ⊢
   have : ∀ s n, horner (fun k => if (B / 256 ^ k % 256).testBit c then 1 else 0) s n * a =
       horner (fun k => if (B / 256 ^ k % 256).testBit c then a else 0) s n := by
@@ -239,7 +229,7 @@ theorem greedyK_sound (G Gi : Nat → Nat) (b : Nat) :
   | w :: ws, us, found, hf, hus, h => by
     rw [greedyK_cons] at h
     cases h5 : Nat.ble 5 found.length
-    · rw [h5, CFSG.KLC.E8.strictB_eq', conjK_eq] at h
+    · rw [h5, C690.gcSB, conjK_eq] at h
       change Bool.rec (motive := fun _ => Bool) _ _ (memK (conjW G Gi w b) found) = true at h
       cases hm : memK (conjW G Gi w b) found
       · rw [hm] at h
@@ -266,11 +256,11 @@ theorem actsK_sound {NS NI P M : Nat}
     (hNS : ∀ p < 120, nsArr[p]! = pg 8 255 NS p) (hNI : ∀ v < 256, nsIdx[v]! = pg 8 255 NI v)
     (h : actsK NS NI P M = true) : ActsOn0 (CFSG.KS.Raw.unpack 360 9 P) M := fun p hp => by
   have h1 := CFSG.KS.allN_spec h p hp
-  rw [CFSG.KLC.E8.strictB_eq', CFSG.KS.bAnd_iff] at h1
+  rw [C690.gcSB, CFSG.KS.bAnd_iff] at h1
   obtain ⟨h1, h2⟩ := h1
   have hm : CFSG.KS.mask 9 = 511 := rfl
   rw [matAppK_eq] at h2
-  rw [CFSG.KC.Misc.PairCount.unpack_get (by omega), hm, hNS p hp, hNI _ (matApp_lt _ _)]
+  rw [KS.SporSch.unpack_getT (by omega), hm, hNS p hp, hNI _ (matApp_lt _ _)]
   exact ⟨by simpa using h1, Nat.eq_of_beq_eq_true h2⟩
 
 theorem allIn_zero_iff {n : Nat} {p : Nat → Bool} :
@@ -300,7 +290,7 @@ theorem ordK_sound {n w R k : Nat}
     intro j hj
     simp only [CFSG.Sporadic.Th.Native.ap, T, CFSG.ComponentClassification.J2Cover.arrTable]
     rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn,
-      CFSG.KC.Misc.PairCount.unpack_get hj, UInt32.toNat_ofNat',
+      KS.SporSch.unpack_getT hj, UInt32.toNat_ofNat',
       Nat.mod_eq_of_lt (by have := hRr j hj; omega)]
   have hpow : ∀ e, P e >>> (n * w) = 0 ∧ ∀ i < n,
       CFSG.Sporadic.Schreier.Native.apPowW [T] e i = pg w (CFSG.KS.mask w) (P e) i ∧
@@ -349,3 +339,26 @@ theorem ordK_sound {n w R k : Nat}
 end CFSG.KC.O8
 
 end
+
+namespace CFSG.KC.O8P
+open CFSG.KC.O8
+open CFSG.EvenSmallLie.OmegaEight
+
+public theorem idK_eq : idK = idCode := by decide +kernel
+
+end CFSG.KC.O8P
+
+namespace CertificateChecks.KernelO8
+open CFSG.KC.O8
+set_option maxRecDepth 400000
+
+end CertificateChecks.KernelO8
+
+namespace CFSG.KC.O8P
+open CFSG.KC.O8
+open CFSG.EvenSmallLie.OmegaEight
+
+public theorem saAtK_saCodes (i : Nat) : saAtK saCodes i = saMat i :=
+  fld_eq_mod saCodes (64 * i) 64
+
+end CFSG.KC.O8P

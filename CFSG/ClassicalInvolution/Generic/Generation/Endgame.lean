@@ -44,25 +44,6 @@ theorem HasNonsolvableClassical.nonabelian {G : Type*} [Group G] (h : HasNonsolv
   have : Group.IsSolvable G := Group.isSolvable_of_comm hcomm
   exact hns (Group.isSolvable_of_isSolvable_injective J.subtype_injective)
 
-theorem centralizer_le_of_isStronglyEmbedded {G : Type*} [Group G] [Finite G] {M : Subgroup G}
-    (hM : CFSG.IsStronglyEmbedded M) {x : G} (hxM : x ∈ M) (hx : orderOf x = 2) :
-    Subgroup.centralizer ({x} : Set G) ≤ M := by
-  intro c hc
-  by_contra hcM
-  have hodd := hM.2.2 c hcM
-  have hxc : x ∈ CFSG.conjugate M c := by
-    refine ⟨x, hxM, ?_⟩
-    have hcomm : c * x = x * c := Subgroup.mem_centralizer_singleton_iff.mp hc
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
-    calc c⁻¹ * x * c = c⁻¹ * (c * x) := by rw [hcomm]; group
-      _ = x := by group
-  have hle : Subgroup.zpowers x ≤ M ⊓ CFSG.conjugate M c := by
-    rw [Subgroup.zpowers_le]
-    exact Subgroup.mem_inf.mpr ⟨hxM, hxc⟩
-  have hdvd := Subgroup.card_dvd_of_le hle
-  rw [Nat.card_zpowers, hx] at hdvd
-  exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hdvd)
-
 theorem exists_conj_mem_sylow {G : Type*} [Group G] [Finite G] {z : G} (hz : orderOf z = 2)
     (S : Sylow 2 G) : ∃ g : G, g⁻¹ * z * g ∈ (S : Subgroup G) := by
   have hz2 : IsPGroup 2 (Subgroup.zpowers z) :=
@@ -93,7 +74,7 @@ theorem false_of_gamma_one_ne_top {G : Type} [Group G] [Finite G] (S : Sylow 2 G
   have hz' : orderOf (g⁻¹ * z * g) = 2 := by
     have := orderOf_injective (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective z
     simpa [MulAut.conj_apply, hz] using this
-  have hC := centralizer_le_of_isStronglyEmbedded hM (hSM hg) hz'
+  have hC := strong_embedding_involution_centralizers hM (hSM hg) hz'
   have hKM : K.map (MulAut.conj g⁻¹).toMonoidHom ≤ M := by
     rintro _ ⟨k, hk, rfl⟩
     apply hC
@@ -148,7 +129,7 @@ theorem gamma_two_eq_top (hA : AschbacherProperTwoGeneratedCore) {G : Type} [Gro
   by_contra hne
   rcases hA G hcl.nonabelian S h3 hne with h1 | ⟨⟨e⟩⟩
   · obtain ⟨z, J, hz, -, hJ, -, hns⟩ := hcl
-    exact false_of_gamma_one_ne_top S h3 h1 hz (CFSG.ClassicalInvolution.isSubnormal_le hJ) hns
+    exact false_of_gamma_one_ne_top S h3 h1 hz (Open.IsSubnormal.le hJ) hns
   · exact (hasNonsolvableClassical_iff G).mp hcl
       (NoNonsolvableClassical.of_mulEquiv e noNonsolvableClassical_properTwoGenCoreJ1)
 

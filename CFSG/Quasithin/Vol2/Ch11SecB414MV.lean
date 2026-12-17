@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecB414MU
 public import CFSG.Quasithin.Vol2.Ch11SecB414MF
 public import CFSG.Quasithin.Vol2.Ch11SecB414MR
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -66,7 +67,7 @@ omit [Finite F] [CharP F 2] in
 theorem pow_three_of_scalar (T : (Fin 2 → F) ≃+ (Fin 2 → F)) (c : Fˣ) {μ : F}
     (hμ : ∀ w : Fin 2 → F, T ((c : F) • w) = μ • T w) : μ ^ 3 = 1 := by
   have h := tScalar_pow T hμ 3 (T.symm ![1, 0])
-  rw [pow_three_eq_one hF c.ne_zero, one_smul, AddEquiv.apply_symm_apply] at h
+  rw [pow_three_eq_one_of_card_four hF c.ne_zero, one_smul, AddEquiv.apply_symm_apply] at h
   have := congrFun h 0
   simpa using this.symm
 

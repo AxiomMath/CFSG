@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6Classify
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -9,22 +12,6 @@ namespace CFSG.ComponentClassification.CatFC
 open Subgroup CFSG CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.EvenSporadicStandard.HSStd (autCentralizer)
-
-theorem comm_of_card_le_four {G : Type*} [Group G] [Finite G] (h : Nat.card G ≤ 4) (a b : G) :
-    a * b = b * a := by
-  have hpos : 0 < Nat.card G := Nat.card_pos
-  have hc : Nat.card G = 1 ∨ Nat.card G = 2 ∨ Nat.card G = 3 ∨ Nat.card G = 4 := by omega
-  rcases hc with hc | hc | hc | hc
-  · have : Subsingleton G := (Nat.card_eq_one_iff_unique.1 hc).1
-    exact Subsingleton.elim _ _
-  · have : Fact (Nat.Prime (Nat.card G)) := ⟨by rw [hc]; exact Nat.prime_two⟩
-    have := isCyclic_of_prime_card (p := Nat.card G) rfl
-    exact IsMulCommutative.is_comm.comm a b
-  · have : Fact (Nat.Prime (Nat.card G)) := ⟨by rw [hc]; exact Nat.prime_three⟩
-    have := isCyclic_of_prime_card (p := Nat.card G) rfl
-    exact IsMulCommutative.is_comm.comm a b
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 2) (by rw [hc]; norm_num)).is_comm.comm a b
 
 section Small
 
@@ -35,7 +22,7 @@ theorem quotient_card_le_four (D : Subgroup ↥(fixedSubgroup σ))
     (hD : Nonempty (↥D ≃* alternatingGroup (Fin 6))) (hC : Nat.card (fixedSubgroup σ) ≤ 1440) :
     Nat.card (↥(fixedSubgroup σ) ⧸ D) ≤ 4 := by
   obtain ⟨e⟩ := hD
-  have h1 : Nat.card ↥D = 360 := by rw [Nat.card_congr e.toEquiv, a6sq_card]
+  have h1 : Nat.card ↥D = 360 := by rw [Nat.card_congr e.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup D
   rw [h1] at h2
   omega
@@ -44,7 +31,7 @@ theorem commutator_le_of_small (D : Subgroup ↥(fixedSubgroup σ)) (hDn : D.Nor
     (hD : Nonempty (↥D ≃* alternatingGroup (Fin 6))) (hC : Nat.card (fixedSubgroup σ) ≤ 1440) :
     commutator ↥(fixedSubgroup σ) ≤ D := by
   have := hDn
-  have hcomm := comm_of_card_le_four (quotient_card_le_four D hD hC)
+  have hcomm := mul_comm_of_card_le_four (quotient_card_le_four D hD hC)
   have h1 : commutator ↥(fixedSubgroup σ) = ⁅(⊤ : Subgroup ↥(fixedSubgroup σ)), ⊤⁆ := rfl
   rw [h1, Subgroup.commutator_le]
   intro g₁ _ g₂ _
@@ -64,20 +51,6 @@ theorem a6Hyp_of_small (D : Subgroup ↥(fixedSubgroup σ)) (hDn : D.Normal)
     _ ≤ ⁅(⊤ : Subgroup ↥(fixedSubgroup σ)), ⊤⁆ := Subgroup.commutator_mono le_top le_top
     _ ≤ D := h1
 
-theorem a6_commutator_eq_top : commutator (alternatingGroup (Fin 6)) = ⊤ := by
-  have := a6sq_simple
-  have : (commutator (alternatingGroup (Fin 6))).Normal := inferInstance
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (alternatingGroup (Fin 6))) with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := a6sq_nonab
-    apply hab
-    have hmem : a * b * a⁻¹ * b⁻¹ ∈ commutator (alternatingGroup (Fin 6)) :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot] at hmem
-    calc a * b = a * b * a⁻¹ * b⁻¹ * b * a := by group
-      _ = b * a := by rw [hmem]; group
-  · exact h
-
 theorem commutator_eq_of_small (D : Subgroup ↥(fixedSubgroup σ)) (hDn : D.Normal)
     (hD : Nonempty (↥D ≃* alternatingGroup (Fin 6))) (hC : Nat.card (fixedSubgroup σ) ≤ 1440) :
     commutator ↥(fixedSubgroup σ) = D := by
@@ -89,7 +62,7 @@ theorem commutator_eq_of_small (D : Subgroup ↥(fixedSubgroup σ)) (hDn : D.Nor
       have h3 : commutator (alternatingGroup (Fin 6)) =
           ⁅(⊤ : Subgroup (alternatingGroup (Fin 6))), ⊤⁆ := rfl
       rw [h2, h3, Subgroup.map_commutator, Subgroup.map_top_of_surjective _ e.surjective]
-    rw [a6_commutator_eq_top] at h1
+    rw [commutator_alt_six] at h1
     exact Subgroup.map_injective e.injective (by rw [h1, Subgroup.map_top_of_surjective _ e.surjective])
   intro x hx
   exact a6sq_range_le_derived D.subtype hperf ⟨⟨x, hx⟩, rfl⟩

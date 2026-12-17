@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Milestones.ASVolI.C61.Fin4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,8 +51,8 @@ theorem burnsideC56_finH_CL (hι : Function.Injective ι)
       (((Λ ⊓ H).subgroupOf H) ⊓ Subgroup.centralizer (oTwoUpper (⊤ : Subgroup ↥H) : Set ↥H)).map
         H.subtype := by
   constructor
-  · rw [burnsideC56_fin_meet hag hmeet, burnsideC56_finH_oTwoUpper hι, burnsideC56_tr_centralizer hι]
-  · rw [burnsideC56_tr_centralizer H.subtype_injective, burnsideC56_fin_sub inf_le_right,
+  · rw [burnsideC56_fin_meet hag hmeet, burnsideC56_finH_oTwoUpper hι, map_inf_centralizer_subgroup hι]
+  · rw [map_inf_centralizer_subgroup H.subtype_injective, burnsideC56_fin_sub inf_le_right,
       ← burnsideC56_finH_oTwoUpper']
 
 theorem burnsideC56_fin_c3 (hι : Function.Injective ι) (hκ : Function.Injective κ)
@@ -146,10 +148,10 @@ theorem burnsideC56_fin_c5 (hι : Function.Injective ι)
         (pCoreOf 2 (oTwoUpper H) : Set G) := by
   have hsH := H.subtype_injective
   obtain ⟨hCC', hCC⟩ := burnsideC56_finH_CL hι hag hmeet
-  rw [hCC', burnsideC56_finH_pCoreOf hι, burnsideC56_finH_oTwoUpper hι, burnsideC56_tr_pCoreOf hι,
+  rw [hCC', burnsideC56_finH_pCoreOf hι, burnsideC56_finH_oTwoUpper hι, H13.U4Par.pCoreOf_map_of_inj hι,
     burnsideC56_tr_set_mul hι] at c5
   rw [hCC, burnsideC56_finH_pCoreOf' (H := H), burnsideC56_finH_oTwoUpper' (H := H),
-    burnsideC56_tr_pCoreOf hsH, burnsideC56_tr_set_mul hsH]
+    H13.U4Par.pCoreOf_map_of_inj hsH, burnsideC56_tr_set_mul hsH]
   exact c5
 
 end CFSG.ASVolI

@@ -5,37 +5,13 @@ public import CFSG.Milestones.ASVolI.F48.Bn
 public import CFSG.Milestones.ASVolI.F4Native
 public import CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.ASVolI
 
 open CFSG.Open
-
-theorem burnsideF48_chart_G2 {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
-    (h : ChF.HypF_4_4g .G2 p f Gp M₁ M₂) :
-    ∃ (K : Type) (_ : Field K) (_ : Finite K), Nat.card K = p ^ f ∧
-      ∃ marking : ChF.G2Native.FullModel K ≃* ↥Gp,
-        M₁.subgroupOf Gp = ChF.G2Native.fullImage K marking (ChF.G2Native.pointParabolic K) ∧
-        M₂.subgroupOf Gp = ChF.G2Native.fullImage K marking (ChF.G2Native.lineParabolic K) := by
-  obtain ⟨chart, -, hpts, hlines⟩ := h.lie_amalgam
-  rcases chart.coordinates with
-    ⟨c', hk, marking, h1, h2, h3, h4, h5⟩ |
-      ⟨hk, hp, hd, K, fK, finK, card, marking, h1, h2, h3, h4, h5⟩ |
-    ⟨hk, -⟩ | ⟨hk, -⟩ | ⟨-, exponent, K, fK, finK, charK, scope, ⟨hk, -⟩ | ⟨hk, -⟩⟩
-  · exact absurd hk (by cases c' <;> decide)
-  · refine ⟨K, fK, finK, card, marking, ?_, ?_⟩
-    · have : Gp ⊓ M₁ =
-          (ChF.G2Native.fullImage K marking (ChF.G2Native.pointParabolic K)).map Gp.subtype :=
-        hpts.trans h2
-      rw [← Subgroup.inf_subgroupOf_left M₁ Gp, this]
-      exact Subgroup.comap_map_eq_self_of_injective Gp.subtype_injective _
-    · have : Gp ⊓ M₂ =
-          (ChF.G2Native.fullImage K marking (ChF.G2Native.lineParabolic K)).map Gp.subtype :=
-        hlines.trans h3
-      rw [← Subgroup.inf_subgroupOf_left M₂ Gp, this]
-      exact Subgroup.comap_map_eq_self_of_injective Gp.subtype_injective _
-  all_goals exact absurd hk (by decide)
 
 theorem burnsideF48_isSylowOf_of_equiv_top {p : ℕ} {E : Type} [Group E] {Gp : Subgroup E}
     {G' : Type} [Group G'] (ε : G' ≃* ↥Gp) {U : Subgroup G'} (hU : ChF.IsSylowOf p U ⊤) :
@@ -49,11 +25,6 @@ theorem burnsideF48_isSylowOf_of_equiv_top {p : ℕ} {E : Type} [Group E] {Gp : 
   change ¬ p ∣ (U.map (ε : G' →* ↥Gp)).index
   rw [Subgroup.index_map_equiv]
   exact h2
-
-theorem burnsideF48_mem_map_equiv {G' G'' : Type} [Group G'] [Group G''] (ε : G' ≃* G'')
-    (P : Subgroup G') (g : G') : ε g ∈ P.map ε.toMonoidHom ↔ g ∈ P := by
-  rw [Subgroup.mem_map_equiv]
-  simp
 
 section G2Core
 
@@ -107,7 +78,7 @@ theorem burnsideF48_cartanFPF_G2 {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ 
     (hq : 4 ≤ p ^ f) (hpoly : IsGenPolygon (burnsideF48_setting hyp hp hm).ι.graph 6) :
     (burnsideF48_setting hyp hp hm).CartanFPF := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨K, fK, finK, hcard, marking, h1, h2⟩ := burnsideF48_chart_G2 hyp.toHypF_4_4g
+  obtain ⟨K, fK, finK, hcard, marking, h1, h2⟩ := burnsideF45_chart_G2 hyp.toHypF_4_4g
   let := fK
   have := finK
   have : CharP K p := by
@@ -122,16 +93,16 @@ theorem burnsideF48_cartanFPF_G2 {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ 
   · intro g
     have e : ((marking g : ↥Gp) : E) ∈ M₁ ↔ marking g ∈ M₁.subgroupOf Gp := Subgroup.mem_subgroupOf.symm
     rw [e, h1, ChF.G2Native.fullImage, ← burnsideF4h_g2_fullLocal_point]
-    exact burnsideF48_mem_map_equiv marking _ g
+    exact mem_map_iff_symm marking _ g
   · intro g
     have e : ((marking g : ↥Gp) : E) ∈ M₂ ↔ marking g ∈ M₂.subgroupOf Gp := Subgroup.mem_subgroupOf.symm
     rw [e, h2, ChF.G2Native.fullImage, ← burnsideF4h_g2_fullLocal_line]
-    exact burnsideF48_mem_map_equiv marking _ g
+    exact mem_map_iff_symm marking _ g
   · exact (burnsideF4h_g2_sys K).U_le_B.trans (B_le_P _ true)
 
 theorem burnsideF48_simple_G2 {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (hyp : ChF.HypF_4_4 .G2 p f Gp M₁ M₂) (hq : 3 ≤ p ^ f) : IsSimpleGroup ↥Gp := by
-  obtain ⟨K, fK, finK, hcard, marking, -, -⟩ := burnsideF48_chart_G2 hyp.toHypF_4_4g
+  obtain ⟨K, fK, finK, hcard, marking, -, -⟩ := burnsideF45_chart_G2 hyp.toHypF_4_4g
   let := fK
   have := finK
   have := CFSG.GH74.GLS.Stage4.Hex.isSimpleGroup_g2Model (F := K) (by rw [hcard]; exact hq)
@@ -141,7 +112,7 @@ open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.
 theorem burnsideF48_concl_G2 (hF : F_4_5) (hcompat : ChF.NativeChartCompatibilityGoal)
     {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (hyp : ChF.HypF_4_4 .G2 p f Gp M₁ M₂) (hq : 4 ≤ p ^ f) : ChF.F48Concl .G2 p f Gp M₁ M₂ := by
-  have hP := burnsideF48_parabolics_of_compat hcompat hyp
+  have hP := burnsideF4j_parabolics hcompat hyp
   have hp := ChF.burnsideF4a_prime_of_isGenLie hyp.model
   have hm := burnsideF48_three_le_m .G2
   have hL : ChF.GLKind.G2.IsLie :=

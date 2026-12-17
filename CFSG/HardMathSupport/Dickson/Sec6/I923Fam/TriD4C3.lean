@@ -18,7 +18,7 @@ section Final
 
 theorem triD4C3NoL2_holds : TriD4C3NoL2 := by
   intro f hf K _ _ _ hK σ hσ c hc hc0
-  have := finite_graphFixedRootGroup_D4 σ
+  have := Bal207.Fam3D42.finite_graphFixedRootGroup σ
   have : Finite (adjointGroup Tag.G2 (fixSubfield σ)) := generated_group_finite Tag.G2 _
   rw [noL2Layer_iff_noL2Sub, fixSubgroup_conj_mul_fieldActor_eq hf hK σ hσ hc hc0]
   have hzJ := R2Aux.longElt_mem_fix hf hK σ hσ (Or.inr (Or.inr rfl)) hc

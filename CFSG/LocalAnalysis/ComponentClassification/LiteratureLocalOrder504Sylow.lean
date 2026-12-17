@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.GroupAlternating
 public import CFSG.GroupTheory.BurnsideNormalComplement
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -11,15 +13,6 @@ namespace CFSG.ComponentClassification.LiteratureLocal.Order504
 open Subgroup
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem card_sylow_eq_of_card_eq {p a m : ℕ} [hp : Fact p.Prime] (h : Nat.card G = p ^ a * m)
-    (hm : ¬ p ∣ m) (P : Sylow p G) : Nat.card P = p ^ a := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero p)
-  rw [P.card_eq_multiplicity, h, Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) hm0,
-    Finsupp.add_apply, hp.out.factorization_pow, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 
 omit [Finite G] in
 theorem not_normal_of_card [IsSimpleGroup G] {H : Subgroup G} (h1 : Nat.card H ≠ 1)
@@ -110,19 +103,19 @@ include hG
 omit [IsSimpleGroup G] in
 theorem card_sylow_seven_subgroup (P : Sylow 7 G) : Nat.card P = 7 := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  simpa using card_sylow_eq_of_card_eq (p := 7) (a := 1) (m := 72) (by rw [hG]; norm_num)
+  simpa using sylow_card_of (p := 7) (n := 1) (m := 72) (by rw [hG]; norm_num)
     (by norm_num) P
 
 omit [IsSimpleGroup G] in
 theorem card_sylow_three_subgroup (R : Sylow 3 G) : Nat.card R = 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  simpa using card_sylow_eq_of_card_eq (p := 3) (a := 2) (m := 56) (by rw [hG]; norm_num)
+  simpa using sylow_card_of (p := 3) (n := 2) (m := 56) (by rw [hG]; norm_num)
     (by norm_num) R
 
 omit [IsSimpleGroup G] in
 theorem card_sylow_two_subgroup (S : Sylow 2 G) : Nat.card S = 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  simpa using card_sylow_eq_of_card_eq (p := 2) (a := 3) (m := 63) (by rw [hG]; norm_num)
+  simpa using sylow_card_of (p := 2) (n := 3) (m := 63) (by rw [hG]; norm_num)
     (by norm_num) S
 
 theorem not_card_sylow_seven_eq_eight (h8 : Nat.card (Sylow 7 G) = 8) : False := by

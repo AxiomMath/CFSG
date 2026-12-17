@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight105SuzukiR
 import CFSG.LieType.TwoRank.PGLFour
 import CFSG.Adapters.StatedPSLTwo
 import CFSG.RankThree.PartTwo.Sec20.Item20Res11ProofKO3
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -113,7 +115,7 @@ theorem rep_eq_one_of_finrank_le_four (hL : UC22.IsL2 (K ⧸ CFSG.pCore 2 K) m) 
                   = (ρu a * (ρu b * z * (ρu b)⁻¹ * z⁻¹)) * z * (ρu a)⁻¹ * z⁻¹ := by group
                 _ = ((ρu b * z * (ρu b)⁻¹ * z⁻¹) * ρu a) * z * (ρu a)⁻¹ * z⁻¹ := by rw [hb2]
                 _ = (ρu b * z * (ρu b)⁻¹ * z⁻¹) * (ρu a * z * (ρu a)⁻¹ * z⁻¹) := by group) }
-  have hφ := CFSG.RankThree.PartTwo.Sec20.Res11.eq_one_of_commute_image φ
+  have hφ := eq_one_of_commute_image φ
     (fun a b => Subtype.ext (by
       simp only [Subgroup.coe_mul]
       exact Subgroup.mem_center_iff.mp (φ b).2 (φ a)))

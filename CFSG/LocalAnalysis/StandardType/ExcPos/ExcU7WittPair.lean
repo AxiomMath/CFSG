@@ -48,9 +48,6 @@ private theorem u7wp_sum_swap (σ : L ≃+* L) {x y : Fin 6 → L}
         Finset.sum_congr rfl fun i _ => mul_comm _ _
     _ = 0 := h'
 
-private theorem u7wp_sigma_ne_zero (σ : L ≃+* L) {b : L} (hb : b ≠ 0) : σ b ≠ 0 :=
-  fun h => hb (σ.injective (by rw [h, map_zero]))
-
 theorem exists_fixed_witt_pair [IsAlgClosed L] [CharP L 2] (σ : L ≃+* L) {f : ℕ} (hf : 1 ≤ f)
     (hσ : ∀ c, σ c = c ^ 2 ^ f) {v u v' u' : Fin 6 → L}
     (hv : ∀ i, σ (σ (v i)) = v i) (hu : ∀ i, σ (σ (u i)) = u i)
@@ -173,10 +170,10 @@ theorem exists_fixed_conj_swapped [IsAlgClosed L] [CharP L 2] (σ : L ≃+* L) {
   rw [hkv, hsec]
   have hsm : (σ b • φ') ⬝ᵥ (a • v') = 0 := by
     rw [smul_dotProduct, dotProduct_smul, h', smul_zero, smul_zero]
-  rw [tvGroup_eq_iff (smul_ne_zero ha hv0') (smul_ne_zero (u7wp_sigma_ne_zero σ hb) hφ0')
+  rw [tvGroup_eq_iff (smul_ne_zero ha hv0') (smul_ne_zero (u4l_sigma_ne_zero σ hb) hφ0')
     hv0' hφ0' hsm h']
-  exact ⟨a⁻¹, (σ b)⁻¹, inv_ne_zero ha, inv_ne_zero (u7wp_sigma_ne_zero σ hb),
+  exact ⟨a⁻¹, (σ b)⁻¹, inv_ne_zero ha, inv_ne_zero (u4l_sigma_ne_zero σ hb),
     by rw [smul_smul, inv_mul_cancel₀ ha, one_smul],
-    by rw [smul_smul, inv_mul_cancel₀ (u7wp_sigma_ne_zero σ hb), one_smul]⟩
+    by rw [smul_smul, inv_mul_cancel₀ (u4l_sigma_ne_zero σ hb), one_smul]⟩
 
 end CFSG.StandardType.LieKnownR2.ExcPos.ExcU7

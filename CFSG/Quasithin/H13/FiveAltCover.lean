@@ -3,14 +3,12 @@ module
 public import CFSG.Quasithin.H13.Statements
 public import CFSG.LocalAnalysis.SectionRank.AlternatingCover
 public import CFSG.Quasithin.Background.KnownMultOdd
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
 namespace CFSG.Quasithin.H13
-
-theorem nonempty_mulEquiv_of_center_eq_bot {Q H : Type*} [Group Q] [Group H]
-    (hZ : Subgroup.center Q = ⊥) (e : Q ⧸ Subgroup.center Q ≃* H) : Nonempty (Q ≃* H) :=
-  ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans e⟩
 
 theorem five_alternating_small_central_cover_reduction {Q : Type} [Group Q] [Finite Q]
     (hQ : CFSG.IsQuasisimple Q) (hodd : Odd (Nat.card (Subgroup.center Q))) {n : ℕ}
@@ -28,14 +26,14 @@ theorem five_alternating_small_central_cover_reduction {Q : Type} [Group Q] [Fin
   set π : Q →* alternatingGroup (Fin n) := e.toMonoidHom.comp (QuotientGroup.mk' _) with hπ
   have hsurj : Function.Surjective π :=
     e.surjective.comp (QuotientGroup.mk'_surjective (Subgroup.center Q))
-  have hker : π.ker = Subgroup.center Q := ker_mk_comp_mulEquiv (Subgroup.center Q) e
+  have hker : π.ker = Subgroup.center Q := ker_mulEquiv_comp_mk (Subgroup.center Q) e
   have h5 : 5 ≤ n := by omega
   have h8 : n ≤ 8 := by omega
   obtain ⟨hb58, hb67⟩ := CFSG.SectionRank.alternating_small_odd_cover_bound h5 h8 π hsurj
     hker.le (by rwa [hker])
   rw [hker] at hb58 hb67
   have hiso : Subgroup.center Q = ⊥ → Nonempty (Q ≃* alternatingGroup (Fin n)) :=
-    fun hZ => nonempty_mulEquiv_of_center_eq_bot hZ e
+    fun hZ => equiv_of_centre_bot hZ e
   have hA : (n = 5 ∨ n = 8) → Subgroup.center Q = ⊥ ∧ Nonempty (Q ≃* alternatingGroup (Fin n)) :=
     fun h => ⟨hb58 h, hiso (hb58 h)⟩
   have hB : (n = 6 ∨ n = 7) →

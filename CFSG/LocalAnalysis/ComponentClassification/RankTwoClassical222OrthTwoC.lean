@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassical222OrthTwoA
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -257,7 +258,7 @@ theorem noPairOrbit_typeC_orth_two (Q : QuadraticForm K (ι → K)) (q : (ι →
     have hrkS : ∀ c : Kˣ, commRank (M * S * Matrix.GeneralLinearGroup.scalar ι c) ≠
         commRank S := by
       intro c
-      rw [eq_one_of_units_of_card_eq_two hK c, map_one, mul_one]
+      rw [unit_eq_one_of_card_two hK c, map_one, mul_one]
       have h1 : commRank S ≤ 2 := by
         rw [hS, commRank_unipGL hE one_ne_zero]
         exact rank_cTwoX_le _ _

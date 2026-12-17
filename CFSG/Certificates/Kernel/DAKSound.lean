@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.TWDKSound
 public import Certificates.Data.Kernel.DAK
 public import CFSG.LocalAnalysis.StandardType.GGDepASmallNat
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -31,25 +33,6 @@ theorem dak_of_cover {F : List GGDepANPair} {S : List KSingleE} (hC : dakCover N
   simp only [dakSingleAt, List.getElem?_eq_getElem hi] at h6
   rw [hek] at h6
   exact ⟨_, _, h6⟩
-
-theorem dakPat_wit (b c0 : Fin (N - 1)) {m n : ℤ} (h : GGDepAPat N b c0 m n) :
-    ∃ mi ni : ℕ, (mi = 1 ∨ mi = 2) ∧ (ni = 1 ∨ ni = 2) ∧
-      m = -(mi : ℤ) ∧ n = -(ni : ℤ) ∧ ggDepANPatB N b.val c0.val mi ni = true := by
-  have h' := h
-  unfold GGDepAPat at h'
-  obtain ⟨-, -, h'⟩ := h'
-  have hmn : (m = -1 ∧ n = -1) ∨ (m = -1 ∧ n = -2) ∨ (m = -2 ∧ n = -1) := by
-    rcases h' with ⟨-, hmn⟩ | ⟨-, -, hm, hn⟩ | ⟨-, -, hm, hn⟩
-    · exact hmn
-    · exact Or.inl ⟨hm, hn⟩
-    · exact Or.inl ⟨hm, hn⟩
-  rcases hmn with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  · exact ⟨1, 1, Or.inl rfl, Or.inl rfl, rfl, rfl,
-      (ggDepANPatB_iff b c0 1 1 (Or.inl rfl) (Or.inl rfl)).mpr h⟩
-  · exact ⟨1, 2, Or.inl rfl, Or.inr rfl, rfl, rfl,
-      (ggDepANPatB_iff b c0 1 2 (Or.inl rfl) (Or.inr rfl)).mpr h⟩
-  · exact ⟨2, 1, Or.inr rfl, Or.inl rfl, rfl, rfl,
-      (ggDepANPatB_iff b c0 2 1 (Or.inr rfl) (Or.inl rfl)).mpr h⟩
 
 theorem aaParam_getD_lt (hp : 0 < p) (b c0 m u v j : ℕ) :
     (ggDepANAaParam p N b c0 m u v).getD j 0 < p := by
@@ -83,7 +66,7 @@ theorem dak_cells [Fact p.Prime] (hp : 5 ≤ p) (hpN : p ∣ N) (hN : 5 ≤ N)
   have hpat' := hpat
   unfold GGDepAPat at hpat'
   obtain ⟨hb, hbc, -⟩ := hpat'
-  obtain ⟨mi, ni, hmi, hni, hm, hn, hpatB⟩ := dakPat_wit b c0 hpat
+  obtain ⟨mi, ni, hmi, hni, hm, hn, hpatB⟩ := l05nND_pat_wit b c0 hpat
   obtain ⟨wits, idx, hchk⟩ := dak_of_cover hC hS b.val c0.val mi ni b.isLt c0.isLt hmi hni hpatB
   rw [twDot_x (N := N) (by omega)] at hx
   obtain ⟨e, d, hed, hde, hfr, hdh, hea, -, α', hα', hα0, hα1⟩ := twNorm hpN hN αa hx

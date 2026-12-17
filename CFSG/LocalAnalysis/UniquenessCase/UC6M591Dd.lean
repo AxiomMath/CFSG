@@ -31,19 +31,6 @@ theorem exists_odd_prime_dvd {S : Type*} [Group S] [Finite S] (hS : IsSimpleGrou
     · exact h0
   exact hab ⟨⟨fun a b => mem_center_iff.1 (hZtop ▸ mem_top b) a⟩⟩
 
-theorem isMulCommutative_map {X Y : Type*} [Group X] [Group Y] (f : X →* Y) {H : Subgroup X}
-    (hH : IsMulCommutative H) : IsMulCommutative (H.map f) :=
-  ⟨⟨fun ⟨_, a, ha, rfl⟩ ⟨_, b, hb, rfl⟩ => Subtype.ext (by
-    simp only [Subgroup.coe_mul]
-    rw [← map_mul, ← map_mul]
-    exact congrArg f (congrArg Subtype.val (hH.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)))⟩⟩
-
-theorem conj_mem_of_normal_subgroupOf {X : Type*} [Group X] {S W : Subgroup X} (hSW : S ≤ W)
-    (hSn : (S.subgroupOf W).Normal) {w z : X} (hw : w ∈ W) (hz : z ∈ S) : w * z * w⁻¹ ∈ S := by
-  have h := hSn.conj_mem ⟨z, hSW hz⟩ (mem_subgroupOf.2 hz) ⟨w, hw⟩
-  rw [mem_subgroupOf] at h
-  simpa using h
-
 theorem moved_factor_false {X : Type*} [Group X] [Finite X] {N D W S : Subgroup X} (hD3 : Nat.card D = 3)
     (hcop : Nat.Coprime 3 (Nat.card N)) (hb : OddInvCent N D) [hWn : W.Normal] (hWN : W ≤ N) (hSW : S ≤ W)
     (hSs : IsSimpleGroup S) (hSn : (S.subgroupOf W).Normal) (hSab : ¬ IsMulCommutative S) {d : X}
@@ -80,7 +67,7 @@ theorem moved_factor_false {X : Type*} [Group X] [Finite X] {N D W S : Subgroup 
     intro w hw y hy
     obtain ⟨z, hz, rfl⟩ := hy
     have hw' : d⁻¹ * w * d ∈ W := by simpa using hWn.conj_mem w hw d⁻¹
-    refine ⟨_, conj_mem_of_normal_subgroupOf hSW hSn hw' hz, ?_⟩
+    refine ⟨_, ComponentClassification.UnbalancedLayer.conj_mem_of_normal_subgroupOf hSW hSn hw' hz, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
   have hTn : ((S ⊓ Sd).subgroupOf S).Normal := by
@@ -224,7 +211,7 @@ theorem nonabelian_case_false (hKSz : KSz) {X : Type} [Group X] [Finite X] (hX :
     exact mem_centralizer_iff.1 (hkey hbN) a (hSW i₀ a.2)
   · push Not at hall
     obtain ⟨i, hi⟩ := hall
-    obtain ⟨s, hs, hsD⟩ := IsConcreteLE.not_le_iff_exists.1 hi
+    obtain ⟨s, hs, hsD⟩ := not_le_iff_exists_mem_notMem.1 hi
     rw [mem_centralizer_iff] at hsD
     push Not at hsD
     obtain ⟨d, hd, hds⟩ := hsD
@@ -269,7 +256,7 @@ theorem lemmaC_step (hKSz : KSz) {X : Type} [Group X] [Finite X] (hX : CFSG.Open
         obtain ⟨g, hg⟩ := hconj i i₀
         apply hab
         rw [hg]
-        exact isMulCommutative_map _ hi
+        exact isMulCommutative_map_of_hom _ hi
       exact nonabelian_case_false hKSz hX hD3 hcop hb hcomm hWN S hSW hSs hSn hSab i₀ e he
   ·
     have hlt : Nat.card ↥⁅N, D⁆ < Nat.card N := card_lt_of_lt (lt_of_le_of_ne hNDN hcomm)

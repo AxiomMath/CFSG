@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXWInner
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXFam
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -24,7 +27,7 @@ theorem t263SelWP_of_innerRank {Q : ℕ → TauCeti.CFSGIndex → Prop}
   classical
   exfalso
   have hBel : CFSG.Open.IsElemAbelian p B := hB.1
-  have hB₀el : CFSG.Open.IsElemAbelian p B₀ := isElemAbelian_mono hBel hB₀.1
+  have hB₀el : CFSG.Open.IsElemAbelian p B₀ := MovingAround.l1110_isElemAbelian_of_le hBel hB₀.1
   have hin₀ : ∀ b ∈ B₀, InducesInnerMod p S b := fun b hb =>
     hin p hp hp2 Ω S hSn hSq hSp hQ b (hBel.2 b (hB₀.1 hb))
       (S10.innDiagOn_mono hB₀.2.1 (Subgroup.zpowers_le.2 hb))
@@ -36,7 +39,7 @@ theorem t263SelWP_of_innerRank {Q : ℕ → TauCeti.CFSGIndex → Prop}
   have hnab : ∃ x y : ↥S ⧸ Subgroup.center ↥S, x * y ≠ y * x :=
     CFSG.StandardType.exists_mul_ne_mul_centerQuot_of_perfect hSq.1 inferInstance
   have hZ : Subgroup.center (↥S ⧸ Subgroup.center ↥S) = ⊥ :=
-    CFSG.StandardType.center_eq_bot_of_isSimpleGroup_of_nonabelian hnab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   exact t263_false_of_inner_rank hp hp2 hSn hSq hSp hB₀el hin₀ hcard₀ hT'S hT'2 hT'ne
     (hB₀.1.trans hBT') (MulEquiv.refl _) hZ (hrank p hp hp2 (↥S ⧸ Subgroup.center ↥S) hQ)
 

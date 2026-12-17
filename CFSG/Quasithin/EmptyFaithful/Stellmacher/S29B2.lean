@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S29Base
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S27Tools
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -17,31 +21,6 @@ open CosetGeom
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G} {α a₂ a₃ β : Geo H M}
 
 namespace S29Step3
-
-omit [Finite G] in
-theorem mem_normalizer_sup {X Y : Subgroup G} {x : G} (hX : x ∈ Subgroup.normalizer (X : Set G))
-    (hY : x ∈ Subgroup.normalizer (Y : Set G)) :
-    x ∈ Subgroup.normalizer ((X ⊔ Y : Subgroup G) : Set G) := by
-  have h1 : conjSub x (X ⊔ Y) = X ⊔ Y := by
-    rw [show conjSub x (X ⊔ Y) = conjSub x X ⊔ conjSub x Y from Subgroup.map_sup _ _ _,
-      conjSub_eq_of_mem_normalizer hX, conjSub_eq_of_mem_normalizer hY]
-  exact mem_normalizer_of_conjSub_eq h1
-
-omit [Finite G] in
-theorem commutator_le_inf {A B : Subgroup G} (hB : B ≤ Subgroup.normalizer (A : Set G))
-    (hA : A ≤ Subgroup.normalizer (B : Set G)) : ⁅A, B⁆ ≤ A ⊓ B := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  have hyA : y * x⁻¹ * y⁻¹ ∈ A :=
-    (Subgroup.mem_normalizer_iff.mp (hB hy) x⁻¹).mp (Subgroup.inv_mem _ hx)
-  have hxB : x * y * x⁻¹ ∈ B :=
-    (Subgroup.mem_normalizer_iff.mp (hA hx) y).mp hy
-  rw [commutatorElement_def]
-  refine ⟨?_, ?_⟩
-  · have := Subgroup.mul_mem _ hx hyA
-    simpa [mul_assoc] using this
-  · have := Subgroup.mul_mem _ hxB (Subgroup.inv_mem _ hy)
-    simpa [mul_assoc] using this
 
 theorem exists_not_le (hs : Sit29 H M S α a₂ a₃ β) (hb : bMin H M = 2) :
     ∃ a ∈ nbrs β, a ≠ α ∧ ¬ Zv α ≤ Qv a := by
@@ -66,7 +45,7 @@ theorem exists_not_le (hs : Sit29 H M S α a₂ a₃ β) (hb : bMin H M = 2) :
     omega
   · intro hle
     have hZ : conjSub (g : G) (Zv α) = Zv α :=
-      conjSub_eq_of_mem_normalizer (stab_le_normalizer_Zv hs.amalg α hg)
+      SzVB.OddAux.conjSub_eq_of_mem_normalizer' (stab_le_normalizer_Zv hs.amalg α hg)
     rw [Qv_smul] at hle
     have h2 : conjSub (g : G) (Zv α) ≤ conjSub (g : G) (Qv α'') := by
       rw [hZ]; exact hle
@@ -105,10 +84,10 @@ theorem idx_eq_four (hs : Sit29 H M S α a₂ a₃ β)
   have hN : stab α ⊓ stab β ≤ Subgroup.normalizer ((Qv α ⊔ Zv a₂ : Subgroup G) : Set G) := by
     rw [← hs.sup_Qv]
     refine sup_le (fun x hx => Subgroup.le_normalizer (Subgroup.mem_sup_left hx))
-      (fun x hx => mem_normalizer_sup (hN1 (Qv_le_stab_of_mem_nbrs hA hs.n₁ hx))
+      (fun x hx => mem_normalizer_sup_of_mem (hN1 (Qv_le_stab_of_mem_nbrs hA hs.n₁ hx))
         (stab_le_normalizer_Zv hA a₂ (Qv_le_stab_of_mem_nbrs hA hs.n₂ hx)))
   have hidx : (Qv α).relIndex (Qv α ⊔ Zv a₂) = 2 := by
-    have := relIndex_inf_eq_relIndex_sup (K := Zv a₂) (Q := Qv α) (hZ2α.trans hN1)
+    have := relIndex_inf_eq_of_le_normalizer (K := Zv a₂) (Q := Qv α) (hZ2α.trans hN1)
     rw [inf_comm, sup_comm, h] at this
     exact this.symm
   have h4 := hs.mod₁.central_involution (Zv a₂) hS hN hidx
@@ -144,7 +123,7 @@ theorem aux (hs : Sit29 H M S α a₂ a₃ β) (hn : ¬ Zv α ≤ Qv a₂) :
   have hZ2α : Zv a₂ ≤ stab α := hZ2b.trans (Qv_le_stab_of_mem_nbrs hA hs.n₁)
   have hZ1a₂ : Zv α ≤ stab a₂ := hZ1b.trans (Qv_le_stab_of_mem_nbrs hA hs.n₂)
   have hle : ⁅Zv α, Zv a₂⁆ ≤ Zv α ⊓ Zv a₂ :=
-    commutator_le_inf (fun x hx => stab_le_normalizer_Zv hA α (hZ2α hx))
+    commutator_le_inf_of_normalizer (fun x hx => stab_le_normalizer_Zv hA α (hZ2α hx))
       (fun x hx => stab_le_normalizer_Zv hA a₂ (hZ1a₂ hx))
   have hup : Nat.card ↥(Zv α ⊓ Zv a₂) ≤ Nat.card ↥(Qv α ⊓ Zv a₂) :=
     Subgroup.card_le_of_le (inf_le_inf_right _ (Zv_le_Qv hA α))

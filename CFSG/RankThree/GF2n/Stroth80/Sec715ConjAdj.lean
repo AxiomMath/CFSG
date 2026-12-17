@@ -34,9 +34,9 @@ theorem exists_ne_zero_quadMap_eq_zero {W U : Type*} [AddCommGroup W] [Module (Z
     linarith [mul_comm f 2]
   let Bf : Fin f → W → W → ZMod 2 := fun i a b => bU.repr (β a b) i
   have hBl : ∀ i a a' b, Bf i (a + a') b = Bf i a b + Bf i a' b := fun i a a' b => by
-    simp only [Bf, hβl, map_add, Finsupp.add_apply]
+    simp only [Bf, hβl, map_add, add_apply]
   have hBr : ∀ i a b b', Bf i a (b + b') = Bf i a b + Bf i a b' := fun i a b b' => by
-    simp only [Bf, hβr, map_add, Finsupp.add_apply]
+    simp only [Bf, hβr, map_add, add_apply]
   have hc2 : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
   have hB0l : ∀ i b, Bf i 0 b = 0 := fun i b => by
     have h := hBl i 0 0 b
@@ -59,7 +59,7 @@ theorem exists_ne_zero_quadMap_eq_zero {W U : Type*} [AddCommGroup W] [Module (Z
         · rw [one_smul, one_smul])
   obtain ⟨w, hw, hz⟩ := exists_nonzero_zero_of_quadratic hdim (fun i w => bU.repr (q w) i)
     (fun i => by simp [hq0]) fun i =>
-      ⟨B i, fun a b => by simp only [B, LinearMap.mk₂_apply, Bf, hq, map_add, Finsupp.add_apply]⟩
+      ⟨B i, fun a b => by simp only [B, LinearMap.mk₂_apply, Bf, hq, map_add, add_apply]⟩
   refine ⟨w, hw, bU.repr.injective ?_⟩
   ext i
   simpa using hz i

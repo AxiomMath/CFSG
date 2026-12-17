@@ -1,7 +1,9 @@
 module
 
 public import CFSG.Sporadic.Schreier.ONLocalOrders
-public import CFSG.Sporadic.Schreier.ONCheckAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import Certificates.Kernel.Sporadic.ON3.Final
+public import Certificates.Certificate2211
 
 public noncomputable section
 
@@ -21,7 +23,7 @@ theorem onL_le_M :
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hg
   have hj2 : j < 2 := by rw [onLgens_length] at hj; exact hj
   have h := mFacts.mem (prep_onLgens j hj) (evalList_mem (List.getElem_mem hj))
-    (allBelowN_spec qt_cert.2.2.2.2.2.2.2 hj2)
+    (allBelowN_spec CertificateChecks.KernelSpor.ON3.qt_part.2.2.2.2.2.2.2 hj2)
   rwa [onMChain_sub] at h
 
 theorem card_L_subgroupOf :
@@ -51,14 +53,6 @@ theorem listComm_eq {G : Type*} [Group G] (g : List G) (a b : ℕ) :
     listComm g a b = ⁅g.getD (b - 1) 1, g.getD (a - 1) 1⁆ := by
   rw [listComm, commutatorElement_def]
 
-theorem getD_mem {G : Type*} [Group G] {H : Subgroup G} {g : List G} (hg : ∀ x ∈ g, x ∈ H)
-    (i : ℕ) : g.getD i 1 ∈ H := by
-  by_cases hi : i < g.length
-  · rw [List.getD_eq_getElem _ _ hi]
-    exact hg _ (List.getElem_mem hi)
-  · rw [List.getD_eq_default _ _ (by omega)]
-    exact one_mem H
-
 theorem commSpec_mem_commutator {G : Type*} [Group G] {H : Subgroup G} {g : List G}
     (hg : ∀ x ∈ g, x ∈ H) (s : ℕ × ℕ × ℕ) : commSpec g s ∈ ⁅H, H⁆ := by
   have hc : ∀ x ∈ H, ∀ y ∈ H, ∀ k ∈ H, k * ⁅x, y⁆ * k⁻¹ ∈ ⁅H, H⁆ := by
@@ -72,9 +66,9 @@ theorem commSpec_mem_commutator {G : Type*} [Group G] {H : Subgroup G} {g : List
   unfold commSpec
   split_ifs
   · rw [listComm_eq]
-    exact Subgroup.commutator_mem_commutator (getD_mem hg _) (getD_mem hg _)
+    exact Subgroup.commutator_mem_commutator (getD_mem_of_mem hg _) (getD_mem_of_mem hg _)
   · rw [listComm_eq]
-    exact hc _ (getD_mem hg _) _ (getD_mem hg _) _ (getD_mem hg _)
+    exact hc _ (getD_mem_of_mem hg _) _ (getD_mem_of_mem hg _) _ (getD_mem_of_mem hg _)
 
 theorem onWM_le :
     onWM ≤ ⁅onM, onM⁆ := by

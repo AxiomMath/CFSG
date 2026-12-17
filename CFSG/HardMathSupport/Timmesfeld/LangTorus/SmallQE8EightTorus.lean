@@ -5,6 +5,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -66,7 +67,7 @@ theorem zpow_eq_chi17 {ζ : Lˣ} (h17 : ζ ^ 17 = 1) (z : ℤ) : ζ ^ z = chi17 
 theorem rootChar_torV17 {ζ : Lˣ} (h17 : ζ ^ 17 = 1) (x : Fin 8 → ZMod 17)
     (v : Fin Tag.E8.rank → ℤ) : rootChar (torV17 ζ x) v = chi17 ζ (pairZ17 x v) := by
   have h1 : rootChar (torV17 ζ x) v = ζ ^ (∑ i, (((x i).val : ℕ) : ℤ) * v i) := by
-    rw [rootChar, ← SmallQ3.prod_zpow_eq_zpow_sum]
+    rw [rootChar, ← prodZpowSum]
     refine Finset.prod_congr rfl fun i _ => ?_
     rw [torV17, ← zpow_natCast, ← zpow_mul]
   rw [h1, zpow_eq_chi17 h17]
@@ -109,12 +110,6 @@ theorem getElem_flOf17 (g : Fin 2 → ZMod 17) {k : ℕ} (hk : k < (flOf17 g).le
 theorem flOf17_zero : flOf17 (0 : Fin 2 → ZMod 17) = List.replicate 2 0 := by
   simp [flOf17]
 
-theorem ofFn_getD_eq17 {n : ℕ} {b : List ℤ} (hb : b.length = n) :
-    List.ofFn (fun i : Fin n => b.getD i 0) = b := by
-  refine List.ext_getElem (by simp [hb]) fun k h1 h2 => ?_
-  simp only [List.getElem_ofFn, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h2,
-    Option.getD_some]
-
 theorem rr17_ofFn8 (v : Fin 8 → ℤ) : rr17 (List.ofFn v) = flOf17 (rrv17 v) := by
   have hlen : ∀ k, k < 2 → (e17Rows.getD k []).length = 8 := by decide
   refine List.ext_getElem (by simp [rr17, e17Rows, length_flOf17]) fun k h1 h2 => ?_
@@ -123,7 +118,7 @@ theorem rr17_ofFn8 (v : Fin 8 → ℤ) : rr17 (List.ofFn v) = flOf17 (rrv17 v) :
   have hdot : dotZ (e17Rows.getD k []) (List.ofFn v) =
       ∑ j : Fin 8, (e17Rows.getD k []).getD j 0 * v j := by
     have h := dotZ_ofFn (fun j : Fin 8 => (e17Rows.getD k []).getD j 0) v
-    rwa [ofFn_getD_eq17 (hlen k hk)] at h
+    rwa [CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQ5.ofFn_getD_eq' (hlen k hk)] at h
   have hrrv : rrv17 v ⟨k, hk⟩ =
       ((∑ j : Fin 8, (e17Rows.getD k []).getD j 0 * v j : ℤ) : ZMod 17) := by
     simp [rrv17, pairZ17, E17]

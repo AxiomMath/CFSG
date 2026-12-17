@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.U5K.Hyp.Transport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -35,7 +36,7 @@ theorem two_mem_inn (h : UnitaryFieldData 2 f K)
   refine ⟨ιR z, ?_⟩
   apply θ.injective
   rw [← hz]
-  have := mulAut_congr_conj ιR.symm (ιR z)
+  have := congr_conj_eq ιR.symm (ιR z)
   exact this.trans (by rw [MulEquiv.symm_apply_apply])
 
 theorem exists_perm_zero_one {i j : Fin 5} (hij : i ≠ j) :

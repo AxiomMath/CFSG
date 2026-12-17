@@ -6,6 +6,8 @@ import CFSG.LieType.Steinberg.CentralExt.UnitaryRankOneLast
 import CFSG.LieType.Steinberg.CentralExt.SUTwo
 public import CFSG.ClassicalGroups.Unitary.Simple
 public import CFSG.LieType.Universal.Unitary.Model
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -34,7 +36,7 @@ theorem rankOneNode_of_range {D : UniversalRootDatum K} {i : Fin D.rank} {q : �
     exact (sl2_isPerfect (h4.trans hqk)).commutator_eq_top
   · have : Fact p.Prime := ⟨hp⟩
     have hdvd : p ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) k) := by
-      rw [card_sl2]
+      rw [card_specialLinearGroup_two]
       refine Dvd.dvd.mul_left ?_ _
       rcases hkq with h | h
       · rw [h]
@@ -55,18 +57,13 @@ theorem rankOneNode_of_range {D : UniversalRootDatum K} {i : Fin D.rank} {q : �
         apply hinj
         rw [map_mul, map_mul]
         exact (Subgroup.mem_center_iff.1 hc (ρ z))
-      rw [sl2_center_eq_bot, Subgroup.mem_bot] at hy1
+      rw [center_SL2_eq_bot', Subgroup.mem_bot] at hy1
       rw [hy1, orderOf_one] at hy
       exact hp.one_lt.ne hy
 
 theorem range_subtype_comp_symm {L : Subgroup K} {M : Type*} [Group M] (e : L ≃* M) :
     (L.subtype.comp e.symm.toMonoidHom).range = L := by
   rw [MonoidHom.range_comp, MonoidHom.range_eq_top.2 e.symm.surjective, Subgroup.map_top,
-    Subgroup.range_subtype]
-
-theorem commutator_eq_self_of_isPerfect {L : Subgroup K} (h : Group.IsPerfect L) :
-    ⁅L, L⁆ = L := by
-  rw [← Subgroup.map_subtype_commutator, h.commutator_eq_top, Subgroup.map_top,
     Subgroup.range_subtype]
 
 end Generic
@@ -96,21 +93,6 @@ theorem rankOneNode_su_last_even (he : Even n) {k : Fin (n / 2)} (hk : ¬k.val +
     (Subtype.val_injective.comp e.symm.injective) (range_subtype_comp_symm e).symm
     (Or.inl (card_fixedSubfield hF))
 
-omit [Finite F] [CharP F 2] in
-theorem det_eq_one_of_mem_statedSU {n q : ℕ} {A : GL (Fin n) F} (hA : A ∈ StatedSU n q F) :
-    (A : Matrix (Fin n) (Fin n) F).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSU hA
-
-omit [Finite F] [CharP F 2] in
-theorem pow_three_eq_one_of_scalar {g : GL (Fin 3) F} (hg : g ∈ StatedScalars (Fin 3) F)
-    (hdet : (g : Matrix (Fin 3) (Fin 3) F).det = 1) : g ^ 3 = 1 := by
-  obtain ⟨u, rfl⟩ := hg
-  have h3 : (u : F) ^ 3 = 1 := by
-    simpa [Matrix.GeneralLinearGroup.coe_scalar, Matrix.det_diagonal] using hdet
-  rw [← map_pow]
-  have : u ^ 3 = 1 := Units.ext (by simpa using h3)
-  rw [this, map_one]
-
 include hF in
 theorem su_three_center_pow_three (hq : 4 ≤ 2 ^ f) {z : SU (unitaryInvolution F 2 f) 3}
     (hz : z ∈ Subgroup.center ↥(SU (unitaryInvolution F 2 f) 3)) : z ^ 3 = 1 := by
@@ -123,10 +105,10 @@ theorem su_three_center_pow_three (hq : 4 ≤ 2 ^ f) {z : SU (unitaryInvolution 
   have hcen := (isQuasisimple_statedSU hperf hsimple).2
   set ψ := equivStatedSU hF 3
   have h1 : ψ z ∈ Subgroup.center ↥(StatedSU 3 (2 ^ f) F) := by
-    rw [← map_center_mulEquiv ψ]
+    rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv ψ]
     exact ⟨z, hz, rfl⟩
   rw [hcen, Subgroup.mem_subgroupOf] at h1
-  have h2 := pow_three_eq_one_of_scalar h1 (det_eq_one_of_mem_statedSU (ψ z).2)
+  have h2 := Open.StatedAPI.pow_three_eq_one_of_mem_statedScalars h1 (GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated (ψ z).2)
   apply ψ.injective
   rw [map_pow, map_one]
   exact Subtype.ext (by simpa using h2)
@@ -154,7 +136,7 @@ theorem rankOneNode_su_last_odd (hn : ¬Even n) {k : Fin (n / 2)} (hk : ¬k.val 
         (equivStatedSU hF 3).symm.surjective
     have hperfL : Group.IsPerfect ↥(rankOne (rootGroup _ hσ n) k) :=
       Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-    exact commutator_eq_self_of_isPerfect hperfL
+    exact RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hperfL
   · have : Fact p.Prime := ⟨hp⟩
     have hq4 : 4 ≤ 2 ^ f := by
       rcases f with _ | _ | f

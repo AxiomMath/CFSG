@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4E3Plus
 import CFSG.Adapters.LieModelOrders
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -11,30 +14,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Disconnected.AschTight
 open CFSG.ClassicalInvolution.Q3.TC.Graph CFSG.Blueprint
 open scoped commutatorElement
-
-theorem acts3_of_good {Y : Type} [Group Y] {R : Subgroup Y} {t : Y}
-    (h : GoodThreeElement R t) : TightActs3 R t := by
-  obtain ⟨x, k, hx, hx3, hxR, -⟩ := h
-  exact ⟨x, k, hx, hx3, hxR⟩
-
-theorem center_eq_bot_of_isSimpleGroup {Q : Type} [Group Q] [IsSimpleGroup Q]
-    (hQ : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hQ
-    have hb : b ∈ Subgroup.center Q := h ▸ Subgroup.mem_top b
-    exact absurd (Subgroup.mem_center_iff.mp hb a) hab
-
-theorem exists_ne_comm_of_not_prime {Q : Type} [Group Q] [IsSimpleGroup Q]
-    (h : ¬ (Nat.card Q).Prime) : ∃ a b : Q, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  have : IsMulCommutative Q := ⟨⟨hc⟩⟩
-  exact h (Group.is_simple_iff_prime_card.mp inferInstance)
-
-theorem card_of_lieModel_psp_three_two_one {X : Type} [Group X] (h : LieModel X .PSp 3 2 1) :
-    Nat.card X = 1451520 :=
-  CFSG.Blueprint.LieModel.card_psp_three_two h
 
 theorem card_of_lieModel_pomegaPlus_four_two_one {X : Type} [Group X]
     (h : LieModel X .POmegaPlus 4 2 1) : Nat.card X = 174182400 := by
@@ -89,7 +68,7 @@ theorem exists_secCls (hd : TightDatum R S t)
   have huC : u ∈ centralizerModOdd ⊤ R :=
     ⟨Subgroup.mem_top u, huN, mem_normalizer_oddCore_of_mem_normalizer huN, hcomm⟩
   obtain ⟨S', hS'⟩ := hd.exists_sylow_le_centralizer
-    (Balance.isPGroup_zpowers_of_mul_self_eq_one hu2) (Subgroup.zpowers_le.mpr huC)
+    (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hu2) (Subgroup.zpowers_le.mpr huC)
   have hS'u : (S' : Subgroup R).map R.subtype ≤ Subgroup.centralizer ({u} : Set Y) :=
     hS'.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_zpowers u)))
   obtain ⟨S₁, hd₁, ⟨e₁⟩⟩ := (hd.ofSylow S').restrict hS'u
@@ -161,24 +140,24 @@ theorem TightEx.reduce (hd : TightDatum R S t) (hc : TightCls Y R S t) {S' : Syl
       CFSG.Sporadic.Mathieu.fam_m12_simplicity.2.2
     have hcard : Nat.card (NativeSporadic.Carrier .M12) = 95040 :=
       CFSG.Sporadic.Mathieu.card_M12
-    have hZ := center_eq_bot_of_isSimpleGroup
-      (exists_ne_comm_of_not_prime (by rw [hcard]; norm_num))
+    have hZ := center_eq_bot_of_nonabelian
+      (exists_noncomm_of_simple_not_prime (by rw [hcard]; norm_num))
     exact Or.inr (Or.inl ⟨he, nonempty_mulEquiv_of_datum hd hc hE2 hZ f hfs hfk⟩)
   · have hs : IsSimpleGroup Q := by
-      rcases hQ with h | h <;> exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel h
+      rcases hQ with h | h <;> exact Evidence.isSimpleGroup_of_lieModel h
     have hcard : ¬ (Nat.card Q).Prime := by
       rcases hQ with h | h
-      · rw [card_of_lieModel_psp_three_two_one h]
+      · rw [LieModel.card_psp_three_two h]
         norm_num
       · rw [card_of_lieModel_pomegaPlus_four_two_one h]
         norm_num
-    have hZ := center_eq_bot_of_isSimpleGroup (exists_ne_comm_of_not_prime hcard)
+    have hZ := center_eq_bot_of_nonabelian (exists_noncomm_of_simple_not_prime hcard)
     have hk := ker_eq_center_of_datum hd hc hE2 hZ f hfs hfk
     obtain ⟨e⟩ := nonempty_mulEquiv_of_datum hd hc hE2 hZ f hfs hfk
     refine Or.inr (Or.inr ⟨fun h0 => hf1 (hk.trans h0), ?_⟩)
     rcases hQ with h | h
-    · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
-    · exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
+    · exact Or.inl (LieModel.of_mulEquiv e.symm h)
+    · exact Or.inr (LieModel.of_mulEquiv e.symm h)
 
 theorem inO2_of_exit_ident (hd : TightDatum R S t) (hc : TightCls Y R S t) {S' : Sylow 2 R}
     (hex : TightEx Y R S' t) (h3 : TightActs3 R t)

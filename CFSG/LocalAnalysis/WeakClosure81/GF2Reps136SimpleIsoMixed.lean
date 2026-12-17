@@ -3,6 +3,7 @@ module
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsConj
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136SimpleIsoUnique
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -48,7 +49,7 @@ lemma w1369_ta_mixed_contra {Λ N : Subgroup (MulAut Q)}
       w1369_ta_eq_I_of_SecIsoOn_I P hstab hsimple (w1369_simple_map hnorm (hsimple b) hn)
         (secIsoOn_trans hc_na hnab') hnon
     have hbot : I a = ⊥ := by
-      have h1 : I a ⊓ I b = I a := inf_eq_left.mpr (le_of_eq (w1369_ta_map_injective n
+      have h1 : I a ⊓ I b = I a := inf_eq_left.mpr (le_of_eq (s16e_two_map_injective n
         (hna_eq.trans hnb_eq.symm)))
       rw [← h1, hab_inf]
     exact (hsimple a).1 hbot
@@ -58,7 +59,7 @@ lemma w1369_ta_mixed_contra {Λ N : Subgroup (MulAut Q)}
       w1369_ta_eq_I_of_SecIsoOn_I P hstab hsimple (w1369_simple_map hnorm (hsimple b) hn)
         hc_nb hnon
     have hnab' : SecIsoOn Λ ((I b).map n.toMonoidHom) ⊥ ((I a).map n.toMonoidHom) ⊥ := by
-      have hs := w1369_ta_SecIsoOn_symm hsecab
+      have hs := w16g_secIsoOn_symm hsecab
       have h1 := secIsoOn_map (X := Λ) (g := n) (fun l hl => hnorm n hn l hl)
         (fun l hl => hnorm n⁻¹ (N.inv_mem hn) l hl) hs
       simpa [Subgroup.map_bot] using h1
@@ -66,7 +67,7 @@ lemma w1369_ta_mixed_contra {Λ N : Subgroup (MulAut Q)}
       w1369_ta_eq_I_of_SecIsoOn_I P hstab hsimple (w1369_simple_map hnorm (hsimple a) hn)
         (secIsoOn_trans hc_nb hnab') hnon
     have hbot : I a = ⊥ := by
-      have h1 : I a ⊓ I b = I a := inf_eq_left.mpr (le_of_eq (w1369_ta_map_injective n
+      have h1 : I a ⊓ I b = I a := inf_eq_left.mpr (le_of_eq (s16e_two_map_injective n
         (hna_eq.trans hnb_eq.symm)))
       rw [← h1, hab_inf]
     exact (hsimple a).1 hbot

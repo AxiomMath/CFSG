@@ -32,7 +32,7 @@ theorem ggQTwoDUnit_base_of_member (hTBF : GGTBFixInput) (hWI : GGNbrInnerWeylIn
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have hBs : IsElemAbelian 3 Bs := hcfg.1.1.1.2.1.2.1
   have hrefl_r : GGIsReflection 3 r := ggCoxRefl_isReflection hpres.2 hrc
-  obtain ⟨a, b, hab, hr_eq⟩ := ggMUR1_refl_eq_swap hp hp2 hBs ε hrefl hr hrefl_r
+  obtain ⟨a, b, hab, hr_eq⟩ := ggPhanNSAPairAux_refl_eq_swap hp hp2 hBs ε hrefl hr hrefl_r
   have h6' : Nat.card ↥((ggSuPairBlock K 2 f n a b).map ψ) = 6 := by
     rw [← hrankOne a b hab, ← hr_eq]
     exact h6
@@ -69,7 +69,7 @@ theorem ggQTwoDUnit_member_ne_six (hTBF : GGTBFixInput) (hWI : GGNbrInnerWeylInp
   obtain ⟨K, hKf, hKfin, hKchar, f, n, ψ, hne, hhyp, hrange, hdiag, ε, hperm, hrefl, hrankOne⟩ :=
     ggQTwoDUnit_position_ne hcfg.1 (Or.inl rfl) hU
   have hBs : IsElemAbelian 3 Bs := hcfg.1.1.1.2.1.2.1
-  obtain ⟨a, b, hab, hr_eq⟩ := ggMUR1_refl_eq_swap Nat.prime_three (by norm_num) hBs ε hrefl hr
+  obtain ⟨a, b, hab, hr_eq⟩ := ggPhanNSAPairAux_refl_eq_swap Nat.prime_three (by norm_num) hBs ε hrefl hr
     (ggCoxRefl_isReflection hpres.2 hrc)
   have hf : f = 1 := ggQTwoDUnit_f_eq_one hhyp hab (by
     rw [← hrankOne a b hab, ← hr_eq]

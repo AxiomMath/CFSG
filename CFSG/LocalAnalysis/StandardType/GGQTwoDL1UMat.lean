@@ -5,10 +5,13 @@ public import CFSG.ClassicalInvolution.Balance.StrongPowSuBlocks
 import CFSG.LocalAnalysis.StandardType.GGQTwoDL1UMatA
 public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassical
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieE6E7Triality
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -28,14 +31,14 @@ theorem qtwoDL1_unitMat_block (hK : Nat.card K = 4) {n : ℕ} (hn : 4 ≤ n) {J 
     τ = RingEquiv.refl K ∧
       ∀ a b, a ≠ b → (a ∉ J ∨ b ∉ J) → (g : Matrix (Fin n) (Fin n) K) a b = 0 := by
   classical
-  obtain ⟨ω, hω3, hω1⟩ := p9uUMat_exists_omega hK
+  obtain ⟨ω, hω3, hω1⟩ := exists_cubeRoot hK
   obtain ⟨π, hπ⟩ := p9uUMat_exists_perm g
   have hω2_3 : (ω * ω) ^ 3 = 1 := by rw [mul_pow, hω3, one_mul]
   have hω_mul : ω * (ω * ω) = 1 := by
     calc ω * (ω * ω) = ω ^ 3 := by ring
       _ = 1 := hω3
   have hω2_mul : (ω * ω) * ω = 1 := by rw [mul_comm]; exact hω_mul
-  have hω0 : ω ≠ 0 := p9uUMat_omega_ne_zero hω3
+  have hω0 : ω ≠ 0 := ω_ne_zero hω3
   have key : ∀ d : Fin n → K, p9uUMat_Allowed J d → ∃ c : K,
       (∀ a b, (g : Matrix (Fin n) (Fin n) K) a b * τ (d b) =
         c * d a * (g : Matrix (Fin n) (Fin n) K) a b) ∧
@@ -147,7 +150,7 @@ theorem qtwoDL1_unitMat_block (hK : Nat.card K = 4) {n : ℕ} (hn : 4 ≤ n) {J 
     ext x
     by_cases hx : x = 0
     · subst hx; simp
-    · rcases p9uUMat_cube_eq hK hω3 hω1 (p9uUMat_pow_three hK hx) with h | h | h
+    · rcases p9uUMat_cube_eq hK hω3 hω1 (QTwoFrameTorus.frame_pow_three_eq_one hK hx) with h | h | h
       · rw [h]; simp
       · rw [h, htau]; rfl
       · rw [h, map_mul, htau]; rfl
@@ -353,7 +356,7 @@ theorem qtwoDL1_unitMat_mem_block (_hK : Nat.card K = 4) {n : ℕ} {J : Finset (
     exact Subsingleton.elim _ _
   · have hn : 0 < n := Nat.pos_of_ne_zero hn0
     have hU : ggIsUnitaryMat (p := 2) (f := 1) (g ^ (2 ^ k)) :=
-      p9uUMat_isUnitary_pow hgU (2 ^ k)
+      p9uUCor_unitary_pow hgU (2 ^ k)
     have hc0_3 : c₀ ^ 3 = 1 := by
       have hU' := hU
       unfold ggIsUnitaryMat at hU'
@@ -415,7 +418,7 @@ theorem qtwoDL1_unitMat_mem_block (_hK : Nat.card K = 4) {n : ℕ} {J : Finset (
       have hcol : ∀ k, k ≠ i → A k i = 0 := by
         intro k hk
         rw [hA, Matrix.smul_apply, hgJ k i hk (Or.inr hi), smul_zero]
-      have h1 : (A ^ (2 ^ k)) i i = (A i i) ^ (2 ^ k) := p9uUMat_diag_of_col_zero hcol _
+      have h1 : (A ^ (2 ^ k)) i i = (A i i) ^ (2 ^ k) := pow_apply_diag_of_col hcol _
       have h2 : (conjTr (unitaryInvolution K 2 1) A * A) i i =
           unitaryInvolution K 2 1 (A i i) * A i i := p9uUMat_entry_diag_of_col_zero hcol
       have hpp : (A i i) ^ (2 ^ k) = 1 := by rw [← h1, hApow]; simp

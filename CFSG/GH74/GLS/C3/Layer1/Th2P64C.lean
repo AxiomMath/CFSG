@@ -69,7 +69,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -82,7 +81,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -91,7 +89,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -103,10 +100,9 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
 public import CFSG.Sporadic.J4.QT2LocProof
 public import Certificates.Certificate3953
-public import Certificates.Certificate5022
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Certificates.Data.CFSGNative.Filter.TitsElem
 
 public section
 
@@ -121,27 +117,6 @@ variable {G : Type} [Group G] [Finite G]
 noncomputable def kBarConjEquiv (g : G) (M : Subgroup G) : kBar M ≃* kBar (cj g M) :=
   QuotientGroup.congr (pPrimeCore 2 ↥M) (pPrimeCore 2 ↥(cj g M)) ((MulAut.conj g).subgroupMap M)
     (CFSG.pPrimeCore_map_iso 2 _)
-
-omit [Finite G] in
-theorem map_conj_centralizer_singleton (g q : G) :
-    (centralizer ({q} : Set G)).map (MulAut.conj g).toMonoidHom =
-      centralizer ({g * q * g⁻¹} : Set G) := by
-  ext z
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : y * q = q * y := mem_centralizer_singleton_iff.1 hy
-    show g * y * g⁻¹ ∈ centralizer ({g * q * g⁻¹} : Set G)
-    refine mem_centralizer_singleton_iff.2 ?_
-    calc g * y * g⁻¹ * (g * q * g⁻¹) = g * (y * q) * g⁻¹ := by group
-      _ = g * (q * y) * g⁻¹ := by rw [hy']
-      _ = g * q * g⁻¹ * (g * y * g⁻¹) := by group
-  · intro hz
-    have hz' : z * (g * q * g⁻¹) = g * q * g⁻¹ * z := mem_centralizer_singleton_iff.1 hz
-    refine ⟨g⁻¹ * z * g, ?_, by simp [MulAut.conj_apply]; group⟩
-    refine mem_centralizer_singleton_iff.2 ?_
-    calc g⁻¹ * z * g * q = g⁻¹ * (z * (g * q * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * q * g⁻¹ * z) * g := by rw [hz']
-      _ = q * (g⁻¹ * z * g) := by group
 
 theorem not_conj_invol_CxK (hG : C3Hyp G) {x : G} {K : Subgroup G} (hxo : orderOf x = 2)
     (hKc : IsPCompIn 2 (centralizer ({x} : Set G)) K) (hterm : IsTwoTerminal x K)
@@ -159,7 +134,7 @@ theorem not_conj_invol_CxK (hG : C3Hyp G) {x : G} {K : Subgroup G} (hxo : orderO
   have hM : IsPCompIn 2 (centralizer ({q} : Set G)) M := hlt.2.1.2.2
   have hMc : IsPCompIn 2 (centralizer ({b} : Set G)) (cj g M) := by
     have h1 := Stage1.Thm2.Recip.isPCompIn_map_conj hM g
-    rwa [map_conj_centralizer_singleton, hgq] at h1
+    rwa [map_centralizer_conj, hgq] at h1
   have eMM : kBar M ≃* kBar (cj g M) := kBarConjEquiv g M
   have hne : cj g M ≠ J := by
     rintro rfl

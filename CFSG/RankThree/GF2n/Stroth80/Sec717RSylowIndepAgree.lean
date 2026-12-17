@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.GroupTheory.PGroup
 import Mathlib.LinearAlgebra.Determinant
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -42,15 +43,6 @@ theorem exists_smul_specialLinearGroup_four [Finite K] [CharP K 2]
     LinearMap.toMatrix'_mulVec]
   rfl
 
-theorem specialLinearGroup_eq_of_smul_eq {n : ℕ} {a b : Matrix.SpecialLinearGroup (Fin n) K}
-    (h : ∀ v : Fin n → K, a • v = b • v) : a = b := by
-  apply Subtype.ext
-  rw [Matrix.ext_iff_mulVec]
-  intro v
-  have := h v
-  rwa [Matrix.SpecialLinearGroup.smul_def, Matrix.SpecialLinearGroup.smul_def,
-    Matrix.smul_eq_mulVec, Matrix.smul_eq_mulVec] at this
-
 section Action
 
 variable {X E : Type*} [Group X] [AddCommGroup E] [Module K E]
@@ -70,7 +62,7 @@ theorem exists_smul_agree_of_conj [Finite K] [CharP K 2] (φ : X →* (E ≃ₗ[
   have key : ∀ r : ↥Rb, η ⟨s * r * s⁻¹, hsR r r.2⟩ = g * η r * g⁻¹ := by
     intro r
     have h1 : η ⟨s * r * s⁻¹, hsR r r.2⟩ * g = g * η r := by
-      refine specialLinearGroup_eq_of_smul_eq fun v => ?_
+      refine SL_ext_vec fun v => ?_
       have h2 := hA r v
       rw [hg, hg, smul_comm (η ⟨s * r * s⁻¹, hsR r r.2⟩) μ] at h2
       have h3 := smul_right_injective (Fin 4 → K) hμ0 h2

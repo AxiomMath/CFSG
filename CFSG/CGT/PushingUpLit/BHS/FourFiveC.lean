@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.FourFiveB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -40,7 +42,7 @@ theorem sectionW (d : Hyp413Comm P D M L A B n) :
 
 theorem card_W (d : Hyp413Comm P D M L A B n) :
     Nat.card ↥(commV L ⊔ fixV (L ⊔ B)) = (2 ^ n) ^ 2 * Nat.card ↥(fixV (L ⊔ B)) := by
-  have hmul := card_sup_mul_card_inf' (X := commV L ⊔ fixV (L ⊔ B)) (Y := fixV L)
+  have hmul := card_sup_mul_card_inf_of_forall_commute (H := commV L ⊔ fixV (L ⊔ B)) (K := fixV L)
     fun a _ b _ => mul_comm a b
   rw [d.sup_fixV_eq_top, Subgroup.card_top, d.inf_fixV_eq, d.card_V_star, d.card_fixV] at hmul
   have hpos : 0 < 2 ^ n * Nat.card ↥(fixV (L ⊔ B)) := Nat.mul_pos (by positivity) Nat.card_pos
@@ -71,7 +73,7 @@ theorem kerW_normal (d : Hyp413Comm P D M L A B n) {g k : MulAut V} (hg : g ∈ 
 
 theorem commV_kerW_le (d : Hyp413Comm P D M L A B n) :
     commV (kerW L B) ≤ commV L ⊔ fixV (L ⊔ B) :=
-  (B19.commV_mono (kerW_le L B)).trans (le_sup_left.trans d.commV_sup_LB.le)
+  (H13.Mat.commV_mono_mat (kerW_le L B)).trans (le_sup_left.trans d.commV_sup_LB.le)
 
 theorem isPGroup_kerW (d : Hyp413Comm P D M L A B n) (hV : ∀ v : V, v ^ 2 = 1) :
     IsPGroup 2 (kerW L B) := by
@@ -81,7 +83,7 @@ theorem isPGroup_kerW (d : Hyp413Comm P D M L A B n) (hV : ∀ v : V, v ^ 2 = 1)
   obtain ⟨hkLB, -, hkF⟩ := mem_kerW.1 hk
   have h4 : (k : MulAut V) ^ 4 = 1 :=
     pow_four_eq_one_of_series (Z := fixV (L ⊔ B)) (W := commV L ⊔ fixV (L ⊔ B)) hV
-      (fun z hz => hz _ hkLB) hkF fun v => d.commV_kerW_le (G6.mem_commV_of_mem hk v)
+      (fun z hz => hz _ hkLB) hkF fun v => d.commV_kerW_le (AGLEmbeddingD2.GN.mem_commV_gen' hk v)
   simpa using h4
 
 theorem kerW_mem_fixV_AB (d : Hyp413Comm P D M L A B n) {k : MulAut V}
@@ -89,7 +91,7 @@ theorem kerW_mem_fixV_AB (d : Hyp413Comm P D M L A B n) {k : MulAut V}
   obtain ⟨-, -, hkF⟩ := mem_kerW.1 hk
   have hXW : fixV (A ⊔ B) ≤ commV L ⊔ fixV (L ⊔ B) := by
     rw [← d.commV_sup_eq]
-    exact sup_le_sup_right (B19.commV_mono d.leA) _
+    exact sup_le_sup_right (H13.Mat.commV_mono_mat d.leA) _
   have hFX : fixV (L ⊔ B) ≤ fixV (A ⊔ B) := fixV_anti (sup_le_sup_right d.leA B)
   have h1 : k x * x⁻¹ ∈ fixV (A ⊔ B) := hFX (hkF x (hXW hx))
   have h2 : k x = (k x * x⁻¹) * x := by rw [inv_mul_cancel_right]
@@ -116,14 +118,14 @@ theorem kerW_le_M (h : Hyp43 P D T M) (_hV : ∀ v : V, v ^ 2 = 1)
       exact hUX hv
     obtain ⟨u, hu, f, hf, rfl⟩ := Subgroup.mem_sup.1 hvX
     have hkf : k f = f := hf k (kerW_le L B hk)
-    have hcu : u ∈ commV (A ⊔ B) := B19.commV_mono le_sup_left hu
+    have hcu : u ∈ commV (A ⊔ B) := H13.Mat.commV_mono_mat le_sup_left hu
     have hkcu : k u ∈ commV (A ⊔ B) := by
       have h1 : commV (conjSub k (A ⊔ B)) = (commV (A ⊔ B)).map k.toMonoidHom :=
         B19.commV_map_conj k (A ⊔ B)
       rw [hAB] at h1
       rw [h1]
       exact ⟨u, hcu, rfl⟩
-    have hmem : k u * u⁻¹ ∈ commV ET := B19.commV_mono hABle (mul_mem hkcu (inv_mem hcu))
+    have hmem : k u * u⁻¹ ∈ commV ET := H13.Mat.commV_mono_mat hABle (mul_mem hkcu (inv_mem hcu))
     have e : k (u * f) = (k u * u⁻¹) * (u * f) := by
       rw [map_mul, hkf]
       group
@@ -145,11 +147,11 @@ theorem kerW_le_M (h : Hyp43 P D T M) (_hV : ∀ v : V, v ^ 2 = 1)
   set F : Set (Subgroup (MulAut V)) := {Z | ∃ k ∈ kerW L B, Z = conjSub k ET}
   have hcommF : ∀ Z ∈ F, ∀ Z' ∈ F, ∀ x ∈ Z, ∀ y ∈ Z', x * y = y * x := by
     rintro _ ⟨k, hk, rfl⟩ _ ⟨k', hk', rfl⟩ x hx y hy
-    refine comm_of_trivial_series (X := commV ET) (fun u hu => hUfix k hk hu x hx)
+    refine comm_of_trivial_series (W := commV ET) (fun u hu => hUfix k hk hu x hx)
       (fun u hu => hUfix k' hk' hu y hy) (fun v => ?_) (fun v => ?_)
-    · have := G6.mem_commV_of_mem hx v
+    · have := AGLEmbeddingD2.GN.mem_commV_gen' hx v
       rwa [hcommEk k hk] at this
-    · have := G6.mem_commV_of_mem hy v
+    · have := AGLEmbeddingD2.GN.mem_commV_gen' hy v
       rwa [hcommEk k' hk'] at this
   have hcomm := FourOneTools.comm_of_mem_sSup hcommF
   have hsq : ∀ x ∈ sSup F, x ^ 2 = 1 := by
@@ -159,7 +161,7 @@ theorem kerW_le_M (h : Hyp43 P D T M) (_hV : ∀ v : V, v ^ 2 = 1)
     show (k * y * k⁻¹) ^ 2 = 1
     rw [conj_pow, hET2.1.2 y hy, mul_one, mul_inv_cancel]
   have hE'2 : IsPGroup 2 (sSup F : Subgroup (MulAut V)) :=
-    isPGroup_of_isElemAbelian2 ⟨hcomm, hsq⟩
+    ASVolI.burnsideKA_isPGroup_of_elemAbelian2 ⟨hcomm, hsq⟩
   have hE'P : sSup F ≤ P := by
     refine sSup_le ?_
     rintro _ ⟨k, hk, rfl⟩
@@ -178,7 +180,7 @@ theorem kerW_le_M (h : Hyp43 P D T M) (_hV : ∀ v : V, v ^ 2 = 1)
   intro k hk
   refine h.normSet_le ⟨hKP hk, fun X => ⟨fun hX => hconjT k hk X hX, fun hX => ?_⟩⟩
   have h1 := hconjT k⁻¹ ((kerW L B).inv_mem hk) _ hX
-  rwa [FourTwoTools.conjSub_inv_conjSub] at h1
+  rwa [E1.conjSub_inv_left_cancel] at h1
 
 end Hyp413Comm
 

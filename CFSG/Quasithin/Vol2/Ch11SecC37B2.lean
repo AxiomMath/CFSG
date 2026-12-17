@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecC37B1
 public import CFSG.Quasithin.Vol2.Ch11SecB22Two
 public import CFSG.Quasithin.Vol2.Ch11SecC37N1
 public import CFSG.Quasithin.Vol2.Ch11SecC37N2
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -14,11 +15,6 @@ open CFSG.Assembly.LowTwoRank
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem conjAct_apply_coe (U : Subgroup G)
-    (z : ↥(Subgroup.normalizer (U : Set G))) (w : ↥U) :
-    ((conjAct U z w : ↥U) : G) = (z : G) * w * (z : G)⁻¹ :=
-  Subgroup.normalizerMonoidHom_apply_apply_coe U (Subgroup.inclusion le_rfl z) w
 
 theorem conjAct_mem_normalizer_autOn {U P : Subgroup G} {x : ↥(Subgroup.normalizer (U : Set G))}
     (hx : (x : G) ∈ Subgroup.normalizer (P : Set G)) :
@@ -37,18 +33,18 @@ theorem torusDich [Finite G] {U Z' L P : Subgroup G} (hLU : L ≤ Subgroup.norma
     (hdP : d ∈ Subgroup.normalizer (P : Set G)) :
     (∀ u ∈ U, (∀ p ∈ P, p * u * p⁻¹ = u) → d * u * d⁻¹ * u⁻¹ ∈ Z') ∨
       (∀ u ∈ U, (∀ p ∈ P, p * u * p⁻¹ = u) → d * u * d⁻¹ * u⁻¹ ∈ Z' → u ∈ Z') := by
-  have hS := CFSG.QuasithinUnique.Setup.isSylowTwoOf_autOn hP hLU
+  have hS := AutOn.isSylowTwoOf_autOn hP hLU
   have hy : conjAct U ⟨d, hLU hdL⟩ ∈ autOn L U := ⟨⟨d, hLU hdL⟩, hdL, rfl⟩
   have hyN := conjAct_mem_normalizer_autOn (P := P) (x := ⟨d, hLU hdL⟩) hdP
   have hfix : ∀ w : ↥U, (∀ p ∈ P, p * (w : G) * p⁻¹ = w) →
       ∀ s ∈ autOn P U, s w * w⁻¹ ∈ Z'.subgroupOf U := by
     rintro w hw s ⟨z, hz, rfl⟩
-    have h1 : conjAct U z w = w := Subtype.ext ((conjAct_apply_coe U z w).trans
+    have h1 : conjAct U z w = w := Subtype.ext ((M22F.conjAct_apply_m22f U z w).trans
       (hw z (Subgroup.mem_subgroupOf.mp hz)))
     rw [h1, mul_inv_cancel]
     exact Subgroup.one_mem _
   have hyw : ∀ w : ↥U, ((conjAct U ⟨d, hLU hdL⟩ w * w⁻¹ : ↥U) : G) = d * w * d⁻¹ * (w : G)⁻¹ :=
-    fun w => by rw [Subgroup.coe_mul, conjAct_apply_coe, Subgroup.coe_inv]
+    fun w => by rw [Subgroup.coe_mul, M22F.conjAct_apply_m22f, Subgroup.coe_inv]
   rcases hT _ hS _ hy hyN with h | h
   · left
     intro u hu hfu
@@ -96,7 +92,7 @@ theorem inf_le_normalizer (h1102 : Stmt11_0_2) (h1134 : Stmt11_3_4) (h1135 : Stm
   obtain ⟨_, -, -, ⟨e₁⟩, -⟩ := h1102 G T L I n s.hyp
   have hker : ∀ y : ↥L, y ∈ CFSG.pCore 2 ↥L → (y : G) ∈ T := by
     intro y hy
-    rw [pCore_eq_subgroupOf, Subgroup.mem_subgroupOf] at hy
+    rw [HSRuLoc.Lift.pCore_eq_subgroupOf_pCoreOf, Subgroup.mem_subgroupOf] at hy
     exact s.pCoreOf_L_le_T hy
   have hY₀ : ∀ x ∈ H ⊓ Subgroup.normalizer (L : Set G) ⊓ L, Odd (orderOf x) →
       x ^ (2 ^ n - 1) = 1 := fun x hx hodd => s.pow_eq_one_of_odd h1135 h1136 hB hx.1 hodd
@@ -105,7 +101,7 @@ theorem inf_le_normalizer (h1102 : Stmt11_0_2) (h1134 : Stmt11_3_4) (h1135 : Stm
   have h1 : 1 ≤ n := by have := s.two_le; omega
   rcases s.kind h1134 with ⟨F, _, _, hF, ⟨e₂⟩⟩ | ⟨F, _, _, hF, ⟨e₂⟩⟩
   · refine le_normalizer_of_borel s.sylow_TL
-      (Odd.mul (SecA.odd_two_pow_sub_one (by omega)) (SecA.odd_two_pow_sub_one (by omega)))
+      (Odd.mul (odd_two_pow_sub_one' (by omega)) (odd_two_pow_sub_one' (by omega)))
       (B51.card_SL3_eq_pow hF) (e₂.toMonoidHom.comp (e₁.toMonoidHom.comp (QuotientGroup.mk' _)))
       (e₂.surjective.comp (e₁.surjective.comp (QuotientGroup.mk'_surjective _)))
       (fun y hy => hker y ?_) (fun Y U hUY hU2 hUc hodd => hBS F n s.two_le hF Y U hUY hU2 hUc hodd)
@@ -113,8 +109,8 @@ theorem inf_le_normalizer (h1102 : Stmt11_0_2) (h1134 : Stmt11_3_4) (h1135 : Stm
     simpa only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
       MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] using hy
   · refine le_normalizer_of_borel s.sylow_TL
-      (Odd.mul (SecA.odd_two_pow_sub_one (by omega)) (SecA.odd_two_pow_sub_one (by omega)))
-      (B51.card_Sp4_eq_pow hF) (e₂.toMonoidHom.comp (e₁.toMonoidHom.comp (QuotientGroup.mk' _)))
+      (Odd.mul (odd_two_pow_sub_one' (by omega)) (odd_two_pow_sub_one' (by omega)))
+      (Ch10.SecA.card_Sp4_pow hF) (e₂.toMonoidHom.comp (e₁.toMonoidHom.comp (QuotientGroup.mk' _)))
       (e₂.surjective.comp (e₁.surjective.comp (QuotientGroup.mk'_surjective _)))
       (fun y hy => hker y ?_) (fun Y U hUY hU2 hUc hodd => hBP F n s.two_le hF Y U hUY hU2 hUc hodd)
       hTY inf_le_right hY₀

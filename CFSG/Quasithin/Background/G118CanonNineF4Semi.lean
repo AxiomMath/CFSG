@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuGammaS5
 public import CFSG.Quasithin.Background.SzG11TensorB
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

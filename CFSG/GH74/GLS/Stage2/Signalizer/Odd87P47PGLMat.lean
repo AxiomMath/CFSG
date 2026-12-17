@@ -19,35 +19,6 @@ section Four
 
 variable {F : Type} [Field F]
 
-theorem char_two_of_card_four [Finite F] (hF : Nat.card F = 4) : (2 : F) = 0 := by
-  have : Fintype F := Fintype.ofFinite F
-  have hchar : CharP F 2 :=
-    charP_of_card_eq_prime_pow (p := 2) (f := 2) (by rw [← Nat.card_eq_fintype_card, hF]; norm_num)
-  have h2 : ((2 : ℕ) : F) = 0 := (CharP.cast_eq_zero_iff F 2 2).2 dvd_rfl
-  simpa using h2
-
-theorem cube_eq_one_of_card_four (hF : Nat.card F = 4) (c : Fˣ) : c ^ 3 = 1 := by
-  have h3 : Nat.card Fˣ = 3 := by rw [Nat.card_units, hF]
-  have := pow_card_eq_one' (G := Fˣ) (x := c)
-  rwa [h3] at this
-
-theorem exists_ne_zero_one_of_card_four [Finite F] (hF : Nat.card F = 4) :
-    ∃ a : F, a ≠ 0 ∧ a ≠ 1 := by
-  have : Fintype F := Fintype.ofFinite F
-  classical
-  by_contra hcon
-  push Not at hcon
-  have hsub : (Finset.univ : Finset F) ⊆ {0, 1} := by
-    intro a _
-    by_cases h0 : a = 0
-    · simp [h0]
-    · simp [hcon a h0]
-  have h1 := Finset.card_le_card hsub
-  have h2 : (Finset.univ : Finset F).card = 4 := by
-    rw [Finset.card_univ, ← Nat.card_eq_fintype_card, hF]
-  have h3 : ({0, 1} : Finset F).card ≤ 2 := Finset.card_le_two
-  omega
-
 end Four
 
 section Mat

@@ -9,31 +9,14 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzOrbit.G
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzOrbit.GzInvClasses
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzOrbit.Card
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.LocalGz
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private theorem orderOf_eq_of_isConj_gz {G : Type} [Group G] {a b : G} (h : IsConj a b) :
-    orderOf a = orderOf b := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc]
-  simpa [MulAut.conj_apply] using (MulEquiv.orderOf_eq (MulAut.conj c) a).symm
-
-private theorem eq_one_or_eq_of_mem_zpowers {G : Type} [Group G] {z q : G} (hz : orderOf z = 2)
-    (hq : q ∈ Subgroup.zpowers z) : q = 1 ∨ q = z := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
-  rw [← zpow_mod_orderOf, hz]
-  have hn : n % ((2 : ℕ) : ℤ) = 0 ∨ n % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases hn with hn | hn
-  · left
-    rw [hn]
-    simp
-  · right
-    rw [hn]
-    simp
 
 private theorem eq_inv_mul_mul_of_conj_eq {G : Type} [Group G] {x t g : G} (h : g * x * g⁻¹ = t) :
     x = g⁻¹ * t * g := by
@@ -62,11 +45,11 @@ theorem gzOrbitInput_holds :
   intro _hI _hC _hD G _ _ a z _h _hF1 _hF2 _hF3
   have hF1' : Fusion1Facts a z := _hF1.self
   have hF2' : Fusion2Facts a z := _hF2.self
-  have hNot : ¬ IsConj a z := not_isConj_of_isF5Type _hI _h
+  have hNot : ¬ IsConj a z := not_isConj_of_isF5Type' _hI _h
   have hordA : ∀ q, IsConj a q → orderOf q = 2 := fun q hq =>
-    (orderOf_eq_of_isConj_gz hq).symm.trans _h.orderOf_a
+    (orderOf_eq_of_isConj_class hq).symm.trans _h.orderOf_a
   have hordB : ∀ q, IsConj z q → orderOf q = 2 := fun q hq =>
-    (orderOf_eq_of_isConj_gz hq).symm.trans _h.orderOf_z
+    (orderOf_eq_of_isConj_class hq).symm.trans _h.orderOf_z
   have hsq : ∀ q : G, orderOf q = 2 → q ^ 2 = 1 := fun q hq => by
     rw [← hq]; exact pow_orderOf_eq_one q
   have hGz : Nat.card ↥(Gx z) = 2 ^ 9 * 7200 := card_centralizer_z_of_isF5Type _h
@@ -167,7 +150,7 @@ theorem gzOrbitInput_holds :
       {q | q ∈ Qz z ∧ q ^ 2 = 1 ∧ q ∉ Subgroup.zpowers z} := by
     rintro q ⟨hqQ, hqA⟩
     refine ⟨hqQ, hsq q (hordA q hqA), fun hqz => ?_⟩
-    rcases eq_one_or_eq_of_mem_zpowers _h.orderOf_z hqz with h3 | h3
+    rcases eq_one_or_eq_of_mem_zpowers_two _h.orderOf_z hqz with h3 | h3
     · have := hordA q hqA
       rw [h3, orderOf_one] at this
       omega
@@ -183,7 +166,7 @@ theorem gzOrbitInput_holds :
       {q | q ∈ Qz z ∧ q ^ 2 = 1 ∧ q ∉ Subgroup.zpowers z} := by
     rintro q ⟨hqQ, hqB, hqz⟩
     refine ⟨hqQ, hsq q (hordB q hqB), fun hqz' => ?_⟩
-    rcases eq_one_or_eq_of_mem_zpowers _h.orderOf_z hqz' with h3 | h3
+    rcases eq_one_or_eq_of_mem_zpowers_two _h.orderOf_z hqz' with h3 | h3
     · have := hordB q hqB
       rw [h3, orderOf_one] at this
       omega

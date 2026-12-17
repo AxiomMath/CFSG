@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.E2.Shapes
 public import CFSG.GH74.KGroups.TwoM12Check
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverExternalOuter
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -72,12 +73,12 @@ theorem not_nine_dvd_card_centralizer
     have hg1 : g ≠ 1 := fun h => h1 (by rw [h, map_one])
     have hgord : orderOf g = 2 := orderOf_eq_prime hg2 hg1
     obtain ⟨c, hc | hc⟩ := m12_involution_conj_a0_a1 g hgord
-    · rw [hc, map_mul, map_mul, map_inv, card_centralizer_conj_eq, card_centralizer_conj_elemA0]
+    · rw [hc, map_mul, map_mul, map_inv, natCard_centralizer_conj, card_centralizer_conj_elemA0]
       decide
-    · rw [hc, map_mul, map_mul, map_inv, card_centralizer_conj_eq, card_centralizer_conj_elemA1]
+    · rw [hc, map_mul, map_mul, map_inv, natCard_centralizer_conj, card_centralizer_conj_elemA1]
       decide
   · obtain ⟨g, hg⟩ := exists_conj_beta_of_outer hord hin
-    rw [hg, card_centralizer_conj_eq, card_centralizer_beta]
+    rw [hg, natCard_centralizer_conj, card_centralizer_beta]
     decide
 
 theorem autCentralizer_of_shape2M12

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.LinearThreeKitParab
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -9,13 +11,6 @@ namespace CFSG.HardMathSupport.Curtis.Coordinator
 open Matrix Module CFSG.LocalAnalysis.ComponentInitial LinearFlag CFSG.AGLEmbedding.LinearThreeKit
 
 variable {K : Type*} [Field K]
-
-theorem one_add_omega_add_sq {ω : K} (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1) :
-    1 + ω + ω ^ 2 = 0 := by
-  have h : (ω - 1) * (1 + ω + ω ^ 2) = 0 := by linear_combination hω3
-  rcases mul_eq_zero.mp h with h0 | h0
-  · exact absurd (sub_eq_zero.mp h0) hω1
-  · exact h0
 
 theorem three_ne_zero_of_omega {ω : K} (hω1 : ω ≠ 1) (hω3 : ω ^ 3 = 1) : (3 : K) ≠ 0 := by
   intro h3

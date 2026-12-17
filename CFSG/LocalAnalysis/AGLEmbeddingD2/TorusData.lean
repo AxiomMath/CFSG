@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.AltOddCore
 import CFSG.LocalAnalysis.AGLEmbeddingD2.OddCoreD2
 import CFSG.LocalAnalysis.AGLEmbeddingD2.PrimeBlocksD2
 public import CFSG.LocalAnalysis.AGLEmbedding.ComponentRank
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.ConjPowInjective
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -60,7 +62,7 @@ theorem coprime_of_perfect (h : D2TorusData p M H R X) :
     (glbPrimeCore_coprime p H)
 
 theorem isElemAbelian_barM (h : D2TorusData p M H R X) : IsElemAbelian p (barM M X) :=
-  AGLPair.isElemAbelian_barM_of_isElemAbelian h.elem
+  LocalAnalysis.RankThreeTheoremC.isElemAbelian_barM h.elem
 
 theorem card_barM (h : D2TorusData p M H R X) : Nat.card (barM M X) = p ^ 2 :=
   h.pair.card_barM_of_isElemAbelian h.le_M h.elem h.card
@@ -102,7 +104,7 @@ theorem false_of_oddCore_not_centralized (h : D2TorusData p M H R X) (hD1 : D1Fo
   have hrank : 4 ≤ Open.pRank s Sg :=
     stmtOddCoreRankOrbit hs hs2 hp hpm hsp Sg (barM M X) (mk ⟨t, htM⟩) lam
       CFSG.pCore_isPGroup (le_top.trans hSgN) h.isElemAbelian_barM h.card_barM
-      (hSgN (Subgroup.mem_top _)) (mem_normalizer_barM htM htX) hlam
+      (hSgN (Subgroup.mem_top _)) (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htM htX) hlam
       (barM_conj_pow_eq_pow htM hscal)
       (fun k hk0 hkm _ hY₀ hcard =>
         h.pair.pow_notMem_normalizer_barM_of_isElemAbelian h.elem h.le_M htM htX horb hk0 hkm hY₀
@@ -138,7 +140,7 @@ theorem pow_six_mem_normalizer_weakSBlock (hD1 : D1For G)
   have htS : t ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     (h.pair.inf_eq_inf_normalizer_twoCore ▸ ht).2
   refine pow_six_mem_normalizer_of_bound fun m hmove => ?_
-  have hinj := injective_map_conj_pow_aux' (L := L) (t := t) (m := m) hmove
+  have hinj := AGLEmbedding.injective_map_conj_pow (L := L) (t := t) (m := m) hmove
   have h1 := h.pair.card_le_pRank_three_of_blocks hB3
     (fun i : Fin m => L.map (MulAut.conj (t ^ (i : ℕ))).toMonoidHom)
     (fun i => hL.map_conj (M.pow_mem htM _) (Subgroup.pow_mem _ htS _)) hinj
@@ -186,9 +188,9 @@ theorem barM_le_centralizer_of_weakSBlock (hD1 : D1For G) (h84 : Asc81bEightFour
   set xb := mk ⟨x, hxM⟩ with hxb
   set yb := mk ⟨(t ^ e) ^ j, hι2M⟩ with hyb
   have hxbN : xb ∈ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    mem_normalizer_barM hxM (hXL hxX)
+    LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hxM (hXL hxX)
   have hybN : yb ∈ Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-    mem_normalizer_barM hι2M hι2L
+    LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hι2M hι2L
   have hyb2 : ∃ k : ℕ, yb ^ 2 ^ k = 1 := by
     refine ⟨k, ?_⟩
     have : (⟨(t ^ e) ^ j, hι2M⟩ : M) ^ 2 ^ k = 1 := Subtype.ext (by simpa using hjk)
@@ -207,7 +209,7 @@ theorem barM_le_centralizer_of_weakSBlock (hD1 : D1For G) (h84 : Asc81bEightFour
   have hsup := hKin (↥M ⧸ CFSG.pCore 2 ↥M) (barM M L) hL.component hcat p hp hp5
     (h.pair.twoGenInner_hyp h85 h93 hD2 hL hP) xb hclos ⟨1, by simpa using hxbp⟩
   exact h.pair.mem_centralizer_of_mem_sup h84 h86 hD2 hL hP hsup
-    (mem_normalizer_barM hxM hxS) (k := 1) (by simpa using hxbp)
+    (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hxM hxS) (k := 1) (by simpa using hxbp)
 
 theorem pCore_ne_bot_of_components (h : D2TorusData p M H R X) (hD1 : D1For G) (hp5 : 5 ≤ p)
     (h84 : Asc81bEightFour) (hD2 : NoXBlockFor G)

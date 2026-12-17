@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.SurvivorsAll
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -48,10 +50,6 @@ end Points
 section Swaps
 
 variable {Ω : Type*} [DecidableEq Ω]
-
-theorem swap_mul_swap_apply_left {a b c : Ω} (hab : a ≠ b) (hac : a ≠ c) :
-    (swap a b * swap b c) a = b := by
-  simp [swap_apply_of_ne_of_ne hab hac]
 
 theorem swap_mul_swap_apply_of_ne {a b c z : Ω} (hza : z ≠ a) (hzb : z ≠ b) (hzc : z ≠ c) :
     (swap a b * swap b c) z = z := by
@@ -101,10 +99,10 @@ theorem mem_altOn {O : Finset Ω} {g : Perm Ω} :
   constructor
   · intro h x hx
     by_contra hne
-    exact hx (h (Perm.mem_support.mpr hne))
+    exact hx (h (Perm.mem_supportFinset_iff.mpr hne))
   · intro h x hx
     by_contra hxO
-    exact (Perm.mem_support.mp hx) (h x hxO)
+    exact (Perm.mem_supportFinset_iff.mp hx) (h x hxO)
 
 theorem swap_mul_swap_mem_altOn {O : Finset Ω} {a b c : Ω} (ha : a ∈ O) (hb : b ∈ O) (hc : c ∈ O)
     (hab : a ≠ b) (hbc : b ≠ c) : swap a b * swap b c ∈ altOn O := by
@@ -209,9 +207,9 @@ variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
 theorem isCycle_of_pow_eq_one {b : Perm Ω} {O : Finset Ω} {p : ℕ} (hp : p.Prime) (hb : b ^ p = 1)
     (hs : ∀ x, b x ≠ x ↔ x ∈ O) (hO : O.card = p) : b.IsCycle := by
   have : Fact p.Prime := ⟨hp⟩
-  have hsupp : b.support = O := by
+  have hsupp : b.supportFinset = O := by
     ext x
-    rw [Perm.mem_support, hs]
+    rw [Perm.mem_supportFinset_iff, hs]
   have hne : b ≠ 1 := by
     obtain ⟨x, hx⟩ : O.Nonempty := Finset.card_pos.mp (hO ▸ hp.pos)
     intro h
@@ -606,7 +604,7 @@ theorem D2AlmostSimple.exists_cycle_data (h : D2AlmostSimple p X R A X₀ K) (hp
   have hRK : (R : Subgroup X) ≤ K := h.sylow_le_of_alternating (by omega) e
   have hAK : A ≤ K := h.A_le.trans hRK
   have hĀ : IsElemAbelian p ((A.subgroupOf K).map e.toMonoidHom) :=
-    elementary_abelian_map p (isElemAbelian_subgroupOf h.elem K) _
+    elementary_abelian_map p (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_subgroupOf h.elem K) _
   have hĀcard : Nat.card ((A.subgroupOf K).map e.toMonoidHom) = p ^ 2 := by
     rw [Subgroup.card_map_of_injective e.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAK).toEquiv, h.card_A]
@@ -674,7 +672,7 @@ theorem D2AlmostSimple.dichotomy_of_alternating (h : D2AlmostSimple p X R A X₀
   set V : Subgroup (Perm (Fin (2 * p))) := W.map ι
   have hN : ∀ a ∈ A, a ≠ 1 → Subgroup.centralizer ({a} : Set X) ≤ X₀ := fun a haA ha1 g hg =>
     h.normalizer_le_of_le_A (Subgroup.zpowers a) (Subgroup.zpowers_le.mpr haA)
-      (by rwa [Ne, Subgroup.zpowers_eq_bot]) (centralizer_singleton_le_normalizer_zpowers _ hg)
+      (by rwa [Ne, Subgroup.zpowers_eq_bot]) (ggSix_centralizer_le_normalizer_zpowers _ hg)
   have hAlt : ∀ a ∈ A, a ≠ 1 → ∀ O O' : Finset (Fin (2 * p)), (∀ x, ι a x ≠ x ↔ x ∈ O') →
       Disjoint O O' → altOn O ≤ Y := by
     intro a haA ha1 O O' hsO' hdis g hg
@@ -718,13 +716,13 @@ theorem D2AlmostSimple.dichotomy_of_alternating (h : D2AlmostSimple p X R A X₀
   have hswap : ∃ s ∈ Y, ∀ x, x ∈ O₁ ↔ s x ∈ O₂ := by
     obtain ⟨π, hπ, hπc⟩ : ∃ π : Perm (Fin (2 * p)), Perm.sign π = 1 ∧
         π * ι a₁ * π⁻¹ = ι a₂ := by
-      have hsupp : (ι a₁).support.card = (ι a₂).support.card := by
-        have e1 : (ι a₁).support = O₁ := by
+      have hsupp : (ι a₁).supportFinset.card = (ι a₂).supportFinset.card := by
+        have e1 : (ι a₁).supportFinset = O₁ := by
           ext x
-          rw [Perm.mem_support, hs₁]
-        have e2 : (ι a₂).support = O₂ := by
+          rw [Perm.mem_supportFinset_iff, hs₁]
+        have e2 : (ι a₂).supportFinset = O₂ := by
           ext x
-          rw [Perm.mem_support, hs₂]
+          rw [Perm.mem_supportFinset_iff, hs₂]
         rw [e1, e2, hO₁, hO₂]
       obtain ⟨c, hc⟩ := isConj_iff.mp (hcy₁.isConj hcy₂ hsupp)
       rcases Int.units_eq_one_or (Perm.sign c) with hsc | hsc

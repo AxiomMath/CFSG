@@ -18,7 +18,7 @@ section ShapeT
 variable {X : Type} [Group X] {S A : Subgroup X} {a t y : X} {n : ℕ}
 
 theorem shape_a_mem (h : ShapeConds S A a t y n) : a ∈ A := by
-  rw [h.2.1]; exact mem_sup_left (mem_zpowers a)
+  rw [h.2.1]; exact Subgroup.mem_sup_left (mem_zpowers a)
 
 theorem shape_closure_eq (h : ShapeConds S A a t y n) :
     Subgroup.closure ({a, t, y} : Set X) = S := by

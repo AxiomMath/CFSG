@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,27 +14,6 @@ open Subgroup CFSG.Open CFSG.ComponentClassification.AschbacherTightEmbedding
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem inf_center_ne_bot' [Finite G] {T U : Subgroup G} (hT : IsPGroup 2 T) (hUT : U ≤ T)
-    (hUn : T ≤ normalizer (U : Set G)) (hU : U ≠ ⊥) :
-    U ⊓ (T ⊓ centralizer (T : Set G)) ≠ ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (U.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hUn
-  have hne : U.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hU
-    rw [← Subgroup.map_subgroupOf_eq_of_le hUT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  obtain ⟨hyU, hyZ⟩ := mem_inf.1 hy
-  refine Subgroup.ne_bot_iff_exists_ne_one.mpr ⟨⟨y, mem_inf.2 ⟨mem_subgroupOf.1 hyU,
-    mem_inf.2 ⟨y.2, mem_centralizer_iff.2 fun t ht => ?_⟩⟩⟩, fun h => hy1 ?_⟩
-  · have := mem_center_iff.1 hyZ ⟨t, ht⟩
-    exact congrArg Subtype.val this
-  · have h' : (y : G) = 1 := congrArg Subtype.val h
-    have h'' : y = 1 := Subtype.ext h'
-    exact Subtype.ext h''
 
 theorem mem_gammaOneOn_of_commute_of_mem {U A : Subgroup G} {u : G} (hu : u ∈ U) (hu1 : u ≠ 1)
     {x : G} (hxA : x ∈ A) (hx : x * u = u * x) : x ∈ gammaOneOn U A := by
@@ -98,26 +79,6 @@ theorem exists_two_ne_one {T : Subgroup G} (hT : 4 ≤ Nat.card T) :
   rw [Finset.mem_erase] at ha hb
   exact ⟨a, a.2, b, b.2, fun h => ha.1 (Subtype.ext h), fun h => hb.1 (Subtype.ext h),
     fun h => hab (Subtype.ext h)⟩
-
-theorem mem_normalizer_center {R : Subgroup G} {g : G} (hg : g ∈ normalizer (R : Set G)) :
-    g ∈ normalizer ((R ⊓ centralizer (R : Set G) : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨hxR, hxC⟩
-    refine ⟨(mem_normalizer_iff.1 hg x).1 hxR, mem_centralizer_iff.2 fun y hy => ?_⟩
-    have hy' : g⁻¹ * y * g⁻¹⁻¹ ∈ R := (mem_normalizer_iff.1 (inv_mem hg) y).1 hy
-    have := mem_centralizer_iff.1 hxC _ hy'
-    calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g⁻¹⁻¹) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g⁻¹⁻¹)) * g⁻¹ := by rw [this]
-      _ = g * x * g⁻¹ * y := by group
-  · rintro ⟨hxR, hxC⟩
-    refine ⟨(mem_normalizer_iff.1 hg x).2 hxR, mem_centralizer_iff.2 fun y hy => ?_⟩
-    have hy' : g * y * g⁻¹ ∈ R := (mem_normalizer_iff.1 hg y).1 hy
-    have := mem_centralizer_iff.1 hxC _ hy'
-    calc y * x = g⁻¹ * ((g * y * g⁻¹) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by rw [this]
-      _ = x * y := by group
 
 theorem lemma24In [Finite G] {A R U : Subgroup G} (hRA : R ≤ A) (hUA : U ≤ A)
     (hR : IsPGroup 2 R) (hU : IsElemAbelian 2 U) (hU4 : Nat.card U = 4)
@@ -224,7 +185,7 @@ theorem lemma24In [Finite G] {A R U : Subgroup G} (hRA : R ≤ A) (hUA : U ≤ A
     · exact Or.inl hN
   refine ⟨hfirst, ?_⟩
   have hZne : R ⊓ centralizer (R : Set G) ≠ ⊥ := by
-    have h := inf_center_ne_bot' hR le_rfl le_normalizer hRne
+    have h := inf_center_ne_bot hR le_rfl le_normalizer hRne
     intro h'
     apply h
     rw [h', inf_bot_eq]
@@ -236,14 +197,14 @@ theorem lemma24In [Finite G] {A R U : Subgroup G} (hRA : R ≤ A) (hUA : U ≤ A
     have hP : IsPGroup 2 ↥(U₀ ⊔ R) := hU₀2.to_sup_of_normal_right' hR inf_le_right
     have hZP : R ⊓ centralizer (R : Set G) ≤ U₀ ⊔ R := inf_le_left.trans le_sup_right
     have hPN : U₀ ⊔ R ≤ normalizer ((R ⊓ centralizer (R : Set G) : Subgroup G) : Set G) :=
-      sup_le (fun g hg => mem_normalizer_center (mem_inf.1 hg).2)
-        (fun g hg => mem_normalizer_center (le_normalizer hg))
-    have h := inf_center_ne_bot' hP hZP hPN hZne
+      sup_le (fun g hg => zjr_mem_normalizer_center (mem_inf.1 hg).2)
+        (fun g hg => zjr_mem_normalizer_center (le_normalizer hg))
+    have h := inf_center_ne_bot hP hZP hPN hZne
     obtain ⟨⟨z, hz⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h
     obtain ⟨hzZ, hzP⟩ := mem_inf.1 hz
     obtain ⟨u₀, hu₀1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hN
     have hzu : (z : G) * u₀ = u₀ * z :=
-      (mem_centralizer_iff.1 (mem_inf.1 hzP).2 u₀ (mem_sup_left u₀.2)).symm
+      (mem_centralizer_iff.1 (mem_inf.1 hzP).2 u₀ (Subgroup.mem_sup_left u₀.2)).symm
     refine Subgroup.ne_bot_iff_exists_ne_one.mpr ⟨⟨z, mem_inf.2 ⟨mem_gammaOneOn_of_commute_of_mem
       (mem_inf.1 u₀.2).1 (fun h => hu₀1 (Subtype.ext h)) (hRA (mem_inf.1 hzZ).1) hzu, hzZ⟩⟩,
       fun h => hz1 ?_⟩
@@ -278,7 +239,7 @@ theorem lemma24In [Finite G] {A R U : Subgroup G} (hRA : R ≤ A) (hUA : U ≤ A
           rw [show (y : G) = r * x * r⁻¹ from hyx]
           group
         rwa [e] at h2
-    have h := inf_center_ne_bot' hR hΦR hRΦ hΦne
+    have h := inf_center_ne_bot hR hΦR hRΦ hΦne
     intro h'
     apply h
     rw [eq_bot_iff]

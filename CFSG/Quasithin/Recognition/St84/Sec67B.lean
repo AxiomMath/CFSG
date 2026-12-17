@@ -7,6 +7,14 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorSu
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86B2Layers
 import CFSG.Quasithin.Recognition.St84.Gen.DicksonTrans
 public import CFSG.LieType.SteinbergBROddSylowCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Quasithin.Recognition.St84.Basic
 
 public section
 
@@ -115,7 +123,7 @@ private theorem card_conj_le_two {A : Subgroup G} {q' q : G} (g : G)
   have hinf : conjSub g A ⊓ Subgroup.centralizer ({q} : Set G) =
       conjSub g (A ⊓ Subgroup.centralizer ({q'} : Set G)) := by
     rw [hq, conjSub, conjSub, CFSG.centralizer_inter_map, MulAut.conj_apply]
-  rw [hinf, CFSG.Quasithin.St84.card_conjSub, CFSG.Quasithin.St84.card_conjSub]
+  rw [hinf, Loc442Q.card_conjSub_eq, Loc442Q.card_conjSub_eq]
   exact h
 
 private theorem card_le_two_of_commutator {A : Subgroup G} {q : G} [Finite ↥A]
@@ -181,13 +189,13 @@ private theorem card_le_two_of_commutator {A : Subgroup G} {q : G} [Finite ↥A]
 
 private theorem K_le_normalizer_conj_Vone :
     X.K ≤ Subgroup.normalizer (conjSub X.τ X.Vone : Set G) :=
-  (CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer X.τ_norm).symm.le.trans
+  (SzVB.OddAux.conjSub_eq_of_mem_normalizer' X.τ_norm).symm.le.trans
     (CFSG.Quasithin.conjSub_le_normalizer
       ((X.K_le_Gi 1).trans (Gi_one_le_normalizer_Vone X)))
 
 private theorem K_le_normalizer_conj_Q_zero :
     X.K ≤ Subgroup.normalizer (conjSub X.τ (X.Q 0) : Set G) :=
-  (CFSG.Quasithin.F1.conjSub_eq_of_mem_normalizer X.τ_norm).symm.le.trans
+  (SzVB.OddAux.conjSub_eq_of_mem_normalizer' X.τ_norm).symm.le.trans
     (CFSG.Quasithin.conjSub_le_normalizer
       ((X.K_le_Gi 0).trans
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 0))))
@@ -209,11 +217,7 @@ private theorem K_le_normalizer_VnegOne_inf_Q_zero_sup :
         (H := conjSub X.τ X.Vone) (K := conjSub X.τ (X.Q 0)))
     · exact K_le_normalizer_conj_Vone X
     · exact K_le_normalizer_conj_Q_zero X
-  exact CFSG.Quasithin.F1.le_normalizer_sup hKB hKAtau
-
-private theorem le_normalizer_Z_of_le_Gi {H : Subgroup G} {i : ℤ} (h : H ≤ X.Gi i) :
-    H ≤ Subgroup.normalizer (X.Z i : Set G) := fun g hg =>
-  Subgroup.mem_normalizer_iff_map_conj_eq.mpr (X.Z_normal i g (h hg))
+  exact A1a.le_normalizer_sup hKB hKAtau
 
 private theorem L_eq_edgeSylow_sup_Q (i : ℤ) :
     X.L i = X.edgeSylow (i - 1) ⊔ X.edgeSylow i ⊔ X.Q i := by
@@ -449,7 +453,7 @@ theorem not_centralizer_transitive_one (_hb : ¬ X.Z 0 ≤ X.Gi 3)
     Subgroup.zpowers_le.mpr ⟨hq0, hq1'⟩
   have hCz : Subgroup.centralizer ({q} : Set G) ≤
       Subgroup.centralizer ((Subgroup.zpowers q : Set G)) :=
-    (CFSG.BlockBasics.centralizer_zpowers_eq_centralizer_singleton q).ge
+    (centralizer_zpowers_om q).ge
   have hα : ∀ a b : V, Γ.Adj (X.vert 0) a → Γ.Adj (X.vert 0) b →
       ∃ g ∈ Subgroup.normalizer ((Subgroup.zpowers q : Set G)) ⊓ X.Gi 0, g • a = b := by
     intro a b ha hb0
@@ -677,7 +681,7 @@ private theorem Z_zero_sq (hb : ¬ X.Z 0 ≤ X.Gi 3)
         simpa using X.zpow_smul_vert (-1) 1
       exact X.Z_conj hτ
     have hcm : Nat.card ↥(conjSub X.τ⁻¹ (X.Z 1)) = Nat.card ↥(X.Z 1) :=
-      CFSG.Quasithin.St84.card_conjSub X.τ⁻¹ (X.Z 1)
+      Loc442Q.card_conjSub_eq X.τ⁻¹ (X.Z 1)
     rw [← hconj, hcm]
     simpa using h
   have ha2 : a ^ 2 = 1 := by
@@ -779,7 +783,7 @@ private theorem relIndex_Z_one_Vone_eq_sixteen (hb : ¬ X.Z 0 ≤ X.Gi 3)
   have : Finite ↥(X.L 1) :=
     finite_of_le_stabilizer X.hyp (H := X.L 1) (X.L_le_Gi 1)
   have hQ1L : X.Q 1 ≤ X.L 1 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1)) (X.Q_le_Gi 1)
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) (X.Q_le_Gi 1)
   have hVH : X.Vone ≤ X.L 1 :=
     (X.Vone_le_Q_one hGT hs hodd h5 hX).trans hQ1L
   have hZH : X.Z 1 ≤ X.L 1 :=
@@ -1165,7 +1169,7 @@ private theorem sixteen_le_relIndex_of_nontrivial (hb : ¬ X.Z 0 ≤ X.Gi 3)
   have : Finite ↥(X.L 1) :=
     finite_of_le_stabilizer X.hyp (H := X.L 1) (X.L_le_Gi 1)
   have hQ1L : X.Q 1 ≤ X.L 1 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1)) (X.Q_le_Gi 1)
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) (X.Q_le_Gi 1)
   have hVH : X.Vone ≤ X.L 1 :=
     (X.Vone_le_Q_one hGT hs hodd h5 hX).trans hQ1L
   have hNH : N ≤ X.L 1 := hNV.trans hVH
@@ -1303,7 +1307,7 @@ private theorem normal_between_Y_normal (hb : ¬ X.Z 0 ≤ X.Gi 3)
     (X.Q_le_edgeSylow_left 0).trans (X.isSylowTwoOf_edgeSylow_L_succ 0).1
   have hVL1 : X.Vone ≤ X.L 1 :=
     (X.Vone_le_Q_one hGT hs hodd h5 hX).trans
-      (le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1)) (X.Q_le_Gi 1))
+      (le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)) (X.Q_le_Gi 1))
   have hVZ0 : X.Vone ≤ Subgroup.normalizer (X.Z 0 : Set G) :=
     le_normalizer_Z_of_le_Gi X hVG0
   have hVnegZ0 : X.VnegOne ≤ Subgroup.normalizer (X.Z 0 : Set G) :=
@@ -1335,9 +1339,9 @@ private theorem normal_between_Y_normal (hb : ¬ X.Z 0 ≤ X.Gi 3)
   have hCNZ0 : C ≤ Subgroup.normalizer (X.Z 0 : Set G) :=
     le_normalizer_Z_of_le_Gi X hCG0
   have hVY : X.Vone ≤ Subgroup.normalizer (Y : Set G) :=
-    CFSG.Quasithin.F1.le_normalizer_sup hVC hVZ0
+    A1a.le_normalizer_sup hVC hVZ0
   have hQ0Y : X.Q 0 ≤ Subgroup.normalizer (Y : Set G) :=
-    CFSG.Quasithin.F1.le_normalizer_sup hQ0C hQ0Z0
+    A1a.le_normalizer_sup hQ0C hQ0Z0
   have hVnegY : X.VnegOne ≤ Subgroup.normalizer (Y : Set G) := by
     rw [Subgroup.le_normalizer_iff]
     intro v hv y hy
@@ -1500,7 +1504,7 @@ private theorem K_le_centralizer_of_normal_between (hb : ¬ X.Z 0 ≤ X.Gi 3)
     have h := orderOf_dvd_natCard (⟨k, hk⟩ : ↥X.K)
     rw [Subgroup.orderOf_mk] at h
     exact X.odd_card_K.of_dvd_nat h
-  exact ((CFSG.Wreathed.ConfinedOddCore.commute_of_sq_commute hkodd
+  exact ((commute_of_sq_commute hkodd
     (show Commute (k ^ 2) n from mul_inv_eq_iff_eq_mul.mp h3)).eq).symm
 
 private theorem false_of_normal_between_Q_zero (hb : ¬ X.Z 0 ≤ X.Gi 3)
@@ -1547,7 +1551,7 @@ private theorem false_of_normal_between_Q_zero (hb : ¬ X.Z 0 ≤ X.Gi 3)
     (hNQ0.trans hQ0Gm).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf (G := G) 2 (X.Gi (-1)))
   have hrelSup : (X.Q (-1)).relIndex (N ⊔ X.Q (-1)) = 2 := by
-    rw [CFSG.Quasithin.F1.relIndex_sup_eq_of_le_normalizer hQnorm, hrelQN]
+    rw [Lin2.relIndex_sup_of_le_normalizer hQnorm, hrelQN]
   have hQmS : X.Q (-1) ≤ X.edgeSylow (-1) := X.Q_le_edgeSylow_left (-1)
   have hNQleS : N ⊔ X.Q (-1) ≤ X.edgeSylow (-1) := sup_le (hNQ0.trans hQ0S) hQmS
   have hnotle : ¬ X.edgeSylow (-1) ≤ N ⊔ X.Q (-1) := by
@@ -1715,7 +1719,7 @@ private theorem normal_between_relIndex_eq_two (hb : ¬ X.Z 0 ≤ X.Gi 3)
   have hVQ1 : X.Vone ≤ X.Q 1 :=
     X.Vone_le_Q_one hGT hs hodd h5 hX
   have hQ1L1 : X.Q 1 ≤ X.L 1 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1))
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1))
       (CFSG.LieType.BorelTits.pCoreOf_le 2 (X.Gi 1))
   have hex : ∃ x ∈ N, x ∉ X.Z 1 := by
     by_contra h
@@ -1879,19 +1883,6 @@ private theorem mem_Z_zero_of_mem_Q_zero_of_mem_centralizer_S {y : G}
   exact Subgroup.mem_iSup_of_mem X.S
     (Subgroup.mem_iSup_of_mem hS_syl (Subgroup.mem_inf.mpr ⟨hycent, hyQ0⟩))
 
-private theorem mem_centralizer_sup_zpowers_of_fixed {Q : Subgroup G} {s u : G}
-    (hQcent : Q ≤ Subgroup.centralizer ({u} : Set G)) (hfix : s * u * s⁻¹ = u) :
-    u ∈ Subgroup.centralizer (Q ⊔ Subgroup.zpowers s : Subgroup G) := by
-  have hs : s ∈ Subgroup.centralizer ({u} : Set G) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    calc s * u = (s * u * s⁻¹) * s := by group
-      _ = u * s := by rw [hfix]
-  have hle : Q ⊔ Subgroup.zpowers s ≤ Subgroup.centralizer ({u} : Set G) :=
-    sup_le hQcent (Subgroup.zpowers_le.mpr hs)
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hle ha)
-
 private theorem Q_zero_le_centralizer_singleton {u : G} (hu : u ∈ X.Z 0) :
     X.Q 0 ≤ Subgroup.centralizer ({u} : Set G) := by
   intro qq hq
@@ -2028,7 +2019,7 @@ private theorem normal_between_inf_Q_neg_one (hb : ¬ X.Z 0 ≤ X.Gi 3)
     have hyN : (⟨y, hy⟩ : ↥Y) ∈ N₀ := by rw [htop]; exact Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp hyN
   have hY2 : IsPGroup 2 ↥Y :=
-    (CFSG.Quasithin.St84.pCoreOf_isPGroup' (X.Gi 0)).to_le hYQ0
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le hYQ0
   have hQ2 : IsPGroup 2 (↥Y ⧸ N₀) := hY2.to_quotient N₀
   have hQnontriv : Nontrivial (↥Y ⧸ N₀) := QuotientGroup.nontrivial_iff.mpr hN₀neTop
   have heven : Even (Nat.card (↥Y ⧸ N₀)) := by
@@ -2090,7 +2081,7 @@ private theorem normal_between_inf_Q_neg_one (hb : ¬ X.Z 0 ≤ X.Gi 3)
   have hQ0centZ : X.Q 0 ≤ Subgroup.centralizer ({(zY : G)} : Set G) :=
     Q_zero_le_centralizer_singleton X hzZ0
   have hzcentS : (zY : G) ∈ Subgroup.centralizer (X.S : Set G) := by
-    have h := mem_centralizer_sup_zpowers_of_fixed (Q := X.Q 0) (s := s) (u := (zY : G))
+    have h := mem_centralizer_sup_zpowers (Q := X.Q 0) (s := s) (u := (zY : G))
       hQ0centZ hz_conj
     rwa [← hSsup] at h
   have hZ0normBot : X.Z 0 ≤ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := by
@@ -2162,7 +2153,7 @@ private theorem normal_between_inf_Q_neg_one (hb : ¬ X.Z 0 ≤ X.Gi 3)
       have hfix : s * w * s⁻¹ = w := by
         have h := congrArg (fun t : ↥Y => (t : G)) (hφfixZ ⟨w, hw⟩)
         simpa [hφapply] using h
-      have h := mem_centralizer_sup_zpowers_of_fixed (Q := X.Q 0) (s := s) (u := w)
+      have h := mem_centralizer_sup_zpowers (Q := X.Q 0) (s := s) (u := w)
         hQcent hfix
       rwa [← hSsup] at h
     have hZ1bot : X.Z 1 = ⊥ := by
@@ -2209,7 +2200,7 @@ private theorem normal_between_inf_Q_neg_one (hb : ¬ X.Z 0 ≤ X.Gi 3)
     subst h
     exact Subgroup.mem_centralizer_iff.mp (hQ0leCentY hq) (u : G) u.2
   have hu_centS : (u : G) ∈ Subgroup.centralizer (X.S : Set G) := by
-    have h := mem_centralizer_sup_zpowers_of_fixed (Q := X.Q 0) (s := s) (u := (u : G))
+    have h := mem_centralizer_sup_zpowers (Q := X.Q 0) (s := s) (u := (u : G))
       hQ0centU hu_conj
     rwa [← hSsup] at h
   have huZ0 : (u : G) ∈ X.Z 0 :=
@@ -2251,7 +2242,7 @@ private theorem exists_moves_Z_zero (hb : ¬ X.Z 0 ≤ X.Gi 3)
   have : Finite ↥(X.Z 0) :=
     finite_of_le_stabilizer X.hyp (H := X.Z 0) (X.Z_le_Q 0 |>.trans (X.Q_le_Gi 0))
   have hcard : Nat.card ↥(conjSub g (X.Z 0)) = Nat.card ↥(X.Z 0) :=
-    CFSG.Quasithin.St84.card_conjSub g (X.Z 0)
+    Loc442Q.card_conjSub_eq g (X.Z 0)
   have heq : conjSub g (X.Z 0) = X.Z 0 :=
     Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard.symm)
   exact hZ2ne (hgZ.symm.trans heq)
@@ -2313,7 +2304,7 @@ private theorem irreducible_Vone (hb : ¬ X.Z 0 ≤ X.Gi 3)
   have hVQ1 : X.Vone ≤ X.Q 1 :=
     X.Vone_le_Q_one hGT hs hodd h5 hX
   have hVGi1 : X.Vone ≤ X.Gi 1 :=
-    hVQ1.trans ((le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 1))
+    hVQ1.trans ((le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1))
       (X.Q_le_Gi 1)).trans (X.L_le_Gi 1))
   have : Finite ↥W := finite_of_le_stabilizer X.hyp (H := W) (hWV.trans hVGi1)
   let P : ℕ → Prop := fun n => ∃ N : Subgroup G, X.Z 1 ≤ N ∧ N ≤ W ∧
@@ -2408,7 +2399,7 @@ theorem Vone_inf_Q_neg_one (hb : ¬ X.Z 0 ≤ X.Gi 3) (hc : CharTwoStab (V := V)
     refine (le_inf hQ0normQ1 hQ0normQm1).trans ?_
     exact Subgroup.inf_normalizer_le_normalizer_inf (H := X.Q 1) (K := X.Q (-1))
   have hQ0normY : X.Q 0 ≤ Subgroup.normalizer (Y : Set G) :=
-    CFSG.Quasithin.F1.le_normalizer_sup hQ0normA hQ0normC
+    A1a.le_normalizer_sup hQ0normA hQ0normC
   have hBnormY : B ≤ Subgroup.normalizer (Y : Set G) := hB_le_Q0.trans hQ0normY
   have hBC : X.Q 1 ⊓ B ≤ C :=
     le_inf inf_le_left
@@ -2453,7 +2444,7 @@ theorem Vone_inf_Q_neg_one (hb : ¬ X.Z 0 ≤ X.Gi 3) (hc : CharTwoStab (V := V)
     have hCG0 : C ≤ X.Gi 0 := by
       intro x hx
       exact (X.Q_le_Gi_adj 1 (Subgroup.mem_inf.mp hx).1).1
-    have hC2 : IsPGroup 2 ↥C := CFSG.Quasithin.St84.pCoreOf_isPGroup' (X.Gi 1) |>.to_le inf_le_left
+    have hC2 : IsPGroup 2 ↥C := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1) |>.to_le inf_le_left
     exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hCG0 hAnorm hC2
   have hVQneg : X.Vone ⊓ X.Q (-1) = A ⊓ C := by
     refine le_antisymm ?_ ?_
@@ -2513,7 +2504,7 @@ private theorem K_le_D_of_index (hb : ¬ X.Z 0 ≤ X.Gi 3)
       finite_of_le_stabilizer X.hyp (H := X.Q 1) (α := X.vert 1)
         (X.Q_le_Gi 1)
     have hQ2 : IsPGroup 2 ↥(X.Q 1) :=
-      CFSG.Quasithin.St84.pCoreOf_isPGroup' (X.Gi 1)
+      ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)
     exact IsPGroup.iff_card.mp hQ2
   have hDrel_pow : D.relIndex (X.L 1) ∣ 2 ^ k := by
     rwa [← hk]
@@ -2543,7 +2534,7 @@ private theorem K_le_D_of_index (hb : ¬ X.Z 0 ≤ X.Gi 3)
   have hdvd : D.relIndex (D ⊔ X.K) ∣ D.relIndex (X.L 1) :=
     Dvd.intro _ (Subgroup.relIndex_mul_relIndex D (D ⊔ X.K) (X.L 1) le_sup_left hDKleL1)
   have hrel_one : D.relIndex (D ⊔ X.K) = 1 :=
-    CFSG.LieType.SteinbergBR.OddSylow.eq_one_of_odd_of_dvd_two_pow hKrel_odd
+    SBc15.L3.odd_dvd_two_pow hKrel_odd
       (hdvd.trans hDrel_pow)
   have hKleD : X.K ≤ D := by
     have h := (Subgroup.relIndex_eq_one.mp hrel_one : D ⊔ X.K ≤ D)
@@ -2635,8 +2626,8 @@ private theorem relIndex_inf_Q1_VnegOne (hb : ¬ X.Z 0 ≤ X.Gi 3)
   have hBnorm : B ≤ Subgroup.normalizer (X.Q 1 : Set G) :=
     (inf_le_right.trans (Q_zero_le_Gi_one X)).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 1))
-  have hfan := CFSG.Quasithin.Fan86.relIndex_sup_right_of_le_normalizer
-    (H := B) (K := X.Q 1) hBnorm
+  have hfan := C5.relIndex_sup_eq_of_le_normalizer
+    (A := B) (B := X.Q 1) hBnorm
   rw [show B ⊔ X.Q 1 = X.S from hS.symm] at hfan
   have hinf := Subgroup.inf_relIndex_left (H := B) (K := X.Q 1)
   rw [hinf, ← hfan, hQ1S]
@@ -2660,8 +2651,8 @@ private theorem relIndex_inf_Q1_conj_Vone (hb : ¬ X.Z 0 ≤ X.Gi 3)
   have hA2norm : A2 ≤ Subgroup.normalizer (X.Q 1 : Set G) :=
     (hA2leQ2.trans (Q_two_le_Gi_one X)).trans
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 1))
-  have hfan := CFSG.Quasithin.Fan86.relIndex_sup_right_of_le_normalizer
-    (H := A2) (K := X.Q 1) hA2norm
+  have hfan := C5.relIndex_sup_eq_of_le_normalizer
+    (A := A2) (B := X.Q 1) hA2norm
   rw [show A2 ⊔ X.Q 1 = X.edgeSylow 1 from hS.symm] at hfan
   have hinf := Subgroup.inf_relIndex_left (H := A2) (K := X.Q 1)
   rw [hinf, ← hfan, hQ1S]
@@ -2810,10 +2801,10 @@ private theorem transitive_centralizer_of_three_le (hb : ¬ X.Z 0 ≤ X.Gi 3)
   have hA2_le_L1 : A2 ≤ X.L 1 :=
     (hA2_le_Q2.trans (X.Q_le_edgeSylow 1)).trans (X.edgeSylow_le_L 1)
   have hB2grp : IsPGroup 2 ↥B :=
-    (CFSG.Quasithin.St84.pCoreOf_isPGroup' (X.Gi 0)).to_le
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le
       (inf_le_right : B ≤ X.Q 0)
   have hA2grp : IsPGroup 2 ↥A2 :=
-    (CFSG.Quasithin.St84.pCoreOf_isPGroup' (X.Gi 2)).to_le hA2_le_Q2
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 2)).to_le hA2_le_Q2
   have hAgrp : IsPGroup 2 ↥(B ⊓ Cq) := hB2grp.to_le inf_le_left
   have hBgrp : IsPGroup 2 ↥(A2 ⊓ Cq) := hA2grp.to_le inf_le_left
   intro a b ha hb
@@ -2909,7 +2900,7 @@ theorem false_of_n_zero_eq_one_of_n_one_eq_two (hb : ¬ X.Z 0 ≤ X.Gi 3)
     have : Finite ↥(X.Q 1) :=
       finite_of_le_stabilizer X.hyp (H := X.Q 1) (α := X.vert 1)
         (X.Q_le_Gi 1)
-    exact IsPGroup.iff_card.mp (CFSG.Quasithin.St84.pCoreOf_isPGroup' (X.Gi 1))
+    exact IsPGroup.iff_card.mp (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1))
   have hKQ1 : X.K ⊓ X.Q 1 = ⊥ := by
     obtain ⟨k, hk⟩ := hQ1pow
     refine disjoint_iff.mp (Subgroup.disjoint_of_coprime_natCard ?_)
@@ -3041,7 +3032,7 @@ theorem false_of_n_zero_eq_one_of_n_one_eq_two (hb : ¬ X.Z 0 ≤ X.Gi 3)
     calc A2 ≤ conjSub X.τ (X.Q 0) := conjSub_mono X.τ inf_le_right
       _ = X.Q 2 := by simpa using (X.Q_add 1 0).symm
   have hA2p : IsPGroup 2 ↥A2 :=
-    (CFSG.Quasithin.St84.pCoreOf_isPGroup' (X.Gi 2)).to_le hA2leQ2
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 2)).to_le hA2leQ2
   have hexA2 : ∃ f : G, f ∈ A2 ∧ f ∈ Subgroup.centralizer ({(q : G)} : Set G) ∧ f ∉ X.Q 1 := by
     by_contra h
     push Not at h
@@ -3110,7 +3101,7 @@ theorem false_of_n_zero_eq_one_of_n_one_eq_two (hb : ¬ X.Z 0 ≤ X.Gi 3)
     apply Subtype.ext
     exact hffix2
   have hQ0p : IsPGroup 2 ↥(X.Q 0) :=
-    CFSG.Quasithin.St84.pCoreOf_isPGroup' (X.Gi 0)
+    ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)
   have hρeb : ρ ⟨e, heG1⟩ b ≠ b := by
     intro hb
     have hcube := CFSG.alternatingGroup_cube_eq_one_of_fixes_two

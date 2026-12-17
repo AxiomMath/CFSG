@@ -152,7 +152,7 @@ theorem card_pre [Finite ↥V] (hπ : Function.Surjective π) (S : Subgroup X) :
   have h1 := Subgroup.relIndex_mul_card Z (pre π S)
   rw [inf_eq_left.mpr (le_pre hker hZV S)] at h1
   have h2 : Nat.card ↥(pre π S) = Nat.card S * Nat.card Z := by
-    have h3 := B1More.card_map_mul_card_inf_ker (S.comap π) π
+    have h3 := S143.card_map_mul_card_inf_ker_of_hom (S.comap π) π
     rw [Subgroup.map_comap_eq_self_of_surjective hπ] at h3
     have h4 : (S.comap π) ⊓ π.ker = Z.subgroupOf V := by
       ext v
@@ -220,7 +220,7 @@ theorem pre_commV (hπ : Function.Surjective π) {A : Subgroup G} (hAK : A ≤ K
   apply le_antisymm
   · rw [← pre_map hker (le_sup_right : Z ≤ ⁅V, A⁆ ⊔ Z) (sup_le hVA hZV)]
     refine pre_mono ?_
-    rw [G6.commV_le_iff]
+    rw [FixVLat.commV_le_iff]
     rintro _ ⟨⟨k, hkK⟩, hk, rfl⟩ y
     obtain ⟨⟨v, hv⟩, rfl⟩ := hπ y
     have h1 := pi_commutatorElement hρ hv hkK
@@ -235,8 +235,8 @@ theorem pre_commV (hπ : Function.Surjective π) {A : Subgroup G} (hAK : A ≤ K
     intro v hv a ha
     refine mem_pre.mpr ⟨commutatorElement_mem_V hKV hv (hAK ha), ?_⟩
     rw [pi_commutatorElement hρ hv (hAK ha)]
-    exact Subgroup.inv_mem _ (G6.mem_commV_of_mem (X := (A.subgroupOf K).map ρ)
-      (x := ρ ⟨a, hAK ha⟩) (Subgroup.mem_map.mpr ⟨⟨a, hAK ha⟩, Subgroup.mem_subgroupOf.mpr ha,
+    exact Subgroup.inv_mem _ (AGLEmbeddingD2.GN.mem_commV_gen' (X := (A.subgroupOf K).map ρ)
+      (g := ρ ⟨a, hAK ha⟩) (Subgroup.mem_map.mpr ⟨⟨a, hAK ha⟩, Subgroup.mem_subgroupOf.mpr ha,
         rfl⟩) _)
 
 include hρ in
@@ -281,7 +281,7 @@ theorem isSumOfNaturalModulesVia_pre (hπ : Function.Surjective π) {P S : Subgr
     rw [e]
     exact hP k _ hgP
   have hnorm : K ≤ Subgroup.normalizer (pre π P : Set G) := by
-    refine le_normalizer_of_map_conj_le fun k hk => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun k hk => ?_
     rintro _ ⟨g, hg, rfl⟩
     exact hpre ⟨k, hk⟩ g hg
   let j : ↥(pre π P) →* ↥P :=

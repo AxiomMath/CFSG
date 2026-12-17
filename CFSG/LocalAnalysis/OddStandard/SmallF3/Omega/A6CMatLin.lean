@@ -3,6 +3,7 @@ module
 public import Certificates.Data.A6CMat
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -31,14 +32,6 @@ private lemma idx_div (n : ℕ) (i j : Fin n) :
 private lemma idx_mod (n : ℕ) (i j : Fin n) :
     (n * i.val + j.val) % n = j.val := by
   rw [Nat.mul_add_mod, Nat.mod_eq_of_lt j.isLt]
-
-private lemma foldl_range_add (f : ℕ → ℕ) (n : ℕ) :
-    (List.range n).foldl (fun s j => s + f j) 0 = ∑ j ∈ Finset.range n, f j := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.foldl_append, ih, Finset.sum_range_succ]
-    rfl
 
 theorem a6c_toMat_mulN (n : ℕ) (x y : Mat) :
     A6CToMat n (mulN n x y) = A6CToMat n x * A6CToMat n y := by

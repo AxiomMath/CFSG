@@ -8,6 +8,7 @@ import CFSG.LieType.ChevTwo.OppCl.FormsCasesMR
 import CFSG.LieType.ChevTwo.OppCl.FormsCasesML
 import CFSG.LieType.ChevTwo.OppCl.FormsCasesZ
 import CFSG.LieType.ChevTwo.OppCl.FormsCasesZD
+import CFSG.LieType.ChevTwo.OppCl.ToolkitSwap
 
 public section
 
@@ -31,24 +32,11 @@ theorem caseM_swap (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W') (x
     ∃ a : V →ₗ[F] V, (∀ r ∈ Rh, ∀ v, r (a v) = a (r v)) ∧ (∀ v, a v ∈ M) ∧
       (∀ v ∈ M ⊔ W', a v = 0) ∧ ∃ w ∈ X m, a w ≠ 0 := by
   obtain ⟨y, hyM, hy⟩ := hM
-  exact exists_equivariant_swap p hp2 Rh C.hs C.hR M (X m) (M ⊔ W') C.hMinv
+  exact TK.exists_equivariant_swap p hp2 Rh C.hs C.hR M (X m) (M ⊔ W') C.hMinv
     (fun r hr v hv => C.hXinv r hr m v hv) (FormsCases.ctx_sup_inv C)
     (FormsCases.ctx_disj C).symm (ρ x - 1) (FormsCases.comm_sub_one hxc C.hs)
     (fun v hv => by simpa using FormsCases.fk_mid hx (FormsCases.ctx_M_le_perp C hv))
     ⟨y, hyM, sub_ne_zero.mpr hy⟩
-
-omit [Finite F] [CharP F 2] [Fact p.Prime] in
-theorem realize_mid (C : RaiseCtx Φ Sing TS ρ p Rh X m M W') (a : V →ₗ[F] V) (ha : ∀ v, a v ∈ M)
-    (ha0 : ∀ v ∈ M ⊔ W', a v = 0) :
-    ∃ u ∈ Urad Φ ρ W', ∀ w ∈ X m, ρ u w - w - a w ∈ W' :=
-  FormsCases.realize_mid_core C a ha ha0
-
-omit [Finite F] in
-theorem lift_mid (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W') (a : V →ₗ[F] V)
-    (hac : ∀ r ∈ Rh, ∀ v, r (a v) = a (r v)) (u₀ : H) (hu₀ : u₀ ∈ Urad Φ ρ W')
-    (hlead : ∀ w ∈ X m, ρ u₀ w - w - a w ∈ W') :
-    ∃ y ∈ Urad Φ ρ W', CommR ρ Rh y ∧ ∀ w ∈ X m, ρ y w - w - a w ∈ W' :=
-  FormsCases.lift_mid_core hp2 C a hac u₀ hu₀ hlead
 
 omit [Finite F] in
 theorem caseG_raise (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W') (x : H)
@@ -68,7 +56,7 @@ theorem caseG_raise (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W') (
       rw [min_eq_right (by omega : m ≤ k + 1)] at hv
       rw [min_eq_right hk]
       exact sub_mem (FormsCases.fs_apply (flagKernel_le_flagStab ρ _ hx) le_rfl hv) hv
-  obtain ⟨g, k, hgc, hg2, hgW, hgD, v, hv, hgv⟩ := exists_raising p hp2 Rh C.hs C.hR
+  obtain ⟨g, k, hgc, hg2, hgW, hgD, v, hv, hgv⟩ := TK.exists_raising p hp2 Rh C.hs C.hR
     (fun k => X (min k m)) (by simpa using C.hX0)
     (fun a b hab => C.hXmono (min_le_min_right m hab))
     (fun r hr k v hv => C.hXinv r hr (min k m) v hv) (X m) (M ⊔ W')
@@ -76,34 +64,6 @@ theorem caseG_raise (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W') (
     (ρ x - 1) hN (FormsCases.comm_sub_one hxc C.hs)
     ⟨m, w, by simpa using hw, by simpa using sub_ne_zero.mpr hρw⟩
   exact ⟨g, min k m, hgc, hg2, hgW, hgD, v, hv, hgv⟩
-
-omit [Fact p.Prime] [Finite F] [CharP F 2] in
-theorem realize_levi (C : RaiseCtx Φ Sing TS ρ p Rh X m M W') (g : V →ₗ[F] V)
-    (hg2 : ∀ v, g (g v) = 0) (hgW : ∀ v, g v ∈ X m) (hgD : ∀ v ∈ M ⊔ W', g v = 0) :
-    ∃ u : H, LevProp Φ ρ (X m) g u := FormsCases.realize_levi_core C g hg2 hgW hgD
-
-omit [Finite F] in
-theorem lift_levi (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W') (g : V →ₗ[F] V)
-    (hgc : ∀ r ∈ Rh, ∀ v, r (g v) = g (r v)) (u₀ : H) (hu₀ : LevProp Φ ρ (X m) g u₀) :
-    ∃ y : H, CommR ρ Rh y ∧ LevProp Φ ρ (X m) g y :=
-  FormsCases.lift_levi_core hp2 C g hgc u₀ hu₀
-
-omit [Finite F] in
-theorem caseZ_dual (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W')
-    (hZtype : EA2 Φ Sing ρ ∨
-      ∀ (h : H) (w : V), Sing (ρ h w - w) → Φ.β w (ρ h w - w) = 0)
-    (x : H) (hx : x ∈ flagKernel ρ (isoCompletion Φ X m)) (hxc : CommR ρ Rh x)
-    (hZ : (∀ w ∈ X m, ρ x w = w) ∧ (∀ y ∈ M, ρ x y = y) ∧ ∃ w ∈ W', ρ x w ≠ w) :
-    ∃ c : V →ₗ[F] V, (∀ r ∈ Rh, ∀ v, r (c v) = c (r v)) ∧ (∀ v, c v ∈ W') ∧
-      (∀ v ∈ M ⊔ W', c v = 0) ∧ (∀ u v, Φ.β (c u) v = Φ.β u (c v)) ∧ (∃ w ∈ X m, c w ≠ 0) ∧
-      (EA2 Φ Sing ρ ∨ ∀ u, Φ.β u (c u) = 0) :=
-  FormsCases.caseZ_dual_core hp2 C hZtype x hx hxc hZ
-
-omit [Finite F] [Fact p.Prime] in
-theorem realize_siegel (C : RaiseCtx Φ Sing TS ρ p Rh X m M W') (c : V →ₗ[F] V)
-    (hcW' : ∀ v, c v ∈ W') (hc0 : ∀ v ∈ M ⊔ W', c v = 0) (hsa : ∀ u v, Φ.β (c u) v = Φ.β u (c v))
-    (hdiag : EA2 Φ Sing ρ ∨ ∀ u, Φ.β u (c u) = 0) :
-    ∃ u : H, ∀ v, ρ u v = v + c v := FormsCases.realize_siegel_core C c hcW' hc0 hsa hdiag
 
 omit [Finite F] [CharP F 2] [Finite V] [Fact (Nat.Prime p)] in
 theorem trichotomy (C : RaiseCtx Φ Sing TS ρ p Rh X m M W') (x : H) (hx1 : x ≠ 1) :
@@ -129,8 +89,8 @@ theorem caseG (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W') (x : H)
     (hG : ∃ w ∈ X m, ρ x w ≠ w) :
     ∃ y : H, CommR ρ Rh y ∧ y ∉ flagStab ρ (isoCompletion Φ X m) := by
   obtain ⟨g, k, hgc, hg2, hgW, hgD, v, hv, hgv⟩ := caseG_raise hp2 C x hx hxc hG
-  obtain ⟨u, hu⟩ := realize_levi C g hg2 hgW hgD
-  obtain ⟨y, hyc, hyL⟩ := lift_levi hp2 C g hgc u hu
+  obtain ⟨u, hu⟩ := FormsCases.realize_levi_core C g hg2 hgW hgD
+  obtain ⟨y, hyc, hyL⟩ := FormsCases.lift_levi_core hp2 C g hgc u hu
   refine ⟨y, hyc, fun hy => ?_⟩
   have hkm : k < m := by
     by_contra hkm
@@ -146,8 +106,8 @@ theorem caseM (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W') (x : H)
     (hM : ∃ y ∈ M, ρ x y ≠ y) :
     ∃ y : H, CommR ρ Rh y ∧ y ∉ flagStab ρ (isoCompletion Φ X m) := by
   obtain ⟨a, hac, haM, haD, w, hw, haw⟩ := caseM_swap hp2 C x hx hxc hM
-  obtain ⟨u₀, hu₀, hlead⟩ := realize_mid C a haM haD
-  obtain ⟨y, -, hyc, hylead⟩ := lift_mid hp2 C a hac u₀ hu₀ hlead
+  obtain ⟨u₀, hu₀, hlead⟩ := FormsCases.realize_mid_core C a haM haD
+  obtain ⟨y, -, hyc, hylead⟩ := FormsCases.lift_mid_core hp2 C a hac u₀ hu₀ hlead
   refine ⟨y, hyc, fun hy => ?_⟩
   have h1 : ρ y w ∈ X m := FormsCases.fs_apply hy le_rfl hw
   have h2 := hylead w hw
@@ -172,8 +132,8 @@ theorem caseZ (hp2 : p ≠ 2) (C : RaiseCtx Φ Sing TS ρ p Rh X m M W')
     (x : H) (hx : x ∈ flagKernel ρ (isoCompletion Φ X m)) (hxc : CommR ρ Rh x)
     (hZ : (∀ w ∈ X m, ρ x w = w) ∧ (∀ y ∈ M, ρ x y = y) ∧ ∃ w ∈ W', ρ x w ≠ w) :
     ∃ y : H, CommR ρ Rh y ∧ y ∉ flagStab ρ (isoCompletion Φ X m) := by
-  obtain ⟨c, hcc, hcW', hc0, hsa, ⟨w, hw, hcw⟩, hdiag⟩ := caseZ_dual hp2 C hZtype x hx hxc hZ
-  obtain ⟨u, hu⟩ := realize_siegel C c hcW' hc0 hsa hdiag
+  obtain ⟨c, hcc, hcW', hc0, hsa, ⟨w, hw, hcw⟩, hdiag⟩ := FormsCases.caseZ_dual_core hp2 C hZtype x hx hxc hZ
+  obtain ⟨u, hu⟩ := FormsCases.realize_siegel_core C c hcW' hc0 hsa hdiag
   refine ⟨u, fun r hr v => ?_, fun hy => ?_⟩
   · rw [hu, hu, (C.hs hr).1, hcc r hr v]
   · have h1 : ρ u w ∈ X m := FormsCases.fs_apply hy le_rfl hw

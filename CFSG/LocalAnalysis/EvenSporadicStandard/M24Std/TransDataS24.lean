@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1M24Tight
 public import Certificates.Certificate24841
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -63,7 +64,7 @@ theorem sxt_cent
         (s : Equiv.Perm (Fin 24)) ((k : Equiv.Perm (Fin 24)) x) := fun k hk => by
       have := congrArg (fun p : S24 => (p : Equiv.Perm (Fin 24)) x) (hs k hk)
       simpa using this.symm
-    obtain ⟨f, hf, hfx⟩ := Certificates.certificate24841.1 x
+    obtain ⟨f, hf, hfx⟩ := CertificateChecks.Batch24841.sxtData_0.1 x
       ((s : Equiv.Perm (Fin 24)) x) fun k hk hkx => by rw [key k hk, hkx]
     have hff : (f : Equiv.Perm (Fin 24)) ((f : Equiv.Perm (Fin 24)) x) = x := by
       simpa using congrArg (fun p : S24 => (p : Equiv.Perm (Fin 24)) x) (hsq f hf)
@@ -93,7 +94,7 @@ theorem sxt_cent
         _ = u * (s * y) := by rw [hs y hy]
         _ = u * s * y := by rw [mul_assoc]
     · exact Or.inl (by rw [hss' u hu v hv]; exact hmul u hu v hv)
-  obtain ⟨B, hB⟩ := exists_subgroup_of_list l2 h12 hmul2
+  obtain ⟨B, hB⟩ := subgroupOfList_exists l2 h12 hmul2
   have hBcomm : ∀ x ∈ B, ∀ y ∈ B, x * y = y * x := by
     intro x hx y hy
     rw [hB] at hx hy

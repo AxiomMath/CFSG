@@ -28,20 +28,6 @@ private noncomputable def tbD_iota (m p : ℕ) :
     change toAdd ((f + g).toMul i) = toAdd (f.toMul i) + toAdd (g.toMul i)
     rw [toMul_add, Pi.mul_apply, toAdd_mul]
 
-private lemma tbD_fin_ne_succ {k : ℕ} {i : Fin k} (hi : i.val + 1 < k) :
-    i ≠ ⟨i.val + 1, hi⟩ := by
-  intro hh
-  have h2 : i.val = i.val + 1 := by
-    have := congrArg Fin.val hh
-    simp at this
-  omega
-
-private lemma tbD_toAdd_permAut {p k : ℕ} (σ : Equiv.Perm (Fin k)) (v : Fin k → ZMod p)
-    (j : Fin k) :
-    toAdd ((permAut σ (fun l => ofAdd (v l))) j) = v (σ⁻¹ j) := by
-  rw [permAut_apply, Function.comp_apply]
-  exact toAdd_ofAdd (v (σ⁻¹ j))
-
 private noncomputable def tbD_h (m p : ℕ) [Fact p.Prime] (_hm : 2 ≤ m) (i : Fin m) :
     Fin m → ZMod p :=
   ggDSimple p m i
@@ -141,7 +127,7 @@ private lemma tbD_ggLin_permAut (m p : ℕ) [Fact p.Prime] (σ : Equiv.Perm (Fin
     rw [h1, toMul_ofMul]
   rw [ggLin_apply, hb, ggQ2_DW_Q_apply]
   change toAdd ((permAut σ (fun k => ofAdd (v k))) j) = v (σ.symm j)
-  rw [tbD_toAdd_permAut]
+  rw [TypeBDatum.tbB_toAdd_permAut]
   rfl
 
 private theorem tbD_ggLin_g (m p : ℕ) [Fact p.Prime] (hm : 4 ≤ m) (i : Fin m)
@@ -176,7 +162,7 @@ private theorem tbD_ggLin_g (m p : ℕ) [Fact p.Prime] (hm : 4 ≤ m) (i : Fin m
           = (fun l : Fin m => if (l : ℕ) + 2 = m ∨ (l : ℕ) + 1 = m then (1 : ZMod p) else 0)
         from by
         funext l
-        exact ggQ2_DW_eval_fork p m ⟨m - 1, hbound1⟩ hlt l,
+        exact ggQ2x_eval_fork p m ⟨m - 1, hbound1⟩ hlt l,
       show typeDSimple m p (by omega) (⟨m - 1, hbound1⟩ : Fin m) =
           permAut (Equiv.swap ⟨m - 2, hbound2⟩ ⟨m - 1, hbound1⟩) *
             (sgnAut ⟨m - 2, hbound2⟩ * sgnAut ⟨m - 1, hbound1⟩) from by
@@ -211,43 +197,10 @@ private theorem tbD_ggLin_g (m p : ℕ) [Fact p.Prime] (hm : 4 ≤ m) (i : Fin m
 
 private theorem tbD_hpair (m p : ℕ) [Fact p.Prime] (hm : 4 ≤ m) (i j : Fin m) :
     tbD_alpha m p (by omega) i (tbD_h m p (by omega) j) =
-      (CartanMatrix.D m i j : ZMod p) := by
+      ((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ZMod p) := by
   change ggQ2_DW_dotLin p m (ggDSimple p m i) (ggDSimple p m j) = _
   rw [ggQ2_DW_dotLin_apply]
-  exact ggQ2_DW_simple_dot p m hm i j
-
-private lemma tbD_liftAut_injective {W : Type} [Group W] (W₀ : Type) [Group W₀] :
-    Function.Injective (liftAut (W := W) W₀) := by
-  intro σ τ h
-  refine MulEquiv.ext fun w => ?_
-  exact congrArg (fun e : MulAut (W × W₀) => (e (w, 1)).1) h
-
-private lemma tbD_liftBs_injective {G : Type} [Group G] {Bs : Subgroup G} {W W₀ : Type}
-    [Group W] [Group W₀] (Θ : (W × W₀) ≃* ↥Bs) : Function.Injective (liftBs Θ) := by
-  intro σ τ h
-  exact tbD_liftAut_injective W₀ ((MulAut.congr Θ).injective h)
-
-private lemma tbD_liftAut_sq {W : Type} [Group W] {W₀ : Type} [Group W₀] {σ : MulAut W}
-    (hσ : σ ^ 2 = 1) : (liftAut W₀ σ) ^ 2 = 1 := by
-  rw [← map_pow, hσ, map_one]
-
-private lemma tbD_card_fix_lift {W : Type} [Group W] {W₀ : Type} [Group W₀] (σ : MulAut W) :
-    Nat.card {f : W × W₀ // liftAut W₀ σ f = f} = Nat.card {w : W // σ w = w} * Nat.card W₀ := by
-  rw [← Nat.card_prod]
-  refine Nat.card_congr ?_
-  exact
-  { toFun := fun f => (⟨f.1.1, congrArg Prod.fst f.2⟩, f.1.2)
-    invFun := fun x => ⟨(x.1.1, x.2), Prod.ext x.1.2 rfl⟩
-    left_inv := fun f => by ext <;> rfl
-    right_inv := fun x => by ext <;> rfl }
-
-private lemma tbD_isRefl_lift {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {L' : Type} [Group L']
-    {A : Subgroup L'} {W W₀ : Type} [Group W] [Group W₀] (Θ : (W × W₀) ≃* ↥A) {σ : MulAut W}
-    (hσ : σ ^ 2 = 1) (hfix : Nat.card {w : W // σ w = w} * p = Nat.card W) :
-    GGIsReflection p (liftBs Θ σ) :=
-  ⟨by rw [← map_pow, hσ, map_one],
-    (ggIsPseudoReflection_congr Θ (pow_sub_one_eq_one_of_sq hp hp2 (tbD_liftAut_sq hσ))
-      (by rw [tbD_card_fix_lift, Nat.card_prod, mul_right_comm, hfix])).2⟩
+  exact ggQ2x_simple_dot p m hm i j
 
 private lemma tbD_permAut_mem_evenSignedAut {m p : ℕ} (σ : Equiv.Perm (Fin m)) :
     permAut (p := p) σ ∈ evenSignedAut m p := by
@@ -329,7 +282,7 @@ theorem exists_typeD_datum_of_evenSignedAut {G : Type} [Group G] [Finite G] {p m
       (φ : Fin m → MulAut ↥Bs) (h : Fin m → V) (α : Fin m → Module.Dual (ZMod p) V),
       (∀ i w, ggLin (p := p) ι (φ i) w = w - α i w • h i) ∧
       (∀ i, GGIsReflection p (φ i)) ∧
-      (∀ i j, α i (h j) = (CartanMatrix.D m i j : ZMod p)) ∧
+      (∀ i j, α i (h j) = ((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ZMod p)) ∧
       (∃ f : (ggCoxeterMatrixD m).Group ≃* ↥(ggAutomizer X Bs),
         ∀ i, (f ((ggCoxeterMatrixD m).simple i) : MulAut ↥Bs) = φ i) ∧
       ggAutomizer X Bs = Subgroup.closure (Set.range φ) ∧
@@ -361,7 +314,7 @@ theorem exists_typeD_datum_of_evenSignedAut {G : Type} [Group G] [Finite G] {p m
     (AddEquiv.prodAdditive ..).trans (AddEquiv.prodCongr (tbD_iota m p) (AddEquiv.refl _))
   let ι : Additive ↥Bs ≃+ V := (MulEquiv.toAdditive Θ.symm).trans ι₀
   let φ : Fin m → MulAut ↥Bs := fun i => liftBs Θ (typeDSimple m p (by omega) i)
-  have hinj : Function.Injective (liftBs Θ) := tbD_liftBs_injective Θ
+  have hinj : Function.Injective (liftBs Θ) := TypeBDatum.tbB_liftBs_injective Θ
   have hmapΦ : H.map (liftBs Θ) = ggAutomizer X Bs := by
     change (evenSignedAut m p).map (liftBs Θ) = ggAutomizer X Bs
     exact hX.symm
@@ -391,7 +344,7 @@ theorem exists_typeD_datum_of_evenSignedAut {G : Type} [Group G] [Finite G] {p m
       _ = liftBs Θ (typeDSimple m p (by omega) i) := by rw [h1]
       _ = φ i := rfl
   have hpair' : ∀ i j, (tbD_alpha m p (by omega) i) (tbD_h m p (by omega) j) =
-      (CartanMatrix.D m i j : ZMod p) := tbD_hpair m p hm
+      ((CartanMatrix.D m).submatrix Fin.rev Fin.rev i j : ZMod p) := tbD_hpair m p hm
   have hclos : ggAutomizer X Bs = Subgroup.closure (Set.range φ) := by
     rw [← hmapΦ]
     rw [show H = Subgroup.closure (Set.range (fun i : Fin m => typeDSimple m p (by omega) i))
@@ -422,7 +375,7 @@ theorem exists_typeD_datum_of_evenSignedAut {G : Type} [Group G] [Finite G] {p m
     · rw [show typeDSimple m p (by omega) i = permAut (Equiv.swap i ⟨i.val + 1, hi⟩) from by
           unfold typeDSimple; rw [dite_eq_left hi]]
       exact tbD_isRefl_lift hp hp2 Θ (permAut_swap_sq _ _)
-        (card_fix_permAut_swap hp hp2 (tbD_fin_ne_succ hi))
+        (card_fix_permAut_swap hp hp2 (LieType.Universal.Symplectic.SpExtras.ne_succ' hi))
     · have hb2 : m - 2 < m := Nat.sub_lt (by omega) (by norm_num)
       have hb1 : m - 1 < m := Nat.sub_lt (by omega) (by norm_num)
       have hne : (⟨m - 2, hb2⟩ : Fin m) ≠ ⟨m - 1, hb1⟩ :=

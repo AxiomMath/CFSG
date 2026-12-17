@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD1426LieField
 public import CFSG.GroupTheory.CardMapInfKer
 public import CFSG.GroupTheory.CommuteOfSqEqOne
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BAutSL
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -267,7 +269,7 @@ theorem fourGroup_push
     obtain ⟨a, ha, hax⟩ := Subgroup.mem_map.1 x.2
     obtain ⟨b, hb, hbx⟩ := Subgroup.mem_map.1 y.2
     rw [← hax, ← hbx, ← map_mul, ← map_mul]
-    exact congrArg π (commute_of_sq_eq_one (hJsq a ha) (hJsq b hb) (hJsq (a * b) (J.mul_mem ha hb)))
+    exact congrArg π (mul_comm_of_sq (hJsq a ha) (hJsq b hb) (hJsq (a * b) (J.mul_mem ha hb)))
   ·
     rw [card_map_eq_card_of_inf_ker_eq_bot (f := π) hJinf, hJcard]
   ·
@@ -298,7 +300,7 @@ theorem exists_fourGroup_projectiveSL (hF : Nat.card F % 6 = 1)
       ∃ α ∈ A, ∀ t ∈ T, ∃ s ∈ T, t = α s * s⁻¹ := by
   have h3F : 3 ∣ Nat.card F - 1 := three_dvd_sub_one_of_mod_six_eq_one hF
   obtain ⟨τ, hτ3, hτ1⟩ : ∃ τ : F, τ ^ 3 = 1 ∧ τ ≠ 1 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.exists_primitive_cube_root F h3F
+    exists_orderThree_ne_one F h3F
   obtain ⟨p, f, hK⟩ := exists_piField_true_of_card_mod_six hF
   have hcardF : Nat.card F = p ^ f := by
     have h := hK.card; rwa [piCard, Bool.cond_true] at h
@@ -307,7 +309,7 @@ theorem exists_fourGroup_projectiveSL (hF : Nat.card F % 6 = 1)
     fourGroupInput_linear hF hK hq hτ3 hτ1 hA hlay hcard
   have hTcomm : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x := by
     intro x hx y hy
-    exact CFSG.commute_of_sq_eq_one (hTsq x hx) (hTsq y hy) (hTsq (x * y) (T.mul_mem hx hy))
+    exact mul_comm_of_sq (hTsq x hx) (hTsq y hy) (hTsq (x * y) (T.mul_mem hx hy))
   set toGL := Matrix.SpecialLinearGroup.toGL (n := Fin 3) (R := F) with htoGL
   have htoGLinj : Function.Injective toGL := Matrix.SpecialLinearGroup.toGL_injective
   set J : Subgroup (Matrix.SpecialLinearGroup (Fin 3) F) := T.comap toGL with hJ

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalFixedBlock
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -35,15 +37,10 @@ theorem apply_normOp {g : V ≃ₗ[K] V} {p : ℕ} (hg : g ^ p = 1) (v : V) :
   rw [h0] at h1
   exact add_right_cancel (h1.symm.trans h2)
 
-theorem pow_apply_of_fixed {g : V ≃ₗ[K] V} {v : V} (hv : g v = v) (i : ℕ) : (g ^ i) v = v := by
-  induction i with
-  | zero => rfl
-  | succ i ih => rw [pow_succ', mul_apply_eq_comp, ih, hv]
-
 theorem normOp_apply_of_fixed {g : V ≃ₗ[K] V} {p : ℕ} {v : V} (hv : g v = v) :
     normOp g p v = (p : K) • v := by
   rw [normOp_apply]
-  simp [pow_apply_of_fixed hv, Finset.card_range, Nat.cast_smul_eq_nsmul]
+  simp [pow_apply_of_mem_fixSub hv, Finset.card_range, Nat.cast_smul_eq_nsmul]
 
 theorem normOp_normOp {g : V ≃ₗ[K] V} {p : ℕ} (hg : g ^ p = 1) (v : V) :
     normOp g p (normOp g p v) = (p : K) • normOp g p v :=
@@ -115,7 +112,7 @@ theorem polar_fixIn_normKer (hgO : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q)
   have h2 : ∀ i ∈ Finset.range p, polar Q u ((g ^ i) w) = polar Q u w := fun i _ => by
     have hi : g ^ i ∈ TauCeti.QuadraticMap.orthogonalGroup Q := pow_mem hgO i
     have := TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup hi u w
-    rw [pow_apply_of_fixed hu i] at this
+    rw [pow_apply_of_mem_fixSub hu i] at this
     exact this
   rw [hw, polar_zero_right, Finset.sum_congr rfl h2, Finset.sum_const, Finset.card_range,
     nsmul_eq_mul] at h1

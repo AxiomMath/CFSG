@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I2016SpFpfNil
 public import CFSG.Quasithin.Recognition.Kleidman.F204.O2Alg
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -83,15 +85,15 @@ theorem sq_trivial_on_flag {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
       simpa [pow_two, NQ, mul_apply_eq_comp] using this
     exact (Submodule.Quotient.mk_eq_zero U).mp h5
   have hNN : ∀ v, N (N v) = T (T v) + v := fun v => by
-    have h1 := add_self_eq_zero (T v)
+    have h1 := f2_add_self (T v)
     rw [hNapply (N v), hNapply v, map_sub]
     have h2 : T (T v) - T v - (T v - v) = T (T v) + v - (T v + T v) := by abel
     rw [h2, h1, sub_zero]
   refine ⟨fun u hu => ?_, fun v => ?_⟩
   · have h := hsqU u hu
     rw [hNN u] at h
-    exact eq_of_add_eq_zero2 h
-  · rw [sub_eq_add', ← hNN v]
+    exact eq_of_add_eq_zero_V h
+  · rw [e_sub, ← hNN v]
     exact hsqQ v
 
 theorem exists_normal_exp_two {G V : Type*} [Group G] [AddCommGroup V] [Module (ZMod 2) V]
@@ -150,8 +152,8 @@ theorem exists_normal_exp_two {G V : Type*} [Group G] [AddCommGroup V] [Module (
     have h2 : ρ k (ρ k v) = (ρ k v - v) + ρ k v := by
       rw [← h1]
       abel
-    rw [h2, sub_eq_add']
-    have h3 := add_self_eq_zero (ρ k v)
+    rw [h2, e_sub]
+    have h3 := f2_add_self (ρ k v)
     calc ρ k v + v + ρ k v = v + (ρ k v + ρ k v) := by abel
       _ = v := by rw [h3, add_zero]
   · refine (hmem _).2 ⟨fun u hu => ?_, fun v => ?_⟩

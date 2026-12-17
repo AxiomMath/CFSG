@@ -12,6 +12,11 @@ public import Mathlib.GroupTheory.GroupAction.ConjAct
 public import Mathlib.GroupTheory.GroupAction.OfQuotient
 public import Mathlib.RingTheory.Polynomial.RationalRoot
 public import Mathlib.RingTheory.Localization.Rat
+import CFSG.Mathlib.Algebra.Group.ConjFinite
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+public import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderGlauberman.ClassFunction
 
 namespace CFSG
 end CFSG
@@ -143,51 +148,6 @@ public theorem prodChar_isCharacterBG19 (χ : ClassFunction G) (ψ : ClassFuncti
   rw [← hτchar p]
   exact congrFun (Representation.char_iso (equiv_charTrans e τ)) p
 
-/-- A character transported along a group isomorphism is a character. -/
-public theorem isCharacter_congrBG19 {G : Type u} {H : Type v} [Group G] [Group H]
-    (e : H ≃* G) {χ : ClassFunction G} (hχ : IsCharacter χ) :
-    IsCharacter (fun h : H => χ (e h)) := by
-  rcases hχ with ⟨n, ρ, hχeq⟩
-  refine ⟨n, ρ.comp e, ?_⟩
-  ext h
-  rw [hχeq]
-  rfl
-
-/-- The `g⁻¹`-form scalar product of two product characters factors as the
-product of the scalar products of its factors. -/
-public theorem scalarProductInv_prod_mulBG19' (α α' : ClassFunction G) (β β' : ClassFunction H) :
-    scalarProductInv (G × H) (fun p : G × H => α p.1 * β p.2)
-      (fun p : G × H => α' p.1 * β' p.2) =
-    scalarProductInv G α α' * scalarProductInv H β β' := by
-  classical
-  unfold scalarProductInv
-  have hsum : (∑ p : G × H, (α p.1 * β p.2) * (α' p.1⁻¹ * β' p.2⁻¹)) =
-      (∑ g : G, α g * α' g⁻¹) * (∑ h : H, β h * β' h⁻¹) := by
-    rw [Fintype.sum_prod_type]
-    calc
-      (∑ g : G, ∑ h : H, (α g * β h) * (α' g⁻¹ * β' h⁻¹))
-          = ∑ g : G, (α g * α' g⁻¹) * (∑ h : H, β h * β' h⁻¹) := by
-              refine Finset.sum_congr rfl ?_
-              intro g hg
-              rw [Finset.mul_sum]
-              refine Finset.sum_congr rfl ?_
-              intro h hh
-              ring
-      _ = (∑ g : G, α g * α' g⁻¹) * (∑ h : H, β h * β' h⁻¹) := by
-              rw [Finset.sum_mul]
-  rw [Nat.card_prod]
-  change (↑(Nat.card G * Nat.card H))⁻¹ *
-      (∑ p : G × H, (α p.1 * β p.2) * (α' p.1⁻¹ * β' p.2⁻¹)) =
-    ((↑(Nat.card G))⁻¹ * (∑ g : G, α g * α' g⁻¹)) *
-      ((↑(Nat.card H))⁻¹ * (∑ h : H, β h * β' h⁻¹))
-  rw [hsum]
-  have hG0 : (Nat.card G : ℂ) ≠ 0 := by
-    exact_mod_cast (Nat.card_pos (α := G)).ne'
-  have hH0 : (Nat.card H : ℂ) ≠ 0 := by
-    exact_mod_cast (Nat.card_pos (α := H)).ne'
-  rw [Nat.cast_mul]
-  field_simp [hG0, hH0]
-
 /-- The product of irreducible characters is irreducible. -/
 public theorem prodChar_isIrreducibleBG19 (χ : ClassFunction G) (ψ : ClassFunction H)
     (hχ : IsIrreducibleCharacter χ) (hψ : IsIrreducibleCharacter ψ) :
@@ -198,40 +158,10 @@ public theorem prodChar_isIrreducibleBG19 (χ : ClassFunction G) (ψ : ClassFunc
   calc
     scalarProductInv (G × H) (prodCharBG19 χ ψ) (prodCharBG19 χ ψ)
         = scalarProductInv G χ χ * scalarProductInv H ψ ψ :=
-          scalarProductInv_prod_mulBG19' χ χ ψ ψ
+          scalarProductInv_prod_mul' χ χ ψ ψ
     _ = 1 := by
           rw [isIrreducible_norm_inv_one hχ, isIrreducible_norm_inv_one hψ]
           norm_num
-
-/-- An irreducible character is an irreducible conj-class character. -/
-public theorem isIrreducibleConjCharacter_of_isIrreducibleCharacterBG19 {G : Type u} [Group G] [Finite G]
-    {φ : ClassFunction G} (hφ : IsIrreducibleCharacter φ) :
-    IsIrreducibleConjCharacter (toConjClassFunction φ (irreducibleCharacter_isClassFunction hφ)) := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  rcases hφ with ⟨n, ρ, hρ, hφeq⟩
-  constructor
-  · refine ⟨n, ρ, ?_⟩
-    cases hφeq
-    exact toConjClassFunction_eq_of_apply (phi := ρ.character)
-      (hphi := irreducibleCharacter_isClassFunction (φ := ρ.character) ⟨n, ρ, hρ, rfl⟩)
-      (Phi := characterClassFunction ρ) (by intro g; rfl)
-  · rw [classFunctionInner_toConjClassFunction]
-    exact irreducible_scalarProduct_self ⟨n, ρ, hρ, hφeq⟩
-
-/-- An irreducible conj-class character is an irreducible character. -/
-public theorem isIrreducibleCharacter_ofConjClassFunctionBG19 {G : Type u} [Group G] [Finite G]
-    {χ : ConjClassFunction G} (hχ : IsIrreducibleConjCharacter χ) :
-    IsIrreducibleCharacter (ofConjClassFunction χ) := by
-  classical
-  let : Fintype G := Fintype.ofFinite G
-  rcases hχ.1 with ⟨n, ρ, hρ⟩
-  have : Representation.IsIrreducible ρ := by
-    apply (irreducible_iff_character_norm_one (ρ := ρ)).2
-    simpa [hρ] using hχ.2
-  refine ⟨n, ρ, inferInstance, ?_⟩
-  rw [hρ]
-  exact ofConjClassFunction_characterClassFunction (G := G) (V := Fin n → ℂ) (rho := ρ)
 
 /-- The number of irreducible characters equals the number of conjugacy classes. -/
 public theorem fintype_card_irr_eq_conjClassesBG19 (G : Type u) [Group G] [Fintype G] :
@@ -242,7 +172,7 @@ public theorem fintype_card_irr_eq_conjClassesBG19 (G : Type u) [Group G] [Finty
     ⟨ι, hι, χ, hχ, hcard⟩
   let : Fintype ι := hι
   let f : ι → IrrBG19 G := fun i =>
-    ⟨ofConjClassFunction (χ i), isIrreducibleCharacter_ofConjClassFunctionBG19 (hχ.1 i)⟩
+    ⟨ofConjClassFunction (χ i), isIrreducibleCharacter_ofConjClassFunction (hχ.1 i)⟩
   have hf_inj : Function.Injective f := by
     intro i j hij
     apply hχ.2.2
@@ -255,7 +185,7 @@ public theorem fintype_card_irr_eq_conjClassesBG19 (G : Type u) [Group G] [Finty
     intro ν
     have hνConj : IsIrreducibleConjCharacter
         (toConjClassFunction ν.1 (irreducibleCharacter_isClassFunction ν.2)) :=
-      isIrreducibleConjCharacter_of_isIrreducibleCharacterBG19 ν.2
+      isIrreducibleConjCharacter_of_isIrreducibleCharacter ν.2
     rcases hχ.2.1 _ hνConj with ⟨i, hi⟩
     refine ⟨i, Subtype.ext ?_⟩
     change ofConjClassFunction (χ i) = ν.1
@@ -268,36 +198,13 @@ public theorem fintype_card_irr_eq_conjClassesBG19 (G : Type u) [Group G] [Finty
       Fintype.card_congr (Equiv.ofBijective f hbij).symm
     _ = Nat.card (ConjClasses G) := hcard
 
-/-- In a commutative finite group, the number of conjugacy classes is the group
-order. -/
-public theorem nat_card_conjClasses_eq_card_of_isMulCommutativeBG19 (G : Type u) [Group G]
-    [IsMulCommutative G] [Fintype G] :
-    Nat.card (ConjClasses G) = Nat.card G := by
-  classical
-  let : Finite G := Finite.of_fintype G
-  have h := card_comm_eq_card_conjClasses_mul_card G
-  have hcomm : Nat.card {p : G × G // Commute p.1 p.2} = Nat.card G * Nat.card G := by
-    let e : G × G ≃ {p : G × G // Commute p.1 p.2} := Equiv.ofBijective
-      (fun p : G × G => ⟨p, (isMulCommutative_iff.mp (inferInstance : IsMulCommutative G)) p.1 p.2⟩)
-      (by
-        constructor
-        · intro p q hEq
-          exact Prod.ext (congrArg (fun x : {p : G × G // Commute p.1 p.2} => x.1.1) hEq)
-            (congrArg (fun x : {p : G × G // Commute p.1 p.2} => x.1.2) hEq)
-        · intro q
-          exact ⟨(q.1.1, q.1.2), rfl⟩)
-    exact (Nat.card_congr e).symm.trans (Nat.card_prod G G)
-  have h' : Nat.card (ConjClasses G) * Nat.card G = Nat.card G * Nat.card G := by
-    rw [← h, hcomm]
-  exact Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := G)) (by simpa [mul_comm] using h')
-
 /-- For a finite cyclic group, the number of irreducible characters is the group
 order. -/
 public theorem fintype_card_irr_eq_card_of_isCyclicBG19 (G : Type u) [Group G] [IsCyclic G] [Fintype G] :
     Fintype.card (IrrBG19 G) = Nat.card G := by
   let : Finite G := Finite.of_fintype G
   let : CommGroup G := IsCyclic.commGroup
-  rw [fintype_card_irr_eq_conjClassesBG19 G, nat_card_conjClasses_eq_card_of_isMulCommutativeBG19 G]
+  rw [fintype_card_irr_eq_conjClassesBG19 G, nat_card_conjClasses_eq_card_of_isMulCommutative G]
 
 /-- The irreducible character associated to a homomorphism into `ℂˣ`. -/
 public def linearCharIrrBG19 {G : Type u} [Group G] [Fintype G] (φ : G →* ℂˣ) : IrrBG19 G :=
@@ -311,85 +218,6 @@ public theorem linearCharIrr_injectiveBG19 {G : Type u} [Group G] [Fintype G] :
   intro x
   apply Units.ext
   exact congrFun (congrArg Subtype.val hEq) x
-
-/-- For a finite cyclic group, every irreducible character is linear (i.e. comes
-from a homomorphism). -/
-public theorem isLinearCharacter_of_isIrreducible_of_isCyclicBG19 {G : Type u} [Group G]
-    [IsCyclic G] [Fintype G] {χ : ClassFunction G} (hχ : IsIrreducibleCharacter χ) :
-    IsLinearCharacter χ := by
-  classical
-  let : Finite G := Finite.of_fintype G
-  let : CommGroup G := IsCyclic.commGroup
-  have hcard : Fintype.card (IrrBG19 G) = Fintype.card (G →* ℂˣ) := by
-    exact (fintype_card_irr_eq_card_of_isCyclicBG19 G).trans
-      (CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity G ℂ).symm |>.trans
-        (by rw [Nat.card_eq_fintype_card])
-  have hsurj : Function.Surjective (linearCharIrrBG19 (G := G)) :=
-    ((Fintype.bijective_iff_injective_and_card (linearCharIrrBG19 (G := G))).2
-      ⟨linearCharIrr_injectiveBG19 (G := G), hcard.symm⟩).2
-  let ν : IrrBG19 G := ⟨χ, hχ⟩
-  rcases hsurj ν with ⟨φ, hφ⟩
-  have hχeq : χ = fun x => ((φ x : ℂˣ) : ℂ) := by
-    exact (congrArg Subtype.val hφ).symm
-  rw [hχeq]
-  exact isLinearCharacter_of_hom φ
-
-/-- Every nonzero character contains an irreducible constituent. -/
-public theorem exists_irr_constituent_of_characterBG19 {G : Type u} [Group G] [Fintype G]
-    {ψ : ClassFunction G} (hψ : IsCharacter ψ) (hne : ψ ≠ 0) :
-    ∃ χ : ClassFunction G, IsIrreducibleCharacter χ ∧ scalarProduct G χ ψ ≠ 0 := by
-  classical
-  have hgen : IsGeneralizedCharacter ψ := ⟨ψ, 0, hψ, isCharacter_zero, by
-    ext x
-    simp⟩
-  rcases char_decomp_generalized hgen with ⟨ι, hι, χs, ms, hirr, hdist, hψsum⟩
-  let : Fintype ι := hι
-  have hsome : ∃ i, ms i ≠ 0 := by
-    by_contra hnone
-    have hall : ∀ i, ms i = 0 := by
-      intro i
-      by_contra h
-      exact hnone ⟨i, h⟩
-    apply hne
-    rw [hψsum]
-    funext x
-    simp [hall]
-  rcases hsome with ⟨i₀, hms⟩
-  refine ⟨χs i₀, hirr i₀, ?_⟩
-  have hsp : scalarProduct G (χs i₀) ψ = (ms i₀ : ℂ) := by
-    rw [hψsum]
-    rw [scalarProduct_decomp_left (χ := χs i₀) (χs := χs) (ms := ms)
-      (hχ := hirr i₀) (hχs := hirr)]
-    calc
-      (∑ i, (ms i : ℂ) * (if χs i = χs i₀ then 1 else 0))
-          = (ms i₀ : ℂ) * (if χs i₀ = χs i₀ then 1 else 0) :=
-              Finset.sum_eq_single (s := Finset.univ)
-                (f := fun i : ι => (ms i : ℂ) * (if χs i = χs i₀ then 1 else 0)) i₀
-                (by
-                  intro j hj hji
-                  have hne' : χs j ≠ χs i₀ := hdist j i₀ hji
-                  simp [hne'])
-                (by
-                  intro hnot
-                  exact (hnot (Finset.mem_univ i₀)).elim)
-      _ = (ms i₀ : ℂ) := by simp
-  rw [hsp]
-  exact_mod_cast hms
-
-omit [Fintype G] [Fintype H] in
-private theorem isConj_prod_iff (x y : G × H) :
-    IsConj x y ↔ IsConj x.1 y.1 ∧ IsConj x.2 y.2 := by
-  constructor
-  · intro h
-    exact ⟨(MonoidHom.fst G H).map_isConj h, (MonoidHom.snd G H).map_isConj h⟩
-  · rintro ⟨hx, hy⟩
-    rw [isConj_iff] at hx hy ⊢
-    rcases hx with ⟨a, ha⟩
-    rcases hy with ⟨b, hb⟩
-    refine ⟨(a, b), ?_⟩
-    ext
-    · exact ha
-    · exact hb
 
 private noncomputable def conjClassesProdEquiv : ConjClasses (G × H) ≃
     ConjClasses G × ConjClasses H :=
@@ -415,7 +243,7 @@ public theorem prodIrr_injectiveBG19 : Function.Injective (prodIrrBG19 (G := G) 
   have hfactor : scalarProductInv (G × H) (prodCharBG19 χ.1 ψ.1)
       (prodCharBG19 χ'.1 ψ'.1) =
       scalarProductInv G χ.1 χ'.1 * scalarProductInv H ψ.1 ψ'.1 :=
-    scalarProductInv_prod_mulBG19' χ.1 χ'.1 ψ.1 ψ'.1
+    scalarProductInv_prod_mul' χ.1 χ'.1 ψ.1 ψ'.1
   rw [hfactor] at hnorm
   have h1 : scalarProductInv G χ.1 χ'.1 ≠ 0 := by
     intro hz
@@ -713,37 +541,6 @@ public theorem sq_eq_one_of_coprime_two {U : Type u} [Group U]
     (Nat.Coprime.coprime_dvd_right horder_dvd_card hU2').symm
   have horder : orderOf x = 1 := Nat.Coprime.eq_one_of_dvd hcop horder_dvd_two
   exact (orderOf_eq_one_iff.mp horder)
-
-/-- In a group of order two, every element squares to one. -/
-public theorem sq_eq_one_of_card_two {S : Type u} [Group S] (hS2 : Nat.card S = 2) :
-    ∀ s : S, s ^ 2 = 1 := by
-  classical
-  rcases (Nat.card_eq_two_iff' (1 : S)).1 hS2 with ⟨s0, hs0⟩
-  intro s
-  by_cases hs : s = 1
-  · subst s
-    simp
-  · have hss : s = s0 := hs0.2 s hs
-    rw [hss]
-    -- s0^2 = 1 because the only nontrivial element has order 2
-    have hs0ne : s0 ≠ 1 := hs0.1
-    have hs0pow : s0 ^ 2 = 1 := by
-      -- s0^2 is either 1 or s0; not s0 since s0≠1
-      by_contra h
-      have hcases : s0 ^ 2 = 1 ∨ s0 ^ 2 = s0 := by
-        have hall : ∀ y : S, y = 1 ∨ y = s0 := by
-          intro y
-          by_cases hy : y = 1
-          · exact Or.inl hy
-          · exact Or.inr (hs0.2 y hy)
-        exact hall (s0 ^ 2)
-      rcases hcases with h1 | h2
-      · contradiction
-      · have hs0eq1 : s0 = 1 := by
-          have hsq : s0 * s0 = s0 := by simpa [pow_two] using h2
-          exact mul_left_cancel (a := s0) (b := s0) (c := 1) (by simpa using hsq)
-        exact hs0ne hs0eq1
-    exact hs0pow
 
 end OrderTwoGroup
 
@@ -1534,12 +1331,6 @@ public theorem fixedSubgroup_mul_mul (S : Type u) (U : Type u) [Group S] [Group 
   have hsc : s • c = c := (mem_fixedSubgroup_iff S U c).1 hc s
   simp [hsa, hsb, hsc]
 
-/-- Order is preserved under conjugation. -/
-public theorem orderOf_conj_eq {G : Type u} [Group G] (g x : G) :
-    orderOf (g * x * g⁻¹) = orderOf x := by
-  simpa [MulAut.conj_apply] using
-    (orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).toEquiv.injective x)
-
 /-- The set `C(u) = u·B·(s2•u)⁻¹` of first components of conjugates of `T`. -/
 public def twistedConjSet (S : Type u) (U : Type u) [Group S] [Group U]
     [MulDistribMulAction S U] (hS2 : Nat.card S = 2) (u : U) : Set U :=
@@ -1897,23 +1688,6 @@ public noncomputable instance instFintypeSemiProduct : Fintype (SemiProduct S U)
 
 example : Fintype (SemiProduct S U) := inferInstance
 
-/-- The constant-one class function is the trivial irreducible character. -/
-public theorem isIrreducibleCharacter_one (G : Type u) [Group G] [Fintype G] :
-    IsIrreducibleCharacter (1 : ClassFunction G) := by
-  classical
-  refine isIrreducibleCharacter_of_norm_one_inv ?_ ?_
-  · refine ⟨1, Representation.trivial ℂ G (Fin 1 → ℂ), ?_⟩
-    ext g
-    simp [Representation.trivial, Representation.character]
-  · unfold scalarProductInv
-    have hsum : (∑ g : G, (1 : ClassFunction G) g * (1 : ClassFunction G) g⁻¹) =
-        (Nat.card G : ℂ) := by
-      simp [Finset.sum_const, Nat.card_eq_fintype_card]
-    rw [hsum]
-    have hne : (Nat.card G : ℂ) ≠ 0 := by
-      exact_mod_cast (Nat.card_pos (α := G)).ne'
-    field_simp [hne]
-
 /-- The trivial irreducible character of a finite group. -/
 public noncomputable def oneIrr (G : Type u) [Group G] [Fintype G] : IrrBG19 G :=
   ⟨(1 : ClassFunction G), isIrreducibleCharacter_one G⟩
@@ -2197,13 +1971,6 @@ public def deltaStar (S : Type u) (U : Type u) [Group S] [Group U]
     [Fintype S] [Fintype U] [MulDistribMulAction S U] (hS2 : Nat.card S = 2)
     (β : IrrBG19 (↥(fixedSubgroup S U))) : ClassFunction (SemiProduct S U) :=
   inducedClassFunction (H0sub S U) (delta S U hS2 β.1)
-
-/-- The scalar product is linear in the first argument. -/
-public theorem scalarProduct_sub_left {G : Type u} [Group G] [Fintype G]
-    (φ₁ φ₂ ψ : ClassFunction G) :
-    scalarProduct G (φ₁ - φ₂) ψ = scalarProduct G φ₁ ψ - scalarProduct G φ₂ ψ := by
-  rw [sub_eq_add_neg, scalarProduct_add_left, scalarProduct_neg_left]
-  ring
 
 public theorem induced_Tset_eq_self (hS2 : Nat.card S = 2)
     (hU2' : Nat.Coprime 2 (Nat.card U)) {δ : ClassFunction (↥(H0sub S U))}
@@ -2734,7 +2501,7 @@ public theorem restrict_isCharacter {χ : ClassFunction (SemiProduct S U)}
   have hres : IsCharacter (fun x : ↥(USub S U) => χ (x : SemiProduct S U)) :=
     isCharacter_restrict (USub S U) (isCharacter_of_isIrreducibleCharacter hχ)
   change IsCharacter (fun u : U => χ ((usubEquiv S U u : ↥(USub S U)) : SemiProduct S U))
-  exact isCharacter_congrBG19 (usubEquiv S U) hres
+  exact isCharacter_congr (usubEquiv S U) hres
 
 /-- The scalar product of `α` with a constituent of `α^G` of scalar product
 one is one. -/
@@ -3095,7 +2862,7 @@ public theorem alphaPair₂_eq_mul_lambda (hS2 : Nat.card S = 2) (α : IrrBG19 U
       have htwo : (2 : ℂ) * χ₁ g = 0 := by simpa [two_mul] using hsum'
       exact (mul_eq_zero.mp htwo).resolve_left (by norm_num : (2 : ℂ) ≠ 0)
     have hspG : scalarProduct (SemiProduct S U) χ₁ χ₁ = 1 :=
-      irreducible_scalarProduct_self hχ₁
+      scalarProduct_irreducible_self hχ₁
     have hhalf : scalarProduct (SemiProduct S U) χ₁ χ₁ = (2 : ℂ)⁻¹ *
         scalarProduct (↥(USub S U))
           (fun x => χ₁ (x : SemiProduct S U))
@@ -4408,8 +4175,8 @@ on conjugacy classes. -/
 public noncomputable def irrConjEquiv (G : Type u) [Group G] [Fintype G] :
     IrrBG19 G ≃ {χ : ConjClassFunction G // IsIrreducibleConjCharacter χ} where
   toFun α := ⟨toConjClassFunction α.1 (irreducibleCharacter_isClassFunction α.2),
-    isIrreducibleConjCharacter_of_isIrreducibleCharacterBG19 α.2⟩
-  invFun χ := ⟨ofConjClassFunction χ.1, isIrreducibleCharacter_ofConjClassFunctionBG19 χ.2⟩
+    isIrreducibleConjCharacter_of_isIrreducibleCharacter α.2⟩
+  invFun χ := ⟨ofConjClassFunction χ.1, isIrreducibleCharacter_ofConjClassFunction χ.2⟩
   left_inv α := by
     apply Subtype.ext
     funext g
@@ -5497,18 +5264,6 @@ public noncomputable def fixedSubgroupEquivTop (hS1 : Nat.card S = 1) :
     rfl
   map_mul' u v := by
     rfl
-
-omit [Fintype S] in
-/-- The cyclic subgroup generated by a central element is normal. -/
-public theorem zpowers_central_normal (z : S) (hz : z ∈ Subgroup.center S) :
-    (Subgroup.zpowers z).Normal where
-  conj_mem := by
-    intro x hx g
-    rcases Subgroup.mem_zpowers_iff.mp hx with ⟨k, rfl⟩
-    have hcomm : Commute g z := (commute_iff_eq g z).mpr (Subgroup.mem_center_iff.mp hz g)
-    have hzpow : g * z ^ k = z ^ k * g := (hcomm.zpow_right k).eq
-    exact Subgroup.mem_zpowers_iff.mpr ⟨k, by
-      rw [hzpow, mul_inv_cancel_right]⟩
 
 /-- A nontrivial finite `2`-group has a central involution. -/
 public theorem exists_central_involution (hS2 : IsPGroup 2 S) [Nontrivial S] :

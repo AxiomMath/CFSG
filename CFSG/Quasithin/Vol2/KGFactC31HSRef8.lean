@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactC31HSRef
 public import CFSG.Quasithin.Vol2.KGFactC31E8
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Monoid
+import Certificates.Kernel.KGC31HS.Facts7220
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -25,7 +29,7 @@ theorem conj_n8 {j : ℕ}
     (hj : j < 2) (i : Fin 3) :
     elt (n8GenW.getD j []) * vU8 i * (elt (n8GenW.getD j []))⁻¹ =
       eElt vU8 fun r => matOf 3 n8Masks j r i :=
-  conj_gen forall₂_u8 c_masks8 (by rw [n8GenW_length]; exact hj)
+  conj_gen forall₂_u8 CertificateChecks.KernelKGC31HS.masks8 (by rw [n8GenW_length]; exact hj)
     (by rw [n8Masks_length]; exact hj) i
 
 theorem N8_le_eNorm :
@@ -41,10 +45,10 @@ theorem N8_perfect :
     ⁅N8, N8⁆ = N8 := by
   refine le_antisymm (Subgroup.commutator_le_self _) (genOf_le fun j hj => ?_)
   have hj2 : j < 2 := by rw [n8GenW_length] at hj; exact hj
-  have h1 := List.all_eq_true.mp c_n8Perf j (List.mem_range.mpr hj2)
+  have h1 := List.all_eq_true.mp CertificateChecks.KernelKGC31HS.perf j (List.mem_range.mpr hj2)
   obtain ⟨u, hu, hue⟩ := evalCodes_mem n8GenW ((n8PerfW.getD j []).getD 0 [])
   obtain ⟨v, hv, hve⟩ := evalCodes_mem n8GenW ((n8PerfW.getD j []).getD 1 [])
-  have heq := (tblEq_iff_eq (rep_elt _) (rep_toTable hn100 _)).mp h1
+  have heq := (KS.Tbl.tblEq_iff_eq (rep_elt _) (rep_toTable hn100 _)).mp h1
   have hg : elt (n8GenW.getD j []) = u * v * u⁻¹ * v⁻¹ := by
     apply Subtype.ext
     rw [heq, commOf]
@@ -73,15 +77,15 @@ theorem rep_qg (i : Fin 3) :
 
 theorem qg_comm (i j : Fin 3) :
     qg i * qg j = qg j * qg i := by
-  have h1 := List.all_eq_true.mp (List.all_eq_true.mp c_qComm i (List.mem_range.mpr i.2)) j
+  have h1 := List.all_eq_true.mp (List.all_eq_true.mp CertificateChecks.KernelKGC31HS.qComm i (List.mem_range.mpr i.2)) j
     (List.mem_range.mpr j.2)
   rw [commT] at h1
-  exact Subtype.ext ((tblEq_iff_eq (Rep.compT (rep_qg i) (rep_qg j))
+  exact Subtype.ext ((KS.Tbl.tblEq_iff_eq (Rep.compT (rep_qg i) (rep_qg j))
     (Rep.compT (rep_qg j) (rep_qg i))).mp h1)
 
 theorem qg_mem_centralizer
     (i : Fin 3) : qg i ∈ Subgroup.centralizer (eSub basis_u8 : Set G₀) := by
-  have h1 := List.all_eq_true.mp c_qCommU8 i (List.mem_range.mpr i.2)
+  have h1 := List.all_eq_true.mp CertificateChecks.KernelKGC31HS.qComm8 i (List.mem_range.mpr i.2)
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
   obtain ⟨c, rfl⟩ := (mem_eSub_iff basis_u8 y).mp hy
@@ -91,15 +95,15 @@ theorem qg_mem_centralizer
       (Q := fun g => ((qg i : G₀) : Equiv.Perm (Fin 100)) * g = g * (qg i : G₀))
       fun b g hb => by
         rw [commT]
-        exact tblEq_iff_eq (Rep.compT (rep_qg i) hb) (Rep.compT hb (rep_qg i))).mp h1 k
+        exact KS.Tbl.tblEq_iff_eq (Rep.compT (rep_qg i) hb) (Rep.compT hb (rep_qg i))).mp h1 k
     exact Subtype.ext h2.symm
   exact (commute_eElt (fun k => (hall k).symm) c).eq.symm
 
 theorem qg_sq_mem (i : Fin 3) :
     qg i * qg i ∈ eSub basis_u8 := by
-  have h1 := List.all_eq_true.mp c_qSq i (List.mem_range.mpr i.2)
+  have h1 := List.all_eq_true.mp CertificateChecks.KernelKGC31HS.qSqOK i (List.mem_range.mpr i.2)
   have hm := rep_maskProd hn100 _ u8T forall₂_u8 (qSq.getD i 0)
-  have heq := (tblEq_iff_eq (Rep.compT (rep_qg i) (rep_qg i)) hm).mp h1
+  have heq := (KS.Tbl.tblEq_iff_eq (Rep.compT (rep_qg i) (rep_qg i)) hm).mp h1
   have : qg i * qg i = eElt vU8 (maskVec 3 (qSq.getD i 0)) := by
     apply Subtype.ext
     rw [Subgroup.coe_mul, heq]
@@ -113,15 +117,6 @@ theorem qg_pow_four (i : Fin 3) :
   rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq]
   exact h
 
-theorem tri_comm {G : Type*} [Group G] {A A' B B' C C' : G} (h1 : A' * B = B * A')
-    (h2 : A' * C = C * A') (h3 : B' * C = C * B') :
-    A * A' * (B * B') * (C * C') = A * B * C * (A' * B' * C') := by
-  calc A * A' * (B * B') * (C * C') = A * (A' * B) * (B' * C) * C' := by simp only [mul_assoc]
-    _ = A * (B * A') * (C * B') * C' := by rw [h1, h3]
-    _ = A * B * (A' * C) * B' * C' := by simp only [mul_assoc]
-    _ = A * B * (C * A') * B' * C' := by rw [h2]
-    _ = A * B * C * (A' * B' * C') := by simp only [mul_assoc]
-
 @[expose] noncomputable def q8Fun
     (c : Multiplicative (Fin 3 → ZMod 4)) : G₀ :=
   qg 0 ^ (Multiplicative.toAdd c 0).val * qg 1 ^ (Multiplicative.toAdd c 1).val *
@@ -129,7 +124,7 @@ theorem tri_comm {G : Type*} [Group G] {A A' B B' C C' : G} (h1 : A' * B = B * A
 
 theorem pow_val_add (i : Fin 3)
     (a b : ZMod 4) : qg i ^ (a + b).val = qg i ^ a.val * qg i ^ b.val := by
-  rw [← pow_add, ZMod.val_add, pow_mod_of_pow_eq_one (qg_pow_four i)]
+  rw [← pow_add, ZMod.val_add, pow_mod_eq (qg_pow_four i)]
 
 @[expose] noncomputable def q8Hom :
     Multiplicative (Fin 3 → ZMod 4) →* G₀ where
@@ -248,7 +243,7 @@ theorem n8Hom_surjective :
   have h1 := card_range_eq Q8_le_N8 n8Hom ker_n8Hom
   rw [card_Q8, card_N8] at h1
   have h2 : Nat.card n8Hom.range = Nat.card ↥(StatedSL 3 (ZMod 2)) := by
-    rw [E8.card_statedSL3]; omega
+    rw [StatedAPI.card_statedSL_three_zmod_two]; omega
   rw [← MonoidHom.range_eq_top]
   exact Subgroup.eq_top_of_card_eq _ h2
 

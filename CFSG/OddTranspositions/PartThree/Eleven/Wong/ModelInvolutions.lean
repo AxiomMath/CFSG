@@ -26,6 +26,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 public import CFSG.LocalAnalysis.SectionRank.CentralLift
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.Defs
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -112,9 +113,9 @@ theorem full_centralizers_of_u1_u2 [Finite G]
       _ = Nat.card (centralizer ({ψ ⟨u, hu⟩} : Set (StatedProj (StatedSp 2 (ZMod 5))))) := by
           rw [hψu]
       _ = Nat.card (centralizer ({(⟨u, hu⟩ : G₀)} : Set G₀)) :=
-          (GH74.GLS.IVK.GHInv.card_centralizer_eq_of_mulEquiv ψ _).symm
+          (card_centralizer_congr ψ _).symm
       _ = Nat.card (G₀ ⊓ centralizer ({u} : Set G) : Subgroup G) :=
-          GH74.GLS.IVK.GHInv.card_centralizer_subtype G₀ ⟨u, hu⟩
+          card_centralizer_subgroup G₀ ⟨u, hu⟩
   have hCu' : centralizer ({u} : Set G) ≤ G₀ := by
     have heq := Subgroup.eq_of_le_of_card_ge
       (inf_le_right : G₀ ⊓ centralizer ({u} : Set G) ≤ _) (hCu.trans h480)

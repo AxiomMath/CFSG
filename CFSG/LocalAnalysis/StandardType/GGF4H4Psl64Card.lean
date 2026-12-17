@@ -11,9 +11,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 open CFSG.Open
 
-theorem ggF4H4Psl64_four_dvd {f : ℕ} (h : 5 ∣ 2 ^ f - 1) : 4 ∣ f :=
-  CFSG.Assembly.e6Four_five_dvd_two_pow_sub_one.1 h
-
 theorem ggF4H4Psl64_gcd_three {f : ℕ} (hf : 4 ∣ f) : Nat.gcd 3 (2 ^ f - 1) = 3 := by
   apply Nat.gcd_eq_left
   have h : 2 ^ 4 - 1 ∣ 2 ^ f - 1 := Nat.pow_sub_one_dvd_pow_sub_one 2 hf

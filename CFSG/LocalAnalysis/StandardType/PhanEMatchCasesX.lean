@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEMatchCases
+import CFSG.Mathlib.Data.Set.Operations
 
 public section
 
@@ -26,19 +27,6 @@ variable {M : ChevModel2 D n H Fld}
   (hw₀ : IsLongest (coxeterMatrix D.isFiniteType).toCoxeterSystem Set.univ w₀)
   (hsq : ∀ i, n i * n i = 1) (hpanel : StdPanel hct F (nrep hct w₀))
 
-private theorem plh_range_fin2 {α : Type} (σ : Fin 2 → α) :
-    Set.range σ = {σ 0, σ 1} := by
-  ext x
-  simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨i, rfl⟩
-    fin_cases i
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-  · rintro (h | h)
-    · exact ⟨0, h.symm⟩
-    · exact ⟨1, h.symm⟩
-
 private theorem plh_insert_comm {α : Type} (a b : α) :
     insert a ({b} : Set α) = ({b, a} : Set α) := by
   ext x
@@ -53,7 +41,7 @@ private theorem plh_charts_single (charts : HasCharts M) (x : Fin D.rank) :
     exact Subsingleton.elim a b
   · intro k l
     rw [ite_eq_left (Subsingleton.elim k l)]
-    exact D.isFiniteType.apply_self x
+    exact D.isFiniteType.isGeneralizedCartan.diag x
 
 include hext hw₀ hsq hpanel in
 theorem residueModel_exchA1A1 (hK : Nat.card Fld = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ f)
@@ -81,7 +69,7 @@ theorem residueModel_exchA1A1 (hK : Nat.card Fld = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ 
     rw [← hrange, hL₂0, Set.range_const]
     rw [show insert (σ 1) ({σ 0} : Set (Fin D.rank)) = Set.range σ by
       rw [plh_insert_comm (σ 1) (σ 0)]
-      exact (plh_range_fin2 σ).symm]
+      exact (set_range_fin_two σ).symm]
   have hz : L₂.e 0 ∉ Set.range (fun _ : Fin 1 => σ 0) := by
     rw [hL₂0, Set.range_const]
     intro h
@@ -147,7 +135,7 @@ theorem residueModel_exchA2A1 (hK : Nat.card Fld = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ 
         have hk : k = 0 ∨ k = 1 := by fin_cases k <;> simp
         have hl : l = 0 ∨ l = 1 := by fin_cases l <;> simp
         rcases hk with rfl | rfl <;> rcases hl with rfl | rfl
-        · rw [ite_eq_left rfl]; exact D.isFiniteType.apply_self _
+        · rw [ite_eq_left rfl]; exact D.isFiniteType.isGeneralizedCartan.diag _
         · rw [show Fin.castAdd 1 (0 : Fin 2) = (0 : Fin 3) from Fin.ext rfl,
               show Fin.castAdd 1 (1 : Fin 2) = (1 : Fin 3) from Fin.ext rfl,
               ite_eq_right (by decide), ite_eq_left (by decide)]
@@ -156,11 +144,11 @@ theorem residueModel_exchA2A1 (hK : Nat.card Fld = (2 ^ f) ^ 2) (hq : 4 ≤ 2 ^ 
               show Fin.castAdd 1 (0 : Fin 2) = (0 : Fin 3) from Fin.ext rfl,
               ite_eq_right (by decide), ite_eq_left (by decide)]
           exact hcart10
-        · rw [ite_eq_left rfl]; exact D.isFiniteType.apply_self _)
+        · rw [ite_eq_left rfl]; exact D.isFiniteType.isGeneralizedCartan.diag _)
   obtain ⟨L₂, hL₂⟩ := plh_charts_single charts (σ 2)
   have hL₂0 : L₂.e 0 = σ 2 := congrFun hL₂ 0
   have hL₁range : Set.range L₁.e = ({σ 0, σ 1} : Set (Fin D.rank)) := by
-    rw [hL₁, plh_range_fin2 (fun k : Fin 2 => σ (Fin.castAdd 1 k))]
+    rw [hL₁, set_range_fin_two (fun k : Fin 2 => σ (Fin.castAdd 1 k))]
     rfl
   have hJ : insert (L₂.e 0) (Set.range L₁.e) = J := by
     rw [← hrange, hL₂0, hL₁range]

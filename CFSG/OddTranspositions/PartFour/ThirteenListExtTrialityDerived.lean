@@ -2,6 +2,7 @@ module
 
 public import CFSG.OddTranspositions.PartFour.ThirteenListExtTrialityOuter
 public import CFSG.OddTranspositions.PartFour.Thirteen
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

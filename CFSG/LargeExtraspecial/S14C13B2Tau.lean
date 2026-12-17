@@ -27,7 +27,7 @@ theorem exists_conj_mem_Lbar_not_mem_Nbar [IsSimpleGroup G] (h83 : S8_3Stmt) {t 
   rcases h83 G S g t hSt (Or.inr (Or.inr hocc.1)) with ⟨x, hxM, hxL, hxN⟩ | ⟨-, -, h⟩ |
     ⟨-, -, h⟩
   · obtain ⟨n, hnM, hnN, hn⟩ := S5.exists_mem_normalizer_conj hSt.hyp4 hSt.cons hxM
-      (fun l hl => Lbar_comm S haQ hSt.mem hl) (fun l hl => Lbar_comm S haQ hxL hl)
+      (fun l hl => Setting.Lbar_comm S haQ hSt.mem hl) (fun l hl => Setting.Lbar_comm S haQ hxL hl)
     obtain ⟨k, rfl⟩ := hnM
     exact ⟨k, hnN, hn ▸ hxL, hn ▸ hxN⟩
   · omega

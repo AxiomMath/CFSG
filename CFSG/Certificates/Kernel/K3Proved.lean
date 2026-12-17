@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.K3EnumProved
 import CFSG.Certificates.Kernel.Misc.ArrEnumUnpack
 import CFSG.Certificates.Kernel.Child3Reps
 public import CFSG.Certificates.Kernel.Spor.HBfsTree
+import CFSG.Init.Data.Array.Basic
+import CFSG.Certificates.Kernel.Spor.VOrbSound
+import CFSG.Shared.Mathlib.Data.Nat.Basic_2
 
 public section
 
@@ -17,11 +20,6 @@ namespace KP
 
 variable {K : K3C}
 
-theorem ap_compT {n : Nat} (P Q : Table) {i : Nat} (hi : i < n) :
-    ap (compT n P Q) i = ap P (ap Q i) := by
-  unfold compT ap
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
 theorem ap_idT {n : Nat} (hn : n < 2 ^ 32) {i : Nat} (hi : i < n) : ap (idT n) i = i := by
   unfold idT ap
   rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn, UInt32.toNat_ofNat',
@@ -32,14 +30,14 @@ theorem invoOK_eq {n : Nat} (hn : n < 2 ^ 32) (P : Table) :
   unfold CFSG.Sporadic.Th.Native.invoOK tblEq
   rw [Bool.eq_iff_iff, CFSG.KS.TW.allIn_iff, CFSG.KS.TW.allIn_iff]
   refine forall_congr' fun i => imp_congr_right fun hi => ?_
-  rw [ap_compT _ _ hi, ap_idT hn hi]
+  rw [Fi23Tr.ap_compT_lt _ _ hi, ap_idT hn hi]
 
 theorem order3OK_eq {n : Nat} (hn : n < 2 ^ 32) (P : Table) :
     order3OK n P = tblEq n (compT n P (compT n P P)) (idT n) := by
   unfold order3OK tblEq
   rw [Bool.eq_iff_iff, CFSG.KS.TW.allIn_iff, CFSG.KS.TW.allIn_iff]
   refine forall_congr' fun i => imp_congr_right fun hi => ?_
-  rw [ap_compT _ _ hi, ap_compT _ _ hi, ap_idT hn hi]
+  rw [Fi23Tr.ap_compT_lt _ _ hi, Fi23Tr.ap_compT_lt _ _ hi, ap_idT hn hi]
 
 theorem tblEq_tb {P Q : Nat} (hP : Cn K P) (hQ : Cn K Q) :
     tblEq K.n (tb K P) (tb K Q) = Nat.beq P Q := tblEq_unpack hP hQ
@@ -109,7 +107,7 @@ theorem conjTree_any (n : Nat) (gens gensI : Array Table) (x : Table) (cap : Nat
   rw [e]
   unfold conjTreeOK
   simp only [Bool.and_eq_true, decide_eq_true_eq]
-  refine ⟨⟨a1, by rw [a2]; exact tblEqH_self n _⟩, allInH_of fun i h1 h2 => ?_⟩
+  refine ⟨⟨a1, by rw [a2]; exact tblEqH_self n _⟩, SporSch.LySyl.allIn_of fun i h1 h2 => ?_⟩
   obtain ⟨b1, b2, b3⟩ := a5 i (by omega) h2
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   refine ⟨⟨b1, b2⟩, ?_⟩
@@ -186,7 +184,7 @@ theorem k3_sound_proved {D : Data} {K : K3C}
     Nat.le_succ_of_le (class_le hF he hc hc')
   have hRE : ∀ c (hc' : c < K.RE.length), lget K.RE c = K.RE[c] :=
     fun c hc' => by
-      rw [CFSG.KC.Child3.lget_eq, List.getD_eq_getElem]
+      rw [E3.lget_eq3, List.getD_eq_getElem]
   refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · rw [List.all_eq_true]
     intro x hx

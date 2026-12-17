@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.DWInsData
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeClasses
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public noncomputable section
 
@@ -208,10 +209,6 @@ theorem termPerm_cube (h : dw27Check = true) :
     rw [termPerm_cons, (Commute.mul_pow (aPerm_comm_termPerm h i t) 3), aPerm_cube' h,
       termPerm_cube h t, one_mul]
 
-theorem pow_mod_three {G : Type*} [Monoid G] {x : G} (hx : x ^ 3 = 1) (n : ℕ) :
-    x ^ n = x ^ (n % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hx, one_pow, mul_one]
-
 theorem tau_rho_pow (h : dw27Check = true) :
     ∀ k : ℕ, gen 9 * gen 8 ^ k = gen 8 ^ (2 * k) * gen 9
   | 0 => by simp
@@ -228,10 +225,10 @@ theorem inCoset_mul_rho (h : dw27Check = true)
   interval_cases j
   · refine ⟨ω, hω, (k + 1) % 3, Nat.mod_lt _ (by norm_num), 0, by norm_num, ?_⟩
     simp only [pow_zero, mul_one]
-    rw [← pow_mod_three (rho_cube h) (k + 1), mul_assoc, ← pow_succ]
+    rw [← pow_eq_pow_mod_three (rho_cube h) (k + 1), mul_assoc, ← pow_succ]
   · refine ⟨ω, hω, (k + 2) % 3, Nat.mod_lt _ (by norm_num), 1, by norm_num, ?_⟩
     simp only [pow_one]
-    rw [← pow_mod_three (rho_cube h) (k + 2), mul_assoc (ω * gen 8 ^ k), tau_rho h,
+    rw [← pow_eq_pow_mod_three (rho_cube h) (k + 2), mul_assoc (ω * gen 8 ^ k), tau_rho h,
       ← mul_assoc, mul_assoc ω, ← pow_add]
 
 theorem inCoset_mul_tau (h : dw27Check = true)
@@ -300,27 +297,12 @@ theorem sq_mem_coset (h : dw27Check = true)
     group
   interval_cases j
   · refine ⟨_, omegaT.mul_mem hω hc, (2 * k) % 3, Nat.mod_lt _ (by norm_num), ?_⟩
-    rw [e, pow_zero, mul_one, ← pow_mul, mul_comm k 2, pow_mod_three (rho_cube h) (2 * k)]
+    rw [e, pow_zero, mul_one, ← pow_mul, mul_comm k 2, pow_eq_pow_mod_three (rho_cube h) (2 * k)]
   · refine ⟨_, omegaT.mul_mem hω hc, 0, by norm_num, ?_⟩
     have e2 : (gen 8 ^ k * gen 9 ^ 1) ^ 2 = 1 := by
       rw [pow_one, pow_two, mul_assoc, ← mul_assoc (gen 9), tau_rho_pow h k, mul_assoc,
         tau_sq h, mul_one, ← pow_add, show k + 2 * k = 3 * k by ring, pow_mul, rho_cube h, one_pow]
     rw [e, e2, mul_one, pow_zero, mul_one]
-
-theorem exists_conj_mem_sylowT_two {x : Equiv.Perm (Fin 360)}
-    (hx : x ∈ autT) (hx2 : orderOf x = 2) : ∃ a ∈ autT, a * x * a⁻¹ ∈ sylowT := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set x' : autT := ⟨x, hx⟩
-  have hX : IsPGroup 2 (Subgroup.zpowers x') := IsPGroup.of_card (n := 1) (by
-    rw [Nat.card_zpowers, Subgroup.orderOf_mk, hx2, pow_one])
-  obtain ⟨Q, hQ⟩ := hX.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq autT sylowA Q
-  have h1 : x' ∈ (Q : Subgroup autT) := hQ (Subgroup.mem_zpowers x')
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem,
-    MulAut.smul_def, MulAut.inv_def, MulAut.conj_symm_apply, coe_sylowA,
-    Subgroup.mem_subgroupOf] at h1
-  refine ⟨(g⁻¹ : autT), (g⁻¹ : autT).2, ?_⟩
-  simpa using h1
 
 theorem exists_conj_mainPerm {x : Equiv.Perm (Fin 360)}
     (hx : x ∈ omegaT) (hx2 : orderOf x = 2) :

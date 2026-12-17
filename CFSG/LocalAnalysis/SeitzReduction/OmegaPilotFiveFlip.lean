@@ -59,7 +59,7 @@ theorem pairSwap_mul_swapLin [CharP K 2] (h : IsHypCoord Q a b) (h' : IsHypCoord
   apply LinearEquiv.toLinearMap_injective
   apply (Pi.basisFun K (Fin d)).ext
   intro j
-  simp only [Pi.basisFun_apply, LinearEquiv.coe_coe, mul_apply_eq_comp]
+  simp only [Pi.basisFun_apply, LinearEquiv.coe_toLinearMap, mul_apply_eq_comp]
   by_cases hja : j = a
   · subst hja
     rw [swapLin_single, Equiv.swap_apply_left, hgb, hga, swapLin_single, Equiv.swap_apply_left]

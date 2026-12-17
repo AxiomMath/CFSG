@@ -5,6 +5,9 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.RankThree.PartOne.KF.D8Module
 public import CFSG.RankThree.PartOne.KF.SymTorus
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -74,13 +77,6 @@ theorem act10_inv (σ : Equiv.Perm (Fin 4)) (d : torusVec p 4 K) :
   rw [act10_apply, invHom_apply_ofAdd]
   rfl
 
-theorem cases_zmod_two (e : Multiplicative (ZMod 2)) : e = 1 ∨ e = Multiplicative.ofAdd 1 := by
-  revert e
-  decide
-
-theorem ofAdd_one_mul_self : (Multiplicative.ofAdd (1 : ZMod 2)) * Multiplicative.ofAdd 1 = 1 := by
-  decide
-
 theorem act10_injective (hp : p.Prime) (hp2 : p ≠ 2) (hζ : ∃ ζ : Kˣ, IsPrimitiveRoot ζ p) :
     Function.Injective (act10 (p := p) (K := K)) := by
   obtain ⟨ζ, hζ'⟩ := hζ
@@ -96,7 +92,7 @@ theorem act10_injective (hp : p.Prime) (hp2 : p ≠ 2) (hζ : ∃ ζ : Kˣ, IsPr
     exact hp.ne_one this
   rw [injective_iff_map_eq_one]
   rintro ⟨e, σ⟩ h
-  rcases cases_zmod_two e with rfl | rfl
+  rcases zmodTwo_cases e with rfl | rfl
   · have h1 : symAut p K σ = 1 := by
       have := h
       rw [act10_apply, invHom_apply_one, one_mul] at this

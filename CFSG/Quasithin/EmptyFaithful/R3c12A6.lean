@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.R3c12Cfg
+import CFSG.Mathlib.GroupTheory.Perm.Sign.PermSixPowSix
 
 public section
 
@@ -8,14 +9,9 @@ namespace CFSG.Quasithin.R3c12
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
-set_option maxRecDepth 100000 in
-theorem a6_no_six : ∀ g : Equiv.Perm (Fin 6), Equiv.Perm.sign g = 1 → g ^ 6 = 1 →
-    g ^ 2 = 1 ∨ g ^ 3 = 1 := by
-  decide +kernel
-
 theorem alt6_no_order_six (g : alternatingGroup (Fin 6)) (h6 : g ^ 6 = 1) :
     g ^ 2 = 1 ∨ g ^ 3 = 1 := by
-  have h := a6_no_six (g : Equiv.Perm (Fin 6)) (Equiv.Perm.mem_alternatingGroup.mp g.2)
+  have h := perm_six_pow_six (g : Equiv.Perm (Fin 6)) (Equiv.Perm.mem_alternatingGroup.mp g.2)
     (by simpa using congrArg Subtype.val h6)
   rcases h with h | h
   · exact Or.inl (Subtype.ext (by simpa using h))

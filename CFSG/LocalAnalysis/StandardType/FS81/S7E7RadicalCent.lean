@@ -28,7 +28,7 @@ private theorem conj_mem_zpowers_eq_self {G : Type*} [Group G] {a h z : G}
 section E7Model
 
 
-private theorem s7_mem_Q7 : s₇ ∈ Q₇ := by
+public theorem s7_mem_Q7 : s₇ ∈ Q₇ := by
   have hθ : highRoot .E7 ∈ parabolicRadicalRoots .E7 (EPilot.perpNodes .E7) :=
     (EPilot.mem_parabolicRadicalRoots_perpNodes_iff_iform (Or.inr (Or.inl rfl))).2
       ⟨isRoot_highRoot _, iform_self_pos_of_isRoot (isRoot_highRoot _)⟩
@@ -82,7 +82,7 @@ private theorem Q7_inf_centralizer_eq_zpowers :
       Subgroup.mem_centralizer_singleton_iff.1 (hQt hq)⟩
   rcases e7ModelIrr_holds (Q₇ ⊓ Subgroup.centralizer (Q₇ : Set E7G))
       (Subgroup.zpowers_le.2 htZ) inf_le_left
-      (fun d hd => mem_normalizer_inf_centralizer (hLQ hd)) with h | h
+      (fun d hd => mem_normalizer_center (hLQ hd)) with h | h
   · exact h
   · exact absurd (h.symm.le.trans inf_le_right) not_Q7_le_centralizer_Q7
 

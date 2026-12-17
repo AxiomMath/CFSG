@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpCommon
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -20,27 +21,23 @@ variable {F : Type} [Field F]
 @[expose] def bMat : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F :=
   fromBlocks !![1, 0; 0, 0] !![1, 1; 0, 1] !![1, 0; 0, 1] !![0, 1; 1, 0]
 
-theorem one_add_one_eq_zero [CharP F 2] : (1 : F) + 1 = 0 := by
-  rw [one_add_one_eq_two]
-  exact CharTwo.two_eq_zero
-
 theorem aMat_cube [CharP F 2] :
     aMat * aMat * aMat = (1 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) := by
-  have h2 := one_add_one_eq_zero (F := F)
+  have h2 := one_add_one_eq_zero (K := F)
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [aMat, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, h2]
 
 theorem bMat_pow_five [CharP F 2] :
     bMat * bMat * bMat * bMat * bMat = (1 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) := by
-  have h2 := one_add_one_eq_zero (F := F)
+  have h2 := one_add_one_eq_zero (K := F)
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
     simp [bMat, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_two, h2]
 
 theorem aMat_symp [CharP F 2] :
     (aMat : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)ᵀ * formJ 2 F * aMat = formJ 2 F := by
-  have h2 := one_add_one_eq_zero (F := F)
+  have h2 := one_add_one_eq_zero (K := F)
   have h1 : (-1 : F) = 1 := CharTwo.neg_eq 1
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>
@@ -48,7 +45,7 @@ theorem aMat_symp [CharP F 2] :
 
 theorem bMat_symp [CharP F 2] :
     (bMat : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)ᵀ * formJ 2 F * bMat = formJ 2 F := by
-  have h2 := one_add_one_eq_zero (F := F)
+  have h2 := one_add_one_eq_zero (K := F)
   have h1 : (-1 : F) = 1 := CharTwo.neg_eq 1
   ext i j
   rcases i with i | i <;> rcases j with j | j <;> fin_cases i <;> fin_cases j <;>

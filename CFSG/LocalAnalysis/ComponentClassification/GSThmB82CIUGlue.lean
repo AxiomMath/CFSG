@@ -4,14 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIUDiag
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIUCfg
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIA0L
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUGlue
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AZ
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerOut
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InputsCover
@@ -19,10 +12,19 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIA0Defs
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIProdDefs
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB82CIRed
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Sporadic.Suz.Setup
 public import CFSG.Sporadic.Suz.W64Spec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -32,11 +34,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr
 open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
 open scoped MatrixGroups
-
-theorem IsL4U4Mod4.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') {p f : ℕ}
-    (h : IsL4U4Mod4 Y p f) : IsL4U4Mod4 Y' p f :=
-  h.imp (fun h1 => ⟨OddQuot.lieModel_of_equiv e h1.1, h1.2⟩)
-    (fun h1 => ⟨OddQuot.lieModel_of_equiv e h1.1, h1.2⟩)
 
 namespace QPUJ
 
@@ -99,8 +96,8 @@ theorem config6_of_component (hO : pPrimeCore 2 G = ⊥) {M : Subgroup G} (hM : 
     fun hAM => UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
       (subgroupOfEquivOfLe hAM).symm
   refine ⟨E, L.subgroupOf M, ⟨t, hLM htL⟩, J.subgroupOf M, J₀.subgroupOf M, hE2, ?_, ?_, ?_,
-    IsL4U4Mod4.of_mulEquiv (hquot hLM) hLLie, mem_subgroupOf.mpr htL, Subtype.ext ht2, ?_, ?_, ?_,
-    OddQuot.lieModel_of_equiv (hquot hJM) hJLie,
+    QPUJ6Cl.isL4U4Mod4_of_mulEquiv (hquot hLM) hLLie, mem_subgroupOf.mpr htL, Subtype.ext ht2, ?_, ?_, ?_,
+    Blueprint.LieModel.of_mulEquiv (hquot hJM) hJLie,
     fun x hx => mem_subgroupOf.mpr (hJ₀L (mem_subgroupOf.mp hx)),
     fun x hx => mem_subgroupOf.mpr (hJ₀J (mem_subgroupOf.mp hx)), ?_⟩
   ·
@@ -165,7 +162,7 @@ theorem le_and_equiv_or_config6 {M P K J JB : Subgroup Y} {t g w : Y} (hM : IsPC
   obtain ⟨Mb, hMb, hMs, hMbeq, -⟩ := id hM
   subst hMbeq
   have hsol : Group.IsSolvable (pPrimeCore 2 Y) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ OddQuot.odd_card_pPrimeCore
+    CFSG.FeitThompson.isSolvable_of_odd_natCard _ Burgoyne.C.odd_card_pPrimeCore
   have hKp : Group.IsPerfect ↥K := B5a.isPerfect_of_isPComponent_subgroupOf hKC hK
   have hJp : Group.IsPerfect ↥J := B5a.isPerfect_of_isPComponent_subgroupOf hJC hJ
   have hKM' : K ≤ M :=
@@ -175,14 +172,14 @@ theorem le_and_equiv_or_config6 {M P K J JB : Subgroup Y} {t g w : Y} (hM : IsPC
   have hJBb1 : JB.map π ≠ ⊥ := by
     intro h1
     rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h1
-    exact hJB1 (Pump516.eq_bot_of_perfect_of_le_odd hJBp h1 OddQuot.odd_card_pPrimeCore)
+    exact hJB1 (Pump516.eq_bot_of_perfect_of_le_odd hJBp h1 Burgoyne.C.odd_card_pPrimeCore)
   obtain ⟨hJbC, hJbpc⟩ :=
     Pump516.isPComponent_map_centralizer ⟨1, by rw [pow_one, pow_two, ht2]⟩ hJC hJ
   have hJBO : ¬ JB.map π ≤ (pPrimeCore 2 ↥(J.map π)).map (J.map π).subtype := by
     intro hle
     have hodd : Odd (Nat.card ↥((pPrimeCore 2 ↥(J.map π)).map (J.map π).subtype)) := by
       rw [card_map_of_injective (J.map π).subtype_injective]
-      exact OddQuot.odd_card_pPrimeCore
+      exact Burgoyne.C.odd_card_pPrimeCore
     exact hJBb1 (Pump516.eq_bot_of_perfect_of_le_odd hJBbp hle hodd)
   have hJMb : J.map π ≤ M.map π := Pump516.le_of_isPComponent_of_perfect hJbC hJbpc hMb.2
     (map_mono hJBJ) ((map_mono hJBK).trans hKMb) hJBbp hJBO
@@ -217,7 +214,7 @@ theorem le_and_equiv_or_config6 {M P K J JB : Subgroup Y} {t g w : Y} (hM : IsPC
         _ = π g * π t * (π g)⁻¹ := by rw [← h2]
         _ = π t * π g * (π g)⁻¹ := by rw [h]
         _ = π t := by group
-    exact OddQuot.injOn_of_isPGroup (Seven.isPGroup_closure_pair hw2 ht2 htw.symm)
+    exact OddQuot.injOn_of_isPGroup (isPGroup_closure_pair hw2 ht2 htw.symm)
       (subset_closure (by simp)) (subset_closure (by simp)) h1
   obtain ⟨eJ⟩ := OddQuot.nonempty_quotient_pPrimeCore_equiv π hker J
   have hJ₀ : JB.map π ⊔ (pPrimeCore 2 ↥(J.map π)).map (J.map π).subtype = J.map π := by
@@ -225,8 +222,8 @@ theorem le_and_equiv_or_config6 {M P K J JB : Subgroup Y} {t g w : Y} (hM : IsPC
         (pPrimeCore 2 ↥(J.map π)).map (J.map π).subtype := OddQuot.map_oddCoreIn π hker J
     rw [← h1, ← Subgroup.map_sup, hJB]
   exact config6_of_component hO hMb (hP.map π) hPM hKMb hLC hLpc hKMeq hp hp2 hf hq3
-    (IsL4U4Mod4.of_mulEquiv eK hKLie) (mem_map_of_mem π htK) ht2b htZ hJMb hJbC hJbpc
-    (OddQuot.lieModel_of_equiv eJ hJLie) (map_mono hJBK) (map_mono hJBJ) hJ₀
+    (QPUJ6Cl.isL4U4Mod4_of_mulEquiv eK hKLie) (mem_map_of_mem π htK) ht2b htZ hJMb hJbC hJbpc
+    (Blueprint.LieModel.of_mulEquiv eJ hJLie) (map_mono hJBK) (map_mono hJBJ) hJ₀
 
 end Quotient
 
@@ -254,7 +251,7 @@ theorem exists_sl2_of_catalog (hS : SchreierFor Blueprint.Catalog) (hCF : CFL4U4
   have hLie : IsL4U4Mod4 (↥(Seven.Lay c.s.h c.s.y) ⧸ pPrimeCore 2 ↥(Seven.Lay c.s.h c.s.y))
       c.s.p c.s.f := c.lieModel_Lay hA
   set Y := centralizer ({c.b} : Set X) with hYdef
-  have hKY : SectionRank.IsKGroupCat ↥Y := isKGroupCat_of_ne_top' c.s.kProper c.centralizer_b_ne_top
+  have hKY : SectionRank.IsKGroupCat ↥Y := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux c.s.kProper c.centralizer_b_ne_top
   have hbB0 : c.b ∈ c.s.h.secB0 c.s.y := c.hbB
   have hB0Y : c.s.h.secB0 c.s.y ≤ Y := c.secB0_le_centralizer_b
   have hCB0Y : centralizer (c.s.h.secB0 c.s.y : Set X) ≤ Y :=
@@ -271,7 +268,7 @@ theorem exists_sl2_of_catalog (hS : SchreierFor Blueprint.Catalog) (hCF : CFL4U4
     obtain ⟨eJ⟩ := c.s.sec_J_equiv
     obtain ⟨eJb⟩ := QPUJ.nonempty_fixedLayer_quot_equiv (B5a.isQuasisimple_J c.s.h)
       c.zpowers_b_le_coreActionKernel c.isPGroup_zpowers_b
-    rcases CatFactsL4U4.Cover82.isSec8JType_of_mulEquiv (eJ.trans eJb.symm) c.s.J_type with
+    rcases isSec8JType_of_mulEquiv (eJ.trans eJb.symm) c.s.J_type with
       h1 | ⟨h3, h1, -⟩
     · exact h1
     · exact absurd ⟨h3, h1⟩ hq3
@@ -294,7 +291,7 @@ theorem exists_sl2_of_catalog (hS : SchreierFor Blueprint.Catalog) (hCF : CFL4U4
   set P : Subgroup Y := (c.s.h.secB0 c.s.y).subgroupOf Y with hPdef
   have hP : IsPGroup 2 P := (c.s.h.isPGroup_secB0 c.s.y).comap_subtype
   have hCP : centralizer (P : Set Y) = (centralizer (c.s.h.secB0 c.s.y : Set X)).subgroupOf Y :=
-    B5a.centralizer_subgroupOf hB0Y
+    StandardSubgroupAPI.centralizer_subgroupOf hB0Y
   set K : Subgroup Y := (Seven.Lay c.s.h c.s.y).subgroupOf Y with hKdef
   have hKC : K ≤ centralizer (P : Set Y) := by
     rw [hCP]
@@ -311,7 +308,7 @@ theorem exists_sl2_of_catalog (hS : SchreierFor Blueprint.Catalog) (hCF : CFL4U4
   set J : Subgroup Y := Jb.subgroupOf Y with hJdef
   have hCtY : (centralizer ({c.s.h.a} : Set X) ⊓ Y).subgroupOf Y =
       centralizer ({a' * b'} : Set Y) := by
-    rw [QPUJ.centralizer_mul_of_mem_center hbZ]
+    rw [centralizer_mul_central hbZ]
     ext w
     simp only [mem_subgroupOf, mem_inf, SetLike.coe_mem, and_true,
       mem_centralizer_singleton_iff]
@@ -350,10 +347,10 @@ theorem exists_sl2_of_catalog (hS : SchreierFor Blueprint.Catalog) (hCF : CFL4U4
       map_subgroupOf_eq_of_le hLY, map_subgroupOf_eq_of_le hMC]
     exact hLM
   have hKLie : IsL4U4Mod4 (↥K ⧸ pPrimeCore 2 ↥K) c.s.p c.s.f :=
-    IsL4U4Mod4.of_mulEquiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
+    QPUJ6Cl.isL4U4Mod4_of_mulEquiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
       (subgroupOfEquivOfLe hLY).symm) hLie
   have hJLie : Blueprint.LieModel (↥J ⧸ pPrimeCore 2 ↥J) .PSL 2 c.s.p (2 * c.s.f) :=
-    OddQuot.lieModel_of_equiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
+    Blueprint.LieModel.of_mulEquiv (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
       (subgroupOfEquivOfLe hJbY)).symm hJbLie
   obtain ⟨hKM', hJM', hcase⟩ := QPUJ.le_and_equiv_or_config6 hMpc hP hKC hKpc hKM c.s.hp
     c.s.hp2 c.s.hf hq3 hKLie htK hab2 hgK hgw hz2 htw hwt hJC hJpc hJLie hJBK hJBJ hJBp hJB1 hJB
@@ -363,7 +360,7 @@ theorem exists_sl2_of_catalog (hS : SchreierFor Blueprint.Catalog) (hCF : CFL4U4
   ·
     obtain ⟨eM⟩ := heM
     have hLieM : IsL4U4Mod4 (↥M ⧸ pPrimeCore 2 ↥M) c.s.p c.s.f :=
-      IsL4U4Mod4.of_mulEquiv ((UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
+      QPUJ6Cl.isL4U4Mod4_of_mulEquiv ((UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
         (subgroupOfEquivOfLe hMC).symm).trans (eM.trans
           (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
             (subgroupOfEquivOfLe hLY)))).symm hLie
@@ -399,7 +396,7 @@ theorem exists_sl2_of_catalog (hS : SchreierFor Blueprint.Catalog) (hCF : CFL4U4
   ·
     exfalso
     have hKYb : SectionRank.IsKGroupCat (↥Y ⧸ pPrimeCore 2 ↥Y) :=
-      OddQuot.isKGroupCat_of_surjective hKY _ (QuotientGroup.mk'_surjective _)
+      SectionRank.IsKGroupCat.of_surjective hKY _ (QuotientGroup.mk'_surjective _)
     have := hconf.1.2.1
     exact hQ _ c.s.p c.s.f hconf (SectionRank.catalog_of_isKGroupCat_of_surjective hKYb
       ((M.subgroupOf Y).map (QuotientGroup.mk' (pPrimeCore 2 ↥Y)))

@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Foote82.T66.G8Perm
 import CFSG.Quasithin.Background.C58G64DirectLin
 public import CFSG.CGT.Foote82.T66.CitedBA
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -305,7 +307,7 @@ theorem map_theta_le (hα : ∀ g : ↥G, φ g ∈ altOn S7 → ∀ w ∈ P φ 0
   have hb' := mem_S7f.1 hb
   have e : theta φ w (ev a + ev b) = tr φ σ (theta φ w (ev b)) - theta φ w (ev b) := by
     rw [map_add, ← hσb, ← pa_ev, ← theta_equivariant hα hσ hw (by simp [ev_apply, Ne.symm hb'.1])
-      (by simp [ev_apply, Ne.symm hb'.2]), CFSG.Quasithin.C58.G64D.datum_sub_eq_add]
+      (by simp [ev_apply, Ne.symm hb'.2]), sub_V]
   rw [e]
   exact sub_mem_commSpace (tr_mem_L φ hσ) Submodule.mem_top
 

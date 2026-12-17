@@ -14,6 +14,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item148Res9ONProofSub
 public import CFSG.RankThree.PartTwo.Sec10.Item1015Proof
 public import CFSG.RankThree.PartTwo.Sec4.Item462AltProofCases
 public import CFSG.Permutation.UnitaryThreeRecognition.ModelFinite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -87,7 +88,7 @@ theorem false_of_on_join (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h134 : Item1
         (congrArg Subtype.val (hA.1.1.is_comm.comm ⟨x, hx.1⟩ ⟨d, hdA⟩))
     exact hJKd (Sec13.mem_residual_of_pow_three h415 hJ hdL hd1 ⟨S, hdS, hSd⟩ hx.2 hxd
       (k := 1) (by rw [pow_one]; exact hA.1.2 x hx.1))
-  have hB3 : IsPGroup 3 ↥(A ⊓ L) := (Sec4.isPGroup_of_isElemAbelian hA.1).to_le inf_le_left
+  have hB3 : IsPGroup 3 ↥(A ⊓ L) := (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hA.1).to_le inf_le_left
   by_cases hmem : Kd ∈ 𝒳
   · exact false_of_mem h𝒳 hmem hKd6 hON
   · exact false_of_not_mem h𝒳 hKd hmem hON.1 hBK (inf_le_left.trans hAX) hB3 h9
@@ -173,9 +174,9 @@ theorem res1J2X1_of (h143 : Ronan148Q.Item143QS14) (h45 : Sec4.Item4_5) (h48 : S
   refine ⟨⟨fun φ => ?_⟩, fun ⟨hF, ⟨φ⟩⟩ => ?_⟩
   · have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by simp)
     exact false_of_mulEquiv h143' h45 h48 h134 hR hJ hΩ hY4
-      (by rw [Res9ON.card_alternatingGroup_seven]; norm_num) φ
+      (by rw [card_alt7]; norm_num) φ
       Sec10.Item1015Proof.card_le_nine_of_mulAut_alt7 (fun H' f' => not_surj_j2_alt7 h415 H' f')
-      (by rw [Res9ON.card_alternatingGroup_seven]; norm_num)
+      (by rw [card_alt7]; norm_num)
   · have : IsSimpleGroup (CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 7 1)) :=
       Sec4.Item462AltProof.isSimpleGroup_projSL_three _
     exact false_of_mulEquiv h143' h45 h48 h134 hR hJ hΩ hY4

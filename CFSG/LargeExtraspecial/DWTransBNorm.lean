@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.DWTransB
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -129,7 +130,7 @@ theorem cl_conj_mem_clSub_inf (hn : 4 ≤ S.width) {m : G} (hm : m ∈ S.M) :
   obtain ⟨c, hcK, hca⟩ := exists_mem_notMem_of_finrank_lt (U := K)
     (S := Submodule.span (ZMod 2) {(⟨a, hab⟩ : S.clSub A)}) (by omega)
   have hac : (⟨a, hab⟩ : S.clSub A) ∉ Submodule.span (ZMod 2) {c} := by
-    rw [mem_span_singleton_iff_two]
+    rw [mem_span_singleton_iff]
     rintro (h0 | h0)
     · exact ha0 h0
     · exact hca (h0 ▸ Submodule.mem_span_singleton_self _)

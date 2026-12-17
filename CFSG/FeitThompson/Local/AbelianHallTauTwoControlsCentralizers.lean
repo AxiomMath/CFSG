@@ -6,6 +6,10 @@ import CFSG.FeitThompson.Local.PlaneCentralizingSubgroupUniqueCentralizer
 import CFSG.FeitThompson.Local.KappaPrimeLineFixedEquivalence
 import CFSG.FeitThompson.Local.PLengthOneNormalComplementElementSubgroup
 import CFSG.FeitThompson.Local.FreeActionKernelGrowthProperInvariant
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -24,10 +28,10 @@ theorem factorization_natCard_eq_of_isHallPiIn {π : Set ℕ} {N X : Subgroup G}
     (hp : p.Prime) (h : CFSG.FeitThompson.Prep06.IsHallPiIn π N X) (hpπ : p ∈ π) :
     (Nat.card ↥X).factorization p = (Nat.card ↥N).factorization p := by
   have hne : N.relIndex X ≠ 0 := fun h0 => by
-    simpa [h0] using (natCard_mul_relIndex h.1).trans_ne (Nat.card_pos (α := ↥X)).ne'
+    simpa [h0] using (ComponentClassification.AutL2Facts.card_mul_relIndex h.1).trans_ne (Nat.card_pos (α := ↥X)).ne'
   have hp0 : ¬ p ∣ N.relIndex X := fun hdvd =>
     h.2.2 p (Nat.mem_primeFactors.2 ⟨hp, hdvd, hne⟩) hpπ
-  rw [← natCard_mul_relIndex h.1, Nat.factorization_mul Nat.card_pos.ne' hne, Finsupp.add_apply,
+  rw [← ComponentClassification.AutL2Facts.card_mul_relIndex h.1, Nat.factorization_mul Nat.card_pos.ne' hne, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hp0, add_zero]
 
 theorem natCard_sigmaCore_mul_natCard_of_isSplitting {M E : Subgroup G} (hEM : E ≤ M)
@@ -42,7 +46,7 @@ theorem natCard_sigmaCore_mul_natCard_of_isSplitting {M E : Subgroup G} (hEM : E
     rw [← h', inf_comm, hinf, bot_subgroupOf]
   rw [hbot] at h
   simp only [Subgroup.card_bot, mul_one] at h
-  rw [natCard_subgroupOf_eq_natCard_inf, natCard_subgroupOf_eq_natCard_inf,
+  rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, Monster.B.TwoA.Fischer.natCard_subgroupOf,
     inf_eq_left.2 (sigmaCore_le M), inf_eq_left.2 hEM] at h
   exact h.symm
 
@@ -54,7 +58,7 @@ theorem factorization_natCard_eq_of_notMem_sigmaPrimes {M E : Subgroup G} {p : �
     hpσ (isPiSubgroup_iff.1 (isPiSubgroup_sigmaCore M) p
       (Nat.mem_primeFactors.2 ⟨hp, hdvd, Nat.card_pos.ne'⟩))
   rw [← natCard_sigmaCore_mul_natCard_of_isSplitting hEM hsup hinf,
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd hpS, zero_add]
 
 theorem exists_isElementaryAbelian_natCard_eq_sq_le_of_isSylow {M P : Subgroup G} {p : ℕ}
@@ -70,12 +74,12 @@ theorem exists_isElementaryAbelian_natCard_eq_sq_le_of_isSylow {M P : Subgroup G
   have hA₀card : Nat.card ↥A₀ = p ^ 2 := by rw [hA₀, Subgroup.card_subtype]; exact hcard
   have hA₀ea : IsElementaryAbelian p A₀ := (isElementaryAbelian_iff.2 ⟨hcomm, hexp⟩).map M.subtype
   have hPsub : Nat.card ↥(P.subgroupOf M) = p ^ (Nat.card ↥M).factorization p := by
-    rw [natCard_subgroupOf_eq_natCard_inf, inf_eq_left.2 hPM]; exact hP
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.2 hPM]; exact hP
   have hmap : Subgroup.map M.subtype (Sylow.ofCard (P.subgroupOf M) hPsub : Subgroup ↥M) = P := by
     rw [Sylow.coe_ofCard, map_subgroupOf_eq_of_le hPM]
   obtain ⟨m, -, hle⟩ := exists_mem_map_conj_le_sylow hA₀M
     (IsPGroup.of_card (n := 2) (by
-      rw [natCard_subgroupOf_eq_natCard_inf, inf_eq_left.2 hA₀M, hA₀card]))
+      rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.2 hA₀M, hA₀card]))
     (Sylow.ofCard (P.subgroupOf M) hPsub)
   refine ⟨A₀.map (MulAut.conj m : G →* G), hmap ▸ hle, hA₀ea.map _, ?_⟩
   rw [Subgroup.card_map_of_injective (MulAut.conj m).injective]

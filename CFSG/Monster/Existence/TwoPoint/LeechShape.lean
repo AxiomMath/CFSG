@@ -107,8 +107,8 @@ theorem leechJ_extraspecial_shape
     rw [h, bL_self] at h12
     exact zero_ne_one h12
   exact ⟨leechN r₁ r₂, normal_leechN r₁ r₂,
-    IsExtraspecialPGroup.of_mulEquiv
-      (G := leechPre (leechPerp (phi0 (coordOf r₁)) (phi0 (coordOf r₂)))) (H := leechN r₁ r₂)
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
+      (M := leechPre (leechPerp (phi0 (coordOf r₁)) (phi0 (coordOf r₂)))) (N := leechN r₁ r₂)
       (leechNEquivPerp r₁ r₂).symm (isExtraspecialPGroup_leechPre_perp h₁ h₂ hne h12),
     natCard_leechN h₁ h₂ hne, ⟨leechQuotEquiv h₁ h₂ hne⟩⟩
 
@@ -177,8 +177,8 @@ theorem leechJ_layered_shape
         (map_mul Short.rhoHom q q).trans (congrArg₂ (· * ·) hq.2 hq.2)⟩
   exact ⟨leechN r₁ r₂, normal_leechN r₁ r₂, leechN₀ r₁ r₂, normal_leechN₀ r₁ r₂,
     fun x hx => Subgroup.map_mono hTS hx,
-    isElementaryAbelian_of_mulEquiv
-      (K := leechT (phi0 (coordOf r₁)) (phi0 (coordOf r₂))) (K' := leechN₀ r₁ r₂)
+    Quasithin.H13.NQRigid.isElementaryAbelian_congr
+      (A := leechT (phi0 (coordOf r₁)) (phi0 (coordOf r₂))) (B := leechN₀ r₁ r₂)
       (leechRhoEquiv hTS).symm,
     (Nat.card_congr (leechRhoEquiv hTS).toEquiv).trans (natCard_leechT h₁ h₂ hne),
     isElementaryAbelian_two_quotient (N := leechN r₁ r₂) _ hsq, natCard_leechN h₁ h₂ hne,

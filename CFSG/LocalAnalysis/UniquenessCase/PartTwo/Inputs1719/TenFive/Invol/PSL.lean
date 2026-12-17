@@ -124,15 +124,6 @@ private theorem dualAut_apply_unipSL {N : Matrix (Fin n) (Fin n) K} (hN2 : N * N
   rw [SpecialLinearGroup.coe_transpose, coe_unipSL, coe_unipSL, Matrix.transpose_add,
     Matrix.transpose_one, Matrix.transpose_neg]
 
-omit [Finite K] in
-private theorem two_ne_zero_of_charP (hp : p.Prime) (hp2 : p ≠ 2) [CharP K p] :
-    (2 : K) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff K p 2).mp h
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-  have hge : 2 ≤ p := hp.two_le
-  omega
-
 theorem exists_inv_unipSL_conjAut_dualAut (h2K : (2 : K) ≠ 0) (hn : 3 ≤ n) (A : GL (Fin n) K)
     (h2 : (conjAut n K A * fieldAut n K 1 * dualAut n K) ^ 2 = 1) :
     ∃ (N : Matrix (Fin n) (Fin n) K) (hN2 : N * N = 0), N ≠ 0 ∧ IsRankTwoSqZero N ∧
@@ -170,7 +161,7 @@ theorem inverts_good_conjAut_dualAut (hp : p.Prime) (hp2 : p ≠ 2) [CharP K p]
       (conjAut n K A * fieldAut n K 1 * dualAut n K) x = x⁻¹ ∧
       (IsSpecialGood p x ∨ IsOrbitGood p x) := by
   obtain ⟨N, hN2, hN0, -, hinv⟩ :=
-    exists_inv_unipSL_conjAut_dualAut (two_ne_zero_of_charP hp hp2) hn A h2
+    exists_inv_unipSL_conjAut_dualAut (GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP hp hp2) hn A h2
   obtain ⟨hxord, hxgood⟩ := good_unipSL hp hp2 hK h3 hn hN0 hN2
   exact ⟨proj n K (unipSL N hN2), hxord, hinv, Or.inl hxgood⟩
 

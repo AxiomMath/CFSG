@@ -5,6 +5,14 @@ import CFSG.Walter.W67.Section4.Prop43ab
 import CFSG.Walter.W67.Section4.Basic
 import CFSG.Walter.W67.W2Cor32A
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,26 +21,6 @@ namespace CFSG.Walter.W67
 open scoped MatrixGroups Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_of_le_cyclic [Finite G] {A B : Subgroup G} (hA : IsCyclic A) (hBA : B ≤ A)
-    {y : G} (hy : y ∈ Subgroup.normalizer (A : Set G)) : y ∈ Subgroup.normalizer (B : Set G) := by
-  set B' := B.map (MulAut.conj y).toMonoidHom
-  have hB'A : B' ≤ A := by
-    rintro _ ⟨b, hb, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hy b).mp (hBA hb)
-  have hcard : Nat.card (B.subgroupOf A) = Nat.card (B'.subgroupOf A) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBA).toEquiv,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hB'A).toEquiv,
-      Subgroup.card_map_of_injective (f := (MulAut.conj y).toMonoidHom) (MulAut.conj y).injective]
-  have heq : B.subgroupOf A = B'.subgroupOf A := (IsCyclic.subgroup_eq_iff_card_eq).mpr hcard
-  have hBB' : B = B' := by
-    have h1 := congrArg (Subgroup.map A.subtype) heq
-    rwa [Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
-      inf_eq_left.mpr hBA, inf_eq_left.mpr hB'A] at h1
-  refine JT.mem_normalizer_of_conj_mem fun x hx => ?_
-  rw [hBB']
-  exact ⟨x, hx, rfl⟩
 
 omit [Finite G] in
 theorem sup_aux {V T A E S C : Subgroup G} (h1 : V ⊔ (T ⊔ A ⊔ E) = C) (h2 : V ⊔ T = S) :
@@ -88,7 +76,7 @@ theorem mem_normalizer_of_normal_sylow {p : ℕ} [Fact p.Prime] {C V : Subgroup 
     have h2 := hQ h1
     rw [← hVQ'] at h2
     exact h2
-  exact JT.mem_normalizer_of_conj_mem fun x hx => hWV ⟨x, hx, rfl⟩
+  exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => hWV ⟨x, hx, rfl⟩
 
 theorem prime_dvd_index_of_mem {C N : Subgroup G} (hCN : C ≤ N) {y : G} (hyN : y ∈ N)
     (hyC : y ∉ C) (hy : y ∈ Subgroup.normalizer (C : Set G)) {r : ℕ} (hr : r.Prime)
@@ -98,7 +86,7 @@ theorem prime_dvd_index_of_mem {C N : Subgroup G} (hCN : C ≤ N) {y : G} (hyN :
   have hyo : orderOf y = r := orderOf_eq_prime hyr hy1
   have hZ : Nat.card (Subgroup.zpowers y) = r := by rw [Nat.card_zpowers, hyo]
   have hZN : Subgroup.zpowers y ≤ Subgroup.normalizer (C : Set G) := Subgroup.zpowers_le.mpr hy
-  have hc := card_sup_mul_card_inf_of_le_normalizer hZN
+  have hc := GroupTheory.card_sup_mul_card_inf_of_normalizes hZN
   have hinf : Nat.card (C ⊓ Subgroup.zpowers y : Subgroup G) = 1 := by
     have hdvd : Nat.card (C ⊓ Subgroup.zpowers y : Subgroup G) ∣ r :=
       hZ ▸ Subgroup.card_dvd_of_le inf_le_right
@@ -177,13 +165,13 @@ theorem A_le_torus
       omega
   have hwN : Subgroup.zpowers w ≤ Subgroup.normalizer (U₀ : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact JT.mem_normalizer_of_conj_mem fun x hx => by rw [hU.inv x hx]; exact U₀.inv_mem hx
+    exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => by rw [hU.inv x hx]; exact U₀.inv_mem hx
   refine ⟨U₀, hU.cyclic, hcard', fun x hx => ?_⟩
   have hxC : x ∈ U₀ ⊔ Subgroup.zpowers w := hC ▸ (oddPart_le _ hx)
   obtain ⟨u, hu, y, hy, rfl⟩ := (mem_sup_iff_of_le_normalizer hwN).mp hxC
   have hw2 : orderOf w = 2 := orderOf_eq_prime (by rw [pow_two]; exact hU.w_mul_self)
     (fun h1 => hU.w_not_mem (h1 ▸ U₀.one_mem))
-  rcases eq_one_or_eq_of_mem_zpowers hw2 hy with hy1 | hy1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hw2 hy with hy1 | hy1
   · rwa [hy1, mul_one]
   · rw [hy1] at hx
     exfalso
@@ -239,8 +227,8 @@ theorem comm_of_mem_SE
 
 theorem SE_le_normalizer_A (hT₂ : T₂ ∈ s.fr.T) :
     (s.fr.S : Subgroup G) ⊔ s.fr.E ≤ Subgroup.normalizer (s.fr.A T₂ : Set G) :=
-  sup_le (fun _ hy => JT.mem_normalizer_of_conj_mem fun _ hx => s.fr.S_conj_mem_A hy hx hT₂)
-    (fun _ hy => JT.mem_normalizer_of_conj_mem fun _ hx => s.fr.E_conj_mem_A hy hx hT₂)
+  sup_le (fun _ hy => CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun _ hx => s.fr.S_conj_mem_A hy hx hT₂)
+    (fun _ hy => CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun _ hx => s.fr.E_conj_mem_A hy hx hT₂)
 
 theorem commutator_centralizer_V
     (hp : s.p = 3) (hT₂ : T₂ ∈ s.fr.T) (h2 : orderOf T₂ = 2) :
@@ -273,10 +261,10 @@ theorem normalizer_V_le
     {Aα : Subgroup G} (hAα : Aα ≤ s.fr.A T₂) :
     Subgroup.normalizer (s.fr.V T₂ : Set G) ≤ Subgroup.normalizer (Aα : Set G) := by
   intro y hy
-  have hyC := normalizer_le_normalizer_centralizer _ hy
+  have hyC := normalizer_le_normalizer_CE _ hy
   have hyA : y ∈ Subgroup.normalizer (s.fr.A T₂ : Set G) := by
     rw [← s.commutator_centralizer_V hp hT₂ h2]
-    exact JT.mem_normalizer_of_conj_mem fun x hx => conj_mem_commutator_of_mem_normalizer hyC hx
+    exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => conj_mem_commutator_of_mem_normalizer hyC hx
   exact mem_normalizer_of_le_cyclic (s.isCyclic_A hp hT₂ h2) hAα hyA
 
 theorem not_le_centralizer
@@ -404,7 +392,7 @@ theorem normalizer_eq_of
   have hfac := s.factorization_centralizer hp hT₂ h2 hAα hne
   have hn := h42 G s hp hT₂ h2 _ (sup_le hAC hVC) hfac
   refine mem_normalizer_of_normal_sylow hVC hn (s.fr.S.isPGroup.to_le (s.fr.V_le_S hT₂)) ?_
-    (normalizer_le_normalizer_centralizer _ hy)
+    (normalizer_le_normalizer_CE _ hy)
   rw [hfac, s.fr.card_V hT₂ h2]
   norm_num
 
@@ -439,12 +427,12 @@ theorem card_normalizer_V
   have hCV : Subgroup.centralizer (s.fr.V T₂ : Set G) = X ⊔ T₁ := hX ▸ sup_aux3 hC.1
   have hSN : (s.fr.S : Subgroup G) ≤ Subgroup.normalizer (X : Set G) := fun y hy => by
     rw [← hX]
-    refine mem_normalizer_sup (mem_normalizer_sup ?_ ?_) ?_
-    · refine JT.mem_normalizer_of_conj_mem fun v hv => ?_
+    refine mem_normalizer_sup_of_mem (mem_normalizer_sup_of_mem ?_ ?_) ?_
+    · refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun v hv => ?_
       rw [s.fr.comm_of_mem_S hy (s.fr.V_le_S hT₂ hv), mul_inv_cancel_right]
       exact hv
-    · exact JT.mem_normalizer_of_conj_mem fun x hx => s.fr.S_conj_mem_A hy hx hT₂
-    · refine JT.mem_normalizer_of_conj_mem fun e he => ?_
+    · exact CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => s.fr.S_conj_mem_A hy hx hT₂
+    · refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun e he => ?_
       rw [Subgroup.mem_centralizer_iff.mp (s.fr.E_le_CS he) y hy, mul_inv_cancel_right]
       exact he
   have hXT : X ⊓ T₁ = ⊥ := by
@@ -457,11 +445,11 @@ theorem card_normalizer_V
     have : x ∈ s.fr.V T₂ ⊓ T₁ := ⟨hxV, hxT⟩
     rw [disjoint_iff.mp hS.2.1] at this
     exact hx1 this
-  have hc1 := card_sup_mul_card_inf_of_le_normalizer (hT₁S.trans hSN)
+  have hc1 := GroupTheory.card_sup_mul_card_inf_of_normalizes (hT₁S.trans hSN)
   rw [hXT, Subgroup.card_bot, mul_one, hT₁2, ← hCV] at hc1
   have hUNV : U ≤ Subgroup.normalizer (s.fr.V T₂ : Set G) := by rw [hNV]; exact le_sup_left
-  have hUN := hUNV.trans (normalizer_le_normalizer_centralizer _)
-  have hc2 := card_sup_mul_card_inf_of_le_normalizer hUN
+  have hUN := hUNV.trans (normalizer_le_normalizer_CE _)
+  have hc2 := GroupTheory.card_sup_mul_card_inf_of_normalizes hUN
   have hinf : Nat.card (Subgroup.centralizer (s.fr.V T₂ : Set G) ⊓ U : Subgroup G) = 1 := by
     have hdvd : Nat.card (Subgroup.centralizer (s.fr.V T₂ : Set G) ⊓ U : Subgroup G) ∣ 3 :=
       hU3 ▸ Subgroup.card_dvd_of_le inf_le_right
@@ -498,7 +486,7 @@ theorem centralizer_eq_and_index
     Subgroup.centralizer_le_normalizer _
   have hCnorm : Subgroup.normalizer (Aα : Set G) ≤
       Subgroup.normalizer (Subgroup.centralizer (Aα : Set G) : Set G) :=
-    normalizer_le_normalizer_centralizer _
+    normalizer_le_normalizer_CE _
   obtain ⟨τ, hτS, hτV⟩ := s.exists_mem_S_not_mem_V hT₂ h2
   have hτN : τ ∈ Subgroup.normalizer (Aα : Set G) := by
     rw [hN]

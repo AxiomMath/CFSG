@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGOrthRk1Theta
 import CFSG.LocalAnalysis.StandardType.GGOrthRk1Centralizer
 import CFSG.LocalAnalysis.StandardType.GGOrthRk1PiecesPos
 import CFSG.LocalAnalysis.StandardType.GGOrthRk1ModelDual
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -19,28 +20,6 @@ open CFSG.RankThree.Classical2 (orthDerived)
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V]
-
-omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
-private theorem orthDerived_le_orthogonalGroup (Q : QuadraticForm K V) :
-    orthDerived Q ≤ TauCeti.QuadraticMap.orthogonalGroup Q := by
-  rw [orthDerived, Subgroup.commutator_le]
-  intro g₁ h₁ g₂ h₂
-  rw [commutatorElement_def]
-  exact (TauCeti.QuadraticMap.orthogonalGroup Q).mul_mem
-    ((TauCeti.QuadraticMap.orthogonalGroup Q).mul_mem
-      ((TauCeti.QuadraticMap.orthogonalGroup Q).mul_mem h₁ h₂)
-      ((TauCeti.QuadraticMap.orthogonalGroup Q).inv_mem h₁))
-    ((TauCeti.QuadraticMap.orthogonalGroup Q).inv_mem h₂)
-
-omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
-private theorem exists_end_of_mapsTo {M : Type*} [AddCommGroup M] [Module K M]
-    {φ : M →ₗ[K] V} (hφ : Function.Injective φ) {y : V ≃ₗ[K] V}
-    (hy : ∀ v : M, y (φ v) ∈ LinearMap.range φ) :
-    ∃ h : M →ₗ[K] M, ∀ v, φ (h v) = y (φ v) := by
-  refine ⟨((LinearEquiv.ofInjective φ hφ).symm : LinearMap.range φ →ₗ[K] M) ∘ₗ
-    LinearMap.codRestrict (LinearMap.range φ) (y.toLinearMap ∘ₗ φ) hy, ?_⟩
-  intro v
-  simp
 
 theorem tbjOm_rankOne_commute_rankOnePos {Q : QuadraticForm K V} {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) {A : Subgroup (V ≃ₗ[K] V)} (hAΩ : A ≤ orthDerived Q) {r : ℕ}
@@ -63,7 +42,7 @@ theorem tbjOm_rankOne_commute_rankOnePos {Q : QuadraticForm K V} {p : ℕ} [Fact
     change y ∈ Subgroup.centralizer ({θ g} : Set (V ≃ₗ[K] V))
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hyO : y ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
-      orthDerived_le_orthogonalGroup Q hyΩ
+      OmMv.orthDerived_le_O Q hyΩ
     have hmapsto := (TBJOmData.centralizerPos_mapsTo Δ hfix i j hij hyC).2
     have hfix2 : ∀ k : Fin r, k ≠ i → k ≠ j → ∀ u ∈ Δ.F.U k, y u = u :=
       fun k hki hkj => TBJOmData.centralizerPos_two_fix hp2 Δ hfix i j hyC hym k hki hkj

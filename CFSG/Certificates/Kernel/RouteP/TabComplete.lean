@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.Th.TableSpec
 public import Certificates.Data.RouteP.Objects
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
+import CFSG.Shared.Mathlib_2
 
 public section
 
@@ -11,18 +14,6 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 open CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.Native
 
 variable {G : Type*} [Group G] {n : ℕ} [MulAction G (Fin n)]
-
-theorem toNat_ofNat_of_lt {k : ℕ} (hk : k < 2 ^ 32) : (UInt32.ofNat k).toNat = k := by
-  rw [UInt32.toNat_ofNat']
-  exact Nat.mod_eq_of_lt hk
-
-theorem invT_eq_foldl (n : ℕ) (P : Table) :
-    invT n P = (List.range' 0 n).foldl (fun r i => r.set! (P[i]!).toNat (UInt32.ofNat i))
-      (Array.replicate n 0) := by
-  unfold invT
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
-    List.forIn_pure_yield_eq_foldl, Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure]
-  rfl
 
 theorem invT_loop (P : Table) (hlt : ∀ i < n, (P[i]!).toNat < n)
     (hinj : ∀ i < n, ∀ j < n, (P[i]!).toNat = (P[j]!).toNat → i = j) :
@@ -60,7 +51,7 @@ theorem rep_invT (hn : n < 2 ^ 32) {T : Table} {g : G} (h : Rep n T g) : Rep n (
   have hi := idx_lt g⁻¹ hj
   have e : (T[idx n g⁻¹ j]!).toNat = j := by rw [hT _ hi, idx_idx_inv]
   unfold ap
-  rw [invT_eq_foldl, ← e, hval _ hi, e, toNat_ofNat_of_lt (by omega)]
+  rw [invT_eq_foldl, ← e, hval _ hi, e, toNat_ofNat_lt (by omega)]
 
 theorem ap_invT_of_rep (hn : n < 2 ^ 32) {T : Table} {g : G} (h : Rep n T g) {i : ℕ}
     (hi : i < n) : ap (invT n T) (ap T i) = i := by
@@ -69,7 +60,7 @@ theorem ap_invT_of_rep (hn : n < 2 ^ 32) {T : Table} {g : G} (h : Rep n T g) {i 
 theorem invOK_of_rep {P R : Table} {g : G} (hP : Rep n P g) (hR : Rep n R g⁻¹) :
     invOK n P R = true := by
   unfold invOK
-  rw [allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, hP i hi, hR _ (idx_lt g hi), idx_inv_idx]
 
@@ -80,7 +71,7 @@ theorem invOK_invT_of_rep (hn : n < 2 ^ 32) {T : Table} {g : G} (h : Rep n T g) 
 theorem invoOK_of_rep {P : Table} {g : G} (hP : Rep n P g) (hg : g * g = 1) :
     invoOK n P = true := by
   unfold invoOK
-  rw [allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, hP i hi, hP _ (idx_lt g hi), ← idx_mul, hg, idx_one]
 
@@ -88,7 +79,7 @@ theorem permOK_of_rep (hn : n < 2 ^ 32) {T : Table} {g : G} (h : Rep n T g) :
     permOK n T = true := by
   have hR := rep_invT hn h
   unfold permOK
-  rw [allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro i _ hi
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
@@ -108,22 +99,17 @@ theorem tabsOK_of_rep (hn : n < 2 ^ 32) {ts : Array Table} {gs : ℕ → G}
 theorem eqTab_of_rep {S T : Table} {g : G} (hS : Rep n S g) (hT : Rep n T g) :
     eqTab n S T = true := by
   unfold eqTab
-  rw [allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, hS i hi, hT i hi]
 
 theorem commOK_of_rep [MulAction G (Fin degree)] {P Q : Table} {g h : G} (hP : Rep degree P g)
     (hQ : Rep degree Q h) (hgh : g * h = h * g) : commOK P Q = true := by
   unfold commOK
-  rw [allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, hQ i hi, hP _ (idx_lt h hi), hP i hi, hQ _ (idx_lt g hi), ← idx_mul, ← idx_mul,
     hgh]
-
-private theorem getElem!_set!' {α : Type*} [Inhabited α] (a : Array α) (k r : ℕ) (v : α)
-    (hr : r < a.size) : (a.set! k v)[r]! = if k = r then v else a[r]! := by
-  rw [Array.set!_eq_setIfInBounds, getElem!_pos (a.setIfInBounds k v) r (by simpa using hr),
-    Array.getElem_setIfInBounds hr, getElem!_pos a r hr]
 
 theorem stepT_size (n : ℕ) (st : Array Table × Bool) (ins : Instr) :
     (stepT n st ins).1.size = st.1.size := by
@@ -161,7 +147,7 @@ private theorem foldl_stepT_rep' (hn : n < 2 ^ 32) (prog : List Instr) (st : Arr
       intro r hr
       cases ins with
       | mu i j k =>
-        simp only [stepT, stepG, getElem!_set!' _ _ _ _ hr, Function.update_apply]
+        simp only [stepT, stepG, Sporadic.Th.getElem!_set! _ _ _ _ hr, Function.update_apply]
         by_cases hkr : k = r
         · subst hkr
           rw [ite_eq_left rfl, ite_eq_left rfl]
@@ -169,7 +155,7 @@ private theorem foldl_stepT_rep' (hn : n < 2 ^ 32) (prog : List Instr) (st : Arr
         · rw [ite_eq_right hkr, ite_eq_right (Ne.symm hkr)]
           exact hregs r hr
       | pwr e i k =>
-        simp only [stepT, stepG, getElem!_set!' _ _ _ _ hr, Function.update_apply]
+        simp only [stepT, stepG, Sporadic.Th.getElem!_set! _ _ _ _ hr, Function.update_apply]
         by_cases hkr : k = r
         · subst hkr
           rw [ite_eq_left rfl, ite_eq_left rfl]
@@ -177,7 +163,7 @@ private theorem foldl_stepT_rep' (hn : n < 2 ^ 32) (prog : List Instr) (st : Arr
         · rw [ite_eq_right hkr, ite_eq_right (Ne.symm hkr)]
           exact hregs r hr
       | iv i k =>
-        simp only [stepT, stepG, getElem!_set!' _ _ _ _ hr, Function.update_apply]
+        simp only [stepT, stepG, Sporadic.Th.getElem!_set! _ _ _ _ hr, Function.update_apply]
         by_cases hkr : k = r
         · subst hkr
           rw [ite_eq_left rfl, ite_eq_left rfl]

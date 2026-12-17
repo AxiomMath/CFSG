@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.GLBDefs
 public import CFSG.RankThree.CentralCover.SteinbergBNCoverPairingCore
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -204,53 +205,13 @@ theorem weakCore_eq_top_of_normalizerGen {K L : Type} [Group K] [Finite K] [Grou
 
 section Inverters
 
-theorem mem_normalizer_of_forall_commute {G : Type*} [Group G] (H : Subgroup G) {x : G}
-    (h : ∀ y ∈ H, Commute x y) : x ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [(h y hy).mul_inv_cancel]
-    exact hy
-  · intro hy
-    have hc := (h _ hy).eq
-    have hxy : x * y * x⁻¹ = y := by
-      calc x * y * x⁻¹ = x⁻¹ * (x * (x * y * x⁻¹)) := by group
-        _ = x⁻¹ * (x * y * x⁻¹ * x) := by rw [hc]
-        _ = y := by group
-    rwa [hxy] at hy
-
 theorem mem_normalizer_closure_of_commute {G : Type*} [Group G] {s : Set G} {x : G}
     (h : ∀ y ∈ s, Commute x y) : x ∈ Subgroup.normalizer (Subgroup.closure s : Set G) := by
   have hle : Subgroup.closure s ≤ Subgroup.centralizer {x} :=
     (Subgroup.closure_le _).2 fun t ht =>
       Subgroup.mem_centralizer_singleton_iff.2 (h t ht).symm.eq
-  refine mem_normalizer_of_forall_commute _ fun y hy => ?_
+  refine EvenSporadicStandard.HSStd.Zassenhaus.mem_normalizer_of_forall_commute _ fun y hy => ?_
   exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hy)).symm
-
-theorem mem_normalizer_closure_of_conj_mem_inv {G : Type*} [Group G] {s : Set G} {g : G}
-    (h1 : ∀ t ∈ s, g * t * g⁻¹ ∈ Subgroup.closure s)
-    (h2 : ∀ t ∈ s, g⁻¹ * t * g ∈ Subgroup.closure s) :
-    g ∈ Subgroup.normalizer (Subgroup.closure s : Set G) := by
-  have hmap : ∀ u : G, (∀ t ∈ s, u * t * u⁻¹ ∈ Subgroup.closure s) →
-      ∀ y ∈ Subgroup.closure s, u * y * u⁻¹ ∈ Subgroup.closure s := by
-    intro u hu y hy
-    induction hy using Subgroup.closure_induction with
-    | mem t ht => exact hu t ht
-    | one => simp
-    | mul a b _ _ ha hb =>
-      have : u * (a * b) * u⁻¹ = (u * a * u⁻¹) * (u * b * u⁻¹) := by group
-      rw [this]
-      exact mul_mem ha hb
-    | inv a _ ha =>
-      have : u * a⁻¹ * u⁻¹ = (u * a * u⁻¹)⁻¹ := by group
-      rw [this]
-      exact inv_mem ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨hmap g h1 y, fun hy => ?_⟩
-  have := hmap g⁻¹ (fun t ht => by simpa using h2 t ht) _ hy
-  simpa [mul_assoc] using this
 
 @[expose] def pairSubgroup {L : Type*} [Group L] (h : Fin 4 → L) (j k : Fin 4) : Subgroup L :=
   Subgroup.closure (Set.range ![h j, h k])

@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.OrdinaryEFieldGraphQuotient
 public import CFSG.LieType.Chevalley.OddRootPairPermutation
 public import CFSG.LieType.Chevalley.RootDiagonalTorusWords
 public import CFSG.LieType.Chevalley.GraphFixedF4Canonical
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -172,7 +173,7 @@ theorem odd_F4_and_nonexceptional_G2_automorphism_normal_form
       _ = MulAut.conj (gF α) * (E (σF α) * MulAut.conj (gF β)) * E (σF β) := by
           simp only [mul_assoc]
       _ = MulAut.conj (gF α) * (MulAut.conj (E (σF α) (gF β)) * E (σF α)) * E (σF β) := by
-          rw [mulAut_mul_conj]
+          rw [aut_mul_conj]
       _ = MulAut.conj (gF α * E (σF α) (gF β)) * (E (σF α) * E (σF β)) := by
           rw [map_mul]
           simp only [mul_assoc]
@@ -211,3 +212,40 @@ theorem odd_F4_and_nonexceptional_G2_automorphism_normal_form
       exact Or.inr ⟨hev, hpow, hcard⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ExcCopy
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+set_option linter.unusedSectionVars false
+
+public theorem exists_form_of_theta {τ : Tag} {K : Type} [Field K] {p : ℕ}
+    (hex : ∀ α : MulAut (adjointGroup τ K), ∃ (g : adjointGroup τ K) (σ : K ≃+* K),
+      ∀ h : adjointGroup τ K, (α h : ModGL τ K) = (g : ModGL τ K) *
+        Units.map (entrywiseHom σ.toRingHom) (h : ModGL τ K) * (g : ModGL τ K)⁻¹)
+    {Θ : MulAut (adjointGroup τ K) →* (K ≃+* K)}
+    (hΘ : ∀ (α : MulAut (adjointGroup τ K)) (g : adjointGroup τ K) (σ : K ≃+* K),
+      (∀ h : adjointGroup τ K, (α h : ModGL τ K) = (g : ModGL τ K) *
+        Units.map (entrywiseHom σ.toRingHom) (h : ModGL τ K) * (g : ModGL τ K)⁻¹) →
+      Θ α = σ)
+    (β : MulAut (adjointGroup τ K)) (hβ : β ^ p = 1) :
+    ∃ (g : adjointGroup τ K) (σ : K ≃+* K),
+      β = MulAut.conj g * exactNormalAut τ K 1 σ 0 ∧ σ ^ p = 1 := by
+  obtain ⟨g, σ, hf⟩ := hex β
+  refine ⟨g, σ, MulEquiv.ext fun h => Subtype.ext ?_, ?_⟩
+  · rw [hf h, MulAut.mul_apply, MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul,
+      coe_exactNormalAut_zero, rootDiagUnit_one, one_mul, inv_one, mul_one, Subgroup.coe_inv]
+  · rw [← hΘ β g σ hf, ← map_pow, hβ, map_one]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp.ExcCopy
+
+namespace CFSG.RankThree.PartTwo.Sec11.KS11Lie2Proof
+open CFSG
+open scoped commutatorElement
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+end CFSG.RankThree.PartTwo.Sec11.KS11Lie2Proof

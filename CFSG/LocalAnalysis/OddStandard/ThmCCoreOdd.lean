@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.ThmCTAmbient
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -201,12 +202,10 @@ theorem exists_scalars (hA : ∀ x ∈ A, ψ x ∈ A) (hB : ∀ x ∈ B, ψ x �
 
 theorem inv_tc (x : Tc) : x⁻¹ = ⟨x.a, x.b, x.c + x.a * x.b⟩ := rfl
 
-theorem two_eq_zero_F4c : (2 : F4c) = 0 := by decide
-
 theorem add_one_ne_zero {c : F4c} (hc : c ≠ 1) : c + 1 ≠ 0 := by
   intro h
   apply hc
-  have h1 := F4c_add_self (1 : F4c)
+  have h1 := GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self (1 : F4c)
   have : c = c + 1 + 1 := by
     rw [add_assoc, h1, add_zero]
   rw [this, h, zero_add]
@@ -233,7 +232,7 @@ theorem scalar_eq_one_A {ψ : Tc ≃* Tc} (hA : ∀ x ∈ A, ψ x ∈ A) {D : Su
   have hxeq : x = ⟨x.a, 0, uc ψ a₀⟩ * ⟨0, 0, x.c + uc ψ a₀⟩ := by
     refine UT3.ext (by simp [UT3.mul_def]) (by simp [UT3.mul_def, hxb]) ?_
     simp only [UT3.mul_def]
-    have := F4c_add_self (uc ψ a₀)
+    have := GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self (uc ψ a₀)
     linear_combination (-1 : F4c) * this
   rw [hxeq]
   exact D.mul_mem hy' hz
@@ -260,7 +259,7 @@ theorem scalar_eq_one_B {ψ : Tc ≃* Tc} (hB : ∀ x ∈ B, ψ x ∈ B) {D : Su
   have hxeq : x = ⟨0, x.b, vc ψ b₀⟩ * ⟨0, 0, x.c + vc ψ b₀⟩ := by
     refine UT3.ext (by simp [UT3.mul_def, hxa]) (by simp [UT3.mul_def]) ?_
     simp only [UT3.mul_def]
-    have := F4c_add_self (vc ψ b₀)
+    have := GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self (vc ψ b₀)
     linear_combination (-1 : F4c) * this
   rw [hxeq]
   exact D.mul_mem hy' hz
@@ -271,7 +270,7 @@ theorem psi_one (hA : ∀ x ∈ A, ψ x ∈ A) (hB : ∀ x ∈ B, ψ x ∈ B) (h
   rw [psi_gen hA hB x, h1, h2, h3]
   refine UT3.ext rfl rfl ?_
   show uc ψ x.a + vc ψ x.b + x.a * x.b + (x.c + x.a * x.b) = uc ψ x.a + vc ψ x.b + x.c
-  linear_combination (x.a * x.b) * two_eq_zero_F4c
+  linear_combination (x.a * x.b) * ComponentClassification.GHarris.ThmC.f4_two
 
 theorem eq_self_of_scalars_one (hA : ∀ x ∈ A, ψ x ∈ A) (hB : ∀ x ∈ B, ψ x ∈ B) {j : ℕ}
     (hj : Odd j) (hψ : ∀ x, ψ^[j] x = x) (h1 : ∀ a, lc ψ a = a) (h2 : ∀ b, mc ψ b = b)
@@ -286,7 +285,7 @@ theorem eq_self_of_scalars_one (hA : ∀ x ∈ A, ψ x ∈ A) (hB : ∀ x ∈ B,
     · rw [e1]
     · rw [e1]
       show uc ψ y.a + vc ψ y.b + (uc ψ y.a + vc ψ y.b + y.c) = y.c
-      linear_combination (uc ψ y.a + vc ψ y.b) * two_eq_zero_F4c
+      linear_combination (uc ψ y.a + vc ψ y.b) * ComponentClassification.GHarris.ThmC.f4_two
   have := hψ x
   rwa [hinv.iterate_odd hj] at this
 
@@ -361,7 +360,7 @@ theorem oa_cube_tc {ψ : Tc ≃* Tc} {j : ℕ} (hj : Odd j) (hψ : ∀ x, ψ^[j]
     have h := hD ⟨0, 1, 0⟩
     rw [psi_B hB, inv_tc, hm] at h
     have hb : c₂ * 1 + 1 = 0 := h
-    have h1 := F4c_add_self (1 : F4c)
+    have h1 := GH74.GLS.IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self (1 : F4c)
     rw [mul_one] at hb
     calc c₂ = c₂ + 1 + 1 := by rw [add_assoc, h1, add_zero]
       _ = 1 := by rw [hb, zero_add]
@@ -387,12 +386,12 @@ theorem oa_cube_tc {ψ : Tc ≃* Tc} {j : ℕ} (hj : Odd j) (hψ : ∀ x, ψ^[j]
     have ha0 : a.a = 0 := by
       rw [hl] at ea
       have : (c₁ + 1) * a.a = 0 := by
-        linear_combination (-1 : F4c) * ea + a.a * two_eq_zero_F4c
+        linear_combination (-1 : F4c) * ea + a.a * ComponentClassification.GHarris.ThmC.f4_two
       exact (mul_eq_zero.1 this).resolve_left hne
     have hc0 : a.c = 0 := by
       rw [ha0, hab, uc_zero, vc_zero, hl, hm, hg] at ec
       have : (c₁ + 1) * a.c = 0 := by
-        linear_combination (-1 : F4c) * ec + a.c * two_eq_zero_F4c
+        linear_combination (-1 : F4c) * ec + a.c * ComponentClassification.GHarris.ThmC.f4_two
       exact (mul_eq_zero.1 this).resolve_left hne
     exact UT3.ext ha0 hab hc0
 

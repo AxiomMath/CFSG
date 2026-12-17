@@ -31,6 +31,18 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T158InnHolds2
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOuterIdxSymplectic
 public import CFSG.RankThree.PartOne.CTP.StdSub
 public import CFSG.RankThree.PartTwo.Sec14.Item142ResProofPGL
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Adapters.TauCetiExceptional.EvenAll
+import CFSG.Shared.LieType.Simplicity.Exceptional
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -41,51 +53,6 @@ open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
 open CFSG.Assembly (LargeEvenLabel)
 open CFSG.StandardType (markTag markRank markChar markDeg)
-
-theorem t158g_eq_bot_of_perfect_of_solvable {H : Type*} [Group H] [Group.IsSolvable H] (P : Subgroup H)
-    (hP : ⁅P, P⁆ = P) : P = ⊥ := by
-  obtain ⟨n, hn⟩ := (Group.isSolvable_def H).1 inferInstance
-  have key : ∀ k : ℕ, P ≤ Subgroup.derivedSeries H k := by
-    intro k
-    induction k with
-    | zero => exact le_top
-    | succ k ih =>
-      rw [Subgroup.derivedSeries_succ, ← hP]
-      exact Subgroup.commutator_mono ih ih
-  exact le_bot_iff.1 (hn ▸ key n)
-
-theorem t158g_eq_bot_of_perfect_of_le_solvable {H : Type*} [Group H] {P Q : Subgroup H}
-    [Group.IsSolvable ↥Q] (hPQ : P ≤ Q) (hP : ⁅P, P⁆ = P) : P = ⊥ := by
-  have : Group.IsSolvable ↥P :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hPQ) (Subgroup.inclusion_injective hPQ)
-  have : Group.IsPerfect ↥P := Subgroup.isPerfect_iff.mpr hP
-  have htop := t158g_eq_bot_of_perfect_of_solvable (⊤ : Subgroup ↥P) (by
-    have := Group.IsPerfect.commutator_eq_top (G := ↥P)
-    rwa [commutator_def] at this)
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : (⟨x, hx⟩ : ↥P) ∈ (⊥ : Subgroup ↥P) := htop ▸ Subgroup.mem_top _
-  rw [Subgroup.mem_bot] at h1 ⊢
-  exact congrArg Subtype.val h1
-
-theorem t158g_eight_eq (q : TauCeti.PrimePower) (h : q.card = 8) : q.p = 2 ∧ q.exponent = 3 := by
-  have hdvd : q.p ∣ q.card := by
-    rw [TauCeti.PrimePower.card_def]
-    exact dvd_pow_self q.p q.exponent_pos.ne'
-  rw [h] at hdvd
-  have h2 : q.p ∣ 2 := q.prime_p.dvd_of_dvd_pow (n := 3) (by norm_num; exact hdvd)
-  have hp : q.p = 2 := (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 h2
-  refine ⟨hp, ?_⟩
-  have h8 : q.p ^ q.exponent = 8 := (TauCeti.PrimePower.card_def q).symm.trans h
-  rw [hp, show (8 : ℕ) = 2 ^ 3 by norm_num] at h8
-  exact Nat.pow_right_injective le_rfl h8
-
-theorem t158g_eq_twA_two_three {lab : LargeEvenLabel} (ht : markTag lab = .PSU)
-    (hr : markRank lab = 3) (hc : markChar lab = 2) (hf : markDeg lab = 3) :
-    lab = ⟨.twA, 2, 3⟩ := by
-  obtain ⟨t, r, n⟩ := lab
-  cases t <;> simp only [markTag, markRank, markChar, markDeg] at ht hr hc hf <;>
-    (try split_ifs at ht hr hc hf) <;> simp_all
 
 section U38
 
@@ -101,7 +68,7 @@ theorem t158gU38Core_holds : T158GU38Core := by
     rw [Subgroup.normalizer_eq_top_iff.2 hSn]
     exact Subgroup.mem_top y
   obtain ⟨q, hv, hq8, ⟨e8⟩⟩ := CatB.lieIndex_isU3eight hU
-  obtain ⟨hp2, he3⟩ := t158g_eight_eq q hq8
+  obtain ⟨hp2, he3⟩ := primePower_eight q hq8
   have hm := CFSG.Models.lieModel_twistedA 2 q hv e8
   have hc : TauCeti.ValidLieTypeIndex.characteristic ⟨.twistedA 2 q, hv⟩ = q.p :=
     TauCeti.LieTypeIndex.characteristic_twistedA 2 q
@@ -113,7 +80,7 @@ theorem t158gU38Core_holds : T158GU38Core := by
       (by simp [CFSG.Blueprint.classicalTags]) hm
   obtain ⟨hperf, lab, hlab, hraw⟩ := CFSG.StandardType.Canonical.largeEvenMarking_of_lieModel_centerQuot hqP.1 hb
   obtain ⟨-, _, -, -, -, -, -, ht, hr, hc', hf'⟩ := CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw
-  have hlab' : lab = ⟨.twA, 2, 3⟩ := t158g_eq_twA_two_three ht hr hc' hf'
+  have hlab' : lab = ⟨.twA, 2, 3⟩ := I2018Core.eq_twA_two_three ht hr hc' hf'
   have MU : CFSG.Assembly.LargeEvenMarking (PQuot 3 S) fun lab _ _ _ _ _ => lab = ⟨.twA, 2, 3⟩ :=
     ⟨hperf, lab, hlab, CFSG.StandardType.Canonical.largeEvenRawDatum_mono
       (fun R _ I F ⟨hs, hna, θ, _⟩ => ⟨hs, hna, θ, hlab'⟩) hraw⟩
@@ -182,7 +149,7 @@ theorem t158gU38Core_holds : T158GU38Core := by
     decide)
   have hsolvJ : Group.IsSolvable ↥j.range :=
     Group.isSolvable_of_surjective (f := j.rangeRestrict) j.rangeRestrict_surjective
-  have hap : IsPGroup 3 (Subgroup.zpowers b) := isPGroup_zpowers_of_pow_eq_one hb3
+  have hap : IsPGroup 3 (Subgroup.zpowers b) := ggIsPGroup_zpowers hb3
   have hJc := glaPComponent_chevTransfer Nat.prime_three (hN b) hap hL
   have hJperf : ⁅chevTransfer 3 S L, chevTransfer 3 S L⁆ = chevTransfer 3 S L := glaPComponent_perfect hJc
   have hJfix : chevTransfer 3 S L ≤ fixSubgroup β := by
@@ -193,7 +160,7 @@ theorem t158gU38Core_holds : T158GU38Core := by
     rw [h2] at h1
     exact h1
   have hfixΦ : (fixSubgroup β).map (Φ : PSimple 3 S →* _) = fixSubgroup fσ := by
-    rw [← hΦβ, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr]
+    rw [← hΦβ, MovingAround.Inputs256k.fixSubgroup_congr_k]
   set T : Subgroup (primeFormP h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) :=
     (chevTransfer 3 S L).map (Φ : PSimple 3 S →* _) with hTdef
   have hTperf : ⁅T, T⁆ = T := by rw [hTdef, ← Subgroup.map_commutator, hJperf]
@@ -239,22 +206,6 @@ theorem t158g_A2_of_markTag {lab : LargeEvenLabel}
     split_ifs at h1 h2; first | omega
   all_goals simp [markTag, markRank] at h1 h2 h3 ⊢
 
-theorem t158g_mem_of_mem_ggInndiag {R : Type} [Group R] {I : Set (MulAut R)}
-    (hmul : ∀ φ ∈ I, ∀ ψ ∈ I, φ * ψ ∈ I) (hinv : ∀ φ ∈ I, φ⁻¹ ∈ I)
-    (hinn : ∀ r : R, MulAut.conj r ∈ I) {φ : MulAut R}
-    (h : φ ∈ CFSG.StandardType.ggInndiag R I) : φ ∈ I := by
-  let Isub : Subgroup (MulAut R) :=
-    { carrier := I
-      mul_mem' := fun {φ ψ} hφ hψ => hmul φ hφ ψ hψ
-      one_mem' := by simpa using hinn 1
-      inv_mem' := fun {φ} hφ => hinv φ hφ }
-  have : CFSG.StandardType.ggInndiag R I ≤ Isub := by
-    refine sup_le ?_ ?_
-    · rintro _ ⟨r, rfl⟩
-      exact hinn r
-    · exact (Subgroup.closure_le Isub).2 fun φ hφ => hφ
-  exact this h
-
 section A2
 
 
@@ -290,7 +241,7 @@ theorem t158g_innDiagOn_of_innAutDerived_A2 {Γ : Type} [Group Γ] {J : Subgroup
   have hEq : CFSG.StandardType.ggInndiag R I = CFSG.StandardType.ggInndiagComm R := hc hs hna
   have ha'N : a' ∈ Subgroup.normalizer (J : Set Γ) := Subgroup.zpowers_le.2 haJ ha'
   refine ⟨MulAut.congr θ (MI.indAut 3 J a' ha'N), ?_, (MI.induces_indRel_iff ha'N θ).2 rfl⟩
-  apply t158g_mem_of_mem_ggInndiag hmul hinv hinn
+  apply I141F.mem_of_mem_ggInndiag hmul hinv hinn
   rw [hEq, CFSG.StandardType.ggInndiagComm_eq_innAutDerived,
     CFSG.ComponentClassification.OuterAutomorphisms.mem_innAutDerived_congr]
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha'
@@ -309,14 +260,8 @@ section TD4
 open CFSG.RankThree.PartTwo
 open CFSG.Blueprint.Chevalley (Tag TwistTag adjointGroup)
 open CFSG.LieType.Chevalley (graphFixedRootGroup fieldActor)
-open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived mem_innAutDerived_congr
-  congr_mem_inner_iff)
+open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived mem_innAutDerived_congr)
 open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom)
-
-theorem t158g_mul_conj_eq {G : Type*} [Group G] (β : MulAut G) (g : G) :
-    β * MulAut.conj g = MulAut.conj (β g) * β := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply]
 
 theorem t158g_fix_of_conj_mul_pow {R : Type*} [Group R] (hZ : Subgroup.center R = ⊥) {β x : MulAut R} {s : R}
     {j : ℕ} (hxeq : x = MulAut.conj s * β ^ j) (hβx : β * x = x * β) : s ∈ fixSubgroup β := by
@@ -324,12 +269,12 @@ theorem t158g_fix_of_conj_mul_pow {R : Type*} [Group R] (hZ : Subgroup.center R 
   rw [hxeq] at hβx
   have h2 : MulAut.conj (β s) * β ^ (j + 1) = MulAut.conj s * β ^ (j + 1) := by
     calc MulAut.conj (β s) * β ^ (j + 1) = (β * MulAut.conj s) * β ^ j := by
-          rw [t158g_mul_conj_eq β s]
+          rw [aut_mul_conj β s]
           group
       _ = β * (MulAut.conj s * β ^ j) := by group
       _ = (MulAut.conj s * β ^ j) * β := hβx
       _ = MulAut.conj s * β ^ (j + 1) := by group
-  exact CFSG.mulAutConj_injective_of_center_eq_bot hZ (mul_right_cancel h2)
+  exact conj_injective_of_center_bot hZ (mul_right_cancel h2)
 
 theorem t158g_td4_index {Γ : Type} [Group Γ] {p : ℕ} {S : Subgroup Γ} (h : IsTD4 p S) :
     ∃ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.trialityD4 q).Valid),
@@ -340,18 +285,12 @@ theorem t158g_td4_index {Γ : Type} [Group Γ] {p : ℕ} {S : Subgroup Γ} (h : 
   | trialityD4 q => exact ⟨q, hv, ⟨e⟩⟩
   | _ => exact hP.elim
 
-theorem t158g_odd_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
-  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  have h1 : 1 ≤ 2 ^ j := Nat.one_le_two_pow
-  rw [pow_succ]
-  exact ⟨2 ^ j - 1, by omega⟩
-
 theorem t158g_twoPart_ordG2 {n : ℕ} (hn : 1 ≤ n) : twoPart (CFSG.Open.ordG2 (2 ^ n)) = 2 ^ (6 * n) := by
-  have h6 : Odd (2 ^ (6 * n) - 1) := t158g_odd_two_pow_sub_one (by omega)
-  have h2 : Odd (2 ^ (2 * n) - 1) := t158g_odd_two_pow_sub_one (by omega)
+  have h6 : Odd (2 ^ (6 * n) - 1) := CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)
+  have h2 : Odd (2 ^ (2 * n) - 1) := CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)
   have e : CFSG.Open.ordG2 (2 ^ n) = 2 ^ (6 * n) * ((2 ^ (6 * n) - 1) * (2 ^ (2 * n) - 1)) := by
     rw [CFSG.Open.ordG2, ← pow_mul, ← pow_mul, mul_comm n 6, mul_comm n 2, mul_assoc]
-  rw [e, FQ.twoPart_two_pow_mul_odd (h6.mul h2)]
+  rw [e, K155X.l154d4tp_twoPart_two_pow_mul_odd (h6.mul h2)]
 
 theorem t158g_isQuasisimple_of_mulEquiv {G P : Type} [Group G] [Group P] (e : G ≃* P)
     (hs : IsSimpleGroup P) (hperf : Group.IsPerfect P) :
@@ -362,7 +301,7 @@ theorem t158g_isQuasisimple_of_mulEquiv {G P : Type} [Group G] [Group P] (e : G 
   obtain ⟨a, b, hab⟩ := Sec8.Item8KFacts2Proof.exists_ne_comm_of_isPerfect hperf
   have hna : ∃ a b : G, a * b ≠ b * a :=
     ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-  have hZ : Subgroup.center G = ⊥ := T156.center_eq_bot_of_simple_noncomm hna
+  have hZ : Subgroup.center G = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   exact ⟨⟨Group.IsPerfect.commutator_eq_top,
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup⟩, hZ⟩
 
@@ -416,7 +355,7 @@ theorem t158g_exists_mulEquiv_projImage_slPi {Y : Type} [Group Y] {β : MulAut Y
         (CFSG.PGLModel.projImage (Sec4.glPi π 3 (2 ^ f) F)) := by
     intro y
     have hycomm : Subgroup.inclusion hJC y ∈ commutator ↥(fixSubgroup β) := by
-      rw [← CFSG.StandardType.ggCommutator_subgroupOf (fixSubgroup β)]
+      rw [← ggCommutator_subgroupOf (fixSubgroup β)]
       exact hJH ▸ y.2
     have himg : g y ∈ (commutator ↥(fixSubgroup β)).map φ.toMonoidHom :=
       Subgroup.mem_map_of_mem _ hycomm
@@ -534,8 +473,8 @@ theorem t158g_exists_centerQuot_equiv {Ω : Type} [Group Ω] [Finite Ω] {S L : 
   have hgS : c⁻¹ ∈ Subgroup.normalizer (S : Set Ω) := Subgroup.inv_mem _ hcN
   have hgJ : c⁻¹ ∈ Subgroup.normalizer (L : Set Ω) := Subgroup.inv_mem _ hcL
   have hstab : MI.indAut 3 S c hcN ∈ CFSG.GroupActions.subgroupStabAut (chevTransfer 3 S L) :=
-    T158Core.t158Core_chevAut_mem_stab hJK hgS hgJ
-  have hT1 := glaPComponent_chevTransfer Nat.prime_three hbN (isPGroup_zpowers_of_pow_eq_one hb3) hL
+    I141FU9UC.u9_mem_stab hJK hgS hgJ
+  have hT1 := glaPComponent_chevTransfer Nat.prime_three hbN (ggIsPGroup_zpowers hb3) hL
   let π : ↥L →* ↥(chevTransfer 3 S L) :=
     ((chevQuotHom 3 S).comp (Subgroup.inclusion hJK)).codRestrict (chevTransfer 3 S L)
       (fun j => ⟨Subgroup.inclusion hJK j, Subgroup.mem_subgroupOf.2 j.2, rfl⟩)
@@ -546,7 +485,7 @@ theorem t158g_exists_centerQuot_equiv {Ω : Type} [Group Ω] [Finite Ω] {S L : 
     exact ⟨⟨k, Subgroup.mem_subgroupOf.1 hk⟩, rfl⟩
   obtain ⟨ι, hι⟩ := CFSG.LocalAnalysis.GLTheoremA.I141F.u9_exists_pSimple_equiv_centerQuot
     Nat.prime_three (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hL) hTq
-    (isQuasisimple_nontrivial (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hT1)) π hπ
+    (ComponentClassification.Quasisimple.nontrivial (isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hT1)) π hπ
   refine ⟨hstab, ι, ?_⟩
   ext s
   obtain ⟨j, rfl⟩ := chevQuotHom_surjective 3 L s
@@ -594,7 +533,7 @@ theorem t158g_td4_pgl_finish {Ω : Type} [Group Ω] [Finite Ω] {S L : Subgroup 
   classical
   set β := MI.indAut 3 S b hbN with hβdef
   have hq2 : 2 < 2 ^ f := lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf)
-  have hap : IsPGroup 3 (Subgroup.zpowers b) := isPGroup_zpowers_of_pow_eq_one hb3
+  have hap : IsPGroup 3 (Subgroup.zpowers b) := ggIsPGroup_zpowers hb3
   have hJc := glaPComponent_chevTransfer Nat.prime_three hbN hap hL
   have hfixβ : fixSubgroup (chevAut 3 S ⟨b, hbN⟩) = fixSubgroup β := by
     rw [hβdef, T158Core.t158Core_indAut_eq_inv hbN,
@@ -636,12 +575,12 @@ theorem t158gTD4Core_holds : T158GTD4Core := by
   have hcen : Subgroup.center (PSimple 3 S) = ⊥ := Y10F.center_centerQuot_eq_bot hqP
   set β := MI.indAut 3 S b (hN b) with hβdef
   set x := MI.indAut 3 S c (hN c) with hxdef
-  have hβ3 : β ^ 3 = 1 := T156.indAut_pow_eq_one (hN b) hb3
-  have hx3 : x ^ 3 = 1 := T156.indAut_pow_eq_one (hN c) hc3
+  have hβ3 : β ^ 3 = 1 := FP.indAut_pow_eq_one (hN b) hb3
+  have hx3 : x ^ 3 = 1 := FP.indAut_pow_eq_one (hN c) hc3
   have hβx : β * x = x * β := by
     have h3 : MI.indAut 3 S (b * c) (Subgroup.mul_mem _ (hN b) (hN c)) =
         MI.indAut 3 S (c * b) (Subgroup.mul_mem _ (hN c) (hN b)) := T156.indAut_congr hbc _ _
-    rw [T156.indAut_mul (hN b) (hN c), T156.indAut_mul (hN c) (hN b)] at h3
+    rw [T158.t158i_indAut_mul (hN b) (hN c), T158.t158i_indAut_mul (hN c) (hN b)] at h3
     exact h3.symm
   have hβout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (PSimple 3 S) := fun h =>
     hnon.2 (MI.inner_innDiag_any hSc hchev hnon.1 ((MI.indAut_mem_inner_iff_any hqP hnon.1).1 h))
@@ -661,11 +600,11 @@ theorem t158gTD4Core_holds : T158GTD4Core := by
   have hker' : ∀ α : MulAut (PSimple 3 S),
       Θ' α = 1 ↔ α ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner (PSimple 3 S) := by
     intro α
-    rw [← congr_mem_inner_iff e α]
+    rw [← HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α]
     change Θ (MulAut.congr e α) = 1 ↔ _
     rw [← MonoidHom.mem_ker, hker]
     rfl
-  have : IsCyclic (K ≃+* K) := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+  have : IsCyclic (K ≃+* K) := fieldAut_isCyclic K
   have : Finite (K ≃+* K) :=
     Finite.of_injective (fun f : K ≃+* K => (f : K → K)) (fun f g h => RingEquiv.ext (congrFun h))
   have hΘβ1 : Θ' β ≠ 1 := fun h => hβout ((hker' β).1 h)
@@ -679,7 +618,7 @@ theorem t158gTD4Core_holds : T158GTD4Core := by
   have hsfix : s ∈ fixSubgroup β := t158g_fix_of_conj_mul_pow hcen hxeq hβx
   set φ := MulAut.congr e β with hφdef
   have hφ3 : φ ^ 3 = 1 := by rw [hφdef, ← map_pow, hβ3, map_one]
-  have hφout : ¬ KFacts.IsInnerAut φ := fun h => hβout ((congr_mem_inner_iff e β).1 h)
+  have hφout : ¬ KFacts.IsInnerAut φ := fun h => hβout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e β).1 h)
   let eF : ↥(fixSubgroup β) ≃* ↥(fixSubgroup φ) :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroupCongrEquiv e β
   have hfixφ : fixSubgroup φ = Sec4.autFix φ := Subgroup.ext fun _ => Iff.rfl
@@ -708,7 +647,7 @@ theorem t158gTD4Core_holds : T158GTD4Core := by
         Nat.card_congr (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroupCongrEquiv ψ γ).symm.toEquiv,
         hγ, Nat.card_congr eG.toEquiv, CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hk]
     have h12 : (Nat.card (PSimple 3 S)).factorization 2 = 12 * q.exponent := by
-      have h := (td4g2_order hv eS).2
+      have h := (td4_order hv eS).2
       rwa [hq2] at h
     have hfn : FP.fixNum β = Nat.card ↥(fixSubgroup β) := by
       rw [FP.fixNum_eq_card_fixSub, hβdef, FR.fixSub_indAut (hN b), hfixβ]
@@ -736,7 +675,7 @@ theorem t158gTD4Core_holds : T158GTD4Core := by
           Sec13.isSolvable_projImage_glPi_two hPi (by simp [h1])
         have : Group.IsSolvable ↥(fixSubgroup β) :=
           Group.isSolvable_of_isSolvable_injective (f := (eA.trans e₃).toMonoidHom) (eA.trans e₃).injective
-        have hJc := glaPComponent_chevTransfer hp (hN b) (isPGroup_zpowers_of_pow_eq_one hb3) hL
+        have hJc := glaPComponent_chevTransfer hp (hN b) (ggIsPGroup_zpowers hb3) hL
         rw [hfixβ] at hJc
         exact glaPComponent_ne_bot' hJc
           (t158g_eq_bot_of_perfect_of_le_solvable hJc.1 (glaPComponent_perfect hJc))
@@ -756,8 +695,7 @@ open CFSG.Blueprint.Chevalley (Tag TwistTag adjointGroup)
 open CFSG.LieType.Chevalley (graphFixedRootGroup fieldActor fixSubfield exactNormalAut entrywiseAdjointAut
   fixedFieldImage entrywiseFixedGroup)
 open CFSG.HardMathSupport.Lang.D4Three (d4Graph)
-open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived mem_innAutDerived_congr
-  congr_mem_inner_iff)
+open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived mem_innAutDerived_congr)
 open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom)
 open scoped commutatorElement
 
@@ -773,10 +711,6 @@ theorem t158g_d4_index {X : Type} [Group X] (h : catalogIs X isD4any) :
     exact ⟨q, hv, hP, ⟨e⟩⟩
   | _ => exact hP.elim
 
-theorem t158g_four_le_two_pow {n : ℕ} (hn : 2 ≤ n) : 4 ≤ 2 ^ n :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
 theorem t158g_fixSubgroup_sq_eq {G : Type*} [Group G] {α : MulAut G} (h : (α ^ 2) ^ 2 = α) :
     fixSubgroup α = fixSubgroup (α ^ 2) := by
   ext x
@@ -787,13 +721,9 @@ theorem t158g_fixSubgroup_sq_eq {G : Type*} [Group G] {α : MulAut G} (h : (α ^
   · intro hx
     rw [← h, pow_two (α ^ 2), MulAut.mul_apply, hx, hx]
 
-theorem t158g_twoPart_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) : twoPart (a * b) = twoPart a * twoPart b := by
-  unfold twoPart
-  rw [Nat.factorization_mul ha hb, Finsupp.add_apply, pow_add]
-
 theorem t158g_odd_of_twoPart_mul_eq {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (h : twoPart (a * b) = twoPart a) :
     Odd b := by
-  rw [t158g_twoPart_mul ha hb] at h
+  rw [CFSG.LocalAnalysis.GLTheoremA.i133_twoPart_mul_of_ne ha hb] at h
   have hpos : 0 < twoPart a := by
     unfold twoPart
     positivity
@@ -858,31 +788,20 @@ theorem t158g_twoPart_mixed {P : Type} [Group P] [Finite P] {βa βg : MulAut P}
     have := Nat.pow_right_injective le_rfl h4
     omega
 
-theorem t158g_modThree {π : Bool} {n : ℕ} (h : cond π (Even n) (Odd n)) : Sec4.ModThree π (2 ^ n) := by
-  cases π
-  · obtain ⟨m, rfl⟩ := h
-    simp only [Sec4.ModThree, Bool.cond_false]
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  · obtain ⟨m, rfl⟩ := h
-    simp only [Sec4.ModThree, Bool.cond_true]
-    rw [← two_mul, pow_mul, Nat.pow_mod]
-    norm_num
-
 theorem t158g_pow_three_of_conj_mul_pow {R : Type*} [Group R] (hZ : Subgroup.center R = ⊥) {β x : MulAut R}
     {s : R} {j : ℕ} (hxeq : x = MulAut.conj s * β ^ j) (hs : β s = s) (hβ3 : β ^ 3 = 1) (hx3 : x ^ 3 = 1) :
     s ^ 3 = 1 := by
   have hc : Commute (MulAut.conj s) (β ^ j) :=
-    (show Commute (MulAut.conj s) β from t158g_conj_comm hs).pow_right j
+    (show Commute (MulAut.conj s) β from mulAut_conj_commute_of_fixed hs).pow_right j
   have h1 : x ^ 3 = MulAut.conj (s ^ 3) := by
     rw [hxeq, hc.mul_pow, ← pow_mul, mul_comm j 3, pow_mul, hβ3, one_pow, mul_one, map_pow]
   rw [hx3] at h1
-  exact t158g_eq_one_of_conj_eq_one hZ h1.symm
+  exact eq_one_of_conj_eq_one hZ h1.symm
 
 theorem t158g_isQuasisimple_of_simple {G : Type*} [Group G] (hs : IsSimpleGroup G)
     (hna : ∃ a b : G, a * b ≠ b * a) : CFSG.Open.IsQuasisimple G ∧ Subgroup.center G = ⊥ := by
   have := hs
-  have hZ : Subgroup.center G = ⊥ := T156.center_eq_bot_of_simple_noncomm hna
+  have hZ : Subgroup.center G = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hperf : commutator G = ⊤ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
     · exfalso
@@ -896,26 +815,11 @@ theorem t158g_isQuasisimple_of_simple {G : Type*} [Group G] (hs : IsSimpleGroup 
     · exact h
   exact ⟨⟨hperf, ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).isSimpleGroup⟩, hZ⟩
 
-theorem t158g_conj_mem_commutator {G : Type*} [Group G] {C : Subgroup G} {f t : G} (hf : f ∈ C)
-    (ht : t ∈ (⁅C, C⁆ : Subgroup G)) : f * t * f⁻¹ ∈ (⁅C, C⁆ : Subgroup G) := by
-  have hC : C.map (MulAut.conj f).toMonoidHom = C := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact C.mul_mem (C.mul_mem hf hy) (C.inv_mem hf)
-    · intro hx
-      refine ⟨f⁻¹ * x * f, C.mul_mem (C.mul_mem (C.inv_mem hf) hx) hf, ?_⟩
-      show f * (f⁻¹ * x * f) * f⁻¹ = x
-      group
-  have h := Subgroup.mem_map_of_mem (MulAut.conj f).toMonoidHom ht
-  rw [Subgroup.map_commutator, hC] at h
-  exact h
-
 theorem t158g_conj_pow_transport {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {β β' : MulAut X} {s : Y}
     {j : ℕ} (h : MulAut.congr e β' = MulAut.conj s * MulAut.congr e β ^ j) :
     β' = MulAut.conj (e.symm s) * β ^ j := by
   apply (MulAut.congr e).injective
-  rw [map_mul, map_pow, h, MI.congr_conj, MulEquiv.apply_symm_apply]
+  rw [map_mul, map_pow, h, congr_conj', MulEquiv.apply_symm_apply]
 
 theorem t158g_noncomm_of_glaPComponent {G : Type} [Group G] [Finite G] {X J : Subgroup G}
     (hJ : GLAPComponent 3 X J) : ∃ a b : ↥J, a * b ≠ b * a := by
@@ -943,7 +847,7 @@ theorem t158g_fixNum_card_transfer {Ω : Type} [Group Ω] [Finite Ω] {S L : Sub
   have hQ : MulAut.congr eQ (centerQuotientHom ↥J ρ) = ρ := by
     refine MulEquiv.ext fun x => ?_
     have hx : x = eQ (QuotientGroup.mk x) := (hmk x).symm
-    rw [hx, T158Core.t158Core_congr_apply_apply]
+    rw [hx, congr_apply_mk]
     have h1 : centerQuotientHom ↥J ρ (QuotientGroup.mk x) = QuotientGroup.mk (ρ x) :=
       CFSG.ComponentClassification.PerfectAutomorphisms.onCenterQuotient_apply_mk ρ x
     rw [h1, hmk, hmk]
@@ -976,7 +880,7 @@ theorem t158g_d4_model {X : Type} [Group X] (h : catalogIs X isD4any) :
       Nonempty (X ≃* adjointGroup Tag.D4 F) := by
   obtain ⟨q, hv, hq2, ⟨eS⟩⟩ := t158g_d4_index h
   let F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩)
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hFcard : Nat.card F = 2 ^ q.exponent := by
     change Nat.card ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) = 2 ^ q.exponent
     rw [TauCeti.ValidLieTypeIndex.card_fixedField,
@@ -1019,10 +923,10 @@ theorem t158g_d4_field_fix {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 1 ≤
   have hr2 : ringChar F = 2 := ringChar.eq F 2
   obtain ⟨d, T, hd0, hdf, hT, hT3, hσT⟩ :=
     CFSG.HardMathSupport.Lang.E6Descent.exists_frobenius_of_cube Nat.prime_two hn F hF σ hσ3 hσ1
-  rw [CFSG.HardMathSupport.Lang.E6Descent.d4Graph_zero, mul_one] at hα
+  rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hα
   have hK4 : 4 ≤ Nat.card F := by
     rw [hF]
-    exact t158g_four_le_two_pow (by omega)
+    exact four_le_two_pow (by omega)
   have hKd : Nat.card F = (2 ^ d) ^ 3 := by rw [hF, ← pow_mul, hdf]
   have hfix : Nat.card (fixSubfield T) = 2 ^ d :=
     CFSG.RankThree.PartOne.card_fixSubfield_cube_row Nat.prime_two hd0 hKd T hT
@@ -1066,7 +970,7 @@ theorem t158g_d4_graphField_fix {F : Type} [Field F] [Finite F] {n : ℕ} (hn : 
     CFSG.HardMathSupport.Lang.E6Descent.exists_frobenius_eq_or_inv_of_orderOf_three Nat.prime_two hn F hF σ hord
   have hK4 : 4 ≤ Nat.card F := by
     rw [hF]
-    exact t158g_four_le_two_pow (by omega)
+    exact four_le_two_pow (by omega)
   have hKe : Nat.card F = (2 ^ e) ^ 3 := by rw [hF, ← pow_mul, hef]
   let q₀ : TauCeti.PrimePower := ⟨2, e, Nat.prime_two, he⟩
   have hq₀card : q₀.card = 2 ^ e := TauCeti.PrimePower.card_def q₀
@@ -1190,16 +1094,16 @@ theorem t158g_card_projImage {π : Bool} {n : ℕ} {F : Type} [Field F] [Finite 
   have hodd : Odd (((2 ^ n) ^ 2 - 1) * cond π ((2 ^ n) ^ 3 - 1) ((2 ^ n) ^ 3 + 1)) := by
     refine Odd.mul ?_ ?_
     · rw [← pow_mul]
-      exact t158g_odd_two_pow_sub_one (by omega)
+      exact CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)
     · cases π
       · have hE : Even ((2 ^ n) ^ 3) :=
           Nat.even_pow.2 ⟨Nat.even_pow.2 ⟨even_two, by omega⟩, by norm_num⟩
         exact hE.add_one
       · rw [Bool.cond_true, ← pow_mul]
-        exact t158g_odd_two_pow_sub_one (by omega)
+        exact CFSG.Quasithin.Vol2.Ch10.SecA.odd_two_pow_sub_one (by omega)
   have hG : twoPart (Nat.card ↥(CFSG.PGLModel.projImage (Sec4.glPi π 3 (2 ^ n) F))) = 2 ^ (3 * n) := by
     have h2n : ((2 : ℕ) ^ n) ^ 3 = 2 ^ (3 * n) := by rw [← pow_mul, mul_comm]
-    have key := FQ.twoPart_two_pow_mul_odd (N := 3 * n) hodd
+    have key := K155X.l154d4tp_twoPart_two_pow_mul_odd (a := 3 * n) hodd
     rw [← h2n] at key
     rw [h1, mul_assoc, key, h2n]
   have hS0 : Nat.card ↥(CFSG.PGLModel.projImage (Sec4.slPi π 3 (2 ^ n) F)) ≠ 0 := by
@@ -1225,7 +1129,7 @@ theorem t158g_innDiagOn_of_conj_mem_transfer {Ω : Type} [Group Ω] [Finite Ω] 
   have hcl : c * (l₀ : Ω) ∈ Subgroup.normalizer (S : Set Ω) := Subgroup.mul_mem _ hcN hl₀N
   have hwN : c * (l₀ : Ω) * b ^ (-(j : ℤ)) ∈ Subgroup.normalizer (S : Set Ω) := Subgroup.mul_mem _ hcl hbjN
   have h1 : MI.indAut 3 S (c * (l₀ : Ω) * b ^ (-(j : ℤ))) hwN = 1 := by
-    rw [T156.indAut_mul hcl hbjN, T156.indAut_mul hcN hl₀N, T156.indAut_zpow hbN, t158g_indAut_of_mem l₀, hxeq, hl₀]
+    rw [T158.t158i_indAut_mul hcl hbjN, T158.t158i_indAut_mul hcN hl₀N, F151.sympTrans_indAut_zpow hbN, t158g_indAut_of_mem l₀, hxeq, hl₀]
     rw [map_inv]
     group
   have hcomm := t158g_comm_of_indAut_eq_one Nat.prime_three hcore hSc hwN h1
@@ -1257,7 +1161,7 @@ theorem t158g_cube_of_fgOn {Ω : Type} [Group Ω] [Finite Ω] {S L : Subgroup Ω
     (hZ : Subgroup.center ↥(chevTransfer 3 S L) = ⊥) :
     twoPart (Nat.card ↥(chevTransfer 3 S L ⊓ fixSubgroup (MI.indAut 3 S c hcN))) ^ 3 =
       twoPart (Nat.card ↥(chevTransfer 3 S L)) := by
-  have hcL : c ∈ Subgroup.normalizer (L : Set Ω) := t158g_normalizer_of_fgOn hFG
+  have hcL : c ∈ Subgroup.normalizer (L : Set Ω) := T158.t158m_fgOn_normalizer hFG
   have hcube : centCard2 3 L c ^ 3 = card2 3 L := by
     rcases hFG with hF | hG
     · exact (FP.i91CentPartAt_of_stOrder (G := Ω) Nat.prime_three (by norm_num)
@@ -1343,7 +1247,7 @@ theorem t158g_g2_component {P : Type} [Group P] [Finite P] {β : MulAut P} {J : 
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hge
     have hq := CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card k h3
     have hsG : IsSimpleGroup ↥(adjointGroup Tag.G2 k) :=
-      CFSG.LieType.SeitzGeneration.isSimpleGroup_adjointGroup_of_isQuasisimple hq
+      SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple hq
     have hsC : IsSimpleGroup ↥(fixSubgroup β) := (MulEquiv.isSimpleGroup_congr φ).2 hsG
     have hJC : J = fixSubgroup β := CFSG.StandardType.ggEq_of_isSubnormal_of_isSimpleGroup hsub hsC hJne
     have : Group.IsPerfect ↥(adjointGroup Tag.G2 k) := hq.1
@@ -1401,17 +1305,17 @@ theorem t158g_d4_side {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω} {y y'
   set β := MI.indAut 3 S y hyN with hβdef
   set β' := MI.indAut 3 S y' hy'N with hβ'def
   set α := MulAut.congr e β with hαdef
-  have hβ3 : β ^ 3 = 1 := T156.indAut_pow_eq_one hyN hy3
-  have hβ'3 : β' ^ 3 = 1 := T156.indAut_pow_eq_one hy'N hy'3
+  have hβ3 : β ^ 3 = 1 := FP.indAut_pow_eq_one hyN hy3
+  have hβ'3 : β' ^ 3 = 1 := FP.indAut_pow_eq_one hy'N hy'3
   have hββ' : β * β' = β' * β := by
     have h3 : MI.indAut 3 S (y' * y) (Subgroup.mul_mem _ hy'N hyN) =
         MI.indAut 3 S (y * y') (Subgroup.mul_mem _ hyN hy'N) := T156.indAut_congr hyy'.symm _ _
-    rw [T156.indAut_mul hy'N hyN, T156.indAut_mul hyN hy'N] at h3
+    rw [T158.t158i_indAut_mul hy'N hyN, T158.t158i_indAut_mul hyN hy'N] at h3
     exact h3
   have hα3 : α ^ 3 = 1 := by rw [hαdef, ← map_pow, hβ3, map_one]
   have hαout : α ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (adjointGroup Tag.D4 F) :=
-    fun h => hout ((congr_mem_inner_iff e β).1 h)
-  have hap : IsPGroup 3 (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hy3
+    fun h => hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e β).1 h)
+  have hap : IsPGroup 3 (Subgroup.zpowers y) := ggIsPGroup_zpowers hy3
   have hJc := glaPComponent_chevTransfer Nat.prime_three hyN hap hL
   have hfixβ : fixSubgroup (chevAut 3 S ⟨y, hyN⟩) = fixSubgroup β := by
     rw [hβdef, T158Core.t158Core_indAut_eq_inv hyN,
@@ -1422,7 +1326,7 @@ theorem t158g_d4_side {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω} {y y'
     CFSG.Assembly.isSubnormal_iff_open.2 hJc.2.1
   have hnotInn : ¬ InnDiagOn 3 (Subgroup.zpowers y') L :=
     t158g_not_innDiagOn_of_fgOn Nat.prime_three (by norm_num) hFG
-  have hy'L : y' ∈ Subgroup.normalizer (L : Set Ω) := t158g_normalizer_of_fgOn hFG
+  have hy'L : y' ∈ Subgroup.normalizer (L : Set Ω) := T158.t158m_fgOn_normalizer hFG
   have hsfix : ∀ (s : PSimple 3 S) (j : ℕ), β' = MulAut.conj s * β ^ j → s ∈ fixSubgroup β :=
     fun s j h => t158g_fix_of_conj_mul_pow hcen h hββ'
   let eF : ↥(fixSubgroup β) ≃* ↥(fixSubgroup α) :=
@@ -1433,7 +1337,7 @@ theorem t158g_d4_side {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω} {y y'
   ·
     subst hε0
     obtain ⟨d, k, _, _, hd, hdn, hk, ⟨eD⟩⟩ := t158g_d4_field_fix hn hF hα3 g a hσ3 hσ1 hαeq
-    obtain ⟨hsD, u, v, huv⟩ := CFSG.HardMathSupport.Dickson.Sec6.I923.D4Aux.isSimple_adjointD4 k
+    obtain ⟨hsD, u, v, huv⟩ := MovingAround.Inputs141d.isSimpleGroup_adjointGroup_D4' k
     let eC : ↥(fixSubgroup β) ≃* ↥(adjointGroup Tag.D4 k) := eF.trans eD
     have hsC : IsSimpleGroup ↥(fixSubgroup β) := (MulEquiv.isSimpleGroup_congr eC).2 hsD
     have hJC : chevTransfer 3 S L = fixSubgroup β :=
@@ -1520,7 +1424,7 @@ theorem t158g_d4_side {Ω : Type} [Group Ω] [Finite Ω] {S : Subgroup Ω} {y y'
           Or.inr ⟨⟨ε, hε', g, a, hαeq⟩, fun _ => ⟨?_, ?_, Or.inr ?_⟩⟩⟩
         · intro f hf t ht
           rw [hJH] at ht ⊢
-          exact t158g_conj_mem_commutator hf ht
+          exact conj_mem_commutator_self hf ht
         · rw [Nat.card_congr eC.toEquiv, hcardG, Nat.card_congr eJ.toEquiv, mul_comm,
             FP.twoPart_mul_odd (by decide) Nat.card_pos.ne']
         · rw [Nat.card_congr eJ.toEquiv, h2S]
@@ -1562,14 +1466,14 @@ theorem t158g_d4_false_of_fgOn : ∀ (Ω : Type) [Group Ω] [Finite Ω] (S : Sub
     exact hA1 s 0 (by rw [pow_zero, mul_one]; exact hs.symm)
   obtain ⟨-, hs2, hna2, hJ2le, hT2⟩ :=
     t158g_d4_side hcore hSc hcen (hN x₂) (hN x₁) hn hF e hx2 hx1 hc.symm hL2 hC2 hF12 hout2
-  have hβ₁3 : β₁ ^ 3 = 1 := T156.indAut_pow_eq_one (hN x₁) hx1
-  have hβ₂3 : β₂ ^ 3 = 1 := T156.indAut_pow_eq_one (hN x₂) hx2
+  have hβ₁3 : β₁ ^ 3 = 1 := FP.indAut_pow_eq_one (hN x₁) hx1
+  have hβ₂3 : β₂ ^ 3 = 1 := FP.indAut_pow_eq_one (hN x₂) hx2
   set α₁ := MulAut.congr e β₁ with hα₁
   set α₂ := MulAut.congr e β₂ with hα₂
   have hα₁3 : α₁ ^ 3 = 1 := by rw [hα₁, ← map_pow, hβ₁3, map_one]
   have hα₂3 : α₂ ^ 3 = 1 := by rw [hα₂, ← map_pow, hβ₂3, map_one]
   have hα₁out : α₁ ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner (adjointGroup Tag.D4 F) :=
-    fun h => hout1 ((congr_mem_inner_iff e β₁).1 h)
+    fun h => hout1 ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e β₁).1 h)
   have hfin : ∀ (s : adjointGroup Tag.D4 F) (j : ℕ), α₂ ≠ MulAut.conj s * α₁ ^ j := fun s j h =>
     hA1 (e.symm s) j (t158g_conj_pow_transport e h)
   obtain ⟨hTq1, hZ1⟩ := t158g_isQuasisimple_of_simple hs1 hna1
@@ -1583,7 +1487,7 @@ theorem t158g_d4_false_of_fgOn : ∀ (Ω : Type) [Group Ω] [Finite Ω] (S : Sub
     have hf2 := t158g_fieldPart_of_hasNF hNF2
     have hσ₁3 : σ₁ ^ 3 = 1 := by rw [← hf1, ← map_pow, hα₁3, map_one]
     have hσ₂3 : σ₂ ^ 3 = 1 := by rw [← hf2, ← map_pow, hα₂3, map_one]
-    have : IsCyclic (F ≃+* F) := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+    have : IsCyclic (F ≃+* F) := fieldAut_isCyclic F
     have : Finite (F ≃+* F) :=
       Finite.of_injective (fun f : F ≃+* F => (f : F → F)) (fun f g h => RingEquiv.ext (congrFun h))
     obtain ⟨j, hj3, hj⟩ := T158Core.t158Core_pow_of_cyclic hσ₁3 hσ₁ hσ₂3

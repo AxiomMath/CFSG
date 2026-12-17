@@ -22,7 +22,7 @@ theorem modelHom_x_mul_x2 (hn : 1 ≤ n) :
     wreathModelHom S e (Original.x (2 ^ n)) * wreathModelHom S e (Original.x2 (2 ^ n)) =
       wreathModelHom S e (Original.t (2 ^ n) ^ (2 ^ n / 2)) := by
   rw [← map_mul, x_eq_element, x2_eq_element, t_half_eq_element, element_base_mul,
-    half_add_half n hn, add_zero]
+    CFSG.Wreathed.vCyclic_twice_half_height n hn, add_zero]
 
 theorem modelHom_x2_mul_t_half :
     wreathModelHom S e (Original.x2 (2 ^ n)) *

@@ -401,9 +401,6 @@ private theorem weylAction_rho {w : (CFSG.LieType.RootSystem.coxeterMatrix
   rw [hw] at h
   exact h.symm
 
-private theorem rhoPerm_rhoPerm : ∀ i : Fin (Tag.rank .E6), rhoPerm (rhoPerm i) = i := by
-  decide
-
 private theorem cartan_rhoPerm :
     ∀ i : Fin (Tag.rank .E6), rhoPerm i ≠ i → Tag.cartan .E6 i (rhoPerm i) = 0 := by
   decide
@@ -440,7 +437,7 @@ theorem fixedGroup_le_twistedGenE6 (hθ : ∀ c, θ (θ c) = c) :
     exact hproj Ψ (fun α hα => (hΨ α hα).1)
       (iSup_rootGroup_inf_fixedGroup_le θ hht hΨ hcl hρ (Subgroup.mem_inf.2 ⟨hv, hvfix⟩))
   ·
-    exact nrep_mem_of_weylPerm_eq hct hσ.cartan_perm rhoPerm_rhoPerm cartan_rhoPerm
+    exact nrep_mem_of_weylPerm_eq hct hσ.cartan_perm rhoPerm_apply_rhoPerm cartan_rhoPerm
       (fun i hi => nm_mem_twistedGenE6_of_fixed hi)
       (fun i hi => nm_mul_nm_mem_twistedGenE6 hθ hi) hw
   ·

@@ -2,9 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6PrimeCentralizers
 public import CFSG.LocalAnalysis.StandardType.GGTwE6Retoralize
-public import CFSG.LocalAnalysis.StandardType.GGTwE6WeylTorusOrders
 public import CFSG.LocalAnalysis.StandardType.GGTwE6TorusMeetGamma
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoModel
+import Certificates.Kernel.TwE6Det.Assembly
 
 public section
 
@@ -60,7 +60,7 @@ theorem twE6OddSpectrum_holds
     simpa [hq] using hal c
   have hdvd := twE6_torus_meet_gamma_dvd Fr halg D' hFr hΦD
   obtain ⟨v, M, hv, hcard⟩ := twE6_card_torus Fr hFr D' hΦD
-  obtain ⟨h13, h19⟩ := twE6_charpoly_two_spec v M hv
+  obtain ⟨h13, h19⟩ := CertificateChecks.KernelTwE6Det.charpoly_two v M hv
   set c : ModGL TwistTag.E6.tag L := D'.g0⁻¹ * S.D.g0 with hc
   set y : ModGL TwistTag.E6.tag L := c * (x : ModGL TwistTag.E6.tag L) * c⁻¹ with hy
   have hord : orderOf y = orderOf x := by

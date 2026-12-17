@@ -26,19 +26,11 @@ section Section10
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_malpha_le_maximal
-    {M : Subgroup G} :
-    section10Malpha M ≤ M := by
-  intro x hx
-  rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-  exact y.property
-
-omit [Finite G] [IsMinCE G] in
 private theorem CFSG.section10_centralizerIn_malpha_le_centralizerIn_maximal
     {M X : Subgroup G} :
     subgroupCentralizerIn (section10Malpha M) X ≤ subgroupCentralizerIn M X := by
   intro x hx
-  exact ⟨section10_malpha_le_maximal hx.1, hx.2⟩
+  exact ⟨CFSG.section10_malpha_le hx.1, hx.2⟩
 
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section10_subgroupCentralizerIn_maximal_proper
@@ -57,8 +49,8 @@ public theorem CFSG.section10_groupRank_le_of_le
   let A' : Subgroup B := A.subgroupOf B
   let e : A' ≃* A := Subgroup.subgroupOfEquivOfLe (H := A) (K := B) hAB
   exact
-    (section10_groupRank_le_of_equiv_pre (R := A') (S := A) e).trans
-      (section8_groupRank_le_of_subgroup A')
+    (CFSG.groupRank_le_of_equiv (R := A') (S := A) e).trans
+      (CFSG.groupRank_le_of_subgroup A')
 
 private theorem CFSG.section10_lemma_10_3_rank_ge_three
     {M X : Subgroup G}
@@ -85,7 +77,7 @@ private theorem CFSG.section10_exists_prime_rank_two_in_centralizer_of_rank_two
       IsPGroup p.val A ∧ IsMulCommutative A ∧ 2 ≤ generatorRank A := by
   have htwo : 2 ≤ groupRank (subgroupCentralizerIn (section10Malpha M) X) := by
     omega
-  exact section10_exists_pSubgroup_two_le_generatorRank_of_two_le_groupRank_pre htwo
+  exact CFSG.section9_c92_exists_pSubgroup_two_le_generatorRank_of_two_le_groupRank htwo
 
 omit [IsMinCE G] in
 public theorem CFSG.section10_prime_dvd_card_of_pSubgroup_two_le_generatorRank_pre
@@ -129,15 +121,6 @@ private theorem CFSG.section10_malpha_eq_piCoreIn (M : Subgroup G) :
     section10Malpha M = piCoreIn (section10AlphaPrimes M) M := by
   rfl
 
-omit [IsMinCE G] in
-private theorem CFSG.section10_le_normalizer_malpha_of_le_maximal
-    {M X : Subgroup G} (hXle : X ≤ M) :
-    X ≤ Subgroup.normalizer (section10Malpha M : Set G) := by
-  rw [section10_malpha_eq_piCoreIn]
-  exact section8_le_normalizer_piCoreIn_of_le_normalizer
-    (G := G) (π := section10AlphaPrimes M) (H := M) (P := X)
-    (hXle.trans Subgroup.le_normalizer)
-
 private theorem CFSG.section10_coprime_card_of_isPiSubgroup_compl_malpha
     {M X : Subgroup G} (hM : M ∈ section9MaximalSubgroups G)
     (hXpi : IsPiSubgroup (section10AlphaPrimes M)ᶜ X) :
@@ -155,7 +138,7 @@ private theorem CFSG.section10_coprime_card_of_isPiSubgroup_compl_malpha
   exact (hXπgroup q' hqX) (hMαπgroup q' hqMα)
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_centralizer_witness_image_isInvariant
+public theorem CFSG.section10_centralizer_witness_image_isInvariant
     {M X : Subgroup G} [Subgroup.Normalizes X (section10Malpha M)]
     (A : Subgroup (subgroupCentralizerIn (section10Malpha M) X)) :
     let C : Subgroup G := subgroupCentralizerIn (section10Malpha M) X
@@ -211,7 +194,7 @@ private theorem CFSG.section10_exists_invariant_sylow_malpha_containing_witness
   have hAαp : IsPGroup p.val Aα := by
     simpa [Aα] using IsPGroup.map (p := p.val) (H := A) hAp ι
   have hAαπ : IsPiSubgroup (G := section10Malpha M) ({p} : Set Nat.Primes) Aα :=
-    section8_isPiSubgroup_singleton_of_isPGroup (G := section10Malpha M)
+    CFSG.isPiSubgroup_singleton_of_isPGroup (G := section10Malpha M)
       (H := Aα) (q := p) hAαp
   have hAαinv : IsInvariant X (section10Malpha M) Aα := by
     simpa [Aα, C, ι] using
@@ -219,7 +202,7 @@ private theorem CFSG.section10_exists_invariant_sylow_malpha_containing_witness
   have hMαproper : section10Malpha M ≠ ⊤ := by
     intro htop
     have htop_le_M : (⊤ : Subgroup G) ≤ M := by
-      simpa [htop] using (section10_malpha_le_maximal (G := G) (M := M))
+      simpa [htop] using (CFSG.section10_malpha_le (G := G) (M := M))
     exact hM.1 (eq_top_iff.2 htop_le_M)
   have hMαsolv : Group.IsSolvable (section10Malpha M) :=
     IsMinCE.proper_subgroups_solvable (section10Malpha M) (lt_top_iff_ne_top.2 hMαproper)
@@ -228,12 +211,12 @@ private theorem CFSG.section10_exists_invariant_sylow_malpha_containing_witness
     section10_coprime_card_of_isPiSubgroup_compl_malpha
       (G := G) (M := M) (X := X) hM hXpi
   obtain ⟨H, hHHall, hHinv, hAαH⟩ :=
-    proposition_1_5_b (G := section10Malpha M) (A := X)
+    CFSG.exists_isHallSubgroup_isInvariant_of_isPiSubgroup (G := section10Malpha M) (A := X)
       hMαsolv hcop_X_malpha ({p} : Set Nat.Primes) Aα hAαπ hAαinv
   have hHπ : IsPiSubgroup (G := section10Malpha M) ({p} : Set Nat.Primes) H :=
     hHHall.p_in_pi_of_p_dvd_card
   have hHp : IsPGroup p.val H :=
-    section8_isPGroup_of_isPiSubgroup_singleton (G := section10Malpha M)
+    CFSG.isPGroup_of_isPiSubgroup_singleton (G := section10Malpha M)
       (H := H) (q := p) hHπ
   have hp_not_dvd_index : ¬ p.val ∣ H.index := by
     intro hpidx
@@ -304,22 +287,6 @@ private theorem CFSG.section10_exists_rank_two_elementary_in_centralizer_witness
         (G' := subgroupCentralizerIn (section10Malpha M) X) A.subtype
   exact ⟨E, hE_le_A, hEcard, hEelem⟩
 
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_exists_maximal_elementaryAbelianSubgroup_containing_pre
-    {p : ℕ} [Fact p.Prime]
-    {R : Type*} [Group R] [Finite R] {E : Subgroup R}
-    (hEelem : IsElementaryAbelian p E) :
-    ∃ B : Subgroup R, E ≤ B ∧ B ∈ maximalElementaryAbelianSubgroups p R := by
-  classical
-  let s : Set (Subgroup R) := {A | E ≤ A ∧ IsElementaryAbelian p A}
-  have hsfin : s.Finite := Set.toFinite s
-  have hsne : s.Nonempty := ⟨E, le_rfl, hEelem⟩
-  obtain ⟨B, hBmax⟩ := hsfin.exists_maximal hsne
-  refine ⟨B, hBmax.1.1, ?_⟩
-  refine ⟨hBmax.1.2, ?_⟩
-  intro C hBC hCelem
-  exact le_antisymm hBC (hBmax.2 ⟨hBmax.1.1.trans hBC, hCelem⟩ hBC)
-
 omit [IsMinCE G] in
 public theorem CFSG.section10_groupRank_at_least_two_of_elementaryAbelian_subgroup_card_p_sq_early
     {p : ℕ} [Fact p.Prime] {R : Type*} [Group R] [Finite R]
@@ -344,26 +311,6 @@ public theorem CFSG.section10_groupRank_at_least_two_of_elementaryAbelian_subgro
     (section10_generatorRank_le_groupRank_of_subgroup_pre
       (G := R) (q := p) (Fact.out : Nat.Prime p) hAK hAp hAcomm)
 
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_generatorRank_at_least_three_of_elementaryAbelian_card_gt_p_sq_early
-    {p : ℕ} [Fact p.Prime] {A : Type*} [Group A] [Finite A]
-    [IsElementaryAbelian p A] (hgt : p ^ 2 < Nat.card A) :
-    3 ≤ generatorRank A := by
-  let : CommGroup A := IsMulCommutative.instCommGroup
-  have hcard_dvd : Nat.card A ∣ p ^ Group.rank A := by
-    simpa using card_dvd_exponent_pow_rank' (G := A) (n := p) (fun a =>
-      Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-        (show Monoid.exponent A ∣ p by simpa using IsElementaryAbelian.exponent_dvd_p p A) a)
-  have hnot_le_two : ¬ Group.rank A ≤ 2 := by
-    intro hle_two
-    have hcard_le : Nat.card A ≤ p ^ Group.rank A :=
-      Nat.le_of_dvd (pow_pos (Nat.Prime.pos (Fact.out : Nat.Prime p)) _) hcard_dvd
-    have hpow_le : p ^ Group.rank A ≤ p ^ 2 :=
-      Nat.pow_le_pow_right (Nat.Prime.pos (Fact.out : Nat.Prime p)) hle_two
-    exact (not_lt_of_ge (hcard_le.trans hpow_le)) hgt
-  have hle_rank : 3 ≤ Group.rank A := by omega
-  simpa [generatorRank_eq_group_rank] using hle_rank
-
 omit [IsMinCE G] in
 private theorem CFSG.section10_groupRank_at_least_three_of_elementaryAbelian_subgroup_card_gt_p_sq_early
     {p : ℕ} [Fact p.Prime] {R : Type*} [Group R] [Finite R]
@@ -372,88 +319,13 @@ private theorem CFSG.section10_groupRank_at_least_three_of_elementaryAbelian_sub
     3 ≤ groupRank K := by
   have : IsElementaryAbelian p A := hAelem
   have hAgen : 3 ≤ generatorRank A :=
-    section10_generatorRank_at_least_three_of_elementaryAbelian_card_gt_p_sq_early
+    CFSG.section9_generatorRank_at_least_three_of_elementaryAbelian_card_gt_p_sq
       (p := p) (A := A) hAcard
   have hAp : IsPGroup p A := IsElementaryAbelian.isPGroup p A
   have hAcomm : IsMulCommutative A := inferInstance
   exact hAgen.trans
     (section10_generatorRank_le_groupRank_of_subgroup_pre
       (G := R) (q := p) (Fact.out : Nat.Prime p) hAK hAp hAcomm)
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_isElementaryAbelian_of_prime_card_isCyclic_early
-    {p : ℕ} [Fact p.Prime]
-    {H : Type*} [Group H] [Finite H] [IsCyclic H]
-    (hcard : Nat.card H = p) :
-    IsElementaryAbelian p H := by
-  let : CommGroup H := IsCyclic.commGroup
-  refine
-    { toIsMulCommutative := { is_comm := ⟨mul_comm⟩ }
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro x
-  exact orderOf_dvd_iff_pow_eq_one.mp <| by
-    simpa [hcard] using (orderOf_dvd_natCard x)
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section10_isElementaryAbelian_sup_of_le_centralizer_early
-    {p : ℕ} [Fact p.Prime]
-    {H : Type*} [Group H]
-    {E C : Subgroup H}
-    [IsElementaryAbelian p E] [IsElementaryAbelian p C]
-    (hCE : C ≤ Subgroup.centralizer (E : Set H)) :
-    IsElementaryAbelian p ↥(E ⊔ C) := by
-  classical
-  let s : Set H := (E : Set H) ∪ (C : Set H)
-  have hcomm_s : ∀ x ∈ s, ∀ y ∈ s, x * y = y * x := by
-    intro x hx y hy
-    rcases hx with hxE | hxC
-    · rcases hy with hyE | hyC
-      · simpa using congrArg Subtype.val
-          ((IsMulCommutative.is_comm (M := E)).comm ⟨x, hxE⟩ ⟨y, hyE⟩)
-      · exact (Subgroup.mem_centralizer_iff.mp (hCE hyC)) x hxE
-    · rcases hy with hyE | hyC
-      · exact ((Subgroup.mem_centralizer_iff.mp (hCE hxC)) y hyE).symm
-      · simpa using congrArg Subtype.val
-          ((IsMulCommutative.is_comm (M := C)).comm ⟨x, hxC⟩ ⟨y, hyC⟩)
-  have hsup : E ⊔ C = Subgroup.closure s := by
-    simpa [s] using (Subgroup.sup_eq_closure E C)
-  refine
-    { toIsMulCommutative := by
-        rw [hsup]
-        exact Subgroup.isMulCommutative_closure (fun x hx y hy _ => hcomm_s x hx y hy)
-      exponent_dvd_p := ?_ }
-  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
-  intro x
-  apply Subtype.ext
-  have hxcl : (x : H) ∈ Subgroup.closure s := by
-    simpa [hsup] using x.property
-  exact
-    Subgroup.closure_induction (k := s)
-      (p := fun z hz => z ^ p = 1) (x := (x : H)) (by
-        intro y hy
-        rcases hy with hyE | hyC
-        · have hypow : (⟨y, hyE⟩ : E) ^ p = 1 :=
-            Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-              (IsElementaryAbelian.exponent_dvd_p p E) ⟨y, hyE⟩
-          simpa using congrArg Subtype.val hypow
-        · have hypow : (⟨y, hyC⟩ : C) ^ p = 1 :=
-            Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-              (IsElementaryAbelian.exponent_dvd_p p C) ⟨y, hyC⟩
-          simpa using congrArg Subtype.val hypow) (by simp) (by
-        intro y z hy hz hypow hzpow
-        have hyz_comm : Commute y z := by
-          have hclosure_comm : IsMulCommutative ↥(Subgroup.closure s) :=
-            Subgroup.isMulCommutative_closure (fun x hx y hy _ => hcomm_s x hx y hy)
-          show y * z = z * y
-          simpa using congrArg Subtype.val
-            (hclosure_comm.is_comm.comm
-              (⟨y, hy⟩ : Subgroup.closure s) (⟨z, hz⟩ : Subgroup.closure s))
-        calc
-          (y * z) ^ p = y ^ p * z ^ p := by simpa using hyz_comm.mul_pow p
-          _ = 1 := by simp [hypow, hzpow]) (by
-        intro y hy hypow
-        simpa [inv_pow] using congrArg Inv.inv hypow) hxcl
 
 private theorem CFSG.section10_centralizer_rank_le_two_of_not_unique_image
     {R : Type*} [Group R] [Finite R] {K : Subgroup G}
@@ -470,7 +342,7 @@ private theorem CFSG.section10_centralizer_rank_le_two_of_not_unique_image
   let e : C_R ≃* C_G := Subgroup.equivMapOfInjective C_R f hf
   have hC_G_rank : 3 ≤ groupRank C_G := by
     exact hCrank.trans
-      (section10_groupRank_le_of_equiv_pre (R := C_G) (S := C_R) e.symm)
+      (CFSG.groupRank_le_of_equiv (R := C_G) (S := C_R) e.symm)
   have hC_G_le : C_G ≤ Subgroup.centralizer (K : Set G) := by
     intro y hy
     rw [Subgroup.mem_centralizer_iff]
@@ -500,7 +372,7 @@ private theorem CFSG.section10_orderOf_mem_of_centralizer_rank_le_two_early
   have hZelem : IsElementaryAbelian p Z := by
     have hZcyc : IsCyclic Z := Subgroup.isCyclic_zpowers g
     let : IsCyclic Z := hZcyc
-    exact section10_isElementaryAbelian_of_prime_card_isCyclic_early (p := p) hZcard
+    exact CFSG.isElementaryAbelian_of_prime_card_isCyclic (p := p) hZcard
   have hZ_le_cent : Z ≤ Subgroup.centralizer (B : Set R) := by
     exact (Subgroup.zpowers_le).2 hgcent
   let S : Subgroup R := B ⊔ Z
@@ -508,7 +380,7 @@ private theorem CFSG.section10_orderOf_mem_of_centralizer_rank_le_two_early
     let : IsElementaryAbelian p B := hBelem
     let : IsElementaryAbelian p Z := hZelem
     simpa [S] using
-      section10_isElementaryAbelian_sup_of_le_centralizer_early
+      CFSG.isElementaryAbelian_sup_of_le_centralizer_local
         (p := p) (E := B) (C := Z) hZ_le_cent
   have hB_lt_S : B < S := by
     refine lt_of_le_of_ne le_sup_left ?_
@@ -563,7 +435,7 @@ public theorem CFSG.section10_malpha_sylow_groupRank_ge_three_of_mem_alpha_early
   have : Fact p.val.Prime := ⟨p.property⟩
   have hprankM : 3 ≤ primeRank p.val M := Nat.succ_le_of_lt hpα.2
   obtain ⟨A, hAp, hAcomm, hAgen⟩ :=
-    section10_exists_pSubgroup_three_le_generatorRank_of_three_le_primeRank_pre
+    CFSG.section9_c93_exists_pSubgroup_three_le_generatorRank_of_three_le_primeRank
       (p := p.val) (R := M) hprankM
   have hA_le_K : A ≤ section10MalphaSubgroup M := by
     let : (section10MalphaSubgroup M).Normal := inferInstance
@@ -604,7 +476,7 @@ public theorem CFSG.section10_malpha_sylow_groupRank_ge_three_of_mem_alpha_early
       intro n hn
       rcases hn with ⟨B, _hBp, _hBcomm, hnB⟩
       exact hnB.trans <|
-        (section10_generatorRank_le_natCard_pre B).trans (Subgroup.card_le_card_group B)
+        (CFSG.generatorRank_le_natCard_local B).trans (Subgroup.card_le_card_group B)
     · exact ⟨Aα, hAαp, hAαcomm, hAαgen⟩
   exact hprimeRank_malpha.trans
     (section10_primeRank_le_groupRank_sylow_pre (G := section10Malpha M) P)
@@ -629,7 +501,7 @@ private theorem CFSG.section10_lemma_10_3_rank_two_core
     section10_exists_rank_two_elementary_in_centralizer_witness
       (G := G) (M := M) (X := X) (p := p) hpα hAp hAgen
   obtain ⟨B, hE_le_B, hBmax⟩ :=
-    section10_exists_maximal_elementaryAbelianSubgroup_containing_pre
+    CFSG.section9_t91_exists_maximal_elementaryAbelianSubgroup_containing
       (p := p.val) (R := subgroupCentralizerIn (section10Malpha M) X) hEelem
   have hBelem : IsElementaryAbelian p.val B := hBmax.1
   have hBp : IsPGroup p.val B := by
@@ -637,7 +509,7 @@ private theorem CFSG.section10_lemma_10_3_rank_two_core
     exact IsElementaryAbelian.isPGroup p.val B
   have hX_norm_malpha :
       X ≤ Subgroup.normalizer (section10Malpha M : Set G) :=
-    section10_le_normalizer_malpha_of_le_maximal (G := G) hXle
+    CFSG.section10_le_normalizer_malpha_of_le (G := G) hXle
   have hcop_X_malpha :
       Nat.Coprime (Nat.card X) (Nat.card (section10Malpha M)) :=
     section10_coprime_card_of_isPiSubgroup_compl_malpha
@@ -726,7 +598,7 @@ private theorem CFSG.section10_lemma_10_3_rank_two_core
       calc
         Nat.card BP = Nat.card Bα := by
           simpa [BP] using
-            natCard_subgroupOf_eq Bα (P : Subgroup (section10Malpha M)) hBα_le_P
+            CFSG.rankThree_card_subgroupOf_eq Bα (P : Subgroup (section10Malpha M)) hBα_le_P
         _ = p.val ^ 2 := hBαcard
     have hBαelem : IsElementaryAbelian p.val Bα := by
       let : IsElementaryAbelian p.val B := hBelem
@@ -836,7 +708,7 @@ private theorem CFSG.section10_lemma_10_3_rank_two_core
     have hPG_le_CM : PG ≤ subgroupCentralizerIn M X := by
       intro y hy
       rcases Subgroup.mem_map.mp hy with ⟨g, hgP, rfl⟩
-      refine ⟨section10_malpha_le_maximal (G := G) (M := M) g.property, ?_⟩
+      refine ⟨CFSG.section10_malpha_le (G := G) (M := M) g.property, ?_⟩
       change ((g : section10Malpha M) : G) ∈ Subgroup.centralizer (X : Set G)
       rw [Subgroup.mem_centralizer_iff]
       intro x hx
@@ -881,7 +753,7 @@ private theorem CFSG.section10_lemma_10_3_rank_two_core
           (P : Subgroup (section10Malpha M)) (section10Malpha M).subtype
           (section10Malpha M).subtype_injective
       exact hP_rank.trans
-        (section10_groupRank_le_of_equiv_pre
+        (CFSG.groupRank_le_of_equiv
           (R := PG) (S := (P : Subgroup (section10Malpha M))) ePG.symm)
     have hCM_large : 3 ≤ groupRank (subgroupCentralizerIn M X) :=
       hPG_rank.trans (section10_groupRank_le_of_le hPG_le_CM)

@@ -9,11 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutCentralizers
 public meta import CFSG.GH74.KGroups.PermCheck
 public import CFSG.GH74.KGroups.TwoM12Syl3Inputs
 public meta import CFSG.GH74.KGroups.TwoM12Syl3Inputs
-public import Certificates.Certificate2193
 public import Certificates.Certificate2194
-public import Certificates.Certificate2200
-public import Certificates.Certificate2201
-public import Certificates.Certificate3086
 public import Certificates.Certificate5132
 
 public section
@@ -32,10 +28,6 @@ set_option compiler.extract_closed false
 @[expose] def y27Word : List ℤ :=
   [1, -2, 1, -2, 1, -2, 1, 2, 1, 2, 1, 2, 1, -2, 1, 2, 1, -2, 1, 2, 1, 2, 1, 2, 1, -2, 1, -2, 1,
     -2, 1, -2, 1, -2]
-
-theorem Q27_valid :
-    Q27.check = true ∧ Q27.orderCertificate = 27 :=
-  Certificates.certificate5132
 
 theorem x27_eq : evalCodes [m12gA, m12gB] x27Word = x27 := by decide +kernel
 
@@ -58,7 +50,7 @@ theorem T27_eq : T27 = Subgroup.closure {x27, y27} := by
   simp
 
 theorem card_T27 : Nat.card T27 = 27 := by
-  rw [T27, card_group Q27 Q27_valid.1, Q27_valid.2]
+  rw [T27, card_group Q27 CertificateChecks.Batch5132.Q27_valid_0.1, CertificateChecks.Batch5132.Q27_valid_0.2]
 
 theorem T27_le : T27 ≤ NativeSporadic.M12 := by
   rw [T27_eq, Subgroup.closure_le]

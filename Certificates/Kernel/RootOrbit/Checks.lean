@@ -17,11 +17,16 @@ theorem rowsA5 : rowsOf (CartanMatrix.A 5) = rowsZ rA5 := by decide +kernel
 theorem rowsA6 : rowsOf (CartanMatrix.A 6) = rowsZ rA6 := by decide +kernel
 theorem rowsA7 : rowsOf (CartanMatrix.A 7) = rowsZ rA7 := by decide +kernel
 theorem rowsA8 : rowsOf (CartanMatrix.A 8) = rowsZ rA8 := by decide +kernel
-theorem rowsD4 : rowsOf (CartanMatrix.D 4) = rowsZ rD4 := by decide +kernel
-theorem rowsD5 : rowsOf (CartanMatrix.D 5) = rowsZ rD5 := by decide +kernel
-theorem rowsD6 : rowsOf (CartanMatrix.D 6) = rowsZ rD6 := by decide +kernel
-theorem rowsD7 : rowsOf (CartanMatrix.D 7) = rowsZ rD7 := by decide +kernel
-theorem rowsD8 : rowsOf (CartanMatrix.D 8) = rowsZ rD8 := by decide +kernel
+theorem rowsD4 : rowsOf ((CartanMatrix.D 4).submatrix Fin.rev Fin.rev) = rowsZ rD4 := by
+  decide +kernel
+theorem rowsD5 : rowsOf ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) = rowsZ rD5 := by
+  decide +kernel
+theorem rowsD6 : rowsOf ((CartanMatrix.D 6).submatrix Fin.rev Fin.rev) = rowsZ rD6 := by
+  decide +kernel
+theorem rowsD7 : rowsOf ((CartanMatrix.D 7).submatrix Fin.rev Fin.rev) = rowsZ rD7 := by
+  decide +kernel
+theorem rowsD8 : rowsOf ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev) = rowsZ rD8 := by
+  decide +kernel
 theorem rowsE6 : rowsOf (CartanMatrix.E 6) = rowsZ rE6 := by decide +kernel
 
 theorem certA2 : rootCertB (rowsZ rA2) 2 pA2 wA2 6 = true := by decide +kernel

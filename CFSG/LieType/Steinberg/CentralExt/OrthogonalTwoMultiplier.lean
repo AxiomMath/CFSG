@@ -11,8 +11,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.NonsplitOrthogonalCoverFive
 public import CFSG.LocalAnalysis.ComponentInitial.NonsplitOrthogonalCover
 public import CFSG.Blueprint.Catalog
 public import CFSG.LieType.Steinberg.CentralExt.F4E8Multiplier
-public import CFSG.LieType.Steinberg.G2
 public import CFSG.Open.QuasithinDefs
+public import CFSG.LieType.Steinberg.G2.Perfect
 
 public section
 

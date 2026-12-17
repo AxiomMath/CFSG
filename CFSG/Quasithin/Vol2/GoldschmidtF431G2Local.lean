@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431G2ModelPar
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModG2
 public import CFSG.Quasithin.Vol2.GoldschmidtF431AGLie
 public import CFSG.LieType.BorelTits.AllModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Quasithin.Vol2.GoldschmidtF431TSLift
 
 public section
 
@@ -17,35 +20,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Open CFSG.Blueprint CFSG.Blueprint
   CFSG.LieType.BorelTits
 
 section Aux
-
-theorem map_conj_inv_map {Cg : Type} [Group Cg] (S : Subgroup Cg) (c : Cg) :
-    (S.map (MulAut.conj c).toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom = S := by
-  rw [Subgroup.map_map]
-  ext x
-  simp [MulAut.conj_apply]
-  constructor <;> intro h <;> simpa [mul_assoc] using h
-
-theorem iK_eq_innK {D : Type} [Group D] (A : LieAmalgamExt D)
-    (hgen : (MulAut.conj : D →* MulAut D).range ≤ A.K) :
-    iK A hgen = AG.innK A hgen := MonoidHom.ext fun _ => rfl
-
-theorem not_two_dvd_index_range {D : Type} [Group D] [Finite D] (A : LieAmalgamExt D)
-    (hgen : (MulAut.conj : D →* MulAut D).range ≤ A.K) (hcen : Subgroup.center D = ⊥)
-    (hodd : Odd (Nat.card ↥A.K / Nat.card D)) : ¬ 2 ∣ (iK A hgen).range.index := by
-  have hι := iK_injective A hgen hcen
-  have hfin : Finite (MulAut D) :=
-    Finite.of_injective (fun φ : MulAut D => (φ : D → D)) DFunLike.coe_injective
-  have hK : Finite ↥A.K := inferInstance
-  have hcard : Nat.card (iK A hgen).range = Nat.card D :=
-    Nat.card_congr (MonoidHom.ofInjective hι).toEquiv.symm
-  have h1 : (iK A hgen).range.index * Nat.card D = Nat.card ↥A.K := by
-    rw [← hcard]
-    exact Subgroup.index_mul_card (H := (iK A hgen).range)
-  have hpos : 0 < Nat.card D := Nat.card_pos
-  have h2 : Nat.card ↥A.K / Nat.card D = (iK A hgen).range.index := by
-    rw [← h1, Nat.mul_div_cancel _ hpos]
-  rw [h2] at hodd
-  exact Nat.two_dvd_ne_zero.mpr (Nat.odd_iff.mp hodd)
 
 end Aux
 
@@ -67,7 +41,7 @@ theorem f431Local_g2_of_std {f : ℕ} (hf : 2 ≤ f)
   have hfin : Finite D := (f431ModelFacts_g2 f D hD).1
   have hcen : Subgroup.center D = ⊥ := (f431ModelFacts_g2 f D hD).2
   have hgen := f431Generation_g2 f D hD E.toLieAmalgamExt
-  have hinj : Function.Injective (MulAut.conj : D →* MulAut D) := conj_injective_of_center hcen
+  have hinj : Function.Injective (MulAut.conj : D →* MulAut D) := conj_inj_of_center_bot hcen
   have hfinC : Finite ↥(adjointGroup Tag.G2 K) := by
     have : Finite (ModGL Tag.G2 K) := finite_modGL
     infer_instance
@@ -79,14 +53,14 @@ theorem f431Local_g2_of_std {f : ℕ} (hf : 2 ≤ f)
     rw [Subgroup.map_map]
     rfl
   have hU : E.TD.map ε.toMonoidHom = posUnipotentSub Tag.G2 K := by
-    rw [hε, hT, map_conj_inv_map]
-  have hodd' := not_two_dvd_index_range E.toLieAmalgamExt hgen hcen hodd
+    rw [hε, hT, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
+  have hodd' := Un.unOdd_index_iK E.toLieAmalgamExt hgen hcen hodd
   have hyp := hyps.2.2.2.1 (by simp)
   have hBT : Holds D 2 := holds_of_lieModel hD (by decide)
   obtain ⟨z, t, v, nr, na, V, L, Zd, Qd, Xd, Yd, S1, S2, S3⟩ := hstd K hKcard
   have hmapε : ∀ (S : Subgroup D) (S' : Subgroup ↥(adjointGroup Tag.G2 K)),
       S.map ε₀.toMonoidHom = S'.map (MulAut.conj c).toMonoidHom → S.map ε.toMonoidHom = S' :=
-    fun S S' h => by rw [hε, h, map_conj_inv_map]
+    fun S S' h => by rw [hε, h, StandardType.ggQ2s08t1c_map_conj_map_conj_inv]
   have fin2 : ∀ i : Fin Tag.G2.rank, i = ⟨0, by decide⟩ ∨ i = ⟨1, by decide⟩ := by decide
   have hne01 : Setup.X6.g2Index 0 ≠ Setup.X6.g2Index 1 := fun h =>
     absurd (Setup.X6.g2Index_injective h) (by decide)

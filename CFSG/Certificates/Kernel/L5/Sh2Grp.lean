@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.L5.Sh2Chk
 public import CFSG.GH74.GLS.C3.Layer2.L5C5g
 public import CFSG.Certificates.Kernel.L5.Tables
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -43,9 +45,6 @@ theorem Sh0L_getD {i : Nat} (hi : i < 128) :
     List.getD_eq_getElem d8L _ (by simp [d8L]; omega)]
 
 theorem act_lt (d x : Nat) : actN d x < 16 := Nat.mod_lt _ (by norm_num)
-
-theorem xor_lt16 {x y : Nat} (hx : x < 16) (hy : y < 16) : x ^^^ y < 16 :=
-  Nat.xor_lt_two_pow (n := 4) hx hy
 
 theorem xor_cancel3 (A B v : Nat) : (A ^^^ B ^^^ v) ^^^ (B ^^^ v) = A := by
   rw [Nat.xor_assoc A B v, Nat.xor_assoc A (B ^^^ v) (B ^^^ v), Nat.xor_self, Nat.xor_zero]
@@ -146,7 +145,7 @@ theorem mt0_eq {i j : Nat}
 theorem m0N_lt {i j : Nat} (hi : i < 128) (_hj : j < 128) : m0N i j < 128 := by
   have hd : i % 8 < 8 := Nat.mod_lt _ (by norm_num)
   have he : j % 8 < 8 := Nat.mod_lt _ (by norm_num)
-  have h1 := xor_lt16 (x := i / 8) (y := actN (i % 8) (j / 8)) (by omega) (act_lt _ _)
+  have h1 := xor_lt_sixteen (a := i / 8) (b := actN (i % 8) (j / 8)) (by omega) (act_lt _ _)
   have h2 := m8_lt hc hd he
   unfold m0N
   omega
@@ -188,11 +187,11 @@ theorem gamTab_eq {m j : Nat}
   have hx : m < xsData.length := by simp [xsData]; omega
   have h1 : gamTabs.getD m #[] = gamArr (xsData.getD m []) := by
     unfold gamTabs
-    rw [KT.getD_toArray, List.getD_eq_getElem (xsData.map gamArr) _ (by simpa using hx),
+    rw [toArray_getD, List.getD_eq_getElem (xsData.map gamArr) _ (by simpa using hx),
       List.getElem_map, List.getD_eq_getElem xsData _ hx]
   have h2 : (gamArr (xsData.getD m [])).getD j 0 = evI (xsData.getD m []) (Wd.getD j []) := by
     unfold gamArr
-    rw [KT.getD_toArray, List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map,
+    rw [toArray_getD, List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map,
       List.getElem_range]
   rw [h1, h2, evI, evFrom_eq, mulS_eq hc, Wd_eq hc]
   exact h m hm j hj

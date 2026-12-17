@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.SporRestrictedLocal
 public import CFSG.Sporadic.HNOddCore.HN
 public import CFSG.Sporadic.HNOddCore.OuterFix
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpLeaf
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
 
 public section
 
@@ -15,7 +17,7 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.RestrictedStd.Spor (CompsSatisfy IsoInvariant)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.ComponentClassification.SolMax (card_of_mulEquiv_alt dvd_card_of_alt
-  exact_component_of_oddCore fixedSubgroup_conj_eq eq_of_factorial_div_two_eq)
+  exact_component_of_oddCore)
 
 @[expose] def EvenAltOnlyTen (N : ℕ) (Y : Type) [Group Y] : Prop :=
   ∀ m : ℕ, Even m → 10 ≤ m → m.factorial / 2 ≤ N → Nonempty (Y ≃* alternatingGroup (Fin m)) →
@@ -34,7 +36,7 @@ theorem evenAltOnlyTen_of_card_quotient_center {N : ℕ} {Y : Type} [Group Y]
     exact (Subgroup.map_eq_bot_iff_of_injective _ f.injective).mp h1
   rw [hZ, Nat.card_congr (QuotientGroup.quotientBot : Y ⧸ (⊥ : Subgroup Y) ≃* Y).toEquiv,
     card_of_mulEquiv_alt (by omega) f] at h
-  exact eq_of_factorial_div_two_eq (by omega) (by norm_num) (h.trans (by decide))
+  exact factorial_div_two_inj (by omega) (by norm_num) (h.trans (by decide))
 
 theorem eq_ten_of_HN
     {S : Type} [Group S] [Finite S] [IsSimpleGroup S] (hna : ∃ x y : S, x * y ≠ y * x)
@@ -49,7 +51,7 @@ theorem eq_ten_of_HN
     ((dvd_card_of_alt (by omega) eP).1.trans (Subgroup.card_subgroup_dvd_card P))
   have hcore : CFSG.oddCore (fixedSubgroup σ) = ⊥ :=
     oddCore_fixedSubgroup_eq_bot_of_mulAut hna
-      (mulAut_oddCore_eq_bot_of_sporadicOddCoreFree Sporadic.HNOddCore.sporadicOddCoreFree_HN
+      (HarrisLit.N36.mulAut_oddCore_eq_bot Sporadic.HNOddCore.sporadicOddCoreFree_HN
         hna e) hσ2
   obtain ⟨hcomp, ⟨eL⟩⟩ := exact_component_of_oddCore h hcore hex
   set L := P.subgroupOf (fixedSubgroup σ) with hLdef
@@ -59,13 +61,13 @@ theorem eq_ten_of_HN
     obtain ⟨ht2, -, -, -⟩ := h.inner hna ht
     have hfix : fixedSubgroup σ = centralizer ({t} : Set S) := by
       rw [ht]
-      exact fixedSubgroup_conj_eq t
+      exact AschbacherComponentInvolution.fixed_conjugation_eq_centralizer t
     let φ := MulEquiv.subgroupCongr hfix
     have hin : NoEvenAltBelow (Nat.card S) ↥(L.map φ.toMonoidHom) :=
       noEvenAltBelow_of_card_quotient_center_eq (c := 44352000)
         (factorial_div_two_ne_even 12 (by decide) (by decide))
         (RestrictedStd.Spor.hnLocalComponentsInput_holds S e t ht2 _
-          (isComponent_map_mulEquiv φ hcomp))
+          (Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hcomp))
     exact (hin m hm hm10 hmN).false
       ((L.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans (eL.trans eP))
   ·
@@ -78,7 +80,7 @@ theorem eq_ten_of_HN
       RestrictedStd.Spor.CompsSatisfy.of_mulEquiv (isoInvariant_evenAltOnlyTen _) θ
         (RestrictedStd.Spor.compsSatisfy_perm_ten.mono fun Y _ hY =>
           evenAltOnlyTen_of_card_quotient_center (Set.mem_singleton_iff.1 hY))
-    exact hcs _ (isComponent_map_mulEquiv φ hcomp) m hm hm10 hmN
+    exact hcs _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' φ hcomp) m hm hm10 hmN
       ⟨(L.equivMapOfInjective φ.toMonoidHom φ.injective).symm.trans (eL.trans eP)⟩
 
 end CFSG.ComponentClassification.EvenPump

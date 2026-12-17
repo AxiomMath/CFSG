@@ -31,14 +31,6 @@ theorem oct1_nodup : (combos oct1Basis).Nodup := by decide
 
 theorem oct5_nodup : (combos oct5Basis).Nodup := by decide
 
-theorem toW_mem_maskSub_iff_of_lt {n : ℕ} {l : List ℕ} (hl : ∀ a ∈ l, a < 2 ^ n) {m : ℕ}
-    (hm : m < 2 ^ n) : toW n m ∈ maskSub n l ↔ m ∈ combos l := by
-  constructor
-  · rintro ⟨m', hm', e⟩
-    have : m' = m := toW_inj (combos_lt hl m' hm') hm e
-    rwa [← this]
-  · exact toW_mem_maskSub
-
 theorem card_octV1 : Nat.card ↥octV1 = 2 := by
   rw [octV1, card_maskSub oct1Basis_lt oct1_nodup]
   rfl
@@ -76,7 +68,7 @@ theorem octV5_lt_top : octV5 < ⊤ := by
   rw [lt_top_iff_ne_top]
   intro h
   have h1 : toW 11 1 ∈ octV5 := by rw [h]; exact Subgroup.mem_top _
-  rw [octV5, toW_mem_maskSub_iff_of_lt oct5Basis_lt (by norm_num)] at h1
+  rw [octV5, H153.toW_mem_maskSub_iff oct5Basis_lt (by norm_num)] at h1
   revert h1
   decide
 

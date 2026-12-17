@@ -200,7 +200,7 @@ theorem langRatRootStep_holds :
   obtain ⟨w, hn⟩ := S.D.n_weyl
   refine ⟨weylTuple w (fun j => c j ^ S.D.q), ?_, fun γ hγ => ?_⟩
   · have h1 : S.D.Φ (rootDiagUnit τ c) = rootDiagUnit τ (fun j => c j ^ S.D.q) := by
-      rw [hΦ, CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit]
+      rw [hΦ, RankThree.PartOne.KE.qplus_map_rootDiagUnit]
       congr 1
       funext j
       exact S.units_map_frob hFr hΦ hn (c j)

@@ -113,8 +113,8 @@ theorem commSq_ok : j2CommSqOK = true := by
       refine any_hRec_of ⟨i, by rw [e_cnt]; exact hi, ?_⟩
       unfold commSqT commutatorT
       rw [eAI_tab hi, invT_unpack (by norm_num) hinv, compT_unpack hEi hG, compT_unpack hAi hG,
-        compT_unpack (CFSG.KC.BfsPin.canonK_pcomp hEi hG) (CFSG.KC.BfsPin.canonK_pcomp hAi hG), compT_unpack hC hC, hid,
-        tblEq_unpack (CFSG.KC.BfsPin.canonK_pcomp hC hC) hidc, Bool.not_eq_true']
+        compT_unpack (CFSG.KC.BfsPin.canonK_pcomp hEi hG) (CFSG.KC.BfsPin.canonK_pcomp hAi hG), compT_unpack hC hC, CertificateChecks.KernelSpor.J2Loc.hid,
+        tblEq_unpack (CFSG.KC.BfsPin.canonK_pcomp hC hC) CertificateChecks.KernelSpor.J2Loc.hidc, Bool.not_eq_true']
       exact hc
     simp [hany]
 
@@ -191,15 +191,10 @@ theorem sqB_ok' : j2C2BSqOK = true := by
     omega
   have h := allR_spec sqB_ok k hk'
   rw [fB_eq] at h
-  rw [powT_unpack (pows _) hid hidc hX 4, powT_unpack (pows _) hid hidc hX 2, hid,
-    tblEq_unpack (canonP hX 4) hidc, tblEq_unpack (canonP hX 2) hidc]
+  rw [powT_unpack (pows _) CertificateChecks.KernelSpor.J2Loc.hid CertificateChecks.KernelSpor.J2Loc.hidc hX 4, powT_unpack (pows _) CertificateChecks.KernelSpor.J2Loc.hid CertificateChecks.KernelSpor.J2Loc.hidc hX 2, CertificateChecks.KernelSpor.J2Loc.hid,
+    tblEq_unpack (canonP hX 4) CertificateChecks.KernelSpor.J2Loc.hidc, tblEq_unpack (canonP hX 2) CertificateChecks.KernelSpor.J2Loc.hidc]
   unfold sqBAt isId at h
   simp only [orB_eq, notB_eq] at h
   exact h
-
-theorem check_ok : j2CentEACheck = true := by
-  unfold j2CentEACheck
-  rw [commSq_ok, rankK_ok', sqB_ok']
-  rfl
 
 end CertificateChecks.KernelGH74.J2CentEA

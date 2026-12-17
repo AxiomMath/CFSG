@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y22
 public import CFSG.Quasithin.EmptyFaithful.S152Y23
 public import CFSG.Quasithin.EmptyFaithful.S152NAbs
 public import CFSG.Quasithin.EmptyFaithful.S152Y14
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -132,7 +133,7 @@ theorem three_main (h : Data T Mc M) (h113 : StageLemma14113) (hOm : Om4IsoState
       · have hRbY : Rb ≤ Subgroup.normalizer
             ((autOn (yOf152 T Mc M) (V154 T Mc M) : Subgroup _) : Set (MulAut (V154 T Mc M))) := by
           rw [hY]
-          exact le_normalizer_commutator_of_le hRbE Subgroup.le_normalizer
+          exact le_normalizer_commutator_of_le_normalizer₂ hRbE Subgroup.le_normalizer
         exact Subgroup.le_normalizer_iff_commutator_le_left.mp hRbY
     refine ⟨hne, hce, Or.inr (Or.inr ⟨hThree, hRcard, ?_, hYcard, yOf_inf_centralizer_le h hK, ?_⟩)⟩
     · intro b hb hb1 a ha

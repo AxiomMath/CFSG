@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalRankThreeStabilizer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBRankFourCoverage
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -29,33 +31,6 @@ theorem rankThree_path_of_four_le {A B V : Subgroup G} (hA : A ∈ E3 G) (hB : B
     rw [← hAeq, hBeq]
     exact rankThree_path_refl B hB
 
-omit [Finite G] in
-theorem centralizer_le_normalizer_set (V : Subgroup G) :
-    centralizer (V : Set G) ≤ normalizer (V : Set G) := by
-  intro x hx
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have h1 : h * x = x * h := mem_centralizer_iff.mp hx h hh
-    rwa [show x * h * x⁻¹ = h by rw [← h1, mul_inv_cancel_right]]
-  · intro hh
-    have h1 : x * h * x⁻¹ * x = x * (x * h * x⁻¹) := mem_centralizer_iff.mp hx _ hh
-    have h2 : x * h * x⁻¹ = h := by
-      have h3 : x * h = x * (x * h * x⁻¹) := by
-        rw [← h1]
-        group
-      exact (mul_left_cancel h3).symm
-    rwa [h2] at hh
-
-omit [Finite G] in
-theorem isElemAbelian_two_of_le {E E' : Subgroup G} (hE : Open.IsElemAbelian 2 E)
-    (hle : E' ≤ E) : Open.IsElemAbelian 2 E' := by
-  obtain ⟨hc, hpow⟩ := hE
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => hpow x (hle hx)⟩
-  have h1 := congrArg Subtype.val (hc.is_comm.comm ⟨x, hle x.2⟩ ⟨y, hle y.2⟩)
-  exact h1
-
 theorem pRank_two_eq_open (X : Subgroup G) : CFSG.pRank 2 ↥X = Open.pRank 2 X :=
   CFSG.SectionRank.pRank_coe_eq_openPRank 2 X
 
@@ -66,7 +41,7 @@ theorem exists_four_le_of_two_le_pRank {Q : Subgroup G} (hQ : 2 ≤ CFSG.pRank 2
   rw [← pRank_two_eq_open] at hEcard
   have hdvd : 2 ^ 2 ∣ Nat.card E := hEcard ▸ pow_dvd_pow 2 hQ
   obtain ⟨W, hW⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥E) 2 hdvd
-  refine ⟨W.map E.subtype, (map_subtype_le W).trans hEQ, isElemAbelian_two_of_le hE
+  refine ⟨W.map E.subtype, (map_subtype_le W).trans hEQ, LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_mono hE
     (map_subtype_le W), ?_⟩
   rw [card_map_of_injective E.subtype_injective, hW]
   norm_num
@@ -123,7 +98,7 @@ theorem perfect_group_full_core_or_isolated_four_escape {G : Type} [Group G] [Fi
       normalizer (V : Set G) ≤ M := by
     intro V hV4 E hE hVE g hg
     apply mem_rankThreeClassStabilizer_of_mem hE
-    have hVg : CFSG.conjugate V g = V := conjugate_eq_of_mem_normalizer hg
+    have hVg : CFSG.conjugate V g = V := Quasithin.SteinbergBS.conjugate_of_mem_normalizer hg
     have hVEg : V ≤ CFSG.conjugate E g := hVg ▸ conjugate_mono' g hVE
     exact ⟨conjugate_mem_E3 hE.1 g, rankThree_path_trans
       (rankThree_path_of_four_le (conjugate_mem_E3 hE.1 g) hE.1 hVEg hVE hV4) hE.2⟩
@@ -144,10 +119,10 @@ theorem perfect_group_full_core_or_isolated_four_escape {G : Type} [Group G] [Fi
     intro g hg
     obtain ⟨E, hE, hVE⟩ := hΔV V (hVQ.trans hQS) hV hV4
     have hVgS : CFSG.conjugate V g ≤ S :=
-      (conjugate_mono' g hVQ).trans ((conjugate_eq_of_mem_normalizer hg).le.trans hQS)
+      (conjugate_mono' g hVQ).trans ((Quasithin.SteinbergBS.conjugate_of_mem_normalizer hg).le.trans hQS)
     have hVgE3 : CFSG.conjugate V g ∈ {V' : Subgroup G | Open.IsElemAbelian 2 V' ∧
         Nat.card V' = 4} :=
-      ⟨Helpers.elementary_map V hV _, (card_conjugate' V g).trans hV4⟩
+      ⟨Helpers.elementary_map V hV _, (LocalAnalysis.GorensteinLyons.card_conjugate_wc V g).trans hV4⟩
     obtain ⟨F, hF, hVgF⟩ := hΔV (CFSG.conjugate V g) hVgS hVgE3.1 hVgE3.2
     apply mem_rankThreeClassStabilizer_of_mem hE
     exact ⟨conjugate_mem_E3 hE.1 g, rankThree_path_trans
@@ -170,7 +145,7 @@ theorem perfect_group_full_core_or_isolated_four_escape {G : Type} [Group G] [Fi
     have hge2 : 2 ≤ CFSG.pRank 2 ↥((S : Subgroup G) ⊓ centralizer (V : Set G)) := by
       rw [pRank_two_eq_open]
       exact SectionRank.le_pRank one_lt_two
-        (le_inf hVS (UnbalancedGS.RankFourCoverage.le_centralizer_of_isElemAbelian hV)) hV
+        (le_inf hVS (Quasithin.B2F.le_centralizer_self hV)) hV
         (by rw [hV4]; norm_num)
     have hnoE : ∀ E ∈ E3 G, V ≤ E → ¬ E ≤ M := by
       intro E hE hVE hEM
@@ -179,7 +154,7 @@ theorem perfect_group_full_core_or_isolated_four_escape {G : Type} [Group G] [Fi
         exact ⟨hE, hEM⟩
       exact hVN (hNV V hV4 E hEΔ hVE)
     obtain ⟨E, hE, hVE⟩ := hcover V hV hV4
-    obtain ⟨x, hxE, hxM⟩ := IsConcreteLE.not_le_iff_exists.mp (hnoE E hE hVE)
+    obtain ⟨x, hxE, hxM⟩ := not_le_iff_exists_mem_notMem.mp (hnoE E hE hVE)
     have hx1 : x ≠ 1 := fun h => hxM (h ▸ one_mem M)
     have hx2 : orderOf x = 2 := orderOf_eq_prime (hE.1.2 x hxE) hx1
     exact ⟨V, hVS, (hel V).mpr hV, hV4, le_antisymm hle2 hge2,

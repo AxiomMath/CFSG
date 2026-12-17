@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessBridge
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinearDataEmbedding
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -35,7 +37,7 @@ theorem centralizer_conj_le_of_apply_eq (E : Subgroup (MulAut T)) {β : MulAut T
     (hE : Subgroup.centralizer ({MulAut.conj c₀} : Set (MulAut T)) ≤ E) :
     Subgroup.centralizer ({MulAut.conj c} : Set (MulAut T)) ≤ E := by
   intro α hα
-  have hconj : β * MulAut.conj c * β⁻¹ = MulAut.conj c₀ := by rw [mulAut_conj_conj, h]
+  have hconj : β * MulAut.conj c * β⁻¹ = MulAut.conj c₀ := by rw [Fischer.mul_conj_mul_inv, h]
   have hα' : α * MulAut.conj c = MulAut.conj c * α :=
     Subgroup.mem_centralizer_singleton_iff.mp hα
   have h1 : β * α * β⁻¹ ∈ Subgroup.centralizer ({MulAut.conj c₀} : Set (MulAut T)) := by
@@ -51,7 +53,7 @@ theorem centralizer_conj_le_of_apply_eq (E : Subgroup (MulAut T)) {β : MulAut T
 theorem orderOf_conj_eq_of_apply_eq (β : MulAut T) (c : T) :
     orderOf (MulAut.conj (β c)) = orderOf (MulAut.conj c) := by
   have h : MulAut.conj (β c) = (MulAut.conj β).toMonoidHom (MulAut.conj c) := by
-    rw [← mulAut_conj_conj]
+    rw [← Fischer.mul_conj_mul_inv]
     rfl
   rw [h]
   exact orderOf_injective _ (MulAut.conj β).injective _

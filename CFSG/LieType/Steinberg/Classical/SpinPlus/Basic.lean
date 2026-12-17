@@ -44,23 +44,18 @@ theorem isParametrization :
   rw [hX]
   exact exists_rootElt_eq_iff _ hij hγ' g
 
-theorem toStdD_single (hn2 : 2 ≤ n) (k : Fin n) :
-    toStdD n (Pi.single k 1) = Pi.single (rootIdxD n k) (boolSign true) +
-      Pi.single (rootIdxD' n k) (boolSign (rootSignD n k)) :=
-  toStdD_single_eq hn2 k
-
 theorem rootIdxD_lt (hn2 : 2 ≤ n) (k : Fin n) : rootIdxD n k < rootIdxD' n k := by
   rw [Fin.lt_def, val_rootIdxD' n hn2 k]
   exact Nat.lt_succ_self _
 
 theorem x_single (k : Fin n) (c : K) :
     x n K hn (Pi.single k 1) c = rankOneD K hn k (upperSL2 c) :=
-  (longSL2_upperSL2_eq_rootElt _ (rootIdxD_lt (by omega) k) _ (toStdD_single (by omega) k) c).symm
+  (longSL2_upperSL2_eq_rootElt _ (rootIdxD_lt (by omega) k) _ (Universal.Spin.toStdD_single_eq (by omega) k) c).symm
 
 theorem x_neg_single (k : Fin n) (c : K) :
     x n K hn (-Pi.single k 1) c = rankOneD K hn k (lowerSL2 c) := by
   rw [x, toStdD_neg]
   exact (longSL2_lowerSL2_eq_rootElt _ (rootIdxD_lt (by omega) k) _
-    (toStdD_single (by omega) k) c).symm
+    (Universal.Spin.toStdD_single_eq (by omega) k) c).symm
 
 end CFSG.LieType.Steinberg.SpinPlus

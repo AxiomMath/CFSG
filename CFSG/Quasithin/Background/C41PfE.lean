@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.C41PfKG
 public import CFSG.Quasithin.Background.C41PfD
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -182,13 +185,13 @@ theorem le_pCoreOf_of_isSylowTwoOf_cent {K R S : Subgroup G}
     have h3 : (D ⊓ K).relIndex D = K.relIndex D := by
       rw [Subgroup.relIndex, Subgroup.relIndex, Subgroup.inf_subgroupOf_left]
     have h4 : K.relIndex D = K.relIndex (D ⊔ K) :=
-      (A4.relIndex_sup_eq_of_le_normalizer' hDN).symm
+      (relIndex_sup_of_le_normalizer_ctl hDN).symm
     have h5 : K.relIndex (D ⊔ K) ∣ K.relIndex (K ⊔ R) :=
       Dvd.intro _ (Subgroup.relIndex_mul_relIndex K (D ⊔ K) (K ⊔ R) le_sup_right
         (sup_le (inf_le_left) le_sup_left))
     have h6 : K.relIndex (K ⊔ R) = K.relIndex R := by
       rw [sup_comm]
-      exact A4.relIndex_sup_eq_of_le_normalizer' hRN
+      exact relIndex_sup_of_le_normalizer_ctl hRN
     obtain ⟨n, hn⟩ := hR2.index (K.subgroupOf R)
     have h7 : T.relIndex D ∣ 2 ^ n := by
       have : K.relIndex R = 2 ^ n := hn
@@ -220,7 +223,7 @@ theorem isSylowTwoOf_sup_cent {K R : Subgroup G}
     (hRN : R ≤ Subgroup.normalizer (K : Set G)) (hR2 : IsPGroup 2 R)
     (hO2 : pCoreOf 2 (K ⊔ R) ≤ R) : IsSylowTwoOf R (R ⊔ ((K ⊔ R) ⊓ centModO2 K)) := by
   set D := (K ⊔ R) ⊓ centModO2 K with hD
-  obtain ⟨S, hS, -⟩ := A4.exists_isSylowTwoOf_ge (P := ⊥) (H := D) bot_le
+  obtain ⟨S, hS, -⟩ := Loc442Q.exists_sylowTwo_ge (P := ⊥) (H := D) bot_le
     (IsPGroup.of_card (n := 0) (by simp))
   obtain ⟨hmem, hSO⟩ := le_pCoreOf_of_isSylowTwoOf_cent hRN hR2 hS
   have hBN : K ⊔ R ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hRN
@@ -358,7 +361,7 @@ theorem le_of_perfect_of_le_sup {K R P : Subgroup G}
   have hcard : Nat.card (↥B ⧸ K.subgroupOf B) = 2 ^ n := by
     rw [← Subgroup.index_eq_card]
     change K.relIndex B = 2 ^ n
-    rw [hB, sup_comm, A4.relIndex_sup_eq_of_le_normalizer' hRN]
+    rw [hB, sup_comm, relIndex_sup_of_le_normalizer_ctl hRN]
     exact hn
   have hqs : Group.IsSolvable (↥B ⧸ K.subgroupOf B) := by
     have := (IsPGroup.of_card hcard).isNilpotent
@@ -369,25 +372,11 @@ theorem le_of_perfect_of_le_sup {K R P : Subgroup G}
     congr 1
     apply Subgroup.map_injective B.subtype_injective
     rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hPB, hP]
-  have hbot := eq_bot_of_perfect_of_isSolvable hP'p inferInstance
+  have hbot := AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable hP'p inferInstance
   intro x hx
   have hmem : φ ⟨x, hPB hx⟩ ∈ P' := ⟨⟨x, hPB hx⟩, hx, rfl⟩
   rw [hbot, Subgroup.mem_bot, hφ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hmem
   exact hmem
-
-omit [Finite G] in
-theorem commutator_le_of_le {N A B : Subgroup G} (hA : A ≤ N) (hB : B ≤ N) : ⁅A, B⁆ ≤ N :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact N.mul_mem (N.mul_mem (N.mul_mem (hA ha) (hB hb)) (N.inv_mem (hA ha))) (N.inv_mem (hB hb))
-
-omit [Finite G] in
-theorem commutator_subgroupOf {N Y₁ Y₂ : Subgroup G} (h₁ : Y₁ ≤ N) (h₂ : Y₂ ≤ N) :
-    ⁅Y₁.subgroupOf N, Y₂.subgroupOf N⁆ = ⁅Y₁, Y₂⁆.subgroupOf N := by
-  apply Subgroup.map_injective N.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le h₁,
-    Subgroup.map_subgroupOf_eq_of_le h₂,
-    Subgroup.map_subgroupOf_eq_of_le (commutator_le_of_le h₁ h₂)]
 
 theorem le_or_commutator_le_of_cComp {K R M L' : Subgroup G}
     (hOut : OutSolvable (↥K ⧸ CFSG.pCore 2 ↥K))
@@ -435,10 +424,10 @@ theorem le_or_commutator_le_of_cComp {K R M L' : Subgroup G}
       obtain ⟨n, hnX, hnN, hn⟩ := hproj l hl
       exact ⟨⟨n, hnN⟩, hnX, hn⟩
     have hAp : ⁅A, A⁆ = A := by
-      rw [hA, ← Subgroup.map_commutator, commutator_subgroupOf hL'K hL'K, hL'p]
-    have hcN : ⁅L', X⁆ ≤ N := commutator_le_of_le hL'K hXN
+      rw [hA, ← Subgroup.map_commutator, c23ne_subgroupOf_commutator hL'K hL'K, hL'p]
+    have hcN : ⁅L', X⁆ ≤ N := commutator_le_M hL'K hXN
     have hABc : ⁅A, B⁆ = (⁅L', X⁆.subgroupOf N).map (quotConjHom K) := by
-      rw [hA, hB, ← Subgroup.map_commutator, commutator_subgroupOf hL'K hXN]
+      rw [hA, hB, ← Subgroup.map_commutator, c23ne_subgroupOf_commutator hL'K hXN]
     have hsol' : Group.IsSolvable ↥((⁅L', X⁆.subgroupOf N).map (quotConjHom K)) := by
       have : Group.IsSolvable ↥(⁅L', X⁆.subgroupOf N) :=
         Group.isSolvable_of_isSolvable_injective
@@ -451,7 +440,7 @@ theorem le_or_commutator_le_of_cComp {K R M L' : Subgroup G}
     have hAsol : Group.IsSolvable ↥A :=
       Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hAle)
         (Subgroup.inclusion_injective hAle)
-    have hA1 := eq_bot_of_perfect_of_isSolvable hAp hAsol
+    have hA1 := AGLEmbedding.eq_bot_of_commutator_eq_of_isSolvable hAp hAsol
     refine Subgroup.commutator_le.mpr fun l hl y hy => ?_
     have hl1 : quotConjHom K ⟨l, hL'K hl⟩ = 1 := by
       have : quotConjHom K ⟨l, hL'K hl⟩ ∈ A := ⟨⟨l, hL'K hl⟩, hl, rfl⟩

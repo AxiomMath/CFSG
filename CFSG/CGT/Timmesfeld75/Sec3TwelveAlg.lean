@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.L2Aut
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -58,7 +59,7 @@ theorem mulConjHom_eq_one_iff (A : Subgroup G) (hA : IsElemAbelian 2 A) {a : G}
     rw [h1, elemAbelian_inv hA x.2]
   · intro h
     rw [h]
-    exact elemAbelian_mul_self hA x.2
+    exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian hA x.2
 
 theorem natCard_eq_natCard_centralizer_mul_natCard_range (A : Subgroup G)
     (hA : IsElemAbelian 2 A) {a : G} (haA : ∀ x ∈ A, a * x * a⁻¹ ∈ A) :
@@ -125,9 +126,6 @@ theorem natCard_mul_natCard_le_of_inf_eq_bot [Finite G] {P Q M : Subgroup G} (hP
   have hq : q' = q := Subtype.ext (mul_inv_eq_one.1 (h2 ▸ hmem))
   rw [hp, hq]
 
-theorem isElemAbelian_subgroup_of_le {p : ℕ} {T K : Subgroup G} (hT : IsElemAbelian p T)
-    (hK : K ≤ T) : IsElemAbelian p K := CFSG.Open.IsElemAbelian.mono hT hK
-
 theorem exists_ne_one_ne_of_two_lt_natCard [Finite G] {H : Subgroup G} (h : 2 < Nat.card H) :
     ∃ x ∈ H, x ≠ 1 ∧ ∃ y ∈ H, y ≠ 1 ∧ x ≠ y := by
   by_contra hcon
@@ -161,7 +159,7 @@ theorem ringAut_eq_of_orderOf_eq_two {F : Type} [Field F] [Finite F] [CharP F 2]
   let : Algebra (ZMod 2) F := ZMod.algebra F 2
   have : Fintype F := Fintype.ofFinite F
   let toGal : (F ≃+* F) →* (F ≃ₐ[ZMod 2] F) :=
-    { toFun := fun σ => AlgEquiv.ofRingEquiv (f := σ) (fun x => by
+    { toFun := fun σ => AlgEquiv.ofCommutes (e := σ) (fun x => by
         have := RingHom.congr_fun (RingHom.ext_zmod ((σ : F →+* F).comp (algebraMap (ZMod 2) F))
           (algebraMap (ZMod 2) F)) x
         simpa using this)
@@ -245,7 +243,7 @@ theorem eq_or_eq_one_of_commute_involutions (ρ₁ ρ₂ : SL(2, F) ≃* SL(2, F
   have hσ : σ₁ = σ₂ := ringAut_eq_of_orderOf_eq_two (hord σ₁ hσ₁ hσ₁1) (hord σ₂ hσ₂ hσ₂1)
   subst hσ
   have hsq : ∀ y, sl2FieldAut σ₁ (sl2FieldAut σ₁ y) = y := fun y => by
-    apply sl2_ext <;> simp only [sl2FieldAut_apply_00, sl2FieldAut_apply_01,
+    apply SL_ext_entries <;> simp only [sl2FieldAut_apply_00, sl2FieldAut_apply_01,
       sl2FieldAut_apply_10, sl2FieldAut_apply_11, hσ₁]
   have hcomp : ∀ x, ρ₁ (ρ₂ x) = torusElt (c₁ * Units.map (σ₁ : F →* F) c₂) * x *
       (torusElt (c₁ * Units.map (σ₁ : F →* F) c₂))⁻¹ := fun x => by

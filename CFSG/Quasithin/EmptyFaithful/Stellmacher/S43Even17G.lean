@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43Even17E
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43EvenModSec
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseE2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43EvenDefs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -25,7 +26,7 @@ theorem relIndex_inf_le_two (hA : F53Amalgam H M S) {α₂ α₃ α' : Geo H M}
   have h2 := Sit43.relIndex_Qv_edge hA h2v h3
   have hQ' : Qv α₃ ≤ stab α' := Qv_le_stab_of_mem_nbrs hA h'
   calc (K ⊓ stab α').relIndex K ≤ (K ⊓ Qv α₃).relIndex K :=
-        Subgroup.relIndex_le_of_le_left (inf_le_inf_left _ hQ') (relIndex_ne_zero_of_finite _ _)
+        Subgroup.relIndex_le_of_le_left (inf_le_inf_left _ hQ') (relIndex_ne_zero_of_finite' _ _)
     _ = (Qv α₃).relIndex K := by rw [inf_comm, Subgroup.inf_relIndex_right]
     _ ≤ (Qv α₃).relIndex (stab α₂ ⊓ stab α₃) :=
         Subgroup.relIndex_le_of_le_right hK (by rw [h2]; norm_num)
@@ -36,27 +37,19 @@ theorem relIndex_Wn_le_four (hA : F53Amalgam H M S) (hs : Sit43 α) (hb4 : bMin 
     (h' : α' ∈ nbrs α₃) (d2 : dist α α₂ = 2) (d3 : dist α α₃ = 3) :
     (Wn α ⊓ stab α').relIndex (Wn α) ≤ 4 := by
   have h2v : vtype α₂ = false := hs.vtype_of_dist_two hA (by rw [CosetGeom.dist_comm]; exact d2)
-  obtain ⟨hW2, hW3, -⟩ := h14 hc (nbrs_symm h') (by rw [hb4]; exact d3) (nbrs_symm h3)
+  obtain ⟨hW2, hW3, -⟩ := h14 hc (S42B1.nbrs_symm h') (by rw [hb4]; exact d3) (S42B1.nbrs_symm h3)
     (by rw [hb4]; exact d2)
   have hK : Wn α ⊓ stab α₃ ≤ stab α₂ ⊓ stab α₃ := inf_le_inf_right _ hW2
   have h1 := relIndex_inf_le_two hA h2v h3 h' hK
   have hle : Wn α ⊓ stab α₃ ⊓ stab α' ≤ Wn α ⊓ stab α' :=
     le_inf (inf_le_left.trans inf_le_left) inf_le_right
   calc (Wn α ⊓ stab α').relIndex (Wn α) ≤ (Wn α ⊓ stab α₃ ⊓ stab α').relIndex (Wn α) :=
-        Subgroup.relIndex_le_of_le_left hle (relIndex_ne_zero_of_finite _ _)
+        Subgroup.relIndex_le_of_le_left hle (relIndex_ne_zero_of_finite' _ _)
     _ = (Wn α ⊓ stab α₃ ⊓ stab α').relIndex (Wn α ⊓ stab α₃) *
           (Wn α ⊓ stab α₃).relIndex (Wn α) :=
         (Subgroup.relIndex_mul_relIndex _ _ _ inf_le_left inf_le_left).symm
     _ ≤ 2 * 2 := Nat.mul_le_mul h1 hW3
     _ = 4 := by norm_num
-
-theorem isSec_Zv (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
-    (hb : 4 ≤ bMin H M) : IsSec (stab α) (Zv α) (Wn α) where
-  le := hs.Zv_le_Wn hA h26
-  normN := stab_le_normalizer_Wn α
-  normL := stab_le_normalizer_Zv hA α
-  comm := fun _ hx _ hy => hs.comm_Wn_le hA h26 hb (Subgroup.commutator_mem_commutator hx hy)
-  sq := hs.sq_mem_Zv hA h26 hb
 
 theorem case1_transvec (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (hb4 : bMin H M = 4) (h14 : Claim14 α) {α' α₂ α₃ δ : Geo H M} (hc : IsCritPair₁ α α')
@@ -71,7 +64,7 @@ theorem case1_transvec (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 
     (horth : IsOrthSec (stab α) E (Wn α)) : IsTransvec 1 x (Zv α) (Wn α) := by
   have hb : 4 ≤ bMin H M := by omega
   obtain ⟨D⟩ := hs.exists_dict hA hδ
-  have hsecZ := isSec_Zv hA h26 hs hb
+  have hsecZ := C18.isSec_Wn hA h26 hs hb
   have hQ : ⁅Wn α, pCoreOf 2 (stab α)⁆ ≤ Zv α :=
     hs.comm_Wn_Qv_le hA h26 (by omega) hs.vα hδ hD4
   have hsecE := EvenMod.isSec_of_ge hsecZ hZE hEW hE
@@ -101,7 +94,7 @@ theorem case1_transvec (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 
     rfl
   have hπ1 : ∀ y : ↥(Wn α), π (secProj D hsecZ hQ y) = 1 ↔ (y : G) ∈ E := fun y => by
     rw [hπ, MulEquiv.map_eq_one_iff, secProj_eq_one_iff]
-  have hZV : Zv α ≤ Vn δ := Sit43.Zv_le_Vn hδ
+  have hZV : Zv α ≤ Vn δ := F53B3.O2.Zv_mu_le_Vn hδ
   have hVW : Vn δ ≤ Wn α := hs.Vn_le_Wn hA h26 hδ
   set V := secSub D hsecZ hQ (Vn δ) with hVdef
   have hVmem : ∀ y : ↥(Wn α), secProj D hsecZ hQ y ∈ V ↔ (y : G) ∈ Vn δ :=
@@ -128,7 +121,7 @@ theorem case1_transvec (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 
       rintro _ ⟨v, hv, rfl⟩ σ hσ
       rw [← hπe, hVT σ hσ v hv]
     refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [card_fixW_orth_S5That]
+    rw [CFSG.Quasithin.F53Push.card_fixW_That]
     have hinj : Function.Injective (π.domRestrict V) := by
       rw [injective_iff_map_eq_one]
       intro v hv
@@ -234,7 +227,7 @@ theorem case1_transvec (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 
         rwa [show (h * x * h⁻¹ * x⁻¹)⁻¹ = x * h * x⁻¹ * h⁻¹ by group] at h1
     calc (fixSecIn (Subgroup.zpowers x) (Zv α) (Wn α)).relIndex (Wn α)
         ≤ (Wn α ⊓ stab α').relIndex (Wn α) :=
-          Subgroup.relIndex_le_of_le_left hle (relIndex_ne_zero_of_finite _ _)
+          Subgroup.relIndex_le_of_le_left hle (relIndex_ne_zero_of_finite' _ _)
       _ ≤ 4 := relIndex_Wn_le_four hA hs hb4 h14 hc h3 h' d2 d3
   have hidx := case1_module W π hπs hπe V hVinj hVY hVT hVS hgen htsw ht4 h6 h7
   exact (isTransvec_one_iff D hsecZ hQ hxα).mpr hidx

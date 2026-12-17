@@ -35,7 +35,7 @@ theorem Q_eq_zero_of_mem_imgTil_of_normalizer (D : Data G) (h61 : UC6.R6_1 D) (h
   have hyx : y * x.val * y⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.1 hy x.val).1 hxU
   exact s16c1G43_conj_not_mem h22 hS x.val_mem hx1 hC hyM (hUV hyx)
 
-private theorem le_rStarMV_of_forall_rk_imgTil_le (M : Subgroup G) {V : Subgroup G}
+public theorem le_rStarMV_of_forall_rk_imgTil_le (M : Subgroup G) {V : Subgroup G}
     (hV : IsElemAbelian 2 V) {b c : ℕ} (hbc : b + c ≤ mSub V)
     (hb : ∀ U : Subgroup G, U ≤ V → ¬ normalizer (U : Set G) ≤ M →
       rk ↥(imgTil ⊥ V hV U) ≤ b) :

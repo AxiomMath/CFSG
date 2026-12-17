@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1526I1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -101,8 +102,8 @@ theorem exists_sylow_central_pair_of_pElem {L I Q A : Subgroup X} (hLn : L.Norma
     rw [Subgroup.coe_mul_of_right_le_normalizer_left A _ hBnorm] at hx'
     obtain ⟨a, ha, c, hc, rfl⟩ := hx'
     have hcomm : Commute a c := hAc a ha c (hBP hc)
-    rw [hcomm.mul_pow, exists_sylow_central_pair_aux5 hA3 ha,
-      exists_sylow_central_pair_aux5 hB3 hc, one_mul]
+    rw [hcomm.mul_pow, AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three hA3 ha,
+      AGL81TheoremCD.Section8.P812Hyp.pow_three_of_mem_card_three hB3 hc, one_mul]
   have hPnorm : P ≤ Subgroup.normalizer ((P ⊓ I : Subgroup X) : Set X) := by
     intro y hy
     rw [Subgroup.mem_normalizer_iff]

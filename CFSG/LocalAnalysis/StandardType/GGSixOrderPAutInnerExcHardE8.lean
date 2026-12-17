@@ -14,6 +14,7 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Three
 public import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
 public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
+import CFSG.Shared.LieType.SeitzGeneration.ExcTorusE8Twelve
 
 public section
 

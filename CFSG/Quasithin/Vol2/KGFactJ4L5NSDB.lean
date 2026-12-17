@@ -35,7 +35,7 @@ theorem psi_ne_conj_inv {g : ↥(StatedSL 5 (ZMod 2))} (hg : orderOf g = 31)
   intro hX
   have : Fact (Nat.Prime 31) := ⟨by norm_num⟩
   obtain ⟨h, j, hj⟩ := exists_conj_zpow_eq (G := ↥(StatedSL 5 (ZMod 2))) (p := 31)
-    (by rw [card_statedSL5']; norm_num) hg orderOf_sS
+    (by rw [Open.StatedAPI.card_statedSL_five_zmod_two]; norm_num) hg orderOf_sS
   have h1 : J4M4.psi sS = J4M4.psi h * J4M4.psi g ^ j * (J4M4.psi h)⁻¹ := by
     rw [← hj, map_mul, map_mul, map_zpow, map_inv]
   have e : (h * g ^ j * h⁻¹)⁻¹ = h * g⁻¹ ^ j * h⁻¹ := by group

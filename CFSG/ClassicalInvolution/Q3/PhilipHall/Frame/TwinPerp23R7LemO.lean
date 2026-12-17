@@ -71,7 +71,7 @@ theorem p23_conj_eq_of_le_normalizer (hc : P23Cfg n Y R S t K' W u e g) (y : Y)
   have hB2 : IsPGroup 2 (conjSub y W) := hW2.map _
   have hBW : IsPGroup 2 ↥(conjSub y W ⊔ W) := hB2.to_sup_of_normal_right' hW2 hy
   obtain ⟨S₁, hS₁⟩ := hBW.exists_le_sylow
-  obtain ⟨a, ha⟩ := exists_conjSub_eq_of_sylow S₀ S₁
+  obtain ⟨a, ha⟩ := AscP1Nine3.exists_conjSub_eq_sylow S₀ S₁
   have e2 : conjSub a⁻¹ W = W := hwc a⁻¹ (by
     rw [conjSub_le_iff, inv_inv, ha]
     exact le_sup_right.trans hS₁)
@@ -104,7 +104,7 @@ theorem p23_wnorm (hc : P23Cfg n Y R S t K' W u e g) (hE : ECase1 R W e) {x : Y}
   set E := rLayer (Om R) e with hEdef
   obtain ⟨S', hWS'⟩ := hW2.exists_le_sylow
   have hWE : W ≤ E := E4I.le_rLayer_of_mem_WSet hΩ h2 hc2 hd.hW hWS' hNe
-  have hxE : conjSub x E = E := conjSub_rLayer_eq hΩ hxe
+  have hxE : conjSub x E = E := TwinMu.Pf3.conjSub_rLayer hΩ hxe
   have hAE : conjSub x W ≤ E := by
     have := conjSub_mono (n := x) hWE
     rwa [hxE] at this
@@ -160,30 +160,6 @@ theorem p23_wnorm (hc : P23Cfg n Y R S t K' W u e g) (hE : ECase1 R W e) {x : Y}
     have hvN := hvD.2
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hvN h1) (Subgroup.inv_mem _ hvN)
 
-theorem p23_conjSub_twins_of_odd (hc : P23Cfg n Y R S t K' W u e g) {c : Y}
-    (hct : c ∈ Subgroup.centralizer ({t} : Set Y)) (hodd : Odd (orderOf c)) :
-    conjSub c (tightCore R) = tightCore R ∧ conjSub c K' = K' := by
-  rcases p23_conj_twins hc hct with h | ⟨h1, h2⟩
-  · exact h
-  exfalso
-  have hev : ∀ k : ℕ, conjSub (c ^ (2 * k)) (tightCore R) = tightCore R ∧
-      conjSub (c ^ (2 * k)) K' = K' := by
-    intro k
-    induction k with
-    | zero => simp [conjSub_one]
-    | succ k ih =>
-      have e : c ^ (2 * (k + 1)) = c ^ (2 * k) * (c * c) := by
-        rw [show 2 * (k + 1) = 2 * k + 2 by ring, pow_add, sq]
-      rw [e, conjSub_mul, conjSub_mul, conjSub_mul, conjSub_mul, h1, h2, h1, ih.1, ih.2]
-      exact ⟨rfl, rfl⟩
-  obtain ⟨k, hk⟩ := hodd
-  have e1 : (1 : Y) = c ^ (2 * k) * c := by
-    rw [← pow_succ, ← hk, pow_orderOf_eq_one]
-  have h3 : conjSub (1 : Y) (tightCore R) = K' := by
-    rw [e1, conjSub_mul, h1, (hev k).2]
-  rw [conjSub_one] at h3
-  exact hc.std.hne h3.symm
-
 theorem p23_cent_le_stabMod (hc : P23Cfg n Y R S t K' W u e g) (hE : ECase1 R W e) {C : Subgroup Y}
     (hCdef : C = Subgroup.centralizer ({t} : Set Y))
     (xe xt xu : ↥C) (hxe : (xe : Y) = e) (hxt : (xt : Y) = t) (hxu : (xu : Y) = u)
@@ -227,7 +203,7 @@ theorem p23_cent_le_stabMod (hc : P23Cfg n Y R S t K' W u e g) (hE : ECase1 R W 
     have hcE : c ∈ E := oddCoreOf_le_self E hcO
     have hodd : Odd (orderOf c) := (oddCoreOf_odd_natCard E).of_dvd_nat
       (Subgroup.orderOf_dvd_natCard _ hcO)
-    obtain ⟨hcK, hcK'⟩ := p23_conjSub_twins_of_odd hc hct hodd
+    obtain ⟨hcK, hcK'⟩ := P23Cfg.conjSub_eq_of_odd hc hct hodd
     obtain ⟨R₁, R₁', b₁, b', hR₁, hR₁', hR₁D, hR₁'D, -, hb₁R, hb'R', -, -, hub, -⟩ := e_decomp hc
     have hRE : ∀ T : Subgroup Y, T ∈ DSet (Om R) W → T ≤ E := by
       intro T hT

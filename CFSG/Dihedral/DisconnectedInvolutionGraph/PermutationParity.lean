@@ -45,14 +45,14 @@ theorem odd_card_of_involution_unique_fixed_point {α : Type*} [Finite α]
   classical
   let _ := Fintype.ofFinite α
   obtain ⟨point, hpoint, hunique⟩ := hfixed
-  have hcompl : permutation.supportᶜ = {point} := by
+  have hcompl : permutation.supportFinsetᶜ = {point} := by
     ext other
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not,
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not,
       Finset.mem_singleton]
     exact ⟨fun hother => hunique other hother, fun heq => heq ▸ hpoint⟩
-  have hcard := Finset.card_compl_add_card permutation.support
+  have hcard := Finset.card_compl_add_card permutation.supportFinset
   rw [hcompl, Finset.card_singleton, Fintype.card_eq_nat_card] at hcard
-  have heven := even_iff_two_dvd.mpr (Equiv.Perm.two_dvd_card_support hsquare)
+  have heven := even_iff_two_dvd.mpr (Equiv.Perm.two_dvd_card_supportFinset hsquare)
   obtain ⟨half, hhalf⟩ := heven
   exact ⟨half, by omega⟩
 

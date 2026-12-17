@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionFixedRootC
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionFourGroupCommutatorLift
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorNontrivial
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeNormalizedSylowIntersection
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -16,25 +18,6 @@ open CFSG.ProperTwoGeneratedCore.LocalCriterionFixedRoot
 universe u
 
 variable {G : Type u} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem centralizer_pair_join (x t : G) :
-    Subgroup.centralizer ((Subgroup.zpowers x ⊔ Subgroup.zpowers t : Subgroup G) : Set G) =
-      Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer ({t} : Set G) := by
-  ext y
-  rw [Subgroup.mem_inf, ← centralizer_zpowers_eq_singleton, ← centralizer_zpowers_eq_singleton,
-    Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h
-    exact ⟨fun a ha => h a (Subgroup.mem_sup_left ha),
-      fun a ha => h a (Subgroup.mem_sup_right ha)⟩
-  · rintro ⟨hx, ht⟩ a ha
-    have hle : Subgroup.zpowers x ⊔ Subgroup.zpowers t ≤
-        Subgroup.centralizer ({y} : Set G) := by
-      refine sup_le (fun b hb => ?_) (fun b hb => ?_)
-      · exact Subgroup.mem_centralizer_singleton_iff.mpr (hx b hb)
-      · exact Subgroup.mem_centralizer_singleton_iff.mpr (ht b hb)
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hle ha)
 
 theorem four_group_centralizer_card_identity (P : Subgroup G) (hP : Odd (Nat.card P))
     {x t : G} (hx : orderOf x = 2) (ht : orderOf t = 2) (hxt : Commute x t) (hne : x ≠ t)
@@ -76,7 +59,7 @@ theorem four_group_centralizer_card_identity (P : Subgroup G) (hP : Odd (Nat.car
       Nat.card (P ⊓ Subgroup.centralizer ({x} : Set G) ⊓
         Subgroup.centralizer ({t} : Set G) : Subgroup G) := by
     rw [← Subgroup.card_map_of_injective P.subtype_injective, normalized_common_fixed_map P V hV,
-      centralizer_pair_join, inf_assoc]
+      centralizer_zpowers_sup_zpowers, inf_assoc]
   rw [hfix, hfix, hfix, hcommon] at hid
   exact hid
 
@@ -116,7 +99,7 @@ theorem exists_sylow_inf_centralizer {O : Subgroup G} (hO : Odd (Nat.card O)) {y
     Subgroup.zpowers_le.mpr (Subgroup.inf_normalizer_le_normalizer_inf ⟨hyO, hyC⟩)
   have hfixed : O ⊓ Subgroup.centralizer (Subgroup.zpowers y : Set G) ≤ Subgroup.normalizer
       ((O ⊓ Subgroup.centralizer ({y} : Set G) : Subgroup G) : Set G) := by
-    rw [centralizer_zpowers_eq_singleton]
+    rw [centralizer_zpowers_om]
     exact Subgroup.le_normalizer
   obtain ⟨R', hR'⟩ := CFSG.RankThreeEvenClassification.Helpers.coprime_normalized_sylow_intersection
     2 Nat.prime_two (Subgroup.zpowers y) O hpgroup hO.not_two_dvd_nat
@@ -200,7 +183,7 @@ theorem prime_index_identity {I : Subgroup G} (hI : Odd (Nat.card I)) {x t : G}
   have hfac : ∀ a b : ℕ, a ≠ 0 → b ≠ 0 →
       (a * b).factorization p = a.factorization p + b.factorization p := by
     intro a b ha hb
-    rw [Nat.factorization_mul ha hb, Finsupp.add_apply]
+    rw [Nat.factorization_mul ha hb, add_apply]
   have hm0 : Ct.relIndex I ≠ 0 := by
     intro h0
     rw [h0, zero_mul] at hIcard

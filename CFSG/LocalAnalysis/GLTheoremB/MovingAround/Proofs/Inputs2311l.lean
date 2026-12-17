@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ReeF4Big.Main
 public import CFSG.LieType.SeitzGeneration.ExtSeitzReeF4Phi2
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311f2
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.RankThree.PartOne.SEITZQ1.AmbientPlane
+import CFSG.Shared.RankThree.PartOne.SEITZX.ReeSplit
 
 public section
 
@@ -192,7 +196,7 @@ theorem reeF4l_uniClosure_native [IsSimpleGroup ↥(ReeTag.F4.reeGamma K a)] (ha
           exact_mod_cast this
         exact exists_plane_phi4p hK hp hp3 hmM
       · have hmM : (p : ℤ) ∣ 2 ^ (2 * a + 1) - 2 ^ (a + 1) + 1 := by
-          have := int_dvd_sub_add_one' hle h1
+          have := int_dvd_sub_add_one hle h1
           exact_mod_cast this
         exact exists_plane_phi4m hK hp hp3 hmM
   obtain ⟨P⟩ := P
@@ -233,14 +237,14 @@ theorem uniSeitzPlanes_reeF4_inner_phi24 :
   have : Finite (ModGL F4.tag X) := finite_modGL
   have : Finite (F4.reeGamma X m) := Subtype.finite
   have hinj := conj_injective_of_mulEquiv e
-    (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot (large_Ree_fixed_group_center_trivial m X hX))
+    (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot (large_Ree_fixed_group_center_trivial m X hX))
   have hiso : CFSG.RankThree.PartOne.Census3.IsoLie ↥(F4.reeGamma X m) (.reeF4 m) := ⟨hv, ⟨e.symm⟩⟩
   have hC0 : ∀ F : Subgroup (F4.reeGamma X m), (∀ x ∈ F, x ^ p = 1) → Nat.card F = p ^ 2 →
       Subgroup.closure (CFSG.RankThree.PartOne.SEITZ3.cenGen F) = ⊤ := by
     intro F hFp hFc
     rcases hpq with h | h
-    · exact reeF4_closure_cenGen_eq_top_of_phi2
-        (fun _ K _ _ _ hm hK => reeF4_phi2Ambient_of_card hm K hK) hiso hp hp5 h F hFp hFc
+    · exact RankThree.PartOne.SEITZQ1.phi2_closure_cenGen_eq_top_of_ambient
+        (fun _ K _ _ _ hm hK => RankThree.PartOne.SEITZQ1.phi2Ambient_of_card hm K hK) hiso hp hp5 h F hFp hFc
     · exact reeF4_closure_cenGen_eq_top_of_phi4
         (fun _ K _ _ _ hm hK => CFSG.RankThree.PartOne.SEITZ12.phi4_ambient_holds hm hK) hiso hp hp5 h F hFp
         hFc

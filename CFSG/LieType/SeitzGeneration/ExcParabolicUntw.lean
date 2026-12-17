@@ -4,19 +4,13 @@ public import CFSG.LieType.SeitzGeneration.ExcParabolicModel
 public import CFSG.LieType.Chevalley.OrdinaryRootCentralizerGeneration
 public import CFSG.Adapters.TauCetiExceptional.EvenAll
 public import CFSG.LieType.SeitzGeneration.RegimesExcFamilies
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 
 namespace CFSG.LieType.SeitzGeneration
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.TauCetiBridge
-
-theorem isSimpleGroup_adjointGroup_of_isQuasisimple
-    {τ : Tag} {K : Type} [Field K] [Finite K]
-    (hq : IsQuasisimple ↥(adjointGroup τ K)) : IsSimpleGroup ↥(adjointGroup τ K) :=
-  CFSG.LieType.Simplicity.isSimpleGroup_of_mulEquiv hq
-    ((QuotientGroup.quotientMulEquivOfEq (center_adjointGroup_eq_bot (τ := τ) (K := K))).trans
-      QuotientGroup.quotientBot).symm
 
 section Generic
 
@@ -54,7 +48,7 @@ section G2
 theorem isSimpleGroup_adjointGroup_G2 (q : TauCeti.PrimePower)
     (hv : (TauCeti.LieTypeIndex.G2 q).Valid) (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = q.card) : IsSimpleGroup ↥(adjointGroup .G2 K) :=
-  isSimpleGroup_adjointGroup_of_isQuasisimple
+  SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
     (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card K (by
       rw [hK]
       exact ((TauCeti.LieTypeIndex.inStandardRange_iff _).mp
@@ -73,21 +67,21 @@ theorem seitzExcParabolicUntw : SeitzExcParabolicUntw :=
     (SeitzExcParabolicFor.union
       (seitzExcParabolicFor_untwisted .F4 TauCeti.LieTypeIndex.F4
         (fun _ => TauCeti.LieTypeIndex.characteristic_F4 _) Even.chevalleyBridgesAll.f4
-        fun _ _ K _ _ _ => isSimpleGroup_adjointGroup_of_isQuasisimple
+        fun _ _ K _ _ _ => SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
           (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_f4 K))
       (SeitzExcParabolicFor.union
         (seitzExcParabolicFor_untwisted .E6 TauCeti.LieTypeIndex.E6
           (fun _ => TauCeti.LieTypeIndex.characteristic_E6 _) Even.chevalleyBridgesAll.e6
-          fun _ _ K _ _ _ => isSimpleGroup_adjointGroup_of_isQuasisimple
+          fun _ _ K _ _ _ => SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
             (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e6 K))
         (SeitzExcParabolicFor.union
           (seitzExcParabolicFor_untwisted .E7 TauCeti.LieTypeIndex.E7
             (fun _ => TauCeti.LieTypeIndex.characteristic_E7 _) Even.chevalleyBridgesAll.e7
-            fun _ _ K _ _ _ => isSimpleGroup_adjointGroup_of_isQuasisimple
+            fun _ _ K _ _ _ => SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
               (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e7 K))
           (seitzExcParabolicFor_untwisted .E8 TauCeti.LieTypeIndex.E8
             (fun _ => TauCeti.LieTypeIndex.characteristic_E8 _) Even.chevalleyBridgesAll.e8
-            fun _ _ K _ _ _ => isSimpleGroup_adjointGroup_of_isQuasisimple
+            fun _ _ K _ _ _ => SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
               (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_e8 K)))))
 
 end All

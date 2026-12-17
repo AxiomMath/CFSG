@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecDFacts2
 public import CFSG.Quasithin.Vol2.Ch11SecAKA9
 public import CFSG.Quasithin.Vol2.Ch11SecO1bC
 public import CFSG.Quasithin.Vol2.Ch11SecO1bD
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -33,14 +34,6 @@ theorem mem_conjSubgroup_point_iff {f : ↥V → M} {V₁ : Subgroup G} {u₀ : 
     exact ⟨c, by rw [← hBA (f v), hc, hBs]⟩
   · rintro ⟨c, hc⟩
     exact ⟨c, by rw [hc, hAs, hAB]⟩
-
-omit [Field K] [AddCommGroup M] [Module K M] in
-theorem conjSubgroup_le {V₁ : Subgroup G} (hV₁V : V₁ ≤ V) {y : G}
-    (hyV : y ∈ Subgroup.normalizer (V : Set G)) : conjSubgroup V₁ y ≤ V := fun x hx => by
-  have h := hV₁V (mem_conjSubgroup_iff.mp hx)
-  have e : x = y⁻¹ * (y * x * y⁻¹) * y⁻¹⁻¹ := by group
-  rw [e]
-  exact (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hyV) _).mp h
 
 theorem not_smul_of_conjSubgroup_ne {f : ↥V → M} {V₁ : Subgroup G} (hV₁V : V₁ ≤ V) {y₁ y₂ : G}
     (hy₁V : y₁ ∈ Subgroup.normalizer (V : Set G)) (hy₂V : y₂ ∈ Subgroup.normalizer (V : Set G))

@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2ThreeBase
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.AbelianSylow
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.OuterTrivial
 public import Certificates.Certificate13636
+import Certificates.Kernel.Co2Three.Glue
 
 public section
 
@@ -22,37 +23,6 @@ theorem Qg_le : Qg ≤ co2P := Certificates.certificate13636.1
 
 theorem card_Qg : Nat.card Qg = 729 := Certificates.certificate13636.2.1
 
-theorem qPts_size : (qCert2 ()).pts.size = 729 := Certificates.certificate13636.2.2.1
-
-theorem qPts_valid : ∀ k < 729, validA 2300 (qCert2 ()).pts[k]! = true :=
-  Certificates.certificate13636.2.2.2.1
-
-theorem mem_Qg_iff_qPts : ∀ x, x ∈ Qg ↔ ∃ k < 729, permOfArr 2300 (qCert2 ()).pts[k]! = x :=
-  Certificates.certificate13636.2.2.2.2.1
-
-theorem dGenP_facts :
-    ∀ i < 4, validA 2300 (dGens ())[i]! = true ∧ dGenP i ∈ co2P ∧ dGenP i ^ 3 = 1 :=
-  Certificates.certificate13636.2.2.2.2.2.1
-
-theorem dGenP_comm : ∀ i < 4, ∀ j < 4, Commute (dGenP i) (dGenP j) :=
-  Certificates.certificate13636.2.2.2.2.2.2.1
-
-theorem dEltP_inj : ∀ k < 81, ∀ k' < 81, dEltP k = dEltP k' → k = k' :=
-  Certificates.certificate13636.2.2.2.2.2.2.2.1
-
-theorem card_centralizer_hyp_le : ∀ B : Subgroup (Equiv.Perm (Fin 2300)),
-    (∀ b ∈ B, ∃ k < 81, b = dEltP k) → Nat.card B * 3 = 81 →
-      Nat.card ↥(Subgroup.centralizer (B : Set (Equiv.Perm (Fin 2300))) ⊓ co2P) ≤ 162 :=
-  Certificates.certificate13636.2.2.2.2.2.2.2.2.1
-
-theorem eq_dEltP_of_commute :
-    ∀ c ∈ co2P, (∀ k < 81, Commute c (dEltP k)) → ∃ k < 81, c = dEltP k :=
-  Certificates.certificate13636.2.2.2.2.2.2.2.2.2.1
-
-theorem exists_conj_eq_dEltP :
-    ∀ x ∈ co2P, orderOf x = 3 → ∃ h ∈ co2P, ∃ k < 81, h * x * h⁻¹ = dEltP k :=
-  Certificates.certificate13636.2.2.2.2.2.2.2.2.2.2
-
 end Facts
 
 section Chain
@@ -62,13 +32,13 @@ end Chain
 section D
 
 theorem rep_dGen {i : ℕ} (hi : i < 4) : Rep 2300 (dGens ())[i]! (dPerm ⟨i, hi⟩) :=
-  rep_of_validA (dGenP_facts i hi).1
+  rep_of_validA (CertificateChecks.KernelCo2Three.kdGen_facts i hi).1
 
-theorem dPerm_pow (i : Fin 4) : dPerm i ^ 3 = 1 := (dGenP_facts i i.2).2.2
+theorem dPerm_pow (i : Fin 4) : dPerm i ^ 3 = 1 := (CertificateChecks.KernelCo2Three.kdGen_facts i i.2).2.2
 
-theorem dPerm_comm (i j : Fin 4) : Commute (dPerm i) (dPerm j) := dGenP_comm i i.2 j j.2
+theorem dPerm_comm (i j : Fin 4) : Commute (dPerm i) (dPerm j) := CertificateChecks.KernelCo2Three.kdGen_comm i i.2 j j.2
 
-theorem dPerm_mem (i : Fin 4) : dPerm i ∈ co2P := (dGenP_facts i i.2).2.1
+theorem dPerm_mem (i : Fin 4) : dPerm i ∈ co2P := (CertificateChecks.KernelCo2Three.kdGen_facts i i.2).2.1
 
 @[expose] noncomputable def φ : Multiplicative (Fin 4 → ZMod 3) →* Equiv.Perm (Fin 2300) :=
   Co3T.vecProdHom dPerm dPerm_comm dPerm_pow
@@ -97,7 +67,7 @@ theorem φ_eq_dEltP (a : Multiplicative (Fin 4 → ZMod 3)) :
 theorem φ_injective : Function.Injective φ := by
   intro a b hab
   rw [φ_eq_dEltP, φ_eq_dEltP] at hab
-  have := congrArg vec (dEltP_inj _ (idx_lt _) _ (idx_lt _) hab)
+  have := congrArg vec (CertificateChecks.KernelCo2Three.kdElt_inj _ (idx_lt _) _ (idx_lt _) hab)
   rw [vec_idx, vec_idx] at this
   exact Multiplicative.toAdd.injective this
 
@@ -120,7 +90,7 @@ theorem Dg_pow_three : ∀ x ∈ Dg, x ^ 3 = 1 := by
 
 theorem card_Dg : Nat.card Dg = 81 := by
   rw [Dg, MonoidHom.range_eq_map, Subgroup.card_map_of_injective φ_injective, Subgroup.card_top,
-    Co3T.card_vec]
+    ggKGTr_card_multiplicative]
   norm_num
 
 theorem isPGroup_Dg : IsPGroup 3 ↥Dg := IsPGroup.of_card (n := 4) (by rw [card_Dg]; norm_num)
@@ -151,7 +121,7 @@ section HypCard
 theorem card_centralizer_inf_le {B : Subgroup (Equiv.Perm (Fin 2300))} (hBD : B ≤ Dg)
     (hB : Nat.card B * 3 = 81) :
     Nat.card ↥(Subgroup.centralizer (B : Set (Equiv.Perm (Fin 2300))) ⊓ co2P) ≤ 162 := by
-  refine card_centralizer_hyp_le B (fun b hb => ?_) hB
+  refine CertificateChecks.KernelCo2Three.kcard_cent_le B (fun b hb => ?_) hB
   obtain ⟨a, rfl⟩ := hBD hb
   exact ⟨_, idx_lt _, φ_eq_dEltP a⟩
 
@@ -162,7 +132,7 @@ theorem centralizer_Dg_inf_eq :
   obtain ⟨hcC, hcP⟩ := Subgroup.mem_inf.1 hc
   have hcomm : ∀ k < 81, Commute c (dEltP k) := fun k hk =>
     ((Subgroup.mem_centralizer_iff.1 hcC) _ (dEltP_mem_Dg hk)).symm
-  obtain ⟨k, hk, rfl⟩ := eq_dEltP_of_commute c hcP hcomm
+  obtain ⟨k, hk, rfl⟩ := CertificateChecks.KernelCo2Three.kcent_D c hcP hcomm
   exact dEltP_mem_Dg hk
 
 end HypCard
@@ -239,7 +209,7 @@ section Fusion
 
 theorem exists_conj_mem_Dg {x : Equiv.Perm (Fin 2300)} (hx : x ∈ co2P) (hxo : orderOf x = 3) :
     ∃ h ∈ co2P, h * x * h⁻¹ ∈ Dg := by
-  obtain ⟨h, hh, k, hk, e⟩ := exists_conj_eq_dEltP x hx hxo
+  obtain ⟨h, hh, k, hk, e⟩ := CertificateChecks.KernelCo2Three.kfus x hx hxo
   exact ⟨h, hh, e ▸ dEltP_mem_Dg hk⟩
 
 end Fusion

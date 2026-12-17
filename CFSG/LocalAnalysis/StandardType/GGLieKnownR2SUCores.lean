@@ -18,10 +18,8 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.QuaternionStructure
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -120,16 +118,10 @@ public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -143,14 +135,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate3
-public import Certificates.Certificate3085Base
 public import Certificates.Certificate4
 public import Certificates.Certificate42
 public import Certificates.Certificate44
@@ -159,6 +148,12 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -168,25 +163,6 @@ open CFSG.Open CFSG.StandardType CFSG.LieType.Universal CFSG.LieType.RootSystem
 open CFSG.LieType.BorelTits (unitaryInvolution)
 open CFSG.Timmesfeld.Transvection.ModelRank CFSG.Timmesfeld.LieEmbed
 open scoped commutatorElement
-
-private lemma l10scsua_map_ne_bot_of_isPGroup_two_of_odd_ker
-    {U X : Type} [Group U] [Group X] {ψ : U →* X} (hodd : Odd (Nat.card ψ.ker))
-    {S : Subgroup U} (hS : IsPGroup 2 S) (hSne : S ≠ ⊥) : S.map ψ ≠ ⊥ := by
-  intro hbot
-  rw [Subgroup.map_eq_bot_iff] at hbot
-  have hdisj : S ⊓ ψ.ker = ⊥ := by
-    rw [Subgroup.eq_bot_iff_forall]
-    intro x hx
-    obtain ⟨hxS, hxK⟩ := hx
-    obtain ⟨k, hk⟩ := (isPGroup_iff_orderOf_dvd_pow.mp hS) ⟨x, hxS⟩
-    rw [Subgroup.orderOf_mk] at hk
-    have hdvd : orderOf x ∣ Nat.card ψ.ker := Subgroup.orderOf_dvd_natCard ψ.ker hxK
-    exact orderOf_eq_one_iff.mp
-      (Nat.eq_one_of_dvd_coprimes (hodd.coprime_two_left.pow_left k) hk hdvd)
-  have hle : S ≤ ⊥ := by
-    rw [← hdisj]
-    exact fun x hx => ⟨hx, hbot hx⟩
-  exact hSne (le_bot_iff.mp hle)
 
 private theorem l10scsua_coreFour_one_setup {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
     (hF : Nat.card F = (2 ^ f) ^ 2) {n : ℕ} (hn : 3 ≤ n)
@@ -208,7 +184,7 @@ private theorem l10scsua_coreFour_one_setup {F : Type} [Field F] [Finite F] [Cha
       ∃ e, e + unitaryInvolution F 2 f e = c :=
     fun _ hx => CFSG.LieType.BorelTits.exists_add_unitaryInvolution_eq hF hx
   have hβ := l10su4_mem_roots hF hl
-  obtain ⟨i, hi, hβi⟩ := l10su4_exists_weight_of_ggLongRoot hF hβ hl
+  obtain ⟨i, hi, hβi⟩ := Geo.exists_weight_of_ggLongRoot hF hβ hl
   let v : Fin n → F := Pi.single i 1
   let w : Fin n → F := Pi.single (Fin.rev i) 1
   have hT : IsUTransGroup (unitaryInvolution F 2 f) v ((Unitary.rootDatum hF n).rootGroup β) := by
@@ -312,7 +288,7 @@ private theorem l10scsua_coreFour_SU {F : Type} [Field F] [Finite F] [CharP F 2]
           Subgroup ↥(Unitary.SU (unitaryInvolution F 2 f) n)) :
           Set ↥(Unitary.SU (unitaryInvolution F 2 f) n)))).map
         (MulAut.conj u).toMonoidHom := by
-    rw [GGRootNorm.normalizer_map_mulEquiv, GGRootNorm.pCoreOf_map_mulEquiv]
+    rw [normalizer_map_equiv, SporadicShape.l937z_rd_pCoreOf_map_mulEquiv]
   constructor
   · rw [hQmap, ← Subgroup.map_commutator]
     exact Subgroup.map_mono h1.1
@@ -428,7 +404,7 @@ theorem ggSixLieKnown_of_pos_PSU
     l10scsua_rootSub_ne_bot_PSU_of_eq (card_galoisField_two_mul 2 f hf1) (by omega) _ eSU hβ u rfl
   have hRne : R ≠ ⊥ := by
     rw [hRmap]
-    exact l10scsua_map_ne_bot_of_isPGroup_two_of_odd_ker hoddker
+    exact map_ne_bot_of_isPGroup_two_of_odd_ker hoddker
       (CFSG.StandardType.LieKnownR2.Short.rootGroup_isPGroup_PSU hβ u rfl) hSne
   have hbase : pCoreOf 2 (G₀ ⊓ Subgroup.normalizer (R : Set X)) ⊔ (R ⊔ Rm) = G₀ := by
     by_cases hl : GGLongRoot (ggU .PSU n f).D β

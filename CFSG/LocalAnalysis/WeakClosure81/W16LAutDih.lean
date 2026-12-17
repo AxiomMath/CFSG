@@ -5,6 +5,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Open.FusionDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -21,15 +23,6 @@ private noncomputable def w16l_autRestrict {X : Type} [Group X] {O : Subgroup X}
 private theorem w16l_autRestrict_coe {X : Type} [Group X] {O : Subgroup X}
     (f : MulAut X) (hf : O.map (f : X →* X) = O) (z : O) :
     (w16l_autRestrict f hf z : X) = f z := rfl
-
-private theorem w16l_eq_of_agree_on_sup {X : Type} [Group X] {Y O : Subgroup X} [O.Normal]
-    (hsup : Y ⊔ O = ⊤) {f g : MulAut X}
-    (hY : ∀ y ∈ Y, f y = g y) (hO : ∀ z ∈ O, f z = g z) : f = g := by
-  ext x
-  have hx : x ∈ (↑(Y ⊔ O) : Set X) := by rw [hsup, Subgroup.coe_top]; trivial
-  rw [Subgroup.mul_normal] at hx
-  obtain ⟨y, hy, z, hz, rfl⟩ := hx
-  rw [map_mul, map_mul, hY y hy, hO z hz]
 
 theorem autRank166_dih {X : Type} [Group X] [Finite X] (Y : Subgroup X) (_hY : Nat.card Y = 2)
     (hX : Y ⊔ fusionOddCore X = ⊤) (hp : ∃ p : ℕ, p.Prime ∧ Nat.card (fusionOddCore X) = p)
@@ -54,7 +47,7 @@ theorem autRank166_dih {X : Type} [Group X] [Finite X] (Y : Subgroup X) (_hY : N
       (fun α : E => w16l_autRestrict (α : MulAut X) (hchar α)) := by
     intro a b hab
     refine Subtype.ext ?_
-    refine w16l_eq_of_agree_on_sup hX' (f := (a : MulAut X)) (g := (b : MulAut X)) ?_ ?_
+    refine eq_of_agree_on_sup hX' (f := (a : MulAut X)) (g := (b : MulAut X)) ?_ ?_
     · intro y hy
       rw [hEY (a : MulAut X) a.2 y hy, hEY (b : MulAut X) b.2 y hy]
     · intro z hz

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911Glue
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.P911Iso
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -21,7 +22,7 @@ theorem oddCoreCyclic_of_outCyc_fix [Finite Γ] (hZ : Subgroup.center Γ = ⊥)
       (∀ g ∈ fixSub α, ∀ n ∈ N, g * n * g⁻¹ ∈ N) → Odd (Nat.card ↥N) → N = ⊥) :
     OddCoreCyclic Γ := by
   intro B hB t htB ht
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have htt : t * t = 1 := by
     rw [← pow_two]; exact orderOf_dvd_iff_pow_eq_one.mp (by rw [ht])
   have ht1 : t ≠ 1 := by

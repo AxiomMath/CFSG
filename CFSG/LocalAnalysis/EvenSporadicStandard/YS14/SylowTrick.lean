@@ -17,21 +17,18 @@ theorem exists_fixed_of_pow_four_eq_one {α : Type*} [Finite α] (σ : Equiv.Per
   have := Fintype.ofFinite α
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h4 : σ ^ 2 ^ 2 = 1 := by simpa using hσ
-  have hmod := Equiv.Perm.card_compl_support_modEq h4
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq h4
   rw [Nat.card_eq_fintype_card] at hodd
   by_contra hno
   push Not at hno
-  have hempty : (Equiv.Perm.support σ)ᶜ = ∅ := by
+  have hempty : (Equiv.Perm.supportFinset σ)ᶜ = ∅ := by
     ext a
-    simp [Equiv.Perm.mem_support, hno a]
+    simp [Equiv.Perm.mem_supportFinset_iff, hno a]
   rw [hempty, Finset.card_empty] at hmod
   have : Even (Fintype.card α) := by
     rw [Nat.even_iff]
     exact (Nat.ModEq.symm hmod)
   exact (Nat.not_even_iff_odd.2 hodd) this
-
-theorem finite_subgroup_of_finite (K : Type*) [Group K] [Finite K] : Finite (Subgroup K) :=
-  Finite.of_injective (fun H : Subgroup K => (H : Set K)) SetLike.coe_injective
 
 theorem card_fixedSubgroup_ge {K : Type*} [Group K] [Finite K] (α : MulAut K)
     (hαα : α * α = 1) (E : Subgroup K) (hE2 : ∀ a ∈ E, a * a = 1)

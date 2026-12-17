@@ -12,6 +12,7 @@ public import Mathlib.Data.Set.Lattice.Disjoint
 public import Mathlib.Data.Set.Lattice.Image
 public import Mathlib.Data.Set.Lattice.Indexed
 public import Mathlib.Data.Set.Lattice.Order
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson
 

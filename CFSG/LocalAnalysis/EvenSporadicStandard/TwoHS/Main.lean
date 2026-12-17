@@ -37,7 +37,7 @@ theorem IsHSCover.card_mulAut_mul_card_centralizer_le
   have hfin := h.finite
   obtain ⟨e⟩ := h.quotient
   have h1 : Nat.card (MulAut E) ≤ 88704000 := by
-    rw [← card_mulAut_of_isSporadic_hs h.quotient]
+    rw [← HSStd.card_mulAut_of_isSporadic_hs h.quotient]
     exact Nat.card_le_card_of_injective _
       (CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective E)
   have h2 : Nat.card (centralizer (E : Set H)) ≤ 2 := by

@@ -56,10 +56,10 @@ theorem W_cls (hf : 2 ≤ f) (F₂ : Subgroup (K ≃+* K)) (y : MulAut (Xg h))
         spTf (Ssd h (Psy h) (fStab_Psy h) F₂) (fbar h)⁆ := hy.2
     rw [spTf_Ssd] at h1
     exact wcl_commutator_le h _ _ _ h1
-  obtain ⟨y₀, hy₀, rfl⟩ := wcl_cj_of_mem_Ssd_bot h hyc
+  obtain ⟨y₀, hy₀, rfl⟩ := vee_cj_of_mem_Ssd_bot h hyc
   have hcen : ∀ u ∈ Pfx h, u * y₀ = y₀ * u := by
     intro u hu
-    have h1 := (mem_centerOf_iff.mp hy.1).2 (cj h u) (by rw [spTf_Ssd]; exact cj_mem_Ssd h hu)
+    have h1 := (A1c.mem_centerOf_iff.mp hy.1).2 (cj h u) (by rw [spTf_Ssd]; exact cj_mem_Ssd h hu)
     rw [← cj_mul, ← cj_mul] at h1
     exact (cj_inj h).1 h1
   obtain ⟨c, d, hc, hd, hye⟩ := wcl_center_Pfx h hy₀ hcen

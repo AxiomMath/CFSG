@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4BurgDUb
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4BurgDUa
+import CFSG.Mathlib.Data.Fin.Parity
 
 public section
 
@@ -32,17 +33,6 @@ theorem coe_uLift_one (h : UnitaryFieldData p f F) (A : uU h 4) (g : StatedSU 4 
         (((A : GL (Fin 4) F)⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) := by
   rw [coe_uLift]
   rfl
-
-theorem exists_in_out {J₀ : Finset (Fin 4)} (hJ : Odd J₀.card) :
-    ∃ a b : Fin 4, a ∈ J₀ ∧ b ∉ J₀ := by
-  have hle : J₀.card ≤ 4 := by simpa using J₀.card_le_univ
-  obtain ⟨a, ha⟩ := Finset.card_pos.1 (show 0 < J₀.card by obtain ⟨m, hm⟩ := hJ; omega)
-  have hc : J₀ᶜ.Nonempty := by
-    rw [← Finset.card_pos, Finset.card_compl, Fintype.card_fin]
-    obtain ⟨m, hm⟩ := hJ
-    omega
-  obtain ⟨b, hb⟩ := hc
-  exact ⟨a, b, ha, Finset.mem_compl.1 hb⟩
 
 theorem orderOf_negOneSU (h : UnitaryFieldData p f F) (h2 : (2 : F) ≠ 0) :
     orderOf (negOneSU h) = 2 := by

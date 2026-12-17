@@ -62,7 +62,7 @@ theorem card_eq_five_of_isSylowOf_five (h : Tim79a.ParrottHyp z) {B : Subgroup G
   rw [hB5.card_eq, card_H_eq h]
   rw [Nat.factorization_mul (by positivity) (by norm_num)]
   rw [Nat.factorization_mul (by positivity) (by norm_num)]
-  simp only [Finsupp.coe_add, Pi.add_apply]
+  simp only [FunLike.coe_add, Pi.add_apply]
   rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 2^17),
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 3^4),
     Nat.Prime.factorization_self (by norm_num : Nat.Prime 5)]
@@ -88,7 +88,7 @@ theorem prop4_fusion_five (h : Tim79a.ParrottHyp z) {B : Subgroup G}
     obtain ⟨k, hkH, hk⟩ := hB5.exists_mem_conj hB'
     refine ⟨k⁻¹, (H z).inv_mem hkH, ?_⟩
     ext x
-    rw [hk x, mem_conjugate_iff (P := B) (g := k⁻¹)]
+    rw [hk x, ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := B) (g := k⁻¹)]
     simp
   have hconj' : ∃ g : G, g⁻¹ * t * g = z := by
     obtain ⟨g, hg⟩ := hconj

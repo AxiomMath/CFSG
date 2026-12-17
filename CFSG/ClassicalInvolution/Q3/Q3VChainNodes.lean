@@ -27,11 +27,6 @@ theorem ne_nxt {i : Fin (m + 1)} (h : i.val < m) : i ≠ nxt i := by
   rw [nxt_val] at this
   omega
 
-theorem val_lt_of_ne_last {c : Fin (m + 1)} (hc : c ≠ Fin.last m) : c.val < m := by
-  have h1 := c.isLt
-  have h2 : c.val ≠ m := fun h => hc (Fin.ext (by rw [Fin.val_last]; exact h))
-  omega
-
 theorem val_ne_zero_of_ne_zero {c : Fin (m + 1)} (hc : c ≠ 0) : c.val ≠ 0 := fun h =>
   hc (Fin.ext (by rw [Fin.val_zero]; exact h))
 
@@ -76,8 +71,8 @@ variable {Ω : Set (Subgroup G)} {K : Fin (m + 1) → Subgroup G} {A B : StatedS
 
 theorem NodeData.injA (D : NodeData Ω K A B pA pB) {c d : Fin (m + 1)} (hc : c ≠ Fin.last m)
     (hd : d ≠ Fin.last m) (e : pA c = pA d) : c = d := by
-  have hc' := val_lt_of_ne_last hc
-  have hd' := val_lt_of_ne_last hd
+  have hc' := Fin.val_lt_last hc
+  have hd' := Fin.val_lt_last hd
   have hm := D.hm
   have e' := congrArg Fin.val e
   by_cases h0 : c.val = 0 <;> by_cases h1 : d.val = 0

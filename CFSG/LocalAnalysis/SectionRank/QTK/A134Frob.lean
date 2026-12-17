@@ -3,6 +3,7 @@ module
 import CFSG.GroupTheory.FrobeniusNormalComplement
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -19,13 +20,6 @@ theorem two_dvd_card_of_simple (hs : IsSimpleGroup S) (hnonab : ∃ a b : S, a *
   have hsolv : Group.IsSolvable S := CFSG.FeitThompson.isSolvable_of_odd_natCard S hodd
   obtain ⟨a, b, hab⟩ := hnonab
   exact hab (IsSimpleGroup.comm_iff_isSolvable.mpr hsolv a b)
-
-theorem exists_odd_prime_dvd_of_not_two_pow {m : ℕ} (hm : m ≠ 0) (h : ∀ a : ℕ, m ≠ 2 ^ a) :
-    ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ r ∣ m := by
-  by_contra hcon
-  push Not at hcon
-  exact h _ (Nat.eq_prime_pow_of_unique_prime_dvd hm fun {d} hd hdm =>
-    by_contra fun hd2 => hcon d hd hd2 hdm)
 
 theorem exists_odd_prime_mem_normalizer [IsSimpleGroup S] (hnonab : ∃ a b : S, a * b ≠ b * a) :
     ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ ∃ R : Subgroup S, R ≠ ⊥ ∧ IsPGroup 2 R ∧
@@ -48,7 +42,7 @@ theorem exists_odd_prime_mem_normalizer [IsSimpleGroup S] (hnonab : ∃ a b : S,
   obtain ⟨Q, hQ2, hQ⟩ := hno
   have hcardN : Nat.card (normalizer (Q : Set S) ⧸
       (centralizer (Q : Set S)).subgroupOf (normalizer (Q : Set S))) ≠ 0 := Nat.card_pos.ne'
-  obtain ⟨r, hr, hr2, hrd⟩ := exists_odd_prime_dvd_of_not_two_pow hcardN fun a ha =>
+  obtain ⟨r, hr, hr2, hrd⟩ := exists_odd_prime_dvd_of_ne_two_pow hcardN fun a ha =>
     hQ (IsPGroup.of_card ha)
   have hrN : r ∣ Nat.card (normalizer (Q : Set S)) :=
     hrd.trans (Subgroup.card_quotient_dvd_card _)

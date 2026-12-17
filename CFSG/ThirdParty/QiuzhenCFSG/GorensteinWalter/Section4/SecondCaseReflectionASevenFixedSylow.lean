@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ASevenInvolutionCentr
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
 public import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Tactic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 namespace CFSG
 end CFSG
@@ -31,18 +32,7 @@ private theorem a7t_involution : IsInvolution a7t := by
   unfold IsInvolution
   constructor <;> decide
 
-private theorem a7s_involution : IsInvolution a7s := by
-  unfold IsInvolution
-  constructor <;> decide
-
-private theorem a7v_order : orderOf a7v = 4 := by
-  apply (orderOf_eq_iff (n := 4) (by norm_num)).mpr
-  constructor
-  · decide
-  · intro m hm0 hm4
-    interval_cases m <;> decide
-
-private theorem a7s_inverts_generator :
+public theorem a7s_inverts_generator :
     a7s * a7a * a7s⁻¹ = a7a⁻¹ := by
   decide
 
@@ -68,28 +58,6 @@ private theorem a7s_not_mem_three :
     · decide
   rw [hordS, Nat.card_zpowers, hordA] at hdvd
   norm_num at hdvd
-
-private theorem card_aSeven : Nat.card A7 = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card]
-  decide
-
-private theorem factorization_two_2520 :
-    (2520 : ℕ).factorization 2 = 3 := by
-  rw [show 2520 = 2 ^ 3 * 315 by norm_num]
-  rw [Nat.factorization_mul (by norm_num) (by norm_num)]
-  rw [Nat.factorization_pow]
-  simp [Nat.prime_two.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 315)]
-
-private theorem centralizer_conj_mem
-    {G : Type*} [Group G] (g t x : G)
-    (hx : x ∈ Subgroup.centralizer ({t} : Set G)) :
-    g * x * g⁻¹ ∈ Subgroup.centralizer ({g * t * g⁻¹} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  calc
-    (g * x * g⁻¹) * (g * t * g⁻¹) = g * (x * t) * g⁻¹ := by group
-    _ = g * (t * x) * g⁻¹ := by rw [hx]
-    _ = (g * t * g⁻¹) * (g * x * g⁻¹) := by group
 
 private def a7BaseSubgroup : Subgroup A7 :=
   Subgroup.zpowers a7v ⊔ Subgroup.zpowers a7s
@@ -134,7 +102,7 @@ private lemma a7Base_is_dihedral4 :
     have hord : orderOf ρ' = 4 := by
       rw [← Subgroup.orderOf_coe ρ']
       dsimp [ρ']
-      exact a7v_order
+      exact a7v_order_four
     rw [hord] at e
     exact ⟨e⟩
 

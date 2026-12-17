@@ -15,7 +15,7 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77.Thompson CFSG.ClassicalInvolution.Asc77.AscP1Nine3
   CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen CFSG.ClassicalInvolution.Q3.Q3NL
 open CFSG.ClassicalInvolution.Q3.Q3AM (nbrLayer exactCore3_le_nbrLayer nbrLayer_le_centralizer
-  conj_mem_nbrLayer conj_mem_oddCoreOf_of_mem_self)
+  conj_mem_nbrLayer)
 open scoped commutatorElement
 
 section Fusion
@@ -59,7 +59,7 @@ theorem false_of_thinLayer_aux [IsSimpleGroup G] (hs : Std8 Ω K J S R T W z t)
       exact hs.hJ.2.1 (hs.noTwins J ⟨hs.hJ.1, z, hs.hz, h' ▸ hs.ht⟩)
     exact hzt ((eq_inv_of_mul_eq_one_left h).trans (inv_eq_of_mul_eq_one_right hs.ht.sq))
   have haS := T8R.zt_mem_sylow hs
-  obtain ⟨g, hgS, hgne⟩ := Asc77.T8R.exists_conj_mem_sylow_ne (T8R.exists_not_comm hs) S haS
+  obtain ⟨g, hgS, hgne⟩ := EvenSporadicStandard.TwoB.exists_conj_mem_sylow_ne (T8R.exists_not_comm hs) S haS
     (fun s hs' => by
       have := conj_zt_of_mem_sylow hs hY hs'
       calc s * (z * t) = (s * (z * t) * s⁻¹) * s := by group

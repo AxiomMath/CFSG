@@ -90,14 +90,14 @@ theorem comm_of_isPGroup (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G) (
       exact hconj
   have hWV_le_V₀ : ⁅W, V⁆ ≤ V₀ :=
     Subgroup.commutator_le.2 fun w hw v hv =>
-      (FourteenTwo.mem_cTilde_iff_comm.1 (hWct (show w ∈ conjSubgroup V h from hw))).2.2 v hv
+      (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1 (hWct (show w ∈ conjSubgroup V h from hw))).2.2 v hv
   have hhinv : h⁻¹ ∉ M := fun hmem => hhM (by simpa using M.inv_mem hmem)
   have hWrk : rk ↥(V₀ ⊓ W) ≤ E3.mQuot V (U ⊔ V₀) := by
     have heq : conjSubgroup (conjSubgroup V₀ h⁻¹ ⊓ V) h = V₀ ⊓ W := by
       change conjSubgroup (conjSubgroup V₀ h⁻¹ ⊓ V) h = V₀ ⊓ conjSubgroup V h
       rw [E3.conjSubgroup_inf, conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one]
     have hcard : Nat.card ↥(V₀ ⊓ W) = Nat.card ↥(conjSubgroup V₀ h⁻¹ ⊓ V) := by
-      rw [← heq, E3.card_conjSubgroup]
+      rw [← heq, S153E.card_conjSubgroup153]
     have hbound := c.rk_conjSubgroup_inf_le (x := h⁻¹) hhinv
     have hrk : rk ↥(V₀ ⊓ W) = rk ↥(conjSubgroup V₀ h⁻¹ ⊓ V) := by
       unfold rk
@@ -185,7 +185,7 @@ theorem mBar_le_two_mul_mQuot (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hP1, -, hP3⟩ := comm_of_isPGroup h1 h5 h15 hS c Mo hh hhM hP
   obtain ⟨-, -, -, hWleM⟩ := hP1
-  obtain ⟨w, hwW, hwct⟩ := IsConcreteLE.not_le_iff_exists.1 hP3
+  obtain ⟨w, hwW, hwct⟩ := not_le_iff_exists_mem_notMem.1 hP3
   have hVc : IsElemAbelian 2 V := c.cex.hyp.h6.elemAbelian
   have hMnormV : M ≤ Subgroup.normalizer (V : Set G) :=
     le_of_eq c.cex.hyp.h6.normalizer_eq.symm

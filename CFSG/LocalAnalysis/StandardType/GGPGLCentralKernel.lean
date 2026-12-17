@@ -13,15 +13,15 @@ open Matrix
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {K : Type*} [Field K] {p : ℕ}
 
 @[expose] def blockScalarHom {κ : Type*} (β : ι → κ) : (κ → Kˣ) →* GL ι K :=
-  TauCeti.diagGL.comp {
+  Matrix.GeneralLinearGroup.diagonal.comp {
     toFun := fun f i => f (β i)
     map_one' := rfl
     map_mul' := fun _ _ => rfl }
 
 @[simp] theorem blockScalarHom_coe {κ : Type*} (β : ι → κ) (f : κ → Kˣ) :
     (blockScalarHom β f : Matrix ι ι K) = diagonal (fun i => (f (β i) : K)) := by
-  change (TauCeti.diagGL (fun i => f (β i)) : Matrix ι ι K) = _
-  exact TauCeti.diagGL_coe _
+  change (Matrix.GeneralLinearGroup.diagonal (fun i => f (β i)) : Matrix ι ι K) = _
+  exact Matrix.GeneralLinearGroup.coe_diagonal_apply _
 
 @[expose] def blockPowCoords {κ : Type*} (p : ℕ) (j₀ : κ) : Subgroup (κ → Kˣ) where
   carrier := {f | ∀ j, f j ^ p = f j₀ ^ p}
@@ -49,7 +49,7 @@ theorem CentralBlockModel.scalarBlocks_injective {G : Subgroup (GL ι K)}
   have hdiag : blockScalarHom D.block f = blockScalarHom D.block g :=
     (MulAut.conj D.basis⁻¹).injective hfg
   have hfun : (fun i => f (D.block i)) = (fun i => g (D.block i)) :=
-    TauCeti.diagGL_injective hdiag
+    Matrix.GeneralLinearGroup.diagonal_injective hdiag
   funext b
   obtain ⟨i, rfl⟩ := D.block_surjective b
   exact congrFun hfun i

@@ -5,6 +5,10 @@ public import CFSG.Quasithin.EmptyFaithful.S143NL
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
 public import CFSG.Quasithin.EmptyFaithful.S143IE
 public import CFSG.Quasithin.EmptyFaithful.S143NI
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -75,18 +79,13 @@ theorem exists_eps_conj : ∃ ε ∈ dOf T M, ε * δ * ε⁻¹ = z * δ := by
   · exact absurd h (D_noncomm hS htT htRQ hM hP.conf hVl hC1 hεD hε hδD hδ hδA)
   · exact h
 
-omit [Finite G] in
-theorem comm_of_conj_eq {w δ : G} (h : w * δ * w⁻¹ = δ) : δ * w = w * δ := by
-  calc δ * w = (w * δ * w⁻¹) * w := by rw [h]
-    _ = w * δ := by group
-
 include hS htT htRQ hM hP hVl hVr hC1 hδD hδ hδA hps hcoc hAAt hnc in
 theorem R_mul_eps_mem_CH {ρ : G} (hρ : ρ ∈ rOf T M) :
     ∃ ε ∈ dOf T M, ρ * ε ∈ mcOf T ⊓ Subgroup.centralizer ({δ} : Set G) := by
   have hρH : ρ ∈ mcOf T := rOf_le_mcOf c hρ
   have hρN : ρ ∈ Subgroup.normalizer (c.Ac hrW hrV hr2 : Set G) :=
     (c.isSylowTwoOf_rq_normalizer_Ac hrW hrV hr2).1 ((le_sup_left : rOf T M ≤ rOf T M ⊔ qOf T) hρ)
-  have hzρ : ρ * z = z * ρ := mem_mcOf_comm hρH hS.z_mem
+  have hzρ : ρ * z = z * ρ := S146T.comm_Z hρH hS.z_mem
   have hz2 : z * z = 1 := c.sq_Ac hrW hrV hr2 hS.z_A
   rcases conj_delta_cases hS htT htRQ hM hP hVl hC1 hδD hδ hδA hnc hρH hρN with h | h
   · refine ⟨1, (dOf T M).one_mem, ?_⟩
@@ -94,7 +93,7 @@ theorem R_mul_eps_mem_CH {ρ : G} (hρ : ρ ∈ rOf T M) :
     refine ⟨hρH, Subgroup.mem_centralizer_iff.mpr fun h' hh' => ?_⟩
     rw [Set.mem_singleton_iff] at hh'
     subst hh'
-    exact comm_of_conj_eq h
+    exact mul_comm_of_conj_eq h
   · obtain ⟨ε, hεD, hε⟩ :=
       exists_eps_conj hS htT htRQ hM hP hVl hVr hC1 hδD hδ hδA hps hcoc hAAt hnc
     refine ⟨ε, hεD, ?_⟩
@@ -110,7 +109,7 @@ theorem R_mul_eps_mem_CH {ρ : G} (hρ : ρ ∈ rOf T M) :
         _ = z * (z * h') := by rw [hρz, h]
         _ = (z * z) * h' := by group
         _ = h' := by rw [hz2, one_mul]
-    exact comm_of_conj_eq key
+    exact mul_comm_of_conj_eq key
 
 section OmegaCH
 
@@ -127,7 +126,7 @@ theorem actK_ch_mem_Omega
   have hTN : T ≤ Subgroup.normalizer (oTwoUpper (mcOf T) : Set G) :=
     hTH.trans (le_normalizer_oTwoUpper (mcOf T))
   have hhmem : h ∈ oTwoUpper (mcOf T) ⊔ T := by rw [← hHeq]; exact hhH
-  obtain ⟨o, ho, τ, hτ, rfl⟩ := (Lin2.mem_sup_iff_of_le_normalizer hTN).1 hhmem
+  obtain ⟨o, ho, τ, hτ, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTN).1 hhmem
   have hoH : o ∈ mcOf T := oTwoUpper_le _ ho
   have hoδ : o * δ = δ * o :=
     (Subgroup.mem_centralizer_iff.mp
@@ -187,7 +186,7 @@ theorem map_actK_ch_eq_Omega (hcardΩ : Nat.card ↥Ω = 36) :
     refine mem_imageOTwoQuot_iff.mpr ⟨w * ε, hwε.1, hwε, ?_⟩
     have e : (⟨w * ε, hwε.1⟩ : ↥(mcOf T)) = ⟨w, hwH⟩ * ⟨ε, hεH⟩ := rfl
     have hε1 : (QuotientGroup.mk ⟨ε, hεH⟩ : OTwoQuot (mcOf T)) = 1 :=
-      (QuotientGroup.eq_one_iff _).mpr ((mem_pCore_iff _).mpr hεD.1)
+      (QuotientGroup.eq_one_iff _).mpr ((szN4_mem_pCore_iff _).mpr hεD.1)
     rw [e, QuotientGroup.mk_mul, hε1, mul_one]
   have h4 : 4 ∣ Nat.card ↥(imageOTwoQuot (mcOf T) CH) := by
     have := Subgroup.card_dvd_of_le hRI
@@ -288,7 +287,7 @@ theorem exists_pattern_gd (hnc' : ∀ x' : G, x' * z * x'⁻¹ ≠ z * δ)
     rw [Set.mem_singleton_iff] at hh'
     subst hh'
     have hxCH : (x : G) ∈ CH := Subgroup.mem_subgroupOf.mp hx
-    have hcomm : (x : G) * z = z * (x : G) := mem_mcOf_comm hxCH.1 hS.z_mem
+    have hcomm : (x : G) * z = z * (x : G) := S146T.comm_Z hxCH.1 hS.z_mem
     rw [← map_mul, ← map_mul]
     congr 1
     exact Subtype.ext hcomm.symm
@@ -304,7 +303,7 @@ theorem exists_pattern_gd (hnc' : ∀ x' : G, x' * z * x'⁻¹ ≠ z * δ)
       have h2 := (hker _).mp h1
       have e1 : (((⟨z, hzGd⟩ * x * (x * ⟨z, hzGd⟩)⁻¹ : ↥(Subgroup.centralizer ({δ} : Set G)))) : G) = z * (x : G) * ((x : G) * z)⁻¹ := rfl
       rw [e1] at h2
-      rcases mem_zpowers_of_sq_eq_one hδ2 h2 with h3 | h3
+      rcases CFSG.zpowers_cases hδ2 h2 with h3 | h3
       · have hxz : (x : G) * z = z * (x : G) := by
           have : z * (x : G) = (x : G) * z := by
             calc z * (x : G) = (z * (x : G) * ((x : G) * z)⁻¹) * ((x : G) * z) := by group

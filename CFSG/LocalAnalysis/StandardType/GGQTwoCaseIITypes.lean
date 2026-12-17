@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLin
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -159,55 +161,6 @@ private theorem ggQ2xCT_sumA_plus {m : ℕ} (p : Fin m) (d : Fin m → ZMod 3) :
   rw [ggQ2xCT_sum_succ, ggQ2xCT_sum_pred] at h1
   exact h1.symm
 
-private theorem ggQ2xCT_cartan_A (D : GGQ2Lin 3) {m : ℕ} (e : Fin m ≃ D.ι)
-    (he : D.coxeter = (CoxeterMatrix.A m).reindex e) (i j : Fin m) :
-    D.cartan (e i) (e j) = CartanMatrix.A m i j := by
-  by_cases hij : i = j
-  · subst hij
-    rw [D.isCartan.1 (e i)]
-    simp [CartanMatrix.A]
-  · have hne : e i ≠ e j := fun h => hij (e.injective h)
-    have hcox : D.coxeter (e i) (e j) = (CoxeterMatrix.A m) i j := by
-      rw [he, CoxeterMatrix.reindex_apply]
-      simp
-    have hlabel : (CoxeterMatrix.A m) i j = 2 ∨ (CoxeterMatrix.A m) i j = 3 := by
-      simp only [CoxeterMatrix.A, Matrix.of_apply]
-      rw [ite_eq_right hij]
-      by_cases h : (j : ℕ) + 1 = (i : ℕ) ∨ (i : ℕ) + 1 = (j : ℕ)
-      · exact Or.inr (ite_eq_left h)
-      · exact Or.inl (ite_eq_right h)
-    rcases hlabel with h2 | h3
-    · have hA0 : CartanMatrix.A m i j = 0 := by
-        simp only [CartanMatrix.A, Matrix.of_apply, ite_eq_right hij]
-        split_ifs with hh
-        · exfalso
-          have hcontra : (CoxeterMatrix.A m) i j = 3 := by
-            simp only [CoxeterMatrix.A, Matrix.of_apply, ite_eq_right hij]
-            exact ite_eq_left (Or.symm hh)
-          omega
-        · rfl
-      rcases D.isCartan.2 (e i) (e j) hne with ⟨hm, h1, -⟩ | ⟨hm, -, -⟩ |
-        ⟨hm, -, -, -⟩ | ⟨hm, -, -, -⟩
-      · rw [h1, hA0]
-      · rw [hcox] at hm; omega
-      · rw [hcox] at hm; omega
-      · rw [hcox] at hm; omega
-    · have hadj : (i : ℕ) + 1 = (j : ℕ) ∨ (j : ℕ) + 1 = (i : ℕ) := by
-        by_contra hh
-        have hcontra : (CoxeterMatrix.A m) i j = 2 := by
-          simp only [CoxeterMatrix.A, Matrix.of_apply, ite_eq_right hij]
-          exact ite_eq_right (fun hD => hh (Or.symm hD))
-        omega
-      have hAneg : CartanMatrix.A m i j = -1 := by
-        simp only [CartanMatrix.A, Matrix.of_apply, ite_eq_right hij]
-        exact ite_eq_left hadj
-      rcases D.isCartan.2 (e i) (e j) hne with ⟨hm, -, -⟩ | ⟨hm, h1, -⟩ |
-        ⟨hm, -, -, -⟩ | ⟨hm, -, -, -⟩
-      · rw [hcox] at hm; omega
-      · rw [h1, hAneg]
-      · rw [hcox] at hm; omega
-      · rw [hcox] at hm; omega
-
 private theorem ggQ2xCT_rowA (D : GGQ2Lin 3) {m : ℕ} (e : Fin m ≃ D.ι)
     (he : D.coxeter = (CoxeterMatrix.A m).reindex e) (c : D.ι → ZMod 3)
     (hc : ∀ i, ∑ j, (D.cartan i j : ZMod 3) * c j = 0) (p : Fin m) :
@@ -251,80 +204,35 @@ private theorem ggQ2xCT_rowA_zero (D : GGQ2Lin 3) {m : ℕ} (e : Fin m ≃ D.ι)
   rw [hsucc] at hr
   exact hr.symm
 
-private theorem ggQ2xCT_cartan_of_labels (D : GGQ2Lin 3) {Γ : Type} [Fintype Γ] [DecidableEq Γ]
-    (e : Γ ≃ D.ι) {M : CoxeterMatrix Γ} (hM : D.coxeter = M.reindex e)
-    (hM23 : ∀ i j, i ≠ j → M i j = 2 ∨ M i j = 3) (C : Matrix Γ Γ ℤ)
-    (hC0 : ∀ i j, i ≠ j → M i j = 2 → C i j = 0)
-    (hC3 : ∀ i j, i ≠ j → M i j = 3 → C i j = -1) (hCii : ∀ i, C i i = 2) (i j : Γ) :
-    D.cartan (e i) (e j) = C i j := by
-  by_cases hij : i = j
-  · subst hij
-    rw [D.isCartan.1, hCii]
-  · have hne : e i ≠ e j := fun h => hij (e.injective h)
-    have hcox : D.coxeter (e i) (e j) = M i j := by
-      rw [hM, CoxeterMatrix.reindex_apply]
-      simp
-    rcases hM23 i j hij with h2 | h3
-    · rw [hC0 i j hij h2]
-      rcases D.isCartan.2 (e i) (e j) hne with ⟨hm, h1, -⟩ | ⟨hm, -, -⟩ |
-        ⟨hm, -, -, -⟩ | ⟨hm, -, -, -⟩
-      · exact h1
-      · rw [hcox] at hm; omega
-      · rw [hcox] at hm; omega
-      · rw [hcox] at hm; omega
-    · rw [hC3 i j hij h3]
-      rcases D.isCartan.2 (e i) (e j) hne with ⟨hm, -, -⟩ | ⟨hm, h1, -⟩ |
-        ⟨hm, -, -, -⟩ | ⟨hm, -, -, -⟩
-      · rw [hcox] at hm; omega
-      · exact h1
-      · rw [hcox] at hm; omega
-      · rw [hcox] at hm; omega
-
-private theorem ggQ2xCT_cartan_E6 (D : GGQ2Lin 3) (e : Fin 6 ≃ D.ι)
-    (hE : D.coxeter = CoxeterMatrix.E₆.reindex e) (i j : Fin 6) :
-    D.cartan (e i) (e j) = CartanMatrix.E 6 i j :=
-  ggQ2xCT_cartan_of_labels D e hE
-    (by
-      intro i j hij
-      fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₆])
-    (CartanMatrix.E 6)
-    (by
-      intro i j hij h
-      fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₆, CartanMatrix.E])
-    (by
-      intro i j hij h
-      fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₆, CartanMatrix.E])
-    (by intro i; fin_cases i <;> decide) i j
-
 private theorem ggQ2xCT_cartan_D (D : GGQ2Lin 3) {n : ℕ} (e : Fin n ≃ D.ι)
     (hD : D.coxeter = (ggCoxeterMatrixD n).reindex e) (i j : Fin n) :
-    D.cartan (e i) (e j) = CartanMatrix.D n i j :=
-  ggQ2xCT_cartan_of_labels D e hD
+    D.cartan (e i) (e j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j :=
+  ggQ2xTLe_cartan_of_labels D e hD
     (by
       intro i j hij
-      by_cases h : CartanMatrix.D n i j = 0
+      by_cases h : CartanMatrix.D n i.rev j.rev = 0
       · exact Or.inl (by rw [ggCoxeterMatrixD_apply]; simp [hij, h])
       · exact Or.inr (by rw [ggCoxeterMatrixD_apply]; simp [hij, h]))
-    (CartanMatrix.D n)
+    ((CartanMatrix.D n).submatrix Fin.rev Fin.rev)
     (by
       intro i j hij h
-      by_cases h0 : CartanMatrix.D n i j = 0
+      by_cases h0 : CartanMatrix.D n i.rev j.rev = 0
       · exact h0
       · rw [ggCoxeterMatrixD_apply, ite_eq_right hij] at h
         simp [h0] at h)
     (by
       intro i j hij h
-      have hne : CartanMatrix.D n i j ≠ 0 := by
+      have hne : CartanMatrix.D n i.rev j.rev ≠ 0 := by
         intro h0; rw [ggCoxeterMatrixD_apply, ite_eq_right hij, h0] at h; simp at h
-      rcases (CartanMatrix.isSimplyLaced_D n) hij with h0 | hm1
+      rcases (CartanMatrix.isSimplyLaced_D n) (Fin.rev_injective.ne hij) with h0 | hm1
       · exact absurd h0 hne
       · exact hm1)
     (by intro i; simp [CartanMatrix.D]) i j
 
 private theorem ggQ2xCT_D_eq_A (n : ℕ) (p q : Fin n) (hp : (p:ℕ) + 4 ≤ n) :
-    CartanMatrix.D n p q = CartanMatrix.A n p q := by
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev p q = CartanMatrix.A n p q := by
   have hn2 : 2 ≤ n := by omega
-  simp only [CartanMatrix.D, CartanMatrix.A, Matrix.of_apply]
+  simp only [D_apply', CartanMatrix.A, Matrix.of_apply]
   split_ifs <;> omega
 
 private theorem ggQ2xCT_rowD (D : GGQ2Lin 3) {n : ℕ} (e : Fin n ≃ D.ι)
@@ -352,7 +260,7 @@ private theorem ggQ2xCT_two_leaf : ∀ x y : ZMod 3, 2 * x + 2 * y = 0 → 2 * x
   decide +kernel
 
 private theorem ggQ2xCT_Dcoef_n2 (n : ℕ) (hn : 4 ≤ n) (q : Fin n) :
-    ((CartanMatrix.D n (⟨n-2, by omega⟩ : Fin n) q : ℤ) : ZMod 3)
+    (((CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n-2, by omega⟩ : Fin n) q : ℤ) : ZMod 3)
       = if q = (⟨n-2, by omega⟩ : Fin n) then 2
         else if q = (⟨n-3, by omega⟩ : Fin n) then 2 else 0 := by
   by_cases h1 : q = (⟨n-2, by omega⟩ : Fin n)
@@ -360,22 +268,23 @@ private theorem ggQ2xCT_Dcoef_n2 (n : ℕ) (hn : 4 ≤ n) (q : Fin n) :
     simp [CartanMatrix.D]
   · by_cases h2 : q = (⟨n-3, by omega⟩ : Fin n)
     · rw [ite_eq_right h1, ite_eq_left h2, h2]
-      rw [show CartanMatrix.D n (⟨n-2, by omega⟩ : Fin n) (⟨n-3, by omega⟩ : Fin n) = -1 from by
-        simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+      rw [show (CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n-2, by omega⟩ : Fin n)
+          (⟨n-3, by omega⟩ : Fin n) = -1 from by
+        simp only [D_apply']
         split_ifs <;> omega]
       decide
     · rw [ite_eq_right h1, ite_eq_right h2]
-      rw [show CartanMatrix.D n (⟨n-2, by omega⟩ : Fin n) q = 0 from by
+      rw [show (CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n-2, by omega⟩ : Fin n) q = 0 from by
         have ha : (((⟨n-2, by omega⟩ : Fin n)) : ℕ) = n - 2 := rfl
         have hb : (((⟨n-3, by omega⟩ : Fin n)) : ℕ) = n - 3 := rfl
         have h1' : (q : ℕ) ≠ n - 2 := fun hh => h1 (Fin.ext (by rw [hh, ha]))
         have h2' : (q : ℕ) ≠ n - 3 := fun hh => h2 (Fin.ext (by rw [hh, hb]))
-        simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+        simp only [D_apply']
         split_ifs <;> omega]
       norm_num
 
 private theorem ggQ2xCT_Dcoef_n1 (n : ℕ) (hn : 4 ≤ n) (q : Fin n) :
-    ((CartanMatrix.D n (⟨n-1, by omega⟩ : Fin n) q : ℤ) : ZMod 3)
+    (((CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n-1, by omega⟩ : Fin n) q : ℤ) : ZMod 3)
       = if q = (⟨n-1, by omega⟩ : Fin n) then 2
         else if q = (⟨n-3, by omega⟩ : Fin n) then 2 else 0 := by
   by_cases h1 : q = (⟨n-1, by omega⟩ : Fin n)
@@ -383,22 +292,23 @@ private theorem ggQ2xCT_Dcoef_n1 (n : ℕ) (hn : 4 ≤ n) (q : Fin n) :
     simp [CartanMatrix.D]
   · by_cases h2 : q = (⟨n-3, by omega⟩ : Fin n)
     · rw [ite_eq_right h1, ite_eq_left h2, h2]
-      rw [show CartanMatrix.D n (⟨n-1, by omega⟩ : Fin n) (⟨n-3, by omega⟩ : Fin n) = -1 from by
-        simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+      rw [show (CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n-1, by omega⟩ : Fin n)
+          (⟨n-3, by omega⟩ : Fin n) = -1 from by
+        simp only [D_apply']
         split_ifs <;> omega]
       decide
     · rw [ite_eq_right h1, ite_eq_right h2]
-      rw [show CartanMatrix.D n (⟨n-1, by omega⟩ : Fin n) q = 0 from by
+      rw [show (CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n-1, by omega⟩ : Fin n) q = 0 from by
         have ha : (((⟨n-1, by omega⟩ : Fin n)) : ℕ) = n - 1 := rfl
         have hb : (((⟨n-3, by omega⟩ : Fin n)) : ℕ) = n - 3 := rfl
         have h1' : (q : ℕ) ≠ n - 1 := fun hh => h1 (Fin.ext (by rw [hh, ha]))
         have h2' : (q : ℕ) ≠ n - 3 := fun hh => h2 (Fin.ext (by rw [hh, hb]))
-        simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+        simp only [D_apply']
         split_ifs <;> omega]
       norm_num
 
 private theorem ggQ2xCT_Dcoef_n3 (n : ℕ) (hn : 4 ≤ n) (q : Fin n) :
-    ((CartanMatrix.D n (⟨n-3, by omega⟩ : Fin n) q : ℤ) : ZMod 3)
+    (((CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n-3, by omega⟩ : Fin n) q : ℤ) : ZMod 3)
       = if q = (⟨n-3, by omega⟩ : Fin n) then 2
         else if q = (⟨n-4, by omega⟩ : Fin n) then 2
         else if q = (⟨n-2, by omega⟩ : Fin n) then 2
@@ -408,24 +318,28 @@ private theorem ggQ2xCT_Dcoef_n3 (n : ℕ) (hn : 4 ≤ n) (q : Fin n) :
     simp [CartanMatrix.D]
   · by_cases h2 : q = (⟨n-4, by omega⟩ : Fin n)
     · rw [ite_eq_right h1, ite_eq_left h2, h2]
-      rw [show CartanMatrix.D n (⟨n-3, by omega⟩ : Fin n) (⟨n-4, by omega⟩ : Fin n) = -1 from by
-        simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+      rw [show (CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n-3, by omega⟩ : Fin n)
+          (⟨n-4, by omega⟩ : Fin n) = -1 from by
+        simp only [D_apply']
         split_ifs <;> omega]
       decide
     · by_cases h3 : q = (⟨n-2, by omega⟩ : Fin n)
       · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left h3, h3]
-        rw [show CartanMatrix.D n (⟨n-3, by omega⟩ : Fin n) (⟨n-2, by omega⟩ : Fin n) = -1 from by
-          simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+        rw [show (CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n-3, by omega⟩ : Fin n)
+            (⟨n-2, by omega⟩ : Fin n) = -1 from by
+          simp only [D_apply']
           split_ifs <;> omega]
         decide
       · by_cases h4 : q = (⟨n-1, by omega⟩ : Fin n)
         · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_left h4, h4]
-          rw [show CartanMatrix.D n (⟨n-3, by omega⟩ : Fin n) (⟨n-1, by omega⟩ : Fin n) = -1 from by
-            simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+          rw [show (CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n-3, by omega⟩ : Fin n)
+              (⟨n-1, by omega⟩ : Fin n) = -1 from by
+            simp only [D_apply']
             split_ifs <;> omega]
           decide
         · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4]
-          rw [show CartanMatrix.D n (⟨n-3, by omega⟩ : Fin n) q = 0 from by
+          rw [show (CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n-3, by omega⟩ : Fin n)
+              q = 0 from by
             have ha : (((⟨n-3, by omega⟩ : Fin n)) : ℕ) = n - 3 := rfl
             have hb : (((⟨n-4, by omega⟩ : Fin n)) : ℕ) = n - 4 := rfl
             have hc : (((⟨n-2, by omega⟩ : Fin n)) : ℕ) = n - 2 := rfl
@@ -434,16 +348,18 @@ private theorem ggQ2xCT_Dcoef_n3 (n : ℕ) (hn : 4 ≤ n) (q : Fin n) :
             have h2' : (q : ℕ) ≠ n - 4 := fun hh => h2 (Fin.ext (by rw [hh, hb]))
             have h3' : (q : ℕ) ≠ n - 2 := fun hh => h3 (Fin.ext (by rw [hh, hc]))
             have h4' : (q : ℕ) ≠ n - 1 := fun hh => h4 (Fin.ext (by rw [hh, hd]))
-            simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+            simp only [D_apply']
             split_ifs <;> omega]
           norm_num
 
 private theorem ggQ2xCT_sum_leaf {n : ℕ} (_hn : 4 ≤ n) (a b : Fin n) (hab : a ≠ b)
-    (hcoef : ∀ q, ((CartanMatrix.D n a q : ℤ) : ZMod 3) =
+    (hcoef : ∀ q, (((CartanMatrix.D n).submatrix Fin.rev Fin.rev a q : ℤ) : ZMod 3) =
       if q = a then 2 else if q = b then 2 else 0)
     (f : Fin n → ZMod 3) :
-    (∑ q : Fin n, ((CartanMatrix.D n a q : ℤ) : ZMod 3) * f q) = 2 * f a + 2 * f b := by
-  have hpt : ∀ q : Fin n, ((((CartanMatrix.D n a q : ℤ) : ZMod 3) * f q))
+    (∑ q : Fin n, (((CartanMatrix.D n).submatrix Fin.rev Fin.rev a q : ℤ) : ZMod 3) * f q) = 2 * f a
+        + 2 * f b := by
+  have hpt : ∀ q : Fin n,
+      (((((CartanMatrix.D n).submatrix Fin.rev Fin.rev a q : ℤ) : ZMod 3) * f q))
       = (if q = a then 2 * f q else 0) + (if q = b then 2 * f q else 0) := by
     intro q
     rw [hcoef q]
@@ -465,7 +381,8 @@ private theorem ggQ2xCT_rowD_n2 (D : GGQ2Lin 3) {n : ℕ} (e : Fin n ≃ D.ι)
   have h := hc (e ⟨n-2, by omega⟩)
   rw [← Equiv.sum_comp e (fun j => (D.cartan (e ⟨n-2, by omega⟩) j : ZMod 3) * c j)] at h
   have h2 : (∑ q : Fin n, (D.cartan (e ⟨n-2, by omega⟩) (e q) : ZMod 3) * c (e q))
-      = ∑ q : Fin n, ((CartanMatrix.D n (⟨n-2, by omega⟩ : Fin n) q : ℤ) : ZMod 3) * c (e q) := by
+      = ∑ q : Fin n, (((CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n-2, by omega⟩ : Fin n) q : ℤ)
+          : ZMod 3) * c (e q) := by
     apply Finset.sum_congr rfl
     intro q _
     rw [ggQ2xCT_cartan_D D e hD]
@@ -481,20 +398,18 @@ private theorem ggQ2xCT_four_fork : ∀ x w y z : ZMod 3,
 private theorem ggQ2xCT_two_eq : ∀ x y : ZMod 3, 2 * x = y → x = 2 * y := by
   decide +kernel
 
-private theorem ggQ2xCT_two_zero : ∀ x : ZMod 3, 2 * x = 0 → x = 0 := by
-  decide +kernel
-
 private theorem ggQ2xCT_tzero : ∀ A t : ZMod 3,
     2 * (A * t) = (A - 1) * t + 2 * (A * t) + 2 * (A * t) → t = 0 := by decide +kernel
 
 private theorem ggQ2xCT_sum_fork {n : ℕ} (_hn : 4 ≤ n) (a b c d : Fin n)
     (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
-    (hcoef : ∀ q, ((CartanMatrix.D n a q : ℤ) : ZMod 3)
+    (hcoef : ∀ q, (((CartanMatrix.D n).submatrix Fin.rev Fin.rev a q : ℤ) : ZMod 3)
       = if q = a then 2 else if q = b then 2 else if q = c then 2 else if q = d then 2 else 0)
     (f : Fin n → ZMod 3) :
-    (∑ q : Fin n, ((CartanMatrix.D n a q : ℤ) : ZMod 3) * f q)
+    (∑ q : Fin n, (((CartanMatrix.D n).submatrix Fin.rev Fin.rev a q : ℤ) : ZMod 3) * f q)
       = 2 * f a + 2 * f b + 2 * f c + 2 * f d := by
-  have hpt : ∀ q : Fin n, ((((CartanMatrix.D n a q : ℤ) : ZMod 3) * f q))
+  have hpt : ∀ q : Fin n,
+      (((((CartanMatrix.D n).submatrix Fin.rev Fin.rev a q : ℤ) : ZMod 3) * f q))
       = (if q = a then 2 * f q else 0) + (if q = b then 2 * f q else 0)
         + (if q = c then 2 * f q else 0) + (if q = d then 2 * f q else 0) := by
     intro q
@@ -524,7 +439,8 @@ private theorem ggQ2xCT_rowD_n1 (D : GGQ2Lin 3) {n : ℕ} (e : Fin n ≃ D.ι)
   have h := hc (e ⟨n-1, by omega⟩)
   rw [← Equiv.sum_comp e (fun j => (D.cartan (e ⟨n-1, by omega⟩) j : ZMod 3) * c j)] at h
   have h2 : (∑ q : Fin n, (D.cartan (e ⟨n-1, by omega⟩) (e q) : ZMod 3) * c (e q))
-      = ∑ q : Fin n, ((CartanMatrix.D n (⟨n-1, by omega⟩ : Fin n) q : ℤ) : ZMod 3) * c (e q) := by
+      = ∑ q : Fin n, (((CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n-1, by omega⟩ : Fin n) q : ℤ)
+          : ZMod 3) * c (e q) := by
     apply Finset.sum_congr rfl
     intro q _
     rw [ggQ2xCT_cartan_D D e hD]
@@ -542,7 +458,8 @@ private theorem ggQ2xCT_rowD_n3 (D : GGQ2Lin 3) {n : ℕ} (e : Fin n ≃ D.ι)
   have h := hc (e ⟨n-3, by omega⟩)
   rw [← Equiv.sum_comp e (fun j => (D.cartan (e ⟨n-3, by omega⟩) j : ZMod 3) * c j)] at h
   have h2 : (∑ q : Fin n, (D.cartan (e ⟨n-3, by omega⟩) (e q) : ZMod 3) * c (e q))
-      = ∑ q : Fin n, ((CartanMatrix.D n (⟨n-3, by omega⟩ : Fin n) q : ℤ) : ZMod 3) * c (e q) := by
+      = ∑ q : Fin n, (((CartanMatrix.D n).submatrix Fin.rev Fin.rev (⟨n-3, by omega⟩ : Fin n) q : ℤ)
+          : ZMod 3) * c (e q) := by
     apply Finset.sum_congr rfl
     intro q _
     rw [ggQ2xCT_cartan_D D e hD]
@@ -626,32 +543,6 @@ private theorem ggQ2xCT_kernel_D (D : GGQ2Lin 3) {n : ℕ} (e : Fin n ≃ D.ι)
       rw [hki]; exact htail2
     · have hki : k = (⟨n-1, by omega⟩ : Fin n) := Fin.ext hk2
       rw [hki]; exact htail1
-private theorem ggQ2xCT_label2 (D : GGQ2Lin 3) {i j : D.ι} (hij : i ≠ j)
-    (h : D.coxeter i j = 2) : D.cartan i j = 0 := by
-  rcases D.isCartan.2 i j hij with ⟨hm, h1, -⟩ | ⟨hm, -, -⟩ | ⟨hm, -, -, -⟩ | ⟨hm, -, -, -⟩
-  · exact h1
-  · rw [h] at hm; omega
-  · rw [h] at hm; omega
-  · rw [h] at hm; omega
-
-private theorem ggQ2xCT_label3 (D : GGQ2Lin 3) {i j : D.ι} (hij : i ≠ j)
-    (h : D.coxeter i j = 3) : D.cartan i j = -1 := by
-  rcases D.isCartan.2 i j hij with ⟨hm, -, -⟩ | ⟨hm, h1, -⟩ | ⟨hm, -, -, -⟩ | ⟨hm, -, -, -⟩
-  · rw [h] at hm; omega
-  · exact h1
-  · rw [h] at hm; omega
-  · rw [h] at hm; omega
-
-private theorem ggQ2xCT_label4 (D : GGQ2Lin 3) {i j : D.ι} (hij : i ≠ j)
-    (h : D.coxeter i j = 4) :
-    (D.cartan i j = -1 ∧ D.cartan j i = -2) ∨ (D.cartan i j = -2 ∧ D.cartan j i = -1) := by
-  rcases D.isCartan.2 i j hij with ⟨hm, -, -⟩ | ⟨hm, -, -⟩ | ⟨hm, h1, h2, h3⟩ | ⟨hm, -, -, -⟩
-  · rw [h] at hm; omega
-  · rw [h] at hm; omega
-  · set C := D.cartan i j with hCdef
-    have hle : -2 ≤ C := by nlinarith [h1, h2, h3]
-    interval_cases C <;> omega
-  · rw [h] at hm; omega
 
 private def ggQ2xCT_F4a : Matrix (Fin 4) (Fin 4) ℤ :=
   !![2, -1, 0, 0; -1, 2, -2, 0; 0, -1, 2, -1; 0, 0, -1, 2]
@@ -700,7 +591,7 @@ private theorem ggQ2xCT_cartan_F4 (D : GGQ2Lin 3) (e : Fin 4 ≃ D.ι)
     intro a b; rw [hF, CoxeterMatrix.reindex_apply]; simp
   have h12 : D.coxeter (e 1) (e 2) = 4 := by rw [hFlabel]; decide
   have hlab3 : ∀ a b : Fin 4, a ≠ b → CoxeterMatrix.F₄ a b = 3 → D.cartan (e a) (e b) = -1 :=
-    fun a b hab h => ggQ2xCT_label3 D (e.injective.ne hab) (by rw [hFlabel]; exact h)
+    fun a b hab h => ggQ2xF4a_label3 D (e.injective.ne hab) (by rw [hFlabel]; exact h)
   have hlab2 : ∀ a b : Fin 4, a ≠ b → CoxeterMatrix.F₄ a b = 2 → D.cartan (e a) (e b) = 0 :=
     fun a b hab h => ggQ2xCT_label2 D (e.injective.ne hab) (by rw [hFlabel]; exact h)
   rcases ggQ2xCT_label4 D (e.injective.ne (by decide : (1 : Fin 4) ≠ 2)) h12 with
@@ -754,37 +645,9 @@ private theorem ggQ2xCT_kernel_E6_dec : ∀ d : Fin 6 → ZMod 3,
       d 1 = 0 ∧ d 3 = 0 ∧ d 2 = 2 * d 0 ∧ d 4 = d 0 ∧ d 5 = 2 * d 0 := by
   decide +kernel
 
-private theorem ggQ2xCT_cartan_E7 (D : GGQ2Lin 3) (e : Fin 7 ≃ D.ι)
-    (hE : D.coxeter = CoxeterMatrix.E₇.reindex e) (i j : Fin 7) :
-    D.cartan (e i) (e j) = CartanMatrix.E 7 i j :=
-  ggQ2xCT_cartan_of_labels D e hE
-    (by intro i j hij; fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₇])
-    (CartanMatrix.E 7)
-    (by
-      intro i j hij h
-      fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₇, CartanMatrix.E])
-    (by
-      intro i j hij h
-      fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₇, CartanMatrix.E])
-    (by intro i; fin_cases i <;> decide) i j
-
 private theorem ggQ2xCT_kernel_E7_dec : ∀ d : Fin 7 → ZMod 3,
     (∀ p, ∑ q, ((CartanMatrix.E 7 p q : ℤ) : ZMod 3) * d q = 0) → d = 0 := by
   decide +kernel
-
-private theorem ggQ2xCT_cartan_E8 (D : GGQ2Lin 3) (e : Fin 8 ≃ D.ι)
-    (hE : D.coxeter = CoxeterMatrix.E₈.reindex e) (i j : Fin 8) :
-    D.cartan (e i) (e j) = CartanMatrix.E 8 i j :=
-  ggQ2xCT_cartan_of_labels D e hE
-    (by intro i j hij; fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₈])
-    (CartanMatrix.E 8)
-    (by
-      intro i j hij h
-      fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₈, CartanMatrix.E])
-    (by
-      intro i j hij h
-      fin_cases i <;> fin_cases j <;> simp_all [CoxeterMatrix.E₈, CartanMatrix.E])
-    (by intro i; fin_cases i <;> decide) i j
 
 private theorem ggQ2xCT_dec_E8a : ∀ x0 x1 x2 x3 : ZMod 3,
     (2 * x0 + -x2 = 0) → (2 * x1 + -x3 = 0) → (-x0 + (2 * x2 + -x3) = 0) →
@@ -798,7 +661,7 @@ private theorem ggQ2xCT_dec_E8c : ∀ x0 x6 x7 : ZMod 3,
     (-x0 + (2 * (2 * x0) + -x6) = 0) → (-(2 * x0) + (2 * x6 + -x7) = 0) →
     (-x6 + 2 * x7 = 0) → x0 = 0 ∧ x6 = 0 ∧ x7 = 0 := by decide +kernel
 
-private theorem ggQ2xCT_kernel_E8_dec (d : Fin 8 → ZMod 3)
+public theorem ggQ2xCT_kernel_E8_dec (d : Fin 8 → ZMod 3)
     (h : ∀ p, ∑ q, ((CartanMatrix.E 8 p q : ℤ) : ZMod 3) * d q = 0) : d = 0 := by
   have h0 := h 0; have h1 := h 1; have h2 := h 2; have h3 := h 3
   have h4 := h 4; have h5 := h 5; have h6 := h 6; have h7 := h 7
@@ -1037,7 +900,7 @@ private theorem ggQ2xCT_rowB_n2 (D : GGQ2Lin 3) {n : ℕ} (e : Fin n ≃ D.ι)
           simp only at hv
           omega
         rw [show D.cartan (e ⟨n-2, by omega⟩) (e ⟨n-3, by omega⟩) = -1 from
-          ggQ2xCT_label3 D hne23 hcox]
+          ggQ2xF4a_label3 D hne23 hcox]
         decide
       · by_cases h3 : q = (⟨n-1, by omega⟩ : Fin n)
         · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left h3, h3]
@@ -1108,7 +971,7 @@ private theorem ggQ2xCT_kernel_B (D : GGQ2Lin 3) {n : ℕ} (e : Fin n ≃ D.ι)
     have hz1 : c (e ⟨n-1, by omega⟩) = 0 := by
       have hh := hn1
       simp only [ht, mul_zero, add_zero] at hh
-      exact ggQ2xCT_two_zero _ hh
+      exact quat_two_mul_eq_zero _ hh
     funext i
     obtain ⟨k, rfl⟩ := e.surjective i
     by_cases hk : (k:ℕ) < n - 1
@@ -1131,7 +994,7 @@ private theorem ggQ2xCT_kernel_B (D : GGQ2Lin 3) {n : ℕ} (e : Fin n ≃ D.ι)
     have hz1 : c (e ⟨n-1, by omega⟩) = 0 := by
       have hh := hn1
       simp only [ht, mul_zero, add_zero] at hh
-      exact ggQ2xCT_two_zero _ hh
+      exact quat_two_mul_eq_zero _ hh
     funext i
     obtain ⟨k, rfl⟩ := e.surjective i
     by_cases hk : (k:ℕ) < n - 1

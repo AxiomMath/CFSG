@@ -100,3 +100,40 @@ theorem stmt5_3_Lie_of (h534 : Stmt5_3_4) (h537 : Stmt5_3_7) : Stmt5_3_Lie := by
     exact h2 z hz hz2 (h537 G T M L V H B D L₂ n f hyp hty hpar.1 h2 z hz hz2)
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.Sec53F
+open CFSG.Open
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {L : Subgroup G} {V : Subgroup G} {H : Subgroup G} {B : Subgroup G} {D : Subgroup G} {L₂ : Subgroup G} {n : ℕ}
+
+public theorem sec53S_le_K (h527 : Stmt5_2_7) (hyp : Hyp5_2_4 G T M L V H B D L₂ n) :
+    sec53S T L ≤ oTwoUpper H := by
+  obtain ⟨-, ⟨-, -, -, hST, hSK, -⟩, -⟩ := h527 G T M L V H B D L₂ n hyp
+  rw [show sec53S T L = T ⊓ L from rfl, ← hST, hSK]
+  exact inf_le_right
+
+end CFSG.Quasithin.H13.Sec53F
+
+namespace CFSG.Quasithin.H13.Sec53L3
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {L : Subgroup G} {V : Subgroup G} {H : Subgroup G} {B : Subgroup G} {D : Subgroup G} {L₂ : Subgroup G} {n : ℕ}
+
+public theorem _root_.CFSG.Quasithin.H13.Sec53F.T_le_normalizer_S (hyp : Hyp5_2_4 G T M L V H B D L₂ n) :
+    T ≤ Subgroup.normalizer (sec53S T L : Set G) := by
+  have h := hyp.toHyp5_1_8.toHyp5_0_1
+  intro t ht
+  rw [Subgroup.mem_normalizer_iff]
+  intro y
+  have htL : t ∈ Subgroup.normalizer (L : Set G) := h.normal (h.T_le ht)
+  constructor
+  · rintro ⟨hyT, hyL⟩
+    exact ⟨T.mul_mem (T.mul_mem ht hyT) (T.inv_mem ht),
+      (Subgroup.mem_normalizer_iff.mp htL y).mp hyL⟩
+  · rintro ⟨hyT, hyL⟩
+    refine ⟨?_, (Subgroup.mem_normalizer_iff.mp htL y).mpr hyL⟩
+    have := T.mul_mem (T.mul_mem (T.inv_mem ht) hyT) ht
+    simpa [mul_assoc] using this
+
+end CFSG.Quasithin.H13.Sec53L3

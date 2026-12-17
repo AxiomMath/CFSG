@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.Module
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,17 +17,13 @@ namespace A6L74
 
 variable {V : Type*} [CommGroup V]
 
-theorem omega_cube_apply {ω : MulAut V} (hω3 : ω ^ 3 = 1) (v : V) : ω (ω (ω v)) = v := by
-  have h := congrArg (fun φ : MulAut V => φ v) hω3
-  simpa [pow_succ, MulAut.mul_apply] using h
-
 theorem mem_of_omega_mul_inv_mem (hV : ∀ v : V, v * v = 1) {ω : MulAut V} (hω3 : ω ^ 3 = 1)
     (hωf : ∀ v, ω v = v → v = 1) {C : Subgroup V} (hC : ∀ c ∈ C, ω c ∈ C) {u : V}
     (hu : ω u * u⁻¹ ∈ C) : u ∈ C := by
   obtain ⟨c, hcC, hcdef⟩ : ∃ c ∈ C, c = ω u * u⁻¹ := ⟨_, hu, rfl⟩
   have hωu : ω u = c * u := by rw [hcdef, inv_mul_cancel_right]
   have hN : ω (u * ω u * ω (ω u)) = u * ω u * ω (ω u) := by
-    rw [map_mul, map_mul, omega_cube_apply hω3]
+    rw [map_mul, map_mul, apply_three hω3]
     calc ω u * ω (ω u) * u = u * (ω u * ω (ω u)) := mul_comm _ _
       _ = u * ω u * ω (ω u) := (mul_assoc _ _ _).symm
   have h1 := hωf _ hN
@@ -57,7 +54,7 @@ theorem four_le_index [Finite V] (hV : ∀ v : V, v * v = 1) {ω : MulAut V} (h�
       exact hne (eq_top_iff.mpr fun v _ => hc v)
     have hωv : ω v ∉ H := fun h => hv (by
       have := hH _ (hH _ h)
-      rwa [omega_cube_apply hω3] at this)
+      rwa [apply_three hω3] at this)
     have hcard : Nat.card (V ⧸ H) = 2 := by rw [← h2]; rfl
     have hq : (QuotientGroup.mk (ω v) : V ⧸ H) = QuotientGroup.mk v := by
       have hne1 : ∀ x : V, x ∉ H → (QuotientGroup.mk x : V ⧸ H) ≠ 1 := fun x hx h =>
@@ -137,7 +134,7 @@ theorem mul_inv_mem_of_fix [Finite V] (hV : ∀ v : V, v * v = 1) {ω g : MulAut
     rwa [mul_inv_rev, inv_inv] at this
   have hωH' : ∀ w, ω w ∈ H → w ∈ H := fun w h => by
     have := hH _ (hH _ h)
-    rwa [omega_cube_apply hω3] at this
+    rwa [apply_three hω3] at this
   have hgcomm : ∀ w, g (ω w) = ω (g w) := fun w => by
     have := congrArg (fun φ : MulAut V => φ w) hωg
     simpa [MulAut.mul_apply] using this.symm
@@ -147,7 +144,7 @@ theorem mul_inv_mem_of_fix [Finite V] (hV : ∀ v : V, v * v = 1) {ω g : MulAut
   have hd2 : ¬ ω (ω v) * (ω v)⁻¹ ∈ H := fun h => hvH (hωH' v (hfpf _ h))
   have hd3 : ¬ ω (ω v) * v⁻¹ ∈ H := fun h => by
     have h' := hωp _ _ h
-    rw [omega_cube_apply hω3] at h'
+    rw [apply_three hω3] at h'
     exact hd1 (hsy _ _ h')
   have hωv : ω v ∉ H := fun h => hvH (hωH' v h)
   have hωωv : ω (ω v) ∉ H := fun h => hvH (hωH' v (hωH' _ h))

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5ASLie
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3ID
 public import CFSG.Adapters.StatedPSLTwo
 public import TauCeti.GroupTheory.Elementary
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -86,7 +87,7 @@ theorem action_image_psl2_structure [Finite G] {p f : ℕ}
     have h := Group.IsPerfect.not_isMulCommutative X
     simpa only [isMulCommutative_iff, not_forall] using h
   have hZ : Subgroup.center X = ⊥ :=
-    CFSG.Quasithin.Vol2.Ch11.SecB.center_eq_bot_of_nonabelian' hnab
+    center_eq_bot_of_nonabelian hnab
   have hIH : I ≤ H := inner_le_range_quotientActionHom hBN hJB
   have : IH.Normal := normal_innAutOf_subgroupOf hIH
   have hFstar : CFSG.generalizedFitting H = IH :=

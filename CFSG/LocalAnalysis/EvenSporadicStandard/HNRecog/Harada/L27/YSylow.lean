@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.YCount
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.YPerfect
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.SylowConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.A5Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_two_a5 {Y : Type} [Group Y] [Finite Y] {P F : Subgroup Y} {v : Y}
         · exact Or.inr (Or.inr hBC)
         · exact (not_three_components hfree hsec h.card_le hA hB hC hAB hAC hBC).elim
   have hcardF : Nat.card F = 60 :=
-    (Nat.card_congr h.F_iso.some.toEquiv).trans card_alternatingGroup_five
+    (Nat.card_congr h.F_iso.some.toEquiv).trans card_alternatingGroup_fin_five
   have : Nontrivial Y :=
     Finite.one_lt_card_iff_nontrivial.mp (by
       have hleF : Nat.card F ≤ Nat.card Y := Subgroup.card_le_card_group F
@@ -54,14 +55,14 @@ theorem exists_two_a5 {Y : Type} [Group Y] [Finite Y] {P F : Subgroup Y} {v : Y}
   have hP'E : P' ≤ Layer.subgroup Y := perfect_le_layer hfree hsec hle hP'perf
   have h25E : 25 ∣ Nat.card (Layer.subgroup Y) := by
     by_contra hE
-    obtain ⟨σa, hσa⟩ := exists_orderOf_eq_five_a5
+    obtain ⟨σa, hσa⟩ := exists_orderOf_five_alternatingGroup_five
     let σF : F := h.F_iso.some.symm σa
     have hσF_mem : (σF : Y) ∈ F := σF.2
     have hσF_order : orderOf σF = 5 := by
       change orderOf (h.F_iso.some.symm σa) = 5
       exact (MulEquiv.orderOf_eq h.F_iso.some.symm σa).trans hσa
     have hσY_order : orderOf (σF : Y) = 5 := orderOf_coe_eq_five hσF_order
-    obtain ⟨πa, hπa⟩ := exists_orderOf_eq_five_a5
+    obtain ⟨πa, hπa⟩ := exists_orderOf_five_alternatingGroup_five
     obtain ⟨eP'⟩ := commutator_equiv_a5_of_equiv_perm_five P h.P_iso.some
     let πP' : ↥P' := eP'.symm πa
     have hπP'_mem : (πP' : Y) ∈ P' := πP'.2

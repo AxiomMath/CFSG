@@ -31,34 +31,6 @@ theorem sigma_ne_one {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hK : Nat.card K 
   rw [hK] at hc'
   nlinarith [hp1, pow_pos (lt_trans Nat.zero_lt_one hp1) 2]
 
-theorem sigma_cube {p f : ℕ} (hK : Nat.card K = (p ^ f) ^ 3) (σ : K ≃+* K)
-    (hσ : ∀ c, σ c = c ^ (p ^ f)) : σ ^ 3 = 1 := by
-  ext c
-  exact ringEquiv_cube_apply_eq hK hσ c
-
-theorem fieldActor_cube {σ : K ≃+* K} (hσ3 : σ ^ 3 = 1) :
-    fieldActor (t := TwistTag.D4) σ σ ^ 3 = 1 := by
-  have h1 : fieldActor (t := TwistTag.D4) σ (σ ^ 3) = fieldActor σ σ ^ 3 :=
-    map_pow (fieldActorHom (t := TwistTag.D4) σ) σ 3
-  rw [← h1, hσ3, fieldActor_one]
-
-theorem exists_theta {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hK : Nat.card K = (p ^ f) ^ 3)
-    (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (p ^ f)) :
-    (∃ Θ : MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) →* (K ≃+* K),
-      (∀ α g δ, α = MulAut.conj g * fieldActor σ δ → Θ α = δ) ∧
-      Θ.ker = (MulAut.conj : graphFixedRootGroup TwistTag.D4 K σ.toRingHom →*
-        MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).range) ∧
-    Nonempty (DerivedCentralQuotient (twistedFixedGroup TwistTag.D4 K σ.toRingHom) ≃*
-      graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
-  by_cases hp2 : p = 2
-  · subst hp2
-    obtain ⟨-, -, ⟨Θ, hΘ, -, hker, -⟩, -, -, -, -, he⟩ :=
-      even_triality_exact_automorphism_normal_form hf K hK σ hσ
-    exact ⟨⟨Θ, hΘ, hker⟩, he⟩
-  · obtain ⟨-, -, ⟨Θ, hΘ, -, hker, -⟩, -, -, -, -, he⟩ :=
-      odd_triality_exact_automorphism_normal_form hp hp2 hf K hK σ hσ
-    exact ⟨⟨Θ, hΘ, hker⟩, he⟩
-
 theorem fieldActor_not_inner {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     (hK : Nat.card K = (p ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (p ^ f)) :
     fieldActor (t := TwistTag.D4) σ σ ∉ inner (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Faithful
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Fixed
 public import CFSG.ClassicalInvolution.Balance.LocalBalance.Normalizes
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -28,7 +29,7 @@ theorem exists_component_of_oddCore (hO : goldschmidtOddCore L = ⊥) {t : L} (h
   have hf2 : t * t = 1 := by rw [← pow_two, ← ht, pow_orderOf_eq_one]
   have hXodd : Odd (Nat.card X) :=
     Odd.of_dvd_nat (CFSG.Goldschmidt.Balance.odd_card_oddCoreOf _) (Subgroup.card_dvd_of_le hX)
-  have hO' : CFSG.pPrimeCore 2 L = ⊥ := by rwa [← goldschmidtOddCore_eq_pPrimeCore]
+  have hO' : CFSG.pPrimeCore 2 L = ⊥ := by rwa [← EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
   refine eq_bot_of_centralizes_pCore_of_centralizes_components hO' hXodd ?_ ?_
   · intro d hd
     rw [mem_centralizer_iff]
@@ -63,15 +64,6 @@ theorem exists_component_of_oddCore (hO : goldschmidtOddCore L = ⊥) {t : L} (h
         exact (mem_centralizer_iff.mp htc k hk).symm
 
 omit [Finite L] in
-theorem commutator_le_of_le_normalizer {B K : Subgroup L} (hB : B ≤ normalizer (K : Set L)) :
-    ⁅K, B⁆ ≤ K := by
-  rw [commutator_le]
-  intro k hk b hb
-  rw [commutatorElement_def, mul_assoc, mul_assoc]
-  have := (mem_normalizer_iff.mp (hB hb) k⁻¹).mp (K.inv_mem hk)
-  exact K.mul_mem hk (by simpa [mul_assoc] using this)
-
-omit [Finite L] in
 theorem commutator_le_centralizer_of_centralizes {A B K : Subgroup L}
     (hA : A ≤ centralizer (K : Set L)) (hB : B ≤ normalizer (K : Set L)) :
     ⁅B, A⁆ ≤ centralizer (K : Set L) := by
@@ -80,7 +72,7 @@ theorem commutator_le_centralizer_of_centralizes {A B K : Subgroup L}
   have h1 : ⁅⁅A, K⁆, B⁆ = ⊥ := by
     rw [commutator_comm A K, hKA, commutator_bot_left]
   have h2 : ⁅⁅K, B⁆, A⁆ = ⊥ :=
-    le_bot_iff.mp (hKA ▸ Subgroup.commutator_mono (commutator_le_of_le_normalizer hB) le_rfl)
+    le_bot_iff.mp (hKA ▸ Subgroup.commutator_mono (AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.commutator_le_of_le_normalizer hB) le_rfl)
   exact commutator_eq_bot_iff_le_centralizer.mp (commutator_commutator_eq_bot_of_rotate h1 h2)
 
 theorem oddCoreOf_le_centralizer_of_component {V K : Subgroup L} (hK : CFSG.IsComponent K)

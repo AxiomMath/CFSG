@@ -22,7 +22,7 @@ theorem IsSymThreeOrSUThreeTwo.three_dvd_card {Q : Type} [Group Q]
       Fintype.card_fin]
     decide
   · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have := CFSG.HardMathSupport.Solomon.Proving.charP_two_of_card_four K hK
+    have := charTwo_of_card_four K hK
     have h2 := CFSG.SectionRank.OddCover.card_statedSU_three (K := K) (p := 2) (f := 1)
       (by rw [hK]; norm_num)
     rw [Nat.card_congr f.toEquiv, pow_one] at *
@@ -37,7 +37,7 @@ theorem three_dvd_card_oUpperTwo_of_symThree {I : Subgroup G}
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨q, hq⟩ := exists_prime_orderOf_dvd_card' 3 (IsSymThreeOrSUThreeTwo.three_dvd_card hb)
   obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥I) q
-  obtain ⟨a, ha⟩ := exists_two_pow_mem_oUpperTwo y.2
+  obtain ⟨a, ha⟩ := SUPair.exists_two_pow_mem y.2
   have hord : orderOf (QuotientGroup.mk' (CFSG.pCore 2 ↥I) (y ^ (2 ^ a))) = 3 := by
     rw [map_pow, Nat.Coprime.orderOf_pow (by rw [hq]; exact Nat.Coprime.pow_right a (by norm_num)),
       hq]

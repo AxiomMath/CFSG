@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110c
 public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
 public import CFSG.LocalAnalysis.GLTheoremA.S6.AltFix
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDownComp
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -11,8 +14,8 @@ namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110d
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.LocalAnalysis.GLTheoremB.MovingAround
 open CFSG.HardMathSupport.Solomon.LocalBalance (barOf barAut innerAut Fi22Facts IsFiTwentyTwo)
-open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns
-  (conj_mem_gLAPPrimeCoreOf gLAPPrimeCoreOf_le mem_gLAPPrimeCoreOf_iff card_gLAPPrimeCoreOf_coprime)
+open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns (conj_mem_gLAPPrimeCoreOf
+  mem_gLAPPrimeCoreOf_iff card_gLAPPrimeCoreOf_coprime)
 open scoped Pointwise
 
 section CentMod
@@ -59,7 +62,7 @@ theorem le_centMod_comm {p : ℕ} {X H J : Subgroup G} (hJX : J ≤ X) (h : H �
 theorem core_le_centMod (p : ℕ) {X J : Subgroup G} (hJX : J ≤ X) :
     GLAPPrimeCoreOf p X ≤ centMod p X J := by
   intro o ho
-  refine ⟨gLAPPrimeCoreOf_le p X ho, fun y hy => ?_⟩
+  refine ⟨ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le p X ho, fun y hy => ?_⟩
   have h1 := conj_mem_gLAPPrimeCoreOf p X (hJX hy) ((GLAPPrimeCoreOf p X).inv_mem ho)
   have e' : o * y * o⁻¹ * y⁻¹ = o * (y * o⁻¹ * y⁻¹) := by group
   rw [e']
@@ -189,24 +192,9 @@ theorem mem_core_of_mem_iSup {p : ℕ} (hp : p.Prime) {X : Subgroup G} (𝒥 : F
     have huv : u * v ∈ N' ⊔ O := Subgroup.mul_mem _ hu (Subgroup.mem_sup_right hvO)
     exact ih h𝒥' hZ' (u * v) huv fun J' hJ' => hc J' (Finset.mem_insert_of_mem hJ')
 
-omit [Finite G] in
-theorem glaPComponent_ne_bot' {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p X L) : L ≠ ⊥ := by
-  intro hL
-  have h3 := h.2.2.1
-  subst hL
-  have hbot : ((⊥ : Subgroup G).subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) = ⊥ := by
-    rw [Subgroup.bot_subgroupOf, Subgroup.map_bot]
-  rw [hbot] at h3
-  obtain ⟨-, hsimple⟩ := h3.2.2
-  have := hsimple.toNontrivial
-  have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
-    Quotient.instSubsingletonQuotient _
-  exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
-
 theorem eq_one_of_mem_core {p : ℕ} [Fact p.Prime] {X : Subgroup G} {x : G}
     (hx : x ∈ GLAPPrimeCoreOf p X) {k : ℕ} (hxk : x ^ (p ^ k) = 1) : x = 1 :=
-  Claims1110.eq_one_of_dvd_coprime ((card_gLAPPrimeCoreOf_coprime p X).pow_left k)
+  GroupTheory.FrobeniusNormalComplement.orderOf_eq_one_of_dvd ((card_gLAPPrimeCoreOf_coprime p X).pow_left k)
     (orderOf_dvd_of_pow_eq_one hxk) (Subgroup.orderOf_dvd_natCard _ hx)
 
 end Join
@@ -241,10 +229,10 @@ theorem ke_facts (hI1421 : Input14_21) (hF : Fi22Facts) (h119 : Lemma119Statemen
   set π : ↥K →* ↥K ⧸ O' := QuotientGroup.mk' O' with hπ
   have hkN : k ∈ Subgroup.normalizer (K : Set G) := Subgroup.le_normalizer hkK
   have hbe : barAut 5 K ⟨e, heN⟩ = MulAut.conj (π ⟨k, hkK⟩) := by
-    obtain ⟨-, hcN, hc1⟩ := Claims1110.mem_centBar_iff'.1 hkc
+    obtain ⟨-, hcN, hc1⟩ := Lemma113f.mem_centBar_iff.1 hkc
     have hsplit : (⟨e, heN⟩ : ↥(Subgroup.normalizer (K : Set G))) = ⟨k, hkN⟩ * ⟨k⁻¹ * e, hcN⟩ :=
       Subtype.ext (by simp)
-    rw [hsplit, map_mul, hc1, mul_one, Claims1110.barAut_of_mem hkK]
+    rw [hsplit, map_mul, hc1, mul_one, GLTheoremA.i91_barAut_of_mem hkK]
     rfl
   set kb : ↥K ⧸ O' := π ⟨k, hkK⟩ with hkb
   have he5 : e ^ 5 = 1 := hsc.2.2.1.2 e (Subgroup.mem_inf.1 heA).2
@@ -267,7 +255,7 @@ theorem ke_facts (hI1421 : Input14_21) (hF : Fi22Facts) (h119 : Lemma119Statemen
   have hkb1 : kb ≠ 1 := by
     intro h1
     apply he1
-    refine hfaith e heA (Claims1110.mem_centBar_iff'.2 ⟨trivial, heN, ?_⟩)
+    refine hfaith e heA (Lemma113f.mem_centBar_iff.2 ⟨trivial, heN, ?_⟩)
     rw [hbe, h1, map_one]
   have hkbo : orderOf kb = 5 := orderOf_eq_prime hkb5 hkb1
   obtain ⟨ψ⟩ := hI1421 (barOf 5 K) hfi kb hkbo
@@ -276,7 +264,7 @@ theorem ke_facts (hI1421 : Input14_21) (hF : Fi22Facts) (h119 : Lemma119Statemen
   have hLbs : IsSimpleGroup ↥Lb := ψ.isSimpleGroup
   have hLc : Nat.card ↥Lb = 60 := by
     rw [Nat.card_congr ψ.toEquiv]
-    exact CFSG.GH74.GLS.LU.Local.Five.nat_card_alternatingGroup_five
+    exact card_alternatingGroup_fin_five
   set C' : Subgroup ↥K := (Cg e).subgroupOf K with hC'
   have hbar : ∀ (j : ℤ) (y : ↥K), π ⟨e ^ j * (y : G) * (e ^ j)⁻¹,
       (Subgroup.mem_normalizer_iff.1 (Subgroup.zpow_mem _ heN j) y).1 y.2⟩ = kb ^ j * π y * (kb ^ j)⁻¹ := by
@@ -314,7 +302,7 @@ theorem ke_facts (hI1421 : Input14_21) (hF : Fi22Facts) (h119 : Lemma119Statemen
         (Subgroup.zpowers_le).2
           (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.mem_normalizer_gLAPPrimeCoreOf 5 heN)
       have hzX : (y : G) ∈ Subgroup.normalizer (O : Set G) :=
-        CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.le_normalizer_gLAPPrimeCoreOf 5 K y.2
+        le_normalizer_glaPPrimeCoreOf 5 K y.2
       have hep : IsPGroup 5 ↥(Subgroup.zpowers e) :=
         IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, orderOf_eq_prime he5 he1, pow_one])
       have hz : ∀ v ∈ Subgroup.zpowers e, v * (y : G) * v⁻¹ * (y : G)⁻¹ ∈ O := by
@@ -334,7 +322,7 @@ theorem ke_facts (hI1421 : Input14_21) (hF : Fi22Facts) (h119 : Lemma119Statemen
           rwa [e'] at h5
         exact (mem_gLAPPrimeCoreOf_iff 5 K _).2 ⟨(u * y⁻¹).2, h4⟩
       obtain ⟨c, hc, o, ho, hyco⟩ := Claims1110b.exists_fixed_mul hep hVX le_rfl hOcop hzX hz
-      have hoK : o ∈ K := gLAPPrimeCoreOf_le 5 K ho
+      have hoK : o ∈ K := ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le 5 K ho
       have hcK : c ∈ K := by
         have : c = (y : G) * o⁻¹ := by rw [hyco]; group
         rw [this]
@@ -348,12 +336,12 @@ theorem ke_facts (hI1421 : Input14_21) (hF : Fi22Facts) (h119 : Lemma119Statemen
     refine Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right) ?_
     rw [hπ, QuotientGroup.ker_mk']
     exact CFSG.HardMathSupport.Solomon.LocalBalance.coprime_card_gLAPPrimeCore_aux 5 ↥K
-  have h1 := CFSG.HardMathSupport.Solomon.Coordinator.i227m_glaPLayer_map hp π hker1
+  have h1 := HardMathSupport.Solomon.Coordinator.i145s_layer_map hp π hker1
   rw [hCmap] at h1
   have hker2 : Nat.Coprime 5 (Nat.card ↥(C' ⊓ (K.subtype).ker)) := by
     rw [Subgroup.ker_subtype, inf_bot_eq, Subgroup.card_bot]
     exact Nat.coprime_one_right 5
-  have h2 := CFSG.HardMathSupport.Solomon.Coordinator.i227m_glaPLayer_map hp K.subtype hker2
+  have h2 := HardMathSupport.Solomon.Coordinator.i145s_layer_map hp K.subtype hker2
   have hCK : C'.map K.subtype = K ⊓ Cg e := by
     rw [hC', Subgroup.subgroupOf_map_subtype, inf_comm]
   rw [hCK] at h2
@@ -362,10 +350,10 @@ theorem ke_facts (hI1421 : Input14_21) (hF : Fi22Facts) (h119 : Lemma119Statemen
     have hJ' := CFSG.LocalAnalysis.GLTheoremB.glaPComponent_map hp π hker1 hJ
     rw [hCmap] at hJ'
     have hJL : J.map π ≤ Lb := le_sSup hJ'
-    have hsn : IsSubnormal (J.map π) Lb := isSubnormal_of_le_of_le hJ'.2.1 hJL
-      (CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110b.glaPLayer_le'' 5 _)
+    have hsn : IsSubnormal (J.map π) Lb := Quasithin.A3.subnormal_of_le_of_le hJ'.2.1 hJL
+      (HardMathSupport.Solomon.Proving.lbUp_layer_le_self 5 _)
     exact CFSG.LocalAnalysis.GLTheoremA.AltDown.eq_of_isSubnormal_of_isSimpleGroup hsn
-      (glaPComponent_ne_bot' hJ')
+      (GLTheoremA.glaPComponent_ne_bot' hJ')
   have hLne : GLAPLayer 5 C' ≠ ⊥ := by
     intro hb
     have : Lb = ⊥ := by rw [hLb, h1, hb, Subgroup.map_bot]
@@ -491,40 +479,10 @@ section SylowTools
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem isSylowIn_inf' {p : ℕ} [Fact p.Prime] {X O R : Subgroup G} (hR : IsSylowIn p X R)
-    (hOX : O ≤ X) (hXO : X ≤ Subgroup.normalizer (O : Set G)) : IsSylowIn p O (R ⊓ O) := by
-  refine ⟨inf_le_right, hR.2.1.to_le inf_le_left, fun R' hR'O hR'p hle => ?_⟩
-  obtain ⟨x, hxX, T, hTp, hTX, hRT, hR'T⟩ :=
-    exists_conj_le_pGroup' hR.1 hR.2.1 (hR'O.trans hOX) hR'p
-  have hTR : T = R := hR.2.2 T hTX hTp hRT
-  rw [hTR] at hR'T
-  have hO : GLBConj x O = O := gLBConj_eq_of_mem_normalizer (hXO hxX)
-  have h1 : GLBConj x R' ≤ R ⊓ O := by
-    refine le_inf hR'T ?_
-    have := gLBConj_mono x hR'O
-    rwa [hO] at this
-  have h2 : Nat.card ↥R' ≤ Nat.card ↥(R ⊓ O) := by
-    rw [← Claims1110.card_conj x R']
-    exact Subgroup.card_le_of_le h1
-  exact (Subgroup.eq_of_le_of_card_ge hle h2).symm
-
 omit [Finite G] in
 theorem isSylowIn_of_top {p : ℕ} {X R : Subgroup G} (hR : IsSylowIn p ⊤ R) (hRX : R ≤ X) :
     IsSylowIn p X R :=
   ⟨hRX, hR.2.1, fun R' _ hR'p hle => hR.2.2 R' le_top hR'p hle⟩
-
-omit [Finite G] in
-theorem barX_ne_bot_of_glaPComponent {p : ℕ} {X J : Subgroup G} (hJ : GLAPComponent p X J) :
-    (J.subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) ≠ ⊥ := by
-  intro hbot
-  have h3 := hJ.2.2.1
-  rw [hbot] at h3
-  obtain ⟨-, hsimple⟩ := h3.2.2
-  have := hsimple.toNontrivial
-  have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
-    Quotient.instSubsingletonQuotient _
-  exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 theorem prime_dvd_card_of_glaPComponent {p : ℕ} (hp : p.Prime) {X J : Subgroup G}
     (hJ : GLAPComponent p X J) : p ∣ Nat.card J := by
@@ -544,12 +502,6 @@ theorem prime_dvd_card_of_glaPComponent {p : ℕ} (hp : p.Prime) {X J : Subgroup
   rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   obtain ⟨hjX', hj'⟩ := (mem_gLAPPrimeCoreOf_iff p X j).1 (hJO (Subgroup.mem_subgroupOf.1 hj))
   exact hj'
-
-omit [Finite G] in
-theorem exists_pow_eq_one_of_isPGroup {p : ℕ} {R : Subgroup G} (hR : IsPGroup p ↥R) {x : G}
-    (hx : x ∈ R) : ∃ k : ℕ, x ^ (p ^ k) = 1 := by
-  obtain ⟨k, hk⟩ := hR ⟨x, hx⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 end SylowTools
 
@@ -572,7 +524,7 @@ theorem iSup_conj_le_normalizer {p : ℕ} (hp : p.Prime) {e : G} {J₁ : Subgrou
   · have hle := Claims1110.le_centBar_of_ne' hp (glaPComponent_gLBConj_cg hd hJ₁)
       (glaPComponent_gLBConj_cg hc hJ₁) hcd
     intro x hx
-    exact (Claims1110.mem_centBar_iff'.1 (hle hx)).2.1
+    exact (Lemma113f.mem_centBar_iff.1 (hle hx)).2.1
 
 theorem eq_one_of_mem_inf_conj {e : G} {J₁ J' : Subgroup G} (hJ₁ : GLAPComponent 5 (Cg e) J₁)
     (hJ' : GLAPComponent 5 (Cg e) J') (hne : J' ≠ J₁) (hZ : Subgroup.center (barOf 5 J₁) = ⊥)
@@ -636,7 +588,7 @@ theorem conj_eq_of_isCyclic {K : Subgroup G} {e : G} {J₁ : Subgroup G}
     have hc := (le_centMod_of_ne hp hJ₁ hJ' hne hx₂J).2 x₁ hx₁J
     have hR' : x₂ * x₁ * x₂⁻¹ * x₁⁻¹ ∈ R :=
       R.mul_mem (R.mul_mem (R.mul_mem hx₂R hx₁R) (R.inv_mem hx₂R)) (R.inv_mem hx₁R)
-    obtain ⟨k, hk⟩ := exists_pow_eq_one_of_isPGroup hR.2.1 hR'
+    obtain ⟨k, hk⟩ := pgroup_elt hR.2.1 hR'
     have h1 := eq_one_of_mem_core hc hk
     calc x₂ * x₁ = (x₂ * x₁ * x₂⁻¹ * x₁⁻¹) * (x₁ * x₂) := by group
       _ = x₁ * x₂ := by rw [h1, one_mul]
@@ -659,7 +611,7 @@ theorem conj_eq_of_isCyclic {K : Subgroup G} {e : G} {J₁ : Subgroup G}
     have hz₂ : IsElemAbelian 5 (Subgroup.zpowers x₂) := by
       rw [Subgroup.zpowers_eq_closure]
       exact l1110_isElemAbelian_closure_singleton hx₂5
-    refine isElemAbelian_sup_of_commute hz₁ hz₂ ?_
+    refine AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hz₁ hz₂ ?_
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_iff]
     intro y hy
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
@@ -678,14 +630,14 @@ theorem comm_mem_core_of_barAut_eq_one {p : ℕ} {L : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (L : Set G)) (h1 : barAut p L ⟨g, hg⟩ = 1) :
     ∀ y ∈ L, g * y * g⁻¹ * y⁻¹ ∈ GLAPPrimeCoreOf p L := by
   obtain ⟨_, _, h⟩ := (Claims1110.mem_centBar_iff_forall' (X := ⊤)).1
-    (Claims1110.mem_centBar_iff'.2 ⟨trivial, hg, h1⟩)
+    (Lemma113f.mem_centBar_iff.2 ⟨trivial, hg, h1⟩)
   exact h
 
 omit [Finite G] in
 theorem barAut_eq_one_of_comm_mem_core {p : ℕ} {L : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (L : Set G))
     (h : ∀ y ∈ L, g * y * g⁻¹ * y⁻¹ ∈ GLAPPrimeCoreOf p L) : barAut p L ⟨g, hg⟩ = 1 := by
-  obtain ⟨-, hg', h1⟩ := Claims1110.mem_centBar_iff'.1
+  obtain ⟨-, hg', h1⟩ := Lemma113f.mem_centBar_iff.1
     ((Claims1110.mem_centBar_iff_forall' (X := ⊤)).2 ⟨trivial, hg, h⟩)
   exact h1
 
@@ -694,7 +646,7 @@ theorem factorization_card_barOf (p : ℕ) [Fact p.Prime] (J : Subgroup G) :
   have hp : p.Prime := Fact.out
   have hJcard : Nat.card J = Nat.card (barOf p J) * Nat.card (GLAPPrimeCore p ↥J) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup (GLAPPrimeCore p ↥J)
-  rw [hJcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+  rw [hJcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd
       ((hp.coprime_iff_not_dvd).1
         (CFSG.HardMathSupport.Solomon.LocalBalance.coprime_card_gLAPPrimeCore_aux p ↥J)), add_zero]
@@ -736,7 +688,7 @@ theorem card_le_of_single {K : Subgroup G} {e : G} {J₁ : Subgroup G}
         show φ ⟨w, hwR⟩ ∈ innerAut (barOf 5 J₁)
         rw [hφapp]
         have : barAut 5 J₁ ⟨w, hRN hwR⟩ = MulAut.conj (QuotientGroup.mk (⟨w, hwJ⟩ : J₁) : barOf 5 J₁) :=
-          Claims1110.barAut_of_mem hwJ
+          GLTheoremA.i91_barAut_of_mem hwJ
         rw [this]
         exact ⟨_, rfl⟩
       · obtain ⟨hvR, hvC, hvI⟩ := (Claims1110c.mem_cRIeStar).1 hv
@@ -764,7 +716,7 @@ theorem card_le_of_single {K : Subgroup G} {e : G} {J₁ : Subgroup G}
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff] at hx
     have hxR : (((x : ↥J₁) : G)) ∈ R := (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 x.2)).1
-    obtain ⟨k, hk⟩ := exists_pow_eq_one_of_isPGroup hR.2.1 hxR
+    obtain ⟨k, hk⟩ := pgroup_elt hR.2.1 hxR
     have hxO : (((x : ↥J₁) : G)) ∈ GLAPPrimeCoreOf 5 J₁ :=
       (mem_gLAPPrimeCoreOf_iff 5 J₁ _).2 ⟨(x : ↥J₁).2, hx⟩
     have h1 := eq_one_of_mem_core hxO hk
@@ -793,7 +745,7 @@ theorem card_le_of_single {K : Subgroup G} {e : G} {J₁ : Subgroup G}
       show MulAut.conj (π ⟨t, htJ⟩) ∈ S
       have heq : MulAut.conj (π ⟨t, htJ⟩) = φ ⟨t, htR⟩ := by
         rw [hφapp]
-        exact (Claims1110.barAut_of_mem htJ).symm
+        exact (GLTheoremA.i91_barAut_of_mem htJ).symm
       rw [heq]
       exact ⟨⟨_, rfl⟩, heq ▸ ⟨_, rfl⟩⟩
     have hS'eq : S' = Tb := hTbsyl.2.2 S' le_top hS'p hTbS'
@@ -811,7 +763,7 @@ theorem card_le_of_single {K : Subgroup G} {e : G} {J₁ : Subgroup G}
         Subtype.ext rfl
       have e2 : φ ⟨t, htR⟩ = MulAut.conj (π ⟨t, htJ⟩) := by
         rw [hφapp]
-        exact Claims1110.barAut_of_mem htJ
+        exact GLTheoremA.i91_barAut_of_mem htJ
       rw [e1, map_mul, map_inv, e2, ← hq, inv_mul_cancel]
     have hvV : t⁻¹ * f ∈ V := by
       refine (Claims1110c.mem_cRIeStar).2 ⟨R.mul_mem (R.inv_mem htR) hf,
@@ -873,23 +825,15 @@ section Cycled
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem innerAut_normal' (Y : Type) [Group Y] : (innerAut Y).Normal := by
-  constructor
-  rintro _ ⟨g, rfl⟩ β
-  refine ⟨β g, ?_⟩
-  ext x
-  simp [MulAut.conj_apply]
-
 theorem mem_innerAut_of_pow_five {Y : Type} [Group Y] [Finite Y] (hY : IsAltType 5 Y) {φ : MulAut Y}
     (hφ : φ ^ 5 = 1) : φ ∈ innerAut Y := by
   obtain ⟨ψ⟩ := hY
   have hA : Nat.card (MulAut Y) = 120 := by
-    rw [CFSG.LargeExtraspecial.S12Tri.card_mulAut_congr ψ]
-    exact CFSG.GH74.GLS.LU.Local.Five.nat_card_mulAut_alternatingGroup_five
+    rw [card_mulAut_congr ψ]
+    exact RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five
   have hYc : Nat.card Y = 60 := by
     rw [Nat.card_congr ψ.toEquiv]
-    exact CFSG.GH74.GLS.LU.Local.Five.nat_card_alternatingGroup_five
+    exact card_alternatingGroup_fin_five
   have hZ : Subgroup.center Y = ⊥ := by
     have h := Subgroup.map_center_eq ψ
     rw [alternatingGroup.center_eq_bot (by simp)] at h
@@ -912,7 +856,7 @@ theorem mem_innerAut_of_pow_five {Y : Type} [Group Y] [Finite Y] (hY : IsAltType
   have hI : Nat.card (innerAut Y) = 60 := by
     rw [← hYc]
     exact (Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv).symm
-  have := innerAut_normal' Y
+  have := GLTheoremA.ys03_innerAut_normal Y
   have hidx : (innerAut Y).index = 2 := by
     have h := Subgroup.card_mul_index (innerAut Y)
     rw [hI, hA] at h
@@ -961,7 +905,7 @@ theorem exists_mem_inf_of_mem_inner {J R : Subgroup G} (hZ : Subgroup.center (ba
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff] at hy
     have hyR : (((y : ↥J) : G)) ∈ R := (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 y.2)).1
-    obtain ⟨k, hk⟩ := exists_pow_eq_one_of_isPGroup hRp hyR
+    obtain ⟨k, hk⟩ := pgroup_elt hRp hyR
     have hyO : (((y : ↥J) : G)) ∈ GLAPPrimeCoreOf 5 J :=
       (mem_gLAPPrimeCoreOf_iff 5 J _).2 ⟨(y : ↥J).2, hy⟩
     have h1 := eq_one_of_mem_core hyO hk
@@ -989,7 +933,7 @@ theorem exists_mem_inf_of_mem_inner {J R : Subgroup G} (hZ : Subgroup.center (ba
     show MulAut.conj (π ⟨t, htJ⟩) ∈ S
     have heq : MulAut.conj (π ⟨t, htJ⟩) = φ ⟨t, htN⟩ := by
       rw [hφapp]
-      exact (Claims1110.barAut_of_mem htJ).symm
+      exact (GLTheoremA.i91_barAut_of_mem htJ).symm
     rw [heq]
     exact ⟨⟨_, rfl⟩, heq ▸ ⟨_, rfl⟩⟩
   have hS'eq : S' = Tb := hTbsyl.2.2 S' le_top hS'p hTbS'
@@ -1004,7 +948,7 @@ theorem exists_mem_inf_of_mem_inner {J R : Subgroup G} (hZ : Subgroup.center (ba
   have htT : t ∈ R ⊓ J := Subgroup.mem_subgroupOf.1 ht
   refine ⟨t, htT, ?_⟩
   rw [← hq]
-  exact (Claims1110.barAut_of_mem htJ).symm
+  exact (GLTheoremA.i91_barAut_of_mem htJ).symm
 
 omit [Finite G] in
 theorem mem_centMod_sup {p : ℕ} {X A B : Subgroup G} (hAX : A ≤ X) (hBX : B ≤ X) {c : G}
@@ -1049,7 +993,7 @@ theorem exists_mul_of_inner_on_each {e : G} {R : Subgroup G} (hR : IsSylowIn 5 (
         barAut 5 J' ⟨t⁻¹ * x, hxN⟩ ∈ innerAut (barOf 5 J') := by
       intro J' hJ'
       obtain ⟨hxN', hxi'⟩ := hx J' (Finset.mem_insert_of_mem hJ')
-      obtain ⟨-, htN', ht1⟩ := Claims1110.mem_centBar_iff'.1 (htc J' hJ')
+      obtain ⟨-, htN', ht1⟩ := Lemma113f.mem_centBar_iff.1 (htc J' hJ')
       have hN : t⁻¹ * x ∈ Subgroup.normalizer (J' : Set G) :=
         Subgroup.mul_mem _ (Subgroup.inv_mem _ htN') hxN'
       refine ⟨hN, ?_⟩
@@ -1229,7 +1173,7 @@ theorem card_le_of_cycled {K : Subgroup G} {e a : G} {J₁ : Subgroup G}
           mem_normalizer_iff_gLBConj_eq.2 (hfix J hJ𝒮)
         simpa using Subgroup.inv_mem _ h1
       refine ⟨hxN, mem_innerAut_of_pow_five (hA5𝒥 J hJ) ?_⟩
-      obtain ⟨k, hk⟩ := exists_pow_eq_one_of_isPGroup hR.2.1 hxR
+      obtain ⟨k, hk⟩ := pgroup_elt hR.2.1 hxR
       have hk' : barAut 5 J ⟨x, hxN⟩ ^ (5 ^ k) = 1 := by
         rw [← map_pow]
         have : (⟨x, hxN⟩ : ↥(Subgroup.normalizer (J : Set G))) ^ (5 ^ k) = 1 :=
@@ -1237,8 +1181,8 @@ theorem card_le_of_cycled {K : Subgroup G} {e a : G} {J₁ : Subgroup G}
         rw [this, map_one]
       obtain ⟨ψ⟩ := hA5𝒥 J hJ
       have hA : Nat.card (MulAut (barOf 5 J)) = 120 := by
-        rw [CFSG.LargeExtraspecial.S12Tri.card_mulAut_congr ψ]
-        exact CFSG.GH74.GLS.LU.Local.Five.nat_card_mulAut_alternatingGroup_five
+        rw [card_mulAut_congr ψ]
+        exact RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five
       have hd1 : orderOf (barAut 5 J ⟨x, hxN⟩) ∣ 5 ^ k := orderOf_dvd_of_pow_eq_one hk'
       have hd2 : orderOf (barAut 5 J ⟨x, hxN⟩) ∣ 120 := hA ▸ orderOf_dvd_natCard _
       have hd : orderOf (barAut 5 J ⟨x, hxN⟩) ∣ 5 := by

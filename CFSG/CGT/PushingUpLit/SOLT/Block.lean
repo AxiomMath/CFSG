@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SOLT.PermVec
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -27,7 +28,7 @@ theorem natBlock_of_isNaturalAltModule {L : Type} [Group L] {n : ℕ} (h : IsNat
 theorem exists_two_moved {n : ℕ} (hn : 2 ≤ n) :
     ∃ σ ∈ alternatingGroup (Fin (2 * n + 1)),
       σ ⟨0, by omega⟩ = ⟨2, by omega⟩ ∧ σ ⟨1, by omega⟩ = ⟨3, by omega⟩ :=
-  exists_perm_two (by omega) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
+  exists_alt_pair (by omega) (by simp [Fin.ext_iff]) (by simp [Fin.ext_iff])
 
 namespace NatBlock
 
@@ -36,10 +37,6 @@ variable {L : Type} [Group L] {n : ℕ}
 theorem shortU_normal : (shortU L).Normal := by
   unfold shortU
   infer_instance
-
-theorem shortU_le_pCore : shortU L ≤ CFSG.pCore 2 L := by
-  unfold shortU
-  exact Subgroup.commutator_le_left _ _
 
 def conj (l : L) (u : ↥(shortU L)) : ↥(shortU L) :=
   ⟨l * u * l⁻¹, (shortU_normal (L := L)).conj_mem u u.2 l⟩

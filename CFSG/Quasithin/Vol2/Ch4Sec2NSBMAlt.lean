@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch4Sec2NSBMExcl
 public import CFSG.Quasithin.Vol2.Ch4Sec2NSBU0
 public import CFSG.Quasithin.Background.C48PfB
 public import CFSG.Quasithin.Background.C48Asm
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -55,7 +57,7 @@ theorem exists_directSum_of_nsb (hN31 : NotC31)
       have := hc.hypC28.V_comm
       rwa [hcc] at this
     have hVU : vV T L ≤ uBig I K :=
-      hVUK.trans (C48Pf.FMod.commutator_le_of_le_normalizer hKU)
+      hVUK.trans (commutator_le_left_of_le_normalizer hKU)
     have hVL : (vV T L).subgroupOf (uBig I K) ≤
         @commV ↥(uBig I K) (commGroupOfElemAbelian hU) (autOn K (uBig I K)) := by
       have : IsMulCommutative ↥(uBig I K) := hU.1

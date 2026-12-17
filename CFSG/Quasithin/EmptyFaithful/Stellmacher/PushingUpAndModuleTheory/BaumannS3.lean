@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.BaumannSec
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushCoreS3
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 namespace CFSG.Quasithin.F53Push
@@ -9,17 +13,13 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.Campbell CFSG.Qua
 open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
-theorem perm3_prod_pow_three : ∀ t u : Equiv.Perm (Fin 3), t * t = 1 → u * u = 1 → t ≠ 1 → u ≠ 1 →
-    t ≠ u → (t * u) ^ 3 = 1 := by
-  decide
-
 theorem perm3_prod_ne_one : ∀ t u : Equiv.Perm (Fin 3), t * t = 1 → u * u = 1 → t ≠ 1 → u ≠ 1 →
     t ≠ u → t * u ≠ 1 := by
   decide
 
 theorem perm3_prod_order_three {t u : Equiv.Perm (Fin 3)} (ht : t * t = 1) (hu : u * u = 1)
     (ht1 : t ≠ 1) (hu1 : u ≠ 1) (htu : t ≠ u) : (t * u) ^ 3 = 1 ∧ t * u ≠ 1 :=
-  ⟨perm3_prod_pow_three t u ht hu ht1 hu1 htu, perm3_prod_ne_one t u ht hu ht1 hu1 htu⟩
+  ⟨perm3a t u ht hu ht1 hu1 htu, perm3_prod_ne_one t u ht hu ht1 hu1 htu⟩
 
 theorem mem_core_of_mem_ker_s3 {X P Z : Subgroup G} (h : PushHyp X P Z)
     (e : OTwoQuot X ≃* Equiv.Perm (Fin 3)) {x : ↥X} (hx : (isSec_zZero h).conjHom x = 1) :
@@ -38,7 +38,7 @@ theorem mem_core_of_mem_ker_s3 {X P Z : Subgroup G} (h : PushHyp X P Z)
   have hθx' : toS3 e x' = cyc3 * toS3 e x * cyc3⁻¹ := by rw [hx', map_mul, map_mul, map_inv, hu]
   have hne' : toS3 e x' ≠ toS3 e x := by
     rw [hθx']
-    exact perm3_conj_ne _ _ ht hne cyc3_pow_three cyc3_ne_one
+    exact perm3_conj_ne_self _ _ ht hne cyc3_pow_three cyc3_ne_one
   have ht1' : toS3 e x' ≠ 1 := by
     intro h1
     apply hne
@@ -89,10 +89,6 @@ theorem additive_perm_eq_slPerm (g : Equiv.Perm (Fin 2 → ZMod 2))
     Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)), ?_⟩
   ext w : 1
   exact hmul w
-
-theorem card_specialLinear_zmod2 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) = 6 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
 
 theorem s3_relIndex {X P Z : Subgroup G} (h : PushHyp X P Z) (e : OTwoQuot X ≃* Equiv.Perm (Fin 3)) :
     P ≠ ⊥ ∧ P.relIndex X = 3 := by
@@ -176,7 +172,7 @@ theorem exists_alpha_s3 {X P Z : Subgroup G} (h : PushHyp X P Z)
     rw [← Subgroup.index_ker, hk]
     exact relIndex_core_eq_six e
   rw [← MonoidHom.range_eq_top]
-  exact Subgroup.eq_top_of_card_eq _ (by rw [hrange, card_specialLinear_zmod2])
+  exact Subgroup.eq_top_of_card_eq _ (by rw [hrange, FFC.card_sl2_two])
 
 omit [Finite G] in
 theorem index_three_max {H : Type*} [Group H] {R : Subgroup H} (h3 : R.index = 3) :

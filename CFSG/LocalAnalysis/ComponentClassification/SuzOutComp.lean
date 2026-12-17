@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.SuzOutCompT3
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxPumpInputs
 public import CFSG.RankThree.PartOne.KS.Suz
 public import CFSG.Sporadic.SuzOddCore.CTIComponents
+import Certificates.Kernel.Sporadic.OddCore.Suz2302
+import CFSG.Shared.GroupTheory.LocalCores.Components_2
+import CFSG.Shared.Sporadic.SuzOddCore.SmallAut
 
 public noncomputable section
 
@@ -18,7 +21,7 @@ theorem suzOuterComponentsInput_holds :
   intro G _ ⟨e⟩ α hα hout B hB
   set f : G ≃* suzM := e.trans suzEquivM with hf
   set α' : MulAut suzM := MulAut.congr f α with hα'
-  have hA := CFSG.RankThree.PartOne.suz_autModel
+  have hA := HardMathSupport.Dickson.LocalTwoBalance.suz_autModel
   set x : Equiv.Perm (Fin 1782) := hA.elt α' with hx
   have hxT : x ∈ suzT := hA.elt_mem α'
   have hxspec : ∀ p : suzM, ((α' p : suzM) : Equiv.Perm (Fin 1782)) = x * p * x⁻¹ :=
@@ -39,7 +42,7 @@ theorem suzOuterComponentsInput_holds :
     exact orderOf_eq_prime (by rw [pow_two]; exact h2) hx1
   obtain ⟨i, ⟨hi, c, hc, hcx⟩, -⟩ := suzT_involution_class hxT hx2
   have htM : suzInv i ∉ suzM := fun h => hxM (hcx ▸ suzT_conj_mem_suzM hc h)
-  obtain ⟨-, h0, h1, -⟩ := invT_check
+  obtain ⟨-, h0, h1, -⟩ := CertificateChecks.KernelSpor.OddCore.facts2302
   have hi23 : i = 2 ∨ i = 3 := by
     interval_cases i
     · exact absurd ((suzInv_mem_iff_inM (by norm_num)).2 h0) htM
@@ -84,7 +87,7 @@ theorem suzOuterComponentsInput_holds :
   have g3 : invE i = suzM ⊓ centralizer {suzInv i} := by
     rw [invE_eq_centM hi, centM, inf_comm]
   obtain ⟨hB', hcard⟩ :=
-    component_quotient_of_equiv (g1.trans (g2.symm.trans (MulEquiv.subgroupCongr g3.symm))) hB
+    Sporadic.ONOddCore.component_card_of_mulEquiv (g1.trans (g2.symm.trans (MulEquiv.subgroupCongr g3.symm))) hB
   rw [hcard]
   rcases hi23 with rfl | rfl
   · exact Or.inl (SuzOutComp.invE2_components hB')

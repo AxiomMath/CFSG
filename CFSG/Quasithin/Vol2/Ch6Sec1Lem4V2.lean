@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4F4
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -70,10 +72,7 @@ section
 variable {Γ : Type} [Group Γ]
 
 theorem mem_pCore_of_mem_pCoreOf614 [Finite Γ] {K : Subgroup Γ} {k : ↥K}
-    (h : (k : Γ) ∈ pCoreOf 2 K) : k ∈ CFSG.pCore 2 ↥K := (CFSG.mem_openPCoreOf_iff k).mp h
-
-theorem mem_pCoreOf_of_mem_pCore614 {K : Subgroup Γ} {k : ↥K} (h : k ∈ CFSG.pCore 2 ↥K) :
-    (k : Γ) ∈ pCoreOf 2 K := (CFSG.mem_openPCoreOf_iff k).mpr h
+    (h : (k : Γ) ∈ pCoreOf 2 K) : k ∈ CFSG.pCore 2 ↥K := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff k).mp h
 
 theorem actModO2_614_of_mem (K : Subgroup Γ) {k : Γ} (hk : k ∈ K) :
     actModO2_614 K ⟨k, Subgroup.le_normalizer hk⟩ = MulAut.conj ((⟨k, hk⟩ : ↥K) : ModO2 K) := by
@@ -106,7 +105,7 @@ theorem commutator_le_pCoreOf_of_actModO2_614 {K X : Subgroup Γ}
     φ ((⟨k⁻¹, K.inv_mem hk⟩ : ↥K) : ModO2 K)) (h x hx)
   simp only [actModO2_614_mk, MulAut.one_apply] at h1
   rw [QuotientGroup.eq] at h1
-  have h2 := mem_pCoreOf_of_mem_pCore614 h1
+  have h2 := Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 h1
   simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h2
   rw [commutatorElement_def]
   convert h2 using 1
@@ -304,13 +303,6 @@ theorem odd_card_center_modO2_614 {Γ : Type} [Group Γ] [Finite Γ] (K : Subgro
     exact hLN hkL
   rw [h1, orderOf_one] at hz2
   exact absurd hz2 (by norm_num)
-
-theorem sqtkGroup_of_mulEquiv614 {A B : Type} [Group A] [Group B] [Finite A] [Finite B]
-    (hS : SQTKGroup A) (e : A ≃* B) : SQTKGroup B := by
-  refine ⟨fun p hp hp2 => ?_, hS.2.of_mulEquiv e.symm⟩
-  show CFSG.Open.pRank p (⊤ : Subgroup B) ≤ 2
-  rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt e]
-  exact hS.1 p hp hp2
 
 end
 

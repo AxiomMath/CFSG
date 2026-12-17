@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6Bstar
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcE6EndNode
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcRest
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

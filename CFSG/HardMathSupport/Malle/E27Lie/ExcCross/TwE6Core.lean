@@ -23,21 +23,11 @@ section TwCore
 
 local notation "ρ6" => TwistTag.E6.perm
 
-theorem height_permLattice6 (v : Fin TwistTag.E6.tag.rank → ℤ) :
-    height (permLattice ρ6 v) = height v := by
-  simp only [height, permLattice, Function.comp_apply]
-  exact Equiv.sum_comp TwistTag.E6.perm.symm v
-
 theorem reversesSigns_of_negPerm {w0 : WeylGroup TwistTag.E6.tag}
     (hw0 : ∀ u : Fin TwistTag.E6.tag.rank → ℤ, w0 • u = -permLattice ρ6 u) :
     ReversesSigns w0 := fun α _ hpos => by
-  rw [hw0, height_neg, height_permLattice6]
+  rw [hw0, height_neg, SeitzReduction.twKill_height_perm]
   exact neg_neg_of_pos hpos
-
-theorem perm6_perm6 (i : Fin TwistTag.E6.tag.rank) : ρ6 (ρ6 i) = i := by
-  have := e6_perm_symm_apply i
-  rw [← this]
-  exact TwistTag.E6.perm.apply_symm_apply i
 
 theorem cartan_perm6 (i j : Fin TwistTag.E6.tag.rank) :
     TwistTag.E6.tag.cartan (ρ6 i) (ρ6 j) = TwistTag.E6.tag.cartan i j :=
@@ -70,7 +60,7 @@ theorem canonicalRep_twist_comm6 {R : Type} [CommRing R] {w0 : WeylGroup TwistTa
   set cs := coxeterSystem TwistTag.E6.tag
   have hcomm : cs.simple i * w0 = w0 * cs.simple (ρ6 i) := by
     have := weylGroup_comm_perm6 hw0 (ρ6 i)
-    rw [perm6_perm6] at this
+    rw [SeitzReduction.twistedE6_perm_perm] at this
     exact this.symm
   have hpos : 1 ≤ {α : Fin TwistTag.E6.tag.rank → ℤ | IsRoot TwistTag.E6.tag α ∧
       0 < height α}.ncard := by
@@ -188,10 +178,6 @@ theorem card_rootsOfUnity_alg' [IsAlgClosed L] {n : ℕ} (hn : ((n : ℕ) : L) �
   obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot L n
   exact hζ.card_rootsOfUnity
 
-theorem rootChar_neg6 (a : Fin TwistTag.E6.tag.rank → Lˣ) (v : Fin TwistTag.E6.tag.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  simp only [rootChar, Pi.neg_apply, zpow_neg, Finset.prod_inv_distrib]
-
 theorem mem_fixedCharTuples_neg_iff {Fr : L →+* L} {q : ℕ} (hFr : ∀ c, Fr c = c ^ q)
     (a : Fin TwistTag.E6.tag.rank → Lˣ) :
     a ∈ fixedCharTuples (-1 : Matrix (Fin TwistTag.E6.tag.rank)
@@ -204,13 +190,13 @@ theorem mem_fixedCharTuples_neg_iff {Fr : L →+* L} {q : ℕ} (hFr : ∀ c, Fr 
   constructor
   · intro h i
     have h1 := h (Pi.single i 1)
-    rw [hneg, rootChar_neg6, CTTorus.rootChar_single, hF] at h1
+    rw [hneg, Solomon.Coordinator.ChevQ.E6ThreeInner.peel_rootChar_neg, CTTorus.rootChar_single, hF] at h1
     calc a i ^ (q + 1) = a i ^ q * a i := pow_succ _ _
       _ = a i ^ q * (a i ^ q)⁻¹ := by rw [← h1, inv_inv]
       _ = 1 := mul_inv_cancel _
   · intro h u
     have h1 : rootChar a u ^ (q + 1) = 1 := CTTorus.rootChar_pow_eq_one h u
-    rw [hneg, rootChar_neg6, hF]
+    rw [hneg, Solomon.Coordinator.ChevQ.E6ThreeInner.peel_rootChar_neg, hF]
     refine inv_eq_of_mul_eq_one_right ?_
     rw [← pow_succ']
     exact h1

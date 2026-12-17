@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.FramedPlanes.Cone
 public import CFSG.ClassicalInvolution.Phan.Geometry.ConeQuad
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -11,20 +12,6 @@ open Module QuadraticMap
 
 variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
   {Q : QuadraticForm F V} {ν : F} {n : ℕ}
-
-private theorem orthogonal_sup_eq_inf (B : LinearMap.BilinForm F V) (U W : Submodule F V) :
-    B.orthogonal (U ⊔ W) = B.orthogonal U ⊓ B.orthogonal W := by
-  refine le_antisymm ?_ ?_
-  · exact le_inf (LinearMap.BilinForm.orthogonal_le le_sup_left)
-      (LinearMap.BilinForm.orthogonal_le le_sup_right)
-  · intro x hx
-    obtain ⟨hxU, hxW⟩ := Submodule.mem_inf.mp hx
-    rw [LinearMap.BilinForm.mem_orthogonal_iff] at hxU hxW ⊢
-    intro y hy
-    obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp hy
-    have h1 : (B u) x = 0 := hxU u hu
-    have h2 : (B w) x = 0 := hxW w hw
-    rw [map_add, LinearMap.add_apply, h1, h2, add_zero]
 
 private theorem plane_le_orthogonal_sup_of_orthogonal {X Y : Submodule F V}
     {x : FrameVert Q ν n} (hX : x.plane ≤ LinearMap.BilinForm.orthogonal (polarBilin Q) X)
@@ -120,11 +107,6 @@ private theorem exists_mem_orthogonal_polar_eq_one [FiniteDimensional F V]
     simpa using hlm
   refine ⟨m, hmN, (polar Q m l)⁻¹ • l, Submodule.smul_mem _ _ hlM, ?_⟩
   rw [polar_smul_right, smul_eq_mul, inv_mul_cancel₀ hml_ne]
-
-private theorem plane_le_orthogonal_of_adj {x y : FrameVert Q ν n}
-    (h : (frameGraph Q ν n).Adj x y) :
-    y.plane ≤ LinearMap.BilinForm.orthogonal (polarBilin Q) x.plane :=
-  FrameVert.orth_iff_plane_le_orthogonal.mp h.2
 
 private theorem mem_orthogonal_of_mem_orthogonal_sup {X Y : Submodule F V} {v : V}
     (h : v ∈ LinearMap.BilinForm.orthogonal (polarBilin Q) (X ⊔ Y)) :

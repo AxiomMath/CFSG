@@ -100,7 +100,7 @@ theorem sixteen_le_rk_commSub_center {W : Type} [CommGroup W] [Finite W]
         rw [resHom_apply]
         rfl
       rw [← h2, h1]
-    have hle : U ≤ fixV (zpowers zA) := fun u hu => mem_fixV_zpowers_iff.mpr (hzU ⟨u, hu⟩)
+    have hle : U ≤ fixV (zpowers zA) := fun u hu => Quasithin.mem_fixV_zpowers_iff_apply.mpr (hzU ⟨u, hu⟩)
     have hle' : U ≤ fixV (zpowers zA) ⊓ commSub ⊤ (zpowers zA) := le_inf hle le_rfl
     rw [fixV_inf_commSub_zpowers_eq_bot hW hzA3pow] at hle'
     exact hUne (bot_unique hle')

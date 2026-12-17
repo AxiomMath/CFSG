@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Item1120V0BarFam
 public import CFSG.RankThree.PartTwo.Sec11.Item1120V0BarCount
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie2ProofExc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,14 +15,6 @@ open CFSG.ABGLocalTools (IsSylowOf)
 namespace Item1120V0Bar
 
 section PureL3
-
-theorem range_conj_normal (Z : Type) [Group Z] :
-    ((MulAut.conj : Z →* MulAut Z).range).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨z, rfl⟩ := MonoidHom.mem_range.mp hn
-  refine MonoidHom.mem_range.mpr ⟨g z, ?_⟩
-  ext x
-  simp [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
 
 theorem conj_mem_zpowers_conj {Z : Type} [Group Z] {g x : Z}
     (hx : x ∈ Subgroup.zpowers g) : MulAut.conj x ∈ Subgroup.zpowers (MulAut.conj g) := by
@@ -112,7 +105,7 @@ theorem v0Concl_of_outer {Z : Type} [Group Z] [Finite Z] {σ : MulAut Z} {ξ γ 
     (hZ : (Nat.card Z).factorization 3 = 2 * a)
     (hout : 3 ^ a ≤ orderOf σ) :
     V0Concl σ ξ γ := by
-  have := range_conj_normal Z
+  have := ggInn_normal Z
   unfold V0Concl
   have hUcard : orderOf σ * 3 ^ a ≤
       Nat.card (Subgroup.closure ({σ, MulAut.conj ξ} : Set (MulAut Z))) := by
@@ -203,12 +196,6 @@ theorem v0Concl_of_diag {Z : Type} [Group Z] [Finite Z] {σ : MulAut Z} {ξ γ :
     unfold V0Concl
     exact v0_conclusion_of_inner hcent hP hbξ hdisj' hcard
   · exact v0Concl_of_outer hcent hσξ hdisj hξ hP hσcube hZ (houter hσN)
-
-theorem congr_conj_eq {Z X : Type} [Group Z] [Group X] (φ : Z ≃* X) (z : Z) :
-    MulAut.congr φ (MulAut.conj z) = MulAut.conj (φ z) := by
-  ext x
-  show φ (z * φ.symm x * z⁻¹) = φ z * x * (φ z)⁻¹
-  simp only [map_mul, map_inv, MulEquiv.apply_symm_apply]
 
 theorem zpowers_inf_zpowers_conj_eq_bot {Z : Type} [Group Z] [Finite Z] {J : Subgroup Z}
     (hJT : IsType424 (J ⧸ aschbacherSolvableCore 3 J)) {σ : MulAut Z} {ξ : Z}

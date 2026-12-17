@@ -24,6 +24,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34RMain
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltCenter
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -42,7 +43,7 @@ theorem heldKDiagonalCentralStep_noL34
     GrSLit.HeldKDiagonalCentralStep := by
   have hS := RankThree.PartOne.SPOR.schreierFor_catalog
   have hGA : TBLit.GriessMultipliersAllModels := TBLit.griessMultipliersAllModels_holds
-  have hGLS : CatLeaf.GLS3OddLieAutComponentsInput := GrSLit.gls3OddLieAutComponentsInput_holds
+  have hGLS : CatLeaf.GLS3OddLieAutComponentsInput := SeitzReduction.gls3OddLieAutComponentsInput
   have h13 : Sol76T13.SolomonThm13Simple := Sol76T13.solomonThm13Simple_of_schreier hS hb
   have hHN : GrSLit.HeldNotProperFixedInput :=
     CatLeaf.heldNotProperFixedInput_of_inputs' hGLS CatLeafProof.lieOrderFormulasInput
@@ -78,7 +79,7 @@ theorem heldCase_noL34
     GrSLit.HeldCase := by
   have hS := RankThree.PartOne.SPOR.schreierFor_catalog
   have hGA : TBLit.GriessMultipliersAllModels := TBLit.griessMultipliersAllModels_holds
-  have hGLS : CatLeaf.GLS3OddLieAutComponentsInput := GrSLit.gls3OddLieAutComponentsInput_holds
+  have hGLS : CatLeaf.GLS3OddLieAutComponentsInput := SeitzReduction.gls3OddLieAutComponentsInput
   have h13 : Sol76T13.SolomonThm13Simple := Sol76T13.solomonThm13Simple_of_schreier hS hb
   have hHN : GrSLit.HeldNotProperFixedInput :=
     CatLeaf.heldNotProperFixedInput_of_inputs' hGLS CatLeafProof.lieOrderFormulasInput

@@ -56,7 +56,7 @@ theorem exists_adapted_typeA_datum_of_supported_permutations
   let α' : Fin r → Module.Dual (ZMod p) V := fun i => (α i).comp U.symm.toLinearMap
   have hlin' : ∀ i v, ggLin (p := p) ι (φ' i) v = v - α' i v • h' i := by
     intro i v
-    exact l05nBL_lin_conj ι u (φ i) (hlin i) v
+    exact l05nTn_lin_conj ι u (φ i) (hlin i) v
   have hpair' : ∀ i j, α' i (h' j) = (CartanMatrix.A r i j : ZMod p) := by
     intro i j
     change α i (U.symm (U (h j))) = _
@@ -85,7 +85,7 @@ theorem exists_adapted_typeA_datum_of_supported_permutations
     change ρ τ * ρ (Equiv.swap j.castSucc j.succ) * (ρ τ)⁻¹ = _
     rw [← hφ j]
   refine ⟨φ', h', α', hlin',
-    fun i => l05nBL_refl_conj (hrefl i) u, hpair', ⟨f', hf'⟩, hclos', ?_⟩
+    fun i => FrameRoute.ggIsReflection_mul_inv (hrefl i) u, hpair', ⟨f', hf'⟩, hclos', ?_⟩
   rw [hJS, CFSG.Permutation.TranspositionCentralizer.fixingSubgroup_compl_eq_closure_adjacent S eS,
     MonoidHom.map_closure, ← Set.range_comp]
   congr 2

@@ -5,6 +5,8 @@ public import CFSG.RankThree.GF2n.Tim81.Sec5.Stmts
 public import CFSG.RankThree.GF2n.Tim81.Sec4.Sec41List
 public import CFSG.RankThree.GF2n.Tim81.Sec4.NAbEpsilon
 public import CFSG.RankThree.GF2n.Tim78S412Reduce
+import CFSG.Shared.CGT.Timmesfeld75.Defs
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -28,7 +30,7 @@ theorem conj_Pc_conj_eq_iff (h : RootHyp M V) (hS : Sec45Shape M V H h₀) {p : 
   have hVyV : conjSubgroup y V ≠ V := by
     intro hEq
     have hh₀M : h₀ ∈ M :=
-      h.toHyp.normalizer_eq ▸ conjSubgroup_eq_self_iff.mp (hVy.trans hEq)
+      h.toHyp.normalizer_eq ▸ LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hVy.trans hEq)
     have hle : H ≤ M := by
       rw [hS.hH]
       exact sup_le h.toHyp.Pc_le_M (conjSubgroup_le_of_le_of_mem h.toHyp.Pc_le_M hh₀M)
@@ -38,12 +40,12 @@ theorem conj_Pc_conj_eq_iff (h : RootHyp M V) (hS : Sec45Shape M V H h₀) {p : 
     have hEq' : conjSubgroup p (conjSubgroup y V) = conjSubgroup y V := by
       rwa [hVy] at hEq
     have hpN : p ∈ Subgroup.normalizer (conjSubgroup y V : Set G) :=
-      conjSubgroup_eq_self_iff.mp hEq'
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hEq'
     have hpMy : p ∈ conjSubgroup y M := by
-      rw [normalizer_conjSubgroup, h.toHyp.normalizer_eq] at hpN
+      rw [Stroth80.normalizer_conj_aux, h.toHyp.normalizer_eq] at hpN
       exact hpN
     have hpNPy : p ∈ Subgroup.normalizer (conjSubgroup y (Pc M V) : Set G) := by
-      rw [normalizer_conjSubgroup]
+      rw [Stroth80.normalizer_conj_aux]
       exact (Subgroup.map_mono (f := (MulAut.conj y).toMonoidHom)
         h.toHyp.le_normalizer_Pc) hpMy
     obtain ⟨F, hField, hFintype, hCharP, l, hl, ψ, hw⟩ := hS.shape
@@ -58,7 +60,7 @@ theorem conj_Pc_conj_eq_iff (h : RootHyp M V) (hS : Sec45Shape M V H h₀) {p : 
       rw [mem_normalizer_iff_conjSubgroup_eq,
         ← imgK_conjSubgroup (V := V) (H := H) (S := conjSubgroup y (Pc M V))
           (g := p) (hS.Pc_le hp) (conjSubgroup_le_of_le_of_mem hS.Pc_le hyH),
-        conjSubgroup_eq_self_iff.mpr hpNPy]
+        LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hpNPy]
     have hne : imgK V H (conjSubgroup y (Pc M V)) ≠ imgK V H (Pc M V) :=
       (RootHyp.imgK_ne_bot_and_ne_of_sup h hS.Pc_le hHy hS.not_le).2.symm
     have hbot := RootHyp.inf_imgK_normalizer_conj_eq_bot_of_ne h hS.Pc_le hyH hne ψ
@@ -75,7 +77,7 @@ theorem conj_Pc_conj_eq_iff (h : RootHyp M V) (hS : Sec45Shape M V H h₀) {p : 
     have hpN : p ∈ Subgroup.normalizer (conjSubgroup y V : Set G) :=
       Subgroup.centralizer_le_normalizer _ hpC
     have hconj : conjSubgroup p (conjSubgroup y V) = conjSubgroup y V :=
-      conjSubgroup_eq_self_iff.mpr hpN
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hpN
     simpa [hVy] using hconj
 
 private theorem notMem_borel_of_conjSubgroup_ne
@@ -1081,10 +1083,10 @@ theorem Sec5Hyp.stmt55 (hS : Sec5Hyp M V) : Sec5.Stmt55 M V := by
   obtain ⟨u, p, huU, hpP, hup, huUy, huW, hu1⟩ :=
     stmt55_decomp h hSU hyH hVy hkM hkV hx1 hx
   have hx2 : x * x = 1 :=
-    elemAbelian_mul_self
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian
       (CFSG.RankThree.GF2n.Tim78.isElemAbelian_conjSubgroup h.toHyp.elem k) hxU'
   have hu2 : u * u = 1 :=
-    elemAbelian_mul_self
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian
       (CFSG.RankThree.GF2n.Tim78.isElemAbelian_conjSubgroup h.toHyp.elem y) huUy
   have hpV : p * p ∈ V := h.mul_self_mem_of_mem_Pc hpP
   obtain ⟨-, hpK⟩ :=

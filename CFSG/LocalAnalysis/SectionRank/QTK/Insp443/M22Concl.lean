@@ -11,6 +11,14 @@ public import CFSG.Quasithin.Background.F420Orders
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213Nat
 public import CFSG.Quasithin.Vol2.Ch4Sec4L446Nat
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Quasithin.Vol2.KGFactC31J4Gen
 
 public section
 
@@ -20,18 +28,6 @@ open Subgroup CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Blueprint CFSG.Qu
   CFSG.Quasithin.H13.Ch4 CFSG.Quasithin.H13.Ch4.E443
 open CFSG.Quasithin.KGC31 CFSG.Quasithin.KGC31.M22
 open scoped IsMulCommutative Matrix
-
-private theorem not_isPGroup_two_of_three_dvd {Γ : Type*} [Group Γ] [Finite Γ]
-    {H : Subgroup Γ} (h3 : 3 ∣ Nat.card ↥H) : ¬ IsPGroup 2 ↥H := by
-  intro h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h
-  exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three (hk ▸ h3)) (by norm_num)
-
-private theorem pCoreOf_eq_of_refData {Γ : Type} [Group Γ] [Finite Γ] {k : ℕ} {v : Fin k → Γ}
-    (hv : EBasis v) {H : Subgroup Γ} (hd : RefData (eSub hv) H) (hE2 : IsPGroup 2 ↥(eSub hv))
-    (hH2 : ¬ IsPGroup 2 ↥H) : pCoreOf 2 H = eSub hv :=
-  pCoreOf_eq_of_max hd.le hd.norm hE2 hd.simple hH2
 
 private theorem isPGroup_eSub_hex :
     IsPGroup 2 ↥(eSub basis_hex) :=
@@ -48,7 +44,7 @@ private theorem isPGroup_eSub_e8 :
 theorem pCoreOf_Mhex :
     pCoreOf 2 Mhex = eSub basis_hex :=
   pCoreOf_eq_of_refData basis_hex refData_hex isPGroup_eSub_hex
-    (not_isPGroup_two_of_three_dvd (by rw [card_Mhex]; norm_num))
+    (duad_not_isPGroup_two_of_three_dvd (by rw [card_Mhex]; norm_num))
 
 theorem nonempty_Mhex_quot_mulEquiv :
     Nonempty (↥Mhex ⧸ CFSG.pCore 2 ↥Mhex ≃* alternatingGroup (Fin 6)) := by
@@ -78,11 +74,11 @@ theorem conclK_m22_hex
   obtain ⟨eQ⟩ := nonempty_Mhex_quot_mulEquiv
   have hq : CFSG.IsQuasisimple (↥Mhex ⧸ CFSG.pCore 2 ↥Mhex) :=
     CFSG.IsQuasisimple.of_mulEquiv eQ
-      (Hex.isQuasisimple_of_simple Hex.alt6_simple Hex.alt6_nonabelian)
+      (S126T2.isQuasisimple_of_simple_nc isSimpleGroup_alt6 LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian)
   have hshape : Shape443 (↥Mhex ⧸ CFSG.pCore 2 ↥Mhex) :=
     Or.inr (Or.inr (Or.inr (Or.inl ⟨eQ⟩)))
   have hcardX : Nat.card (↥Mhex ⧸ CFSG.pCore 2 ↥Mhex) = 360 := by
-    rw [Nat.card_congr eQ.toEquiv, Hex.card_alt6]
+    rw [Nat.card_congr eQ.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   let β : ↥(eSub basis_hex) →* Multiplicative (AltHeart 6) :=
     (AddMonoidHom.toMultiplicative Hex.hmap).comp (Hex.coords basis_hex).toMonoidHom
   have hβ : ∀ x, Multiplicative.toAdd (β x) =
@@ -143,7 +139,7 @@ theorem conclK_m22_hex
     norm_num at h1
   ·
     rintro ⟨-, hc, -⟩
-    rw [F420.center_eq_bot_of_mulEquiv' eQ (alternatingGroup.center_eq_bot (by norm_num))] at hc
+    rw [GorensteinWalter.center_eq_bot_of_mulEquiv eQ (alternatingGroup.center_eq_bot (by norm_num))] at hc
     rw [Subgroup.card_bot] at hc
     norm_num at hc
   ·
@@ -156,7 +152,7 @@ theorem conclK_m22_duad
   unfold ConclK
   have hO : pCoreOf 2 Mduad = eSub basis_duad :=
     pCoreOf_eq_of_refData basis_duad refData_duad isPGroup_eSub_duad
-      (not_isPGroup_two_of_three_dvd (by rw [card_Mduad]; norm_num))
+      (duad_not_isPGroup_two_of_three_dvd (by rw [card_Mduad]; norm_num))
   have hVM : eSub basis_duad ≤ Mduad := hO ▸ CFSG.LieType.BorelTits.pCoreOf_le 2 Mduad
   have hC : Mduad ⊓ Subgroup.centralizer (eSub basis_duad : Set G₀) ≤ eSub basis_duad :=
     inf_le_right.trans cent_duad
@@ -175,7 +171,7 @@ theorem conclK_m22_duad
       exact Subgroup.mem_centralizer_iff.mpr fun y hy => eSub_comm basis_duad _ _ hy hx
   have hcM : Nat.card ↥Mduad = 960 := card_Mduad
   have hsurj₀ : Function.Surjective α₀ := by
-    have h1 := M22.card_range_eq hVM α₀ hker₀
+    have h1 := card_range_eq hVM α₀ hker₀
     rw [card_eSub, hcM] at h1
     have h2 : Nat.card α₀.range = Nat.card ↥(StatedSL 2 Duad.F4) := by
       rw [Duad.card_statedSL]; omega
@@ -227,7 +223,7 @@ theorem conclK_m22_duad
     FFn.isFFModule_autOn_of_sum (n := 1) (k := 1) (by decide) le_rfl le_rfl hsum
   have hFF : IsFFModule (autOn (Subgroup.normalizer (eSub basis_duad : Set G₀))
       (eSub basis_duad)) :=
-    isFFModule_of_le (autOn_mono' Mduad_le_eNorm) hFFM
+    B1Red.isFFModule_mono (SBc17.autOn_mono_left Mduad_le_eNorm) hFFM
   refine Or.inl ⟨hq, hshape, Or.inl ⟨⟨hcommV, hFF⟩, ?_, ?_, ?_, ?_⟩⟩
   ·
     intro h3
@@ -255,7 +251,7 @@ theorem conclK_m22_e8
   unfold ConclK
   have hO : pCoreOf 2 (eNorm basis_e8) = eSub basis_e8 :=
     pCoreOf_eq_of_refData basis_e8 refData_e8 isPGroup_eSub_e8
-      (not_isPGroup_two_of_three_dvd (by rw [card_eNorm_e8]; norm_num))
+      (duad_not_isPGroup_two_of_three_dvd (by rw [card_eNorm_e8]; norm_num))
   have hVL : eSub basis_e8 ≤ eNorm basis_e8 :=
     hO ▸ CFSG.LieType.BorelTits.pCoreOf_le 2 (eNorm basis_e8)
   let α := E8.e3Hom basis_e8 (X := eNorm basis_e8) le_rfl
@@ -269,10 +265,10 @@ theorem conclK_m22_e8
       exact Subgroup.mem_centralizer_iff.mpr fun y hy => eSub_comm basis_e8 _ _ hy hx
   have hcM : Nat.card ↥(eNorm basis_e8) = 1344 := card_eNorm_e8
   have hsurj₀ : Function.Surjective α := by
-    have h1 := M22.card_range_eq hVL α hker₀
+    have h1 := card_range_eq hVL α hker₀
     rw [card_eSub, hcM] at h1
     have h2 : Nat.card α.range = Nat.card ↥(StatedSL 3 (ZMod 2)) := by
-      rw [E8.card_statedSL3]; omega
+      rw [StatedAPI.card_statedSL_three_zmod_two]; omega
     rw [← MonoidHom.range_eq_top]
     exact Subgroup.eq_top_of_card_eq _ h2
   have hpk : CFSG.pCore 2 ↥(eNorm basis_e8) = α.ker := by

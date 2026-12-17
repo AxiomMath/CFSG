@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorElementary
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityUnitary
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearGraphFieldDescent
 public import CFSG.ClassicalGroups.Unitary.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -104,11 +109,6 @@ end Unitary
 section Perm
 
 variable {K : Type} [Field K] {n : ℕ}
-
-theorem permMatrix_apply (σ : Equiv.Perm (Fin n)) (i j : Fin n) :
-    (σ.permMatrix K) i j = if σ i = j then 1 else 0 := by
-  rw [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
-  simp
 
 theorem permMatrix_mul_diagonal (σ : Equiv.Perm (Fin n)) (d : Fin n → K) :
     σ.permMatrix K * diagonal d = diagonal (d ∘ σ) * σ.permMatrix K := by
@@ -467,7 +467,7 @@ theorem graph_field_case_false (ha : orderOf a = 2) {m ℓ e : ℕ} (hm : 4 ≤ 
   have hNs : IsSimpleGroup N := ι.symm.isSimpleGroup
   have hL₀eq : L₀ = N := eq_of_isComponentOf_simple hNs hL₀N
   have hLimg : L.map ρ = N.map (MulAut.conj χ).toMonoidHom := by
-    rw [← hL₀eq, hL₀def, map_conj_inv_map_conj]
+    rw [← hL₀eq, hL₀def, map_conj_map_conj_inv_self]
   have eL : L ≃* unitaryPSU hud m :=
     ((L.equivMapOfInjective ρ hinj).trans ((MulEquiv.subgroupCongr hLimg).trans
       ((N.equivMapOfInjective _ (MulAut.conj χ).injective).symm))).trans ι.symm
@@ -479,7 +479,7 @@ theorem graph_field_case_false (ha : orderOf a = 2) {m ℓ e : ℕ} (hm : 4 ≤ 
     rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at this
   have : IsSimpleGroup L := eL.isSimpleGroup
   have eZ : L ⧸ center L ≃* L :=
-    (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_isSimpleGroup hLnab)).trans
+    (QuotientGroup.quotientMulEquivOfEq (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hLnab)).trans
       QuotientGroup.quotientBot
   obtain ⟨E, hE, hEcard⟩ := exists_elementary_unitaryPSU hud hℓ2 hm
   have hdvd : ℓ ^ 3 ∣ Nat.card (unitaryPSU hud m) := by

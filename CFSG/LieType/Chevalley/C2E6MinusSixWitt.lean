@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LieType.Chevalley.C2E6MinusSixForm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public noncomputable section
 
@@ -9,9 +12,6 @@ namespace CFSG.LieType.Chevalley.C2E6Overlap
 open Module
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem zmod_two_eq_one_of_ne_zero {c : ZMod 2} (h : c ≠ 0) : c = 1 :=
-  (zmod_two_eq_zero_or_one c).resolve_left h
 
 structure Frame where
   e : X
@@ -101,13 +101,13 @@ theorem exists_partner {L : Submodule (ZMod 2) X} (hL2 : finrank (ZMod 2) L = 2)
     have := finrank_span_singleton (K := ZMod 2) he0
     rw [h, hL2] at this
     omega
-  obtain ⟨a, ha, hae⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨a, ha, hae⟩ := exists_mem_notMem_of_lt hlt
   have ha0 : a ≠ 0 := fun h => hae (h ▸ Submodule.zero_mem _)
   have hane : a ≠ e := fun h => hae (by rw [h]; exact Submodule.mem_span_singleton_self e)
-  rcases zmod_two_eq_zero_or_one (polarQ a f) with h | h
+  rcases zmod2_cases (polarQ a f) with h | h
   · exact ⟨a, ha, ha0, hane, h⟩
   · refine ⟨a + e, L.add_mem ha he, fun h0 => hane ?_, fun h1 => ha0 ?_, ?_⟩
-    · rw [← add_right_cancel_iff (a := e), h0, add_self_zmod_two]
+    · rw [← add_right_cancel_iff (a := e), h0, f2_add_self]
     · rw [← add_right_cancel_iff (a := e), h1, zero_add]
     · rw [polarQ_add_left, h, hef]
       rfl
@@ -163,7 +163,7 @@ theorem exists_frame {p L p' L' : Submodule (ZMod 2) X} (hL : IsTotallySingular 
   have hef : polarQ e f = 1 := by
     have := hB e he f hf he0 hf0
     rw [polar_Q] at this
-    exact zmod_two_eq_one_of_ne_zero this
+    exact zmod_two_eq_one this
   have heL := hpL he
   have hfL' := hpL' hf
   obtain ⟨e₂, he₂, he₂0, he₂e, he₂f⟩ := exists_partner hL2 heL he0 hef
@@ -173,11 +173,11 @@ theorem exists_frame {p L p' L' : Submodule (ZMod 2) X} (hL : IsTotallySingular 
   have hff₂ := polarQ_eq_zero_of_isTotallySingular hL' hfL' hf₂
   have hef₂ : polarQ e f₂ = 0 := (polarQ_comm e f₂).trans hf₂e
   have hL'eq : L' = Submodule.span (ZMod 2) {f, f₂} :=
-    eq_span_pair_of_finrank_eq_two hL2' hfL' hf₂ hf0 hf₂0 (Ne.symm hf₂f)
+    GF2Type.Smith1979.W4As.eq_span_pair_of_finrank_two hL2' hfL' hf₂ hf0 hf₂0 (Ne.symm hf₂f)
   have hLeq : L = Submodule.span (ZMod 2) {e, e₂} :=
-    eq_span_pair_of_finrank_eq_two hL2 heL he₂ he0 he₂0 (Ne.symm he₂e)
+    GF2Type.Smith1979.W4As.eq_span_pair_of_finrank_two hL2 heL he₂ he0 he₂0 (Ne.symm he₂e)
   have he₂f₂ : polarQ e₂ f₂ = 1 := by
-    refine zmod_two_eq_one_of_ne_zero fun h => he₂0 ?_
+    refine zmod_two_eq_one fun h => he₂0 ?_
     have hmem : e₂ ∈ L' := by
       rw [hL'eq]
       exact mem_span_of_orthogonal hf0 hf₂0 (Ne.symm hf₂f) (hL' f hfL') (hL' f₂ hf₂)
@@ -194,10 +194,10 @@ theorem exists_frame {p L p' L' : Submodule (ZMod 2) X} (hL : IsTotallySingular 
   have hQK : ∀ {u : X}, u ∈ K → u ≠ 0 → Q u = 1 := by
     intro u hu hu0
     obtain ⟨h1, h2, h3, h4⟩ := hmemK hu
-    refine zmod_two_eq_one_of_ne_zero fun hQ => ?_
+    refine zmod_two_eq_one fun hQ => ?_
     have hspan := mem_span_of_orthogonal he0 he₂0 (Ne.symm he₂e) (hL e heL) (hL e₂ he₂) hQ hee₂
       ((polarQ_comm e u).trans h1) ((polarQ_comm e₂ u).trans h2)
-    rcases mem_span_pair_zmod_two.mp hspan with rfl | rfl | rfl | rfl
+    rcases mem_span_pair_iff.mp hspan with rfl | rfl | rfl | rfl
     · exact hu0 rfl
     · rw [hef] at h3
       exact absurd h3 (by decide)
@@ -209,7 +209,7 @@ theorem exists_frame {p L p' L' : Submodule (ZMod 2) X} (hL : IsTotallySingular 
   have hQu₀ := hQK hu₀ hu₀0
   have hQu₁ := hQK hu₁ hu₁0
   have hQu : Q (u₀ + u₁) = 1 := hQK (K.add_mem hu₀ hu₁) fun h => hu₀₁ (by
-    rw [← add_right_cancel_iff (a := u₁), h, add_self_zmod_two])
+    rw [← add_right_cancel_iff (a := u₁), h, f2_add_self])
   have hpol : polarQ u₀ u₁ = 1 := by
     have h := Q_add u₀ u₁
     rw [hQu, hQu₀, hQu₁] at h

@@ -1,42 +1,17 @@
 module
 
 public import CFSG.Milestones.CTGMS_Bender_1971_even_rank_one_model_and_strong_embedding_input
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
 namespace CFSG.Monster.Existence
 
 open CFSG.Open
-
-theorem sq_eq_one_of_orderOf_eq_two {G : Type*} [Group G] {a : G} (h : orderOf a = 2) :
-    a ^ 2 = 1 := by
-  rw [← h, pow_orderOf_eq_one]
-
-theorem ne_one_of_orderOf_eq_two {G : Type*} [Group G] {a : G} (h : orderOf a = 2) : a ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at h
-  norm_num at h
-
-theorem eq_of_isCyclic_of_orderOf_eq_two {G : Type*} [Group G] [Finite G] [IsCyclic G] {a b : G}
-    (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
-  classical
-  have := Fintype.ofFinite G
-  by_contra hab
-  have h := IsCyclic.card_pow_eq_one_le (α := G) (n := 2) (by norm_num)
-  have hsub : ({1, a, b} : Finset G) ⊆ Finset.univ.filter (fun x => x ^ 2 = 1) := by
-    intro y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases hy with rfl | rfl | rfl
-    · exact one_pow 2
-    · exact sq_eq_one_of_orderOf_eq_two ha
-    · exact sq_eq_one_of_orderOf_eq_two hb
-  have hcard : ({1, a, b} : Finset G).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_pair hab]
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨(ne_one_of_orderOf_eq_two ha).symm, (ne_one_of_orderOf_eq_two hb).symm⟩
-  have := Finset.card_le_card hsub
-  omega
 
 theorem QuaternionGroup.eq_one_or_eq_a_of_sq_eq_one {n : ℕ} [NeZero n] {x : QuaternionGroup n}
     (hx : x ^ 2 = 1) : x = 1 ∨ x = QuaternionGroup.a n := by
@@ -64,19 +39,6 @@ theorem QuaternionGroup.eq_one_or_eq_a_of_sq_eq_one {n : ℕ} [NeZero n] {x : Qu
     exfalso
     have hn : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
     exact absurd (Nat.le_of_dvd hn hx) (by omega)
-
-theorem eq_of_mulEquiv_quaternion_of_orderOf_eq_two {G : Type*} [Group G] {n : ℕ} [NeZero n]
-    (e : G ≃* QuaternionGroup n) {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2) : a = b := by
-  have hea : e a ^ 2 = 1 := by rw [← map_pow, sq_eq_one_of_orderOf_eq_two ha, map_one]
-  have heb : e b ^ 2 = 1 := by rw [← map_pow, sq_eq_one_of_orderOf_eq_two hb, map_one]
-  have ha1 : e a ≠ 1 := fun h => ne_one_of_orderOf_eq_two ha (e.injective (h.trans e.map_one.symm))
-  have hb1 : e b ≠ 1 := fun h => ne_one_of_orderOf_eq_two hb (e.injective (h.trans e.map_one.symm))
-  apply e.injective
-  rcases QuaternionGroup.eq_one_or_eq_a_of_sq_eq_one hea with h | h
-  · exact absurd h ha1
-  rcases QuaternionGroup.eq_one_or_eq_a_of_sq_eq_one heb with h' | h'
-  · exact absurd h' hb1
-  rw [h, h']
 
 section Anchored
 
@@ -114,43 +76,7 @@ section Odd
 
 variable {E : Type*} [Group E] [Finite E]
 
-omit [Finite E] in
-theorem eq_one_of_isPGroup_two_of_odd {K : Subgroup E} (hK : Odd (Nat.card K)) {y : E}
-    (hyK : y ∈ K) {k : ℕ} (hy : y ^ 2 ^ k = 1) : y = 1 := by
-  have h1 : orderOf (⟨y, hyK⟩ : K) ∣ 2 ^ k := by
-    apply orderOf_dvd_of_pow_eq_one
-    exact Subtype.ext (by simpa using hy)
-  have h2 : orderOf (⟨y, hyK⟩ : K) ∣ Nat.card K := orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (orderOf (⟨y, hyK⟩ : K)) (Nat.card K) :=
-    Nat.Coprime.coprime_dvd_left h1 (Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 hK))
-  have h3 := Nat.Coprime.eq_one_of_dvd hcop h2
-  rw [orderOf_eq_one_iff] at h3
-  exact congrArg Subtype.val h3
-
-omit [Finite E] in
-theorem le_of_isPGroup_two_of_odd_index {N : Subgroup E} [N.Normal] (hidx : Odd N.index)
-    {P : Subgroup E} (hP : IsPGroup 2 P) : P ≤ N := by
-  intro t ht
-  obtain ⟨k, hk⟩ := hP ⟨t, ht⟩
-  have hk' : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : (QuotientGroup.mk t : E ⧸ N) ^ 2 ^ k = 1 := by
-    rw [← QuotientGroup.mk_pow, hk', QuotientGroup.mk_one]
-  have h2 : orderOf (QuotientGroup.mk t : E ⧸ N) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h1
-  have h3 : orderOf (QuotientGroup.mk t : E ⧸ N) ∣ N.index := by
-    rw [Subgroup.index]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (orderOf (QuotientGroup.mk t : E ⧸ N)) N.index :=
-    Nat.Coprime.coprime_dvd_left h2 (Nat.Coprime.pow_left _ (Nat.coprime_two_left.2 hidx))
-  have h4 := Nat.Coprime.eq_one_of_dvd hcop h3
-  rw [orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at h4
-  exact h4
-
 end Odd
-
-theorem natCard_center_map_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (Q : Subgroup X) : Nat.card (Subgroup.center (Q.map e.toMonoidHom)) =
-      Nat.card (Subgroup.center Q) :=
-  Nat.card_congr (Subgroup.centerCongr (Q.equivMapOfInjective e.toMonoidHom e.injective)).symm.toEquiv
 
 theorem four_le_card_center_sylow_of_isBenderGroup
     {X : Type} [Group X] [Finite X]
@@ -158,26 +84,26 @@ theorem four_le_card_center_sylow_of_isBenderGroup
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rcases hX with ⟨f, hf, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩
   · obtain ⟨-, -, -, hc, -⟩ :=
-      CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1 f hf
+      Open.bender_psl2_borel_full f hf
         (Sylow.mapSurjective (f := e.toMonoidHom) e.surjective Q)
     have hc' : Nat.card (Subgroup.center ((Q : Subgroup X).map e.toMonoidHom)) = _ := hc
-    rw [natCard_center_map_mulEquiv] at hc'
+    rw [card_center_map] at hc'
     rw [hc']
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   · obtain ⟨-, -, -, hc, -⟩ :=
-      CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_2 f hf
+      CFSG.Open.bender_psu3_borel_full f hf
         (Sylow.mapSurjective (f := e.toMonoidHom) e.surjective Q)
     have hc' : Nat.card (Subgroup.center ((Q : Subgroup X).map e.toMonoidHom)) = _ := hc
-    rw [natCard_center_map_mulEquiv] at hc'
+    rw [card_center_map] at hc'
     rw [hc']
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   · obtain ⟨-, -, -, hc, -⟩ :=
-      CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_4 a ha
+      CFSG.Open.bender_suzuki_borel_full a ha
         (Sylow.mapSurjective (f := e.toMonoidHom) e.surjective Q)
     have hc' : Nat.card (Subgroup.center ((Q : Subgroup X).map e.toMonoidHom)) = _ := hc
-    rw [natCard_center_map_mulEquiv] at hc'
+    rw [card_center_map] at hc'
     rw [hc']
     calc 4 ≤ 2 ^ 3 := by norm_num
       _ ≤ 2 ^ (2 * a + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -197,10 +123,10 @@ theorem eq_top_of_anchored_involutions
   rcases CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_3 E M
       hSE with hcq | ⟨M₀, N, hM₀, hN, hM₀N, -, hodd, hidx, hB⟩
   · rcases hcq T with hcyc | ⟨r, hr, ⟨e⟩⟩
-    · exact hab' (eq_of_isCyclic_of_orderOf_eq_two ha' hb')
+    · exact hab' (eq_of_orderOf_two_of_isCyclic ha' hb')
     · have : NeZero (2 ^ (r - 2)) := ⟨by positivity⟩
-      exact hab' (eq_of_mulEquiv_quaternion_of_orderOf_eq_two e ha' hb')
-  · have hTN : (T : Subgroup E) ≤ N := le_of_isPGroup_two_of_odd_index hidx T.isPGroup
+      exact hab' (BrauerSuzuki.Helpers.unique_order_two_of_mulEquiv_quaternion e ha' hb')
+  · have hTN : (T : Subgroup E) ≤ N := Semidihedral.Local.le_of_isPGroup_of_odd_index hidx T.isPGroup
     let T₁ : Sylow 2 N := T.subtype hTN
     let f : N →* N ⧸ M₀.subgroupOf N := QuotientGroup.mk' _
     let T₂ : Sylow 2 (N ⧸ M₀.subgroupOf N) := T₁.mapSurjective (QuotientGroup.mk'_surjective _)
@@ -213,7 +139,7 @@ theorem eq_top_of_anchored_involutions
       have hk' : (((y : N) : E)) ^ 2 ^ k = 1 := by
         have := congrArg (fun z : T₁ => ((z : N) : E)) hk
         simpa using this
-      have := eq_one_of_isPGroup_two_of_odd hodd hy hk'
+      have := eq_one_of_mem_odd hodd hy hk'
       exact Subgroup.mem_bot.2 (Subtype.ext (Subtype.ext this))
     have hrange : (f.comp (T₁ : Subgroup N).subtype).range =
         (T₂ : Subgroup (N ⧸ M₀.subgroupOf N)) := by

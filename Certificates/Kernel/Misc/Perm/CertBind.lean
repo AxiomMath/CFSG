@@ -43,11 +43,11 @@ theorem cert_facts {n w N G : ℕ} {PH EH RH LH : String} {csP csE csR csL : Lis
     change (Array.ofFn fun i : Fin N => CFSG.Monster.B.Fischer.hexTable3 G (G * i.val) EH)[i]!.size
       = G ∧ _
     rw [he]
-    exact ⟨by simp [unpack], fun k hk => CFSG.KC.Misc.PairCount.unpack_get hk⟩
+    exact ⟨by simp [unpack], fun k hk => SporSch.unpack_getT hk⟩
   · change (CFSG.Monster.B.Fischer.hexTable3 N 0 RH)[i]! = _ ∧
       (CFSG.Monster.B.Fischer.hexTable3 N 0 LH)[i]! = _
     rw [hr, hl]
-    exact ⟨CFSG.KC.Misc.PairCount.unpack_get hi, CFSG.KC.Misc.PairCount.unpack_get hi⟩
+    exact ⟨SporSch.unpack_getT hi, SporSch.unpack_getT hi⟩
 
 end CertificateChecks.KernelMisc.CertBind
 

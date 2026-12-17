@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.AssemblyComponents
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.AGL81I811Reduction
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -78,7 +79,7 @@ theorem exists_simple_socle {B : Type} [Group B] [Finite B]
   have hcycY : ∀ X : Subgroup Y, IsPGroup 3 X → IsCyclic X := by
     intro X hX
     obtain ⟨W, hW3, hWX⟩ :=
-      CFSG.AGLEmbeddingD2.exists_isPGroup_map_mk_eq_of_isPGroup (primeComplementCore (G := B) 3) hX
+      exists_isPGroup_map_mk_eq (primeComplementCore (G := B) 3) hX
     have := hcyc W hW3
     rw [← hWX]
     exact isCyclic_of_surjective ((QuotientGroup.mk' _).subgroupMap W)
@@ -96,7 +97,7 @@ theorem exists_simple_socle {B : Type} [Group B] [Finite B]
   have hnsK : ¬ CFSG.HallHigman.IsPSolvable 3 K := GNQuotient.not_isPSolvable_of_isComponent hO hK
   have h3K : 3 ∣ Nat.card K := by
     by_contra h
-    exact hnsK (isPSolvable_three_of_coprime
+    exact hnsK (LocalAnalysis.RankThreeTheoremC.GL83P3A6Layer.isPSolvable_of_coprime_three
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h))
   have : Group.IsPerfect ↥K := hK.1.1
   have hZ : Subgroup.center ↥K = ⊥ := by

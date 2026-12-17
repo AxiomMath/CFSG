@@ -36,12 +36,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -51,6 +48,9 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -64,26 +64,17 @@ open CFSG.HardMathSupport.Lang.Coordinator CFSG.StandardType.NoOffTwE6Three
 
 section Arith
 
-theorem odd_two_pow_pow_sub_one {d k : ℕ} (hd : 1 ≤ d) (hk : 1 ≤ k) : Odd ((2 ^ d) ^ k - 1) := by
-  obtain ⟨m, hm⟩ : 2 ∣ (2 ^ d) ^ k := dvd_pow (dvd_pow_self 2 (by omega)) (by omega)
-  have h1 : 1 ≤ (2 ^ d) ^ k := Nat.one_le_pow _ _ (by positivity)
-  exact ⟨m - 1, by omega⟩
-
-theorem odd_two_pow_pow_add_one {d k : ℕ} (hd : 1 ≤ d) (hk : 1 ≤ k) : Odd ((2 ^ d) ^ k + 1) := by
-  obtain ⟨m, hm⟩ : 2 ∣ (2 ^ d) ^ k := dvd_pow (dvd_pow_self 2 (by omega)) (by omega)
-  exact ⟨m, by omega⟩
-
 theorem not_two_pow_dvd_lieOrderNumerator {d : ℕ} (hd : 1 ≤ d) :
     ¬ 2 ^ (36 * d + 1) ∣ lieOrderNumerator .twistedE6 0 (2 ^ d) := by
   have hodd : Odd (((2 ^ d) ^ 12 - 1) * ((2 ^ d) ^ 9 + 1) * ((2 ^ d) ^ 8 - 1) *
       ((2 ^ d) ^ 6 - 1) * ((2 ^ d) ^ 5 + 1) * ((2 ^ d) ^ 2 - 1)) := by
     refine Odd.mul (Odd.mul (Odd.mul (Odd.mul (Odd.mul ?_ ?_) ?_) ?_) ?_) ?_
-    · exact odd_two_pow_pow_sub_one hd (by norm_num)
-    · exact odd_two_pow_pow_add_one hd (by norm_num)
-    · exact odd_two_pow_pow_sub_one hd (by norm_num)
-    · exact odd_two_pow_pow_sub_one hd (by norm_num)
-    · exact odd_two_pow_pow_add_one hd (by norm_num)
-    · exact odd_two_pow_pow_sub_one hd (by norm_num)
+    · exact odd_pow_sub_one_two_pow hd (by norm_num)
+    · exact LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hd (by norm_num)
+    · exact odd_pow_sub_one_two_pow hd (by norm_num)
+    · exact odd_pow_sub_one_two_pow hd (by norm_num)
+    · exact LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hd (by norm_num)
+    · exact odd_pow_sub_one_two_pow hd (by norm_num)
   have hN : lieOrderNumerator .twistedE6 0 (2 ^ d) = 2 ^ (36 * d) *
       (((2 ^ d) ^ 12 - 1) * ((2 ^ d) ^ 9 + 1) * ((2 ^ d) ^ 8 - 1) *
         ((2 ^ d) ^ 6 - 1) * ((2 ^ d) ^ 5 + 1) * ((2 ^ d) ^ 2 - 1)) := by

@@ -25,15 +25,16 @@ theorem hfm_adjL (τ : L ≃+* L) (T : (Fin n → L) →ₗ[L] (Fin n → L)) (x
     hfm τ (T x) y = hfm τ x (adjL τ T y) := by
   have h := hfm_mulVec τ (LinearMap.toMatrix' T) x y
   rw [LinearMap.toMatrix'_mulVec] at h
-  rw [adjL, Matrix.toLin'_apply]
+  rw [adjL, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact h
 
 theorem adjL_comp (τ : L ≃+* L) (S T : (Fin n → L) →ₗ[L] (Fin n → L)) :
     adjL τ (S ∘ₗ T) = adjL τ T ∘ₗ adjL τ S := by
-  rw [adjL, adjL, adjL, LinearMap.toMatrix'_comp, adjM_mul, Matrix.toLin'_mul]
+  rw [adjL, adjL, adjL, LinearMap.toMatrix'_comp, adjM_mul]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_mul]
 
 theorem adjL_id (τ : L ≃+* L) : adjL τ (LinearMap.id : (Fin n → L) →ₗ[L] (Fin n → L)) = LinearMap.id := by
-  rw [adjL, LinearMap.toMatrix'_id, adjM_one, Matrix.toLin'_one]
+  rw [adjL, LinearMap.toMatrix'_id, adjM_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
 
 section Ext
 
@@ -65,7 +66,7 @@ theorem Eext_apply (hP : ∀ x : Fin n → L, Pmat s b F f *ᵥ (Pmat s b F f *�
     (a : Vf s b F f →ₗ[L] Vf s b F f) (x : Fin n → L) :
     Eext s b F f hP a x = (a (prjV s b F f hP x) : Fin n → L) + (x - Pmat s b F f *ᵥ x) := by
   simp only [Eext, LinearMap.add_apply, LinearMap.comp_apply, Submodule.subtype_apply,
-    LinearMap.sub_apply, LinearMap.id_apply, Matrix.toLin'_apply]
+    LinearMap.sub_apply, LinearMap.id_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 theorem Eext_mem (hP : ∀ x : Fin n → L, Pmat s b F f *ᵥ (Pmat s b F f *ᵥ x) = Pmat s b F f *ᵥ x)
     (a : Vf s b F f →ₗ[L] Vf s b F f) (y : Vf s b F f) :
@@ -178,11 +179,11 @@ theorem hfm_sub_right' (x y y' : Fin n → L) :
 theorem toMatrix'_mulVec_eq_of_commute {E : (Fin n → L) →ₗ[L] (Fin n → L)}
     {M : Matrix (Fin n) (Fin n) L} (h : ∀ x, E (M *ᵥ x) = M *ᵥ E x) :
     LinearMap.toMatrix' E * M = M * LinearMap.toMatrix' E := by
-  apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_mul, Matrix.toLin'_mul, Matrix.toLin'_toMatrix']
+  apply Matrix.mulVecLin_injective
+  rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix']
   apply LinearMap.ext
   intro x
-  simp only [LinearMap.comp_apply, Matrix.toLin'_apply]
+  simp only [LinearMap.comp_apply, Matrix.mulVecLin_apply]
   exact h x
 
 theorem adjL_comm_of (hfg : adjM τ (Pmat s b F f) = Pmat s b F g) {E : (Fin n → L) →ₗ[L] (Fin n → L)}
@@ -190,7 +191,7 @@ theorem adjL_comm_of (hfg : adjM τ (Pmat s b F f) = Pmat s b F g) {E : (Fin n �
     adjL τ E (Pmat s b F g *ᵥ z) = Pmat s b F g *ᵥ adjL τ E z := by
   have hc := congrArg (adjM τ) hE
   rw [adjM_mul, adjM_mul, hfg] at hc
-  rw [adjL, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, ← hc,
+  rw [adjL, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← hc,
     Matrix.mulVec_mulVec]
 
 theorem natL_comp (hfg : adjM τ (Pmat s b F f) = Pmat s b F g)

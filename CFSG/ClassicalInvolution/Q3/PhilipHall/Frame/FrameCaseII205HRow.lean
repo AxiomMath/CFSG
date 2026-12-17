@@ -17,19 +17,6 @@ open CFSG.ClassicalInvolution.Q3 CFSG.ClassicalInvolution.Q3.TL4 CFSG.Open
 
 section Generic
 
-theorem exists_noncomm_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∃ a b : Y, a * b ≠ b * a) : ∃ a b : X, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  refine ⟨e.symm a, e.symm b, fun heq => hab ?_⟩
-  have := congrArg e heq
-  simpa using this
-
-theorem isSolvable_of_card_two_pow {X : Type} [Group X] [Finite X] {n : ℕ}
-    (h : Nat.card X = 2 ^ n) : Group.IsSolvable X := by
-  have : IsPGroup 2 X := IsPGroup.of_card h
-  have : Group.IsNilpotent X := IsPGroup.isNilpotent this
-  infer_instance
-
 theorem mem_of_q8_hom {Sg : Type} [Group Sg] [Finite Sg] (Φ : QuaternionGroup 2 →* Sg)
     {E : Subgroup Sg} [E.Normal] (e : (Sg ⧸ E) ≃* L3Two) :
     Φ (QuaternionGroup.a 2) ∈ E := by
@@ -64,20 +51,6 @@ theorem mem_of_q8_hom {Sg : Type} [Group Sg] [Finite Sg] (Φ : QuaternionGroup 2
     rwa [hmul, hmul, hinv, hinv] at this
   exact l3Two_no_q8 (ex x) (ex y) (hi2.trans hj2.symm) hne hconj
 
-theorem m12_nonabelian :
-    ∃ a b : CFSG.Blueprint.NativeSporadic.M12, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have hsimp : IsSimpleGroup CFSG.Blueprint.NativeSporadic.M12 :=
-    (CFSG.Sporadic.Mathieu.fam_m12_simplicity).2.2
-  have : Finite CFSG.Blueprint.NativeSporadic.M12 := (CFSG.Sporadic.Mathieu.fam_m12_simplicity).1
-  let : CommGroup CFSG.Blueprint.NativeSporadic.M12 :=
-    { (inferInstance : Group CFSG.Blueprint.NativeSporadic.M12) with
-      mul_comm := fun a b => hcon a b }
-  have hp := IsSimpleGroup.prime_card (α := CFSG.Blueprint.NativeSporadic.M12)
-  rw [CFSG.Sporadic.Mathieu.card_M12] at hp
-  norm_num at hp
-
 end Generic
 
 section Transfer
@@ -102,17 +75,6 @@ theorem transfer_uniq_odd {X : Type} [Group X] [Finite X] {T : Subgroup X}
 end Transfer
 
 section Section
-
-theorem isPGroup_of_mem_WSet {Q : Type} [Group Q] [Finite Q] {Ω : Set (Subgroup Q)}
-    {W : Subgroup Q} (hW : W ∈ CFSG.ClassicalInvolution.Asc77.WSet Ω) : IsPGroup 2 W := by
-  obtain ⟨η, hη, rfl⟩ := hW
-  obtain ⟨S', hηS, -⟩ := hη
-  have hle : (⨆ U ∈ η, U) ≤ (S' : Subgroup Q) := iSup₂_le fun U hU => (hηS.1 hU).2
-  have hcard : Nat.card ↥(⨆ U ∈ η, U) ∣ Nat.card ↥(S' : Subgroup Q) :=
-    Subgroup.card_dvd_of_le hle
-  rw [Sylow.card_eq_multiplicity] at hcard
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hcard
-  exact IsPGroup.of_card hj
 
 end Section
 

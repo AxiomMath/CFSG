@@ -46,7 +46,7 @@ theorem card_fixField [CharP F p] (hF : Nat.card F = p ^ f) {k : ℕ} (hk : k �
   let : Fintype F := Fintype.ofFinite F
   apply le_antisymm
   ·
-    have hpk : 1 < p ^ k := one_lt_pow' hp.out.one_lt hk0
+    have hpk : 1 < p ^ k := one_lt_pow hp.out.one_lt hk0
     have hne : (X ^ p ^ k - X : F[X]) ≠ 0 := Polynomial.X_pow_sub_X_ne_zero hpk
     have hdeg : (X ^ p ^ k - X : F[X]).natDegree = p ^ k :=
       Polynomial.natDegree_X_pow_sub_X hpk

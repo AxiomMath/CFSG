@@ -38,17 +38,6 @@ private theorem perm_commutator {e f g h : α} (hef : e ≠ f) (heg : e ≠ g) (
   simp only [commutatorElement_def, mul_inv_rev, swap_inv, Perm.mul_apply, swap_apply_def]
   grind
 
-private theorem swap_swap_sq {a b c d : α} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) : (swap a b * swap c d) * (swap a b * swap c d) = 1 := by
-  ext i
-  simp only [Perm.mul_apply, swap_apply_def, Perm.one_apply]
-  grind
-
-private theorem sign_swap_mul_swap [Fintype α] {a b c d : α} (hab : a ≠ b) (hcd : c ≠ d) :
-    sign (swap a b * swap c d) = 1 := by
-  rw [map_mul, sign_swap hab, sign_swap hcd]
-  decide
-
 end PermLemmas
 
 section Peel
@@ -151,7 +140,7 @@ private theorem peel {τ : Perm α} (hτ : τ * τ = 1) (hs : sign τ = 1) (h1 :
       _ = ((swap a b * swap c d) * (swap a b * swap c d)) * (τ * τ) := by simp only [mul_assoc]
       _ = 1 := by rw [hDD, hτ, one_mul]
   have hsign : sign (swap a b * swap c d * τ) = 1 := by
-    rw [map_mul, sign_swap_mul_swap hab hcd, hs, one_mul]
+    rw [map_mul, LinearGroups.sign_swap_mul_swap hab hcd, hs, one_mul]
   have hfixset : Finset.univ.filter (fun i => (swap a b * swap c d * τ) i = i) =
       (Finset.univ.filter fun i => τ i = i) ∪ {a, b, c, d} := by
     ext i
@@ -265,23 +254,6 @@ section CentralLemmas
 
 variable {G : Type} [Group G]
 
-private theorem conj_central {a g : G} (ha : a ∈ center G) : a * g * a⁻¹ = g := by
-  rw [← Subgroup.mem_center_iff.mp ha g]; group
-
-private theorem commutator_mul_central_left {a u w : G} (ha : a ∈ center G) :
-    ⁅a * u, w⁆ = ⁅u, w⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * u * w * (a * u)⁻¹ * w⁻¹ = (a * (u * w * u⁻¹) * a⁻¹) * w⁻¹ := by group
-    _ = u * w * u⁻¹ * w⁻¹ := by rw [conj_central ha]
-
-private theorem commutator_mul_central_right {b u v : G} (hb : b ∈ center G) :
-    ⁅u, b * v⁆ = ⁅u, v⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc u * (b * v) * u⁻¹ * (b * v)⁻¹ = (u * b) * v * u⁻¹ * v⁻¹ * b⁻¹ := by group
-    _ = (b * u) * v * u⁻¹ * v⁻¹ * b⁻¹ := by rw [Subgroup.mem_center_iff.mp hb u]
-    _ = b * (u * v * u⁻¹ * v⁻¹) * b⁻¹ := by group
-    _ = u * v * u⁻¹ * v⁻¹ := conj_central hb
-
 end CentralLemmas
 
 namespace AltDblCover
@@ -336,7 +308,7 @@ private theorem sq_conj {e e' : G} (he : C.φ e * C.φ e = 1) {c : Perm (Fin n)}
 private theorem sq_eq_z {p q s t : Fin n} (hpq : p ≠ q) (hps : p ≠ s) (hpt : p ≠ t)
     (hqs : q ≠ s) (hqt : q ≠ t) (hst : s ≠ t) {e : G} (he : C.φ e = swap p q * swap s t) :
     e * e = C.z := by
-  have hc : sign (swap q s * swap s t) = 1 := sign_swap_mul_swap hqs hst
+  have hc : sign (swap q s * swap s t) = 1 := LinearGroups.sign_swap_mul_swap hqs hst
   obtain ⟨g, hg⟩ := C.surj _ hc
   have hτ1 : (swap p q * swap s t) * (swap p q * swap s t) = 1 := swap_swap_sq hps hpt hqs hqt
   have hτ2 : (swap p s * swap q t) * (swap p s * swap q t) = 1 :=
@@ -399,7 +371,7 @@ private theorem commute_commutator {x u v : G} (hu : C.φ u * C.φ x = C.φ x * 
     calc x * ⁅u, v⁆ * x⁻¹ = ⁅x * u * x⁻¹, x * v * x⁻¹⁆ := by
           simp only [commutatorElement_def]; group
       _ = ⁅a * u, b * v⁆ := by rw [hxu, hxv]
-      _ = ⁅u, v⁆ := by rw [commutator_mul_central_left hac, commutator_mul_central_right hbc]
+      _ = ⁅u, v⁆ := by rw [commutatorElement_central_left hac, commutatorElement_central_right hbc]
   calc x * ⁅u, v⁆ = (x * ⁅u, v⁆ * x⁻¹) * x := by group
     _ = ⁅u, v⁆ * x := by rw [key]
 
@@ -407,8 +379,8 @@ private theorem comm_of_lift {x : G} {e f g h : Fin n} (hef : e ≠ f) (heg : e 
     (heh : e ≠ h) (hfg : f ≠ g) (hfh : f ≠ h) (hgh : g ≠ h) (hxe : C.φ x e = e)
     (hxf : C.φ x f = f) (hxg : C.φ x g = g) (hxh : C.φ x h = h) {s : G}
     (hs : C.φ s = swap e f * swap g h) : x * s = s * x := by
-  obtain ⟨u, hu⟩ := C.surj (swap e g * swap g f) (sign_swap_mul_swap heg hfg.symm)
-  obtain ⟨v, hv⟩ := C.surj (swap g h * swap h f) (sign_swap_mul_swap hgh hfh.symm)
+  obtain ⟨u, hu⟩ := C.surj (swap e g * swap g f) (LinearGroups.sign_swap_mul_swap heg hfg.symm)
+  obtain ⟨v, hv⟩ := C.surj (swap g h * swap h f) (LinearGroups.sign_swap_mul_swap hgh hfh.symm)
   have hcu : (swap e g * swap g f) * C.φ x = C.φ x * (swap e g * swap g f) := by
     have hdis : Disjoint (swap e g * swap g f) (C.φ x) := by
       intro i
@@ -453,7 +425,7 @@ private theorem exists_kleinFour_of_fixed {x : G} (hx : x * x = C.z) {e f g h : 
     (hef : e ≠ f) (heg : e ≠ g) (heh : e ≠ h) (hfg : f ≠ g) (hfh : f ≠ h) (hgh : g ≠ h)
     (hxe : C.φ x e = e) (hxf : C.φ x f = f) (hxg : C.φ x g = g) (hxh : C.φ x h = h) :
     ∃ A : Subgroup G, IsKleinFour A ∧ A ≤ centralizer ({x} : Set G) := by
-  obtain ⟨s, hs⟩ := C.surj (swap e f * swap g h) (sign_swap_mul_swap hef hgh)
+  obtain ⟨s, hs⟩ := C.surj (swap e f * swap g h) (LinearGroups.sign_swap_mul_swap hef hgh)
   have hsx : x * s = s * x := C.comm_of_lift hef heg heh hfg hfh hgh hxe hxf hxg hxh hs
   have hss : s * s = C.z := C.sq_eq_z hef heg heh hfg hfh hgh hs
   have hy2 : (x * s) * (x * s) = 1 := by
@@ -490,7 +462,7 @@ private theorem exists_kleinFour (hn8 : 8 ≤ n) : ∃ A : Subgroup G, IsKleinFo
     ⟨Fin.castLE hn8, Fin.castLE_injective hn8⟩
   have hne : ∀ a b : Fin 8, a ≠ b → i a ≠ i b := fun a b h => hi.ne h
   obtain ⟨x, hx⟩ := C.surj (swap (i 0) (i 1) * swap (i 2) (i 3))
-    (sign_swap_mul_swap (hne 0 1 (by decide)) (hne 2 3 (by decide)))
+    (LinearGroups.sign_swap_mul_swap (hne 0 1 (by decide)) (hne 2 3 (by decide)))
   have hxx : x * x = C.z := C.sq_eq_z (hne 0 1 (by decide)) (hne 0 2 (by decide))
     (hne 0 3 (by decide)) (hne 1 2 (by decide)) (hne 1 3 (by decide)) (hne 2 3 (by decide)) hx
   have hfix : ∀ j : Fin 8, j ≠ 0 → j ≠ 1 → j ≠ 2 → j ≠ 3 → C.φ x (i j) = i j := by
@@ -535,8 +507,8 @@ theorem centralSquareFour (hn8 : 8 ≤ n) (hn11 : n ≤ 11) : CentralSquareFour 
       obtain ⟨a, b, c, d, e, f, g, h, hab, hac, had, hbc, hbd, hcd, hef, heg, heh, hfg, hfh,
         hgh, hde, hdf, hdg, hdh, hφeq⟩ :=
         two_cases hn8 hn11 hφx2 (C.sign_eq_one x) hφx1 (by omega)
-      obtain ⟨u, hu⟩ := C.surj (swap a b * swap c d) (sign_swap_mul_swap hab hcd)
-      obtain ⟨v, hv⟩ := C.surj (swap e f * swap g h) (sign_swap_mul_swap hef hgh)
+      obtain ⟨u, hu⟩ := C.surj (swap a b * swap c d) (LinearGroups.sign_swap_mul_swap hab hcd)
+      obtain ⟨v, hv⟩ := C.surj (swap e f * swap g h) (LinearGroups.sign_swap_mul_swap hef hgh)
       have hu2 : u * u = C.z := C.sq_eq_z hab hac had hbc hbd hcd hu
       have hv2 : v * v = C.z := C.sq_eq_z hef heg heh hfg hfh hgh hv
       have huv : u * v = v * u :=
@@ -604,7 +576,7 @@ private theorem comm_E {m : ℕ} (hm : 6 ≤ m) {p q s t : Fin (m + 2)} (hpq : p
   have hd₂' : d₂ = k₂ * (e₂ : H (m + 2)) := by
     rw [← Subgroup.mem_center_iff.mp hc₂ (e₂ : H (m + 2)), hk₂def]; group
   have key : ⁅d₁, d₂⁆ = ⁅(e₁ : H (m + 2)), (e₂ : H (m + 2))⁆ := by
-    rw [hd₁', hd₂', commutator_mul_central_left hc₁, commutator_mul_central_right hc₂]
+    rw [hd₁', hd₂', commutatorElement_central_left hc₁, commutatorElement_central_right hc₂]
   have hval : ((⁅d₁, d₂⁆ : H (m + 2)) : monomial (m + 2)) = negOne := by
     have h := commutator_dd hpq hps hpt hqs hqt hst
     rw [← hd₁, ← hd₂] at h

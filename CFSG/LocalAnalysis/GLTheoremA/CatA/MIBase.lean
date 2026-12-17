@@ -49,21 +49,6 @@ theorem CAll.and {lab : LargeEvenLabel} {P P' : LargeEvenRawCont} (h : CAll lab 
     (h' : CAll lab P') : CAll lab fun R _ I F => P R I F ∧ P' R I F := fun Q hQ =>
   Canonical.largeEvenRawDatum_mono (fun _R _ _I _F ⟨⟨hq, hp⟩, hp'⟩ => ⟨hq, hp, hp'⟩) (h' _ (h Q hQ))
 
-theorem canonRawDatum_or {lab : LargeEvenLabel} {Q₁ Q₂ : LargeEvenRawCont}
-    (h : CFSG.Assembly.LargeEvenRawDatum lab fun R _ I F => Q₁ R I F ∨ Q₂ R I F) :
-    CFSG.Assembly.LargeEvenRawDatum lab Q₁ ∨ CFSG.Assembly.LargeEvenRawDatum lab Q₂ := by
-  obtain ⟨t, l, n⟩ := lab
-  cases t
-  all_goals dsimp only [CFSG.Assembly.LargeEvenRawDatum] at h ⊢
-  all_goals try split_ifs at h ⊢
-  all_goals first
-    | (obtain ⟨K, i1, i2, hK, b, c, hbc, hq⟩ := h
-       rcases hq with hq | hq
-       exacts [Or.inl ⟨K, i1, i2, hK, b, c, hbc, hq⟩, Or.inr ⟨K, i1, i2, hK, b, c, hbc, hq⟩])
-    | (obtain ⟨K, i1, i2, hK, hq⟩ := h
-       rcases hq with hq | hq
-       exacts [Or.inl ⟨K, i1, i2, hK, hq⟩, Or.inr ⟨K, i1, i2, hK, hq⟩])
-
 theorem canonAll_simple_of_markedModel
     {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab) {P : LargeEvenRawCont}
     (h : ∀ (R : Type) [Group R] (I F : Set (MulAut R)), IsSimpleGroup R →
@@ -97,3 +82,54 @@ theorem canon_marking_and_labelAll_simple {X : Type*} [Group X] {P : LargeEvenMa
 end MI
 
 end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.Y10GClsOrth.CLB
+open CFSG.Assembly
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.K155X.l154_marking_or {X : Type*} [Group X] {P Q : LargeEvenMarkProp X}
+    (h : CFSG.Assembly.LargeEvenMarking X fun lab R _ I F θ => P lab R I F θ ∨ Q lab R I F θ) :
+    CFSG.Assembly.LargeEvenMarking X P ∨ CFSG.Assembly.LargeEvenMarking X Q := by
+  obtain ⟨hX, lab, hlab, hraw⟩ := h
+  have hraw' : CFSG.Assembly.LargeEvenRawDatum lab fun R _ I F =>
+      (IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧
+        ∃ θ : X ⧸ Subgroup.center X ≃* R, P lab R I F θ) ∨
+      (IsSimpleGroup R ∧ (∃ a b : R, a * b ≠ b * a) ∧
+        ∃ θ : X ⧸ Subgroup.center X ≃* R, Q lab R I F θ) := by
+    refine CFSG.StandardType.Canonical.largeEvenRawDatum_mono ?_ hraw
+    rintro R _ I F ⟨hs, hna, θ, hθ | hθ⟩
+    exacts [Or.inl ⟨hs, hna, θ, hθ⟩, Or.inr ⟨hs, hna, θ, hθ⟩]
+  rcases CFSG.LocalAnalysis.GLTheoremA.MI.canonRawDatum_or hraw' with h' | h'
+  exacts [Or.inl ⟨hX, lab, hlab, h'⟩, Or.inr ⟨hX, lab, hlab, h'⟩]
+
+end CFSG.LocalAnalysis.GLTheoremA.Y10GClsOrth.CLB
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I2015
+open CFSG.Assembly
+open CFSG.StandardType
+open CFSG.LocalAnalysis.GLTheoremA.MI
+
+public theorem largeEvenMarking_and_all {X : Type*} [Group X] {P : LargeEvenMarkProp X}
+    {P' : LargeEvenLabel → LargeEvenRawCont}
+    (hall : ∀ lab, LargeEvenInLambda2 lab → CAll lab (LargeEvenSimpleGuard (P' lab)))
+    (h : CFSG.Assembly.LargeEvenMarking X P) :
+    CFSG.Assembly.LargeEvenMarking X fun lab R _ I F θ => P lab R I F θ ∧ P' lab R I F := by
+  obtain ⟨hX, lab, hlab, hraw⟩ := h
+  have hraw' := hall lab hlab _ hraw
+  refine ⟨hX, lab, hlab, Canonical.largeEvenRawDatum_mono ?_ hraw'⟩
+  rintro R _ I F ⟨⟨hs, hna, θ, hθ⟩, hP'⟩
+  exact ⟨hs, hna, θ, hθ, hP' hs hna⟩
+
+end CFSG.LocalAnalysis.GLTheoremA.I2015
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I2015
+open CFSG.Assembly
+open CFSG.StandardType
+open CFSG.LocalAnalysis.GLTheoremA.MI
+
+public theorem cAll_of_forall {lab : LargeEvenLabel} {P : LargeEvenRawCont}
+    (h : ∀ (R : Type) [Group R] (I F : Set (MulAut R)), P R I F) : CAll lab P := fun _ hQ =>
+  Canonical.largeEvenRawDatum_mono (fun R _ I F hq => ⟨hq, h R I F⟩) hQ
+
+end CFSG.LocalAnalysis.GLTheoremA.I2015

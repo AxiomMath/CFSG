@@ -10,6 +10,12 @@ import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThreeComplement
 import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 import CFSG.RankThree.PartTwo.Sec21.Hering233iQuasi
 import CFSG.RankThree.PartTwo.Sec4.Item413Setup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.GroupTheory.PCore.Defs
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -43,14 +49,14 @@ theorem isQuasisimple_of_items (h44 : Sec4.Item4_4)
     obtain ⟨-, -, a, b, hab⟩ := hq
     refine ⟨(centerPreEquiv T).symm a, (centerPreEquiv T).symm b, fun h => hab ?_⟩
     simpa using congrArg (centerPreEquiv T) h
-  have hZK : Subgroup.center (X ⧸ K₀) = ⊥ := center_eq_bot_of_isSimpleGroup hnc
+  have hZK : Subgroup.center (X ⧸ K₀) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   have hbig : 5616 < Nat.card (X ⧸ K₀) := by
     rw [Nat.card_congr (centerPreEquiv T).toEquiv]
     exact hOrd _ hB
   have hcardA : ∀ n : ℕ, 5 ≤ n → n ≤ 6 →
       1 < Nat.card (alternatingGroup (Fin n)) ∧ Nat.card (alternatingGroup (Fin n)) < 5616 := by
     intro n hn5 hn6
-    rw [KFacts.KS14.card_alternatingGroup_fin (by omega)]
+    rw [card_altGroup (by omega)]
     interval_cases n <;> decide
   rcases h44 X hX4 hXp K₀ hK₀s inferInstance with
     h1 | he2 | ⟨p, hp, hp3, he3⟩ | (he4 | h4b) | ⟨-, h5⟩
@@ -75,7 +81,7 @@ theorem isQuasisimple_of_items (h44 : Sec4.Item4_4)
     exfalso
     obtain ⟨e4⟩ := he4
     have hc : Nat.card (projSL 3 (GaloisField 3 1)) = 5616 := by
-      rw [← Nat.card_congr Sec4.Census.sl3EquivProjSL.toEquiv, Sec4.Census.card_SL3_three]
+      rw [← Nat.card_congr Sec4.Census.sl3EquivProjSL.toEquiv, card_specialLinearGroup_fin_three_zmod_three]
     exact Sec13.false_of_surjective_of_card_lt hK₀s (e4.toMonoidHom.comp (QuotientGroup.mk' _))
       (e4.surjective.comp (QuotientGroup.mk'_surjective _)) (by omega) (by omega)
   ·
@@ -92,13 +98,13 @@ theorem isQuasisimple_of_items (h44 : Sec4.Item4_4)
         (QuotientGroup.quotientMulEquivOfEq hZ).trans
           (QuotientGroup.quotientQuotientEquivQuotient _ _ hOK)
       have hZ2 : IsPGroup 2 (Subgroup.center (X ⧸ CFSG.oddCore X)) :=
-        Sec4.Census.isPGroup_two_center_of_oddCore_eq_bot
-          (CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot X)
+        QuasithinUnique.isPGroup_two_center_of_oddCore_eq_bot
+          (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot X)
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have hrank : CFSG.Open.pRank 2 (⊤ : Subgroup (X ⧸ CFSG.oddCore X)) =
           CFSG.Open.pRank 2 (⊤ : Subgroup X) :=
         CFSG.SectionRank.pRank_quotient_eq (CFSG.oddCore X) (fun h2 =>
-          (Nat.not_even_iff_odd.mpr (CFSG.ABGDGroups.odd_card_oddCore X))
+          (Nat.not_even_iff_odd.mpr (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X))
             (even_iff_two_dvd.mpr h2))
       have := hTwo (X ⧸ aschbacherSolvableCore 3 X) hB (X ⧸ CFSG.oddCore X) hO hZ2
         ⟨e.trans (centerPreEquiv T)⟩
@@ -176,7 +182,7 @@ theorem theta_central_of_items (h44 : Sec4.Item4_4)
     Sec6.le_centralizer_of_mem_thetaComponentsAt hY
   have hY4 : SectionFourHyp Y := by
     have hne : Y ≠ ⊤ := fun h =>
-      Sec6.centralizer_ne_top_of_ne_one hG he1 (top_le_iff.mp (h ▸ hYC))
+      Sec17.Proof1711.centralizer_ne_top hG he1 (top_le_iff.mp (h ▸ hYC))
     exact hG.sectionFourHyp hne
   have hO2c := Hering233i.pCore_two_le_center_of_act hAS he he1 hY hAY hact
   have h3Z : ¬ 3 ∣ Nat.card (Subgroup.center (Y ⧸ aschbacherSolvableCore 3 Y)) := by
@@ -185,7 +191,7 @@ theorem theta_central_of_items (h44 : Sec4.Item4_4)
   have hquasi : IsQuasisimple Y := isQuasisimple_of_items h44 hOrd hNine hTwo hY4 hq hB hO2c h3Z
   intro t ht y hy
   obtain ⟨t₀, ht₀, rfl⟩ := ht
-  have hz := Subgroup.mem_center_iff.mp (Sec4.aschbacherSolvableCore_le_center hquasi ht₀) ⟨y, hy⟩
+  have hz := Subgroup.mem_center_iff.mp (Item224Res5Proof.aschbacherSolvableCore_le_center hquasi ht₀) ⟨y, hy⟩
   exact congrArg Subtype.val hz.symm
 
 end Hering2125

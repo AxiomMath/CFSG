@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.StandardBasics
 public import CFSG.CharacterTheory.Semidihedral.Local.QuaternionNormalForm
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -60,56 +62,17 @@ section SLTwo
 
 variable {k : Type*} [Field k]
 
-theorem fin_two_eq_one_or_neg_one_of_mul_self {M : Matrix (Fin 2) (Fin 2) k} (h2 : (2 : k) ≠ 0)
-    (hM : M * M = 1) (hdet : M.det = 1) : M = 1 ∨ M = -1 := by
-  obtain ⟨a, b, c, d, rfl⟩ : ∃ a b c d, M = !![a, b; c, d] :=
-    ⟨M 0 0, M 0 1, M 1 0, M 1 1, Matrix.eta_fin_two M⟩
-  rw [Matrix.det_fin_two_of] at hdet
-  rw [Matrix.mul_fin_two, Matrix.one_fin_two] at hM
-  have e00 := congrFun (congrFun hM 0) 0
-  have e01 := congrFun (congrFun hM 0) 1
-  have e10 := congrFun (congrFun hM 1) 0
-  have e11 := congrFun (congrFun hM 1) 1
-  simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.empty_val', Matrix.cons_val_fin_one] at e00 e01 e10 e11
-  have hs : a + d ≠ 0 := fun hs => h2 (by linear_combination -e00 - hdet + a * hs)
-  have hb : b = 0 :=
-    (mul_eq_zero.1 (show b * (a + d) = 0 by linear_combination e01)).resolve_right hs
-  have hc : c = 0 :=
-    (mul_eq_zero.1 (show c * (a + d) = 0 by linear_combination e10)).resolve_right hs
-  subst hb hc
-  have ha0 : a ≠ 0 := fun ha => by rw [ha] at e00; simp at e00
-  have hd : d = a := sub_eq_zero.1 ((mul_eq_zero.1 (show a * (d - a) = 0 by
-    linear_combination hdet - e00)).resolve_left ha0)
-  subst hd
-  rcases mul_eq_zero.1 (show (d - 1) * (d + 1) = 0 by linear_combination e00) with ha | ha
-  · left
-    rw [sub_eq_zero.1 ha, Matrix.one_fin_two]
-  · right
-    rw [eq_neg_of_add_eq_zero_left ha, Matrix.one_fin_two]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-
 theorem sl2_sq_eq_one_iff (hk : ringChar k ≠ 2) (A : Matrix.SpecialLinearGroup (Fin 2) k) :
     A ^ 2 = 1 ↔ A = 1 ∨ A = -1 := by
   refine ⟨fun h => ?_, ?_⟩
   · have hM : (A : Matrix (Fin 2) (Fin 2) k) * A = 1 := by
       rw [← Matrix.SpecialLinearGroup.coe_mul, ← sq, h, Matrix.SpecialLinearGroup.coe_one]
-    rcases fin_two_eq_one_or_neg_one_of_mul_self (Ring.two_ne_zero hk) hM A.prop with h1 | h1
+    rcases fin_two_sq_eq_one_of_det (Ring.two_ne_zero hk) hM A.prop with h1 | h1
     · exact Or.inl (Subtype.ext h1)
     · exact Or.inr (Subtype.ext h1)
   · rintro (rfl | rfl)
     · simp
     · rw [sq, neg_mul_neg, mul_one]
-
-theorem sl2_neg_one_ne_one (hk : ringChar k ≠ 2) :
-    (-1 : Matrix.SpecialLinearGroup (Fin 2) k) ≠ 1 := by
-  intro h
-  have := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) k =>
-    (A : Matrix (Fin 2) (Fin 2) k) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
-    Matrix.neg_apply, Matrix.one_apply_eq] at this
-  exact hk (neg_one_eq_one_iff.1 this)
 
 theorem sl2_orderOf_eq_two_iff (hk : ringChar k ≠ 2) (A : Matrix.SpecialLinearGroup (Fin 2) k) :
     orderOf A = 2 ↔ A = -1 := by
@@ -121,7 +84,7 @@ theorem sl2_orderOf_eq_two_iff (hk : ringChar k ≠ 2) (A : Matrix.SpecialLinear
     · simp at h
     · rfl
   · rintro rfl
-    exact orderOf_eq_prime ((sl2_sq_eq_one_iff hk _).2 (Or.inr rfl)) (sl2_neg_one_ne_one hk)
+    exact orderOf_eq_prime ((sl2_sq_eq_one_iff hk _).2 (Or.inr rfl)) (Quasithin.H13.KGInspOdd.neg_one_ne_one hk)
 
 theorem sl2_exists_anticommuting_pair {a b : k} (hab : a ^ 2 + b ^ 2 = -1) :
     ∃ x y : Matrix.SpecialLinearGroup (Fin 2) k,
@@ -155,7 +118,7 @@ theorem sl2_exists_quaternion_subgroup [Finite k] (hk : ringChar k ≠ 2) :
         Nonempty (QuaternionGroup 2 ≃* H) := by
   obtain ⟨a, b, hab⟩ := finite_odd_field_two_squares hk (-1)
   obtain ⟨x, y, -, -, hx, hy, hxy⟩ := sl2_exists_anticommuting_pair hab
-  have hz := sl2_neg_one_ne_one hk (k := k)
+  have hz := Quasithin.H13.KGInspOdd.neg_one_ne_one hk (F := k)
   refine ⟨x, y, fun h => hz ?_,
     exists_quaternion_subgroup_of_anticommuting hz ((sl2_sq_eq_one_iff hk _).2 (Or.inr rfl))
       hx hy hxy⟩
@@ -191,3 +154,39 @@ theorem sl2_zmod_three_involution_structure :
 end SLTwo
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven
+open Matrix
+open scoped MatrixGroups commutatorElement
+
+public theorem exists_neg_one_eq_commutator_sl2 {F : Type} [Field F] [Finite F]
+    (hF : Odd (Nat.card F)) :
+    ∃ I Jm : SL(2, F), ⁅I, Jm⁆ = (-1 : SL(2, F)) := by
+  have h2 : (2 : F) ≠ 0 := CFSG.ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hF
+  have hK : ringChar F ≠ 2 := by
+    intro h
+    have : CharP F 2 := ringChar.eq_iff.mp h
+    exact h2 (CharP.cast_eq_zero F 2)
+  obtain ⟨a, b, hab⟩ := finite_odd_field_two_squares hK (-1)
+  obtain ⟨I, hI⟩ : ∃ I : SL(2, F), (I : Matrix (Fin 2) (Fin 2) F) = !![0, -1; 1, 0] :=
+    ⟨⟨_, by simp [Matrix.det_fin_two]⟩, rfl⟩
+  obtain ⟨Jm, hJm⟩ : ∃ Jm : SL(2, F), (Jm : Matrix (Fin 2) (Fin 2) F) = !![a, b; b, -a] :=
+    ⟨⟨_, by rw [Matrix.det_fin_two]; simp; linear_combination -hab⟩, rfl⟩
+  have hIi : ((I⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = !![0, 1; -1, 0] := by
+    rw [Matrix.SpecialLinearGroup.coe_inv, hI, Matrix.adjugate_fin_two]
+    simp
+  have hJi : ((Jm⁻¹ : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) = !![-a, -b; -b, a] := by
+    rw [Matrix.SpecialLinearGroup.coe_inv, hJm, Matrix.adjugate_fin_two]
+    simp
+  refine ⟨I, Jm, ?_⟩
+  apply Subtype.ext
+  rw [commutatorElement_def]
+  simp only [Matrix.SpecialLinearGroup.coe_mul, hI, hJm, hIi, hJi,
+    Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one, Matrix.mul_fin_two]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+  all_goals first | linear_combination hab | ring
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven

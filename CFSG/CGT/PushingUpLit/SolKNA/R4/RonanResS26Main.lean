@@ -44,7 +44,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmE189b
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEApply
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf182
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf2Base
-public import CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge
 public import CFSG.ClassicalInvolution.Q3.Q3MTShapeA
 public import CFSG.ClassicalInvolution.Q3.Q3T6DH51Twin
 public import CFSG.ClassicalInvolution.Q3.Q3T6FusL3Sq
@@ -100,7 +99,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixStructure
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModels
@@ -113,7 +111,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSUFiel
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExclusion
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveEigenspaceComponent
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAllInvolutionFourGroup
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporSimpleTop
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeListed
@@ -129,7 +126,6 @@ public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -142,7 +138,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -151,7 +146,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -165,24 +159,12 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate10025
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate3006
 public import Certificates.Certificate3008
 public import Certificates.Certificate3063
@@ -192,8 +174,12 @@ public import Certificates.Certificate3083
 public import Certificates.Certificate5007
 public import Certificates.Certificate9130
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
 
 public section
 
@@ -273,7 +259,7 @@ theorem tightS26DichR_of_four_le {r n : ℕ} (hr : 4 ≤ r) (_hNo : NoQ16E4)
     obtain ⟨g₀, rfl⟩ := QuotientGroup.mk_surjective g
     obtain ⟨hy, hcomm⟩ := lift_comm_conj hnt hgz hgc
     obtain ⟨M, hM, hne⟩ := dstar_edge_of_comm hr hΦ hAΦ hz S huS hou hy hcomm
-    exact (Set.nonempty_iff_ne_empty.mp hne) (hstar M hM)
+    exact (Set.ne_empty_iff_nonempty.mpr hne) (hstar M hM)
   ·
     exfalso
     obtain ⟨hxo, hbx, hbb', hxz⟩ := quatPair_mk hr hzn hou hbu hbb hzu
@@ -292,7 +278,7 @@ theorem tightS26DichR_of_four_le {r n : ℕ} (hr : 4 ≤ r) (_hNo : NoQ16E4)
     obtain ⟨g₀, rfl⟩ := QuotientGroup.mk_surjective g
     obtain ⟨hy, hcomm⟩ := lift_comm_conj hnt hgz hgc
     obtain ⟨M, hM, hne⟩ := dstar_edge_of_comm hr hΦ hAΦ hz S huS hou hy hcomm
-    exact (Set.nonempty_iff_ne_empty.mp hne) (hstar M hM)
+    exact (Set.ne_empty_iff_nonempty.mpr hne) (hstar M hM)
 
 end Cit3
 

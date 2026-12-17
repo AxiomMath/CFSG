@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecG31B
 public import CFSG.Quasithin.Background.G10FourGL
+import CFSG.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 
 public section
 
@@ -13,26 +17,6 @@ namespace CFSG.Quasithin.G31
 open Module CFSG.GroupTheory.GLnTwoSplitting
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
-
-theorem mem_span_pair_two {x y w : W} :
-    w ∈ Submodule.span (ZMod 2) {x, y} ↔ w = 0 ∨ w = x ∨ w = y ∨ w = x + y := by
-  rw [Submodule.mem_span_pair]
-  constructor
-  · rintro ⟨a, b, rfl⟩
-    rcases zmod_two_eq_zero_or_one a with rfl | rfl <;>
-      rcases zmod_two_eq_zero_or_one b with rfl | rfl <;> simp
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact ⟨0, 0, by simp⟩
-    · exact ⟨1, 0, by simp⟩
-    · exact ⟨0, 1, by simp⟩
-    · exact ⟨1, 1, by simp⟩
-
-theorem transvection_congr {f f' : Dual (ZMod 2) W} {d d' : W} (hf : f = f') (hd : d = d')
-    (h : f d = 0) (h' : f' d' = 0) :
-    LinearEquiv.transvection h = LinearEquiv.transvection h' := by
-  subst hf
-  subst hd
-  rfl
 
 @[expose] def IsFull (Δ : Set W) (F : W → Submodule (ZMod 2) (Dual (ZMod 2) W))
     (P : Submodule (ZMod 2) W) : Prop :=
@@ -117,7 +101,7 @@ theorem isFull_span_pair (hH : Hyp G Δ F) {x y : W} (hx : x ∈ Δ) (hy : y ∈
     intro v hv hvP hoth
     refine le_antisymm ?_ ?_
     · rintro w ⟨hwC, hwP⟩
-      rcases mem_span_pair_two.1 hwP with h0 | hw
+      rcases G11.SzG11S.B49Aux.span_pair_eq.1 hwP with h0 | hw
       · rw [h0]
         exact Submodule.zero_mem _
       · by_cases hwv : w = v
@@ -127,7 +111,7 @@ theorem isFull_span_pair (hH : Hyp G Δ F) {x y : W} (hx : x ∈ Δ) (hy : y ∈
     · rw [Submodule.span_le, Set.singleton_subset_iff]
       exact ⟨hH.self_mem_C hv, hvP⟩
   intro v hvP hv0
-  rcases mem_span_pair_two.1 hvP with h0 | h | h | h
+  rcases G11.SzG11S.B49Aux.span_pair_eq.1 hvP with h0 | h | h | h
   · exact absurd h0 hv0
   all_goals rw [h] at hvP ⊢
   · refine ⟨hx, key _ hx hvP fun w hw hne => ?_⟩
@@ -157,7 +141,7 @@ theorem exists_apply_eq_of_isFull (hH : Hyp G Δ F) {P : Submodule (ZMod 2) W}
   have hun : u ∉ C F (u + q) := by
     intro h
     have hmem : u ∈ Submodule.span (ZMod 2) {u + q} := hvC ▸ ⟨h, hu⟩
-    rcases mem_span_singleton_iff_two.1 hmem with h1 | h1
+    rcases mem_span_singleton_iff.1 hmem with h1 | h1
     · exact hu0 h1
     · exact hq0 (by simpa using h1.symm)
   obtain ⟨ψ, hψ, hψu⟩ := exists_eq_one_of_not_mem_C hun
@@ -188,7 +172,7 @@ theorem transvection_mem_grpPY_of_mem (hH : Hyp G Δ F) {P : Submodule (ZMod 2) 
     ext w
     show φ ((LinearEquiv.transvection h).symm w) = φ w
     rw [show (LinearEquiv.transvection h).symm = LinearEquiv.transvection h from
-      transvection_inv h, transvection_apply, map_add, map_smul, hφP _ hvP, smul_zero, add_zero]
+      GF2Type.Smith1979.Case2.Sp.transvection_inv h, transvection_apply, map_add, map_smul, hφP _ hvP, smul_zero, add_zero]
   rwa [transvection_congr hf hk _ (hφP q hq)] at hmem
 
 theorem isFull_sup (hH : Hyp G Δ F) {P : Submodule (ZMod 2) W} (hP : IsFull Δ F P)
@@ -247,7 +231,7 @@ theorem isFull_sup (hH : Hyp G Δ F) {P : Submodule (ZMod 2) W} (hP : IsFull Δ 
       by_contra hj0
       obtain ⟨p, hp, c, rfl⟩ := hdec j (hJI hj)
       have hc : c = 1 := by
-        rcases zmod_two_eq_zero_or_one c with h0 | h1
+        rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with h0 | h1
         · exfalso
           rw [h0, zero_smul, add_zero] at hj hj0
           exact hJP ⟨p, hj, hp, hj0⟩
@@ -295,9 +279,9 @@ theorem isFull_sup (hH : Hyp G Δ F) {P : Submodule (ZMod 2) W} (hP : IsFull Δ 
       have hφk := (hH.mem_F_map k (hHG hk) x hx φ).1 (by rw [hkx]; exact hφ)
       have h1 := mem_C.1 huC _ hφk
       have h2 := LinearMap.congr_fun hg ⟨u, huI⟩
-      rw [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.domRestrict_apply,
+      rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.domRestrict_apply,
         ← hkg ⟨u, huI⟩, hψ'u] at h2
-      rw [LinearMap.comp_apply, LinearEquiv.coe_coe, h2] at h1
+      rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h2] at h1
       exact one_ne_zero h1
     · rw [Submodule.span_le, Set.singleton_subset_iff]
       exact ⟨hH.self_mem_C hx, hxI⟩

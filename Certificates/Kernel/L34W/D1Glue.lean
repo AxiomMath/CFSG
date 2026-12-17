@@ -56,8 +56,8 @@ theorem d1_spec : ∀ kb ∈ kbList, kbFull kb = false →
   have h := d1One_all q hq14
   unfold d1One at h
   have h1 := allN_spec h j hj
-  simp only [strictB_eq] at h1
-  rcases bIf_iff.1 (allN_spec h1 j' hj') with ⟨-, h3⟩ | ⟨h3, -⟩
+  simp only [CFSG.KS.PF.strictB_eqP] at h1
+  rcases MonsterExist.ShortKey.bRec_true.1 (allN_spec h1 j' hj') with ⟨-, h3⟩ | ⟨h3, -⟩
   · have r := d1W_spec t1Of alOf (brow hj) (brow hj') (by omega) (by omega) h3
     rw [et, ei, et', ei'] at r
     exact r

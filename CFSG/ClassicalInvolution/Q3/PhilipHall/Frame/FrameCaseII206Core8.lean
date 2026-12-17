@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII206Dec
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -219,7 +220,7 @@ theorem Std20Frame.inZ_of_mem_sup_of_conj (c3 : Concl20_3 K K' V z) {b g : G} (h
     exact hbz ((hBb.eq hw2).trans (hzK.eq hw1).symm)
   have hbC : a * a' ∈ Subgroup.centralizer ({z} : Set G) :=
     d.hSz ((S : Subgroup G).mul_mem (d.hRS ha) (d.hR'S ha'))
-  obtain ⟨V₀, hV₀, hbV₀⟩ := IsSylow2In.exists_ge (isPGroup_zpowers_of_mul_self hb2)
+  obtain ⟨V₀, hV₀, hbV₀⟩ := IsSylow2In.exists_ge (isPGroup_two_zpowers_of_sq hb2)
     (Subgroup.zpowers_le.mpr ⟨hBb.mem, hbC⟩ :
       Subgroup.zpowers (a * a') ≤ conjSub g K ⊓ Subgroup.centralizer ({z} : Set G))
   have hbV₀' : a * a' ∈ V₀ := hbV₀ (Subgroup.mem_zpowers _)
@@ -233,7 +234,7 @@ theorem Std20Frame.inZ_of_mem_sup_of_conj (c3 : Concl20_3 K K' V z) {b g : G} (h
     ⟨-, hne⟩ | ⟨hV₀e, -, R₀, hR₀, hR₀K, hV₀R₀, hsd⟩ | ⟨hV₀U, -, -⟩ | ⟨-, hcm⟩
   · exact absurd (mem_normalizer_iff_conjSub_eq.mp hbN) hne
   · exfalso
-    obtain ⟨eR₀⟩ := nonempty_equiv_q8' (Sec6Gen.isQuatSub_of_mem_RSet d.late_hΩ hR₀)
+    obtain ⟨eR₀⟩ := Sec13.perpB_q8_iso (Sec6Gen.isQuatSub_of_mem_RSet d.late_hΩ hR₀)
       (d.card_RSet _ hR₀)
     have hR₀s : IsSylow2In R₀ K :=
       Sec6Gen.isSylow2In_of_mem_RSet_of_le d.late_hΩ d.late_mem_K hR₀ hR₀K

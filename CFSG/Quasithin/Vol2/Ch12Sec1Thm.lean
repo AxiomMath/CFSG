@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Action
 public import CFSG.Quasithin.Vol2.Ch11SecA02Simple
 public import CFSG.Quasithin.Background.E3Nlow
 public import CFSG.Quasithin.Vol2.Ch12Sec2Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -16,17 +18,6 @@ open scoped IsMulCommutative commutatorElement
 namespace Sec121Thm
 
 variable {G : Type} [Group G]
-
-theorem isElemAbelian_of_isPrimeReduced {V M : Subgroup G} (hVM : V ≤ M)
-    (hred : IsPrimeReduced 2 (V.subgroupOf M)) : IsElemAbelian 2 V := by
-  have := hred.isElementaryAbelian
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have h := mul_comm (⟨⟨a, hVM a.2⟩, Subgroup.mem_subgroupOf.mpr a.2⟩ : ↥(V.subgroupOf M))
-      ⟨⟨b, hVM b.2⟩, Subgroup.mem_subgroupOf.mpr b.2⟩
-    exact congrArg (fun z : ↥(V.subgroupOf M) => ((z : ↥M) : G)) h
-  · have h2 := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := V.subgroupOf M)
-      (⟨x, hVM hx⟩ : ↥M) (Subgroup.mem_subgroupOf.mpr hx)
-    simpa using congrArg Subtype.val h2
 
 theorem isQuasisimple_of_mulEquiv {E S : Type*} [Group E] [Group S] [IsSimpleGroup S]
     (hS : ∃ a b : S, a * b ≠ b * a) (e : E ≃* S) : CFSG.IsQuasisimple E := by
@@ -55,26 +46,6 @@ theorem isQuasisimple_of_mulEquiv {E S : Type*} [Group E] [Group S] [IsSimpleGro
   · obtain ⟨a, b, hab⟩ := hE
     refine ⟨eZ.symm a, eZ.symm b, fun h => hab ?_⟩
     simpa using congrArg eZ h
-
-theorem exists_mul_of_mem_sup {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {c : G} (hc : c ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = c := by
-  rw [Subgroup.sup_eq_closure] at hc
-  induction hc using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, B.one_mem, mul_one x⟩
-    · exact ⟨1, A.one_mem, x, hx, one_mul x⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, mul_one 1⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := ihx
-    obtain ⟨a', ha', b', hb', rfl⟩ := ihy
-    refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-    rw [show a * b * (a' * b') = a * (b * a') * b' by group, ← hAB a' ha' b hb]
-    group
-  | inv x _ ih =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := ih
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    rw [mul_inv_rev, hAB a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)]
 
 theorem exists_not_commute_SL {n : ℕ} (hn : 3 ≤ n) :
     ∃ a b : Matrix.SpecialLinearGroup (Fin n) (ZMod 2), a * b ≠ b * a := by
@@ -138,7 +109,7 @@ theorem normalizer_eq_of_hyp121 (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1)
   obtain ⟨hnorm, -, -⟩ := hyp.reduced
   have hMV : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (V : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hyp.le).mp hnorm
-  have hVe := isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have hV2 : IsPGroup 2 ↥V := fun x => ⟨1, Subtype.ext (by simpa using hVe.2 x x.2)⟩
   exact hMmax.2 _ ⟨V, ne_bot_of_hyp121 hyp, hV2, rfl⟩ hMV
 
@@ -153,13 +124,13 @@ theorem lem1212_one_of (h1211 : Lem1211) {G : Type} [Group G] [Finite G]
     (hu : u ∈ U) : IsSingular121 V₁ V₂ β u := by
   have hmem : u ∈ V₁ ⊔ V₂ := hyp.sup ▸ hUV hu
   have hcomm : ∀ a ∈ V₁, ∀ c ∈ V₂, a * c = c * a := by
-    have hV := isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+    have hV := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
     intro a ha c hc
     have h1 : a ∈ V := hyp.sup ▸ Subgroup.mem_sup_left ha
     have h2 : c ∈ V := hyp.sup ▸ Subgroup.mem_sup_right hc
     have := hV.1
     exact congrArg Subtype.val (mul_comm (⟨a, h1⟩ : ↥V) ⟨c, h2⟩)
-  obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup hcomm hmem
+  obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup' hcomm hmem
   have h01 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
   rcases h01 (β a c) with h0 | h1
   · exact ⟨a, ha, c, hc, rfl, h0⟩
@@ -184,14 +155,14 @@ theorem stmt12_1_11_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (hQ : Setup121Q)
       (le_conjClosure L T)
   obtain ⟨⟨hMmax, hLTM, huniqLT⟩, -, ⟨H, hH⟩, -, -⟩ := (h331 G T hs hna hq hT).2 L hmax hqs
   rw [hLT] at hMmax hLTM huniqLT hH
-  have hVe := isElemAbelian_of_isPrimeReduced hVL hred
+  have hVe := S126L1b.isElemAbelian_of_reduced hVL hred
   have hV2 : IsPGroup 2 ↥V := fun x => ⟨1, Subtype.ext (by simpa using hVe.2 x x.2)⟩
   have hV1 : V ≠ ⊥ := ne_bot_of_hyp121 hyp
   have hMV : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (V : Set G) := hNV.ge
   have hTV : T ≤ Subgroup.normalizer (V : Set G) := hTL.trans hMV
   have hVT : V ≤ T :=
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVL hMV hV2).trans
-      (B6.pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hT hTL))
+      (pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hT hTL))
   have h322 : HypE322 T V :=
     ⟨⟨le_top, hT.1, by rw [Subgroup.relIndex_top_right]; exact hT.2⟩, hVT, hTV⟩
   have hQne : T ⊓ Subgroup.centralizer (V : Set G) ≠ ⊥ := by
@@ -211,7 +182,7 @@ theorem stmt12_1_11_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (hQ : Setup121Q)
     have hloc : IsTwoLocal (Subgroup.normalizer
         ((T ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G)) :=
       ⟨_, hQne, hT.1.to_le inf_le_left, rfl⟩
-    obtain ⟨M'', hM'', hle⟩ := exists_maxTwoLocal_ge hloc
+    obtain ⟨M'', hM'', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
     have hM''eq : M'' = Subgroup.normalizer (L : Set G) := huniqLT M'' hM'' (hNQ.trans hle)
     exact ⟨⟨hMmax, hM''eq ▸ hle⟩, fun M' hM' => huniqLT M' hM'.1 (hNQ.trans hM'.2)⟩
   have hS : IsSylowIn 2 T H :=

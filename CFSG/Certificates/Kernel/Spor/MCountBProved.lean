@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.Spor.MCountProved
 public import CFSG.Certificates.Kernel.Spor.PK.MCntB
 import CFSG.Sporadic.Schreier.PairChain
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -11,22 +13,6 @@ namespace CFSG.KS.MEnum
 open CFSG.Sporadic.Schreier CFSG.Certificates CFSG.Monster.B.Mathieu CFSG.Sporadic.Schreier.Native
 open CFSG.KC.Enum CFSG.KS.M11 CFSG.KS.PK CFSG.KS.SporSch.MOC CFSG.Sporadic.Th CFSG.KS
 open CFSG.KS.Raw CFSG.KS.Raw.Orb CFSG.KS.SporSch.ClsSpec
-
-private theorem sum_ite_eq_countPB {α : Type*} (L : List α) (p : α → Prop) [DecidablePred p] :
-    (L.map fun x => if p x then 1 else 0).sum = L.countP fun x => decide (p x) := by
-  induction L with
-  | nil => rfl
-  | cons a L ih =>
-    rw [List.map_cons, List.sum_cons, ih, List.countP_cons]
-    by_cases h : p a <;> simp [h, Nat.add_comm]
-
-private theorem szOK_ofB {n w : Nat} (h1 : n < 2 ^ 24) (h2 : n + 1 < 2 ^ w) : szOK n w = true := by
-  unfold szOK
-  simp only [CFSG.KS.PK.bAnd_eq, Bool.and_eq_true, Nat.blt_eq]
-  refine ⟨by simpa using h1, ?_⟩
-  change n + 1 < 1 <<< w
-  rw [Nat.one_shiftLeft]
-  exact h2
 
 theorem mCntZB_sound_proved {n w k nb : ℕ} {gA gB : Equiv.Perm (Fin n)} {words : List (List Int)}
     {hn : 1 ≤ n} {bv : Vector (Fin n) k} {hbs : bv.toList.Nodup}
@@ -163,7 +149,7 @@ theorem mCntZB_sound_proved {n w k nb : ℕ} {gA gB : Equiv.Perm (Fin n)} {words
     intro j
     by_cases hj : j < CL.length
     · have h1 := hfmem j hj
-      rw [sum_ite_eq_countPB] at h1
+      rw [sum_ite_eq_countP] at h1
       obtain ⟨ρ, hρ, hp⟩ := List.countP_pos_iff.1 (lt_of_lt_of_eq Nat.one_pos h1.symm)
       rw [decide_eq_true_eq] at hp
       refine ⟨ρ, fun _ => ⟨hρ, hp.1, fun x => ?_⟩⟩
@@ -202,10 +188,10 @@ theorem mCntZB_sound_proved {n w k nb : ℕ} {gA gB : Equiv.Perm (Fin n)} {words
         List.countP_eq_length_filter]
   have hky0 : 0 < ky := by omega
   have hX : (orderTables Q 2).length = cntSum CS 0 := by
-    rw [hfld 0 (by omega), hord 2 (by decide), ← sum_ite_eq_countPB]
+    rw [hfld 0 (by omega), hord 2 (by decide), ← sum_ite_eq_countP]
     exact congrArg List.sum (List.map_congr_left fun σ _ => (cfld_zero_cfn σ).symm)
   have hY : (orderTables Q ky).length = cntSum CS 1 := by
-    rw [hfld 1 (by omega), hord ky hky0, ← sum_ite_eq_countPB]
+    rw [hfld 1 (by omega), hord ky hky0, ← sum_ite_eq_countP]
     exact congrArg List.sum (List.map_congr_left fun σ _ => (cfld_one_cfn hky σ).symm)
   have hpart : ∀ j < CL.length, cntSum CS (2 + 2 * j) = partners E ky r 6 (ρ j) := by
     intro j hj
@@ -215,7 +201,7 @@ theorem mCntZB_sound_proved {n w k nb : ℕ} {gA gB : Equiv.Perm (Fin n)} {words
           orderOf (ρ j * σ * (ρ j)⁻¹ * σ⁻¹) = 6 then 1 else 0 from
       List.map_congr_left fun σ _ => cfld_part_cfn hky hr σ (ρ j) j (hrAt j hj) (hρ j hj).2.2
         (pRi j hj)]
-    rw [sum_ite_eq_countPB, partners, List.countP_filter]
+    rw [sum_ite_eq_countP, partners, List.countP_filter]
     congr 1
     funext y
     refine Bool.eq_iff_iff.2 ?_
@@ -241,7 +227,7 @@ theorem mCntZB_sound_proved {n w k nb : ℕ} {gA gB : Equiv.Perm (Fin n)} {words
     rw [hGK]
     exact ⟨Subgroup.subset_closure (by simp), Subgroup.subset_closure (by simp)⟩
   have hndE : E.Nodup := enumeration_nodup Q hV
-  have hszOK := szOK_ofB (by simpa using hn24) hw
+  have hszOK := szOK_of (by simpa using hn24) hw
   have hCLmem : ∀ j < CL.length, CL.getD j d0 ∈ CL := fun j hj => by
     rw [List.getD_eq_getElem _ _ hj]
     exact List.getElem_mem _
@@ -309,7 +295,7 @@ theorem mCntZB_sound_proved {n w k nb : ℕ} {gA gB : Equiv.Perm (Fin n)} {words
   have hsumC : ((CL.map fun d => d.2.2.2.2.2.2.length).sum) =
       ∑ j ∈ Finset.range CL.length, (C j).card := by
     rw [← range_map_getD (d0 := d0) (fun d : ClassDatum => d.2.2.2.2.2.2.length) rfl,
-      sum_range_list]
+      list_sum_range]
     exact Finset.sum_congr rfl fun j hj => (hCcard j (Finset.mem_range.1 hj)).symm
   have hU : (Finset.range CL.length).biUnion C = XF := by
     apply Finset.eq_of_subset_of_card_le
@@ -370,7 +356,7 @@ theorem mCntZB_sound_proved {n w k nb : ℕ} {gA gB : Equiv.Perm (Fin n)} {words
     change (XG.map fun x => partners E ky r 6 x).sum = _
     rw [hXG, ← hU, Finset.sum_biUnion hpd]
     unfold clsTotR
-    rw [sum_range_list]
+    rw [list_sum_range]
     refine Finset.sum_congr rfl fun j hj => ?_
     have hj' := Finset.mem_range.1 hj
     by_cases hpos : 0 < (S j).length

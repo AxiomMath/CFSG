@@ -66,7 +66,6 @@ public import CFSG.CGT.T75P.A8ExclUT
 public import CFSG.ClassicalInvolution.AschTight.S19FChartD4
 public import CFSG.ClassicalInvolution.AschTight.S19GD4Inv
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Edge
-public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCert
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.SetOrbitTools
 public import CFSG.GF2Type.Smith1979.W4AsE11Layer
 public import CFSG.GF2Type.Smith1980Orth.S3GoodLin
@@ -135,6 +134,8 @@ public import CFSG.Sporadic.Bridge.Catalogue
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import Certificates.Certificate9124
+public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
 
 public section
 

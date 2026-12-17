@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1SD
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl1521MemSp
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

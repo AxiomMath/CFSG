@@ -151,12 +151,6 @@ private theorem qtg_pow_val_neg {M : Type*} [Group M] {ζ : M} (hζ : ζ ^ p = 1
       rw [← pow_add, hsum, hζ]
     exact eq_inv_of_mul_eq_one_left h1
 
-private theorem qtg_sigma_eq_inv {K : Type*} [Field K] {σ : K ≃+* K} (u : normOne σ) :
-    σ (((u : Kˣ) : K)) = (((u⁻¹ : normOne σ) : Kˣ) : K) := by
-  have hu : σ (((u : Kˣ) : K)) * (((u : Kˣ) : K)) = 1 := (mem_normOne σ).1 u.2
-  rw [Subgroup.coe_inv, Units.val_inv_eq_inv_val]
-  exact eq_inv_of_mul_eq_one_left hu
-
 @[expose] noncomputable def OrthNormData.tauV (i : Fin Φ.r) : Φ.V ≃ₗ[Φ.F] Φ.V :=
   N.cχ.symm (tauAt N.E i)
 

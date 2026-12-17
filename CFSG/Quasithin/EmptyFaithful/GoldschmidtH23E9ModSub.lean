@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9ModDefs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9ModRefl
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9ModEps
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9ModFree
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -47,7 +48,7 @@ theorem part₂_mem {ε : MulAut W} (hW : ∀ w : W, w ^ 2 = 1) (hε3 : orderOf 
       _ = ε u₂ * ε (ε u₂) := by rw [hu₁sq, one_mul]
       _ = u₂ := by
         have h5 : u₂ * (ε u₂ * ε (ε u₂)) = 1 := by rw [← mul_assoc]; exact h3
-        rw [eq_inv_of_mul_eq_one_right h5, inv_eq_self_of_sq151b hW]
+        rw [eq_inv_of_mul_eq_one_right h5, inv_eq_self_of hW]
   rw [h4] at hmem
   exact hmem
 
@@ -95,7 +96,7 @@ theorem eq_vE_or_top (hW : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W = 256)
     rw [eq_bot_iff]
     rintro w ⟨hwU, hwf⟩
     by_contra hw1
-    exact hεf w hwU.2 hw1 (mem_fixV_zpowers_iff.mp hwf)
+    exact hεf w hwU.2 hw1 (mem_fixV_zpowers_iff_apply.mp hwf)
   rw [hfix] at hmod
   have h4or16 : Nat.card U₂ = 4 ∨ Nat.card U₂ = 16 := by
     rw [hpow] at hc4 hc16 hmod ⊢

@@ -9,6 +9,12 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpCoreA
 import CFSG.CGT.PushingUp.TwoLocals
 import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.RankThree.PartTwo.Sec17.Item1712StepsProofSeven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -21,14 +27,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec13
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem not_three_dvd_card_of_isPGroup_two {W : Subgroup G} (hW : IsPGroup 2 W) :
-    ¬ 3 ∣ Nat.card W := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := hW.exists_card_eq
-  rw [hk]
-  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp
-    (Nat.Coprime.pow_right k (by norm_num))
 
 theorem le_pCoreOf_two_of_mem_scriptQ {A : Subgroup G} {LB : Subgroup G → Subgroup G}
     {Ŷ W R : Subgroup G} (hŶ : Ŷ ∈ scriptY1Star A LB) (hW2 : IsPGroup 2 W)
@@ -46,17 +44,17 @@ theorem le_pCoreOf_two_of_mem_scriptQ {A : Subgroup G} {LB : Subgroup G → Subg
   have hYnW : Y ≤ Subgroup.normalizer (W : Set G) :=
     sup_le hŶW (hRW.trans Subgroup.le_normalizer)
   have hYnWY : Y ≤ Subgroup.normalizer ((W ⊓ Y : Subgroup G) : Set G) :=
-    le_normalizer_inf hYnW Subgroup.le_normalizer
+    le_normalizer_inf' hYnW Subgroup.le_normalizer
   have hRle : R ≤ CFSG.Open.pCoreOf 2 Y :=
     (le_inf hRW le_sup_right).trans
       (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right hYnWY
         (hW2.to_le inf_le_left))
   have hY3 : ¬ 3 ∣ Nat.card Y := fun h3 =>
-    Sec6.not_dvd_card_sup Nat.prime_three hŶW hŶ3 (not_three_dvd_card_of_isPGroup_two hW2)
+    Sec6.not_dvd_card_sup Nat.prime_three hŶW hŶ3 (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hW2)
       (h3.trans (Subgroup.card_dvd_of_le hYW))
   have hmem : Y ∈ scriptY1 A LB := by
-    refine ⟨⟨⟨⟨fun h => htop (top_le_iff.mp (h ▸ hYW)), le_normalizer_sup hAŶ hAR⟩, ?_⟩, ?_⟩,
-      oPrimeResidualOf_three_eq_bot_of_not_dvd hY3⟩
+    refine ⟨⟨⟨⟨fun h => htop (top_le_iff.mp (h ▸ hYW)), Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAŶ hAR⟩, ?_⟩, ?_⟩,
+      Proof176Steps.oPrimeResidualOf_eq_bot hY3⟩
     · intro h0
       exact hR1 (le_bot_iff.mp (h0 ▸ hRle))
     · exact le_antisymm (sup_le (hŶΔ.le.trans (delta_mono le_sup_left)) (le_delta hR le_sup_right))
@@ -64,20 +62,7 @@ theorem le_pCoreOf_two_of_mem_scriptQ {A : Subgroup G} {LB : Subgroup G → Subg
   have hYŶ : Y ≤ Ŷ := hŶ.2 hmem le_sup_left
   exact (le_inf hRW (le_sup_right.trans hYŶ)).trans
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-      (le_normalizer_inf hŶW Subgroup.le_normalizer) (hW2.to_le inf_le_left))
-
-theorem normalizer_y0_ne_top {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
-    (h : Sec17Std G A c L Y₀) : Subgroup.normalizer (Y₀ : Set G) ≠ ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨⟨hY₀Y, -, -, -⟩, hY₀2⟩ := h.mem_y0Star.prop
-  have hY₀1 : Y₀ ≠ ⊥ := fun h0 => hY₀2.2 (by
-    rw [eq_bot_iff, ← h0]
-    exact CFSG.LieType.BorelTits.pCoreOf_le 2 Y₀)
-  have : IsSimpleGroup G := h.isSimpleGroup
-  intro htop
-  rcases (Subgroup.normalizer_eq_top_iff.mp htop).eq_bot_or_eq_top with h0 | h1
-  · exact hY₀1 h0
-  · exact hY₀Y.1 h1
+      (le_normalizer_inf' hŶW Subgroup.le_normalizer) (hW2.to_le inf_le_left))
 
 theorem commute_y0_of_odd {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (h : Sec17Std G A c L Y₀)
     (hQ : CFSG.Open.pCoreOf 2 Y₀ ∈ scriptQ A (lB A))
@@ -101,10 +86,10 @@ theorem commute_y0_of_odd {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (h : Se
   set V := Q ⊓ Subgroup.centralizer (B : Set G) with hVdef
   have hVQ : V ∈ scriptQ A (lB A) :=
     mem_scriptQ_of_le hQ inf_le_left
-      (le_normalizer_inf hAQ (Sec16.le_normalizer_centralizer_of_le_normalizer hAB))
+      (le_normalizer_inf' hAQ (le_normalizer_centralizer_of_le_normalizer hAB))
   have hVB : V ≤ B :=
     le_pCoreOf_two_of_mem_scriptQ hŶ hQ2 (hŶM.trans hMQ)
-      (fun htop => normalizer_y0_ne_top h (top_le_iff.mp
+      (fun htop => HeadProof.M_ne_top h (top_le_iff.mp
         (htop ▸ sup_le hŶM ((CFSG.LieType.BorelTits.pCoreOf_le 2 Y₀).trans
           Subgroup.le_normalizer))))
       hVQ inf_le_left
@@ -113,35 +98,6 @@ theorem commute_y0_of_odd {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (h : Se
   have hyQc := CFSG.RankThree.GF2n.Tim78.commute_of_thompson_A_times_B hQ2 hB2 (hMQ hyM)
     (hBM.trans hMQ) hodd hyB hfix
   exact commute_of_odd_of_commute_pCoreOf hF hyM hodd hyQc
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {g : G} (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ Subgroup.normalizer (H : Set G) :=
-  Subgroup.mem_normalizer_iff.mpr fun x =>
-    ⟨h1 x, fun hx => by simpa [mul_assoc] using h2 _ hx⟩
-
-omit [Finite G] in
-theorem le_normalizer_commutator {X H K : Subgroup G} (hH : X ≤ Subgroup.normalizer (H : Set G))
-    (hK : X ≤ Subgroup.normalizer (K : Set G)) :
-    X ≤ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  have key : ∀ g : G, g ∈ Subgroup.normalizer (H : Set G) → g ∈ Subgroup.normalizer (K : Set G) →
-      ∀ x ∈ ⁅H, K⁆, g * x * g⁻¹ ∈ ⁅H, K⁆ := by
-    intro g hgH hgK
-    have hle : ⁅H, K⁆ ≤ ⁅H, K⁆.comap (MulAut.conj g).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro a ha b hb
-      rw [Subgroup.mem_comap]
-      have e : (MulAut.conj g).toMonoidHom ⁅a, b⁆ = ⁅g * a * g⁻¹, g * b * g⁻¹⁆ := by
-        simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, commutatorElement_def]
-        group
-      rw [e]
-      exact Subgroup.commutator_mem_commutator ((Subgroup.mem_normalizer_iff.mp hgH a).mp ha)
-        ((Subgroup.mem_normalizer_iff.mp hgK b).mp hb)
-    intro x hx
-    simpa using hle hx
-  intro g hg
-  refine mem_normalizer_of_conj_mem (key g (hH hg) (hK hg)) fun x hx => ?_
-  simpa using key g⁻¹ (inv_mem (hH hg)) (inv_mem (hK hg)) x hx
 
 omit [Finite G] in
 theorem le_normalizer_normalClosureIn (M : Subgroup G) (c : G) :
@@ -163,26 +119,8 @@ theorem le_normalizer_normalClosureIn (M : Subgroup G) (c : G) :
       rw [e]
       exact inv_mem iha
   intro m hm
-  refine mem_normalizer_of_conj_mem (key m hm) fun x hx => ?_
+  refine mem_normalizer_of_conj' (key m hm) fun x hx => ?_
   simpa using key m⁻¹ (inv_mem hm) x hx
-
-theorem sup_zpowers_eq_of_isHyperplane' {A B : Subgroup G} (hB : IsHyperplane A B) {u : G}
-    (huA : u ∈ A) (huB : u ∉ B) : B ⊔ Subgroup.zpowers u = A := by
-  have hle : B ⊔ Subgroup.zpowers u ≤ A := sup_le hB.1 (Subgroup.zpowers_le.mpr huA)
-  obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le (le_sup_left : B ≤ B ⊔ Subgroup.zpowers u)
-  have h2 := Subgroup.card_dvd_of_le hle
-  rw [hk, hB.2, mul_comm 3] at h2
-  have hpos : 0 < Nat.card B := Nat.card_pos
-  have hk3 : k ∣ 3 := Nat.dvd_of_mul_dvd_mul_left hpos h2
-  rcases (Nat.dvd_prime Nat.prime_three).mp hk3 with rfl | rfl
-  · exfalso
-    rw [mul_one] at hk
-    have heq := Subgroup.eq_of_le_of_card_ge (le_sup_left : B ≤ B ⊔ Subgroup.zpowers u) hk.le
-    have hu : u ∈ B ⊔ Subgroup.zpowers u := Subgroup.mem_sup_right (Subgroup.mem_zpowers u)
-    rw [← heq] at hu
-    exact huB hu
-  · refine Subgroup.eq_of_le_of_card_ge hle ?_
-    rw [hk, hB.2, mul_comm]
 
 theorem centralizer_inf_le_of_isHyperplane {A B B' : Subgroup G} (hB : IsHyperplane A B)
     (hB' : IsHyperplane A B') (hne : B' ≠ B) :
@@ -197,7 +135,7 @@ theorem centralizer_inf_le_of_isHyperplane {A B B' : Subgroup G} (hB : IsHyperpl
     have h2 := hB'.2
     omega
   have hA : B ⊔ B' = A :=
-    le_antisymm (sup_le hB.1 hB'.1) ((sup_zpowers_eq_of_isHyperplane' hB (hB'.1 hgB') hgB).symm.le.trans
+    le_antisymm (sup_le hB.1 hB'.1) ((Item148HJ.sup_zpowers_eq_of_isHyperplane hB (hB'.1 hgB') hgB).symm.le.trans
       (sup_le_sup_left (Subgroup.zpowers_le.mpr hgB') B))
   intro x hx
   have : B ⊔ B' ≤ Subgroup.centralizer ({x} : Set G) := by
@@ -215,14 +153,6 @@ theorem centralizer_inf_le_of_isHyperplane {A B B' : Subgroup G} (hB : IsHyperpl
   intro a ha
   have := Subgroup.mem_centralizer_iff.mp (this ha) x rfl
   exact this.symm
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_w (Y₀ : Subgroup G) :
-    Subgroup.normalizer (Y₀ : Set G) ≤
-      Subgroup.normalizer
-        (CFSG.Open.pCoreOf 2 (Subgroup.centralizer (Y₀ : Set G)) : Set G) :=
-  (Sec16.le_normalizer_centralizer_of_le_normalizer le_rfl).trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
 
 omit [Finite G] in
 theorem le_centralizer_normalClosureIn {E : Subgroup G} {c : G}
@@ -247,22 +177,22 @@ theorem mem_scriptQ_of_commutator_le {A : Subgroup G} {c : G} {L Y₀ : Subgroup
   have hA : IsE27 A := h.toSec14Std.isE27
   have hcA : c ∈ A := h.mem_A
   have hcE : c ∉ E := fun hc => hcL hc.2
-  have hAE : E ⊔ Subgroup.zpowers c = A := sup_zpowers_eq_of_isHyperplane' hE hcA hcE
+  have hAE : E ⊔ Subgroup.zpowers c = A := Item148HJ.sup_zpowers_eq_of_isHyperplane hE hcA hcE
   have hW2 : IsPGroup 2 W := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hWC : W ≤ Subgroup.centralizer (E : Set G) :=
     (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans
       (Subgroup.centralizer_le (inf_le_right.trans h.le_y0))
   have hRE : R ≤ Subgroup.centralizer (E : Set G) := hRW.trans hWC
   have hR2 : IsPGroup 2 R := hW2.to_le hRW
-  have hR3 : ¬ 3 ∣ Nat.card R := not_three_dvd_card_of_isPGroup_two hR2
+  have hR3 : ¬ 3 ∣ Nat.card R := Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hR2
   have hCAW : Subgroup.centralizer (A : Set G) ≤ Subgroup.normalizer (W : Set G) :=
     ((Subgroup.centralizer_le_normalizer (A : Set G)).trans h.normalizer_le).trans
       (normalizer_le_normalizer_w Y₀)
   have hWA : W ⊓ Subgroup.centralizer (A : Set G) ≤
       pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) :=
-    le_pPrimeCoreOf inf_le_right (le_normalizer_inf hCAW Subgroup.le_normalizer)
+    le_pPrimeCoreOf inf_le_right (le_normalizer_inf' hCAW Subgroup.le_normalizer)
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
-        (not_three_dvd_card_of_isPGroup_two (hW2.to_le inf_le_left)))
+        (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two (hW2.to_le inf_le_left)))
   have hcCE : c ∈ Subgroup.centralizer (E : Set G) :=
     Subgroup.mem_centralizer_iff.mpr fun e he => h.commute he.1 hcA
   have hXCE : X ≤ Subgroup.centralizer (E : Set G) := le_centralizer_normalClosureIn hcCE
@@ -281,7 +211,7 @@ theorem mem_scriptQ_of_commutator_le {A : Subgroup G} {c : G} {L Y₀ : Subgroup
     obtain ⟨l, hl⟩ := (hA.isPGroup.to_le (Subgroup.zpowers_le.mpr hcA)).exists_card_eq
     rw [hk, hl]
     exact Nat.Coprime.pow l k (by norm_num)
-  have hdec := CFSG.GH74.GLS.Stage2.Signalizer.Odd87.CoreA.le_commutator_sup_inf_centralizer
+  have hdec := Quasithin.H13.S126Cop.le_comm_sup_inf
     hcR hRsol hcop
   have hRcA : R ⊓ Subgroup.centralizer (Subgroup.zpowers c : Set G) ≤
       W ⊓ Subgroup.centralizer (A : Set G) := by
@@ -335,9 +265,9 @@ theorem commutator_mem_scriptQ {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
   have hcK : Subgroup.zpowers c ≤ Subgroup.normalizer (K : Set G) :=
     (Subgroup.zpowers_le.mpr hcCE).trans hCEK
   have h3 : ⁅⁅W, Y⁆, Subgroup.zpowers c⁆ ≤ W ⊓ K := by
-    refine Sec6.three_subgroups_mod (le_normalizer_inf hYW (hYA.trans (hCAE.trans hCEK)))
-      (le_normalizer_inf hcW hcK)
-      (le_normalizer_inf Subgroup.le_normalizer (hWC.trans hCEK)) ?_ ?_
+    refine Sec6.three_subgroups_mod (le_normalizer_inf' hYW (hYA.trans (hCAE.trans hCEK)))
+      (le_normalizer_inf' hcW hcK)
+      (le_normalizer_inf' Subgroup.le_normalizer (hWC.trans hCEK)) ?_ ?_
     · have hYc : ⁅Y, Subgroup.zpowers c⁆ = ⊥ :=
         (Subgroup.commutator_eq_bot_iff_le_centralizer).mpr
           (hYA.trans (Subgroup.centralizer_le (Subgroup.zpowers_le.mpr hcA)))
@@ -364,7 +294,7 @@ theorem commutator_mem_scriptQ {A : Subgroup G} {c : G} {L Y₀ : Subgroup G}
         exact (Subgroup.commutator_mono le_rfl inf_le_right).trans hYX
   exact mem_scriptQ_of_commutator_le h hE hcL
     (Subgroup.le_normalizer_iff_commutator_le_left.mp hYW)
-    (le_normalizer_commutator (Subgroup.le_normalizer.trans hM) hAY) (h3.trans inf_le_right)
+    (le_normalizer_commutator_of (Subgroup.le_normalizer.trans hM) hAY) (h3.trans inf_le_right)
 
 theorem commute_of_mem_pCoreOf_of_ne {p q : ℕ} [Fact p.Prime] [Fact q.Prime] (hpq : p ≠ q)
     (Y : Subgroup G) {x y : G} (hx : x ∈ CFSG.Open.pCoreOf p Y)
@@ -412,7 +342,7 @@ theorem isCharacteristicP_centralizer_y0 {A : Subgroup G} {c : G} {L Y₀ : Subg
     (h : Sec17Std G A c L Y₀) : IsCharacteristicP 2 ↥(Subgroup.centralizer (Y₀ : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact Sec15.isCharacteristicP_of_le_normalizer (Subgroup.centralizer_le_normalizer _)
-    (Sec16.le_normalizer_centralizer_of_le_normalizer le_rfl) (isCharacteristicP_normalizer_y0 h)
+    (le_normalizer_centralizer_of_le_normalizer le_rfl) (isCharacteristicP_normalizer_y0 h)
 
 @[expose] def trivialOn (X K : Subgroup G) : Subgroup G where
   carrier := {g | g ∈ Subgroup.normalizer (X : Set G) ∧ g ∈ Subgroup.normalizer (K : Set G) ∧
@@ -484,7 +414,7 @@ theorem eq_bot_of_le_pCoreOf_of_trivial {A : Subgroup G} {c : G} {L Y₀ : Subgr
   have hWM : W ≤ Subgroup.normalizer (Y₀ : Set G) :=
     (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans (Subgroup.centralizer_le_normalizer _)
   have htop : Ŷ ⊔ W ≠ ⊤ := fun ht =>
-    normalizer_y0_ne_top h (top_le_iff.mp (ht ▸ sup_le hŶM hWM))
+    HeadProof.M_ne_top h (top_le_iff.mp (ht ▸ sup_le hŶM hWM))
   have hAZ : A ≤ Subgroup.normalizer (Z : Set G) :=
     (Subgroup.le_centralizer_iff.mp hZA).trans (Subgroup.centralizer_le_normalizer _)
   have hWZB : ⁅W, Z⁆ ≤ B :=
@@ -527,7 +457,7 @@ theorem eq_one_of_le_y0 {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (h : Sec1
   have hŶP : Ŷ ≤ Subgroup.normalizer (P₂ : Set G) := hŶM.trans hMP
   have hP₂M : P₂ ≤ M := CFSG.LieType.BorelTits.pCoreOf_le 2 M
   have htop : Ŷ ⊔ P₂ ≠ ⊤ := fun ht =>
-    normalizer_y0_ne_top h (top_le_iff.mp (ht ▸ sup_le hŶM hP₂M))
+    HeadProof.M_ne_top h (top_le_iff.mp (ht ▸ sup_le hŶM hP₂M))
   have hAM : A ≤ M := Subgroup.le_normalizer.trans h.normalizer_le
   have hQ2 : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y₀
   have hQP : Q ≤ P₂ :=
@@ -539,12 +469,12 @@ theorem eq_one_of_le_y0 {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (h : Sec1
     (Subgroup.centralizer_le_normalizer _).trans h.normalizer_le
   have hRA : P₂ ⊓ Subgroup.centralizer (A : Set G) ≤
       pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) :=
-    le_pPrimeCoreOf inf_le_right (le_normalizer_inf (hCAM.trans hMP) Subgroup.le_normalizer)
+    le_pPrimeCoreOf inf_le_right (le_normalizer_inf' (hCAM.trans hMP) Subgroup.le_normalizer)
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
-        (not_three_dvd_card_of_isPGroup_two (hP2.to_le inf_le_left)))
+        (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two (hP2.to_le inf_le_left)))
   have hRQ : P₂ ⊓ Subgroup.centralizer (A : Set G) ∈ scriptQ A (lB A) := by
     refine mem_scriptQ_iff.mpr ⟨(isPiSubgroup_piCompl_iff Nat.prime_three _).mpr
-      (not_three_dvd_card_of_isPGroup_two (hP2.to_le inf_le_left)), ?_, ?_⟩
+      (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two (hP2.to_le inf_le_left)), ?_, ?_⟩
     · exact (Subgroup.le_centralizer_iff.mp inf_le_right).trans
         (Subgroup.centralizer_le_normalizer _)
     · intro B' _
@@ -554,7 +484,7 @@ theorem eq_one_of_le_y0 {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (h : Sec1
   set Z₀ := P₂ ⊓ Subgroup.centralizer (Q : Set G) with hZ₀def
   have hAQ : A ≤ Subgroup.normalizer (Q : Set G) := (mem_scriptQ_iff.mp hQ).2.1
   have hAZ₀ : A ≤ Subgroup.normalizer (Z₀ : Set G) :=
-    le_normalizer_inf (hAM.trans hMP) (Sec16.le_normalizer_centralizer_of_le_normalizer hAQ)
+    le_normalizer_inf' (hAM.trans hMP) (le_normalizer_centralizer_of_le_normalizer hAQ)
   have hZ₀2 : IsPGroup 2 Z₀ := hP2.to_le inf_le_left
   have hZ₀s : Group.IsSolvable ↥Z₀ := by
     have := hZ₀2.isNilpotent
@@ -564,7 +494,7 @@ theorem eq_one_of_le_y0 {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (h : Sec1
     obtain ⟨l, hl⟩ := hA.isPGroup.exists_card_eq
     rw [hk, hl]
     exact Nat.Coprime.pow l k (by norm_num)
-  have hdec := CFSG.GH74.GLS.Stage2.Signalizer.Odd87.CoreA.le_commutator_sup_inf_centralizer
+  have hdec := Quasithin.H13.S126Cop.le_comm_sup_inf
     hAZ₀ hZ₀s hcop
   have hZ₀Y : ⁅Z₀, A⁆ ≤ Y₀ :=
     (Subgroup.commutator_mono le_rfl hAY).trans
@@ -634,7 +564,7 @@ theorem stellmacherSub_inf_le_centralizer {A : Subgroup G} {c : G} {L Y₀ : Sub
   have hWM : W ≤ Subgroup.normalizer (Y₀ : Set G) :=
     (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans (Subgroup.centralizer_le_normalizer _)
   have htop : Ŷ ⊔ W ≠ ⊤ := fun ht =>
-    normalizer_y0_ne_top h (top_le_iff.mp (ht ▸ sup_le hŶM hWM))
+    HeadProof.M_ne_top h (top_le_iff.mp (ht ▸ sup_le hŶM hWM))
   by_cases hW : ⁅W, Subgroup.zpowers c⁆ ≤ K
   ·
     have hAW : A ≤ Subgroup.normalizer (W : Set G) :=

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.SzF53B1Defs
 public import CFSG.Quasithin.Recognition.F112WValency
 public import CFSG.Quasithin.Recognition.F112WChief
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -18,20 +20,6 @@ namespace F53B1
 section Pure
 
 variable {G : Type*} [Group G]
-
-theorem pow_mul_eq_of_mem_normalizer {D : Subgroup G} {q d : G}
-    (hq : q ∈ Subgroup.normalizer (D : Set G)) (hd : d ∈ D) (n : ℕ) :
-    ∃ d' ∈ D, (q * d) ^ n = q ^ n * d' := by
-  induction n with
-  | zero => exact ⟨1, D.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨d', hd', he⟩ := ih
-    refine ⟨(q⁻¹ * d' * q) * d, D.mul_mem ?_ hd, ?_⟩
-    · have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (D : Set G)).inv_mem hq) d').mp
-        hd'
-      simpa using this
-    · rw [pow_succ, he, pow_succ]
-      group
 
 end Pure
 
@@ -82,14 +70,14 @@ theorem sup_Qa_Qb (h : B1Hyp H M S) : pCoreOf 2 H ⊔ pCoreOf 2 M = S :=
 
 theorem relIndex_Qa_inf_Qb (h : B1Hyp H M S) :
     (pCoreOf 2 H ⊓ pCoreOf 2 M).relIndex (pCoreOf 2 H) = 2 := by
-  have h1 := F1.relIndex_sup_eq_of_le_normalizer h.Qa_le_normalizer_Qb
+  have h1 := Lin2.relIndex_sup_of_le_normalizer h.Qa_le_normalizer_Qb
   rw [h.sup_Qa_Qb, h.relIndex_Qb_S] at h1
   rw [Subgroup.inf_relIndex_left]
   exact h1.symm
 
 theorem relIndex_Za_inf_Qb (h : B1Hyp H M S) :
     (VZ S H ⊓ pCoreOf 2 M).relIndex (VZ S H) = 2 := by
-  have h1 := F1.relIndex_sup_eq_of_le_normalizer h.Za_le_normalizer_Qb
+  have h1 := Lin2.relIndex_sup_of_le_normalizer h.Za_le_normalizer_Qb
   rw [h.sup_Za_Qb, h.relIndex_Qb_S] at h1
   rw [Subgroup.inf_relIndex_left]
   exact h1.symm
@@ -102,7 +90,7 @@ theorem card_Ha (h : B1Hyp H M S) : Nat.card ↥(VZ S H ⊓ pCoreOf 2 M) = 8 := 
 
 theorem conjSub_Qb (h : B1Hyp H M S) {x : G} (hx : x ∈ M) :
     conjSub x (pCoreOf 2 M) = pCoreOf 2 M :=
-  F7.conjSub_eq_of_mem_normalizer (h.M_le_normalizer_Qb hx)
+  SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.M_le_normalizer_Qb hx)
 
 theorem conjSub_S_le_M (h : B1Hyp H M S) {x : G} (hx : x ∈ M) : conjSub x S ≤ M := by
   have := conjSub_mono x h.S_le_M
@@ -157,7 +145,7 @@ theorem card_Ha2 (h : B1Hyp H M S) {x : G} (hx : x ∈ M) :
     Nat.card ↥(conjSub x (VZ S H) ⊓ pCoreOf 2 M) = 8 := by
   have e : conjSub x (VZ S H ⊓ pCoreOf 2 M) = conjSub x (VZ S H) ⊓ pCoreOf 2 M := by
     rw [conjSub_inf, h.conjSub_Qb hx]
-  rw [← e, card_conjSub]
+  rw [← e, Loc442Q.card_conjSub_eq]
   exact h.card_Ha
 
 theorem coreIn_S_M (h : B1Hyp H M S) : coreIn S M = pCoreOf 2 M := by
@@ -272,10 +260,10 @@ theorem isElemAbelian_Qa (h : B1Hyp H M S) : IsElemAbelian 2 (pCoreOf 2 H) := by
       rintro _ ⟨q, hq, rfl⟩
       exact (commutator_sq_mem_of_relIndex_two h.relIndex_Qb_S (h.Qa_le_S hq) (h.Qa_le_S hq)).2
   have hΦn : H ≤ Subgroup.normalizer (Φ : Set G) := by
-    refine F1.le_normalizer_sup ?_ ?_
+    refine A1a.le_normalizer_sup ?_ ?_
     · intro g hg
-      apply mem_normalizer_of_conjSub_eq
-      rw [← conjSub_commutator, F7.conjSub_eq_of_mem_normalizer (h.H_le_normalizer_Qa hg)]
+      apply SBc13.mem_normalizer_of_conjSub_eq_self
+      rw [← conjSub_commutator, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.H_le_normalizer_Qa hg)]
     · refine F7.le_normalizer_closure _ fun g hg s hs => ?_
       obtain ⟨q, hq, rfl⟩ := hs
       exact ⟨g * q * g⁻¹, (Subgroup.mem_normalizer_iff.mp (h.H_le_normalizer_Qa hg) q).mp hq,
@@ -283,7 +271,7 @@ theorem isElemAbelian_Qa (h : B1Hyp H M S) : IsElemAbelian 2 (pCoreOf 2 H) := by
   have hΦ0 : Φ = ⊥ := by
     by_contra hne
     exact h.b_one ((h.Za_le_of_normal (hΦQb.trans h.Qb_le_S) hΦn hne).trans hΦQb)
-  rw [F7.isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   constructor
   · intro a ha b hb
     have h1 : ⁅a, b⁆ ∈ Φ := Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator ha hb)
@@ -296,9 +284,9 @@ theorem isElemAbelian_Qa (h : B1Hyp H M S) : IsElemAbelian 2 (pCoreOf 2 H) := by
 theorem S_le_normalizer_commutator_Za_Qb (h : B1Hyp H M S) :
     S ≤ Subgroup.normalizer ((⁅VZ S H, pCoreOf 2 M⁆ : Subgroup G) : Set G) := by
   intro g hg
-  apply mem_normalizer_of_conjSub_eq
-  rw [← conjSub_commutator, F7.conjSub_eq_of_mem_normalizer (h.S_le_normalizer_Za hg),
-    F7.conjSub_eq_of_mem_normalizer (h.S_le_normalizer_Qb hg)]
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
+  rw [← conjSub_commutator, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.S_le_normalizer_Za hg),
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (h.S_le_normalizer_Qb hg)]
 
 theorem commutator_Za_Qb (h : B1Hyp H M S) :
     ⁅VZ S H, pCoreOf 2 M⁆ = VZ S H ⊓ pCoreOf 2 M := by
@@ -308,7 +296,7 @@ theorem commutator_Za_Qb (h : B1Hyp H M S) :
   have hsup : ⁅VZ S H, S⁆ ≤ ⁅VZ S H, pCoreOf 2 M⁆ := by
     have e : ⁅VZ S H, S⁆ = ⁅VZ S H, VZ S H ⊔ pCoreOf 2 M⁆ := by rw [h.sup_Za_Qb]
     rw [e]
-    refine commutator_sup_le (fun g hg => hSn (h.Za_le_S hg)) (fun g hg => hSn (h.Qb_le_S hg))
+    refine commutator_sup_right_le (fun g hg => hSn (h.Za_le_S hg)) (fun g hg => hSn (h.Qb_le_S hg))
       ?_ le_rfl
     rw [F7.commutator_self_eq_bot h.zfacts.elemAbelian]
     exact bot_le
@@ -326,7 +314,7 @@ theorem commutator_Za2_Qb (h : B1Hyp H M S) {x : G} (hx : x ∈ M) :
 
 theorem Qb_le_normalizer_D (h : B1Hyp H M S) {x : G} (hx : x ∈ M) :
     pCoreOf 2 M ≤ Subgroup.normalizer ((VZ S H ⊔ conjSub x (VZ S H) : Subgroup G) : Set G) :=
-  F1.le_normalizer_sup h.Qb_le_normalizer_Za (h.Qb_le_normalizer_Za2 hx)
+  A1a.le_normalizer_sup h.Qb_le_normalizer_Za (h.Qb_le_normalizer_Za2 hx)
 
 theorem M_eq_Qb_sup_D (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H) :
     M = pCoreOf 2 M ⊔ (VZ S H ⊔ conjSub x (VZ S H)) := by
@@ -347,7 +335,7 @@ theorem oTwoUpper_M_le_D (h : B1Hyp H M S) {x : G} (hx : x ∈ M) (hxH : x ∉ H
     (F1.mem_sup_iff_exists_mul_of_le_normalizer (h.Qb_le_normalizer_D hx)).mp hg'
   obtain ⟨k, hk⟩ := pCoreOf_isPGroup 2 M ⟨q, hq⟩
   have hq1 : q ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨d', hd', he⟩ := pow_mul_eq_of_mem_normalizer (h.Qb_le_normalizer_D hx hq) hd (2 ^ k)
+  obtain ⟨d', hd', he⟩ := pow_mul_mem_of_mem_normalizer (h.Qb_le_normalizer_D hx hq) hd (2 ^ k)
   exact ⟨k, by rw [he, hq1, one_mul]; exact hd'⟩
 
 end B1Hyp

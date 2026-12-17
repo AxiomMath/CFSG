@@ -20,7 +20,7 @@ variable {Y : Type} [Group Y] [Finite Y]
 
 theorem layer_three_cycle {K : Subgroup Y} (hK : K.Normal)
     (π : ↥K ≃* alternatingGroup (Fin 10)) (a : Y) (σ : alternatingGroup (Fin 10))
-    (hσ3 : σ ^ 3 = 1) (hσc : ((σ : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).support.card = 3)
+    (hσ3 : σ ^ 3 = 1) (hσc : ((σ : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).supportFinset.card = 3)
     (hcomm : ∀ k : ↥K, π (KD264Inner.conjKequiv K hK a k) = σ * π k * σ⁻¹) :
     GLAPComponent 3 (K ⊓ Subgroup.centralizer ({a} : Set Y))
         (((altFix (σ : Equiv.Perm (Fin 10))).comap π.toMonoidHom).map K.subtype) ∧
@@ -76,7 +76,7 @@ theorem layer_three_cycle {K : Subgroup Y} (hK : K.Normal)
   have hF_comp : GLAPComponent 3 (Subgroup.centralizer ({σ} : Set ↥(alternatingGroup (Fin 10))))
       F := by
     have hcyc : ((σ : alternatingGroup (Fin 10)) : Equiv.Perm (Fin 10)).cycleType = {3} :=
-      (card_support_eq_three_iff.1 hσc).cycleType
+      (card_supportFinset_eq_three_iff.1 hσc).cycleType
     exact altFix_isPComponent_cycle (p := 3) Nat.prime_three (by norm_num) hcyc (by norm_num)
       (by norm_num)
   have hF_comp' : GLAPComponent 3 (X'.map π') F := by

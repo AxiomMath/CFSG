@@ -1,7 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanM12ThreeCentralZ2
-public import Certificates.Certificate9681
+import Certificates.Kernel.SporSch.M12Cover9681G
+import Certificates.Kernel.Sporadic.M12Count
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanM12CoverData
+public meta import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanM12CoverData
 
 public section
 
@@ -185,8 +188,8 @@ theorem m12Cover_core
     (hord : orderOf g = 5 ∨ orderOf g = 11) :
     NativeSporadic.M12 ≤
       Subgroup.closure ({m12CoverU, m12CoverV, g} : Set (Equiv.Perm (Fin 12))) := by
-  have hQ : ValidSchreier m12Certificate := m12Certificate_check
-  have hz := Certificates.certificate9681
+  have hQ : ValidSchreier m12Certificate := CertificateChecks.KernelSpor.M12Count.check
+  have hz := CertificateChecks.KernelSporSch.M12Cover9681.cover_ok
   have hall := countProducts_eq_zero (forall₂_levelTables (by norm_num) m12Certificate)
     (Rep.idT (by norm_num)) hz
   have hmem : g ∈ (products ((List.finRange m12Certificate.baseCount).map

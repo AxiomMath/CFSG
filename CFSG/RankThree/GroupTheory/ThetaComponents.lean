@@ -219,3 +219,216 @@ theorem theta_component_eq_of_perfect_le (hp : p.Prime) {L₁ L₂ : Subgroup H}
   exact Group.IsPerfect.not_isSolvable P hsol
 
 end CFSG.RankThree
+
+end
+
+namespace CFSG.RankThree.PartOne.Sec12TwoAssembly
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open scoped commutatorElement
+
+public theorem _root_.CFSG.RankThree.PartOne.S15K.commutator_mem_solvableCore {H : Type*} [Group H] [Finite H] {p : ℕ} (hp : p.Prime)
+    {L₁ L₂ : Subgroup H} (h₁ : L₁ ∈ thetaComponents p H) (h₂ : L₂ ∈ thetaComponents p H)
+    (hne : L₁ ≠ L₂) {a b : H} (ha : a ∈ L₁) (hb : b ∈ L₂) :
+    ⁅a, b⁆ ∈ aschbacherSolvableCore p H := by
+  set N := aschbacherSolvableCore p H
+  set π := QuotientGroup.mk' N
+  obtain ⟨hbij, -, -⟩ := theta_component_quotient_correspondence (H := H) hp
+  have hK₁ := isComponent_map_of_mem_thetaComponents hp h₁
+  have hK₂ := isComponent_map_of_mem_thetaComponents hp h₂
+  have hKne : L₁.map π ≠ L₂.map π := fun h => hne (hbij.injOn h₁ h₂ h)
+  have hcomm := (LocalCores.distinct_components_commute hK₁ hK₂).resolve_left hKne
+  have h1 : ⁅π a, π b⁆ ∈ ⁅L₁.map π, L₂.map π⁆ :=
+    Subgroup.commutator_mem_commutator (Subgroup.mem_map_of_mem π ha) (Subgroup.mem_map_of_mem π hb)
+  rw [hcomm, Subgroup.mem_bot, ← map_commutatorElement, QuotientGroup.mk'_apply,
+    QuotientGroup.eq_one_iff] at h1
+  exact h1
+
+end CFSG.RankThree.PartOne.Sec12TwoAssembly
+
+namespace CFSG.RankThree.PartTwo.Sec15
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open scoped commutatorElement
+
+public theorem commutator_le_of_mem_thetaComponents {H : Type*} [Group H] [Finite H]
+    {Y₁ Y₂ : Subgroup H} (h₁ : Y₁ ∈ thetaComponents 3 H) (h₂ : Y₂ ∈ thetaComponents 3 H)
+    (hne : Y₁ ≠ Y₂) : ⁅Y₁, Y₂⁆ ≤ aschbacherSolvableCore 3 H := by
+  have hK₁ := isComponent_map_of_mem_thetaComponents Nat.prime_three h₁
+  have hK₂ := isComponent_map_of_mem_thetaComponents Nat.prime_three h₂
+  have hKne : Y₁.map (QuotientGroup.mk' (aschbacherSolvableCore 3 H)) ≠
+      Y₂.map (QuotientGroup.mk' (aschbacherSolvableCore 3 H)) := fun h =>
+    hne ((theta_component_quotient_correspondence (H := H) Nat.prime_three).1.injOn h₁ h₂ h)
+  have hc := (CFSG.LocalCores.distinct_components_commute hK₁ hK₂).resolve_left hKne
+  rw [← Subgroup.map_commutator, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hc
+  exact hc
+
+end CFSG.RankThree.PartTwo.Sec15
+
+namespace CFSG.RankThree.PartTwo.Sec13.RonanStep131b
+
+public theorem thetaComponentsAt_inv_eq {G : Type} [Group G] (c : G) :
+    thetaComponentsAt 3 c⁻¹ = thetaComponentsAt 3 c := by
+  have h : Subgroup.centralizer ({c⁻¹} : Set G) = Subgroup.centralizer {c} := by
+    ext z
+    rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+    exact Commute.inv_right_iff (a := z) (b := c)
+  unfold thetaComponentsAt
+  rw [h]
+
+end CFSG.RankThree.PartTwo.Sec13.RonanStep131b
+
+namespace CFSG.RankThree.PartTwo.Sec6
+open CFSG
+open CFSG.RankThree
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer {c x : G} (hx : x ∈ Subgroup.centralizer ({c} : Set G))
+    {L : Subgroup G} (hL : L ∈ thetaComponentsAt 3 c) :
+    L.map (MulAut.conj x).toMonoidHom ∈ thetaComponentsAt 3 c := by
+  set H := Subgroup.centralizer ({c} : Set G) with hH
+  obtain ⟨L', hL', rfl⟩ := hL
+  refine ⟨L'.map (MulAut.conj (⟨x, hx⟩ : H)).toMonoidHom,
+    map_mulEquiv_mem_thetaComponents Nat.prime_three (MulAut.conj (⟨x, hx⟩ : H)) hL', ?_⟩
+  show (L'.map (MulAut.conj (⟨x, hx⟩ : H)).toMonoidHom).map H.subtype =
+    (L'.map H.subtype).map (MulAut.conj x).toMonoidHom
+  rw [Subgroup.map_map, Subgroup.map_map]
+  congr 1
+
+end CFSG.RankThree.PartTwo.Sec6
+
+namespace CFSG.RankThree.PartTwo.Sec14.Ronan148D
+open CFSG
+open CFSG.RankThree
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem thetaComponentsAt_congr {p : ℕ} {x y : G}
+    (h : Subgroup.centralizer ({x} : Set G) = Subgroup.centralizer ({y} : Set G)) :
+    thetaComponentsAt p x = thetaComponentsAt p y := by
+  unfold thetaComponentsAt
+  rw [h]
+
+end CFSG.RankThree.PartTwo.Sec14.Ronan148D
+
+namespace CFSG.RankThree.PartOne.U4F
+
+public theorem le_inSubgroup_perfectResidual_of_perfect {H : Type*} [Group H] [Finite H]
+    {P X : Subgroup H} (hPX : P ≤ X) (hP : Group.IsPerfect ↥P) :
+    P ≤ inSubgroup perfectResidual X := by
+  have hperf : Group.IsPerfect (P.subgroupOf X) :=
+    Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hPX).symm.toMonoidHom)
+      (Subgroup.subgroupOfEquivOfLe hPX).symm.surjective
+  have h := (perfect_residual_transport (MonoidHom.id X)).2.2 (P.subgroupOf X) hperf
+  exact fun x hx => ⟨⟨x, hPX hx⟩, h hx, rfl⟩
+
+end CFSG.RankThree.PartOne.U4F
+
+namespace CFSG.RankThree.PartTwo.Sec16.Proof166Three
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+variable {H : Type*} [Group H] [Finite H]
+
+public theorem eq_of_map_pCore_eq {L L' : Subgroup H}
+    (hL : L ∈ thetaComponents 3 H) (hL' : L' ∈ thetaComponents 3 H)
+    (h : L.map (QuotientGroup.mk' (CFSG.pCore 2 H)) =
+      L'.map (QuotientGroup.mk' (CFSG.pCore 2 H))) : L = L' := by
+  have hO2θ : CFSG.pCore 2 H ≤ aschbacherSolvableCore 3 H :=
+    (CFSG.RankThree.LocalRank.solvable_prime_complement_core_characterization
+      (H := H) Nat.prime_three).2.2.2.2.2.2 2 Nat.prime_two (by norm_num)
+  set N := CFSG.pCore 2 H with hN
+  set Θ := aschbacherSolvableCore 3 H with hΘ
+  set πN := QuotientGroup.mk' N with hπN
+  set πΘ := QuotientGroup.mk' Θ with hπΘ
+  let q : H ⧸ N →* H ⧸ Θ := QuotientGroup.map N Θ (MonoidHom.id H) hO2θ
+  have hq : ∀ x : H, q (πN x) = πΘ x := fun x =>
+    QuotientGroup.map_mk' N Θ (MonoidHom.id H) hO2θ x
+  have hmap : L.map πΘ = L'.map πΘ := by
+    apply le_antisymm
+    · rintro y ⟨x, hx, rfl⟩
+      have hx' : πN x ∈ L'.map πN := by
+        rw [← h]
+        exact Subgroup.mem_map_of_mem πN hx
+      obtain ⟨y, hy, hyx⟩ := hx'
+      refine ⟨y, hy, ?_⟩
+      have := congrArg q hyx
+      simpa [hq] using this
+    · rintro y ⟨x, hx, rfl⟩
+      have hx' : πN x ∈ L.map πN := by
+        rw [h]
+        exact Subgroup.mem_map_of_mem πN hx
+      obtain ⟨y, hy, hyx⟩ := hx'
+      refine ⟨y, hy, ?_⟩
+      have := congrArg q hyx
+      simpa [hq] using this
+  calc L = inSubgroup perfectResidual ((L.map πΘ).comap πΘ) :=
+        (CFSG.RankThree.perfectResidual_comap_map_of_mem_thetaComponents
+          Nat.prime_three hL).symm
+    _ = inSubgroup perfectResidual ((L'.map πΘ).comap πΘ) := by rw [hmap]
+    _ = L' := CFSG.RankThree.perfectResidual_comap_map_of_mem_thetaComponents
+        Nat.prime_three hL'
+
+end CFSG.RankThree.PartTwo.Sec16.Proof166Three
+
+namespace CFSG.RankThree.PartTwo.Sec8.Item87Proof
+open CFSG
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isPerfect_residual (M : Subgroup G) : Group.IsPerfect (inSubgroup perfectResidual M) := by
+  have := (perfect_residual_characterization (G := M)).2.2.1
+  exact Group.IsPerfect.map M.subtype
+
+end CFSG.RankThree.PartTwo.Sec8.Item87Proof
+
+namespace CFSG.RankThree.PartOne.EmbeddingFixedResidual
+open CFSG
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem isPerfect_inSubgroup_perfectResidual [Finite G] (X : Subgroup G) :
+    Group.IsPerfect (inSubgroup perfectResidual X) := by
+  have := (perfect_residual_characterization (G := X)).2.2.1
+  exact Group.IsPerfect.map X.subtype
+
+end CFSG.RankThree.PartOne.EmbeddingFixedResidual
+
+namespace CFSG.RankThree.PartTwo.Sec11
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec6.le_inSubgroup_perfectResidual_of_isPerfect {P X : Subgroup G} (hP : Group.IsPerfect P) (hPX : P ≤ X) :
+    P ≤ inSubgroup perfectResidual X := by
+  have hP' : Group.IsPerfect (P.subgroupOf X) :=
+    Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hPX).symm.toMonoidHom)
+      (Subgroup.subgroupOfEquivOfLe hPX).symm.surjective
+  have h1 := (CFSG.perfect_residual_transport (MonoidHom.id X)).2.2 _ hP'
+  intro y hy
+  exact ⟨⟨y, hPX hy⟩, h1 (Subgroup.mem_subgroupOf.mpr hy), rfl⟩
+
+end CFSG.RankThree.PartTwo.Sec11
+
+namespace CFSG.RankThree.PartTwo.Sec6
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open scoped commutatorElement Pointwise
+
+public theorem commutator_le_theta_of_ne {H : Type} [Group H] [Finite H] {K K' : Subgroup H}
+    (hK : K ∈ thetaComponents 3 H) (hK' : K' ∈ thetaComponents 3 H) (hne : K ≠ K') :
+    ⁅K, K'⁆ ≤ aschbacherSolvableCore 3 H := by
+  set π := QuotientGroup.mk' (aschbacherSolvableCore 3 H)
+  obtain ⟨hbij, -, -⟩ := theta_component_quotient_correspondence (H := H) Nat.prime_three
+  have hc := isComponent_map_of_mem_thetaComponents Nat.prime_three hK
+  have hc' := isComponent_map_of_mem_thetaComponents Nat.prime_three hK'
+  have hne' : K.map π ≠ K'.map π := fun h => hne (hbij.injOn hK hK' h)
+  have hcomm := (LocalCores.distinct_components_commute hc hc').resolve_left hne'
+  rw [← Subgroup.map_commutator] at hcomm
+  rw [← QuotientGroup.ker_mk' (aschbacherSolvableCore 3 H)]
+  exact (Subgroup.map_eq_bot_iff _).mp hcomm
+
+end CFSG.RankThree.PartTwo.Sec6

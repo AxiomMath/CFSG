@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeLocalQDBasic
 public import CFSG.GroupTheory.QuasiDihedralFusion.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,7 +23,7 @@ theorem exists_index_two_of_relIndex_two {B C : Subgroup K} (hB : B.Normal) (hC 
   let B' : Subgroup (K ⧸ C) := B.map φ
   have hB' : B'.Normal := hB.map φ hφ
   have hcard : Nat.card B' = 2 := by
-    have h1 := card_eq_card_map_mul_card_inf φ B
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker φ B
     rw [hker, inf_eq_right.mpr hCB] at h1
     have h2 := Subgroup.relIndex_mul_card C B
     rw [inf_eq_left.mpr hCB] at h2
@@ -50,19 +51,6 @@ theorem exists_index_two_of_relIndex_two' {K B C : Subgroup G} (hBK : B ≤ K) (
     (Subgroup.comap_mono hCB) (by rw [Subgroup.relIndex_subgroupOf hBK]; exact hrel) hodd
 
 end IndexTwo
-
-theorem characteristic_map_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    {C : Subgroup X} (hC : C.Characteristic) : (C.map e.toMonoidHom).Characteristic := by
-  rw [Subgroup.characteristic_iff_map_eq] at hC ⊢
-  intro ϕ
-  have h := hC ((e.trans ϕ).trans e.symm)
-  calc (C.map e.toMonoidHom).map ϕ.toMonoidHom
-      = (C.map ((e.trans ϕ).trans e.symm).toMonoidHom).map e.toMonoidHom := by
-        rw [Subgroup.map_map, Subgroup.map_map]
-        congr 1
-        ext x
-        simp
-    _ = C.map e.toMonoidHom := by rw [h]
 
 section Quaternion
 

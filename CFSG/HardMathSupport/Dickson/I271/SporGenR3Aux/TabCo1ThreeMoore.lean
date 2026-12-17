@@ -5,7 +5,10 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Dag
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Gen
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeQuasi
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeDRoot
-public import Certificates.Certificate17331
+import Certificates.Kernel.Co1ThreeK.GlueMoore
+public import Certificates.Data.TabCo1ThreeMoore
+public meta import Certificates.Data.TabCo1ThreeMoore
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -27,7 +30,7 @@ theorem mooreM_mem (j : ℕ) : mooreM j ∈ GA := kG_mem _ _
 theorem moore_data {x : GL24} (hx : MRep (rootRows3D ()) x) :
     x ≠ 1 ∧ x ^ 3 = 1 ∧ (∀ j, 1 ≤ j → j ≤ 7 → x * mooreM j = mooreM j * x) ∧
       CFSG.Sporadic.SchreierLemmas.IsMooreFamily 7 mooreM ∧ mooreM 1 ≠ 1 := by
-  have h := (Certificates.certificate17331 : mooreCheck () = true)
+  have h := (CertificateChecks.KernelCo1ThreeK.c17331 : mooreCheck () = true)
   simp only [mooreCheck, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, ne_eq, decide_eq_true_eq,
     and_assoc, List.all_eq_true, List.mem_range] at h
   obtain ⟨hD, hwx, hw1, hx1, hx3, hcomm, hwm, hm3, hm1, hsq, hcube, hdist⟩ := h
@@ -64,7 +67,7 @@ theorem tabCo1_threeD
     (x : ↥GA) (hx : MRep (CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T.Native.rootRows 2)
       (x : GL24)) :
     ShapeRkAt 3 (GoodSpor 3 [.Suz]) (RkSpor 3 [.Suz]) x := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := Foote.E27.Co1S0.finite_GA
   obtain ⟨hx1, hx3, hxy, hM, hy1⟩ := moore_data (x := (x : GL24)) hx
   have hpres := (CFSG.Sporadic.SchreierLemmas.moore_alternating_presentation (n := 9)
     (by norm_num) mooreM hM).2.2.2.2.2 (by norm_num) ⟨1, ⟨le_rfl, by norm_num⟩, hy1⟩
@@ -74,10 +77,10 @@ theorem tabCo1_threeD
     refine (Subgroup.closure_le _).2 ?_
     rintro _ ⟨j, ⟨hj1, hj7⟩, rfl⟩
     exact ⟨Subgroup.mem_centralizer_singleton_iff.2 (hxy j hj1 (by omega)).symm, mooreM_mem j⟩
-  obtain ⟨hs, hnab, hcardL⟩ := alt9_subgroup_data e
+  obtain ⟨hs, hnab, hcardL⟩ := LocalAnalysis.GLTheoremA.Fi24FiveRows.alt9_data e
   have hbound : Nat.card ↥(Subgroup.centralizer ({(x : GL24)} : Set GL24) ⊓ GA) ≤
       3 * Nat.card ↥L := by
-    rw [← card_centralizer_GA_eq_inf GA x, hcardL]
+    rw [← card_centralizer_sub GA x, hcardL]
     exact TabCo1ThreeDRoot.card_cent_threeD_root_le x hx
   exact shapeRkAt_of_bound Nat.prime_three (fun _ _ _ _ e h => GoodSpor.of_equiv e h)
     (fun _ _ _ _ e h => RkSpor.of_equiv e h) GA x L hLC hs hnab (by rw [hcardL]; norm_num)

@@ -30,7 +30,6 @@ import CFSG.LocalAnalysis.SectionRank.SporadicCover
 import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeSetting
 import CFSG.RankThree.PartOne.KC.UnitaryLiftBlocks
 import CFSG.RankThree.PartOne.KF.UnitaryModel
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Th.F2Spec
 
 public section

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.Parrott77Lemma6
 public import CFSG.GroupTheory.SupCommute
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,20 +13,6 @@ open CFSG.LargeExtraspecial.Timmesfeld (IsExtraspecial2)
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem mem_zpowers_cases {z g : G} (hz : orderOf z = 2) (hg : g ∈ zpowers z) :
-    g = 1 ∨ g = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
-  have key := zpow_mod_orderOf z k
-  have h2 : k % (orderOf z : ℤ) = 0 ∨ k % (orderOf z : ℤ) = 1 := by
-    rw [hz]
-    exact Int.emod_two_eq_zero_or_one k
-  rcases h2 with h | h
-  · left
-    rw [← key, h, zpow_zero]
-  · right
-    rw [← key, h, zpow_one]
 
 private structure Hyp (z t : G) (J : Subgroup G) : Prop where
   hz : orderOf z = 2
@@ -93,7 +80,7 @@ private theorem comm (h : Hyp z t J) {a b : G} (ha : a ∈ J) (hb : b ∈ J) :
   have hmem : ⁅a, b⁆ ∈ zpowers z := by
     rw [← h.hZ, ← h.hJ.2.1]
     exact Subgroup.commutator_mem_commutator ha hb
-  rcases mem_zpowers_cases h.hz hmem with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two h.hz hmem with h1 | h1
   · exact Or.inl (commutatorElement_eq_one_iff_mul_comm.mp h1)
   · right
     rw [commutatorElement_def] at h1
@@ -106,7 +93,7 @@ private theorem central (h : Hyp z t J) {y : G} (hy : y ∈ J) (hc : ∀ b ∈ J
     rw [← h.hZ]
     refine ⟨⟨y, hy⟩, mem_center_iff.mpr fun g => ?_, rfl⟩
     exact Subtype.ext (hc g g.2).symm
-  exact mem_zpowers_cases h.hz hmem
+  exact eq_one_or_eq_of_mem_zpowers_two h.hz hmem
 
 end Hyp
 
@@ -380,8 +367,8 @@ private theorem E4_iff_mem_sup (h : Hyp z t J) {w : G} :
   constructor
   · rintro (rfl | rfl | rfl | rfl)
     · exact one_mem _
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
     · exact mul_mem_sup (mem_zpowers _) (mem_zpowers _)
   · intro hw
     have hab : ∀ a ∈ zpowers z, ∀ b ∈ zpowers t, Commute a b := by
@@ -390,8 +377,8 @@ private theorem E4_iff_mem_sup (h : Hyp z t J) {w : G} :
       obtain ⟨l, rfl⟩ := mem_zpowers_iff.mp hb
       exact (show Commute z t from h.tz.symm).zpow_zpow k l
     obtain ⟨a, ha, b, hb, rfl⟩ := (CFSG.mem_sup_of_commute hab).mp hw
-    rcases mem_zpowers_cases h.hz ha with ha' | ha' <;>
-      rcases mem_zpowers_cases h.ht hb with hb' | hb' <;> rw [ha', hb']
+    rcases eq_one_or_eq_of_mem_zpowers_two h.hz ha with ha' | ha' <;>
+      rcases eq_one_or_eq_of_mem_zpowers_two h.ht hb with hb' | hb' <;> rw [ha', hb']
     · exact Or.inl (one_mul 1)
     · exact Or.inr (Or.inr (Or.inl (one_mul t)))
     · exact Or.inr (Or.inl (mul_one z))

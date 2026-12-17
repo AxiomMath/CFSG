@@ -1,22 +1,13 @@
 module
 
 public import Certificates.Data.Kernel.LyDce.Cover
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KC.LyDce
 
 open CFSG.KC CFSG.KC.Loop CFSG.KC.LyBase CFSG.KC.LyReplay CFSG.KC.MonsterConv.Perm
-
-theorem cvS_andB {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  revert h
-  cases a <;> cases b <;> decide
-
-theorem cvS_strictN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem cvS_strictBN (y : Nat) (k : Nat → Bool) : strictBN y k = k y := by
-  cases y <;> rfl
 
 theorem cvS_testBit_ones {m l : Nat} : (ones m).testBit l = decide (l < m) := by
   have e : ones m = 2 ^ m - 1 := by
@@ -32,28 +23,13 @@ theorem cvS_full {R m : Nat} (h : Nat.beq (Nat.land R (ones m)) (ones m) = true)
   rw [Nat.testBit_and, cvS_testBit_ones, decide_eq_true hl, Bool.and_true] at e
   exact e
 
-theorem cvS_rec (g : Nat → Bool) : ∀ k,
-    Nat.rec (motive := fun _ => Bool) true (fun l ih => Bool.rec false ih (g l)) k = true →
-      ∀ l < k, g l = true
-  | 0, _, l, hl => absurd hl (Nat.not_lt_zero l)
-  | k + 1, h, l, hl => by
-    change Bool.rec false (Nat.rec (motive := fun _ => Bool) true
-      (fun l ih => Bool.rec false ih (g l)) k) (g k) = true at h
-    cases hg : g k
-    · rw [hg] at h
-      exact absurd h Bool.false_ne_true
-    · rw [hg] at h
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hl with hl | rfl
-      · exact cvS_rec g k h l hl
-      · exact hg
-
 theorem cvS_allBelow {m hi : Nat} {f : Nat → Bool} (h : allBelow m hi f = true)
     (hm : m ≤ 64 * hi) : ∀ i < m, f i = true := by
   intro i him
-  have h1 := cvS_rec (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
+  have h1 := recAnd (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
       Bool.rec (motive := fun _ => Bool) false ih2 ((fun i => Bool.rec (motive := fun _ => Bool) true (f i) (Nat.blt i m))
         (Nat.add (Nat.shiftLeft h 6) l))) 64) hi h (i / 64) (by omega)
-  have h2 := cvS_rec (fun l => (fun i => Bool.rec (motive := fun _ => Bool) true (f i)
+  have h2 := recAnd (fun l => (fun i => Bool.rec (motive := fun _ => Bool) true (f i)
       (Nat.blt i m)) (Nat.add (Nat.shiftLeft (i / 64) 6) l)) 64 h1 (i % 64)
     (Nat.mod_lt _ (by norm_num))
   have e : ((i / 64).shiftLeft 6).add (i % 64) = i := by
@@ -81,7 +57,7 @@ theorem cvS_inner (l : Nat) : ∀ (es : List (Nat × Nat × Nat)) (R : Nat),
   | [], _, h => Or.inl h
   | e :: es, R, h => by
     dsimp only at h
-    rw [cvS_strictN] at h
+    rw [KS.Ord.strictN_eqO] at h
     rcases cvS_inner l es _ h with h | ⟨e', he', rfl⟩
     · rcases cvS_testBit_lor_shl h with h | rfl
       · exact Or.inl h
@@ -124,8 +100,8 @@ theorem tabOK_sound {Tc Td Ta Tb Te : Nat} (h : tabOK Tc Td Ta Tb Te = true) :
     ∀ l < nL, fldW 16 Ta l = mvC Tc Td (jC 3) l ∧ fldW 16 Tb l = mvC Tc Td (jC 4) l ∧
       fldW 16 Te l = mvC Tc Td (jC 5) l := by
   intro l hl
-  obtain ⟨h1, h2⟩ := cvS_andB (cvS_allBelow h (by decide) l hl)
-  obtain ⟨h2, h3⟩ := cvS_andB h2
+  obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t (cvS_allBelow h (by decide) l hl)
+  obtain ⟨h2, h3⟩ := KS.Fi24FreeK.and_t h2
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3⟩
 
 theorem cvS_frOK {T : Tabs} {nt : List (Nat × Nat)} {rep G : List (List Nat)}
@@ -139,13 +115,13 @@ theorem cvS_frOK {T : Tabs} {nt : List (Nat × Nat)} {rep G : List (List Nat)}
     have h' : andB (frEntOK T nt rep G node root R e)
         (strictBN (Nat.lor R (Nat.shiftLeft 1 e.1))
           (fun R => frOK T nt rep G node root es R)) = true := h
-    obtain ⟨h1, h2⟩ := cvS_andB h'
-    rw [cvS_strictBN] at h2
+    obtain ⟨h1, h2⟩ := KS.Fi24FreeK.and_t h'
+    rw [strictBN_eq] at h2
     have hQ : Q e.1 := by
       unfold frEntOK at h1
       cases hs : Nat.beq e.2.2 0
       · rw [hs] at h1
-        obtain ⟨h3, h4⟩ := cvS_andB h1
+        obtain ⟨h3, h4⟩ := KS.Fi24FreeK.and_t h1
         have hb : R.testBit e.2.1 = true := by
           have e3 := Nat.eq_of_beq_eq_true h3
           change R >>> e.2.1 &&& 1 = 1 at e3
@@ -156,7 +132,7 @@ theorem cvS_frOK {T : Tabs} {nt : List (Nat × Nat)} {rep G : List (List Nat)}
         rw [Nat.eq_of_beq_eq_true h4]
         exact hgen _ _ (hR _ hb)
       · rw [hs] at h1
-        obtain ⟨h3, h4⟩ := cvS_andB h1
+        obtain ⟨h3, h4⟩ := KS.Fi24FreeK.and_t h1
         rw [Nat.eq_of_beq_eq_true h4]
         exact hrep _ (Nat.eq_of_beq_eq_true h3)
     refine cvS_frOK hrep hgen es _ ?_ h2

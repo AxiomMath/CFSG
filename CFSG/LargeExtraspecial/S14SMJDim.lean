@@ -73,8 +73,8 @@ theorem card_cent2_ge (hM : SmithE22Module) (h25 : SmithE25)
     change (S.ρ ⟨t, htM⟩ : S.Qt ≃ₗ[ZMod 2] S.Qt) ((S.ρ ⟨u, huM⟩ : S.Qt ≃ₗ[ZMod 2] S.Qt) v) = v
     rw [hvu, hvt]
   have hdimQ : finrank (ZMod 2) S.Qt = 20 := by rw [S.finrank_Qt_eq_two_mul_width, hw]
-  have ht2 : t ^ 2 = 1 := by rw [sq]; exact SmithQ.mul_self_eq_one_of_isConj S ht
-  have hu2 : u ^ 2 = 1 := by rw [sq]; exact SmithQ.mul_self_eq_one_of_isConj S hu
+  have ht2 : t ^ 2 = 1 := by rw [sq]; exact Setting.mul_self_of_isConj S ht
+  have hu2 : u ^ 2 = 1 := by rw [sq]; exact Setting.mul_self_of_isConj S hu
   have hft : 14 ≤ finrank (ZMod 2) (S.fixQt t) := by
     rw [S.fixQt_eq_orthogonal htM ht2, LinearMap.BilinForm.finrank_orthogonal S.q_nondegenerate,
       hdimQ]

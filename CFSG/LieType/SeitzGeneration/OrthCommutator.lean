@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.OrthEx
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -12,14 +13,6 @@ open CFSG.RankThree.Classical2 (orthDerived)
 section Commutator
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem eichler_swap {u w : V} (hu : Q u = 0) (hw : Q w = 0) (huw : polar Q u w = 0) :
-    eichler Q u w = eichler Q w (-u) := by
-  refine LinearEquiv.ext fun x => ?_
-  have hwu : polar Q w (-u) = 0 := by rw [polar_neg_right, polar_comm, huw, neg_zero]
-  rw [eichler_apply hu huw, eichler_apply hw hwu, polar_neg_right, QuadraticMap.map_neg, hu,
-    hw]
-  module
 
 theorem eichler_conj_pivot {σ w s t : V} (hσ : Q σ = 0) (hw : Q w = 0) (hs : Q s = 0)
     (hσw : polar Q σ w = 0) (hσs : polar Q σ s = 0) (hws : polar Q w s = 0)
@@ -51,7 +44,7 @@ theorem eichler_conj_pivot {σ w s t : V} (hσ : Q σ = 0) (hw : Q w = 0) (hs : 
     ring
   have hp3 : polar Q w (-σ) = 0 := by rw [polar_neg_right, hwσ, neg_zero]
   have hp4 : polar Q w (θ • s) = 0 := by rw [polar_smul_right_eq, hws, mul_zero]
-  rw [eichler_swap hQ1 hw hp1, eichler_swap hσ hw hσw]
+  rw [SeitzReduction.OmegaPilot.eichler_eq_eichler_neg hQ1 hw hp1, SeitzReduction.OmegaPilot.eichler_eq_eichler_neg hσ hw hσw]
   have : -(σ - θ • s) = -σ + θ • s := by abel
   rw [this, ← eichler_mul hp3 hp4]
 
@@ -61,18 +54,6 @@ section Orth
 
 variable {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {Q : QuadraticForm K V}
-
-omit [Finite K] [FiniteDimensional K V] in
-theorem nondegenerate_of_polarNondegOn {U : Submodule K V} (hU : PolarNondegOn Q U) :
-    (LinearMap.BilinForm.restrict (polarBilin Q) U).Nondegenerate := by
-  rw [← polarBilin_comp_subtype]
-  have hrefl : (polarBilin (Q.comp U.subtype)).IsRefl :=
-    (QuadraticMap.isSymm_polarBilin _).isRefl
-  refine (LinearMap.IsRefl.nondegenerate_iff_separatingLeft hrefl).mpr ?_
-  intro x hx
-  refine Subtype.ext (hU x x.2 fun y hy => ?_)
-  have := hx ⟨y, hy⟩
-  rwa [polarBilin_apply_apply, polar_comp_subtype'] at this
 
 omit [Finite K] in
 theorem exists_add_inf_perp {U A : Submodule K V} (hA : PolarNondegOn Q A) (hAU : A ≤ U) {u : V}
@@ -97,7 +78,7 @@ theorem hasOrthPairs_of_dim {U : Submodule K V} (hU : PolarNondegOn Q U) (h5 : 5
   classical
   obtain ⟨e₁, he₁U, he₁0, he₁Q⟩ := exists_singular_of_three_le_general hU (by omega)
   obtain ⟨f₁, hf₁U, hf₁Q, h11⟩ :=
-    exists_hypPair_of_regular (nondegenerate_of_polarNondegOn hU) he₁U he₁0 he₁Q
+    exists_hypPair_of_regular (nondegenerate_restrict hU) he₁U he₁0 he₁Q
   set P : Submodule K V := Submodule.span K {e₁, f₁} with hP
   have hPU : P ≤ U := Submodule.span_le.mpr (by rintro x (rfl | rfl); exacts [he₁U, hf₁U])
   have he₁P : e₁ ∈ P := Submodule.subset_span (by simp)
@@ -135,7 +116,7 @@ theorem hasOrthPairs_of_dim {U : Submodule K V} (hU : PolarNondegOn Q U) (h5 : 5
   obtain ⟨e₂, he₂, he₂0, he₂Q⟩ := exists_singular_of_three_le_general hreg' hdim
   have h12 : polar Q e₁ e₂ = 0 := mem_perp.mp he₂.2 e₁ he₁P
   have hf2 : polar Q f₁ e₂ = 0 := mem_perp.mp he₂.2 f₁ hf₁P
-  refine exists_orthPairs (nondegenerate_of_polarNondegOn hU) he₁U he₂.1 he₁Q he₂Q h12 he₁0
+  refine exists_orthPairs (nondegenerate_restrict hU) he₁U he₂.1 he₁Q he₂Q h12 he₁0
     fun c hc => ?_
   have hc0 : c = 0 := by
     have : polar Q f₁ e₂ = c := by rw [hc, polar_smul_right_eq, hf1e, mul_one]

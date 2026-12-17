@@ -22,28 +22,7 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private lemma conjugate_conjugate_sasc
-    {G : Type u} [Group G] {H : Subgroup G} (a b : G) :
-    conjugateSubgroup (conjugateSubgroup H a) b =
-      conjugateSubgroup H (b * a) := by
-  change (H.map (MulAut.conj a).toMonoidHom).map
-      (MulAut.conj b).toMonoidHom =
-    H.map (MulAut.conj (b * a)).toMonoidHom
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-private lemma conjugate_one_sasc
-    {G : Type u} [Group G] {H : Subgroup G} :
-    conjugateSubgroup H (1 : G) = H := by
-  change H.map (MulAut.conj (1 : G)).toMonoidHom = H
-  have hcid : (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp
-  rw [hcid, Subgroup.map_id]
-
-private lemma conjugate_inf_sasc
+public lemma conjugate_inf_sasc
     {G : Type u} [Group G] (H L : Subgroup G) (g : G) :
     conjugateSubgroup (H ⊓ L) g =
       conjugateSubgroup H g ⊓ conjugateSubgroup L g := by
@@ -53,7 +32,7 @@ private lemma conjugate_inf_sasc
   exact Subgroup.map_inf H L (MulAut.conj g).toMonoidHom
     (MulAut.conj g).injective
 
-private lemma conjugate_sup_sasc
+public lemma conjugate_sup_sasc
     {G : Type u} [Group G] (H L : Subgroup G) (g : G) :
     conjugateSubgroup (H ⊔ L) g =
       conjugateSubgroup H g ⊔ conjugateSubgroup L g := by
@@ -88,7 +67,7 @@ private lemma conjugate_centralizer_eq_sasc
   · intro x hx
     have hAgInv : conjugateSubgroup A g⁻¹ = A := by
       have h := congrArg (fun H : Subgroup G => conjugateSubgroup H g⁻¹) hAg
-      simp [conjugate_conjugate_sasc, conjugate_one_sasc] at h
+      simp [conj_conj_cf, conj_one_cf] at h
       exact h.symm
     have hxBack : g⁻¹ * x * g ∈ Subgroup.centralizer (A : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
@@ -150,7 +129,7 @@ public theorem secondCase_linear_aligned_second_chain
     secondCase_linear_center_eq_bot hmin c w d K hK e post
   have hAgInv : conjugateSubgroup post.od.A g⁻¹ = post.od.A := by
     have h := congrArg (fun H : Subgroup G => conjugateSubgroup H g⁻¹) hAg
-    simp [conjugate_conjugate_sasc, conjugate_one_sasc] at h
+    simp [conj_conj_cf, conj_one_cf] at h
     exact h.symm
   let Xinv : Subgroup G := conjugateSubgroup post.od.P g⁻¹
   have hXinvleA : Xinv ≤ post.od.A := by
@@ -170,7 +149,7 @@ public theorem secondCase_linear_aligned_second_chain
       _ = conjugateSubgroup Xinv g := by rw [hEq]
       _ = post.od.P := by
         dsimp [Xinv]
-        simp [conjugate_conjugate_sasc, conjugate_one_sasc]
+        simp [conj_conj_cf, conj_one_cf]
   have hfixInv : g⁻¹ * c.t * (g⁻¹)⁻¹ = c.t := by
     have hcomm : g * c.t = c.t * g := mul_inv_eq_iff_eq_mul.mp hfix
     calc
@@ -196,7 +175,7 @@ public theorem secondCase_linear_aligned_second_chain
   have hMsecond : w.M ⊓ (X ⊔ conjugateSubgroup d.E g) =
       X ⊔ conjugateSubgroup C g := by
     simpa [conjugate_inf_sasc, conjugate_sup_sasc,
-      conjugate_conjugate_sasc, conjugate_one_sasc, hX] using hmapMC
+      conj_conj_cf, conj_one_cf, hX] using hmapMC
   have hCent : conjugateSubgroup
       (Subgroup.centralizer (post.od.A : Set G)) g =
         Subgroup.centralizer (post.od.A : Set G) :=

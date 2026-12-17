@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Monster.B.Dyadic.Elim
-public import Certificates.Certificate3102
+import Certificates.Kernel.BabyMonster.Facts3102
+public import CFSG.Monster.B.Dyadic.Facts
 
 public section
 
@@ -26,7 +27,7 @@ structure BasisFacts : Prop where
   upper : ∀ i < 4371, ∀ k < 4371, i < k → (basisRowsK[i]!.get! k).toNat < 128
 
 theorem basis_facts : BasisFacts := by
-  obtain ⟨h1, h2, h3, h4, -⟩ := Certificates.certificate3102
+  obtain ⟨h1, h2, h3, h4, -⟩ := CertificateChecks.KernelBM.Dy.fact3102_of
   refine ⟨fun i hi => h1 ⟨i, hi⟩, fun i hi => ?_, fun i hi k hk => ?_, fun i hi k hk hik => ?_⟩
   · have := h2 ⟨i, hi⟩
     rw [Bz] at this
@@ -41,7 +42,7 @@ theorem basis_facts : BasisFacts := by
 
 theorem sing_mem_rowLat : ∀ i < 4371, sing 4371 128 i ∈ rowLat := by
   intro i hi
-  obtain ⟨c, hc⟩ := Certificates.certificate3102.2.2.2.2 ⟨i, hi⟩
+  obtain ⟨c, hc⟩ := CertificateChecks.KernelBM.Dy.fact3102_of.2.2.2.2 ⟨i, hi⟩
   have e : sing 4371 128 i = ∑ t : Fin 4371, c t • Bvec t := by
     funext k
     rw [Finset.sum_apply]
@@ -54,11 +55,6 @@ theorem sing_mem_rowLat : ∀ i < 4371, sing 4371 128 i ∈ rowLat := by
     · rw [ite_eq_right h, ite_eq_right (fun e => h (congrArg Fin.val e))]
   rw [e]
   exact rowLat.sum_mem fun t _ => rowLat.smul_mem _ (Bvec_mem t.2)
-
-theorem getBytes_ofFn {m : ℕ} (f : Fin m → UInt8) {k : ℕ} (hk : k < m) :
-    (ByteArray.mk (Array.ofFn f)).get! k = f ⟨k, hk⟩ := by
-  simp only [ByteArray.get!]
-  rw [getElem!_pos (Array.ofFn f) k (by simpa using hk), Array.getElem_ofFn]
 
 theorem smul128_mem_rowLat (v : Fin 4371 → ℤ) :
     (128 : ℤ) • v ∈ rowLat :=

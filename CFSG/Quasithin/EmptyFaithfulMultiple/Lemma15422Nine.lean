@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15422Linear
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.SLTwo
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15423
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -110,41 +112,12 @@ section SL
 
 variable {F : Type*} [Field F]
 
-theorem sl2_eq_one_or_neg_one_of_sq (h2 : (2 : F) ≠ 0) {A : SpecialLinearGroup (Fin 2) F}
-    (hA : A ^ 2 = 1) : A = 1 ∨ A = -1 := by
-  have hA' : (A : Matrix (Fin 2) (Fin 2) F) * (A : Matrix (Fin 2) (Fin 2) F) =
-      Matrix.scalar (Fin 2) 1 := by
-    rw [← Matrix.SpecialLinearGroup.coe_mul, ← sq, hA, Matrix.SpecialLinearGroup.coe_one,
-      map_one]
-  by_cases hns : ∀ t : F, (A : Matrix (Fin 2) (Fin 2) F) ≠ Matrix.scalar (Fin 2) t
-  · exfalso
-    obtain ⟨h1, -⟩ := sq_eq_neg_one_of_sq_eq_scalar A.2 hA' hns
-    rw [hA', map_one] at h1
-    have h00 := congrFun (congrFun h1 0) 0
-    simp only [Matrix.one_apply_eq, Matrix.neg_apply] at h00
-    apply h2
-    linear_combination h00
-  · push Not at hns
-    obtain ⟨t, ht⟩ := hns
-    have hdet := A.2
-    rw [ht, Matrix.det_fin_two] at hdet
-    simp at hdet
-    have : (t - 1) * (t + 1) = 0 := by linear_combination hdet
-    rcases mul_eq_zero.mp this with h | h
-    · left
-      apply Subtype.ext
-      rw [ht, Matrix.SpecialLinearGroup.coe_one, sub_eq_zero.mp h, map_one]
-    · right
-      apply Subtype.ext
-      rw [ht, Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
-        eq_neg_of_add_eq_zero_left h, map_neg, map_one]
-
 theorem sl2_mem_center_iff (h2 : (2 : F) ≠ 0) {A : SpecialLinearGroup (Fin 2) F} :
     A ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F) ↔ A = 1 ∨ A = -1 := by
   constructor
   · intro hA
     obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-    apply sl2_eq_one_or_neg_one_of_sq h2
+    apply specialLinear_two_eq_one_or_neg_one h2
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_pow, ← hrA, ← map_pow, Matrix.SpecialLinearGroup.coe_one]
     simp only [Fintype.card_fin] at hr
@@ -160,24 +133,6 @@ end SL
 section Commutator
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_center_left {a z : G} (hz : z ∈ Subgroup.center G) (x : G) :
-    ⁅a * z, x⁆ = ⁅a, x⁆ := by
-  have hz' : z * x * z⁻¹ = x := by
-    rw [← (Subgroup.mem_center_iff.mp hz x)]
-    group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * x * (a * z)⁻¹ * x⁻¹ = a * (z * x * z⁻¹) * a⁻¹ * x⁻¹ := by group
-    _ = a * x * a⁻¹ * x⁻¹ := by rw [hz']
-
-theorem commutatorElement_mul_center_right {b w : G} (hw : w ∈ Subgroup.center G) (y : G) :
-    ⁅y, b * w⁆ = ⁅y, b⁆ := by
-  have hw' : w * y⁻¹ * w⁻¹ = y⁻¹ := by
-    rw [← (Subgroup.mem_center_iff.mp hw y⁻¹)]
-    group
-  rw [commutatorElement_def, commutatorElement_def]
-  calc y * (b * w) * y⁻¹ * (b * w)⁻¹ = y * b * (w * y⁻¹ * w⁻¹) * b⁻¹ := by group
-    _ = y * b * y⁻¹ * b⁻¹ := by rw [hw']
 
 end Commutator
 
@@ -285,8 +240,8 @@ theorem inf_eq_bot_of_psl_nine
       obtain ⟨A, z, hz, rfl⟩ := hdec x
       obtain ⟨B, w, hw, rfl⟩ := hdec y
       refine ⟨⁅A, B⁆, ?_⟩
-      rw [map_commutatorElement, commutatorElement_mul_center_left (hkerc hz),
-        commutatorElement_mul_center_right (hkerc hw)]
+      rw [map_commutatorElement, uc22p22j_comm_mul_central (hkerc hz),
+        uc22p22j_comm_central_mul (hkerc hw)]
     intro x
     exact hle (hperf ▸ Subgroup.mem_top x)
   have hkerρ : ∀ A, ρ A = 1 ↔ A = 1 ∨ A = -1 := by
@@ -319,7 +274,7 @@ theorem inf_eq_bot_of_psl_nine
     intro y hy
     obtain ⟨A, rfl⟩ := hρ's y
     have : A ^ 2 = 1 := hρ'i (by rw [map_pow, hy, map_one])
-    rcases sl2_eq_one_or_neg_one_of_sq h2 this with rfl | rfl
+    rcases specialLinear_two_eq_one_or_neg_one h2 this with rfl | rfl
     · exact Or.inl (map_one ρ')
     · exact Or.inr rfl
   have hkerK : ∀ y : K, (y : H) ∈ N → y = 1 ∨ y = ρ' (-1) := by

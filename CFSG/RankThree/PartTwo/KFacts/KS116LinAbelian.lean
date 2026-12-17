@@ -3,6 +3,7 @@ module
 public import CFSG.RepresentationTheory.PerfectWeightStabilizerModule
 public import Mathlib.LinearAlgebra.Eigenspace.Pi
 public import CFSG.RankThree.PartTwo.KFacts.KS116LinRep
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,42 +17,6 @@ open scoped commutatorElement
 section Rep
 
 variable {F : Type*} [Field F] {G : Type*} [Group G] {V : Type*} [AddCommGroup V] [Module F V]
-
-private theorem ndc_C_exists_zpow_of_mem_normalizer {H : Type*} [Group H] {C : Subgroup H}
-    [IsCyclic C] {k : H} (hk : k ∈ Subgroup.normalizer (C : Set H)) :
-    ∃ m : ℤ, ∀ c ∈ C, k * c * k⁻¹ = c ^ m := by
-  obtain ⟨m, hm⟩ := MonoidHom.map_cyclic (C.normalizerMonoidHom ⟨k, hk⟩).toMonoidHom
-  exact ⟨m, fun c hc => by simpa using congrArg Subtype.val (hm ⟨c, hc⟩)⟩
-
-theorem commutator_le_centralizer_of_isCyclic' {H : Type*} [Group H] {C K : Subgroup H}
-    [IsCyclic C] (hK : K ≤ Subgroup.normalizer (C : Set H)) :
-    ⁅K, K⁆ ≤ Subgroup.centralizer (C : Set H) := by
-  rw [Subgroup.commutator_le]
-  intro k₁ hk₁ k₂ hk₂
-  obtain ⟨m₁, h₁⟩ := ndc_C_exists_zpow_of_mem_normalizer (hK hk₁)
-  obtain ⟨m₂, h₂⟩ := ndc_C_exists_zpow_of_mem_normalizer (hK hk₂)
-  obtain ⟨n₁, h₁'⟩ := ndc_C_exists_zpow_of_mem_normalizer (Subgroup.inv_mem _ (hK hk₁))
-  obtain ⟨n₂, h₂'⟩ := ndc_C_exists_zpow_of_mem_normalizer (Subgroup.inv_mem _ (hK hk₂))
-  have e₁ : ∀ c ∈ C, (c ^ n₁) ^ m₁ = c := fun c hc => by
-    rw [← h₁ _ (C.zpow_mem hc n₁), ← h₁' c hc]
-    group
-  have e₂ : ∀ c ∈ C, (c ^ n₂) ^ m₂ = c := fun c hc => by
-    rw [← h₂ _ (C.zpow_mem hc n₂), ← h₂' c hc]
-    group
-  refine Subgroup.mem_centralizer_iff.mpr fun c hc => ?_
-  have hc₂ := C.zpow_mem hc n₂
-  have hc₂₁ := C.zpow_mem hc₂ n₁
-  have hc₂₁₂ := C.zpow_mem hc₂₁ m₂
-  have key : ⁅k₁, k₂⁆ * c * ⁅k₁, k₂⁆⁻¹ = c := by
-    calc ⁅k₁, k₂⁆ * c * ⁅k₁, k₂⁆⁻¹
-        = k₁ * (k₂ * (k₁⁻¹ * (k₂⁻¹ * c * k₂⁻¹⁻¹) * k₁⁻¹⁻¹) * k₂⁻¹) * k₁⁻¹ := by
-          rw [commutatorElement_def]; group
-      _ = (((c ^ n₂) ^ n₁) ^ m₂) ^ m₁ := by rw [h₂' c hc, h₁' _ hc₂, h₂ _ hc₂₁, h₁ _ hc₂₁₂]
-      _ = c := by
-          rw [← zpow_mul (c ^ n₂) n₁ m₂, mul_comm n₁ m₂, zpow_mul (c ^ n₂) m₂ n₁, e₂ c hc,
-            e₁ c hc]
-  calc c * ⁅k₁, k₂⁆ = ⁅k₁, k₂⁆ * c * ⁅k₁, k₂⁆⁻¹ * ⁅k₁, k₂⁆ := by rw [key]
-    _ = ⁅k₁, k₂⁆ * c := by group
 
 private theorem ndc_C_isCyclic_units_of_irred [Finite F] [Module.Finite F V] [Nontrivial V]
     (𝒮 : Set (V →ₗ[F] V))
@@ -180,7 +145,7 @@ theorem commute_of_simple_abelian [Finite F] [Module.Finite F V] [Nontrivial V]
   have hmemK : ρ.toHomUnits k ∈ ⁅K.map ρ.toHomUnits, K.map ρ.toHomUnits⁆ := by
     rw [hK']
     exact Subgroup.mem_map_of_mem ρ.toHomUnits hk
-  have hcent := commutator_le_centralizer_of_isCyclic' hKN hmemK
+  have hcent := StandardType.TwE6MaxEleven.maxElevenB_commutator_le_centralizer_of_isCyclic hKN hmemK
   have key := Subgroup.mem_centralizer_iff.mp hcent (ρ.toHomUnits b)
     (Subgroup.mem_map_of_mem ρ.toHomUnits hb)
   have key' := congrArg Units.val key

@@ -21,13 +21,6 @@ theorem xorBits_eq_of_lt {f : ℕ → ℕ} {c m : ℕ} (hc : c < 2 ^ m) :
       Nat.testBit_lt_two_pow (lt_of_lt_of_le hc (Nat.pow_le_pow_right Nat.two_pos (by omega)))]
     simp
 
-theorem xorBits_congr {n : ℕ} {f g : ℕ → ℕ} (h : ∀ j, j < n → f j = g j) (c : ℕ) :
-    xorBits n f c = xorBits n g c := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [xorBits_succ, xorBits_succ, ih fun j hj => h j (by omega), h n (by omega)]
-
 @[expose] def nStep (n q : ℕ) (M cb : ℕ → ℕ → ℕ) (olen : ℕ → ℕ) (i : ℕ)
     (st : List ℕ × List (List ℕ)) : List (List ℕ × List (List ℕ)) :=
   ((List.range (2 ^ n)).filter fun v => v != 0 && olen v == olen (2 ^ i)).filterMap fun v =>
@@ -82,7 +75,7 @@ theorem mem_nSearch {n q : ℕ} {M cb : ℕ → ℕ → ℕ} {olen : ℕ → ℕ
         simp only [newc, List.getElem_map, List.getElem_range, List.mem_filter, beq_iff_eq]
         refine ⟨hmem j hj, ?_⟩
         rw [hM m (by omega) j hj]
-        exact xorBits_congr (fun l hl => (hgetD l hl).symm) _
+        exact KC.Misc.Sp6.Snd.xorBits_congr_f (fun l hl => (hgetD l hl).symm) _
       refine ⟨newc, by simp [newc], hnewc, ?_⟩
       rw [nStates, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
       refine List.mem_flatMap.2 ⟨_, hst, ?_⟩

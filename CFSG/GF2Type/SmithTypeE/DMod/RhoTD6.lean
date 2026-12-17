@@ -74,7 +74,7 @@ theorem rhoMod_wtV (g : TD6) (i : Fin 75735) : rhoMod g (wtV i.val) = wtV (g •
 theorem rhoMod_tvP (k : Fin 365211) : rhoMod ⟨tvP k, tvP_mem k⟩ = tvEquiv k.val := by
   apply LinearEquiv.toLinearMap_injective
   refine ext_wtV fun i => ?_
-  rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, rhoMod_wtV, tvP_smul]
+  rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, rhoMod_wtV, tvP_smul]
   exact (tvEquiv_wtV k.2 i.2).2.symm
 
 theorem rhoMod_conj_tvEquiv (g : TD6) (k : Fin 365211) :
@@ -87,7 +87,7 @@ theorem fModel_rhoMod (g : TD6) (v w : V) : fModel (rhoMod g v) (rhoMod g w) = f
   have key : fModel.compl₁₂ (rhoMod g : V →ₗ[ZMod 2] V) (rhoMod g : V →ₗ[ZMod 2] V) = fModel := by
     refine LinearMap.ext_on_range span_wtV fun i => ?_
     refine LinearMap.ext_on_range span_wtV fun j => ?_
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, rhoMod_wtV]
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, rhoMod_wtV]
     exact fModel_wtV_smul g i j
   have := congrArg (fun B : LinearMap.BilinForm (ZMod 2) V => B v w) key
   simpa using this

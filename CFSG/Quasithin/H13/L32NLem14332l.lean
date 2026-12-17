@@ -103,7 +103,7 @@ theorem eq_of_le_centerOf (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h1222 : 
   have hUB : fsuU T V ≤ B :=
     (fsuU_le_commutator h1332 h1334 h1222 C hii hQ hK).trans
       (Subgroup.commutator_le.mpr hcomm)
-  have hcard := L32NSet14.card_sup_mul_card_inf (X := A) (N := B)
+  have hcard := L32A.TJ1.card_sup_mul_card_inf (X := A) (N := B)
     (hAZ.trans inf_le_left |>.trans (le_normalizer_of_V1_le C hB hBU))
   rw [hABU, hAB, card_fsuU h4 hd, C.card_V1, hAZeq, h4] at hcard
   have hle := Subgroup.card_le_of_le hUB
@@ -146,8 +146,8 @@ theorem card_ge_of_sup_eq (C : Ctx14332 G T L V V₂ g a D)
     (hAZ : A ⊔ centerOf (fsuU T V) = fsuU T V) : 32 ≤ Nat.card ↥A := by
   have hAN : A ≤ Subgroup.normalizer (centerOf (fsuU T V) : Set G) :=
     hAU.trans (C.U_le.trans
-      ((l32nH_le_normalizer_fsuU T V).trans (normalizer_le_normalizer_centerOf _)))
-  have hcard := L32NSet14.card_sup_mul_card_inf hAN
+      ((l32nH_le_normalizer_fsuU T V).trans (normalizer_le_normalizer_centerOf_self _)))
+  have hcard := L32A.TJ1.card_sup_mul_card_inf hAN
   rw [hAZ, card_fsuU h4 hd, h4] at hcard
   have h2 : 2 ≤ Nat.card ↥(A ⊓ centerOf (fsuU T V)) := by
     rw [← C.card_V1]
@@ -174,7 +174,7 @@ theorem isIndecOnSection (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h1222 : S
   exfalso
   have hA32 := card_ge_of_sup_eq C h4 hd hA hAU (sup_centerOf_eq hAU hAt)
   have hB32 := card_ge_of_sup_eq C h4 hd hB hBU (sup_centerOf_eq hBU hBt)
-  have hcard := L32NSet14.card_sup_mul_card_inf (X := A) (N := B)
+  have hcard := L32A.TJ1.card_sup_mul_card_inf (X := A) (N := B)
     (hAU.trans (le_normalizer_of_V1_le C hB hBU))
   rw [hABU, hAB, card_fsuU h4 hd, C.card_V1] at hcard
   nlinarith

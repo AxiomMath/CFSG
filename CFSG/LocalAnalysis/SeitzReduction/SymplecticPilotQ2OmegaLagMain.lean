@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaLagStd
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelLagMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2PositionBHigh
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalSymplecticField
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -47,7 +48,7 @@ theorem exists_perfect_not_embed_of_lagrangian_two {F V : Type} [Field F] [Finit
         ∀ ψ : P →* StatedSp (N - 1) K, ¬ Function.Injective ψ := by
   classical
   have hsO : (s : V ≃ₗ[F] V) ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
-    lag_commutator_le_self _ s.2
+    Subgroup.commutator_le_self _ s.2
   have hss' : (s : V ≃ₗ[F] V) * s = 1 := congrArg Subtype.val hss
   obtain ⟨m, rfl⟩ : ∃ m, N = 2 * m := ⟨N / 2, by omega⟩
   have hmo : Odd m := ⟨m / 2, by omega⟩
@@ -83,7 +84,7 @@ theorem exists_perfect_not_embed_of_lagrangian_two {F V : Type} [Field F] [Finit
   have hΦs : Φ (lagRad m F (Multiplicative.ofAdd (spJ m F))) = s := by
     apply LinearEquiv.toLinearMap_injective
     refine b.ext fun x => ?_
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     rw [← hbx, hΦapp]
     rcases x with a | d
     · rw [lagRadJ_mulVec_inl, hbx, hsl]
@@ -110,7 +111,7 @@ theorem exists_perfect_not_embed_of_lagrangian_two {F V : Type} [Field F] [Finit
   refine ⟨PV.subgroupOf ⁅TauCeti.QuadraticMap.orthogonalGroup Q,
     TauCeti.QuadraticMap.orthogonalGroup Q⁆, ?_, ?_, ?_⟩
   · have : Group.IsPerfect (lagP m F) := Subgroup.isPerfect_iff.2 hPperf
-    exact commutator_top_transfer eP Group.IsPerfect.commutator_eq_top
+    exact commutator_eq_top_of_mulEquiv eP Group.IsPerfect.commutator_eq_top
   · intro p hp
     obtain ⟨g, hg, hgp⟩ := Subgroup.mem_map.1 (Subgroup.mem_subgroupOf.1 hp)
     have hc := mem_centralizer_singleton_iff.1 (lagP_le_centralizer hg)
@@ -160,7 +161,7 @@ theorem spTwoOmegaLagrangianATwoFourInput_holds (κ : Sp2mKind) :
     (N := n + 2) (by omega) (by omega) (by rw [hdim]) s hss hlag hQW
   set eP : P ≃* P.map φ.symm.toMonoidHom :=
     P.equivMapOfInjective φ.symm.toMonoidHom φ.symm.injective with heP
-  have hP'c : commutator (P.map φ.symm.toMonoidHom) = ⊤ := commutator_top_transfer eP hPc
+  have hP'c : commutator (P.map φ.symm.toMonoidHom) = ⊤ := commutator_eq_top_of_mulEquiv eP hPc
   have hwN : g⁻¹ * t * g ∈ normalizer (nsGlobal e : Set G) := Subgroup.le_normalizer hw
   have hP'F : P.map φ.symm.toMonoidHom ≤
       fixedSubgroup ((nsGlobal e).normalizerMonoidHom ⟨g⁻¹ * t * g, hwN⟩) := by

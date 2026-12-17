@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Closed6
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx60
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -116,7 +121,7 @@ theorem Y_inf_P (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K₁
       have := hs.S_normalizes_Pz hII (inv_mem hyS) _ hx
       have e : y⁻¹ * (y * x * y⁻¹) * y⁻¹⁻¹ = x := by group
       rwa [e] at this
-  have h1 := Basic.card_sup_mul_card_inf' (A := Pz S z) (B := Y) hYN
+  have h1 := M.card_sup_mul_card_inf (A := Pz S z) (B := Y) hYN
   have h2 : Nat.card ↥(Pz S z ⊔ Y) ≤ 128 := by
     have := Subgroup.card_le_of_le (sup_le (inf_le_left : Pz S z ≤ S) hYS)
     rw [hS128] at this
@@ -133,12 +138,12 @@ theorem Y_inf_P (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K₁
   have ht₀W : t₀ ∉ Wsub S U := hs.t₀_not_mem_W hII ht₀P.1 ht₀u
   have h4 : Nat.card ↥(Pz S z ⊓ Wsub S U) ≤ 16 := by
     have hle : Pz S z ⊓ Wsub S U ≤ Pz S z := inf_le_left
-    have h5 := Basic.card_mul_relIndex_of_le hle
+    have h5 := ComponentClassification.AutL2Facts.card_mul_relIndex hle
     have hne : (Pz S z ⊓ Wsub S U).relIndex (Pz S z) ≠ 1 := by
       intro h6
       have := Subgroup.relIndex_eq_one.1 h6
       exact ht₀W (this ht₀P).2
-    have hpos : (Pz S z ⊓ Wsub S U).relIndex (Pz S z) ≠ 0 := Basic.relIndex_ne_zero' _ _
+    have hpos : (Pz S z ⊓ Wsub S U).relIndex (Pz S z) ≠ 0 := relIndex_ne_zero_of_finite' _ _
     rw [hP32] at h5
     have hge : 2 ≤ (Pz S z ⊓ Wsub S U).relIndex (Pz S z) := by omega
     by_contra hgt
@@ -274,10 +279,10 @@ theorem invol_E_conj (hII : II4_4_4_center) (hq : II4_4_quat) (h31 : IVK_3_1a_li
     apply he₀U
     rw [h6]
     exact ⟨he₀E, he₀P⟩
-  have hmul := Basic.card_mul_relIndex_of_le hTE
+  have hmul := ComponentClassification.AutL2Facts.card_mul_relIndex hTE
   rw [hE16] at hmul
   have hrel : (E ⊓ Pz S z).relIndex E = 1 ∨ (E ⊓ Pz S z).relIndex E = 2 := by
-    have hpos : (E ⊓ Pz S z).relIndex E ≠ 0 := Basic.relIndex_ne_zero' _ _
+    have hpos : (E ⊓ Pz S z).relIndex E ≠ 0 := relIndex_ne_zero_of_finite' _ _
     by_contra hcon
     push Not at hcon
     have h3 : 3 ≤ (E ⊓ Pz S z).relIndex E := by omega
@@ -287,9 +292,9 @@ theorem invol_E_conj (hII : II4_4_4_center) (hq : II4_4_quat) (h31 : IVK_3_1a_li
     intro x hx y hy hxT hyT
     rcases hrel with h1 | h1
     · exact absurd ((Subgroup.relIndex_eq_one.1 h1) hx) hxT
-    · exact Basic.mul_inv_mem_of_relIndex_two h1 hx hy hxT hyT
+    · exact mul_inv_mem_of_relIndex_eq_two h1 hx hy hxT hyT
   intro e he he2
-  have hee : e * e = 1 := mul_self_eq_one_of_orderOf_eq_two he2
+  have hee : e * e = 1 := mul_self_of_orderOf_eq_two he2
   have he₁ : h⁻¹ * e * h ∈ E := hEh e he
   have he₂ : h⁻¹ * (h⁻¹ * e * h) * h ∈ E := hEh _ he₁
   have hprod : e * (h⁻¹ * e * h) * (h⁻¹ * (h⁻¹ * e * h) * h) = 1 := by
@@ -323,11 +328,11 @@ theorem invol_E_conj (hII : II4_4_4_center) (hq : II4_4_quat) (h31 : IVK_3_1a_li
   have hconj2 : IsConj e (h⁻¹ * (h⁻¹ * e * h) * h) :=
     hconj1.trans (isConj_iff.2 ⟨h⁻¹, by group⟩)
   have ho1 : orderOf (h⁻¹ * e * h) = 2 := by
-    have := orderOf_conj' h⁻¹ e
+    have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq h⁻¹ e
     rw [inv_inv] at this
     rw [this, he2]
   have ho2 : orderOf (h⁻¹ * (h⁻¹ * e * h) * h) = 2 := by
-    have := orderOf_conj' h⁻¹ (h⁻¹ * e * h)
+    have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq h⁻¹ (h⁻¹ * e * h)
     rw [inv_inv] at this
     rw [this, ho1]
   by_cases hT0 : e ∈ E ⊓ Pz S z
@@ -377,7 +382,7 @@ theorem one_class_final (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_re
     · exact hI₁ y h1 hy2
     · exact hI₂ y h1 hy2
   have hrelYS : Y.relIndex S = 2 := by
-    have h1 := Basic.card_mul_relIndex_of_le hYS
+    have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hYS
     rw [hY64, hS128] at h1
     norm_num at h1
     omega
@@ -385,10 +390,10 @@ theorem one_class_final (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_re
     intro s hsS hs2
     by_cases hsY : s ∈ Y
     · exact hIY s hsY hs2
-    · have hss : s * s = 1 := mul_self_eq_one_of_orderOf_eq_two hs2
+    · have hss : s * s = 1 := mul_self_of_orderOf_eq_two hs2
       obtain ⟨g, hg, -⟩ := hs.transfer8 hII Y s hYS hrelYS hsS hsY hss
       have hgo : orderOf (g⁻¹ * s * g) = 2 := by
-        have := orderOf_conj' g⁻¹ s
+        have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g⁻¹ s
         rw [inv_inv] at this
         rw [this, hs2]
       exact (hIY _ hg hgo).trans (isConj_iff.2 ⟨g, by group⟩)
@@ -400,7 +405,7 @@ theorem one_class_final (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_re
   obtain ⟨c, -, hc⟩ := hM.S_top.exists_conj hP
   have hvP' : v ∈ P := hvP (Subgroup.mem_zpowers v)
   rw [hc, M.mem_cj] at hvP'
-  have hw := hIS _ hvP' (by rw [orderOf_conj', hv])
+  have hw := hIS _ hvP' (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hv])
   exact hw.trans (isConj_iff.2 ⟨c⁻¹, by group⟩)
 
 end Setup8

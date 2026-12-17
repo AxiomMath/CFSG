@@ -48,7 +48,7 @@ theorem uc22s217c_false_of_chev (D : Data G) (Ch : Choice2011 G) (h212 : S21_12 
     refine uc22p2214_centralizesBar_conjClosure (hMX hbM) fun K hK k hk => ?_
     have hKC := uc22p2214_calC_of_mem_conjSetOf hL hK
     have h1 : b * k * b⁻¹ * k⁻¹ ∈ pCoreOf 2 D.M :=
-      uc22p22r_pCoreOf_le_of_isSubnormal hKC.1 ((hcb K hK).2 k hk)
+      Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hKC.1 ((hcb K hK).2 k hk)
     have hkX : k ∈ conjClosure D.M L := uc22s217u3a_le_conjClosure hK hk
     have h2 : b * k * b⁻¹ * k⁻¹ ∈ conjClosure D.M L :=
       (conjClosure D.M L).mul_mem ((mem_normalizer_iff.1 (hMX hbM) k).1 hkX)
@@ -60,10 +60,10 @@ theorem uc22s217c_false_of_chev (D : Data G) (Ch : Choice2011 G) (h212 : S21_12 
   have hLM : L ≤ D.M := hL.1.le
   have hnN' : ¬ D.M ≤ normalizer (L : Set G) := fun h =>
     hnN ((Subgroup.normal_subgroupOf_iff_le_normalizer hLM).2 h)
-  obtain ⟨m, hmM, hmN⟩ := IsConcreteLE.not_le_iff_exists.1 hnN'
+  obtain ⟨m, hmM, hmN⟩ := not_le_iff_exists_mem_notMem.1 hnN'
   have hKm : L.map (MulAut.conj m).toMonoidHom ∈ conjSetOf D.M L := ⟨m, hmM, rfl⟩
   have hne : L.map (MulAut.conj m).toMonoidHom ≠ L := fun he =>
-    hmN (UC6S846.mem_normalizer_iff_map_conj.2 he)
+    hmN (sz32b_mem_normalizer_iff_map.2 he)
   have hLX : L ≤ conjClosure D.M L :=
     uc22s217u3a_le_conjClosure ⟨1, D.M.one_mem, by ext x; simp⟩
   have hKX : L.map (MulAut.conj m).toMonoidHom ≤ conjClosure D.M L :=
@@ -100,7 +100,7 @@ theorem uc22s217c_not_isL2Odd (D : Data G) (Ch : Choice2011 G) (h212 : S21_12 D 
       exact CFSG.Blueprint.LieModel.of_mulEquiv e hLq
     have : IsSimpleGroup (Bar2 K) :=
       CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (t := .PSL) (by decide) hKq
-    obtain ⟨e⟩ := uc22p21k_barInf_equiv_of_center_bot hKC.2.2 (uc22p21k_center_eq_bot hKC.2.2)
+    obtain ⟨e⟩ := uc22p21k_barInf_equiv_of_center_bot hKC.2.2 (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hKC.2.2)
     exact ⟨q, hq, by omega, .PSL, 2, 1, hKq.admissible,
       CFSG.Blueprint.LieModel.of_mulEquiv e.symm hKq⟩
 

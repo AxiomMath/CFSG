@@ -8,6 +8,10 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614IIndex
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614IL32Y
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank621Faith
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,13 +23,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {P : Sylow 3 G} {M : Subgroup G} {x z b : G}
   {H S K : Subgroup G} {f : ↥K →* GL32}
-
-omit [Finite G] in
-theorem mem_normalizer_commutator {H₁ H₂ : Subgroup G} {g : G}
-    (h1 : g ∈ normalizer (H₁ : Set G)) (h2 : g ∈ normalizer (H₂ : Set G)) :
-    g ∈ normalizer ((⁅H₁, H₂⁆ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at h1 h2 ⊢
-  rw [map_commutator, h1, h2]
 
 theorem inf_centralizer_le_core (hyp : Hyp P M x z H S) {U W : Subgroup G}
     (hOU : pCoreOf 2 H ≤ U) : W ⊓ centralizer (U : Set G) ≤ pCoreOf 2 H := by
@@ -52,20 +49,20 @@ theorem L32Data.campbell_hyp (h2813 : KFactLemma2813) (hOF : OmegaFalse G) (hCT 
   have htM : t ∈ M := normalizer_S_le_M hyp htS
   have htB : t ∈ normalizer ((zpowers x ⊔ zpowers z : Subgroup G) : Set G) := by
     rw [h.B_eq]
-    refine CFSG.Goldschmidt.G310.le_normalizer_sup (A := zpowers t) (zpowers_le.2 ?_)
+    refine le_normalizer_sup' (A := zpowers t) (zpowers_le.2 ?_)
       (zpowers_le.2 ?_) (mem_zpowers t)
     · rw [mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]
       change zpowers (t * z * t⁻¹) = zpowers z
       rw [htz, zpowers_inv]
     · refine centralizer_le_normalizer _ ?_
-      rw [centralizer_zpowers_eq]
+      rw [centralizer_zpowers']
       exact mem_centralizer_singleton_iff.2 htb
   obtain ⟨T, Y, hTsyl, hST, hBT, htT, hY3, hYM, hBY, hYT, hzc, hcen, hYr, hY27⟩ :=
     exists_T_Y hyp hα htM htB htS htn
   have hT2 : IsPGroup 2 T := hTsyl.2.1
   have hz3 : z ^ 3 = 1 := z_pow_three hyp
   have hz1 : z ≠ 1 := z_ne_one hyp
-  have hzY : z ∈ Y := hBY (mem_sup_right (mem_zpowers z))
+  have hzY : z ∈ Y := hBY (Subgroup.mem_sup_right (mem_zpowers z))
   have hTV : omegaCenter T ≤ omegaCenter S :=
     omegaCenter_le_omegaCenter hST (fun w hw =>
       core_le_S hyp (inf_centralizer_le_core hyp (core_le_S hyp) hw))
@@ -89,7 +86,7 @@ theorem L32Data.campbell_hyp (h2813 : KFactLemma2813) (hOF : OmegaFalse G) (hCT 
       intro k hk
       rw [mem_centralizer_iff]
       intro v hv
-      exact hVX v (hTV hv) (hcom v hv).symm k (mem_sup_left hk)
+      exact hVX v (hTV hv) (hcom v hv).symm k (Subgroup.mem_sup_left hk)
     have hN : IsTwoLocal (normalizer ((omegaCenter T : Subgroup G) : Set G)) :=
       ⟨omegaCenter T, omegaCenter_ne_bot hT2 hTne, hT2.to_le (omegaCenter_le T), rfl⟩
     have hrank : 3 ≤ CFSG.Open.pRank 3 (normalizer ((omegaCenter T : Subgroup G) : Set G) ⊓ M) := by
@@ -132,8 +129,8 @@ theorem L32Data.campbell_hyp (h2813 : KFactLemma2813) (hOF : OmegaFalse G) (hCT 
       fun y hy => mem_centralizer_iff.2 fun v hv => hBc v hv y hy
     have hYQ : Y ≤ normalizer ((Y ⊓ centralizer ((omegaCenter T : Subgroup G) : Set G) :
         Subgroup G) : Set G) :=
-      CFSG.Goldschmidt.G310.le_normalizer_inf le_normalizer
-        (hYT₁.trans (CFSG.Goldschmidt.G310.normalizer_le_normalizer_centralizer' _))
+      CFSG.le_normalizer_inf_of_le le_normalizer
+        (hYT₁.trans (normalizer_le_centralizer_normalizer _))
     have hBQ : zpowers x ⊔ zpowers z ≤ Y ⊓ centralizer ((omegaCenter T : Subgroup G) : Set G) :=
       le_inf hBY hBC
     have hCT₀ : centralizer ((omegaCenter T : Subgroup G) : Set G) ≤
@@ -168,15 +165,15 @@ theorem L32Data.campbell_hyp (h2813 : KFactLemma2813) (hOF : OmegaFalse G) (hCT 
       refine le_centralizer_iff.2 (commutator_le.2 fun v hv y hy => ?_)
       rw [mem_centralizer_iff]
       intro k hk
-      have := k3' v (hTV hv) (hcom v hv).symm y hy k (mem_sup_left hk)
+      have := k3' v (hTV hv) (hcom v hv).symm y hy k (Subgroup.mem_sup_left hk)
       rw [commutatorElement_def]
       exact this.symm
     have hQ : Y ⊓ normalizer ((zpowers x ⊔ zpowers z : Subgroup G) : Set G) ≤
         normalizer (T₀ : Set G) := fun g hg =>
-      mem_normalizer_commutator (hYT₁ hg.1) hg.2
+      mem_normalizer_commutator_of_mem (hYT₁ hg.1) hg.2
     refine ⟨T₀, Y ⊓ normalizer ((zpowers x ⊔ zpowers z : Subgroup G) : Set G), hT₀T, hT₀1,
       hKC.trans (centralizer_le_normalizer _),
-      fun g hg => mem_normalizer_commutator (hBT₁ hg) (le_normalizer hg), hQ,
+      fun g hg => mem_normalizer_commutator_of_mem (hBT₁ hg) (le_normalizer hg), hQ,
       le_inf hBY le_normalizer, inf_le_left, exists_three_normalizer hyp hα hY3 hYr hBY⟩
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614I

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.Ctx24
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -37,7 +40,7 @@ theorem A_pow_four (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_recipro
     hs.A_comm hII hq hrec _ (Subgroup.mem_sup_left ha₁) _ (Subgroup.mem_sup_right ha₂)
   have hc' : Commute a₁ a₂ := hc
   have h4 : (a₁ * a₂) ^ 4 = 1 := by rw [hc'.mul_pow, h1, h2, one_mul]
-  rw [← Basic.pow_four_eq]
+  rw [← pow_four_eq]
   exact h4
 
 theorem eps_mem_U (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)
@@ -118,7 +121,7 @@ theorem relIndex_W₀_W (hII : II4_4_4_center) (hq : II4_4_quat)
   intro b hb hbn
   have hbn' : b ∉ S1 S K₁ := fun h' => hbn (Subgroup.mem_inf.2 ⟨hb, h'⟩)
   have hw₀inv : w₀⁻¹ ∉ S1 S K₁ := fun h' => hw₀n (by simpa using inv_mem h')
-  have h1 := Basic.mul_inv_mem_of_relIndex_two hS1S hb.1 (inv_mem hw₀W.1) hbn' hw₀inv
+  have h1 := mul_inv_mem_of_relIndex_eq_two hS1S hb.1 (inv_mem hw₀W.1) hbn' hw₀inv
   rw [inv_inv] at h1
   exact Subgroup.mem_inf.2 ⟨mul_mem hb hw₀W, h1⟩
 

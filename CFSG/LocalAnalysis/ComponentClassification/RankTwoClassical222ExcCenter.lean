@@ -37,7 +37,7 @@ theorem IsHyp212.exists_pair {H : Type} [Group H] {P : Subgroup H} (hP : IsHyp21
     have h4 := hP.four_le
     rw [← h, hc] at h4
     omega
-  obtain ⟨v, hv, hvu⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨v, hv, hvu⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨u, hu, v, hv, hu1', fun h => hvu (h ▸ one_mem _), fun h => hvu (h ▸ mem_zpowers u), ?_⟩
   have h1 := hP.sq_eq_one _ (mul_mem hu hv)
   have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hP.sq_eq_one u hu)
@@ -52,7 +52,7 @@ include hH
 
 theorem sq_mem_of_mem_sup {x : G} (hx : x ∈ T ⊔ A) : x ^ 2 ∈ A := by
   rw [sup_comm] at hx
-  obtain ⟨a, ha, t, ht, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hH.le_normalizer hx
+  obtain ⟨a, ha, t, ht, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hH.le_normalizer hx
   have hta : t * a * t⁻¹ ∈ A := (mem_normalizer_iff.mp (hH.le_normalizer ht) a).mp ha
   have h : (a * t) ^ 2 = a * (t * a * t⁻¹) * t ^ 2 := by rw [sq, sq]; group
   rw [h, hH.sq_eq_one ht, mul_one]
@@ -61,8 +61,8 @@ theorem sq_mem_of_mem_sup {x : G} (hx : x ∈ T ⊔ A) : x ^ 2 ∈ A := by
 theorem commutator_mem_of_mem_sup {x y : G} (hx : x ∈ T ⊔ A) (hy : y ∈ T ⊔ A) :
     x * y * x⁻¹ * y⁻¹ ∈ A := by
   rw [sup_comm] at hx hy
-  obtain ⟨a, ha, t, ht, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hH.le_normalizer hx
-  obtain ⟨b, hb, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hH.le_normalizer hy
+  obtain ⟨a, ha, t, ht, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hH.le_normalizer hx
+  obtain ⟨b, hb, s, hs, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hH.le_normalizer hy
   have htb : t * b * t⁻¹ ∈ A := (mem_normalizer_iff.mp (hH.le_normalizer ht) b).mp hb
   have hsa : s * a⁻¹ * s⁻¹ ∈ A :=
     (mem_normalizer_iff.mp (hH.le_normalizer hs) a⁻¹).mp (inv_mem ha)
@@ -74,8 +74,8 @@ theorem commutator_mem_of_mem_sup {x y : G} (hx : x ∈ T ⊔ A) (hy : y ∈ T �
 theorem commute_of_mem_center {z : G} (hzA : z ∈ A) (hzC : z ∈ centralizer (A : Set G))
     {x : G} (hx : x ∈ T ⊔ A) : z * x = x * z := by
   rw [sup_comm] at hx
-  obtain ⟨a, ha, t, ht, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hH.le_normalizer hx
-  obtain ⟨b, hb, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer
+  obtain ⟨a, ha, t, ht, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hH.le_normalizer hx
+  obtain ⟨b, hb, c, hc, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup
     (Subgroup.centralizer_le_normalizer (A : Set G)) (hH.le_sup ht)
   have h1 : Commute z a := ((mem_centralizer_iff.mp hzC) a ha).symm
   have h2 : Commute z b := ((mem_centralizer_iff.mp hzC) b hb).symm
@@ -126,11 +126,11 @@ theorem centralizer_commute {c d : G} (hcX : c ∈ T ⊔ A) (hcC : c ∈ central
     (hdX : d ∈ T ⊔ A) (hdC : d ∈ centralizer (A : Set G)) : c * d = d * c := by
   obtain ⟨u, huA, huC, hu⟩ := hH.exists_sq_eq_one_mul hcX hcC
   obtain ⟨v, hvA, hvC, hv⟩ := hH.exists_sq_eq_one_mul hdX hdC
-  have h := hH.commute_of_sq_eq_one (mul_mem hcX (mem_sup_right huA)) (mul_mem hcC huC)
-    (mul_mem hdX (mem_sup_right hvA)) (mul_mem hdC hvC) hu hv
+  have h := hH.commute_of_sq_eq_one (mul_mem hcX (Subgroup.mem_sup_right huA)) (mul_mem hcC huC)
+    (mul_mem hdX (Subgroup.mem_sup_right hvA)) (mul_mem hdC hvC) hu hv
   have hud : u * d = d * u := hH.commute_of_mem_center huA huC hdX
   have hvc : v * c = c * v := hH.commute_of_mem_center hvA hvC hcX
-  have huv : u * v = v * u := hH.commute_of_mem_center huA huC (mem_sup_right hvA)
+  have huv : u * v = v * u := hH.commute_of_mem_center huA huC (Subgroup.mem_sup_right hvA)
   calc c * d = c * u * (d * v) * (u * v)⁻¹ := by
         rw [show c * u * (d * v) = c * (u * d) * v by group, hud]; group
     _ = d * v * (c * u) * (u * v)⁻¹ := by rw [h]
@@ -138,12 +138,12 @@ theorem centralizer_commute {c d : G} (hcX : c ∈ T ⊔ A) (hcC : c ∈ central
         rw [show d * v * (c * u) = d * (v * c) * u by group, hvc, huv]; group
 
 theorem exists_aPart_sq {t : G} (ht : t ∈ T) : ∃ p : G, IsAPart A t p ∧ p ^ 2 = 1 := by
-  obtain ⟨a, ha, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer
+  obtain ⟨a, ha, c, hc, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup
     (Subgroup.centralizer_le_normalizer (A : Set G)) (hH.le_sup ht)
   have hcX : c ∈ T ⊔ A := by
     have h : c = a⁻¹ * (a * c) := by group
     rw [h]
-    exact mul_mem (mem_sup_right (inv_mem ha)) (mem_sup_left ht)
+    exact mul_mem (Subgroup.mem_sup_right (inv_mem ha)) (Subgroup.mem_sup_left ht)
   obtain ⟨w, hwA, hwC, hw⟩ := hH.exists_sq_eq_one_mul hcX hc
   have hac : Commute a c := (mem_centralizer_iff.mp hc) a ha
   have haw : Commute a w := (mem_centralizer_iff.mp hwC) a ha
@@ -161,8 +161,8 @@ theorem exists_aPart_sq {t : G} (ht : t ∈ T) : ∃ p : G, IsAPart A t p ∧ p 
 
 theorem commute_aPart_of {t s p q : G} (ht : t ∈ T) (hs : s ∈ T) (hp : IsAPart A t p)
     (hq : IsAPart A s q) : p * q = q * p := by
-  have hcX : p⁻¹ * t ∈ T ⊔ A := mul_mem (mem_sup_right (inv_mem hp.1)) (mem_sup_left ht)
-  have hdX : q⁻¹ * s ∈ T ⊔ A := mul_mem (mem_sup_right (inv_mem hq.1)) (mem_sup_left hs)
+  have hcX : p⁻¹ * t ∈ T ⊔ A := mul_mem (Subgroup.mem_sup_right (inv_mem hp.1)) (Subgroup.mem_sup_left ht)
+  have hdX : q⁻¹ * s ∈ T ⊔ A := mul_mem (Subgroup.mem_sup_right (inv_mem hq.1)) (Subgroup.mem_sup_left hs)
   have hcC : p⁻¹ * t ∈ centralizer (A : Set G) := by
     have h := inv_mem hp.2.2
     rwa [mul_inv_rev, inv_inv] at h
@@ -218,7 +218,7 @@ theorem exists_hyp212 : ∃ P : Subgroup G, P ≤ A ∧ (∀ x ∈ P, x ^ 2 = 1)
         exact hq⟩
     have hP'S : P ⊔ zpowers p ∈ S := by
       refine ⟨sup_le hPA (zpowers_le.mpr hp.1), le_trans hT0 le_sup_left, fun x hx => ?_⟩
-      obtain ⟨q, hq, h, hh, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer (zpowers_le.mpr hpN) hx
+      obtain ⟨q, hq, h, hh, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup (zpowers_le.mpr hpN) hx
       obtain ⟨hq2, hqC, s, hs, hqs⟩ := hPx q hq
       have hh' : h = 1 ∨ h = p := by
         obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hh
@@ -243,7 +243,7 @@ theorem exists_hyp212 : ∃ P : Subgroup G, P ≤ A ∧ (∀ x ∈ P, x ^ 2 = 1)
         have hts : t = s := by
           rw [eq_inv_of_mul_eq_one_right hst1, inv_eq_of_mul_eq_one_right hss]
         exact hno q hq (hts ▸ hqs)
-    have hpP : p ∈ P := hmax hP'S le_sup_left (mem_sup_right (mem_zpowers p))
+    have hpP : p ∈ P := hmax hP'S le_sup_left (Subgroup.mem_sup_right (mem_zpowers p))
     exact hno p hpP hp
   choose f hfP hf using hall
   have hinj : Function.Injective (fun t : T => (⟨f t t.2, hfP t t.2⟩ : P)) := by

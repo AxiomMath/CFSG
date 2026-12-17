@@ -43,24 +43,6 @@ open Subgroup Pointwise
 
 namespace CFSG.GH74.Uniqueness.SU.SU2
 
-theorem exists_sylow_le_of_odd_index {X : Type*} [Group X] [Finite X] {H : Subgroup X}
-    (hodd : Odd H.index) : ∃ S : Sylow 2 X, (S : Subgroup X) ≤ H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P₀⟩ : Nonempty (Sylow 2 H) := inferInstance
-  have hcard : Nat.card ↥((P₀ : Subgroup H).map H.subtype) =
-      2 ^ (Nat.card X).factorization 2 := by
-    rw [Subgroup.card_map_of_injective H.subtype_injective, P₀.card_eq_multiplicity]
-    congr 1
-    have h1 : Nat.card X = H.index * Nat.card H := (Subgroup.index_mul_card H).symm
-    have hne1 : H.index ≠ 0 := Subgroup.FiniteIndex.index_ne_zero
-    have hne2 : Nat.card H ≠ 0 := Nat.card_pos.ne'
-    rw [h1, Nat.factorization_mul hne1 hne2]
-    have : ¬ 2 ∣ H.index := by
-      rw [Nat.odd_iff] at hodd
-      omega
-    simp [Nat.factorization_eq_zero_of_not_dvd this]
-  exact ⟨Sylow.ofCard _ hcard, Subgroup.map_subtype_le _⟩
-
 theorem le_of_odd_card_of_index_pow {X : Type*} [Group X] [Finite X] {K Y : Subgroup X}
     [K.Normal] (hY : Odd (Nat.card Y)) {a : ℕ} (hK : K.index = 2 ^ a) : Y ≤ K := by
   intro y hy

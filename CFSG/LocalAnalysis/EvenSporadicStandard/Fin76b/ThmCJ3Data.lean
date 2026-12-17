@@ -2,7 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.ThmCDataModel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.J3
-public import Certificates.Certificate25510
+import Certificates.Kernel.SporSch.PairJ3.C81Facts
+import Certificates.Kernel.Sporadic.OddCore.J3OutSylF
+import Certificates.Kernel.Sporadic.OddCore.J3SylData
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.ThmCJ3Check
 
 public section
 
@@ -12,8 +15,6 @@ open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier
 open CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native
 open CFSG.EvenSporadicStandard.HypOne CFSG.EvenSporadicStandard.HypOne.J3
 
-private theorem sylXList_eq' : sylXList = (mulClosureH 6156 sylXGens 256).1 := sylXList_fst
-
 private theorem sylXList_eq'' : sylXList = (mulClosureH 6156 j3SylowGenTbls.toArray 256).1 := by
   rw [sylXList_fst, sylXGens]
 
@@ -22,11 +23,11 @@ theorem outerData_j3P :
   have hD := j3_groupData
   have hn : 6156 < 2 ^ 32 := by norm_num
   obtain ⟨hU2, -, -, -, -, -, hSR, -, -⟩ :=
-    j3_centData
+    CertificateChecks.KernelSporSch.PJ3C81.concl
   obtain ⟨e, he, -, -, hcardAut⟩ := ctuc_j3_full_automorphism_permutation_model
   have hfin : Finite (MulAut ↥j3P) :=
     Nat.finite_of_card_ne_zero (by rw [hcardAut]; norm_num)
-  have hsyl := Certificates.certificate24431.1
+  have hsyl := CertificateChecks.KernelSpor.J3SylData.facts24431.1
   simp only [CFSG.EvenSporadicStandard.HypOne.J3.sylowData, Bool.and_eq_true] at hsyl
   obtain ⟨⟨⟨⟨⟨⟨⟨hu, ht0⟩, ht1⟩, hs0⟩, hs1⟩, hs2⟩, hz0⟩, hz1⟩ := hsyl
   simp only [sylowFourOK, Bool.and_eq_true, beq_iff_eq] at hs1
@@ -37,9 +38,9 @@ theorem outerData_j3P :
   have hsginv : ∀ x ∈ sylXGens, invOK 6156 x (invT 6156 x) = true := fun x hx => (hsg x hx).1.2
   obtain ⟨hErep, hcov, hcard⟩ :=
     enum_spec hn hsgA hsginv htree (closedOK_of_closedOKH hclosed) hdist
-  rw [← sylXList_eq'] at hErep
-  rw [← sylXList_eq'] at hcov
-  rw [← sylXList_eq'] at hcard
+  rw [← sylXList_fst] at hErep
+  rw [← sylXList_fst] at hcov
+  rw [← sylXList_fst] at hcard
   rw [← sylXList_eq''] at hsize
   rw [← sylXList_eq''] at hdist
   set S := closure (tp 6156 '' {x | x ∈ sylXGens}) with hSdef
@@ -53,7 +54,7 @@ theorem outerData_j3P :
       simp only [memR, Bool.and_eq_true] at h2
       exact mem_centralizer_singleton_iff.2 ((commTT_iff (rep_tp (hsgA x hx)) rt0).1 h2.2)
     exact fun x hx => mem_centralizer_singleton_iff.1 (hle hx)
-  have hchk := Certificates.certificate25510
+  have hchk := CertificateChecks.KernelSpor.J3OutSyl.facts25510
   simp only [j3OuterCheck, Bool.and_eq_true] at hchk
   obtain ⟨⟨hA, hB⟩, hC⟩ := hchk
   rw [Array.any_eq_true] at hA hC
@@ -67,7 +68,7 @@ theorem outerData_j3P :
       tablePerm 6156 sylXList[k]! ∈ S := hErep
   have htS : t ∈ S := by
     obtain ⟨hr, hm⟩ := hE k0 hk0
-    have := (tblEq_iff_eq hr rt0).1 hk0e
+    have := (KS.Tbl.tblEq_iff_eq hr rt0).1 hk0e
     rw [← this]
     exact hm
   have hcenS : ∀ y ∈ S, (∀ x ∈ S, x * y = y * x) → y = 1 ∨ y = t := by
@@ -84,7 +85,7 @@ theorem outerData_j3P :
     · rw [hall] at h
       exact absurd h (by decide)
     · exact Or.inl ((tblEq_idT_iff hn hrep).1 h)
-    · exact Or.inr ((tblEq_iff_eq hrep rt0).1 h)
+    · exact Or.inr ((KS.Tbl.tblEq_iff_eq hrep rt0).1 h)
   obtain ⟨hP0, h20, -, -, -, -, -, -⟩ := class_data
   have ht2 : t * t = 1 := by
     rw [← sq, htdef, ← h20]
@@ -97,7 +98,7 @@ theorem outerData_j3P :
     simp only [Bool.and_eq_true] at hk1e
     obtain ⟨hr, hm⟩ := hE k1 hk1
     refine ⟨_, (hD.sift _ _ hr).1 hk1e.2, ?_⟩
-    exact (tblEq_iff_eq (Rep.compT (Rep.compT hr hr) (Rep.compT hr hr)) rt0).1 hk1e.1
+    exact (KS.Tbl.tblEq_iff_eq (Rep.compT (Rep.compT hr hr) (Rep.compT hr hr)) rt0).1 hk1e.1
   have hSR' : S ≤ j3R := hSR
   have hKcard : Nat.card (S.subgroupOf j3R) = 256 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSR').toEquiv, hcard]

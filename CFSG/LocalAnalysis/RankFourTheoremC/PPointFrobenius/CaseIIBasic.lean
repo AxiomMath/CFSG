@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.LemmaQ
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -14,18 +16,6 @@ open scoped MatrixGroups commutatorElement
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
 
 open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools CFSG.AGLEmbedding
-
-theorem isPerfect_of_isSimpleGroup_of_nonabelian {H : Type*} [Group H] [IsSimpleGroup H]
-    (hab : ∃ a b : H, a * b ≠ b * a) : Group.IsPerfect H := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator H) with h | h
-  · obtain ⟨a, b, hab⟩ := hab
-    have hmem : ⁅a, b⁆ ∈ commutator H := by
-      rw [_root_.commutator_def]
-      exact commutator_mem_commutator (mem_top a) (mem_top b)
-    rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-    exact absurd hmem hab
-  · exact h
 
 namespace FrobCaseIIHyp
 
@@ -122,7 +112,7 @@ theorem nonabelian (h : FrobCaseIIHyp p n L U x) : ∃ a b : L, a * b ≠ b * a 
 
 theorem isPerfect (h : FrobCaseIIHyp p n L U x) : Group.IsPerfect L := by
   have := h.isSimpleGroup
-  exact isPerfect_of_isSimpleGroup_of_nonabelian h.nonabelian
+  exact Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup h.nonabelian
 
 theorem commutator_eq (h : FrobCaseIIHyp p n L U x) : ⁅L, L⁆ = L := by
   have := h.isPerfect
@@ -156,7 +146,7 @@ theorem mem_zpowers_of_mem_centralizer (h : FrobCaseIIHyp p n L U x) {g : Y}
       exact (Commute.zpow_left hgx k).eq)
   have hBe : CFSG.Open.IsElemAbelian p (zpowers x ⊔ zpowers g) :=
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting p
-      (CFSG.Open.isElemAbelian_zpowers h.pow_eq_one) (CFSG.Open.isElemAbelian_zpowers hgp) hxC
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one h.pow_eq_one) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hgp) hxC
   have hBc : Nat.card (zpowers x ⊔ zpowers g : Subgroup Y) = p ^ 2 := by
     rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers h.prime (zpowers x) hgp hgx' ?_,
       Nat.card_zpowers, h.orderOf_eq, sq]

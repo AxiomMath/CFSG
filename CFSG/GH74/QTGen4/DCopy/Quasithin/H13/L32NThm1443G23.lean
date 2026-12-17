@@ -6,6 +6,9 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1445d
 public import CFSG.GH74.QTGen4.Recog.G23.Consumer
 public import CFSG.GH74.QTGen4.Recog.G23.Abstract
 public import CFSG.Quasithin.H13.GoldschmidtQ8SqE9
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -145,7 +148,7 @@ theorem g23Ctx_F4 (h : Hyp14310One G T L V) (h13322 : Stmt13_3_2_two_F4) (hV : S
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (l32nH T V)
   have hHNK : l32nH T V ≤ Subgroup.normalizer ((oTwoUpper (l32nH T V) : Subgroup G) : Set G) := by
     rw [← hsup]
-    exact CFSG.GH74.QTGen4.Recog.G23.le_normalizer_sup_aux (hHN 0) (hHN 1)
+    exact Ch4.CentK.le_normalizer_sup_centKU5 (hHN 0) (hHN 1)
   have hTK : T ≤ oTwoUpper (l32nH T V) ⊔
       CFSG.conjugate (fsuU T V ⊓ Subgroup.centralizer (V₂ : Set G)) g :=
     hT.le.trans (sup_le ((hUQ.le.trans hQK).trans le_sup_left) le_sup_right)
@@ -158,7 +161,7 @@ theorem g23Ctx_F4 (h : Hyp14310One G T L V) (h13322 : Stmt13_3_2_two_F4) (hV : S
     refine ⟨hK₁, hK₂, hHN 0, hHN 1, he₁, he₂, hindex, ?_, ?_⟩
     · rw [hinf, ← hUQ, hZV1, hV1]
     · rw [hinf, ← hUQ, hZV1]
-      exact normalizer_eq_centralizer_self_of_card_two hV1
+      exact CFSG.normalizer_eq_centralizer_of_card_two hV1
   have htwo : G23Type.G23Two L := by
     have hFL : quasithinGenFitting L = pCoreOf 2 L := h.fsu.faithful.2.2.1
     have hVL := h14444 G T L V h hext h32 hG2
@@ -193,7 +196,7 @@ theorem thm1443One_of_core_G23_F4
   have h14453 := lemma1445Three_of_inputs_F4 h1332 h1334 h1222 h12213 h37 h38 h39 hRest h14451
   intro G _ _ T L V h hext h32
   by_contra hG2
-  obtain ⟨H, H₁, H₂, M, hctx⟩ := h.g23Ctx_F4 (stmt13_3_2_two_of_stmt13_3_2_F4 h1332)
+  obtain ⟨H, H₁, H₂, M, hctx⟩ := h.g23Ctx_F4 (stmt13_3_2_two_of_F4 h1332)
     (stmtL32NModule_of_inputs_F4 h1332 h1334) h1222 h12213 (lemma12_8_4_F4 h1222 h37 h38 h39)
     (lemma1444One_of_inputs_F4 h1332 h1334 h1222 h12213 h37 h38 h39 hRest)
     (lemma1444Two_of_inputs_F4 h1332 h1334 h1222 h12213 h37 h38 h39 hRest

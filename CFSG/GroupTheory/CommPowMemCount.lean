@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Pointwise.Set.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -202,14 +204,6 @@ private theorem powMulHom_range {G : Type*} [Group G] {A X : Subgroup G}
     · intro x hx
       exact ⟨(1, ⟨x, hx⟩), by simp [powMulHom]⟩
 
-private theorem powMulHom_card {G : Type*} [Group G] {A X : Subgroup G}
-    (hc : ∀ a ∈ A, ∀ x ∈ X, a * x = x * a) :
-    Nat.card ↥(A ⊔ X) * Nat.card ↥(A ⊓ X) = Nat.card A * Nat.card X := by
-  have h := Subgroup.card_ker_mul_card_range (powMulHom hc)
-  rw [powMulHom_range hc, powMulHom_ker_card hc, Nat.card_prod] at h
-  rw [Nat.mul_comm (Nat.card ↥(A ⊓ X)) (Nat.card ↥(A ⊔ X))] at h
-  exact h
-
 private theorem card_join_eq_card_mul_set {G : Type*} [Group G] {A X : Subgroup G}
     (hcomm : ∀ a ∈ A, ∀ x ∈ X, a * x = x * a) :
     Nat.card ↥(A ⊔ X) = Nat.card ↥((A : Set G) * (X : Set G)) := by
@@ -247,7 +241,7 @@ private theorem card_mul_set_le_torsion {G : Type*} [Group G] {C A D : Subgroup 
   have hXcard : Nat.card X ≤ Nat.card ↥(A ⊓ D) * Nat.card T :=
     powMemSubgroup_card_le hDC hC n
   have hcard : Nat.card ↥(A ⊔ X) * Nat.card ↥(A ⊓ X) = Nat.card A * Nat.card X :=
-    powMulHom_card hcomm
+    card_sup_mul_card_inf_of_comm hcomm
   have hAXcard : Nat.card ↥(A ⊔ X) = Nat.card ↥((A : Set G) * (X : Set G)) :=
     card_join_eq_card_mul_set hcomm
   have : Nonempty ↥(A ⊓ D) := ⟨⟨1, A.one_mem, D.one_mem⟩⟩

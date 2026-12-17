@@ -43,6 +43,9 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Fin.VecNotation
 
 public section
 
@@ -449,12 +452,6 @@ theorem dotProduct_split (l : List I) (hl : l.Nodup) (v w : I → ℤ) :
   rw [dotProduct, ← Finset.sum_add_sum_compl l.toFinset, List.sum_toFinset _ hl]
 
 omit [Fintype I] [DecidableEq I] in
-theorem eq_zero_of_sum_mul_self_eq_zero {S : Finset I} {v : I → ℤ}
-    (h : ∑ j ∈ S, v j * v j = 0) {j : I} (hj : j ∈ S) : v j = 0 :=
-  mul_self_eq_zero.mp
-    ((Finset.sum_eq_zero_iff_of_nonneg fun i _ => mul_self_nonneg (v i)).mp h j hj)
-
-omit [Fintype I] [DecidableEq I] in
 theorem sum_mul_self_nonneg (S : Finset I) (v : I → ℤ) : 0 ≤ ∑ j ∈ S, v j * v j :=
   Finset.sum_nonneg fun j _ => mul_self_nonneg (v j)
 
@@ -577,15 +574,6 @@ omit [Fintype I] [DecidableEq I] in
 theorem eq_mul_of_mul_eq {a x s : ℤ} (hx : x * x = 1) (h : a * x = s) : a = s * x := by
   linear_combination x * h - a * hx
 
-omit [Fintype I] [DecidableEq I] in
-theorem mul_self_of_sign {x : ℤ} (hx : x = 1 ∨ x = -1) : x * x = 1 := by
-  rcases hx with rfl | rfl <;> norm_num
-
-omit [Fintype I] [DecidableEq I] in
-theorem sign_mul {x y : ℤ} (hx : x = 1 ∨ x = -1) (hy : y = 1 ∨ y = -1) :
-    x * y = 1 ∨ x * y = -1 := by
-  rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> norm_num
-
 theorem vanish_of_rest_eq_zero {l : List I} {v : I → ℤ}
     (h : ∑ j ∈ l.toFinsetᶜ, v j * v j = 0) : ∀ j, j ∉ l → v j = 0 := fun j hj =>
   eq_zero_of_sum_mul_self_eq_zero h (by simpa using hj)
@@ -611,10 +599,10 @@ theorem core_eq_of_frame {i₀ i₁ i₂ i₃ i₄ p p' : I} (hl : [i₀, i₁, 
   have sδ₂ := mul_self_of_sign hδ₂
   have sδ₃ := mul_self_of_sign hδ₃
   have sδ₄ := mul_self_of_sign hδ₄
-  have u0 := sign_mul hδ₀ hv0
-  have u1 := sign_mul hδ₁ hv1
-  have u2 := sign_mul hδ₂ hv2
-  have u3 := sign_mul hδ₃ hv3
+  have u0 := sign_mul_sign hδ₀ hv0
+  have u1 := sign_mul_sign hδ₁ hv1
+  have u2 := sign_mul_sign hδ₂ hv2
+  have u3 := sign_mul_sign hδ₃ hv3
   have hvp : v p = if p' = p then 2 * β else 0 := by
     conv_lhs => rw [hv]
     simp only [Pi.add_apply, Pi.single_apply, ite_eq_right h0p.symm, ite_eq_right h1p.symm,
@@ -625,7 +613,7 @@ theorem core_eq_of_frame {i₀ i₁ i₂ i₃ i₄ p p' : I} (hl : [i₀, i₁, 
   by_cases hpp : p' = p
   · exfalso
     rw [hvp, ite_eq_left hpp] at eX
-    have hαβ1 := sign_mul hα hβ
+    have hαβ1 := sign_mul_sign hα hβ
     have hsig : α * β = 1 ∧ δ₀ * v i₀ = δ₃ * v i₃ ∧ δ₁ * v i₁ = δ₂ * v i₂ ∧
         δ₁ * v i₁ = -(δ₀ * v i₀) := by
       have e2 : δ₀ * v i₀ + δ₁ * v i₁ + δ₂ * v i₂ + δ₃ * v i₃ + 4 * (α * β) = 4 := by linarith
@@ -832,13 +820,6 @@ theorem shift_dotProduct {p : I} {α : ℤ} (sα : α * α = 1) {M M' : I → �
     single_dotProduct, Pi.single_eq_same, hM, hM']
   linear_combination -sα
 
-omit [Fintype I] [DecidableEq I] in
-theorem injective_vec_five {a₀ a₁ a₂ a₃ a₄ : I} (h01 : a₀ ≠ a₁) (h02 : a₀ ≠ a₂) (h03 : a₀ ≠ a₃)
-    (h04 : a₀ ≠ a₄) (h12 : a₁ ≠ a₂) (h13 : a₁ ≠ a₃) (h14 : a₁ ≠ a₄) (h23 : a₂ ≠ a₃)
-    (h24 : a₂ ≠ a₄) (h34 : a₃ ≠ a₄) : Function.Injective ![a₀, a₁, a₂, a₃, a₄] := by
-  intro x y hxy
-  fin_cases x <;> fin_cases y <;> simp_all
-
 end WreathColumn
 
 open WreathColumn in
@@ -929,7 +910,7 @@ theorem positive_degree_integral_wreath_column_rigidity {I H K : Type*} [Fintype
     linear_combination (Ystar t * C t) * mul_self_of_sign (hXT t ht)
   obtain ⟨i₀, i₁, i₂, i₃, h01, h02, h03, h12, h13, h23, hTeq, y0, c0, y1, c1, y2, c2, y3, c3⟩ :=
     exists_relabel (y := fun t => Ystar t * X t) (c := fun t => C t * X t) hT
-      (fun t ht => sign_mul (hYsT t ht) (hXT t ht)) (fun t ht => sign_mul (hCT t ht) (hXT t ht))
+      (fun t ht => sign_mul_sign (hYsT t ht) (hXT t ht)) (fun t ht => sign_mul_sign (hCT t ht) (hXT t ht))
       hsumY hsumC hsumYC
   have hi₀T : i₀ ∈ T := by rw [hTeq]; simp
   have hi₁T : i₁ ∈ T := by rw [hTeq]; simp
@@ -1336,7 +1317,7 @@ theorem positive_degree_integral_wreath_column_rigidity {I H K : Type*} [Fintype
     hC', ?_, ?_, d p, hd p, ?_, ?_, ?_⟩
   ·
     apply Function.Injective.sumElim
-    · exact injective_vec_five h01 h02 h03 h04 h12 h13 h14 h23 h24 h34
+    · exact injective_five h01 h02 h03 h04 h12 h13 h14 h23 h24 h34
     · apply Function.Injective.sumElim
       · intro h h' hpf
         by_contra hne

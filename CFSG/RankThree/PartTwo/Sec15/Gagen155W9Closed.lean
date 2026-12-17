@@ -72,7 +72,7 @@ theorem item155wR_of_frontier
   have hchar : Claim153CharR := F153.claim153CharR_of_frontier_obs8 h316 h149 h148 h152 h134
     h135 Ronan137H.item137_holds h142 h48 h415 Ronan148M.concl142S14_holds
     Ronan148M.concl143S14_holds Proof148FourK.item146S14_holds Ronan149.item1444S14_holds
-    Ronan149.item145BotS14_holds (item148HJS14_of_wired Ronan148M.item148S14_holds)
+    Ronan149.item145BotS14_holds (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier)
   exact item155wR_of_open h152
     (item153MainR_of_twin h149 (claim153TwinR_of_items h148 h149 h152) hchar)
     (item154PiR_of_steps h148 Ronan149.item145BotS14_holds h134 h48 Ronan148C.step148Core_holds
@@ -94,7 +94,7 @@ theorem item156R_of_frontier (hSL25 : Y4CoreExclSL25HJR)
   have hchar : Claim153CharR := F153.claim153CharR_of_frontier_obs8 h316 h149 h148 h152 h134
     h135 Ronan137H.item137_holds h142 h48 h415 Ronan148M.concl142S14_holds
     Ronan148M.concl143S14_holds Proof148FourK.item146S14_holds Ronan149.item1444S14_holds
-    Ronan149.item145BotS14_holds (item148HJS14_of_wired Ronan148M.item148S14_holds)
+    Ronan149.item145BotS14_holds (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier)
   exact item156R_of_open h152 h316 h1411
     (item154PiR_of_steps h148 Ronan149.item145BotS14_holds h134 h48 Ronan148C.step148Core_holds
       Ronan148M.step148Point_holds Ronan148M.step148KType_holds Ronan148M.step148Lift_holds
@@ -115,7 +115,7 @@ theorem item155R_of_frontier (hSL25 : Y4CoreExclSL25HJR)
   have hchar : Claim153CharR := F153.claim153CharR_of_frontier_obs8 h316 h149 h148 h152 h134
     h135 Ronan137H.item137_holds h142 h48 h415 Ronan148M.concl142S14_holds
     Ronan148M.concl143S14_holds Proof148FourK.item146S14_holds Ronan149.item1444S14_holds
-    Ronan149.item145BotS14_holds (item148HJS14_of_wired Ronan148M.item148S14_holds)
+    Ronan149.item145BotS14_holds (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier)
   exact item155R_of_open h152 h316 h1411
     (item154PiR_of_steps h148 Ronan149.item145BotS14_holds h134 h48 Ronan148C.step148Core_holds
       Ronan148M.step148Point_holds Ronan148M.step148KType_holds Ronan148M.step148Lift_holds

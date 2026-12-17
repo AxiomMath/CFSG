@@ -61,7 +61,7 @@ theorem v0_eq_bot_of_is3D4_odd (D : Data G) {V₀ V : Subgroup G} (hV : Hyp125 D
   have hsimple : IsSimpleGroup (Bar2 L) :=
     (CFSG.LieType.Simplicity.fam_3d4_simplicity (Bar2 L) 2 n hCE).2
   have hZ : Subgroup.center (Bar2 L) = ⊥ :=
-    @uc22p21k_center_eq_bot (Bar2 L) _ hsimple hL.2.2
+    @GLTheoremA.HSubT.gu4_center_eq_bot_of_simple (Bar2 L) _ hsimple hL.2.2
   have hn1 : 1 ≤ n := h3D4.admissible.2.1
   have hOut : IsCyclic (Outer (Bar2 L)) :=
     CFSG.Quasithin.H13.NQCat.outer_isCyclic_of_even_trialityD4_model hn1 hCE

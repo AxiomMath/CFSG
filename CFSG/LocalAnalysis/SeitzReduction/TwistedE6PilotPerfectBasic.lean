@@ -89,10 +89,10 @@ theorem exists_eq_rootDiagUnit_conj_of_mem_orbitGroup [Finite K] (σ : K →+* K
       x = rootDiagUnit TwistTag.E6.tag b * v * (rootDiagUnit TwistTag.E6.tag b)⁻¹ * v⁻¹ := by
   have hOroot : ∀ β ∈ TwistTag.E6.diagramOrbit α, IsRoot TwistTag.E6.tag β ∧ 0 < height β := by
     intro β hβ
-    rw [diagramOrbit_eq_pair_twistedE6Classes, Finset.mem_insert, Finset.mem_singleton] at hβ
+    rw [C2E6Std.RelativeRoots.diagramOrbit_eq_pair, Finset.mem_insert, Finset.mem_singleton] at hβ
     rcases hβ with rfl | rfl
     · exact ⟨hα, hαp⟩
-    · exact ⟨hα.permLattice TwistTag.E6.cartan_perm, by rw [height_permLattice]; exact hαp⟩
+    · exact ⟨hα.permLattice TwistTag.E6.cartan_perm, by rw [ToralSign.height_permLattice]; exact hαp⟩
   have hOcl : ∀ β ∈ (TwistTag.E6.diagramOrbit α : Set (Fin TwistTag.E6.tag.rank → ℤ)),
       ∀ γ ∈ (TwistTag.E6.diagramOrbit α : Set (Fin TwistTag.E6.tag.rank → ℤ)), ∀ a c : ℕ,
         1 ≤ a → 1 ≤ c → IsRoot TwistTag.E6.tag (a • β + c • γ) →
@@ -133,48 +133,13 @@ theorem exists_eq_rootDiagUnit_conj_of_mem_orbitGroup [Finite K] (σ : K →+* K
 theorem rootChar_cartanRow {τ : Tag} (i : Fin τ.rank) (u : Kˣ) (γ : Fin τ.rank → ℤ) :
     rootChar (fun j => u ^ τ.cartan i j) γ = u ^ coPair τ i γ := by
   simp only [rootChar, coPair, ← zpow_mul]
-  exact prod_zpow_eq_zpow_sum Finset.univ _ u
-
-theorem zpow_ne_one_of_abs_le_two_of_charTwo [CharP K 2] {u : Kˣ} (hu : u ≠ 1) {m : ℤ}
-    (hm0 : m ≠ 0) (hm : |m| ≤ 2) : u ^ m ≠ 1 := by
-  have h2 : u ^ (2 : ℤ) ≠ 1 := by
-    intro h
-    apply hu
-    have h' : ((u : K)) ^ 2 = 1 := by
-      have := congrArg Units.val h
-      simpa using this
-    have h3 : ((u : K) - 1) ^ 2 = 0 := by
-      linear_combination h' + (1 - (u : K)) * (CharP.cast_eq_zero K 2)
-    exact Units.ext (by simpa [sub_eq_zero] using h3)
-  have h1 : u ^ (1 : ℤ) ≠ 1 := by rwa [zpow_one]
-  rw [abs_le] at hm
-  have : m = 1 ∨ m = -1 ∨ m = 2 ∨ m = -2 := by omega
-  rcases this with rfl | rfl | rfl | rfl
-  · exact h1
-  · rw [zpow_neg, ne_eq, inv_eq_one]; exact h1
-  · exact h2
-  · rw [zpow_neg, ne_eq, inv_eq_one]; exact h2
-
-theorem exists_units_ne_one_of_four_le {k : Type} [Field k] [Finite k]
-    (hk : 4 ≤ Nat.card k) : ∃ a : kˣ, a ≠ 1 := by
-  by_contra h
-  push Not at h
-  have hsurj : Function.Surjective (fun b : Bool => if b then (1 : k) else 0) := by
-    intro x
-    by_cases hx : x = 0
-    · exact ⟨false, by simp [hx]⟩
-    · refine ⟨true, ?_⟩
-      have := h (Units.mk0 x hx)
-      simpa using (congrArg Units.val this).symm
-  have h1 := Nat.card_le_card_of_surjective _ hsurj
-  have h2 : Nat.card Bool = 2 := by simp
-  omega
+  exact StandardType.LayerCycCoroot.prod_zpow_eq_zpow_sum Finset.univ _ u
 
 theorem twistedE6PairX_permLattice {σ : K →+* K} (hσσ : ∀ x, σ (σ x) = x)
     {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRoot TwistTag.E6.tag α) (s : K) :
     twistedE6PairX σ (permLattice TwistTag.E6.perm α) s = twistedE6PairX σ α (σ s) := by
   unfold twistedE6PairX
-  rw [permLattice_twistedE6_perm_perm, hσσ]
+  rw [HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm, hσσ]
   exact (commute_pinnedX_permLattice_twistedE6 hα (σ s) s).eq.symm
 
 theorem orbitGroup_le_rootSpan_inf_C0 {σ : K →+* K} {S : Set (Fin TwistTag.E6.tag.rank → ℤ)}
@@ -186,7 +151,7 @@ theorem orbitGroup_le_rootSpan_inf_C0 {σ : K →+* K} {S : Set (Fin TwistTag.E6
       rootSpan TwistTag.E6.tag K S ⊓ graphFixedRootGroup TwistTag.E6 K σ := by
   have hOS : (TwistTag.E6.diagramOrbit α : Set (Fin TwistTag.E6.tag.rank → ℤ)) ⊆ S := by
     intro β hβ
-    rw [Finset.mem_coe, diagramOrbit_eq_pair_twistedE6Classes, Finset.mem_insert,
+    rw [Finset.mem_coe, C2E6Std.RelativeRoots.diagramOrbit_eq_pair, Finset.mem_insert,
       Finset.mem_singleton] at hβ
     rcases hβ with rfl | rfl
     · exact hα

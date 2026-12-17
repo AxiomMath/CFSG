@@ -52,8 +52,8 @@ theorem fanTailInputs_at (F : FanTree Γ G) :
   have h517a := fan517a F h510 h511 h53a hXi
   have h517c := fan517c F h510 h511 h53a hXi hD
   have h513b := fan513b F h28 h36
-  have h515a := fan_5_15a F h513b h510 h511 h512cen h512b
-  have h515b := fan_5_15b F h513b h510 h511 h512cen h512b h515a
+  have h515a := P515.fan515a_of F h513b h510 h511 h512cen h512b
+  have h515b := P515.fan515b_of F h513b h510 h511 h512cen h512b h515a
   have h516 := fan_5_16 F h28 h36 h510 h511 h512cen h512c h515a h515b h53b
   have h481 : Fan40 F → ∀ T₀ : Track Γ G, T₀.fixer ≠ ⊥ → ∃ T' : Track Γ G, InPiStar T' :=
     fun h40' T₀ h => (fan48_1 F h40' h28 T₀ h).imp fun _ hT' => hT'.2

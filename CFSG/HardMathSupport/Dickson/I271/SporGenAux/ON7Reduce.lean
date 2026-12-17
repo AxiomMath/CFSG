@@ -1,6 +1,11 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.AutModelPlane
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -14,13 +19,10 @@ section Outer
 
 variable {X : Type*} [Group X]
 
-theorem finite_mulAut_of_finite [Finite X] : Finite (MulAut X) :=
-  Finite.of_injective (fun σ : MulAut X => (σ : X → X)) DFunLike.coe_injective
-
 theorem mem_range_conj_of_pow_prime [Finite X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hout : Nat.card (Outer X) ≤ 2) {φ : MulAut X} (hφ : φ ^ p = 1) :
     φ ∈ (MulAut.conj : X →* MulAut X).range := by
-  have : Finite (MulAut X) := finite_mulAut_of_finite
+  have : Finite (MulAut X) := finite_mulAut_82
   set q := QuotientGroup.mk' (inner X) φ with hq
   have hq3 : q ^ p = 1 := by rw [hq, ← map_pow, hφ, map_one]
   have hpos : 0 < Nat.card (Outer X) := Nat.card_pos
@@ -44,7 +46,7 @@ theorem exists_plane_of_aut [Finite X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     ∃ E₀ : Subgroup X, IsElemAbelian p E₀ ∧ Nat.card E₀ = p ^ 2 ∧
       Ê = E₀.map (MulAut.conj : X →* MulAut X) := by
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    conj_injective_of_center_bot_sg hcen
+    conj_injective_of_center_bot hcen
   have hle : Ê ≤ (MulAut.conj : X →* MulAut X).range := fun φ hφ =>
     mem_range_conj_of_pow_prime hp hp2 hout (hE.2 φ hφ)
   have heq : (Ê.comap (MulAut.conj : X →* MulAut X)).map (MulAut.conj : X →* MulAut X) = Ê := by
@@ -55,13 +57,6 @@ theorem exists_plane_of_aut [Finite X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   · rw [← Subgroup.card_map_of_injective hinj, heq]
     exact hE2
 
-theorem mulAut_conj_conj (σ : MulAut X) (f : X) :
-    σ * (MulAut.conj f : MulAut X) * σ⁻¹ = MulAut.conj (σ f) := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.inv_apply]
-  congr 2
-  exact σ.apply_symm_apply y
-
 theorem noSig_of_inner_outer [Finite X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hcen : Subgroup.center X = ⊥) (hout : Nat.card (Outer X) ≤ 2)
     {E₀ : Subgroup X} (hE : IsElemAbelian p E₀) (hE2 : Nat.card E₀ = p ^ 2)
@@ -70,9 +65,9 @@ theorem noSig_of_inner_outer [Finite X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         Nat.card V % p ≠ 1)
     (hO : ∀ σ : MulAut X, Nat.Coprime (orderOf σ) p → (∀ f ∈ E₀, σ f = f) → σ = 1) :
     NoSig p (E₀.map (MulAut.conj : X →* MulAut X)) := by
-  have : Finite (MulAut X) := finite_mulAut_of_finite
+  have : Finite (MulAut X) := finite_mulAut_82
   have hinj : Function.Injective (MulAut.conj : X →* MulAut X) :=
-    conj_injective_of_center_bot_sg hcen
+    conj_injective_of_center_bot hcen
   intro T hTcop hET
   set T₀ : Subgroup X := T.comap (MulAut.conj : X →* MulAut X) with hT₀
   have hT₀le : T₀.map (MulAut.conj : X →* MulAut X) ≤ T := by
@@ -171,7 +166,7 @@ theorem noSig_of_inner_outer [Finite X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       calc (σ₁ : MulAut X) * MulAut.conj g * (σ₁ : MulAut X)⁻¹ =
           MulAut.conj g * (σ₁ : MulAut X) * (σ₁ : MulAut X)⁻¹ := by rw [h7]
         _ = MulAut.conj g := by group
-    rw [mulAut_conj_conj] at h6
+    rw [Fischer.mul_conj_mul_inv] at h6
     exact hinj h6
   have hcop2 : Nat.Coprime (orderOf (σ₁ : MulAut X)) p := by
     rw [hord]

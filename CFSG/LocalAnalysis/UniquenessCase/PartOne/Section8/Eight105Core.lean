@@ -8,6 +8,8 @@ import CFSG.GroupTheory.PGroup.CardCoprime
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102AltTen
 import CFSG.Walter.W67.Section6.Util
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
 
 public section
 
@@ -19,40 +21,13 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem exists_ne_one_of_card_prime {p : ℕ} (hp : p.Prime) {X : Subgroup G}
-    (hcard : Nat.card X = p) : ∃ d ∈ X, d ≠ 1 := by
-  have : Nontrivial ↥X :=
-    Finite.one_lt_card_iff_nontrivial.mp (by rw [hcard]; exact hp.one_lt)
-  obtain ⟨d, hd⟩ := exists_ne (1 : ↥X)
-  exact ⟨d, d.2, fun h => hd (Subtype.ext h)⟩
-
-private theorem zpowers_eq_of_card_prime {p : ℕ} (hp : p.Prime) {X : Subgroup G}
-    (hcard : Nat.card X = p) {d : G} (hdX : d ∈ X) (hd : d ≠ 1) :
-    Subgroup.zpowers d = X := by
-  have hord : orderOf d = p := by
-    have hdvd : orderOf d ∣ Nat.card X := Subgroup.orderOf_dvd_natCard X hdX
-    rw [hcard] at hdvd
-    rcases (Nat.dvd_prime hp).mp hdvd with h1 | hp'
-    · exact absurd (orderOf_eq_one_iff.mp h1) hd
-    · exact hp'
-  have hcardz : Nat.card (Subgroup.zpowers d) = Nat.card X := by
-    rw [Nat.card_zpowers, hord, hcard]
-  exact Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hdX) (le_of_eq hcardz.symm)
-
 private theorem coprime_three_card_relPPrimeCore (N : Subgroup G) :
     Nat.Coprime 3 (Nat.card (relPPrimeCore 3 N)) :=
   CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.coprime_card_relPPrimeCore
     Nat.prime_three N
 
 omit [Finite G] in
-private theorem ncl_le_of_le {N X : Subgroup G} (hX : X ≤ N) : ncl N X ≤ N := by
-  rw [ncl]
-  refine (Subgroup.closure_le N).mpr ?_
-  rintro y ⟨g, hg, x, hx, rfl⟩
-  exact N.mul_mem (N.mul_mem hg (hX hx)) (N.inv_mem hg)
-
-omit [Finite G] in
-private theorem le_normalizer_ncl_of_le {N X : Subgroup G} (_hX : X ≤ N) :
+public theorem le_normalizer_ncl_of_le {N X : Subgroup G} (_hX : X ≤ N) :
     N ≤ Subgroup.normalizer (ncl N X : Set G) := by
   have hmap_le : ∀ {g : G}, g ∈ N →
       Subgroup.map (MulAut.conj g).toMonoidHom (ncl N X) ≤ ncl N X := by
@@ -345,7 +320,7 @@ theorem not_ncl_le {D : Data G} {L P B B' D₀ H N : Subgroup G} {p n : ℕ}
   have : Fact p.Prime := ⟨c.prime⟩
   intro hN2M
   have hB'_N : B' ≤ N := c.le.trans (c.memH.2.2.1.trans c.memN.2)
-  have hN2_le_N : ncl N B' ≤ N := ncl_le_of_le hB'_N
+  have hN2_le_N : ncl N B' ≤ N := ncl_le_self hB'_N
   have hN2_normal : N ≤ Subgroup.normalizer (ncl N B' : Set G) := le_normalizer_ncl_of_le hB'_N
   have hD0_N2 : D₀ ≤ ncl N B' := c.le_D₀.trans (kOf8103_le_ncl c)
   have hD0p : IsPGroup p D₀ := IsPGroup.of_card (n := 1) (by rw [c.card_D₀, pow_one])

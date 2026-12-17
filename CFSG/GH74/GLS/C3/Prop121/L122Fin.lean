@@ -8,7 +8,11 @@ public meta import Mathlib.Algebra.Group.End
 public meta import Mathlib.GroupTheory.Perm.Sign
 public meta import Mathlib.GroupTheory.Perm.Basic
 public meta import Mathlib.GroupTheory.Perm.Fin
-public meta import Mathlib.GroupTheory.Perm.Support
+public meta import Mathlib.GroupTheory.Perm.Support.Basic
+public meta import Mathlib.GroupTheory.Perm.Support.Disjoint
+public meta import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public meta import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public meta import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public meta import Mathlib.GroupTheory.Perm.Cycle.Basic
 public meta import Mathlib.GroupTheory.Perm.Cycle.Type
 public meta import Mathlib.Logic.Equiv.Fin.Basic
@@ -71,7 +75,7 @@ theorem finite122 {σ a b : Perm (Fin 7)}
         simp
       · simp [hij, hc]
   simp only [hC1, h4, ite_true] at h3
-  exact card_support_eq_three_iff.1 (of_decide_eq_true h3)
+  exact card_supportFinset_eq_three_iff.1 (of_decide_eq_true h3)
 
 theorem exists_ord3_comm_check :
     (inv7.all fun a => ord3.any fun ρ => decide (ρ * a = a * ρ)) = true :=

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.J2Sig5
 public import CFSG.RankThree.PartTwo.KFacts.L34Sylow
+import Certificates.Kernel.Misc.Perm.J2Fam
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -12,11 +14,9 @@ open CFSG.ComponentClassification.J2Cover CFSG.Certificates CFSG.Certificates.Na
   CFSG.RankThree.Asc83Table Subgroup CFSG.Fischer Matrix
 open scoped commutatorElement Pointwise
 
-theorem u34Gens_size : u34Gens.size = 4 := rfl
-
 theorem ok_u (j : Fin 4) : okA u34Gens[j.1]! = true := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ := elts45
-  exact allLt_spec h (by rw [u34Gens_size]; exact j.2)
+  exact allLt_spec h (by rw [CertificateChecks.KernelMisc.J2Fam.u4_size]; exact j.2)
 
 @[expose] noncomputable def uJ (j : Fin 4) : GJ := eltOf u34Gens[j.1]! (ok_u j)
 
@@ -85,10 +85,6 @@ theorem phiE_injective {a b c a' b' c' : ℕ} (ha : a < 4) (hb : b < 4) (hc : c 
 
 theorem phiE_zero : phiE 0 0 0 = 1 := by simp [phiE]
 
-theorem code_add (x y : F4) : ((x + y).code : ℕ) = (x.code : ℕ) ^^^ (y.code : ℕ) := by
-  revert x y
-  decide
-
 theorem code_mul (x y : F4) : ((x * y).code : ℕ) = mulCode4 x.code y.code := by
   revert x y
   decide
@@ -119,7 +115,7 @@ theorem phiS_mul (p q : F4 × F4 × F4) : phiS p * phiS q = phiS (utLaw p q) := 
   apply Subtype.ext
   simp only [phiS, utLaw, Subgroup.coe_mul]
   rw [phiE_mul p.1.code.2 p.2.1.code.2 p.2.2.code.2 q.1.code.2 q.2.1.code.2 q.2.2.code.2,
-    code_add, code_add, code_add, code_add, code_mul]
+    Quasithin.H13.Ch9.L34Q.code_val_add, Quasithin.H13.Ch9.L34Q.code_val_add, Quasithin.H13.Ch9.L34Q.code_val_add, Quasithin.H13.Ch9.L34Q.code_val_add, code_mul]
 
 theorem phiS_zero : phiS (0, 0, 0) = 1 := Subtype.ext phiE_zero
 
@@ -173,17 +169,13 @@ noncomputable abbrev L34 : Subgroup (ProjGenLinGroup (Fin 3) (GaloisField 2 2)) 
 theorem mk_utGL_mem (p : F4 × F4 × F4) : ProjGenLinGroup.mk (utGL p) ∈ L34 :=
   Subgroup.mem_map_of_mem _ (utGL_mem_ker p)
 
-theorem card_galoisField_four : Nat.card (GaloisField 2 2) = 4 := by
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
-
 theorem card_projSL_three : Nat.card L34 = 20160 := by
   have hrange : L34 = (SpecialLinearGroup.toPGL : SpecialLinearGroup (Fin 3) (GaloisField 2 2) →*
       ProjGenLinGroup (Fin 3) (GaloisField 2 2)).range := by
     rw [L34, CFSG.Assembly.RankThreeEven.projSL, CFSG.Assembly.RankThreeEven.projImage,
       SpecialLinearGroup.toPGL, MonoidHom.range_comp, SpecialLinearGroup.range_toGL_eq_ker_det]
   rw [hrange, ← Nat.card_congr (QuotientGroup.quotientKerEquivRange _).toEquiv,
-    ← CFSG.RankThree.PartTwo.KFacts.L34.card_projectiveSL card_galoisField_four]
+    ← CFSG.RankThree.PartTwo.KFacts.L34.card_projectiveSL card_galoisField_two_two]
   refine Nat.card_congr (QuotientGroup.quotientMulEquivOfEq ?_).toEquiv
   rw [SpecialLinearGroup.toPGL_ker,
     CFSG.LocalAnalysis.ComponentInitial.LinearFlag.scalars_eq_center]

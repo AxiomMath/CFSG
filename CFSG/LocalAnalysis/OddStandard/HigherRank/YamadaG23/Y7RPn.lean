@@ -45,13 +45,6 @@ private lemma map_conj_eq_of_comm {H : Subgroup G} {t : G}
     rw [h x hx]
     group
 
-omit [Finite G] in
-private lemma conj_mem_pCoreOf {p : ℕ} {H : Subgroup G} {g n : G} (hg : g ∈ H)
-    (hn : n ∈ pCoreOf p H) : g * n * g⁻¹ ∈ pCoreOf p H := by
-  rcases Subgroup.mem_map.mp hn with ⟨n', hn', rfl⟩
-  refine Subgroup.mem_map.mpr ⟨⟨g, hg⟩ * n' * ⟨g, hg⟩⁻¹, ?_, rfl⟩
-  exact (inferInstance : (CFSG.pCore p H).Normal).conj_mem n' hn' ⟨g, hg⟩
-
 end Aux
 
 theorem Ctx7.t_mem_normalizer_P7 (c : Ctx7 G L) (h53 : c.toCtx5.Fact53) (h71 : c.Fact71) :
@@ -89,7 +82,7 @@ theorem Ctx7.t_mem_normalizer_P7 (c : Ctx7 G L) (h53 : c.toCtx5.Fact53) (h71 : c
     intro m hm
     simp only [M6, centIn, Subgroup.mem_inf] at hm ⊢
     obtain ⟨hmC6, hmC⟩ := hm
-    refine ⟨conj_mem_pCoreOf htK hmC6, ?_⟩
+    refine ⟨ASVolI.burnsideF48_pCoreOf_conj htK hmC6, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     have hw : c.s.t⁻¹ * v * c.s.t ∈ V1 c.e := by

@@ -6,8 +6,8 @@ public import CFSG.Certificates.Kernel.Spor.RawOrbSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
 public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.Sporadic.Co2Cert.OrderCheck
-public import CFSG.Sporadic.Co2Schreier.OrbitZCheck
 import CFSG.Certificates.Kernel.Common.Harness
+import Certificates.Kernel.SporSch.Co2M.OrbZ
 
 public section
 
@@ -98,7 +98,7 @@ theorem card_mul_le_of_fix
     Nat.card H * 56925 ≤ 42305421312000 := by
   refine card_mul_leK hx hH ?_
   rw [translates_eq hw hc]
-  exact le_ncard_orbitK repK_z orbitZ_check
+  exact le_ncard_orbitK repK_z KernelSporSch.Co2M.record
 
 theorem card_mul_le_of_orbit
     {x w : Equiv.Perm (Fin 2300)}

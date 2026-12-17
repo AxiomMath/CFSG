@@ -6,13 +6,8 @@ public import CFSG.Quasithin.Background.E2TwoProofSporJ2
 public import CFSG.Quasithin.Background.HSporLatMathieu
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHS
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRu
-public import Certificates.Certificate3029
-public import Certificates.Certificate3139
-public import Certificates.Certificate3167
-public import Certificates.Certificate3172
 public import Certificates.Certificate4034
 public import Certificates.Certificate4075
-public import Certificates.Certificate4102
 public import Certificates.Certificate4140
 public import Certificates.Certificate4142
 public import Certificates.Certificate4143
@@ -54,6 +49,7 @@ public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import Certificates.Kernel.RuDc.Facts
 
 public section
 
@@ -142,7 +138,7 @@ theorem l24Unique_hs
     (hS : IsSylowTwoOf S ⊤) : L24Unique S := by
   obtain ⟨e⟩ := hQ
   refine l24Unique_of_equiv (HS.hs_S_sylow HS.hsLat_of_cert) ?_
-    ⟨e.trans (CFSG.Sporadic.SmallF2.seedEquiv HS.hs_facts.toBaseFacts)⟩ hS
+    ⟨e.trans (CFSG.Sporadic.SmallF2.seedEquiv CFSG.Sporadic.HS.hsFacts.toBaseFacts)⟩ hS
   exact l24Unique_of_list (L := #[1, 15, 21, 3, 3]) (N := 86625) (k := 9)
     (HS.hsCtx HS.hsLat_of_cert).S_isPGroup
     (HS.hs_complete HS.hsLat_of_cert)
@@ -154,10 +150,10 @@ theorem l24Unique_ru
     (hS : IsSylowTwoOf S ⊤) : L24Unique S := by
   obtain ⟨e⟩ := hQ
   refine l24Unique_of_equiv Ru.ru_S_sylow ?_
-    ⟨e.trans (CFSG.Sporadic.SmallF2.seedEquiv Ru.ru_facts.toBaseFacts)⟩ hS
+    ⟨e.trans (CFSG.Sporadic.SmallF2.seedEquiv CFSG.Sporadic.Ru.ruFacts.toBaseFacts)⟩ hS
   exact l24Unique_of_list (L := #[1, 15, 21, 3, 3]) (N := 8906625) (k := 14)
     Ru.ruCtx.S_isPGroup Ru.ru_complete (fun j hj => by rw [Ru.ru_member_card j hj]; norm_num)
-    (by rw [Ru.ru_card]; ring) (by decide +kernel) (by decide +kernel)
+    (by rw [RuK.ru_card]; ring) (by decide +kernel) (by decide +kernel)
 
 section M22
 

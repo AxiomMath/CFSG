@@ -22,15 +22,11 @@ theorem ProperFixedComponent.isComponent_of_oddCore {S : Type} [Group S] [Finite
   have hsub : L.IsSubnormal := hP.choose_spec.2.1
   have hL0 : pPrimeCore 2 L = ⊥ := by
     rw [CatalogueBHeldSmallCore.primeCore_subnormal_intersection 2 L hsub,
-      ← Sporadic.HeldB.oddCore_eq_pPrimeCore_two', hcore, bot_subgroupOf]
+      ← BMCase.gmat_oddCore_eq_pPrimeCore_two, hcore, bot_subgroupOf]
   have : Nontrivial L := CFSG.LocalCores.isQuasisimple_nontrivial hq
   have hZ : Open.fusionZStar L = center L :=
     fusionZStar_eq_center_of_quasisimple hq (by rw [hL0]; exact bot_ne_top)
   obtain ⟨eP⟩ := GrSLit.nonempty_fusionZStar_equiv_of_mulEquiv' (subgroupOfEquivOfLe hPF).symm
   exact ⟨⟨hq, hsub⟩, ⟨eP.trans (QuotientGroup.quotientMulEquivOfEq hZ)⟩⟩
-
-theorem card_quotient_center_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (A ⧸ center A) = Nat.card (B ⧸ center B) :=
-  Nat.card_congr (QuotientGroup.congr (center A) (center B) e (Subgroup.map_center_eq e)).toEquiv
 
 end CFSG.ComponentClassification.CatLeaf

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.HZCode22
 public import CFSG.Quasithin.Background.HModelType
 public import CFSG.Quasithin.Background.HZCoc24B
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -147,14 +148,14 @@ theorem commutator_imgC_L22 : ⁅imgC L22, imgC L22⁆ = imgC L22 := by
 
 theorem perfectCore_stab :
     perfectCore (imgC mog22 ⊓ centSub (Subgroup.zpowers z0)) = imgC L22 := by
-  have : Finite (MulAut W10) := finite_mulAut_z (V := W10)
+  have : Finite (MulAut W10) := finite_mulAut_z (W := W10)
   have hEq : imgC L22 = imgC mog22 ⊓ centSub (Subgroup.zpowers z0) :=
     Subgroup.eq_of_le_of_card_ge imgC_L22_le_stab (by rw [card_imgC_L22]; exact card_stab_le)
   rw [← hEq, perfectCore_eq_self_of_perfect commutator_imgC_L22]
 
 theorem pCoreOf_imgC_L22 :
     pCoreOf 2 (imgC L22) = imgC fixO := by
-  rw [imgC, pCoreOf_map_of_injective 2 _ ModelType.rhoC10_mog22_injective,
+  rw [imgC, LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.pCoreOf_map_injective 2 _ ModelType.rhoC10_mog22_injective,
     Coc24.pCoreOf_subgroupOf L22_le, pCoreOf_L22]
   rfl
 
@@ -202,12 +203,6 @@ theorem card_W0 : Nat.card W0 = 2 ^ 5 :=
 
 theorem z0_mem_W0 : z0 ∈ W0 := toW_mem_maskSub z0_mem_w0
 
-theorem toW_inv (m : ℕ) : (toW 10 m)⁻¹ = toW 10 m := by
-  refine inv_eq_of_mul_eq_one_right ?_
-  have h := toW_xor 10 m m
-  rw [Nat.xor_self, toW_zero] at h
-  exact h.symm
-
 theorem xorLin_comm (a : Array ℕ) : XorLin fun m => actC10 a m ^^^ m := fun x y => by
   show actC10 a (x ^^^ y) ^^^ (x ^^^ y) = actC10 a x ^^^ x ^^^ (actC10 a y ^^^ y)
   rw [xorLin_actC10 a x y]
@@ -218,7 +213,7 @@ theorem koRho_mem_moveSub (t : Fin 16) : koRho t ∈ moveSub W0 := by
   obtain ⟨m, hm, rfl⟩ := toW_surj 10 v
   show koRho t (toW 10 m) * (toW 10 m)⁻¹ ∈ W0
   have e : koRho t (toW 10 m) * (toW 10 m)⁻¹ = toW 10 (actC10 (koArr t) m ^^^ m) := by
-    rw [koRho_toW, toW_inv, toW_xor]
+    rw [koRho_toW, RonanH154.ftc_inv_self, toW_xor]
   rw [e]
   exact toW_mem_maskSub (mem_combos_of_xorLin (xorLin_comm (koArr t))
     (fun j hj => ko_comm_mem_w0 t t.2 j hj) m hm)
@@ -229,10 +224,10 @@ theorem imgC_fixO_le_moveSub : imgC fixO ≤ moveSub W0 := fun φ hφ => by
 
 theorem comm_mem_commV (t : ℕ) (ht : t < 16) (j : ℕ) :
     toW 10 (actC10 (koArr t) (2 ^ j) ^^^ 2 ^ j) ∈ commV (imgC fixO) := by
-  have h := mem_commV (koRho_mem_imgC_fixO ⟨t, ht⟩) (toW 10 (2 ^ j))
+  have h := AGLEmbeddingD2.GN.mem_commV_gen' (koRho_mem_imgC_fixO ⟨t, ht⟩) (toW 10 (2 ^ j))
   have e1 : toW 10 (actC10 (koArr t) (2 ^ j) ^^^ 2 ^ j) =
       koRho ⟨t, ht⟩ (toW 10 (2 ^ j)) * (toW 10 (2 ^ j))⁻¹ := by
-    rw [koRho_toW, toW_inv, toW_xor]
+    rw [koRho_toW, RonanH154.ftc_inv_self, toW_xor]
   rw [e1]
   exact h
 
@@ -290,7 +285,7 @@ theorem commutator_fixO_L22 : ⁅fixO, L22⁆ = fixO := by
     obtain ⟨t, rfl⟩ := (mem_fixO_iff σ).1 hσ
     have h := hasArr_wPerm hasArr_kcL (koComm t)
     rw [koComm_ok t t.2] at h
-    rw [perm_eq_of_hasArr (hasArr_koPerm t) h]
+    rw [CFSG.Quasithin.H.Mathieu.eq_of_hasArr (hasArr_koPerm t) h]
     refine wPerm_mem (fun p hp => ?_) _
     obtain ⟨k, -, rfl⟩ := List.mem_map.1 hp
     by_cases h4 : k < 4
@@ -333,7 +328,7 @@ theorem conj_koPerm_x (c : Fin 16) :
     rw [mul_assoc]
     exact hasArr_mul hasArr_lX (hasArr_mul (hasArr_koPerm c) hasArr_lXinv)
   rw [(ko_conj c c.2).1] at h
-  exact perm_eq_of_hasArr h (hasArr_koPerm _)
+  exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr h (hasArr_koPerm _)
 
 theorem conj_koPerm_y (c : Fin 16) :
     lY * koPerm c * lY⁻¹ = koPerm ⟨actM myCols c, (actM_ko_lt c c.2).2⟩ := by
@@ -341,7 +336,7 @@ theorem conj_koPerm_y (c : Fin 16) :
     rw [mul_assoc]
     exact hasArr_mul hasArr_lY (hasArr_mul (hasArr_koPerm c) hasArr_lYinv)
   rw [(ko_conj c c.2).2] at h
-  exact perm_eq_of_hasArr h (hasArr_koPerm _)
+  exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr h (hasArr_koPerm _)
 
 theorem rho_conj_koRho (g : ℕ) (c : Fin 16) :
     ∃ x ∈ imgC L22, x * koRho c * x⁻¹ = koRho ⟨koAct g c, koAct_lt g c.2⟩ := by
@@ -410,7 +405,7 @@ theorem rho_lAct (g m : ℕ) : ∃ x ∈ imgC L22, x (toW 10 m) = toW 10 (lAct g
 
 theorem eq_W0_of_lt {Y : Subgroup W10} (h1 : Subgroup.zpowers z0 < Y) (h2 : Y ≤ W0)
     (h3 : imgC L22 ≤ stabSub Y) : Y = W0 := by
-  obtain ⟨y, hyY, hyz⟩ := IsConcreteLE.exists_of_lt h1
+  obtain ⟨y, hyY, hyz⟩ := exists_mem_notMem_of_lt h1
   obtain ⟨m, hm, rfl⟩ := h2 hyY
   have hm0 : m ≠ 0 := fun h => hyz (by rw [h, toW_zero]; exact Subgroup.one_mem _)
   have hm1 : m ≠ 1 := fun h => hyz (by rw [h]; exact Subgroup.mem_zpowers _)
@@ -458,10 +453,10 @@ theorem commV_imgC_L22 : commV (imgC L22) = ⊤ := by
     intro a ha
     obtain ⟨⟨g, j⟩, -, rfl⟩ := List.mem_map.1 ha
     obtain ⟨x, hx, hxe⟩ := rho_lAct g (2 ^ j)
-    have h := mem_commV hx (toW 10 (2 ^ j))
+    have h := AGLEmbeddingD2.GN.mem_commV_gen' hx (toW 10 (2 ^ j))
     show toW 10 (lAct g (2 ^ j) ^^^ 2 ^ j) ∈ commV (imgC L22)
     have e1 : toW 10 (lAct g (2 ^ j) ^^^ 2 ^ j) = x (toW 10 (2 ^ j)) * (toW 10 (2 ^ j))⁻¹ := by
-      rw [hxe, toW_inv, toW_xor]
+      rw [hxe, RonanH154.ftc_inv_self, toW_xor]
     rw [e1]
     exact h
   have hlt : ∀ a ∈ cvData.map (fun e => lAct e.1 (2 ^ e.2) ^^^ 2 ^ e.2), a < 2 ^ 10 := by

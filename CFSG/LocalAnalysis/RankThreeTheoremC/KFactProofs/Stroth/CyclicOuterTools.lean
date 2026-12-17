@@ -7,6 +7,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoRankAux
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -35,32 +36,11 @@ theorem mem_of_pow_eq_one_of_not_dvd_outer {p : ℕ} (hp : p.Prime) (K : Subgrou
 
 variable [Finite X]
 
-theorem one_le_pRank_of_isPGroup {p : ℕ} (hp : p.Prime) {Q : Subgroup X} (hQ : IsPGroup p Q)
-    (hQ1 : Q ≠ ⊥) : 1 ≤ CFSG.Open.pRank p Q := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := hQ.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact hQ1 (Subgroup.eq_bot_of_card_eq Q (by simpa using hn))
-  have hdvd : p ∣ Nat.card Q := by
-    rw [hn]
-    exact dvd_pow_self p hn0
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := Q) p hdvd
-  have hyp : (y : X) ^ p = 1 := by
-    have := pow_orderOf_eq_one y
-    rw [hy] at this
-    simpa using congrArg Subtype.val this
-  have hord : orderOf (y : X) = p := by rw [Subgroup.orderOf_coe, hy]
-  have hEQ : Subgroup.zpowers (y : X) ≤ Q := Subgroup.zpowers_le.2 y.2
-  refine CFSG.SectionRank.le_pRank hp.one_lt hEQ
-    (CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_zpowers hyp) ?_
-  rw [Nat.card_zpowers, hord, pow_one]
-
 theorem normalizer_le_gamma {p : ℕ} (hp : p.Prime) {P Q : Subgroup X} (hQP : Q ≤ P)
     (hQ : IsPGroup p Q) (hQ1 : Q ≠ ⊥) :
     Subgroup.normalizer (Q : Set X) ≤ rankThreeGamma 1 p P := by
   unfold rankThreeGamma GLBCore
-  exact le_sSup ⟨Q, hQP, one_le_pRank_of_isPGroup hp hQ hQ1, rfl⟩
+  exact le_sSup ⟨Q, hQP, SmallRankE3.n4_one_le_pRank_of_ne_bot hp hQ hQ1, rfl⟩
 
 theorem mem_gamma_of_commute {p : ℕ} (hp : p.Prime) {P : Subgroup X} {a : X} (haP : a ∈ P)
     (hap : a ^ p = 1) (ha1 : a ≠ 1) {k : X} (hk : a * k * a⁻¹ = k) :
@@ -138,27 +118,13 @@ section Seitz
 theorem seitzOuterRankOne_of_lowN (h : SeitzOuterLowN) : SeitzOuterRankOne :=
   SeitzPlanes.mono (fun _ _ _ hE => ⟨hE.1, hE.2.rankLE2, Or.inl hE.2⟩) h
 
-theorem conjNormal_injective (K : Subgroup X) [K.Normal]
-    (hKC : Subgroup.centralizer (K : Set X) = ⊥) :
-    Function.Injective (MulAut.conjNormal (H := K)) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxc : x ∈ Subgroup.centralizer (K : Set X) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    have h1 := congrArg Subtype.val (DFunLike.congr_fun hx ⟨k, hk⟩)
-    rw [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-    exact (mul_inv_eq_iff_eq_mul.mp h1).symm
-  rw [hKC] at hxc
-  exact Subgroup.mem_bot.mp hxc
-
 theorem closure_fixed_eq_top_of_seitz (hS : SeitzOuterRankOne) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (K : Subgroup X) [K.Normal] (hKC : Subgroup.centralizer (K : Set X) = ⊥)
     (d : TauCeti.ValidLieTypeIndex) (e : ↥K ≃* Cat d) (hpd : p ≠ d.1.characteristic)
     (hex : ¬ IsD2SeitzException p d.1) {E : Subgroup X} (hE : IsElemAbelian p E)
     (hEc : Nat.card E = p ^ 2) (hEK : ¬ E ≤ K) (hrk : RankLE1 p ↥K) :
     Subgroup.closure {k : ↥K | ∃ a ∈ E, a ≠ 1 ∧ a * (k : X) * a⁻¹ = (k : X)} = ⊤ := by
-  have hφ := conjNormal_injective K hKC
+  have hφ := conjNormal_injective_of_centralizer_eq_bot K hKC
   let φ : X →* MulAut ↥K := MulAut.conjNormal
   have hφE : IsElemAbelian p (E.map φ) := CFSG.Open.IsElemAbelian.map hE φ
   have hφc : Nat.card (E.map φ) = p ^ 2 := by
@@ -166,7 +132,7 @@ theorem closure_fixed_eq_top_of_seitz (hS : SeitzOuterRankOne) {p : ℕ} (hp : p
   have hninner : ¬ InnerPlane d p ((E.map φ).map (MulAut.congr e).toMonoidHom) := by
     intro hin
     have h1 := InnerPlane.of_map_congr e hin
-    obtain ⟨x, hxE, hxK⟩ := IsConcreteLE.not_le_iff_exists.1 hEK
+    obtain ⟨x, hxE, hxK⟩ := not_le_iff_exists_mem_notMem.1 hEK
     exact hxK (mem_of_conjNormal_mem_inner K hKC (h1 (Subgroup.mem_map_of_mem φ hxE)))
   have hpg := hS d p hp hp2 hpd hex ((E.map φ).map (MulAut.congr e).toMonoidHom)
     (CFSG.Open.IsElemAbelian.map hφE _)

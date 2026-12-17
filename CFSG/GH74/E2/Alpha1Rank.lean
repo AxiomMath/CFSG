@@ -13,7 +13,6 @@ public import CFSG.GH74.Uniqueness.SU.SU1BgMaxClass
 public import CFSG.GH74.Uniqueness.SU.SU1BgTwoMaxClass
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Statements
 public import CFSG.GH74.SectionalRank
 public import CFSG.GroupTheory.FrattiniQuotient

@@ -75,7 +75,7 @@ private theorem s16c6_lBar_quasisimple (_D : Data G) {V₀ V L : Subgroup G}
     Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective _)
   have hperf : Group.IsPerfect ↥(lBar V₀ V hV L) :=
     Group.isPerfect_def.mpr
-      (CFSG.ComponentClassification.RankTwoClassical.commutator_eq_top_of_mulEquiv e
+      (commutator_eq_top_of_mulEquiv' e
         Group.IsPerfect.commutator_eq_top)
   have : Group.IsPerfect ↥(lBar V₀ V hV L) := hperf
   have hU4 : IsU4 ↥(lBar V₀ V hV L) 3 := S18.isU4_of_isOmegaMinus hΩ'
@@ -97,7 +97,7 @@ private theorem s16c6_griessHopfMultiplier_subsingleton
   obtain ⟨-, ⟨eG⟩⟩ := hrow
   have hcard : Nat.card (CFSG.Blueprint.Multiplier.generic .PSU 4 2 3 ×
       CFSG.Blueprint.Multiplier.exceptional .PSU 4 2 3) = 1 := by
-    rw [CFSG.RankThree.PartOne.card_generic_exceptional]
+    rw [GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional']
     have hgen : CFSG.Blueprint.Multiplier.genericOrders .PSU 4 2 3 = (1, 1) := by decide
     have hexc : CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 4 2 3 = (1, 1) := by
       unfold CFSG.Blueprint.Multiplier.exceptionalOrders

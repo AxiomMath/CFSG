@@ -162,7 +162,7 @@ theorem spl_fit_outer : ∀ (F : Type) [Field F] [Finite F], L2Field F →
   obtain ⟨k, hk, hkc, hkk⟩ := lift_xu_gen hZ φ hkb
   refine ⟨k, hk, hkc, ?_⟩
   have hφw : α w * (MulAut.conj k)⁻¹ = 1 := by
-    apply CFSG.GH74.GLS.IVK.Lifted.mulAut_eq_one_of_central_diff hperf
+    apply mulAut_eq_one_of_central_diff hperf
     intro x
     have h1 : (((α w * (MulAut.conj k)⁻¹) x : K) : K ⧸ Subgroup.center K) =
         (x : K ⧸ Subgroup.center K) := by
@@ -250,7 +250,7 @@ theorem fit_G_outer [Finite G] {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.
     intro h1
     apply hout
     have hφ1 : φ = 1 := by
-      apply CFSG.GH74.GLS.IVK.Lifted.mulAut_eq_one_of_central_diff hperf
+      apply mulAut_eq_one_of_central_diff hperf
       intro k
       have := congrArg (fun ψ => ψ (k : ↥K ⧸ Subgroup.center ↥K)) h1
       simp only [CFSG.GH74.GLS.IVK.Lifted.autQuotCenter_mk, MulAut.one_apply] at this

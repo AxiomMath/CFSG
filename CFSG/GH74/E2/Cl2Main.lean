@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.E2.Cl2Final
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -26,20 +28,6 @@ theorem aux_mem_gamma3 (g : MulAut Q) {x : Q} (hx : x ∈ (⁅dsub Q, (⊤ : Sub
   have : g x ∈ (⁅dsub Q, (⊤ : Subgroup Q)⁆).map g.toMonoidHom := ⟨x, hx, rfl⟩
   rwa [aux_map_gamma3] at this
 
-theorem aux_mem_center (g : MulAut Q) {x : Q} (hx : x ∈ center Q) : g x ∈ center Q := by
-  have h1 : (center Q).map g.toMonoidHom = center Q := Subgroup.map_center_eq g
-  have : g x ∈ (center Q).map g.toMonoidHom := ⟨x, hx, rfl⟩
-  rwa [h1] at this
-
-theorem aux_inv_iff {g : MulAut Q} (hg : g ^ 3 = 1) {M : Subgroup Q} (hM : ∀ x ∈ M, g x ∈ M)
-    (x : Q) : g x ∈ M ↔ x ∈ M := by
-  refine ⟨fun h => ?_, hM x⟩
-  have h3 : ∀ y, g (g (g y)) = y := fun y => by
-    have := congrArg (fun f : MulAut Q => f y) hg
-    simpa [pow_succ, MulAut.mul_apply] using this
-  have := hM _ (hM _ h)
-  rwa [h3] at this
-
 end Aux
 
 section Main
@@ -63,8 +51,8 @@ theorem aux_cl2_core : ∀ (n : ℕ) (Q : Type u) [Group Q] [Finite Q], Nat.card
       (∀ x ∈ M, b x ∈ M)}
     have hM0 : γ ⊓ center Q ≠ ⊥ := Group.IsNilpotent.inf_center_ne_bot_of_normal hne
     have hSne : S.Nonempty := ⟨γ ⊓ center Q, bot_lt_iff_ne_bot.2 hM0, le_rfl,
-      fun x hx => ⟨hγa x hx.1, aux_mem_center a hx.2⟩,
-      fun x hx => ⟨hγb x hx.1, aux_mem_center b hx.2⟩⟩
+      fun x hx => ⟨hγa x hx.1, mulAut_mem_center a hx.2⟩,
+      fun x hx => ⟨hγb x hx.1, mulAut_mem_center b hx.2⟩⟩
     obtain ⟨R, hRS, hRmin⟩ := wellFounded_lt.has_min S hSne
     obtain ⟨hRbot, hRle, hRa, hRb⟩ := hRS
     have hRmin' : ∀ M ∈ S, M ≤ R → M = R := fun M hM hMR => by

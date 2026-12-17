@@ -61,8 +61,8 @@ theorem exists_pair_J (hS : SchreierFor InCatalog) (h82 : LocalThetaComponentEmb
   have hord : orderOf (fiveT M x y * fiveT M y z) = 3 := fiveT_mul_orderOf M hxy hyz hxz
   set t := fiveT M x y with htdef
   set s := fiveT M y z with hsdef
-  have htt : t * t = 1 := RefFacts.mul_self_eq_one ht.1
-  have hss : s * s = 1 := RefFacts.mul_self_eq_one hs.1
+  have htt : t * t = 1 := ReflCtx.mul_self_eq_one_of ht.1
+  have hss : s * s = 1 := ReflCtx.mul_self_eq_one_of hs.1
   have hts : t * s ≠ s * t := by
     intro hcomm
     have h2 : (t * s) ^ 2 = 1 := by

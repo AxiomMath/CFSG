@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructTwoLocalCent
 public import CFSG.Timmesfeld.Bridge.RootStructTwoLocalProd
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 

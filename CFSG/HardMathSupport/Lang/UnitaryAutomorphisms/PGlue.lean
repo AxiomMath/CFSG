@@ -29,13 +29,6 @@ theorem HasFixedThreePair.of_conj {G : Type*} [Group G] {a : MulAut G} (c : MulA
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K) {n : ℕ}
 
-theorem isPrimeFormGram_idGL : IsPrimeFormGram (1 : GL (Fin n) K) := by
-  refine ⟨by rw [Units.val_one, transpose_one], fun i j => ?_⟩
-  rw [Units.val_one, Matrix.one_apply]
-  split_ifs
-  · exact one_mem _
-  · exact zero_mem _
-
 theorem fixed_conjHom_of_commute (A : primeFormUnitary h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))
     (g : gramSU h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))
     (hcomm : (A : GL (Fin n) K) * (g : GL (Fin n) K) = (g : GL (Fin n) K) * (A : GL (Fin n) K)) :
@@ -52,10 +45,10 @@ theorem fixed_fieldHom_of_map_eq (φ : K ≃+* K)
     (g : gramSU h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K))
     (hg : ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).map φ =
       ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) :
-    primeFormFieldHom h (isPrimeFormGram_idGL (n := n)) φ
+    primeFormFieldHom h (QuasithinUnique.Setup.X5.isPrimeFormGram_one' (n := n)) φ
       (g : primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) =
       (g : primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) := by
-  change primeFormFieldAut h (isPrimeFormGram_idGL (n := n)) φ _ = _
+  change primeFormFieldAut h (QuasithinUnique.Setup.X5.isPrimeFormGram_one' (n := n)) φ _ = _
   rw [primeFormFieldAut_mk]
   congr 1
   apply Subtype.ext

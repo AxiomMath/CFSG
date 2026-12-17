@@ -6,6 +6,7 @@ public import Mathlib.RingTheory.TensorProduct.Free
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.Topology.JacobsonSpace
+import TauCeti.RingTheory.Ideal.Quotient.AlgHom
 
 public noncomputable section
 
@@ -16,7 +17,7 @@ open TensorProduct
 variable (k : Type) [Field k] [IsAlgClosed k]
 
 theorem exists_algHom_ker_eq (A : Type) [CommRing A] [Algebra k A] [Algebra.FiniteType k A]
-    (m : Ideal A) [m.IsMaximal] : ∃ x : A →ₐ[k] k, RingHom.ker x = m := by
+    (m : Ideal A) [m.IsMaximal] : ∃ x : A →ₐ[k] k, RingHom.ker x.toRingHom = m := by
   let : Field (A ⧸ m) := Ideal.Quotient.field m
   have : Algebra.FiniteType k (A ⧸ m) :=
     Algebra.FiniteType.trans (S := A) inferInstance inferInstance
@@ -27,7 +28,8 @@ theorem exists_algHom_ker_eq (A : Type) [CommRing A] [Algebra k A] [Algebra.Fini
   let e : k ≃ₐ[k] (A ⧸ m) := AlgEquiv.ofBijective (Algebra.ofId k (A ⧸ m)) hbij
   refine ⟨e.symm.toAlgHom.comp (Ideal.Quotient.mkₐ k m), ?_⟩
   ext a
-  simp only [RingHom.mem_ker, AlgHom.coe_comp, Function.comp_apply, Ideal.Quotient.mkₐ_eq_mk]
+  simp only [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, AlgHom.coe_comp,
+    Function.comp_apply, Ideal.Quotient.mkₐ_eq_mk]
   constructor
   · intro h
     rw [← Ideal.Quotient.eq_zero_iff_mem]
@@ -62,13 +64,14 @@ theorem evaluation_injective (A : Type) [CommRing A] [Algebra k A] [Algebra.Fini
 theorem exists_algHom_mem_of_isLocallyClosed (A : Type) [CommRing A] [Algebra k A]
     [Algebra.FiniteType k A] {Z : Set (PrimeSpectrum A)} (hZ : IsLocallyClosed Z)
     (hne : Z.Nonempty) :
-    ∃ x : A →ₐ[k] k, (⟨RingHom.ker x, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) ∈ Z := by
+    ∃ x : A →ₐ[k] k, (⟨RingHom.ker x.toRingHom, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) ∈ Z := by
   have : IsJacobsonRing A := isJacobsonRing_of_finiteType (A := k)
   obtain ⟨p, hpZ, hp⟩ := nonempty_inter_closedPoints hne hZ
   have : p.asIdeal.IsMaximal := (PrimeSpectrum.isClosed_singleton_iff_isMaximal p).1 hp
   obtain ⟨x, hx⟩ := exists_algHom_ker_eq k A p.asIdeal
   refine ⟨x, ?_⟩
-  have : (⟨RingHom.ker x, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) = p := PrimeSpectrum.ext hx
+  have : (⟨RingHom.ker x.toRingHom, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) = p :=
+    PrimeSpectrum.ext hx
   rw [this]
   exact hpZ
 
@@ -180,7 +183,7 @@ theorem exceptional_Lang_affine_point_and_product_geometry :
       Function.Injective fun (a : A) (x : A →ₐ[k] k) => x a) ∧
     (∀ (A : Type) [CommRing A] [Algebra k A] [Algebra.FiniteType k A]
       (Z : Set (PrimeSpectrum A)), IsLocallyClosed Z → Z.Nonempty →
-        ∃ x : A →ₐ[k] k, (⟨RingHom.ker x, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) ∈ Z) ∧
+        ∃ x : A →ₐ[k] k, (⟨RingHom.ker x.toRingHom, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) ∈ Z) ∧
     (∀ (A B : Type) [CommRing A] [Algebra k A] [Algebra.FiniteType k A] [IsReduced A]
       [CommRing B] [Algebra k B] [Algebra.FiniteType k B] [IsReduced B],
         IsReduced (A ⊗[k] B)) ∧

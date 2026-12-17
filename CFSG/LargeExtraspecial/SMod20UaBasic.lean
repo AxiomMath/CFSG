@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.SMod20UaCert
 public import Certificates.Data.SMod20CollCheck
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -122,14 +123,6 @@ theorem bitProd_congr {G : Type*} [Group G] {g g' : ℕ → G} (a : ℕ) :
   | n + 1, h => by
     rw [bitProd_succ, bitProd_succ, bitProd_congr a n fun j hj => h j (by omega), h n (by omega)]
 
-theorem xor_eq_zero_iff {a b : ℕ} : a ^^^ b = 0 ↔ a = b := by
-  constructor
-  · intro h
-    have := congrArg (a ^^^ ·) h
-    simpa [← Nat.xor_assoc] using this.symm
-  · rintro rfl
-    exact Nat.xor_self a
-
 theorem uaCo_lt {k : ℕ} (hk : k < 21) : uaCo[k]! < 512 := by
   revert k
   decide
@@ -214,7 +207,7 @@ theorem uaPsi_ne_one (hi : i < 891) {a : ℕ} (ha0 : 0 < a) (ha : a < 512) : uaP
 theorem uaPsi_inj (hi : i < 891) {a b : ℕ} (ha : a < 512) (hb : b < 512)
     (h : uaPsi i a = uaPsi i b) : a = b := by
   by_contra hab
-  have hx : 0 < a ^^^ b := Nat.pos_of_ne_zero fun h0 => hab (xor_eq_zero_iff.1 h0)
+  have hx : 0 < a ^^^ b := Nat.pos_of_ne_zero fun h0 => hab (Nat.xor_eq_zero_iff.1 h0)
   apply uaPsi_ne_one hi hx (Nat.xor_lt_two_pow (n := 9) ha hb)
   rw [uaPsi_xor hi, h, uaPsi_mul_self hi]
 
@@ -329,7 +322,7 @@ theorem conj_mem_UA {g : Equiv.Perm (Fin 693)} (hg : IsPolarAut g) {j : ℕ}
 theorem image_wPlane_inv {g : Equiv.Perm (Fin 693)} {j : ℕ}
     (hW : ⇑g '' wPlane i = wPlane j) : ⇑g⁻¹ '' wPlane j = wPlane i := by
   rw [← hW, Set.image_image]
-  simp [perm_inv_apply_self]
+  simp [pinv_apply_self]
 
 theorem uaPos_wPt (hi : i < 891) {m : ℕ} (hm : m < 21) : uaPos (uaPts[i]!) (wPt i m).val = m := by
   unfold uaPos
@@ -373,7 +366,7 @@ theorem conj_uaPsi (hi : i < 891) {g : Equiv.Perm (Fin 693)} (hg : IsPolarAut g)
 theorem collAdm_sArr (hi : i < 891) {g : Equiv.Perm (Fin 693)} (hg : IsPolarAut g)
     (hW : ⇑g '' wPlane i = wPlane i) : collAdm (sArr i g) = true := by
   unfold collAdm
-  simp only [Bool.and_eq_true, beq_iff_eq, allIn_eq_true, decide_eq_true_eq, Bool.or_eq_true,
+  simp only [Bool.and_eq_true, beq_iff_eq, KS.PK.mth_allIn_iff, decide_eq_true_eq, Bool.or_eq_true,
     bne_iff_ne]
   refine ⟨⟨⟨sArr_size i g, fun k _ hk => (sArr_spec hi hW hk).1⟩, fun k _ hk l _ hl => ?_⟩,
     fun k _ hk => ?_⟩

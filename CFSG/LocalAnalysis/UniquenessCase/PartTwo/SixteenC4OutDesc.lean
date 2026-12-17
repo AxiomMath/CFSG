@@ -18,16 +18,6 @@ variable {V₀ V : Subgroup G} {hV : IsElemAbelian 2 V} {L : Subgroup G}
   (F : UFrame V₀ V hV L)
 
 omit [Finite G] in
-theorem s16_C4OutDesc_card_addSub (S : Subgroup (Vtil V₀ V hV)) :
-    Nat.card (F.addSub S) = Nat.card S := by
-  refine (Nat.card_congr ?_).symm
-  refine
-    { toFun := fun w => ⟨F.vec (w : Vtil V₀ V hV), (F.vec_mem_addSub S (w : Vtil V₀ V hV)).2 w.2⟩
-      invFun := fun x => ⟨F.ofVec (x : Fin 4 → F.K), (F.mem_addSub S (x : Fin 4 → F.K)).1 x.2⟩
-      left_inv := fun w => Subtype.ext (F.ofVec_vec (w : Vtil V₀ V hV))
-      right_inv := fun x => Subtype.ext (F.vec_ofVec (x : Fin 4 → F.K)) }
-
-omit [Finite G] in
 theorem mem_addSub_fixV (E : Subgroup (MulAut (Vtil V₀ V hV))) (x : Fin 4 → F.K) :
     x ∈ F.addSub (fixV E) ↔ ∀ φ ∈ E, F.rho φ x = x := by
   rw [F.mem_addSub, mem_fixV]
@@ -112,7 +102,7 @@ theorem card_fixV_zpowers_of_isSemi {τ : MulAut (Vtil V₀ V hV)} (hτ : F.IsSe
       rw [← F.rho_vec, F.vec_ofVec]
       exact h
   have hcardR : Nat.card R = Nat.card (fixV (Subgroup.zpowers τ)) :=
-    s16_C4OutDesc_card_addSub F _
+    card_addSub F _
   let Φ : R × R → (Fin 4 → F.K) := fun p => ω ^ 2 • (p.1 : Fin 4 → F.K) + p.2
   have hsurj : Function.Surjective Φ := by
     intro x

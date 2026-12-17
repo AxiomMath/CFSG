@@ -109,7 +109,7 @@ theorem exists_fixed_dvd_four_su4 {X : Type} [Group X] [Finite X] {p f : ℕ} {F
       hud.finite, hud.card_eq_sq, ⟨QuotientGroup.congr _ _ e hmap⟩⟩
   obtain ⟨F', _, h', θ, τ, c, hθ, hτ, hc, hord⟩ := psu_fixed_data (n := 4) (by norm_num) hp2 hmodel
     (fun h A l hAu hAA hNl => Uni.fixed_class1b_four h hp2 A l hAu hAA hNl)
-    (fun h A hAu hAA => Uni.fixed_class2alt h (Uni.two_ne_zero_of_ne h hp2) (by norm_num) A hAu hAA)
+    (fun h A hAu hAA => Uni.fixed_class2alt h (S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2) (by norm_num) A hAu hAA)
     hyb2
   have : Finite F' := h'.finite
   have hPp' : Group.IsPerfect ↥(unitarySU p f F' 4) :=

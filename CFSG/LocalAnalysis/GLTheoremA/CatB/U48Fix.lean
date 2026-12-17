@@ -32,7 +32,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.S4S.Inputs
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 public import CFSG.Models.Transport
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
 public import CFSG.RankThree.PartOne.CTP.SeitzLinear
 public import CFSG.RankThree.PartOne.KC.LinearCommutatorOdd
@@ -42,6 +41,10 @@ public import CFSG.RankThree.PartOne.KC.PlaneReductionGeneral
 public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartOne.SEITZ2.SUnCore
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -85,33 +88,6 @@ theorem mem_fixSub {X : Type*} [Group X] {α : MulAut X} {x : X} : x ∈ fixSub 
   right_inv y := Subtype.ext (by simp [mul_assoc])
   map_mul' x y := Subtype.ext (by simp [mul_assoc])
 
-theorem exists_fixField {φ : K ≃+* K} (hφ : orderOf φ = 3) :
-    ∃ S : Subfield K, (∀ a, a ∈ S ↔ φ a = a) ∧ Nat.card S = 4 := by
-  obtain ⟨-, -, -, -, -, hA⟩ := finite_field_automorphism_fixed_field_cardinality
-    (F := K) Nat.prime_two (n := 6) (by norm_num) (by rw [card_K]; norm_num)
-  obtain ⟨hdvd, S, hS, hcard⟩ := hA (Subgroup.zpowers φ)
-  refine ⟨S, fun a => ?_, ?_⟩
-  · have hmem : a ∈ S ↔ ∀ τ ∈ Subgroup.zpowers φ, τ a = a := by
-      have := Set.ext_iff.mp hS a
-      simpa using this
-    rw [hmem]
-    refine ⟨fun h => h φ (Subgroup.mem_zpowers φ), fun ha τ hτ => ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hτ
-    clear hτ
-    induction k using Int.induction_on with
-    | zero => simp
-    | succ n ih =>
-      rw [_root_.zpow_add_one]
-      change (φ ^ (n : ℤ)) (φ a) = a
-      rw [ha]; exact ih
-    | pred n ih =>
-      rw [_root_.zpow_sub_one]
-      change (φ ^ (-(n : ℤ))) (φ.symm a) = a
-      have : φ.symm a = a := by rw [RingEquiv.symm_apply_eq]; exact ha.symm
-      rw [this]; exact ih
-  · rw [hcard, Nat.card_zpowers, hφ]
-    norm_num
-
 theorem exists_conj_fieldSU4 {α : MulAut SU4} (hα3 : α ^ 3 = 1) (hα1 : fieldFactor4 α ≠ 1) :
     ∃ h : SU4, ∀ x : SU4, α (h * x * h⁻¹) = h * fieldSU4 (fieldFactor4 α) x * h⁻¹ := by
   set φ : K ≃+* K := fieldFactor4 α with hφdef
@@ -119,7 +95,7 @@ theorem exists_conj_fieldSU4 {α : MulAut SU4} (hα3 : α ^ 3 = 1) (hα1 : field
   obtain ⟨g₀, hg₀⟩ := exists_conj_field4 α
   have hα : ∀ x, α x = g₀ * fieldSU4 φ x * g₀⁻¹ := fun x => Subtype.ext (by rw [hg₀ x]; rfl)
   have hN : g₀ * fieldSU4 φ g₀ * fieldSU4 φ (fieldSU4 φ g₀) = 1 :=
-    mul_apply_apply_eq_one center_SU4 g₀ hα (by rw [fieldSU4_pow, hφ3, fieldSU4_one]) hα3
+    mul_apply_apply_eq_one center_SU4 g₀ hα (by rw [RankThree.PartTwo.Sec19.SimsC198.U48Out.fieldSU4_pow', hφ3, fieldSU4_one]) hα3
   have hN' : ((g₀ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) *
       ((g₀ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).map φ *
       (((g₀ : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K).map φ).map φ = 1 := by

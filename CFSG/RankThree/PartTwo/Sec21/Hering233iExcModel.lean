@@ -62,9 +62,4 @@ structure L44ExcProps (I A B Xg : Subgroup G) (b a b' c₃ c₄ w : G) (X' : Sub
         ∃ (b a b' c₃ c₄ w : G) (X' : Subgroup G),
           L44ExcProps I A B (X.map (I ⊓ Subgroup.centralizer (B : Set G)).subtype) b a b' c₃ c₄ w X'
 
-theorem mem_centralizer_zpowers_of_mul_eq {h d : G} (hd : d * h = h * d) :
-    d ∈ Subgroup.centralizer ((Subgroup.zpowers h : Subgroup G) : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  exact Subgroup.mem_centralizer_singleton_iff.mpr hd
-
 end CFSG.RankThree.PartTwo.Sec21

@@ -100,7 +100,7 @@ theorem spCompType_psp {E : Type} [Field E] [Finite E] {k s : ℕ} (hE : Nat.car
     · exact ⟨CFSG.QuasithinUnique.SQTK.typeB2GroupEquivStatedProj q hv⟩
     · exact ⟨CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj s q hv rfl
         hs3⟩
-  have : Finite d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite d.fixedField := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have : Fintype d.fixedField := Fintype.ofFinite _
   have : Fintype E := Fintype.ofFinite E
   have hcard : Fintype.card E = Fintype.card d.fixedField := by
@@ -166,7 +166,7 @@ theorem exists_psp_of_famSp {Y : Type} [Group Y] (h : IsLieQuot Y (FamSp 3)) :
     obtain ⟨-, ⟨⟨hq2, hq1⟩, hr⟩ | ⟨⟨hq2, hq3⟩, hr⟩⟩ := hi
     ·
       let dv : TauCeti.ValidLieTypeIndex := ⟨.B r q, hv⟩
-      have : Finite dv.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField dv
+      have : Finite dv.fixedField := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField dv
       refine ⟨dv.fixedField, inferInstance, inferInstance, 1, r, ?_, Or.inl rfl, by omega,
         by omega, ⟨e.trans
           (CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj r q hv hq2 hr)⟩⟩
@@ -175,7 +175,7 @@ theorem exists_psp_of_famSp {Y : Type} [Group Y] (h : IsLieQuot Y (FamSp 3)) :
         TauCeti.PrimePower.card_def, hq2, hq1]
     ·
       let dv : TauCeti.ValidLieTypeIndex := ⟨.B r q, hv⟩
-      have : Finite dv.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField dv
+      have : Finite dv.fixedField := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField dv
       have hcard : Nat.card dv.fixedField = 2 ^ 3 := by
         rw [TauCeti.ValidLieTypeIndex.card_fixedField]
         simp only [dv, TauCeti.ValidLieTypeIndex.fieldOrder, TauCeti.LieTypeIndex.fieldOrder_B,

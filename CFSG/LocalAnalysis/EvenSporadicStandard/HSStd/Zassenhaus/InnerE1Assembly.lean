@@ -6,6 +6,12 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerComp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerRankTwo
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterBalance
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.I2Struct
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -54,34 +60,6 @@ theorem asm_conj_conj {t : G} (ht : t * t = 1) (g : G) : t * (t * g * t) * t⁻�
   calc t * (t * g * t) * t⁻¹ = (t * t) * g * (t * t⁻¹) := by group
     _ = g := by rw [ht]; group
 
-theorem asm_oddCore_eq_bot [Finite G] (hs : IsSimpleGroup G) {t : G} (ht : orderOf t = 2) :
-    CFSG.oddCore G = ⊥ := by
-  rw [oddCore_eq_bot_iff]
-  intro N hN hodd
-  have := hN
-  rcases hs.eq_bot_or_eq_top_of_normal N with h | h
-  · exact h
-  · exfalso
-    have h1 : Nat.card N = Nat.card G := by rw [h, Subgroup.card_top]
-    rw [h1] at hodd
-    have h2 : 2 ∣ Nat.card G := ht ▸ orderOf_dvd_natCard t
-    exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h2)
-
-theorem asm_centralizer_ne_top (hs : IsSimpleGroup G) (hna : ∃ a b : G, a * b ≠ b * a) {u : G}
-    (hu : u ≠ 1) : centralizer ({u} : Set G) ≠ ⊤ := by
-  intro h
-  have hc : ∀ g : G, g * u = u * g := fun g => by
-    have : g ∈ centralizer ({u} : Set G) := h ▸ Subgroup.mem_top g
-    exact mem_centralizer_singleton_iff.1 this
-  have hu' : u ∈ center G := mem_center_iff.2 hc
-  rcases hs.eq_bot_or_eq_top_of_normal (center G) with h1 | h1
-  · rw [h1, mem_bot] at hu'
-    exact hu hu'
-  · obtain ⟨a, b, hab⟩ := hna
-    apply hab
-    have : b ∈ center G := h1 ▸ Subgroup.mem_top b
-    exact (mem_center_iff.1 this a)
-
 end General
 
 section Config
@@ -103,10 +81,10 @@ theorem asm_congr_mem_innR (c : InnerD8Config L t) (A : MulAut ↥c.L₁) :
   · rintro ⟨a, ha⟩
     refine ⟨c.eL₁.symm a, ?_⟩
     apply (MulAut.congr c.eL₁).injective
-    rw [congr_conj, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply]
     exact ha.symm
   · rintro ⟨l, rfl⟩
-    exact ⟨c.eL₁ l, by rw [congr_conj]⟩
+    exact ⟨c.eL₁ l, by rw [congr_conj_eq]⟩
 
 theorem asm_fix_iff (c : InnerD8Config L t) {w : G} (hn : w ∈ normalizer (c.L₁ : Set G))
     (y : ↥c.L₁) :
@@ -175,7 +153,7 @@ theorem asm_not_inner (c : InnerD8Config L t) {g : G} (hgP : g ∈ c.P)
     refine sup_le (fun b hb => mem_centralizer_singleton_iff.2 (hzb b hb).symm) ?_
     exact zpowers_le.2 (mem_centralizer_singleton_iff.2 hzg.symm)
   have hzH : (t * (l0 : G) * t⁻¹)⁻¹ * g ∈ H :=
-    mul_mem (inv_mem (mem_sup_left hl'')) (mem_sup_right (mem_zpowers g))
+    mul_mem (inv_mem (Subgroup.mem_sup_left hl'')) (Subgroup.mem_sup_right (mem_zpowers g))
   have hez : e ⟨_, hzH⟩ = 1 := by
     apply pgl29_center_trivial
     intro q
@@ -227,7 +205,7 @@ theorem asm_psiCrit (c : InnerD8ConfigC L t) (hρ : c.rho.range = ⊤)
     exact c.k_outer l hl
   have hs2 : MulAut.congr c.eL₁ (conjAutOf c.L₁ c.k_norm) *
       MulAut.congr c.eL₁ (conjAutOf c.L₁ c.k_norm) = 1 :=
-    asm_sq c.toInnerD8Config c.k_norm (sq_eq_one_of_orderOf_eq_two c.k_ord)
+    asm_sq c.toInnerD8Config c.k_norm (mul_self_of_orderOf_eq_two c.k_ord)
   have hsfix : ∃ a, orderOf a = 3 ∧
       MulAut.congr c.eL₁ (conjAutOf c.L₁ c.k_norm) a = a := by
     refine ⟨c.eL₁ ⟨c.x, c.x_mem⟩, c.orderOf_eL₁_x, ?_⟩
@@ -298,7 +276,7 @@ theorem asm_core (hset : HSLemma21Setting G L) (htL : t ∈ centralizer (L : Set
   have hY : IsSporadic c.Yq .HS :=
     c.isSporadic_Yq hρ hψ (c.isKGroupCat_Yq hset.1) hON hIn g hgg hgu hgu₁ hgL hgH
   have hXJ : c.X3 ≤ c.Jc := (c.Zc_le_Jc).trans' le_sup_left
-  have hu₁Zc : c.u₁ ∈ c.Zc := mem_sup_right (mem_zpowers _)
+  have hu₁Zc : c.u₁ ∈ c.Zc := Subgroup.mem_sup_right (mem_zpowers _)
   have hcenJ : ∀ w ∈ c.Zc, ∀ h ∈ c.Jc, w * h = h * w := fun w hw h hh =>
     mem_centralizer_iff.1 hh w hw
   have : ((c.X3 ⊔ zpowers c.u₁).subgroupOf c.Jc).Normal := c.instNormalZcSubgroupOf
@@ -309,20 +287,20 @@ theorem asm_core (hset : HSLemma21Setting G L) (htL : t ∈ centralizer (L : Set
         (fun α h => mem_inner_of_fix_centralizer c.orderOf_eL₁_x α h)
     rw [h51]
   obtain ⟨hMHS, hMZ⟩ := isSporadic_commutator_of_quotient_hs c.Jc c.X3 c.u₁ c.u hXJ
-    (c.Zc_le_Jc hu₁Zc) c.u_mem_Jc (fun w hw h hh => hcenJ w (mem_sup_left hw) h hh)
+    (c.Zc_le_Jc hu₁Zc) c.u_mem_Jc (fun w hw h hh => hcenJ w (Subgroup.mem_sup_left hw) h hh)
     (fun h hh => (hcenJ c.u₁ hu₁Zc h hh)) c.X_card c.u₁_ord c.u₁_not_mem_X3 c.u_ord
     c.u_not_mem_Zc hY h2B
   have hZcard : Nat.card c.Zc = 18 := c.card_Zc
   have hJcard : Nat.card c.Jc = 44352000 * 18 := by
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (c.Zc.subgroupOf c.Jc)
     rw [Nat.card_congr (subgroupOfEquivOfLe c.Zc_le_Jc).toEquiv, hZcard,
-      card_eq_of_isSporadic_hs hY] at h1
+      Outer.card_of_hs hY] at h1
     exact h1
-  have hMcard : Nat.card (⁅c.Jc, c.Jc⁆ : Subgroup G) = 44352000 := card_eq_of_isSporadic_hs hMHS
+  have hMcard : Nat.card (⁅c.Jc, c.Jc⁆ : Subgroup G) = 44352000 := Outer.card_of_hs hMHS
   have hsup : Nat.card ↥(⁅c.Jc, c.Jc⁆ ⊔ c.Zc) = 44352000 * 18 := by
-    rw [card_sup_of_cm (commutator_le_self' c.Jc) hMZ, hMcard, hZcard]
+    rw [card_sup_of_cm (Subgroup.commutator_le_self c.Jc) hMZ, hMcard, hZcard]
   have hMZJ : ⁅c.Jc, c.Jc⁆ ⊔ c.Zc = c.Jc :=
-    Subgroup.eq_of_le_of_card_ge (sup_le (commutator_le_self' c.Jc) c.Zc_le_Jc)
+    Subgroup.eq_of_le_of_card_ge (sup_le (Subgroup.commutator_le_self c.Jc) c.Zc_le_Jc)
       (by rw [hsup, hJcard])
   have hu : c.u ∈ ⁅c.Jc, c.Jc⁆ ⊔ c.Zc := by
     rw [hMZJ]
@@ -351,8 +329,8 @@ theorem asm_core (hset : HSLemma21Setting G L) (htL : t ∈ centralizer (L : Set
       (MulAut.conj t).injective).symm.trans c.eL₁⟩
   have hMJ : (⁅c.Jc, c.Jc⁆ : Subgroup G) ≤
       centralizer (c.X3 : Set G) ⊓ centralizer ({c.u₁} : Set G) := by
-    rw [← centralizer_sup_zpowers]
-    exact commutator_le_self' c.Jc
+    rw [← burnsideJ4NP_centralizer_sup_zpowers]
+    exact Subgroup.commutator_le_self c.Jc
   have hC3 : IsCompIn (⁅c.Jc, c.Jc⁆ : Subgroup G) (centralizer ({c.u₁} : Set G)) :=
     isCompIn_of_balance h15 hO hKG hset.1.kProper h3.le c.u c.u₁ c.u_ord c.u₁_ord
       c.u₁_mul_u.symm c.u_ne_u₁ hU (conjSub t c.L₁) hA hAF hAn c.X3 c.X_card
@@ -362,7 +340,7 @@ theorem asm_core (hset : HSLemma21Setting G L) (htL : t ∈ centralizer (L : Set
       (fun H hH hperf => by
         have hHJ : H ≤ c.Jc := by
           have := hH
-          rw [← centralizer_sup_zpowers] at this
+          rw [← burnsideJ4NP_centralizer_sup_zpowers] at this
           exact this
         rw [← hperf]
         exact Subgroup.commutator_mono hHJ hHJ)

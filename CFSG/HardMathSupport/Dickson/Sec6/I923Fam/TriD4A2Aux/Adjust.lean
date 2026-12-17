@@ -12,21 +12,9 @@ namespace CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2
 variable {X : Type*} [Group X] {n : ℕ} {H : Subgroup X} {r₁ r₂ : X} {U : Subgroup X}
   {root : ℤ → Subgroup X}
 
-theorem conjBy_eq_of_mem_H (R : RGD2 n H r₁ r₂ U root) {a : X} (ha : a ∈ H) {j : ℤ}
-    (hj : IsRoot n j) : conjBy a (root j) = root j := by
-  ext x
-  rw [mem_conjBy_iff]
-  constructor
-  · intro h
-    have := R.invariant j hj a⁻¹ (H.inv_mem ha) _ h
-    have e : a⁻¹ * (a * x * a⁻¹) * a⁻¹⁻¹ = x := by group
-    rwa [e] at this
-  · intro h
-    exact R.invariant j hj a ha x h
-
 theorem conjBy_inv_mul_eq (R : RGD2 n H r₁ r₂ U root) {a : X} (ha : a ∈ H) (r : X) {j : ℤ}
     (hj : IsRoot n j) : conjBy (r * a)⁻¹ (root j) = conjBy r⁻¹ (root j) := by
-  rw [mul_inv_rev, conjBy_mul, conjBy_eq_of_mem_H R (H.inv_mem ha) hj]
+  rw [mul_inv_rev, conjBy_mul, RGD2.conjBy_H R (H.inv_mem ha) hj]
 
 theorem exists_lift_mem {S : Subgroup X} {A B : Subgroup X} (hA : A ≠ ⊥) (hAS : A ≤ S)
     (hBS : B ≤ S) {r : X}
@@ -101,9 +89,6 @@ theorem adjust_pow_eq (R : RGD2 n H r₁ r₂ U root) {a b : X} (ha : a ∈ H) (
     generalize (r₁ * r₂) ^ k = wk
     group
 
-theorem isRoot_pos {n : ℕ} {k : ℤ} (h1 : 1 ≤ k) (h2 : k ≤ n) : IsRoot n k :=
-  ⟨by omega, by omega⟩
-
 theorem isRoot_neg {n : ℕ} {k : ℤ} (h1 : 1 ≤ k) (h2 : k ≤ n) : IsRoot n (-k) :=
   ⟨by omega, by omega⟩
 
@@ -112,14 +97,14 @@ theorem rgd2_adjust (R : RGD2 n H r₁ r₂ U root) (S : Subgroup X) [S.Normal]
     ∃ a ∈ H, ∃ b ∈ H, r₁ * a ∈ S ∧ r₂ * b ∈ S ∧
       RGD2 n (H ⊓ S) (r₁ * a) (r₂ * b) U root := by
   have h3 := R.three_le
-  have hI1 : IsRoot n 1 := isRoot_pos le_rfl (by omega)
-  have hIn : IsRoot n n := isRoot_pos (by omega) le_rfl
+  have hI1 : IsRoot n 1 := GH74.GLS.SP.isRoot_of_pos_le le_rfl (by omega)
+  have hIn : IsRoot n n := GH74.GLS.SP.isRoot_of_pos_le (by omega) le_rfl
   have hIm1 : IsRoot n (-1) := by simpa using isRoot_neg (n := n) (k := 1) le_rfl (by omega)
   have hImn : IsRoot n (-(n : ℤ)) := isRoot_neg (by omega) le_rfl
   have hU : U ≤ S := by
     intro u hu
     have : u ∈ chainProd root (intList 1 n) := by rw [← R.carrier_eq]; exact hu
-    exact chainProd_subset root S (intList 1 n) (fun k hk => hroot k (isRoot_pos
+    exact chainProd_subset root S (intList 1 n) (fun k hk => hroot k (GH74.GLS.SP.isRoot_of_pos_le
       (mem_intList_iff.1 hk).1 (mem_intList_iff.1 hk).2)) this
   obtain ⟨h₁, hh₁, hS₁⟩ := exists_lift_mem (S := S) (R.ne_bot _ hIm1) (hroot _ hIm1)
     (hroot _ hI1) R.rank₁
@@ -179,7 +164,7 @@ theorem rgd2_adjust (R : RGD2 n H r₁ r₂ U root) (S : Subgroup X) [S.Normal]
     · rw [conjBy_inv_mul_eq R haH r₁ hIm1]; exact a2
     · obtain ⟨b1, b2⟩ := a3 i hi1 hi2
       refine ⟨?_, ?_⟩
-      · rw [conjBy_inv_mul_eq R haH r₁ (isRoot_pos (by omega) hi2)]; exact b1
+      · rw [conjBy_inv_mul_eq R haH r₁ (GH74.GLS.SP.isRoot_of_pos_le (by omega) hi2)]; exact b1
       · rw [conjBy_inv_mul_eq R haH r₁ (isRoot_neg (by omega) hi2)]; exact b2
   ·
     obtain ⟨a1, a2, a3⟩ := R.act₂
@@ -188,7 +173,7 @@ theorem rgd2_adjust (R : RGD2 n H r₁ r₂ U root) (S : Subgroup X) [S.Normal]
     · rw [conjBy_inv_mul_eq R hbH r₂ hImn]; exact a2
     · obtain ⟨b1, b2⟩ := a3 i hi1 hi2
       refine ⟨?_, ?_⟩
-      · rw [conjBy_inv_mul_eq R hbH r₂ (isRoot_pos hi1 (by omega))]; exact b1
+      · rw [conjBy_inv_mul_eq R hbH r₂ (GH74.GLS.SP.isRoot_of_pos_le hi1 (by omega))]; exact b1
       · rw [conjBy_inv_mul_eq R hbH r₂ (isRoot_neg hi1 (by omega))]; exact b2
   ·
     intro x hx hneg

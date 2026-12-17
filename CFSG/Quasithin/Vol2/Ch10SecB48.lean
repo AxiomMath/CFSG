@@ -13,24 +13,6 @@ namespace B48
 
 variable {V : Type} [CommGroup V] {G : Subgroup (MulAut V)} {W C : Subgroup V}
 
-theorem smul_eq (g : ↥G) (v : V) : g • v = (g : MulAut V) v := rfl
-
-theorem le_stabSub (h : XMod.IsInv ↥G W) : G ≤ stabSub W := by
-  intro g hg u
-  constructor
-  · intro hu
-    have h1 := h ⟨g⁻¹, G.inv_mem hg⟩ (g u) hu
-    rw [smul_eq] at h1
-    simpa using h1
-  · intro hu
-    exact h ⟨g, hg⟩ u hu
-
-theorem sq_eq_one (hV : ∀ v : V, v ^ 2 = 1) (v : Sec W C) : v ^ 2 = 1 := by
-  induction v using QuotientGroup.induction_on with
-  | H w =>
-    have hw : w ^ 2 = 1 := Subtype.ext (by simpa using hV (w : V))
-    rw [← QuotientGroup.mk_pow, hw, QuotientGroup.mk_one]
-
 theorem card_sec [Finite V] (hCW : C ≤ W) (hcard : Nat.card ↥W = 2 ^ 4 * Nat.card ↥C) :
     Nat.card (Sec W C) = 16 := by
   have h := card_sec_mul hCW

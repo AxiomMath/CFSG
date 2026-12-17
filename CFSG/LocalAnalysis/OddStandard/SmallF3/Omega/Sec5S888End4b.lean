@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888End4a
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888End3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,7 +21,7 @@ theorem sylow_eq_image (hN11a : S_N11a) (hN11c : S_N11c) {X : Type} [Group X] [F
     ⟨⟨fun a b => Subtype.ext (hX.comm a a.2 b b.2)⟩⟩
   have hΩ : IsMulCommutative (Omega1 (Ts : Subgroup (Mbar M))) := by
     rw [← hVΩ]
-    exact isMulCommutative_map (isMulCommutative_subgroupOf hVab M) (mbarMk M)
+    exact isMulCommutative_map_conjSub (isMulCommutative_subgroupOf hVab M) (mbarMk M)
   have hcomm := omega1_commutes_of_layer hN11a hN11c hB.o2
     (CFSG.Goldschmidt.goldschmidtOddCore_quotient_eq_bot ↥M) hB.layer hB.comps Ts hΩ
   have hVMleSM : V.subgroupOf M ≤ (S : Subgroup X).subgroupOf M := by

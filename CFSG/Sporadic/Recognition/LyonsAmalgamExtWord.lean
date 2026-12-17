@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.FreeGroup.Basic
 public import Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -9,20 +10,14 @@ namespace CFSG.Sporadic.Recognition.LyonsSims
 
 variable {ι : Type*} {X X₀ : Type*} [Group X] [Group X₀]
 
-theorem map_lift_eq_lift_comp (φ : X →* X₀) (g : ι → X) (r : FreeGroup ι) :
-    φ (FreeGroup.lift g r) = FreeGroup.lift (φ ∘ g) r := by
-  have h : φ.comp (FreeGroup.lift g) = FreeGroup.lift (φ ∘ g) :=
-    FreeGroup.ext_hom _ _ fun i => by simp
-  exact congrArg (fun f : FreeGroup ι →* X₀ => f r) h
-
 theorem lift_lift_eq_lift_comp {κ : Type*} (g : ι → X) (w : κ → FreeGroup ι) (r : FreeGroup κ) :
     FreeGroup.lift g (FreeGroup.lift w r) = FreeGroup.lift (fun j => FreeGroup.lift g (w j)) r :=
-  map_lift_eq_lift_comp (FreeGroup.lift g) w r
+  hom_freeLift (FreeGroup.lift g) w r
 
 theorem lift_eq_one_iff_lift_comp_eq_one_of_injective {φ : X →* X₀} (hφ : Function.Injective φ)
     (g : ι → X) (r : FreeGroup ι) :
     FreeGroup.lift g r = 1 ↔ FreeGroup.lift (φ ∘ g) r = 1 := by
-  rw [← map_lift_eq_lift_comp, ← map_one φ, hφ.eq_iff]
+  rw [← hom_freeLift, ← map_one φ, hφ.eq_iff]
 
 theorem lift_eq_one_iff_lift_comp_eq_one (φ : X ≃* X₀) (g : ι → X) (r : FreeGroup ι) :
     FreeGroup.lift g r = 1 ↔ FreeGroup.lift (φ ∘ g) r = 1 :=

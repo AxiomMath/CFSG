@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.D4RC.SpecialLines
 public import CFSG.RankThree.PartOne.D4RC.S3Lite
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
 
 public noncomputable section
 
@@ -168,10 +169,10 @@ theorem rcy_ordProj_card {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {p q : ℕ} (hp :
   rw [hdz]
   rcases hε with rfl | rfl
   · rw [hN.1 rfl]
-    push_cast [CTTw.cast_pow_sub_one hq1]
+    push_cast [cast_pow_sub_one hq1]
     ring
   · rw [hN.2 rfl]
-    push_cast [CTTw.cast_pow_sub_one hq1]
+    push_cast [cast_pow_sub_one hq1]
     ring
 
 end Arith
@@ -322,7 +323,7 @@ theorem rcy_card_sylow (F : RclFrame ℓ f K σ ε p L) [Fact p.Prime] (S : Sylo
   have hC := (triality_both_orientations_exact_finite_order ℓ f hℓ F.hf K F.hK 1 (Or.inl rfl)
     σ.toRingHom (fun c => by rw [pow_one]; exact F.hσ c)).1
   rw [S.card_eq_multiplicity, hC, d4T36_ordProj F.hε F.hp F.hp3 hq2 F.hpd,
-    Nat.factorization_mul hd0 hd0, Finsupp.add_apply, pow_add]
+    Nat.factorization_mul hd0 hd0, add_apply, pow_add]
 
 theorem rcy_sylow_split (F : RclFrame ℓ f K σ ε p L) [Fact p.Prime] (S : Sylow p 𝒞[K, σ])
     {c : 𝒞[K, σ]} (hc : RclConj F S c) {x : 𝒞[K, σ]} {i : Fin 4} (sp : RclSpecial F x i)
@@ -400,7 +401,7 @@ theorem rcy_sylow_split (F : RclFrame ℓ f K σ ε p L) [Fact p.Prime] (S : Syl
   have hα : trialityU i ∈ d4Sigma i := mem_trialitySigma.2 List.mem_cons_self
   let χ : T →* Lˣ := MonoidHom.mk' (fun s => rootChar (β s) (trialityU i)) (fun a b => by
     rw [map_mul]
-    exact CTTorus.rootChar_mul _ _ _)
+    exact ClassicalInvolution.ModelFacts.Levi.rootChar_mul _ _ _)
   have hkerZ : ∀ s : T, χ s = 1 → (s : 𝒞[K, σ]) ∈ Z := by
     intro s hs
     exact rcy_mem_centralizer_of_rootChar F sp (hTx s.2) (by rw [hβ s, hspc]) (hβfix s) hα hs
@@ -445,7 +446,7 @@ theorem rcy_sylow_split (F : RclFrame ℓ f K σ ε p L) [Fact p.Prime] (S : Syl
       rw [hP, card_rclPx]
       exact rcy_ordProj_card F.hε hp F.hp3 hq2 F.hpd (rcl_card_rclQ F i)
     have hr0 : (T ⊓ P).relIndex P ≠ 0 := fun h0 => hidx (h0 ▸ dvd_zero p)
-    rw [← hrel, hm, Nat.factorization_mul hr0 (pow_ne_zero _ hp.ne_zero), Finsupp.add_apply,
+    rw [← hrel, hm, Nat.factorization_mul hr0 (pow_ne_zero _ hp.ne_zero), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hidx, hp.factorization_pow, Finsupp.single_eq_same,
       zero_add] at hPp
     rw [hm, hPp]

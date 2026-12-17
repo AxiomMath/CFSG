@@ -112,7 +112,7 @@ theorem eq_top_of_centralizers_ext_aux {p f : ℕ} [Finite K] (hp : p.Prime) (hp
     (hXY : ∀ g : ↥(StatedSU 4 (p ^ f) K), (g : GL (Fin 4) K) * (x * y) = (x * y) * g → g ∈ Γ) :
     Γ = ⊤ := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have h := GenLocDiagU.unitaryFieldData_of_card hp hK
   have h2 : (2 : K) ≠ 0 := GenLocU4ExtFrame.two_ne_zero_of_card hp hp2 hK
   obtain ⟨P, hPU, hxP⟩ := GenLocU4ExtFrame.exists_frame hp hp2 hK x hxU hx2 hx

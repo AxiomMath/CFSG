@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Universal.Spin.Twisted.Datum
 public import CFSG.LieType.Universal.Spin.PlusCT.Basic
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -12,11 +13,6 @@ open CliffordAlgebra QuadraticMap CFSG.LieType.RootSystem CFSG.LieType.CurtisTit
 section Signs
 
 variable {m : ℕ}
-
-theorem longWeylBool_true_false (i j k : Fin m) (r : Bool) :
-    longWeylBool i j true false k r = r := by
-  unfold longWeylBool
-  split_ifs <;> cases r <;> rfl
 
 theorem boolSign_shortWeylBool (i k : Fin m) (r : Bool) :
     boolSign (shortWeylBool i k r) = (if k = i then -1 else 1) * boolSign r := by
@@ -59,7 +55,7 @@ theorem toStdB_reflection_long_of_lt {k : Fin (n - 1)} (hk : k.val + 1 < n - 1)
         Pi.single (Equiv.swap k ⟨k.val + 1, hk⟩ j)
           (boolSign (longWeylBool k ⟨k.val + 1, hk⟩ true false j t)) := by
   rw [toStdB_reflection, h, stdReflB_add', stdReflB_single_of_lt hk,
-    stdReflB_single_of_lt hk, longWeylBool_true_false, longWeylBool_true_false]
+    stdReflB_single_of_lt hk, OddCT.longWeylBool_true_false, OddCT.longWeylBool_true_false]
 
 theorem toStdB_reflection_long_of_not_lt {k : Fin (n - 1)} (hk : ¬k.val + 1 < n - 1)
     {γ : Fin (n - 1) → ℤ} {i j : Fin (n - 1)} {s t : Bool}
@@ -76,7 +72,7 @@ theorem toStdB_reflection_short_of_lt {k : Fin (n - 1)} (hk : k.val + 1 < n - 1)
     toStdB (n - 1) (reflection (cartanB (n - 1)) k γ) =
       Pi.single (Equiv.swap k ⟨k.val + 1, hk⟩ i)
         (boolSign (longWeylBool k ⟨k.val + 1, hk⟩ true false i s)) := by
-  rw [toStdB_reflection, h, stdReflB_single_of_lt hk, longWeylBool_true_false]
+  rw [toStdB_reflection, h, stdReflB_single_of_lt hk, OddCT.longWeylBool_true_false]
 
 theorem toStdB_reflection_short_of_not_lt {k : Fin (n - 1)} (hk : ¬k.val + 1 < n - 1)
     {γ : Fin (n - 1) → ℤ} {i : Fin (n - 1)} {s : Bool}
@@ -377,7 +373,7 @@ theorem minusDatum_le_rankOne (i : Fin (n - 1)) (γ : Fin (n - 1) → ℤ)
   have hval : toStdB (n - 1) (x • Pi.single i 1) i = x := by
     rw [toStdB_smul, Pi.smul_apply]
     by_cases hi : i.val + 1 < n - 1
-    · rw [toStdB_single_of_lt' n hi, PlusCT.single_add_single_apply_left (succ_ne_of_lt n hi),
+    · rw [toStdB_single_of_lt' n hi, single_add_single_apply_left (succ_ne_of_lt n hi),
         boolSign_true, smul_eq_mul, mul_one]
     · rw [toStdB_single_of_not_lt' n hi, Pi.single_eq_same, boolSign_true, smul_eq_mul, mul_one]
   have hmem : x = 0 ∨ x = 1 ∨ x = -1 := by
@@ -394,7 +390,7 @@ theorem minusDatum_le_rankOne (i : Fin (n - 1)) (γ : Fin (n - 1) → ℤ)
     rw [zero_smul] at hγ
     rcases exists_toStdB_eq_of_mem_roots n hγ with ⟨p, q, hpq, s, t, hγ'⟩ | ⟨p, s, hγ'⟩
     · have h1 := congrFun hγ' p
-      rw [toStdB_zero, Pi.zero_apply, PlusCT.single_add_single_apply_left hpq] at h1
+      rw [toStdB_zero, Pi.zero_apply, single_add_single_apply_left hpq] at h1
       exact boolSign_ne_zero s h1.symm
     · have h1 := congrFun hγ' p
       rw [toStdB_zero, Pi.zero_apply, Pi.single_eq_same] at h1

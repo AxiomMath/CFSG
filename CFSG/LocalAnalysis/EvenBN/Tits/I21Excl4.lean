@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Excl3
 public import CFSG.GroupTheory.ThompsonIndexTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -51,7 +54,7 @@ theorem normalizer_fixes_z0 (P : Sylow 2 L) {c r s : L} {m : ℕ} (h : DihRel c 
     omega
   have hwP : w ∈ (P : Subgroup L) := hP ▸ pow_mem hrM _
   have hnw : n⁻¹ * w * n ∈ closure ({c, r, s} : Set L) :=
-    hP ▸ conj_mem_of_mem_normalizer hn hwP
+    hP ▸ conj_inv_mem_of_mem_normalizer hn hwP
   have h1 : n⁻¹ * z0 r m * n = (n⁻¹ * w * n) ^ 2 := by
     have := conj_pow (a := n⁻¹) (b := w) (i := 2)
     rw [inv_inv] at this
@@ -76,12 +79,12 @@ theorem normalizer_c_cases (P : Sylow 2 L) {c r s : L} {m : ℕ} (h : DihRel c r
     rw [hc, z0]
     exact pow_mem (Subgroup.subset_closure (by simp)) _)
   set x := n⁻¹ * c * n with hx
-  have hxP : x ∈ closure ({c, r, s} : Set L) := hP ▸ conj_mem_of_mem_normalizer hn (hP ▸ hcM)
+  have hxP : x ∈ closure ({c, r, s} : Set L) := hP ▸ conj_inv_mem_of_mem_normalizer hn (hP ▸ hcM)
   have hxc : ∀ q ∈ closure ({c, r, s} : Set L), q * x = x * q := by
     intro q hq
     have hq' : n * q * n⁻¹ ∈ closure ({c, r, s} : Set L) := by
       rw [← hP] at hq ⊢
-      have := conj_mem_of_mem_normalizer (inv_mem hn) hq
+      have := conj_inv_mem_of_mem_normalizer (inv_mem hn) hq
       simpa using this
     have h3 := h.c_central hq'
     calc q * x = n⁻¹ * ((n * q * n⁻¹) * c) * n := by rw [hx]; group
@@ -227,7 +230,7 @@ theorem prodDihedral_false [IsSimpleGroup L] (hnab : ∃ a b : L, a * b ≠ b * 
   have hcz0ne : c ≠ z0 r m := fun hc => h.c_nmem (by
     rw [hc, z0]
     exact pow_mem (Subgroup.subset_closure (by simp)) _)
-  obtain ⟨g, hgP, hgne⟩ := exists_conj_mem_ne hnab P hz0P hz0c h.orderOf_z0
+  obtain ⟨g, hgP, hgne⟩ := EvenSporadicStandard.TwoB.exists_conj_mem_sylow_ne hnab P hz0P hz0c h.orderOf_z0
   set e : L := g⁻¹ * z0 r m * g with he
   have heo : orderOf e = 2 := by rw [he, orderOf_conj_inv, h.orderOf_z0]
   have he2 : e ^ 2 = 1 := heo ▸ pow_orderOf_eq_one e

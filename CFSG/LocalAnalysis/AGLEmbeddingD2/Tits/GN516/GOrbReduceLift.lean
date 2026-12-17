@@ -36,7 +36,7 @@ theorem mem_normalizer_of_map_mem_normalizer (f : Y →* Y') {L P : Subgroup Y} 
     have : r * x * r⁻¹ = p * (p⁻¹ * (r * x * r⁻¹)) := by group
     rw [this]
     exact P.mul_mem hp h3
-  refine B6.mem_normalizer_of_forall_mem (key r hrL hr) (fun x hx => ?_)
+  refine r5e_mem_normalizer_of_conj (key r hrL hr) (fun x hx => ?_)
   have hr' : f r⁻¹ ∈ Subgroup.normalizer ((P.map f : Subgroup Y') : Set Y') := by
     rw [map_inv]
     exact inv_mem hr
@@ -107,7 +107,7 @@ theorem gOrbConcl_of_map (h : KFactChevGraphOrbitSimple) (f : Y →* Y') {L R P 
       exact (Subgroup.mem_normalizer_iff.1 (hWN ⟨w, hw, rfl⟩) _).1
         (Subgroup.mem_comap.1 (Subgroup.mem_inf.1 hx).2)
     have hWNC : W ≤ Subgroup.normalizer (C : Set Y) := fun w hw =>
-      B6.mem_normalizer_of_forall_mem (hkey w hw)
+      r5e_mem_normalizer_of_conj (hkey w hw)
         (fun x hx => by simpa using hkey w⁻¹ (W.inv_mem hw) x hx)
     have hDW : conjClosure C R ≤ W := conjClosure_le fun r hr z hz =>
       (Subgroup.mem_normalizer_iff.1 (hRW hr) z).1 (hCW hz)

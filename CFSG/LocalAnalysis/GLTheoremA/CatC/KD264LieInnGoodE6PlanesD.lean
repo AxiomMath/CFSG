@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodLangAlg
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerE6ThreeLines
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,7 +29,7 @@ theorem perfectCentralizerPlanes_adjointGroup_E6_three (K : Type) [Field K] [Fin
     springer_exists_langSetup_E6_three frobeniusOnRoots_proved K hp hp7 hpK he
   set L := AlgebraicClosure K with hL
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
-  have hpq : p ∣ Nat.card K ^ 2 + Nat.card K + 1 := e6ThreeLine_dvd_of_orderOf hp he
+  have hpq : p ∣ Nat.card K ^ 2 + Nat.card K + 1 := dvd_sq_add_add_one_of_orderOf hp he
   have hp3 : p ≠ 3 := by omega
   have hq : S.D.q = Nat.card K := by rw [hSD]; rfl
   have hfrob : FrobRootMap (LangDatum.ofFrobenius Fr (Nat.card K) hFr e6PhiThreeWeyl hg0C hg0)

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4Sup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -12,20 +15,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType
 open scoped MatrixGroups
 
 section Odd
-
-theorem odd_orderOf_of_mem_oddCard {G : Type*} [Group G] {N : Subgroup G}
-    (hodd : Odd (Nat.card N)) {x : G} (hx : x ∈ N) : Odd (orderOf x) := by
-  have h : orderOf (⟨x, hx⟩ : N) ∣ Nat.card N := orderOf_dvd_natCard _
-  rw [Subgroup.orderOf_mk] at h
-  exact hodd.of_dvd_nat h
-
-theorem neg_one_ne_one_SL2_of_two_ne_zero {F : Type} [Field F] (h2 : (2 : F) ≠ 0) :
-    (-1 : SL(2, F)) ≠ 1 := by
-  intro h
-  have := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
-    Matrix.neg_apply, Matrix.one_apply_eq] at this
-  exact h2 (by linear_combination -this)
 
 variable {F : Type} [Field F]
 
@@ -54,7 +43,7 @@ theorem sl2_odd_normal_eq_bot [Finite F] (h4 : 4 ≤ Nat.card F) (h2 : (2 : F) �
       apply Subtype.ext
       simp
     have h2' : orderOf (-1 : SL(2, F)) = 2 :=
-      orderOf_eq_prime hsq (neg_one_ne_one_SL2_of_two_ne_zero h2)
+      orderOf_eq_prime hsq (neg_one_ne_one_sl2 h2)
     have := hodd _ hm
     rw [h2'] at this
     exact absurd this (by decide)
@@ -62,8 +51,6 @@ theorem sl2_odd_normal_eq_bot [Finite F] (h4 : 4 ≤ Nat.card F) (h2 : (2 : F) �
 end Odd
 
 section Three
-
-theorem sl2_zmod3_pow12 : ∀ g : SL(2, ZMod 3), g ^ 12 = 1 := by decide +kernel
 
 theorem sl2_zmod3_eq_one : ∀ g : SL(2, ZMod 3), g ^ 3 = 1 →
     (∀ h : SL(2, ZMod 3), (g * h * g⁻¹ * h⁻¹) ^ 3 = 1) → g = 1 := by decide +kernel
@@ -94,7 +81,7 @@ theorem sl2_three_odd_normal_eq_bot {F : Type} [Field F] (hF : Nat.card F = 3)
     have hodd' : Odd (orderOf x) := by
       rw [← orderOf_injective ψ hψinj x]
       exact hodd _ hx
-    have hd : orderOf x ∣ 12 := orderOf_dvd_of_pow_eq_one (sl2_zmod3_pow12 x)
+    have hd : orderOf x ∣ 12 := orderOf_dvd_of_pow_eq_one (sl2_three_pow_twelve x)
     have hc : Nat.Coprime (orderOf x) 4 := by
       have := (Odd.coprime_two_right hodd').pow_right 2
       simpa using this
@@ -241,14 +228,14 @@ theorem oddCore_td4 (hK : (-1 : Kˣ) ≠ 1) [Finite K] (h4 : 4 ≤ Nat.card K)
   have hBc : ∀ C : SL(2, K), slB σ hσ C ∈
       Subgroup.centralizer ({slLong σ hσ (-1)} : Set (twistedGroup σ)) := fun C => by
     rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← slB_neg_one hσ, ← map_mul,
-      ← map_mul, ← neg_one_mul_comm_SL2]
+      ← map_mul, ← neg_one_comm]
   have hNBnormal : (N.comap (slB σ hσ)).Normal := ⟨fun x hx g => by
     show slB σ hσ (g * x * g⁻¹) ∈ N
     rw [map_mul, map_mul, map_inv]
     exact hNnorm _ (hBc g) _ hx⟩
   have hNBodd : ∀ x ∈ N.comap (slB σ hσ), Odd (orderOf x) := fun x hx => by
     rw [← orderOf_injective (slB σ hσ) (slB_injective hσ) x]
-    exact odd_orderOf_of_mem_oddCard hNodd hx
+    exact ABGTheoremB.odd_orderOf_of_mem hNodd hx
   have hNBbot : N.comap (slB σ hσ) = ⊥ := sl2_odd_normal_eq_bot h4 h2K hNBnormal hNBodd
   have hSP : ∀ n ∈ N, n ∈ SProd σ hσ := fun n hn =>
     mem_SProd_of_centralizes hσ hK hC₀ hgF (Subgroup.mem_centralizer_singleton_iff.mp (hNc hn))
@@ -272,7 +259,7 @@ theorem oddCore_td4 (hK : (-1 : Kˣ) ≠ 1) [Finite K] (h4 : 4 ≤ Nat.card K)
     exact hNnorm _ (slLong_mem_centralizer_tauL hσ g) _ hx⟩
   have hNAodd : ∀ x ∈ N.comap (slLong σ hσ), Odd (orderOf x) := fun x hx => by
     rw [← orderOf_injective (slLong σ hσ) (slLong_injective hσ) x]
-    exact odd_orderOf_of_mem_oddCard hNodd hx
+    exact ABGTheoremB.odd_orderOf_of_mem hNodd hx
   have hNAbot : N.comap (slLong σ hσ) = ⊥ := sl2_three_odd_normal_eq_bot hF3 hNAnormal hNAodd
   rw [Subgroup.eq_bot_iff_forall]
   intro n hn

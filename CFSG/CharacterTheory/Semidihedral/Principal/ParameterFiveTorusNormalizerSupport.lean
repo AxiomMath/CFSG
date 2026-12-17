@@ -159,7 +159,7 @@ theorem inf_normalizer_eq_of_card_three {G : Type*} [Group G] [Finite G] (C X W 
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWC).toEquiv, hW]
   have hfac : (Nat.card C).factorization 3 = 1 := by
     rw [hC, show (240 : ℕ) = 3 ^ 1 * 80 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   let P : Sylow 3 C := Sylow.ofCard (W.subgroupOf C) (by rw [hWcard, hfac, pow_one])
@@ -274,28 +274,6 @@ theorem exists_sylow_eq_of_order_four_square {G : Type*} [Group G] [Finite G] (S
     exact Nat.le_of_dvd (by norm_num) hT8
   refine ⟨T, ?_⟩
   rw [← hTeq, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hP₀H]
-
-theorem centralizer_zpowers_sup_zpowers {G : Type*} [Group G] (a b : G) :
-    Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) : Set G) =
-      Subgroup.centralizer {a} ⊓ Subgroup.centralizer {b} := by
-  apply le_antisymm
-  · intro x hx
-    refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact (hx a (Subgroup.mem_sup_left (Subgroup.mem_zpowers a))).symm
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact (hx b (Subgroup.mem_sup_right (Subgroup.mem_zpowers b))).symm
-  · intro x hx y hy
-    obtain ⟨hxa, hxb⟩ := Subgroup.mem_inf.mp hx
-    have hle : (Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) ≤
-        Subgroup.centralizer {x} := by
-      refine sup_le (Subgroup.zpowers_le.mpr ?_) (Subgroup.zpowers_le.mpr ?_)
-      · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact ((Subgroup.mem_centralizer_singleton_iff.mp hxa)).symm
-      · rw [Subgroup.mem_centralizer_singleton_iff]
-        exact ((Subgroup.mem_centralizer_singleton_iff.mp hxb)).symm
-    have := Subgroup.mem_centralizer_singleton_iff.mp (hle hy)
-    exact this
 
 theorem relIndex_centralizer_eq_two_of_inverts {G : Type*} [Group G] {W L : Subgroup G}
     (hW : Nat.card W = 3) (hL : L ≤ Subgroup.normalizer (W : Set G)) {d : G} (hdL : d ∈ L)

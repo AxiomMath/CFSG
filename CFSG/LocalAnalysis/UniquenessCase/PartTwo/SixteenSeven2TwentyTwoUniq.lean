@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCas
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCoreA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyUniq
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyTwoX
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -57,9 +58,9 @@ theorem s16c167_twenty_two_unique (D : Data G) (hk : D.k = 1)
     rw [E3.conjSubgroup_conj_inv, E3.conjSubgroup_conj_inv] at h2
     exact hab h2
   have hJ₁el : IsElemAbelian 2 J₁ :=
-    B2F.isElemAbelian_mono hJ₁W (E3.isElemAbelian_conjSubgroup hV g)
+    Fan86.Sigma3.elem_mono hJ₁W (E3.isElemAbelian_conjSubgroup hV g)
   have hJ₂el : IsElemAbelian 2 J₂ :=
-    B2F.isElemAbelian_mono hJ₂W (E3.isElemAbelian_conjSubgroup hV g)
+    Fan86.Sigma3.elem_mono hJ₂W (E3.isElemAbelian_conjSubgroup hV g)
   have hmem₁ : J₁ ∈ deltaConj Δ g := by
     rw [hdelta]
     exact Set.mem_insert_iff.2 (Or.inl rfl)

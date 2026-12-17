@@ -19,8 +19,8 @@ variable (M) in
 
 theorem sesq_lin (b : Vec K) : Sesq M (lin M b) := by
   refine ⟨fun u u' y => ?_, fun u y y' => ?_, fun c u y => ?_, fun c u y => ?_⟩
-  · simp only [lin, bf_add_right]; ring
-  · simp only [lin, bf_add_right, map_add]; ring
+  · simp only [lin, D.bf_add_right]; ring
+  · simp only [lin, D.bf_add_right, map_add]; ring
   · simp only [lin, bf_smul_right]; ring
   · simp only [lin, bf_smul_right, map_mul]; ring
 
@@ -132,7 +132,7 @@ theorem exists_move [Finite K] (hq : 7 ≤ M.q) {a b c d : Vec K} (ha : IsFF M a
   refine ⟨d + ν • t, ⟨?_, h0⟩, ⟨?_, h1⟩, ⟨?_, h2⟩, ⟨?_, ?_⟩, ?_⟩
   · have : bf M (d + ν • t) (d + ν • t) =
         bf M d d + ν * bf M d t + ν * bf M t d + ν * (ν * bf M t t) := by
-      rw [bf_add_left, bf_add_right, bf_add_right, bf_smul_left, bf_smul_left, bf_smul_right,
+      rw [bf_add_left, D.bf_add_right, D.bf_add_right, bf_smul_left, bf_smul_left, bf_smul_right,
         bf_smul_right]
       ring
     rw [this, hd.1, htd, btd, htt]
@@ -166,7 +166,7 @@ theorem exists_move [Finite K] (hq : 7 ≤ M.q) {a b c d : Vec K} (ha : IsFF M a
       ring
     rw [hg]
     exact mul_ne_zero (mul_ne_zero hd.2 (mul_ne_zero h3 (tau_ne_zero M h3))) hht
-  · rw [bf_add_right, bf_smul_right, hbd]
+  · rw [D.bf_add_right, bf_smul_right, hbd]
     simp only [zero_add]
     exact mul_ne_zero h3 hbt
 

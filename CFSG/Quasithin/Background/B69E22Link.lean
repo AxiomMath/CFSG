@@ -136,12 +136,8 @@ theorem isComponentOf_map_top {Z : Type} [Group Z] (f : Y →* Z) (hf : Function
   have hrange : g.range = L.map f := by
     show (f.comp L.subtype).range = _
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  exact Open.IsQuasisimple.of_mulEquiv
     (MulEquiv.subgroupCongr hrange).symm hq
-
-theorem isSubnormal_subgroupOf_of_chain {X : Type*} [Group X] {A B : Subgroup X}
-    (h : CFSG.Open.IsSubnormal A B) : (A.subgroupOf B).IsSubnormal :=
-  h.subgroupOf
 
 end B69
 

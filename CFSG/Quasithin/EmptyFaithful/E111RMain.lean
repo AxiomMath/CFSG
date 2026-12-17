@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.EmptyFaithful.E111RMemC
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.EmptyFaithful.E22NE111
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,35 +19,6 @@ open scoped Pointwise
 namespace E111R
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_of_comm {X N : Subgroup G} (h : ∀ x ∈ X, ∀ y ∈ N, x * y = y * x) :
-    X ≤ Subgroup.normalizer (N : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [h x hx y hy, mul_inv_cancel_right]
-    exact hy
-  · intro hy
-    have h1 := h x hx _ hy
-    have : y = x * y * x⁻¹ := by
-      calc y = x⁻¹ * ((x * y * x⁻¹) * x) := by group
-        _ = x⁻¹ * (x * (x * y * x⁻¹)) := by rw [← h1]
-        _ = x * y * x⁻¹ := by group
-    rw [this]
-    exact hy
-
-theorem exists_mul_of_mem_sup {V U : Subgroup G} (hUV : U ≤ Subgroup.normalizer (V : Set G))
-    {x : G} (hx : x ∈ V ⊔ U) : ∃ v ∈ V, ∃ u ∈ U, x = v * u := by
-  have hx' : x ∈ (V : Set G) * (U : Set G) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left V U hUV]
-    exact hx
-  obtain ⟨v, hv, u, hu, rfl⟩ := hx'
-  exact ⟨v, hv, u, hu, rfl⟩
-
-theorem isElemAbelian_of_le {E F : Subgroup G} (hE : IsElemAbelian 2 E) (hFE : F ≤ E) :
-    IsElemAbelian 2 F := CFSG.Open.IsElemAbelian.mono hE hFE
 
 variable [Finite G]
 
@@ -67,12 +43,12 @@ theorem exists_compl {E U : Subgroup G} (hE : IsElemAbelian 2 E) (hUE : U ≤ E)
   have he2 : e ^ 2 = 1 := hE.2 e heE
   have hZE : Subgroup.zpowers e ≤ E := Subgroup.zpowers_le.mpr heE
   have hN : Subgroup.zpowers e ≤ Subgroup.normalizer (C : Set G) :=
-    le_normalizer_of_comm fun a ha b hb => hcomm a (hZE ha) b (hCE hb)
+    CFSG.q_normalizes_of_comm fun a ha b hb => hcomm a (hZE ha) b (hCE hb)
   have hC'E : C ⊔ Subgroup.zpowers e ≤ E := sup_le hCE hZE
   have hC'U : (C ⊔ Subgroup.zpowers e) ⊓ U = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hx1, hx2⟩
-    obtain ⟨c, hc, b, hb, rfl⟩ := exists_mul_of_mem_sup hN hx1
+    obtain ⟨c, hc, b, hb, rfl⟩ := SBd8.mem_sup_of_le_normalizer hN hx1
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     have hsq : e ^ (2 : ℤ) = 1 := by rw [zpow_two, ← sq, he2]
     rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
@@ -104,7 +80,7 @@ theorem relIndex_eq_two {A V Z C : Subgroup G} (hA : IsElemAbelian 2 A) (hZA : Z
   have hz2 : z ^ 2 = 1 := hA.2 z (hZA hzZ)
   have hCVA : C ⊔ V ≤ A := sup_le (hCZ.trans hZA) hVA
   have hN : C ⊔ V ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-    le_normalizer_of_comm fun a ha b hb => hcomm a (hCVA ha) b
+    CFSG.q_normalizes_of_comm fun a ha b hb => hcomm a (hCVA ha) b
       (Subgroup.zpowers_le.mpr (hZA hzZ) hb)
   have hsup : C ⊔ V ⊔ Subgroup.zpowers z = A := by
     rw [← hZVA, ← hCzZ]
@@ -122,8 +98,8 @@ theorem relIndex_eq_two {A V Z C : Subgroup G} (hA : IsElemAbelian 2 A) (hZA : Z
     · exfalso
       rw [zpow_add_one, zpow_mul, hsq, one_zpow, one_mul] at hx1
       have hVC : V ≤ Subgroup.normalizer (C : Set G) :=
-        le_normalizer_of_comm fun a ha b hb => hcomm a (hVA ha) b (hCZ.trans hZA hb)
-      obtain ⟨c, hc, v, hv, hcv⟩ := exists_mul_of_mem_sup hVC hx1
+        CFSG.q_normalizes_of_comm fun a ha b hb => hcomm a (hVA ha) b (hCZ.trans hZA hb)
+      obtain ⟨c, hc, v, hv, hcv⟩ := SBd8.mem_sup_of_le_normalizer hVC hx1
       have hvZ : v ∈ Z := by
         have : v = c⁻¹ * z := by rw [hcv]; group
         rw [this]
@@ -158,7 +134,7 @@ theorem exists_member {X T : Subgroup G} (hR : E111Reduced G X T) {n : ℕ} (hn 
       by_contra hc
       push Not at hc
       exact hZ1 ((Subgroup.eq_bot_iff_forall Z).mpr hc)
-    have hZe := isElemAbelian_of_le hA hZA
+    have hZe := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hA hZA
     obtain ⟨C, hCZ, hCz, hCzZ⟩ := exists_compl hZe (Subgroup.zpowers_le.mpr hzZ)
     have hidx := relIndex_eq_two hA hZA hZV inf_le_left hzZ hz1 hCZ hCz hCzZ hZVA
     have hset : DiagSetting X T A S C :=
@@ -218,7 +194,7 @@ theorem e111CoreMultiQn_autRankLe {n : ℕ} (hn : 1 ≤ n) : E111CoreMultiQn (Au
   have := hS.simple
   have hq : IsSimpleGroup (↥S ⧸ (⊥ : Subgroup ↥S)) :=
     (MulEquiv.isSimpleGroup_congr QuotientGroup.quotientBot).mpr this
-  have hP := hsec S ⊥ hsub hq (nonabelian_of_mulEquiv QuotientGroup.quotientBot hS.nonabelian)
+  have hP := hsec S ⊥ hsub hq (exists_noncomm_of_mulEquiv QuotientGroup.quotientBot hS.nonabelian)
   exact autRankLe_isoInv n _ _ QuotientGroup.quotientBot.symm hP
 
 theorem e111ForQn_autRankLe {n : ℕ} (hn : 1 ≤ n) : E111ForQn (AutRankLe n) n :=

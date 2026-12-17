@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58bCov
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58bOZ
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOMain
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -95,7 +96,7 @@ theorem eq_one_of_mem_center_of_sl2 (hO : pPrimeCore 2 X = ⊥) {p k : ℕ} [Fac
     (hzL : z ∈ L) (hzZ : z ∈ center X) : z = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨e⟩ := nonempty_equiv_galoisField hk hSL
-  have hF2 : (2 : GaloisField p k) ≠ 0 := Burgoyne.C.two_ne_zero_galoisField hp2
+  have hF2 : (2 : GaloisField p k) ≠ 0 := ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2
   have hcen : e (QuotientGroup.mk (⟨z, hzL⟩ : ↥L)) ∈ center SL(2, GaloisField p k) := by
     rw [mem_center_iff]
     intro g
@@ -104,7 +105,7 @@ theorem eq_one_of_mem_center_of_sl2 (hO : pPrimeCore 2 X = ⊥) {p k : ℕ} [Fac
       e (QuotientGroup.mk ⟨z, hzL⟩) * e (QuotientGroup.mk y)
     have hyz : y * ⟨z, hzL⟩ = ⟨z, hzL⟩ * y := Subtype.ext (mem_center_iff.1 hzZ y)
     rw [← map_mul, ← map_mul, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hyz]
-  have hsq := Burgoyne.C.sq_eq_one_of_mem_center_SL hcen
+  have hsq := sq_eq_one_of_mem_center_SL hcen
   have hzz : z * z = 1 := by
     have h1 : (⟨z, hzL⟩ : ↥L) ^ 2 ∈ pPrimeCore 2 ↥L := by
       rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, ← map_eq_one_iff _ e.injective,
@@ -136,7 +137,7 @@ theorem eq_one_of_mem_center_of_sl2 (hO : pPrimeCore 2 X = ⊥) {p k : ℕ} [Fac
   have hneg : ∀ y : ↥L, orderOf (y : X) = 2 → e (QuotientGroup.mk y) = -1 := by
     intro y hy
     have hy' : orderOf y = 2 := by rwa [← Subgroup.orderOf_coe]
-    have hyO := Burgoyne.C.not_mem_pPrimeCore_of_orderOf hy'
+    have hyO := FooteLit.not_mem_pPrimeCore_two_of_orderOf hy'
     have hyy : y * y = 1 := by
       have := pow_orderOf_eq_one y
       rwa [hy', pow_two] at this
@@ -169,7 +170,7 @@ theorem eq_one_of_mem_center_of_sl2 (hO : pPrimeCore 2 X = ⊥) {p k : ℕ} [Fac
       have : t = z⁻¹ := eq_inv_of_mul_eq_one_right h1
       rw [this, hzinv]
       exact hzZ
-  exact Burgoyne.C.not_mem_pPrimeCore_of_orderOf hzt2 hmem
+  exact FooteLit.not_mem_pPrimeCore_two_of_orderOf hzt2 hmem
 
 theorem propCData_of_config (hX : IsQuasisimple X) (hO : pPrimeCore 2 X = ⊥) {p k : ℕ}
     [Fact p.Prime] (hp2 : p ≠ 2) {c t : X} {Q L : Subgroup X}

@@ -196,7 +196,7 @@ end Setup
 theorem false_of_setup {D : S.Sec5 F T₁} (C : Setup D) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP, hRP, hPL, hPL₀⟩ := C.exists_P
-  obtain ⟨q, hqP, hqL₀⟩ := IsConcreteLE.not_le_iff_exists.mp hPL₀
+  obtain ⟨q, hqP, hqL₀⟩ := not_le_iff_exists_mem_notMem.mp hPL₀
   have hqR : q ∉ D.R := fun h => hqL₀ (Setup.R_le_L₀ h)
   have hq := C.cases_out hP hRP hPL hqP hqR
   obtain ⟨-, hq0, hq2⟩ := C.out_perm hq

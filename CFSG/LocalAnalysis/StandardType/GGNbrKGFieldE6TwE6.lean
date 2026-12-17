@@ -36,28 +36,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-theorem ggNbrKGFieldRow_of_plainRows {p r : ℕ} {lab lab₀ : LargeEvenLabel}
-    (hp : p.Prime) (hp2 : p ≠ 2) (hr : 3 ≤ r) (hlab : LargeEvenInLambda2 lab)
-    (hno_triD4 : ¬ (lab.tag = .triD4 ∧ p = 3))
-    (hR : LargeEvenLabelAll lab (GGNbrWeylRowPlain p r))
-    (hR₀ : LargeEvenLabelAll lab₀ (GGNbrWeylRowPlain p r))
-    (hcyc : LargeEvenLabelAll lab (GGRawFieldCycW p))
-    (hconj : GGRawFieldConjInputExc) (hcen : GGRawFieldCentralInput) (hinn : GGRawInnFieldInput)
-    (hstd : LargeEvenLabelAll lab (GGRawFieldFixStd p lab₀)) :
-    LargeEvenLabelAll lab fun R _ I F => IsSimpleGroup R → (∃ a b : R, a * b ≠ b * a) →
-      GGTorusLiftFix p r R I F ∧ GGTorusNoLineFieldComp p r R I F := by
-  have hRK : LargeEvenLabelAll lab (GGNbrWeylRowKnown p r) :=
-    hR.mono fun _ _ _ _ ⟨hi, hl, hn⟩ =>
-      ⟨hi, hl, fun hs hna => ggTorusNoLineComp_of_ggTorusNoLine (hn hs hna)⟩
-  have hFx : LargeEvenLabelAll lab (GGRawFieldFix p lab₀) :=
-    (largeEvenLabelAll_and hcyc
-      (largeEvenLabelAll_and (hconj p hp hp2 lab hlab hno_triD4)
-        (largeEvenLabelAll_and (hcen lab hlab)
-          (largeEvenLabelAll_and (hinn p hp hp2 lab hlab) hstd)))).mono
-      fun _ _ _ _ ⟨hcy, hc, hce, hi, hst⟩ hs hna =>
-        ggRawFieldFix_of_std hc (ggRawFieldNorm_of_central hce hi hs hna) hcy hst hs hna
-  exact largeEvenLabelAll_fieldFix hp hr hRK hR₀ hcyc hFx
-
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley in
 theorem ggFieldFixKnown_E6Three
     : GGFieldFixKnown fun p lab => lab.tag = .E6 ∧ p = 3 ∧ 3 ∣ 2 ^ lab.n - 1 := by
@@ -168,7 +146,7 @@ theorem ggNbrKGFieldE6_of_known
     rw [hmul] at hd
     exact CFSG.RankThree.PartOne.dvd_two_pow_sub_one_of_mul hp hd
   have hR₀ := largeEvenLabelAll_rowPlain_E6Three (lab := ⟨lab.tag, lab.rank, lab.n / 3⟩) ht hd₀
-  exact ggNbrKGFieldRow_of_plainRows hp hp2 (by norm_num) hlab hno hR hR₀ hcyc hconj hcen hinn
+  exact ggNbrKGFieldExcPlus_of_plainRows hp hp2 (by norm_num) hlab hno hR hR₀ hcyc hconj hcen hinn
     (ggFieldFixKnown_E6Three 3 lab hp hp2 hlab ⟨ht, rfl, hd⟩)
 
 theorem ggNbrKGFieldTwE6ThreeDvd_of_known
@@ -198,7 +176,7 @@ theorem ggNbrKGFieldTwE6ThreeDvd_of_known
     subst ht
     exact ⟨Nat.div_pos (Nat.le_of_dvd hlab.1 hdvd) hp.pos, hlab.2⟩
   have hR₀ := largeEvenLabelAll_rowPlain_twE6Three hlab₀ ht hd₀
-  exact ggNbrKGFieldRow_of_plainRows hp hp2 (by norm_num) hlab hno hR hR₀ hcyc hconj hcen hinn
+  exact ggNbrKGFieldExcPlus_of_plainRows hp hp2 (by norm_num) hlab hno hR hR₀ hcyc hconj hcen hinn
     (hstd 3 lab hp hp2 hlab ⟨ht, Or.inl ⟨rfl, hd⟩⟩)
 
 theorem ggNbrKGFieldTwE6AddLarge_of_known
@@ -227,7 +205,7 @@ theorem ggNbrKGFieldTwE6AddLarge_of_known
     subst ht
     exact ⟨Nat.div_pos (Nat.le_of_dvd hlab.1 hdvd) hp.pos, hlab.2⟩
   have hR₀ := largeEvenLabelAll_rowPlain_twE6Large hp hp5 hlab₀ ht hd₀
-  exact ggNbrKGFieldRow_of_plainRows hp hp2 (by norm_num) hlab hno hR hR₀ hcyc hconj hcen hinn
+  exact ggNbrKGFieldExcPlus_of_plainRows hp hp2 (by norm_num) hlab hno hR hR₀ hcyc hconj hcen hinn
     (hstd p lab hp hp2 hlab ⟨ht, Or.inr ⟨hp5, hd⟩⟩)
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley in

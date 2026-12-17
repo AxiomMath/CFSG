@@ -41,7 +41,7 @@ theorem even_twisted_E6_split_prime_central_cover_two_local_rank {G : Type} [Gro
   obtain ⟨K, _, _, hK, σ, hσ, φ, hφ, hker⟩ :=
     exists_surj_graphFixedRootGroup_of_model Nat.prime_two hf hmodel
   have : CharP K 2 := ringChar.of_eq
-    (ringChar_eq_of_card Nat.prime_two (by omega : 1 ≤ f * 2) (by rw [hK, ← pow_mul]))
+    (ComponentClassification.CatLeafProof.ringChar_eq_of_card Nat.prime_two (by omega : 1 ≤ f * 2) (by rw [hK, ← pow_mul]))
   obtain ⟨ρ, hρu, hρv, -⟩ := exceptional_ordinary_rank_one_central_image TwistTag.E6.tag K
     ⟨3, by decide⟩
   obtain ⟨⟨ζ, hζ⟩, ⟨ω, hω⟩, hmain⟩ :=

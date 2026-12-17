@@ -160,7 +160,7 @@ theorem lEquiv_conj {Φ₀ : lBar L ≃* lOne L A}
     have hR : (((lOne L A).normalizerMonoidHom ⟨_, ha₁⟩ (Φ₀ (l : lBar L)) : lOne L A) :
         QuotX L A) = piX L A ⟨a, Subgroup.mem_sup_right haA⟩ *
           piX L A ⟨l, Subgroup.mem_sup_left l.2⟩ * (piX L A ⟨a, Subgroup.mem_sup_right haA⟩)⁻¹ := by
-      rw [Sec4.normalizerMonoidHom_apply_coe, hΦ₀]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, hΦ₀]
     rw [hR, Sec4.thetaQuotMulAut_mk, hΦ₀, ← map_inv, ← map_mul, ← map_mul]
     rfl
 
@@ -266,7 +266,7 @@ theorem map_autIn_lOne (hA : IsPGroup 3 A) (hAL : A ≤ Subgroup.normalizer (L :
     change ((e (AM.normalizerMonoidHom ⟨h, hh⟩ (e.symm (e x))) : _) : QuotX L A) =
       π h * (e x : QuotX L A) * (π h)⁻¹
     rw [MulEquiv.symm_apply_apply, he, Sec13.mkEquivOfIsPGroup_apply,
-      Sec13.mkEquivOfIsPGroup_apply, Sec4.normalizerMonoidHom_apply_coe, map_mul, map_mul,
+      Sec13.mkEquivOfIsPGroup_apply, StandardType.GGRootNorm.coe_normalizerMonoidHom, map_mul, map_mul,
       map_inv]
   have hθL := theta_le_subgroupOf hA hAL
   ext σ
@@ -400,11 +400,6 @@ theorem mem_lOne_of_coprime (hA : IsPGroup 3 A) (hAL : A ≤ Subgroup.normalizer
   rw [orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at h3
   exact h3
 
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {Y : Type*} [Group Y] {p : ℕ} {E K : Subgroup Y}
-    (hE : CFSG.Assembly.IsElemAbelian p E) : CFSG.Assembly.IsElemAbelian p (E.subgroupOf K) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hE K
-
 theorem localRank_le_of_forall_mem {Y : Type} [Group Y] [Finite Y] (K : Subgroup Y)
     (hK : ∀ y : Y, ¬ 3 ∣ orderOf y → y ∈ K) {r : ℕ} (hr : r.Prime) (hr3 : r ≠ 3) :
     CFSG.Assembly.RankThreeEven.localRank r Y ≤ CFSG.Assembly.RankThreeEven.localRank r K := by
@@ -440,8 +435,8 @@ theorem localRank_le_of_forall_mem {Y : Type} [Group Y] [Finite Y] (K : Subgroup
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
     exact Subgroup.mem_normalizer_iff.mp (hEH (Subgroup.mem_subgroupOf.mp hx)) y
   have hE'e : CFSG.Open.IsElemAbelian r E' :=
-    ⟨(isElemAbelian_subgroupOf (K := K) (⟨hE.1, hE.2⟩ : CFSG.Assembly.IsElemAbelian r E)).1,
-      (isElemAbelian_subgroupOf (K := K) (⟨hE.1, hE.2⟩ : CFSG.Assembly.IsElemAbelian r E)).2⟩
+    ⟨(LocalAnalysis.RankThreeTheoremC.isElemAbelian_subgroupOf (K := K) (⟨hE.1, hE.2⟩ : CFSG.Assembly.IsElemAbelian r E)).1,
+      (LocalAnalysis.RankThreeTheoremC.isElemAbelian_subgroupOf (K := K) (⟨hE.1, hE.2⟩ : CFSG.Assembly.IsElemAbelian r E)).2⟩
   have hE'card : Nat.card E' = r ^ CFSG.Open.pRank r (Subgroup.normalizer (P : Set Y)) := by
     rw [hE', ← Subgroup.card_map_of_injective K.subtype_injective, Subgroup.subgroupOf_map_subtype,
       inf_eq_left.mpr hEK, hEcard]
@@ -498,7 +493,7 @@ theorem exists_lift_of_le {T : Subgroup ↥(L ⊔ A)} (hT : IsPGroup 3 T)
   obtain ⟨Q, hQ⟩ := hT'.exists_le_sylow
   have hQcard : Nat.card Q = 3 ^ k := by
     rw [Sylow.card_eq_multiplicity, hPcard, Nat.factorization_mul (Nat.card_pos.ne')
-      (pow_ne_zero _ (by norm_num)), Finsupp.add_apply,
+      (pow_ne_zero _ (by norm_num)), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hN, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same, zero_add]
   set S : Subgroup ↥(L ⊔ A) := (Q : Subgroup P).map P.subtype with hS

@@ -11,16 +11,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher CFSG.Assembly.LowTwoRa
   CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
   CFSG.ComponentClassification.OuterAutomorphisms CFSG.ComponentClassification.PerfectAutomorphisms
 
-theorem allInner_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : ∀ β : MulAut H, ∃ y : H, β = MulAut.conj y) :
-    ∀ α : MulAut G, ∃ x : G, α = MulAut.conj x := by
-  intro α
-  obtain ⟨y, hy⟩ := h ((e.symm.trans α).trans e)
-  refine ⟨e.symm y, MulEquiv.ext fun g => e.injective ?_⟩
-  have h1 := congrArg (fun β : MulAut H => β (e g)) hy
-  simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply, MulAut.conj_apply] at h1
-  rw [h1, MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem conjAut_eq_conj {A : gsp 3 (ZMod 2)} (hA : (A : GL (Fin 3 ⊕ Fin 3) (ZMod 2)) ∈
     StatedSp 3 (ZMod 2)) :
     conjAut 3 (ZMod 2) A = MulAut.conj (proj 3 (ZMod 2) ⟨A, hA⟩) := by
@@ -47,14 +37,14 @@ theorem sp3_two_allInner :
 
 theorem co3MQuot_allInner :
     ∀ α : MulAut (co3M ⧸ Subgroup.center co3M), ∃ q, α = MulAut.conj q :=
-  allInner_of_mulEquiv co3MQuotProj sp3_two_allInner
+  ComponentClassification.BMCase.inner_of_equiv co3MQuotProj sp3_two_allInner
 
 theorem co3M_allInner :
     ∀ α : MulAut co3M, ∃ m : co3M, α = MulAut.conj m := by
   intro α
   obtain ⟨q, hq⟩ := co3MQuot_allInner (centerQuotientHom co3M α)
   obtain ⟨m, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center co3M) q
-  refine ⟨m, CFSG.LocalAnalysis.ComponentInitial.perfect_central_quotient_automorphism_faithful
+  refine ⟨m, ComponentClassification.PerfectAutomorphisms.centerQuotientHom_injective
     co3M ?_⟩
   rw [hq, CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj]
 

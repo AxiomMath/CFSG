@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Generic.StepOdd
 public import CFSG.ClassicalInvolution.SolvableCase.SL2Three
 public import CFSG.ClassicalInvolution.Generic.InductionLocal
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,7 +66,7 @@ theorem IsClassicalMember3.not_le_center (h : IsClassicalMember3 L z) :
 
 theorem IsClassicalMember3.conj (h : IsClassicalMember3 L z) (g : Y) :
     IsClassicalMember3 (conjSub g L) (g * z * g⁻¹) where
-  orderOf_eq_two := by rw [orderOf_conj_eq]; exact h.orderOf_eq_two
+  orderOf_eq_two := by rw [Monster.GMS.orderOf_conj_aux]; exact h.orderOf_eq_two
   mem := conj_mem_conjSub h.mem
   subnormal := isSubnormal_map_conj_centralizer h.subnormal g
   nonempty_equiv := by
@@ -90,7 +92,7 @@ theorem IsClassicalMember3.subgroupOf (h : IsClassicalMember3 L z) {H : Subgroup
   refine ⟨?_, Subgroup.mem_subgroupOf.mpr h.mem, ?_, ?_⟩
   · rw [Subgroup.orderOf_mk]; exact h.orderOf_eq_two
   · have h1 : IsSubnormal L (Subgroup.centralizer ({z} : Set Y) ⊓ H) := by
-      have := isSubnormal_inf h.subnormal H
+      have := IsSubnormal.inf h.subnormal H
       rwa [inf_eq_left.mpr hLH] at this
     have h2 : (Subgroup.centralizer ({z} : Set Y) ⊓ H).subgroupOf H =
         Subgroup.centralizer ({(⟨z, hLH h.mem⟩ : H)} : Set H) := by
@@ -99,7 +101,7 @@ theorem IsClassicalMember3.subgroupOf (h : IsClassicalMember3 L z) {H : Subgroup
         Set.mem_singleton_iff, forall_eq]
       exact ⟨fun hx => Subtype.ext hx.1, fun hx => ⟨congrArg Subtype.val hx, x.2⟩⟩
     rw [← h2]
-    exact isSubnormal_subgroupOf h1 H
+    exact ComponentClassification.LBalance.subnormal_subgroupOf h1 H
   · obtain ⟨e'⟩ := h.nonempty_equiv
     have hO : (classicalInvolutionOddCore (L.subgroupOf H)).map e.toMonoidHom =
         classicalInvolutionOddCore L :=
@@ -120,7 +122,7 @@ theorem IsClassicalMember3.map_oddQuotient {L : Subgroup Y} {z : Y}
   mem := Subgroup.mem_map_of_mem _ h.mem
   subnormal := by
     rw [← centralizer_map_oddCore h.orderOf_eq_two]
-    exact CFSG.ComponentClassification.Components.chain_map _ h.subnormal
+    exact LocalAnalysis.GLTheoremA.I142N.isSubnormal_map _ h.subnormal
   nonempty_equiv := by
     obtain ⟨e⟩ := h.nonempty_equiv
     exact ⟨(CFSG.ComponentClassification.OddKernel.coreQuotientEquiv
@@ -220,3 +222,19 @@ theorem IsClassicalMember3.of_witness [Finite Y] {z : Y} {J : Subgroup Y} (hz : 
 end Witness
 
 end CFSG.ClassicalInvolution.Q3
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3W
+open CFSG.Open hiding StatedLieTag StatedLieAdmissible
+open CFSG.ClassicalInvolution
+open scoped MatrixGroups commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mul_self_eq_one_of_isClassicalMember3 {N : Subgroup G} {w : G}
+    (hw : IsClassicalMember3 N w) : w * w = 1 := by
+  have h2 : w ^ 2 = 1 := by rw [← hw.orderOf_eq_two]; exact pow_orderOf_eq_one w
+  simpa [pow_two] using h2
+
+end CFSG.ClassicalInvolution.Q3.Q3W

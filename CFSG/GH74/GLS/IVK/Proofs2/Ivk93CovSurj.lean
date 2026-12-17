@@ -97,7 +97,7 @@ theorem false_of_surj_sl2 (h : Ivk93Cov x n B) {E : Type} [Field E] [Finite E]
     (hodd : Odd (Nat.card E)) (h5 : 5 ≤ Nat.card E) (ψ : SL(2, E) →* ↥B)
     (hψ : Function.Surjective ψ) : False := by
   have h2 : (2 : E) ≠ 0 := CFSG.ABGLocalTools.two_ne_zero_of_odd_card hodd
-  have hchar : ringChar E ≠ 2 := CFSG.ABGLocalTools.ringChar_ne_two_of_odd_card hodd
+  have hchar : ringChar E ≠ 2 := ComponentClassification.RankTwoOddLie.ringChar_ne_two_of_odd hodd
   have hQ : CFSG.IsQuasisimple SL(2, E) := GHInv.isQuasisimple_sl2 (by omega)
   obtain ⟨N, -, h1, h2'⟩ := h.surj_quasisimple_card hQ ψ hψ
   have hZ : Nat.card ↥(center SL(2, E)) = 2 := CFSG.LieType.SteinbergBR.card_center_SL2_eq_two hchar

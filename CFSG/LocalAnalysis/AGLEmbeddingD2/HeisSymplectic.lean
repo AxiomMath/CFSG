@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisSymplecticReal
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisSymplecticPart
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,7 +29,7 @@ theorem exists_omega [CharP F 2] {f : ℕ} (hF : Nat.card F = 2 ^ f) (hf : Even 
   have h3 : 3 ∣ Nat.card F - 1 := by
     rw [hF, hk, ← two_mul, pow_mul]
     simpa using Nat.sub_dvd_pow_sub_pow 4 1 k
-  obtain ⟨ω, hω⟩ := SquareLinear.exists_orderOf_eq_three h3
+  obtain ⟨ω, hω⟩ := exists_unit_orderOf_three h3
   have hω3 : (ω : F) ^ 3 = 1 := by
     rw [← Units.val_pow_eq_pow_val, ← hω, pow_orderOf_eq_one, Units.val_one]
   have hω1 : (ω : F) ≠ 1 := by

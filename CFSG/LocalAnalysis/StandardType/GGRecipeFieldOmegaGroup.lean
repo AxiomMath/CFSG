@@ -18,11 +18,11 @@ theorem mem_innSet_iff_congr (Θ : R ≃* Γ) (φ : MulAut R) :
     φ ∈ LargeEvenInnSet R ↔ MulAut.congr Θ φ ∈ inner Γ := by
   constructor
   · rintro ⟨r, rfl⟩
-    exact ⟨Θ r, (mulAut_congr_conj Θ r).symm⟩
+    exact ⟨Θ r, (congr_conj_eq Θ r).symm⟩
   · rintro ⟨γ, hγ⟩
     refine ⟨Θ.symm γ, ?_⟩
     apply (MulAut.congr Θ).injective
-    rw [mulAut_congr_conj, MulEquiv.apply_symm_apply, hγ]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply, hγ]
 
 theorem coe_inner_eq_innSet : ((inner R : Subgroup (MulAut R)) : Set (MulAut R)) =
     LargeEvenInnSet R :=

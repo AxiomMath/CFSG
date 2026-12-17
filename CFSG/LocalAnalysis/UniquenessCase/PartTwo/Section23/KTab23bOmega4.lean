@@ -7,6 +7,13 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsNineB23L
 public import CFSG.GroupTheory.ProdFactors
 public import CFSG.ClassicalInvolution.AschTight.S19COrd
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -145,7 +152,7 @@ theorem card_sylow_eq_card_field (K : Type) [Field K] [Finite K] [CharP K 2]
     rw [hcardNat] at hK
     omega
   have hfac : (Nat.card (SL2 K)).factorization 2 = n := by
-    rw [CFSG.ClassicalInvolution.Disconnected.AschTight.S19C.card_sl2, hcardNat]
+    rw [WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hcardNat]
     have hodd : Odd ((2 ^ n) ^ 2 - 1) := by
       rw [show (2 ^ n) ^ 2 = 2 ^ (2 * n) by rw [← pow_mul]; ring_nf]
       exact CFSG.Timmesfeld.Orders.odd_two_pow_sub_one (by omega)
@@ -156,7 +163,7 @@ theorem card_sylow_eq_card_field (K : Type) [Field K] [Finite K] [CharP K 2]
       have h16 : 16 ≤ (2 ^ n) ^ 2 := by nlinarith
       omega
     rw [Nat.factorization_mul (by positivity) hpos.ne']
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     rw [Nat.factorization_pow_self Nat.prime_two]
     have hz : ((2 ^ n) ^ 2 - 1).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by
@@ -166,29 +173,8 @@ theorem card_sylow_eq_card_field (K : Type) [Field K] [Finite K] [CharP K 2]
   rw [Sylow.card_eq_multiplicity P, hfac, hcardNat]
 
 
-theorem exists_ne_zero_ne_one {K : Type} [Field K] [Finite K] (hK : 4 ≤ Nat.card K) :
-    ∃ a : K, a ≠ 0 ∧ a ≠ 1 := by
-  classical
-  by_contra hne
-  push Not at hne
-  have hsub : (Set.univ : Set K) ⊆ ({0, 1} : Set K) := by
-    intro a _
-    by_cases ha : a = 0
-    · simp [ha]
-    · have ha1 : a = 1 := by simpa using hne a ha
-      simp [ha1]
-  have hle : Nat.card K ≤ 2 := by
-    calc Nat.card K = (Set.univ : Set K).ncard := by simp
-      _ ≤ ({0, 1} : Set K).ncard := Set.ncard_le_ncard hsub
-      _ ≤ 2 := by simp
-  omega
-
 theorem coe_dD {K : Type} [Field K] (a : K) (ha : a ≠ 0) :
     ((dD a ha : SL2 K) : Matrix (Fin 2) (Fin 2) K) = !![a, 0; 0, a⁻¹] := rfl
-
-theorem dD_mem_Bsub {K : Type} [Field K] (a : K) (ha : a ≠ 0) : dD a ha ∈ Bsub K := by
-  rw [mem_Bsub]
-  simp [dD]
 
 theorem dD_mul_uU_mul_inv {K : Type} [Field K] [CharP K 2] (a : K) (ha : a ≠ 0) (s : K) :
     dD a ha * uU s * (dD a ha)⁻¹ = uU (a ^ 2 * s) := by
@@ -234,7 +220,7 @@ theorem lU_mem_comm {K : Type} [Field K] [CharP K 2] (a : K) (ha : a ≠ 0)
 theorem commutator_top_Bsub (K : Type) [Field K] [Finite K] [CharP K 2]
     (hK : 4 ≤ Nat.card K) :
     ⁅(⊤ : Subgroup (SL2 K)), Bsub K⁆ = ⊤ := by
-  obtain ⟨a, ha0, ha1⟩ := exists_ne_zero_ne_one (K := K) hK
+  obtain ⟨a, ha0, ha1⟩ := RankThreeUC.S15.sp4e0_exists_ne_zero_one (F := K) hK
   have ha2 : a ^ 2 ≠ 1 := by
     intro h
     apply ha1
@@ -304,7 +290,7 @@ theorem commutator_top_normalizer_eq_top {X : Type} [Group X] [Finite X] {m : �
   obtain ⟨K, hField, hFinite, hKcard, ⟨e⟩⟩ := nonempty_mulEquiv_sl2_of_isL2 hX
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22d_charP_two
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two
     (by omega) hKcard
   have hK4 : 4 ≤ Nat.card K := by
     rw [hKcard]
@@ -386,7 +372,7 @@ theorem l2_sylow_le_normalizer {X : Type} [Group X] [Finite X] {m : ℕ} (hm : 2
   let : Finite K := hFinite
   let e : X ≃* SL2 K := eSL.trans
     (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K).symm
-  have : CharP K 2 := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22d_charP_two
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two
     (by omega) hKcard
   have hK4 : 4 ≤ Nat.card K := by
     rw [hKcard]
@@ -461,49 +447,6 @@ theorem normalizer_sylow_le_stabilizer_fixedPointSubgroup
     exact hsmul x⁻¹ ((Subgroup.normalizer (S : Set ↥H)).inv_mem hx) w hw
 
 
-
-theorem normalizer_prod_eq {A B : Type} [Group A] [Group B]
-    (S : Subgroup A) (T : Subgroup B) :
-    Subgroup.normalizer (S.prod T : Set (A × B)) =
-      (Subgroup.normalizer (S : Set A)).prod (Subgroup.normalizer (T : Set B)) := by
-  ext x
-  rw [Subgroup.mem_prod]
-  constructor
-  · intro hx
-    rw [Subgroup.mem_normalizer_iff] at hx
-    constructor
-    · rw [Subgroup.mem_normalizer_iff]
-      intro s
-      constructor
-      · intro hs
-        have h2 := (hx (s, 1)).mp (Subgroup.mem_prod.mpr ⟨hs, Subgroup.one_mem T⟩)
-        exact (Subgroup.mem_prod.mp h2).1
-      · intro hs
-        have h2 : x * (s, 1) * x⁻¹ ∈ S.prod T :=
-          Subgroup.mem_prod.mpr ⟨hs, by simp⟩
-        exact (Subgroup.mem_prod.mp ((hx (s, 1)).mpr h2)).1
-    · rw [Subgroup.mem_normalizer_iff]
-      intro t
-      constructor
-      · intro ht
-        have h2 := (hx (1, t)).mp (Subgroup.mem_prod.mpr ⟨Subgroup.one_mem S, ht⟩)
-        exact (Subgroup.mem_prod.mp h2).2
-      · intro ht
-        have h2 : x * (1, t) * x⁻¹ ∈ S.prod T :=
-          Subgroup.mem_prod.mpr ⟨by simp, ht⟩
-        exact (Subgroup.mem_prod.mp ((hx (1, t)).mpr h2)).2
-  · rintro ⟨ha, hb⟩
-    rw [Subgroup.mem_normalizer_iff]
-    intro p
-    constructor
-    · intro hp
-      obtain ⟨s, t⟩ := p
-      obtain ⟨hs, ht⟩ := Subgroup.mem_prod.mp hp
-      exact Subgroup.mem_prod.mpr ⟨(ha s).mp hs, (hb t).mp ht⟩
-    · intro hp
-      obtain ⟨s, t⟩ := p
-      obtain ⟨hs, ht⟩ := Subgroup.mem_prod.mp hp
-      exact Subgroup.mem_prod.mpr ⟨(ha s).mpr hs, (hb t).mpr ht⟩
 
 theorem sylow_prod_eq {A B : Type} [Group A] [Group B] [Finite A] [Finite B]
     (S : Sylow 2 (A × B)) :
@@ -733,7 +676,7 @@ theorem kTab23b_OmegaMinus_line_uncond (W : Type) [CommGroup W] [Finite W]
     rw [hKcard] at hKgt
     exact Nat.one_le_iff_ne_zero.mpr (Nat.one_lt_two_pow_iff.mp hKgt)
   have hL2 : IsL2 ↥H (2 * n) :=
-    CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18.isL2_of_isOmegaMinus_four hn1 hline.1
+    KOB.isL2_of_isOmegaMinus_four hn1 hline.1
   have htop : Pstar = ⊤ := by
     by_contra hne
     have hgood : Good Pstar := hmin.1
@@ -829,7 +772,7 @@ theorem kTab23b_OmegaPlus_line_uncond (W : Type) [CommGroup W] [Finite W]
     obtain ⟨K, hField, hFinite, hKcard, ⟨eA⟩⟩ := nonempty_mulEquiv_sl2_of_isL2 hLA
     let : Field K := hField
     let : Finite K := hFinite
-    have : CharP K 2 := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22d_charP_two
+    have : CharP K 2 := ASVolI.burnsideB49_charP_two
       (by omega) hKcard
     have hc : Subgroup.center (SL2 K) = ⊥ := center_sl2_eq_bot K
     have hcard : Nat.card (Subgroup.center A) = 1 := by

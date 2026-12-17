@@ -162,14 +162,6 @@ section Degree
 
 variable {G : Type*} [Group G]
 
-theorem one_le_norm_apply_one_of_mem_signedIrr {χ : G → ℂ} (hχ : χ ∈ signedIrr G) :
-    1 ≤ ‖χ 1‖ := by
-  obtain ⟨ε, hε, η, hηIrr, rfl⟩ := mem_signedIrr_iff_exists_sign.1 hχ
-  obtain ⟨d, hd, hd1⟩ := NormalInducedFamily.exists_apply_one_eq_of_mem_Irr hηIrr
-  have hεn : ‖ε‖ = 1 := by rcases hε with rfl | rfl <;> simp
-  rw [Pi.smul_apply, smul_eq_mul, norm_mul, hεn, one_mul, hd1, Complex.norm_natCast]
-  exact_mod_cast hd
-
 theorem one_le_sum_norm_sq_of_mem_signedIrr {χ : G → ℂ} (hχ : χ ∈ signedIrr G)
     {F : Finset G} (h1 : (1 : G) ∈ F) : 1 ≤ ∑ g ∈ F, ‖χ g‖ ^ 2 := by
   refine le_trans ?_ (Finset.single_le_sum (f := fun g => ‖χ g‖ ^ 2)
@@ -204,17 +196,10 @@ variable (hodd : Odd (Nat.card G))
 
 omit [Fintype I] [∀ i, Fintype (ι i)] in
 include hodd hDade hA hS hSIrr hν hτ in
-theorem isFullCoherentFamily_family (i : I) :
-    IsFullCoherentFamily (ξ i) (τ i) (ν i) (totalDadeSupport (A i) (J i)) :=
-  isFullCoherentFamily_of_isDadeData hodd (hDade i) (hA i) (hS i) (hSIrr i)
-    (fun f hf => hτ i f ⟨(f : ↥(Lsub i) → ℂ), hf⟩ rfl) (hν i)
-
-omit [Fintype I] [∀ i, Fintype (ι i)] in
-include hodd hDade hA hS hSIrr hν hτ in
 theorem nontrivial_range (i : I) (k : ι i) : (Set.range (ξ i)).Nontrivial :=
   (Set.one_lt_ncard_iff_nontrivial_and_finite.1
     (lt_of_lt_of_le Nat.one_lt_two
-      ((isFullCoherentFamily_family hodd hDade hA hS hSIrr hν hτ i).two_le_ncard k))).1
+      ((ZeroCrossedMass.isFullCoherentFamily_apply hodd hDade hA hS hSIrr hν hτ i).two_le_ncard k))).1
 
 omit [Fintype I] in
 include hSIrr hν hinj in
@@ -254,7 +239,7 @@ theorem cfInner_self_dadeAverage_cross {i j : I} (hij : i ≠ j) :
       = ((Nat.card ↥(H j) : ℂ) - 1) / (((H j).index : ℂ) * (Nat.card ↥(H j) : ℂ))
         * cfInner (dadeBeta (A j) (J j) (H j) (ξ j (k₀ j)))
             (coherentImage (ξ i) (ν i) (k₀ i)) ^ 2 := by
-  have hfam := isFullCoherentFamily_family hodd hDade hA hS hSIrr hν hτ
+  have hfam := ZeroCrossedMass.isFullCoherentFamily_apply hodd hDade hA hS hSIrr hν hτ
   refine cfInner_self_dadeAverage_of_mem_signedIrr (hDade j) (hA j)
     (isCoherentWith_setIndexedHom (hDade j) (hA j) (hS j) (hν j) (hτ j))
     (coherentImage_mem_signedIrr hinj hSIrr hν i) ?_ (by rw [← hS j]; exact ⟨k₀ j, rfl⟩) (hζ1 j)

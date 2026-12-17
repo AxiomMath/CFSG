@@ -9,6 +9,9 @@ public import CFSG.Certificates.Kernel.Spor.VOrbSound
 public import CFSG.Sporadic.HN.F5PackedSpec
 public import CFSG.Sporadic.Th.CertificateChunks
 public import Certificates.Data.Kernel.SporSch.HNXPrim
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Init.GetElem
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -20,11 +23,6 @@ open Finset
 open scoped Matrix
 
 theorem dot_lt (d : Nat) (r v : Array Nat) : dot 5 d r v < 5 := Nat.mod_lt _ (by norm_num)
-
-theorem nat_eq_of_cast {a b : Nat} (ha : a < 5) (hb : b < 5) (h : (a : ZMod 5) = (b : ZMod 5)) :
-    a = b := by
-  rw [ZMod.natCast_eq_natCast_iff'] at h
-  rwa [Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at h
 
 theorem mulM_eq_idM {d : Nat} {X Y : Array (Array Nat)} (h : toMat 5 d (mulM 5 d X Y) = 1) :
     mulM 5 d X Y = idM d := by
@@ -380,10 +378,6 @@ theorem nodup_keys {T : Nat → Nat} {P : PackedOrbitData} (hP : hnxBindK T P = 
   simp only [ea, eb, hd] at hab
   exact Fin.ext (hinj _ ha _ hb (orbitVector_inj (xv_lt T _) (xv_lt T _) hab))
 
-theorem arr_get_toList (A : Array Nat) (t : Nat) : A[t]! = A.toList[t]! := by
-  cases A
-  simp [List.getElem!_eq_getElem?_getD, Array.getElem!_eq_getD, Array.getD_eq_getD_getElem?]
-
 theorem checkAt_of {D : F5Data} {T : Nat → Nat} {W1 W2 : Nat} {P : PackedOrbitData}
     (hg : GF T W1 W2) (hP : hnxBindK T P = true) (hd : D.d = 133)
     (hrA : ∀ i < 133, ∀ j < 133, (D.rowsA[i]!)[j]! = ent13 W1 i j)
@@ -453,7 +447,7 @@ theorem native_goal {D : F5Data} {T : Nat → Nat} {W1 W2 : Nat} {P : PackedOrbi
     refine ⟨⟨⟨by rw [hks]; norm_num, by rw [hks]; norm_num⟩, ?_⟩, ?_⟩
     · rw [(hf 0 (by norm_num)).1, hroot]
       exact beq_self_eq_true _
-    · refine CFSG.Sporadic.Th.parAll_eq_true_of fun k hk => ?_
+    · refine KC.VecK.parAll_of fun k hk => ?_
       rw [hks] at hk
       exact checkAt_of hg hP hd hrA hrB hk
   have hiA : invOK 1140000 P.toOrbit.alpha (invT 1140000 P.toOrbit.alpha) = true :=

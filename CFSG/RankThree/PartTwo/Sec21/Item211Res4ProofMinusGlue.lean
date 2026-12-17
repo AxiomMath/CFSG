@@ -30,7 +30,7 @@ theorem commute_of_kappa {Y : Type} [Group Y] {F : Type} [Field F] [Finite F]
   set Q := inSubgroup (CFSG.pCore 2) H with hQ
   have hQ2 : IsPGroup 2 Q := (CFSG.pCore_isPGroup).map H.subtype
   have hQN : H ≤ Subgroup.normalizer (Q : Set (MulAut Y)) := fun b hb =>
-    CFSG.RankThree.GroupTheory.SteinbergBY.le_normalizer_inSubgroup_pCore 2 H hb
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 H hb
   have hκu : ∀ B, κ B ∈ (MulAut.conj : Y →* MulAut Y).range ⊓
       Subgroup.centralizer ({u} : Set (MulAut Y)) := fun B =>
     Subgroup.mem_inf.mpr ⟨hκInn B, Subgroup.mem_centralizer_singleton_iff.mpr

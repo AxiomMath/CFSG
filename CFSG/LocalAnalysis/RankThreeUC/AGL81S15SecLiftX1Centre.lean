@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15LiftBasic
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15GNBridgeA
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLIbExtra
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -88,11 +89,11 @@ theorem inf_centralizer_uCore_le_comap_centralizer {T L M : Subgroup X}
       exact ⟨a, b, fun h => hab (by rw [h])⟩
     exact (Subgroup.nontrivial_iff_ne_bot Ls).mp hnt hbot
   have hKbc : Kb ≤ Subgroup.center ↥Ls := by
-    rcases liftOf_central_ext_aux1 hq hKbn with h | h
+    rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs hq hKbn with h | h
     · exact h
     · exact absurd h hKbtop
   intro k hk
-  exact (CFSG.AGLEmbedding.mem_center_subtype_iff (ρ ⟨k, hk.1⟩)).mp
+  exact (mem_center_subtype_iff (ρ ⟨k, hk.1⟩)).mp
     (hKbc ⟨⟨k, hk.1⟩, Subgroup.mem_subgroupOf.mpr hk, rfl⟩)
 
 theorem inf_centralizer_uCore_le_gnC_of_le {T L M : Subgroup X} (hLn : L.Normal)

@@ -12,6 +12,8 @@ import CFSG.Quasithin.H13.NQTermUnipotentPlane
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAssembly
 public import CFSG.RankThree.SteinbergR3ELinearUnitaryOuterOrder
 import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -149,7 +151,7 @@ theorem linThree_model_overgroups [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p
   obtain ⟨g, I, hI, hT, rfl⟩ :=
     LinearThreeKit.exists_eq_map_conj_flagStabilizer p (n := 3) (by norm_num) T J hJ
   obtain ⟨d, hd⟩ : I.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     rintro rfl
     apply hJt
     rw [flagStabilizer_empty, map_top_of_surjective _ (proj_surjective 3 F),
@@ -188,7 +190,7 @@ variable {F : Type} [Field F]
 
 theorem card_center_projUnitriangular_three :
     Nat.card (center (projUnitriangular 3 F)) = Nat.card F := by
-  rw [← CFSG.GH74.GLS.IVK.Proofs2.Lemma41dL3.map_center_mulEquiv heisEquivBar,
+  rw [← center_map_mulEquiv heisEquivBar,
     card_map_of_injective heisEquivBar.injective,
     CFSG.GH74.GLS.IVK.Proofs2.Lemma41dL3.Heis.card_center]
 
@@ -295,7 +297,7 @@ theorem threeFourTwoLinThree_inf {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {q : T
       (Or.inl rfl) (le_refl 3) q.prime_p q.exponent_pos hS).1
     rw [hq1] at hb
     exact fun h => not_dvd_two_mul_gcd q.prime_p hp2 (h.trans hb)
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   obtain ⟨S, hS⟩ := exists_sylow_projUnitriangular (K := F) q.p (n := 3) (by norm_num)
   obtain ⟨Φ, hΦ⟩ := exists_mulEquiv_map_eq_sylow e S.isPGroup S.not_dvd_index T
   set ι : projectiveSL 3 F →* Y := K.subtype.comp Φ.toMonoidHom with hιdef
@@ -308,7 +310,7 @@ theorem threeFourTwoLinThree_inf {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {q : T
       (CFSG.SectionRank.pRank_le_map (Fact.out : q.p.Prime).one_lt ι hι _)
   have hZT : Nat.card (center ((R : Subgroup Y) ⊓ K : Subgroup Y)) = q.p := by
     have e₁ := (projUnitriangular 3 F).equivMapOfInjective ι hι
-    rw [← hTι, ← CFSG.GH74.GLS.IVK.Proofs2.Lemma41dL3.map_center_mulEquiv e₁,
+    rw [← hTι, ← center_map_mulEquiv e₁,
       card_map_of_injective e₁.injective, card_center_projUnitriangular_three, hF]
   have hN := normalizer_inf_le_of_card_center_eq R hER hE hEc hcore hZ hout h2 hZT
   exact exists_pCore_inf_of_forall_normalizer_le R

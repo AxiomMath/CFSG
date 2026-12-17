@@ -62,7 +62,7 @@ theorem UniqueFusionDatum.escaping_component_central_involution {T M U : Subgrou
     hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
   let P : Sylow 2 H := hS2.toSylow hS.2.2
   have hcoreH : CFSG.pPrimeCore 2 H = ⊥ := by
-    rw [← EscapingLocal.oddCore_eq_pPrimeCore]
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact hodd
   have hwz : (⟨w, hwH⟩ : H) ∈ Subgroup.centralizer ((P : Subgroup H) : Set H) := by
     rw [Subgroup.mem_centralizer_iff]

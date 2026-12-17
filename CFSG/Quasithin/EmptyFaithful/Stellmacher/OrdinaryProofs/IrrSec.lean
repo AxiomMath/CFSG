@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S42IrrDef
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModS5Irr
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModSecBase
 public import CFSG.Quasithin.EmptyFaithful.SzF53MNatL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,16 +14,11 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.F7 CFSG.Quasit
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_bot (k : G) : k ∈ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp
-
 theorem isSec_bot {X V : Subgroup G} (hXN : X ≤ Subgroup.normalizer (V : Set G))
     (hV : IsElemAbelian 2 V) : IsSec X ⊥ V where
   le := bot_le
   normN := hXN
-  normL := fun k _ => mem_normalizer_bot k
+  normL := fun k _ => F112R.St84.mem_normalizer_bot_U4qExt k
   comm := fun x hx y hy => by
     have := hV.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩
     have h2 : x * y = y * x := congrArg Subtype.val this
@@ -33,7 +29,7 @@ theorem isSec_bot {X V : Subgroup G} (hXN : X ≤ Subgroup.normalizer (V : Set G
 theorem cSecIn_bot (X V : Subgroup G) :
     cSecIn X ⊥ V = X ⊓ Subgroup.centralizer (V : Set G) := by
   ext f
-  rw [mem_cSecIn_iff (fun k _ => mem_normalizer_bot k), Subgroup.mem_inf,
+  rw [mem_cSecIn_iff (fun k _ => F112R.St84.mem_normalizer_bot_U4qExt k), Subgroup.mem_inf,
     Subgroup.mem_centralizer_iff]
   refine and_congr_right fun _ => ⟨fun h x hx => ?_, fun h x hx => ?_⟩
   · have h1 := h x hx
@@ -49,7 +45,7 @@ theorem cSecIn_bot (X V : Subgroup G) :
 theorem fixSecIn_zpowers_bot (V : Subgroup G) (a : G) :
     fixSecIn (Subgroup.zpowers a) ⊥ V = V ⊓ Subgroup.centralizer ({a} : Set G) := by
   ext x
-  rw [mem_fixSecIn_zpowers_iff (fun k _ => mem_normalizer_bot k) (mem_normalizer_bot a),
+  rw [mem_fixSecIn_zpowers_iff (fun k _ => F112R.St84.mem_normalizer_bot_U4qExt k) (F112R.St84.mem_normalizer_bot_U4qExt a),
     Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
   refine and_congr_right fun _ => ⟨fun h y hy => ?_, fun h => ?_⟩
   · rw [Subgroup.mem_bot] at h

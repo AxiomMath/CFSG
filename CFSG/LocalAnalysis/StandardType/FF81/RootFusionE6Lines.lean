@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FF81.Defs
 import CFSG.GroupTheory.IndexThreeCosets
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,7 +44,7 @@ private theorem wt_eq_one_of_zpowers_vecElt_eq {H : Type} [Group H] {z : Fin 3 �
   have hwt1 : ∀ j : Fin 3, GGFF.wt (Pi.single j 1) = 1 := by decide
   have hwt2 : ∀ j : Fin 3, GGFF.wt (Pi.single j (2 : ZMod 3)) = 1 := by decide
   have hord : orderOf (z j) = 3 := orderOf_eq_prime (hp j) hzj1
-  rcases CFSG.GroupTheory.eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three hord hmem hw1 with
+  rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three hord hmem hw1 with
     h | h
   · have hv : v = Pi.single j 1 := (GGFF.vecElt_injective hp hc hi) (by
       rw [h, CFSG.RankThree.PartTwo.Sec4.Item434Kit.vecElt_single_one])
@@ -173,7 +174,7 @@ private theorem exists_wt_one_of_isConjLine {G : Type} [Group G] [Finite G] {n :
         have hmem : CFSG.RankThree.PartTwo.Sec4.Item434Kit.vecElt (GGFF.zs z) v ∈ Subgroup.zpowers b := by
           rw [← hZb]
           exact Subgroup.mem_zpowers _
-        rcases CFSG.GroupTheory.eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three hA.ord hmem
+        rcases eq_or_eq_inv_of_mem_zpowers_of_orderOf_eq_three hA.ord hmem
           hw1 with h | h
         · have hbL : b ∈ L := by
             rw [← h, ← hwG]

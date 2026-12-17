@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aAut
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearPureGraph
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearGraphFieldDescent
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -71,8 +73,6 @@ end Transvection
 section Base
 
 variable {F : Type*} [Field F] [CharP F 2]
-
-theorem one_add_one_F : (1 : F) + 1 = 0 := CharTwo.add_self_eq_zero (1 : F)
 
 @[expose] def g0Mat : Matrix (Fin 3) (Fin 3) F := !![1, 1, 0; 1, 0, 1; 1, 1, 1]
 
@@ -356,7 +356,7 @@ theorem intertwines_psi (ρ : Representation (ZMod 2) SL(3, F) U)
     rw [h2] at h1
     exact h1
   have hperf : Group.IsPerfect SL(3, F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F) (n := 3) le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le (K := F) (n := 3) le_rfl
   have hTtop : T = ⊤ := by
     rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := SL(3, F)), commutator_def]
     exact Subgroup.commutator_le.mpr fun u _ v _ => hcomm u v
@@ -375,14 +375,6 @@ theorem finrank_range_mul_sub_one_le (X Y : U →ₗ[ZMod 2] U) :
     refine Submodule.mem_sup.mpr ⟨(X - 1) (Y u), ⟨Y u, rfl⟩, Y u - u, ⟨u, rfl⟩, ?_⟩
     simp [mul_apply_eq_comp]
   exact (Submodule.finrank_mono hle).trans (Submodule.finrank_add_le_finrank_add_finrank _ _)
-
-omit [CharP F 2] [Finite F] [Finite U] in
-theorem finrank_range_conj (e : U ≃ₗ[ZMod 2] U) (T : U →ₗ[ZMod 2] U) :
-    Module.finrank (ZMod 2) (LinearMap.range
-        (e.toLinearMap ∘ₗ T ∘ₗ e.symm.toLinearMap)) =
-      Module.finrank (ZMod 2) (LinearMap.range T) := by
-  rw [LinearMap.range_comp, LinearMap.range_comp_of_range_eq_top _ e.symm.range]
-  exact LinearEquiv.finrank_map_eq e _
 
 omit [CharP F 2] [Finite F] [Finite U] in
 theorem finrank_range_symm_sub_one (b : U ≃ₗ[ZMod 2] U) :

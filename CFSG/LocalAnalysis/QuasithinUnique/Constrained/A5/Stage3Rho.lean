@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Stage3FinInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

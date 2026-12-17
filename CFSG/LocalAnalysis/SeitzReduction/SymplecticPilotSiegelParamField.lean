@@ -8,6 +8,9 @@ import CFSG.LocalAnalysis.SeitzReduction.CentralizerComponents
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourNormalCore
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourNormalIso
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParamLift
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -35,7 +38,7 @@ theorem coe_siegelLeviEquiv_apply (A : SL(n, F)) :
     (hrange : Φ.range = siegelCore e) (hker : Φ.ker ≤ center SL(n, F))
     (hN1 : ∀ x : SL(n, K), Φ (SpecialLinearGroup.map ι x) = ((e.symm (leviEmbedSL K n x) : L) : G))
     (hN2 : ∀ (c : Fin n → Kˣ) (x : SL(n, F)),
-      Φ (slConjugation n F (TauCeti.diagGL (liftParam ι c)) x) =
+      Φ (slConjugation n F (Matrix.GeneralLinearGroup.diagonal (liftParam ι c)) x) =
         ((e.symm (diagSp K n c) : L) : G) * Φ x * ((e.symm (diagSp K n c) : L) : G)⁻¹)
     (hN3 : ∀ x : SL(n, F), t * Φ x * t⁻¹ = Φ (SpecialLinearGroup.map σ.toRingHom x)) :
     SiegelFieldParam e t ι σ where
@@ -61,7 +64,7 @@ theorem coe_siegelLeviEquiv_apply (A : SL(n, F)) :
     intro c _ x
     obtain ⟨A, rfl⟩ := siegelLeviEquiv.surjective x
     have h : conjDiagSub ι diagSp_mem_normalizer_siegelLevi c (siegelLeviEquiv A) =
-        siegelLeviEquiv (slConjugation n F (TauCeti.diagGL (liftParam ι c)) A) :=
+        siegelLeviEquiv (slConjugation n F (Matrix.GeneralLinearGroup.diagonal (liftParam ι c)) A) :=
       Subtype.ext (by
         rw [coe_conjDiagSub_apply, coe_siegelLeviEquiv_apply, coe_siegelLeviEquiv_apply,
           diagSp_mul_leviEmbedSL_mul_inv])
@@ -165,7 +168,7 @@ theorem nonempty_siegelFieldParam_of_fieldRow (e : L ≃* StatedSp n K) {f : ℕ
     (hτ : Kc.normalizerMonoidHom ⟨_, hsN⟩ ∉ (MulAut.conj : Kc →* MulAut Kc).range)
     (hmodel : LieModel Kc .PSL n 2 (2 * f)) (hB : HasBLift Kc) :
     Nonempty (SiegelFieldParam e t ι σ) := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   set Db := ((modelToG e (siegelLevi K n)).subgroupOf
     (centralizer (modelToG e (siegelTorus K n) : Set G))).map
@@ -324,7 +327,7 @@ theorem siegel_normal_or_fieldParam_or_swap {f : ℕ}
             (QuotientGroup.mk' (oddCore (centralizer
               (modelToG e (siegelTorus K n) : Set G))))).Normal) ∨
       Nonempty (SiegelFieldParam e t ι σ) ∨ SiegelSwapRow e t := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   obtain ⟨htX, hnorm | ⟨⟨Kc, hKcomp, hDKK, ⟨-, hDK, -, hsN, hτ, -, hmodel, -⟩ | hswap⟩, hZ⟩⟩ :=

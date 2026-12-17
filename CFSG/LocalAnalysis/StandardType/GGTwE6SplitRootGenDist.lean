@@ -23,20 +23,6 @@ private def matConj (b : Fin Tag.F4.rank) :
   matStep ⟨1, by decide⟩ (matStep ⟨2, by decide⟩ (matStep b
     (matStep ⟨2, by decide⟩ (matSimple ⟨1, by decide⟩))))
 
-private theorem torusAct_simple_eq {p : ℕ} [NeZero p] (i : Fin Tag.F4.rank)
-    (x : Fin Tag.F4.rank → ZMod p) :
-    TableBExc.torusAct .F4 p (simple Tag.F4 i) x =
-      x - (∑ j, ((Tag.F4.cartan i j : ℤ) : ZMod p) * x j) • Pi.single i 1 := by
-  funext k
-  simp only [TableBExc.torusAct, simple_smul, reflect, TableBExc.redMod, TableBExc.liftMod,
-    Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-  push_cast
-  simp only [ZMod.natCast_zmod_val]
-  congr 2
-  by_cases h : k = i
-  · subst h; simp
-  · simp [h]
-
 private theorem torusAct_simple_single {p : ℕ} [NeZero p] (i c : Fin Tag.F4.rank) :
     TableBExc.torusAct .F4 p (simple Tag.F4 i) (Pi.single c 1) =
       fun r => ((matSimple i r c : ℤ) : ZMod p) := by

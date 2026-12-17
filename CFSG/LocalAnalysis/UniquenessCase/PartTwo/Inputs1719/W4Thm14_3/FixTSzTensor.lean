@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_3.FixTSzDelta
 public import CFSG.Quasithin.Background.SmithB45SzIrr
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 
@@ -327,7 +328,7 @@ theorem exists_szT_suzukiDElt_eTopS_ne
         exact h3)
     have hz' : ∀ z : Kˣ, z ^ mIdx (2 * a + 1) A = z ^ 0 := by
       simpa using hz
-    rcases CFSG.QuasithinUnique.Setup.X7a.torus_weight_eq hF hm_lt (by positivity) hz' with
+    rcases torus_weight_eq hF hm_lt (by positivity) hz' with
       h1 | ⟨h1, -⟩ | ⟨-, h1⟩
     · exact hm_ne0 h1
     · exact hm_ne0 h1

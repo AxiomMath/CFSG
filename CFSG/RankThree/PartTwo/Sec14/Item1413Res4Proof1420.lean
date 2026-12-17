@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec17.Item172Proof
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.GroupTheory.ABGLocalTools.PStabilitySignalizer
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res3ProofPoints
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
 
 public section
 
@@ -89,8 +91,8 @@ theorem pCoreOf_normalizer_inf_le_of_isSylowOf {R : Subgroup G} {y : G}
   have hMC : P ⊔ K ≤ C := sup_le inf_le_right (pPrimeCoreOf_le 3 C)
   have hNM : Subgroup.normalizer (R : Set G) ⊓ C ≤
       Subgroup.normalizer ((P ⊔ K : Subgroup G) : Set G) :=
-    le_normalizer_sup
-      (le_normalizer_inf (inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _))
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _))
         (inf_le_right.trans Subgroup.le_normalizer))
       (inf_le_right.trans hCK)
   have hCM : C ≤ Subgroup.normalizer ((P ⊔ K : Subgroup G) : Set G) := by
@@ -106,7 +108,7 @@ theorem pCoreOf_normalizer_inf_le_of_isSylowOf {R : Subgroup G} {y : G}
     exact mul_mem hkM hnM
   have hP3 : IsPiSubgroup (piCompl 3) P :=
     (isPiSubgroup_piCompl_iff Nat.prime_three P).mpr
-      (Proof1413Res3.not_three_dvd_of_isPGroup_two hP2)
+      (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hP2)
   have hK3 : IsPiSubgroup (piCompl 3) K :=
     (isPiSubgroup_piCompl_iff Nat.prime_three K).mpr
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 C))

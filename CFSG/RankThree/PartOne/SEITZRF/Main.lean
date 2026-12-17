@@ -67,7 +67,7 @@ theorem r1Dich2_of_r1Dich (hK : Nat.card K = 2 ^ (2 * a + 1)) {β : K ≃+* K}
 
 theorem r2Dich2_of_r2Dich (hK : Nat.card K = 2 ^ (2 * a + 1)) {β : K ≃+* K}
     (hd : R2Dich K a β) : R2Dich2 K a β := fun Y hY hRY b c hbc hbcY =>
-  hd Y hY hRY fun hle => hbc ((Unip.sylowB_mem_Rf_iff hK β b c).1 (hle hbcY))
+  hd Y hY hRY fun hle => hbc ((SzTwo.sylowB_mem_Rf_iff hK β b c).1 (hle hbcY))
 
 theorem Y1_le_Rf (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     (β : K ≃+* K) (hd1 : R1Dich K a β) (hd2 : R2Dich K a β) {p : ℕ} (hp : p.Prime)
@@ -120,7 +120,7 @@ theorem Y2_le_Rf (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
   obtain ⟨-, l, hl⟩ := card_eq_pow_fixSubfield hK β hp hβ
   have hY := hd2 (Y2 K a hK H) leviImage_le
     (fun x hx => inf_le_leviImage ⟨hx.1, hRH hx.2⟩) hne
-  obtain ⟨-, v, hv, hvT⟩ := hY.ge (torusTwo_mem_rankOneGroupTwo' l)
+  obtain ⟨-, v, hv, hvT⟩ := hY.ge (torusTwo_mem_rankOneGroupTwo l)
   have hvU : v ∈ F4.reeFixedPosUnipotent K a := reeFixedOrbitComplementUnipotent_le _ hv
   set c : K := ((l⁻¹ : Kˣ) : K) ^ 2 ^ a * 1 with hc
   obtain ⟨w, hw, hwe⟩ := exists_mul_sylowA_of_conj hK hvU c
@@ -133,10 +133,10 @@ theorem Y2_le_Rf (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
       group
     rwa [e, hwe] at h1
   have hY1 := Y1_le_Rf ha hK β hd1 hd2 hp hβ hRH hnot
-    ⟨sylowA_mem_rankOneGroupOne' hK c, w, hw, hmem⟩
+    ⟨Unip.sylowA_mem_rankOneGroupOne hK c, w, hw, hmem⟩
   rw [sylowA_mem_Rf_iff hK β c, hc, mul_one] at hY1
   apply hl
-  have h' := eq_of_map_pow_two_pow_eq β a hY1
+  have h' := LeviRat.eq_of_map_pow_two_pow_eq β a hY1
   have : ((l⁻¹ : Kˣ) : K) = (l : K)⁻¹ := Units.val_inv_eq_inv_val l
   rw [this, map_inv₀] at h'
   exact inv_injective h'
@@ -161,7 +161,7 @@ theorem map_eq_of_sylowB_mem_Y2 (ha : 1 ≤ a)
   obtain ⟨-, l, hl⟩ := card_eq_pow_fixSubfield hK β hp hβ
   have hY := hd2 (Y2 K a hK H) leviImage_le (fun x hx => inf_le_leviImage ⟨hx.1, hRH hx.2⟩) b c
     hne hbc
-  obtain ⟨-, v, hv, hvT⟩ := hY.ge (torusTwo_mem_rankOneGroupTwo' l)
+  obtain ⟨-, v, hv, hvT⟩ := hY.ge (torusTwo_mem_rankOneGroupTwo l)
   have hvU : v ∈ F4.reeFixedPosUnipotent K a := reeFixedOrbitComplementUnipotent_le _ hv
   set c' : K := ((l⁻¹ : Kˣ) : K) ^ 2 ^ a * 1 with hc'
   obtain ⟨w, hw, hwe⟩ := exists_mul_sylowA_of_conj hK hvU c'
@@ -174,10 +174,10 @@ theorem map_eq_of_sylowB_mem_Y2 (ha : 1 ≤ a)
       group
     rwa [e, hwe] at h1
   have hc'R := map_eq_of_sylowA_mem_Y1 ha hK β hd1 hd2 hp hβ hRH hnot
-    ⟨sylowA_mem_rankOneGroupOne' hK c', w, hw, hmem⟩
+    ⟨Unip.sylowA_mem_rankOneGroupOne hK c', w, hw, hmem⟩
   rw [hc', mul_one] at hc'R
   apply hl
-  have h' := eq_of_map_pow_two_pow_eq β a hc'R
+  have h' := LeviRat.eq_of_map_pow_two_pow_eq β a hc'R
   have : ((l⁻¹ : Kˣ) : K) = (l : K)⁻¹ := Units.val_inv_eq_inv_val l
   rw [this, map_inv₀] at h'
   exact inv_injective h'
@@ -251,7 +251,7 @@ theorem false_of_overgroup
     (Subgroup.mem_subgroupOf.2 (centralZ_one_mem_Rf hK β))
     ((Subgroup.orderOf_coe _).symm.trans (orderOf_eq_prime centralZ_one_sq centralZ_one_ne_one))
     ((Subgroup.orderOf_coe _).symm.trans
-      (orderOf_eq_prime sylowL_one_sq (sylowL_one_ne_one hK))) ?_ ?_ ?_ ?_
+      (orderOf_eq_prime sylowL_one_sq (Quasithin.F7Two.tOne_ne_one hK))) ?_ ?_ ?_ ?_
   ·
     intro htop
     apply hHR

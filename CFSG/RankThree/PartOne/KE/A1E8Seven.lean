@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartOne.KE.NativeSolvCyclicE
 public import CFSG.RankThree.PartOne.KE.A1Torus
 public import CFSG.RankThree.PartOne.KE.A1Untwisted
 public import CFSG.RankThree.PartOne.KE.A1Weyl
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public noncomputable section
 
@@ -54,7 +55,7 @@ theorem e8SevenPlus_data {p q : ℕ} (hp : p.Prime) (hp7 : 7 < p)
     have h7 : ((7 : ℕ) : ZMod p) = 0 := by
       push_cast
       linear_combination hx
-    exact CTE6.natCast_ne_zero_of_lt (by norm_num) hp7 h7
+    exact natCast_zmod_ne_zero (by norm_num) hp7 h7
   obtain ⟨x, hxdef⟩ : ∃ x : ZMod p, x = (q : ZMod p) := ⟨_, rfl⟩
   rw [← hxdef] at hx hq1 ⊢
   have h7 : x ^ 7 = 1 := by linear_combination (x - 1) * hx
@@ -89,10 +90,10 @@ theorem e8SevenMinus_data {p q : ℕ} (hp : p.Prime) (hp7 : 7 < p)
     have h7 : x ^ 7 + 1 = 0 := by linear_combination (x + 1) * hx
     have h14 : x ^ 14 = 1 := by linear_combination (x ^ 7 - 1) * h7
     have hnm1 : x + 1 ≠ 0 := fun h1 =>
-      CTE6.natCast_ne_zero_of_lt (by norm_num) hp7 (by
+      natCast_zmod_ne_zero (by norm_num) hp7 (by
         have := seven_eq_zero_of_phi14 x hx h1
         exact_mod_cast this)
-    have h2ne : ((2 : ℕ) : ZMod p) ≠ 0 := CTE6.natCast_ne_zero_of_lt (by norm_num) (by omega)
+    have h2ne : ((2 : ℕ) : ZMod p) ≠ 0 := natCast_zmod_ne_zero (by norm_num) (by omega)
     refine orderOf_eq_of_pow_and_pow_div_prime h14 fun ℓ hℓ hdvd => ?_
     have h14' : ℓ ∣ 2 * 7 := hdvd
     rcases (Nat.Prime.dvd_mul hℓ).1 h14' with h2 | h7d

@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaOrbDefs
 
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
+set_option shiftLeft.threshold 1000000
 
 public section
 

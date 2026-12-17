@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83P4
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8Sp4q
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,7 +39,7 @@ theorem map_centralizer_aM_gen (H : L83Hyp h) (hCF1 : CFSec8Simple)
     (centralizer ({h.aM} : Set ↥h.M3)).map H.rho =
       (Cat8.Inn (h.K ⧸ pPrimeCore 2 h.K) ⊔ zpowers H.rhoA) ⊓
         centralizer ({H.rhoA} : Set (MulAut (h.K ⧸ pPrimeCore 2 h.K))) := by
-  have hA : IsPGroup 2 (zpowers h.aM) := isPGroup_zpowers_of_mul_self h.aM_mul_self
+  have hA : IsPGroup 2 (zpowers h.aM) := isPGroup_two_zpowers_of_mul_self h.aM_mul_self
   have h1 := Eight.map_centralizer_eq (H.not_two_dvd_card_ker_modelHom hCF1 hCF2) hA
   rw [centralizer_zpowers_eq, MonoidHom.map_zpowers, centralizer_zpowers_eq,
     H.rho_range_eq] at h1
@@ -73,7 +75,7 @@ theorem exists_g_gen (H : L83Hyp h) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCen
     hF2 _ p f hp hp2 hf hK _ (H.rhoA_admQ hCF1 hCF2 hJo hp hp2 hf hJ) (Q1.map H.rho) hQle hQS
   have hgmem : gh ∈ (normalizer (Q1 : Set ↥h.M3)).map H.rho := by
     rw [Eight.map_normalizer_eq hker hQ1₂, H.rho_range_eq]
-    exact Subgroup.mem_inf.mpr ⟨mem_sup_left hgInn, hgN⟩
+    exact Subgroup.mem_inf.mpr ⟨Subgroup.mem_sup_left hgInn, hgN⟩
   obtain ⟨g₁, hg₁N, hg₁⟩ := mem_map.mp hgmem
   set T₁ : Subgroup ↥h.M3 := Q1 ⊔ zpowers g₁ with hT₁
   have hT₁N : T₁ ≤ normalizer (Q1 : Set ↥h.M3) := sup_le le_normalizer (zpowers_le.mpr hg₁N)
@@ -100,7 +102,7 @@ theorem exists_g_gen (H : L83Hyp h) (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCen
     exact (eq_of_sylow_of_le ⟨T, hT⟩ (map_mono hT₂T₁) le_rfl hT₁map₂).symm
   have hgT₁ : gh ∈ T₁.map H.rho := by
     rw [hT₁map]
-    exact mem_sup_right (mem_zpowers gh)
+    exact Subgroup.mem_sup_right (mem_zpowers gh)
   rw [← hT₂map] at hgT₁
   obtain ⟨g, hgT₂, hgg⟩ := mem_map.mp hgT₁
   have hgN' : g ∈ normalizer (Q1 : Set ↥h.M3) := hT₁N (hT₂T₁ hgT₂)
@@ -203,7 +205,7 @@ theorem tau_ne_one : d.tau ≠ 1 := by
   apply d.g_not_mem
   have : g' ∈ h.Q.subgroupOf h.M3 := by
     rw [← heq]
-    exact mem_sup_right (mem_zpowers g')
+    exact Subgroup.mem_sup_right (mem_zpowers g')
   exact this
 
 theorem b_comm_of_mem_M3 {m : X} (hm : m ∈ h.M3) : m * d.b = d.b * m := by
@@ -218,9 +220,9 @@ theorem tau_not_mem_P (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) : d.
   rcases d.P_mem _ htP with h1 | h1 | h1 | h1
   · exact d.tau_ne_one h1
   · exact H.a_not_mem_K hCF1 hCF2 (h1 ▸ htK)
-  · exact d.b_not_mem_M3 hCF1 hCF2 (mem_sup_left (h1 ▸ htK))
+  · exact d.b_not_mem_M3 hCF1 hCF2 (Subgroup.mem_sup_left (h1 ▸ htK))
   · apply d.b_not_mem_M3 hCF1 hCF2
-    have := mul_mem (inv_mem h.a_mem_M3) (mem_sup_left (h1 ▸ htK) : h.a * d.b ∈ h.M3)
+    have := mul_mem (inv_mem h.a_mem_M3) (Subgroup.mem_sup_left (h1 ▸ htK) : h.a * d.b ∈ h.M3)
     rwa [inv_mul_cancel_left] at this
 
 end S2Data

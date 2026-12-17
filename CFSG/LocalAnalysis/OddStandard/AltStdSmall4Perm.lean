@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -11,10 +12,6 @@ open Equiv Subgroup
 variable {n : ℕ}
 
 section Xor
-
-theorem xor_lt_eight {a b : ℕ} (ha : a < 8) (hb : b < 8) : a ^^^ b < 8 := by
-  have h := Nat.xor_lt_two_pow (n := 3) (x := a) (y := b) (by norm_num [ha]) (by norm_num [hb])
-  simpa using h
 
 theorem xor_eq_self_iff {a b : ℕ} : a ^^^ b = a ↔ b = 0 := by
   constructor
@@ -32,12 +29,6 @@ private theorem xor_affine_aux (a b c : ℕ) : a ^^^ c = a ^^^ (b ^^^ c) ^^^ b :
   intro i
   simp only [Nat.testBit_xor]
   cases a.testBit i <;> cases b.testBit i <;> cases c.testBit i <;> rfl
-
-private theorem xor_linear_aux (x y c : ℕ) : x ^^^ y ^^^ c ^^^ c = (x ^^^ c) ^^^ (y ^^^ c) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases x.testBit i <;> cases y.testBit i <;> cases c.testBit i <;> rfl
 
 @[expose] def xr (v w : Fin 8) : Fin 8 := ⟨v.val ^^^ w.val, xor_lt_eight v.2 w.2⟩
 
@@ -348,12 +339,12 @@ theorem exists_eBar_eq_of_comm (hn : 8 ≤ n) (hn11 : n ≤ 11) {σ : Perm (Fin 
     rw [Perm.mul_apply, (apply_of_comm_eBar hn hσ (val_tr_lt hn s hi)).2, val_tr_of_lt hn s hi,
       hs]
     exact xor_cancel_aux _ _
-  have hsupp : (σ * tr hn s).support ⊆ (Finset.univ.filter fun i : Fin n => i.val < 8)ᶜ := by
+  have hsupp : (σ * tr hn s).supportFinset ⊆ (Finset.univ.filter fun i : Fin n => i.val < 8)ᶜ := by
     intro i hi
     rw [Finset.mem_compl, Finset.mem_filter]
     intro h
-    exact (Perm.mem_support.1 hi) (hfix i h.2)
-  have hcard : (σ * tr hn s).support.card ≤ n - 8 := by
+    exact (Perm.mem_supportFinset_iff.1 hi) (hfix i h.2)
+  have hcard : (σ * tr hn s).supportFinset.card ≤ n - 8 := by
     have := Finset.card_le_card hsupp
     rwa [Finset.card_compl, Fintype.card_fin, card_filter_lt_eight hn] at this
   have hcomm : Commute σ (tr hn s) := comm_tr_of_comm_eBar hn hσ s
@@ -361,18 +352,18 @@ theorem exists_eBar_eq_of_comm (hn : 8 ≤ n) (hn11 : n ≤ 11) {σ : Perm (Fin 
   have hτk : tr hn s ^ 2 ^ (k + 1) = 1 := by rw [pow_succ', pow_mul, tr_sq, one_pow]
   have hρk : (σ * tr hn s) ^ 2 ^ (k + 1) = 1 := by rw [hcomm.mul_pow, hσk, hτk, one_mul]
   have hρ1 : σ * tr hn s = 1 := by
-    rw [← Perm.support_eq_empty_iff, ← Finset.card_eq_zero]
-    have hne1 := Perm.card_support_ne_one (σ * tr hn s)
+    rw [← Perm.supportFinset_eq_empty_iff, ← Finset.card_eq_zero]
+    have hne1 := Perm.card_supportFinset_ne_one (σ * tr hn s)
     rcases hev with h9 | hev
     · omega
     · by_contra hne0
-      rcases (show (σ * tr hn s).support.card = 2 ∨ (σ * tr hn s).support.card = 3 by omega)
+      rcases (show (σ * tr hn s).supportFinset.card = 2 ∨ (σ * tr hn s).supportFinset.card = 3 by omega)
         with h2 | h3
-      · have hsg := (Perm.card_support_eq_two.1 h2).sign_eq
+      · have hsg := (Perm.card_supportFinset_eq_two.1 h2).sign_eq
         rw [Perm.sign_mul, Perm.mem_alternatingGroup.1 hev,
           Perm.mem_alternatingGroup.1 (tr_mem_alternatingGroup hn s), mul_one] at hsg
         exact absurd hsg (by decide)
-      · have h3' := (card_support_eq_three_iff.1 h3).orderOf
+      · have h3' := (card_supportFinset_eq_three_iff.1 h3).orderOf
         have hdvd := orderOf_dvd_of_pow_eq_one hρk
         rw [h3'] at hdvd
         have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three hdvd
@@ -507,7 +498,7 @@ theorem mem_alternatingGroup_of_normalizes_eBar (hn : 8 ≤ n) (hn9 : n ≤ 9) {
       i.2 j.2 rfl
     rw [hπval (xr i j), hπval i, hπval j, hAval (emb (xr i j)) (xr i j).2, hAval (emb i) i.2,
       hAval (emb j) j.2, hk, ← hb]
-    exact xor_linear_aux _ _ _
+    exact xor_linear _ _ _
   have hsignπ : Perm.sign π = 1 := by
     have hfun := eq_lin8 hπlin
     have hinj : Function.Injective (lin8 (π 1) (π 2) (π 4)) := by

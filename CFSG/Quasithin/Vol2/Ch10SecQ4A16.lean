@@ -4,20 +4,14 @@ public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.Background.E1Defs
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A2
 public import CFSG.Quasithin.Vol2.Ch10SecQ4A7
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch10.SecF.C10E4
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.C1
-
-theorem zpow_two_eq_one_cases {M : Type*} [Group M] {a : M} (ha : a ^ 2 = 1) (n : ℤ) :
-    a ^ n = 1 ∨ a ^ n = a := by
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' n
-  · left
-    rw [zpow_mul, zpow_ofNat, ha, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_ofNat, ha, one_zpow, one_mul, zpow_one]
 
 variable {G : Type} [Group G] [Finite G] {K J : Subgroup G}
 
@@ -29,7 +23,7 @@ theorem pCore_le_ker_convHom (hK : IsShort2 K) (hKJ : K ≤ J)
   rw [MonoidHom.mem_ker, convHom_apply, convI_eq_one_iff]
   refine Subgroup.mem_centralizer_iff.mpr fun w hw => ?_
   exact (Subgroup.mem_centralizer_iff.mp (conjClosure_le_centralizer hK hKJ hQK hw) x
-    (mem_blockQ_of_mem_pCore hx)).symm
+    (CGT.Foote82.TheoremG.mem_blockQ_of_mem_pCore hx)).symm
 
 @[expose] noncomputable def rhoW (hK : IsShort2 K) (hKJ : K ≤ J)
     (hQK : pCoreOf 2 J ≤ Subgroup.normalizer (K : Set G))
@@ -79,7 +73,7 @@ theorem card_commV_le (hK : IsShort2 K) (hKJ : K ≤ J)
   have hle : commV (Subgroup.zpowers β) ≤ C := by
     rw [commV, Subgroup.closure_le]
     rintro _ ⟨x, ⟨n, rfl⟩, w, rfl⟩
-    rcases zpow_two_eq_one_cases hβ2 n with h | h
+    rcases zpow_sq_eq hβ2 n with h | h
     · simp only [h, MulAut.one_apply, mul_inv_cancel]
       exact C.one_mem
     · simp only [h]

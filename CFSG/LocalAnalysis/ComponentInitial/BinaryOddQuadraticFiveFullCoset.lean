@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveFullAffineTwoCore
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveSplitting
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -70,7 +72,7 @@ variable {θ} {hQ : QuadraticMap.polarBilin Q = b}
 theorem cAct_snd (hH : Hyp θ hQ) (m : M) (x : (E × ZMod 2) × ZMod 2) :
     (cAct θ m x).2 = x.2 := by
   obtain ⟨v, ε⟩ := x
-  rcases zmod_two_cases ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · have h : ((v, 0) : (E × ZMod 2) × ZMod 2) = (v, 1) + (0, 1) :=
       Prod.ext (add_zero v).symm (show (0 : ZMod 2) = 1 + 1 from rfl)
     rw [h, cAct_add, Prod.snd_add, hH.omega, hH.omega]
@@ -83,7 +85,7 @@ theorem cAct_zero_eq (hH : Hyp θ hQ) (m : M) (v : E × ZMod 2) :
 
 theorem cAct_eq (hH : Hyp θ hQ) (m : M) (v : E × ZMod 2) (ε : ZMod 2) :
     cAct θ m (v, ε) = ((cAct θ m (v, 0)).1 + ε • (cAct θ m (0, 1)).1, ε) := by
-  rcases zmod_two_cases ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · rw [zero_smul, add_zero]
     exact cAct_zero_eq hH m v
   · have h : ((v, 1) : (E × ZMod 2) × ZMod 2) = (v, 0) + (0, 1) :=
@@ -111,7 +113,7 @@ theorem linAdd_inv_linAdd (hH : Hyp θ hQ) (m : M) (v : E × ZMod 2) :
   invFun := linAdd m⁻¹
   map_add' := map_add _
   map_smul' c v := by
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul, RingHom.id_apply, zero_smul, map_zero]
     · rw [one_smul, RingHom.id_apply, one_smul]
   left_inv := linAdd_inv_linAdd hH m
@@ -232,26 +234,6 @@ theorem card_R_of_equiv [Finite E] (hE : Nat.card E = 16)
   rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_prod,
     Nat.card_prod, hE, Nat.card_zmod]
 
-theorem card_comap_eq {G G' : Type*} [Group G] [Group G'] (f : G →* G') {H : Subgroup G'}
-    (hH : H ≤ f.range) : Nat.card (H.comap f) = Nat.card f.ker * Nat.card H := by
-  let g : H.comap f →* H := (f.comp (H.comap f).subtype).codRestrict H fun x => x.2
-  have hg : Function.Surjective g := fun h => by
-    obtain ⟨x, hx⟩ := hH h.2
-    exact ⟨⟨x, by rw [Subgroup.mem_comap, hx]; exact h.2⟩, Subtype.ext hx⟩
-  have hker : Nat.card g.ker = Nat.card f.ker := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨x.1.1, by
-          have h := congrArg Subtype.val (MonoidHom.mem_ker.mp x.2)
-          exact MonoidHom.mem_ker.mpr h⟩
-        invFun := fun y => ⟨⟨y.1, by
-          rw [Subgroup.mem_comap, MonoidHom.mem_ker.mp y.2]; exact H.one_mem⟩, by
-          rw [MonoidHom.mem_ker]
-          exact Subtype.ext (MonoidHom.mem_ker.mp y.2)⟩
-        left_inv := fun x => rfl
-        right_inv := fun y => rfl }
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup g.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective g hg).toEquiv, hker, mul_comm]
-
 @[expose] noncomputable def dSub (hH : Hyp θ hQ) (hb : b.IsAlt) (lam : ZMod 2) : Subgroup M :=
   (twoCoreGroup hb lam).comap (phi hH)
 
@@ -366,9 +348,9 @@ theorem comm_bv_dSub {d : M} (hd : d ∈ dSub hH hb lam) (v : E × ZMod 2) (ε :
       bv θ ((lam * b (lab hH d).1 v.1) • rV + ε • lab hH d, 0) := by
   rw [bv_inv, ← bv_cAct, cAct_of_mem_dSub hd, ← bv_add]
   congr 1
-  refine Prod.ext ?_ (zmod2_add_self ε)
+  refine Prod.ext ?_ (two_add_self ε)
   change v + (v + _ + _) = _
-  rw [← add_assoc, ← add_assoc, add_self_eq_zero_zmod_two, zero_add]
+  rw [← add_assoc, ← add_assoc, f2_add_self, zero_add]
 
 theorem mul_comm_bv_of_mem_dSub {d : M} (hd : d ∈ dSub hH hb lam) {v : E × ZMod 2} {ε : ZMod 2}
     (h : (lam * b (lab hH d).1 v.1) • rV + ε • lab hH d = 0) :
@@ -488,7 +470,7 @@ theorem mem_fSub_iff {m : M} :
       rw [affOf_eq hm, twoCoreMap_apply, h0, map_zero, LinearMap.zero_apply, mul_zero,
         zero_smul, add_zero, tr_apply, add_comm]
     rw [h1, hlab]
-    rcases zmod_two_cases (lab hH m).2 with h2 | h2 <;> rw [h2]
+    rcases zmod2_cases (lab hH m).2 with h2 | h2 <;> rw [h2]
     · left
       rw [zero_smul, tr_zero]
     · right
@@ -641,7 +623,7 @@ theorem commutator_subA_dSub_of_one (hnd : b.Nondegenerate) (hex : ∃ w : E, w 
     rw [comm_bv_dSub' hd, zero_smul, add_zero]
     exact ⟨_, rfl⟩
   · rintro _ ⟨c, rfl⟩
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul, Prod.mk_zero_zero, bv_zero]
       exact Subgroup.one_mem _
     ·
@@ -739,7 +721,7 @@ theorem lab_inv_dSub {d : M} (hd : d ∈ dSub hH hb lam) (hd1 : (lab hH d).1 = 0
     lab hH d⁻¹ = lab hH d := by
   have h := lab_mul_dSub (hH := hH) (d := d) (d' := d⁻¹) ((dSub hH hb lam).inv_mem hd)
   rw [mul_inv_cancel, lab_one, hd1, map_zero, mul_zero, zero_smul, add_zero] at h
-  exact (eq_of_add_eq_zero_zmod2 h.symm).symm
+  exact (eq_of_add_eq_zero_V h.symm).symm
 
 theorem sq_mem_subI [FiniteDimensional (ZMod 2) E] (hnd : b.Nondegenerate) {f : M}
     (hf : f ∈ fSub hH) : f ^ 2 ∈ subI θ := by
@@ -752,7 +734,7 @@ theorem sq_mem_subI [FiniteDimensional (ZMod 2) E] (hnd : b.Nondegenerate) {f : 
       have h1 := (lab_eq_iff hc hfD (dSub hH hb lam).one_mem).mp (by rw [h, lab_one])
       simpa using h1)
     refine Prod.ext (by rw [hf1]; rfl) ?_
-    rcases zmod_two_cases (lab hH f).2 with h2 | h2
+    rcases zmod2_cases (lab hH f).2 with h2 | h2
     · exact absurd (Prod.ext hf1 h2) hne
     · rw [h2]
       rfl
@@ -806,9 +788,9 @@ theorem sq_mem_subI [FiniteDimensional (ZMod 2) E] (hnd : b.Nondegenerate) {f : 
         group
       rw [h6, h5, ← hwε, ← bv_add, ← bv_add]
       congr 1
-      refine Prod.ext ?_ (by simp [zmod2_add_self])
+      refine Prod.ext ?_ (by simp [two_add_self])
       change w + (y + δ • rV + y) = w + δ • rV
-      rw [add_right_comm y, add_self_eq_zero_zmod_two, zero_add]
+      rw [add_right_comm y, f2_add_self, zero_add]
     rw [hfx, h4] at h1
     have h7 := congrArg Prod.fst (congrArg Prod.fst (bv_injective θ h1))
     simp only [Prod.fst_add, Prod.smul_fst, rV, smul_zero, add_zero] at h7
@@ -825,7 +807,7 @@ theorem closure_sq_fSub [FiniteDimensional (ZMod 2) E] (hnd : b.Nondegenerate) :
     rintro _ ⟨f, hf, rfl⟩
     exact sq_mem_subI hc hnd hf
   · rintro _ ⟨c, rfl⟩
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul, Prod.mk_zero_zero, bv_zero]
       exact Subgroup.one_mem _
     obtain ⟨f, hf, hfr⟩ := exists_fSub_rV hc
@@ -984,7 +966,7 @@ theorem binary_odd_quadratic_five_full_coset_two_group_structure
       congr 1
       refine Prod.ext ?_ (by simp)
       change _ = lab hH d + lab hH d' + _ + (lab hH d + lab hH d')
-      rw [add_right_comm (lab hH d + lab hH d'), add_self_eq_zero_zmod_two, zero_add]
+      rw [add_right_comm (lab hH d + lab hH d'), f2_add_self, zero_add]
     · rw [comm_z_dSub hd, mem_fSub_iff hc]
       constructor
       · rintro ⟨c, hc'⟩

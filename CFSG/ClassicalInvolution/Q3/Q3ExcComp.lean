@@ -6,6 +6,12 @@ public import CFSG.LieType.HighestRoot.CentChevalleySLThree
 public import CFSG.Adapters.GeneralizedFittingTop
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.ClassicalInvolution.Q3.OddCentralizerModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -30,26 +36,6 @@ section Join
 
 variable {G : Type*} [Group G] {ι : Type*}
 
-theorem exc3_iSup_comm (H : ι → Subgroup G) (hc : ∀ i j, ∀ a ∈ H i, ∀ b ∈ H j, a * b = b * a) :
-    ∀ a ∈ ⨆ i, H i, ∀ b ∈ ⨆ i, H i, a * b = b * a := by
-  have step : ∀ i, ∀ a ∈ H i, ∀ b ∈ ⨆ j, H j, a * b = b * a := by
-    intro i a ha b hb
-    have hle : (⨆ j, H j) ≤ Subgroup.centralizer ({a} : Set G) := by
-      refine iSup_le fun j y hy => ?_
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      exact (hc i j a ha y hy).symm
-    exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hb)).symm
-  intro a ha b hb
-  induction ha using Subgroup.iSup_induction' with
-  | hp i x hx => exact step i x hx b hb
-  | h1 => simp
-  | hmul x y _ _ hx hy =>
-    calc x * y * b = x * (y * b) := by group
-      _ = x * (b * y) := by rw [hy]
-      _ = (x * b) * y := by group
-      _ = (b * x) * y := by rw [hx]
-      _ = b * (x * y) := by group
-
 theorem exc3_iSup_pow_eq_one (H : ι → Subgroup G)
     (hc : ∀ i j, ∀ a ∈ H i, ∀ b ∈ H j, a * b = b * a)
     (h2 : ∀ i, ∀ x ∈ H i, ∃ m : ℕ, x ^ (2 ^ m) = 1) :
@@ -61,7 +47,7 @@ theorem exc3_iSup_pow_eq_one (H : ι → Subgroup G)
   | hmul a b ha hb hma hmb =>
     obtain ⟨m, hm⟩ := hma
     obtain ⟨n, hn⟩ := hmb
-    have hab : Commute a b := exc3_iSup_comm H hc a
+    have hab : Commute a b := iSup_comm_of_pairwise H hc a
       (by simpa using ha) b (by simpa using hb)
     refine ⟨m + n, ?_⟩
     rw [hab.mul_pow, pow_add, pow_mul, hm, one_pow, one_mul, mul_comm (2 ^ m), pow_mul, hn,
@@ -71,13 +57,6 @@ theorem exc3_mem_zpowers_pow_two_pow {M : Type*} [Group M] {n : M} (hodd : Odd (
     (m : ℕ) : n ∈ Subgroup.zpowers (n ^ (2 ^ m)) := by
   rw [mem_zpowers_pow_iff]
   exact (Nat.Coprime.pow_right m (Nat.coprime_two_right.mpr hodd)).symm
-
-theorem exc3_eq_one_of_pow_two_pow {M : Type*} [Group M] {n : M} (hodd : Odd (orderOf n))
-    {m : ℕ} (h : n ^ (2 ^ m) = 1) : n = 1 := by
-  have h1 : orderOf n ∣ 2 ^ m := orderOf_dvd_of_pow_eq_one h
-  have h2 : Nat.Coprime (orderOf n) (2 ^ m) :=
-    Nat.Coprime.pow_right m (Nat.coprime_two_right.mpr hodd)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd h2 h1)
 
 end Join
 
@@ -100,7 +79,7 @@ theorem exc3_inf_eq_bot_of_comp {A : Subgroup G} (hA : Exc3Big A ∨ Exc3Small A
   rcases hA with ⟨hq, h2⟩ | hs
   · rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hN with htop | hcen
     · exfalso
-      obtain ⟨x, hx⟩ := exists_orderOf_eq_two_of_isQuasisimple (ModelFacts.open_isQuasisimple hq)
+      obtain ⟨x, hx⟩ := exists_orderOf_eq_two_of_isQuasisimple (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq)
       have hxM : (x : G) ∈ M := by
         have : x ∈ (M ⊓ A).subgroupOf A := htop ▸ Subgroup.mem_top x
         exact (Subgroup.mem_inf.1 (Subgroup.mem_subgroupOf.1 this)).1
@@ -113,7 +92,7 @@ theorem exc3_inf_eq_bot_of_comp {A : Subgroup G} (hA : Exc3Big A ∨ Exc3Small A
       obtain ⟨k, hk⟩ := h2 y hy.2 (fun g hg => by
         have := Subgroup.mem_center_iff.mp hyc ⟨g, hg⟩
         exact (congrArg Subtype.val this))
-      exact exc3_eq_one_of_pow_two_pow (hodd' y hy.1) hk
+      exact eq_one_of_odd_orderOf (hodd' y hy.1) hk
   · obtain ⟨e⟩ := hs
     refine eq_bot_iff.mpr fun y hy => ?_
     rw [Subgroup.mem_bot]
@@ -249,7 +228,7 @@ theorem exc3_oddNormal_eq_bot_of_comp (C : ι → Subgroup G)
   obtain ⟨m, hm⟩ := exc3_iSup_pow_eq_one
     (fun i => C i ⊓ Subgroup.centralizer (C i : Set G)) hZc
     (fun i => exc3_center_pow_eq_one (hC i)) n hZ
-  exact exc3_eq_one_of_pow_two_pow (hodd' n hn) hm
+  exact eq_one_of_odd_orderOf (hodd' n hn) hm
 
 theorem exc3_member_eq_small (C : ι → Subgroup G)
     (hcomm : ∀ i j, i ≠ j → ∀ a ∈ C i, ∀ b ∈ C j, a * b = b * a)
@@ -307,7 +286,7 @@ theorem exc3_member_eq_small (C : ι → Subgroup G)
       obtain ⟨m, hm⟩ := hexp x
       rw [← hSPQ]
       exact (Subgroup.zpowers_le.mpr hm) (exc3_mem_zpowers_pow_two_pow hoddx m)
-    obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_iff_of_commute hPQ).mp hxS
+    obtain ⟨p, hp, q, hq, rfl⟩ := (mem_sup_of_forall_commute hPQ).mp hxS
     have hpc : ∀ y ∈ P, p * y = y * p := by
       intro y hy
       have e1 := hLP (p * q) hx y hy
@@ -342,7 +321,7 @@ theorem exc3_member_eq_small (C : ι → Subgroup G)
     have h2 : p ^ 3 * q ^ 3 = 1 := by rw [← h1]; exact hx3
     have h3 : p ^ 3 = (q ^ 3)⁻¹ := eq_inv_of_mul_eq_one_left h2
     have hpQ : p ∈ Q := by
-      refine (Subgroup.zpowers_le.mpr ?_) (exc3_mem_zpowers_pow_three hk)
+      refine (Subgroup.zpowers_le.mpr ?_) (mem_zpowers_cube_of_two_element hk)
       rw [h3]
       exact Q.inv_mem (Q.pow_mem hq 3)
     exact Q.mul_mem hpQ hq
@@ -400,12 +379,6 @@ theorem exc3Small_subgroupOf {Y A : Subgroup B} (hA : A ≤ Y) (h : Exc3Small A)
     Exc3Small (A.subgroupOf Y) := by
   obtain ⟨e⟩ := h
   exact ⟨e.trans (Subgroup.subgroupOfEquivOfLe hA).symm⟩
-
-theorem exc3_isSubnormal_subgroupOf {A Y : Subgroup B} (h : IsSubnormal A Y) :
-    (A.subgroupOf Y).IsSubnormal := by
-  have h1 := isSubnormal_subgroupOf h Y
-  rw [Subgroup.subgroupOf_self] at h1
-  exact (CFSG.Adapters.isSubnormal_top_iff _).1 h1
 
 omit [Finite ι] in
 theorem exc3_iSup_subgroupOf_mem {Y : Subgroup B} (C : ι → Subgroup B) (hCY : ∀ i, C i ≤ Y)

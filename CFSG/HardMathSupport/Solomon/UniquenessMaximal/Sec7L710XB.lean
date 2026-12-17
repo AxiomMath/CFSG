@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710YBasic
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L710XB1
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7ToolsB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -84,12 +85,6 @@ theorem coprime_ker_psiQ (hf : YFacts B T I) : Nat.Coprime 3 (Nat.card (psiQ hf)
 theorem glaPPrimeCore_yBar (B T I : Subgroup G) : GLAPPrimeCore 3 (YBar B T I) = ⊥ :=
   glaPPrimeCore_quotient_eq_bot Nat.prime_three
 
-omit [Finite G] in
-theorem isSubnormal_of_le_normalizer' {Q : Type*} [Group Q] {C M : Subgroup Q}
-    (hMC : M ≤ C) (hn : C ≤ Subgroup.normalizer (M : Set Q)) : IsSubnormal M C :=
-  IsSubnormal.step hMC ((Subgroup.normal_subgroupOf_iff_le_normalizer hMC).2 hn)
-    (IsSubnormal.refl C)
-
 theorem isQuasisimple_of_isLThreeFour' {X : Type} [Group X] (h : IsLThreeFour X) :
     CFSG.Open.IsQuasisimple X := by
   obtain ⟨K, hK, hKf, hcard, ⟨e⟩⟩ := h
@@ -106,7 +101,7 @@ theorem isQuasisimple_of_isLThreeFour' {X : Type} [Group X] (h : IsLThreeFour X)
       rw [h, Subgroup.mem_bot] at hmem
       exact hab (commutatorElement_eq_one_iff_mul_comm.1 hmem)
     · exact h
-  exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e
+  exact Open.IsQuasisimple.of_mulEquiv e
     (CFSG.ComponentClassification.Quasisimple.simple_of_perfect _)
 
 theorem not_three_dvd_orderOf_of_mem_pOf {g : G} (hg : g ∈ pOf B T I) : ¬ 3 ∣ orderOf g := by
@@ -135,15 +130,6 @@ theorem mem_of_pow_three_eq_one {H : Type*} [Group H] (N : Subgroup H) [N.Normal
     have h3 : orderOf (QuotientGroup.mk' N p) ∣ orderOf p := orderOf_map_dvd _ _
     rw [h2, orderOf_inv] at h
     exact h ▸ h3
-
-omit [Finite G] in
-theorem card_map_of_injOn {A H : Type*} [Group A] [Group H] (S : Subgroup A) (f : A →* H)
-    (hf : ∀ a ∈ S, ∀ a' ∈ S, f a = f a' → a = a') : Nat.card (S.map f) = Nat.card S := by
-  symm
-  refine Nat.card_congr (Equiv.ofBijective (fun s : S => (⟨f s, s, s.2, rfl⟩ : S.map f))
-    ⟨fun s s' hss => Subtype.ext (hf _ s.2 _ s'.2 (congrArg Subtype.val hss)), ?_⟩)
-  rintro ⟨_, a, ha, rfl⟩
-  exact ⟨⟨a, ha⟩, rfl⟩
 
 theorem bBar_inf_iBar (h : Setup710 B T I) (hf : YFacts B T I) :
     (bX B T I).map (psiQ hf) ⊓ barX 3 (yOf B T I) I =
@@ -182,7 +168,7 @@ theorem bBar_inf_iBar (h : Setup710 B T I) (hf : YFacts B T I) :
 
 theorem card_bBar_inf_iBar (h : Setup710 B T I) (hf : YFacts B T I) :
     Nat.card ↥((bX B T I).map (psiQ hf) ⊓ barX 3 (yOf B T I) I) = 9 := by
-  rw [bBar_inf_iBar h hf, card_map_of_injOn]
+  rw [bBar_inf_iBar h hf, a10k_card_map_of_injOn]
   · rw [← h.card_bI]
     exact Nat.card_congr
       (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans (B_le_yOf B T I))).toEquiv
@@ -214,22 +200,22 @@ theorem exists_kX {B T I : Subgroup G} (h : Setup710 B T I) (hf : YFacts B T I) 
     have : Φ.symm.toMonoidHom.comp Φ.toMonoidHom = MonoidHom.id _ := by ext x; simp
     rw [this, Subgroup.map_id]
   have hIsn : IsSubnormal I (yOf B T I) :=
-    isSubnormal_of_le_normalizer' (I_le_yOf B T I) (y_le_normalizer_I h)
+    isSubnormal_of_le_normalizer (I_le_yOf B T I) (y_le_normalizer_I h)
   have hIn : (I.subgroupOf (yOf B T I)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (I_le_yOf B T I)).2 (y_le_normalizer_I h)
   set Ib : Subgroup (YBar B T I) := barX 3 (yOf B T I) I with hIb
   have hIbn : Ib.Normal := Subgroup.Normal.map hIn _ (QuotientGroup.mk'_surjective _)
   have e4 := quotEquivBarX Nat.prime_three (I_le_yOf B T I) hIsn
   have hqs : CFSG.Open.IsQuasisimple ↥Ib :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e4
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e4
       (isQuasisimple_of_isLThreeFour' h.lthree)
   set K : Subgroup (↥(⊤ : Subgroup (XQ B T I)) ⧸ GLAPPrimeCore 3 ↥(⊤ : Subgroup (XQ B T I))) :=
     Ib.map Φ.symm.toMonoidHom with hK
   have hKn : K.Normal := Subgroup.Normal.map hIbn _ Φ.symm.surjective
   have e3 : ↥Ib ≃* ↥K := Subgroup.equivMapOfInjective Ib Φ.symm.toMonoidHom Φ.symm.injective
   have hcomp : IsComponentOf K ⊤ := by
-    refine ⟨le_top, ?_, CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e3 hqs⟩
-    exact isSubnormal_of_le_normalizer' le_top (by
+    refine ⟨le_top, ?_, RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e3 hqs⟩
+    exact isSubnormal_of_le_normalizer le_top (by
       rw [Subgroup.normalizer_eq_top_iff.2 hKn])
   obtain ⟨KX, hKX, hbarKX⟩ := exists_glaPComponent_barX_eq (⊤ : Subgroup (XQ B T I)) hcomp
   have hKXmap : KX.map (psiQ hf) = Ib := by
@@ -239,7 +225,7 @@ theorem exists_kX {B T I : Subgroup G} (h : Setup710 B T I) (hf : YFacts B T I) 
   refine ⟨KX, hKX, ?_, ?_, ?_, ?_⟩
   · have e1 := quotEquivBarX Nat.prime_three (le_top : KX ≤ ⊤) hKX.2.1
     have e2 : ↥(barX 3 (⊤ : Subgroup (XQ B T I)) KX) ≃* ↥K := MulEquiv.subgroupCongr hbarKX
-    exact IsLThreeFour.of_mulEquiv (e4.trans (e3.trans (e2.symm.trans e1.symm))) h.lthree
+    exact I28_8.isLThreeFour_of_equiv (e4.trans (e3.trans (e2.symm.trans e1.symm))) h.lthree
   · rw [key, key, key, ← Subgroup.map_sup, ← Subgroup.map_sup, hKXmap]
     suffices hs : Ib ⊔ (tX B T I).map (psiQ hf) ⊔ (bX B T I).map (psiQ hf) = ⊤ by
       rw [hs, Subgroup.map_top_of_surjective _ Φ.symm.surjective]

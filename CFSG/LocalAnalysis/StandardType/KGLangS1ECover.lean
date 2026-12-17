@@ -34,7 +34,7 @@ private theorem kgLangS1ECoverAux_fixedPointSubgroup_zpowers {K : Type} [Group K
     have hle : Subgroup.zpowers ξ ≤ S := Subgroup.zpowers_le.mpr hgen
     exact hle a.2
 
-private theorem kgLangS1ECoverAux_induced_mk {K R : Type} [Group K] [Group R]
+public theorem kgLangS1ECoverAux_induced_mk {K R : Type} [Group K] [Group R]
     (θ : K ⧸ Subgroup.center K ≃* R) (ξ : MulAut K) (q : K ⧸ Subgroup.center K) :
     kgInducedAut θ ξ (θ q) = θ (centerQuotAut K ξ q) := by
   simp [kgInducedAut, MulAut.congr_apply]

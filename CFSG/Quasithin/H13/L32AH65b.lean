@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32AH65a
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -20,10 +22,6 @@ theorem zsm_apply {α β : Type} [Zero β] (c : ZMod 2) (f : α → β) (a : α)
     zsm c f a = zsm c (f a) := by
   unfold zsm
   split_ifs <;> rfl
-
-theorem eq_of_add_eq_zero_two {M : Type} [AddCommGroup M] (h2 : ∀ m : M, m + m = 0) {x y : M}
-    (h : x + y = 0) : x = y := by
-  rw [← add_zero x, ← h2 y, ← add_assoc, h, zero_add]
 
 theorem five_le_card {M : Type} [AddGroup M] [Finite M] (S : AddSubgroup M) {a b c d e : M}
     (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) (hd : d ∈ S) (he : e ∈ S) (hab : a ≠ b)
@@ -298,15 +296,15 @@ theorem line_rel {M : Type} [AddCommGroup M] [Finite M] (ρ : Γ →* AddMonoid.
     have hs1 : m + ρ llA m + ρ (llA * llA) m ≠ m := fun e => h23 (by
       have key : ρ llA m + ρ (llA * llA) m = (m + ρ llA m + ρ (llA * llA) m) - m := by abel
       rw [e, sub_self] at key
-      exact (eq_of_add_eq_zero_two h2 key).symm)
+      exact (ComponentClassification.AS76b.Sec5.eq_of_add_eq_zero h2 key).symm)
     have hs2 : m + ρ llA m + ρ (llA * llA) m ≠ ρ llA m := fun e => h13 (by
       have key : m + ρ (llA * llA) m = (m + ρ llA m + ρ (llA * llA) m) - ρ llA m := by abel
       rw [e, sub_self] at key
-      exact (eq_of_add_eq_zero_two h2 key).symm)
+      exact (ComponentClassification.AS76b.Sec5.eq_of_add_eq_zero h2 key).symm)
     have hs3 : m + ρ llA m + ρ (llA * llA) m ≠ ρ (llA * llA) m := fun e => h12 (by
       have key : m + ρ llA m = (m + ρ llA m + ρ (llA * llA) m) - ρ (llA * llA) m := by abel
       rw [e, sub_self] at key
-      exact (eq_of_add_eq_zero_two h2 key).symm)
+      exact (ComponentClassification.AS76b.Sec5.eq_of_add_eq_zero h2 key).symm)
     have h5 := five_le_card S (zero_mem S) hx1 hx2 hx3 (add_mem (add_mem hx1 hx2) hx3)
       hm0.symm h20.symm h30.symm (Ne.symm hs) (fun e => h12 e.symm) (fun e => h13 e.symm)
       (Ne.symm hs1) (fun e => h23 e.symm) (Ne.symm hs2) (Ne.symm hs3)

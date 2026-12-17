@@ -36,12 +36,12 @@ open CFSG.Semidihedral
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem sd16Nf_spec_0 : ∀ a : SD16M, sd16R ^ (sd16Nf a).1 * sd16S ^ (sd16Nf a).2 = a := by
+public theorem sd16Nf_spec_0 : ∀ a : SD16M, sd16R ^ (sd16Nf a).1 * sd16S ^ (sd16Nf a).2 = a := by
   decide +kernel
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-private theorem sd16_relations_1 : sd16R ^ 8 = 1 ∧ sd16R ^ 4 ≠ 1 ∧ sd16S * sd16S = 1 ∧ sd16S ≠ 1 ∧
+public theorem sd16_relations_1 : sd16R ^ 8 = 1 ∧ sd16R ^ 4 ≠ 1 ∧ sd16S * sd16S = 1 ∧ sd16S ≠ 1 ∧
     sd16S * sd16R * sd16S⁻¹ = sd16R ^ 3 := by
   decide +kernel
 

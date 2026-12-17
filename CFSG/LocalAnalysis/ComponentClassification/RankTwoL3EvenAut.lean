@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLInne
 public import CFSG.RankThree.SteinbergR3ELinearFieldDescent
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIIL3Rigid
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -16,10 +21,6 @@ open CFSG.LieType.Chevalley
 open scoped commutatorElement
 
 variable {F : Type} [Field F]
-
-theorem three_eq_one_of_charTwo [CharP F 2] : (3 : F) = 1 := by
-  have h : (2 : F) = 0 := CharTwo.two_eq_zero
-  linear_combination h
 
 theorem mul_eq_mul_of_conjAut_proj_eq {A : GL (Fin 3) F} {g h : SpecialLinearGroup (Fin 3) F}
     (htr : trace (g : Matrix (Fin 3) (Fin 3) F) = trace (h : Matrix (Fin 3) (Fin 3) F))
@@ -70,14 +71,6 @@ theorem levi13_vSL_mul_apply (M : Matrix (Fin 3) (Fin 3) F) (s : F) (i j : Fin 3
   rw [coe_levi13]
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three, vSL, add_comm]
 
-theorem fieldAut_proj_unipU (σ : F ≃+* F) (a b c : F) :
-    fieldAut 3 F σ (proj 3 F (unipU F a b c)) = proj 3 F (unipU F (σ a) (σ b) (σ c)) := by
-  rw [fieldAut_proj]
-  congr 1
-  refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  rw [Matrix.SpecialLinearGroup.map_apply_coe, coe_unipU, coe_unipU]
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem fieldAut_projLevi_vSL (σ : F ≃+* F) (c : F) :
     fieldAut 3 F σ (projLevi F (vSL c)) = projLevi F (vSL (σ c)) := by
   rw [projLevi_apply, projLevi_apply, fieldAut_proj]
@@ -120,7 +113,7 @@ theorem inverseTranspose_torusGL (b : Fˣ) :
 
 theorem eq_one_of_conjAut_torusGL_eq_one [Finite F] {b : Fˣ}
     (h : conjAut 3 F (torusGL b) = 1) : b = 1 := by
-  obtain ⟨u, hu⟩ := (conjAut_eq_one_iff le_rfl _).1 h
+  obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le le_rfl _).1 h
   have hu' := congrArg (fun g : GL (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F)) hu
   have h00 := congrFun (congrFun hu' 0) 0
   have h11 := congrFun (congrFun hu' 1) 1
@@ -286,7 +279,7 @@ theorem eq_one_of_commute_of_fix_projLevi [Finite F] {b : Fˣ} (hb : b ≠ 1)
     rw [hA, map_mul, conjAut_scalar, one_mul] at hk ⊢
     rw [← map_pow, torusGL_pow] at hk
     have h1 := eq_one_of_conjAut_torusGL_eq_one hk
-    have hb' : b' = 1 := Units.ext (eq_of_pow_two_pow_eq (k := k)
+    have hb' : b' = 1 := Units.ext (eq_of_pow_two_pow_eq (r := k)
       (by rw [← Units.val_pow_eq_pow_val, h1, Units.val_one, one_pow]))
     rw [hb', torusGL_one, map_one]
   ·
@@ -312,7 +305,7 @@ theorem eq_one_of_commute_of_fix_projLevi [Finite F] {b : Fˣ} (hb : b ≠ 1)
       exact mul_right_cancel h6
     have h1 : conjAut 3 F ((torusGL b * A)⁻¹ * (A * torusGL b⁻¹)) = 1 := by
       rw [map_mul, map_inv, hkey, inv_mul_cancel]
-    obtain ⟨u, hu⟩ := (conjAut_eq_one_iff le_rfl _).1 h1
+    obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le le_rfl _).1 h1
     have hmat := congrArg (fun g : GL (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F))
       (inv_mul_eq_iff_eq_mul.1 hu)
     simp only [Units.val_mul, coe_torusGL] at hmat
@@ -354,24 +347,12 @@ theorem map_projLevi_mem_of_commute [Group.IsPerfect (SL2 F)] {b : Fˣ} (hb : b 
   exact hle ⟨_, ⟨B, rfl⟩, rfl⟩
 
 omit [CharP F 2] in
-theorem conj_map_eq {G : Type*} [Group G] (φ : MulAut G) (x : G) :
-    MulAut.conj (φ x) = φ * MulAut.conj x * φ⁻¹ := by
-  ext y
-  simp only [MulAut.conj_apply, MulAut.mul_apply, map_mul, MulAut.apply_inv_self, map_inv]
-
-omit [CharP F 2] in
 theorem unipU_center_pow (c : F) (n : ℕ) : unipU F 0 0 c ^ n = unipU F 0 0 (n * c) := by
   induction n with
   | zero => simp [unipU_zero]
   | succ n ih =>
     rw [pow_succ, ih, unipU_mul]
     congr 1 <;> push_cast <;> ring
-
-theorem natCast_eq_one_of_odd {N : ℕ} (hN : Odd N) : (N : F) = 1 := by
-  obtain ⟨k, rfl⟩ := hN
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  push_cast
-  rw [h2, zero_mul, zero_add]
 
 theorem exists_eq_conj_torus [Finite F] {α : MulAut (projectiveSL 3 F)} (hα : Odd (orderOf α))
     (hZ : ∀ z ∈ projCenterW F, α z = z)
@@ -448,7 +429,7 @@ theorem exists_eq_conj_torus [Finite F] {α : MulAut (projectiveSL 3 F)} (hα : 
     have hfz : conjAut 3 F (torusGL β) z = z := by
       rw [hz, proj_unipU_center_eq_projLevi]
       exact conjAut_torusGL_projLevi β _
-    have h := conj_map_eq (conjAut 3 F (torusGL β)) z
+    have h := conj_apply_eq (conjAut 3 F (torusGL β)) z
     rw [hfz] at h
     rw [Commute, SemiconjBy, ← mul_inv_eq_iff_eq_mul, ← h]
   have he0 : e = 0 := by
@@ -460,12 +441,12 @@ theorem exists_eq_conj_torus [Finite F] {α : MulAut (projectiveSL 3 F)} (hα : 
       simpa [mul_assoc] using h3
     rw [hcomm.mul_pow, ← map_pow, torusGL_pow, ← map_pow, hz, ← map_pow, unipU_center_pow,
       ← conjAut_toGL, ← map_mul] at h1
-    obtain ⟨u, hu⟩ := (conjAut_eq_one_iff le_rfl _).1 h1
+    obtain ⟨u, hu⟩ := (GH74.GLS.Stage2.OddAut.conjAut_eq_one_iff_of_three_le le_rfl _).1 h1
     have h4 := congrFun (congrFun (congrArg (fun x : GL (Fin 3) F =>
       (x : Matrix (Fin 3) (Fin 3) F)) hu) 0) 2
     simp [Units.val_mul, coe_torusGL, coe_unipU, Matrix.mul_apply, Fin.sum_univ_three,
       GeneralLinearGroup.scalar] at h4
-    rw [natCast_eq_one_of_odd hα] at h4
+    rw [cast_odd_eq_one hα] at h4
     exact h4.resolve_left one_ne_zero
   have hz1 : MulAut.conj z = 1 := by
     rw [hz, he0, unipU_zero, map_one, map_one]

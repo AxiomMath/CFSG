@@ -28,6 +28,8 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Polynomial.Basic
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -44,30 +46,13 @@ structure PcRel (x : ℕ → G) (n PW CJ : ℕ) : Prop where
   cube : ∀ k < n, x k ^ 3 = nv x n (f32 PW k)
   conj : ∀ i j, i < j → j < n → (x i)⁻¹ * x j * x i = nv x n (f32 CJ (16 * i + j))
 
-theorem pc3S_strictN (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Enum.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem pc3S_strictB (y : ℕ) (k : ℕ → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
-theorem pc3S_band {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
-theorem pc3S_bif {c t : Bool} (h : Bool.rec (motive := fun _ => Bool) true t c = true)
-    (hc : c = true) : t = true := by
-  subst hc
-  exact h
-
 theorem pc3S_rep_zero (g : ℕ → ℕ) (s : ℕ) : rep 0 g s = s := rfl
 
 theorem pc3S_rep_one (g : ℕ → ℕ) (s : ℕ) : rep 1 g s = g s :=
-  pc3S_strictN (g s) (fun s₁ => Bool.rec (motive := fun _ => ℕ) (g s₁) s₁ (Nat.beq 1 1))
+  CFSG.KS.PK.strictN_eq (g s) (fun s₁ => Bool.rec (motive := fun _ => ℕ) (g s₁) s₁ (Nat.beq 1 1))
 
 theorem pc3S_rep_two (g : ℕ → ℕ) (s : ℕ) : rep 2 g s = g (g s) :=
-  pc3S_strictN (g s) (fun s₁ => Bool.rec (motive := fun _ => ℕ) (g s₁) s₁ (Nat.beq 2 1))
+  CFSG.KS.PK.strictN_eq (g s) (fun s₁ => Bool.rec (motive := fun _ => ℕ) (g s₁) s₁ (Nat.beq 2 1))
 
 theorem pc3S_four_pow (k : ℕ) : 2 ^ (k <<< 1) = 4 ^ k := by
   rw [Nat.shiftLeft_eq, pow_one, Nat.mul_comm, pow_mul]
@@ -271,13 +256,6 @@ theorem pc3S_nvF_congr {y y' : ℕ → G} {e e' : ℕ → ℕ} :
     rw [pc3S_nvF_succ, pc3S_nvF_succ, pc3S_nvF_congr m (fun i hi => h i (by omega)),
       h m (by omega)]
 
-theorem pc3S_conj_pow (a b : G) (k : ℕ) : (a⁻¹ * b * a) ^ k = a⁻¹ * b ^ k * a := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih, pow_succ]
-    simp only [mul_assoc, mul_inv_cancel_left]
-
 theorem pc3S_nvF_conj (y : ℕ → G) (a : G) (e : ℕ → ℕ) :
     ∀ m, pc3nvF (fun i => a⁻¹ * y i * a) m e = a⁻¹ * pc3nvF y m e * a
   | 0 => by simp [pc3nvF]
@@ -285,7 +263,7 @@ theorem pc3S_nvF_conj (y : ℕ → G) (a : G) (e : ℕ → ℕ) :
     have h1 : pc3nvF (fun i => a⁻¹ * y i * a) (m + 1) e =
         pc3nvF (fun i => a⁻¹ * y i * a) m e * (a⁻¹ * y m * a) ^ e m :=
       pc3S_nvF_succ _ _ _
-    rw [h1, pc3S_nvF_succ, pc3S_nvF_conj y a e m, pc3S_conj_pow]
+    rw [h1, pc3S_nvF_succ, pc3S_nvF_conj y a e m, Wreathed.BrauerWong.inv_conj_pow]
     simp only [mul_assoc, mul_inv_cancel_left]
 
 theorem pc3S_nvF_single (y : ℕ → G) {e : ℕ → ℕ} {k : ℕ} :
@@ -374,7 +352,7 @@ noncomputable def pc3S_F (z y : ℕ) (Gs : ℕ → ℕ → ℕ) (m : ℕ) : ℕ 
 
 theorem pc3S_F_succ (z y : ℕ) (Gs : ℕ → ℕ → ℕ) (m : ℕ) :
     pc3S_F z y Gs (m + 1) = rep (dg y m) (Gs m) (pc3S_F z y Gs m) :=
-  pc3S_strictN (pc3S_F z y Gs m) (fun a => rep (dg y m) (Gs m) a)
+  CFSG.KS.PK.strictN_eq (pc3S_F z y Gs m) (fun a => rep (dg y m) (Gs m) a)
 
 theorem pc3S_rep {Q : ℕ → Prop} {F : ℕ → G} {g : ℕ → ℕ} {h : G}
     (hg : ∀ s, Q s → Q (g s) ∧ F (g s) = F s * h) {e s : ℕ} (he : e < 3) (hs : Q s) :
@@ -468,7 +446,7 @@ theorem pc3S_mulG_succ (PW CJ n f k s : ℕ) : mulG PW CJ n (f + 1) k s =
       (lowV s k + ((dg s k + 1) <<< (k <<< 1)) + conjT (mulG PW CJ n f) CJ n k (highV s k))
       (lowV s k + mulW (mulG PW CJ n f) n (f32 PW k) (conjT (mulG PW CJ n f) CJ n k (highV s k)))
       (Nat.beq (dg s k) 2) :=
-  pc3S_strictN (conjT (mulG PW CJ n f) CJ n k (highV s k)) (fun c =>
+  CFSG.KS.PK.strictN_eq (conjT (mulG PW CJ n f) CJ n k (highV s k)) (fun c =>
     Bool.rec (motive := fun _ => ℕ) (lowV s k + ((dg s k + 1) <<< (k <<< 1)) + c)
       (lowV s k + mulW (mulG PW CJ n f) n (f32 PW k) c) (Nat.beq (dg s k) 2))
 
@@ -565,15 +543,15 @@ theorem pc3S_data {n PW CJ : ℕ} (hd : pcDataOK n PW CJ = true) :
     n ≤ 16 ∧ ∀ k < n, vecOK n (f32 PW k) = true ∧ lowV (f32 PW k) (k + 1) = 0 ∧
       ∀ j < n, k < j → vecOK n (f32 CJ ((k <<< 4) + j)) = true ∧
         lowV (f32 CJ ((k <<< 4) + j)) (j + 1) = 1 <<< (j <<< 1) := by
-  obtain ⟨h1, h2⟩ := pc3S_band hd
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t hd
   refine ⟨Nat.le_of_ble_eq_true h1, fun k hk => ?_⟩
   have h3 := CFSG.KS.PK.allN_iff.1 h2 k hk
-  simp only [pc3S_strictB] at h3
-  obtain ⟨h4, h5⟩ := pc3S_band h3
-  obtain ⟨h6, h7⟩ := pc3S_band h5
+  simp only [CFSG.KS.PK.strictB_eq] at h3
+  obtain ⟨h4, h5⟩ := SporSch.Pf.band_t h3
+  obtain ⟨h6, h7⟩ := SporSch.Pf.band_t h5
   refine ⟨h4, Nat.eq_of_beq_eq_true h6, fun j hj hkj => ?_⟩
-  have h8 := pc3S_bif (CFSG.KS.PK.allN_iff.1 h7 j hj) (by rw [Nat.blt_eq]; exact hkj)
-  obtain ⟨h9, h10⟩ := pc3S_band h8
+  have h8 := CertificateChecks.KernelO8.bImp (CFSG.KS.PK.allN_iff.1 h7 j hj) (by rw [Nat.blt_eq]; exact hkj)
+  obtain ⟨h9, h10⟩ := SporSch.Pf.band_t h8
   exact ⟨h9, Nat.eq_of_beq_eq_true h10⟩
 
 theorem mulV_sound {x : ℕ → G} {n PW CJ u v : ℕ} (hd : pcDataOK n PW CJ = true)

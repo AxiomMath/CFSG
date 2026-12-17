@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.BabyMonster.DyLaneStep
 public import CFSG.Certificates.Kernel.BabyMonster.DyLaneRun
 import Mathlib.Tactic.NormNum.Inv
 import Mathlib.Tactic.NormNum.Pow
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -52,7 +55,7 @@ theorem sim_end {Bs : List (List ℕ)} (hB : blocksOK Bs = true) {e j0 : ℕ} {R
   · rw [Nat.add_sub_cancel' hb]
     by_cases hb' : b < 4371
     · simp [hb, hb']
-    · rw [testBit_x_ge (hR t ht) (by omega)]
+    · rw [bit_hi (hR t ht) (by omega)]
       simp
   · simp [hb]
 

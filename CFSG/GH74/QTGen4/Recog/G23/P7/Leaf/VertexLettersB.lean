@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.VertexLettersA
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -277,9 +280,6 @@ theorem HeisData.comp_hom (hd : HeisData σ x₁ x₂ x₃ x₄ c) (ψ : G →* 
 
 end Heis
 
-theorem inv_eq_mul_self {a : G} (ha : a ^ 3 = 1) : a⁻¹ = a * a :=
-  inv_eq_of_mul_eq_one_right (by rw [← ha]; simp [pow_succ, mul_assoc])
-
 theorem rel_I4 {a b : G} (hr : b⁻¹ * a⁻¹ * b * a⁻¹ * b⁻¹ * a = 1) :
     b * a * b⁻¹ * a * b * a⁻¹ = 1 := by
   calc b * a * b⁻¹ * a * b * a⁻¹ = a * (b⁻¹ * a⁻¹ * b * a⁻¹ * b⁻¹ * a)⁻¹ * a⁻¹ := by group
@@ -500,8 +500,6 @@ theorem heisData (h : VHc σ a b z M w₁ w₂) {c : ZMod 3}
   x₃x₄ := (h.cent_cj_b h.w₁_cent _ (h.cj_b_mem h.w₂_mem)).symm
   x₂x₄ := hc
 
-theorem sq_one_of_ne_zero : ∀ q : ZMod 3, q ≠ 0 → q * q = 1 := by decide
-
 theorem zpw_inv_base {X : Type*} [Group X] (x : X) (n : ZMod 3) : zpw x⁻¹ n = (zpw x n)⁻¹ := by
   simp [zpw]
 
@@ -544,7 +542,7 @@ theorem indep (h : VHc σ a b z M w₁ w₂) {p q : ZMod 3} (hpq : zpw w₁ p * 
       exact hc.inv_right.eq
     have hw : w₂ = zpw (zpw w₂ q) q := by
       rw [zpw_mul' (h.exp3 _ h.w₂_mem)]
-      rw [sq_one_of_ne_zero q hq, zpw_one]
+      rw [zmod3_sq_eq_one q hq, zpw_one]
     obtain ⟨m, hm, hne⟩ := h.w₂_nc
     apply hne
     have hc : Commute m (zpw w₂ q) := hcent m hm

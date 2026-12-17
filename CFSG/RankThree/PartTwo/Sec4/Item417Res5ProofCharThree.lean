@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec4.Item413BackL43
 import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestG2
 import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofIn
 import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Models.PGL
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -35,7 +37,7 @@ theorem not_dvd_of_dvd_forty_eight {n : ℕ} (hn : n ∣ 48) {p : ℕ} (hp : p.P
 theorem card_table_PSL_four_three :
     Nat.card (Blueprint.Multiplier.generic .PSL 4 3 1 ×
       Blueprint.Multiplier.exceptional .PSL 4 3 1) ∣ 48 := by
-  rw [Nat.card_prod, Res417.card_zmod_prod, Res417.card_zmod_prod]
+  rw [Nat.card_prod, card_multiplicative_zmod_prod, card_multiplicative_zmod_prod]
   simp [Blueprint.Multiplier.genericOrders, Blueprint.Multiplier.exceptionalOrders]
 
 @[expose] def K417NoActLThreeThree : Prop :=
@@ -78,13 +80,13 @@ theorem item417OutCharThreeRest_of (hGA : GriessMultipliersAllModels)
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hadm : StatedLieAdmissible .PSL 3 3 e :=
       ⟨Nat.prime_three, he1, by norm_num, by simp, by simp⟩
-    have hdvd := KFacts.KS21Mult.card_center_dvd_griess hLq.1 (hconf.centerEquiv.trans φ)
-    obtain ⟨eM⟩ := (hGA _ .PSL 3 3 e (KFacts.KS21Mult.lieModel_projSL hadm)).2
+    have hdvd := AGLEmbedding.KlingenSpFour.card_center_dvd_griess hLq.1 (hconf.centerEquiv.trans φ)
+    obtain ⟨eM⟩ := (hGA _ .PSL 3 3 e (PGLModel.lieModel_projSL hadm)).2
     rw [Nat.card_congr eM.toEquiv] at hdvd
     have hθ := hθ48 (hdvd.trans (Res417.card_table_PSL_three_dvd 3 e))
     obtain ⟨hdat, -, -⟩ := hconf.datum ((Res417.thetaQuotEquivOfEqBot hθ).symm.trans φ)
     obtain ⟨hDe, -, F, hFD, hF9, T, hT2, hFT, hTF⟩ := hdat
-    exact hTF ((hL3 e he1 he2).1 F T (isElemAbelian_of_le hDe hFD) hF9 hT2 hFT)
+    exact hTF ((hL3 e he1 he2).1 F T (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hDe hFD) hF9 hT2 hFT)
   ·
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hq2 : 3 ^ e ≠ 2 := by
@@ -94,19 +96,19 @@ theorem item417OutCharThreeRest_of (hGA : GriessMultipliersAllModels)
       omega
     have hadm : StatedLieAdmissible .PSU 3 3 e :=
       ⟨Nat.prime_three, he1, le_refl 3, fun h3 => hq2 (Prod.mk.inj h3).2⟩
-    have hdvd := KFacts.KS21Mult.card_center_dvd_griess hLq.1 (hconf.centerEquiv.trans φ)
-    obtain ⟨eM⟩ := (hGA _ .PSU 3 3 e (KFacts.KS21Mult.lieModel_projSU hadm)).2
+    have hdvd := AGLEmbedding.KlingenSpFour.card_center_dvd_griess hLq.1 (hconf.centerEquiv.trans φ)
+    obtain ⟨eM⟩ := (hGA _ .PSU 3 3 e (PGLModel.lieModel_projSU hadm)).2
     rw [Nat.card_congr eM.toEquiv] at hdvd
     have hθ := hθ48 ((hdvd.trans (Res417.card_table_PSU_three_dvd 3 e)).trans (by norm_num))
     obtain ⟨hdat, -, -⟩ := hconf.datum ((Res417.thetaQuotEquivOfEqBot hθ).symm.trans φ)
     obtain ⟨hDe, -, F, hFD, hF9, T, hT2, hFT, hTF⟩ := hdat
-    exact hTF ((hL3 e he1 he2).2 F T (isElemAbelian_of_le hDe hFD) hF9 hT2 hFT)
+    exact hTF ((hL3 e he1 he2).2 F T (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hDe hFD) hF9 hT2 hFT)
   ·
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hadm : StatedLieAdmissible .PSL 4 3 1 :=
       ⟨Nat.prime_three, le_rfl, by norm_num, by simp, by simp⟩
-    have hdvd := KFacts.KS21Mult.card_center_dvd_griess hLq.1 (hconf.centerEquiv.trans φ)
-    obtain ⟨eM⟩ := (hGA _ .PSL 4 3 1 (KFacts.KS21Mult.lieModel_projSL hadm)).2
+    have hdvd := AGLEmbedding.KlingenSpFour.card_center_dvd_griess hLq.1 (hconf.centerEquiv.trans φ)
+    obtain ⟨eM⟩ := (hGA _ .PSL 4 3 1 (PGLModel.lieModel_projSL hadm)).2
     rw [Nat.card_congr eM.toEquiv] at hdvd
     have hθ := hθ48 (hdvd.trans card_table_PSL_four_three)
     set ψ := (Res417.thetaQuotEquivOfEqBot hθ).symm.trans φ

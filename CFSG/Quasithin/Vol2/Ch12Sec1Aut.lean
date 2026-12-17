@@ -45,7 +45,7 @@ theorem isTwoReducedIn_of_cent {M L V : Subgroup G} (hVM : V ≤ M)
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf (autOn L V)) with h | h
     · intro g hg
       have hgN : g ∈ Subgroup.normalizer (V : Set G) := hLV hg.2
-      have h1 : conjAct V ⟨g, hgN⟩ ∈ N := Setup.mem_autOn_iff.mpr ⟨⟨g, hgN⟩, hg, rfl⟩
+      have h1 : conjAct V ⟨g, hgN⟩ ∈ N := CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨g, hgN⟩, hg, rfl⟩
       have h3 : (⟨conjAct V ⟨g, hgN⟩, hNle h1⟩ : ↥(autOn L V)) ∈ N.subgroupOf (autOn L V) :=
         Subgroup.mem_subgroupOf.mpr h1
       rw [h, Subgroup.mem_bot] at h3
@@ -53,7 +53,7 @@ theorem isTwoReducedIn_of_cent {M L V : Subgroup G} (hVM : V ≤ M)
     · exfalso
       have hle : autOn L V ≤ N := Subgroup.subgroupOf_eq_top.mp h
       have hp : IsPGroup 2 ↥(autOn L V) := fun y => by
-        obtain ⟨g, hg, hgy⟩ := Setup.mem_autOn_iff.mp (hle y.2)
+        obtain ⟨g, hg, hgy⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp (hle y.2)
         obtain ⟨k, hk⟩ := hD2 g hg.1
         refine ⟨k, Subtype.ext ?_⟩
         rw [Subgroup.coe_pow, ← hgy, ← map_pow, Subgroup.coe_one]
@@ -67,7 +67,7 @@ theorem isTwoReducedIn_of_cent {M L V : Subgroup G} (hVM : V ≤ M)
   have hc : conjAct V ⟨d, hdN⟩ = 1 := by
     apply hcent
     intro y hy
-    obtain ⟨g, hgL, rfl⟩ := Setup.mem_autOn_iff.mp hy
+    obtain ⟨g, hgL, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hy
     rw [← map_mul, ← map_mul]
     apply conjAct_eq_of_inv_mul_mem
     apply hDL

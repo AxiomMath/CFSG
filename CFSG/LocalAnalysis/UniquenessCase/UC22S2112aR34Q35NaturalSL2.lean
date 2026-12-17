@@ -6,16 +6,11 @@ import CFSG.GroupTheory.SylowPQMaximal.Basic
 import CFSG.Adapters.SpecialLinearPerfect
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC22.Q35Natural
-
-private lemma factorization_one_twenty_two : (120 : ℕ).factorization 2 = 3 := by
-  rw [show (120 : ℕ) = 2 ^ 3 * 15 by norm_num]
-  rw [Nat.factorization_mul (by norm_num) (by norm_num), Nat.factorization_pow]
-  simp [Nat.prime_two.factorization_self,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ (15 : ℕ))]
 
 private lemma classify_dvd_120 {d : ℕ} (hd : d ∣ 120) (h8 : 8 ∣ d) (h3 : ¬ 3 ∣ d) :
     d = 8 ∨ d = 40 ∨ d = 120 := by
@@ -54,7 +49,7 @@ theorem sylowPQMaximal_specialLinearGroup_two {K : Type*} [Field K]
       rw [← hcard]
       exact Subgroup.card_subgroup_dvd_card H
     have hPcard : Nat.card (P : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)) = 8 := by
-      rw [P.card_eq_multiplicity, hcard, factorization_one_twenty_two]
+      rw [P.card_eq_multiplicity, hcard, factorization_two_one_twenty]
       norm_num
     have h8dvd : 8 ∣ Nat.card H := by
       rw [← hPcard]

@@ -6,6 +6,7 @@ import CFSG.OddTranspositions.WidthOne
 import CFSG.Timmesfeld.Bridge.Asc72Lift
 import CFSG.Timmesfeld.Bridge.OddLocalCommonBasic
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergCCOddNormalCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -193,7 +194,7 @@ theorem odd_card_closure_mul_of_forall_commute (hD : IsOddTransp D) {P : Set G} 
     widthOne_of_forall_not_commute hS.oddT hS.normal ⟨⟨x, hxY⟩, hx⟩
       fun a ha b hb hab => Subtype.ext (hP a ha b hb (congrArg Subtype.val hab))
   have hidx : (CFSG.oddCore Y).index = 2 := index_oddCore_eq_two_of_widthOne hS hW
-  have hOodd := CFSG.LocalAnalysis.ComponentInitial.OddNormalCore.odd_card_oddCore Y
+  have hOodd := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore Y
   have hnotO : ∀ p ∈ ((↑) : Y → G) ⁻¹' P, p ∉ CFSG.oddCore Y := by
     intro p hp hpO
     have h2 := Subgroup.orderOf_dvd_natCard (CFSG.oddCore Y) hpO
@@ -330,7 +331,7 @@ theorem eq_d_of_commute_pair_of_involution (hC : HypothesisC D) (hH : Th91Hyp D 
       rw [e, hO]
       exact Subgroup.inv_mem _ (Subgroup.subset_closure ⟨p, hpP, rfl⟩)
     have hc := hkey _ (Subgroup.pow_mem _ hupO k)
-    have hconj := conj_eq_of_odd hu2 (hC.setup.oddT.mul_self_eq_one hp) hk
+    have hconj := odd_conj hu2 (hC.setup.oddT.mul_self_eq_one hp) hk
     rw [← hconj, ← hc, mul_inv_cancel_right]
 
 theorem subsingleton_commSet_inter_of_involution (hC : HypothesisC D) (hH : Th91Hyp D hC)

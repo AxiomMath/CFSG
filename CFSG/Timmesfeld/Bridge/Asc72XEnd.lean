@@ -142,7 +142,7 @@ theorem false_of_pCore_not_commute [Finite G] (hS : Setup G D) (hdisc : Disconne
   have : (Subgroup.zpowers z').Normal := Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hz'c)
   have huvz : u' * v' * z' ∈ EX := hd'E
   have hnpc := CentralQuot.noPerfectCentralExt hz'c hz'z' hSX hz'E hdiscX hu'E hv'E
-    (fun h => hne (congrArg Subtype.val h)) (commute_coe_iff.mp huv) huvz
+    (fun h => hne (congrArg Subtype.val h)) (commute_coe_iff_of_subgroup.mp huv) huvz
   have hXH : X ≤ localGroup D z := by
     rw [hXdef, Subgroup.closure_le]
     rintro y (rfl | hy)
@@ -276,8 +276,8 @@ theorem false_of_pCore_not_commute [Finite G] (hS : Setup G D) (hdisc : Disconne
   have haet₂X : u * e * t₂ ∈ X := hLX _ haet₂
   have hKH : ThirdKindHyp X EX T u' w' v' n := by
     refine ⟨hSX, ⟨hu'E, hv'E, hw'E, fun h => hne (congrArg Subtype.val h),
-      commute_coe_iff.mp huv, fun h => htri.2.2.2.2.2.1 (commute_coe_iff.mpr h),
-      fun h => htri.2.2.2.2.2.2 (commute_coe_iff.mpr h)⟩, hn, hn1, ?_, hLT u hu₀, hLT v hv₀,
+      commute_coe_iff_of_subgroup.mp huv, fun h => htri.2.2.2.2.2.1 (commute_coe_iff_of_subgroup.mpr h),
+      fun h => htri.2.2.2.2.2.2 (commute_coe_iff_of_subgroup.mpr h)⟩, hn, hn1, ?_, hLT u hu₀, hLT v hv₀,
       ?_, ?_, hnpc⟩
     · rw [← Subgroup.orderOf_coe]
       exact hord
@@ -310,9 +310,9 @@ theorem false_of_pCore_not_commute [Finite G] (hS : Setup G D) (hdisc : Disconne
       exact (Commute.refl _).mul_left
         (Subgroup.mem_center_iff.mp ((Subgroup.center X).inv_mem hw₁.2) _).symm
     rw [← hT₂]
-    exact commute_coe_iff.mpr h1
-  have hwa : Commute (w₁ : G) u := commute_coe_iff.mpr (hwc u').symm
-  have hwx : Commute (w₁ : G) w := commute_coe_iff.mpr (hwc w').symm
+    exact commute_coe_iff_of_subgroup.mpr h1
+  have hwa : Commute (w₁ : G) u := commute_coe_iff_of_subgroup.mpr (hwc u').symm
+  have hwx : Commute (w₁ : G) w := commute_coe_iff_of_subgroup.mpr (hwc w').symm
   exact false_of_eq_mul hS htri₃ hm hord₃ hay₂ hw huw (hEXD u₁ hu₁) hut heq hwa hwx
 
 end CFSG.Timmesfeld.Bridge.Asc72

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.SimsR1Odd361
 import CFSG.RankThree.PartTwo.Sec11.SimsR1L38TwoStar
 import CFSG.RankThree.PartTwo.Sec11.SimsR1OddLF
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -15,18 +17,6 @@ open scoped commutatorElement
 section Tools
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem five_le_of_prime {p : ℕ} (hp : p.Prime) (h3 : 3 < p) : 5 ≤ p := by
-  by_contra hlt
-  have : p = 4 := by omega
-  subst this
-  exact absurd hp (by norm_num)
-
-omit [Finite G] in
-private theorem closure_pair_eq_sup (c d : G) :
-    Subgroup.closure ({c, d} : Set G) = Subgroup.zpowers c ⊔ Subgroup.zpowers d := by
-  rw [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
-    ← Subgroup.zpowers_eq_closure]
 
 private theorem centralizer_le_normalizer_thetaCent (c : G) :
     Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (thetaCent c : Set G) :=
@@ -70,12 +60,12 @@ theorem pCore_eq_bot_of_not_mem_closure (hB : KFacts.BlackburnRankTwo)
       Subgroup.centralizer ({y} : Set G)) = ⊥ := by
   have hLC := TwoStarProof.le_centralizer_of_config h
   refine SimsR1.eq_bot_of_twoSubgroup_normalized_odd hB hDk h45 h hT hodd
-    (SteinbergBY.isPGroup_inSubgroup_pCore 2 _)
+    (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _)
     ((SteinbergBY.inSubgroup_pCore_le 2 _).trans inf_le_left) hyA
-    (by rwa [closure_pair_eq_sup]) ?_
+    (by rwa [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]) ?_
   intro k hk
   have hk' := k4_sec11K_le L y hk
-  exact SteinbergBY.le_normalizer_inSubgroup_pCore 2 _ ⟨hLC hk'.1, hk'.2⟩
+  exact LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _ ⟨hLC hk'.1, hk'.2⟩
 
 theorem isCyclic_pCore_d (hC3 : SimsR1L2CubeCentThree) (h45 : Sec4.Item4_5)
     (h : ResidueConfig G A c L a R Y d) (hT : A ∉ partTwoT G) (hodd : IsL2OddCharOne L)
@@ -93,7 +83,7 @@ theorem isCyclic_pCore_d (hC3 : SimsR1L2CubeCentThree) (h45 : Sec4.Item4_5)
   have hCL : C ≤ N := TwoStarProof.centralizer_le_normalizer_of_config h45 h hT
   have hdL := TwoStarProof.d_mem_L h
   have hd3 : d ^ 3 = 1 := h.mem_partTwoF.1.2 d h.d_mem
-  have hP2 : IsPGroup 2 P := SteinbergBY.isPGroup_inSubgroup_pCore 2 _
+  have hP2 : IsPGroup 2 P := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _
   have hPC : P ≤ C ⊓ Subgroup.centralizer ({d} : Set G) := SteinbergBY.inSubgroup_pCore_le 2 _
   have hPN : P ≤ N := (hPC.trans inf_le_left).trans hCL
   have hx3 : ((⟨d, hdL⟩ : L) : L ⧸ aschbacherSolvableCore 3 L) ^ 3 = 1 := by
@@ -146,11 +136,11 @@ theorem commutator_pCore_d_eq_bot (h : ResidueConfig G A c L a R Y d)
   have hαN : α ∈ Subgroup.normalizer ((inSubgroup (CFSG.pCore 2)
       (Subgroup.centralizer ({c} : Set G) ⊓ Subgroup.centralizer ({d} : Set G)) : Subgroup G) :
         Set G) :=
-    SteinbergBY.le_normalizer_inSubgroup_pCore 2 _
+    LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _
       ⟨Subgroup.mem_centralizer_singleton_iff.mpr (hAc α hα c h.mem_A),
         Subgroup.mem_centralizer_singleton_iff.mpr (hAc α hα d h.d_mem)⟩
   have hcent := L38TwoStar.mem_centralizer_of_pow_three_of_isCyclic hcyc
-    (SteinbergBY.isPGroup_inSubgroup_pCore 2 _) hαN (hAe.2 α hα)
+    (LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _) hαN (hAe.2 α hα)
   rw [Subgroup.mem_bot]
   exact commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_centralizer_iff.mp hcent q hq)
 
@@ -212,8 +202,8 @@ theorem twoStarConditionAt_c_odd_of_cent (hB : KFacts.BlackburnRankTwo)
         h.not_mem_zpowers hyA hyc hyB
       have hCy : Subgroup.centralizer ({c} : Set G) ⊓ Subgroup.centralizer ({y} : Set G) =
           Subgroup.centralizer ({c} : Set G) ⊓ Subgroup.centralizer ({d} : Set G) := by
-        rw [← CFSG.RankThreeEvenClassification.Helpers.centralizer_join_zpowers,
-          ← CFSG.RankThreeEvenClassification.Helpers.centralizer_join_zpowers, hplane]
+        rw [← centralizer_zpowers_sup_zpowers,
+          ← centralizer_zpowers_sup_zpowers, hplane]
       rw [hCy, OddTwoStar.commutator_pCore_d_eq_bot h hcyc]
       exact bot_le
     · rw [OddTwoStar.pCore_eq_bot_of_not_mem_closure hB hDk h45 h hT hodd hyA hyB,

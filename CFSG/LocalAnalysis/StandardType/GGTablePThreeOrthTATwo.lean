@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.StandardType.GGTablePThreeOrthTBlock
 import CFSG.LocalAnalysis.StandardType.GGTablePThreeOrthTFix
 import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestOddLayer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -24,44 +25,13 @@ section TATwo
 open CFSG.RankThree.PartOne.KCOrthogonal CFSG.RankThree.PartOne.KCPrimary
   CFSG.ClassicalGroups.Orthogonal
 
-private theorem orthTATwo_one_le_of_card {K : Type} [Field K] [Finite K] {n : ℕ}
-    (hK : Nat.card K = 2 ^ n) : 1 ≤ n := by
-  have h2 : 2 ≤ Nat.card K := Finite.one_lt_card
-  rw [hK] at h2
-  by_contra hn
-  have hn0 : n = 0 := by omega
-  rw [hn0] at h2
-  exact absurd h2 (by norm_num)
-
-private theorem orthTATwo_lambda2_A {r n : ℕ} (hn : 1 ≤ n) (hr : 1 ≤ r)
-    (h : r = 1 → 2 ≤ n) :
-    LargeEvenInLambda2 (⟨.A, r, n⟩ : LargeEvenLabel) := by
-  simp only [LargeEvenInLambda2]
-  exact ⟨hn, hr, h⟩
-
-private theorem orthTATwo_lambda2_twA {r n : ℕ} (hn : 1 ≤ n) (hr : 2 ≤ r)
-    (h : r = 2 → 2 ≤ n) :
-    LargeEvenInLambda2 (⟨.twA, r, n⟩ : LargeEvenLabel) := by
-  simp only [LargeEvenInLambda2]
-  exact ⟨hn, hr, h⟩
-
-private theorem orthTATwo_lambda2_D {s n : ℕ} (hn : 1 ≤ n) (hs : 3 ≤ s) :
-    LargeEvenInLambda2 (⟨.D, s, n⟩ : LargeEvenLabel) := by
-  simp only [LargeEvenInLambda2]
-  exact ⟨hn, hs⟩
-
-private theorem orthTATwo_lambda2_twD {s n : ℕ} (hn : 1 ≤ n) (hs : 2 ≤ s) :
-    LargeEvenInLambda2 (⟨.twD, s, n⟩ : LargeEvenLabel) := by
-  simp only [LargeEvenInLambda2]
-  exact ⟨hn, hs⟩
-
 private theorem orthTATwo_lambda2 {R : Type} [Group R] {k : ℕ}
     (hlab : GGHasLabel (⟨.A, 2, k⟩ : LargeEvenLabel) R) :
     LargeEvenInLambda2 (⟨.A, 2, k⟩ : LargeEvenLabel) := by
   obtain ⟨K, hF, hFin, hcard, -⟩ := hlab
   have := hF
   have := hFin
-  exact orthTATwo_lambda2_A (orthTATwo_one_le_of_card hcard) (by norm_num) (by intro h; omega)
+  exact ggTUClA_lambda2_A (one_le_of_card_field hcard) (by norm_num) (by intro h; omega)
 
 private theorem orthTATwo_iso {k : ℕ} {lab0 : LargeEvenLabel}
     (h : GGLabelIso (⟨.A, 2, k⟩ : LargeEvenLabel) lab0) : lab0 = ⟨.A, 2, k⟩ := by
@@ -157,7 +127,7 @@ theorem orthT_A2
   have : Nontrivial V := Module.nontrivial_of_finrank_pos (R := K) hVpos
   have hscal : (CFSG.ClassicalGroups.Orthogonal.scalars K V).subgroupOf (orthDerived Q) = ⊥ :=
     CFSG.StandardType.OrthRestOdd.scalars_subgroupOf_orthDerived_eq_bot Q hQ
-  have hn1 : 1 ≤ n := orthTATwo_one_le_of_card hK
+  have hn1 : 1 ≤ n := one_le_of_card_field hK
   rcases hdisj with ⟨h, hh, hne1, hq, hJ'L⟩ | ⟨F, hFq, hFle, hFn, hJ'F⟩
   · rw [hJ'L] at hlab ⊢
     obtain ⟨hm2, h3m, hblock⟩ := orthT_blockLabel hK hxodd hh hne1 hq rfl
@@ -169,7 +139,7 @@ theorem orthT_A2
         exact absurd hdvd (by norm_num)
       have hΛblk : LargeEvenInLambda2
           (⟨.A, CFSG.RankThree.PartOne.KCPrimary.primaryMultiplicity (x : V ≃ₗ[K] V).toLinearMap h - 1, n⟩ : LargeEvenLabel) :=
-        orthTATwo_lambda2_A hn1 (by omega) (fun _ => hn2)
+        ggTUClA_lambda2_A hn1 (by omega) (fun _ => hn2)
       have hiso : GGLabelIso (⟨.A, 2, k⟩ : LargeEvenLabel)
           (⟨.A, CFSG.RankThree.PartOne.KCPrimary.primaryMultiplicity (x : V ≃ₗ[K] V).toLinearMap h - 1, n⟩ : LargeEvenLabel) :=
         ggLabelRigidInput_holds _ _ _ hΛ₂ hΛblk hlab hlabA
@@ -182,7 +152,7 @@ theorem orthT_A2
         CFSG.RankThree.PartOne.KCOrthogonal.componentImage_le_centralizerImage
     · rcases hblockSd with ⟨-, hn2, hlabA1⟩ | ⟨hm3, hnot, hlabTwA⟩
       · have hΛblk : LargeEvenInLambda2 (⟨.A, 1, n⟩ : LargeEvenLabel) :=
-          orthTATwo_lambda2_A hn1 (by norm_num) (fun _ => hn2)
+          ggTUClA_lambda2_A hn1 (by norm_num) (fun _ => hn2)
         have hiso : GGLabelIso (⟨.A, 2, k⟩ : LargeEvenLabel) (⟨.A, 1, n⟩ : LargeEvenLabel) :=
           ggLabelRigidInput_holds _ _ _ hΛ₂ hΛblk hlab hlabA1
         exact absurd (show (1 : ℕ) = 2 from congrArg LargeEvenLabel.rank (orthTATwo_iso hiso))
@@ -190,7 +160,7 @@ theorem orthT_A2
       · have hΛblk : LargeEvenInLambda2
             (⟨.twA, CFSG.RankThree.PartOne.KCPrimary.primaryMultiplicity (x : V ≃ₗ[K] V).toLinearMap h - 1, n⟩ :
               LargeEvenLabel) := by
-          refine orthTATwo_lambda2_twA hn1 (by omega) ?_
+          refine ggTUClA_lambda2_twA hn1 (by omega) ?_
           intro hr
           have hm3' : CFSG.RankThree.PartOne.KCPrimary.primaryMultiplicity (x : V ≃ₗ[K] V).toLinearMap h = 3 := by omega
           by_contra hn
@@ -206,37 +176,37 @@ theorem orthT_A2
     rcases hcase with ⟨h4, -, hlabD⟩ | ⟨h4, -, hlabTwD⟩ | ⟨hs3, -, hlabA3⟩ |
       ⟨hs3, -, hlabTwA3⟩ | ⟨hs2, -, hlabA1'⟩ | ⟨hs2, -, hn2, hlabA1n⟩
     · have hΛblk : LargeEvenInLambda2 (⟨.D, s, n⟩ : LargeEvenLabel) :=
-        orthTATwo_lambda2_D hn1 (by omega)
+        orthTLabel_lam2_D hn1 (by omega)
       have hiso : GGLabelIso (⟨.A, 2, k⟩ : LargeEvenLabel) (⟨.D, s, n⟩ : LargeEvenLabel) :=
         ggLabelRigidInput_holds _ _ _ hΛ₂ hΛblk hlab hlabD
       exact absurd (show LargeEvenLieTag.D = LargeEvenLieTag.A from
         congrArg LargeEvenLabel.tag (orthTATwo_iso hiso)) (by decide)
     · have hΛblk : LargeEvenInLambda2 (⟨.twD, s, n⟩ : LargeEvenLabel) :=
-        orthTATwo_lambda2_twD hn1 (by omega)
+        orthTLabel_lam2_twD hn1 (by omega)
       have hiso : GGLabelIso (⟨.A, 2, k⟩ : LargeEvenLabel) (⟨.twD, s, n⟩ : LargeEvenLabel) :=
         ggLabelRigidInput_holds _ _ _ hΛ₂ hΛblk hlab hlabTwD
       exact absurd (show LargeEvenLieTag.twD = LargeEvenLieTag.A from
         congrArg LargeEvenLabel.tag (orthTATwo_iso hiso)) (by decide)
     · have hΛblk : LargeEvenInLambda2 (⟨.A, 3, n⟩ : LargeEvenLabel) :=
-        orthTATwo_lambda2_A hn1 (by norm_num) (by intro h; omega)
+        ggTUClA_lambda2_A hn1 (by norm_num) (by intro h; omega)
       have hiso : GGLabelIso (⟨.A, 2, k⟩ : LargeEvenLabel) (⟨.A, 3, n⟩ : LargeEvenLabel) :=
         ggLabelRigidInput_holds _ _ _ hΛ₂ hΛblk hlab hlabA3
       exact absurd (show (3 : ℕ) = 2 from congrArg LargeEvenLabel.rank (orthTATwo_iso hiso))
         (by decide)
     · have hΛblk : LargeEvenInLambda2 (⟨.twA, 3, n⟩ : LargeEvenLabel) :=
-        orthTATwo_lambda2_twA hn1 (by norm_num) (by intro h; omega)
+        ggTUClA_lambda2_twA hn1 (by norm_num) (by intro h; omega)
       have hiso : GGLabelIso (⟨.A, 2, k⟩ : LargeEvenLabel) (⟨.twA, 3, n⟩ : LargeEvenLabel) :=
         ggLabelRigidInput_holds _ _ _ hΛ₂ hΛblk hlab hlabTwA3
       exact absurd (show LargeEvenLieTag.twA = LargeEvenLieTag.A from
         congrArg LargeEvenLabel.tag (orthTATwo_iso hiso)) (by decide)
     · have hΛblk : LargeEvenInLambda2 (⟨.A, 1, 2 * n⟩ : LargeEvenLabel) :=
-        orthTATwo_lambda2_A (by omega) (by norm_num) (by intro h; omega)
+        ggTUClA_lambda2_A (by omega) (by norm_num) (by intro h; omega)
       have hiso : GGLabelIso (⟨.A, 2, k⟩ : LargeEvenLabel) (⟨.A, 1, 2 * n⟩ : LargeEvenLabel) :=
         ggLabelRigidInput_holds _ _ _ hΛ₂ hΛblk hlab hlabA1'
       exact absurd (show (1 : ℕ) = 2 from congrArg LargeEvenLabel.rank (orthTATwo_iso hiso))
         (by decide)
     · have hΛblk : LargeEvenInLambda2 (⟨.A, 1, n⟩ : LargeEvenLabel) :=
-        orthTATwo_lambda2_A hn1 (by norm_num) (fun _ => hn2)
+        ggTUClA_lambda2_A hn1 (by norm_num) (fun _ => hn2)
       have hiso : GGLabelIso (⟨.A, 2, k⟩ : LargeEvenLabel) (⟨.A, 1, n⟩ : LargeEvenLabel) :=
         ggLabelRigidInput_holds _ _ _ hΛ₂ hΛblk hlab hlabA1n
       exact absurd (show (1 : ℕ) = 2 from congrArg LargeEvenLabel.rank (orthTATwo_iso hiso))

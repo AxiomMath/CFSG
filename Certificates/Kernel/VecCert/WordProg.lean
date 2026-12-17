@@ -87,7 +87,7 @@ theorem powAcc_succ (mul : Nat → Nat → Nat) (ONE M e n : Nat) :
   have e1 : powAcc mul ONE M e (Nat.succ n) = CFSG.KC.Loop.strictN (powAcc mul ONE M e n)
       (fun a => pmul mul ONE M (pbit e n) (psq mul ONE a)) := rfl
   rw [e1]
-  exact strictN_eqG _ _
+  exact CFSG.KS.Ord.strictN_eqO _ _
 
 theorem psq_sound (hs : LayoutSound Q Mt mul vld ONE) {a : Nat} (ha : Q a) :
     Q (psq mul ONE a) ∧ Mt (psq mul ONE a) = Mt a * Mt a := by
@@ -287,7 +287,7 @@ theorem relRange_spec {RS : Nat → Nat} {PR : Nat → List Nat} {lo : Nat} :
   | n + 1, h, i, hi => by
     have h' : andB (relProgsRangeOK RB L RS mul ONE PR lo n)
       (progOK RB L RS mul ONE (PR (Nat.add lo n)) ONE) = true := h
-    obtain ⟨h1, h2⟩ := (andB_iff _ _).1 h'
+    obtain ⟨h1, h2⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 h'
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact relRange_spec n h1 i hi
     · exact h2
@@ -299,7 +299,7 @@ theorem stateRange_spec {RS : Nat → Nat} {PS : Nat → List Nat} {lo : Nat} :
   | n + 1, h, i, hi => by
     have h' : andB (stateProgsRangeOK RB L RS mul ONE PS lo n)
       (progOK RB L RS mul ONE (PS (Nat.add lo n)) (RS (Nat.add lo n))) = true := h
-    obtain ⟨h1, h2⟩ := (andB_iff _ _).1 h'
+    obtain ⟨h1, h2⟩ := (CFSG.KC.SlpM.andB_iff _ _).1 h'
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact stateRange_spec n h1 i hi
     · exact h2

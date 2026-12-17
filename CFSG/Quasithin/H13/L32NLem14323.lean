@@ -35,12 +35,6 @@ namespace HatModelU
 
 variable {U : Subgroup G} (D : HatModelU U)
 
-theorem π_one : D.π 1 = 0 := by
-  have h := D.π_mul 1 U.one_mem 1 U.one_mem
-  rw [mul_one] at h
-  have h2 : D.π 1 + D.π 1 = D.π 1 + 0 := by rw [add_zero, ← h]
-  exact add_left_cancel h2
-
 theorem π_eq_zero {a : G} (ha : a ∈ U) (hc : ∀ b ∈ U, a * b * a⁻¹ * b⁻¹ = 1) : D.π a = 0 := by
   have hZ : a ∈ centerOf U := by
     refine ⟨ha, Subgroup.mem_centralizer_iff.mpr fun b hb => ?_⟩

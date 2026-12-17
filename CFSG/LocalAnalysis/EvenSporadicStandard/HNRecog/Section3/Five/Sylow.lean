@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion1.N
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.Generic.Klein
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Five.Generic.Sylow
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCongr
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -88,7 +89,7 @@ theorem five_sylow (hI : TwoHSInterface) {G : Type} [Group G] [Finite G] {a z : 
   obtain ⟨z₀, b, u, hF, hz₀, _⟩ := hF1.rep_z
   obtain ⟨hu, hau, _⟩ := (hF2.reps_bu z₀ b u hF hz₀).2
   obtain ⟨u', hu', hau', hT⟩ := exists_sylow_two_five_Gxy hF hu hau hρ h5 hshape T
-  have hnotconj : ¬ IsConj a z := not_isConj_of_isF5Type hI h
+  have hnotconj : ¬ IsConj a z := not_isConj_of_isF5Type' hI h
   have horder_u' : orderOf u' = 2 := by
     obtain ⟨c, hc⟩ := hu'
     exact (SemiconjBy.orderOf_eq (c : G) hc).symm.trans h.orderOf_z

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKDefs
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKGen
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -14,17 +15,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 open CFSG.LocalAnalysis.WeakClosure81.SevenK
 
 namespace OddCoreLiftSC
-
-private theorem odd_card_fusionOddCore (X : Type) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) := by
-  have : Fact (Nat.Prime 2) := Nat.fact_prime_two
-  have h : fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
 
 private theorem le_fusionOddCore {X : Type} [Group X] {N : Subgroup X} (hN : N.Normal)
     (ho : Odd (Nat.card N)) : N ≤ fusionOddCore X :=
@@ -135,24 +125,6 @@ private theorem exists_not_commute {X : Type} [Group X] (s : X)
   intro g
   exact ((mem_centralizer_iff.mp (hle (mem_top g))) z hz).symm
 
-private theorem dihedral_conj {G : Type*} [Group G] {t d : G} (ht : t * t = 1) (hd : d * d = 1)
-    {n : ℕ} (hn : Odd n) (hr : (t * d) ^ n = 1) :
-    ∃ j : ℕ, d = ((t * d) ^ j)⁻¹ * t * (t * d) ^ j := by
-  obtain ⟨m, rfl⟩ := hn
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hdinv : d⁻¹ = d := inv_eq_of_mul_eq_one_right hd
-  have h1 : t * (t * d) * t⁻¹ = (t * d)⁻¹ := by
-    rw [htinv, mul_inv_rev, hdinv, htinv, ← mul_assoc, ht, one_mul]
-  have h2 : ∀ k : ℕ, t * (t * d) ^ k * t⁻¹ = ((t * d) ^ k)⁻¹ := by
-    intro k
-    rw [← conj_pow, h1, inv_pow]
-  refine ⟨m + 1, ?_⟩
-  have h3 : ((t * d) ^ (m + 1))⁻¹ * t = t * (t * d) ^ (m + 1) := by
-    rw [← h2]; group
-  rw [h3, mul_assoc, ← pow_add]
-  have : m + 1 + (m + 1) = (2 * m + 1) + 1 := by ring
-  rw [this, pow_succ, hr, one_mul, ← mul_assoc, ht, one_mul]
-
 private theorem step {X Q : Type} [Group X] [Group Q] (π : X →* Q) (Lh : Subgroup Q) {s t : X}
     (hsLh : π s ∈ Lh) (hgenLh : normalClosure ({⟨π s, hsLh⟩} : Set Lh) = ⊤)
     (hconj : ∀ M : Subgroup X, s ∈ M → t ∈ M → ∃ c ∈ M, t = c⁻¹ * s * c)
@@ -217,7 +189,7 @@ theorem oddCoreLiftL2SzSC :
     exact O.mul_mem ((fusionOddCore_normal X).conj_mem _ hyO s) (O.inv_mem hyO)
   have hpow : (s * t) ^ Nat.card O = 1 :=
     congrArg Subtype.val (pow_card_eq_one' (G := O) (x := ⟨s * t, hstO⟩))
-  obtain ⟨j, hj⟩ := dihedral_conj hss htt (odd_card_fusionOddCore X) hpow
+  obtain ⟨j, hj⟩ := OddCoreLiftSC.dihedral_conj hss htt (OddCoreLiftSC.odd_card_fusionOddCore X) hpow
   have hconj : ∀ M : Subgroup X, s ∈ M → t ∈ M → ∃ c ∈ M, t = c⁻¹ * s * c :=
     fun M hsM htM => ⟨(s * t) ^ j, M.pow_mem (M.mul_mem hsM htM) j, hj⟩
   have hsP : s ∈ P := hsLh
@@ -257,7 +229,7 @@ theorem oddCoreLiftL2SzSC :
     · intro h
       exact Subtype.ext ((QuotientGroup.eq_one_iff _).mpr h)
   have hkodd : Odd (Nat.card f.ker) := by
-    refine (odd_card_fusionOddCore X).of_dvd_nat ?_
+    refine (OddCoreLiftSC.odd_card_fusionOddCore X).of_dvd_nat ?_
     rw [← Subgroup.card_map_of_injective (K := f.ker) L.subtype_injective]
     apply Subgroup.card_dvd_of_le
     rintro _ ⟨x, hx, rfl⟩

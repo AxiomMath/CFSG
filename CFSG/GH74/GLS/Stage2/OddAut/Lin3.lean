@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.OddAut.Lin3Split
 public import CFSG.GH74.GLS.Stage2.OddAut.Lin3Cyc
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 

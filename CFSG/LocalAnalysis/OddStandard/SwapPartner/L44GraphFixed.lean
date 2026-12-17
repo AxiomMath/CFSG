@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.L44PSU
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalTypes
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

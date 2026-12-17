@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TypeF4PatternEigen
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 public import CFSG.ClassicalInvolution.WeakCT.AutExtend
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Tactic.Matrix.Swaps
+import CFSG.Shared.LieType.Steinberg.PartBRankOne
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -69,11 +73,6 @@ theorem blockMat_mulVec_of_Vfour (S : Matrix (Fin 2) (Fin 2) F) {u : Fin 3 ⊕ F
     · exact hu.1
     · exact hu.2)
 
-theorem mat2_eq_of_mulVec_eq {M N : Matrix (Fin 2) (Fin 2) F}
-    (h : ∀ y : Fin 2 → F, M *ᵥ y = N *ᵥ y) : M = N := by
-  have : Matrix.toLin' M = Matrix.toLin' N := LinearMap.ext h
-  exact Matrix.toLin'.injective this
-
 theorem mat6_eq_of_mulVec_eq {M N : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F}
     (h : ∀ y : Fin 3 ⊕ Fin 3 → F, M *ᵥ y = N *ᵥ y) : M = N := by
   have : Matrix.toLin' M = Matrix.toLin' N := LinearMap.ext h
@@ -93,7 +92,7 @@ theorem mulVec_pv_of_preserves {M : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F
 theorem blk_mul_blk {Am Bm : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F} (hAB : Am * Bm = 1)
     (hA : ∀ v, IsPV v → IsPV (Am *ᵥ v)) (hB : ∀ v, IsPV v → IsPV (Bm *ᵥ v)) :
     blk Am * blk Bm = 1 := by
-  refine mat2_eq_of_mulVec_eq fun y => ?_
+  refine mat_ext_of_mulVec fun y => ?_
   apply pv_injective
   rw [Matrix.one_mulVec, ← Matrix.mulVec_mulVec, ← mulVec_pv_of_preserves hA,
     ← mulVec_pv_of_preserves hB, Matrix.mulVec_mulVec, hAB, Matrix.one_mulVec]
@@ -119,58 +118,6 @@ theorem conj_blockMat {Am Bm : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) F} (hA
   rw [Matrix.mulVec_add, Matrix.mulVec_add, e1, e2, blockMat_mulVec_pv,
     blockMat_mulVec_of_Vfour _ hw]
 
-theorem map_fin_two (σ : F ≃+* F) (a b c d : F) :
-    (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) F).map σ = !![σ a, σ b; σ c, σ d] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> rfl
-
-theorem scalar_of_twisted {C : Matrix (Fin 2) (Fin 2) F} (hC : IsUnit C.det) (σ : F ≃+* F)
-    (h : ∀ t : SL(2, F), C * (t : Matrix (Fin 2) (Fin 2) F).map σ =
-      (t : Matrix (Fin 2) (Fin 2) F) * C) :
-    (∀ x, σ x = x) ∧ ∃ a : F, a ≠ 0 ∧ C = a • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  obtain ⟨c00, c01, c10, c11, rfl⟩ : ∃ c00 c01 c10 c11 : F, C = !![c00, c01; c10, c11] :=
-    ⟨C 0 0, C 0 1, C 1 0, C 1 1, Matrix.eta_fin_two C⟩
-  have hup : ∀ x : F, c10 * x = 0 ∧ c00 * σ x = x * c11 := fun x => by
-    have := h (sl2Upper x)
-    rw [CFSG.LieType.Steinberg.coe_sl2Upper, map_fin_two] at this
-    simp only [map_one, map_zero, Matrix.mul_fin_two] at this
-    have e1 := congrFun (congrFun this 0) 0
-    have e2 := congrFun (congrFun this 0) 1
-    simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.empty_val', Matrix.cons_val_fin_one] at e1 e2
-    refine ⟨by linear_combination -e1, by linear_combination e2⟩
-  have hlo : ∀ x : F, c01 * σ x = 0 := fun x => by
-    have := h (sl2Lower x)
-    rw [CFSG.LieType.Steinberg.coe_sl2Lower, map_fin_two] at this
-    simp only [map_one, map_zero, Matrix.mul_fin_two] at this
-    have e1 := congrFun (congrFun this 0) 0
-    simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.empty_val',
-      Matrix.cons_val_fin_one] at e1
-    linear_combination e1
-  have h10 : c10 = 0 := by simpa using (hup 1).1
-  have h01 : c01 = 0 := by simpa using hlo 1
-  have h00 : c00 = c11 := by simpa using (hup 1).2
-  have hdet : c00 * c11 ≠ 0 := by
-    have := hC
-    rw [Matrix.det_fin_two_of, h10, h01] at this
-    simpa using this.ne_zero
-  have hc0 : c00 ≠ 0 := left_ne_zero_of_mul hdet
-  refine ⟨fun x => ?_, c00, hc0, ?_⟩
-  · have := (hup x).2
-    rw [← h00] at this
-    have := mul_left_cancel₀ hc0 (this.trans (mul_comm x c00))
-    exact this
-  · rw [h10, h01, ← h00]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-
-
-theorem diagConj2_coe_neg_one (s : SL(2, F)) :
-    ((diagConj2 (-1) 1 s : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) =
-      Matrix.diagonal ![(-1 : F), 1] * (s : Matrix (Fin 2) (Fin 2) F) *
-        Matrix.diagonal ![(-1 : F), 1] := by
-  rw [CFSG.ClassicalInvolution.WeakCT.coe_diagConj2]
-  simp
 
 theorem blockA2_shape [Finite F] {A₂ B₂ : Matrix (Fin 2) (Fin 2) F} (hAB : A₂ * B₂ = 1)
     (hBA : B₂ * A₂ = 1) (σ : F ≃+* F) (γ : SL(2, F) ≃* SL(2, F))

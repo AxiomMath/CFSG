@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246A7Rep
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -37,31 +40,6 @@ theorem rho_pow {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G)) (n : ℕ) :
 
 variable {T : Subgroup G}
 
-omit [Finite G] in
-theorem sup_le_normalizer (hTN : T ≤ Subgroup.normalizer (L : Set G)) :
-    L ⊔ T ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer hTN
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup (hTN : T ≤ Subgroup.normalizer (L : Set G)) {g : G}
-    (hg : g ∈ L ⊔ T) : ∃ ℓ ∈ L, ∃ t ∈ T, g = ℓ * t := by
-  have hg' : g ∈ ((L ⊔ T : Subgroup G) : Set G) := hg
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left L T hTN] at hg'
-  obtain ⟨ℓ, hℓ, t, ht, e⟩ := hg'
-  exact ⟨ℓ, hℓ, t, ht, e.symm⟩
-
-omit [Finite G] in
-theorem exists_pow_mul (hTN : T ≤ Subgroup.normalizer (L : Set G)) {ℓ t : G} (hℓ : ℓ ∈ L)
-    (ht : t ∈ T) (n : ℕ) : ∃ ℓ' ∈ L, (ℓ * t) ^ n = ℓ' * t ^ n := by
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨ℓ', hℓ', e⟩ := ih
-    have hn : t ^ n ∈ T := T.pow_mem ht n
-    have hc : t ^ n * ℓ * (t ^ n)⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 (hTN hn) ℓ).1 hℓ
-    refine ⟨ℓ' * (t ^ n * ℓ * (t ^ n)⁻¹), L.mul_mem hℓ' hc, ?_⟩
-    rw [pow_succ, e]
-    group
-
 theorem mem_blockQ_iff_rho {ℓ : G} (hℓ : ℓ ∈ L) : ℓ ∈ blockQ L ↔ rho D ℓ = 1 := by
   rw [rho_of_mem D hℓ]
   constructor
@@ -80,10 +58,10 @@ theorem isPGroup_kerRho (hTN : T ≤ Subgroup.normalizer (L : Set G)) (hT2 : IsP
     IsPGroup 2 (rhoPre D (L ⊔ T) ⊥) := by
   intro k
   obtain ⟨k, hk, hkN, hk1⟩ := k
-  obtain ⟨ℓ, hℓ, t, ht, rfl⟩ := exists_mul_of_mem_sup hTN hk
+  obtain ⟨ℓ, hℓ, t, ht, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hTN hk
   obtain ⟨m, hm⟩ := hT2 ⟨t, ht⟩
   have hm' : t ^ 2 ^ m = 1 := congrArg Subtype.val hm
-  obtain ⟨ℓ', hℓ', e⟩ := exists_pow_mul hTN hℓ ht (2 ^ m)
+  obtain ⟨ℓ', hℓ', e⟩ := mul_pow_mem_of_normalizing hTN hℓ ht (2 ^ m)
   rw [hm', mul_one] at e
   have hρ : rho D ℓ' = 1 := by
     rw [← e, rho_pow D hkN, Subgroup.mem_bot.1 hk1, one_pow]

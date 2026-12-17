@@ -5,6 +5,10 @@ public import CFSG.Quasithin.MS93.S4LCoreC
 import CFSG.Quasithin.MS93.S33SpCoord
 import CFSG.Quasithin.MS93.S5AGeo
 public import CFSG.Quasithin.MS93.S4L5Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -27,7 +31,7 @@ theorem exists_coordHom_sp (h : PUHyp M T L) {F : Type} [Field F]
     {E₀ : Subgroup G} (hE₀ : E₀ ≤ L ⊔ pCoreOf 2 M) :
     ∃ ψ : ↥E₀ →* ↥(StatedSp 2 F), ∀ e : ↥E₀, IsCoordAct β (e : G) (MSP.mat (ψ e)).mulVec := by
   have hMV : M ≤ Subgroup.normalizer (Uq M T L : Set G) := le_normalizer_Uq h.le_normalizer
-  have hE₀M : E₀ ≤ M := hE₀.trans (sup_le h.L_le (pCoreOf_le' M))
+  have hE₀M : E₀ ≤ M := hE₀.trans (sup_le h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M))
   have hmat : ∀ e : ↥E₀, ∃ γ : ↥(StatedSp 2 F), IsCoordAct β (e : G) (MSP.mat γ).mulVec :=
     fun e => (sup_le_coordGroup_sp h hβα (hE₀ e.2)).2
   choose γ hγ using hmat
@@ -50,15 +54,15 @@ theorem le_sup_of_le_centralizer_fix_sp (h : PUHyp M T L) (hU : S34F.IsSp4UEven 
     T ≤ L ⊔ pCoreOf 2 M := by
   have hUE := hU
   obtain ⟨m, F, _, _, a, hm, hcard, ha, hLV, hZV, β, hβ, hβker, hβα⟩ := hU
-  have hcard' : Fintype.card F = 2 ^ (2 * m) := by rw [hcard, S34F.four_pow_eq]
+  have hcard' : Fintype.card F = 2 ^ (2 * m) := by rw [hcard, four_pow]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP F 2 := charP_of_card_eq_prime_pow hcard'
   have hMV : M ≤ Subgroup.normalizer (Uq M T L : Set G) := le_normalizer_Uq h.le_normalizer
   have hTV : T ≤ Subgroup.normalizer (Uq M T L : Set G) := h.le.trans hMV
   have hTZ : T ≤ Subgroup.normalizer
       ((Uq M T L ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-    h.le.trans (le_normalizer_inf (le_normalizer_Uq h.le_normalizer)
-      (le_normalizer_centralizer h.le_normalizer))
+    h.le.trans (le_normalizer_inf' (le_normalizer_Uq h.le_normalizer)
+      (le_normalizer_centralizer_of_le_normalizer h.le_normalizer))
   obtain ⟨ψ, hψ⟩ := exists_coordHom_sp h hβ hβα hE₀
   have hE₀2 : IsPGroup 2 ↥E₀ := h.isPGroup.to_le hE₀T
   have hR : IsPGroup 2 ↥ψ.range :=
@@ -74,7 +78,7 @@ theorem le_sup_of_le_centralizer_fix_sp (h : PUHyp M T L) (hU : S34F.IsSp4UEven 
     rw [Subgroup.mem_centralizer_iff]
     intro e he
     set v : ↥(Uq M T L) :=
-      ⟨e * u * e⁻¹, conj_mem_of_mem_normalizer (hMV (h.le (hE₀T he))) u⟩ with hvdef
+      ⟨e * u * e⁻¹, mem_normalizer_conj (hMV (h.le (hE₀T he))) u⟩ with hvdef
     have hv := hψ ⟨e, he⟩ u v rfl
     rw [hu, Matrix.mulVec_smul, hfix₀, ← hu] at hv
     have hk := mul_inv_mem_of_coord_eq hβker hv.symm
@@ -121,13 +125,13 @@ theorem le_flat_of_qv_le_centralizer_sp (h : PUHyp M T L) (hU : S34F.IsSp4UEven 
     obtain ⟨m, hmE, rfl⟩ := (S33.mem_pre_iff' h.le).mp hx
     have hm := hEf hmE
     rw [S34F.flat, puTrans_baseA h.le (S34F.flat_subgroupOf_normal h)] at hm
-    exact (S33.ofA_mem_imM_iff h.le m).mp hm
+    exact (S512N.ofA_mem_imM_iff h.le m).mp hm
   set S₀ := Uq M T L ⊓ Subgroup.centralizer (S33.pre h.le E : Set G) with hS₀
   have hS₀M : S₀ ≤ M := inf_le_left.trans (Uq_le h.L_le)
   have himS : imM h.le S₀ ≤
       Uloc h.le L (baseA _) ⊓ Subgroup.centralizer (E : Set (puAmalgam h.le).Universal) := by
     refine le_inf ?_ ?_
-    · rw [Uloc, puTrans_baseA h.le (S4A.Uq_normal h)]
+    · rw [Uloc, puTrans_baseA h.le (S36.Uq_normal h)]
       exact imM_mono h.le inf_le_left
     · rw [← himE]
       exact S34E.imM_le_centralizer h inf_le_right

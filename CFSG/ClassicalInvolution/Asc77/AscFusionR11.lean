@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR10
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR7
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -77,7 +78,7 @@ theorem exists_twin_product (hC : Prop370 p f) (hA : NontrivAction p f) (hI : Ty
   have hvK'' : conjSub v⁻¹ K ≠ K := fun h =>
     hv (by
       have := (Subgroup.normalizer (K : Set G)).inv_mem
-        (AscHypOmega.mem_normalizer_of_conjSub_eq h)
+        (ih8_mem_normalizer_of_conjSub_eq h)
       simpa using this)
   obtain ⟨hK'mem, hK'z, hK'N, hKN', hcomm'⟩ :=
     twin_facts_conj hp2 hq hz hKc hKz hvz' hvK''.symm
@@ -250,7 +251,7 @@ theorem deltaClassical_of_typeI (hC : Prop370 p f) (hA : NontrivAction p f) (hI 
   have hvK'' : conjSub v⁻¹ K ≠ K := fun h =>
     hv (by
       have := (Subgroup.normalizer (K : Set G)).inv_mem
-        (AscHypOmega.mem_normalizer_of_conjSub_eq h)
+        (ih8_mem_normalizer_of_conjSub_eq h)
       simpa using this)
   obtain ⟨hK'mem, hK'z, -, -, -⟩ := twin_facts_conj hp2 hq hz hKc hKz hvz' hvK''.symm
   have hzv : v⁻¹ * z * v = z := by

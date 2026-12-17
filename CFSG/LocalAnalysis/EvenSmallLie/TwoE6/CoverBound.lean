@@ -13,10 +13,6 @@ namespace CFSG.EvenSmallLie.TwoE6
 
 open Subgroup CFSG.LieType.Steinberg.Exceptional
 
-theorem map_subtype_commutator {G : Type*} [Group G] (P : Subgroup G) :
-    (commutator P).map P.subtype = ⁅P, P⁆ := by
-  rw [commutator_def, map_commutator, ← MonoidHom.range_eq_map, P.range_subtype]
-
 theorem card_ker_le_four
     {E : Type} [Group E] [Finite E] [Group.IsPerfect E] (η : E →* twistedE6Group 2 1)
     (hη : Function.Surjective η) (hC : η.ker ≤ center E) (h2 : IsPGroup 2 η.ker) :
@@ -44,7 +40,7 @@ theorem card_ker_le_four
     have hx' := (hρker x).1 hx
     exact mem_center_iff.2 fun y => Subtype.ext (mem_center_iff.1 (hC hx') y)
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) CFSG.LieType.Chevalley.C2E6Overlap.K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   obtain ⟨hperf, hsurj, hkc⟩ := CFSG.RankThree.CentralLiftU.derived_restrict_facts ρ hρ hρc
   set D := commutator P
   have : Group.IsPerfect D := hperf
@@ -61,7 +57,7 @@ theorem card_ker_le_four
   have hle := CFSG.LieType.Multipliers.L34Upper.card_ker_le_four hK4 ρD hsurj hkc hsq
   have hmemD : ∀ c ∈ η.ker, ∃ d : D, ((d : P) : E) = c := fun c hc => by
     have hc' := ker_le_commutator_comap_levi34 η hη hC h2 hc
-    rw [← map_subtype_commutator] at hc'
+    rw [← Subgroup.map_subtype_commutator] at hc'
     obtain ⟨p, hp, rfl⟩ := hc'
     exact ⟨⟨p, hp⟩, rfl⟩
   let f : ρD.ker → η.ker := fun d => ⟨((d : D) : P), (hρker _).1 d.2⟩

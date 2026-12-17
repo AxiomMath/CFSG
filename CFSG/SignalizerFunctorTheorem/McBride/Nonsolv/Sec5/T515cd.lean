@@ -1,7 +1,9 @@
 module
 
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515cd.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515.PartB
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -17,13 +19,13 @@ theorem le_normalizer_kUp_of_kOf_eq_self
     (hX : IsDAInvariant A G X) (hK : kOf X = X) : X ≤ Subgroup.normalizer (kUp G A : Set Γ) := by
   have hkh : khat X = X := khat_eq_self_of_kOf_eq_self hK
   have hn : ∀ J ∈ mcalA G A, ∀ g ∈ X, g ∈ Subgroup.normalizer (J : Set Γ) := fun J hJ =>
-    theorem_5_15_b h hX hJ hkh
+    T515ab.normalizer_of_mem_mcalA h hX hJ hkh
   intro g hg
   have hconj : ∀ g ∈ X, ∀ J ∈ mcalA G A, J.map (MulAut.conj g).toMonoidHom ∈ mcalA G A :=
-    fun g hg J hJ => (map_conj_eq_of_mem_normalizer (hn J hJ g hg)).symm ▸ hJ
+    fun g hg J hJ => (map_conj_eq_of_mem_normalizer' (hn J hJ g hg)).symm ▸ hJ
   have : kUp G A = sSup (mcalA G A) := (sSup_eq_iSup).symm
   rw [this]
-  exact mem_normalizer_sSup (hconj g hg) (hconj g⁻¹ (inv_mem hg))
+  exact mem_normalizer_sSup_of_map_mem_gn (hconj g hg) (hconj g⁻¹ (inv_mem hg))
 
 theorem theorem_5_15_c
     {p : ℕ} {A G X : Subgroup Γ} (h : KSetting p A G)

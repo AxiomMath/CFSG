@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.Co2.X9Fuse
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -32,7 +34,7 @@ theorem card_eq_of_center_isolated {G : Type*} [Group G] [Finite G] {p : ℕ} [F
     exact Subgroup.mem_subgroupOf.1 this
   have hnil : Group.IsNilpotent P := P.isPGroup.isNilpotent
   have hnc := Group.normalizerCondition_of_isNilpotent (G := P)
-  obtain ⟨x, hxN, hxT⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
+  obtain ⟨x, hxN, hxT⟩ := exists_mem_notMem_of_lt (hnc _ hlt)
   rw [Subgroup.mem_normalizer_iff] at hxN
   have hconj : ∀ w ∈ T, (x : G) * w * (x : G)⁻¹ ∈ T := fun w hw =>
     Subgroup.mem_subgroupOf.1 ((hxN ⟨w, hP hw⟩).1 (Subgroup.mem_subgroupOf.2 hw))
@@ -73,7 +75,7 @@ theorem card_eq_of_center_isolated {G : Type*} [Group G] [Finite G] {p : ℕ} [F
       (Subgroup.subtype_injective _)
   obtain ⟨Q, hQ⟩ := hKp.exists_le_sylow
   have h1 := Subgroup.card_le_of_le hQ
-  rw [card_subgroupOf_eq inf_le_right, Q.card_eq_multiplicity, ← hT] at h1
+  rw [natCard_subgroupOf inf_le_right, Q.card_eq_multiplicity, ← hT] at h1
   exact absurd h1 (not_le.2 (Subgroup.card_lt_of_lt hTK))
 
 theorem rCr_mem_sylT : rCr ∈ subW sylWords := by
@@ -90,7 +92,7 @@ theorem card_TG : Nat.card (h.liftG (subW sylWords)) = 2 ^ (Nat.card G).factoriz
   · rw [← h.rG_zero, rG, rep_zero]
     exact h.φ_symm_mem_liftG rCr_mem_sylT
   · rw [card_liftG, card_sylT, h.card_H,
-      factorization_two_eq (by norm_num : 743178240 = 2 ^ 18 * 2835) (by decide)]
+      OddStandard.AltStdSmall4.factorization_two_of_eq (by norm_num : 743178240 = 2 ^ 18 * 2835) (by decide)]
     norm_num
   · intro y hy hcen hyz
     obtain ⟨hyH, hyT⟩ := h.mem_liftG.1 hy

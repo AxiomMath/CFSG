@@ -24,7 +24,7 @@ theorem m23_sylow_squares_noncomm_of_le
     exact hLK (e.symm g).2
   have hP : IsPGroup 2 (sylowS.map φ) :=
     (IsPGroup.of_card (card_sylowS (Certificates.certificate24160).1)).map φ
-  obtain ⟨k, -, hk⟩ := CFSG.ComponentClassification.FooteLit.exists_conj_le_of_isSylowOf hS hφK hP
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hS hφK hP
   obtain ⟨x, hx, w, hw, hne⟩ := SquaresCheck.exists_noncomm_squares
   refine ⟨k⁻¹ * φ x * k, hk _ (mem_map_of_mem φ hx), k⁻¹ * φ w * k,
     hk _ (mem_map_of_mem φ hw), fun h => hne (hφ ?_)⟩

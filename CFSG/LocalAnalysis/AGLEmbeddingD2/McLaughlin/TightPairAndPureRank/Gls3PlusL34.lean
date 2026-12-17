@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34Three
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.L34AutExp
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UPrimeExcL34
 public import CFSG.RankThree.PartTwo.KFacts.L34Automizer
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -100,7 +101,7 @@ theorem gls3ConclusionPlus_lie_L34 (d : TauCeti.ValidLieTypeIndex) (q : TauCeti.
   obtain ⟨ε₀⟩ := L34Local.nonempty_equiv_of_isLinThreeFour hlin
   have hKcard : Nat.card ↥K = 20160 := by
     rw [Nat.card_congr ε₀.toEquiv]
-    exact CFSG.RankThree.PartTwo.KFacts.L34.card_projectiveSL UPrimeExcL34.card_galoisField_two_two
+    exact CFSG.RankThree.PartTwo.KFacts.L34.card_projectiveSL card_galoisField_two_two
   have hidx : ∃ k : ℕ, K.index = 2 ^ k := by
     have hmul := K.index_mul_card
     rw [hKcard] at hmul
@@ -191,7 +192,7 @@ theorem gls3ConclusionPlus_lie_L34 (d : TauCeti.ValidLieTypeIndex) (q : TauCeti.
     have h4 : 0 < Nat.card ↥(Q ⊔ S) := Nat.card_pos
     rw [hΓcard]
     exact Nat.le_of_dvd h4 h3
-  have hk : Nat.card (GaloisField 2 2) = 4 := UPrimeExcL34.card_galoisField_two_two
+  have hk : Nat.card (GaloisField 2 2) = 4 := card_galoisField_two_two
   have hQ8 : Nonempty (↥S ≃* QuaternionGroup 2) := by
     set E : Subgroup (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.projectiveSL 3 (GaloisField 2 2))
       := (T : Subgroup ↥K).map ε₀.toMonoidHom with hE

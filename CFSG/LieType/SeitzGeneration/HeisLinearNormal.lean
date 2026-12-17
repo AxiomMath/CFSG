@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.HeisLinearDefs
 public import CFSG.LieType.SeitzGeneration.NonabLift
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
+import CFSG.Mathlib.Logic.Equiv.Fin.Rotate
 
 public section
 
@@ -134,7 +135,7 @@ theorem exists_orbit_basis {p : ℕ} [Fact p.Prime] {ω ξ : F} (hω : IsPrimiti
   have hli : LinearIndependent F u :=
     Module.End.eigenvectors_linearIndependent' (Matrix.toLin' Y)
       (fun k : Fin p => ξ * ω ^ (k : ℕ)) hinj u
-      (fun k => ⟨by rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]; exact hYu k, hu0 k⟩)
+      (fun k => ⟨by rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hYu k, hu0 k⟩)
   let b : Basis (Fin p) F (Fin p → F) :=
     basisOfLinearIndependentOfCardEqFinrank' u hli (by simp)
   have hb : ∀ k, b k = u k := fun k => by simp [b]
@@ -173,11 +174,6 @@ theorem heisShiftMat_mulVec_single {p : ℕ} (k : Fin p) :
   rw [heisShiftMat, Matrix.permMatrix_mulVec]
   ext i
   simp only [Function.comp_apply, Pi.single_apply, Equiv.eq_symm_apply]
-
-private theorem val_finRotate_eq_mod {p : ℕ} (_hp : 0 < p) (i : Fin p) :
-    ((finRotate p i : Fin p) : ℕ) = ((i : ℕ) + 1) % p := by
-  have : NeZero p := ⟨_hp.ne'⟩
-  rw [finRotate_apply, Fin.val_add, Fin.val_one', Nat.add_mod_mod]
 
 end Basis
 
@@ -248,7 +244,7 @@ theorem exists_heisenberg_basis_p {F : Type*} [Field F] {p : ℕ} [Fact p.Prime]
   obtain ⟨b, hb, hYb⟩ := exists_orbit_basis hprim₀.inv hξ0 hAdet hrelA hv0 hYv
   have hAb : ∀ m : Fin p, A.mulVec (b m) = b (finRotate p m) := by
     intro m
-    rw [hb m, hb (finRotate p m), Matrix.mulVec_mulVec, ← pow_succ', val_finRotate_eq_mod hp.pos,
+    rw [hb m, hb (finRotate p m), Matrix.mulVec_mulVec, ← pow_succ', val_finRotate_mod' hp.pos,
       ← pow_eq_pow_mod _ hAp]
   have hXb : ∀ k : Fin p, X.mulVec (b k) = b ((finRotate p).symm k) := by
     intro k
@@ -262,3 +258,34 @@ theorem exists_heisenberg_basis_p {F : Type*} [Field F] {p : ℕ} [Fact p.Prime]
     rw [heisShiftMat_mulVec_single, basisUnit_mulVec_single, one_smul, hXb k]
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.StandardType
+
+public theorem oaG_image_rot' {k n : ℕ} {π₁' π₂' : Fin (k + 4) ≃ Fin n}
+    (hπ₂' : π₂' = (finRotate (k + 4)).trans π₁') {P : Finset (Fin (k + 3))}
+    (hP : P ⊆ Finset.univ.erase (Fin.last (k + 2))) :
+    (fun j => π₂' j.castSucc) '' (P : Set (Fin (k + 3))) =
+      (fun i => π₁' i.castSucc) ''
+        ((P.image (finRotate (k + 3)) : Finset (Fin (k + 3))) : Set (Fin (k + 3))) := by
+  have hjne_of_mem : ∀ {j : Fin (k + 3)}, j ∈ P → j ≠ Fin.last (k + 2) := by
+    intro j hj
+    have h := hP (by simpa using hj)
+    simpa using h
+  ext x
+  constructor
+  · rintro ⟨j, hj, rfl⟩
+    refine ⟨finRotate (k + 3) j, ?_, ?_⟩
+    · rw [Finset.mem_coe, Finset.mem_image]
+      exact ⟨j, by simpa using hj, rfl⟩
+    · change π₁' (Fin.castSucc (finRotate (k + 3) j)) = π₂' (Fin.castSucc j)
+      rw [oaG_pi2_castSucc_of_ne_last hπ₂' (hjne_of_mem hj)]
+  · rintro ⟨i, hi, rfl⟩
+    rw [Finset.mem_coe, Finset.mem_image] at hi
+    obtain ⟨j, hj, rfl⟩ := hi
+    refine ⟨j, by simpa using hj, ?_⟩
+    change π₂' (Fin.castSucc j) = π₁' (Fin.castSucc (finRotate (k + 3) j))
+    rw [oaG_pi2_castSucc_of_ne_last hπ₂' (hjne_of_mem hj)]
+
+end CFSG.StandardType

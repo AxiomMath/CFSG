@@ -6,6 +6,7 @@ public import CFSG.Blueprint.NativeSporadic
 import CFSG.Certificates.Kernel.LocalQTSecLemmas
 import CFSG.LocalAnalysis.SectionRank.Sporadic.LocalWitness
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.Certificates.Kernel.Spor.OrdSound
 
 public section
 
@@ -21,9 +22,9 @@ theorem elem_sound (c : Lay) (hc : c.ok = true) {LA LB : List Char} {V P O W : �
       IsElemAbelian 3 E ∧ Nat.card E = 3 ^ r := by
   have hv := SecS.vals_sound c hc hA hB h1 hs
   unfold elemOK at he
-  obtain ⟨hO, he⟩ := SecS.andT he
-  obtain ⟨hcube, he⟩ := SecS.andT he
-  obtain ⟨hcomm, hker⟩ := SecS.andT he
+  obtain ⟨hO, he⟩ := KS.Mat3.andB_true3 he
+  obtain ⟨hcube, he⟩ := KS.Mat3.andB_true3 he
+  obtain ⟨hcomm, hker⟩ := KS.Mat3.andB_true3 he
   have hO' := SecS.allLt_spec hO
   have hX : ∀ i < r, CFSG.KS.Ord.Canon c.p c.d c.w (V (O i)) ∧
       CFSG.KS.Ord.ordMat c.p c.d c.w c.S (V (O i)) ∈
@@ -67,13 +68,13 @@ theorem elem_sound (c : Lay) (hc : c.ok = true) {LA LB : List Char} {V P O W : �
     simp only [SecS.strictB_eq] at hk
     have e : Nat.succ (CFSG.SectionRank.enc r a - 1) = CFSG.SectionRank.enc r a := by omega
     rw [e] at hk
-    obtain ⟨ht, hne⟩ := SecS.andT hk
+    obtain ⟨ht, hne⟩ := KS.Mat3.andB_true3 hk
     have hu := SecS.unit_canon c hc (Nat.blt_eq.mp ht)
     obtain ⟨hD, hDv⟩ := SecS.digApp_spec c hc (fun i => V (O i)) r 0
       (fun q hq => (hX (0 + q) (by omega)).1) a hu
     simp only [Nat.zero_add] at hDv
     rw [hone', Matrix.vecMul_one] at hDv
-    exact SecS.ne_of_notB hne (SecS.vec_inj (SecS.lay_w_pos c hc) hD hu hDv)
+    exact KS.HNLocal.ksZC_ne hne (SecS.vec_inj (SecS.lay_w_pos c hc) hD hu hDv)
 
 theorem sq_sound (c : Lay) (hc : c.ok = true) {LA LB : List Char} {V P : ℕ → ℕ}
     {N ix iy ih r oh a b cc dd t : ℕ} {σ : List ℕ}
@@ -86,17 +87,17 @@ theorem sq_sound (c : Lay) (hc : c.ok = true) {LA LB : List Char} {V P : ℕ →
   set S := NativeSporadic.seedMonoid c.p c.d 1 (String.ofList LA) (String.ofList LB)
   have hv := SecS.vals_sound c hc hA hB h1 hs
   unfold sqOK at hq
-  obtain ⟨hix, hq⟩ := SecS.andT hq
-  obtain ⟨hiy, hq⟩ := SecS.andT hq
-  obtain ⟨hih, hq⟩ := SecS.andT hq
-  obtain ⟨hr, hq⟩ := SecS.andT hq
-  obtain ⟨hoh, hq⟩ := SecS.andT hq
-  obtain ⟨hXr, hq⟩ := SecS.andT hq
-  obtain ⟨hYr, hq⟩ := SecS.andT hq
-  obtain ⟨hHo, hq⟩ := SecS.andT hq
-  obtain ⟨hXY, hq⟩ := SecS.andT hq
-  obtain ⟨hHX, hq⟩ := SecS.andT hq
-  obtain ⟨hHY, hnf⟩ := SecS.andT hq
+  obtain ⟨hix, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hiy, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hih, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hr, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hoh, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hXr, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hYr, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hHo, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hXY, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hHX, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hHY, hnf⟩ := KS.Mat3.andB_true3 hq
   obtain ⟨cX, mX⟩ := hv _ (Nat.blt_eq.mp hix)
   obtain ⟨cY, mY⟩ := hv _ (Nat.blt_eq.mp hiy)
   obtain ⟨cH, mH⟩ := hv _ (Nat.blt_eq.mp hih)
@@ -158,22 +159,22 @@ theorem cub_sound (c : Lay) (hc : c.ok = true) {LA LB : List Char} {V P : ℕ �
   set S := NativeSporadic.seedMonoid c.p c.d 1 (String.ofList LA) (String.ofList LB)
   have hv := SecS.vals_sound c hc hA hB h1 hs
   unfold cubOK at hq
-  obtain ⟨hix, hq⟩ := SecS.andT hq
-  obtain ⟨hiy, hq⟩ := SecS.andT hq
-  obtain ⟨hih, hq⟩ := SecS.andT hq
-  obtain ⟨hr, hq⟩ := SecS.andT hq
-  obtain ⟨hoh, hq⟩ := SecS.andT hq
-  obtain ⟨hXr, hq⟩ := SecS.andT hq
-  obtain ⟨hYr, hq⟩ := SecS.andT hq
-  obtain ⟨hHo, hq⟩ := SecS.andT hq
+  obtain ⟨hix, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hiy, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hih, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hr, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hoh, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hXr, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hYr, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hHo, hq⟩ := KS.Mat3.andB_true3 hq
   rw [SecS.strictB_eq] at hq
-  obtain ⟨hZt, hq⟩ := SecS.andT hq
-  obtain ⟨hZX, hq⟩ := SecS.andT hq
-  obtain ⟨hZY, hq⟩ := SecS.andT hq
-  obtain ⟨hHX, hq⟩ := SecS.andT hq
-  obtain ⟨hHY, hq⟩ := SecS.andT hq
-  obtain ⟨hHZ, hnf⟩ := SecS.andT hq
-  have ht : t < c.d := Nat.blt_eq.mp (SecS.andT hnf).1
+  obtain ⟨hZt, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hZX, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hZY, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hHX, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hHY, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hHZ, hnf⟩ := KS.Mat3.andB_true3 hq
+  have ht : t < c.d := Nat.blt_eq.mp (KS.Mat3.andB_true3 hnf).1
   obtain ⟨cX, mX⟩ := hv _ (Nat.blt_eq.mp hix)
   obtain ⟨cY, mY⟩ := hv _ (Nat.blt_eq.mp hiy)
   obtain ⟨cH, mH⟩ := hv _ (Nat.blt_eq.mp hih)
@@ -278,38 +279,38 @@ theorem loc_sound (c : Lay) (hc : c.ok = true) {LA LB : List Char} {V P I E PL C
   set S := NativeSporadic.seedMonoid c.p c.d 1 (String.ofList LA) (String.ofList LB)
   have hv := SecS.vals_sound c hc hA hB h1 hs
   unfold locOK at hq
-  obtain ⟨hI, hq⟩ := SecS.andT hq
-  obtain ⟨hen, hq⟩ := SecS.andT hq
-  obtain ⟨hse, hq⟩ := SecS.andT hq
-  obtain ⟨hI2, hq⟩ := SecS.andT hq
-  obtain ⟨q2, hq⟩ := SecS.andT hq
-  obtain ⟨q3, hq⟩ := SecS.andT hq
-  obtain ⟨q6, hq⟩ := SecS.andT hq
-  obtain ⟨q7, hq⟩ := SecS.andT hq
-  obtain ⟨q8, hq⟩ := SecS.andT hq
-  obtain ⟨q9, hq⟩ := SecS.andT hq
-  obtain ⟨ho1, hq⟩ := SecS.andT hq
-  obtain ⟨ho2, hq⟩ := SecS.andT hq
-  obtain ⟨hK1, hq⟩ := SecS.andT hq
-  obtain ⟨hK2, hq⟩ := SecS.andT hq
-  obtain ⟨hX3, hq⟩ := SecS.andT hq
-  obtain ⟨hY3, hq⟩ := SecS.andT hq
-  obtain ⟨hXY, hq⟩ := SecS.andT hq
-  obtain ⟨hnf, hq⟩ := SecS.andT hq
-  obtain ⟨hoh, hq⟩ := SecS.andT hq
-  obtain ⟨hH, hq⟩ := SecS.andT hq
-  obtain ⟨hHK1, hq⟩ := SecS.andT hq
-  obtain ⟨hHK2, hq⟩ := SecS.andT hq
-  obtain ⟨hHX, hq⟩ := SecS.andT hq
-  obtain ⟨hHY, hq⟩ := SecS.andT hq
-  obtain ⟨hC3, hq⟩ := SecS.andT hq
-  obtain ⟨hCt, hq⟩ := SecS.andT hq
-  obtain ⟨hCK1, hq⟩ := SecS.andT hq
-  obtain ⟨hCK2, hq⟩ := SecS.andT hq
-  obtain ⟨hCn, hq⟩ := SecS.andT hq
-  obtain ⟨hC2n, hq⟩ := SecS.andT hq
-  obtain ⟨hp1, hp2⟩ := SecS.andT hq
-  have ht : t < c.d := Nat.blt_eq.mp (SecS.andT hnf).1
+  obtain ⟨hI, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hen, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hse, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hI2, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨q2, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨q3, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨q6, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨q7, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨q8, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨q9, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨ho1, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨ho2, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hK1, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hK2, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hX3, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hY3, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hXY, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hnf, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hoh, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hH, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hHK1, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hHK2, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hHX, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hHY, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hC3, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hCt, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hCK1, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hCK2, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hCn, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hC2n, hq⟩ := KS.Mat3.andB_true3 hq
+  obtain ⟨hp1, hp2⟩ := KS.Mat3.andB_true3 hq
+  have ht : t < c.d := Nat.blt_eq.mp (KS.Mat3.andB_true3 hnf).1
   have hIv : ∀ k < 10, Canon c.p c.d c.w (V (I k)) ∧ ordMat c.p c.d c.w c.S (V (I k)) ∈ S :=
     fun k hk => hv _ (Nat.blt_eq.mp (SecS.allLt_spec hI k hk))
   have hIn : ∀ k < 8, I (k + 10) < n := fun k hk => Nat.blt_eq.mp (SecS.allLt_spec hI2 k hk)
@@ -339,9 +340,9 @@ theorem loc_sound (c : Lay) (hc : c.ok = true) {LA LB : List Char} {V P I E PL C
     LocalWitness.valHom_unitOf S _ _ _
   set K := Subgroup.closure ({k1, k2} : Set Sˣ) with hKdef
   unfold enumOK at hen
-  obtain ⟨hn0, hen⟩ := SecS.andT hen
-  obtain ⟨hE0, hen⟩ := SecS.andT hen
-  obtain ⟨htree, htab⟩ := SecS.andT hen
+  obtain ⟨hn0, hen⟩ := KS.Mat3.andB_true3 hen
+  obtain ⟨hE0, hen⟩ := KS.Mat3.andB_true3 hen
+  obtain ⟨htree, htab⟩ := KS.Mat3.andB_true3 hen
   have hn : 0 < n := Nat.blt_eq.mp hn0
   have hE : ∀ i < n, Canon c.p c.d c.w (V (E i)) ∧
       ∃ u ∈ K, LocalWitness.valHom S u = ordMat c.p c.d c.w c.S (V (E i)) := by
@@ -358,8 +359,8 @@ theorem loc_sound (c : Lay) (hc : c.ok = true) {LA LB : List Char} {V P I E PL C
         simp only [SecS.strictB_eq] at htr
         generalize Nat.land (PL (Nat.succ i0)) 1048575 = p at htr
         generalize Nat.shiftRight (PL (Nat.succ i0)) 20 = l at htr
-        obtain ⟨hp, htr⟩ := SecS.andT htr
-        obtain ⟨-, htr⟩ := SecS.andT htr
+        obtain ⟨hp, htr⟩ := KS.Mat3.andB_true3 htr
+        obtain ⟨-, htr⟩ := KS.Mat3.andB_true3 htr
         have hp' := Nat.blt_eq.mp hp
         obtain ⟨cp, u, hu, fu⟩ := ih p hp' (by omega)
         have hgen : ∀ b : Bool, ∃ s ∈ K,
@@ -381,10 +382,10 @@ theorem loc_sound (c : Lay) (hc : c.ok = true) {LA LB : List Char} {V P I E PL C
       (∃ j < n, ordMat c.p c.d c.w c.S (V (E i)) * ordMat c.p c.d c.w c.S (V (I 1)) =
         ordMat c.p c.d c.w c.S (V (E j))) := by
     intro i hi
-    obtain ⟨ha, hb⟩ := SecS.andT (SecS.allLt_spec htab i hi)
+    obtain ⟨ha, hb⟩ := KS.Mat3.andB_true3 (SecS.allLt_spec htab i hi)
     rw [SecS.strictB_eq] at ha hb
-    obtain ⟨ja, ha⟩ := SecS.andT ha
-    obtain ⟨jb, hb⟩ := SecS.andT hb
+    obtain ⟨ja, ha⟩ := KS.Mat3.andB_true3 ha
+    obtain ⟨jb, hb⟩ := KS.Mat3.andB_true3 hb
     refine ⟨⟨_, Nat.blt_eq.mp ja, ?_⟩, ⟨_, Nat.blt_eq.mp jb, ?_⟩⟩
     · rw [← (SecS.mul_sound c hc (hEc i hi) c0).2]
       exact SecS.mat_of_beq c ha

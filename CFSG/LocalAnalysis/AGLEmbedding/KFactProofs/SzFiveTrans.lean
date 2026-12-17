@@ -216,7 +216,7 @@ theorem card_sylow_inf (hK : Sz32Normal K) (R : Sylow 5 X) :
 theorem factorization_five_mul : (32537600 * 5 : ℕ).factorization 5 = 3 := by
   have h : (32537600 * 5 : ℕ) = 5 ^ 3 * (2 ^ 10 * 31 * 41) := by norm_num
   rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -284,7 +284,7 @@ theorem transLocal (hK : Sz32Normal K) (R : Sylow 5 X) (A : Subgroup X) (hAR : A
     have hAT : A = T := Subgroup.eq_of_le_of_card_ge (le_inf hAR hAK) (by rw [hTc, hAc]; norm_num)
     have h5 : a ^ 5 = 1 := hA.2 a (hAT ▸ haT)
     exact hz1 h5
-  obtain ⟨σ, hσA, hσK⟩ := IsConcreteLE.not_le_iff_exists.mp hAK
+  obtain ⟨σ, hσA, hσK⟩ := not_le_iff_exists_mem_notMem.mp hAK
   have hσR : σ ∈ (R : Subgroup X) := hAR hσA
   have hidx : K.index = 5 := by
     rcases (Nat.dvd_prime (by norm_num)).mp hK.index_dvd_five with h | h

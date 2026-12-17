@@ -303,13 +303,6 @@ theorem eq_of_card_le_four {Γ : Type*} [Group Γ] [Finite Γ] (Ω : Subgroup Γ
   simp at h5
   omega
 
-theorem map_subtype_commutator {Γ : Type*} [Group Γ] (T : Subgroup Γ) :
-    (commutator ↥T).map T.subtype = ⁅T, T⁆ := by
-  rw [commutator, Subgroup.map_commutator]
-  have : (⊤ : Subgroup ↥T).map T.subtype = T := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [this]
-
 theorem exists_section {G S : Type*} [Group G] [Finite G] [Group S] (π : G →* S)
     (hπ : Function.Surjective π) (hker : ∀ g ∈ π.ker, g ^ 3 = 1) (T₀ : Subgroup S)
     (hT₀ : IsPGroup 2 T₀) : ∃ ι : T₀ →* G, ∀ t : T₀, π (ι t) = (t : S) := by
@@ -391,7 +384,7 @@ theorem kd2027_abs {Γ : Type*} [Group Γ] [Finite Γ] (A T : Subgroup Γ) (hA :
       rw [this]; exact R.inv_mem hx
   have hRcomm : ∀ x ∈ R, ∀ y ∈ R, x * y = y * x := by
     intro x hx y hy
-    have hmap : (commutator ↥T).map T.subtype = R := map_subtype_commutator T
+    have hmap : (commutator ↥T).map T.subtype = R := Subgroup.map_subtype_commutator T
     rw [← hmap] at hx hy
     obtain ⟨x', hx', rfl⟩ := hx
     obtain ⟨y', hy', rfl⟩ := hy
@@ -761,24 +754,6 @@ theorem sl3Faithful_of_le_inner {S : Type} [Group S] (hS : IsSimpleGroup S)
       Nonempty (S ≃* StatedProj (StatedSL 3 K))) ∨
     (∃ (K : Type) (_ : Field K) (_ : Finite K) (p f : ℕ), p.Prime ∧ 1 ≤ f ∧ p ^ f % 6 = 5 ∧
       Nat.card K = (p ^ f) ^ 2 ∧ Nonempty (S ≃* StatedProj (StatedSU 3 (p ^ f) K)))
-
-theorem k3Lie_cases {ld : TauCeti.LieTypeIndex} (h : k3Lie ld) :
-    (∃ q : TauCeti.PrimePower, ld = .A 2 q ∧ q.card % 6 = 1) ∨
-      (∃ q : TauCeti.PrimePower, ld = .twistedA 2 q ∧ q.card % 6 = 5) := by
-  cases ld with
-  | A n q =>
-    rcases n with _ | _ | _ | n
-    · exact (show False from h).elim
-    · exact (show False from h).elim
-    · exact Or.inl ⟨q, rfl, h⟩
-    · exact (show False from h).elim
-  | twistedA n q =>
-    rcases n with _ | _ | _ | n
-    · exact (show False from h).elim
-    · exact (show False from h).elim
-    · exact Or.inr ⟨q, rfl, h⟩
-    · exact (show False from h).elim
-  | _ => exact (show False from h).elim
 
 theorem l3Model_of_catalogIs {S : Type} [Group S] (h : catalogIs S (onLie k3Lie)) :
     L3Model S := by

@@ -1,9 +1,10 @@
 module
 
-public import CFSG.CGT.Timmesfeld75.Sec5FiveFix
 public import CFSG.CGT.Timmesfeld75.Sec3Eleven
 public import CFSG.CGT.Timmesfeld75.Sec3Iso
 public import CFSG.CGT.Timmesfeld75.Sec3TwelveAlg
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -55,7 +56,7 @@ theorem exists_fixed_of_swap_inner {S S' : Subgroup G} (hS : Sec3 S S') (hSiso :
     show normIn S' S ⊔ normIn S S' = normIn S S' ⊔ normIn S' S
     exact sup_comm _ _
   have htX : t ∈ S ⊔ S' := conjSubgroup_le_of_le_of_mem le_sup_left hh ht
-  have htt : t * t = 1 := elemAbelian_mul_self (isElemAbelian_conjSubgroup hcfg.wc.1 h) ht
+  have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup hcfg.wc.1 h) ht
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have hBM : B ≤ cfgM S S' := hBL.trans (Cfg.normIn_le_cfgM_left S S')
   have hB'L : conjSubgroup x B ≤ normIn S' S := by
@@ -89,14 +90,14 @@ theorem exists_fixed_of_swap_inner {S S' : Subgroup G} (hS : Sec3 S S') (hSiso :
     rw [← e]
     exact (Subgroup.mem_normalizer_iff.1 hxM _).1 h1
   have hu4 : u ^ 4 = 1 := by
-    have := elemAbelian_mul_self hM hu2
+    have := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hM hu2
     calc u ^ 4 = (u * u) * (u * u) := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
       _ = 1 := this
   have hWp : IsPGroup 2 W :=
-    isPGroup_two_of_isElemAbelian (isElemAbelian_subgroup_of_le hM hWM)
+    Quasithin.G92.isPGroup_two_of_elem (IsElemAbelian.mono hM hWM)
   have hW1 : W ≠ ⊥ := fun h' => hB1 (le_bot_iff.1 (by rw [← h']; exact le_sup_left))
-  obtain ⟨w, hwW, hw1, hwu⟩ := exists_fixed_of_isPGroup
-    (isPGroup_two_zpowers_of_pow_four hu4)
+  obtain ⟨w, hwW, hw1, hwu⟩ := exists_fixed_ne_one_of_isPGroup
+    (isPGroup_zpowers_of_pow_four hu4)
     (Subgroup.zpowers_le.2 (mem_normalizer_of_conjSubgroup_eq huW)) hWp hW1
   have hC1 : (W ⊓ Subgroup.centralizer ({u} : Set G)) ≠ ⊥ := by
     intro h'
@@ -136,8 +137,8 @@ theorem exists_fixed_of_swap_inner {S S' : Subgroup G} (hS : Sec3 S S') (hSiso :
         _ = c := by rw [hmw]; group
     calc c * u = (u * c * u⁻¹) * u := by rw [hcu]
       _ = u * c := by group
-  obtain ⟨c, hcC, hc1, hcS⟩ := exists_fixed_of_isPGroup
-    (isPGroup_two_of_isElemAbelian hcfg.wc.1) hSC (hWp.to_le inf_le_left) hC1
+  obtain ⟨c, hcC, hc1, hcS⟩ := exists_fixed_ne_one_of_isPGroup
+    (Quasithin.G92.isPGroup_two_of_elem hcfg.wc.1) hSC (hWp.to_le inf_le_left) hC1
   have hBn : B ≤ Subgroup.normalizer (conjSubgroup x B : Set G) :=
     le_normalizer_of_le_elemAbelian hM hBM hB'M
   have hmul := Subgroup.coe_mul_of_left_le_normalizer_right B (conjSubgroup x B) hBn

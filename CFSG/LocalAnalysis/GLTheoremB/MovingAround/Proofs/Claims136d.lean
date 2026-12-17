@@ -1,6 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims136c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -13,19 +22,6 @@ section General
 
 variable {Q : Type*} [Group Q]
 
-theorem isPGroup_zpowers_of_pow {w : Q} {n : ℕ} (hw : w ^ (3 ^ n) = 1) :
-    IsPGroup 3 ↥(Subgroup.zpowers w) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  refine ⟨n, Subtype.ext ?_⟩
-  show (w ^ i) ^ (3 ^ n) = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hw, one_zpow]
-
-theorem zpowers_le_centralizer {x y : Q} (hxy : x * y = y * x) :
-    Subgroup.zpowers x ≤ Subgroup.centralizer ((Subgroup.zpowers y : Subgroup Q) : Set Q) := by
-  rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
-  exact ((Commute.zpow_zpow (show Commute x y from hxy) i j).eq).symm
-
 theorem isPGroup_sup3 {x y z : Q} (hx : IsPGroup 3 ↥(Subgroup.zpowers x))
     (hy : IsPGroup 3 ↥(Subgroup.zpowers y)) (hz : IsPGroup 3 ↥(Subgroup.zpowers z))
     (hxy : x * y = y * x) (hxz : x * z = z * x) (hyz : y * z = z * y) :
@@ -36,14 +32,6 @@ theorem isPGroup_sup3 {x y z : Q} (hx : IsPGroup 3 ↥(Subgroup.zpowers x))
   refine IsPGroup.to_sup_of_normal_right' h1 hz ?_
   exact (sup_le (zpowers_le_centralizer hxz) (zpowers_le_centralizer hyz)).trans
     (Subgroup.centralizer_le_normalizer _)
-
-theorem mem_center_of_conj_eq_one {z : Q} (h : MulAut.conj z = 1) : z ∈ Subgroup.center Q := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  have h1 := congrArg (fun φ : MulAut Q => φ g) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc g * z = (z * g * z⁻¹) * z := by rw [h1]
-    _ = z * g := by group
 
 theorem exists_pGroup_lift {p : ℕ} [Fact p.Prime] {X : Type*} [Group X] [Finite X] (f : X →* Q)
     (hf : Function.Surjective f) (T : Subgroup Q) (hT : IsPGroup p ↥T) :
@@ -321,7 +309,7 @@ theorem le_normalizer_of_card_bStar (hP95 : Prop95) (h111 : Prop111Statement)
       CFSG.SectionRank.isElemAbelian_map (CFSG.Open.IsElemAbelian.subgroupOf hBel _) _
     have hXel : IsElemAbelian 3 X := CFSG.Open.IsElemAbelian.mono hBbel inf_le_left
     have hX9 : 9 ≤ Nat.card ↥X := by
-      rw [Claims136.card_eq_pow_pRank3 hXel]
+      rw [Claims126.card_eq_three_pow_pRank hXel]
       calc 9 = 3 ^ 2 := by norm_num
         _ ≤ 3 ^ CFSG.Open.pRank 3 X := Nat.pow_le_pow_right (by norm_num) h2
     set Y : Subgroup G := centBar 3 B L ⊓ Subgroup.centralizer (D : Set G) with hY
@@ -345,7 +333,7 @@ theorem le_normalizer_of_card_bStar (hP95 : Prop95) (h111 : Prop111Statement)
       exact (mem_barX_iff 3 _).2 ⟨c', ⟨⟨hc'cent.1, hc'B⟩, hc'D⟩, rfl⟩
     have hYB : Y ≤ B := inf_le_left.trans inf_le_right
     have hYp : IsPGroup 3 ↥Y := hP3.to_le (hYB.trans le_sup_right)
-    have hYc : Nat.card ↥(barX 3 M Y) = Nat.card ↥Y := card_barX_of_isPGroup hp hYp (hYB.trans hBM)
+    have hYc : Nat.card ↥(barX 3 M Y) = Nat.card ↥Y := Lemma1315b.card_barX_eq hp hYp (hYB.trans hBM)
     have hY9 : 9 ≤ Nat.card ↥Y := hYc ▸ hX9.trans (Subgroup.card_le_of_le hXY)
     have hYBs : Y ≤ Lemma136c.bStarOf B L D b := le_sup_right
     have hYeq : Y = Lemma136c.bStarOf B L D b := Subgroup.eq_of_le_of_card_ge hYBs (by omega)
@@ -381,7 +369,7 @@ theorem weak_false (hI191 : Lemma129.Input19_1_two) {m : ℕ} {B M E A D T L : S
   have : Fact (Nat.Prime 3) := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : IsSimpleGroup G := h.standing.simple
-  have hX : Cg d ≠ ⊤ := Lemma136c.l136c_centralizer_ne_top h.standing.nonabelian hd1
+  have hX : Cg d ≠ ⊤ := centralizer_ne_top h.standing.nonabelian hd1
   obtain ⟨⟨h1, -⟩, h3⟩ := hI191 G h.standing.kProper 3 hp (by norm_num) (Cg d) hX 2 Bs
     (by norm_num) hEk
   set Δ : Subgroup G := Lemma129.deltaTwo (Cg d) Bs with hΔ
@@ -411,7 +399,7 @@ theorem weak_false (hI191 : Lemma129.Input19_1_two) {m : ℕ} {B M E A D T L : S
   have hB₂Δ : B₂ ≤ Subgroup.normalizer (Δ : Set G) :=
     Lemma129.le_normalizer_deltaTwo ⟨3, hB₂el⟩ le_sup_left hB₂C
   have hAbH : Ab ≤ Subgroup.normalizer (H : Set (MulAut (barOf 3 K))) := by
-    refine Lemma129.le_normalizer_of_conj_mem fun β hβ x hx => ?_
+    refine le_normalizer_of_conj fun β hβ x hx => ?_
     obtain ⟨a', ha'K, ha'A, hba⟩ := Lemma129.mem_autBar_iff.1 hβ
     have hW' : ∀ y ∈ autBar 3 Δ K, β * y * β⁻¹ ∈ autBar 3 Δ K := by
       intro y hy
@@ -460,7 +448,7 @@ theorem weak_false (hI191 : Lemma129.Input19_1_two) {m : ℕ} {B M E A D T L : S
     exact Nat.Coprime.pow i j (by norm_num)
   have hS1eq : ⁅B1, S0⁆ = ⁅⁅B1, S0⁆, B1⁆ := by
     rw [Subgroup.commutator_comm B1 S0]
-    exact (CFSG.HardMathSupport.Solomon.Coordinator.coprime_commutator_commutator_eq' hB1N hcop).symm
+    exact (GH74.GLS.Stage2.Signalizer.Odd87.CoreA.commutator_commutator_eq_of_coprime hB1N hcop).symm
   have hS1c : ⁅B1, S0⁆ ≤ centBar 3 ⊤ K := hS1eq.le.trans ((Subgroup.commutator_le).2 hcomm1)
   exact hnot (Claims136.commutator_le_of_barX_le_centralizer hK.1 hS1X
     (Lemma129.barX_le_centralizer_of_le_centBar hp hK hS1X hS1c))
@@ -522,7 +510,7 @@ theorem moved_false (h111 : Prop111Statement) {m : ℕ} {B M E A D T L : Subgrou
   have hcomm : ∀ u v, e u * c (e v) = c (e v) * e u := by
     intro u v
     rw [hcapp]
-    refine CFSG.ComponentClassification.AschbacherTheorem5.SectionSix.components_commute hKbar
+    refine RankThreeTheoremC.commute_of_isComponentOf_ne hKbar
       (isComponentOf_gLBConj hKbar ν) hneK _ (Claims136c.embBar_mem hK u) _ ?_
     rw [mem_gLBConj]
     have e' : ν * (ν⁻¹ * e v * ν) * ν⁻¹ = e v := by group
@@ -578,7 +566,7 @@ theorem moved_false (h111 : Prop111Statement) {m : ℕ} {B M E A D T L : Subgrou
       Subtype.ext (by simpa using hBel.2 b (hBsB hbBs))
     rw [this, map_one]
   have hZp : IsPGroup 3 ↥(Subgroup.center (barOf 3 K)) :=
-    SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot hp (glaPPrimeCore_quotient_eq_bot hp)
+    HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp (glaPPrimeCore_quotient_eq_bot hp)
   obtain ⟨n, hn⟩ := hZp ⟨k ^ 3, hk3⟩
   have hkn : k ^ (3 ^ (n + 1)) = 1 := by
     have h1 : (k ^ 3) ^ (3 ^ n) = 1 := congrArg Subtype.val hn
@@ -630,8 +618,8 @@ theorem moved_false (h111 : Prop111Statement) {m : ℕ} {B M E A D T L : Subgrou
     have hccw3 : (c (c (e w₀))) ^ (3 ^ j) = 1 := by rw [← map_pow, hcw3, map_one]
     have hJp : IsPGroup 3 ↥(Subgroup.zpowers (e w₀) ⊔ Subgroup.zpowers (c (e w₀)) ⊔
         Subgroup.zpowers (c (c (e w₀)))) :=
-      isPGroup_sup3 (isPGroup_zpowers_of_pow hw3) (isPGroup_zpowers_of_pow hcw3)
-        (isPGroup_zpowers_of_pow hccw3) (hcomm w₀ w₀) (h13 w₀ w₀) (h23 w₀ w₀)
+      isPGroup_sup3 (RankThree.PartTwo.Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow hw3) (RankThree.PartTwo.Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow hcw3)
+        (RankThree.PartTwo.Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow hccw3) (hcomm w₀ w₀) (h13 w₀ w₀) (h23 w₀ w₀)
     have hJν : ∀ y ∈ Subgroup.zpowers (e w₀) ⊔ Subgroup.zpowers (c (e w₀)) ⊔
         Subgroup.zpowers (c (c (e w₀))), ν * y * ν⁻¹ ∈ Subgroup.zpowers (e w₀) ⊔
           Subgroup.zpowers (c (e w₀)) ⊔ Subgroup.zpowers (c (c (e w₀))) := by
@@ -785,7 +773,7 @@ theorem iiHardCaseLieMain_of_inputs (hI191 : Lemma129.Input19_1_two) (hP95 : Pro
   have h9 : 9 ≤ Nat.card ↥(B ⊓ L) := by
     have h2 := Claims136.two_le_pRank_of_alt7 eL
     have hBLel : IsElemAbelian 3 (B ⊓ L) := CFSG.Open.IsElemAbelian.mono hBel inf_le_left
-    rw [Claims136.card_eq_pow_pRank3 hBLel, hrk]
+    rw [Claims126.card_eq_three_pow_pRank hBLel, hrk]
     calc 9 = 3 ^ 2 := by norm_num
       _ ≤ 3 ^ CFSG.Open.pRank 3 L := Nat.pow_le_pow_right (by norm_num) h2
   obtain ⟨-, -, -, -, -, -, -, -, hBLd⟩ := Claims136.exists_bd_complement eL hBel h.hAB le_sup_right
@@ -807,7 +795,7 @@ theorem iiHardCaseLieMain_of_inputs (hI191 : Lemma129.Input19_1_two) (hP95 : Pro
         rw [Subgroup.mem_centralizer_iff]
         intro z hz
         exact hBcomm z (hBsB hz) x hxBL.1
-      exact Claims136b.mem_normalizer_inf' (Subgroup.le_normalizer hxC)
+      exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hxC)
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ ⟨hxBL.2, hBLC hxBL⟩)
     exact weak_false hI191 h hd1 hBsB hEk hbBs hb1 (hB1BL.trans inf_le_left) (hB1BL.trans hBLC) hB1N
       hS0 hS.2.2.1 hK hnot hBsN hcent hweak hB1K

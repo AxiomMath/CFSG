@@ -6,19 +6,14 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddR
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LieType.Ree.SuzukiSimple
 public import CFSG.LieType.Ree.SuzukiOrder
+import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
 namespace CFSG.QuasithinUnique.A5.G3
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
-
-theorem exists_noncomm_of_simple_of_not_prime {X : Type} [Group X] (hs : IsSimpleGroup X)
-    (h : ¬ (Nat.card X).Prime) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  let _ : CommGroup X := { ‹Group X› with mul_comm := fun a b => hc a b }
-  exact h IsSimpleGroup.prime_card
 
 theorem not_prime_mul_of_two_le {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b) : ¬ (a * b).Prime :=
   Nat.not_prime_mul (by omega) (by omega)
@@ -29,16 +24,16 @@ theorem modelFacts_part1
       ∃ f, IsSz f X) :
     IsSimpleGroup X ∧ (∃ a b : X, a * b ≠ b * a) ∧ Nat.card X ≠ 60 := by
   suffices H : IsSimpleGroup X ∧ ¬ (Nat.card X).Prime ∧ Nat.card X ≠ 60 from
-    ⟨H.1, exists_noncomm_of_simple_of_not_prime H.1 H.2.1, H.2.2⟩
+    ⟨H.1, Quasithin.exists_mul_ne_of_isSimpleGroup_of_not_prime H.1 H.2.1, H.2.2⟩
   rcases h with h | h | h | h | h | ⟨f, hf⟩
   · refine ⟨(CFSG.LieType.Simplicity.fam_PSL_simplicity X 3 2 1 h).2, ?_⟩
-    rw [Id2519.card_of_psl_three_two h]
+    rw [StatedAPI.card_of_statedClassicalModel_psl_three_two h]
     norm_num
   · refine ⟨(CFSG.LieType.Simplicity.fam_PSL_simplicity X 4 2 1 h).2, ?_⟩
-    rw [Lin2.OddRank.card_L42 h]
+    rw [StatedAPI.card_of_statedClassicalModel_psl_four_two h]
     norm_num
   · refine ⟨(CFSG.LieType.Simplicity.fam_PSL_simplicity X 3 2 2 h).2, ?_⟩
-    rw [Id2519.card_of_psl_three_four h]
+    rw [StatedAPI.card_of_statedClassicalModel_psl_three_four h]
     norm_num
   · obtain ⟨e⟩ := h
     have hM : IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .M22) :=
@@ -79,14 +74,14 @@ theorem modelFacts_part1
 theorem modelFacts_part2 {n : ℕ} {X : Type} [Group X] [Finite X] (h : IsPSL 2 2 n X) :
     IsSimpleGroup X ∧ ∃ a b : X, a * b ≠ b * a := by
   have hs : IsSimpleGroup X := (CFSG.LieType.Simplicity.fam_PSL_simplicity X 2 2 n h).2
-  refine ⟨hs, exists_noncomm_of_simple_of_not_prime hs ?_⟩
+  refine ⟨hs, Quasithin.exists_mul_ne_of_isSimpleGroup_of_not_prime hs ?_⟩
   have hn2 : 2 ≤ n := by
     obtain ⟨⟨-, hn1, -, h22, -⟩, -⟩ := h
     by_contra hlt
     have hn1' : n = 1 := by omega
     subst hn1'
     exact h22 rfl
-  have hcard := Lin2.OddRank.card_of_openPSL (n := 2) (p := 2) (f := n) (by norm_num) h
+  have hcard := Lin2.card_of_statedPSL (n := 2) (p := 2) (f := n) (by norm_num) h
   have hq : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
@@ -104,7 +99,7 @@ theorem modelFacts_part3 {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) {X : Type} [Grou
     (h : IsPSL 2 p 1 X) :
     IsSimpleGroup X ∧ (∃ a b : X, a * b ≠ b * a) ∧ Nat.card X = p * (p ^ 2 - 1) / 2 := by
   have hs : IsSimpleGroup X := (CFSG.LieType.Simplicity.fam_PSL_simplicity X 2 p 1 h).2
-  have hcard := Lin2.OddRank.card_of_openPSL (n := 2) (p := p) (f := 1) (by norm_num) h
+  have hcard := Lin2.card_of_statedPSL (n := 2) (p := p) (f := 1) (by norm_num) h
   have hp2 : p ≠ 2 := by omega
   have hodd : Odd p := hp.odd_of_ne_two hp2
   have hgcd : Nat.gcd 2 (p ^ 1 - 1) = 2 := by
@@ -113,7 +108,7 @@ theorem modelFacts_part3 {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) {X : Type} [Grou
   rw [hgcd, show Finset.Icc 2 2 = {2} from rfl, Finset.prod_singleton] at hcard
   simp only [show 2 * (2 - 1) / 2 = 1 from rfl, pow_one] at hcard
   refine ⟨hs, ?_, hcard⟩
-  refine exists_noncomm_of_simple_of_not_prime hs ?_
+  refine Quasithin.exists_mul_ne_of_isSimpleGroup_of_not_prime hs ?_
   rw [hcard]
   have h2 : 2 ∣ p ^ 2 - 1 := by
     obtain ⟨k, hk⟩ := hodd

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432Rows
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowF4ReeList
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsECArith
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -53,7 +54,7 @@ theorem outerRow_of_lieModel_twistedF4 {S : Type} [Group S] [Finite S] {m : ℕ}
     (hadm : StatedLieAdmissible .twistedF4 0 2 (2 * m + 1))
     (hLie : LieModel S .twistedF4 0 2 (2 * m + 1)) (hZ : Subgroup.center S = ⊥) : OuterRow S := by
   have hcard : Nat.card S = lieOrderNumerator .twistedF4 0 (2 ^ (2 * m + 1)) := by
-    have h := CFSG.ComponentClassification.GrSLit.L34Facts.EvenCover.card_of_lieModel hLie
+    have h := OddStandard.Seitz77.lie_card_mul hLie
     rw [lieOrderDivisor_twistedF4, mul_one] at h
     exact h
   refine outerRow_of_fixed_card_dvd hZ fun σ hσ hout => ?_

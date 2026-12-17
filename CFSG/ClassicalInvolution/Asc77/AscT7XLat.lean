@@ -194,7 +194,7 @@ theorem eEl_sq {c : ℕ} (hc : 2 * c = D.m)
   have h1 := D.eps_pow_eq_one hZ
   rw [D.eps_pow_eq] at h1
   unfold eEl
-  rw [T7E.nf_mul D.comm12 D.comm13 D.comm23]
+  rw [AGLEmbeddingD2.Tits.OrdinaryProofs.CommutingOrderThreeTriple.nf_mul D.comm12 D.comm13 D.comm23]
   have hm : (D.m : ℤ) = 2 * (c : ℤ) := by exact_mod_cast hc.symm
   have e1 : (c : ℤ) + (c : ℤ) = (D.m : ℤ) := by rw [hm]; ring
   have e3 : (2 * (c : ℤ)) + 2 * (c : ℤ) = 2 * (D.m : ℤ) := by rw [hm]; ring

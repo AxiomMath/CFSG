@@ -87,7 +87,7 @@ theorem regC_sound {a b : G} {MA MAi MB MBi : ℕ}
   | w' :: Ws, Rg, E, k, hI, h => by
     change forceR (mwLn (mulR p w S d T L H CM RM) (letLn MA MAi MB MBi ONE Rg) w' ONE)
       (fun x => regC (mulR p w S d T L H CM RM) ONE MA MAi MB MBi Ws (snocR Rg x) k) = true at h
-    rw [forceR_eq] at h
+    rw [SporCovLane.HN.Rec.forceR_eq] at h
     obtain ⟨vO, eO⟩ := one_sound' hc hnb
     obtain ⟨vx, ex⟩ := mwLn_sound hc hnb (letLn_soundC hl hI.2) w' ONE vO
     rw [eO, mul_one] at ex
@@ -101,14 +101,6 @@ theorem regC_sound {a b : G} {MA MAi MB MBi : ℕ}
       · exact ⟨vx, ex⟩
       · exact ⟨vO, by rw [eO, map_one]⟩
 
-omit hc hnb in
-private theorem inv_of_mulC {a : G} {X Y : ℕ}
-    (hX : ordMat p d w S X = ρ a) (hXY : ordMat p d w S X * ordMat p d w S Y = 1) :
-    ordMat p d w S Y = ρ a⁻¹ := by
-  calc ordMat p d w S Y = ρ (a⁻¹ * a) * ordMat p d w S Y := by rw [inv_mul_cancel, map_one, one_mul]
-    _ = ρ a⁻¹ * (ordMat p d w S X * ordMat p d w S Y) := by rw [map_mul, hX, mul_assoc]
-    _ = ρ a⁻¹ := by rw [hXY, mul_one]
-
 theorem kitC_sound {a b : G} {MA MAi MB MBi : ℕ} (vA : validM p nb L H MA = true)
     (vAi : validM p nb L H MAi = true) (vB : validM p nb L H MB = true)
     (vBi : validM p nb L H MBi = true) (hA : ordMat p d w S MA = ρ a)
@@ -117,14 +109,14 @@ theorem kitC_sound {a b : G} {MA MAi MB MBi : ℕ} (vA : validM p nb L H MA = tr
     ∃ mw : List ℕ → ℕ, k mw = true ∧ ∀ u, validM p nb L H (mw u) = true ∧
       ordMat p d w S (mw u) = ρ (wE (fC a b Ws) u) := by
   unfold kitC at h
-  rw [forceR_eq, forceR_eq, forceR_eq, forceR_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+  rw [SporCovLane.HN.Rec.forceR_eq, SporCovLane.HN.Rec.forceR_eq, SporCovLane.HN.Rec.forceR_eq, SporCovLane.HN.Rec.forceR_eq, Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   obtain ⟨vO, eO⟩ := one_sound' hc hnb
   have i1 : ordMat p d w S MA * ordMat p d w S MAi = 1 := by
     rw [← (mul_sound' hc hnb vA vAi).2, Nat.eq_of_beq_eq_true h1, eO]
   have i2 : ordMat p d w S MB * ordMat p d w S MBi = 1 := by
     rw [← (mul_sound' hc hnb vB vBi).2, Nat.eq_of_beq_eq_true h2, eO]
-  have hl := let4_sound ⟨vA, hA⟩ ⟨vAi, inv_of_mulC hA i1⟩ ⟨vB, hB⟩ ⟨vBi, inv_of_mulC hB i2⟩
+  have hl := let4_sound ⟨vA, hA⟩ ⟨vAi, inv_of_mul hA i1⟩ ⟨vB, hB⟩ ⟨vBi, inv_of_mul hB i2⟩
   have hI0 : RegInv p d w S nb L H ONE ρ [] ([] : List G) :=
     ⟨rfl, fun i => ⟨vO, by
       change ordMat p d w S ONE = ρ 1

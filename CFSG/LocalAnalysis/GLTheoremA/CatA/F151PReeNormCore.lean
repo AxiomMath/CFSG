@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267GenPlaneDefs
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma1313
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentNotExcLiftY
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -21,12 +22,12 @@ theorem compNormal_reeF4_of_three_lt
     CompNormal (MulAut.conj x) := by
   obtain ⟨N, -, -, hall, -⟩ :=
     CFSG.RankThree.PartOne.TCF.largeRee_component_data ha hK hp hp3 x hx
-  have hC := CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj x
+  have hC := HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj x
   have toR : ∀ D : Subgroup (ReeTag.F4.reeGamma K a),
       CFSG.Open.IsComponentOf D (fixSubgroup (MulAut.conj x)) → D = N := by
     intro D hD
     rw [hC] at hD
-    exact hall D ⟨hD.1, CFSG.HardMathSupport.Solomon.Coordinator.i183v_isQuasisimple hD.2.2,
+    exact hall D ⟨hD.1, ClassicalInvolution.ModelFacts.native_isQuasisimple hD.2.2,
       (CFSG.Open.IsSubnormal.iff_subgroupOf hD.1).1 hD.2.1⟩
   intro J hJ g hg
   have hJN := toR J hJ
@@ -48,10 +49,10 @@ theorem compNormal_reeF4_three {a : ℕ} (ha : 1 ≤ a) {K : Type}
     rw [GaloisField.card 2 _ (by omega), ← pow_mul, mul_comm]
   have hq := (CFSG.RankThree.PartTwo.Sec8.Item87Proof.isQuasisimple_statedSU_three
     (F := GaloisField 2 (2 * (2 * a + 1))) (f := 2 * a + 1) hK' (by omega)).1
-  have hC := CFSG.HardMathSupport.Dickson.SuzukiReeB.fixSubgroup_conj x
+  have hC := HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj x
   have hqC : CFSG.Open.IsQuasisimple ↥(fixSubgroup (MulAut.conj x)) := by
     rw [hC]
-    exact CFSG.HardMathSupport.Solomon.Coordinator.isQuasisimple_open
+    exact T263.DX.open_of_native
       (CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm hq)
   intro J hJ g hg
   have hsub := CFSG.StandardType.ggRCS_isComponentOf_subgroupOf hJ hJ.1 le_rfl

@@ -22,7 +22,7 @@ theorem three_dvd_card_of_f42CompType {Q : Type} [Group Q] (h : FamF42.F42CompTy
   have : CharP F 2 :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic Nat.prime_two
       (le_refl 1) (by rw [hF]; norm_num)
-  have hZ := center_statedSp_eq_bot_of_charP_two (K := F) 3
+  have hZ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := F) 3
   rw [Nat.card_congr e.toEquiv, hZ]
   rw [show Nat.card (StatedSp 3 F ⧸ (⊥ : Subgroup (StatedSp 3 F))) = Nat.card (StatedSp 3 F) from
     Nat.card_congr QuotientGroup.quotientBot.toEquiv]
@@ -55,7 +55,7 @@ theorem exists_conj_of_cubeInner {S : Type} [Group S] [IsSimpleGroup S]
     (hna : ∃ a b : S, a * b ≠ b * a) (hcube : Sec4.CubeInner S) {β : MulAut S} (hβ : β ^ 3 = 1)
     (hβ1 : β ≠ 1) : ∃ s : S, orderOf s = 3 ∧ MulAut.conj s = β := by
   obtain ⟨s, hs⟩ := hcube β hβ
-  have hZ := Sec4.RonanK429H.center_eq_bot_of_simple_nonab hna
+  have hZ := center_eq_bot_of_nonabelian hna
   have hs1 : s ≠ 1 := by
     rintro rfl
     exact hβ1 (by rw [← hs, map_one])

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Blueprint.Catalog
 public import CFSG.LieType.Universal.IrreducibleQuadratic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -12,10 +13,6 @@ open CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.Blueprint.Chevalley
 theorem card_galoisField (p f : ℕ) [Fact p.Prime] (hf : 1 ≤ f) :
     Nat.card (GaloisField p f) = p ^ f :=
   GaloisField.card p f (by omega)
-
-theorem card_galoisField_mul (p f m : ℕ) [Fact p.Prime] (hf : 1 ≤ f) (hm : 1 ≤ m) :
-    Nat.card (GaloisField p (m * f)) = (p ^ f) ^ m := by
-  rw [GaloisField.card p (m * f) (Nat.mul_ne_zero (by omega) (by omega)), ← pow_mul, mul_comm]
 
 theorem fam_classical_parameter_existence (t : StatedLieTag) (ht : t ∈ classicalTags)
     (n p f : ℕ) (hadm : StatedLieAdmissible t n p f) :

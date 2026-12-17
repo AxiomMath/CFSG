@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2711c2
 public import CFSG.HardMathSupport.Dickson.BMRows.CensusShape
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporFi24
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,26 +29,12 @@ theorem kOf_spec {L B : Subgroup X}
   (Classical.choose_spec (hin b b.2)).2
 
 omit [Finite X] in
-theorem mem_center_of_mem_centralizer {L : Subgroup X} {k : ↥L}
-    (hk : (k : X) ∈ Subgroup.centralizer (L : Set X)) : k ∈ Subgroup.center ↥L := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hk y y.2)
-
-omit [Finite X] in
-theorem mem_centralizer_of_mem_center {L : Subgroup X} {k : ↥L}
-    (hk : k ∈ Subgroup.center ↥L) : (k : X) ∈ Subgroup.centralizer (L : Set X) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hk ⟨y, hy⟩)
-
-omit [Finite X] in
 theorem mk_eq_of_inner {L : Subgroup X} {k k' : ↥L} {b : X}
     (hk : (k : X)⁻¹ * b ∈ Subgroup.centralizer (L : Set X))
     (hk' : (k' : X)⁻¹ * b ∈ Subgroup.centralizer (L : Set X)) :
     (QuotientGroup.mk k : ↥L ⧸ Subgroup.center ↥L) = QuotientGroup.mk k' := by
   rw [QuotientGroup.eq]
-  apply mem_center_of_mem_centralizer
+  apply mem_center_of_mem_centralizer_twistedA
   have e : ((k⁻¹ * k' : ↥L) : X) = ((k : X)⁻¹ * b) * ((k' : X)⁻¹ * b)⁻¹ := by
     push_cast
     group
@@ -95,12 +84,12 @@ theorem barHom_eq_one_iff {L B : Subgroup X}
   rw [barHom_apply, QuotientGroup.eq_one_iff]
   constructor
   · intro h
-    have h1 := mem_centralizer_of_mem_center h
+    have h1 := coe_mem_centralizer_of_mem_center h
     have e : (b : X) = ((kOf hin b : ↥L) : X) * (((kOf hin b : ↥L) : X)⁻¹ * b) := by group
     rw [e]
     exact Subgroup.mul_mem _ h1 (kOf_spec hin b)
   · intro h
-    apply mem_center_of_mem_centralizer
+    apply mem_center_of_mem_centralizer_twistedA
     have e : ((kOf hin b : ↥L) : X) = ((((kOf hin b : ↥L) : X))⁻¹ * b * (b : X)⁻¹)⁻¹ := by group
     rw [e]
     exact Subgroup.inv_mem _ (Subgroup.mul_mem _ (kOf_spec hin b) (Subgroup.inv_mem _ h))
@@ -134,7 +123,7 @@ theorem isElemAbelian_range_barHom {L B : Subgroup X} (hB : IsElemAbelian p B)
     change (x : ↥L ⧸ Subgroup.center ↥L) * y = y * x
     rw [← ha, ← hb, ← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (isElemAbelian_commute hB a.2 b.2)
+    exact Subtype.ext (RankThreeUC.S15.tiPair_comm hB a.2 b.2)
   · obtain ⟨a, rfl⟩ := ht
     rw [← map_pow]
     have : a ^ p = 1 := Subtype.ext (by simpa using hB.2 a a.2)
@@ -147,7 +136,7 @@ theorem range_barHom_le_centralizer {L B : Subgroup X} (hB : IsElemAbelian p B)
   rintro _ ⟨b, rfl⟩
   rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul]
   congr 1
-  exact Subtype.ext (isElemAbelian_commute hB b.2 e.2)
+  exact Subtype.ext (RankThreeUC.S15.tiPair_comm hB b.2 e.2)
 
 theorem exists_glaPComponent_barHom (hp : p.Prime) {L B : Subgroup X}
     (hin : ∀ b ∈ B, ∃ k ∈ L, k⁻¹ * b ∈ Subgroup.centralizer (L : Set X)) (e : ↥B)
@@ -232,7 +221,7 @@ theorem exists_full_comp_quot (hp : p.Prime) {L B E : Subgroup X} (hB : IsElemAb
       rw [← hRB] at hle'
       exact Nat.le_of_mul_le_mul_right hle' hB₀pos
     have h2 := CFSG.HardMathSupport.Timmesfeld.Coordinator.pRank_centerQuotient_le_of_not_dvd hp hZL
-    have h3 : Nat.card R = p ^ CFSG.Open.pRank p R := Inputs27.card_eq_pow_pRank hp hRel
+    have h3 : Nat.card R = p ^ CFSG.Open.pRank p R := Claims1116.card_eq_pow_pRank' hp hRel
     have h4 : CFSG.Open.pRank p (⊤ : Subgroup (↥L ⧸ Subgroup.center ↥L)) ≤ CFSG.Open.pRank p R := by
       have := (Nat.pow_le_pow_iff_right hp.one_lt).1 (h3 ▸ h1)
       omega
@@ -251,7 +240,7 @@ theorem exists_full_comp (hp : p.Prime) {L B E : Subgroup X} (hB : IsElemAbelian
       p ^ CFSG.Open.pRank p (⊤ : Subgroup Q) ∣ Nat.card (Subgroup.centralizer ({x} : Set Q)) ∧
       ∃ I : Subgroup Q, GLAPComponent p (Subgroup.centralizer ({x} : Set Q)) I := by
   obtain ⟨t, ht1, htp, hdvd, I, hI⟩ := exists_full_comp_quot hp hB hmax hin hEB hE2 hC1 hle hZL
-  have hmap := CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton σ t
+  have hmap := lmap_centralizer σ t
   refine ⟨σ t, fun h => ht1 (σ.injective (h.trans (map_one σ).symm)), ?_, ?_, ?_⟩
   · rw [← map_pow, htp, map_one]
   · rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt σ, ← hmap,
@@ -272,7 +261,7 @@ theorem not_dvd_card_center
     (hp : ¬ p ∣ CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.sporadicMultiplierOrder s) :
     ¬ p ∣ Nat.card (Subgroup.center K) := by
   obtain ⟨e⟩ := hs
-  exact fun h => hp (h.trans (CFSG.HardMathSupport.Dickson.I271.card_center_dvd_multiplier hSpM hq s e))
+  exact fun h => hp (h.trans (HardMathSupport.Solomon.Coordinator.card_center_dvd_mult hSpM hq s e))
 
 end Multiplier
 
@@ -282,8 +271,8 @@ theorem centralizer_conj_pow {P : Type} [Group P] {c : P} (hc : c ^ 3 = 1) {e : 
     (he : e = 1 ∨ e = 2) (k : P) :
     Subgroup.centralizer ({k * c ^ e * k⁻¹} : Set P) =
       (Subgroup.centralizer ({c} : Set P)).map (MulAut.conj k).toMonoidHom := by
-  rw [← CFSG.Quasithin.Kleidman.centralizer_pow_eq hc he,
-    CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton]
+  rw [← centralizer_pow_eq_of_pow_three hc he,
+    lmap_centralizer]
   rfl
 
 end Conj
@@ -308,7 +297,7 @@ theorem typeQ_step_graded (hp : p.Prime) {P P' : ∀ (T : Type) [Group T], Prop}
     P' (PSimple p L) := by
   obtain ⟨hsimple, hnonab⟩ := chev_pSimple_simple_nonabelian hp hK
   have hap' : IsPGroup p (Subgroup.zpowers a) :=
-    CFSG.LocalAnalysis.GLTheoremA.isPGroup_zpowers_of_pow_eq_one hap
+    ggIsPGroup_zpowers hap
   have hα : chevAut p K ⟨a, ha⟩ ^ p = 1 := chevAut_pow_eq_one p K ha hap
   obtain ⟨e⟩ := nonempty_pSimple_equiv_chevTransfer hp ha hap' hL
   exact hinv _ _ e.symm
@@ -367,8 +356,8 @@ theorem typeQ_core_graded (hp : p.Prime) (hp2 : p ≠ 2) {P : ℕ → ∀ (T : T
   · subst hB1
     exact hbot (n + 1) hnk J hJ
   · obtain ⟨B₁, hB₁B, hidx, d, hdB, hdB₁⟩ :=
-      Inputs2711c.exists_hyperplane' hp (isElemAbelian_mono hA hBA) hB1
-    have hBel : IsElemAbelian p B := isElemAbelian_mono hA hBA
+      GLTheoremA.chevQ_exists_hyperplane hp (RankFourTheoremC.crossRank_isElemAbelian_of_le hA hBA) hB1
+    have hBel : IsElemAbelian p B := RankFourTheoremC.crossRank_isElemAbelian_of_le hA hBA
     have hB₁A : B₁ ≤ A := hB₁B.trans hBA
     have hcard₁ : Nat.card B₁ ≤ p ^ n := by
       have h1 := (B₁.subgroupOf B).card_mul_index
@@ -377,18 +366,18 @@ theorem typeQ_core_graded (hp : p.Prime) (hp2 : p ≠ 2) {P : ℕ → ∀ (T : T
       exact Nat.le_of_mul_le_mul_right hcard hp.pos
     have hX₁K : CFSG.Open.IsKGroup ↥(Subgroup.centralizer (B₁ : Set Y)) :=
       hY.of_injective _ (Subgroup.centralizer (B₁ : Set Y)).subtype_injective
-    have hBX₁ : B ≤ Subgroup.centralizer (B₁ : Set Y) := Inputs2711c.le_centralizer_of_elem hBel hB₁B
+    have hBX₁ : B ≤ Subgroup.centralizer (B₁ : Set Y) := le_centralizer_of_comm' hBel hB₁B
     have hCB : Subgroup.centralizer (B : Set Y) ≤ Subgroup.centralizer (B₁ : Set Y) :=
       Subgroup.centralizer_le hB₁B
     have hJC : GLAPComponent p (Subgroup.centralizer (B : Set Y)) J :=
-      glaPComponent_of_isSubnormal' hp (Inputs2711c.centralizer_facts' hA hAK hKA hBA).2.2 hJ
+      glaPComponent_of_isSubnormal' hp (GLTheoremA.chevQ_centralizer_facts hA hAK hKA hBA).2.2 hJ
     have hJ' : GLAPComponent p (Subgroup.centralizer (B₁ : Set Y) ⊓
         Subgroup.centralizer (B : Set Y)) J := by
       rwa [inf_eq_right.2 hCB]
     obtain ⟨𝒞, hcomp, hsup, hinv', htrans⟩ := h183 Y _ hX₁K p hp B hBX₁ hBel J hJ'
     have hCP : ∀ C ∈ 𝒞, P n (PSimple p C) := fun C hC =>
       ih (by omega) B₁ hB₁A hcard₁ C
-        (Inputs2711c.pcomp_of_centralizer' hp hA hAK hKA hB₁A (hcomp C hC))
+        (GLTheoremA.chevQ_pcomp_of_centralizer hp hA hAK hKA hB₁A (hcomp C hC))
     have hJle : J ≤ ⨆ C ∈ 𝒞, C := by
       rw [hsup]
       exact (gLBConj_one J).symm.le.trans (le_iSup₂
@@ -416,7 +405,7 @@ theorem typeQ_core_graded (hp : p.Prime) (hp2 : p ≠ 2) {P : ℕ → ∀ (T : T
       have hdN : d ∈ Subgroup.normalizer (C : Set Y) := by
         rw [mem_normalizer_iff_gLBConj_eq]
         exact hall _ (hinv' C hC d hdB)
-      have hBeq := Inputs2711c.eq_sup_zpowers' hp hB₁B hidx hdB hdB₁
+      have hBeq := eq_sup_zpowers_of_index_prime hp hB₁B hidx hdB hdB₁
       have hCeq : C ⊓ Subgroup.centralizer (B : Set Y) =
           C ⊓ Subgroup.centralizer ({d} : Set Y) := by
         refine le_antisymm (inf_le_inf_left C (Subgroup.centralizer_le (by simpa using hdB))) ?_
@@ -456,15 +445,15 @@ theorem typeClosure_graded (hp : p.Prime) (hp2 : p ≠ 2) {P : ℕ → ∀ (T : 
   have hAH : A ≤ H := le_sup_right
   have hKX : CFSG.Open.IsKGroup ↥K := CFSG.Open.IsKGroup.of_le hX hK.1
   have hHK : CFSG.Open.IsKGroup ↥H :=
-    chevTools_isKGroup_sup hp hKX hAK (isPGroup_of_isElemAbelian hA)
+    GLTheoremA.chevTools_isKGroup_sup_of_prime hp hKX hAK (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA)
   have hKK : GLAPComponent p K K := glaPComponent_of_le hp hK le_rfl hK.1
   have hK' : GLAPComponent p (K.subgroupOf H) (K.subgroupOf H) :=
     glaPComponent_subgroupOf hp hKH hKK
-  obtain ⟨eK⟩ := Inputs2711c.pSimple_equiv_subgroupOf' p hKH
+  obtain ⟨eK⟩ := GLTheoremA.chevQ_pSimple_equiv_subgroupOf p hKH
   have hP' : P 0 (PSimple p (K.subgroupOf H)) := hinv 0 _ _ eK hP
   have hA' : IsElemAbelian p (A.subgroupOf H) := by
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-    · exact Subtype.ext (Subtype.ext (isElemAbelian_commute hA a.2 b.2))
+    · exact Subtype.ext (Subtype.ext (RankThreeUC.S15.tiPair_comm hA a.2 b.2))
     · exact Subtype.ext (by simpa using hA.2 (x : G) hx)
   have hAK' : A.subgroupOf H ≤ Subgroup.normalizer ((K.subgroupOf H : Subgroup H) : Set H) := by
     intro x hx
@@ -478,7 +467,7 @@ theorem typeClosure_graded (hp : p.Prime) (hp2 : p ≠ 2) {P : ℕ → ∀ (T : 
   have hJ1 := glaPComponent_subgroupOf hp hJle hJ
   have hcen : (Subgroup.centralizer (A : Set G)).subgroupOf H =
       Subgroup.centralizer ((A.subgroupOf H : Subgroup H) : Set H) := by
-    rw [← CFSG.HardMathSupport.Solomon.Coordinator.i183_subgroupOf_inf_centralizer hAH,
+    rw [← subgroupOf_centralizer hAH,
       Subgroup.inf_subgroupOf_left]
   have hinf : (K ⊓ Subgroup.centralizer (A : Set G)).subgroupOf H =
       K.subgroupOf H ⊓ Subgroup.centralizer ((A.subgroupOf H : Subgroup H) : Set H) := by
@@ -491,7 +480,7 @@ theorem typeClosure_graded (hp : p.Prime) (hp2 : p ≠ 2) {P : ℕ → ∀ (T : 
     exact hAn
   have hres := typeQ_core_graded hp hp2 hmono hstep hinv h183 (Y := ↥H) hHK hK' hP' hA' hAK' hKA'
     n hnk (A.subgroupOf H) le_rfl hAn' (J.subgroupOf H) hJ1
-  obtain ⟨eJ⟩ := Inputs2711c.pSimple_equiv_subgroupOf' p (hJ.1.trans hJle)
+  obtain ⟨eJ⟩ := GLTheoremA.chevQ_pSimple_equiv_subgroupOf p (hJ.1.trans hJle)
   exact hinv n _ _ eJ.symm hres
 
 end Graded
@@ -507,13 +496,13 @@ theorem glaPComponent_le_glaPLayer_centralizer_sub (hp : p.Prime) (h183 : Input1
     (hAK : A ≤ Subgroup.normalizer (K : Set G)) (hDA : D ≤ A) {J : Subgroup G}
     (hJ : GLAPComponent p (K ⊓ Subgroup.centralizer (A : Set G)) J) :
     J ≤ GLAPLayer p (K ⊓ Subgroup.centralizer (D : Set G)) := by
-  have hApg : IsPGroup p A := isPGroup_of_isElemAbelian hA
+  have hApg : IsPGroup p A := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA
   set H : Subgroup G := K ⊔ A with hH
   have hHN : H ≤ Subgroup.normalizer (K : Set G) := sup_le Subgroup.le_normalizer hAK
-  have hHK : CFSG.Open.IsKGroup ↥H := chevTools_isKGroup_sup hp hK hAK hApg
+  have hHK : CFSG.Open.IsKGroup ↥H := GLTheoremA.chevTools_isKGroup_sup_of_prime hp hK hAK hApg
   set X₁ : Subgroup G := H ⊓ Subgroup.centralizer (D : Set G) with hX₁
   have hX₁K : CFSG.Open.IsKGroup ↥X₁ := CFSG.Open.IsKGroup.of_le hHK inf_le_left
-  have hAX₁ : A ≤ X₁ := le_inf le_sup_right (Inputs2711c.le_centralizer_of_elem hA hDA)
+  have hAX₁ : A ≤ X₁ := le_inf le_sup_right (le_centralizer_of_comm' hA hDA)
   have heq : X₁ ⊓ Subgroup.centralizer (A : Set G) = H ⊓ Subgroup.centralizer (A : Set G) := by
     rw [hX₁, inf_assoc, inf_eq_right.2 (Subgroup.centralizer_le hDA)]
   have hSX : K ⊓ Subgroup.centralizer (A : Set G) ≤ H ⊓ Subgroup.centralizer (A : Set G) :=
@@ -532,7 +521,7 @@ theorem glaPComponent_le_glaPLayer_centralizer_sub (hp : p.Prime) (h183 : Input1
     exact (gLBConj_one J).symm.le.trans (le_iSup₂
       (f := fun g (_ : g ∈ GLAPLayer p X₁) => GLBConj g J) (1 : G) (Subgroup.one_mem _))
   refine hJle.trans (iSup₂_le fun C hC => ?_)
-  have hCK : C ≤ K := chevTools_perfect_le_of_sup hp hAK hApg ((hcomp C hC).1.trans inf_le_left)
+  have hCK : C ≤ K := GLTheoremA.chevTools_perfect_le_of_sup_of_prime hp hAK hApg ((hcomp C hC).1.trans inf_le_left)
     (glaPComponent_perfect (hcomp C hC))
   exact le_sSup (glaPComponent_of_le hp (hcomp C hC) (le_inf hCK ((hcomp C hC).1.trans inf_le_right))
     (inf_le_inf_right _ le_sup_left))
@@ -549,7 +538,7 @@ omit [Finite X] in
 theorem subgroupOf_inf_centralizer_eq {L : Subgroup X} {k : X} (hk : k ∈ L) :
     (L ⊓ Subgroup.centralizer ({k} : Set X)).subgroupOf L =
       fixSubgroup (MulAut.conj (⟨k, hk⟩ : ↥L)) := by
-  rw [Inputs1415.fixSubgroup_conj]
+  rw [GLTheoremA.u42_fix_conj]
   ext y
   simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
   constructor
@@ -572,8 +561,8 @@ theorem transfer_barHom (hp : p.Prime) {L B : Subgroup X}
     (inf_le_left : L ⊓ Subgroup.centralizer ({(k : X)} : Set X) ≤ L) hJ
   rw [subgroupOf_inf_centralizer_eq k.2] at hJ'
   obtain ⟨hI, ⟨eI⟩⟩ := Inputs1415.center_transfer hp _ hJ'
-  rw [CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj, Inputs1415.fixSubgroup_conj] at hI
-  obtain ⟨e0⟩ := Inputs2711c.pSimple_equiv_subgroupOf' p hJL
+  rw [CFSG.ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj, GLTheoremA.u42_fix_conj] at hI
+  obtain ⟨e0⟩ := GLTheoremA.chevQ_pSimple_equiv_subgroupOf p hJL
   exact ⟨hI, ⟨e0.trans eI⟩⟩
 
 theorem eq_of_transfer_barHom (hp : p.Prime) {L B : Subgroup X}
@@ -609,7 +598,7 @@ theorem pow_pRank_dvd_card_centralizer (hp : p.Prime) {L B : Subgroup X} (hB : I
     rw [← hRB] at hle'
     exact Nat.le_of_mul_le_mul_right hle' hB₀pos
   have h2 := CFSG.HardMathSupport.Timmesfeld.Coordinator.pRank_centerQuotient_le_of_not_dvd hp hZL
-  have h3 : Nat.card R = p ^ CFSG.Open.pRank p R := Inputs27.card_eq_pow_pRank hp hRel
+  have h3 : Nat.card R = p ^ CFSG.Open.pRank p R := Claims1116.card_eq_pow_pRank' hp hRel
   have h4 : CFSG.Open.pRank p (⊤ : Subgroup (↥L ⧸ Subgroup.center ↥L)) ≤ CFSG.Open.pRank p R := by
     have := (Nat.pow_le_pow_iff_right hp.one_lt).1 (h3 ▸ h1)
     omega
@@ -639,7 +628,7 @@ theorem census_barHom (hp : p.Prime) {L B : Subgroup X} (hB : IsElemAbelian p B)
     he ((barHom_eq_one_iff hin e).1 (σ.injective (h.trans (map_one σ).symm)))
   have htp : σ t ^ p = 1 := by
     rw [← map_pow, (isElemAbelian_range_barHom hB hin).2 _ ⟨e, rfl⟩, map_one]
-  have hmap := CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton σ t
+  have hmap := lmap_centralizer σ t
   have hdvd : p ^ CFSG.Open.pRank p (⊤ : Subgroup Q) ∣
       Nat.card (Subgroup.centralizer ({σ t} : Set Q)) := by
     rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt σ, ← hmap,
@@ -676,15 +665,15 @@ theorem typeClosure_of_unique (hp : p.Prime) (hp2 : p ≠ 2) {P : ∀ (T : Type)
       GLAPComponent p (L ⊓ Subgroup.centralizer ({e} : Set G)) C' → C = C')
     {J : Subgroup G} (hJ : GLAPComponent p (L ⊓ Subgroup.centralizer (E : Set G)) J) :
     P (PSimple p J) := by
-  have hEpg : IsPGroup p E := isPGroup_of_isElemAbelian hE
+  have hEpg : IsPGroup p E := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hE
   set H : Subgroup G := L ⊔ E with hH
   have hHN : H ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer hEN
-  have hHK : CFSG.Open.IsKGroup ↥H := chevTools_isKGroup_sup hp hLK hEN hEpg
+  have hHK : CFSG.Open.IsKGroup ↥H := GLTheoremA.chevTools_isKGroup_sup_of_prime hp hLK hEN hEpg
   set X₁ : Subgroup G := H ⊓ Subgroup.centralizer ({e} : Set G) with hX₁
   have hX₁K : CFSG.Open.IsKGroup ↥X₁ := CFSG.Open.IsKGroup.of_le hHK inf_le_left
   have heE : ({e} : Set G) ⊆ E := Set.singleton_subset_iff.2 he
   have hEX₁ : E ≤ X₁ := le_inf le_sup_right
-    (Inputs2711c.le_centralizer_of_elem hE (Subgroup.zpowers_le.2 he) |>.trans
+    (le_centralizer_of_comm' hE (Subgroup.zpowers_le.2 he) |>.trans
       (Subgroup.centralizer_le (by
         rw [Set.singleton_subset_iff]
         exact Subgroup.mem_zpowers e)))
@@ -705,7 +694,7 @@ theorem typeClosure_of_unique (hp : p.Prime) (hp2 : p ≠ 2) {P : ∀ (T : Type)
   obtain ⟨𝒞, hcomp, hsup, hinv', -⟩ := h183 G X₁ hX₁K p hp E hEX₁ hE J hJ'
   have hcompL : ∀ C ∈ 𝒞, GLAPComponent p (L ⊓ Subgroup.centralizer ({e} : Set G)) C := by
     intro C hC
-    have hCL : C ≤ L := chevTools_perfect_le_of_sup hp hEN hEpg ((hcomp C hC).1.trans inf_le_left)
+    have hCL : C ≤ L := GLTheoremA.chevTools_perfect_le_of_sup_of_prime hp hEN hEpg ((hcomp C hC).1.trans inf_le_left)
       (glaPComponent_perfect (hcomp C hC))
     exact glaPComponent_of_le hp (hcomp C hC) (le_inf hCL ((hcomp C hC).1.trans inf_le_right))
       (inf_le_inf_right _ le_sup_left)
@@ -751,7 +740,7 @@ theorem exists_card_sq (hp : p.Prime) {E : Subgroup X} (hE : IsElemAbelian p E)
     rw [Nat.card_zpowers]
     exact (orderOf_dvd_of_pow_eq_one hxp).trans (dvd_pow_self p (by norm_num))
   have h2 : p ^ 2 ∣ Nat.card E := by
-    rw [Inputs27.card_eq_pow_pRank hp hE]
+    rw [Claims1116.card_eq_pow_pRank' hp hE]
     exact Nat.pow_dvd_pow p hE2
   obtain ⟨D, hD, hxD, hDE⟩ := Sylow.exists_subgroup_card_pow_prime_le_le hp h1 h2
     (Subgroup.zpowers_le.2 hx)
@@ -782,8 +771,8 @@ theorem exists_jD (hp : p.Prime) (hp2 : p ≠ 2) (h183 : Input18_3_4)
   have hJ0L : J0 ≤ L := hJ0.1.trans hΓL
   have hLK' : CFSG.Open.IsKGroup ↥L := CFSG.KCore.KGroupAllSimple.kGroupNonab hLK
   have hJ0K : CFSG.Open.IsKGroup ↥J0 := CFSG.Open.IsKGroup.of_le hLK' hJ0L
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hB hEB
-  have hDel : IsElemAbelian p D := isElemAbelian_mono hEel hDE
+  have hEel : IsElemAbelian p E := RankFourTheoremC.crossRank_isElemAbelian_of_le hB hEB
+  have hDel : IsElemAbelian p D := RankFourTheoremC.crossRank_isElemAbelian_of_le hEel hDE
   have hEN : E ≤ Subgroup.normalizer (J0 : Set X) :=
     Inputs2711c.le_normalizer_of_component hp hB hBN hJ0 hEB hJ
   have hJle := glaPComponent_le_glaPLayer_centralizer_sub hp h183 hJ0K hEel hEN hDE hJ
@@ -804,7 +793,7 @@ theorem exists_jD (hp : p.Prime) (hp2 : p ≠ 2) (h183 : Input18_3_4)
       omega
   have hq0 : CFSG.Open.IsQuasisimple ↥J0 := hJ0.2.2
   have hdvd0 : Nat.card (PSimple p JD) ∣ Nat.card J0 :=
-    (Inputs2711c.card_pSimple_dvd p JD).trans (Subgroup.card_dvd_of_le hJDJ0)
+    (S265C.card_pSimple_dvd p JD).trans (Subgroup.card_dvd_of_le hJDJ0)
   rcases Inputs2711c.j0_trichotomy hp3 hq0 hJt with ⟨hZ, hA0⟩ | h720 | h20160 | h25920 | h60
   · left
     have eZ : (↥J0 ⧸ Subgroup.center ↥J0) ≃* ↥J0 :=
@@ -974,12 +963,6 @@ theorem selfComp (hp : p.Prime) (hOrd : SporadicOrdersTable) {name : TauCeti.Spo
     (Inputs2711c.glaPPrimeCore_eq_bot_of_simple hp hpLZ) (QuotientGroup.mk' (Subgroup.center ↥L))
     (QuotientGroup.mk'_surjective _)
   exact ⟨hLL, ⟨ePL.trans eS⟩⟩
-
-theorem pRank_eq_two (hp : p.Prime) {D : Subgroup X} (hD : IsElemAbelian p D)
-    (hc : Nat.card D = p ^ 2) : CFSG.Open.pRank p D = 2 := by
-  have h := Inputs27.card_eq_pow_pRank hp hD
-  rw [hc] at h
-  exact (Nat.pow_right_injective hp.two_le h).symm
 
 end Orders
 
@@ -1162,10 +1145,10 @@ theorem sporPairCase_M_three (h183 : Input18_3_4)
   exfalso
   have hc := hcen (Inputs2711c.isKGroup_carrier hLK hname hBr)
   obtain ⟨e, he, heC⟩ := Inputs2711b.exists_not_mem_centralizer hp hEB hE2 hC1
-  have hEel : IsElemAbelian 3 E := isElemAbelian_mono hB hEB
+  have hEel : IsElemAbelian 3 E := RankFourTheoremC.crossRank_isElemAbelian_of_le hB hEB
   obtain ⟨D, hDE, heD, hDc⟩ := exists_card_sq hp hEel hE2 he
-  have hDel : IsElemAbelian 3 D := isElemAbelian_mono hEel hDE
-  have hD2r : 2 ≤ CFSG.Open.pRank 3 D := (pRank_eq_two hp hDel hDc).ge
+  have hDel : IsElemAbelian 3 D := RankFourTheoremC.crossRank_isElemAbelian_of_le hEel hDE
+  have hD2r : 2 ≤ CFSG.Open.pRank 3 D := (UniquenessCase.UC22.pRank_eq_two_of_isElemAbelian hp hDel hDc).ge
   have hDC : ¬ D ≤ Subgroup.centralizer (L : Set X) := fun h => heC (h heD)
   have hpS : 3 ∣ sporOrd .M := by simp only [sporOrd, CFSG.Open.orderMonster]; norm_num
   have h12 : ¬ sporOrd .M ∣ Nat.factorial 12 := fun h =>

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreRL2Central
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -53,14 +56,14 @@ theorem exists_conj_eq_of_conj_eq [Finite G] (hc : PartC T Q P₁ e u) (hcyc : I
     ((Subgroup.mem_normalizer_iff.mp (hTv hxT) v).mp (Subgroup.mem_zpowers v))
   have hvu : v * u = u * v := hc.commute v hvQ u hc.self_mem
   set D := T ⊓ Subgroup.normalizer (Subgroup.zpowers x : Set G) with hD
-  have huD : u ∈ D := ⟨hc.right_le hc.self_mem, mem_normalizer_zpowers_of_conj_mem
+  have huD : u ∈ D := ⟨hc.right_le hc.self_mem, mem_normalizer_zpowers
     (by rw [hc.conj_swap hxu]; exact mul_centralElt_mem_zpowers hxx)⟩
-  have hvD : v ∈ D := ⟨hc.left_le hvQ, mem_normalizer_zpowers_of_conj_mem
+  have hvD : v ∈ D := ⟨hc.left_le hvQ, mem_normalizer_zpowers
     (by rw [hc.conj_swap hxv]; exact mul_centralElt_mem_zpowers hxx)⟩
   have hD'X : D.map (MulAut.conj g).toMonoidHom ≤
       Subgroup.normalizer (Subgroup.zpowers u : Set G) := by
     rintro _ ⟨d, ⟨-, hdN⟩, rfl⟩
-    refine mem_normalizer_zpowers_of_conj_mem ?_
+    refine mem_normalizer_zpowers ?_
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp
       ((Subgroup.mem_normalizer_iff.mp hdN x).mp (Subgroup.mem_zpowers x))
     refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
@@ -69,7 +72,7 @@ theorem exists_conj_eq_of_conj_eq [Finite G] (hc : PartC T Q P₁ e u) (hcyc : I
     group
   have hD'p : IsPGroup 2 (D.map (MulAut.conj g).toMonoidHom) :=
     (hc.isPGroup.to_le inf_le_left).map _
-  obtain ⟨k, hkX, hk⟩ := exists_conj_mem_sylow_of_le S (hST ▸ hnorm) hD'X hD'p
+  obtain ⟨k, hkX, hk⟩ := exists_conj_le_of_le S (hST ▸ hnorm) hD'X hD'p
   set σ := MulAut.conj (k * g) with hσ
   have hσT : ∀ d ∈ D, σ d ∈ T := fun d hd => by
     have h1 := hk (g * d * g⁻¹) ⟨d, hd, rfl⟩
@@ -95,7 +98,7 @@ theorem exists_conj_eq_of_conj_eq [Finite G] (hc : PartC T Q P₁ e u) (hcyc : I
     rw [← hσe, Ne, σ.injective.eq_iff]
     exact hc.mul_ne_centralElt hvQ hc.self_mem hvv
   obtain ⟨q, hq, hqz⟩ := hc.exists_mul_self_of_comm
-    (fun p hp p' hp' => comm_right_of_isCyclic hcyc hp hp') hz₁T hz₁2 hz₁e
+    (fun p hp p' hp' => mul_comm_of_isCyclic hcyc hp hp') hz₁T hz₁2 hz₁e
   have hqu := hc.commute q hq u hc.self_mem
   have hqq : q * q = e := by
     have h1 : q * u * (q * u) = 1 := by rw [← hqz, ← map_mul, hzz, map_one]
@@ -131,7 +134,7 @@ theorem exists_conj_eq_of_conj_eq [Finite G] (hc : PartC T Q P₁ e u) (hcyc : I
       obtain ⟨q', hq', p', hp', hqp'⟩ := hc.mem_sup_iff.mp hv₁s
       rw [← hqp']
       calc q' * p' * u = q' * (p' * u) := by group
-        _ = q' * (u * p') := by rw [comm_right_of_isCyclic hcyc hp' hc.self_mem]
+        _ = q' * (u * p') := by rw [mul_comm_of_isCyclic hcyc hp' hc.self_mem]
         _ = u * (q' * p') := by rw [← mul_assoc, hc.commute q' hq' u hc.self_mem]; group
     have hσxv : σ x * σ v * (σ x)⁻¹ = σ v * e := by
       rw [← map_inv, ← map_mul, ← map_mul, hxv, map_mul, hσe]
@@ -209,7 +212,7 @@ theorem conj_ne_self_of_isCyclic [Finite G] (hc : PartC T Q P₁ e u) (hcyc : Is
     calc p * (v * u) = p * v * u := by group
       _ = v * p * u := by rw [hc.commute v hvQ p hp]
       _ = v * (p * u) := by group
-      _ = v * u * p := by rw [comm_right_of_isCyclic hcyc hp hc.self_mem]; group
+      _ = v * u * p := by rw [mul_comm_of_isCyclic hcyc hp hc.self_mem]; group
   have heK : e ∈ K := by
     have h := Subgroup.commutator_mem_commutator (hP₁C u hc.self_mem) hyC
     rwa [commutatorElement_def, show u * y * u⁻¹ * y⁻¹ = u * (y * u * y⁻¹)⁻¹ by group,

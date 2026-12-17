@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmallMain
 public import CFSG.ClassicalInvolution.Q3.TA3LeafTwistedG2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,31 +13,6 @@ open CFSG.ComponentClassification.LiteratureLocal
 open CFSG.ClassicalInvolution.Q3 CFSG.ClassicalInvolution.Q3.TA3
 open CFSG.CGT.PushingUpLit.SolKNA.R4
 open scoped MatrixGroups commutatorElement
-
-theorem isQuasisimple_of_simple_nonab {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (h : ∃ a b : Q, a * b ≠ b * a) : CFSG.IsQuasisimple Q := by
-  have hZ : Subgroup.center Q = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h' | h'
-    · exact h'
-    · obtain ⟨a, b, hab⟩ := h
-      exact absurd ((Subgroup.mem_center_iff.mp (h' ▸ Subgroup.mem_top b)) a) hab
-  have hperf : Group.IsPerfect Q := by
-    refine Group.isPerfect_def.mpr ?_
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h' | h'
-    · exfalso
-      obtain ⟨a, b, hab⟩ := h
-      have h1 : ⁅a, b⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h']
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      exact hab (commutatorElement_eq_one_iff_mul_comm.mp h1)
-    · exact h'
-  have e : (Q ⧸ Subgroup.center Q) ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨hperf, e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := h
-  refine ⟨e.symm a, e.symm b, fun h' => hab ?_⟩
-  have := congrArg e h'
-  simpa using this
 
 
 theorem twinCyc4_twistedG2 {X : Type} [Group X] {f : ℕ}
@@ -70,7 +46,7 @@ theorem twinCyc4_twistedG2 {X : Type} [Group X] {f : ℕ}
     intro c hc
     rw [← hsup] at hc
     obtain ⟨x, hx, l, hl, rfl⟩ :=
-      (CFSG.QuasithinUnique.ComponentSplitting.mem_sup_iff_of_commute hcomm).mp hc
+      (mem_sup_iff_of_comm hcomm).mp hc
     exact ⟨x, hx, l, hl, rfl⟩
   have hCL : ∀ c ∈ C, ∀ l ∈ L, c * l * c⁻¹ ∈ L := by
     intro c hc l hl
@@ -87,7 +63,7 @@ theorem twinCyc4_twistedG2 {X : Type} [Group X] {f : ℕ}
     exact hCL c hc l hl
   have hLsub : CFSG.Open.IsSubnormal L C :=
     CFSG.Open.IsSubnormal.step hLC hLn (CFSG.Open.IsSubnormal.refl C)
-  have hLq : CFSG.IsQuasisimple ↥L := isQuasisimple_of_simple_nonab hLnab
+  have hLq : CFSG.IsQuasisimple ↥L := LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hLnab
   have huC : u ∈ C := hNsub.le huN
   have huL := commute_of_solvable_subnormal hLsub hLq hNsub hNs
   have hucent : (⟨u, huC⟩ : ↥C) ∈ Subgroup.center C := by

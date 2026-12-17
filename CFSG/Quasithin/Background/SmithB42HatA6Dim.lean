@@ -8,6 +8,8 @@ public import CFSG.Quasithin.Background.B4HypCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3D4Gen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42TypeListAux
+import CFSG.Shared.Quasithin.Background.B4HypCore
+import CFSG.Shared.Quasithin.Background.Module
 
 public section
 
@@ -30,10 +32,6 @@ theorem iInf_fixV_le_fixV_closure {m : ℕ} (A : Fin m → Subgroup (MulAut V)) 
     calc a⁻¹ v = a⁻¹ (a v) := by rw [ha]
       _ = v := by rw [← MulAut.mul_apply, inv_mul_cancel, MulAut.one_apply]
 
-theorem card_fixV_conj (A : Subgroup (MulAut V)) (l : MulAut V) :
-    Nat.card (fixV (A.map (MulAut.conj l).toMonoidHom)) = Nat.card (fixV A) :=
-  CFSG.Quasithin.ConjTransport.card_fixV_map_conj A l
-
 theorem card_le_pow_of_le_closure [Finite V] {A L : Subgroup (MulAut V)} (hL : fixV L = ⊥)
     {m : ℕ} (l : Fin m → MulAut V)
     (hle : L ≤ Subgroup.closure (⋃ i, ((A.map (MulAut.conj (l i)).toMonoidHom :
@@ -50,7 +48,7 @@ theorem card_le_pow_of_le_closure [Finite V] {A L : Subgroup (MulAut V)} (hL : f
     intro i
     have e1 := (fixV (A.map (MulAut.conj (l i)).toMonoidHom)).card_mul_index
     have e2 := (fixV A).card_mul_index
-    rw [card_fixV_conj] at e1
+    rw [QuasithinUnique.B42A57.card_fixV_map_conj] at e1
     have hpos : 0 < Nat.card (fixV A) := Nat.card_pos
     exact Nat.eq_of_mul_eq_mul_left hpos (e1.trans e2.symm)
   simp only [h2, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at h1
@@ -61,19 +59,13 @@ section B4
 
 variable [Finite V] {G L : Subgroup (MulAut V)}
 
-theorem le_of_b4Hyp_core (hHyp : B4HypCore G L) : L ≤ G := hHyp.1 ▸ quasithinGenFitting_le G
-
-theorem le_normalizer_of_b4Hyp_core (hHyp : B4HypCore G L) :
-    G ≤ Subgroup.normalizer (L : Set (MulAut V)) :=
-  hHyp.1 ▸ le_normalizer_quasithinGenFitting G
-
 theorem inf_centralizer_le_of_b4Hyp_core (hHyp : B4HypCore G L) :
     G ⊓ Subgroup.centralizer (L : Set (MulAut V)) ≤ L :=
   hHyp.1 ▸ centralizer_quasithinGenFitting_le G
 
 theorem irr_of_b4Hyp_core (hHyp : B4HypCore G L) :
     ∀ J : Subgroup V, (∀ l ∈ L, ∀ v ∈ J, l v ∈ J) → J = ⊥ ∨ J = ⊤ :=
-  CFSG.QuasithinUnique.Bridge.TypeList.irr_of_isIrrSec hHyp.2.2
+  B42Ln.irr_of_isIrrSec hHyp.2.2
 
 theorem fixV_eq_bot_of_b4Hyp_core (hHyp : B4HypCore G L) : fixV L = ⊥ := by
   rcases irr_of_b4Hyp_core hHyp (fixV L) (fun l _ v hv => by rw [hv l ‹_›]; exact hv) with h | h
@@ -86,11 +78,11 @@ theorem fixV_eq_bot_of_b4Hyp_core (hHyp : B4HypCore G L) : fixV L = ⊥ := by
       exact this x hx
     exact hab (Subtype.ext ((htriv a ha).trans (htriv b hb).symm))
 
-theorem le_of_b4Hyp (hHyp : B4Hyp G L) : L ≤ G := le_of_b4Hyp_core hHyp.core
+theorem le_of_b4Hyp (hHyp : B4Hyp G L) : L ≤ G := B42Ln.le_G_core hHyp.core
 
 theorem le_normalizer_of_b4Hyp (hHyp : B4Hyp G L) :
     G ≤ Subgroup.normalizer (L : Set (MulAut V)) :=
-  le_normalizer_of_b4Hyp_core hHyp.core
+  B42L2.le_normalizer_of_b4HypCore hHyp.core
 
 theorem inf_centralizer_le_of_b4Hyp (hHyp : B4Hyp G L) :
     G ⊓ Subgroup.centralizer (L : Set (MulAut V)) ≤ L :=
@@ -204,7 +196,7 @@ private theorem short_generation_image {G L : Subgroup (MulAut V)}
     rw [Subgroup.mem_bot]
     exact congrArg Subtype.val h2
   have hAel : CFSG.IsElementaryAbelian 2 ↥A :=
-    B1.isElementaryAbelian_of_isElemAbelian2 hAe
+    CGT.PushingUpLit.CGT6.isElementaryAbelian_two_of hAe
   have : CFSG.IsElementaryAbelian 2 ↥(A.subgroupOf G) :=
     CFSG.IsElementaryAbelian.subgroupOf hAG
   exact ⟨hcardA, CFSG.IsElementaryAbelian.map (outAct (L.subgroupOf G) eQ)⟩
@@ -256,8 +248,8 @@ theorem short_generation_core (hHyp : B4HypCore G L) (hP : B42TypeHatA6 ↥L)
         L ≤ Subgroup.closure (⋃ i, ((A.map (MulAut.conj (l i)).toMonoidHom :
           Subgroup (MulAut V)) : Set (MulAut V))) := by
   obtain ⟨hq, hZ3, ⟨eL⟩⟩ := hP
-  have hLG := le_of_b4Hyp_core hHyp
-  have hGN := le_normalizer_of_b4Hyp_core hHyp
+  have hLG := B42Ln.le_G_core hHyp
+  have hGN := B42L2.le_normalizer_of_b4HypCore hHyp
   have hCL := inf_centralizer_le_of_b4Hyp_core hHyp
   have : (L.subgroupOf G).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLG).2 hGN
@@ -279,10 +271,6 @@ theorem short_generation (hHyp : B4Hyp G L) (hP : B42TypeHatA6 ↥L) {A : Subgro
 
 end B4
 
-
-theorem mem_fixV_zpowers_iff {a : MulAut V} {v : V} :
-    v ∈ fixV (Subgroup.zpowers a) ↔ a v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
 
 section Card
 
@@ -432,7 +420,7 @@ theorem exists_center_gen_core (hHyp : B4HypCore G L) (hP : B42TypeHatA6 ↥L) :
           rw [hv _ (Subgroup.zpow_mem_zpowers _ k)]
     rcases irr_of_b4Hyp_core hHyp _ hinv with h | h
     · intro v hv
-      have : v ∈ fixV (Subgroup.zpowers (z : MulAut V)) := (mem_fixV_zpowers_iff).2 hv
+      have : v ∈ fixV (Subgroup.zpowers (z : MulAut V)) := (Vol2.Ch10.SecB.KL7.mem_fixV_zp).2 hv
       rw [h, Subgroup.mem_bot] at this
       exact this
     · exfalso
@@ -447,16 +435,12 @@ theorem exists_center_gen (hHyp : B4Hyp G L) (hP : B42TypeHatA6 ↥L) :
   exists_center_gen_core hHyp.core hP
 
 
-theorem index_le_of_offender {X A : Subgroup (MulAut V)} (hA : IsFFStarOffender X A) :
-    (fixV A).index ≤ Nat.card A :=
-  CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.index_fixV_le_card hA
-
 theorem card_V_core (hV : ∀ v : V, v ^ 2 = 1) (hHyp : B4HypCore G L) (hP : B42TypeHatA6 ↥L)
     {A : Subgroup (MulAut V)} (hA : IsFFStarOffender G A) : Nat.card V = 2 ^ 6 := by
   obtain ⟨r, m, hr, -, -, hmr, l, -, hle⟩ := short_generation_core hHyp hP hA.1 hA.2.1 hA.2.2.1
   have h1 := card_le_pow_of_le_closure (fixV_eq_bot_of_b4Hyp_core hHyp) l hle
   have hup : Nat.card V ≤ 2 ^ 6 := by
-    refine h1.trans ((Nat.pow_le_pow_left (index_le_of_offender hA) m).trans ?_)
+    refine h1.trans ((Nat.pow_le_pow_left (QuasithinUnique.B42A57.index_fixV_le hA) m).trans ?_)
     rw [hr, ← pow_mul]
     exact Nat.pow_le_pow_right (by norm_num) (by rw [mul_comm]; exact hmr)
   obtain ⟨z, hzcen, h3, hz1, hfp⟩ := exists_center_gen_core hHyp hP

@@ -171,7 +171,7 @@ theorem permData_absurd (hNP : NoPermL_w31) {G : Type} [Group G] [Finite G] (T L
     (hD : PermData (star H T) (star H (Subgroup.normalizer (L : Set G) ⊓ H)) (star H (T ⊓ L))) :
     False := by
   obtain ⟨p, Ns, Us, n, r, hp, hp3, hNsM, hTsN, hUsT, hUsN, hNsU, hNp, hn, hr, hmoved⟩ := hD
-  have hT2 : IsPGroup 2 T := (isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow
+  have hT2 : IsPGroup 2 T := (isSylowTwoOf_of_isSylowTwo hH.hyp.sylow
     (le_sup_right : T ≤ L ⊔ T)).2.1
   obtain ⟨P, hPL, hP0, hPp, hperm⟩ := exists_pSubgroup_of_star hp (by omega) hT2 hTH
     hH.hyp.normalizes hQT hNsM hTsN hUsT hUsN hNsU hNp hn hr hmoved

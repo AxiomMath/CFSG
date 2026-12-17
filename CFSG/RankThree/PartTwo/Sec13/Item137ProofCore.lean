@@ -17,7 +17,6 @@ import CFSG.RankThree.Asc83Table.GL23
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -36,6 +35,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 import CFSG.RankThree.PartTwo.Sec11.Data
 import CFSG.RankThree.PartTwo.Sec6.Statements
 import Certificates.Certificate43
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -147,7 +149,7 @@ theorem exists_tau_of_config (h131 : Item131) (hspor : SporadicModels131) {A L P
     Subgroup.mem_centralizer_singleton_iff.mp (h.le_centralizer hl)
   obtain ⟨-, hE3, hE27, ⟨eGL⟩⟩ := hcfg.facts (Or.inl rfl)
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hEdec, -⟩ := hcfg
-  have hB3 : CFSG.Assembly.IsElemAbelian 3 (E ⊓ L) := isElemAbelian_inf_right hE3 L
+  have hB3 : CFSG.Assembly.IsElemAbelian 3 (E ⊓ L) := Sec18.Item185Proof.irr_isElemAbelian_inf hE3 L
   have h9 : Nat.card (E ⊓ L : Subgroup G) = 9 := by
     have hcomm : ∀ x ∈ Subgroup.zpowers c, ∀ y ∈ E ⊓ L, x * y = y * x := by
       intro x hx y hy
@@ -172,7 +174,7 @@ theorem item137Core_of (h131 : Item131) (h133 : Item133) (h13S : Sec17.Item13Set
   obtain ⟨-, hE3, hE27, ⟨eGL⟩⟩ := hcfg.facts (Or.inl rfl)
   have hcfg' := hcfg
   obtain ⟨hP, hAP, -, -, -, -, -, -, -, -, -, -, -, -, -, hEdec, -⟩ := hcfg'
-  have hB3 : CFSG.Assembly.IsElemAbelian 3 (E ⊓ L) := isElemAbelian_inf_right hE3 L
+  have hB3 : CFSG.Assembly.IsElemAbelian 3 (E ⊓ L) := Sec18.Item185Proof.irr_isElemAbelian_inf hE3 L
   have h9 : Nat.card (E ⊓ L : Subgroup G) = 9 := by
     have hcomm : ∀ x ∈ Subgroup.zpowers c, ∀ y ∈ E ⊓ L, x * y = y * x := by
       intro x hx y hy
@@ -208,7 +210,7 @@ theorem item137Core_of (h131 : Item131) (h133 : Item133) (h13S : Sec17.Item13Set
     obtain ⟨-, ⟨-, hM12z⟩, -⟩ := hspor'
     obtain ⟨φ⟩ := hM
     have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-      center_eq_bot_of_mulEquiv φ hM12z
+      GorensteinWalter.center_eq_bot_of_mulEquiv φ hM12z
     have hXcL : E ≤ Subgroup.zpowers c ⊔ L := hEdec ▸ sup_le_sup_left inf_le_right _
     have hKL := eq_of_mem_thetaComponentsAt_of_maximal h.orderOf_eq h.mem_thetaComponentsAt hZ
       hXcL hE3 (fun F' hF' hXF' => (hXF.2.1 F' hF' hXF') ▸ le_rfl)
@@ -340,7 +342,7 @@ theorem item137Core_of (h131 : Item131) (h133 : Item133) (h13S : Sec17.Item13Set
       apply hec
       have hgH := hU hg
       have h1 : (Subgroup.zpowers c).map (MulAut.conj g⁻¹).toMonoidHom = Subgroup.zpowers c :=
-        map_conj_eq_iff_mem_normalizer.mpr (inv_mem hgH)
+        dcm_map_conj_eq_iff.mpr (inv_mem hgH)
       have h2 : Subgroup.zpowers e =
           (Subgroup.zpowers c).map (MulAut.conj g⁻¹).toMonoidHom := by
         rw [hgc, MonoidHom.map_zpowers, MonoidHom.map_zpowers]

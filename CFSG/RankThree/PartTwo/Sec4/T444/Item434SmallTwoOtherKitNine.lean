@@ -3,6 +3,8 @@ module
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434Kit
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -22,7 +24,7 @@ theorem layer_le_of_closure_coprime_nine (h : Ctx434Core G A M Q)
     layer G ≤ M := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Group.IsPerfect (layer G) := h.isQuasisimple.1
-  have hinj := conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   set φ := layerQuot e with hφ
   have hZ : IsPGroup 3 ((⊤ : Subgroup (layer G)) ⊓ φ.ker : Subgroup (layer G)) := by
     rw [top_inf_eq, hφ, ker_layerQuot]
@@ -37,7 +39,7 @@ theorem layer_le_of_closure_coprime_nine (h : Ctx434Core G A M Q)
     have h27 : Nat.card C * Nat.card h.layerStar = 27 := h.card_inf_mul_card_layerStar
     rw [h9] at h27
     omega
-  have hCe : CFSG.Assembly.IsElemAbelian 3 C := Source.isElemAbelian_of_le h.isE27.1 inf_le_left
+  have hCe : CFSG.Assembly.IsElemAbelian 3 C := Open.IsElemAbelian.mono h.isE27.1 inf_le_left
   have hAc : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy =>
     congrArg Subtype.val (h.isE27.1.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   set R : Subgroup (layer G) := M.comap (layer G).subtype with hR
@@ -82,7 +84,7 @@ theorem layer_le_of_closure_coprime_nine (h : Ctx434Core G A M Q)
   have hrange : φ.range ≤ R.map φ := by
     rw [MonoidHom.range_eq_top.mpr (layerQuot_surjective e), ← hgen]
     exact (Subgroup.closure_le _).mpr hlift
-  have htop := eq_top_of_range_le_map φ hker hrange
+  have htop := LieType.Universal.Spin.eq_top_of_range_le_map φ hker hrange
   intro x hx
   have hmem : (⟨x, hx⟩ : layer G) ∈ R := by
     rw [htop]

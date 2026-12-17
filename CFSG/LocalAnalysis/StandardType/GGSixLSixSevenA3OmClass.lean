@@ -104,7 +104,7 @@ theorem torus_card_ge_two (F : SevOm.Frame Q p A r) (hr : 4 ≤ r) (a : Fin r)
   have hv₁k₂ : v₁ i₂ = 0 := by
     rw [hv₁def, Pi.sub_apply, Pi.single_eq_of_ne (Ne.symm h12), Pi.single_eq_of_ne h23,
       sub_zero]
-  exact card_ge_of_two F h₁ h₂ hv₁k₁ hv₂k₂ hv₁k₂
+  exact A8Coord.om4_card_ge_of_two F h₁ h₂ hv₁k₁ hv₂k₂ hv₁k₂
 
 omit [CharP K 2] in
 theorem torus_card_ge_three (F : SevOm.Frame Q p A r) (hr : 5 ≤ r) (a : Fin r)

@@ -26,9 +26,6 @@ private lemma l17_t_comm_rho (hc : Ctx13 t L S x₁ x₂ lam rho tau om) :
   have htcl : t ∈ closure ({t, om} : Set G) := Subgroup.subset_closure (by simp)
   exact Subgroup.mem_centralizer_singleton_iff.mp ((ctx13_T_facts hc).1 htcl)
 
-private lemma l17_t_sq (hc : Ctx13 t L S x₁ x₂ lam rho tau om) : t * t = 1 := by
-  simpa [pow_two] using (ctx13_relations hc).1
-
 private lemma l17_commutator_eq_inv (hc : Ctx17 t L S x₁ x₂ lam rho tau om 𝒮) {p : G}
     (hp : p ∈ ctxP t tau x₁ x₂ rho) :
     ⁅p, t⁆ = (p⁻¹ * (t * p * t⁻¹))⁻¹ := by

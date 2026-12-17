@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.Sec13End18B
 import CFSG.ClassicalInvolution.Q3.Sec13EndS3E8
 import CFSG.ClassicalInvolution.Q3.Sec13End15A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,12 +24,7 @@ variable {Ω : Set (Subgroup G)}
 
 omit [Finite G] in
 private theorem e18d_zGroup_normal (H : Hyp Ω) : (zGroup Ω).Normal :=
-  zGroup_normal_of_conjInvariant H.endHyp.thmD.hyp.conjInvariant
-
-omit [Finite G] in
-private theorem e18d_mem_zGroup {L : Subgroup G} {u : G} (hL : L ∈ Ω)
-    (hu : IsUniqueInvolution L u) : u ∈ zGroup Ω :=
-  Subgroup.subset_closure ⟨L, hL, hu⟩
+  deb_zGroup_normal_of H.endHyp.thmD.hyp.conjInvariant
 
 private theorem e18d_conj_conj (H : Hyp Ω) {s : G} (hs : s ∈ zGroup Ω) (X : Subgroup G) :
     conjSub s (conjSub s X) = X := by
@@ -38,7 +35,7 @@ private theorem e18d_conj_mem_twinSet (H : Hyp Ω) {M : Subgroup G} {r : G}
     (hr : r ∈ Subgroup.centralizer (zGroup Ω : Set G)) {X : Subgroup G}
     (hX : X ∈ twinSet Ω M) : conjSub r X ∈ twinSet Ω M := by
   obtain ⟨hXΩ, z', hz'M, hz'X⟩ := hX
-  have hzD : z' ∈ zGroup Ω := e18d_mem_zGroup hXΩ hz'X
+  have hzD : z' ∈ zGroup Ω := e18b_mem_zGroup hXΩ hz'X
   have hc : z' * r = r * z' := Subgroup.mem_centralizer_iff.mp hr z' hzD
   have e : r * z' * r⁻¹ = z' := by rw [← hc, mul_inv_cancel_right]
   have hconj := hz'X.conj r
@@ -51,33 +48,6 @@ private theorem e18d_iter_conjSub (r : G) (n : ℕ) (X : Subgroup G) :
   induction n with
   | zero => simp
   | succ n ih => rw [Function.iterate_succ_apply', ih, ← conjSub_mul, pow_succ']
-
-omit [Finite G] in
-private theorem e18d_conjSub_sup (q : G) (A B : Subgroup G) :
-    conjSub q (A ⊔ B) = conjSub q A ⊔ conjSub q B :=
-  Subgroup.map_sup A B _
-
-omit [Finite G] in
-private theorem e18d_commutes_sup_right {A B C : Subgroup G} (h1 : Commutes A B)
-    (h2 : Commutes A C) : Commutes A (B ⊔ C) := by
-  intro x hx y hy
-  rw [Subgroup.sup_eq_closure] at hy
-  induction hy using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact h1 x hx y hy
-    · exact h2 x hx y hy
-  | one => simp
-  | mul a b _ _ ha hb =>
-    calc x * (a * b) = (x * a) * b := by group
-      _ = (a * x) * b := by rw [ha]
-      _ = a * (x * b) := by group
-      _ = a * (b * x) := by rw [hb]
-      _ = a * b * x := by group
-  | inv a _ ha =>
-    calc x * a⁻¹ = a⁻¹ * (a * x) * a⁻¹ := by group
-      _ = a⁻¹ * (x * a) * a⁻¹ := by rw [ha]
-      _ = a⁻¹ * x := by group
 
 omit [Finite G] in
 private theorem e18d_le_normalizer {A B : Subgroup G} (h : Commutes B A) :
@@ -136,15 +106,6 @@ private theorem e18d_ncard_four_of_distinct {α : Type} {a b c d : α} (hab : a 
   have h1 : a ∉ ({b, c, d} : Set α) := by simp [hab, hac, had]
   have h2 : b ∉ ({c, d} : Set α) := by simp [hbc, hbd]
   rw [Set.ncard_insert_of_notMem h1, Set.ncard_insert_of_notMem h2, Set.ncard_pair hcd]
-
-private theorem e18d_exists_two_pow {D : Subgroup G} {x : G} (hx : x ∈ D)
-    (hodd : ∀ y ∈ D, Odd (orderOf y) → y = 1) : ∃ k : ℕ, x ^ (2 ^ k) = 1 := by
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-  have hym : (x ^ (2 ^ k)) ^ m = 1 := by
-    rw [← pow_mul, ← hkm, pow_orderOf_eq_one]
-  have hodd' : Odd (orderOf (x ^ (2 ^ k))) :=
-    hm.of_dvd_nat (orderOf_dvd_of_pow_eq_one hym)
-  exact ⟨k, hodd _ (pow_mem hx _) hodd'⟩
 
 private theorem e18d_center_le (H : Hyp Ω) {L : Subgroup G} (hL : L ∈ Ω) {u : G}
     (hu : IsUniqueInvolution L u) {c : G} (hc : c ∈ L) (hcc : ∀ y ∈ L, c * y = y * c) :
@@ -297,12 +258,12 @@ theorem sup_twin_inf_sup_twin (H : Hyp Ω) {K K₁ K₂ K₃ : Subgroup G} (hK :
   have hA : Nat.card ↥(K ⊔ K₁) = 32 := (H.sup_twin hz hKT h₁ hKK₁).2.2
   have hB : Nat.card ↥(K₂ ⊔ K₃) = 32 := (H.sup_twin hz h₂ h₃ hK₂K₃).2.2
   have c1 : Commutes K (K₂ ⊔ K₃) :=
-    e18d_commutes_sup_right (H.sup_twin hz hKT h₂ hKK₂).1 (H.sup_twin hz hKT h₃ hKK₃).1
+    RouteD.commutes_join_of_commutes (H.sup_twin hz hKT h₂ hKK₂).1 (H.sup_twin hz hKT h₃ hKK₃).1
   have c2 : Commutes K₁ (K₂ ⊔ K₃) :=
-    e18d_commutes_sup_right (H.sup_twin hz h₁ h₂ hK₁K₂).1 (H.sup_twin hz h₁ h₃ hK₁K₃).1
+    RouteD.commutes_join_of_commutes (H.sup_twin hz h₁ h₂ hK₁K₂).1 (H.sup_twin hz h₁ h₃ hK₁K₃).1
   have hcAB : Commutes (K ⊔ K₁) (K₂ ⊔ K₃) :=
-    (e18d_commutes_sup_right (A := K₂ ⊔ K₃) (B := K) (C := K₁) c1.symm c2.symm).symm
-  have hprod := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer (e18d_le_normalizer hcAB.symm)
+    (RouteD.commutes_join_of_commutes (A := K₂ ⊔ K₃) (B := K) (C := K₁) c1.symm c2.symm).symm
+  have hprod := nfCard_sup_mul_card_inf (e18d_le_normalizer hcAB.symm)
   have hV : twinSet Ω K = {K, K₁, K₂, K₃} := by
     have hsub : ({K, K₁, K₂, K₃} : Set (Subgroup G)) ⊆ twinSet Ω K := by
       intro X hX
@@ -359,7 +320,7 @@ theorem inf_centralizer_zGroup (H : Hyp Ω) {K : Subgroup G} (hK : K ∈ Ω) {z 
     (hz : IsUniqueInvolution K z) :
     K ⊓ Subgroup.centralizer (zGroup Ω : Set G) = Subgroup.zpowers z := by
   obtain ⟨J, hJ, s, hs, hsK⟩ := H.exists_swap hK
-  have hsD : s ∈ zGroup Ω := e18d_mem_zGroup hJ hs
+  have hsD : s ∈ zGroup Ω := e18b_mem_zGroup hJ hs
   have hKT : K ∈ twinSet Ω K := ⟨hK, z, hz, hz⟩
   have hK' : conjSub s K ∈ twinSet Ω K := H.conjSub_mem_twinSet hK hsD
   have hc : Commutes K (conjSub s K) := (H.sup_twin hz hKT hK' hsK.symm).1
@@ -380,7 +341,7 @@ theorem inf_centralizer_zGroup (H : Hyp Ω) {K : Subgroup G} (hK : K ∈ Ω) {z 
     exact e18d_center_le H hK hz hkK hcK
   · rw [Subgroup.zpowers_le]
     exact Subgroup.mem_inf.mpr ⟨hz.mem, Subgroup.mem_centralizer_iff.mpr fun d hd =>
-      H.endHyp.zGroup_comm H.perp9 d hd z (e18d_mem_zGroup hK hz)⟩
+      H.endHyp.zGroup_comm H.perp9 d hd z (e18b_mem_zGroup hK hz)⟩
 
 private theorem e18d_normalizes (H : Hyp Ω) {M : Subgroup G} (hM : M ∈ Ω) {r : G}
     (hr : r ∈ Subgroup.centralizer (zGroup Ω : Set G)) (hodd : Odd (orderOf r)) :
@@ -388,7 +349,7 @@ private theorem e18d_normalizes (H : Hyp Ω) {M : Subgroup G} (hM : M ∈ Ω) {r
   obtain ⟨z, hz⟩ := H.endHyp.exists_isUniqueInvolution hM
   have hMT : M ∈ twinSet Ω M := ⟨hM, z, hz, hz⟩
   obtain ⟨J, hJ, s, hs, hsM⟩ := H.exists_swap hM
-  have hsD : s ∈ zGroup Ω := e18d_mem_zGroup hJ hs
+  have hsD : s ∈ zGroup Ω := e18b_mem_zGroup hJ hs
   obtain ⟨K₃, hK₃T, hK₃M, hK₃sM, -, hsK₃M, -, hV⟩ := H.exists_twin_frame hM hsD hsM
   have hfa : conjSub r M ∈ twinSet Ω M := e18d_conj_mem_twinSet H hr hMT
   have hfb : conjSub r K₃ ∈ twinSet Ω M := e18d_conj_mem_twinSet H hr hK₃T
@@ -406,7 +367,7 @@ private theorem e18d_centralizes (H : Hyp Ω) {M : Subgroup G} (hM : M ∈ Ω) {
     (hr : r ∈ Subgroup.centralizer (zGroup Ω : Set G)) (hodd : Odd (orderOf r))
     (hN : r ∈ Subgroup.normalizer (M : Set G)) : r ∈ Subgroup.centralizer (M : Set G) := by
   obtain ⟨z, hz⟩ := H.endHyp.exists_isUniqueInvolution hM
-  have hzD : z ∈ zGroup Ω := e18d_mem_zGroup hM hz
+  have hzD : z ∈ zGroup Ω := e18b_mem_zGroup hM hz
   have hNz := e18d_zGroup_normal H
   have hrz : r * z = z * r := (Subgroup.mem_centralizer_iff.mp hr z hzD).symm
   have hrzp : ∀ c ∈ Subgroup.zpowers z, Commute r c := by
@@ -511,7 +472,7 @@ theorem centralizer_zGroup_eq_pCore (H : Hyp Ω) :
   · have := hD
     have hpg : IsPGroup 2 ↥(Subgroup.centralizer (zGroup Ω : Set G)) := by
       intro g
-      obtain ⟨k, hk⟩ := e18d_exists_two_pow g.2
+      obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one_of_odd g.2
         (fun y hy hodd => eq_one_of_odd_mem_centralizer_zGroup H hy hodd)
       exact ⟨k, Subtype.ext (by simpa using hk)⟩
     exact (le_sSup ⟨inferInstance, hpg⟩ : Subgroup.centralizer (zGroup Ω : Set G) ≤ pCore 2 G)
@@ -548,7 +509,7 @@ theorem inf_pCore_sup_twin (H : Hyp Ω) {K : Subgroup G} (hK : K ∈ Ω) {s : G}
   have hNK : (K ⊔ conjSub s K) ⊓ pCore 2 G ≤
       Subgroup.normalizer ((conjSub s K : Subgroup G) : Set G) :=
     inf_le_left.trans hSN
-  have h1 := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hNK
+  have h1 := nfCard_sup_mul_card_inf hNK
   have h32 : Nat.card ↥(((K ⊔ conjSub s K) ⊓ pCore 2 G) ⊔ conjSub s K) ≤ 32 := by
     have := Subgroup.card_le_of_le (sup_le inf_le_left le_sup_right :
       ((K ⊔ conjSub s K) ⊓ pCore 2 G) ⊔ conjSub s K ≤ K ⊔ conjSub s K)
@@ -597,18 +558,18 @@ theorem conjSub_pCore_mem_orbit (H : Hyp Ω) {K : Subgroup G} (hK : K ∈ Ω) {s
   ·
     exfalso
     have hA : conjSub q (K ⊔ conjSub s K) = K₃ ⊔ conjSub s K₃ := by
-      rw [e18d_conjSub_sup, h, hqK's, h]
+      rw [Sec7.conjSub_sup_eq, h, hqK's, h]
     exact e18d_absurd_of_le H hK hs hsK hV (e18d_le_of_conj hqC hA)
   ·
     exfalso
     have hA : conjSub q (K ⊔ conjSub s K) = K₃ ⊔ conjSub s K₃ := by
-      rw [e18d_conjSub_sup, h, hqK's, h, e18d_conj_conj H hs K₃, sup_comm]
+      rw [Sec7.conjSub_sup_eq, h, hqK's, h, e18d_conj_conj H hs K₃, sup_comm]
     exact e18d_absurd_of_le H hK hs hsK hV (e18d_le_of_conj hqC hA)
 
 theorem commutator_pCore_mem_zGroup (H : Hyp Ω) {K : Subgroup G} (hK : K ∈ Ω) {q k : G}
     (hq : q ∈ pCore 2 G) (hk : k ∈ K) : k * q * k⁻¹ * q⁻¹ ∈ zGroup Ω := by
   obtain ⟨J, hJ, s, hs, hsK⟩ := H.exists_swap hK
-  have hsD : s ∈ zGroup Ω := e18d_mem_zGroup hJ hs
+  have hsD : s ∈ zGroup Ω := e18b_mem_zGroup hJ hs
   have horb := H.conjSub_pCore_mem_orbit hK hsD hsK hq
   have hKS : K ≤ K ⊔ conjSub s K := le_sup_left
   have hqK : conjSub q K ≤ K ⊔ conjSub s K := by

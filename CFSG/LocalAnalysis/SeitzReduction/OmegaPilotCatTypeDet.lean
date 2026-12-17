@@ -17,7 +17,7 @@ theorem evenLieOrder_eq_ordD {t : StatedLieTag} {n g m f : ℕ}
     (hadm : StatedLieAdmissible t n 2 g) (hm : 4 ≤ m) (hf : 1 ≤ f)
     (h : F4Pilot.evenLieOrder t n g = ordD m (2 ^ f)) :
     t = .POmegaPlus ∧ n = m ∧ g = f := by
-  have hG2 : t = .G2 → 2 ≤ g := fun ht => F4Pilot.two_le_of_admissible_G2 (ht ▸ hadm)
+  have hG2 : t = .G2 → 2 ≤ g := fun ht => Quasithin.LieOver.lo1_two_le_of_g2 (ht ▸ hadm)
   obtain ⟨-, hg, ht⟩ := hadm
   cases t
   case PSL =>
@@ -104,7 +104,7 @@ theorem lieModel_POmega_two_unique_classicalOrSuzuki_of_card_eq
     (hs : s = .POmegaPlus ∨ s = .POmegaMinus) (hX : LieModel X s m 2 f) {t : StatedLieTag}
     {n f' : ℕ} (ht : t ∈ classicalTags ∨ t = .twistedB2) (h : LieModel Y t n 2 f')
     (hcard : Nat.card Y = Nat.card X) : t = s ∧ n = m ∧ f' = f := by
-  refine evenLieOrder_eq_POmega hs (F4Pilot.statedLieAdmissible_of_lieModel h)
+  refine evenLieOrder_eq_POmega hs (LieModel.admissible h)
     (four_le_of_lieModel_POmega hs hX) (one_le_of_lieModel_POmega hs hX) ?_
   rw [← F4Pilot.card_eq_evenLieOrder_of_classicalOrSuzuki ht h, hcard,
     card_of_lieModel_POmega_two hs hX]
@@ -116,7 +116,7 @@ theorem lieModel_POmega_two_unique_of_card_eq {X Y : Type} [Group X] [Group Y]
     {s : StatedLieTag} {m f : ℕ} (hs : s = .POmegaPlus ∨ s = .POmegaMinus)
     (hX : LieModel X s m 2 f) {t : StatedLieTag} {n f' : ℕ} (h : LieModel Y t n 2 f')
     (hcard : Nat.card Y = Nat.card X) : t = s ∧ n = m ∧ f' = f := by
-  refine evenLieOrder_eq_POmega hs (F4Pilot.statedLieAdmissible_of_lieModel h)
+  refine evenLieOrder_eq_POmega hs (LieModel.admissible h)
     (four_le_of_lieModel_POmega hs hX) (one_le_of_lieModel_POmega hs hX) ?_
   rw [← F4Pilot.card_eq_evenLieOrder h, hcard, card_of_lieModel_POmega_two hs hX]
 

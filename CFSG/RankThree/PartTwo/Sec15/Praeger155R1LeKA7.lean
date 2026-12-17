@@ -25,7 +25,7 @@ theorem eq_sup_theta_of_le_normalizer {L K : Subgroup G}
   set H' : Subgroup ↥L := (L ⊓ K).subgroupOf L
   have hHn : H'.Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (H := L ⊓ K) (K := L) inf_le_left).mpr
-      (Late.le_normalizer_inf Subgroup.le_normalizer hLN)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hLN)
   let π : ↥L →* ↥L ⧸ Nθ := QuotientGroup.mk' Nθ
   have : (H'.map π).Normal := hHn.map _ (QuotientGroup.mk'_surjective Nθ)
   rcases hLsimple.eq_bot_or_eq_top_of_normal (H'.map π) with hbot | htop

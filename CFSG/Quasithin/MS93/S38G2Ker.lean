@@ -4,6 +4,9 @@ public import CFSG.Quasithin.MS93.S38G2Rep
 public import CFSG.Quasithin.Background.SmithB42Dispatch
 public import CFSG.Quasithin.H13.A5S1521b
 public import CFSG.Quasithin.Background.SmithC27RTypeU33
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -21,7 +24,7 @@ variable {h : PUHyp M T L} {f : IntMod (Uq M T L) h.isElemAbelian_Uq →* ModQ}
 
 theorem isSimpleGroup_g2Derived' :
     IsSimpleGroup ↥(g2Derived (ZMod 2)) := by
-  have := SmithC27.isSimpleGroup_g2Derived (Nat.card_zmod 2)
+  have := H13.isSimpleGroup_g2Two_commutator (Nat.card_zmod 2)
   exact (Subgroup.subgroupOfEquivOfLe (Subgroup.commutator_le_self _)).isSimpleGroup
 
 theorem card_g2Derived :
@@ -55,7 +58,7 @@ theorem mem_pCoreOf_of_mem_L
     intro o ho
     rw [MonoidHom.mem_ker]
     exact hR.map_pCoreOf (pCoreOf_le_pCoreOf_of_le_normalizer h.L_le h.le_normalizer
-      (mem_pCoreOf_of_mem_pCore_two ho))
+      (Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 ho))
   set φb : ↥L ⧸ CFSG.pCore 2 ↥L →* ↥(quasithinG2 (ZMod 2)) := QuotientGroup.lift _ φL hO
     with hφbdef
   have hφb : ∀ l : ↥L, φb (QuotientGroup.mk l) = φL l := fun _ => rfl
@@ -98,7 +101,7 @@ theorem mem_pCoreOf_of_mem_L
       refine ⟨fun n hn g => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hn ⊢
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      exact (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf M (h.L_le g.2)) _).mp hn
+      exact (Subgroup.mem_normalizer_iff.mp (AGLEmbeddingD2.le_normalizer_twoCore M (h.L_le g.2)) _).mp hn
     have hp : IsPGroup 2 ↥((pCoreOf 2 M).subgroupOf L) :=
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M).comap_of_injective L.subtype
         L.subtype_injective
@@ -163,16 +166,7 @@ theorem mem_pCoreOf_of_mem_L
   have hl' : (QuotientGroup.mk l : ↥L ⧸ CFSG.pCore 2 ↥L) ∈ φb.ker := hl
   rw [hkerZ, hZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hl'
   exact pCoreOf_le_pCoreOf_of_le_normalizer h.L_le h.le_normalizer
-    (mem_pCoreOf_of_mem_pCore_two hl')
-
-omit [Finite G] in
-theorem relIndex_sup_of_le_normalizer'' {H K : Subgroup G}
-    (hH : H ≤ Subgroup.normalizer (K : Set G)) : K.relIndex (H ⊔ K) = K.relIndex H := by
-  set P := Subgroup.normalizer (K : Set G)
-  have hK : K ≤ P := Subgroup.le_normalizer
-  have : (K.subgroupOf P).Normal := Subgroup.normal_in_normalizer
-  rw [← Subgroup.relIndex_subgroupOf (sup_le hH hK), ← Subgroup.relIndex_subgroupOf hH,
-    Subgroup.subgroupOf_sup hH hK, Subgroup.relIndex_sup_right]
+    (Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hl')
 
 theorem mem_pCoreOf_of_eq_one
     (hR : G2Rep h f φ) (m : ↥M) (hm : φ m = 1) : (m : G) ∈ pCoreOf 2 M := by
@@ -187,8 +181,8 @@ theorem mem_pCoreOf_of_eq_one
     rw [e]
     exact hy
   have hLn : M ≤ Subgroup.normalizer (L : Set G) := h.le_normalizer
-  have h1 : L.relIndex (N₀ ⊔ L) = L.relIndex N₀ := relIndex_sup_of_le_normalizer'' (hN₀M.trans hLn)
-  have h2 : L.relIndex (T ⊔ L) = L.relIndex T := relIndex_sup_of_le_normalizer'' (h.le.trans hLn)
+  have h1 : L.relIndex (N₀ ⊔ L) = L.relIndex N₀ := relIndex_sup_right_of_le_normalizer (hN₀M.trans hLn)
+  have h2 : L.relIndex (T ⊔ L) = L.relIndex T := relIndex_sup_right_of_le_normalizer (h.le.trans hLn)
   have hTL : T ⊔ L = M := by rw [sup_comm, ← h.eq_sup]
   rw [hTL] at h2
   have h3 : L.relIndex (N₀ ⊔ L) ∣ L.relIndex M :=

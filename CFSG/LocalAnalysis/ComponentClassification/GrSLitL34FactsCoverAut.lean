@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverAutB
 import all CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCoverAutBase
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -46,7 +47,7 @@ theorem exists_autLift
   obtain ⟨α, hα, hαof⟩ := exists_coverLift q hker y hyq
   have hαgen : ∀ i, α (PresentedGroup.of i) = cv ((autWs uA uB).getD i []) := by
     intro i
-    rw [hαof, hy, cv_substWord]
+    rw [hαof, hy, Certificates.L34Cov.lift_cv_getD]
     fin_cases i <;> rfl
   refine ⟨α, fun w => ?_, fun c => ?_⟩
   · have h : α.comp (PresentedGroup.mk _) =
@@ -54,7 +55,7 @@ theorem exists_autLift
       FreeGroup.ext_hom _ _ fun i => by
         rw [MonoidHom.comp_apply, FreeGroup.lift_apply_of]
         exact hαgen i
-    rw [← cv_substWord, ← h]
+    rw [← Certificates.L34Cov.lift_cv_getD, ← h]
     rfl
   · have h := congrArg (fun f => f c) hα
     simp only [MonoidHom.comp_apply, hq, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
@@ -100,7 +101,7 @@ theorem exists_lam
     obtain ⟨d, hd⟩ := hdec b
     have ha : a = l c * ((l c)⁻¹ * a) := by group
     have hb : b = l d * ((l d)⁻¹ * b) := by group
-    rw [ha, hb, CFSG.SectionRank.commutatorElement_mul_mem_center _ _ hc hd,
+    rw [ha, hb, comm_mul_central _ _ hc hd,
       ← map_commutatorElement]
     exact ⟨_, rfl⟩
   intro e

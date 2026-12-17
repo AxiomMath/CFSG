@@ -18,7 +18,7 @@ open CFSG.OddStandard.HigherRank.G2Three.Sec1 CFSG.Blueprint CFSG.Blueprint.Chev
 @[expose] noncomputable def nativeBase : G23Base (MulAut NG) where
   L := innerAut NG
   normal := normal_innerAut_NG
-  card_L := card_innerAut_NG
+  card_L := card_innerAut_aux
   card_G := card_mulAut_NG
   invol_conj := invol_conj_NG
   card_cent := card_cent_NG

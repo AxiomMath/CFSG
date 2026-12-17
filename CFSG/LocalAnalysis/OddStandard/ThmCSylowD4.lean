@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.ThmCSylowSL2
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityCommutingSL2
 public import CFSG.LieType.Chevalley.GraphFixedOddPerfect
 public import CFSG.LieType.Steinberg.CentralExt.Model
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -68,7 +69,7 @@ theorem false_of_lieModel_d4
     have hσe : σe.toRingHom = σ := RingHom.ext fun _ => rfl
     have h3 : σe ^ 3 = 1 := by
       refine RingEquiv.ext fun c => ?_
-      rw [ringEquiv_pow_three_apply]
+      rw [iter_three]
       have hc : c ^ ((p ^ f) ^ 3) = c := by
         rw [← hq, Nat.card_eq_fintype_card]
         exact FiniteField.pow_card c

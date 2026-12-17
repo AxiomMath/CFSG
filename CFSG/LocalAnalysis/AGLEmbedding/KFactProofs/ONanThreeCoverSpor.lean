@@ -16,6 +16,7 @@ public import CFSG.Sporadic.Bridge.SuzSurj
 public import CFSG.Sporadic.Bridge.Fi22Surj
 public import CFSG.Sporadic.Bridge.Fi24Surj
 public import CFSG.Sporadic.Bridge.M22
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem false_of_not_dvd_multiplier {K X : Type} [Group K] [Finite K] [Group X]
     (hZne : Subgroup.center K ≠ ⊥) (e : K ⧸ Subgroup.center K ≃* X)
     (h : ¬ 3 ∣ Nat.card (hopfMultiplier X)) : False :=
   h ((three_dvd_card_of_isPGroup hZ ((Subgroup.nontrivial_iff_ne_bot _).2 hZne)).trans
-    (CFSG.GH74.Generic.card_center_dvd_hopfMultiplier (isQuasisimple_of_open hq) e))
+    (CFSG.GH74.Generic.card_center_dvd_hopfMultiplier (Quasithin.E2.isQuasisimple_of_open hq) e))
 
 theorem isCyclic_center_of_dvd {K : Type} [Group K] [Finite K]
     (hZ : IsPGroup 3 (Subgroup.center K)) (hZne : Subgroup.center K ≠ ⊥)

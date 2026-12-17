@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3BenderL2
 public import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -17,30 +21,9 @@ section Prod
 variable {A A' : Subgroup Q}
 
 omit [Finite Q] in
-theorem le_normalizer_of_comm (hc : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a) :
-    A' ≤ normalizer (A : Set Q) := fun b hb =>
-  Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun a ha => hc a ha b hb)
-
-omit [Finite Q] in
 theorem mem_sup_iff (hc : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a) {z : Q} :
     z ∈ A ⊔ A' ↔ ∃ a ∈ A, ∃ a' ∈ A', z = a * a' :=
-  B19Aux.mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hc)
-
-omit [Finite Q] in
-theorem eq_of_mul_eq (hi : A ⊓ A' = ⊥) {a b a' b' : Q} (ha : a ∈ A) (hb : b ∈ A)
-    (ha' : a' ∈ A') (hb' : b' ∈ A') (h : a * a' = b * b') : a = b ∧ a' = b' := by
-  have h1 : b⁻¹ * a = b' * a'⁻¹ := by
-    calc b⁻¹ * a = b⁻¹ * (a * a') * a'⁻¹ := by group
-      _ = b⁻¹ * (b * b') * a'⁻¹ := by rw [h]
-      _ = b' * a'⁻¹ := by group
-  have h2 : b⁻¹ * a ∈ A ⊓ A' := ⟨A.mul_mem (A.inv_mem hb) ha, h1 ▸ A'.mul_mem hb' (A'.inv_mem ha')⟩
-  rw [hi, mem_bot] at h2
-  have hab : a = b := by
-    have := congrArg (b * ·) h2
-    simpa using this
-  refine ⟨hab, ?_⟩
-  subst hab
-  exact mul_left_cancel h
+  SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hc)
 
 omit [Finite Q] in
 theorem mul_mem_normalizer (hc : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a) {S : Subgroup Q} (hSA : S ≤ A)
@@ -61,23 +44,6 @@ theorem mem_normalizer_of_mul (hc : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a) {S
   rwa [mul_inv_cancel_right] at this
 
 end Prod
-
-theorem eq_of_isSylowTwoOf {A S X : Subgroup Q} (hS : IsSylowTwoOf S A) (hSX : S ≤ X)
-    (hXA : X ≤ A) (hX : IsPGroup 2 X) : X = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine (le_antisymm hSX ?_).symm
-  have h1 : ¬ 2 ∣ S.relIndex X := fun h2 =>
-    hS.2.2 (h2.trans (Dvd.intro _ (Subgroup.relIndex_mul_relIndex S X A hSX hXA)))
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hX
-  have h2 : S.relIndex X ∣ 2 ^ n := by
-    rw [← hn]
-    exact Dvd.intro _ (Subgroup.relIndex_mul_card (H := S) (K := X))
-  obtain ⟨m, -, hm'⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  have hm0 : m = 0 := by
-    by_contra hm0
-    exact h1 (hm' ▸ dvd_pow_self 2 hm0)
-  rw [hm0, pow_zero] at hm'
-  exact Subgroup.relIndex_eq_one.mp hm'
 
 omit [Finite Q] in
 theorem isSylowTwoOf_conj {A S : Subgroup Q} (hS : IsSylowTwoOf S A) {b : Q} (hb : b ∈ A) :
@@ -149,7 +115,7 @@ theorem inf_sup_le (hc : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a) (hi : A ⊓ A
     obtain ⟨k, hk⟩ := hT ⟨_, haT⟩
     have hk' : (a * a') ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     rw [hpow ha ha'] at hk'
-    have h1 := (eq_of_mul_eq hi (A.pow_mem ha _) A.one_mem (A'.pow_mem ha' _) A'.one_mem
+    have h1 := (eq_of_mul_eq_mul hi (A.pow_mem ha _) A.one_mem (A'.pow_mem ha' _) A'.one_mem
       (by rw [hk', one_mul])).1
     exact ⟨k, Subtype.ext (by simpa using h1)⟩
   have hX'2 : IsPGroup 2 X' := by
@@ -157,7 +123,7 @@ theorem inf_sup_le (hc : ∀ a ∈ A, ∀ b ∈ A', a * b = b * a) (hi : A ⊓ A
     obtain ⟨k, hk⟩ := hT ⟨_, haT⟩
     have hk' : (a * a') ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     rw [hpow ha ha'] at hk'
-    have h1 := (eq_of_mul_eq hi (A.pow_mem ha _) A.one_mem (A'.pow_mem ha' _) A'.one_mem
+    have h1 := (eq_of_mul_eq_mul hi (A.pow_mem ha _) A.one_mem (A'.pow_mem ha' _) A'.one_mem
       (by rw [hk', one_mul])).2
     exact ⟨k, Subtype.ext (by simpa using h1)⟩
   have hXS : X = T ⊓ A := eq_of_isSylowTwoOf hS (fun a ha => ⟨ha.2, 1, A'.one_mem, by
@@ -187,7 +153,7 @@ theorem le_normalizer_sylow (hA : BorelL2 A q) (hq : 4 ≤ q)
     Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun x hx => hc x hx.2 s hs.2)
   have hcard : Nat.card ↥(S ⊔ S') = q * q := by
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hSS
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hSS
     have h2 : S ⊓ S' = ⊥ := eq_bot_iff.mpr fun x hx => by
       have : x ∈ A ⊓ A' := ⟨hx.1.2, hx.2.2⟩
       rwa [hi] at this
@@ -241,7 +207,7 @@ theorem le_normalizer_sylow (hA : BorelL2 A q) (hq : 4 ≤ q)
   have hmem := inf_sup_le hc hi hS hS' hT ⟨hUT hyU, Subgroup.mul_mem_sup hbwA hbwA'⟩
   obtain ⟨u, hu, u', hu', hu''⟩ := (mem_sup_iff (A := S) (A' := S')
     (fun a ha b hb => hc a ha.2 b hb.2)).mp hmem
-  have hbw : b * w * b⁻¹ = u := (eq_of_mul_eq hi hbwA hu.2 hbwA' hu'.2 hu'').1
+  have hbw : b * w * b⁻¹ = u := (eq_of_mul_eq_mul hi hbwA hu.2 hbwA' hu'.2 hu'').1
   have hconj := isSylowTwoOf_conj hS hb
   have hSc : S.map (MulAut.conj b).toMonoidHom = S := by
     refine hA.ti _ _ hconj hS ?_
@@ -301,7 +267,7 @@ theorem le_normalizer_core (hA : BorelL2 A q) (hA' : BorelL2 A' q) (hq : 4 ≤ q
     inf_sup_le hc hi hS hS' hT ⟨hY3 y hy, (A ⊔ A').pow_mem (hYA hy) 3⟩
   have hYWE : ∀ z ∈ Y ⊔ W, E z := by
     intro z hz
-    obtain ⟨y, hy, w, hw, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hYW).mp hz
+    obtain ⟨y, hy, w, hw, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hYW).mp hz
     have hyN := hYN y hy
     have hwN := hWN w hw
     refine ⟨Subgroup.mul_mem _ (hYA hy) (hWA hw), Subgroup.mul_mem _ hyN.1 hwN.1,
@@ -341,7 +307,7 @@ theorem le_normalizer_core (hA : BorelL2 A q) (hA' : BorelL2 A' q) (hq : 4 ≤ q
       rw [← (Commute.mul_pow (hc a ha a' ha') 3)]
       exact hz3
     obtain ⟨s, hs, s', hs', hss⟩ := hWm.mp hz3'
-    obtain ⟨ha3, ha3'⟩ := eq_of_mul_eq hi (A.pow_mem ha 3) hs.2 (A'.pow_mem ha' 3) hs'.2 hss
+    obtain ⟨ha3, ha3'⟩ := eq_of_mul_eq_mul hi (A.pow_mem ha 3) hs.2 (A'.pow_mem ha' 3) hs'.2 hss
     obtain ⟨j, hj, hjS⟩ := hcx a ha haN (by rw [ha3]; exact hs)
     obtain ⟨k, hk, hkS⟩ := hcx' a' ha' haN' (by rw [ha3']; exact hs')
     refine ⟨j, hj, k, hk, ?_⟩

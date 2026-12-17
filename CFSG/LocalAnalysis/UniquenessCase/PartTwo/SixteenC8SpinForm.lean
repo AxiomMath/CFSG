@@ -9,13 +9,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open CFSG.LieType.SpinGeom
   CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 
-private theorem sixteenC8SpinForm_polarQ_eq (x y : SpinW) :
-    polarQ spinQ x y = QuadraticMap.polar (coordinateQuadPlus 4 (ZMod 2))
-      (Multiplicative.toAdd x) (Multiplicative.toAdd y) := by
-  unfold polarQ spinQ
-  rw [toAdd_mul]
-  rfl
-
 private theorem sixteenC8SpinForm_polar_add_left_gen {K : Type} [Field K]
     (x y z : Fin (2 * 4) → K) :
     QuadraticMap.polar (coordinateQuadPlus 4 K) (x + y) z =

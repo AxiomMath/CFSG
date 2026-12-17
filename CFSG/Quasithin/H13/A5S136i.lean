@@ -14,37 +14,6 @@ section Gen
 
 variable {G : Type} [Group G]
 
-theorem oTwoRes_oTwoRes (X : Subgroup G) : oTwoRes (oTwoRes X) = oTwoRes X := by
-  refine le_antisymm (oTwoRes_le _) ((Subgroup.closure_le _).mpr ?_)
-  rintro x ⟨hx, m, hm, hxm⟩
-  exact Subgroup.subset_closure ⟨Subgroup.subset_closure ⟨hx, m, hm, hxm⟩, m, hm, hxm⟩
-
-theorem le_normalizer_oTwoRes {H N : Subgroup G}
-    (hHN : H ≤ Subgroup.normalizer (N : Set G)) :
-    H ≤ Subgroup.normalizer (oTwoRes N : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (N : Set G), ∀ x ∈ oTwoRes N,
-      g * x * g⁻¹ ∈ oTwoRes N := by
-    intro g hg x hx
-    have hx' : x ∈ Subgroup.closure {y | y ∈ N ∧ ∃ m : ℕ, Odd m ∧ y ^ m = 1} := hx
-    clear hx
-    induction hx' using Subgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨hxN, m, hm, hxm⟩ := hx
-      exact Subgroup.subset_closure ⟨(Subgroup.mem_normalizer_iff.mp hg x).mp hxN, m, hm,
-        by rw [conj_pow, hxm, mul_one, mul_inv_cancel]⟩
-    | one => simp
-    | mul x y _ _ ihx ihy =>
-      have e : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-      rw [e]
-      exact (oTwoRes N).mul_mem ihx ihy
-    | inv x _ ih =>
-      have e : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-      rw [e]
-      exact (oTwoRes N).inv_mem ih
-  intro h hh
-  refine B6.mem_normalizer_of_forall_mem (key h (hHN hh)) fun x hx => ?_
-  simpa using key h⁻¹ (Subgroup.inv_mem _ (hHN hh)) x hx
-
 end Gen
 
 namespace Setting
@@ -79,9 +48,9 @@ theorem lemma_13_6_26_two (h1338 : A6.Stmt13_3_8)
     have : Group.IsNilpotent (↥N ⧸ (pCoreOf 2 H).subgroupOf N) := hq.isNilpotent
     infer_instance
   have hNs : Group.IsSolvable ↥N :=
-    F1.isSolvable_of_normal_subgroupOf hON (F1.isSolvable_of_isPGroup_two hO2p) hqs
+    F1.isSolvable_of_normal_subgroupOf hON (S126T2.isSolvable_of_isPGroup hO2p) hqs
   have hXs : Group.IsSolvable ↥(N ⊔ T) :=
-    F1.isSolvable_sup_of_le_normalizer hNs (F1.isSolvable_of_isPGroup_two S.isPGroup_T)
+    AGLEmbeddingD2.Tits.GN516.Indep.isSolvable_sup_of_le_normalizer hNs (S126T2.isSolvable_of_isPGroup S.isPGroup_T)
       (hTH.trans hHN)
   have hXH : N ⊔ T ≤ H := sup_le hNH hTH
   have hXO2 : pCoreOf 2 (N ⊔ T) ≠ ⊥ := by
@@ -94,7 +63,7 @@ theorem lemma_13_6_26_two (h1338 : A6.Stmt13_3_8)
   have hXM := hsolv (N ⊔ T) ⟨le_sup_right, hXO2⟩ hXs
   have hYN : oTwoRes N ≤ N := oTwoRes_le N
   have hY23 := (h1338 G T L L H (oTwoRes N) S.h13 S.h13.faithful ⟨hTH, hO2⟩ hHM
-    (oTwoRes_oTwoRes N) (hYN.trans hNH) (le_normalizer_oTwoRes hHN)
+    (A6.S14.oTwoRes_idem N) (hYN.trans hNH) (le_normalizer_oTwoRes_of_le_normalizer hHN)
     (hYN.trans (le_sup_left.trans hXM))).2
   have hN2 : IsPGroup 2 N := by
     intro x

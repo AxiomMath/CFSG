@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2EnnolaPlus
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2EnnolaEigen
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2EnnolaMinusChart
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -346,7 +347,7 @@ variable {F : Type} [Field F] [Finite F] [CharP F 2] (E : EnnolaParam K F)
   orth k k' hkk := by
     have hS := isHypSystem_plus (K := K) (m := m) 1 1
     have h1 := polar_aniso_plusHyp (isAnisoCoord_plusAnisoQuad_one (K := K) (m := m) hirr)
-      (fun j => fin_succ_succ_ne_one j)
+      (fun j => Fin.succ_succ_ne_one j)
     have hx := fun i : ℕ => hS.polar_hypPair_of_perp i (w := Pi.single
       (plusIndexEquiv (m + 2) (.inl 1)) 1) fun l => (h1 l).1
     have hy := fun i : ℕ => hS.polar_hypPair_of_perp i (w := Pi.single
@@ -549,14 +550,14 @@ theorem plus_chart (hm' : 3 ≤ m') (hirr : ∀ s : K, s ^ 2 + 1 * s + 1 ≠ 0) 
       refine D.mulVec_w (G.1 : (Fin (2 * (m' + 1 + 2)) → K) ≃ₗ[K] (Fin (2 * (m' + 1 + 2)) → K)).toLinearMap
         k.castSucc (plusPairUnit_castSucc k) x ?_ ?_ ?_ _
         (fun v hv => plusStated_mulVec_plusJ E φ hE _ hv) l
-      · simp only [LinearEquiv.coe_coe]
+      · simp only [LinearEquiv.coe_toLinearMap]
         rw [hpa, hpb, hG, IsEnnolaFrame.coe_rotOmega, E.rotHom_left]
-      · simp only [LinearEquiv.coe_coe]
+      · simp only [LinearEquiv.coe_toLinearMap]
         rw [hpa, hpb, hG, IsEnnolaFrame.coe_rotOmega, E.rotHom_right]
       · intro k' hk'
         have ho := D.orth k' k.castSucc hk'
         rw [hpa, hpb] at ho
-        simp only [LinearEquiv.coe_coe]
+        simp only [LinearEquiv.coe_toLinearMap]
         rw [hG, IsEnnolaFrame.coe_rotOmega]
         exact ⟨E.rotHom_of_perp (hF.unit k.succ) x ho.1 ho.2.1,
           E.rotHom_of_perp (hF.unit k.succ) x ho.2.2.1 ho.2.2.2⟩

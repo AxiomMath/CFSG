@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergCBTrialityQPlusFields
 public import CFSG.RankThree.Chevalley.SteinbergCBTrialityQuadraticTorus
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public noncomputable section
 
@@ -137,11 +140,6 @@ theorem conjSL_toGL' {L : Type*} [Field L] (B A : SL2 L) :
     Matrix.SpecialLinearGroup.coe_GL_coe_matrix, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.SpecialLinearGroup.coe_mul]
 
-theorem commutator_le_self' {G : Type*} [Group G] (D : Subgroup G) : ⁅D, D⁆ ≤ D :=
-  Subgroup.commutator_le.2 fun x hx y hy => by
-    rw [commutatorElement_def]
-    exact D.mul_mem (D.mul_mem (D.mul_mem hx hy) (D.inv_mem hx)) (D.inv_mem hy)
-
 section Structure
 
 variable {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K K₂ : Type} [Field K] [Field K₂] [Algebra K K₂]
@@ -230,7 +228,7 @@ theorem qplus_orbit_centralizer_structure
   have hDD : ⁅D, D⁆ = R := by
     refine le_antisymm ?_ (hperf ▸ Subgroup.commutator_mono hRD hRD)
     rw [hR]
-    refine le_inf ?_ ((commutator_le_self' D).trans hDΓ)
+    refine le_inf ?_ ((Subgroup.commutator_le_self D).trans hDΓ)
     rw [← hMcomm]
     exact Subgroup.commutator_mono hDM hDM
   have hkey : ∀ y ∈ D, (∀ r ∈ R, r * y = y * r) →
@@ -365,13 +363,13 @@ theorem triality_qplus_fixed_root_centralizers
     rw [hK₂]
     exact pow_ne_zero _ (pow_ne_zero _ hℓ.ne_zero))
   have hq1 : 1 ≤ ℓ ^ f := Nat.one_le_pow _ _ hℓ.pos
-  have hp5 := five_le_of_prime_of_three_lt hp hp3
+  have hp5 := five_le_of_prime hp hp3
   have hq4 : 4 ≤ ℓ ^ f := by
     have := Nat.le_of_dvd (by omega) hpq
     omega
   have hσ₂3 := sigma₂_pow_three hℓ hK₂ hσ₂
   have h3 : ∀ c, σ₂ (σ₂ (σ₂ c)) = c := fun c => by
-    rw [← ringEquiv_pow_three_apply, hσ₂3]
+    rw [← iter_three, hσ₂3]
     rfl
   obtain ⟨-, -, -, hall⟩ := triality_qplus_quadratic_realization_and_toral_Sylow ℓ f hℓ hf K K₂
     hK hK₂ σ hσ σ₂ hσ₂ τ.toRingHom hτ
@@ -392,8 +390,8 @@ theorem triality_qplus_fixed_root_centralizers
     have hev : Even (ℓ ^ f) := by
       rw [h2]
       exact (Nat.even_pow' (by omega)).2 even_two
-    rw [Nat.card_congr eT.toEquiv, Nat.card_prod, natCard_multiplicative_zmod,
-      natCard_multiplicative_zmod]
+    rw [Nat.card_congr eT.toEquiv, Nat.card_prod, card_multiplicative_zmod,
+      card_multiplicative_zmod]
     exact Odd.mul (Even.add_one (hev.pow_of_ne_zero (by norm_num))) (Even.add_one hev)
   obtain ⟨α, β, -, -, hxαβ⟩ := (hTc x).1 hx
   have hxe : x = (e (α, β) : ModGL TwistTag.D4.tag K₂) := by rw [hxαβ, he]

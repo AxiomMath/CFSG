@@ -6,6 +6,10 @@ public import CFSG.Holt.H78.AltModelAut
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupSevenWeakDefs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecHer
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecLookupDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -22,20 +26,10 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 theorem mem_moved {τ : Perm α} {x : α} : x ∈ moved τ ↔ τ x ≠ x := by
   simp [moved]
 
-omit [Fintype α] in
-omit [DecidableEq α] in
-theorem apply_apply_of_mul_self {τ : Perm α} (hτ : τ * τ = 1) (x : α) : τ (τ x) = x := by
-  simpa using congrArg (fun f : Perm α => f x) hτ
-
-omit [Fintype α] [DecidableEq α] in
-theorem apply_comm_of_mul_comm {g τ : Perm α} (hg : g * τ = τ * g) (x : α) :
-    g (τ x) = τ (g x) := by
-  simpa using congrArg (fun f : Perm α => f x) hg
-
 theorem sq_apply_of_comm {τ g : Perm α} (hτ : τ * τ = 1) (hcard : (moved τ).card ≤ 4)
     (hg : g * τ = τ * g) {x : α} (hx : τ x ≠ x) : (g ^ 2) x = x ∨ (g ^ 2) x = τ x := by
   have hττ := apply_apply_of_mul_self hτ
-  have hgτ := apply_comm_of_mul_comm hg
+  have hgτ := GH74.GLS.IVK.Proofs2.Ivk5An.apply_comm hg
   have hsq : ∀ y, (g ^ 2) y = g (g y) := fun y => by rw [sq, Perm.mul_apply]
   rw [hsq]
   by_cases h1 : g x = x
@@ -96,7 +90,7 @@ theorem pow_four_eq_one_of_comm {τ g : Perm α} (hτ : τ * τ = 1) (hcard : (m
     rw [h1, h1]
   rcases sq_apply_of_comm hτ hcard hg hx with h | h
   · rw [h, h]
-  · rw [h, apply_comm_of_mul_comm hg2, h, apply_apply_of_mul_self hτ]
+  · rw [h, GH74.GLS.IVK.Proofs2.Ivk5An.apply_comm hg2, h, apply_apply_of_mul_self hτ]
 
 theorem eq_one_of_comm_of_odd {τ g : Perm α} (hτ : τ * τ = 1) (hcard : (moved τ).card ≤ 4)
     (hg : g * τ = τ * g) (hfix : ∀ x, τ x = x → g x = x) (hodd : Odd (orderOf g)) : g = 1 := by
@@ -505,14 +499,14 @@ theorem coe_altEquivAltSub (F : Finset α) (k : alternatingGroup F) :
     ((altEquivAltSub F k : altSub F) : Perm α) = Perm.ofSubtype (k : Perm F) :=
   rfl
 
-theorem moved_eq_support (τ : Perm α) : moved τ = τ.support := by
+theorem moved_eq_support (τ : Perm α) : moved τ = τ.supportFinset := by
   ext x
-  simp [moved, Perm.mem_support]
+  simp [moved, Perm.mem_supportFinset_iff]
 
-theorem card_fixFin {n : ℕ} (σ : Perm (Fin n)) : (fixFin σ).card = n - σ.support.card := by
-  have h : fixFin σ = σ.supportᶜ := by
+theorem card_fixFin {n : ℕ} (σ : Perm (Fin n)) : (fixFin σ).card = n - σ.supportFinset.card := by
+  have h : fixFin σ = σ.supportFinsetᶜ := by
     ext i
-    simp [mem_fixFin, Perm.mem_support]
+    simp [mem_fixFin, Perm.mem_supportFinset_iff]
   rw [h, Finset.card_compl, Fintype.card_fin]
 
 end Corr
@@ -604,36 +598,6 @@ theorem mem_centralizer_mk_iff {H : Subgroup G} {g : G} (hg : g ∈ H) {x : H} :
     commute_iff_eq, Subtype.ext_iff]
   rfl
 
-theorem mem_centralizer_subgroupOf_iff {H M : Subgroup G} (hMH : M ≤ H) {x : H} :
-    x ∈ centralizer ((M.subgroupOf H : Subgroup H) : Set H) ↔
-      (x : G) ∈ centralizer (M : Set G) := by
-  rw [mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h m hm
-    exact congrArg Subtype.val (h ⟨m, hMH hm⟩ hm)
-  · intro h m hm
-    exact Subtype.ext (h m hm)
-
-theorem mem_normalizer_subgroupOf_iff {H M : Subgroup G} (hMH : M ≤ H) {x : H} :
-    x ∈ normalizer ((M.subgroupOf H : Subgroup H) : Set H) ↔
-      (x : G) ∈ normalizer (M : Set G) := by
-  rw [mem_normalizer_iff, mem_normalizer_iff]
-  constructor
-  · intro h g
-    by_cases hg : g ∈ H
-    · exact h ⟨g, hg⟩
-    · have h1 : g ∉ M := fun hm => hg (hMH hm)
-      have h2 : (x : G) * g * (x : G)⁻¹ ∉ M := by
-        intro hm
-        apply hg
-        have := hMH hm
-        have h3 : g = (x : G)⁻¹ * ((x : G) * g * (x : G)⁻¹) * x := by group
-        rw [h3]
-        exact mul_mem (mul_mem (inv_mem x.2) this) x.2
-      exact ⟨fun h' => absurd h' h1, fun h' => absurd h' h2⟩
-  · intro h g
-    exact h g
-
 end Sub
 
 section Step0
@@ -663,7 +627,7 @@ theorem not_odd_orderOf_oddY_mul (B : Two.Base G L Q n z) {y : G}
 
 theorem mem_oddY_of_lambda (B : Two.Base G L Q n z) (θ : L ≃* alternatingGroup (Fin n))
     {w : L} (hw : orderOf w = 2)
-    (hw4 : ((θ w : alternatingGroup (Fin n)) : Perm (Fin n)).support.card = 4)
+    (hw4 : ((θ w : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset.card = 4)
     {x : G} (hxz : x ∈ centralizer ({z} : Set G)) (hxw : x * w = w * x)
     (hxL : x ∈ centralizer (fixGroup θ w : Set G)) (hodd : Odd (orderOf x)) :
     x ∈ oddPart (centralizer (L : Set G) ⊓ centralizer ({z} : Set G)) := by
@@ -704,27 +668,9 @@ theorem mem_centralizer_of_mem_of_base {_θ : L ≃* alternatingGroup (Fin n)}
   rw [mem_centralizer_singleton_iff]
   exact (mem_centralizer_singleton_iff.1 (le_cent_single B.std B.cyc w.2)).symm
 
-omit [Finite G] in
-theorem centralizer_ne_top (hS : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a) {w : G}
-    (hw : w ≠ 1) : centralizer ({w} : Set G) ≠ ⊤ := by
-  intro htop
-  have hZ : center G = ⊥ := by
-    rcases hS.eq_bot_or_eq_top_of_normal (center G) with h1 | h1
-    · exact h1
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab (Subgroup.mem_center_iff.1 (h1 ▸ mem_top b) a)
-  have hwc : w ∈ center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg : g ∈ centralizer ({w} : Set G) := htop ▸ mem_top g
-    exact mem_centralizer_singleton_iff.1 hg
-  rw [hZ, mem_bot] at hwc
-  exact hw hwc
-
 theorem localDatum_of_four_of_core {θ : L ≃* alternatingGroup (Fin n)}
     (B : Two.Base G L Q n z) (hn : 11 ≤ n) {w : L} (hw : orderOf w = 2)
-    (hw4 : ((θ w : alternatingGroup (Fin n)) : Perm (Fin n)).support.card = 4)
+    (hw4 : ((θ w : alternatingGroup (Fin n)) : Perm (Fin n)).supportFinset.card = 4)
     (hcore : CFSG.oddCore (centralizer ({(w : G)} : Set G)) = ⊥) :
     LocalDatum (⟨z, mem_centralizer_of_mem_of_base (_θ := θ) B w⟩ : centralizer ({(w : G)} : Set G))
       ((fixGroup θ w).subgroupOf (centralizer ({(w : G)} : Set G)))
@@ -736,7 +682,7 @@ theorem localDatum_of_four_of_core {θ : L ≃* alternatingGroup (Fin n)}
     have h1 : w = 1 := Subtype.ext h
     rw [h1, orderOf_one] at hw
     omega
-  refine ⟨isKGroupCat_of_kProper B.std.kProper _ (centralizer_ne_top B.std.simple B.std.nonab hw1),
+  refine ⟨EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper B.std.kProper _ (asm_centralizer_ne_top B.std.simple B.std.nonab hw1),
     hcore, by rw [Subgroup.orderOf_mk]; exact B.cyc.order, ?_, ?_, ?_, ?_⟩
   · rw [Fintype.card_coe, card_fixFin, hw4]
     omega
@@ -745,7 +691,7 @@ theorem localDatum_of_four_of_core {θ : L ≃* alternatingGroup (Fin n)}
     exact le_cent_single B.std B.cyc (fixGroup_le θ w hd)
   · intro c hc
     rw [mem_centralizer_mk_iff] at hc
-    rw [mem_normalizer_subgroupOf_iff hLX]
+    rw [w16l_mem_normalizer_subgroupOf hLX]
     exact mem_normalizer_fixGroup B θ w hc (mem_centralizer_singleton_iff.1 c.2)
   · have key : ∀ x : X, x ∈ centralizer ({(⟨z, mem_centralizer_of_mem_of_base (_θ := θ) B w⟩ : X)} : Set X) ⊓
         centralizer (((fixGroup θ w).subgroupOf X : Subgroup X) : Set X) → Odd (orderOf x) →

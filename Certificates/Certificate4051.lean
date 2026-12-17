@@ -21,6 +21,6 @@ theorem certificate4051 : (d0L.length = 8 ∧ saL.length = 24 ∧ sbL.length = 2
     ∧ (∀ τ : CFSG.QuasithinUnique.Unc25K1.Six.P6, (d0Gens.map R6.enc).all (conjIn (R6.enc τ) d0L) = true →
           (saGens.map R6.enc).all (conjIn (R6.enc τ) saL) = true ∧
           (sbGens.map R6.enc).all (conjIn (R6.enc τ) sbL) = true) :=
-  CFSG.KC.LQT.X6.s4051k hrank d0Gens saGens sbGens repsP h0 ha hb hr hk
+  CFSG.KC.LQT.X6.s4051k CFSG.KC.LQT.X6.rankOK_true d0Gens saGens sbGens repsP h0 ha hb hr hk
 
 end Certificates

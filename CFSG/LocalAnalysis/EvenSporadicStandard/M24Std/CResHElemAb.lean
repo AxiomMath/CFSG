@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CResHSplit
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -30,20 +31,6 @@ theorem ncard_range_le_of_factors {α X Y : Type*} [Finite Y] {f : α → X} {g 
         exact ⟨a, (hF a).symm⟩
     rw [hrange]
     exact Set.ncard_image_le (Set.toFinite _)
-
-theorem eq_of_mul_eq_of_le {a b c d : ℕ} (hac : a ≤ c) (hbd : b ≤ d) (hc : 0 < c) (hd : 0 < d)
-    (h : a * b = c * d) : a = c ∧ b = d := by
-  have hcd : 0 < c * d := Nat.mul_pos hc hd
-  have ha : 0 < a := Nat.pos_of_ne_zero fun h0 => by simp [h0] at h; omega
-  have hb : 0 < b := Nat.pos_of_ne_zero fun h0 => by simp [h0] at h; omega
-  have h1 : a = c := by
-    by_contra hne
-    have hlt : a < c := lt_of_le_of_ne hac hne
-    have := Nat.mul_lt_mul_of_pos_right hlt hb
-    have := Nat.mul_le_mul_left c hbd
-    omega
-  subst h1
-  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left ha h⟩
 
 @[expose] def RankBound (p : ℕ) (S : Subgroup (MulAut V)) (U : Subgroup V) : Prop :=
   ∀ d : ℕ, Nat.card U = p ^ d → (resSet S U).ncard ≤ 2 ^ d ∧

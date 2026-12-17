@@ -19,13 +19,13 @@ variable {A B : Type*} [Group A] [Group B]
     have := hP a _ h
     rwa [map_mul, map_inv] at this)
   one_smul x := by
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | _ b =>
       show ((φ 1 b : B) : B ⧸ P) = (b : B ⧸ P)
       rw [map_one]
       rfl
   mul_smul a a' x := by
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | _ b =>
       show ((φ (a * a') b : B) : B ⧸ P) = ((φ a (φ a' b) : B) : B ⧸ P)
       rw [map_mul]
@@ -67,7 +67,7 @@ theorem not_dvd_index_of_fixed {r : ℕ} [Fact r.Prime] (N Z : Subgroup G) (hZ :
     ·
       have key : ∀ x : ↥(MulAction.fixedPoints ↥Z (↥N ⧸ P)), x.1 = ((1 : ↥N) : ↥N ⧸ P) := by
         rintro ⟨x, hx⟩
-        induction x using Quotient.inductionOn' with
+        induction x using Quotient.inductionOn with
         | _ a =>
           have hxw : ∀ w : ↥Z, ((φ w a : ↥N) : ↥N ⧸ P) = (a : ↥N ⧸ P) := fun w => hx w
           have h1 : ∀ w ∈ Z, (a : G)⁻¹ * w * (a : G) ∈ normalizer (Z : Set G) := by

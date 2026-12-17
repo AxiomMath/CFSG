@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321FG
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321E
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321FB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -92,11 +93,11 @@ theorem center_ne_bot (h : Hyp331 G T M L D) {X : Subgroup G}
   have hZT : Z ≤ T := (B2F.omegaOneCenter_le_inf_centralizer T).trans inf_le_left
   have hZ1 : Z ≠ ⊥ := Setup.omegaOneCenterOf_ne_bot h.sylow.1 h.toSetup331.T_ne_bot
   have hDZ : D ≤ Subgroup.normalizer (Z : Set G) :=
-    h.DN.trans (Hyp331.normalizer_le_normalizer_of_characteristic hZT
+    h.DN.trans (normalizer_le_normalizer_of_characteristic hZT
       (CFSG.QuasithinUnique.L246C127.characteristic_omegaOneCenter T))
   have hcent : conjClosure X D ⊔ T ≤ Subgroup.centralizer (Z : Set G) := by
     refine sup_le (conjClosure_le fun d hd x hx => ?_)
-      (CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T)
+      (A5.T_le_centralizer_omegaOneCenter T)
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
     have hw' : d⁻¹ * w * d ∈ Z := by

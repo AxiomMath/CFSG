@@ -164,8 +164,8 @@ theorem exists_orderOf_eq_four {d : G} (hd : d ∈ normIn T T₁) (hd1 : d ≠ 1
     exact htn (by simp)
   have htD : t ∈ classD T := mem_classD_of_mem htT ht1
   refine ⟨t, (hDcl t).1 htD, y, (hDcl y).1 hyD, ?_⟩
-  have htt : t * t = 1 := elemAbelian_mul_self c.isElemAbelian htT
-  have hyy : y * y = 1 := elemAbelian_mul_self hcfg.wc₁.1 hyT₁
+  have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.isElemAbelian htT
+  have hyy : y * y = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hcfg.wc₁.1 hyT₁
   have hcomm : ⁅t, y⁆ = (t * y) ^ 2 := by
     rw [commutatorElement_def, inv_eq_of_mul_eq_one_right htt, inv_eq_of_mul_eq_one_right hyy,
       sq]
@@ -173,7 +173,7 @@ theorem exists_orderOf_eq_four {d : G} (hd : d ∈ normIn T T₁) (hd1 : d ≠ 1
   have hcL : ⁅t, y⁆ ∈ normIn T T₁ :=
     c.hab t (Subgroup.mem_sup_left htT) y (Subgroup.mem_sup_right hy)
   have hcT : ⁅t, y⁆ ∈ T := (mem_normIn.1 hcL).1
-  have hc2 : ⁅t, y⁆ * ⁅t, y⁆ = 1 := elemAbelian_mul_self c.isElemAbelian hcT
+  have hc2 : ⁅t, y⁆ * ⁅t, y⁆ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.isElemAbelian hcT
   have hne2 : ¬ (t * y) ^ 2 ^ 1 = 1 := by
     intro h
     rw [pow_one, ← hcomm, commutatorElement_eq_one_iff_mul_comm] at h

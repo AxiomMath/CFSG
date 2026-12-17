@@ -20,6 +20,11 @@ import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311c2
 import CFSG.LieType.SeitzGeneration.OuterLinearTwo
 import CFSG.RankThree.PartOne.SEITZ10.SzMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LinearAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -72,13 +77,6 @@ theorem coprime_card_specialLinearGroup_small {E : Type} [Field E] [Finite E] {m
     · rw [h]
       exact coprime_two_pow_mul_three_pow hp hp5 3 1
 
-theorem commutator_eq_self_of_isQuasisimple {G : Type*} [Group G] {H : Subgroup G} (hH : CFSG.IsQuasisimple ↥H) :
-    ⁅H, H⁆ = H := by
-  have h1 : commutator ↥H = ⊤ := Group.isPerfect_def.mp hH.1
-  have h2 : (commutator ↥H).map H.subtype = ⁅H, H⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [← h2, h1, Subgroup.map_top, Subgroup.range_subtype]
-
 end Small
 
 section Linear
@@ -104,7 +102,7 @@ theorem twoInCoreLayer_conjAut (hn : 1 ≤ n) {p : ℕ} (hp : p.Prime) (hp5 : 5 
     (fun b => specialFactor_le_fixSubgroup A b) (fun b => ?_) ?_
   · by_cases hgood : IsGoodFactor A b
     · left
-      exact commutator_eq_self_of_isQuasisimple
+      exact HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self
         (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.isQuasisimple_specialFactor hsq b.2 hgood)
     · right
       refine ⟨?_, fun c hc g hg =>
@@ -137,14 +135,14 @@ theorem twoInCoreLayer_fieldAut (hn : 2 ≤ n) {p : ℕ} (hp : p.Prime) (hp5 : 5
   have hC := Inputs141c.fixSubgroup_slFieldAut_eq_range' (n := n) hk
   let e : Matrix.SpecialLinearGroup (Fin n) (CFSG.GH74.GLS.IVK.fixedField σ) ≃*
       ↥(fixSubgroup (CatalogueBHigherLinearField.slFieldAut (Fin n) k σ)) :=
-    (MonoidHom.ofInjective (Inputs141c.injective_map_subtype' _)).trans (MulEquiv.subgroupCongr hC.symm)
+    (MonoidHom.ofInjective (injective_map_subtype' _)).trans (MulEquiv.subgroupCongr hC.symm)
   refine twoInCoreLayer_of_cover (LinearFlag.proj n k) (LinearFlag.proj_surjective n k)
     Inputs141c.ker_proj_le_center (Inputs141c.coprime_two_card_ker_proj (by omega)) _ _ hαβ hp hlay
     (fun _ : Unit => fixSubgroup (CatalogueBHigherLinearField.slFieldAut (Fin n) k σ)) (fun _ => le_rfl)
     (fun _ => ?_) (fun g hg _ => Subgroup.mem_iSup_of_mem () hg)
   by_cases hperf : 3 ≤ n ∨ 4 ≤ Nat.card (CFSG.GH74.GLS.IVK.fixedField σ)
   · left
-    exact commutator_eq_self_of_isQuasisimple (CFSG.LocalCores.isQuasisimple_of_mulEquiv e
+    exact HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (CFSG.LocalCores.isQuasisimple_of_mulEquiv e
       (CFSG.SeitzReduction.LinearPilot.isQuasisimple_specialLinearGroup_of_le hn hperf))
   · right
     refine ⟨?_, fun c hc g hg => (fixSubgroup _).mul_mem ((fixSubgroup _).mul_mem hc hg) ((fixSubgroup _).inv_mem hc)⟩
@@ -159,7 +157,7 @@ theorem twoInCoreLayer_projectiveSL (hn : 2 ≤ n) {p : ℕ} (hp : p.Prime) (hp5
         β = h * LinearFlag.fieldAut n k σ * h⁻¹) := by
     rcases Nat.lt_or_ge n 3 with hn3 | hn3
     · obtain rfl : n = 2 := by omega
-      exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.linear_cases_two hp β hβ
+      exact InputsL33.linear_cases_two hp β hβ
     · exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.linear_cases_of_three_le hp (by omega) hn3 β hβ
   rcases hcases with ⟨A, c, hA, rfl⟩ | ⟨h, σ, hσ, rfl⟩
   · exact twoInCoreLayer_conjAut (by omega) hp hp5 hA
@@ -234,7 +232,7 @@ theorem twoGood_generalLinearGroup {E W : Type} [Field E] [Finite E] [CharP E 2]
   by_cases hm : 2 ≤ Module.finrank E W
   · have hq := CFSG.RankThree.PartOne.KCUnitary.isQuasisimple_ker_det hm h4
     refine ⟨(Units.map (LinearMap.det : Module.End E W →* E)).ker, inferInstance, fun g hg => ?_,
-      Or.inl (commutator_eq_self_of_isQuasisimple hq)⟩
+      Or.inl (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq)⟩
     obtain ⟨m, hm'⟩ := Inputs141d.exists_pow_eq_one_of_isPGroup hg
     rw [MonoidHom.mem_ker]
     exact Units.ext (Inputs141d.det_eq_one_of_pow_two hm')
@@ -279,7 +277,7 @@ theorem twoGood_sesqUnitaryGroup {f' : ℕ} {E : Type} [Field E] (hE : UnitaryFi
         rw [sesqSpecialUnitaryGroup, Subgroup.inf_subgroupOf_left]
         infer_instance
       refine ⟨(sesqSpecialUnitaryGroup Hf).subgroupOf (sesqUnitaryGroup Hf), hnorm, fun g hg => ?_,
-        Or.inl (commutator_eq_self_of_isQuasisimple hSU')⟩
+        Or.inl (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hSU')⟩
       · obtain ⟨m, hm'⟩ := Inputs141d.exists_pow_eq_one_of_isPGroup hg
         have hm'' : (g : LinearMap.GeneralLinearGroup E W) ^ (2 ^ m) = 1 := by
           simpa using congrArg Subtype.val hm'
@@ -344,7 +342,7 @@ theorem twoGood_statedSp (s : ℕ) (K : Type) [Field K] [Finite K] [CharP K 2] {
   have hK3 : Nat.card K ≠ 3 := by
     intro h
     have : Fintype K := Fintype.ofFinite K
-    have h2 := FiniteField.cast_card_eq_zero K
+    have h2 := Nat.cast_card_eq_zero K
     rw [Fintype.card_eq_nat_card, h] at h2
     have h3' : ((3 : ℕ) : K) = 1 := by
       have : ((2 : ℕ) : K) = 0 := CharP.cast_eq_zero K 2
@@ -377,18 +375,6 @@ end TwoGood
 
 section Family
 
-theorem fixSubgroup_conj_eq_centralizer' {X : Type*} [Group X] (x : X) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set X) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    rw [← h]
-    group
-
 theorem conj_mem_map_of_family {G : Type*} [Group G] {ι : Type*} (A : ι → Subgroup G)
     (hc : ∀ i j, i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, Commute a b) {i : ι} {M : Subgroup ↥(A i)} (hM : M.Normal)
     {c : G} (hcmem : c ∈ ⨆ j, A j) {b : G} (hb : b ∈ M.map (A i).subtype) : c * b * c⁻¹ ∈ M.map (A i).subtype := by
@@ -419,7 +405,7 @@ theorem twoInCoreLayer_conj_of_family {X T : Type} [Group X] [Group T] [Finite X
   choose M hMn hM2 hM using h2
   set B : ι → Subgroup X := fun i => (M i).map (A i).subtype with hBdef
   have hfix : fixSubgroup (MulAut.conj x) = ⨆ i, A i := by
-    rw [hjoin, fixSubgroup_conj_eq_centralizer']
+    rw [hjoin, HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
   have hBA : ∀ i, B i ≤ A i := fun i => Subgroup.map_subtype_le _
   have hαβ : ∀ g, π (MulAut.conj x g) = MulAut.conj (π x) (π g) := fun g => by
     simp only [MulAut.conj_apply, map_mul, map_inv]
@@ -449,7 +435,7 @@ theorem twoInCoreLayer_of_fixSubgroup {S : Type} [Group S] [Finite S] {β : MulA
   rcases h with h | h
   · exact (hlay _ le_rfl h).trans (glaLayer_le_core_sup_layer hp _) hx
   · have h1 : fixSubgroup β ≤ GLAPPrimeCoreOf p (fixSubgroup β) :=
-      le_glaPPrimeCoreOf_of_isSubnormal hp (CFSG.Open.IsSubnormal.refl _) h
+      Prop95Parts.Input18.le_glaPPrimeCoreOf_of_coprime hp (CFSG.Open.IsSubnormal.refl _) h
     exact Subgroup.mem_sup_left (h1 hx)
 
 end Family
@@ -881,7 +867,7 @@ theorem twoInCoreLayer_primeFormFieldHom (h : UnitaryFieldData ℓ f K) (hℓ : 
     have hq := CFSG.LocalCores.isQuasisimple_of_mulEquiv e
       (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card hcard hn
         (fun heq => hq₀ ⟨(Prod.mk.inj heq).1, (Prod.mk.inj heq).2⟩)).1
-    exact commutator_eq_self_of_isQuasisimple hq
+    exact HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hq
 
 end Unitary
 
@@ -931,7 +917,7 @@ theorem input14_1BadSimpleOn_unitary :
     have hσp : orderOf (primeFormFieldFactor h hC hn3 hq' (MulAut.congr e' β)) = p :=
       orderOf_eq_prime (by rw [← map_pow, hβ', map_one]) hσ
     obtain ⟨-, -, -, -, -, M, hM⟩ :=
-      CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.unitary_prime_descent_char h hn3 hq' hp (by omega)
+      RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn3 hq' hp (by omega)
         (MulAut.congr e' β) hord _ rfl hσp
     refine twoInCoreLayer_of_conj (primeFormConjHom h (idGram K (r + 1)) M)⁻¹ hp ?_
     rw [inv_inv, hM]
@@ -952,22 +938,6 @@ theorem input14_1BadSimpleOn_linearUnitary :
 section OrthHelpers
 
 open Module
-
-theorem commutator_iSup_eq_of_perfect {G : Type*} [Group G] {ι : Type*} (F : ι → Subgroup G)
-    (hF : ∀ i, ⁅F i, F i⁆ = F i) : ⁅⨆ i, F i, ⨆ i, F i⁆ = ⨆ i, F i := by
-  refine le_antisymm ?_ ?_
-  · rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-  · refine iSup_le fun i => ?_
-    rw [← hF i]
-    exact Subgroup.commutator_mono (le_iSup F i) (le_iSup F i)
-
-theorem commutator_subgroupOf_eq {G : Type*} [Group G] {H Ω : Subgroup G} (hH : H ≤ Ω) (hP : ⁅H, H⁆ = H) :
-    ⁅H.subgroupOf Ω, H.subgroupOf Ω⁆ = H.subgroupOf Ω := by
-  apply Subgroup.map_injective Ω.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hH, hP]
 
 theorem sub_one_sq_eq {K W : Type*} [Field K] [CharP K 2] [AddCommGroup W] [Module K W] (a : Module.End K W) :
     (a - 1) ^ 2 = a ^ 2 - 1 := by
@@ -1053,7 +1023,7 @@ theorem exists_two_decomp_p (hQ : (polarBilin Q).Nondegenerate)
       iSup_le fun r g hg => Subgroup.mem_centralizer_iff.2 fun a ha =>
         (Inputs141d.commute_fixed_supportedBlock hx (hRep.1 r.1.2) r.2 ha hg).eq
     exact Subgroup.mem_centralizer_iff.1 (hle' hc) a ha
-  obtain ⟨a, ha, c, hc, rfl⟩ := Input183.mem_sup_of_commute hcomm (hle hy)
+  obtain ⟨a, ha, c, hc, rfl⟩ := RankThreeTheoremC.u3l42_decomp hcomm (hle hy)
   have hac : Commute a c := hcomm a ha c hc
   obtain ⟨k, hk, hak, hck⟩ := Inputs141d.exists_two_parts hac hy2
   have hck' : c ^ k ∈ ⨆ r : {r : ↥Rep // (r : K[X]) ≠ X - 1}, specialBlock Q x ((r.1 : K[X])) := by
@@ -1065,7 +1035,7 @@ theorem exists_two_decomp_p (hQ : (polarBilin Q).Nondegenerate)
       have : Fact (Irreducible ((r.1 : K[X]))) := ⟨irreducible_of_mem_primaryFactors (hRep.1 r.1.2)⟩
       have : CharP (AdjoinRoot ((r.1 : K[X]))) 2 :=
         charP_of_injective_algebraMap (algebraMap K (AdjoinRoot ((r.1 : K[X])))).injective 2
-      refine mem_specialBlock.mpr ⟨hg, Inputs141c.eq_one_of_pow_two_pow_eq_one (m := m) ?_⟩
+      refine mem_specialBlock.mpr ⟨hg, sk_eq_one_of_pow_two_pow (k := m) ?_⟩
       have e1 : (⟨g, hg⟩ : ↥(supportedBlock Q x ((r.1 : K[X])))) ^ (2 ^ m) = 1 :=
         Subtype.ext (by simpa using hm)
       rw [← map_pow, e1, map_one]
@@ -1088,17 +1058,6 @@ open CFSG.RankThree.Classical2 (orthDerived ProjOrthDerived)
 
 variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {Q : QuadraticForm K V} [CharP K 2]
-
-theorem card_ne_three_of_charTwo : Nat.card K ≠ 3 := by
-  intro h
-  have : Fintype K := Fintype.ofFinite K
-  have h2 := FiniteField.cast_card_eq_zero K
-  rw [Fintype.card_eq_nat_card, h] at h2
-  have h3' : ((3 : ℕ) : K) = 1 := by
-    have : ((2 : ℕ) : K) = 0 := CharP.cast_eq_zero K 2
-    rw [show (3 : ℕ) = 2 + 1 by norm_num, Nat.cast_add, this, zero_add, Nat.cast_one]
-  rw [h3'] at h2
-  exact one_ne_zero h2
 
 theorem twoInCoreLayer_conj_orth (hQ : (polarBilin Q).Nondegenerate)
     (hT : ∃ U : Submodule K V, finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
@@ -1161,14 +1120,14 @@ theorem twoInCoreLayer_conj_orth (hQ : (polarBilin Q).Nondegenerate)
     · rw [hx.specialBlock_eq_bot_of_finrank_eq_one hr h1]
       exact Subgroup.commutator_bot_left ⊥
     · by_cases hself : (r.1 : K[X]) = reciprocalPolynomial (r.1 : K[X])
-      · exact commutator_eq_self_of_isQuasisimple
+      · exact HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self
           (hx.isQuasisimple_specialBlock_selfDual hp (by omega) hr r.2 hself h2)
-      · exact commutator_eq_self_of_isQuasisimple
+      · exact HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self
           (hx.isQuasisimple_specialBlock_paired hp (by omega) hr r.2 hself h2)
   have hsBC : ∀ w (hwΩ : w ∈ orthDerived Q), w ∈ supportedBlock Q xe (X - 1) →
       (⟨w, hwΩ⟩ : ↥(orthDerived Q)) ∈ fixSubgroup (MulAut.conj x) := by
     intro w hwΩ hw
-    rw [fixSubgroup_conj_eq_centralizer', Subgroup.mem_centralizer_singleton_iff]
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj, Subgroup.mem_centralizer_singleton_iff]
     have h1 := (Subgroup.mem_inf.mp (supportedBlock_le_isometryCentralizer (X - 1) hw)).2
     rw [Subgroup.mem_centralizer_singleton_iff] at h1
     exact Subtype.ext h1
@@ -1182,9 +1141,9 @@ theorem twoInCoreLayer_conj_orth (hQ : (polarBilin Q).Nondegenerate)
     ·
       refine ⟨(supportedFixedDerived Q xe).subgroupOf (orthDerived Q), fun g hg => ?_, Or.inl ?_, ?_⟩
       · exact hsBC _ g.2 (supportedFixedDerived_le_supportedBlock (Subgroup.mem_subgroupOf.1 hg))
-      · refine commutator_subgroupOf_eq hx.supportedFixedDerived_le_orthDerived ?_
+      · refine perfect_subgroupOf hx.supportedFixedDerived_le_orthDerived ?_
         rw [← hFsup hlist]
-        exact commutator_iSup_eq_of_perfect F fun i => commutator_eq_self_of_isQuasisimple (hFq i).1
+        exact Quasithin.A3.commutator_iSup_eq_of_perfect F fun i => HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hFq i).1
       · intro w hw hwΩ _
         exact Subgroup.mem_subgroupOf.2
           (Inputs141d.mem_supportedFixedDerived_of_mem_orthDerived hQ hx hpodd hlist hw hwΩ)
@@ -1196,7 +1155,7 @@ theorem twoInCoreLayer_conj_orth (hQ : (polarBilin Q).Nondegenerate)
           rw [Nat.Prime.coprime_iff_not_dvd hp]
           intro hdvd
           rcases hsmall with ⟨-, h3⟩ | ⟨h4, hK23⟩
-          · exact card_ne_three_of_charTwo h3
+          · exact card_ne_three h3
           · obtain ⟨hprimes, -⟩ :=
               (CFSG.LocalAnalysis.ComponentInitial.orthogonal_low_dimensional_fixed_derived_component_coverage
                 (Q.comp (fixedSpace xe).subtype) hQW (Or.inr (Or.inr h4))).1 (Or.inr ⟨h4, hK23⟩)
@@ -1221,7 +1180,7 @@ theorem twoInCoreLayer_conj_orth (hQ : (polarBilin Q).Nondegenerate)
         · rw [Subgroup.mem_subgroupOf] at hb ⊢
           have hcC : (c : V ≃ₗ[K] V) ∈ isometryCentralizer Q xe := by
             refine Subgroup.mem_inf.mpr ⟨orthDerived_le_orthogonalGroup c.2, ?_⟩
-            rw [fixSubgroup_conj_eq_centralizer', Subgroup.mem_centralizer_singleton_iff] at hc
+            rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj, Subgroup.mem_centralizer_singleton_iff] at hc
             rw [Subgroup.mem_centralizer_singleton_iff]
             exact congrArg Subtype.val hc
           exact conj_mem_supportedBlock hcC hb
@@ -1270,17 +1229,17 @@ theorem twoInCoreLayer_conj_orth (hQ : (polarBilin Q).Nondegenerate)
   · rintro (_ | r)
     · exact hBWC
     · intro g hg
-      rw [fixSubgroup_conj_eq_centralizer', Subgroup.mem_centralizer_singleton_iff]
+      rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj, Subgroup.mem_centralizer_singleton_iff]
       have h1 := (Subgroup.mem_inf.mp (specialBlock_le_isometryCentralizer _ (Subgroup.mem_subgroupOf.1 hg))).2
       rw [Subgroup.mem_centralizer_singleton_iff] at h1
       exact Subtype.ext h1
   · rintro (_ | r)
     · exact hBW
     · left
-      exact commutator_subgroupOf_eq (hspecle r) (hspecperf r)
+      exact perfect_subgroupOf (hspecle r) (hspecperf r)
   · intro g hg hg2
     have hgx : g ∈ Subgroup.centralizer ({x} : Set ↥(orthDerived Q)) := by
-      rw [← fixSubgroup_conj_eq_centralizer']
+      rw [← HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
       exact hg
     have hgC : (g : V ≃ₗ[K] V) ∈ isometryCentralizer Q xe := by
       refine Subgroup.mem_inf.mpr ⟨orthDerived_le_orthogonalGroup g.2, ?_⟩
@@ -1340,7 +1299,7 @@ theorem input14_1BadSimpleOn_orthogonal :
       apply hβ1
       rw [show a = 1 from e'.injective (h1.trans (map_one e').symm), map_one]
     refine twoInCoreLayer_of_congr e' hp ?_
-    rw [Inputs141d.congr_conj_eq]
+    rw [congr_conj']
     exact twoInCoreLayer_conj_orth hQ hT hp hp5 (e' a) (by rw [← map_pow, hap, map_one]) ha1
   ·
     have hout : ∀ a : S, MulAut.conj a ≠ β := fun a h => hin ⟨a, h⟩
@@ -1363,11 +1322,11 @@ theorem input14_1BadSimpleOn_orthogonal :
     obtain ⟨hsimp, hnonab⟩ := matrix_simple_nonabelian hd0 Sf.hnd₀ Sf.hT₀
     have hJq : CFSG.IsQuasisimple ↥(subfieldDerivedImage k' Sf.hext) :=
       CFSG.IsQuasisimple.of_mulEquiv (inclEquiv k' Sf.hext hd0).symm
-        (CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.isQuasisimple_of_isSimpleGroup hsimp hnonab)
+        (Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hsimp hnonab)
     have hmodel : ⁅fixSubgroup (MulAut.congr e' β), fixSubgroup (MulAut.congr e' β)⁆ =
         fixSubgroup (MulAut.congr e' β) := by
       rw [he', hfix]
-      exact commutator_eq_self_of_isQuasisimple hJq
+      exact HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hJq
     rw [Inputs141c.fixSubgroup_congr] at hmodel
     have hperf : ⁅fixSubgroup β, fixSubgroup β⁆ = fixSubgroup β := by
       apply Subgroup.map_injective (f := e'.toMonoidHom) e'.injective
@@ -1411,7 +1370,7 @@ section Suzuki
 
 open CFSG.Blueprint CFSG.LieType.Ree CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.SignalizerFunctorTheorem.NearModels.Suzuki (szFieldAut)
-open CFSG.HardMathSupport.Dickson.SuzukiReeB (exists_eq_conj_of_mem_range fixSubgroup_conj)
+open CFSG.HardMathSupport.Dickson.SuzukiReeB (exists_eq_conj_of_mem_range)
 
 theorem twoInCoreLayer_of_isQuasisimple_fixSubgroup {S : Type} [Group S] [Finite S] {β : MulAut S} {p : ℕ}
     (hp : p.Prime) (hq : CFSG.Open.IsQuasisimple ↥(fixSubgroup β)) : TwoInCoreLayer p β := fun _x hx _ =>
@@ -1419,7 +1378,7 @@ theorem twoInCoreLayer_of_isQuasisimple_fixSubgroup {S : Type} [Group S] [Finite
 
 theorem twoInCoreLayer_of_coprime_fixSubgroup {S : Type} [Group S] [Finite S] {β : MulAut S} {p : ℕ}
     (hp : p.Prime) (h : Nat.Coprime p (Nat.card (fixSubgroup β))) : TwoInCoreLayer p β := fun _x hx _ =>
-  Subgroup.mem_sup_left (le_glaPPrimeCoreOf_of_isSubnormal hp (CFSG.Open.IsSubnormal.refl _) h hx)
+  Subgroup.mem_sup_left (Prop95Parts.Input18.le_glaPPrimeCoreOf_of_coprime hp (CFSG.Open.IsSubnormal.refl _) h hx)
 
 theorem twoInCoreLayer_suzukiGroup {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K]
     [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hexc : p = 5 → a ≠ 2)
@@ -1430,14 +1389,14 @@ theorem twoInCoreLayer_suzukiGroup {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K]
   have hp2 : p ≠ 2 := by omega
   by_cases hin : β ∈ inner (suzukiGroup a K)
   · obtain ⟨x, rfl, hxp, hx1⟩ := exists_eq_conj_of_mem_range
-      (CFSG.RankThree.PartOne.KE.suzuki_center_eq_bot ha hK) hin hβ hβ1
+      (Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK) hin hβ hβ1
     have hodd : Odd (orderOf x) := by
       rw [orderOf_eq_prime hxp hx1]
       exact hp.odd_of_ne_two hp2
     obtain ⟨hcard, -⟩ :=
       (CFSG.RankThree.Suzuki_involution_centralizers_and_inner_odd_centralizers ha hK).2 x hx1 hodd
     intro g hg hg2
-    rw [fixSubgroup_conj] at hg
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hg
     have hg1 : g = 1 := by
       obtain ⟨k₀, hk₀⟩ := hg2 ⟨g, Subgroup.mem_zpowers g⟩
       have hgk : g ^ (2 ^ k₀) = 1 := by simpa using congrArg Subtype.val hk₀
@@ -1626,7 +1585,7 @@ theorem uniPlaneGen_outer_A1_even {q : TauCeti.PrimePower}
   have hperf := (CFSG.LinearGroups.linear_projective_perfect (n := 2)
     (K := GaloisField q.p q.exponent) le_rfl hfour).commutator_eq_top
   have hnab : ∃ a b : PSL2 (GaloisField q.p q.exponent), a * b ≠ b * a :=
-    exists_noncomm_of_perfect hperf
+    exists_mul_ne_of_perfect hperf
   have hchar : ringChar (GaloisField q.p q.exponent) = q.p := ringChar.eq _ _
   have hd : FieldAutData (PSL2 (GaloisField q.p q.exponent)) p := by
     refine fieldAutData_psl2_even_odd_prime hp hp2 ?_ (by rw [hchar, hq2])

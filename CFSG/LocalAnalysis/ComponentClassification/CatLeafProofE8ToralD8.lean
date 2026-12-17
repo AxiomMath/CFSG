@@ -82,7 +82,7 @@ theorem map_subtype_iSup_e8D8Chain_eq_rootSpan
       ((e8Datum K).rootGroup γ ⊔ (e8Datum K).rootGroup (-γ)).map (adjointGroup .E8 K).subtype =
         rootSubgroup .E8 K γ ⊔ rootSubgroup .E8 K (-γ) := fun γ hγ => by
     rw [Subgroup.map_sup]
-    exact congrArg₂ (· ⊔ ·) (map_subtype_rootGroup _ hγ) (map_subtype_rootGroup _ (IsRoot.neg hγ))
+    exact congrArg₂ (· ⊔ ·) (StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ hγ) (StandardType.LieKnownR2.TriD4.Bridge.tbridge_map_subtype_rootGroup _ (IsRoot.neg hγ))
   have hU0 : e8D8Chain K 0 =
       (e8Datum K).rootGroup e8D8Root ⊔ (e8Datum K).rootGroup (-e8D8Root) := by
     simp [e8D8Chain]
@@ -181,7 +181,7 @@ theorem e8_toral_D8_component
   have hq := LocalCores.isQuasisimple_of_mulEquiv (e₂.trans e₁.symm).symm hqs
   have hMeq := eq_of_isComponent_of_normal_quasisimple hq hsolv hM
   let e : M ≃* ↥(⨆ k, e8D8Chain K k) := (MulEquiv.subgroupCongr hMeq).trans (e₂.trans e₁.symm)
-  exact ⟨.POmegaPlus, 8, f, hadm, lieModel_of_mulEquiv
+  exact ⟨.POmegaPlus, 8, f, hadm, Blueprint.LieModel.of_mulEquiv
     (QuotientGroup.congr _ _ e.symm (Subgroup.map_center_eq e.symm)) hlie⟩
 
 end CFSG.ComponentClassification.CatLeafProof

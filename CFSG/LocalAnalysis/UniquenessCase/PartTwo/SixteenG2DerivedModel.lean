@@ -28,7 +28,7 @@ theorem s168e3_g2_isPSU
   obtain ⟨K, hKfield, hKfin, hKcard, π, hπ⟩ := hN
   let _ : Field K := hKfield
   let _ : Finite K := hKfin
-  have hchar : CharP K 2 := FFC.charP_two_of_card_pow hKcard
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
   have hΓ : ⁅quasithinG2 K, quasithinG2 K⁆ ≤ quasithinG2 K := by
     rw [Subgroup.commutator_le]
     intro a ha b hb
@@ -46,7 +46,7 @@ theorem s168e3_g2_center_eq_bot {H : Subgroup (MulAut (Vtil V₀ V hV))}
     (hPSU : IsPSU 3 3 1 ↥H) (hperf : Group.IsPerfect ↥H) :
     Subgroup.center ↥H = ⊥ := by
   have hsimple : IsSimpleGroup ↥H :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hPSU
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hPSU
   have hnt : Nontrivial ↥H := hsimple.toNontrivial
   have hnc : ¬ IsMulCommutative ↥H :=
     @Group.IsPerfect.not_isMulCommutative ↥H _ hnt hperf
@@ -60,7 +60,7 @@ theorem s168e3_g2_b42Type {H : Subgroup (MulAut (Vtil V₀ V hV))}
   refine ⟨hZ, ?_⟩
   have e : ↥H ⧸ Subgroup.center ↥H ≃* ↥H :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot (G := ↥H))
-  exact CFSG.Quasithin.RonanG72.statedClassicalModel_of_mulEquiv e hPSU
+  exact SectionRank.statedClassicalModel_of_mulEquiv e hPSU
 
 omit [Finite G] in
 theorem s168e3_center_eq_bot_of_cover
@@ -69,7 +69,7 @@ theorem s168e3_center_eq_bot_of_cover
     (e : (Q ⧸ Subgroup.center Q) ≃* ↥H) :
     Subgroup.center Q = ⊥ := by
   have hPSUq : IsPSU 3 3 1 (Q ⧸ Subgroup.center Q) :=
-    CFSG.Quasithin.RonanG72.statedClassicalModel_of_mulEquiv e hPSU
+    SectionRank.statedClassicalModel_of_mulEquiv e hPSU
   have hLie : CFSG.Blueprint.LieModel (Q ⧸ Subgroup.center Q) .PSU 3 3 1 :=
     Or.inl ⟨by decide, hPSUq⟩
   exact CFSG.LieType.Multipliers.center_eq_bot_of_lieModel_psu_three_three hq hLie

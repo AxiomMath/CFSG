@@ -78,10 +78,6 @@ theorem inRtF_sound {X : ℕ → ℕ} (hT : TabF X) {g c : List ℕ} {ca cb y r 
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
   rw [beqDF hy oneDF, h1, Bool.true_and, (pos_of hT (hg c y hy) h2 h4).2, inRt_eq h2, h3]
 
-theorem commF_eq {x y : List ℕ} {X Y : ℕ} (hx : DatF x X) (hy : DatF y Y) :
-    commutes4 x y = commF X Y :=
-  beqDF (mulDF hx hy) (mulDF hy hx)
-
 theorem yComm_eq {m p : ℕ} (hm : m < 39) (hp : p < 729) :
     (yCommArr.getD m #[]).getD p false =
       commutes4 (uAt ((yTriple (m / 3)).getD (m % 3) 0)) (uAt p) := by
@@ -169,8 +165,6 @@ theorem els_getD (a b : List ℕ) {e : ℕ} (he : e < 27) : (pElemsOf (zaList a)
   rw [za_eq]
   interval_cases e <;> simp
 
-theorem els_size (a b : List ℕ) : (pElemsOf (zaList a) b).size = 27 := rfl
-
 theorem za_dat {a : List ℕ} {Z Z2 A A2 : ℕ} (hz : DatF zc Z) (hz2 : DatF zc2 Z2) (ha : DatF a A)
     (ha2 : DatF (sq4 a) A2) {m : ℕ} (hm : m < 9) :
     DatF ((zaList a).getD m []) (MF (pw Z Z2 (m / 3)) (pw A A2 (m % 3))) := by
@@ -200,7 +194,7 @@ theorem listF_at (K : ℕ → ℕ) : ∀ (l : List ℕ) (p : ℕ), listF K l p =
   | k :: l, p, h, i, hi => by
     have h' : Bool.rec (motive := fun _ => Bool) false (listF K l (p + 1)) (Nat.beq (K p) k) =
         true := h
-    obtain ⟨h1, h2⟩ := bAnd_g2 h'
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h'
     cases i with
     | zero => simpa using Nat.eq_of_beq_eq_true h1
     | succ i =>

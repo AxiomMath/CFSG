@@ -2,6 +2,9 @@ module
 
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.RankThree.PartOne.S12.Equivariance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,22 +18,6 @@ structure Triple (K : Subgroup G) (x : G) : Prop where
   c01 : ∀ k ∈ K, ∀ k' ∈ conjBy x K, k * k' = k' * k
   c02 : ∀ k ∈ K, ∀ k' ∈ conjBy x (conjBy x K), k * k' = k' * k
   c12 : ∀ k ∈ conjBy x K, ∀ k' ∈ conjBy x (conjBy x K), k * k' = k' * k
-
-theorem le_normalizer_of_commute {H N : Subgroup G} (h : ∀ g ∈ H, ∀ n ∈ N, g * n = n * g) :
-    H ≤ Subgroup.normalizer (N : Set G) := fun g hg =>
-  Subgroup.centralizer_le_normalizer _
-    (Subgroup.mem_centralizer_iff.mpr fun n hn => (h g hg n hn).symm)
-
-theorem mem_normalizer_of_commute {g : G} {N : Subgroup G} (h : ∀ n ∈ N, g * n = n * g) :
-    g ∈ Subgroup.normalizer (N : Set G) :=
-  Subgroup.centralizer_le_normalizer _
-    (Subgroup.mem_centralizer_iff.mpr fun n hn => (h n hn).symm)
-
-theorem mem_normalizer_sup {g : G} {U V : Subgroup G} (hU : g ∈ Subgroup.normalizer (U : Set G))
-    (hV : g ∈ Subgroup.normalizer (V : Set G)) :
-    g ∈ Subgroup.normalizer ((U ⊔ V : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hU hV ⊢
-  rw [Subgroup.map_sup, hU, hV]
 
 @[expose] def U₃ (U : Subgroup G) (x : G) : Subgroup G :=
   U ⊔ conjBy x U ⊔ conjBy x (conjBy x U)
@@ -61,7 +48,7 @@ theorem isPGroup_U₃ (hU2 : IsPGroup 2 U) : IsPGroup 2 (U₃ U x) := by
   have hU1 : IsPGroup 2 (conjBy x U) := hU2.map _
   have hU2' : IsPGroup 2 (conjBy x (conjBy x U)) := hU1.map _
   have h1 : IsPGroup 2 (U ⊔ conjBy x U : Subgroup G) :=
-    hU2.to_sup_of_normal_right' hU1 (le_normalizer_of_commute (T.U₃_comm01 hUK))
+    hU2.to_sup_of_normal_right' hU1 (q_normalizes_of_comm (T.U₃_comm01 hUK))
   refine h1.to_sup_of_normal_right' hU2' ?_
   refine (sup_le ?_ ?_ : U ⊔ conjBy x U ≤ Subgroup.centralizer
     ((conjBy x (conjBy x U) : Subgroup G) : Set G)).trans (Subgroup.centralizer_le_normalizer _)
@@ -77,7 +64,7 @@ theorem mem_normalizer_U₃ {x g : G} {U : Subgroup G}
     (h₁ : g ∈ Subgroup.normalizer ((conjBy x U : Subgroup G) : Set G))
     (h₂ : g ∈ Subgroup.normalizer ((conjBy x (conjBy x U) : Subgroup G) : Set G)) :
     g ∈ Subgroup.normalizer ((U₃ U x : Subgroup G) : Set G) :=
-  mem_normalizer_sup (mem_normalizer_sup h₀ h₁) h₂
+  b5_mem_normalizer_sup (b5_mem_normalizer_sup h₀ h₁) h₂
 
 theorem central_of_prod_eq_one {K₀ K₁ K₂ : Subgroup G} {y₀ y₁ y₂ w : G}
     (c01 : ∀ k ∈ K₀, ∀ k' ∈ K₁, k * k' = k' * k)

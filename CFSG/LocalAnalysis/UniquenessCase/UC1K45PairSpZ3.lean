@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45PairSpZ3Sub
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45PairSpRec
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -86,7 +89,7 @@ theorem apply_apply_of_zComp_eq_one (h : PairHyp B a b) {y : W ≃ₗ[ZMod 2] W}
           rw [hyq]
       _ = (y (projP h.nondeg h.ha u) + y (projP h.nondeg h.ha u)) - projP h.nondeg h.ha u := by
           abel
-      _ = projP h.nondeg h.ha u := by rw [add_self_eq_zero', zero_sub, neg_eq_self']
+      _ = projP h.nondeg h.ha u := by rw [f2_add_self, zero_sub, neg_eq_self']
   have e : u = projP h.nondeg h.ha u + (u - projP h.nondeg h.ha u) := by abel
   conv_lhs => rw [e, map_add, hyr, map_add, hyr, h2]
   exact e.symm
@@ -101,11 +104,11 @@ theorem sub_one_cube_eq_zero (h : PairHyp B a b) {y : W ≃ₗ[ZMod 2] W} (hy : 
   show ((y : W →ₗ[ZMod 2] W) - 1) (((y : W →ₗ[ZMod 2] W) - 1) (((y : W →ₗ[ZMod 2] W) - 1) x)) = 0
   rw [hN x, hN (y x - x), hN _, map_sub, hv]
   calc _ = ((y x - x) + (y x - x)) - (y (y x - x) + y (y x - x)) := by abel
-    _ = 0 := by rw [add_self_eq_zero', add_self_eq_zero', sub_zero]
+    _ = 0 := by rw [f2_add_self, f2_add_self, sub_zero]
 
 theorem pow_four_of_zComp_eq_one (h : PairHyp B a b) {y : W ≃ₗ[ZMod 2] W}
     (hy : y ∈ zStab B a b) (h1 : zComp h y = 1) : y ^ 4 = 1 := by
-  have h4 := pow_four_eq_one_of_sub_one_cube (R := Module.End (ZMod 2) W) end_two_eq_zero
+  have h4 := pow_four_eq_one_of_sub_one_cube (R := Module.End (ZMod 2) W) char_two
     (sub_one_cube_eq_zero h hy h1)
   have h5 : ((y ^ 4 : W ≃ₗ[ZMod 2] W) : W →ₗ[ZMod 2] W) = 1 :=
     (map_pow (LinearEquiv.automorphismGroup.toLinearMapMonoidHom (R := ZMod 2) (M := W)) y 4).trans

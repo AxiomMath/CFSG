@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4X11AltMain
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4X11Ord
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4AltCentB
+import CFSG.Shared.ClassicalInvolution.Orders.Classical
 
 public section
 
@@ -86,7 +87,7 @@ theorem KConf.not_alt (h : KConf G N) {n : ℕ} (hn : 7 ≤ n) :
     (QuotientGroup.mk'_surjective _).comp eL.symm.surjective
   have hs : IsSimpleGroup (↥K ⧸ pPrimeCore 2 ↥K) :=
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp _ 2 3 1
-      (GH74.statedClassicalModel_of_lieModel (by norm_num) hKm)
-  exact Sym.false_of_subnormal_centralizer hβ hLs φ hφ (card_of_lieModel_psp_four_three hKm)
+      (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hKm)
+  exact Sym.false_of_subnormal_centralizer hβ hLs φ hφ (OddStandard.SmallF3.card_lieModel_PSp_2_3 hKm)
 
 end CFSG.ComponentClassification.GSThmB.X11

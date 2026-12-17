@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3InspWalterOddQ
 public import CFSG.Dihedral.Glauberman.DicksonMaxList
 public import CFSG.Walter.J1.A5
 public import CFSG.Quasithin.Vol2.Ch3Sec3InspWalterC0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -49,18 +50,6 @@ theorem dihedral_mem_zpowers_of_orderOf_three {z : ℕ} [NeZero z] {x y : Dihedr
   have hy' : y' ∈ Subgroup.zpowers x' := h ▸ Subgroup.mem_zpowers y'
   obtain ⟨k, hk⟩ := hy'
   exact ⟨k, congrArg Subtype.val hk⟩
-
-omit [Finite Q] in
-theorem map_conj_eq_of_mem_normalizer {S : Subgroup Q} {q : Q}
-    (hq : q ∈ Subgroup.normalizer (S : Set Q)) : S.map (MulAut.conj q).toMonoidHom = S := by
-  apply le_antisymm
-  · rintro _ ⟨s, hs, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hq s).mp hs
-  · intro s hs
-    refine ⟨q⁻¹ * s * q, ?_, by simp [mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp
-      ((Subgroup.normalizer (S : Set Q)).inv_mem hq) s).mp hs
-    simpa using this
 
 theorem join_eq_top_of_L2prime {Y : Subgroup Q} [Y.Normal]
     (hC : Subgroup.centralizer (Y : Set Q) = ⊥) {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
@@ -132,7 +121,7 @@ theorem join_eq_top_of_L2prime {Y : Subgroup Q} [Y.Normal]
     rw [hHW]
     omega
   set c := MulAut.conj q with hc
-  have hSq : S.map c.toMonoidHom = S := map_conj_eq_of_mem_normalizer hq
+  have hSq : S.map c.toMonoidHom = S := map_conj_eq_self hq
   have hHqeq : H.map c.toMonoidHom = Subgroup.zpowers (c h₀) ⊔ S := by
     rw [← hHeq, Subgroup.map_sup, MonoidHom.map_zpowers, hSq]
     rfl

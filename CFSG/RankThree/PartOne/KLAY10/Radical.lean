@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KLAY10.Std
 public import CFSG.RankThree.PartOne.KLAY10.Block
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -30,9 +32,6 @@ theorem Bf_comm (x y : QV K (Fin 3)) : Bf x y = Bf y x := by
     rw [add_comm]
     simpa using h
   exact CharTwo.add_eq_zero.1 h2
-
-omit [Finite K] in
-theorem two_eq_zero_K : (2 : K) = 0 := CharP.cast_eq_zero K 2
 
 theorem mem_M10_iff_Bf (g : QV K (Fin 3) ≃ₗ[K] QV K (Fin 3)) :
     g ∈ M10 K ↔ ∀ x y, Bf (g x) (g y) = Bf x y := by
@@ -66,7 +65,7 @@ theorem tvAut_mul_self (e : QV K (Fin 3)) : tvAut e * tvAut e = 1 := by
 theorem Bf_tvAut (e x y : QV K (Fin 3)) : Bf (tvAut e x) (tvAut e y) = Bf x y := by
   simp only [tvAut_apply, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
     smul_eq_mul, Bf_self, Bf_comm e y]
-  linear_combination (Bf y e * Bf x e) * two_eq_zero_K (K := K)
+  linear_combination (Bf y e * Bf x e) * GF2n.Smith81.seg_two (K := K)
 
 theorem tvAut_mem_M10 (e : QV K (Fin 3)) : tvAut e ∈ M10 K :=
   (mem_M10_iff_Bf _).2 (Bf_tvAut e)
@@ -125,7 +124,7 @@ theorem Bf_eAut {a b : QV K (Fin 3)} (hab : Bf a b = 0) (x y : QV K (Fin 3)) :
   have hba : Bf b a = 0 := by rw [Bf_comm]; exact hab
   simp only [eAut_apply, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
     Bf_self, hab, hba, Bf_comm b y, Bf_comm a y]
-  linear_combination (Bf y a * Bf x b + Bf x a * Bf y b) * two_eq_zero_K (K := K)
+  linear_combination (Bf y a * Bf x b + Bf x a * Bf y b) * GF2n.Smith81.seg_two (K := K)
 
 theorem eAut_mem_M10 {a b : QV K (Fin 3)} (hab : Bf a b = 0) : eAut hab ∈ M10 K :=
   (mem_M10_iff_Bf _).2 (Bf_eAut hab)

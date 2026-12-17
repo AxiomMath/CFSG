@@ -24,7 +24,7 @@ theorem mem_comp3In_of_le_delta {A : Subgroup G} {LB : Subgroup G → Subgroup G
   have hXD : X ≤ delta A LB M := hΔ.le.trans (delta_mono hXM)
   refine ⟨Y4Core.mem_thetaComponentsIn_mid hX hXD (delta_le M), ?_⟩
   exact eq_oPrimeResidualOf_of_le (isPerfect_of_mem_thetaComponentsIn hX)
-    (isQuasisimple_theta_of_mem_thetaComponentsIn hX) hYX hY.2.1 (isPerfect_of_mem_scriptY4 hY)
+    (Sec18.quasisimple_of_mem_thetaComponentsIn hX) hYX hY.2.1 (isPerfect_of_mem_scriptY4 hY)
     (ne_bot_of_mem_scriptY4 hY)
 
 theorem false_of_ctx152 (hE : Y4CoreMemExclR) {A L : Subgroup G} {c : G} (h : Sec15R G A c L)
@@ -78,7 +78,7 @@ theorem rank3II_15_2_of_memExcl
     pCore_ne_bot_of_isCharacteristicP (isCharacteristicP_of_mem_thetaComponentsIn hF hX)
   have hS4 : SectionFourHyp ↥X := h.toTheoremFourHyp.sectionFourHyp hXtop
   have hXp : Group.IsPerfect ↥X := isPerfect_of_mem_thetaComponentsIn hX
-  have hXq := isQuasisimple_theta_of_mem_thetaComponentsIn hX
+  have hXq := Sec18.quasisimple_of_mem_thetaComponentsIn hX
   have hθ := solvable_prime_complement_core_characterization (H := ↥X) Nat.prime_three
   set θ := aschbacherSolvableCore 3 ↥X
   set K := (Subgroup.center (↥X ⧸ θ)).comap (QuotientGroup.mk' θ)

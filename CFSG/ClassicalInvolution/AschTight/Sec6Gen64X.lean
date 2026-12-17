@@ -14,15 +14,6 @@ local notation "𝕏(" K ", " J ")" =>
 
 variable {G : Type} [Group G] {z j : G}
 
-theorem mem_centralizer_Z {g : G} (hgz : g ∈ Subgroup.centralizer ({z} : Set G))
-    (hgj : g ∈ Subgroup.centralizer ({j} : Set G)) :
-    g ∈ Subgroup.centralizer ((Subgroup.closure ({z, j} : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.centralizer_closure]
-  intro w hw
-  rcases hw with rfl | rfl
-  · exact (Subgroup.mem_centralizer_singleton_iff.mp hgz).symm
-  · exact (Subgroup.mem_centralizer_singleton_iff.mp hgj).symm
-
 variable [Finite G] {Ω : Set (Subgroup G)} {K J R T : Subgroup G} {u v : G}
 
 namespace Cfg64D

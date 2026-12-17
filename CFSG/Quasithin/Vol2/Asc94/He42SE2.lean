@@ -3,61 +3,17 @@ module
 public import CFSG.StronglyEmbedded.BenderNormalSeries
 public import CFSG.Quasithin.Vol2.GoldschmidtCor332Bender
 public import CFSG.StronglyEmbedded
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Shared.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
 namespace CFSG.Quasithin.A94.He42SE
 
 open CFSG.Open
-
-private theorem he42s2_eq_of_sq_eq_one_cyclic {C : Type*} [Group C] [Finite C] [IsCyclic C]
-    {x y : C} (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  classical
-  have : Fintype C := Fintype.ofFinite C
-  by_contra hxy
-  have hle := IsCyclic.card_pow_eq_one_le (α := C) (n := 2) (by norm_num)
-  have hsub : ({1, x, y} : Finset C) ⊆ Finset.univ.filter (fun a : C => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases ha with rfl | rfl | rfl
-    · exact one_pow 2
-    · exact hx
-    · exact hy
-  have hcard : ({1, x, y} : Finset C).card = 3 := by
-    rw [Finset.card_insert_of_notMem (by
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨Ne.symm hx1, Ne.symm hy1⟩), Finset.card_pair hxy]
-  have := Finset.card_le_card hsub
-  change _ ≤ (Finset.univ.filter (fun a : C => a ^ 2 = 1)).card at this
-  have h2 : (Finset.univ.filter (fun a : C => a ^ 2 = 1)).card ≤ 2 := by
-    convert hle using 2
-  omega
-
-private theorem he42s2_eq_of_sq_eq_one_quaternion {n : ℕ} [NeZero n] {x y : QuaternionGroup n}
-    (hx : x ^ 2 = 1) (hy : y ^ 2 = 1) (hx1 : x ≠ 1) (hy1 : y ≠ 1) : x = y := by
-  have han : (QuaternionGroup.a (n : ZMod (2 * n)) : QuaternionGroup n) ≠ 1 := by
-    rw [← QuaternionGroup.a_one_pow]
-    refine pow_ne_one_of_lt_orderOf (NeZero.ne n) ?_
-    rw [QuaternionGroup.orderOf_a_one]
-    have := NeZero.pos n
-    omega
-  have hmem : ∀ g : QuaternionGroup n, g ^ 2 = 1 → g ∈ Subgroup.zpowers (QuaternionGroup.a 1) := by
-    intro g hg
-    rcases g with i | i
-    · refine Subgroup.mem_zpowers_iff.mpr ⟨(i.val : ℤ), ?_⟩
-      rw [zpow_natCast, QuaternionGroup.a_one_pow, ZMod.natCast_zmod_val]
-    · rw [QuaternionGroup.xa_sq] at hg
-      exact absurd hg han
-  have := he42s2_eq_of_sq_eq_one_cyclic (C := Subgroup.zpowers (QuaternionGroup.a (1 : ZMod (2 * n))))
-    (x := ⟨x, hmem x hx⟩) (y := ⟨y, hmem y hy⟩) (Subtype.ext (by simpa using hx))
-    (Subtype.ext (by simpa using hy)) (fun h => hx1 (congrArg Subtype.val h))
-    (fun h => hy1 (congrArg Subtype.val h))
-  exact congrArg Subtype.val this
 
 private theorem he42s2_eq_of_sq_eq_one_sylow {X : Type*} [Group X] [Finite X] {S : Subgroup X}
     (hS : IsCyclic S ∨ ∃ r : ℕ, 3 ≤ r ∧ Nonempty (S ≃* QuaternionGroup (2 ^ (r - 2))))
@@ -66,7 +22,7 @@ private theorem he42s2_eq_of_sq_eq_one_sylow {X : Type*} [Group X] [Finite X] {S
   rcases hS with hcyc | ⟨r, -, ⟨e⟩⟩
   · have := hcyc
     exact congrArg Subtype.val
-      (he42s2_eq_of_sq_eq_one_cyclic (C := S) (x := ⟨x, hx⟩) (y := ⟨y, hy⟩)
+      (eq_of_sq_eq_one_of_isCyclic (C := S) (x := ⟨x, hx⟩) (y := ⟨y, hy⟩)
         (Subtype.ext (by simpa using hx2)) (Subtype.ext (by simpa using hy2))
         (fun h => hx1 (congrArg Subtype.val h)) (fun h => hy1 (congrArg Subtype.val h)))
   · have : NeZero (2 ^ (r - 2)) := ⟨by positivity⟩

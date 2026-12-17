@@ -59,10 +59,10 @@ private lemma pCore_two_sol (N : Subgroup G) :
   have : (Q0.subgroupOf D).Normal := hQ0n
   have hNQ0 : N ≤ Subgroup.normalizer (Q0 : Set G) :=
     (t.le_normalizer_Dn N).trans
-      (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+      (normalizer_le_normalizer_characteristic_map
         D (CFSG.pCore 2 ↥D) CFSG.pCore_characteristic)
   have hQ0D : Q0 ≤ D := CFSG.openPCoreOf_le 2 D
-  have hQ0O : Q0 ≤ O := CFSG.subgroupOf_le_pPrimeCore_map (p := 3) hQ0D hQ0_cop3
+  have hQ0O : Q0 ≤ O := subgroupOf_le_pPrimeCore_map_local (p := 3) hQ0D hQ0_cop3
   have hQ0S : Q0 ≤ S := by
     have hnormal : (Q0.subgroupOf O).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hQ0O).mpr
@@ -71,7 +71,7 @@ private lemma pCore_two_sol (N : Subgroup G) :
       @Group.IsNilpotent.to_isSolvable ↥(Q0.subgroupOf O) _
         (hQ0_2.of_equiv (Subgroup.subgroupOfEquivOfLe hQ0O).symm).isNilpotent
     have h := Subgroup.map_mono (f := O.subtype)
-      (CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical hnormal hsolv)
+      (Timmesfeld.Bridge.le_solvableRadical' hnormal hsolv)
     rwa [Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hQ0O] at h
   refine le_antisymm (CFSG.GroupTheory.pCoreOf_le_pCoreOf_of_le_normalizer 2 hSD hDS) ?_
   have hn : (Q0.subgroupOf S).Normal := by
@@ -239,7 +239,7 @@ private lemma commutator_Dn_le_pCore (N : Subgroup G) {F1 : Subgroup G}
   have hQ0N : Q0 ≤ N := (CFSG.openPCoreOf_le 2 D).trans (t.Dn_le N)
   have hNQ0 : N ≤ Subgroup.normalizer (Q0 : Set G) :=
     (t.le_normalizer_Dn N).trans
-      (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+      (normalizer_le_normalizer_characteristic_map
         D (CFSG.pCore 2 ↥D) CFSG.pCore_characteristic)
   have : QN.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hQ0N).mpr hNQ0
   let FN : Subgroup (↥N ⧸ QN) := (F1.subgroupOf N).map (QuotientGroup.mk' QN)
@@ -366,7 +366,7 @@ theorem sol_On_le (hK32 : CFSG.LocalAnalysis.UniquenessCase.UCK.K32)
   have hcopQ0 : Nat.Coprime 6 (Q0.relIndex F1) := t.coprime_six_relIndex N hO2S hcop3
   have hNF1 : N ≤ Subgroup.normalizer (F1 : Set G) :=
     hNS.trans
-      (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+      (normalizer_le_normalizer_characteristic_map
         S F1S (Subgroup.Characteristic.comap_quotient_mk (H := QS) (K := Fbar)
           CFSG.fittingSubgroup_characteristic))
   have hF1_le : F1 ≤ S := Subgroup.map_subtype_le _

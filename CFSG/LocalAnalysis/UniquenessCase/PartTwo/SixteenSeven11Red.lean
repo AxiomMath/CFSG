@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightFour
 public import CFSG.HardMathSupport.Solomon.Coordinator.B0TSylow
 public import CFSG.LocalAnalysis.RankThreeUC.SourceSetting.TwoGroupNormalizerMaxLocal.TwoGroupNormalizerMaxLocal
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSpLift
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -21,7 +25,7 @@ theorem s16c1611_normalizer_le_of_noncyclic (D : Data G) (h61 : UC6.R6_1 D) {V�
     (hXM : X ≤ D.M) (hXp : IsPGroup p X) (hXc : ¬ IsCyclic X)
     (hXW : X ≤ normalizer (E3.wClos V 0 D.T : Set G)) :
     normalizer (E3.wClos V 0 D.T : Set G) ≤ D.M := by
-  have hVT : V ≤ D.T := TwelveTwentyTwo.le_T_of_hyp125 h
+  have hVT : V ≤ D.T := s15_13A_le_T h
   have hVW : V ≤ E3.wClos V 0 D.T := by
     rw [wClos_zero_eq_iSup hV]
     exact le_iSup₂_of_le (1 : G) (by rwa [conjSubgroup_one]) (by rw [conjSubgroup_one])
@@ -76,7 +80,7 @@ theorem s16c1611_frattini (D : Data G) {V₀ V : Subgroup G}
   have hfr : Subgroup.normalizer ((((Q : Subgroup ↥D.M) ⊓
       (F11.CTilde D.M V₀ V).subgroupOf D.M : Subgroup ↥D.M)) : Set ↥D.M) ⊔
         (F11.CTilde D.M V₀ V).subgroupOf D.M = ⊤ := by
-    obtain ⟨P, hP_map⟩ := CFSG.HardMathSupport.Solomon.Coordinator.exists_sylow_inf_normal Q
+    obtain ⟨P, hP_map⟩ := exists_sylow_inf_normal Q
       ((F11.CTilde D.M V₀ V).subgroupOf D.M)
     simpa [hP_map] using
       Sylow.normalizer_sup_eq_top (N := (F11.CTilde D.M V₀ V).subgroupOf D.M) (P := P)
@@ -175,7 +179,7 @@ theorem s16c1611_exists_noncyclic_le_normalizer (D : Data G) (hin : In10 D)
   obtain ⟨X, -, hXp, hXc⟩ := SpLift.exists_noncyclic_pSubgroup_le g hg (p := p)
     (K := ⊤) (E := E) (by rw [Subgroup.index_top]; exact fun h => hprime.not_dvd_one h) hEp hEc
   exact ⟨X.map N₀.subtype, Subgroup.map_subtype_le (H := N₀) X,
-    hXp.map N₀.subtype, SpLift.not_isCyclic_map N₀.subtype N₀.subtype_injective hXc⟩
+    hXp.map N₀.subtype, not_isCyclic_map N₀.subtype N₀.subtype_injective hXc⟩
 
 theorem s16c1611_normalizer_le_of_reduction (D : Data G) (hin : In10 D) {V₀ V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hc : Counterex16 D V₀ V L hV)

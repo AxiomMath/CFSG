@@ -9,21 +9,6 @@ namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.StandardType CFSG.Assembly CFSG.Blueprint CFSG.Open
 
-private lemma lr2ote_conj_ker_eq_center {C : Type} [Group C] :
-    (MulAut.conj : C →* MulAut C).ker = Subgroup.center C := by
-  ext z
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro hz x
-    have h : z * x * z⁻¹ = x := by
-      have := congrArg (fun f : MulAut C => f x) hz
-      simpa [MulAut.conj_apply] using this
-    exact (mul_inv_eq_iff_eq_mul.mp h).symm
-  · intro hz
-    ext x
-    show z * x * z⁻¹ = x
-    rw [(hz x).symm, mul_inv_cancel_right]
-
 private lemma lr2ote_not_seven_dvd_card_of_cube_eq_one
     (Q : Type) [Group Q] [Finite Q] (h : ∀ a : Q, a ^ 3 = 1) :
     ¬ 7 ∣ Nat.card Q := by
@@ -48,7 +33,7 @@ private lemma lr2ote_factorization_seven_eq_of_ker
   have : Finite Θ.range :=
     Finite.of_surjective Θ.rangeRestrict Θ.rangeRestrict_surjective
   have hconj_inj : Function.Injective (MulAut.conj : C →* MulAut C) := by
-    rw [← MonoidHom.ker_eq_bot_iff, lr2ote_conj_ker_eq_center, hcenter]
+    rw [← MonoidHom.ker_eq_bot_iff, conj_ker, hcenter]
   have hIcard : Nat.card I = Nat.card C := by
     rw [hI]
     exact (Nat.card_congr (MonoidHom.ofInjective hconj_inj).toEquiv).symm
@@ -77,7 +62,7 @@ private lemma lr2ote_factorization_seven_eq_of_ker
     Nat.factorization_mul (Nat.card_pos (α := C)).ne'
       (mul_ne_zero (Nat.card_pos (α := KER ⧸ I.subgroupOf KER)).ne'
         (Nat.card_pos (α := Θ.range)).ne')]
-  rw [Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd h7prod, add_zero]
+  rw [add_apply, Nat.factorization_eq_zero_of_not_dvd h7prod, add_zero]
 
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley in
 private lemma lr2opte_card_orbitUnits_E6 {K : Type} [Field K]
@@ -125,7 +110,7 @@ private lemma lr2opte_mulAut_dvd_eighteen
     (hD : Nat.card D ∣ 9) :
     Nat.card (MulAut C) ∣ 18 * Nat.card C := by
   have hconj_inj : Function.Injective (MulAut.conj : C →* MulAut C) := by
-    rw [← MonoidHom.ker_eq_bot_iff, lr2ote_conj_ker_eq_center, hcenter]
+    rw [← MonoidHom.ker_eq_bot_iff, conj_ker, hcenter]
   have hIcard : Nat.card I = Nat.card C := by
     rw [hI]
     exact (Nat.card_congr (MonoidHom.ofInjective hconj_inj).toEquiv).symm

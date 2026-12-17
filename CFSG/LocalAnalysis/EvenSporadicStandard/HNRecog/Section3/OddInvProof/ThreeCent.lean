@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.OddInvProof.CardSq
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.StructGz
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.Qz
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.CBridgeA
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.QzConj
 
 public section
 
@@ -10,13 +13,10 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 
-private theorem oddInv_natCard_Z (n : ℕ) [NeZero n] : Nat.card (Z n) = n := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Z n ≃ ZMod n), Nat.card_zmod]
-
 private theorem oddInv_card_of_isShapeZpTimesA5_three {X : Type*} [Group X]
     (h : IsShapeZpTimesA5 3 X) : Nat.card X = 180 := by
   obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_prod, oddInv_natCard_Z, nat_card_alternatingGroup,
+  rw [Nat.card_congr e.toEquiv, Nat.card_prod, natCard_Z, nat_card_alternatingGroup,
     Nat.card_fin]
   norm_num
 

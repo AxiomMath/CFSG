@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Outside.OutOrder8Hom
 public import Mathlib.GroupTheory.IndexNormal
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

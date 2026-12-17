@@ -58,7 +58,7 @@ theorem exists_conj_eq_ggBsAut_of_ggLAut_eq_conj {G : Type} [Group G] {p : ℕ}
       simp
     have h2 : x * l * x⁻¹ = l := by
       have hc := congrArg (fun φ : MulAut ↥K => (φ ⟨l, hl⟩ : G)) hβ
-      simpa [MulAut.one_apply, ggBsAut, normalizerMonoidHom_coe] using hc
+      simpa [MulAut.one_apply, ggBsAut, CFSG.nmh_coe] using hc
     calc l * x = (x * l * x⁻¹) * x := by rw [h2]
       _ = x * l := by group
   ·
@@ -95,7 +95,7 @@ theorem exists_conj_eq_ggBsAut_of_ggLAut_eq_conj {G : Type} [Group G] {p : ℕ}
         _ = MulAut.conj (⟨k, hkK⟩ : ↥K) := hmain.symm
     have hbk : b * (k : G) * b⁻¹ = k := by
       have hc := congrArg Subtype.val hβk
-      simpa [ggBsAut, normalizerMonoidHom_coe] using hc
+      simpa [ggBsAut, CFSG.nmh_coe] using hc
     calc b * k = b * k * b⁻¹ * b := by group
       _ = k * b := by rw [hbk]
 
@@ -111,7 +111,7 @@ theorem isComponentOf_subgroupOf_centralizer_of_conj_eq {G : Type} [Group G]
       Subgroup.mem_centralizer_singleton_iff]
     have hconj : (h : G) * (l : G) * (h : G)⁻¹ = x * (l : G) * x⁻¹ := by
       have hc := congrArg (fun φ : MulAut ↥K => (φ l : G)) hh
-      simpa [MulAut.conj_apply, ggBsAut, normalizerMonoidHom_coe] using hc
+      simpa [MulAut.conj_apply, ggBsAut, CFSG.nmh_coe] using hc
     constructor
     · rintro ⟨-, hx'⟩
       have hx'' : x * (l : G) * x⁻¹ = (l : G) := by

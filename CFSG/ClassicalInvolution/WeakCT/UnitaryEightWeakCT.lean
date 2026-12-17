@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.WeakCT.UnitaryEightCharts
 import CFSG.ClassicalInvolution.WeakCT.SpCharts
 import CFSG.ClassicalInvolution.WeakCT.TwistedRankOne
 import CFSG.ClassicalInvolution.WeakCT.Standard
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -16,7 +17,7 @@ open CFSG.RankThree.PartTwo.CTU6 (embSU4 embSU4_injective embSU4_comp_sbEmb lbSU
   exists_su4Mu_ne rS0 rS1 rS0_injective rS1_injective short_upper_mem short_lower_mem
   short_param_upper short_param_lower commute_rS0_rL rootMatrix_mul_longRootMatrix_comm
   commute_of_mat_comm)
-open CFSG.RankThree.PartOne.CTP (center_sl2_eq_bot_of_two_eq_zero sbEmb)
+open CFSG.RankThree.PartOne.CTP (sbEmb)
 open CFSG.LieType.Steinberg (fixedSubfield)
 open CFSG.Timmesfeld (tv LeviEmbedding)
 open scoped MatrixGroups
@@ -176,7 +177,7 @@ theorem weakCT_unitary_eight_even (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 2 ≤ f)
     refine ⟨n0, ⟨rS8 _ hσ 0 (tv 0 1 1), upS 0 1⟩, ?_⟩
     rw [P0.ψp_eq 1]
     intro h
-    exact tv_zero_one_one_ne_one ((hρSU 0).1 (h.trans (map_one _).symm))
+    exact tv01_ne_one ((hρSU 0).1 (h.trans (map_one _).symm))
   have hadm : CFSG.Open.StatedLieAdmissible .PSU 8 2 f :=
     ⟨Nat.prime_two, by omega, by norm_num, fun h => by
       have := congrArg Prod.fst h

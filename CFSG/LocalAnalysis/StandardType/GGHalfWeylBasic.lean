@@ -12,12 +12,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.SpecialLinear
 
 namespace GGHalfWeylCtx
 
-private lemma commutator_eq_self_of_isQuasisimple {Q : Type*} [Group Q] {A : Subgroup Q}
-    (h : CFSG.Assembly.IsQuasisimple A) : ⁅A, A⁆ = A := by
-  have h1 : (commutator A).map A.subtype = ⁅A, A⁆ := Subgroup.map_subtype_commutator A
-  rw [h.1, Subgroup.map_top, Subgroup.range_subtype] at h1
-  exact h1.symm
-
 private lemma map_commutator_subgroupOf_eq {G : Type*} [Group G] {X K : Subgroup G} (hKX : K ≤ X)
     {Q : Type*} [Group Q] (π : X →* Q) :
     ((⁅K, K⁆).subgroupOf X).map π = ⁅(K.subgroupOf X).map π, (K.subgroupOf X).map π⁆ := by
@@ -45,7 +39,7 @@ private lemma commutator_eq_top_of_pComponent {G : Type*} [Group G] {p : ℕ} {X
     have hperf : ⁅(K.subgroupOf X).map (QuotientGroup.mk' (LargeEvenPPrimeCore p X)),
         (K.subgroupOf X).map (QuotientGroup.mk' (LargeEvenPPrimeCore p X))⁆ =
         (K.subgroupOf X).map (QuotientGroup.mk' (LargeEvenPPrimeCore p X)) :=
-      commutator_eq_self_of_isQuasisimple hpc.2.2.1.2.2
+      commutator_self_eq_of_isQuasisimple hpc.2.2.1.2.2
     have heq : ((⁅K, K⁆).subgroupOf X).map (QuotientGroup.mk' (LargeEvenPPrimeCore p X)) =
         (K.subgroupOf X).map (QuotientGroup.mk' (LargeEvenPPrimeCore p X)) := by
       rw [map_commutator_subgroupOf_eq hpc.1 (QuotientGroup.mk' (LargeEvenPPrimeCore p X)),
@@ -53,20 +47,6 @@ private lemma commutator_eq_top_of_pComponent {G : Type*} [Group G] {p : ℕ} {X
     exact (hpc.2.2.2 ⁅K, K⁆ hlt hsn) heq
   apply Subgroup.map_injective K.subtype_injective
   rw [hmain, Subgroup.map_top, Subgroup.range_subtype]
-
-private lemma centralizer_pair_eq {G : Type*} [Group G] (a b : G) :
-    Subgroup.centralizer ({a, b} : Set G) =
-      Subgroup.centralizer ({a} : Set G) ⊓ Subgroup.centralizer ({b} : Set G) := by
-  ext g
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Set.mem_insert_iff,
-    Set.mem_singleton_iff]
-  constructor
-  · intro h
-    exact ⟨fun t ht => h t (Or.inl ht), fun t ht => h t (Or.inr ht)⟩
-  · rintro ⟨ha, hb⟩ z hz
-    rcases hz with rfl | rfl
-    · exact ha _ rfl
-    · exact hb _ rfl
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
   {L D J K : Subgroup G} {m : ℕ} {y : G}
@@ -182,7 +162,7 @@ theorem component_J : IsComponentOf J (L ⊓ Subgroup.centralizer ({y} : Set G))
     Subgroup.mem_centralizer_singleton_iff.mpr (hLx l hl).symm
   have hmain : L ⊓ Subgroup.centralizer (D : Set G) =
       L ⊓ Subgroup.centralizer ({y} : Set G) := by
-    rw [hnbr.2.1, Subgroup.centralizer_closure, centralizer_pair_eq x y, ← inf_assoc,
+    rw [hnbr.2.1, Subgroup.centralizer_closure, centralizer_pair x y, ← inf_assoc,
       inf_eq_left.mpr hLCx]
   rw [hmain] at hcomp
   exact hcomp
@@ -212,10 +192,10 @@ theorem not_centralizes_L : ¬ ∀ l ∈ L, y * l = l * y := by
   exact Subgroup.mem_centralizer_singleton_iff.mp hxC
 
 theorem normalizer_L : Bs ≤ Subgroup.normalizer (L : Set G) :=
-  GGDichotomy.le_normalizer_of_innerDiagOn h.inn.1
+  ggInnerDiagOn_le_normalizer h.inn.1
 
 theorem normalizer_K : Bs ≤ Subgroup.normalizer (K : Set G) :=
-  GGDichotomy.le_normalizer_of_innerDiagOn (h.inn.2 y K h.nbr.2.2.2.2.1)
+  ggInnerDiagOn_le_normalizer (h.inn.2 y K h.nbr.2.2.2.2.1)
 
 theorem exists_frames (hstep1 : ∀ {G : Type} [Group G] [Finite G] {B Bs X : Subgroup G} {p : ℕ}, p =
     3 → GGBstar p B Bs → ∀ {N : ℕ}, 5 ≤ N + 1 → Bs ≤ Subgroup.normalizer (X : Set G) → ∀ φ :

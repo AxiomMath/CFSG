@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCConjugate
 public import Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +23,7 @@ theorem conj_eq_of_mem_normalizer_of_commutator_eq {L : Subgroup G} {z : G}
   have hmem : g * z * g⁻¹ ∈ zpowers z := by
     rw [← hLz, ← hL, ← map_commutator]
     exact ⟨z, by rw [hLz]; exact mem_zpowers z, rfl⟩
-  rcases eq_one_or_eq_of_mem_zpowers hz hmem with h | h
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hz hmem with h | h
   · exfalso
     have hz1 : z = 1 := by
       calc z = g⁻¹ * (g * z * g⁻¹) * g := by group
@@ -66,7 +68,7 @@ theorem cyclic_involution_normalizer_exponent_obstruction [Finite G] {L : Subgro
       rw [← haL]
       have h := commutator_mem_commutator (mem_zpowers a) (inv_mem hq)
       rwa [commutatorElement_def, inv_inv] at h
-    rcases eq_one_or_eq_of_mem_zpowers hz hmem with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hz hmem with h | h
     · left
       calc q⁻¹ * a * q = (a⁻¹ * (a * q⁻¹ * a⁻¹ * q))⁻¹ := by group
         _ = a := by rw [h]; group
@@ -116,18 +118,18 @@ theorem cyclic_involution_normalizer_exponent_obstruction [Finite G] {L : Subgro
       have h1 := (hXq_iff _).mpr hc
       calc CFSG.conjugate X q = CFSG.conjugate X ((q * q₀⁻¹) * q₀) := by
             rw [inv_mul_cancel_right]
-        _ = CFSG.conjugate (CFSG.conjugate X (q * q₀⁻¹)) q₀ := (conjugate_conjugate _ _ _).symm
+        _ = CFSG.conjugate (CFSG.conjugate X (q * q₀⁻¹)) q₀ := (Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul _ _ _).symm
         _ = X₁ := by rw [h1]
   have hX₁L : X₁ ≤ normalizer (L : Set G) := by
     intro y hy
-    rw [mem_conjugate_iff_conj_mem] at hy
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy
     have h1 := hXL hy
     have h2 : y = q₀⁻¹ * (q₀ * y * q₀⁻¹) * q₀ := by group
     rw [h2]
     exact mul_mem (mul_mem (inv_mem (le_normalizer hq₀L)) h1) (le_normalizer hq₀L)
   have hX₁C : X₁ ≤ centralizer ({a * z} : Set G) := by
     intro y hy
-    rw [mem_conjugate_iff_conj_mem] at hy
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy
     have h1 := mem_centralizer_singleton_iff.mp (hXC hy)
     rw [mem_centralizer_singleton_iff, ← hq₀az]
     calc y * (q₀⁻¹ * a * q₀) = q₀⁻¹ * ((q₀ * y * q₀⁻¹) * a) * q₀ := by group
@@ -155,10 +157,10 @@ theorem cyclic_involution_normalizer_exponent_obstruction [Finite G] {L : Subgro
           rw [show x * (a * z) = a * z * x by rw [← mul_assoc, h1, mul_assoc, h2, ← mul_assoc]]
         _ = q₀ * (q₀⁻¹ * a * q₀) * x * q₀⁻¹ := by rw [hq₀az]; group
         _ = a * (q₀ * x * q₀⁻¹) := by group
-    rw [mem_normalizer_iff_conjugate_eq, hX₁, conjugate_conjugate]
+    rw [mem_normalizer_iff_conjugate_eq, hX₁, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     rw [mem_normalizer_iff_conjugate_eq] at hxN
     calc CFSG.conjugate X (q₀ * x) = CFSG.conjugate X ((q₀ * x * q₀⁻¹) * q₀) := by group
-      _ = CFSG.conjugate (CFSG.conjugate X (q₀ * x * q₀⁻¹)) q₀ := (conjugate_conjugate _ _ _).symm
+      _ = CFSG.conjugate (CFSG.conjugate X (q₀ * x * q₀⁻¹)) q₀ := (Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul _ _ _).symm
       _ = CFSG.conjugate X q₀ := by rw [hxN]
   have hX₁X : X₁ ≤ normalizer (X : Set G) := hNX ▸ hX₁a
   have hinf : X ⊓ X₁ = ⊥ := by
@@ -178,16 +180,16 @@ theorem cyclic_involution_normalizer_exponent_obstruction [Finite G] {L : Subgro
     have huX₁ : (u : G) ∈ X₁ := (mem_inf.mp u.2).2
     have hu2 : orderOf (u : G) = 2 := (Subgroup.orderOf_coe u).trans hu
     have hua : (u : G) = a := by
-      have := eq_of_orderOf_eq_two_of_isCyclic (X := X) (u := ⟨u, huX⟩) (v := ⟨a, haX⟩)
+      have := Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic (A := X) (u := ⟨u, huX⟩) (v := ⟨a, haX⟩)
         ((Subgroup.orderOf_mk _ _).trans hu2) ((Subgroup.orderOf_mk _ _).trans ha)
       exact congrArg Subtype.val this
-    have hu' : q₀ * (u : G) * q₀⁻¹ ∈ X := mem_conjugate_iff_conj_mem.mp huX₁
+    have hu' : q₀ * (u : G) * q₀⁻¹ ∈ X := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp huX₁
     have hu'2 : orderOf (q₀ * (u : G) * q₀⁻¹) = 2 := by
       rw [← hu2]
       have h := MulEquiv.orderOf_eq (MulAut.conj q₀) (u : G)
       rwa [MulAut.conj_apply] at h
     have hua' : q₀ * (u : G) * q₀⁻¹ = a := by
-      have := eq_of_orderOf_eq_two_of_isCyclic (X := X) (u := ⟨_, hu'⟩) (v := ⟨a, haX⟩)
+      have := Wreathed.ComponentCoverFactorizations.eq_of_orderOf_eq_two_of_isCyclic (A := X) (u := ⟨_, hu'⟩) (v := ⟨a, haX⟩)
         ((Subgroup.orderOf_mk _ _).trans hu'2) ((Subgroup.orderOf_mk _ _).trans ha)
       exact congrArg Subtype.val this
     apply hq₀
@@ -216,10 +218,10 @@ theorem cyclic_involution_normalizer_exponent_obstruction [Finite G] {L : Subgro
     rw [Subgroup.map_sup]
     change CFSG.conjugate X q ⊔ CFSG.conjugate X₁ q = X ⊔ X₁
     have hX₁q : CFSG.conjugate X₁ q = X ∨ CFSG.conjugate X₁ q = X₁ := by
-      rw [hX₁, conjugate_conjugate]
+      rw [hX₁, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       exact htwo _ (mul_mem hq₀L hq)
     have hne : CFSG.conjugate X q ≠ CFSG.conjugate X₁ q := fun h =>
-      hX₁ne (conjugate_injective q h).symm
+      hX₁ne (OddStandard.SmallF3.Omega.s888_conjugate_injective q h).symm
     rcases htwo q hq with h | h
     · rcases hX₁q with h' | h'
       · exact absurd (h.trans h'.symm) hne
@@ -308,7 +310,7 @@ theorem cyclic_involution_normalizer_exponent_obstruction [Finite G] {L : Subgro
       have hcz : c ∈ zpowers z := by
         rw [← hLz]
         exact commutator_mono (zpowers_le.mpr hb) le_rfl hc
-      rcases eq_one_or_eq_of_mem_zpowers hz hcz with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hz hcz with h | h
       · exact absurd h hc1'
       · rw [zpowers_le, ← h]
         exact hc

@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec8.Item812Res6ProofG2Two
 import CFSG.Quasithin.Background.FFC2G2
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie3ProofEight
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -35,7 +37,7 @@ theorem perfectResidual_g2_two {K : Type} [Field K] [Finite K] (hK : Nat.card K 
     have := congrArg (MulEquiv.subgroupCongr (commutator_def Q)) h'
     simpa using this
   have hcp : Group.IsPerfect (commutator Q) :=
-    Item812Res6.isPerfect_of_isSimpleGroup_of_not_comm hnc
+    Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc
   exact ⟨Item89Res2.perfectResidual_eq_commutator hcp, hcs,
     Item8KFacts2Proof.index_commutator_g2_two hK⟩
 
@@ -69,21 +71,13 @@ theorem card_eq_two_mul_card_inSubgroup_perfectResidual_of_isoGTwoEven_one {R : 
   rw [h1, Nat.card_congr e.toEquiv, ← Subgroup.card_mul_index
     (commutator (CFSG.Blueprint.Chevalley.adjointGroup .G2 K)), hidx, mul_comm]
 
-theorem normal_subgroupOf_inSubgroup_perfectResidual (R : Subgroup Q) :
-    ((inSubgroup perfectResidual R).subgroupOf R).Normal := by
-  have heq : (inSubgroup perfectResidual R).subgroupOf R = perfectResidual ↥R :=
-    Subgroup.comap_map_eq_self_of_injective R.subtype_injective _
-  rw [heq]
-  have := (CFSG.perfect_residual_characterization (G := ↥R)).2.1
-  infer_instance
-
 theorem factorization_card_inf_perfectResidual_of_isoGTwoEven_one {R : Subgroup Q}
     (h : IsoGTwoEven R 1) (S : Subgroup Q) :
     (Nat.card ↥(inSubgroup perfectResidual R ⊓ S)).factorization 3 =
       (Nat.card ↥(R ⊓ S)).factorization 3 := by
-  have hNR : inSubgroup perfectResidual R ≤ R := Item87Proof.residual_le R
+  have hNR : inSubgroup perfectResidual R ≤ R := PartOne.FieldFix.inSubgroup_perfectResidual_le_self R
   have h1 := factorization_card_inf_of_card_eq_two_mul hNR
-    (normal_subgroupOf_inSubgroup_perfectResidual R)
+    (Item87Proof.normal_subgroupOf_residual R)
     (card_eq_two_mul_card_inSubgroup_perfectResidual_of_isoGTwoEven_one h)
     (inf_le_left : R ⊓ S ≤ R)
   rwa [← inf_assoc, inf_of_le_left hNR] at h1

@@ -75,11 +75,6 @@ private theorem orthTAOne_iso {k : ℕ} {lab0 : LargeEvenLabel}
   · exact absurd h.1 (by simp)
   · right; rw [h.1]; exact ⟨rfl, rfl⟩
 
-private theorem orthTAOne_lambda2_A1 {k : ℕ} (hk : 2 ≤ k) :
-    LargeEvenInLambda2 (⟨.A, 1, k⟩ : LargeEvenLabel) := by
-  have h1 : 1 ≤ k := by omega
-  exact ⟨h1, le_refl 1, fun _ => hk⟩
-
 private theorem orthTAOne_lambda2_A {r n : ℕ} (hr : 1 ≤ r) (hn : 1 ≤ n)
     (hrn : r = 1 → 2 ≤ n) : LargeEvenInLambda2 (⟨.A, r, n⟩ : LargeEvenLabel) :=
   ⟨hn, hr, hrn⟩
@@ -111,7 +106,7 @@ theorem orthT_A1
   have hq : CFSG.Assembly.IsQuasisimple J' := hR.comp.2.2
   obtain ⟨hsimple, hna⟩ := ggQuasisimple_centerQuot hq
   have hk2 : 2 ≤ k := orthTAOne_k hlab hsimple hna
-  have hlamk : LargeEvenInLambda2 (⟨.A, 1, k⟩ : LargeEvenLabel) := orthTAOne_lambda2_A1 hk2
+  have hlamk : LargeEvenInLambda2 (⟨.A, 1, k⟩ : LargeEvenLabel) := orthTLabel_lam2_A1 hk2
   have hn1 : 1 ≤ n := by
     have h2 : 2 ≤ Nat.card K := by
       by_contra h

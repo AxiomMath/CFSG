@@ -53,7 +53,7 @@ theorem ggResCaseIQFourInput_of_lin (hFix : GGTBFixInput) (hJr : GGForkJr) (hPum
     have hmem : φ (some i) ∈ ggAutomizer L Bs := by
       rw [hAL]; exact Subgroup.subset_closure ⟨i, rfl⟩
     exact ggResI_alpha_eq_zero hp2 (hφ (some i)) (hα2 (some i))
-      ((ggLin_fix_iff ι (φ (some i)) _).mp (ggResI_automizer_fix hxBs hLx _ hmem))
+      ((ggLin_fix_iff ι (φ (some i)) _).mp (ggResII_automizer_fix hxBs hLx _ hmem))
   have hfixspan := ggResI_fixSpan hFix hH hxBs ι hφ hAL
   have hx0 : xv ≠ 0 := by
     intro h0

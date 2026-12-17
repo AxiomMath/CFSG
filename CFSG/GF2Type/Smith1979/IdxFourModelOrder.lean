@@ -1,7 +1,6 @@
 module
 
 public import CFSG.GF2Type.Smith1979.IdxFourModelChain
-public import Certificates.Certificate17600
 public import Certificates.Certificate17601
 public import CFSG.GF2Type.Smith1979.IdxFourModelDefs
 import Certificates.Data.Kernel.IdxFourChainK
@@ -21,12 +20,6 @@ public section
 namespace CFSG.GF2Type.Smith1979.IdxFour
 
 open CFSG.GF2Type.Smith1979.GammaU
-
-theorem card_M0 : Nat.card M0 = 39191040 :=
-  Certificates.certificate17600
-
-theorem card_E0 : Nat.card E0 = 9797760 :=
-  Certificates.certificate17601.1
 
 theorem eq_one_of_fix_e0Base {U : V12 ≃ₗ[ZMod 2] V12}
     (hU : U ∈ E0) (hfix : ∀ b ∈ Chain.e0Base, Chain.codePerm U b = b) : U = 1 := by

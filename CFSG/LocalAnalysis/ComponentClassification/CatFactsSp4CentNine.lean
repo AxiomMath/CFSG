@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Transport
 public import CFSG.GH74.Generic.Context
 public import CFSG.GroupTheory.TwoCentralInvolutionConj
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TwoComp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -43,23 +45,12 @@ theorem twentyFour_dvd_mul_sq_sub_one {q : ℕ} (hq : Odd q) : 24 ∣ q * (q ^ 2
   have hcop : Nat.Coprime 8 3 := by norm_num
   simpa using hcop.mul_dvd_of_dvd_of_dvd h8 h3
 
-private theorem card_SL2_eq [Finite K] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) =
-      Nat.card K * (Nat.card K ^ 2 - 1) := by
-  classical
-  have := Fintype.ofFinite K
-  have hq : 1 < Fintype.card K := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card K ^ 2 - Fintype.card K =
-      Fintype.card K * (Fintype.card K - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
 theorem nine_dvd_and_sixtyFour_dvd_card_centralizer_u1 [Finite K] (hodd : Odd (Nat.card K)) :
     9 ∣ Nat.card (centralizer ({u1 K} : Set (StatedProj (StatedSp 2 K)))) ∧
       64 ∣ Nat.card (centralizer ({u1 K} : Set (StatedProj (StatedSp 2 K)))) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have h24 : 24 ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) := by
-    rw [card_SL2_eq]
+    rw [card_specialLinearGroup_two]
     exact twentyFour_dvd_mul_sq_sub_one hodd
   have h576 : 576 ∣ (Nat.card (Matrix.SpecialLinearGroup (Fin 2) K)) ^ 2 := by
     have h : (24 : ℕ) ^ 2 = 576 := by norm_num
@@ -80,13 +71,13 @@ theorem nine_dvd_card_centralizer_of_psp4 {X : Type} [Group X] [Finite X] {p f :
   have hodd : Odd (Nat.card K) := by
     rw [hK]
     exact (hp.odd_of_ne_two hp2).pow
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   set u : X := e.symm (u1 K) with hu_def
   have hu : orderOf u = 2 := by
     rw [hu_def, MulEquiv.orderOf_eq, orderOf_u1 h2]
   have hcard : Nat.card (centralizer ({u} : Set X)) =
       Nat.card (centralizer ({u1 K} : Set (StatedProj (StatedSp 2 K)))) := by
-    rw [hu_def, ← map_centralizer_singleton e.symm (u1 K)]
+    rw [hu_def, ← map_centralizer_singleton_eq e.symm (u1 K)]
     exact Subgroup.card_map_of_injective e.symm.injective
   have h64 : 64 ∣ Nat.card (centralizer ({u} : Set X)) := by
     rw [hcard]

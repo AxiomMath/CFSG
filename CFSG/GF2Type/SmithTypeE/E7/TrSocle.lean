@@ -66,7 +66,7 @@ theorem exists_isConj_mem_Dl_of_socle
     refine ⟨S.cl ((m' : G) * d * (m' : G)⁻¹), ?_, ?_⟩
     · exact S.cl_mem_clSub (conj_mem_Dl S m'.2 hm'x hd) (conj_mem_Dl S m'.2 hm'x hd).1
     · show φ (S.cl ((m' : G) * d * (m' : G)⁻¹)) = _
-      rw [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply, ← hm', S.ρ_cl m' hdQ]
+      rw [LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply, ← hm', S.ρ_cl m' hdQ]
   obtain ⟨w, hwW, hwN⟩ := hM1 _ hNne hNle hNinv
   obtain ⟨w₀, hw₀, rfl⟩ := hwN
   obtain ⟨d, hd, hdQ, rfl⟩ := S.mem_clSub_iff.mp hw₀

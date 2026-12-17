@@ -12,24 +12,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_sup_mul_card_inf' {A C : Subgroup G} (hC : C ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card ↥(A ⊔ C) * Nat.card ↥(A ⊓ C) = Nat.card A * Nat.card C := by
-  have hA : A ≤ A ⊔ C := le_sup_left
-  have hCL : C ≤ A ⊔ C := le_sup_right
-  have : (A.subgroupOf (A ⊔ C)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hA).mpr (sup_le Subgroup.le_normalizer hC)
-  have h1 := Subgroup.relIndex_sup_left (C.subgroupOf (A ⊔ C)) (A.subgroupOf (A ⊔ C))
-  rw [← Subgroup.subgroupOf_sup hA hCL, Subgroup.subgroupOf_self, Subgroup.relIndex_top_right,
-    Subgroup.relIndex_subgroupOf hCL] at h1
-  have h2 := Subgroup.relIndex_mul_card (H := A) (K := A ⊔ C)
-  have h3 := Subgroup.relIndex_mul_card (H := A) (K := C)
-  rw [inf_eq_left.mpr hA] at h2
-  have h4 : A.relIndex (A ⊔ C) = A.relIndex C := by
-    rw [Subgroup.relIndex, ← h1]
-  rw [← h2, ← h3, h4]
-  ring
-
 variable {p f : ℕ} [Fact p.Prime]
 
 omit [Finite G] in
@@ -179,7 +161,7 @@ theorem isSylow2In_inf_centralizer {K : Subgroup G} {z : G} {S : Sylow 2 G}
   apply hd.tight.edgeless K (CoreAssembly.mem_conjClass_self K) L hDT.memL
   left
   refine ⟨hDT.memL, hLK, T, hTR, hT.trans inf_le_left, ?_⟩
-  rw [normalizer_eq_centralizer_of_tight htb]
+  rw [S19R.TightStdDelta.normEq htb]
   exact hT.trans inf_le_right
 
 end CFSG.ClassicalInvolution.Disconnected.AschTight.Hall196

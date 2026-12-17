@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153GCount
 public import CFSG.Quasithin.EmptyFaithful.S153GIneq
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,27 +16,12 @@ section CountIneqTools
 
 variable {G : Type} [Group G]
 
-private theorem gci_comm_of_mem {E : Subgroup G} (hE : IsElemAbelian 2 E) {x y : G}
-    (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x := CFSG.Open.IsElemAbelian.comm hE hx hy
-
-private theorem gci_isElemAbelian_of_le {E X : Subgroup G} (hE : IsElemAbelian 2 E)
-    (hXE : X ≤ E) : IsElemAbelian 2 X := CFSG.Open.IsElemAbelian.mono hE hXE
-
-private theorem gci_mem_conjBy153 {t x : G} {X : Subgroup G} :
-    x ∈ conjBy153 t X ↔ t⁻¹ * x * t ∈ X := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro hx
-    exact ⟨t⁻¹ * x * t, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
-
 private theorem gci_isElemAbelian_conjBy153 {E : Subgroup G} (hE : IsElemAbelian 2 E) (t : G) :
     IsElemAbelian 2 (conjBy153 t E) := by
   have hcomm : ∀ x ∈ conjBy153 t E, ∀ y ∈ conjBy153 t E, x * y = y * x := by
     intro x hx y hy
     rw [gci_mem_conjBy153] at hx hy
-    have h := gci_comm_of_mem hE hx hy
+    have h := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hE hx hy
     calc x * y = t * ((t⁻¹ * x * t) * (t⁻¹ * y * t)) * t⁻¹ := by group
       _ = t * ((t⁻¹ * y * t) * (t⁻¹ * x * t)) * t⁻¹ := by rw [h]
       _ = y * x := by group
@@ -66,24 +52,11 @@ private theorem gci_le_normalizer_conjBy153 {S X : Subgroup G} {t : G}
   rw [e]
   exact key
 
-private theorem gci_mem_normalizer_commutator {A B : Subgroup G} {s : G}
-    (hA : s ∈ Subgroup.normalizer (A : Set G)) (hB : s ∈ Subgroup.normalizer (B : Set G)) :
-    s ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
-
 end CountIneqTools
 
 section Derivation
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
-
-private theorem gci_omegaOneCenter_le (h : Hyp15310 G T Mc M V₁ V₂ Yp t) :
-    quasithinOmegaOneCenter T ≤ quasithinOmegaOneCenter (Sgp153 T V₁) := by
-  unfold quasithinOmegaOneCenter
-  refine Subgroup.closure_mono fun z hz => ?_
-  have hzV : z ∈ VZ T M := le_conjClosure _ _ (Subgroup.subset_closure hz)
-  exact ⟨⟨S153D.VZ_le_Sgp153 h hzV, Subgroup.centralizer_le (fun x hx => hx.1 : ((Sgp153 T V₁ : Subgroup G) : Set G) ⊆ (T : Set G)) hz.1.2⟩, hz.2⟩
 
 private theorem gci_abstract_inputs (c : Ctx15332 T Mc M V₁ V₂ Yp I L t)
     (cc : Concl15332 T M V₁ I L) {t' : G} (ht'T : t' ∈ T) (ht'S : t' ∉ Sgp153 T V₁) :
@@ -106,11 +79,11 @@ private theorem gci_abstract_inputs (c : Ctx15332 T Mc M V₁ V₂ Yp I L t)
   have hIU : I ≤ Subgroup.normalizer (UI153 T I : Set G) := le_normalizer_conjClosure _ I
   have hUI : IsElemAbelian 2 (UI153 T I) ∧ UI153 T I ≤ pCoreOf 2 I := by
     obtain ⟨hle, hel⟩ := conjClosure_le_centerOf_pCoreOf_of_sylowIn hsyl.1 hsyl.2.1 hsyl.2.2
-      c25.ctx.charTwo (gci_omegaOneCenter_le hyp)
+      c25.ctx.charTwo (SBc5.omegaOneCenter_le_Sgp hyp)
     exact ⟨hel, hle.trans inf_le_left⟩
   have hUUI : UL153 T I L ≤ UI153 T I :=
     (Subgroup.le_normalizer_iff_commutator_le_left (H := L) (K := UI153 T I)).mp (hLI.trans hIU)
-  have hUel : IsElemAbelian 2 (UL153 T I L) := gci_isElemAbelian_of_le hUI.1 hUUI
+  have hUel : IsElemAbelian 2 (UL153 T I L) := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hUI.1 hUUI
   have hVel : IsElemAbelian 2 (conjBy153 t' (UL153 T I L)) :=
     gci_isElemAbelian_conjBy153 hUel t'
   have hUS : UL153 T I L ≤ Sgp153 T V₁ :=
@@ -119,7 +92,7 @@ private theorem gci_abstract_inputs (c : Ctx15332 T Mc M V₁ V₂ Yp I L t)
     Hyp153.T_le_normalizer_Sgp153 hyp.hyp hyp.decomp ht'T
   have hVS : conjBy153 t' (UL153 T I L) ≤ Sgp153 T V₁ := gci_conjBy153_le ht'N hUS
   have hSU : Sgp153 T V₁ ≤ Subgroup.normalizer (UL153 T I L : Set G) := fun s hs =>
-    gci_mem_normalizer_commutator (hIU (hSI hs)) (hIL (hSI hs))
+    mem_normalizer_commutator_of_mem (hIU (hSI hs)) (hIL (hSI hs))
   have hSV : Sgp153 T V₁ ≤ Subgroup.normalizer (conjBy153 t' (UL153 T I L) : Set G) :=
     gci_le_normalizer_conjBy153 ht'N hSU
   obtain ⟨hcomm, hUVb, -⟩ := cc.W_direct t' ht'T ht'S

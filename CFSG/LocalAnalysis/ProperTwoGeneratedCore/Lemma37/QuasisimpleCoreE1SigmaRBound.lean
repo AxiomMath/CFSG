@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreE1SigmaRTypeD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -122,7 +123,7 @@ theorem commute_pow_three_of_odd_typeD (S' : Sylow 2 G) (hS' : (S' : Subgroup G)
   have h32 : e1Sing 32 := by decide
   obtain ⟨hR, hrr, hr1, hrz⟩ := hb.sing_iff.mpr h32
   exact hb.commute_of_odd (k := k) hk (by rw [← pow_mul, mul_comm, pow_mul, hgk, one_pow])
-    (pow_conj_mem_of_conj_mem hgR 3) hR hrr hr1 hrz (hK _ hR)
+    (conj_pow_mem hgR 3) hR hrr hr1 hrz (hK _ hR)
 
 theorem conj_sing_of_odd_typeD (S' : Sylow 2 G) (hS' : (S' : Subgroup G) = S)
     {g : G ⧸ Z} {k : ℕ} (hk : Odd k) (hgk : g ^ k = 1)

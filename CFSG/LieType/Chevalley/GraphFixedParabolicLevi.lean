@@ -34,7 +34,7 @@ theorem permLattice_mem_parabolicRadicalRoots
     {α : Fin t.tag.rank → ℤ} (hα : α ∈ parabolicRadicalRoots t.tag (t.orbitUnion J)) :
     permLattice t.perm α ∈ parabolicRadicalRoots t.tag (t.orbitUnion J) := by
   obtain ⟨⟨hr, hp⟩, hnot⟩ := hα
-  refine ⟨⟨hr.permLattice t.cartan_perm, by rwa [height_permLattice]⟩, fun h => hnot ?_⟩
+  refine ⟨⟨hr.permLattice t.cartan_perm, by rwa [ToralSign.height_permLattice]⟩, fun h => hnot ?_⟩
   have := permLattice_symm_mem_parabolicPosRoots h
   rwa [permLattice_symm_permLattice] at this
 
@@ -43,7 +43,7 @@ theorem permLattice_symm_mem_parabolicRadicalRoots
     {α : Fin t.tag.rank → ℤ} (hα : α ∈ parabolicRadicalRoots t.tag (t.orbitUnion J)) :
     permLattice t.perm.symm α ∈ parabolicRadicalRoots t.tag (t.orbitUnion J) := by
   obtain ⟨⟨hr, hp⟩, hnot⟩ := hα
-  refine ⟨⟨hr.permLattice (cartan_perm_symm t.cartan_perm), by rwa [height_permLattice]⟩,
+  refine ⟨⟨hr.permLattice (cartan_perm_symm t.cartan_perm), by rwa [ToralSign.height_permLattice]⟩,
     fun h => hnot ?_⟩
   have := permLattice_mem_parabolicPosRoots h
   rwa [permLattice_permLattice_symm] at this
@@ -80,9 +80,9 @@ theorem map_twistHom_parabolicRadicalGe
       parabolicRadicalGe t.tag K (t.orbitUnion J) h :=
   map_twistHom_rootSpan_of_stable hσ (fun _ hα => hα.1.1.1)
     (fun _ hα => ⟨permLattice_mem_parabolicRadicalRoots hα.1,
-      by rw [height_permLattice]; exact hα.2⟩)
+      by rw [ToralSign.height_permLattice]; exact hα.2⟩)
     fun _ hα => ⟨permLattice_symm_mem_parabolicRadicalRoots hα.1,
-      by rw [height_permLattice]; exact hα.2⟩
+      by rw [ToralSign.height_permLattice]; exact hα.2⟩
 
 theorem map_twistHom_parabolicLevi
     (J : Set (Fin t.foldedTag.rank)) :

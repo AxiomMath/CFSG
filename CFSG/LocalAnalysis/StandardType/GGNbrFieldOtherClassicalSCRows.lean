@@ -116,7 +116,7 @@ theorem largeEvenLabelAll_inn_unitFour {lab : LargeEvenLabel} (hlab : LargeEvenI
   rcases hT with ht | ht
   · exact largeEvenLabelAll_inn_twA hlab ht
   · exact largeEvenLabelAll_unitary hlab (Or.inr ⟨ht, hl⟩) fun d n K _ _ hn hd _ hK g => by
-      have h := unitaryFieldData_of_card hn hK
+      have h := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn hK
       have hmem := RecipeFieldSU.conj_mem_recIU (d := d) h (by omega) g
       rwa [← SetLike.mem_coe, RecipeFieldSU.coe_recIU h hK (by omega)] at hmem
 

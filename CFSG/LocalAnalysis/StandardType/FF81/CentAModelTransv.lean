@@ -1,25 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FF81.CentAModelDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.StandardType.FF81.CentA
 
 open Matrix RootFusionLin
-
-private theorem caTr_zmod2_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x
-  decide
-
-private theorem caTr_jGL_eq_one_add (m : ℕ) :
-    (jGL 1 m : Matrix (BlkIdx 1 m) (BlkIdx 1 m) (ZMod 2)) =
-      1 + Matrix.single (Sum.inl 0) (Sum.inr (Sum.inr 0)) 1 := by
-  ext r s
-  rcases r with r | r | r <;> rcases s with s | s | s
-  all_goals try fin_cases r
-  all_goals try fin_cases s
-  all_goals simp [jGL, coe_uGL, uMat, blk, Matrix.one_apply, Matrix.add_apply]
 
 theorem eq_zero_or_eq_zero_of_isConj {m : ℕ} {a : Matrix (Fin 1) (Fin m) (ZMod 2)}
     {b : Matrix (Fin m) (Fin 1) (ZMod 2)} {c : Matrix (Fin 1) (Fin 1) (ZMod 2)}
@@ -43,11 +31,11 @@ theorem eq_zero_or_eq_zero_of_isConj {m : ℕ} {a : Matrix (Fin 1) (Fin m) (ZMod
     rw [Subsingleton.elim l 0]
     exact h' k
   have haj : a 0 j = 1 := by
-    rcases caTr_zmod2_eq_zero_or_one (a 0 j) with h0 | h1
+    rcases zmod2_cases (a 0 j) with h0 | h1
     · exact absurd h0 hj
     · exact h1
   have hbi : b i 0 = 1 := by
-    rcases caTr_zmod2_eq_zero_or_one (b i 0) with h0 | h1
+    rcases zmod2_cases (b i 0) with h0 | h1
     · exact absurd h0 hi
     · exact h1
   obtain ⟨x, hx⟩ := isConj_iff.mp h
@@ -127,7 +115,7 @@ theorem eq_zero_or_eq_zero_of_isConj {m : ℕ} {a : Matrix (Fin 1) (Fin m) (ZMod
     rw [hT, hX_A j, hX_B i, haj, hbi, mul_one]
   have hT_A : (X * M * X) (Sum.inl 0) (Sum.inr (Sum.inl j)) = 0 := by
     rw [hT, hX_A j, hX_BB i j, mul_zero]
-  rcases caTr_zmod2_eq_zero_or_one
+  rcases zmod2_cases
       ((xI * M * xM) (Sum.inr (Sum.inr 0)) (Sum.inl 0)) with hs | hs
   · have hT0 : X * M * X = 0 := by
       simp only [hXMX, hs, zero_smul]
@@ -138,15 +126,11 @@ theorem eq_zero_or_eq_zero_of_isConj {m : ℕ} {a : Matrix (Fin 1) (Fin m) (ZMod
     rw [hTX, hX_A j, haj] at hT_A
     exact (one_ne_zero : (1 : ZMod 2) ≠ 0) hT_A
 
-private theorem caTr_zmod2_add_self (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide
-
 theorem isConj_of_mem_uOne {m : ℕ} {u : GL (BlkIdx 1 m) (ZMod 2)} (hu : u ∈ uOne m)
     (h1 : u ≠ 1) : IsConj (jGL 1 m) u := by
   obtain ⟨a, c, rfl⟩ := hu
   have hc : c = 0 ∨ c = 1 := by
-    rcases caTr_zmod2_eq_zero_or_one (c 0 0) with h | h
+    rcases zmod2_cases (c 0 0) with h | h
     · left
       ext i j
       rw [Subsingleton.elim i 0, Subsingleton.elim j 0]
@@ -166,7 +150,7 @@ theorem isConj_of_mem_uOne {m : ℕ} {u : GL (BlkIdx 1 m) (ZMod 2)} (hu : u ∈ 
     have hN0 : N + N = 0 := by
       ext i j
       rw [Matrix.add_apply, Matrix.zero_apply]
-      exact caTr_zmod2_add_self _
+      exact two_add_self _
     have hNN : N * N = 0 := by
       ext r s
       rw [Matrix.mul_apply, Matrix.zero_apply]
@@ -270,7 +254,7 @@ theorem isConj_of_mem_uOne {m : ℕ} {u : GL (BlkIdx 1 m) (ZMod 2)} (hu : u ∈ 
       rw [Subsingleton.elim i 0]
       exact h' k
     have haj : a 0 j = 1 := by
-      rcases caTr_zmod2_eq_zero_or_one (a 0 j) with h0 | h0
+      rcases zmod2_cases (a 0 j) with h0 | h0
       · exact absurd h0 hj
       · exact h0
     let b₀ : Matrix (Fin m) (Fin 1) (ZMod 2) := Matrix.single j (0 : Fin 1) (1 : ZMod 2)
@@ -290,7 +274,7 @@ theorem isConj_of_mem_uOne {m : ℕ} {u : GL (BlkIdx 1 m) (ZMod 2)} (hu : u ∈ 
             exact ZMod.neg_eq_self_mod_two 1
     have hb0 : b₀ + b₀ = 0 := by
       ext i j
-      exact caTr_zmod2_add_self (b₀ i j)
+      exact two_add_self (b₀ i j)
     have hvsq : uGL 0 b₀ 0 * uGL 0 b₀ 0 = 1 := by
       rw [uGL_mul]
       have e1 : (0 + 0 : Matrix (Fin 1) (Fin m) (ZMod 2)) = 0 := add_zero 0

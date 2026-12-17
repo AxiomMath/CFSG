@@ -8,28 +8,13 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.Inclusion.Extension.Core.Core
 public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
 public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.GH74.Uniqueness.Hering
 
 open Subgroup
-
-theorem relIndex_dvd_index_of_normal_right {G : Type*} [Group G] [Finite G] (A N : Subgroup G)
-    [N.Normal] : A.relIndex N ∣ A.index := by
-  have h1 : (A ⊓ N).relIndex A * A.relIndex (A ⊔ N) =
-      (A ⊓ N).relIndex N * N.relIndex (A ⊔ N) := by
-    rw [relIndex_mul_relIndex _ _ _ inf_le_left le_sup_left,
-      relIndex_mul_relIndex _ _ _ inf_le_right le_sup_right]
-  have h2 : (A ⊓ N).relIndex A = N.relIndex A := by rw [inf_comm, inf_relIndex_right]
-  rw [h2, relIndex_sup_right, inf_relIndex_right, mul_comm (A.relIndex N)] at h1
-  have h0 : N.relIndex A ≠ 0 := by
-    rw [relIndex]
-    exact index_ne_zero_of_finite
-  have h3 : A.relIndex (A ⊔ N) = A.relIndex N :=
-    Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero h0) h1
-  rw [← h3]
-  exact relIndex_dvd_index_of_le le_sup_left
 
 theorem eq_bot_of_isSimpleGroup_type {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (hnc : ¬ ∀ a b : G, a * b = b * a) (A : Subgroup G)

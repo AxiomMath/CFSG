@@ -159,7 +159,7 @@ theorem inf_cTilde_le_pCoreOf_of_center_eq_bot {D : Data G} {V₀ V L : Subgroup
   have hO2K : pCoreOf 2 L ≤ K := le_inf hO2L hO2C
   have hCtN : D.M ≤ Subgroup.normalizer (F11.CTilde D.M V₀ V : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer
-        (CFSG.LocalAnalysis.WeakClosure81.cTilde_le_M D.M V₀ V)).mp
+        (c8_cTilde_le D.M V₀ V)).mp
       (CFSG.LocalAnalysis.WeakClosure81.cTilde_subgroupOf_normal hV hMnorm hMnorm₀)
   have hKnormal : (K.subgroupOf L).Normal := by
     have hLnorm : L ≤ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer
@@ -373,10 +373,10 @@ theorem centralizer_le_of_cnonsingular
     rw [Subgroup.card_map_of_injective H.subtype_injective]
     exact Q.card_eq_multiplicity
   have hCtilde_le_H : F11.CTilde D.M ⊥ V ≤ H := by
-    refine le_inf (CFSG.LocalAnalysis.WeakClosure81.cTilde_le_M D.M ⊥ V) ?_
+    refine le_inf (c8_cTilde_le D.M ⊥ V) ?_
     intro a ha
     have hst : a ∈ stabTil ⊥ V :=
-      le_stabTil hMnorm hMnorm₀ (CFSG.LocalAnalysis.WeakClosure81.cTilde_le_M D.M ⊥ V ha)
+      le_stabTil hMnorm hMnorm₀ (c8_cTilde_le D.M ⊥ V ha)
     have hact : actTil ⊥ V hV ⟨a, hst⟩ = 1 := by
       obtain ⟨-, h, h1⟩ := (mem_cTilde_iff hV hMnorm).mp ha
       simpa [show (⟨a, hst⟩ : ↥(stabTil ⊥ V)) = ⟨a, h⟩ from Subtype.ext rfl] using h1
@@ -393,7 +393,7 @@ theorem centralizer_le_of_cnonsingular
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hCtilde_le_H]
     have hDN : D.M ≤ Subgroup.normalizer (F11.CTilde D.M ⊥ V : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer
-        (CFSG.LocalAnalysis.WeakClosure81.cTilde_le_M D.M ⊥ V)).mp
+        (c8_cTilde_le D.M ⊥ V)).mp
         (CFSG.LocalAnalysis.WeakClosure81.cTilde_subgroupOf_normal hV hMnorm hMnorm₀)
     exact (inf_le_left : H ≤ D.M).trans hDN
   have hSylN : CFSG.Quasithin.IsSylowIn 5 (S ⊓ F11.CTilde D.M ⊥ V)

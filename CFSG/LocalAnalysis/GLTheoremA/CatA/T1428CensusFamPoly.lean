@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431D4Aux.OrthL2.Struct
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 

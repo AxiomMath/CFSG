@@ -125,3 +125,40 @@ theorem descendAut_conj
   rw [descendAut_piR, MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]
 
 end CFSG.Sporadic.ONOddCore
+
+end
+
+namespace CFSG.ComponentClassification.GrSLit.L34Sec5S
+open CFSG
+open Subgroup
+open scoped commutatorElement
+open CFSG.ONSchreier
+open scoped Pointwise
+
+public theorem onan_onQ_le_onT :
+    onQ ≤ onT := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hcardT : Nat.card (onT.subgroupOf onM) = 512 := by
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.ONPar.onT_le_M).toEquiv, card_onT]
+  have hTP : IsPGroup 2 (onT.subgroupOf onM) :=
+    IsPGroup.of_card (n := 9) (by rw [hcardT]; norm_num)
+  have hidx : ¬ 2 ∣ (onT.subgroupOf onM).index := by
+    have h := (onT.subgroupOf onM).card_mul_index
+    rw [hcardT, card_onM] at h
+    have hi : (onT.subgroupOf onM).index = 315 := by omega
+    rw [hi]
+    decide
+  let T' : Sylow 2 onM := hTP.toSylow hidx
+  have hQn : (onQ.subgroupOf onM).Normal := by
+    rw [← rhoM_ker]
+    exact rhoM.normal_ker
+  have hQp : IsPGroup 2 (onQ.subgroupOf onM) :=
+    IsPGroup.of_card (n := 2) (by rw [card_onQ_subgroupOf_M]; norm_num)
+  have hle := hQp.le_sylow_of_normal T'
+  intro x hx
+  have hmem : (⟨x, onQ_le_M hx⟩ : onM) ∈ onQ.subgroupOf onM := hx
+  have h := hle hmem
+  rw [show (T' : Subgroup onM) = onT.subgroupOf onM from IsPGroup.toSylow_coe _ _] at h
+  exact h
+
+end CFSG.ComponentClassification.GrSLit.L34Sec5S

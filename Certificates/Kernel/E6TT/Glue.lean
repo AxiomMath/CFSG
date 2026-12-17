@@ -9,6 +9,7 @@ import Certificates.Kernel.E6TT.CoverCheck
 import Certificates.Kernel.E6TT.WeylChecks
 import Certificates.Kernel.E6TT.RowChecks
 import Certificates.Kernel.E6TT.RowChecksA2
+import CFSG.Init.Prelude
 
 namespace CertificateChecks.KernelE6TT
 
@@ -33,7 +34,7 @@ theorem vecs_getD : ∀ (r V a : Nat), a < r → (vecs V r).getD a [] = vecAt V 
 theorem leafK_zero {k : Nat} {Hs : List (List Nat)} {Os : List (List (List Nat))}
     {V a0 a1 a2 a3 a4 a5 : Nat} (h : leafK k Hs Os V a0 a1 a2 a3 a4 a5 = 0) : rowK k Hs Os (bV V a0 a1 a2 a3 a4 a5) = true := by
   unfold leafK at h
-  rw [nIf_eqE] at h
+  rw [CFSG.nIf_eq] at h
   by_contra hc
   rw [ite_eq_right hc] at h
   exact absurd h one_ne_zero
@@ -41,7 +42,7 @@ theorem leafK_zero {k : Nat} {Hs : List (List Nat)} {Os : List (List (List Nat))
 theorem leafKA2_zero {Hs : List (List Nat)} {Os : List (List (List Nat))}
     {V a0 a1 a2 a3 a4 a5 : Nat} (h : leafKA2 Hs Os V a0 a1 a2 a3 a4 a5 = 0) : rowK 0 Hs Os (bV V a0 a1 a2 a3 a4 a5) = true := by
   unfold leafKA2 at h
-  rw [nIf_eqE] at h
+  rw [CFSG.nIf_eq] at h
   refine rowKA2_sound ?_
   by_contra hc
   rw [ite_eq_right hc] at h

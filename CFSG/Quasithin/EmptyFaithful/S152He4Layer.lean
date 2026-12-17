@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.S152He4Count
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Dimension.Localization
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -81,23 +83,6 @@ theorem layerHom_eq_one_iff (ρ : G →* (V ≃ₗ[F] V)) (A B : Submodule F V)
 
 end Layer
 
-theorem card_linearEquiv_zmod_two {E : Type*} [AddCommGroup E] [Module (ZMod 2) E] [Finite E]
-    {d : ℕ} (hd : Module.finrank (ZMod 2) E = d) :
-    Nat.card (E ≃ₗ[ZMod 2] E) = ∏ i : Fin d, (2 ^ d - 2 ^ (i : ℕ)) := by
-  let b : Module.Basis (Fin d) (ZMod 2) E := Module.finBasisOfFinrankEq (ZMod 2) E hd
-  let e : (E ≃ₗ[ZMod 2] E) ≃* Matrix.GeneralLinearGroup (Fin d) (ZMod 2) :=
-    (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) E).symm.trans
-      (Matrix.GeneralLinearGroup.toLin' b).symm
-  rw [Nat.card_congr e.toEquiv]
-  have := Matrix.card_GL_field (n := d) (𝔽 := ZMod 2)
-  simpa using this
-
-theorem add_self_zmod_two {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (x : V) :
-    x + x = 0 := by
-  rw [← two_smul (ZMod 2) x]
-  have : (2 : ZMod 2) = 0 := by decide
-  rw [this, zero_smul]
-
 
 theorem map_eq_of_forall_mem {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (P : Subgroup (V ≃ₗ[ZMod 2] V)) (S : Submodule (ZMod 2) V)
@@ -115,7 +100,7 @@ theorem noInvCommNine_linearEquiv {V : Type*} [AddCommGroup V] [Module (ZMod 2) 
     (hV : Module.finrank (ZMod 2) V ≤ 5) : NoInvCommNine (V ≃ₗ[ZMod 2] V) := by
   intro P hP t ht hc
   by_contra hne
-  have h2 := add_self_zmod_two (V := V)
+  have h2 := f2_add_self (V := V)
   have htv : ∀ v, t (t v) = v := fun v => by
     have := congrArg (fun f : V ≃ₗ[ZMod 2] V => f v) ht
     simpa using this
@@ -239,8 +224,8 @@ theorem noInvCommNine_linearEquiv {V : Type*} [AddCommGroup V] [Module (ZMod 2) 
   have : Finite E₂ := Finite.of_surjective (Submodule.Quotient.mk : ↥W → E₂)
     (Submodule.Quotient.mk_surjective _)
   have hdvd := Subgroup.card_dvd_of_injective Φ hΦ
-  have c1 := card_linearEquiv_zmod_two (E := E₁) (d := Module.finrank (ZMod 2) U) hE₁
-  have c2 := card_linearEquiv_zmod_two (E := E₂) (d := Module.finrank (ZMod 2) E₂) rfl
+  have c1 := HardMathSupport.U4FF.card_linearEquiv_eq_prod (V := E₁) (n := Module.finrank (ZMod 2) U) hE₁
+  have c2 := HardMathSupport.U4FF.card_linearEquiv_eq_prod (V := E₂) (n := Module.finrank (ZMod 2) E₂) rfl
   rw [hP, Nat.card_prod, c1, c2] at hdvd
   generalize Module.finrank (ZMod 2) E₂ = d2 at hdvd hE₂
   generalize Module.finrank (ZMod 2) U = r at hdvd hE₂ hUpos hUW' hn

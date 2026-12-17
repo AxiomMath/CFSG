@@ -8,6 +8,7 @@ import CFSG.GroupTheory.SylowIntersectionControl.GomiAltComponent
 import CFSG.GroupTheory.SylowIntersectionControl.GomiComponentClauses
 import CFSG.GroupTheory.SylowIntersectionControl.GomiComponentIsolated
 import CFSG.GroupTheory.SylowIntersectionControl.GomiComponentSection
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -70,19 +71,6 @@ private def IsGomiFact23Subgroup (L H M : Subgroup G) (n : ℕ) : Prop :=
       twoResidual (M ⊓ centralizer (pCoreOf 2 M : Set G)) ≤
         closure (Set.range fun g : G => x (L.map (MulAut.conj g).toMonoidHom)))
 
-private theorem map_conj_mem_range (L : Subgroup G) (g : G) {J : Subgroup G}
-    (hJ : J ∈ Set.range fun k : G => L.map (MulAut.conj k).toMonoidHom) :
-    J.map (MulAut.conj g).toMonoidHom ∈
-      Set.range fun k : G => L.map (MulAut.conj k).toMonoidHom := by
-  obtain ⟨k, rfl⟩ := hJ
-  exact ⟨g * k, (map_conj_map_conj L k g).symm⟩
-
-private theorem exists_map_conj_eq (L : Subgroup G) (g₀ : G) {B : Subgroup G}
-    (hB : B ∈ Set.range fun k : G => L.map (MulAut.conj k).toMonoidHom) :
-    ∃ g : G, (L.map (MulAut.conj g₀).toMonoidHom).map (MulAut.conj g).toMonoidHom = B := by
-  obtain ⟨k, rfl⟩ := hB
-  exact ⟨k * g₀⁻¹, by rw [map_conj_map_conj, inv_mul_cancel_right]⟩
-
 section Cases
 
 variable [Finite G]
@@ -108,7 +96,7 @@ private theorem exists_of_isSylowTwoOf {L : Subgroup G} (hL : GomiHyp21 L) (hn :
     odd_index_normalizer_of_isSylowTwoOf hJ,
     hiso.exists_le_of_sq_mem hH fun a ha _ => normalizer_le_normalizer_inf_of_normal ha,
     fun _ => hc, fun _ => ⟨x, hx, ?_⟩⟩
-  rw [twoResidual_eq_bot_of_isPGroup h2]
+  rw [E217R4.twoResidual_eq_bot h2]
   exact bot_le
 
 private theorem charTwo_of_components {S : Set (Subgroup G)} {N M A Q : Subgroup G} [N.Normal]

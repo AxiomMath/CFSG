@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Lem48b
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Lem47c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,7 +19,7 @@ theorem sdf_of_Y (h : Cfg1K G z S P Q F FA) {y : G} (hy : Is47b S P F y) :
     (∀ v ∈ P, (v * y) * (v * y) = 1 → ∃ p ∈ P, p⁻¹ * y * p = v * y) ∧
     (∀ v ∈ P, (v * y) * (v * y) ≠ z) := by
   obtain ⟨hyS, hy2, hyPF, -⟩ := hy
-  have hyP : y ∉ P := fun hm => hyPF (mem_sup_left hm)
+  have hyP : y ∉ P := fun hm => hyPF (Subgroup.mem_sup_left hm)
   have hSD := h.sd y hyS hy2 (h.toCfg1.not_R_of_not_PF hyPF)
     (h.toCfg1.not_FA_of_not_PF hyS hy2 hyPF)
   exact h.sdf y hy2 hyP (fun p hp => h.P_norm y hyS p hp) hSD
@@ -48,7 +49,7 @@ theorem cfg_for_y (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F)
       by_cases he1 : e = 1
       · exact Or.inl he1
       · exact Or.inr (hcon e he he1)
-    have h1 := B.card_subgroup_le_finset U _ hsub
+    have h1 := card_subgroup_le_finset U _ hsub
     have h2 : ({1, z} : Finset G).card ≤ 2 := Finset.card_le_two
     have h3 := hU4.2
     omega

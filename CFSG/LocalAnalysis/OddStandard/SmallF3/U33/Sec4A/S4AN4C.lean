@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AN4B
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AL41P2
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AB1D
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AC0C
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,16 +14,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho : G}
-
-omit [Finite G] in
-theorem n4_comm_of_conj_eq {n g : G} (h : n * g * n⁻¹ = g) : g * n = n * g := by
-  calc g * n = (n * g * n⁻¹) * n := by rw [h]
-    _ = n * g := by group
-
-omit [Finite G] in
-theorem n4_conj_eq_of_comm {n g : G} (h : g * n = n * g) : n * g * n⁻¹ = g := by
-  calc n * g * n⁻¹ = (g * n) * n⁻¹ := by rw [h]
-    _ = g := by group
 
 omit [Finite G] in
 theorem n4_fix_of_fix_mul {n a b : G} (ha2 : a * a = 1) (h1 : n * a * n⁻¹ = a)
@@ -47,9 +38,6 @@ theorem n4_four_le_A (t x₁ x₂ : G) : fourGrp x₁ x₂ ≤ ctxE t x₁ x₂ 
   exact le_sup_right
 
 omit [Finite G] in
-theorem n4_t_mem_A (t x₁ x₂ : G) : t ∈ ctxE t x₁ x₂ := Subgroup.subset_closure (by simp)
-
-omit [Finite G] in
 theorem n4_y_mem_four (x₁ x₂ : G) : x₁ ^ 2 ∈ fourGrp x₁ x₂ := Subgroup.subset_closure (by simp)
 
 omit [Finite G] in
@@ -68,18 +56,9 @@ omit [Finite G] in
 theorem n4_t_mem_omega (t x₁ x₂ : G) : t ∈ t • (fourGrp x₁ x₂ : Set G) :=
   n4_mem_smul_iff.mpr ⟨1, Subgroup.one_mem _, (mul_one t).symm⟩
 
-theorem n4_rho_cube (h : Ctx0 t L S x₁ x₂ lam rho) : rho ^ 3 = 1 := by
-  have := pow_orderOf_eq_one rho
-  rwa [h.ord_rho] at this
-
-theorem n4_lam_sq (h : Ctx0 t L S x₁ x₂ lam rho) : lam * lam = 1 := by
-  have := pow_orderOf_eq_one lam
-  rw [h.wreath.ord_lam, pow_two] at this
-  exact this
-
 theorem n4_mem_N_of_normalizer_W (h : L41GPh1 t L S x₁ x₂ lam rho) {n : G}
     (hn : n ∈ normalizer ((ctxW t x₁ x₂ : Subgroup G) : Set G)) : n ∈ l41N t x₁ x₂ := by
-  refine mem_normalizer_of_conj_mem (fun a ha => ?_)
+  refine HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun a ha => ?_)
   have hnaW : n * a * n⁻¹ ∈ ctxW t x₁ x₂ :=
     (Subgroup.mem_normalizer_iff.mp hn a).mp (b1_ctxE_le_ctxW h.toCtx0 ha)
   have ha2 : a * a = 1 := by
@@ -91,7 +70,7 @@ theorem n4_mem_N_of_normalizer_W (h : L41GPh1 t L S x₁ x₂ lam rho) {n : G}
 
 theorem n4_S_le_N (h : L41GPh1 t L S x₁ x₂ lam rho) : S ≤ l41N t x₁ x₂ := fun s hs =>
   n4_mem_N_of_normalizer_W h
-    (mem_normalizer_of_conj_mem fun w hw => h.basic.normal_W.2 s hs w hw)
+    (HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun w hw => h.basic.normal_W.2 s hs w hw)
 
 theorem n4_normalizer_S_le_N (h : L41GPh1 t L S x₁ x₂ lam rho) {n : G}
     (hn : n ∈ normalizer (S : Set G)) : n ∈ l41N t x₁ x₂ :=
@@ -153,7 +132,7 @@ theorem n4_rho_moves (h : Ctx0 t L S x₁ x₂ lam rho) {f : G} (hf : f ∈ four
   have hfW : f ∈ ctxW t x₁ x₂ := Subgroup.mem_sup_right hfB
   have hfC : f ∈ centralizer ({rho} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact n4_comm_of_conj_eq hfix
+    exact mul_comm_of_conj_eq hfix
   have hfP : f ∈ twoCore t := by
     rw [← h.cent_rho]
     exact ⟨hfW, hfC⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC22P16
 public import CFSG.ClassicalInvolution.Asc77.AscC22P14
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -20,16 +21,6 @@ section Proved
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
   {K K' K₃ K₄ : Subgroup G} {z u₁ u₂ u₃ : G}
-
-theorem mem_tqMembers_of_twin (hs : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) {M : Subgroup G}
-    (hM : M ∈ twinSet Ω K) (hMK : M ≠ K) (hMK' : M ≠ K') : M ∈ tqMembers Ω (u₁ * u₂) := by
-  have hΩ : HypOmegaMod p f Ω := hs.stand.hyp
-  have hzM : IsUniqueInvolution M z := isUniqueInvolution_of_mem_twinSet hs.hz hM
-  have h1 : u₁ ∈ trivialOnQuot M :=
-    T7J.twin_le_trivialOnQuot hΩ hs.stand.mem hM.1 (Ne.symm hMK) hs.hz hzM hs.hu₁.1
-  have h2 : u₂ ∈ trivialOnQuot M :=
-    T7J.twin_le_trivialOnQuot hΩ hs.hK'.1 hM.1 (Ne.symm hMK') hs.hzK' hzM hs.hu₂.1
-  exact ⟨hM.1, Subgroup.mul_mem _ h1 h2⟩
 
 theorem c22_gen_frame [IsSimpleGroup G] (hq1 : p ^ f % 4 = 1)
     (hs : Hyp22Setting p f Ω K K' K₃ z u₁ u₂ u₃) (hW : ∀ W ∈ WSet Ω, MuIsoWylD4 Ω W)
@@ -67,8 +58,8 @@ theorem c22_gen_frame [IsSimpleGroup G] (hq1 : p ^ f % 4 = 1)
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr (Or.inl h))
     · exact Or.inr (Or.inr (Or.inr (h.trans hK₄eq.symm)))
-  have hK₃t : K₃ ∈ tqMembers Ω u := mem_tqMembers_of_twin hs hs.hK₃ hs.hK₃K hs.hK₃K'
-  have hK₄t : K₄ ∈ tqMembers Ω u := mem_tqMembers_of_twin hs hK₄ h41 h42
+  have hK₃t : K₃ ∈ tqMembers Ω u := S22.mem_tqMembers_of_twin hs hs.hK₃ hs.hK₃K hs.hK₃K'
+  have hK₄t : K₄ ∈ tqMembers Ω u := S22.mem_tqMembers_of_twin hs hK₄ h41 h42
   have hyc : y ∈ Subgroup.centralizer ({u} : Set G) := exactLayer_le_centralizer Ω u hF.hy
   have hJt : conjSub y K₃ ∈ tqMembers Ω u := conjSub_mem_tqMembers hΩ.conjInvariant hyc hK₃t
   have hJ't : conjSub y K₄ ∈ tqMembers Ω u := conjSub_mem_tqMembers hΩ.conjInvariant hyc hK₄t
@@ -112,7 +103,7 @@ theorem c22_gen_frame [IsSimpleGroup G] (hq1 : p ^ f % 4 = 1)
   have hu1 : u ≠ 1 :=
     (T7S22.mul_ne_one_of_twins hΩ hKΩ hK'Ω hs.hne.symm hz hs.hu₁.1 hs.hu₂.1 hs.hu₂.2).1
   have hnc : ¬ ({u} : Set G) ⊆ Subgroup.center G :=
-    Balance.not_subset_center_of_ne_one (exists_noncomm_of_isClassicalMember hMz) hu1
+    not_subset_center_of_ne_one (exists_noncomm_of_isClassicalMember hMz) hu1
   have hLay : LayerOrthType p f Ω u 6 true := by
     have h := T7J.layer_orth_six_weak_proved hp hq hΩ hBelow hu2 hnc hK₃t hK₄t hJt hzK₃ hzK₄
       hperp hperp' htJ hF.hzt hF.htz hex₃ hex₄ hF.hRR' (hex₃.1 hF.hbR) (hex₄.1 hF.hb'R') hF.hbz

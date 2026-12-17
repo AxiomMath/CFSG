@@ -242,7 +242,7 @@ theorem no_swap189 (hB : BorelOrderThree189 X) {x : X} {U U' : Sylow 2 X} (hne :
   have hgx : Commute g x := Commute.pow_left (show Commute h x from hhx) _
   have hxV : Subgroup.zpowers g ≤ ((x • V : Sylow 2 X) : Subgroup X) := by
     intro r hr
-    rw [CFSG.ComponentClassification.AschbacherToolkit.Bender.Omega.mem_conj_smul_iff]
+    rw [CGT.T75B.mem_smul_sylow]
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hr
     have hk : (g ^ k) * x = x * (g ^ k) := ((Commute.zpow_left hgx k)).eq
     have e : x⁻¹ * g ^ k * x = g ^ k := by

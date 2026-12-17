@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec20.SimsAsc1412L3WordsUniExc
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411U37Words
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Tactic.Matrix.Swaps
 
 public section
 
@@ -13,20 +15,6 @@ open CFSG.RankThree.Classical
 section Words
 
 variable {K : Type} [Field K] {z : K}
-
-private theorem mat3_congr {K : Type} {a₁₁ a₁₂ a₁₃ a₂₁ a₂₂ a₂₃ a₃₁ a₃₂ a₃₃ : K}
-    {b₁₁ b₁₂ b₁₃ b₂₁ b₂₂ b₂₃ b₃₁ b₃₂ b₃₃ : K}
-    (h₁₁ : a₁₁ = b₁₁) (h₁₂ : a₁₂ = b₁₂) (h₁₃ : a₁₃ = b₁₃) (h₂₁ : a₂₁ = b₂₁) (h₂₂ : a₂₂ = b₂₂)
-    (h₂₃ : a₂₃ = b₂₃) (h₃₁ : a₃₁ = b₃₁) (h₃₂ : a₃₂ = b₃₂) (h₃₃ : a₃₃ = b₃₃) :
-    (!![a₁₁, a₁₂, a₁₃; a₂₁, a₂₂, a₂₃; a₃₁, a₃₂, a₃₃] : Matrix (Fin 3) (Fin 3) K) =
-      !![b₁₁, b₁₂, b₁₃; b₂₁, b₂₂, b₂₃; b₃₁, b₃₂, b₃₃] := by
-  subst h₁₁ h₁₂ h₁₃ h₂₁ h₂₂ h₂₃ h₃₁ h₃₂ h₃₃
-  rfl
-
-private theorem det3_of (a b c d e f g h i : K) :
-    (!![a, b, c; d, e, f; g, h, i] : Matrix (Fin 3) (Fin 3) K).det =
-      a * e * i - a * f * h - b * d * i + b * f * g + c * d * h - c * e * g := by
-  simp [Matrix.det_fin_three]
 
 private theorem pow_eq_one_of_sq_chain_19_31 {G : Type*} [Monoid G] {m s2 s4 s8 s16 : G}
     (h2 : m * m = s2) (h4 : s2 * s2 = s4) (h8 : s4 * s4 = s8) (h16 : s8 * s8 = s16)
@@ -685,11 +673,6 @@ section Group
 
 variable {K : Type} [Field K]
 
-private theorem negNegOneDiag_eq_u3x31 :
-    negNegOneDiag K = !![-1, 0, 0; 0, -1, 0; 0, 0, 1] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [negNegOneDiag]
-
 private def u3x31X₁SU (h : UnitaryFieldData 31 1 K) {z : K}
     (hp : (31 : K) = 0) (hz : z ^ 2 = -1) (hbar : h.bar z = -z) : unitarySU 31 1 K 3 :=
   ⟨⟨u3x31X₁ z, u3x31X₁i z, u3x31X₁_mul hp hz, u3x31X₁i_mul hp hz⟩,
@@ -716,7 +699,7 @@ private theorem excl1412_conj_U3_31 (h : UnitaryFieldData 31 1 K) {z : K}
   set y : unitarySU 31 1 K 3 :=
     unitaryInvT h * x₁ * unitaryInvT h * x₁⁻¹ * x₂ * unitaryInvT h * x₂⁻¹ with hydef
   have hy : ((y : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = u3x31Y z := by
-    rw [hydef, ← u3x31_word hp hz, ← negNegOneDiag_eq_u3x31, ← coe_unitaryInvT h]
+    rw [hydef, ← u3x31_word hp hz, ← negNegOneDiag_eq_u3x7, ← coe_unitaryInvT h]
     rfl
   have hyo : orderOf (unitaryProj h 3 y) = 19 := by
     rw [orderOf_injective _ (unitaryProj_injective_exc h (by norm_num)) y, ← Subgroup.orderOf_coe,

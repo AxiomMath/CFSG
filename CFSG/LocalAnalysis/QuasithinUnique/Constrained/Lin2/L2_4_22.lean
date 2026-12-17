@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Statements
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -15,7 +16,7 @@ theorem lemma2_4_22 (h8 : Lemma2_4_8) (h12 : Lemma2_4_12) (h14 : Lemma2_4_14)
   obtain ⟨⟨hTS, hTnS, hTnR⟩, -, -, -, ⟨B, hB⟩, -, -⟩ := h8 G T M H S L D n hcfg
   have : IsSimpleGroup G := hcfg.simple
   have hST : S ≤ T := hcfg.S_le_T
-  have hRS : thompsonJ S ≤ S := thompsonJ_le_self S
+  have hRS : thompsonJ S ≤ S := Setup.Campbell.thompsonJ_le_self' S
   have hRT : thompsonJ S ≤ T := hRS.trans hST
   obtain ⟨t₁, ht₁T, ht₁S⟩ : ∃ t ∈ T, t ∉ S := by
     by_contra hcon
@@ -24,7 +25,7 @@ theorem lemma2_4_22 (h8 : Lemma2_4_8) (h12 : Lemma2_4_12) (h14 : Lemma2_4_14)
     by_cases hRS' : thompsonJ S = S
     · have hsq : t₁ ^ 2 ∈ thompsonJ S := by
         rw [hRS']
-        exact sq_mem_of_relIndex_two hTS ht₁T
+        exact sq_mem_of_relIndex_eq_two hTS ht₁T
       obtain ⟨i, hi, hi2⟩ := (h14 G T M H S L D n hcfg t₁ ht₁T ht₁S hsq).1
       have hiT : i ∈ T := by
         have : t₁ * (t₁⁻¹ * i) ∈ T := T.mul_mem ht₁T (hRT hi)

@@ -25,7 +25,7 @@ theorem pComponent_eq_derived_of_quasisimple {G : Type*} [Group G] [Finite G]
   have htop : J = ⊤ :=
     (Quasisimple.perfect_subnormal_eq_bot_or_eq_top
       (CatalogueBAlternating.quasisimple_iff_native.mp hderived) J
-      (Components.chain_of_mathlib_subnormal hrestricted.choose_spec.2.1)).resolve_left
+      (Open.IsSubnormal.of_mathlib hrestricted.choose_spec.2.1)).resolve_left
         (J.nontrivial_iff_ne_bot.mp inferInstance)
   have heq : L = commutator G :=
     le_antisymm hle (Subgroup.subgroupOf_eq_top.mp htop)
@@ -59,3 +59,19 @@ theorem high_Witt_orthogonal_p_components
 end
 
 end CFSG.ComponentClassification.CatalogueBOrthogonal
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T123CB
+open Module
+variable {K : Type} [Field K] [Finite K] [CharP K 2] {W : Type} [AddCommGroup W] [Module K W] [FiniteDimensional K W]
+
+omit [CharP K 2] in
+public theorem finite_orthogonalGroup (Q : QuadraticForm K W) :
+    Finite ↥(TauCeti.QuadraticMap.orthogonalGroup Q) := by
+  have : Finite W := Module.finite_of_finite K
+  have : Finite (W ≃ₗ[K] W) :=
+    Finite.of_injective (fun g : W ≃ₗ[K] W => (g : W → W)) DFunLike.coe_injective
+  infer_instance
+
+end CFSG.LocalAnalysis.GLTheoremA.T123CB

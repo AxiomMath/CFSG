@@ -6,9 +6,7 @@ public import CFSG.Monster.B.Gen.Generation
 public import CFSG.Monster.B.Gen.Max2Assembly
 public import CFSG.Monster.B.Gen.EbarPairing
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate3049
@@ -416,7 +414,7 @@ theorem gram_rel (i j : Fin 22)
     simpa only [Matrix.mul_assoc] using this
   have hXE : Xm Qn * Em Qn j = Em Qn j * Xm Qn := by
     have := congrArg (fun y : Cbar => ((betaRow β (op y) : MatBˣ) : MatB))
-      (xbar_comm_of_mem_Ebar (he j))
+      (EvenSporadicStandard.Solomon78.ebar_comm_xbar (he j))
     simpa only [op_mul, map_mul, Units.val_mul, hEm, hXm] using this
   have hbg : bb = Dyadic.rowBitK Bin.gramRows i j :=
     exp_eq_of_row hb2 (by unfold Dyadic.rowBitK; split_ifs <;> norm_num) hvX hXE
@@ -473,7 +471,7 @@ theorem conj_rows
   rw [hF, hEm j, hXm] at h1
   have hXE : Xm Qn * Em Qn j = Em Qn j * Xm Qn := by
     have := congrArg (fun y : Cbar => ((betaRow β (op y) : MatBˣ) : MatB))
-      (xbar_comm_of_mem_Ebar (he j))
+      (EvenSporadicStandard.Solomon78.ebar_comm_xbar (he j))
     simpa only [op_mul, map_mul, Units.val_mul, hEm, hXm] using this
   have hu : IsUnit (G'⁻¹ * Em Qn i * G' * Em Qn j) := by
     rw [← hF, ← hEm j]

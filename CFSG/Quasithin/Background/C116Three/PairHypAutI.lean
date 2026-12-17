@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.C116Three.GroupDefs
 public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.Background.C116Three.ModuleDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,15 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.R3c23 CFSG.Ass
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem C116_map_conj_map_conj (K : Subgroup G) (g h : G) :
-    (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      K.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 omit [Finite G] in
 theorem C116_autI_map_conj {V : Subgroup G} (hV : IsElemAbelian 2 V) (K : Subgroup G) {g : G}
@@ -88,7 +81,7 @@ theorem C116_autI_sup_map_conj_le {V : Subgroup G} (hV : IsElemAbelian 2 V) {H L
     rcases hdich h hh with e | e
     · rw [e]; exact le_sup_left
     · rw [e]; exact le_sup_right
-  · rw [← C116_autI_map_conj hV _ h.2, C116_map_conj_map_conj]
+  · rw [← C116_autI_map_conj hV _ h.2, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
     rcases hdich ((h : G) * t) (H.mul_mem hh htH) with e | e
     · rw [e]; exact le_sup_left
     · rw [e]; exact le_sup_right
@@ -121,7 +114,7 @@ theorem pairHyp_autI {H T V L : Subgroup G} {t : G} (hVred : IsTwoReducedIn H V)
     exact CFSG.IsQuasisimple.of_mulEquiv
       (Subgroup.equivMapOfInjective (autI hVe L) (MulAut.conj (convI hVe ⟨t, htN⟩)).toMonoidHom
         (MulAut.conj (convI hVe ⟨t, htN⟩)).injective).symm hq1
-  · exact C116_autI_comm hVe ((P.comm).trans (pCoreOf_le_centralizer_of_isTwoReducedIn hVred))
+  · exact C116_autI_comm hVe ((P.comm).trans (A4.pCoreOf_le_centralizer_of_isTwoReducedIn hVred))
   · intro x hx l hl
     exact C116_autI_sup_map_conj_le hVe htH P.dich hx (Subgroup.mem_map_of_mem _ hl)
 

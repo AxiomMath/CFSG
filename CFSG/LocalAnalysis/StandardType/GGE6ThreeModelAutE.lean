@@ -13,16 +13,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley TableBEx
 
 variable {K : Type} [Field K] [Finite K]
 
-private theorem adAct_smul (w : WeylGroup .E6) (c : ZMod 3) (x : Fin Tag.E6.rank → ZMod 3) :
-    adAct .E6 3 w (c • x) = c • adAct .E6 3 w x := by
-  funext i
-  simp only [adAct, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun j _ => by ring
-
-private theorem e6Perm_symm : TwistTag.E6.perm.symm = TwistTag.E6.perm := by
-  ext i
-  fin_cases i <;> rfl
-
 private def autE6Word : List (Fin Tag.E6.rank) :=
   ([0, 1, 2, 0, 3, 1, 2, 0, 3, 2, 4, 3, 1, 2, 0, 3, 2, 4, 3, 1, 5, 4, 3, 1, 2, 0, 3, 2, 4, 3, 1,
     5, 4, 3, 2, 0] : List ℕ).map (Fin.ofNat 6)
@@ -67,7 +57,7 @@ private theorem graphExp_eq (k : ℕ) (y : Fin Tag.E6.rank → ZMod 3) :
       funext j
       have key : ∀ a : ZMod 3, a = (-1 : ZMod 3) * (-a) := by intro a; revert a; decide
       exact key (y (e6Rho j))
-    rw [h1, adAct_smul, ← adAct_mul, ← pow_succ, ← smul_assoc]
+    rw [h1, KGL.kGL_adAct_smul, ← adAct_mul, ← pow_succ, ← smul_assoc]
     rw [show (-1 : ZMod 3) ^ k • (-1 : ZMod 3) = (-1) ^ (k + 1) from by
       rw [smul_eq_mul, pow_succ]]
 
@@ -82,7 +72,7 @@ private theorem e6DiagramMap_mul_rootDiagUnit (c : Fin Tag.E6.rank → Kˣ) :
   rw [show (fun i => c (e6Rho i)) = (fun i => c (TwistTag.E6.perm.symm i)) from by
     funext i
     rw [show e6Rho = TwistTag.E6.perm from rfl]
-    exact congrArg c (by rw [e6Perm_symm]; rfl)]
+    exact congrArg c (by rw [LieType.Chevalley.E6_perm_symm_eq]; rfl)]
   exact E6_diagramMap_mul_rootDiagUnit c
 
 omit [Finite K] in
@@ -135,7 +125,7 @@ private theorem exactNormalAut_mul_rootDiagAut (a : Fin Tag.E6.rank → Kˣ) (σ
           (exactQ .E6 K ε * rootDiagUnit .E6 (fun i => Units.map σ.toRingHom.toMonoidHom (b i)) *
             (exactQ .E6 K ε)⁻¹) * (rootDiagUnit .E6 a)⁻¹ from by group,
       exactQ_mul_rootDiagUnit_mul_inv]
-    rw [NoOffE6Three.rootDiagUnit_mul_comm]
+    rw [LieType.SeitzGeneration.ExcHighThree.rootDiagUnit_comm']
     group
   refine MulEquiv.ext fun h => Subtype.ext ?_
   rw [MulAut.mul_apply, MulAut.mul_apply, coe_exactNormalAut, coe_rootDiagAut, coe_rootDiagAut,
@@ -263,7 +253,7 @@ theorem eFrame_aut [CharP K 2] {ζ : Kˣ} (hζo : orderOf ζ = 3) (hζ : ζ ^ 3 
     obtain ⟨y, hyS, hy⟩ := hnorm (c⁻¹ • adAct .E6 3 u⁻¹ z) hxS
     refine ⟨y, hyS, ?_⟩
     have hm : c • adAct .E6 3 u (c⁻¹ • adAct .E6 3 u⁻¹ z) = z := by
-      rw [adAct_smul, ← adAct_mul, mul_inv_cancel, adAct_one, smul_smul, mul_inv_cancel₀ hc,
+      rw [KGL.kGL_adAct_smul, ← adAct_mul, mul_inv_cancel, adAct_one, smul_smul, mul_inv_cancel₀ hc,
         one_smul]
     calc MulAut.conj g * (eFrame K ζ hζ).ad z * (MulAut.conj g)⁻¹
         = MulAut.conj g *
@@ -283,7 +273,7 @@ theorem eFrame_aut [CharP K 2] {ζ : Kˣ} (hζo : orderOf ζ = 3) (hζ : ζ ^ 3 
     _ = (eFrame K ζ hζ).ad (adAct .E6 3 u_g (c • adAct .E6 3 u x)) := hu_g _ hmem
     _ = (eFrame K ζ hζ).ad (c • adAct .E6 3 (u_g * u) x) := by
           exact congrArg (eFrame K ζ hζ).ad
-            ((adAct_smul u_g c (adAct .E6 3 u x)).trans
+            ((KGL.kGL_adAct_smul u_g c (adAct .E6 3 u x)).trans
               (congrArg (fun z => c • z) (adAct_mul u_g u x).symm))
 
 end CFSG.StandardType.E6ThreeModel

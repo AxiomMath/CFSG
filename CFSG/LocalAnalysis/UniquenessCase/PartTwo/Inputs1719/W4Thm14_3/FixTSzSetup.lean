@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.Blueprint.LieModelAPI
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bTop
 public import CFSG.LieType.Ree.SuzukiUnipotentStructure
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -37,10 +38,10 @@ theorem exists_szSection_data {W : Type} [CommGroup W]
     (CFSG.Blueprint.LieModel.suzukiModel hL).2
   subst n
   have : Fintype K := Fintype.ofFinite K
-  have : CharP K 2 := CFSG.QuasithinUnique.Setup.X7b.charP_two_of_card_pow hKcard
-  have hLW : L ≤ stabSub J := CFSG.Quasithin.B1.le_stabSub_of_invariant hJ.2.2.1
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hKcard
+  have hLW : L ≤ stabSub J := Quasithin.le_stabSub_of_forall hJ.2.2.1
   have hLC : L ≤ stabSub (J ⊓ fixV L) :=
-    CFSG.Quasithin.B1.le_stabSub_of_invariant hJ.2.2.2.1
+    Quasithin.le_stabSub_of_forall hJ.2.2.2.1
   have hfaith : L ⊓ centSec J (J ⊓ fixV L) = ⊥ :=
     inf_centSec_eq_bot_of_mem_irrSet hsimple hJ hLW hLC
   obtain ⟨M, hMadd, hMmod, hMfin, ⟨θ⟩⟩ :=
@@ -59,7 +60,7 @@ theorem exists_szSection_data {W : Type} [CommGroup W]
   let ρ : Representation (ZMod 2) ↥(CFSG.Blueprint.suzukiGroup a K) M :=
     CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.PSL.repOf θ θL.symm.toMonoidHom
   have hntM : Nontrivial M := by
-    obtain ⟨v, hvI, hvI0⟩ := IsConcreteLE.exists_of_lt hJ.2.1
+    obtain ⟨v, hvI, hvI0⟩ := exists_mem_notMem_of_lt hJ.2.1
     refine ⟨⟨Multiplicative.toAdd (θ (QuotientGroup.mk ⟨v, hvI⟩)), 0, fun h => hvI0 ?_⟩⟩
     have h1 : θ (QuotientGroup.mk ⟨v, hvI⟩) = 1 :=
       Multiplicative.toAdd.injective (by simpa using h)
@@ -114,7 +115,7 @@ theorem exists_szSection_data {W : Type} [CommGroup W]
           θL.symm.toMonoidHom from rfl,
         CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.PSL.repOf_apply, hsymm]
       rw [show β w = θ (QuotientGroup.mk' Z w) from rfl]
-      exact B15P4.binPsi_apply_toAdd θ (B5.secHom L hLW hLC (π γ)) (QuotientGroup.mk' Z w)
+      exact B42L2.toAdd_binPsi θ (B5.secHom L hLW hLC (π γ)) (QuotientGroup.mk' Z w)
     have hge : (⟨((π γ : ↥L) : MulAut W) (w : W), hw⟩ : ↥J) =
         (resHom J) (Subgroup.inclusion hLW (π γ)) w := by
       apply Subtype.ext

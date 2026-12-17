@@ -23,7 +23,7 @@ theorem closK_spec {n w nb N SA SB SM q t j : Nat} (h : closK n w nb N SA SB SM 
           (fun x => (unpack n w t)[x]!) := by
   intro i hi
   unfold closK at h
-  simp only [CFSG.KC.HexaK.strictB_eq', CFSG.KC.HexaK.andB_eq, Bool.and_eq_true,
+  simp only [CFSG.KS.PF.strictB_eqP, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true,
     Nat.add_eq, Nat.mul_eq] at h
   obtain ⟨-, hall⟩ := h
   have hi' := CFSG.KS.allN_spec hall i hi

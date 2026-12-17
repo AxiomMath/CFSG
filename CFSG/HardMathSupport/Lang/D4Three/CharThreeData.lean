@@ -14,18 +14,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Lang.Triality CFSG.HardMathSupport.Lang.E27Lie
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-theorem permLattice_mul' {τ : Tag} (π₁ π₂ : Equiv.Perm (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    permLattice (π₁ * π₂) v = permLattice π₁ (permLattice π₂ v) := by
-  funext i
-  simp [permLattice, Equiv.Perm.mul_def]
-
-theorem permLattice_one' {τ : Tag} (v : Fin τ.rank → ℤ) :
-    permLattice (1 : Equiv.Perm (Fin τ.rank)) v = v := by
-  funext i
-  rfl
-
-theorem d4Rho_pow_three : d4Rho ^ 3 = 1 := by decide
-
 theorem d4Rho_cartan (n : ℕ) (i j : Fin Tag.D4.rank) :
     Tag.D4.cartan ((d4Rho ^ n) i) ((d4Rho ^ n) j) = Tag.D4.cartan i j :=
   TwistTag.D4.cartan_perm_pow n i j
@@ -43,7 +31,7 @@ theorem exists_d4P_pow_conj_pinnedX (n : ℕ) {γ : Fin Tag.D4.rank → ℤ} (h�
   induction n with
   | zero =>
     refine ⟨1, fun c => ?_⟩
-    simp [permLattice_one']
+    simp [StandardType.GGFinModel.permLattice_one_aux]
   | succ n ih =>
     obtain ⟨μ, hμ⟩ := ih
     have hroot := isRoot_permLattice_d4Rho_pow hγ n
@@ -59,7 +47,7 @@ theorem exists_d4P_pow_conj_pinnedX (n : ℕ) {γ : Fin Tag.D4.rank → ℤ} (h�
           rw [hμ]
       _ = pinnedX Tag.D4 K (permLattice d4Rho (permLattice (d4Rho ^ n) γ)) (ε * (μ * c)) := hε _
       _ = pinnedX Tag.D4 K (permLattice (d4Rho ^ (n + 1)) γ) (ε * μ * c) := by
-          rw [e2, permLattice_mul', mul_assoc]
+          rw [e2, LieType.Chevalley.permLattice_mul, mul_assoc]
 
 variable (K) in
 @[expose] def d4F (a : Fin Tag.D4.rank → Kˣ) (σ : K ≃+* K) (ε : ℕ) :

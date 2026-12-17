@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.LRed13ExA
 public import CFSG.Quasithin.Vol2.Ch3yChain
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -28,7 +31,7 @@ theorem exists_quadratic_below (h : D11Hyp G₁ G₂ T V M₂)
   set U := conjClosure V G₂ with hUdef
   have hTG₁ : T ≤ G₁ := h.sylow₁.1
   have hTG₂ : T ≤ G₂ := h.sylow₂.1
-  have hR₂T : R₂ ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf h.sylow₂
+  have hR₂T : R₂ ≤ T := pCoreOf_le_of_isSylowTwoOf h.sylow₂
   have hG₂R₂ : G₂ ≤ Subgroup.normalizer (R₂ : Set G) := le_normalizer_pCoreOf 2 G₂
   have hUR₂ : U ≤ R₂ := conjClosure_le fun g hg v hv =>
     (Subgroup.mem_normalizer_iff.mp (hG₂R₂ hg) v).mp (hVR₂ hv)
@@ -87,7 +90,7 @@ theorem exists_quadratic_below (h : D11Hyp G₁ G₂ T V M₂)
         rw [hDq] at this
         exact le_bot_iff.mp this
       exact Ch3y.relIndex_conj_le hq2' (hR₂T.trans hTG₁) (hG₂R₂ hk) (hED.trans hDR)
-        (B2F.isElemAbelian_mono hED hDmax.2.1) hquad hnc
+        (Fan86.Sigma3.elem_mono hED hDmax.2.1) hquad hnc
     have hsq := Ch3y.sq_relIndex_le_nonstrict (V := V) (H := G₂) (B := D) hQ D le_rfl
     have hoff := card_le_relIndex_mul_card hUe hUT hDmaxT
     rw [Subgroup.inf_relIndex_left] at hoff
@@ -102,7 +105,7 @@ theorem exists_quadratic_below (h : D11Hyp G₁ G₂ T V M₂)
       rw [← hy] at e2
       calc y * Nat.card (U ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) = Nat.card U := e2
         _ ≤ _ := hoff
-    have hxpos : 0 < x := Nat.pos_of_ne_zero (D15Proof.relIndex_ne_zero _ _)
+    have hxpos : 0 < x := Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
     have hx1 : x ≤ 1 := by
       have h1 : x * x ≤ x * 1 := by
         calc x * x = x ^ 2 := (pow_two x).symm

@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L54Basic
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L53C
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,12 +46,6 @@ theorem exists_even_of_not_tight {P L : Subgroup G} (hPL : P ≤ L) (hPeven : Ev
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans hPL)).toEquiv
     rw [hcard]
     exact hNE
-
-omit [Finite G] in
-theorem two_elem_of_mem {T : Subgroup G} (hT : IsPGroup 2 T) {t : G} (ht : t ∈ T) :
-    ∃ n : ℕ, t ^ 2 ^ n = 1 := by
-  obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 omit [Finite G] in
 theorem two_elem_mul {a b : G} (hab : a * b = b * a) (ha : ∃ n : ℕ, a ^ 2 ^ n = 1)
@@ -100,12 +97,6 @@ theorem not_centralizes_of_mem (hth : Three M J) {g : G} (hg : g ∉ M) {t : G}
 
 end CE
 
-omit [Finite G] in
-theorem conj_inv_mem_of_mem_normalizer {N : Subgroup G} {j d : G}
-    (hj : j ∈ Subgroup.normalizer (N : Set G)) (hd : d ∈ N) : j⁻¹ * d * j ∈ N := by
-  have := (Subgroup.mem_normalizer_iff.1 ((Subgroup.normalizer (N : Set G)).inv_mem hj) d).1 hd
-  simpa using this
-
 namespace CE
 
 variable {M J : Subgroup G} (c : CE G M J)
@@ -133,7 +124,7 @@ theorem fin_cases (hth : Three M J) {g : G} (hg : g ∉ M) {T : Subgroup G} (hT2
     calc j * t₀ = j * t₀ * j⁻¹ * j := by group
       _ = t₀ * j := by rw [this]
   have hjM : j ∈ rightConjugate M g :=
-    c.centralizer_le_conj (hTJ ht₀T) (two_elem_of_mem hT2 ht₀T) ht₀1
+    c.centralizer_le_conj (hTJ ht₀T) (Quasithin.St84.Setup.exists_pow_two_of_mem hT2 ht₀T) ht₀1
       (Subgroup.mem_centralizer_singleton_iff.2 hcomm)
   have hm₀ : g * j * g⁻¹ ∈ M := (mem_rightConjugate_iff _ _ _).1 hjM
   have hJ'j : rightConjugate (rightConjugate J g) j = rightConjugate J (g * j * g⁻¹ * g) := by
@@ -179,7 +170,7 @@ theorem fin_cases (hth : Three M J) {g : G} (hg : g ∉ M) {T : Subgroup G} (hT2
       exact P.mul_mem (le_sup_left (a := T) ht) (le_sup_right (b := D) hcommD)
     have hPj : ∀ y ∈ P, j⁻¹ * y * j ∈ P := by
       intro y hy
-      obtain ⟨t, ht, d, hd, rfl⟩ := exists_mul_of_mem_sup hTD hy
+      obtain ⟨t, ht, d, hd, rfl⟩ := mem_sup_prod hTD hy
       have e : j⁻¹ * (t * d) * j = (j⁻¹ * t * j) * (j⁻¹ * d * j) := by group
       rw [e]
       exact P.mul_mem (hTj t ht) (le_sup_right (b := D) (hDj d hd))
@@ -226,7 +217,7 @@ theorem fin_cases (hth : Three M J) {g : G} (hg : g ∉ M) {T : Subgroup G} (hT2
       have hJ1 : j ∈ T ⊔ J := (le_sup_right : J ≤ T ⊔ J) hjJ
       have hT1 : j * s' * j⁻¹ ∈ T ⊔ J := (le_sup_left : T ≤ T ⊔ J) hs'j
       exact (T ⊔ J).mul_mem ((T ⊔ J).mul_mem ((T ⊔ J).inv_mem hJ1) hT1) hJ1
-    obtain ⟨w, hwT, n, hnJ, hwn⟩ := exists_mul_of_mem_sup hTN hs'sup
+    obtain ⟨w, hwT, n, hnJ, hwn⟩ := mem_sup_prod hTN hs'sup
     have hn1 : n ≠ 1 := by
       rintro rfl
       exact hs'T (by rw [← hwn, mul_one]; exact hwT)
@@ -236,14 +227,14 @@ theorem fin_cases (hth : Three M J) {g : G} (hg : g ∉ M) {T : Subgroup G} (hT2
       exact this
     have hs'2 : ∃ k : ℕ, s' ^ 2 ^ k = 1 := by
       rw [mem_rightConjugate_iff] at hs'j
-      obtain ⟨k, hk⟩ := two_elem_of_mem hT2 hs'j
+      obtain ⟨k, hk⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem hT2 hs'j
       refine ⟨k, ?_⟩
       have : (j * s' * j⁻¹) ^ 2 ^ k = j * s' ^ 2 ^ k * j⁻¹ := conj_pow
       rw [hk] at this
       have h2 : j * s' ^ 2 ^ k * j⁻¹ = 1 := this.symm
       simpa using h2
     have hw2 : ∃ k : ℕ, w⁻¹ ^ 2 ^ k = 1 := by
-      obtain ⟨k, hk⟩ := two_elem_of_mem hT2 hwT
+      obtain ⟨k, hk⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem hT2 hwT
       exact ⟨k, by rw [inv_pow, hk, inv_one]⟩
     have hr2 : ∃ k : ℕ, n ^ 2 ^ k = 1 := by
       rw [hn]
@@ -294,7 +285,7 @@ theorem fin (h3 : Theorem3Statement) (hth : Three M J) {g : G} (hg : g ∉ M) {T
     intro s hs
     obtain ⟨hsT, hsJ⟩ := Subgroup.mem_inf.1 hs
     exact Subgroup.mem_bot.2
-      (c.eq_one_of_mem_inf_conj hth hg hsJ (hTJ hsT) (two_elem_of_mem hT2 hsT))
+      (c.eq_one_of_mem_inf_conj hth hg hsJ (hTJ hsT) (Quasithin.St84.Setup.exists_pow_two_of_mem hT2 hsT))
   have hD : Odd (Nat.card ↥(J ⊓ rightConjugate J g)) := by
     by_contra hnot
     obtain ⟨u, hu, hu1, hu2⟩ := L54.exists_involution_of_even (Nat.not_odd_iff_even.1 hnot)
@@ -311,7 +302,7 @@ theorem fin (h3 : Theorem3Statement) (hth : Three M J) {g : G} (hg : g ∉ M) {T
     simp only [hDdef, Subgroup.mem_inf]
     rw [h1 x, h2 x]
   set P := T ⊔ D with hPdef
-  have hPsyl : IsSylowOf 2 T P := L54.isSylowOf_sup_of_odd hT2 hTD hD
+  have hPsyl : IsSylowOf 2 T P := GH74.GLS.C3.Layer1.Bk.isSylowOf_two_sup_of_odd hT2 hTD hD
   have hPle : P ≤ J ⊔ T :=
     sup_le le_sup_right (inf_le_left.trans le_sup_left)
   have hF : Frame J T := ⟨hTN, hTJbot, hT2⟩
@@ -344,7 +335,7 @@ theorem fin (h3 : Theorem3Statement) (hth : Three M J) {g : G} (hg : g ∉ M) {T
       have hxTA : x ∈ T ⊔ J := by
         rw [sup_comm]
         exact hS.sylow.le hxS
-      obtain ⟨t, ht, a, ha, hta⟩ := exists_mul_of_mem_sup hTN hxTA
+      obtain ⟨t, ht, a, ha, hta⟩ := mem_sup_prod hTN hxTA
       have haX : a ∈ X := by
         have : a = t⁻¹ * x := by rw [← hta]; group
         rw [this]
@@ -370,10 +361,10 @@ theorem fin (h3 : Theorem3Statement) (hth : Three M J) {g : G} (hg : g ∉ M) {T
       exact (Subgroup.mem_centralizer_iff.1 this j hj).symm
     exact c.not_centralizes_of_mem hth hg (hTJ ht₁T) (by
       rintro rfl
-      exact hne₁ (by simp)) (two_elem_of_mem hT2 ht₁T) hcomm'
+      exact hne₁ (by simp)) (Quasithin.St84.Setup.exists_pow_two_of_mem hT2 ht₁T) hcomm'
   have hPeven : Even (Nat.card P) := even_card_of_isPGroup hT2 hT0 le_sup_left
   obtain ⟨x, hxK, hxN, hxeven⟩ := exists_even_of_not_tight hPle hPeven hnt
-  obtain ⟨w, hwT, n, hnJ, hwn⟩ := exists_mul_of_mem_sup hTN (by rwa [sup_comm] at hxK)
+  obtain ⟨w, hwT, n, hnJ, hwn⟩ := mem_sup_prod hTN (by rwa [sup_comm] at hxK)
   have hwP : w ∈ Subgroup.normalizer (P : Set G) :=
     Subgroup.le_normalizer (le_sup_left (a := T) (b := D) hwT)
   have hPx : rightConjugate P x = rightConjugate P n := by
@@ -390,7 +381,7 @@ theorem fin (h3 : Theorem3Statement) (hth : Three M J) {g : G} (hg : g ∉ M) {T
     have hP' : P ≤ T ⊔ J := hPle.trans (by rw [sup_comm])
     have hn' : n ∈ T ⊔ J := (le_sup_right : J ≤ T ⊔ J) hnJ
     exact (T ⊔ J).mul_mem ((T ⊔ J).mul_mem (hP' hp₂) hn') (hP' hp₁)
-  obtain ⟨w', hw'T, j, hjJ, hwj⟩ := exists_mul_of_mem_sup hTN hyK
+  obtain ⟨w', hw'T, j, hjJ, hwj⟩ := mem_sup_prod hTN hyK
   have hw'P : w' ∈ Subgroup.normalizer (P : Set G) :=
     Subgroup.le_normalizer (le_sup_left (a := T) (b := D) hw'T)
   have hTj : rightConjugate T y = rightConjugate T j := by

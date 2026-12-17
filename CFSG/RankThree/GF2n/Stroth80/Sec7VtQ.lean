@@ -44,7 +44,7 @@ theorem mem_normalizer_Vt_of_comm_mem {G : Type} [Group G] (M Q L B Z : Subgroup
     (hQL : Q ≤ L) (hMQ : M ≤ Subgroup.normalizer (Q : Set G)) {y u : G} (hy : y ∈ M)
     (hZ : conjSubgroup y Z = Z) (hcomm : ⁅y, u⁆ ∈ Q) :
     y ∈ Subgroup.normalizer (Vt M L B Z u : Set G) := by
-  rw [← conjSubgroup_eq_self_iff]
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
   exact vt_conj_eq_of_comm_mem_Q M Q L B Z hQL hMQ hy hZ hcomm
 
 end CFSG.RankThree.GF2n.Stroth80

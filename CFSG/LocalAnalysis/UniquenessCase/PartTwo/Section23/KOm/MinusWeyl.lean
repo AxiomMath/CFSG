@@ -18,6 +18,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.Compl
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -61,7 +62,7 @@ private theorem quadMinus_yVec (b c : K) : quadMinus 2 K b c yVec = 0 := by
 
 @[simp] private theorem polar_planeVec_self [CharP K 2] (b c : K) (a : Fin 2 → K) :
     polar (quadMinus 2 K b c) (planeVec a) (planeVec a) = 0 := by
-  rw [CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul, CharTwo.two_eq_zero, zero_mul]
+  rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, CharTwo.two_eq_zero, zero_mul]
 
 @[simp] private theorem polar_e1M_yVec (b c : K) :
     polar (quadMinus 2 K b c) (KTabC.e1M K) yVec = 1 := by

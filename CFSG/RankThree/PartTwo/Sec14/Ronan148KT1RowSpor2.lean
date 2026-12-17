@@ -17,6 +17,7 @@ public import CFSG.Sporadic.Bridge.LySurj
 public import CFSG.Sporadic.Bridge.ONSurj
 public import CFSG.Sporadic.Presentation.Co2Exact
 public import CFSG.Sporadic.Presentation.McLExact
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
 
 public section
 
@@ -25,30 +26,6 @@ namespace CFSG.RankThree.PartTwo.Sec14.Ronan148K
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec4
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.RankThree.PartTwo.Sec6.BThreeCensus (suzukiOrder card_eq_suzukiOrder le_of_suzukiOrder_dvd)
-
-theorem card_mulAut_dvd_of_outer_dvd {X : Type} [Group X] [Finite X] {k : ℕ}
-    (hk : Nat.card (Outer X) ∣ k) : Nat.card (MulAut X) ∣ k * Nat.card X := by
-  have : Finite (MulAut X) :=
-    Finite.of_injective (fun φ : MulAut X => (φ : X → X)) DFunLike.coe_injective
-  have hinner :
-      Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner X) ∣ Nat.card X := by
-    have h1 : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.inner X) =
-        Nat.card (X ⧸ (MulAut.conj : X →* MulAut X).ker) :=
-      (Nat.card_congr
-        (QuotientGroup.quotientKerEquivRange (MulAut.conj : X →* MulAut X)).toEquiv).symm
-    rw [h1]
-    exact Subgroup.card_quotient_dvd_card _
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup
-    (CFSG.ComponentClassification.OuterAutomorphisms.inner X)]
-  exact mul_dvd_mul hk hinner
-
-theorem card_outer_dvd_two_of_le_two {X : Type} [Group X] [Finite X]
-    (h : Nat.card (Outer X) ≤ 2) : Nat.card (Outer X) ∣ 2 := by
-  have : Finite (MulAut X) :=
-    Finite.of_injective (fun φ : MulAut X => (φ : X → X)) DFunLike.coe_injective
-  have hpos : 0 < Nat.card (Outer X) := Nat.card_pos
-  rcases (by omega : Nat.card (Outer X) = 1 ∨ Nat.card (Outer X) = 2) with h1 | h1 <;>
-    rw [h1]; norm_num
 
 theorem noSzSection_of_suzukiOrder_spor {M : Type} [Group M]
     [Finite M] {N : ℕ} (hMN : Nat.card M ∣ N) (hN : ∀ a : ℕ, 1 ≤ a → ¬ suzukiOrder a ∣ N) :
@@ -93,7 +70,7 @@ theorem rowOf143_spor_j3 :
   have hle : Nat.card (Outer (Spor .J3)) ≤ 2 := by
     rw [← Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence b').toEquiv]
     exact CFSG.RankThree.PartTwo.Sec4.card_outer_J3
-  refine rowOf143_of_outer_dvd (card_outer_dvd_two_of_le_two hle) ?_
+  refine rowOf143_of_outer_dvd (Sec13.KF135Proof.FamOdd.card_outer_dvd_two_of_le hle) ?_
   rw [hcard]
   exact not_suzukiOrder_dvd_of_check (B := 6) (by norm_num) (by norm_num) (by decide)
 
@@ -118,12 +95,12 @@ theorem rowOf143_spor_ly :
   have b' : Blueprint.NativeSporadic.Carrier .Ly ≃* Spor .Ly := b
   have hcard : Nat.card (Spor .Ly) = 51765179004000000 := by
     rw [← Nat.card_congr b'.toEquiv]
-    exact CFSG.Sporadic.Ly.card_Ly
+    exact CFSG.Sporadic.Ly.card_Ly'
   have : Finite (Spor .Ly) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hle : Nat.card (Outer (Spor .Ly)) ≤ 2 := by
     rw [← Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence b').toEquiv]
     rcases CFSG.RankThree.PartOne.SPOR.card_outer_Ly with h | h <;> omega
-  refine rowOf143_of_outer_dvd (card_outer_dvd_two_of_le_two hle) ?_
+  refine rowOf143_of_outer_dvd (Sec13.KF135Proof.FamOdd.card_outer_dvd_two_of_le hle) ?_
   rw [hcard]
   exact not_suzukiOrder_dvd_of_check (B := 13) (by norm_num) (by norm_num) (by decide)
 
@@ -138,7 +115,7 @@ theorem rowOf143_spor_he
   have hle : Nat.card (Outer (Spor .He)) ≤ 2 := by
     rw [← Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence b').toEquiv]
     exact CFSG.Sporadic.Schreier.AT_He_Schreier.1
-  refine rowOf143_of_outer_dvd (card_outer_dvd_two_of_le_two hle) ?_
+  refine rowOf143_of_outer_dvd (Sec13.KF135Proof.FamOdd.card_outer_dvd_two_of_le hle) ?_
   rw [hcard]
   exact not_suzukiOrder_dvd_of_check (B := 7) (by norm_num) (by norm_num) (by decide)
 
@@ -148,7 +125,7 @@ theorem rowOf143_spor_on :
   have b' : Blueprint.NativeSporadic.Carrier .ONan ≃* Spor .ONan := b
   have hcard : Nat.card (Spor .ONan) = 460815505920 := by
     rw [← Nat.card_congr b'.toEquiv]
-    exact CFSG.Sporadic.ON.card_ON
+    exact CFSG.Sporadic.ON.card_ON_eq
   have : Finite (Spor .ONan) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hdvd : Nat.card (Outer (Spor .ONan)) ∣ 4 := by
     rw [← Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence b').toEquiv]
@@ -198,7 +175,7 @@ theorem rowOf143_spor_hn :
   have hle : Nat.card (Outer (Spor .HN)) ≤ 2 := by
     rw [← Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence b').toEquiv]
     exact (CFSG.RankThree.PartOne.SPOR.card_outer_HN).le
-  refine rowOf143_of_outer_dvd (card_outer_dvd_two_of_le_two hle) ?_
+  refine rowOf143_of_outer_dvd (Sec13.KF135Proof.FamOdd.card_outer_dvd_two_of_le hle) ?_
   rw [hcard]
   exact not_suzukiOrder_dvd_of_check (B := 11) (by norm_num) (by norm_num) (by decide)
 
@@ -213,7 +190,7 @@ theorem rowOf143_spor_mcl :
   have hle : Nat.card (Outer (Spor .McL)) ≤ 2 := by
     rw [← Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence b').toEquiv]
     exact CFSG.RankThree.PartTwo.Sec4.card_outer_McL
-  refine rowOf143_of_outer_dvd (card_outer_dvd_two_of_le_two hle) ?_
+  refine rowOf143_of_outer_dvd (Sec13.KF135Proof.FamOdd.card_outer_dvd_two_of_le hle) ?_
   rw [hcard]
   exact not_suzukiOrder_dvd_of_check (B := 7) (by norm_num) (by norm_num) (by decide)
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Struct
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Lift1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,42 +16,6 @@ open CFSG.HardMathSupport.Solomon.LocalBalance (barAut barAut_mk)
 section Aut
 
 variable {K : Type} [Group K]
-
-theorem mulAut_conj_injective (hZ : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro k hk
-  rw [← hZ, Subgroup.mem_center_iff]
-  intro g
-  have h := congrArg (fun f : MulAut K => f g) (MonoidHom.mem_ker.1 hk)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc g * k = k * g * k⁻¹ * k := by rw [h]
-    _ = k * g := by group
-
-theorem centralizer_range_mulAut_conj (hZ : Subgroup.center K = ⊥) :
-    Subgroup.centralizer ((MulAut.conj : K →* MulAut K).range : Set (MulAut K)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro α hα
-  rw [Subgroup.mem_bot]
-  have hk : ∀ k : K, α k = k := by
-    intro k
-    have h1 := Subgroup.mem_centralizer_iff.1 hα (MulAut.conj k) ⟨k, rfl⟩
-    have h2 : MulAut.conj (α k) = MulAut.conj k := by
-      ext g
-      have h3 := congrArg (fun f : MulAut K => f (α.symm g)) h1
-      simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv,
-        MulEquiv.apply_symm_apply] at h3
-      simp only [MulAut.conj_apply]
-      exact h3.symm
-    exact mulAut_conj_injective hZ h2
-  ext k
-  exact hk k
-
-theorem range_mulAut_conj_normal : (MulAut.conj : K →* MulAut K).range.Normal :=
-  CFSG.ComponentClassification.OuterAutomorphisms.inner_normal K
-
-theorem finite_mulAut [Finite K] : Finite (MulAut K) :=
-  Finite.of_injective (fun f : MulAut K => (f : K → K)) fun _ _ h => MulEquiv.ext (congrFun h)
 
 end Aut
 
@@ -68,7 +34,7 @@ theorem barAut_of_mem {p : ℕ} {L : Subgroup G} {l : G} (hl : l ∈ L) :
     congr 1
 
 omit [Finite G] in
-private theorem map_barAut_eq_map_conj {p : ℕ} {L Y : Subgroup G} (hY : Y ≤ L) :
+public theorem map_barAut_eq_map_conj {p : ℕ} {L Y : Subgroup G} (hY : Y ≤ L) :
     (Y.subgroupOf (Subgroup.normalizer (L : Set G))).map (barAut p L) =
       (lImg p L Y).map (MulAut.conj : PQuot p L →* MulAut (PQuot p L)) := by
   ext α
@@ -79,18 +45,6 @@ private theorem map_barAut_eq_map_conj {p : ℕ} {L Y : Subgroup G} (hY : Y ≤ 
     exact (barAut_of_mem hyL).symm
   · rintro ⟨_, ⟨⟨y, hyL⟩, hy, rfl⟩, rfl⟩
     exact ⟨⟨y, Subgroup.le_normalizer hyL⟩, hy, barAut_of_mem hyL⟩
-
-omit [Finite G] in
-theorem eq_one_of_two_pow_of_odd {O : Subgroup G} (hO : Odd (Nat.card O)) {g : G} (hg : g ∈ O)
-    {k : ℕ} (hk : g ^ (2 ^ k) = 1) : g = 1 := by
-  have h1 : orderOf (⟨g, hg⟩ : O) ∣ Nat.card O := orderOf_dvd_natCard _
-  have h2 : orderOf (⟨g, hg⟩ : O) ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hk))
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card O) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hO)
-  have h3 : orderOf (⟨g, hg⟩ : O) = 1 := Nat.Coprime.eq_one_of_dvd (hcop.coprime_dvd_left h2) h1
-  have h4 : (⟨g, hg⟩ : O) = 1 := orderOf_eq_one_iff.1 h3
-  exact congrArg Subtype.val h4
 
 theorem eq_of_le_of_map_barAut {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x : G} {L : Subgroup G}
     (hx : orderOf x = p) (hL : GLAPComponent p (cx x) L)
@@ -143,7 +97,7 @@ theorem eq_of_le_of_map_barAut {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {x : G} 
     rw [hZ, Subgroup.card_bot]
     exact odd_one
   have hgO := mem_pPrimeCoreOf_of_centMod_two hp hp2 hx hL hZodd hrk1 (hR'X hgR') ⟨k, hk'⟩ hcm
-  have hg1 : g = 1 := eq_one_of_two_pow_of_odd hodd hgO hk'
+  have hg1 : g = 1 := eq_one_of_mem_odd_of_pow hodd hgO hk'
   have : r' = r := by
     have h1 : r⁻¹ * r' = 1 := hg1
     calc r' = r * (r⁻¹ * r') := by group

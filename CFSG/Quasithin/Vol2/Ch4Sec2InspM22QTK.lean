@@ -24,30 +24,6 @@ theorem reeRelation_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G') 
   obtain ⟨K, hK, hfin, hc, ⟨φ⟩⟩ := h
   exact ⟨K, hK, hfin, hc, ⟨e.symm.trans φ⟩⟩
 
-theorem chevalley_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G') {t : StatedLieTag}
-    {p f : ℕ} (h : ChevalleyExceptionalModel G t p f) : ChevalleyExceptionalModel G' t p f := by
-  obtain ⟨hadm, hm⟩ := h
-  refine ⟨hadm, ?_⟩
-  cases t
-  all_goals first
-    | exact untwisted_mulEquiv e _ _ hm
-    | exact twisted_mulEquiv e _ _ hm
-    | exact hm
-
-theorem reeTits_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G') {t : StatedLieTag}
-    {p f : ℕ} (h : ReeTitsModel G t p f) : ReeTitsModel G' t p f := by
-  obtain ⟨hadm, a, ha, hm⟩ := h
-  refine ⟨hadm, a, ha, ?_⟩
-  cases t
-  all_goals first
-    | exact reeRelation_mulEquiv e _ _ _ _ _ _ hm
-    | exact hm
-
-theorem suzuki_mulEquiv {G G' : Type} [Group G] [Group G'] (e : G ≃* G') {p f : ℕ}
-    (h : SuzukiModel G p f) : SuzukiModel G' p f := by
-  obtain ⟨hp, a, ha, K, hK, hfin, hf, hc, ⟨φ⟩⟩ := h
-  exact ⟨hp, a, ha, K, hK, hfin, hf, hc, ⟨e.symm.trans φ⟩⟩
-
 theorem qtkSimpleList_congr {A B : Type} [Group A] [Group B] (e : A ≃* B)
     (h : QTKSimpleList A) : QTKSimpleList B := by
   unfold QTKSimpleList at h ⊢

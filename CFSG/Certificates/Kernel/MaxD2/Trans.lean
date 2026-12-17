@@ -3,6 +3,7 @@ module
 public import Certificates.Data.MaxD2PermTrans
 public import Certificates.Data.MaxD2NonComm
 public import CFSG.Certificates.Kernel.MaxD2.Sound
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -53,30 +54,30 @@ theorem checkTrans_of (H : Hyps D K) {INV CJ : Nat → Nat}
   have hu : Cn K.n K.w (K.RG 0) := (H.hRG 0 (by decide)).2
   have hmap : ∀ k < K.cnt, ((penumRec K.n K.w K.cnt K.NT K.NPL).tabs.map (invTab K.n))[k]! =
       unpack K.n K.w (K.NT (INV k)) := fun k hk => by
-    rw [getElem!_pos _ k (by simp [rec_size, hk]), Array.getElem_map,
-      ← getElem!_pos _ k (by rw [rec_size]; exact hk), rec_get hk, inv_u (hinv k hk).2]
+    rw [getElem!_pos _ k (by simp [KD.LQT.TL.penumRec_size, hk]), Array.getElem_map,
+      ← getElem!_pos _ k (by rw [KD.LQT.TL.penumRec_size]; exact hk), KD.LQT.TL.penumRec_get hk, inv_u (hinv k hk).2]
   unfold checkTrans transConj
   simp only []
   rw [eR, eN, H.hDn, Bool.and_eq_true]
   constructor
   · unfold invsOK
-    simp only [Bool.and_eq_true, beq_iff_eq, Array.size_map, rec_size, true_and]
-    refine allBelow_iff'.2 fun k hk => ?_
-    rw [hmap k hk, rec_get hk, inv_comp (hinv k hk).2]
+    simp only [Bool.and_eq_true, beq_iff_eq, Array.size_map, KD.LQT.TL.penumRec_size, true_and]
+    refine BfsReplay.allBelow_iff.2 fun k hk => ?_
+    rw [hmap k hk, KD.LQT.TL.penumRec_get hk, inv_comp (hinv k hk).2]
     simp [size_u]
-  · refine allBelow_iff'.2 fun r hr => ?_
-    rw [rec_size] at hr
-    rw [rec_get hr, Bool.or_eq_true]
+  · refine BfsReplay.allBelow_iff.2 fun r hr => ?_
+    rw [KD.LQT.TL.penumRec_size] at hr
+    rw [KD.LQT.TL.penumRec_get hr, Bool.or_eq_true]
     rcases hc r hr with e | ⟨hlt, e⟩
     · left
-      rw [e, ← id_u hn]
+      rw [e, ← PEnum.idTab_unpack hn]
       exact beq_self_eq_true _
     · right
-      rw [found_iff]
-      refine ⟨CJ r, by simp [rec_size, hlt], ?_⟩
-      rw [getElem!_pos _ _ (by simp [rec_size, hlt]), Array.getElem_ofFn]
+      rw [CFSG.KS.PEnum.found_indexOf_iff]
+      refine ⟨CJ r, by simp [KD.LQT.TL.penumRec_size, hlt], ?_⟩
+      rw [getElem!_pos _ _ (by simp [KD.LQT.TL.penumRec_size, hlt]), Array.getElem_ofFn]
       simp only []
-      rw [rec_get hlt, inv_u (hinv _ hlt).2,
+      rw [KD.LQT.TL.penumRec_get hlt, inv_u (hinv _ hlt).2,
         rg_get H (by decide)]
       have ha := nt_canon H.toM hlt
       have hb := nt_canon H.toM (hinv _ hlt).1

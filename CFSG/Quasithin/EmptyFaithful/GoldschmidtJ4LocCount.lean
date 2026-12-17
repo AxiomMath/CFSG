@@ -44,31 +44,6 @@ namespace CFSG.Quasithin.J4Loc
 
 variable {G : Type*} [Group G]
 
-theorem card_mul_card_le [Finite G] {A X Y : Subgroup G} (hX : X ≤ A) (hY : Y ≤ A) :
-    Nat.card X * Nat.card Y ≤ Nat.card A * Nat.card ↥(X ⊓ Y) := by
-  have h1 := Subgroup.relIndex_mul_card (H := X) (K := A)
-  have h2 := Subgroup.relIndex_mul_card (H := Y) (K := A)
-  have h3 := Subgroup.relIndex_mul_card (H := X ⊓ Y) (K := A)
-  have h4 := Subgroup.relIndex_inf_le (H := X) (K := Y) (L := A)
-  rw [inf_eq_left.2 hX] at h1
-  rw [inf_eq_left.2 hY] at h2
-  rw [inf_eq_left.2 (inf_le_left.trans hX)] at h3
-  have ha : 0 < Nat.card A := Nat.card_pos
-  have hrz : 0 < (X ⊓ Y).relIndex A := by
-    refine Nat.pos_of_ne_zero fun h => ?_
-    rw [h, zero_mul] at h3
-    omega
-  have h5 : Nat.card X * Nat.card Y * (X ⊓ Y).relIndex A ≤
-      Nat.card A * Nat.card ↥(X ⊓ Y) * (X ⊓ Y).relIndex A := by
-    calc Nat.card X * Nat.card Y * (X ⊓ Y).relIndex A
-        ≤ Nat.card X * Nat.card Y * (X.relIndex A * Y.relIndex A) :=
-          Nat.mul_le_mul_left _ h4
-      _ = (X.relIndex A * Nat.card X) * (Y.relIndex A * Nat.card Y) := by ring
-      _ = Nat.card A * Nat.card A := by rw [h1, h2]
-      _ = Nat.card A * ((X ⊓ Y).relIndex A * Nat.card ↥(X ⊓ Y)) := by rw [h3]
-      _ = Nat.card A * Nat.card ↥(X ⊓ Y) * (X ⊓ Y).relIndex A := by ring
-  exact Nat.le_of_mul_le_mul_right h5 hrz
-
 @[expose] def cmp (n : G) (C : Subgroup G) : Subgroup G where
   carrier := {y | n⁻¹ * y * n ∈ C}
   mul_mem' := fun {a b} ha hb => by

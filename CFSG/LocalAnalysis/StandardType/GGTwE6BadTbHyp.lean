@@ -13,51 +13,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly TableB
 
-private theorem tb_normal {G : Type} [Group G] {Bs L J : Subgroup G} {c : MulAut ↥Bs}
-    (hc : c ∈ ggAutomizer L Bs)
-    {φ : MulAut ↥Bs} (hφ : φ ∈ ggAutNormalClosure L J Bs) :
-    c * φ * c⁻¹ ∈ ggAutNormalClosure L J Bs := by
-  have hcI : c ∈ ggInduced L Bs := by
-    rw [ggAutomizer_eq] at hc
-    exact hc
-  refine Subgroup.closure_induction
-    (p := fun φ _ => c * φ * c⁻¹ ∈ ggAutNormalClosure L J Bs) ?_ ?_ ?_ ?_ hφ
-  · rintro _ ⟨c', hc', a, ha, rfl⟩
-    apply Subgroup.subset_closure
-    refine ⟨c * c', mul_mem_ggInduced hcI hc', a, ha, ?_⟩
-    group
-  · simp
-  · intro x y _ _ hx hy
-    have e : c * (x * y) * c⁻¹ = (c * x * c⁻¹) * (c * y * c⁻¹) := by group
-    rw [e]
-    exact Subgroup.mul_mem _ hx hy
-  · intro x _ hx
-    have e : c * x⁻¹ * c⁻¹ = (c * x * c⁻¹)⁻¹ := by group
-    rw [e]
-    exact Subgroup.inv_mem _ hx
-
-private theorem tb_le_normalClosure {G : Type} [Group G] {Bs L J : Subgroup G} {a : MulAut ↥Bs}
-    (ha : a ∈ ggAutomizer J Bs) : a ∈ ggAutNormalClosure L J Bs := by
-  have haI : a ∈ ggInduced J Bs := by
-    rw [ggAutomizer_eq] at ha
-    exact ha
-  apply Subgroup.subset_closure
-  exact ⟨1, one_mem_ggInduced L Bs, a, haI, by group⟩
-
-private theorem tb_lift {G : Type} [Group G] {Bs K : Subgroup G}
-    (hN : Bs ≤ Subgroup.normalizer (K : Set G))
-    {c : MulAut ↥Bs} (hc : c ∈ ggAutomizer K Bs) :
-    ∃ a ∈ ggAutomizer (MulAut.conj : ↥K →* MulAut ↥K).range (ggGamma K hN).range,
-      GGOverGamma hN c a := by
-  obtain ⟨g, hgK, hg, hcg⟩ := mem_ggAutomizer_iff.mp hc
-  have hceq : c = ggConjAut Bs hg := MulEquiv.ext fun b => Subtype.ext (hcg b)
-  refine ⟨ggConjAut (ggGamma K hN).range (conj_mem_normalizer_range_ggGamma hN hgK hg),
-    ggConjAut_mem_ggAutomizer (H := (MulAut.conj : ↥K →* MulAut ↥K).range)
-      (Bs := (ggGamma K hN).range) (g := MulAut.conj (⟨g, hgK⟩ : ↥K))
-      (MonoidHom.mem_range.mpr ⟨⟨g, hgK⟩, rfl⟩) (conj_mem_normalizer_range_ggGamma hN hgK hg), ?_⟩
-  rw [hceq]
-  exact ggOverGamma_conjAut (hN := hN) hgK hg
-
 theorem ggTwE6Bad_tbHyp
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {B Bs : Subgroup G} {x : G}
     {L D J : Subgroup G} (hHyp : GGCorFiveTwentyHyp p B Bs x L D J)

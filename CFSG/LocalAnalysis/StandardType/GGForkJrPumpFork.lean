@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGForkCellsDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcReflCartan
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcReflLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -112,7 +113,7 @@ private theorem ggFork_coroot_prop (hp2 : p ≠ 2) (ι : Additive ↥Bs ≃+ V) 
   have h2 : f y • x = (2 : ZMod p) • y := sub_right_inj.mp h
   refine ⟨(2 : ZMod p)⁻¹ * f y, ?_⟩
   calc y = (2 : ZMod p)⁻¹ • ((2 : ZMod p) • y) := by
-        rw [smul_smul, inv_mul_cancel₀ (zmod_two_ne_zero hp2), one_smul]
+        rw [smul_smul, inv_mul_cancel₀ (two_ne_zero_of_ne_two hp2), one_smul]
     _ = (2 : ZMod p)⁻¹ • (f y • x) := by rw [← h2]
     _ = ((2 : ZMod p)⁻¹ * f y) • x := by rw [smul_smul]
 

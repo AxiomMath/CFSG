@@ -18,7 +18,6 @@ public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import CFSG.ClassicalInvolution.Q3.Q3TWWMinus
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Lie
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4Rank4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.CompsPD4Rank4All
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriD4
@@ -69,6 +68,7 @@ public import CFSG.RankThree.PartOne.KE6.Phi6Frame
 public import CFSG.RankThree.PartOne.KEXC.Basic
 public import CFSG.RankThree.PartOne.TCX.Ree.Perm
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public section
 
@@ -143,18 +143,6 @@ private theorem e8f5b_kernel_facts
   · intro hγ
     exact ⟨0, γ, by rw [hΨk]; exact hγ, rfl⟩
 
-private theorem e8f5b_prod_zpow_prod_comm {ι κ : Type*} {L : Type} [Field L] (s : Finset ι)
-    (t : Finset κ) (a : ι → Lˣ) (M : ι → κ → ℤ) (γ : κ → ℤ) :
-    ∏ k ∈ t, (∏ i ∈ s, a i ^ M i k) ^ γ k = ∏ i ∈ s, a i ^ ∑ k ∈ t, M i k * γ k := by
-  calc ∏ k ∈ t, (∏ i ∈ s, a i ^ M i k) ^ γ k
-      = ∏ k ∈ t, ∏ i ∈ s, (a i ^ M i k) ^ γ k :=
-        Finset.prod_congr rfl fun k _ => (Finset.prod_zpow _ _ _).symm
-    _ = ∏ i ∈ s, ∏ k ∈ t, (a i ^ M i k) ^ γ k := Finset.prod_comm
-    _ = ∏ i ∈ s, a i ^ ∑ k ∈ t, M i k * γ k := by
-        refine Finset.prod_congr rfl fun i _ => ?_
-        rw [← prod_zpow_eq_zpow_sum]
-        exact Finset.prod_congr rfl fun k _ => (zpow_mul _ _ _).symm
-
 private theorem e8f5b_rootChar_prodCoroot
     {L : Type} [Field L] (Δ : Finset (Fin Tag.E8.rank → ℤ))
     (hΔ : ∀ β ∈ Δ, IsRoot Tag.E8 β) (c : (Fin Tag.E8.rank → ℤ) → Lˣ)
@@ -162,7 +150,7 @@ private theorem e8f5b_rootChar_prodCoroot
     rootChar (fun i => ∏ β ∈ Δ, c β ^ corootPair β (Pi.single i 1)) γ =
       ∏ β ∈ Δ, c β ^ corootPair β γ := by
   unfold rootChar
-  rw [e8f5b_prod_zpow_prod_comm Δ Finset.univ c (fun β i => corootPair β (Pi.single i 1)) γ]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen.prod_zpow_prod_comm Δ Finset.univ c (fun β i => corootPair β (Pi.single i 1)) γ]
   refine Finset.prod_congr rfl fun β hβ => ?_
   rw [corootPair_eq_sum (hΔ β hβ) γ]
   congr 1
@@ -254,14 +242,14 @@ private theorem e8f5b_a_supportedTorusHom_eq_rootDiagUnit
   have hbl : b = fun l => ∏ j : J, a j ^ Tag.E8.cartan j l := by
     funext l
     have h1 := torusRootChar_supportedTorusHom J a (isRoot_single Tag.E8 l)
-    rw [hb, CFSG.RankThree.Chevalley.EvenF4QPlus.torusRootChar_rootDiagUnit b
+    rw [hb, ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit b
       (isRoot_single Tag.E8 l)] at h1
     have hs : ∀ j : J, ∑ k, Tag.E8.cartan j k * (Pi.single l 1 : Fin Tag.E8.rank → ℤ) k =
         Tag.E8.cartan j l := fun j => by
       rw [Finset.sum_eq_single l (fun k _ hk => by rw [Pi.single_eq_of_ne hk, mul_zero])
         (fun h => absurd (Finset.mem_univ l) h), Pi.single_eq_same, mul_one]
     simp only [hs] at h1
-    rw [← CFSG.HardMathSupport.Timmesfeld.Tables.T1b.rootChar_single b l]
+    rw [← CTTorus.rootChar_single b l]
     exact Units.ext h1
   rw [hb, hbl]
 
@@ -273,7 +261,7 @@ private theorem e8f5b_a_weylAct_nativeTuple
       ∏ j ∈ Jf, a j ^ corootPair (w • (Pi.single j 1 : Fin Tag.E8.rank → ℤ))
         (Pi.single l 1) := by
   unfold CFSG.HardMathSupport.Timmesfeld.Tables.T1b.weylAct rootChar
-  rw [e8f5b_prod_zpow_prod_comm Jf Finset.univ a (fun j m => Tag.E8.cartan j m)
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen.prod_zpow_prod_comm Jf Finset.univ a (fun j m => Tag.E8.cartan j m)
     (w⁻¹ • Pi.single l 1)]
   refine Finset.prod_congr rfl fun j _ => ?_
   rw [corootPair_smul_single]
@@ -405,12 +393,6 @@ private theorem e8f5b_fixedTorus_le_orbitGroupC
   · intro c c' h β hβ
     exact e8f5b_coords_unique_of_conj w e8f5b_J e8f5b_hν h hβ
 
-private theorem e8f5b_commutator_eq_self_of_map {G : Type*} [Group G] (P Q : Subgroup G)
-    (φ : G →* G) (hφ : Function.Injective φ) (hmap : P.map φ = Q) (hQ : ⁅Q, Q⁆ = Q) :
-    ⁅P, P⁆ = P := by
-  apply Subgroup.map_injective hφ
-  rw [Subgroup.map_commutator, hmap, hQ]
-
 private theorem e8f5b_fixedGroup_eq_orbitGroupC_of_fixedTorus
     {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k] {M : Type}
     [CommGroup M] (D : GenFixedRootDatum Tag.E8 p₀ k M) (h : D.fixedTorus ≤ D.orbitGroupC) :
@@ -457,7 +439,7 @@ private theorem e8f5b_fixedSpinPerfect
     rw [Subgroup.subgroupOf_map_subtype]
     exact inf_eq_left.2 D.orbitGroup_le_adjointGroup
   rw [← hΨk]
-  exact e8f5b_commutator_eq_self_of_map _ D.orbitGroup (MulAut.conj z⁻¹).toMonoidHom
+  exact commutator_eq_self_of_map _ D.orbitGroup (MulAut.conj z⁻¹).toMonoidHom
     (MulAut.conj z⁻¹).injective (hmap.trans hfg) (Subgroup.isPerfect_iff.mp hperf)
 
 private theorem e8f5b_decomp
@@ -593,8 +575,8 @@ private theorem e8f5b_mem_rootSpan_of_char_one
         corootPair (w • (Pi.single j 1 : Fin Tag.E8.rank → ℤ)) (Pi.single i 1) •
           (w • ν j)) = b' i := by
       rw [rootChar_sum]
-      simp only [rootChar_zsmul, c, b']
-    rw [← CFSG.HardMathSupport.Timmesfeld.Tables.T1b.rootChar_single b i]
+      simp only [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, c, b']
+    rw [← CTTorus.rootChar_single b i]
     rw [show (Pi.single i 1 : Fin Tag.E8.rank → ℤ) =
       (Pi.single i 1 - ∑ j ∈ e8f5b_J, corootPair (w • (Pi.single j 1 : Fin Tag.E8.rank → ℤ))
         (Pi.single i 1) • (w • ν j)) + ∑ j ∈ e8f5b_J,
@@ -689,12 +671,12 @@ private theorem e8f5b_fixed_chars
     e8f5b_char_one_of_mem w hmem fun β hβ => (horth β hβ).2
   have hc'₁ : rootChar c' l₁ = rootChar b l₁ := by
     have h := hχ₁
-    rw [rootChar_mul_tuple, rootChar_inv_apply] at h
+    rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, HardMathSupport.C14Torus.rootChar_inv_left] at h
     have h2 := congrArg (fun x => rootChar b l₁ * x) h
     simpa using h2
   have hc'₂ : rootChar c' l₂ = rootChar b l₂ := by
     have h := hχ₂
-    rw [rootChar_mul_tuple, rootChar_inv_apply] at h
+    rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, HardMathSupport.C14Torus.rootChar_inv_left] at h
     have h2 := congrArg (fun x => rootChar b l₂ * x) h
     simpa using h2
   have hconj1 : rootChar b l₂ = rootChar b l₁ ^ 2 := by
@@ -704,7 +686,7 @@ private theorem e8f5b_fixed_chars
     exact h1
   refine ⟨hconj1, ?_⟩
   have hneg : rootChar c' (-l₁) = (rootChar c' l₁)⁻¹ := by
-    rw [← neg_one_smul ℤ l₁, rootChar_zsmul]
+    rw [← neg_one_smul ℤ l₁, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
     simp
   have h2 := hchar l₂ hl₂
   rw [hρ₂, hq, hneg, hc'₁, hconj1] at h2
@@ -730,7 +712,7 @@ private theorem e8f5b_index
       (fun x => v • x) '' parabolicRoots Tag.E8 (↑e8f5b_J : Set (Fin Tag.E8.rank)) := by
     rw [hker, e8f5b_coe_J]
   have hcM : c ∈ S.D.model :=
-    CFSG.HardMathSupport.Timmesfeld.LangTorus.commutator_le_self_of_subgroup S.D.model
+    Subgroup.commutator_le_self S.D.model
       (Subgroup.mem_inf.mp hc).1
   have hcC : c ∈ Subgroup.centralizer {rootDiagUnit Tag.E8 a} := (Subgroup.mem_inf.mp hc).2
   have hcT : c ∈ toralCentralizer Tag.E8 L a := by
@@ -771,12 +753,12 @@ private theorem e8f5b_index
     obtain ⟨m, k, rfl⟩ := hspan y fun β hβ => by
       rw [hker'] at hβ
       exact hy β hβ
-    rw [rootChar_add, rootChar_zsmul, rootChar_zsmul]
+    rw [rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
     have h1 : rootChar (a ^ (4 * i) * b) l₁ = 1 := by
-      rw [rootChar_mul_tuple, rootChar_pow, hχ₁, ← hix, ← pow_add]
+      rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, rootChar_pow, hχ₁, ← hix, ← pow_add]
       rw [show 4 * i + i = 5 * i from by ring, pow_mul, hζu.pow_eq_one, one_pow]
     have h2 : rootChar (a ^ (4 * i) * b) l₂ = 1 := by
-      rw [rootChar_mul_tuple, rootChar_pow, hχ₂, hx₂, ← hix, ← pow_mul, ← pow_mul,
+      rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, rootChar_pow, hχ₂, hx₂, ← hix, ← pow_mul, ← pow_mul,
         ← pow_add]
       rw [show 2 * (4 * i) + i * 2 = 5 * (2 * i) from by ring, pow_mul,
         hζu.pow_eq_one, one_pow]
@@ -801,7 +783,7 @@ private theorem e8f5b_lieModel
         Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) .POmegaMinus N 2 e := by
   have hq : S.D.q = 2 := h.1
   have : CharP L 2 :=
-    LangRat.charP_two_of_langSetup_q_eq_two_pow S (show S.D.q = 2 ^ 1 by rw [hq, pow_one])
+    LangRat.orbitTwo_charP_two S (show S.D.q = 2 ^ 1 by rw [hq, pow_one])
   have hring : ringChar L = 2 := ringChar.eq L 2
   have hTp : rootDiagUnit Tag.E8 a ^ 5 = 1 := by
     rw [rootDiagUnit_pow]
@@ -903,12 +885,12 @@ theorem e8TwoFive_isFiveBIn_with_minus_model
       rootSpan Tag.E8 L (kernelRoots (rootCharHom a)) ⊓ S.D.model := by
     have h1 : rootSpan Tag.E8 L (kernelRoots (rootCharHom a)) ⊓ S.Γ =
         rootSpan Tag.E8 L (kernelRoots (rootCharHom a)) ⊓ S.D.model := by
-      refine le_antisymm (inf_le_inf_left _ (commutator_le_self_of_subgroup S.D.model)) ?_
+      refine le_antisymm (inf_le_inf_left _ (Subgroup.commutator_le_self S.D.model)) ?_
       calc rootSpan Tag.E8 L (kernelRoots (rootCharHom a)) ⊓ S.D.model
           = ⁅rootSpan Tag.E8 L (kernelRoots (rootCharHom a)) ⊓ S.D.model,
               rootSpan Tag.E8 L (kernelRoots (rootCharHom a)) ⊓ S.D.model⁆ := hP.symm
         _ ≤ rootSpan Tag.E8 L (kernelRoots (rootCharHom a)) ⊓ S.Γ :=
-          le_inf ((commutator_le_self_of_subgroup _).trans inf_le_left)
+          le_inf ((Subgroup.commutator_le_self _).trans inf_le_left)
             (Subgroup.commutator_mono inf_le_right inf_le_right)
     unfold rationalComponent rationalSpan
     rw [hrat, h1]

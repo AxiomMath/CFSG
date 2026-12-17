@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec5Tr
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -39,7 +42,7 @@ theorem isPGroup_centralizer (hH : Hyp125 G T L V) (hf : S125Ex.Facts125 G T L V
   have hcard : Nat.card ↥(autOn L V) = 9999360 :=
     (Nat.card_congr eL.toEquiv).trans card_sl_five_zmod_two
   have hO2 : pCoreOf 2 (autOn L V) = ⊥ :=
-    pCoreOf_eq_bot_of_simple hsimp (fun hp => by
+    He7.pCoreOf_two_eq_bot_of_simple hsimp (fun hp => by
       obtain ⟨n, hn⟩ := hp.exists_card_eq
       rw [hcard] at hn
       have h24 : n < 24 :=
@@ -97,7 +100,7 @@ theorem le_autOn_pCoreOf {X : Subgroup G} (hXV : X ≤ Subgroup.normalizer (V : 
         conjAct V ⟨x, hXV x.2⟩ * conjAct V ⟨y, hXV y.2⟩ * (conjAct V ⟨x, hXV x.2⟩)⁻¹ := by
       rw [← map_inv, ← map_mul, ← map_mul]
       rfl
-    have h1 := hNn _ (mem_autOn_iff_exists.mpr ⟨x, hXV x.2, x.2, rfl⟩) _ hyN
+    have h1 := hNn _ (FLc.mem_autOn_iff.mpr ⟨x, hXV x.2, x.2, rfl⟩) _ hyN
     rw [← e] at h1
     exact h1
   have hY2 : IsPGroup 2 Y := by
@@ -126,8 +129,8 @@ theorem le_autOn_pCoreOf {X : Subgroup G} (hXV : X ≤ Subgroup.normalizer (V : 
     exact h1
   have hYO : Y ≤ pCoreOf 2 X := CFSG.LieType.BorelTits.le_pCoreOf 2 hYX hYn hY2
   intro n hn
-  obtain ⟨x, hx, hxX, rfl⟩ := mem_autOn_iff_exists.mp (hNX hn)
-  exact mem_autOn_iff_exists.mpr ⟨x, hx, hYO ⟨hxX, hn⟩, rfl⟩
+  obtain ⟨x, hx, hxX, rfl⟩ := FLc.mem_autOn_iff.mp (hNX hn)
+  exact FLc.mem_autOn_iff.mpr ⟨x, hx, hYO ⟨hxX, hn⟩, rfl⟩
 
 theorem autOn_pCoreOf_props {X : Subgroup G} (hXV : X ≤ Subgroup.normalizer (V : Set G)) :
     autOn (pCoreOf 2 X) V ≤ autOn X V ∧
@@ -138,11 +141,11 @@ theorem autOn_pCoreOf_props {X : Subgroup G} (hXV : X ≤ Subgroup.normalizer (V
   refine ⟨A4.autOn_mono hle, ?_, CFSG.Quasithin.isPGroup_autOn
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X) (hle.trans hXV)⟩
   intro a ha n hn
-  obtain ⟨x, hx, hxX, rfl⟩ := mem_autOn_iff_exists.mp ha
-  obtain ⟨y, hy, hyO, rfl⟩ := mem_autOn_iff_exists.mp hn
+  obtain ⟨x, hx, hxX, rfl⟩ := FLc.mem_autOn_iff.mp ha
+  obtain ⟨y, hy, hyO, rfl⟩ := FLc.mem_autOn_iff.mp hn
   have hxy : x * y * x⁻¹ ∈ pCoreOf 2 X :=
     (Subgroup.mem_normalizer_iff.1 (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X hxX) y).1 hyO
-  refine mem_autOn_iff_exists.mpr ⟨x * y * x⁻¹, hXV (hle hxy), hxy, ?_⟩
+  refine FLc.mem_autOn_iff.mpr ⟨x * y * x⁻¹, hXV (hle hxy), hxy, ?_⟩
   rw [← map_inv, ← map_mul, ← map_mul]
   rfl
 
@@ -153,7 +156,7 @@ theorem T_le_normalizer_sub [Finite G] (F : Frame125 T L V)
       CoordFix S (JonesParshall.wedgeMat (u : Matrix (Fin 5) (Fin 5) (ZMod 2)))) :
     T ≤ Subgroup.normalizer (F.sub S : Set G) := by
   intro t ht
-  apply mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   rintro _ ⟨v, hv, rfl⟩
   obtain ⟨u, hu, hact⟩ := F.borel t ht
   let w : ↥V := conjAct V ⟨t, hTV ht⟩ v
@@ -196,11 +199,11 @@ theorem lbar_eq (F : Frame125 T L V) (hLV : L ≤ Subgroup.normalizer (V : Set G
   have hXV : L ⊓ Subgroup.normalizer ((F.sub S : Subgroup G) : Set G) ≤
       Subgroup.normalizer (V : Set G) := inf_le_left.trans hLV
   rw [li, autOn_inSubgroup_perfectResidual hXV,
-    perfectResidual_map_subtype_congr (autOn_inf_eq_mi F hLV hTV (sub_le F S)),
-    perfectResidual_map_subtype_congr (autOn_eq_of_isStab hstab),
-    perfectResidual_map_subtype_congr (lbarSub_eq_map F (stabK d)),
+    ComponentClassification.HarrisLit.perfectResidual_map_subtype_eq (autOn_inf_eq_mi F hLV hTV (sub_le F S)),
+    ComponentClassification.HarrisLit.perfectResidual_map_subtype_eq (autOn_eq_of_isStab hstab),
+    ComponentClassification.HarrisLit.perfectResidual_map_subtype_eq (lbarSub_eq_map F (stabK d)),
     ← map_perfectResidual_subgroup (psi F) (stabK d),
-    ← perfectResidual_map_subtype_congr (map_parQ_eq_stabK hde),
+    ← ComponentClassification.HarrisLit.perfectResidual_map_subtype_eq (map_parQ_eq_stabK hde),
     ← map_perfectResidual_subgroup, hres, Subgroup.map_map]
   rfl
 

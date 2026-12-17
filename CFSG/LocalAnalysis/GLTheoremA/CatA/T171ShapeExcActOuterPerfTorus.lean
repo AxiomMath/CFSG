@@ -16,22 +16,6 @@ open scoped Pointwise
 variable {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀]
   [IsAlgClosed k] {M : Type} [CommGroup M]
 
-theorem fixedGroup_eq_orbitGroupC_of_fixedTorus_le
-    (D : GenFixedRootDatum τ p₀ k M) (h : D.fixedTorus ≤ D.orbitGroupC) :
-    D.fixedGroup = D.orbitGroupC := by
-  apply Subgroup.ext
-  intro g
-  constructor
-  · intro hg
-    change (g : adjointGroup τ k) ∈ (D.fixedGroup : Set (adjointGroup τ k)) at hg
-    rw [D.coe_fixedGroup_eq_mul] at hg
-    obtain ⟨t, ht, c, hc, rfl⟩ := hg
-    exact D.orbitGroupC.mul_mem (h ht) hc
-  · intro hg
-    change (g : adjointGroup τ k) ∈ (D.fixedGroup : Set (adjointGroup τ k))
-    rw [D.coe_fixedGroup_eq_mul]
-    exact ⟨1, D.fixedTorus.one_mem, g, hg, by simp⟩
-
 theorem fixedGroup_perfect_of_fixedTorus_le_orbitGroup
     (D : GenFixedRootDatum τ p₀ k M) (h : D.fixedTorus ≤ D.orbitGroupC)
     (hperf : Group.IsPerfect ↥D.orbitGroup) :
@@ -41,7 +25,7 @@ theorem fixedGroup_perfect_of_fixedTorus_le_orbitGroup
       Subgroup.subgroupOfEquivOfLe D.orbitGroup_le_adjointGroup
     have : Group.IsPerfect ↥D.orbitGroup := hperf
     exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  rw [fixedGroup_eq_orbitGroupC_of_fixedTorus_le D h]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen.fixedGroup_eq_orbitGroupC_of_fixedTorus D h]
   exact hGC
 
 end CFSG.RankThree.Lattice

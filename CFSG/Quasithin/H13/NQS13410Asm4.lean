@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQS13410Asm3
 public import CFSG.Quasithin.H13.NQS13410R
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,7 +28,7 @@ theorem stab45_max {Y : Subgroup (Perm (Fin 6))} (hY : stab45 ≤ Y)
     (hYA : Y ≤ alternatingGroup (Fin 6)) : Y = stab45 ∨ Y = alternatingGroup (Fin 6) := by
   by_cases h : Y ≤ stab45
   · exact Or.inl (le_antisymm h hY)
-  · obtain ⟨s, hsY, hsP⟩ := IsConcreteLE.not_le_iff_exists.1 h
+  · obtain ⟨s, hsY, hsP⟩ := not_le_iff_exists_mem_notMem.1 h
     exact Or.inr (le_antisymm hYA (alt6_le_of_overgroup24 card_stab45 stab45_le_alt hY hsY
       (Perm.mem_alternatingGroup.1 (hYA hsY)) hsP))
 
@@ -50,7 +51,7 @@ theorem frame4_ker {K W : Subgroup G} (F : Frame4 T K W) (g : ↥(normalizer (W 
   rw [h, map_one, MulAut.one_apply] at h1
   have h2 : (g : G) * v * (g : G)⁻¹ = v := by
     have h3 := congrArg Subtype.val (F.ψ.injective h1)
-    rw [A5.conjAct_val] at h3
+    rw [M22F.conjAct_apply_m22f] at h3
     exact h3
   calc v * g = g * v * (g : G)⁻¹ * g := by rw [h2]
     _ = g * v := by group
@@ -64,7 +65,7 @@ theorem frame5_ker {K W : Subgroup G} (F : Frame5 T K W) (g : ↥(normalizer (W 
   rw [h, map_one, MulAut.one_apply] at h1
   have h2 : (g : G) * v * (g : G)⁻¹ = v := by
     have h3 := congrArg Subtype.val (F.ψ.injective h1)
-    rw [A5.conjAct_val] at h3
+    rw [M22F.conjAct_apply_m22f] at h3
     exact h3
   calc v * g = g * v * (g : G)⁻¹ * g := by rw [h2]
     _ = g * v := by group
@@ -123,7 +124,7 @@ theorem inf_centralizer_le_T (hZK : center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥) :
     exact (LieType.BorelTits.pCoreOf_isPGroup 2 K).to_le (o2Z_le_pCoreOf_of_center hZK)
   have hNn : K ⊔ T ≤ normalizer (((K ⊔ T) ⊓ centralizer (W : Set G) : Subgroup G) : Set G) :=
     fun g hg => inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer hg, le_normalizer_centralizer_of (sup_le D.Wirr.2.2.1 D.TW) hg⟩
+      ⟨le_normalizer hg, CFSG.le_normalizer_centralizer_of_le (sup_le D.Wirr.2.2.1 D.TW) hg⟩
   exact (LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hNn
     (isPGroup_sup_inf_centralizer S.h13.sylow.1 D.T_le_K hC2)).trans
     (EscapingLocal.pCoreOf_le_of_isSylowTwoOf D.isSylowTwoOf)
@@ -133,7 +134,7 @@ theorem pCoreOf_Gz_ne_bot : pCoreOf 2 (centralizer ({z} : Set G)) ≠ ⊥ := by
   intro hbot
   have hzmem : z ∈ centralizer ({z} : Set G) := mem_centralizer_singleton_iff.mpr rfl
   have hle : zpowers z ≤ pCoreOf 2 (centralizer ({z} : Set G)) := by
-    refine CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 _ _
+    refine RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 _ _
       (zpowers_le.mpr hzmem) ?_ ?_
     · refine (normal_subgroupOf_iff_le_normalizer (zpowers_le.mpr hzmem)).2 fun y hy => ?_
       refine Subgroup.centralizer_le_normalizer _ ?_
@@ -171,9 +172,9 @@ theorem seven_of (hC137 : U3.C137StatementFiveZ)
         ∀ X : Subgroup G, IsHStar T (normalizer (L : Set G)) X → X ≤ H → X = H₂) := by
   have hzZ : z ∈ quasithinOmegaOneCenter T := D.zV1.2
   have hTZ : T ≤ centralizer (quasithinOmegaOneCenter T : Set G) :=
-    le_centralizer_iff.mp ((U3.s134_Z_le_center T).trans inf_le_right)
+    le_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   have hTGz : T ≤ centralizer ({z} : Set G) := fun t ht => mem_centralizer_singleton_iff.mpr
-    (mem_centralizer_iff.mp (U3.s134_Z_le_center T hzZ).2 t ht)
+    (mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hzZ).2 t ht)
   have hL1Gz : L₁Of L (fsuV1 T V) ≤ centralizer ({z} : Set G) := fun x hx =>
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (hL1Z hx) z hzZ).symm
   have hUcl : W ≤ conjClosure (quasithinOmegaOneCenter T ⊓ W) K := D.Wcl.le

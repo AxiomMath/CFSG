@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3IrrNat
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3OutThreeA
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3OutThreeB
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -14,28 +15,19 @@ open scoped Pointwise
 
 variable {W : Type} [CommGroup W] [Finite W] {A L T : Subgroup (MulAut W)}
 
-omit [Finite W] in
-private theorem s16t3_map_injective (x : MulAut W) :
-    Function.Injective (fun I : Subgroup W => I.map x.toMonoidHom) := by
-  intro I I' h
-  have h1 := congrArg (Subgroup.map (x⁻¹).toMonoidHom) h
-  rw [Subgroup.map_map, Subgroup.map_map] at h1
-  have hcomp : (x⁻¹).toMonoidHom.comp x.toMonoidHom = MonoidHom.id W := by ext w; simp
-  rwa [hcomp, Subgroup.map_id, Subgroup.map_id] at h1
-
 private noncomputable def s16t3_irrSetActFun (h : ThreeNat A L T) (a : ↥A) :
     Equiv.Perm ↥(irrSet L) :=
   Equiv.ofBijective
     (fun I : ↥(irrSet L) =>
       ⟨(I : Subgroup W).map (a : MulAut W).toMonoidHom,
         map_mem_irrSet (fun x hx => conj_mem_of_mem_normalizer (h.normal a.2) hx)
-          (fun x hx => inv_conj_mem_of_mem_normalizer (h.normal a.2) hx) I.2⟩)
-    ⟨fun I I' hII' => Subtype.ext (s16t3_map_injective (a : MulAut W)
+          (fun x hx => Asc94.conj_mem_of_normalizer (h.normal a.2) hx) I.2⟩)
+    ⟨fun I I' hII' => Subtype.ext (s16e_two_map_injective (a : MulAut W)
         (Subtype.ext_iff.mp hII')),
      fun I' => ⟨⟨(I' : Subgroup W).map ((a : MulAut W)⁻¹).toMonoidHom,
         map_mem_irrSet
           (fun x hx => conj_mem_of_mem_normalizer (h.normal (A.inv_mem a.2)) hx)
-          (fun x hx => inv_conj_mem_of_mem_normalizer (h.normal (A.inv_mem a.2)) hx) I'.2⟩, by
+          (fun x hx => Asc94.conj_mem_of_normalizer (h.normal (A.inv_mem a.2)) hx) I'.2⟩, by
        apply Subtype.ext
        show ((I' : Subgroup W).map ((a : MulAut W)⁻¹).toMonoidHom).map
            (a : MulAut W).toMonoidHom = (I' : Subgroup W)
@@ -151,7 +143,7 @@ theorem ThreeNat.three_dvd_card_outer (h : ThreeNat A L T) (h3 : Nat.card ↥(ir
     refine (hmem_A0_iff ⟨a, ha⟩).mpr fun J hJ => ?_
     have hJ' : J.map a.toMonoidHom ∈ irrSet L :=
       map_mem_irrSet (fun x hx => conj_mem_of_mem_normalizer (h.normal ha) hx)
-        (fun x hx => inv_conj_mem_of_mem_normalizer (h.normal ha) hx) hJ
+        (fun x hx => Asc94.conj_mem_of_normalizer (h.normal ha) hx) hJ
     have hV : XMod.IsInv ↥L J :=
       fun l u hu => stableUnder_of_mem_irrSet hJ (l : MulAut W) l.2 u hu
     have hiso : XMod.Iso ↥L (J.map a.toMonoidHom) J :=

@@ -102,8 +102,8 @@ theorem pRank_top_bar (hD : Data278 M H x z Q K) :
     CFSG.Open.pRank 3 (⊤ : Subgroup (Bar ↥H)) = 2 := by
   have hsurj : Function.Surjective (barMk ↥H) := QuotientGroup.mk'_surjective _
   have hker : ¬ 3 ∣ Nat.card ↥((⊤ : Subgroup ↥H) ⊓ (barMk ↥H).ker) := by
-    rw [top_inf_eq, K2.qs_ker]
-    exact K2.qs_not_dvd_core
+    rw [top_inf_eq, K2.pa_ker]
+    exact GL83P3L28Red.not_dvd_core
   rw [← Subgroup.map_top_of_surjective _ hsurj,
     K2.pRank_map_eq_of_coprime_ker _ Nat.prime_three hker,
     ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup, hD.rank]
@@ -139,7 +139,7 @@ theorem centralizer_kb_eq_bot (hD : Data278 M H x z Q K) :
       CFSG.IsElementaryAbelian.sup_of_le_centralizer
         (zpowers_le.mpr (mem_centralizer_iff.mpr hcomm))
     have h3' : 3 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup (Bar ↥H)) :=
-      le_pRank_of_isElemAbelian Nat.prime_three le_top
+      GLTheoremA.S11.y10xE_le_pRank Nat.prime_three le_top
         ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 3 _).1 hF)
         (by rw [hcard, hEc]; norm_num)
     rw [pRank_top_bar hD] at h3'

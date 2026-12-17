@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -71,9 +72,6 @@ theorem exists_orderOf_three_lift {X Y : Type*} [Group X] [Finite X] [Group Y] (
   · rw [Nat.Coprime.orderOf_pow (by rw [hox₁]; exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hb),
       hox₁]
 
-theorem perm_three_cases : ∀ σ τ : Equiv.Perm (Fin 3), σ ^ 3 = 1 → τ ^ 3 = 1 → τ ≠ 1 →
-    σ = 1 ∨ σ = τ ∨ σ = τ ^ 2 := by decide
-
 theorem eq_one_of_cube_of_perm_three {F Q : Type*} [Group F] [Group Q] (ψ : F →* Q)
     (φ : F →* Equiv.Perm (Fin 3)) (hker : ∀ f : F, φ f = 1 → ∃ k : ℕ, f ^ 2 ^ k = 1)
     {x : F} (hx3 : x ^ 3 = 1) (hψx : ψ x = 1) (hφx : φ x ≠ 1) {y : F} (hy3 : y ^ 3 = 1) :
@@ -81,7 +79,7 @@ theorem eq_one_of_cube_of_perm_three {F Q : Type*} [Group F] [Group Q] (ψ : F �
   have hφx3 : φ x ^ 3 = 1 := by rw [← map_pow, hx3, map_one]
   have hφy3 : φ y ^ 3 = 1 := by rw [← map_pow, hy3, map_one]
   obtain ⟨n, hn, hψn⟩ : ∃ n : F, φ n = φ y ∧ ψ n = 1 := by
-    rcases perm_three_cases _ _ hφy3 hφx3 hφx with h | h | h
+    rcases perm3_odd_order_fact _ _ hφy3 hφx3 hφx with h | h | h
     · exact ⟨1, by rw [map_one, h], by simp⟩
     · exact ⟨x, h.symm, hψx⟩
     · refine ⟨x ^ 2, by rw [map_pow, h], ?_⟩

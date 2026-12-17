@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafLieOrderBig
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6SqBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Prelim
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -147,13 +150,13 @@ theorem a6sq_even_data
   obtain ⟨e6⟩ := hC'
   obtain ⟨D, hD, hDn, ⟨eD⟩, ⟨eDZ⟩⟩ := a6sq_commutator_component σ e6
   have hDp : IsPComponent 2 D :=
-    CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+    GH74.E2.isPComponent_two_of_component hD
   have hZD : Open.fusionZStar ↥D = center ↥D :=
     fusionZStar_eq_center_of_quasisimple hD.1 (pPrimeCore_ne_top_of_isPComponent hDp)
   refine ⟨D, hD, hDp, hDn, ?_, ?_, a6sq_dvd_card_fixed σ e6, ?_⟩
-  · rw [Nat.card_congr eD.toEquiv, a6sq_card]
+  · rw [Nat.card_congr eD.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   · rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hZD).toEquiv,
-      Nat.card_congr eDZ.toEquiv, a6sq_card]
+      Nat.card_congr eDZ.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   · rw [← autCentralizer_eq_fixedSubgroup]; exact hC
 
 end Data

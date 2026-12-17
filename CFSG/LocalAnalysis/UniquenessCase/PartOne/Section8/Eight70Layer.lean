@@ -5,7 +5,6 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.LayerBasic
 import CFSG.Alternating.Multipliers.OddKernel
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Lemmas
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.PCore.Transport
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -121,7 +120,7 @@ private theorem eight70_layerLift_ker_center_and_odd (k : Section7.Sec7Core4 G)
       have hsub : KG.subgroupOf J = (KG ⊓ J).subgroupOf J := by
         ext x
         simp [Subgroup.mem_subgroupOf]
-      rw [hsub, CFSG.natCard_subgroupOf_eq (KG ⊓ J) J inf_le_right]
+      rw [hsub, rankThree_card_subgroupOf_eq (KG ⊓ J) J inf_le_right]
     have hdiv : Nat.card φ.ker ∣ Nat.card ↥KG :=
       (Subgroup.card_dvd_of_le hker).trans (hcardsub ▸
         Subgroup.card_dvd_of_le (inf_le_left : KG ⊓ J ≤ KG))

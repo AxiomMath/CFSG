@@ -75,7 +75,7 @@ theorem card_carrier_eq_sporOrd
     Nat.card (NativeSporadic.Carrier s) = sporOrd s := by
   by_cases hTh : s = .Th
   · subst hTh
-    exact CFSG.RankThree.PartOne.CTP.card_Th
+    exact CFSG.Sporadic.Th.card_nativeTh_kernel
   by_cases hM : s = .M
   · subst hM
     exact (Nat.card_congr CFSG.Sporadic.Bridge.Y443.commutatorMulEquiv.toEquiv).trans hMcard

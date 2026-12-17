@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7LayerAE
 public import CFSG.ClassicalInvolution.Asc77.AscE184Graph
 public import CFSG.ClassicalInvolution.Uniform.UHypOmegaGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -51,7 +52,7 @@ theorem eq_of_exactCore3_eq (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.z
       (mem_trivialOnQuot_iff.mp (Subgroup.zpowers_le.mpr hJ.2 ha)).2 x hx
   obtain ⟨P, hP, hPc⟩ := AscE184Sect.exists_isSylow2In_centralizer hc2 hcomm
   have hPc' : P ≤ Subgroup.centralizer ({c} : Set G) := by
-    rwa [centralizer_zpowers_eq_singleton'] at hPc
+    rwa [centralizer_zpowers'] at hPc
   have hPJc : P ≤ exactCore3 c J := le_inf hP.1 hPc'
   have hPL : P ≤ L := (hPJc.trans (h ▸ le_rfl)).trans (exactCore3_le_left c L)
   have h8 : 8 ≤ Nat.card P := by
@@ -63,9 +64,6 @@ theorem isUniqueInvolution_of_exactCore3 (hΩ : HypOmegaGen Ω) {J : Subgroup G}
     (hJ : J ∈ tqMembers3 Ω c) {z : G} (hz : IsUniqueInvolution (exactCore3 c J) z) :
     IsUniqueInvolution J z :=
   isUniqueInvolution_of_le_member3 hΩ hJ.1 (exactCore3_le_left c J) hz
-
-theorem modU_toGen3 (hΩ : HypOmegaModU (.sl2 3 1) Ω) : HypOmegaGen Ω :=
-  hypOmegaGenU_of_modU (MemberType.cert_sl2 3 1) hΩ
 
 theorem isUniqueInvolution_exactCore3 (hΩ : HypOmegaModU (.sl2 3 1) Ω)
     (hc2 : IsPGroup 2 (Subgroup.zpowers c)) {J : Subgroup G} (hJ : J ∈ tqMembers3 Ω c) {z : G}
@@ -105,7 +103,7 @@ theorem mem_omegaNbr_of_exactFamily3 (hΩ' : HypOmegaModU (.sl2 3 1) Ω)
     (hc2 : IsPGroup 2 (Subgroup.zpowers c)) {K J : Subgroup G} (hK : K ∈ tqMembers3 Ω c)
     (hJ : J ∈ tqMembers3 Ω c)
     (h : exactCore3 c J ∈ omegaNbr (exactFamily3 Ω c) (exactCore3 c K)) : J ∈ omegaNbr Ω K := by
-  have hΩ := modU_toGen3 hΩ'
+  have hΩ := Q3T6D.hypGen_of_modU hΩ'
   obtain ⟨-, hne, T, hT, hTJ, hTN⟩ := h
   have hJK : J ≠ K := fun h' => hne (by rw [h'])
   obtain ⟨J', hJ', hTfix⟩ := exists_of_mem_RSet_exactFamily3 hT
@@ -132,7 +130,7 @@ theorem mem_omegaStarNbr_of_exactFamily3 (hΩ' : HypOmegaModU (.sl2 3 1) Ω)
     (hJ : J ∈ tqMembers3 Ω c)
     (h : exactCore3 c J ∈ omegaStarNbr (exactFamily3 Ω c) (exactCore3 c K)) :
     J ∈ omegaStarNbr Ω K := by
-  have hΩ := modU_toGen3 hΩ'
+  have hΩ := Q3T6D.hypGen_of_modU hΩ'
   obtain ⟨-, hne, U, hU, hUJ, hUN⟩ := h
   have hJK : J ≠ K := fun h' => hne (by rw [h'])
   have hUΩ : U ∈ USet Ω := mem_USet_of_mem_USet_exactFamily3 hc2 hU
@@ -167,7 +165,7 @@ theorem mem_dstarComp_of_dstarComp_exactFamily3 (hΩ : HypOmegaModU (.sl2 3 1) �
   induction hL with
   | refl =>
     intro M hM hMK
-    rw [eq_of_exactCore3_eq (modU_toGen3 hΩ) hc2 hM hK hMK]
+    rw [eq_of_exactCore3_eq (Q3T6D.hypGen_of_modU hΩ) hc2 hM hK hMK]
     exact Relation.ReflTransGen.refl
   | tail hab hbc ih =>
     rename_i b d

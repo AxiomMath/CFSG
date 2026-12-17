@@ -51,11 +51,12 @@ public import CFSG.RankThree.PartOne.S9.OddCore.RecognitionBasic
 public import CFSG.RankThree.PartOne.S9.StatementsTwoAction
 public import CFSG.Sporadic.HeldB.Common
 public import CFSG.Sporadic.J1
-public import CFSG.Sporadic.ON.SimpleBase
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.Suz26680F
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.Suz26990F
 
 public section
 
@@ -77,15 +78,10 @@ theorem rep_suzCommArr {u v : Array Nat} {g h : Equiv.Perm (Fin 1782)} (hu : Rep
   rep_compA (rep_compA (rep_compA hu hv) (rep_inv_of_isInvA hu hiu))
     (rep_inv_of_isInvA hv hiv)
 
-theorem ne_of_eqA_false {n : ℕ} {t u : Array ℕ} {g h : Equiv.Perm (Fin n)} (ht : Rep n t g)
-    (hu : Rep n u h) (he : eqA n t u = false) : g ≠ h := fun hgh => by
-  rw [(eqA_iff ht hu).2 hgh] at he
-  exact Bool.noConfusion he
-
 theorem suz_pinned_data : ∃ K : Subgroup (Equiv.Perm (Fin 1782)), K ≤ suzM ∧
     (∀ k ∈ K, k * suzInv 0 = suzInv 0 * k) ∧ ⁅K, K⁆ = K ∧ Nat.card K = 20160 ∧
       3 ≤ CFSG.pRank 2 K := by
-  have h := Certificates.certificate26680
+  have h := CertificateChecks.KernelSpor.S26680.check26680
   simp only [suzRowCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨hlet, hinv⟩, hrel⟩, hfix⟩, hgen⟩, hcls⟩, hzc⟩ := h
   simp only [suzLettersOK, Bool.and_eq_true] at hlet
@@ -123,7 +119,7 @@ theorem suz_pinned_data : ∃ K : Subgroup (Equiv.Perm (Fin 1782)), K ≤ suzM �
     have := evalWord_mem_closure (fun h : Fin 2 => gs2 h) (toLetters 2 w)
     have e : Set.range (fun h : Fin 2 => gs2 h) = {A, B} := range_fun_two A B
     rwa [e] at this
-  have h2 := Certificates.certificate26990
+  have h2 := CertificateChecks.KernelSpor.S26990.check26990
   simp only [suzPinCheck, Bool.and_eq_true] at h2
   obtain ⟨⟨⟨⟨hpl, hE8⟩, hperf⟩, hcomm⟩, hK⟩ := h2
   simp only [suzPinLetters, Bool.and_eq_true, beq_iff_eq] at hpl
@@ -187,13 +183,13 @@ theorem suz_pinned_data : ∃ K : Subgroup (Equiv.Perm (Fin 1782)), K ≤ suzM �
     have hab := (eqA_iff (rep_compA ra rb) (rep_compA rb ra)).1 e4
     have hac := (eqA_iff (rep_compA ra rc) (rep_compA rc ra)).1 e5
     have hbc := (eqA_iff (rep_compA rb rc) (rep_compA rc rb)).1 e6
-    have m1 := ne_of_eqA_false ra rep_idA n1
-    have m2 := ne_of_eqA_false rb rep_idA n2
-    have m3 := ne_of_eqA_false rb ra n3
-    have m4 := ne_of_eqA_false rc rep_idA n4
-    have m5 := ne_of_eqA_false rc ra n5
-    have m6 := ne_of_eqA_false rc rb n6
-    have m7 := ne_of_eqA_false rc (rep_compA ra rb) n7
+    have m1 := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row.ne_of_eqA_eq_false ra rep_idA n1
+    have m2 := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row.ne_of_eqA_eq_false rb rep_idA n2
+    have m3 := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row.ne_of_eqA_eq_false rb ra n3
+    have m4 := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row.ne_of_eqA_eq_false rc rep_idA n4
+    have m5 := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row.ne_of_eqA_eq_false rc ra n5
+    have m6 := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row.ne_of_eqA_eq_false rc rb n6
+    have m7 := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row.ne_of_eqA_eq_false rc (rep_compA ra rb) n7
     exact three_le_pRank_of_three_involutions
       (a := (⟨ev suzWordE1, hevK _⟩ : ↥(Subgroup.closure {A, B})))
       (b := (⟨ev suzWordE2, hevK _⟩ : ↥(Subgroup.closure {A, B})))
@@ -208,7 +204,7 @@ theorem suz_pinned_data : ∃ K : Subgroup (Equiv.Perm (Fin 1782)), K ≤ suzM �
 theorem suz_commutator_data : ∃ e x : Equiv.Perm (Fin 1782), e ∈ suzM ∧ x ∈ suzM ∧
     e * suzInv 0 = suzInv 0 * e ∧ x * suzInv 0 = suzInv 0 * x ∧
       e * x * e⁻¹ * x⁻¹ = suzInv 0 := by
-  have h2 := Certificates.certificate26990
+  have h2 := CertificateChecks.KernelSpor.S26990.check26990
   simp only [suzPinCheck, Bool.and_eq_true] at h2
   obtain ⟨⟨⟨⟨hpl, hE8⟩, hperf⟩, hcomm⟩, hK⟩ := h2
   simp only [suzPinLetters, Bool.and_eq_true, beq_iff_eq] at hpl

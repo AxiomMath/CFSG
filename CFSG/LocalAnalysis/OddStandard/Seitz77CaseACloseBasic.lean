@@ -10,13 +10,6 @@ namespace CFSG.OddStandard.Seitz77
 
 open Subgroup CFSG.Open CFSG.ABGLocalTools
 
-theorem isElemAbelian_of_forall_two {G : Type*} [Group G] {E : Subgroup G}
-    (hc : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hsq : ∀ x ∈ E, x * x = 1) : IsElemAbelian 2 E :=
-  ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, fun x hx => by rw [sq]; exact hsq x hx⟩
-
-theorem comm_of_isElemAbelian_two {G : Type*} [Group G] {E : Subgroup G} (hE : IsElemAbelian 2 E)
-    {x y : G} (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x := CFSG.Open.IsElemAbelian.comm hE hx hy
-
 namespace SylowA
 
 variable {G : Type} [Group G] {A : Subgroup G} {d : Datum A} {F : Type} [Field F]
@@ -45,7 +38,7 @@ theorem comm_of_mem_W {w w' : G} (hw : w ∈ W) (hw' : w' ∈ W) : w * w' = w' *
     rw [S.ι_add w hw w' hw', S.ι_add w' hw' w hw, add_comm])
 
 theorem isElemAbelian_W : IsElemAbelian 2 W :=
-  isElemAbelian_of_forall_two (fun _ hx _ hy => S.comm_of_mem_W hx hy)
+  LocalAnalysis.EvenBN.Tits.N.P2b.elemAb_of (fun _ hx _ hy => S.comm_of_mem_W hx hy)
     (fun _ hx => S.mul_self_of_mem_W hx)
 
 theorem card_W : Nat.card W = 2 ^ 8 := by

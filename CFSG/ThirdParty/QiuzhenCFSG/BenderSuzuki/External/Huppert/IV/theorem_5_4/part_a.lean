@@ -164,7 +164,7 @@ private theorem hkt_iv54_generated_coprime_action_trivial_from_complement
 /-- IV.5.4(a), top generated-subgroup branch: the case
 `A ⊔ ⟨x⟩ = Q` turns the IV.5.3 witness into the local quotient-control setup
 from which the selected Sylow subgroup must be normal. -/
-private theorem hkt_iv54_generated_top_burnside_or_normal_source
+public theorem hkt_iv54_generated_top_burnside_or_normal_source
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
     (S : Sylow q Q) (_hq_dvd : q ∣ Nat.card Q)
     (A : Subgroup Q) (r : ℕ) (x : Q)
@@ -298,58 +298,6 @@ private theorem hkt_iv54_generated_top_sylow_normal_of_not_normal
   · exact hnormal
   · exact False.elim (hnot_burnside hburnside)
 
-private theorem hkt_iv54_generated_top_local_quotient_core
-    {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
-    (S : Sylow q Q) (hq_dvd : q ∣ Nat.card Q)
-    (A : Subgroup Q) (r : ℕ) (x : Q)
-    (A_p : IsPGroup q A)
-    (hr : r.Prime) (hr_ne_q : r ≠ q)
-    (x_p : IsPElement (p := r) x)
-    (x_norm : x ∈ Subgroup.normalizer (A : Set Q))
-    (x_not_cent : x ∉ Subgroup.centralizer (A : Set Q))
-    (hHtop : ((A : Subgroup Q) ⊔ (Subgroup.zpowers x : Subgroup Q)) = ⊤)
-    (hNproper : Subgroup.normalizer ((S : Subgroup Q) : Set Q) ≠ ⊤)
-    (hcomp_N : HasNormalPComplement q (Subgroup.normalizer ((S : Subgroup Q) : Set Q)))
-    (hquot_N :
-      IsPGroup q
-        ((Subgroup.normalizer ((S : Subgroup Q) : Set Q)) ⧸
-          ((Subgroup.centralizer ((S : Subgroup Q) : Set Q)).subgroupOf
-            (Subgroup.normalizer ((S : Subgroup Q) : Set Q)))))
-    (hnot_burnside :
-      ¬ (S : Subgroup Q) ≤ centerIn (G := Q) (Subgroup.normalizer (S : Subgroup Q))) :
-    (S : Subgroup Q).Normal ∨
-      (S : Subgroup Q) ≤ centerIn (G := Q) (Subgroup.normalizer (S : Subgroup Q)) := by
-  classical
-  by_cases hSnormal : (S : Subgroup Q).Normal
-  · exact Or.inl hSnormal
-  · exact Or.inl (hkt_iv54_generated_top_sylow_normal_of_not_normal
-      (Q := Q) (q := q) S hq_dvd A r x A_p hr hr_ne_q x_p x_norm x_not_cent hHtop hNproper hcomp_N hquot_N hnot_burnside hSnormal)
-
-private theorem hkt_iv54_generated_top_local_quotient_forces_burnside_or_normal
-    {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
-    (S : Sylow q Q) (hq_dvd : q ∣ Nat.card Q)
-    (A : Subgroup Q) (r : ℕ) (x : Q)
-    (A_p : IsPGroup q A)
-    (hr : r.Prime) (hr_ne_q : r ≠ q)
-    (x_p : IsPElement (p := r) x)
-    (x_norm : x ∈ Subgroup.normalizer (A : Set Q))
-    (x_not_cent : x ∉ Subgroup.centralizer (A : Set Q))
-    (hHtop : ((A : Subgroup Q) ⊔ (Subgroup.zpowers x : Subgroup Q)) = ⊤)
-    (hNproper : Subgroup.normalizer ((S : Subgroup Q) : Set Q) ≠ ⊤)
-    (hcomp_N : HasNormalPComplement q (Subgroup.normalizer ((S : Subgroup Q) : Set Q)))
-    (hquot_N :
-      IsPGroup q
-        ((Subgroup.normalizer ((S : Subgroup Q) : Set Q)) ⧸
-          ((Subgroup.centralizer ((S : Subgroup Q) : Set Q)).subgroupOf
-            (Subgroup.normalizer ((S : Subgroup Q) : Set Q)))))
-    (hnot_burnside :
-      ¬ (S : Subgroup Q) ≤ centerIn (G := Q) (Subgroup.normalizer (S : Subgroup Q))) :
-    (S : Subgroup Q).Normal ∨
-      (S : Subgroup Q) ≤ centerIn (G := Q) (Subgroup.normalizer (S : Subgroup Q)) := by
-  classical
-  exact hkt_iv54_generated_top_local_quotient_core
-    (Q := Q) (q := q) S hq_dvd A r x A_p hr hr_ne_q x_p x_norm x_not_cent hHtop hNproper hcomp_N hquot_N hnot_burnside
-
 private theorem hkt_iv54_witness_A_ne_bot
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
     (A : Subgroup Q) (r : ℕ) (x : Q)
@@ -468,7 +416,7 @@ private theorem hkt_iv54_generated_top_forces_sylow_normal
     (hHtop : ((A : Subgroup Q) ⊔ (Subgroup.zpowers x : Subgroup Q)) = ⊤) :
     (S : Subgroup Q).Normal := by
   classical
-  rcases hkt_iv54_generated_top_local_quotient_forces_burnside_or_normal
+  rcases hkt_iv54_generated_top_burnside_or_normal_source
       (Q := Q) (q := q) S hq_dvd A r x A_p hr hr_ne_q x_p x_norm x_not_cent hHtop hNproper hcomp_N hquot_N hnot_burnside with hnormal | hburnside
   · exact hnormal
   · exact False.elim (hnot_burnside hburnside)
@@ -756,7 +704,7 @@ private theorem hkt_iv54_center_quotient_hasNormalPComplement_of_quotient_comple
     have hZsub_dvd : Nat.card (Z.subgroupOf pre) ∣ Nat.card pre :=
       Subgroup.card_subgroup_dvd_card (Z.subgroupOf pre)
     have hZsub_card : Nat.card (Z.subgroupOf pre) = Nat.card Z :=
-      natCard_subgroupOf_eq Z pre hZ_le_pre
+      rankThree_card_subgroupOf_eq Z pre hZ_le_pre
     exact hq_dvd_Z.trans (by simpa [hZsub_card] using hZsub_dvd)
   have hpre_ne_bot : pre ≠ ⊥ := by
     intro hbot
@@ -1043,7 +991,7 @@ private theorem hkt_iv54_proper_sylow_normalizer_quotient_control_false_source
                             hquot_not_bar' hNproper_bar' hNcomp_bar' hNquot_bar' rfl
                       · have hSbar_le_ZNbar : (Sbar' : Subgroup (Q ⧸ Z)) ≤ ZNbar := by
                           simpa [ZNbar] using
-                            sylow_le_normalizer_centerIn (Q := Q ⧸ Z) (q := q) Sbar'
+                            hkt_huppert_iv52_sylow_le_normalizer_centerIn (Q := Q ⧸ Z) (q := q) Sbar'
                         have hZNbar_ne_bot : ZNbar ≠ ⊥ := by
                           intro hbot
                           have hSbar_le_bot : (Sbar' : Subgroup (Q ⧸ Z)) ≤ ⊥ := by
@@ -1072,7 +1020,7 @@ private theorem hkt_iv54_proper_sylow_normalizer_quotient_control_false_source
                         hSbar_normalizer_proper hNbar_comp hNbar_quot hSbar_not_burnside
                         hSbar_not_normal hpnormal_bar)
         · have hS_le_ZN : (S : Subgroup Q) ≤ ZN := by
-            simpa [ZN] using sylow_le_normalizer_centerIn (Q := Q) (q := q) S
+            simpa [ZN] using hkt_huppert_iv52_sylow_le_normalizer_centerIn (Q := Q) (q := q) S
           have hZN_ne_bot : ZN ≠ ⊥ := by
             intro hbot
             have hS_le_bot : (S : Subgroup Q) ≤ ⊥ := by
@@ -1194,7 +1142,7 @@ private theorem hkt_iv54_center_quotient_image_sylow_normal_source
       (hkt_iv54_center_quotient_proper_sylow_normalizer_false_source
         (Q := Q) (q := q) S hcenter_ne_sylow hproper_bar hquot_not Sbar hNtop)
 
-private theorem hkt_iv54_center_quotient_image_sylow_normal_from_minimal_counterexample
+public theorem hkt_iv54_center_quotient_image_sylow_normal_from_minimal_counterexample
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
     (S : Sylow q Q)
     [hZnormal : (centerIn (G := Q) (S : Subgroup Q) : Subgroup Q).Normal]
@@ -1221,28 +1169,6 @@ private theorem hkt_iv54_center_quotient_image_sylow_normal_from_minimal_counter
       (Q := Q) (q := q) S hcenter_ne_sylow hproper
   exact hkt_iv54_center_quotient_image_sylow_normal_source
     (Q := Q) (q := q) S hcenter_ne_sylow hproper_bar hq_dvd hpnormal hquot_not
-
-private theorem hkt_iv54_center_quotient_nonpnilpotent_minimal_counterexample_step
-    {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
-    (S : Sylow q Q)
-    [hZnormal : (centerIn (G := Q) (S : Subgroup Q) : Subgroup Q).Normal]
-    (hcenter_ne_sylow :
-      centerIn (G := Q) (S : Subgroup Q) ≠ (S : Subgroup Q))
-    (hproper :
-      ∀ H : Subgroup Q, H ≠ ⊥ → H ≠ ⊤ → q ∣ Nat.card H →
-        HasNormalPComplement q H)
-    (hq_dvd : q ∣ Nat.card Q)
-    (hpnormal : ∀ T : Sylow q Q, centerIn (G := Q) (S : Subgroup Q) ≤ (T : Subgroup Q) → centerIn (G := Q) (S : Subgroup Q) = centerIn (G := Q) (T : Subgroup Q))
-    (hquot_not :
-      letI : (centerIn (G := Q) (S : Subgroup Q) : Subgroup Q).Normal := hZnormal
-      ¬ HasNormalPComplement q
-        (Q ⧸ (centerIn (G := Q) (S : Subgroup Q) : Subgroup Q))) :
-    letI : (centerIn (G := Q) (S : Subgroup Q) : Subgroup Q).Normal := hZnormal
-    ((S : Subgroup Q).map
-      (QuotientGroup.mk' (centerIn (G := Q) (S : Subgroup Q) : Subgroup Q))).Normal := by
-  classical
-  exact hkt_iv54_center_quotient_image_sylow_normal_from_minimal_counterexample
-    (Q := Q) (q := q) S hcenter_ne_sylow hproper hq_dvd hpnormal hquot_not
 
 private theorem hkt_iv54_center_quotient_raw_preimage_of_complement
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
@@ -1289,7 +1215,7 @@ private theorem hkt_iv54_center_quotient_raw_preimage_of_complement
     have hZsub_dvd : Nat.card (Z.subgroupOf (Kbar.comap π)) ∣ Nat.card (Kbar.comap π) :=
       Subgroup.card_subgroup_dvd_card (Z.subgroupOf (Kbar.comap π))
     have hZsub_card : Nat.card (Z.subgroupOf (Kbar.comap π)) = Nat.card Z :=
-      natCard_subgroupOf_eq Z (Kbar.comap π) hZ_le_preimage
+      rankThree_card_subgroupOf_eq Z (Kbar.comap π) hZ_le_preimage
     exact hq_dvd_Z.trans (by simpa [hZsub_card] using hZsub_dvd)
   have hpreimage_ne_bot : Kbar.comap π ≠ ⊥ := by
     intro hbot
@@ -1344,7 +1270,7 @@ private theorem hkt_iv54_center_quotient_raw_preimage_of_complement
   exact ((Fact.out : Nat.Prime q).coprime_iff_not_dvd.mp hKbar_coprime)
     (by simpa [hKbar_top] using hq_dvd_quot)
 
-private theorem hkt_iv54_center_quotient_complement_lift_from_extension
+public theorem hkt_iv54_center_quotient_complement_lift_from_extension
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
     (_S : Sylow q Q) (preimage : Subgroup Q)
     (hpreimage_normal : preimage.Normal)
@@ -1357,34 +1283,6 @@ private theorem hkt_iv54_center_quotient_complement_lift_from_extension
   let : preimage.Normal := hpreimage_normal
   exact hkt_hasNormalPComplement_of_normal_subgroup_and_pgroup_quotient
     (G := Q) (p := q) preimage hquot_preimage_p hpreimage_has_complement
-
-private theorem hkt_iv54_center_quotient_complement_lift_core
-    {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
-    (S : Sylow q Q) (preimage : Subgroup Q)
-    (hpreimage_normal : preimage.Normal)
-    (hquot_preimage_p :
-      letI : preimage.Normal := hpreimage_normal
-      IsPGroup q (Q ⧸ preimage))
-    (hpreimage_has_complement : HasNormalPComplement q preimage) :
-    HasNormalPComplement q Q := by
-  classical
-  exact hkt_iv54_center_quotient_complement_lift_from_extension
-    (Q := Q) (q := q) S preimage hpreimage_normal hquot_preimage_p
-    hpreimage_has_complement
-
-private theorem hkt_iv54_center_quotient_complement_lifts_from_preimage
-    {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
-    (S : Sylow q Q) (preimage : Subgroup Q)
-    (hpreimage_normal : preimage.Normal)
-    (hquot_preimage_p :
-      letI : preimage.Normal := hpreimage_normal
-      IsPGroup q (Q ⧸ preimage))
-    (hpreimage_has_complement : HasNormalPComplement q preimage) :
-    HasNormalPComplement q Q := by
-  classical
-  exact hkt_iv54_center_quotient_complement_lift_core
-    (Q := Q) (q := q) S preimage hpreimage_normal hquot_preimage_p
-    hpreimage_has_complement
 
 private theorem hkt_iv54_center_quotient_nonpnilpotent_forces_sylow_normal
     {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
@@ -1405,7 +1303,7 @@ private theorem hkt_iv54_center_quotient_nonpnilpotent_forces_sylow_normal
     (S : Subgroup Q).Normal := by
   classical
   have himage :=
-    hkt_iv54_center_quotient_nonpnilpotent_minimal_counterexample_step
+    hkt_iv54_center_quotient_image_sylow_normal_from_minimal_counterexample
       (Q := Q) (q := q) S hcenter_ne_sylow hproper hq_dvd hpnormal
       (by simpa using hquot_not)
   exact hkt_iv54_center_quotient_sylow_normal_lift_from_image_direct
@@ -1435,7 +1333,7 @@ private theorem hkt_iv54_center_quotient_pnilpotent_lifts_complement
       (Q := Q) (q := q) S hq_dvd hpnormal hcenter_ne_sylow hquot_comp
   have hpreimage_has_complement : HasNormalPComplement q preimage :=
     hproper preimage hpreimage_ne_bot hpreimage_ne_top hpreimage_q_dvd_card
-  exact hkt_iv54_center_quotient_complement_lifts_from_preimage
+  exact hkt_iv54_center_quotient_complement_lift_from_extension
     (Q := Q) (q := q) S preimage hpreimage_normal hquot_preimage_p
     hpreimage_has_complement
 
@@ -1544,7 +1442,7 @@ private theorem hkt_grun_second_hasNormalPComplement_of_pNormal_minimal_non_pnil
       (Q := Q) (q := q) hproper S hq_dvd hnot_burnside hS_not_normal
       hpnormal (by simpa [ZN] using hZNtop)
   · have hS_le_ZN : (S : Subgroup Q) ≤ ZN := by
-      simpa [ZN] using sylow_le_normalizer_centerIn (Q := Q) (q := q) S
+      simpa [ZN] using hkt_huppert_iv52_sylow_le_normalizer_centerIn (Q := Q) (q := q) S
     have hZN_ne_bot : ZN ≠ ⊥ := by
       intro hbot
       have hS_le_bot : (S : Subgroup Q) ≤ ⊥ := by
@@ -1726,19 +1624,6 @@ public theorem huppertIV58_hasNormalPComplement_of_no_noncomplement_pSubgroups
           (hkt_iv54_hasNormalPComplement_of_no_noncomplement_pSubgroups_of_normal_sylow
             (Q := Q) (q := q) hbad_empty S hq_dvd hSnormal)
       · exact hkt_hasNormalPComplement_of_not_dvd_card (Q := Q) (p := q) hq_dvd
-
-/-- Huppert IV.5.4(a): in the minimal non-`q`-nilpotent setup, the Sylow
-`q`-subgroup is normal. -/
-public theorem huppert_IV_5_4_a_invariant_sylow_of_minimal_non_pnilpotent
-    {Q : Type u} [Group Q] [Finite Q] {q : ℕ} [Fact q.Prime]
-    (hproper :
-      ∀ H : Subgroup Q, H ≠ ⊥ → H ≠ ⊤ → q ∣ Nat.card H →
-        HasNormalPComplement q H)
-    (hnot : ¬ HasNormalPComplement q Q)
-    (S : Sylow q Q) (hq_dvd : q ∣ Nat.card Q) :
-    (S : Subgroup Q).Normal :=
-  hkt_frobenius_normal_sylow_of_minimal_non_pnilpotent
-    (Q := Q) (q := q) hproper hnot S hq_dvd
 
 end External
 end CFSG.BenderSuzuki

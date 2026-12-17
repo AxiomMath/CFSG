@@ -19,24 +19,11 @@ namespace Struct
 
 variable {D : Type} [Group D] [Finite D]
 
-theorem sq_mem_of_index_le_two {Kb : Subgroup D} [Kb.Normal] (h : Kb.index ≤ 2) (x : D) :
-    x ^ 2 ∈ Kb := by
-  have h0 : Kb.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  have h12 : Kb.index = 1 ∨ Kb.index = 2 := by omega
-  rcases h12 with h1 | h2
-  · have hx : x ∈ Kb := by
-      rw [Subgroup.index_eq_one] at h1
-      rw [h1]
-      trivial
-    exact Kb.pow_mem hx 2
-  · have := Subgroup.pow_index_mem Kb x
-    rwa [h2] at this
-
 theorem top_eq_sup_of_sq_mem {D₁ D₂ Kb : Subgroup D} [Kb.Normal]
     (hT : IsGoldschmidtTriple D₁ D₂) (hsq : ∀ x : D, x ^ 2 ∈ Kb) :
     (⊤ : Subgroup D) = Kb ⊔ (D₁ ⊓ D₂) ∧ twoResidual D₁ ≤ Kb ∧ twoResidual D₂ ≤ Kb := by
   obtain ⟨T, hTe⟩ := hT.sylow
-  have hS : IsSylowTwoOf (D₁ ⊓ D₂) ⊤ := hTe ▸ isSylowTwoOf_top_of_sylow T
+  have hS : IsSylowTwoOf (D₁ ⊓ D₂) ⊤ := hTe ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow T
   have hKn : Subgroup.normalizer (Kb : Set D) = ⊤ :=
     Subgroup.normalizer_eq_top_iff.mpr inferInstance
   have hle : ∀ {X : Subgroup D}, D₁ ⊓ D₂ ≤ X → X ≤ Kb ⊔ (D₁ ⊓ D₂) := fun {X} hX =>
@@ -57,32 +44,6 @@ theorem top_eq_sup_of_sq_mem {D₁ D₂ Kb : Subgroup D} [Kb.Normal]
   intro g _
   have : g ∈ D₁ ⊔ D₂ := by rw [hT.gen]; trivial
   exact (sup_le h1 h2) this
-
-theorem isQuasisimple_of_simple_nonab {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (hnc : ∃ a b : Y, a * b ≠ b * a) : CFSG.IsQuasisimple Y := by
-  have hZ : Subgroup.center Y = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  have hperf : Group.IsPerfect Y := by
-    refine ⟨?_⟩
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Y) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnc
-      have : ⁅a, b⁆ ∈ commutator Y :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_def] at this
-      exact hab (mul_inv_eq_iff_eq_mul.mp (mul_inv_eq_one.mp this))
-    · exact h
-  let e : Y ⧸ Subgroup.center Y ≃* Y :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨hperf, e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ := hnc
-  refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
-  have := congrArg e h
-  simpa using this
 
 theorem exists_noncomm_of_simple {D₁ D₂ Kb : Subgroup D} [Kb.Normal]
     (hT : IsGoldschmidtTriple D₁ D₂) (hsq : ∀ x : D, x ^ 2 ∈ Kb) (hs : IsSimpleGroup ↥Kb) :
@@ -137,7 +98,7 @@ theorem exists_noncomm_of_simple {D₁ D₂ Kb : Subgroup D} [Kb.Normal]
 theorem isComponent_of_simple {D₁ D₂ Kb : Subgroup D} [Kb.Normal]
     (hT : IsGoldschmidtTriple D₁ D₂) (hsq : ∀ x : D, x ^ 2 ∈ Kb) (hs : IsSimpleGroup ↥Kb) :
     CFSG.IsComponent Kb :=
-  ⟨@isQuasisimple_of_simple_nonab _ _ hs (exists_noncomm_of_simple hT hsq hs),
+  ⟨@LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple _ _ hs (exists_noncomm_of_simple hT hsq hs),
     Subgroup.Normal.isSubnormal ‹_›⟩
 
 theorem idx2Comp_of_data {D₁ D₂ : Subgroup D} (hT : IsGoldschmidtTriple D₁ D₂)
@@ -148,7 +109,7 @@ theorem idx2Comp_of_data {D₁ D₂ : Subgroup D} (hT : IsGoldschmidtTriple D₁
   obtain ⟨hsup, h1, h2⟩ := top_eq_sup_of_sq_mem (Kb := Kb) hT hsq
   refine ⟨Kb, ⟨?_, Subgroup.Normal.isSubnormal hKn⟩, hKn, hcore, hsup, h1, h2⟩
   rcases hq with hs | hq
-  · exact @isQuasisimple_of_simple_nonab _ _ hs (exists_noncomm_of_simple hT hsq hs)
+  · exact @LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple _ _ hs (exists_noncomm_of_simple hT hsq hs)
   · exact hq
 
 end Struct

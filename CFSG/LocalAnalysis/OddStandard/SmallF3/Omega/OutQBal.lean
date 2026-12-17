@@ -32,12 +32,6 @@ theorem aor_isSolvTwoCompSL23In_map {Y : Type} [Group Y] {A : Subgroup Y} {W : S
   rw [h2]
   exact h
 
-theorem aor_mem_oPrimeResidualOf_of_two_element {Y : Type} [Group Y] {V : Subgroup Y} {q : Y}
-    (hq : q ∈ V) (h2 : ∃ k : ℕ, q ^ (2 ^ k) = 1) : q ∈ oPrimeResidualOf 2 V := by
-  obtain ⟨k, hk⟩ := h2
-  refine Subgroup.mem_map.mpr ⟨⟨q, hq⟩, ?_, rfl⟩
-  exact Subgroup.mem_closure_of_mem ⟨k, Subtype.ext (by simpa using hk)⟩
-
 theorem aor_balance_two_elements {Y : Type} [Group Y] [Finite Y] (x : Y) (hx : orderOf x = 2)
     (K : Subgroup Y) (hKc : K ≤ centralizer ({x} : Set Y))
     (hKs : (K.subgroupOf (centralizer ({x} : Set Y))).IsSubnormal)

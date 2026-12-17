@@ -151,11 +151,6 @@ variable
     {τ : Tag} {p₀ : ℕ} [Fact p₀.Prime] {k : Type} [Field k] [CharP k p₀] [IsAlgClosed k]
   (D : OrthogonalSemilinearFixedRootDatum τ p₀ k)
 
-theorem fixedRootSpan_mono
-    {S S' : Set (Fin τ.rank → ℤ)} (h : S ⊆ S') :
-    D.fixedRootSpan S ≤ D.fixedRootSpan S' := fun _ hy =>
-  D.mem_fixedRootSpan.2 ⟨rootSpan_mono h (D.mem_fixedRootSpan.1 hy).1, (D.mem_fixedRootSpan.1 hy).2⟩
-
 theorem exists_fixedUnipotent_eq_mul
     {O : Set (Fin τ.rank → ℤ)} (hO : O ∈ D.orbits)
     {u : adjointGroup τ k} (hu : u ∈ D.fixedUnipotent) :

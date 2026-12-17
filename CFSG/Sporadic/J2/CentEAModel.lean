@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.J2.CentEAFacts
 public import Certificates.Certificate1053001
+import CFSG.Shared.Certificates.Kernel.GH74.J2CentEAF
 
 public section
 
@@ -14,7 +15,7 @@ open scoped commutatorElement
 
 private theorem j2CentEACheck_parts :
     j2CommSqOK = true ∧ j2ERankOK = true ∧ j2C2BSqOK = true := by
-  have h := Certificates.certificate1053001
+  have h := CertificateChecks.KernelGH74.J2CentEA.check_ok
   simp only [j2CentEACheck, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -38,7 +39,7 @@ theorem exists_comm_sq_ne_one_of_mem_Ysub
   have hc := rep_commutatorT hrepe hrep (inv_rep_of_mem hEinv hT hrepe)
     (inv_rep_of_mem hYinv hG hrep)
   have h2 : tblEq 315 (commSqT T G) (idT 315) = true :=
-    (tblEq_iff_eq (Rep.compT hc hc) (Rep.idT hn315)).2 h1
+    (KS.Tbl.tblEq_iff_eq (Rep.compT hc hc) (Rep.idT hn315)).2 h1
   rw [h2] at hne
   exact Bool.false_ne_true hne
 
@@ -63,7 +64,7 @@ private theorem j2ERank_entry {X Y Z : Table}
 
 private theorem tblEq_eq_false_of_ne {S T : Table} {g h : Equiv.Perm (Fin 315)}
     (hS : Rep 315 S g) (hT : Rep 315 T h) (hne : g ≠ h) : tblEq 315 S T = false :=
-  Bool.eq_false_iff.2 fun e => hne ((tblEq_iff_eq hS hT).1 e)
+  Bool.eq_false_iff.2 fun e => hne ((KS.Tbl.tblEq_iff_eq hS hT).1 e)
 
 theorem card_le_four_of_le_Esub
     {A : Subgroup (Equiv.Perm (Fin 315))} (hA : A ≤ Esub)
@@ -80,7 +81,7 @@ theorem card_le_four_of_le_Esub
     (commTT_iff hry hrz).2 (hc y hy z hz), tblEq_eq_false_of_ne hry hrx hyx,
     tblEq_eq_false_of_ne hrz hrx hzx, tblEq_eq_false_of_ne hrz hry hzy, Bool.and_true,
     Bool.not_true, Bool.false_or] at h
-  exact (tblEq_iff_eq hrz (Rep.compT hrx hry)).1 h
+  exact (KS.Tbl.tblEq_iff_eq hrz (Rep.compT hrx hry)).1 h
 
 theorem orderOf_ne_four_of_mem_cent_tB
     {y : Equiv.Perm (Fin 315)}
@@ -92,8 +93,8 @@ theorem orderOf_ne_four_of_mem_cent_tB
     Array.all_eq_true_iff_forall_mem.1 j2CentEACheck_parts.2.2 T hT
   intro h4
   have hy4 : y ^ 4 = 1 := by rw [← h4]; exact pow_orderOf_eq_one y
-  rw [(tblEq_iff_eq (Rep.powT hn315 hrep 4) (Rep.idT hn315)).2 hy4, Bool.not_true,
-    Bool.false_or, tblEq_iff_eq (Rep.powT hn315 hrep 2) (Rep.idT hn315)] at h
+  rw [(KS.Tbl.tblEq_iff_eq (Rep.powT hn315 hrep 4) (Rep.idT hn315)).2 hy4, Bool.not_true,
+    Bool.false_or, KS.Tbl.tblEq_iff_eq (Rep.powT hn315 hrep 2) (Rep.idT hn315)] at h
   have := orderOf_dvd_of_pow_eq_one h
   rw [h4] at this
   norm_num at this

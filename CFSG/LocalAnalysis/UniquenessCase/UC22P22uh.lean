@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection4.lemma_4_5_a
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Data.Nat.Choose.Cast
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -14,46 +17,6 @@ open CFSG.Open Subgroup
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem uc22p22u_pow_mul_of_commutator {H : Type*} [Group H] {x y c : H} (hyx : y * x = x * y * c)
-    (hcy : Commute c y) (n : ℕ) : y ^ n * x = x * y ^ n * c ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc y ^ (n + 1) * x = y * (y ^ n * x) := by rw [pow_succ', mul_assoc]
-      _ = y * (x * y ^ n * c ^ n) := by rw [ih]
-      _ = (y * x) * y ^ n * c ^ n := by simp only [mul_assoc]
-      _ = x * y * c * y ^ n * c ^ n := by rw [hyx]
-      _ = x * y * (c * y ^ n) * c ^ n := by simp only [mul_assoc]
-      _ = x * y * (y ^ n * c) * c ^ n := by rw [(hcy.pow_right n).eq]
-      _ = x * y ^ (n + 1) * c ^ (n + 1) := by
-        rw [pow_succ' y n, pow_succ' c n]; simp only [mul_assoc]
-
-theorem uc22p22u_mul_pow_of_commutator {H : Type*} [Group H] {x y c : H} (hyx : y * x = x * y * c)
-    (hcx : Commute c x) (hcy : Commute c y) (n : ℕ) :
-    (x * y) ^ n = x ^ n * y ^ n * c ^ n.choose 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hck : Commute (c ^ n.choose 2) x := hcx.pow_left _
-    have hcky : Commute (c ^ n.choose 2) y := hcy.pow_left _
-    have hcc : Commute (c ^ n * c ^ n.choose 2) y := (hcy.pow_left n).mul_left hcky
-    calc (x * y) ^ (n + 1) = (x * y) ^ n * (x * y) := pow_succ _ _
-      _ = x ^ n * y ^ n * c ^ n.choose 2 * (x * y) := by rw [ih]
-      _ = x ^ n * y ^ n * (c ^ n.choose 2 * x) * y := by simp only [mul_assoc]
-      _ = x ^ n * y ^ n * (x * c ^ n.choose 2) * y := by rw [hck.eq]
-      _ = x ^ n * (y ^ n * x) * c ^ n.choose 2 * y := by simp only [mul_assoc]
-      _ = x ^ n * (x * y ^ n * c ^ n) * c ^ n.choose 2 * y := by
-        rw [uc22p22u_pow_mul_of_commutator hyx hcy n]
-      _ = x ^ (n + 1) * y ^ n * (c ^ n * c ^ n.choose 2) * y := by
-        rw [pow_succ x n]; simp only [mul_assoc]
-      _ = x ^ (n + 1) * y ^ n * y * (c ^ n * c ^ n.choose 2) := by
-        rw [mul_assoc _ (c ^ n * c ^ n.choose 2) y, hcc.eq, ← mul_assoc]
-      _ = x ^ (n + 1) * y ^ (n + 1) * c ^ (n + 1).choose 2 := by
-        have hch : (n + 1).choose 2 = n + n.choose 2 := by
-          rw [Nat.choose_succ_succ', Nat.choose_one_right]
-        rw [hch, pow_add c, pow_succ y n]
-        simp only [mul_assoc]
 
 omit [Finite G] in
 theorem uc22p22u_omega1p_exponent {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {R : Subgroup G}
@@ -76,10 +39,10 @@ theorem uc22p22u_omega1p_exponent {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {R : 
     have hcx := hcen x hx
     have hcy := hcen y hy
     have hcp : c ^ p = 1 := by
-      have h := uc22p22u_pow_mul_of_commutator hyx hcy p
+      have h := pow_mul_of_comm hyx hcy p
       rw [hy1, one_mul, mul_one] at h
       exact mul_eq_left.1 h.symm
-    rw [uc22p22u_mul_pow_of_commutator hyx hcx hcy p, hx1, hy1, one_mul, one_mul]
+    rw [mul_pow_class_two hyx hcx hcy p, hx1, hy1, one_mul, one_mul]
     obtain ⟨k, hk⟩ := hp.dvd_choose_self two_ne_zero hp3
     rw [hk, pow_mul, hcp, one_pow]
   intro x hx
@@ -150,7 +113,7 @@ theorem uc22p22u_card_le_pow_pRank {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Y :
   have hmax : ∀ y ∈ Y, (∀ e ∈ E, y * e = e * y) → y ∈ E := by
     intro y hy hc
     have hEy : IsElemAbelian p (E ⊔ zpowers y) :=
-      IsElemAbelian.sup_of_commute hE (isElemAbelian_zpowers (hexp y hy)) fun a ha b hb => by
+      IsElemAbelian.sup_of_commute hE (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hexp y hy)) fun a ha b hb => by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
         have hay : Commute a y := (hc a ha).symm
         exact (hay.zpow_right k).eq
@@ -162,7 +125,7 @@ theorem uc22p22u_card_le_pow_pRank {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Y :
       exact Nat.pow_le_pow_right hp.pos hkm
     have hEq : E ⊔ zpowers y = E := (Subgroup.eq_of_le_of_card_ge le_sup_left hcard).symm
     rw [← hEq]
-    exact mem_sup_right (mem_zpowers y)
+    exact Subgroup.mem_sup_right (mem_zpowers y)
   have hCE : Y ⊓ centralizer (E : Set G) = E := by
     refine le_antisymm (fun y hy => hmax y hy.1 fun e he => ?_) fun e he =>
       ⟨hEY he, Subgroup.mem_centralizer_iff.2 fun a ha => (hE.comm he ha).symm⟩
@@ -190,10 +153,10 @@ theorem uc22p22u_card_le_pow_pRank {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Y :
       by_cases hBeq : B = E
       · rw [hBeq, hCE, pow_two]
       · obtain ⟨s, hsE, hsB⟩ : ∃ s ∈ E, s ∉ B :=
-          IsConcreteLE.not_le_iff_exists.1 fun h => hBeq (le_antisymm hBE h)
+          not_le_iff_exists_mem_notMem.1 fun h => hBeq (le_antisymm hBE h)
         have hB'E : B ⊔ zpowers s ≤ E := sup_le hBE (Subgroup.zpowers_le.2 hsE)
         have hBB' : B < B ⊔ zpowers s := lt_of_le_of_ne le_sup_left fun h =>
-          hsB (h ▸ mem_sup_right (mem_zpowers s))
+          hsB (h ▸ Subgroup.mem_sup_right (mem_zpowers s))
         have ih' := ih _ hBB' hB'E
         obtain ⟨i, hi⟩ := hpow B hBE
         obtain ⟨j, hj⟩ := hpow _ hB'E

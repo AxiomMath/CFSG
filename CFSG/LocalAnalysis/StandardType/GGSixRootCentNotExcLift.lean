@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummand
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofExcLayerBasic
 public import CFSG.LieType.ChevTwo.Layered
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofExc
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -36,19 +37,6 @@ section Generic
 
 variable {A B : Type} [Group A] [Group B]
 
-theorem nontrivial_of_open_isQuasisimple {Q : Type*} [Group Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) : Nontrivial Q := by
-  have := hQ.2
-  exact (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-
-theorem ggRCS_commutator_subgroupOf_normal (H : Subgroup A) :
-    (⁅H, H⁆.subgroupOf H).Normal := by
-  have h : ⁅H, H⁆.subgroupOf H = commutator ↥H := by
-    rw [← Subgroup.map_subtype_commutator H]
-    exact Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
-  rw [h]
-  exact Subgroup.commutator_normal ⊤ ⊤
-
 theorem ggRCS_central_lift [Finite A] (φ : A →* B) (hφ : Function.Surjective φ)
     (hker : φ.ker ≤ Subgroup.center A) {C : Subgroup B} (hC : CFSG.Open.IsComponentOf C ⊤) :
     CFSG.Open.IsComponentOf ⁅C.comap φ, C.comap φ⁆ ⊤ ∧
@@ -60,7 +48,7 @@ theorem ggRCS_central_lift [Finite A] (φ : A →* B) (hφ : Function.Surjective
   set N := ⁅M, M⁆ with hN
   have hCperf : ⁅C, C⁆ = C := Subgroup.isPerfect_iff.mp ⟨hC.2.2.1⟩
   have hmapN : N.map φ = C :=
-    CFSG.ClassicalInvolution.RouteD.Exotic.map_commutator_comap_eq φ hφ hCperf
+    map_commutator_comap φ hφ hCperf
   have hNq : CFSG.Open.IsQuasisimple ↥N :=
     CFSG.ClassicalInvolution.RouteD.Exotic.isQuasisimple_commutator_comap φ hφ hker hC.2.2
   have hNM : N ≤ M := Subgroup.commutator_le_self M
@@ -94,7 +82,7 @@ theorem ggRCS_isQuasisimple_map_of_solvable_ker (φ : A →* B) (_hφ : Function
     intro hle
     have hCsolv : Group.IsSolvable ↥C :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
-    have : Nontrivial ↥C := nontrivial_of_open_isQuasisimple hC
+    have : Nontrivial ↥C := ComponentClassification.Quasisimple.nontrivial hC
     have : Group.IsPerfect ↥C := ⟨hC.1⟩
     exact Group.IsPerfect.not_isSolvable ↥C hCsolv
   have hnatC : CFSG.IsQuasisimple ↥C :=
@@ -122,7 +110,7 @@ theorem ggRCS_component_map_solvable_ker [Finite A] (φ : A →* B)
     intro hle
     have hCsolv : Group.IsSolvable ↥C :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
-    have : Nontrivial ↥C := nontrivial_of_open_isQuasisimple hC.2.2
+    have : Nontrivial ↥C := ComponentClassification.Quasisimple.nontrivial hC.2.2
     have : Group.IsPerfect ↥C := ⟨hC.2.2.1⟩
     exact Group.IsPerfect.not_isSolvable ↥C hCsolv
   have hψker : (φ.subgroupMap C).ker ≤ Subgroup.center ↥C := by
@@ -167,7 +155,7 @@ theorem ggRCS_map_injOn_components_of_solvable_ker [Finite A] (φ : A →* B)
     have hperf : ⁅C₁.map φ, C₁.map φ⁆ = C₁.map φ := Subgroup.isPerfect_iff.mp ⟨hq.2.2.1⟩
     have hDne : C₁.map φ ≠ ⊥ := by
       intro hbot
-      have : Nontrivial ↥(C₁.map φ) := nontrivial_of_open_isQuasisimple hq.2.2
+      have : Nontrivial ↥(C₁.map φ) := ComponentClassification.Quasisimple.nontrivial hq.2.2
       have hsub : Subsingleton ↥(C₁.map φ) := by rw [hbot]; infer_instance
       obtain ⟨a, b, hab⟩ := ‹Nontrivial ↥(C₁.map φ)›.exists_pair_ne
       exact hab (hsub.elim a b)

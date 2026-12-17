@@ -460,3 +460,41 @@ theorem minusDatum_posPart_inf_negPart {K : Type} [Field K] [Finite K] {b c : K}
   omega
 
 end CFSG.LieType.Universal.Spin.Twisted
+
+end
+
+namespace CFSG.HardMathSupport.Curtis.NaturalModuleCensus
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.Universal.Spin.Twisted
+open CFSG.LieType.Universal
+variable {n : ℕ}
+
+public theorem epsHt_single (i : Fin (n - 1)) (z : ℤ) :
+    epsHt n (Pi.single i z) = (((n - 1 : ℕ) : ℤ) - i) * z := by
+  simp [epsHt, Pi.single_apply]
+
+end CFSG.HardMathSupport.Curtis.NaturalModuleCensus
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.Universal.Spin.Twisted
+open scoped Matrix
+
+public theorem c2slomqmn_epsHt_le {n : ℕ}
+    (a : Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) :
+    epsHt n (minusWt n a) ≤ ((n - 1 : ℕ) : ℤ) := by
+  rcases a with a | a | a
+  · simp only [minusWt, HardMathSupport.Curtis.NaturalModuleCensus.epsHt_single]
+    have ha : (a : ℤ) ≤ ((n - 1 : ℕ) : ℤ) := by
+      have := a.2
+      omega
+    linarith
+  · simp only [minusWt, HardMathSupport.Curtis.NaturalModuleCensus.epsHt_single]
+    have ha : (a : ℤ) < ((n - 1 : ℕ) : ℤ) := by
+      have := a.2
+      omega
+    linarith
+  · simp only [minusWt, map_zero]
+    positivity
+
+end CFSG.LocalAnalysis.WeakClosure81

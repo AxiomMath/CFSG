@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight8xK85
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight8xKLeaves2Proofs
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight8xKList880SylowGen
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight8xKList880NotSL3
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -24,7 +25,7 @@ theorem r885_dataOfSetup
   have hSE5 := PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
   have hG3 := CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hSE3 : PartOne.Section7.StronglyEmbeddedThree :=
-    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   have hSg := UC6S846.sigmaStd_dataOfSetup hS S
   have h63 := r6_3_dataOfSetup hS hUC hC S

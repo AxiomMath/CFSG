@@ -27,17 +27,6 @@ theorem uc22p22r_ru_commOn_inv (L : Subgroup H) : CFSG.HardMathSupport.Meierfran
   have h' := add_mem h hu
   rwa [sub_add_cancel] at h'
 
-theorem uc22p22r_ru_commOn_cent {L : Subgroup H} {c : H} (hc : c ∈ Subgroup.centralizer (L : Set H))
-    {w : Vmod} (hw : w ∈ commOn ρ L ⊤) : ρ c w ∈ commOn ρ L ⊤ := by
-  induction hw using Submodule.span_induction with
-  | mem y hy =>
-    obtain ⟨a, ha, u, -, rfl⟩ := hy
-    rw [map_sub, uc22p22r_ru_comm ρ hc ha]
-    exact Submodule.subset_span ⟨a, ha, ρ c u, Submodule.mem_top, rfl⟩
-  | zero => rw [map_zero]; exact Submodule.zero_mem _
-  | add x y _ _ hx hy => rw [map_add]; exact add_mem hx hy
-  | smul r x _ hx => rw [map_smul]; exact Submodule.smul_mem _ r hx
-
 theorem uc22p22r_ru_fixOn_sup (U S : Subgroup H) (W : Submodule (ZMod 2) Vmod) :
     fixOn ρ (U ⊔ S) W = fixOn ρ U (fixOn ρ S W) := by
   simp only [fixOn, fixSub_sup]
@@ -398,7 +387,7 @@ theorem uc22p22r_F1W_natL2 {L : Subgroup H} {n p : ℕ} (hp : p.Prime) (hp2 : p 
     {c : H} (hc : c ∈ Subgroup.centralizer (L : Set H)) {k : ℕ} (hck : c ^ (p ^ k) = 1) :
     ∀ w ∈ commOn ρ L ⊤, ρ c w = w :=
   uc22p22r_ru_natL2_fix ρ hp (uc22p22g_not_dvd_pred hp hp2 hpn) hnat hc
-    (fun _ hw => uc22p22r_ru_commOn_cent ρ hc hw) hck
+    (fun _ hw => uc22p22r_rank8_cent_mem ρ hc hw) hck
 
 omit [Finite Vmod] in
 theorem uc22p22r_F2W_natL2 {L : Subgroup H} {n p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -417,7 +406,7 @@ theorem uc22p22r_F2W_natL2 {L : Subgroup H} {n p : ℕ} (hp : p.Prime) (hp2 : p 
     refine le_antisymm (fun x hx => (mem_fixOn.1 hx).1) fun w hw => mem_fixOn.2 ⟨hw, fun s hs => ?_⟩
     obtain ⟨m, hm⟩ := hS₂2 ⟨s, hs⟩
     exact uc22p22r_ru_natL2_fix ρ Nat.prime_two hodd hnat (hS₂ hs)
-      (fun _ hx => uc22p22r_ru_commOn_cent ρ (hS₂ hs) hx) (congrArg Subtype.val hm) w hw
+      (fun _ hx => uc22p22r_rank8_cent_mem ρ (hS₂ hs) hx) (congrArg Subtype.val hm) w hw
   have hQ1 : (Q : Subgroup ↥L) ≠ ⊥ := by
     have hcard := uc22p22r_ru_card_sylow (e.trans CFSG.Walter.psl2MulEquivSL2OfCharTwo) Q
     intro h
@@ -437,7 +426,7 @@ theorem uc22p22r_F1W_omegaMinus {L : Subgroup H} {k p : ℕ} (hp : p.Prime) (hp2
   obtain ⟨hk, hq1, hq2, hq3⟩ := uc22p22h_numerics hp hp2 hpk
   have hW := uc22p22r_ru_commOn_inv ρ L
   have hcW : ∀ g ∈ Subgroup.centralizer (L : Set H), ∀ w ∈ commOn ρ L ⊤, ρ g w ∈ commOn ρ L ⊤ :=
-    fun _ hg _ hw => uc22p22r_ru_commOn_cent ρ hg hw
+    fun _ hg _ hw => uc22p22r_rank8_cent_mem ρ hg hw
   rcases hmods with h1 | h2
   · obtain ⟨F, _, _, _, hF, β, θ, hinv, hmem, hinj, hsurj, hact⟩ :=
       uc22p22h_pres ρ L hk (uc22p22r_ru_secSum_one h1)
@@ -497,7 +486,7 @@ theorem uc22p22r_F2W_omegaMinus {L : Subgroup H} {k p : ℕ} (hp : p.Prime) (hp2
       Nat.card ↥(fixOn ρ ((Q : Subgroup ↥L).map L.subtype) A) = 2 ^ k →
         fixOn ρ S₂ (commOn ρ L ⊤) ≠ ⊥ := by
     intro A hAW hAc
-    refine uc22p22r_ru_fixOn_ne_bot ρ hS₂2 (fun s hs _ hw => uc22p22r_ru_commOn_cent ρ (hS₂ hs) hw) ?_
+    refine uc22p22r_ru_fixOn_ne_bot ρ hS₂2 (fun s hs _ hw => uc22p22r_rank8_cent_mem ρ (hS₂ hs) hw) ?_
     intro hW0
     rw [hW0, le_bot_iff] at hAW
     rw [hAW, uc22p22h_card_fix_bot] at hAc

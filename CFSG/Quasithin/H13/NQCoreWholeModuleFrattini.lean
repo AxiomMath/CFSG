@@ -4,6 +4,7 @@ public import CFSG.Quasithin.SteinbergCCLocalSylowAction
 public import CFSG.Quasithin.H13.NQBlockControlledThompson
 public import CFSG.Quasithin.Background.A1bBasic
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -41,14 +42,6 @@ theorem normalizerFrattiniConj_eq_one_of {X : Subgroup G} {n : normalizer (X : S
   show CFSG.SectionRank.Ccomm.autQuotient _ (normalizerCoreQuotConj X n) = 1
   rw [hn, map_one]
 
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {y : G} (hA : y ∈ normalizer (A : Set G))
-    (hB : y ∈ normalizer (B : Set G)) : y ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro g
-  simp only [mem_inf]
-  rw [hA g, hB g]
-
 theorem exists_mul_of_isSylowOf' {p : ℕ} [Fact p.Prime] {B N : Subgroup G}
     (hB : CFSG.ABGLocalTools.IsSylowOf p B N) {k : G} (hkN : k ∈ normalizer (N : Set G)) :
     ∃ n ∈ N, ∃ m ∈ normalizer (B : Set G), k = n * m := by
@@ -59,7 +52,7 @@ theorem exists_mul_of_isSylowOf' {p : ℕ} [Fact p.Prime] {B N : Subgroup G}
     refine CFSG.ABGLocalTools.isSylowOf_of_card hle ?_
     rw [Subgroup.card_map_of_injective (MulAut.conj k).injective]
     exact hB.card_eq
-  obtain ⟨n, hn, hnk⟩ := NQBlock.exists_map_conj_eq_of_isSylowOf' hB hB'
+  obtain ⟨n, hn, hnk⟩ := SteinbergBS.isSylowOf_exists_map_conj hB hB'
   refine ⟨n, hn, n⁻¹ * k, ?_, by group⟩
   rw [mem_normalizer_iff]
   have key : ∀ b, b ∈ B ↔ k * b * k⁻¹ ∈ B.map (MulAut.conj n).toMonoidHom := by
@@ -168,19 +161,19 @@ theorem exists_mem_normalizer_pCoreOf_not_two_power {T D X : Subgroup G}
   have hRK : R ≤ K := by
     intro r hr
     rw [hmemK]
-    refine ⟨mem_sup_right (hRT hr), fun x hx => ?_⟩
+    refine ⟨Subgroup.mem_sup_right (hRT hr), fun x hx => ?_⟩
     have hrN : r ∈ N := hTN (hRT hr)
     have h1 : r * x * r⁻¹ * x⁻¹ ∈ X :=
       mul_mem ((mem_normalizer_iff.mp hrN x).mp hx) (inv_mem hx)
     have h2 : r * x * r⁻¹ * x⁻¹ ∈ R := by
       have h3 : x * r⁻¹ * x⁻¹ ∈ R :=
-        (mem_normalizer_iff.mp (hXTR (mem_sup_left hx)) _).mp (inv_mem hr)
+        (mem_normalizer_iff.mp (hXTR (Subgroup.mem_sup_left hx)) _).mp (inv_mem hr)
       have h4 : r * x * r⁻¹ * x⁻¹ = r * (x * r⁻¹ * x⁻¹) := by group
       rw [h4]
       exact mul_mem hr h3
     have hXRq : X ⊓ R ≤ q :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-        (fun y hy => mem_normalizer_inf (le_normalizer hy) (hXTR (mem_sup_left hy)))
+        (fun y hy => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hy) (hXTR (Subgroup.mem_sup_left hy)))
         ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_right)
     exact hXRq (mem_inf.mpr ⟨h1, h2⟩)
   have hfwd : ∀ x ∈ X, ∀ s ∈ T ⊓ K, x * s * x⁻¹ ∈ T ⊓ K := by
@@ -197,7 +190,7 @@ theorem exists_mem_normalizer_pCoreOf_not_two_power {T D X : Subgroup G}
   have hTKR : T ⊓ K ≤ R := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       (inf_le_left.trans le_sup_right) (sup_le (fun x hx => ?_)
-        (fun t ht => mem_normalizer_inf (le_normalizer ht) (hKn (mem_sup_right ht))))
+        (fun t ht => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer ht) (hKn (Subgroup.mem_sup_right ht))))
       (hT.1.to_le inf_le_left)
     rw [mem_normalizer_iff]
     intro s
@@ -210,9 +203,9 @@ theorem exists_mem_normalizer_pCoreOf_not_two_power {T D X : Subgroup G}
     exact hTsyl.inf_of_le_normalizer hKDT hKn
   have hdec : ∀ d ∈ D, ∃ y ∈ D ⊓ normalizer (R : Set G), ∃ t ∈ T, ∃ k ∈ K, d = k * y * t := by
     intro d hd
-    obtain ⟨k, hk, m, hm, rfl⟩ := exists_mul_of_isSylowOf' hRsyl (hKn (mem_sup_left hd))
+    obtain ⟨k, hk, m, hm, rfl⟩ := exists_mul_of_isSylowOf' hRsyl (hKn (Subgroup.mem_sup_left hd))
     have hmDT : m ∈ D ⊔ T := by
-      have := mul_mem (inv_mem (hKDT hk)) (mem_sup_left hd : k * m ∈ D ⊔ T)
+      have := mul_mem (inv_mem (hKDT hk)) (Subgroup.mem_sup_left hd : k * m ∈ D ⊔ T)
       rwa [inv_mul_cancel_left] at this
     have hmDT' : m ∈ ((D : Set G) * (T : Set G)) := by
       rw [← coe_mul_of_right_le_normalizer_left D T hTD]
@@ -221,7 +214,7 @@ theorem exists_mem_normalizer_pCoreOf_not_two_power {T D X : Subgroup G}
     refine ⟨y, mem_inf.mpr ⟨hy, ?_⟩, t, ht, k, hk, by group⟩
     have h1 : y = y * t * t⁻¹ := by group
     rw [h1]
-    exact mul_mem hm (inv_mem (hXTR (mem_sup_right ht)))
+    exact mul_mem hm (inv_mem (hXTR (Subgroup.mem_sup_right ht)))
   by_contra hcon
   push Not at hcon
   set ρ := normalizerFrattiniConj X with hρ
@@ -240,7 +233,7 @@ theorem exists_mem_normalizer_pCoreOf_not_two_power {T D X : Subgroup G}
     intro a
     have htD := hTD ht
     have htR : (t : G) ∈ normalizer ((normalizer (R : Set G) : Subgroup G) : Set G) :=
-      le_normalizer (hXTR (mem_sup_right ht))
+      le_normalizer (hXTR (Subgroup.mem_sup_right ht))
     rw [mem_normalizer_iff] at htD htR
     show (a : G) ∈ D ⊓ normalizer (R : Set G) ↔
       ((t * a * t⁻¹ : N) : G) ∈ D ⊓ normalizer (R : Set G)
@@ -261,7 +254,7 @@ theorem exists_mem_normalizer_pCoreOf_not_two_power {T D X : Subgroup G}
       refine normalizerFrattiniConj_eq_one_of ((normalizerCoreQuotConj_eq_one_iff _).mpr ?_)
       exact ((hmemK k).mp hk).2
     rw [hd', map_mul, map_mul, hρk, one_mul]
-    exact mul_mem (mem_sup_left ⟨⟨y, hyN⟩, hy, rfl⟩) (mem_sup_right ⟨⟨t, htN⟩, ht, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨⟨y, hyN⟩, hy, rfl⟩) (Subgroup.mem_sup_right ⟨⟨t, htN⟩, ht, rfl⟩)
   have hDAp : ⁅DA, DA⁆ = DA := by
     apply map_injective N.subtype_injective
     rw [map_commutator, Subgroup.map_subgroupOf_eq_of_le hDN]

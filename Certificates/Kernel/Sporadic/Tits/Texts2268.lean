@@ -109,11 +109,11 @@ theorem facts1 : allPermsOK 8775 titsFlagArrs = true ∧ allPermsOK 2925 titsASt
       arr2925_eq (by omega)]
   · rw [allLt_iff]
     intro j hj
-    rw [beta_eq, unpack_get hj, decide_eq_true_eq]
+    rw [beta_eq, SporSch.unpack_getT hj, decide_eq_true_eq]
     exact Nat.blt_eq ▸ allN_spec m0 j hj
   · rw [allLt_iff]
     intro j hj
-    rw [kappa_eq, unpack_get hj, decide_eq_true_eq]
+    rw [kappa_eq, SporSch.unpack_getT hj, decide_eq_true_eq]
     exact Nat.blt_eq ▸ allN_spec m1 j hj
 
 end CertificateChecks.KernelSpor.Tits2268

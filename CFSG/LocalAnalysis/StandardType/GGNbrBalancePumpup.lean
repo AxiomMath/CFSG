@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingTr
 public import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
 public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.ComponentInitial.PerfectOuterInjection
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,14 +47,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem center_eq_bot_of_simple_of_nonabelian [IsSimpleGroup G]
-    (hnab : ∃ a b : G, a * b ≠ b * a) :
-    Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a) hab
-
 theorem lBalanceIsKGroup_normalizer_of_kProper [Finite G] [IsSimpleGroup G]
     (hnab : ∃ a b : G, a * b ≠ b * a) (hK : KProper InCatalog G) {p : ℕ} (hp : p.Prime)
     {P : Subgroup G} (hP1 : P ≠ ⊥) (hP : IsPGroup p P) :
@@ -64,11 +60,11 @@ theorem lBalanceIsKGroup_normalizer_of_kProper [Finite G] [IsSimpleGroup G]
   · subst h
     have hG : IsPGroup p G := hP.of_equiv Subgroup.topEquiv
     have : Nontrivial (Subgroup.center G) := hG.center_nontrivial
-    rw [center_eq_bot_of_simple_of_nonabelian hnab] at this
+    rw [center_eq_bot_of_nonabelian hnab] at this
     exact not_nontrivial _ this
 
 theorem lBalancePLayer_le (p : ℕ) (Y : Subgroup G) : CFSG.Open.lBalancePLayer p Y ≤ Y :=
-  sSup_le fun _ hK => LBalance.subnormal_le hK.1
+  sSup_le fun _ hK => Open.IsSubnormal.le hK.1
 
 theorem lBalancePLayer_subgroupOf_normal (p : ℕ) (Y : Subgroup G) :
     ((CFSG.Open.lBalancePLayer p Y).subgroupOf Y).Normal := by
@@ -194,7 +190,7 @@ theorem facts_of_closure_pair {p : ℕ} {B : Subgroup G} {x : G} {L D J : Subgro
     hS.1.1.2 d hdB⟩
   rintro rfl
   have hD' : D = Subgroup.zpowers x := by
-    rw [hD, closure_pair_eq_sup, Subgroup.zpowers_one_eq_bot, sup_bot_eq]
+    rw [hD, ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, Subgroup.zpowers_one_eq_bot, sup_bot_eq]
   have hcard := hDJ.1.2.2.1
   rw [hD', Nat.card_zpowers] at hcard
   have hle := Nat.le_of_dvd hp.pos (orderOf_dvd_of_pow_eq_one hxp)
@@ -215,7 +211,7 @@ theorem eq_closure_pair_of_mem {p : ℕ} {B : Subgroup G} {x : G} {L D J : Subgr
     · exact hdD
   have hlt : Subgroup.zpowers x < Subgroup.closure {x, d} := by
     refine lt_of_le_of_ne ?_ fun h => hdx ?_
-    · rw [closure_pair_eq_sup]
+    · rw [ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers]
       exact le_sup_left
     · rw [h]
       exact Subgroup.subset_closure (Set.mem_insert_of_mem x rfl)
@@ -254,7 +250,7 @@ theorem lBalanceIsPComponent_pLayer_of_stdSub {p : ℕ} {B : Subgroup G} {x : G}
     le_inf inf_le_right (inf_le_left.trans (lBalancePLayer_le p _))
   have hJp : CFSG.Open.lBalanceIsPComponent p Y J :=
     lBalanceIsPComponent_of_isComponentOf
-      (LocalAnalysis.ComponentInitial.isComponentOf_of_le hJ0 hJY hYle)
+      (IsComponentOf.of_le_of_le hJ0 hJY hYle)
       (not_le_lBalancePrimeCore_of_dvd hpJ)
   have : ((CFSG.Open.lBalancePLayer p Y).subgroupOf Y).Normal :=
     lBalancePLayer_subgroupOf_normal p Y
@@ -282,8 +278,8 @@ theorem ggNbr_of_cycled {p : ℕ} {B : Subgroup G} {x : G} {L D J : Subgroup G}
   have : ((CFSG.Open.lBalancePLayer p X).subgroupOf X).Normal :=
     lBalancePLayer_subgroupOf_normal p X
   have hAX : CFSG.Open.lBalanceIsPComponent p X A :=
-    lBalanceIsPComponent_of_normal hLdX (LBalance.subnormal_le hA.1) hA
-  have hAXle : A ≤ X := LBalance.subnormal_le hAX.1
+    lBalanceIsPComponent_of_normal hLdX (Open.IsSubnormal.le hA.1) hA
+  have hAXle : A ≤ X := Open.IsSubnormal.le hAX.1
   have hA' : LargeEvenPComponent p X A :=
     (largeEvenPComponent_iff_lBalance p X A).2 ⟨hAXle, hAX⟩
   have hAsn : IsSubnormal A X := (AssemblyBPredicates.isSubnormal_iff_open A X).2 hAX.1
@@ -308,7 +304,7 @@ theorem ggNbr_of_cycled {p : ℕ} {B : Subgroup G} {x : G} {L D J : Subgroup G}
       largeEvenPPrimeCoreOf_le_of_isSubnormal hAsn
     have hKW : ⨆ (i : ℕ) (_ : i < p), A.map (MulAut.conj (x ^ i)).toMonoidHom ≤ W := by
       refine iSup₂_le fun i _ => hW1 _ ?_ ?_
-      · rw [← map_conj_eq_of_mem (Subgroup.pow_mem _ hxX i)]
+      · rw [← ggRCS_map_conj_eq_of_mem (Subgroup.pow_mem _ hxX i)]
         exact Subgroup.map_mono hAXle
       · have hxib : x ^ i * b = b * x ^ i := (hxb.pow_left i).eq
         rw [← zpowers_map_conj_of_commute hxib, ← Subgroup.map_commutator,
@@ -331,7 +327,7 @@ theorem ggNbr_of_cycled {p : ℕ} {B : Subgroup G} {x : G} {L D J : Subgroup G}
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
       exact ((Commute.zpow_left hxd k).symm).eq.symm
     have hb' : b ∈ ((Subgroup.zpowers x : Set G) * (Subgroup.zpowers d : Set G)) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left _ _ hdN, ← closure_pair_eq_sup, ← hD]
+      rw [← Subgroup.coe_mul_of_right_le_normalizer_left _ _ hdN, ← ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers, ← hD]
       exact hbD
     obtain ⟨u, hu, e, he, rfl⟩ := hb'
     have heN : e ∈ Subgroup.normalizer (A : Set G) := Subgroup.centralizer_le_normalizer _ (hzdA he)
@@ -388,9 +384,9 @@ theorem pumpup_of_stdSub (hPU : GGPumpupInput) {p : ℕ} {B : Subgroup G} {x : G
       x d hxd hox hod J (lBalanceIsPComponent_pLayer_of_stdSub hI hDJ hpJ hD) with
     ⟨hK, hxK⟩ | ⟨A, hA, hxA, hKA⟩
   · have hKX : CFSG.Open.lBalanceIsPComponent p X (ggLayerClosure p X J) :=
-      lBalanceIsPComponent_of_normal (lBalancePLayer_le p X) (LBalance.subnormal_le hK.1) hK
+      lBalanceIsPComponent_of_normal (lBalancePLayer_le p X) (Open.IsSubnormal.le hK.1) hK
     have hK' : LargeEvenPComponent p X (ggLayerClosure p X J) :=
-      (largeEvenPComponent_iff_lBalance p X _).2 ⟨LBalance.subnormal_le hKX.1, hKX⟩
+      (largeEvenPComponent_iff_lBalance p X _).2 ⟨Open.IsSubnormal.le hKX.1, hKX⟩
     refine ⟨hK', le_ggLayerClosure p X J, hxK, ?_⟩
     by_cases hc : (⁅ggLayerClosure p X J, Subgroup.zpowers x⁆ : Subgroup G) ≤
       LargeEvenPPrimeCoreOf p (ggLayerClosure p X J)

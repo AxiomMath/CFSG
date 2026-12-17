@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddPSL
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClExcCommon
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public noncomputable section
 
@@ -34,7 +35,7 @@ theorem field_three_false (hO : LieOrderFormulasInput) {K : Type} [Field K] [Fin
     exact Nat.pow_left_injective two_ne_zero h2
   have hex : ¬ (3 = 2 ∧ (Nat.card (fixedField K τ) = 2 ∨ Nat.card (fixedField K τ) = 3)) := by
     omega
-  have hD2 : IsPComponent 2 D := isPComponent_two_of_isComponent h.component.1
+  have hD2 : IsPComponent 2 D := GH74.E2.isPComponent_two_of_component h.component.1
   let D' : Subgroup ↥(CatalogueBHigherLinearField.fixedPSL 3 K τ) := D
   have hD' : Nat.card ↥D' = 360 := h.card_D
   obtain ⟨E⟩ := hiso hex 2 Nat.prime_two D' hD2
@@ -63,7 +64,7 @@ theorem graphField_three_false (hO : LieOrderFormulasInput) {K : Type} [Field K]
   obtain ⟨-, hhalf, hunitary, -, -, -, hcomp⟩ :=
     CatalogueBGraphField.odd_linear_graph_field_involution_fixed_p_components_native 3 K 3 2
       (by decide) (by norm_num) (by rw [hK]; norm_num) (by norm_num) A τ hτ hne1 hsq
-  have hD2 : IsPComponent 2 D := isPComponent_two_of_isComponent h.component.1
+  have hD2 : IsPComponent 2 D := GH74.E2.isPComponent_two_of_component h.component.1
   let D' : Subgroup ↥(CatalogueBGraphField.twistedFixedPSL 3 K A τ) := D
   have hD' : Nat.card ↥D' = 360 := h.card_D
   obtain ⟨-, ⟨E⟩⟩ := hcomp 2 Nat.prime_two D' hD2

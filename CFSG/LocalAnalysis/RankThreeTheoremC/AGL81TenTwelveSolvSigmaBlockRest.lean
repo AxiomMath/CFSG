@@ -19,15 +19,11 @@ public import CFSG.GroupTheory.RegularModuleThree
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.AThreePLiftAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaBlock
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMSide
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
@@ -88,6 +84,7 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.StronglyEmbedded.BenderNormalSeries
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -109,15 +106,6 @@ theorem pCore_eq_bot_of_not_dvd_card {H : Type*} [Group H] [Finite H] {p : ℕ} 
       exact hp (Nat.dvd_trans (dvd_pow_self p (Nat.pos_iff_ne_zero.1 h)) hdiv)
   rw [hk0, pow_zero] at hk
   exact Subgroup.card_eq_one.1 hk
-
-theorem not_isPerfect_perm_fin_three : ¬ Group.IsPerfect (Equiv.Perm (Fin 3)) := by
-  intro h
-  have htop : commutator (Equiv.Perm (Fin 3)) = ⊤ := Group.IsPerfect.commutator_eq_top
-  have hle := alternatingGroup.commutator_perm_le (α := Fin 3)
-  rw [htop] at hle
-  have hmem : Equiv.swap (0 : Fin 3) 1 ∈ alternatingGroup (Fin 3) := hle (Subgroup.mem_top _)
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_swap (by decide)] at hmem
-  exact absurd hmem (by decide)
 
 theorem pCore_three_perm_eq_bot_of_ne_three {n : ℕ} (hn : n ≠ 3) :
     CFSG.pCore 3 (Equiv.Perm (Fin n)) = ⊥ := by
@@ -148,7 +136,7 @@ theorem exists_subnormal_perm_three_of_mem_cZero {X : Type} [Group X] [Finite X]
         Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (CFSG.pCore 2 ↥T))
           (QuotientGroup.mk'_surjective _)
       obtain ⟨e⟩ := hT3
-      exact not_isPerfect_perm_fin_three
+      exact not_isPerfect_perm_three
         (Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective)
     · exact hshape.1
   let π := QuotientGroup.mk' (CFSG.pCore 2 ↥P)
@@ -175,16 +163,16 @@ theorem exists_subnormal_perm_three_of_mem_cZero {X : Type} [Group X] [Finite X]
       have h2 : (⟨(t : X), hle t.2⟩ : ↥P) ∈ CFSG.pCore 2 ↥P :=
         (QuotientGroup.eq_one_iff _).mp h1
       have h3 : (t : X) ∈ pCoreOf 2 P :=
-        (CFSG.mem_openPCoreOf_iff (G := X) (p := 2) (H := P)
+        (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (G := X) (p := 2) (H := P)
           (⟨(t : X), hle t.2⟩ : ↥P)).mpr h2
       rw [← hpc] at h3
-      exact (CFSG.mem_openPCoreOf_iff (G := X) (p := 2) (H := T) t).mp h3
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (G := X) (p := 2) (H := T) t).mp h3
     · intro ht
       have h1 : (t : X) ∈ pCoreOf 2 T :=
-        (CFSG.mem_openPCoreOf_iff (G := X) (p := 2) (H := T) t).mpr ht
+        (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (G := X) (p := 2) (H := T) t).mpr ht
       rw [hpc] at h1
       have h2 : (⟨(t : X), hle t.2⟩ : ↥P) ∈ CFSG.pCore 2 ↥P :=
-        (CFSG.mem_openPCoreOf_iff (G := X) (p := 2) (H := P)
+        (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (G := X) (p := 2) (H := P)
           (⟨(t : X), hle t.2⟩ : ↥P)).mp h1
       have h3 : π (⟨(t : X), hle t.2⟩ : ↥P) = 1 :=
         (QuotientGroup.eq_one_iff _).mpr h2

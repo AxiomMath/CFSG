@@ -12,6 +12,8 @@ import CFSG.Assembly.GL83StatedBridge
 import CFSG.Timmesfeld.Orders.ClassicalLinear
 import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Centralizer
 import CFSG.GroupTheory.CenterlessInnerCentralizer
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -137,18 +139,6 @@ private theorem largeEvenLabelAll_singer_linTwo (r : ℕ) :
   · rw [← Units.val_pow_eq_pow_val, hh, Units.val_one]
   · rw [← Units.val_mul, hgh, Units.val_mul]
 
-private theorem ne_top_of_isComponentOf_ggFix_linTwo {R : Type} [Group R] {s : MulAut R}
-    (hs : s ≠ 1) {J₁ : Subgroup R} (hJ : Assembly.IsComponentOf J₁ (ggFix s)) : J₁ ≠ ⊤ := by
-  rintro rfl
-  exact hs (MulEquiv.ext fun r => by simpa using mem_ggFix.1 (hJ.1 (Subgroup.mem_top r)))
-
-private theorem center_eq_bot_linTwo {R : Type} [Group R] (hs : IsSimpleGroup R)
-    (hna : ∃ a b : R, a * b ≠ b * a) : Subgroup.center R = ⊥ := by
-  have := hs
-  obtain ⟨a, b, hab⟩ := hna
-  exact (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center R)).resolve_right fun h =>
-    hab (Subgroup.mem_center_iff.mp (by rw [h]; exact Subgroup.mem_top b) a)
-
 theorem ggInndiagOnCompAt_A_two_aPair {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (htag : lab.tag = .A) (hn : lab.n = 1) (hr : lab.rank + 1 ≤ 9) :
     GGInndiagOnCompAt lab fun n l => l = ⟨.A, 2, 3 * n⟩ ∨ l = ⟨.twA, 2, 3 * n⟩ := by
@@ -163,11 +153,11 @@ theorem ggInndiagOnCompAt_A_two_aPair {lab : LargeEvenLabel} (hlab : LargeEvenIn
     (largeEvenLabelAll_singer_linTwo r)).mono
     fun R _ I _ ⟨hcard, hsing⟩ hR hna hfin s _ n hs3 hs1 _ _ hsI _ h3 J₁ hJ₁ hmark _ => ?_
   have := hfin
-  have hJ : J₁ ≠ ⊤ := ne_top_of_isComponentOf_ggFix_linTwo hs1 hJ₁
+  have hJ : J₁ ≠ ⊤ := ne_top_of_isComponentOf_ggFix hs1 hJ₁
   have hN : 0 < ordA r (2 ^ 1) := by
     rw [← hcard]
     exact Nat.card_pos
-  have hn1 : 1 ≤ n := (odd_of_three_dvd_two_pow_add_one_noJ1 h3).pos
+  have hn1 : 1 ≤ n := (CFSG.odd_of_three_dvd_two_pow_add_one h3).pos
   rcases exists_label_disjunct_marking hmark with hm | hm
   · by_cases h81 : r = 8 ∧ n = 1
     · obtain ⟨rfl, rfl⟩ := h81
@@ -177,7 +167,7 @@ theorem ggInndiagOnCompAt_A_two_aPair {lab : LargeEvenLabel} (hlab : LargeEvenIn
       have : Fact p.Prime := ⟨hp.1⟩
       obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' p (hpd.trans hdvd)
       obtain ⟨x, rfl⟩ := hinn hsI
-      have hinj := CFSG.mulAutConj_injective_of_center_eq_bot (center_eq_bot_linTwo hR hna)
+      have hinj := conj_injective_of_center_bot (center_eq_bot_of_simple' hR hna)
       have hxy := mem_ggFix.1 (hJ₁.1 y.2)
       rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul] at hxy
       refine hs1 ?_

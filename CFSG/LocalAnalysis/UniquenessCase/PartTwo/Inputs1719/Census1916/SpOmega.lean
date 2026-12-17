@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Census1916.De
 import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194Omega
 import CFSG.LocalAnalysis.SectionRank.EvenCover.Symplectic
 import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194SpBlocks
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -15,7 +16,7 @@ theorem census1916SurvPSp_holds :
     Census1916SurvPSp := by
   intro Y _ _ n f hR hm hn
   have hodd : Odd (Nat.card (Subgroup.center Y)) :=
-    RonanC194.odd_card_center_of_pCore_eq_bot hR.pCore_two
+    GroupTheory.odd_card_center_of_pCore hR.pCore_two
   obtain ⟨hZ, -⟩ :=
     CFSG.SectionRank.EvenCover.even_symplectic_odd_cover_catalog_step hR.quasisimple hodd hm
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hm
@@ -34,7 +35,7 @@ theorem census1916SurvPOmegaPlus_holds :
     Census1916SurvPOmegaPlus := by
   intro Y _ _ n f hR hm
   have hodd : Odd (Nat.card (Subgroup.center Y)) :=
-    RonanC194.odd_card_center_of_pCore_eq_bot hR.pCore_two
+    GroupTheory.odd_card_center_of_pCore hR.pCore_two
   obtain ⟨hZ, -⟩ :=
     CFSG.SectionRank.EvenCover.even_split_orthogonal_odd_cover_catalog_step
       hR.quasisimple hodd hm
@@ -46,7 +47,7 @@ theorem census1916SurvPOmegaPlus_holds :
   rcases Nat.eq_or_lt_of_le hf with rfl | hf2
   · exact hR.false_of_mulEquiv eY.symm Nat.prime_three (by norm_num)
       (RonanC194.OmegaEven.four_le_pRank_three_omegaPlus hn)
-  · obtain ⟨r, hr, hr2, hrd⟩ := RonanC194.OmegaEven.exists_odd_prime_dvd_two_pow_sub_one hf2
+  · obtain ⟨r, hr, hr2, hrd⟩ := exists_odd_prime_dvd_two_pow_sub_one hf2
     refine hR.false_of_mulEquiv eY.symm hr hr2 ?_
     exact hn.trans (RonanC194.OmegaEven.le_pRank_omegaPlus_torus hr hr2
       (by rw [Nat.card_units, hK]; exact hrd))
@@ -55,7 +56,7 @@ theorem census1916SurvPOmegaMinus_holds :
     Census1916SurvPOmegaMinus := by
   intro Y _ _ n f hR hm hn
   have hodd : Odd (Nat.card (Subgroup.center Y)) :=
-    RonanC194.odd_card_center_of_pCore_eq_bot hR.pCore_two
+    GroupTheory.odd_card_center_of_pCore hR.pCore_two
   obtain ⟨hZ, -⟩ :=
     CFSG.SectionRank.EvenCover.even_nonsplit_orthogonal_odd_cover_catalog_step
       hR.quasisimple hodd hm
@@ -67,7 +68,7 @@ theorem census1916SurvPOmegaMinus_holds :
   rcases Nat.eq_or_lt_of_le hf with rfl | hf2
   · exact hR.false_of_mulEquiv eY.symm Nat.prime_three (by norm_num)
       (RonanC194.OmegaEven.four_le_pRank_three_omegaMinus hn b c)
-  · obtain ⟨r, hr, hr2, hrd⟩ := RonanC194.OmegaEven.exists_odd_prime_dvd_two_pow_sub_one hf2
+  · obtain ⟨r, hr, hr2, hrd⟩ := exists_odd_prime_dvd_two_pow_sub_one hf2
     refine hR.false_of_mulEquiv eY.symm hr hr2 ?_
     exact (by omega : 4 ≤ n - 1).trans (RonanC194.OmegaEven.le_pRank_omegaMinus_torus hr hr2
       (by rw [Nat.card_units, hK]; exact hrd) b c)

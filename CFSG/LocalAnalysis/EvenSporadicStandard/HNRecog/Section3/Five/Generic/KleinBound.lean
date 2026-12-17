@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.FourGroupOddOrderIdentity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -101,13 +102,6 @@ private def conjActOfLeNormalizer (T K : Subgroup G)
     group)
   smul_one t := Subtype.ext (by change (t : G) * (1 : G) * (t : G)⁻¹ = (1 : G); group)
 
-private theorem centralizer_singleton_one : Subgroup.centralizer ({1} : Set G) = ⊤ := by
-  rw [Subgroup.centralizer_eq_top_iff_subset]
-  intro x hx
-  rw [Set.mem_singleton_iff] at hx
-  subst hx
-  exact Subgroup.mem_center_iff.mpr (fun y => by simp)
-
 private theorem centralizer_pair_one_left (b : G) :
     Subgroup.centralizer ({1, b} : Set G) = Subgroup.centralizer ({b} : Set G) := by
   apply le_antisymm
@@ -148,12 +142,12 @@ theorem card_mul_sq_eq_prod_of_klein {N : Subgroup G} [Finite N] (hodd : ¬ 2 �
     Nat.not_even_iff_odd.mp (by simpa [even_iff_two_dvd] using hodd)
   by_cases ha1 : a = 1
   · rw [ha1]
-    rw [centralizer_pair_one_left u, centralizer_singleton_one, inf_top_eq,
+    rw [centralizer_pair_one_left u, centralizer_one_eq_top, inf_top_eq,
       show (1 : G) * u = u by simp]
     ring
   by_cases hu1 : u = 1
   · rw [hu1]
-    rw [centralizer_pair_one_right a, centralizer_singleton_one, inf_top_eq,
+    rw [centralizer_pair_one_right a, centralizer_one_eq_top, inf_top_eq,
       show a * (1 : G) = a by simp]
     ring
   by_cases hne : a = u
@@ -161,7 +155,7 @@ theorem card_mul_sq_eq_prod_of_klein {N : Subgroup G} [Finite N] (hodd : ¬ 2 �
     have hc : Subgroup.centralizer ({u, u} : Set G) = Subgroup.centralizer ({u} : Set G) := by
       have hsu : ({u, u} : Set G) = ({u} : Set G) := by ext x; simp
       rw [hsu]
-    rw [hc, show u * u = (1 : G) by exact hu, centralizer_singleton_one, inf_top_eq]
+    rw [hc, show u * u = (1 : G) by exact hu, centralizer_one_eq_top, inf_top_eq]
     ring
   have hcu : Commute a u := (commute_iff_eq a u).mpr hau
   let V : Subgroup G := Subgroup.closure ({a, u} : Set G)

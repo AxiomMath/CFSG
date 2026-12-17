@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,9 +11,6 @@ namespace CFSG.Quasithin.H13.L32A.T53
 open scoped commutatorElement
 
 variable {M : Type*} [Group M]
-
-theorem inv_eq_mul_self_of_cube {a : M} (ha : a ^ 3 = 1) : a⁻¹ = a * a :=
-  inv_eq_of_mul_eq_one_right (by rw [← pow_three]; exact ha)
 
 theorem b23_inv_comm {a b : M} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hab' : (a * b⁻¹) ^ 3 = 1) :
     ⁅a⁻¹, b⁻¹⁆ = ⁅a, b⁆ := by
@@ -38,8 +36,8 @@ theorem b23_inv_comm {a b : M} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hab' : (a * b�
 theorem b23_comm_left {a b : M} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) (hab : (a * b) ^ 3 = 1)
     (hab' : (a * b⁻¹) ^ 3 = 1) : a * ⁅a, b⁆ = ⁅a, b⁆ * a := by
   have hinv := b23_inv_comm ha hb hab'
-  have hb' := inv_eq_mul_self_of_cube hb
-  have ha' := inv_eq_mul_self_of_cube ha
+  have hb' := inv_eq_mul_self hb
+  have ha' := inv_eq_mul_self ha
   rw [pow_three] at hab
   have h2 : b * a * b = a⁻¹ * b⁻¹ * a⁻¹ := by
     calc b * a * b = a⁻¹ * (a * b * (a * b * (a * b))) * b⁻¹ * a⁻¹ := by group

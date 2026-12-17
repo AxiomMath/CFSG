@@ -42,15 +42,15 @@ private theorem d4b_checkY3_7 : D4bYOK ⟨3, by decide⟩ := by
   unfold D4bYOK
   decide +kernel
 
-private theorem d4bEs_mul_self_8 :
+public theorem d4bEs_mul_self_8 :
     ∀ (i : Fin Tag.D4.rank) (s : Bool), d4bEs i s * d4bEs i s = 0 := by
   decide +kernel
 
-private theorem d4bSimple_root_9 : ∀ (i : Fin Tag.D4.rank) (s : Bool),
+public theorem d4bSimple_root_9 : ∀ (i : Fin Tag.D4.rank) (s : Bool),
     d4Certificate.root (d4bSimple i s) = (if s then 1 else -1) • Pi.single i 1 := by
   decide +kernel
 
-private theorem d4b_root_injective_10 : ∀ m n : Fin d4Certificate.roots.length,
+public theorem d4b_root_injective_10 : ∀ m n : Fin d4Certificate.roots.length,
     d4Certificate.root m = d4Certificate.root n → m = n := by
   decide +kernel
 

@@ -3,7 +3,10 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeFi23Inputs
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeKlein
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeAssemble
-public import Certificates.Certificate13652
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import Certificates.Kernel.Fi23Q.RestateGlue
+import Certificates.Kernel.Fi23Q.WordGlue
+public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeFi23Reps
 
 public section
 
@@ -111,11 +114,11 @@ section Census
 
 
 theorem fi23_three_classes (s : CFSG.Sporadic.Fi23.J) (hs : orderOf s = 3) : ∃ i : Fin 4, IsConj s (t3 i) :=
-  Certificates.certificate13652.1 s hs
+  CertificateChecks.KernelFi23Q.three_classes_J.1 s hs
 
 theorem exists_sylow_le_centralizer_zJ :
     ∃ T : Subgroup CFSG.Sporadic.Fi23.J, Nat.card T = 3 ^ 13 ∧ T ≤ Subgroup.centralizer ({zJ} : Set CFSG.Sporadic.Fi23.J) := by
-  obtain ⟨T, hT⟩ := Certificates.certificate13652.2.1
+  obtain ⟨T, hT⟩ := CertificateChecks.KernelFi23Q.three_classes_J.2.1
   refine ⟨T, ?_, hT⟩
   rw [Sylow.card_eq_multiplicity, card_J,
     show (4089470473293004800 : ℕ) = 3 ^ 13 * 2565020057600 by norm_num,
@@ -125,18 +128,6 @@ end Census
 
 section Transposition
 
-
-theorem rep_genTables_neg_two' : Rep 31671 (genTables orb (-2)) b⁻¹ := by
-  have h := rep_gen (-2)
-  have e : genG (-2) = b⁻¹ := by
-    unfold genG
-    simp only [show (-2 : ℤ) ≠ 1 by decide, show (-2 : ℤ) ≠ -1 by decide,
-      show (-2 : ℤ) ≠ 2 by decide, ite_false]
-  rw [e] at h
-  exact h
-
-theorem t2_isConj_d : IsConj d (Fi23.img 2) :=
-  Certificates.certificate13652.2.2
 
 end Transposition
 
@@ -157,19 +148,13 @@ theorem three_pow_dvd_card_centralizer_phiB_t3_one :
   exact hcard ▸ Subgroup.card_dvd_of_le hle
 
 
-theorem factorization_card_B_three : (Nat.card B).factorization 3 = 13 := by
-  rw [CFSG.Monster.Existence.card_nativeB, CFSG.Open.monsterBabyOrder,
-    show (2 ^ 41 * 3 ^ 13 * 5 ^ 6 * 7 ^ 2 * 11 * 13 * 17 * 19 * 23 * 31 * 47 : ℕ) =
-      3 ^ 13 * (2 ^ 41 * 5 ^ 6 * 7 ^ 2 * 11 * 13 * 17 * 19 * 23 * 31 * 47) by ring,
-    factorization_three_pow_mul 13 _ (by norm_num)]
-
 theorem bThree_classes (s : B) (hs : orderOf s = 3) : ∃ i : Fin 4, IsConj s (phiB (t3 i)) := by
   have : Finite B := Nat.finite_of_card_ne_zero (by
     rw [CFSG.Monster.Existence.card_nativeB, CFSG.Open.monsterBabyOrder]; norm_num)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨T, hT, -⟩ := exists_sylow_le_centralizer_zJ
   have hcardTB : Nat.card (T.map phiB) = 3 ^ (Nat.card B).factorization 3 := by
-    rw [Subgroup.card_map_of_injective phiB_injective, hT, factorization_card_B_three]
+    rw [Subgroup.card_map_of_injective phiB_injective, hT, Foote.E27.factorization_card_nativeB]
   let TB : Sylow 3 B := Sylow.ofCard (T.map phiB) hcardTB
   have hsp : IsPGroup 3 (Subgroup.zpowers s) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hs, pow_one])
@@ -200,7 +185,7 @@ section Assembly
 
 theorem phiB_t3_zero_inverted :
     ∃ d : B, BabyInv 0 d ∧ d * phiB (t3 0) * d⁻¹ = (phiB (t3 0))⁻¹ := by
-  refine ⟨phiB (Fi23.img 2), babyInv_zero_map_of_isConj_d phiB phiB_injective t2_isConj_d, ?_⟩
+  refine ⟨phiB (Fi23.img 2), babyInv_zero_map_of_isConj_d phiB phiB_injective CertificateChecks.KernelFi23Q.t2_isConj_d, ?_⟩
   show phiB (Fi23.img 2) * phiB (Fi23.img 2 * Fi23.img 3) * (phiB (Fi23.img 2))⁻¹ =
     (phiB (Fi23.img 2 * Fi23.img 3))⁻¹
   rw [map_mul, phiB_img (by norm_num), phiB_img (by norm_num)]

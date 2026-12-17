@@ -82,3 +82,17 @@ public theorem exists_dihedral_two_subgroup_of_cyclic_reflection
   exact hdih
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.Walter.Bender44
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem orderOf_eq_two_of_isKleinFour {W : Subgroup G} (hW : IsKleinFour W) {w : G}
+    (hw : w ∈ W) (hw1 : w ≠ 1) : orderOf w = 2 := by
+  refine orderOf_eq_prime ?_ hw1
+  rw [pow_two]
+  exact congrArg Subtype.val (IsKleinFour.mul_self (⟨w, hw⟩ : W))
+
+end CFSG.Walter.Bender44

@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Background.SimsF5Lin
 public import CFSG.Quasithin.Background.SimsF5Mono
 public import CFSG.Quasithin.Background.SimsF5Quat
 public import CFSG.Quasithin.Background.SimsF5Stab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -50,7 +54,7 @@ theorem commutator_Q2Dot_fDot : ⁅Q2Dot, Subgroup.zpowers fDot⁆ = Subgroup.zp
   · rw [Subgroup.commutator_le]
     intro q hq g hg
     obtain ⟨J, rfl⟩ := mono_Q2Dot_elim hq
-    rcases mono_mem_zpowers_involution mono_fDot_mul_self hg with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases mono_fDot_mul_self hg with rfl | rfl
     · rw [commutatorElement_one_right]
       exact Subgroup.one_mem _
     · rcases ai_comm_eJ_f J with h | h
@@ -167,7 +171,7 @@ theorem ai_card_E2 : Nat.card ↥(EDot M2Dot) = 96 := by
       Subgroup.normalizer ((Q2Dot ⊓ Subgroup.centralizer ({fDot} : Set GL6) : Subgroup GL6) :
         Set GL6) := by
     rintro _ ⟨σ, hσ, rfl⟩
-    refine mono_mem_normalizer_of_conj (fun s hs => ai_conj_CQ2 hσ hs) (fun s hs => ?_)
+    refine mem_normalizer_of_both (fun s hs => ai_conj_CQ2 hσ hs) (fun s hs => ?_)
     have := ai_conj_CQ2 (inv_mem hσ) hs
     rwa [map_inv, inv_inv] at this
   rw [ai_E2_eq, mono_card_sup_of_le_normalizer _ _ hinf hnorm, ai_card_CQ2,
@@ -284,9 +288,9 @@ theorem ai_mulEquiv_E4S4 {E : Subgroup GL6} (hcard : Nat.card ↥E ≤ 96) {a b 
   have hAB : Subgroup.zpowers a ⊓ Subgroup.zpowers b = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxa, hxb⟩
-    rcases mono_mem_zpowers_involution ha2 hxa with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ha2 hxa with rfl | rfl
     · exact Subgroup.one_mem _
-    · rcases mono_mem_zpowers_involution hb2 hxb with h | h
+    · rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hb2 hxb with h | h
       · exact absurd h ha1
       · exact absurd h hne
   have hcomm : ∀ h ∈ Subgroup.zpowers a, h * b = b * h := by
@@ -306,8 +310,8 @@ theorem ai_mulEquiv_E4S4 {E : Subgroup GL6} (hcard : Nat.card ↥E ≤ 96) {a b 
       rw [← Subgroup.coe_mul_of_right_le_normalizer_left _ _ hnorm]
       exact hz
     obtain ⟨x, hx, y, hy, rfl⟩ := hz'
-    rcases mono_mem_zpowers_involution ha2 hx with rfl | rfl <;>
-      rcases mono_mem_zpowers_involution hb2 hy with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases ha2 hx with rfl | rfl <;>
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hb2 hy with rfl | rfl
     · simp
     · simpa using hb2
     · simpa using ha2
@@ -367,7 +371,7 @@ theorem ai_pCore_eq {E R : Subgroup GL6} (hE : Nat.card ↥E = 96) (hRE : R ≤ 
     (huv1 : u * v ≠ 1) : pCoreOf 2 E = R := by
   have hRp : IsPGroup 2 ↥R := IsPGroup.of_card (n := 4) (by rw [hR]; norm_num)
   have hEnorm : E ≤ Subgroup.normalizer (R : Set GL6) := fun g hg =>
-    mono_mem_normalizer_of_conj (fun s hs => hnorm g hg s hs) (fun s hs => by
+    mem_normalizer_of_both (fun s hs => hnorm g hg s hs) (fun s hs => by
       have := hnorm g⁻¹ (E.inv_mem hg) s hs
       rwa [inv_inv] at this)
   have hRle : R ≤ pCoreOf 2 E :=
@@ -427,7 +431,7 @@ theorem ai_isEn {CQ : Subgroup GL6} (hCQc : ∀ x ∈ CQ, ∀ y ∈ CQ, x * y = 
       exact hx
     rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hnorm] at hx2
     obtain ⟨q, hq, y, hy, rfl⟩ := hx2
-    rcases mono_mem_zpowers_involution mono_fDot_mul_self hy with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases mono_fDot_mul_self hy with rfl | rfl
     · exact ⟨q, hq, Or.inl (mul_one q)⟩
     · exact ⟨q, hq, Or.inr rfl⟩
   have hcomm : ∀ x ∈ Subgroup.zpowers fDot ⊔ CQ, ∀ y ∈ Subgroup.zpowers fDot ⊔ CQ,
@@ -555,11 +559,11 @@ theorem ai_orbit_mem {h : GL6} (hh : h ∈ M1Dot) (S : List V6) (c : ZMod 3)
   have hOVq := MDot_le_OVq (Subgroup.mem_inf.1 hh).1
   have h45 := quat_M1Dot_mem hh ⟨h4, h5⟩
   refine ⟨h45.1, h45.2, ?_, ?_⟩
-  · rw [quat_smul_def, qV_mulVec_of_mem_OVq hOVq]
+  · rw [mono_smul_xvec, qV_mulVec_of_mem_OVq hOVq]
     exact hq
   · intro w hw
     have hw' : (h : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ w = w := hfix w hw
-    rw [quat_smul_def]
+    rw [mono_smul_xvec]
     calc bil ((h : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v) w
         = bil ((h : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v)
             ((h : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ w) := by rw [hw']
@@ -592,7 +596,7 @@ theorem ai_orbit_d {h : GL6} (hh : h ∈ EDot M1Dot) :
       congrArg Units.val hcomm
     have e2 : fMat *ᵥ (x1 - x2) = -(x1 - x2) := by decide
     rw [Matrix.mulVec_mulVec, ← e1, ← Matrix.mulVec_mulVec, e2, Matrix.mulVec_neg]
-  rw [quat_smul_def]
+  rw [mono_smul_xvec]
   exact ai_eigen_d _ h45.1 h45.2 hf hq
 
 abbrev aiG1 : Subgroup GL6 := EDot M1Dot ⊓ MulAction.stabilizer GL6 (x1 - x2)
@@ -813,11 +817,6 @@ theorem ai_commSp_eq_span {g : GL6} {a b : V6}
     · obtain ⟨c, rfl⟩ := hb
       exact ⟨c, rfl⟩
 
-theorem ai_range_vec2 (a b : V6) : Set.range ![a, b] = {a, b} := by
-  ext w
-  simp [eq_comm]
-  tauto
-
 theorem ai_plane_props {a b : V6} (h4a : a 4 = 0 ∧ a 5 = 0) (h4b : b 4 = 0 ∧ b 5 = 0)
     (hno : ∀ s t : ZMod 3, qV (s • a + t • b) = 0 → s = 0 ∧ t = 0) :
     spn {a, b} ≤ V4plus ∧ Module.finrank (ZMod 3) (spn {a, b}) = 2 ∧
@@ -839,13 +838,13 @@ theorem ai_plane_props {a b : V6} (h4a : a 4 = 0 ∧ a 5 = 0) (h4b : b 4 = 0 ∧
     exact qV_zero
   have hfin : Module.finrank (ZMod 3) (spn {a, b}) = 2 := by
     have h := finrank_span_eq_card hli
-    rw [ai_range_vec2] at h
+    rw [range_vec2] at h
     exact h
   refine ⟨?_, hfin, ?_, ?_, ?_⟩
   · refine Submodule.span_le.2 ?_
     rintro w (rfl | rfl)
-    · exact (quat_mem_V4plus_iff _).2 h4a
-    · exact (quat_mem_V4plus_iff _).2 h4b
+    · exact (mem_V4plus_iff _).2 h4a
+    · exact (mem_V4plus_iff _).2 h4b
   · intro w hw hb
     have h1 := hb w hw
     rw [bil_self] at h1
@@ -920,7 +919,7 @@ theorem ai_R_card {Qi : Subgroup GL6}
   have hinf : Subgroup.zpowers fDot ⊓ (Qi ⊓ Subgroup.centralizer ({fDot} : Set GL6)) = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hx1, hx2⟩
-    rcases mono_mem_zpowers_involution mono_fDot_mul_self hx1 with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases mono_fDot_mul_self hx1 with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd hx2.1 hf
   have hnorm : Subgroup.zpowers fDot ≤
@@ -989,7 +988,7 @@ theorem ADot_M2Dot_isEn : IsEn 4 ↥(ADot M2Dot) := by
     exact mono_eJ_comm J K
   · intro x hx
     obtain ⟨J, rfl⟩ := mono_Q2Dot_elim hx.1
-    exact mono_eJ_mul_self J
+    exact eJ_mul_self J
 
 theorem EDot_structure (Mi : Subgroup GL6) (h : Mi = M1Dot ∨ Mi = M2Dot) :
     Nonempty (↥(EDot Mi) ≃* Multiplicative (ZMod 2 × ZMod 2) × Equiv.Perm (Fin 4)) ∧
@@ -1034,21 +1033,9 @@ theorem isNondegSub_V3plus : IsNondegSub V3plus := by
   exact (by decide +kernel : ∀ w : V6, w 2 = 0 → w 3 = 0 → w 4 = 0 → bil w x1 = 0 →
     bil w x2 = 0 → bil w x6 = 0 → w = 0) w hW.1 hW.2.1 hW.2.2 h1 h2 h6
 
-theorem ai_linearIndependent_of_dual {n : ℕ} (v : Fin n → V6) (p : Fin n → Fin 6)
-    (h : ∀ i j, v j (p i) = if i = j then 1 else 0) : LinearIndependent (ZMod 3) v := by
-  refine LinearIndependent.of_comp (LinearMap.pi fun i => LinearMap.proj (R := ZMod 3)
-    (φ := fun _ : Fin 6 => ZMod 3) (p i)) ?_
-  have : ((LinearMap.pi fun i => LinearMap.proj (R := ZMod 3)
-      (φ := fun _ : Fin 6 => ZMod 3) (p i)) ∘ v : Fin n → (Fin n → ZMod 3)) =
-      Pi.basisFun (ZMod 3) (Fin n) := by
-    funext j i
-    simp [h, Pi.basisFun_apply, Pi.single_apply]
-  rw [this]
-  exact (Pi.basisFun (ZMod 3) (Fin n)).linearIndependent
-
 theorem finrank_V3plus : Module.finrank (ZMod 3) V3plus = 3 := by
   have hli : LinearIndependent (ZMod 3) ![x1, x2, x6] :=
-    ai_linearIndependent_of_dual _ ![0, 1, 5] (by decide)
+    linearIndependent_of_dual _ ![0, 1, 5] (by decide)
   have h := finrank_span_eq_card hli
   have hr : Set.range ![x1, x2, x6] = {x1, x2, x6} := by
     ext w
@@ -1205,7 +1192,7 @@ theorem ai_N_maps {n : GL6} (hnM : n ∈ MDot)
   have key : ∀ w : V6, w 2 = 0 → w 3 = 0 → w 4 = 0 →
       w = (2 * (w 0 + w 1)) • (x1 + x2) + (2 * (w 0 - w 1)) • (x1 - x2) + w 5 • x6 := by
     decide +kernel
-  rw [quat_smul_def, key v hv'.1 hv'.2.1 hv'.2.2, Matrix.mulVec_add, Matrix.mulVec_add,
+  rw [mono_smul_xvec, key v hv'.1 hv'.2.1 hv'.2.2, Matrix.mulVec_add, Matrix.mulVec_add,
     Matrix.mulVec_smul, Matrix.mulVec_smul, Matrix.mulVec_smul]
   exact add_mem (add_mem (Submodule.smul_mem _ _ (hy 0 (by decide)))
     (Submodule.smul_mem _ _ (hy 1 (by decide)))) (Submodule.smul_mem _ _ (hy 5 (by decide)))
@@ -1335,10 +1322,10 @@ theorem ai_case_eq {h : GL6} (hM : h ∈ MDot) (hst : h ∈ aiFrStab) {c : ZMod 
   obtain ⟨J, rfl⟩ := mono_eq_eJ_of_diag (MDot_le_OVq hM) hdiag
   have a0 : eJd J 0 = c := by
     have := congrFun ((mono_eJ_mulVec_xvec J 0).symm.trans hx1) 0
-    simpa [mono_xvec_apply] using this
+    simpa [xvec_apply] using this
   have a1 : eJd J 1 = c := by
     have := congrFun ((mono_eJ_mulVec_xvec J 1).symm.trans hx2) 1
-    simpa [mono_xvec_apply] using this
+    simpa [xvec_apply] using this
   have h01 : (0 : Fin 6) ∈ J ↔ (1 : Fin 6) ∈ J := by
     have := a0.trans a1.symm
     rw [mono_eJd_apply, mono_eJd_apply] at this
@@ -1404,7 +1391,7 @@ theorem MDot_inf_stab_V3plus_eq : MDot ⊓ MulAction.stabilizer GL6 V3plus =
   ext g
   constructor
   · intro hg
-    refine ⟨hg.1, mono_mem_normalizer_of_conj (fun s hs => ai_conj_mem hg hs)
+    refine ⟨hg.1, mem_normalizer_of_both (fun s hs => ai_conj_mem hg hs)
       (fun s hs => ?_)⟩
     have hg' : g⁻¹ ∈ MDot ⊓ MulAction.stabilizer GL6 V3plus := (MDot ⊓ _).inv_mem hg
     have := ai_conj_mem hg' hs

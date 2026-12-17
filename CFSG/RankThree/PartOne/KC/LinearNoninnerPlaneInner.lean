@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KC.LinearPlaneStatements
 public import CFSG.RankThree.PartOne.KC.LinearCommutantSetting
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,31 +15,6 @@ open CFSG.RankThree.PartOne.KCLinComm
 
 namespace KCLinPlane
 
-theorem exists_pow_eq_of_pow_eq {G : Type*} [CommGroup G] {m p n : ℕ} (hm : ∀ x : G, x ^ m = 1)
-    (hcop : Nat.Coprime p (Nat.gcd n m)) {δ u : G} (h : δ ^ p = u ^ n) :
-    ∃ w : G, w ^ n = δ := by
-  obtain ⟨x, y, hxy⟩ : IsCoprime (p : ℤ) ((Nat.gcd n m : ℕ) : ℤ) :=
-    Nat.isCoprime_iff_coprime.mpr hcop
-  have hg := Nat.gcd_eq_gcd_ab n m
-  refine ⟨u ^ x * δ ^ (y * Nat.gcdA n m), ?_⟩
-  have h1 : (u ^ x) ^ n = δ ^ (p * x) := by
-    rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, ← h,
-      ← zpow_natCast, ← _root_.zpow_mul]
-  have h2 : (δ ^ (y * Nat.gcdA n m)) ^ n = δ ^ (y * Nat.gcdA n m * n) := by
-    rw [← zpow_natCast, ← _root_.zpow_mul]
-  have h3 : (p : ℤ) * x + y * Nat.gcdA n m * n = 1 + m * (-(y * Nat.gcdB n m)) := by
-    have : (p : ℤ) * x + y * ((n : ℤ) * Nat.gcdA n m + m * Nat.gcdB n m) = 1 := by
-      rw [← hg]
-      linarith
-    linarith
-  rw [mul_pow, h1, h2, ← _root_.zpow_add, h3, _root_.zpow_add, zpow_one, _root_.zpow_mul,
-    zpow_natCast, hm δ, _root_.one_zpow, mul_one]
-
-theorem det_scalar_gl_units {n : ℕ} {K : Type} [Field K] (c : Kˣ) :
-    Matrix.GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K) = c ^ n := by
-  refine Units.ext ?_
-  rw [Matrix.GeneralLinearGroup.val_det_apply, det_scalar_gl, Units.val_pow_eq_pow_val]
-
 theorem inner_of_mem_linearAut_of_pow_eq_one {n : ℕ} {K : Type} [Field K] [Finite K] {p : ℕ}
     (hn : 3 ≤ n) (hcop : Nat.Coprime p (Nat.gcd n (Nat.card K - 1)))
     {a : MulAut (projectiveSL n K)} (haD : a ∈ linearAutGroup n K) (hap : a ^ p = 1) :
@@ -46,12 +23,12 @@ theorem inner_of_mem_linearAut_of_pow_eq_one {n : ℕ} {K : Type} [Field K] [Fin
   have h1 : conjAut n K (g ^ p) = 1 := by rw [map_pow, hap]
   obtain ⟨c, hc⟩ := (conjAut_eq_one_iff hn _).mp h1
   have hdet : (Matrix.GeneralLinearGroup.det g) ^ p = c ^ n := by
-    rw [← map_pow, ← hc, det_scalar_gl_units]
+    rw [← map_pow, ← hc, ggK1Al_det_scalar_units]
   obtain ⟨u, hu⟩ := exists_pow_eq_of_pow_eq (m := Nat.card K - 1)
     (fun x : Kˣ => by rw [← Nat.card_units]; exact pow_card_eq_one') hcop hdet
   have hdet' : Matrix.GeneralLinearGroup.det
       (GeneralLinearGroup.scalar (Fin n) u⁻¹ * g) = 1 := by
-    rw [map_mul, det_scalar_gl_units, ← hu, inv_pow, inv_mul_cancel]
+    rw [map_mul, ggK1Al_det_scalar_units, ← hu, inv_pow, inv_mul_cancel]
   have hrange : GeneralLinearGroup.scalar (Fin n) u⁻¹ * g ∈
       (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin n) K →* GL (Fin n) K).range := by
     rw [SpecialLinearGroup.range_toGL_eq_ker_det]

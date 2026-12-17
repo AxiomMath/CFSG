@@ -5,7 +5,11 @@ public import CFSG.LocalAnalysis.StandardType.GGInterfaceBridge
 public import CFSG.LieType.Catalog.Realization
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -31,14 +35,6 @@ theorem exists_mul_ne_mul_centerQuot_of_perfect {X : Type*} [Group X] (hX : comm
   induction q using QuotientGroup.induction_on with
   | H g => exact hq ((QuotientGroup.eq_one_iff g).mpr (hle (by rw [hX]; exact Subgroup.mem_top g)))
 
-theorem center_eq_bot_of_isSimpleGroup_of_nonabelian {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hnab : ∃ a b : Q, a * b ≠ b * a) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnab
-    have ha : a ∈ Subgroup.center Q := by rw [h]; exact Subgroup.mem_top a
-    exact absurd (Subgroup.mem_center_iff.mp ha b).symm hab
-
 section Main
 
 theorem largeEvenMarking_of_lieModel_centerQuot {X : Type} [Group X] (hX : commutator X = ⊤)
@@ -48,10 +44,10 @@ theorem largeEvenMarking_of_lieModel_centerQuot {X : Type} [Group X] (hX : commu
   obtain ⟨-, hnt, hs⟩ := CFSG.LieType.Catalog.lieModel_finite_simple _ t n 2 f h
   have hnab := exists_mul_ne_mul_centerQuot_of_perfect hX hnt
   obtain ⟨lab, hlab, ht, hn, hp, hf, hraw⟩ :=
-    exists_label_rawDatum_of_lieModel (center_eq_bot_of_isSimpleGroup_of_nonabelian hnab) h
+    exists_label_rawDatum_of_lieModel (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab) h
   refine ⟨hX, lab, hlab, largeEvenRawDatum_mono ?_ hraw⟩
   rintro R _ I F ⟨e⟩
-  exact ⟨e.symm.isSimpleGroup, nonabelian_of_mulEquiv e hnab, e, ht, hn, hp, hf⟩
+  exact ⟨e.symm.isSimpleGroup, exists_noncomm_of_mulEquiv' e hnab, e, ht, hn, hp, hf⟩
 
 theorem ggLieModelMarkingInput_holds : GGLieModelMarkingInput := by
   intro X _ _ t n f _ hX h

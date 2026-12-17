@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoSuz.Lhat
 public import Certificates.Certificate25002
-public import Certificates.Certificate25003
+import Certificates.Kernel.EvenSporSuz.Bridge
+import Certificates.Kernel.EvenSporSuz.SylowGlue25002
 
 public section
 
@@ -26,7 +27,7 @@ structure JFacts : Prop where
     mulM (jMats.getD k oneM) x2M = mulM x2M (jMats.getD k oneM)
 
 theorem j_facts : JFacts := by
-  have h := Certificates.certificate25003
+  have h := CertificateChecks.KernelSuz.jCheck_true
   simp only [jCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     and_assoc] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
@@ -52,21 +53,12 @@ theorem sylow_facts : SylowFacts := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ := Certificates.certificate25002
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩
 
-theorem jMats_getD (k : ℕ) : jMats.getD k oneM = abGS.eval (jWords.getD k []) := by
-  rw [jMats, Array.getD_eq_getD_getElem?, List.getElem?_toArray, List.getElem?_map,
-    List.getD_eq_getElem?_getD]
-  rcases h : jWords[k]? with _ | w
-  · simp [GenSys.eval]
-  · simp
-
 theorem jMats_size : jMats.size = 5 := by
   simp only [jMats, List.size_toArray, List.length_map, jWords, sGenWords, List.length_append,
     List.length_range, List.length_singleton, j_facts.ngS4]
 
 theorem jMats_getD_large {k : ℕ} (hk : 5 ≤ k) : jMats.getD k oneM = oneM :=
   getD_oneM_of_le _ (by have := jMats_size; omega)
-
-theorem jGS_mats : jGS.mats = jMats := rfl
 
 noncomputable def jU (k : ℕ) : GL12 := jGS.letterU j_facts.jv (2 * k)
 
@@ -78,7 +70,7 @@ theorem vm_jU (k : ℕ) : vm (jU k) = ofMt (jMats.getD k oneM) := by
 theorem jU_mem_Lhat (k : ℕ) : jU k ∈ (Lhat : Subgroup GL12) := by
   by_cases hk : k < 5
   · have : jU k = abGS.evalU j_facts.abv (jWords.getD k []) :=
-      vm_inj (by rw [vm_jU, jMats_getD]; exact GenSys.ofMt_eval abGS j_facts.abv _)
+      vm_inj (by rw [vm_jU, CertificateChecks.KernelSyl25002.jMats_getD']; exact GenSys.ofMt_eval abGS j_facts.abv _)
     rw [this]
     exact abGS_evalU_mem _ _
   · have : jU k = 1 := vm_inj (by rw [vm_jU, jMats_getD_large (by omega), ofMt_oneM]; rfl)
@@ -94,7 +86,7 @@ theorem jLetterU_mem (S : Subgroup GL12) (hS : ∀ k < 5, jU k ∈ S) (c : ℕ) 
     · have : jGS.letterU j_facts.jv (2 * k) = 1 := by
         refine vm_inj ?_
         rw [GenSys.vm_letterU, GenSys.letter, ite_eq_left (by omega), show 2 * k / 2 = k by omega,
-          jGS_mats, jMats_getD_large (by omega), ofMt_oneM]
+          CertificateChecks.KernelSyl25002.jGS_mats', jMats_getD_large (by omega), ofMt_oneM]
         rfl
       rw [this]
       exact one_mem _

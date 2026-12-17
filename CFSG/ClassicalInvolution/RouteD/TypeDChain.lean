@@ -39,7 +39,7 @@ theorem PartnerPatternD.of_conj {m : ℕ} {Ω : Set (Subgroup G)} (hΩ : ConjInv
     fun a b hab h1 h2 => (hjc a b hab h1 h2).conjSub y,
     fun a b h => by
       obtain ⟨W, hW⟩ := hjp a b h
-      exact ⟨_, CFSG.ClassicalInvolution.ModelFacts.linearBlockStandardPair_map_conj hW y⟩,
+      exact ⟨_, StandardType.ggLinearBlockPair_map_conj hW y⟩,
     hpair0⟩
 
 theorem PartnerPatternD.of_locAut [Finite G] {m : ℕ} {Ω : Set (Subgroup G)} {z : G} {K β : Subgroup G}

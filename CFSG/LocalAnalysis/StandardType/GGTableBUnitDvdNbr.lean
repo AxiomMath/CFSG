@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBUnitDvdCent
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLineUCoverTwo
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerNineSCr
 public import CFSG.RankThree.PartOne.KF.UnitaryDiag
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -30,7 +34,7 @@ theorem nbr_of_model [Finite K] [Finite L'] (hM : Model φ) (hK : Nat.card K = (
   classical
   have := Fact.mk hp
   obtain ⟨ζ, hζ⟩ := CFSG.RankThree.PartOne.KFU.exists_isPrimitiveRoot hM.field hp hpq
-  have hζinv : ζ ≠ ζ⁻¹ := TypeA.ne_inv_of_isPrimitiveRoot hζ hp hp2
+  have hζinv : ζ ≠ ζ⁻¹ := ne_inv_of_isPrimitiveRoot hζ hp hp2
   have hζ0 : ζ ≠ 0 := hζ.ne_zero hp.ne_zero
   have hd3 : 3 ≤ d := by omega
   have hAp : ∀ a ∈ A, a ^ p = 1 := hA.2
@@ -56,7 +60,7 @@ theorem nbr_of_model [Finite K] [Finite L'] (hM : Model φ) (hK : Nat.card K = (
       _ = c * (a * (c⁻¹ * f * c)) * c⁻¹ := by rw [hcf]
       _ = c * a * c⁻¹ * f := by group
   obtain ⟨a₀, ha₀, ha₀1, ha₀c⟩ :=
-    exists_ne_one_forall_comm_of_pGroup (isPGroup_of_isElemAbelian hA) hA1 hYA hYp
+    exists_ne_one_forall_comm_of_pGroup (LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA) hA1 hYA hYp
   have ha₀A' : a₀ ∈ A' := ⟨ha₀, Subgroup.mem_centralizer_iff.mpr fun f hf => ha₀c f hf⟩
   have hV : ∀ (D : ↥(unitarySU 2 n K d)) (u : Fin d → K),
       ((D : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal u → (∀ i, u i ^ p = 1) →
@@ -82,7 +86,7 @@ theorem nbr_of_model [Finite K] [Finite L'] (hM : Model φ) (hK : Nat.card K = (
       Y.mul_mem (hWY w hwmem f hf) (Y.inv_mem hf)
     have hz : MulAut.conj w * f * (MulAut.conj w)⁻¹ * f⁻¹ = MulAut.conj (w * (f w)⁻¹) := by
       have hfw : MulAut.conj (f w) = f * MulAut.conj w * f⁻¹ := by
-        rw [TypeANbrDvd.mul_conj_eq_conj_apply_mul, mul_inv_cancel_right]
+        rw [aut_mul_conj, mul_inv_cancel_right]
       rw [map_mul, map_inv, hfw]
       group
     obtain ⟨s, hs⟩ := hM.surj (w * (f w)⁻¹)
@@ -117,7 +121,7 @@ theorem nbr_of_model [Finite K] [Finite L'] (hM : Model φ) (hK : Nat.card K = (
       hat.ratio_pow hM.field hd3 hM.ker (hAp a ha) (σ⁻¹ k) k
     obtain ⟨De, hDe⟩ := exists_diagSU hM.field hpq hpow hprod
     have heq : MulAut.conj w * a * (MulAut.conj w)⁻¹ * a⁻¹ = MulAut.conj (φ De) :=
-      actsDiagU_unique hM.surj het (actsDiagU_conj hDe)
+      actsDiagU_unique hM.surj het (LineU.actsDiagU_conj hDe)
     have heA' : MulAut.conj w * a * (MulAut.conj w)⁻¹ * a⁻¹ ∈ A' := by
       rw [heq]
       exact hV De _ hDe hpow
@@ -147,7 +151,7 @@ theorem ggTorusNbrSCr_unitary
       (LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSUGroup (Fin d) K (2 ^ n)))
         (LargeEvenGUSet (Fin d) K (2 ^ n))) := by
   intro L' _ _ ψ hψ hker hperf A hA hAI hr h3 hsc
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hrank : ggUnitaryTorusRank p d = d - 3 := by simp [ggUnitaryTorusRank, hpd]
   rw [hrank] at hr
   have hcard : p ^ (d / p + 2) ≤ Nat.card A := card_ge_of_dvd hp hp2 hd hpd hnd hr h3

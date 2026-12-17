@@ -11,6 +11,10 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SporCaseThreeDataAux
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ChevTwoOuterParts
 import CFSG.LocalAnalysis.SectionRank.TrialityEvenCover
 import CFSG.Adapters.TauCetiExceptional.EvenB1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import Certificates.Kernel.CertF8.Glue9641
 
 public section
 
@@ -19,16 +23,6 @@ open CFSG.Quasithin CFSG.Open CFSG.SectionRank CFSG.LieType.Chevalley CFSG.Bluep
   CFSG.LieType.Steinberg.Adjoint CFSG.LieType.Steinberg.TwistedD4
 
 namespace CFSG.AGLEmbedding.ChevOuterD48
-
-theorem map_conj_eq_of_normal_d48 {G : Type*} [Group G] (N : Subgroup G) [N.Normal] (g : G) :
-    N.map (MulAut.conj g).toMonoidHom = N := by
-  apply le_antisymm
-  · rintro _ ⟨n, hn, rfl⟩
-    exact Subgroup.Normal.conj_mem n hn g
-  · intro n hn
-    refine ⟨g⁻¹ * n * g, ?_, ?_⟩
-    · simpa using Subgroup.Normal.conj_mem n hn g⁻¹
-    · simp [MulAut.conj_apply, mul_assoc]
 
 theorem exists_pow_eight_ne {k : Type} [Field k] [Finite k] (hk : Nat.card k = 8 ^ 3) :
     ∃ c : k, c ^ 8 ≠ c := by
@@ -50,15 +44,6 @@ theorem exists_pow_eight_ne {k : Type} [Field k] [Finite k] (hk : Nat.card k = 8
     simp [p, Polynomial.coeff_X_pow, Polynomial.coeff_X]
   rw [hp] at h8
   simp at h8
-
-theorem eq_one_of_conj_eq_one {C : Type*} [Group C] (hZ : Subgroup.center C = ⊥) {g : C}
-    (h : (MulAut.conj g : MulAut C) = 1) : g = 1 := by
-  have hc : g ∈ Subgroup.center C := Subgroup.mem_center_iff.2 fun y => by
-    have := congrArg (fun φ : MulAut C => φ y) h
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.1 this).symm
-  rw [hZ] at hc
-  exact hc
 
 set_option linter.unusedSectionVars false
 
@@ -191,7 +176,7 @@ theorem chevOuterGenAt_d48 (d : TauCeti.ValidLieTypeIndex)
     have h : ordTrialityD4 (2 ^ 3) = 3 ^ 6 * 26125046257273041584128 := by
       norm_num [ordTrialityD4]
     rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
-    simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
+    simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same]
     rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have rankK : ∀ E : Subgroup K, IsElemAbelian 3 E → Nat.card E ≤ 3 ^ 2 :=
@@ -225,7 +210,7 @@ theorem chevOuterGenAt_d48 (d : TauCeti.ValidLieTypeIndex)
       intro E hER hE
       have hEK : E ≤ K := by rw [hKtop]; exact le_top
       have hE' : IsElemAbelian 3 (E.subgroupOf K) :=
-        isElemAbelian_of_equiv_le_d48 hE le_rfl (Subgroup.subgroupOfEquivOfLe hEK)
+        isElemAbelian_of_equiv_le hE le_rfl (Subgroup.subgroupOfEquivOfLe hEK)
       have hb := rankK (E.subgroupOf K) hE'
       rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEK).toEquiv] at hb
     omega
@@ -307,7 +292,7 @@ theorem chevOuterGenAt_d48 (d : TauCeti.ValidLieTypeIndex)
       rw [hρK, MulEquiv.apply_symm_apply]⟩
   let R0 : Realization X := buildReal ρ ψC (fa σ) hφ3 hφψ hρinj hψCinj hid lt hlt x0 hx0
   have hE : IsPGroup 3 R0.Egrp := by
-    obtain ⟨-, -, hEcard⟩ := R0.egrp_facts Certificates.certificate9641
+    obtain ⟨-, -, hEcard⟩ := R0.egrp_facts Certificates.Kernel.CertF8.C9641.d48Check
     exact IsPGroup.of_card hEcard
   obtain ⟨Q, hQ⟩ := hE.exists_le_sylow
   have hletter : ∀ k, k < 24 → lt k ∈ GLBWeakCore 3 (Q : Subgroup X) := fun k hk =>
@@ -350,7 +335,7 @@ theorem chevOuterGenAt_d48 (d : TauCeti.ValidLieTypeIndex)
     (MulAut.conj g).injective (Q : Subgroup X)
   rw [← hPQ] at h2
   have h3 := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hKQ
-  rw [map_conj_eq_of_normal_d48 K g] at h3
+  rw [QuasiDihedralFusion.map_conj_eq_of_normal K g] at h3
   exact h3.trans h2
 
 theorem kFactChevTwoOuterGen3D48 : KFactChevTwoOuterGen3D48 :=

@@ -13,6 +13,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8RA3
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_2
 
 public section
 
@@ -59,7 +61,7 @@ theorem s16h_sl4_E9_normalizes_sup {W : Type} [CommGroup W] [Finite W]
     Subgroup.centralizer_le_normalizer _ hbC
   have hbJoin : b ∈ Subgroup.normalizer (((T ⊓ L) ⊔ (T ⊓ L') : Subgroup (MulAut W)) :
       Set (MulAut W)) :=
-    s16h_normalizer_inf_le_normalizer_join (A := T ⊓ L) (B := T ⊓ L') ⟨hbN, hbN'⟩
+    normalizer_inf_le_sup (A := T ⊓ L) (B := T ⊓ L') ⟨hbN, hbN'⟩
   have hbTop : b ∈ Subgroup.normalizer ((T ⊓ (L ⊔ L') : Subgroup (MulAut W)) :
       Set (MulAut W)) := by
     rw [hEq]
@@ -72,7 +74,7 @@ theorem s16h_sl4_E9_normalizes_sup {W : Type} [CommGroup W] [Finite W]
     Subgroup.centralizer_le_normalizer _ hb'C
   have hb'Join : b' ∈ Subgroup.normalizer (((T ⊓ L) ⊔ (T ⊓ L') : Subgroup (MulAut W)) :
       Set (MulAut W)) :=
-    s16h_normalizer_inf_le_normalizer_join (A := T ⊓ L) (B := T ⊓ L') ⟨hb'N'', hb'N⟩
+    normalizer_inf_le_sup (A := T ⊓ L) (B := T ⊓ L') ⟨hb'N'', hb'N⟩
   have hb'Top : b' ∈ Subgroup.normalizer ((T ⊓ (L ⊔ L') : Subgroup (MulAut W)) :
       Set (MulAut W)) := by
     rw [hEq]

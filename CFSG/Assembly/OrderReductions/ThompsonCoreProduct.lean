@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Assembly.OrderReductions.AbelianSylowCore
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -105,7 +106,7 @@ theorem independent_sylow_of_coreProduct_characteristic {group : Type*} [Group g
   have surjective : Function.Surjective (MulAut.conj acting).toMonoidHom := (MulAut.conj acting).surjective
   have image_eq : Sylow.mapSurjective surjective sylow = other := by
     apply Sylow.ext
-    rw [Sylow.coe_mapSurjective, ← CFSG.OrderReductions.FixedPairSylow.sylow_smul_subgroup_eq, conjugates]
+    rw [Sylow.coe_mapSurjective, ← sylow_smul_subgroup_eq, conjugates]
   have mapped := coreProduct_map_eq prime (MulAut.conj acting) sylow
   rw [image_eq] at mapped
   exact mapped.symm.trans (Subgroup.characteristic_iff_map_eq.mp characteristic (MulAut.conj acting))

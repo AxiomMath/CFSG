@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.PresentationLocalSymplecticSix
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapB
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapP2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,22 +19,6 @@ variable {X : Type} [Group X]
 namespace SwapN9
 
 open SwapP2
-
-theorem isPGroup_zpowers_of_mul_self {x : X} (hx : x * x = 1) : IsPGroup 2 ↥(zpowers x) := by
-  rintro ⟨g, hg⟩
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hg
-  refine ⟨1, Subtype.ext ?_⟩
-  change (x ^ n) ^ 2 ^ 1 = 1
-  rw [pow_one, sq, ← (Commute.refl x).mul_zpow n, hx, one_zpow]
-
-theorem eq_one_or_eq_of_mem_zpowers_of_mul_self {x y : X} (hx : x * x = 1)
-    (hy : y ∈ zpowers x) : y = 1 ∨ y = x := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hy
-  rcases Int.even_or_odd n with ⟨k, hk⟩ | ⟨k, hk⟩
-  · left
-    rw [hk, zpow_add, ← (Commute.refl x).mul_zpow k, hx, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_one, zpow_mul, zpow_two, hx, one_zpow, one_mul]
 
 theorem exists_conj_eq_mul_of_swap [Finite X] {H M : Subgroup X} {t e₁ : X}
     (htH : t ∈ H) (ht2 : t * t = 1) (ht1 : t ≠ 1) (hMH : M ≤ H)
@@ -89,7 +77,7 @@ theorem exists_conj_eq_mul_of_swap [Finite X] {H M : Subgroup X} {t e₁ : X}
       rw [h3]
       exact h2
   have hMtt : Mt.map (MulAut.conj t).toMonoidHom = M := by
-    rw [hMtdef, ← map_conj_mul, ht2]
+    rw [hMtdef, ← LieType.Chevalley.map_conj_mul, ht2]
     ext z
     simp
   have htV : t ∈ normalizer (V : Set X) := by
@@ -114,7 +102,7 @@ theorem exists_conj_eq_mul_of_swap [Finite X] {H M : Subgroup X} {t e₁ : X}
     rw [zpowers_le]
     have h1 : w = (w * v⁻¹) * v := by group
     rw [h1]
-    exact mul_mem (mem_sup_right hwv) (mem_sup_left (mem_zpowers v))
+    exact mul_mem (Subgroup.mem_sup_right hwv) (Subgroup.mem_sup_left (mem_zpowers v))
   have hcard : Nat.card (zpowers w) = Nat.card (zpowers v) := by
     rw [Nat.card_zpowers, Nat.card_zpowers,
       orderOf_eq_prime (by rw [sq]; exact hw2) hw1, orderOf_eq_prime (by rw [sq]; exact hv2) hv1]
@@ -124,7 +112,7 @@ theorem exists_conj_eq_mul_of_swap [Finite X] {H M : Subgroup X} {t e₁ : X}
     have h1 : k * w * k⁻¹ ∈ zpowers v := by
       rw [← hkw]
       exact ⟨w, mem_zpowers w, rfl⟩
-    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hv2 h1 with h | h
+    rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self hv2 h1 with h | h
     · exfalso
       apply hw1
       have h2 : w = k⁻¹ * (k * w * k⁻¹) * k := by group
@@ -190,7 +178,7 @@ theorem mem_coreActionKernel_of_diagonal_five [Finite X] {Y N L₀ : Subgroup X}
     u ∈ UnbalancedLayer.coreActionKernel N := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hN : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNY hNpc
+  have hN : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNY hNpc
   obtain ⟨ρ, hρ⟩ := exists_isPermActionZ (N := N) (by norm_num) (by norm_num) ψ
   obtain ⟨hNxY, hNxpc⟩ := isPComponent_conj hNY hNpc hxY
   have hNxN : N.map (MulAut.conj x).toMonoidHom ≤ normalizer (N : Set X) := fun z hz =>

@@ -96,8 +96,11 @@ theorem perpWitness_D (n : ℕ) (hn : 4 ≤ n) {ℓ b : Fin n}
     rw [this]
     norm_num
 
-theorem stdCartan_eq_cartanD (n : ℕ) : stdCartan (.D n) = cartanD n :=
-  (stdCartan_D_eq n).trans ((CartanMatrix.D_transpose n).trans (cartanD_eq n).symm)
+theorem stdCartan_eq_cartanD (n : ℕ) :
+    stdCartan (.D n) = (cartanD n).submatrix Fin.rev Fin.rev := by
+  rw [stdCartan_D_eq, CartanMatrix.D_transpose, cartanD_eq]
+  ext i j
+  simp
 
 end D
 
@@ -175,9 +178,13 @@ theorem perpWitness_of_leafCase {t : DynkinType} (ht : t.Valid) (hA : ∀ n, t �
   | C n => exact h.elim
   | D n =>
     have hn : 4 ≤ n := DynkinType.valid_D.mp ht
-    have := perpWitness_D n hn (ℓ := ℓ) (b := b) h
-    rw [← stdCartan_eq_cartanD] at this
-    exact this
+    obtain ⟨r, hr, h0, hne⟩ := perpWitness_D n hn (ℓ := ℓ.rev) (b := b.rev) h
+    rw [stdCartan_eq_cartanD]
+    refine ⟨r ∘ Fin.revPerm, RRoot.comp_equiv Fin.revPerm (fun x y => rfl) hr, ?_,
+      fun h1 => hne h1⟩
+    rw [← h0]
+    exact Equiv.sum_comp Fin.revPerm fun j =>
+      CFSG.LieType.Universal.Spin.cartanD n ℓ.rev j * r j
   | E6 =>
     rw [stdCartan_E6_eq]
     rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩

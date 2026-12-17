@@ -1,16 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoTypesPerm
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoInvolution
 
 open Equiv Subgroup Janko
-
-theorem cycleType_ybar : (ybar : Perm (Fin 9)).cycleType = {2, 2} := by
-  rw [← multiset_replicate_two_two, cycleType_eq_replicate_iff_of_sq_eq_one (by decide)]
-  decide
 
 theorem ybar_conj_sbar₂ : ybar * sbar₂ * ybar⁻¹ = sbar₂⁻¹ :=
   Subtype.ext (show (ybar : Perm (Fin 9)) * sbar₂ * (ybar : Perm (Fin 9))⁻¹ =
@@ -66,42 +65,6 @@ theorem card_closure_tbar_ybar :
     · exact mul_mem tbar_mem_closure ybar_mem_closure
   rw [← SetLike.coe_sort_coe, h, Nat.card_coe_set_eq, Set.ncard_coe_finset]
   decide
-
-theorem centralizer_conj_eq {X : Type*} [Group X] (g a : X) :
-    centralizer ({g * a * g⁻¹} : Set X) =
-      (centralizer ({a} : Set X)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  simp only [mem_map, mem_centralizer_singleton_iff, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by group⟩
-    calc g⁻¹ * x * g * a = g⁻¹ * (x * (g * a * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * a * g⁻¹ * x) * g := by rw [hx]
-      _ = a * (g⁻¹ * x * g) := by group
-  · rintro ⟨y, hy, rfl⟩
-    calc g * y * g⁻¹ * (g * a * g⁻¹) = g * (y * a) * g⁻¹ := by group
-      _ = g * (a * y) * g⁻¹ := by rw [hy]
-      _ = g * a * g⁻¹ * (g * y * g⁻¹) := by group
-
-theorem centralizer_inv_eq {X : Type*} [Group X] (s : X) :
-    centralizer ({s⁻¹} : Set X) = centralizer ({s} : Set X) := by
-  ext g
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  exact Commute.inv_right_iff
-
-theorem orderOf_conj_eq {X : Type*} [Group X] (g a : X) : orderOf (g * a * g⁻¹) = orderOf a := by
-  simpa only [MulAut.conj_apply] using (MulAut.conj g).orderOf_eq a
-
-theorem card_centralizer_conj_eq {X : Type*} [Group X] (g a : X) :
-    Nat.card (centralizer ({g * a * g⁻¹} : Set X)) = Nat.card (centralizer ({a} : Set X)) := by
-  rw [centralizer_conj_eq, card_map_of_injective (MulAut.conj g).injective]
-
-theorem card_centralizer_inf_conj_eq {X : Type*} [Group X] (g a b : X) :
-    Nat.card (centralizer ({g * a * g⁻¹} : Set X) ⊓ centralizer ({g * b * g⁻¹} : Set X) :
-      Subgroup X) =
-      Nat.card (centralizer ({a} : Set X) ⊓ centralizer ({b} : Set X) : Subgroup X) := by
-  rw [centralizer_conj_eq, centralizer_conj_eq, ← map_inf_eq _ _ _ (MulAut.conj g).injective]
-  exact card_map_of_injective (MulAut.conj g).injective
 
 theorem exists_conj_eq_of_sq_eq_one {X : Type*} [Group X] {β γ : X} (hβ : β ^ 2 = 1)
     (hγ : γ ^ 2 = 1) (hodd : Odd (orderOf (γ * β))) :
@@ -230,7 +193,7 @@ theorem card_centralizer_sbar₃_inf {β : alternatingGroup (Fin 9)} (hβ : β ^
     rw [mem_centralizer_singleton_iff.mp ((zpowers_le.mpr hp) hy), mul_inv_cancel_right]
   rw [← hyb, ← card_centralizer_sbar₃_inf_bbar₃]
   conv_lhs => rw [← hys]
-  exact card_centralizer_inf_conj_eq y sbar₃ bbar₃
+  exact Monster.GMS.card_centralizer_inf_conj y sbar₃ bbar₃
 
 theorem orderOf_ρbar_mul_sbar₁ : orderOf (ρbar * sbar₁) = 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

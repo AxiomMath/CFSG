@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowLieG2
 public import CFSG.Models.PGLSimple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -86,7 +88,7 @@ theorem noCommNormalPair3_of_simple {X : Type*} [Group X] [Finite X] [Group.IsPe
       have hmem : QuotientGroup.mk' N c ∈ M.map (QuotientGroup.mk' N) :=
         Subgroup.mem_map_of_mem _ hc
       rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hmem
-      exact hc1 (eq_one_of_isPGroup_two_of_pow_three CFSG.pCore_isPGroup hmem hc3)
+      exact hc1 (S4Free.eq_one_of_pow_three CFSG.pCore_isPGroup hmem hc3)
     · exact h
   have hT₁ := hM N₁ h₁ a ha ha1 ha3
   have hT₂ := hM N₂ h₂ b hb hb1 hb3

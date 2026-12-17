@@ -18,7 +18,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L3FATArith
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3G515Core
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3NoSLInner
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacDAll
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma28b
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma55
@@ -42,7 +41,6 @@ public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.D2Cyclic
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -92,10 +90,9 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 public import CFSG.Quasithin.Vol2.Ch9KGFFQR
 public import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
-public import CFSG.Walter.J1Props
-public import Certificates.Certificate10050
 public import Certificates.Certificate8117
 public import Certificates.Kernel.J4Count.Prim
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
 
 public section
 
@@ -227,7 +224,7 @@ theorem exists_ggLayerOf_rationalComponent_d4 {L : Type} [Field L] [IsAlgClosed 
   have hk : twistKind S.ρ (rootCharHom a) i = .inner := by
     unfold twistKind
     rw [ite_eq_left hin]
-  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have hqs : CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom a) i) := by
     rcases langSetup_tame_inner_of_prime S Nat.prime_three (fun h => absurd h (by decide)) hT hTp
       h1 i hk with hq | hsolv

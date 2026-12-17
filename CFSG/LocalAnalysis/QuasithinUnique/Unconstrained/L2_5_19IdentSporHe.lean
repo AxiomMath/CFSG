@@ -104,7 +104,7 @@ theorem he_fix_noK_of
     obtain ⟨g, hg, hxg⟩ := hcls x x.2 hxP hx2
     have hfe : fixSubgroup α' = fixedSubgroup (heConjR x) := by
       rw [hx]
-      exact Subgroup.ext fun s => mem_fixSubgroup.trans mem_fixedSubgroup.symm
+      exact Subgroup.ext fun s => mem_fixSubgroup.trans ComponentClassification.CatFC.nfdc_mem_fixedSubgroup.symm
     exact heOuter_noK (hK'.of_mulEquiv
       ((MulEquiv.subgroupCongr hfe).trans (fixedSubgroupEquivOfConj x hg heAutU hxg)))
 

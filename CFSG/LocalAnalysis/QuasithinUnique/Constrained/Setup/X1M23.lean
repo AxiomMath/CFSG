@@ -157,7 +157,7 @@ end Facts
 
 theorem m23_autInner
     : ∀ φ : S23 ≃* S23, ∃ s : S23, ∀ x, φ x = s * x * s⁻¹ :=
-  autInner_of_card_le m23_center_eq_bot' m23_mulAut_card
+  autInner_of_card_le ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot m23_mulAut_card
 
 theorem m23_weight_lt
     {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w * w = 1)

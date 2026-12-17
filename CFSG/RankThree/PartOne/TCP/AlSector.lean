@@ -4,6 +4,7 @@ public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.RankThree.PartOne.S11d.PSpGood
 public import CFSG.RankThree.PartOne.TCP.Concrete
 public import CFSG.RankThree.PartOne.TCP.Config
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,8 +28,8 @@ theorem psp_sector {T : Type} [Group T] [Finite T] {p n f₀ : ℕ} (hp : p.Prim
   obtain ⟨K, _, _, k₀, _, _, hn2, hK, hk₀, ⟨eT⟩, ⟨eF⟩⟩ :=
     psp_concrete hp hp5 hrank hf₀ hM hαp hαinn hLR hFix
   have hp2 : p ≠ 2 := by omega
-  have : CharP K 2 := K128.charP_two_of_card_eq_two_pow hK
-  have : CharP k₀ 2 := K128.charP_two_of_card_eq_two_pow hk₀
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  have : CharP k₀ 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hk₀
   have hpK : ¬ p ∣ Nat.card K := not_dvd_card_of_charTwo hp hp2
   have hpk : ¬ p ∣ Nat.card k₀ := not_dvd_card_of_charTwo hp hp2
   have hQ : Nat.card K = Nat.card k₀ ^ p := by rw [hK, hk₀, ← pow_mul, mul_comm]
@@ -106,7 +107,7 @@ theorem psp_model {T : Type} [Group T] [Finite T] {p n f₀ : ℕ} (hp : p.Prime
   obtain ⟨hpf, σ, hσord, hkcard, h, -, hαh⟩ := hdesc p hp _ hE hD hα'ord
   have hfdiv : p * f₀ / p = f₀ := Nat.mul_div_cancel_left f₀ hp.pos
   rw [hfdiv] at hkcard
-  have hcharK : CharP K 2 := K128.charP_two_of_card_eq_two_pow hK
+  have hcharK : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hfinK : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
   have hr : 1 ≤ n := by omega
   have : NeZero n := ⟨by omega⟩

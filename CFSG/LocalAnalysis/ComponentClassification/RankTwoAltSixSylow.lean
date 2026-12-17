@@ -1,16 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSixH
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
 namespace CFSG.ComponentClassification.RankTwoAlt
 
 open Equiv Equiv.Perm Subgroup CFSG.ABGLocalTools CFSG.Quasithin.SteinbergCB
-
-theorem eq_of_mem_center_dihedral4 : ∀ a : DihedralGroup 4,
-    (∀ b : DihedralGroup 4, a * b = b * a) → a = 1 ∨ a = DihedralGroup.r 2 := by
-  decide
 
 theorem d8Fun_r2 : d8Fun (DihedralGroup.r 2) = swap 0 1 * swap 2 3 := by decide
 
@@ -108,7 +106,7 @@ theorem eq_of_mem_S_of_commute {x : G} (hx : x ∈ S ψB) (hc : ∀ y ∈ S ψB,
   obtain ⟨a, ha, rfl⟩ := mem_S_iff.mp hx
   have key : ∀ b : DihedralGroup 4, a * b = b * a := fun b =>
     commute_iff_of_S.mp (hc _ (mem_S_iff.mpr ⟨b, d8_mem_alt b, rfl⟩))
-  rcases eq_of_mem_center_dihedral4 a key with h | h
+  rcases dihedral_four_center a key with h | h
   · left
     subst h
     have e : (⟨d8Fun 1, ha⟩ : alternatingGroup (Fin 6)) = 1 :=

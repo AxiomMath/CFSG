@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L26a
 public import CFSG.Quasithin.Background.F9FiveStruct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -36,27 +38,6 @@ theorem hI_inv {V Q : Subgroup G} {g : G} (hQ : g ∈ Subgroup.normalizer (Q : S
   have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hQ) _).mp hn
   have e : g⁻¹ * (g * x ^ 2 ^ n * g⁻¹) * g⁻¹⁻¹ = x ^ 2 ^ n := by group
   rwa [e] at this
-
-theorem mem_or_inv_mul_mem {Vp V : Subgroup G} (hidx : Vp.relIndex V = 2) {v w : G}
-    (hv : v ∈ V) (hvp : v ∉ Vp) (hw : w ∈ V) : w ∈ Vp ∨ v⁻¹ * w ∈ Vp := by
-  by_cases hwp : w ∈ Vp
-  · exact Or.inl hwp
-  right
-  have key := Subgroup.mul_mem_iff_of_index_two (H := Vp.subgroupOf V) hidx
-    (a := (⟨v, hv⟩ : ↥V)⁻¹) (b := ⟨w, hw⟩)
-  simp only [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv] at key
-  refine key.2 (iff_of_false (fun h => hvp ?_) hwp)
-  have := Vp.inv_mem h
-  rwa [inv_inv] at this
-
-theorem comm_mul_mem {V₁ : Subgroup G} {b v p : G} (hvN : v ∈ Subgroup.normalizer (V₁ : Set G))
-    (h1 : b * v * b⁻¹ * v⁻¹ ∈ V₁) (h2 : b * p * b⁻¹ * p⁻¹ ∈ V₁) :
-    b * (v * p) * b⁻¹ * (v * p)⁻¹ ∈ V₁ := by
-  have h3 : v * (b * p * b⁻¹ * p⁻¹) * v⁻¹ ∈ V₁ := (Subgroup.mem_normalizer_iff.mp hvN _).mp h2
-  have e : b * (v * p) * b⁻¹ * (v * p)⁻¹ =
-      (b * v * b⁻¹ * v⁻¹) * (v * (b * p * b⁻¹ * p⁻¹) * v⁻¹) := by group
-  rw [e]
-  exact V₁.mul_mem h1 h3
 
 theorem conj_comm {X : Subgroup G} (hX : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a) (k : G) :
     ∀ a ∈ conjSub k X, ∀ b ∈ conjSub k X, a * b = b * a := by
@@ -116,12 +97,12 @@ theorem setup (hidx : Vp.relIndex V = 2) (hV : ¬ V ≤ pCoreOf 2 H)
   have hBU : conjSub g⁻¹ Vp ≤ conjClosure Vp H :=
     HypF91.conjSub_inv_le_U hg (le_conjClosure Vp H)
   have hBQ : conjSub g⁻¹ Vp ≤ pCoreOf 2 H := hBU.trans hUQ
-  have hgV₁ : conjSub g⁻¹ V₁ = V₁ := F7.conjSub_eq_of_mem_normalizer (hH (H.inv_mem hg))
+  have hgV₁ : conjSub g⁻¹ V₁ = V₁ := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hH (H.inv_mem hg))
   have hZB : V₁ ≤ conjSub g⁻¹ Vp := by
     rw [← hgV₁]
     exact conjSub_mono _ h.V₁_le_Vp
   have hcommA : ∀ a ∈ Vp, ∀ a' ∈ Vp, a * a' = a' * a := fun a ha a' ha' =>
-    isElemAbelian_comm h.elemAbelian_Vp ha ha'
+    StandardType.a8nr_comm_of_mem h.elemAbelian_Vp ha ha'
   have hsqA : ∀ a ∈ Vp, a * a = 1 := fun a ha => by
     rw [← pow_two]
     exact isElemAbelian_pow_eq_one h.elemAbelian_Vp ha
@@ -191,7 +172,7 @@ theorem setup (hidx : Vp.relIndex V = 2) (hV : ¬ V ≤ pCoreOf 2 H)
       sq_A := hsqA
       sq_B := conj_sq hsqA g⁻¹
       card_A := hcard
-      card_B := by rw [card_conjSub]; exact hcard
+      card_B := by rw [Loc442Q.card_conjSub_eq]; exact hcard
       comm_AB := fun a ha b hb => comm_Vp_Vpg h hg ha hb
       nondeg := fun b hb hcomm => by
         have hbC : b ∈ Subgroup.centralizer (Vp : Set G) :=
@@ -200,7 +181,7 @@ theorem setup (hidx : Vp.relIndex V = 2) (hV : ¬ V ≤ pCoreOf 2 H)
         refine vinj b hb ?_
         rw [hbV, mul_inv_cancel_right, mul_inv_cancel]
         exact V₁.one_mem
-      v_A := fun a ha => isElemAbelian_comm h.elemAbelian hv (h.Vp_le_V ha)
+      v_A := fun a ha => StandardType.a8nr_comm_of_mem h.elemAbelian hv (h.Vp_le_V ha)
       v_B := fun b hb => comm_V h hidx hV hv (hBQ hb)
       v_inj := vinj
       i_B := fun b hb => by
@@ -208,7 +189,7 @@ theorem setup (hidx : Vp.relIndex V = 2) (hV : ¬ V ≤ pCoreOf 2 H)
           have := mem_conjSub.mp hb
           rw [inv_inv] at this
           exact h.Vp_le_V this
-        have e := isElemAbelian_comm h.elemAbelian hv hc
+        have e := StandardType.a8nr_comm_of_mem h.elemAbelian hv hc
         calc g⁻¹ * v * g * b = g⁻¹ * (v * (g * b * g⁻¹)) * g := by group
           _ = g⁻¹ * (g * b * g⁻¹ * v) * g := by rw [e]
           _ = b * (g⁻¹ * v * g) := by group

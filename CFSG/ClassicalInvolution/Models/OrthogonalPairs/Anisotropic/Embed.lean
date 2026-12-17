@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.Basic
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Anisotropic.Field
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -186,12 +187,12 @@ theorem isCompl (hσ : IsUnitaryInvolution σ) [FiniteDimensional K V] :
   Q_incl := T.Q_incl
   coords_incl x := by
     have hmem : T.incl x ∈ LinearMap.range T.incl := ⟨x, rfl⟩
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [Submodule.projectionOnto_apply_of_mem_left (T.isCompl hσ) hmem]
     exact (LinearEquiv.symm_apply_eq _).mpr rfl
   polar_coords z y := by
     have hc := T.isCompl hσ
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     have hsymm : ∀ w : LinearMap.range T.incl, T.incl
         ((LinearEquiv.ofInjective T.incl (T.incl_injective hσ)).symm w) = w := fun w =>
       congrArg Subtype.val

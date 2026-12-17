@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aLocal
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aBits
+import CFSG.Mathlib.RingTheory.OreLocalization.Ring
 
 public section
 
@@ -106,25 +107,6 @@ end Tensor
 section FieldSums
 
 variable (F : Type*) [Field F] [Fintype F]
-
-theorem sum_pow_card_sub_one [DecidableEq F] : ∑ x : F, x ^ (Fintype.card F - 1) = -1 := by
-  have hn : 0 < Fintype.card F - 1 := by
-    have := Fintype.one_lt_card (α := F)
-    omega
-  let φ : Fˣ ↪ F := ⟨fun x => x, Units.val_injective⟩
-  have hmap : Finset.univ.map φ = Finset.univ \ {0} := by
-    ext x
-    simpa only [Finset.mem_map, Finset.mem_univ, Function.Embedding.coeFn_mk, true_and,
-      Finset.mem_sdiff, Finset.mem_singleton, φ] using! isUnit_iff_ne_zero
-  calc ∑ x : F, x ^ (Fintype.card F - 1)
-      = ∑ x ∈ Finset.univ \ {(0 : F)}, x ^ (Fintype.card F - 1) := by
-        rw [← Finset.sum_sdiff ({0} : Finset F).subset_univ, Finset.sum_singleton,
-          zero_pow hn.ne', add_zero]
-    _ = ∑ x : Fˣ, ((x : F) ^ (Fintype.card F - 1)) := by
-        simp [φ, ← hmap, Finset.univ.sum_map φ]
-    _ = -1 := by
-        rw [FiniteField.sum_pow_units F (Fintype.card F - 1)]
-        simp
 
 theorem sum_add_mul_pow [DecidableEq F] (a b : F) :
     ∑ x : F, (a + b * x) ^ (Fintype.card F - 1) = -b ^ (Fintype.card F - 1) := by

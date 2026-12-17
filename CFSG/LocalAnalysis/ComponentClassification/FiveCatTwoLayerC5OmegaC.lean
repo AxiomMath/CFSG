@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatC5OmegaProd
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatTwoLayerC5Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -43,15 +44,6 @@ theorem specialRho_one_neg_one_ne_one {K : Type} [Field K] (h2 : (2 : K) ≠ 0) 
   apply h2
   linear_combination -h3
 
-theorem neg_one_mem_center_SL {K : Type} [Field K] :
-    (-1 : SL(2, K)) ∈ center SL(2, K) := by
-  have : Fact (Even (Fintype.card (Fin 2))) := ⟨by decide⟩
-  rw [Matrix.SpecialLinearGroup.mem_center_iff]
-  refine ⟨-1, by norm_num, ?_⟩
-  ext i j
-  by_cases hij : i = j <;>
-    simp [hij, Matrix.scalar_apply]
-
 theorem exists_central_involution_of_neg_one {K : Type} [Field K] {H G : Type} [Group H] [Group G]
     (g : SL(2, K) →* H) (e : H ≃* G) (hne : g (-1) ≠ 1) :
     ∃ z ∈ g.range.map e.toMonoidHom, (∀ y ∈ g.range.map e.toMonoidHom, z * y = y * z) ∧
@@ -61,7 +53,7 @@ theorem exists_central_involution_of_neg_one {K : Type} [Field K] {H G : Type} [
   · rintro _ ⟨_, ⟨t, rfl⟩, rfl⟩
     change e (g (-1)) * e (g t) = e (g t) * e (g (-1))
     rw [← map_mul, ← map_mul, ← map_mul, ← map_mul,
-      (Subgroup.mem_center_iff.mp (neg_one_mem_center_SL (K := K)) t).symm]
+      (Subgroup.mem_center_iff.mp (neg_one_mem_center (k := K)) t).symm]
   · rw [← map_mul, ← map_mul, neg_one_mul, neg_neg, map_one, map_one]
   · intro h1
     exact hne (e.injective (by rw [h1, map_one]))
@@ -115,7 +107,7 @@ theorem finrank_eq_three_of_litLayer {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K =
     have hsol : Group.IsSolvable ↥(TauCeti.QuadraticMap.orthogonalGroup Q) :=
       ((CatalogueBOrthogonalAssembly.odd_orthogonal_all_dimensional_isometry_p_components hodd Q
         hQ).2 (by omega)).1
-    exact LocalAnalysis.ComponentInitial.not_isComponent_of_isSolvable _ hcomp
+    exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable _ hcomp
   have hmodel := orthogonal_component_models Nat.prime_five (by norm_num) hf hK Q hQ h3 hcomp
   obtain ⟨hd4, -⟩ := le_four_of_modelIn_orthTuples hmodel hA
   rcases (show Module.finrank K W = 3 ∨ Module.finrank K W = 4 by omega) with hd | hd

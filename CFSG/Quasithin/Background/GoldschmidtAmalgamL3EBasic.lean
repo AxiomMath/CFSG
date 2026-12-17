@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Str
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -19,42 +21,9 @@ open scoped commutatorElement
 
 variable {D : Type*} [Group D]
 
-theorem comm_mul_right (x y z : D) : ⁅x, y * z⁆ = ⁅x, y⁆ * (y * ⁅x, z⁆ * y⁻¹) := by
-  simp only [commutatorElement_def]; group
-
-theorem comm_mul_left (x y z : D) : ⁅x * y, z⁆ = x * ⁅y, z⁆ * x⁻¹ * ⁅x, z⁆ := by
-  simp only [commutatorElement_def]; group
-
-theorem conj_comm (g x y : D) : g * ⁅x, y⁆ * g⁻¹ = ⁅g * x * g⁻¹, g * y * g⁻¹⁆ := by
-  simp only [commutatorElement_def]; group
-
-theorem comm_eq_one_iff {x y : D} : ⁅x, y⁆ = 1 ↔ x * y = y * x := by
-  rw [commutatorElement_eq_one_iff_mul_comm]
-
-theorem comm_inv_right (x y : D) : ⁅x, y⁻¹⁆ = y⁻¹ * ⁅x, y⁆⁻¹ * y := by
-  simp only [commutatorElement_def]; group
-
-theorem comm_mul_right_of_comm {x y z : D} (h : y * ⁅x, z⁆ = ⁅x, z⁆ * y) :
-    ⁅x, y * z⁆ = ⁅x, y⁆ * ⁅x, z⁆ := by
-  rw [comm_mul_right]
-  congr 1
-  calc y * ⁅x, z⁆ * y⁻¹ = ⁅x, z⁆ * y * y⁻¹ := by rw [h]
-    _ = ⁅x, z⁆ := by group
-
-theorem conj_eq_of_comm {y c : D} (h : y * c = c * y) : y * c * y⁻¹ = c := by
-  rw [h]; group
-
 section Conj
 
 variable {A B : Subgroup D}
-
-theorem pCoreOf_conj_mem {g q : D} (hg : g ∈ A) (hq : q ∈ pCoreOf 2 A) :
-    g * q * g⁻¹ ∈ pCoreOf 2 A :=
-  (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 A hg) q).mp hq
-
-theorem conjClosure_conj_mem {Z : Subgroup D} {g w : D} (hg : g ∈ A) (hw : w ∈ conjClosure Z A) :
-    g * w * g⁻¹ ∈ conjClosure Z A :=
-  (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure Z A hg) w).mp hw
 
 theorem coreIn_conj_mem {K : Subgroup D} {g k : D} (hg : g ∈ B) (hk : k ∈ coreIn K B) :
     g * k * g⁻¹ ∈ coreIn K B :=
@@ -120,8 +89,8 @@ theorem W_spec (c : Ctx A B z V) {w : D} (hw : w ∈ Wsub A B V) :
   induction hw using Subgroup.closure_induction with
   | mem x hx =>
     obtain ⟨g, hg, u, hu, rfl⟩ := hx
-    refine ⟨pCoreOf_conj_mem hg (c.U_le_Q hu), fun q hq => ?_⟩
-    have h1 := c.comm_U_Q hu (pCoreOf_conj_mem (A.inv_mem hg) hq)
+    refine ⟨EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hg (c.U_le_Q hu), fun q hq => ?_⟩
+    have h1 := c.comm_U_Q hu (EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (A.inv_mem hg) hq)
     have h2 := c.V_normal hg h1
     have e : ⁅g * u * g⁻¹, q⁆ = g * ⁅u, g⁻¹ * q * g⁻¹⁻¹⁆ * g⁻¹ := by
       simp only [commutatorElement_def]; group
@@ -132,7 +101,7 @@ theorem W_spec (c : Ctx A B z V) {w : D} (hw : w ∈ Wsub A B V) :
     exact V.one_mem
   | mul x y _ _ ihx ihy =>
     refine ⟨(pCoreOf 2 A).mul_mem ihx.1 ihy.1, fun q hq => ?_⟩
-    rw [comm_mul_left, c.conj_V (ihy.2 q hq) ihx.1]
+    rw [commutatorElement_mul_left_eq_conj_mul, c.conj_V (ihy.2 q hq) ihx.1]
     exact V.mul_mem (ihy.2 q hq) (ihx.2 q hq)
   | inv x _ ih =>
     refine ⟨(pCoreOf 2 A).inv_mem ih.1, fun q hq => ?_⟩
@@ -174,7 +143,7 @@ omit [Finite D] in
 theorem M_normal (c : Ctx A B z V) {g m : D} (hg : g ∈ A) (hm : m ∈ Msub A B V) :
     g * m * g⁻¹ ∈ Msub A B V := by
   rw [c.mem_M_iff] at hm ⊢
-  refine ⟨pCoreOf_conj_mem hg hm.1, fun w hw => ?_⟩
+  refine ⟨EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj hg hm.1, fun w hw => ?_⟩
   have h := hm.2 (g⁻¹ * w * g⁻¹⁻¹) (by simpa using c.W_normal (A.inv_mem hg) hw)
   calc w * (g * m * g⁻¹) = g * ((g⁻¹ * w * g⁻¹⁻¹) * m) * g⁻¹ := by group
     _ = g * (m * (g⁻¹ * w * g⁻¹⁻¹)) * g⁻¹ := by rw [h]

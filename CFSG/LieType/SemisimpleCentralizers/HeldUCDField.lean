@@ -67,7 +67,7 @@ theorem sigma_eq_frobenius_pow {L K : Type} [Field L] [Finite L] [Field K] [Fini
     rw [hφK, FiniteField.orderOf_frobeniusAlgEquivOfAlgebraic, hKp]
   have hordL : orderOf φL = 2 * e := by
     rw [hφL, FiniteField.orderOf_frobeniusAlgEquivOfAlgebraic, hLp]
-  let g : K ≃ₐ[ZMod p] K := AlgEquiv.ofRingEquiv (f := σ) (fun z => by
+  let g : K ≃ₐ[ZMod p] K := AlgEquiv.ofCommutes (e := σ) (fun z => by
     have h := RingHom.ext_zmod ((σ : K →+* K).comp (algebraMap (ZMod p) K))
       (algebraMap (ZMod p) K)
     exact congrArg (fun F => F z) h)

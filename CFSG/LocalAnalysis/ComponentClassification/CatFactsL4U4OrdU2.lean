@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OrdU
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4HBlocks3
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4TypeU4
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -28,7 +29,7 @@ theorem det_cP (P : GL (Fin 4) K) (g : unitarySU p f K 4) : (cP P g).det = 1 := 
 include h in
 theorem negOne_mem_scal : negOne h ∈ scal p f K := by
   show ((negOne h : unitarySU p f K 4) : GL (Fin 4) K) ∈ StatedScalars (Fin 4) K
-  exact ⟨-1, scalar_neg_one_eq 4⟩
+  exact ⟨-1, GH74.L5U5.scalar_neg_one_eq 4⟩
 
 theorem negOne_ne_one (h2 : (2 : K) ≠ 0) : negOne h ≠ 1 := by
   intro h1
@@ -56,7 +57,7 @@ theorem card_scal_le (hq : p ^ f % 4 = 1) : Nat.card (scal p f K) ≤ 2 := by
       rfl
     · right
       apply Subtype.ext
-      rw [← hc, scalar_neg_one_eq]
+      rw [← hc, GH74.L5U5.scalar_neg_one_eq]
       rfl
   calc Nat.card (scal p f K) = Nat.card ((scal p f K : Subgroup (unitarySU p f K 4)) :
         Set (unitarySU p f K 4)) := rfl
@@ -75,7 +76,7 @@ theorem card_centralizer_le_U4 (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) (P : GL (Fin
       (p ^ f) ^ 2 * ((p ^ f) ^ 4 - 1) * (p ^ f - 1) := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hl0 : l ≠ 0 := by
     rintro rfl
     rw [zero_pow (by norm_num)] at hl

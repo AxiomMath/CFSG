@@ -560,7 +560,7 @@ private theorem sp4Diff_ne_zero {c : GL (Fin 2 ⊕ Fin 2) F} (hc : c ≠ 1) :
   apply Units.ext
   have hA : (c : Sp4MatF F) - 1 = 0 := by
     have h' := congrArg Matrix.toLin'.symm h
-    simpa [sp4Diff, LinearMap.toMatrix'_toLin'] using h'
+    simpa [sp4Diff, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] using h'
   simpa using sub_eq_zero.mp hA
 
 omit [Finite F] in
@@ -572,7 +572,7 @@ private theorem sp4Diff_pow_eq_zero {c : GL (Fin 2 ⊕ Fin 2) F} {k : ℕ}
     have h := sub_pow_char_pow_of_commute (R := Sp4MatF F) p k
       (Commute.one_right (c : Sp4MatF F))
     rwa [hcmat, one_pow, sub_self] at h
-  rw [sp4Diff, ← Matrix.toLin'_pow, hA, map_zero]
+  rw [sp4Diff, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hA, Matrix.mulVecLin_zero]
 
 omit [Finite F] in
 private theorem sp4Diff_isometry {c : GL (Fin 2 ⊕ Fin 2) F}
@@ -584,7 +584,7 @@ private theorem sp4Diff_isometry {c : GL (Fin 2 ⊕ Fin 2) F}
   have h := CFSG.RankThree.SubgroupLists.mem_statedSp_iff_preserves.mp hc u v
   have hC : ∀ u : Sp4VecF F, (c : Sp4MatF F) *ᵥ u = u + sp4Diff c u := by
     intro u
-    rw [sp4Diff, Matrix.toLin'_apply, sub_mulVec, Matrix.one_mulVec]
+    rw [sp4Diff, Matrix.toLin'_apply', Matrix.mulVecLin_apply, sub_mulVec, Matrix.one_mulVec]
     abel
   simpa [hC] using h
 
@@ -631,9 +631,9 @@ private theorem sp4Diff_commutes {L : Subgroup (GL (Fin 2 ⊕ Fin 2) F)}
     rw [Matrix.GeneralLinearGroup.coe_toLin]
     apply LinearMap.ext
     intro u
-    rw [Matrix.mulVecLin_apply, Matrix.toLin'_apply]
+    rw [Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   rw [sp4Diff, hgval, Module.End.mul_eq_comp, Module.End.mul_eq_comp,
-    ← Matrix.toLin'_mul, ← Matrix.toLin'_mul, hmatA]
+    Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, hmatA]
 
 omit [Finite F] in
 private theorem sp4Image_isometry {L : Subgroup (GL (Fin 2 ⊕ Fin 2) F)}

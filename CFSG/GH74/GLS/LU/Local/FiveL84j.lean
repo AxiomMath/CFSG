@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.LU.Local.FiveL84f
 public import CFSG.GH74.GLS.LU.Local.FiveL84g
 public import CFSG.GH74.GLS.LU.Local.FiveL84i
 public import CFSG.GH74.GLS.LU.Local.FiveL85c
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -32,8 +33,8 @@ theorem sup_inf_sup_le {A B M Xs : Subgroup G} (hA : A ≤ M) (hB : B ≤ M) (hM
     (hAB : A ⊓ B = ⊥) (hcA : ∀ a ∈ A, ∀ s ∈ Xs, a * s = s * a)
     (hcB : ∀ b ∈ B, ∀ s ∈ Xs, b * s = s * b) : (A ⊔ Xs) ⊓ (B ⊔ Xs) ≤ Xs := by
   intro x ⟨hxA, hxB⟩
-  obtain ⟨a, ha, s, hs, rfl⟩ := (mem_sup_of_commute hcA).1 hxA
-  obtain ⟨b, hb, s', hs', hbs⟩ := (mem_sup_of_commute hcB).1 hxB
+  obtain ⟨a, ha, s, hs, rfl⟩ := (mem_sup_of_forall_commute hcA).1 hxA
+  obtain ⟨b, hb, s', hs', hbs⟩ := (mem_sup_of_forall_commute hcB).1 hxB
   have hba : b⁻¹ * a ∈ Xs := by
     have e : b⁻¹ * a = s' * s⁻¹ := by
       have h1 : a * s = b * s' := hbs.symm
@@ -58,9 +59,6 @@ end J4
 section J6
 
 variable {G : Type} [Group G]
-
-theorem cjL_zpowers (g a : G) : cjL g (zpowers a) = zpowers (g * a * g⁻¹) := by
-  exact MonoidHom.map_zpowers (MulAut.conj g).toMonoidHom a
 
 theorem act_line {R Xs : Subgroup G} [Fact (QData R Xs)] {A : Subgroup G} (hA : A ≤ R) {a : G}
     (haA : A = zpowers a) (g : ↥(normalizer (R : Set G) ⊓ normalizer (Xs : Set G))) {k : ℕ}
@@ -341,9 +339,9 @@ theorem Cfg3.K_rel (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) {v : G} (hv 
     apply QV.sub_disjoint hYR hY'R
     intro x ⟨hx1, hx2⟩
     obtain ⟨y, hy, s, hs, rfl⟩ :=
-      (mem_sup_of_commute (fun y hy s hs => hcen y (hYR hy) s hs)).1 hx1
+      (mem_sup_of_forall_commute (fun y hy s hs => hcen y (hYR hy) s hs)).1 hx1
     obtain ⟨y', hy', s', hs', hyy⟩ :=
-      (mem_sup_of_commute (fun y hy s hs => hcen y (hY'R hy) s hs)).1 hx2
+      (mem_sup_of_forall_commute (fun y hy s hs => hcen y (hY'R hy) s hs)).1 hx2
     have hmem : y' ∈ XB t X₁ ⊔ Y := by
       have e : y' = y * (s * s'⁻¹) := by
         calc y' = (y' * s') * s'⁻¹ := by group
@@ -395,19 +393,19 @@ theorem Cfg3.K_rel (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) {v : G} (hv 
   have hX1 : X₁ = zpowers a := eq_zpowers_of_card_five c.card_X1 ha ha1
   have hXB : XB t X₁ = zpowers (t * a * t⁻¹) := by
     show cjL t X₁ = _
-    rw [hX1, cjL_zpowers]
+    rw [hX1, FiveStdX1.cjL_zpowers]
   have hX3 : X3 v X₁ = zpowers (v * a * v⁻¹) := by
     show cjL v X₁ = _
-    rw [hX1, cjL_zpowers]
+    rw [hX1, FiveStdX1.cjL_zpowers]
   have hX4 : X4 v t X₁ = zpowers (v * (t * a * t⁻¹) * v⁻¹) := by
     show cjL v (XB t X₁) = _
-    rw [hXB, cjL_zpowers]
+    rw [hXB, FiveStdX1.cjL_zpowers]
   have hX5 : X5 v w₁ X₁ = zpowers (w₁ * (v * a * v⁻¹) * w₁⁻¹) := by
     show cjL w₁ (X3 v X₁) = _
-    rw [hX3, cjL_zpowers]
+    rw [hX3, FiveStdX1.cjL_zpowers]
   have hX6 : X6 v t w₁ X₁ = zpowers (w₁ * (v * (t * a * t⁻¹) * v⁻¹) * w₁⁻¹) := by
     show cjL w₁ (X4 v t X₁) = _
-    rw [hX4, cjL_zpowers]
+    rw [hX4, FiveStdX1.cjL_zpowers]
   have ha2 : orderOf (t * a * t⁻¹) = 5 := orderOf_conj_eq ha5
   have ha3 : orderOf (v * a * v⁻¹) = 5 := orderOf_conj_eq ha5
   have hexp2 := exists_exp_conj htH hexp

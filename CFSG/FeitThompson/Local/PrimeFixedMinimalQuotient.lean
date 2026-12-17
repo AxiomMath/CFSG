@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Local.PrimeFixedSectionExtension
 import CFSG.FeitThompson.Local.MixedFittingCentralizerPrimeSupport
 import CFSG.FeitThompson.Local.FixedFreeComplementsInvariantSections
 import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,10 +26,6 @@ theorem IsElementaryAbelian.map {p : ℕ} {G H : Type*} [Group G] [Group H] {A :
     rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hax, ← hby, ← map_mul, ← map_mul, hA.mul_comm ha hb]
   · rintro _ ⟨a, ha, rfl⟩
     rw [← map_pow, hA.pow_eq_one ha, map_one]
-
-theorem centralizer_coe_zpowers {G : Type*} [Group G] (x : G) :
-    centralizer ((zpowers x : Subgroup G) : Set G) = centralizer ({x} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
 
 theorem mem_inf_centralizer_map_mk'_iff {N A : Subgroup X} [N.Normal] {V : Subgroup (X ⧸ N)}
     {v : X ⧸ N} : v ∈ V ⊓ centralizer ((A.map (mk' N) : Subgroup (X ⧸ N)) : Set (X ⧸ N)) ↔
@@ -163,7 +160,7 @@ theorem D_le_normalizer_inf_centralizer (h : IsPrimeFixedSectionSetup X q Q D K 
     D ≤ normalizer ((Q ⊓ centralizer (D : Set X) : Subgroup X) : Set X) := by
   have := h.normal_Q
   exact le_trans (le_inf le_normalizer_of_normal
-      (le_trans le_normalizer (normalizer_le_normalizer_centralizer D)))
+      (le_trans le_normalizer (normalizer_le_centralizer_normalizer D)))
     Subgroup.inf_normalizer_le_normalizer_inf
 
 theorem K_le_normalizer_inf_centralizer (h : IsPrimeFixedSectionSetup X q Q D K Z) :
@@ -171,7 +168,7 @@ theorem K_le_normalizer_inf_centralizer (h : IsPrimeFixedSectionSetup X q Q D K 
   have := h.normal_Q
   have := h.normal_D
   refine le_trans (le_inf le_normalizer_of_normal
-      (le_trans ?_ (normalizer_le_normalizer_centralizer D)))
+      (le_trans ?_ (normalizer_le_centralizer_normalizer D)))
     Subgroup.inf_normalizer_le_normalizer_inf
   exact le_trans le_sup_right (Subgroup.le_normalizer_of_normal_subgroupOf
     (H := D) (K := D ⊔ K) le_sup_left)
@@ -302,7 +299,7 @@ theorem inf_centralizer_map_mk'_singleton_eq {k : X} (hk : k ∈ K) (hk1 : k ≠
   rw [inf_centralizer_map_mk'_eq_map
       (h.coprime_natCard_Q_of_le_sup (le_trans (zpowers_le_of_mem hk) le_sup_right))
       le_normalizer_of_normal,
-    centralizer_coe_zpowers, h.inf_centralizer_Q k hk hk1,
+    centralizer_zpowers_om, h.inf_centralizer_Q k hk hk1,
     inf_centralizer_map_mk'_eq_map (h.coprime_natCard_Q_of_le_sup le_sup_right)
       le_normalizer_of_normal, ← h.Z_eq]
 

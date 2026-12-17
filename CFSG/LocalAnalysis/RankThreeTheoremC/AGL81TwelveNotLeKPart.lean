@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.SUPairCommute
 import CFSG.HardMathSupport.Cooperstein.Proving.A6Z3Kernel
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SUThreeTwoShape
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenTwelveOneSetup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -61,12 +63,6 @@ theorem oUpperTwo_eq_self_of_perfect {X : Subgroup V} (hX : ⁅X, X⁆ = X) : oU
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_subgroupOf] at h1
     exact h1
   · exact absurd hcomm (ne_of_lt (Group.IsSolvable.commutator_lt_top_of_nontrivial _))
-
-omit [Finite V] in
-theorem commutator_subgroupOf_eq_of_perfect {L X : Subgroup V} (hLX : L ≤ X) (hp : ⁅L, L⁆ = L) :
-    ⁅L.subgroupOf X, L.subgroupOf X⁆ = L.subgroupOf X := by
-  apply map_injective X.subtype_injective
-  rw [map_commutator, map_subgroupOf_eq_of_le hLX, hp]
 
 omit [Finite V] in
 theorem mem_sylow_of_mem_normalizer {p : ℕ} [Fact p.Prime] (S : Sylow p V) {x : V}
@@ -262,12 +258,12 @@ theorem kPart_shape (hAS : KFactTwelveNotLeAltSix) (hd : AGL81CfgData 3 P M H Q 
     exfalso
     have hIeq : I = I₀ := oUpperTwo_eq_self_of_perfect ha.perfect
     have hperfH : ⁅I.subgroupOf H, I.subgroupOf H⁆ = I.subgroupOf H :=
-      commutator_subgroupOf_eq_of_perfect hIH (hIeq ▸ ha.perfect)
+      subgroupOf_perfect hIH (hIeq ▸ ha.perfect)
     have hperfIst : ⁅Ist, Ist⁆ = Ist := by rw [hIst, ← map_commutator, hperfH]
     have hperfK : ⁅Ist.subgroupOf K, Ist.subgroupOf K⁆ = Ist.subgroupOf K :=
-      commutator_subgroupOf_eq_of_perfect hIstK hperfIst
+      subgroupOf_perfect hIstK hperfIst
     have := (hAS ↥K hA6 S).2.1
-    have hbot := eq_bot_of_perfect_of_le hIstN hperfK
+    have hbot := eq_bot_of_le_solvable hIstN hperfK
     have h2 : (⟨π ⟨x₃, hx₃H⟩, hIstK hx₃Ist⟩ : ↥K) ∈ Ist.subgroupOf K := mem_subgroupOf.mpr hx₃Ist
     rw [hbot, mem_bot] at h2
     exact hπx₃ (congrArg Subtype.val h2)
@@ -444,7 +440,7 @@ theorem coe_mem_d1X0_of_mem_normalizer (hd : AGL81CfgData 3 P M H Q K) (hA6 : Is
     exact CFSG.SectionRank.le_pRank (by norm_num) le_rfl hEel hE27
   have hEbC : Eb ≤ Ab ⊔ (Eb ⊓ centralizer (Ab : Set (H ⧸ N))) := by
     intro x hx
-    refine mem_sup_right (mem_inf.mpr ⟨hx, mem_centralizer_iff.mpr fun y hy => ?_⟩)
+    refine Subgroup.mem_sup_right (mem_inf.mpr ⟨hx, mem_centralizer_iff.mpr fun y hy => ?_⟩)
     obtain ⟨x', hx', rfl⟩ := mem_map.mp hx
     obtain ⟨y', hy', rfl⟩ := mem_map.mp (hAbE hy)
     have hxy : x' * y' = y' * x' := by

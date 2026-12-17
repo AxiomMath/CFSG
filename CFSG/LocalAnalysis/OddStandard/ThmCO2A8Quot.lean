@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.ThmCO2A8Card
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -12,9 +13,6 @@ section Counting
 
 variable {K : Type} [Group K] [Finite K] {A : Type} [Group A] [Finite A]
   {ρ : K →* MulAut A} {V : Sylow 2 K} {Z : Subgroup A}
-
-theorem qa_no_commute : ∀ y : Equiv.Perm (Fin 5), y ^ 5 = 1 → y ≠ 1 →
-    ∀ t : Equiv.Perm (Fin 5), t * t = 1 → t ≠ 1 → t * y ≠ y * t := by decide +kernel
 
 theorem qa_invert {G : Type} [Group G] {v y : G} (hv : v * v = 1) (hy : orderOf y = 5)
     (hj : ∃ j : Fin 5, v * y * v⁻¹ = y ^ (j : ℕ)) : v * y = y * v ∨ v * y * v⁻¹ = y⁻¹ := by

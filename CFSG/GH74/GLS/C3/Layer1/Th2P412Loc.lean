@@ -24,7 +24,7 @@ theorem le_sup_pPrimeCore_of_central_sylow {V Ω : Subgroup D} [Ω.Normal] (hVc 
     intro b
     have hc := Subgroup.mem_center_iff.1 (hVc (Subgroup.mem_subgroupOf.1 ha)) (b : D)
     exact Subtype.ext hc
-  have hVΩn : (V.subgroupOf Ω).Normal := CFSG.GroupTheory.normal_of_le_center hVΩc
+  have hVΩn : (V.subgroupOf Ω).Normal := Subgroup.normal_of_le_center hVΩc
   have hcard : Nat.card (V.subgroupOf Ω) = Nat.card V :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVΩ).toEquiv
   obtain ⟨n, hn⟩ := hV2.exists_card_eq
@@ -88,7 +88,7 @@ theorem le_sup_pPrimeCore_of_central_sylow {V Ω : Subgroup D} [Ω.Normal] (hVc 
     rw [← Subgroup.orderOf_coe, Subgroup.coe_mk, hord, Subgroup.orderOf_coe]
     exact hHord h hh
   have hH'le : H' ≤ pPrimeCore 2 D :=
-    CFSG.GroupTheory.le_pPrimeCore_of_normal hH'n (Nat.coprime_two_left.2 hH'card)
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hH'n (Nat.coprime_two_left.2 hH'card)
   intro ω hω
   obtain ⟨⟨⟨a, ha⟩, ⟨h, hh⟩⟩, hwa⟩ := hH.2 ⟨ω, hω⟩
   have hωeq : (a : D) * (h : D) = ω := congrArg Subtype.val hwa

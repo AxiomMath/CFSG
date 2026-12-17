@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8L1L3Rank
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55R3
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87BadSL3
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Simple
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -101,8 +102,8 @@ theorem false_of_field (hInv : InvSec) (hctx : Stage2Ctx G z k S) (H : Subgroup 
     exact hcomm q
   have hsec : IsSection (projectiveSL 3 F0) ↥(centralizer ({u} : Set (HBar H))) :=
     IsSection.of_le_le hle hsecQ'
-  have : IsSimpleGroup (projectiveSL 3 F0) := isSimpleGroup_projectiveSL3_fl3 F0
-  have : Group.IsPerfect (projectiveSL 3 F0) := isPerfect_projectiveSL3_fl3 F0
+  have : IsSimpleGroup (projectiveSL 3 F0) := RankThree.PartTwo.Sec4.isSimpleGroup_projectiveSL_three F0
+  have : Group.IsPerfect (projectiveSL 3 F0) := Odd87.isPerfect_projectiveSL3 F0
   have : Nontrivial (projectiveSL 3 F0) := IsSimpleGroup.toNontrivial
   have hns : ¬ Group.IsSolvable (projectiveSL 3 F0) := Group.IsPerfect.not_isSolvable _
   have hKF := hbar_invsec hInv hctx H u hu2 (projectiveSL 3 F0) hns hsec

@@ -6,6 +6,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5V1367e
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5W1622t
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5X1367m
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5X1367n
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -44,19 +45,19 @@ theorem main1367_of_TC_F4 (hE : Exists1367TC_F4) (hL : List1367_F4) (h18 : Lemma
   rcases hlist with ⟨n, F, _, _, hF2, he⟩ | ⟨n, F, _, _, hF2, he⟩ | ⟨n, F, _, _, hF2, he⟩ |
     ⟨n, F, _, _, hF2, he⟩ | h6 | h7 | h6h | ⟨F, _, _, hF2, he⟩ | h4 | h5
   · exact h18 G T L V S hH K hK hT n F hF2 he
-  · have hn := two_le_of_field hF2
+  · have hn := one_le_of_card_field hF2
     rcases Nat.lt_or_ge n 2 with hn2 | hn2
     · have h1 : n = 1 := by omega
       subst h1
       exact h22'.1 F (by simpa using hF2) he
     · exact (h19 G T L V S hH K hK hT n F hn2 hF2).1 he
-  · have hn := two_le_of_field hF2
+  · have hn := one_le_of_card_field hF2
     rcases Nat.lt_or_ge n 2 with hn2 | hn2
     · have h1 : n = 1 := by omega
       subst h1
       exact (hNQ _ hqs F (by simpa using hF2)).1 he
     · exact (h19 G T L V S hH K hK hT n F hn2 hF2).2.1 he
-  · have hn := two_le_of_field hF2
+  · have hn := one_le_of_card_field hF2
     rcases Nat.lt_or_ge n 2 with hn2 | hn2
     · have h1 : n = 1 := by omega
       subst h1

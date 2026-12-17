@@ -36,10 +36,6 @@ public section
 
 namespace CFSG.Yardstones.M41b0c98b3153
 
-theorem u5LinearCaseExclusion :
-    U5LinearCaseExclusion :=
-  CFSG.LocalAnalysis.EvenBN.U5.u5LinearCaseExclusion_holds
-
 open CFSG.LocalAnalysis.EvenBN.U5 CFSG.LocalAnalysis.EvenBN.U5.CaseBParts in
 theorem u5ProductCaseExclusion :
     U5ProductCaseExclusion :=
@@ -55,23 +51,7 @@ theorem u5ProductCaseExclusion :
       s312a := sec312A, s312b := sec312B, s313a := sec313Trans, s313b := sec313NotTrans }
     { p11 := sec52Sylow, p12 := sec52Factors, p13 := sec52SInv, p14 := sec52Gen, p15 := sec52Comm,
       p16 := sec52, p21 := hGen, p22 := normalizerTP, p3 := perfectNormalizer,
-      p41 := involutoryFixedElemAb, p42 := nonSwap }
-
-theorem gomiU42Input :
-    CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42Input :=
-  CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.gomiU42Input_holds
-
-theorem gomiLemma1PInput :
-    CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiLemma1PInput :=
-  CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.gomiLemma1PInput_holds
-
-theorem u52UnitaryCaseExclusion :
-    U52UnitaryCaseExclusion :=
-  CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.u52UnitaryCaseExclusion_holds
-
-theorem u52LinearSmallCentralizerExclusion :
-    U52LinearSmallCentralizerExclusion :=
-  CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.u52LinearSmallCentralizerExclusion_holds
+      p41 := CFSG.LocalAnalysis.EvenBN.U5.Data.involutoryFixedElemAb_of_hyp, p42 := nonSwap }
 
 open CFSG.LocalAnalysis.EvenBN.GMSK CFSG.LocalAnalysis.SymplecticFourStandard.SingleCommParts in
 theorem sp4SingleCommutatorExclusion :
@@ -81,22 +61,6 @@ theorem sp4SingleCommutatorExclusion :
       fixedRootSelector_evenLieType Sporadic.fixedRootSelector_sporadicRep
   CFSG.LocalAnalysis.EvenBN.Sp4.singleCommutatorExclusion_of_parts (sixH hSel) (six_Emb hSel)
     (six_K hSel) (field_fusion hSel) canonicity
-
-theorem sp4BothTrivialProductExclusion :
-    CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialCases.BothTrivialProductExclusion :=
-  CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialProduct.bothTrivialProductExclusion_holds
-
-theorem sp4BothTrivialOddFieldNoSwap :
-    CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialCases.BothTrivialOddFieldNoSwap :=
-  CFSG.LocalAnalysis.EvenBN.Sp4.bothTrivialOddFieldNoSwap_holds
-
-theorem g2FourCenterlessExclusion :
-    G2FourCenterlessExclusion :=
-  LocalAnalysis.EvenBN.G2.g2FourCenterlessExclusion_holds
-
-theorem g2LargeCenterlessExclusion :
-    G2LargeCenterlessExclusion :=
-  LocalAnalysis.EvenBN.G2.g2LargeCenterlessExclusion_holds
 
 theorem trialityD4TwoCenterlessExclusion :
     TrialityD4TwoCenterlessExclusion := by
@@ -108,13 +72,5 @@ theorem trialityD4TwoCenterlessExclusion :
 theorem trialityD4LargeCenterlessExclusion :
     TrialityD4LargeCenterlessExclusion :=
   LocalAnalysis.EvenBN.TrialityD4.trialityD4LargeCenterlessExclusion_holds
-
-theorem titsThm49FailureExclusion :
-    CFSG.LocalAnalysis.EvenBN.Tits.Thm49FailureExclusion :=
-  CFSG.LocalAnalysis.EvenBN.Tits.Thm49E.thm49FailureExclusion_holds
-
-theorem titsThm49StatementExclusion :
-    TitsThm49StatementExclusion :=
-  CFSG.LocalAnalysis.EvenBN.Tits.N.titsThm49StatementExclusion_holds
 
 end CFSG.Yardstones.M41b0c98b3153

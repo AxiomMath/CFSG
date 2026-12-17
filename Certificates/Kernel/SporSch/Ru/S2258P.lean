@@ -42,7 +42,7 @@ theorem sfi_eq {j : Nat} (hj : j < 7) : invCand 1920 (ruSF j) = unpack 1920 11 (
 theorem sift_of {g : Array Nat} {G : Nat} (hg : g = unpack 1920 11 G) (h : siftR G = true) :
     ruSift 1920 (ruField1920 4) ruRBase g = true := by
   unfold siftR at h
-  rw [strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
   exact siftK_soundR RuR.bindsR RuR.permR RuRS.hl hg (Nat.eq_of_beq_eq_true h1) h3 h4
@@ -70,7 +70,7 @@ theorem conj_sift {i j : Nat} (hi : i < 5) (hj : j < 4) : ruSift 1920 (ruField19
     (compA 1920 (compA 1920 (ruSF j) (ruRF i)) (invCand 1920 (ruSF j))) = true := by
   have h := CJ.all (4 * i + j) (by change 4 * i + j < 20; omega)
   unfold conjOK at h
-  rw [strictB_eq', strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have e1 : Nat.div (4 * i + j) 4 = i := by change (4 * i + j) / 4 = i; omega
   have e2 : Nat.mod (4 * i + j) 4 = j := by change (4 * i + j) % 4 = j; omega
   rw [e1, e2] at h
@@ -80,7 +80,7 @@ theorem comm_sift {i j : Nat} (hi : i < 4) (hj : j < 4) :
     ruSift 1920 (ruField1920 4) ruRBase (ruCommA 1920 (ruSF i) (ruSF j)) = true := by
   have h := CM.all (4 * i + j) (by change 4 * i + j < 16; omega)
   unfold commOK at h
-  rw [strictB_eq', strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have e1 : Nat.div (4 * i + j) 4 = i := by change (4 * i + j) / 4 = i; omega
   have e2 : Nat.mod (4 * i + j) 4 = j := by change (4 * i + j) % 4 = j; omega
   rw [e1, e2] at h
@@ -104,7 +104,7 @@ theorem pS_eq {G : Nat} (hG : canonK 1920 11 (mask 11) (1920 * 11) G = true) :
       intro j hj
       obtain ⟨cs, _, _⟩ := canon3 (j := j) (by omega)
       rw [sfp_eq (by omega), compA_unpack hG cs, compA_unpack cs hG,
-        canon_eqA (canonK_pcomp hG cs) (canonK_pcomp cs hG)]
+        CFSG.KC.BfsPin.eqA_unpack (canonK_pcomp hG cs) (canonK_pcomp cs hG)]
     apply Bool.eq_iff_iff.2
     rw [ruCommutesS, allLt_iff]
     constructor
@@ -116,7 +116,7 @@ theorem pS_eq {G : Nat} (hG : canonK 1920 11 (mask 11) (1920 * 11) G = true) :
   have hz : CFSG.KS.Prim.canonK 1920 11 (mask 11) (1920 * 11) RuF.ZF = true := cZF
   rw [pS, hc]
   beta_reduce
-  rw [idA_eq, RuF.zf_eq, canon_eqA hG cId, canon_eqA hG hz]
+  rw [idA_eq, RuF.zf_eq, CFSG.KC.BfsPin.eqA_unpack hG cId, CFSG.KC.BfsPin.eqA_unpack hG hz]
   cases ruCommutesS (unpack 1920 11 G) <;> cases Nat.beq G (pidn 1920 11) <;> rfl
 
 theorem cPtsS_lt : ∀ x ∈ cPtsS, x < 1920 := by
@@ -173,7 +173,7 @@ theorem facts : (∀ j < 4, isInvA 1920 (ruSF j) (invCand 1920 (ruSF j)) = true)
   refine ⟨fun j hj => ?_, fun i hi j hj => conj_sift hi hj, fun i hi j hj => comm_sift hi hj,
     fun i hi => sq_sift hi, sift_of (sfp_eq (by omega)) s1OK, ?_⟩
   · rw [sfp_eq (by omega)]
-    exact isInv_of rfl (perm1920 (7 + j) (by omega))
+    exact KernelSpor.Fi22E2067.isInv_of rfl (perm1920 (7 + j) (by omega))
   · exact all2_of_rows (p := fun g => !(ruCommutesS g) || eqA 1920 g (idA 1920) || eqA 1920 g ruZF)
       (pK := pS) (LR := RuSS1920.LR) (TR := RuSS1920.TR) RuR.bindsS RuR.permS RuSS1920.hl
       (Nat.le_refl 2)

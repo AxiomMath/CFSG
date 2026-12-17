@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 namespace CFSG
 end CFSG
@@ -58,23 +59,6 @@ private theorem typeP_hallSubgroupOf_of_le
       simpa [hrel_eq] using hrel_dvd
     exact (hHallL.p_in_pi_of_p_dvd_index p (hpidx.trans hidx_dvd)) hpπ
 
-private theorem typeP_complement_isHall_compl_of_isHall
-    {R : Type u} [Group R] [Finite R] {π : Set Nat.Primes}
-    {K D : Subgroup R}
-    (hKHall : IsHallSubgroup π K)
-    (hcomp : K.IsComplement' D) :
-    IsHallSubgroup πᶜ D := by
-  classical
-  refine isHallSubgroup_of (G := R) (π := πᶜ) (H := D) ?_ ?_
-  · intro q hqD hqπ
-    have hqKidx : q.val ∣ K.index := by
-      simpa [hcomp.symm.index_eq_card] using hqD
-    exact (hKHall.p_in_pi_of_p_dvd_index q hqKidx) hqπ
-  · intro q hqπc hqDidx
-    have hqK : q.val ∣ Nat.card K := by
-      simpa [hcomp.index_eq_card] using hqDidx
-    exact hqπc (hKHall.p_in_pi_of_p_dvd_card q hqK)
-
 private theorem typeP_W1_le_M
     {G : Type u} [Group G] [Finite G]
     {M MF U W1 W2 : Subgroup G}
@@ -86,7 +70,7 @@ private theorem typeP_W1_le_M
       _hcentW1, _hnormX⟩
   exact hW1hall.1
 
-private theorem typeP_W2_le_M
+public theorem typeP_W2_le_M
     {G : Type u} [Group G] [Finite G]
     {M MF U W1 W2 : Subgroup G}
     (hP : typePDefinitionData M MF U W1 W2) :
@@ -99,7 +83,7 @@ private theorem typeP_W2_le_M
   exact hW2le.trans inf_le_left |>.trans hMFM
 
 
-private theorem typeP_W1_inf_W2_eq_bot
+public theorem typeP_W1_inf_W2_eq_bot
     {G : Type u} [Group G] [Finite G]
     {M MF U W1 W2 : Subgroup G}
     (hP : typePDefinitionData M MF U W1 W2) :
@@ -115,15 +99,15 @@ private theorem typeP_W1_inf_W2_eq_bot
         have hDerDer_le_Der :
             section16SecondDerivedSubgroup M ≤ ambientDerivedSubgroup M := by
           simpa [section16SecondDerivedSubgroup] using
-            (section12_ambientDerivedSubgroup_le (G := G)
-              (E := ambientDerivedSubgroup M))
+            (section15_ambientDerived_le (G := G)
+              (M := ambientDerivedSubgroup M))
         exact hDerDer_le_Der (hW2le hx.2).2)
     have hxInf : x ∈ ambientDerivedSubgroup M ⊓ W1 := ⟨hxD, hx.1⟩
     simpa [hcompMW1.2.2.2.eq_bot] using hxInf
   · exact bot_le
 
 
-private theorem typeP_W_isMulCommutative
+public theorem typeP_W_isMulCommutative
     {G : Type u} [Group G] [Finite G]
     {M MF U W1 W2 : Subgroup G}
     (hP : typePDefinitionData M MF U W1 W2) :
@@ -227,7 +211,7 @@ private theorem typeP_W_isMulCommutative
     _ = c * (d * a) * b := by rw [had]
     _ = (c * d) * (a * b) := by simp [mul_assoc]
 
-private theorem typeP_hatW_nonempty
+public theorem typeP_hatW_nonempty
     {G : Type u} [Group G] [Finite G]
     {M MF U W1 W2 : Subgroup G}
     (hP : typePDefinitionData M MF U W1 W2) :
@@ -366,7 +350,7 @@ private theorem typeP_W2_characteristic_in_W
     isComplement'_of_disjoint_sup_eq_top_of_normal
       (W1.subgroupOf W) (W2.subgroupOf W) hdisjSub hsupTop
   have hW2HallW : IsHallSubgroup (subgroupPrimeSet W1)ᶜ (W2.subgroupOf W) :=
-    typeP_complement_isHall_compl_of_isHall hW1HallW hcomp
+    section15_isHall_compl_of_isHall_complement hW1HallW hcomp
   rw [Subgroup.characteristic_iff_map_eq]
   intro φ
   exact hW2HallW.eq_of_normal (hW2HallW.map_mulAut φ)
@@ -416,69 +400,6 @@ private theorem typeP_hatW_conj_mem_of_mem_normalizer_W
         rw [hW2map_symm] at hmap
         simpa using hmap
       exact hx.2 (Or.inr (by simpa [xW, W, Subgroup.mem_subgroupOf] using hxW2Sub))
-
-private theorem typeP_mem_normalizer_singleton_of_mem_centralizer_singleton
-    {G : Type u} [Group G] {a c : G}
-    (hc : c ∈ Subgroup.centralizer ({a} : Set G)) :
-    c ∈ Subgroup.normalizer ({a} : Set G) := by
-  have hcomm : c * a = a * c :=
-    Subgroup.mem_centralizer_singleton_iff.mp hc
-  have hfix : c * a * c⁻¹ = a := by
-    calc
-      c * a * c⁻¹ = a * c * c⁻¹ := by rw [hcomm]
-      _ = a := by simp [mul_assoc]
-  change ∀ y : G, y ∈ ({a} : Set G) ↔ c * y * c⁻¹ ∈ ({a} : Set G)
-  intro y
-  constructor
-  · intro hy
-    have hy_eq : y = a := by simpa using hy
-    simp [hy_eq, hfix]
-  · intro hy
-    have hy_eq : c * y * c⁻¹ = a := by simpa using hy
-    have hfix_inv : c⁻¹ * a * c = a := by
-      have h := congrArg (fun z : G => c⁻¹ * z * c) hfix
-      simpa [mul_assoc] using h.symm
-    have hy_a : y = a := by
-      calc
-        y = c⁻¹ * (c * y * c⁻¹) * c := by group
-        _ = c⁻¹ * a * c := by rw [hy_eq]
-        _ = a := hfix_inv
-    simp [hy_a]
-
-private theorem typeP_mem_normalizer_of_conjBy_eq
-    {G : Type u} [Group G] {H : Subgroup G} {g : G}
-    (hg : H.conjBy g = H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ H.conjBy g :=
-      ⟨x, hx, by simp [MulAut.conj_apply]⟩
-    simpa [hg] using hx'
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ H.conjBy g := by
-      simpa [hg] using hx
-    rcases hx' with ⟨y, hy, hyx⟩
-    have hxy : x = y := by
-      calc
-        x = g⁻¹ * (g * x * g⁻¹) * g := by group
-        _ = g⁻¹ * (g * y * g⁻¹) * g := by
-          rw [show g * x * g⁻¹ = g * y * g⁻¹ by
-            simpa [MulAut.conj_apply] using hyx.symm]
-        _ = y := by group
-    simpa [hxy] using hy
-
-private theorem typeP_mem_normalizer_of_conjBy_le_self
-    {G : Type u} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (hg : H.conjBy g ≤ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  have hcard : Nat.card (H.conjBy g) = Nat.card H := by
-    simpa [Subgroup.conjBy] using
-      (Subgroup.card_map_of_injective (K := H) (f := (MulAut.conj g).toMonoidHom)
-        (hf := EquivLike.injective (MulAut.conj g)))
-  have hEq : H.conjBy g = H := Subgroup.eq_of_le_of_card_ge hg (by simp [hcard])
-  exact typeP_mem_normalizer_of_conjBy_eq hEq
 
 private theorem typeP_singleton_hatW_normalizer_eq_self
     {G : Type u} [Group G] [Finite G]
@@ -569,7 +490,7 @@ public theorem theorem_8_5_c
       typeP_conjBy_W_le_W_of_hatW_inter_conj_nonempty
         (M := M) (MF := MF) (U := U) hP hv hx hv_eq
     have hgW : g ∈ Subgroup.normalizer ((W1 ⊔ W2 : Subgroup G) : Set G) :=
-      typeP_mem_normalizer_of_conjBy_le_self hWle
+      theorem_8_8_mem_normalizer_of_conjBy_le_self hWle
     exact typeP_hatW_conjugateSet_eq_of_mem_normalizer_W
       (M := M) (MF := MF) (U := U) hP hgW
   · right

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergBTCanonicalFieldCommon
 public import CFSG.LieType.Chevalley.EvenCanonicalFieldCentralizerF4
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -90,7 +92,7 @@ theorem even_F4_canonical_field_centralizer_all_orders {f : ℕ} (hf : 1 ≤ f)
       MulAut.conj (δ g) * φ ^ a * δ := fun g a => by
     have hcomm : δ * φ ^ a = φ ^ a * δ :=
       (Commute.pow_right (entrywiseAdjointAut_mul_finiteExceptionalAut_F4 σ) a).eq
-    rw [← mul_assoc, mulAut_mul_conj, mul_assoc, hcomm, ← mul_assoc]
+    rw [← mul_assoc, aut_mul_conj, mul_assoc, hcomm, ← mul_assoc]
   have hcentJ : ∀ (g : C) (a : ℕ), MulAut.conj g * φ ^ a ∈ Subgroup.centralizer {δ} ↔
       (g : ModGL ReeTag.F4.tag K) ∈ J := by
     intro g a
@@ -103,7 +105,7 @@ theorem even_F4_canonical_field_centralizer_all_orders {f : ℕ} (hf : 1 ≤ f)
   have hNδ : ((J.subgroupOf C).map MulAut.conj) ≤ Subgroup.centralizer {δ} := by
     rintro _ ⟨j, hj, rfl⟩
     refine Subgroup.mem_centralizer_iff.2 fun h hh => ?_
-    rw [Set.mem_singleton_iff.1 hh, mulAut_mul_conj,
+    rw [Set.mem_singleton_iff.1 hh, aut_mul_conj,
       (hmemJ j).1 (Subgroup.mem_subgroupOf.1 hj)]
   have hZk : Subgroup.center (adjointGroup ReeTag.F4.tag (fixSubfield σ)) = ⊥ :=
     center_adjointGroup_eq_bot
@@ -147,7 +149,7 @@ theorem even_F4_canonical_field_centralizer_all_orders {f : ℕ} (hf : 1 ≤ f)
         _ = (g : MulAut C) (δ j) := rfl
         _ = (g : MulAut C) j := by rw [(hmemJ j).1 (Subgroup.mem_subgroupOf.1 hj)]
     · simp only [Subgroup.coe_mul, Subgroup.coe_inv, ← hjn]
-      exact (mulAut_mul_conj_mul_inv _ _).symm
+      exact (Fischer.mul_conj_mul_inv _ _).symm
   ·
     obtain ⟨hβδ, hβN⟩ := Subgroup.mem_inf.1 hβ
     obtain ⟨⟨g, a⟩, hga, -⟩ := hNF β
@@ -160,7 +162,7 @@ theorem even_F4_canonical_field_centralizer_all_orders {f : ℕ} (hf : 1 ≤ f)
       have h1 : MulAut.conj x * β = β * MulAut.conj x :=
         Subgroup.mem_centralizer_iff.1 hβN _ hn
       have h2 : MulAut.conj (β x) = MulAut.conj x := by
-        rw [← mulAut_mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
+        rw [← Fischer.mul_conj_mul_inv, ← h1, mul_inv_cancel_right]
       exact hinj h2
     obtain ⟨g', rfl⟩ := (mem_fixedFieldImage_iff_exists σ g).1 hgJ
     set φk := ReeTag.F4.finiteExceptionalAut (fixSubfield σ)
@@ -186,7 +188,7 @@ theorem even_F4_canonical_field_centralizer_all_orders {f : ℕ} (hf : 1 ≤ f)
     subst hg'1
     rw [hga, map_one, map_one, one_mul, ht, mul_assoc, finiteExceptionalAut_pow_two_mul]
     have hfrpow : ∀ c, (fr ^ (d * t)) c = c ^ 2 ^ (d * t) :=
-      ringAut_pow_apply_of_frobenius hfr (d * t)
+      pow_apply_eq_pow_of_frobenius hfr (d * t)
     rw [← entrywiseAdjointAut_eq_finiteFrobeniusAut_pow hfrpow]
     have hmem : fr ^ (d * t) ∈ Subgroup.zpowers σ := mem_zpowers_of_fixed fun c hc => by
       have hc' : c ^ 2 ^ d = c := pow_card_eq_self_of_mem hk hc

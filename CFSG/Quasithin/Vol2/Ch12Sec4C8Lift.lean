@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec4C8T
 public import CFSG.Quasithin.Vol2.Ch12Sec4C8Asm
 public import CFSG.Quasithin.Background.E6Eighteen
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -102,7 +104,7 @@ theorem relIndex_inf_conj {T L V U : Subgroup G} (hS : Setting G T L V U) {l : G
     have e : l⁻¹ * (l * x * l⁻¹) * l⁻¹⁻¹ = x := by group
     rwa [e] at h1
   have hVl : conjSubgroup V l = V := by
-    exact QuasithinUnique.BenderBranch.conjugate_eq_iff_mem_normalizer.2 hlV
+    exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2 hlV
   have hidx : (conjSubgroup U l).relIndex V = 2 := by
     rw [← hVl, conjSubgroup, conjSubgroup,
       Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj l⁻¹).injective]
@@ -110,7 +112,7 @@ theorem relIndex_inf_conj {T L V U : Subgroup G} (hS : Setting G T L V U) {l : G
   have hne : U ≠ conjSubgroup U l := by
     intro h
     apply hlU
-    have := QuasithinUnique.BenderBranch.conjugate_eq_iff_mem_normalizer.1 h.symm
+    have := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 h.symm
     exact this
   exact relIndex_inf_eq_two hS.le hUlV hS.hyper hidx hne
 
@@ -235,17 +237,12 @@ theorem three_le_pRank_of_commuting {N A B C : Subgroup G} (hA : A ≤ N) (hB : 
     exact N.mul_mem (hA a.2) (N.mul_mem (hB b.2) (hC c.2))
 
 omit [Finite G] in
-theorem card_zpowers_of_orderOf {a : G} (ha : orderOf a = 3) :
-    Nat.card (Subgroup.zpowers a) = 3 := by
-  rw [Nat.card_zpowers, ha]
-
-omit [Finite G] in
 theorem isComponentIn_conj_of_normalizer {W J : Subgroup G}
     (hJ : IsComponentIn J (Subgroup.centralizer (W : Set G))) {g : G}
     (hg : g ∈ Subgroup.normalizer (W : Set G)) :
     IsComponentIn (CFSG.conjugate J g) (Subgroup.centralizer (W : Set G)) := by
   have h := E6.isComponentIn_conjugate' hJ g
-  rwa [QuasithinUnique.BenderBranch.conjugate_eq_iff_mem_normalizer.2 hg] at h
+  rwa [OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2 hg] at h
 
 omit [Finite G] in
 theorem isSimpleGroup_conjugate {J : Subgroup G} (hJ : IsSimpleGroup ↥J) (g : G) :
@@ -265,11 +262,6 @@ theorem eq_one_of_mul_central {J : Subgroup G} (hs : IsSimpleGroup ↥J)
     _ = d⁻¹ * (y * d) * d⁻¹ := by rw [this]
     _ = d⁻¹ * y := by group
 
-omit [Finite G] in
-theorem commute_of_commutator_eq_bot {J J' : Subgroup G} (h : ⁅J, J'⁆ = ⊥) {u v : G}
-    (hu : u ∈ J) (hv : v ∈ J') : u * v = v * u :=
-  (Subgroup.mem_centralizer_iff.1 (Subgroup.commutator_eq_bot_iff_le_centralizer.1 h hu) v hv).symm
-
 theorem eq_of_three_dvd (hev : CFSG.Open.evenRank G ≤ 2) {W X : Subgroup G} (hW2 : IsPGroup 2 W)
     (hW1 : W ≠ ⊥) (hXN : X ≤ Subgroup.normalizer (W : Set G)) (hX3 : Nat.card X = 3)
     (hXW : X ⊓ Subgroup.centralizer (W : Set G) = ⊥) {K' K'' : Subgroup G}
@@ -283,7 +275,7 @@ theorem eq_of_three_dvd (hev : CFSG.Open.evenRank G ≤ 2) {W X : Subgroup G} (h
   set C := Subgroup.centralizer (W : Set G) with hCdef
   have hloc : IsTwoLocal (Subgroup.normalizer (W : Set G)) := ⟨W, hW1, hW2, rfl⟩
   have hbound : CFSG.Open.pRank 3 (Subgroup.normalizer (W : Set G)) ≤ 2 :=
-    (A1b.pRank_le_evenRank Nat.prime_three (by norm_num) hloc).trans hev
+    (RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal Nat.prime_three (by norm_num) hloc).trans hev
   have hCN : C ≤ Subgroup.normalizer (W : Set G) := Subgroup.centralizer_le_normalizer _
   have hX3p : IsPGroup 3 X := IsPGroup.of_card (n := 1) (by rw [hX3, pow_one])
   have hxX3 : ∀ x ∈ X, x ^ 3 = 1 := fun x hx => by
@@ -305,13 +297,13 @@ theorem eq_of_three_dvd (hev : CFSG.Open.evenRank G ≤ 2) {W X : Subgroup G} (h
     have hq₃ := QuasithinUnique.BenderBranch.isQuasisimple_of_isComponentIn hJ₃
     have hx3 := hxX3 x hx
     have hJ₃e : J₃ = CFSG.conjugate J (x * x) :=
-      QuasithinUnique.BenderBranch.conjugate_conjugate J x x
+      A7.conjugate_conjugate_eq_conjugate_mul J x x
     have h12 : J ≠ J₂ := fun h =>
-      hxJ (QuasithinUnique.BenderBranch.conjugate_eq_iff_mem_normalizer.1 h.symm)
+      hxJ (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 h.symm)
     have h23 : J₂ ≠ J₃ := fun h => h12 (QuasithinUnique.BenderBranch.conjugate_inj.1 h)
     have h13 : J ≠ J₃ := fun h => hxJ (by
       have h' : CFSG.conjugate J (x * x) = J := by rw [← hJ₃e]; exact h.symm
-      have hxx := QuasithinUnique.BenderBranch.conjugate_eq_iff_mem_normalizer.1 h'
+      have hxx := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 h'
       have e : x = (x * x) * (x * x) := by
         calc x = x ^ 3 * x := by rw [hx3, one_mul]
           _ = (x * x) * (x * x) := by simp only [pow_succ, pow_zero, one_mul]; group
@@ -322,10 +314,10 @@ theorem eq_of_three_dvd (hev : CFSG.Open.evenRank G ≤ 2) {W X : Subgroup G} (h
     set a₂ := x⁻¹ * (a : G) * x with ha₂
     set a₃ := x⁻¹ * a₂ * x with ha₃
     have ha₂J : a₂ ∈ J₂ := by
-      rw [hJ₂def, QuasithinUnique.BenderBranch.mem_conjugate_iff, ha₂]
+      rw [hJ₂def, ComponentClassification.SolAltLit.mem_conjugate_iff_conj, ha₂]
       simp [mul_assoc]
     have ha₃J : a₃ ∈ J₃ := by
-      rw [hJ₃def, QuasithinUnique.BenderBranch.mem_conjugate_iff, ha₃]
+      rw [hJ₃def, ComponentClassification.SolAltLit.mem_conjugate_iff_conj, ha₃]
       simpa [mul_assoc] using ha₂J
     have ho₂ : orderOf a₂ = 3 := by
       rw [ha₂, show x⁻¹ * (a : G) * x = (MulAut.conj x⁻¹) (a : G) by simp,
@@ -344,19 +336,19 @@ theorem eq_of_three_dvd (hev : CFSG.Open.evenRank G ≤ 2) {W X : Subgroup G} (h
     have hC : Subgroup.zpowers a₃ ≤ J₃ := Subgroup.zpowers_le.2 ha₃J
     have h := three_le_pRank_of_commuting (N := Subgroup.normalizer (W : Set G))
       ((hA.trans hJ.1).trans hCN) ((hB.trans hJ₂.1).trans hCN) ((hC.trans hJ₃.1).trans hCN)
-      (card_zpowers_of_orderOf ha3) (card_zpowers_of_orderOf ho₂) (card_zpowers_of_orderOf ho₃)
-      (fun u hu v hv => commute_of_commutator_eq_bot c12 (hA hu) (hB hv))
-      (fun u hu v hv => commute_of_commutator_eq_bot c13 (hA hu) (hC hv))
-      (fun u hu v hv => commute_of_commutator_eq_bot c23 (hB hu) (hC hv)) (by
+      (card_zpowers_three ha3) (card_zpowers_three ho₂) (card_zpowers_three ho₃)
+      (fun u hu v hv => comm_of_commutator_eq_bot c12 (hA hu) (hB hv))
+      (fun u hu v hv => comm_of_commutator_eq_bot c13 (hA hu) (hC hv))
+      (fun u hu v hv => comm_of_commutator_eq_bot c23 (hB hu) (hC hv)) (by
         intro u hu v hv w hw huvw
         have hw1 : w = 1 := eq_one_of_mul_central hs₃ hq₃ (hC hw) (fun y hy => by
-          have e1 := commute_of_commutator_eq_bot c13 (hA hu) hy
-          have e2 := commute_of_commutator_eq_bot c23 (hB hv) hy
+          have e1 := comm_of_commutator_eq_bot c13 (hA hu) hy
+          have e2 := comm_of_commutator_eq_bot c23 (hB hv) hy
           calc y * (u * v) = u * y * v := by rw [← mul_assoc, ← e1]
             _ = u * v * y := by rw [mul_assoc, ← e2, ← mul_assoc]) huvw
         rw [hw1, mul_one] at huvw
         have hv1 : v = 1 := eq_one_of_mul_central hs₂ hq₂ (hB hv)
-          (fun y hy => (commute_of_commutator_eq_bot c12 (hA hu) hy).symm) huvw
+          (fun y hy => (comm_of_commutator_eq_bot c12 (hA hu) hy).symm) huvw
         rw [hv1, mul_one] at huvw
         exact ⟨huvw, hv1, hw1⟩)
     omega
@@ -377,8 +369,8 @@ theorem eq_of_three_dvd (hev : CFSG.Open.evenRank G ≤ 2) {W X : Subgroup G} (h
   have hbC : Subgroup.zpowers b ≤ Subgroup.centralizer (X : Set G) := Subgroup.zpowers_le.2 hbX
   have h := three_le_pRank_of_commuting (N := Subgroup.normalizer (W : Set G))
     ((hA.trans hK'.1).trans hCN) ((hB.trans hK''.1).trans hCN) hXN
-    (card_zpowers_of_orderOf ha3) (card_zpowers_of_orderOf hb3) hX3
-    (fun u hu v hv => commute_of_commutator_eq_bot c12 (hA hu) (hB hv))
+    (card_zpowers_three ha3) (card_zpowers_three hb3) hX3
+    (fun u hu v hv => comm_of_commutator_eq_bot c12 (hA hu) (hB hv))
     (fun u hu v hv => (Subgroup.mem_centralizer_iff.1 (haC hu) v hv).symm)
     (fun u hu v hv => (Subgroup.mem_centralizer_iff.1 (hbC hu) v hv).symm) (by
       intro u hu v hv w hw huvw
@@ -392,7 +384,7 @@ theorem eq_of_three_dvd (hev : CFSG.Open.evenRank G ≤ 2) {W X : Subgroup G} (h
         exact this
       rw [hw1, mul_one] at huvw
       have hv1 : v = 1 := eq_one_of_mul_central hs'' hq'' (hB hv)
-        (fun y hy => (commute_of_commutator_eq_bot c12 (hA hu) hy).symm) huvw
+        (fun y hy => (comm_of_commutator_eq_bot c12 (hA hu) hy).symm) huvw
       rw [hv1, mul_one] at huvw
       exact ⟨huvw, hv1, hw1⟩)
   omega
@@ -474,7 +466,7 @@ theorem comp1248Lift_of
   have hKO : K ≤ Subgroup.centralizer
       (oddCoreIn (Subgroup.centralizer (U₀ : Set G)) : Set G) := by
     refine le_centralizer_of_inverts hF.z_sq hKz ?_ h115₀.inverts_oddCoreIn
-    exact (hK.1.trans (Subgroup.centralizer_le hU₀U)).trans (le_normalizer_oddCoreIn _)
+    exact (hK.1.trans (Subgroup.centralizer_le hU₀U)).trans (E3.le_normalizer_oddCoreIn _)
   have hq := qtkeCore_of_cat hyp.nonabelian hyp.qtke
   have hSQ : CFSG.SectionRank.IsSQTKCat ↥(Subgroup.centralizer (U₀ : Set G)) :=
     hq.1 _ h115₀.pCore_ne_bot
@@ -485,21 +477,21 @@ theorem comp1248Lift_of
   have hK2 : Id2519.IsTwoComponentIn K
       (Subgroup.centralizer (U₀ : Set G) ⊓ Subgroup.centralizer (U : Set G)) := by
     rw [inf_eq_right.2 (Subgroup.centralizer_le hU₀U)]
-    exact Id2519.isTwoComponentIn_of_isComponentIn hK (E6.two_dvd_card_of_isQuasisimple hKq)
+    exact Id2519.isTwoComponentIn_of_isComponentIn hK (E6.E68Proof.two_dvd_card_of_quasisimple hKq)
   obtain ⟨K₁, hK₁, hKK₁⟩ := hI31 G (Subgroup.centralizer (U₀ : Set G)) U K hSQ hUH₀
     (hT2.to_le hS.le) hK2 hKO
   have hVQ : V ≤ Q := le_inf hF.cx.le_T hF.V_le_centralizer
   have hVZ : V ≤ Subgroup.centralizer (Q : Set G) :=
     Subgroup.le_centralizer_iff.1 inf_le_right
   have hUN : ∀ u ∈ U, CFSG.conjugate K₁ u = K₁ := fun u hu =>
-    QuasithinUnique.BenderBranch.conjugate_eq_iff_mem_normalizer.2
+    OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2
       (E6.mem_normalizer_of_mem_center_sylow hQ₀ hK₁ (hVQ (hS.le hu)) (hVZ (hS.le hu)))
   have hKK₁' : K ≤ K₁ := hKK₁.trans (iSup₂_le fun u hu => (hUN u hu).le)
   obtain ⟨-, -, q, hq', hqsl⟩ := htype hW₀ hXNU₀ hXU₀ K₁ hK₁
   have hQK : Q ≤ Subgroup.normalizer (K : Set G) := by
     intro g hg
     have hKg := Unc25G2.isComponentIn_conjugate hK (hQU.1 hg)
-    exact QuasithinUnique.BenderBranch.conjugate_eq_iff_mem_normalizer.1
+    exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1
       (huniq hWU hXNU hXU _ _ hKg hK)
   have hS₁ : IsSylowTwoOf (Q ⊓ K₁) K₁ := E6.isSylowTwoOf_inf_of_subnormal' hQ₀ hK₁.1 hK₁.2.2
   obtain ⟨p, hp, hpsl⟩ := hKp

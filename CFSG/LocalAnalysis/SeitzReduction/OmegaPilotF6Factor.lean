@@ -149,7 +149,7 @@ theorem map_eq_of_normal_of_isQuasisimple {M : Type*} [Group M] [Finite M] {B : 
       Subgroup.map_bot]
   have hcardN : Nat.card (B.map ι.toMonoidHom) = Nat.card B := (Nat.card_congr eN.toEquiv).symm
   have hTn : (B.subgroupOf (B.map ι.toMonoidHom)).Normal := hBn.subgroupOf _
-  rcases CFSG.Quasithin.A3.eq_top_or_le_center_of_subnormal hNq hTn.isSubnormal with htop | hcen
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hNq hTn.isSubnormal with htop | hcen
   · have hle : B.map ι.toMonoidHom ≤ B := fun x hx => by
       have h : (⟨x, hx⟩ : B.map ι.toMonoidHom) ∈ B.subgroupOf (B.map ι.toMonoidHom) :=
         htop ▸ mem_top _

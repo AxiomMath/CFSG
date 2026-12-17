@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KC.SymplecticSubfieldRadical
 public import CFSG.RankThree.PartOne.KC.SymplecticTorusBlock
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -25,7 +26,7 @@ theorem not_isSolvable_gl {m : ℕ} (hm : 3 ≤ m) (F : Type*) [Field F] :
   have : Nontrivial (Matrix.SpecialLinearGroup (Fin m) F) :=
     (QuotientGroup.mk'_surjective
       (Subgroup.center (Matrix.SpecialLinearGroup (Fin m) F))).nontrivial
-  refine CFSG.LieType.SteinbergBR.not_isSolvable_of_isPerfect (G := Matrix.SpecialLinearGroup (Fin m) F) ?_
+  refine AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect (K := Matrix.SpecialLinearGroup (Fin m) F) ?_
   exact Group.isSolvable_of_isSolvable_injective
     (f := Matrix.SpecialLinearGroup.toGL) (by
       intro A B hAB
@@ -41,7 +42,7 @@ theorem not_isSolvable_statedSp {s : ℕ} (hs : 3 ≤ s) {K : Type} [Field K] [F
     Group.isSolvable_of_surjective
       (SymplecticHigher.proj_surjective (r := s) (K := K))
   have : Nontrivial (StatedProj (StatedSp s K)) := hsimple.toNontrivial
-  exact CFSG.LieType.SteinbergBR.not_isSolvable_of_isPerfect hsolv
+  exact AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect hsolv
 
 theorem perm_embeds_selfDual {ℓ f p n : ℕ} {K : Type} [Field K] {x : StatedSp n K}
     {h : primaryFactors (spEnd x)} (hS : SpSelfDualBlock ℓ f p x h) :

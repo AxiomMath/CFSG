@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1PushUpStep
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1PushUpCent
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1PushUpMove
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -39,7 +41,7 @@ theorem outerStep_mem_normalizer_szT₁ (h : U3Start G L f t T)
     have hwT : w ∈ T := mul_mem hzT hvT
     have hw2 : w ^ 2 = 1 := by
       have hz2 : z ^ 2 = 1 := by
-        rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+        rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
         · exact one_pow 2
         · exact h.sq_eq_one
       rw [hwdef, (show Commute z v from hzv).mul_pow, hz2, hv2, one_mul]
@@ -47,7 +49,7 @@ theorem outerStep_mem_normalizer_szT₁ (h : U3Start G L f t T)
       intro hwS'
       apply hvS
       rw [show v = z⁻¹ * w by rw [hwdef]; group]
-      exact mul_mem (mem_sup_right (inv_mem hz)) hwS'
+      exact mul_mem (Subgroup.mem_sup_right (inv_mem hz)) hwS'
     have hcw : c = y * w := by
       rw [hwdef, ← mul_assoc, hyz]
       group
@@ -57,12 +59,12 @@ theorem outerStep_mem_normalizer_szT₁ (h : U3Start G L f t T)
     have hCeq : C = szT₁ L T ⊔ zpowers w := by
       refine le_antisymm (fun c' hc' => ?_) (sup_le hT₁C (zpowers_le.mpr hwC))
       by_cases hc'K : c' ∈ szT₁ L T ⊔ zpowers t
-      · exact mem_sup_left (hCK c' hc' hc'K)
+      · exact Subgroup.mem_sup_left (hCK c' hc' hc'K)
       · have hc'w := h.mul_inv_mem_of_sq_mem_of_card_sylow hS2 (hCT hc') hwT (hsq c' hc')
           (by rw [hw2]; exact h1K) hc'K hwS
         have hc'wT₁ : c' * w⁻¹ ∈ szT₁ L T := hCK _ (mul_mem hc' (inv_mem hwC)) hc'w
         rw [show c' = (c' * w⁻¹) * w by group]
-        exact mul_mem (mem_sup_left hc'wT₁) (mem_sup_right (mem_zpowers w))
+        exact mul_mem (Subgroup.mem_sup_left hc'wT₁) (Subgroup.mem_sup_right (mem_zpowers w))
     rw [hCeq] at hg
     exact h.pushUp_mem_normalizer_szT₁_of_mem_normalizer hS2 hwT hw2 hwS hg
 
@@ -105,7 +107,7 @@ theorem outerStep_exists_eq_of_centralizer (h : U3Start G L f t T)
     have hwT : w ∈ T := mul_mem hzT hvT
     have hw2 : w ^ 2 = 1 := by
       have hz2 : z ^ 2 = 1 := by
-        rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+        rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
         · exact one_pow 2
         · exact h.sq_eq_one
       rw [hwdef, (show Commute z v from hzv).mul_pow, hz2, hv2, one_mul]
@@ -113,7 +115,7 @@ theorem outerStep_exists_eq_of_centralizer (h : U3Start G L f t T)
       intro hwS'
       apply hvS
       rw [show v = z⁻¹ * w by rw [hwdef]; group]
-      exact mul_mem (mem_sup_right (inv_mem hz)) hwS'
+      exact mul_mem (Subgroup.mem_sup_right (inv_mem hz)) hwS'
     have hsw : s = y * w := by
       rw [hwdef, ← mul_assoc, hyz]
       group
@@ -155,8 +157,8 @@ theorem outerStep_mem_normalizer_of_normalizer
     intro g' hg'P hg'T
     have main : ∀ x ∈ V, x ^ 2 ≠ 1 → g' * x * g'⁻¹ ∈ V := by
       intro x hx hx2
-      have hxP : g' * x * g'⁻¹ ∈ T ⊔ V := (mem_normalizer_iff.mp hg'P x).mp (mem_sup_right hx)
-      obtain ⟨s, hs, u, hu, hsu⟩ := ncyc_exists_mul_of_mem_sup hTV hxP
+      have hxP : g' * x * g'⁻¹ ∈ T ⊔ V := (mem_normalizer_iff.mp hg'P x).mp (Subgroup.mem_sup_right hx)
+      obtain ⟨s, hs, u, hu, hsu⟩ := gmh_exists_mul_of_mem_sup hTV hxP
       have hxc : ∀ y ∈ szT₁ L T, (g' * x * g'⁻¹) * y = y * (g' * x * g'⁻¹) := by
         intro y hy
         have hy' : g'⁻¹ * y * g' ∈ szT₁ L T := (mem_normalizer_iff''.mp hg'T y).mp hy
@@ -179,7 +181,7 @@ theorem outerStep_mem_normalizer_of_normalizer
           _ = (y * (g' * x * g'⁻¹)) * u⁻¹ := by rw [hxc y hy]
           _ = y * (g' * x * g'⁻¹ * u⁻¹) := by group
       obtain ⟨a, ha, z, hz, hsaz⟩ := h.outerStep_exists_eq_of_centralizer hS2 hv hs hsc
-      rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+      rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
       · rw [← hsu, hsaz, hz1, mul_one]
         exact mul_mem (hVA ha) hu
       · rw [hz1] at hsaz
@@ -231,7 +233,7 @@ theorem u3C1OuterMoveInput_holds : U3C1OuterMoveInput := by
   have hNP : N ≤ normalizer ((T ⊔ V : Subgroup G) : Set G) :=
     hNdef ▸ sup_le le_normalizer (zpowers_le.mpr hzN)
   have hPN : T ⊔ V ≤ N := hNdef ▸ le_sup_left
-  have hzNN : z ∈ N := hNdef ▸ mem_sup_right (mem_zpowers z)
+  have hzNN : z ∈ N := hNdef ▸ Subgroup.mem_sup_right (mem_zpowers z)
   have hVN : V ≤ N := le_sup_right.trans hPN
   have hU8 := hc.exists_pow_four_ne h hS2 hk
   have hconj : ∀ g ∈ normalizer ((T ⊔ V : Subgroup G) : Set G), ∃ u ∈ V, g⁻¹ * t * g = u * t :=
@@ -274,7 +276,7 @@ theorem u3C1OuterMoveInput_holds : U3C1OuterMoveInput := by
     exact le_sup_right
   have hT₁C : szT₁ L T ≤ C := by
     intro y hy
-    refine (hmemC y).mpr ⟨mem_sup_left (hT₁T hy), fun x hx => ?_⟩
+    refine (hmemC y).mpr ⟨Subgroup.mem_sup_left (hT₁T hy), fun x hx => ?_⟩
     obtain ⟨g, hg, rfl⟩ := (hmemJ x).mp hx
     obtain ⟨u, hu, hgu⟩ := hconj g (hNP hg)
     rw [hgu]
@@ -332,7 +334,7 @@ theorem u3C1OuterMoveInput_holds : U3C1OuterMoveInput := by
   have hCK : ∀ c ∈ C, c ∈ szT₁ L T ⊔ zpowers t → c ∈ szT₁ L T := by
     intro c hc' hcK
     obtain ⟨y, hy, z', hz', hyz⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hcK
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz' with hz1 | hz1
+    rcases mem_zpowers_of_sq h.sq_eq_one hz' with hz1 | hz1
     · rw [← hyz, hz1, mul_one]
       exact hy
     · exfalso
@@ -399,8 +401,8 @@ theorem u3C1OuterMoveInput_holds : U3C1OuterMoveInput := by
   have heq := hTsyl.eq_of_le le_sup_left hH (hN2.to_le hHN)
   have hxzT : x⁻¹ * z ∈ T := by
     rw [← heq]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   rw [show z = x * (x⁻¹ * z) by group]
-  exact mul_mem (mem_sup_right hx) (mem_sup_left hxzT)
+  exact mul_mem (Subgroup.mem_sup_right hx) (Subgroup.mem_sup_left hxzT)
 
 end CFSG.SeitzReduction.RankOne

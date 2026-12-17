@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalFiveFrame
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -78,14 +79,14 @@ theorem lemma_6_5_two (h3 : AschbacherTheorem3.Theorem3Statement) (hin : Section
     rw [eq_one_of_mem_zStar_inf hC hgH htZ htZg ht2, orderOf_one] at ht'
     omega
   have hEA0 : E ⊓ A = ⊥ :=
-    two_subgroup_of_odd_eq_bot _ _ (hE2.to_le inf_le_left) hodd (inf_le_inf_right A hEZ)
+    two_in_odd_eq_bot _ _ (hE2.to_le inf_le_left) hodd (inf_le_inf_right A hEZ)
   have hE1 : E ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hEcard
     have : 2 ^ 2 ≤ 2 ^ CFSG.Open.pRank 2 (rightConjugate (zStar D Abar) g ⊓
         Subgroup.normalizer (D : Set G)) := Nat.pow_le_pow_right (by norm_num) (hrank1.trans hrank2)
     omega
-  obtain ⟨e₀, he₀E, he₀2⟩ := exists_orderOf_eq_two hE2 hE1
+  obtain ⟨e₀, he₀E, he₀2⟩ := exists_orderOf_eq_two_of_isPGroup hE2 hE1
   have he₀1 : e₀ ≠ 1 := fun h => by rw [h, orderOf_one] at he₀2; omega
   have he₀H : e₀ ∈ Subgroup.normalizer (D : Set G) := hEH he₀E
   have hCe₀ := hEC e₀ he₀E he₀1
